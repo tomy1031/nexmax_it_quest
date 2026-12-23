@@ -24,11 +24,10 @@
       "title": "月曜日の 朝礼",
       "scene": "office-floor",
       "spawn": "elevator",
-      "words": ["jishakaihatsu", "kikaku", "kanko", "kankokyaku"],
+      "words": ["jishakaihatsu", "kanko", "kankokyaku"],
       "beats": [
-        { "t": "wear", "outfit": "casual" },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "月曜日の 朝です。" },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "朝礼が 始まります。" },
+        { "t": "wear", "outfit": "office" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "月曜日の 朝礼が 始まります。" },
         {
           "t": "objective",
           "text": "ヘンディさんの 席へ 行こう",
@@ -45,21 +44,18 @@
         { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "matsui", "text": "みなさん、おはようございます。" },
         { "t": "say", "who": "matsui", "text": "次は、自分たちの サービスです。" },
-        { "t": "say", "who": "hendy", "text": "働き方を 思い出しましょう。" },
         {
           "t": "dream",
-          "title": "ネクストメイクの 働き方",
+          "title": "SESと 受託は、もう 体験しました。",
           "items": [
             { "text": "SES： お客さまの 会社で 働く", "icon": "🏢" },
             { "text": "受託： たのまれた 物を 作る", "icon": "🤝" },
             { "text": "自社開発： 自分たちの サービスを 作る", "icon": "💡" }
           ]
         },
-        { "t": "say", "who": "hendy", "text": "SESと 受託は、もう 体験しました。" },
         { "t": "say", "who": "hendy", "text": "3つ目は、自社開発です。" },
-        { "t": "say", "who": "hendy", "text": "自分たちの サービスを 作ります。" },
         { "t": "say", "who": "hendy", "text": "うちの サービスは IDOです。" },
-        { "t": "say", "who": "hendy", "text": "観光の アプリです。" },
+        { "t": "say", "who": "hendy", "text": "観光の アプリです。観光客が 使います。" },
         {
           "t": "dream",
           "title": "IDO の 使い方",
@@ -70,25 +66,13 @@
             { "text": "地図が 開く", "icon": "🗺️" }
           ]
         },
-        { "t": "say", "who": "hendy", "text": "観光客が、スマホで 使います。" },
-        { "t": "say", "who": "hendy", "text": "アプリを 入れなくて いいです。" },
-        { "t": "tip", "id": "ido-name" },
-        { "t": "tip", "id": "ido-rei" },
-        { "t": "say", "who": "hendy", "text": "あとで、みんなで 企画します。" },
-        { "t": "say", "who": "hendy", "text": "でも、その 前に 使って みましょう。" },
-        { "t": "say", "who": "hendy", "text": "今日は 大阪城の IDOです。" },
+        { "t": "say", "who": "hendy", "text": "まず、使って みましょう。" },
         { "t": "unfocus" },
         {
           "t": "memo-add",
           "id": "ido-steps",
           "title": "IDO の 使い方",
           "text": "QRを 読む → 無料の 動画を 見る → チケットを 買う → 地図が 開く"
-        },
-        {
-          "t": "memo-add",
-          "id": "ido-eki",
-          "title": "大阪城への 行き方",
-          "text": "阿波座から 中央線で 谷町四丁目（C18）へ。乗りかえは ありません。"
         },
         { "t": "say", "who": "nexmax", "pose": "cheer", "text": "お客さんに なって、使おう！" }
       ]
@@ -101,9 +85,8 @@
       "spawn": "gate",
       "words": ["monogatari", "rekishi", "muryo", "yuryo", "chizu"],
       "beats": [
-        { "t": "wear", "outfit": "casual" },
+        { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "ここは 大阪城の 入口です。" },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "大きい 石の かべは 石垣です。" },
         {
           "t": "objective",
           "text": "立て札の QRを 押そう",
@@ -119,9 +102,10 @@
         { "t": "clear-objective" },
         { "t": "focus", "target": "ido-sign" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "スマホで QRを 読みます。" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "アプリを 入れなくて いいです。" },
         { "t": "unfocus" },
         { "t": "panel", "id": "ido", "mode": "start" },
-        { "t": "say", "who": "nexmax", "pose": "listen", "text": "国と 年を 聞きましたね。" },
+        { "t": "say", "who": "nexmax", "pose": "listen", "text": "国と 年れいを 聞きましたね。" },
         { "t": "say", "who": "nexmax", "pose": "listen", "text": "なぜ 聞くのでしょう。" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "あとで 分かります。" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "まず、物語を 見ましょう。" },
@@ -151,7 +135,7 @@
       "spawn": "elevator",
       "words": ["muryo", "yuryo", "chizu", "kikaku"],
       "beats": [
-        { "t": "wear", "outfit": "casual" },
+        { "t": "wear", "outfit": "office" },
         { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "hendy", "text": "おかえりなさい。" },
         { "t": "say", "who": "hendy", "text": "IDOは どうでしたか。" },
@@ -162,11 +146,7 @@
             {
               "text": "全部の 物語",
               "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。無料は 1本だけでした。"
-                }
+                { "t": "verdict", "ok": false, "text": "不正解です。無料は 1本だけでした。" }
               ]
             },
             {
@@ -207,6 +187,16 @@
               ]
             },
             {
+              "text": "スポットだけ",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。地図には、ほかの 物も ありました。"
+                }
+              ]
+            },
+            {
               "text": "スポットと 店",
               "correct": true,
               "then": [
@@ -234,6 +224,16 @@
               ]
             },
             {
+              "text": "店の 人",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。チケットを 買う 人が 払います。"
+                }
+              ]
+            },
+            {
               "text": "観光客",
               "correct": true,
               "then": [
@@ -246,7 +246,7 @@
             }
           ]
         },
-        { "t": "say", "who": "hendy", "text": "はじめに 国と 年を 聞きましたね。" },
+        { "t": "say", "who": "hendy", "text": "はじめに 国と 年れいを 聞きましたね。" },
         { "t": "say", "who": "hendy", "text": "だれが 使うか、分かります。" },
         { "t": "say", "who": "hendy", "text": "だから、物語を 考えやすいです。" },
         { "t": "say", "who": "hendy", "text": "わたしなら、大手門が 見たいです。" },
@@ -264,12 +264,9 @@
           "text": "無料は 物語 1本。チケットは 有料で、地図に スポットと 店。お金は 観光客が 払う。"
         },
         { "t": "word-check" },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "cheer",
-          "text": "「IDO を 知る」 クリアです！"
-        },
+        { "t": "tip", "id": "ido-rei" },
+        { "t": "tip", "id": "ido-name" },
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "「IDO を 知る」 クリアです！" },
         { "t": "end" },
         { "t": "panel", "id": "certificate" }
       ]

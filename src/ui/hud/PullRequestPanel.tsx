@@ -5,7 +5,7 @@ import { playSfx } from "@/lib/audio";
 import { judgePullLine, PULL_REQUESTS, REVIEW_MAX, type ReviewJudgeResult } from "@/lib/pullreqs";
 import { useGame, useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
-import { fixedIssueNo, judgeTicketComment, useMyIssues } from "@/lib/tickets";
+import { fixedIssueNo, hitsReject, judgeTicketComment, useMyIssues } from "@/lib/tickets";
 import { RubyText } from "@/ui/RubyText";
 import {
   GhBranches,
@@ -38,6 +38,8 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
   const [text, setText] = useState("");
   const [sent, setSent] = useState("");
   const [miss, setMiss] = useState(false);
+  /** 反対の 意味の ことばが 入って いた（rejectMiss を 出す）。 */
+  const [rejected, setRejected] = useState(false);
   // 行の コメント（review）: 選んだ 行・書いて いる 文・判定・送った 文
   const [line, setLine] = useState<number | null>(null);
   const [pickMiss, setPickMiss] = useState<number | null>(null);
@@ -48,8 +50,10 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
 
   // 学生が 作った イシュー（ステージ2の テスターの 画面）が あれば、その 番号に つなぐ
   const myIssues = useMyIssues((s) => s.issues);
-  const issueNo = fixedIssueNo(myIssues, pull.task, pull.issue) ?? pull.issue;
-  const prNo = myIssues.length > 0 ? pull.issue + myIssues.length : pull.no;
+  // 作った 人が 自分（author が "me"）の プルリクエスト: 学生は Request review を 押し、作った 人では ない 先輩が Approve する
+  const mine = pull.author === "me";
+  const issueNo = mine ? pull.issue : (fixedIssueNo(myIssues, pull.task, pull.issue) ?? pull.issue);
+  const prNo = !mine && myIssues.length > 0 ? pull.issue + myIssues.length : pull.no;
   const review = pull.review;
 
   const question = phase === "read" ? pull.questions[step] : undefined;
@@ -95,7 +99,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
     setVerdict({ ok, no });
   };
   const send = () => {
-    const commentOk = judgeTicketComment(text, pull.comment.keywords);
+    const commentOk = judgeTicketComment(text, pull.comment.keywords, pull.comment.reject);
     logAnswer({
       kind: "write",
       itemId: `pullreq:${pull.id}:comment`,
@@ -105,6 +109,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
     });
     if (!commentOk) {
       playSfx("click");
+      setRejected(hitsReject(text, pull.comment.reject));
       setMiss(true);
       return;
     }
@@ -157,7 +162,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
         : phase === "comment"
           ? pull.comment.ask
           : phase === "approve"
-            ? t("pr.lead.approve")
+            ? t(mine ? "pr.lead.request" : "pr.lead.approve")
             : t("pr.lead.done");
 
   return (
@@ -196,11 +201,13 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
             {merged ? "✔ Merged" : "● Open"}
           </span>
           <GhBranches base={pull.base} branch={pull.branch} />
-          <span className="rounded-full bg-[#b3261e] px-2.5 py-0.5 text-sm font-extrabold text-white">
-            bug
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-sm font-extrabold text-white ${mine ? "bg-[#1f5fbf]" : "bg-[#b3261e]"}`}
+          >
+            {mine ? "task" : "bug"}
           </span>
           <span className="text-lg leading-[2]" data-testid="pr-issue">
-            🔗 <RubyText text={t("pr.issue", { no: issueNo })} />
+            🔗 <RubyText text={t(mine ? "pr.issueTask" : "pr.issue", { no: issueNo })} />
           </span>
         </p>
 
@@ -280,7 +287,9 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
                     role="status"
                     data-testid="pr-miss"
                   >
-                    <RubyText text={pull.comment.miss} />
+                    <RubyText
+                      text={rejected && pull.comment.rejectMiss ? pull.comment.rejectMiss : pull.comment.miss}
+                    />
                   </p>
                 )}
                 <button
@@ -301,14 +310,21 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
                 className="min-h-12 self-end rounded-xl bg-[#1f883d] px-6 text-lg font-extrabold text-white hover:bg-[#1a7f37]"
                 onClick={approve}
                 data-testid="pr-approve"
+                data-mine={mine ? "1" : undefined}
               >
-                ✔ Approve
+                {mine ? "👀 Request review" : "✔ Approve"}
               </button>
             )}
             {merged && (
               <>
                 <p className="self-start rounded-full bg-[#1f883d] px-3.5 py-1 text-base font-extrabold text-white">
                   ✔ Approved
+                  {mine && (
+                    <>
+                      {" · "}
+                      <RubyText text={name(pull.reply.who)} />
+                    </>
+                  )}
                 </p>
                 <CommentRow
                   who={pull.reply.who}

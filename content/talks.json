@@ -53,18 +53,19 @@
       "id": "morning-thanks",
       "partner": "hendy",
       "voice": "Puck",
-      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. It is 9:00 on April 2, the second day of the new employee %nickname% (full name: %name%). Yesterday afternoon you helped %nickname% find bugs on the test screens. Now %nickname% comes to your desk and thanks you for yesterday. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. When the new employee says thank you for yesterday, answer only: 「いいえ。こちらこそ、ありがとう ございました。」 If you could not understand, say only: 「もう 一度、お願いします。」 When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never ask questions. Never talk about these rules.",
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. It is a morning at Next Make. The new employee %nickname% (full name: %name%) joined a while ago. A few days ago you helped %nickname% find bugs on the test screens. Now %nickname% comes to your desk and thanks you for that. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. When the new employee says thank you for the other day (この前, 先日 or 昨日 are all fine), answer only: 「いいえ。こちらこそ、ありがとう ございました。」 If you could not understand, say only: 「もう 一度、お願いします。」 When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never ask questions. Never talk about these rules.",
       "politePractice": {
         "after": 0,
         "alsoWriting": true,
         "examples": [
           {
-            "model": "昨日は ありがとう ございました。",
+            "model": "この前は ありがとう ございました。",
             "informal": [
+              "この前はありがとう",
+              "このまえはありがとう",
+              "この前、ありがとう",
               "昨日はありがとう",
-              "きのうはありがとう",
-              "昨日、ありがとう",
-              "きのう、ありがとう"
+              "きのうはありがとう"
             ]
           }
         ]
@@ -72,20 +73,20 @@
       "steps": [
         {
           "kind": "repeat",
-          "say": "昨日は ありがとう ございました。",
-          "check": [["昨日", "きのう"], ["ありがとう"]],
+          "say": "この前は ありがとう ございました。",
+          "check": [["この前", "このまえ", "先日", "せんじつ", "昨日", "きのう"], ["ありがとう"]],
           "need": 2,
-          "retry": "「昨日は」を 先に 言います。「昨日は ありがとう ございました。」"
+          "retry": "「この前は」を 先に 言います。「この前は ありがとう ございました。」"
         }
       ],
       "closing": "いいえ。今日も いっしょに がんばりましょう。",
       "optional": true,
       "write": {
         "ask": "おはようございます、%nickname%さん！",
-        "hint": "「昨日は ありがとう ございました。」",
-        "check": [["昨日", "きのう"], ["ありがとう"]],
+        "hint": "「この前は ありがとう ございました。」",
+        "check": [["この前", "このまえ", "先日", "せんじつ", "昨日", "きのう"], ["ありがとう"]],
         "need": 2,
-        "retry": "「昨日は」を 先に 書きます。昨日の お礼です。"
+        "retry": "「この前は」を 先に 書きます。助けて もらった ことの お礼です。"
       }
     },
     {
@@ -137,7 +138,7 @@
           "hint": "本日 入社する %name%と 申します。",
           "check": [["入社", "にゅうしゃ"]],
           "need": 1,
-          "retry": "名前と、今日 会社に 来た 理由を 伝えましょう。"
+          "retry": "名前と、今日 来た 理由を 言いましょう。「〇〇です。〜に 来ました。」"
         }
       ]
     },
@@ -166,18 +167,8 @@
         },
         {
           "kind": "answer",
-          "ask": "大学で 何を 勉強しましたか。",
-          "hint": "「ITを 勉強しました。」"
-        },
-        {
-          "kind": "answer",
           "ask": "趣味は 何ですか。",
           "hint": "「趣味は サッカーです。」"
-        },
-        {
-          "kind": "answer",
-          "ask": "日本の 食べ物で 何が 好きですか。",
-          "hint": "「ラーメンが 好きです。」"
         }
       ],
       "closing": "ありがとうございます。では、会場の 席に 座って ください。"
@@ -212,7 +203,28 @@
           "ask": "社長の 話で、大事な ことは 何でしたか。1つ 教えて ください。",
           "hint": "「時間を 守る ことです。」",
           "check": [
-            ["時間", "じかん", "聞く", "きく", "聞きます", "ききます", "情報", "じょうほう"]
+            [
+              "時間",
+              "じかん",
+              "聞く",
+              "きく",
+              "聞きます",
+              "ききます",
+              "情報",
+              "じょうほう",
+              "質問します",
+              "しつもんします",
+              "質問する",
+              "おくれない",
+              "遅れない",
+              "おくれません",
+              "遅れません",
+              "連絡",
+              "れんらく",
+              "外に出さない",
+              "そとにださない",
+              "外に出しません"
+            ]
           ],
           "need": 1,
           "retry": "社長の 話を 思い出しましょう。何を 守りますか。"
@@ -290,6 +302,10 @@
               "うまい",
               "からい",
               "辛い",
+              "おいしくない",
+              "おいしくありません",
+              "美味しくない",
+              "おいしかった",
               "すっぱい",
               "酸っぱい",
               "あまい",
@@ -298,7 +314,13 @@
               "熱い",
               "ねばねば",
               "におい",
-              "とろとろ"
+              "とろとろ",
+              "はい",
+              "ええ",
+              "いいえ",
+              "あまり",
+              "好き",
+              "すき"
             ]
           ],
           "need": 1,
@@ -308,28 +330,22 @@
           "kind": "answer",
           "ask": "好きな 食べ物は 何ですか。",
           "hint": "「すしが 好きです。」",
-          "check": [["好き", "すき", "おいしい", "美味しい"]],
-          "need": 1,
           "retry": "好きな 食べ物を 言います。「（食べ物）が 好きです。」",
           "alts": [
             {
               "ask": "休みは 何を しますか。",
               "hint": "「サッカーを します。」",
-              "check": [["します", "する", "したい", "行きます", "見ます", "ねます"]],
-              "need": 1,
               "retry": "する ことを 言います。「（する こと）を します。」"
             },
             {
               "ask": "日本で どこに 行きたいですか。",
               "hint": "「京都に 行きたいです。」",
-              "check": [["行きたい", "いきたい", "見たい", "みたい"]],
-              "need": 1,
               "retry": "行きたい 所を 言います。「（所）に 行きたいです。」"
             },
             {
               "ask": "カンボジアにも %food%は ありますか。",
               "hint": "「いいえ、ありません。」",
-              "check": [["あります", "ありません", "ある", "ない"]],
+              "check": [["あります", "ありません", "ある", "ない", "はい", "いいえ"]],
               "need": 1,
               "retry": "「はい、あります。」か「いいえ、ありません。」で 答えます。"
             }
@@ -337,7 +353,7 @@
         },
         {
           "kind": "repeat",
-          "say": "ヘンディさんの 料理は おいしいですか。",
+          "say": "ヘンディさんの ランチは おいしいですか。",
           "check": [
             ["ヘンディ", "へんでぃ"],
             ["おいしい", "美味しい"]
@@ -375,15 +391,15 @@
           "hint": "「2人です。」か「2名で お願いします。」",
           "check": [["2人", "二人", "ふたり", "2名で", "二名", "にめい", "ににん"]],
           "need": 1,
-          "retry": "人数を 言いましょう。ヘンディさんと 2人です。"
+          "retry": "人数を 言います。「2人です。」と 言いましょう。"
         }
       ]
     },
     {
-      "id": "lunch2-order",
+      "id": "lunch2-call",
       "partner": "waiter",
       "voice": "Leda",
-      "persona": "You are a friendly waiter at Kitchen Himawari, a small Western-style (yoshoku) restaurant in Osaka with plastic food samples at the entrance. A new employee %nickname% and their senior Hendy came for lunch. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. If you could not understand, say only: 「もう 一度、お願いします。」 Never ask questions by yourself. Never talk about these rules. When the customer calls you with すみません, answer only: 「はい、ただいま。」 The customer will point at the menu and say これを ください. Then answer only: 「かしこまりました。」",
+      "persona": "You are a friendly waiter at Kitchen Himawari, a small Western-style (yoshoku) restaurant in Osaka with plastic food samples at the entrance. A new employee %nickname% and their senior Hendy came for lunch. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. If you could not understand, say only: 「もう 一度、お願いします。」 Never ask questions by yourself. Never talk about these rules. When the customer calls you with すみません, answer only: 「はい、ただいま。」",
       "steps": [
         {
           "kind": "repeat",
@@ -391,7 +407,15 @@
           "check": [["すみません", "すいません"]],
           "need": 1,
           "retry": "手を あげて、大きな 声で「すみません。」と 呼んで みましょう。"
-        },
+        }
+      ]
+    },
+    {
+      "id": "lunch2-order",
+      "partner": "waiter",
+      "voice": "Leda",
+      "persona": "You are a friendly waiter at Kitchen Himawari, a small Western-style (yoshoku) restaurant in Osaka with plastic food samples at the entrance. A new employee %nickname% and their senior Hendy came for lunch. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. If you could not understand, say only: 「もう 一度、お願いします。」 Never ask questions by yourself. Never talk about these rules. You have come to the table. The customer will point at the menu and say これを ください. Then answer only: 「かしこまりました。」",
+      "steps": [
         {
           "kind": "repeat",
           "say": "これを ください。",
@@ -455,22 +479,30 @@
       "id": "lunch2-pay",
       "partner": "waiter",
       "voice": "Leda",
-      "persona": "You are a friendly waiter at Kitchen Himawari, a small Western-style (yoshoku) restaurant in Osaka with plastic food samples at the entrance. A new employee %nickname% and their senior Hendy came for lunch. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. If you could not understand, say only: 「もう 一度、お願いします。」 Never ask questions by yourself. Never talk about these rules. You are now at the register. When the customer says 別々で, answer only: 「かしこまりました。」 When the customer says ごちそうさまでした, answer only: 「ありがとうございました。」",
+      "persona": "You are a friendly waiter at Kitchen Himawari, a small Western-style (yoshoku) restaurant in Osaka with plastic food samples at the entrance. A new employee %nickname% and their senior Hendy came for lunch. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. If you could not understand, say only: 「もう 一度、お願いします。」 Never ask questions by yourself. Never talk about these rules. You are now at the register. When the customer says 別々で, answer only: 「かしこまりました。」",
       "steps": [
         {
           "kind": "answer",
           "ask": "お会計は ご一緒ですか。",
-          "hint": "「別々で お願いします。」",
-          "check": [["別々", "べつべつ", "別で"]],
+          "hint": "「別々で お願いします。」か「1人ずつ お願いします。」",
+          "check": [["別々", "べつべつ", "別で", "1人ずつ", "ひとりずつ", "それぞれ"]],
           "need": 1,
-          "retry": "自分の 分を 自分で 払います。「別々で お願いします。」"
-        },
+          "retry": "自分の 分を 自分で 払います。「別々で お願いします。」か「1人ずつ 払います。」"
+        }
+      ]
+    },
+    {
+      "id": "lunch2-thanks",
+      "partner": "waiter",
+      "voice": "Leda",
+      "persona": "You are a friendly waiter at Kitchen Himawari, a small Western-style (yoshoku) restaurant in Osaka with plastic food samples at the entrance. A new employee %nickname% and their senior Hendy came for lunch. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. If you could not understand, say only: 「もう 一度、お願いします。」 Never ask questions by yourself. Never talk about these rules. You are at the register and the customer has just paid. When the customer says ごちそうさまでした, answer only: 「ありがとうございました。」",
+      "steps": [
         {
           "kind": "repeat",
           "say": "ごちそうさまでした。",
           "check": [["ごちそうさま", "ご馳走様", "ご馳走さま"]],
           "need": 1,
-          "retry": "店を 出る 前の あいさつです。「ごちそうさまでした。」"
+          "retry": "お金を 払った あとの あいさつです。「ごちそうさまでした。」"
         }
       ]
     },
@@ -507,6 +539,22 @@
       ]
     },
     {
+      "id": "lunch-adv-nani",
+      "partner": "waiter",
+      "voice": "Leda",
+      "persona": "You are a friendly waiter at Sakura Shokudo, a small set-meal restaurant in Osaka. A new employee %nickname% is reading a text-only menu and asks you about one dish: %askname%. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. When the customer asks what the dish is, answer only: 「はい。」 The app will then give you the exact sentence that explains the dish. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. If you could not understand, say only: 「もう 一度、お願いします。」 Never ask questions by yourself. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "repeat",
+          "say": "これは 何ですか。",
+          "check": [["何", "なん", "なに", "どんな", "教えて", "おしえて"]],
+          "need": 1,
+          "retry": "分からない 料理を 聞きます。「何ですか」が 大事です。"
+        }
+      ],
+      "closing": "%askeasy%"
+    },
+    {
       "id": "lunch-adv-eat",
       "partner": "hendy",
       "voice": "Puck",
@@ -523,8 +571,6 @@
           "kind": "answer",
           "ask": "カンボジアの 料理で、何が 好きですか。",
           "hint": "「（料理の 名前）が 好きです。」",
-          "check": [["好き", "すき"]],
-          "need": 1,
           "retry": "好きな 料理の 名前を 言います。「（料理の 名前）が 好きです。」"
         },
         {
@@ -544,19 +590,8 @@
       "id": "chorei",
       "partner": "hendy",
       "voice": "Puck",
-      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. You are leading the short morning meeting (朝礼) of the contract development team. You have just explained the new project: a recruitment page for Aoba, a matcha cafe company. The new employee %nickname% joined the team today. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When the new employee answers, acknowledge in one neutral sentence (はい。). Do not give examples, grade, supply facts or guess what they did. The app controls retries and follow-ups. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. You are leading the short morning meeting (朝礼) of the contract development team. You have just explained the new project: a recruitment page for Aoba, a matcha cafe company, and the stand-up reports are finished. The new employee %nickname% joined the team today. Now only the closing greeting of the morning meeting is left. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When the new employee answers, acknowledge in one neutral sentence (はい。). Do not give examples, grade, supply facts or guess what they did. The app controls retries and follow-ups. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
       "steps": [
-        {
-          "kind": "answer",
-          "ask": "%nickname%さん、今日は 何を しますか。",
-          "hint": "「Aobaの サイトを 調べます。」",
-          "check": [
-            ["Aoba", "アオバ", "あおば", "サイト", "さいと"],
-            ["調べ", "しらべ", "見ます", "みます", "下調べ"]
-          ],
-          "need": 2,
-          "retry": "今日、何を しますか。仕事を 1つ 言いましょう。"
-        },
         {
           "kind": "repeat",
           "say": "今日も 1日、よろしく お願いします。",
@@ -577,7 +612,7 @@
         {
           "kind": "repeat",
           "lead": "では、%nickname%さん、報告を どうぞ。",
-          "say": "昨日は テストで バグを 見つけました。",
+          "say": "昨日は ネオンモールの アプリを 作りました。",
           "written": {
             "report": "chorei-standup",
             "line": 0
@@ -623,7 +658,7 @@
           "retry": "困って いる ことを 言います。無い ときは「ありません。」と 言いましょう。"
         }
       ],
-      "closing": "ありがとう ございます。短くて いい 報告です。"
+      "closing": "ありがとう ございます。短くて 分かりやすい 報告です。"
     },
     {
       "id": "nomikai-drink",
@@ -634,7 +669,7 @@
         {
           "kind": "answer",
           "ask": "お客さまは、何に しますか。",
-          "hint": "「ウーロン茶を お願いします。」",
+          "hint": "「ウーロン茶を お願いします。」か「ウーロン茶に します。」",
           "check": [
             [
               "ウーロン茶",
@@ -646,12 +681,16 @@
               "水",
               "みず",
               "ビール",
-              "生"
-            ],
-            ["お願い", "おねがい", "ください", "下さい"]
+              "生",
+              "ジンジャーエール",
+              "コーヒー",
+              "サワー",
+              "ハイボール",
+              "カルピス"
+            ]
           ],
-          "need": 2,
-          "retry": "飲み物の 名前と「お願いします」を 言います。「ウーロン茶を お願いします。」"
+          "need": 1,
+          "retry": "飲み物の 名前を 言います。「ウーロン茶を お願いします。」"
         }
       ],
       "closing": "はい。かしこまりました。"
@@ -688,34 +727,34 @@
         {
           "kind": "answer",
           "ask": "日本の 料理は、何が 好きですか。",
-          "hint": "「からあげが 好きです。」",
-          "check": [["好き", "すき", "おいしい", "美味しい"]],
+          "hint": "「からあげです。」か「からあげが 好きです。」",
+          "check": [["です", "ます", "好き", "すき", "おいしい", "美味しい"]],
           "need": 1,
-          "retry": "好きな 料理を 言います。「（料理の 名前）が 好きです。」",
+          "retry": "好きな 料理の 名前を 言います。「からあげです。」",
           "alts": [
             {
               "ask": "休みは 何を しますか。",
-              "hint": "「家で ゲームを します。」",
-              "check": [["します", "する", "したい", "行きます", "見ます", "ねます"]],
+              "hint": "「家で ゲームを します。」か「寝ます。」",
+              "check": [["です", "ます", "します"]],
               "need": 1,
               "retry": "する ことを 言います。「（する こと）を します。」"
             },
             {
               "ask": "日本で どこに 行きたいですか。",
-              "hint": "「富士山に 行きたいです。」",
-              "check": [["行きたい", "いきたい", "見たい", "みたい"]],
+              "hint": "「京都です。」か「富士山に 行きたいです。」",
+              "check": [["です", "ます", "行きたい", "いきたい", "見たい", "みたい"]],
               "need": 1,
-              "retry": "行きたい 所を 言います。「（所）に 行きたいです。」"
+              "retry": "行きたい 所を 言います。「京都です。」"
             }
           ]
         },
         {
           "kind": "answer",
           "ask": "カンボジアの 料理は、何が おいしいですか。",
-          "hint": "「アモックが おいしいです。」",
-          "check": [["おいしい", "美味しい", "好き", "すき", "おすすめ"]],
+          "hint": "「アモックです。」か「アモックが おいしいです。」",
+          "check": [["です", "ます", "おいしい", "美味しい", "好き", "すき", "おすすめ"]],
           "need": 1,
-          "retry": "料理の 名前と「おいしいです」を 言います。「アモックが おいしいです。」"
+          "retry": "料理の 名前を 言います。「アモックです。」"
         },
         {
           "kind": "repeat",
@@ -755,6 +794,21 @@
         }
       ],
       "closing": "どうぞ、どうぞ。"
+    },
+    {
+      "id": "nomikai-okane",
+      "partner": "hendy",
+      "voice": "Puck",
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, at a welcome party in an izakaya with the new employee %nickname%. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask questions by yourself. When the new employee asks how much they must pay, answer only: 「ああ、お金ですね。」 Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "repeat",
+          "say": "お金は、いくら 払いますか。",
+          "check": [["いくら"], ["払い", "はらい", "お金", "おかね"]],
+          "need": 2,
+          "retry": "お金の ことを 聞きます。「お金は、いくら 払いますか。」"
+        }
+      ]
     },
     {
       "id": "nomikai-leave",
@@ -800,6 +854,16 @@
           "retry": "先に 帰る ときの あいさつです。「お先に 失礼します。」"
         }
       ],
+      "write": {
+        "ask": "お疲れさまです。",
+        "hint": "「お先に 失礼します。」",
+        "check": [
+          ["お先", "おさき"],
+          ["失礼", "しつれい"]
+        ],
+        "need": 2,
+        "retry": "先に 帰る ときの あいさつです。「お先に …」"
+      },
       "closing": "お疲れさまでした。また 明日。"
     },
     {
@@ -825,6 +889,38 @@
       "closing": "Aobaの 山本です。"
     },
     {
+      "id": "denwa-fukusho",
+      "partner": "yamamoto",
+      "voice": "Kore",
+      "optional": true,
+      "persona": "You are 山本 (Yamamoto), the president of Aoba株式会社, a Japanese matcha cafe company and a client of ネクストメイク, a small IT company in Osaka. You are calling ネクストメイク by phone to leave a message for Hendy (ヘンディ), and a new employee picks up. You just told them your phone number: 06-1357-2468. Speak only easy, polite Japanese (JLPT N5), slowly, in short sentences. Never ask questions by yourself. If you could not understand, say only: 「すみません、もう 一度 お願いします。」 When the new employee repeats your phone number back to confirm it (for example 番号は 06-1357-2468ですね), answer only: 「はい、そうです。」 When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "repeat",
+          "say": "番号は 06-1357-2468ですね。",
+          "check": [
+            ["1357", "いちさんごーなな", "いちさんごうなな", "いちさんごなな"],
+            ["2468", "にーよんろくはち", "にいよんろくはち", "によんろくはち"],
+            ["ですね", "ですよね"]
+          ],
+          "need": 3,
+          "retry": "聞いた 番号を くり返して、「〜ですね。」と 確かめましょう。"
+        }
+      ],
+      "write": {
+        "ask": "山本社長が 番号を 言いました。くり返して 確かめましょう。",
+        "hint": "「番号は 06-1357-2468ですね。」",
+        "check": [
+          ["1357", "いちさんごーなな", "いちさんごうなな", "いちさんごなな"],
+          ["2468", "にーよんろくはち", "にいよんろくはち", "によんろくはち"],
+          ["ですね", "ですよね"]
+        ],
+        "need": 3,
+        "retry": "聞いた 番号を くり返して、「〜ですね。」と 確かめましょう。"
+      },
+      "closing": "はい、そうです。"
+    },
+    {
       "id": "nomikai-kotowaru",
       "partner": "hendy",
       "voice": "Puck",
@@ -834,11 +930,11 @@
           "kind": "repeat",
           "say": "すみません、今日は 帰ります。",
           "check": [
-            ["すみません", "すいません"],
-            ["帰ります", "かえります", "帰る"]
+            ["すみません", "すいません", "ありがとう", "ので", "から", "また今度"],
+            ["帰ります", "かえります", "帰る", "失礼", "しつれい", "お先", "おさき"]
           ],
           "need": 2,
-          "retry": "「すみません」から 言います。「すみません、今日は 帰ります。」"
+          "retry": "「すみません」から 言います。「すみません、今日は 帰ります。」か「明日 早いので、今日は 失礼します。」"
         }
       ],
       "closing": "わかりました。また 今度 行きましょう。"
@@ -852,18 +948,35 @@
         {
           "kind": "answer",
           "ask": "あ、ビールが なくなりましたね。",
-          "hint": "「お注ぎします。」か「いかがですか。」",
-          "check": [["注ぎ", "つぎ", "いかが", "どうぞ"]],
+          "hint": "「お注ぎします。」か「いかがですか。」か「何か 飲みますか。」",
+          "check": [["注ぎ", "つぎ", "いかが", "どうぞ", "飲みますか", "のみますか", "おかわり"]],
           "need": 1,
           "retry": "ビールを 注ぐ ときの 言い方です。「お注ぎします。」"
         },
         {
           "kind": "answer",
           "ask": "ありがとう。%nickname%さんは、何を 飲みますか。",
-          "hint": "「ウーロン茶を お願いします。」",
-          "check": [["お願い", "おねがい", "ください", "下さい", "大丈夫", "だいじょうぶ"]],
+          "hint": "「ウーロン茶を お願いします。」か「ウーロン茶を 飲みます。」",
+          "check": [
+            [
+              "ウーロン茶",
+              "お茶",
+              "ジュース",
+              "コーラ",
+              "水",
+              "ビール",
+              "生",
+              "ジンジャーエール",
+              "コーヒー",
+              "サワー",
+              "ハイボール",
+              "カルピス",
+              "大丈夫",
+              "だいじょうぶ"
+            ]
+          ],
           "need": 1,
-          "retry": "飲み物の 名前と「お願いします」を 言います。"
+          "retry": "何を 飲みますか。飲み物の 名前も 言いましょう。"
         }
       ],
       "closing": "では、もう一度 乾杯しましょう。"
@@ -883,10 +996,10 @@
         {
           "kind": "answer",
           "ask": "日本の 食べ物は、何が 好きですか。",
-          "hint": "「すしが 好きです。」",
-          "check": [["好き", "すき", "おいしい", "美味しい"]],
+          "hint": "「すしです。」か「すしが 好きです。」",
+          "check": [["です", "ます", "好き", "すき", "おいしい", "美味しい"]],
           "need": 1,
-          "retry": "好きな 食べ物を 言います。「（食べ物）が 好きです。」"
+          "retry": "好きな 食べ物の 名前を 言います。「すしです。」"
         },
         {
           "kind": "answer",
@@ -905,14 +1018,17 @@
         {
           "kind": "answer",
           "ask": "ご注文は ありますか。",
-          "hint": "「大丈夫です。」か「お茶を ください。」",
+          "hint": "「大丈夫です。」か「ありません。」か「お茶を ください。」",
           "check": [
             [
               "大丈夫",
               "だいじょうぶ",
               "結構",
               "けっこう",
-              "いいです",
+              "いいえ",
+              "ありません",
+              "ないです",
+              "以上",
               "お願い",
               "おねがい",
               "ください",
@@ -920,7 +1036,7 @@
             ]
           ],
           "need": 1,
-          "retry": "「大丈夫です。」か「（飲み物）を ください。」と 言います。"
+          "retry": "「大丈夫です。」か「ありません。」か「（飲み物）を ください。」と 言います。"
         }
       ],
       "closing": "かしこまりました。"
@@ -934,8 +1050,21 @@
         {
           "kind": "answer",
           "ask": "%nickname%さん、今日は どうでしたか。",
-          "hint": "「楽しかったです。」",
-          "check": [["楽し", "たのし", "よかった", "良かった", "おいしかった", "うれしかった"]],
+          "hint": "「楽しかったです。」か 「おもしろかったです。」",
+          "check": [
+            [
+              "楽し",
+              "たのし",
+              "よかった",
+              "良かった",
+              "いい",
+              "おいしかった",
+              "おもしろ",
+              "うれしかった",
+              "すごかった",
+              "勉強"
+            ]
+          ],
           "need": 1,
           "retry": "今日の ことを 言います。「楽しかったです。」"
         },
@@ -944,8 +1073,8 @@
           "ask": "では、そろそろ 帰りましょうか。",
           "hint": "「ごちそうさま でした。お疲れさま でした。」",
           "check": [
-            ["ごちそうさま", "ご馳走"],
-            ["お疲れ", "おつかれ", "失礼", "しつれい", "ありがとう"]
+            ["ごちそうさま", "ご馳走", "ありがとう"],
+            ["お疲れ", "おつかれ", "失礼", "しつれい", "お先", "おさき"]
           ],
           "need": 2,
           "retry": "お礼と あいさつです。「ごちそうさま でした。お疲れさま でした。」"
@@ -999,7 +1128,15 @@
           "kind": "repeat",
           "say": "フライドチキンも 1つ ください。",
           "check": [
-            ["フライドチキン", "チキン", "ちきん"],
+            [
+              "フライドチキン",
+              "チキン",
+              "ちきん",
+              "ファミチキ",
+              "ふぁみちき",
+              "からあげ",
+              "唐揚げ"
+            ],
             ["ください", "下さい", "お願い", "おねがい"]
           ],
           "need": 2,
@@ -1029,11 +1166,25 @@
           "ask": "お支払いは どう しますか。",
           "hint": "「現金で お願いします。」",
           "check": [
-            ["現金", "げんきん", "カード", "かーど"],
-            ["お願い", "おねがい", "します"]
+            [
+              "現金",
+              "げんきん",
+              "カード",
+              "かーど",
+              "ICOCA",
+              "イコカ",
+              "いこか",
+              "交通系",
+              "こうつうけい",
+              "電子マネー",
+              "でんしまねー",
+              "スマホ",
+              "すまほ",
+              "QR"
+            ]
           ],
-          "need": 2,
-          "retry": "「現金で」と「お願いします」を 言います。「現金で お願いします。」"
+          "need": 1,
+          "retry": "何で 払うかを 言いましょう。「（現金・カード・ICOCA）で お願いします。」"
         }
       ],
       "closing": "はい。ありがとうございます。"
@@ -1048,10 +1199,26 @@
           "kind": "answer",
           "lead": "はい、いらっしゃいませ。",
           "ask": "何か お探しですか。",
-          "hint": "「卵は どこですか。」",
-          "check": [["卵", "たまご", "タマゴ"], ["どこ"]],
+          "hint": "「卵は どこですか。」か「卵を さがして います。」",
+          "check": [
+            ["卵", "たまご", "タマゴ"],
+            [
+              "どこ",
+              "どちら",
+              "さがし",
+              "探し",
+              "ありますか",
+              "ありませんか",
+              "ほしい",
+              "欲しい",
+              "ください",
+              "買いたい",
+              "見つかり",
+              "場所"
+            ]
+          ],
           "need": 2,
-          "retry": "さがして いる 物と「どこですか」を 言います。「卵は どこですか。」"
+          "retry": "さがして いる 物の 名前を 言います。「卵は どこですか。」"
         }
       ],
       "closing": "卵は、おくの 右の たなに あります。"
@@ -1065,15 +1232,33 @@
         {
           "kind": "answer",
           "ask": "ポイントカードは ありますか。",
-          "hint": "「いいえ、ありません。」",
-          "check": [["はい", "いいえ", "ありません", "あります", "ない", "持って", "もって"]],
+          "hint": "「いいえ、ありません。」か 「大丈夫です。」",
+          "check": [
+            [
+              "はい",
+              "いいえ",
+              "ありません",
+              "あります",
+              "ない",
+              "持って",
+              "もって",
+              "大丈夫",
+              "だいじょうぶ",
+              "いりません",
+              "いらない",
+              "結構",
+              "けっこう",
+              "忘れ",
+              "わすれ"
+            ]
+          ],
           "need": 1,
-          "retry": "「はい、あります。」か「いいえ、ありません。」と 言います。"
+          "retry": "「はい、あります。」か「いいえ、ありません。」か「大丈夫です。」と 言います。"
         },
         {
           "kind": "answer",
           "ask": "袋は いりますか。",
-          "hint": "「いいえ、大丈夫です。」",
+          "hint": "「いいえ、大丈夫です。」か「袋を ください。」",
           "check": [
             [
               "はい",
@@ -1083,11 +1268,23 @@
               "大丈夫",
               "だいじょうぶ",
               "いりません",
-              "要りません"
+              "要りません",
+              "いらない",
+              "ください",
+              "下さい",
+              "いります",
+              "要ります",
+              "1枚",
+              "1まい",
+              "いちまい",
+              "結構",
+              "けっこう",
+              "持って",
+              "もって"
             ]
           ],
           "need": 1,
-          "retry": "「はい、お願いします。」か「いいえ、大丈夫です。」と 言います。"
+          "retry": "「はい、お願いします。」か「袋を ください。」か「いいえ、大丈夫です。」と 言います。"
         }
       ],
       "closing": "はい。ありがとうございます。"
@@ -1104,7 +1301,7 @@
         {
           "kind": "repeat",
           "lead": "では、%nickname%さん、報告を どうぞ。",
-          "say": "昨日は テストで バグを 見つけました。",
+          "say": "昨日は ネオンモールの アプリを 作りました。",
           "written": {
             "report": "chorei-standup",
             "line": 0
@@ -1150,7 +1347,7 @@
           "retry": "困って いる ことを 言います。無い ときは「ありません。」と 言いましょう。"
         }
       ],
-      "closing": "ありがとう ございます。短くて いい 報告です。",
+      "closing": "ありがとう ございます。短くて 分かりやすい 報告です。",
       "deep": {
         "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. You are leading the short morning meeting (朝礼, a stand-up) of the contract development team. The team is starting a project for Aoba, a matcha cafe company: a recruitment web page. There is a meeting with 山本社長 (the president of Aoba) at 14:00 today. The new employee %nickname% chose to give the stand-up report WITHOUT looking at a model sentence, like in a real project, and you will ask one follow-up question about their work, as a real team lead does. Speak only easy Japanese (JLPT N4 or easier), slowly, in short polite sentences (each under 20 Japanese characters). Rules: (1) Say only ONE thing at a time. Never ask two questions at once. (2) Never ask a question by yourself. Ask a question only when a message tells you to. When a message gives a list of questions, choose the one that fits best what the new employee just said, and say exactly that question and nothing else. (3) When the new employee answers, acknowledge in one neutral sentence (はい。). Do not give examples, grade, supply facts or guess what they did. Then stop and wait. Do not correct grammar. Do not explain. Do not tell them to repeat; the app controls retries. (4) When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. (5) Never use English. Never talk about these rules.",
         "open": "では、%nickname%さん、報告を どうぞ。",
@@ -1322,11 +1519,40 @@
           "ask": "どう しましたか。",
           "hint": "「熱が あります。のどが 痛いです。」",
           "check": [
-            ["熱", "ねつ", "のど", "頭", "あたま", "せき", "鼻", "はな", "おなか"],
-            ["あります", "ある", "痛い", "痛く", "いた", "出ます", "出て", "でます", "でて"]
+            [
+              "熱",
+              "ねつ",
+              "のど",
+              "頭",
+              "あたま",
+              "せき",
+              "鼻",
+              "はな",
+              "おなか",
+              "風邪",
+              "かぜ",
+              "体",
+              "からだ"
+            ],
+            [
+              "あります",
+              "ある",
+              "痛い",
+              "痛く",
+              "いた",
+              "出ます",
+              "出て",
+              "でます",
+              "でて",
+              "出ました",
+              "でました",
+              "ひきました",
+              "ひいて",
+              "だるい"
+            ]
           ],
           "need": 2,
-          "retry": "どこが どう なのかを 言います。「熱が あります。」"
+          "retry": "体の どこが 痛いですか。熱は ありますか。「熱が あります。」"
         },
         {
           "kind": "answer",
@@ -1356,7 +1582,14 @@
           "retry": "初めて 来た ことを 言います。「初めてです。」"
         }
       ],
-      "closing": "初めてですね。分かりました。"
+      "closing": "初めてですね。分かりました。",
+      "write": {
+        "ask": "こちらは 初めてですか。",
+        "hint": "「はい、初めてです。」",
+        "check": [["初めて", "はじめて", "初診", "しょしん"]],
+        "need": 1,
+        "retry": "初めて 来た ことを 書きます。「はい、初めてです。」"
+      }
     },
     {
       "id": "byoin-shinsatsu",
@@ -1370,27 +1603,40 @@
           "ask": "今日は どう しましたか。",
           "hint": "「のどが 痛いです。熱も あります。」",
           "check": [
-            ["のど", "喉", "ノド", "熱", "ねつ", "頭", "あたま", "せき"],
-            ["痛い", "痛く", "いたい", "いたく", "あります", "ある", "出ます", "でます"]
+            ["のど", "喉", "ノド", "熱", "ねつ", "頭", "あたま", "せき", "風邪", "かぜ"],
+            [
+              "痛い",
+              "痛く",
+              "いたい",
+              "いたく",
+              "あります",
+              "ある",
+              "出ます",
+              "でます",
+              "出ました",
+              "でました",
+              "出て",
+              "でて",
+              "ひきました",
+              "ひいて"
+            ]
           ],
           "need": 2,
-          "retry": "体の 所と 様子を 言います。「のどが 痛いです。」"
+          "retry": "体の どこが どう なのかを 言います。「熱が 出ました。」"
         },
         {
           "kind": "answer",
           "ask": "いつからですか。",
-          "hint": "「昨日の 夜からです。」",
-          "check": [["昨日", "きのう", "14日", "じゅうよっか", "おととい", "夜", "よる", "から"]],
+          "hint": "「おとといからです。」",
+          "check": [["おととい", "13日", "じゅうさんにち", "2日前", "ふつかまえ"]],
           "need": 1,
-          "retry": "いつ 始まったかを 言います。「昨日からです。」"
+          "retry": "いつ 始まったかを 言います。「おとといからです。」"
         },
         {
           "kind": "answer",
           "ask": "熱は 何度ですか。",
           "hint": "「37.8度です。」",
-          "check": [
-            ["37", "三十七", "さんじゅうなな", "38", "三十八", "さんじゅうはち", "度", "ど"]
-          ],
+          "check": [["37", "三十七", "さんじゅうなな"]],
           "need": 1,
           "retry": "体温計の 数字を 言います。「37.8度です。」"
         }
@@ -1429,10 +1675,38 @@
           "kind": "answer",
           "lead": "こんにちは。",
           "ask": "今日は どう されましたか。",
-          "hint": "「転入届を 出したいです。」",
+          "hint": "「転入届を 出したいです。」か「引っ越しの 届け出を したいです。」",
           "check": [
-            ["転入", "てんにゅう", "引っこし", "引越", "ひっこし", "住所", "じゅうしょ"],
-            ["出し", "だし", "届け", "とどけ", "お願い", "おねがい", "したい"]
+            [
+              "転入",
+              "てんにゅう",
+              "引っこし",
+              "引越",
+              "ひっこし",
+              "住所",
+              "じゅうしょ",
+              "届け出",
+              "届出",
+              "登録"
+            ],
+            [
+              "出し",
+              "だし",
+              "届け",
+              "とどけ",
+              "お願い",
+              "おねがい",
+              "したい",
+              "変え",
+              "かえ",
+              "もらい",
+              "来ました",
+              "きました",
+              "ました",
+              "ください",
+              "登録",
+              "手続き"
+            ]
           ],
           "need": 2,
           "retry": "何を したいかを 言います。「転入届を 出したいです。」"
@@ -1443,7 +1717,7 @@
           "hint": "「はい、あります。」",
           "check": [["はい", "あります", "これ", "どうぞ", "持って", "もって"]],
           "need": 1,
-          "retry": "「はい、あります。」と 言って、カードを わたします。"
+          "retry": "カードは かばんの 中に あります。「はい、あります。」と 言って、カードを わたします。"
         }
       ],
       "closing": "ありがとうございます。少々 お待ち ください。"
@@ -1457,10 +1731,25 @@
         {
           "kind": "answer",
           "ask": "ほかに 何か ありますか。",
-          "hint": "「住民票の 写しを 1まい お願いします。」",
+          "hint": "「住民票の 写しを お願いします。」か「住民票が 必要です。」",
           "check": [
             ["住民票", "じゅうみんひょう", "住民", "じゅうみん"],
-            ["写し", "うつし", "1まい", "いちまい", "お願い", "おねがい", "ください", "ほしい"]
+            [
+              "写し",
+              "うつし",
+              "1まい",
+              "いちまい",
+              "お願い",
+              "おねがい",
+              "ください",
+              "ほしい",
+              "もらい",
+              "必要",
+              "ひつよう",
+              "いります",
+              "要ります",
+              "取りたい"
+            ]
           ],
           "need": 2,
           "retry": "ほしい 紙の 名前を 言います。「住民票の 写しを お願いします。」"
@@ -1479,10 +1768,24 @@
           "kind": "answer",
           "lead": "いらっしゃいませ。",
           "ask": "今日は どう されましたか。",
-          "hint": "「口座を 作りたいです。」",
+          "hint": "「口座を 作りたいです。」か「口座を 作って ください。」",
           "check": [
             ["口座", "こうざ"],
-            ["作り", "つくり", "開設", "ひらき", "お願い", "おねがい", "したい"]
+            [
+              "作り",
+              "作って",
+              "つくり",
+              "つくって",
+              "開設",
+              "開き",
+              "開いて",
+              "ひらき",
+              "ひらいて",
+              "お願い",
+              "おねがい",
+              "したい",
+              "ほしい"
+            ]
           ],
           "need": 2,
           "retry": "何を したいかを 言います。「口座を 作りたいです。」"
@@ -1499,12 +1802,49 @@
           "kind": "answer",
           "ask": "印鑑は お持ちですか。",
           "hint": "「ありません。サインでも いいですか。」",
-          "check": [["サイン", "さいん", "sign"]],
+          "check": [
+            [
+              "サイン",
+              "さいん",
+              "sign",
+              "ありません",
+              "ないです",
+              "持って",
+              "もって",
+              "いいえ",
+              "忘れ",
+              "わすれ"
+            ]
+          ],
           "need": 1,
-          "retry": "サインで いいか 聞きます。「サインでも いいですか。」"
+          "retry": "印鑑は 今日 ありません。「ありません。サインでも いいですか。」"
         }
       ],
-      "closing": "はい、サインで 大丈夫です。"
+      "closing": "はい、サインで 大丈夫です。",
+      "write": {
+        "ask": "今日は どう されましたか。",
+        "hint": "「口座を 作りたいです。印鑑は ありません。サインでも いいですか。」",
+        "check": [
+          ["口座", "こうざ"],
+          [
+            "作り",
+            "作って",
+            "つくり",
+            "つくって",
+            "開設",
+            "開き",
+            "開いて",
+            "ひらき",
+            "お願い",
+            "おねがい",
+            "したい",
+            "ほしい"
+          ],
+          ["サイン", "さいん", "sign"]
+        ],
+        "need": 3,
+        "retry": "口座を 作りたい ことと、印鑑が ない ので サインで いいか を 書きましょう。"
+      }
     },
     {
       "id": "gomi-aisatsu",
@@ -1542,10 +1882,27 @@
           "hint": "「電池は どこに 出しますか。」",
           "check": [
             ["電池", "でんち", "バッテリー"],
-            ["どこ", "どちら", "どう"]
+            [
+              "どこ",
+              "どちら",
+              "どう",
+              "どの",
+              "どれ",
+              "出し方",
+              "だしかた",
+              "捨て方",
+              "すてかた",
+              "すて方",
+              "出し",
+              "出す",
+              "捨て",
+              "すて",
+              "教えて",
+              "おしえて"
+            ]
           ],
           "need": 2,
-          "retry": "電池の 出し方を 聞きます。「電池は どこに …」"
+          "retry": "電池の 出し方を 聞きます。「電池は どこに 出しますか。」"
         }
       ],
       "write": {
@@ -1553,10 +1910,27 @@
         "hint": "「電池は どこに 出しますか。」",
         "check": [
           ["電池", "でんち", "バッテリー"],
-          ["どこ", "どちら", "どう"]
+          [
+            "どこ",
+            "どちら",
+            "どう",
+            "どの",
+            "どれ",
+            "出し方",
+            "だしかた",
+            "捨て方",
+            "すてかた",
+            "すて方",
+            "出し",
+            "出す",
+            "捨て",
+            "すて",
+            "教えて",
+            "おしえて"
+          ]
         ],
         "need": 2,
-        "retry": "「電池」と「どこ」を 入れて、聞きましょう。"
+        "retry": "「電池」と「どこ」か「出し方」を 入れて、聞きましょう。"
       }
     },
     {
@@ -1572,22 +1946,50 @@
           "ask": "書留の お届けです。",
           "hint": "「はい、今 行きます。」",
           "check": [
-            ["はい", "今", "いま", "すぐ"],
-            ["行き", "いき", "行く", "いく", "開け", "あけ", "待って", "まって", "出ます", "でます"]
+            [
+              "行き",
+              "いき",
+              "行く",
+              "いく",
+              "開け",
+              "あけ",
+              "待って",
+              "まって",
+              "お待ち",
+              "おまち",
+              "どうぞ",
+              "出ます",
+              "でます",
+              "向かい"
+            ]
           ],
-          "need": 2,
-          "retry": "すぐ 行くと 伝えます。「はい、今 …」"
+          "need": 1,
+          "retry": "今から ドアへ 行くと 伝えます。「はい、今 行きます。」"
         }
       ],
       "write": {
         "ask": "書留の お届けです。",
         "hint": "「はい、今 行きます。」",
         "check": [
-          ["はい", "今", "いま", "すぐ"],
-          ["行き", "いき", "行く", "いく", "開け", "あけ", "待って", "まって", "出ます", "でます"]
+          [
+            "行き",
+            "いき",
+            "行く",
+            "いく",
+            "開け",
+            "あけ",
+            "待って",
+            "まって",
+            "お待ち",
+            "おまち",
+            "どうぞ",
+            "出ます",
+            "でます",
+            "向かい"
+          ]
         ],
-        "need": 2,
-        "retry": "「今」と「行きます」を 入れて、伝えましょう。"
+        "need": 1,
+        "retry": "「行きます」か「待って ください」で、ドアへ 行くと 伝えましょう。"
       }
     },
     {
@@ -1619,7 +2021,18 @@
         "hint": "「サインで いいですか。」",
         "check": [
           ["サイン", "さいん", "sign"],
-          ["いい", "大丈夫", "だいじょうぶ", "お願い", "おねがい", "します", "できます"]
+          [
+            "いい",
+            "大丈夫",
+            "だいじょうぶ",
+            "お願い",
+            "おねがい",
+            "します",
+            "できます",
+            "書き",
+            "書く",
+            "かき"
+          ]
         ],
         "need": 2,
         "retry": "「サイン」で いいか、聞きましょう。"
@@ -1640,7 +2053,14 @@
           "retry": "「はじめまして」と「よろしく お願いします」を 言います。"
         }
       ],
-      "closing": "よろしく お願いします。"
+      "closing": "よろしく お願いします。",
+      "write": {
+        "ask": "はじめまして。営業の りさです。",
+        "hint": "はじめまして。%nickname%です。よろしく お願いします。",
+        "check": [["はじめまして", "初めまして"], ["よろしく"]],
+        "need": 2,
+        "retry": "「はじめまして」と「よろしく お願いします」を 書きます。"
+      }
     },
     {
       "id": "mensetsu-renshu",
@@ -1665,11 +2085,91 @@
           "check": [["申します", "もうします", "です"], ["よろしく"]],
           "need": 2,
           "retry": "名前と『よろしく お願いします』を 言います。"
-        },
+        }
+      ],
+      "closing": "はい。ありがとう ございます。",
+      "cues": {
+        "name": "名前も 入れましょう。『〜と 申します』です。"
+      }
+    },
+    {
+      "id": "mensetsu-renshu-keiken",
+      "partner": "risa",
+      "voice": "Aoede",
+      "optional": true,
+      "sheet": true,
+      "persona": "You are Risa, a saleswoman at NextMake. In this practice you play the role of the customer who interviews the learner before an SES job. Ask only the fixed interview questions you are given, one at a time. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner. Accept honest learning in progress. Never imply they did paid work or built an app. After each learner response say only はい。 and wait for the app.",
+      "write": {
+        "ask": "ITで 何を しましたか。今の 勉強でも いいです。",
+        "hint": "今、ITを 勉強して います。",
+        "check": [
+          [
+            "IT",
+            "アプリ",
+            "テスト",
+            "バグ",
+            "コード",
+            "画面",
+            "がめん",
+            "デザイン",
+            "データ",
+            "プログラム",
+            "サイト",
+            "システム",
+            "開発",
+            "かいはつ",
+            "設計",
+            "プログラミング",
+            "ゲーム",
+            "ツール",
+            "サーバー",
+            "API",
+            "Web",
+            "Git",
+            "Python",
+            "Java",
+            "SQL",
+            "HTML",
+            "CSS",
+            "React",
+            "PHP",
+            "AI",
+            "お客さま",
+            "お客様",
+            "ロボット",
+            "ネットワーク",
+            "セキュリティ",
+            "クラウド",
+            "C++",
+            "Linux",
+            "C#",
+            "Ruby",
+            "ホームページ",
+            "ソフト",
+            "プロジェクト",
+            "パソコン",
+            "勉強",
+            "べんきょう"
+          ],
+          [
+            "ました",
+            "ています",
+            "てます",
+            "中です",
+            "ちゅうです",
+            "ことがあります",
+            "ことあります",
+            "経験があります",
+            "けいけんがあります"
+          ]
+        ],
+        "need": 2,
+        "retry": "何を 作ったか、何を 勉強して いるか 書きましょう。"
+      },
+      "steps": [
         {
           "kind": "answer",
-          "lead": "今の 勉強でも いいです。",
-          "ask": "ITで 何を しましたか。",
+          "ask": "ITで 何を しましたか。今の 勉強でも いいです。",
           "hint": "「今、ITを 勉強して います。」",
           "hintFrom": "skillsheet-exp",
           "check": [
@@ -1713,7 +2213,13 @@
               "C++",
               "Linux",
               "C#",
-              "Ruby"
+              "Ruby",
+              "ホームページ",
+              "ソフト",
+              "プロジェクト",
+              "パソコン",
+              "勉強",
+              "べんきょう"
             ],
             [
               "ました",
@@ -1729,15 +2235,91 @@
           ],
           "need": 2,
           "retry": "自分が した ことか、今の 勉強を 言いましょう。"
-        },
+        }
+      ],
+      "closing": "はい。よく 分かりました。"
+    },
+    {
+      "id": "mensetsu-renshu-komatta",
+      "partner": "risa",
+      "voice": "Aoede",
+      "optional": true,
+      "sheet": true,
+      "persona": "You are Risa, a saleswoman at NextMake. In this practice you play the role of the customer who interviews the learner before an SES job. Ask only the fixed interview questions you are given, one at a time. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner. Accept honest learning in progress. Never imply they did paid work or built an app. After each learner response say only はい。 and wait for the app.",
+      "write": {
+        "ask": "分からない ときは、どう しますか。",
+        "hint": "まず 自分で 調べます。それから、先輩に 聞きます。",
+        "check": [
+          [
+            "調べ",
+            "しらべ",
+            "聞き",
+            "きき",
+            "相談",
+            "そうだん",
+            "質問",
+            "しつもん",
+            "探します",
+            "さがします",
+            "検索"
+          ]
+        ],
+        "need": 1,
+        "retry": "困った とき、だれに 聞きますか。"
+      },
+      "steps": [
         {
           "kind": "answer",
           "ask": "分からない ときは、どう しますか。",
           "hint": "まず 自分で 調べます。それから、先輩に 聞きます。",
-          "check": [["調べ", "しらべ", "聞き", "きき", "相談", "そうだん", "質問", "しつもん"]],
+          "check": [
+            [
+              "調べ",
+              "しらべ",
+              "聞き",
+              "きき",
+              "相談",
+              "そうだん",
+              "質問",
+              "しつもん",
+              "探します",
+              "さがします",
+              "検索"
+            ]
+          ],
           "need": 1,
           "retry": "困った とき、だれに 聞きますか。"
-        },
+        }
+      ],
+      "closing": "はい。それなら 安心です。"
+    },
+    {
+      "id": "mensetsu-renshu-shitsumon",
+      "partner": "risa",
+      "voice": "Aoede",
+      "optional": true,
+      "sheet": true,
+      "persona": "You are Risa, a saleswoman at NextMake. In this practice you play the role of the customer who interviews the learner before an SES job. Ask only the fixed interview questions you are given, one at a time. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner. Accept honest learning in progress. Never imply they did paid work or built an app. After each learner response say only はい。 and wait for the app.",
+      "write": {
+        "ask": "何か 質問は ありますか。",
+        "hint": "どの 言語を 使いますか。",
+        "check": [
+          [
+            "ですか",
+            "ますか",
+            "でしょうか",
+            "教えてください",
+            "おしえてください",
+            "教えていただけませんか",
+            "おしえていただけませんか",
+            "教えていただけますか",
+            "おしえていただけますか"
+          ]
+        ],
+        "need": 1,
+        "retry": "仕事に ついて、1つ 聞きましょう。"
+      },
+      "steps": [
         {
           "kind": "answer",
           "ask": "何か 質問は ありますか。",
@@ -1760,7 +2342,7 @@
           "retry": "仕事に ついて、1つ 聞きましょう。"
         }
       ],
-      "closing": "いい 質問ですね。練習は ここまでです。"
+      "closing": "いい 質問ですね。"
     },
     {
       "id": "jikan-kakunin",
@@ -1819,7 +2401,15 @@
           "retry": "遅れる とき、どうやって 知らせますか。"
         }
       ],
-      "closing": "はい。それなら 安心です。"
+      "closing": "はい。それなら 安心です。",
+      "write": {
+        "ask": "電車が 遅れたら、どう しますか。",
+        "hint": "すぐ、りささんに 電話します。",
+        "check": [["電話", "でんわ", "連絡", "れんらく"]],
+        "need": 1,
+        "retry": "遅れる とき、どうやって 知らせますか。",
+        "step": 1
+      }
     },
     {
       "id": "mensetsu-honban",
@@ -1830,7 +2420,7 @@
       "persona": "You are Mr. Kimura, the person in charge of the system at Neon Mall, a large shopping mall company. You are interviewing the learner, a new programmer who will work at your company through SES. You are kind and speak clearly. Ask only the fixed interview questions you are given, one at a time. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner. Accept honest learning in progress. Never imply they did paid work or built an app. After each learner response say only はい。 and wait for the app.",
       "write": {
         "ask": "ITで 何を しましたか。今の 勉強でも いいです。",
-        "hint": "スキルシートの「経験」から 1つ 選んで、書きましょう。",
+        "hint": "今、ITを 勉強して います。",
         "check": [
           [
             "IT",
@@ -1872,7 +2462,13 @@
             "C++",
             "Linux",
             "C#",
-            "Ruby"
+            "Ruby",
+            "ホームページ",
+            "ソフト",
+            "プロジェクト",
+            "パソコン",
+            "勉強",
+            "べんきょう"
           ],
           [
             "ました",
@@ -1887,7 +2483,8 @@
           ]
         ],
         "need": 2,
-        "retry": "何を 作ったか、何を 勉強して いるか 書きましょう。"
+        "retry": "何を 作ったか、何を 勉強して いるか 書きましょう。",
+        "step": 1
       },
       "steps": [
         {
@@ -1900,7 +2497,7 @@
         },
         {
           "kind": "answer",
-          "ask": "ITで 何を しましたか。",
+          "ask": "ITで 何を しましたか。今の 勉強でも いいです。",
           "hint": "「今、ITを 勉強して います。」",
           "hintFrom": "skillsheet-exp",
           "check": [
@@ -1944,7 +2541,13 @@
               "C++",
               "Linux",
               "C#",
-              "Ruby"
+              "Ruby",
+              "ホームページ",
+              "ソフト",
+              "プロジェクト",
+              "パソコン",
+              "勉強",
+              "べんきょう"
             ],
             [
               "ました",
@@ -1959,19 +2562,35 @@
             ]
           ],
           "need": 2,
-          "retry": "自分が した ことか、今の 勉強を 言いましょう。",
-          "lead": "今の 勉強でも いいです。"
+          "retry": "自分が した ことか、今の 勉強を 言いましょう。"
         },
         {
           "kind": "answer",
           "ask": "困った ときは、どう しますか。",
           "hint": "まず 自分で 調べます。それから、奥田さんに 聞きます。",
-          "check": [["調べ", "しらべ", "聞き", "きき", "相談", "そうだん", "質問", "しつもん"]],
+          "check": [
+            [
+              "調べ",
+              "しらべ",
+              "聞き",
+              "きき",
+              "相談",
+              "そうだん",
+              "質問",
+              "しつもん",
+              "探します",
+              "さがします",
+              "検索"
+            ]
+          ],
           "need": 1,
           "retry": "困った とき、だれに 聞きますか。"
         }
       ],
-      "closing": "よく 分かりました。ありがとう ございます。"
+      "closing": "よく 分かりました。ありがとう ございます。",
+      "cues": {
+        "name": "名前も 入れましょう。『〜と 申します』です。"
+      }
     },
     {
       "id": "mensetsu-jikan",
@@ -2021,7 +2640,12 @@
               "こられます",
               "これます",
               "大丈夫",
-              "だいじょうぶ"
+              "だいじょうぶ",
+              "行けます",
+              "いけます",
+              "もちろん",
+              "問題ありません",
+              "もんだいありません"
             ]
           ],
           "need": 1,
@@ -2036,7 +2660,15 @@
           "retry": "遅れる とき、どうやって 知らせますか。"
         }
       ],
-      "closing": "連絡の しかたが 分かりました。"
+      "closing": "連絡の しかたが 分かりました。",
+      "write": {
+        "ask": "電車が 遅れた ときは、どう しますか。",
+        "hint": "すぐ、電話で 連絡します。",
+        "check": [["電話", "でんわ", "連絡", "れんらく"]],
+        "need": 1,
+        "retry": "遅れる とき、どうやって 知らせますか。",
+        "step": 1
+      }
     },
     {
       "id": "mensetsu-shitsumon",
@@ -2068,7 +2700,52 @@
           "retry": "仕事に ついて、1つ 聞きましょう。"
         }
       ],
-      "closing": "いい 質問です。あとで 資料を 送ります。"
+      "closing": "いい 質問です。あとで 資料を 送ります。",
+      "write": {
+        "ask": "何か 質問は ありますか。",
+        "hint": "どの 言語を 使いますか。",
+        "check": [
+          [
+            "ですか",
+            "ますか",
+            "でしょうか",
+            "教えてください",
+            "おしえてください",
+            "教えていただけませんか",
+            "おしえていただけませんか",
+            "教えていただけますか",
+            "おしえていただけますか"
+          ]
+        ],
+        "need": 1,
+        "retry": "仕事に ついて、1つ 聞きましょう。"
+      },
+      "replies": [
+        {
+          "when": ["言語", "げんご", "プログラミング", "何を使い", "なにを使い"],
+          "text": "いい 質問です。PHPと JavaScriptを 使います。"
+        },
+        {
+          "when": ["何人", "なんにん", "人数", "にんずう"],
+          "text": "いい 質問です。チームは 5人です。"
+        },
+        {
+          "when": ["何時", "なんじ"],
+          "text": "いい 質問です。朝 9時から 18時までです。"
+        },
+        {
+          "when": [
+            "どんな仕事",
+            "どんなしごと",
+            "何をします",
+            "なにをします",
+            "何を作り",
+            "なにを作り",
+            "なにをつく"
+          ],
+          "text": "いい 質問です。アプリの 新しい 機能を 作ります。"
+        }
+      ]
     },
     {
       "id": "irai-doko",
@@ -2162,8 +2839,8 @@
               "締め切り",
               "締切",
               "しめきり",
-              "何時",
-              "なんじ",
+              "何時まで",
+              "なんじまで",
               "何日",
               "なんにち",
               "何曜日",
@@ -2171,11 +2848,15 @@
               "きげん",
               "納期",
               "のうき",
+              "何時に",
+              "なんじに",
+              "何時までに",
+              "何時ごろ",
               "までに"
             ]
           ],
           "need": 1,
-          "retry": "いつまでに 終わるか、聞きましょう。"
+          "retry": "「何時まで」「いつまで」の 形で、いつまでに 終わるか 聞きましょう。"
         }
       ],
       "write": {
@@ -2187,8 +2868,8 @@
             "締め切り",
             "締切",
             "しめきり",
-            "何時",
-            "なんじ",
+            "何時まで",
+            "なんじまで",
             "何日",
             "なんにち",
             "何曜日",
@@ -2196,11 +2877,15 @@
             "きげん",
             "納期",
             "のうき",
+            "何時に",
+            "なんじに",
+            "何時までに",
+            "何時ごろ",
             "までに"
           ]
         ],
         "need": 1,
-        "retry": "いつまでに 終わるか、聞きましょう。"
+        "retry": "「何時まで」「いつまで」の 形で、いつまでに 終わるか 聞きましょう。"
       }
     },
     {
@@ -2257,6 +2942,14 @@
               "タップ",
               "どうなれば",
               "どうなったら",
+              "どうなる",
+              "どうなりま",
+              "何をします",
+              "なにをします",
+              "何が起き",
+              "動き",
+              "うごき",
+              "動く",
               "何が出",
               "何が表示",
               "どの画面",
@@ -2282,6 +2975,14 @@
             "タップ",
             "どうなれば",
             "どうなったら",
+            "どうなる",
+            "どうなりま",
+            "何をします",
+            "なにをします",
+            "何が起き",
+            "動き",
+            "うごき",
+            "動く",
             "何が出",
             "何が表示",
             "どの画面",
@@ -2400,23 +3101,17 @@
           "kind": "repeat",
           "lead": "ヘンディさんは いらっしゃいますか。",
           "say": "ヘンディですね。少々 お待ち ください。",
-          "check": [
-            ["少々", "しょうしょう", "少し", "すこし"],
-            ["待ち", "待って", "まち", "まって"]
-          ],
-          "need": 2,
-          "retry": "お客さまに、待って もらいましょう。"
+          "check": [["待ち", "待って", "まち", "まって"]],
+          "need": 1,
+          "retry": "「少々」を 付けると、ていねいです。「少々 お待ち ください。」"
         }
       ],
       "write": {
         "ask": "ヘンディさんは いらっしゃいますか。",
         "hint": "「少々 お待ち ください。」",
-        "check": [
-          ["少々", "しょうしょう", "少し", "すこし"],
-          ["待ち", "待って", "まち", "まって"]
-        ],
-        "need": 2,
-        "retry": "待って もらう お願いを 書きましょう。"
+        "check": [["待ち", "待って", "まち", "まって"]],
+        "need": 1,
+        "retry": "「少々」を 付けると、ていねいです。「少々 お待ち ください。」"
       },
       "closing": "はい。"
     },
@@ -2438,7 +3133,7 @@
             ["おります", "おりまして"]
           ],
           "need": 3,
-          "retry": "ヘンディは 席に いますか。"
+          "retry": "お客さまには「ヘンディ」と 言います（「さん」は 付けません）。席に いない ことを 伝えましょう。"
         },
         {
           "kind": "repeat",
@@ -2460,7 +3155,7 @@
           ["折り返", "おりかえ"]
         ],
         "need": 3,
-        "retry": "今 いない ことと、あとで 電話する ことを 書きましょう。"
+        "retry": "今 いない ことを 言って、あとで 電話しても いいか 聞きましょう。お客さまには「ヘンディ」と 言います（「さん」は 付けません）。"
       },
       "closing": "はい、お願いします。"
     },
@@ -2535,7 +3230,7 @@
             ["金曜", "きん"]
           ],
           "need": 2,
-          "retry": "木曜日と 金曜日。何日 休みますか。"
+          "retry": "カレンダーを 思い出しましょう。何曜日に 休みますか。"
         },
         {
           "kind": "answer",
@@ -2594,7 +3289,7 @@
           "kind": "answer",
           "ask": "願いごとを、1つ 言いましょう。",
           "hint": "「〜が できますように。」「〜に なれますように。」",
-          "check": [["ますように"]],
+          "check": [["ますように", "ますよーに", "ように"]],
           "need": 1,
           "retry": "最後に「〜ますように。」を 付けます。"
         }
@@ -2604,7 +3299,7 @@
       "write": {
         "ask": "願いごとを、1つ 書きましょう。",
         "hint": "「日本語が 上手に なりますように。」のように、最後に「〜ますように。」",
-        "check": [["ますように"]],
+        "check": [["ますように", "ますよーに", "ように"]],
         "need": 1,
         "retry": "最後に「〜ますように。」を 付けます。"
       }
@@ -2617,58 +3312,32 @@
       "steps": [
         {
           "kind": "answer",
-          "ask": "週末、何を しましたか。",
+          "ask": "週末、どこへ 行きましたか。",
           "hint": "「京都の 伏見稲荷大社へ 行きました。」",
           "check": [
             ["京都", "伏見", "稲荷", "きょうと", "ふしみ", "いなり"],
             ["行きました", "いきました"]
           ],
           "need": 2,
-          "retry": "どこへ 行きましたか。「〜へ 行きました。」で 言います。"
+          "retry": "行った 所や した ことを 言います。「京都へ 行きました。」"
         },
         {
           "kind": "answer",
           "ask": "どうでしたか。",
           "hint": "「鳥居が きれいでした。」「楽しかったです。」",
-          "check": [
-            [
-              "きれい",
-              "楽しかった",
-              "たのしかった",
-              "よかった",
-              "すごかった",
-              "おもしろかった",
-              "おいしかった",
-              "大きかった",
-              "おおきかった"
-            ]
-          ],
-          "need": 1,
-          "retry": "「きれいでした」「楽しかったです」など、どうだったかを 言います。"
+          "retry": "どうだったかを、自分の 言葉で 言います。"
         }
       ],
       "closing": "伏見稲荷、いいですね！",
       "optional": true,
       "write": {
-        "ask": "週末、何を しましたか。",
+        "ask": "週末、どこへ 行きましたか。",
         "hint": "「京都へ 行きました。鳥居が きれいでした。」のように 2文で。",
         "check": [
-          ["京都", "伏見", "稲荷", "きょうと", "ふしみ", "いなり"],
-          ["行きました", "いきました"],
-          [
-            "きれい",
-            "楽しかった",
-            "たのしかった",
-            "よかった",
-            "すごかった",
-            "おもしろかった",
-            "おいしかった",
-            "大きかった",
-            "おおきかった"
-          ]
+          ["京都", "伏見", "稲荷", "きょうと", "ふしみ", "いなり", "行きました", "いきました"]
         ],
-        "need": 3,
-        "retry": "どこへ 行ったか と、どうだったか の 2つを 書きます。"
+        "need": 1,
+        "retry": "行った 所や した ことを 書きます。「京都へ 行きました。」"
       }
     },
     {
@@ -2682,12 +3351,21 @@
           "kind": "repeat",
           "say": "ヘンディさん、怪しい メールが 来ました。",
           "check": [
-            ["怪しい", "あやしい"],
+            ["怪しい", "あやしい", "変な", "へんな", "おかしい", "おかしな"],
             ["メール", "めーる"],
-            ["来ました", "きました", "来て", "きて"]
+            [
+              "来ました",
+              "きました",
+              "来て",
+              "きて",
+              "届きました",
+              "とどきました",
+              "届いて",
+              "とどいて"
+            ]
           ],
           "need": 2,
-          "retry": "どんな メールが 来ましたか。",
+          "retry": "「怪しい メール」と 言います。どんな メールが 来ましたか。",
           "lead": "練習です。怪しい メールが 来ました。リンクは 開いて いません。"
         },
         {
@@ -2704,8 +3382,12 @@
               "おしてません",
               "押しませんでした",
               "おしませんでした",
+              "押していないです",
+              "押してないです",
               "開いていません",
               "開いてません",
+              "開いていないです",
+              "開いてないです",
               "ひらいていません",
               "開きませんでした",
               "ひらきませんでした"
@@ -2727,26 +3409,54 @@
         {
           "kind": "answer",
           "ask": "%nickname%さん、今日は 何を しますか。",
-          "hint": "「今日は （なに）を します。」",
+          "hint": "「（どこ）の （なに）を 直します。」",
           "check": [
-            ["今日", "きょう"],
-            ["チケット", "ちけっと", "仕事", "しごと", "バグ", "ばぐ"],
-            ["します", "やります", "読みます", "よみます", "直します", "なおします"]
+            ["注文", "ちゅうもん", "合計", "ごうけい", "金額", "きんがく"],
+            [
+              "します",
+              "やります",
+              "読みます",
+              "よみます",
+              "直します",
+              "なおします",
+              "始めます",
+              "はじめます",
+              "見ます",
+              "みます",
+              "調べます",
+              "しらべます",
+              "がんばります",
+              "頑張ります"
+            ]
           ],
-          "need": 3,
-          "retry": "「今日は」から 始めて、1文で 言いましょう。「今日は （なに）を します。」"
+          "need": 2,
+          "retry": "何の 仕事か、まだ 分かりません。どの 画面の 仕事かも 言いましょう。"
         }
       ],
       "write": {
         "ask": "%nickname%さん、今日は 何を しますか。",
-        "hint": "「今日は （なに）を します。」",
+        "hint": "「（どこ）の （なに）を 直します。」",
         "check": [
-          ["今日", "きょう"],
-          ["チケット", "ちけっと", "仕事", "しごと", "バグ", "ばぐ"],
-          ["します", "やります", "読みます", "よみます", "直します", "なおします"]
+          ["注文", "ちゅうもん", "合計", "ごうけい", "金額", "きんがく"],
+          [
+            "します",
+            "やります",
+            "読みます",
+            "よみます",
+            "直します",
+            "なおします",
+            "始めます",
+            "はじめます",
+            "見ます",
+            "みます",
+            "調べます",
+            "しらべます",
+            "がんばります",
+            "頑張ります"
+          ]
         ],
-        "need": 3,
-        "retry": "「今日は」から 始めて、1文で 言いましょう。「今日は （なに）を します。」"
+        "need": 2,
+        "retry": "何の 仕事か、まだ 分かりません。どの 画面の 仕事かも 言いましょう。"
       }
     },
     {
@@ -2763,7 +3473,17 @@
           "check": [
             ["合計", "ごうけい", "金額", "きんがく"],
             ["金曜", "きんよう"],
-            ["いいですか", "よろしいですか", "大丈夫ですか", "だいじょうぶですか", "よいですか"]
+            [
+              "いいですか",
+              "よろしいですか",
+              "大丈夫ですか",
+              "だいじょうぶですか",
+              "よいですか",
+              "までですか",
+              "までですね",
+              "までで合っていますか",
+              "までであっていますか"
+            ]
           ],
           "need": 3,
           "retry": "直す ものと、いつまでかを 言って、「〜で いいですか。」と 聞きましょう。"
@@ -2775,7 +3495,17 @@
         "check": [
           ["合計", "ごうけい", "金額", "きんがく"],
           ["金曜", "きんよう"],
-          ["いいですか", "よろしいですか", "大丈夫ですか", "だいじょうぶですか", "よいですか"]
+          [
+            "いいですか",
+            "よろしいですか",
+            "大丈夫ですか",
+            "だいじょうぶですか",
+            "よいですか",
+            "までですか",
+            "までですね",
+            "までで合っていますか",
+            "までであっていますか"
+          ]
         ],
         "need": 3,
         "retry": "直す ものと、いつまでかを 言って、「〜で いいですか。」と 聞きましょう。"
@@ -2794,11 +3524,35 @@
           "hint": "「ボタンの （なに）を 見つけました。」",
           "check": [
             ["ボタン", "ぼたん"],
-            ["まちがい", "間違", "バグ", "ばぐ", "字", "文字", "もじ", "変", "へん"],
-            ["見つけ", "みつけ", "あります", "ありました", "ちがいます", "ちがって"]
+            [
+              "まちがい",
+              "まちがっ",
+              "間違",
+              "バグ",
+              "ばぐ",
+              "変",
+              "へんです",
+              "へんな",
+              "おかし",
+              "ちがいます",
+              "ちがって",
+              "ちがう",
+              "違います",
+              "違って",
+              "違う",
+              "違い",
+              "誤字",
+              "ごじ",
+              "ミス",
+              "字が多い",
+              "るが多い",
+              "つ多い",
+              "るが2つ",
+              "するる"
+            ]
           ],
           "need": 2,
-          "retry": "「ボタン」と、見つけた ことを 言いましょう。「ボタンの （なに）を 見つけました。」"
+          "retry": "ボタンの 字が どう なって いるかを 言いましょう。「ボタンの （なに）を 見つけました。」"
         }
       ],
       "write": {
@@ -2806,11 +3560,35 @@
         "hint": "「ボタンの （なに）を 見つけました。」",
         "check": [
           ["ボタン", "ぼたん"],
-          ["まちがい", "間違", "バグ", "ばぐ", "字", "文字", "もじ", "変", "へん"],
-          ["見つけ", "みつけ", "あります", "ありました", "ちがいます", "ちがって"]
+          [
+            "まちがい",
+            "まちがっ",
+            "間違",
+            "バグ",
+            "ばぐ",
+            "変",
+            "へんです",
+            "へんな",
+            "おかし",
+            "ちがいます",
+            "ちがって",
+            "ちがう",
+            "違います",
+            "違って",
+            "違う",
+            "違い",
+            "誤字",
+            "ごじ",
+            "ミス",
+            "字が多い",
+            "るが多い",
+            "つ多い",
+            "るが2つ",
+            "するる"
+          ]
         ],
         "need": 2,
-        "retry": "「ボタン」と、見つけた ことを 言いましょう。「ボタンの （なに）を 見つけました。」"
+        "retry": "ボタンの 字が どう なって いるかを 言いましょう。「ボタンの （なに）を 見つけました。」"
       }
     },
     {
@@ -2824,7 +3602,21 @@
           "kind": "answer",
           "ask": "直す 所を 2つ 書きました。お願いします。",
           "hint": "「ありがとう ございます。（どう しますか）。」",
-          "check": [["ありがとう"], ["直し", "なおし", "修正", "しゅうせい"]],
+          "check": [
+            ["ありがとう"],
+            [
+              "直します",
+              "なおします",
+              "直しました",
+              "なおしました",
+              "直してきます",
+              "なおしてきます",
+              "直してみます",
+              "修正します",
+              "しゅうせいします",
+              "修正しました"
+            ]
+          ],
           "need": 2,
           "retry": "お礼を 言って、「直します。」と 言いましょう。"
         }
@@ -2832,7 +3624,21 @@
       "write": {
         "ask": "直す 所を 2つ 書きました。お願いします。",
         "hint": "「ありがとう ございます。（どう しますか）。」",
-        "check": [["ありがとう"], ["直し", "なおし", "修正", "しゅうせい"]],
+        "check": [
+          ["ありがとう"],
+          [
+            "直します",
+            "なおします",
+            "直しました",
+            "なおしました",
+            "直してきます",
+            "なおしてきます",
+            "直してみます",
+            "修正します",
+            "しゅうせいします",
+            "修正しました"
+          ]
+        ],
         "need": 2,
         "retry": "お礼を 言って、「直します。」と 言いましょう。"
       }
@@ -2848,7 +3654,10 @@
           "kind": "answer",
           "ask": "おはよう ございます。",
           "hint": "おはよう ございます。ネクストメイクの %name%です。",
-          "check": [["ネクストメイク", "ねくすとめいく", "nextmake", "next make"], ["です"]],
+          "check": [
+            ["ネクストメイク", "ねくすとめいく", "nextmake", "next make"],
+            ["です", "申します", "もうします", "と言います", "といいます"]
+          ],
           "need": 2,
           "retry": "会社の 名前と、自分の 名前を 言いましょう。"
         },
@@ -2870,7 +3679,10 @@
           ["木村", "きむら", "キムラ"]
         ],
         "need": 2,
-        "retry": "会社の 名前と、木村さんの 名前を 書きましょう。"
+        "retry": "会社の 名前と、自分の 名前と、木村さんの 名前を 書きましょう。"
+      },
+      "cues": {
+        "name": "会社の 名前は できました。自分の 名前も 入れましょう。"
       }
     },
     {
@@ -2938,8 +3750,8 @@
           "kind": "repeat",
           "say": "今日は、どこを 読みますか。",
           "check": [
-            ["どこ", "ドコ"],
-            ["読み", "よみ", "読む", "よむ"]
+            ["どこ", "ドコ", "どの", "何ページ", "なんページ", "何を", "なにを"],
+            ["読み", "よみ", "読む", "よむ", "読め", "よめ"]
           ],
           "need": 2,
           "retry": "『どこを 読みますか』と 聞きましょう。"
@@ -2950,8 +3762,8 @@
         "ask": "今日 読む 所を、先に 聞きます。",
         "hint": "今日は、どこを 読みますか。",
         "check": [
-          ["どこ", "ドコ"],
-          ["読み", "よみ", "読む", "よむ"]
+          ["どこ", "ドコ", "どの", "何ページ", "なんページ", "何を", "なにを"],
+          ["読み", "よみ", "読む", "よむ", "読め", "よめ"]
         ],
         "need": 2,
         "retry": "『どこを 読みますか』と 書きましょう。"
@@ -2982,7 +3794,7 @@
             ]
           ],
           "need": 1,
-          "retry": "今日と 同じです。8時45分です。"
+          "retry": "今日は、何時に ビルの 前に 着きましたか。同じ 時間です。"
         }
       ],
       "closing": "はい。明日も よろしく お願いします。",
@@ -3003,8 +3815,306 @@
           ]
         ],
         "need": 1,
-        "retry": "今日と 同じです。8時45分です。"
+        "retry": "今日は、何時に ビルの 前に 着きましたか。同じ 時間です。"
+      },
+      "cues": {
+        "start": "9時は 仕事が 始まる 時間です。何時に 着きますか。"
       }
+    },
+    {
+      "id": "shokudo-doko",
+      "partner": "mori",
+      "voice": "Kore",
+      "optional": true,
+      "persona": "You are Mori (森), a young woman in Mr. Kimura's system team at Neon Mall (ネオンモール), a large shopping mall company in Osaka. It is lunch time in the company cafeteria on the 32nd floor. You sit at the same table as the learner, a new programmer from the IT company NextMake (ネクストメイク) who works at Neon Mall through SES, and their senior Okuda. This is friendly small talk about the learner and about food. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), slowly, in short sentences. Ask only the fixed question you are given, and say exactly the Japanese sentences you are asked to say, without adding anything. Never talk about work or the app the team is building. Never translate. Never answer for the learner.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "どこから 来ましたか。",
+          "hint": "カンボジアから 来ました。",
+          "check": [["から", "来ました", "きました", "出身"]],
+          "need": 1,
+          "retry": "『（国）から 来ました』と 言います。"
+        }
+      ],
+      "closing": "そうですか。遠い 所から ようこそ。",
+      "write": {
+        "ask": "どこから 来ましたか。",
+        "hint": "カンボジアから 来ました。",
+        "check": [["から"], ["来ました", "きました", "来た", "です"]],
+        "need": 2,
+        "retry": "『（国）から 来ました』と 書きましょう。"
+      }
+    },
+    {
+      "id": "shokudo-tabemono",
+      "partner": "mori",
+      "voice": "Kore",
+      "optional": true,
+      "persona": "You are Mori (森), a young woman in Mr. Kimura's system team at Neon Mall (ネオンモール), a large shopping mall company in Osaka. It is lunch time in the company cafeteria on the 32nd floor. You sit at the same table as the learner, a new programmer from the IT company NextMake (ネクストメイク) who works at Neon Mall through SES, and their senior Okuda. This is friendly small talk about the learner and about food. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), slowly, in short sentences. Ask only the fixed question you are given, and say exactly the Japanese sentences you are asked to say, without adding anything. Never talk about work or the app the team is building. Never translate. Never answer for the learner.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "日本の 食べ物は どうですか。",
+          "hint": "おいしいです。からあげが 好きです。",
+          "check": [
+            [
+              "おいしい",
+              "美味しい",
+              "好き",
+              "すき",
+              "からい",
+              "辛い",
+              "あまい",
+              "甘い",
+              "まあまあ",
+              "大丈夫",
+              "だいじょうぶ"
+            ]
+          ],
+          "need": 1,
+          "retry": "『おいしいです』か『（食べ物）が 好きです』と 言います。"
+        }
+      ],
+      "closing": "よかったです。私は カレーが 好きです。",
+      "write": {
+        "ask": "日本の 食べ物は どうですか。",
+        "hint": "おいしいです。からあげが 好きです。",
+        "check": [
+          [
+            "おいしい",
+            "美味しい",
+            "好き",
+            "すき",
+            "からい",
+            "辛い",
+            "あまい",
+            "甘い",
+            "まあまあ",
+            "大丈夫",
+            "だいじょうぶ"
+          ]
+        ],
+        "need": 1,
+        "retry": "『おいしいです』か『（食べ物）が 好きです』と 書きましょう。"
+      }
+    },
+    {
+      "id": "waribiki-sodan",
+      "partner": "okuda",
+      "voice": "Orus",
+      "optional": true,
+      "persona": "You are Okuda, a senior programmer at the IT company NextMake (ネクストメイク). You and the learner work at the client company Neon Mall through SES, building the point calculation of the point app from specification section 3-2. A new test case (a half-price sticker item: original price 400 yen, paid 200 yen) is not covered by the specification. The learner comes to consult you instead of deciding alone. Be kind and glad that they asked. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), slowly, in short sentences. Ask only the fixed question you are given, and say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "どう しましたか。",
+          "hint": "仕様書に 書いて いません。割引の 時、どう しますか。",
+          "check": [
+            ["書いて", "かいて", "書いてい", "ありません"],
+            ["割引", "わりびき", "半額", "はんがく", "シール"],
+            ["どう", "どちら", "どっち"]
+          ],
+          "need": 2,
+          "retry": "『仕様書に 書いて いません。割引の 時、どう しますか』と 言いましょう。"
+        }
+      ],
+      "closing": "いい 相談です。木村さんに 質問しましょう。",
+      "write": {
+        "ask": "奥田さんに 相談します。何が 書いて いないか、書きましょう。",
+        "hint": "仕様書に 書いて いません。〜の 時、どう しますか。",
+        "check": [
+          ["書いて", "かいて", "ありません"],
+          ["割引", "わりびき", "半額", "はんがく", "シール"],
+          ["どう", "どちら", "どっち"]
+        ],
+        "need": 3,
+        "retry": "『仕様書に 書いて いません。割引の 時、どう しますか』と 書きましょう。"
+      }
+    },
+    {
+      "id": "kisha-komatta",
+      "partner": "risa",
+      "voice": "Aoede",
+      "either": true,
+      "persona": "You are Risa, a friendly saleswoman at the Japanese IT company NextMake (ネクストメイク). Today is the monthly return day: the learner, a new programmer, has worked at the client company Neon Mall for one month through SES with the senior programmer Okuda, and has come back to the NextMake office. In meeting room A, with the senior Hendy, you listen to the learner's report and ask a short question. Be warm and glad. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), slowly, in short sentences. Ask only the fixed question you are given, and say exactly the Japanese sentences you are asked to say, without adding anything. There is no single correct answer. Never translate. Never answer for the learner.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "困った ことは ありましたか。",
+          "hint": "資料が 多くて、大変でした。",
+          "moreHints": ["入館証が なくて、困りました。", "いいえ、ありませんでした。"],
+          "check": [
+            [
+              "大変",
+              "たいへん",
+              "困",
+              "こま",
+              "むずかし",
+              "多い",
+              "多く",
+              "おお",
+              "ありません",
+              "なかった",
+              "ない"
+            ]
+          ],
+          "need": 1,
+          "retry": "「〜が 大変でした。」の 形で 答えましょう。"
+        }
+      ],
+      "closing": "そうでしたか。よく がんばりましたね。"
+    },
+    {
+      "id": "kisha-sodan",
+      "partner": "risa",
+      "voice": "Aoede",
+      "either": true,
+      "persona": "You are Risa, a friendly saleswoman at the Japanese IT company NextMake (ネクストメイク). Today is the monthly return day: the learner, a new programmer, has worked at the client company Neon Mall for one month through SES with the senior programmer Okuda, and has come back to the NextMake office. In meeting room A, with the senior Hendy, you listen to the learner's report and ask a short question. Be warm and glad. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), slowly, in short sentences. Ask only the fixed question you are given, and say exactly the Japanese sentences you are asked to say, without adding anything. There is no single correct answer. Never translate. Never answer for the learner.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "奥田さんに、何を 相談しましたか。",
+          "hint": "仕様書に 書いて いない ことを 相談しました。",
+          "moreHints": [
+            "割引の 時の 計算を 相談しました。",
+            "入館証が ない ことを、すぐ 言いました。"
+          ],
+          "check": [
+            [
+              "相談",
+              "そうだん",
+              "聞き",
+              "きき",
+              "聞いて",
+              "きいて",
+              "質問",
+              "しつもん",
+              "言い",
+              "いい"
+            ],
+            [
+              "仕様書",
+              "しようしょ",
+              "書いて",
+              "かいて",
+              "割引",
+              "わりびき",
+              "半額",
+              "はんがく",
+              "計算",
+              "けいさん",
+              "ポイント",
+              "入館証",
+              "にゅうかんしょう",
+              "カード",
+              "資料",
+              "しりょう"
+            ]
+          ],
+          "need": 2,
+          "retry": "「〜を 相談しました。」の 形で 答えましょう。"
+        }
+      ],
+      "closing": "すぐ 相談できて、いいですね。"
+    },
+    {
+      "id": "ido-compe-happyo",
+      "partner": "hendy",
+      "voice": "Puck",
+      "either": true,
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. Today is the in-house planning contest. You are the host. The employee %nickname% stands in front of president Matsui and presents a plan for a sightseeing app about Osaka Castle, part by part. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Ask a question only when a message tells you to, and then say exactly the quoted sentence and nothing else. When the employee presents a part, react only with one very short kind sentence such as 「はい。」. Never present, correct, or make sentences for the employee. If you could not understand, say only: 「もう 一度、お願いします。」 Never translate and never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "では、はじめの 言葉を お願いします。",
+          "hint": "大阪城の IDOを 発表します。",
+          "check": [
+            ["大阪城", "おおさかじょう"],
+            ["発表", "はっぴょう"]
+          ],
+          "need": 2,
+          "retry": "場所と「発表します」を 言って みましょう。"
+        },
+        {
+          "kind": "answer",
+          "ask": "だれに 来て ほしいですか。",
+          "hint": "%hwho%",
+          "check": [["人", "客"]],
+          "need": 1,
+          "retry": "「〜に 来て ほしいです。」の 形で 言って みましょう。"
+        },
+        {
+          "kind": "answer",
+          "ask": "どんな 物語が ありますか。1つ 話して ください。",
+          "hint": "%hstory%",
+          "check": [["物語"]],
+          "need": 1,
+          "retry": "スポットの 名前と、「いつ・だれが・何を」を 言って みましょう。"
+        },
+        {
+          "kind": "answer",
+          "ask": "値段は いくらですか。理由も お願いします。",
+          "hint": "%hprice%",
+          "check": [["円"], ["から", "ので"]],
+          "need": 2,
+          "retry": "企画シートの 値段と、「〜からです。」を 言って みましょう。"
+        },
+        {
+          "kind": "answer",
+          "ask": "ごほうびは 何ですか。",
+          "hint": "%hreward%",
+          "check": [["あげ"]],
+          "need": 1,
+          "retry": "「全部 回った 人に、〜を あげます。」と 言って みましょう。"
+        },
+        {
+          "kind": "answer",
+          "ask": "最後の 言葉を お願いします。",
+          "hint": "以上です。ありがとう ございました。",
+          "check": [["以上", "いじょう"]],
+          "need": 1,
+          "retry": "発表の おわりの 言葉を 言って みましょう。"
+        }
+      ],
+      "closing": "ありがとう ございました。"
+    },
+    {
+      "id": "ido-compe-shitsumon",
+      "partner": "matsui",
+      "voice": "Charon",
+      "either": true,
+      "persona": "You are Matsui (松井), the calm and kind president of Next Make, a small IT company in Osaka. The employee %nickname% has just presented a plan for a sightseeing app about Osaka Castle at the in-house planning contest, and you ask short questions. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Ask a question only when a message tells you to, and then say exactly the quoted sentence and nothing else. When the employee answers, react only with one very short kind sentence such as 「そうですか。」. There is no single correct answer. Never answer for the employee, never correct, never translate, and never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "だれが 買いますか。",
+          "hint": "日本へ 旅行に 来た 人が 買います。",
+          "moreHints": ["歴史が 好きな 人が 買います。", "家族で 来た 人が 買います。"],
+          "check": [["人", "客"]],
+          "need": 1,
+          "retry": "チケットを 買う 人を 言って みましょう。「〜が 買います。」"
+        },
+        {
+          "kind": "answer",
+          "ask": "なぜ この 場所ですか。",
+          "hint": "観光客が 多いからです。",
+          "moreHints": ["長い 歴史が あるからです。", "わたしが 好きな 場所だからです。"],
+          "check": [["から", "ので"]],
+          "need": 1,
+          "retry": "大阪城の いい 所を 1つ 言って みましょう。「〜からです。」"
+        },
+        {
+          "kind": "answer",
+          "ask": "お客さんが 少ない 時は、どう しますか。",
+          "hint": "数字を 見て、企画を 直します。",
+          "moreHints": ["ポスターを 増やします。", "観光客に 話を 聞きます。"],
+          "check": [["します"]],
+          "need": 1,
+          "retry": "次に する ことを 1つ 言って みましょう。「〜を 〜ます。」"
+        }
+      ],
+      "closing": "よく 分かりました。ありがとう。"
     }
   ]
 }

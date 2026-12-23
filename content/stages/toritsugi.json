@@ -1,7 +1,7 @@
 {
   "id": "toritsugi",
-  "title": "2日目：電話の 取り次ぎ",
-  "subtitle": "朝、先輩に 昨日の お礼。電話に 出て、決まった ことばで 取り次ぎます。",
+  "title": "電話の 取り次ぎ",
+  "subtitle": "先輩に お礼。電話に 出て、決まった ことばで 取り次ぎます。",
   "day": "04-02",
   "chapters": [
     { "no": 1, "title": "朝の お礼" },
@@ -25,19 +25,19 @@
       "spawn": "elevator",
       "words": ["orei"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
-        { "t": "say", "who": "nexmax", "pose": "hello", "text": "4月2日。2日目の 朝です。" },
+        { "t": "wear", "outfit": "office" },
+        { "t": "say", "who": "nexmax", "pose": "hello", "text": "今日は、電話の 取り次ぎを 練習します。" },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "昨日は ヘンディさんに 助けて もらいました。"
+          "text": "この前は ヘンディさんに 助けて もらいました。"
         },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "listen",
-          "text": "次の 朝も、もう一度 お礼を 言います。"
+          "text": "会った 時に、もう一度 お礼を 言います。"
         },
         {
           "t": "objective",
@@ -47,7 +47,7 @@
           "ladder": {
             "words": ["orei"],
             "look": { "target": "hendy", "text": "左の 島の 席を 見ましょう。" },
-            "near": "昨日 バグ探しを 手伝って くれた 人です。"
+            "near": "この前 バグ探しを 手伝って くれた 人です。"
           }
         },
         { "t": "wait", "event": "click:hendy" },
@@ -57,7 +57,6 @@
         { "t": "say", "who": "hendy", "text": "おはようございます、%nickname%さん！" },
         { "t": "panel", "id": "talk", "mode": "morning-thanks" },
         { "t": "say", "who": "hendy", "text": "今日も いっしょに がんばりましょう。" },
-        { "t": "tip", "id": "yokujitsu-orei" },
         { "t": "say", "who": "hendy", "text": "ちょっと コンビニに 行って きます。" },
         { "t": "say", "who": "hendy", "text": "すぐ もどります。" },
         { "t": "fx", "id": "hendy-out" },
@@ -72,7 +71,7 @@
       "spawn": "elevator",
       "words": ["denwa", "shosho", "horyu", "hazusu", "orikaeshi"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "fx", "id": "hendy-out" },
         { "t": "say", "who": "nexmax", "pose": "listen", "text": "あっ、電話が 鳴って います！" },
         {
@@ -91,7 +90,7 @@
                 {
                   "t": "verdict",
                   "ok": false,
-                  "text": "相手は その 番号に 電話を かけました。どの 会社が 出たか、分かりますか。"
+                  "text": "不正解です。相手は その 番号に 電話を かけました。どの 会社が 出たか、分かりますか。"
                 }
               ]
             },
@@ -112,7 +111,7 @@
                 {
                   "t": "verdict",
                   "ok": false,
-                  "text": "田中さんは 自分の 名前を 言いました。どの 会社か、分かりますか。"
+                  "text": "不正解です。田中さんは 自分の 名前を 言いました。どの 会社か、分かりますか。"
                 }
               ]
             }
@@ -289,7 +288,7 @@
       "spawn": "elevator",
       "words": ["yoken", "toritsugi"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "fx", "id": "hendy-out" },
         {
           "t": "say",

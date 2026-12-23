@@ -94,7 +94,7 @@ export function drawSecurityLaptop(
     ctx.fillStyle = WHITE;
     ctx.font = `800 ${h * 0.2}px ${FONT_FAMILY}`;
     ctx.textAlign = "center";
-    ctx.fillText(sectionId === "s01-seki" ? "12:00" : "13:00", w / 2, h * 0.3);
+    ctx.fillText("13:00", w / 2, h * 0.3);
     ctx.textAlign = "left";
     // かぎの 形（輪と 箱）
     ctx.strokeStyle = WHITE;

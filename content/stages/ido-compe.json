@@ -1,0 +1,568 @@
+{
+  "id": "ido-compe",
+  "title": "自社開発：社内コンペ",
+  "subtitle": "社長の 前で、自分の 企画を 発表します。",
+  "day": "06-07",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "社長の 話を 聞く"
+    },
+    {
+      "no": 2,
+      "title": "発表の 準備"
+    },
+    {
+      "no": 3,
+      "title": "企画を 発表する"
+    },
+    {
+      "no": 4,
+      "title": "質問に 答える"
+    }
+  ],
+  "words": [
+    {
+      "word": "発表",
+      "en": "presentation"
+    },
+    {
+      "word": "提案",
+      "en": "proposal"
+    },
+    {
+      "word": "答える",
+      "en": "to answer"
+    },
+    {
+      "word": "例えば",
+      "en": "for example"
+    },
+    {
+      "word": "拍手",
+      "en": "applause"
+    },
+    {
+      "word": "採用",
+      "en": "adoption, being chosen"
+    },
+    {
+      "word": "質問",
+      "en": "question"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-hanashi",
+      "chapter": 1,
+      "title": "社長の 話を 聞く",
+      "scene": "meeting-room",
+      "spawn": "door",
+      "words": ["happyo", "nedan", "shitsumon"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "今日は、社内コンペの 日です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "いちばん いい 企画を 選びます。"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "focus",
+          "target": "compe-shacho"
+        },
+        {
+          "t": "say",
+          "who": "matsui",
+          "text": "おはようございます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "はじめに、社長の 話を 聞きます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "聞こえた 言葉を 書きましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "shacho-compe"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "社長、ありがとう ございました。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "次は、発表の 紙を 作ります。"
+        }
+      ]
+    },
+    {
+      "id": "s02-junbi",
+      "chapter": 2,
+      "title": "発表の 準備",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["junban", "riyu", "kikaku"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんの 席へ 行こう",
+          "target": "hendy",
+          "arrow": true,
+          "ladder": {
+            "words": ["kikaku"],
+            "look": {
+              "target": "hendy",
+              "text": "矢印の 先を 見ましょう。"
+            },
+            "near": "ヘンディさんを クリックしましょう。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "午後、社長の 前で 発表します。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "先に、発表の 例を 見ましょう。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "去年の 山田さんの 発表です。"
+        },
+        {
+          "t": "dream",
+          "title": "山田さんの 発表",
+          "items": [
+            {
+              "text": "大阪城の IDOです。",
+              "icon": "🏯"
+            },
+            {
+              "text": "天守閣の 物語が あります。",
+              "icon": "📖"
+            },
+            {
+              "text": "とても 楽しいです。",
+              "icon": "😊"
+            },
+            {
+              "text": "以上です。",
+              "icon": "🙇"
+            }
+          ]
+        },
+        {
+          "t": "choice",
+          "prompt": "社長が 見る ことの 中で、何が ありませんか。",
+          "options": [
+            {
+              "text": "場所の 名前",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。「大阪城の IDOです。」と 言いました。もう 一度 考えましょう。"
+                }
+              ]
+            },
+            {
+              "text": "だれに 来て ほしいかと、値段",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。お客さんと 値段が ないと、社長は 決められません。"
+                }
+              ]
+            },
+            {
+              "text": "おわりの 言葉",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。最後に「以上です。」と 言いました。もう 一度 考えましょう。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "だから、この 順番で 話します。"
+        },
+        {
+          "t": "dream",
+          "title": "発表の 順番",
+          "items": [
+            {
+              "text": "1. はじめの 言葉",
+              "icon": "🎤"
+            },
+            {
+              "text": "2. だれに 来て ほしいか",
+              "icon": "🙋"
+            },
+            {
+              "text": "3. 物語を 1つ",
+              "icon": "📖"
+            },
+            {
+              "text": "4. 値段と 理由",
+              "icon": "🎟️"
+            },
+            {
+              "text": "5. ごほうび",
+              "icon": "🏅"
+            },
+            {
+              "text": "6. おわりの 言葉",
+              "icon": "🙇"
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "企画シートから、紙が できます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "足りない 所は、自分で 書きます。"
+        },
+        {
+          "t": "panel",
+          "id": "ido-happyo",
+          "mode": "junbi"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "いい 紙が できましたね。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "memo-add",
+          "id": "ido-compe-junban",
+          "title": "発表の 順番",
+          "text": "はじめの 言葉 → だれに → 物語 → 値段と 理由 → ごほうび → おわりの 言葉。だれに 売るかと 理由が ないと、聞く 人は 決められない。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "次は、社長の 前で 発表だ！"
+        }
+      ]
+    },
+    {
+      "id": "s03-happyo",
+      "chapter": 3,
+      "title": "企画を 発表する",
+      "scene": "meeting-room",
+      "spawn": "door",
+      "words": ["hakushu", "taisetsu", "oboeru"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "focus",
+          "target": "compe-audience"
+        },
+        {
+          "t": "say",
+          "who": "matsui",
+          "text": "今日は、発表が 楽しみです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "社長の 話を 思い出しましょう。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "スクリーンの 横へ 行こう",
+          "target": "happyo-stand",
+          "arrow": true,
+          "ladder": {
+            "words": ["happyo"],
+            "look": {
+              "target": "happyo-stand",
+              "text": "オレンジ色の 丸を 見ましょう。"
+            },
+            "near": "オレンジ色の 丸を クリックしましょう。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:happyo-stand"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "goto",
+          "anchor": "happyo-stand"
+        },
+        {
+          "t": "pause",
+          "ms": 900
+        },
+        {
+          "t": "focus",
+          "target": "compe-screen"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "次は、%nickname%さんです。"
+        },
+        {
+          "t": "panel",
+          "id": "ido-happyo",
+          "mode": "happyo"
+        },
+        {
+          "t": "fx",
+          "id": "compe-clap"
+        },
+        {
+          "t": "sfx",
+          "id": "clap"
+        },
+        {
+          "t": "focus",
+          "target": "compe-audience"
+        },
+        {
+          "t": "pause",
+          "ms": 600
+        },
+        {
+          "t": "sfx",
+          "id": "clap"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "大きな 拍手です！"
+        },
+        {
+          "t": "say",
+          "who": "matsui",
+          "text": "みんなの 顔を 見て、話しましたね。"
+        },
+        {
+          "t": "tip",
+          "id": "ijou-desu"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "memo-add",
+          "id": "ido-compe-mae",
+          "title": "前で 話す とき",
+          "text": "紙を 見ないで、みんなを 見る。おわりに「以上です。ありがとう ございました。」と 言う。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "次は、社長の 質問です。"
+        }
+      ]
+    },
+    {
+      "id": "s04-shitsumon",
+      "chapter": 4,
+      "title": "質問に 答える",
+      "scene": "meeting-room",
+      "spawn": "happyo-stand",
+      "words": ["kotaeru", "tatoeba", "saiyo", "teian"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "focus",
+          "target": "compe-audience"
+        },
+        {
+          "t": "say",
+          "who": "matsui",
+          "text": "いい 提案ですね。"
+        },
+        {
+          "t": "say",
+          "who": "matsui",
+          "text": "3つ、質問しても いいですか。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "例えば「家族です。〜からです。」"
+        },
+        {
+          "t": "focus",
+          "target": "compe-screen"
+        },
+        {
+          "t": "panel",
+          "id": "ido-happyo",
+          "mode": "shitsumon"
+        },
+        {
+          "t": "focus",
+          "target": "compe-audience"
+        },
+        {
+          "t": "say",
+          "who": "matsui",
+          "text": "だれに 売るか、分かりました。"
+        },
+        {
+          "t": "say",
+          "who": "matsui",
+          "text": "この 企画を 採用します。"
+        },
+        {
+          "t": "fx",
+          "id": "compe-saiyo"
+        },
+        {
+          "t": "focus",
+          "target": "compe-screen"
+        },
+        {
+          "t": "sfx",
+          "id": "cheer"
+        },
+        {
+          "t": "pause",
+          "ms": 1800
+        },
+        {
+          "t": "fx",
+          "id": "compe-clap"
+        },
+        {
+          "t": "sfx",
+          "id": "clap"
+        },
+        {
+          "t": "focus",
+          "target": "compe-audience"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "おめでとう ございます！"
+        },
+        {
+          "t": "face",
+          "expr": "happy",
+          "show": true
+        },
+        {
+          "t": "say",
+          "who": "matsui",
+          "text": "でも、出した あとが 大切です。"
+        },
+        {
+          "t": "say",
+          "who": "matsui",
+          "text": "数字を 見て、育てて ください。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "memo-add",
+          "id": "ido-compe-kotae",
+          "title": "質問に 答える とき",
+          "text": "先に 答えを 短く 言う。次に「〜からです。」で 理由を 言う。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "授業では、チームで 発表します。"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「社内コンペ」 クリアです！"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

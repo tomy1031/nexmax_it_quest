@@ -85,9 +85,8 @@ describe("場面ごとの内容の判定", () => {
     ["担当者には 確認しません。", false],
     ["音楽を 聞きます。", false],
   ])("面接の仕事のしかた: %s → %s", (reply, ok) => {
-    for (const id of ["mensetsu-renshu", "mensetsu-honban"]) {
-      expect(judgeWorkplaceReply(id, 2, reply)).toBe(ok);
-    }
+    expect(judgeWorkplaceReply("mensetsu-renshu-komatta", 0, reply)).toBe(ok);
+    expect(judgeWorkplaceReply("mensetsu-honban", 2, reply)).toBe(ok);
   });
 
   it.each([
@@ -100,7 +99,7 @@ describe("場面ごとの内容の判定", () => {
     ["何ですか？", false],
     ["昼ご飯を 教えて ください。", false],
   ])("面接の逆質問: %s → %s", (reply, ok) => {
-    expect(judgeWorkplaceReply("mensetsu-renshu", 3, reply)).toBe(ok);
+    expect(judgeWorkplaceReply("mensetsu-renshu-shitsumon", 0, reply)).toBe(ok);
     expect(judgeWorkplaceReply("mensetsu-shitsumon", 0, reply)).toBe(ok);
   });
 
@@ -210,7 +209,8 @@ describe("実際に伝えた内容を場面ごとに確かめる", () => {
     ["まだ測っていません。", false],
   ])("前に読んだ体温計の数字: %s → %s", (reply, ok) => {
     expect(judgeWorkplaceReply("byoin-shinsatsu", 2, reply)).toBe(ok);
-    expect(judgeWorkplaceReply("byoin-shinsatsu", 1, reply)).toBeUndefined();
+    // いつからの 質問（step 1）は 別の 見かた（tests/life-replies.test.ts）。ほかの 会話の 同じ 番号は 決まった 言葉の 組に まかせる
+    expect(judgeWorkplaceReply("yubin-genkan", 2, reply)).toBeUndefined();
   });
 
   it.each([

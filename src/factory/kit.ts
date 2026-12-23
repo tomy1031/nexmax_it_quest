@@ -37,25 +37,25 @@ export function pastelize<T extends THREE.Material>(mat: T, o: PastelOpts = PAST
         "#include <color_fragment>",
         `#include <color_fragment>
         {
-          vec3 pc = pow(max(diffuseColor.rgb, vec3(0.0)), vec3(1.0 / 2.2));
+          vec3 pc = sqrt(max(diffuseColor.rgb, vec3(0.0)));
           float pl = dot(pc, vec3(0.299, 0.587, 0.114));
           pc = mix(vec3(pl), pc, ${o.sat.toFixed(3)});
-          pc = mix(pc, pow(pastelTint, vec3(1.0 / 2.2)), ${o.lift.toFixed(3)});
-          diffuseColor.rgb = pow(pc, vec3(2.2));
+          pc = mix(pc, sqrt(pastelTint), ${o.lift.toFixed(3)});
+          diffuseColor.rgb = pc * pc;
         }`,
       );
     if (o.grade)
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <opaque_fragment>",
         `{
-          vec3 gc = pow(max(outgoingLight, vec3(0.0)), vec3(1.0 / 2.2));
-          gc = mix(vec3(0.24, 0.23, 0.30), vec3(1.0, 0.99, 0.96), clamp(gc, 0.0, 1.0));
-          outgoingLight = pow(gc, vec3(2.2));
+          vec3 gc = sqrt(max(outgoingLight, vec3(0.0)));
+          gc = mix(vec3(0.225, 0.214, 0.283), vec3(1.0, 0.990, 0.958), clamp(gc, 0.0, 1.0));
+          outgoingLight = gc * gc;
         }
         #include <opaque_fragment>`,
       );
   };
-  mat.customProgramCacheKey = () => `pastel-${o.lift}-${o.sat}-${o.tint ?? ""}-${o.grade ?? false}`;
+  mat.customProgramCacheKey = () => `pastel2-${o.lift}-${o.sat}-${o.tint ?? ""}-${o.grade ?? false}`;
   mat.needsUpdate = true;
   return mat;
 }

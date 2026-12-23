@@ -24,13 +24,14 @@
       "spawn": "elevator",
       "words": ["port", "process", "genin"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
           "text": "上級です。今日は 予約の APIです。"
         },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "けさは、この APIは 動きました。" },
         {
           "t": "objective",
           "text": "自分の 席で APIを 動かそう",
@@ -60,7 +61,7 @@
       "spawn": "elevator",
       "words": ["kikikaesu", "shitsumon"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "me", "text": "何が 動いて いるか、先輩と 確かめます。" },
         { "t": "objective", "text": "NMChatで ヘンディさんに 質問しよう" },
         { "t": "panel", "id": "shitsumon", "mode": "aoba-port:ask" },
@@ -81,14 +82,12 @@
       "spawn": "elevator",
       "words": ["tomeru", "kaiketsu"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "focus", "target": "dev-screen" },
         { "t": "panel", "id": "shitsumon", "mode": "aoba-port:setup" },
         { "t": "unfocus" },
         { "t": "panel", "id": "shitsumon", "mode": "aoba-port:thanks" },
         { "t": "focus", "target": "hendy" },
-        { "t": "say", "who": "hendy", "text": "よかったです！" },
-        { "t": "say", "who": "hendy", "text": "前の サーバーが 残って いましたね。" },
         { "t": "say", "who": "hendy", "text": "質問が 分かりやすくて、早く 直せました。" },
         { "t": "unfocus" },
         {

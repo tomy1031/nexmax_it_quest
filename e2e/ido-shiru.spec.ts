@@ -147,6 +147,12 @@ async function idoPanel(page: Page, mode: string) {
     await page.getByTestId("ido-write-input").fill("城");
     await page.getByTestId("ido-write-send").click();
     await expect(page.getByTestId("ido-write-miss")).toBeVisible();
+    await expect(page.getByTestId("ido-write-places")).toHaveCount(0);
+    // 「分かりません」には、地図の 場所の 名前を 出す
+    await page.getByTestId("ido-write-input").fill("わかりません。");
+    await page.getByTestId("ido-write-send").click();
+    await expect(page.getByTestId("ido-write-miss")).toContainText("1つ 選");
+    await expect(page.getByTestId("ido-write-places").locator("li")).toHaveCount(4);
     for (let i = 0; i < 3; i += 1) await page.getByTestId("ido-write-hint").click();
     await expect(page.getByTestId("ido-write-hints").locator("li")).toHaveCount(3);
     await expect(page.getByTestId("ido-write-hint")).toBeDisabled();
@@ -295,7 +301,7 @@ test("自社開発：IDO を 知る を 最初から 最後まで 通す", async
     "ido:write",
     "certificate:",
   ]);
-  expect(r.tips).toEqual(["ido-name", "ido-rei", "jishakaihatsu"]);
+  expect(r.tips).toEqual(["jishakaihatsu", "ido-rei", "ido-name"]);
   expect(r.waits).toEqual(["click:hendy", "click:ido-sign"]);
   expect(r.verdicts.filter((v) => v.startsWith("不正解")).length).toBe(3);
   expect(r.verdicts.filter((v) => v.startsWith("正解")).length).toBe(3);

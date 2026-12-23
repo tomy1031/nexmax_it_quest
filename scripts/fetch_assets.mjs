@@ -95,7 +95,7 @@ for (const clip of manifest.clips ?? []) {
 }
 
 const lines = [
-  "# 3D モデルのクレジット",
+  "# 3D モデルと音のクレジット",
   "",
   "`npm run assets:fetch` が `assets.json` から作る。手で直さない。",
   "",
@@ -112,6 +112,13 @@ const lines = [
   "",
   ...(manifest.others ?? []).map(
     (o) => `- ${o.title}（public/models/${o.file}）: ${o.source} — ${o.note}`,
+  ),
+  "",
+  "## 音",
+  "",
+  ...(manifest.sounds ?? []).map(
+    (s) =>
+      `- ${s.title}（${s.files.map((f) => `public/sound/${f}.mp3`).join("・")}）: ${s.source} — ${s.note}`,
   ),
   "",
   ...(jpSection ? [jpSection, ""] : []),

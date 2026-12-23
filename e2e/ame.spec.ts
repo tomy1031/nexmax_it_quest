@@ -149,9 +149,11 @@ test("雨の 朝を 最初から 最後まで 通す", async ({ page }) => {
       // ヒントを 押すと 形が 出る
       await page.getByTestId("report-hint").click();
       await expect(page.getByTestId("report-example")).toBeVisible();
-      await page.getByTestId("report-input").fill("電車が おくれて います。15分 ほど おくれます。");
+      // N5 の 学生が 先に 使う「おそい」でも 通る。「おくれます」と 言う ことも 教える
+      await page.getByTestId("report-input").fill("電車が おそいです。15分 ほど おそく 着きます。");
       await page.getByTestId("report-send").click();
       await expect(page.getByTestId("report")).toContainText("ありがとう");
+      await expect(page.getByTestId("report-osoi-note")).toContainText("おくれます");
       await expect(page.getByTestId("report")).toContainText("ください");
       await page.waitForTimeout(500);
       await page.screenshot({ path: `${SHOTS}/ame-report-2-ok.png` });

@@ -39,9 +39,18 @@ import skillsheet from "@content/stages/skillsheet.json";
 import aobaSeiri from "@content/stages/aoba-seiri.json";
 import hajimete from "@content/stages/hajimete.json";
 import sekkei from "@content/stages/sekkei.json";
+import shiyosho from "@content/stages/shiyosho.json";
+import shokudo from "@content/stages/shokudo.json";
+import card from "@content/stages/card.json";
+import kisha from "@content/stages/kisha.json";
+import testStage from "@content/stages/test.json";
+import youken from "@content/stages/youken.json";
 import stage3Adv from "@content/stages/stage3-adv.json";
 import idoShiru from "@content/stages/ido-shiru.json";
 import idoChosa from "@content/stages/ido-chosa.json";
+import idoKikaku from "@content/stages/ido-kikaku.json";
+import idoCompe from "@content/stages/ido-compe.json";
+import idoRelease from "@content/stages/ido-release.json";
 import type { SceneId, WordEntry } from "@/content/schema";
 import { usePlay } from "@/stages/play-store";
 
@@ -109,6 +118,7 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   "train-chuo-night": "station",
   "hommachi-night": "station",
   "hommachi-midosuji-night": "station",
+  "hommachi-midosuji-last": "station",
   "train-midosuji-night": "station",
   "tennoji-night": "station",
   "home-rain": "town",
@@ -120,10 +130,13 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   "neon-lobby": "office",
   "neon-meeting": "office",
   "neon-office": "office",
+  // 社員食堂は「食堂」（さくら食堂と 同じ 場所の 分け方）
+  "neon-shokudo": "shokudo",
   "kyoto-eki": "station",
   inari: "kyoto",
   // 自社開発 IDO の 大阪城（観光地。町に 入れる）
   "osaka-castle": "town",
+  "mg-site": "office",
 };
 
 export function placeOfScene(scene: string | null | undefined): PlaceId | undefined {
@@ -159,7 +172,9 @@ const STAGES = [
   aobaSeiri,
   sekkei,
   review,
+  testStage,
   shogai,
+  youken,
   lunch,
   lunchAdv,
   lunch2,
@@ -179,9 +194,16 @@ const STAGES = [
   ame,
   skillsheet,
   hajimete,
+  shiyosho,
+  shokudo,
+  card,
+  kisha,
   kyoto,
   idoShiru,
   idoChosa,
+  idoKikaku,
+  idoCompe,
+  idoRelease,
 ] as {
   sections: SectionLike[];
 }[];

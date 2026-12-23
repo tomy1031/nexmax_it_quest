@@ -8,6 +8,8 @@ import {
   idoPlaceOfStory,
   idoSeeRate,
   idoTreeBetween,
+  idoLacksReason,
+  idoUnsure,
   idoWriteMiss,
   nearestOnRoad,
 } from "@/lib/ido";
@@ -50,6 +52,40 @@ describe("どこが 見たいかの 1文", () => {
     expect(idoWriteMiss("castle")).toBe(true);
     expect(idoWriteMiss("城")).toBe(true);
     expect(idoWriteMiss("大手門が 見たいです。")).toBe(false);
+  });
+});
+
+describe("自分の ことばで 書く 所（点検 A154・A159）", () => {
+  it("「分かりません」だけの ときに、場所の 名前を 出す", () => {
+    for (const s of [
+      "わかりません。",
+      "分かりません",
+      "まだ 分かりません。",
+      "知りません。",
+      "どこも ないです。",
+    ])
+      expect(idoUnsure(s), s).toBe(true);
+    for (const s of [
+      "天守閣が 見たいです。",
+      "大手門が いいです。",
+      "蛸石",
+      "歴史は 分かりませんが、天守閣が 見たいです。",
+      "全部 見たいです。",
+      "桜が すきです。",
+    ])
+      expect(idoUnsure(s), s).toBe(false);
+  });
+  it("理由の 形が あるか", () => {
+    for (const s of [
+      "天守閣が 見たい 人が 多いからです。",
+      "きれいだから。",
+      "人が 多いので、選びました。",
+      "写真を とりたいからです。",
+      "観光の ためです。",
+    ])
+      expect(idoLacksReason(s), s).toBe(false);
+    for (const s of ["天守閣です。", "わかりません。", "人が 多いです。"])
+      expect(idoLacksReason(s), s).toBe(true);
   });
 });
 

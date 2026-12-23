@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { logInput } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
-import { idoPlaceOfStory, idoWriteMiss, type IdoMode } from "@/lib/ido";
+import { idoPlaceOfStory, idoUnsure, idoWriteMiss, type IdoMode } from "@/lib/ido";
+import { useIdoPlan } from "@/lib/ido-plan";
 import { speakJa, stopSpeak } from "@/lib/speak";
 import { t, type UiKey } from "@/lib/t";
 import type { IdoData, IdoPlace, IdoStory } from "@/content/schema";
@@ -28,6 +29,7 @@ const KIND_KEY: Record<IdoPlace["shops"][number]["kind"], UiKey> = {
 export function IdoPanel({ mode, onDone }: { mode: string; onDone: () => void }) {
   const m = parseMode(mode);
   if (m.kind === "write") return <IdoWrite onDone={onDone} />;
+  if (m.kind === "mine") return <MineView onDone={onDone} />;
   const place = m.kind === "story" ? idoPlaceOfStory(IDO, m.id) : IDO.places[0]!;
   return (
     <Phone place={place}>
@@ -41,7 +43,8 @@ export function IdoPanel({ mode, onDone }: { mode: string; onDone: () => void })
 
 function parseMode(mode: string): IdoMode {
   if (mode.startsWith("story:")) return { kind: "story", id: mode.slice(6) };
-  if (mode === "ticket" || mode === "map" || mode === "write") return { kind: mode };
+  if (mode === "ticket" || mode === "map" || mode === "write" || mode === "mine")
+    return { kind: mode };
   return { kind: "start" };
 }
 
@@ -49,7 +52,7 @@ function parseMode(mode: string): IdoMode {
 function Phone({ place, children }: { place: IdoPlace; children: React.ReactNode }) {
   return (
     <div
-      className="pop text-ink flex h-[min(88vh,700px)] w-full max-w-[400px] flex-col overflow-hidden rounded-[40px] border-[10px] border-[#2d2a33] bg-[#fffdf7] shadow-[0_18px_44px_rgba(40,30,30,0.35)]"
+      className="pop text-ink flex h-[min(88vh,var(--panel-h),700px)] w-full max-w-[400px] flex-col overflow-hidden rounded-[40px] border-[10px] border-[#2d2a33] bg-[#fffdf7] shadow-[0_18px_44px_rgba(40,30,30,0.35)]"
       data-testid="ido-phone"
     >
       <header className="flex items-center gap-2 bg-[linear-gradient(90deg,#1f4f7a,#2f6f9a)] px-4 pt-3 pb-2.5 text-white">
@@ -402,15 +405,128 @@ function MapView({ place, onDone }: { place: IdoPlace; onDone: () => void }) {
   );
 }
 
+/**
+ * 自分の 企画シート（ido-kikaku で 書いた 物語・無料の 1本・値段・店・ごほうび）を、観光客の スマホの 形で 見る。
+ * 物語の こまは 自分の 文（絵は スポットの 絵文字）。声でも 読める。
+ */
+function MineView({ onDone }: { onDone: () => void }) {
+  const plan = useIdoPlan((s) => s.plan);
+  const base = IDO.places.find((p) => p.id === plan.placeId) ?? IDO.places[0]!;
+  const stories: IdoStory[] = plan.spots
+    .filter((s) => s.story.length > 0)
+    .map((s) => {
+      const icon = base.spots?.find((x) => x.id === s.id)?.icon ?? "📍";
+      return {
+        id: s.id,
+        spot: s.name,
+        free: s.id === plan.freeSpotId,
+        x: 50,
+        y: 50,
+        frames: s.story.map((text) => ({ text, icon })),
+      };
+    });
+  const place: IdoPlace = {
+    ...base,
+    price: plan.price,
+    stories,
+    shops: base.shops.filter((s) => plan.shops.includes(s.id)),
+  };
+  const [story, setStory] = useState<string | null>(null);
+  const [seen, setSeen] = useState<Set<string>>(new Set());
+  return (
+    <Phone place={place}>
+      {story ? (
+        <StoryView
+          place={place}
+          storyId={story}
+          onDone={onDone}
+          onBack={() => {
+            setSeen((s) => new Set(s).add(story));
+            setStory(null);
+          }}
+        />
+      ) : (
+        <div className="flex flex-1 flex-col gap-2.5 p-4" data-testid="ido-mine">
+          <p className="text-center text-xl font-extrabold text-[#1f4f7a]">
+            <RubyText text={t("idoKikaku.mineTitle")} />
+          </p>
+          <ul className="flex flex-col gap-1.5">
+            {stories.map((s) => (
+              <li key={s.id}>
+                <button
+                  type="button"
+                  className="flex min-h-12 w-full items-center gap-2 rounded-2xl border-2 border-[#d9cbb0] bg-white px-3 text-left text-lg font-extrabold"
+                  onClick={() => setStory(s.id)}
+                  data-testid={`ido-mine-${s.id}`}
+                  data-seen={seen.has(s.id) ? "1" : "0"}
+                >
+                  <span
+                    className={`rounded-full px-2.5 pt-1 pb-0.5 text-sm text-white ${
+                      s.free ? "bg-[#2f7d5b]" : "bg-[#9a4a1f]"
+                    }`}
+                  >
+                    <RubyText text={t(s.free ? "ido.free" : "ido.paid")} />
+                  </span>
+                  <RubyText text={s.spot} />
+                  <span aria-hidden className="ml-auto">
+                    {seen.has(s.id) ? "✓" : "▶"}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {plan.price > 0 && (
+            <p className="text-base font-bold" data-testid="ido-mine-price">
+              🎟️ <RubyText text={t("ido.price", { price: plan.price.toLocaleString("en-US") })} />
+            </p>
+          )}
+          {place.shops.length > 0 && (
+            <p className="flex flex-wrap gap-1.5 text-sm font-bold">
+              {place.shops.map((s) => (
+                <span
+                  key={s.id}
+                  className="rounded-full border border-[#e2d4b8] bg-white px-2.5 py-0.5"
+                >
+                  {s.icon} <RubyText text={s.name} />
+                </span>
+              ))}
+            </p>
+          )}
+          {plan.reward && (
+            <p
+              className="rounded-2xl bg-[#fff1d6] px-3 py-2 text-base font-extrabold text-[#8a4b12]"
+              data-testid="ido-mine-reward"
+            >
+              🏅 <RubyText text={t("idoKikaku.mineReward", { reward: plan.reward })} />
+            </p>
+          )}
+          <button
+            type="button"
+            className="btn btn-primary mt-auto min-h-14 text-xl"
+            onClick={onDone}
+            data-testid="ido-mine-done"
+          >
+            <RubyText text={t("ido.close")} />
+          </button>
+        </div>
+      )}
+    </Phone>
+  );
+}
+
 /** 「あなたなら、どこが 見たいですか。」を 1文で 書く（紙の 形。選択式に しない。必ず守るルール3）。 */
 function IdoWrite({ onDone }: { onDone: () => void }) {
   const [text, setText] = useState("");
   const [miss, setMiss] = useState(false);
+  /** 「分かりません」と 書いた（地図の 場所の 名前を 出す）。 */
+  const [unsure, setUnsure] = useState(false);
   const [ok, setOk] = useState<string | null>(null);
   const [hint, setHint] = useState(0);
   const send = () => {
-    const bad = idoWriteMiss(text);
+    const lost = idoUnsure(text);
+    const bad = lost || idoWriteMiss(text);
     setMiss(bad);
+    setUnsure(lost);
     logInput({
       kind: "write",
       itemId: "ido:osaka-castle:want",
@@ -476,8 +592,17 @@ function IdoWrite({ onDone }: { onDone: () => void }) {
           />
           {miss && (
             <p className="text-lg font-extrabold text-[#b45a0c]" data-testid="ido-write-miss">
-              <RubyText text={t("ido.writeMiss")} />
+              <RubyText text={t(unsure ? "ido.writeUnsure" : "ido.writeMiss")} />
             </p>
+          )}
+          {unsure && (
+            <ul className="flex flex-wrap gap-2 text-lg font-bold" data-testid="ido-write-places">
+              {IDO.places[0]!.stories.map((s) => (
+                <li key={s.id} className="rounded-xl border-2 border-[#e2d4b8] bg-white px-3 py-1">
+                  <RubyText text={s.spot} />
+                </li>
+              ))}
+            </ul>
           )}
           <div className="flex flex-wrap items-center gap-3">
             <button

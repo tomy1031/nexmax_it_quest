@@ -66,6 +66,7 @@ function Room({ who }: { who: Hero }) {
       <StudentRoom accent={h.accent} wall={who === "f" ? "#e9b9a4" : "#a9cfdc"} />
       <group ref={body} position={[0, 0.02, -0.22]}>
         <Chibi
+          shadow={false}
           config={{ ...h.now, bag: false, bagStyle: "none", mouth: busy ? "flat" : h.now.mouth }}
           motion={motion}
           expression={face}
@@ -181,7 +182,7 @@ function Phone({ who, start }: { who: Hero; start: number }) {
       <Lights preset="night" />
       <pointLight position={[0.8, 1.6, 0.4]} intensity={3} distance={6} color="#ffd9a0" />
       <group position={[0, -1.5, -0.62]} scale={1.3}>
-        <Chibi config={h.future} build={GROWN} motion={motion} />
+        <Chibi shadow={false} config={h.future} build={GROWN} motion={motion} />
       </group>
       {/* 出る 前: 暗い 影だけ */}
       <mesh ref={veil} position={[0, 0, -0.7]}>
@@ -328,6 +329,7 @@ function Pair() {
           rotation={[0, w === "f" ? 0.12 : -0.12, 0]}
         >
           <Chibi
+            shadow={false}
             config={HEROES[w].future}
             build={GROWN}
             motion={w === "f" ? "talking" : "wave"}
@@ -362,6 +364,7 @@ function Promise() {
           rotation={[0, w === "f" ? 0.22 : -0.22, 0]}
         >
           <Chibi
+            shadow={false}
             config={HEROES[w].future}
             build={GROWN}
             motion="point"
@@ -937,10 +940,11 @@ function Work() {
         <NexmaxModel motion={nex} face="happy" />
       </group>
       <group position={[-1.95, 0, 0.15]} rotation={[0, 0.95, 0]}>
-        <Chibi config={FILM_CLIENT} motion={client} expression={clientFace} />
+        <Chibi shadow={false} config={FILM_CLIENT} motion={client} expression={clientFace} />
       </group>
       <group position={[1.55, 0, 0.35]} rotation={[0, -0.85, 0]}>
         <Chibi
+          shadow={false}
           config={{ ...HEROES.f.now, bag: false, bagStyle: "none" }}
           motion={girl}
           expression="happy"
@@ -949,6 +953,7 @@ function Work() {
       </group>
       <group position={[2.3, 0, -0.35]} rotation={[0, -0.8, 0]}>
         <Chibi
+          shadow={false}
           config={{ ...HEROES.m.now, bag: false, bagStyle: "none" }}
           motion={boy}
           expression="happy"
@@ -1010,6 +1015,7 @@ function Please() {
         scale={[-1, 1, 1]}
       >
         <Chibi
+          shadow={false}
           config={{ ...config, bagStyle: "none" }}
           motion={motion}
           expression={face}
@@ -1242,13 +1248,14 @@ function Merge() {
       />
       <Shade color="#2b2450">
         <group ref={f}>
-          <Chibi config={HEROES.f.future} build={GROWN} motion="walk" />
+          <Chibi shadow={false} config={HEROES.f.future} build={GROWN} motion="walk" />
         </group>
         <group ref={m}>
-          <Chibi config={HEROES.m.future} build={GROWN} motion="walk" phase={0.4} />
+          <Chibi shadow={false} config={HEROES.m.future} build={GROWN} motion="walk" phase={0.4} />
         </group>
         <group ref={one}>
           <Chibi
+            shadow={false}
             config={{ ...HEROES.f.future, hairStyle: "pixie", height: 172, bag: true }}
             motion="idle"
           />

@@ -1138,9 +1138,9 @@ function Result({
   const halves = adv ? halfCards(state, m) : [];
   const unasked = adv ? missed.filter((c) => !halves.some((h) => h.id === c.id)) : [];
   return (
-    <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/35 p-3">
+    <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/35 px-3 pt-[var(--hud-bar)] pb-3">
       <div
-        className="glass-rainbow pop text-ink flex max-h-[94vh] w-full max-w-4xl flex-col gap-3 overflow-y-auto rounded-[28px] p-5"
+        className="glass-rainbow pop text-ink flex max-h-[min(94vh,var(--panel-h))] w-full max-w-4xl flex-col gap-3 overflow-y-auto rounded-[28px] p-5"
         data-testid="meeting-result"
       >
         <div className="flex flex-wrap items-center gap-3">

@@ -110,6 +110,9 @@ test("行き先の3段目は待っても自動で出ず、押すと開く。操�
   await passWordPreview(page);
   const bubble = page.getByTestId("hint-bubble");
   const near = bubble.getByTestId("objective-near-toggle");
+  // 電車が 来る 前の アナウンス（2026-12-22）を 聞いてから、目当てと ヒントが 出る
+  await expect(page.getByTestId("dialogue")).toContainText("長田", { timeout: 15_000 });
+  await page.getByTestId("dialogue-next").click();
   await expect(near).toBeVisible({ timeout: 45_000 });
   await expect(bubble).toHaveAttribute("data-level", "2");
   await expect(bubble.getByTestId("hint-step-2")).toBeVisible();
@@ -125,7 +128,8 @@ test("行き先の3段目は待っても自動で出ず、押すと開く。操�
   await expect(bubble.getByTestId("hint-step-3")).toHaveCount(0);
 
   await page.goto("/stage/stage1?from=s04-crossing&fast=1");
-  await expect(page.getByTestId("word-preview-go")).toBeVisible({ timeout: 60_000 });
+  // 大きな 町は、CI の 遅い 描画だと 読みこみに 1分を こえる ことが ある
+  await expect(page.getByTestId("word-preview-go")).toBeVisible({ timeout: 180_000 });
   await passWordPreview(page);
   // 駅の 方向の 2行と、町の 場所の ピンの 説明の 2行（content/stages/stage1.json の s04-crossing）
   for (let i = 0; i < 4; i += 1) await page.getByTestId("dialogue-next").click();

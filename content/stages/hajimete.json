@@ -138,7 +138,7 @@
       "title": "受付で 名前を 言う",
       "scene": "neon-lobby",
       "spawn": "entrance",
-      "words": ["nyukansho", "yakusoku"],
+      "words": ["nyukansho", "yakusoku", "donata"],
       "beats": [
         {
           "t": "wear",
@@ -512,6 +512,16 @@
           "text": "家族に 写真を 送りたいです。"
         },
         {
+          "t": "say",
+          "who": "okuda",
+          "text": "ここは お客さまの オフィスです。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "画面が たくさん あります。"
+        },
+        {
           "t": "choice",
           "prompt": "窓の 景色を、スマホで 撮りますか。",
           "options": [
@@ -631,7 +641,7 @@
         },
         {
           "t": "choice",
-          "prompt": "友だちが『何を 作って いますか』と 聞きました。",
+          "prompt": "友だちが『何を 作って いますか』と 聞きました。どう 答えますか。",
           "options": [
             {
               "text": "『新しい 機能です』と くわしく 話す",
@@ -818,7 +828,7 @@
         },
         {
           "t": "objective",
-          "text": "資料の 棚へ 行こう",
+          "text": "席を 立って、資料の 棚へ 行こう",
           "target": "shelf",
           "arrow": true,
           "ladder": {

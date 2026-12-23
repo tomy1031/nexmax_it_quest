@@ -203,7 +203,8 @@ for (const s of SAMPLES)
     await seed(page, { bookmark: { [s.id]: s.unit } });
     await page.goto(`/library/manga/${s.id}`);
     await expect(page.getByTestId("book-open")).toHaveCount(0, { timeout: 4000 });
-    await expect(stage(page)).toHaveAttribute("data-index", String(s.unit));
+    // 本が 開く 前にも 上の 行は 通るので、遅い 機械で ページを 読みこむ 時間も ここで 待つ
+    await expect(stage(page)).toHaveAttribute("data-index", String(s.unit), { timeout: 30_000 });
     await page.getByTestId("manga-start").click();
     await page.getByTestId("manga-play").click();
     // 最後の ページは しおりで 開けない（読みおえた 本は はじめから）ので、前の ページから 進む

@@ -103,7 +103,11 @@ def cells(im: Image.Image):
 
 def main():
     os.makedirs(OUT_IMG, exist_ok=True)
+    # 手元に ある 表だけを 切り直す。前に 切り出した 表（codex_out に 無い 物）は そのまま 残す。
     atlas = {}
+    if os.path.exists(OUT_JSON):
+        with open(OUT_JSON, encoding="utf-8") as f:
+            atlas = json.load(f)
     for kind in ("eyes", "mouth", "cheeks"):
         for path in sorted(glob.glob(os.path.join(SRC, f"face_{kind}*.png"))):
             name = os.path.splitext(os.path.basename(path))[0]

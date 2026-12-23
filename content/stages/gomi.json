@@ -54,7 +54,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -292,7 +292,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "fx",
@@ -401,7 +401,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "focus",
@@ -484,7 +484,7 @@
               {
                 "t": "verdict",
                 "ok": false,
-                "text": "不正解。キャップは 外して、ちがう かごへ。"
+                "text": "不正解。キャップは プラスチックです。"
               }
             ],
             "click:bin-koshi": [
@@ -536,7 +536,7 @@
               {
                 "t": "verdict",
                 "ok": false,
-                "text": "不正解。ラベルは 外して、ちがう かごへ。"
+                "text": "不正解。ラベルは プラスチックです。"
               }
             ],
             "click:bin-koshi": [
@@ -695,20 +695,6 @@
           "text": "正解。弁当の 容器は この かごです。"
         },
         {
-          "t": "objective",
-          "text": "空き缶を 持とう",
-          "target": "item-can",
-          "arrow": true,
-          "hints": ["台の 上の 空き缶です。"]
-        },
-        {
-          "t": "wait",
-          "event": "click:item-can"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
           "t": "fx",
           "id": "hold-can"
         },
@@ -761,20 +747,6 @@
           "text": "正解。空き缶は この かごです。"
         },
         {
-          "t": "objective",
-          "text": "びんを 持とう",
-          "target": "item-bin",
-          "arrow": true,
-          "hints": ["台の 上の びんです。"]
-        },
-        {
-          "t": "wait",
-          "event": "click:item-bin"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
           "t": "fx",
           "id": "hold-bin"
         },
@@ -825,20 +797,6 @@
           "t": "verdict",
           "ok": true,
           "text": "正解。びんは この かごです。"
-        },
-        {
-          "t": "objective",
-          "text": "紙パックを 持とう",
-          "target": "item-pack",
-          "arrow": true,
-          "hints": ["台の 上の 紙パックです。"]
-        },
-        {
-          "t": "wait",
-          "event": "click:item-pack"
-        },
-        {
-          "t": "clear-objective"
         },
         {
           "t": "fx",
@@ -897,20 +855,6 @@
           "t": "verdict",
           "ok": true,
           "text": "正解。紙パックは この かごです。"
-        },
-        {
-          "t": "objective",
-          "text": "生ごみを 持とう",
-          "target": "item-nama",
-          "arrow": true,
-          "hints": ["台の 上の 生ごみです。"]
-        },
-        {
-          "t": "wait",
-          "event": "click:item-nama"
-        },
-        {
-          "t": "clear-objective"
         },
         {
           "t": "fx",
@@ -1002,7 +946,10 @@
         {
           "t": "objective",
           "text": "電池を どう しますか",
-          "hints": ["かごの 札に「電池」は ありません。", "わからない ときは、人に 聞きます。"]
+          "hints": [
+            "かごの 札に「電池」は ありません。",
+            "近くの 管理人さんを クリックして、聞きましょう。"
+          ]
         },
         {
           "t": "wait",
@@ -1154,7 +1101,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",

@@ -1,4 +1,4 @@
-import { idoPassers } from "@/lib/ido";
+import { CHOSA_SEEN_MIN, idoPassers } from "@/lib/ido";
 import { IDO_SPOT_MAX, useIdoPlan } from "@/lib/ido-plan";
 import { t } from "@/lib/t";
 import {
@@ -7,6 +7,7 @@ import {
   chosaActions,
   chosaSpot,
   GROUND,
+  placedCounts,
   useChosa,
 } from "@/stages/ido/chosa-store";
 import { MAP_BOX, ROADS, SOLIDS, SPOTS, WATER } from "@/stages/ido/castle-layout";
@@ -25,15 +26,17 @@ export function IdoChosaHud() {
   const panel = usePlay((s) => s.panel);
   const phase = useChosa((s) => s.phase);
   const card = useChosa((s) => s.card);
+  const review = useChosa((s) => s.review);
   if (stageId !== "ido-chosa" || !phase || line || panel) return null;
   return (
     <>
       {card && <SpotCard id={card} />}
       <div className="pointer-events-auto absolute right-3 bottom-4 flex w-[min(92vw,330px)] flex-col items-stretch gap-2">
-        {phase !== "walk" && <HandMap />}
+        {/* 数を ならべて 見る ときは、同じ 数が 下に 出る ので 地図は しまう（画面に 入りきる ように） */}
+        {phase !== "walk" && !review && <HandMap />}
         {phase === "walk" && <WalkBar />}
         {phase === "pick" && <PickBar />}
-        {phase === "place" && <PlaceBar />}
+        {phase === "place" && (review ? <ReviewBar /> : <PlaceBar />)}
       </div>
     </>
   );
@@ -92,6 +95,21 @@ function WalkBar() {
           </li>
         ))}
       </ul>
+      {seen.length >= CHOSA_SEEN_MIN && (
+        <div className="mt-2 flex flex-col gap-2">
+          <p className="text-cocoa text-base font-bold">
+            <RubyText text={t("idoChosa.walkMore")} />
+          </p>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => chosaActions.leaveWalk()}
+            data-testid="chosa-walk-go"
+          >
+            <RubyText text={t("idoChosa.walkGo")} />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -134,6 +152,7 @@ function PlaceBar() {
   const plan = useIdoPlan((s) => s.plan);
   const cur = useChosa((s) => s.cur);
   const warn = useChosa((s) => s.warn);
+  const reviewed = useChosa((s) => s.reviewed);
   const spot = plan.spots[cur];
   if (!spot) return null;
   const n = spot.qr ? idoPassers(GROUND, spot.qr.x, spot.qr.z) : null;
@@ -161,6 +180,12 @@ function PlaceBar() {
           </p>
         </div>
       )}
+      {/* 1つ目を 置いて 数が 出た あとに 言う（置く 前の 説明を 短く する。点検 A157） */}
+      {n !== null && cur === 0 && !warn && !reviewed && (
+        <p className="text-base font-extrabold text-[#157a4e]" data-testid="chosa-think">
+          <RubyText text={t("idoChosa.placeThink")} />
+        </p>
+      )}
       {warn && (
         <p
           className="rounded-xl border-2 border-[#e25868] bg-[#fff2f2] px-3 py-1.5 text-base font-extrabold text-[#7a1e28]"
@@ -185,7 +210,7 @@ function PlaceBar() {
         >
           <RubyText text={t("idoChosa.prev")} />
         </button>
-        {!last && (
+        {!last && !reviewed && (
           <button
             type="button"
             className="btn btn-primary ml-auto min-h-10 px-4 text-base"
@@ -197,19 +222,78 @@ function PlaceBar() {
             <RubyText text={t("idoChosa.next")} />
           </button>
         )}
-        {last && (
+        {(last || reviewed) && (
           <button
             type="button"
             className="btn btn-primary ml-auto min-h-10 px-4 text-base"
             disabled={!allPlaced}
-            onClick={() => chosaActions.finish()}
-            data-testid="chosa-finish"
-            data-hint-target="chosa-finish"
+            onClick={() => chosaActions.openReview()}
+            data-testid="chosa-review-open"
+            data-hint-target="chosa-review-open"
           >
             <RubyText text={t("idoChosa.finish")} />
           </button>
         )}
       </div>
+    </div>
+  );
+}
+
+/** 5つの 数を ならべて 見る。正解は 決めない（多く する ことを すすめるだけ）。置き直しても、このまま 決めても よい。 */
+function ReviewBar() {
+  const plan = useIdoPlan((s) => s.plan);
+  const rows = placedCounts(plan);
+  const max = Math.max(1, ...rows.map((r) => r.n));
+  return (
+    <div className={`${BOX} flex flex-col gap-2`} data-testid="chosa-review">
+      <p className="text-lg font-extrabold">
+        <RubyText text={t("idoChosa.reviewTitle")} />
+      </p>
+      <p className="text-base font-extrabold text-[#157a4e]">
+        <RubyText text={t("idoChosa.reviewAsk")} />
+      </p>
+      <ol className="flex flex-col gap-1.5">
+        {rows.map((r, i) => (
+          <li
+            key={r.id}
+            className="flex items-center gap-2 text-sm font-bold"
+            data-testid={`chosa-review-${r.id}`}
+            data-n={r.n}
+          >
+            <div className="min-w-0 flex-1">
+              <p className="flex items-end justify-between gap-2">
+                <RubyText text={r.name} />
+                <span className="text-base font-extrabold whitespace-nowrap text-[#1f4f7a]">
+                  <RubyText text={t("idoChosa.reviewN", { n: r.n })} />
+                </span>
+              </p>
+              <span className="block h-2 rounded-full bg-[#dbe6ef]">
+                <span
+                  className="block h-2 rounded-full bg-[#2f7db0]"
+                  style={{ width: `${(r.n / max) * 100}%` }}
+                />
+              </span>
+            </div>
+            <button
+              type="button"
+              className="btn btn-ghost min-h-9 px-2 text-sm"
+              onClick={() => chosaActions.redo(i)}
+              data-testid={`chosa-redo-${r.id}`}
+            >
+              <RubyText text={t("idoChosa.reviewAgain")} />
+            </button>
+          </li>
+        ))}
+      </ol>
+      <button
+        type="button"
+        className="btn btn-primary"
+        onClick={() => chosaActions.finish()}
+        data-testid="chosa-finish"
+        data-hint-target="chosa-finish"
+      >
+        <RubyText text={t("idoChosa.reviewDone")} />
+      </button>
     </div>
   );
 }

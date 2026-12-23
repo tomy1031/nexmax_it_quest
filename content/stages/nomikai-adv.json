@@ -62,7 +62,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "fx",
@@ -100,7 +100,13 @@
         {
           "t": "say",
           "who": "nexmax",
-          "text": "座敷は、ほとんど 個室です。",
+          "text": "ほかの お客さんと 分かれた 部屋です。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "こういう 部屋を「個室」と 言います。",
           "pose": "guide"
         },
         {
@@ -156,6 +162,12 @@
         {
           "t": "say",
           "who": "me",
+          "text": "札の 番号は 12です。"
+        },
+        {
+          "t": "memo-add",
+          "id": "getabako-fuda",
+          "title": "げた箱の 札",
           "text": "札の 番号は 12です。"
         },
         {
@@ -377,7 +389,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "pose",
@@ -493,6 +505,12 @@
           "mode": "nomikai-adv-oshaku"
         },
         {
+          "t": "say",
+          "who": "nexmax",
+          "text": "部長には「お注ぎします。」が ていねいです。",
+          "pose": "guide"
+        },
+        {
           "t": "fx",
           "id": "pour"
         },
@@ -589,7 +607,7 @@
         },
         {
           "t": "sfx",
-          "id": "ok"
+          "id": "glass"
         },
         {
           "t": "verdict",
@@ -620,11 +638,11 @@
       "title": "部長と 話す",
       "scene": "izakaya",
       "spawn": "my-seat-stand",
-      "words": ["torizara", "tablet", "last-order", "chumon", "heiten"],
+      "words": ["torizara"],
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "pose",
@@ -840,6 +858,45 @@
         },
         {
           "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "a02b-order",
+      "chapter": 2,
+      "title": "グラスと 注文",
+      "scene": "izakaya",
+      "spawn": "my-seat-stand",
+      "words": ["tablet", "last-order", "chumon", "heiten"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "fx",
+          "id": "drinks-come"
+        },
+        {
+          "t": "fx",
+          "id": "boss-come"
+        },
+        {
+          "t": "fx",
+          "id": "food-come"
+        },
+        {
+          "t": "fx",
+          "id": "bottle"
+        },
+        {
+          "t": "fx",
+          "id": "salad-come"
         },
         {
           "t": "fx",
@@ -969,6 +1026,37 @@
         {
           "t": "objective",
           "text": "タブレットで 注文しよう",
+          "hints": [
+            "まず「飲み物」の ページを 開きましょう。",
+            "ヘンディさんは、何を 飲みたいと 言いましたか。"
+          ]
+        },
+        {
+          "t": "wait",
+          "event": "click:tablet-drinks",
+          "else": {
+            "click:tablet-food": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。今 注文するのは、飲み物です。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "pose": "guide",
+                "text": "「飲み物」の ページを 開きましょう。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "fx",
+          "id": "tablet-page-drinks"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんの 飲み物を 押そう",
           "hints": [
             "ヘンディさんの 飲み物を 押しましょう。",
             "ヘンディさんは、何を 飲みたいと 言いましたか。"
@@ -1142,7 +1230,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "pose",
@@ -1304,7 +1392,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "pose",
@@ -1350,7 +1438,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "帰る 前に、部長に お礼を 言いましょう。"
+          "text": "帰る 前に、部長に お礼と あいさつを 言いましょう。"
         },
         {
           "t": "panel",
@@ -1395,7 +1483,7 @@
                 {
                   "t": "say",
                   "who": "nexmax",
-                  "text": "げた箱の 札の 番号を 思い出しましょう。",
+                  "text": "メモを 開いて、札の 番号を 見ましょう。",
                   "pose": "guide"
                 }
               ]
@@ -1411,7 +1499,7 @@
                 {
                   "t": "say",
                   "who": "nexmax",
-                  "text": "げた箱の 札の 番号を 思い出しましょう。",
+                  "text": "メモを 開いて、札の 番号を 見ましょう。",
                   "pose": "guide"
                 }
               ]

@@ -1,0 +1,563 @@
+{
+  "id": "youken",
+  "title": "受託：要件定義",
+  "subtitle": "お客さまに 会う 前に、できる 準備を 全部 します。",
+  "day": "04-26",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "会う 前の 準備"
+    },
+    {
+      "no": 2,
+      "title": "聞いて 決める"
+    }
+  ],
+  "words": [
+    {
+      "word": "勤怠",
+      "en": "attendance (working hours and days off)"
+    },
+    {
+      "word": "シフト",
+      "en": "work shift"
+    },
+    {
+      "word": "出勤簿",
+      "en": "attendance book"
+    },
+    {
+      "word": "集計",
+      "en": "totaling"
+    },
+    {
+      "word": "深夜",
+      "en": "late night (10 p.m. to 5 a.m.)"
+    },
+    {
+      "word": "時給",
+      "en": "hourly wage"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-mail",
+      "chapter": 1,
+      "title": "メールを 読む",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["shift", "shukkinbo", "jisseki", "shukei"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "4月 26日、月曜日です。"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんと 話そう",
+          "target": "hendy",
+          "arrow": true,
+          "hints": ["左の 島の、ヘンディさんを クリックしましょう。"],
+          "ladder": {
+            "words": ["kintai"],
+            "look": {
+              "target": "hendy",
+              "text": "左の 島を 見ましょう。"
+            },
+            "near": "紺の スーツの 人です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "新しい お客さまから メールが 来ました。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "勤怠の システムを 作りたい そうです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "会う 前に、できる 準備を 全部 します。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "まず、メールを よく 読みましょう。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "分からない 言葉は、押して 調べます。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で メールを 読もう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["右の 島の、パソコンが 光って いる 席を クリックしましょう。"],
+          "ladder": {
+            "words": ["shitsumon"],
+            "look": {
+              "target": "my-desk",
+              "text": "光って いる 席を 見ましょう。"
+            },
+            "near": "右の 島の、あいて いる 席です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "調べた 言葉は、自分の 言葉で 説明します。"
+        },
+        {
+          "t": "panel",
+          "id": "youken",
+          "mode": "mail"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "Excelが 4つも あるんですね。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "Excelは 便利です。悪くは ありません。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "困って いるのは、同じ 数字を 何回も 入れる ことです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "チャンネルを 作りました。見て ください。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "panel",
+          "id": "nmchat",
+          "mode": "mg-project"
+        }
+      ]
+    },
+    {
+      "id": "s02-rule",
+      "chapter": 1,
+      "title": "働く 時間の ルールを 調べる",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["shinya", "zangyo", "kyukei", "yukyu"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "勤怠の システムは、時間と お金の システムです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "日本の 働く 時間の ルールを 調べましょう。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で ルールを 調べよう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["右の 島の、パソコンが 光って いる 席を クリックしましょう。"],
+          "ladder": {
+            "words": ["shitsumon"],
+            "look": {
+              "target": "my-desk",
+              "text": "光って いる 席を 見ましょう。"
+            },
+            "near": "右の 島の、あいて いる 席です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
+        {
+          "t": "panel",
+          "id": "youken",
+          "mode": "rule"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "休けい・残業・深夜・有給休暇。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "水曜日は、この ルールで 計算します。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "memo-add",
+          "id": "youken-rule",
+          "title": "働く 時間の ルール",
+          "text": "休けい: 6時間を こえたら 45分、8時間を こえたら 1時間 → 残業（8時間を こえた 分）: 1.25倍 → 深夜（夜 10時〜朝 5時）: 1.25倍 → 両方: 1.5倍 → 有給休暇: 休んでも 給料が 出る"
+        }
+      ]
+    },
+    {
+      "id": "s03-keisan",
+      "chapter": 1,
+      "title": "例の 人で 計算する",
+      "scene": "mg-site",
+      "spawn": "office",
+      "words": ["jikyu", "kinmu", "keisan", "kyuryo"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "水曜日です。3Dで、お客さまの 事務所を 見ましょう。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "ここは、%client%の 事務所です。"
+        },
+        {
+          "t": "objective",
+          "text": "かべの 時計と タイムカードを 見よう",
+          "target": "mg-timecard",
+          "arrow": true,
+          "hints": ["右の かべの、時計と タイムカードを クリックしましょう。"],
+          "ladder": {
+            "words": ["kinmu"],
+            "look": {
+              "target": "mg-timecard",
+              "text": "右の かべを 見ましょう。"
+            },
+            "near": "時計の 下に、カードが ならんで います。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:mg-timecard"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "mg-timecard"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "スタッフの タイムカードです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "例の 人で、自分で 計算して みましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "youken",
+          "mode": "keisan"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "10分 働いたのに、0分に なりました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "ヘンディさんから チャットです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "いい 所に 気づきましたね。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "お金と 法律に 関係が ある 所は、自分で 決めません。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "お客さまに 確かめます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "その 質問は、メモに 入れて おきましょう。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s04-research",
+      "chapter": 1,
+      "title": "会社を 調べて 質問を 作る",
+      "scene": "mg-site",
+      "spawn": "outside",
+      "words": ["kyuyo", "kintai", "shiraberu", "shitsumon"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "%client%の 仕事を 見ましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "入口の スタッフを 見よう",
+          "target": "mg-staff",
+          "arrow": true,
+          "hints": ["建物の 入口に 立って いる 人を クリックしましょう。"],
+          "ladder": {
+            "words": ["kinmu"],
+            "look": {
+              "target": "mg-staff",
+              "text": "建物の 入口を 見ましょう。"
+            },
+            "near": "明るい ドアの 横に いる 人です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:mg-staff"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "mg-staff"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "夜も、ここで 働く 人が います。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "いろいろな 場所で、人が 働いて います。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "事務所の 大きい 画面を 見よう",
+          "target": "mg-excel",
+          "arrow": true,
+          "hints": ["右の 部屋の、大きい 画面を クリックしましょう。"],
+          "ladder": {
+            "words": ["shift"],
+            "look": {
+              "target": "mg-excel",
+              "text": "右の 部屋の かべを 見ましょう。"
+            },
+            "near": "表が たくさん ある 画面です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:mg-excel"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "mg-excel"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "シフトの Excelです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "月末には、これを 全部 集計します。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "机の パソコンで 会社を 調べよう",
+          "target": "mg-desk",
+          "arrow": true,
+          "hints": ["部屋の 机の、パソコンを クリックしましょう。"],
+          "ladder": {
+            "words": ["shiraberu"],
+            "look": {
+              "target": "mg-desk",
+              "text": "部屋の 机を 見ましょう。"
+            },
+            "near": "光って いる パソコンです。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:mg-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "mg-desk"
+        },
+        {
+          "t": "panel",
+          "id": "research",
+          "mode": "mg"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "気づいた ことを、質問に 変えます。"
+        },
+        {
+          "t": "panel",
+          "id": "youken",
+          "mode": "memo"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "ヘンディさんから チャットです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "いい 質問が そろいましたね。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "来週の ミーティングで 聞きましょう。"
+        },
+        {
+          "t": "memo-add",
+          "id": "youken-junbi",
+          "title": "会う 前の 準備",
+          "text": "メールを 読む → 分からない 言葉を 調べて 説明する → ルールを 調べる → 例の 数字で 計算する → 会社を 調べる → 気づいた ことを 質問に する（今の 流れ・困って いる こと・どう なって ほしいか・だれが 使うか・予算）"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「会う 前の 準備」 クリアです！"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

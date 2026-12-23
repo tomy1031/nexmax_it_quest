@@ -34,10 +34,12 @@ const quest = (page: Page, fn: string, arg?: string) =>
 
 const ANSWERS: Record<string, string[]> = {
   "lunch2-enter": ["2人です"],
+  "lunch2-call": ["すみません"],
   // 1回目は「ください」が 無い（もう一度に なる）
-  "lunch2-order": ["すみません", "これ", "これをください"],
+  "lunch2-order": ["これ", "これをください"],
   "lunch2-eat": ["いただきます", "あまいです", "サンプルと同じですね"],
-  "lunch2-pay": ["別々でお願いします", "ごちそうさまでした"],
+  "lunch2-pay": ["別々でお願いします"],
+  "lunch2-thanks": ["ごちそうさまでした"],
 };
 
 test("食品サンプルの 店を 最初から 最後まで 通す", async ({ page }) => {
@@ -164,10 +166,12 @@ test("食品サンプルの 店を 最初から 最後まで 通す", async ({ p
           await page.screenshot({ path: `${SHOTS}/lunch2-zz-town-map.png` });
           expect(panels).toEqual([
             "talk:lunch2-enter",
+            "talk:lunch2-call",
             "talk:lunch2-order",
             "food-serve:",
             "talk:lunch2-eat",
             "talk:lunch2-pay",
+            "talk:lunch2-thanks",
             "food-book:",
           ]);
           expect(orderRetry).toBe(true);
@@ -397,10 +401,19 @@ async function checkTownGrows(page: Page) {
       "mail",
       "aoba-seiri",
       "sekkei",
+      "test",
       "skillsheet",
       "ido-shiru",
       "hajimete",
       "ido-chosa",
+      "shiyosho",
+      "shokudo",
+      "card",
+      "kisha",
+      "ido-kikaku",
+      "ido-compe",
+      "ido-release",
+      "youken",
     ])
       g.state.stages[id] = { cleared: true, clearedAt: "2027-04-01T09:00:00.000Z" };
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
@@ -408,8 +421,8 @@ async function checkTownGrows(page: Page) {
   await page.goto("/stages?view=area");
   await expect(page.getByTestId("stage-select-screen")).toHaveAttribute("data-night", "true");
   await expect(page.getByTestId("town-night")).toBeVisible();
-  // 全部 クリアした 人は 仕事の いちばん 後ろの エリア（自社開発 IDO）が 開く。ステージ3の カードを 選んで 重なりを 見る
-  await expect(page.getByTestId("area-tab-ido")).toHaveAttribute("aria-pressed", "true");
+  // 全部 クリアした 人は 仕事の いちばん 後ろの エリア（受託 %client%）が 開く。ステージ3の カードを 選んで 重なりを 見る
+  await expect(page.getByTestId("area-tab-marine")).toHaveAttribute("aria-pressed", "true");
   await page.getByTestId("area-tab-aoba").click();
   await page.getByTestId("stage-tab-3").click();
   await page.waitForTimeout(1200);

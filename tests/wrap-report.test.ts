@@ -228,3 +228,114 @@ describe("夕方の日報: カンバンの事実と矛盾しない", () => {
     );
   });
 });
+
+describe("夕方の日報: 正しい短い答えを落とさない（点検 A040〜A042）", () => {
+  const nippo = reports.find((report) => report.id === "nippo-yugata")!;
+  const good = {
+    result: "#41の メールの 画面を テストしました。",
+    reason: "明日は #43の 予約の 画面を テストします。",
+    next: "特に ありません。",
+  };
+  const status = (patch: Partial<typeof good>) => judgeWrapRule({ ...good, ...patch }, nippo);
+
+  it("今日の欄: バグとイシューはどちらの順でもよい", () => {
+    for (const result of [
+      "イシューに バグを 書きました。",
+      "バグを イシューに 書きました。",
+      "#42で バグを イシューに 書きました。",
+      "#42の イシューを 書きました。",
+      "メールの 画面を テストしました。",
+      "テストを メールの 画面で しました。",
+      "#41を しました。",
+      "#41と #42が 終わりました。",
+      "今日は #42の バグの イシューを 書きました。",
+      "メールを テストして、バグを イシューに 書きました。",
+    ])
+      expect(status({ result }).items.result, result).toBe("ok");
+    for (const result of [
+      "今日は がんばりました。",
+      "#41は していません。",
+      "予約の 画面を テストしました。",
+      "イシューを 書きません。",
+    ])
+      expect(status({ result }).items.result, result).toBe("missing");
+  });
+
+  it("明日の欄: 「始めます」「見ます」「#43です」も予定", () => {
+    for (const reason of [
+      "明日、#43を 始めます。",
+      "明日は #43を 見ます。",
+      "明日は #43です。",
+      "あした #43を します。",
+      "明日は 予約の 画面を 見ます。",
+      "明日は 予約の 画面を テストします。",
+      "明日は #43の テストを 予定して います。",
+      "明日 #43を はじめます。",
+      "明日は #43を やります。",
+      "明日、予約の テストを します。",
+    ])
+      expect(status({ reason }).items.reason, reason).toBe("ok");
+    for (const reason of [
+      "明日は #43を 見ません。",
+      "明日は #43を しません。",
+      "明日は #43を 終わりました。",
+      "明日は #42を 見ます。",
+      "明日は 休みます。",
+      "明日は #43は 予定では ありません。",
+    ])
+      expect(status({ reason }).items.reason, reason).toBe("missing");
+  });
+
+  it("困っている欄: 日本語の本当の困りごとを通す", () => {
+    for (const next of [
+      "日本語が 難しいです。",
+      "漢字が むずかしいです。",
+      "だいじょうぶです。",
+      "大丈夫です。",
+      "心配です。",
+      "バグの 書き方が 分かりません。",
+      "イシューの 書き方を 教えて ください。",
+      "特に ありません。",
+      "日本語の メールが 少し 心配です。",
+      "質問が あります。",
+    ])
+      expect(status({ next }).passed, next).toBe(true);
+    expect(status({ next: "" }).items.next).toBe("missing");
+    expect(status({ next: "あ。" }).items.next).toBe("missing");
+  });
+});
+
+/** 点検の 直し: ミーティングの 1文の 報告は「だれと」と「何を」の 両方が 要る。 */
+describe("ミーティングの 1文の 報告（だれと 何を）", () => {
+  const one = meeting.one!;
+  const judge = (t: string) => judgeWrapOne(t, one.keywords, one.need);
+  it("だれと 何を したかが 書いて あれば 合格", () => {
+    for (const t of [
+      "山本社長と ミーティングを しました。",
+      "Aobaの 社長と 会議を しました。",
+      "山本社長に 質問しました。",
+      "山本社長と 話しました。",
+      "Aobaの 山本社長の 話を 聞きました。",
+      "お客さまと ミーティングを しました。",
+      "アオバの 社長と 打ち合わせを しました。",
+      "山本社長に 会って、質問しました。",
+      "Aobaの 人と 会議を しました。",
+      "山本社長と 採用ページの ことを 話しました。",
+    ])
+      expect(judge(t), t).toBe(true);
+  });
+  it("だれとも 何をも 足りない 文は 不合格", () => {
+    for (const t of [
+      "質問しました。",
+      "ミーティングを しました。",
+      "楽しかったです。",
+      "バグを 直しました。",
+    ])
+      expect(judge(t), t).toBe(false);
+  });
+  it("足りない ときは「だれと」「何を」を 書く ことを 出す", () => {
+    expect(one.need).toBe(2);
+    expect(one.miss).toContain("だれと");
+    expect(one.miss).toContain("何を");
+  });
+});

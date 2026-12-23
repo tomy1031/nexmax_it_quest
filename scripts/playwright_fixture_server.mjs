@@ -13,7 +13,13 @@ const origin = `http://localhost:${port}`;
 process.env.VITE_SUPABASE_URL = origin + fixtureAuthPath;
 process.env.VITE_SUPABASE_ANON_KEY = "playwright-fixture";
 const vite = await createViteServer({
-  server: { middlewareMode: true, hmr: false, watch: null },
+  server: {
+    middlewareMode: true,
+    // E2E_PORT で 2つ以上 同時に 動かすと、Vite の 接続口（いつも 24678）が 重なって エラーに なるので 分ける
+    hmr: false,
+    ws: process.env.E2E_PORT ? { port: port + 20000 } : undefined,
+    watch: null,
+  },
 });
 
 const http = createHttpServer((req, res) => {

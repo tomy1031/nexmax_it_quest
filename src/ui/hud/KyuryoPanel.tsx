@@ -48,7 +48,7 @@ export function KyuryoPanel({ mode, onDone }: { mode: string; onDone: () => void
           : "kyuryo.read.help";
   return (
     <div
-      className="pop text-ink flex max-h-[96vh] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#cfe0d2] bg-[#fffdf7] shadow-2xl"
+      className="pop text-ink flex max-h-[min(96vh,var(--panel-h))] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#cfe0d2] bg-[#fffdf7] shadow-2xl"
       data-testid="meisai"
       data-mode={mode}
     >

@@ -14,7 +14,10 @@
             "frame": "〇〇さん、今 いいですか。",
             "polite": false,
             "need": [
-              { "anyOf": ["ヘンディ"], "fix": "はじめに「ヘンディさん、」と 呼びましょう。" }
+              {
+                "anyOf": ["ヘンディ"],
+                "fix": "はじめに「ヘンディさん、」と 呼びましょう。"
+              }
             ],
             "good": [
               {
@@ -42,7 +45,10 @@
                 ],
                 "fix": "「怪しい」と、何が 問題か 伝えましょう。"
               },
-              { "anyOf": ["メール"], "fix": "何を 見つけたか（メール）を 伝えましょう。" }
+              {
+                "anyOf": ["メール"],
+                "fix": "何を 見つけたか（メール）を 伝えましょう。"
+              }
             ],
             "good": [
               {
@@ -71,7 +77,49 @@
                   "開いてません",
                   "開きませんでした",
                   "触っていません",
-                  "さわっていません"
+                  "さわっていません",
+                  "押していないです",
+                  "押してないです",
+                  "おしていません",
+                  "開いていないです",
+                  "開いてないです",
+                  "クリックはしていません",
+                  "クリックはしてません",
+                  "クリックはしませんでした",
+                  "クリックはしていないです",
+                  "クリックはしてないです",
+                  "ログインはしていません",
+                  "ログインはしてません",
+                  "ログインはしませんでした",
+                  "ログインはしていないです",
+                  "ログインはしてないです",
+                  "ログインしていません",
+                  "ログインしてません",
+                  "ログインしませんでした",
+                  "ダウンロードはしていません",
+                  "ダウンロードはしてません",
+                  "ダウンロードはしませんでした",
+                  "ダウンロードはしていないです",
+                  "ダウンロードはしてないです",
+                  "ダウンロードしていません",
+                  "ダウンロードしてません",
+                  "ダウンロードしませんでした",
+                  "返信はしていません",
+                  "返信はしてません",
+                  "返信はしませんでした",
+                  "返信はしていないです",
+                  "返信はしてないです",
+                  "返信していません",
+                  "返信してません",
+                  "返信しませんでした",
+                  "入力はしていません",
+                  "入力はしてません",
+                  "入力はしませんでした",
+                  "入力はしていないです",
+                  "入力はしてないです",
+                  "入力していません",
+                  "入力してません",
+                  "入力しませんでした"
                 ],
                 "fix": "リンクを 押したか どうかも 伝えましょう（押して いません）。"
               }
@@ -134,7 +182,10 @@
                 ],
                 "fix": "「怪しい」と、何が 問題か 書きましょう。"
               },
-              { "anyOf": ["メール"], "fix": "何が 来たか（メール）を 書きましょう。" }
+              {
+                "anyOf": ["メール"],
+                "fix": "何が 来たか（メール）を 書きましょう。"
+              }
             ],
             "check": "Does it say that a suspicious email has arrived?"
           },
@@ -151,30 +202,54 @@
                   "開かないで",
                   "触らないで",
                   "さわらないで",
-                  "押さないように"
+                  "押さないように",
+                  "ログインしないで",
+                  "入力しないで",
+                  "返信しないで",
+                  "ダウンロードしないで",
+                  "開けないで",
+                  "ひらかないで",
+                  "押さないで ください"
                 ],
-                "fix": "何を しないで ほしいか 書きましょう（〜ないで ください）。"
+                "fix": "「気を つけて」だけでは 分かりません。何を しないで ほしいですか。（〜ないで ください）"
               }
             ],
             "check": "Does it clearly ask the members not to click the link or open the email?"
           }
         ],
         "replies": [
-          { "who": "okuda", "time": "09:21", "text": "分かりました。押しません！" },
+          {
+            "who": "okuda",
+            "time": "09:21",
+            "text": "分かりました。押しません！"
+          },
           {
             "who": "risa",
             "time": "09:22",
             "text": "ありがとう ございます。わたしにも 来て いました。"
           },
-          { "who": "hendy", "time": "09:23", "text": "知らせて くれて、ありがとう！" }
+          {
+            "who": "hendy",
+            "time": "09:23",
+            "text": "知らせて くれて、ありがとう！"
+          }
         ],
         "reactions": [
-          { "emoji": "👍", "who": ["hendy", "okuda", "matsui"] },
-          { "emoji": "🙏", "who": ["risa"] }
+          {
+            "emoji": "👍",
+            "who": ["hendy", "okuda", "matsui"]
+          },
+          {
+            "emoji": "🙏",
+            "who": ["risa"]
+          }
         ],
         "ladder": {
           "words": ["oshirase", "ayashii"],
-          "look": { "target": "renraku-post-fields", "text": "下の 3つの 型を 見ましょう。" },
+          "look": {
+            "target": "renraku-post-fields",
+            "text": "下の 3つの 型を 見ましょう。"
+          },
           "near": "みんなに、何を しないで ほしいか 書きましょう。"
         }
       }
@@ -213,7 +288,19 @@
             "polite": true,
             "need": [
               {
-                "anyOf": ["似", "にて", "にた", "同じ 読み", "おなじ よみ", "山元"],
+                "anyOf": [
+                  "似",
+                  "にて",
+                  "にた",
+                  "同じ 読み",
+                  "おなじ よみ",
+                  "同じ 名前",
+                  "おなじ なまえ",
+                  "同じ 名字",
+                  "そっくり",
+                  "まぎらわし",
+                  "山元"
+                ],
                 "fix": "似た 名前が ある ことを 伝えましょう。"
               },
               {
@@ -298,7 +385,19 @@
             "polite": true,
             "need": [
               {
-                "anyOf": ["似", "にて", "にた", "同じ 読み", "おなじ よみ", "山元"],
+                "anyOf": [
+                  "似",
+                  "にて",
+                  "にた",
+                  "同じ 読み",
+                  "おなじ よみ",
+                  "同じ 名前",
+                  "おなじ なまえ",
+                  "同じ 名字",
+                  "そっくり",
+                  "まぎらわし",
+                  "山元"
+                ],
                 "fix": "似た 名前が ある ことを 書きましょう。"
               },
               {
@@ -366,6 +465,783 @@
             "text": "下の 3つの 型を 見ましょう。"
           },
           "near": "送る 前に、みんなに 何を して ほしいか 書きましょう。"
+        }
+      }
+    },
+    {
+      "id": "card",
+      "tell": {
+        "title": "奥田さんに 報告する",
+        "to": "okuda",
+        "situation": "食堂から 戻ったら、入館証が ありません。",
+        "context": "At a client company office (SES work), after lunch at the staff cafeteria, the new employee noticed at 12:55 at the office door that their ID pass (nyukansho) is gone: the clasp of the strap came off. They last used it at the cafeteria register. They now immediately tell their senior Okuda, who sits next to them, face to face, before searching.",
+        "fields": [
+          {
+            "id": "yobikake",
+            "label": "① 声を かける",
+            "frame": "〇〇さん、すみません。",
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["奥田", "おくだ", "オクダ"],
+                "fix": "はじめに「奥田さん、」と 呼びましょう。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["すみません", "今", "いいですか", "よろしいですか"],
+                "fix": "「すみません。」も あると ていねいです。"
+              }
+            ],
+            "check": "Does it call Okuda by name to start the talk?"
+          },
+          {
+            "id": "nani",
+            "label": "② 何が あったか",
+            "frame": "〜が ありません。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["入館証", "カード", "にゅうかんしょう"],
+                "fix": "何が ないか（入館証）を 伝えましょう。"
+              },
+              {
+                "anyOf": [
+                  "ありません",
+                  "ないです",
+                  "ない",
+                  "無い",
+                  "無くし",
+                  "なくし",
+                  "落とし",
+                  "見つかりません",
+                  "見つからない"
+                ],
+                "fix": "入館証が どう なったか 伝えましょう（ありません）。"
+              }
+            ],
+            "check": "Does it clearly say the ID pass (card) is missing / lost?"
+          },
+          {
+            "id": "saigo",
+            "label": "③ 最後に 使った 所",
+            "frame": "最後に 〜で 使いました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["レジ", "食堂", "しょくどう"],
+                "fix": "最後に どこで 使ったか（食堂の レジ）も 伝えましょう。"
+              }
+            ],
+            "check": "Does it say where the pass was last used (the cafeteria register)?"
+          },
+          {
+            "id": "itsu",
+            "label": "④ 気づいた 時間",
+            "frame": "〜時〜分に 気づきました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "12時",
+                  "１２時",
+                  "十二時",
+                  "55分",
+                  "５５分",
+                  "12:55",
+                  "１２：５５",
+                  "さっき",
+                  "今気づき",
+                  "いま気づき"
+                ],
+                "fix": "いつ 気づいたか（12時55分）も 伝えましょう。"
+              }
+            ],
+            "check": "Does it say when they noticed (12:55, just now)?"
+          }
+        ],
+        "model": [
+          "奥田さん、すみません。",
+          "入館証が ありません。",
+          "最後に 食堂の レジで 使いました。",
+          "12時55分に 気づきました。"
+        ],
+        "reply": [
+          "すぐ 言って くれて、ありがとう。",
+          "なくした ことより、すぐ 言う ことが 大事です。",
+          "木村さんに 止めて もらいましょう。"
+        ],
+        "ladder": {
+          "words": ["nakusu", "saigoni"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "上の 文を 見ましょう。何が ありませんか。"
+          },
+          "near": "何が ないか・最後に 使った 所・気づいた 時間を 言います。"
+        }
+      },
+      "post": {
+        "title": "りささんと ヘンディさんに 連絡する",
+        "channel": "ses-neon",
+        "time": "13:20",
+        "context": "At the client company, the new employee lost their ID pass after lunch (noticed at 12:55, the strap clasp came off). They told senior Okuda at once; the client contact Kimura stopped (deactivated) the card, and it was then found under the cafeteria register, so nobody used it. Now they write a short message in the team chat to their own company: sales Risa and senior Hendy.",
+        "fields": [
+          {
+            "id": "dare",
+            "label": "① だれに",
+            "frame": "〇〇さん、〇〇さん、",
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["りさ", "リサ", "ヘンディ", "みなさん", "皆さん"],
+                "fix": "はじめに「りささん、ヘンディさん、」と 書きましょう。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["ヘンディ", "みなさん", "皆さん"],
+                "fix": "ヘンディさんの 名前も あると いいです。"
+              }
+            ],
+            "check": "Does it address Risa (and Hendy)?"
+          },
+          {
+            "id": "nani",
+            "label": "② 何が あったか・いつ",
+            "frame": "〜時〜分に、〜が なく なりました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["入館証", "カード", "にゅうかんしょう"],
+                "fix": "何が なく なったか（入館証）を 書きましょう。"
+              },
+              {
+                "anyOf": [
+                  "ありません",
+                  "ないです",
+                  "ない",
+                  "無い",
+                  "無くし",
+                  "なくし",
+                  "落とし",
+                  "見つかりません",
+                  "見つからない",
+                  "なく なり",
+                  "なくなり",
+                  "外れ"
+                ],
+                "fix": "入館証が どう なったか 書きましょう（なく なりました）。"
+              },
+              {
+                "anyOf": [
+                  "12時",
+                  "１２時",
+                  "55分",
+                  "５５分",
+                  "12:55",
+                  "昼",
+                  "食堂の あと",
+                  "食堂のあと",
+                  "今日"
+                ],
+                "fix": "いつ あったか（12時55分）も 書きましょう。"
+              }
+            ],
+            "check": "Does it say the ID pass was lost, and when (around 12:55 / after lunch)?"
+          },
+          {
+            "id": "ima",
+            "label": "③ 今 どう なって いるか",
+            "frame": "〜て もらいました。〜ました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["止め", "とめ", "停止"],
+                "fix": "カードを 止めて もらった ことを 書きましょう。"
+              },
+              {
+                "anyOf": ["見つかり", "見つけ", "みつかり", "みつけ", "ありました", "あった"],
+                "fix": "今 どう なったか（見つかりました）も 書きましょう。"
+              }
+            ],
+            "check": "Does it say the card was stopped by the client and has been found now?"
+          }
+        ],
+        "replies": [
+          {
+            "who": "risa",
+            "time": "13:22",
+            "text": "連絡 ありがとう。木村さんに 電話しますね。"
+          },
+          {
+            "who": "hendy",
+            "time": "13:23",
+            "text": "すぐ 言えて、よかったです！"
+          },
+          {
+            "who": "okuda",
+            "time": "13:24",
+            "text": "止めて もらったので、大丈夫です。"
+          }
+        ],
+        "reactions": [
+          {
+            "emoji": "👍",
+            "who": ["hendy", "okuda"]
+          },
+          {
+            "emoji": "🙏",
+            "who": ["risa"]
+          }
+        ],
+        "ladder": {
+          "words": ["renraku", "teishi"],
+          "look": {
+            "target": "renraku-post-fields",
+            "text": "下の 3つの 型を 見ましょう。"
+          },
+          "near": "何が あったか と、今 どう なって いるかを 書きましょう。"
+        }
+      }
+    },
+    {
+      "id": "yoyaku-mieru",
+      "tell": {
+        "title": "ヘンディさんに 報告する",
+        "to": "hendy",
+        "situation": "確認ページで、ほかの 人の 予約が 見えました。",
+        "context": "While testing the reservation form of the client Aoba (a matcha cafe) before release, the new employee ran a test item that the senior Hendy had written: change the number at the end of the confirmation page address from their own reservation 1024 to 1023. Another person's reservation (name and phone number, test data) was shown. The employee closed the page at once and did not try other numbers. Now they report it to Hendy, face to face.",
+        "fields": [
+          {
+            "id": "yobikake",
+            "label": "① 声を かける",
+            "frame": "〇〇さん、今 いいですか。",
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["ヘンディ"],
+                "fix": "はじめに「ヘンディさん、」と 呼びましょう。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["今", "いま", "いいですか", "よろしいですか", "お疲れ", "おつかれ"],
+                "fix": "「今 いいですか。」も あると ていねいです。"
+              }
+            ],
+            "check": "Does it call Hendy by name and politely start the talk?"
+          },
+          {
+            "id": "nani",
+            "label": "② 見つけた こと",
+            "frame": "〜で、〜が 見えました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "確認ページ",
+                  "確認の ページ",
+                  "確認",
+                  "かくにん",
+                  "ページ",
+                  "1023",
+                  "１０２３",
+                  "予約",
+                  "よやく"
+                ],
+                "fix": "どの ページか（確認ページ）を 伝えましょう。"
+              },
+              {
+                "anyOf": [
+                  "ほかの",
+                  "他の",
+                  "別の",
+                  "べつの",
+                  "ほかの 人",
+                  "人の",
+                  "ひとの",
+                  "お客",
+                  "おきゃく",
+                  "個人情報",
+                  "こじんじょうほう"
+                ],
+                "fix": "だれの 予約か（ほかの 人）を 伝えましょう。"
+              },
+              {
+                "anyOf": [
+                  "見え",
+                  "みえ",
+                  "見られ",
+                  "みられ",
+                  "見ました",
+                  "みました",
+                  "出ました",
+                  "でました",
+                  "出て",
+                  "でて",
+                  "表示"
+                ],
+                "fix": "何が あったか（見えました）を 伝えましょう。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["1023", "１０２３", "番号", "ばんごう"],
+                "fix": "番号を 変えた ことも 伝えると いいです。"
+              }
+            ],
+            "check": "Does it say that another person's reservation was visible on the confirmation page?"
+          },
+          {
+            "id": "shita",
+            "label": "③ した こと",
+            "frame": "すぐ 〜ました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "閉じ",
+                  "とじ",
+                  "閉め",
+                  "しめ",
+                  "見ていません",
+                  "みていません",
+                  "見て いません",
+                  "変えていません",
+                  "かえていません",
+                  "ためしていません",
+                  "試していません"
+                ],
+                "fix": "自分が した ことも 伝えましょう（すぐ 閉じました）。"
+              }
+            ],
+            "check": "Does it say that they closed the page right away (and did not look at more)?"
+          }
+        ],
+        "model": [
+          "ヘンディさん、今 いいですか。",
+          "確認ページで、ほかの 人の 予約が 見えました。",
+          "すぐ 閉じました。"
+        ],
+        "reply": [
+          "すぐ 閉じて くれて、ありがとう！",
+          "これは、前の 版から あった 問題です。",
+          "だれの まちがいでも ありません。"
+        ],
+        "ladder": {
+          "words": ["kojin-joho", "hokoku"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "上の 文を 見ましょう。どこで、何が 見えましたか。"
+          },
+          "near": "見えた 物と、自分が した ことを 伝えましょう。"
+        }
+      },
+      "post": {
+        "title": "チームに 連絡する",
+        "channel": "aoba-project",
+        "time": "14:20",
+        "context": "During testing before release, the new employee found that changing the number at the end of the reservation confirmation page address shows another person's reservation (name and phone). They already reported it to Hendy. Now they write a short message to the team chat channel so that nobody opens the confirmation page until it is fixed.",
+        "fields": [
+          {
+            "id": "dare",
+            "label": "① だれに",
+            "frame": "〇〇、",
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["みなさん", "皆さん", "みんな", "全員", "各位"],
+                "fix": "はじめに「みなさん、」と 書きましょう。"
+              }
+            ],
+            "check": "Does it address everyone in the team (minasan)?"
+          },
+          {
+            "id": "nani",
+            "label": "② 何が あったか",
+            "frame": "〜で、〜が 見えます。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "確認ページ",
+                  "確認の ページ",
+                  "確認",
+                  "かくにん",
+                  "ページ",
+                  "1023",
+                  "１０２３",
+                  "予約",
+                  "よやく"
+                ],
+                "fix": "どの ページか（確認ページ）を 書きましょう。"
+              },
+              {
+                "anyOf": [
+                  "ほかの",
+                  "他の",
+                  "別の",
+                  "べつの",
+                  "ほかの 人",
+                  "人の",
+                  "ひとの",
+                  "お客",
+                  "おきゃく",
+                  "個人情報",
+                  "こじんじょうほう"
+                ],
+                "fix": "だれの 予約か（ほかの 人）を 書きましょう。"
+              },
+              {
+                "anyOf": [
+                  "見え",
+                  "みえ",
+                  "見られ",
+                  "みられ",
+                  "見ました",
+                  "みました",
+                  "出ました",
+                  "でました",
+                  "出て",
+                  "でて",
+                  "表示",
+                  "見えます",
+                  "みえます"
+                ],
+                "fix": "何が あったか（見えます）を 書きましょう。"
+              }
+            ],
+            "check": "Does it say that other people's reservations can be seen on the confirmation page?"
+          },
+          {
+            "id": "onegai",
+            "label": "③ して ほしい こと",
+            "frame": "〜ないで ください。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "開かないで",
+                  "ひらかないで",
+                  "見ないで",
+                  "みないで",
+                  "使わないで",
+                  "つかわないで",
+                  "触らないで",
+                  "さわらないで",
+                  "開けないで",
+                  "あけないで",
+                  "アクセスしないで"
+                ],
+                "fix": "みんなに 何を して ほしいか 書きましょう（〜ないで ください）。"
+              }
+            ],
+            "check": "Does it clearly ask the members not to open the confirmation page until it is fixed?"
+          }
+        ],
+        "replies": [
+          {
+            "who": "okuda",
+            "time": "14:21",
+            "text": "分かりました。開きません！"
+          },
+          {
+            "who": "risa",
+            "time": "14:22",
+            "text": "教えて くれて、ありがとう ございます。"
+          },
+          {
+            "who": "hendy",
+            "time": "14:23",
+            "text": "今、確認ページを 止めました。"
+          }
+        ],
+        "reactions": [
+          {
+            "emoji": "👍",
+            "who": ["hendy", "okuda", "risa"]
+          },
+          {
+            "emoji": "🙏",
+            "who": ["matsui"]
+          }
+        ],
+        "ladder": {
+          "words": ["kojin-joho", "renraku"],
+          "look": {
+            "target": "renraku-post-fields",
+            "text": "下の 3つの 型を 見ましょう。"
+          },
+          "near": "直る まで、みんなに 何を しないで ほしいか 書きましょう。"
+        }
+      }
+    },
+    {
+      "id": "qr-seal",
+      "tell": {
+        "title": "ヘンディさんに 伝える",
+        "to": "hendy",
+        "situation": "入口の 立て札の QRの 上に、知らない シールが あります。",
+        "ways": ["voice", "write"],
+        "skip": true,
+        "context": "The new employee visits Osaka Castle one month after releasing their own QR story app IDO. On the QR sign at the entrance, someone unknown has put a sticker with a different QR code over the original one (it may lead to a fake page that asks for card numbers). The employee has not scanned it and has not removed it. Now they tell their senior Hendy, who is standing nearby, face to face.",
+        "fields": [
+          {
+            "id": "yobikake",
+            "label": "① 声を かける",
+            "frame": "〇〇さん、今 いいですか。",
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["ヘンディ"],
+                "fix": "はじめに「ヘンディさん、」と 呼びましょう。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["今", "いま", "いいですか", "よろしいですか", "お疲れ", "おつかれ"],
+                "fix": "「今 いいですか。」も あると ていねいです。"
+              }
+            ],
+            "check": "Does it call Hendy by name and politely start the talk?"
+          },
+          {
+            "id": "nani",
+            "label": "② 見つけた こと",
+            "frame": "〜に、〜が あります。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "QR",
+                  "キューアール",
+                  "立て札",
+                  "立札",
+                  "たて札",
+                  "看板",
+                  "入口",
+                  "入り口",
+                  "大阪城"
+                ],
+                "fix": "どこか（立て札の QR）を 伝えましょう。"
+              },
+              {
+                "anyOf": ["シール", "紙", "ステッカー"],
+                "fix": "何か（シール）を 伝えましょう。"
+              },
+              {
+                "anyOf": [
+                  "あります",
+                  "ありました",
+                  "ある",
+                  "あった",
+                  "はられて",
+                  "貼られて",
+                  "はった",
+                  "貼った",
+                  "はって います",
+                  "貼って います",
+                  "見つけ",
+                  "見ました",
+                  "ついて",
+                  "付いて",
+                  "変です",
+                  "おかしい",
+                  "怪しい",
+                  "にせ",
+                  "偽"
+                ],
+                "fix": "「はって あります。」まで 伝えましょう。"
+              }
+            ],
+            "check": "Does it say that there is an unknown sticker on the QR sign?"
+          },
+          {
+            "id": "shita",
+            "label": "③ して いない こと",
+            "frame": "まだ 〜て いません。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "読んで いません",
+                  "読んで ない",
+                  "読みません",
+                  "読まな",
+                  "読み込んで いません",
+                  "触って いません",
+                  "さわって いません",
+                  "触りません",
+                  "さわりません",
+                  "取って いません",
+                  "とって いません",
+                  "開いて いません",
+                  "開きません",
+                  "スキャンして いません",
+                  "スキャンしません",
+                  "使って いません",
+                  "写真",
+                  "しゃしん"
+                ],
+                "fix": "自分が して いない ことも 伝えましょう（まだ 読んで いません）。"
+              }
+            ],
+            "check": "Does it say that they have not scanned the QR (or have not touched the sticker, or only took a photo)?"
+          }
+        ],
+        "model": [
+          "ヘンディさん、今 いいですか。",
+          "立て札の QRに、知らない シールが あります。",
+          "まだ 読んで いません。"
+        ],
+        "reply": ["見つけて くれて、ありがとう！", "読まないで 伝えて くれて、よかったです。"],
+        "ladder": {
+          "words": ["tsutaeru", "ayashii"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "上の 文を 見ましょう。どこに、何が ありますか。"
+          },
+          "near": "見つけた 物と、まだ して いない ことを 伝えましょう。"
+        }
+      },
+      "post": {
+        "title": "チームに 知らせる",
+        "channel": "ido-project",
+        "time": "11:10",
+        "context": "The new employee already told Hendy about an unknown sticker placed over the QR code on the IDO sign at the entrance of Osaka Castle. Now they write a short message to the team chat so that nobody scans that QR until it is removed.",
+        "fields": [
+          {
+            "id": "dare",
+            "label": "① だれに",
+            "frame": "〇〇、",
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["みなさん", "皆さん", "みんな", "全員", "各位"],
+                "fix": "はじめに「みなさん、」と 書きましょう。"
+              }
+            ],
+            "check": "Does it address everyone in the team (minasan)?"
+          },
+          {
+            "id": "nani",
+            "label": "② 何が あったか",
+            "frame": "〜に、〜が あります。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "QR",
+                  "キューアール",
+                  "立て札",
+                  "立札",
+                  "たて札",
+                  "看板",
+                  "入口",
+                  "入り口",
+                  "大阪城"
+                ],
+                "fix": "どこか（立て札の QR）を 書きましょう。"
+              },
+              {
+                "anyOf": ["シール", "紙", "ステッカー"],
+                "fix": "何か（シール）を 書きましょう。"
+              },
+              {
+                "anyOf": [
+                  "あります",
+                  "ありました",
+                  "ある",
+                  "あった",
+                  "はられて",
+                  "貼られて",
+                  "はった",
+                  "貼った",
+                  "はって います",
+                  "貼って います",
+                  "見つけ",
+                  "見ました",
+                  "ついて",
+                  "付いて",
+                  "変です",
+                  "おかしい",
+                  "怪しい",
+                  "にせ",
+                  "偽"
+                ],
+                "fix": "「はって あります。」まで 書きましょう。"
+              }
+            ],
+            "check": "Does it say that there is an unknown sticker on the QR sign?"
+          },
+          {
+            "id": "onegai",
+            "label": "③ して ほしい こと",
+            "frame": "〜ないで ください。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "読まないで",
+                  "読み込まないで",
+                  "読み取らないで",
+                  "開かないで",
+                  "使わないで",
+                  "触らないで",
+                  "さわらないで",
+                  "スキャンしないで",
+                  "アクセスしないで",
+                  "見ないで",
+                  "取らないで",
+                  "とらないで",
+                  "気を つけて",
+                  "注意して"
+                ],
+                "fix": "みんなに 何を して ほしいか 書きましょう（〜ないで ください）。"
+              }
+            ],
+            "check": "Does it clearly ask the members not to scan the QR (or to be careful)?"
+          }
+        ],
+        "model": [
+          "みなさん、",
+          "立て札の QRに、知らない シールが あります。",
+          "この QRを 読まないで ください。"
+        ],
+        "replies": [
+          {
+            "who": "risa",
+            "time": "11:11",
+            "text": "分かりました。読みません！"
+          },
+          {
+            "who": "okuda",
+            "time": "11:12",
+            "text": "ほかの 立て札も 見て きます。"
+          },
+          {
+            "who": "matsui",
+            "time": "11:13",
+            "text": "すぐ 知らせて くれて、ありがとう ございます。"
+          }
+        ],
+        "reactions": [
+          {
+            "emoji": "👍",
+            "who": ["hendy", "okuda", "risa"]
+          },
+          {
+            "emoji": "🙏",
+            "who": ["matsui"]
+          }
+        ],
+        "ladder": {
+          "words": ["shiraseru", "renraku"],
+          "look": {
+            "target": "renraku-post-fields",
+            "text": "下の 3つの 型を 見ましょう。"
+          },
+          "near": "シールを 取る まで、みんなに 何を しないで ほしいか 書きましょう。"
         }
       }
     }

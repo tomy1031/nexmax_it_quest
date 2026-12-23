@@ -49,8 +49,8 @@ export function MemoBox() {
       className={`glass text-ink pointer-events-auto max-w-full overflow-hidden rounded-[24px] border-[#f0d3a0] ${big ? "max-h-[70vh] w-[min(80vw,440px)] overflow-y-auto" : "w-[min(60vw,280px)]"}`}
       data-testid="memo-box"
     >
-      <div className="mb-1.5 flex items-center justify-between gap-2 bg-[linear-gradient(90deg,#fff3d6,#ffe9d6)] px-3.5 py-2">
-        <span className="flex items-center gap-1.5 text-sm font-extrabold">
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 bg-[linear-gradient(90deg,#fff3d6,#ffe9d6)] px-3.5 py-2">
+        <span className="flex items-center gap-1.5 text-sm font-extrabold whitespace-nowrap">
           <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#e09d2c]" aria-hidden />
           <RubyText text={t("memo.title")} />
           <span className="text-cocoa ml-1 text-xs">{memos.length}</span>

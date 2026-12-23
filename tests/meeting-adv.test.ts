@@ -268,3 +268,115 @@ it("上級の予算では、別のテーマや単なる感想で開かない", (
   }
   expect(say(first.s, "具体的にいくらですか").j.step).toBe("opened");
 });
+
+/** 点検の 直し: 店長の「どんな」・月の 数字での 確かめ・議事録の「まだ」の 欄。 */
+describe("深掘りの 言い方（学生が 書きそうな 確かめ方）", () => {
+  const opens = (card: string, first: string, q: string) => {
+    const s = say(initMeeting(m.id, members), first, card).s;
+    return say(s, q).j.step;
+  };
+
+  it("店長の 仕事: 「どんな」でも 開く", () => {
+    for (const q of [
+      "どんな 仕事ですか",
+      "どんなことをしますか",
+      "具体的に何をしますか",
+      "たとえば何をしますか",
+      "もう少しくわしく教えてください",
+      "くわしく教えてください",
+      "何をしますか",
+      "店長はどんなことをしますか",
+    ])
+      expect(opens("job2", "店長の仕事は何ですか", q), q).toBe("opened");
+    for (const q of ["そうですか", "給料はいくらですか", "いつからですか", "分かりました。"])
+      expect(opens("job2", "店長の仕事は何ですか", q), q).not.toBe("opened");
+  });
+
+  it("働き始める 月: 月の 数字で 確かめても 開く", () => {
+    for (const q of [
+      "8月ですか",
+      "7月ですか",
+      "9月ですか",
+      "何月ですか",
+      "いつですか",
+      "具体的にいつですか",
+      "8月ごろですか",
+      "7月か8月ですか",
+      "何月から働きますか",
+      "いつからですか",
+    ])
+      expect(opens("start", "いつから働きますか", q), q).toBe("opened");
+    for (const q of ["50万円ですか", "いくらですか", "そうですか", "写真はありますか"])
+      expect(opens("start", "いつから働きますか", q), q).not.toBe("opened");
+  });
+});
+
+describe("議事録の「まだ 決まって いない こと」", () => {
+  const notes: MinutesNotes = {
+    opened: ["pay", "budget", "deadline"],
+    half: ["start"],
+    undecided: ["photo"],
+  };
+  const good = {
+    decided: "予算は 50万円です。ページは 6月の 終わりまでに 作ります。",
+    open: "写真は まだ 相談中です。",
+    next: "来週、山本社長の メールを 待ちます。",
+  };
+  const openOf = (open: string) => judgeMinutesRule(m, { ...good, open }, notes).items.open;
+
+  it("名前だけでも ○（欄の 名前が もう「まだ」と 言って いる）", () => {
+    for (const t of [
+      "店の 写真です。",
+      "写真の ことです。",
+      "写真が まだです。",
+      "写真は まだ 相談中です。",
+      "写真は まだ 決まって いません。",
+      "いつから 働くかです。",
+      "いつから 働くかは まだ 決まって いません。",
+      "写真と いつから 働くかです。",
+      "相談中の ことです。",
+    ])
+      expect(openOf(t), t).toBe("ok");
+  });
+
+  it("関係ない 文・決まった・反対の 意味は ○に しない", () => {
+    for (const t of ["とくに ありません。", "予算の ことです。", "はい、分かりました。"])
+      expect(openOf(t), t).toBe("partial");
+    expect(openOf("写真は 決まりました。")).toBe("missing");
+    expect(openOf("写真では ありません。")).not.toBe("ok");
+  });
+
+  it("直す 文は「〜は まだ 決まって いません。」の 形", () => {
+    const r = judgeMinutesRule(m, { ...good, open: "とくに ありません。" }, notes);
+    expect(minutesFix(m, r, "open")).toContain("まだ 決まって いません");
+  });
+});
+
+describe("上級の はじまり", () => {
+  const texts = (stageJson.sections as { beats: { t: string; text?: string }[] }[])
+    .flatMap((s) => s.beats)
+    .map((b) => b.text ?? "");
+  it("初級の 続きだと 言い、深掘りの 意味を 教える", () => {
+    expect(texts).toContain("前の ミーティングの 続きです。");
+    expect(texts).toContain("あいまいな 答えを、くわしく 聞きます。");
+    expect(texts.some((t) => t.includes("深掘り"))).toBe(true);
+  });
+});
+
+describe("3回 続けて 合格できない ときの 見本（議事録）", () => {
+  it("見本は 合格する", () => {
+    const mn = m.adv!.minutes;
+    const model = mn.model!;
+    const notes: MinutesNotes = {
+      opened: ["pay", "budget", "deadline"],
+      half: ["start"],
+      undecided: ["photo"],
+    };
+    const r = judgeMinutesRule(
+      m,
+      { decided: model.decided!, open: model.open!, next: model.next! },
+      notes,
+    );
+    expect(r.passed).toBe(true);
+  });
+});

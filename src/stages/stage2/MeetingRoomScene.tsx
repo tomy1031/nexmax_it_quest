@@ -38,6 +38,9 @@ import { SesBoard, SesMeetingParts, SesMonitor } from "@/stages/stage2/ses-meeti
 import { SES_SHOTS, useSesState } from "@/stages/stage2/ses-meeting-state";
 import { HorensoBoard } from "@/stages/stage2/horenso-parts";
 import { HORENSO_SHOTS, useHorensoBoard } from "@/stages/stage2/horenso-state";
+import { KishaBoard } from "@/stages/stage2/kisha-board";
+import { CompeScreen, HappyoStand, lookOf } from "@/stages/stage2/compe-parts";
+import { COMPE_SHOTS, HAPPYO_STAND, useCompe, useCompeStage } from "@/stages/stage2/compe-state";
 
 /**
  * 会議室A（docs/design/03_ステージ2.md §6）。長い テーブル・キャスターの 無い いす 8つ・かべの ホワイトボードと モニター。
@@ -56,6 +59,9 @@ const YAMAMOTO = {
   bag: false,
   bagStyle: "none" as const,
 };
+
+const MATSUI = lookOf("matsui");
+const RISA = lookOf("risa");
 
 const DOOR: V3 = [-3.0, 0, 3.3];
 const YAMAMOTO_STAND: V3 = [-1.9, 0, 2.4];
@@ -148,6 +154,8 @@ export function MeetingRoomScene() {
       door: { pos: [2.4, 0, 0.6], yaw: Math.PI },
       "my-seat": { pos: SEATS.me!.pos, yaw: SEATS.me!.yaw },
       "my-seat-stand": { pos: [1.65, 0, ROWS[2]!], yaw: -Math.PI / 2 },
+      // 社内コンペで 発表する 所（みんなの 方を 向く）
+      "happyo-stand": { pos: HAPPYO_STAND, yaw: 0 },
     },
     walk: WALK,
     blocks: BLOCKS,
@@ -157,10 +165,12 @@ export function MeetingRoomScene() {
       "talk-view": { pos: [-0.2, 1.85, 2.9], look: [0.7, 1.15, -2.6], fov: 55 },
       // 2まいの カードが 下に 出るので、ホワイトボードと 山本社長が 画面の 上の 55% に 入る 向き
       board: { pos: [0.1, 1.45, 1.1], look: [-0.75, 0.5, -3.47], fov: 58 },
-      // SES の ステージ（skillsheet）だけで 使う（docs/design/12 §10）
+      // SES の ステージ（skillsheet・kisha）だけで 使う（docs/design/12 §10）
       ...SES_SHOTS,
       // 3つの 伝え方（horenso）だけで 使う（docs/design/19_案件の構成.md §5）
       ...HORENSO_SHOTS,
+      // 社内コンペ（ido-compe）だけで 使う（docs/design/19_案件の構成.md §26）
+      ...COMPE_SHOTS,
     },
     camera: { mode: "follow", distance: 3.6, height: 2.4 },
     bounds: { minX: -3.85, maxX: 3.85, minZ: -3.3, maxZ: 3.35, maxY: 2.85 },
@@ -169,13 +179,23 @@ export function MeetingRoomScene() {
 
   const sectionId = usePlay((s) => s.sectionId);
   // SES の ステージ（スキルシートと 面接）: 山本社長・チームの 人・Aoba の 白板は 出さない
-  const ses = usePlay((s) => s.stageId === "skillsheet");
   // 整理と 見積もり（aoba-seiri）: 山本社長は いない。白板は 3つの 列（docs/design/19_案件の構成.md §15）
   const seiri = usePlay((s) => s.stageId === "aoba-seiri");
+  // SES の ステージ（スキルシートと 面接・帰社日）: 山本社長・チームの 人・Aoba の 白板は 出さない
+  const ses = usePlay((s) => s.stageId === "skillsheet" || s.stageId === "kisha");
+  // 帰社日: ホワイトボードは ふりかえりの 2つの 箱（docs/design/19_案件の構成.md §14）
+  const kisha = usePlay((s) => s.stageId === "kisha");
   const sesState = useSesState();
   // 3つの 伝え方（第4週の 金曜の レクチャー）: 山本社長は 出さない。ホワイトボードは このステージの 板
   const horenso = usePlay((s) => s.stageId === "horenso");
   const horensoPhase = useHorensoBoard();
+  // 社内コンペ: 松井社長・りささん・ヘンディさんが 聞く。ホワイトボードの 前に スクリーンを 下ろす
+  // 3つの 働き方の おわり（ido-release）も 同じ 3人。ホワイトボードは ふりかえりの 2つの 箱で、おわりに スクリーンを 下ろす（§27）
+  const release = usePlay((s) => s.stageId === "ido-release");
+  const compe = usePlay((s) => s.stageId === "ido-compe") || release;
+  useCompeStage(compe);
+  const owari = useCompe((s) => s.slide === "owari");
+  const clap = useCompe((s) => s.clap) && compe;
   // アップの 間は 名前の 札を 出さない（手前の 人の 札が 大きく なって ホワイトボードを かくすため）
   const showTags = usePlay((s) => !s.focus);
   const line = usePlay((s) => s.line);
@@ -261,8 +281,22 @@ export function MeetingRoomScene() {
     [],
   );
 
-  const monitorTitle = horenso ? "horenso.monitorTitle" : "s2.monitorTitle";
-  const monitorSub = horenso ? "horenso.monitorSub" : seiri ? "seiri.monitor" : "s2.monitorSub";
+  const monitorTitle = compe
+    ? release
+      ? "release.monitorTitle"
+      : "compe.monitorTitle"
+    : horenso
+      ? "horenso.monitorTitle"
+      : "s2.monitorTitle";
+  const monitorSub = compe
+    ? release
+      ? "release.monitorSub"
+      : "compe.monitorSub"
+    : horenso
+      ? "horenso.monitorSub"
+      : seiri
+        ? "seiri.monitor"
+        : "s2.monitorSub";
   const yamamotoTalking =
     line?.who === "yamamoto" || talking === "yamamoto" || listenSpeaker === "yamamoto";
   const hendyTalking = line?.who === "hendy" || talking === "hendy" || listenSpeaker === "hendy";
@@ -303,12 +337,18 @@ export function MeetingRoomScene() {
         <meshStandardMaterial color="#b88b5e" />
       </mesh>
 
-      {ses ? (
+      {kisha ? (
+        <KishaBoard />
+      ) : ses ? (
         <SesBoard cards={sesState.cards} card={sesState.card} />
       ) : seiri ? (
         <SeiriBoard />
       ) : horenso ? (
         <HorensoBoard phase={horensoPhase} />
+      ) : release && !owari && !listenActive ? (
+        <KishaBoard sortId="owari" />
+      ) : compe ? (
+        <CompeScreen />
       ) : (
         <Whiteboard position={[-0.8, 1.6, -3.47]} />
       )}
@@ -322,14 +362,14 @@ export function MeetingRoomScene() {
           <boxGeometry args={[1.62, 0.96, 0.05]} />
           <meshStandardMaterial color="#2a2f38" />
         </mesh>
-        {listenActive ? (
+        {listenActive && !compe ? (
           <ListeningBoard3D width={1.5} height={0.85} />
         ) : (
           <CanvasPanel
             width={1.5}
             height={0.85}
             emissive
-            deps={[horenso, seiri]}
+            deps={[horenso, seiri, compe, release]}
             fontText={t(monitorTitle) + t(monitorSub)}
             draw={(ctx, w, h) => {
               const g = ctx.createLinearGradient(0, 0, w, h);
@@ -371,7 +411,7 @@ export function MeetingRoomScene() {
       <JpProp url="office/steel-bookcase" position={[3.8, 0, 1.7]} rotationY={-HALF} scale={0.85} />
       <group position={[3.25, 0, 2.85]} rotation={[0, -2.4, 0]}>
         <Prop url="office/flipchart" position={[0, 0, 0]} />
-        <FlipchartSketch />
+        {!compe && <FlipchartSketch />}
       </group>
 
       {/* 窓ぎわの 観葉植物と、戸の 横の コートかけ・かべの 絵 */}
@@ -383,10 +423,32 @@ export function MeetingRoomScene() {
       <JpMany url="office/meeting-chair" at={AT_CHAIR} />
 
       {/* ヘンディさん（はじめから 席に いる） */}
-      <Seated seat={SEATS.hendy!} look={HENDY} talking={hendyTalking} />
+      <Seated seat={SEATS.hendy!} look={HENDY} talking={hendyTalking} clap={clap} />
+
+      {/* 社内コンペの 松井社長（山本社長の 席）と りささん */}
+      {compe && (
+        <>
+          {!release && <HappyoStand />}
+          <Seated
+            seat={SEATS.yamamoto!}
+            look={MATSUI}
+            talking={line?.who === "matsui" || listenSpeaker === "matsui"}
+            clap={clap}
+            name={showTags ? t("speaker.matsui") : undefined}
+          />
+          <Seated
+            seat={SEATS.team1!}
+            look={RISA}
+            talking={line?.who === "risa"}
+            clap={clap}
+            name={showTags ? t("speaker.risa") : undefined}
+            phase={0.4}
+          />
+        </>
+      )}
 
       {/* 山本社長 */}
-      {entered && !ses && !seiri && !horenso && (
+      {entered && !ses && !seiri && !horenso && !compe && (
         <Interactable
           id="yamamoto"
           approach={[-0.9, 2.5]}
@@ -403,7 +465,7 @@ export function MeetingRoomScene() {
 
       {/* チームの 人（えらんだ 順。頭の 上に 名前） */}
       {ses && <SesMeetingParts state={sesState} />}
-      {(ses ? [] : team).map((m, i) => {
+      {(ses || compe ? [] : team).map((m, i) => {
         const seat = SEATS[`team${i + 1}`];
         if (!seat) return null;
         return (
@@ -445,6 +507,7 @@ function Seated({
   phase = 0,
   raise = false,
   writing = false,
+  clap = false,
 }: {
   seat: { pos: V3; yaw: number };
   look: AvatarConfig;
@@ -455,8 +518,18 @@ function Seated({
   raise?: boolean;
   /** リスニングの 間（ノートに メモする）。 */
   writing?: boolean;
+  /** 拍手（社内コンペの 発表の あと）。 */
+  clap?: boolean;
 }) {
-  const motion: ChibiMotion = talking ? "talking" : raise ? "raise" : writing ? "writing" : "idle";
+  const motion: ChibiMotion = clap
+    ? "clap"
+    : talking
+      ? "talking"
+      : raise
+        ? "raise"
+        : writing
+          ? "writing"
+          : "idle";
   return (
     <group position={[seat.pos[0], seat.pos[1], seat.pos[2]]}>
       <group rotation={[0, seat.yaw, 0]}>

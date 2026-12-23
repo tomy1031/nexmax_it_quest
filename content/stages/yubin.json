@@ -54,7 +54,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -224,7 +224,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "focus",
@@ -376,17 +376,17 @@
         {
           "t": "say",
           "who": "nexmax",
-          "text": "申し込みの 方法は 3つ。電話、ネット、QR コード です。",
+          "text": "申し込みは、電話か ネットです。",
           "pose": "guide"
-        },
-        {
-          "t": "unfocus"
         },
         {
           "t": "say",
           "who": "nexmax",
-          "text": "郵便受けの 横の「？」も 見て みましょう。",
+          "text": "ネットは、QR コードから 入ります。",
           "pose": "guide"
+        },
+        {
+          "t": "unfocus"
         }
       ]
     },
@@ -400,7 +400,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "focus",
@@ -471,7 +471,7 @@
         {
           "t": "say",
           "who": "nexmax",
-          "text": "スマホの「？」も 見て みましょう。",
+          "text": "郵便受けと スマホの「？」も 見て みましょう。",
           "pose": "guide"
         },
         {
@@ -500,7 +500,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "casual"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -549,6 +549,12 @@
           "pose": "guide"
         },
         {
+          "t": "say",
+          "who": "nexmax",
+          "text": "今から ドアへ 行くと 伝えましょう。",
+          "pose": "guide"
+        },
+        {
           "t": "panel",
           "id": "talk",
           "mode": "yubin-intercom"
@@ -586,6 +592,12 @@
         {
           "t": "focus",
           "target": "genkan-yubin"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "はんこが ない ときは、サインで いいか 聞きます。",
+          "pose": "guide"
         },
         {
           "t": "panel",

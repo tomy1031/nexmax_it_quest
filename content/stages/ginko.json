@@ -58,7 +58,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -199,7 +199,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -312,7 +312,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "sfx",
@@ -394,7 +394,7 @@
         {
           "t": "say",
           "who": "nexmax",
-          "text": "何を したいか、声で 言いましょう。",
+          "text": "何を したいか、窓口の 人に 伝えましょう。",
           "pose": "guide"
         },
         {
@@ -419,19 +419,8 @@
         },
         {
           "t": "say",
-          "who": "clerk",
-          "text": "印鑑の 代わりに、サインで 大丈夫です。"
-        },
-        {
-          "t": "say",
           "who": "nexmax",
           "text": "日本では、印鑑を 使う 人が 多いです。",
-          "pose": "guide"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "窓口の 前の はんこの 「？」を 押して みましょう。",
           "pose": "guide"
         }
       ]
@@ -446,7 +435,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "focus",
@@ -463,29 +452,17 @@
           "text": "この 機械に、4けたの 数字を 入れます。"
         },
         {
-          "t": "say",
-          "who": "nexmax",
-          "text": "練習用の 番号です。本物は 入れないで ください。",
-          "pose": "guide"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "田中さんは、誕生日を 暗証番号に しました。",
-          "pose": "listen"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "財布を 落とした とき、とても 心配しました。",
-          "pose": "listen"
-        },
-        {
           "t": "tip",
           "id": "ansho"
         },
         {
           "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "窓口の 前の はんこの 「？」を 押して みましょう。",
+          "pose": "guide"
         },
         {
           "t": "objective",
@@ -513,6 +490,12 @@
           "t": "say",
           "who": "nexmax",
           "text": "窓口の 人も、見ないで 待って います。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "練習用の 番号です。本物は 入れないで ください。",
           "pose": "guide"
         },
         {
@@ -549,7 +532,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "focus",
@@ -611,12 +594,6 @@
           "who": "nexmax",
           "text": "カードが 届かなくて、もう 一度 来ました。",
           "pose": "listen"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "なぜ 郵便か、封筒の 「？」で 調べましょう。",
-          "pose": "guide"
         },
         {
           "t": "fx",
@@ -702,6 +679,12 @@
         {
           "t": "todo-done",
           "id": "koza"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "なぜ 郵便か、封筒の 「？」で 調べましょう。",
+          "pose": "guide"
         },
         {
           "t": "objective",

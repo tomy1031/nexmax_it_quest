@@ -201,3 +201,36 @@ describe("AI でも 見る（キーが ある とき）", () => {
     expect(r.source).toBe("rule");
   });
 });
+
+/** 点検の 直し: 宛先の 報告で「同じ 名前」と 書いても よい（山本と 山元は 読み方が 同じ）。 */
+describe("宛先に 似た 名前（atesaki）の 報告", () => {
+  const at = renrakuItem("atesaki");
+  const tellF = at.tell.fields;
+  const base = {
+    yobikake: "ヘンディさん、今 いいですか。",
+    nani: "宛先に 似た 名前が あります。",
+    shita: "山本社長を 選んで 送りました。",
+  };
+  const status = (nani: string) =>
+    judgeRenrakuRule({ ...base, nani }, tellF).items.nani!.status;
+
+  it("学生が 書きそうな 言い方は 合格", () => {
+    for (const nani of [
+      "宛先に 似た 名前が あります。",
+      "宛先に 同じ 名前の 人が います。",
+      "宛先に 同じ 名前が あります。",
+      "宛先に 同じ 読みの 名前が あります。",
+      "メールの 宛先に 同じ 名前の 人が います。",
+      "宛先に 山元さんが います。",
+      "宛先の 名前が 似て います。",
+      "宛先に そっくりな 名前が あります。",
+      "宛先に まぎらわしい 名前が あります。",
+      "宛先に おなじ なまえの 人が います。",
+    ])
+      expect(status(nani), nani).not.toBe("missing");
+  });
+  it("似た 名前が あると 言って いない 文は ✕", () => {
+    for (const nani of ["宛先を 見ました。", "メールを 送ります。", "名前が あります。"])
+      expect(status(nani), nani).toBe("missing");
+  });
+});

@@ -134,6 +134,11 @@ const PICKS: Record<string, { wrong: string; all: string[]; shot: string }> = {
     all: ["glass-a2", "glass-a3", "glass-b1", "glass-b2", "glass-b3"],
     shot: "glasses",
   },
+  "click:tablet-drinks": {
+    wrong: "tablet-food",
+    all: ["tablet-drinks", "tablet-food"],
+    shot: "tablet-menu",
+  },
   "click:tablet-ginger": {
     wrong: "tablet-beer",
     all: ["tablet-beer", "tablet-highball", "tablet-ginger", "tablet-oolong"],

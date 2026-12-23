@@ -1,4 +1,4 @@
-# 3D モデルのクレジット
+# 3D モデルと音のクレジット
 
 `npm run assets:fetch` が `assets.json` から作る。手で直さない。
 
@@ -129,6 +129,10 @@
 - ステージ選択のエリア別背景（public/img/ui/bg-area-_.webp）・エリア5アイコン（area-kurashi.webp）・ステージ台座（stage-pad.webp）・9-slice ゲームボタンとカード枠（btn-_.webp・ui-panel-frame.webp）・メニューと状態アイコン（icon-*.webp）: nanobanana（Gemini の画像生成）で作った。
 - オープニングの動画（public/video/opening.mp4）の音楽: 「Romantic Inspiration」（FreePD.com、CC0 1.0）— https://archive.org/details/freepd 。90秒に編集して使う。
 - 町の名前のロゴ（public/img/story/title-city.webp）の書体: Kaisei Decol（The Kaisei Project Authors、SIL Open Font License 1.1）— https://github.com/google/fonts/tree/main/ofl/kaiseidecol
+
+## 音
+
+- OtoLogic（横断歩道の音: 通りゃんせ・カッコー・押しボタン）（public/sound/toryanse.mp3・public/sound/kakko.mp3・public/sound/button-wait.mp3・public/sound/button-press.mp3）: https://otologic.jp — CC BY 4.0。Crosswalk Signal 01・02・03 を、モノラルにして短く切って使っている。
 
 <!-- free-game-3d-assets:start -->
 

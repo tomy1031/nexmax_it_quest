@@ -24,7 +24,7 @@
       "spawn": "elevator",
       "words": ["kankyo", "error", "tamesu"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "明日から Aobaの 仕事です。" },
         {
           "t": "say",
@@ -107,7 +107,7 @@
       "spawn": "elevator",
       "words": ["shitsumon", "error"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "focus", "target": "dev-screen" },
         {
           "t": "say",
@@ -115,7 +115,6 @@
           "pose": "guide",
           "text": "Node.jsの バージョンの エラーです。"
         },
-        { "t": "say", "who": "me", "text": "15分 調べましたが、分かりません。" },
         { "t": "unfocus" },
         {
           "t": "say",
@@ -134,7 +133,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "チャットなら、手が あいた ときに 読めます。"
+          "text": "チャットなら、時間が ある ときに 読めます。"
         },
         { "t": "unfocus" },
         {
@@ -147,7 +146,7 @@
                 {
                   "t": "verdict",
                   "ok": false,
-                  "text": "不正解です。何を して、どう なったか 分かりません。"
+                  "text": "不正解です。ヘンディさんは「何が 動きませんか？」と 聞き返します。"
                 }
               ]
             },
@@ -196,7 +195,7 @@
       "spawn": "elevator",
       "words": ["kaiketsu", "tamesu"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "say",
           "who": "nexmax",

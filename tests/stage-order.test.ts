@@ -68,6 +68,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
       "aoba",
       "deliver",
       "ido",
+      "marine",
       "town1",
       "town2",
       "town3",
@@ -83,6 +84,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
       "aoba",
       "deliver",
       "ido",
+      "marine",
       "town1",
       "town2",
       "town3",
@@ -103,10 +105,17 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
     expect(tabs("tickets")).toEqual(["ticket"]);
     expect(tabs("protect")).toEqual(["security", "security2"]);
     expect(tabs("request")).toEqual(["irai", "ame", "shitsumon", "nippo", "kintai", "horenso"]);
-    expect(tabs("ses")).toEqual(["skillsheet", "hajimete"]);
+    expect(tabs("ses")).toEqual(["skillsheet", "hajimete", "shiyosho", "shokudo", "card", "kisha"]);
     expect(tabs("aoba")).toEqual([3, "seiri", "sekkei", "mail", "toritsugi", "denwa"]);
-    expect(tabs("deliver")).toEqual(["review", "shogai"]);
-    expect(tabs("ido")).toEqual(["ido-shiru", "ido-chosa"]);
+    expect(tabs("deliver")).toEqual(["review", "test", "shogai"]);
+    expect(tabs("ido")).toEqual([
+      "ido-shiru",
+      "ido-chosa",
+      "ido-kikaku",
+      "ido-compe",
+      "ido-release",
+    ]);
+    expect(tabs("marine")).toEqual(["youken"]);
     expect(tabs("town1")).toEqual([
       "life2",
       "nomikai",
@@ -166,9 +175,18 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
         "ido-chosa",
         "sekkei",
         "horenso",
+        "shiyosho",
+        "shokudo",
+        "card",
+        "kisha",
+        "test",
+        "ido-kikaku",
+        "ido-compe",
+        "ido-release",
+        "youken",
       ].sort(),
     );
-    expect(saves).toHaveLength(39);
+    expect(saves).toHaveLength(48);
   });
 
   it("after は 並びに ある ステージで、自分より 前", () => {
@@ -228,7 +246,15 @@ describe("開く 条件", () => {
     expect(openOf(workUntil("horenso")).get("skillsheet")).toBe(true);
     expect(openOf(workUntil("skillsheet")).get("hajimete")).toBe(true);
     expect(openOf(workUntil("skillsheet")).get(3)).toBe(false);
-    expect(openOf(workUntil("hajimete")).get(3)).toBe(true);
+    expect(openOf(workUntil("hajimete")).get("shiyosho")).toBe(true);
+    expect(openOf(workUntil("hajimete")).get(3)).toBe(false);
+    expect(openOf(workUntil("shiyosho")).get("shokudo")).toBe(true);
+    expect(openOf(workUntil("shiyosho")).get(3)).toBe(false);
+    expect(openOf(workUntil("shokudo")).get("card")).toBe(true);
+    expect(openOf(workUntil("shokudo")).get(3)).toBe(false);
+    expect(openOf(workUntil("card")).get("kisha")).toBe(true);
+    expect(openOf(workUntil("card")).get(3)).toBe(false);
+    expect(openOf(workUntil("kisha")).get(3)).toBe(true);
     expect(openOf(workUntil("denwa")).get("review")).toBe(true);
   });
 
@@ -442,7 +468,7 @@ describe("次に 遊ぶ ステージ（1つだけ 光る）", () => {
   });
 
   it("仕事を 全部 クリアすると、町の 生活の まだの いちばん 前が 光る。全部 クリアすると 無い", () => {
-    expect(nextOf(workUntil("ido-chosa"))).toEqual(["life2"]);
+    expect(nextOf(workUntil("youken"))).toEqual(["life2"]);
     const all = Object.fromEntries(STAGE_ORDER.map((s) => [s.save, done]));
     expect(nextOf(all)).toEqual([]);
   });

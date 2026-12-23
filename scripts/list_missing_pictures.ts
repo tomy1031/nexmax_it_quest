@@ -24,6 +24,10 @@ const whys = list<Why>("content/whys.json", "whys").filter(
   (w) => !w.image || w.image.includes("/nexmax/") || !existsSync(`public${w.image}`),
 );
 
+const tips = list<Why>("content/tips.json", "tips").filter(
+  (w) => !w.image || w.image.includes("/nexmax/") || !existsSync(`public${w.image}`),
+);
+
 const out: string[] = [];
 out.push("# Codex で作る絵の残り");
 out.push("");
@@ -58,6 +62,16 @@ out.push("");
 out.push("| id | 題 | ファイル |");
 out.push("| --- | --- | --- |");
 for (const w of whys) out.push(`| ${w.id} | ${cell(w.title)} | why-${w.id}.webp |`);
+out.push("");
+out.push(`## 豆知識（${tips.length}）— public/img/tips/`);
+out.push("");
+out.push(
+  "今は ネクマックスの 共通の 絵が 出て いる。頼み方は `docs/codex/豆知識の絵.md`（場面は `tools/tip_pictures/scenes.json`）。",
+);
+out.push("");
+out.push("| id | 題 | ファイル |");
+out.push("| --- | --- | --- |");
+for (const w of tips) out.push(`| ${w.id} | ${cell(w.title)} | ${w.id}.webp |`);
 out.push("");
 // 地球儀の 看板（docs/design/14_地球儀の配置.md §6）。今の 絵が 仮の 画像と 同じなら「まだ」。
 type Sign = { file: string; w: number; h: number; text: string };
@@ -110,7 +124,27 @@ const areaPics: { file: string; what: string }[] = [
     file: "district-ido.webp",
     what: "自社開発 IDO: 今は 週末の 町2と 同じ 建物。お城の 屋根と スマホの 看板の ある 観光の 案内所",
   },
+  {
+    file: "bg-area-request.webp",
+    what: "たのまれた 仕事: 今は はじめての チケットと 同じ 背景。雨上がりの オフィス街と 駅（背景。docs/codex/エリアの背景.md）",
+  },
+  {
+    file: "bg-area-deliver.webp",
+    what: "作って とどける: 今は はじめての チケットと 同じ 背景。夕方の 川の 港と 倉庫（背景。docs/codex/エリアの背景.md）",
+  },
+  {
+    file: "bg-area-town3.webp",
+    what: "町の 生活3: 今は 町の 生活1と 同じ 背景。秋の 公園と 商店街（背景。docs/codex/エリアの背景.md）",
+  },
   { file: "bg-area-ido.webp", what: "自社開発 IDO: お城の 石垣と 門の 前の 広場（背景）" },
+  {
+    file: "district-marine.webp",
+    what: "受託 %client%: 今は たのまれた 仕事と 同じ 高い ビル。夜も 窓に 明かりの ある 紺色の 事務所の ビル",
+  },
+  {
+    file: "bg-area-marine.webp",
+    what: "受託 %client%: 夜の 事務所の ある 通り（背景。今は 仕事の 背景を 借りて いる）",
+  },
 ];
 const areaLeft = areaPics.filter((a) => !existsSync(`public/img/ui/${a.file}`));
 out.push(`## エリアの 札と 背景（${areaLeft.length}）— public/img/ui/`);

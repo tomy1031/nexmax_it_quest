@@ -8,7 +8,9 @@
  * 3. ボタン・ピル・バッジ・リボン内のふりがな（rt）が上縁にくっついていないか、文字が下に押し下げられていないか、アイコンと文字の高さが合っているか
  * 4. 装飾リボン画像と中の文字の横中心が合っているか
  * 5. ボタン（立体ボタンの影を含む）やカードが枠や画面端で切れていないか、閉じるボタン（×）が見出しに重なっていないか
- * 6. 全画面のスクリーンショットを e2e-screens/ui-audit/ に保存する（目視確認用）
+ * 6. ステージの右上のボタン（読み上げ・日報・メニュー）が、メモ・やること・パネル・選択肢の中身に重なっていないか
+ * 7. 読み込み中の おおい（loading-cover）が 消えてから 調べて いるか（消えない ときは 問題として 数える）
+ * 8. 全画面のスクリーンショットを e2e-screens/ui-audit/ に保存する（目視確認用）
  *
  * 使い方:
  *   npm run build && npm run audit:ui
@@ -59,6 +61,18 @@ async function capture(page, name) {
   const out = join(OUT_DIR, `${name}.png`);
   await writeFile(out, Buffer.from(data, "base64"));
   return out;
+}
+
+/** 「この 場面の ことば」: 全部の ことばに 印を 付けて「はじめる」を 押す（付けないと 押せない。2026-12-21 の 決定）。 */
+async function passWords(page) {
+  const cards = page.locator('[data-testid^="word-preview-card-"]');
+  for (let i = 0; i < (await cards.count()); i += 1) {
+    if ((await cards.nth(i).getAttribute("data-know")) !== "unset") continue;
+    await cards.nth(i).click();
+    await page.click('[data-testid="word-card-know"]');
+    await page.waitForSelector('[data-testid="word-card"]', { state: "detached" });
+  }
+  await page.click('[data-testid="word-preview-go"]');
 }
 
 async function seedStorage(page, { ready = true, withWords = true } = {}) {
@@ -512,6 +526,67 @@ async function auditScreenDom(page, screenName, { checkTitleStack = false } = {}
         }
       }
 
+      // 5. ステージの右上のボタンが、メモ・パネルなどの中身に重なっていないか。
+      // ボタンの列を一時的に隠し、その場所に「見えている札・文字・ボタン」があれば重なりとする
+      // （画面全体を暗くするだけの幕と、ボタンより上に出るメニューは数えない）。
+      const toolbar = document.querySelector("[data-stage-toolbar]");
+      const hud = document.querySelector('[data-testid="hud"]');
+      if (toolbar && hud && isVisible(toolbar)) {
+        const css = document.createElement("style");
+        css.textContent = '[data-testid="hud"] * { pointer-events: auto !important; }';
+        document.head.append(css);
+        const paints = (el) => {
+          if (/^(img|svg|input|textarea|button|canvas|video)$/i.test(el.tagName)) return true;
+          const cs = getComputedStyle(el);
+          return (
+            cs.backgroundImage !== "none" ||
+            !/^(transparent|rgba\(.*, 0\)|oklab\(.* \/ 0\))$/.test(cs.backgroundColor) ||
+            [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.nodeValue.trim())
+          );
+        };
+        const isVeil = (el) => {
+          const r = el.getBoundingClientRect();
+          return r.width >= vw * 0.98 && r.height >= vh * 0.98;
+        };
+        const targets = [...toolbar.querySelectorAll('button, [data-testid="trust-cup"]')]
+          .filter(isVisible)
+          .map((el) => {
+            const r = el.getBoundingClientRect();
+            // 立体ボタンの下の影（3px）も含める
+            return { el, label: labelOf(el), l: r.left, t: r.top, r: r.right, b: r.bottom + 3 };
+          })
+          .filter((b) =>
+            toolbar.contains(document.elementFromPoint((b.l + b.r) / 2, (b.t + b.b) / 2)),
+          );
+        const before = toolbar.style.visibility;
+        toolbar.style.visibility = "hidden";
+        for (const b of targets) {
+          const hits = new Set();
+          for (const fx of [0.02, 0.25, 0.5, 0.75, 0.98]) {
+            for (const fy of [0.02, 0.5, 0.99]) {
+              let el = document.elementFromPoint(b.l + (b.r - b.l) * fx, b.t + (b.b - b.t) * fy);
+              if (!el || !hud.contains(el)) continue;
+              while (el && el !== hud && !isVeil(el)) {
+                if (paints(el)) {
+                  hits.add(el.closest("[data-testid]") ?? el);
+                  break;
+                }
+                el = el.parentElement;
+              }
+            }
+          }
+          for (const hit of hits) {
+            issues.push({
+              screen,
+              rule: "toolbar-overlap",
+              detail: `右上の ${b.label} が ${labelOf(hit)} の上に重なっています (${b.l.toFixed(0)},${b.t.toFixed(0)}..${b.r.toFixed(0)},${b.b.toFixed(0)})`,
+            });
+          }
+        }
+        toolbar.style.visibility = before;
+        css.remove();
+      }
+
       return issues;
     },
     { screen: screenName, doTitleStack: checkTitleStack },
@@ -553,14 +628,37 @@ async function main() {
     allIssues.push(...assetAudit.findings);
 
     async function checkScreen(name, opts = {}) {
+      // 読み込み中の おおいが 出て いる 間は 調べない（下の 画面が 見えない まま「問題なし」に しない）
+      const covered = await page
+        .waitForFunction(() => !document.querySelector('[data-testid="loading-cover"]'), null, {
+          timeout: 90000,
+        })
+        .then(() => false)
+        .catch(() => true);
       await page.waitForTimeout(350);
       const issues = await auditScreenDom(page, name, opts);
+      if (covered)
+        issues.push({
+          screen: name,
+          rule: "loading-cover-visible",
+          detail:
+            "読み込み中の おおいが 90秒 たっても 消えません（下の 画面を 調べられて いません）",
+        });
       await capture(page, name);
       console.log(`[Screen] ${name.padEnd(20)} → 問題 ${issues.length} 件`);
       for (const it of issues) {
         console.log(`   - [${it.rule}] ${it.detail}`);
       }
       allIssues.push(...issues);
+    }
+
+    /** ことばの 予告が 出て いたら 閉じる（出るまで 少し 待つ）。 */
+    async function closePreview() {
+      await page
+        .waitForSelector('[data-testid="word-preview"]', { timeout: 4000 })
+        .catch(() => null);
+      await page.evaluate(() => window.__quest?.closeWords?.());
+      await page.waitForTimeout(200);
     }
 
     // 01. タイトル（初回・設定前）
@@ -629,12 +727,32 @@ async function main() {
       [7, "town1"],
       [8, "town2"],
       [9, "town3"],
+      [2, "tickets"],
+      [10, "ido"],
     ]) {
       const btn = page.getByTestId(`area-tab-${id}`);
       if (!(await btn.isVisible().catch(() => false))) continue;
       await btn.click();
       await page.waitForTimeout(450);
       await checkScreen(`05e_stages_area${n}`);
+    }
+    // 自社開発の「物語と 売り方」の カードと、チームの 企画シートの 札（docs/design/19_案件の構成.md §25-5）
+    const kikakuTab = page.getByTestId("stage-tab-ido-kikaku");
+    if (await kikakuTab.isVisible().catch(() => false)) {
+      await kikakuTab.click();
+      await page.waitForTimeout(450);
+      await checkScreen("05f_stages_ido_kikaku");
+    }
+    // 「社内コンペ」の カードと チームの 発表の 札（§26-5）・「リリースの あと」の カード（§27）
+    for (const [id, name] of [
+      ["ido-compe", "05g_stages_ido_compe"],
+      ["ido-release", "05h_stages_ido_release"],
+    ]) {
+      const tab = page.getByTestId(`stage-tab-${id}`);
+      if (!(await tab.isVisible().catch(() => false))) continue;
+      await tab.click();
+      await page.waitForTimeout(450);
+      await checkScreen(name);
     }
 
     // 20. 資料の 画面（共有フォルダの 仕様書。長い 目次と 短い 本文。docs/design/13_はじめての日.md §7）
@@ -651,6 +769,201 @@ async function main() {
     await page.waitForSelector('[data-testid="shiryo"][data-step="read"]');
     await page.waitForTimeout(300);
     await checkScreen("20b_shiryo_read");
+
+    // 21. 仕様書の とおりに 作る（レシートを 数える・ブロックで 組み立てる。docs/design/19_案件の構成.md §9・§10）
+    await page.goto(`${baseUrl}/stage/shiyosho?fast=1&from=s03-tsukuru`, {
+      waitUntil: "load",
+    });
+    await page.waitForFunction(() => Boolean(window.__quest));
+    // 場面の 始まり（服・席）が 終わってから 開く
+    await page.waitForFunction(() => {
+      const p = window.__quest.play();
+      return p.line !== null || p.wordPreview !== null;
+    });
+    if (await page.evaluate(() => window.__quest.play().wordPreview !== null)) {
+      await passWords(page);
+      await page.waitForFunction(() => window.__quest.play().line !== null);
+    }
+    await page.waitForTimeout(800);
+    await page.evaluate(() => window.__quest.openPanel("shiryo", "pick,find:3-2,count:3-2"));
+    await page.waitForSelector('[data-testid="shiryo"][data-step="pick"]');
+    await page.click('[data-testid="shiryo-file-v1-3"]');
+    await page.waitForSelector('[data-testid="shiryo"][data-step="find"]');
+    await page.click('[data-testid="shiryo-toc-3-2"]');
+    await page.waitForSelector('[data-testid="shiryo"][data-step="count"]');
+    await page.waitForTimeout(300);
+    await checkScreen("21_shiryo_count");
+    await page.evaluate(() => window.__quest.openPanel("kumitate", "build"));
+    await page.waitForSelector('[data-testid="kumitate"][data-mode="build"]');
+    for (const id of ["waru", "kakeru", "suteru"])
+      await page.click(`[data-testid="kumitate-block-${id}"]`);
+    await page.click('[data-testid="kumitate-spec-toggle"]');
+    await page.click('[data-testid="kumitate-run"]');
+    await page.waitForSelector('[data-testid="kumitate-verdict"]');
+    await checkScreen("21b_kumitate_red");
+    await page.evaluate(() => window.__quest.openPanel("kumitate", "kizuku"));
+    await page.waitForSelector('[data-testid="kumitate"][data-mode="kizuku"]');
+    await page.click('[data-testid="kumitate-run"]');
+    await page.waitForSelector('[data-testid="kumitate-unknown"]');
+    await checkScreen("21c_kumitate_kizuku");
+
+    // 22. カードが ない！（奥田さんに 報告・NMチャットで 連絡・報告書。docs/design/19_案件の構成.md §13）
+    await page.goto(`${baseUrl}/stage/card?fast=1&from=s04-renraku`, { waitUntil: "load" });
+    await page.waitForFunction(() => Boolean(window.__quest));
+    await page.waitForFunction(() => {
+      const p = window.__quest.play();
+      return p.line !== null || p.wordPreview !== null;
+    });
+    if (await page.evaluate(() => window.__quest.play().wordPreview !== null)) {
+      await passWords(page);
+      await page.waitForFunction(() => window.__quest.play().line !== null);
+    }
+    await page.waitForTimeout(800);
+    await page.evaluate(() => window.__quest.openPanel("tsutaeru", "card"));
+    await page.waitForSelector('[data-testid="tsutaeru-pick"]');
+    await page.click('[data-testid="tsutaeru-way-write"]');
+    await page.waitForSelector('[data-testid="tsutaeru"][data-way="write"]');
+    await page.waitForTimeout(300);
+    await checkScreen("22_card_tell");
+    await page.evaluate(() => window.__quest.openPanel("nmchat", "post:card"));
+    await page.waitForSelector('[data-testid="renraku-post"]');
+    await page.waitForTimeout(300);
+    await checkScreen("22b_card_post");
+    await page.evaluate(() => window.__quest.openPanel("form", "card-report"));
+    await page.waitForSelector('[data-testid="yform"][data-mode="card-report"]');
+    await page.waitForTimeout(300);
+    await checkScreen("22c_card_report");
+
+    // 23. 帰社日（スキルシートに 増えた 行・ふりかえり。docs/design/19_案件の構成.md §14）
+    await page.goto(`${baseUrl}/stage/kisha?fast=1&from=s03-sheet`, { waitUntil: "load" });
+    await page.waitForFunction(() => Boolean(window.__quest));
+    await page.waitForFunction(() => {
+      const p = window.__quest.play();
+      return p.line !== null || p.wordPreview !== null;
+    });
+    if (await page.evaluate(() => window.__quest.play().wordPreview !== null)) {
+      await passWords(page);
+      await page.waitForFunction(() => window.__quest.play().line !== null);
+    }
+    await page.waitForTimeout(800);
+    await page.evaluate(() => window.__quest.openPanel("skillsheet", "genba:neon-point"));
+    await page.waitForSelector('[data-testid="sheet-genba-paper"]');
+    await page.waitForTimeout(300);
+    await checkScreen("23_kisha_sheet");
+    await page.evaluate(() => window.__quest.openPanel("furikaeri", "ses"));
+    await page.waitForSelector('[data-testid="furikaeri"][data-step="sort"]');
+    await page.waitForTimeout(300);
+    await checkScreen("23b_kisha_furikaeri");
+
+    // 31. ステージの 上の 段（読み上げ・日報・メニューと、メモ・やること）。画面の はばを かえて 見る
+    await page.goto(`${baseUrl}/stage/stage1?fast=1&from=s13-awaza`, {
+      waitUntil: "domcontentloaded",
+    });
+    await page.waitForFunction(() => Boolean(window.__quest?.play().scene), null, {
+      timeout: 60000,
+    });
+    await page.waitForSelector('[data-testid="memo-box"]', { timeout: 30000 });
+    await closePreview();
+    // 場面は 先へ 進むので、調べて いる 間に 出た ことばの 予告も すぐ 閉じる
+    await page.evaluate(() => {
+      window.setInterval(() => {
+        if (window.__quest.play().wordPreview) window.__quest.closeWords();
+      }, 50);
+    });
+    /** メモが ほかの 画面に かくれて いたら、調べた ことに しない。 */
+    const checkMemo = async (name) => {
+      await checkScreen(name);
+      const seen = await page.evaluate(() => {
+        const box = document.querySelector('[data-testid="memo-box"]');
+        const b = box?.getBoundingClientRect();
+        return Boolean(
+          b && box.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)),
+        );
+      });
+      if (seen) return;
+      const issue = {
+        screen: name,
+        rule: "memo-not-visible",
+        detail: "メモが ほかの 画面に かくれて いて、重なりを 調べられて いません",
+      };
+      console.log(`   - [${issue.rule}] ${issue.detail}`);
+      allIssues.push(issue);
+    };
+    for (const [w, h] of [
+      [1280, 720],
+      [1366, 768],
+      [1920, 1080],
+      [390, 844],
+    ]) {
+      await page.setViewportSize({ width: w, height: h });
+      await checkMemo(`31_hud_memo_${w}`);
+    }
+    // 文字を いちばん 大きく した とき（設定の 文字の 大きさ 1.3）。信頼の コップも 出した 形は e2e/hud-layout.spec.ts で 見る
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = `${16 * 1.3}px`;
+    });
+    await checkMemo("31b_hud_memo_large");
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "16px";
+    });
+
+    // 32. 3D の 物を 読んで 答える 選択肢（電光掲示板・ビルの 案内板）。箱が 画面の 下の 半分に あるか
+    for (const [name, url, w, h] of [
+      ["32_choice_board", "/stage/ame?fast=1&from=a03-delay", 1280, 720],
+      ["32b_choice_sign", "/stage/byoin?fast=1&from=s02-kanban", 1280, 720],
+      ["32c_choice_phone", "/stage/ame?fast=1&from=a03-delay", 390, 844],
+    ]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto(`${baseUrl}${url}`, { waitUntil: "domcontentloaded" });
+      await page.waitForFunction(() => Boolean(window.__quest?.play().scene), null, {
+        timeout: 60000,
+      });
+      await page.waitForFunction(
+        () => {
+          const q = window.__quest;
+          const s = q.play();
+          if (s.choice) return true;
+          if (s.wordPreview) q.closeWords();
+          if (s.line || s.verdict || s.dream || s.tip) q.advance();
+          return false;
+        },
+        null,
+        { timeout: 60000, polling: 200 },
+      );
+      await checkScreen(name);
+      const box = await page.getByTestId("choice").boundingBox();
+      if (!box || box.y < h / 2) {
+        const it = {
+          screen: name,
+          rule: "choice-covers-view",
+          detail: `選択肢の 箱が 画面の 上の 半分に かかって います (上=${box?.y.toFixed(0)}px, 画面=${h}px)`,
+        };
+        console.log(`   - [${it.rule}] ${it.detail}`);
+        allIssues.push(it);
+      }
+    }
+    await page.setViewportSize({ width: 1280, height: 720 });
+
+    // 33. ステージの 大きい パネル（上の 段の ボタンと 重ならない）
+    for (const [name, url, id, mode] of [
+      ["33_panel_mail", "/stage/mail?fast=1", "mail", "kouho"],
+      ["33b_panel_nmchat", "/stage/stage1?fast=1&from=s02-nmchat", "nmchat", undefined],
+      ["33c_panel_test", "/stage/test?fast=1", "incident", "aoba-reserve:yaru"],
+      ["33d_panel_test_koumoku", "/stage/test?fast=1", "incident", "aoba-reserve:koumoku"],
+      ["33e_panel_kikaku", "/stage/ido-kikaku?fast=1", "ido-plan", "story"],
+      ["33f_panel_kikaku_price", "/stage/ido-kikaku?fast=1", "ido-plan", "price"],
+      ["33g_panel_youken", "/stage/youken?fast=1", "youken", "mail"],
+    ]) {
+      await page.goto(`${baseUrl}${url}`, { waitUntil: "domcontentloaded" });
+      await page.waitForFunction(() => Boolean(window.__quest?.play().scene), null, {
+        timeout: 60000,
+      });
+      await closePreview();
+      await page.evaluate(([i, m]) => window.__quest.openPanel(i, m), [id, mode]);
+      await page.waitForFunction((i) => window.__quest.play().panel?.id === i, id);
+      await checkScreen(name);
+    }
 
     // 06. 修了証
     await page.goto(`${baseUrl}/certificate/stage1`, { waitUntil: "load" });
@@ -745,6 +1058,77 @@ async function main() {
     await page.goto(`${baseUrl}/happyo`, { waitUntil: "load" });
     await page.waitForSelector('[data-testid="happyo-card"]');
     await checkScreen("19m_happyo_card");
+    // 20. チームの 企画シート（プノンペン。物語・値段の タブ。docs/design/19_案件の構成.md §25）
+    await page.goto(`${baseUrl}/ido-team`, { waitUntil: "load" });
+    await page.waitForSelector('[data-testid="ido-team"]');
+    await page.fill('[data-testid="plan-add-input"]', "中央市場");
+    await page.click('[data-testid="plan-add"]');
+    await page.fill(
+      '[data-testid="plan-line-0"]',
+      "毎朝、たくさんの 人が 市場で 買い物を します。",
+    );
+    await page.click('[data-testid="plan-check"]');
+    await page.waitForSelector('[data-testid="plan-story-ok"]');
+    await checkScreen("20_ido_team_story");
+    await page.click('[data-testid="plan-tab-price"]');
+    await page.click('[data-testid="plan-price-1000"]');
+    await checkScreen("20b_ido_team_price");
+    await page.click('[data-testid="plan-tab-shop"]');
+    await checkScreen("20c_ido_team_shop");
+    // 20d〜20g. チームの 発表の 画面（準備・物語の スライド・言う 文・質問の 時間。§26-5）
+    await page.goto(`${baseUrl}/ido-happyo`, { waitUntil: "load" });
+    await page.waitForSelector('[data-testid="team-happyo-start"]');
+    await page.fill('[data-testid="team-happyo-who"]', "日本人の 観光客に 来て ほしいです。");
+    await checkScreen("20d_ido_happyo_start");
+    await page.click('[data-testid="team-happyo-start"]');
+    await page.waitForSelector('[data-testid="team-slides"]');
+    for (let i = 0; i < 20; i += 1) {
+      const at = await page.getAttribute('[data-testid="team-slides"]', "data-slide");
+      if (at?.startsWith("spot:")) {
+        await page.click('[data-testid="team-text-toggle"]');
+        await checkScreen("20e_ido_happyo_story");
+      }
+      if (await page.isDisabled('[data-testid="team-slide-next"]')) break;
+      await page.click('[data-testid="team-slide-next"]');
+    }
+    await page.waitForSelector('[data-testid="team-questions"]');
+    await checkScreen("20f_ido_happyo_questions");
+    // 20g〜20k. 社内コンペの 発表の 紙（§26）と、リリースの あとの 数・直す 所（§27）
+    const openStagePanel = async (stage, panel, mode, testid) => {
+      await page.goto(`${baseUrl}/stage/${stage}?fast=1`, { waitUntil: "load" });
+      await page.waitForFunction(() => Boolean(window.__quest));
+      await page.waitForFunction(() => {
+        const p = window.__quest.play();
+        return p.line !== null || p.wordPreview !== null;
+      });
+      if (await page.evaluate(() => window.__quest.play().wordPreview !== null)) {
+        await passWords(page);
+        await page.waitForFunction(() => window.__quest.play().line !== null);
+      }
+      await page.waitForTimeout(800);
+      await page.evaluate(([p, m]) => window.__quest.openPanel(p, m), [panel, mode]);
+      await page.waitForSelector(`[data-testid="${testid}"]`);
+      await page.waitForTimeout(300);
+    };
+    await openStagePanel("ido-compe", "listening-lines", "shacho-compe", "lines-intro");
+    await checkScreen("20l_compe_kiku_intro");
+    await page.click('[data-testid="lines-start"]');
+    await page.waitForSelector('[data-testid="lines-stage-hear"]');
+    await checkScreen("20m_compe_kiku_hear");
+    await openStagePanel("ido-compe", "ido-happyo", "junbi", "compe-junbi");
+    await checkScreen("20g_compe_junbi");
+    await openStagePanel("ido-release", "ido-release", "kazu", "release-kazu");
+    await page.click('[data-testid="release-view-kuni"]');
+    await checkScreen("20h_release_kazu");
+    await page.evaluate(() => window.__quest.openPanel("ido-release", "naosu"));
+    await page.waitForSelector('[data-testid="release-naosu"]');
+    await checkScreen("20i_release_naosu");
+    await page.click('[data-testid="release-fix-eigo"]');
+    await page.fill('[data-testid="release-why-input"]', "日本語が 分からないからです。");
+    await checkScreen("20j_release_why");
+    await page.click('[data-testid="release-why-check"]');
+    await page.waitForSelector('[data-testid="release-effect"]');
+    await checkScreen("20k_release_after");
 
     // 07. ステージ1 → この場面のことば（予告）＆ ことばカード（★付き含む）
     await page.goto(`${baseUrl}/stage/stage1?fast=1&from=s13-awaza`, {

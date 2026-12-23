@@ -449,6 +449,228 @@
       ]
     },
     {
+      "id": "w7",
+      "label": "第7週",
+      "title": "作る・確かめる",
+      "case": "SES ネオンモール",
+      "test": 7,
+      "words": [
+        {
+          "id": "touch"
+        },
+        {
+          "id": "seikai"
+        },
+        {
+          "id": "bai"
+        },
+        {
+          "id": "miman"
+        },
+        {
+          "id": "ijo"
+        },
+        {
+          "id": "ken"
+        },
+        {
+          "id": "daiji"
+        },
+        {
+          "id": "kankei"
+        },
+        {
+          "id": "kikai"
+        },
+        {
+          "id": "waribiki"
+        },
+        {
+          "id": "hangaku"
+        },
+        {
+          "id": "chumon"
+        },
+        {
+          "id": "kaitearu"
+        },
+        {
+          "id": "kaiteinai"
+        },
+        {
+          "id": "point-card"
+        },
+        {
+          "id": "kaito"
+        },
+        {
+          "id": "komaru"
+        },
+        {
+          "id": "shohin"
+        },
+        {
+          "id": "spec"
+        },
+        {
+          "id": "fuseikai"
+        }
+      ],
+      "apart": [
+        ["kaitearu", "kaiteinai"],
+        ["waribiki", "hangaku"],
+        ["ijo", "miman"]
+      ]
+    },
+    {
+      "id": "w8",
+      "label": "第8週",
+      "title": "なくした 時",
+      "case": "SES ネオンモール",
+      "test": 8,
+      "words": [
+        {
+          "id": "nakusu"
+        },
+        {
+          "id": "kidzuku"
+        },
+        {
+          "id": "tomeru"
+        },
+        {
+          "id": "saigoni"
+        },
+        {
+          "id": "hontowa"
+        },
+        {
+          "id": "sugu"
+        },
+        {
+          "id": "saihakko"
+        },
+        {
+          "id": "tabun"
+        },
+        {
+          "id": "tashikani"
+        },
+        {
+          "id": "hokokusho"
+        },
+        {
+          "id": "teishi"
+        },
+        {
+          "id": "kanagu"
+        },
+        {
+          "id": "hirou"
+        },
+        {
+          "id": "sagasu"
+        },
+        {
+          "id": "odoroku"
+        },
+        {
+          "id": "ashita"
+        },
+        {
+          "id": "yoroshii"
+        },
+        {
+          "id": "oshirase"
+        },
+        {
+          "id": "isogashii"
+        },
+        {
+          "id": "issho"
+        }
+      ],
+      "apart": [
+        ["tomeru", "teishi"],
+        ["tabun", "tashikani"],
+        ["sagasu", "hirou"],
+        ["nakusu", "sagasu"]
+      ]
+    },
+    {
+      "id": "w9",
+      "label": "第9週",
+      "title": "ふりかえる",
+      "case": "SES ネオンモール",
+      "test": 9,
+      "words": [
+        {
+          "id": "kishabi"
+        },
+        {
+          "id": "okaerinasai"
+        },
+        {
+          "id": "douki"
+        },
+        {
+          "id": "genba"
+        },
+        {
+          "id": "manabu"
+        },
+        {
+          "id": "tsuzukeru"
+        },
+        {
+          "id": "enryo"
+        },
+        {
+          "id": "yokatta"
+        },
+        {
+          "id": "kiwotsukeru"
+        },
+        {
+          "id": "furikaeru"
+        },
+        {
+          "id": "shumatsu"
+        },
+        {
+          "id": "moshimasu"
+        },
+        {
+          "id": "osakini"
+        },
+        {
+          "id": "itashimasu"
+        },
+        {
+          "id": "kyomi"
+        },
+        {
+          "id": "fuda"
+        },
+        {
+          "id": "negai"
+        },
+        {
+          "id": "taihen"
+        },
+        {
+          "id": "aisatsu"
+        },
+        {
+          "id": "kaeru"
+        }
+      ],
+      "apart": [
+        ["yokatta", "kiwotsukeru"],
+        ["manabu", "furikaeru"]
+      ]
+    },
+    {
       "id": "w10",
       "label": "第10週",
       "title": "お客さまと 会う",
@@ -824,6 +1046,76 @@
       ]
     },
     {
+      "id": "w15",
+      "label": "第15週",
+      "title": "テスト",
+      "case": "作って とどける",
+      "test": 15,
+      "words": [
+        {
+          "id": "hantei"
+        },
+        {
+          "id": "chosen"
+        },
+        {
+          "id": "sosa"
+        },
+        {
+          "id": "kitai"
+        },
+        {
+          "id": "kyoka"
+        },
+        {
+          "id": "gokaku"
+        },
+        {
+          "id": "fugokaku"
+        },
+        {
+          "id": "kensaku"
+        },
+        {
+          "id": "hozon"
+        },
+        {
+          "id": "kojin-joho"
+        },
+        {
+          "id": "settei"
+        },
+        {
+          "id": "henshu"
+        },
+        {
+          "id": "yosu"
+        },
+        {
+          "id": "kanri"
+        },
+        {
+          "id": "kaishibi"
+        },
+        {
+          "id": "shuryobi"
+        },
+        {
+          "id": "gazo"
+        },
+        {
+          "id": "inai"
+        },
+        {
+          "id": "kigen"
+        },
+        {
+          "id": "keitai"
+        }
+      ],
+      "apart": [["gokaku", "fugokaku"]]
+    },
+    {
       "id": "w16",
       "label": "第16週",
       "title": "障害",
@@ -899,6 +1191,81 @@
       ]
     },
     {
+      "id": "w17",
+      "label": "第17週",
+      "title": "勤怠",
+      "case": "受託 要件定義",
+      "test": 17,
+      "words": [
+        {
+          "id": "kintai"
+        },
+        {
+          "id": "kinmu"
+        },
+        {
+          "id": "shift"
+        },
+        {
+          "id": "shukkinbo"
+        },
+        {
+          "id": "jisseki"
+        },
+        {
+          "id": "shukei"
+        },
+        {
+          "id": "yukyu"
+        },
+        {
+          "id": "shonin"
+        },
+        {
+          "id": "kyuyo"
+        },
+        {
+          "id": "kotsuhi"
+        },
+        {
+          "id": "jikyu"
+        },
+        {
+          "id": "shinya"
+        },
+        {
+          "id": "zangyo"
+        },
+        {
+          "id": "dakoku"
+        },
+        {
+          "id": "teiji"
+        },
+        {
+          "id": "gekkyu"
+        },
+        {
+          "id": "aimai"
+        },
+        {
+          "id": "gutaiteki"
+        },
+        {
+          "id": "shinsei"
+        },
+        {
+          "id": "gijiroku"
+        }
+      ],
+      "apart": [
+        ["kyuyo", "gekkyu"],
+        ["kintai", "kinmu"],
+        ["shinya", "zangyo"],
+        ["aimai", "gutaiteki"]
+      ]
+    },
+    {
       "id": "w21",
       "label": "第21週",
       "title": "観光と 企画",
@@ -970,6 +1337,150 @@
         ["muryo", "yuryo"],
         ["kanko", "kankokyaku"],
         ["monogatari", "rekishi"]
+      ]
+    },
+    {
+      "id": "w22",
+      "label": "第22週",
+      "title": "物語と 売り方",
+      "case": "自社開発 IDO",
+      "test": 22,
+      "words": [
+        {
+          "id": "hiyo"
+        },
+        {
+          "id": "kau"
+        },
+        {
+          "id": "kimochi"
+        },
+        {
+          "id": "gohoubi"
+        },
+        {
+          "id": "mise"
+        },
+        {
+          "id": "noseru"
+        },
+        {
+          "id": "kimeru"
+        },
+        {
+          "id": "shurui"
+        },
+        {
+          "id": "jijitsu"
+        },
+        {
+          "id": "shiharai"
+        },
+        {
+          "id": "tsuzuki"
+        },
+        {
+          "id": "tokubetsu"
+        },
+        {
+          "id": "annai"
+        },
+        {
+          "id": "taiken"
+        },
+        {
+          "id": "kanban"
+        },
+        {
+          "id": "kaihatsu"
+        },
+        {
+          "id": "honmono"
+        },
+        {
+          "id": "tatemono"
+        },
+        {
+          "id": "yajirushi"
+        },
+        {
+          "id": "osusume"
+        }
+      ],
+      "apart": []
+    },
+    {
+      "id": "w23",
+      "label": "第23週",
+      "title": "社内コンペ",
+      "case": "自社開発 IDO",
+      "test": 23,
+      "words": [
+        {
+          "id": "happyo"
+        },
+        {
+          "id": "teian"
+        },
+        {
+          "id": "kotaeru"
+        },
+        {
+          "id": "tatoeba"
+        },
+        {
+          "id": "saiyo"
+        },
+        {
+          "id": "hakushu"
+        },
+        {
+          "id": "sansei"
+        },
+        {
+          "id": "hantai"
+        },
+        {
+          "id": "seiko"
+        },
+        {
+          "id": "kanso"
+        },
+        {
+          "id": "jishin-kokoro"
+        },
+        {
+          "id": "shokai"
+        },
+        {
+          "id": "oboeru"
+        },
+        {
+          "id": "kangaeru"
+        },
+        {
+          "id": "owari"
+        },
+        {
+          "id": "wakariyasui"
+        },
+        {
+          "id": "taisetsu"
+        },
+        {
+          "id": "ketsuron"
+        },
+        {
+          "id": "aite"
+        },
+        {
+          "id": "hitokoto"
+        }
+      ],
+      "apart": [
+        ["sansei", "hantai"],
+        ["owari", "ketsuron"],
+        ["teian", "saiyo"]
       ]
     }
   ]

@@ -13,6 +13,7 @@
  */
 import { type MailFieldId, type MailTask, type WrapReportData } from "@/content/schema";
 import { isDevTools } from "@/lib/env";
+import { idoStoryParts, judgeIdoStoryRule, idoStoryShapeMiss, type IdoStoryJudge } from "@/lib/ido";
 import {
   judgeMailRule,
   mailPassed,
@@ -94,6 +95,8 @@ export interface FakeDecisionScript {
   reviewQuestion?: ReviewJudgeResult[];
   /** お客さまへの メールの 判定結果（順番に 消費される）。 */
   mail?: MailJudgeResult[];
+  /** 企画シートの 物語（ido-kikaku）の 判定結果（順番に 消費される）。 */
+  idoStory?: IdoStoryJudge[];
 }
 
 declare global {
@@ -700,6 +703,64 @@ export async function judgeMail(
       passed: mailPassed(items, polite),
       source: "ai",
     };
+  } catch {
+    return rule;
+  }
+}
+
+// ── 6. 企画シートの 物語（ido-kikaku）の「いつ・だれが・何を」（Gemini Decision 1。docs/design/19_案件の構成.md §25-3） ─────────
+
+/**
+ * 3文の 物語に「いつ・だれが・何を」が 入って いるかを 1回で 見る。足りない 物を 1つだけ 返す（直した 文は 作らない）。
+ * 空・日本語で ない・30字を こえる は 決まりの まま（AI に 聞かない）。どれかの 項目で、決まりか AI の どちらかが
+ * 「ある」と 見れば ある と する（N5 の 学生の 書き方の ゆれで 止めない）。キーが 無い・失敗した ときは 決まりだけ。
+ */
+export async function judgeIdoStory(
+  apiKey: string,
+  params: { spot: string; lines: readonly string[] },
+  fetchImpl: typeof fetch = fetch,
+): Promise<IdoStoryJudge> {
+  if (isDevTools && typeof window !== "undefined" && window.__fakeDecision?.idoStory) {
+    const next = window.__fakeDecision.idoStory.shift();
+    if (next) return next;
+  }
+  const rule = judgeIdoStoryRule(params.lines);
+  if (idoStoryShapeMiss(params.lines) || rule.miss === null || !apiKey.trim()) return rule;
+  const text = params.lines
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .join("\n");
+  const input = [
+    "A learner of Japanese (JLPT N5-N4) wrote a short story (up to 3 sentences) about a sightseeing spot.",
+    `Spot: ${params.spot}`,
+    `Story:\n${text}`,
+  ].join("\n");
+  const q = (what: string) => ({
+    type: "noul" as const,
+    instructions: `Does the story say ${what}? Judge only whether it is there, not whether it is true.`,
+    criteria: { true_description: "It is there.", false_description: "It is missing." },
+  });
+  try {
+    const res = await createDecision(
+      apiKey,
+      input,
+      {
+        itsu: q("WHEN (a year, an era, a season, a time of day, now or long ago)"),
+        dare: q("WHO (a person, a group or people who did or do something)"),
+        nani: q("WHAT someone did or does (an action)"),
+      },
+      fetchImpl,
+    );
+    const yes = (k: "itsu" | "dare" | "nani") => {
+      const a = res.answers[k];
+      return a?.type === "noul" && a.noul >= 0.5;
+    };
+    const p = idoStoryParts(params.lines);
+    const itsu = p.itsu || yes("itsu");
+    const dare = p.dare || yes("dare");
+    const nani = p.nani || yes("nani");
+    const miss = !itsu ? "itsu" : !dare ? "dare" : !nani ? "nani" : null;
+    return { miss, source: "ai" };
   } catch {
     return rule;
   }

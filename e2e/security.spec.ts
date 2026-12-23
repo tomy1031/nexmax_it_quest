@@ -545,7 +545,7 @@ test("情報セキュリティの 研修を 最初から 最後まで 通す（�
     ai: false,
     tag: "",
     panels: ALL_PANELS,
-    tips: ["ayashii-mail", "password-tsuyoi"],
+    tips: ["ayashii-mail", "password-tsuyoi", "kaisha-no-dougu"],
     // 4章: 席を 立つ（ヘンディさん・席・紙・引き出し）→ メール（席）→ パスワード（付せん・席）→ すぐ 報告（USB）
     waits: [
       "click:hendy",
@@ -569,7 +569,7 @@ test("キーを 入れると 報告と 約束を AI も 見る（2章から）",
     from: "s02-mail",
     tag: "ai-",
     panels: ALL_PANELS.slice(1),
-    tips: ["ayashii-mail", "password-tsuyoi"],
+    tips: ["ayashii-mail", "password-tsuyoi", "kaisha-no-dougu"],
     waits: ["click:my-desk", "click:sec-sticky", "click:my-desk", "click:sec-usb"],
     choices: CORRECT.length - 1,
   });

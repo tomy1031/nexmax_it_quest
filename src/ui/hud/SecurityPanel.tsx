@@ -97,13 +97,15 @@ function Frame({
   return (
     <div
       className={`pop flex w-full flex-col overflow-hidden rounded-[24px] border-[3px] border-[#c9d6e3] bg-white text-[#1f2328] shadow-2xl ${
-        wide ? "h-[min(96vh,720px)] max-w-6xl" : "max-h-[96vh] max-w-3xl"
+        wide
+          ? "h-[min(96vh,var(--panel-h),720px)] max-w-6xl"
+          : "max-h-[min(96vh,var(--panel-h))] max-w-3xl"
       }`}
       data-testid={testId}
       {...attrs}
     >
       <header
-        className="flex shrink-0 items-center gap-3 px-4 py-2 text-white sm:pr-36"
+        className="flex shrink-0 items-center gap-3 px-4 py-2 text-white"
         style={{ background: NAVY }}
       >
         <span aria-hidden className="text-2xl">
@@ -259,7 +261,7 @@ function LockStep({ onDone }: { onDone: () => void }) {
           {done ? (
             <div className="grid flex-1 place-items-center bg-[linear-gradient(160deg,#1d3557,#3a6ea5)] text-white">
               <div className="flex flex-col items-center gap-1">
-                <span className="text-5xl font-extrabold">12:00</span>
+                <span className="text-5xl font-extrabold">13:00</span>
                 <span aria-hidden className="text-4xl">
                   🔒
                 </span>

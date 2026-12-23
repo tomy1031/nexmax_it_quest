@@ -31,7 +31,13 @@ export function normalize(s: string): string {
   return s.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
 }
 
-/** 伝言メモの折り返し期限。午後の正時なので、分の数字や午前の同じ時刻では代用しない。 */
+/**
+ * 伝言メモの折り返し期限。午後の正時なので、分の数字や午前の同じ時刻では代用しない。
+ * 「4時までに電話する」「4時までに折り返し電話してください」のように、時刻が1つだけで
+ * その時刻が合っていれば、ことばの続きは問わない（正しい短い答えを落とさない）。
+ * 二つの時刻（5時と6時）・半・30分・午前・日付や電話番号の数字・「しません」などの打ち消しは通さない。
+ * 「5時ではなく6時まで」のように、直ったことを書いた文は最後の時刻で見る。
+ */
 function matchesDeadline(text: string, hours: readonly string[]): boolean {
   const s = text
     .replace(/よじ/g, "4:00")
@@ -41,12 +47,19 @@ function matchesDeadline(text: string, hours: readonly string[]): boolean {
     .replace(/四/g, "4")
     .replace(/六/g, "6")
     .replace(/[零〇]/g, "0");
-  // 4時、午後四時、16:00 等を許す。曖昧な二つの時刻、半、30分、日付の数字等は通さない。
-  const deadline =
-    /^(?:(?:今日|本日|きょう)の?)?(?:午後|ごご|夕方|pm)?(\d{1,2})(?::00|(?:時|じ)(?:0{1,2}(?:分|ぷん|ふん))?)?(?:pm)?(?:まで)?(?:に)?(?:お?電話|でんわ|折り返し|連絡)?(?:を)?(?:ください|お願いします|おねがいします|です)?[。.!！]?$/.exec(
-      s,
-    );
-  return Boolean(deadline && hours.includes(String(Number(deadline[1]))));
+  if (/午前|ごぜん|am|半|はん/.test(s)) return false;
+  const clock = /(\d{1,2})(?::(\d{2})|(?:時|じ)(?:(\d{1,2})(?:分|ぷん|ふん))?)/g;
+  const found = [...s.matchAll(clock)];
+  if (found.length === 0) return false;
+  // 時刻の 字を 取り除いた 残りに、ほかの 数字が あれば 通さない（日付・電話番号・分）
+  if (/\d/.test(s.replace(clock, ""))) return false;
+  // 打ち消し（「電話しません」「いりません」など）は 期限の 答えでは ない
+  if (/ません|しない|いらない|不要|ないで/.test(s)) return false;
+  if (found.length > 1 && !/変わ|変更|ではなく|じゃなく|ではない|じゃない/.test(s)) return false;
+  const last = found[found.length - 1]!;
+  const minute = last[2] ?? last[3];
+  if (minute !== undefined && Number(minute) !== 0) return false;
+  return hours.includes(String(Number(last[1])));
 }
 
 /** 1つの 欄の 判定。 */

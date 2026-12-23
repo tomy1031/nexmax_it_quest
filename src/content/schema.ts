@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { WEAR_KINDS, type WearKind } from "./wear-kinds";
 
 /**
  * 教材データの形（AGENTS.md 必ず守るルール5）。
@@ -71,10 +72,14 @@ export const speakerId = z.enum([
   "risa",
   "okuda",
   "kimura",
+  /** ネオンモールの 森さん（木村さんの チームの 若い 人。架空。社員食堂で 同じ テーブル。docs/design/19_案件の構成.md §2）。 */
+  "mori",
   /** りさ先生（女性の 少し 高めの 可愛らしい 声。tomy さん 2026-12-10）。 */
   "teacher",
   /** 郵便の 配達の 人（名前の 無い 人。不在票と 再配達の ステージ）。 */
   "haitatsu",
+  /** 同期の 田中さん（架空の ネクストメイクの 社員。帰社日。docs/design/19_案件の構成.md §14）。 */
+  "tanaka",
 ]);
 export type SpeakerId = z.infer<typeof speakerId>;
 
@@ -120,6 +125,7 @@ export const sceneId = z.enum([
   "train-chuo-night",
   "hommachi-night",
   "hommachi-midosuji-night",
+  "hommachi-midosuji-last",
   "train-midosuji-night",
   "tennoji-night",
   /** 雨の 朝（電車が おくれる）。ステージ1の 家・道・ホームを 雨に して 使い回す。阿波座の 改札は 新しい 場面。 */
@@ -134,12 +140,16 @@ export const sceneId = z.enum([
   "neon-lobby",
   /** SES: お客さまの ビルの 30階の オフィス（窓・ルール・ロッカー・自分の 席・資料の 棚。docs/design/13_はじめての日.md §11）。 */
   "neon-office",
+  /** SES: お客さまの ビルの 32階の 社員食堂（窓・見本・タッチの 機械・レジ・長い テーブル。docs/design/19_案件の構成.md §2-3）。 */
+  "neon-shokudo",
   /** JR 京都駅の 改札の 中（週末の 京都: 停車駅の 表を 読んで 電車を 選ぶ。docs/design/13_週ごとの並び.md §6-1）。 */
   "kyoto-eki",
   /** 稲荷駅の 前から 伏見稲荷大社（大きい 鳥居・手水舎・本殿・千本鳥居・おみやげの 店。§6-1）。 */
   "inari",
   /** 大阪城の 入口（門・立て札・石垣の 一部。自社開発 IDO。docs/design/19_案件の構成.md §23）。全体は 現地調査（ido-chosa）で 作る。 */
   "osaka-castle",
+  /** 受託 %client%の 夜の 建物の 入口と、事務所の 部屋（Excel の 画面・時計・タイムカード。docs/design/19_案件の構成.md §18）。 */
+  "mg-site",
 ]);
 export type SceneId = z.infer<typeof sceneId>;
 
@@ -161,6 +171,8 @@ export const panelId = z.enum([
   "listening",
   "listening-lines",
   "tester",
+  /** テスターが 見つけた バグが 直ったか、直した 画面を 自分で さわって 確かめる（docs/design/09 §2-2）。 */
+  "fix-check",
   "wrap-report",
   "food-menu",
   "food-serve",
@@ -222,7 +234,22 @@ export const panelId = z.enum([
   /** 設計書を 読む（mode: yomu = 表を 読む・awanai = チケットと 合わない 所を さがす・shitsumon = チャットで 聞く・naosu = プルリクエストで 直す。content/sekkei.json。docs/design/19_案件の構成.md §16）。 */
   "sekkei",
   /** 資料の 画面（共有フォルダの 仕様書。mode は 「,」で つないだ 手順: pick = 最新を 選ぶ・find:<番号> = 目次で さがす・read:<番号> = 本文を 読んで 確かめる。content/shiryo.json。docs/design/13_はじめての日.md §7）。 */
+  /** 資料の 画面（共有フォルダの 仕様書。mode は 「,」で つないだ 手順: pick = 最新を 選ぶ・find:<番号> = 目次で さがす・read:<番号> = 本文を 読んで 確かめる・count:<番号> = レシートを 数える・none:<id> = 書いて いない ことを たしかめる・ver:<版> = 新しい 版を 出す。content/shiryo.json。docs/design/13_はじめての日.md §7）。 */
   "shiryo",
+  /** 組み立ての 画面（ブロックを 並べて ポイントの 計算を 作り、テストの 表を 流す。mode は build・kizuku・fix。content/kumitate.json。docs/design/19_案件の構成.md §9-3）。 */
+  "kumitate",
+  /** 先輩に 伝える（声で 言う・型を 見て 言う・書く。mode は content/renraku.json の id。docs/design/19_案件の構成.md §3）。 */
+  "tsutaeru",
+  /** ふりかえり（体験の カードを 2つの 箱に 分ける → 1枚の 理由を 書く。mode は content/furikaeri.json の id。docs/design/19_案件の構成.md §14）。 */
+  "furikaeri",
+  /** 企画シート（ido-kikaku。mode: story1 = 最初の スポットの 物語だけ ／ story ／ free ／ price ／ shop ／ reward。docs/design/19_案件の構成.md §25）。 */
+  "ido-plan",
+  /** 社内コンペ（ido-compe。mode: junbi = 発表の 紙を 作る ／ happyo = 発表する ／ shitsumon = 社長の 質問に 答える。docs/design/19_案件の構成.md §26）。 */
+  "ido-happyo",
+  /** リリースの あと（自分の IDOの 数を 見る kazu・直す 所を 選ぶ naosu。docs/design/19_案件の構成.md §27）。 */
+  "ido-release",
+  /** 受託：要件定義の 前半（mode: mail = メールを 読んで 言葉を 説明する・rule = 働く 時間の ルールと 読む 確認・keisan = 例の 人で 計算する・memo = 気づいた ことと 質問。content/youken.json。docs/design/19_案件の構成.md §18）。 */
+  "youken",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -230,7 +257,13 @@ export type PanelId = z.infer<typeof panelId>;
 export const nexmaxPose = z.enum(["guide", "hello", "cheer", "listen", "build"]);
 
 type BeatShape =
-  | { t: "say"; who: SpeakerId; text: string; pose?: z.infer<typeof nexmaxPose> }
+  | {
+      t: "say";
+      who: SpeakerId;
+      text: string;
+      pose?: z.infer<typeof nexmaxPose>;
+      skipIfSpoken?: boolean;
+    }
   | {
       t: "objective";
       text: string;
@@ -259,6 +292,11 @@ type BeatShape =
   | { t: "pause"; ms: number }
   | { t: "give"; item: string }
   | { t: "eat"; foods: string[] }
+  | {
+      t: "face";
+      expr: "normal" | "happy" | "surprised" | "thinking" | "tasty" | "tired" | "troubled";
+      show?: boolean;
+    }
   | { t: "flag"; id: string }
   | { t: "jump"; to: string }
   | { t: "verdict"; ok: boolean; text: string }
@@ -267,7 +305,7 @@ type BeatShape =
   | { t: "memo-add"; id: string; title: string; text: string }
   | {
       t: "wear";
-      outfit: "suit" | "casual" | "kigurumi" | "pajama" | "aloha" | "santa";
+      outfit: WearKind;
       style?: "hoodie" | "cardigan" | "tshirt" | "jacket";
     }
   | {
@@ -282,6 +320,7 @@ type BeatShape =
       santa?: BeatShape[];
     }
   | { t: "by-arrival"; ontime: BeatShape[]; late: BeatShape[] }
+  | { t: "by-var"; var: string; set: BeatShape[]; unset: BeatShape[] }
   | { t: "pose"; pose: "bow" | "sit" | "stand"; anchor?: string }
   | {
       t: "dream";
@@ -305,6 +344,11 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
       who: speakerId,
       text: learnerText,
       pose: nexmaxPose.optional(),
+      /**
+       * true なら、直前の 会話（talk）の 相手が 今の 文を しめくくりとして 画面に 出した ときは 飛ばす
+       * （同じ セリフを 2回 見せない）。会話を 書いて 答える 形で 済ませた ときは 出す。
+       */
+      skipIfSpoken: z.boolean().optional(),
     }),
     z.object({
       t: z.literal("objective"),
@@ -355,6 +399,15 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
     z.object({ t: z.literal("give"), item: z.string() }),
     /** 料理を 食べ物ずかんに 入れる（content/foods.json の id。飲み会の 大皿の 料理など、メニューで 選ばない 物）。 */
     z.object({ t: z.literal("eat"), foods: z.array(z.string()).min(1) }),
+    /**
+     * 自分の 表情（src/three/my-face.ts）。show を 付けると、少しの 間 カメラが 正面から 顔を 見せて、
+     * 表情も その 間だけ（台本は 待たない）。無ければ 次の 場面か 次の face まで その 表情の まま。
+     */
+    z.object({
+      t: z.literal("face"),
+      expr: z.enum(["normal", "happy", "surprised", "thinking", "tasty", "tired", "troubled"]),
+      show: z.boolean().optional(),
+    }),
     z.object({ t: z.literal("flag"), id: z.string() }),
     z.object({ t: z.literal("jump"), to: z.string() }),
     z.object({ t: z.literal("verdict"), ok: z.boolean(), text: learnerText }),
@@ -364,10 +417,13 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
     z.object({ t: z.literal("todo-done"), id: z.string() }),
     /** メモに足す（自動で書くメモ。tomy さん 2026-11-23「メモは自分でするのではなく、参考としていつでもみれるように自動生成させて」）。 */
     z.object({ t: z.literal("memo-add"), id: z.string(), title: learnerText, text: learnerText }),
-    /** 服を着せる（朝は 寝巻きで 起きる）。 */
+    /**
+     * ステージの 間だけ 服を 着せる（朝は 寝巻きで 起きる）。保存した アバターは 変えない。
+     * office = ふだんの 仕事の 日、own = 休みの 日（src/content/wear-kinds.ts）。
+     */
     z.object({
       t: z.literal("wear"),
-      outfit: z.enum(["suit", "casual", "kigurumi", "pajama", "aloha", "santa"]),
+      outfit: z.enum(WEAR_KINDS),
       /**
        * casual の ときの 形を この ステージの 間だけ 決める（学生の アバターの 設定は 変えない）。
        * "jacket" = ビジネスカジュアル（SES の 現場。tomy さん 2026-12-15。docs/design/13_はじめての日.md §13）。
@@ -399,6 +455,16 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
       t: z.literal("by-arrival"),
       ontime: z.array(beat),
       late: z.array(beat),
+    }),
+    /**
+     * 台本の 変数で 分かれる 台本（変数に 字が 入って いれば set、空なら unset）。
+     * ランチ（上級）の 売り切れ（%soldout%）が 使う（docs/design/08_ランチと飲み会.md §2）。
+     */
+    z.object({
+      t: z.literal("by-var"),
+      var: z.string(),
+      set: z.array(beat),
+      unset: z.array(beat),
     }),
     /** 自分の しせい（おじぎ・席に すわる・立つ）。sit は anchor の 場所に すわる。 */
     z.object({
@@ -642,8 +708,9 @@ export const foodEntry = z.object({
   /**
    * basic・advanced は さくら食堂の メニュー。sample は 食品サンプルの 店（ケースの サンプルから 選ぶ）。
    * izakaya は 飲み会の 大皿（台本の eat で ずかんに 入る）。konbini は コンビニの たなで 選ぶと 入る。
+   * shokudo は 社員食堂だけの 料理（日替わり定食。メニューは foodsFile の shokudo）。
    */
-  level: z.enum(["basic", "advanced", "sample", "izakaya", "konbini"]),
+  level: z.enum(["basic", "advanced", "sample", "izakaya", "konbini", "shokudo"]),
   /** 「調べる」の サイト（content/research.json の food-<research>）。無ければ food-<id>。同じ 料理の 別の 店の 物で 使う。 */
   research: z
     .string()
@@ -663,6 +730,14 @@ export type FoodEntry = z.infer<typeof foodEntry>;
 export const foodsFile = z.object({
   $comment: z.string().optional(),
   foods: z.array(foodEntry).min(1),
+  /**
+   * 社員食堂の メニュー（SES の 社員食堂。docs/design/19_案件の構成.md §2）。料理は foods の id、ねだんは この 会社の 食堂の ねだん。
+   * 今ある 料理（カレー・うどん）も ここに 書けば、食堂の ねだんで 出る。
+   */
+  shokudo: z
+    .array(z.object({ id: z.string(), price: z.number().int().min(1) }))
+    .min(1)
+    .optional(),
 });
 
 // ── チケット（content/tickets.json。docs/design/09_チケットと朝礼.md） ──
@@ -693,6 +768,10 @@ export const ticketBoard = z.object({
     frame: learnerText,
     keywords: z.array(z.array(z.string().min(1)).min(1)).min(1),
     miss: learnerText,
+    /** 入って いたら 不合格に する ことば（空白は 数えない）。「問題が あります」など、反対の 意味の 文を 通さない。 */
+    reject: z.array(z.string().min(1)).optional(),
+    /** reject に 当たった ときに 出す 文（無ければ miss）。 */
+    rejectMiss: learnerText.optional(),
   }),
   reply: ticketComment,
   /**
@@ -769,6 +848,10 @@ export const pullRequest = z.object({
     frame: learnerText,
     keywords: z.array(z.array(z.string().min(1)).min(1)).min(1),
     miss: learnerText,
+    /** 入って いたら 不合格に する ことば（空白は 数えない）。「問題が あります」など、反対の 意味の 文を 通さない。 */
+    reject: z.array(z.string().min(1)).optional(),
+    /** reject に 当たった ときに 出す 文（無ければ miss）。 */
+    rejectMiss: learnerText.optional(),
   }),
   reply: ticketComment,
   /** 直した バグの 画面（content/bug-tasks.json の id）。学生が 作った イシューと つなぐ。 */
@@ -853,6 +936,8 @@ export const myPull = z.object({
         miss: learnerText,
         /** 返事を 書く ときの 文の 形（答えの 文は 出さない）。 */
         frame: learnerText,
+        /** 3回 まちがえた ときに 出す お手本の 返事（決まりの 判定に 通る 文）。 */
+        model: learnerText.optional(),
         checks: z.array(replyCheck).min(1),
       }),
     )
@@ -917,12 +1002,25 @@ export const mailField = z.object({
   min: z.number().int().min(1),
   must: z.array(z.string().min(1)),
   good: z.array(z.array(z.string().min(1)).min(1)),
+  /** 入って いたら ✕に する ことば（空白は 数えない）。「直して いません」など、反対の 意味を 通さない。 */
+  reject: z.array(z.string().min(1)).optional(),
   check: z.string().min(1),
   /**
    * slot = 候補日（「4月20日（火）10:00〜11:00」の 形）。must・good では なく、メールの calendar（content/nittei.json）の
    * 予定の 表で 見る（日付・曜日・時間・2人とも 空いて いるか・重なり。src/lib/nittei.ts）。AI には 聞かない。
    */
   kind: z.enum(["text", "slot"]).optional(),
+  /**
+   * must に 足して、組ごとに どれか 1つ 要る（無いと ✕。fix は 組ごと）。
+   * 例: 宛名に「様」だけでなく 相手の 名前（山本）も 要る。
+   */
+  mustAlso: z
+    .array(z.object({ anyOf: z.array(z.string().min(1)).min(1), fix: learnerText }))
+    .optional(),
+  /** この ことばが 入って いたら ✕（まちがえた 相手の 名前・「何も しません」など）。fix は その ときの 直す こと。 */
+  forbid: z
+    .array(z.object({ words: z.array(z.string().min(1)).min(1), fix: learnerText }))
+    .optional(),
 });
 export type MailField = z.infer<typeof mailField>;
 
@@ -979,6 +1077,8 @@ export const mailTask = z.object({
   casual: z.array(z.string().min(1)).min(1),
   /** 署名（%name% は 学生の 名前）。 */
   signature: z.array(learnerText).min(1),
+  /** 3回 続けて 合格できない ときに 出す 見本（欄の id ごと）。あれば「つぎへ」で 先へ 進める。 */
+  model: z.record(z.string(), learnerText).optional(),
   /** 合格すると 届く 返事（決まった 文。ふりがなを 付けるため AI に 作らせない）。無い ときは 送って おわり（返事は 次の 画面）。 */
   reply: z
     .object({
@@ -1429,6 +1529,7 @@ export const ticketFile = z.object({
       label: learnerText,
       frame: learnerText,
       missNumber: learnerText,
+      missReverse: learnerText,
       missOmoi: learnerText,
       missPolite: learnerText,
     }),
@@ -1543,12 +1644,120 @@ export const shiryoFile = z.object({
           options: z.array(z.object({ text: learnerText, correct: z.boolean().optional() })).min(2),
           ok: learnerText,
           ladder: hintLadder,
+          /** 新しい 版（update）の 時だけ 出す 問い（mode に ver:<版> が ある とき）。無ければ 前の 版の 問い。 */
+          ver: z
+            .string()
+            .regex(/^\d+\.\d+$/)
+            .optional(),
         }),
       )
       .min(1),
   }),
+  /**
+   * 4. レシートを 見て、ポイントを 数字で 入れる（mode の count:<番号>。選ばない。docs/design/19_案件の構成.md §9-2）。
+   * points は 決まりから 計算した 数（tests/kumitate.test.ts と 同じ 決まり）。
+   */
+  count: z
+    .object({
+      ask: learnerText,
+      ng: learnerText,
+      receipts: z
+        .array(
+          z.object({
+            id: z.string().regex(/^[a-z0-9-]+$/),
+            day: learnerText,
+            yen: z.number().int().min(1),
+            points: z.number().int().min(0),
+            ok: learnerText,
+            ladder: hintLadder,
+          }),
+        )
+        .min(1),
+    })
+    .optional(),
+  /**
+   * 5. 書いて いない ことを たしかめる（mode の none:<id>。目次の ほかの 番号も 開いて 読み、「書いて ある／いない」で 答える。§10-1）。
+   */
+  none: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]+$/),
+        ask: learnerText,
+        q: learnerText,
+        yes: learnerText,
+        no: learnerText,
+        ngYes: learnerText,
+        ok: learnerText,
+        ladder: hintLadder,
+      }),
+    )
+    .optional(),
+  /** 新しい 版（mode の ver:<版> の 時だけ、共有フォルダに 増えて 最新に なる。no の 本文に line が 1行 増える）。 */
+  update: z
+    .object({
+      file: z.object({
+        id: z.string().min(1),
+        name: learnerText,
+        version: z.string().regex(/^\d+\.\d+$/),
+        date: learnerText,
+      }),
+      no: shiryoNo,
+      line: shiryoLine,
+    })
+    .optional(),
 });
 export type ShiryoFile = z.infer<typeof shiryoFile>;
+
+// ── 組み立ての 画面（content/kumitate.json。docs/design/19_案件の構成.md §9-3） ──
+
+const kumitateDay = z.enum(["mon", "tue", "wed", "thu", "fri", "sat", "sun"]);
+const kumitateRow = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  /** はらった 金額（円）。 */
+  yen: z.number().int().min(1),
+  /** もとの 値段（半額シールの 商品だけ）。 */
+  price: z.number().int().min(1).optional(),
+  day: kumitateDay,
+  /** 正しい ポイント（決まりから 計算した 数。tests/kumitate.test.ts で 全部 確かめる）。 */
+  expected: z.number().int().min(0),
+  /** 表に 出す 説明（半額シールの 商品など）。 */
+  note: learnerText.optional(),
+});
+const kumitateStep = z.object({
+  /** 上に 出す、今 する こと。 */
+  lead: learnerText,
+  /** 全部 緑（または 決められない 行だけ）に なった ときの 文。 */
+  ok: learnerText,
+  /** 赤い 行が ある ときの 文（次に する ことを 1つ）。 */
+  ng: learnerText,
+  ladder: hintLadder,
+});
+export const kumitateFile = z.object({
+  $comment: z.string().optional(),
+  /** ブロック。op は 計算の 種類（src/lib/kumitate.ts）。chapter2 は 章2（1.4）で 増える ブロック。 */
+  blocks: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]+$/),
+        op: z.enum(["div200", "floor", "tue2", "paid"]),
+        text: learnerText,
+        icon: z.string().min(1),
+        chapter2: z.boolean().optional(),
+      }),
+    )
+    .min(3),
+  /** パレットに 出す 順（答えの 順に しない）。 */
+  paletteOrder: z.array(z.string()).min(3),
+  /** 章1の 答えの 順。 */
+  answer: z.array(z.string()).min(3),
+  rows: z.array(kumitateRow).min(4),
+  /** 章2で 足される 行（半額シールの 商品）。正しい ポイントは 1.4 の 決まりの 数。 */
+  newRow: kumitateRow,
+  build: kumitateStep,
+  kizuku: kumitateStep.extend({ unknown: learnerText }),
+  fix: kumitateStep,
+});
+export type KumitateFile = z.infer<typeof kumitateFile>;
 
 // ── 勤怠と 退勤（content/kintai.json。1日目の 夕方。docs/design/12_1日目の流れ.md §5-4） ──
 
@@ -1626,6 +1835,8 @@ export const horensoFile = z.object({
         /** 名前の カードの 1文（N5 の ことば）。 */
         desc: learnerText,
         color: z.string().regex(/^#[0-9a-f]{6}$/),
+        /** 別の 箱を えらんだ とき、なぜ ちがうかを 1文で（名前は 出さない）。 */
+        not: learnerText,
       }),
     )
     .length(3),
@@ -1658,6 +1869,8 @@ export const horensoFile = z.object({
         reason: learnerText,
         /** 書く 文の 型（いつも 出す）。 */
         frame: learnerText,
+        /** 最初の 1文に 入れる 場面の ことば（どれか 1つ。ひらがなも 入れる）。 */
+        keys: z.array(z.string().min(1)).min(1),
       }),
     )
     .min(2),
@@ -1738,7 +1951,12 @@ const termStep = z.object({
   then: z.object({ ask: learnerText, options: z.array(termOption).min(2) }).optional(),
 });
 /** 決まりの ことばの 組（どれか 1つ あれば よい）と、無い ときの 直す こと。 */
-const shitsumonNeed = z.object({ anyOf: z.array(z.string().min(1)).min(1), fix: learnerText });
+const shitsumonNeed = z.object({
+  anyOf: z.array(z.string().min(1)).min(1),
+  fix: learnerText,
+  /** この ことばが 入って いたら、意味が 反対なので ✕（例: 「解決しません」）。 */
+  ng: z.array(z.string().min(1)).optional(),
+});
 const shitsumonField = z.object({
   id: z.string().min(1),
   label: learnerText,
@@ -1751,8 +1969,25 @@ const shitsumonField = z.object({
   need: z.array(shitsumonNeed).min(1),
   /** あると よい（無いと △）。 */
   good: z.array(shitsumonNeed).optional(),
+  /** 入って いたら ✕に する 言い方（意味が 反対の 文。例:「先輩に 言いません」）。 */
+  ng: z.array(shitsumonNeed).optional(),
+  /**
+   * 数字の 向き: label の ことばの すぐ 後ろの 数字が wrong に あると ✕（チケットと 設計書の 数字が 反対）。
+   * 数字が 見つからない ときは 見ない（need だけで 見る）。
+   */
+  bind: z
+    .array(
+      z.object({
+        label: z.array(z.string().min(1)).min(1),
+        wrong: z.array(z.string().min(1)).min(1),
+        fix: learnerText,
+      }),
+    )
+    .optional(),
   /** AI に たずねる こと（英語。学生は 読まない）。 */
   check: z.string().min(1),
+  /** 3回 ✕の ときに 出す お手本（エラーを 貼る 欄は 無くて よい。貼る エラーを 画面が 足す）。 */
+  model: learnerText.optional(),
 });
 export type ShitsumonField = z.infer<typeof shitsumonField>;
 export const shitsumonTask = z.object({
@@ -1786,6 +2021,8 @@ export const shitsumonTask = z.object({
     free: z
       .object({
         core: z.array(z.string().min(1)).min(1),
+        /** 3回 ✕の ときの お手本（1つの 箱に 書く 全文。エラーの 文は 画面が 足す）。 */
+        model: learnerText.optional(),
         follows: z
           .array(
             z.object({
@@ -1809,9 +2046,35 @@ export const shitsumonTask = z.object({
   thanks: shitsumonField.extend({ reply: z.array(learnerText).min(1) }),
 });
 export type ShitsumonTask = z.infer<typeof shitsumonTask>;
+/**
+ * 仕様書の 質問（ターミナルの ない 形。お客さまの 会社の 担当の 人に、仕様書に 書いて いない ことを 聞く。
+ * docs/design/19_案件の構成.md §10-1 の 場面6）。判定は ShitsumonTask の 質問と 同じ（src/lib/shitsumon.ts）。
+ */
+export const shitsumonSpecTask = z.object({
+  id: z.string().min(1),
+  title: learnerText,
+  /** 相手（台本の 話す 人の id。木村さん など）。 */
+  to: speakerId,
+  time: z.string().regex(/^\d{1,2}:\d{2}$/),
+  /** 相手の 前の チャット（いちばん 上に 出る）。 */
+  intro: z.array(learnerText).min(1),
+  /** 左に 出す 仕様書の 番号（content/shiryo.json の sections）。 */
+  spec: z.string().regex(/^\d+(-\d+)*$/),
+  /** 左に 出す、見つけた こと（テストの 新しい 行など）。 */
+  found: learnerText,
+  /** 失敗の 例（架空の 山田さん）。 */
+  draft: z.object({ who: learnerText, text: learnerText, reply: learnerText, note: learnerText }),
+  /** AI に わたす 場面の 説明（英語）。 */
+  context: z.string().min(1),
+  fields: z.array(shitsumonField).min(1),
+  /** 合格した あとの 相手の 返事。 */
+  reply: z.array(learnerText).min(1),
+});
+export type ShitsumonSpecTask = z.infer<typeof shitsumonSpecTask>;
 export const shitsumonFile = z.object({
   $comment: z.string().optional(),
   tasks: z.array(shitsumonTask).min(1),
+  specTasks: z.array(shitsumonSpecTask).optional(),
 });
 
 // ── 情報セキュリティの 研修（content/security.json。docs/design/09_チケットと朝礼.md §14） ──
@@ -1937,6 +2200,8 @@ export const renrakuTell = renrakuTitle.extend({
   fields: z.array(shitsumonField).min(1),
   /** 3回 言えなかった ときに いっしょに 読む 見本（30字まで の 文）。 */
   model: z.array(learnerText).min(1),
+  /** true なら、書いて 3回 伝わらなかった ときに、見本（model）と「つぎへ 進む」を 出す。 */
+  skip: z.boolean().optional(),
   /** 伝わった ときの 相手の 返事。 */
   reply: z.array(learnerText).min(1),
   ladder: hintLadder.optional(),
@@ -1949,6 +2214,8 @@ export const renrakuPost = renrakuTitle.extend({
   context: z.string().min(1),
   /** だれに・何が あったか・何を して ほしいか（3つの 部分）。 */
   fields: z.array(shitsumonField).min(1),
+  /** 3回 うまく いかなかった ときに 出す 見本（あれば「つぎへ 進む」も 出る。無ければ 今までと 同じ）。 */
+  model: z.array(learnerText).min(1).optional(),
   /** 送った あとの メンバーの 返事（上から 順に 出る）。 */
   replies: z
     .array(
@@ -2022,7 +2289,18 @@ export const seiriFile = z.object({
     /** 山本社長の 言葉を もう一度 聞く（声と 文）。 */
     replay: z.array(z.object({ card: seiriId, text: learnerText })).min(1),
     ladder: hintLadder,
-    reason: z.object({ ask: learnerText, frame: learnerText, fix: learnerText, ok: learnerText }),
+    reason: z.object({
+      ask: learnerText,
+      frame: learnerText,
+      fix: learnerText,
+      ok: learnerText,
+      /** カードごとの 理由の ことば（どれか 1つ 入れば ○）。無い カードは 理由の 言葉だけで 見る。 */
+      words: z.record(z.string(), z.array(z.string().min(1)).min(1)).optional(),
+      /** 反対の 意味（これが 入ると ✕。「なくても いい」など）。 */
+      not: z.array(z.string().min(1)).optional(),
+      /** 3回 続けて 合格できない ときに 出す 見本（カードの id ごと）。 */
+      model: z.record(z.string(), learnerText).optional(),
+    }),
   }),
   estimate: z.object({
     base: z.object({
@@ -2170,6 +2448,25 @@ const incidentField = z.object({
   reject: z.array(z.string().min(1)).optional(),
   fix: learnerText,
 });
+const issuePriority = z.enum(["high", "middle", "low"]);
+/** イシューを 書く 欄（題・4つの 欄・重要度と 理由）。本番の エラー（incident）と テスト（content/test.json）で 同じ 形。 */
+export const incidentIssue = z.object({
+  ask: learnerText,
+  point: learnerText,
+  title: incidentField,
+  where: incidentField,
+  action: incidentField,
+  actual: incidentField,
+  expected: incidentField,
+  priority: z.object({
+    ask: learnerText,
+    /** 正しい 重要度（配列なら どれでも ○）と、ほかを 選んだ ときの 文（不正解と はっきり 書き、次に する ことを 1つ）。 */
+    answer: z.union([issuePriority, z.array(issuePriority).min(1)]),
+    miss: learnerText,
+    why: incidentField.extend({ ask: learnerText }),
+  }),
+});
+export type IncidentIssue = z.infer<typeof incidentIssue>;
 const incidentDevice = z.enum(["pc", "sp"]);
 /** 幅を 変えて ボタンを 押す 手順 1つ。ok は その 幅で 押せる はずか（再現では スマホが false）。 */
 const incidentStep = z.object({ device: incidentDevice, text: learnerText, ok: z.boolean() });
@@ -2216,22 +2513,7 @@ export const incident = z.object({
       miss: learnerText,
     }),
   }),
-  issue: z.object({
-    ask: learnerText,
-    point: learnerText,
-    title: incidentField,
-    where: incidentField,
-    action: incidentField,
-    actual: incidentField,
-    expected: incidentField,
-    priority: z.object({
-      ask: learnerText,
-      /** 正しい 重要度と、ほかを 選んだ ときの 文（不正解と はっきり 書き、次に する ことを 1つ）。 */
-      answer: z.enum(["high", "middle", "low"]),
-      miss: learnerText,
-      why: incidentField.extend({ ask: learnerText }),
-    }),
-  }),
+  issue: incidentIssue,
   verify: z.object({
     ask: learnerText,
     hint: learnerText,
@@ -2246,6 +2528,130 @@ export const incidentsFile = z.object({
   $comment: z.string().optional(),
   incidents: z.array(incident).min(1),
 });
+
+// ── テスト：自分で 確かめる（content/test.json。docs/design/19_案件の構成.md §17） ──
+
+export const testFieldId = z.enum(["name", "date", "people", "phone", "memo"]);
+export type TestFieldId = z.infer<typeof testFieldId>;
+const testOutcome = z.enum(["ok", "error"]);
+/** 行動の 判断の 1つ（ok は 正解。verdict は 判定の 文）。 */
+const testChoiceOption = z.object({
+  text: learnerText,
+  ok: z.boolean().optional(),
+  verdict: learnerText,
+});
+/** 予約の 確認ページに 出す 1人分（作り物。名前は だれでも ない 名前、電話は 000 で 始まる）。 */
+const testPerson = z.object({
+  name: learnerText,
+  date: learnerText,
+  people: learnerText,
+  phone: z.string().regex(/^000-[0-9]{4}-[0-9]{4}$/),
+});
+/**
+ * テスト項目の 表と、予約の フォーム（作り物）・確認ページ・結果の 1文。台本の panel "incident" の mode
+ * 「aoba-reserve:koumoku」「:yaru」「:test-issue」「:kakunin」「:tometa」「:kekka」。
+ */
+export const testFile = z.object({
+  $comment: z.string().optional(),
+  form: z.object({
+    url: z.string().regex(/^[a-z0-9.-]+\.example(\/[a-z0-9/-]*)?$/),
+    title: learnerText,
+    button: learnerText,
+    done: learnerText,
+    fields: z
+      .array(
+        z.object({
+          id: testFieldId,
+          label: learnerText,
+          /** はじめに 入って いる 値（設計書どおり 正しい 値）。 */
+          value: z.string(),
+          /** 変えられない（日は 選ぶ だけ。テストに 使わない）。 */
+          fixed: z.boolean().optional(),
+        }),
+      )
+      .length(5),
+    /** エラーの 文（項目ごと）。 */
+    errors: z.record(testFieldId, learnerText),
+  }),
+  koumoku: z.object({
+    ask: learnerText,
+    point: learnerText,
+    /** 期待の 判定（どれか 1つ）。 */
+    expectKeywords: z.array(z.string().min(1)).min(1),
+    expectFix: learnerText,
+    ok: learnerText,
+    ladder: hintLadder,
+  }),
+  rows: z
+    .array(
+      z.object({
+        no: z.number().int().positive(),
+        field: testFieldId,
+        /** 見本の 行の 入れる 物（学生が 書く 行には 無い）。 */
+        input: z.string().optional(),
+        expect: testOutcome,
+        /** 学生が 書く 行: 型と、不正解の ときの 文。 */
+        own: z
+          .object({
+            frame: learnerText,
+            /** 学生が 書かずに 途中の 場面から 始めた ときに 使う 値。 */
+            fallback: z.string().min(1),
+            emptyFix: learnerText,
+            validFix: learnerText,
+          })
+          .optional(),
+      }),
+    )
+    .min(3),
+  yaru: z.object({
+    ask: learnerText,
+    mismatch: learnerText,
+    markNg: learnerText,
+    markOk: learnerText,
+    done: learnerText,
+    ladder: hintLadder,
+  }),
+  issue: incidentIssue.extend({
+    /** イシューの リポジトリと 番号（作り物）・画面の 名前。 */
+    repo: z.string().min(1),
+    no: z.number().int().positive(),
+    page: learnerText,
+  }),
+  kakunin: z.object({
+    ask: learnerText,
+    /** アドレスの 番号の 前（作り物）。 */
+    url: z.string().regex(/^[a-z0-9.-]+\.example\/[a-z0-9/-]*\/$/),
+    mine: z.number().int().positive(),
+    other: z.number().int().positive(),
+    title: learnerText,
+    row: z.object({ no: z.number().int().positive(), input: learnerText, expect: learnerText }),
+    me: testPerson,
+    otherPerson: testPerson,
+    open: learnerText,
+    alert: learnerText,
+    wrongNo: learnerText,
+    closed: learnerText,
+    stopped: learnerText,
+    seen: learnerText,
+    choice: z.object({ ask: learnerText, options: z.array(testChoiceOption).length(3) }),
+    markAsk: learnerText,
+    markOk: learnerText,
+    tometaAsk: learnerText,
+    tometaDone: learnerText,
+    ladder: hintLadder,
+  }),
+  kekka: z.object({
+    ask: learnerText,
+    frame: learnerText,
+    fixTotal: learnerText,
+    fixOk: learnerText,
+    fixNg: learnerText,
+    fixPolite: learnerText,
+    ok: learnerText,
+    ladder: hintLadder,
+  }),
+});
+export type TestData = z.infer<typeof testFile>;
 
 // ── 下調べ（content/research.json。docs/design/03_ステージ2.md の「下調べ」） ──
 
@@ -2587,10 +2993,25 @@ export const talk = z
      * 学生が 自分で 文を 書き、check の ことばの 組が need こ 入って いれば 伝わる（docs/design/08_ランチと飲み会.md §5-4）。
      */
     write: talkAsk
-      .extend({ check: z.array(checkGroup).min(1), need: z.number().int().min(1) })
+      .extend({
+        check: z.array(checkGroup).min(1),
+        need: z.number().int().min(1),
+        /** 書く 問いが、steps の 何番目と 同じ 質問か（判定を 同じに する。無ければ 0）。 */
+        step: z.number().int().min(0).optional(),
+      })
       .optional(),
     /** さいごに 相手が 言う 文。 */
     closing: learnerText.optional(),
+    /** 学生の 質問への 答え（when の ことばが 入って いたら、closing の かわりに 言う。上から 見る）。 */
+    replies: z
+      .array(z.object({ when: z.array(z.string().min(1)).min(1), text: learnerText }))
+      .min(1)
+      .optional(),
+    /**
+     * あと 1つだけ 足りない ときの、retry の かわりの 文（src/lib/ses-replies.ts の sesReplyCue）。
+     * name = 自分の 名前が 無い ／ start = 着く 時間では なく、仕事が 始まる 時間を 言った。
+     */
+    cues: z.object({ name: learnerText.optional(), start: learnerText.optional() }).optional(),
     /** 見本なしの 会話（上級）。あれば、会話の はじめに「見本なしで 話す」ボタンが 出る。 */
     deep: talkDeep.optional(),
     /** true なら、はじめから 見本なしの 会話に する（見本なしを えらんだ 人だけの 場面。つながらない ときは steps の 形）。 */
@@ -2668,6 +3089,8 @@ export const wrapItem = z.object({
   strict: z.boolean().optional(),
   /** ○で ない ときに、その 欄の 下に 出す 直す こと 1つ（無ければ ふつうの 文）。 */
   fix: learnerText.optional(),
+  /** どの 文も この ことばで 終わる ときは「書けて いない」（✕）に する（聞かれた ことと 反対の 意味。「好きではありません」など）。空白を 入れないで 書く。 */
+  ban: z.array(z.string().min(1)).optional(),
 });
 export type WrapItem = z.infer<typeof wrapItem>;
 
@@ -2677,6 +3100,9 @@ export const wrapReport = z.object({
   title: learnerText,
   ask: learnerText,
   note: learnerText.optional(),
+  /** 1文・3文を 選ぶ ボタンの 説明（無ければ 共通の 文。3つの 欄の 名前が 共通と ちがう 報告で 使う）。 */
+  oneSub: learnerText.optional(),
+  threeSub: learnerText.optional(),
   /** いっしょに 出す メモの id（play-store の memos）。 */
   memo: z.string().optional(),
   /** AI に わたす 場面の 説明（英語。学生は 読まない）。 */
@@ -2694,6 +3120,8 @@ export const wrapReport = z.object({
     })
     .optional(),
   three: z.tuple([wrapItem, wrapItem, wrapItem]),
+  /** 3回 うまく いかなかった ときに 出す 見本（あれば「つぎへ 進む」も 出る。無ければ 今までと 同じ）。 */
+  model: z.array(learnerText).min(1).optional(),
   reply: z.object({
     one: z.array(learnerText).min(1).optional(),
     three: z.array(learnerText).min(1),
@@ -2903,6 +3331,8 @@ export const meetingMinutes = z.object({
   nextWords: keywordList.min(1),
   /** です・ます で 書いて いない ときの 次に する こと。 */
   politeFix: learnerText,
+  /** 3回 続けて 合格できない ときに 出す 見本（欄の id ごと）。見本なしの 上級でも、止まったままに しない。 */
+  model: z.record(z.string(), learnerText).optional(),
   memoTitle: learnerText,
 });
 export type MeetingMinutes = z.infer<typeof meetingMinutes>;
@@ -3040,6 +3470,10 @@ export const bugTask = z.object({
     action: learnerText,
     actual: learnerText,
     expected: learnerText,
+    /** 書き方の 例（はじめの 1問だけ。この 画面の 答えが 分からない ように、ほかの 画面の バグで 見せる）。 */
+    example: z
+      .object({ action: learnerText, actual: learnerText, expected: learnerText })
+      .optional(),
   }),
   /** 画面に ある バグの 正解情報（model は お手本として 学生も 読む、note は AI 判定用）。 */
   bugs: z
@@ -3065,6 +3499,23 @@ export const bugTasksFile = z.object({
   walk: z.object({
     desk: z.object({ ladder: hintLadder }),
     hendy: z.object({ ladder: hintLadder }),
+  }),
+  /**
+   * 直した 画面を 自分で さわって 確かめる（panel fix-check。mode は task の id）。
+   * 画面の 合計の 数字を 読んで 書く（src/ui/hud/FixCheckPanel.tsx。docs/design/09_チケットと朝礼.md §2-2）。
+   */
+  fixCheck: z.object({
+    task: z.string(),
+    title: learnerText,
+    /** 順番に する こと。 */
+    steps: z.array(learnerText).min(1).max(4),
+    frame: learnerText,
+    /** まだ ＋を 押して いない とき（数が 2に なって いない）。 */
+    notYet: learnerText,
+    miss: learnerText,
+    /** 3回 ちがった あとに 見せる 見本。 */
+    model: learnerText,
+    ok: learnerText,
   }),
   tasks: z.array(bugTask).min(1),
 });
@@ -3469,8 +3920,81 @@ export const skillsheetFile = z.object({
     tokui: learnerText,
     pr: z.array(learnerText).min(1),
   }),
+  /**
+   * 現場（お客さまの 会社）の 仕事の 行。帰社日に「経験」の 欄に 1行 増える（台本の mode「genba:<id>」）。
+   * 学生は 行の 下に 一言 足せる（書かなくても よい）。docs/design/19_案件の構成.md §14。
+   */
+  genba: z.object({
+    lead: learnerText,
+    /** 増えた 行の 札（英語の 印）。 */
+    badge: z.string().min(1),
+    noteLead: learnerText,
+    frames: z.array(learnerText).min(1),
+    /** 書く 所に うすく 出す 文（ふりがなを 付けられない ので 漢字を 使わない）。 */
+    placeholder: learnerText.refine((s) => !/\p{Script=Han}/u.test(s), "漢字を 使わない"),
+    maxLength: z.number().int().min(1),
+    lines: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9-]+$/),
+          icon: z.string().min(1),
+          text: learnerText,
+        }),
+      )
+      .min(1),
+  }),
 });
 export type SkillsheetData = z.infer<typeof skillsheetFile>;
+
+// ── ふりかえり（content/furikaeri.json。docs/design/19_案件の構成.md §14） ──
+
+/**
+ * 自分の 体験の カードを 2つの 箱に 分ける（正解を 決めない）→ 1枚 選んで 理由を 1文で 書く。
+ * 理由は 型の ことば（から・ので）が 入り、longer の 字より 長ければ 合格（中身の 正しさは 見ない）。
+ */
+export const furikaeriSort = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  title: learnerText,
+  lead: learnerText,
+  boxes: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]+$/),
+        icon: z.string().min(1),
+        label: learnerText,
+      }),
+    )
+    .length(2),
+  cards: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]+$/),
+        icon: z.string().min(1),
+        text: learnerText,
+      }),
+    )
+    .min(2)
+    .max(8),
+  /** 全部 分けた ときの 一言。 */
+  sortDone: learnerText,
+  reason: z.object({
+    lead: learnerText,
+    frames: z.array(learnerText).min(1),
+    keywords: z.array(z.string().min(1)).min(1),
+    longer: z.number().int().min(1),
+    miss: learnerText,
+    ok: learnerText,
+    /** 3回 うまく いかなかった ときに 出す 見本（あれば「つぎへ 進む」も 出る。無ければ 今までと 同じ）。 */
+    model: learnerText.optional(),
+    /** 3段の ヒント（押した 時だけ。ことばの 意味 → 見る 所 → 答えに 近い 形）。 */
+    ladder: hintLadder,
+  }),
+});
+export type FurikaeriSort = z.infer<typeof furikaeriSort>;
+export const furikaeriFile = z.object({
+  $comment: z.string().optional(),
+  sorts: z.array(furikaeriSort).min(1),
+});
 
 // ── 服装の きまりの 謎解き（content/dress-code.json。docs/design/12_1日目の流れ.md §1-2） ──
 
@@ -3636,7 +4160,13 @@ export const jikoFile = z.object({
     )
     .length(5),
   cards: z.record(z.string(), z.array(jikoCard).min(3)),
-  hendy: z.object({ reactions: z.array(learnerText).min(1), end: learnerText, again: learnerText }),
+  hendy: z.object({
+    reactions: z.array(learnerText).min(1),
+    /** 名前を 聞いた あとの 反応（自己紹介の 1問目）。 */
+    nice: learnerText,
+    end: learnerText,
+    again: learnerText,
+  }),
   listen: z.object({
     food: learnerText,
     place: learnerText,
@@ -3693,8 +4223,41 @@ export const idoChosaSpot = z.object({
   text: learnerText,
   /** もう 1文（あれば）。 */
   more: learnerText.optional(),
+  /** 「だれが」の 事実（あれば。企画シートの 事実の カードに 出す。docs/research/大阪城.md の 確かめた 事実だけ）。 */
+  fact: learnerText.optional(),
   en: z.string().min(1),
   icon: z.string().min(1),
+});
+/** 物語と 売り方（ido-kikaku）の 材料（docs/design/19_案件の構成.md §25）。 */
+export const idoKikaku = z.object({
+  /** ヘンディさんの 見本の 1文を「いつ・だれが・何を」に 分けた 物（型の 札に 出す）。 */
+  sample: z.object({
+    spot: learnerText,
+    itsu: learnerText,
+    dare: learnerText,
+    nani: learnerText,
+  }),
+  /** 値段の 3つと、無料の 物語を 見た 100人の うち 買う 人（作り物の 見こみ）。 */
+  prices: z
+    .array(
+      z.object({
+        price: z.number().int().min(1),
+        buyers: z.number().int().min(0).max(100),
+      }),
+    )
+    .length(3),
+  /** 社内コンペ（ido-compe）で、企画シートの 空の 所に 入れる 見本（§26-3）。 */
+  happyo: z
+    .object({
+      spotId: z.string(),
+      story: z.array(learnerText).min(1).max(3),
+      who: learnerText,
+      price: z.number().int().min(1),
+      priceReason: learnerText,
+      shops: z.array(z.string()).min(1),
+      reward: learnerText,
+    })
+    .optional(),
 });
 export const idoPlace = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -3706,6 +4269,8 @@ export const idoPlace = z.object({
   shops: z.array(idoShop),
   /** 現地調査の スポットの 候補（ゲームの 中の 場所だけ）。 */
   spots: z.array(idoChosaSpot).optional(),
+  /** 物語と 売り方の 材料（ゲームの 中の 場所だけ）。 */
+  kikaku: idoKikaku.optional(),
 });
 export const idoFile = z.object({
   $comment: z.string().optional(),
@@ -3745,6 +4310,9 @@ export const idoPlan = z.object({
   price: z.number().int().min(0),
   shops: z.array(z.string()),
   reward: z.string(),
+  /** だれに 来て ほしいか・値段の 理由（社内コンペと チームの 発表で 書く。前の 保存には 無い。§26-3）。 */
+  who: z.string().optional(),
+  priceReason: z.string().optional(),
 });
 export type IdoPlan = z.infer<typeof idoPlan>;
 export type IdoPlace = z.infer<typeof idoPlace>;
@@ -3869,11 +4437,25 @@ export const homeworkFile = z.object({
 });
 export type HomeworkData = z.infer<typeof homeworkFile>;
 
-/** お客さまの 会社の 名前（content/clients.json。仮の 名前を 1か所に 置く）。 */
+// ── お客さまの 会社（content/clients.json。仮の 名前を 1か所に。docs/design/19_案件の構成.md §18） ──
+
 export const clientsFile = z.object({
   $comment: z.string().optional(),
-  name: learnerText,
+  clients: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]+$/),
+        /** 会社の 名前（ここだけに 書く。ほかの 文は %client%）。 */
+        name: learnerText,
+        about: learnerText,
+        /** 担当の 人（content/characters.json の id）。 */
+        contact: z.string(),
+        url: z.string().regex(/\.example$/),
+      }),
+    )
+    .min(1),
 });
+export type ClientsFile = z.infer<typeof clientsFile>;
 
 /**
  * オープニングの 動画の セリフと 字幕（content/movies/*.json。docs/design/24_オープニングの動画.md）。
@@ -3904,3 +4486,136 @@ export const movieFile = z
     "字幕の 時間が 重なって いるか、動画より 長い",
   );
 export type MovieData = z.infer<typeof movieFile>;
+
+// ── 受託：要件定義の 前半（content/youken.json。docs/design/19_案件の構成.md §18） ──
+
+const clock = z.string().regex(/^([01]?[0-9]|2[0-3]):[0-5][0-9]$/);
+export const youkenField = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  label: learnerText,
+  /** min = 時間と 分で 入れる（答えは 分）・yen = 円。 */
+  kind: z.enum(["min", "yen"]),
+  answer: z.number().int().min(0),
+  fix: learnerText,
+});
+export const youkenPerson = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  who: learnerText,
+  lead: learnerText,
+  /** 上級（「もっと やる」を 押した 人だけ）。 */
+  advanced: z.boolean().optional(),
+  /** 1週間 40時間を こえた 分も 割増に する。 */
+  weekly: z.boolean().optional(),
+  days: z
+    .array(
+      z.object({
+        label: learnerText,
+        shifts: z.array(z.tuple([clock, clock])).min(1),
+        breaks: z.array(z.tuple([clock, clock])),
+      }),
+    )
+    .min(1),
+  fields: z.array(youkenField).min(1),
+  ladder: hintLadder,
+});
+export type YoukenPerson = z.infer<typeof youkenPerson>;
+export type YoukenField = z.infer<typeof youkenField>;
+
+export const youkenFile = z.object({
+  $comment: z.string().optional(),
+  mail: z.object({
+    from: learnerText,
+    address: z.string().regex(/@[a-z0-9.-]+\.example$/),
+    to: learnerText,
+    date: learnerText,
+    subject: learnerText,
+    body: z.array(learnerText).min(3),
+  }),
+  kotoba: z.object({
+    need: z.number().int().min(1),
+    frame: learnerText,
+    /** 判定の 字（形「〜の ことです。」の「こと」・終わり・「これは」で 始まっても よい）。学生は 読まない。 */
+    must: z.string().min(1),
+    ends: z.array(z.string().min(1)).min(1),
+    self: z.array(z.string().min(1)),
+    ok: learnerText,
+    fixForm: learnerText,
+    fixWord: learnerText,
+    fixMeaning: learnerText,
+    fixSame: learnerText,
+    items: z
+      .array(
+        z.object({
+          /** content/words.json の id。 */
+          id: z.string(),
+          word: learnerText,
+          alias: z.array(z.string()).optional(),
+          keys: z.array(z.string().min(1)).min(1),
+        }),
+      )
+      .min(2),
+    ladder: hintLadder,
+  }),
+  rule: z.object({
+    title: learnerText,
+    rows: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9-]+$/),
+          head: learnerText,
+          lines: z.array(learnerText).min(1),
+        }),
+      )
+      .min(1),
+    questions: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9-]+$/),
+          ask: learnerText,
+          options: z.array(learnerText).min(2),
+          answer: z.number().int().min(0),
+          ok: learnerText,
+          fix: learnerText,
+          ladder: hintLadder,
+        }),
+      )
+      .length(5),
+  }),
+  keisan: z.object({
+    jikyu: z.number().int().positive(),
+    zentei: z.array(learnerText).min(1),
+    weekly: learnerText,
+    people: z.array(youkenPerson).min(4),
+    matome: z.object({
+      people: z.array(z.string()).min(1),
+      title: learnerText,
+      lead: learnerText,
+      note: learnerText,
+    }),
+    shitsumon: z.object({
+      ask: learnerText,
+      frame: learnerText,
+      keys: z.array(z.string().min(1)).min(1),
+      ok: learnerText,
+      fixForm: learnerText,
+      fixKey: learnerText,
+      ladder: hintLadder,
+    }),
+  }),
+  memo: z.object({
+    kizuki: z.number().int().min(1),
+    min: z.number().int().min(1),
+    boxes: z
+      .array(
+        z.object({ id: z.string().regex(/^[a-z0-9-]+$/), label: learnerText, help: learnerText }),
+      )
+      .length(5),
+    okKizuki: learnerText,
+    okShitsumon: learnerText,
+    fixShort: learnerText,
+    fixAsk: learnerText,
+    fixSame: learnerText,
+    ladder: hintLadder,
+  }),
+});
+export type YoukenData = z.infer<typeof youkenFile>;

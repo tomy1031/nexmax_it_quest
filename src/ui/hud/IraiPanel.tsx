@@ -62,7 +62,7 @@ export function IraiPanel({ mode, onDone }: { mode: string; onDone: () => void }
     : "kiku";
   return (
     <div
-      className="pop text-ink flex max-h-[96vh] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#cddcf0] bg-[#fffdf7] shadow-2xl"
+      className="pop text-ink flex max-h-[min(96vh,var(--panel-h))] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#cddcf0] bg-[#fffdf7] shadow-2xl"
       data-testid="irai"
       data-mode={m}
     >

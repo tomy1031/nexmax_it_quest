@@ -55,7 +55,7 @@ async function shoot(cfg: AvatarConfig): Promise<string> {
           <directionalLight position={[1.6, 3, 3.4]} intensity={1.35} color="#fffcf5" />
           <directionalLight position={[-2.4, 2.2, -1.8]} intensity={0.5} color="#ffd6e6" />
           <Suspense fallback={null}>
-            <Chibi config={cfg} />
+            <Chibi config={cfg} shadow={false} />
             <Snap
               onShot={(url) => {
                 window.clearTimeout(timer);

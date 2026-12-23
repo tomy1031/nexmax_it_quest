@@ -38,7 +38,7 @@ export function HorensoPanel({ mode, onDone }: { mode: string; onDone: () => voi
   const m: Mode = MODES.includes(mode as Mode) ? (mode as Mode) : "wakeru";
   return (
     <div
-      className="pop text-ink flex max-h-[96vh] w-full max-w-5xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#cddcf0] bg-[#fffdf7] shadow-2xl"
+      className="pop text-ink flex max-h-[min(96vh,var(--panel-h))] w-full max-w-5xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#cddcf0] bg-[#fffdf7] shadow-2xl"
       data-testid="horenso"
       data-mode={m}
     >
@@ -263,7 +263,7 @@ function Wakeru({ onDone }: { onDone: () => void }) {
       {picked && (
         <Verdict
           ok={ok}
-          lines={ok ? [c.card.reason] : [t("horenso.again")]}
+          lines={ok ? [c.card.reason] : [boxOf(picked).not, t("horenso.again")]}
           key={`${i}-${picked}`}
         />
       )}
@@ -378,12 +378,16 @@ function Matome({ onDone }: { onDone: () => void }) {
 
 // ── kotoba: 場面で 選んで、最初の 1文を 書く ──
 
+/** 最初の 1文を 必ず 書く 場面の 数（残りは 選ぶだけで 進める）。 */
+const REQUIRED_WRITES = 2;
+
 function Kotoba({ onDone }: { onDone: () => void }) {
   const scenes = HORENSO.scenes;
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<HorensoBoxId | null>(null);
   const [text, setText] = useState("");
   const [misses, setMisses] = useState<KotobaMiss[] | null>(null);
+  const [fails, setFails] = useState(0);
   if (i >= scenes.length) {
     return (
       <>
@@ -397,6 +401,11 @@ function Kotoba({ onDone }: { onDone: () => void }) {
   const s = scenes[i]!;
   const right = picked === s.box;
   const passed = misses !== null && misses.length === 0;
+  // 書くのは 最初の 2つだけ 必ず。あとの 2つは 選ぶだけで 進める（時間が ある 人は 書く）。
+  const writeOptional = i >= REQUIRED_WRITES;
+  // 3回 合わなかったら、見本を 見て 次へ 進める
+  const stuck = !passed && fails >= 3;
+  const canNext = passed || writeOptional || stuck;
 
   const pick = (id: HorensoBoxId) => {
     if (right) return;
@@ -413,8 +422,9 @@ function Kotoba({ onDone }: { onDone: () => void }) {
   };
   const check = () => {
     if (passed || !text.trim()) return;
-    const m = judgeKotoba(text, s.box);
+    const m = judgeKotoba(text, s.box, s.keys);
     setMisses(m);
+    if (m.length > 0) setFails((n) => n + 1);
     logAnswer({
       kind: "write",
       itemId: `horenso:kotoba:${s.id}:text`,
@@ -428,6 +438,7 @@ function Kotoba({ onDone }: { onDone: () => void }) {
     setPicked(null);
     setText("");
     setMisses(null);
+    setFails(0);
     setI((n) => n + 1);
   };
 
@@ -454,7 +465,9 @@ function Kotoba({ onDone }: { onDone: () => void }) {
       {!right && (
         <>
           <BoxButtons named picked={picked} locked={false} onPick={pick} testid="horenso-pick" />
-          {picked && <Verdict ok={false} lines={[t("horenso.again")]} key={picked} />}
+          {picked && (
+            <Verdict ok={false} lines={[boxOf(picked).not, t("horenso.again")]} key={picked} />
+          )}
         </>
       )}
       {right && (
@@ -462,7 +475,7 @@ function Kotoba({ onDone }: { onDone: () => void }) {
           <Verdict ok lines={[s.reason]} />
           <div className="flex flex-col gap-2 rounded-2xl bg-[#eef4fb] px-4 py-2">
             <p className="text-lg font-extrabold">
-              <RubyText text={t("horenso.write")} />
+              <RubyText text={t(writeOptional ? "horenso.writeLater" : "horenso.write")} />
             </p>
             <p className="text-lg leading-[2.1] font-bold text-[#5b6470]">
               <RubyText text={t("horenso.mihon", { text: HORENSO.mihon })} />
@@ -496,6 +509,11 @@ function Kotoba({ onDone }: { onDone: () => void }) {
           {misses && misses.length > 0 && (
             <Verdict ok={false} lines={misses.map((x) => missText(x, s.box))} />
           )}
+          {stuck && (
+            <p className="text-lg font-extrabold text-[#b45a0c]" data-testid="horenso-stuck">
+              <RubyText text={t("horenso.stuck")} />
+            </p>
+          )}
           {passed && (
             <p
               className="pop text-xl font-extrabold"
@@ -509,7 +527,7 @@ function Kotoba({ onDone }: { onDone: () => void }) {
       )}
       <div className="flex items-center justify-between gap-2">
         <HintLadder ladder={HORENSO.kotobaLadder} />
-        {passed && <NextButton onClick={next} />}
+        {canNext && <NextButton onClick={next} />}
       </div>
     </>
   );

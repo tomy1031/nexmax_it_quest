@@ -63,4 +63,22 @@ describe("発表の カード", () => {
     expect(got.price).toBe(0);
     expect(got.teamName).toBe("");
   });
+
+  it("企画シートの ファイル（{ plan }）と 端末の 保存（{ state: { plan } }）も 読める", () => {
+    const inner = {
+      placeId: "phnom-penh",
+      teamName: "チームA",
+      spots: [{ id: "a", name: "王宮", story: ["文1"], qr: null }],
+      reason: "",
+      freeSpotId: "a",
+      price: 300,
+      shops: [],
+      reward: "",
+    };
+    const file = { kind: "ido-plan", version: 1, savedAt: "2026-12-22", plan: inner };
+    expect(cleanPlan(file)?.spots[0]?.name).toBe("王宮");
+    expect(cleanPlan({ state: { plan: inner }, version: 1 })?.price).toBe(300);
+    expect(cleanPlan(inner)?.teamName).toBe("チームA");
+    expect(cleanPlan({ kind: "other", plan: { nothing: true } })).toBeNull();
+  });
 });

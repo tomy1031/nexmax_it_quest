@@ -24,7 +24,7 @@
       "spawn": "door",
       "words": ["kanarazu", "dekireba", "atode", "yusen", "riyu"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "hendy", "text": "山本社長の 話を、整理しましょう。" },
         { "t": "say", "who": "hendy", "text": "聞いた ことを、3つに 分けます。" },
         {
@@ -66,7 +66,7 @@
       "spawn": "elevator",
       "words": ["mai", "nissu", "kijun", "kingaku"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "say",
           "who": "nexmax",
@@ -139,7 +139,7 @@
                 {
                   "t": "verdict",
                   "ok": true,
-                  "text": "正解です。ページの 数で 金額が 決まります。"
+                  "text": "正解です。ページの 数と 大きさで、金額が 決まります。"
                 }
               ]
             }
@@ -156,7 +156,7 @@
       "spawn": "elevator",
       "words": ["mitsumori", "atesaki", "niru", "gokei"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "say",
           "who": "nexmax",
