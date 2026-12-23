@@ -6,6 +6,7 @@ import type {
   ShitsumonSpecTask,
   ShitsumonTask,
 } from "@/content/schema";
+import { writeReply } from "@/lib/ai/reply-writer";
 import { judgeShitsumon, judgeShitsumonFollow } from "@/lib/ai/shitsumon-decision";
 import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
@@ -29,6 +30,7 @@ import {
   type ShitsumonStep,
   type TermLine,
 } from "@/lib/shitsumon";
+import { spliceReply } from "@/lib/smart-reply";
 import { useGame, useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { GlossText } from "@/ui/GlossText";
@@ -115,13 +117,7 @@ function Frame({
 /** 何回 ✕でも 行き止まりに しない（3回で お手本と「つぎへ 進む」）。 */
 const STUCK_AFTER = 3;
 
-function StuckBox({
-  models,
-  onSkip,
-}: {
-  models: string[];
-  onSkip: () => void;
-}) {
+function StuckBox({ models, onSkip }: { models: string[]; onSkip: () => void }) {
   return (
     <div
       className="mb-1 flex flex-col gap-1 rounded-xl border-2 border-[#e0a25a] bg-[#fff4e0] p-2"
@@ -529,6 +525,7 @@ function ChatPane({
   sent,
   replyShown,
   followShown,
+  back,
   children,
 }: {
   task: ShitsumonTask;
@@ -539,11 +536,19 @@ function ChatPane({
   replyShown?: boolean;
   /** 上級: 先輩の 聞き返しを 出したか（質問の step の 間だけ 使う）。 */
   followShown?: boolean;
+  /** 足りない 情報が ある とき、先輩が 1つ 聞く 文（まだ 送り直して いない 間だけ）。 */
+  back?: readonly string[] | null;
   children?: React.ReactNode;
 }) {
   const question = useShitsumon((s) => s.question);
   const follow = useShitsumon((s) => s.follow);
+  const written = useShitsumon((s) => s.reply);
   const thanks = useShitsumon((s) => s.thanks);
+  const reply = spliceReply(
+    task.ask.reply,
+    `shitsumon:${task.id}:ask`,
+    written?.id === task.id ? written.lines : null,
+  );
   const adv = Boolean(task.ask.free);
   const showFollow = adv && follow !== null && (upto !== "ask" || Boolean(followShown));
   const typingAsk = adv
@@ -559,7 +564,16 @@ function ChatPane({
   useEffect(() => {
     const el = box.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [showQuestion, showReply, showThanks, showThanksReply, upto, showFollow, follow?.answer]);
+  }, [
+    showQuestion,
+    showReply,
+    showThanks,
+    showThanksReply,
+    upto,
+    showFollow,
+    follow?.answer,
+    back,
+  ]);
   return (
     <section className="flex min-h-0 flex-col bg-[#fffdf7]" data-testid="shitsumon-chat">
       <header className="flex items-center gap-2 border-b-2 border-[#efe2c6] bg-[#fff9ec] px-4 py-2">
@@ -580,6 +594,13 @@ function ChatPane({
             <ChatLine key={i} text={l} />
           ))}
         </Msg>
+        {back && back.length > 0 && (
+          <Msg who="hendy" name={hendy} time={task.ask.time} testId="shitsumon-back">
+            {back.map((l, i) => (
+              <ChatLine key={i} text={l} />
+            ))}
+          </Msg>
+        )}
         {showQuestion && question && (
           <Msg who="me" name={nickname} time={task.ask.time} testId="shitsumon-sent">
             <QuestionBody task={task} texts={question} />
@@ -604,7 +625,7 @@ function ChatPane({
         )}
         {showReply && (
           <Msg who="hendy" name={hendy} time={task.ask.time} testId="shitsumon-reply">
-            {task.ask.reply.map((l, i) => (
+            {reply.map((l, i) => (
               <ChatLine key={i} text={l} />
             ))}
           </Msg>
@@ -636,6 +657,62 @@ function ChatPane({
 
 // ── 書く（質問・お礼） ──
 
+/** 先輩が 返事を 書く 間（ミリ秒）。 */
+const TYPING_MS = 1100;
+
+/** 画面が 閉じたか（返事を 待って いる 間に 閉じた とき、何も しない）。 */
+function useAlive() {
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  return alive;
+}
+
+/** 合格した 質問に 合わせた 先輩の 返事を 書いて、つぎの 画面でも 使えるように 残す（§14）。 */
+async function writeAskReply(task: ShitsumonTask, texts: Record<string, string>) {
+  const res = await writeReply(useSettings.getState().geminiKey, `shitsumon:${task.id}:ask`, {
+    texts,
+  });
+  useShitsumon.setState({ reply: { id: task.id, lines: res.lines } });
+}
+
+/** 聞き返す 欄（大事な 順。声を かける・お願いは 直す ことの 文だけ）。 */
+const ASK_BACK_FIELDS = ["error", "tameshita", "shitai"] as const;
+
+/** 足りない 情報（エラーの 文・試した こと など）を、先輩が 1つ 聞く（§14）。合格・不合格は 変えない。 */
+function useAskBack(task: ShitsumonTask) {
+  const [back, setBack] = useState<string[] | null>(null);
+  const turn = useRef(0);
+  const alive = useAlive();
+  const clearBack = () => {
+    turn.current += 1;
+    setBack(null);
+  };
+  const askBack = async (res: ShitsumonJudgeResult, texts: Record<string, string>) => {
+    // ていねいさだけの ✕は 聞き返さない（直す ことの 文で 分かる）
+    const miss = ASK_BACK_FIELDS.find((id) => {
+      const item = res.items[id];
+      return item?.status === "missing" && !item.impolite;
+    });
+    if (!miss) return;
+    const mine = turn.current;
+    const written = await writeReply(
+      useSettings.getState().geminiKey,
+      `shitsumon:${task.id}:back`,
+      {
+        texts,
+        miss,
+      },
+    );
+    if (alive.current && turn.current === mine) setBack(written.lines);
+  };
+  return { back, askBack, clearBack };
+}
+
 type WritePhase = "write" | "checking" | "checked" | "passed";
 
 function WriteStep({
@@ -657,8 +734,10 @@ function WriteStep({
   const [copied, setCopied] = useState("");
   const [fails, setFails] = useState(0);
   const timer = useRef<number | undefined>(undefined);
+  const alive = useAlive();
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const lines = termBefore(task, step);
+  const { back, askBack, clearBack } = useAskBack(task);
 
   /** 3回 ✕の ときの お手本（欄ごと）。エラーの 欄は、貼る エラーを 足す。 */
   const modelTexts = (): Record<string, string> =>
@@ -672,13 +751,14 @@ function WriteStep({
     );
   const skip = () => {
     const m = modelTexts();
-    if (step === "ask") useShitsumon.setState({ question: m });
+    if (step === "ask") useShitsumon.setState({ question: m, reply: null });
     else useShitsumon.setState({ thanks: m[task.thanks.id] ?? "" });
     onDone();
   };
 
   const check = async () => {
     setPhase("checking");
+    clearBack();
     // お礼の ときは、先輩の 返事の とおりに して 直った ことを 足して わたす（AI だけが 読む 英語）
     const context = step === "ask" ? task.ask.context : thanksContext(task);
     const res = await judgeShitsumon(useSettings.getState().geminiKey, context, fields, texts);
@@ -696,16 +776,23 @@ function WriteStep({
       });
     }
     if (res.passed) {
-      if (step === "ask") useShitsumon.setState({ question: texts });
+      if (step === "ask") useShitsumon.setState({ question: texts, reply: null });
       else useShitsumon.setState({ thanks: texts[task.thanks.id] ?? "" });
       setPhase("passed");
       playSfx("ok");
-      // 先輩が「入力中…」の あと 返事を する
-      timer.current = window.setTimeout(() => setReplyShown(true), 1100);
+      // 先輩が「入力中…」の あと、質問に 合わせて 返事を する
+      const from = Date.now();
+      if (step === "ask") await writeAskReply(task, texts);
+      if (!alive.current) return;
+      timer.current = window.setTimeout(
+        () => setReplyShown(true),
+        Math.max(0, TYPING_MS - (Date.now() - from)),
+      );
     } else {
       setPhase("checked");
       setFails((n) => n + 1);
       playSfx("ng");
+      if (step === "ask") void askBack(res, texts);
     }
   };
 
@@ -835,7 +922,13 @@ function WriteStep({
         )}
       </div>
 
-      <ChatPane task={task} upto={step} sent={phase === "passed"} replyShown={replyShown}>
+      <ChatPane
+        task={task}
+        upto={step}
+        sent={phase === "passed"}
+        replyShown={replyShown}
+        back={back}
+      >
         {phase !== "passed" && (
           <div
             className="max-h-[62%] shrink-0 overflow-y-auto border-t-2 border-[#efe2c6] bg-white px-3 py-2"
@@ -935,9 +1028,12 @@ function FreeAskStep({ task, onDone }: { task: ShitsumonTask; onDone: () => void
   const lines = termBefore(task, "ask");
   const follow = useShitsumon((s) => s.follow);
   const followItem = useRef<ShitsumonFollow | null>(null);
+  const alive = useAlive();
+  const { back, askBack, clearBack } = useAskBack(task);
 
   const sendQuestion = async () => {
     setPhase("checking");
+    clearBack();
     const res = await judgeShitsumon(
       useSettings.getState().geminiKey,
       task.ask.context,
@@ -962,12 +1058,17 @@ function FreeAskStep({ task, onDone }: { task: ShitsumonTask; onDone: () => void
       setPhase("write");
       setFails((n) => n + 1);
       playSfx("ng");
+      void askBack(res, { free: text });
       return;
     }
     // いちばん 弱い 部分を 先輩が 聞き返す
     const f = pickFollow(res, text, free);
     followItem.current = f;
-    useShitsumon.setState({ question: { free: text }, follow: { ask: f.ask, answer: null } });
+    useShitsumon.setState({
+      question: { free: text },
+      follow: { ask: f.ask, answer: null },
+      reply: null,
+    });
     setVerdict({ ok: true, fix: null, source: res.source });
     setPhase("sent");
     playSfx("ok");
@@ -1011,7 +1112,10 @@ function FreeAskStep({ task, onDone }: { task: ShitsumonTask; onDone: () => void
     setVerdict({ ok: true, fix: null, source: res.source });
     setPhase("done");
     playSfx("ok");
-    later(() => setReplyShown(true), 1100);
+    const from = Date.now();
+    await writeAskReply(task, { question: text, follow: answer });
+    if (!alive.current) return;
+    later(() => setReplyShown(true), Math.max(0, TYPING_MS - (Date.now() - from)));
   };
 
   /** 3回 ✕の ときの お手本（エラーの 文は、貼る エラーを 足す）。 */
@@ -1020,7 +1124,7 @@ function FreeAskStep({ task, onDone }: { task: ShitsumonTask; onDone: () => void
     `${t("shitsumon.errorModelLead")}\n${lastError(lines)}`,
   );
   const skip = () => {
-    useShitsumon.setState({ question: { free: modelText }, follow: null });
+    useShitsumon.setState({ question: { free: modelText }, follow: null, reply: null });
     onDone();
   };
 
@@ -1126,6 +1230,7 @@ function FreeAskStep({ task, onDone }: { task: ShitsumonTask; onDone: () => void
         sent={phase !== "write" && !(busy && !followShown)}
         replyShown={replyShown}
         followShown={followShown}
+        back={back}
       >
         {(writingQ || writingA) && (
           <div

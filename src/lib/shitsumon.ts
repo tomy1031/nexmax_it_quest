@@ -310,7 +310,9 @@ export const useShitsumon = create<{
   question: Record<string, string> | null;
   /** 上級: 先輩の 聞き返しと、学生の 答え（答える 前は answer が null）。 */
   follow: { ask: string; answer: string | null } | null;
+  /** 質問に 合わせた 先輩の 返事の 行（content/replies.json）。id は 課題（ちがう 課題の 返事を 出さない）。 */
+  reply: { id: string; lines: string[] } | null;
   thanks: string | null;
   /** いま ターミナルが どこまで 進んだか（3D の 画面に 出す）。 */
   screen: "idle" | "error1" | "error2" | "ready";
-}>(() => ({ question: null, follow: null, thanks: null, screen: "idle" }));
+}>(() => ({ question: null, follow: null, reply: null, thanks: null, screen: "idle" }));
