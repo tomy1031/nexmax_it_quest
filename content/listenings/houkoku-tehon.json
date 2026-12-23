@@ -1,0 +1,208 @@
+{
+  "$comment": "1文ずつ 聞いて 打つ 練習（docs/design/16_社長の話.md §11）。エレベーターの 前で 短く 言えなかった あと、ヘンディさんの 手本を 聞く（docs/design/24_レクチャーの時間.md §12-4）。文は 教材「報告の コツ」の 例と 同じ 話。すぐ あとで 順番の カードに 分けて、自分の 報告で 使う。",
+  "id": "houkoku-tehon",
+  "title": "短い 報告の 手本",
+  "focus": "ヘンディさんは、どんな 順番で 話しますか。",
+  "place": {
+    "stage": "kisha",
+    "week": 9,
+    "kind": "setsumei"
+  },
+  "participants": [
+    {
+      "id": "hendy",
+      "name": "ヘンディさん",
+      "voice": "Puck"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "hendy",
+      "text": "ログインの テストの 件です。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "テストは、無事に 終わりました。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "20個の テストを しました。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "バグは、1つも ありませんでした。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "確認を お願いします。"
+    }
+  ],
+  "keywords": [
+    "ログイン",
+    "テスト",
+    "件",
+    "無事",
+    "終わり",
+    "20個",
+    "しました",
+    "バグ",
+    "1つも",
+    "ありませんでした",
+    "確認",
+    "お願い"
+  ],
+  "preOpen": ["です", "ました"],
+  "sounds": [
+    ["20個", "にじゅっこ"],
+    ["1つも", "ひとつも"]
+  ],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "件",
+      "en": "matter; “about …”"
+    },
+    {
+      "word": "無事に",
+      "en": "safely, without any problem"
+    },
+    {
+      "word": "確認",
+      "en": "check"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "件",
+        "en": "about / regarding"
+      },
+      {
+        "word": "無事",
+        "en": "safely, without problems"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "ame",
+              "label": "雨の 話",
+              "icons": ["🌧️", "💬"]
+            },
+            {
+              "id": "login",
+              "label": "ログインの 話",
+              "icons": ["🔑", "🖥️", "💬"]
+            },
+            {
+              "id": "ohiru",
+              "label": "昼ごはんの 話",
+              "icons": ["🍱", "💬"]
+            }
+          ],
+          "answer": "login"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "owatta",
+              "label": "終わった",
+              "icons": ["🧪", "✅"]
+            },
+            {
+              "id": "mada",
+              "label": "まだ 終わって いない",
+              "icons": ["🧪", "⏳"]
+            },
+            {
+              "id": "wasureta",
+              "label": "忘れた",
+              "icons": ["🧪", "❓"]
+            }
+          ],
+          "answer": "owatta"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "niko",
+              "label": "2個",
+              "icons": ["🧪", "2️⃣"]
+            },
+            {
+              "id": "juko",
+              "label": "10個",
+              "icons": ["🧪", "🔟"]
+            },
+            {
+              "id": "nijukko",
+              "label": "20個",
+              "icons": ["🧪", "2️⃣", "0️⃣"]
+            }
+          ],
+          "answer": "nijukko"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "nai",
+              "label": "バグは 無い",
+              "icons": ["🐛", "🙅"]
+            },
+            {
+              "id": "takusan",
+              "label": "バグが たくさん ある",
+              "icons": ["🐛", "🐛", "🐛"]
+            },
+            {
+              "id": "hitotsu",
+              "label": "バグが 1つ ある",
+              "icons": ["🐛", "1️⃣"]
+            }
+          ],
+          "answer": "nai"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "kaeru",
+              "label": "家に 帰る",
+              "icons": ["🏠", "🚶"]
+            },
+            {
+              "id": "mite",
+              "label": "見て ほしい",
+              "icons": ["👀", "📄", "🙏"]
+            },
+            {
+              "id": "yasumu",
+              "label": "休みたい",
+              "icons": ["🛌", "🙏"]
+            }
+          ],
+          "answer": "mite"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "kiku-houkoku-tehon",
+    "title": "短い 報告の 順番",
+    "text": "① 何の 話（件） ② 結論 ③ 事実（数） ④ お願い。"
+  }
+}

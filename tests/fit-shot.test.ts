@@ -22,4 +22,15 @@ describe("板の アップを 画面の 形に 合わせる", () => {
     expect(seen).toBeGreaterThan(2.7);
     expect(s.look[1]).toBeLessThan(1.5);
   });
+
+  it("tall が ある アップは、たてに 長い 画面でだけ そのカメラに かわる", () => {
+    const shot: Shot = {
+      pos: [0, 1, 2],
+      look: [0, 1, 0],
+      fov: 50,
+      tall: { pos: [0, 1.5, 3], look: [0, 0.8, 0], fov: 66 },
+    };
+    expect(fitShot(shot, 16 / 9)).toBe(shot);
+    expect(fitShot(shot, 390 / 844)).toMatchObject({ pos: [0, 1.5, 3], fov: 66 });
+  });
 });

@@ -118,6 +118,19 @@
           "text": "「受託開発チーム」です。"
         },
         {
+          "t": "focus",
+          "target": "shigoto-map"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今の 仕事の 札が、動きましたね。"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
           "t": "tip",
           "id": "jutaku-kaihatsu"
         },
@@ -158,16 +171,46 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "朝礼では、昨日と 今日の 仕事を 話します。"
+          "text": "次は、昨日と 今日の 仕事の 話です。"
         },
         {
           "t": "say",
           "who": "hendy",
-          "text": "%nickname%さんも、NMChatに 書いて みましょう。"
+          "text": "わたしと りささんが 先に 話します。"
         },
         {
-          "t": "tip",
-          "id": "chorei-standup"
+          "t": "focus",
+          "target": "listen-chorei-houkoku"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "chorei-houkoku"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "会議の 部屋は、わたしが さがします。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "ありがとう ございます！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "困った ことを 言うと、助けて もらえます。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "次は、%nickname%さんの 番です。"
         },
         {
           "t": "panel",
@@ -492,7 +535,7 @@
           "t": "memo-add",
           "id": "aoba-site",
           "title": "Aobaの サイトで 分かった こと",
-          "text": "抹茶の カフェ。日本に 3つの 店。新しい 店は プノンペン。給料は サイトに 無い → 山本社長に 聞く。"
+          "text": "抹茶の カフェ。日本に 3つの 店。新しい 店は プノンペン。抹茶は 緑の こなの お茶。茶道は お客さまを 大切に する。給料は サイトに 無い → 山本社長に 聞く。"
         },
         {
           "t": "say",

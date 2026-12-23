@@ -1,0 +1,66 @@
+{
+  "$comment": "会社の かべの「仕事の 地図」（docs/design/24_レクチャーの時間.md §12-2）。types = 3つの タイプ（事実は 教材 content/library/articles/kaisha_shugyo_keitai.json と 同じ）。stages = その ステージの 時、「今の 仕事」の 札が どの タイプに 付くか（ここ 1か所で 決める。書いて いない ステージでは 地図を 出さない）。",
+  "title": "仕事の 地図",
+  "now": "今の 仕事",
+  "types": [
+    {
+      "id": "ses",
+      "icon": "🏢 → 🏬",
+      "name": "SES",
+      "text": "お客さまの 会社で 働く",
+      "color": "#2f6aa3"
+    },
+    {
+      "id": "jutaku",
+      "icon": "🙋 → 🏢",
+      "name": "受託開発",
+      "text": "たのまれた 物を 作る",
+      "color": "#2f7d5b"
+    },
+    {
+      "id": "jisha",
+      "icon": "🏢 💡",
+      "name": "自社開発",
+      "text": "自分の 会社の 物を 作る",
+      "color": "#b0452e"
+    }
+  ],
+  "stages": [
+    {
+      "type": "ses",
+      "stages": ["skillsheet", "kisha", "kyoto"]
+    },
+    {
+      "type": "jutaku",
+      "stages": [
+        "stage3",
+        "stage3-adv",
+        "aoba-seiri",
+        "aoba-miseru",
+        "mail",
+        "toritsugi",
+        "denwa",
+        "denwa-adv",
+        "sekkei",
+        "review",
+        "test",
+        "shogai",
+        "yukyu",
+        "keihi",
+        "kenshin",
+        "kyuryo",
+        "kobe",
+        "nara",
+        "taifu",
+        "youken",
+        "shucho",
+        "mitsumori",
+        "nenmatsu"
+      ]
+    },
+    {
+      "type": "jisha",
+      "stages": ["ido-shiru", "ido-kikaku", "ido-compe", "ido-release"]
+    }
+  ]
+}

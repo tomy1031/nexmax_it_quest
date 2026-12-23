@@ -89,6 +89,8 @@ export const speakerId = z.enum([
   /** お客さま（%client%）の 管理部の 森本さんと、上の 人の 沢田部長（架空。docs/design/19_案件の構成.md §18・§19）。 */
   "morimoto",
   "sawada",
+  /** ネオンモールの 原田部長（木村さんの 上の 人。架空。はじめての 日。docs/design/24_レクチャーの時間.md §12-3）。 */
+  "harada",
 ]);
 export type SpeakerId = z.infer<typeof speakerId>;
 
@@ -4204,6 +4206,30 @@ export const takiFile = z.object({
 });
 export type TakiData = z.infer<typeof takiFile>;
 
+/** 会社の かべの「仕事の 地図」（3つの タイプと、今の 仕事の 札。docs/design/24_レクチャーの時間.md §12-2）。 */
+export const shigotoTypeId = z.enum(["ses", "jutaku", "jisha"]);
+export type ShigotoTypeId = z.infer<typeof shigotoTypeId>;
+export const shigotoChizuFile = z.object({
+  $comment: z.string().optional(),
+  title: learnerText,
+  /** 「今の 仕事」の 札。 */
+  now: learnerText,
+  types: z
+    .array(
+      z.object({
+        id: shigotoTypeId,
+        icon: z.string().min(1),
+        name: learnerText,
+        text: learnerText,
+        color: z.string().regex(/^#[0-9a-f]{6}$/),
+      }),
+    )
+    .length(3),
+  /** その ステージの 時、札が どの タイプに 付くか。 */
+  stages: z.array(z.object({ type: shigotoTypeId, stages: z.array(z.string()).min(1) })).min(1),
+});
+export type ShigotoChizu = z.infer<typeof shigotoChizuFile>;
+
 /* ------------------------------------------------------------------ *
  * 先輩が 貸して くれる まんが（content/manga-kashi.json。docs/design/24_レクチャーの時間.md §10）
  * まんがの 絵と セリフは content/library/manga/ の 物を そのまま 使う。ここには「どこを 読むか・どの コマを 書くか」だけを 書く。
@@ -5343,7 +5369,16 @@ export const marineStep = z.discriminatedUnion("kind", [
     kind: z.literal("sort"),
     ...marineBase,
     columns: z
-      .array(z.object({ id: z.string(), label: learnerText, icon: z.string(), color: z.string() }))
+      .array(
+        z.object({
+          id: z.string(),
+          label: learnerText,
+          icon: z.string(),
+          color: z.string(),
+          /** はじめは 出さない 列。ほかの 列に 置けない カードだけが 残った 時、button を 押すと 出る（docs/design/24 §12-7）。 */
+          later: z.object({ button: learnerText, ok: learnerText, early: learnerText }).optional(),
+        }),
+      )
       .min(2),
     cards: z
       .array(
@@ -5589,6 +5624,9 @@ export const marineFile = z.object({
     suru: z.array(learnerText).min(1),
     shinai: z.array(learnerText).min(1),
     kimari: z.array(learnerText).min(1),
+    /** 「決まり」の 欄の 中の「まもる こと」（いつも まもる 決まり。docs/design/24 §12-7）。 */
+    mamoruLabel: learnerText,
+    mamoru: z.array(learnerText).min(1),
     /** お客さまの 返事の あとに 足す 行（mitsumori 章2）。 */
     hani: z.object({
       shinai: z.array(learnerText),

@@ -445,13 +445,13 @@ function LinesRun({
           className="glass-rainbow pop text-ink flex h-[46vh] max-h-[340px] min-h-[300px] w-full max-w-5xl flex-col gap-2 rounded-[26px] px-5 py-3"
           data-testid="lines-finish"
         >
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Title file={file} />
-            <span className="text-xl font-extrabold text-[#157a4e]">
+            <span className="text-xl font-extrabold whitespace-nowrap text-[#157a4e]">
               <RubyText text={t("lines.finishTitle")} />
             </span>
           </div>
-          <div className="cream-box grid min-h-0 flex-1 grid-cols-2 gap-x-4 gap-y-0.5 overflow-y-auto rounded-2xl px-3 py-2 text-sm font-extrabold">
+          <div className="cream-box grid min-h-14 flex-1 grid-cols-1 gap-x-4 gap-y-0.5 overflow-y-auto rounded-2xl px-3 py-2 text-sm font-extrabold sm:grid-cols-2">
             {texts.map((text, i) => {
               const p = progress[i];
               const pct = linePercent(states[i]!);
@@ -483,7 +483,7 @@ function LinesRun({
             </span>
             <button
               type="button"
-              className="btn btn-primary ml-auto min-h-12 px-6 text-lg"
+              className="btn btn-primary ml-auto min-h-12 shrink-0 px-6 text-lg whitespace-nowrap"
               onClick={finish}
               data-testid="lines-finish-close"
             >

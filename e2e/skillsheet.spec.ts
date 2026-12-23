@@ -1,11 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { passWordPreview } from "./helpers";
+import { passListening, passWordPreview } from "./helpers";
 import { komaruResearch } from "./komaru-common";
 import { mkdirSync } from "node:fs";
 
 /**
  * SES「スキルシートと 面接」（docs/design/12_スキルシートと面接.md）を 最初から 最後まで 通す。
- * チケットに 返事を 書く（1回目は 足りない）→ 会議室A で りささんに あいさつ（声）→ SES の 図を 読む →
+ * チケットに 返事を 書く（1回目は 足りない）→「どうして」と 聞く → 仕事の 地図の 話を 聞いて 打つ → 会議室A で りささんに あいさつ（声）→ SES の 図を 読む →
  * 奥田さんの スキルシートの 見本を 読む → 自分の スキルシートを 書く（得意な こと・自己PR は 1回目に わざと 足りない 文）→
  * 面接の 練習（声。横に 自分の スキルシート）→ 遅刻を しない（モニターの 時計・声で 時間の 確認）→
  * 梅田の 本社（広場の 時計・看板の 階）→ 30階の 面接（いすの 前で 待つ・声・時間・質問）→
@@ -48,6 +48,9 @@ const NO_SHEET = [
 
 /** 声の 会話の 答え（__fakeLive が 聞きとった ことに する 文。順番に 使う）。 */
 const ANSWERS: Record<string, string[]> = {
+  // 1回目は「どうして」が 無い
+  "ses-doushite": ["分かりました。", "どうしてほかの会社へ行きますか。"],
+  "ses-dore": ["受託開発です。", "SESです。"],
   "ses-risa-greet": ["はじめまして。ソクです。よろしくお願いします。"],
   "mensetsu-renshu": [
     // 1回目は 名前を 言わない →「名前も 言いましょう」
@@ -73,7 +76,6 @@ const ANSWERS: Record<string, string[]> = {
 
 /** 正解の 選択肢（1回目は ほかの 選択肢を 選んで「不正解」を 見る）。 */
 const RIGHT: Record<string, string> = {
-  "SESでは、どこで 働きますか。": "お客さまの 会社",
   "奥田さんは、Javaが できますか。": "勉強して います",
   "明日、何時に ビルの 前へ 行きますか。": "9時45分",
   "看板を 見て ください。面接は 何階ですか。": "30階",
@@ -141,11 +143,20 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
       if (panels.at(-1) !== key) panels.push(key);
       await page.waitForTimeout(500);
 
+      if (p.panel.id === "listening-lines") {
+        // かべの 仕事の 地図の 前で、ヘンディさんの 話を 聞いて 打つ
+        await passListening(page, p.panel.mode!);
+        await page.waitForTimeout(300);
+        continue;
+      }
       if (p.panel.id === "certificate") {
         await expect(page.getByTestId("certificate")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/skillsheet-zz-certificate.png` });
         expect(panels).toEqual([
           "tickets:ses-hanashi",
+          "talk:ses-doushite",
+          "listening-lines:ses-shigoto",
+          "talk:ses-dore",
           "talk:ses-risa-greet",
           "skillsheet:example",
           "skillsheet:write",
@@ -165,12 +176,14 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
           "certificate:",
         ]);
         expect(tips).toEqual(["skillsheet-honest", "jikan-mamoru"]);
-        expect(choices).toBe(6);
+        expect(choices).toBe(5);
         expect(p.todos.map((x) => [x.id, x.done])).toEqual([
           ["skillsheet", true],
           ["suit", true],
         ]);
-        expect.soft(p.memos.map((m) => m.id)).toEqual(["skillsheet", "mensetsu"]);
+        expect
+          .soft(p.memos.map((m) => m.id))
+          .toEqual(["kiku-ses-shigoto", "skillsheet", "mensetsu"]);
         // 書いた スキルシートは 端末に 残る（DB には 送らない）
         const saved = await page.evaluate(() =>
           JSON.parse(localStorage.getItem("nexmax-it-quest:skillsheet") ?? "{}"),
@@ -448,7 +461,8 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
       }
       // 見せる 物（V1〜V12）を 写真に 残す
       for (const [mark, name] of [
-        ["お客さまの 会社で 働きます", "v1-ses"],
+        ["3つ 全部 します", "chizu"],
+        ["札を はりました", "chizu-fuda"],
         ["先輩と 行きます", "v1-two"],
         ["あの 大きい モール", "v2-neon"],
         ["紹介の 紙です", "v4-paper"],

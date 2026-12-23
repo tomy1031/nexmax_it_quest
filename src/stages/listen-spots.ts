@@ -88,6 +88,21 @@ export const LISTEN_SPOTS: Record<string, ListenSpot> = {
     board: { ...BOARD, x: 0.2 },
     face: { image: "img/people/matsui-3d.webp" },
   },
+  // 会社の かべの 仕事の 地図の 前に 立つ ヘンディさん（shigoto-parts.tsx の HENDY_AT）
+  "ses-shigoto": { base: "shigoto-hendy", up: 0.35, left: 0.5, board: BOARD },
+  "houkoku-tehon": {
+    base: { pos: [-0.35, 1.45, 0.3], look: [1.05, 0.95, -1.55], fov: 48 },
+    up: 0.5,
+    left: 0.45,
+    board: { ...BOARD, d: 0.8 },
+  },
+  // となりに ならぶ ヘンディさんと りささん（shigoto-parts.tsx の CHOREI_HOUKOKU_RISA）
+  "chorei-houkoku": {
+    base: { pos: [-1.5, 1.55, 4.5], look: [-2.15, 0.95, 1.7], fov: 46 },
+    up: 0.35,
+    left: 0.5,
+    board: BOARD,
+  },
   // 会議室の スクリーンに 出る（カメラも もとの アップの まま）
   "mg-shigoto": { base: "board" },
   "mg-henji": { base: "board" },

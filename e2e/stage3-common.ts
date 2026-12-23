@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { enterPlanetArea, micReady, passWordPreview, tapMic } from "./helpers";
+import { enterPlanetArea, micReady, passListening, passWordPreview, tapMic } from "./helpers";
 import { enterTakiCode } from "./taki-common";
 import { mkdirSync, readFileSync } from "node:fs";
 // ことばの データ（テストは リポジトリの 一番上で 動く）
@@ -481,6 +481,17 @@ export async function runStage3(
             page.locator('[data-testid="research-verdict"][data-ok="true"]'),
           ).toHaveCount(0, { timeout: 8000 });
           await expect(page.getByTestId("research-memo-q-new")).toBeVisible();
+          // 抹茶の 話（docs/design/24 §12-6）
+          await page.getByTestId("research-page-matcha").click();
+          await page.waitForTimeout(300);
+          await page.screenshot({ path: `${SHOTS}/stage3-research-03-matcha.png` });
+          for (const id of ["kona", "sado"]) {
+            await page.getByTestId(`research-block-${id}`).click();
+            await expect(
+              page.locator('[data-testid="research-verdict"][data-ok="true"]'),
+            ).toHaveCount(0, { timeout: 8000 });
+          }
+          await expect(page.getByTestId("research-memo-q-sado")).toBeVisible();
           // 給料は サイトに 書いて いない → ミーティングで 聞く
           await page.getByTestId("research-none").click();
           await expect(page.getByTestId("research-done")).toBeVisible();
@@ -494,6 +505,10 @@ export async function runStage3(
           await page.waitForTimeout(300);
           await page.screenshot({ path: `${SHOTS}/s2-panel-team-picked.png` });
           await page.getByTestId("team-done").click();
+          break;
+        case "listening-lines":
+          // 朝礼の 先輩 2人の 報告（docs/design/24 §12-5）
+          await passListening(page, p.panel.mode!);
           break;
         case "listening": {
           // ヘンディさんと 山本社長の 話（content/listenings/aoba-kickoff.json）。声は にせ

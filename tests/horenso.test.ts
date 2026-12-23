@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import stageJson from "@content/stages/horenso.json";
 import ui from "@content/ui.json";
 import type { MineEntry } from "@/lib/answers";
-import { HORENSO, judgeKotoba, pastItemIds, pickPast } from "@/lib/horenso";
+import { fudaCards, HORENSO, judgeKotoba, pastItemIds, pickPast } from "@/lib/horenso";
 
 /** 3つの 伝え方（docs/design/19_案件の構成.md §5）。 */
 
@@ -146,6 +146,24 @@ describe("最初の 1文の 判定の 点検（A052・A053）", () => {
     expect(j("電車が おくれます。", "densha")).toEqual(["name", "call"]);
     expect(j("ヘンディさん、バグの 相談です。", "naoshita")).toEqual(["name"]);
     expect(j("みなさん、会議の 連絡だ", "heya")).toEqual(["polite"]);
+  });
+});
+
+describe("おわりの 1枚（自分の 文に 名前が 付く。docs/design/24 §12-1）", () => {
+  it("名前ごとに 2枚。前に 書いた 自分の 文と、今日 書いた 文を 出す", () => {
+    const past = pickPast(HORENSO.cards, { "report:delay:text": mine("10分 おくれます。") });
+    const got = fudaCards(past, { heya: "みなさん、会議の 連絡です。" });
+    expect(got.map((c) => c.box)).toEqual(["hokoku", "hokoku", "renraku", "renraku", "sodan"]);
+    const renraku = got.filter((c) => c.box === "renraku");
+    expect(renraku.map((c) => [c.id, c.mine, c.week])).toEqual([
+      ["ame", true, 4],
+      ["heya", true, null],
+    ]);
+  });
+  it("何も 書いて いない 人も、3つの 名前が 出る（見本の 文）", () => {
+    const got = fudaCards(pickPast(HORENSO.cards, {}), {});
+    expect(new Set(got.map((c) => c.box)).size).toBe(3);
+    expect(got.every((c) => !c.mine)).toBe(true);
   });
 });
 

@@ -65,12 +65,20 @@ import { IraiParts } from "@/stages/stage2/irai-parts";
 import { IRAI_SHOTS } from "@/stages/stage2/irai-shots";
 import { TicketParts } from "@/stages/stage2/ticket-parts";
 import { TICKET_SHOTS } from "@/stages/stage2/ticket-shots";
-import { KeihiParts } from "@/stages/stage2/keihi-parts";
+import {
+  CHOREI_HOUKOKU_RISA,
+  HendyAtShigotoMap,
+  SHIGOTO_SHOTS,
+  ShigotoWallMap,
+  useHendyAtShigotoMap,
+  useShigotoMapView,
+} from "@/stages/stage2/shigoto-parts";
+import { DeskRisa, KeihiParts } from "@/stages/stage2/keihi-parts";
 import { OfficeManga } from "@/stages/stage2/manga-parts";
 import { MANGA_SHOTS } from "@/stages/stage2/manga-shots";
 import { KEIHI_SHOTS } from "@/stages/stage2/keihi-shots";
 import { KenshinOfficeParts } from "@/stages/stage2/kenshin-parts";
-import { KishaOfficeParts } from "@/stages/stage2/kisha-office-parts";
+import { KISHA_SHOTS, KishaOfficeParts } from "@/stages/stage2/kisha-office-parts";
 import { officeDay } from "@/stages/stage2/office-day";
 import {
   GreySky,
@@ -468,6 +476,10 @@ export function OfficeFloorScene() {
       ...YUKYU_SHOTS,
       // かべの 滝の 地図
       ...TAKI_OFFICE_SHOTS,
+      // かべの 仕事の 地図（SES・受託開発・自社開発）
+      ...SHIGOTO_SHOTS,
+      // 帰社日の はじめ（エレベーターの 前の 松井社長）
+      ...KISHA_SHOTS,
     },
     camera: { mode: "follow", distance: 3.8, height: 2.0 },
     bounds: { minX: -6.8, maxX: 6.8, minZ: -4.8, maxZ: 4.8, maxY: 3.1 },
@@ -506,8 +518,14 @@ export function OfficeFloorScene() {
   const toritsugi = stageId === "toritsugi";
   const toritsugiOut = useToritsugiScene((s) => s.hendyOut);
   const hendyAtMap = useHendyAtMap();
+  // 仕事の 地図の 前（skillsheet の はじめ）
+  const hendyAtShigoto = useHendyAtShigotoMap();
+  const shigotoView = useShigotoMapView();
+  // 帰社日: 社長と 話す 間も、前を 歩く 社員を 出さない
+  const shachoView = usePlay((s) => s.focus === "shacho-ev");
   const hendyAway =
     hendyAtMap ||
+    hendyAtShigoto ||
     (denwaStage && sectionId !== "s03-modoru" && sectionId !== "s04-orikaeshi") ||
     (toritsugi && toritsugiOut);
   // 地震の そなえ: ヘンディさんと 社員は bosai-parts.tsx が 出す（ゆれの 間は 机の 下）
@@ -783,7 +801,8 @@ export function OfficeFloorScene() {
       {!bosai && (
         <Suspense fallback={null}>
           <OfficeCrew crew={day.crew} />
-          {CREW[day.crew]!.stroll && <Strolling />}
+          {/* 仕事の 地図を 見る 間は、地図の 前を 歩かない */}
+          {CREW[day.crew]!.stroll && !shigotoView && !shachoView && <Strolling />}
           {/* ヘンディさんと 話して いる 社員（話し中の ときだけ 出る） */}
           {testerActive && hendyState === "talking" && (
             <group position={[HENDY_DESK[0] - 0.88, 0, 1.65]} rotation={[0, 1.35, 0]}>
@@ -1065,6 +1084,10 @@ export function OfficeFloorScene() {
       <MiseruKeepsake />
       <TakiWallMap />
       {hendyAtMap && <HendyAtMap />}
+      <ShigotoWallMap />
+      {hendyAtShigoto && <HendyAtShigotoMap />}
+      {/* 配属の 日の 朝礼: りささんも ヘンディさんの となりで 話す */}
+      {stageId === "stage3" && sectionId === "s01-haizoku" && <DeskRisa at={CHOREI_HOUKOKU_RISA} />}
       {stageId === "ido-release" && <ReleaseScreen />}
       {stageId === "sekkei" && <SekkeiScreen />}
       {marineBoard && <MarineScreen kind={marineBoard} />}

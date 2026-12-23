@@ -127,7 +127,11 @@ function drawYoken(ctx: Ctx, w: number, h: number, save: MarineSave) {
       "#3a64a0",
       (d.kinou[0]?.items ?? []).slice(0, 4).map((x) => t("marine.dot") + x),
     ],
-    [y.kimariLabel, "#7a4a9c", d.kimari.slice(0, 3).map((x) => t("marine.dot") + x)],
+    [
+      y.kimariLabel,
+      "#7a4a9c",
+      [...d.kimari, ...d.mamoru].slice(0, 4).map((x) => t("marine.dot") + x),
+    ],
   ];
   cells.forEach(([label, color, lines], i) => {
     const x = pad + (i % 2) * (cw + pad);

@@ -42,13 +42,32 @@ export async function sort(
   shot?: string,
 ) {
   await atStep(page, work, id);
-  const cards = stepsOf(work).find((x) => x.id === id)!.cards as { id: string; to: string[] }[];
+  const step = stepsOf(work).find((x) => x.id === id)!;
+  const cards = step.cards as { id: string; to: string[] }[];
+  // はじめは 出ない 列（置けない カードだけに なってから、ボタンで 出す）
+  const late = (step.columns as { id: string; later?: unknown }[])
+    .filter((c) => c.later)
+    .map((c) => c.id);
   if (shot) await page.screenshot({ path: `${shot}-1.png` });
   const put = async (card: string, col: string) => {
     await page.getByTestId(`marine-card-${card}`).click();
     await page.getByTestId(`marine-col-${col}`).click({ position: { x: 20, y: 16 } });
   };
-  for (const c of cards) await put(c.id, wrong[c.id] ?? c.to[0]!);
+  if (late.length > 0) {
+    for (const col of late) await expect(page.getByTestId(`marine-col-${col}`)).toHaveCount(0);
+    await page.getByTestId("marine-later").click();
+    await expect(verdict(page)).toHaveAttribute("data-ok", "false");
+    if (shot) await page.screenshot({ path: `${shot}-1b-early.png` });
+  }
+  const last = cards.filter((c) => c.to.some((x) => late.includes(x)));
+  for (const c of cards) if (!last.includes(c)) await put(c.id, wrong[c.id] ?? c.to[0]!);
+  if (late.length > 0) {
+    if (shot) await page.screenshot({ path: `${shot}-1c-nokori.png` });
+    await page.getByTestId("marine-later").click();
+    await expect(verdict(page)).toHaveAttribute("data-ok", "true");
+    if (shot) await page.screenshot({ path: `${shot}-1d-hako.png` });
+  }
+  for (const c of last) await put(c.id, wrong[c.id] ?? c.to[0]!);
   if (Object.keys(wrong).length > 0) {
     await page.getByTestId("marine-check").click();
     await expect(verdict(page)).toHaveAttribute("data-ok", "false");

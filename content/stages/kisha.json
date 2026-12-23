@@ -58,6 +58,75 @@
           "text": "ただいま 戻りました。"
         },
         {
+          "t": "fx",
+          "id": "shacho-come"
+        },
+        {
+          "t": "pause",
+          "ms": 2000
+        },
+        {
+          "t": "focus",
+          "target": "shacho-ev"
+        },
+        {
+          "t": "say",
+          "who": "matsui",
+          "text": "おかえりなさい。今から 出かけます。"
+        },
+        {
+          "t": "say",
+          "who": "matsui",
+          "text": "あと 1分で、エレベーターが 来ます。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "kisha-ev"
+        },
+        {
+          "t": "sfx",
+          "id": "chime"
+        },
+        {
+          "t": "fx",
+          "id": "shacho-ev-open"
+        },
+        {
+          "t": "pause",
+          "ms": 1200
+        },
+        {
+          "t": "say",
+          "who": "matsui",
+          "text": "あ、エレベーターが 来ました。"
+        },
+        {
+          "t": "say",
+          "who": "matsui",
+          "text": "つづきは、また 聞かせて ください。"
+        },
+        {
+          "t": "fx",
+          "id": "shacho-go"
+        },
+        {
+          "t": "pause",
+          "ms": 2600
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "shacho-gone"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "いちばん 大事な ことを、言えませんでした。"
+        },
+        {
           "t": "objective",
           "text": "ヘンディさんに あいさつしよう",
           "target": "hendy",
@@ -257,13 +326,40 @@
         },
         {
           "t": "say",
+          "who": "me",
+          "text": "さっき、社長に 短く 言えませんでした。"
+        },
+        {
+          "t": "say",
           "who": "hendy",
-          "text": "では、ネオンモールの 報告を お願いします。"
+          "text": "わたしの 手本を 聞いて ください。"
+        },
+        {
+          "t": "focus",
+          "target": "listen-houkoku-tehon"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "houkoku-tehon"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "panel",
+          "id": "marine",
+          "mode": "houkoku-junban"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "次は、ネオンモールの 報告です。"
         },
         {
           "t": "say",
           "who": "nexmax",
-          "text": "した こと・分かった こと・次に する こと を 書きます。",
+          "text": "同じ 順番で、短く 書きましょう。",
           "pose": "guide"
         },
         {
@@ -275,6 +371,11 @@
           "t": "say",
           "who": "hendy",
           "text": "よく できましたね。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "この 長さなら、エレベーターでも 言えます。"
         },
         {
           "t": "say",

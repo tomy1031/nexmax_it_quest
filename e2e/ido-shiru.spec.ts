@@ -24,6 +24,7 @@ type Play = {
   wordPreview: string[] | null;
   wordCheck: string[] | null;
   dream: unknown[] | null;
+  focus: string | null;
 };
 
 type StageJson = {
@@ -176,6 +177,7 @@ async function runStage(page: Page) {
   const verdicts: string[] = [];
   const wrongChoice = new Set<string>();
   let dreams = 0;
+  let chizu = 0;
   const deadline = Date.now() + 8 * 60 * 1000;
   while (Date.now() < deadline) {
     const p = await play(page);
@@ -208,7 +210,7 @@ async function runStage(page: Page) {
         await expect(page.getByTestId("certificate")).toBeVisible();
         await page.waitForTimeout(500);
         await page.screenshot({ path: `${SHOTS}/ido-shiru-zz-certificate.png` });
-        return { panels, tips, waits, verdicts, dreams };
+        return { panels, tips, waits, verdicts, dreams, chizu };
       }
       if (p.panel.id === "ido") await idoPanel(page, p.panel.mode ?? "start");
       else throw new Error(`知らない 画面: ${key}`);
@@ -257,6 +259,10 @@ async function runStage(page: Page) {
     if (p.verdict || p.line) {
       if (p.verdict && verdicts.at(-1) !== p.verdict.text) verdicts.push(p.verdict.text);
       const text = p.line?.text ?? "";
+      if (p.line && p.focus === "shigoto-map" && chizu++ === 0) {
+        await page.waitForTimeout(900);
+        await page.screenshot({ path: `${SHOTS}/ido-shiru-chizu.png` });
+      }
       if (text.includes("%")) await expect(page.getByTestId("dialogue")).not.toContainText("%");
       if (p.sectionId && !seen.has(`sec-${p.sectionId}`)) {
         seen.add(`sec-${p.sectionId}`);
@@ -311,7 +317,9 @@ test("自社開発：IDO を 知る を 最初から 最後まで 通す", async
   expect(r.waits).toEqual(["click:hendy", "click:ido-sign"]);
   expect(r.verdicts.filter((v) => v.startsWith("不正解")).length).toBe(3);
   expect(r.verdicts.filter((v) => v.startsWith("正解")).length).toBe(3);
-  expect(r.dreams).toBeGreaterThanOrEqual(2);
+  // 3つの 働き方は 会社の かべの「仕事の 地図」で 見せる（2つの セリフ）。絵は IDO の 使い方の 1つ
+  expect(r.chizu).toBeGreaterThanOrEqual(2);
+  expect(r.dreams).toBeGreaterThanOrEqual(1);
   const saved = await page.evaluate(() => localStorage.getItem("nexmax-it-quest:game") ?? "");
   expect(JSON.parse(saved).state.stages["ido-shiru"].cleared).toBe(true);
   expect(errors).toEqual([]);

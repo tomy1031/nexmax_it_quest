@@ -82,6 +82,16 @@ function tellsThought(text: string): boolean {
   );
 }
 
+/** 「今度の 仕事は、どの タイプですか。」: SESと 言えば よい。ほかの タイプだと 言って いる 文は もう 1回（docs/design/24 §12-2）。 */
+function saysSes(text: string): boolean {
+  const all = normalizeJa(text);
+  return (
+    /(?:ses|えすいえす)/.test(all) &&
+    !/(?:ses|えすいえす)(?:では|じゃ)(?:ない|ありません)/.test(all) &&
+    !/(?:受託|じゅたく|自社|じしゃ)(?:開発|かいはつ)?です/.test(all)
+  );
+}
+
 /** この 会話だけ 見る。undefined は、いつもの 見かたの まま。 */
 export function judgeKomaruReply(id: string, step: number, text: string): boolean | undefined {
   switch (id) {
@@ -98,6 +108,10 @@ export function judgeKomaruReply(id: string, step: number, text: string): boolea
       );
     case "compe-renshu-mou":
       return step === 0 ? tellsSource(text) : tellsThought(text);
+    case "ses-doushite":
+      return /(?:どうして(?!も)|なぜ|何故|なんで|何で|理由|りゆう)/.test(normalizeJa(text));
+    case "ses-dore":
+      return saysSes(text);
     default:
       return undefined;
   }
