@@ -115,7 +115,7 @@ describe("チケット（アプリの 中の イシューの 画面）", () => {
 
   it("ステージ3は、朝礼（声の 会話 chorei）→ イシューを 受ける → 下調べ → イシューを 閉じる の 順", () => {
     expect(talksJson.talks.some((x) => x.id === "chorei")).toBe(true);
-    const beats = stageFile.parse(stage3Json).sections[0]!.beats;
+    const beats = stageFile.parse(stage3Json).sections.flatMap((s) => s.beats);
     const at = (id: string, mode: string) =>
       beats.findIndex(
         (b) => b.t === "panel" && b.id === id && (b as { mode?: string }).mode === mode,

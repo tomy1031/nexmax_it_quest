@@ -43,6 +43,13 @@ import { DENWA_SHOTS } from "@/stages/stage2/denwa-shots";
 import { useToritsugiScene } from "@/stages/stage2/toritsugi-state";
 import { MailParts } from "@/stages/stage2/mail-parts";
 import { MAIL_SHOTS } from "@/stages/stage2/mail-shots";
+import {
+  HendyAtMap,
+  TAKI_ANCHORS,
+  TAKI_OFFICE_SHOTS,
+  TakiWallMap,
+  useHendyAtMap,
+} from "@/stages/stage2/taki-parts";
 import { MiseruKeepsake, MiseruWall } from "@/stages/stage2/miseru-office-parts";
 import { SEIRI_SHOTS, SeiriScreen } from "@/stages/stage2/seiri-parts";
 import { RELEASE_SHOTS, ReleaseScreen } from "@/stages/stage2/release-parts";
@@ -413,6 +420,8 @@ export function OfficeFloorScene() {
       ...KYURYO_ANCHORS,
       // 勤怠と 退勤（自分の 席）
       ...KINTAI_ANCHORS,
+      // 滝の 地図の 前（stage3 の s01-chizu）
+      ...TAKI_ANCHORS,
     },
     walk: WALK,
     blocks: BLOCKS,
@@ -453,6 +462,8 @@ export function OfficeFloorScene() {
       ...KINTAI_SHOTS,
       // 有給休暇（かべの 画面の 11月の 予定）
       ...YUKYU_SHOTS,
+      // かべの 滝の 地図
+      ...TAKI_OFFICE_SHOTS,
     },
     camera: { mode: "follow", distance: 3.8, height: 2.0 },
     bounds: { minX: -6.8, maxX: 6.8, minZ: -4.8, maxZ: 4.8, maxY: 3.1 },
@@ -490,7 +501,9 @@ export function OfficeFloorScene() {
   // 電話の 取り次ぎ（2日目の 朝）: お礼の あと、ヘンディさんは 下の コンビニへ（台本の fx で もどる）
   const toritsugi = stageId === "toritsugi";
   const toritsugiOut = useToritsugiScene((s) => s.hendyOut);
+  const hendyAtMap = useHendyAtMap();
   const hendyAway =
+    hendyAtMap ||
     (denwaStage && sectionId !== "s03-modoru" && sectionId !== "s04-orikaeshi") ||
     (toritsugi && toritsugiOut);
   // 地震の そなえ: ヘンディさんと 社員は bosai-parts.tsx が 出す（ゆれの 間は 机の 下）
@@ -1046,6 +1059,8 @@ export function OfficeFloorScene() {
       {stageId === "aoba-seiri" && <SeiriScreen />}
       {miseruWall && <MiseruWall />}
       <MiseruKeepsake />
+      <TakiWallMap />
+      {hendyAtMap && <HendyAtMap />}
       {stageId === "ido-release" && <ReleaseScreen />}
       {stageId === "sekkei" && <SekkeiScreen />}
       {marineBoard && <MarineScreen kind={marineBoard} />}

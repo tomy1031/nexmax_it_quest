@@ -4,6 +4,12 @@
  * 新しい 場面も 終えた ことに する（「まだ」や、クリアの 取り消しに 見えない ように）。
  */
 const SPLITS: Readonly<Record<string, { from: string; added: readonly string[]; next: string }>> = {
+  // 朝礼の あとに「ゲームの 世界」と「滝の 地図」を 足して、配属の 場面を 4つに 分けた（2026-12-23。docs/design/24_レクチャーの時間.md §3）
+  stage3: {
+    from: "s01-haizoku",
+    added: ["s01-taki", "s01-chizu", "s01-shirabe"],
+    next: "s02-team",
+  },
   stage1: { from: "s15-hall", added: ["s15-shacho", "s15-jiko"], next: "s16-jugyo" },
 };
 

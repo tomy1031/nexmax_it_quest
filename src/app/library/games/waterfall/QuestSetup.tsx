@@ -79,7 +79,7 @@ export function QuestSetup({
             <h2 className="text-sm tracking-widest text-[#ffd84a]">
               <RubyText text={t("library.quest.who")} />
             </h2>
-            <p className="qx-t mt-1 text-xs text-[#cfd5e6]">
+            <p className="qx-t mt-1 text-xs text-white">
               <RubyText text={t("library.quest.whoHint")} />
             </p>
 
@@ -90,7 +90,7 @@ export function QuestSetup({
                 <span className="min-w-0 flex-1 truncate text-sm">
                   {own?.name ?? t("library.quest.you")}
                 </span>
-                <span className="text-[11px] text-[#8d96b4]">{t("library.quest.you")}</span>
+                <span className="text-[11px] text-white">{t("library.quest.you")}</span>
               </li>
               {slots.map((value, index) => {
                 const taken = new Set(slots.filter((id, i) => id && i !== index) as string[]);
@@ -124,7 +124,7 @@ export function QuestSetup({
             </ul>
 
             {!loading && roster.length === 0 ? (
-              <p className="qx-t mt-3 text-xs leading-relaxed text-[#cfd5e6]">
+              <p className="qx-t mt-3 text-xs leading-relaxed text-white">
                 <RubyText text={t("library.quest.alone")} />
               </p>
             ) : null}
@@ -138,7 +138,7 @@ export function QuestSetup({
             >
               <RubyText text={t("library.quest.start")} />
             </QuestButton>
-            <p className="mt-2 text-center text-[10px] text-[#8d96b4]">{title}</p>
+            <p className="mt-2 text-center text-[10px] text-white">{title}</p>
           </QuestWindow>
         </div>
       </section>

@@ -65,7 +65,7 @@ export function QuestResult({
       >
         <ul className="qx-stats">
           <li>
-            <span className="flex items-center gap-2 text-[#8d96b4]">
+            <span className="flex items-center gap-2 text-white">
               <img className="qx-px" src={questIcon("coin")} alt="" />
               <RubyText text={t("library.quest.result.balance")} />
             </span>
@@ -75,7 +75,7 @@ export function QuestResult({
           </li>
           {cleared && state.relief > 0 ? (
             <li>
-              <span className="flex items-center gap-2 text-[#8d96b4]">
+              <span className="flex items-center gap-2 text-white">
                 <img className="qx-px" src={questIcon("coin")} alt="" />
                 <RubyText text={t("library.quest.result.relief")} />
               </span>
@@ -101,14 +101,14 @@ export function QuestResult({
             </li>
           ) : null}
           <li>
-            <span className="flex items-center gap-2 text-[#8d96b4]">
+            <span className="flex items-center gap-2 text-white">
               <img className="qx-px" src={questIcon("star")} alt="" />
               <RubyText text={t("library.quest.result.exp")} />
             </span>
             <span className="text-[#8ccdff]">{state.teamExp}</span>
           </li>
           <li>
-            <span className="flex items-center gap-2 text-[#8d96b4]">
+            <span className="flex items-center gap-2 text-white">
               <img className="qx-px" src={questIcon("bug")} alt="" />
               {t("library.quest.bugs")}
             </span>
@@ -125,7 +125,7 @@ export function QuestResult({
                   <span className="truncate">{player.name}</span>
                   <span className="whitespace-nowrap text-[#ffd84a]">Lv{player.level}</span>
                 </span>
-                <span className="flex justify-between text-[11px] text-[#8d96b4]">
+                <span className="flex justify-between text-[11px] text-white">
                   <span>
                     HP <span className="text-[#74e886]">{player.hp}</span>
                   </span>

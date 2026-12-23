@@ -17,9 +17,12 @@ type PanelBeat = Extract<Beat, { t: "panel" }>;
 const panels: PanelBeat[] = beats.filter((b): b is PanelBeat => b.t === "panel");
 
 describe("ステージ3の 台本", () => {
-  it("4つの 章と 場面（配属・準備・聞く・質問）", () => {
+  it("4つの 章と 場面（配属・ゲームの 世界・滝の 地図・準備・聞く・質問）", () => {
     expect(stage.sections.map((s) => s.id)).toEqual([
       "s01-haizoku",
+      "s01-taki",
+      "s01-chizu",
+      "s01-shirabe",
       "s02-team",
       "s03-listen",
       "s04-question",
