@@ -140,12 +140,13 @@ function Visitor({
   );
   if (phase === "seated")
     return (
-      <group position={seat.pos}>
+      // key を 分けないと、歩いた ときの 向き（rotation）が 残って、すわった あと 横を 向く
+      <group key="seated" position={seat.pos}>
         <group rotation={[0, seat.yaw, 0]}>{body(talking ? "talking" : "idle", true)}</group>
       </group>
     );
   return (
-    <group ref={ref} position={DOOR}>
+    <group key="walking" ref={ref} position={DOOR}>
       {body(phase === "walk" ? "walk" : talking ? "talking" : greet, false)}
     </group>
   );
@@ -206,8 +207,11 @@ function SheetPaper({ stamp }: { stamp: boolean }) {
   );
 }
 
-/** りささんの 前の「お客さま」の 札（V5）。白い 字（濃い 色の 地）。気づきやすい ように 大きめ（前の 1.5倍）。 */
-function RolePlate() {
+/**
+ * 役の 札（V5。りささんの 前の「お客さま」）。白い 字（濃い 色の 地）。気づきやすい ように 大きめ（前の 1.5倍）。
+ * ミーティングと 社内コンペの 練習でも 使う（「森本さん」「沢田部長」「社長」。docs/design/24 §11）。
+ */
+export function RolePlate({ text = t("ses.rolePlate") }: { text?: string }) {
   return (
     <group position={PLATE_POS} rotation={[0, Math.PI / 2, 0]}>
       <mesh position={[0, 0.105, 0]}>
@@ -219,11 +223,12 @@ function RolePlate() {
         height={0.18}
         ppm={700}
         position={[0, 0.105, 0.014]}
-        fontText={t("ses.rolePlate")}
+        deps={[text]}
+        fontText={text}
         draw={(ctx, w, h) => {
           ctx.fillStyle = "#3d5a8a";
           ctx.fillRect(0, 0, w, h);
-          drawRuby(ctx, t("ses.rolePlate"), w / 2, h * 0.82, {
+          drawRuby(ctx, text, w / 2, h * 0.82, {
             size: h * 0.42,
             color: "#ffffff",
             align: "center",

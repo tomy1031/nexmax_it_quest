@@ -1,13 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
 import { passListening, passWordPreview } from "./helpers";
+import { komaruSort, komaruTyped } from "./komaru-common";
 
 /**
  * 自社開発：物語と 売り方（docs/design/19_案件の構成.md §25）。
  * 1本目: ステージを 最初から 最後まで（キーが 無い 人の 道。物語の 判定は 決まりだけ）。
  *   現地調査で 選んだ 5つが 企画シートに 出る → 最初の 物語（「いつ」が 無い → ヒント 3段 → 直す）→ 残りの 物語
  *   → 無料の 1本 → 値段（選ぶと 買う 人の 数が 変わる）→ 読む 確認（わざと まちがえる）→ 店 → ごほうび（短すぎ → 直す）
- *   → 自分の スマホの 画面に 自分の 物語 → 修了証。
+ *   → 自分の スマホの 画面に 自分の 物語
+ *   → 金曜の 発表の 練習（どこで 調べたか 聞かれる → 2つに 分ける → もう 1回。docs/design/24 §11）→ 修了証。
  * 2本目: チームの モード（プノンペン）。ステージ選択の 札から 開く → スポットを 足して 書く → 保存 → 読み直す
  *   → ファイルに 書き出す → 端末を 空に して 読みこむ。
  */
@@ -263,6 +265,12 @@ async function runStage(page: Page) {
       }
       if (p.panel.id === "ido-plan") await planPanel(page, p.panel.mode ?? "story");
       else if (p.panel.id === "ido" && p.panel.mode === "mine") await minePanel(page);
+      else if (p.panel.id === "talk")
+        await komaruTyped(page, p.panel.mode!, (n) =>
+          page.screenshot({ path: `${SHOTS}/ido-kikaku-${n}.png` }),
+        );
+      else if (key === "marine:shirabeta")
+        await komaruSort(page, "shirabeta", `${SHOTS}/ido-kikaku-shirabeta`);
       else throw new Error(`知らない 画面: ${key}`);
       await page.waitForTimeout(300);
       continue;
@@ -347,6 +355,9 @@ test("自社開発：物語と 売り方 を 最初から 最後まで 通す（
     "ido-plan:shop",
     "ido-plan:reward",
     "ido:mine",
+    "talk:compe-renshu",
+    "marine:shirabeta",
+    "talk:compe-renshu-mou",
     "certificate:",
   ]);
   expect(r.waits).toEqual(["click:hendy"]);

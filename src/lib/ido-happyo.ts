@@ -1,6 +1,7 @@
 import type { IdoData, IdoPlace, IdoPlan } from "@/content/schema";
 import { FURIGANA } from "@/lib/furigana-index";
 import { withDefaultSpots, withStory } from "@/lib/ido-plan";
+import { tellsSource } from "@/lib/komaru-replies";
 import { looksJapanese, matchedGroups, normalizeJa, writtenGroups } from "@/lib/voice-check";
 import idoJson from "@content/ido.json";
 
@@ -202,11 +203,12 @@ function readingOf(word: string): string {
     .join("");
 }
 
-/** 松井社長の 質問 3つの 答え（だれが 買いますか・なぜ この 場所ですか・お客さんが 少ない 時は）。 */
+/** 松井社長の 質問 4つの 答え（だれが 買いますか・なぜ この 場所ですか・お客さんが 少ない 時は・どこで 調べましたか）。 */
 export function judgeShitsumon(step: number, text: string): boolean {
   if (!looksJapanese(text)) return false;
   const s = normalizeJa(text);
   if (/^(?:分かりません|わかりません|知りません|しりません)$/.test(s)) return false;
+  if (step === 3) return tellsSource(text);
   if (step === 0) return judgeWho(text) === null;
   if (step === 1) {
     const minus =

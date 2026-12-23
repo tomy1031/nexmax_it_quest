@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { MarineStep } from "@/content/schema";
 import { playSfx } from "@/lib/audio";
 import {
@@ -13,10 +13,12 @@ import {
   sortSummary,
   useMarine,
   useMarineLive,
+  withMine,
   type Placed,
 } from "@/lib/marine";
 import { logMarine } from "@/lib/marine-log";
 import { t } from "@/lib/t";
+import { useYoukenMemo } from "@/lib/youken";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { KikiMemo } from "@/ui/hud/KikiMemo";
@@ -76,7 +78,7 @@ export function MarinePanel({ mode, onDone }: { mode: string; onDone: () => void
         <span className="text-lg font-extrabold">
           <RubyText text={work.title} />
         </span>
-        <span className="ml-auto rounded-full bg-white/20 px-3 text-base font-extrabold">
+        <span className="ml-auto shrink-0 rounded-full bg-white/20 px-3 text-base font-extrabold whitespace-nowrap">
           {i + 1} / {work.steps.length}
         </span>
       </header>
@@ -195,7 +197,10 @@ function Quiz({ work, step, onNext }: P<"quiz">) {
 
 // ── カードを 列に 分ける ──
 
-function Sort({ work, step, onNext }: P<"sort">) {
+function Sort({ work, step: raw, onNext }: P<"sort">) {
+  // 準備で 書いた 自分の 質問の カード（だれに 聞くか）
+  const memo = useYoukenMemo((s) => s.shitsumon);
+  const step = useMemo(() => withMine(raw, memo), [raw, memo]);
   const key = `${work}:${step.id}`;
   const [placed, setPlaced] = useState<Placed>({});
   const [sel, setSel] = useState<string | null>(null);
@@ -203,6 +208,11 @@ function Sort({ work, step, onNext }: P<"sort">) {
   const [v, setV] = useState<MarineV | null>(null);
   const [fails, setFails] = useState(0);
   const [done, setDone] = useState(false);
+  // 画面が 小さい 時: 結果と「つぎへ」が 見える 所まで 動かす
+  const foot = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (v) foot.current?.scrollIntoView({ block: "nearest" });
+  }, [v]);
   // 3D の 板にも 同じ 様子を 出す
   useEffect(() => {
     useMarineLive.setState({ sort: { key, placed } });
@@ -324,6 +334,7 @@ function Sort({ work, step, onNext }: P<"sort">) {
             </>
           )}
         </MarineFoot>
+        <div ref={foot} aria-hidden />
       </Frame>
     </>
   );

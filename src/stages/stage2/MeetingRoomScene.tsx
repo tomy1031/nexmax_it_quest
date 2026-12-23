@@ -34,8 +34,13 @@ import { Interactable } from "@/three/Interactable";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
 import { LEFT_X, RIGHT_X, ROWS, SEATS, TABLE } from "@/stages/stage2/meeting-seats";
-import { SesBoard, SesMeetingParts, SesMonitor } from "@/stages/stage2/ses-meeting-parts";
-import { SES_SHOTS, useSesState } from "@/stages/stage2/ses-meeting-state";
+import {
+  RolePlate,
+  SesBoard,
+  SesMeetingParts,
+  SesMonitor,
+} from "@/stages/stage2/ses-meeting-parts";
+import { SES_SHOTS, useSesState, useYaku } from "@/stages/stage2/ses-meeting-state";
 import { HorensoBoard } from "@/stages/stage2/horenso-parts";
 import { HORENSO_SHOTS, useHorensoBoard } from "@/stages/stage2/horenso-state";
 import { MarineCards, MarineWhiteboard, useMarineBoard } from "@/stages/juta/MarineBoard";
@@ -225,6 +230,10 @@ export function MeetingRoomScene() {
   const jutaMeeting = usePlay((s) => s.stageId === "youken" && /^s05b?-/.test(s.sectionId));
   const mitsumori = usePlay((s) => s.stageId === "mitsumori");
   const marineBoard = useMarineBoard();
+  // 金曜の 練習（docs/design/24_レクチャーの時間.md §11）: 向かいの 席の 先輩が お客さま・社長の 役を する
+  const renshu = usePlay((s) => s.stageId === "youken" && s.sectionId === "s04b-renshu");
+  const kikaku = usePlay((s) => s.stageId === "ido-kikaku");
+  const yaku = useYaku();
   // アップの 間は 名前の 札を 出さない（手前の 人の 札が 大きく なって ホワイトボードを かくすため）
   const showTags = usePlay((s) => !s.focus);
   const line = usePlay((s) => s.line);
@@ -311,26 +320,28 @@ export function MeetingRoomScene() {
     [],
   );
 
-  const monitorTitle = compe
-    ? release
-      ? "release.monitorTitle"
-      : "compe.monitorTitle"
-    : juta
-      ? "marine.roomTitle"
-      : horenso
-        ? "horenso.monitorTitle"
-        : "s2.monitorTitle";
-  const monitorSub = compe
-    ? release
-      ? "release.monitorSub"
-      : "compe.monitorSub"
-    : juta
-      ? "marine.roomSub"
-      : horenso
-        ? "horenso.monitorSub"
-        : seiri
-          ? "seiri.monitor"
-          : "s2.monitorSub";
+  const monitorTitle =
+    compe || kikaku
+      ? release
+        ? "release.monitorTitle"
+        : "compe.monitorTitle"
+      : juta
+        ? "marine.roomTitle"
+        : horenso
+          ? "horenso.monitorTitle"
+          : "s2.monitorTitle";
+  const monitorSub =
+    compe || kikaku
+      ? release
+        ? "release.monitorSub"
+        : "compe.monitorSub"
+      : juta
+        ? "marine.roomSub"
+        : horenso
+          ? "horenso.monitorSub"
+          : seiri
+            ? "seiri.monitor"
+            : "s2.monitorSub";
   const yamamotoTalking =
     line?.who === "yamamoto" || talking === "yamamoto" || listenSpeaker === "yamamoto";
   const hendyTalking =
@@ -398,7 +409,7 @@ export function MeetingRoomScene() {
         <KishaBoard sortId="owari" />
       ) : compe ? (
         <CompeScreen />
-      ) : taki ? (
+      ) : taki || kikaku ? (
         <BlankBoard />
       ) : marineBoard ? (
         <MarineWhiteboard kind={marineBoard} />
@@ -422,7 +433,7 @@ export function MeetingRoomScene() {
             width={1.5}
             height={0.85}
             emissive
-            deps={[horenso, seiri, compe, release, juta]}
+            deps={[horenso, seiri, compe, kikaku, release, juta]}
             fontText={t(monitorTitle) + t(monitorSub)}
             draw={(ctx, w, h) => {
               const g = ctx.createLinearGradient(0, 0, w, h);
@@ -464,7 +475,7 @@ export function MeetingRoomScene() {
       <JpProp url="office/steel-bookcase" position={[3.8, 0, 1.7]} rotationY={-HALF} scale={0.85} />
       <group position={[3.25, 0, 2.85]} rotation={[0, -2.4, 0]}>
         <Prop url="office/flipchart" position={[0, 0, 0]} />
-        {!compe && <FlipchartSketch />}
+        {!compe && !kikaku && <FlipchartSketch />}
       </group>
 
       {/* 窓ぎわの 観葉植物と、戸の 横の コートかけ・かべの 絵 */}
@@ -475,8 +486,17 @@ export function MeetingRoomScene() {
       {/* いす（キャスターの 無い いす。入社式と 同じ） */}
       <JpMany url="office/meeting-chair" at={AT_CHAIR} />
 
-      {/* ヘンディさん（はじめから 席に いる） */}
-      <Seated seat={SEATS.hendy!} look={HENDY} talking={hendyTalking} clap={clap} />
+      {/* ヘンディさん（はじめから 席に いる。ミーティングの 練習では 向かいの 席で 森本さんの 役） */}
+      <Seated
+        seat={renshu ? SEATS.yamamoto! : SEATS.hendy!}
+        look={HENDY}
+        talking={hendyTalking}
+        clap={clap}
+      />
+
+      {/* 社内コンペの 練習: りささんが 社長の 役 */}
+      {kikaku && <Seated seat={SEATS.yamamoto!} look={RISA} talking={line?.who === "risa"} />}
+      {yaku && <RolePlate text={t(`yaku.${yaku}`)} />}
 
       {/* 社内コンペの 松井社長（山本社長の 席）と りささん */}
       {compe && (
@@ -513,7 +533,7 @@ export function MeetingRoomScene() {
           <Seated
             seat={{ pos: [LEFT_X, 0, ROWS[1]!], yaw: HALF }}
             look={SAWADA}
-            talking={line?.who === "sawada"}
+            talking={line?.who === "sawada" || talking === "sawada"}
             phase={0.6}
           />
         </>
@@ -532,7 +552,7 @@ export function MeetingRoomScene() {
 
       {/* 山本社長 */}
       {taki && <OldGameMachine />}
-      {entered && !taki && !miseru && !ses && !seiri && !horenso && !compe && !juta && (
+      {entered && !taki && !miseru && !ses && !seiri && !horenso && !compe && !kikaku && !juta && (
         <Interactable
           id="yamamoto"
           approach={[-0.9, 2.5]}
@@ -549,7 +569,7 @@ export function MeetingRoomScene() {
 
       {/* チームの 人（えらんだ 順。頭の 上に 名前） */}
       {ses && <SesMeetingParts state={sesState} />}
-      {(ses || compe || juta || miseru || taki ? [] : team).map((m, i) => {
+      {(ses || compe || kikaku || juta || miseru || taki ? [] : team).map((m, i) => {
         const seat = SEATS[`team${i + 1}`];
         if (!seat) return null;
         return (

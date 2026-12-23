@@ -142,6 +142,28 @@ export function judgeReply(m: MeetingFile, reply: string, ctx: { opened: string[
   return { result: "offTopic", deep };
 }
 
+/** となりの 人が 答える カード（by）の、つなぐ 言葉。だれが 言うか（who）を 付ける。docs/design/24 §11。 */
+export function replyLines(
+  m: MeetingFile,
+  j: Pick<Judgement, "result" | "cardId">,
+  q: string,
+  a: string,
+): { lines: { by: string; text: string }[]; praise: string | null } {
+  if (!a) return { lines: [], praise: null };
+  const by = j.cardId ? cardById(m, j.cardId)?.by : undefined;
+  const other = by ? m.others?.find((o) => o.id === by) : undefined;
+  if (!other || (j.result !== "new" && j.result !== "bonus" && j.result !== "known"))
+    return { lines: [{ by: m.client.id, text: a }], praise: null };
+  const called = other.call.some((k) => hit(norm(q), k));
+  return {
+    lines: [
+      ...(called ? [] : [{ by: m.client.id, text: other.handoff }]),
+      { by: other.id, text: a },
+    ],
+    praise: called ? other.praise : null,
+  };
+}
+
 /** お客さまの 決まった 返事（声の 言い方が 少し ちがっても、この 文が 正）。 */
 export function replyText(m: MeetingFile, j: Judgement): string {
   switch (j.result) {

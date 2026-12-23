@@ -26,6 +26,7 @@ import {
   memoText,
   minutesLeft,
   missedCards,
+  replyLines,
   replyText,
   slotsLeft,
   stars,
@@ -35,6 +36,7 @@ import {
   type TeamMeetingState,
   type TurnResult,
 } from "@/lib/meeting";
+import { speakJa, stopSpeak } from "@/lib/speak";
 import { useSettings } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { hasSpeechTranscript, requestsReplay } from "@/lib/talk-feedback";
@@ -72,6 +74,8 @@ type ErrKey = "noKey" | "noMic" | "key" | "model" | "network" | "closed";
 interface LogLine {
   who: "client" | "member" | "note";
   name?: string;
+  /** 答えた 人（となりの 人が 答えた 時。無ければ お客さまの 担当）。 */
+  by?: string;
   text: string;
   result?: TurnResult;
   /** ひとことの 絵（無ければ result の 絵）。 */
@@ -99,7 +103,8 @@ const RESULT_COLOR: Record<TurnResult, string> = {
 };
 
 /** お客さまの 名前（content の client.id。山本社長・森本さん など）。 */
-const clientName = (m: MeetingFile) => t(`speaker.${m.client.id}` as UiKey);
+const speakerName = (id: string) => t(`speaker.${id}` as UiKey);
+const clientName = (m: MeetingFile) => speakerName(m.client.id);
 
 /** 質問の 答えの 記録の 判定（新しい・ボーナス・相談中 → ok ／ あと ひとこと → part ／ もう 聞いた・関係ない → ng）。 */
 function questionResult(r: TurnResult): AnswerResult {
@@ -235,7 +240,8 @@ function rebuildLog(m: MeetingFile, s: TeamMeetingState): LogLine[] {
   const out: LogLine[] = [{ who: "client", text: m.opening }];
   for (const l of s.log) {
     out.push({ who: "member", name: name(l.by), text: l.q });
-    if (l.a) out.push({ who: "client", text: l.a });
+    const said = replyLines(m, l, l.q, l.a);
+    for (const x of said.lines) out.push({ who: "client", ...x });
     if (m.adv) {
       const j: Judgement = {
         result: l.result,
@@ -247,6 +253,7 @@ function rebuildLog(m: MeetingFile, s: TeamMeetingState): LogLine[] {
         out.push({ who: "note", text, result: noteResult(j), icon: noteIcon(m, j) });
     } else {
       out.push({ who: "note", text: m.feedback[l.result], result: l.result });
+      if (said.praise) out.push({ who: "note", text: said.praise, result: "new" });
     }
   }
   return out;
@@ -496,6 +503,7 @@ function Rounds({
     conn.current = null;
   }, []);
   useEffect(() => close, [close]);
+  useEffect(() => stopSpeak, []);
   useEffect(
     () => () => {
       if (judgeTimer.current) window.clearTimeout(judgeTimer.current);
@@ -527,6 +535,8 @@ function Rounds({
       let next: TeamMeetingState;
       let fb: string;
       let deep: string | null = null;
+      /** となりの 人（沢田部長）が 答える 文。 */
+      let other: { by: string; text: string } | undefined;
       if (m.adv) {
         // 上級: 答えは 端末が 決める（お客さまの 返事では 決めない）
         j = judgeAdv(m, q, {
@@ -555,12 +565,15 @@ function Rounds({
         next = applyTurn(s, m, { q, a, j });
         fb = feedbackText(m, j);
         deep = deepNote(m, j);
-        if (a) lines.push({ who: "client", text: a });
+        const said = replyLines(m, j, q, a);
+        for (const x of said.lines) lines.push({ who: "client", ...x });
+        other = said.lines.find((x) => x.by !== m.client.id);
         lines.push({
           who: "note",
           text: fb,
           result: j.result === "pending" ? "unclear" : j.result,
         });
+        if (said.praise) lines.push({ who: "note", text: said.praise, result: "new" });
         if (deep) lines.push({ who: "note", text: deep, result: "new" });
       }
       const result = j.result === "pending" ? "unclear" : j.result;
@@ -610,6 +623,14 @@ function Rounds({
         );
       } else {
         setMicBoth("listen");
+        // となりの 人の 答えは、その 人の 声で 読む（会話の 声は 担当の 人 1人だけなので）
+        if (other && kind === "speak") {
+          useBoard.setState({ talking: other.by });
+          speakJa(other.text, {
+            who: other.by,
+            onEnd: () => useBoard.setState({ talking: null }),
+          });
+        }
       }
       onTurn(next, lines);
     },
@@ -700,6 +721,7 @@ function Rounds({
   const talkStart = useCallback(() => {
     if (status !== "live" || !conn.current || stateRef.current.done) return;
     if (micRef.current !== "listen" && micRef.current !== "partner") return;
+    stopSpeak();
     heardRef.current = "";
     replyRef.current = "";
     setHeard("");
@@ -806,7 +828,7 @@ function Rounds({
           </div>
 
           {/* 準備で 書いた「聞く こと」（受託の 要件定義。docs/design/19_案件の構成.md §19） */}
-          {m.helper?.memo && <MemoStrip />}
+          {m.helper?.memo && <MemoStrip m={m} />}
 
           {/* 聞く こと（ホワイトボードと 同じ 札） */}
           <div className="flex flex-wrap items-center gap-2" data-testid="meeting-topic">
@@ -1095,7 +1117,11 @@ function Rounds({
                   <span
                     className={`mr-1.5 inline-flex rounded-full px-2 py-0 text-xs font-extrabold text-white ${l.who === "client" ? "bg-[#2f6b4f]" : "bg-[#d66838]"}`}
                   >
-                    {l.who === "client" ? <RubyText text={clientName(m)} /> : l.name}
+                    {l.who === "client" ? (
+                      <RubyText text={l.by ? speakerName(l.by) : clientName(m)} />
+                    ) : (
+                      l.name
+                    )}
                   </span>
                   <RubyText text={l.text} />
                 </p>
@@ -1324,9 +1350,16 @@ function Result({
 }
 
 /** 準備で 書いた 質問（youken の 前半の 保存）。押すと 開く。無ければ 出さない。 */
-function MemoStrip() {
+function MemoStrip({ m }: { m: MeetingFile }) {
   const memo = useYoukenMemo();
-  const lines = [...Object.values(memo.shitsumon), memo.keisanAsk].filter((x) => x.trim());
+  // 練習で 分けた「だれに 聞くか」（docs/design/24_レクチャーの時間.md §11）
+  const lines = [
+    ...Object.entries(memo.shitsumon).map(([id, text]) => ({
+      text,
+      to: m.others ? (cardById(m, id)?.by ?? m.client.id) : null,
+    })),
+    { text: memo.keisanAsk, to: null },
+  ].filter((x) => x.text.trim());
   if (lines.length === 0) return null;
   return (
     <details
@@ -1341,7 +1374,15 @@ function MemoStrip() {
         {lines.map((l, i) => (
           <p key={i} className="text-sm leading-[1.9] font-bold">
             {t("marine.dot")}
-            <RubyText text={l} />
+            {l.to && (
+              <span
+                className={`mr-1 rounded-full px-2 text-xs font-extrabold text-white ${l.to === m.client.id ? "bg-[#2f7a52]" : "bg-[#3a64a0]"}`}
+                data-testid={`meeting-memo-to-${l.to}`}
+              >
+                <RubyText text={speakerName(l.to)} />
+              </span>
+            )}
+            <RubyText text={l.text} />
           </p>
         ))}
       </div>

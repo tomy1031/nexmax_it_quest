@@ -77,16 +77,16 @@ export function ResearchPanel({ siteId, onDone }: { siteId: string; onDone: () =
             🔒 {site.url}
           </span>
         </div>
-        <div className="flex items-center justify-between gap-2 bg-[#2f6b45] px-4 py-2 text-white">
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-[#2f6b45] px-4 py-2 text-white">
           <p className="text-xl font-extrabold">
             {site.icon} <RubyText text={site.name} />
           </p>
-          <nav className="flex gap-1.5">
+          <nav className="flex flex-wrap gap-1.5">
             {site.pages.map((p) => (
               <button
                 key={p.id}
                 type="button"
-                className={`rounded-full px-3 py-1 text-base font-extrabold transition ${p.id === pageId ? "bg-white text-[#2f6b45]" : "bg-[#3f8558] text-white hover:bg-[#4b9767]"}`}
+                className={`rounded-full px-3 pt-2 pb-0.5 text-base font-extrabold whitespace-nowrap transition ${p.id === pageId ? "bg-white text-[#2f6b45]" : "bg-[#3f8558] text-white hover:bg-[#4b9767]"}`}
                 onClick={() => setPageId(p.id)}
                 data-testid={`research-page-${p.id}`}
               >
