@@ -320,7 +320,8 @@
         },
         {
           "t": "time-card",
-          "day": 19,
+          "day": 3,
+          "weekday": 2,
           "time": "19:00"
         },
         {

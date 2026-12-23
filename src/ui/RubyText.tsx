@@ -54,20 +54,39 @@ function squeeze(base: string, reading: string): React.CSSProperties | undefined
   return { letterSpacing: `${ls.toFixed(3)}em` };
 }
 
+/** 数字の すぐ あとの ふりがな（「50円」の 円）。間で 折ると「50／円です」に なるので、1つに まとめる。 */
+const TAIL_DIGITS = /[0-9.,]*[0-9]$/;
+
 /** ふりがなの 断片を 出す（<ruby> を 組み立てるのは ここだけ）。 */
 export function RubyParts({ parts }: { parts: readonly RubySegment[] }) {
+  const digitsOf = (i: number) => {
+    const seg = parts[i];
+    if (!seg || seg.reading || !parts[i + 1]?.reading) return "";
+    return TAIL_DIGITS.exec(seg.text)?.[0] ?? "";
+  };
   return (
     <>
-      {parts.map((seg, i) =>
-        seg.reading ? (
+      {parts.map((seg, i) => {
+        if (!seg.reading) {
+          const digits = digitsOf(i);
+          return <span key={i}>{digits ? seg.text.slice(0, -digits.length) : seg.text}</span>;
+        }
+        const ruby = (
           <ruby key={i}>
             {seg.text}
             <rt style={squeeze(seg.text, seg.reading)}>{seg.reading}</rt>
           </ruby>
+        );
+        const digits = digitsOf(i - 1);
+        return digits ? (
+          <span key={i} className="whitespace-nowrap">
+            {digits}
+            {ruby}
+          </span>
         ) : (
-          <span key={i}>{seg.text}</span>
-        ),
-      )}
+          ruby
+        );
+      })}
     </>
   );
 }

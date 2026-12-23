@@ -375,7 +375,14 @@ type BeatShape =
       items: { text: string; icon: string; x?: number; y?: number }[];
     }
   | { t: "word-check" }
-  | { t: "time-card"; day: number; time: string; lead?: string; note?: string }
+  | {
+      t: "time-card";
+      day: number;
+      weekday?: number;
+      time: string;
+      lead?: string;
+      note?: string;
+    }
   | { t: "sleep"; from: string; to: string; ms?: number }
   | { t: "day-clock"; mode: "today" | "complete" }
   | { t: "end" };
@@ -548,6 +555,8 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
     z.object({
       t: z.literal("time-card"),
       day: z.number().int().min(-14).max(60),
+      /** セリフで 曜日を 言う とき（日曜日=0）。day の 日から 見て、次に 来る この 曜日に する（年が 変わっても 曜日が 合う）。 */
+      weekday: z.number().int().min(0).max(6).optional(),
       time: clockTime,
       lead: learnerText.optional(),
       note: learnerText.optional(),

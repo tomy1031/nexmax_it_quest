@@ -14,6 +14,7 @@ import { sceneDate } from "@/lib/season";
 import { isOptionalStageExperience } from "@/lib/stage-experiences";
 import { finishStageStars, resetStageScore } from "@/lib/stage-stars";
 import { fill } from "@/lib/t";
+import { cardDate } from "@/lib/time-card";
 import { earlierWordsOf, pickCheckWords } from "@/lib/word-check";
 import { WORDS } from "@/lib/words";
 import { questEvents } from "@/stages/events";
@@ -584,7 +585,7 @@ export class StageRunner {
       case "time-card": {
         // その ステージの 日（stage.day）から 数える。4月1日の ステージでは 入社式の 日と 同じ
         const base = sceneDate();
-        const date = new Date(base.getFullYear(), base.getMonth(), base.getDate() + beat.day);
+        const date = cardDate(base, beat.day, beat.weekday);
         usePlay.setState({
           dream: [],
           dreamImage: null,
