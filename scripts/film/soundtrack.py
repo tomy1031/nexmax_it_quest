@@ -327,7 +327,7 @@ bgm = film_bgm(sys.argv[3]) if len(sys.argv) > 3 else reverb(music) * 0.8
 mix = bgm * duck[:, None] + reverb(fx, 1.4, 0.3) * 0.9 * (0.5 + 0.5 * duck[:, None]) + reverb(voice, 0.7, 0.05)
 fade = np.minimum(1, (LEN - np.arange(N) / SR) / 1.4)
 mix = np.tanh(mix * fade[:, None] * 1.15)
-mix = mix / np.max(np.abs(mix)) * 0.92
+mix = mix / np.max(np.abs(mix)) * 0.86
 with wave.open(sys.argv[2], "wb") as w:
     w.setnchannels(2)
     w.setsampwidth(2)

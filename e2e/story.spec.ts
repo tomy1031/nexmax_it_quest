@@ -139,7 +139,11 @@ test("ストーリー: ムービーを 最後まで 見ると「ようこそ」�
     timeout: 20_000,
   });
   await expect(page.getByTestId("story-movie-welcome")).toBeVisible();
-  await expect(page.getByTestId("story-movie")).toContainText("ネクストシティ");
+  const world = page.getByTestId("story-movie-world");
+  await expect(world).toHaveAttribute("alt", /ネクストシティ/);
+  await expect
+    .poll(() => world.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+    .toBe(true);
   await expect(page.getByTestId("story-movie-skip")).toHaveCount(0);
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${SHOTS}/story-02-welcome.png` });

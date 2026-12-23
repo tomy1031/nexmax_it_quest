@@ -125,6 +125,8 @@
 
 - ネクマックス 3D モデル（public/models/nexmax/nexmax.glb）: https://github.com/tomy1031/lab/tree/97c6823/yokohama-roll/nexmax — ネクストメイクのキャラクター。持ち主（tomy さん）の lab リポジトリの「ハマころ！」のモデルを、持ち主の指示（2026-11-22）で使う。
 - アバターの部品（体・服・髪型・かざり）（public/models/avatar/avatar.glb）: tools/blender/build_avatar.py — このリポジトリで作った。ブレンダー（4.2）でスクリプトを動かして書き出す。ほかの作品のモデルは使っていない。
+- オープニングの動画（public/video/opening.mp4）の音楽: 「Romantic Inspiration」（FreePD.com、CC0 1.0）— https://archive.org/details/freepd 。90秒に編集して使う。
+- 町の名前のロゴ（public/img/story/title-city.webp）の書体: Kaisei Decol（The Kaisei Project Authors、SIL Open Font License 1.1）— https://github.com/google/fonts/tree/main/ofl/kaiseidecol
 
 <!-- free-game-3d-assets:start -->
 

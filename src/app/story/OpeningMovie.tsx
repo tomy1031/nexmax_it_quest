@@ -132,17 +132,20 @@ export function OpeningMovie({ movie, onDone }: { movie: OpeningMovieDef; onDone
             alt=""
             className="story-kb absolute inset-0 h-full w-full [animation:story-kb_7s_ease-in-out_both] object-cover"
           />
-          <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_50%_50%,rgba(30,22,50,0.55)_0%,rgba(30,22,50,0.15)_70%)]">
+          <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_50%_50%,rgba(20,18,60,0.8)_0%,rgba(20,18,60,0.45)_75%)]">
             <div className="story-rise flex [animation:story-rise_0.9s_ease-out_both] flex-col items-center gap-3 text-center text-white [text-shadow:0_3px_14px_rgba(20,14,40,0.75)]">
               <p className="text-6xl font-black tracking-[0.2em]" data-testid="story-movie-welcome">
                 <RubyText text={t("story.welcome")} />
               </p>
-              <p className="rounded-full bg-[linear-gradient(180deg,#27a3e8,#1688d6)] px-10 pt-3 pb-2 text-5xl leading-snug font-black text-white shadow-[0_8px_24px_rgba(16,108,186,0.45)] ring-4 ring-white/90 [text-shadow:none]">
-                <RubyText text={t("story.world")} />
-              </p>
+              <img
+                src={url("img/story/title-city.webp")}
+                alt={t("story.world")}
+                className="-mt-4 w-[min(82vw,900px)] drop-shadow-[0_6px_18px_rgba(20,14,40,0.8)]"
+                data-testid="story-movie-world"
+              />
               <button
                 type="button"
-                className="btn btn-primary mt-6 min-w-44 rounded-full px-8 text-xl [text-shadow:none]"
+                className="btn btn-primary mt-2 min-w-44 rounded-full px-8 text-xl [text-shadow:none]"
                 onClick={onDone}
                 data-testid="story-movie-next"
               >
