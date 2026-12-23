@@ -234,7 +234,7 @@ function Sort({ work, step, onNext }: P<"sort">) {
     <button
       key={c.id}
       type="button"
-      className={`rounded-xl border-2 px-2 pt-1 text-left text-base leading-[1.9] font-extrabold ${marks?.[c.id] === "ng" ? "border-[#b03a2e] bg-[#fde8e6]" : marks?.[c.id] === "ok" ? "border-[#1f7a4d] bg-[#e6f6ec]" : sel === c.id ? "border-[#e08a1e] bg-[#fff3c4]" : "border-[#e2cfae] bg-white"}`}
+      className={`rounded-xl border-2 px-2 pt-2 text-left text-base leading-[1.9] font-extrabold ${marks?.[c.id] === "ng" ? "border-[#b03a2e] bg-[#fde8e6]" : marks?.[c.id] === "ok" ? "border-[#1f7a4d] bg-[#e6f6ec]" : sel === c.id ? "border-[#e08a1e] bg-[#fff3c4]" : "border-[#e2cfae] bg-white"}`}
       onClick={(e) => {
         e.stopPropagation();
         if (!done) setSel(sel === c.id ? null : c.id);
@@ -280,7 +280,7 @@ function Sort({ work, step, onNext }: P<"sort">) {
               data-testid={`marine-col-${col.id}`}
             >
               <span
-                className="rounded-lg px-2 pt-1 text-center text-base leading-[1.9] font-extrabold text-white"
+                className="rounded-lg px-2 pt-2 text-center text-base leading-[1.9] font-extrabold text-white"
                 style={{ background: col.color }}
               >
                 {col.icon} <RubyText text={col.label} />
@@ -489,7 +489,7 @@ function Araidashi({ work, step, onNext }: P<"araidashi">) {
         <section className="flex min-h-0 flex-col gap-2 p-3 lg:overflow-y-auto">
           {row ? (
             <>
-              <p className="rounded-xl border-l-8 border-[#3a64a0] bg-[#eef4fb] px-3 pt-1 text-lg leading-[2] font-extrabold">
+              <p className="rounded-xl border-l-8 border-[#3a64a0] bg-[#eef4fb] px-3 pt-2 text-lg leading-[2] font-extrabold">
                 📋 <RubyText text={`「${row.line}」`} />
               </p>
               <MarineAsk text={row.ask} />
@@ -649,7 +649,7 @@ function Tsunagu({ work, step, onNext }: P<"map">) {
             <button
               key={g.id}
               type="button"
-              className={`flex items-center gap-2 rounded-xl border-[3px] px-2 text-left ${sel === g.id ? "border-[#e08a1e] bg-[#fff3c4]" : "border-[#c9d6e3] bg-white"}`}
+              className={`flex items-center gap-2 rounded-xl border-[3px] px-2 pt-2 text-left ${sel === g.id ? "border-[#e08a1e] bg-[#fff3c4]" : "border-[#c9d6e3] bg-white"}`}
               onClick={() => setSel(sel === g.id ? null : g.id)}
               data-testid={`marine-card-${g.id}`}
             >

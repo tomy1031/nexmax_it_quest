@@ -279,7 +279,7 @@ function Round({
               {round.seniors.map((s) => (
                 <p
                   key={s.who}
-                  className="rounded-2xl border-2 border-[#c9d6e3] bg-white px-3 pt-1 text-lg leading-[2] font-bold"
+                  className="rounded-2xl border-2 border-[#c9d6e3] bg-white px-3 pt-2 text-lg leading-[2] font-bold"
                   data-testid={`marine-why-${s.who}`}
                 >
                   <span className="mr-2 rounded-lg bg-[#1d3a5f] px-2 pt-0.5 text-base font-extrabold text-white">

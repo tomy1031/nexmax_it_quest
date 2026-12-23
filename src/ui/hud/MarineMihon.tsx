@@ -73,7 +73,7 @@ export function MarineMihon({
         ? t("marine.mihonDone")
         : m.mieru;
 
-  const cell = "border border-[#d9dde3] px-2 pt-1 text-base leading-[1.9] font-bold";
+  const cell = "border border-[#d9dde3] px-2 pt-2 text-base leading-[1.9] font-bold";
   const names = has("touroku") ? m.staff : m.staff.slice(0, 2);
   const op = (id: string, label: string) => (
     <button
@@ -106,7 +106,7 @@ export function MarineMihon({
                   <button
                     key={x}
                     type="button"
-                    className={`rounded-lg border-2 px-2 pt-0.5 text-sm leading-[1.8] font-extrabold ${viewer === x ? "border-white bg-white text-[#24426e]" : "border-white/60 bg-transparent text-white"} ${compared && !wage && viewer === "kanri" && x === "staff" ? "animate-pulse" : ""}`}
+                    className={`rounded-lg border-2 px-2 pt-1.5 text-sm leading-[1.8] font-extrabold ${viewer === x ? "border-white bg-white text-[#24426e]" : "border-white/60 bg-transparent text-white"} ${compared && !wage && viewer === "kanri" && x === "staff" ? "animate-pulse" : ""}`}
                     onClick={() => setViewer(x)}
                     data-testid={`marine-viewer-${x}`}
                   >
@@ -122,7 +122,7 @@ export function MarineMihon({
                 <button
                   key={x.id}
                   type="button"
-                  className={`rounded-t-lg border-2 border-b-0 px-3 pt-1 text-base leading-[1.9] font-extrabold ${tab === i ? "border-[#5f7387] bg-white" : "border-transparent bg-[#dde5ee]"}`}
+                  className={`rounded-t-lg border-2 border-b-0 px-3 pt-2 text-base leading-[1.9] font-extrabold ${tab === i ? "border-[#5f7387] bg-white" : "border-transparent bg-[#dde5ee]"}`}
                   onClick={() => {
                     setTab(i);
                     setV(null);
@@ -285,7 +285,7 @@ export function MarineMihon({
                 <button
                   key={r.id}
                   type="button"
-                  className={`rounded-xl border-2 px-3 pt-1 text-left text-base leading-[2] font-extrabold ${hit ? "border-[#e08a1e] bg-[#fff3c4]" : touched && !compared ? "border-[#1d3a5f] bg-white" : "border-[#d9dde3] bg-white"}`}
+                  className={`rounded-xl border-2 px-3 pt-2 text-left text-base leading-[2] font-extrabold ${hit ? "border-[#e08a1e] bg-[#fff3c4]" : touched && !compared ? "border-[#1d3a5f] bg-white" : "border-[#d9dde3] bg-white"}`}
                   disabled={!touched || compared}
                   onClick={() => row(r)}
                   data-testid={`marine-row-${r.id}`}

@@ -58,7 +58,7 @@ export function MarineDoc({ id }: { id: string }) {
       <div className="flex flex-col gap-2">
         {doc.rows.map((r) => (
           <div key={r.head} className="rounded-xl bg-white p-2">
-            <p className="inline-block rounded-lg bg-[#1d3a5f] px-3 pt-1 text-base leading-[2] font-extrabold text-white">
+            <p className="inline-block rounded-lg bg-[#1d3a5f] px-3 pt-2 text-base leading-[2] font-extrabold text-white">
               <RubyText text={r.head} />
             </p>
             {r.lines.map((l) => (
@@ -106,7 +106,7 @@ export function NagareZu() {
         {step.columns.map((c) => (
           <div key={c.id} className="flex flex-col gap-1.5 rounded-xl bg-white p-1.5">
             <p
-              className="rounded-lg px-1 pt-1 text-center text-sm leading-[2] font-extrabold text-white"
+              className="rounded-lg px-1 pt-2 text-center text-sm leading-[2] font-extrabold text-white"
               style={{ background: c.color }}
             >
               <RubyText text={c.label} />
@@ -159,7 +159,7 @@ export function YokenSheet({ agreed = false }: { agreed?: boolean }) {
   const doc = useMemo(() => yokenDoc(save), [save]);
   const y = MARINE.yoken;
   const head =
-    "mb-1 inline-block rounded-lg px-3 pt-1 text-base leading-[2] font-extrabold text-white";
+    "mb-1 inline-block rounded-lg px-3 pt-2 text-base leading-[2] font-extrabold text-white";
   return (
     <Sheet icon="📋" title={y.title} testId="marine-yoken">
       <div className="relative flex flex-col gap-2 text-base leading-[2] font-bold">
@@ -673,7 +673,7 @@ export function MarineShelf() {
           <button
             key={x.id}
             type="button"
-            className={`rounded-full border-2 px-4 pt-1 text-base leading-[2] font-extrabold ${id === x.id ? "border-[#1d3a5f] bg-[#1d3a5f] text-white" : "border-[#c9d6e3] bg-white"}`}
+            className={`rounded-full border-2 px-4 pt-2 text-base leading-[2] font-extrabold ${id === x.id ? "border-[#1d3a5f] bg-[#1d3a5f] text-white" : "border-[#c9d6e3] bg-white"}`}
             onClick={() => setId(x.id)}
             data-testid={`marine-shelf-${x.id}`}
           >

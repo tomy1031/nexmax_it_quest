@@ -137,7 +137,7 @@ export function WriteBox({
     <>
       <MarineAsk text={ask} />
       {frame && (
-        <p className="rounded-xl bg-white px-3 pt-1 text-lg leading-[2] font-extrabold">
+        <p className="rounded-xl bg-white px-3 pt-2 text-lg leading-[2] font-extrabold">
           <RubyText text={`${t("youken.frame")} ${frame}`} />
         </p>
       )}
