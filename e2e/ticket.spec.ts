@@ -485,6 +485,7 @@ test("キーが 無い 人の 朝礼（1文を 書く）", async ({ page }) => {
   while (Date.now() < deadline) {
     const p = await play(page);
     if (p.wordPreview) await passWordPreview(page);
+    else if (p.panel?.id === "listening-lines") await passListening(page, p.panel.mode!);
     else if (p.panel?.id === "talk") {
       await talkWrite(page, "ticket-chorei");
       return;
