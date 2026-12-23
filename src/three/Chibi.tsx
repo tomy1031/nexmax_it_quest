@@ -93,6 +93,8 @@ export function Chibi({
   probe = false,
   chest,
   shadow = true,
+  gaze,
+  noBlink = false,
 }: {
   config: AvatarConfig;
   motion?: ChibiMotion;
@@ -117,6 +119,10 @@ export function Chibi({
   chest?: React.ReactNode;
   /** 足もとの かげ（場面が 自分で かげを 置いて いる ときや、絵を 撮る ときは false）。 */
   shadow?: boolean;
+  /** 顔を 向ける 所（いまの 動きに 足す。yaw は ＋ で 自分の 左・pitch は − で 上・roll は かしげる）。 */
+  gaze?: { yaw: number; pitch: number; roll?: number };
+  /** まばたきを 止める（顔の 写真を 撮る 間）。 */
+  noBlink?: boolean;
 }) {
   const key = JSON.stringify(config);
   // ブレンダーで作った部品（public/models/avatar/avatar.glb）から、設定に合うものを選ぶ
@@ -437,9 +443,9 @@ export function Chibi({
     b.position.y += (baseY + bodyY - b.position.y) * k;
     lerp(b, "x", bodyPitch);
     lerp(b, "y", bodyYaw);
-    lerp(h, "y", headYaw);
-    lerp(h, "x", headPitch);
-    lerp(h, "z", headRoll);
+    lerp(h, "y", headYaw + (gaze?.yaw ?? 0));
+    lerp(h, "x", headPitch + (gaze?.pitch ?? 0));
+    lerp(h, "z", headRoll + (gaze?.roll ?? 0));
     lerp(armL.current, "z", aL);
     lerp(armR.current, "z", aR);
     lerp(armL.current, "x", aLx);
@@ -455,7 +461,8 @@ export function Chibi({
       bl.until = tt + 0.12;
       bl.next = tt + 2.5 + ((tt * 7.3) % 3);
     }
-    const want = m === "sleep" || m === "sit-sleep" || tt < bl.until ? faceClosed : faceOpen;
+    const want =
+      m === "sleep" || m === "sit-sleep" || (tt < bl.until && !noBlink) ? faceClosed : faceOpen;
     if (faceMat.map !== want) {
       faceMat.map = want;
       // 両方とも同じ種類のテクスチャなので、材質の再コンパイルは不要。

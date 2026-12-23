@@ -71,6 +71,7 @@ import denwa from "@content/stages/denwa.json";
 import shitsumon from "@content/stages/shitsumon.json";
 import mail from "@content/stages/mail.json";
 import aobaSeiri from "@content/stages/aoba-seiri.json";
+import aobaMiseru from "@content/stages/aoba-miseru.json";
 import sekkei from "@content/stages/sekkei.json";
 import testStage from "@content/stages/test.json";
 import mitsumoriStage from "@content/stages/mitsumori.json";
@@ -149,6 +150,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   denwa: "phone",
   mail: "mail",
   seiri: "yen",
+  miseru: "chat",
   sekkei: "laptop",
   test: "memo",
   youken: "mail",
@@ -431,6 +433,7 @@ function StageSelectView() {
   const shitsumonOpen = isOpen("shitsumon");
   const mailOpen = isOpen("mail");
   const seiriOpen = isOpen("seiri");
+  const miseruOpen = isOpen("miseru");
   const sekkeiOpen = isOpen("sekkei");
   const testOpen = isOpen("test");
   const youkenOpen = isOpen("youken");
@@ -2353,6 +2356,26 @@ function StageSelectView() {
                       }
                     />
                   )}
+                  {/* ページを 見せる（Aoba の 受託。docs/design/26_ページを見せる.md） */}
+                  {tab === "miseru" && (
+                    <StageTicketCard
+                      stageNo="miseru"
+                      badgeKey="select.miseru"
+                      stageId="aoba-miseru"
+                      stage={aobaMiseru}
+                      stops={MISERU_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#d8f0e2_0%,#eefaf3_55%,#fff3e3_100%)]"
+                      badgeBg="bg-[#2c7a50]"
+                      unlocked={miseruOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(
+                          section ? `/stage/aoba-miseru?from=${section}` : "/stage/aoba-miseru",
+                        )
+                      }
+                    />
+                  )}
                   {/* 設計書を 読む（Aoba の 予約の ページ。docs/design/19_案件の構成.md §16） */}
                   {tab === "sekkei" && (
                     <StageTicketCard
@@ -3170,6 +3193,12 @@ const SEIRI_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "memo", key: "seiri.stop1" },
   { img: "yen", key: "seiri.stop2" },
   { img: "mail", key: "seiri.stop3" },
+];
+
+const MISERU_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "laptop", key: "miseru.stop1" },
+  { img: "chat", key: "miseru.stop2" },
+  { img: "magnifier", key: "miseru.stop3" },
 ];
 
 const SEKKEI_STOPS: readonly { img: string; key: UiKey }[] = [

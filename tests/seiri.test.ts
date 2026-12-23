@@ -43,6 +43,16 @@ describe("整理（3つに 分ける）", () => {
     expect(j.first?.id).toBe("photo");
   });
 
+  it("色・笑顔の 話を「必ず」に しても 不正解に しない（山本社長に 見せて 確かめる）", () => {
+    const p = right();
+    p.why = "must";
+    p.design = "must";
+    const j = judgeBoard(p);
+    expect(j.ok).toBe(true);
+    expect(j.kakunin.map((c) => c.id)).toEqual(["design", "why"]);
+    expect(judgeBoard(right()).kakunin).toEqual([]);
+  });
+
   it("置いて いない カードが あると missing", () => {
     const p = right();
     delete p.pay;
@@ -150,18 +160,18 @@ describe("だれが 聞いたか（ステージ3の 保存から）", () => {
     expect(h.jobs).toEqual({ name: "ソピア", mine: true });
     expect(h.cond).toEqual({ name: "ダラさん", mine: false });
     expect(h.photo?.mine).toBe(true);
+    // だれも 聞いて いない 物は、だれかが 聞いた ことに しない
+    expect(h.pay).toBeNull();
+    expect(h.why).toBeNull();
     expect(h.form).toEqual({ name: "ヘンディさん", mine: false });
   });
 
-  it("保存が 無くても、全部の カードに 名前が 付く（自分 以外の チームの 人か ヘンディさん）", () => {
+  it("保存が 無ければ「まだ 聞いて いません」。はじめの 聞く 練習で 聞いた 話だけ 自分", () => {
     const h = heardByOf(null, members, "me", "ヘンディさん", "さん");
-    for (const c of SEIRI_CARDS) {
-      expect(h[c.id], c.id).toBeDefined();
-      expect(h[c.id]!.mine).toBe(false);
-      expect(h[c.id]!.name.length).toBeGreaterThan(0);
-    }
-    const alone = heardByOf(null, [members[0]!], "me", "ヘンディさん", "さん");
-    expect(alone.cond).toEqual({ name: "ヘンディさん", mine: false });
+    for (const id of ["jobs", "cond", "pay", "why", "photo"]) expect(h[id], id).toBeNull();
+    for (const id of ["design", "english"]) expect(h[id]?.mine, id).toBe(true);
+    expect(h.form?.name).toBe("ヘンディさん");
+    expect(SEIRI_CARDS.every((c) => c.id in h)).toBe(true);
   });
 });
 

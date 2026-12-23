@@ -253,6 +253,7 @@ export const LIVE_3D_PANELS: ReadonlySet<PanelId> = new Set<PanelId>([
   "skillsheet",
   "jiko-listen",
   "seiri",
+  "miseru",
   "furikaeri",
   "ido-happyo",
 ]);
@@ -266,6 +267,8 @@ export const LIVE_3D_PANELS: ReadonlySet<PanelId> = new Set<PanelId>([
 export function panelFreezes3D(panel: PlayState["panel"]): boolean {
   // 社内コンペの 発表の 紙（junbi）だけは 画面 いっぱいの 作業（発表・質問は スクリーンの スライドを 見ながら 話す）
   if (panel?.id === "ido-happyo" && panel.mode === "junbi") return true;
+  // ページを 見せる: AI に 伝える（tsutaeru）だけは 画面 いっぱいの 作業（ほかは スクリーンと 顔を 見ながら 話す）
+  if (panel?.id === "miseru" && panel.mode === "tsutaeru") return true;
   return !!panel && !LIVE_3D_PANELS.has(panel.id);
 }
 

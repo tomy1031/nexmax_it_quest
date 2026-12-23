@@ -41,8 +41,12 @@ export function MemoBox() {
   const setSettings = useSettings((s) => s.setSettings);
   const [open, setOpen] = useState<string | null>(null);
   // リスニングの 間は かくす（3D の 画面と 話す 人を 見せる。docs/design/02_リスニング.md）
-  const listening = usePlay((s) => s.panel?.id === "listening");
-  if (memos.length === 0 || listening) return null;
+  // ページを 見せる 間も 同じ（スクリーンと 顔に かからない。docs/design/26_ページを見せる.md §4）
+  const hide = usePlay(
+    (s) =>
+      s.panel?.id === "listening" || s.panel?.id === "miseru" || !!s.focus?.startsWith("miseru"),
+  );
+  if (memos.length === 0 || hide) return null;
   const shown = big ? memos : memos.slice(-3);
   return (
     <div

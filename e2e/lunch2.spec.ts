@@ -406,6 +406,7 @@ async function checkTownGrows(page: Page) {
       "shitsumon",
       "mail",
       "aoba-seiri",
+      "aoba-miseru",
       "sekkei",
       "test",
       "skillsheet",
