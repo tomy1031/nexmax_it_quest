@@ -42,6 +42,12 @@ import { MarineCards, MarineWhiteboard, useMarineBoard } from "@/stages/juta/Mar
 import { KishaBoard } from "@/stages/stage2/kisha-board";
 import { CompeScreen, HappyoStand, lookOf } from "@/stages/stage2/compe-parts";
 import { MiseruPeople, MiseruScreen } from "@/stages/stage2/miseru-parts";
+import {
+  BlankBoard,
+  OldGameMachine,
+  TAKI_MEETING_SHOTS,
+  TAKI_SECTION,
+} from "@/stages/stage2/taki-parts";
 import { MISERU_STAND } from "@/stages/stage2/miseru-state";
 import { useMiseruStage } from "@/lib/miseru-store";
 import { COMPE_SHOTS, HAPPYO_STAND, useCompe, useCompeStage } from "@/stages/stage2/compe-state";
@@ -180,6 +186,8 @@ export function MeetingRoomScene() {
       ...HORENSO_SHOTS,
       // 社内コンペ（ido-compe）だけで 使う（docs/design/19_案件の構成.md §26）
       ...COMPE_SHOTS,
+      // 古い ゲーム機（stage3 の s01-taki）だけで 使う（docs/design/24_レクチャーの時間.md）
+      ...TAKI_MEETING_SHOTS,
       // ページを 見せる（aoba-miseru）だけで 使う（docs/design/26_ページを見せる.md §4）
     },
     camera: { mode: "follow", distance: 3.6, height: 2.4 },
@@ -193,6 +201,8 @@ export function MeetingRoomScene() {
   const seiri = usePlay((s) => s.stageId === "aoba-seiri");
   // ページを 見せる: 白板の 所に スクリーン。山本社長と ヘンディさんだけ（docs/design/26_ページを見せる.md §4）
   const miseru = usePlay((s) => s.stageId === "aoba-miseru");
+  // 古い ゲーム機の 場面: ヘンディさんと 2人だけ。かべの モニターの 所に ゲーム機を 置く
+  const taki = usePlay((s) => s.stageId === "stage3" && s.sectionId === TAKI_SECTION);
   const miseruTalking = useMiseruStage((s) => s.talking);
   // SES の ステージ（スキルシートと 面接・帰社日）: 山本社長・チームの 人・Aoba の 白板は 出さない
   const ses = usePlay((s) => s.stageId === "skillsheet" || s.stageId === "kisha");
@@ -388,6 +398,8 @@ export function MeetingRoomScene() {
         <KishaBoard sortId="owari" />
       ) : compe ? (
         <CompeScreen />
+      ) : taki ? (
+        <BlankBoard />
       ) : marineBoard ? (
         <MarineWhiteboard kind={marineBoard} />
       ) : (
@@ -398,7 +410,7 @@ export function MeetingRoomScene() {
         かべの モニター（会議の 題）。リスニングの 間は、ヘンディさんと 山本社長の 会話の いまの 文（虫食い）を 出す。
       */}
       {ses && <SesMonitor frame={sesState.monitor} />}
-      <group position={[2.55, 1.65, -3.47]} visible={!ses}>
+      <group position={[2.55, 1.65, -3.47]} visible={!ses && !taki}>
         <mesh position={[0, 0, -0.03]}>
           <boxGeometry args={[1.62, 0.96, 0.05]} />
           <meshStandardMaterial color="#2a2f38" />
@@ -519,7 +531,8 @@ export function MeetingRoomScene() {
       {miseru && <MiseruPeople />}
 
       {/* 山本社長 */}
-      {entered && !miseru && !ses && !seiri && !horenso && !compe && !juta && (
+      {taki && <OldGameMachine />}
+      {entered && !taki && !miseru && !ses && !seiri && !horenso && !compe && !juta && (
         <Interactable
           id="yamamoto"
           approach={[-0.9, 2.5]}
@@ -536,7 +549,7 @@ export function MeetingRoomScene() {
 
       {/* チームの 人（えらんだ 順。頭の 上に 名前） */}
       {ses && <SesMeetingParts state={sesState} />}
-      {(ses || compe || juta || miseru ? [] : team).map((m, i) => {
+      {(ses || compe || juta || miseru || taki ? [] : team).map((m, i) => {
         const seat = SEATS[`team${i + 1}`];
         if (!seat) return null;
         return (

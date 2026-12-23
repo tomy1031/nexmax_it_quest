@@ -79,6 +79,7 @@ import {
   renrakuFile,
   seiriFile,
   miseruFile,
+  takiFile,
   sekkeiFile,
   testFile,
   kurashiFile,
@@ -248,6 +249,8 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/kumitate.json", kumitateFile],
   // ふりかえり（体験の カードを 2つの 箱に 分ける。docs/design/19_案件の構成.md §14）
   ["content/furikaeri.json", furikaeriFile],
+  // ウォーターフォールの 時間（docs/design/24_レクチャーの時間.md）
+  ["content/taki.json", takiFile],
 ];
 for (const f of readdirSync(join(ROOT, "content/stages"))) {
   if (f.endsWith(".json")) contentFiles.push([`content/stages/${f}`, stageFile]);
@@ -256,10 +259,14 @@ const parsed = new Map<string, unknown>();
 const listeningIds = new Set<string>();
 /** 1文ずつ 聞く 練習（lines）が ある リスニング。 */
 const linesListeningIds = new Set<string>();
+/** ウォーターフォールの 時間: 会話は lines に あるので、ほかの 教材と 飛ばす 項目が ちがう。 */
+const TAKI_SKIP = new Set(
+  "$comment id en who art cast back days if unless show step stage from sections".split(" "),
+);
 for (const [path, schema] of contentFiles) {
   const data = check(path, schema);
   if (data) parsed.set(path, data);
-  collect(readJson(path), path);
+  collect(readJson(path), path, undefined, path === "content/taki.json" ? TAKI_SKIP : SKIP_KEYS);
 }
 /** 議事録（上級）が ある ミーティングの id（台本の panel "minutes" の mode）。 */
 const minutesIds = new Set<string>();
@@ -1702,6 +1709,67 @@ for (const x of furikaeriData?.sorts ?? []) {
   if (x.boxes[0]!.id === x.boxes[1]!.id)
     errors.push(`content/furikaeri.json: 「${x.id}」の 箱の id が 同じ`);
 }
+// ── ウォーターフォールの 時間（content/taki.json。docs/design/24_レクチャーの時間.md） ──
+{
+  const path = "content/taki.json";
+  const taki = parsed.get(path) as z.infer<typeof takiFile> | undefined;
+  if (taki) {
+    const optionIds = taki.scenes.flatMap((s) => s.options.map((o) => o.id));
+    if (new Set(optionIds).size !== optionIds.length)
+      errors.push(`${path}: 選ぶ 答えの id が 重なって いる`);
+    // 計算で 出る しるし（src/lib/taki.ts の flagsOf）
+    const flags = new Set([...optionIds, "spare", "late", "many", "left"]);
+    const checkWhen = (w: { if?: string[]; unless?: string[] }, where: string) => {
+      for (const f of [...(w.if ?? []), ...(w.unless ?? [])])
+        if (!flags.has(f)) errors.push(`${path}: ${where} の 条件「${f}」が 選ぶ 答えに 無い`);
+    };
+    const len = (text: string) => [...text.replace(/%[a-z]+%/g, "10")].length;
+    taki.scenes.forEach((s, i) => {
+      if (s.id !== `s${i + 1}`) errors.push(`${path}: 場面の id「${s.id}」が 順番と 合わない`);
+      const talks = [...s.lines, ...s.options.flatMap((o) => o.lines)];
+      for (const l of talks) {
+        if ("show" in l) continue;
+        checkWhen(l, s.id);
+        if (len(l.text) > 30) errors.push(`${path}: ${s.id} の 文が 30字を こえる — 「${l.text}」`);
+      }
+      for (const o of s.options) {
+        checkWhen(o, o.id);
+        if (len(o.text) > 22)
+          errors.push(`${path}: ${o.id} の 答えが 長い（22字まで） — 「${o.text}」`);
+      }
+      // いつでも 選べる 答えが 2つは 要る（どの 選び方でも 最後まで 進める）
+      if (s.options.filter((o) => !o.if && !o.unless).length < 2)
+        errors.push(`${path}: ${s.id} に いつでも 選べる 答えが 2つ 無い`);
+    });
+    for (const i of taki.issues) {
+      checkWhen(i, i.id);
+      if (!taki.scenes.some((s) => s.id === i.back))
+        errors.push(`${path}: 困った こと「${i.id}」の もどる 場面「${i.back}」が 無い`);
+    }
+    if (!taki.issues.some((i) => !i.if && !i.unless))
+      errors.push(`${path}: テストの 章で いつも 出る 困った ことが 1つ 要る`);
+    for (const id of Object.keys(taki.days))
+      if (!taki.scenes[4]!.options.some((o) => o.id === id))
+        errors.push(`${path}: days の「${id}」が 見積もりの 答えに 無い`);
+    const steps = new Set(taki.steps.map((s) => s.id));
+    const seen = new Set<string>();
+    for (const r of taki.stages) {
+      const stage = parsed.get(`content/stages/${r.stage}.json`) as
+        z.infer<typeof stageFile> | undefined;
+      if (!stage) errors.push(`${path}: 地図の ステージ「${r.stage}」が content/stages に 無い`);
+      for (const id of [r.step, ...(r.from ? [r.from] : [])])
+        if (!steps.has(id)) errors.push(`${path}: 地図の 段「${id}」が steps に 無い`);
+      for (const id of r.sections ?? ["*"]) {
+        if (id !== "*" && stage && !stage.sections.some((s) => s.id === id))
+          errors.push(`${path}: 地図の 場面「${r.stage}/${id}」が 無い`);
+        if (seen.has(`${r.stage}/${id}`))
+          errors.push(`${path}: 地図の「${r.stage}/${id}」が 2回 ある`);
+        seen.add(`${r.stage}/${id}`);
+      }
+    }
+  }
+}
+
 const skillsheetData = parsed.get("content/skillsheet.json") as
   z.infer<typeof skillsheetFile> | undefined;
 const genbaIds = new Set((skillsheetData?.genba.lines ?? []).map((l) => l.id));

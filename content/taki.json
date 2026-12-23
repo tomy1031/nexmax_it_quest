@@ -1,0 +1,1112 @@
+{
+  "$comment": "ウォーターフォールの 時間（docs/design/24_レクチャーの時間.md）。scenes = 授業用の 10の 場面、issues = テストの 章で 出て くる 困った こと（前の 選び方で 変わる）、steps = かべの 滝の 地図の 段、stages = どの ステージが どの 段か（ここ 1か所で 決める）。if は 全部 選んだ とき、unless は どれも 選んで いない ときだけ 出る。選び方の id の ほかに spare・late・many・left（src/lib/taki.ts の flagsOf）が 使える。",
+  "days": {
+    "s5-50": 10,
+    "s5-40": 0,
+    "s5-30": 0
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "name": "社内ミーティング",
+      "desc": "社長に 会う 前",
+      "cast": "guide",
+      "lines": [
+        {
+          "who": "guide",
+          "text": "ようこそ、ゲームの 世界へ。"
+        },
+        {
+          "who": "guide",
+          "text": "ここは、アプリを 作る 会社です。"
+        },
+        {
+          "who": "guide",
+          "text": "スーパーの 社長から、電話が 来ました。"
+        },
+        {
+          "who": "guide",
+          "text": "家で 注文する アプリを 作って ほしいそうです。"
+        },
+        {
+          "who": "player",
+          "text": "社長は、どんな 人ですか。"
+        },
+        {
+          "who": "guide",
+          "text": "まだ わかりません。あした、はじめて 会います。"
+        }
+      ],
+      "ask": "会う 前に、何を しますか。",
+      "options": [
+        {
+          "id": "s1-mise",
+          "text": "お店を 見に 行く",
+          "lines": [
+            {
+              "who": "system",
+              "text": "お店に 行きました。"
+            },
+            {
+              "who": "system",
+              "text": "おばあさんが、スマホを 遠くに して 見て います。"
+            },
+            {
+              "who": "guide",
+              "text": "字が 小さくて、見えないようです。"
+            }
+          ]
+        },
+        {
+          "id": "s1-hoka",
+          "text": "ほかの お店の アプリを 見る",
+          "lines": [
+            {
+              "who": "system",
+              "text": "ほかの お店の アプリを 3つ 見ました。"
+            },
+            {
+              "who": "system",
+              "text": "どの アプリにも「やめる」ボタンが あります。"
+            }
+          ]
+        },
+        {
+          "id": "s1-sugu",
+          "text": "何も しないで、会いに 行く",
+          "lines": [
+            {
+              "who": "system",
+              "text": "今日は 早く 帰りました。"
+            },
+            {
+              "who": "guide",
+              "text": "あしたは、社長に 会う 日です。"
+            }
+          ]
+        }
+      ],
+      "art": "base"
+    },
+    {
+      "id": "s2",
+      "name": "キックオフミーティング",
+      "desc": "社長に はじめて 会う",
+      "cast": "boss",
+      "lines": [
+        {
+          "who": "boss",
+          "text": "はじめまして。スーパーの 社長です。"
+        },
+        {
+          "who": "boss",
+          "text": "お店に 来て くれたんですか。うれしいです。",
+          "if": ["s1-mise"]
+        },
+        {
+          "who": "boss",
+          "text": "ほかの お店の アプリも 見たんですね。",
+          "if": ["s1-hoka"]
+        },
+        {
+          "who": "boss",
+          "text": "うちの お店は、もう 見ましたか。",
+          "if": ["s1-sugu"]
+        },
+        {
+          "who": "player",
+          "text": "すみません。まだ 見て いません。",
+          "if": ["s1-sugu"]
+        },
+        {
+          "who": "boss",
+          "text": "いい アプリを 作って ください。"
+        },
+        {
+          "who": "boss",
+          "text": "あとは、全部 おまかせします。"
+        },
+        {
+          "who": "player",
+          "text": "「いい アプリ」…？ まだ よく わかりません。"
+        }
+      ],
+      "ask": "社長に、はじめに 何を 聞きますか。",
+      "options": [
+        {
+          "id": "s2-dare",
+          "text": "「だれが 使いますか。」",
+          "lines": [
+            {
+              "who": "boss",
+              "text": "おじいさんと おばあさんが 多いです。"
+            },
+            {
+              "who": "boss",
+              "text": "字が 小さいと、読めないんです。"
+            },
+            {
+              "who": "system",
+              "text": "紙に「字は 大きく」と 書きました。"
+            }
+          ]
+        },
+        {
+          "id": "s2-itsu",
+          "text": "「いつから 使いたいですか。」",
+          "lines": [
+            {
+              "who": "boss",
+              "text": "12月の はじめから 使いたいです。"
+            },
+            {
+              "who": "boss",
+              "text": "年末は、お客さまが いちばん 多いですから。"
+            },
+            {
+              "who": "system",
+              "text": "紙に「12月の はじめ」と 書きました。"
+            }
+          ]
+        },
+        {
+          "id": "s2-hai",
+          "text": "「わかりました」と だけ 言う",
+          "lines": [
+            {
+              "who": "boss",
+              "text": "ありがとう。では、待って います。"
+            },
+            {
+              "who": "system",
+              "text": "社長は 帰りました。紙は、まだ 白いです。"
+            }
+          ]
+        }
+      ],
+      "art": "angel"
+    },
+    {
+      "id": "s3",
+      "name": "要求定義",
+      "desc": "社長の ほしい 物",
+      "cast": "boss",
+      "lines": [
+        {
+          "who": "boss",
+          "text": "アプリに 入れたい 物を 考えました。"
+        },
+        {
+          "who": "boss",
+          "text": "動く 写真、クイズ、それから 歌です。"
+        },
+        {
+          "who": "engineer",
+          "text": "全部 作ると、日にちが かかります。"
+        },
+        {
+          "who": "boss",
+          "text": "そうですか。どれも いいと 思いますよ。"
+        }
+      ],
+      "ask": "社長に、何と 言いますか。",
+      "options": [
+        {
+          "id": "s3-komaru",
+          "text": "「今、何に 困って いますか。」",
+          "lines": [
+            {
+              "who": "boss",
+              "text": "夕方、レジに 長い 列が できます。"
+            },
+            {
+              "who": "engineer",
+              "text": "では、もらう 時間を 選べる ように します。"
+            },
+            {
+              "who": "boss",
+              "text": "それは いいですね。クイズは、もう いいです。"
+            }
+          ]
+        },
+        {
+          "id": "s3-hitotsu",
+          "text": "「1つだけ 選んで ください。」",
+          "lines": [
+            {
+              "who": "boss",
+              "text": "うーん。では、クイズを お願いします。"
+            },
+            {
+              "who": "system",
+              "text": "クイズを 作る ことに なりました。"
+            }
+          ]
+        },
+        {
+          "id": "s3-zenbu",
+          "text": "「はい、全部 入れます。」",
+          "lines": [
+            {
+              "who": "boss",
+              "text": "ありがとう。楽しみです。"
+            },
+            {
+              "who": "engineer",
+              "text": "作る 物が、3つ ふえました…。"
+            }
+          ]
+        }
+      ],
+      "art": "p07"
+    },
+    {
+      "id": "s4",
+      "name": "要件定義",
+      "desc": "決めて、紙に 書く",
+      "cast": "engineer",
+      "lines": [
+        {
+          "who": "guide",
+          "text": "今日は、アプリの できる ことを 決めます。"
+        },
+        {
+          "who": "boss",
+          "text": "家で 買う 物を 選んで、お店で もらいます。"
+        },
+        {
+          "who": "engineer",
+          "text": "1つ、聞いても いいですか。"
+        },
+        {
+          "who": "engineer",
+          "text": "牛乳が もう ない 時は、どう しますか。"
+        },
+        {
+          "who": "boss",
+          "text": "うーん。考えた ことが ありません。"
+        }
+      ],
+      "ask": "もう ない 物は、どう しますか。",
+      "options": [
+        {
+          "id": "s4-urikire",
+          "text": "「売り切れ」と 見せる",
+          "lines": [
+            {
+              "who": "boss",
+              "text": "それなら、お客さまも すぐ わかりますね。"
+            },
+            {
+              "who": "system",
+              "text": "紙に「売り切れ」と 書きました。"
+            }
+          ]
+        },
+        {
+          "id": "s4-denwa",
+          "text": "お店の 人が 電話する",
+          "lines": [
+            {
+              "who": "boss",
+              "text": "わかりました。お店の 人に 言います。"
+            },
+            {
+              "who": "system",
+              "text": "紙に「お店から 電話」と 書きました。"
+            }
+          ]
+        },
+        {
+          "id": "s4-ato",
+          "text": "あとで 考える",
+          "lines": [
+            {
+              "who": "boss",
+              "text": "そうですね。あとで 考えましょう。"
+            },
+            {
+              "who": "system",
+              "text": "紙には、何も 書きませんでした。"
+            }
+          ]
+        }
+      ],
+      "art": "p18"
+    },
+    {
+      "id": "s5",
+      "name": "見積もり",
+      "desc": "お金と 日にちの 約束",
+      "cast": "boss",
+      "lines": [
+        {
+          "who": "guide",
+          "text": "今日は、お金と 日にちを 約束します。"
+        },
+        {
+          "who": "engineer",
+          "text": "アプリを 作るのに、40日 かかります。"
+        },
+        {
+          "who": "engineer",
+          "text": "テストで 直す 日は、まだ 入って いません。"
+        },
+        {
+          "who": "boss",
+          "text": "12月の はじめに、間に合いますか。",
+          "if": ["s2-itsu"]
+        },
+        {
+          "who": "boss",
+          "text": "できるだけ 早く お願いします。",
+          "unless": ["s2-itsu"]
+        }
+      ],
+      "ask": "社長に、何日と 約束しますか。",
+      "options": [
+        {
+          "id": "s5-50",
+          "text": "50日（直す 日も 入れる）",
+          "lines": [
+            {
+              "who": "boss",
+              "text": "少し 長いですね。でも、わかりました。"
+            },
+            {
+              "who": "system",
+              "text": "紙に「50日」と 書いて、約束しました。"
+            }
+          ]
+        },
+        {
+          "id": "s5-40",
+          "text": "40日（作る 日だけ）",
+          "lines": [
+            {
+              "who": "boss",
+              "text": "わかりました。40日ですね。"
+            },
+            {
+              "who": "system",
+              "text": "紙に「40日」と 書いて、約束しました。"
+            }
+          ]
+        },
+        {
+          "id": "s5-30",
+          "text": "30日（社長が よろこぶ）",
+          "lines": [
+            {
+              "who": "boss",
+              "text": "早いですね。ありがとう。"
+            },
+            {
+              "who": "engineer",
+              "text": "30日ですか。とても 急がないと…。"
+            },
+            {
+              "who": "system",
+              "text": "紙に「30日」と 書いて、約束しました。"
+            }
+          ]
+        }
+      ],
+      "art": "p15"
+    },
+    {
+      "id": "s6",
+      "name": "設計",
+      "desc": "画面の 絵を かく",
+      "cast": "engineer",
+      "lines": [
+        {
+          "who": "engineer",
+          "text": "紙を 見ながら、画面の 絵を かきます。"
+        },
+        {
+          "who": "engineer",
+          "text": "「字は 大きく」ですね。大きく かきます。",
+          "if": ["s2-dare"]
+        },
+        {
+          "who": "player",
+          "text": "お店の おばあさんは、字が 見えませんでした。",
+          "if": ["s1-mise"],
+          "unless": ["s2-dare"]
+        },
+        {
+          "who": "engineer",
+          "text": "では、字を 大きく します。",
+          "if": ["s1-mise"],
+          "unless": ["s2-dare"]
+        },
+        {
+          "who": "engineer",
+          "text": "字の 大きさは、ふつうに しますね。",
+          "unless": ["s1-mise", "s2-dare"]
+        },
+        {
+          "who": "player",
+          "text": "ほかの アプリには「やめる」が ありました。",
+          "if": ["s1-hoka"]
+        },
+        {
+          "who": "engineer",
+          "text": "では、「やめる」ボタンも 入れます。",
+          "if": ["s1-hoka"]
+        },
+        {
+          "who": "engineer",
+          "text": "画面の 絵が できました。"
+        }
+      ],
+      "ask": "次に、何を しますか。",
+      "options": [
+        {
+          "id": "s6-miseru",
+          "text": "社長に 絵を 見せる",
+          "lines": [
+            {
+              "who": "boss",
+              "text": "まちがえた 時は、どうやって やめますか。",
+              "unless": ["s1-hoka"]
+            },
+            {
+              "who": "engineer",
+              "text": "「やめる」を かきます。絵なので、すぐです。",
+              "unless": ["s1-hoka"]
+            },
+            {
+              "who": "boss",
+              "text": "「やめる」も ありますね。安心しました。",
+              "if": ["s1-hoka"]
+            }
+          ]
+        },
+        {
+          "id": "s6-nakama",
+          "text": "チームで 絵を 見る",
+          "lines": [
+            {
+              "who": "engineer",
+              "text": "「買う」ボタンが 小さいですね。"
+            },
+            {
+              "who": "engineer",
+              "text": "大きく かきます。絵なので、すぐです。"
+            }
+          ]
+        },
+        {
+          "id": "s6-sugu",
+          "text": "すぐに 作りはじめる",
+          "lines": [
+            {
+              "who": "engineer",
+              "text": "わかりました。絵の とおりに 作ります。"
+            },
+            {
+              "who": "system",
+              "text": "絵は、まだ だれも 見て いません。"
+            }
+          ]
+        }
+      ],
+      "art": "p13"
+    },
+    {
+      "id": "s7",
+      "name": "開発",
+      "desc": "絵の とおりに 作る",
+      "cast": "engineer",
+      "lines": [
+        {
+          "who": "engineer",
+          "text": "絵の とおりに、作って います。"
+        },
+        {
+          "who": "engineer",
+          "text": "30日しか ありません。急いで います。",
+          "if": ["s5-30"]
+        },
+        {
+          "who": "guide",
+          "text": "あ、社長から 電話です。"
+        },
+        {
+          "who": "boss",
+          "text": "すみません。お店の 地図も 入れて ください。"
+        },
+        {
+          "who": "engineer",
+          "text": "紙に、地図は ありません。"
+        }
+      ],
+      "ask": "社長に、何と 言いますか。",
+      "options": [
+        {
+          "id": "s7-hai",
+          "text": "「はい、すぐ 入れます。」",
+          "lines": [
+            {
+              "who": "boss",
+              "text": "よかった。お願いします。"
+            },
+            {
+              "who": "engineer",
+              "text": "わかりました。急いで 作ります。"
+            }
+          ]
+        },
+        {
+          "id": "s7-tsugi",
+          "text": "「次の アプリで 作りましょう。」",
+          "lines": [
+            {
+              "who": "boss",
+              "text": "そうですね。先に、今の アプリですね。"
+            },
+            {
+              "who": "system",
+              "text": "地図は、次に 作る ことに なりました。"
+            }
+          ]
+        },
+        {
+          "id": "s7-nobasu",
+          "text": "「日にちを のばしても いいですか。」",
+          "lines": [
+            {
+              "who": "boss",
+              "text": "何日ですか。"
+            },
+            {
+              "who": "engineer",
+              "text": "5日 ください。ゆっくり 作ります。"
+            },
+            {
+              "who": "boss",
+              "text": "わかりました。5日 待ちます。"
+            }
+          ]
+        }
+      ],
+      "art": "p26"
+    },
+    {
+      "id": "s8",
+      "name": "テスト",
+      "desc": "お店で 使って みる",
+      "cast": "engineer",
+      "lines": [
+        {
+          "who": "guide",
+          "text": "アプリが できました。"
+        },
+        {
+          "who": "guide",
+          "text": "お店で、お客さまに 使って もらいます。"
+        },
+        {
+          "show": "issues"
+        },
+        {
+          "who": "engineer",
+          "text": "直す 段まで もどって、作りなおします。"
+        },
+        {
+          "who": "engineer",
+          "text": "全部 直すと、%fix%日 かかります。"
+        },
+        {
+          "who": "guide",
+          "text": "約束の 日まで、あと %rest%日です。",
+          "if": ["spare"]
+        },
+        {
+          "who": "guide",
+          "text": "約束の 日は、あしたです。",
+          "unless": ["spare"]
+        }
+      ],
+      "ask": "どう しますか。",
+      "options": [
+        {
+          "id": "s8-zenbu",
+          "text": "全部 直してから 出す",
+          "lines": [
+            {
+              "who": "engineer",
+              "text": "上の 段に もどって、全部 直しました。"
+            },
+            {
+              "who": "system",
+              "text": "約束の 日に、間に合いました。",
+              "unless": ["late"]
+            },
+            {
+              "who": "system",
+              "text": "約束の 日から、%late%日 おくれました。",
+              "if": ["late"]
+            },
+            {
+              "who": "boss",
+              "text": "まだですか。みんな 待って いますよ。",
+              "if": ["late"]
+            }
+          ]
+        },
+        {
+          "id": "s8-hitotsu",
+          "text": "いちばん 困る 所だけ 直す",
+          "if": ["many"],
+          "lines": [
+            {
+              "who": "engineer",
+              "text": "いちばん 上の 段の 物を、1つ 直しました。"
+            },
+            {
+              "who": "system",
+              "text": "約束の 日に、間に合いました。",
+              "unless": ["late"]
+            },
+            {
+              "who": "system",
+              "text": "約束の 日から、%late%日 おくれました。",
+              "if": ["late"]
+            }
+          ]
+        },
+        {
+          "id": "s8-mama",
+          "text": "このまま 出して、あとで 直す",
+          "lines": [
+            {
+              "who": "engineer",
+              "text": "直さないで 出します。だいじょうぶかな…。"
+            },
+            {
+              "who": "system",
+              "text": "約束の 日に、間に合いました。"
+            }
+          ]
+        }
+      ],
+      "art": "p23"
+    },
+    {
+      "id": "s9",
+      "name": "リリース",
+      "desc": "お客さまが 使いはじめる",
+      "cast": "boss",
+      "lines": [
+        {
+          "who": "guide",
+          "text": "今日から、お客さまが アプリを 使います。"
+        },
+        {
+          "who": "boss",
+          "text": "12月の はじめですね。よかったです。",
+          "if": ["s2-itsu"],
+          "unless": ["late"]
+        },
+        {
+          "who": "boss",
+          "text": "12月の はじめに 使いたかったですが…。",
+          "if": ["s2-itsu", "late"]
+        },
+        {
+          "who": "boss",
+          "text": "今日は、1年で いちばん いそがしい 日です。",
+          "unless": ["s2-itsu"]
+        },
+        {
+          "who": "player",
+          "text": "えっ、今日ですか。",
+          "unless": ["s2-itsu"]
+        }
+      ],
+      "ask": "使いはじめる 前に、何を しますか。",
+      "options": [
+        {
+          "id": "s9-hanasu",
+          "text": "お店の 人に 使い方を 話す",
+          "lines": [
+            {
+              "who": "guest",
+              "text": "すみません。どうやって 使いますか。"
+            },
+            {
+              "who": "system",
+              "text": "お店の 人が、すぐに 教えました。"
+            }
+          ]
+        },
+        {
+          "id": "s9-asa",
+          "text": "お客さまが 少ない 朝に 始める",
+          "lines": [
+            {
+              "who": "engineer",
+              "text": "朝 7時に 始めました。"
+            },
+            {
+              "who": "engineer",
+              "text": "人が 少ないので、ゆっくり 見られます。"
+            }
+          ]
+        },
+        {
+          "id": "s9-sugu",
+          "text": "すぐに 始める",
+          "lines": [
+            {
+              "who": "guest",
+              "text": "すみません。どうやって 使いますか。"
+            },
+            {
+              "who": "system",
+              "text": "お店の 人も、使い方が わかりません。"
+            }
+          ]
+        }
+      ],
+      "art": "p25"
+    },
+    {
+      "id": "s10",
+      "name": "保守",
+      "desc": "使いはじめた あと",
+      "cast": "boss",
+      "lines": [
+        {
+          "who": "guide",
+          "text": "1か月 たちました。"
+        },
+        {
+          "who": "boss",
+          "text": "500人が、アプリを 使って います。"
+        },
+        {
+          "show": "left"
+        },
+        {
+          "who": "boss",
+          "text": "牛乳が ない 日は、電話が 30回です。",
+          "if": ["s4-denwa"]
+        },
+        {
+          "who": "boss",
+          "text": "困った 電話が、たくさん 来て います。",
+          "if": ["left"]
+        },
+        {
+          "who": "guest",
+          "text": "すぐに 買えました。ありがとう。",
+          "unless": ["left"]
+        }
+      ],
+      "ask": "これから、何を しますか。",
+      "options": [
+        {
+          "id": "s10-naosu",
+          "text": "残った 所を 直す",
+          "if": ["left"],
+          "lines": [
+            {
+              "who": "engineer",
+              "text": "使って いる 人が いるので、夜に 直します。"
+            },
+            {
+              "who": "boss",
+              "text": "電話が 少なく なりました。ありがとう。"
+            }
+          ]
+        },
+        {
+          "id": "s10-tsugi",
+          "text": "次の アプリを 考える",
+          "unless": ["left"],
+          "lines": [
+            {
+              "who": "boss",
+              "text": "では、次は 歌の アプリを お願いします。"
+            },
+            {
+              "who": "player",
+              "text": "社長、だれが 使いますか。"
+            }
+          ]
+        },
+        {
+          "id": "s10-miru",
+          "text": "毎日、アプリを 見る",
+          "lines": [
+            {
+              "who": "system",
+              "text": "夜、アプリが 1回 止まりました。"
+            },
+            {
+              "who": "engineer",
+              "text": "すぐ わかりました。もう 直しました。"
+            }
+          ]
+        },
+        {
+          "id": "s10-kiku",
+          "text": "お客さまに 話を 聞く",
+          "lines": [
+            {
+              "who": "guest",
+              "text": "「もう 一度 買う」ボタンが ほしいです。"
+            },
+            {
+              "who": "engineer",
+              "text": "それは いいですね。次に 作ります。"
+            }
+          ]
+        }
+      ],
+      "art": "p30"
+    }
+  ],
+  "issues": [
+    {
+      "id": "ji",
+      "text": "字が 小さくて、読めません。",
+      "back": "s2",
+      "days": 5,
+      "unless": ["s2-dare", "s1-mise"]
+    },
+    {
+      "id": "retsu",
+      "text": "5時に 来たら、長い 列でした。",
+      "back": "s3",
+      "days": 4,
+      "unless": ["s3-komaru"]
+    },
+    {
+      "id": "sagasu",
+      "text": "歌と クイズで、牛乳が 見つかりません。",
+      "back": "s3",
+      "days": 3,
+      "if": ["s3-zenbu"]
+    },
+    {
+      "id": "nai",
+      "text": "注文した 牛乳が、お店に ありません。",
+      "back": "s4",
+      "days": 4,
+      "if": ["s4-ato"]
+    },
+    {
+      "id": "yameru",
+      "text": "まちがえました。どうやって やめますか。",
+      "back": "s6",
+      "days": 3,
+      "unless": ["s6-miseru", "s1-hoka"]
+    },
+    {
+      "id": "chiisai",
+      "text": "「買う」ボタンが 小さくて、押せません。",
+      "back": "s6",
+      "days": 2,
+      "if": ["s6-sugu"]
+    },
+    {
+      "id": "nedan",
+      "text": "100円の パンが、1,000円に なりました。",
+      "back": "s7",
+      "days": 1,
+      "if": ["s5-30"]
+    },
+    {
+      "id": "chizu",
+      "text": "地図を 押すと、アプリが 止まります。",
+      "back": "s7",
+      "days": 2,
+      "if": ["s7-hai"]
+    },
+    {
+      "id": "nihon",
+      "text": "1本 買ったのに、2本に なりました。",
+      "back": "s7",
+      "days": 1
+    }
+  ],
+  "steps": [
+    {
+      "id": "kimeru",
+      "name": "要る 物を 決める",
+      "term": "要件定義",
+      "en": "Requirements Definition",
+      "text": ["何を 作りたいかを、お客さまと 決めます。", "お金と 日にちも、ここで 約束します。"]
+    },
+    {
+      "id": "sekkei",
+      "name": "設計",
+      "term": "設計",
+      "en": "Design",
+      "text": ["画面ごとに、どんな 処理が 要るかを 書きます。"]
+    },
+    {
+      "id": "tsukuru",
+      "name": "作る",
+      "term": "開発",
+      "en": "Development",
+      "text": ["設計書の とおりに、プログラムを 書きます。"]
+    },
+    {
+      "id": "test",
+      "name": "テスト",
+      "term": "テスト",
+      "en": "Testing",
+      "text": ["正しく 動くか 確認します。"]
+    },
+    {
+      "id": "tsukau",
+      "name": "使い始める",
+      "term": "デプロイ",
+      "en": "Deployment",
+      "text": [
+        "サーバーに 上げて、みんなが 使えるように します。",
+        "使い始めた あとも、バグが ないか 見ます。"
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "stage": "stage3",
+      "sections": ["s01-chizu", "s01-shirabe", "s02-team", "s03-listen", "s04-question"],
+      "step": "kimeru"
+    },
+    {
+      "stage": "stage3-adv",
+      "step": "kimeru"
+    },
+    {
+      "stage": "aoba-seiri",
+      "step": "kimeru"
+    },
+    {
+      "stage": "aoba-miseru",
+      "step": "kimeru"
+    },
+    {
+      "stage": "mail",
+      "step": "kimeru"
+    },
+    {
+      "stage": "toritsugi",
+      "step": "kimeru"
+    },
+    {
+      "stage": "denwa",
+      "step": "kimeru"
+    },
+    {
+      "stage": "denwa-adv",
+      "step": "kimeru"
+    },
+    {
+      "stage": "keihi",
+      "step": "kimeru"
+    },
+    {
+      "stage": "nara",
+      "step": "kimeru"
+    },
+    {
+      "stage": "kenshin",
+      "step": "kimeru"
+    },
+    {
+      "stage": "sekkei",
+      "sections": ["s01-ticket", "s02-yomu"],
+      "step": "sekkei"
+    },
+    {
+      "stage": "sekkei",
+      "sections": ["s03-awanai"],
+      "step": "kimeru",
+      "from": "sekkei"
+    },
+    {
+      "stage": "sekkei",
+      "sections": ["s04-naosu"],
+      "step": "sekkei"
+    },
+    {
+      "stage": "review",
+      "step": "tsukuru"
+    },
+    {
+      "stage": "test",
+      "step": "test"
+    },
+    {
+      "stage": "shogai",
+      "sections": ["s01-renraku", "s02-saigen", "s03-issue", "s04-fix"],
+      "step": "tsukuru",
+      "from": "tsukau"
+    },
+    {
+      "stage": "shogai",
+      "sections": ["s05-owabi"],
+      "step": "tsukau"
+    },
+    {
+      "stage": "yukyu",
+      "step": "tsukau"
+    },
+    {
+      "stage": "youken",
+      "step": "tsukau"
+    },
+    {
+      "stage": "mitsumori",
+      "step": "tsukau"
+    },
+    {
+      "stage": "ido-shiru",
+      "step": "tsukau"
+    },
+    {
+      "stage": "ido-kikaku",
+      "step": "tsukau"
+    },
+    {
+      "stage": "ido-compe",
+      "step": "tsukau"
+    },
+    {
+      "stage": "ido-release",
+      "step": "tsukau"
+    },
+    {
+      "stage": "kobe",
+      "step": "tsukau"
+    },
+    {
+      "stage": "kyuryo",
+      "step": "tsukau"
+    },
+    {
+      "stage": "bosai",
+      "step": "tsukau"
+    },
+    {
+      "stage": "taifu",
+      "step": "tsukau"
+    },
+    {
+      "stage": "shucho",
+      "step": "tsukau"
+    },
+    {
+      "stage": "nenmatsu",
+      "step": "tsukau"
+    }
+  ]
+}

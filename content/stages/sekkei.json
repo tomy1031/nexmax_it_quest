@@ -48,6 +48,7 @@
           "who": "hendy",
           "text": "山本社長に お願いされた、予約の ページです。"
         },
+        { "t": "say", "who": "hendy", "text": "滝の 地図は、設計の 段に 来ました。" },
         { "t": "say", "who": "hendy", "text": "今日から、作ります。" },
         { "t": "say", "who": "hendy", "text": "チケットを 読んで ください。" },
         { "t": "say", "who": "hendy", "text": "朝礼は ここまでです。" },
@@ -181,6 +182,12 @@
           "text": "ヘンディさんに、チャットで 聞きましょう。"
         },
         { "t": "panel", "id": "sekkei", "mode": "shitsumon" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "滝の 地図の 印が、上の 段に もどりました。"
+        },
         { "t": "unfocus" },
         { "t": "tip", "id": "sekkei-tanaka" },
         {

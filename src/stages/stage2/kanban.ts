@@ -63,6 +63,9 @@ function boardOf(stageId: string) {
   return TICKET_BOARDS.find((b) => b.id === id) ?? null;
 }
 
+/** ステージ3で、下調べが まだ 終わって いない 場面（配属・ゲームの 世界・滝の 地図と 下調べ）。 */
+const BEFORE_DONE = new Set(["s01-haizoku", "s01-taki", "s01-chizu", "s01-shirabe"]);
+
 export interface KanbanView {
   repo: string;
   /** ほかの 人の チケット（動かない）。 */
@@ -127,16 +130,10 @@ export function kanbanView(
             ? 0
             : null;
     } else if (stageId === "stage2") {
-      col = has("tickets:stage2-bug")
-        ? 2
-        : has("fix-check:")
-          ? 1
-          : has("tester:")
-            ? 0
-            : null;
+      col = has("tickets:stage2-bug") ? 2 : has("fix-check:") ? 1 : has("tester:") ? 0 : null;
     } else {
       col =
-        has("tickets:aoba-done") || sectionId !== "s01-haizoku"
+        has("tickets:aoba-done") || !BEFORE_DONE.has(sectionId)
           ? 2
           : has("tickets:aoba-take")
             ? 1

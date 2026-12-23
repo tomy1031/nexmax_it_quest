@@ -33,6 +33,9 @@ const args = process.argv.slice(2);
 const urlArgIdx = args.indexOf("--url");
 const externalUrl = urlArgIdx >= 0 ? args[urlArgIdx + 1] : null;
 const strict = !args.includes("--no-fail");
+// 1つの 組の 画面だけ 調べる（例 --only taki。作っている 間に 使う。PR の 前は 付けずに 全部）
+const onlyArgIdx = args.indexOf("--only");
+const only = onlyArgIdx >= 0 ? args[onlyArgIdx + 1] : null;
 
 async function waitForServer(url, timeoutMs = 15000) {
   const start = Date.now();
@@ -666,6 +669,97 @@ async function main() {
       await page.waitForTimeout(200);
     }
 
+    /** 36. ウォーターフォールの 時間（docs/design/24_レクチャーの時間.md）: PC と スマホの 幅。 */
+    async function auditTaki() {
+      await seedStorage(page);
+      for (const [size, width, height] of [
+        ["pc", 1280, 720],
+        ["sp", 390, 844],
+      ]) {
+        await page.setViewportSize({ width, height });
+        await page.evaluate(() => localStorage.removeItem("nexmax-it-quest:taki"));
+        await page.goto(`${baseUrl}/stage/stage3?fast=1&from=s01-taki`, {
+          waitUntil: "domcontentloaded",
+        });
+        await page.waitForFunction(() => Boolean(window.__quest?.play().scene), null, {
+          timeout: 60000,
+        });
+        await page.evaluate(() => window.__quest.openPanel("taki", "play"));
+        await page.waitForSelector('[data-testid="taki-start"]');
+        await checkScreen(`36_01_taki_title_${size}`);
+        await page.click('[data-testid="taki-code"]');
+        await page.fill('[data-testid="taki-code-input"]', "12");
+        await page.click('[data-testid="taki-code-send"]');
+        await checkScreen(`36_02_taki_code_${size}`);
+        // 4人の 途中の 記録を 置いて 開き直す（4人で 選ぶ 所・1人の 理由・テストの 図・終わり）
+        const team = ["ソク", "ソピア", "ダラ", "チャンナ"];
+        const picks = {
+          s1: "s1-sugu",
+          s2: "s2-hai",
+          s3: "s3-zenbu",
+          s4: "s4-ato",
+          s5: "s5-30",
+          s6: "s6-sugu",
+          s7: "s7-hai",
+          s8: "s8-mama",
+          s9: "s9-sugu",
+          s10: "s10-naosu",
+        };
+        const upTo = (n) => Object.fromEntries(Object.entries(picks).slice(0, n));
+        for (const [name, game, step] of [
+          ["03_choose", { names: team, scene: 2, picks: upTo(2) }, "choose"],
+          ["04_reason", { names: ["ソク"], scene: 2, picks: upTo(3) }, "reason"],
+          ["05_test", { names: team, scene: 7, picks: upTo(7) }, "map"],
+          ["06_end", { names: team, scene: 10, picks }, "end"],
+        ]) {
+          await page.evaluate((g) => {
+            localStorage.setItem(
+              "nexmax-it-quest:taki",
+              JSON.stringify({ state: { game: { reasons: {}, ...g }, team: [] }, version: 1 }),
+            );
+          }, game);
+          await page.reload({ waitUntil: "domcontentloaded" });
+          await page.waitForFunction(() => Boolean(window.__quest?.play().scene), null, {
+            timeout: 60000,
+          });
+          await page.evaluate(() => window.__quest.openPanel("taki", "play"));
+          const wanted = step === "end" ? '[data-testid="taki-end"]' : `[data-step="${step}"]`;
+          for (let i = 0; i < 80 && (await page.locator(wanted).count()) === 0; i += 1) {
+            const next = page.locator('[data-testid="taki"] [data-quest="next"]');
+            if ((await next.count()) > 0) await next.click();
+            else await page.waitForTimeout(200);
+          }
+          await page.waitForSelector(wanted);
+          await checkScreen(`36_${name.replace("_", "_taki_")}_${size}`);
+        }
+        // 滝の 地図: いつもの 段と、上に もどった 段（第13週・第16週）
+        for (const [name, stage, from] of [
+          ["07", "stage3", "s01-chizu"],
+          ["08", "sekkei", "s03-awanai"],
+          ["09", "shogai", "s02-saigen"],
+        ]) {
+          await page.goto(`${baseUrl}/stage/${stage}?fast=1&from=${from}`, {
+            waitUntil: "domcontentloaded",
+          });
+          await page.waitForFunction(() => Boolean(window.__quest?.play().scene), null, {
+            timeout: 60000,
+          });
+          await closePreview();
+          await page.evaluate(() => window.__quest.openPanel("taki", "map"));
+          await page.waitForSelector('[data-testid="taki-map"]');
+          await checkScreen(`36_${name}_taki_map_${stage}_${size}`);
+        }
+      }
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.evaluate(() => localStorage.removeItem("nexmax-it-quest:taki"));
+    }
+    if (only === "taki") {
+      await auditTaki();
+      console.log(`\n合計: ${allIssues.length} 件の問題（--only taki）。${OUT_DIR}`);
+      if (strict && allIssues.length > 0) process.exitCode = 1;
+      return;
+    }
+
     // 01. タイトル（初回・設定前）
     await seedStorage(page, { ready: false });
     await page.goto(`${baseUrl}/`, { waitUntil: "load" });
@@ -1067,6 +1161,8 @@ async function main() {
       await page.waitForFunction((i) => window.__quest.play().panel?.id === i, id);
       await checkScreen(name);
     }
+
+    await auditTaki();
 
     // 06. 修了証
     await page.goto(`${baseUrl}/certificate/stage1`, { waitUntil: "load" });

@@ -1,5 +1,5 @@
-import { LoadingStrip } from "@/ui/LoadingMeter";
-import { useEffect, useRef, useState } from "react";
+import { LoadingMeter, LoadingStrip } from "@/ui/LoadingMeter";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { nextRequiredStage } from "@/app/stage-next";
 import { fetchOpenUntil, useAppSettings } from "@/lib/app-settings";
@@ -79,6 +79,8 @@ const NEXT_STAGE: Record<string, { stage: string; key: UiKey }> = {
   nomikai: { stage: "kaerimichi", key: "kaerimichi.next" },
 };
 
+const TakiPanel = lazy(() => import("@/ui/taki/TakiPanel").then((m) => ({ default: m.TakiPanel })));
+
 /** 台本が開く画面（NMChat・着がえ・路線図・メモ・連絡・修了証）。閉じると台本が先へ進む。 */
 export function Panels() {
   const panel = usePlay((s) => s.panel);
@@ -139,6 +141,19 @@ export function Panels() {
   // ふりかえり（カードを 2つの 箱に 分ける）も、3D の ホワイトボードが 見える ように 下に 出す（docs/design/19_案件の構成.md §14）
   if (panel.id === "furikaeri")
     return <FurikaeriPanel key={panel.mode} id={panel.mode ?? ""} onDone={close} />;
+  // ウォーターフォールの 時間（ゲームの 世界・滝の 地図。画面 いっぱい。docs/design/24_レクチャーの時間.md）
+  if (panel.id === "taki")
+    return (
+      <Suspense
+        fallback={
+          <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center bg-[#3b2c23]/40">
+            <LoadingMeter />
+          </div>
+        }
+      >
+        <TakiPanel key={panel.mode} mode={panel.mode ?? "play"} onDone={close} />
+      </Suspense>
+    );
   return (
     <div
       // 上は 右上の ボタン（読み上げ・日報・メニュー）の 1段ぶん あける。パネルの 中身に ボタンが 重ならない
