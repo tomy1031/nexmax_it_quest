@@ -69,6 +69,7 @@ function Board({ onDone }: { onDone: () => void }) {
   const [phase, setPhase] = useState<"sort" | "reason" | "done">("sort");
   const [fix, setFix] = useState<string | null>(null);
   const [missing, setMissing] = useState(false);
+  const [kakunin, setKakunin] = useState(false);
 
   useEffect(() => {
     const team = ensureTeam();
@@ -92,6 +93,7 @@ function Board({ onDone }: { onDone: () => void }) {
   }, []);
 
   const pool = SEIRI_CARDS.filter((c) => !placed[c.id]);
+  const mada = SEIRI_CARDS.some((c) => heard[c.id] === null);
   const decide = () => {
     const j = judgeBoard(placed);
     if (j.missing) {
@@ -111,6 +113,7 @@ function Board({ onDone }: { onDone: () => void }) {
       setFix(null);
       useSeiri.setState({ sorted: true, active: false, selected: null });
       playSfx("ok");
+      setKakunin(j.kakunin.length > 0);
       setPhase("reason");
     } else {
       setFix(j.first?.fix ?? null);
@@ -169,12 +172,13 @@ function Board({ onDone }: { onDone: () => void }) {
                   key={c.id}
                   id={c.id}
                   selected={selected === c.id}
-                  heardName={heard[c.id]?.mine ? t("seiri.me") : (heard[c.id]?.name ?? "")}
+                  heardName={heard[c.id]?.mine ? t("seiri.me") : (heard[c.id]?.name ?? null)}
                   mine={Boolean(heard[c.id]?.mine)}
                 />
               ))
             )}
           </div>
+          {mada && <HendyLine text={t("seiri.madaHendy")} testid="seiri-mada" />}
           <GlossChips texts={(pool.length ? pool : SEIRI_CARDS).map((c) => c.label)} />
           {/* 3つの 列 */}
           <div className="grid grid-cols-3 gap-2" data-hint-target="seiri-columns">
@@ -204,7 +208,7 @@ function Board({ onDone }: { onDone: () => void }) {
                     id={c.id}
                     selected={selected === c.id}
                     mark={marks?.[c.id]}
-                    heardName={heard[c.id]?.mine ? t("seiri.me") : (heard[c.id]?.name ?? "")}
+                    heardName={heard[c.id]?.mine ? t("seiri.me") : (heard[c.id]?.name ?? null)}
                     mine={Boolean(heard[c.id]?.mine)}
                     inColumn
                   />
@@ -247,6 +251,9 @@ function Board({ onDone }: { onDone: () => void }) {
         </>
       )}
 
+      {phase !== "sort" && kakunin && (
+        <HendyLine text={t("seiri.kakunin")} testid="seiri-kakunin" />
+      )}
       {phase !== "sort" && <Reason done={phase === "done"} onPass={() => setPhase("done")} />}
       {phase === "done" && (
         <div className="flex justify-end">
@@ -264,6 +271,20 @@ function Board({ onDone }: { onDone: () => void }) {
   );
 }
 
+/** ヘンディさんの 一言（カードの 下）。 */
+function HendyLine({ text, testid }: { text: string; testid: string }) {
+  return (
+    <p className="flex flex-wrap items-center gap-2 font-bold" data-testid={testid}>
+      <span className="rounded-full bg-[#b5482a] px-2.5 pt-1 pb-0.5 text-sm font-extrabold text-white [&_rt]:text-white">
+        <RubyText text={t("speaker.hendy")} />
+      </span>
+      <span className="text-lg">
+        <GlossText text={text} />
+      </span>
+    </p>
+  );
+}
+
 function CardChip({
   id,
   selected,
@@ -275,7 +296,8 @@ function CardChip({
   id: string;
   selected: boolean;
   mark?: "ok" | "ng";
-  heardName: string;
+  /** null = まだ だれも 聞いて いない。 */
+  heardName: string | null;
   mine: boolean;
   inColumn?: boolean;
 }) {
@@ -309,7 +331,9 @@ function CardChip({
           data-testid={`seiri-heard-${id}`}
           data-mine={String(mine)}
         >
-          <RubyText text={t("seiri.heardBy", { name: heardName })} />
+          <RubyText
+            text={heardName === null ? t("seiri.mada") : t("seiri.heardBy", { name: heardName })}
+          />
         </span>
       </span>
       {mark && (

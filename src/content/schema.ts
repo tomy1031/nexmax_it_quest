@@ -2481,7 +2481,11 @@ export const seiriCard = z.object({
   from: z.object({
     kind: z.enum(["known", "card", "bonus", "undecided"]),
     ids: z.array(z.string().min(1)).min(1),
+    /** 場面の はじめの「聞く 練習」で 全員が 聞いた 話（stage3 で 聞けて いなくても 自分が 聞いた 物に する）。 */
+    practice: z.boolean().optional(),
   }),
+  /** 「必ず」に しても 不正解に しない（山本社長に 見せて 確かめる）。 */
+  kakunin: z.boolean().optional(),
   /** 「必ず」の カード（判定は「必ず」だけ。ほかは「できれば」でも「あとで」でも よい）。 */
   must: z.boolean(),
   /** まちがえた ときに 出す 1文（答えの 列の 名前は 書かない）。 */

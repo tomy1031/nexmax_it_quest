@@ -101,7 +101,8 @@ async function board(page: Page, shot: string, useModel = false) {
   // 1回目:「相談中」の 写真を「必ず」に 置く
   for (const c of ["form", "jobs", "cond", "pay"]) await put(page, c, "must");
   await put(page, "design", "nice");
-  await put(page, "why", "nice");
+  // 会社の 話を「必ず」に しても 不正解に しない（useModel の 回で ためす）
+  await put(page, "why", useModel ? "must" : "nice");
   await put(page, "english", "later");
   await put(page, "photo", "must");
   await expect(page.getByTestId("seiri-decide")).toBeEnabled();
@@ -119,6 +120,7 @@ async function board(page: Page, shot: string, useModel = false) {
   await page.getByTestId("seiri-decide").click();
   // 理由を 1文: 1回目は 理由が 無い
   await expect(page.getByTestId("seiri-reason")).toBeVisible();
+  await expect(page.getByTestId("seiri-kakunin")).toHaveCount(useModel ? 1 : 0);
   await expect(page.getByTestId("seiri-reason-card-photo")).toHaveCount(0);
   await page.getByTestId("seiri-reason-card-form").click();
   await page.getByTestId("seiri-reason-input").fill("必ずです。");
@@ -437,11 +439,14 @@ test("ステージ3の 保存が あると、カードの「聞いた 人」が 
     if (p.panel) {
       expect(`${p.panel.id}:${p.panel.mode ?? ""}`).toBe("seiri:board");
       // 自分が 聞いた カード（ステージ3で 開いた・相談中と 言われた）
-      for (const c of ["jobs", "cond", "photo"])
+      // 色と 英語の ページは、はじめの 聞く 練習で 全員が 聞いて いる
+      for (const c of ["jobs", "cond", "photo", "design", "english"])
         await expect(page.getByTestId(`seiri-heard-${c}`)).toHaveAttribute("data-mine", "true");
-      // はじめから 分かって いる こと・開いて いない カード
-      for (const c of ["form", "pay", "english"])
+      // はじめから 分かって いる こと・だれも 聞いて いない カード
+      for (const c of ["form", "pay", "why"])
         await expect(page.getByTestId(`seiri-heard-${c}`)).toHaveAttribute("data-mine", "false");
+      await expectText(page, "seiri-heard-pay", "まだ 聞いて いません");
+      await expect(page.getByTestId("seiri-mada")).toBeVisible();
       await expectText(page, "seiri-heard-form", "ヘンディ");
       await page.waitForTimeout(500);
       await page.screenshot({ path: `${SHOTS}/seiri-board-saved.png` });
