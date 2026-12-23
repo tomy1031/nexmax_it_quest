@@ -8,7 +8,7 @@ import { runKurashi } from "./kurashi-common";
 test("国際郵便を 最初から 最後まで 通す（書いて 答える）", async ({ page }) => {
   const r = await runKurashi(page, {
     id: "ems",
-    write: { "ems-madoguchi": ["はこ", "船便で お願いします"] },
+    write: { "ems-madoguchi": ["はこ", "Tシャツと ぬいぐるみです。", "船便で お願いします。"] },
     rescue: ["ems-card:card"],
     whys: { "click:door-out": ["ems-eigo", "ems-fune"] },
   });

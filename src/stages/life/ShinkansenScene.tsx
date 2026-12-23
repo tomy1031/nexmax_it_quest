@@ -248,13 +248,13 @@ export function ShinHomeScene() {
   useSceneLayout({
     anchors: {
       "home-mae": { pos: [-0.4, 0, 8.3], yaw: Math.PI },
-      "home-tokyo": { pos: [-1.2, 0, 0.6], yaw: Math.PI * 0.55 },
+      "home-tokyo": { pos: [0.1, 0, 2.9], yaw: Math.PI },
     },
     walk: HO_WALK,
     blocks: HO_BLOCKS,
     shots: {
       keijiban: { pos: [0.9, 1.75, 6.4], look: [1.2, 2.25, 3.0], fov: 46 },
-      morimoto: { pos: [-1.5, 1.45, 1.75], look: [0.35, 0.95, 0.2], fov: 46 },
+      morimoto: { pos: [0.6, 1.4, 2.35], look: [0.02, 0.62, 0.5], fov: 48 },
     },
     camera: { mode: "follow", distance: 3.8, height: 2.1 },
     bounds: { minX: -2.9, maxX: 3.0, minZ: -11, maxZ: 12, maxY: 3.1 },
@@ -277,6 +277,16 @@ export function ShinHomeScene() {
         yaw={-Math.PI / 2}
         bg={NAVY}
       />
+      {tokyo && (
+        <Plate
+          text={t("shucho.eki.tokyo")}
+          w={1.7}
+          h={0.52}
+          pos={[0.2, 2.45, -1.6]}
+          bg={NAVY}
+          doubleSide
+        />
+      )}
       {!tokyo && (
         <DocBoard
           id="shucho-hassha"
@@ -335,8 +345,8 @@ export function ShinHomeScene() {
       {tokyo ? (
         <Person
           look={MORIMOTO}
-          pos={[0.35, 0, 0.2]}
-          yaw={-1.45}
+          pos={[0.05, 0, 0.6]}
+          yaw={0.1}
           motion={who === "morimoto" ? "talking" : "idle"}
         />
       ) : (
@@ -352,8 +362,8 @@ export function ShinHomeScene() {
       )}
       <Person
         look={HENDY}
-        pos={tokyo ? [-1.3, 0, -0.4] : [0.75, 0, 7.4]}
-        yaw={tokyo ? 1.4 : -0.6}
+        pos={tokyo ? [-1.0, 0, 1.7] : [0.75, 0, 7.4]}
+        yaw={tokyo ? 2.4 : -0.6}
         motion={who === "hendy" ? "talking" : "idle"}
         phase={0.5}
       />

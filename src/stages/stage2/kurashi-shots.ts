@@ -14,7 +14,7 @@ export const KURASHI_SHOTS: Record<string, Shot> = {
   "kurashi-calendar": { pos: [2.72, 1.6, -3.95], look: [2.72, 1.56, -4.88], fov: 44 },
   "kurashi-risa": {
     pos: [KURASHI_RISA[0] + 0.5, 1.4, KURASHI_RISA[2] + 1.75],
-    look: [KURASHI_RISA[0] + 0.05, 0.95, KURASHI_RISA[2]],
+    look: [KURASHI_RISA[0] + 0.05, 0.62, KURASHI_RISA[2]],
     fov: 44,
   },
 };

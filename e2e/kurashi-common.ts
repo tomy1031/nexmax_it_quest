@@ -55,8 +55,8 @@ export interface KurashiRun {
   /** ここまで（この 場面が 終わったら やめる）。無ければ 修了証まで。 */
   until?: string;
   voice?: { answers: string[]; reply?: string };
-  /** 書いて 答える 時の 1回目（足りない）と 2回目。 */
-  write?: Record<string, [bad: string, good: string]>;
+  /** 書いて 答える 時の 1回目（足りない）と、そのあと 質問ごとの 答え。 */
+  write?: Record<string, [bad: string, ...goods: string[]]>;
   /** 3回 まちがえて 見本で 進む 手順（「work:step」）。 */
   rescue?: string[];
   /** 押して みる「なぜ？」（待って いる 合図 → なぜ？の id）。 */
@@ -180,20 +180,27 @@ async function talk(page: Page, mode: string, run: KurashiRun) {
     await id("talk-next").click();
     return;
   }
-  const [bad, good] = run.write![mode]!;
-  // 声と 書くの 両方を えらべる 会話では、先に「書いて 答える」を 押す
-  await expect(id("talk-write").or(id("talk-fallback")).first()).toBeVisible();
-  if (await id("talk-fallback").isVisible()) await id("talk-fallback").click();
-  await expect(id("talk-write")).toBeVisible();
+  // 声と 書くの 両方を えらべる 会話で「書いて 答える」を 押す。はじめの 質問は 1回 まちがえる
+  const [bad, ...goods] = run.write![mode]!;
+  const answer = async (text: string) => {
+    await id("talk-typed-input").fill(text);
+    await id("talk-typed-check").click();
+  };
+  await id("talk-typed-start").click();
+  await expect(id("talk-typed-input")).toBeVisible({ timeout: 20_000 });
   await page.screenshot({ path: `${SHOTS}/${run.id}-write-${mode}-0.png` });
-  await id("talk-write-input").fill(bad);
-  await id("talk-write-check").click();
-  await expect(id("talk-write-retry")).toBeVisible();
-  await id("talk-write-input").fill(good);
-  await id("talk-write-check").click();
-  await expect(id("talk-write-ok")).toBeVisible();
-  await page.screenshot({ path: `${SHOTS}/${run.id}-write-${mode}-1.png` });
-  await id("talk-write-next").click();
+  await answer(bad!);
+  await expect(id("talk-retry").first()).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/${run.id}-write-${mode}-1-ng.png` });
+  for (const [i, good] of goods.entries()) {
+    const before = await id("talk-partner").innerText();
+    await answer(good);
+    if (i + 1 < goods.length)
+      await expect.poll(() => id("talk-partner").innerText(), { timeout: 20_000 }).not.toBe(before);
+  }
+  await expect(id("talk-done")).toBeVisible({ timeout: 20_000 });
+  await page.screenshot({ path: `${SHOTS}/${run.id}-write-${mode}-2.png` });
+  await id("talk-next").click();
 }
 
 export async function runKurashi(page: Page, run: KurashiRun): Promise<KurashiResult> {
@@ -303,6 +310,15 @@ export async function runKurashi(page: Page, run: KurashiRun): Promise<KurashiRe
       }
       await page.getByTestId(`choice-${Math.max(0, right)}`).click();
       await page.waitForTimeout(250);
+      continue;
+    }
+    // 日付と 時間の 札（台本の time-card）
+    const card = page.getByTestId("time-card-next");
+    if (await card.isVisible()) {
+      await expect(card).toBeEnabled({ timeout: 15_000 });
+      await page.screenshot({ path: `${SHOTS}/${run.id}-${p.sectionId}-card.png` });
+      await card.click();
+      await expect(card).toBeHidden();
       continue;
     }
     if (p.verdict || p.line) {

@@ -9,7 +9,11 @@ test("東京へ 出張を 最初から 最後まで 通す（書いて 答える
   const r = await runKurashi(page, {
     id: "shucho",
     write: {
-      "shucho-aisatsu": ["こんにちは", "はじめまして。ネクストメイクの ソクです。"],
+      "shucho-aisatsu": [
+        "こんにちは",
+        "はじめまして。ネクストメイクの ソクです。",
+        "富士山が 見えました。",
+      ],
       "shucho-miyage": ["はい", "東京の おみやげです。どうぞ。"],
     },
     whys: { "click:kaisatsu": ["shucho-nimai"], "click:door-12": ["shucho-fuji"] },
