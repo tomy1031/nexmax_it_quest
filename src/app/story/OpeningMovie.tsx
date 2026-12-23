@@ -116,7 +116,7 @@ export function OpeningMovie({ movie, onDone }: { movie: OpeningMovieDef; onDone
               <RubyText text={line.text} />
             </p>
             {line.en && (
-              <p className="text-[clamp(0.85rem,1.35vw,1.15rem)] font-bold text-white" lang="en">
+              <p className="text-[clamp(0.95rem,1.8vw,1.6rem)] font-bold text-white" lang="en">
                 {line.en}
               </p>
             )}
