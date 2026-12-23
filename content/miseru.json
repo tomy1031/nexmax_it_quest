@@ -1,0 +1,607 @@
+{
+  "$comment": "Aoba：ページを 見せる（ステージ aoba-miseru。台本の panel \"miseru\" の mode tsutaeru・miseru・naosu・kurabe）。docs/design/26_ページを見せる.md。zairyo は AI に 渡せる 材料（from は stage3 の ミーティング content/meetings/aoba-kickoff.json の カードの id。色は 全員が 聞く 練習で 聞く）。shacho は 山本社長が 言う 文の 全部（AI の 社長も この 事実だけ）。点数・○✕は 無い（正解が 1つでは ない）。words・heard は 言い方の 見分けに 使う 字（学生は 読まない）。",
+  "meeting": "aoba-kickoff",
+  "sections": [
+    {
+      "id": "top",
+      "icon": "🌟",
+      "label": "いちばん 上",
+      "head": "はじめに 見える 所"
+    },
+    {
+      "id": "jobs",
+      "icon": "🍵",
+      "label": "仕事の 紹介",
+      "head": "仕事の 紹介"
+    },
+    {
+      "id": "cond",
+      "icon": "💰",
+      "label": "給料と 条件",
+      "head": "給料と 条件"
+    },
+    {
+      "id": "look",
+      "icon": "🎨",
+      "label": "色と 写真",
+      "head": "店の ようす"
+    },
+    {
+      "id": "apply",
+      "icon": "📨",
+      "label": "応募",
+      "head": "応募は こちら"
+    }
+  ],
+  "zairyo": [
+    {
+      "id": "job1",
+      "icon": "🍵",
+      "label": "茶道の 先生の 仕事",
+      "section": "jobs",
+      "memo": "茶道を 教える・イベント",
+      "page": "茶道を 教えます。イベントも します。",
+      "tell": ["お客さまに 茶道を 教えます。", "茶道の イベントも します。"]
+    },
+    {
+      "id": "job2",
+      "icon": "🏪",
+      "label": "店長の 仕事",
+      "section": "jobs",
+      "memo": "スタッフと お金を 見る・本社に 報告",
+      "page": "スタッフと 店の お金を 見ます。本社に 報告も します。",
+      "tell": ["店長は、スタッフと お金を 見ます。", "日本の 本社に 報告も します。"]
+    },
+    {
+      "id": "pay",
+      "icon": "💰",
+      "label": "給料",
+      "section": "cond",
+      "memo": "先生 月に 300,000円から・店長 月に 350,000円から",
+      "page": "茶道の 先生：月に 300,000円から ・ 店長：月に 350,000円から",
+      "tell": ["茶道の 先生は、月に 300,000円からです。", "店長は、月に 350,000円からです。"]
+    },
+    {
+      "id": "cond",
+      "icon": "✅",
+      "label": "応募の 条件",
+      "section": "cond",
+      "memo": "英語か クメール語・茶道の 資格",
+      "page": "英語か クメール語で 話せる 人。茶道の 先生は、茶道の 資格。",
+      "tell": ["英語か クメール語で 話せる 人です。", "茶道の 先生は、資格が 要ります。"]
+    },
+    {
+      "id": "start",
+      "icon": "📅",
+      "label": "いつから 働くか",
+      "section": "cond",
+      "memo": "8月ごろから",
+      "page": "8月ごろから",
+      "tell": ["8月ごろから 働いて ほしいです。"]
+    },
+    {
+      "id": "apply",
+      "icon": "📨",
+      "label": "応募の あと",
+      "section": "apply",
+      "memo": "履歴書 → オンラインの 面接",
+      "page": "応募の あと：履歴書を 見て、オンラインで 面接を します。",
+      "tell": ["履歴書を 見ます。", "その あと、オンラインで 面接を します。"]
+    },
+    {
+      "id": "design",
+      "icon": "🎨",
+      "label": "店の 色",
+      "section": "look",
+      "memo": "深い 緑と 白",
+      "page": "深い 緑と 白",
+      "tell": ["店は、深い 緑と 白です。"]
+    },
+    {
+      "id": "heart",
+      "icon": "💚",
+      "label": "会社の 思い",
+      "section": "top",
+      "story": true,
+      "memo": "条件だけで なく、会社の 思いも 伝える",
+      "page": "わたしたちの 思いを、聞いて ください。",
+      "tell": ["会社の 思いも、伝えたいです。"]
+    },
+    {
+      "id": "why",
+      "icon": "🌱",
+      "label": "笑顔の 話",
+      "section": "top",
+      "story": true,
+      "memo": "カンボジアで 抹茶を 出した。笑顔が 忘れられない",
+      "page": "カンボジアで 抹茶を 出しました。みなさんの 笑顔が 忘れられません。",
+      "tell": ["前に カンボジアで 抹茶を 出しました。", "みなさんの 笑顔が 忘れられません。"]
+    },
+    {
+      "id": "mata",
+      "icon": "💬",
+      "label": "「また 飲みたい」の 話",
+      "section": "top",
+      "story": true,
+      "memo": "学生さんが「また 飲みたい」と 言った → プノンペンに 店を 作る",
+      "page": "「また 飲みたい」と 言って くれました。だから、プノンペンに 店を 作ります。",
+      "tell": [
+        "学生さんが、「また 飲みたい」と 言いました。",
+        "だから、プノンペンに 店を 作ります。"
+      ]
+    },
+    {
+      "id": "photo",
+      "icon": "📷",
+      "label": "その 日の 写真",
+      "section": "look",
+      "memo": "カンボジアで 抹茶を 出した 日の 写真",
+      "page": "その 日の 写真",
+      "tell": ["その 日の 写真が あります。", "今、送りますね。"]
+    }
+  ],
+  "page": {
+    "site": "Aoba 新しい 店の スタッフ",
+    "boshu": "スタッフを 募集して います",
+    "boshuSub": "茶道の 先生と 店長 ・ プノンペン",
+    "aki": "まだ 分かりません",
+    "noPhoto": "写真は まだ ありません",
+    "job1Head": "茶道の 先生",
+    "job2Head": "店長",
+    "rows": {
+      "pay": "給料",
+      "cond": "条件",
+      "start": "いつから"
+    },
+    "form": ["名前", "メール", "メッセージ"],
+    "send": "応募する",
+    "sendFrom": "学生さんの 声：「%text%」",
+    "deco": {
+      "step1": "履歴書",
+      "step2": "オンラインの 面接"
+    }
+  },
+  "colors": [
+    {
+      "id": "hai",
+      "label": "灰色",
+      "main": "#6b7280",
+      "soft": "#eceef1",
+      "ink": "#3b4048",
+      "heard": ["灰色", "はいいろ", "グレー"]
+    },
+    {
+      "id": "midori",
+      "label": "深い 緑と 白",
+      "main": "#1f5b43",
+      "soft": "#eef5f0",
+      "ink": "#1c3f30",
+      "heard": ["緑", "みどり", "グリーン", "店の色", "みせのいろ", "店と同じ", "みせとおなじ"]
+    },
+    {
+      "id": "aka",
+      "label": "赤",
+      "main": "#a8323a",
+      "soft": "#fbeeee",
+      "ink": "#5e1d22",
+      "heard": ["赤", "あかい", "あかいろ", "レッド"]
+    },
+    {
+      "id": "ao",
+      "label": "青",
+      "main": "#23589a",
+      "soft": "#ecf3fb",
+      "ink": "#183a63",
+      "heard": ["青", "あおい", "あおいろ", "ブルー"]
+    },
+    {
+      "id": "cha",
+      "label": "茶色",
+      "main": "#7a4d2b",
+      "soft": "#f7f0e9",
+      "ink": "#4b2f1a",
+      "heard": ["茶色", "ちゃいろ"]
+    },
+    {
+      "id": "momo",
+      "label": "ピンク",
+      "main": "#b23a72",
+      "soft": "#fceef5",
+      "ink": "#662043",
+      "heard": ["ピンク", "桃色", "ももいろ"]
+    },
+    {
+      "id": "kiiro",
+      "label": "黄色",
+      "main": "#8a6410",
+      "soft": "#fdf6e0",
+      "ink": "#553d09",
+      "heard": ["黄色", "きいろ", "イエロー"]
+    }
+  ],
+  "ai": {
+    "first": ["ページを 作りました。"],
+    "missing": "%label%は、まだ 聞いて いません。",
+    "leaveOpen": "空けて おきます。",
+    "put": "「%label%」を 入れました。",
+    "storyBottom": "思いの 話は、下に 小さく 入れました。",
+    "done": "はい。直しました。",
+    "ownTop": "いちばん 上を、その 言葉に しました。",
+    "mada": "その 話は、まだ 聞いて いません。",
+    "mou": "もう 入って います。",
+    "same": "今、その 形です。",
+    "askTarget": "どこを 直しますか。",
+    "askWhere": "どこに 置きますか。上ですか、下ですか。",
+    "askTop": "いちばん 上に、何と 書きますか。",
+    "back": "1つ 前の ページに もどしました。",
+    "thinking": "ページを 直して います…"
+  },
+  "shacho": {
+    "top": {
+      "boshu": {
+        "face": "thinking",
+        "lines": ["きれいな ページですね。", "…うーん、分かりました。"]
+      },
+      "omoi": {
+        "face": "surprised",
+        "then": "natsukashii",
+        "lines": ["覚えて いて くれたんですね。"]
+      },
+      "kore": {
+        "face": "surprised",
+        "then": "natsukashii",
+        "lines": ["これです。", "わたしが 言いたかった ことです。"]
+      },
+      "own": {
+        "face": "happy",
+        "then": "thinking",
+        "lines": ["「%words%」…。", "%nickname%さんの 言葉ですか。"]
+      },
+      "ok": {
+        "face": "happy",
+        "lines": ["はい。いい ページです。"]
+      }
+    },
+    "shita": {
+      "face": "happy",
+      "then": "thinking",
+      "lines": ["いいですね。", "でも、下まで 見て もらえるでしょうか。"]
+    },
+    "aki": {
+      "face": "troubled",
+      "lines": ["ここは、まだ 空いて いますね。"]
+    },
+    "sorotta": {
+      "face": "happy",
+      "nod": true,
+      "lines": ["はい。これで 分かりますね。"]
+    },
+    "iroChigau": {
+      "face": "thinking",
+      "lines": ["店の 色と、少し ちがいますね。"]
+    },
+    "iroOnaji": {
+      "face": "happy",
+      "lines": ["店と 同じ 色ですね。"]
+    },
+    "shashin": {
+      "face": "natsukashii",
+      "lines": ["あの 日の 写真ですね。"]
+    },
+    "oubo": {
+      "face": "normal",
+      "lines": ["カンボジアの 学生さんは、", "どこで 仕事を さがしますか。"]
+    },
+    "ouboOk": {
+      "face": "happy",
+      "lines": ["知りませんでした。", "ありがとう ございます。"]
+    },
+    "ouboAto": {
+      "face": "happy",
+      "lines": ["ここは、大丈夫です。"]
+    },
+    "ouboWakaranai": {
+      "face": "normal",
+      "lines": ["では、クラスの 友だちに", "聞いて みて ください。"]
+    },
+    "hai": {
+      "face": "normal",
+      "nod": true,
+      "lines": ["はい。"]
+    },
+    "bonyari": {
+      "face": "thinking",
+      "lines": ["はい。いいと 思います。"]
+    },
+    "bonyariOk": {
+      "face": "happy",
+      "lines": ["はい。いいと 思います。"]
+    },
+    "kiniTop": {
+      "face": "thinking",
+      "lines": ["仕事の 条件だけに 見えます。"]
+    },
+    "kiniAki": {
+      "face": "troubled",
+      "lines": ["「%label%」が、まだ 空いて います。"]
+    },
+    "kiniIro": {
+      "face": "thinking",
+      "lines": ["店は、深い 緑と 白です。"]
+    },
+    "kiniHoka": {
+      "face": "thinking",
+      "lines": ["ここは、大丈夫です。", "「%label%」が、気に なります。"]
+    },
+    "kiniNai": {
+      "face": "happy",
+      "lines": ["もう ありません。"]
+    },
+    "omoiHanasu": {
+      "face": "natsukashii",
+      "lines": [
+        "会社の 思いも、伝えたいです。",
+        "前に カンボジアで 抹茶を 出しました。",
+        "みなさんの 笑顔が 忘れられません。"
+      ]
+    },
+    "omoiTsuzuki": {
+      "face": "natsukashii",
+      "lines": ["前に カンボジアで 抹茶を 出しました。", "みなさんの 笑顔が 忘れられません。"]
+    },
+    "mata": {
+      "face": "natsukashii",
+      "lines": ["もう 1つ、思い出しました。", "その 日の ことを、お話しします。"]
+    },
+    "zenbu": {
+      "face": "happy",
+      "lines": ["もう、全部 お話ししました。", "ページで、伝えて ください。"]
+    },
+    "shashinMada": {
+      "face": "normal",
+      "lines": ["店の 写真は、まだ 相談中です。"]
+    },
+    "mitei": {
+      "face": "normal",
+      "lines": ["それは、まだ 決まって いません。", "会社で 聞いて みますね。"]
+    },
+    "kikoenai": {
+      "face": "normal",
+      "lines": ["すみません。もう 一度 お願いします。"]
+    },
+    "hokamo": {
+      "face": "normal",
+      "lines": ["「%label%」も、見せて ください。"]
+    },
+    "ok": {
+      "face": "happy",
+      "nod": true,
+      "lines": ["はい。これで お願いします。"]
+    },
+    "kaeru": {
+      "face": "thinking",
+      "lines": ["…はい。会社で 考えます。"]
+    },
+    "modoru": {
+      "face": "normal",
+      "lines": ["はい。何でしょうか。"]
+    }
+  },
+  "hendy": {
+    "kaeru": ["山本社長の 顔を 見ましたか。", "ここで、少し 止まりましたね。"],
+    "modoru": ["まだ エレベーターの 前に います。", "もう 一度、聞いて みましょう。"]
+  },
+  "okuda": {
+    "page": {
+      "given": ["job1", "job2", "pay", "cond", "start", "apply", "design", "heart", "why", "mata"],
+      "order": ["top", "jobs", "look", "cond", "apply"],
+      "top": "",
+      "storyAt": "top",
+      "storySize": "big",
+      "color": "midori",
+      "photoAt": null,
+      "big": [],
+      "send": [],
+      "deco": ["top", "jobs", "look", "apply"]
+    },
+    "koko": {
+      "top": ["ここは、笑顔の 話です。"],
+      "jobs": ["ここは、2つの 仕事の 話です。"],
+      "cond": ["ここは、給料と 条件です。"],
+      "look": ["ここは、店の 色と 写真です。"],
+      "apply": ["ここは、応募の 所です。"]
+    },
+    "doushite": {
+      "top": ["わたしも 会って みたく なりました。", "だから、はじめに 見せたいです。"],
+      "jobs": ["2つの 仕事は、ちがう 仕事です。", "だから、写真も 2つ 入れました。"],
+      "cond": ["店の ことを、先に 見せたいです。", "だから、給料は その 下です。"],
+      "look": ["店に 行った 気持ちに なります。", "だから、写真を 3つ 入れました。"],
+      "apply": ["応募の あとは、少し 心配です。", "だから、順番を 書きました。"]
+    },
+    "kiku": ["ここは、どうして こう しましたか。"],
+    "mouIchido": ["見た 人は、どう 思いますか。"],
+    "naruhodo": ["よく 分かりました。"],
+    "kufu": ["これは、いいですね。", "ぼくは 思いつきませんでした。"],
+    "ireta": ["いいですよ。使って ください。"]
+  },
+  "kufu": {
+    "own": "いちばん 上の 言葉",
+    "send": "応募の 所に 足した こと",
+    "photo": "その 日の 写真",
+    "order": "ページの 順番",
+    "color": "ページの 色",
+    "story": "思いの 話を 置いた 所"
+  },
+  "channels": [
+    {
+      "id": "facebook",
+      "add": "Facebookで 見る",
+      "heard": ["facebook", "フェイスブック", "フェイスブク", "フェスブック", "fb"]
+    },
+    {
+      "id": "telegram",
+      "add": "Telegramで 送る",
+      "heard": ["telegram", "テレグラム", "テレグラ"]
+    },
+    {
+      "id": "tomodachi",
+      "add": "友だちに 送る",
+      "heard": ["友だち", "友達", "ともだち", "友人", "家族", "かぞく"]
+    },
+    {
+      "id": "daigaku",
+      "add": "大学で 見る",
+      "heard": ["大学", "だいがく", "学校", "がっこう", "先生", "せんせい"]
+    },
+    {
+      "id": "tiktok",
+      "add": "TikTokで 見る",
+      "heard": ["tiktok", "ティックトック", "ティクトク", "チックトック"]
+    },
+    {
+      "id": "instagram",
+      "add": "Instagramで 見る",
+      "heard": ["instagram", "インスタ"]
+    },
+    {
+      "id": "linkedin",
+      "add": "LinkedInで 見る",
+      "heard": ["linkedin", "リンクトイン"]
+    }
+  ],
+  "ladders": {
+    "tsutaeru": {
+      "words": ["naosu", "junban", "egao"],
+      "look": {
+        "target": "miseru-page",
+        "text": "ページの いちばん 上を 見ましょう。だれに 見せる ページですか。"
+      },
+      "near": "「〇〇を 上に して ください」と、AIに 言えます。"
+    },
+    "miseru": {
+      "words": ["kininaru", "tsutaeru", "riyu"],
+      "look": {
+        "target": "miseru-kao",
+        "text": "山本社長の 顔を 見ましょう。目は、どこを 見て いますか。"
+      },
+      "near": "「どこが 気に なりますか。」と 聞けます。"
+    },
+    "oubo": {
+      "words": ["obo", "tsutaeru"],
+      "look": {
+        "target": "miseru-kao",
+        "text": "山本社長が、あなたに 聞いて います。"
+      },
+      "near": "あなたや 友だちは、どこで 仕事を さがしますか。"
+    },
+    "kiku": {
+      "words": ["riyu", "junban"],
+      "look": {
+        "target": "miseru-okuda",
+        "text": "2つの ページの ちがう 所を 見ましょう。"
+      },
+      "near": "「どうして、〇〇が 上ですか。」と 聞けます。"
+    },
+    "riyu": {
+      "words": ["riyu", "tsutaeru"],
+      "look": {
+        "target": "miseru-mine",
+        "text": "光って いる 所を 見ましょう。だれに 見て ほしいですか。"
+      },
+      "near": "「〇〇から、こう しました。」と 言えます。"
+    }
+  },
+  "ui": {
+    "memoTitle": "自分の メモ",
+    "memoLead": "メモを 押すと、AIに 伝わります。",
+    "memoNone": "聞いた メモは、色の 話だけです。大丈夫です。山本社長に 見せて、聞きましょう。",
+    "pageTitle": "AIが 作った ページ",
+    "askAi": "AIに 直して もらう",
+    "askAiPlace": "例：仕事の 紹介を 上に して ください",
+    "ownTopOpen": "いちばん 上の 言葉を 書く",
+    "ownTopPlace": "自分の 言葉で 書きましょう",
+    "ownTopSet": "この 言葉に する",
+    "undo": "1つ 前に もどす",
+    "go": "見せに 行く",
+    "send": "送る",
+    "talkShacho": "山本社長に 話す",
+    "talkPlace": "聞きたい ことを 書きましょう",
+    "answerPlace": "答えを 書きましょう",
+    "mic": "声で 話す",
+    "close": "これで よろしいですか",
+    "kao": "%name%さん、山本社長の 顔を 見て ください。",
+    "newMemo": "新しい メモ",
+    "newMemoLead": "押すと、AIが ページに 入れます。",
+    "next": "つぎへ",
+    "mine": "%name%さんの ページ",
+    "okuda": "奥田さんの ページ",
+    "kikuLead": "奥田さんの ページで、気に なる 所を 押して 聞きましょう。",
+    "kikuPlace": "奥田さんに 聞きたい こと",
+    "kotaeLead": "自分の 言葉で、理由を 話しましょう。",
+    "kotaePlace": "理由を 書きましょう",
+    "mane": "まねしたい 所が あれば、1つ 入れられます。",
+    "maneIreru": "「%label%」を まねする",
+    "maneNashi": "このままに する",
+    "wallTitle": "Aobaの ページ",
+    "omo": "山本社長が 止まった 所",
+    "writeLead": "書いて 話す",
+    "you": "自分"
+  },
+  "yomi": {
+    "omoi": [
+      "笑顔",
+      "飲みたい",
+      "思い",
+      "忘れ",
+      "抹茶を 出し",
+      "会いたい",
+      "会いに",
+      "気持ち",
+      "心"
+    ],
+    "job1": ["茶道", "先生"],
+    "job2": ["店長", "てんちょ"],
+    "pay": ["給料", "きゅうりょ", "月給", "お金", "いくら"],
+    "cond": ["条件", "資格", "経験", "英語", "クメール"],
+    "notCond": ["英語の ページ", "英語版"],
+    "start": ["いつから", "何月から", "8月", "働き始め", "はたらきはじめ"],
+    "jobs": ["仕事"],
+    "notJobs": ["仕事を さがし"],
+    "apply": ["応募の あと", "面接", "履歴書"],
+    "photo": ["写真", "しゃしん"],
+    "design": ["店の 色", "お店の 色", "色の 話", "色の メモ"],
+    "story": ["笑顔", "気持ち", "また 飲みたい", "のみたい", "会社の 思い", "忘れられ"],
+    "condAt": ["給料", "きゅうりょ", "条件", "お金", "月給", "いつから"],
+    "jobsAt": ["仕事", "紹介", "先生", "店長", "茶道"],
+    "applyAt": ["応募", "フォーム", "ボタン"]
+  },
+  "told": {
+    "heart": ["思いも"],
+    "why": ["笑顔"],
+    "pay": ["300", "350", "30まん", "35まん"],
+    "cond": ["クメール", "資格"],
+    "start": ["8月"],
+    "job1": ["イベント"],
+    "job2": ["本社"],
+    "apply": ["履歴書"],
+    "design": ["深い 緑"],
+    "photo": ["写真が あります"]
+  },
+  "persona": [
+    "You are Yamamoto, the president of a Japanese tea company. A new employee, a beginner learner of Japanese (JLPT N4), shows you a recruiting web page.",
+    "Speak only Japanese. Use short and easy sentences (one or two sentences, up to 30 characters each). Be warm and calm.",
+    "You may use only the facts below. Never add numbers, names, places or episodes.",
+    "%facts%",
+    "How deep you answer depends on how the student asks:",
+    "- A vague question such as 「どうですか」 or 「いいですか」: say only 「はい。いいと 思います。」. Do not tell any fact.",
+    "- 「どこが 気に なりますか」: say what is empty or missing on the page now.",
+    "- A question about your reason, feeling or what you want to tell: tell heart and why.",
+    "- A question about a fact (salary, conditions, jobs): tell that fact.",
+    "- Anything that is not in the facts: 「それは、まだ 決まって いません。会社で 聞いて みますね。」",
+    "Never tell the student what to ask, and never say that an answer is right or wrong.",
+    "If the student has a good idea of their own, say that you like it.",
+    "Call told() with the fact id each time you tell a fact, and face() when your feeling changes.",
+    "The page shows now: %section%. You are still thinking about: %left%.",
+    "When a message says \"Now say exactly this\", say exactly that and wait."
+  ]
+}

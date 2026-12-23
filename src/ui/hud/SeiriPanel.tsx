@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { SeiriColumn, SeiriSize } from "@/content/schema";
 import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
-import type { TeamMeetingState } from "@/lib/meeting/types";
+import { loadStage3 } from "@/lib/miseru-store";
 import {
   amountOf,
   boardSummary,
@@ -22,8 +22,7 @@ import {
   totalDays,
   useSeiri,
 } from "@/lib/seiri";
-import { ensureTeam, teamKey } from "@/lib/team/store";
-import { createTeamSync } from "@/lib/team/sync";
+import { ensureTeam } from "@/lib/team/store";
 import { t, type UiKey } from "@/lib/t";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
@@ -62,24 +61,6 @@ const COL_HEAD: Record<SeiriColumn, string> = {
   later: "bg-[#3a64a0]",
 };
 
-/** stage3 の ミーティングの 保存（端末と DB）。上級（stage3-adv）しか 無ければ そちら。 */
-async function loadStage3(): Promise<TeamMeetingState | null> {
-  const team = ensureTeam();
-  for (const [stage, id] of [
-    ["stage3", SEIRI.board.meeting],
-    ["stage3-adv", `${SEIRI.board.meeting}-adv`],
-  ] as const) {
-    try {
-      const sync = createTeamSync<TeamMeetingState>(stage, team);
-      const saved = await sync.load(`${teamKey(stage, team)}:${id}`);
-      if (saved) return saved;
-    } catch {
-      // 読めなければ 保存 なし（チームの 人が 聞いた 物に する）
-    }
-  }
-  return null;
-}
-
 function Board({ onDone }: { onDone: () => void }) {
   const placed = useSeiri((s) => s.placed);
   const selected = useSeiri((s) => s.selected);
@@ -100,7 +81,7 @@ function Board({ onDone }: { onDone: () => void }) {
       heard: heardByOf(null, members, me.id, hendy, t("seiri.san")),
     });
     let alive = true;
-    void loadStage3().then((saved) => {
+    void loadStage3(SEIRI.board.meeting).then((saved) => {
       if (!alive || !saved) return;
       useSeiri.setState({ heard: heardByOf(saved, members, me.id, hendy, t("seiri.san")) });
     });
