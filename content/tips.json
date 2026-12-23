@@ -1565,6 +1565,42 @@
       "en": "The meaning of result letters A-E can differ by clinic. In one common system C means 're-test and improve your lifestyle', D means 'detailed exam or treatment needed' and E means 'already under treatment'. Always read the explanation on your own result sheet.",
       "image": "/img/tips/kekka-kimari.webp",
       "pose": "guide"
+    },
+    {
+      "id": "hanami-mankai",
+      "title": "大阪の 桜は 4月の はじめ",
+      "text": "大阪の 桜は、4月4日ごろに 満開に なる ことが 多いです。花が ほとんど 咲いた 日です。",
+      "more": "満開から 1週間ぐらいで 散り始めます。だから、急いで 見に 行く 人も います。",
+      "en": "In Osaka, cherry trees usually reach full bloom around April 4. It is called full bloom when about 80% of the flowers are open. The petals start to fall soon after, so people hurry to see them.",
+      "image": "/img/tips/hanami-mankai.webp",
+      "pose": "hello"
+    },
+    {
+      "id": "sakura-ne",
+      "title": "桜の 根は 踏まない",
+      "text": "根の まわりを たくさん 踏むと、桜は 弱く なります。枝を 折るのも だめです。",
+      "more": "決まりは 公園で ちがいます。だれも いない 場所とりが だめな 公園も あります。",
+      "en": "If many people step on the ground around the roots, a cherry tree gets weak and may even die. Do not break branches either. Rules differ from park to park: some do not allow people to leave a sheet with nobody there to hold a spot.",
+      "image": "/img/tips/sakura-ne.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "sakura-akai",
+      "title": "散る 前の サイン",
+      "text": "花の まん中が 緑なら、まだ 散りません。赤く なったら、もうすぐ 散ります。",
+      "more": "強い 雨や 風の 日は、もっと 早く 散ります。",
+      "en": "Look at the center of the flower. If it is green, the petals will stay a little longer. When it turns red, they are about to fall. Rain and strong wind make them fall earlier.",
+      "image": "/img/tips/sakura-akai.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "sakura-clone",
+      "title": "桜の 木は クローン",
+      "text": "この 桜の 名前は「ソメイヨシノ」です。もとは 1本の 木で、人が 枝から 増やしました。",
+      "more": "全部 同じ 木の クローンなので、暖かく なると いっしょに 咲きます。",
+      "en": "These cherry trees are Somei-yoshino. They all come from one original tree and were multiplied by grafting its branches, so they are genetic clones. That is why trees in the same area bloom and fall together - a bit like cloning a repository in Git!",
+      "image": "/img/tips/sakura-clone.webp",
+      "pose": "listen"
     }
   ]
 }

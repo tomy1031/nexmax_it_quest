@@ -104,6 +104,8 @@ export const LISTEN_SPOTS: Record<string, ListenSpot> = {
   "shacho-compe": { base: "compe-shacho" },
   "shacho-owari": { base: "compe-shacho" },
   // 週末の 町: 案内の 人の 横に、場面の 板が ある
+  // 会社の 自分の フロア（はじめての 週末の 花見の さそい）
+  "hanami-sasoi": { base: "hendy", up: 0.35, left: 0.5, board: BOARD },
   "nara-shika": { base: "guide" },
   "kobe-kitano": { base: "guide" },
   // 本人限定受取（不在票の ステージ）。国際郵便と 同じ 郵便局の 窓口

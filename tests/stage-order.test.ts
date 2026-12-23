@@ -118,17 +118,10 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
       "ido-release",
     ]);
     expect(tabs("marine")).toEqual(["youken", "mitsumori"]);
-    expect(tabs("town1")).toEqual([
-      "life2",
-      "nomikai",
-      "kaerimichi",
-      "heya",
-      "yakusho",
-      "supermarket",
-    ]);
-    expect(tabs("town2")).toEqual(["ginko", "gomi", "kyoto", "kusuri", "keihi", "byoin"]);
-    expect(tabs("town3")).toEqual(["yubin", "nara", "kenshin", "ems", "kobe", "kyuryo"]);
-    expect(tabs("town4")).toEqual(["yukyu", "bosai", "taifu", "shucho", "nenmatsu"]);
+    expect(tabs("town1")).toEqual(["hanami", "life2", "nomikai", "kaerimichi", "heya", "yakusho"]);
+    expect(tabs("town2")).toEqual(["supermarket", "ginko", "gomi", "kyoto", "kusuri", "keihi"]);
+    expect(tabs("town3")).toEqual(["byoin", "yubin", "nara", "kenshin", "ems", "kobe"]);
+    expect(tabs("town4")).toEqual(["kyuryo", "yukyu", "bosai", "taifu", "shucho", "nenmatsu"]);
   });
 
   it("仕事の 道は 1本道: 体験を 除いた 1つ 前の 仕事で 開く", () => {
@@ -152,8 +145,8 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
     }
     // 仕事の ステージには gate を 書かない
     expect(work.every((s) => s.gate === undefined)).toBe(true);
-    // 生活の ステージの 数（ランチ2・飲み会・終電・部屋・スーパー・区役所・銀行・ごみ・京都・薬局・経費・病院・不在票・奈良・健康診断・国際郵便・神戸・給料・有給・地震・台風・出張・年末調整）
-    expect(life).toHaveLength(23);
+    // 生活の ステージの 数（花見・ランチ2・飲み会・終電・部屋・スーパー・区役所・銀行・ごみ・京都・薬局・経費・病院・不在票・奈良・健康診断・国際郵便・神戸・給料・有給・地震・台風・出張・年末調整）
+    expect(life).toHaveLength(24);
   });
 
   it("第4週の 質問（shitsumon）は SES の 面接（skillsheet）より 前。案件の 順は 会社の 中 → SES → 受託 → 作って とどける", () => {
@@ -166,7 +159,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
   it("保存の id は 今までと 同じで、重ならない。前の 並び（2026-12-13）の ステージは 1つも 消えて いない", () => {
     const saves = STAGE_ORDER.map((s) => s.save);
     expect(new Set(saves).size).toBe(saves.length);
-    // 2026-12-13 の 並びに、あとから 足した ステージ（aoba-seiri・aoba-miseru・はじめての チケット・はじめての 日・自社開発 IDO を 知る・現地調査・設計書を 読む・伝えて 知らせる・週末の 奈良と 神戸）を 足した 物
+    // 2026-12-13 の 並びに、あとから 足した ステージ（aoba-seiri・aoba-miseru・はじめての チケット・はじめての 日・自社開発 IDO を 知る・現地調査・設計書を 読む・伝えて 知らせる・週末の 奈良と 神戸・花見）を 足した 物
     expect([...saves].sort()).toEqual(
       [
         ...LEGACY_LINE_1213,
@@ -198,9 +191,10 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
         "kenshin",
         "keihi",
         "heya",
+        "hanami",
       ].sort(),
     );
-    expect(saves).toHaveLength(59);
+    expect(saves).toHaveLength(60);
   });
 
   it("after は 並びに ある ステージで、自分より 前", () => {
@@ -492,7 +486,7 @@ describe("次に 遊ぶ ステージ（1つだけ 光る）", () => {
   });
 
   it("仕事を 全部 クリアすると、町の 生活の まだの いちばん 前が 光る。全部 クリアすると 無い", () => {
-    expect(nextOf(workUntil("mitsumori"))).toEqual(["life2"]);
+    expect(nextOf(workUntil("mitsumori"))).toEqual(["hanami"]);
     const all = Object.fromEntries(STAGE_ORDER.map((s) => [s.save, done]));
     expect(nextOf(all)).toEqual([]);
   });
