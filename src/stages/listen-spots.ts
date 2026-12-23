@@ -56,6 +56,8 @@ export const LISTEN_SPOTS: Record<string, ListenSpot> = {
     board: { ...BOARD, x: 0.12 },
     face: { image: "img/people/yamamoto.webp" },
   },
+  // スクリーンに 文を 出す（板は 立てない）
+  "aoba-egao": { base: "miseru-kiku", up: 0.42 },
   "shogai-rusuden": {
     base: "my-desk",
     up: 0.3,

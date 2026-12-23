@@ -54,6 +54,7 @@ export type StageTab =
   | "skillsheet"
   | "ido-shiru"
   | "seiri"
+  | "miseru"
   | "hajimete"
   | "ido-chosa"
   | "sekkei"
@@ -202,12 +203,13 @@ const LINES: readonly Line[] = [
   // ── 仕事 ── 受託 Aoba（第10〜12週）
   { tab: 3,            save: "stage3",      area: "aoba",    labelKey: "select.tabStage3",     icon: "🍵", roof: "#479e6c", wall: "#eaf8e5", kind: "shop", adv: "stage3-adv" },
   { tab: "seiri",      save: "aoba-seiri",  area: "aoba",    labelKey: "select.tabSeiri",      icon: "🧮", roof: "#5f9a3e", wall: "#f1f8e6", kind: "flat" },
-  { tab: "sekkei",     save: "sekkei",      area: "aoba",    labelKey: "select.tabSekkei",     icon: "📐", roof: "#3f7d8c", wall: "#ecf6f8", kind: "flat" },
+  { tab: "miseru",     save: "aoba-miseru", area: "aoba",    labelKey: "select.tabMiseru",     icon: "💻", roof: "#2f8a5f", wall: "#eaf8f0", kind: "flat" },
   { tab: "mail",       save: "mail",        area: "aoba",    labelKey: "select.tabMail",       icon: "✉️", roof: "#c2577a", wall: "#fdeef3", kind: "flat" },
   { tab: "toritsugi",  save: "toritsugi",   area: "aoba",    labelKey: "select.tabToritsugi",  icon: "📞", roof: "#2a9d8f", wall: "#e7f7f4", kind: "flat" },
   { tab: "denwa",      save: "denwa",       area: "aoba",    labelKey: "select.tabDenwa",      icon: "☎️", roof: "#3394a3", wall: "#e6f6f8", kind: "flat", adv: "denwa-adv" },
 
-  // ── 仕事 ── 作って とどける（第13〜16週。設計 → レビュー → テスト → 本番の エラー。sekkei は 受託 Aoba の エリアに 入れた）
+  // ── 仕事 ── 作って とどける（第13〜16週。設計 → レビュー → テスト → 本番の エラー。sekkei は 2026-12-23 に 受託 Aoba から 移した。docs/design/26_ページを見せる.md §6）
+  { tab: "sekkei",     save: "sekkei",      area: "deliver", labelKey: "select.tabSekkei",     icon: "📐", roof: "#3f7d8c", wall: "#ecf6f8", kind: "flat" },
   { tab: "review",     save: "review",      area: "deliver", labelKey: "select.tabReview",     icon: "🔍", roof: "#725ec0", wall: "#f1ecfc", kind: "flat" },
   { tab: "test",       save: "test",        area: "deliver", labelKey: "select.tabTest",       icon: "🧪", roof: "#3c8d6e", wall: "#ebf7f1", kind: "flat" },
   { tab: "shogai",     save: "shogai",      area: "deliver", labelKey: "select.tabShogai",     icon: "🚨", roof: "#c74336", wall: "#fdedec", kind: "tall" },
@@ -374,6 +376,12 @@ export const LEGACY_LINE_1213: readonly string[] = [
  */
 export const LEGACY_LINE_1213_UNTIL = "2027-01-18T00:00:00.000Z";
 
+/**
+ * 3つ目の 前の 並び: 受託 Aoba の 中で「見積もり」の すぐ あとに「設計書」が あった 所だけ（2026-12-23 に「ページを 見せる」を 入れて、
+ * 設計書を 次の エリアの 先頭へ 移した）。見積もりまで 終えて いた 学生の「設計書」を 閉じない。
+ */
+export const LEGACY_SEKKEI: LegacyOrder = [["sekkei", ["aoba-seiri"]]];
+
 type LegacyOrder = readonly (readonly [save: string, after: readonly string[] | null])[];
 
 /** 前の 並びたち（古い 順）。どれかで 開いて いた 所は 開く。 */
@@ -383,6 +391,7 @@ const LEGACY_ORDERS: readonly { until: string; order: LegacyOrder }[] = [
     until: LEGACY_LINE_1213_UNTIL,
     order: LEGACY_LINE_1213.map((save, i) => [save, i === 0 ? null : [LEGACY_LINE_1213[i - 1]!]]),
   },
+  { until: LEGACY_LINE_1213_UNTIL, order: LEGACY_SEKKEI },
 ];
 
 /** 前の 並びで 開いて いた 保存の id（それぞれの 並びの 開く 条件を、その 並びの 時より 前の クリアだけで 計算する）。 */
@@ -410,7 +419,7 @@ const areaIndex = (a: AreaTheme) => AREAS.findIndex((x) => x.id === a);
  * 開く 条件: はじめから ／ after の どれかを クリア ／ そのステージを 始めた・クリアした ／
  * 同じ 道で 順番が 後ろの ステージを 1つでも クリアした ／ 管理者（unlockAll）／ 先生が 授業で その エリアを 開いた（classOpen）。
  * 町の 生活は、gate の 仕事か、それより 後ろの 仕事を 1つでも クリアすると 開く。
- * さらに、前の 並び（LEGACY_ORDER・LEGACY_LINE_1213）で 開いて いた 所も 開く（それぞれの 時より 前の クリアだけ）。
+ * さらに、前の 並び（LEGACY_ORDER・LEGACY_LINE_1213・LEGACY_SEKKEI）で 開いて いた 所も 開く（それぞれの 時より 前の クリアだけ）。
  * この 決まりで、前の 並びで 先に 進んで いた 人の 所が 急に ロックに ならない。
  *
  * 次に 遊ぶ ステージ（光る 所。いつも 1つまで）は 仕事の 道から 選ぶ: 先生が 開いた いちばん 後ろの 仕事の エリアに

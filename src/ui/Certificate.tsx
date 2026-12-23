@@ -55,6 +55,7 @@ import denwaAdv from "@content/stages/denwa-adv.json";
 import shitsumonAdv from "@content/stages/shitsumon-adv.json";
 import stage3Adv from "@content/stages/stage3-adv.json";
 import aobaSeiri from "@content/stages/aoba-seiri.json";
+import aobaMiseru from "@content/stages/aoba-miseru.json";
 import sekkei from "@content/stages/sekkei.json";
 import testStage from "@content/stages/test.json";
 import mitsumori from "@content/stages/mitsumori.json";
@@ -80,6 +81,7 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
     words: stage3Adv.words,
   },
   "aoba-seiri": { stage: "seiri.certStage", body: "seiri.certBody", words: aobaSeiri.words },
+  "aoba-miseru": { stage: "miseru.certStage", body: "miseru.certBody", words: aobaMiseru.words },
   sekkei: { stage: "sekkei.certStage", body: "sekkei.certBody", words: sekkei.words },
   test: { stage: "test.certStage", body: "test.certBody", words: testStage.words },
   youken: { stage: "youken.certStage", body: "youken.certBody", words: youken.words },

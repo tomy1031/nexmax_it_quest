@@ -41,6 +41,9 @@ import { HORENSO_SHOTS, useHorensoBoard } from "@/stages/stage2/horenso-state";
 import { MarineCards, MarineWhiteboard, useMarineBoard } from "@/stages/juta/MarineBoard";
 import { KishaBoard } from "@/stages/stage2/kisha-board";
 import { CompeScreen, HappyoStand, lookOf } from "@/stages/stage2/compe-parts";
+import { MiseruPeople, MiseruScreen } from "@/stages/stage2/miseru-parts";
+import { MISERU_SHOTS, MISERU_STAND } from "@/stages/stage2/miseru-state";
+import { useMiseruStage } from "@/lib/miseru-store";
 import { COMPE_SHOTS, HAPPYO_STAND, useCompe, useCompeStage } from "@/stages/stage2/compe-state";
 
 /**
@@ -160,6 +163,8 @@ export function MeetingRoomScene() {
       "my-seat-stand": { pos: [1.65, 0, ROWS[2]!], yaw: -Math.PI / 2 },
       // 社内コンペで 発表する 所（みんなの 方を 向く）
       "happyo-stand": { pos: HAPPYO_STAND, yaw: 0 },
+      // ページを 見せる 所（スクリーンの 右。山本社長の 方を 向く）
+      "miseru-stand": { pos: MISERU_STAND, yaw: -0.9 },
     },
     walk: WALK,
     blocks: BLOCKS,
@@ -175,6 +180,8 @@ export function MeetingRoomScene() {
       ...HORENSO_SHOTS,
       // 社内コンペ（ido-compe）だけで 使う（docs/design/19_案件の構成.md §26）
       ...COMPE_SHOTS,
+      // ページを 見せる（aoba-miseru）だけで 使う（docs/design/26_ページを見せる.md §4）
+      ...MISERU_SHOTS,
     },
     camera: { mode: "follow", distance: 3.6, height: 2.4 },
     bounds: { minX: -3.85, maxX: 3.85, minZ: -3.3, maxZ: 3.35, maxY: 2.85 },
@@ -185,6 +192,9 @@ export function MeetingRoomScene() {
   // SES の ステージ（スキルシートと 面接）: 山本社長・チームの 人・Aoba の 白板は 出さない
   // 整理と 見積もり（aoba-seiri）: 山本社長は いない。白板は 3つの 列（docs/design/19_案件の構成.md §15）
   const seiri = usePlay((s) => s.stageId === "aoba-seiri");
+  // ページを 見せる: 白板の 所に スクリーン。山本社長と ヘンディさんだけ（docs/design/26_ページを見せる.md §4）
+  const miseru = usePlay((s) => s.stageId === "aoba-miseru");
+  const miseruTalking = useMiseruStage((s) => s.talking);
   // SES の ステージ（スキルシートと 面接・帰社日）: 山本社長・チームの 人・Aoba の 白板は 出さない
   const ses = usePlay((s) => s.stageId === "skillsheet" || s.stageId === "kisha");
   // 帰社日: ホワイトボードは ふりかえりの 2つの 箱（docs/design/19_案件の構成.md §14）
@@ -314,7 +324,11 @@ export function MeetingRoomScene() {
           : "s2.monitorSub";
   const yamamotoTalking =
     line?.who === "yamamoto" || talking === "yamamoto" || listenSpeaker === "yamamoto";
-  const hendyTalking = line?.who === "hendy" || talking === "hendy" || listenSpeaker === "hendy";
+  const hendyTalking =
+    line?.who === "hendy" ||
+    miseruTalking === "hendy" ||
+    talking === "hendy" ||
+    listenSpeaker === "hendy";
 
   return (
     <>
@@ -339,7 +353,7 @@ export function MeetingRoomScene() {
       <WalkSurface size={[8, 7]} center={[0, 0]} />
 
       {/* 天井の プロジェクター（白板の 方を 向く） */}
-      <Projector position={[-0.4, 2.62, -0.4]} ceiling={2.95} />
+      {!miseru && <Projector position={[-0.4, 2.62, -0.4]} ceiling={2.95} />}
 
       {/* 窓の 外（春の 空） */}
       <mesh position={[-4.22, 1.65, 0]} rotation={[0, Math.PI / 2, 0]}>
@@ -365,6 +379,8 @@ export function MeetingRoomScene() {
         <KishaBoard />
       ) : ses ? (
         <SesBoard cards={sesState.cards} card={sesState.card} />
+      ) : miseru ? (
+        <MiseruScreen />
       ) : seiri ? (
         <SeiriBoard />
       ) : horenso ? (
@@ -388,7 +404,7 @@ export function MeetingRoomScene() {
           <boxGeometry args={[1.62, 0.96, 0.05]} />
           <meshStandardMaterial color="#2a2f38" />
         </mesh>
-        {listenActive && !compe && !juta ? (
+        {listenActive && !compe && !juta && !miseru ? (
           <ListeningBoard3D width={1.5} height={0.85} />
         ) : (
           <CanvasPanel
@@ -500,8 +516,11 @@ export function MeetingRoomScene() {
         </>
       )}
 
+      {/* ページを 見せる: 山本社長（顔と 目が 変わる） */}
+      {miseru && <MiseruPeople />}
+
       {/* 山本社長 */}
-      {entered && !ses && !seiri && !horenso && !compe && !juta && (
+      {entered && !miseru && !ses && !seiri && !horenso && !compe && !juta && (
         <Interactable
           id="yamamoto"
           approach={[-0.9, 2.5]}
@@ -518,7 +537,7 @@ export function MeetingRoomScene() {
 
       {/* チームの 人（えらんだ 順。頭の 上に 名前） */}
       {ses && <SesMeetingParts state={sesState} />}
-      {(ses || compe || juta ? [] : team).map((m, i) => {
+      {(ses || compe || juta || miseru ? [] : team).map((m, i) => {
         const seat = SEATS[`team${i + 1}`];
         if (!seat) return null;
         return (

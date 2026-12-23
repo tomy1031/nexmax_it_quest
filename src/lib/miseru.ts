@@ -20,7 +20,9 @@ import {
 } from "@/content/schema";
 import { hit, meetingStatement, norm, type Norm } from "@/lib/meeting/match";
 
-export const MISERU = miseruJson as unknown as MiseruData;
+export const MISERU = miseruJson as unknown as Omit<MiseruData, "ui"> & {
+  ui: typeof miseruJson.ui;
+};
 export type { MiseruFace, MiseruPage, MiseruSection, MiseruZairyo };
 export const SECTIONS = MISERU_SECTIONS;
 
@@ -123,6 +125,8 @@ export interface EditResult {
   changed: boolean;
   /** 変わらなかった 訳（変わった ときは null）。 */
   miss: EditMiss | null;
+  /** 2つ 頼まれて、片方だけ できなかった 訳。 */
+  also?: EditMiss;
 }
 
 const withGiven = (page: MiseruPage, id: string): MiseruPage => {
@@ -232,16 +236,18 @@ export function applyOps(
   ops: readonly PageOp[],
   heard: readonly string[],
 ): EditResult {
-  let at: EditResult = { page, changed: false, miss: ops.length ? null : "askTarget" };
+  let at = page;
+  let changed = false;
+  let miss: EditMiss | null = ops.length ? null : "askTarget";
   for (const op of ops) {
-    const r = applyOp(at.page, op, heard);
-    at = {
-      page: r.page,
-      changed: at.changed || r.changed,
-      miss: at.changed || r.changed ? null : r.miss,
-    };
+    const r = applyOp(at, op, heard);
+    at = r.page;
+    changed ||= r.changed;
+    miss ??= r.miss;
   }
-  return at;
+  return changed
+    ? { page: at, changed, miss: null, ...(miss && miss !== "same" ? { also: miss } : {}) }
+    : { page: at, changed, miss };
 }
 
 // ── 頼む 文を 読む（キーが 無い ときの AI。だめな ときも ここ） ──────
@@ -499,6 +505,7 @@ export function editReaction(
   if (after.top && after.top !== before.top)
     return reaction("own", S.top.own, { vars: { words: after.top } });
   const more = storiesOn(after).length > storiesOn(before).length;
+  if (more && after.storyAt === "top") return reaction("top-ok", S.top.ok);
   const moved = before.storyAt !== after.storyAt || before.storySize !== after.storySize;
   if (after.storyAt !== "top" && storiesOn(after).length > 0 && (more || moved))
     return reaction("shita", S.shita, { gaze: "top" });
@@ -715,7 +722,9 @@ export function answerOubo(text: string): OuboAnswer | null {
   if (depth === "wakaranai")
     return { send: [], reaction: reaction("oubo-wakaranai", S.ouboWakaranai) };
   const found = MISERU.channels.filter((c) => any(h, c.heard));
-  if (found.length === 0 && (isQuestion(s) || depth === "shime")) return null;
+  // 「ここは、応募の 所です。」は ページの 説明
+  if (found.length === 0 && (isQuestion(s) || depth === "shime" || /^(ここ|これ|この)/.test(h.raw)))
+    return null;
   if (
     found.length > 0 &&
     /か$/.test(h.raw) &&
@@ -736,6 +745,8 @@ export type Closing =
   | { kind: "hokamo"; section: MiseruSection; reaction: Reaction }
   /** 顔が 止まった 所が ある（「会社で 考えます」と 言って 部屋を 出る）。 */
   | { kind: "kaeru"; section: MiseruSection; reaction: Reaction }
+  /** 笑顔の 話の つづきを、まだ 聞いて いない（聞く 練習へ）。 */
+  | { kind: "mata"; reaction: Reaction }
   | { kind: "ok"; reaction: Reaction };
 
 /** 「これで よろしいですか」。 */
@@ -757,6 +768,7 @@ export function closeOf(
   const left = remaining(page, heard)[0];
   if (left)
     return { kind: "kaeru", section: left, reaction: reaction("kaeru", S.kaeru, { gaze: left }) };
+  if (!heard.includes("mata")) return { kind: "mata", reaction: storyStep(heard) };
   return { kind: "ok", reaction: reaction("ok", S.ok) };
 }
 

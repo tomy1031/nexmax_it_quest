@@ -136,6 +136,8 @@ interface MiseruStage {
   stop: { section: MiseruSection; face: MiseruFace } | null;
   /** パネルが おおう 所（画面の 割合。カメラが 残りの 所に スクリーンと 顔を 入れる）。 */
   free: { left: number; right: number; top: number; bottom: number };
+  /** 3D の スクリーンで 押した 所（押す たびに 新しい 物に なる）。 */
+  pick: { section: MiseruSection } | null;
   /** 第3章: 2つの ページを ならべて 出す。picked は 奥田さんの ページで 押した 所。 */
   picked: MiseruSection;
   asked: MiseruSection | null;
@@ -151,6 +153,7 @@ export const initialStage: MiseruStage = {
   place: "seki",
   close: false,
   stop: null,
+  pick: null,
   free: { left: 0, right: 1, top: 0.1, bottom: 0.6 },
   picked: "top",
   asked: null,

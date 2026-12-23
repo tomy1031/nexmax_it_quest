@@ -108,8 +108,8 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
     expect(tabs("protect")).toEqual(["security", "security2"]);
     expect(tabs("request")).toEqual(["irai", "ame", "shitsumon", "nippo", "kintai", "horenso"]);
     expect(tabs("ses")).toEqual(["skillsheet", "hajimete", "shiyosho", "shokudo", "card", "kisha"]);
-    expect(tabs("aoba")).toEqual([3, "seiri", "sekkei", "mail", "toritsugi", "denwa"]);
-    expect(tabs("deliver")).toEqual(["review", "test", "shogai"]);
+    expect(tabs("aoba")).toEqual([3, "seiri", "miseru", "mail", "toritsugi", "denwa"]);
+    expect(tabs("deliver")).toEqual(["sekkei", "review", "test", "shogai"]);
     expect(tabs("ido")).toEqual([
       "ido-shiru",
       "ido-chosa",
@@ -166,11 +166,12 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
   it("保存の id は 今までと 同じで、重ならない。前の 並び（2026-12-13）の ステージは 1つも 消えて いない", () => {
     const saves = STAGE_ORDER.map((s) => s.save);
     expect(new Set(saves).size).toBe(saves.length);
-    // 2026-12-13 の 並びに、あとから 足した ステージ（aoba-seiri・はじめての チケット・はじめての 日・自社開発 IDO を 知る・現地調査・設計書を 読む・伝えて 知らせる・週末の 奈良と 神戸）を 足した 物
+    // 2026-12-13 の 並びに、あとから 足した ステージ（aoba-seiri・aoba-miseru・はじめての チケット・はじめての 日・自社開発 IDO を 知る・現地調査・設計書を 読む・伝えて 知らせる・週末の 奈良と 神戸）を 足した 物
     expect([...saves].sort()).toEqual(
       [
         ...LEGACY_LINE_1213,
         "aoba-seiri",
+        "aoba-miseru",
         "ticket",
         "hajimete",
         "ido-shiru",
@@ -199,7 +200,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
         "heya",
       ].sort(),
     );
-    expect(saves).toHaveLength(58);
+    expect(saves).toHaveLength(59);
   });
 
   it("after は 並びに ある ステージで、自分より 前", () => {
@@ -268,7 +269,8 @@ describe("開く 条件", () => {
     expect(openOf(workUntil("card")).get("kisha")).toBe(true);
     expect(openOf(workUntil("card")).get(3)).toBe(false);
     expect(openOf(workUntil("kisha")).get(3)).toBe(true);
-    expect(openOf(workUntil("denwa")).get("review")).toBe(true);
+    expect(openOf(workUntil("denwa")).get("sekkei")).toBe(true);
+    expect(openOf(workUntil("sekkei")).get("review")).toBe(true);
   });
 
   it("今回の任意体験の終了だけで新たな必修や旧ルートは開かない", () => {

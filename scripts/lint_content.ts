@@ -770,6 +770,10 @@ const SEIRI_SKIP = new Set([
 // ── ページを 見せる（content/miseru.json。docs/design/26_ページを見せる.md） ──
 // 言い方の 見分けの 字（heard）・id・色の 番号・置く 所は 学生が 読まない。
 const MISERU_SKIP = new Set([
+  "yomi",
+  "told",
+  "persona",
+  "aiPersona",
   "$comment",
   "id",
   "meeting",

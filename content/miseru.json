@@ -58,7 +58,7 @@
       "label": "給料",
       "section": "cond",
       "memo": "先生 月に 300,000円から・店長 月に 350,000円から",
-      "page": "茶道の 先生：月に 300,000円から ・ 店長：月に 350,000円から",
+      "page": "茶道の 先生は 月に 300,000円から。店長は 月に 350,000円から。",
       "tell": ["茶道の 先生は、月に 300,000円からです。", "店長は、月に 350,000円からです。"]
     },
     {
@@ -104,7 +104,7 @@
       "section": "top",
       "story": true,
       "memo": "条件だけで なく、会社の 思いも 伝える",
-      "page": "わたしたちの 思いを、聞いて ください。",
+      "page": "私たちの 思いを、聞いて ください。",
       "tell": ["会社の 思いも、伝えたいです。"]
     },
     {
@@ -250,7 +250,7 @@
       "kore": {
         "face": "surprised",
         "then": "natsukashii",
-        "lines": ["これです。", "わたしが 言いたかった ことです。"]
+        "lines": ["これです。", "私が 言いたかった ことです。"]
       },
       "own": {
         "face": "happy",
@@ -351,11 +351,11 @@
     },
     "mata": {
       "face": "natsukashii",
-      "lines": ["もう 1つ、思い出しました。", "その 日の ことを、お話しします。"]
+      "lines": ["もう 1つ、思い出しました。", "その 日の 話を します。"]
     },
     "zenbu": {
       "face": "happy",
-      "lines": ["もう、全部 お話ししました。", "ページで、伝えて ください。"]
+      "lines": ["もう、全部 話しました。", "ページで、伝えて ください。"]
     },
     "shashinMada": {
       "face": "normal",
@@ -412,7 +412,7 @@
       "apply": ["ここは、応募の 所です。"]
     },
     "doushite": {
-      "top": ["わたしも 会って みたく なりました。", "だから、はじめに 見せたいです。"],
+      "top": ["私も 会って みたく なりました。", "だから、はじめに 見せたいです。"],
       "jobs": ["2つの 仕事は、ちがう 仕事です。", "だから、写真も 2つ 入れました。"],
       "cond": ["店の ことを、先に 見せたいです。", "だから、給料は その 下です。"],
       "look": ["店に 行った 気持ちに なります。", "だから、写真を 3つ 入れました。"],
@@ -517,7 +517,7 @@
     "memoNone": "聞いた メモは、色の 話だけです。大丈夫です。山本社長に 見せて、聞きましょう。",
     "pageTitle": "AIが 作った ページ",
     "askAi": "AIに 直して もらう",
-    "askAiPlace": "例：仕事の 紹介を 上に して ください",
+    "askAiPlace": "例：仕事を 上に して",
     "ownTopOpen": "いちばん 上の 言葉を 書く",
     "ownTopPlace": "自分の 言葉で 書きましょう",
     "ownTopSet": "この 言葉に する",
@@ -603,5 +603,6 @@
     "Call told() with the fact id each time you tell a fact, and face() when your feeling changes.",
     "The page shows now: %section%. You are still thinking about: %left%.",
     "When a message says \"Now say exactly this\", say exactly that and wait."
-  ]
+  ],
+  "aiPersona": "You are a quiet assistant that edits a web page. A beginner learner of Japanese tells you one change. Answer only 「はい。」 and wait. Never explain and never ask."
 }

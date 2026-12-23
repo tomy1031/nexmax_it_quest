@@ -161,6 +161,9 @@ describe("聞き方の 見分け", () => {
   it.each(["", "あ", "…", "??", "123"])("読めない: 「%s」", (text) => {
     expect(depthOf(text)).toBe("kikoenai");
   });
+  it("ページの 説明は、応募の 答えに しない", () => {
+    expect(answerOubo("ここは、応募の 所です。")).toBeNull();
+  });
   it("とても 長い 文でも 止まらない", () => {
     expect(depthOf("どこが 気に なりますか。".repeat(200))).toBe("kini");
   });
@@ -350,6 +353,14 @@ describe("AI に 頼む", () => {
     expect(applyOp(emptyPage(), { op: "move", target: "story", to: "top" }, []).miss).toBe("mada");
     expect(applyOp(emptyPage(), { op: "color", color: "midori" }, []).miss).toBe("mada");
   });
+  it("2つ 頼んで 片方だけ 聞いて いない ときは、できた 物を 直して、できなかった 訳も 言う", () => {
+    const ops: PageOp[] = [
+      { op: "move", target: "jobs", to: "bottom" },
+      { op: "add", ids: ["pay"] },
+    ];
+    const r = applyOps(emptyPage(), ops, []);
+    expect([r.changed, r.miss, r.also]).toEqual([true, null, "mada"]);
+  });
   it("思いの 話は、はじめは 下に 小さく 入る。上に すると 大きく なる", () => {
     const p = give(["why"]);
     expect([p.storyAt, p.storySize]).toEqual(["apply", "small"]);
@@ -407,7 +418,9 @@ describe("終わりの OK", () => {
     learn("いつから 働きますか。", "cond");
     page = give(h, page);
     page = applyOps(page, parseEdit("笑顔の 話を 上に して", "top").ops, h).page;
-    expect(closeOf(page, h, ALL_SHOWN).kind).toBe("ok");
+    // 笑顔の 話の つづき（聞く 練習）は 全員が 聞く → そのあとで OK
+    expect(closeOf(page, h, ALL_SHOWN).kind).toBe("mata");
+    expect(closeOf(page, [...h, "mata"], ALL_SHOWN).kind).toBe("ok");
   });
 });
 

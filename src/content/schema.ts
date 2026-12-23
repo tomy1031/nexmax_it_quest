@@ -2640,6 +2640,8 @@ export const miseruFile = z.object({
   told: z.record(miseruId, miseruHeard),
   /** 声の 山本社長の 役の 文（%facts%・%section%・%left% は プログラムが 入れる）。 */
   persona: z.array(z.string().min(1)).min(1),
+  /** 声で 直しを 聞く AI の 役の 文（直すのは page-editor.ts）。 */
+  aiPersona: z.string().min(1),
   sections: z
     .array(
       z.object({
