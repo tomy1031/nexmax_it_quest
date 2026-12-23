@@ -4833,6 +4833,116 @@
         "need": 2,
         "retry": "板の 値段を 見て、国の 名前を 言います。「日本の ほうが 安いです。」"
       }
+    },
+    {
+      "id": "hanko-tsukuru",
+      "partner": "waiter",
+      "voice": "Leda",
+      "optional": true,
+      "persona": "You are the kind owner of a small seal (hanko) shop in Osaka. A customer, %nickname%, a young foreign resident, wants to have a personal seal made. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "いらっしゃいませ。何を お探しですか。",
+          "hint": "「わたしの 名前の 印鑑を 作りたいです。」",
+          "check": [
+            ["印鑑", "いんかん", "はんこ", "ハンコ"],
+            [
+              "作りたい",
+              "つくりたい",
+              "作って",
+              "つくって",
+              "作れますか",
+              "つくれますか",
+              "作ります",
+              "お願い",
+              "おねがい",
+              "注文",
+              "ほしい",
+              "欲しい"
+            ]
+          ],
+          "need": 2,
+          "retry": "作りたい 物を 言います。「印鑑を 作りたいです。」"
+        }
+      ],
+      "write": {
+        "ask": "いらっしゃいませ。何を お探しですか。",
+        "hint": "「わたしの 名前の 印鑑を 作りたいです。」",
+        "check": [
+          ["印鑑", "いんかん", "はんこ", "ハンコ"],
+          [
+            "作りたい",
+            "つくりたい",
+            "作って",
+            "つくって",
+            "作れますか",
+            "つくれますか",
+            "作ります",
+            "お願い",
+            "おねがい",
+            "注文",
+            "ほしい",
+            "欲しい"
+          ]
+        ],
+        "need": 2,
+        "retry": "作りたい 物を 言います。「印鑑を 作りたいです。」"
+      }
+    },
+    {
+      "id": "yubin-genkan-inkan",
+      "partner": "haitatsu",
+      "voice": "Puck",
+      "optional": true,
+      "persona": "You are a kind mail carrier in Osaka, standing at the open door of apartment 203 in the evening with registered mail (a bank cash card) for %nickname%, a young foreign resident. The resident has a personal seal (hanko). Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "はんこか サインを お願いします。",
+          "hint": "「はんこを 押します。」",
+          "check": [
+            ["はんこ", "ハンコ", "印鑑", "いんかん"],
+            [
+              "押し",
+              "おし",
+              "押す",
+              "おす",
+              "お願い",
+              "おねがい",
+              "あります",
+              "使い",
+              "つかい",
+              "です",
+              "で"
+            ]
+          ],
+          "need": 2,
+          "retry": "作った 印鑑を 使います。「はんこを 押します。」"
+        }
+      ],
+      "write": {
+        "ask": "はんこか サインを お願いします。",
+        "hint": "「はんこを 押します。」",
+        "check": [
+          ["はんこ", "ハンコ", "印鑑", "いんかん"],
+          [
+            "押し",
+            "おし",
+            "押す",
+            "おす",
+            "お願い",
+            "おねがい",
+            "あります",
+            "使い",
+            "つかい",
+            "です",
+            "で"
+          ]
+        ],
+        "need": 2,
+        "retry": "作った 印鑑を 使います。「はんこを 押します。」"
+      }
     }
   ]
 }

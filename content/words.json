@@ -12591,6 +12591,112 @@
       },
       "example": "書類に はんこを 押します。",
       "exampleEn": "I stamp the document."
+    },
+    {
+      "id": "sain",
+      "word": "サイン",
+      "icon": "✍️",
+      "easy": "自分で 名前を 書く ことです。",
+      "en": "signature",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "印鑑は、日本では サインと 同じです。",
+        "where": "はんこの 店",
+        "en": "In Japan, a personal seal works like a signature."
+      },
+      "example": "ここに サインを お願いします。",
+      "exampleEn": "Please sign here."
+    },
+    {
+      "id": "chumonsho",
+      "word": "注文書",
+      "icon": "📝",
+      "easy": "「これを 作って ください」と 書く 紙です。",
+      "en": "order form",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "では、注文書を 書いて ください。",
+        "where": "はんこの 店",
+        "en": "Then please fill in the order form."
+      },
+      "example": "注文書に 名前を 書きます。",
+      "exampleEn": "I write my name on the order form."
+    },
+    {
+      "id": "tate",
+      "word": "縦",
+      "icon": "↕️",
+      "easy": "上から 下の 向きです。",
+      "en": "vertical",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "縦",
+        "where": "はんこの 店",
+        "en": "vertical"
+      },
+      "example": "日本の 新聞は 縦に 読みます。",
+      "exampleEn": "Japanese newspapers are read vertically."
+    },
+    {
+      "id": "yoko",
+      "word": "横",
+      "icon": "↔️",
+      "easy": "左から 右の 向きです。",
+      "en": "horizontal; side",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "横",
+        "where": "はんこの 店",
+        "en": "horizontal"
+      },
+      "example": "ノートに 横に 書きます。",
+      "exampleEn": "I write horizontally in my notebook."
+    },
+    {
+      "id": "shuniku",
+      "word": "朱肉",
+      "icon": "🟥",
+      "easy": "印鑑に つける 赤い インクです。",
+      "en": "red ink pad for seals",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "朱肉",
+        "where": "はんこの 店",
+        "en": "red ink pad"
+      },
+      "example": "印鑑に 朱肉を つけて、紙に 押します。",
+      "exampleEn": "I put red ink on the seal and stamp the paper."
+    },
+    {
+      "id": "kasu",
+      "word": "貸す",
+      "icon": "🤝",
+      "easy": "自分の 物を、少しの 間 人に わたす ことです。",
+      "en": "to lend",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "印鑑は、人に 貸しません。",
+        "where": "はんこの 店",
+        "en": "You do not lend your personal seal to anyone."
+      },
+      "example": "友だちに 本を 貸します。",
+      "exampleEn": "I lend a book to my friend.",
+      "forms": [
+        "貸し",
+        "貸して",
+        "貸さない",
+        "貸さないで",
+        "貸しません",
+        "貸します",
+        "貸せません",
+        "貸せ"
+      ]
     }
   ]
 }

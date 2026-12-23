@@ -42,6 +42,7 @@ export type StageTab =
   | "kenshin"
   | "heya"
   | "hyakkin"
+  | "hanko"
   | "ame"
   | "shogai"
   | "nippo"
@@ -234,6 +235,7 @@ const LINES: readonly Line[] = [
   { tab: "supermarket",save: "supermarket", area: "town1",   labelKey: "select.tabSuper",      icon: "🛒", roof: "#de5a54", wall: "#fff4ed", kind: "flat", words: true, gate: "skillsheet" },
   { tab: "ginko",      save: "ginko",       area: "town2",   labelKey: "select.tabGinko",      icon: "🏦", roof: "#2f8560", wall: "#f4f2ea", kind: "tall", words: true, gate: "skillsheet" },
   { tab: "hyakkin",    save: "hyakkin",     area: "town2",   labelKey: "select.tabHyakkin",    icon: "🏪", roof: "#c43d6b", wall: "#fdf3f6", kind: "shop", words: true, gate: "skillsheet" },
+  { tab: "hanko",      save: "hanko",       area: "town2",   labelKey: "select.tabHanko",      icon: "🔴", roof: "#a02c2c", wall: "#fdf5ee", kind: "shop", words: true, gate: "skillsheet" },
   { tab: "gomi",       save: "gomi",        area: "town2",   labelKey: "select.tabGomi",       icon: "♻️", roof: "#4f9a6a", wall: "#fbf6e6", kind: "flat", words: true, gate: "skillsheet" },
   { tab: "kyoto",      save: "kyoto",       area: "town2",   labelKey: "select.tabKyoto",      icon: "⛩️", roof: "#d6533c", wall: "#fff3e6", kind: "shop", words: true, gate: "skillsheet" },
   { tab: "kusuri",     save: "kusuri",      area: "town2",   labelKey: "select.tabKusuri",     icon: "💊", roof: "#3aa0d8", wall: "#f0fbff", kind: "shop", words: true, gate: 3 },

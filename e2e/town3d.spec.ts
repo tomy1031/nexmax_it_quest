@@ -81,11 +81,11 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   // 1. 最初は 3D「バーチャル空間 Osaka」球体マップが開く
   await expect(page.getByTestId("osaka-planet-screen")).toBeVisible();
   await expect(page.getByTestId("osaka-planet-canvas")).toBeVisible();
-  await expect(page.getByTestId("select-progress")).toContainText("2 / 59");
+  await expect(page.getByTestId("select-progress")).toContainText("2 / 60");
 
-  // 全 59 ステージが 案件ごとの 13 エリア（仕事 9・町の 生活 4。はじめての チケットと 自社開発を 足した）に 整理されている（docs/design/13_週ごとの並び.md §14）
+  // 全 60 ステージが 案件ごとの 13 エリア（仕事 9・町の 生活 4。はじめての チケットと 自社開発を 足した）に 整理されている（docs/design/13_週ごとの並び.md §14）
   const all = await allSpots(page);
-  expect(all).toHaveLength(59);
+  expect(all).toHaveLength(60);
   expect(all.find((s) => s.id === "life")).toMatchObject({ cleared: true, locked: false });
   expect(all.find((s) => s.id === "konbini")).toMatchObject({ cleared: false, locked: true });
   // 入社の 日: ランチの あとは バグ探し（ステージ2）。セキュリティは 第3週の エリアなので まだ 開かない
@@ -231,7 +231,7 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await page.getByTestId("area-tab-town2").click();
   await expect
     .poll(() => areaSpotIds(page))
-    .toEqual(["ginko", "hyakkin", "gomi", "kyoto", "kusuri"]);
+    .toEqual(["ginko", "hyakkin", "hanko", "gomi", "kyoto", "kusuri"]);
   await page.getByTestId("stage-tab-kyoto").click();
   await expect(page.getByTestId("stage-card-kyoto")).toBeVisible();
   await expect(page.getByTestId("stage-card-kyoto")).toContainText("クリアすると");

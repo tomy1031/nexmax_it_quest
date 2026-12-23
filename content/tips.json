@@ -1565,6 +1565,15 @@
       "en": "The meaning of result letters A-E can differ by clinic. In one common system C means 're-test and improve your lifestyle', D means 'detailed exam or treatment needed' and E means 'already under treatment'. Always read the explanation on your own result sheet.",
       "image": "/img/tips/kekka-kimari.webp",
       "pose": "guide"
+    },
+    {
+      "id": "inkan-touroku",
+      "title": "役所に 登録する 印鑑",
+      "text": "役所に 登録する 印鑑も あります。",
+      "more": "今は 登録しなくて いいです。会社や 役所の 人に「登録した 印鑑が いります」と 言われたら、その とき 聞きましょう。",
+      "en": "Some seals are registered at the city office and used for very important papers. You do not need that now. Ask someone at your company or the city office if it is ever required.",
+      "image": "/img/tips/inkan-touroku.webp",
+      "pose": "guide"
     }
   ]
 }

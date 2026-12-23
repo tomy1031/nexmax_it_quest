@@ -44,6 +44,7 @@ import { ShitsumonPanel } from "@/ui/hud/ShitsumonPanel";
 import { NitteiPanel } from "@/ui/hud/NitteiPanel";
 import { AnpiPanel } from "@/ui/hud/AnpiPanel";
 import { RedeliverPanel } from "@/ui/hud/RedeliverPanel";
+import { InkanPanel } from "@/ui/hud/InkanPanel";
 import { SignPanel } from "@/ui/hud/SignPanel";
 import { SkillSheetPanel } from "@/ui/hud/SkillSheetPanel";
 import { ShiryoPanel } from "@/ui/hud/ShiryoPanel";
@@ -204,6 +205,7 @@ export function Panels() {
       {panel.id === "pin" && <PinPanel onDone={close} />}
       {panel.id === "anpi" && <AnpiPanel onDone={close} />}
       {panel.id === "sign" && <SignPanel mode={panel.mode} onDone={close} />}
+      {panel.id === "inkan" && <InkanPanel key={panel.mode} mode={panel.mode} onDone={close} />}
       {panel.id === "meisai" && (
         <KyuryoPanel key={panel.mode} mode={panel.mode ?? "read"} onDone={close} />
       )}

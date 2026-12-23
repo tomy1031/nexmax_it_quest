@@ -8803,17 +8803,6 @@
       "exampleEn": "The work moves forward little by little."
     },
     {
-      "id": "yoko",
-      "word": "横",
-      "icon": "↔️",
-      "easy": "左と 右の 方向。そば。となり。",
-      "en": "side; beside; width",
-      "kind": "life",
-      "jlpt": "N4",
-      "example": "銀行は 駅の 横に あります。",
-      "exampleEn": "The bank is next to the station."
-    },
-    {
       "id": "tanomu",
       "word": "たのむ",
       "forms": ["たのみます", "たのんで", "たのんだ", "たのまない", "たのみ"],
@@ -8857,17 +8846,6 @@
       "jlpt": "N5",
       "example": "会社で 英語も 使います。",
       "exampleEn": "We also use English at the company."
-    },
-    {
-      "id": "sain",
-      "word": "サイン",
-      "icon": "✍️",
-      "easy": "名前を 書く こと。しるしの こと。",
-      "en": "signature; sign",
-      "kind": "life",
-      "jlpt": "N4",
-      "example": "ここに サインを お願いします。",
-      "exampleEn": "Please sign here."
     },
     {
       "id": "nagai",

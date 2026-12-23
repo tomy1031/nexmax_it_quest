@@ -13,6 +13,7 @@ import byoin from "@content/stages/byoin.json";
 import yakusho from "@content/stages/yakusho.json";
 import ginko from "@content/stages/ginko.json";
 import hyakkin from "@content/stages/hyakkin.json";
+import hanko from "@content/stages/hanko.json";
 import gomi from "@content/stages/gomi.json";
 import bosai from "@content/stages/bosai.json";
 import taifu from "@content/stages/taifu.json";
@@ -91,6 +92,7 @@ export const PLACES = [
   "yakusho",
   "ginko",
   "hyakkin",
+  "hanko",
   "gomi",
   "bosai",
   "yubin",
@@ -131,6 +133,7 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   kuyakusho: "yakusho",
   ginko: "ginko",
   hyakkin: "hyakkin",
+  hankoya: "hanko",
   gomi: "gomi",
   "bosai-machi": "bosai",
   yubin: "yubin",
@@ -221,6 +224,7 @@ const STAGES = [
   yakusho,
   ginko,
   hyakkin,
+  hanko,
   gomi,
   bosai,
   taifu,
@@ -299,6 +303,7 @@ const SHOP_STAGES: Record<string, { sections: SectionLike[] }[]> = {
   yakusho: [yakusho],
   ginko: [ginko],
   hyakkin: [hyakkin],
+  hanko: [hanko],
   gomi: [gomi],
   bosai: [bosai],
   taifu: [taifu],
@@ -327,6 +332,7 @@ const SHOP_SPOTS: Record<string, string[]> = {
   yakusho: ["kuyakusho", "madoguchi", "bangofuda", "zairyu-card"],
   ginko: ["furikomi", "koza", "bangofuda", "inkan", "ansho-bango", "tsucho"],
   hyakkin: ["hyakkin", "tsuro", "hanko"],
+  hanko: ["inkan", "shuniku"],
   gomi: ["gomi", "yobi", "shigen", "bunbetsu"],
   bosai: ["hinan-basho", "hinanjo", "tsunami"],
   taifu: ["monohoshizao"],

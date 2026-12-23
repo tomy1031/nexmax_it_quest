@@ -1043,6 +1043,11 @@ async function main() {
       ["34_20_hyakkin_ask", "/stage/hyakkin?fast=1", "talk", "hyakkin-ask"],
       ["34_21_hyakkin_regi", "/stage/hyakkin?fast=1", "seikatsu", "hyakkin:regi"],
       ["34_22_hyakkin_tomo", "/stage/hyakkin?fast=1", "talk", "hyakkin-tomo"],
+      ["34_23_hanko_chumon", "/stage/hanko?fast=1", "inkan", "chumon"],
+      ["34_24_hanko_setsumei", "/stage/hanko?fast=1", "listening-lines", "hanko-setsumei"],
+      ["34_25_hanko_kakunin", "/stage/hanko?fast=1", "inkan", "kakunin"],
+      ["34_26_hanko_osu", "/stage/hanko?fast=1", "inkan", "osu"],
+      ["34_27_yubin_inkan", "/stage/hanko?fast=1", "inkan", "yubin"],
     ]) {
       await page.goto(`${baseUrl}${url}`, { waitUntil: "domcontentloaded" });
       await page.waitForFunction(() => Boolean(window.__quest?.play().scene), null, {

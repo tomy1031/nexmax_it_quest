@@ -1,0 +1,474 @@
+{
+  "id": "hanko",
+  "title": "日本の 生活：印鑑を 作る",
+  "subtitle": "はんこの 店で、自分の 名前の 印鑑を 作ります。",
+  "day": "04-17",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "印鑑と サイン"
+    },
+    {
+      "no": 2,
+      "title": "注文書を 書く"
+    },
+    {
+      "no": 3,
+      "title": "店の 人の 話"
+    },
+    {
+      "no": 4,
+      "title": "受け取る"
+    },
+    {
+      "no": 5,
+      "title": "押す"
+    }
+  ],
+  "words": [
+    {
+      "word": "印鑑",
+      "en": "personal seal"
+    },
+    {
+      "word": "サイン",
+      "en": "signature"
+    },
+    {
+      "word": "注文書",
+      "en": "order form"
+    },
+    {
+      "word": "朱肉",
+      "en": "red ink pad"
+    },
+    {
+      "word": "貸す",
+      "en": "to lend"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-mise",
+      "chapter": 1,
+      "title": "はんこの 店",
+      "scene": "hankoya",
+      "spawn": "door",
+      "words": ["inkan", "sain"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "own"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "はんこの 店に 来ました。"
+        },
+        {
+          "t": "objective",
+          "text": "左の 板を 見よう",
+          "target": "mihon",
+          "arrow": true,
+          "hints": ["左の かべの 大きい 板です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:mihon"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "mihon"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "日本人の 名字は、店で 売って います。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "あなたの 名前は、作ります。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "はんこは「印鑑」とも 言います。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "印鑑は、日本では サインと 同じです。",
+          "pose": "guide"
+        },
+        {
+          "t": "choice",
+          "prompt": "印鑑は、日本では 何と 同じですか。",
+          "options": [
+            {
+              "text": "写真",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。印鑑は 写真では ありません。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "名前を 書く 代わりに 押します。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "サイン",
+              "correct": true
+            },
+            {
+              "text": "お金",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。印鑑は お金では ありません。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "名前を 書く 代わりに 押します。",
+                  "pose": "guide"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "サインで いい 所も 多いです。",
+          "pose": "guide"
+        },
+        {
+          "t": "tip",
+          "id": "inkan-touroku"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s02-chumon",
+      "chapter": 2,
+      "title": "注文書を 書く",
+      "scene": "hankoya",
+      "spawn": "counter",
+      "words": ["chumonsho", "tate", "yoko"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "own"
+        },
+        {
+          "t": "objective",
+          "text": "店の 人に 話そう",
+          "target": "tenshu",
+          "arrow": true,
+          "hints": ["カウンターの 人です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:tenshu"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "tenshu"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "hanko-tsukuru"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "では、注文書を 書いて ください。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "名前と、字の 向きを 書きます。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "inkan",
+          "mode": "chumon"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "はい、分かりました。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s03-kiku",
+      "chapter": 3,
+      "title": "店の 人の 話を 聞く",
+      "scene": "hankoya",
+      "spawn": "counter",
+      "words": ["kasu"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "own"
+        },
+        {
+          "t": "focus",
+          "target": "tenshu"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "いつ できますか。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "listen-hanko-setsumei"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "hanko-setsumei"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "tenshu"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "ほかの 人が 押すと、あなたの サインに なります。",
+          "pose": "guide"
+        },
+        {
+          "t": "choice",
+          "prompt": "友だちが「印鑑を 貸して ください」と 言いました。何と 言いますか。",
+          "options": [
+            {
+              "text": "「はい、どうぞ。」",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。あなたの サインに なります。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "印鑑は、人に 貸しません。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "「すみません、貸せません。」",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "火曜日に 来ます。ありがとう ございます。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s04-uketori",
+      "chapter": 4,
+      "title": "字を 確かめる",
+      "scene": "hankoya",
+      "spawn": "counter",
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "own"
+        },
+        {
+          "t": "time-card",
+          "day": 19,
+          "time": "19:00"
+        },
+        {
+          "t": "objective",
+          "text": "店の 人に 話そう",
+          "target": "tenshu",
+          "arrow": true,
+          "hints": ["カウンターの 人です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:tenshu"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "tenshu"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "こんばんは。印鑑を 取りに 来ました。"
+        },
+        {
+          "t": "fx",
+          "id": "dekita"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "はい、できて います。"
+        },
+        {
+          "t": "focus",
+          "target": "counter"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "山田さんは、見ないで 帰りました。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "家で 見たら、字が ちがいました。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "だから、今 字を 確かめましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "inkan",
+          "mode": "kakunin"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "はい、わたしの 名前です。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s05-osu",
+      "chapter": 5,
+      "title": "紙に 押す",
+      "scene": "hankoya",
+      "spawn": "counter",
+      "words": ["shuniku"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "own"
+        },
+        {
+          "t": "fx",
+          "id": "dekita"
+        },
+        {
+          "t": "focus",
+          "target": "tenshu"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "この 紙に、印鑑を お願いします。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "押すと、「はい」と 同じ 意味です。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "だから、紙を 読んでから 押しましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "inkan",
+          "mode": "osu"
+        },
+        {
+          "t": "sfx",
+          "id": "ok"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "ありがとう ございました。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "自分の 印鑑が できました！",
+          "pose": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "修了証にも 押す ことが できます。",
+          "pose": "guide"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

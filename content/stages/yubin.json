@@ -610,24 +610,53 @@
           "target": "genkan-yubin"
         },
         {
-          "t": "say",
-          "who": "nexmax",
-          "text": "はんこが ない ときは、サインで いいか 聞きます。",
-          "pose": "guide"
-        },
-        {
-          "t": "panel",
-          "id": "talk",
-          "mode": "yubin-genkan"
-        },
-        {
-          "t": "say",
-          "who": "haitatsu",
-          "text": "はい、サインで 大丈夫です。"
-        },
-        {
-          "t": "panel",
-          "id": "sign"
+          "t": "by-var",
+          "var": "inkan",
+          "set": [
+            {
+              "t": "say",
+              "who": "nexmax",
+              "text": "作った 印鑑を 使って みましょう。",
+              "pose": "guide"
+            },
+            {
+              "t": "panel",
+              "id": "talk",
+              "mode": "yubin-genkan-inkan"
+            },
+            {
+              "t": "say",
+              "who": "haitatsu",
+              "text": "はい、ここに お願いします。"
+            },
+            {
+              "t": "panel",
+              "id": "inkan",
+              "mode": "yubin"
+            }
+          ],
+          "unset": [
+            {
+              "t": "say",
+              "who": "nexmax",
+              "text": "はんこが ない ときは、サインで いいか 聞きます。",
+              "pose": "guide"
+            },
+            {
+              "t": "panel",
+              "id": "talk",
+              "mode": "yubin-genkan"
+            },
+            {
+              "t": "say",
+              "who": "haitatsu",
+              "text": "はい、サインで 大丈夫です。"
+            },
+            {
+              "t": "panel",
+              "id": "sign"
+            }
+          ]
         },
         {
           "t": "fx",
