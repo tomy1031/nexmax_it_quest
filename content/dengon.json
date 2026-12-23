@@ -69,10 +69,10 @@
         "Aoba 青山店の 店長です。",
         "新しい メニューの 写真の 件です。",
         "6時までに、携帯に お電話 ください。",
-        "番号は 090-2468-1375です。"
+        "番号は 090-0246-1375です。"
       ],
       "noCrib": true,
-      "context": "A new employee at ネクストメイク (an IT company) answered the office phone while their senior Hendy was out of the office (back at 17:00). The caller was the store manager (店長) of the Aoyama branch (青山店) of the client company Aoba, a matcha cafe. She said: it is about the photos for the new menu (新しい メニューの 写真の 件); please call back on her mobile phone (携帯). She first said the number 090-2468-1357, then corrected it to 090-2468-1375. She first asked for a call back by 5 o'clock, then changed it: 6 o'clock (18:00) is fine. The memo must have the final versions. Short notes without full sentences are fine.",
+      "context": "A new employee at ネクストメイク (an IT company) answered the office phone while their senior Hendy was out of the office (back at 17:00). The caller was the store manager (店長) of the Aoyama branch (青山店) of the client company Aoba, a matcha cafe. She said: it is about the photos for the new menu (新しい メニューの 写真の 件); please call back on her mobile phone (携帯). She first said the number 090-0246-1357, then corrected it to 090-0246-1375. She first asked for a call back by 5 o'clock, then changed it: 6 o'clock (18:00) is fine. The memo must have the final versions. Short notes without full sentences are fine.",
       "fields": [
         {
           "id": "dare",
@@ -99,10 +99,10 @@
           "id": "bango",
           "label": "折り返しの 番号",
           "frame": "電話番号（数字）",
-          "digits": "09024681375",
+          "digits": "09002461375",
           "good": [["携帯", "けいたい"]],
           "fix": "番号を 確かめましょう。電話の とちゅうで 直った 数字が あります。どの 電話か（携帯）も 書きます。",
-          "check": "Is the call-back number the mobile phone 090-2468-1375?"
+          "check": "Is the call-back number the mobile phone 090-0246-1375?"
         },
         {
           "id": "jikan",
@@ -252,13 +252,13 @@
             "では、伝言を お願いします。",
             "新しい メニューの 写真の 件です。",
             "5時までに、携帯に お電話 ください。",
-            "番号は 090-2468-1357です。"
+            "番号は 090-0246-1357です。"
           ],
           "you": {
             "task": "番号を くり返して、確かめる",
-            "model": "090-2468-1357ですね。",
+            "model": "090-0246-1357ですね。",
             "digits": {
-              "anyOf": ["09024681357", "09024681375"],
+              "anyOf": ["09002461357", "09002461375"],
               "fix": "聞いた 番号を 全部 くり返して、確かめましょう。"
             },
             "need": [
@@ -275,7 +275,7 @@
             "task": "直った 番号を 確かめる",
             "model": "1375ですね。",
             "digits": {
-              "anyOf": ["1375", "09024681375"],
+              "anyOf": ["1375", "09002461375"],
               "fix": "直った 4つの 数字を くり返しましょう。"
             }
           }

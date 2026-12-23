@@ -18,9 +18,9 @@ const you = (i: number) => call.turns[i]!.you!;
 
 describe("数字を 取り出す（復唱）", () => {
   it("ハイフン・全角・漢字の 数字も つなげる", () => {
-    expect(digitsOf("090-2468-1357ですね")).toBe("09024681357");
-    expect(digitsOf("０９０－２４６８－１３７５")).toBe("09024681375");
-    expect(digitsOf("〇九〇 二四六八 一三五七")).toBe("09024681357");
+    expect(digitsOf("090-0246-1357ですね")).toBe("09002461357");
+    expect(digitsOf("０９０－０２４６－１３７５")).toBe("09002461375");
+    expect(digitsOf("〇九〇 〇二四六 一三五七")).toBe("09002461357");
   });
   it("数字が 無い ときだけ、かなの 読みを 数字に する", () => {
     expect(digitsOf("ぜろきゅうぜろ")).toBe("090");
@@ -51,9 +51,9 @@ describe("電話の 答え（umeda-tencho）", () => {
 
   it("復唱: 聞いた 番号（まちがえた 番号でも 直った 番号でも）を くり返して 確かめる", () => {
     expect(judgeCallTurn("番号は 分かりました。", you(2)).ok).toBe(false);
-    expect(judgeCallTurn("090-2468-1357", you(2)).ok).toBe(false);
-    expect(judgeCallTurn("090-2468-1357ですね。", you(2)).ok).toBe(true);
-    expect(judgeCallTurn("090-2468-1537ですね。", you(2)).ok).toBe(false);
+    expect(judgeCallTurn("090-0246-1357", you(2)).ok).toBe(false);
+    expect(judgeCallTurn("090-0246-1357ですね。", you(2)).ok).toBe(true);
+    expect(judgeCallTurn("090-0246-1537ですね。", you(2)).ok).toBe(false);
   });
 
   it("直った 4つの 数字を くり返す", () => {
@@ -84,7 +84,7 @@ describe("上級の 伝言メモ（umeda-tencho。左に 見本を 出さない�
   const good: DengonTexts = {
     dare: "Aoba 青山店の 店長",
     ken: "新しい メニューの 写真の 件",
-    bango: "携帯 090-2468-1375",
+    bango: "携帯 090-0246-1375",
     jikan: "6時までに",
   };
 
@@ -100,7 +100,7 @@ describe("上級の 伝言メモ（umeda-tencho。左に 見本を 出さない�
   });
 
   it("はじめに 聞いた 番号・時間の まま だと 不合格。直す ことは 番号から", () => {
-    const r = judgeDengonRule({ ...good, bango: "090-2468-1357", jikan: "5時までに" }, memo);
+    const r = judgeDengonRule({ ...good, bango: "090-0246-1357", jikan: "5時までに" }, memo);
     expect(r.items.bango).toBe("missing");
     expect(r.items.jikan).toBe("missing");
     expect(r.passed).toBe(false);
@@ -113,7 +113,7 @@ describe("上級の 伝言メモ（umeda-tencho。左に 見本を 出さない�
   });
 
   it("携帯 と 書かないと △（合格は する）。会社の 名前が 無いと △", () => {
-    const r = judgeDengonRule({ ...good, bango: "09024681375", dare: "青山店の 店長" }, memo);
+    const r = judgeDengonRule({ ...good, bango: "09002461375", dare: "青山店の 店長" }, memo);
     expect(r.items.bango).toBe("partial");
     expect(r.items.dare).toBe("partial");
     expect(r.passed).toBe(true);
@@ -126,13 +126,13 @@ describe("上級の 伝言メモ（umeda-tencho。左に 見本を 出さない�
 
 describe("聞いた番号・事実と逆の意味を区別する", () => {
   it("確認の番号は余分な桁・違う番号を含めない", () => {
-    expect(judgeCallTurn("090246813571ですね。", you(2)).ok).toBe(false);
-    expect(judgeCallTurn("09024681375ですね。", you(2)).ok).toBe(true);
+    expect(judgeCallTurn("090024613571ですね。", you(2)).ok).toBe(false);
+    expect(judgeCallTurn("09002461375ですね。", you(2)).ok).toBe(true);
     expect(judgeCallTurn("09011111375ですね。", you(3)).ok).toBe(false);
     expect(judgeCallTurn("13750ですね。", you(3)).ok).toBe(false);
     expect(judgeCallTurn("下４桁は1375ですね。", you(3)).ok).toBe(true);
     expect(judgeCallTurn("最後の4つは一三七五ですね。", you(3)).ok).toBe(true);
-    expect(judgeCallTurn("090-2468-1375ですね。", you(3)).ok).toBe(true);
+    expect(judgeCallTurn("090-0246-1375ですね。", you(3)).ok).toBe(true);
   });
   it("外出中を否定したり、伝言を渡さないと答えたりしたら、確かめ直す", () => {
     expect(judgeCallTurn("ヘンディは外出していません。", you(1)).ok).toBe(false);
@@ -150,7 +150,7 @@ describe("自分から 電話を かける（aoyama-orikaeshi。§11-8）", () =
     expect(out.id).toBe("aoyama-orikaeshi");
     for (const n of ["03-6345-0123", "0363450123", "０３ー６３４５ー０１２３", "03 6345 0123"])
       expect(dialOk(n, out), n).toBe(true);
-    for (const n of ["03-6345-0132", "090-2468-1375", "6345-0123", ""])
+    for (const n of ["03-6345-0132", "090-0246-1375", "6345-0123", ""])
       expect(dialOk(n, out), n).toBe(false);
   });
 
