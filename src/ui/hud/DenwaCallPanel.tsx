@@ -391,7 +391,7 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
             {call.callerNo}
           </span>
         )}
-        <span className="rounded-full bg-white/15 px-3 py-0.5 text-sm font-extrabold">
+        <span className="rounded-full bg-white/15 px-3 pt-2.5 pb-1 text-sm leading-tight font-extrabold">
           <RubyText
             text={
               phase === "ring"
@@ -491,7 +491,7 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
               {log.map((l, i) =>
                 l.who === "caller" ? (
                   <li key={i} className="flex items-start gap-2">
-                    <span className="shrink-0 rounded-full bg-[#2f5d50] px-2 py-0.5 text-xs font-extrabold text-white">
+                    <span className="shrink-0 rounded-full bg-[#2f5d50] px-2 pt-2.5 pb-1 text-xs leading-tight font-extrabold text-white">
                       <RubyText text={l.by ?? call.caller} />
                     </span>
                     {shown(l.turn) ? (
@@ -522,7 +522,7 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
                     >
                       {l.text}
                     </span>
-                    <span className="shrink-0 rounded-full bg-[#c05a2b] px-2 py-0.5 text-xs font-extrabold text-white">
+                    <span className="shrink-0 rounded-full bg-[#c05a2b] px-2 pt-2.5 pb-1 text-xs leading-tight font-extrabold text-white">
                       <RubyText text={nickname} />
                     </span>
                   </li>
@@ -553,7 +553,7 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
               className="shrink-0 overflow-hidden rounded-xl border border-[#d9c98f] bg-[#fffbe8]"
               data-testid="call-prep"
             >
-              <p className="bg-[#5b4a8b] px-3 py-0.5 font-extrabold text-white">
+              <p className="bg-[#5b4a8b] px-3 pt-2 pb-0.5 font-extrabold text-white">
                 📌 <RubyText text={call.prep.title} />
               </p>
               <ul className="px-3 py-1 text-lg leading-[2] font-bold">

@@ -233,7 +233,7 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
                       <p className="flex flex-wrap items-center gap-2 text-sm font-extrabold text-[#57606a]">
                         <RubyText text={t("mypr.commentNo", { n: i + 1 })} />
                         <span
-                          className={`rounded-full px-2 py-0.5 text-white ${c.kind === "change" ? "bg-[#b3261e]" : "bg-[#0969da]"}`}
+                          className={`rounded-full px-2 pt-2.5 pb-1 leading-tight text-white ${c.kind === "change" ? "bg-[#b3261e]" : "bg-[#0969da]"}`}
                         >
                           <RubyText text={t(`mypr.kind.${c.kind}` as UiKey)} />
                         </span>
