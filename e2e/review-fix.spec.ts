@@ -88,7 +88,10 @@ for (const size of [
     const close = page.getByTestId("nav-reference-close");
     const overview = panel.getByTestId("osaka-rail-overview");
     const image = overview.getByRole("img", { name: /地下鉄/ });
-    await expect(panel.getByRole("button")).toHaveCount(3);
+    // 押せる ことば（gloss-word）は 数えない
+    await expect(
+      panel.getByRole("button").and(page.locator(":not([data-testid=gloss-word])")),
+    ).toHaveCount(3);
     await expect(panel.locator("p, ul, ol")).toHaveCount(0);
     await expect(panel.getByRole("link")).toHaveCount(2);
     await expect(panel.getByRole("link", { name: "PDL1.0" })).toBeVisible();
