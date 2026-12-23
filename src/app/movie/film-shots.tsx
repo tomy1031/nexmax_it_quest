@@ -1,3 +1,4 @@
+import { useTexture } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
@@ -34,10 +35,15 @@ const OTHER: Record<Hero, Hero> = { f: "m", m: "f" };
 function Room({ who }: { who: Hero }) {
   const h = HEROES[who];
   const motion = useAt<ChibiMotion>((t) => (t < 2.5 ? "sitting" : t < 3.7 ? "surprised" : "phone"));
-  const face = useAt<Expression>((t) => (t < 2.5 ? "thinking" : t < 4.6 ? "surprised" : "normal"));
+  const face = useAt<Expression>((t) => (t < 2.5 || t > 4.6 ? "normal" : "surprised"));
+  // 電話が 鳴る まで、真面目な 顔で パソコンを 見て いる
+  const busy = useAt((t) => t < 2.5);
+  const body = useRef<THREE.Group>(null);
   const phone = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
+    const look = 1 - ramp(t, 2.3, 2.7);
+    body.current?.rotation.set(0.1 * look, -0.36 * look, 0, "YXZ");
     const g = phone.current;
     if (!g) return;
     const ring = t > 2.2 && t < 4.3 ? 1 : 0;
@@ -58,15 +64,15 @@ function Room({ who }: { who: Hero }) {
       <pointLight position={[0, 0.9, 0.75]} intensity={1.0} distance={2} color="#a8d8ff" />
       <Ring />
       <StudentRoom accent={h.accent} wall={who === "f" ? "#e9b9a4" : "#a9cfdc"} />
-      <group position={[0, 0.02, -0.22]}>
+      <group ref={body} position={[0, 0.02, -0.22]}>
         <Chibi
-          config={{ ...h.now, bag: false, bagStyle: "none" }}
+          config={{ ...h.now, bag: false, bagStyle: "none", mouth: busy ? "flat" : h.now.mouth }}
           motion={motion}
           expression={face}
           seated
         />
       </group>
-      <Prop url="home/laptop" position={[-0.22, 0.585, 0.42]} rotationY={Math.PI} />
+      <Prop url="home/laptop" position={[-0.36, 0.585, 0.42]} rotationY={Math.PI - 0.3} />
       <group ref={phone}>
         <LivePanel
           w={0.13}
@@ -383,19 +389,19 @@ function Promise() {
 }
 
 /* ------------------------------------------------------------------ 4. ノートが 町に なる（CG の 見せ場） */
-type Word = "densha" | "kaisatsu" | "chumon" | "kaigi" | "shitsumon" | "egao";
+type Word = "densha" | "chumon" | "code" | "bug" | "sekkei" | "kaigi";
 type Page = { q?: boolean; words?: Word[] };
 const PAGES: Page[] = [
   { q: true },
   { q: true },
   {
-    words: ["densha", "kaisatsu"],
+    words: ["densha", "chumon"],
   },
   {
-    words: ["chumon", "kaigi"],
+    words: ["code", "bug"],
   },
   {
-    words: ["shitsumon", "egao"],
+    words: ["sekkei", "kaigi"],
   },
 ];
 const PAGE_W = 5.75;
@@ -678,7 +684,7 @@ function Sparks({ from, to }: { from: number; to: number }) {
       (ref.current.material as THREE.PointsMaterial).opacity = 0.95 * (1 - ramp(t, to - 0.6, to));
   });
   return (
-    <points ref={ref} geometry={geo} frustumCulled={false}>
+    <points geometry={geo} frustumCulled={false}>
       <pointsMaterial
         size={0.2}
         map={haloTexture()}
@@ -912,9 +918,6 @@ function Work() {
   const nex = useAt<NexmaxMotion>((t) =>
     (t > 0.6 && t < 2.3) || (t > 9.3 && t < 11) ? "run" : t > 11.3 ? "wave" : "idle",
   );
-  const nexFace = useAt<"happy" | "worried" | "determined">((t) =>
-    t < 2.4 ? "determined" : t < 6.4 ? "worried" : "happy",
-  );
   return (
     <>
       <color attach="background" args={["#d6eef6"]} />
@@ -931,7 +934,7 @@ function Work() {
         at={(t) => 0.4 * (1 - Math.abs(clamp01((t - 10.8) / 1.4) * 2 - 1))}
       />
       <group position={[0, 0, -0.75]} scale={0.95}>
-        <NexmaxModel motion={nex} face={nexFace} />
+        <NexmaxModel motion={nex} face="happy" />
       </group>
       <group position={[-1.95, 0, 0.15]} rotation={[0, 0.95, 0]}>
         <Chibi config={FILM_CLIENT} motion={client} expression={clientFace} />
@@ -1068,7 +1071,8 @@ const NIGHT_DEEP: [number, string][] = [
   [0.75, "#3a3482"],
   [1, "#1a1a4a"],
 ];
-const TITLE = ui("story.world");
+/** 町の 名前の ロゴ（scripts/film/title-logo.mjs が 作る）。 */
+const LOGO = { url: "img/story/title-city.webp", w: 6.2, h: 1.984, y: 1.98 };
 /** 全部の 窓に 明かりが ついて、光が 空へ のぼり、町の 名前に なる。 */
 function Finale() {
   const g = useRef<THREE.Group>(null);
@@ -1088,22 +1092,7 @@ function Finale() {
         />
       </group>
       <LightTitle at={3.2} />
-      <LivePanel
-        w={7.5}
-        h={1.625}
-        ppm={160}
-        live
-        fonts={TITLE}
-        position={[0, 1.9375, 0.55]}
-        draw={(ctx, W, _H, t) => {
-          ctx.globalAlpha = ramp(t, 4.7, 5.7) * 0.92;
-          ctx.shadowColor = "#ffb03a";
-          ctx.shadowBlur = 26;
-          drawRuby(ctx, TITLE, W / 2, 215, { size: 128, color: "#fff3c8", align: "center" });
-          ctx.shadowBlur = 0;
-          ctx.globalAlpha = 1;
-        }}
-      />
+      <Logo />
       <FilmCamera
         keys={[
           { t: 0, pos: [0, 0.5, 4.6], look: [0, 0.15, 0], fov: 38 },
@@ -1114,6 +1103,40 @@ function Finale() {
     </>
   );
 }
+/** 光の つぶが 集まった あとに、くっきり 出る 町の 名前。左から 右へ 光が 走る。 */
+function Logo() {
+  const map = useTexture(import.meta.env.BASE_URL + LOGO.url);
+  const mat = useMemo(() => {
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 8;
+    return new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+      uniforms: { map: { value: map }, show: { value: 0 }, sweep: { value: -1 } },
+      vertexShader:
+        "varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+      fragmentShader: `uniform sampler2D map; uniform float show, sweep; varying vec2 v;
+        void main(){ vec4 c=texture2D(map,v);
+          float k=smoothstep(0.,.25,show*1.25-v.x);
+          float s=exp(-pow((v.x+v.y*.12-sweep)*13.,2.));
+          c.rgb+=vec3(1.,.96,.8)*s*.55*step(.75,c.r);
+          gl_FragColor=vec4(c.rgb,c.a*k);
+          #include <colorspace_fragment>
+        }`,
+    });
+  }, [map]);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    mat.uniforms.show!.value = ramp(t, 4.5, 5.7);
+    mat.uniforms.sweep!.value = -0.2 + clamp01((t - 5.5) / 1.1) * 1.5;
+  });
+  return (
+    <mesh position={[0, LOGO.y, 0.55]} material={mat}>
+      <planeGeometry args={[LOGO.w, LOGO.h]} />
+    </mesh>
+  );
+}
 function LightTitle({ at }: { at: number }) {
   const N = 5200;
   const state = useRef<Float32Array | null>(null);
@@ -1122,27 +1145,28 @@ function LightTitle({ at }: { at: number }) {
     g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(N * 3).fill(-90), 3));
     return g;
   }, []);
+  const logo = useTexture(import.meta.env.BASE_URL + LOGO.url);
   useEffect(() => {
-    void ensureFont(TITLE).then(() => {
-      const [c, ctx] = makeCanvas(1200, 260);
-      drawRuby(ctx, TITLE, 600, 215, { size: 128, color: "#ffffff", align: "center" });
-      const d = ctx.getImageData(0, 0, c.width, c.height).data;
-      const on: number[] = [];
-      for (let i = 3; i < d.length; i += 4) if (d[i]! > 140) on.push((i - 3) / 4);
-      const out = new Float32Array(N * 2);
-      for (let i = 0; i < N; i += 1) {
-        const k = on[Math.floor(((i * 0.61803) % 1) * on.length)]!;
-        out[i * 2] = ((k % c.width) - 600) / 160;
-        out[i * 2 + 1] = 2.75 - Math.floor(k / c.width) / 160;
-      }
-      state.current = out;
-    });
-  }, []);
-  const ref = useRef<THREE.Points>(null);
+    const [c, ctx] = makeCanvas(1000, 320);
+    ctx.drawImage(logo.image as HTMLImageElement, 0, 0, c.width, c.height);
+    const d = ctx.getImageData(0, 0, c.width, c.height).data;
+    const on: number[] = [];
+    for (let i = 3; i < d.length; i += 4) if (d[i]! > 200 && d[i - 1]! > 90) on.push((i - 3) / 4);
+    const out = new Float32Array(N * 2);
+    for (let i = 0; i < N; i += 1) {
+      const k = on[Math.floor(((i * 0.61803) % 1) * on.length)]!;
+      out[i * 2] = ((k % c.width) / c.width - 0.5) * LOGO.w;
+      out[i * 2 + 1] = LOGO.y + (0.5 - Math.floor(k / c.width) / c.height) * LOGO.h;
+    }
+    state.current = out;
+  }, [logo]);
+  const mat = useRef<THREE.PointsMaterial>(null);
   useFrame(({ clock }) => {
     const target = state.current;
     if (!target) return;
     const t = clock.elapsedTime;
+    // 字が くっきり 出たら、つぶは 消える
+    if (mat.current) mat.current.opacity = 1 - 0.94 * ramp(t, 4.9, 5.8);
     const p = geo.getAttribute("position");
     for (let i = 0; i < N; i += 1) {
       const r = (n: number) => {
@@ -1169,9 +1193,10 @@ function LightTitle({ at }: { at: number }) {
     p.needsUpdate = true;
   });
   return (
-    <points ref={ref} geometry={geo} frustumCulled={false}>
+    <points geometry={geo} frustumCulled={false}>
       <pointsMaterial
-        size={0.085}
+        ref={mat}
+        size={0.07}
         map={haloTexture()}
         color="#ffd873"
         transparent

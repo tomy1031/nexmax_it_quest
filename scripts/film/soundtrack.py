@@ -1,6 +1,8 @@
 """
-オープニングの 動画の 音（音楽・効果音・声）を 作って まぜる。音楽と 効果音は 全部 ここで 計算して 作る（外の 曲や 音は 使わない）。
-  python3 scripts/film/soundtrack.py <声の 一覧.json> <出力.wav>
+オープニングの 動画の 音（音楽・効果音・声）を まぜる。効果音は 全部 ここで 計算して 作る。
+音楽は「Romantic Inspiration」（FreePD.com・CC0。商用で 使える・名前を 書かなくて よい）を 動画に 合わせて 切って 使う。
+曲を わたさない ときは、ここで 計算した 音楽を 使う。
+  python3 scripts/film/soundtrack.py <声の 一覧.json> <出力.wav> [曲.mp3]
 声の 一覧は scripts/film/voices.ts が 出す（どの 声の ファイルを 何秒から 流すか）。時間は timeline.mjs に 合わせて ある。
 """
 
@@ -295,7 +297,34 @@ for v in json.load(open(sys.argv[1])):
     print(f"{v['id']}: {v['at']:.2f} - {v['at'] + len(s) / SR:.2f}")
 duck = smooth(np.pad(duck, (SR // 10, SR // 10), mode="edge"), SR // 5)[:N]
 
-mix = reverb(music) * 0.8 * duck[:, None] + reverb(fx, 1.4, 0.3) * 0.9 * (0.5 + 0.5 * duck[:, None]) + reverb(voice, 0.7, 0.05)
+def film_bgm(path):
+    """曲（150秒）を 拍と 和音が 同じに なる 2か所で つないで 90秒に する。
+    はじめの 静かな ピアノ → ノートを 開く 所（24秒）から リズム → 練習の 所から いちばん 大きく → 約束の 所（81.5秒）から おわりの 静かな 所。"""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ar", str(SR), "-ac", "2", "-f", "f32le", "-"],
+                         capture_output=True, check=True).stdout
+    song = np.frombuffer(raw, dtype=np.float32).astype(float).reshape(-1, 2)
+    out = np.zeros((N, 2))
+    x = int(0.16 * SR)
+    # (動画の はじめ, おわり, 曲を 何秒 先に 進めるか)
+    parts = [(0.0, 24.0, 0.0), (24.0, 81.5, 19.202), (81.5, LEN, 57.608)]
+    for i, (a, b, off) in enumerate(parts):
+        i0 = max(0, int(a * SR) - (x if i else 0))
+        i1 = min(N, int(b * SR))
+        seg = song[i0 + int(off * SR) : i1 + int(off * SR)]
+        i1 = i0 + len(seg)
+        g = np.ones(len(seg))
+        if i:
+            g[:x] = np.sin(np.linspace(0, np.pi / 2, x))
+        if i < len(parts) - 1:
+            g[-x:] = np.cos(np.linspace(0, np.pi / 2, x))
+        out[i0:i1] += seg * g[:, None]
+    # 静かな 所と 大きい 所の 差を 半分に する（電話や 教室の スピーカーでも 聞こえる ように）
+    level = np.sqrt(smooth(np.pad((out**2).mean(1), SR * 2, mode="edge"), SR * 4)[:N]) + 1e-3
+    return out * np.sqrt(0.11 / np.maximum(level, 0.02))[:, None] * 0.95
+
+
+bgm = film_bgm(sys.argv[3]) if len(sys.argv) > 3 else reverb(music) * 0.8
+mix = bgm * duck[:, None] + reverb(fx, 1.4, 0.3) * 0.9 * (0.5 + 0.5 * duck[:, None]) + reverb(voice, 0.7, 0.05)
 fade = np.minimum(1, (LEN - np.arange(N) / SR) / 1.4)
 mix = np.tanh(mix * fade[:, None] * 1.15)
 mix = mix / np.max(np.abs(mix)) * 0.92
