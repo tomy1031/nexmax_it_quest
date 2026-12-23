@@ -8,6 +8,10 @@ describe("うしろの 3D を 止める 画面", () => {
     expect(freezes3D({ ...initialPlay, wordCheck: ["kaisha"] })).toBe(true);
   });
 
+  it("豆知識の カードの 間は 止める", () => {
+    expect(freezes3D({ ...initialPlay, tip: "shisaku-yamada" })).toBe(true);
+  });
+
   it("3D を 見ながら 使う パネルの 間は 止めない", () => {
     expect(freezes3D({ ...initialPlay, panel: { id: "talk" } })).toBe(false);
     expect(freezes3D({ ...initialPlay, panel: { id: "wrap-report" } })).toBe(true);
