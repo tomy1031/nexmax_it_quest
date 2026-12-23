@@ -5,6 +5,7 @@ import { ItemsTab } from "@/app/admin/ItemsTab";
 import { HomeworkTab } from "@/app/admin/HomeworkTab";
 import { JikoTab } from "@/app/admin/JikoTab";
 import { AdminLoading, Picker } from "@/app/admin/parts";
+import { NippoTab } from "@/app/admin/NippoTab";
 import { ProgressTab } from "@/app/admin/ProgressTab";
 import { SettingsTab } from "@/app/admin/SettingsTab";
 import { StudentsTab } from "@/app/admin/StudentsTab";
@@ -21,7 +22,7 @@ import { RubyText } from "@/ui/RubyText";
  * 管理者の画面（DB で管理者になっている人だけ。academy と同じ印 = profiles.is_admin）。
  * tomy さん 2026-11-23「DBで管理者の場合は管理者画面の表示を可能としたい」
  * tomy さん 2026-12-11「管理画面をしっかり作って生徒の回答状況を管理して授業の方針を決める参考にしたい」
- * → 上の「クラスを 選ぶ 帯」と 6つの タブ（docs/design/05_先生の画面.md §8）。
+ * → 上の「クラスを 選ぶ 帯」と 9つの タブ（docs/design/05_先生の画面.md §8）。
  *
  * 画面を出すかどうかは、ここで isAdmin を見る。保存できるかどうかは DB の行の権限が決める（画面を ごまかしても書けない）。
  */
@@ -89,13 +90,23 @@ export function AdminScreen() {
 }
 
 type Tab =
-  "summary" | "students" | "items" | "texts" | "progress" | "jiko" | "homework" | "settings";
+  | "summary"
+  | "students"
+  | "items"
+  | "texts"
+  | "nippo"
+  | "progress"
+  | "jiko"
+  | "homework"
+  | "settings";
 
 const TABS: { id: Tab; label: UiKey }[] = [
   { id: "summary", label: "admin.tabSummary" },
   { id: "students", label: "admin.tabStudents" },
   { id: "items", label: "admin.tabItems" },
   { id: "texts", label: "admin.tabTexts" },
+  // 授業の おわりの 日報だけを 1枚で 見る（docs/design/05_先生の画面.md §14）
+  { id: "nippo", label: "admin.tabNippo" },
   { id: "progress", label: "admin.tabProgress" },
   // 入社式の 自己紹介タイム（docs/design/17_自己紹介.md）
   { id: "jiko", label: "jiko.tabTitle" },
@@ -104,7 +115,7 @@ const TABS: { id: Tab; label: UiKey }[] = [
   { id: "settings", label: "admin.tabSettings" },
 ];
 
-const ANSWER_TABS = new Set<Tab>(["summary", "students", "items", "texts"]);
+const ANSWER_TABS = new Set<Tab>(["summary", "students", "items", "texts", "nippo"]);
 
 /** 答えを 読み直した ほうが よいか（読めなかった・1分より 前に 読んだ）。 */
 function isStale(a: AnswersLoad): boolean {
@@ -271,6 +282,7 @@ function Teacher() {
           />
         )}
         {tab === "texts" && <TextsTab answers={answers.load} />}
+        {tab === "nippo" && <NippoTab answers={answers.load} />}
         {tab === "progress" && (
           <ProgressTab
             load={progress.load}
