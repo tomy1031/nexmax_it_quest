@@ -26,7 +26,7 @@ interface StageJson {
 }
 /** 配属より 前に 遊ぶ ステージ（地図は まだ 無い）。 */
 const BEFORE =
-  "stage1 stage2 ticket security security2 irai ame shitsumon shitsumon-adv nippo kintai horenso skillsheet kisha kyoto".split(
+  "stage1 hanami stage2 ticket security security2 irai ame shitsumon shitsumon-adv nippo kintai horenso skillsheet kisha kyoto".split(
     " ",
   );
 

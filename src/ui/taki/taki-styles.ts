@@ -8,7 +8,7 @@ export const TAKI_STYLES = `
 .quest-shell .tk-menu { padding: 10px 12px; }
 .quest-shell .tk-menu { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .quest-shell .tk-menu p { margin: 0; }
-.quest-shell .tk-small { font-size: 13px; line-height: 1.9; color: #cfd5e6; }
+.quest-shell .tk-small { font-size: 13px; line-height: 1.9; color: #fff; }
 .quest-shell .tk-menu .tk-small { margin-bottom: 4px; }
 .quest-shell .tk-input { flex: 1; min-width: 0; height: 48px; background: #fff; color: #10142b; border: 3px solid #8ccdff; font: 700 24px var(--font-rounded), sans-serif; letter-spacing: .3em; text-align: center; }
 .quest-shell .tk-input:focus { outline: 3px solid var(--qx-yellow); }
@@ -48,7 +48,7 @@ export const TAKI_STYLES = `
 @media (prefers-reduced-motion: reduce) { .quest-shell .tk-chapter { display: none; } }
 
 .quest-shell img.tk-bug { display: inline-block; width: 22px; height: 22px; object-fit: contain; vertical-align: middle; }
-.quest-shell .tk-play .qx-falls .qx-l { font-size: 15px; color: #cfd5e6; }
+.quest-shell .tk-play .qx-falls .qx-l { font-size: 15px; color: #fff; }
 
 .quest-shell .tk-number { text-align: center; padding: 12px; }
 .quest-shell .tk-number p { margin: 0; line-height: 2; }

@@ -29,7 +29,7 @@ export const QUEST_STYLES = `
   --qx-bg: #04050b;
   --qx-win: #0b1024;
   --qx-line: #f4f4f0;
-  --qx-dim: #8d96b4;
+  --qx-dim: #fff;
   --qx-yellow: #ffd84a;
   --qx-red: #ff6464;
   --qx-green: #74e886;
@@ -188,7 +188,7 @@ export const QUEST_STYLES = `
 .quest-shell .qx-face.qx-portrait { width: 44px; height: 44px; border: 2px solid var(--qx-line); background-color: #1b2448; background-size: 200%; }
 .quest-shell .qx-who { color: var(--qx-yellow); font-size: 12px; display: block; }
 .quest-shell .qx-say { display: block; font-size: 14px; line-height: 2.05; min-height: 4.1em; }
-.quest-shell .qx-say.qx-system { color: #cfd5e6; }
+.quest-shell .qx-say.qx-system { color: #fff; }
 .quest-shell .qx-more { grid-column: 2; text-align: right; color: var(--qx-dim); font-size: 12px; }
 .quest-shell .qx-more i { font-style: normal; display: inline-block; animation: qx-hop2 .6s steps(2) infinite; }
 @keyframes qx-hop2 { 50% { transform: translateY(-3px); } }
@@ -223,7 +223,7 @@ export const QUEST_STYLES = `
 .quest-shell .qx-falls li.qx-done .qx-n { background: #134a46; border-color: var(--qx-teal); color: var(--qx-teal); }
 .quest-shell .qx-falls li.qx-now .qx-n { background: var(--qx-yellow); border-color: #fff; color: #000; }
 .quest-shell .qx-falls .qx-l { font-size: 12.5px; line-height: 1.9; color: var(--qx-dim); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
-.quest-shell .qx-falls li.qx-done .qx-l { color: #c9f2ec; }
+.quest-shell .qx-falls li.qx-done .qx-l { color: #fff; }
 .quest-shell .qx-falls li.qx-now .qx-l { color: var(--qx-yellow); }
 .quest-shell .qx-falls .qx-me { width: 26px; height: 26px; flex: none; margin-block: -6px; }
 .quest-shell .qx-falls .qx-note { grid-column: 1 / -1; color: var(--qx-blue); font-size: 12px; line-height: 1.9; margin: 0; }

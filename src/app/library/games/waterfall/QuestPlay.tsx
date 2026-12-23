@@ -930,7 +930,7 @@ function ReflectionModal({
               <p className="qx-t m-0 border border-[#39436a] bg-[#070a18] p-2">
                 Q: {ruby(phase.question)}
               </p>
-              <p className="qx-t m-0 text-xs text-[#cfd5e6]">
+              <p className="qx-t m-0 text-xs text-white">
                 <Ui k="library.quest.reflect.ask" />
               </p>
               <ul className="m-0 grid list-none gap-2 p-0">
@@ -954,7 +954,7 @@ function ReflectionModal({
                         className={`qx-t w-full cursor-pointer border-2 bg-transparent p-2 text-left disabled:cursor-default ${tone}`}
                       >
                         <span className="block">{ruby(option.text)}</span>
-                        <span className="block text-xs font-normal text-[#8d96b4]">
+                        <span className="block text-xs font-normal text-white">
                           {ruby(option.explanation)}
                         </span>
                       </button>
