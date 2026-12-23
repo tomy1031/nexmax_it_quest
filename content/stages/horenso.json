@@ -4,16 +4,40 @@
   "subtitle": "3週間で した ことに、名前を 付けます。",
   "day": "04-23",
   "chapters": [
-    { "no": 1, "title": "3週間を 思い出す" },
-    { "no": 2, "title": "文を 分ける" },
-    { "no": 3, "title": "名前を 知る" },
-    { "no": 4, "title": "場面で 書く" }
+    {
+      "no": 1,
+      "title": "3週間を 思い出す"
+    },
+    {
+      "no": 2,
+      "title": "文を 分ける"
+    },
+    {
+      "no": 3,
+      "title": "名前を 知る"
+    },
+    {
+      "no": 4,
+      "title": "場面で 書く"
+    }
   ],
   "words": [
-    { "word": "報告", "en": "report (what you did or saw)" },
-    { "word": "連絡", "en": "inform (let everyone know)" },
-    { "word": "相談", "en": "consult (ask before deciding)" },
-    { "word": "報連相", "en": "ho-ren-so: report, inform, consult" }
+    {
+      "word": "報告",
+      "en": "report (what you did or saw)"
+    },
+    {
+      "word": "連絡",
+      "en": "inform (let everyone know)"
+    },
+    {
+      "word": "相談",
+      "en": "consult (ask before deciding)"
+    },
+    {
+      "word": "報連相",
+      "en": "ho-ren-so: report, inform, consult"
+    }
   ],
   "sections": [
     {
@@ -24,13 +48,37 @@
       "spawn": "door",
       "words": ["tsutaeru", "bug", "senpai"],
       "beats": [
-        { "t": "wear", "outfit": "office" },
-        { "t": "pose", "pose": "sit", "anchor": "my-seat" },
-        { "t": "fx", "id": "horenso-pictures" },
-        { "t": "focus", "target": "hendy-face" },
-        { "t": "say", "who": "hendy", "text": "3週間、おつかれさまでした。" },
-        { "t": "say", "who": "hendy", "text": "3つの ことを しましたね。" },
-        { "t": "unfocus" },
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "fx",
+          "id": "horenso-pictures"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "ふりかえりの ミーティングです。",
+          "pose": "guide"
+        },
+        {
+          "t": "focus",
+          "target": "listen-mtg-furikaeri"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "mtg-furikaeri"
+        },
+        {
+          "t": "unfocus"
+        },
         {
           "t": "objective",
           "text": "ホワイトボードを 見よう",
@@ -38,34 +86,43 @@
           "arrow": true,
           "ladder": {
             "words": ["tsutaeru"],
-            "look": { "target": "horenso-board", "text": "前の かべを 見ましょう。" },
+            "look": {
+              "target": "horenso-board",
+              "text": "前の かべを 見ましょう。"
+            },
             "near": "3つの 絵が ある 白い ボードです。"
           }
         },
-        { "t": "wait", "event": "click:horenso-board" },
-        { "t": "clear-objective" },
-        { "t": "focus", "target": "board" },
         {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "1つ目。バグを 見つけて、言いました。"
+          "t": "wait",
+          "event": "click:horenso-board"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "board"
         },
         {
           "t": "say",
           "who": "nexmax",
-          "pose": "guide",
-          "text": "2つ目。チャットで みんなに 書きました。"
+          "text": "ミーティングで 聞いた、3つの ことです。",
+          "pose": "guide"
         },
         {
           "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "3つ目。分からない 時、先輩に 聞きました。"
+          "who": "hendy",
+          "text": "どれも、だれかに 伝えましたね。"
         },
-        { "t": "say", "who": "hendy", "text": "どれも、だれかに 伝えましたね。" },
-        { "t": "say", "who": "hendy", "text": "まず、みなさんの 文を 見ます。" },
-        { "t": "unfocus" }
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "まず、みなさんの 文を 見ます。"
+        },
+        {
+          "t": "unfocus"
+        }
       ]
     },
     {
@@ -76,17 +133,57 @@
       "spawn": "door",
       "words": ["wakeru"],
       "beats": [
-        { "t": "wear", "outfit": "office" },
-        { "t": "pose", "pose": "sit", "anchor": "my-seat" },
-        { "t": "fx", "id": "horenso-boxes" },
-        { "t": "focus", "target": "board" },
-        { "t": "say", "who": "hendy", "text": "ボードに 箱が 3つ あります。" },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "前に 書いた 文が 出ます。" },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "どの 箱か、選びましょう。" },
-        { "t": "panel", "id": "horenso", "mode": "wakeru" },
-        { "t": "fx", "id": "horenso-sorted" },
-        { "t": "say", "who": "hendy", "text": "よく 分けましたね！" },
-        { "t": "unfocus" }
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "fx",
+          "id": "horenso-boxes"
+        },
+        {
+          "t": "focus",
+          "target": "board"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "ボードに 箱が 3つ あります。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "前に 書いた 文が 出ます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "どの 箱か、選びましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "horenso",
+          "mode": "wakeru"
+        },
+        {
+          "t": "fx",
+          "id": "horenso-sorted"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "よく 分けましたね！"
+        },
+        {
+          "t": "unfocus"
+        }
       ]
     },
     {
@@ -97,21 +194,76 @@
       "spawn": "door",
       "words": ["hokoku", "renraku", "sodan", "hourensou"],
       "beats": [
-        { "t": "wear", "outfit": "office" },
-        { "t": "pose", "pose": "sit", "anchor": "my-seat" },
-        { "t": "fx", "id": "horenso-sorted" },
-        { "t": "focus", "target": "board" },
-        { "t": "say", "who": "hendy", "text": "3つの 箱には、名前が あります。" },
-        { "t": "say", "who": "hendy", "text": "札を めくって みましょう。" },
-        { "t": "panel", "id": "horenso", "mode": "namae" },
-        { "t": "fx", "id": "horenso-names" },
-        { "t": "say", "who": "hendy", "text": "報告、連絡、相談です。" },
-        { "t": "say", "who": "hendy", "text": "3つ 合わせて「報連相」です。" },
-        { "t": "say", "who": "hendy", "text": "日本の 会社で よく 使う 言葉です。" },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "第2週の まとめも 見ましょう。" },
-        { "t": "panel", "id": "horenso", "mode": "matome" },
-        { "t": "say", "who": "hendy", "text": "どれも、報連相の ことです。" },
-        { "t": "unfocus" }
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "fx",
+          "id": "horenso-sorted"
+        },
+        {
+          "t": "focus",
+          "target": "board"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "3つの 箱には、名前が あります。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "札を めくって みましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "horenso",
+          "mode": "namae"
+        },
+        {
+          "t": "fx",
+          "id": "horenso-names"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "報告、連絡、相談です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "3つ 合わせて「報連相」です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "日本の 会社で よく 使う 言葉です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "第2週の まとめも 見ましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "horenso",
+          "mode": "matome"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "どれも、報連相の ことです。"
+        },
+        {
+          "t": "unfocus"
+        }
       ]
     },
     {
@@ -122,29 +274,83 @@
       "spawn": "door",
       "words": ["spec", "chien", "kaigi"],
       "beats": [
-        { "t": "wear", "outfit": "office" },
-        { "t": "pose", "pose": "sit", "anchor": "my-seat" },
-        { "t": "fx", "id": "horenso-names" },
-        { "t": "focus", "target": "hendy-face" },
-        { "t": "say", "who": "hendy", "text": "次は、4つの 場面です。" },
-        { "t": "say", "who": "hendy", "text": "報告、連絡、相談の どれを しますか。" },
-        { "t": "say", "who": "hendy", "text": "最初の 1文を 書く 練習も します。" },
-        { "t": "unfocus" },
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "fx",
+          "id": "horenso-names"
+        },
+        {
+          "t": "focus",
+          "target": "hendy-face"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "次は、4つの 場面です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "報告、連絡、相談の どれを しますか。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "最初の 1文を 書く 練習も します。"
+        },
+        {
+          "t": "unfocus"
+        },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
           "text": "はじめに 名前を 言うと、分かりやすいです。"
         },
-        { "t": "panel", "id": "horenso", "mode": "kotoba" },
-        { "t": "focus", "target": "hendy-face" },
-        { "t": "say", "who": "hendy", "text": "来週から、毎日 使いましょう。" },
-        { "t": "unfocus" },
-        { "t": "focus", "target": "hendy-face" },
-        { "t": "say", "who": "hendy", "text": "今日は ここまでです。" },
-        { "t": "unfocus" },
-        { "t": "end" },
-        { "t": "panel", "id": "certificate" }
+        {
+          "t": "panel",
+          "id": "horenso",
+          "mode": "kotoba"
+        },
+        {
+          "t": "focus",
+          "target": "hendy-face"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "来週から、毎日 使いましょう。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "hendy-face"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今日は ここまでです。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
       ]
     }
   ]

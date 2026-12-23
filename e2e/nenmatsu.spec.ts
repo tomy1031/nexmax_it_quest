@@ -15,7 +15,6 @@ test("年末調整を 最初から 最後まで 通す（書いて 答える）"
     },
   });
   expect(r.panels).toEqual([
-    "listening-lines:nenmatsu-setsumei",
     "kurashi:nenmatsu-oshirase",
     "kurashi:nenmatsu-kazoku",
     "kurashi:nenmatsu-meisai",

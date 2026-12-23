@@ -453,11 +453,40 @@
           "text": "放送が 始まりますよ。",
           "pose": "listen"
         },
-        { "t": "focus", "target": "listen-shucho-hoso" },
         {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "shucho-hoso"
+          "t": "focus",
+          "target": "shanai"
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "この 電車は、のぞみ、東京行きです。"
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "7号車では、席で 電話が できます。"
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "ほかの 車では、デッキで 話して ください。"
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "東京には、11時57分に 着きます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "デッキは、ドアの むこうです。"
+        },
+        {
+          "t": "memo-add",
+          "id": "listen-shucho",
+          "title": "新幹線の 放送",
+          "text": "のぞみ、東京行き → 7号車は 席で 電話が できる・ほかの 車は デッキで → 11時57分に 着く"
         },
         {
           "t": "tip",
@@ -544,11 +573,6 @@
         {
           "t": "pose",
           "pose": "stand"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "デッキは、ドアの むこうです。"
         },
         {
           "t": "objective",

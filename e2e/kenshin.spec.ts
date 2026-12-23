@@ -42,7 +42,6 @@ test("健康診断を 最初から 最後まで（キーが 無い 人の 道・
     "seikatsu:kenshin:oshirase",
     "seikatsu:kenshin:yoru",
     "tsutaeru:kenshin-asagohan",
-    "listening-lines:kenshin-annai",
     "seikatsu:kenshin:kekka",
     "certificate",
   ]);

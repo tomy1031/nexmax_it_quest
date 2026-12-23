@@ -543,7 +543,7 @@ function LinesRun({
                   role="group"
                   aria-label={t("listen.speed")}
                 >
-                  <span className="text-cocoa text-[11px] leading-none font-extrabold">
+                  <span className="text-cocoa pt-1 text-[11px] leading-tight font-extrabold">
                     <RubyText text={t("listen.speed")} />
                   </span>
                   <div className="flex gap-1">

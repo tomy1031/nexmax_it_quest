@@ -141,7 +141,7 @@ function Frame({ step, children }: { step: MarineStep; children: React.ReactNode
   ) : null;
   return (
     <div
-      className={`grid min-h-0 flex-1 overflow-y-auto ${left ? "lg:grid-cols-2 lg:overflow-hidden" : ""}`}
+      className={`grid min-h-0 flex-1 grid-cols-1 overflow-y-auto ${left ? "lg:grid-cols-2 lg:overflow-hidden" : ""}`}
     >
       {left && <section className="p-3 lg:min-h-0 lg:overflow-y-auto">{left}</section>}
       <section className="flex flex-col gap-2 bg-[#fffaf0] p-3 lg:min-h-0 lg:overflow-y-auto">
@@ -539,7 +539,7 @@ function Araidashi({ work, step, onNext }: P<"araidashi">) {
   return (
     <>
       <MarineLead text={row ? step.lead : step.ok} done={!row} />
-      <div className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[1.5fr_1fr] lg:overflow-hidden">
+      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[1.5fr_1fr] lg:overflow-hidden">
         <section className="flex flex-col gap-2 p-3 lg:min-h-0 lg:overflow-y-auto">
           {row ? (
             <>

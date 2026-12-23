@@ -4,19 +4,52 @@
   "subtitle": "企画シートに、物語と 売り方を 書きます。",
   "day": "10-04",
   "chapters": [
-    { "no": 1, "title": "物語を 書く" },
-    { "no": 2, "title": "売り方を 決める" },
-    { "no": 3, "title": "ごほうびを 考える" },
-    { "no": 4, "title": "発表の 練習" }
+    {
+      "no": 1,
+      "title": "物語を 書く"
+    },
+    {
+      "no": 2,
+      "title": "売り方を 決める"
+    },
+    {
+      "no": 3,
+      "title": "ごほうびを 考える"
+    },
+    {
+      "no": 4,
+      "title": "発表の 練習"
+    }
   ],
   "words": [
-    { "word": "事実", "en": "fact" },
-    { "word": "値段", "en": "price" },
-    { "word": "買う", "en": "to buy" },
-    { "word": "店", "en": "shop, store" },
-    { "word": "のせる", "en": "to put on (a map, a list)" },
-    { "word": "ごほうび", "en": "reward, prize" },
-    { "word": "決める", "en": "to decide" }
+    {
+      "word": "事実",
+      "en": "fact"
+    },
+    {
+      "word": "値段",
+      "en": "price"
+    },
+    {
+      "word": "買う",
+      "en": "to buy"
+    },
+    {
+      "word": "店",
+      "en": "shop, store"
+    },
+    {
+      "word": "のせる",
+      "en": "to put on (a map, a list)"
+    },
+    {
+      "word": "ごほうび",
+      "en": "reward, prize"
+    },
+    {
+      "word": "決める",
+      "en": "to decide"
+    }
   ],
   "sections": [
     {
@@ -27,9 +60,22 @@
       "spawn": "elevator",
       "words": ["monogatari", "jijitsu", "mihon"],
       "beats": [
-        { "t": "wear", "outfit": "casual" },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "月曜日の 朝です。" },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "今日は 企画シートを 書きます。" },
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "月曜日の 朝です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "今日は 企画シートを 書きます。"
+        },
         {
           "t": "objective",
           "text": "ヘンディさんの 席へ 行こう",
@@ -37,46 +83,130 @@
           "arrow": true,
           "ladder": {
             "words": ["kikaku"],
-            "look": { "target": "hendy", "text": "矢印の 先を 見ましょう。" },
+            "look": {
+              "target": "hendy",
+              "text": "矢印の 先を 見ましょう。"
+            },
             "near": "ヘンディさんを クリックしましょう。"
           }
         },
-        { "t": "wait", "event": "click:hendy" },
-        { "t": "clear-objective" },
-        { "t": "focus", "target": "hendy" },
-        { "t": "say", "who": "hendy", "text": "現地調査で、5つ 選びましたね。" },
-        { "t": "say", "who": "hendy", "text": "次は、スポットの 物語です。" },
-        { "t": "say", "who": "hendy", "text": "物語は 3文までです。" },
-        { "t": "say", "who": "hendy", "text": "いつ・だれが・何を、を 入れます。" },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "現地調査で、5つ 選びましたね。"
+        },
+        {
+          "t": "focus",
+          "target": "listen-mtg-kikaku"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "mtg-kikaku"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "これが、わたしの 見本です。"
+        },
         {
           "t": "dream",
           "title": "ヘンディさんの 見本（天守閣）",
           "items": [
-            { "text": "いつ： 1583年、", "icon": "📅" },
-            { "text": "だれが： 豊臣秀吉が", "icon": "🧑" },
-            { "text": "何を： 城を 作り始めました。", "icon": "🏯" }
+            {
+              "text": "いつ： 1583年、",
+              "icon": "📅"
+            },
+            {
+              "text": "だれが： 豊臣秀吉が",
+              "icon": "🧑"
+            },
+            {
+              "text": "何を： 城を 作り始めました。",
+              "icon": "🏯"
+            }
           ]
         },
-        { "t": "say", "who": "hendy", "text": "1文は 30字までです。" },
-        { "t": "say", "who": "hendy", "text": "事実の カードを 見て 書きます。" },
-        { "t": "say", "who": "hendy", "text": "AIに 書かせないで ください。" },
-        { "t": "say", "who": "hendy", "text": "自分の 言葉で 書きましょう。" },
-        { "t": "say", "who": "hendy", "text": "まず、1つ 書いて みましょう。" },
-        { "t": "say", "who": "hendy", "text": "%nickname%さんの 番です。" },
-        { "t": "panel", "id": "ido-plan", "mode": "story1" },
-        { "t": "say", "who": "hendy", "text": "いいですね。" },
-        { "t": "say", "who": "hendy", "text": "いつ・だれが・何を、が あります。" },
-        { "t": "say", "who": "hendy", "text": "残りの スポットも 書きましょう。" },
-        { "t": "panel", "id": "ido-plan", "mode": "story" },
-        { "t": "say", "who": "hendy", "text": "全部 書けましたね。" },
-        { "t": "unfocus" },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "1文は 30字までです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "事実の カードを 見て 書きます。"
+        },
         {
           "t": "memo-add",
           "id": "ido-kikaku-kata",
           "title": "物語の 型",
-          "text": "いつ・だれが・何を。1文は 30字まで。3文まで。事実の カードを 見て、自分の 言葉で 書く。"
+          "text": "1文は 30字まで。事実の カードを 見て 書く。"
         },
-        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "次は、売り方を 決めよう！" }
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "まず、1つ 書いて みましょう。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "%nickname%さんの 番です。"
+        },
+        {
+          "t": "panel",
+          "id": "ido-plan",
+          "mode": "story1"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "いいですね。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "いつ・だれが・何を、が あります。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "残りの スポットも 書きましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "ido-plan",
+          "mode": "story"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "全部 書けましたね。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "次は、売り方を 決めよう！"
+        }
       ]
     },
     {
@@ -87,20 +217,74 @@
       "spawn": "elevator",
       "words": ["nedan", "kau", "mise", "noseru"],
       "beats": [
-        { "t": "wear", "outfit": "casual" },
-        { "t": "focus", "target": "hendy" },
-        { "t": "say", "who": "hendy", "text": "次は、売り方を 決めます。" },
-        { "t": "say", "who": "hendy", "text": "まず、無料の 1本を 選びます。" },
-        { "t": "say", "who": "hendy", "text": "IDOを 使った ことを 思い出して ください。" },
-        { "t": "say", "who": "hendy", "text": "無料は 天守閣の 1本でした。" },
-        { "t": "say", "who": "hendy", "text": "1本 見て、続きが 見たく なりました。" },
-        { "t": "say", "who": "hendy", "text": "%nickname%さんの 番です。" },
-        { "t": "panel", "id": "ido-plan", "mode": "free" },
-        { "t": "say", "who": "hendy", "text": "次は、チケットの 値段です。" },
-        { "t": "say", "who": "hendy", "text": "3つから 1つ 選びます。" },
-        { "t": "say", "who": "hendy", "text": "選ぶと、買う 人の 数が 出ます。" },
-        { "t": "say", "who": "hendy", "text": "この 数は、作り物です。" },
-        { "t": "panel", "id": "ido-plan", "mode": "price" },
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "次は、売り方を 決めます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "まず、無料の 1本を 選びます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "IDOを 使った ことを 思い出して ください。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "無料は 天守閣の 1本でした。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "1本 見て、続きが 見たく なりました。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "%nickname%さんの 番です。"
+        },
+        {
+          "t": "panel",
+          "id": "ido-plan",
+          "mode": "free"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "次は、チケットの 値段です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "3つから 1つ 選びます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "選ぶと、買う 人の 数が 出ます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "この 数は、作り物です。"
+        },
+        {
+          "t": "panel",
+          "id": "ido-plan",
+          "mode": "price"
+        },
         {
           "t": "choice",
           "prompt": "値段が 安いと、どう なりましたか。",
@@ -128,19 +312,46 @@
             }
           ]
         },
-        { "t": "say", "who": "hendy", "text": "最後に、地図に のせる 店です。" },
-        { "t": "say", "who": "hendy", "text": "食べる・泊まる・買う・体験する。" },
-        { "t": "say", "who": "hendy", "text": "観光客が うれしい 店を のせましょう。" },
-        { "t": "panel", "id": "ido-plan", "mode": "shop" },
-        { "t": "say", "who": "hendy", "text": "売り方が 決まりましたね。" },
-        { "t": "unfocus" },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "最後に、地図に のせる 店です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "食べる・泊まる・買う・体験する。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "観光客が うれしい 店を のせましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "ido-plan",
+          "mode": "shop"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "売り方が 決まりましたね。"
+        },
+        {
+          "t": "unfocus"
+        },
         {
           "t": "memo-add",
           "id": "ido-kikaku-uru",
           "title": "売り方",
           "text": "無料の 1本で、続きが 見たく なる。値段が 安いと 買う 人は 多い。でも お金の 合計は 多いとは かぎらない。地図に 店を のせる。"
         },
-        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "次は、ごほうびだ！" }
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "次は、ごほうびだ！"
+        }
       ]
     },
     {
@@ -151,37 +362,107 @@
       "spawn": "elevator",
       "words": ["gohoubi", "kimeru"],
       "beats": [
-        { "t": "wear", "outfit": "casual" },
-        { "t": "focus", "target": "hendy" },
-        { "t": "say", "who": "hendy", "text": "最後は、ごほうびです。" },
-        { "t": "say", "who": "hendy", "text": "5つ 全部 回った 人に あげます。" },
-        { "t": "say", "who": "hendy", "text": "ここは、自由に 決めて いいです。" },
-        { "t": "say", "who": "hendy", "text": "わたしなら、写真の カードを あげます。" },
-        { "t": "say", "who": "hendy", "text": "%nickname%さんの 番です。" },
-        { "t": "panel", "id": "ido-plan", "mode": "reward" },
-        { "t": "say", "who": "hendy", "text": "おもしろい ごほうびですね。" },
-        { "t": "say", "who": "hendy", "text": "スマホで 見て みましょう。" },
-        { "t": "unfocus" },
-        { "t": "panel", "id": "ido", "mode": "mine" },
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "最後は、ごほうびです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "5つ 全部 回った 人に あげます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "ここは、自由に 決めて いいです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "わたしなら、写真の カードを あげます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "%nickname%さんの 番です。"
+        },
+        {
+          "t": "panel",
+          "id": "ido-plan",
+          "mode": "reward"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "おもしろい ごほうびですね。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "スマホで 見て みましょう。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "panel",
+          "id": "ido",
+          "mode": "mine"
+        },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "cheer",
           "text": "自分の 物語が IDOに 出ました！"
         },
-        { "t": "focus", "target": "hendy" },
-        { "t": "say", "who": "hendy", "text": "授業では、チームで 書きます。" },
-        { "t": "say", "who": "hendy", "text": "プノンペンの IDOです。" },
-        { "t": "say", "who": "hendy", "text": "同じ 企画シートを 使います。" },
-        { "t": "say", "who": "hendy", "text": "金曜日に、発表の 練習を しましょう。" },
-        { "t": "unfocus" },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "授業では、チームで 書きます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "プノンペンの IDOです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "同じ 企画シートを 使います。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "金曜日に、発表の 練習を しましょう。"
+        },
+        {
+          "t": "unfocus"
+        },
         {
           "t": "memo-add",
           "id": "ido-kikaku-team",
           "title": "チームの 企画シート",
           "text": "授業では、チームで プノンペンの IDOを 書く。ステージ選択の「チームの 企画シート」から 開く。事実（年・人の 名前）は 先生が 確かめる。"
         },
-        { "t": "say", "who": "nexmax", "text": "次は、発表の 練習だ！", "pose": "cheer" }
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "次は、発表の 練習だ！",
+          "pose": "cheer"
+        }
       ]
     },
     {
@@ -192,38 +473,128 @@
       "spawn": "door",
       "words": ["happyo", "shiraberu", "jijitsu"],
       "beats": [
-        { "t": "time-card", "day": 0, "weekday": 5, "time": "15:00" },
-        { "t": "wear", "outfit": "casual" },
-        { "t": "pose", "pose": "sit", "anchor": "my-seat" },
-        { "t": "say", "who": "risa", "text": "月曜日は、社長の 前で 発表ですね。" },
-        { "t": "say", "who": "risa", "text": "今日は、いっしょに 練習しましょう。" },
-        { "t": "fx", "id": "yaku-shacho" },
-        { "t": "focus", "target": "yaku" },
-        { "t": "say", "who": "risa", "text": "私が 社長の 役を します。" },
-        { "t": "panel", "id": "talk", "mode": "compe-renshu" },
-        { "t": "say", "who": "risa", "text": "うーん。もう 少し 知りたいです。" },
-        { "t": "fx", "id": "yaku-off" },
-        { "t": "unfocus" },
-        { "t": "say", "who": "risa", "text": "調べた ことと、考えを 分けましょう。" },
-        { "t": "panel", "id": "marine", "mode": "shirabeta" },
-        { "t": "fx", "id": "yaku-shacho" },
-        { "t": "focus", "target": "yaku" },
-        { "t": "say", "who": "risa", "text": "では、もう 1回 聞きます。" },
-        { "t": "panel", "id": "talk", "mode": "compe-renshu-mou" },
-        { "t": "fx", "id": "yaku-off" },
-        { "t": "unfocus" },
-        { "t": "say", "who": "risa", "text": "とても 分かりやすいです！" },
-        { "t": "say", "who": "risa", "text": "月曜日も、同じように 話しましょう。" },
+        {
+          "t": "time-card",
+          "day": 0,
+          "weekday": 5,
+          "time": "15:00"
+        },
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "月曜日は、社長の 前で 発表ですね。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "今日は、いっしょに 練習しましょう。"
+        },
+        {
+          "t": "fx",
+          "id": "yaku-shacho"
+        },
+        {
+          "t": "focus",
+          "target": "yaku"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "私が 社長の 役を します。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "compe-renshu"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "うーん。もう 少し 知りたいです。"
+        },
+        {
+          "t": "fx",
+          "id": "yaku-off"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "調べた ことと、考えを 分けましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "marine",
+          "mode": "shirabeta"
+        },
+        {
+          "t": "fx",
+          "id": "yaku-shacho"
+        },
+        {
+          "t": "focus",
+          "target": "yaku"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "では、もう 1回 聞きます。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "compe-renshu-mou"
+        },
+        {
+          "t": "fx",
+          "id": "yaku-off"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "とても 分かりやすいです！"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "月曜日も、同じように 話しましょう。"
+        },
         {
           "t": "memo-add",
           "id": "ido-kikaku-doko",
           "title": "「どこで 調べましたか」",
           "text": "調べた ことは「〜で 調べました。」。自分の 考えは「〜と 思います。」。2つを 分けて 話す。"
         },
-        { "t": "word-check" },
-        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "「物語と 売り方」 クリアです！" },
-        { "t": "end" },
-        { "t": "panel", "id": "certificate" }
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「物語と 売り方」 クリアです！"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
       ]
     }
   ]

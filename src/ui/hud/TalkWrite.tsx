@@ -155,7 +155,7 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
                   check();
               }}
               disabled={result === "ok"}
-              className="text-ink min-h-12 min-w-0 flex-1 rounded-2xl border-2 border-[#e6d4b3] bg-white px-4 text-xl font-bold outline-none focus:border-[#c47a14]"
+              className="text-ink min-h-12 min-w-0 flex-1 basis-full rounded-2xl border-2 border-[#e6d4b3] bg-white px-4 text-xl font-bold outline-none focus:border-[#c47a14] sm:basis-0"
               data-testid="talk-write-input"
               aria-label={t(talk.asking ? "talk.write.askBadge" : "talk.write.badge")}
             />

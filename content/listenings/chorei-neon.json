@@ -1,0 +1,235 @@
+{
+  "$comment": "SES の 現場の 朝の ミーティングで、仕事の 順番を 聞く。すぐ あとの チケットと 仕様書で 使う（docs/design/16_社長の話.md §11）。",
+  "id": "chorei-neon",
+  "title": "朝の ミーティング：ポイントの 計算",
+  "focus": "今日は 何を 作りますか。はじめに 何を しますか。",
+  "place": {
+    "stage": "shiyosho",
+    "week": 6,
+    "kind": "kaigi"
+  },
+  "participants": [
+    {
+      "id": "okuda",
+      "name": "奥田さん",
+      "voice": "Orus"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "okuda",
+      "text": "おはよう ございます。ミーティングを 始めます。"
+    },
+    {
+      "speaker": "okuda",
+      "text": "今日から、ポイントの 計算を 作ります。"
+    },
+    {
+      "speaker": "okuda",
+      "text": "はじめに、チケットを 読んで ください。"
+    },
+    {
+      "speaker": "okuda",
+      "text": "次に、仕様書の 決まりを 読みます。"
+    },
+    {
+      "speaker": "okuda",
+      "text": "プログラムは、決まりの とおりに 作ります。"
+    },
+    {
+      "speaker": "okuda",
+      "text": "できたら、テストを 動かして ください。"
+    }
+  ],
+  "keywords": [
+    "おはよう",
+    "ございます",
+    "ミーティング",
+    "始めます",
+    "今日から",
+    "ポイント",
+    "計算",
+    "作ります",
+    "はじめに",
+    "チケット",
+    "読んで",
+    "次に",
+    "仕様書",
+    "決まり",
+    "読みます",
+    "プログラム",
+    "とおりに",
+    "できたら",
+    "テスト",
+    "動かして"
+  ],
+  "preOpen": ["ください", "ます"],
+  "sounds": [],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "計算",
+      "en": "calculation"
+    },
+    {
+      "word": "仕様書",
+      "en": "specification"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "計算",
+        "en": "calculation"
+      },
+      {
+        "word": "仕様書",
+        "en": "specification"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "電車に 乗る",
+              "icons": ["🚃", "👜"]
+            },
+            {
+              "id": "a",
+              "label": "ミーティング",
+              "icons": ["👥", "💬"]
+            },
+            {
+              "id": "c",
+              "label": "昼ごはん",
+              "icons": ["🍱", "🥢"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "a",
+              "label": "ポイントの 計算",
+              "icons": ["⭐", "🧮"]
+            },
+            {
+              "id": "b",
+              "label": "写真の 画面",
+              "icons": ["📷", "🖥️"]
+            },
+            {
+              "id": "c",
+              "label": "地図の 画面",
+              "icons": ["🗺️", "🖥️"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "電話を する",
+              "icons": ["📞", "🙂"]
+            },
+            {
+              "id": "c",
+              "label": "メールを 書く",
+              "icons": ["✉️", "✏️"]
+            },
+            {
+              "id": "a",
+              "label": "チケットを 読む",
+              "icons": ["🎫", "👀"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "a",
+              "label": "仕様書を 読む",
+              "icons": ["📘", "👀"]
+            },
+            {
+              "id": "b",
+              "label": "新聞を 読む",
+              "icons": ["📰", "👀"]
+            },
+            {
+              "id": "c",
+              "label": "音楽を 聞く",
+              "icons": ["🎵", "🎧"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "決まりと ちがう",
+              "icons": ["📘", "❌", "💻"]
+            },
+            {
+              "id": "c",
+              "label": "決まりを 見ない",
+              "icons": ["🙈", "💻"]
+            },
+            {
+              "id": "a",
+              "label": "決まりと 同じ",
+              "icons": ["📘", "🟰", "💻"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "すぐ 帰る",
+              "icons": ["🏠", "🚶"]
+            },
+            {
+              "id": "a",
+              "label": "テストを 動かす",
+              "icons": ["🧪", "▶️"]
+            },
+            {
+              "id": "c",
+              "label": "コードを 消す",
+              "icons": ["💻", "🗑️"]
+            }
+          ],
+          "answer": "a"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "kiku-chorei-neon",
+    "title": "朝の ミーティング",
+    "text": "今日から ポイントの 計算を 作る。チケット → 仕様書 → 作る → テスト。"
+  }
+}

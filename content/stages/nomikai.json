@@ -373,13 +373,25 @@
           "text": "部長、あいさつを お願いします。"
         },
         {
-          "t": "focus",
-          "target": "listen-kanpai-aisatsu"
+          "t": "say",
+          "who": "boss",
+          "text": "今日は、新しい 人の 歓迎会です。"
         },
         {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "kanpai-aisatsu"
+          "t": "say",
+          "who": "boss",
+          "text": "お酒は、飲まなくても 大丈夫です。"
+        },
+        {
+          "t": "say",
+          "who": "boss",
+          "text": "二次会は、行きたい 人だけ 行きます。"
+        },
+        {
+          "t": "memo-add",
+          "id": "kiku-kanpai-aisatsu",
+          "title": "部長の あいさつ",
+          "text": "お酒は 飲まなくても いい。二次会は 行きたい 人だけ。"
         },
         {
           "t": "focus",

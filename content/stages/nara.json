@@ -416,11 +416,41 @@
           "who": "me",
           "text": "はい、お願いします！"
         },
-        { "t": "focus", "target": "listen-nara-shika" },
         {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "nara-shika"
+          "t": "say",
+          "who": "guide",
+          "text": "奈良公園の 鹿は、野生の 動物です。"
+        },
+        {
+          "t": "say",
+          "who": "guide",
+          "text": "パンや お菓子は、あげないで ください。"
+        },
+        {
+          "t": "say",
+          "who": "guide",
+          "text": "あげて いい 物は、鹿せんべいだけです。"
+        },
+        {
+          "t": "say",
+          "who": "guide",
+          "text": "鹿せんべいは、早く あげて ください。"
+        },
+        {
+          "t": "say",
+          "who": "guide",
+          "text": "鹿に さわらないで ください。"
+        },
+        {
+          "t": "say",
+          "who": "guide",
+          "text": "ごみは、家に 持ち帰って ください。"
+        },
+        {
+          "t": "memo-add",
+          "id": "nara-shika-hanashi",
+          "title": "鹿と 会う ときの 注意",
+          "text": "鹿は 野生の 動物。あげて いいのは 鹿せんべいだけ。早く あげる。さわらない。ごみは 家に 持ち帰る。"
         },
         {
           "t": "say",

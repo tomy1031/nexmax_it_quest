@@ -734,13 +734,35 @@
           "text": "あーーん。"
         },
         {
-          "t": "focus",
-          "target": "listen-isha-setsumei"
+          "t": "say",
+          "who": "doctor",
+          "text": "のどが 赤いです。風邪ですね。"
         },
         {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "isha-setsumei"
+          "t": "say",
+          "who": "doctor",
+          "text": "今日と 明日は、休んで ください。"
+        },
+        {
+          "t": "say",
+          "who": "doctor",
+          "text": "薬は、1日 3回 飲んで ください。"
+        },
+        {
+          "t": "say",
+          "who": "doctor",
+          "text": "ご飯の あとに 飲んで ください。"
+        },
+        {
+          "t": "say",
+          "who": "doctor",
+          "text": "熱が 下がらない ときは、また 来て ください。"
+        },
+        {
+          "t": "memo-add",
+          "id": "kiku-isha-setsumei",
+          "title": "お医者さんの 説明",
+          "text": "風邪。今日と 明日は 休む。薬は 1日 3回、ご飯の あと。熱が 下がらない ときは、また 病院へ。"
         },
         {
           "t": "focus",
