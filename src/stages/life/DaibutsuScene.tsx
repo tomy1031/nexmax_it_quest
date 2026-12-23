@@ -83,12 +83,12 @@ export function DaibutsuScene() {
       daibutsu: { pos: [0, 1.3, 4.6], look: [0, 9.3, BUDDHA_Z], fov: 62 },
       ita: {
         pos: [ITA[0] + Math.sin(ITA_YAW) * 2.7, 1.45, ITA[2] + Math.cos(ITA_YAW) * 2.7],
-        look: [ITA[0], 1.25, ITA[2]],
+        look: [ITA[0], 1.19, ITA[2]],
         fov: 48,
       },
       kuraberu: { pos: [3.4, 6.4, 7.6], look: [3.6, 9.4, BUDDHA_Z], fov: 60 },
       // 自分の 前から。うしろに 大仏が 入る
-      photo: { pos: [0.5, 0.75, 1.6], look: [0, 5.6, -12], fov: 66 },
+      photo: { pos: [0.5, 0.3, 2.6], look: [0, 3.7, -12], fov: 74 },
     },
     camera: { mode: "follow", distance: 4.6, height: 1.7 },
     bounds: { minX: -9, maxX: 9, minZ: -8, maxZ: 11, maxY: 6 },
