@@ -3340,7 +3340,7 @@ const HEYA_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "yen", key: "heya.stop3" },
 ];
 const KEIHI_STOPS: readonly { img: string; key: UiKey }[] = [
-  { img: "listen", key: "keihi.stop1" },
+  { img: "ear", key: "keihi.stop1" },
   { img: "magnifier", key: "keihi.stop2" },
   { img: "memo", key: "keihi.stop3" },
 ];
