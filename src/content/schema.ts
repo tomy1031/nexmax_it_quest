@@ -900,6 +900,7 @@ const diffLine = z.object({
   sign: z.enum(["+", "-", " "]),
   code: codeLine,
 });
+export type DiffLine = z.infer<typeof diffLine>;
 /** 返事の 判定の 1項目。keywords の どれか 1つが 入って いれば ○。label は ○✕の 横に 出す 名前、hint は ✕の ときの 次に する こと。 */
 const replyCheck = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -947,18 +948,28 @@ export const myPull = z.object({
       }),
     )
     .length(2),
-  /** 直し方を 選ぶ（コードは 英語の まま）。正解は 1つ。 */
+  /**
+   * 自分で コードを 打って 直す（docs/design/09_チケットと朝礼.md §10-6。見かたは src/lib/code-fix.ts）。
+   * value は 定数に する 数字、mark は 直す 行の しるし（この 字が ある 行に 💬）、model は 3回 だめな ときの 見本。
+   */
   fix: z.object({
     ask: learnerText,
-    options: z
-      .array(
-        z.object({
-          code: z.array(codeLine).min(1),
-          correct: z.boolean().optional(),
-          miss: learnerText.optional(),
-        }),
-      )
-      .min(2),
+    value: z.string().regex(/^\d+$/),
+    mark: codeLine,
+    tips: z.array(learnerText).min(1).max(3),
+    misses: z.object({
+      zenkaku: learnerText,
+      same: learnerText,
+      undefined: learnerText,
+      keyword: learnerText,
+      value: learnerText,
+      taken: learnerText,
+      name: learnerText,
+      unused: learnerText,
+      order: learnerText,
+      other: learnerText,
+    }),
+    model: z.array(codeLine).min(1),
     commit: codeLine,
   }),
   /** もう一度 見た あとの ヘンディさんの コメント（Approve）。 */

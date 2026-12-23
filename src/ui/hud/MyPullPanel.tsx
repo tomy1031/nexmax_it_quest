@@ -1,11 +1,13 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
+import { fixedPull } from "@/lib/code-fix";
 import {
   judgeCommentLine,
   judgeReply,
   parseMyPullMode,
   REPLY_MAX,
+  saveMyPullCode,
   saveMyPullReply,
   stepAtLeast,
   useMyPullReplies,
@@ -15,6 +17,7 @@ import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { TALK_STUCK_AFTER } from "@/lib/talk-feedback";
 import { RubyText } from "@/ui/RubyText";
+import { CodeFix } from "@/ui/hud/CodeFix";
 import { GhBranches, GhComment, GhDiffRow, GhFilesHead, GhTopBar } from "@/ui/hud/GitHubParts";
 import { LINE_MARK } from "@/ui/hud/github-style";
 
@@ -26,7 +29,7 @@ type Ci = "success" | "pending";
  * 学生が 出した プルリクエストに、ヘンディさんが 行の コメントを 2つ 付けた（Changes requested）。
  * mode「id:step」で、する ことを 1つずつ 開く（前の step で した ことは、終わった 形で 見せる）:
  *   read  = コメントを 読んで、どの 行の 話か 押す（読む 確認）
- *   fix   = 直し方を 選ぶ（コードは 英語）→ プッシュ → CI が もう一度 走る
+ *   fix   = 自分で コードを 1〜3行 打って 直す（CodeFix。選択式に しない）→ プッシュ → CI が もう一度 走る
  *   reply = 2つの コメントに 自分で 返事を 書く（選択式に しない。よく ない 例は 架空の 山田さん）
  *   merge = もう一度 見て もらった（Approve）→ CI が 緑 → Merge pull request → Merged
  * 判定は ぼかさない（正解・不正解・合格・不合格を 書き、次に する ことを 1つ 添える）。何回でも やり直せる。
@@ -42,8 +45,7 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
   const [at, setAt] = useState(0);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [found, setFound] = useState(step === "read" ? 0 : pull.comments.length);
-  // fix: 直し方
-  const [fixMiss, setFixMiss] = useState<number | null>(null);
+  // fix: 自分で コードを 直したか
   const [fixed, setFixed] = useState(step !== "read" && step !== "fix");
   const [ci, setCi] = useState<Ci>("success");
   // reply: 返事
@@ -79,8 +81,11 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
     return () => window.clearTimeout(id);
   }, [ci]);
 
-  const diff = fixed ? pull.after : pull.before;
-  const lineOf = (c: (typeof pull.comments)[number]) => (fixed ? c.afterLine : c.line);
+  // 直した あとは、学生が 打った コードを 出す（途中から 始めた ときは データの 形）
+  const source = useMyPullReplies((s) => s.codes[pull.id] ?? null);
+  const after = fixedPull(pull, source);
+  const diff = fixed ? after.diff : pull.before;
+  const lineOf = (c: (typeof pull.comments)[number]) => (fixed ? after.lines[c.id]! : c.line);
   const repliedAll = pull.comments.every((c) => sent[c.id]);
   const merged = merge === "merged";
   const complete =
@@ -97,7 +102,7 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
   const focusRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     focusRef.current?.scrollIntoView({ block: "nearest" });
-  }, [at, verdict, fixMiss, fixed, ci, sent, results, merge]);
+  }, [at, verdict, fixed, ci, sent, results, merge]);
 
   const pickLine = (no: number) => {
     if (!current || verdict?.ok) return;
@@ -112,23 +117,9 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
     playSfx(ok ? "ok" : "click");
     setVerdict({ ok, no });
   };
-  const pickFix = (i: number) => {
-    if (fixed) return;
-    const opt = pull.fix.options[i]!;
-    logAnswer({
-      kind: "choice",
-      itemId: `mypull:${pull.id}:fix`,
-      label: pull.fix.ask,
-      answer: opt.code.join(" "),
-      result: opt.correct ? "ok" : "ng",
-    });
-    if (!opt.correct) {
-      playSfx("ng");
-      setFixMiss(i);
-      return;
-    }
-    playSfx("ok");
-    setFixMiss(null);
+  /** 自分で 打った コードを プッシュした（正しい か、3回 だめで 見本を 使った とき）。 */
+  const pushFix = (source: string) => {
+    saveMyPullCode(pull.id, source);
     setFixed(true);
     setCi("pending");
   };
@@ -246,7 +237,8 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
                         >
                           <RubyText text={t(`mypr.kind.${c.kind}` as UiKey)} />
                         </span>
-                        {placed && (
+                        {/* 直す 間は 行の 番号が うごくので、コードの 💬 で 示す */}
+                        {placed && !(step === "fix" && !fixed) && (
                           <span className="font-mono">
                             📍 <RubyText text={t("mypr.at", { no: lineOf(c) })} />
                           </span>
@@ -296,41 +288,6 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
               </ol>
             </section>
 
-            {/* fix: 直し方を 選ぶ */}
-            {step === "fix" && !fixed && (
-              <div
-                ref={focusRef}
-                className="flex flex-col gap-2 rounded-2xl border-2 border-[#8f6626] p-3"
-              >
-                <p className="text-xl leading-[2.1] font-extrabold">
-                  <RubyText text={pull.fix.ask} />
-                </p>
-                {pull.fix.options.map((o, i) => (
-                  <button
-                    type="button"
-                    key={i}
-                    className={`overflow-x-auto rounded-xl border-2 bg-[#f6f8fa] px-3 py-2 text-left font-mono text-base leading-8 font-bold hover:border-[#0969da] ${fixMiss === i ? "border-[#a3352c]" : "border-[#d0d7de]"}`}
-                    onClick={() => pickFix(i)}
-                    data-testid={`mypr-fix-${i}`}
-                  >
-                    {o.code.map((line, j) => (
-                      <span key={j} className="block whitespace-pre">
-                        {line}
-                      </span>
-                    ))}
-                  </button>
-                ))}
-                {fixMiss !== null && (
-                  <p
-                    className="rounded-xl bg-[#a3352c] px-3 py-2 text-lg leading-[2] font-extrabold text-white"
-                    role="status"
-                    data-testid="mypr-fix-miss"
-                  >
-                    <RubyText text={pull.fix.options[fixMiss]?.miss ?? ""} />
-                  </p>
-                )}
-              </div>
-            )}
             {stepAtLeast(step, "fix") && fixed && (
               <>
                 {step === "fix" && (
@@ -510,53 +467,57 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
           </div>
 
           {/* 右: 変わった 所（Files changed）と 行の コメント */}
-          <section className="self-start overflow-hidden rounded-xl border border-[#d0d7de] lg:max-h-full lg:w-full lg:overflow-y-auto">
-            <GhFilesHead file={pull.file} diff={diff} />
-            <ol className="overflow-x-auto" data-testid="mypr-diff" data-fixed={fixed}>
-              {diff.map((l) => {
-                const picked = step === "read" && verdict?.no === l.no;
-                const mark = picked ? (verdict.ok ? LINE_MARK.ok : LINE_MARK.ng) : "";
-                const threads = pull.comments.filter((c, i) => i < found && lineOf(c) === l.no);
-                return (
-                  <Fragment key={l.no}>
-                    <li>
-                      <GhDiffRow
-                        line={l}
-                        mark={mark}
-                        onClick={() => pickLine(l.no)}
-                        disabled={!current}
-                        testId={`mypr-line-${l.no}`}
-                      />
-                    </li>
-                    {threads.map((c) => (
-                      <li
-                        key={c.id}
-                        className="flex flex-col gap-2 border-y border-[#d0d7de] bg-[#f6f8fa] p-3"
-                        data-testid={`mypr-thread-${c.id}`}
-                      >
-                        <GhComment
-                          who={pull.reviewer}
-                          name={reviewer}
-                          text={c.text}
-                          tag={
-                            c.kind === "change" && fixed ? (
-                              <GhTag>Outdated</GhTag>
-                            ) : (
-                              <GhTag>Reviewer</GhTag>
-                            )
-                          }
+          {step === "fix" && !fixed ? (
+            <CodeFix pull={pull} onPush={pushFix} />
+          ) : (
+            <section className="self-start overflow-hidden rounded-xl border border-[#d0d7de] lg:max-h-full lg:w-full lg:overflow-y-auto">
+              <GhFilesHead file={pull.file} diff={diff} />
+              <ol className="overflow-x-auto" data-testid="mypr-diff" data-fixed={fixed}>
+                {diff.map((l) => {
+                  const picked = step === "read" && verdict?.no === l.no;
+                  const mark = picked ? (verdict.ok ? LINE_MARK.ok : LINE_MARK.ng) : "";
+                  const threads = pull.comments.filter((c, i) => i < found && lineOf(c) === l.no);
+                  return (
+                    <Fragment key={l.no}>
+                      <li>
+                        <GhDiffRow
+                          line={l}
+                          mark={mark}
+                          onClick={() => pickLine(l.no)}
+                          disabled={!current}
+                          testId={`mypr-line-${l.no}`}
                         />
-                        {sent[c.id] && <GhComment who="me" name={me} text={sent[c.id]!} />}
                       </li>
-                    ))}
-                  </Fragment>
-                );
-              })}
-            </ol>
-            <p className="border-t border-[#d0d7de] bg-[#f6f8fa] px-3 py-1 text-base leading-[2] font-bold text-[#57606a]">
-              <RubyText text={t("pr.legend")} />
-            </p>
-          </section>
+                      {threads.map((c) => (
+                        <li
+                          key={c.id}
+                          className="flex flex-col gap-2 border-y border-[#d0d7de] bg-[#f6f8fa] p-3"
+                          data-testid={`mypr-thread-${c.id}`}
+                        >
+                          <GhComment
+                            who={pull.reviewer}
+                            name={reviewer}
+                            text={c.text}
+                            tag={
+                              c.kind === "change" && fixed ? (
+                                <GhTag>Outdated</GhTag>
+                              ) : (
+                                <GhTag>Reviewer</GhTag>
+                              )
+                            }
+                          />
+                          {sent[c.id] && <GhComment who="me" name={me} text={sent[c.id]!} />}
+                        </li>
+                      ))}
+                    </Fragment>
+                  );
+                })}
+              </ol>
+              <p className="border-t border-[#d0d7de] bg-[#f6f8fa] px-3 py-1 text-base leading-[2] font-bold text-[#57606a]">
+                <RubyText text={t("pr.legend")} />
+              </p>
+            </section>
+          )}
         </div>
       </div>
 

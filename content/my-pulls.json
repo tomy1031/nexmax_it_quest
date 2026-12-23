@@ -72,7 +72,16 @@
             {
               "id": "ask",
               "label": "見て ほしい こと",
-              "keywords": ["確認", "かくにん", "見て", "みて", "チェック", "ちぇっく", "レビュー", "れびゅー"],
+              "keywords": [
+                "確認",
+                "かくにん",
+                "見て",
+                "みて",
+                "チェック",
+                "ちぇっく",
+                "レビュー",
+                "れびゅー"
+              ],
               "hint": "もう一度 見て ほしい ことを 書きましょう。「ご確認 お願いします。」"
             }
           ]
@@ -113,24 +122,26 @@
         }
       ],
       "fix": {
-        "ask": "どの コードに 直しますか。",
-        "options": [
-          {
-            "code": ["  if (message.length > 499 + 1) return false;"],
-            "miss": "不正解です。まだ 数字が そのまま です。名前の ある 定数を 作りましょう。"
-          },
-          {
-            "code": [
-              "const MAX_MESSAGE = 500;",
-              "  if (message.length > MAX_MESSAGE) return false;"
-            ],
-            "correct": true
-          },
-          {
-            "code": ["  if (message.length > max) return false;"],
-            "miss": "不正解です。max は どこにも 書いて いません。エラーに なります。"
-          }
+        "ask": "500を 定数に して、コードを 直しましょう。",
+        "value": "500",
+        "mark": "message.length",
+        "tips": [
+          "ファイルの いちばん 上に、定数を 1つ 作ります。",
+          "const ＿＿＿＿ = 500; の あと、500の 所に 同じ 名前を 書きます。"
         ],
+        "misses": {
+          "zenkaku": "全角の 文字が あります。半角の 英語で 打ちましょう。",
+          "same": "数字が まだ そのまま です。名前の ある 定数を 作りましょう。",
+          "undefined": "%line%行目の 名前は、まだ どこにも ありません。定数を 作りましょう。",
+          "keyword": "変わらない 数字です。はじめに const を 書きましょう。",
+          "value": "定数の 数字が ちがいます。もとの 数字を 見ましょう。",
+          "taken": "その 名前は もう 使って います。ほかの 名前に しましょう。",
+          "name": "何の 数字か 分かる 名前に しましょう。",
+          "unused": "定数を 作りました。次は、500の 所を その 名前に かえましょう。",
+          "order": "定数は、使う 所より 上に 書きましょう。",
+          "other": "%line%行目を 見ましょう。ほかの 所が 変わって います。"
+        },
+        "model": ["const MAX_MESSAGE = 500;", "  if (message.length > MAX_MESSAGE) return false;"],
         "commit": "Use a constant for the max message length"
       },
       "approve": "修正、ありがとう ございます。理由も よく 分かりました。",
