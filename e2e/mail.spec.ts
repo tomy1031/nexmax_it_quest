@@ -143,11 +143,11 @@ async function write(page: Page) {
   await expect(page.getByTestId("mail-fix")).toContainText("ヘンディさん");
   await expect(page.getByTestId("mail-fix")).toContainText("会議");
   await page.screenshot({ path: `${SHOTS}/mail-write-3-fail2.png` });
-  // 3回目: 2つ目を 木曜日の 10時に（山本社長は これを えらぶ）
-  await fill({ kouho2: slot(4, "10:00〜11:00"), musubi: "よろしく お願いいたします。" });
+  // 3回目: 2つ目を 火曜日の 15時に（火曜日が 2つ。山本社長は 火曜日を 断って、金曜日を えらぶ）
+  await fill({ kouho2: slot(2, "15:00〜16:00"), musubi: "よろしく お願いいたします。" });
   await page.getByTestId("mail-send").click();
   await expect(page.getByTestId("mail-verdict")).toHaveAttribute("data-ok", "true");
-  expect(await plain(page, "mail-sent")).toContain(slot(4, "10:00〜11:00"));
+  expect(await plain(page, "mail-sent")).toContain(slot(2, "15:00〜16:00"));
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/mail-write-4-pass.png` });
   await page.getByTestId("mail-next").click();
@@ -164,18 +164,20 @@ async function yamada(page: Page) {
 }
 
 async function reply(page: Page) {
-  const picked = slot(4, "10:00〜11:00");
+  const picked = slot(5, "13:00〜14:00");
   await expect(page.getByTestId("nittei")).toHaveAttribute("data-step", "reply");
   expect(await plain(page, "nittei-picked")).toContain(picked);
+  await expect(page.getByTestId("nittei-reply-mail")).toHaveAttribute("data-change", "not-tuesday");
+  await expect(page.getByTestId("nittei-reply-mail")).toContainText("すみません");
   await expect(page.getByTestId("nittei-send")).toBeDisabled();
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/mail-reply-1.png` });
-  // 1回目: 候補日の 1つ目を 押す → 不正解
+  // 1回目: 断られた 火曜日を 押す → 不正解
   await page.getByTestId("nittei-cell-2-am").click();
   await expect(page.getByTestId("nittei-add-verdict")).toHaveAttribute("data-ok", "false");
-  await page.getByTestId("nittei-cell-4-am").click();
+  await page.getByTestId("nittei-cell-5-pm1").click();
   await expect(page.getByTestId("nittei-add-verdict")).toHaveAttribute("data-ok", "true");
-  await expect(page.getByTestId("nittei-cell-4-am")).toHaveAttribute("data-added", "true");
+  await expect(page.getByTestId("nittei-cell-5-pm1")).toHaveAttribute("data-added", "true");
   // 1行の 返信: 1回目は「了解です」
   await page.getByTestId("nittei-input").fill(`了解です。${picked}で。`);
   await page.getByTestId("nittei-send").click();

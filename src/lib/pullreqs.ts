@@ -42,10 +42,16 @@ export function reviewLongEnough(text: string): boolean {
 
 const POLITE_Q = /(です|ます|ました|でした|ません|でしょう|ましょう|ください)か?$/;
 
-/** 返事を 選ぶ: keywords が 入って いる 1つ目。無ければ replies の 1つ目。 */
+/** その 行で 使う 返事（line が 無い 返事は どの 行でも 使う）。line を わたさなければ 全部。 */
+export function repliesForLine(replies: readonly ReviewReply[], line?: number): ReviewReply[] {
+  return replies.filter((r) => line === undefined || !r.line || r.line.includes(line));
+}
+
+/** 返事を 選ぶ: 上から 見て keywords が 入って いる もの。無ければ other の 返事（それも 無ければ 1つ目）。 */
 export function pickReviewReply(text: string, replies: readonly ReviewReply[]): string {
-  const s = strip(text);
-  return (replies.find((r) => r.keywords.some((k) => s.includes(k))) ?? replies[0])?.id ?? "";
+  const s = strip(text).toLowerCase();
+  const hit = replies.find((r) => r.keywords.some((k) => s.includes(k.toLowerCase())));
+  return (hit ?? replies.find((r) => r.other) ?? replies[0])?.id ?? "";
 }
 
 /**

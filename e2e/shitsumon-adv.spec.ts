@@ -86,6 +86,8 @@ async function ask(page: Page) {
   await expect(page.getByTestId("shitsumon-verdict")).toContainText("不合格");
   await expect(page.getByTestId("shitsumon-source")).toHaveAttribute("data-source", "rule");
   await expect(page.getByTestId("shitsumon-fix")).toBeVisible();
+  // 「動きません。」だけの 人には、ヘンディさんが 画面の 文を 聞く
+  await expect(page.getByTestId("shitsumon-back")).toContainText("ありますか");
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/${TAG}-ask-2-fail.png` });
   // 2回目: 時間・したい こと・エラー（コピーして 貼る）・お願い。試した ことは 書かない

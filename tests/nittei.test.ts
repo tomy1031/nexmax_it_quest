@@ -13,6 +13,7 @@ import {
   mondayAfter,
   NITTEI_TASKS,
   parseSlot,
+  nitteiOutcome,
   pickedCell,
 } from "@/lib/nittei";
 
@@ -171,6 +172,38 @@ describe("山本社長の 返事と 1行の 返信", () => {
   it("山本社長は 候補日の 2つ目を えらぶ（無い ときは 空いて いる 2つ目）", () => {
     expect(pickedCell(task, kouho)).toEqual({ day: 4, slot: "am" });
     expect(pickedCell(task, [])).toEqual({ day: 2, slot: "pm2" });
+  });
+  it("火曜日を 2つ 書くと、火曜日は 断られて のこりの 候補日に 決まる", () => {
+    const o = nitteiOutcome(task, [
+      { day: 2, slot: "am" },
+      { day: 2, slot: "pm2" },
+      { day: 5, slot: "pm1" },
+    ]);
+    expect(o.change?.id).toBe("not-tuesday");
+    expect(o.cell).toEqual({ day: 5, slot: "pm1" });
+  });
+  it("3つとも だめな ときは、2人とも 空いて いる ほかの 日を 聞く", () => {
+    const sent = [
+      { day: 4, slot: "am" },
+      { day: 2, slot: "pm2" },
+      { day: 2, slot: "am" },
+    ];
+    const o = nitteiOutcome(task, sent);
+    expect(o.change?.id).toBe("other-day");
+    expect(o.cell).toEqual({ day: 5, slot: "pm1" });
+    for (const c of sent) expect(busyAt(o.task, c)).toHaveLength(1);
+  });
+  it("どの 候補日の 組でも、決まる こまは 2人とも 空いて いる", () => {
+    const free = freeCells(task);
+    for (const a of free)
+      for (const b of free)
+        for (const c of free) {
+          const o = nitteiOutcome(task, [a, b, c]);
+          expect(busyAt(o.task, o.cell)).toEqual([]);
+          expect(freeCells(task)).toContainEqual(o.cell);
+        }
+    // もとの 表は 変わらない
+    expect(freeCells(task)).toEqual(free);
   });
   const cell = { day: 4, slot: "am" };
   const r = (text: string) => judgeReply(text, task, cell, Y);

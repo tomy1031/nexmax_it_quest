@@ -81,6 +81,8 @@ async function ask(page: Page) {
   await expect(page.getByTestId("shitsumon-verdict")).toContainText("不合格");
   await expect(page.getByTestId("shitsumon-item-shitai")).toHaveAttribute("data-status", "missing");
   await expect(page.getByTestId("shitsumon-fix")).toContainText("時間");
+  // エラーの 文が 無い 人には、ヘンディさんが それを 1つ 聞く
+  await expect(page.getByTestId("shitsumon-back")).toContainText("エラー");
   await expect(page.getByTestId("shitsumon-source")).toHaveAttribute("data-source", "rule");
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/shitsumon-ask-2-fail.png` });
@@ -93,6 +95,8 @@ async function ask(page: Page) {
   await page.getByTestId("shitsumon-send").click();
   await expect(page.getByTestId("shitsumon-verdict")).toHaveAttribute("data-ok", "false");
   await expect(page.getByTestId("shitsumon-item-error")).toHaveAttribute("data-status", "missing");
+  // エラーを 自分の ことばで 書いた 人には、画面の 文を 聞く
+  await expect(page.getByTestId("shitsumon-back")).toContainText("ありますか");
   await expect(page.getByTestId("shitsumon-item-onegai")).toHaveAttribute("data-status", "missing");
   await expect(page.getByTestId("shitsumon-fix")).toContainText("エラーを コピー");
   await page.waitForTimeout(300);
@@ -106,6 +110,7 @@ async function ask(page: Page) {
   await page.getByTestId("shitsumon-send").click();
   await expect(page.getByTestId("shitsumon-verdict")).toHaveAttribute("data-ok", "true");
   await expect(page.getByTestId("shitsumon-sent")).toContainText("Vite requires Node.js");
+  await expect(page.getByTestId("shitsumon-back")).toHaveCount(0);
   await expect(page.getByTestId("shitsumon-reply")).toContainText("nvm install 20");
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/shitsumon-ask-4-pass.png` });

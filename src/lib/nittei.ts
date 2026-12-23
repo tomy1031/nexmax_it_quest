@@ -247,10 +247,46 @@ export function judgeSlots(texts: readonly string[], task: NitteiTask, year: num
   });
 }
 
-/** 山本社長が えらぶ こま: 学生の 候補日の 2つ目（無ければ 2人とも 空いて いる 2つ目）。 */
-export function pickedCell(task: NitteiTask, kouho: readonly NitteiCell[]): NitteiCell {
-  return kouho[1] ?? kouho[0] ?? freeCells(task)[1] ?? freeCells(task)[0]!;
+export interface NitteiOutcome {
+  /** そのまま えらばない 返事（無ければ いつもの 返事）。 */
+  change: NonNullable<NitteiTask["reply"]["changes"]>[number] | null;
+  /** 山本社長の 新しい 予定を 足した 表（change が 無ければ もとの 表）。 */
+  task: NitteiTask;
+  /** 決まる こま。 */
+  cell: NitteiCell;
 }
+
+/** お客さまの 列（予定の 表の 2人目）。 */
+const CLIENT = 1;
+
+/**
+ * 山本社長の 返事を 決める（送った 候補日と 予定の 表だけで 決まる。AI には 聞かない。docs/design/09 §13-8）。
+ * 1. reply.changes の when の こまが 全部 候補日に ある → その busy が 山本社長に 入る。のこった 候補日が あれば それを えらび、
+ *    無ければ 2人とも 空いて いる ほかの 日を 聞く。
+ * 2. どれにも 合わない → 候補日の 2つ目（無ければ 2人とも 空いて いる 2つ目）。
+ */
+export function nitteiOutcome(task: NitteiTask, kouho: readonly NitteiCell[]): NitteiOutcome {
+  const has = (c: NitteiCell) => kouho.some((k) => cellKey(k) === cellKey(c));
+  const change = task.reply.changes?.find((c) => c.when.every(has));
+  if (change) {
+    const next: NitteiTask = {
+      ...task,
+      people: task.people.map((p, i) =>
+        i === CLIENT
+          ? { ...p, busy: [...p.busy, ...change.busy.map((c) => ({ ...c, what: change.what }))] }
+          : p,
+      ),
+    };
+    const cell = kouho.find((c) => busyAt(next, c).length === 0) ?? freeCells(next)[0];
+    if (cell) return { change, task: next, cell };
+  }
+  const free = freeCells(task);
+  return { change: null, task, cell: kouho[1] ?? kouho[0] ?? free[1] ?? free[0]! };
+}
+
+/** 山本社長と 決まる こま。 */
+export const pickedCell = (task: NitteiTask, kouho: readonly NitteiCell[]): NitteiCell =>
+  nitteiOutcome(task, kouho).cell;
 
 // ── 1行の 返信（「承知いたしました。」＋ 日時の 復唱） ──
 
@@ -309,7 +345,15 @@ interface NitteiState {
   kouho: NitteiCell[];
   /** 予定に 入れた こま（決まった 打ち合わせ）。 */
   added: NitteiCell | null;
+  /** 山本社長の 返事の 中で、学生の メールに 合わせた 文（content/replies.json）。 */
+  words: string[] | null;
 }
 
-export const useNittei = create<NitteiState>(() => ({ found: [], kouho: [], added: null }));
-export const resetNittei = () => useNittei.setState({ found: [], kouho: [], added: null });
+export const useNittei = create<NitteiState>(() => ({
+  found: [],
+  kouho: [],
+  added: null,
+  words: null,
+}));
+export const resetNittei = () =>
+  useNittei.setState({ found: [], kouho: [], added: null, words: null });

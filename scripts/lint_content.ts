@@ -53,6 +53,7 @@ import {
   libraryIndexFile,
   libraryMangaFile,
   nitteiFile,
+  repliesFile,
   skillsheetFile,
   kyuryoFile,
   iraiFile,
@@ -522,6 +523,36 @@ const nitteiIds = new Set<string>();
     }
   }
   collect(readJson(path), path, undefined, NITTEI_SKIP);
+}
+
+// ── 学生の 文に 合わせて 変わる 返事（content/replies.json。docs/design/09_チケットと朝礼.md §14） ──
+// brief・facts（AI に わたす 英語）と when（決まりの ことば）は 学生が 読まない。
+{
+  const path = "content/replies.json";
+  const data = check(path, repliesFile);
+  if (data) {
+    parsed.set(path, data);
+    const ids = data.replies.map((r) => r.id);
+    if (new Set(ids).size !== ids.length) errors.push(`${path}: 返事の id が 重なって いる`);
+  }
+  collect(
+    readJson(path),
+    path,
+    undefined,
+    new Set([
+      "$comment",
+      "id",
+      "at",
+      "count",
+      "field",
+      "skipFields",
+      "ask",
+      "rules",
+      "brief",
+      "facts",
+      "when",
+    ]),
+  );
 }
 // ── 給料明細（content/kyuryo.json。docs/design/08_ランチと飲み会.md §5-8） ──
 // 行の id・row・slip・show・step・yen・max・value は 学生が 読まない（数は 画面が 円の 形に する）。
