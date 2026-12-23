@@ -80,6 +80,10 @@ export const speakerId = z.enum([
   "haitatsu",
   /** 観光の 案内の 人（名前の 無い 人。奈良公園・神戸の 北野。docs/design/13_週ごとの並び.md §15・§16）。 */
   "guide",
+  /** 不動産屋の 人（名前の 無い 人。部屋を 借りる ステージ。docs/design/25_生活のステージ2.md）。 */
+  "fudosan",
+  /** 健康診断の 検査の 人（名前の 無い 人。docs/design/25_生活のステージ2.md）。 */
+  "kensa",
   /** 同期の 田中さん（架空の ネクストメイクの 社員。帰社日。docs/design/19_案件の構成.md §14）。 */
   "tanaka",
   /** お客さま（%client%）の 管理部の 森本さんと、上の 人の 沢田部長（架空。docs/design/19_案件の構成.md §18・§19）。 */
@@ -133,6 +137,12 @@ export const sceneId = z.enum([
   "shin-kaisatsu",
   "shin-home",
   "shin-shanai",
+  /** 不動産屋（カウンター・間取り図・はじめに 払う お金の 紙。docs/design/25_生活のステージ2.md）。 */
+  "fudosan",
+  /** 見に 行く 空の 部屋（1K。ステージ1の 家と 同じ 間取り。同上）。 */
+  "heya-room",
+  /** 健康診断の 会場（受付と 1番〜4番の ブース。同上）。 */
+  "kenshin-kaijo",
   /** 帰りの 電車（飲み会の あと。ステージ1の 駅と 電車を 夜に して 使い回す）。 */
   "awaza-night",
   "train-chuo-night",
@@ -278,6 +288,8 @@ export const panelId = z.enum([
   "marine",
   /** 生活の ステージ（国際郵便・台風・出張・年末調整）の 作業の 画面（mode は content/kurashi.json の works の id。docs/design/25_生活のステージ2.md §4）。 */
   "kurashi",
+  /** 生活の ステージ2の 紙を 読む・計算する・書く 画面（mode は「ファイル:画面」。例 "heya:madori"。content/seikatsu/*.json。docs/design/25_生活のステージ2.md）。 */
+  "seikatsu",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -529,7 +541,7 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
      */
     z.object({
       t: z.literal("time-card"),
-      day: z.number().int().min(-7).max(7),
+      day: z.number().int().min(-14).max(60),
       time: clockTime,
       lead: learnerText.optional(),
       note: learnerText.optional(),
@@ -2434,9 +2446,20 @@ export const renrakuItem = z.object({
   post: renrakuPost,
 });
 export type RenrakuItem = z.infer<typeof renrakuItem>;
+/**
+ * 伝えるだけの もの（チャットは 無い）。生活の ステージで 不動産屋の 人や 受付の 人に 言う（docs/design/25_生活のステージ2.md）。
+ * persona は 声の 相手が だれか（AI に 渡す 英語。学生は 読まない）。
+ */
+export const renrakuTellOnly = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  persona: z.string().min(1),
+  tell: renrakuTell,
+});
+export type RenrakuTellOnly = z.infer<typeof renrakuTellOnly>;
 export const renrakuFile = z.object({
   $comment: z.string().optional(),
   items: z.array(renrakuItem).min(1),
+  tells: z.array(renrakuTellOnly).optional(),
 });
 
 // ── 整理と 見積もり（content/seiri.json。docs/design/19_案件の構成.md §15） ──
@@ -5240,3 +5263,131 @@ export const marineFile = z.object({
 });
 export type MarineData = z.infer<typeof marineFile>;
 export type MarineWork = MarineData["works"][number];
+
+// ── 生活の ステージ2の 画面（content/seikatsu/*.json。docs/design/25_生活のステージ2.md） ──
+// 紙を 見ながら、手順（steps）を 1つずつ する。紙は 間取り図（madori）か 表（sheet）。ステージごとに 1ファイル。
+
+const seikatsuId = z.string().regex(/^[a-z0-9-]+$/);
+/** 間取り図の 1部屋。x・y・w・h は 図の 中の ％。 */
+export const madoriRoom = z.object({
+  id: seikatsuId,
+  kind: z.enum(["heya", "kitchen", "ldk", "furo", "toilet", "genkan"]),
+  icon: z.string().min(1),
+  label: learnerText,
+  x: z.number().min(0).max(100),
+  y: z.number().min(0).max(100),
+  w: z.number().min(5).max(100),
+  h: z.number().min(5).max(100),
+});
+export const madoriPlan = z.object({
+  id: seikatsuId,
+  name: learnerText,
+  type: learnerText,
+  walk: learnerText,
+  rent: z.number().int().min(1000),
+  kanri: z.number().int().min(0),
+  rooms: z.array(madoriRoom).min(3),
+});
+export type MadoriPlan = z.infer<typeof madoriPlan>;
+/** 表の 1行（cells は 列の 順）。 */
+export const seikatsuRow = z.object({
+  id: seikatsuId,
+  icon: z.string().optional(),
+  cells: z.array(learnerText).min(1),
+  /** 金額（合計を 画面が 計算する 行だけ）。 */
+  yen: z.number().int().min(0).optional(),
+});
+export const seikatsuSheet = z.object({
+  kind: z.literal("sheet"),
+  title: learnerText,
+  /** 右上の 小さい 字（日付・名前など）。 */
+  sub: learnerText.optional(),
+  columns: z.array(learnerText).min(1),
+  rows: z.array(seikatsuRow).min(1),
+  /** 合計の 行（rows の yen を 足す。money の 手順が 終わるまで「？」）。 */
+  total: learnerText.optional(),
+  /** 表の 下の 説明。 */
+  notes: z.array(learnerText).optional(),
+});
+export type SeikatsuSheet = z.infer<typeof seikatsuSheet>;
+const seikatsuView = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("madori"), plans: z.array(madoriPlan).min(2).max(3) }),
+  seikatsuSheet,
+]);
+export type SeikatsuView = z.infer<typeof seikatsuView>;
+
+const stepBase = {
+  id: seikatsuId,
+  /** すること（1文）。 */
+  ask: learnerText,
+  /** 正解の あとの 一言。 */
+  ok: learnerText,
+  /** まちがえた ときの 次に する こと 1つ（「不正解。」の あとに 出す）。 */
+  ng: learnerText,
+  ladder: hintLadder.optional(),
+};
+/** 書く 欄（先輩に 伝える 画面と 同じ 決まり。exact は 日付・金額など、その とおりに 書く 物）。 */
+export const seikatsuField = shitsumonField.extend({
+  exact: z.array(z.string().min(1)).min(1).optional(),
+});
+export type SeikatsuField = z.infer<typeof seikatsuField>;
+export const seikatsuStep = z.discriminatedUnion("kind", [
+  /** 選ぶ（読む 確認）。clock・icon は 問いの 横に 出す 時計と 絵。 */
+  z.object({
+    kind: z.literal("quiz"),
+    ...stepBase,
+    clock: z
+      .string()
+      .regex(/^([01]?\d|2[0-3]):[0-5]\d$/)
+      .optional(),
+    icon: z.string().optional(),
+    options: z
+      .array(z.object({ text: learnerText, correct: z.boolean().optional() }))
+      .min(2)
+      .max(4),
+  }),
+  /** 紙の 上の 所を 押す。answers が 2つ 以上なら 全部 押す。ngBy は その 所を 押した ときだけの 説明。 */
+  z.object({
+    kind: z.literal("tap"),
+    ...stepBase,
+    answers: z.array(z.string().min(1)).min(1),
+    ngBy: z.record(z.string(), learnerText).optional(),
+  }),
+  /** 数を 自分で 計算して 入れる。near は よく ある まちがいの 数と、その 説明。 */
+  z.object({
+    kind: z.literal("number"),
+    ...stepBase,
+    answer: z.number().int().min(0),
+    unit: learnerText,
+    near: z.array(z.object({ value: z.number().int(), fix: learnerText })).optional(),
+    ladder: hintLadder,
+  }),
+  /** 欄を 自分で 書く。3回 だめなら model を 見て 進める。values は はじめから 書いて ある 字（直す 練習）。 */
+  z.object({
+    kind: z.literal("form"),
+    ...stepBase,
+    /** AI に 渡す 場面の 説明（英語。学生は 読まない）。 */
+    context: z.string().min(1),
+    fields: z.array(seikatsuField).min(1),
+    values: z.record(z.string(), learnerText).optional(),
+    model: z.record(z.string(), learnerText),
+  }),
+]);
+export type SeikatsuStep = z.infer<typeof seikatsuStep>;
+export const seikatsuPanel = z.object({
+  id: seikatsuId,
+  icon: z.string().min(1),
+  title: learnerText,
+  help: learnerText,
+  view: seikatsuView,
+  steps: z.array(seikatsuStep).min(1),
+});
+export type SeikatsuPanelData = z.infer<typeof seikatsuPanel>;
+export const seikatsuFile = z.object({
+  $comment: z.string().optional(),
+  id: seikatsuId,
+  /** 見出しの 帯の 色（こい 色。字は 白）。 */
+  band: z.string().regex(/^#[0-9a-f]{6}$/),
+  panels: z.array(seikatsuPanel).min(1),
+});
+export type SeikatsuFile = z.infer<typeof seikatsuFile>;

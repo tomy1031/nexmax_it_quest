@@ -56,6 +56,9 @@ import nenmatsu from "@content/stages/nenmatsu.json";
 import yubin from "@content/stages/yubin.json";
 import ems from "@content/stages/ems.json";
 import kyuryo from "@content/stages/kyuryo.json";
+import keihi from "@content/stages/keihi.json";
+import kenshin from "@content/stages/kenshin.json";
+import heya from "@content/stages/heya.json";
 import kintai from "@content/stages/kintai.json";
 import horenso from "@content/stages/horenso.json";
 import yukyu from "@content/stages/yukyu.json";
@@ -158,6 +161,9 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   supermarket: "tag",
   kusuri: "medicine",
   byoin: "ear",
+  heya: "tag",
+  keihi: "yen",
+  kenshin: "medicine",
   yakusho: "idcard",
   ginko: "yen",
   gomi: "clock",
@@ -436,6 +442,9 @@ function StageSelectView() {
   const superOpen = isOpen("supermarket");
   const kusuriOpen = isOpen("kusuri");
   const byoinOpen = isOpen("byoin");
+  const heyaOpen = isOpen("heya");
+  const keihiOpen = isOpen("keihi");
+  const kenshinOpen = isOpen("kenshin");
   const yakushoOpen = isOpen("yakusho");
   const ginkoOpen = isOpen("ginko");
   const gomiOpen = isOpen("gomi");
@@ -2586,6 +2595,25 @@ function StageSelectView() {
                     />
                   )}
 
+                  {/* 部屋を 借りる（docs/design/25_生活のステージ2.md） */}
+                  {tab === "heya" && (
+                    <StageTicketCard
+                      stageNo="heya"
+                      badgeKey="select.heya"
+                      stageId="heya"
+                      stage={heya}
+                      stops={HEYA_STOPS}
+                      mascot="hello.webp"
+                      headerBg="bg-[linear-gradient(135deg,#d3e8f2_0%,#fbf5e8_55%,#fdeedd_100%)]"
+                      badgeBg="bg-[#2f6e8f]"
+                      unlocked={heyaOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/heya?from=${section}` : "/stage/heya")
+                      }
+                    />
+                  )}
+
                   {/* 5月の 週末: 港の 町 神戸（docs/design/13_週ごとの並び.md §16） */}
                   {tab === "kobe" && (
                     <StageTicketCard
@@ -2601,6 +2629,44 @@ function StageSelectView() {
                       onHover={setHoverStart}
                       go={(section) =>
                         navigate(section ? `/stage/kobe?from=${section}` : "/stage/kobe")
+                      }
+                    />
+                  )}
+
+                  {/* 経費の 精算（docs/design/25_生活のステージ2.md） */}
+                  {tab === "keihi" && (
+                    <StageTicketCard
+                      stageNo="keihi"
+                      badgeKey="select.keihi"
+                      stageId="keihi"
+                      stage={keihi}
+                      stops={KEIHI_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#f6dfcc_0%,#fbf5e8_55%,#e7f1f4_100%)]"
+                      badgeBg="bg-[#8a4b2f]"
+                      unlocked={keihiOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/keihi?from=${section}` : "/stage/keihi")
+                      }
+                    />
+                  )}
+
+                  {/* 健康診断（docs/design/25_生活のステージ2.md） */}
+                  {tab === "kenshin" && (
+                    <StageTicketCard
+                      stageNo="kenshin"
+                      badgeKey="select.kenshin"
+                      stageId="kenshin"
+                      stage={kenshin}
+                      stops={KENSHIN_STOPS}
+                      mascot="hello.webp"
+                      headerBg="bg-[linear-gradient(135deg,#d3efe9_0%,#fbf8ec_55%,#fde9ec_100%)]"
+                      badgeBg="bg-[#1f7a72]"
+                      unlocked={kenshinOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/kenshin?from=${section}` : "/stage/kenshin")
                       }
                     />
                   )}
@@ -3129,6 +3195,21 @@ const AME_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "smartphone", key: "ame.stop3" },
 ];
 
+const HEYA_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "speak", key: "heya.stop1" },
+  { img: "magnifier", key: "heya.stop2" },
+  { img: "yen", key: "heya.stop3" },
+];
+const KEIHI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "listen", key: "keihi.stop1" },
+  { img: "magnifier", key: "keihi.stop2" },
+  { img: "memo", key: "keihi.stop3" },
+];
+const KENSHIN_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "memo", key: "kenshin.stop1" },
+  { img: "ear", key: "kenshin.stop2" },
+  { img: "magnifier", key: "kenshin.stop3" },
+];
 const YAKUSHO_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "ticket", key: "yakusho.stop1" },
   { img: "memo", key: "yakusho.stop2" },

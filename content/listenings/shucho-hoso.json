@@ -3,7 +3,7 @@
   "id": "shucho-hoso",
   "title": "新幹線の 車内の 放送",
   "focus": "電車は どこへ 行きますか。何時に 着きますか。",
-  "place": { "stage": "shucho", "week": 18, "kind": "hoso" },
+  "place": { "stage": "shucho", "week": 19, "kind": "hoso" },
   "participants": [
     {
       "id": "announce",

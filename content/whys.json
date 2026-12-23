@@ -702,6 +702,60 @@
       "en": "Documents written in a foreign language, English included, must be submitted together with a Japanese translation so that the content can be checked.",
       "image": "/img/nexmax/listen.webp",
       "pose": "listen"
+    },
+    {
+      "id": "heya-oto",
+      "title": "なぜ 音に 気を つけますか？",
+      "text": "マンションでは、音が となりや 下の 部屋に 聞こえやすいです。",
+      "more": "夜から 朝は、とくに 静かに します。部屋を 見る ときも、音を 聞いて みましょう。",
+      "en": "In apartment buildings sound travels easily to the rooms next door, above and below. People are careful especially from night to early morning: loud voices, TV, music, washing machines and slamming doors often cause trouble.",
+      "image": "/img/tips/why-heya-oto.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "heya-hoken",
+      "title": "なぜ 保険に 入りますか？",
+      "text": "火事や 水の 事故は、となりの 部屋にも 広がるからです。",
+      "more": "部屋を 借りる とき、火災保険に 入る ことが 多いです。",
+      "en": "Fire or a water leak can also damage other people's rooms. That is why people usually take out fire insurance, which also covers water leaks, when they rent a room.",
+      "image": "/img/tips/why-heya-hoken.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "ryoshusho-densha",
+      "title": "なぜ 電車は 領収書が なくても いい ことが 多いですか？",
+      "text": "3万円より 安い 電車や バスは、会社が 記録を 書けば いいからです。",
+      "more": "会社の 税金の 決まりです。それでも、領収書が 要る 会社も あります。",
+      "en": "For trains, buses and ships under 30,000 yen (tax included), Japanese tax rules let a company keep only its own account book record, without a receipt. Some companies still ask for receipts under their own rules.",
+      "image": "/img/tips/why-ryoshusho-densha.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "ryoshusho-7nen",
+      "title": "なぜ 領収書を すてませんか？",
+      "text": "会社は、領収書を 7年 とって おきます。税金の 決まりです。",
+      "more": "自分の 机に 置いた ままに しないで、早く 会社に 出しましょう。",
+      "en": "Companies in Japan must keep receipts and account books for seven years under tax rules. So hand in your receipts quickly and do not throw them away.",
+      "image": "/img/tips/why-ryoshusho-7nen.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "kenshin-asa",
+      "title": "なぜ 朝ごはんを 食べませんか？",
+      "text": "食べると、血の 検査の 数が 変わるからです。",
+      "more": "10時間 くらい 食べないで 受ける ことが 多いです。時間は 病院の 紙を 見ましょう。",
+      "en": "Eating changes the values in the blood test. Blood is usually taken after about 10 hours without food. The exact rules differ by clinic, so follow the paper you received.",
+      "image": "/img/tips/why-kenshin-asa.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kenshin-jun",
+      "title": "なぜ 番号の 順で ない ときが ありますか？",
+      "text": "人が 多い 所を あとに して、早く 終わる ように します。",
+      "more": "会場の 人の 言葉と、番号の 札を よく 見ましょう。",
+      "en": "The order can change so that people do not wait too long at a crowded station. Listen to the staff and look at the number signs.",
+      "image": "/img/tips/why-kenshin-jun.webp",
+      "pose": "listen"
     }
   ]
 }

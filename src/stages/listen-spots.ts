@@ -112,6 +112,15 @@ export const LISTEN_SPOTS: Record<string, ListenSpot> = {
     board: { d: 1, x: 0.14, y: 0.42, h: 0.56 },
     face: { icon: "📢" },
   },
+  "heya-setsumei": { base: "staff", up: 0.35, left: 0.5, board: { ...BOARD, d: 1.2 } },
+  // ヘンディさんの となりに 立つ りささん（keihi-shots.ts の KEIHI_RISA）
+  "keihi-dashikata": {
+    base: { pos: [-0.7, 1.5, 4.1], look: [-1.75, 0.95, 1.75], fov: 46 },
+    up: 0.35,
+    left: 0.5,
+    board: BOARD,
+  },
+  "kenshin-annai": { base: "reception", up: 0.35, left: 0.5, board: BOARD },
   "nenmatsu-setsumei": { base: "kurashi-risa", up: 0.35, left: 0.5, board: BOARD },
 };
 

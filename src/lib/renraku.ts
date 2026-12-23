@@ -13,7 +13,7 @@
  */
 import { create } from "zustand";
 import renrakuJson from "@content/renraku.json";
-import type { RenrakuItem, RenrakuWay, ShitsumonField } from "@/content/schema";
+import type { RenrakuItem, RenrakuTellOnly, RenrakuWay, ShitsumonField } from "@/content/schema";
 import { createDecision, type DecisionQuestion } from "@/lib/ai/decisions";
 import { FURIGANA } from "@/lib/furigana-index";
 import {
@@ -37,6 +37,15 @@ export function renrakuItem(id: string): RenrakuItem {
   return RENRAKU_ITEMS.find((x) => x.id === id) ?? RENRAKU_ITEMS[0]!;
 }
 
+/** 伝えるだけの もの（生活の ステージの 不動産屋・受付など。チャットは 無い）。 */
+export const RENRAKU_TELLS: readonly RenrakuTellOnly[] =
+  (renrakuJson as unknown as { tells?: RenrakuTellOnly[] }).tells ?? [];
+
+/** 伝える 画面（panel "tsutaeru"）の 中身。伝えるだけの ものを 先に さがす。 */
+export function tellItem(id: string): Pick<RenrakuItem, "id" | "tell"> & { persona?: string } {
+  return RENRAKU_TELLS.find((x) => x.id === id) ?? renrakuItem(id);
+}
+
 /** NMChat の mode「post:<id>」から 中身の id を 取り出す（post で ない ときは null）。 */
 export function postIdOf(mode: string | undefined): string | null {
   if (!mode?.startsWith("post:")) return null;
@@ -44,7 +53,7 @@ export function postIdOf(mode: string | undefined): string | null {
 }
 
 /** その 中身で 選べる 伝え方（データの ways。無ければ 3つ。並びは いつも 声・型・書く）。 */
-export function waysOf(item: RenrakuItem): RenrakuWay[] {
+export function waysOf(item: Pick<RenrakuItem, "tell">): RenrakuWay[] {
   const allow = item.tell.ways;
   return RENRAKU_WAYS.filter((w) => !allow || allow.includes(w));
 }

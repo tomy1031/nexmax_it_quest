@@ -27,6 +27,9 @@ import nenmatsuJson from "@content/stages/nenmatsu.json";
 import yubinJson from "@content/stages/yubin.json";
 import emsJson from "@content/stages/ems.json";
 import kyuryoJson from "@content/stages/kyuryo.json";
+import keihiJson from "@content/stages/keihi.json";
+import kenshinJson from "@content/stages/kenshin.json";
+import heyaJson from "@content/stages/heya.json";
 import kintaiJson from "@content/stages/kintai.json";
 import horensoJson from "@content/stages/horenso.json";
 import yukyuJson from "@content/stages/yukyu.json";
@@ -113,6 +116,9 @@ const FILES: Record<string, unknown> = {
   yubin: yubinJson,
   ems: emsJson,
   kyuryo: kyuryoJson,
+  keihi: keihiJson,
+  kenshin: kenshinJson,
+  heya: heyaJson,
   kaerimichi: kaerimichiJson,
   ame: ameJson,
   nippo: nippoJson,

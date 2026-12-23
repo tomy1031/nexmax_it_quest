@@ -137,11 +137,11 @@ function counters(): THREE.BufferGeometry[] {
   return parts;
 }
 
-/** 客の まるい いす（銀行の 窓口でも 使う）。 */
-export function stool(p: V3, seat = SEAT): THREE.BufferGeometry[] {
+/** 客の まるい いす（銀行の 窓口でも 使う）。y は すわる 所の 高さ（人が すわる ときは 0.2。体に めりこまない）。 */
+export function stool(p: V3, seat = SEAT, y = 0.47): THREE.BufferGeometry[] {
   return [
-    cyl(0.2, 0.06, seat, { pos: [p[0], 0.47, p[2]] }, 14),
-    cyl(0.025, 0.44, STEEL, { pos: [p[0], 0.22, p[2]] }),
+    cyl(0.2, 0.06, seat, { pos: [p[0], y, p[2]] }, 14),
+    cyl(0.025, y - 0.03, STEEL, { pos: [p[0], (y - 0.03) / 2, p[2]] }),
     cyl(0.18, 0.02, STEEL, { pos: [p[0], 0.01, p[2]] }, 12),
   ];
 }

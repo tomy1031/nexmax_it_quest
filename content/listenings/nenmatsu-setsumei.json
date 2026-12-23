@@ -3,7 +3,7 @@
   "id": "nenmatsu-setsumei",
   "title": "りささんの 説明",
   "focus": "税金を いつ 計算し直しますか。会社に 何を 出しますか。",
-  "place": { "stage": "nenmatsu", "week": 20, "kind": "setsumei" },
+  "place": { "stage": "nenmatsu", "week": 22, "kind": "setsumei" },
   "participants": [
     {
       "id": "risa",

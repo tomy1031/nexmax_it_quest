@@ -24,6 +24,9 @@ import { KobeEkiScene } from "@/stages/life/KobeEkiScene";
 import { KitanoScene } from "@/stages/life/KitanoScene";
 import { NankinmachiScene } from "@/stages/life/NankinmachiScene";
 import { MerikenScene } from "@/stages/life/MerikenScene";
+import { FudosanScene } from "@/stages/life/FudosanScene";
+import { KenshinScene } from "@/stages/life/KenshinScene";
+import { HeyaRoomScene } from "@/stages/life/HeyaRoomScene";
 
 /** 台本の scene の名前 → 3D の場面（生活の ステージ）。 */
 export function LifeScene({ id }: { id: SceneId }) {
@@ -89,6 +92,13 @@ export function LifeScene({ id }: { id: SceneId }) {
       return <NankinmachiScene />;
     case "meriken":
       return <MerikenScene />;
+    // 部屋を 借りる（不動産屋 → 見に 行く 空の 部屋）
+    case "fudosan":
+      return <FudosanScene />;
+    case "heya-room":
+      return <HeyaRoomScene />;
+    case "kenshin-kaijo":
+      return <KenshinScene />;
     default:
       return null;
   }

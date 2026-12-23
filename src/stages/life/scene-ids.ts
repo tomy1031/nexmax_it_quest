@@ -29,6 +29,9 @@ const LIFE_SCENES = [
   "nankinmachi",
   "meriken",
   "inari",
+  "fudosan",
+  "heya-room",
+  "kenshin-kaijo",
 ] as const;
 
 export function isLifeScene(id: SceneId): boolean {

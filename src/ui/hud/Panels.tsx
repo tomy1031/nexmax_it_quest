@@ -49,6 +49,7 @@ import { SkillSheetPanel } from "@/ui/hud/SkillSheetPanel";
 import { ShiryoPanel } from "@/ui/hud/ShiryoPanel";
 import { KumitatePanel } from "@/ui/hud/KumitatePanel";
 import { KyuryoPanel } from "@/ui/hud/KyuryoPanel";
+import { SeikatsuPanel } from "@/ui/hud/SeikatsuPanel";
 import { SecurityPanel } from "@/ui/hud/SecurityPanel";
 import { IraiPanel } from "@/ui/hud/IraiPanel";
 import { TicketPanel } from "@/ui/hud/TicketPanel";
@@ -205,6 +206,10 @@ export function Panels() {
       {panel.id === "sign" && <SignPanel onDone={close} />}
       {panel.id === "meisai" && (
         <KyuryoPanel key={panel.mode} mode={panel.mode ?? "read"} onDone={close} />
+      )}
+      {/* 生活の ステージ2の 紙（部屋・経費・健康診断。docs/design/25_生活のステージ2.md） */}
+      {panel.id === "seikatsu" && (
+        <SeikatsuPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
       )}
       {panel.id === "security" && (
         <SecurityPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />

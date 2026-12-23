@@ -1,0 +1,680 @@
+{
+  "id": "heya",
+  "title": "日本の 生活：部屋を 借りる",
+  "subtitle": "会社に 入る 前の 3月。不動産屋で、住む 部屋を 自分で 決めます。",
+  "day": "03-20",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "不動産屋"
+    },
+    {
+      "no": 2,
+      "title": "間取り図"
+    },
+    {
+      "no": 3,
+      "title": "部屋を 見る"
+    },
+    {
+      "no": 4,
+      "title": "はじめに 払う お金"
+    }
+  ],
+  "words": [
+    {
+      "word": "間取り",
+      "en": "floor plan"
+    },
+    {
+      "word": "家賃",
+      "en": "rent"
+    },
+    {
+      "word": "管理費",
+      "en": "maintenance fee"
+    },
+    {
+      "word": "敷金",
+      "en": "deposit"
+    },
+    {
+      "word": "礼金",
+      "en": "key money"
+    }
+  ],
+  "sections": [
+    {
+      "id": "h01-mise",
+      "chapter": 1,
+      "title": "不動産屋で 条件を 言う",
+      "scene": "fudosan",
+      "spawn": "door",
+      "words": ["fudosanya", "joken", "yachin"],
+      "beats": [
+        {
+          "t": "time-card",
+          "day": -12,
+          "time": "13:00",
+          "lead": "会社に 入る 前の 話です。",
+          "note": "住む 部屋を さがす 日"
+        },
+        {
+          "t": "wear",
+          "outfit": "own"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "大阪で 住む 部屋を さがします。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "ここは 不動産屋です。部屋を 紹介する 店です。",
+          "pose": "hello"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "今日は、部屋を 決めるまで やって みましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "todo-add",
+          "id": "heya",
+          "text": "住む 部屋を 決める"
+        },
+        {
+          "t": "objective",
+          "text": "カウンターの 人に 話しかけよう",
+          "target": "fudosan-staff",
+          "arrow": true,
+          "hints": ["部屋の おくの カウンターに 人が います。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:fudosan-staff"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "seat"
+        },
+        {
+          "t": "focus",
+          "target": "staff"
+        },
+        {
+          "t": "say",
+          "who": "fudosan",
+          "text": "いらっしゃいませ。"
+        },
+        {
+          "t": "say",
+          "who": "fudosan",
+          "text": "どんな 部屋を さがして いますか。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "ほしい 部屋の ことを「条件」と 言います。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "場所・家賃・もう 1つを 伝えましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "tsutaeru",
+          "mode": "heya-joken"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "自分の 条件を 言えましたね。",
+          "pose": "cheer"
+        },
+        {
+          "t": "tip",
+          "id": "heya-hon"
+        }
+      ]
+    },
+    {
+      "id": "h02-madori",
+      "chapter": 2,
+      "title": "間取り図を 読む",
+      "scene": "fudosan",
+      "spawn": "seat-stand",
+      "words": ["madori", "daidokoro", "kanrihi"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "own"
+        },
+        {
+          "t": "fx",
+          "id": "plans"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "seat"
+        },
+        {
+          "t": "focus",
+          "target": "staff"
+        },
+        {
+          "t": "say",
+          "who": "fudosan",
+          "text": "こちらが、3つの 部屋の 間取り図です。"
+        },
+        {
+          "t": "focus",
+          "target": "plans"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "1K？ 1LDK？ 何でしょう。"
+        },
+        {
+          "t": "tip",
+          "id": "madori"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "カウンターの 上の 間取り図を 見よう",
+          "target": "plans",
+          "arrow": true,
+          "hints": ["目の 前に 紙が 3まい あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:plans"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "panel",
+          "id": "seikatsu",
+          "mode": "heya:madori"
+        },
+        {
+          "t": "focus",
+          "target": "staff"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "Aの 部屋が いいです。"
+        },
+        {
+          "t": "say",
+          "who": "fudosan",
+          "text": "Aの 部屋ですね。説明します。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "よく 聞いて、聞こえた ことを 打ちましょう。",
+          "pose": "listen"
+        },
+        { "t": "focus", "target": "listen-heya-setsumei" },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "heya-setsumei"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "はい、見たいです。"
+        },
+        {
+          "t": "say",
+          "who": "fudosan",
+          "text": "では、いっしょに 行きましょう。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "h03-heya",
+      "chapter": 3,
+      "title": "部屋を 見に 行く",
+      "scene": "heya-room",
+      "spawn": "genkan",
+      "words": ["hiatari", "konsento"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "own"
+        },
+        {
+          "t": "say",
+          "who": "fudosan",
+          "text": "ここが Aの 部屋です。どうぞ。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "くつを ぬいで、上がります。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "図では 分からない ことを、自分で 見つけます。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "日が 入る 所を 見つけよう",
+          "target": "heya-window",
+          "hints": ["外が 見える 所です。", "カーテンの ない 大きい 窓です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:heya-window"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "window"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "昼は 電気が なくても 明るいです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "日当たりが いいですね。",
+          "pose": "cheer"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "スマホを 充電する 所を さがそう",
+          "target": "heya-outlet",
+          "hints": ["かべの 下の 方を 見ましょう。", "窓の 右の かべの 下に あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:heya-outlet"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "outlet"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "コンセントは、ここに 1つです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "机や ベッドを 置く 所を 考えましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "となりの 音が 聞こえる 所を さがそう",
+          "target": "heya-wall",
+          "hints": ["となりの 部屋が ある かべです。", "部屋の 左の かべの 近くに 行きましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:heya-wall"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "tonari"
+        },
+        {
+          "t": "focus",
+          "target": "wall"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "となりの テレビの 音が 少し 聞こえます。"
+        },
+        {
+          "t": "choice",
+          "prompt": "夜の 音が 心配です。どう しますか。",
+          "options": [
+            {
+              "text": "何も 言わないで、部屋を 決める",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。住んで から 困る ことが あります。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "決める 前に、気に なる ことを 聞きましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "不動産屋の 人に「夜は 静かですか」と 聞く",
+              "correct": true
+            },
+            {
+              "text": "かべを たたく",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。となりの 人が びっくりします。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "店の 人に 聞く ことが できます。",
+                  "pose": "guide"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "staff"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "夜は 静かですか。"
+        },
+        {
+          "t": "say",
+          "who": "fudosan",
+          "text": "はい。夜は 静かだと 聞いて います。"
+        },
+        {
+          "t": "say",
+          "who": "fudosan",
+          "text": "台所と おふろも、どうぞ 見て ください。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "memo-add",
+          "id": "heya-mita",
+          "title": "部屋で 見た こと",
+          "text": "日当たりが いい・コンセントは 1つ・となりの 音が 少し 聞こえる・夜は 静か"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "かべの「？」も 押して みましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "部屋を 見たら、玄関から 店に もどろう",
+          "target": "heya-door",
+          "arrow": true,
+          "hints": ["右の 玄関の ドアです。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:heya-door"
+        },
+        {
+          "t": "clear-objective"
+        }
+      ]
+    },
+    {
+      "id": "h04-okane",
+      "chapter": 4,
+      "title": "はじめに 払う お金",
+      "scene": "fudosan",
+      "spawn": "seat-stand",
+      "words": ["shikikin", "reikin", "keiyaku"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "own"
+        },
+        {
+          "t": "fx",
+          "id": "okane"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "seat"
+        },
+        {
+          "t": "focus",
+          "target": "staff"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "この 部屋に 決めます。"
+        },
+        {
+          "t": "say",
+          "who": "fudosan",
+          "text": "ありがとう ございます。"
+        },
+        {
+          "t": "say",
+          "who": "fudosan",
+          "text": "これが、はじめに 払う お金です。"
+        },
+        {
+          "t": "focus",
+          "target": "okane"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "えっ、家賃だけでは ないですね。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "部屋を 借りる とき、いろいろな お金が 要ります。",
+          "pose": "guide"
+        },
+        {
+          "t": "tip",
+          "id": "shikikin"
+        },
+        {
+          "t": "tip",
+          "id": "reikin"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "カウンターの 上の 紙を 計算しよう",
+          "target": "okane",
+          "arrow": true,
+          "hints": ["目の 前の「はじめに 払う お金」の 紙です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:okane"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "panel",
+          "id": "seikatsu",
+          "mode": "heya:okane"
+        },
+        {
+          "t": "focus",
+          "target": "staff"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "250,000円…… 家賃の 5か月分です！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "山田さんは、家賃だけ 用意して 来ました。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "お金が 足りなくて、契約が できませんでした。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "先に いくら 要るか 聞くと、安心ですね。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "fudosan",
+          "text": "契約の 前に、大切な ことを 説明します。"
+        },
+        {
+          "t": "choice",
+          "prompt": "契約の 紙に、分からない 言葉が あります。どう しますか。",
+          "options": [
+            {
+              "text": "分からないまま、名前を 書く",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。名前を 書くと、約束に なります。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "書く 前に できる ことを 考えましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "あとで インターネットで 調べる",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。名前を 書いた あとでは おそいです。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "目の 前に、知って いる 人が います。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "その 場で「これは どういう 意味ですか」と 聞く",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "すみません。これは どういう 意味ですか。"
+        },
+        {
+          "t": "say",
+          "who": "fudosan",
+          "text": "いい 質問です。1つずつ 説明しますね。"
+        },
+        {
+          "t": "say",
+          "who": "fudosan",
+          "text": "鍵は、来週 お渡しします。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "tip",
+          "id": "heya-sodan"
+        },
+        {
+          "t": "todo-done",
+          "id": "heya"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "これが、今 あなたの 住んで いる 部屋です。",
+          "pose": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "条件・間取り・お金、自分で 決めましたね。",
+          "pose": "cheer"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

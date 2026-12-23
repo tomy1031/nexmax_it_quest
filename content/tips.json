@@ -1448,6 +1448,105 @@
       "en": "Resident tax is based on your income in the previous calendar year and is deducted from June to the following May. If you had little income before you started working, it may first appear on your payslip in June of your second year. (Osaka City, checked December 2026)",
       "image": "/img/nexmax/listen.webp",
       "pose": "listen"
+    },
+    {
+      "id": "madori",
+      "title": "1Kの Kは 台所",
+      "text": "数字は 部屋の 数、Kは 台所（キッチン）です。",
+      "more": "Lは 居間、Dは 食堂です。1LDKは、居間と 食堂と 台所が 1つに なって います。",
+      "en": "In Japanese floor plans the number is the number of separate rooms. K = kitchen, D = dining, L = living room. 1K is one room plus a kitchen. 1LDK is one room plus one big living-dining-kitchen space.",
+      "image": "/img/tips/madori.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "heya-hon",
+      "title": "カンボジア語の 本",
+      "text": "国の「部屋探しの ガイドブック」は、カンボジア語も あります。",
+      "more": "14の 言葉が あります。インターネットで 読めます。日本語の 本には、ふりがなが あります。",
+      "en": "Japan's Ministry of Land, Infrastructure, Transport and Tourism publishes an 'Apartment Search Guidebook' for foreigners in 14 languages, including Khmer. You can read it on the ministry's website. The Japanese version has furigana.",
+      "image": "/img/tips/heya-hon.webp",
+      "pose": "cheer"
+    },
+    {
+      "id": "shikikin",
+      "title": "敷金",
+      "text": "敷金は、部屋を 借りる とき 預ける お金です。",
+      "more": "部屋を 出る とき、直す お金を 引いて、残りが 返る ことが 多いです。",
+      "en": "A shikikin (deposit) is money you leave with the owner. When you move out, unpaid rent and repair costs are taken from it and the rest usually comes back. In some areas such as Kansai, contracts may fix an amount that is not returned (shikibiki), so check the contract.",
+      "image": "/img/tips/shikikin.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "reikin",
+      "title": "礼金",
+      "text": "礼金は、大家さんに 払う お礼の お金です。返って きません。",
+      "more": "礼金が ない 部屋も あります。部屋を さがす とき、見て みましょう。",
+      "en": "Reikin (key money) is paid to the owner when you sign the contract, and it is not returned. Recently there are also rooms without key money.",
+      "image": "/img/tips/reikin.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "heya-sodan",
+      "title": "困った ときの 電話",
+      "text": "外国人だからと 断られたら、国の 相談の 電話が あります。",
+      "more": "0570-090911（平日 9時から 17時）。英語など、10の 言葉で 話せます。",
+      "en": "If you are refused a room because you are a foreigner, you can consult the Legal Affairs Bureau: Foreign Language Human Rights Hotline 0570-090911 (weekdays 9:00-17:00, ten languages including English). Khmer is not included, so use English or ask someone who can help.",
+      "image": "/img/tips/heya-sodan.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "keihi",
+      "title": "経費",
+      "text": "仕事で 使った お金は、会社に 出して もらいます。",
+      "more": "電車・タクシー・仕事の 本などです。何を 出せるかは 会社で ちがいます。",
+      "en": "Money you spend for work (trains, taxis, books for work) is called keihi. You pay first, then hand in a form and the company pays you back. What you can claim depends on each company's rules.",
+      "image": "/img/tips/keihi.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "ic-rireki",
+      "title": "カードの 履歴",
+      "text": "ICOCAの 履歴は、駅の 券売機で 紙に 出せます。",
+      "more": "20件まで 出ます。26週間 すぎた 物は 出ません。早く 出しましょう。",
+      "en": "You can print your ICOCA history at a station ticket machine: up to the latest 20 records, and only from the last 26 weeks. Rides inside your commuter pass section are not shown. So claim your expenses early.",
+      "image": "/img/tips/ic-rireki.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "ryoshusho-kaisha",
+      "title": "会社の 決まり",
+      "text": "電車も 領収書が 要る 会社が あります。はじめに 聞きましょう。",
+      "more": "領収書の 決まりは 会社で ちがいます。新しい 会社では、はじめに 聞くと 安心です。",
+      "en": "Many companies accept train fares without a receipt, but some companies ask for one. Rules differ by company, so ask first.",
+      "image": "/img/tips/ryoshusho-kaisha.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "kenshin-kaisha",
+      "title": "会社の 健康診断",
+      "text": "会社は、1年に 1回、社員の 健康診断を します。お金は 会社が 払います。",
+      "more": "法律の 決まりです。働く 人も 受けます。国が ちがっても 同じです。",
+      "en": "By law, companies in Japan must give their employees a health check once a year, and in principle the company pays for it. Employees must also take it.",
+      "image": "/img/tips/kenshin-kaisha.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kenshin-shojiki",
+      "title": "決まりを 守れなかった とき",
+      "text": "かくさないで、受付で 言いましょう。",
+      "more": "食べた あとは、血の 検査の 数が 変わります。どう するかは 病院が 決めます。",
+      "en": "If you ate or could not follow the rules, tell the reception honestly. Food changes the blood test results. The clinic will decide what to do, for example change the order or the day.",
+      "image": "/img/tips/kenshin-shojiki.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "kekka-kimari",
+      "title": "結果の 文字",
+      "text": "A・B・C・D・Eの 意味は、病院で ちがう ことが あります。",
+      "more": "紙の 下の 説明を 読みましょう。分からない ときは、会社の 人か 病院に 聞きます。",
+      "en": "The meaning of result letters A-E can differ by clinic. In one common system C means 're-test and improve your lifestyle', D means 'detailed exam or treatment needed' and E means 'already under treatment'. Always read the explanation on your own result sheet.",
+      "image": "/img/tips/kekka-kimari.webp",
+      "pose": "guide"
     }
   ]
 }

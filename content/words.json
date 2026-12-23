@@ -12178,7 +12178,8 @@
         "もどします",
         "もどして",
         "もどした",
-        "もどさ"
+        "もどさ",
+        "戻し"
       ],
       "icon": "↩️",
       "easy": "前の 場所や 状態に かえす こと。",
@@ -12756,6 +12757,287 @@
       "jlpt": "N1",
       "example": "会社から 源泉徴収票を もらいました。",
       "exampleEn": "I received my tax withholding slip from the company."
+    },
+    {
+      "id": "fudosanya",
+      "word": "不動産屋",
+      "forms": [
+        "不動産"
+      ],
+      "icon": "🏠",
+      "easy": "部屋や 家を 紹介する 店です。",
+      "en": "real estate office",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "不動産屋は、部屋を 紹介する 店です。",
+        "where": "部屋さがし",
+        "en": "A real estate office is a shop that introduces rooms."
+      },
+      "example": "不動産屋で 部屋を さがします。",
+      "exampleEn": "I look for a room at a real estate office."
+    },
+    {
+      "id": "madori",
+      "word": "間取り",
+      "forms": [
+        "間取り図"
+      ],
+      "icon": "📐",
+      "easy": "部屋の 形と、どこに 何が あるかです。",
+      "en": "floor plan; room layout",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "3つの 部屋の 間取り図です。",
+        "where": "部屋さがし",
+        "en": "These are the floor plans of three rooms."
+      },
+      "example": "間取りは 1Kです。",
+      "exampleEn": "The layout is 1K (one room and a kitchen)."
+    },
+    {
+      "id": "daidokoro",
+      "word": "台所",
+      "icon": "🍳",
+      "easy": "料理を する 所です。",
+      "en": "kitchen",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "Kは 台所です。",
+        "where": "間取り図",
+        "en": "K means kitchen."
+      },
+      "example": "台所で 料理を します。",
+      "exampleEn": "I cook in the kitchen."
+    },
+    {
+      "id": "kanrihi",
+      "word": "管理費",
+      "icon": "💡",
+      "easy": "みんなが 使う 所の 電気や 掃除の お金です。",
+      "en": "maintenance fee",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "家賃は 5万円、管理費は 5千円です。",
+        "where": "間取り図",
+        "en": "The rent is 50,000 yen and the maintenance fee is 5,000 yen."
+      },
+      "example": "家賃と 管理費を 毎月 払います。",
+      "exampleEn": "I pay the rent and the maintenance fee every month."
+    },
+    {
+      "id": "hiatari",
+      "word": "日当たり",
+      "icon": "☀️",
+      "easy": "太陽の 光が 部屋に 入る ことです。",
+      "en": "amount of sunlight",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "日当たりが いいですね。",
+        "where": "部屋を 見る 日",
+        "en": "It gets a lot of sunlight."
+      },
+      "example": "この 部屋は 日当たりが いいです。",
+      "exampleEn": "This room gets a lot of sunlight."
+    },
+    {
+      "id": "konsento",
+      "word": "コンセント",
+      "icon": "🔌",
+      "easy": "電気を 使う ための、かべの 穴です。",
+      "en": "electrical outlet",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "コンセントは、かべに あります。",
+        "where": "部屋を 見る 日",
+        "en": "The outlet is on the wall."
+      },
+      "example": "コンセントで スマホを 充電します。",
+      "exampleEn": "I charge my phone at the outlet."
+    },
+    {
+      "id": "shikikin",
+      "word": "敷金",
+      "icon": "🔁",
+      "easy": "部屋を 借りる とき、預ける お金です。",
+      "en": "security deposit",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "敷金は、預ける お金です。",
+        "where": "はじめに 払う お金",
+        "en": "The security deposit is money you leave with the owner."
+      },
+      "example": "敷金は 家賃の 1か月分です。",
+      "exampleEn": "The deposit is one month's rent."
+    },
+    {
+      "id": "reikin",
+      "word": "礼金",
+      "icon": "🎁",
+      "easy": "部屋を 借りる とき、大家さんに 払う お礼の お金です。",
+      "en": "key money (not returned)",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "礼金は、返って きません。",
+        "where": "はじめに 払う お金",
+        "en": "Key money is not returned."
+      },
+      "example": "この 部屋は 礼金が ありません。",
+      "exampleEn": "This room has no key money."
+    },
+    {
+      "id": "keiyaku",
+      "word": "契約",
+      "icon": "🖊️",
+      "easy": "紙に 名前を 書いて する、大切な 約束です。",
+      "en": "contract",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "契約の 紙を よく 読みます。",
+        "where": "はじめに 払う お金",
+        "en": "I read the contract carefully."
+      },
+      "example": "部屋の 契約を します。",
+      "exampleEn": "I sign a contract for a room."
+    },
+    {
+      "id": "keihi",
+      "word": "経費",
+      "icon": "💴",
+      "easy": "仕事で 使った お金です。",
+      "en": "business expenses",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "仕事で 使った お金を「経費」と 言います。",
+        "where": "りささんの 説明",
+        "en": "Money used for work is called keihi."
+      },
+      "example": "経費を 会社に 出して もらいます。",
+      "exampleEn": "The company pays my business expenses."
+    },
+    {
+      "id": "rireki",
+      "word": "履歴",
+      "icon": "📜",
+      "easy": "前に した ことの 記録です。",
+      "en": "history; record",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "ICカードの 履歴を 見ます。",
+        "where": "ICカードの 履歴",
+        "en": "I look at my IC card history."
+      },
+      "example": "カードの 履歴を 紙に 出します。",
+      "exampleEn": "I print my card history."
+    },
+    {
+      "id": "ryoshusho",
+      "word": "領収書",
+      "icon": "🧾",
+      "easy": "お金を 払った ことが 分かる 紙です。",
+      "en": "receipt",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "タクシーに 乗ったら、領収書を もらいます。",
+        "where": "りささんの 説明",
+        "en": "When you take a taxi, you get a receipt."
+      },
+      "example": "店で 領収書を もらいました。",
+      "exampleEn": "I got a receipt at the shop."
+    },
+    {
+      "id": "kenkoushindan",
+      "word": "健康診断",
+      "forms": [
+        "健診"
+      ],
+      "icon": "🩺",
+      "easy": "体が 元気か、しらべる ことです。",
+      "en": "health check",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "4月28日に 健康診断が あります。",
+        "where": "会社の お知らせ",
+        "en": "There is a health check on April 28."
+      },
+      "example": "会社の 健康診断を 受けます。",
+      "exampleEn": "I have my company's health check."
+    },
+    {
+      "id": "kensa",
+      "word": "検査",
+      "icon": "🔬",
+      "easy": "体や 物を くわしく しらべる ことです。",
+      "en": "test; examination",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "2番は 血の 検査です。",
+        "where": "健康診断の 会場",
+        "en": "Number 2 is the blood test."
+      },
+      "example": "目の 検査を します。",
+      "exampleEn": "I have an eye test."
+    },
+    {
+      "id": "shincho",
+      "word": "身長",
+      "icon": "📏",
+      "easy": "体の 高さです。",
+      "en": "height",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "1番で 身長を はかります。",
+        "where": "健康診断の 会場",
+        "en": "Your height is measured at number 1."
+      },
+      "example": "身長を はかります。",
+      "exampleEn": "I measure my height."
+    },
+    {
+      "id": "taiju",
+      "word": "体重",
+      "icon": "⚖️",
+      "easy": "体の 重さです。",
+      "en": "weight",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "1番で 体重を はかります。",
+        "where": "健康診断の 会場",
+        "en": "Your weight is measured at number 1."
+      },
+      "example": "体重を はかります。",
+      "exampleEn": "I measure my weight."
+    },
+    {
+      "id": "ketsuatsu",
+      "word": "血圧",
+      "icon": "🫀",
+      "easy": "血が 流れる 力です。",
+      "en": "blood pressure",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "田中さんの 血圧は Eです。",
+        "where": "結果の 紙",
+        "en": "Tanaka-san's blood pressure result is E."
+      },
+      "example": "病院で 血圧を はかります。",
+      "exampleEn": "My blood pressure is measured at the hospital."
     }
   ]
 }

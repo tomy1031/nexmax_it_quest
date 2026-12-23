@@ -32,6 +32,9 @@ import idoKikaku from "@content/stages/ido-kikaku.json";
 import idoCompe from "@content/stages/ido-compe.json";
 import idoRelease from "@content/stages/ido-release.json";
 import kyuryo from "@content/stages/kyuryo.json";
+import keihi from "@content/stages/keihi.json";
+import kenshin from "@content/stages/kenshin.json";
+import heya from "@content/stages/heya.json";
 import kintai from "@content/stages/kintai.json";
 import horenso from "@content/stages/horenso.json";
 import yukyu from "@content/stages/yukyu.json";
@@ -135,6 +138,9 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   bosai: { stage: "bosai.certStage", body: "bosai.certBody", words: bosai.words },
   ems: { stage: "ems.certStage", body: "ems.certBody", words: ems.words },
   yubin: { stage: "yubin.certStage", body: "yubin.certBody", words: yubin.words },
+  heya: { stage: "heya.certStage", body: "heya.certBody", words: heya.words },
+  kenshin: { stage: "kenshin.certStage", body: "kenshin.certBody", words: kenshin.words },
+  keihi: { stage: "keihi.certStage", body: "keihi.certBody", words: keihi.words },
   kyuryo: { stage: "kyuryo.certStage", body: "kyuryo.certBody", words: kyuryo.words },
   kintai: { stage: "kintai.certStage", body: "kintai.certBody", words: kintai.words },
   horenso: { stage: "horenso.certStage", body: "horenso.certBody", words: horenso.words },

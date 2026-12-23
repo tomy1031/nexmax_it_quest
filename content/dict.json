@@ -2660,17 +2660,6 @@
       "exampleEn": "We sort empty cans when putting them out."
     },
     {
-      "id": "kenkoushindan",
-      "word": "健康診断",
-      "icon": "🩺",
-      "easy": "体が 元気か どうか 見て もらう こと。",
-      "en": "health checkup",
-      "kind": "work",
-      "jlpt": "N2",
-      "example": "会社で 健康診断を 受けます。",
-      "exampleEn": "I have a health checkup at the company."
-    },
-    {
       "id": "koyouhoken",
       "word": "雇用保険",
       "icon": "🛡️",
