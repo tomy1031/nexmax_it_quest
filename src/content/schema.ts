@@ -2938,6 +2938,8 @@ const talkFollow = z.object({
   when: z.array(z.string().min(1)).min(1).optional(),
   /** 学生の 答えに この ことばが あると、もう 聞かなくて よい（あとに 回す。「困って いる ことは？」に「ありません」など）。 */
   unless: z.array(z.string().min(1)).min(1).optional(),
+  /** 3回 うまく いかなかった ときに 見せる 答えの 見本。 */
+  model: learnerText.optional(),
 });
 export type TalkFollow = z.infer<typeof talkFollow>;
 
@@ -2956,10 +2958,17 @@ const talkDeep = z.object({
   check: z.array(checkGroup).min(1).optional(),
   need: z.number().int().min(1).optional(),
   retry: learnerText.optional(),
+  /** はじめの 質問で 3回 うまく いかなかった ときに 見せる 見本。 */
+  model: learnerText.optional(),
   follows: z.array(talkFollow).min(2),
   /** 先輩が もう1つ 聞く 回数（1〜2。はじめの 質問と あわせて 2〜3往復）。 */
   more: z.number().int().min(1).max(2),
   closing: learnerText,
+  /**
+   * true なら あいさつ などの 短い 会話。話しおわっても 台本の 変数 deep を 入れない
+   * （あとの「見本なしを えらんだ 人だけの 場面」を 出さない。docs/design/09_チケットと朝礼.md §7-8）。
+   */
+  light: z.boolean().optional(),
 });
 export type TalkDeep = z.infer<typeof talkDeep>;
 

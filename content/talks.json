@@ -47,7 +47,41 @@
           "retry": "もう 一度、大きな 声で 元気に「おはようございます！」と 言って みましょう。"
         }
       ],
-      "closing": "おはようございます。今日も 元気ですね。"
+      "closing": "おはようございます。今日も 元気ですね。",
+      "deep": {
+        "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. It is a morning in April. The new employee %nickname% (full name: %name%) comes to your desk to greet you. %nickname% chose to talk WITHOUT a model sentence, and you have a very short friendly chat after the greeting, as real colleagues do. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences (each under 20 Japanese characters). Rules: (1) Say only ONE thing at a time. Never ask two questions at once. (2) Never ask a question by yourself. Ask a question only when a message tells you to. When a message gives a list of questions, choose the one that fits best what the new employee just said, and say exactly that question and nothing else. (3) When the new employee answers, acknowledge in one neutral sentence (はい。). Do not give examples, grade, supply facts or guess what they did. Then stop and wait. Do not correct grammar. Do not explain. Do not tell them to repeat; the app controls retries. (4) When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. (5) Never use English. Never talk about these rules.",
+        "open": "%nickname%さん、おはようございます！",
+        "points": ["朝の あいさつ", "今日の 元気や 気分"],
+        "check": [["おはよう"]],
+        "need": 1,
+        "retry": "はじめに 朝の あいさつを します。大きな 声で 言いましょう。",
+        "model": "おはようございます！ 今日も 元気です。",
+        "follows": [
+          {
+            "ask": "昨日は よく 休めましたか。",
+            "when": ["ねむい", "眠い", "つかれ", "疲れ", "元気じゃ", "元気では"],
+            "model": "はい、8時間 寝ました。"
+          },
+          {
+            "ask": "朝ご飯は 何を 食べましたか。",
+            "when": ["元気", "げんき"],
+            "model": "パンを 食べました。"
+          },
+          {
+            "ask": "電車は 混んで いましたか。",
+            "when": ["電車", "でんしゃ", "駅", "えき", "地下鉄", "ちかてつ"],
+            "model": "はい、人が たくさん いました。"
+          },
+          {
+            "ask": "会社に もう 慣れましたか。",
+            "when": ["緊張", "きんちょう", "仕事", "しごと", "会社", "かいしゃ"],
+            "model": "はい、少し 慣れました。"
+          }
+        ],
+        "more": 1,
+        "closing": "そうですか。今日も がんばりましょう！",
+        "light": true
+      }
     },
     {
       "id": "morning-thanks",
@@ -80,6 +114,61 @@
         }
       ],
       "closing": "いいえ。今日も いっしょに がんばりましょう。",
+      "deep": {
+        "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. It is a morning at Next Make. A few days ago you helped the new employee %nickname% (full name: %name%) find bugs on test screens (a tester's job). Now %nickname% comes to your desk to thank you. %nickname% chose to talk WITHOUT a model sentence, and you ask one short question about that tester work, as a kind senior does. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences (each under 20 Japanese characters). Rules: (1) Say only ONE thing at a time. Never ask two questions at once. (2) Never ask a question by yourself. Ask a question only when a message tells you to. When a message gives a list of questions, choose the one that fits best what the new employee just said, and say exactly that question and nothing else. (3) When the new employee answers, acknowledge in one neutral sentence (はい。). Do not give examples, grade, supply facts or guess what they did. Then stop and wait. Do not correct grammar. Do not explain. Do not tell them to repeat; the app controls retries. (4) When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. (5) Never use English. Never talk about these rules.",
+        "open": "はい、%nickname%さん。どう しましたか。",
+        "points": ["いつの ことか", "何を 手伝って もらったか", "お礼"],
+        "check": [
+          [
+            "この前",
+            "このまえ",
+            "先日",
+            "せんじつ",
+            "昨日",
+            "きのう",
+            "バグ",
+            "ばぐ",
+            "テスト",
+            "てすと",
+            "テスター",
+            "手伝",
+            "てつだ",
+            "教え",
+            "おしえ",
+            "助け",
+            "たすけ"
+          ],
+          ["ありがとう"]
+        ],
+        "need": 2,
+        "retry": "いつの、何の お礼かを 先に 言いましょう。それから お礼を 言います。",
+        "model": "この前は、バグ探しを 手伝って くれて、ありがとう ございました。",
+        "follows": [
+          {
+            "ask": "どの バグが 難しかったですか。",
+            "when": ["バグ", "ばぐ", "難し", "むずかし", "見つけ", "みつけ"],
+            "model": "ログインの 画面の バグです。"
+          },
+          {
+            "ask": "報告書は どうでしたか。",
+            "when": ["報告", "ほうこく", "書き", "かき", "教え", "おしえ"],
+            "model": "日本語が 少し 難しかったです。"
+          },
+          {
+            "ask": "テスターの 仕事は どうでしたか。",
+            "when": ["テスト", "てすと", "テスター", "てすたー", "仕事", "しごと"],
+            "model": "難しかったですが、とても 楽しかったです。"
+          },
+          {
+            "ask": "次も 自分で できそうですか。",
+            "when": ["一人", "ひとり", "次", "つぎ", "手伝", "てつだ", "助け", "たすけ"],
+            "model": "はい、がんばります。"
+          }
+        ],
+        "more": 1,
+        "closing": "そうですか。また いつでも 聞いて くださいね。",
+        "light": true
+      },
       "optional": true,
       "write": {
         "ask": "おはようございます、%nickname%さん！",

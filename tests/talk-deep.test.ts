@@ -3,6 +3,7 @@ import talksJson from "@content/talks.json";
 import { talksFile, type Talk } from "@/content/schema";
 import { FURIGANA } from "@/lib/furigana-index";
 import { followPrompt, matchFollow, rankFollows } from "@/lib/talk-deep";
+import { repeatOk } from "@/lib/voice-check";
 
 const TALKS = talksFile.parse(talksJson).talks as Talk[];
 const standup = TALKS.find((x) => x.deepOf === "chorei-standup")!.deep!;
@@ -61,6 +62,22 @@ describe("見本なしの 会話（docs/design/09_チケットと朝礼.md §7�
     // 回数を もう 言った ときは「何回？」を 聞かない（いちばん 後ろ）
     const order = rankFollows(bug.follows, ["5回やって、5回起きました。"], new Set());
     expect(bug.follows[order.at(-1)!]!.ask).toContain("何回");
+  });
+
+  it("朝の あいさつ・お礼（§7-8）: 短い 会話で、あとの 台本の 変数を 変えない。3回 だめなら 見本が ある", () => {
+    for (const id of ["morning", "morning-thanks"]) {
+      const talk = TALKS.find((x) => x.id === id)!;
+      const d = talk.deep!;
+      expect(d.light, id).toBe(true);
+      expect(d.more, id).toBe(1);
+      // 見本は その 会話の 合格の 決まりを 通る（出した 見本を まねして 落ちない）
+      expect(repeatOk(d.model!, d.check!, d.need!), id).toBe(true);
+      for (const f of d.follows) expect(f.model, f.ask).toBeTruthy();
+    }
+    // 「ありがとう」だけでは、何の お礼か 分からない
+    const thanks = TALKS.find((x) => x.id === "morning-thanks")!.deep!;
+    expect(repeatOk("ありがとうございます", thanks.check!, thanks.need!)).toBe(false);
+    expect(repeatOk("昨日はありがとうございました", thanks.check!, thanks.need!)).toBe(true);
   });
 
   it("相手への 合図に 候補が 全部 入る", () => {

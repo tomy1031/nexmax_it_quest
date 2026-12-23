@@ -168,6 +168,8 @@ export function TalkPanel({
   const choiceSaid = useRef("");
   /** 今 聞いて いる 質問の 文（聞きとれなかった ときに もう一度 言う）。 */
   const deepAsk = useRef("");
+  /** 今 聞いて いる 質問の 答えの 見本（3回 うまく いかなかった ときだけ 出す）。 */
+  const [deepModel, setDeepModel] = useState("");
 
   const setPhaseBoth = (p: Phase) => {
     phaseRef.current = p;
@@ -221,6 +223,7 @@ export function TalkPanel({
       setDeepRound(i);
       if (i === 0) {
         deepAsk.current = d.open;
+        setDeepModel(d.model ?? "");
         partnerSays(
           d.open,
           "Now ask the new employee exactly this, in Japanese, then stop and wait:",
@@ -253,6 +256,7 @@ export function TalkPanel({
     const k = hit >= 0 ? hit : 0;
     deepAsked.current.add(order[k]!);
     deepAsk.current = lines[k]!;
+    setDeepModel(d.follows[order[k]!]!.model ?? "");
     setPartnerLines((ls) => [...ls, lines[k]!].slice(-2));
     if (hit < 0) {
       conn.current?.prompt(
@@ -632,8 +636,9 @@ export function TalkPanel({
 
   // 見本なしで 話しおわったら、この あとの 見本なしの 場面（台本の ifVar "deep"）も 出す
   useEffect(() => {
-    if (status === "done" && deep) usePlay.setState((s) => ({ vars: { ...s.vars, deep: "1" } }));
-  }, [status, deep]);
+    if (status === "done" && deep && !talk?.deep?.light)
+      usePlay.setState((s) => ({ vars: { ...s.vars, deep: "1" } }));
+  }, [status, deep, talk]);
 
   const talkStart = useCallback(() => {
     if (status !== "live" || !conn.current || typedRef.current) return;
@@ -730,9 +735,9 @@ export function TalkPanel({
   const stuck = status === "live" && phase === "listen" && fails >= TALK_STUCK_AFTER;
   const recordingStuck =
     status === "live" && phase === "listen" && recognitionFails >= TALK_STUCK_AFTER;
-  // お手本: 言う 文（repeat）か、答え方の 見本（answer）。見本なしの 会話には 無い（書く 形に すると 出る）
+  // お手本: 言う 文（repeat）か、答え方の 見本（answer）。見本なしの 会話は、データに ある ときだけ
   const modelText = deep
-    ? ""
+    ? fill(deepModel, vars)
     : step?.kind === "repeat"
       ? (own ?? fill(step.say, vars))
       : fill(hintText, vars);
