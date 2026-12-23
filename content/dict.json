@@ -1502,18 +1502,6 @@
       "exampleEn": "6 o'clock is the time to wake my friend."
     },
     {
-      "id": "sakura",
-      "word": "桜",
-      "forms": ["さくら"],
-      "icon": "🌸",
-      "easy": "春に ピンクの 花が たくさん 出る もの。",
-      "en": "cherry blossom",
-      "kind": "life",
-      "jlpt": "N4",
-      "example": "春に 桜を 見に 行きます。",
-      "exampleEn": "In spring I go to see cherry blossoms."
-    },
-    {
       "id": "mamoreru",
       "word": "守れる",
       "forms": ["守れ", "守れます", "守れない", "守れません"],
@@ -3388,17 +3376,6 @@
       "exampleEn": "I turn off the light in the room."
     },
     {
-      "id": "kouen",
-      "word": "公園",
-      "icon": "🌳",
-      "easy": "みんなが 遊んだり 休んだり できる 広い 所。",
-      "en": "park",
-      "kind": "life",
-      "jlpt": "N5",
-      "example": "日曜日に 公園で 遊びます。",
-      "exampleEn": "I play in the park on Sunday."
-    },
-    {
       "id": "michi",
       "word": "道",
       "icon": "🛣️",
@@ -4061,18 +4038,6 @@
       "jlpt": "N5",
       "example": "夜ごはんは 魚です。",
       "exampleEn": "Dinner is fish."
-    },
-    {
-      "id": "atsumaru",
-      "word": "集まる",
-      "forms": ["集まっ", "集まり", "集まります", "集まって"],
-      "icon": "👥",
-      "easy": "人や 物が 1つの 所に 来る こと。",
-      "en": "to gather",
-      "kind": "life",
-      "jlpt": "N4",
-      "example": "朝 みんな 会議室に 集まります。",
-      "exampleEn": "In the morning everyone gathers in the meeting room."
     },
     {
       "id": "aka",
@@ -7256,18 +7221,6 @@
       "jlpt": "N5",
       "example": "おとといから 頭が 痛いです。",
       "exampleEn": "I have had a headache since the day before yesterday."
-    },
-    {
-      "id": "katazukeru",
-      "word": "かたづける",
-      "forms": ["かたづけ", "かたづけて", "かたづけます"],
-      "icon": "🧹",
-      "easy": "ちらかった 物を もとの 場所に もどす こと。",
-      "en": "to tidy up; to put away",
-      "kind": "life",
-      "jlpt": "N4",
-      "example": "仕事の あとで 机を かたづけます。",
-      "exampleEn": "After work I tidy up my desk."
     },
     {
       "id": "kirei",
@@ -10877,17 +10830,6 @@
       "jlpt": "N3",
       "example": "仕事の 引き継ぎを します。",
       "exampleEn": "I do the handover of my work."
-    },
-    {
-      "id": "hanami",
-      "word": "花見",
-      "icon": "🌸",
-      "easy": "桜の 花を 見ながら 楽しむ こと。",
-      "en": "cherry blossom viewing",
-      "kind": "life",
-      "jlpt": "N3",
-      "example": "春に 家族と 花見を します。",
-      "exampleEn": "In spring I have hanami with my family."
     },
     {
       "id": "ganbaru-2",

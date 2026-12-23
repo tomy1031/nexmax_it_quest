@@ -12449,6 +12449,203 @@
       "exampleEn": "My blood pressure is measured at the hospital."
     },
     {
+      "id": "hanami",
+      "word": "花見",
+      "icon": "🌸",
+      "easy": "桜の 花を 見ながら 楽しむ こと。",
+      "en": "cherry blossom viewing",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "春に 家族と 花見を します。",
+      "exampleEn": "In spring I have hanami with my family.",
+      "used": {
+        "text": "みんなで 花見を しませんか。",
+        "where": "はじめての 花見",
+        "en": "Would you like to go cherry blossom viewing with us?"
+      }
+    },
+    {
+      "id": "sakura",
+      "word": "桜",
+      "forms": ["さくら"],
+      "icon": "🌸",
+      "easy": "春に ピンクの 花が たくさん 出る もの。",
+      "en": "cherry blossom",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "春に 桜を 見に 行きます。",
+      "exampleEn": "In spring I go to see cherry blossoms.",
+      "used": {
+        "text": "窓の 外の 桜が、とても きれいです。",
+        "where": "はじめての 花見",
+        "en": "The cherry blossoms outside the window are beautiful."
+      }
+    },
+    {
+      "id": "atsumaru",
+      "word": "集まる",
+      "forms": ["集まっ", "集まり", "集まります", "集まって"],
+      "icon": "👥",
+      "easy": "人や 物が 1つの 所に 来る こと。",
+      "en": "to gather",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "朝 みんな 会議室に 集まります。",
+      "exampleEn": "In the morning everyone gathers in the meeting room.",
+      "used": {
+        "text": "朝 10時に、駅の 前に 集まります。",
+        "where": "はじめての 花見",
+        "en": "We meet in front of the station at 10 a.m."
+      }
+    },
+    {
+      "id": "kouen",
+      "word": "公園",
+      "icon": "🌳",
+      "easy": "みんなが 遊んだり 休んだり できる 広い 所。",
+      "en": "park",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "日曜日に 公園で 遊びます。",
+      "exampleEn": "I play in the park on Sunday.",
+      "used": {
+        "text": "公園の 看板を 読もう",
+        "where": "はじめての 花見",
+        "en": "Read the sign at the park."
+      }
+    },
+    {
+      "id": "katazukeru",
+      "word": "かたづける",
+      "forms": ["かたづけ", "かたづけて", "かたづけます"],
+      "icon": "🧹",
+      "easy": "ちらかった 物を もとの 場所に もどす こと。",
+      "en": "to tidy up; to put away",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "仕事の あとで 机を かたづけます。",
+      "exampleEn": "After work I tidy up my desk.",
+      "used": {
+        "text": "ごみを かたづけます。",
+        "where": "はじめての 花見",
+        "en": "I will clean up the trash."
+      }
+    },
+    {
+      "id": "shiito",
+      "word": "シート",
+      "icon": "🟦",
+      "easy": "外で 座る とき、下に しく 物です。",
+      "en": "picnic sheet",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "ここに シートを しきます。",
+        "where": "はじめての 花見",
+        "en": "I will spread the sheet here."
+      },
+      "example": "公園で シートの 上に 座ります。",
+      "exampleEn": "I sit on a sheet in the park."
+    },
+    {
+      "id": "eda",
+      "word": "枝",
+      "icon": "🌿",
+      "easy": "木の、細く のびた 所です。葉や 花が あります。",
+      "en": "branch",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "木の 枝を 折らないで ください。",
+        "where": "はじめての 花見",
+        "en": "Please do not break the branches."
+      },
+      "example": "鳥が 枝に います。",
+      "exampleEn": "A bird is on the branch."
+    },
+    {
+      "id": "ne-root",
+      "word": "木の 根",
+      "forms": ["根の 上", "根の まわり", "桜の 根"],
+      "icon": "🌱",
+      "easy": "木の 下の、土の 中に ある 所です。水を 飲みます。",
+      "en": "tree root",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "ここは 木の 根の 上です。",
+        "where": "はじめての 花見",
+        "en": "This is on top of the tree roots."
+      },
+      "example": "木の 根は、土の 中に あります。",
+      "exampleEn": "Tree roots are in the soil."
+    },
+    {
+      "id": "mankai",
+      "word": "満開",
+      "icon": "🌸",
+      "easy": "花が ほとんど 全部 咲いて いる ことです。",
+      "en": "full bloom",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "今日は 満開です。",
+        "where": "はじめての 花見",
+        "en": "The flowers are in full bloom today."
+      },
+      "example": "公園の 桜が 満開です。",
+      "exampleEn": "The cherry trees in the park are in full bloom."
+    },
+    {
+      "id": "chiru",
+      "word": "散る",
+      "forms": ["散ります", "散って", "散った", "散りません", "散り始めます"],
+      "icon": "🍃",
+      "easy": "花びらや 葉が、木から 落ちる ことです。",
+      "en": "to fall (petals, leaves)",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "桜は、すぐに 散ります。",
+        "where": "はじめての 花見",
+        "en": "Cherry blossoms fall quickly."
+      },
+      "example": "風が 強いので、花が 散りました。",
+      "exampleEn": "The flowers fell because the wind was strong."
+    },
+    {
+      "id": "hanabira",
+      "word": "花びら",
+      "icon": "🌸",
+      "easy": "花の 1枚ずつの、うすい 所です。",
+      "en": "petal",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "花びらの 雨です！",
+        "where": "はじめての 花見",
+        "en": "It's raining petals!"
+      },
+      "example": "桜の 花びらは 5枚 あります。",
+      "exampleEn": "A cherry blossom has five petals."
+    },
+    {
+      "id": "gomibako",
+      "word": "ごみ箱",
+      "icon": "🗑️",
+      "easy": "ごみを 入れる 箱です。",
+      "en": "trash can",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "この 公園に、ごみ箱は ありません。",
+        "where": "はじめての 花見",
+        "en": "There are no trash cans in this park."
+      },
+      "example": "紙を ごみ箱に 入れます。",
+      "exampleEn": "I put the paper in the trash can."
+    },
+    {
       "id": "kagu",
       "word": "家具",
       "icon": "🪑",

@@ -52,6 +52,7 @@ export type StageTab =
   | "mail"
   | "kyoto"
   | "nara"
+  | "hanami"
   | "kobe"
   | "skillsheet"
   | "ido-shiru"
@@ -226,34 +227,37 @@ const LINES: readonly Line[] = [
   { tab: "ido-release", save: "ido-release", area: "ido",     labelKey: "select.tabIdoRelease", icon: "📈", roof: "#c4553a", wall: "#fff3ee", kind: "shop" },
   // ── 仕事 ── 受託 %client%（第17〜20週。要件定義 → 見積もり。docs/design/19_案件の構成.md §18）
   { tab: "youken",     save: "youken",      area: "marine",  labelKey: "select.tabYouken",     icon: "📋", roof: "#2f5f9e", wall: "#edf3fb", kind: "tall" },
+  // 東京へ 出張。開く 条件は 前と 同じ（要件定義の あと）。飛ばしても 見積もりへ 進める（docs/design/13_週ごとの並び.md §19）
+  { tab: "shucho",     save: "shucho",      area: "marine",  optionalExperience: true,  labelKey: "select.tabShucho",       icon: "🚄", roof: "#1d3a6b", wall: "#eef2f8", kind: "flat", words: true },
   { tab: "mitsumori",  save: "mitsumori",   area: "marine",  labelKey: "select.tabMitsumori",  icon: "🧮", roof: "#2f5f9e", wall: "#edf3fb", kind: "tall" },
 
   // ── 町の 生活 ── gate の 仕事を 終えると 開く（「合間」の 列の 順。まだ 無い 仕事の 週の 物は、今ある いちばん 近い 前の 仕事に して いる）
+  // はじめての 土曜日の 花見（docs/design/13_週ごとの並び.md §17）
+  { tab: "hanami",     save: "hanami",      area: "town1",   labelKey: "select.tabHanami",     icon: "🌸", roof: "#d9628c", wall: "#fff3f6", kind: "shop", words: true, gate: 2 },
   { tab: "life2",      save: "lunch2",      area: "town1",   labelKey: "select.tabSample",     icon: "🍝", roof: "#e8a13a", wall: "#fff7dc", kind: "shop", words: true, gate: "security" },
   { tab: "nomikai",    save: "nomikai",     area: "town1",   labelKey: "select.tabNomikai",    icon: "🏮", roof: "#593b2e", wall: "#f5dec0", kind: "shop", words: true, adv: "nomikai-adv", lanterns: true, gate: "horenso" },
   { tab: "kaerimichi", save: "kaerimichi",  area: "town1",   labelKey: "select.tabKaerimichi", icon: "🌙", roof: "#3a4d82", wall: "#e8eefc", kind: "flat", gate: "horenso" },
   { tab: "heya",       save: "heya",        area: "town1",   labelKey: "select.tabHeya",       icon: "🏘️", roof: "#2f6e8f", wall: "#f6f1e6", kind: "shop", words: true, gate: "horenso" },
   { tab: "yakusho",    save: "yakusho",     area: "town1",   labelKey: "select.tabYakusho",    icon: "🏛️", roof: "#376796", wall: "#f5f2e9", kind: "tall", words: true, gate: "skillsheet" },
-  { tab: "supermarket",save: "supermarket", area: "town1",   labelKey: "select.tabSuper",      icon: "🛒", roof: "#de5a54", wall: "#fff4ed", kind: "flat", words: true, gate: "skillsheet" },
+  { tab: "supermarket",save: "supermarket", area: "town2",   labelKey: "select.tabSuper",      icon: "🛒", roof: "#de5a54", wall: "#fff4ed", kind: "flat", words: true, gate: "skillsheet" },
   { tab: "ginko",      save: "ginko",       area: "town2",   labelKey: "select.tabGinko",      icon: "🏦", roof: "#2f8560", wall: "#f4f2ea", kind: "tall", words: true, gate: "skillsheet" },
   { tab: "hyakkin",    save: "hyakkin",     area: "town2",   labelKey: "select.tabHyakkin",    icon: "🏪", roof: "#c43d6b", wall: "#fdf3f6", kind: "shop", words: true, gate: "skillsheet" },
   { tab: "hanko",      save: "hanko",       area: "town2",   labelKey: "select.tabHanko",      icon: "🔴", roof: "#a02c2c", wall: "#fdf5ee", kind: "shop", words: true, gate: "skillsheet" },
   { tab: "gomi",       save: "gomi",        area: "town2",   labelKey: "select.tabGomi",       icon: "♻️", roof: "#4f9a6a", wall: "#fbf6e6", kind: "flat", words: true, gate: "skillsheet" },
   { tab: "kyoto",      save: "kyoto",       area: "town2",   labelKey: "select.tabKyoto",      icon: "⛩️", roof: "#d6533c", wall: "#fff3e6", kind: "shop", words: true, gate: "skillsheet" },
-  { tab: "kusuri",     save: "kusuri",      area: "town2",   labelKey: "select.tabKusuri",     icon: "💊", roof: "#3aa0d8", wall: "#f0fbff", kind: "shop", words: true, gate: 3 },
+  { tab: "kusuri",     save: "kusuri",      area: "town3",   labelKey: "select.tabKusuri",     icon: "💊", roof: "#3aa0d8", wall: "#f0fbff", kind: "shop", words: true, gate: 3 },
   { tab: "keihi",      save: "keihi",       area: "town3",   labelKey: "select.tabKeihi",      icon: "🧾", roof: "#8a4b2f", wall: "#fbf3ea", kind: "flat", words: true, gate: "seiri" },
   { tab: "byoin",      save: "byoin",       area: "town3",   labelKey: "select.tabByoin",      icon: "🏥", roof: "#5bb8b0", wall: "#f3fbfa", kind: "shop", words: true, gate: "mail" },
   { tab: "yubin",      save: "yubin",       area: "town3",   labelKey: "select.tabYubin",      icon: "📮", roof: "#3f6fa3", wall: "#f4f6fa", kind: "flat", words: true, gate: "denwa" },
   // 3週目の 土曜日の 奈良。町3（docs/design/13_週ごとの並び.md §15）
   { tab: "nara",       save: "nara",        area: "town3",   labelKey: "select.tabNara",       icon: "🦌", roof: "#8a6a3f", wall: "#f6f2df", kind: "shop", words: true, gate: "denwa" },
   { tab: "kenshin",    save: "kenshin",     area: "town3",   labelKey: "select.tabKenshin",    icon: "🩺", roof: "#1f7a72", wall: "#eef8f6", kind: "flat", words: true, gate: "denwa" },
-  { tab: "ems",        save: "ems",         area: "town3",   labelKey: "select.tabEms",          icon: "📦", roof: "#a3352c", wall: "#f8f1ec", kind: "flat", words: true, gate: "review" },
+  { tab: "ems",        save: "ems",         area: "town4",   labelKey: "select.tabEms",          icon: "📦", roof: "#a3352c", wall: "#f8f1ec", kind: "flat", words: true, gate: "review" },
   // 5月の 土曜日の 神戸。町4（§16）
   { tab: "kobe",       save: "kobe",        area: "town4",   labelKey: "select.tabKobe",       icon: "⚓", roof: "#a4483a", wall: "#eef5fb", kind: "shop", words: true, gate: "shogai" },
   { tab: "kyuryo",     save: "kyuryo",      area: "town4",   labelKey: "select.tabKyuryo",     icon: "💴", roof: "#3f8f7a", wall: "#f4f8ee", kind: "tall", words: true, gate: "shogai" },
   { tab: "bosai",      save: "bosai",       area: "town4",   labelKey: "select.tabBosai",      icon: "⛑️", roof: "#e0803a", wall: "#fbf6ea", kind: "flat", words: true, gate: "shogai" },
   { tab: "taifu",      save: "taifu",       area: "town4",   labelKey: "select.tabTaifu",        icon: "🌀", roof: "#39506e", wall: "#eef2f7", kind: "flat", words: true, gate: "shogai" },
-  { tab: "shucho",     save: "shucho",      area: "town4",   labelKey: "select.tabShucho",       icon: "🚄", roof: "#1d3a6b", wall: "#eef2f8", kind: "flat", words: true, gate: "youken" },
   { tab: "nenmatsu",   save: "nenmatsu",    area: "town4",   labelKey: "select.tabNenmatsu",     icon: "🧮", roof: "#5b3f86", wall: "#f5f1fa", kind: "flat", words: true, gate: "mitsumori" },
 ];
 

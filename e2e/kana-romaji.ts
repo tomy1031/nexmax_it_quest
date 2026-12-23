@@ -54,7 +54,7 @@ export function kanaToRomaji(kana: string): string {
     if (n && SMALL_Y[n]) {
       const head = BASE[c]!;
       r =
-        head.endsWith("hi") || head === "ji" || head === "chi"
+        head === "shi" || head === "chi" || head === "ji"
           ? head.slice(0, -1)
           : head.slice(0, -1) + "y";
       r += SMALL_Y[n];

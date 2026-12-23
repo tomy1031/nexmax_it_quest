@@ -42,6 +42,7 @@ const PLACE_LABEL: Record<PlaceId, UiKey> = {
   yubinkyoku: "place.yubinkyoku",
   kyoto: "place.kyoto",
   nara: "place.nara",
+  hanami: "place.hanami",
   kobe: "place.kobe",
   other: "place.other",
 };
@@ -67,6 +68,7 @@ const PLACE_ICON: Record<PlaceId, string> = {
   yubinkyoku: "📦",
   kyoto: "⛩️",
   nara: "🦌",
+  hanami: "🌸",
   kobe: "⚓",
   other: "📒",
 };

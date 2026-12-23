@@ -1,6 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { kanaToRomaji } from "./kana-romaji";
-import { openGate } from "./wtest-gate";
+import { openGate, typeReading } from "./wtest-gate";
 
 /**
  * 単語 セットと 単語 テスト（docs/design/04_ことばと読む補助.md §12）。
@@ -35,14 +34,6 @@ async function seed(page: Page) {
     },
     { gameKey, settingsKey },
   );
-}
-
-/** 読みを 打つ（ローマ字。PC では アプリが ひらがなに する）。 */
-async function typeReading(page: Page, kana: string) {
-  await expect(page.getByTestId("wtest-input")).toBeFocused();
-  await page.keyboard.type(kanaToRomaji(kana));
-  await expect(page.getByTestId("wtest-input")).toHaveValue(kana);
-  await page.keyboard.press("Enter");
 }
 
 /** 意味を 選ぶ（right なら 正しい もの、ちがえば ほかの もの）。 */

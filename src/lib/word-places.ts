@@ -31,6 +31,7 @@ import yukyu from "@content/stages/yukyu.json";
 import kobe from "@content/stages/kobe.json";
 import kyoto from "@content/stages/kyoto.json";
 import nara from "@content/stages/nara.json";
+import hanami from "@content/stages/hanami.json";
 import toritsugi from "@content/stages/toritsugi.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import ame from "@content/stages/ame.json";
@@ -100,6 +101,7 @@ export const PLACES = [
   "yubinkyoku",
   "kyoto",
   "nara",
+  "hanami",
   "kobe",
   "other",
 ] as const;
@@ -166,6 +168,7 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   inari: "kyoto",
   "nara-eki": "station",
   "nara-koen": "nara",
+  "hanami-koen": "hanami",
   daibutsu: "nara",
   "kobe-eki": "station",
   kitano: "kobe",
@@ -248,6 +251,7 @@ const STAGES = [
   kisha,
   kyoto,
   nara,
+  hanami,
   kobe,
   idoShiru,
   idoChosa,
@@ -319,6 +323,7 @@ const SHOP_STAGES: Record<string, { sections: SectionLike[] }[]> = {
   heya: [heya],
   kyoto: [kyoto],
   nara: [nara],
+  hanami: [hanami],
   kobe: [kobe],
 };
 
@@ -346,6 +351,7 @@ const SHOP_SPOTS: Record<string, string[]> = {
   keihi: ["rireki"],
   kyuryo: ["meisai"],
   kyoto: ["temizu", "torii", "omiyage"],
+  hanami: ["shiito", "mankai", "hanabira", "eda"],
   nara: ["tokkyuken", "senbei", "genkin", "takasa"],
   kobe: ["kanban", "minato", "iremono"],
 };
