@@ -2697,7 +2697,15 @@ export const researchFile = z.object({
 /** セリフの「聞く」の 読み（content/speak.json）。声だけに 使い、学生の 目には 入らない。 */
 export const speakFile = z.object({
   $comment: z.string().optional(),
-  readings: z.array(z.tuple([z.string().min(1), z.string().regex(/^[ぁ-ゖァ-ヶー]+$/)])),
+  /** 読みは かなだけ。「、」は、もとの 字にも 同じ 数だけ ある ときだけ 使える（「今、」→「いま、」）。 */
+  readings: z.array(
+    z
+      .tuple([z.string().min(1), z.string().regex(/^[ぁ-ゖァ-ヶー][ぁ-ゖァ-ヶー、]*$/)])
+      .refine(
+        ([word, reading]) => word.split("、").length === reading.split("、").length,
+        "読みの「、」の 数が もとの 字と ちがう",
+      ),
+  ),
 });
 
 // ── NMChat ────────────────────────────────────────────
