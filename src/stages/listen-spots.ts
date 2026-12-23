@@ -33,7 +33,14 @@ export const LISTEN_SPOTS: Record<string, ListenSpot> = {
   "mtg-test": HENDY,
   "mtg-kikaku": HENDY,
   "mtg-uchiawase": HENDY,
-  "mtg-furikaeri": { base: "hendy-face", up: 0.35, left: 0.5, board: BOARD },
+  // 会議室: 机の むこうから、いすに 座った ヘンディさんの 顔を 見る（meeting の SEATS.hendy）
+  "mtg-furikaeri": {
+    base: { pos: [-0.7, 1.4, -0.7], look: [1.0, 1.05, -1.5], fov: 50 },
+    up: 0.66,
+    left: 0.45,
+    // 自分の 頭より 手前に 立てる
+    board: { ...BOARD, d: 0.8 },
+  },
   "security-yakusoku": { base: "hendy", up: 0.35, left: 0.5, board: BOARD },
   "nyukan-rule": {
     base: { pos: [-0.3, 1.7, -2.2], look: [-1.7, 1.2, -6], fov: 50 },

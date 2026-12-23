@@ -124,7 +124,7 @@
         },
         {
           "t": "focus",
-          "target": "hendy"
+          "target": "keihi-kiku"
         },
         {
           "t": "say",
@@ -135,10 +135,6 @@
           "t": "say",
           "who": "risa",
           "text": "はい。ゆっくり 説明しますね。"
-        },
-        {
-          "t": "focus",
-          "target": "hendy"
         },
         {
           "t": "say",
