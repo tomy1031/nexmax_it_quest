@@ -455,6 +455,16 @@ export function TalkPanel({
       }
       return;
     }
+    // 決まった ことばは 無いが、答えに なって いるかは 場面の 見かたで 分かる 質問（給料の 使い道など）
+    if (exactVerdict !== undefined) {
+      record(`${stepRef.current}`, fill(step.ask, varsRef.current), exactVerdict);
+      if (exactVerdict) acceptWithPractice();
+      else {
+        failed("retry");
+        setPhaseBoth("listen");
+      }
+      return;
+    }
     const japanese = looksJapanese(said);
     record(`${stepRef.current}`, fill(step.ask, varsRef.current), japanese);
     if (japanese) {

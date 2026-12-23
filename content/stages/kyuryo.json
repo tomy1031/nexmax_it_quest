@@ -476,19 +476,15 @@
           "target": "hendy"
         },
         {
-          "t": "say",
-          "who": "hendy",
-          "text": "はじめての 給料、何に 使いますか。"
-        },
-        {
-          "t": "say",
-          "who": "me",
-          "text": "国の 家族に 送りたいです。"
+          "t": "panel",
+          "id": "talk",
+          "mode": "kyuryo-tsukaimichi"
         },
         {
           "t": "say",
           "who": "hendy",
-          "text": "いいですね。予算を 作りましょう。"
+          "text": "いいですね。予算を 作りましょう。",
+          "skipIfSpoken": true
         },
         {
           "t": "unfocus"
