@@ -988,11 +988,12 @@ async function main() {
       ["33e_panel_kikaku", "/stage/ido-kikaku?fast=1", "ido-plan", "story"],
       ["33f_panel_kikaku_price", "/stage/ido-kikaku?fast=1", "ido-plan", "price"],
       ["33g_panel_youken", "/stage/youken?fast=1", "youken", "mail"],
-      // 自分で 話す・自分で 打つ 練習（docs/design/09 §7-8・§10-6・§12-9、08 §5-8）
+      // 自分で 話す・自分で 打つ 練習（docs/design/09 §7-8・§10-6・§12-9・§11-8、08 §5-8）
       ["33h_panel_morning_thanks", "/stage/toritsugi?fast=1", "talk", "morning-thanks"],
       ["33i_panel_tsukaimichi", "/stage/kyuryo?fast=1", "talk", "kyuryo-tsukaimichi"],
       ["33j_panel_terminal_type", "/stage/shitsumon-adv?fast=1", "shitsumon", "aoba-port:fix"],
       ["33k_panel_code_fix", "/stage/review?fast=1", "mypull", "contact-fix:fix"],
+      ["33l_panel_call_out", "/stage/denwa-adv?fast=1", "dengon", "call:aoyama-orikaeshi"],
     ]) {
       await page.goto(`${baseUrl}${url}`, { waitUntil: "domcontentloaded" });
       await page.waitForFunction(() => Boolean(window.__quest?.play().scene), null, {

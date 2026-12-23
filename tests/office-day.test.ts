@@ -30,6 +30,8 @@ describe("オフィスの その日の ようす", () => {
     // 会社の 電話（上級）: ヘンディさんが もどるのは 5時
     expect(officeDay("denwa-adv", "s01-denwa", "04-21").sky).toBe("afternoon");
     expect(officeDay("denwa-adv", "s03-modoru", "04-21").sky).toBe("sunset");
+    // 次の 日の 午後 2時
+    expect(officeDay("denwa-adv", "s04-orikaeshi", "04-21").sky).toBe("afternoon");
   });
 
   it("どの ステージも、同じ ようすの ステージが 3つ までしか 無い", () => {

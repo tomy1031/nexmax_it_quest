@@ -1172,7 +1172,9 @@ const callNeed = z.object({ anyOf: z.array(z.string().min(1)).min(1), fix: learn
 const callTurn = z.object({
   /** この 番の 前に 相手が 言う 文（聞く 文。はじめは 字を かくす）。 */
   lines: z.array(learnerText),
-  /** 学生の 番（無ければ、相手が 言い おわって 電話が 切れる）。 */
+  /** この 番に 話す 人（取り次ぎの 前の「お店の 人」など。無ければ caller）。 */
+  by: learnerText.optional(),
+  /** 学生の 番（無ければ 次の 人に 代わる。さいごの 番なら、相手が 言い おわって 電話が 切れる）。 */
   you: z
     .object({
       /** する ことの 目じるし（文の 見本では なく、する ことの 名前だけ）。 */
@@ -1184,6 +1186,12 @@ const callTurn = z.object({
       digits: z
         .object({ anyOf: z.array(z.string().regex(/^\d+$/)).min(1), fix: learnerText })
         .optional(),
+      /** 会社の あとに 自分の 名前を 言ったか（「ネクストメイクの 〇〇です」）。どんな 名前でも よい。 */
+      intro: z.object({ fix: learnerText }).optional(),
+      /** 数と 数え方（正規表現。空白を 取り、漢字の 数字を 直した 文を 見る。例: 5枚・ごまい）。 */
+      count: z.object({ re: z.string().min(1), fix: learnerText }).optional(),
+      /** 3回 だめな ときに 見せる 見本（%nickname% は 学生の 呼び名）。 */
+      model: learnerText,
     })
     .optional(),
 });
@@ -1202,6 +1210,12 @@ export const dengonCall = z.object({
   /** Gemini Live の 声と 役（英語。学生は 読まない）。 */
   voice: z.string().optional(),
   persona: z.string().min(1),
+  /** 自分から かける 電話（§11-8）。鳴る 電話に 出る 代わりに、番号（callerNo）を 自分で 打つ。 */
+  dial: z.object({ task: learnerText, fix: learnerText }).optional(),
+  /** かける 前に 見る メモ（3D の 机の 札と、画面の 右に 同じ ものを 出す）。 */
+  prep: z.object({ title: learnerText, lines: z.array(learnerText).min(1).max(5) }).optional(),
+  /** 話が おわった ときの 文と、電話を 切る ボタン（無ければ 相手が 先に 切る）。 */
+  hangup: z.object({ text: learnerText, button: learnerText }).optional(),
   turns: z.array(callTurn).min(2),
 });
 export type DengonCall = z.infer<typeof dengonCall>;

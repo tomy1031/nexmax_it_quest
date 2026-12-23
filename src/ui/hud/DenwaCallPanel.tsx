@@ -3,18 +3,20 @@ import type { DengonCall } from "@/content/schema";
 import { liveAvailable, openLive, type LiveConn, type LiveEvent } from "@/lib/ai/live";
 import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
-import { hasSpeechTranscript, requestsReplay } from "@/lib/talk-feedback";
+import { hasSpeechTranscript, requestsReplay, TALK_STUCK_AFTER } from "@/lib/talk-feedback";
 import {
   CALL_REPLAYS_BEFORE_TEXT,
+  dialOk,
   judgeCallTurn,
   useCallNotes,
   type CallJudge,
 } from "@/lib/denwa-call";
 import { speakJa, speechAudible, stopSpeak } from "@/lib/speak";
 import { useGame, useSettings } from "@/lib/store";
-import { t } from "@/lib/t";
+import { fill, t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
 import { GlossText } from "@/ui/GlossText";
+import { StuckModel } from "@/ui/hud/StuckModel";
 import { RubyText } from "@/ui/RubyText";
 
 /** live: Gemini Live の 声 / speech: ブラウザの 声 / text: 声が 出ない（字で 読む） */
@@ -22,11 +24,16 @@ type Mode = "live" | "speech" | "text";
 /** ring: 鳴って いる / connecting: つないで いる / caller: 相手が 話して いる / you: 学生の 番 / talking: マイクが 開いて いる / judging: 聞きとり中 / end: 切れた */
 type Phase = "ring" | "connecting" | "caller" | "you" | "talking" | "judging" | "end";
 
+/** 人が 代わる ときに 待つ 時間（保留の 音楽の 長さ）。 */
+const HOLD_MS = 2600;
+
 interface LogLine {
   who: "caller" | "me";
   text: string;
   /** 相手の 文なら、何番目の 番の 文か（字を 見せるか どうかを 番ごとに 決める）。 */
   turn: number;
+  /** 相手の 名前（お店の 人 → 店長 と 代わる ことが ある）。 */
+  by?: string;
 }
 
 /**
@@ -36,6 +43,8 @@ interface LogLine {
  * 「もう 一度 聞く」を 2回 押すと「字を 見る」が 出る（見たら ヒントの 段として 記録）。
  * 学生は 言う（Live の とき）か 書いて 答える。選択式に しない（必ず守るルール3）。決まりは src/lib/denwa-call.ts。
  * 右の メモ帳に 書いた ことは、次の 伝言メモの 画面の 左に 出る（アプリが 書いた 答えは 出さない）。
+ * 同じ ところで 3回 だめなら、見本を 見て 進める（StuckModel）。
+ * dial が ある 電話（§11-8）は 自分から かける: 右の メモ（prep）を 見て 番号を 打つ → お店の 人 → 店長 → 自分が 切る。
  */
 export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () => void }) {
   const nickname = useGame((s) => s.profile.nickname || s.profile.name) || t("ticket.you");
@@ -53,6 +62,10 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
   const [note, setNote] = useState<"liveFail" | "noVoice" | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const [notHeard, setNotHeard] = useState(false);
+  /** 今の 番（か 番号を 打つ 所）で だめだった 回数。 */
+  const [fails, setFails] = useState(0);
+  const [number, setNumber] = useState("");
+  const [dialNg, setDialNg] = useState(false);
 
   const conn = useRef<LiveConn | null>(null);
   const modeRef = useRef<Mode>("text");
@@ -60,6 +73,7 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
   const turnRef = useRef(0);
   const heardRef = useRef("");
   const judgeTimer = useRef<number | null>(null);
+  const nextTimer = useRef<number | null>(null);
   const logBox = useRef<HTMLOListElement>(null);
 
   const setPhaseBoth = (p: Phase) => {
@@ -81,19 +95,30 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
       conn.current = null;
       stopSpeak();
       if (judgeTimer.current) window.clearTimeout(judgeTimer.current);
+      if (nextTimer.current) window.clearTimeout(nextTimer.current);
     },
     [],
   );
   useEffect(() => {
     const el = logBox.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [log.length, revealed]);
+  }, [log.length, revealed, phase, fails]);
 
-  /** 相手が 言い おわった。学生の 番か、電話が 切れるか。 */
+  // afterCaller と goTurn は 互いに 呼び合う（人が 代わる とき）ので、goTurn は ここから 呼ぶ
+  const goTurnRef = useRef<(i: number) => void>(() => undefined);
+
+  /** 相手が 言い おわった。学生の 番か、人が 代わるか（保留の 音楽）、電話が 切れるか。 */
   const afterCaller = useCallback(
     (i: number) => {
       if (call.turns[i]?.you) setPhaseBoth("you");
-      else {
+      else if (i < call.turns.length - 1) {
+        if (nextTimer.current) return;
+        playSfx("hold");
+        nextTimer.current = window.setTimeout(() => {
+          nextTimer.current = null;
+          goTurnRef.current(i + 1);
+        }, HOLD_MS);
+      } else {
         setPhaseBoth("end");
         conn.current?.close();
         conn.current = null;
@@ -113,9 +138,11 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
       }
       setPhaseBoth("caller");
       const m = modeRef.current;
+      const by = call.turns[i]?.by;
+      const speaker = call.dial ? `You are now ${by ? `「${by}」` : `「${call.caller}」`}. ` : "";
       if (m === "live" && conn.current) {
         conn.current.prompt(
-          `Now say exactly these sentences to the new employee, slowly and clearly, then stop and wait: 「${lines.join(" ")}」`,
+          `${speaker}Now say exactly these sentences to the new employee, slowly and clearly, then stop and wait: 「${lines.join(" ")}」`,
         );
       } else if (m === "speech") {
         setSpeaking(true);
@@ -140,12 +167,34 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
       setResult(null);
       setDraft("");
       setHeard("");
+      setFails(0);
       heardRef.current = "";
       const lines = call.turns[i]?.lines ?? [];
-      setLog((l) => [...l, ...lines.map((text) => ({ who: "caller" as const, text, turn: i }))]);
+      const by = call.turns[i]?.by ?? call.caller;
+      setLog((l) => [
+        ...l,
+        ...lines.map((text) => ({ who: "caller" as const, text, turn: i, by })),
+      ]);
       speakTurn(i);
     },
     [call, speakTurn],
+  );
+  useEffect(() => {
+    goTurnRef.current = goTurn;
+  }, [goTurn]);
+
+  /** 学生の 文を 残して、次の 番へ。 */
+  const accept = useCallback(
+    (text: string) => {
+      setLog((l) => [...l, { who: "me", text, turn: turnRef.current }]);
+      const next = turnRef.current + 1;
+      setPhaseBoth("caller");
+      nextTimer.current = window.setTimeout(() => {
+        nextTimer.current = null;
+        goTurn(next);
+      }, 700);
+    },
+    [goTurn],
   );
 
   /** 学生の 答え（言った・書いた 文）を 見る。 */
@@ -183,16 +232,14 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
       });
       if (!r.ok) {
         playSfx("ng");
+        setFails((n) => n + 1);
         setPhaseBoth("you");
         return;
       }
       playSfx("ok");
-      setLog((l) => [...l, { who: "me", text: text.trim(), turn: turnRef.current }]);
-      const next = turnRef.current + 1;
-      setPhaseBoth("caller");
-      window.setTimeout(() => goTurn(next), 700);
+      accept(text.trim());
     },
-    [call, goTurn, speakTurn],
+    [call, accept, speakTurn],
   );
 
   /** Live が 切れた・つながらない → ブラウザの 声（無ければ 字）で 続ける。 */
@@ -261,6 +308,25 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
     goTurn(0);
   };
 
+  /** 自分から かける: 番号を 見て、合って いれば つなぐ。 */
+  const dial = (typed: string) => {
+    if (phaseRef.current !== "ring" || !call.dial || !typed.trim()) return;
+    const ok = dialOk(typed, call);
+    logAnswer({
+      kind: "write",
+      itemId: `denwa:${call.id}:dial`,
+      label: call.dial.task,
+      answer: typed.trim(),
+      result: ok ? "ok" : "ng",
+    });
+    setDialNg(!ok);
+    if (ok) void pickUp();
+    else {
+      playSfx("ng");
+      setFails((n) => n + 1);
+    }
+  };
+
   const replay = () => {
     if (phaseRef.current !== "you") return;
     setReplays((r) => ({ ...r, [turn]: (r[turn] ?? 0) + 1 }));
@@ -298,6 +364,8 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
   const count = replays[turn] ?? 0;
   const canShow =
     mode !== "text" && hasLines && count >= CALL_REPLAYS_BEFORE_TEXT && !revealed.has(turn);
+  const model = you ? fill(you.model, { nickname }) : "";
+  const stuck = fails >= TALK_STUCK_AFTER;
   const shown = (i: number) => mode === "text" || revealed.has(i);
   const live = mode === "live";
   const yourTurn = phase === "you" || phase === "talking" || phase === "judging";
@@ -317,17 +385,20 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
         <span className="text-lg font-extrabold">
           <RubyText text={t("denwaAdv.title")} />
         </span>
-        <span className="font-mono text-lg font-bold" data-testid="call-number">
-          {call.callerNo}
-        </span>
+        {/* 自分から かける ときは、番号を 打って つながってから 出す */}
+        {(!call.dial || (phase !== "ring" && phase !== "connecting")) && (
+          <span className="font-mono text-lg font-bold" data-testid="call-number">
+            {call.callerNo}
+          </span>
+        )}
         <span className="rounded-full bg-white/15 px-3 py-0.5 text-sm font-extrabold">
           <RubyText
             text={
               phase === "ring"
-                ? t("denwaAdv.ringing")
+                ? t(call.dial ? "denwaAdv.dialReady" : "denwaAdv.ringing")
                 : phase === "connecting"
                   ? t("denwaAdv.connecting")
-                  : phase === "end"
+                  : phase === "end" && !call.hangup
                     ? t("denwaAdv.ended")
                     : t("denwaAdv.talking")
             }
@@ -338,21 +409,78 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         {/* 左: 電話の やりとり（相手の 文は はじめ 字を かくす） */}
         <section className="flex min-h-0 flex-col border-r border-[#d0d7de] bg-[#f6f8fa]">
-          {phase === "ring" || phase === "connecting" ? (
+          {call.dial && phase === "ring" ? (
+            <form
+              className="flex min-h-0 flex-1 flex-col items-center gap-3 overflow-y-auto p-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                dial(number);
+              }}
+              data-testid="call-dial"
+            >
+              <span aria-hidden className="mt-auto text-6xl">
+                ☎️
+              </span>
+              <p className="text-xl font-extrabold">
+                <GlossText text={call.dial.task} />
+              </p>
+              <input
+                className="input !w-80 text-center font-mono !text-2xl font-extrabold"
+                type="tel"
+                inputMode="tel"
+                autoComplete="off"
+                maxLength={16}
+                autoFocus
+                aria-label={t("denwaAdv.dialLabel")}
+                value={number}
+                onChange={(e) => setNumber(e.target.value)}
+                data-testid="call-dial-input"
+              />
+              {dialNg && (
+                <p
+                  className="font-extrabold text-[#b03a2e]"
+                  role="status"
+                  data-testid="call-dial-ng"
+                >
+                  <RubyText text={call.dial.fix} />
+                </p>
+              )}
+              {stuck ? (
+                <StuckModel
+                  lines={[call.callerNo]}
+                  onSkip={() => {
+                    setNumber(call.callerNo);
+                    void pickUp();
+                  }}
+                  testid="call-dial"
+                />
+              ) : null}
+              <button
+                type="submit"
+                className="btn btn-primary mb-auto min-h-14 px-8 text-xl"
+                disabled={!number.trim()}
+                data-testid="call-dial-go"
+              >
+                <span aria-hidden>📞</span> <RubyText text={t("denwaAdv.dial")} />
+              </button>
+            </form>
+          ) : phase === "ring" || phase === "connecting" ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-4 p-4">
               <span aria-hidden className={`text-7xl ${phase === "ring" ? "animate-bounce" : ""}`}>
                 ☎️
               </span>
               <p className="font-mono text-2xl font-extrabold">{call.callerNo}</p>
-              <button
-                type="button"
-                className="btn btn-primary min-h-14 px-8 text-xl"
-                disabled={phase !== "ring"}
-                onClick={() => void pickUp()}
-                data-testid="call-pickup"
-              >
-                <span aria-hidden>📞</span> <RubyText text={t("denwaAdv.pickup")} />
-              </button>
+              {!call.dial && (
+                <button
+                  type="button"
+                  className="btn btn-primary min-h-14 px-8 text-xl"
+                  disabled={phase !== "ring"}
+                  onClick={() => void pickUp()}
+                  data-testid="call-pickup"
+                >
+                  <span aria-hidden>📞</span> <RubyText text={t("denwaAdv.pickup")} />
+                </button>
+              )}
             </div>
           ) : (
             <ol
@@ -364,7 +492,7 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
                 l.who === "caller" ? (
                   <li key={i} className="flex items-start gap-2">
                     <span className="shrink-0 rounded-full bg-[#2f5d50] px-2 py-0.5 text-xs font-extrabold text-white">
-                      <RubyText text={call.caller} />
+                      <RubyText text={l.by ?? call.caller} />
                     </span>
                     {shown(l.turn) ? (
                       <span
@@ -419,6 +547,24 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
 
         {/* 右: メモ帳（聞きながら 自分で 書く。次の 伝言メモの 画面に 出る） */}
         <section className="flex min-h-0 flex-col gap-2 bg-[#eef1f4] p-3">
+          {/* 自分から かける: 3D の 机と 同じ メモ（番号・用件・答え） */}
+          {call.prep && (
+            <div
+              className="shrink-0 overflow-hidden rounded-xl border border-[#d9c98f] bg-[#fffbe8]"
+              data-testid="call-prep"
+            >
+              <p className="bg-[#5b4a8b] px-3 py-0.5 font-extrabold text-white">
+                📌 <RubyText text={call.prep.title} />
+              </p>
+              <ul className="px-3 py-1 text-lg leading-[2] font-bold">
+                {call.prep.lines.map((l) => (
+                  <li key={l}>
+                    <GlossText text={l} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <p className="font-extrabold text-[#5b4a8b]">
             ✏️ <RubyText text={t("denwaAdv.notes")} />
           </p>
@@ -435,11 +581,15 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
         </section>
       </div>
 
-      <footer className="flex min-h-[5.5rem] flex-col gap-1.5 border-t-2 border-[#d0d7de] bg-[#f6f8fa] px-4 py-2">
+      {/* 自分から かける 電話は、つながるまで 話す 所を 出さない（番号を 打つ 所と まぎれない） */}
+      <footer
+        className="flex min-h-[5.5rem] flex-col gap-1.5 border-t-2 border-[#d0d7de] bg-[#f6f8fa] px-4 py-2"
+        hidden={Boolean(call.dial) && phase === "ring"}
+      >
         {phase === "end" ? (
           <div className="flex items-center justify-between gap-3">
             <p className="text-lg font-extrabold text-[#1f7a4d]">
-              📴 <RubyText text={t("denwaAdv.ended")} />
+              📴 <RubyText text={call.hangup?.text ?? t("denwaAdv.ended")} />
             </p>
             <button
               type="button"
@@ -447,7 +597,7 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
               onClick={onDone}
               data-testid="call-done"
             >
-              <RubyText text={t("hud.next")} />
+              <RubyText text={call.hangup?.button ?? t("hud.next")} />
             </button>
           </div>
         ) : (
@@ -508,6 +658,16 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
                 {"："}
                 {heard}
               </p>
+            )}
+            {stuck && you && phase === "you" && (
+              <StuckModel
+                lines={[model]}
+                onSkip={() => {
+                  setResult(null);
+                  accept(model);
+                }}
+                testid="call"
+              />
             )}
             <div className="flex items-end gap-2">
               <textarea
