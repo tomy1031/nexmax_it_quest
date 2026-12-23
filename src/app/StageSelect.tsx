@@ -817,7 +817,7 @@ function StageSelectView() {
               .osaka-guide [data-testid="select-whys"] { padding:3px 5px; gap:3px; }
               .osaka-guide [data-testid="select-whys"] span { font-size:10px; }
               .osaka-guide [data-testid="daily-quiz-status"] { padding:1px 4px;font-size:10px; }
-              .osaka-route { max-height:28dvh; gap:3px; border-radius:18px; }
+              .osaka-route { max-height:25dvh; gap:3px; border-radius:18px; }
               .osaka-route button { border-radius:13px;min-height:47px;gap:3px; }
               .osaka-route button > img { width:24px;height:24px; }
             }
