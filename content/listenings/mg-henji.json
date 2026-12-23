@@ -1,0 +1,294 @@
+{
+  "$comment": "見積もりが 予算を こえた あとの、森本さんの 留守番電話（docs/design/19_案件の構成.md §20）。聞いて 書いた 物が、案Cの 中身を 決める 資料に なる。人・数字は 架空。",
+  "id": "mg-henji",
+  "title": "森本さんの 留守番電話",
+  "focus": "何を 先に 作りますか。何を 次に しますか。",
+  "participants": [
+    {
+      "id": "morimoto",
+      "name": "森本さん",
+      "voice": "Kore"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "morimoto",
+      "text": "森本です。お電話、ありがとう ございます。"
+    },
+    {
+      "speaker": "morimoto",
+      "text": "すみませんが、予算は ふやせません。"
+    },
+    {
+      "speaker": "morimoto",
+      "text": "いちばん なくしたいのは、数字を 写す 仕事です。"
+    },
+    {
+      "speaker": "morimoto",
+      "text": "だから、シフトと 実績を 先に 作って ください。"
+    },
+    {
+      "speaker": "morimoto",
+      "text": "給与の 計算は、今年も Excelで します。"
+    },
+    {
+      "speaker": "morimoto",
+      "text": "有給の 管理は、来年で いいです。"
+    },
+    {
+      "speaker": "morimoto",
+      "text": "でも、テストは 減らさないで ください。"
+    }
+  ],
+  "keywords": [
+    "森本",
+    "電話",
+    "ありがとう",
+    "すみません",
+    "予算",
+    "ふやせません",
+    "いちばん",
+    "なくしたい",
+    "数字",
+    "写す",
+    "仕事",
+    "だから",
+    "シフト",
+    "実績",
+    "先に",
+    "作って",
+    "給与",
+    "計算",
+    "今年",
+    "Excel",
+    "有給",
+    "管理",
+    "来年",
+    "テスト",
+    "減らさない"
+  ],
+  "preOpen": ["です", "ございます"],
+  "sounds": [["Excel", "えくせる"]],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "予算",
+      "en": "budget"
+    },
+    {
+      "word": "写す",
+      "en": "to copy (by hand)"
+    },
+    {
+      "word": "実績",
+      "en": "actual work records"
+    },
+    {
+      "word": "給与",
+      "en": "salary"
+    },
+    {
+      "word": "有給",
+      "en": "paid leave"
+    },
+    {
+      "word": "減らさない",
+      "en": "not reduce"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "実績",
+        "en": "actual work records"
+      },
+      {
+        "word": "有給",
+        "en": "paid leave"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "お金を はらう",
+              "image": "/img/words/shiharai.webp"
+            },
+            {
+              "id": "a",
+              "label": "電話で 話す",
+              "image": "/img/words/denwa.webp"
+            },
+            {
+              "id": "c",
+              "label": "ごみを すてる",
+              "image": "/img/words/suteru.webp"
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "a",
+              "label": "お金を ふやすのは だめ",
+              "icons": ["💰", "➕", "❌"]
+            },
+            {
+              "id": "b",
+              "label": "お金を ふやして よい",
+              "icons": ["💰", "➕", "⭕"]
+            },
+            {
+              "id": "c",
+              "label": "お金は 要らない",
+              "icons": ["💰", "🗑️"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "c",
+              "label": "電話の 仕事",
+              "icons": ["☎️", "➡️", "❌"]
+            },
+            {
+              "id": "b",
+              "label": "テストの 仕事",
+              "icons": ["🧪", "➡️", "❌"]
+            },
+            {
+              "id": "a",
+              "label": "手で 写す 仕事",
+              "icons": ["✍️", "💻", "➡️", "❌"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "給与と 有給が 先",
+              "icons": ["💰", "🌴", "🥇"]
+            },
+            {
+              "id": "a",
+              "label": "シフトと 時間の 記録が 先",
+              "icons": ["📅", "📒", "🥇"]
+            },
+            {
+              "id": "c",
+              "label": "色が 先",
+              "icons": ["🎨", "🥇"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "a",
+              "label": "今までの 表で 計算する",
+              "icons": ["💰", "➡️", "📊"]
+            },
+            {
+              "id": "b",
+              "label": "計算を やめる",
+              "icons": ["💰", "➡️", "❌"]
+            },
+            {
+              "id": "c",
+              "label": "新しい 機械で 計算する",
+              "icons": ["💰", "➡️", "🤖"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "今 すぐ 作る",
+              "icons": ["🌴", "➡️", "🏃"]
+            },
+            {
+              "id": "c",
+              "label": "もう 要らない",
+              "icons": ["🌴", "➡️", "🗑️"]
+            },
+            {
+              "id": "a",
+              "label": "あとで 作る",
+              "icons": ["🌴", "➡️", "⏳"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "すてる",
+              "image": "/img/words/suteru.webp"
+            },
+            {
+              "id": "a",
+              "label": "よく 確かめる",
+              "image": "/img/words/test.webp"
+            },
+            {
+              "id": "c",
+              "label": "早く 帰る",
+              "image": "/img/words/osakini.webp"
+            }
+          ],
+          "answer": "a"
+        },
+        "action": {
+          "question": "安い 案を 作ります。テストの 日数は、どう しますか。",
+          "options": [
+            {
+              "text": "なくします"
+            },
+            {
+              "text": "半分に します"
+            },
+            {
+              "text": "今と 同じ 20%に します",
+              "correct": true
+            }
+          ],
+          "ok": "正解！ テストは、同じ 20%で 計算します。",
+          "ng": "不正解。テストは 減らしません。同じ 20%に します。"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "listen-mg-henji",
+    "title": "森本さんの 留守番電話",
+    "text": "できない ことを 聞く → いちばん 大事な ことを 聞く → 先に する ことと、次に する ことを 分ける"
+  }
+}

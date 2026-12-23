@@ -445,3 +445,47 @@ test("答えが まだ 無い クラスは、そう 出る", async ({ page }) =>
   await expect(page.getByTestId("admin-csv")).toHaveCount(0);
   await shot(page, "teacher-tab-empty");
 });
+
+test("日報の タブ: 3行の 日報と、まだ 出して いない 学生が 1枚で 見られる", async ({ page }) => {
+  await installFake(page, true);
+  await page.addInitScript(() => {
+    type Row = Record<string, unknown>;
+    const f = (window as unknown as { __fakeProgress: { classAnswers: Row[] } }).__fakeProgress;
+    const base = f.classAnswers[0]!;
+    // 夜中の 0時を またいでも 同じ 日に なる ように、いちばん 新しい 答えの 時刻に そろえる
+    const at = new Date(
+      Math.max(...f.classAnswers.map((r) => Date.parse(r.created_at as string))),
+    ).toISOString();
+    const say = (who: string, name: string, row: string, answer: string, n: number) => ({
+      ...base,
+      id: 9000 + n,
+      profile_id: who,
+      display_name: name,
+      created_at: at,
+      kind: "write",
+      item_id: `free:nippo-day:${row}`,
+      label: "",
+      answer,
+    });
+    f.classAnswers.push(
+      say("p1", "ソク", "did", "今日は 電車の 乗り方を 勉強しました。", 1),
+      say("p1", "ソク", "learned", "定期券の 使い方が わかりました。", 2),
+      say("p1", "ソク", "next", "次は 会社で あいさつを します。", 3),
+      say("p2", "ダラ", "did", "今日は 改札まで しました。", 4),
+    );
+  });
+  await page.goto("/admin");
+  await page.getByTestId("admin-tab-nippo").click();
+  const list = page.getByTestId("admin-nippo-list");
+  await expect(list.locator("li")).toHaveCount(2);
+  await expect(list).toContainText("ソク");
+  await expect(page.getByTestId("admin-nippo-sent")).toContainText("2");
+  await expect(page.getByTestId("admin-nippo-missing").locator("li").first()).toBeVisible();
+  await expect(page.getByTestId("admin-nippo-missing")).not.toContainText("ソク");
+  await page.screenshot({ path: `${SHOTS}/teacher-nippo.png`, fullPage: true });
+  const got = page.waitForEvent("download");
+  await page.getByTestId("admin-nippo-csv").click();
+  const csv = readFileSync((await (await got).path())!, "utf8");
+  expect(csv).toContain("定期券の 使い方が わかりました。");
+  expect(csv).toContain("ダラ");
+});

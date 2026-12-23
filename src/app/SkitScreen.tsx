@@ -6,6 +6,7 @@ import { playSfx } from "@/lib/audio";
 import { partLabels, skitById, SKITS, skitText, type SkitPart } from "@/lib/homework";
 import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
+import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 
@@ -98,6 +99,7 @@ function SkitList() {
             </li>
           ))}
         </ul>
+        <GlossChips texts={SKITS.map((s) => s.scene)} />
         {/* 第22週の 宿題: チームの 発表で 自分が 言う 文（§15） */}
         <button
           type="button"

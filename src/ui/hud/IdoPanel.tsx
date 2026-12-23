@@ -6,6 +6,7 @@ import { useIdoPlan } from "@/lib/ido-plan";
 import { speakJa, stopSpeak } from "@/lib/speak";
 import { t, type UiKey } from "@/lib/t";
 import type { IdoData, IdoPlace, IdoStory } from "@/content/schema";
+import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 import idoJson from "@content/ido.json";
@@ -126,6 +127,7 @@ function StartView({ onDone }: { onDone: () => void }) {
               );
             })}
           </div>
+          <GlossChips texts={r.opts.map((o) => o.label)} />
         </section>
       ))}
       <button
@@ -475,6 +477,7 @@ function MineView({ onDone }: { onDone: () => void }) {
               </li>
             ))}
           </ul>
+          <GlossChips texts={stories.map((s) => s.spot)} />
           {plan.price > 0 && (
             <p className="text-base font-bold" data-testid="ido-mine-price">
               🎟️ <RubyText text={t("ido.price", { price: plan.price.toLocaleString("en-US") })} />

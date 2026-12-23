@@ -855,6 +855,40 @@ async function main() {
     await page.waitForTimeout(300);
     await checkScreen("23b_kisha_furikaeri");
 
+    // 24. 受託：要件定義の 後半と 見積もり（panel "marine"。docs/design/19_案件の構成.md §19・§20）
+    for (const [stage, from, mode] of [
+      ["youken", "s07-youken", "nagare"],
+      ["youken", "s07-youken", "youken"],
+      ["youken", "s07-youken", "goui"],
+      ["mitsumori", "s02-gamen", "yominaosu"],
+      ["mitsumori", "s02-gamen", "gamen"],
+      ["mitsumori", "s02-gamen", "tsunagu"],
+      ["mitsumori", "s02-gamen", "shisaku"],
+      ["mitsumori", "s02-gamen", "hani"],
+      ["mitsumori", "s02-gamen", "poker"],
+      ["mitsumori", "s02-gamen", "kingaku"],
+      ["mitsumori", "s02-gamen", "koeta"],
+      ["mitsumori", "s02-gamen", "modoru"],
+    ]) {
+      if (mode === "nagare" || mode === "yominaosu") {
+        await page.goto(`${baseUrl}/stage/${stage}?fast=1&from=${from}`, { waitUntil: "load" });
+        await page.waitForFunction(() => {
+          const p = window.__quest?.play();
+          return Boolean(p && (p.line !== null || p.wordPreview !== null || p.waitingFor));
+        });
+        if (await page.evaluate(() => window.__quest.play().wordPreview !== null))
+          await passWords(page);
+        await page.waitForTimeout(800);
+      }
+      await page.evaluate((m) => window.__quest.openPanel("marine", m), mode);
+      await page.waitForSelector(`[data-testid="marine"][data-mode="${mode}"]`);
+      await page.waitForTimeout(300);
+      await checkScreen(`24_${stage}_${mode}`);
+    }
+    await page.goto(`${baseUrl}/mitsumori-card`, { waitUntil: "load" });
+    await page.waitForSelector('[data-testid="mg-print"]');
+    await checkScreen("24z_mitsumori_card");
+
     // 31. ステージの 上の 段（読み上げ・日報・メニューと、メモ・やること）。画面の はばを かえて 見る
     await page.goto(`${baseUrl}/stage/stage1?fast=1&from=s13-awaza`, {
       waitUntil: "domcontentloaded",

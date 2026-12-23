@@ -44,6 +44,7 @@ import shokudo from "@content/stages/shokudo.json";
 import card from "@content/stages/card.json";
 import kisha from "@content/stages/kisha.json";
 import testStage from "@content/stages/test.json";
+import mitsumori from "@content/stages/mitsumori.json";
 import youken from "@content/stages/youken.json";
 import stage3Adv from "@content/stages/stage3-adv.json";
 import idoShiru from "@content/stages/ido-shiru.json";
@@ -175,6 +176,7 @@ const STAGES = [
   testStage,
   shogai,
   youken,
+  mitsumori,
   lunch,
   lunchAdv,
   lunch2,

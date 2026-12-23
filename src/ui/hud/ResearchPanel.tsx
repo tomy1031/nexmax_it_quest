@@ -5,6 +5,7 @@ import { logAnswer } from "@/lib/answers";
 import { withClient } from "@/lib/clients";
 import { playSfx } from "@/lib/audio";
 import { t } from "@/lib/t";
+import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 
 const SITES = withClient(researchJson.sites as ResearchSite[]);
@@ -110,6 +111,7 @@ export function ResearchPanel({ siteId, onDone }: { siteId: string; onDone: () =
               <RubyText text={b.text} />
             </button>
           ))}
+          <GlossChips texts={page.blocks.map((b) => b.text)} />
         </div>
       </section>
 

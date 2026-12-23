@@ -30,6 +30,7 @@ import { TRUST_GAIN } from "@/lib/trust-cup-rules";
 import { matchesUnlockWord } from "@/lib/unlock-word";
 import type { ListeningState } from "@/lib/listening/checks";
 import { usePlay } from "@/stages/play-store";
+import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 import { ClockFace, TrustCup } from "@/ui/TrustCup";
 import {
@@ -417,6 +418,7 @@ function LinesRun({
               );
             })}
           </div>
+          <GlossChips texts={texts} />
           <div className="flex items-center gap-3">
             <span className="text-cocoa text-sm font-bold">
               <RubyText text={t("lines.finishHelp")} />
@@ -1204,6 +1206,7 @@ function ActionStep({
           );
         })}
       </div>
+      <GlossChips texts={action.options.map((o) => o.text)} ask={action.question} />
       {pick !== null && (
         <div className="flex items-center gap-2">
           <div className="min-w-0 flex-1">

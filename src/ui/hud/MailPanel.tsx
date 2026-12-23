@@ -116,7 +116,6 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
       playSfx("ng");
     }
   };
-
   /** 見本を 見て 先へ（3回 続けて 合格できなかった とき）。答えの 記録には 見本で 進んだ ことを 残す。 */
   const skipWithModel = () => {
     logAnswer({
@@ -126,6 +125,12 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
       answer: "(model)",
       result: "ng",
     });
+    // 送るのは 見本の 文（見本が 無い 欄は、書いた 文の まま）。宛先も 正しい 人に する
+    const model = Object.fromEntries(
+      Object.entries(mail.model ?? {}).map(([id, v]) => [id, v.replace(/%name%/g, name)]),
+    );
+    setTexts((prev) => ({ ...prev, ...model }));
+    if (mail.toChoices) setToPick(mail.toChoices.findIndex((c) => c.address === mail.to.address));
     setToNote(null);
     setPhase("sent");
     playSfx("ok");
@@ -470,9 +475,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
                       <p key={f.id}>
                         <RubyText text={f.label} />
                         {"："}
-                        <RubyText
-                          text={(mail.model?.[f.id] ?? "").replace(/%name%/g, vars.name)}
-                        />
+                        <RubyText text={(mail.model?.[f.id] ?? "").replace(/%name%/g, vars.name)} />
                       </p>
                     ))}
                   <button
@@ -649,7 +652,7 @@ function Inbox({
               data-testid="mail-reply"
             >
               <p className="bg-[#1d3557] px-3 py-1 font-extrabold text-white">
-                <RubyText text={t("mail.arrived")} />
+                <RubyText text={t("mail.arrived", { who: reply.who.replace(/（.*$/, "") })} />
               </p>
               <dl className="grid grid-cols-[auto_1fr] gap-x-2 border-b border-[#eaeef2] px-3 py-1 text-sm font-bold">
                 <dt className="text-[#57606a]">

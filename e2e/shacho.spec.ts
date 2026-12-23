@@ -1,5 +1,5 @@
-import { newAuthFixturePage } from "./auth-fixture-page";
-import { expect, test, type Page } from "@playwright/test";
+import { test } from "./auth-fixture-page";
+import { expect, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { playShachoLines, SHACHO_TEXTS } from "./shacho-common";
 
@@ -209,7 +209,10 @@ test("社長の 話: 50％を こえて 絵と 行動へ。コップに 水が �
   expect(errors).toEqual([]);
 });
 
-test("社長の 話: 先生の パスワードで 絵を 開ける（ちがう 言葉では 開かない）", async ({ page }) => {
+test("社長の 話: 先生の パスワードで 絵を 開ける（ちがう 言葉では 開かない）", async ({
+  page,
+  openSecondPage,
+}) => {
   test.setTimeout(4 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -238,7 +241,7 @@ test("社長の 話: 先生の パスワードで 絵を 開ける（ちがう �
   expect(hash).toMatch(/^[0-9a-f]{64}$/);
 
   // 学生（DB に 同じ しるしが ある）
-  const page2 = await newAuthFixturePage(page);
+  const page2 = await openSecondPage(page);
   page2.on("pageerror", (e) => errors.push(e.message));
   await setup(page2, hash);
   await openHall(page2);

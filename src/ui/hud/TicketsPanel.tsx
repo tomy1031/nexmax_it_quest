@@ -14,6 +14,7 @@ import {
 } from "@/lib/tickets";
 import { useIssueNotices } from "@/lib/issue-notices";
 import { usePlay } from "@/stages/play-store";
+import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 import { Avatar } from "@/ui/hud/NMChat";
 
@@ -273,6 +274,9 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                 </li>
               );
             })}
+            <li className="px-3 py-2">
+              <GlossChips texts={issues.map((i) => i.title)} />
+            </li>
           </ul>
         ) : (
           <div className="flex flex-col gap-3" data-testid="ticket-detail" data-no={issue.no}>

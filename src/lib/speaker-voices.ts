@@ -48,6 +48,9 @@ export const SPEAKER_VOICES: Record<string, SpeakerVoiceProfile> = {
   kimura: { geminiVoice: "Charon", gender: "m", pitch: 0.88, rate: 0.84 },
   // 森さん（ネオンモールの 若い 社員。社員食堂。docs/design/19_案件の構成.md §2）: 明るい 若い 女性の 声
   mori: { geminiVoice: "Kore", gender: "f", pitch: 1.1, rate: 0.85 },
+  // 受託の お客さま（docs/design/19_案件の構成.md §18・§19。架空の 人）: 森本さんは 落ち着いた 女性、沢田部長は 低めの 男性の 声
+  morimoto: { geminiVoice: "Kore", gender: "f", pitch: 1.02, rate: 0.85 },
+  sawada: { geminiVoice: "Charon", gender: "m", pitch: 0.84, rate: 0.84 },
   // 松井社長（入社式の 社長の 話。docs/design/16_社長の話.md §3）: 落ち着いた 社長らしい 声。
   // Live で 使えると 分かって いる 声から えらんだ（読み方の 指示は scripts/generate_audio.ts の styleHintFor）
   matsui: { geminiVoice: "Charon", gender: "m", pitch: 0.86, rate: 0.82 },
