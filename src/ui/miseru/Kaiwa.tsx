@@ -398,7 +398,7 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
           <div className="flex flex-col gap-0.5">
             <div className="flex min-h-8 items-center justify-between gap-2">
               <span
-                className={`rounded-full px-2.5 pt-1.5 pb-0.5 text-sm leading-none font-extrabold text-white [&_rt]:text-white ${talk.who === "hendy" ? "bg-[#b5482a]" : "bg-[#2f6b4f]"}`}
+                className={`rounded-full px-2.5 pt-3 pb-1.5 text-sm leading-none font-extrabold text-white [&_rt]:text-white ${talk.who === "hendy" ? "bg-[#b5482a]" : "bg-[#2f6b4f]"}`}
               >
                 <RubyText text={t(`speaker.${talk.who}` as UiKey)} />
               </span>
@@ -482,7 +482,7 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
                 role="tab"
                 aria-selected={tab === id}
                 onClick={() => setTab(id)}
-                className={`rounded-xl border-2 px-2 pt-2 pb-1 text-base leading-tight font-extrabold ${tab === id ? "border-[#4a382c] bg-[#4a382c] text-white [&_rt]:text-white" : "border-[#c9b896] bg-white"}`}
+                className={`rounded-xl border-2 px-2 pt-3 pb-1 text-base leading-tight font-extrabold ${tab === id ? "border-[#4a382c] bg-[#4a382c] text-white [&_rt]:text-white" : "border-[#c9b896] bg-white"}`}
                 data-testid={`miseru-mode-${id}`}
               >
                 <span aria-hidden>{id === "shacho" ? "🗣️" : "🤖"}</span>{" "}
