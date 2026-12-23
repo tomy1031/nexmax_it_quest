@@ -2,7 +2,7 @@ import { useThree } from "@react-three/fiber";
 import { useEffect } from "react";
 import type { MiseruFace } from "@/content/schema";
 import { useMiseruStage } from "@/lib/miseru-store";
-import { box, fitShot } from "@/stages/stage2/miseru-camera";
+import { box, fitShot, type Free } from "@/stages/stage2/miseru-camera";
 import type { Expression } from "@/three/chibi";
 import { useLayout, type Shot, type V3 } from "@/three/layout";
 
@@ -18,7 +18,9 @@ export const MISERU_STAND: V3 = [1.95, 0, -2.85];
 const HENDY_HEAD: V3 = [1.0, 0.95, -1.5];
 
 const ROOM = { minX: -3.8, maxX: 3.8, minZ: -3.25, maxZ: 3.3, maxY: 2.8 };
-const SCREEN = box(
+/** 頭の はば・高さ（髪まで）。 */
+const HEAD_W = 0.72;
+export const SCREEN = box(
   [MISERU_BOARD_POS[0], MISERU_BOARD_POS[1], -3.38],
   MISERU_BOARD_W,
   MISERU_BOARD_H,
@@ -34,9 +36,6 @@ export const MISERU_SHOTS: Record<string, Shot> = {
   "miseru-kiku": { pos: [-0.5, 2.2, 1.7], look: [-0.8, 1.2, -3.4], fov: 54 },
 };
 
-const setShot = (name: string, shot: Shot) =>
-  useLayout.setState((s) => ({ shots: { ...s.shots, [name]: shot } }));
-
 /** 💡 の 2段目で 光らせる 3D の 所（HintMarker が targets の 場所に 印を 出す）。 */
 export function useHintSpots(spots: Record<string, V3>): void {
   useEffect(() => {
@@ -44,42 +43,46 @@ export function useHintSpots(spots: Record<string, V3>): void {
   }, [spots]);
 }
 
+export type MiseruView = "kaiwa" | "kao" | "photo";
+/**
+ * 会議室の カメラ。kaiwa = スクリーンと 山本社長の 顔 ／ kao = 顔に 寄る（はじめの 1回）／
+ * photo = 社長が 帰った あと（スクリーン・止まった 時の 顔の 写真・ヘンディさん）。
+ */
+export function miseruShot(view: MiseruView, aspect: number, free: Free): Shot {
+  if (view === "kao")
+    return fitShot({
+      points: box(SHACHO_HEAD, 1.25, 1.0),
+      yaw: 0.5,
+      pitch: -0.12,
+      aspect,
+      free,
+      room: ROOM,
+    });
+  const more =
+    view === "photo"
+      ? [...box(PHOTO_AT, PHOTO_SIZE, PHOTO_SIZE), ...box(HENDY_HEAD, HEAD_W, HEAD_W)]
+      : box(SHACHO_HEAD, HEAD_W, HEAD_W);
+  return fitShot({
+    points: [...SCREEN, ...more],
+    yaw: 0,
+    pitch: aspect < 1 ? -0.34 : -0.2,
+    aspect,
+    free,
+    room: ROOM,
+  });
+}
+
 /** 画面の 大きさと パネルの 大きさに 合わせて、アップの カメラ（focus "miseru"）を 置きなおす。 */
 export function useMiseruCamera(): void {
   const size = useThree((s) => s.size);
   const free = useMiseruStage((s) => s.free);
-  const close = useMiseruStage((s) => s.close);
-  const away = useMiseruStage((s) => s.place === "soto");
+  const view = useMiseruStage((s): MiseruView =>
+    s.close ? "kao" : s.place === "soto" ? "photo" : "kaiwa",
+  );
   useEffect(() => {
-    const aspect = size.width / Math.max(1, size.height);
-    const tall = aspect < 1;
-    setShot(
-      "miseru",
-      close
-        ? fitShot({
-            points: box(SHACHO_HEAD, 1.25, 1.0),
-            yaw: 0.5,
-            pitch: -0.12,
-            aspect,
-            free,
-            room: ROOM,
-          })
-        : fitShot({
-            points: away
-              ? [
-                  ...SCREEN,
-                  ...box(PHOTO_AT, PHOTO_SIZE, PHOTO_SIZE),
-                  ...box(HENDY_HEAD, 0.72, 0.72),
-                ]
-              : [...SCREEN, ...box(SHACHO_HEAD, 0.72, 0.72)],
-            yaw: 0,
-            pitch: tall ? -0.34 : -0.2,
-            aspect,
-            free,
-            room: ROOM,
-          }),
-    );
-  }, [size.width, size.height, free, close, away]);
+    const shot = miseruShot(view, size.width / Math.max(1, size.height), free);
+    useLayout.setState((s) => ({ shots: { ...s.shots, miseru: shot } }));
+  }, [size.width, size.height, free, view]);
 }
 
 /** 顔の 出し方（今の 表情の 部品＋首の かたむき）。なつかしい = にこにこ しながら、上を 見て 首を かしげる。 */

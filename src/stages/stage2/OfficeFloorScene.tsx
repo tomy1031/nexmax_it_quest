@@ -937,6 +937,17 @@ export function OfficeFloorScene() {
                 });
                 ctx.fillStyle = "#2d87d0";
                 ctx.fillRect(w * 0.72, h * 0.8, w * 0.22, h * 0.12);
+              } else if (stageId === "aoba-miseru") {
+                // 作りかけの ページ（いちばん 上の 大きい 絵と、下の 四角。まだ 色が 無い）
+                ctx.fillStyle = "#eceef1";
+                ctx.fillRect(0, 0, w, h);
+                ctx.fillStyle = "#6b7280";
+                ctx.fillRect(0, 0, w, h * 0.46);
+                ctx.fillStyle = "#ffffff";
+                ctx.font = `800 ${h * 0.16}px ${FONT_FAMILY}`;
+                ctx.fillText("Aoba", w * 0.07, h * 0.28);
+                for (const x of [0.07, 0.38, 0.69])
+                  ctx.fillRect(w * x, h * 0.56, w * 0.25, h * 0.34);
               } else if (stageId === "stage2") {
                 // テスター業務の テスト画面 プレビュー
                 ctx.fillStyle = "#fffdf6";

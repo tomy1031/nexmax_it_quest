@@ -1,8 +1,8 @@
 import { useThree } from "@react-three/fiber";
 import { useEffect } from "react";
 import { useMiseruStage } from "@/lib/miseru-store";
-import { box, fitShot } from "@/stages/stage2/miseru-camera";
-import { useLayout, type V3 } from "@/three/layout";
+import { box, fitShot, type Free } from "@/stages/stage2/miseru-camera";
+import { useLayout, type Shot, type V3 } from "@/three/layout";
 
 /** 第3章「奥田さんの ページ」（会社の おくの かべ。docs/design/26_ページを見せる.md §4）の 置き場と カメラ。 */
 
@@ -17,19 +17,21 @@ export const OKUDA_PAGE_AT: V3 = [-0.3, 1.13, -4.74];
 export const OKUDA_AT = { pos: [0.98, 0, -4.0] as V3, yaw: -0.25 };
 
 const ROOM = { minX: -3, maxX: 3, minZ: -4.6, maxZ: 4.6, maxY: 2.9 };
-const POINTS: V3[] = [
+export const WALL_POINTS: V3[] = [
   ...box(MINE_AT, PANEL_W, PANEL_H),
   ...box(OKUDA_PAGE_AT, PANEL_W, PANEL_H),
   ...box([OKUDA_AT.pos[0], 0.97, OKUDA_AT.pos[2]], 0.75, 0.75),
 ];
+
+export const wallShot = (aspect: number, free: Free): Shot =>
+  fitShot({ points: WALL_POINTS, yaw: 0, pitch: -0.05, aspect, free, room: ROOM });
 
 /** 2つの ページと 奥田さんの 顔が、パネルの 空いて いる 所に 入る カメラ（focus "miseru-wall"）。 */
 export function useMiseruWallCamera(): void {
   const size = useThree((s) => s.size);
   const free = useMiseruStage((s) => s.free);
   useEffect(() => {
-    const aspect = size.width / Math.max(1, size.height);
-    const shot = fitShot({ points: POINTS, yaw: 0, pitch: -0.05, aspect, free, room: ROOM });
+    const shot = wallShot(size.width / Math.max(1, size.height), free);
     useLayout.setState((s) => ({ shots: { ...s.shots, "miseru-wall": shot } }));
   }, [size.width, size.height, free]);
 }
