@@ -153,6 +153,16 @@ export function impoliteLines(text: string): string[] {
  */
 export function boundWrong(text: string, bind: NonNullable<ShitsumonField["bind"]>): string | null {
   const s = normalize(text);
+  // 「10人は チケット、8人は 設計書です」: 区切りごとに 名前が 1つと 数字が あれば、その 区切りの 中だけで 見る
+  const parts = s.split(/[、,。]/).map((part) => ({
+    nums: part.match(/\d+(?:\.\d+)?/g) ?? [],
+    own: bind.filter((b) => b.label.some((l) => part.includes(normalize(l)))),
+  }));
+  const named = parts.filter((x) => x.own.length > 0);
+  if (named.length > 0 && named.every((x) => x.own.length === 1 && x.nums.length > 0)) {
+    const wrong = named.find((x) => x.nums.some((n) => x.own[0]!.wrong.map(normalize).includes(n)));
+    return wrong ? wrong.own[0]!.fix : null;
+  }
   const labels = bind.flatMap((b) => b.label.map(normalize));
   for (const b of bind) {
     for (const lab of b.label.map(normalize)) {

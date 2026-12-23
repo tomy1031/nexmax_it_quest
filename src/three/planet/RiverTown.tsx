@@ -35,7 +35,8 @@ export function libraryLabelPoint() {
     frame(librarySite, LIBRARY.yaw, libraryLift, LIBRARY.tilt),
   );
 }
-function scenery(night: boolean, low: boolean, season: Season) {
+/** 街の 形（地球儀と、オープニングの 動画の 撮影で 使う）。 */
+export function scenery(night: boolean, low: boolean, season: Season) {
   const shadows: Shadow[] = [];
   const c = new Craft(night, low);
   const buildings = ids.map((id) => {

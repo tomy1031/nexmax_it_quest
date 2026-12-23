@@ -742,12 +742,6 @@
           "t": "unfocus"
         },
         {
-          "t": "say",
-          "who": "nexmax",
-          "text": "会社と 公園の「？」も 見て みましょう。",
-          "pose": "guide"
-        },
-        {
           "t": "tip",
           "id": "kitaku"
         },

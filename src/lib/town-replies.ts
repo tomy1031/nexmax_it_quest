@@ -100,7 +100,7 @@ function offerRefill(raw: string): boolean {
 function lastOrder(raw: string): boolean {
   const s = normalizeJa(raw);
   if (s.length < 2 || /(?:ですか|ますか)$/.test(s)) return false;
-  return /(?:大丈夫|だいじょうぶ|結構|けっこう|いいえ|ありません|ないです|^ない$|以上|いじょう|もういい|お願い|おねがい|ください|下さい|頼み|たのみ|注文し|ちゅうもんし)/.test(
+  return /(?:大丈夫|だいじょうぶ|結構|けっこう|いいえ|ありません|ないです|^ない$|以上|いじょう|もういい|お願い|おねがい|ください|下さい|頼み|たのみ|注文し|ちゅうもんし|いりません|要りません|いらない|要らない)/.test(
     s,
   );
 }
@@ -131,7 +131,7 @@ function yakushoAsk(raw: string): boolean {
   )
     return false;
   const purpose =
-    /(?:転入|てんにゅう|引っ?越|引っ?こ|ひっこし|ひっこ|住所|じゅうしょ|転居|てんきょ|届け出|届出|とどけで|住民|登録|とうろく|手続き|てつづき)/.test(
+    /(?:転入|てんにゅう|引っ?越|引っ?こ|ひっこし|ひっこ|住所|じゅうしょ|転居|てんきょ|届け出|届出|とどけで|住民登録|登録|とうろく|手続き|てつづき)/.test(
       s,
     );
   const intent =
@@ -177,7 +177,7 @@ function juminhyoRequest(raw: string): boolean {
 function askEggs(raw: string): boolean {
   const s = normalizeJa(raw);
   if (
-    /(?:いりません|いらない|要りません|ほしくない|欲しくない|ありません(?!か)|ないです(?!か))/.test(
+    /(?:いりません|いらない|要りません|ほしくない|欲しくない|ありません(?!か)|ないです(?!か)|(?:さがし|探し)て(?:い)?ません)/.test(
       s,
     )
   )
@@ -195,7 +195,7 @@ function ginkoAsk(raw: string): boolean {
   const s = normalizeJa(raw);
   if (s.length < 3 || /(?:ですか|ますか|でしょうか)$/.test(s)) return false;
   if (
-    /(?:作り|つくり|開き|ひらき)(?:ません|たくない)|作らない|つくらない|いりません|ほしくない/.test(
+    /(?:作り|つくり|開き|ひらき)(?:ません|たくない)|作らない|つくらない|いりません|ほしくない|解約|かいやく/.test(
       s,
     )
   )
@@ -234,7 +234,9 @@ function ginkoSign(raw: string, requireSign: boolean): boolean {
 /** 書く 形（キーが 無い 人）。口座の ことと、サインの ことを 1回で 書く。 */
 function ginkoWritten(raw: string): boolean {
   const sentences = raw.split(/[。.!！\n]+/).filter((x) => x.trim());
-  return sentences.some(ginkoAsk) && ginkoSign(raw, true);
+  // 「口座を作りたいです サインでもいいですか」: 「。」が 無くても、サインの 話の 前で 切って 見る
+  const want = raw.replace(/(?:印鑑|いんかん|はんこ|ハンコ|サイン|さいん|sign)[^]*$/i, "");
+  return (sentences.some(ginkoAsk) || ginkoAsk(want)) && ginkoSign(raw, true);
 }
 
 /** 場面ごとの 判定。undefined は 今までの 採点（talks.json の check）に まかせる。 */

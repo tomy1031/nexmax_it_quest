@@ -107,7 +107,7 @@
         { "t": "fx", "id": "horenso-names" },
         { "t": "say", "who": "hendy", "text": "報告、連絡、相談です。" },
         { "t": "say", "who": "hendy", "text": "3つ 合わせて「報連相」です。" },
-        { "t": "say", "who": "hendy", "text": "日本の 会社では、こう します。" },
+        { "t": "say", "who": "hendy", "text": "日本の 会社で よく 使う 言葉です。" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "第2週の まとめも 見ましょう。" },
         { "t": "panel", "id": "horenso", "mode": "matome" },
         { "t": "say", "who": "hendy", "text": "どれも、報連相の ことです。" },
@@ -140,12 +140,6 @@
         { "t": "focus", "target": "hendy-face" },
         { "t": "say", "who": "hendy", "text": "来週から、毎日 使いましょう。" },
         { "t": "unfocus" },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "cheer",
-          "text": "見たい 人は、ボードの むらさきの 印を 押しましょう。"
-        },
         { "t": "focus", "target": "hendy-face" },
         { "t": "say", "who": "hendy", "text": "今日は ここまでです。" },
         { "t": "unfocus" },

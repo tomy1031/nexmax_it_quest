@@ -3,8 +3,9 @@
  *
  * - 分ける: 「必ず」の カードだけ 判定する。「できれば」と「あとで」は どちらでも よい（1つだけの 正解を 作らない）。
  *   まちがいは 上から 1つだけ 直す ことを 出す。
- * - 聞いた 人: stage3 の ミーティングの 保存（opened の by・undecided）から 出す。聞けなかった カードは
- *   チームの 人（1人なら ヘンディさん）が 聞いた 物に する。
+ * - 聞いた 人: stage3 の ミーティングの 保存（opened の by・undecided）から 出す。だれも 聞いて いない カードは
+ *   「まだ 聞いて いません」（だれかが 代わりに 聞いた ことに しない。docs/design/26_ページを見せる.md §6）。
+ * - 色・笑顔の 話を「必ず」に した 学生は、不正解に しない。次の ステージで 山本社長に 見せて 確かめる。
  * - 見積もり: 大きさごとの 日数 → 合計の 日数 → 1日の 値段を かけて 金額。金額は 桁区切り（「万」は 使わない）。
  * 画面に よらない 計算は tests/seiri.test.ts。
  */
@@ -31,13 +32,15 @@ export interface BoardJudge {
   marks: Record<string, Mark>;
   /** 上から 見て 最初の ✕の カード（無ければ null）。 */
   first: SeiriCard | null;
+  /** 「必ず」に した、山本社長に 見せて 確かめる カード。 */
+  kakunin: SeiriCard[];
 }
 
 /** 1枚の カードの 判定。「必ず」の カードは「必ず」の 列だけ ○。ほかの カードは「必ず」以外なら ○。 */
 export function markOf(card: SeiriCard, col: SeiriColumn | undefined): Mark | undefined {
   if (!col) return undefined;
   if (card.must) return col === "must" ? "ok" : "ng";
-  return col === "must" ? "ng" : "ok";
+  return col === "must" && !card.kakunin ? "ng" : "ok";
 }
 
 export function judgeBoard(placed: Placed, cards: readonly SeiriCard[] = SEIRI_CARDS): BoardJudge {
@@ -53,7 +56,8 @@ export function judgeBoard(placed: Placed, cards: readonly SeiriCard[] = SEIRI_C
     marks[c.id] = m;
     if (m === "ng" && !first) first = c;
   }
-  return { ok: !missing && first === null, missing, marks, first };
+  const kakunin = cards.filter((c) => c.kakunin && placed[c.id] === "must");
+  return { ok: !missing && first === null, missing, marks, first, kakunin };
 }
 
 /** 答えの 記録に 残す 分け方の 文（「必ず: 応募フォーム, 給料 / できれば: … / あとで: …」。先生が 読む）。 */
@@ -83,7 +87,9 @@ export function boardSummary(
 export function judgeReason(text: string, cardId?: string | null): boolean {
   const s = text.replace(/\s/g, "");
   if ([...s].length < 6) return false;
-  if (!/から|ので|ため|ないと/.test(s)) return false;
+  // 「8月から 働きます」の「から」は、理由では ない
+  const why = !cardId ? s : s.replace(/[0-9０-９一二三四五六七八九十]+(?:月|日|時)から/g, "");
+  if (!/から|ので|ため|ないと/.test(why)) return false;
   const { words, not } = SEIRI.board.reason;
   if (cardId && not?.some((w) => s.includes(w))) return false;
   const mine = cardId ? words?.[cardId] : undefined;
@@ -106,8 +112,10 @@ export interface SeiriMember {
 /**
  * カードごとに、だれが 聞いたか。
  * - known（はじめから 分かって いる）: ヘンディさんが 聞いた。
- * - card・bonus: stage3 の opened に あれば その 人。無ければ 自分 以外の チームの 人（いなければ ヘンディさん）。
- * - undecided: stage3 で「相談中」と 言われて いれば 自分（だれが 聞いたかは 残って いない）。無ければ 上と 同じ。
+ * - card・bonus: stage3 の opened に あれば その 人（チームの ほかの 人が 本当に 聞いた 物は その 人の 名前）。
+ * - undecided: stage3 で「相談中」と 言われて いれば 自分（だれが 聞いたかは 残って いない）。
+ * - practice: はじめの「聞く 練習」で 全員が 聞いた 話なので 自分。
+ * - どれでも なければ null（まだ 聞いて いません）。
  */
 export function heardByOf(
   saved: Pick<TeamMeetingState, "opened" | "undecided"> | null,
@@ -117,31 +125,27 @@ export function heardByOf(
   /** 名前の あとに 付ける 呼び方（「さん」）。 */
   san: string,
   cards: readonly SeiriCard[] = SEIRI_CARDS,
-): Record<string, HeardBy> {
-  const others = members.filter((m) => m.id !== meId);
+): Record<string, HeardBy | null> {
   const nameOf = (id: string): HeardBy => {
     if (id === meId) return { name: members.find((m) => m.id === meId)?.name ?? "", mine: true };
     const m = members.find((x) => x.id === id);
     return m ? { name: `${m.name}${san}`, mine: false } : { name: hendyName, mine: false };
   };
-  const out: Record<string, HeardBy> = {};
-  let fill = 0;
-  const filler = (): HeardBy => {
-    const m = others[fill % Math.max(1, others.length)];
-    fill += 1;
-    return m ? { name: `${m.name}${san}`, mine: false } : { name: hendyName, mine: false };
-  };
+  const out: Record<string, HeardBy | null> = {};
   for (const c of cards) {
     if (c.from.kind === "known") {
       out[c.id] = { name: hendyName, mine: false };
       continue;
     }
     if (c.from.kind === "undecided") {
-      out[c.id] = c.from.ids.some((id) => saved?.undecided.includes(id)) ? nameOf(meId) : filler();
+      out[c.id] =
+        c.from.practice || c.from.ids.some((id) => saved?.undecided.includes(id))
+          ? nameOf(meId)
+          : null;
       continue;
     }
     const hit = c.from.ids.map((id) => saved?.opened[id]).find(Boolean);
-    out[c.id] = hit ? nameOf(hit.by) : filler();
+    out[c.id] = hit ? nameOf(hit.by) : c.from.practice ? nameOf(meId) : null;
   }
   return out;
 }
@@ -197,7 +201,7 @@ export interface SeiriState {
   /** カードを 押して 動かせる（画面の 分ける 間）。 */
   active: boolean;
   /** 聞いた 人。 */
-  heard: Record<string, HeardBy>;
+  heard: Record<string, HeardBy | null>;
   /** 見積もり: 数えた ページ（id）と、選んだ 大きさ（○の もの）。 */
   counted: string[];
   sizes: Partial<Record<string, SeiriSize>>;

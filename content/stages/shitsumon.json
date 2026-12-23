@@ -25,7 +25,12 @@
       "words": ["kankyo", "error", "tamesu"],
       "beats": [
         { "t": "wear", "outfit": "office" },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "明日から Aobaの 仕事です。" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "もうすぐ Aobaの 仕事が 始まります。"
+        },
         {
           "t": "say",
           "who": "nexmax",
@@ -227,7 +232,7 @@
         { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "hendy", "text": "解決して、よかったです！" },
         { "t": "say", "who": "hendy", "text": "質問の 書き方、とても いいです。" },
-        { "t": "say", "who": "hendy", "text": "明日から、Aobaを よろしく。" },
+        { "t": "say", "who": "hendy", "text": "もうすぐ 始まります。Aobaを よろしく。" },
         { "t": "unfocus" },
         {
           "t": "memo-add",

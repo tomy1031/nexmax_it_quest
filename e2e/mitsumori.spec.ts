@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import marine from "../content/marine.json" with { type: "json" };
 import stage from "../content/stages/mitsumori.json" with { type: "json" };
-import { passWordPreview } from "./helpers";
+import { STEP_TIMEOUT, passWordPreview } from "./helpers";
 import { playLines } from "./lines-common";
 import { atStep, next, number, quiz, show, sort, stepsOf, verdict, write } from "./marine-common";
 
@@ -67,8 +67,7 @@ async function open(page: Page, query: string, save?: object) {
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
     if (marineSave) localStorage.setItem("nexmax-it-quest:marine", JSON.stringify(marineSave));
   }, save ?? null);
-  // CI の 機械では、事務所の 3D が 動いて いる 間の 写真 1枚に 20秒 近く かかる（2026-12-23 に 2回 20秒を こえた）
-  page.setDefaultTimeout(60_000);
+  page.setDefaultTimeout(STEP_TIMEOUT);
   await page.goto(`/stage/mitsumori?${query}`);
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
 }

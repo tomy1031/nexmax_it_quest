@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { SeiriColumn, SeiriSize } from "@/content/schema";
 import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
-import type { TeamMeetingState } from "@/lib/meeting/types";
+import { loadStage3 } from "@/lib/miseru-store";
 import {
   amountOf,
   boardSummary,
@@ -22,8 +22,7 @@ import {
   totalDays,
   useSeiri,
 } from "@/lib/seiri";
-import { ensureTeam, teamKey } from "@/lib/team/store";
-import { createTeamSync } from "@/lib/team/sync";
+import { ensureTeam } from "@/lib/team/store";
 import { t, type UiKey } from "@/lib/t";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
@@ -62,24 +61,6 @@ const COL_HEAD: Record<SeiriColumn, string> = {
   later: "bg-[#3a64a0]",
 };
 
-/** stage3 の ミーティングの 保存（端末と DB）。上級（stage3-adv）しか 無ければ そちら。 */
-async function loadStage3(): Promise<TeamMeetingState | null> {
-  const team = ensureTeam();
-  for (const [stage, id] of [
-    ["stage3", SEIRI.board.meeting],
-    ["stage3-adv", `${SEIRI.board.meeting}-adv`],
-  ] as const) {
-    try {
-      const sync = createTeamSync<TeamMeetingState>(stage, team);
-      const saved = await sync.load(`${teamKey(stage, team)}:${id}`);
-      if (saved) return saved;
-    } catch {
-      // 読めなければ 保存 なし（チームの 人が 聞いた 物に する）
-    }
-  }
-  return null;
-}
-
 function Board({ onDone }: { onDone: () => void }) {
   const placed = useSeiri((s) => s.placed);
   const selected = useSeiri((s) => s.selected);
@@ -88,6 +69,7 @@ function Board({ onDone }: { onDone: () => void }) {
   const [phase, setPhase] = useState<"sort" | "reason" | "done">("sort");
   const [fix, setFix] = useState<string | null>(null);
   const [missing, setMissing] = useState(false);
+  const [kakunin, setKakunin] = useState(false);
 
   useEffect(() => {
     const team = ensureTeam();
@@ -100,7 +82,7 @@ function Board({ onDone }: { onDone: () => void }) {
       heard: heardByOf(null, members, me.id, hendy, t("seiri.san")),
     });
     let alive = true;
-    void loadStage3().then((saved) => {
+    void loadStage3(SEIRI.board.meeting).then((saved) => {
       if (!alive || !saved) return;
       useSeiri.setState({ heard: heardByOf(saved, members, me.id, hendy, t("seiri.san")) });
     });
@@ -111,6 +93,7 @@ function Board({ onDone }: { onDone: () => void }) {
   }, []);
 
   const pool = SEIRI_CARDS.filter((c) => !placed[c.id]);
+  const mada = SEIRI_CARDS.some((c) => heard[c.id] === null);
   const decide = () => {
     const j = judgeBoard(placed);
     if (j.missing) {
@@ -130,6 +113,7 @@ function Board({ onDone }: { onDone: () => void }) {
       setFix(null);
       useSeiri.setState({ sorted: true, active: false, selected: null });
       playSfx("ok");
+      setKakunin(j.kakunin.length > 0);
       setPhase("reason");
     } else {
       setFix(j.first?.fix ?? null);
@@ -188,12 +172,13 @@ function Board({ onDone }: { onDone: () => void }) {
                   key={c.id}
                   id={c.id}
                   selected={selected === c.id}
-                  heardName={heard[c.id]?.mine ? t("seiri.me") : (heard[c.id]?.name ?? "")}
+                  heardName={heard[c.id]?.mine ? t("seiri.me") : (heard[c.id]?.name ?? null)}
                   mine={Boolean(heard[c.id]?.mine)}
                 />
               ))
             )}
           </div>
+          {mada && <HendyLine text={t("seiri.madaHendy")} testid="seiri-mada" />}
           <GlossChips texts={(pool.length ? pool : SEIRI_CARDS).map((c) => c.label)} />
           {/* 3つの 列 */}
           <div className="grid grid-cols-3 gap-2" data-hint-target="seiri-columns">
@@ -223,7 +208,7 @@ function Board({ onDone }: { onDone: () => void }) {
                     id={c.id}
                     selected={selected === c.id}
                     mark={marks?.[c.id]}
-                    heardName={heard[c.id]?.mine ? t("seiri.me") : (heard[c.id]?.name ?? "")}
+                    heardName={heard[c.id]?.mine ? t("seiri.me") : (heard[c.id]?.name ?? null)}
                     mine={Boolean(heard[c.id]?.mine)}
                     inColumn
                   />
@@ -266,6 +251,9 @@ function Board({ onDone }: { onDone: () => void }) {
         </>
       )}
 
+      {phase !== "sort" && kakunin && (
+        <HendyLine text={t("seiri.kakunin")} testid="seiri-kakunin" />
+      )}
       {phase !== "sort" && <Reason done={phase === "done"} onPass={() => setPhase("done")} />}
       {phase === "done" && (
         <div className="flex justify-end">
@@ -283,6 +271,20 @@ function Board({ onDone }: { onDone: () => void }) {
   );
 }
 
+/** ヘンディさんの 一言（カードの 下）。 */
+function HendyLine({ text, testid }: { text: string; testid: string }) {
+  return (
+    <p className="flex flex-wrap items-center gap-2 font-bold" data-testid={testid}>
+      <span className="rounded-full bg-[#b5482a] px-2.5 pt-1 pb-0.5 text-sm font-extrabold text-white [&_rt]:text-white">
+        <RubyText text={t("speaker.hendy")} />
+      </span>
+      <span className="text-lg">
+        <GlossText text={text} />
+      </span>
+    </p>
+  );
+}
+
 function CardChip({
   id,
   selected,
@@ -294,7 +296,8 @@ function CardChip({
   id: string;
   selected: boolean;
   mark?: "ok" | "ng";
-  heardName: string;
+  /** null = まだ だれも 聞いて いない。 */
+  heardName: string | null;
   mine: boolean;
   inColumn?: boolean;
 }) {
@@ -328,7 +331,9 @@ function CardChip({
           data-testid={`seiri-heard-${id}`}
           data-mine={String(mine)}
         >
-          <RubyText text={t("seiri.heardBy", { name: heardName })} />
+          <RubyText
+            text={heardName === null ? t("seiri.mada") : t("seiri.heardBy", { name: heardName })}
+          />
         </span>
       </span>
       {mark && (

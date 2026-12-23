@@ -22,6 +22,8 @@ export interface FakeLiveScript {
    * 自己紹介の 記録の ファンクションコーリング（docs/design/17_自己紹介.md）を ためす。
    */
   tool?: string;
+  /** 処理の 引数を 決めて おく ときだけ（呼ぶ たびに 1つずつ 使う。社長が 話した 事実の id など）。 */
+  toolArgs?: Record<string, unknown>[];
   /**
    * 本物に 近い 遅れ（自己紹介タイムの 声の 不具合を ためす。tomy さん 2026-12-15）。無ければ 今までどおり すぐ 返す。
    * - speakMs: 相手の 声が 鳴る 長さ。生成の 終わり（turn）は 声が 鳴り終わる 前に 届く（本物と 同じ）。
@@ -96,7 +98,15 @@ export function openFakeLive(script: FakeLiveScript, emit: (e: LiveEvent) => voi
           if (heard) emit({ type: "heard", text: heard });
         }, 40);
         if (script.tool && heard)
-          later(() => emit({ type: "tool", name: script.tool!, args: { answer: heard } }), 200);
+          later(
+            () =>
+              emit({
+                type: "tool",
+                name: script.tool!,
+                args: script.toolArgs?.shift() ?? { answer: heard },
+              }),
+            200,
+          );
         respond(script.reply ?? "OK");
         return;
       }

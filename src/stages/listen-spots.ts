@@ -56,6 +56,14 @@ export const LISTEN_SPOTS: Record<string, ListenSpot> = {
     board: { ...BOARD, x: 0.12 },
     face: { image: "img/people/yamamoto.webp" },
   },
+  // つくえの むこうから、いすに 座って 話す 山本社長の 顔を 見る（miseru-state の SHACHO_HEAD）
+  "aoba-egao": {
+    base: { pos: [0.75, 1.4, 0.4], look: [-1.0, 1.0, -1.5], fov: 46 },
+    up: 0.5,
+    left: 0.45,
+    // ヘンディさんの 頭が 板に かからない ように 手前へ
+    board: { ...BOARD, d: 0.8 },
+  },
   "shogai-rusuden": {
     base: "my-desk",
     up: 0.3,

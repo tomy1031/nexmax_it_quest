@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { browColor, drawBrowPair } from "@/three/brows";
 import { EYE_FIT, eyeDesignOf } from "@/three/eye-designs";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import type { AvatarConfig } from "@/lib/store";
+import type { AvatarConfig, Figure } from "@/lib/store";
+import { drawElegantEye } from "@/three/elegant-eye";
 import {
   CHEEK_COLS,
   EYE_SLOTS,
@@ -521,7 +522,7 @@ const EYE_H = 0.16;
 /** 着替えのボタンと3Dの顔で、同じ向き・色・表情を描く。Hは顔全体の絵の高さ。 */
 export function drawEyePair(
   ctx: CanvasRenderingContext2D,
-  cfg: Pick<AvatarLook, "eyes" | "eyeColor" | "eyeMotif">,
+  cfg: Pick<AvatarLook, "eyes" | "eyeColor" | "eyeMotif"> & { figure?: Figure },
   cx: number,
   ey: number,
   gap: number,
@@ -529,6 +530,32 @@ export function drawEyePair(
   open = true,
   expr: Expression = "normal",
 ) {
+  if (cfg.eyeMotif === "elegant") {
+    // 動画の 主人公の 目に ない 表情は、近い 目に する
+    const near = {
+      normal: "open",
+      tasty: "happy",
+      tired: "thinking",
+      troubled: "thinking",
+    } as const;
+    const look = !open
+      ? "closed"
+      : expr in near
+        ? near[expr as keyof typeof near]
+        : (expr as Exclude<Expression, keyof typeof near>);
+    for (const sx of [-1, 1])
+      drawElegantEye(
+        ctx,
+        cx + sx * gap,
+        ey,
+        H * 0.088,
+        sx,
+        cfg.figure ?? "f",
+        cfg.eyeColor ?? "#6b3d28",
+        look,
+      );
+    return;
+  }
   const eyes = (cfg.eyes ?? "round") as EyeStyle;
   const [sheet, row] = EYE_SLOTS[eyes] ?? ["face_eyes", 0];
   const { zoom: fit = 1, dx = 0, dy = 0 } = EYE_FIT[eyeDesignOf(cfg).id] ?? {};

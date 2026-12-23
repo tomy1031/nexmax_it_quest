@@ -39,7 +39,9 @@ export function checkSymptom(text: string): FieldResult {
 export function checkSince(text: string): FieldResult {
   const s = norm(text);
   if (!s) return { ok: false, fix: "yform.e.empty" };
-  if (/おととい|一昨日|13日|十三日|じゅうさんにち|2日前|二日前|ふつかまえ|4\/13/.test(s))
+  if (
+    /おととい|一昨日|13日|十三日|じゅうさんにち|2日前|二日前|ふつかまえ|4\/13|月曜|げつよう/.test(s)
+  )
     return { ok: true };
   return { ok: false, fix: "mform.e.since" };
 }

@@ -35,9 +35,10 @@ describe("1日目の 時刻が そろって いる", () => {
     expect(steps.stage1.time).toBe("7:00");
     expect(texts(stage1).some((x) => x.startsWith("7時だ。"))).toBe(true);
   });
-  it("勤怠の 1日の 線の バグさがしは、1日の 時計と 同じ 14:00", () => {
-    const bug = kintai.today.events.find((e) => e.label.includes("バグ"));
-    expect(toMin(bug!.at)).toBe(toMin(steps.stage2.time));
+  it("勤怠は 第4週の ふつうの 日（入社式の 日の 予定を 出さない）", () => {
+    const labels = kintai.today.events.map((e) => e.label);
+    expect(labels).toContain("朝礼");
+    expect(labels).not.toContain("入社式");
   });
   it("先輩の 依頼の はじめの セリフは 15:30", () => {
     expect(IRAI_TIME).toBe("15:30");

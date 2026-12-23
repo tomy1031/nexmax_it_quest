@@ -32,7 +32,11 @@ function withoutDenied(s: string): string {
 /** 「どう しましたか」に、体の所と様子を言ったか（薬局・診察）。「熱が 出ました」「風邪を ひきました」も よい。 */
 export function symptomAnswer(text: string): boolean {
   const s = withoutDenied(normalizeJa(text));
-  return BODY.test(s) && STATE.test(s);
+  if (BODY.test(s) && STATE.test(s)) return true;
+  // 「熱です」「風邪だと 思います」だけの 短い 答えも、体の 具合を 伝えて いる
+  return /^(?:はい|えっと|あの|すみません|たぶん)?(?:少し|すこし)?(?:熱|ねつ|せき|咳|風邪|かぜ|頭痛|ずつう|寒気|さむけ)(?:です|だと(?:思い|おもい)ます|みたいです|かもしれません)$/.test(
+    s,
+  );
 }
 
 const PLACE =
@@ -48,6 +52,14 @@ export function weekendWhere(text: string): boolean {
   if (s.length < 2) return false;
   if (
     /(?:行き|いき|行か|いか|行って|いって|行け|いけ)(?:ません|なかった|ない|ませんでした|ていません)|(?:何も|なにも)(?:し|行き|いき)(?:ません|なかった)/.test(
+      s,
+    )
+  )
+    return false;
+  // 「京都へ 行きたいです」「京都は どこですか」は、週末に した ことの 答えでは ない
+  if (
+    !/(?:ました|でした|った)/.test(s) &&
+    /(?:たい(?:です)?|ます|ませんか|ですか|でしょうか|(?:じゃ|では)(?:ない|ありません)(?:です)?)$/.test(
       s,
     )
   )
@@ -73,7 +85,7 @@ export function degreeAnswer(text: string): boolean {
 }
 
 const SINCE_RIGHT =
-  /おととい|一昨日|13日|十三日|じゅうさんにち|2日前|二日前|ふつかまえ|4\/13|四月十三/;
+  /おととい|一昨日|13日|十三日|じゅうさんにち|2日前|二日前|ふつかまえ|4\/13|四月十三|月曜|げつよう/;
 
 /** 病気が始まった時: 前の話（薬局の朝＝13日）から数えて「おととい」。 */
 export function sinceAnswer(text: string): boolean {

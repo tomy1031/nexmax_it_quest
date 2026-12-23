@@ -8,6 +8,10 @@ export const TICKET_BOARDS = ticketsJson.boards as TicketBoard[];
 export const OWN_BOARD = TICKET_BOARDS.find((b) => b.own);
 
 /** コメントの 判定。keywords の 組ごとに、どれか 1つが 入って いれば 合格。 */
+/** 「確認しました。押せません。」「大丈夫では ありません。」「確認して いません。」（reject の ある 所だけで 見る）。 */
+const STILL_BROKEN =
+  /(?:押せ|おせ)(?:ません(?:でした)?|ない(?:です)?|なかった(?:です)?)(?:[。.!！]|$)|大丈夫(?:では|じゃ)|(?:確認|かくにん)して(?:い)?(?:ません|ない)|確かめて(?:い)?(?:ません|ない)/;
+
 export function judgeTicketComment(
   text: string,
   keywords: string[][],
@@ -15,13 +19,14 @@ export function judgeTicketComment(
 ): boolean {
   const s = text.replace(/\s+/g, "").toLowerCase();
   if (s.length < 3) return false;
-  if (reject.some((k) => s.includes(k.replace(/\s+/g, "").toLowerCase()))) return false;
+  if (hitsReject(text, reject)) return false;
   return keywords.every((group) => group.some((k) => s.includes(k.toLowerCase())));
 }
 
 /** 反対の 意味の ことば（reject）が 入って いるか。入って いたら、miss の 代わりに rejectMiss を 出す。 */
 export function hitsReject(text: string, reject: readonly string[] = []): boolean {
   const s = text.replace(/\s+/g, "").toLowerCase();
+  if (reject.length > 0 && STILL_BROKEN.test(s)) return true;
   return reject.some((k) => s.includes(k.replace(/\s+/g, "").toLowerCase()));
 }
 
