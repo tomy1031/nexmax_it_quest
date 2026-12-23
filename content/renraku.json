@@ -2096,6 +2096,202 @@
           "near": "した ことを 言って、さいごに どう するか 聞きます。"
         }
       }
+    },
+    {
+      "id": "sonae-ie",
+      "persona": "You are Nexmax, a friendly guide who helps a student prepare their own room for an earthquake.",
+      "tell": {
+        "title": "自分の そなえを 話す",
+        "to": "nexmax",
+        "situation": "あなたの 本当の 部屋で、何を そなえますか。今日から できる ことを 言いましょう。",
+        "skip": true,
+        "context": "The student talks about their own real room. They say one thing they will prepare for an earthquake (water, food, a flashlight, slippers, fixing furniture, a phone battery, or anything reasonable), where they put it or how they do it, and when they do it. Any real, personal answer is fine. Do not require specific items.",
+        "fields": [
+          {
+            "id": "nani",
+            "label": "① 何を",
+            "frame": "〜を そなえます。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["を", "水", "食べ物", "家具", "電気", "スリッパ", "バッテリー", "マット"],
+                "fix": "何を そなえるか、言いましょう。"
+              }
+            ],
+            "check": "Does it say what they will prepare, buy, fix or check for an earthquake?"
+          },
+          {
+            "id": "doko",
+            "label": "② どこに・どう",
+            "frame": "〜に 置きます。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["に", "で", "置", "止め", "入れ", "買", "持"],
+                "fix": "どこに 置くか、どう するか、言いましょう。"
+              }
+            ],
+            "check": "Does it say where they will put it, or how they will do it?"
+          },
+          {
+            "id": "itsu",
+            "label": "③ いつ",
+            "frame": "〜 します。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "今日",
+                  "きょう",
+                  "明日",
+                  "あした",
+                  "あす",
+                  "今",
+                  "週",
+                  "曜",
+                  "月",
+                  "日",
+                  "夜",
+                  "朝",
+                  "昼",
+                  "帰",
+                  "給料",
+                  "時",
+                  "前",
+                  "あと",
+                  "後",
+                  "すぐ"
+                ],
+                "fix": "いつ するか、言いましょう。例: 今週の 土曜日"
+              }
+            ],
+            "check": "Does it say when they will do it?"
+          }
+        ],
+        "model": [
+          "水を 5本 そなえます。",
+          "ベッドの 下に 置きます。",
+          "今週の 土曜日に 買います。"
+        ],
+        "reply": [
+          "いいですね。あなたの 部屋が 強く なります。",
+          "その 日に、もう 一度 思い出しましょう。"
+        ],
+        "ladder": {
+          "words": ["kagu", "kaichu-dento"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "自分の 部屋を 思い出しましょう。何が 倒れますか。何が ありませんか。"
+          },
+          "near": "何を・どこに・いつ、の 順に 言います。"
+        }
+      }
+    },
+    {
+      "id": "yubin-okihai",
+      "persona": "You are a friendly parcel delivery driver in Osaka who reads a customer's note.",
+      "tell": {
+        "title": "配達の 人への メモ",
+        "to": "haitatsu",
+        "situation": "明日の 昼に 本が 届きます。配達の 人に、置き配を お願いしましょう。",
+        "skip": true,
+        "context": "The student will not be home at noon tomorrow because of work. They leave a note for the delivery driver: why they cannot receive the parcel, where to leave it (the parcel locker), and what to do if the locker is full. For the last one, any reasonable idea is fine (bring it back another time, leave a slip, call me, put it in front of my door on the 2nd floor, and so on).",
+        "fields": [
+          {
+            "id": "riyu",
+            "label": "① どうして",
+            "frame": "昼は 〜",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "仕事",
+                  "しごと",
+                  "会社",
+                  "かいしゃ",
+                  "いません",
+                  "いない",
+                  "居ません",
+                  "留守",
+                  "るす",
+                  "出かけ",
+                  "でかけ",
+                  "はたら",
+                  "働"
+                ],
+                "fix": "昼、どうして 受け取れないか、書きましょう。"
+              }
+            ],
+            "check": "Does it say they will not be home (for example because of work)?"
+          },
+          {
+            "id": "doko",
+            "label": "② お願い",
+            "frame": "〜に 入れて ください。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["ボックス", "ぼっくす", "箱", "はこ"],
+                "fix": "どこに 入れて もらうか、書きましょう。"
+              },
+              {
+                "anyOf": [
+                  "ください",
+                  "下さい",
+                  "お願い",
+                  "おねがい",
+                  "もらえ",
+                  "いただけ",
+                  "くれませんか"
+                ],
+                "fix": "「〜て ください」で お願いしましょう。"
+              }
+            ],
+            "check": "Does it politely ask the driver to put the parcel in the parcel locker?"
+          },
+          {
+            "id": "ippai",
+            "label": "③ ボックスが いっぱいの とき",
+            "frame": "いっぱいの ときは、〜",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "ください",
+                  "下さい",
+                  "お願い",
+                  "おねがい",
+                  "もらえ",
+                  "いただけ",
+                  "くれませんか",
+                  "たのみます",
+                  "頼みます",
+                  "します",
+                  "いいです",
+                  "大丈夫",
+                  "だいじょうぶ"
+                ],
+                "fix": "いっぱいの とき、どう して ほしいか、書きましょう。例: また 来て ください"
+              }
+            ],
+            "check": "Does it say what the driver should do, or what the student will do, if the locker is full?"
+          }
+        ],
+        "model": [
+          "昼は 仕事で 家に いません。",
+          "宅配ボックスに 入れて ください。",
+          "いっぱいの ときは、また 来て ください。"
+        ],
+        "reply": ["メモを 読みました。わかりました。", "宅配ボックスに 入れて おきますね。"],
+        "ladder": {
+          "words": ["okihai", "takuhai-box"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "昼は どこに いますか。荷物は どこに 入れて もらいますか。"
+          },
+          "near": "「どうして・どこに・いっぱいの ときは」の 順に 書きます。"
+        }
+      }
     }
   ]
 }

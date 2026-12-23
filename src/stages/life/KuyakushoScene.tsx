@@ -894,7 +894,7 @@ function DeskBoards() {
  * 在留カードの 裏（住居地記載欄）。欄は「届出年月日・住居地・記載者印」（出入国在留管理庁の 見本と 同じ 並び。
  * docs/research/日本の生活.md）。本物の 模様・ロゴは 描かない。written の とき 1行目に 今日の 日と 新しい 住所。
  */
-function CardBack({ written }: { written: boolean }) {
+export function CardBack({ written }: { written: boolean }) {
   const title = t("yakusho.card.title");
   const dateL = t("yakusho.card.date");
   const addrL = t("yakusho.card.addr");
@@ -959,8 +959,11 @@ function CardBack({ written }: { written: boolean }) {
             color: INK,
             align: "center",
           });
+          // 記載者印の わくに 重ならない ように、入らない ときは 字を 小さく する
+          const room = w * (cols[2]! - cols[1]! - 0.02);
+          const wide = measureRuby(ctx, value, { size: h * 0.036, color: INK });
           drawRuby(ctx, value, w * (cols[1]! + 0.01), h * 0.36, {
-            size: h * 0.036,
+            size: h * 0.036 * Math.min(1, room / wide),
             color: INK,
             align: "left",
           });

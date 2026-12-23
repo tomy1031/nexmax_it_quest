@@ -741,6 +741,7 @@ function StageSelectView() {
       {/* ═══ STEP 1: エリア選択（ぐるぐる回せる 3D「バーチャル空間 Osaka」球体マップ） ═══ */}
       {view === "planet" && (
         <>
+          {/* 13 エリアが 720px の 高さに 入る ように、数字（0/4）と 同じ ことを 言う 棒は 出さない */}
           <style>{`
             .osaka-route { border: 1px solid #ffffffcc; border-radius: 26px; padding: 8px;
               background: #f6fcffeb; box-shadow: 0 8px 30px #12364c30, inset 0 0 0 3px #ffffff85; }
@@ -756,7 +757,6 @@ function StageSelectView() {
                 width:300px; grid-template-columns:1fr; grid-auto-rows:minmax(44px,1fr); overflow-y:auto;
                 padding:8px 12px; gap:2px; }
               .osaka-route button { padding: 1px 10px; gap: 12px; }
-              /* 13 エリアが 720px の 高さに 入る ように、数字（0/4）と 同じ ことを 言う 棒は 出さない */
               .osaka-route .route-bar { display:none; }
               .osaka-route button > img { width: min(5.8vh,52px); height: min(5.8vh,52px); }
               .osaka-route .route-title { font-size: 14px; }

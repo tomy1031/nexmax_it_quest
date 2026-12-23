@@ -76,6 +76,30 @@ test("地震の そなえの ステージを 最初から 最後まで 通す", 
 
   while (Date.now() < deadline) {
     const p = await play(page);
+    // 5つ目の 場面（家での そなえ）から 修了証までは e2e/sonae.spec.ts
+    if (p.sectionId === "s05-ie") {
+      await page.waitForTimeout(1500);
+      await page.screenshot({ path: `${SHOTS}/bosai-to-s05.png` });
+      expect(panels).toEqual(["anpi"]);
+      expect(tips).toEqual(["shakeout", "kitaku", "dengon171", "sonae"]);
+      expect(choices).toBe(5);
+      for (const mark of [
+        "shake",
+        "under",
+        "word-spot",
+        "why-eew",
+        "why-elevator",
+        "why-kunren",
+        "why-jishin-ooi",
+        "anpi",
+      ])
+        expect(seen.has(mark), mark).toBe(true);
+      expect(elevatorTried).toBe(true);
+      expect(verdicts).toContain("不正解。地震の あとは、エレベーターを 使いません。");
+      expect(verdicts).toContain("正解。階段で 下ります。");
+      expect(errors).toEqual([]);
+      return;
+    }
     if (p.wordPreview) {
       if (!seen.has(`preview-${p.sectionId}`)) {
         seen.add(`preview-${p.sectionId}`);
@@ -100,29 +124,6 @@ test("地震の そなえの ステージを 最初から 最後まで 通す", 
     if (p.panel) {
       if (panels.at(-1) !== p.panel.id) panels.push(p.panel.id);
       await page.waitForTimeout(500);
-      if (p.panel.id === "certificate") {
-        await expect(page.getByTestId("certificate")).toBeVisible();
-        await page.screenshot({ path: `${SHOTS}/bosai-zz-certificate.png` });
-        expect(panels).toEqual(["anpi", "certificate"]);
-        expect(tips).toEqual(["shakeout", "kitaku", "dengon171", "sonae"]);
-        expect(choices).toBe(5);
-        for (const mark of [
-          "shake",
-          "under",
-          "word-spot",
-          "why-eew",
-          "why-elevator",
-          "why-kunren",
-          "why-jishin-ooi",
-          "anpi",
-        ])
-          expect(seen.has(mark), mark).toBe(true);
-        expect(elevatorTried).toBe(true);
-        expect(verdicts).toContain("不正解。地震の あとは、エレベーターを 使いません。");
-        expect(verdicts).toContain("正解。階段で 下ります。");
-        expect(errors).toEqual([]);
-        return;
-      }
       if (p.panel.id !== "anpi") throw new Error(`知らない 画面: ${p.panel.id}`);
       // 安否の 返事は 自分で 書く（選択式に しない）。1回目は いる 所が 無い 文
       seen.add("anpi");

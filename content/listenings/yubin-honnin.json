@@ -1,0 +1,223 @@
+{
+  "$comment": "本人限定受取の 窓口の 人の 話（docs/design/08_ランチと飲み会.md §5-7）。窓口で する こと（到着通知書・本人確認の 書類・コピーは 本人が いいと 言った ときだけ・サイン）は docs/research/日本の生活.md で 確かめた。",
+  "id": "yubin-honnin",
+  "title": "郵便局の 受け取りの 窓口",
+  "focus": "窓口の 人は、何を してほしいと 言って いますか。",
+  "place": {
+    "stage": "yubin",
+    "week": 12,
+    "kind": "setsumei"
+  },
+  "participants": [
+    {
+      "id": "clerk",
+      "name": "窓口の 人",
+      "voice": "Kore"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "clerk",
+      "text": "こんにちは。届いた 紙を 見せて ください。"
+    },
+    {
+      "speaker": "clerk",
+      "text": "お名前を 言って ください。"
+    },
+    {
+      "speaker": "clerk",
+      "text": "次に、本人確認の 物を 見せて ください。"
+    },
+    {
+      "speaker": "clerk",
+      "text": "カードを コピーしても いいですか。"
+    },
+    {
+      "speaker": "clerk",
+      "text": "最後に、ここに サインを お願いします。"
+    }
+  ],
+  "keywords": [
+    "こんにちは",
+    "届いた",
+    "紙",
+    "見せて",
+    "お名前",
+    "言って",
+    "次に",
+    "本人確認",
+    "物",
+    "カード",
+    "コピー",
+    "しても",
+    "いい",
+    "最後に",
+    "ここに",
+    "サイン",
+    "お願いします"
+  ],
+  "preOpen": ["です", "ます", "ください", "ですか"],
+  "sounds": [],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "本人確認",
+      "en": "identity check"
+    },
+    {
+      "word": "最後に",
+      "en": "finally"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "本人確認",
+        "en": "identity check"
+      },
+      {
+        "word": "最後に",
+        "en": "finally"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "紙を すてる",
+              "icons": ["📄", "🗑️"]
+            },
+            {
+              "id": "a",
+              "label": "紙を 見せる",
+              "icons": ["📄", "👀"]
+            },
+            {
+              "id": "c",
+              "label": "紙を 買う",
+              "icons": ["📄", "💴"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "a",
+              "label": "名前を 言う",
+              "icons": ["🗣️", "👤"]
+            },
+            {
+              "id": "b",
+              "label": "電話番号を 言う",
+              "icons": ["🗣️", "☎️"]
+            },
+            {
+              "id": "c",
+              "label": "住所を 言う",
+              "icons": ["🗣️", "🏠"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "お金を 見せる",
+              "icons": ["💴", "👀"]
+            },
+            {
+              "id": "c",
+              "label": "スマホを 見せる",
+              "icons": ["📱", "👀"]
+            },
+            {
+              "id": "a",
+              "label": "自分の カードを 見せる",
+              "icons": ["🪪", "👀"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "カードを 買うか 聞く",
+              "icons": ["🪪", "💴", "❓"]
+            },
+            {
+              "id": "a",
+              "label": "カードを コピーして いいか 聞く",
+              "icons": ["🪪", "📄", "❓"]
+            },
+            {
+              "id": "c",
+              "label": "カードを すてるか 聞く",
+              "icons": ["🪪", "🗑️", "❓"]
+            }
+          ],
+          "answer": "a"
+        },
+        "action": {
+          "question": "「コピーしても いいですか」と 聞かれました。どう しますか。",
+          "options": [
+            {
+              "text": "何も 言いません"
+            },
+            {
+              "text": "「はい」か「いいえ」で 答えます",
+              "correct": true
+            },
+            {
+              "text": "カードを しまって 帰ります"
+            }
+          ],
+          "ok": "正解！ いいか どうかは、自分で 決めて 答えます。",
+          "ng": "不正解。聞かれたら、いいか どうか 答えます。"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "a",
+              "label": "名前を 書く",
+              "icons": ["✍️", "📄"]
+            },
+            {
+              "id": "b",
+              "label": "名前を 消す",
+              "icons": ["🧽", "📄"]
+            },
+            {
+              "id": "c",
+              "label": "名前を 読む",
+              "icons": ["👀", "📄"]
+            }
+          ],
+          "answer": "a"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "listen-honnin",
+    "title": "受け取りの 窓口",
+    "text": "届いた 紙 → 名前 → 本人確認の 物 → サイン"
+  }
+}

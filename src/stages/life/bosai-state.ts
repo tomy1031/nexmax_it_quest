@@ -65,6 +65,8 @@ export const BOSAI_DONE_AT: Record<string, readonly string[]> = {
   "s02-ato": ["eew", "fallen"],
   "s03-kanban": [],
   "s04-anpi": [],
+  // 家での そなえ（自分の 部屋。様子は sonae-state.ts）
+  "s05-ie": [],
 };
 
 /** ゆれの 大きさ（メートル）。3D を 軽く して いる 人・動きを へらす 設定の 人は 0（ゆれなしで 進む）。 */

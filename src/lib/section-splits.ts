@@ -22,3 +22,21 @@ export function withSplitSections(
   const missing = split.added.filter((id) => !done.includes(id));
   return missing.length > 0 ? [...done, ...missing] : done;
 }
+
+/**
+ * ステージの 最後の 後ろに あとから 足した 場面。足す 前に 終えた 人の 記録には 印が 無い。
+ * 先生の 画面の「クリア」は これを 除いて 数える（足した 日に、終えた 人が「まだ」に もどらない ように）。
+ * 学生ごとの 表の ます目では、遊んで いない 場面は「まだ」の まま 見える。
+ */
+export const ADDED_LATER: Readonly<Record<string, readonly string[]>> = {
+  // 家での そなえ（2026-12-23。docs/design/08_ランチと飲み会.md §5-6）
+  bosai: ["s05-ie"],
+  // 本人限定受取・置き配（2026-12-23。§5-7）
+  yubin: ["s05-honnin", "s06-okihai"],
+};
+
+/** クリアを 数える ときの 場面（あとから 足した 物を 除く）。 */
+export function clearSections(stageId: string, ids: readonly string[]): string[] {
+  const later = ADDED_LATER[stageId] ?? [];
+  return ids.filter((id) => !later.includes(id));
+}

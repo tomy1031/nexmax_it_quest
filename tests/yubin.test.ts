@@ -3,6 +3,7 @@ import yubinJson from "@content/stages/yubin.json";
 import talksJson from "@content/talks.json";
 import uiJson from "@content/ui.json";
 import type { StageFile, Talk } from "@/content/schema";
+import { judgeRenrakuRule, tellItem } from "@/lib/renraku";
 import { repeatOk } from "@/lib/voice-check";
 import {
   checkRedeliver,
@@ -14,7 +15,20 @@ import {
   TRACKING_DIGITS,
 } from "@/lib/yubin";
 import { ROOMS, MY_ROOM } from "@/stages/life/yubin-parts";
-import { applyYubinFx, initialYubin, YUBIN_DONE_AT, YUBIN_FX } from "@/stages/life/yubin-state";
+import {
+  applyHonninFx,
+  applyOkihaiFx,
+  applyYubinFx,
+  BOX_NO,
+  BOX_PIN,
+  initialHonnin,
+  initialOkihai,
+  initialPad,
+  initialYubin,
+  pressPad,
+  YUBIN_DONE_AT,
+  YUBIN_FX,
+} from "@/stages/life/yubin-state";
 
 type Beat = { t: string; id?: string; event?: string; else?: Record<string, unknown> };
 const stage = yubinJson as unknown as StageFile;
@@ -103,6 +117,11 @@ describe("不在票と 再配達（docs/design/08_ランチと飲み会.md §5-7
   it("復習で とちゅうから 始める ときの 見た目は、同じ 場面（郵便受け）の 前までの fx と 同じ", () => {
     for (const [i, sec] of stage.sections.entries()) {
       if (i === 0 || sec.scene !== "yubin") continue;
+      if (sec.id === "s06-okihai") {
+        // 別の 週の 夜。郵便受けは しまって いる
+        expect(YUBIN_DONE_AT[sec.id]).toEqual([]);
+        continue;
+      }
       const before = stage.sections
         .slice(0, i)
         .flatMap((s) => s.beats as unknown as Beat[])
@@ -132,5 +151,80 @@ describe("不在票と 再配達（docs/design/08_ランチと飲み会.md §5-7
     const intercom = talks.find((x) => x.id === "yubin-intercom")!.write!;
     expect(repeatOk("はい", intercom.check, intercom.need)).toBe(false);
     expect(repeatOk("すぐ 行きます", intercom.check, intercom.need)).toBe(true);
+  });
+});
+
+const fxOf = (id: string) =>
+  (stage.sections.find((s) => s.id === id)!.beats as unknown as Beat[])
+    .filter((b) => b.t === "fx")
+    .map((b) => b.id!);
+const waitOf = (id: string, event: string) =>
+  (stage.sections.find((s) => s.id === id)!.beats as unknown as Beat[]).find(
+    (b) => b.t === "wait" && b.event === event,
+  )!;
+
+describe("本人限定受取と 置き配（§5-7）", () => {
+  it("窓口: 正しい 窓口・正しい カードだけ 進み、ほかは 全部 不正解の 言葉が ある", () => {
+    expect(Object.keys(waitOf("s05-honnin", "click:madoguchi-2").else!)).toEqual([
+      "click:madoguchi-1",
+      "click:madoguchi-3",
+    ]);
+    expect(Object.keys(waitOf("s05-honnin", "click:card-zairyu").else!)).toEqual([
+      "click:card-cash",
+      "click:card-teiki",
+    ]);
+    expect(fxOf("s05-honnin").reduce(applyHonninFx, initialHonnin())).toEqual({
+      paper: false,
+      cards: "none",
+      envelope: true,
+    });
+  });
+
+  it("置き配: 最後は とびらが 開いて 荷物を 取る。不在票の 見た目は 変えない", () => {
+    expect(fxOf("s06-okihai").reduce(applyOkihaiFx, initialOkihai())).toMatchObject({
+      phone: false,
+      paper: false,
+      door: "open",
+      taken: true,
+    });
+    expect(fxOf("s06-okihai").reduce(applyYubinFx, initialYubin())).toEqual(initialYubin());
+    expect(Object.keys(waitOf("s06-okihai", "click:oki-box").else!)).toHaveLength(3);
+  });
+
+  it("宅配ボックス: ボックス番号 → 暗証番号の 順。まちがいは どちらか 分かる", () => {
+    const type = (keys: string) => {
+      let pad = initialPad();
+      const events: string[] = [];
+      for (const k of keys.split(" ")) {
+        const r = pressPad(pad, k);
+        pad = r.pad;
+        if (r.event) events.push(r.event);
+      }
+      return { pad, events };
+    };
+    const pin = BOX_PIN.split("").join(" ");
+    expect(type(`${BOX_NO} ok ${pin} ok`).events).toEqual(["box-ok"]);
+    expect(type("5 ok").events).toEqual(["box-ng-no"]);
+    expect(type(`${BOX_NO} ok 1 2 3 4 ok ${pin} ok`).events).toEqual(["box-ng-pin", "box-ok"]);
+    // 消す: 打った 数字 → もう 一度で ボックス番号から
+    expect(type(`${BOX_NO} ok 1 clear`).pad).toEqual({ step: "pin", input: "" });
+    expect(type(`${BOX_NO} ok clear`).pad).toEqual(initialPad());
+    // 空の まま OK・けたを こえる 数字は 何も 起きない
+    expect(type("ok").events).toEqual([]);
+    expect(type("1 2").pad.input).toBe("1");
+    // 台本は 2つの まちがいに 答える
+    expect(Object.keys(waitOf("s06-okihai", "box-ok").else!)).toEqual(["box-ng-no", "box-ng-pin"]);
+  });
+
+  it("配達の 人への メモ: いっぱいの ときの 考えは 自分で 決めて よい。お願いの 形が 要る", () => {
+    const { fields, model } = tellItem("yubin-okihai").tell;
+    const ok = (riyu: string, doko: string, ippai: string) =>
+      judgeRenrakuRule({ riyu, doko, ippai }, fields).passed;
+    expect(ok(model[0]!, model[1]!, model[2]!)).toBe(true);
+    const box = "宅配ボックスに 入れて ください。";
+    expect(ok("昼は るすです。", box, "いっぱいの ときは、再配達を たのみます。")).toBe(true);
+    expect(ok("昼は 会社です。", box, "いっぱいの ときは、電話を お願いします。")).toBe(true);
+    expect(ok("昼は 会社です。", "宅配ボックスです。", model[2]!)).toBe(false);
+    expect(ok("はい", "はい", "はい")).toBe(false);
   });
 });
