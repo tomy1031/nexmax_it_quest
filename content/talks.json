@@ -4185,6 +4185,117 @@
         "need": 1,
         "retry": "「EMS」「航空便」「船便」から えらんで 書きましょう。"
       }
+    },
+    {
+      "id": "shucho-aisatsu",
+      "partner": "morimoto",
+      "voice": "Kore",
+      "either": true,
+      "persona": "You are Ms. Morimoto, a kind person from a client company in Tokyo. You meet %nickname%, a new programmer from the IT company Next Make (ネクストメイク), at Tokyo Station for the first time. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When %nickname% answers, react in one very short kind sentence. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "はじめまして。お名前を お願いします。",
+          "hint": "「はじめまして。ネクストメイクの %nickname%です。」",
+          "moreHints": ["「ネクストメイクの %nickname%と 申します。」"],
+          "check": [
+            ["ネクストメイク", "ねくすとめいく", "NextMake", "会社", "かいしゃ"],
+            ["です", "申します", "もうします", "といいます", "と いいます"]
+          ],
+          "need": 2,
+          "retry": "会社の 名前と 自分の 名前を 言いましょう。「ネクストメイクの 〜です。」"
+        },
+        {
+          "kind": "answer",
+          "ask": "新幹線は どうでしたか。",
+          "hint": "「富士山が 見えました。」",
+          "moreHints": ["「とても 速かったです。」"],
+          "check": [
+            [
+              "富士山",
+              "ふじさん",
+              "速い",
+              "速かった",
+              "はや",
+              "きれい",
+              "楽し",
+              "たのし",
+              "よかった",
+              "良かった",
+              "見え",
+              "みえ",
+              "すごい",
+              "静か",
+              "しずか"
+            ]
+          ],
+          "need": 1,
+          "retry": "思った ことを 言いましょう。「〜かったです。」「〜が 見えました。」"
+        }
+      ],
+      "closing": "そうですか。よかったです。",
+      "write": {
+        "step": 0,
+        "ask": "はじめまして。お名前を お願いします。",
+        "hint": "「はじめまして。ネクストメイクの %nickname%です。」",
+        "check": [
+          ["ネクストメイク", "ねくすとめいく", "NextMake", "会社", "かいしゃ"],
+          ["です", "申します", "もうします", "といいます", "と いいます"]
+        ],
+        "need": 2,
+        "retry": "会社の 名前と 自分の 名前を 書きましょう。「ネクストメイクの 〜です。」"
+      }
+    },
+    {
+      "id": "shucho-miyage",
+      "partner": "risa",
+      "voice": "Aoede",
+      "either": true,
+      "persona": "You are Risa, a friendly saleswoman at the Japanese IT company Next Make (ネクストメイク). %nickname% came back from a business trip to Tokyo and hands you a small box of sweets. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When %nickname% answers, react in one very short glad sentence. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "これは 何ですか。",
+          "hint": "「東京の おみやげです。どうぞ。」",
+          "moreHints": ["「お菓子です。みなさんで 食べて ください。」"],
+          "check": [
+            [
+              "どうぞ",
+              "お土産",
+              "おみやげ",
+              "みやげ",
+              "お菓子",
+              "おかし",
+              "食べて",
+              "たべて",
+              "ください"
+            ]
+          ],
+          "need": 1,
+          "retry": "「〜の おみやげです。どうぞ。」と 言って みましょう。"
+        }
+      ],
+      "closing": "わあ、ありがとう ございます！",
+      "write": {
+        "step": 0,
+        "ask": "おみやげを わたす ときの 一言を 書きましょう。",
+        "hint": "「東京の おみやげです。どうぞ。」",
+        "check": [
+          [
+            "どうぞ",
+            "お土産",
+            "おみやげ",
+            "みやげ",
+            "お菓子",
+            "おかし",
+            "食べて",
+            "たべて",
+            "ください"
+          ]
+        ],
+        "need": 1,
+        "retry": "「〜の おみやげです。どうぞ。」と 書いて みましょう。"
+      }
     }
   ]
 }

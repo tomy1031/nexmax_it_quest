@@ -666,6 +666,24 @@
       "en": "In a strong wind, poles, pots and bins can fly away and hit people or windows. Osaka City also asks people to bring them inside before a typhoon.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "shucho-nimai",
+      "title": "なぜ 切符が 2枚ですか？",
+      "text": "乗車券は、行く 所までの 切符です。特急券は、速い 電車に 乗る ための 切符です。",
+      "more": "2枚を 重ねて 改札に 入れます。出て きたら、2枚とも 取ります。",
+      "en": "The basic fare ticket (jousha-ken) covers the distance. The express ticket (tokkyuu-ken) is for using the fast train, and shows your car and seat. Put both in the gate together, and take both when they come out. Smart EX users can tap an IC card instead.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "shucho-fuji",
+      "title": "なぜ E席が 人気ですか？",
+      "text": "東京と 大阪の 間で、E席の 窓から 富士山が 見えるからです。",
+      "more": "行きも 帰りも E席の 方です。冬の 天気が いい 日は、よく 見えます。",
+      "en": "On the Tokaido Shinkansen, Mt. Fuji is on the E-seat side in both directions. It is visible only when the weather is clear, most often in winter.",
+      "image": "/img/nexmax/cheer.webp",
+      "pose": "cheer"
     }
   ]
 }

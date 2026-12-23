@@ -4384,6 +4384,22 @@
     "taifu.certBody": "あなたは 台風の ニュースを 聞いて 部屋を 準備し、電車の お知らせを 読んで、先輩に 聞いて、チームに 理由を 書いて 知らせる ことが できました。",
     "taifu.tv.title": "台風の ニュース",
     "taifu.tv.osaka": "大阪",
-    "taifu.tv.day": "火曜日の 朝"
+    "taifu.tv.day": "火曜日の 朝",
+    "select.shucho": "生活：東京へ 出張",
+    "select.tabShucho": "東京へ 出張",
+    "shucho.locked": "仕事の ステージ「要件定義」を クリアすると 遊べます。",
+    "shucho.stop1": "新幹線を えらぶ",
+    "shucho.stop2": "切符を 読む",
+    "shucho.stop3": "おみやげを 配る",
+    "shucho.certStage": "日本の 生活 東京へ 出張",
+    "shucho.certBody": "あなたは 時間から 新幹線を えらび、2枚の 切符で 改札を 通り、自分の 席を 見つけて、お客さまに あいさつし、おみやげを 配る ことが できました。",
+    "shucho.kaisatsu": "新幹線 改札",
+    "shucho.noriba": "のりば",
+    "shucho.eki.osaka": "新大阪",
+    "shucho.eki.tokyo": "東京",
+    "shucho.gosha": "号車",
+    "shucho.deck": "デッキ",
+    "shucho.de": "D・E",
+    "shucho.abc": "A・B・C"
   }
 }

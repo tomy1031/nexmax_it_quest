@@ -49,6 +49,7 @@ import card from "@content/stages/card.json";
 import kisha from "@content/stages/kisha.json";
 import bosai from "@content/stages/bosai.json";
 import taifu from "@content/stages/taifu.json";
+import shucho from "@content/stages/shucho.json";
 import yubin from "@content/stages/yubin.json";
 import ems from "@content/stages/ems.json";
 import kyuryo from "@content/stages/kyuryo.json";
@@ -157,6 +158,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   ems: "mail",
   bosai: "smartphone",
   taifu: "ooame",
+  shucho: "kaban",
   security: "pin",
   security2: "chat",
   irai: "menu",
@@ -430,6 +432,7 @@ function StageSelectView() {
   const kyotoOpen = isOpen("kyoto");
   const bosaiOpen = isOpen("bosai");
   const taifuOpen = isOpen("taifu");
+  const shuchoOpen = isOpen("shucho");
   const yubinOpen = isOpen("yubin");
   const emsOpen = isOpen("ems");
   const kyuryoOpen = isOpen("kyuryo");
@@ -2551,6 +2554,25 @@ function StageSelectView() {
 
                   {/* 地震と 台風の そなえ（docs/design/08_ランチと飲み会.md §5-6） */}
                   {/* 台風が 来る（docs/design/25_生活のステージ2.md §4） */}
+                  {/* 東京へ 出張（docs/design/25_生活のステージ2.md §4） */}
+                  {tab === "shucho" && (
+                    <StageTicketCard
+                      stageNo="shucho"
+                      badgeKey="select.shucho"
+                      stageId="shucho"
+                      stage={shucho}
+                      stops={SHUCHO_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#dbe5f5_0%,#f7f9fc_55%,#cfe3f1_100%)]"
+                      badgeBg="bg-[#1d3a6b]"
+                      unlocked={shuchoOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/shucho?from=${section}` : "/stage/shucho")
+                      }
+                    />
+                  )}
+
                   {tab === "taifu" && (
                     <StageTicketCard
                       stageNo="taifu"
@@ -3062,6 +3084,11 @@ const TAIFU_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "ooame", key: "taifu.stop1" },
   { img: "memo", key: "taifu.stop2" },
   { img: "speak", key: "taifu.stop3" },
+];
+const SHUCHO_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "kaban", key: "shucho.stop1" },
+  { img: "memo", key: "shucho.stop2" },
+  { img: "speak", key: "shucho.stop3" },
 ];
 const YUBIN_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "mail", key: "yubin.stop1" },

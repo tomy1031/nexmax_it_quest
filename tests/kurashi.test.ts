@@ -3,7 +3,9 @@ import kurashiJson from "@content/kurashi.json";
 import talksJson from "@content/talks.json";
 import emsKiku from "@content/listenings/ems-madoguchi.json";
 import taifuKiku from "@content/listenings/taifu-news.json";
+import shuchoKiku from "@content/listenings/shucho-hoso.json";
 import ems from "@content/stages/ems.json";
+import shucho from "@content/stages/shucho.json";
 import taifu from "@content/stages/taifu.json";
 import { kurashiFile, listeningFile, stageFile, talksFile } from "@/content/schema";
 import { judgeField, judgeSeat, KURASHI, type SeatStep } from "@/lib/kurashi";
@@ -17,8 +19,8 @@ import {
 import { judgeMarineWrite, judgeSort, sortModel } from "@/lib/marine";
 
 /** 生活の ステージの 後半（国際郵便・台風・出張・年末調整。docs/design/25_生活のステージ2.md §4）。 */
-const KIKU = [emsKiku, taifuKiku].map((x) => listeningFile.parse(x));
-const STAGES = [ems, taifu].map((x) => stageFile.parse(x));
+const KIKU = [emsKiku, taifuKiku, shuchoKiku].map((x) => listeningFile.parse(x));
+const STAGES = [ems, taifu, shucho].map((x) => stageFile.parse(x));
 const talks = talksFile.parse(talksJson).talks;
 
 describe("content/kurashi.json", () => {
@@ -52,7 +54,8 @@ describe("content/kurashi.json", () => {
     }
   });
   it("使って いない 資料が 無い", () => {
-    const used = new Set(steps.map(([, s]) => s.doc));
+    // 3D の 中だけで 読む 資料（駅の 案内の 板）
+    const used = new Set([...steps.map(([, s]) => s.doc), "shucho-hassha"]);
     expect(KURASHI.docs.map((d) => d.id).filter((id) => !used.has(id))).toEqual([]);
   });
 });
@@ -109,7 +112,8 @@ describe.each(STAGES.map((s) => [s.id, s] as const))("台本 %s", (_, stage) => 
     expect(panels.filter((p) => p.id === "listening-lines")).toHaveLength(1);
     expect(panels.some((p) => p.id === "talk" || p.id === "nmchat")).toBe(true);
     expect(panels.at(-1)?.id).toBe("certificate");
-    expect(stage.sections.length).toBeLessThanOrEqual(4);
+    expect(stage.chapters!.length).toBeLessThanOrEqual(4);
+    expect(stage.sections.length).toBeLessThanOrEqual(6);
   });
   it("話す 練習には、キーの 無い 人の 書く 形が ある", () => {
     for (const b of beats)
@@ -125,6 +129,9 @@ describe("聞く 練習: ひらがなで 打っても 絵へ 進める", () => {
     ["ems-madoguchi", 5, "はやい やすい どちら"],
     ["taifu-news", 1, "つよい たいふう ちかづいて います"],
     ["taifu-news", 4, "そと もの へや いれて"],
+    ["shucho-hoso", 0, "でんしゃ のぞみ とうきょうゆき"],
+    ["shucho-hoso", 2, "じゆうせき いちごうしゃ にごうしゃ"],
+    ["shucho-hoso", 5, "とうきょう 11じ57ふん つきます"],
   ] as const)("%s %#", (id, i, heard) => {
     const file = KIKU.find((f) => f.id === id)!;
     expect(linePercent(submitHeard(startLine(file, i), heard).state)).toBeGreaterThan(50);

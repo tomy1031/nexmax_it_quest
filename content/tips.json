@@ -1322,6 +1322,24 @@
       "en": "\"Keikaku unkyu\" means the railway company decides in advance to stop trains, and announces it early (for example about two days before as a possibility, and about one day before with details). After the storm, the tracks must be checked first, so trains do not restart at once. (Checked December 2026)",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "shucho-nana",
+      "title": "7号車は 仕事の 車両",
+      "text": "東海道新幹線の 7号車は、席で 電話や ネットの 会議が できます。",
+      "more": "ほかの 車両では、まわりの 人の ことを 考えて、デッキへ 出ると いいです。",
+      "en": "Car 7 of the Tokaido Shinkansen is the \"S Work\" car, where you may take calls and join online meetings at your seat. In other cars, it is considerate to step out to the deck. (Checked December 2026)",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "shucho-kobukuro",
+      "title": "1つずつの ふくろの お菓子",
+      "text": "会社の おみやげは、1つずつ ふくろに 入って いる お菓子が 便利です。",
+      "more": "人の 数を 数えて 買います。休みの 人の 机にも 置けます。",
+      "en": "For an office souvenir, individually wrapped sweets are handy: count the people first, and you can also leave one on the desk of someone who is away. It is a kind gesture, not a rule.",
+      "image": "/img/nexmax/cheer.webp",
+      "pose": "cheer"
     }
   ]
 }

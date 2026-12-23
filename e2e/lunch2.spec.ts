@@ -389,6 +389,7 @@ async function checkTownGrows(page: Page) {
       "ems",
       "bosai",
       "taifu",
+      "shucho",
       "kyuryo",
       "kintai",
       "horenso",

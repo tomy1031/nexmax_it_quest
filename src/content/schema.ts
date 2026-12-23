@@ -127,6 +127,10 @@ export const sceneId = z.enum([
   "yubinkyoku",
   /** 自分の 部屋の ベランダ（台風の 準備。docs/design/25 §4）。 */
   "veranda",
+  /** 新幹線の 改札・ホーム・車内（東京へ 出張。docs/design/25 §4）。 */
+  "shin-kaisatsu",
+  "shin-home",
+  "shin-shanai",
   /** 帰りの 電車（飲み会の あと。ステージ1の 駅と 電車を 夜に して 使い回す）。 */
   "awaza-night",
   "train-chuo-night",
