@@ -42,6 +42,7 @@
         { "t": "clear-objective" },
         { "t": "focus", "target": "clock" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "17時30分。定時です。" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "仕事が 終わる 時間です。" },
         { "t": "unfocus" },
         {
           "t": "say",
@@ -195,7 +196,7 @@
         { "t": "focus", "target": "goodbye" },
         {
           "t": "choice",
-          "prompt": "先に 帰ります。みんなは まだ 仕事を して います。何と 言いますか。",
+          "prompt": "先に 帰ります。みんなは まだ 仕事を して います。いちばん ていねいな あいさつは どれですか。",
           "options": [
             {
               "text": "さようなら。",
@@ -213,7 +214,7 @@
                 {
                   "t": "verdict",
                   "ok": false,
-                  "text": "不正解です。それは、残る 人が 言う あいさつです。"
+                  "text": "不正解です。帰る 人が 言う ことも あります。もっと ていねいな 言い方を 選びましょう。"
                 }
               ]
             },

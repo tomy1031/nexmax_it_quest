@@ -141,6 +141,9 @@ async function talkVoice(page: Page, mode: string) {
       await page.waitForTimeout(900);
     }
   }
+  // 山本社長は 会話の 中で 名乗る（すぐ あとの 同じ セリフは 出さない）
+  if (mode === "toritsugi-nanori")
+    await expect(page.getByTestId("talk-partner")).toContainText(/Aobaの\s*山/);
   await page.screenshot({ path: `${SHOTS}/toritsugi-voice-talk-${mode}.png` });
   await page.getByTestId("talk-next").click();
 }
@@ -269,7 +272,7 @@ async function runStage(page: Page, voice: boolean) {
       }
       // 電話（ことばの 札）・保留中・空いた 席・もどった ヘンディさん・折り返しの 電話を 写真に 残す
       for (const [mark, name] of [
-        ["Aobaの 山本です", "phone"],
+        ["いつも お世話に なって おります", "phone"],
         ["保留中です", "hold"],
         ["まだ もどって", "empty-seat"],
         ["もどりました", "back"],

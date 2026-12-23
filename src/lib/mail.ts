@@ -84,7 +84,7 @@ export function judgeMailFieldWhy(
 }
 
 /** あとに お礼・おわびが 続く「どうも」は ていねいな 言い方（くだけた 言葉に 数えない）。 */
-const DOUMO_POLITE = /どうも(?=ありがとう|申し訳|すみません|お世話|恐れ入)/g;
+export const DOUMO_POLITE = /どうも[、,]?(?=ありがとう|申し訳|すみません|お世話|恐れ入)/g;
 
 /** くだけた 言葉を さがす（最初に 見つかった もの）。 */
 export function findCasual(texts: MailTexts, casual: readonly string[]): string | null {

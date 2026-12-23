@@ -83,7 +83,9 @@ export function boardSummary(
 export function judgeReason(text: string, cardId?: string | null): boolean {
   const s = text.replace(/\s/g, "");
   if ([...s].length < 6) return false;
-  if (!/から|ので|ため|ないと/.test(s)) return false;
+  // 「8月から 働きます」の「から」は、理由では ない
+  const why = !cardId ? s : s.replace(/[0-9０-９一二三四五六七八九十]+(?:月|日|時)から/g, "");
+  if (!/から|ので|ため|ないと/.test(why)) return false;
   const { words, not } = SEIRI.board.reason;
   if (cardId && not?.some((w) => s.includes(w))) return false;
   const mine = cardId ? words?.[cardId] : undefined;

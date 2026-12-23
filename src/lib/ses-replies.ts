@@ -181,7 +181,12 @@ export function judgeSesReply(
     return false;
   if (id === "neon-kaeri") return arrival(text) === "ok";
   // 「どこも 読みません」は、質問では ない
-  if (id === "shiryo-kiku" && /(?:読み|よみ)ません$|(?:読ま|よま)ない$/.test(normalizeJa(text)))
+  if (
+    id === "shiryo-kiku" &&
+    /(?:読み|よみ|読んで(?:は)?い|よんで(?:は)?い|見|み)ません$|(?:読ま|よま)ない$/.test(
+      normalizeJa(text),
+    )
+  )
     return false;
   return undefined;
 }

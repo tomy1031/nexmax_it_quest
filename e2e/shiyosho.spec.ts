@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { passWordPreview, tapMic } from "./helpers";
+import { STEP_TIMEOUT, passWordPreview, tapMic } from "./helpers";
 
 /**
  * SES「仕様書の とおりに 作る」（docs/design/19_案件の構成.md §9・§10）を 最初から 最後まで 通す。
@@ -39,7 +39,7 @@ const quest = (page: Page, fn: string, arg?: string) =>
 
 async function setup(page: Page, voice: boolean, from?: string) {
   // 部屋を 最初に 描く 間（CI の 遅い 描画）は、押す 操作が 20秒を こえて 待つ ことが ある
-  page.setDefaultTimeout(60_000);
+  page.setDefaultTimeout(STEP_TIMEOUT);
   await page.addInitScript(() => {
     window.__fakeProgress = { rows: [] } as never;
   });
