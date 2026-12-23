@@ -1038,6 +1038,17 @@ async function main() {
       ["34_16_shucho_hoso", "/stage/shucho?fast=1", "listening-lines", "shucho-hoso"],
       ["34_17_taifu_news", "/stage/taifu?fast=1", "listening-lines", "taifu-news"],
       ["34_18_taifu_zaitaku", "/stage/taifu?fast=1", "tsutaeru", "taifu-zaitaku"],
+      // 買い物と 印鑑（docs/design/27_買い物と印鑑.md）
+      ["34_19_hyakkin_hoso", "/stage/hyakkin?fast=1", "listening-lines", "hyakkin-hoso"],
+      ["34_20_hyakkin_ask", "/stage/hyakkin?fast=1", "talk", "hyakkin-ask"],
+      ["34_21_hyakkin_regi", "/stage/hyakkin?fast=1", "seikatsu", "hyakkin:regi"],
+      ["34_22_hyakkin_tomo", "/stage/hyakkin?fast=1", "talk", "hyakkin-tomo"],
+      ["34_23_hanko_chumon", "/stage/hanko?fast=1", "inkan", "chumon"],
+      ["34_24_hanko_setsumei", "/stage/hanko?fast=1", "listening-lines", "hanko-setsumei"],
+      ["34_25_hanko_kakunin", "/stage/hanko?fast=1", "inkan", "kakunin"],
+      ["34_26_hanko_osu", "/stage/hanko?fast=1", "inkan", "osu"],
+      ["34_27_yubin_inkan", "/stage/hanko?fast=1", "inkan", "yubin"],
+
       // ページを 見せる（docs/design/26_ページを見せる.md）: AIに 伝える・見せながら 聞く・見くらべる
       ["35_01_miseru_tsutaeru", "/stage/aoba-miseru?fast=1", "miseru", "tsutaeru"],
       ["35_02_miseru_miseru", "/stage/aoba-miseru?fast=1&from=s02-miseru", "miseru", "miseru"],

@@ -15,6 +15,8 @@ import shogaiJson from "@content/stages/shogai.json";
 import nippoJson from "@content/stages/nippo.json";
 import yakushoJson from "@content/stages/yakusho.json";
 import ginkoJson from "@content/stages/ginko.json";
+import hyakkinJson from "@content/stages/hyakkin.json";
+import hankoJson from "@content/stages/hanko.json";
 import gomiJson from "@content/stages/gomi.json";
 import kobeJson from "@content/stages/kobe.json";
 import kyotoJson from "@content/stages/kyoto.json";
@@ -111,6 +113,8 @@ const FILES: Record<string, unknown> = {
   byoin: byoinJson,
   yakusho: yakushoJson,
   ginko: ginkoJson,
+  hyakkin: hyakkinJson,
+  hanko: hankoJson,
   gomi: gomiJson,
   kyoto: kyotoJson,
   nara: naraJson,

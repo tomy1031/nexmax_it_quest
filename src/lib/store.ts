@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import type { InkanSpec } from "@/lib/inkan";
 import { isOptionalStageExperience } from "@/lib/stage-experiences";
 import type { StageStars } from "@/lib/stage-stars";
 import { currentPlace } from "@/lib/word-places";
@@ -354,6 +355,12 @@ interface PersistedState {
   cheered?: string[];
   /** 遊んで いる とちゅうの ステージの 成績（星を 決める。src/lib/stage-stars.ts）。 */
   stageScores?: Record<string, { score: number; total: number }>;
+  /** はんこの 店で 注文した 印鑑（受け取る 前）。docs/design/27_買い物と印鑑.md。「最初から」でも 消さない。 */
+  inkanOrder?: InkanSpec;
+  /** 受け取った 自分の 印鑑（修了証・郵便の 受け取りで 使う）。「最初から」でも 消さない。 */
+  inkan?: InkanSpec;
+  /** 印鑑を 押した 修了証（ステージの id → 押した ときの 印鑑）。 */
+  certInkan?: Record<string, InkanSpec>;
 }
 
 interface GameState extends PersistedState {
@@ -367,6 +374,10 @@ interface GameState extends PersistedState {
   finishSection: (stageId: string, sectionId: string) => void;
   /** 章の おわりの 報告に 合格した。3文で 合格した 記録は、1文の 記録で 上書きしない。 */
   setWrapReport: (id: string, mode: WrapReport["mode"], text: string) => void;
+  setInkanOrder: (spec: InkanSpec) => void;
+  setInkan: (spec: InkanSpec) => void;
+  /** 修了証に 自分の 印鑑を 押す（まだ 持って いなければ 何も しない）。 */
+  stampCert: (stageId: string) => void;
   /** 最初の場面から始めるとき、前に遊んだときの 持ち物・残高・定期券の日・報告を消す。 */
   resetRun: () => void;
   give: (item: string) => void;
@@ -593,6 +604,10 @@ export const useGame = create<GameState>()(
             },
           };
         }),
+      setInkanOrder: (inkanOrder) => set({ inkanOrder }),
+      setInkan: (inkan) => set({ inkan }),
+      stampCert: (stageId) =>
+        set((s) => (s.inkan ? { certInkan: { ...s.certInkan, [stageId]: s.inkan } } : s)),
       resetRun: () =>
         set({
           inventory: [],
@@ -638,6 +653,9 @@ export const useGame = create<GameState>()(
         wrapReports: s.wrapReports,
         cheered: s.cheered,
         stageScores: s.stageScores,
+        inkanOrder: s.inkanOrder,
+        inkan: s.inkan,
+        certInkan: s.certInkan,
       }),
     },
   ),

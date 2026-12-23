@@ -40,6 +40,7 @@ import { FoodBook } from "@/ui/hud/FoodMenu";
 import { SettingsScreen } from "@/app/SettingsScreen";
 import { IcocaPassImage } from "@/ui/IcocaPassImage";
 import { Certificate } from "@/ui/Certificate";
+import { InkanMark } from "@/ui/InkanMark";
 
 type View =
   | "list"
@@ -510,6 +511,8 @@ const CERT_SHELF: readonly { id: string; label: UiKey }[] = [
   { id: "byoin", label: "byoin.certStage" },
   { id: "yakusho", label: "yakusho.certStage" },
   { id: "ginko", label: "ginko.certStage" },
+  { id: "hyakkin", label: "hyakkin.certStage" },
+  { id: "hanko", label: "hanko.certStage" },
   { id: "gomi", label: "gomi.certStage" },
   { id: "kyoto", label: "kyoto.certStage" },
   { id: "hanami", label: "hanami.certStage" },
@@ -547,6 +550,7 @@ const CERT_SHELF: readonly { id: string; label: UiKey }[] = [
  */
 export function CertShelf() {
   const stages = useGame((s) => s.stages);
+  const inkan = useGame((s) => s.inkan);
   const [open, setOpen] = useState<string | null>(null);
   if (open)
     return (
@@ -572,6 +576,18 @@ export function CertShelf() {
       <p className="text-cocoa text-sm font-bold">
         <RubyText text={t("certShelf.lead")} />
       </p>
+      {/* 自分の 印鑑（はんこの 店で 作った 人だけ。docs/design/27_買い物と印鑑.md §5） */}
+      {inkan && (
+        <div
+          className="flex items-center gap-3 rounded-xl bg-white px-3 py-2"
+          data-testid="my-inkan"
+        >
+          <InkanMark spec={inkan} size={64} />
+          <p className="text-sm font-extrabold">
+            <RubyText text={t("inkan.shelf")} />
+          </p>
+        </div>
+      )}
       {/* たなの 板（3つずつ）。クリアした ものは 金の わくの 修了証、まだの ものは「？」 */}
       <div className="grid grid-cols-2 gap-x-3 gap-y-4 border-b-8 border-[#c89a5a] pb-2 sm:grid-cols-3">
         {CERT_SHELF.map((c) => {

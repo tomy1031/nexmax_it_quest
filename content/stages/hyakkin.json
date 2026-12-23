@@ -1,0 +1,725 @@
+{
+  "id": "hyakkin",
+  "title": "日本の 生活：100円ショップ",
+  "subtitle": "休みの 日に、生活の 物を 3つ、安く 買います。",
+  "day": "04-17",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "値段"
+    },
+    {
+      "no": 2,
+      "title": "さがす"
+    },
+    {
+      "no": 3,
+      "title": "はんこの たな"
+    },
+    {
+      "no": 4,
+      "title": "レジ"
+    },
+    {
+      "no": 5,
+      "title": "カンボジアと くらべる"
+    }
+  ],
+  "words": [
+    {
+      "word": "100円ショップ",
+      "en": "100-yen shop"
+    },
+    {
+      "word": "消費税",
+      "en": "consumption tax"
+    },
+    {
+      "word": "通路",
+      "en": "aisle"
+    },
+    {
+      "word": "名字",
+      "en": "family name"
+    },
+    {
+      "word": "合計",
+      "en": "total"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-nedan",
+      "chapter": 1,
+      "title": "100円の 札を 読む",
+      "scene": "hyakkin",
+      "spawn": "door",
+      "words": ["hyakkin", "shohizei"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "own"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "今日は 休みです。買い物を します。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "ここは 100円ショップです。",
+          "pose": "hello"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "カンボジアの イオンモールにも ありますね。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "スポンジと ハンガーと 傘を 買いましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "店に 入って、大きい 札を 見よう",
+          "target": "fuda",
+          "arrow": true,
+          "hints": ["入口の 近くに、白い 札が あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:fuda"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "fuda"
+        },
+        {
+          "t": "choice",
+          "prompt": "100円の 物を 1つ 買います。レジで いくら 払いますか。",
+          "options": [
+            {
+              "text": "100円",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。消費税が 10％ あります。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "100円に 10円を 足します。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "110円",
+              "correct": true
+            },
+            {
+              "text": "200円",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。消費税は 10％です。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "100円に 10円を 足します。",
+                  "pose": "guide"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "はい。税込で 110円です。",
+          "pose": "cheer"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "店の 放送です。聞こえた ことを 打ちましょう。",
+          "pose": "listen"
+        },
+        {
+          "t": "focus",
+          "target": "listen-hyakkin-hoso"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "hyakkin-hoso"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s02-sagasu",
+      "chapter": 2,
+      "title": "3つの 物を さがす",
+      "scene": "hyakkin",
+      "spawn": "aisle",
+      "words": ["sponge", "hanger", "tsuro"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "own"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "スポンジは どこでしょう。"
+        },
+        {
+          "t": "objective",
+          "text": "店員さんに 聞こう",
+          "target": "tenin",
+          "arrow": true,
+          "hints": ["ピンクの 服の 人です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:tenin"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "tenin"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "hyakkin-ask"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "スポンジは、1番の 通路です。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "スポンジの たなへ 行こう",
+          "target": "tana-1",
+          "arrow": false,
+          "hints": ["上の 札の 番号を 見ましょう。", "店員さんは「1番」と 言いました。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:tana-1",
+          "else": {
+            "click:tana-2": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ここは 2番の 通路です。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "「1番」の 札を さがしましょう。",
+                "pose": "guide"
+              }
+            ],
+            "click:tana-3": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ここは 3番の 通路です。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "「1番」の 札を さがしましょう。",
+                "pose": "guide"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "sfx",
+          "id": "ok"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "スポンジが ありました。",
+          "pose": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "ハンガーは、洗濯の ときに 使います。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "ハンガーの たなへ 行こう",
+          "target": "tana-2",
+          "arrow": false,
+          "hints": ["上の 札の 字を 見ましょう。", "「洗濯」と 書いて ある 札です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:tana-2",
+          "else": {
+            "click:tana-1": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ここは 1番の 通路です。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "「洗濯」の 札を さがしましょう。",
+                "pose": "guide"
+              }
+            ],
+            "click:tana-3": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ここは 3番の 通路です。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "「洗濯」の 札を さがしましょう。",
+                "pose": "guide"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "sfx",
+          "id": "ok"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "次は 傘です。放送で 聞きました。"
+        },
+        {
+          "t": "objective",
+          "text": "傘の たなへ 行こう",
+          "target": "tana-3",
+          "arrow": false,
+          "hints": ["放送は「傘は、3番」と 言いました。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:tana-3",
+          "else": {
+            "click:tana-1": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ここは 1番の 通路です。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "「傘」の 札を さがしましょう。",
+                "pose": "guide"
+              }
+            ],
+            "click:tana-2": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ここは 2番の 通路です。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "「傘」の 札を さがしましょう。",
+                "pose": "guide"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "nefuda"
+        },
+        {
+          "t": "choice",
+          "prompt": "この 傘は、税抜で いくらですか。",
+          "options": [
+            {
+              "text": "100円",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。この 傘は 100円では ありません。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "赤い 数を 見ましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "300円",
+              "correct": true
+            },
+            {
+              "text": "3番",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。3番は 通路の 番号です。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "赤い 数を 見ましょう。",
+                  "pose": "guide"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "100円では ない 物も あります。",
+          "pose": "guide"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s03-hanko",
+      "chapter": 3,
+      "title": "はんこの たな",
+      "scene": "hyakkin",
+      "spawn": "hanko",
+      "words": ["myoji", "hanko"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "own"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "あれは 何でしょう。"
+        },
+        {
+          "t": "objective",
+          "text": "左の たなを 見よう",
+          "target": "hanko-tana",
+          "arrow": true,
+          "hints": ["左の かべの たなです。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:hanko-tana"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hanko-tana"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "はんこです。名前を 紙に 押します。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "日本人の 名字が ならんで います。",
+          "pose": "guide"
+        },
+        {
+          "t": "choice",
+          "prompt": "あなたの 名前の はんこは、この たなに ありますか。",
+          "options": [
+            {
+              "text": "はい、あります。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。たなは 日本の 名字だけです。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "もう一度 たなを 見ましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "いいえ、ありません。",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "店員さんに 聞こう",
+          "target": "tenin",
+          "arrow": true,
+          "hints": ["ピンクの 服の 人です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:tenin"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "tenin"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "hyakkin-hanko"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "すみません。ここには ありません。"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "はんこの 店で 作る ことが できますよ。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ありがとう ございます。行って みます。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s04-regi",
+      "chapter": 4,
+      "title": "レジで 払う",
+      "scene": "hyakkin",
+      "spawn": "regi",
+      "words": ["gokei"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "own"
+        },
+        {
+          "t": "objective",
+          "text": "レジへ 行こう",
+          "target": "cashier",
+          "arrow": true,
+          "hints": ["右の レジに 店員さんが います。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:cashier"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "cashier"
+        },
+        {
+          "t": "fx",
+          "id": "on-counter"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "いらっしゃいませ。3つですね。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "全部で いくらか、自分で 足しましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "seikatsu",
+          "mode": "hyakkin:regi"
+        },
+        {
+          "t": "fx",
+          "id": "total"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "税込で、550円です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "500円と、消費税の 50円です。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "はい、550円です。"
+        },
+        {
+          "t": "fx",
+          "id": "paid"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "ありがとう ございました。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s05-kuraberu",
+      "chapter": 5,
+      "title": "カンボジアと くらべる",
+      "scene": "hyakkin",
+      "spawn": "door",
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "own"
+        },
+        {
+          "t": "sfx",
+          "id": "vibrate"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "カンボジアの 友だちから 電話です。"
+        },
+        {
+          "t": "sfx",
+          "id": "vibrate-stop"
+        },
+        {
+          "t": "fx",
+          "id": "kuraberu"
+        },
+        {
+          "t": "focus",
+          "target": "kuraberu"
+        },
+        {
+          "t": "say",
+          "who": "phone",
+          "text": "もしもし。何を 買いましたか。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "100円ショップで、傘を 買いました。"
+        },
+        {
+          "t": "say",
+          "who": "phone",
+          "text": "カンボジアでは 1.9ドルです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "板を 見て、くらべましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "hyakkin-tomo"
+        },
+        {
+          "t": "say",
+          "who": "phone",
+          "text": "そうですか。わたしも 行きたいです！"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "さがす・聞く・足す、全部 できました。",
+          "pose": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "次は、自分の はんこを 作りましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

@@ -166,7 +166,7 @@ const HENDY_SEAT = seat("b2");
 // 床の 高さ ＋ 座卓の 高さ ＝ 初級の テーブルの 高さ（TOP_Y）なので、テーブルの 上の 物は そのまま 使える。
 /** 上級（nomikai-adv）の ときだけ 座敷に する。初級は テーブルの まま。 */
 const ZASHIKI_STAGE = "nomikai-adv";
-/** 忘年会（docs/design/13_週ごとの並び.md §20）。席は 初級と 同じで、部長も はじめから いる。みんな お茶で、鍋を 食べる。 */
+/** 忘年会（docs/design/13_週ごとの並び.md §21）。席は 初級と 同じで、部長も はじめから いる。みんな お茶で、鍋を 食べる。 */
 const BONENKAI_STAGE = "bonenkai";
 /** 立って 話す 人（自分の 席の うしろ）の 方へ、いすの 上で 少し 向く。 */
 const toSpeaker = (s: Seat): number => {

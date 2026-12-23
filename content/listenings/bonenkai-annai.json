@@ -1,5 +1,5 @@
 {
-  "$comment": "忘年会（docs/design/13_週ごとの並び.md §20）。幹事の 先輩が 日・店・会費・あいさつを 話す。休む ときの 理由は 聞かない（docs/research/忘年会.md）。",
+  "$comment": "忘年会（docs/design/13_週ごとの並び.md §21）。幹事の 先輩が 日・店・会費・あいさつを 話す。休む ときの 理由は 聞かない（docs/research/忘年会.md）。",
   "id": "bonenkai-annai",
   "title": "忘年会の 案内",
   "focus": "いつ、どこで しますか。何を 話しますか。",

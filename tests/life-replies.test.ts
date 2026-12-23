@@ -405,3 +405,56 @@ describe("給料の 使い道の 話（B18。docs/design/08_ランチと飲み�
     [1, "分かりません"],
   ])("止める %i: %s", (step, s) => expect(voice("kyuryo-tsukaimichi", step, s)).toBe(false));
 });
+
+describe("100円ショップ: 店員さんに 聞く・友だちに 値段を 話す", () => {
+  it.each([
+    ["hyakkin-ask", "スポンジは どこに ありますか。"],
+    ["hyakkin-ask", "すみません、スポンジを さがして います。"],
+    ["hyakkin-ask", "すぽんじは どこですか。"],
+    ["hyakkin-hanko", "わたしの 名前の はんこは ありますか。"],
+    ["hyakkin-hanko", "ハンコが ほしいです。"],
+    ["hyakkin-hanko", "カタカナの 印鑑は ありませんか。"],
+    ["hyakkin-tomo", "日本の ほうが 安いです。"],
+    ["hyakkin-tomo", "カンボジアより 日本の ほうが 安いです。"],
+    ["hyakkin-tomo", "カンボジアは 高いです。日本は 安いです。"],
+    ["hyakkin-tomo", "にほんが やすいです。"],
+  ])("%s: よい 答え「%s」", (id, said) => {
+    expect(voice(id, 0, said)).toBe(true);
+    expect(written(id, said)).toBe(true);
+  });
+  it.each([
+    ["hyakkin-ask", "スポンジです。"],
+    ["hyakkin-ask", "どこに ありますか。"],
+    ["hyakkin-hanko", "わたしの 名前は ありますか。"],
+    ["hyakkin-tomo", "カンボジアの ほうが 安いです。"],
+    ["hyakkin-tomo", "日本より カンボジアの ほうが 安いです。"],
+    ["hyakkin-tomo", "日本は 安く ないです。"],
+    ["hyakkin-tomo", "日本です。"],
+    ["hyakkin-tomo", "安いです。"],
+  ])("%s: 足りない・反対の 答え「%s」", (id, said) => {
+    expect(voice(id, 0, said)).toBe(false);
+    expect(written(id, said)).toBe(false);
+  });
+});
+
+describe("印鑑を 作る: 店の 人に 話す・郵便で はんこを 使う", () => {
+  it.each([
+    ["hanko-tsukuru", "わたしの 名前の 印鑑を 作りたいです。"],
+    ["hanko-tsukuru", "すみません、はんこを お願いします。"],
+    ["hanko-tsukuru", "ハンコを つくって ください。"],
+    ["yubin-genkan-inkan", "はんこを 押します。"],
+    ["yubin-genkan-inkan", "はい、印鑑で お願いします。"],
+  ])("%s: よい 答え「%s」", (id, said) => {
+    expect(voice(id, 0, said)).toBe(true);
+    expect(written(id, said)).toBe(true);
+  });
+  it.each([
+    ["hanko-tsukuru", "はんこ。"],
+    ["hanko-tsukuru", "作りたいです。"],
+    ["yubin-genkan-inkan", "サインします。"],
+    ["yubin-genkan-inkan", "はい。"],
+  ])("%s: 足りない 答え「%s」", (id, said) => {
+    expect(voice(id, 0, said)).toBe(false);
+    expect(written(id, said)).toBe(false);
+  });
+});

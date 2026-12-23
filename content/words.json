@@ -12052,6 +12052,719 @@
       "exampleEn": "I take out a flashlight before a power cut."
     },
     {
+      "id": "tomaru",
+      "word": "止まる",
+      "forms": ["止まって", "止まります", "止まった"],
+      "icon": "🛑",
+      "easy": "動く 物や 人が、動かなく なる ことです。",
+      "en": "to stop",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "止まって 食べましょう。",
+        "where": "夏祭りの 広場",
+        "en": "Let's stop and eat."
+      },
+      "example": "赤い 信号で 止まります。",
+      "exampleEn": "I stop at a red light."
+    },
+    {
+      "id": "yoyo",
+      "word": "ヨーヨー",
+      "icon": "🎈",
+      "easy": "水が 入った、小さい 丸い 風船です。",
+      "en": "water balloon yo-yo",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "これは、ヨーヨーつりです。",
+        "where": "夏祭りの 広場",
+        "en": "This is yo-yo fishing."
+      },
+      "example": "赤い ヨーヨーを もらいました。",
+      "exampleEn": "I got a red yo-yo."
+    },
+    {
+      "id": "wagomu",
+      "word": "ゴムの 輪",
+      "icon": "➰",
+      "easy": "引くと のびる、丸い ひもです。",
+      "en": "rubber band",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "ゴムの 輪を つって ください。",
+        "where": "夏祭りの 広場",
+        "en": "Please hook the rubber band."
+      },
+      "example": "袋を ゴムの 輪で とめます。",
+      "exampleEn": "I close the bag with a rubber band."
+    },
+    {
+      "id": "tsuru",
+      "word": "つる",
+      "forms": ["つれ", "つって", "つります"],
+      "icon": "🎣",
+      "easy": "ひもの 先で、魚や 物を 上げる ことです。",
+      "en": "to fish; to hook",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "つれました！",
+        "where": "夏祭りの 広場",
+        "en": "I got one!"
+      },
+      "example": "川で 魚を つります。",
+      "exampleEn": "I catch fish in the river."
+    },
+    {
+      "id": "bonodori",
+      "word": "盆踊り",
+      "icon": "💃",
+      "easy": "夏の 夜に、みんなで 輪に なって 踊る ことです。",
+      "en": "Bon dance",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "盆踊りです。",
+        "where": "夏祭りの 広場",
+        "en": "This is the Bon dance."
+      },
+      "example": "公園で 盆踊りが あります。",
+      "exampleEn": "There is a Bon dance in the park."
+    },
+    {
+      "id": "taiko",
+      "word": "太鼓",
+      "icon": "🥁",
+      "easy": "棒で たたいて、音を 出す 物です。",
+      "en": "drum",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "太鼓の 音が します。",
+        "where": "夏祭りの 広場",
+        "en": "I hear the sound of a drum."
+      },
+      "example": "祭りで 太鼓を たたきます。",
+      "exampleEn": "I play the drum at the festival."
+    },
+    {
+      "id": "yagura",
+      "word": "やぐら",
+      "forms": ["櫓"],
+      "icon": "🗼",
+      "easy": "高い 台や 建物です。祭りの まん中にも 作ります。",
+      "en": "tower; festival stage",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "やぐらの まわりで 踊ります。",
+        "where": "夏祭りの 広場",
+        "en": "We dance around the tower."
+      },
+      "example": "やぐらの 上に 太鼓が あります。",
+      "exampleEn": "There is a drum on the tower."
+    },
+    {
+      "id": "mane",
+      "word": "まね",
+      "icon": "🪞",
+      "easy": "ほかの 人と 同じように する ことです。",
+      "en": "imitation; copying",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "前の 人の まねを して ください。",
+        "where": "夏祭りの 広場",
+        "en": "Please copy the person in front of you."
+      },
+      "example": "先生の まねを して 書きます。",
+      "exampleEn": "I write by copying the teacher."
+    },
+    {
+      "id": "odoru",
+      "word": "踊る",
+      "forms": ["踊って", "踊ります", "踊れます", "踊りたい", "踊り", "踊りましょう"],
+      "icon": "🕺",
+      "easy": "音楽に 合わせて、体を 動かす ことです。",
+      "en": "to dance",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "この 祭りでは、だれでも 踊れます。",
+        "where": "夏祭りの 広場",
+        "en": "Anyone can dance at this festival."
+      },
+      "example": "みんなで 踊りましょう。",
+      "exampleEn": "Let's dance together."
+    },
+    {
+      "id": "byou",
+      "word": "秒",
+      "icon": "⏱️",
+      "easy": "時間の 短い 単位です。60秒で 1分です。",
+      "en": "second (time)",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "何秒か 数えましょう。",
+        "where": "夏祭りの 広場",
+        "en": "Let's count how many seconds."
+      },
+      "example": "あと 10秒で 始まります。",
+      "exampleEn": "It starts in 10 seconds."
+    },
+    {
+      "id": "komu",
+      "word": "こむ",
+      "forms": ["こみます", "こんで", "こんだ", "混む", "混んで", "混みます", "混んだ"],
+      "icon": "👥",
+      "easy": "人や 車が とても 多く なる ことです。",
+      "en": "to be crowded",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "帰りの 駅は、人が 多いです。",
+        "where": "夏祭りの 広場",
+        "en": "The station is crowded on the way home."
+      },
+      "example": "朝の 電車は こみます。",
+      "exampleEn": "Morning trains are crowded."
+    },
+    {
+      "id": "bonenkai",
+      "word": "忘年会",
+      "icon": "🍲",
+      "easy": "12月に、1年の おわりを みんなで 楽しむ 会です。",
+      "en": "year-end party",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "忘年会を します。",
+        "where": "会社",
+        "en": "We will have a year-end party."
+      },
+      "example": "来週、会社の 忘年会が あります。",
+      "exampleEn": "Next week we have the company year-end party."
+    },
+    {
+      "id": "kaihi",
+      "word": "会費",
+      "icon": "💴",
+      "easy": "会に 出る 人が 払う お金です。",
+      "en": "party fee; membership fee",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "会費は、1人 4,000円です。",
+        "where": "会社",
+        "en": "The fee is 4,000 yen per person."
+      },
+      "example": "会費を 幹事に 払います。",
+      "exampleEn": "I pay the fee to the organizer."
+    },
+    {
+      "id": "sanka",
+      "word": "参加",
+      "forms": ["参加します", "参加して", "参加した"],
+      "icon": "🙌",
+      "easy": "会や 行事に 入る ことです。",
+      "en": "participation",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "参加します。",
+        "where": "会社",
+        "en": "I will participate."
+      },
+      "example": "勉強会に 参加します。",
+      "exampleEn": "I will join the study session."
+    },
+    {
+      "id": "nabe",
+      "word": "鍋",
+      "icon": "🍲",
+      "easy": "スープで 肉や 野菜を 温めて、みんなで 食べる 料理です。",
+      "en": "hot pot",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "今日は 鍋です。",
+        "where": "居酒屋",
+        "en": "Today we have hot pot."
+      },
+      "example": "冬は、家族で 鍋を 食べます。",
+      "exampleEn": "In winter I eat hot pot with my family."
+    },
+    {
+      "id": "nama-niku",
+      "word": "生の 肉",
+      "icon": "🥩",
+      "easy": "まだ 焼いたり、温めたり して いない 肉です。",
+      "en": "raw meat",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "生の 肉に さわった はしは、口に 入れません。",
+        "where": "居酒屋",
+        "en": "Do not put chopsticks that touched raw meat in your mouth."
+      },
+      "example": "生の 肉は、冷蔵庫に 入れます。",
+      "exampleEn": "I put raw meat in the fridge."
+    },
+    {
+      "id": "mokuhyo",
+      "word": "目標",
+      "icon": "🎯",
+      "easy": "「ここまで がんばる」と 決めた ことです。",
+      "en": "goal; target",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "来年の 目標を 書きましょう。",
+        "where": "居酒屋",
+        "en": "Let's write a goal for next year."
+      },
+      "example": "今年の 目標は、日本語の 試験です。",
+      "exampleEn": "My goal this year is the Japanese exam."
+    },
+    {
+      "id": "dekiru",
+      "word": "できる",
+      "forms": ["できます", "できた", "できて", "できない", "できました"],
+      "icon": "💪",
+      "easy": "する 力が ある ことです。",
+      "en": "to be able to",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "日本語で 話せました！",
+        "where": "居酒屋",
+        "en": "I was able to speak in Japanese!"
+      },
+      "example": "4月より、できる ことが 多く なりました。",
+      "exampleEn": "I can do more things than in April."
+    },
+    {
+      "id": "bingo",
+      "word": "ビンゴ",
+      "icon": "🎱",
+      "easy": "番号を 聞いて、カードに あなを あける ゲームです。",
+      "en": "bingo",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "次は、ビンゴを しましょう！",
+        "where": "居酒屋",
+        "en": "Next, let's play bingo!"
+      },
+      "example": "パーティーで ビンゴを しました。",
+      "exampleEn": "We played bingo at the party."
+    },
+    {
+      "id": "keihin",
+      "word": "プレゼント",
+      "icon": "🎁",
+      "easy": "人に あげる 物です。",
+      "en": "present; prize",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "お菓子の プレゼントです。",
+        "where": "居酒屋",
+        "en": "The prize is some sweets."
+      },
+      "example": "友だちに プレゼントを あげます。",
+      "exampleEn": "I give my friend a present."
+    },
+    {
+      "id": "osakajime",
+      "word": "大阪締め",
+      "icon": "👏",
+      "easy": "大阪で、会の おわりに みんなで 手を たたく ことです。",
+      "en": "Osaka-style closing clap",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "おわりに、大阪締めを しましょう。",
+        "where": "居酒屋",
+        "en": "Let's finish with the Osaka clap."
+      },
+      "example": "忘年会の おわりに、大阪締めを します。",
+      "exampleEn": "We do the Osaka clap at the end of the party."
+    },
+    {
+      "id": "yoiotoshi",
+      "word": "よい お年を",
+      "icon": "👋",
+      "easy": "今年 もう 会わない 人に 言う、別れの あいさつです。",
+      "en": "Have a good New Year",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "よい お年を！",
+        "where": "居酒屋",
+        "en": "Have a good New Year!"
+      },
+      "example": "12月の おわりに「よい お年を」と 言います。",
+      "exampleEn": "At the end of December, we say 'Yoi otoshi wo.'"
+    },
+    {
+      "id": "hatsumode",
+      "word": "初詣",
+      "icon": "⛩️",
+      "easy": "新しい 年に、はじめて 神社や お寺へ 行く ことです。",
+      "en": "first shrine or temple visit of the year",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "「初詣」と 言います。",
+        "where": "神社",
+        "en": "We call it 'hatsumode.'"
+      },
+      "example": "1月に、家族と 初詣に 行きました。",
+      "exampleEn": "In January I went to a shrine with my family."
+    },
+    {
+      "id": "migigawa",
+      "word": "右がわ",
+      "forms": ["右側"],
+      "icon": "➡️",
+      "easy": "右の 方です。",
+      "en": "right side",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "お参りの 列は、道の 右がわです。",
+        "where": "神社",
+        "en": "The prayer line is on the right side of the path."
+      },
+      "example": "駅の 右がわに 店が あります。",
+      "exampleEn": "There is a shop on the right side of the station."
+    },
+    {
+      "id": "hidarigawa",
+      "word": "左がわ",
+      "forms": ["左側"],
+      "icon": "⬅️",
+      "easy": "左の 方です。",
+      "en": "left side",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "帰る 人は、左がわを 歩いて ください。",
+        "where": "神社",
+        "en": "People going home, please walk on the left."
+      },
+      "example": "道の 左がわを 歩きます。",
+      "exampleEn": "I walk on the left side of the road."
+    },
+    {
+      "id": "omamori",
+      "word": "お守り",
+      "icon": "👝",
+      "easy": "「元気で いますように」などと 願って 持つ、小さい 袋です。",
+      "en": "lucky charm",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "去年の お守りを 持って きました。",
+        "where": "神社",
+        "en": "I brought last year's charm."
+      },
+      "example": "かばんに お守りを つけて います。",
+      "exampleEn": "I have a charm on my bag."
+    },
+    {
+      "id": "omikuji",
+      "word": "おみくじ",
+      "icon": "📜",
+      "easy": "今年の ことが 書いて ある 紙です。神社や お寺で 引きます。",
+      "en": "fortune slip",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "おみくじを 引きましょう。",
+        "where": "神社",
+        "en": "Let's draw a fortune."
+      },
+      "example": "おみくじは「吉」でした。",
+      "exampleEn": "My fortune was 'good luck.'"
+    },
+    {
+      "id": "musubu",
+      "word": "結ぶ",
+      "forms": ["結びます", "結んで", "結びました", "結んだ"],
+      "icon": "🎀",
+      "easy": "ひもや 紙を つないで、取れない ように する ことです。",
+      "en": "to tie",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "紙を 結ぶ 所を 押そう",
+        "where": "神社",
+        "en": "Press the place to tie the paper."
+      },
+      "example": "くつの ひもを 結びます。",
+      "exampleEn": "I tie my shoelaces."
+    },
+    {
+      "id": "ema",
+      "word": "絵馬",
+      "icon": "🐴",
+      "easy": "願いを 書いて、神社に かける 木の 板です。",
+      "en": "wooden plate for wishes",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "これは 絵馬です。",
+        "where": "神社",
+        "en": "This is an ema."
+      },
+      "example": "絵馬に 目標を 書きました。",
+      "exampleEn": "I wrote my goal on an ema."
+    },
+    {
+      "id": "denwa-bangou",
+      "word": "電話番号",
+      "icon": "📞",
+      "easy": "電話を かける ときの 番号です。",
+      "en": "phone number",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "電話番号は、書きません。",
+        "where": "神社",
+        "en": "We don't write phone numbers."
+      },
+      "example": "会社の 電話番号を メモします。",
+      "exampleEn": "I write down the company's phone number."
+    },
+    {
+      "id": "zenzai",
+      "word": "ぜんざい",
+      "icon": "🥣",
+      "easy": "あまい 豆の スープです。もちが 入って います。",
+      "en": "sweet red bean soup with rice cake",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "ぜんざいです。",
+        "where": "神社",
+        "en": "This is zenzai."
+      },
+      "example": "寒い 日に、ぜんざいを 食べます。",
+      "exampleEn": "I eat zenzai on cold days."
+    },
+    {
+      "id": "mochi",
+      "word": "もち",
+      "icon": "🍡",
+      "easy": "米で 作った、やわらかくて のびる 食べ物です。",
+      "en": "rice cake",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "中に もちが あります。",
+        "where": "神社",
+        "en": "There is a rice cake inside."
+      },
+      "example": "お正月に もちを 食べます。",
+      "exampleEn": "I eat rice cakes at New Year."
+    },
+    {
+      "id": "nureru",
+      "word": "ぬれる",
+      "forms": ["ぬれて", "ぬれます", "ぬれた"],
+      "icon": "💧",
+      "easy": "水が かかって しめる こと。",
+      "en": "to get wet",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "水に ぬれると 弱く なります。",
+        "where": "夏祭りの 広場",
+        "en": "It gets weak when it gets wet."
+      },
+      "example": "雨で かばんが ぬれて います。",
+      "exampleEn": "My bag is wet from the rain."
+    },
+    {
+      "id": "wa",
+      "word": "輪",
+      "icon": "⭕",
+      "easy": "まるい 形。",
+      "en": "ring; circle",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "輪に 入って 踊る",
+        "where": "夏祭りの 広場",
+        "en": "Join the circle and dance."
+      },
+      "example": "光って いる 輪を クリックします。",
+      "exampleEn": "I click the glowing ring."
+    },
+    {
+      "id": "hikari",
+      "word": "光",
+      "icon": "💡",
+      "easy": "明るい もの。電気や 火から 出る。",
+      "en": "light",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "光は とても 速いです。",
+        "where": "夏祭りの 広場",
+        "en": "Light is very fast."
+      },
+      "example": "窓から 光が 入ります。",
+      "exampleEn": "Light comes in through the window."
+    },
+    {
+      "id": "oto",
+      "word": "音",
+      "icon": "🔊",
+      "easy": "聞こえる もの。人や 物から 出る。",
+      "en": "sound",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "音は おそいです。",
+        "where": "夏祭りの 広場",
+        "en": "Sound is slow."
+      },
+      "example": "大きい 音が 聞こえます。",
+      "exampleEn": "I hear a loud sound."
+    },
+    {
+      "id": "tooi",
+      "word": "遠い",
+      "forms": ["遠く", "遠かった", "遠くて"],
+      "icon": "↗️",
+      "easy": "ここから はなれて いる こと。",
+      "en": "far",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "花火は どのぐらい 遠い？",
+        "where": "夏祭りの 広場",
+        "en": "How far away are the fireworks?"
+      },
+      "example": "駅は 家から 遠いです。",
+      "exampleEn": "The station is far from my house."
+    },
+    {
+      "id": "toriniku",
+      "word": "とり肉",
+      "icon": "🍗",
+      "easy": "とりの 肉。",
+      "en": "chicken (meat)",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "次は、とり肉です。",
+        "where": "居酒屋",
+        "en": "Next is the chicken."
+      },
+      "example": "夜ごはんは とり肉です。",
+      "exampleEn": "Dinner is chicken."
+    },
+    {
+      "id": "yasai",
+      "word": "野菜",
+      "icon": "🥬",
+      "easy": "サラダなどに 入る 食べ物。",
+      "en": "vegetables",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "葉の 野菜と きのこです。",
+        "where": "居酒屋",
+        "en": "Leafy vegetables and mushrooms."
+      },
+      "example": "毎日 野菜を 食べます。",
+      "exampleEn": "I eat vegetables every day."
+    },
+    {
+      "id": "tataku",
+      "word": "たたく",
+      "forms": ["たたき", "たたこ", "たたいて", "たたきます", "たたいた"],
+      "icon": "👏",
+      "easy": "手や 物で、強く 打つ こと。",
+      "en": "to hit; to clap",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "みんなで 手を たたいて、おわります。",
+        "where": "居酒屋",
+        "en": "We all clap our hands to finish."
+      },
+      "example": "ドアを 2回 たたきます。",
+      "exampleEn": "I knock on the door twice."
+    },
+    {
+      "id": "retsu",
+      "word": "列",
+      "icon": "👥",
+      "easy": "人や 物が、つづいて 並んで いる 形。",
+      "en": "column; line; queue",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "お参りの 列は、どちらですか。",
+        "where": "神社",
+        "en": "Which is the line for prayers?"
+      },
+      "example": "表の 左の 列を 見ます。",
+      "exampleEn": "I look at the left column of the table."
+    },
+    {
+      "id": "narabu",
+      "word": "並ぶ",
+      "forms": [
+        "並び",
+        "並んで",
+        "並んだ",
+        "並びます",
+        "ならぶ",
+        "ならび",
+        "ならん",
+        "ならびましょう",
+        "並ぼう"
+      ],
+      "icon": "🧍",
+      "easy": "順番に 1つずつ 前に 立つ。",
+      "en": "to line up",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "お参りの 列に 並ぼう",
+        "where": "神社",
+        "en": "Let's line up for prayers."
+      },
+      "example": "駅で 並んで 待ちます。",
+      "exampleEn": "I wait in line at the station."
+    },
+    {
+      "id": "amai",
+      "word": "甘い",
+      "forms": ["あまい", "あまく", "あまかった"],
+      "icon": "🍰",
+      "easy": "さとうのような 味。",
+      "en": "sweet",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "あまくて、温かいです！",
+        "where": "神社",
+        "en": "It is sweet and warm!"
+      },
+      "example": "この ケーキは 甘いです。",
+      "exampleEn": "This cake is sweet."
+    },
+    {
       "id": "keikaku-unkyu",
       "word": "計画運休",
       "icon": "🚆",
@@ -12828,717 +13541,190 @@
       "exampleEn": "I eat shaved ice on hot days."
     },
     {
-      "id": "tomaru",
-      "word": "止まる",
-      "forms": ["止まって", "止まります", "止まった"],
-      "icon": "🛑",
-      "easy": "動く 物や 人が、動かなく なる ことです。",
-      "en": "to stop",
+      "id": "hyakkin",
+      "word": "100円ショップ",
+      "icon": "🏪",
+      "easy": "100円の 物が たくさん ある 店です。",
+      "en": "100-yen shop",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "ここは 100円ショップです。",
+        "where": "100円ショップ",
+        "en": "This is a 100-yen shop."
+      },
+      "example": "100円ショップで 皿を 買いました。",
+      "exampleEn": "I bought a plate at a 100-yen shop."
+    },
+    {
+      "id": "sponge",
+      "word": "スポンジ",
+      "icon": "🧽",
+      "easy": "皿や おふろを 洗う とき 使う、やわらかい 物です。",
+      "en": "sponge",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "スポンジが ありました。",
+        "where": "100円ショップ",
+        "en": "I found the sponges."
+      },
+      "example": "スポンジで 皿を 洗います。",
+      "exampleEn": "I wash the dishes with a sponge."
+    },
+    {
+      "id": "hanger",
+      "word": "ハンガー",
+      "icon": "🧥",
+      "easy": "服を かける 物です。",
+      "en": "clothes hanger",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "ハンガーは、洗濯の ときに 使います。",
+        "where": "100円ショップ",
+        "en": "You use hangers when you do the laundry."
+      },
+      "example": "シャツを ハンガーに かけます。",
+      "exampleEn": "I put the shirt on a hanger."
+    },
+    {
+      "id": "myoji",
+      "word": "名字",
+      "icon": "👪",
+      "easy": "家族の 名前です。「佐藤さん」の「佐藤」です。",
+      "en": "family name",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "日本人の 名字が ならんで います。",
+        "where": "100円ショップ",
+        "en": "Japanese family names are lined up."
+      },
+      "example": "日本では、名字で 呼ぶ ことが 多いです。",
+      "exampleEn": "In Japan, people are often called by their family name."
+    },
+    {
+      "id": "hanko",
+      "word": "はんこ",
+      "icon": "🔴",
+      "easy": "名前などの 形を 紙に 押す 道具です。",
+      "en": "stamp; seal (hanko)",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "はんこです。名前を 紙に 押します。",
+        "where": "100円ショップ",
+        "en": "It is a hanko. You stamp your name on paper with it."
+      },
+      "example": "書類に はんこを 押します。",
+      "exampleEn": "I stamp the document."
+    },
+    {
+      "id": "sain",
+      "word": "サイン",
+      "icon": "✍️",
+      "easy": "自分で 名前を 書く ことです。",
+      "en": "signature",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "印鑑は、日本では サインと 同じです。",
+        "where": "はんこの 店",
+        "en": "In Japan, a personal seal works like a signature."
+      },
+      "example": "ここに サインを お願いします。",
+      "exampleEn": "Please sign here."
+    },
+    {
+      "id": "chumonsho",
+      "word": "注文書",
+      "icon": "📝",
+      "easy": "「これを 作って ください」と 書く 紙です。",
+      "en": "order form",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "では、注文書を 書いて ください。",
+        "where": "はんこの 店",
+        "en": "Then please fill in the order form."
+      },
+      "example": "注文書に 名前を 書きます。",
+      "exampleEn": "I write my name on the order form."
+    },
+    {
+      "id": "tate",
+      "word": "縦",
+      "icon": "↕️",
+      "easy": "上から 下の 向きです。",
+      "en": "vertical",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "縦",
+        "where": "はんこの 店",
+        "en": "vertical"
+      },
+      "example": "日本の 新聞は 縦に 読みます。",
+      "exampleEn": "Japanese newspapers are read vertically."
+    },
+    {
+      "id": "yoko",
+      "word": "横",
+      "icon": "↔️",
+      "easy": "左から 右の 向きです。",
+      "en": "horizontal; side",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "横",
+        "where": "はんこの 店",
+        "en": "horizontal"
+      },
+      "example": "ノートに 横に 書きます。",
+      "exampleEn": "I write horizontally in my notebook."
+    },
+    {
+      "id": "shuniku",
+      "word": "朱肉",
+      "icon": "🟥",
+      "easy": "印鑑に つける 赤い インクです。",
+      "en": "red ink pad for seals",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "朱肉",
+        "where": "はんこの 店",
+        "en": "red ink pad"
+      },
+      "example": "印鑑に 朱肉を つけて、紙に 押します。",
+      "exampleEn": "I put red ink on the seal and stamp the paper."
+    },
+    {
+      "id": "kasu",
+      "word": "貸す",
+      "icon": "🤝",
+      "easy": "自分の 物を、少しの 間 人に わたす ことです。",
+      "en": "to lend",
       "kind": "life",
       "jlpt": "N5",
       "used": {
-        "text": "止まって 食べましょう。",
-        "where": "夏祭りの 広場",
-        "en": "Let's stop and eat."
+        "text": "印鑑は、人に 貸しません。",
+        "where": "はんこの 店",
+        "en": "You do not lend your personal seal to anyone."
       },
-      "example": "赤い 信号で 止まります。",
-      "exampleEn": "I stop at a red light."
-    },
-    {
-      "id": "yoyo",
-      "word": "ヨーヨー",
-      "icon": "🎈",
-      "easy": "水が 入った、小さい 丸い 風船です。",
-      "en": "water balloon yo-yo",
-      "kind": "life",
-      "jlpt": "N1",
-      "used": {
-        "text": "これは、ヨーヨーつりです。",
-        "where": "夏祭りの 広場",
-        "en": "This is yo-yo fishing."
-      },
-      "example": "赤い ヨーヨーを もらいました。",
-      "exampleEn": "I got a red yo-yo."
-    },
-    {
-      "id": "wagomu",
-      "word": "ゴムの 輪",
-      "icon": "➰",
-      "easy": "引くと のびる、丸い ひもです。",
-      "en": "rubber band",
-      "kind": "life",
-      "jlpt": "N2",
-      "used": {
-        "text": "ゴムの 輪を つって ください。",
-        "where": "夏祭りの 広場",
-        "en": "Please hook the rubber band."
-      },
-      "example": "袋を ゴムの 輪で とめます。",
-      "exampleEn": "I close the bag with a rubber band."
-    },
-    {
-      "id": "tsuru",
-      "word": "つる",
-      "forms": ["つれ", "つって", "つります"],
-      "icon": "🎣",
-      "easy": "ひもの 先で、魚や 物を 上げる ことです。",
-      "en": "to fish; to hook",
-      "kind": "life",
-      "jlpt": "N3",
-      "used": {
-        "text": "つれました！",
-        "where": "夏祭りの 広場",
-        "en": "I got one!"
-      },
-      "example": "川で 魚を つります。",
-      "exampleEn": "I catch fish in the river."
-    },
-    {
-      "id": "bonodori",
-      "word": "盆踊り",
-      "icon": "💃",
-      "easy": "夏の 夜に、みんなで 輪に なって 踊る ことです。",
-      "en": "Bon dance",
-      "kind": "life",
-      "jlpt": "N2",
-      "used": {
-        "text": "盆踊りです。",
-        "where": "夏祭りの 広場",
-        "en": "This is the Bon dance."
-      },
-      "example": "公園で 盆踊りが あります。",
-      "exampleEn": "There is a Bon dance in the park."
-    },
-    {
-      "id": "taiko",
-      "word": "太鼓",
-      "icon": "🥁",
-      "easy": "棒で たたいて、音を 出す 物です。",
-      "en": "drum",
-      "kind": "life",
-      "jlpt": "N2",
-      "used": {
-        "text": "太鼓の 音が します。",
-        "where": "夏祭りの 広場",
-        "en": "I hear the sound of a drum."
-      },
-      "example": "祭りで 太鼓を たたきます。",
-      "exampleEn": "I play the drum at the festival."
-    },
-    {
-      "id": "yagura",
-      "word": "やぐら",
-      "forms": ["櫓"],
-      "icon": "🗼",
-      "easy": "高い 台や 建物です。祭りの まん中にも 作ります。",
-      "en": "tower; festival stage",
-      "kind": "life",
-      "jlpt": "N1",
-      "used": {
-        "text": "やぐらの まわりで 踊ります。",
-        "where": "夏祭りの 広場",
-        "en": "We dance around the tower."
-      },
-      "example": "やぐらの 上に 太鼓が あります。",
-      "exampleEn": "There is a drum on the tower."
-    },
-    {
-      "id": "mane",
-      "word": "まね",
-      "icon": "🪞",
-      "easy": "ほかの 人と 同じように する ことです。",
-      "en": "imitation; copying",
-      "kind": "life",
-      "jlpt": "N3",
-      "used": {
-        "text": "前の 人の まねを して ください。",
-        "where": "夏祭りの 広場",
-        "en": "Please copy the person in front of you."
-      },
-      "example": "先生の まねを して 書きます。",
-      "exampleEn": "I write by copying the teacher."
-    },
-    {
-      "id": "odoru",
-      "word": "踊る",
-      "forms": ["踊って", "踊ります", "踊れます", "踊りたい", "踊り", "踊りましょう"],
-      "icon": "🕺",
-      "easy": "音楽に 合わせて、体を 動かす ことです。",
-      "en": "to dance",
-      "kind": "life",
-      "jlpt": "N4",
-      "used": {
-        "text": "この 祭りでは、だれでも 踊れます。",
-        "where": "夏祭りの 広場",
-        "en": "Anyone can dance at this festival."
-      },
-      "example": "みんなで 踊りましょう。",
-      "exampleEn": "Let's dance together."
-    },
-    {
-      "id": "byou",
-      "word": "秒",
-      "icon": "⏱️",
-      "easy": "時間の 短い 単位です。60秒で 1分です。",
-      "en": "second (time)",
-      "kind": "life",
-      "jlpt": "N4",
-      "used": {
-        "text": "何秒か 数えましょう。",
-        "where": "夏祭りの 広場",
-        "en": "Let's count how many seconds."
-      },
-      "example": "あと 10秒で 始まります。",
-      "exampleEn": "It starts in 10 seconds."
-    },
-    {
-      "id": "komu",
-      "word": "こむ",
-      "forms": ["こみます", "こんで", "こんだ", "混む", "混んで", "混みます", "混んだ"],
-      "icon": "👥",
-      "easy": "人や 車が とても 多く なる ことです。",
-      "en": "to be crowded",
-      "kind": "life",
-      "jlpt": "N4",
-      "used": {
-        "text": "帰りの 駅は、人が 多いです。",
-        "where": "夏祭りの 広場",
-        "en": "The station is crowded on the way home."
-      },
-      "example": "朝の 電車は こみます。",
-      "exampleEn": "Morning trains are crowded."
-    },
-    {
-      "id": "bonenkai",
-      "word": "忘年会",
-      "icon": "🍲",
-      "easy": "12月に、1年の おわりを みんなで 楽しむ 会です。",
-      "en": "year-end party",
-      "kind": "life",
-      "jlpt": "N2",
-      "used": {
-        "text": "忘年会を します。",
-        "where": "会社",
-        "en": "We will have a year-end party."
-      },
-      "example": "来週、会社の 忘年会が あります。",
-      "exampleEn": "Next week we have the company year-end party."
-    },
-    {
-      "id": "kaihi",
-      "word": "会費",
-      "icon": "💴",
-      "easy": "会に 出る 人が 払う お金です。",
-      "en": "party fee; membership fee",
-      "kind": "life",
-      "jlpt": "N3",
-      "used": {
-        "text": "会費は、1人 4,000円です。",
-        "where": "会社",
-        "en": "The fee is 4,000 yen per person."
-      },
-      "example": "会費を 幹事に 払います。",
-      "exampleEn": "I pay the fee to the organizer."
-    },
-    {
-      "id": "sanka",
-      "word": "参加",
-      "forms": ["参加します", "参加して", "参加した"],
-      "icon": "🙌",
-      "easy": "会や 行事に 入る ことです。",
-      "en": "participation",
-      "kind": "life",
-      "jlpt": "N3",
-      "used": {
-        "text": "参加します。",
-        "where": "会社",
-        "en": "I will participate."
-      },
-      "example": "勉強会に 参加します。",
-      "exampleEn": "I will join the study session."
-    },
-    {
-      "id": "nabe",
-      "word": "鍋",
-      "icon": "🍲",
-      "easy": "スープで 肉や 野菜を 温めて、みんなで 食べる 料理です。",
-      "en": "hot pot",
-      "kind": "life",
-      "jlpt": "N3",
-      "used": {
-        "text": "今日は 鍋です。",
-        "where": "居酒屋",
-        "en": "Today we have hot pot."
-      },
-      "example": "冬は、家族で 鍋を 食べます。",
-      "exampleEn": "In winter I eat hot pot with my family."
-    },
-    {
-      "id": "nama-niku",
-      "word": "生の 肉",
-      "icon": "🥩",
-      "easy": "まだ 焼いたり、温めたり して いない 肉です。",
-      "en": "raw meat",
-      "kind": "life",
-      "jlpt": "N3",
-      "used": {
-        "text": "生の 肉に さわった はしは、口に 入れません。",
-        "where": "居酒屋",
-        "en": "Do not put chopsticks that touched raw meat in your mouth."
-      },
-      "example": "生の 肉は、冷蔵庫に 入れます。",
-      "exampleEn": "I put raw meat in the fridge."
-    },
-    {
-      "id": "mokuhyo",
-      "word": "目標",
-      "icon": "🎯",
-      "easy": "「ここまで がんばる」と 決めた ことです。",
-      "en": "goal; target",
-      "kind": "life",
-      "jlpt": "N3",
-      "used": {
-        "text": "来年の 目標を 書きましょう。",
-        "where": "居酒屋",
-        "en": "Let's write a goal for next year."
-      },
-      "example": "今年の 目標は、日本語の 試験です。",
-      "exampleEn": "My goal this year is the Japanese exam."
-    },
-    {
-      "id": "dekiru",
-      "word": "できる",
-      "forms": ["できます", "できた", "できて", "できない", "できました"],
-      "icon": "💪",
-      "easy": "する 力が ある ことです。",
-      "en": "to be able to",
-      "kind": "life",
-      "jlpt": "N5",
-      "used": {
-        "text": "日本語で 話せました！",
-        "where": "居酒屋",
-        "en": "I was able to speak in Japanese!"
-      },
-      "example": "4月より、できる ことが 多く なりました。",
-      "exampleEn": "I can do more things than in April."
-    },
-    {
-      "id": "bingo",
-      "word": "ビンゴ",
-      "icon": "🎱",
-      "easy": "番号を 聞いて、カードに あなを あける ゲームです。",
-      "en": "bingo",
-      "kind": "life",
-      "jlpt": "N1",
-      "used": {
-        "text": "次は、ビンゴを しましょう！",
-        "where": "居酒屋",
-        "en": "Next, let's play bingo!"
-      },
-      "example": "パーティーで ビンゴを しました。",
-      "exampleEn": "We played bingo at the party."
-    },
-    {
-      "id": "keihin",
-      "word": "プレゼント",
-      "icon": "🎁",
-      "easy": "人に あげる 物です。",
-      "en": "present; prize",
-      "kind": "life",
-      "jlpt": "N4",
-      "used": {
-        "text": "お菓子の プレゼントです。",
-        "where": "居酒屋",
-        "en": "The prize is some sweets."
-      },
-      "example": "友だちに プレゼントを あげます。",
-      "exampleEn": "I give my friend a present."
-    },
-    {
-      "id": "osakajime",
-      "word": "大阪締め",
-      "icon": "👏",
-      "easy": "大阪で、会の おわりに みんなで 手を たたく ことです。",
-      "en": "Osaka-style closing clap",
-      "kind": "life",
-      "jlpt": "N1",
-      "used": {
-        "text": "おわりに、大阪締めを しましょう。",
-        "where": "居酒屋",
-        "en": "Let's finish with the Osaka clap."
-      },
-      "example": "忘年会の おわりに、大阪締めを します。",
-      "exampleEn": "We do the Osaka clap at the end of the party."
-    },
-    {
-      "id": "yoiotoshi",
-      "word": "よい お年を",
-      "icon": "👋",
-      "easy": "今年 もう 会わない 人に 言う、別れの あいさつです。",
-      "en": "Have a good New Year",
-      "kind": "life",
-      "jlpt": "N3",
-      "used": {
-        "text": "よい お年を！",
-        "where": "居酒屋",
-        "en": "Have a good New Year!"
-      },
-      "example": "12月の おわりに「よい お年を」と 言います。",
-      "exampleEn": "At the end of December, we say 'Yoi otoshi wo.'"
-    },
-    {
-      "id": "hatsumode",
-      "word": "初詣",
-      "icon": "⛩️",
-      "easy": "新しい 年に、はじめて 神社や お寺へ 行く ことです。",
-      "en": "first shrine or temple visit of the year",
-      "kind": "life",
-      "jlpt": "N1",
-      "used": {
-        "text": "「初詣」と 言います。",
-        "where": "神社",
-        "en": "We call it 'hatsumode.'"
-      },
-      "example": "1月に、家族と 初詣に 行きました。",
-      "exampleEn": "In January I went to a shrine with my family."
-    },
-    {
-      "id": "migigawa",
-      "word": "右がわ",
-      "forms": ["右側"],
-      "icon": "➡️",
-      "easy": "右の 方です。",
-      "en": "right side",
-      "kind": "life",
-      "jlpt": "N4",
-      "used": {
-        "text": "お参りの 列は、道の 右がわです。",
-        "where": "神社",
-        "en": "The prayer line is on the right side of the path."
-      },
-      "example": "駅の 右がわに 店が あります。",
-      "exampleEn": "There is a shop on the right side of the station."
-    },
-    {
-      "id": "hidarigawa",
-      "word": "左がわ",
-      "forms": ["左側"],
-      "icon": "⬅️",
-      "easy": "左の 方です。",
-      "en": "left side",
-      "kind": "life",
-      "jlpt": "N4",
-      "used": {
-        "text": "帰る 人は、左がわを 歩いて ください。",
-        "where": "神社",
-        "en": "People going home, please walk on the left."
-      },
-      "example": "道の 左がわを 歩きます。",
-      "exampleEn": "I walk on the left side of the road."
-    },
-    {
-      "id": "omamori",
-      "word": "お守り",
-      "icon": "👝",
-      "easy": "「元気で いますように」などと 願って 持つ、小さい 袋です。",
-      "en": "lucky charm",
-      "kind": "life",
-      "jlpt": "N2",
-      "used": {
-        "text": "去年の お守りを 持って きました。",
-        "where": "神社",
-        "en": "I brought last year's charm."
-      },
-      "example": "かばんに お守りを つけて います。",
-      "exampleEn": "I have a charm on my bag."
-    },
-    {
-      "id": "omikuji",
-      "word": "おみくじ",
-      "icon": "📜",
-      "easy": "今年の ことが 書いて ある 紙です。神社や お寺で 引きます。",
-      "en": "fortune slip",
-      "kind": "life",
-      "jlpt": "N1",
-      "used": {
-        "text": "おみくじを 引きましょう。",
-        "where": "神社",
-        "en": "Let's draw a fortune."
-      },
-      "example": "おみくじは「吉」でした。",
-      "exampleEn": "My fortune was 'good luck.'"
-    },
-    {
-      "id": "musubu",
-      "word": "結ぶ",
-      "forms": ["結びます", "結んで", "結びました", "結んだ"],
-      "icon": "🎀",
-      "easy": "ひもや 紙を つないで、取れない ように する ことです。",
-      "en": "to tie",
-      "kind": "life",
-      "jlpt": "N3",
-      "used": {
-        "text": "紙を 結ぶ 所を 押そう",
-        "where": "神社",
-        "en": "Press the place to tie the paper."
-      },
-      "example": "くつの ひもを 結びます。",
-      "exampleEn": "I tie my shoelaces."
-    },
-    {
-      "id": "ema",
-      "word": "絵馬",
-      "icon": "🐴",
-      "easy": "願いを 書いて、神社に かける 木の 板です。",
-      "en": "wooden plate for wishes",
-      "kind": "life",
-      "jlpt": "N1",
-      "used": {
-        "text": "これは 絵馬です。",
-        "where": "神社",
-        "en": "This is an ema."
-      },
-      "example": "絵馬に 目標を 書きました。",
-      "exampleEn": "I wrote my goal on an ema."
-    },
-    {
-      "id": "denwa-bangou",
-      "word": "電話番号",
-      "icon": "📞",
-      "easy": "電話を かける ときの 番号です。",
-      "en": "phone number",
-      "kind": "life",
-      "jlpt": "N5",
-      "used": {
-        "text": "電話番号は、書きません。",
-        "where": "神社",
-        "en": "We don't write phone numbers."
-      },
-      "example": "会社の 電話番号を メモします。",
-      "exampleEn": "I write down the company's phone number."
-    },
-    {
-      "id": "zenzai",
-      "word": "ぜんざい",
-      "icon": "🥣",
-      "easy": "あまい 豆の スープです。もちが 入って います。",
-      "en": "sweet red bean soup with rice cake",
-      "kind": "life",
-      "jlpt": "N1",
-      "used": {
-        "text": "ぜんざいです。",
-        "where": "神社",
-        "en": "This is zenzai."
-      },
-      "example": "寒い 日に、ぜんざいを 食べます。",
-      "exampleEn": "I eat zenzai on cold days."
-    },
-    {
-      "id": "mochi",
-      "word": "もち",
-      "icon": "🍡",
-      "easy": "米で 作った、やわらかくて のびる 食べ物です。",
-      "en": "rice cake",
-      "kind": "life",
-      "jlpt": "N3",
-      "used": {
-        "text": "中に もちが あります。",
-        "where": "神社",
-        "en": "There is a rice cake inside."
-      },
-      "example": "お正月に もちを 食べます。",
-      "exampleEn": "I eat rice cakes at New Year."
-    },
-    {
-      "id": "nureru",
-      "word": "ぬれる",
-      "forms": ["ぬれて", "ぬれます", "ぬれた"],
-      "icon": "💧",
-      "easy": "水が かかって しめる こと。",
-      "en": "to get wet",
-      "kind": "life",
-      "jlpt": "N4",
-      "used": {
-        "text": "水に ぬれると 弱く なります。",
-        "where": "夏祭りの 広場",
-        "en": "It gets weak when it gets wet."
-      },
-      "example": "雨で かばんが ぬれて います。",
-      "exampleEn": "My bag is wet from the rain."
-    },
-    {
-      "id": "wa",
-      "word": "輪",
-      "icon": "⭕",
-      "easy": "まるい 形。",
-      "en": "ring; circle",
-      "kind": "life",
-      "jlpt": "N4",
-      "used": {
-        "text": "輪に 入って 踊る",
-        "where": "夏祭りの 広場",
-        "en": "Join the circle and dance."
-      },
-      "example": "光って いる 輪を クリックします。",
-      "exampleEn": "I click the glowing ring."
-    },
-    {
-      "id": "hikari",
-      "word": "光",
-      "icon": "💡",
-      "easy": "明るい もの。電気や 火から 出る。",
-      "en": "light",
-      "kind": "life",
-      "jlpt": "N4",
-      "used": {
-        "text": "光は とても 速いです。",
-        "where": "夏祭りの 広場",
-        "en": "Light is very fast."
-      },
-      "example": "窓から 光が 入ります。",
-      "exampleEn": "Light comes in through the window."
-    },
-    {
-      "id": "oto",
-      "word": "音",
-      "icon": "🔊",
-      "easy": "聞こえる もの。人や 物から 出る。",
-      "en": "sound",
-      "kind": "life",
-      "jlpt": "N5",
-      "used": {
-        "text": "音は おそいです。",
-        "where": "夏祭りの 広場",
-        "en": "Sound is slow."
-      },
-      "example": "大きい 音が 聞こえます。",
-      "exampleEn": "I hear a loud sound."
-    },
-    {
-      "id": "tooi",
-      "word": "遠い",
-      "forms": ["遠く", "遠かった", "遠くて"],
-      "icon": "↗️",
-      "easy": "ここから はなれて いる こと。",
-      "en": "far",
-      "kind": "life",
-      "jlpt": "N5",
-      "used": {
-        "text": "花火は どのぐらい 遠い？",
-        "where": "夏祭りの 広場",
-        "en": "How far away are the fireworks?"
-      },
-      "example": "駅は 家から 遠いです。",
-      "exampleEn": "The station is far from my house."
-    },
-    {
-      "id": "toriniku",
-      "word": "とり肉",
-      "icon": "🍗",
-      "easy": "とりの 肉。",
-      "en": "chicken (meat)",
-      "kind": "life",
-      "jlpt": "N5",
-      "used": {
-        "text": "次は、とり肉です。",
-        "where": "居酒屋",
-        "en": "Next is the chicken."
-      },
-      "example": "夜ごはんは とり肉です。",
-      "exampleEn": "Dinner is chicken."
-    },
-    {
-      "id": "yasai",
-      "word": "野菜",
-      "icon": "🥬",
-      "easy": "サラダなどに 入る 食べ物。",
-      "en": "vegetables",
-      "kind": "life",
-      "jlpt": "N5",
-      "used": {
-        "text": "葉の 野菜と きのこです。",
-        "where": "居酒屋",
-        "en": "Leafy vegetables and mushrooms."
-      },
-      "example": "毎日 野菜を 食べます。",
-      "exampleEn": "I eat vegetables every day."
-    },
-    {
-      "id": "tataku",
-      "word": "たたく",
-      "forms": ["たたき", "たたこ", "たたいて", "たたきます", "たたいた"],
-      "icon": "👏",
-      "easy": "手や 物で、強く 打つ こと。",
-      "en": "to hit; to clap",
-      "kind": "life",
-      "jlpt": "N4",
-      "used": {
-        "text": "みんなで 手を たたいて、おわります。",
-        "where": "居酒屋",
-        "en": "We all clap our hands to finish."
-      },
-      "example": "ドアを 2回 たたきます。",
-      "exampleEn": "I knock on the door twice."
-    },
-    {
-      "id": "retsu",
-      "word": "列",
-      "icon": "👥",
-      "easy": "人や 物が、つづいて 並んで いる 形。",
-      "en": "column; line; queue",
-      "kind": "life",
-      "jlpt": "N4",
-      "used": {
-        "text": "お参りの 列は、どちらですか。",
-        "where": "神社",
-        "en": "Which is the line for prayers?"
-      },
-      "example": "表の 左の 列を 見ます。",
-      "exampleEn": "I look at the left column of the table."
-    },
-    {
-      "id": "narabu",
-      "word": "並ぶ",
+      "example": "友だちに 本を 貸します。",
+      "exampleEn": "I lend a book to my friend.",
       "forms": [
-        "並び",
-        "並んで",
-        "並んだ",
-        "並びます",
-        "ならぶ",
-        "ならび",
-        "ならん",
-        "ならびましょう",
-        "並ぼう"
-      ],
-      "icon": "🧍",
-      "easy": "順番に 1つずつ 前に 立つ。",
-      "en": "to line up",
-      "kind": "life",
-      "jlpt": "N4",
-      "used": {
-        "text": "お参りの 列に 並ぼう",
-        "where": "神社",
-        "en": "Let's line up for prayers."
-      },
-      "example": "駅で 並んで 待ちます。",
-      "exampleEn": "I wait in line at the station."
-    },
-    {
-      "id": "amai",
-      "word": "甘い",
-      "forms": ["あまい", "あまく", "あまかった"],
-      "icon": "🍰",
-      "easy": "さとうのような 味。",
-      "en": "sweet",
-      "kind": "life",
-      "jlpt": "N5",
-      "used": {
-        "text": "あまくて、温かいです！",
-        "where": "神社",
-        "en": "It is sweet and warm!"
-      },
-      "example": "この ケーキは 甘いです。",
-      "exampleEn": "This cake is sweet."
+        "貸し",
+        "貸して",
+        "貸さない",
+        "貸さないで",
+        "貸しません",
+        "貸します",
+        "貸せません",
+        "貸せ"
+      ]
     }
   ]
 }

@@ -45,7 +45,7 @@ import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
 
 /**
- * 初詣の 神社（docs/design/13_週ごとの並び.md §21）。作り物の 神社なので 名前を 付けない。
+ * 初詣の 神社（docs/design/13_週ごとの並び.md §22）。作り物の 神社なので 名前を 付けない。
  * 鳥居 → 放送を 聞く → 右の 列に ならぶ → お参り（見て いるだけでも いい）→ おみくじ → 絵馬 → ぜんざい。
  *
  * 台本との 約束:

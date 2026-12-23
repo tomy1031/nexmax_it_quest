@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { usePlay } from "@/stages/play-store";
 import { listenShot } from "@/stages/listen-spots";
+import { fitShot } from "@/three/fit-shot";
 import { useLayout } from "@/three/layout";
 import { useGame } from "@/lib/store";
 import {
@@ -111,7 +112,8 @@ export function CameraRig() {
         layout.camera.mode === "fixed" ? THREE.MathUtils.clamp(next, -1.6, 1.6) : next;
     }
     let fov = 55;
-    const shot = focus ? (layout.shots[focus] ?? listenShot(focus, layout.shots)) : undefined;
+    const found = focus ? (layout.shots[focus] ?? listenShot(focus, layout.shots)) : undefined;
+    const shot = found && fitShot(found, cam.aspect);
     if (shot) {
       desired.current.set(...shot.pos);
       desiredLook.current.set(...shot.look);

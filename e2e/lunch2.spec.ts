@@ -426,6 +426,8 @@ async function checkTownGrows(page: Page) {
       "kenshin",
       "keihi",
       "heya",
+      "hyakkin",
+      "hanko",
       "matsuri",
       "bonenkai",
       "hatsumode",

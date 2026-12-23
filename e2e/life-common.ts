@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
-import { openStage, passWordPreview } from "./helpers";
+import { micReady, openStage, passWordPreview, tapMic } from "./helpers";
 import { playLines } from "./kiku-common";
 
 /**
@@ -393,3 +393,85 @@ export async function stuckTell(page: Page, id: string, ng: Fields): Promise<voi
   await page.getByTestId("tsutaeru-next").click();
   await expect.poll(async () => (await play(page)).panel).toBeNull();
 }
+
+/** 会話の 画面を、書いて 伝える 道で 通す（キーが 無い 人）。1回目は 足りない。 */
+export async function writeTalk(
+  page: Page,
+  said: { ng: string; ok: string },
+  shot: (name: string) => Promise<unknown>,
+): Promise<void> {
+  await expect(page.getByTestId("talk-write")).toBeVisible();
+  await shot("0");
+  await page.getByTestId("talk-write-input").fill(said.ng);
+  await page.getByTestId("talk-write-check").click();
+  await expect(page.getByTestId("talk-write-retry")).toBeVisible();
+  await shot("1-ng");
+  await page.getByTestId("talk-write-input").fill(said.ok);
+  await page.getByTestId("talk-write-check").click();
+  await expect(page.getByTestId("talk-write-ok")).toBeVisible();
+  await shot("2-ok");
+  await page.getByTestId("talk-write-next").click();
+}
+
+/** 会話の 画面を 声の 道（にせの 相手）で 通す。1回目は 足りない。 */
+export async function voiceTalk(
+  page: Page,
+  id: string,
+  said: { ng: string; ok: string },
+): Promise<void> {
+  await expect
+    .poll(
+      async () => {
+        const now = await play(page);
+        if (now.timeCard) await passTimeCard(page);
+        else if (now.wordPreview) await passWordPreview(page);
+        const p = await play(page);
+        return Boolean(p.line || p.waitingFor);
+      },
+      { timeout: 120_000 },
+    )
+    .toBe(true);
+  await page.evaluate(
+    (a) => {
+      (window as unknown as { __fakeLive: unknown }).__fakeLive = { answers: a, reply: "はい" };
+    },
+    [said.ng, said.ok],
+  );
+  await quest(page, "openPanel", "talk", id);
+  await page.getByTestId("talk-start").click();
+  let shots = 0;
+  for (let i = 0; i < 40; i += 1) {
+    await page.waitForTimeout(400);
+    if (await page.getByTestId("talk-next").isVisible()) break;
+    const mic = page.getByTestId("talk-mic");
+    if (!(await micReady(mic))) continue;
+    if (shots < 2) await page.screenshot({ path: `${SHOTS}/voice-${id}-${shots}.png` });
+    shots += 1;
+    await tapMic(mic);
+    await page.waitForTimeout(300);
+    await tapMic(mic);
+    await page.waitForTimeout(700);
+  }
+  await expect(page.getByTestId("talk-next")).toBeVisible();
+  // 1回目は 足りないので、2回 話して いる
+  expect(shots).toBeGreaterThanOrEqual(2);
+  await page.screenshot({ path: `${SHOTS}/voice-${id}-ok.png` });
+  await page.getByTestId("talk-next").click();
+  await expect.poll(async () => (await play(page)).panel).toBeNull();
+}
+
+/** ドルの レートの サービスは、テストでは 本物へ つながず、にせの 答えを 返す（src/lib/rate.ts）。 */
+export async function fakeRate(page: Page, answer: object | "down"): Promise<{ count: number }> {
+  const seen = { count: 0 };
+  await page.route("https://api.frankfurter.dev/**", async (route) => {
+    seen.count += 1;
+    if (answer === "down") await route.abort();
+    else
+      await route.fulfill({
+        json: answer,
+        headers: { "access-control-allow-origin": "*" },
+      });
+  });
+  return seen;
+}
+export const RATE_OK = { amount: 1, base: "USD", date: "2026-12-22", rates: { JPY: 161.68 } };

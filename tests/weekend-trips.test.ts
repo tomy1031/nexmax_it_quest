@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { LISTEN_SPOTS, listenIdOf } from "../src/stages/listen-spots";
 
 /**
- * 週末の 奈良・神戸・花見と、季節の 行事（docs/design/13_週ごとの並び.md §15〜§21）。
+ * 週末の 奈良・神戸・花見と、季節の 行事（docs/design/13_週ごとの並び.md §15〜§22）。
  * 台本が 使う 地点・アップ・押せる 物・演出が 3D の 場面の プログラムに あるか と、
  * tomy さんの 決まり（聞く 練習は 1つ・震災の 場面は クイズに しない・確かめて いない 数字を 書かない）を 見る。
  */

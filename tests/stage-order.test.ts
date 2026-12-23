@@ -111,7 +111,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
     expect(tabs("request")).toEqual(["irai", "ame", "shitsumon", "nippo", "kintai", "horenso"]);
     expect(tabs("ses")).toEqual(["skillsheet", "hajimete", "shiyosho", "shokudo", "card", "kisha"]);
     expect(tabs("aoba")).toEqual([3, "seiri", "miseru", "mail", "toritsugi", "denwa"]);
-    expect(tabs("deliver")).toEqual(["sekkei", "review", "test", "shogai"]);
+    expect(tabs("deliver")).toEqual(["sekkei", "review", "test", "shogai", "yukyu"]);
     expect(tabs("ido")).toEqual([
       "ido-shiru",
       "ido-chosa",
@@ -119,11 +119,11 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
       "ido-compe",
       "ido-release",
     ]);
-    expect(tabs("marine")).toEqual(["youken", "mitsumori"]);
+    expect(tabs("marine")).toEqual(["youken", "shucho", "mitsumori"]);
     expect(tabs("town1")).toEqual(["hanami", "life2", "nomikai", "kaerimichi", "heya", "yakusho"]);
-    expect(tabs("town2")).toEqual(["supermarket", "ginko", "gomi", "kyoto", "kusuri", "keihi"]);
-    expect(tabs("town3")).toEqual(["byoin", "yubin", "nara", "kenshin", "ems", "kobe"]);
-    expect(tabs("town4")).toEqual(["kyuryo", "yukyu", "bosai", "taifu", "shucho", "nenmatsu"]);
+    expect(tabs("town2")).toEqual(["supermarket", "ginko", "hyakkin", "hanko", "gomi", "kyoto"]);
+    expect(tabs("town3")).toEqual(["kusuri", "keihi", "byoin", "yubin", "nara", "kenshin"]);
+    expect(tabs("town4")).toEqual(["ems", "kobe", "kyuryo", "bosai", "taifu", "nenmatsu"]);
     expect(tabs("town5")).toEqual(["matsuri", "bonenkai", "hatsumode"]);
   });
 
@@ -148,7 +148,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
     }
     // 仕事の ステージには gate を 書かない
     expect(work.every((s) => s.gate === undefined)).toBe(true);
-    // 生活の ステージの 数（花見・ランチ2・飲み会・終電・部屋・スーパー・区役所・銀行・ごみ・京都・薬局・経費・病院・不在票・奈良・健康診断・国際郵便・神戸・給料・有給・地震・台風・出張・年末調整・夏祭り・忘年会・初詣）
+    // 生活の ステージの 数（花見・ランチ2・飲み会・終電・部屋・区役所・スーパー・銀行・100円ショップ・印鑑・ごみ・京都・薬局・経費・病院・不在票・奈良・健康診断・国際郵便・神戸・給料・地震・台風・年末調整・夏祭り・忘年会・初詣）
     expect(life).toHaveLength(27);
   });
 
@@ -195,12 +195,14 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
         "keihi",
         "heya",
         "hanami",
+        "hyakkin",
+        "hanko",
         "matsuri",
         "bonenkai",
         "hatsumode",
       ].sort(),
     );
-    expect(saves).toHaveLength(63);
+    expect(saves).toHaveLength(65);
   });
 
   it("after は 並びに ある ステージで、自分より 前", () => {
@@ -300,7 +302,15 @@ describe("開く 条件", () => {
     expect(wk4.get("heya")).toBe(true);
     expect(wk4.get("yakusho")).toBe(false);
     const ses = openOf(workUntil("skillsheet"));
-    for (const tab of ["yakusho", "supermarket", "ginko", "gomi", "kyoto"] as const) {
+    for (const tab of [
+      "yakusho",
+      "supermarket",
+      "ginko",
+      "hyakkin",
+      "hanko",
+      "gomi",
+      "kyoto",
+    ] as const) {
       expect(ses.get(tab), tab).toBe(true);
     }
     expect(ses.get("kusuri")).toBe(false);

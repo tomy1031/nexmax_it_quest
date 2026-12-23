@@ -3,7 +3,7 @@ import type { AvatarConfig } from "@/lib/store";
 import { shade, softMaterial, yukataMaterial } from "@/three/avatar-parts";
 
 /**
- * 浴衣（夏祭りの 間だけ 着る 服。docs/design/13_週ごとの並び.md §19）。
+ * 浴衣（夏祭りの 間だけ 着る 服。docs/design/13_週ごとの並び.md §20）。
  * 上着と 袖は avatar.glb の 形に 模様を かけ、下の 長い 布・えり・帯・たもと（下に たれる 袖）を ここで 足す。
  * えりは、着る 人の 左がわの 布が 上（前から 見ると 小文字の y の 形）。
  * 色は config.coat（浴衣）と config.pants（帯）。
