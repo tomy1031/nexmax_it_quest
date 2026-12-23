@@ -484,7 +484,7 @@ function ChozuSign() {
           lines.forEach((k, i) => {
             drawRuby(ctx, t(k), w * 0.04, h * (0.36 + i * 0.185), {
               size: h * 0.068,
-              color: i === 3 ? "#b9401f" : "#2a2523",
+              color: "#2a2523",
               rubyColor: "#0a6bd6",
             });
           });

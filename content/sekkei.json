@@ -5,7 +5,7 @@
     "kind": "zu-hyo",
     "no": "2.1",
     "title": "予約の フォーム",
-    "version": "v1.1（3月 26日）",
+    "version": "v1.1（6月 18日）",
     "zu": {
       "site": "Aoba 抹茶カフェ",
       "url": "aoba-matcha.example/reserve",
@@ -15,7 +15,7 @@
     "head": { "item": "項目", "need": "必須／任意", "limit": "文字数・数", "ex": "例" },
     "items": [
       { "id": "name", "label": "名前", "hissu": true, "limit": "20文字まで", "ex": "山田 花子" },
-      { "id": "date", "label": "日", "hissu": true, "limit": "—", "ex": "4月 10日" },
+      { "id": "date", "label": "日", "hissu": true, "limit": "—", "ex": "7月 24日" },
       { "id": "people", "label": "人数", "hissu": true, "limit": "1〜8人", "ex": "2人" },
       {
         "id": "phone",
@@ -83,7 +83,7 @@
       { "id": "what", "text": "予約の フォームを 作って ください。" },
       { "id": "doc", "text": "設計書 2.1を 見て ください。" },
       { "id": "people", "text": "人数は 1〜10人です。" },
-      { "id": "date", "text": "5月 14日（金）までに お願いします。" }
+      { "id": "date", "text": "7月 9日（金）までに お願いします。" }
     ],
     "fixed": { "id": "people", "text": "人数は 1〜8人です。" }
   },

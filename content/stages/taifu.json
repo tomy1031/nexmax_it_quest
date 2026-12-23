@@ -53,6 +53,11 @@
       "words": ["taifu", "chikazuku", "hinan"],
       "beats": [
         {
+          "t": "time-card",
+          "day": 0,
+          "time": "15:00"
+        },
+        {
           "t": "wear",
           "outfit": "casual"
         },

@@ -173,16 +173,18 @@ export function HomeScene({
   const stageDay = usePlay((s) => s.stageDay) ?? HIRE_DAY;
   // 地震の ステージの 家での そなえ: たんす・テレビ・電子レンジは SonaeHome が 出す（ゆれると 倒れる）
   const sonae = stageId === "bosai";
-  // カレンダーの 日: 前の 日の 夜は 入社式の 前の 日、再配達を 受け取る 夜は 次の 日、台風の 朝と 家での そなえは 2日 あと、ほかは その ステージの 日
+  // カレンダーの 日: 前の 日の 夜は 入社式の 前の 日、再配達を 受け取る 夜は 次の 日、台風の 朝と 家での そなえは 2日 あと、健康診断の 前の日の 夜は お知らせの 3日 あと、ほかは その ステージの 日
   const today = homeDate(
     stageDay,
-    night
-      ? -1
-      : yubin || stageId === "nenmatsu"
-        ? 1
-        : sonae || (rain && stageId === "taifu")
-          ? 2
-          : 0,
+    stageId === "kenshin"
+      ? 3
+      : night
+        ? -1
+        : yubin || stageId === "nenmatsu"
+          ? 1
+          : sonae || (rain && stageId === "taifu")
+            ? 2
+            : 0,
   );
   const winter = sceneSeason(stageDay) === "winter";
   const leaveAt = useGame((s) => s.leaveAt);

@@ -20,7 +20,7 @@
       "id": "aoba-dev",
       "title": "開発の 環境",
       "repo": "aoba-reserve",
-      "intro": ["もうすぐ Aobaの 仕事が 始まります。", "今日は 開発の 環境を 作って ください。"],
+      "intro": ["次の 仕事の 準備を します。", "今日は 開発の 環境を 作って ください。"],
       "base": [
         "$ git clone git@github.com:nextmake/aoba-reserve.git",
         "Cloning into 'aoba-reserve'...",

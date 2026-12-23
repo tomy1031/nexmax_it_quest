@@ -136,7 +136,7 @@ describe("チケットの コメントと レビューの お願い", () => {
     const kw = board.comment.keywords;
     expect(
       judgeTicketComment(
-        "予約の フォームを 作ります。設計書 2.1を 見ます。5月 14日までに 作ります。",
+        "予約の フォームを 作ります。設計書 2.1を 見ます。7月 9日までに 作ります。",
         kw,
       ),
     ).toBe(true);
@@ -221,25 +221,25 @@ describe("質問の 判定（数字の 向き・番号）", () => {
     expect(SEKKEI.awanai.missDoc).not.toContain("合って います");
   });
 
-  it("しめきりは 5月 14日（金）で、チケットの コメントの 日にちも 合う", () => {
+  it("しめきりは 7月 9日（金）で、チケットの コメントの 日にちも 合う", () => {
     const board = TICKET_BOARDS.find((b) => b.id === "aoba-30")!;
     const kw = board.comment.keywords;
     for (const t of [
-      "予約の フォームを 作ります。設計書 2.1を 見ます。5月 14日までに 作ります。",
-      "予約の フォームを 作ります。設計書 2.1を 見ます。5/14までに 作ります。",
-      "予約フォームを 作ります。設計書の 2.1を 見ます。5月14日の 金曜日までに 作ります。",
+      "予約の フォームを 作ります。設計書 2.1を 見ます。7月 9日までに 作ります。",
+      "予約の フォームを 作ります。設計書 2.1を 見ます。7/9までに 作ります。",
+      "予約フォームを 作ります。設計書の 2.1を 見ます。7月9日の 金曜日までに 作ります。",
       "予約の フォームを 作ります。設計書 2.1を 見ます。金曜日までに 作ります。",
     ])
       expect(judgeTicketComment(t, kw), t).toBe(true);
-    // 前の しめきり（4月 9日）では 合わない
+    // 前の しめきり（4月 10日）では 合わない
     expect(
       judgeTicketComment(
-        "予約の フォームを 作ります。設計書 2.1を 見ます。4月 9日までに 作ります。",
+        "予約の フォームを 作ります。設計書 2.1を 見ます。4月 10日までに 作ります。",
         kw,
       ),
     ).toBe(false);
     const texts = board.issues.find((i) => i.no === board.goal)!.comments.map((c) => c.text);
-    expect(texts).toContain("5月 14日（金）までに お願いします。");
+    expect(texts).toContain("7月 9日（金）までに お願いします。");
     // 採用ページは まだ 作って いる 途中（公開しました では ない）
     const prev = board.issues.find((i) => i.no === 29)!;
     expect(prev.state).toBe("open");

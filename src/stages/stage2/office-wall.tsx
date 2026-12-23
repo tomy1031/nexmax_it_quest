@@ -5,7 +5,7 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { Prop } from "@/factory/props";
 import { drawRuby, FONT_FAMILY, measureRuby, roundRect } from "@/factory/text-canvas";
 import { gameDate, HIRE_DAY } from "@/lib/season";
-import { dayKey, nthWeekday, octToday, useYukyuScene } from "@/lib/yukyu";
+import { dayKey, octToday, useYukyuScene } from "@/lib/yukyu";
 import { useGame } from "@/lib/store";
 import { usePlay } from "@/stages/play-store";
 import { COLUMNS, useKanban, type KanbanCard, type KanbanView } from "@/stages/stage2/kanban";
@@ -409,7 +409,26 @@ const MONTHS = [
 /** とちゅうで 日が 進む ステージの、その 場面の 日（生活の ステージ2。docs/design/25_生活のステージ2.md §4）。 */
 const SECTION_DAY: Record<string, string> = {
   "taifu/s03-kaisha": "09-13",
-  "shucho/s05-miyage": "06-16",
+  "shucho/s05-miyage": "10-20",
+  "ticket/t04-genin": "04-07",
+  "ticket/t05-betsu": "04-07",
+  "ticket/t06-tsutaeru": "04-07",
+  "ticket/t07-review": "04-07",
+  "sekkei/s04-naosu": "06-28",
+  "denwa-adv/s04-orikaeshi": "07-09",
+  "test/s03-mieru": "07-28",
+  "test/s04-shiraseru": "07-28",
+  "kenshin/n04-kekka": "08-17",
+  "kyoto/s06-getsuyo": "05-17",
+  "nara/s06-getsuyo": "07-19",
+  "kobe/s06-getsuyo": "08-09",
+  "youken/s07-youken": "08-27",
+  "youken/s08-goui": "08-27",
+  "mitsumori/s04-mihon": "09-01",
+  "mitsumori/s05-tashikameru": "09-01",
+  "mitsumori/s06-hani": "09-01",
+  "mitsumori/s10-koeta": "09-08",
+  "mitsumori/s12-okuru": "09-08",
   "nenmatsu/s03-meisai": "12-24",
   "nenmatsu/s04-gensen": "12-24",
 };
@@ -423,13 +442,7 @@ export function WallCalendar({ position, rotationY = 0 }: { position: V3; rotati
   const sectionDay = usePlay((s) => SECTION_DAY[`${s.stageId}/${s.sectionId}`]);
   const ownDay = usePlay((s) => s.stageDay) ?? HIRE_DAY;
   const stageDay = sectionDay ?? ownDay;
-  const day =
-    stageId === "yukyu" && october
-      ? dayKey(octToday(year))
-      : stageId === "ticket"
-        ? // 「月曜日の 朝」に 始まる。どの 年でも 曜日が 合う ように、4月の 第2月曜日に する
-          dayKey(nthWeekday(year, 4, 1, 2))
-        : stageDay;
+  const day = stageId === "yukyu" && october ? dayKey(octToday(year)) : stageDay;
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       <mesh position={[0, 0.27, -0.004]}>

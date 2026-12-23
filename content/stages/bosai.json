@@ -2,7 +2,7 @@
   "id": "bosai",
   "title": "日本の 生活：地震の そなえ",
   "subtitle": "会社で 地震が 来ました。身を 守って、安否を 伝えます。さいごに、自分の 部屋で そなえます。",
-  "day": "11-12",
+  "day": "11-19",
   "chapters": [
     {
       "no": 1,
@@ -72,6 +72,11 @@
       "spawn": "bosai-stand",
       "words": ["jishin", "yure"],
       "beats": [
+        {
+          "t": "time-card",
+          "day": 0,
+          "time": "14:00"
+        },
         {
           "t": "wear",
           "outfit": "office"
