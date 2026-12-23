@@ -25,7 +25,8 @@ export function labelPoint(id: AreaTheme) {
   const { site, size, yaw, height, tilt, lift } = districtAnchor(id);
   return new T.Vector3(0, size * height, 0).applyMatrix4(frame(site, yaw, lift, tilt));
 }
-function scenery(night: boolean, low: boolean, season: Season) {
+/** 街の 形（地球儀と、オープニングの 動画の 撮影で 使う）。 */
+export function scenery(night: boolean, low: boolean, season: Season) {
   const shadows: Shadow[] = [];
   const c = new Craft(night, low);
   const buildings = ids.map((id) => {
