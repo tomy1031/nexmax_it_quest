@@ -42,6 +42,8 @@ export type StageTab =
   | "shitsumon"
   | "mail"
   | "kyoto"
+  | "nara"
+  | "kobe"
   | "skillsheet"
   | "ido-shiru"
   | "seiri"
@@ -223,6 +225,10 @@ const LINES: readonly Line[] = [
   { tab: "kusuri",     save: "kusuri",      area: "town2",   labelKey: "select.tabKusuri",     icon: "💊", roof: "#3aa0d8", wall: "#f0fbff", kind: "shop", words: true, gate: 3 },
   { tab: "byoin",      save: "byoin",       area: "town2",   labelKey: "select.tabByoin",      icon: "🏥", roof: "#5bb8b0", wall: "#f3fbfa", kind: "shop", words: true, gate: "mail" },
   { tab: "yubin",      save: "yubin",       area: "town2",   labelKey: "select.tabYubin",      icon: "📮", roof: "#3f6fa3", wall: "#f4f6fa", kind: "flat", words: true, gate: "denwa" },
+  // 3週目の 土曜日の 奈良。町2 の いちばん 後ろ（docs/design/13_週ごとの並び.md §15）
+  { tab: "nara",       save: "nara",        area: "town2",   labelKey: "select.tabNara",       icon: "🦌", roof: "#8a6a3f", wall: "#f6f2df", kind: "shop", words: true, gate: "denwa" },
+  // 5月の 土曜日の 神戸。町3 の はじめ（§16）
+  { tab: "kobe",       save: "kobe",        area: "town3",   labelKey: "select.tabKobe",       icon: "⚓", roof: "#a4483a", wall: "#eef5fb", kind: "shop", words: true, gate: "shogai" },
   { tab: "kyuryo",     save: "kyuryo",      area: "town3",   labelKey: "select.tabKyuryo",     icon: "💴", roof: "#3f8f7a", wall: "#f4f8ee", kind: "tall", words: true, gate: "shogai" },
   { tab: "yukyu",      save: "yukyu",       area: "town3",   labelKey: "select.tabYukyu",      icon: "🌴", roof: "#2f6f5e", wall: "#eef8f2", kind: "flat", gate: "shogai" },
   { tab: "bosai",      save: "bosai",       area: "town3",   labelKey: "select.tabBosai",      icon: "⛑️", roof: "#e0803a", wall: "#fbf6ea", kind: "flat", words: true, gate: "shogai" },

@@ -40,7 +40,9 @@ import byoin from "@content/stages/byoin.json";
 import yakusho from "@content/stages/yakusho.json";
 import ginko from "@content/stages/ginko.json";
 import gomi from "@content/stages/gomi.json";
+import kobe from "@content/stages/kobe.json";
 import kyoto from "@content/stages/kyoto.json";
+import nara from "@content/stages/nara.json";
 import skillsheet from "@content/stages/skillsheet.json";
 import hajimete from "@content/stages/hajimete.json";
 import shiyosho from "@content/stages/shiyosho.json";
@@ -164,6 +166,8 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   toritsugi: "transfer",
   kyuryo: "yen",
   kyoto: "ticket",
+  nara: "ticket",
+  kobe: "ticket",
   skillsheet: "handshake",
   "ido-shiru": "ticket",
   hajimete: "idcard",
@@ -425,6 +429,8 @@ function StageSelectView() {
   const ginkoOpen = isOpen("ginko");
   const gomiOpen = isOpen("gomi");
   const kyotoOpen = isOpen("kyoto");
+  const naraOpen = isOpen("nara");
+  const kobeOpen = isOpen("kobe");
   const bosaiOpen = isOpen("bosai");
   const yubinOpen = isOpen("yubin");
   const kyuryoOpen = isOpen("kyuryo");
@@ -2546,6 +2552,44 @@ function StageSelectView() {
                     />
                   )}
 
+                  {/* 3週目の 週末: 奈良の 鹿と 大仏（docs/design/13_週ごとの並び.md §15） */}
+                  {tab === "nara" && (
+                    <StageTicketCard
+                      stageNo="nara"
+                      badgeKey="select.nara"
+                      stageId="nara"
+                      stage={nara}
+                      stops={NARA_STOPS}
+                      mascot="hello.webp"
+                      headerBg="bg-[linear-gradient(135deg,#e3f2d4_0%,#fdf8e6_55%,#e4f4ff_100%)]"
+                      badgeBg="bg-[#6d5230]"
+                      unlocked={naraOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/nara?from=${section}` : "/stage/nara")
+                      }
+                    />
+                  )}
+
+                  {/* 5月の 週末: 港の 町 神戸（docs/design/13_週ごとの並び.md §16） */}
+                  {tab === "kobe" && (
+                    <StageTicketCard
+                      stageNo="kobe"
+                      badgeKey="select.kobe"
+                      stageId="kobe"
+                      stage={kobe}
+                      stops={KOBE_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#dcecfb_0%,#fff6ec_55%,#fbe3dc_100%)]"
+                      badgeBg="bg-[#2f5f9e]"
+                      unlocked={kobeOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/kobe?from=${section}` : "/stage/kobe")
+                      }
+                    />
+                  )}
+
                   {/* 地震と 台風の そなえ（docs/design/08_ランチと飲み会.md §5-6） */}
                   {tab === "bosai" && (
                     <StageTicketCard
@@ -2793,6 +2837,18 @@ const KYURYO_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "smartphone", key: "kyuryo.stop1" },
   { img: "receipt", key: "kyuryo.stop2" },
   { img: "yen", key: "kyuryo.stop3" },
+];
+
+const NARA_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "station", key: "nara.stop1" },
+  { img: "bow", key: "nara.stop2" },
+  { img: "speak", key: "nara.stop3" },
+];
+
+const KOBE_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "station", key: "kobe.stop1" },
+  { img: "bow", key: "kobe.stop2" },
+  { img: "speak", key: "kobe.stop3" },
 ];
 
 const KYOTO_STOPS: readonly { img: string; key: UiKey }[] = [

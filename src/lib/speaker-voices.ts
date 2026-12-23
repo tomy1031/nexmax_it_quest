@@ -54,6 +54,8 @@ export const SPEAKER_VOICES: Record<string, SpeakerVoiceProfile> = {
   // 松井社長（入社式の 社長の 話。docs/design/16_社長の話.md §3）: 落ち着いた 社長らしい 声。
   // Live で 使えると 分かって いる 声から えらんだ（読み方の 指示は scripts/generate_audio.ts の styleHintFor）
   matsui: { geminiVoice: "Charon", gender: "m", pitch: 0.86, rate: 0.82 },
+  // 観光の 案内の 人（奈良公園・北野。名前の 無い 人）: はっきり 話す 声
+  guide: { geminiVoice: "Leda", gender: "f", pitch: 1.02, rate: 0.85 },
   // ネクマックス: 明るく 親しみやすい マスコットボイス
   nexmax: { geminiVoice: "Zephyr", gender: "f", pitch: 1.12, rate: 0.86 },
   staff: { geminiVoice: "Orus", gender: "m", pitch: 0.92, rate: 0.86 },

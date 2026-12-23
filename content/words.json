@@ -11617,6 +11617,265 @@
       "jlpt": "N1",
       "example": "足す ときは、もう一度 見積もります。",
       "exampleEn": "When we add something, we estimate again."
+    },
+    {
+      "id": "otera",
+      "word": "お寺",
+      "icon": "🛕",
+      "easy": "ほとけを まつって いる 建物。",
+      "en": "Buddhist temple",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "東大寺に 着きました。大きい お寺です。",
+        "where": "奈良の 週末",
+        "en": "I have arrived at Todaiji. It is a big temple."
+      },
+      "example": "京都で お寺を 見ました。",
+      "exampleEn": "I saw temples in Kyoto."
+    },
+    {
+      "id": "modosu",
+      "word": "もどす",
+      "forms": ["もどし", "もどします", "もどして", "もどした", "もどさ"],
+      "icon": "↩️",
+      "easy": "前の 場所や 状態に かえす こと。",
+      "en": "to put back; to return",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "正解！ 買った 店に もどしました。",
+        "where": "神戸の 週末",
+        "en": "Correct! You returned it to the shop where you bought it."
+      },
+      "example": "本を もとの 所に もどします。",
+      "exampleEn": "I put the book back where it was."
+    },
+    {
+      "id": "nokosu",
+      "word": "残す",
+      "forms": ["残し", "残します", "残して", "残した", "残さ", "残さない"],
+      "icon": "📝",
+      "easy": "なくさないで、そこに おく こと。",
+      "en": "to leave; to keep",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "こわれた 岸を、そのまま 残して います。",
+        "where": "神戸の 週末",
+        "en": "The broken quay is kept just as it was."
+      },
+      "example": "ごはんを 残しません。",
+      "exampleEn": "I do not leave any rice."
+    },
+    {
+      "id": "tokkyu",
+      "word": "特急",
+      "icon": "🚄",
+      "easy": "とても 速い 電車です。止まる 駅が 少ないです。",
+      "en": "limited express train",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "今日は、特急で 奈良へ 行きます。",
+        "where": "奈良の 週末",
+        "en": "Today we are taking a limited express to Nara."
+      },
+      "example": "特急で 旅行に 行きます。",
+      "exampleEn": "I go on a trip by limited express."
+    },
+    {
+      "id": "tokkyuken",
+      "word": "特急券",
+      "icon": "🎫",
+      "easy": "特急に 乗る ための 券です。",
+      "en": "limited express ticket",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "正解！ 特急券を 買いました。",
+        "where": "奈良の 週末",
+        "en": "Correct! You bought a limited express ticket."
+      },
+      "example": "機械で 特急券を 買います。",
+      "exampleEn": "I buy a limited express ticket from the machine."
+    },
+    {
+      "id": "shika-2",
+      "word": "鹿",
+      "icon": "🦌",
+      "easy": "足が 細くて、速く 走る 動物です。",
+      "en": "deer",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "え！ 鹿が 道を 歩いて います！",
+        "where": "奈良の 週末",
+        "en": "Wow! Deer are walking on the path!"
+      },
+      "example": "奈良で 鹿を 見ました。",
+      "exampleEn": "I saw deer in Nara."
+    },
+    {
+      "id": "yasei",
+      "word": "野生",
+      "icon": "🌿",
+      "easy": "人が 飼って いない 動物や 植物の ことです。",
+      "en": "wild (animals, plants)",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "奈良の 鹿は、野生の 動物です。",
+        "where": "奈良の 週末",
+        "en": "The deer in Nara are wild animals."
+      },
+      "example": "山に 野生の さるが います。",
+      "exampleEn": "There are wild monkeys in the mountains."
+    },
+    {
+      "id": "senbei",
+      "word": "せんべい",
+      "icon": "🍘",
+      "easy": "うすくて かたい、日本の お菓子です。",
+      "en": "rice cracker",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "正解！ あげて いい 物は、鹿せんべいだけです。",
+        "where": "奈良の 週末",
+        "en": "Correct! You may give the deer only deer crackers."
+      },
+      "example": "お茶と いっしょに せんべいを 食べます。",
+      "exampleEn": "I eat rice crackers with tea."
+    },
+    {
+      "id": "mochikaeru",
+      "word": "持ち帰る",
+      "forms": ["持ち帰ります", "持ち帰って", "持ち帰った", "持ち帰り"],
+      "icon": "🛍️",
+      "easy": "持って、家に 帰る ことです。",
+      "en": "to take home",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "この ごみは、家に 持ち帰ります。",
+        "where": "奈良の 週末",
+        "en": "I will take this trash home."
+      },
+      "example": "のこった 料理を 持ち帰ります。",
+      "exampleEn": "I take the leftover food home."
+    },
+    {
+      "id": "daibutsu",
+      "word": "大仏",
+      "icon": "🪷",
+      "easy": "とても 大きい ほとけの 像です。",
+      "en": "giant statue of Buddha",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "正解！ 大仏は 14.98メートルです。",
+        "where": "奈良の 週末",
+        "en": "Correct! The great Buddha is 14.98 meters tall."
+      },
+      "example": "奈良の 大仏を 見に 行きます。",
+      "exampleEn": "I am going to see the great Buddha in Nara."
+    },
+    {
+      "id": "takasa",
+      "word": "高さ",
+      "icon": "📏",
+      "easy": "下から 上までの 長さです。",
+      "en": "height",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "約9人で、大仏と 同じ 高さです！",
+        "where": "奈良の 週末",
+        "en": "About nine people standing on each other make the same height as the great Buddha!"
+      },
+      "example": "机の 高さを はかります。",
+      "exampleEn": "I measure the height of the desk."
+    },
+    {
+      "id": "minato",
+      "word": "港",
+      "icon": "⚓",
+      "easy": "船が 着いたり、出たり する 所です。",
+      "en": "port; harbor",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "神戸は、大きい 港が ある 町です。",
+        "where": "神戸の 週末",
+        "en": "Kobe is a town with a big port."
+      },
+      "example": "港で 大きい 船を 見ました。",
+      "exampleEn": "I saw a big ship at the port."
+    },
+    {
+      "id": "oka",
+      "word": "丘",
+      "icon": "⛰️",
+      "easy": "山より 低い、少し 高い 土地です。",
+      "en": "hill",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "どうして、丘に 外国人の 家が ありますか。",
+        "where": "神戸の 週末",
+        "en": "Why are there foreigners' houses on the hill?"
+      },
+      "example": "丘の 上から 町を 見ます。",
+      "exampleEn": "I look at the town from the top of the hill."
+    },
+    {
+      "id": "gaikokujin",
+      "word": "外国人",
+      "icon": "🌏",
+      "easy": "ほかの 国の 人です。",
+      "en": "foreigner; person from another country",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "昔、外国人が 住んで いた 家です。",
+        "where": "神戸の 週末",
+        "en": "These are houses where foreigners lived long ago."
+      },
+      "example": "この 町には、外国人が たくさん 住んで います。",
+      "exampleEn": "Many people from other countries live in this town."
+    },
+    {
+      "id": "iremono",
+      "word": "入れ物",
+      "icon": "🥡",
+      "easy": "物を 入れる ための 物です。",
+      "en": "container",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "食べました。入れ物が のこりました。",
+        "where": "神戸の 週末",
+        "en": "I ate it. The container is left."
+      },
+      "example": "入れ物に お弁当を 入れます。",
+      "exampleEn": "I put my lunch in a container."
+    },
+    {
+      "id": "shinsai",
+      "word": "震災",
+      "icon": "🕯️",
+      "easy": "大きい 地震で、人や 町が こまる ことです。",
+      "en": "earthquake disaster",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "ここは、震災の 記録が ある 所です。",
+        "where": "神戸の 週末",
+        "en": "This is a place with a record of the earthquake disaster."
+      },
+      "example": "震災の 話を 本で 読みました。",
+      "exampleEn": "I read about the earthquake disaster in a book."
     }
   ]
 }

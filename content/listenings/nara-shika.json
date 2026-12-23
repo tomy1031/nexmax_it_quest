@@ -1,0 +1,278 @@
+{
+  "$comment": "週末の 奈良（docs/design/13_週ごとの並び.md §15）。奈良公園の 案内の 人（架空）の 話。中身は 奈良県と 奈良の鹿愛護会の よびかけ（docs/research/奈良.md）だけ。全部の 文で 聞こえた 言葉を 打ち、絵は 打った あとの 確認。",
+  "id": "nara-shika",
+  "title": "鹿と 会う ときの 話",
+  "focus": "鹿に 会ったら、何に 気を つけますか。",
+  "participants": [
+    {
+      "id": "guide",
+      "name": "案内の 人",
+      "voice": "Leda"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "guide",
+      "text": "奈良公園の 鹿は、野生の 動物です。"
+    },
+    {
+      "speaker": "guide",
+      "text": "鹿せんべいは、鹿の おやつです。"
+    },
+    {
+      "speaker": "guide",
+      "text": "パンや お菓子は、あげないで ください。"
+    },
+    {
+      "speaker": "guide",
+      "text": "せんべいは、早く あげて ください。"
+    },
+    {
+      "speaker": "guide",
+      "text": "鹿に さわらないで ください。"
+    },
+    {
+      "speaker": "guide",
+      "text": "かばんにも 気を つけて ください。"
+    },
+    {
+      "speaker": "guide",
+      "text": "ごみは、家に 持ち帰って ください。"
+    }
+  ],
+  "keywords": [
+    "奈良公園",
+    "鹿",
+    "野生",
+    "動物",
+    "せんべい",
+    "おやつ",
+    "パン",
+    "お菓子",
+    "あげないで",
+    "早く",
+    "あげて",
+    "さわらないで",
+    "かばん",
+    "気",
+    "つけて",
+    "ごみ",
+    "家",
+    "持ち帰って"
+  ],
+  "preOpen": ["です", "ください"],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "野生",
+      "en": "wild"
+    },
+    {
+      "word": "おやつ",
+      "en": "snack"
+    },
+    {
+      "word": "お菓子",
+      "en": "sweets"
+    },
+    {
+      "word": "持ち帰って",
+      "en": "take home"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "野生",
+        "en": "wild"
+      },
+      {
+        "word": "気を つけて",
+        "en": "to be careful"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "ie",
+              "label": "家で 飼う",
+              "icons": ["🏠", "🐕"]
+            },
+            {
+              "id": "ori",
+              "label": "動物園に いる",
+              "icons": ["🎫", "🦁"]
+            },
+            {
+              "id": "mori",
+              "label": "自分で くらす",
+              "icons": ["🌳", "🦌", "🌿"]
+            }
+          ],
+          "answer": "mori"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "hito",
+              "label": "人が 食べる",
+              "icons": ["🧑", "🍘"]
+            },
+            {
+              "id": "shika",
+              "label": "鹿が 食べる",
+              "icons": ["🦌", "🍘"]
+            },
+            {
+              "id": "tori",
+              "label": "鳥が 食べる",
+              "icons": ["🐦", "🍘"]
+            }
+          ],
+          "answer": "shika"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "dame",
+              "label": "パンと お菓子は だめ",
+              "icons": ["🍞", "🍬", "❌"]
+            },
+            {
+              "id": "mizu",
+              "label": "水は だめ",
+              "icons": ["💧", "❌"]
+            },
+            {
+              "id": "ii",
+              "label": "パンと お菓子は いい",
+              "icons": ["🍞", "🍬", "⭕"]
+            }
+          ],
+          "answer": "dame"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "kakusu",
+              "label": "うしろに かくす",
+              "icons": ["🍘", "🙈"]
+            },
+            {
+              "id": "hayai",
+              "label": "すぐに あげる",
+              "icons": ["🍘", "➡️", "🦌"]
+            },
+            {
+              "id": "matsu",
+              "label": "長く 待たせる",
+              "icons": ["🦌", "⏳", "⏳"]
+            }
+          ],
+          "answer": "hayai"
+        },
+        "action": {
+          "question": "せんべいを 持って います。鹿が 前に 来ました。どう しますか。",
+          "options": [
+            {
+              "text": "高く 上げて、待たせる"
+            },
+            {
+              "text": "すぐに せんべいを あげる",
+              "correct": true
+            },
+            {
+              "text": "せんべいを かばんに 入れる"
+            }
+          ],
+          "ok": "正解！ 待たせないで、すぐに あげます。",
+          "ng": "不正解。待たせると、鹿が おこる ことが あります。すぐに あげます。"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "noru",
+              "label": "鹿に 乗る",
+              "icons": ["🦌", "🧍", "⭕"]
+            },
+            {
+              "id": "te",
+              "label": "手で さわるのは だめ",
+              "icons": ["✋", "🦌", "❌"]
+            },
+            {
+              "id": "foto",
+              "label": "写真は だめ",
+              "icons": ["📷", "❌"]
+            }
+          ],
+          "answer": "te"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "kaban",
+              "label": "かばんを よく 見る",
+              "icons": ["👜", "👀"]
+            },
+            {
+              "id": "kasa",
+              "label": "かさを 持つ",
+              "icons": ["☂️"]
+            },
+            {
+              "id": "kutsu",
+              "label": "くつを ぬぐ",
+              "icons": ["👟", "⬇️"]
+            }
+          ],
+          "answer": "kaban"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "kusa",
+              "label": "草の 上に おく",
+              "icons": ["🌿", "🗑️"]
+            },
+            {
+              "id": "ie",
+              "label": "家に 持って 帰る",
+              "icons": ["🛍️", "➡️", "🏠"]
+            },
+            {
+              "id": "shika",
+              "label": "鹿に あげる",
+              "icons": ["🗑️", "➡️", "🦌"]
+            }
+          ],
+          "answer": "ie"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "nara-shika-hanashi",
+    "title": "鹿と 会う ときの 注意",
+    "text": "鹿は 野生の 動物。あげて いいのは 鹿せんべいだけ。早く あげる。さわらない。かばんに 気を つける。ごみは 家に 持ち帰る。"
+  }
+}

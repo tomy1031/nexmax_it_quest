@@ -14,6 +14,13 @@ import { YubinScene } from "@/stages/life/YubinScene";
 import { HomeScene } from "@/stages/stage1/HomeScene";
 import { KyotoEkiScene } from "@/stages/life/KyotoEkiScene";
 import { InariScene } from "@/stages/life/InariScene";
+import { NaraEkiScene } from "@/stages/life/NaraEkiScene";
+import { NaraKoenScene } from "@/stages/life/NaraKoenScene";
+import { DaibutsuScene } from "@/stages/life/DaibutsuScene";
+import { KobeEkiScene } from "@/stages/life/KobeEkiScene";
+import { KitanoScene } from "@/stages/life/KitanoScene";
+import { NankinmachiScene } from "@/stages/life/NankinmachiScene";
+import { MerikenScene } from "@/stages/life/MerikenScene";
 
 /** 台本の scene の名前 → 3D の場面（生活の ステージ）。 */
 export function LifeScene({ id }: { id: SceneId }) {
@@ -50,6 +57,22 @@ export function LifeScene({ id }: { id: SceneId }) {
       return <KyotoEkiScene />;
     case "inari":
       return <InariScene />;
+    // 週末の 奈良（近鉄の 駅 → 奈良公園 → 大仏殿）
+    case "nara-eki":
+      return <NaraEkiScene />;
+    case "nara-koen":
+      return <NaraKoenScene />;
+    case "daibutsu":
+      return <DaibutsuScene />;
+    // 週末の 神戸（大阪の 駅 → 北野の 丘 → 南京町 → 海の 前の 震災の 記録）
+    case "kobe-eki":
+      return <KobeEkiScene />;
+    case "kitano":
+      return <KitanoScene />;
+    case "nankinmachi":
+      return <NankinmachiScene />;
+    case "meriken":
+      return <MerikenScene />;
     default:
       return null;
   }

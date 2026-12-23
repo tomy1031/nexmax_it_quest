@@ -1173,6 +1173,19 @@ async function main() {
     await page.click('[data-testid="lines-start"]');
     await page.waitForSelector('[data-testid="lines-stage-hear"]');
     await checkScreen("20m_compe_kiku_hear");
+    // 20n〜20s. 週末の 奈良・神戸（docs/design/13_週ごとの並び.md §15・§16）: 案内の 人の 話を 聞く 画面・月曜日に 話す 画面
+    for (const [stage, mode, n, m, k] of [
+      ["nara", "nara-shika", "20n", "20o", "20p"],
+      ["kobe", "kobe-kitano", "20q", "20r", "20s"],
+    ]) {
+      await openStagePanel(stage, "listening-lines", mode, "lines-intro");
+      await checkScreen(`${n}_${stage}_kiku_intro`);
+      await page.click('[data-testid="lines-start"]');
+      await page.waitForSelector('[data-testid="lines-stage-hear"]');
+      await checkScreen(`${m}_${stage}_kiku_hear`);
+      await openStagePanel(stage, "talk", `${stage}-shumatsu`, "talk-write");
+      await checkScreen(`${k}_${stage}_getsuyo`);
+    }
     await openStagePanel("ido-compe", "ido-happyo", "junbi", "compe-junbi");
     await checkScreen("20g_compe_junbi");
     await openStagePanel("ido-release", "ido-release", "kazu", "release-kazu");

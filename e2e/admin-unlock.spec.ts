@@ -95,4 +95,7 @@ test("管理者で ない 人は、ステージ1 だけ 開いて いる", async
   expect(all.find((s) => s.id === "yukyu")?.locked).toBe(true);
   // 週末の 京都も まだ 開かない（2週目の ごみの あと）
   expect(all.find((s) => s.id === "kyoto")?.locked).toBe(true);
+  // 3週目の 土曜日の 奈良・5月の 神戸も まだ 開かない
+  expect(all.find((s) => s.id === "nara")?.locked).toBe(true);
+  expect(all.find((s) => s.id === "kobe")?.locked).toBe(true);
 });

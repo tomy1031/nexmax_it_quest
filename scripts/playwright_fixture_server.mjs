@@ -13,6 +13,8 @@ const origin = `http://localhost:${port}`;
 process.env.VITE_SUPABASE_URL = origin + fixtureAuthPath;
 process.env.VITE_SUPABASE_ANON_KEY = "playwright-fixture";
 const vite = await createViteServer({
+  // node_modules を ほかの 作業と いっしょに 使う とき、まとめた 部品の 置き場所を こわし合わない（E2E_PORT ごとに 分ける）
+  cacheDir: process.env.E2E_PORT ? `node_modules/.vite-e2e-${port}` : undefined,
   server: {
     middlewareMode: true,
     // E2E_PORT で 2つ以上 同時に 動かすと、Vite の 接続口（いつも 24678）が 重なって エラーに なるので 分ける

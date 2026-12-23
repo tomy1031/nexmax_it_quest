@@ -19,7 +19,9 @@ import kyuryo from "@content/stages/kyuryo.json";
 import kintai from "@content/stages/kintai.json";
 import horenso from "@content/stages/horenso.json";
 import yukyu from "@content/stages/yukyu.json";
+import kobe from "@content/stages/kobe.json";
 import kyoto from "@content/stages/kyoto.json";
+import nara from "@content/stages/nara.json";
 import toritsugi from "@content/stages/toritsugi.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import ame from "@content/stages/ame.json";
@@ -82,6 +84,8 @@ export const PLACES = [
   "bosai",
   "yubin",
   "kyoto",
+  "nara",
+  "kobe",
   "other",
 ] as const;
 export type PlaceId = (typeof PLACES)[number];
@@ -135,6 +139,13 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   "neon-shokudo": "shokudo",
   "kyoto-eki": "station",
   inari: "kyoto",
+  "nara-eki": "station",
+  "nara-koen": "nara",
+  daibutsu: "nara",
+  "kobe-eki": "station",
+  kitano: "kobe",
+  nankinmachi: "kobe",
+  meriken: "kobe",
   // 自社開発 IDO の 大阪城（観光地。町に 入れる）
   "osaka-castle": "town",
   "mg-site": "office",
@@ -201,6 +212,8 @@ const STAGES = [
   card,
   kisha,
   kyoto,
+  nara,
+  kobe,
   idoShiru,
   idoChosa,
   idoKikaku,
@@ -261,6 +274,8 @@ const SHOP_STAGES: Record<string, { sections: SectionLike[] }[]> = {
   yubin: [yubin],
   kyuryo: [kyuryo],
   kyoto: [kyoto],
+  nara: [nara],
+  kobe: [kobe],
 };
 
 /** 店の 中の 字（src/stages/life の WordSpot と はり紙）。台本の 予告に ない ことばも ここで 数える。 */
@@ -279,6 +294,8 @@ const SHOP_SPOTS: Record<string, string[]> = {
   yubin: ["fuzaihyo", "kakitome", "kigen", "saihaitatsu"],
   kyuryo: ["meisai"],
   kyoto: ["temizu", "torii", "omiyage"],
+  nara: ["tokkyuken", "senbei", "genkin", "takasa"],
+  kobe: ["kanban", "minato", "iremono"],
 };
 
 /** 店の ことばの id（known = ことばの 助けに ある か）。店で ない ステージは 空。 */

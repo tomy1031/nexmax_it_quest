@@ -55,6 +55,27 @@ describe("ごみ: 電池の 出し方を 聞く（A205）", () => {
   });
 });
 
+describe("奈良・神戸: 月曜日に 週末の 話を する", () => {
+  it.each([
+    ["nara-shumatsu", "奈良へ 行きました。"],
+    ["nara-shumatsu", "奈良で 鹿に せんべいを あげました。"],
+    ["nara-shumatsu", "大仏を 見ました。"],
+    ["kobe-shumatsu", "神戸へ 行きました。"],
+    ["kobe-shumatsu", "南京町で 肉まんを 食べました。"],
+    ["kobe-shumatsu", "北野の 丘から 海を 見ました。"],
+  ])("どこへ 行ったか 伝わる: %s %s", (id, s) => {
+    expect(voice(id, 0, s)).toBe(true);
+  });
+  it.each([
+    ["nara-shumatsu", "あしたです"],
+    ["nara-shumatsu", "はい"],
+    ["kobe-shumatsu", "あしたです"],
+    ["kobe-shumatsu", "ありがとう ございます。"],
+  ])("答えに ならない: %s %s", (id, s) => {
+    expect(voice(id, 0, s)).toBe(false);
+  });
+});
+
 describe("京都: 願いごと（A211）と 週末の 話（A209・A210）", () => {
   it.each([
     "日本語が 上手に なりますように。",

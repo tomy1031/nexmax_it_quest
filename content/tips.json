@@ -1286,6 +1286,96 @@
       "en": "Kaizen (改善) means making things better little by little. If you change everything at once, you cannot tell what worked. If you change one thing at a time, the numbers will tell you.",
       "image": "/img/tips/kaizen.webp",
       "pose": "build"
+    },
+    {
+      "id": "tokkyuken",
+      "title": "特急は 券が 2つ",
+      "text": "近鉄の 特急は、乗車券の ほかに 特急券が いります。",
+      "more": "特急「あをによし」は、大阪難波から 近鉄奈良まで 約35分です。",
+      "en": "On Kintetsu limited express trains you need two tickets: a regular fare ticket (joshaken) and a limited express ticket (tokkyuken). The limited express Aoniyoshi takes about 35 minutes from Osaka-Namba to Kintetsu-Nara (Kintetsu official site, December 2026).",
+      "image": "/img/tips/tokkyuken.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "nara-shika",
+      "title": "鹿は 国の 天然記念物",
+      "text": "奈良公園の 鹿は 野生で、国が 大切に 守る 動物です。全部で 約1,300 います。",
+      "more": "1,250年 以上、大切に されて きました。だから、人を あまり こわがりません。",
+      "en": "The deer in Nara Park are wild sika deer. There are about 1,300 of them, and they have been a national Natural Monument since 1957. People have protected them for more than 1,250 years, so they are not very afraid of people - but they are wild animals, not pets.",
+      "image": "/img/tips/nara-shika.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "shika-senbei",
+      "title": "鹿せんべいは 米ぬかで 作る",
+      "text": "鹿せんべいには、砂糖が 入って いません。鹿の ための おやつです。",
+      "more": "人の お菓子や パンを 食べると、鹿は 病気に なります。",
+      "en": "Deer crackers (shika senbei) are made mainly from rice bran, with no sugar or spices, because they are for deer. Human snacks, bread or paper can make the deer very sick, so deer crackers are the only thing you may give them.",
+      "image": "/img/tips/shika-senbei.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "shika-ojigi",
+      "title": "おじぎは「ください」の 合図",
+      "text": "多くの 鹿は、せんべいが もらえると 思って おじぎを します。",
+      "more": "昔から、鹿は 神さまの 使いだと 言われて います。",
+      "en": "Many deer in Nara have learned to bow because they expect to get a cracker. Give it soon: if you make them wait or tease them, they can get excited and bite or push. According to an old story, a god came to Nara riding a white deer, so deer are called messengers of the gods.",
+      "image": "/img/tips/shika-ojigi.webp",
+      "pose": "hello"
+    },
+    {
+      "id": "shika-fukuro",
+      "title": "おなかの 中に 4キロの ふくろ",
+      "text": "5歳の 鹿の おなかから、約4キロの ポリ袋が 見つかりました。",
+      "more": "鹿は、紙や ふくろを 食べ物と まちがえます。ごみは 家に 持ち帰ります。",
+      "en": "About 4 kg of plastic bags were once found in the stomach of a five-year-old deer in Nara. Deer mistake paper and plastic bags for food. Take all your trash home.",
+      "image": "/img/tips/shika-fukuro.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "daibutsu",
+      "title": "東大寺の 大仏",
+      "text": "752年に、大仏の 完成の 式を しました。今の 建物は、江戸時代に もう一度 建てた 物です。",
+      "more": "入る お金は 大人 800円で、現金だけです（2026年12月）。",
+      "en": "The ceremony to complete the Great Buddha of Todaiji was held in 752. The statue is 14.98 m tall and its base is 3.05 m. The hall you see today was rebuilt in 1709, in the Edo period. Entry is 800 yen for adults, cash only (Todaiji official site, December 2026).",
+      "image": "/img/tips/daibutsu.webp",
+      "pose": "hello"
+    },
+    {
+      "id": "sannomiya",
+      "title": "同じ 町で、ちがう 名前",
+      "text": "JRの 駅は「三ノ宮」、阪急と 阪神の 駅は「神戸三宮」です。",
+      "more": "どれも 神戸の 町の まん中に あります。待ち合わせの ときは、会社の 名前も 言いましょう。",
+      "en": "The JR station is written 三ノ宮 (Sannomiya), while Hankyu and Hanshin use 神戸三宮 (Kobe-Sannomiya). They are close to each other in the center of Kobe. When you meet someone there, say which railway company's station you mean.",
+      "image": "/img/tips/sannomiya.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kazamidori",
+      "title": "風見鶏の 家",
+      "text": "1909年ごろ、ドイツから 来た 商人が 自分の 家を 建てました。",
+      "more": "この 町で、れんがの かべの 洋風の 建物は ここだけです。",
+      "en": "This house (Kazamidori no Yakata, 'Weathercock House') was built around 1909 by a German trader as his own home. It is the only Western-style building with brick walls in the Kitano area (Kobe City).",
+      "image": "/img/tips/kazamidori.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kitano-ie",
+      "title": "200より 多い 家が、今は 約30",
+      "text": "昔、北野の あたりには、200より 多い 家が ならんで いました。",
+      "more": "日本人と 外国人が、同じ 町に 住んで いました。今 残って いるのは 約30です。",
+      "en": "More than 200 Western-style and Japanese-style houses once stood here, and Japanese and foreign people lived side by side. About 30 of the Western houses remain today (Japan Tourism Agency / Kobe City).",
+      "image": "/img/tips/kitano-ie.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "nankinmachi",
+      "title": "港が 作った 町",
+      "text": "1868年に 港が 開いて、中国の 人が ここに 来ました。",
+      "more": "横浜・長崎と いっしょに、日本の 大きい 中華街の 1つです。",
+      "en": "When the port of Kobe opened in 1868, Chinese people moved here and brought their food and culture. Nankinmachi is one of Japan's three big Chinatowns, with Yokohama and Nagasaki.",
+      "image": "/img/tips/nankinmachi.webp",
+      "pose": "hello"
     }
   ]
 }
