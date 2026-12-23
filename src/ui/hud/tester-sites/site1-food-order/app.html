@@ -471,10 +471,12 @@
   </footer>
 
   <script>
+// 直した あとの 画面（FixCheckPanel が html に data-fixed を 付けて 開く）
+const fixed=document.documentElement.dataset.fixed==='1';
 const data=[],cart=document.getElementById('cart'),total=document.getElementById('total');
 document.querySelectorAll('[data-name]').forEach(b=>b.onclick=()=>{const f=data.find(x=>x.name===b.dataset.name);if(f)f.qty++;else data.push({name:b.dataset.name,price:+b.dataset.price,qty:1});renderAll();});
-function change(i,d){data[i].qty+=d;if(data[i].qty<=0)data.splice(i,1);renderItems();}
-function renderItems(){cart.innerHTML=data.length?data.map((x,i)=>`<div class="cart-row"><b>${x.name}</b><div>${x.price.toFixed(2)}</div><div class="qty"><button onclick="change(${i},-1)">−</button><span>${x.qty}</span><button onclick="change(${i},1)">＋</button></div></div>`).join(''):'<p class="muted">まだ <ruby>商品<rt>しょうひん</rt></ruby>は ありません。</p>';}
+function change(i,d){data[i].qty+=d;if(data[i].qty<=0)data.splice(i,1);if(fixed)renderAll();else renderItems();}
+function renderItems(){cart.innerHTML=data.length?data.map((x,i)=>`<div class="cart-row"><b>${x.name}</b><div>${fixed?'$':''}${x.price.toFixed(2)}</div><div class="qty"><button onclick="change(${i},-1)">−</button><span>${x.qty}</span><button onclick="change(${i},1)">＋</button></div></div>`).join(''):'<p class="muted">まだ <ruby>商品<rt>しょうひん</rt></ruby>は ありません。</p>';}
 function renderAll(){renderItems();total.textContent='$'+data.reduce((s,x)=>s+x.price*x.qty,0).toFixed(2);}
 </script>
 </body>

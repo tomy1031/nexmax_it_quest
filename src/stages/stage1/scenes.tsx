@@ -41,6 +41,9 @@ export function Stage1Scene({ id }: { id: SceneId }) {
       return <HommachiScene night />;
     case "hommachi-midosuji-night":
       return <PlatformScene placeId="hommachi-midosuji-night" />;
+    // 最終の 電車を 待つ ところ（なかもず 行きが 出た あと）。まちがえた 電車の やり直しは、ここから 始める
+    case "hommachi-midosuji-last":
+      return <PlatformScene placeId="hommachi-midosuji-last" />;
     case "train-midosuji-night":
       return <TrainScene line="midosuji" crowded={false} night />;
     case "tennoji-night":

@@ -24,7 +24,20 @@ import { createJSONStorage, persist } from "zustand/middleware";
 export type Outfit = "suit" | "casual" | "kigurumi" | "pajama" | "aloha" | "santa";
 /** 着ぐるみの どうぶつ（tomy さん 2026-11-23「服の中に着ぐるみをつくって」＋パンダ・かえる・しば犬）。 */
 export type Kigurumi = "bear" | "cat" | "rabbit" | "panda" | "frog" | "shiba";
-export type EyebrowStyle = "soft" | "thick" | "straight" | "gentle" | "arch" | "sharp";
+export type EyebrowStyle =
+  | "soft"
+  | "thick"
+  | "straight"
+  | "gentle"
+  | "arch"
+  | "sharp"
+  // おもしろい まゆ（src/three/brows.ts）
+  | "tsunagari"
+  | "gokubuto"
+  | "maro"
+  | "hachi"
+  | "inazuma"
+  | "kirekomi";
 export type NoseStyle = "dot" | "curve" | "triangle" | "button" | "dots" | "side";
 export type MouthStyle = "smile" | "open" | "happy" | "cat" | "flat" | "pout" | "grin" | "soft";
 export type CheekStyle = "none" | "round" | "oval" | "lines" | "freckles" | "gloss" | "heart";
@@ -94,6 +107,12 @@ export function faceShapeOf(value: unknown): FaceShape {
 
 export interface AvatarConfig {
   outfit: Outfit;
+  /**
+   * 服を だれが 決めたか。"self" は 学生が 着がえの 画面で 自分で 選んだ 服（入社式の 日の 着がえは 入れない）。
+   * 無い ときの 寝巻き・スーツは「はじめの 服」「式の ために 着た 服」なので、広場と ふだんの 仕事の 日は
+   * ふだんの 服に する（src/lib/outfit.ts）。
+   */
+  outfitBy?: "self";
   figure: Figure;
   /** アバターの 声の 性別（未設定の ときは figure に 合わせる。tomy さん 2026-12-10）。 */
   voiceGender?: Figure;
@@ -139,7 +158,15 @@ export interface AvatarConfig {
     | "wide"
     | "wink"
     | "laugh"
-    | "peace";
+    | "peace"
+    | "softRound"
+    | "softSparkle"
+    | "softDroopy"
+    | "softAlmond"
+    | "softCat"
+    | "softCool"
+    | "softSmall"
+    | "softShine";
   /** 目の 色（無ければ もとの こげ茶）。 */
   eyeColor?: string;
   /** まゆの 形。 */

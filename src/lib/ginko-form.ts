@@ -51,7 +51,13 @@ export const KOZA_FORM: FormSpec = {
   fields: [
     { id: "name", label: "yform.name", hint: "yform.nameHint", check: checkName },
     { id: "kana", label: "yform.kana", hint: "yform.kanaHint", check: checkKana },
-    { id: "address", label: "kform.address", hint: "kform.addressHint", check: checkAddress },
+    {
+      id: "address",
+      label: "kform.address",
+      hint: "kform.addressHint",
+      initial: "kform.address.start",
+      check: checkAddress,
+    },
     { id: "tel", label: "kform.tel", hint: "kform.telHint", check: checkTel },
     { id: "work", label: "kform.work", hint: "kform.workHint", check: checkWork },
     { id: "purpose", label: "kform.purpose", hint: "kform.purposeHint", check: checkPurpose },

@@ -25,7 +25,7 @@
       "spawn": "elevator",
       "words": ["ticket", "sekkei", "bango"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "say",
           "who": "nexmax",
@@ -44,10 +44,7 @@
         { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "hendy", "text": "では、朝礼を 始めます。" },
         { "t": "say", "who": "hendy", "text": "今日は 予約の ページを 作ります。" },
-        { "t": "say", "who": "hendy", "text": "Aobaの カフェの、席の 予約です。" },
-        { "t": "say", "who": "hendy", "text": "チケットを 書きました。" },
-        { "t": "say", "who": "hendy", "text": "読んで、3つの ことを 書いて ください。" },
-        { "t": "say", "who": "hendy", "text": "何を・どの 番号・いつまで、です。" },
+        { "t": "say", "who": "hendy", "text": "チケットを 読んで ください。" },
         { "t": "say", "who": "hendy", "text": "朝礼は ここまでです。" },
         { "t": "unfocus" },
         {
@@ -74,7 +71,7 @@
       "spawn": "elevator",
       "words": ["komoku", "hissu", "nini", "mojisu", "nyuryoku"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "設計書の 2.1を 読みます。" },
         {
           "t": "objective",
@@ -105,7 +102,7 @@
       "spawn": "elevator",
       "words": ["awanai", "ninzu", "shitsumon", "tadashii"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "say",
           "who": "nexmax",
@@ -197,7 +194,7 @@
       "spawn": "elevator",
       "words": ["pull-request", "naosu", "hissu", "mojisu"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "次の 週の 月曜日です。" },
         {
           "t": "objective",
@@ -210,6 +207,7 @@
         { "t": "clear-objective" },
         { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "hendy", "text": "フォームの コードを 見ました。" },
+        { "t": "say", "who": "hendy", "text": "この コードは、質問の 前に 書きました。" },
         { "t": "say", "who": "hendy", "text": "コードは、前の 設計書の 形です。" },
         { "t": "say", "who": "hendy", "text": "新しい 設計書に 合わせて ください。" },
         { "t": "say", "who": "hendy", "text": "直す 所は 3つです。" },

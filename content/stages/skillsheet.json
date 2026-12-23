@@ -54,7 +54,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "casual"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -123,7 +123,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "casual"
+          "outfit": "office"
         },
         {
           "t": "pose",
@@ -378,7 +378,7 @@
         {
           "t": "say",
           "who": "okuda",
-          "text": "できない ことを『できます』と 書きません。"
+          "text": "できない ことを『できます』と 書かないで ください。"
         },
         {
           "t": "say",
@@ -408,7 +408,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "casual"
+          "outfit": "office"
         },
         {
           "t": "pose",
@@ -499,7 +499,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "casual"
+          "outfit": "office"
         },
         {
           "t": "pose",
@@ -538,21 +538,11 @@
         {
           "t": "say",
           "who": "okuda",
-          "text": "面接で 聞かれる ことです。"
-        },
-        {
-          "t": "say",
-          "who": "okuda",
-          "text": "上から 順番に 聞かれます。"
+          "text": "面接では、4つの ことを 聞かれます。"
         },
         {
           "t": "fx",
           "id": "board-card-1"
-        },
-        {
-          "t": "say",
-          "who": "okuda",
-          "text": "まず、私の 答えを 聞いて ください。"
         },
         {
           "t": "say",
@@ -576,17 +566,41 @@
           "pose": "guide"
         },
         {
+          "t": "unfocus"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "mensetsu-renshu"
+        },
+        {
           "t": "fx",
           "id": "board-card-2"
         },
         {
+          "t": "focus",
+          "target": "whiteboard"
+        },
+        {
           "t": "say",
           "who": "okuda",
-          "text": "次は、スキルシートの 経験を 話します。"
+          "text": "次は 経験です。私は アプリを 作りました。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "mensetsu-renshu-keiken"
         },
         {
           "t": "fx",
           "id": "board-card-3"
+        },
+        {
+          "t": "focus",
+          "target": "whiteboard"
         },
         {
           "t": "say",
@@ -604,8 +618,20 @@
           "text": "一人で 長く 考えません。"
         },
         {
+          "t": "unfocus"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "mensetsu-renshu-komatta"
+        },
+        {
           "t": "fx",
           "id": "board-card-4"
+        },
+        {
+          "t": "focus",
+          "target": "whiteboard"
         },
         {
           "t": "say",
@@ -621,14 +647,9 @@
           "t": "unfocus"
         },
         {
-          "t": "say",
-          "who": "risa",
-          "text": "では、%nickname%さんの 番です。"
-        },
-        {
           "t": "panel",
           "id": "talk",
-          "mode": "mensetsu-renshu"
+          "mode": "mensetsu-renshu-shitsumon"
         },
         {
           "t": "fx",
@@ -656,7 +677,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "casual"
+          "outfit": "office"
         },
         {
           "t": "pose",
@@ -815,6 +836,18 @@
           "id": "mensetsu",
           "title": "面接",
           "text": "明日 10時。9時45分に ビルの 前。梅田の ネオンモール 本社。30階。スーツで 行く。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "今日は、ここで 終わっても いいです。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "次は、いよいよ 面接の 本番です！",
+          "pose": "cheer"
         }
       ]
     },
@@ -1027,7 +1060,13 @@
                 {
                   "t": "verdict",
                   "ok": false,
-                  "text": "「入って ください」は 部屋に 入る ときの ことばです。まだ すわりません。"
+                  "text": "不正解。『入って ください』は、部屋に 入る ときの ことばです。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "まだ すわりません。立って 待ちましょう。",
+                  "pose": "guide"
                 },
                 {
                   "t": "fx",

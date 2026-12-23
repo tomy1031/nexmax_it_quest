@@ -95,7 +95,7 @@ describe("初級の会話：言い換え、聞き返し、仕事の中身", () =
       true,
     );
     for (const s of [
-      get("mensetsu-renshu").steps[1]!,
+      get("mensetsu-renshu-keiken").steps[0]!,
       get("mensetsu-honban").steps[1]!,
       get("mensetsu-honban").write!,
     ]) {
@@ -206,7 +206,7 @@ describe("実務会話の内容と事実を確認する", () => {
     ["mensetsu-jikan", 1, "遅れても連絡しません。", "すぐ連絡します。"],
     ["jikan-kakunin", 1, "電話はしません。", "電話できません。チャットで連絡します。"],
     ["mensetsu-honban", 2, "相談しません。", "まず自分で調べます。"],
-    ["mensetsu-renshu", 2, "だれにも聞きません。", "先輩に聞きます。"],
+    ["mensetsu-renshu-komatta", 0, "だれにも聞きません。", "先輩に聞きます。"],
     ["irai-ok", 0, "どこを押しますか。", "押したらどこに行きますか。"],
     ["irai-doko", 0, "場所はここです。", "場所を教えてください。"],
     ["irai-itsu", 0, "期限はありません。", "いつですか。"],
@@ -267,9 +267,9 @@ describe("内容を含む一言と、単語だけの返答を区別する", () =
     ["irai-itsu", 0, "何時に始まりますか。", "いつまでに作りますか。"],
     ["mensetsu-shitsumon", 0, "ですか。", "開発で使う言語を教えてください。"],
     ["mensetsu-renshu", 0, "です。よろしく。", "ミナです。よろしくお願いします。"],
-    ["mensetsu-renshu", 3, "ますか。", "チームは何人ですか。"],
+    ["mensetsu-renshu-shitsumon", 0, "ますか。", "チームは何人ですか。"],
     ["shogai-renraku", 0, "予約のボタンは押せます。", "予約のボタンが押せないと連絡がありました。"],
-    ["chorei", 0, "Aobaのサイトは調べません。", "Aobaのサイトを調べます。"],
+    ["chorei", 0, "よろしくお願いしません。", "よろしくお願いします。"],
     ["yukyu-sodan", 1, "木曜日と金曜日の3日です。", "木曜日と金曜日の2日です。"],
     ["sec-hokoku", 0, "メールが来ました。", "怪しいメールが来ました。"],
     ["sec-hokoku", 1, "いいえ、開きました。", "いいえ、開いていません。"],

@@ -209,8 +209,6 @@ test("声（にせの 相手）: 型を 見て 言う で 3回 言えない → 
   await say();
   await expect(page.getByTestId("tsutaeru-unclear")).toBeVisible();
   // 3回目: 言えない → 見本を いっしょに 読む。
-  // CI が 重い ときは、にせの 相手の 聞きとりが 判定の あとに 届き「聞こえない」に 数えられる ことが ある
-  // （そのときは ✕ の 判定は 出ない）。どちらでも 3回目で 見本に なる ことを 確かめる
   await say();
   await expect(page.getByTestId("tsutaeru-together")).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId("tsutaeru-kata")).toHaveCount(0);
@@ -232,6 +230,29 @@ test("声（にせの 相手）: 型を 見て 言う で 3回 言えない → 
       "tsutaeru:ayashii-mail:kata=ng",
       "tsutaeru:ayashii-mail:kata=part",
     ]);
+});
+
+test("声（にせの 相手）: 聞きとりが 遅れて 届いても「聞こえない」に しない", async ({ page }) => {
+  await start(page);
+  await page.evaluate(() => {
+    (window as unknown as { __fakeLive: unknown }).__fakeLive = {
+      answers: [
+        "ヘンディさん、今 いいですか。怪しい メールを 見つけました。リンクは 押して いません。",
+      ],
+      slow: { heardLateMs: 1000 },
+    };
+  });
+  await openPanel(page, "tsutaeru", "ayashii-mail");
+  await page.getByTestId("tsutaeru-way-kata").click();
+  const mic = page.getByTestId("tsutaeru-mic");
+  await expect(mic).toBeEnabled();
+  await mic.click();
+  await expect(mic).toHaveAttribute("data-phase", "talking");
+  await mic.click();
+  await expect(page.getByTestId("tsutaeru")).toHaveAttribute("data-passed", "true", {
+    timeout: 15_000,
+  });
+  await expect(page.getByTestId("tsutaeru-unclear")).toHaveCount(0);
 });
 
 test("声が つながらない: 声で 言う → 自動で 書くに", async ({ page }) => {

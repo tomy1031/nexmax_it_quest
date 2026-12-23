@@ -47,6 +47,8 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
   const [texts, setTexts] = useState<MailTexts>(EMPTY_MAIL);
   const [phase, setPhase] = useState<Phase>("write");
   const [result, setResult] = useState<MailJudgeResult | null>(null);
+  // 3回 続けて 合格できない と、見本と「つぎへ」が 出る（mail.model が ある メール）
+  const [fails, setFails] = useState(0);
   // 宛先を 自分で 選ぶ メール（似た 名前。docs/design/19_案件の構成.md §15）: 選んだ 候補の 番号と、送る 前に 止まった 文
   const [toPick, setToPick] = useState<number | null>(null);
   const [toNote, setToNote] = useState<string | null>(null);
@@ -109,9 +111,24 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
       setPhase("sent");
       playSfx("ok");
     } else {
+      setFails((n) => n + 1);
       setPhase("checked");
       playSfx("ng");
     }
+  };
+
+  /** 見本を 見て 先へ（3回 続けて 合格できなかった とき）。答えの 記録には 見本で 進んだ ことを 残す。 */
+  const skipWithModel = () => {
+    logAnswer({
+      kind: "write",
+      itemId: `mail:${mail.id}:model`,
+      label: t("mail.skip"),
+      answer: "(model)",
+      result: "ng",
+    });
+    setToNote(null);
+    setPhase("sent");
+    playSfx("ok");
   };
 
   const edit = (id: MailFieldId, v: string) => {
@@ -141,11 +158,11 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
 
   return (
     <div
-      className="pop flex h-[min(96vh,700px)] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#c9d6e3] bg-white text-[#1f2328] shadow-2xl"
+      className="pop flex h-[min(96vh,var(--panel-h),700px)] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#c9d6e3] bg-white text-[#1f2328] shadow-2xl"
       data-testid="mail"
       data-phase={phase}
     >
-      <header className="flex items-center gap-3 bg-[#1d3557] px-4 py-2 text-white sm:pr-36">
+      <header className="flex items-center gap-3 bg-[#1d3557] px-4 py-2 text-white">
         <span aria-hidden className="text-2xl">
           ✉️
         </span>
@@ -326,7 +343,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
               ) : (
                 <Row label={t("mail.toLabel")}>
                   <span
-                    className="rounded-full bg-[#e7eef7] px-3 py-0.5 font-bold"
+                    className="inline-block rounded-full bg-[#e7eef7] px-3 pt-2.5 pb-1 leading-snug font-bold"
                     data-testid="mail-to"
                   >
                     <RubyText text={mail.to.name} /> &lt;{mail.to.address}&gt;
@@ -438,6 +455,35 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
                   {"："}
                   <GlossText text={fixText} />
                 </p>
+              )}
+              {fails >= 3 && mail.model && (
+                <div
+                  className="mt-1 flex flex-col gap-0.5 rounded-xl bg-[#fff8e1] px-3 py-1.5 text-sm font-bold"
+                  data-testid="mail-model"
+                >
+                  <p className="font-extrabold text-[#8a5a00]">
+                    <RubyText text={t("mail.modelHead")} />
+                  </p>
+                  {mail.fields
+                    .filter((f) => mail.model?.[f.id])
+                    .map((f) => (
+                      <p key={f.id}>
+                        <RubyText text={f.label} />
+                        {"："}
+                        <RubyText
+                          text={(mail.model?.[f.id] ?? "").replace(/%name%/g, vars.name)}
+                        />
+                      </p>
+                    ))}
+                  <button
+                    type="button"
+                    className="btn btn-sub mt-1 min-h-9 self-start px-3 py-1 text-sm"
+                    onClick={skipWithModel}
+                    data-testid="mail-skip"
+                  >
+                    <RubyText text={t("mail.skip")} /> ▶
+                  </button>
+                </div>
               )}
             </div>
           )}

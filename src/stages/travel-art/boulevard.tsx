@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { paint } from "@/factory/kit";
-import { currentSeason } from "@/lib/season";
+import { sceneSeason } from "@/lib/season";
 import { Detail, Surface } from "./surfaces";
 import { useCallback } from "react";
-import { crown, flowers, shade, storeEaves } from "./garden";
+import { crown, flowers, shade, shades, storeEaves } from "./garden";
 import { b, bud, post, random, pool, terrazzo, type Parts, type PaintFloor } from "./drawing";
 
 function frontage(p: Parts, x: number, z: number, w: number) {
@@ -132,15 +132,7 @@ export function Boulevard({ rain }: { rain: boolean }) {
 
 // 防災公園の木はどの歩行地点からも離れている。枝・花色・樹形を残し、小さな立体を重ねすぎない。
 function districtTree(p: Parts, x: number, z: number, low: boolean, evergreen: boolean) {
-  const season = currentSeason();
-  const palette =
-    evergreen || season === "summer"
-      ? ["#366b64", "#56865e", "#76a966", "#b1c778"]
-      : season === "spring"
-        ? ["#ca6982", "#e991a5", "#ffbed1", "#fff2ee"]
-        : season === "autumn"
-          ? ["#b45039", "#d17642", "#ea9955", "#ffc869"]
-          : ["#507664", "#749581", "#a3b594", "#d7e4d8"];
+  const palette = shades[evergreen ? "summer" : sceneSeason()];
   const rnd = random(Math.round((x + 100) * 71 + (z + 100) * 135));
   const y = 3.67;
   p.push(post(x, y / 2, z, 0.162, y, "#744736", 6));

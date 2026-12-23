@@ -329,12 +329,13 @@ export function SupermarketScene() {
         word="supermarket"
         position={[-1.8, 2.72, -4.45]}
         size={[3.2, 0.52]}
-        markerUp={-0.75}
+        marker={[0.05, 2.72, -4.4]}
       />
 
       {/* 天井から 下げた 売り場の 札（こい 色の 板に 白い 字。両面） */}
       <AreaSign k="supermarket.area.meat" pos={[-4.0, 2.6, -1.0]} w={0.9} bg="#b8402f" />
-      <AreaSign k="supermarket.area.dairy" pos={[-1.5, 2.6, -3.4]} w={1.8} bg="#2f6fb0" />
+      {/* 牛乳・ヨーグルトの 札は 冷蔵庫の 上に 立てる（天井から 下げると、おくの かべの 店の 名前を かくす） */}
+      <AreaSign k="supermarket.area.dairy" pos={[-1.5, 2.22, -3.86]} w={1.8} bg="#2f6fb0" />
       <AreaSign k="supermarket.area.eggs" pos={[3.0, 2.6, -3.4]} w={0.9} bg="#b9772f" />
       <WordSpot word="tamago" position={[3.0, 2.6, -3.37]} size={[0.9, 0.36]} markerUp={-0.62} />
       <AreaSign

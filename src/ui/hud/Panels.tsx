@@ -27,6 +27,7 @@ import { MinutesPanel } from "@/ui/hud/MinutesPanel";
 import { TesterController } from "@/ui/hud/TesterController";
 import { Certificate } from "@/ui/Certificate";
 import { questEvents } from "@/stages/events";
+import { FixCheckPanel } from "@/ui/hud/FixCheckPanel";
 import { FoodBook, FoodMenuPanel, FoodServePanel } from "@/ui/hud/FoodMenu";
 import { ResearchPanel } from "@/ui/hud/ResearchPanel";
 import { TicketsPanel } from "@/ui/hud/TicketsPanel";
@@ -44,6 +45,7 @@ import { RedeliverPanel } from "@/ui/hud/RedeliverPanel";
 import { SignPanel } from "@/ui/hud/SignPanel";
 import { SkillSheetPanel } from "@/ui/hud/SkillSheetPanel";
 import { ShiryoPanel } from "@/ui/hud/ShiryoPanel";
+import { KumitatePanel } from "@/ui/hud/KumitatePanel";
 import { KyuryoPanel } from "@/ui/hud/KyuryoPanel";
 import { SecurityPanel } from "@/ui/hud/SecurityPanel";
 import { IraiPanel } from "@/ui/hud/IraiPanel";
@@ -56,8 +58,13 @@ import { IdoPanel } from "@/ui/hud/IdoPanel";
 import { TsutaeruPanel } from "@/ui/hud/TsutaeruPanel";
 import { SeiriPanel } from "@/ui/hud/SeiriPanel";
 import { SekkeiPanel } from "@/ui/hud/SekkeiPanel";
+import { FurikaeriPanel } from "@/ui/hud/FurikaeriPanel";
+import { YoukenPanel } from "@/ui/hud/YoukenPanel";
 import { postIdOf } from "@/lib/renraku";
 import { IdoChosaPanel } from "@/ui/hud/IdoChosaPanel";
+import { IdoPlanPanel } from "@/ui/hud/IdoPlanPanel";
+import { IdoHappyoPanel } from "@/ui/hud/IdoHappyoPanel";
+import { IdoReleasePanel } from "@/ui/hud/IdoReleasePanel";
 
 /**
  * 修了証の あとに 続けて 遊べる ステージ（飲み会の あとは、そのまま 帰りの 電車）。
@@ -101,6 +108,18 @@ export function Panels() {
   // 資料の 画面（共有フォルダの 仕様書。作業の 画面なので 画面 いっぱい。docs/design/13_はじめての日.md §7）
   if (panel.id === "shiryo")
     return <ShiryoPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />;
+  // 組み立ての 画面（ブロックを 並べて ポイントの 計算を 作る。作業の 画面なので 画面 いっぱい。docs/design/19_案件の構成.md §9-3）
+  if (panel.id === "kumitate")
+    return <KumitatePanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />;
+  // 企画シート（作業の 画面なので 画面 いっぱい。docs/design/19_案件の構成.md §25）
+  if (panel.id === "ido-plan")
+    return <IdoPlanPanel key={panel.mode} mode={panel.mode} onDone={close} />;
+  // 社内コンペの 発表の 紙・発表・社長の 質問（docs/design/19_案件の構成.md §26）
+  if (panel.id === "ido-happyo")
+    return <IdoHappyoPanel key={panel.mode} mode={panel.mode} onDone={close} />;
+  // リリースの あとの 数・直す 所（作業の 画面なので 画面 いっぱい。docs/design/19_案件の構成.md §27）
+  if (panel.id === "ido-release")
+    return <IdoReleasePanel key={panel.mode} mode={panel.mode} onDone={close} />;
   // 自己紹介タイムを 聞く（先生の「次へ 進む」まで 待つ。docs/design/17_自己紹介.md）
   if (panel.id === "jiko-listen") return <JikoListenPanel onDone={close} />;
   // 先輩に 伝える（声・型・書く）も、3D の 先輩が 見える ように 下に 出す（docs/design/19_案件の構成.md §3）
@@ -109,9 +128,13 @@ export function Panels() {
   // 整理と 見積もり（ホワイトボード・かべの 画面を 見ながら 使う ので 下に 出す。docs/design/19_案件の構成.md §15）
   if (panel.id === "seiri")
     return <SeiriPanel key={panel.mode} mode={panel.mode ?? "board"} onDone={close} />;
+  // ふりかえり（カードを 2つの 箱に 分ける）も、3D の ホワイトボードが 見える ように 下に 出す（docs/design/19_案件の構成.md §14）
+  if (panel.id === "furikaeri")
+    return <FurikaeriPanel key={panel.mode} id={panel.mode ?? ""} onDone={close} />;
   return (
     <div
-      className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 p-3"
+      // 上は 右上の ボタン（読み上げ・日報・メニュー）の 1段ぶん あける。パネルの 中身に ボタンが 重ならない
+      className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 px-3 pt-[var(--hud-bar)] pb-3 [&>[data-testid=avatar-editor]]:max-h-[var(--panel-h)]"
       data-route-quiz-overlay={isNavigation ? "" : undefined}
     >
       {panel.id === "nmchat" && (
@@ -131,6 +154,7 @@ export function Panels() {
       )}
       {panel.id === "avatar" && (
         <AvatarEditor
+          underToolbar
           mode={panel.mode === "today" || panel.mode === "suit" ? "today" : "free"}
           onDone={() => {
             questEvents.emit("avatar:done");
@@ -153,7 +177,13 @@ export function Panels() {
       )}
       {panel.id === "food-menu" && (
         <FoodMenuPanel
-          level={panel.mode?.startsWith("advanced") ? "advanced" : "basic"}
+          level={
+            panel.mode === "shokudo"
+              ? "shokudo"
+              : panel.mode?.startsWith("advanced")
+                ? "advanced"
+                : "basic"
+          }
           again={panel.mode === "advanced-again"}
           onDone={close}
         />
@@ -161,6 +191,7 @@ export function Panels() {
       {panel.id === "food-serve" && <FoodServePanel onDone={close} />}
       {panel.id === "research" && <ResearchPanel siteId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "tickets" && <TicketsPanel boardId={panel.mode ?? ""} onDone={close} />}
+      {panel.id === "fix-check" && <FixCheckPanel onDone={close} />}
       {panel.id === "pullreq" && <PullRequestPanel pullId={panel.mode ?? ""} onDone={close} />}
       {panel.id === "mypull" && (
         <MyPullPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
@@ -197,6 +228,10 @@ export function Panels() {
       {/* 設計書を 読む（表を 読む・合わない 所・質問・直す。docs/design/19_案件の構成.md §16） */}
       {panel.id === "sekkei" && (
         <SekkeiPanel key={panel.mode} mode={panel.mode ?? "yomu"} onDone={close} />
+      )}
+      {/* 受託：要件定義の 前半（メール・ルール・計算・メモ。docs/design/19_案件の構成.md §18） */}
+      {panel.id === "youken" && (
+        <YoukenPanel key={panel.mode} mode={panel.mode ?? "mail"} onDone={close} />
       )}
       {panel.id === "nittei" && (
         <NitteiPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />

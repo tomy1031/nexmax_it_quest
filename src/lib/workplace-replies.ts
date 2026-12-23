@@ -1,43 +1,38 @@
 import type { Talk } from "@/content/schema";
+import { saysOwnName } from "@/lib/own-name";
+import { judgeSesReply } from "@/lib/ses-replies";
 import { t } from "@/lib/t";
+import { judgeTownReply } from "@/lib/town-replies";
+import { handoverToPerson, judgeLifeReply } from "@/lib/life-replies";
 import { normalizeJa } from "@/lib/voice-check";
 
-/** 「二人」「2名」の意味は同じ。ただし、12人・2皿・2人ではない、は別の答え。 */
+/** 「二人」「2名」の意味は同じ。ただし、12人・2皿・2人ではない、は別の答え。「ヘンディさんと 2人です」も 同じ（聞きとりで ヘンリー・ハンディ などに 変わる）。 */
 const TWO_GUESTS =
-  /^(?:はい|ええ)?(?:(?:(?:全部|ぜんぶ|合計|ごうけい)で|(?:私たち|わたしたち)は|(?:大人|おとな)(?:が)?|へんでぃさんと(?:私|わたし)(?:の|で)?))?(?:(?:2|二)(?:人|名|にん|めい)|ふたり|ににん|にめい)(?:様|さま)?(?:です|で|だ|います|になります|で(?:来ました|きました))?(?:(?:お願い|おねがい)します)?$/;
+  /^(?:はい|ええ)?(?:(?:(?:全部|ぜんぶ|合計|ごうけい)で|(?:私たち|わたしたち)は|(?:大人|おとな)(?:が)?|(?:へんでぃ|へんりー|へんり|へんで|へんでい|へんてぃ|へんじ|はんでぃ|はんりー|えんでぃ|えんりー|あんでぃ|ふぇんでぃ|べんでぃ|ぺんでぃ|けんでぃ|hendy|henry|hendi|handy)(?:さん)?と(?:(?:私|わたし)(?:の|で)?)?|(?:私|わたし)と(?:へんでぃ|へんりー|へんり|へんで|へんでい|へんてぃ|へんじ|はんでぃ|はんりー|えんでぃ|えんりー|あんでぃ|ふぇんでぃ|べんでぃ|ぺんでぃ|けんでぃ|hendy|henry|hendi|handy)(?:さん)?(?:の|で)?))?(?:(?:2|二)(?:人|名|にん|めい)|ふたり|ににん|にめい)(?:様|さま)?(?:です|で|だ|います|になります|で(?:来ました|きました))?(?:(?:お願い|おねがい)します)?$/;
 
-/** 受付では本人の名前と用件を確かめる。敬語も、おじぎも、名前の代わりにならない。 */
+/**
+ * 受付では 本人の 名前と 用件（入社・入社式・今日から 働く）を 別々に 見る。両方 あれば、順番や 前後の あいさつは 自由。
+ * 敬語も、おじぎも、名前の 代わりに ならない。
+ */
 function reception(text: string, learnerName: string) {
-  const name = normalizeJa(learnerName);
-  if (!name) return null;
+  if (!normalizeJa(learnerName)) return null;
   const s = normalizeJa(text);
-  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const start =
-    /^(?:おはよう(?:ございます)?|こんにちは|すみません)?(?:私(?:は)?|わたし(?:は)?|わたくし(?:は)?|僕(?:は)?|ぼく(?:は)?)?/
-      .source;
-  const politeName = /(?:と?(?:申します|もうします|申し上げます|もうしあげます))/.source;
-  const plainName = /(?:です|と(?:言います|いいます)|だ)/.source;
-  const nameDecl = `${escaped}(?:${politeName}|${plainName})?`;
-  const end = /(?:(?:どうぞ)?よろしく(?:(?:お願い|おねがい)(?:します|いたします|致します)?)?)?$/
-    .source;
-  const joiningBefore =
-    /(?:(?:今日|きょう|本日|ほんじつ)(?:から)?)?(?:入社|にゅうしゃ)(?:する|した|します|しました)/
-      .source;
-  const joiningAfter =
-    /(?:(?:今日|きょう|本日|ほんじつ)(?:から)?)?(?:入社|にゅうしゃ)(?:します|しました|する|した)/
-      .source;
-  const ceremony =
-    /(?:(?:今日|きょう|本日|ほんじつ)(?:の|は)?)?(?:入社式|にゅうしゃしき)(?:に|のために|で)(?:来ました|きました|来た|きた|参りました|まいりました|伺いました|うかがいました|来ています|きています|出ます|でます)/
-      .source;
-  for (const [purpose, patterns] of [
-    ["join", [`${joiningBefore}${nameDecl}`, `${nameDecl}${joiningAfter}`]],
-    ["ceremony", [`${ceremony}${nameDecl}`, `${nameDecl}${ceremony}`]],
-  ] as const) {
-    if (patterns.some((pattern) => new RegExp(`${start}${pattern}${end}`).test(s))) {
-      return { purpose, plain: !new RegExp(`${escaped}${politeName}`).test(s) };
-    }
-  }
-  return null;
+  if (
+    /(?:入社|にゅうしゃ)(?:は)?(?:しません|しない)|(?:入社式|にゅうしゃしき)(?:に|には|は|へ)?(?:来ません|きません|来ない|こない|行きません|いきません|出ません|でません)/.test(
+      s,
+    )
+  )
+    return null;
+  const ceremony = /(?:入社式|にゅうしゃしき)/.test(s);
+  const join =
+    /(?:入社|にゅうしゃ)(?:する|した|します|しました|です|の日|いたします|致します)/.test(s) ||
+    /(?:今日|きょう|本日|ほんじつ)から.*(?:働|はたら|仕事|しごと|お世話|おせわ)/.test(s) ||
+    /(?:新しい|あたらしい)(?:社員|しゃいん)|(?:新入社員|しんにゅうしゃいん)/.test(s);
+  if ((!ceremony && !join) || !saysOwnName(s, learnerName)) return null;
+  return {
+    purpose: ceremony ? ("ceremony" as const) : ("join" as const),
+    plain: !/(?:申します|もうします|申し上げます|もうしあげます)/.test(s),
+  };
 }
 
 // 時刻と体温は語の部分一致にしない。決まった会話だけ、場面に合う数値を確かめる。
@@ -107,19 +102,11 @@ function meetingTime(text: string): boolean {
   return plain.length > 0 && plain.every((v) => v.correct);
 }
 
-function measuredTemperature(text: string): boolean {
-  const s = text.normalize("NFKC").replace(/[\s\u3000]/g, "");
-  // 病院の練習で先に表示した体温計の数字。実際の体温を判定するものではない。
-  return /^(?:(?:今朝|けさ|体温|たいおん|熱|ねつ)(?:は|が|の熱は)?)?(?:37[.,]80*度?|37度8分?|三十七度八分?|さんじゅうななどはち(?:ぶ|ふん)?)(?:です|でした|ありました|あります|でしたよ)?[。.!！]*$/.test(
-    s,
-  );
-}
-
 function takingPhoneMessage(step: number, text: string): boolean | undefined {
   const s = normalizeJa(text);
   if (step === 0) {
     // 「外しておりません」は不在の報告ではない。丁寧さよりも、その場の事実を先に見る。
-    return /^(?:(?:すみません|申し訳(?:ありません|ございません)?|もうしわけ(?:ありません|ございません)?)(?:が)?)?(?:(?:へんでぃ|へんりー|へんり|へんで)(?:さん)?(?:は|が)?)?(?:今|いま|ただいま)?(?:(?:席|せき)(?:を|は|には?|に)?(?:外して(?:います|おります)|はずして(?:います|おります)|いません|おりません)|(?:席|せき)に(?:いない|おりません|いません)|(?:不在|ふざい)です|いません|おりません)(?:ので)?$/.test(
+    return /^(?:(?:すみません|申し訳(?:ありません|ございません)?|もうしわけ(?:ありません|ございません)?)(?:が)?)?(?:(?:へんでぃ|へんりー|へんり|へんで)(?:は|が)?)?(?:今|いま|ただいま)?(?:(?:席|せき)(?:を|は|には?|に)?(?:外して(?:います|おります)|はずして(?:います|おります)|いません|おりません)|(?:席|せき)に(?:いない|おりません|いません)|(?:不在|ふざい)です|いません|おりません)(?:ので)?$/.test(
       s,
     );
   }
@@ -127,7 +114,7 @@ function takingPhoneMessage(step: number, text: string): boolean | undefined {
     if (/(?:不要|ふよう|いりません|要りません|しません|しない|いたしません|しなくて)/.test(s))
       return false;
     // 勝手に折り返しを約束したり、先方に折り返しをお願いしたりするのとは別。
-    return /^(?:では|よろしければ|それでは)?(?:こちらから)?(?:後で|あとで|のちほど)?(?:(?:折り返し|おりかえし)(?:で|は)?(?:お?(?:電話|でんわ))?(?:を)?(?:し(?:ましょうか|ますか|ても(?:いいですか|よろしいですか))|いたしましょうか|差し上げましょうか|さしあげましょうか|しましょうか|必要ですか|ひつようですか|ご希望ですか)|(?:こちらから)?お?(?:電話|でんわ)(?:を)?(?:し(?:ましょうか|てもいいですか)|いたしましょうか|差し上げましょうか|さしあげましょうか))$/.test(
+    return /^(?:では|よろしければ|それでは)?(?:こちらから)?(?:後で|あとで|のちほど|後ほど)?(?:(?:折り返し|おりかえし)(?:で|は)?(?:お?(?:電話|でんわ))?(?:を)?(?:し(?:ましょうか|ますか|ても(?:いいですか|よろしいですか))|いたしましょうか|差し上げましょうか|さしあげましょうか|しましょうか|必要ですか|ひつようですか|ご希望ですか)|(?:こちらから)?お?(?:電話|でんわ)(?:を)?(?:し(?:ましょうか|てもいいですか)|いたしましょうか|差し上げましょうか|さしあげましょうか))$/.test(
       s,
     );
   }
@@ -143,13 +130,31 @@ function takingPhoneMessageWritten(text: string): boolean | undefined {
     .split(/[。．.!！?？\n]+/)
     .map((x) => x.trim())
     .filter(Boolean);
+  // お客さまには 自分の 会社の 人に「さん」を 付けない（付けたら 伝わらない）
+  if (parts.some((x) => /(?:へんでぃ|へんりー|へんり|へんで)(?:さん|様|さま)/.test(normalizeJa(x))))
+    return false;
   const away = parts.some((x) => takingPhoneMessage(0, x));
-  const callBack = parts.some((x) => takingPhoneMessage(1, x));
+  // 「あとで 電話します」も 折り返しの 申し出。お客さまに 電話を お願いする 文は 申し出では ない。
+  const callBack = parts.some(
+    (x) =>
+      takingPhoneMessage(1, x) ||
+      (/(?:後で|あとで|のちほど|後ほど|折り返し|おりかえし)/.test(x) &&
+        /お?(?:電話|でんわ)(?:を)?(?:し|いたし)(?:ます|ましょうか|てもいいですか|てもよろしいですか)$/.test(
+          normalizeJa(x),
+        ) &&
+        !/(?:お願い|おねがい|ください|下さい)/.test(x)),
+  );
   // 片方だけなら、決まった ことばの 組（席・外・折り返し）に まかせる（「ヘンディは いません。」だけは 通らない）。
+  // お客さまに「折り返し お電話を お願いします」と 頼む 文は、こちらから 折り返す 申し出では ない。
+  const asksCaller = parts.some((x) =>
+    /(?:折り返し|おりかえし|後で|あとで|のちほど|後ほど).*(?:お願い|おねがい|ください|下さい)/.test(x),
+  );
+  if (asksCaller && !callBack) return false;
   return away && callBack ? true : undefined;
 }
 
 function handover(text: string): boolean {
+  if (handoverToPerson(text)) return true;
   const s = normalizeJa(text);
   // 「紙のメモを作らない」ことと、「仕事を何も引き継がない」ことを分ける。
   return (
@@ -176,10 +181,16 @@ export function judgeWorkplaceReply(
   text: string,
   learnerName = "",
   writing = false,
+  nickname = "",
 ): boolean | undefined {
+  const ses = judgeSesReply(id, step, text, [learnerName, nickname], writing);
+  if (ses !== undefined) return ses;
   const s = normalizeJa(text);
+  const town = judgeTownReply(id, step, text, writing);
+  if (town !== undefined) return town;
   if (id === "jikan-kakunin" && step === 0) return meetingTime(text);
-  if (id === "byoin-shinsatsu" && step === 2) return measuredTemperature(text);
+  const life = judgeLifeReply(id, step, text, writing);
+  if (life !== undefined) return life;
   if (id === "toritsugi-seki")
     return writing ? takingPhoneMessageWritten(text) : takingPhoneMessage(step, text);
   if (id === "yukyu-sodan" && step === 2) return handover(text);
@@ -199,7 +210,7 @@ export function judgeWorkplaceReply(
     )
       return false;
   }
-  if (!writing && step === 2 && (id === "mensetsu-renshu" || id === "mensetsu-honban")) {
+  if (id === "mensetsu-renshu-komatta" || (id === "mensetsu-honban" && step === 2)) {
     // 「聞く」だけの部分一致では「聞かない」や「音楽を聞く」も通ってしまう。
     const person =
       /(?:先輩|せんぱい|上司|じょうし|担当者|たんとうしゃ|担当の人|たんとうのひと|奥田さん|おくださん|詳しい人|くわしいひと)/
@@ -217,10 +228,7 @@ export function judgeWorkplaceReply(
     if (/^(?:聞き|きき|訊き)(?:ます|たいです)$|(?:音楽|おんがく)を(?:聞き|きき)ます$/.test(s))
       return false;
   }
-  if (
-    !writing &&
-    ((id === "mensetsu-shitsumon" && step === 0) || (id === "mensetsu-renshu" && step === 3))
-  ) {
+  if (id === "mensetsu-shitsumon" || id === "mensetsu-renshu-shitsumon") {
     if (
       /^(?:質問は|しつもんは)?(?:ありません|ないです)|^(?:そう|それ|何|なに|なん)?(?:ですか|ますか|でしょうか)$/.test(
         s,

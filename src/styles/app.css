@@ -26,6 +26,19 @@
   --font-title: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
 }
 
+/*
+ * ステージの 右上の ボタン（読み上げ・日報・メニュー）が 使う 上の 帯の 高さ（--hud-bar）と、その 下に 入る パネルの いちばん 大きい 高さ（--panel-h）。
+ * --hud-bar は Hud が ボタンの 本当の 高さを 測って 入れる（文字を 大きく しても・ボタンが 2段に なっても 重ならない）。
+ * ステージの 外（先生の 画面・ライブラリ）では、すき間だけ。
+ */
+:root,
+.hud-root {
+  --panel-h: calc(100dvh - var(--hud-bar, 0.75rem) - 0.75rem);
+}
+.hud-root {
+  --hud-bar: 3.75rem;
+}
+
 html,
 body,
 #root {

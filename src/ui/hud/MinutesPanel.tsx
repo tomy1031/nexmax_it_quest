@@ -65,6 +65,8 @@ function Minutes({ m, onDone }: { m: MeetingFile; onDone: () => void }) {
   const [texts, setTexts] = useState<MinutesTexts>({ decided: "", open: "", next: "" });
   const [phase, setPhase] = useState<"write" | "judging" | "checked">("write");
   const [result, setResult] = useState<MinutesJudgeResult | null>(null);
+  // 3回 続けて 合格できない と、見本と「つぎへ」が 出る（見本なしでも 止まったままに しない）
+  const [fails, setFails] = useState(0);
 
   const send = async () => {
     if (phase === "judging") return;
@@ -87,7 +89,21 @@ function Minutes({ m, onDone }: { m: MeetingFile; onDone: () => void }) {
     if (r.passed) {
       const memo = minutesMemo(m, texts);
       usePlay.setState((s) => ({ vars: { ...s.vars, minutes: memo } }));
-    }
+    } else setFails((n) => n + 1);
+  };
+
+  /** 見本を 見て 先へ（3回 続けて 合格できなかった とき）。メモには 書いた 文を そのまま 残す。 */
+  const skipWithModel = () => {
+    logAnswer({
+      kind: "write",
+      itemId: `minutes:${m.id}:model`,
+      label: t("minutes.skip"),
+      answer: "(model)",
+      result: "ng",
+    });
+    const memo = minutesMemo(m, texts);
+    usePlay.setState((s) => ({ vars: { ...s.vars, minutes: memo } }));
+    onDone();
   };
 
   const firstFix = result
@@ -100,13 +116,13 @@ function Minutes({ m, onDone }: { m: MeetingFile; onDone: () => void }) {
 
   return (
     <div
-      className="pointer-events-auto fixed inset-0 z-20 flex items-stretch justify-center bg-[#3b2c23]/45 p-1 sm:p-2"
+      className="pointer-events-auto fixed inset-0 z-20 flex items-stretch justify-center bg-[#3b2c23]/45 px-1 pt-[var(--hud-bar)] pb-1 sm:px-2 sm:pb-2"
       data-testid="minutes"
       data-phase={phase}
     >
       <div className="pop flex w-full max-w-[1400px] flex-col overflow-hidden rounded-[22px] border-[3px] border-[#c9d6cf] bg-[#fbfaf6] text-[#2b2420] shadow-2xl">
         {/* 上の 帯（濃い 地に 白い 字） */}
-        <div className="flex flex-wrap items-center gap-3 bg-[#2f5d50] py-2.5 pr-36 pl-4 text-white">
+        <div className="flex flex-wrap items-center gap-3 bg-[#2f5d50] px-4 py-2.5 text-white">
           <span className="text-2xl" aria-hidden>
             📝
           </span>
@@ -246,6 +262,31 @@ function Minutes({ m, onDone }: { m: MeetingFile; onDone: () => void }) {
             <p className="text-cocoa flex-1 animate-pulse font-extrabold">
               <RubyText text={t("minutes.judging")} />
             </p>
+          )}
+          {phase === "checked" && !passed && fails >= 3 && mn.model && (
+            <div
+              className="flex min-w-0 flex-1 flex-col gap-0.5 rounded-xl bg-[#fff1cf] px-3 py-1.5 text-base font-bold"
+              data-testid="minutes-model"
+            >
+              <p className="font-extrabold text-[#8a5a00]">
+                <RubyText text={t("minutes.modelHead")} />
+              </p>
+              {mn.fields.map((f) => (
+                <p key={f.id}>
+                  <RubyText text={f.label} />
+                  {"："}
+                  <RubyText text={mn.model?.[f.id] ?? ""} />
+                </p>
+              ))}
+              <button
+                type="button"
+                className="btn btn-sub mt-1 min-h-9 self-start px-3 py-1 text-sm"
+                onClick={skipWithModel}
+                data-testid="minutes-skip"
+              >
+                <RubyText text={t("minutes.skip")} /> ▶
+              </button>
+            </div>
           )}
           {phase === "write" && <span className="flex-1" />}
           {passed ? (

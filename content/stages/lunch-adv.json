@@ -42,7 +42,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -115,7 +115,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "pose",
@@ -137,6 +137,7 @@
           "who": "hendy",
           "text": "読んで、食べたい 料理を 選びましょう。"
         },
+        { "t": "say", "who": "hendy", "text": "分からない 料理は、店員さんに 聞きましょう。" },
         {
           "t": "objective",
           "text": "テーブルの メニューを 見よう",
@@ -188,30 +189,37 @@
           "mode": "lunch-adv-order"
         },
         {
-          "t": "say",
-          "who": "waiter",
-          "text": "すみません。%food%は 売り切れです。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "「売り切れ」は、もう 無いと いう 意味です。",
-          "pose": "guide"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "ざんねんですね。ほかの 料理を 選びましょう。"
-        },
-        {
-          "t": "panel",
-          "id": "food-menu",
-          "mode": "advanced-again"
-        },
-        {
-          "t": "panel",
-          "id": "talk",
-          "mode": "lunch-adv-change"
+          "t": "by-var",
+          "var": "soldout",
+          "set": [
+            {
+              "t": "say",
+              "who": "waiter",
+              "text": "すみません。%food%は 売り切れです。"
+            },
+            {
+              "t": "say",
+              "who": "nexmax",
+              "text": "「売り切れ」は、もう 無いと いう 意味です。",
+              "pose": "guide"
+            },
+            {
+              "t": "say",
+              "who": "hendy",
+              "text": "ざんねんですね。ほかの 料理を 選びましょう。"
+            },
+            {
+              "t": "panel",
+              "id": "food-menu",
+              "mode": "advanced-again"
+            },
+            {
+              "t": "panel",
+              "id": "talk",
+              "mode": "lunch-adv-change"
+            }
+          ],
+          "unset": []
         },
         {
           "t": "say",
@@ -229,7 +237,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "pose",
@@ -325,7 +333,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "pose",

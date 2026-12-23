@@ -520,7 +520,11 @@
     {
       "id": "hikaru",
       "word": "光る",
-      "forms": ["光って", "光り", "光った"],
+      "forms": [
+        "光って",
+        "光り",
+        "光った"
+      ],
       "icon": "💡",
       "img": "hikaru.webp",
       "easy": "ライトが ついて、明るく なる ことです。",
@@ -538,7 +542,11 @@
     {
       "id": "kawaru",
       "word": "変わる",
-      "forms": ["変わり", "変わって", "変わった"],
+      "forms": [
+        "変わり",
+        "変わって",
+        "変わった"
+      ],
       "icon": "🔀",
       "img": "kawaru.webp",
       "easy": "ちがう ものに なる ことです。",
@@ -557,7 +565,9 @@
     {
       "id": "kaeru",
       "word": "変える",
-      "forms": ["変え"],
+      "forms": [
+        "変え"
+      ],
       "icon": "🔧",
       "img": "kaeru.webp",
       "easy": "ちがう ものに する ことです。",
@@ -576,7 +586,11 @@
     {
       "id": "erabu",
       "word": "選ぶ",
-      "forms": ["選び", "選んで", "選ん"],
+      "forms": [
+        "選び",
+        "選んで",
+        "選ん"
+      ],
       "icon": "👉",
       "img": "erabu.webp",
       "easy": "いくつかの 中から、1つに 決める ことです。",
@@ -595,7 +609,11 @@
     {
       "id": "kimaru",
       "word": "決まる",
-      "forms": ["決まり", "決まって", "決まった"],
+      "forms": [
+        "決まり",
+        "決まって",
+        "決まった"
+      ],
       "icon": "📌",
       "img": "kimaru.webp",
       "easy": "「これに する」と なる ことです。",
@@ -614,7 +632,9 @@
     {
       "id": "mitsukeru",
       "word": "見つける",
-      "forms": ["見つけ"],
+      "forms": [
+        "見つけ"
+      ],
       "icon": "🔍",
       "img": "mitsukeru.webp",
       "easy": "さがして、「あった！」と なる ことです。",
@@ -633,7 +653,10 @@
     {
       "id": "sagasu",
       "word": "探す",
-      "forms": ["探し", "探して"],
+      "forms": [
+        "探し",
+        "探して"
+      ],
       "icon": "🔎",
       "img": "sagasu.webp",
       "easy": "どこに あるか、見て 回る ことです。",
@@ -967,7 +990,9 @@
     {
       "id": "hanashikakeru",
       "word": "話しかける",
-      "forms": ["話しかけ"],
+      "forms": [
+        "話しかけ"
+      ],
       "icon": "🗨️",
       "img": "hanashikakeru.webp",
       "easy": "自分から 人に 話しはじめる ことです。",
@@ -985,7 +1010,9 @@
     {
       "id": "tsutaeru",
       "word": "伝える",
-      "forms": ["伝え"],
+      "forms": [
+        "伝え"
+      ],
       "icon": "📣",
       "img": "tsutaeru.webp",
       "easy": "話したり 書いたり して、知らせる ことです。",
@@ -1127,7 +1154,9 @@
     {
       "id": "isogashii",
       "word": "いそがしい",
-      "forms": ["いそがし"],
+      "forms": [
+        "いそがし"
+      ],
       "icon": "⏳",
       "img": "isogashii.webp",
       "easy": "する ことが 多くて、時間が ない ことです。",
@@ -1251,7 +1280,7 @@
       "word": "予算",
       "icon": "💰",
       "img": "yosan.webp",
-      "easy": "その 仕事に 使える お金です。",
+      "easy": "使って いい お金を、先に 決める ことです。",
       "en": "budget",
       "kind": "work",
       "jlpt": "N3",
@@ -1463,6 +1492,38 @@
       "exampleEn": "Write the company name in the email addressee line."
     },
     {
+      "id": "nanori",
+      "word": "名乗り",
+      "icon": "🙋",
+      "easy": "メールの はじめに 書く、自分の 会社と 名前です。",
+      "en": "self-introduction line at the start of an email (your company and name)",
+      "kind": "work",
+      "jlpt": "N1",
+      "used": {
+        "text": "ネクストメイクの ○○です。",
+        "where": "メール",
+        "en": "I am ○○ from NextMake."
+      },
+      "example": "名乗りには、会社の 名前と 自分の 名前を 書きます。",
+      "exampleEn": "In the self-introduction line, write your company name and your own name."
+    },
+    {
+      "id": "musubi",
+      "word": "結び",
+      "icon": "🎀",
+      "easy": "メールの さいごに 書く あいさつです。",
+      "en": "closing line of an email (final greeting)",
+      "kind": "work",
+      "jlpt": "N1",
+      "used": {
+        "text": "どうぞ よろしく お願いいたします。",
+        "where": "メール",
+        "en": "Thank you in advance (closing phrase)."
+      },
+      "example": "結びに「よろしく お願いいたします。」と 書きます。",
+      "exampleEn": "Write 'Yoroshiku onegai itashimasu' in the closing line."
+    },
+    {
       "id": "shomei",
       "word": "署名",
       "icon": "✍️",
@@ -1482,7 +1543,10 @@
     {
       "id": "sama",
       "word": "様",
-      "forms": ["〇〇様", "山本様"],
+      "forms": [
+        "〇〇様",
+        "山本様"
+      ],
       "icon": "🙇",
       "img": "sama.webp",
       "easy": "「さん」より ていねいな 言い方です。お客さまに 使います。",
@@ -1501,7 +1565,9 @@
     {
       "id": "itashimasu",
       "word": "いたします",
-      "forms": ["お願いいたします"],
+      "forms": [
+        "お願いいたします"
+      ],
       "icon": "🙏",
       "img": "itashimasu.webp",
       "easy": "「します」の、もっと ていねいな 言い方です。",
@@ -2015,9 +2081,9 @@
       "kind": "it",
       "jlpt": "N3",
       "used": {
-        "text": "テスターの 仕事が 終わりました。",
-        "where": "チーム配属",
-        "en": "The tester's work is finished."
+        "text": "「テスター」の 仕事です。",
+        "where": "はじめての 仕事",
+        "en": "It is the work of a \"tester\"."
       },
       "example": "テスターとして 画面の 動きを 確認します。",
       "exampleEn": "Check how the screen behaves as a tester."
@@ -2501,7 +2567,10 @@
     {
       "id": "odoroku",
       "word": "おどろく",
-      "forms": ["おどろき", "おどろいた"],
+      "forms": [
+        "おどろき",
+        "おどろいた"
+      ],
       "icon": "😲",
       "img": "odoroku.webp",
       "easy": "思って いなかった ことに、びっくり する ことです。",
@@ -2706,6 +2775,22 @@
       "exampleEn": "Numbers that do not change are grouped into constants."
     },
     {
+      "id": "ci",
+      "word": "CI",
+      "icon": "🤖",
+      "easy": "コードを 自動で 確かめる しくみです。",
+      "en": "CI (continuous integration): a system that checks your code automatically",
+      "kind": "it",
+      "jlpt": "N2",
+      "used": {
+        "text": "CIは、コードを 自動で 確かめる しくみです。",
+        "where": "レビュー",
+        "en": "CI is a system that checks code automatically."
+      },
+      "example": "CIが 緑なら、テストは 全部 通りました。",
+      "exampleEn": "If CI is green, all the tests passed."
+    },
+    {
       "id": "riyu",
       "word": "理由",
       "icon": "💡",
@@ -2845,7 +2930,9 @@
     {
       "id": "kizuku",
       "word": "気が つく",
-      "forms": ["気が つきます", "気づく", "気づいたら"],
+      "forms": [
+        "気が つきます"
+      ],
       "icon": "👀",
       "img": "kizuku.webp",
       "easy": "ほかの 人が 困って いる ことを、早く 見つける ことです。",
@@ -2854,11 +2941,9 @@
       "jlpt": "N3",
       "used": {
         "text": "ありがとう。ソクさんは、気が つきますね。",
-        "where": "飲み会（上級）",
-        "en": "Thank you. Sok-san, you are very attentive."
+        "where": "飲み会（上級）"
       },
-      "example": "空の グラスに 気が ついて 声を かけます。",
-      "exampleEn": "I notice an empty glass and speak up to offer a refill."
+      "example": "空の グラスに 気が ついて 声を かけます。"
     },
     {
       "id": "torizara",
@@ -2880,7 +2965,10 @@
     {
       "id": "toriwakeru",
       "word": "取り分ける",
-      "forms": ["取り分けて", "取り分け"],
+      "forms": [
+        "取り分けて",
+        "取り分け"
+      ],
       "icon": "🥗",
       "img": "toriwakeru.webp",
       "easy": "大きい 皿の 料理を、みんなの 皿に 分ける ことです。",
@@ -3037,7 +3125,9 @@
     {
       "id": "tsugu",
       "word": "注ぐ",
-      "forms": ["注ぎ"],
+      "forms": [
+        "注ぎ"
+      ],
       "icon": "🫗",
       "img": "tsugu.webp",
       "easy": "グラスに 飲み物を 入れる ことです。",
@@ -3140,7 +3230,9 @@
     {
       "id": "otsukaresama",
       "word": "お疲れさまでした",
-      "forms": ["お疲れさまです"],
+      "forms": [
+        "お疲れさまです"
+      ],
       "icon": "🙇",
       "img": "otsukaresama.webp",
       "easy": "仕事や 会の 終わりに 言う あいさつです。",
@@ -3211,7 +3303,11 @@
     {
       "id": "komaru",
       "word": "困る",
-      "forms": ["困って", "困った", "困り"],
+      "forms": [
+        "困って",
+        "困った",
+        "困り"
+      ],
       "icon": "😣",
       "img": "komaru.webp",
       "easy": "どう したら いいか 分からない ことです。",
@@ -3265,7 +3361,10 @@
     {
       "id": "orikaeshi",
       "word": "折り返し",
-      "forms": ["折り返します", "折り返す"],
+      "forms": [
+        "折り返します",
+        "折り返す"
+      ],
       "icon": "🔁",
       "img": "orikaeshi.webp",
       "easy": "電話を くれた 人に、あとで こちらから 電話する ことです。",
@@ -3352,7 +3451,12 @@
     {
       "id": "tamesu",
       "word": "試す",
-      "forms": ["試しました", "試して", "試した", "試しましょう"],
+      "forms": [
+        "試しました",
+        "試して",
+        "試した",
+        "試しましょう"
+      ],
       "icon": "🧪",
       "img": "tamesu.webp",
       "easy": "うまく いくか、1回 やって みる ことです。",
@@ -3388,7 +3492,11 @@
     {
       "id": "kaiketsu",
       "word": "解決",
-      "forms": ["解決しました", "解決して", "解決したら"],
+      "forms": [
+        "解決しました",
+        "解決して",
+        "解決したら"
+      ],
       "icon": "✅",
       "img": "kaiketsu.webp",
       "easy": "こまった ことが なくなる ことです。",
@@ -3982,7 +4090,11 @@
     {
       "id": "furikomi",
       "word": "振込",
-      "forms": ["振り込み", "振り込みます", "振り込む"],
+      "forms": [
+        "振り込み",
+        "振り込みます",
+        "振り込む"
+      ],
       "icon": "💸",
       "img": "furikomi.webp",
       "easy": "銀行で、ほかの 人の 口座に お金を 送る ことです。",
@@ -4208,7 +4320,10 @@
     {
       "id": "fukuro",
       "word": "袋",
-      "forms": ["ごみ袋", "レジ袋"],
+      "forms": [
+        "ごみ袋",
+        "レジ袋"
+      ],
       "icon": "🛍️",
       "img": "fukuro.webp",
       "easy": "買った 物を 入れて 持つ 物です。",
@@ -4513,7 +4628,9 @@
     {
       "id": "zashiki",
       "word": "座敷",
-      "forms": ["お座敷"],
+      "forms": [
+        "お座敷"
+      ],
       "icon": "🍶",
       "img": "zashiki.webp",
       "easy": "たたみの 部屋です。くつを ぬいで 上がります。",
@@ -4550,7 +4667,7 @@
       "word": "札",
       "icon": "🔢",
       "img": "fuda.webp",
-      "easy": "番号が 書いて ある 小さい 板です。",
+      "easy": "字や 番号が 書いて ある 小さい 板です。",
       "en": "a small tag with a number (for a shoe cupboard, it is also the key)",
       "kind": "life",
       "jlpt": "N3",
@@ -4616,7 +4733,10 @@
     {
       "id": "kuzusu",
       "word": "足を くずして",
-      "forms": ["足を くずす", "足を くずします"],
+      "forms": [
+        "足を くずす",
+        "足を くずします"
+      ],
       "icon": "🦵",
       "img": "kuzusu.webp",
       "easy": "正座を やめて、楽に 座る ことです。",
@@ -4634,7 +4754,11 @@
     {
       "id": "shitsurei",
       "word": "失礼",
-      "forms": ["失礼します", "失礼いたしました", "失礼いたします"],
+      "forms": [
+        "失礼します",
+        "失礼いたしました",
+        "失礼いたします"
+      ],
       "icon": "🙇",
       "img": "shitsurei.webp",
       "easy": "部屋に 入る ときや 帰る ときに 言う、ていねいな ことばです。",
@@ -4671,7 +4795,9 @@
     {
       "id": "mihon",
       "word": "見本",
-      "forms": ["お手本"],
+      "forms": [
+        "お手本"
+      ],
       "icon": "📄",
       "img": "mihon.webp",
       "easy": "まねして 作る ための、よい 例です。",
@@ -4899,7 +5025,9 @@
     {
       "id": "shuryosho",
       "word": "修了証",
-      "forms": ["修了"],
+      "forms": [
+        "修了"
+      ],
       "icon": "📜",
       "img": "shuryosho.webp",
       "easy": "さいごまで 学びおわった ことを 示す 紙です。",
@@ -5038,7 +5166,9 @@
     {
       "id": "shomeisho",
       "word": "証明書",
-      "forms": ["証明"],
+      "forms": [
+        "証明"
+      ],
       "icon": "🔖",
       "img": "shomeisho.webp",
       "easy": "「ほんとうです」と 会社や 役所が 出す 大事な 紙です。",
@@ -5091,7 +5221,9 @@
     {
       "id": "kangeikai",
       "word": "歓迎会",
-      "forms": ["歓迎"],
+      "forms": [
+        "歓迎"
+      ],
       "icon": "🎊",
       "img": "kangeikai.webp",
       "easy": "新しい 人を「ようこそ」と むかえる パーティーです。",
@@ -5280,7 +5412,9 @@
     {
       "id": "annai",
       "word": "案内",
-      "forms": ["案内板"],
+      "forms": [
+        "案内板"
+      ],
       "icon": "🪧",
       "img": "annai.webp",
       "easy": "行き方や やり方を やさしく 教える ことです。",
@@ -5603,7 +5737,9 @@
     {
       "id": "senmonka",
       "word": "専門家",
-      "forms": ["専門"],
+      "forms": [
+        "専門"
+      ],
       "icon": "🏅",
       "img": "senmonka.webp",
       "easy": "1つの 仕事を とても くわしく 知って いる 人です。",
@@ -5682,15 +5818,13 @@
     {
       "id": "gekkyu",
       "word": "月給",
-      "forms": ["給与"],
       "icon": "💰",
       "img": "gekkyu.webp",
       "easy": "1か月 働いて、会社から もらう お金です。",
       "en": "monthly salary",
       "kind": "work",
       "jlpt": "N2",
-      "example": "募集の ページで 月給を 確認します。",
-      "exampleEn": "I check the monthly salary on the job posting page."
+      "example": "募集の ページで 月給を 確認します。"
     },
     {
       "id": "hiyo",
@@ -5733,8 +5867,8 @@
       "word": "取引",
       "icon": "🤝",
       "img": "torihiki.webp",
-      "easy": "会社と 会社で、ものや お金を やりとり する ことです。",
-      "en": "business transaction",
+      "easy": "お金や 物を やりとり する ことです。",
+      "en": "transaction (giving or receiving money or goods)",
       "kind": "work",
       "jlpt": "N2",
       "example": "銀行の 取引の 記録が 通帳に 残ります。",
@@ -5743,7 +5877,6 @@
     {
       "id": "kinmusaki",
       "word": "勤務先",
-      "forms": ["勤務"],
       "icon": "🏢",
       "img": "kinmusaki.webp",
       "easy": "自分が 働いて いる 会社の ことです。",
@@ -5864,7 +5997,9 @@
     {
       "id": "koza-kaisetsu",
       "word": "口座開設",
-      "forms": ["開設"],
+      "forms": [
+        "開設"
+      ],
       "icon": "🏦",
       "img": "koza-kaisetsu.webp",
       "easy": "銀行で、自分の 新しい 口座を 作る ことです。",
@@ -6062,7 +6197,9 @@
     {
       "id": "jukyochi",
       "word": "住居地",
-      "forms": ["住居"],
+      "forms": [
+        "住居"
+      ],
       "icon": "🏠",
       "img": "jukyochi.webp",
       "easy": "いま 住んで いる 場所・住所の ことです。",
@@ -6191,7 +6328,9 @@
     {
       "id": "moeru",
       "word": "燃える",
-      "forms": ["燃えない"],
+      "forms": [
+        "燃えない"
+      ],
       "icon": "🔥",
       "easy": "火で 焼けて、なくなる ことです。",
       "en": "to burn",
@@ -6260,7 +6399,9 @@
     {
       "id": "tsugou",
       "word": "都合",
-      "forms": ["ご都合"],
+      "forms": [
+        "ご都合"
+      ],
       "icon": "🗓️",
       "easy": "その 時間に できるか どうか です。",
       "en": "whether a time works for someone (availability)",
@@ -6278,7 +6419,9 @@
     {
       "id": "kouho",
       "word": "候補",
-      "forms": ["候補日"],
+      "forms": [
+        "候補日"
+      ],
       "icon": "🗳️",
       "easy": "えらぶ 前の、いくつかの 案です。",
       "en": "candidate / option to choose from",
@@ -6325,7 +6468,9 @@
     {
       "id": "fukusho",
       "word": "復唱",
-      "forms": ["復唱して"],
+      "forms": [
+        "復唱して"
+      ],
       "icon": "🔁",
       "easy": "聞いた ことを、もう一度 言って 確かめる ことです。",
       "en": "repeating back to confirm",
@@ -6374,7 +6519,11 @@
     {
       "id": "tomeru",
       "word": "止める",
-      "forms": ["止めて", "止めました", "止めると"],
+      "forms": [
+        "止めて",
+        "止めました",
+        "止めると"
+      ],
       "icon": "✋",
       "easy": "動いて いる ものを、動かない ように する ことです。",
       "en": "to stop (something)",
@@ -6387,7 +6536,11 @@
     {
       "id": "kikikaesu",
       "word": "聞き返す",
-      "forms": ["聞き返されて", "聞き返して", "聞き返されても"],
+      "forms": [
+        "聞き返されて",
+        "聞き返して",
+        "聞き返されても"
+      ],
       "icon": "↩️",
       "easy": "相手の 話に、もう一度 質問する ことです。",
       "en": "to ask back",
@@ -6417,7 +6570,10 @@
     {
       "id": "yure",
       "word": "ゆれ",
-      "forms": ["ゆれる", "ゆれて"],
+      "forms": [
+        "ゆれる",
+        "ゆれて"
+      ],
       "icon": "〰️",
       "easy": "物や 地面が 左右に 動く ことです。",
       "en": "shaking / tremor",
@@ -6674,7 +6830,11 @@
     {
       "id": "shiraberu",
       "word": "調べる",
-      "forms": ["調べます", "調べて", "調べ"],
+      "forms": [
+        "調べます",
+        "調べて",
+        "調べ"
+      ],
       "icon": "🔍",
       "easy": "答えを 探して 見つけます。",
       "en": "to look up",
@@ -6792,7 +6952,10 @@
     {
       "id": "maniau",
       "word": "間に合う",
-      "forms": ["間に 合い", "間に 合う"],
+      "forms": [
+        "間に 合い",
+        "間に 合う"
+      ],
       "icon": "🏃",
       "easy": "時間の 前に 着きます。",
       "en": "to be in time",
@@ -6879,7 +7042,9 @@
     {
       "id": "zangyo",
       "word": "残業",
-      "forms": ["残業手当"],
+      "forms": [
+        "残業手当"
+      ],
       "icon": "🌙",
       "easy": "決まった 時間の あとも 働く ことです。",
       "en": "overtime work",
@@ -6999,7 +7164,9 @@
     {
       "id": "ayashii",
       "word": "怪しい",
-      "forms": ["怪しく"],
+      "forms": [
+        "怪しく"
+      ],
       "icon": "🕵️",
       "easy": "本当か どうか 分からなくて、気に なる ようすです。",
       "en": "suspicious",
@@ -7034,7 +7201,9 @@
     {
       "id": "ninsho",
       "word": "認証",
-      "forms": ["2段階認証"],
+      "forms": [
+        "2段階認証"
+      ],
       "icon": "🔐",
       "easy": "本当に その 人か、確かめる ことです。",
       "en": "authentication (checking that it is really you)",
@@ -7052,7 +7221,11 @@
     {
       "id": "mochidasu",
       "word": "持ち出す",
-      "forms": ["持ち出さない", "持ち出しません", "持ち出し"],
+      "forms": [
+        "持ち出さない",
+        "持ち出しません",
+        "持ち出し"
+      ],
       "icon": "🧳",
       "easy": "中に ある 物を、外へ 持って 行く ことです。",
       "en": "to take (something) out (of the office)",
@@ -7138,7 +7311,9 @@
     {
       "id": "dakoku",
       "word": "打刻",
-      "forms": ["打刻もれ"],
+      "forms": [
+        "打刻もれ"
+      ],
       "icon": "⏱️",
       "easy": "来た 時間や 帰る 時間を 記録する ことです。",
       "en": "clocking in / out (recording the time)",
@@ -7190,7 +7365,11 @@
     {
       "id": "rokku",
       "word": "ロック",
-      "forms": ["ロックしよう", "ロックします", "ロックされました"],
+      "forms": [
+        "ロックしよう",
+        "ロックします",
+        "ロックされました"
+      ],
       "icon": "🔒",
       "easy": "かぎを かけて、ほかの 人が 使えない ように する ことです。",
       "en": "lock (a screen or a door)",
@@ -7397,7 +7576,10 @@
     {
       "id": "toritsugi",
       "word": "取り次ぎ",
-      "forms": ["取り次ぐ", "取り次ぎます"],
+      "forms": [
+        "取り次ぐ",
+        "取り次ぎます"
+      ],
       "icon": "🔀",
       "easy": "電話を 受けて、その 人に つなぐ ことです。",
       "en": "passing a call on to the right person",
@@ -7410,7 +7592,10 @@
     {
       "id": "hazusu",
       "word": "外す",
-      "forms": ["外して", "外します"],
+      "forms": [
+        "外して",
+        "外します"
+      ],
       "icon": "🚶",
       "easy": "「席を 外す」は、少しの 間 席に いない ことです。",
       "en": "to step away (seki o hazusu = be away from one's desk)",
@@ -7428,7 +7613,9 @@
     {
       "id": "yukyu",
       "word": "有給休暇",
-      "forms": ["有給"],
+      "forms": [
+        "有給"
+      ],
       "icon": "🌴",
       "easy": "休んでも 給料が 出る 休みです。",
       "en": "paid leave / paid holiday",
@@ -7480,7 +7667,10 @@
     {
       "id": "hikitsugi",
       "word": "引きつぎ",
-      "forms": ["引きつぐ", "引きつぎます"],
+      "forms": [
+        "引きつぐ",
+        "引きつぎます"
+      ],
       "icon": "🤝",
       "easy": "自分の 仕事を、ほかの 人に わたす ことです。",
       "en": "handover (passing your work to a coworker)",
@@ -7617,7 +7807,9 @@
     {
       "id": "negai",
       "word": "願い",
-      "forms": ["願いごと"],
+      "forms": [
+        "願いごと"
+      ],
       "icon": "🌟",
       "easy": "「〜に なると いいな」と 思う ことです。",
       "en": "wish",
@@ -7685,9 +7877,27 @@
       "exampleEn": "\"Quickly\" is a vague word."
     },
     {
+      "id": "fukabori",
+      "word": "深掘り",
+      "icon": "⛏️",
+      "easy": "答えを 聞いて、もっと くわしく 聞く ことです。",
+      "en": "digging deeper (asking a follow-up question)",
+      "kind": "work",
+      "jlpt": "N1",
+      "used": {
+        "text": "もっと くわしく 聞く ことを、深掘りと 言います。",
+        "where": "ミーティングの 上級",
+        "en": "Asking more and more in detail is called digging deeper."
+      },
+      "example": "「具体的に いくらですか」と 深掘りします。",
+      "exampleEn": "I dig deeper by asking \"how much exactly?\"."
+    },
+    {
       "id": "gutaiteki",
       "word": "具体的",
-      "forms": ["具体的に"],
+      "forms": [
+        "具体的に"
+      ],
       "icon": "🔍",
       "easy": "数字や 名前で、はっきり 言う ことです。",
       "en": "concrete / specific",
@@ -7857,7 +8067,9 @@
     {
       "id": "tadashii",
       "word": "正しい",
-      "forms": ["正しく"],
+      "forms": [
+        "正しく"
+      ],
       "icon": "✅",
       "easy": "間違いが ない ことです。",
       "en": "correct / right",
@@ -7906,7 +8118,9 @@
     {
       "id": "naosu",
       "word": "直す",
-      "forms": ["直し"],
+      "forms": [
+        "直し"
+      ],
       "icon": "🔧",
       "easy": "間違いを 正しく する ことです。",
       "en": "to fix / to correct",
@@ -7919,7 +8133,14 @@
     {
       "id": "tashikameru",
       "word": "確かめる",
-      "forms": ["確かめ", "確かめます", "確かめて", "確かめた", "確かめましょう", "確かめよう"],
+      "forms": [
+        "確かめ",
+        "確かめます",
+        "確かめて",
+        "確かめた",
+        "確かめましょう",
+        "確かめよう"
+      ],
       "icon": "🔍",
       "easy": "本当に そうか、よく 見る ことです。",
       "en": "to check / to make sure",
@@ -7954,7 +8175,9 @@
     {
       "id": "soumu",
       "word": "総務",
-      "forms": ["総務部"],
+      "forms": [
+        "総務部"
+      ],
       "icon": "🗂️",
       "easy": "会社の みんなの ための 仕事を する 所です。",
       "en": "general affairs (department)",
@@ -8006,7 +8229,11 @@
     {
       "id": "henshin",
       "word": "返信",
-      "forms": ["返信して", "返信する", "返信すると"],
+      "forms": [
+        "返信して",
+        "返信する",
+        "返信すると"
+      ],
       "icon": "↩️",
       "easy": "もらった メールに、答えを 送る ことです。",
       "en": "reply (to a message)",
@@ -8024,7 +8251,11 @@
     {
       "id": "tsukaimawasu",
       "word": "使い回す",
-      "forms": ["使い回さない", "使い回し", "使い回"],
+      "forms": [
+        "使い回さない",
+        "使い回し",
+        "使い回"
+      ],
       "icon": "♻️",
       "easy": "同じ 物を、ほかの 所でも 使う ことです。",
       "en": "to reuse (the same password in many places)",
@@ -8038,6 +8269,22 @@
       "example": "同じ パスワードを 使い回すのは だめです。",
       "img": "tsukaimawasu.webp",
       "exampleEn": "You must not reuse the same password."
+    },
+    {
+      "id": "donata",
+      "word": "どなた",
+      "icon": "🙋",
+      "easy": "「だれ」の ていねいな 言い方です。",
+      "en": "who (polite form of だれ)",
+      "kind": "work",
+      "jlpt": "N5",
+      "used": {
+        "text": "どなたと お約束ですか。",
+        "where": "SES：はじめての 日",
+        "en": "Who is your appointment with?"
+      },
+      "example": "あの 方は どなたですか。",
+      "exampleEn": "Who is that person?"
     },
     {
       "id": "yakusoku",
@@ -8059,7 +8306,10 @@
     {
       "id": "nyuryoku",
       "word": "入力",
-      "forms": ["入力して", "入力する"],
+      "forms": [
+        "入力して",
+        "入力する"
+      ],
       "icon": "⌨️",
       "easy": "パソコンに 字や 数字を 入れる ことです。",
       "en": "input; to enter (data)",
@@ -8094,7 +8344,11 @@
     {
       "id": "suteru",
       "word": "捨てる",
-      "forms": ["捨てません", "捨てて", "捨て"],
+      "forms": [
+        "捨てません",
+        "捨てて",
+        "捨て"
+      ],
       "icon": "🗑️",
       "easy": "いらない 物を、ごみ箱に 入れる ことです。",
       "en": "to throw away",
@@ -8112,7 +8366,10 @@
     {
       "id": "haru",
       "word": "貼る",
-      "forms": ["貼って", "貼り"],
+      "forms": [
+        "貼って",
+        "貼り"
+      ],
       "icon": "📌",
       "easy": "紙などを、かべや 物に つける ことです。",
       "en": "to stick; to put up",
@@ -8130,7 +8387,9 @@
     {
       "id": "moushiwake",
       "word": "申し訳 ございません",
-      "forms": ["申し訳"],
+      "forms": [
+        "申し訳"
+      ],
       "icon": "🙇",
       "easy": "「すみません」の、とても ていねいな 言い方です。",
       "en": "I am very sorry. (very polite)",
@@ -8165,7 +8424,9 @@
     {
       "id": "seki-o-hazusu",
       "word": "席を 外して おります",
-      "forms": ["席を 外して"],
+      "forms": [
+        "席を 外して"
+      ],
       "icon": "🪑",
       "easy": "今、自分の 席に いない ことです。",
       "en": "is away from his/her desk now",
@@ -8200,7 +8461,10 @@
     {
       "id": "omoidasu",
       "word": "思い出す",
-      "forms": ["思い出し", "思い出して"],
+      "forms": [
+        "思い出し",
+        "思い出して"
+      ],
       "icon": "💭",
       "easy": "前の ことを、もう 一度 考える ことです。",
       "en": "to remember; to recall",
@@ -8296,7 +8560,12 @@
     {
       "id": "hiraku",
       "word": "開く",
-      "forms": ["開きましょう", "開か", "開き", "開い"],
+      "forms": [
+        "開きましょう",
+        "開か",
+        "開き",
+        "開い"
+      ],
       "icon": "📂",
       "easy": "中が 見える ように する ことです。",
       "en": "to open",
@@ -8333,7 +8602,9 @@
     {
       "id": "todokeru",
       "word": "届ける",
-      "forms": ["届け"],
+      "forms": [
+        "届け"
+      ],
       "icon": "📦",
       "easy": "物を その 人や 場所に 持って 行く ことです。",
       "en": "to deliver / to hand in",
@@ -8346,7 +8617,13 @@
     {
       "id": "shiraseru",
       "word": "知らせる",
-      "forms": ["知らせ", "知らせて", "知らせます", "知らせた", "知らせると"],
+      "forms": [
+        "知らせ",
+        "知らせて",
+        "知らせます",
+        "知らせた",
+        "知らせると"
+      ],
       "icon": "📣",
       "easy": "ほかの 人に 教える ことです。",
       "en": "to let someone know",
@@ -8393,7 +8670,9 @@
     {
       "id": "okureru",
       "word": "遅れる",
-      "forms": ["遅れ"],
+      "forms": [
+        "遅れ"
+      ],
       "icon": "🐢",
       "easy": "決めた 時間より あとに なる ことです。",
       "en": "to be late",
@@ -8558,7 +8837,11 @@
     {
       "id": "toru",
       "word": "撮る",
-      "forms": ["撮ら", "撮り", "撮っ"],
+      "forms": [
+        "撮ら",
+        "撮り",
+        "撮っ"
+      ],
       "icon": "📷",
       "easy": "カメラで 写真を 作る ことです。",
       "en": "to take a photo",
@@ -8714,7 +8997,9 @@
     {
       "id": "kibishii",
       "word": "厳しい",
-      "forms": ["厳しく"],
+      "forms": [
+        "厳しく"
+      ],
       "icon": "🧐",
       "easy": "決まりが たくさん あって、守る ことが 大変です。",
       "en": "strict",
@@ -8727,7 +9012,10 @@
     {
       "id": "yomu",
       "word": "読む",
-      "forms": ["読ま", "読ん"],
+      "forms": [
+        "読ま",
+        "読ん"
+      ],
       "icon": "👓",
       "easy": "字を 見て、意味を 知る ことです。",
       "en": "to read",
@@ -8810,7 +9098,10 @@
     {
       "id": "midori",
       "word": "緑",
-      "forms": ["緑の", "緑に"],
+      "forms": [
+        "緑の",
+        "緑に"
+      ],
       "icon": "🟩",
       "easy": "木の 葉の 色です。",
       "en": "green",
@@ -8828,7 +9119,11 @@
     {
       "id": "tasu",
       "word": "足す",
-      "forms": ["足した", "足して", "足し"],
+      "forms": [
+        "足した",
+        "足して",
+        "足し"
+      ],
       "icon": "➕",
       "easy": "新しく 入れる ことです。",
       "en": "to add",
@@ -8841,7 +9136,10 @@
     {
       "id": "mijikai",
       "word": "短い",
-      "forms": ["短く", "短くて"],
+      "forms": [
+        "短く",
+        "短くて"
+      ],
       "icon": "📏",
       "easy": "長く ない ことです。",
       "en": "short",
@@ -8859,7 +9157,9 @@
     {
       "id": "tsutawaru",
       "word": "伝わる",
-      "forms": ["伝わり"],
+      "forms": [
+        "伝わり"
+      ],
       "icon": "📨",
       "easy": "相手が 分かる ことです。",
       "en": "to get across (the other person understands)",
@@ -8889,7 +9189,11 @@
     {
       "id": "okiru",
       "word": "起きる",
-      "forms": ["起きます", "起きた", "起きて"],
+      "forms": [
+        "起きます",
+        "起きた",
+        "起きて"
+      ],
       "icon": "⚡",
       "easy": "何かが ある ことです。",
       "en": "to happen (also: to wake up)",
@@ -8907,7 +9211,9 @@
     {
       "id": "kasanaru",
       "word": "重なる",
-      "forms": ["重なって"],
+      "forms": [
+        "重なって"
+      ],
       "icon": "🗂️",
       "easy": "物の 上に、ほかの 物が ある ことです。",
       "en": "to overlap",
@@ -8939,6 +9245,16 @@
       "jlpt": "N4",
       "example": "画面を 閉じて、もう一度 開きます。",
       "img": "tojiru.webp",
+      "forms": [
+        "閉じて",
+        "閉じました",
+        "閉じます",
+        "閉じない"
+      ],
+      "used": {
+        "text": "すぐ 閉じて、ヘンディさんに 伝える",
+        "where": "テスト：自分で 確かめる"
+      },
       "exampleEn": "Close the screen and open it again."
     },
     {
@@ -8956,7 +9272,10 @@
     {
       "id": "mitsukaru",
       "word": "見つかる",
-      "forms": ["見つかり", "見つかっ"],
+      "forms": [
+        "見つかり",
+        "見つかっ"
+      ],
       "icon": "🔎",
       "easy": "さがして いた 物が 分かる ことです。",
       "en": "to be found",
@@ -9008,7 +9327,10 @@
     {
       "id": "kikaku",
       "word": "企画",
-      "forms": ["企画します", "企画する"],
+      "forms": [
+        "企画します",
+        "企画する"
+      ],
       "icon": "📝",
       "easy": "新しい 物や サービスを 考えて、決める ことです。",
       "en": "plan; planning",
@@ -9130,7 +9452,10 @@
     {
       "id": "oku",
       "word": "置く",
-      "forms": ["置きます", "置いて"],
+      "forms": [
+        "置きます",
+        "置いて"
+      ],
       "icon": "📍",
       "easy": "物を ある 所に 立てたり のせたり します。",
       "en": "to put; to place",
@@ -9332,7 +9657,13 @@
     {
       "id": "fueru",
       "word": "増える",
-      "forms": ["増えます", "増えると", "増えて", "増えました"],
+      "forms": [
+        "増えます",
+        "増えると",
+        "増えて",
+        "増えました",
+        "増えた"
+      ],
       "icon": "📈",
       "easy": "数が 多く なる ことです。",
       "en": "to increase",
@@ -9344,13 +9675,19 @@
         "en": "What happens if we add one more page?"
       },
       "example": "お客さんが 増えました。",
-      "exampleEn": "The number of customers increased.",
-      "img": "fueru.webp"
+      "img": "fueru.webp",
+      "exampleEn": "The number of customers increased."
     },
     {
       "id": "wakeru",
       "word": "分ける",
-      "forms": ["分けます", "分けて", "分けましょう", "分け", "分けま"],
+      "forms": [
+        "分けます",
+        "分けて",
+        "分けましょう",
+        "分け",
+        "分けま"
+      ],
       "icon": "🗂️",
       "easy": "いくつかに する ことです。",
       "en": "to divide / to sort",
@@ -9368,7 +9705,12 @@
     {
       "id": "niru",
       "word": "似る",
-      "forms": ["似た", "似て いる", "似て います", "似て"],
+      "forms": [
+        "似た",
+        "似て いる",
+        "似て います",
+        "似て"
+      ],
       "icon": "👯",
       "easy": "形や 名前が、ほとんど 同じに 見える ことです。",
       "en": "to resemble / to be similar",
@@ -9420,7 +9762,12 @@
     {
       "id": "tooru",
       "word": "通る",
-      "forms": ["通ります", "通って", "通り", "通ら"],
+      "forms": [
+        "通ります",
+        "通って",
+        "通り",
+        "通ら"
+      ],
       "icon": "🚶",
       "easy": "ある 所を 歩いて、先へ 行く ことです。",
       "en": "to pass (through, by)",
@@ -9472,7 +9819,10 @@
     {
       "id": "abunai",
       "word": "危ない",
-      "forms": ["危なく", "危なかった"],
+      "forms": [
+        "危なく",
+        "危なかった"
+      ],
       "icon": "⚠️",
       "easy": "けがを する かもしれない ようすです。",
       "en": "dangerous",
@@ -9490,7 +9840,9 @@
     {
       "id": "sekkei",
       "word": "設計",
-      "forms": ["設計書"],
+      "forms": [
+        "設計書"
+      ],
       "icon": "📐",
       "easy": "作る 前に、形や 動きを 決めて 書く ことです。",
       "en": "design (plan before building); 設計書 = design document",
@@ -9559,7 +9911,11 @@
     {
       "id": "awanai",
       "word": "合わない",
-      "forms": ["合いません", "合って いない", "合って いません"],
+      "forms": [
+        "合いません",
+        "合って いない",
+        "合って いません"
+      ],
       "icon": "🧩",
       "easy": "2つが 同じに なって いない ことです。",
       "en": "does not match / does not fit",
@@ -9592,6 +9948,633 @@
       "img": "spec.webp"
     },
     {
+      "id": "shainshokudo",
+      "word": "社員食堂",
+      "icon": "🍽️",
+      "easy": "会社の 中の 食堂です。安くて 早いです。",
+      "en": "company cafeteria",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "この ビルには、社員食堂が あります。",
+        "where": "SES：社員食堂"
+      },
+      "example": "昼休みに、社員食堂で 食べます。"
+    },
+    {
+      "id": "tore",
+      "word": "トレー",
+      "icon": "🟫",
+      "easy": "料理を のせて 運ぶ 平らな 物です。",
+      "en": "tray",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "はじめに、トレーを 取ります。",
+        "where": "SES：社員食堂"
+      },
+      "example": "食べた あと、トレーを 返します。"
+    },
+    {
+      "id": "bai",
+      "word": "倍",
+      "icon": "✖️",
+      "easy": "同じ 数を もう 1つ 足す ことです。「2倍」は 2つ分です。",
+      "en": "times (2倍 = double)",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "火曜日は ポイントが 2倍です。",
+        "where": "SES：仕様書の とおりに 作る"
+      },
+      "example": "火曜日は、ポイントが 2倍に なります。"
+    },
+    {
+      "id": "miman",
+      "word": "未満",
+      "icon": "⬇️",
+      "easy": "その 数より 少ない ことです。",
+      "en": "less than; under",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "「200円より 少ない」は「200円 未満」です。",
+        "where": "SES：仕様書の とおりに 作る"
+      },
+      "example": "200円 未満の 買い物は、ポイントが ありません。"
+    },
+    {
+      "id": "kaitearu",
+      "word": "書いて ある",
+      "forms": [
+        "書いて あります",
+        "書いて ありますか"
+      ],
+      "icon": "📝",
+      "easy": "文が もう 紙や 画面に ある ことです。",
+      "en": "it is written (there)",
+      "kind": "work",
+      "jlpt": "N4",
+      "minna": 30,
+      "used": {
+        "text": "割引の 時の 計算は、仕様書に 書いて ありますか。",
+        "where": "SES：仕様書の とおりに 作る"
+      },
+      "example": "仕様書に 書いて ある とおりに 作ります。"
+    },
+    {
+      "id": "kaiteinai",
+      "word": "書いて いない",
+      "forms": [
+        "書いて いません"
+      ],
+      "icon": "❔",
+      "easy": "紙や 画面に、その 文が ない ことです。",
+      "en": "it is not written",
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "割引の 時の ことは、書いて いません。",
+        "where": "SES：仕様書の とおりに 作る"
+      },
+      "example": "書いて いない ことは、自分で 決めないで 聞きます。"
+    },
+    {
+      "id": "kaito",
+      "word": "回答",
+      "icon": "💬",
+      "easy": "質問への 答えです。",
+      "en": "answer; reply (to a question)",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "質問、ありがとう ございます。回答です。",
+        "where": "SES：仕様書の とおりに 作る"
+      },
+      "example": "お客さまから 回答が 来ました。"
+    },
+    {
+      "id": "nakusu",
+      "word": "なくす",
+      "forms": [
+        "なくしました",
+        "なくした",
+        "なくして"
+      ],
+      "icon": "❓",
+      "easy": "持って いた 物が、どこに あるか 分からなく なる ことです。",
+      "en": "to lose (something)",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "入館証を なくしました。どう しますか。",
+        "where": "SES：カードが ない！"
+      },
+      "example": "かぎを なくしたら、すぐ 家の 人に 言います。"
+    },
+    {
+      "id": "kidzuku",
+      "word": "気づく",
+      "forms": [
+        "気づきました",
+        "気づいた",
+        "気づいて"
+      ],
+      "icon": "💡",
+      "easy": "見て、「あっ」と 分かる ことです。",
+      "en": "to notice",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "12時55分に 気づきました。",
+        "where": "SES：カードが ない！"
+      },
+      "example": "電車の 中で、かさが ない ことに 気づきました。"
+    },
+    {
+      "id": "kanagu",
+      "word": "金具",
+      "icon": "🔩",
+      "easy": "ひもや かばんに ついて いる、金の 小さい 部品です。",
+      "en": "metal clasp / fitting",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "ひもの 金具が 外れて います。",
+        "where": "SES：カードが ない！"
+      },
+      "example": "かばんの 金具が こわれました。"
+    },
+    {
+      "id": "sugu",
+      "word": "すぐ",
+      "icon": "⚡",
+      "easy": "時間を おかないで、今 する ことです。",
+      "en": "right away; immediately",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "すぐ 奥田さんに 言う",
+        "where": "SES：カードが ない！"
+      },
+      "example": "分からない ときは、すぐ 聞きます。"
+    },
+    {
+      "id": "hirou",
+      "word": "拾う",
+      "forms": [
+        "拾った",
+        "拾って",
+        "拾いました"
+      ],
+      "icon": "🫳",
+      "easy": "下に 落ちて いる 物を、手で 取る ことです。",
+      "en": "to pick up",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "カードは、拾った 人も 使えます。",
+        "where": "SES：カードが ない！"
+      },
+      "example": "道で さいふを 拾って、交番に とどけました。"
+    },
+    {
+      "id": "saigoni",
+      "word": "最後に",
+      "forms": [
+        "最後は"
+      ],
+      "icon": "🔚",
+      "easy": "いちばん あとに、と いう ことです。",
+      "en": "last; at the end",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "最後に 食堂の レジで 使いました。",
+        "where": "SES：カードが ない！"
+      },
+      "example": "最後に、報告書を 書きます。"
+    },
+    {
+      "id": "teishi",
+      "word": "停止",
+      "icon": "⛔",
+      "easy": "止めて、動かない ように した ことです。",
+      "en": "stopped; suspended (deactivated)",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "「停止」は、止めて ある ことです。",
+        "where": "SES：カードが ない！"
+      },
+      "example": "古い カードは 停止に なりました。"
+    },
+    {
+      "id": "saihakko",
+      "word": "再発行",
+      "icon": "🔁",
+      "easy": "なくした カードなどを、もう一度 作って もらう ことです。",
+      "en": "reissue",
+      "kind": "work",
+      "jlpt": "N1",
+      "example": "入館証の 再発行には、1日 かかります。"
+    },
+    {
+      "id": "tabun",
+      "word": "たぶん",
+      "icon": "🤔",
+      "easy": "はっきり 分からないが、そう 思う ことです。",
+      "en": "probably; maybe",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "たぶん、食堂で 落としました。"
+    },
+    {
+      "id": "tashikani",
+      "word": "確かに",
+      "icon": "✔️",
+      "easy": "まちがい なく、と いう ことです。",
+      "en": "certainly; surely",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "朝は、確かに 首に かけて いました。"
+    },
+    {
+      "id": "kishabi",
+      "word": "帰社日",
+      "icon": "🏢",
+      "easy": "お客さまの 会社から、自分の 会社に 戻る 日です。",
+      "en": "day to return to one's own company",
+      "kind": "work",
+      "jlpt": "N1",
+      "example": "帰社日は、月に 1回 あります。"
+    },
+    {
+      "id": "okaerinasai",
+      "word": "おかえりなさい",
+      "icon": "🏠",
+      "easy": "戻って きた 人に 言う あいさつです。",
+      "en": "welcome back",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "ただいま 戻りました。— おかえりなさい。"
+    },
+    {
+      "id": "douki",
+      "word": "同期",
+      "icon": "👥",
+      "easy": "同じ 年に、同じ 会社に 入った 人です。",
+      "en": "colleague who joined the same year",
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "田中さんは、私の 同期です。"
+    },
+    {
+      "id": "genba",
+      "word": "現場",
+      "forms": [
+        "現場で"
+      ],
+      "icon": "🏗️",
+      "easy": "本当に 仕事を する 所です。",
+      "en": "work site; the actual place of work",
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "次の 現場は、まだ 決まって いません。"
+    },
+    {
+      "id": "manabu",
+      "word": "学ぶ",
+      "forms": [
+        "学んだ",
+        "学びました",
+        "学んで",
+        "学び"
+      ],
+      "icon": "🎓",
+      "easy": "新しい ことを 覚える ことです。",
+      "en": "to learn",
+      "kind": "work",
+      "jlpt": "N4",
+      "example": "現場で、たくさん 学びました。"
+    },
+    {
+      "id": "tsuzukeru",
+      "word": "続ける",
+      "forms": [
+        "続けます",
+        "続けて",
+        "続けた"
+      ],
+      "icon": "➡️",
+      "easy": "止めないで、ずっと する ことです。",
+      "en": "to continue",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "日本語の 勉強を 続けます。"
+    },
+    {
+      "id": "yokatta",
+      "word": "良かった",
+      "forms": [
+        "良かったです"
+      ],
+      "icon": "😊",
+      "easy": "「いい」の 前の 形です。",
+      "en": "was good; I'm glad",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "食堂の ご飯が、良かったです。"
+    },
+    {
+      "id": "kiwotsukeru",
+      "word": "気を つける",
+      "forms": [
+        "気を つけます",
+        "気を つけて",
+        "気を つけた"
+      ],
+      "icon": "⚠️",
+      "easy": "まちがえない ように、よく 見る ことです。",
+      "en": "to be careful",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "入館証の 金具に、気を つけます。"
+    },
+    {
+      "id": "furikaeru",
+      "word": "ふりかえる",
+      "forms": [
+        "ふりかえりましょう",
+        "ふりかえって",
+        "ふりかえり"
+      ],
+      "icon": "🔄",
+      "easy": "した ことを、もう一度 考える ことです。",
+      "en": "to look back on; to reflect",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "1か月の 仕事を ふりかえります。"
+    },
+    {
+      "id": "test-komoku",
+      "word": "テスト項目",
+      "icon": "📋",
+      "easy": "テストで 何を 確かめるかを 1行ずつ 書いた 物です。",
+      "en": "test item / test case",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "これを「テスト項目」と 言います。",
+        "where": "テスト：自分で 確かめる"
+      },
+      "example": "テスト項目を 5つ 書きました。"
+    },
+    {
+      "id": "kitai",
+      "word": "期待",
+      "icon": "🎯",
+      "easy": "テストで「こう なれば 正しい」と 思う 結果です。",
+      "en": "expected result / expectation",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "どう なれば 正しいかが「期待」です。",
+        "where": "テスト：自分で 確かめる"
+      },
+      "example": "期待と 結果が 同じなら 合格です。"
+    },
+    {
+      "id": "kojin-joho",
+      "word": "個人情報",
+      "icon": "🪪",
+      "easy": "名前・電話・住所など、その 人が だれか 分かる 情報です。",
+      "en": "personal information",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "名前と 電話は、個人情報です。",
+        "where": "テスト：自分で 確かめる"
+      },
+      "example": "お客さまの 個人情報を 守ります。"
+    },
+    {
+      "id": "jijitsu",
+      "word": "事実",
+      "icon": "📜",
+      "easy": "本当に あった ことです。",
+      "en": "fact",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "事実の カードを 見て 書きます。",
+        "where": "物語と 売り方"
+      },
+      "example": "物語は 事実を 見て 書きます。"
+    },
+    {
+      "id": "kau",
+      "word": "買う",
+      "forms": [
+        "買います",
+        "買って",
+        "買いました"
+      ],
+      "icon": "🛒",
+      "easy": "お金を 払って、物を もらう ことです。",
+      "en": "to buy",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "選ぶと、買う 人の 数が 出ます。",
+        "where": "物語と 売り方"
+      },
+      "example": "駅で チケットを 買います。"
+    },
+    {
+      "id": "mise",
+      "word": "店",
+      "icon": "🏪",
+      "easy": "物を 売る 所です。",
+      "en": "shop, store",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "最後に、地図に のせる 店です。",
+        "where": "物語と 売り方"
+      },
+      "example": "駅の 前に 小さい 店が あります。"
+    },
+    {
+      "id": "noseru",
+      "word": "のせる",
+      "forms": [
+        "のせます",
+        "のせて",
+        "のせました"
+      ],
+      "icon": "📌",
+      "easy": "地図や 紙に 書いて 入れる ことです。",
+      "en": "to put on (a map, a list)",
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "観光客が うれしい 店を のせましょう。",
+        "where": "物語と 売り方"
+      },
+      "example": "地図に 店の 名前を のせます。"
+    },
+    {
+      "id": "gohoubi",
+      "word": "ごほうび",
+      "icon": "🏅",
+      "easy": "よく できた 人に あげる 物です。",
+      "en": "reward, prize",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "最後は、ごほうびです。",
+        "where": "物語と 売り方"
+      },
+      "example": "全部 回った 人に、ごほうびを あげます。"
+    },
+    {
+      "id": "kimeru",
+      "word": "決める",
+      "forms": [
+        "決めます",
+        "決めて",
+        "決めました"
+      ],
+      "icon": "✅",
+      "easy": "どれに するか、1つに する ことです。",
+      "en": "to decide",
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "次は、売り方を 決めます。",
+        "where": "物語と 売り方"
+      },
+      "example": "チームで 値段を 決めます。"
+    },
+    {
+      "id": "shift",
+      "word": "シフト",
+      "icon": "📅",
+      "easy": "だれが、いつ 働くかを 決めた 予定の 表です。",
+      "en": "work shift / shift schedule",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "今、シフト・出勤簿・勤務実績・有給を、別々の Excelで 管理して います。",
+        "where": "受託：要件定義"
+      },
+      "example": "来週の シフトを 出しました。"
+    },
+    {
+      "id": "shukkinbo",
+      "word": "出勤簿",
+      "icon": "📒",
+      "easy": "毎日、会社に 来たか どうかを 書く 記録です。",
+      "en": "attendance book / attendance record",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "今、シフト・出勤簿・勤務実績・有給を、別々の Excelで 管理して います。",
+        "where": "受託：要件定義"
+      },
+      "example": "出勤簿に 時間を 書きます。"
+    },
+    {
+      "id": "jisseki",
+      "word": "実績",
+      "icon": "📊",
+      "easy": "本当に した ことの 記録です。",
+      "en": "actual results / record (勤務実績 = actual hours worked)",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "今、シフト・出勤簿・勤務実績・有給を、別々の Excelで 管理して います。",
+        "where": "受託：要件定義"
+      },
+      "example": "勤務実績を 集計します。"
+    },
+    {
+      "id": "shukei",
+      "word": "集計",
+      "forms": [
+        "集計する",
+        "集計して",
+        "集計しました"
+      ],
+      "icon": "🧮",
+      "easy": "数字を 全部 足して、まとめる ことです。",
+      "en": "totaling / tallying up",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "集計の まちがいも あります。",
+        "where": "受託：要件定義"
+      },
+      "example": "月末に 時間を 集計します。"
+    },
+    {
+      "id": "shinya",
+      "word": "深夜",
+      "icon": "🌙",
+      "easy": "夜 10時から 朝 5時までの 時間です。",
+      "en": "late night (10 p.m. to 5 a.m. at work)",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "夜 10時から 朝 5時までは、時給の 1.25倍です。",
+        "where": "受託：要件定義"
+      },
+      "example": "深夜の 時給は 1.25倍です。"
+    },
+    {
+      "id": "jikyu",
+      "word": "時給",
+      "icon": "💴",
+      "easy": "1時間 働いて もらう お金です。",
+      "en": "hourly wage",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "時給は 1,200円です。1分は 20円です。",
+        "where": "受託：要件定義"
+      },
+      "example": "時給は 1,200円です。"
+    },
+    {
+      "id": "kinmu",
+      "word": "勤務",
+      "icon": "🏢",
+      "easy": "会社や 場所で 働く ことです。",
+      "en": "work / being on duty",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "今、シフト・出勤簿・勤務実績・有給を、別々の Excelで 管理して います。",
+        "where": "受託：要件定義"
+      },
+      "example": "今日の 勤務は 9時からです。"
+    },
+    {
+      "id": "kyuyo",
+      "word": "給与",
+      "icon": "💰",
+      "easy": "働いて 会社から もらう お金です。給料と 同じです。",
+      "en": "salary / pay (formal word for 給料)",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "月末は、給与の 前の 確認と 承認が 大変です。",
+        "where": "受託：要件定義"
+      },
+      "example": "給与は 毎月 25日です。"
+    },
+    {
       "id": "fuku",
       "word": "服",
       "icon": "👕",
@@ -9605,7 +10588,13 @@
     {
       "id": "kigaeru",
       "word": "着がえる",
-      "forms": ["着替える", "着がえよう", "着替えよう", "着がえて", "着替えて"],
+      "forms": [
+        "着替える",
+        "着がえよう",
+        "着替えよう",
+        "着がえて",
+        "着替えて"
+      ],
       "icon": "👔",
       "easy": "服を かえて 着ます。",
       "en": "to change clothes",
@@ -9661,7 +10650,9 @@
     {
       "id": "kamisama",
       "word": "神様",
-      "forms": ["神さま"],
+      "forms": [
+        "神さま"
+      ],
       "icon": "🙏",
       "easy": "神社などで、人が おねがいを する 相手です。",
       "en": "god, deity",
@@ -9717,7 +10708,6 @@
     {
       "id": "ofuro",
       "word": "おふろ",
-
       "icon": "🛁",
       "easy": "あたたかい 水に 入って、体を あたためる 所です。",
       "en": "bath",
@@ -9729,7 +10719,9 @@
     {
       "id": "karada",
       "word": "体",
-      "forms": ["からだ"],
+      "forms": [
+        "からだ"
+      ],
       "icon": "🧍",
       "easy": "頭から 足までの ぜんぶです。",
       "en": "body",
@@ -9741,7 +10733,11 @@
     {
       "id": "arau",
       "word": "洗う",
-      "forms": ["洗います", "洗って", "洗いました"],
+      "forms": [
+        "洗います",
+        "洗って",
+        "洗いました"
+      ],
       "icon": "🧼",
       "easy": "水や せっけんで きれいに します。",
       "en": "to wash",
@@ -9797,7 +10793,13 @@
     {
       "id": "matsu",
       "word": "待つ",
-      "forms": ["待ち", "待って", "待とう", "おまちください", "お待ちください"],
+      "forms": [
+        "待ち",
+        "待って",
+        "待とう",
+        "おまちください",
+        "お待ちください"
+      ],
       "icon": "⌛",
       "easy": "人や 物が 来るまで、そこに います。",
       "en": "to wait",
@@ -9838,6 +10840,338 @@
       "jlpt": "N5",
       "example": "日曜日に 買い物を します。",
       "exampleEn": "I go shopping on Sunday."
+    },
+    {
+      "id": "todokederu",
+      "word": "届け出る",
+      "forms": [
+        "届け出ます",
+        "届け出ました",
+        "届け出た",
+        "届け出て",
+        "届け出"
+      ],
+      "icon": "📝",
+      "easy": "役所に 知らせる ことです。",
+      "en": "to notify / to report (to an office); notification",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "引っこしたら、区役所に 住所を 届け出ます。",
+      "exampleEn": "When you move, you report your new address to the ward office."
+    },
+    {
+      "id": "noriokureru",
+      "word": "乗りおくれる",
+      "forms": [
+        "乗りおくれ",
+        "乗りおくれます",
+        "乗りおくれました",
+        "乗りおくれた",
+        "乗りおくれて"
+      ],
+      "icon": "🏃",
+      "easy": "電車に 間に合わなくて、乗れない ことです。",
+      "en": "to miss (a train)",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "終電に 乗りおくれると、帰れません。",
+      "exampleEn": "If you miss the last train, you cannot get home."
+    },
+    {
+      "id": "hishaku",
+      "word": "ひしゃく",
+      "icon": "🥄",
+      "easy": "水を くんで、手に かける ための 長い 道具です。",
+      "en": "ladle (a long-handled dipper for water)",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "はじめに、ひしゃくを どちらの 手で 持ちますか。",
+        "where": "京都の 週末",
+        "en": "Which hand do you hold the ladle with first?"
+      },
+      "example": "ひしゃくで 水を くみます。",
+      "exampleEn": "I scoop water with the ladle."
+    },
+    {
+      "id": "susugu",
+      "word": "すすぐ",
+      "forms": [
+        "すすごう"
+      ],
+      "icon": "💧",
+      "easy": "口や 手に 水を 入れて、きれいに する ことです。",
+      "en": "to rinse",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "③ 左手に 水を 入れて、口を すすごう",
+        "where": "京都の 週末",
+        "en": "③ Put water in your left hand and rinse your mouth."
+      },
+      "example": "水で 口を すすぎます。",
+      "exampleEn": "I rinse my mouth with water."
+    },
+    {
+      "id": "koufubi",
+      "word": "交付日",
+      "icon": "📅",
+      "easy": "処方せんなどの 紙を もらった 日です。",
+      "en": "issue date (the day the paper is handed to you)",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "「交付日」は、紙を もらった 日です。",
+        "where": "病院へ 行く",
+        "en": "The 'issue date' is the day you got the paper."
+      },
+      "example": "交付日から 4日 使えます。",
+      "exampleEn": "You can use it for 4 days from the issue date."
+    },
+    {
+      "id": "shikyu-pay",
+      "word": "支給",
+      "icon": "💴",
+      "easy": "会社が お金を 払う ことです。もらう お金です。",
+      "en": "payment (money the company pays you)",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "支給は、もらう お金です。",
+        "where": "給料明細",
+        "en": "'Shikyu' is the money you receive."
+      },
+      "example": "給料は 毎月 25日に 支給されます。",
+      "exampleEn": "Salary is paid on the 25th every month."
+    },
+    {
+      "id": "koiki-hinan",
+      "word": "広域避難場所",
+      "icon": "🏞️",
+      "easy": "大きな 火事の とき、にげる 広い 公園です。",
+      "en": "wide-area evacuation site (large park for big fires)",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "「広域避難場所」と 言います。",
+        "where": "地震のそなえ",
+        "en": "It is called a 'wide-area evacuation site'."
+      },
+      "example": "大きな 火事の ときは、広域避難場所へ 行きます。",
+      "exampleEn": "In a big fire, go to a wide-area evacuation site."
+    },
+    {
+      "id": "happyo",
+      "word": "発表",
+      "forms": [
+        "発表します",
+        "発表する"
+      ],
+      "icon": "🎤",
+      "easy": "みんなの 前で 話して、伝える ことです。",
+      "en": "presentation",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "午後、社長の 前で 発表します。",
+        "where": "社内コンペ"
+      },
+      "example": "金曜日に チームで 発表します。"
+    },
+    {
+      "id": "teian",
+      "word": "提案",
+      "forms": [
+        "提案します",
+        "提案する"
+      ],
+      "icon": "💡",
+      "easy": "「こう しませんか」と 考えを 出す ことです。",
+      "en": "proposal; suggestion",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "いい 提案ですね。",
+        "where": "社内コンペ"
+      },
+      "example": "お客さまに 新しい 画面を 提案します。"
+    },
+    {
+      "id": "kotaeru",
+      "word": "答える",
+      "forms": [
+        "答えます",
+        "答えて"
+      ],
+      "icon": "🙋",
+      "easy": "質問に、言葉を 返します。",
+      "en": "to answer",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "先生の 質問に 答えます。"
+    },
+    {
+      "id": "tatoeba",
+      "word": "例えば",
+      "icon": "👉",
+      "easy": "例を 言う 前に 使う 言葉です。",
+      "en": "for example",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "例えば「家族です。〜からです。」",
+        "where": "社内コンペ"
+      },
+      "example": "果物が 好きです。例えば、マンゴーです。"
+    },
+    {
+      "id": "saiyo",
+      "word": "採用",
+      "forms": [
+        "採用します",
+        "採用する"
+      ],
+      "icon": "✅",
+      "easy": "いい 人や 考えを 選んで、使う ことです。",
+      "en": "adoption; being chosen; hiring",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "この 企画を 採用します。",
+        "where": "社内コンペ"
+      },
+      "example": "会社は わたしの 案を 採用しました。"
+    },
+    {
+      "id": "hakushu",
+      "word": "拍手",
+      "forms": [
+        "拍手します",
+        "拍手を"
+      ],
+      "icon": "👏",
+      "easy": "手を たたいて、「よかった」と 伝えます。",
+      "en": "applause",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "大きな 拍手です！",
+        "where": "社内コンペ"
+      },
+      "example": "発表の あとに、みんなが 拍手を しました。"
+    },
+    {
+      "id": "sansei",
+      "word": "賛成",
+      "forms": [
+        "賛成です",
+        "賛成します"
+      ],
+      "icon": "👍",
+      "easy": "「その 考えが いい」と 思う ことです。",
+      "en": "agreement",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "わたしは、その 案に 賛成です。"
+    },
+    {
+      "id": "seiko",
+      "word": "成功",
+      "forms": [
+        "成功します",
+        "成功しました"
+      ],
+      "icon": "🏆",
+      "easy": "うまく できる ことです。",
+      "en": "success",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "はじめての 発表は 成功しました。"
+    },
+    {
+      "id": "kanso",
+      "word": "感想",
+      "icon": "💬",
+      "easy": "見た あとや 聞いた あとに 思った ことです。",
+      "en": "impression; feedback",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "発表を 聞いて、感想を 言います。"
+    },
+    {
+      "id": "jishin-kokoro",
+      "word": "自信",
+      "icon": "💪",
+      "easy": "「わたしは できる」と 思う 気持ちです。",
+      "en": "confidence",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "たくさん 練習したので、自信が あります。"
+    },
+    {
+      "id": "shokai",
+      "word": "紹介",
+      "forms": [
+        "紹介します",
+        "紹介する"
+      ],
+      "icon": "🤝",
+      "easy": "知らない 人に、人や 物の ことを 教えます。",
+      "en": "introduction",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "わたしの 町を 紹介します。"
+    },
+    {
+      "id": "oboeru",
+      "word": "覚える",
+      "forms": [
+        "覚えます",
+        "覚えて"
+      ],
+      "icon": "🧠",
+      "easy": "忘れない ように、頭に 入れます。",
+      "en": "to memorize",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "発表の 文を 覚えます。"
+    },
+    {
+      "id": "kangaeru",
+      "word": "考える",
+      "forms": [
+        "考えます",
+        "考えて"
+      ],
+      "icon": "🤔",
+      "easy": "頭の 中で、よく 見て 決めます。",
+      "en": "to think; to consider",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "新しい 企画を 考えます。"
+    },
+    {
+      "id": "owari",
+      "word": "終わり",
+      "icon": "🔚",
+      "easy": "そこから 先が ない 所です。",
+      "en": "end",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "これで 発表は 終わりです。"
+    },
+    {
+      "id": "wakariyasui",
+      "word": "分かりやすい",
+      "forms": [
+        "分かりやすく"
+      ],
+      "icon": "✨",
+      "easy": "すぐ 分かる ことです。",
+      "en": "easy to understand",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "山田さんの 話は 短くて、分かりやすいです。"
     }
   ]
 }

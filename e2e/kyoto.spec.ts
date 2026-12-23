@@ -70,7 +70,7 @@ const FAKE: Record<string, { answers: string[]; reply: string }> = {
     reply: "すてきな 願いですね。",
   },
   "kyoto-shumatsu": {
-    answers: ["京都です", "京都の 伏見稲荷大社へ 行きました", "鳥居が きれいでした"],
+    answers: ["あしたです", "京都の 伏見稲荷大社へ 行きました", "鳥居が きれいでした"],
     reply: "伏見稲荷、いいですね！",
   },
 };
@@ -78,10 +78,7 @@ const FAKE: Record<string, { answers: string[]; reply: string }> = {
 /** 書いて 伝える（キーが 無い 人）。1回目は 足りない → 2回目で 伝わる。 */
 const WRITE: Record<string, [string, string]> = {
   "kyoto-negai": ["日本語が 上手に なりたいです。", "日本語が 上手に なりますように。"],
-  "kyoto-shumatsu": [
-    "京都へ 行きました。",
-    "京都の 伏見稲荷大社へ 行きました。鳥居が きれいでした。",
-  ],
+  "kyoto-shumatsu": ["あしたです。", "京都の 伏見稲荷大社へ 行きました。鳥居が きれいでした。"],
 };
 
 async function talkVoice(page: Page, mode: string) {

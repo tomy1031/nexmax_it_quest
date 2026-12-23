@@ -71,6 +71,8 @@ const NOTICES = [
   { key: "food.noticeOpen", word: "eigyochu", x: 2.9, bg: "#2f7d5b" },
 ] as const;
 const CASE_Z = 0.7;
+/** 「食品サンプル」の 札。ケースの 日よけの 上（中の 板に はると、上の 段の サンプルで 字が かくれる）。 */
+const CASE_SIGN: V3 = [CASE_X - 0.3, 2.68, CASE_Z];
 const SHELF_Y = [1.6, 0.845];
 const SAMPLE_SCALE = 1.5;
 const SAMPLES = menuFoods("sample");
@@ -292,7 +294,7 @@ export function SampleShopScene() {
         text={t("food.sampleSign")}
         width={1.5}
         height={0.34}
-        position={[CASE_X + 0.38, 2.0, CASE_Z]}
+        position={CASE_SIGN}
         rotationY={-Math.PI / 2}
         bg="#2f7d5b"
       />
@@ -311,7 +313,7 @@ export function SampleShopScene() {
       {/* 看板・はり紙の 字を 押すと、ことばの カードが 出る（docs/design/04_ことばと読む補助.md §3） */}
       <WordSpot
         word="shokuhin-sample"
-        position={[CASE_X + 0.34, 2.0, CASE_Z]}
+        position={[CASE_SIGN[0] - 0.03, CASE_SIGN[1], CASE_SIGN[2]]}
         size={[1.5, 0.34]}
         rotationY={-Math.PI / 2}
         markerUp={0.12}
@@ -427,7 +429,8 @@ export function SampleShopScene() {
         url="cafe/sconce"
         at={[
           { p: [-2.0, 0, -3.45], r: 0 },
-          { p: [1.25, 0, -3.45], r: 0 },
+          // 窓と「日替わり ランチ」の 札の 間（札の 字に かさねない）
+          { p: [0.78, 0, -3.45], r: 0 },
           { p: [3.95, 0, -2.4], r: -Math.PI / 2 },
           { p: [-1.6, 0, 3.45], r: Math.PI },
         ]}

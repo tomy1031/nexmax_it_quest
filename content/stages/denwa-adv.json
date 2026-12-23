@@ -24,7 +24,7 @@
       "spawn": "elevator",
       "words": ["gaishutsu", "keitai", "fukusho"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "午後 3時です。上級の 電話です。" },
         {
           "t": "objective",
@@ -67,7 +67,7 @@
       "spawn": "elevator",
       "words": ["tencho", "henko", "bango"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "objective",
           "text": "自分の 席で 伝言メモを 書こう",
@@ -107,7 +107,7 @@
       "spawn": "elevator",
       "words": ["dengon", "keitai"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "say",
           "who": "nexmax",
@@ -125,12 +125,10 @@
         { "t": "clear-objective" },
         { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "me", "text": "ヘンディさん、お電話が ありました。" },
-        { "t": "say", "who": "me", "text": "梅田店の 店長からです。" },
-        { "t": "say", "who": "hendy", "text": "ありがとう ございます。" },
+        { "t": "say", "who": "me", "text": "青山店の 店長からです。" },
         { "t": "say", "who": "hendy", "text": "6時までに、携帯ですね。" },
-        { "t": "say", "who": "hendy", "text": "番号を 確かめて くれて、助かります。" },
+        { "t": "say", "who": "hendy", "text": "番号を 確かめて くれて、助かりました。" },
         { "t": "fx", "id": "hendy-call" },
-        { "t": "say", "who": "hendy", "text": "ネクストメイクの ヘンディです。" },
         { "t": "unfocus" },
         {
           "t": "memo-add",

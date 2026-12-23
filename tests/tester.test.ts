@@ -8,6 +8,7 @@ import chatJson from "../content/nmchat.json";
 import tipsJson from "../content/tips.json";
 import talksJson from "../content/talks.json";
 import { bugTasksFile, stageFile, type Beat } from "../src/content/schema";
+import { judgeFixCheck } from "../src/lib/fix-check";
 import { encodeWavBase64 } from "../src/lib/ai/audio-recorder";
 import {
   DECISION_MODEL,
@@ -44,8 +45,10 @@ describe("ステージ2（テスター業務）の 台本と 教材データ", (
     expect(panels.some((x) => x.startsWith("wrap-report"))).toBe(false);
     expect(panels).not.toContain("talk:morning-thanks");
     expect(beats.some((b) => b.t === "tip" && b.id === "yokujitsu-orei")).toBe(false);
-    // PR と イシューの 確認は 残す
-    expect(panels).toContain("pullreq:stage2-fix");
+    // 直した 画面を 自分で さわって 確かめて から、イシューで 伝える。コード（PR）は おまけの 選択の 中
+    expect(panels.indexOf("fix-check:")).toBeGreaterThan(panels.indexOf("tester:"));
+    expect(panels.indexOf("tickets:stage2-bug")).toBeGreaterThan(panels.indexOf("fix-check:"));
+    expect(panels).not.toContain("pullreq:stage2-fix");
     expect(panels).toContain("tickets:stage2-bug");
     expect(bugs.tasks.slice(0, bugs.requiredCount).map((x) => x.id)).toEqual(["food", "login"]);
   });
@@ -68,6 +71,37 @@ describe("ステージ2（テスター業務）の 台本と 教材データ", (
         expect(re.test(html), `${task.id}: ${sel}`).toBe(true);
       }
     }
+  });
+
+  it("はじめの 1問だけ、ほかの 画面の 例が ある（この 画面の 答えの 言葉は 入れない）", () => {
+    expect(bugs.tasks.map((x) => Boolean(x.report.example))).toEqual([
+      true,
+      ...bugs.tasks.slice(1).map(() => false),
+    ]);
+    const ex = JSON.stringify(bugs.tasks[0]!.report.example);
+    for (const w of ["合計", "カート", "金額", "＋"]) expect(ex).not.toContain(w);
+  });
+
+  it("直した 画面の 確認: 画面の 合計の とおりに 書いたら 正解。＋を 押す まえは まだ", () => {
+    for (const s of [
+      "11",
+      "11.00",
+      "$11.00",
+      "＄１１．００",
+      "11ドル",
+      "合計は $11.00です。",
+      " 11.0 ",
+    ])
+      expect(judgeFixCheck(s, 2, "$11.00"), s).toBe("ok");
+    for (const s of ["5.50", "$5.50", "2", "はい", "2つで 11", "1100", "直って います"])
+      expect(judgeFixCheck(s, 2, "$11.00"), s).toBe("miss");
+    expect(judgeFixCheck("5.50", 1, "$5.50")).toBe("not-yet");
+    expect(judgeFixCheck("0", 0, "$0.00")).toBe("not-yet");
+    // 見本の 数字は 直した 画面の 計算（5.5 × 2）と 同じ
+    expect(bugs.fixCheck.task).toBe("food");
+    expect(bugs.fixCheck.model).toContain("$11.00");
+    const html = readFileSync("src/ui/hud/tester-sites/site1-food-order/app.html", "utf8");
+    expect(html).toContain("if(fixed)renderAll();else renderItems();");
   });
 
   it("8つの バグ報告 テスト画面が そろって いる", () => {

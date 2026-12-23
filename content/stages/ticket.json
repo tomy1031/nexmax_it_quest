@@ -70,7 +70,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -121,22 +121,28 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "今日 する ことを、1文で 言います。"
+          "text": "今日 する 仕事を、1文で 言います。"
         },
         {
           "t": "say",
           "who": "hendy",
-          "text": "わたしは 今日、レビューを します。"
+          "text": "わたしは 今日、カートの コードを レビューします。"
         },
         {
           "t": "say",
           "who": "okuda",
-          "text": "わたしは 今日、テストを 書きます。"
+          "text": "わたしは 今日、カートの ボタンの テストを 書きます。"
         },
         {
           "t": "say",
           "who": "hendy",
-          "text": "%nickname%さんには、チケットを 1つ お願いします。"
+          "text": "%nickname%さんには、注文の 画面の バグを お願いします。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "みんな、何の 仕事かも 言って いますね。"
         },
         {
           "t": "say",
@@ -148,7 +154,7 @@
           "prompt": "朝礼で、どう 言いますか。",
           "options": [
             {
-              "text": "週末の 話から、長く 話す。",
+              "text": "週末に した ことを 話す。",
               "then": [
                 {
                   "t": "say",
@@ -158,23 +164,23 @@
                 {
                   "t": "say",
                   "who": "hendy",
-                  "text": "ありがとう。短くて 大丈夫ですよ。"
+                  "text": "その 話は、休み時間に 聞かせて くださいね。"
                 },
                 {
                   "t": "verdict",
                   "ok": false,
-                  "text": "長いです。朝礼では、今日 する ことを 1文で 言います。"
+                  "text": "不正解です。週末の 話は、仕事と 関係が ありません。朝礼では、今日 する 仕事を 言います。"
                 }
               ]
             },
             {
-              "text": "今日 する ことを、1文で 言う。",
+              "text": "今日 する 仕事を、分かりやすく 言う。",
               "correct": true,
               "then": [
                 {
                   "t": "verdict",
                   "ok": true,
-                  "text": "正解です。朝礼は 短く、1文で 言います。"
+                  "text": "正解です。何の 仕事かが 分かる ように、1文で 言います。"
                 }
               ]
             }
@@ -188,7 +194,7 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "ありがとう。短くて、いいですね。"
+          "text": "ありがとう。短くて 分かりやすいです。"
         },
         {
           "t": "say",
@@ -210,7 +216,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -299,7 +305,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -457,7 +463,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -534,7 +540,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "focus",
@@ -692,7 +698,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "focus",
@@ -800,7 +806,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "focus",
@@ -864,7 +870,7 @@
                 {
                   "t": "verdict",
                   "ok": false,
-                  "text": "不正解です。言いわけは いりません。お礼を 言って、直しましょう。"
+                  "text": "不正解です。先に お礼を 言って、直しましょう。"
                 }
               ]
             },
@@ -917,7 +923,17 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "直しましたね。Approve します。"
+          "text": "お願いします。待って いますね。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "2つ 直して、もう 一度 出しました。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "見ました。いいですね。Approve します。"
         },
         {
           "t": "say",

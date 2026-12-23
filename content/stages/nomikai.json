@@ -159,7 +159,7 @@
               "target": "seat-back",
               "text": "いちばん おくの 席を 見ましょう。"
             },
-            "near": "おくの 席は、上の 人の 席です。あなたは 新しい 人です。",
+            "near": "おくの 席は、部長の 席です。あなたは 新しい 人です。",
             "nearOnRequest": true
           }
         },
@@ -171,7 +171,7 @@
               {
                 "t": "verdict",
                 "ok": false,
-                "text": "不正解。おくの 席は、上の 人の 席です。"
+                "text": "不正解。おくの 席は、部長の 席です。"
               },
               {
                 "t": "focus",
@@ -267,7 +267,7 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "とりあえず、生で。4つ お願いします。"
+          "text": "わたしたちは、とりあえず 生で。%nickname%さんは？"
         },
         {
           "t": "tip",
@@ -388,7 +388,7 @@
         },
         {
           "t": "sfx",
-          "id": "ok"
+          "id": "glass"
         },
         {
           "t": "say",
@@ -574,6 +574,11 @@
           "mode": "nomikai-last"
         },
         {
+          "t": "face",
+          "expr": "tasty",
+          "show": true
+        },
+        {
           "t": "say",
           "who": "me",
           "text": "おいしい！ 最後の 1つは、特別です。"
@@ -623,8 +628,14 @@
         },
         {
           "t": "say",
-          "who": "me",
-          "text": "お金は、いくら 払いますか。"
+          "who": "nexmax",
+          "text": "ヘンディさんに、お金の ことを 聞いて みましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "nomikai-okane"
         },
         {
           "t": "say",
@@ -721,10 +732,6 @@
           "t": "panel",
           "id": "talk",
           "mode": "nomikai-kotowaru"
-        },
-        {
-          "t": "tip",
-          "id": "kotowaru"
         },
         {
           "t": "pose",

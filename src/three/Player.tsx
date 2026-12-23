@@ -1,9 +1,10 @@
 import { useFrame } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import * as THREE from "three";
 import { useGame } from "@/lib/store";
 import { questEvents } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
+import { useWornAvatar } from "@/stages/wear";
 import { Chibi, type ChibiFeet, type ChibiMotion } from "@/three/Chibi";
 import { insideWalk, useLayout } from "@/three/layout";
 import { placePlayer, player, walkTo } from "@/three/player";
@@ -12,7 +13,7 @@ import { fireInteractable, interactables } from "@/three/Interactable";
 import type { Expression } from "@/three/chibi";
 import { expressionOf } from "@/three/expression";
 import { isSesScene } from "@/stages/ses/scene-ids";
-import { NYUKANSHO, NyukanshoNeck } from "@/stages/ses/nyukansho";
+import { NYUKANSHO, NyukanshoBroken, NyukanshoNeck, usePassLost } from "@/stages/ses/nyukansho";
 
 const SPEED = 2.1; // m/s（実際の歩く速さの 1.5 倍くらい。操作と操作の間の歩きを短くする）
 
@@ -21,14 +22,8 @@ export function Player() {
   const group = useRef<THREE.Group>(null);
   const motion = useRef<ChibiMotion>("idle");
   const feet = useRef<ChibiFeet>({ floor: null, socks: false });
-  const saved = useGame((s) => s.avatar);
-  // 台本の wear の style（SES の 現場の ビジネスカジュアル など）は、この ステージの 間だけ 着る
-  const styleOverride = usePlay((s) => s.casualStyle);
-  const avatar = useMemo(
-    () =>
-      styleOverride && saved.outfit === "casual" ? { ...saved, casualStyle: styleOverride } : saved,
-    [saved, styleOverride],
-  );
+  // 台本の wear（スーツの 日・仕事の 日 など）は、この ステージの 間だけ 着る
+  const avatar = useWornAvatar();
   const spawn = usePlay((s) => s.spawn);
   const sceneKey = usePlay((s) => s.sceneKey);
   const showPlayer = useLayout((s) => s.showPlayer);
@@ -37,16 +32,23 @@ export function Player() {
   const hasPass = useGame((s) => s.inventory.includes(NYUKANSHO));
   const passName = useGame((s) => s.profile.nickname.trim() || s.profile.name.trim());
   const wearPass = hasPass && scene !== null && isSesScene(scene);
-  // 自分のセリフに合わせた表情（びっくり・考える・にこにこ）。判定で「不正解」のときは考える顔
+  // 入館証を なくして いる 間（カードが ない！。docs/design/19_案件の構成.md §13）は、ひもと 開いた 金具だけ
+  const lostFlag = usePassLost((s) => s.lost);
+  const playStage = usePlay((s) => s.stageId);
+  const passLost = lostFlag && playStage === "card";
+  // 自分のセリフに合わせた表情（びっくり・考える・にこにこ）。判定で「不正解」のときは困った顔。台本の face が あれば それ
   const line = usePlay((s) => s.line);
   const verdict = usePlay((s) => s.verdict);
+  const face = usePlay((s) => s.face);
   const expression: Expression = verdict
     ? verdict.ok
       ? "happy"
-      : "thinking"
-    : line?.who === "me"
-      ? expressionOf(line.text)
-      : "normal";
+      : "troubled"
+    : face
+      ? face.expr
+      : line?.who === "me"
+        ? expressionOf(line.text)
+        : "normal";
   const keys = useRef(new Set<string>());
   const inside = useRef(new Set<string>());
   /** 十字キーで 物の前に入って 合図を出した物（出たら また出せる）。 */
@@ -269,7 +271,15 @@ export function Player() {
           feetRef={feet}
           expression={expression}
           probe
-          chest={wearPass ? <NyukanshoNeck config={avatar} name={passName} /> : undefined}
+          chest={
+            wearPass ? (
+              passLost ? (
+                <NyukanshoBroken />
+              ) : (
+                <NyukanshoNeck config={avatar} name={passName} />
+              )
+            ) : undefined
+          }
         />
       </Suspense>
     </group>

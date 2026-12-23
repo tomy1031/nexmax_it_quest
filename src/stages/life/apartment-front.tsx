@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useMemo } from "react";
+import * as THREE from "three";
 import { JpMany, JpProp } from "@/factory/jp-props";
-import { block, box, cyl, FLAT, merge } from "@/factory/kit";
+import { block, box, cyl, FLAT, merge, paint } from "@/factory/kit";
 import type { Place } from "@/factory/props";
 import { ENTRANCE_X, FRONT_Z, GATE_X, ROAD_Z } from "@/stages/life/gomi-parts";
 
@@ -200,5 +201,55 @@ export function ApartmentFront() {
       />
       <JpMany url="apartment/house" at={HOUSES} />
     </Suspense>
+  );
+}
+
+/** 建物の 正面の 窓（素材の ガラスの 場所。x0・x1・y0・y1）で、夜に 明かりが ついて いる 部屋。 */
+const LIT_ROOMS: [number, number, number, number][] = [
+  [-2.11, 0.41, 3.41, 5.33],
+  [0.99, 2.21, 4.19, 5.33],
+  [6.39, 7.61, 4.19, 5.33],
+  [-7.51, -4.99, 6.21, 8.13],
+  [3.29, 5.81, 6.21, 8.13],
+];
+/** 家の 正面の 窓。 */
+const LIT_HOUSE: [number, number, number, number][] = [
+  [0.35, 2.35, 1.1, 2.32],
+  [-2.58, -1.02, 4.1, 5.17],
+];
+
+/** 夜の 窓の 明かり（建物の いくつかの 部屋と、まわりの 家）。1つの 形に まとめて、1回で 描く。 */
+export function NightWindows() {
+  const geo = useMemo(() => {
+    const pane = (
+      [x0, x1, y0, y1]: [number, number, number, number],
+      color: string,
+      s: number,
+      at: [number, number, number],
+      turn = false,
+    ) => {
+      const g = paint(new THREE.PlaneGeometry((x1 - x0) * s, (y1 - y0) * s), color);
+      // ガラスの すぐ 前
+      g.translate(((x0 + x1) / 2) * s, ((y0 + y1) / 2) * s, 3.9 * s);
+      if (turn) g.rotateY(Math.PI);
+      return g.translate(...at);
+    };
+    const colors = ["#ffdf9c", "#ffe9bf", "#ffd488"];
+    return merge([
+      ...LIT_ROOMS.map((w, i) =>
+        pane(w, colors[i % 3]!, APT_S, [ENTRANCE_X, 0, FRONT_Z - (APT_D * APT_S) / 2]),
+      ),
+      ...HOUSES.flatMap((h, i) =>
+        LIT_HOUSE.filter((_, k) => (i + k) % 3 !== 0).map((w, k) =>
+          pane(w, colors[(i + k) % 3]!, HOUSE_S, h.p as [number, number, number], Boolean(h.r)),
+        ),
+      ),
+    ]);
+  }, []);
+  useEffect(() => () => geo.dispose(), [geo]);
+  return (
+    <mesh geometry={geo} raycast={() => null}>
+      <meshBasicMaterial vertexColors toneMapped={false} transparent opacity={0.82} />
+    </mesh>
   );
 }

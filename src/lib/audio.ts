@@ -1,7 +1,7 @@
 import { useSettings } from "@/lib/store";
 
 /**
- * 音（WebAudio でその場で作る。音のファイルは使わない）。
+ * 音（WebAudio でその場で作る。横断歩道の音だけは音のファイルを使う。src/lib/street-sound.ts）。
  * 叱る音・ブザーは作らない（academy 01ガイド）。まちがえたときの音も、やわらかい音にする。
  */
 
@@ -64,6 +64,43 @@ function rustle(start: number, dur: number, from: number, to: number, gain = 0.0
   src.stop(t0 + dur + 0.02);
 }
 
+/** 短い 曲（オルゴールの ような 音）。notes は [高さ, 長さ（秒）]。はじめと おわりに 低い 音を そえる。 */
+function melody(notes: [number, number][], bass: number) {
+  let at = 0;
+  for (const [f, len] of notes) {
+    tone(f, at, len + 0.35, "triangle", 0.07);
+    tone(f * 2, at, len + 0.15, "sine", 0.018);
+    at += len;
+  }
+  tone(bass, 0, 1.1, "sine", 0.05);
+  tone(bass, at - notes[notes.length - 1]![1], 1.2, "sine", 0.05);
+}
+
+/** 電車が ホームに 入って、止まる 音（ゴーッと 近づいて、しずかに なる）。 */
+function trainIn() {
+  const a = ac();
+  if (!a) return;
+  const dur = 5.4;
+  const len = Math.floor(a.sampleRate * dur);
+  const buf = a.createBuffer(1, len, a.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i += 1) data[i] = Math.random() * 2 - 1;
+  const src = a.createBufferSource();
+  src.buffer = buf;
+  const lp = a.createBiquadFilter();
+  lp.type = "lowpass";
+  const g = a.createGain();
+  const t0 = a.currentTime;
+  lp.frequency.setValueAtTime(220, t0);
+  lp.frequency.exponentialRampToValueAtTime(900, t0 + 1.2);
+  lp.frequency.exponentialRampToValueAtTime(140, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(0.14, t0 + 1.1);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(lp).connect(g).connect(a.destination);
+  src.start(t0);
+}
+
 let alarmTimer: number | null = null;
 let vibrateTimer: number | null = null;
 
@@ -91,9 +128,13 @@ export type SfxId =
   | "hold"
   | "clap"
   | "suzu"
+  | "glass"
   | "coin"
   | "shutter"
-  | "water";
+  | "water"
+  | "arrival-m"
+  | "arrival-c"
+  | "train-in";
 
 export function playSfx(id: SfxId | string): void {
   switch (id) {
@@ -168,6 +209,13 @@ export function playSfx(id: SfxId | string): void {
       [1319, 1661, 1976].forEach((f, i) => tone(f, i * 0.07, 0.5, "sine", 0.05));
       tone(1319, 0.28, 0.6, "sine", 0.04);
       return;
+    // 乾杯で グラスを 当てる「ちりん」（高い 音を 3つ 重ねて、すぐ 消える。ガラスの 音。自作）
+    case "glass":
+      tone(2093, 0, 0.55, "sine", 0.05);
+      tone(2794, 0.008, 0.42, "sine", 0.04);
+      tone(3322, 0.016, 0.32, "sine", 0.025);
+      rustle(0, 0.03, 5200, 3000, 0.05);
+      return;
     case "coin":
       tone(2637, 0, 0.08, "sine", 0.05);
       tone(3136, 0.07, 0.14, "sine", 0.04);
@@ -179,6 +227,43 @@ export function playSfx(id: SfxId | string): void {
       return;
     case "water":
       rustle(0, 0.6, 700, 1600, 0.06);
+      return;
+    // 駅の ホーム。電車が 来る 前の 短い 曲（自作。本物の 駅の 曲は 使わない・まねない）と、電車が 入って くる 音
+    case "arrival-m":
+      // 御堂筋線: 明るく はずむ 曲
+      melody(
+        [
+          [784, 0.2],
+          [1047, 0.2],
+          [1319, 0.4],
+          [1175, 0.2],
+          [1047, 0.2],
+          [880, 0.4],
+          [1047, 0.2],
+          [1175, 0.2],
+          [1568, 0.8],
+        ],
+        523,
+      );
+      return;
+    case "arrival-c":
+      // 中央線: ゆっくりした 3拍子の 曲
+      melody(
+        [
+          [698, 0.3],
+          [880, 0.3],
+          [1047, 0.3],
+          [1175, 0.6],
+          [1047, 0.3],
+          [932, 0.3],
+          [784, 0.3],
+          [698, 0.9],
+        ],
+        349,
+      );
+      return;
+    case "train-in":
+      trainIn();
       return;
     case "card":
       tone(523, 0, 0.1, "triangle", 0.07);

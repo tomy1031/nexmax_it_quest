@@ -93,11 +93,11 @@ function DengonMemo({ memoId, onDone }: { memoId: string; onDone: () => void }) 
 
   return (
     <div
-      className="pop flex h-[min(96vh,700px)] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#c9d6e3] bg-white text-[#1f2328] shadow-2xl"
+      className="pop flex h-[min(96vh,var(--panel-h),700px)] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#c9d6e3] bg-white text-[#1f2328] shadow-2xl"
       data-testid="dengon"
       data-phase={phase}
     >
-      <header className="flex items-center gap-3 bg-[#1d3557] px-4 py-2 text-white sm:pr-36">
+      <header className="flex items-center gap-3 bg-[#1d3557] px-4 py-2 text-white">
         <span aria-hidden className="text-2xl">
           ☎️
         </span>

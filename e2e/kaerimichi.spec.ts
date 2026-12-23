@@ -146,7 +146,7 @@ test("帰りの 電車を 最初から 最後まで 通す", async ({ page }) =>
         await page.screenshot({ path: `${SHOTS}/kaerimichi-zz-certificate.png` });
         expect(panels).toEqual(["report:home", "certificate:"]);
         expect(tips).toEqual(["shuden", "kakekomi"]);
-        expect(choices).toBe(6);
+        expect(choices).toBe(7);
         expect(wrongTrain).toBe(true);
         expect(wrongLastTrain).toBe(true);
         expect([...new Set(sections)]).toEqual([
@@ -155,6 +155,7 @@ test("帰りの 電車を 最初から 最後まで 通す", async ({ page }) =>
           "k03-train-chuo",
           "k04-hommachi",
           "k05-midosuji",
+          "k05b-board",
           "k06-train-midosuji",
           "k07-tennoji",
         ]);
@@ -253,7 +254,7 @@ test("帰りの 電車を 最初から 最後まで 通す", async ({ page }) =>
           expect(tg).toEqual(expect.arrayContaining(["stairs-M", "stairs-Y", "exit"]));
           await pressWord(page, "norikae", w);
         }
-        if (p.sectionId === "k05-midosuji") await pressWord(page, "saishu", w);
+        if (p.sectionId === "k05b-board") await pressWord(page, "saishu", w);
         if (p.sectionId === "k06-train-midosuji") {
           // 日本の なぜ？（座って 寝て いる 人）
           expect(tg).toContain("why-inemuri");
@@ -284,14 +285,14 @@ test("帰りの 電車を 最初から 最後まで 通す", async ({ page }) =>
           .toEqual(expect.arrayContaining(["train-1", "train-2"]));
       }
       // 終電（御堂筋線）でも 1回だけ 反対の 電車に 乗る → 不正解 → ホームから やり直し（動けなくならないこと）
-      if (p.sectionId === "k05-midosuji" && !wrongLastTrain) {
+      if (p.sectionId === "k05b-board" && !wrongLastTrain) {
         wrongLastTrain = true;
         wrongLastTrainKey = p.sceneKey;
         await quest(page, "emit", "click:train-2");
         await page.waitForTimeout(700);
         continue;
       }
-      if (p.sectionId === "k05-midosuji" && wrongLastTrain) {
+      if (p.sectionId === "k05b-board" && wrongLastTrain) {
         expect(p.sceneKey).toBeGreaterThan(wrongLastTrainKey);
         const ps = await playerState(page);
         expect(ps.showPlayer).toBe(true);

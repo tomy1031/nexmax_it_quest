@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import stage3Json from "../content/stages/stage3.json";
 import talksJson from "../content/talks.json";
 import chatJson from "../content/nmchat.json";
+import ticketsJson from "../content/tickets.json";
 import tipsJson from "../content/tips.json";
 import charactersJson from "../content/characters.json";
 import { stageFile, type Beat } from "../src/content/schema";
@@ -31,8 +32,9 @@ describe("ステージ3の 台本", () => {
     const modes = panels.filter((b) => b.id === "talk").map((b) => b.mode);
     expect(modes).toEqual([
       "morning",
-      "chorei",
       "chorei-standup",
+      // 朝礼の 終わりの あいさつは、報告（書く → 声で言う）の あと
+      "chorei",
       // 見本なしを えらんだ 人だけ（ifVar "deep"。docs/design/09_チケットと朝礼.md §7）
       "aoba-soudan",
       "yamamoto-greet",
@@ -68,15 +70,48 @@ describe("ステージ3の 台本", () => {
     expect(meetingContent("aoba-kickoff")).toBeDefined();
   });
 
-  it("朝礼の 報告は、朝礼の 声の 会話の あと・「朝礼は ここまでです。」の 前", () => {
-    const talk = beats.findIndex((b) => b.t === "panel" && b.id === "talk" && b.mode === "chorei");
-    const report = beats.findIndex(
+  it("朝礼は「書く → 声で 言う → 終わりの あいさつ」の 順（今日の 仕事の 質問は しない）", () => {
+    const at = (f: (b: Beat) => boolean) => beats.findIndex(f);
+    const report = at(
       (b) => b.t === "panel" && b.id === "wrap-report" && b.mode === "chorei-standup",
     );
-    const end = beats.findIndex((b) => b.t === "say" && b.text === "朝礼は ここまでです。");
-    expect(talk).toBeGreaterThan(-1);
-    expect(report).toBeGreaterThan(talk);
-    expect(end).toBeGreaterThan(report);
+    const voice = at((b) => b.t === "panel" && b.id === "talk" && b.mode === "chorei-standup");
+    const bye = at((b) => b.t === "panel" && b.id === "talk" && b.mode === "chorei");
+    const end = at((b) => b.t === "say" && b.text === "朝礼は ここまでです。");
+    expect(report).toBeGreaterThan(-1);
+    expect(voice).toBe(report + 1);
+    expect(bye).toBe(voice + 1);
+    expect(end).toBeGreaterThan(bye);
+    // 「今日は 何を しますか」と 聞く 前に、先輩が 今日の 仕事を 言う
+    const chorei = talksJson.talks.find((x) => x.id === "chorei")!;
+    expect(chorei.steps).toHaveLength(1);
+    expect((chorei.steps[0] as { say?: string }).say).toBe("今日も 1日、よろしく お願いします。");
+    const told = at((b) => b.t === "say" && /Aobaの サイトを 調べて ください/.test(b.text ?? ""));
+    expect(told).toBeGreaterThan(-1);
+    expect(told).toBeLessThan(report);
+  });
+
+  it("始まりの 文は 今の 並び（SES の あと）に 合う・前半と 後半の 区切りが ある", () => {
+    const texts = beats.map((b) => (b as { text?: string }).text ?? "");
+    expect(texts).toContain("ネオンモールの 仕事が 終わりました。");
+    expect(texts.join("")).not.toContain("テスター");
+    expect(texts).toContain("ここから 後半です。会議室へ 行きます。");
+    // 朝礼の 報告の 見本も 直前の 仕事に 合わせる
+    for (const t of talksJson.talks.filter((x) => x.id.startsWith("chorei-standup")))
+      expect(JSON.stringify(t)).not.toContain("テストで バグを");
+  });
+
+  it("おくれそうな ときに 書く 時間（30分・14時）を 先に 教える", () => {
+    const texts = beats.map((b) => (b as { text?: string }).text ?? "");
+    const i = texts.indexOf("アップデートは、30分で 終わります。");
+    expect(i).toBeGreaterThan(-1);
+    expect(texts[i + 1]).toBe("ミーティングは 14時です。");
+    const late = ticketsJson.boards.find((x) => x.id === "aoba-late")!;
+    expect(late.comment!.ask).toContain("30分");
+    expect(late.comment!.ask).toContain("14時");
+    const take = ticketsJson.boards.find((x) => x.id === "aoba-take")!;
+    expect(take.estimate!.frame).toBe("〜ので、時間が かかります。");
+    expect(take.estimate!.ask).toContain("ページが 多いので");
   });
 
   it("朝礼の 報告を 声で 言うのは、書いて 合格した すぐ あと（キーが 無いときは 出ない 会話）", () => {

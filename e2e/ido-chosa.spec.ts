@@ -6,8 +6,9 @@ import { ROADS, SOLIDS, spotLayout, STAIRS, TREES, WATER } from "../src/stages/i
 
 /**
  * 自社開発：現地調査（docs/design/19_案件の構成.md §24）を 最初から 最後まで 通す。
- * 大阪城を 歩く（スポット 8つの 紹介を 全部 見る）→ 5つ 選ぶ（6つ目は「5つまで」）→ 理由を 1文で 書く（短すぎ → ヒント 3段 → 書き直す）
- * → 立て札を 5つ 置く（階段の 途中・道の 真ん中・丸の 外は 置けない。置き直す）→ 観光客が QR を 読む → 修了証。
+ * 大阪城を 歩く（5つ 見ると「次へ 進む」が 出る。6つ 見て 進む）→ 5つ 選ぶ（6つ目は「5つまで」）→ 理由を 1文で 書く（短すぎ → ヒント 3段 →「〜からです」の 形を すすめる → 書き直す）
+ * → 立て札を 5つ 置く（階段の 途中・道の 真ん中・丸の 外は 置けない。置き直す）
+ * → 5つの 数を ならべて 見る（1つ 置き直す）→ 観光客が QR を 読む → 修了証。
  * 声の 会話は 無いので、キーが 無い 人も 同じ 道（この 1本で 通る）。2本目は、置く 場面の 途中から 続きを 始める。
  */
 
@@ -115,10 +116,11 @@ async function walkAll(page: Page) {
   await expect(page.getByTestId("chosa-walk")).toBeVisible();
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${SHOTS}/ido-chosa-walk-0.png` });
-  for (const [i, id] of ALL.entries()) {
+  for (const [i, id] of ALL.slice(0, 6).entries()) {
+    await expect(page.getByTestId("chosa-walk-go")).toHaveCount(i < 5 ? 0 : 1);
     await quest(page, "emit", `click:chosa-${id}`);
     await expect(page.getByTestId("chosa-card")).toBeVisible();
-    if (i === 0 || id === "tamon") {
+    if (i === 0 || id === "ishigaki") {
       await page.waitForTimeout(500);
       await page.screenshot({ path: `${SHOTS}/ido-chosa-card-${id}.png` });
     }
@@ -126,6 +128,9 @@ async function walkAll(page: Page) {
     await page.getByTestId("chosa-card-close").click();
     await page.waitForTimeout(150);
   }
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${SHOTS}/ido-chosa-walk-1-go.png` });
+  await page.getByTestId("chosa-walk-go").click();
 }
 
 async function pickFive(page: Page) {
@@ -210,6 +215,21 @@ async function placeFive(page: Page, start = 0) {
   }
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${SHOTS}/ido-chosa-place-all.png` });
+  // 5つの 数を ならべて 見る → 1つ 置き直す → もう 1回 見て 決める
+  await page.getByTestId("chosa-review-open").click();
+  await expect(page.getByTestId("chosa-review").locator("li")).toHaveCount(5);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${SHOTS}/ido-chosa-review.png` });
+  await page.getByTestId("chosa-redo-otemon").click();
+  await expect(page.getByTestId("chosa-place")).toHaveAttribute("data-spot", "otemon");
+  await expect(page.getByTestId("chosa-next")).toHaveCount(0);
+  const zone = spotLayout("otemon")!.zone;
+  await ground(page, zone.at[0] - 2.3, zone.at[1] + 0.6);
+  await page.getByTestId("chosa-review-open").click();
+  const shown = await page.getByTestId("chosa-review-otemon").getAttribute("data-n");
+  const rx = Math.round((zone.at[0] - 2.3) * 10) / 10;
+  const rz = Math.round((zone.at[1] + 0.6) * 10) / 10;
+  expect(Number(shown)).toBe(idoPassers(GROUND, rx, rz));
   await page.getByTestId("chosa-finish").click();
 }
 
@@ -223,6 +243,10 @@ async function whyPanel(page: Page) {
   await expect(page.getByTestId("chosa-why-hints").locator("li")).toHaveCount(3);
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/ido-chosa-why-0-hint.png` });
+  // 「から」「ので」が 無い ときは、1回だけ 形を すすめる
+  await page.getByTestId("chosa-why-input").fill("大手門です。");
+  await page.getByTestId("chosa-why-send").click();
+  await expect(page.getByTestId("chosa-why-miss")).toContainText("からです");
   await page.getByTestId("chosa-why-input").fill("大手門が 見たい 人が 多いからです。");
   await page.getByTestId("chosa-why-send").click();
   await expect(page.getByTestId("chosa-why-ok")).toBeVisible();

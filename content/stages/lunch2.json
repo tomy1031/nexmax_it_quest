@@ -50,12 +50,12 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
           "who": "me",
-          "text": "昨日は 入社式でした。今日の お昼です。"
+          "text": "仕事に 少し なれました。今日の お昼です。"
         },
         {
           "t": "say",
@@ -178,7 +178,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "pose",
@@ -198,7 +198,7 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "%food%の 写真を 指で さして ください。"
+          "text": "注文の とき、%food%の 写真を 指で さします。"
         },
         {
           "t": "say",
@@ -214,8 +214,11 @@
         },
         {
           "t": "objective",
-          "text": "手を あげて、店員さんを 呼ぼう",
-          "hints": ["下の「手を あげる」の ボタンを 押しましょう。"]
+          "text": "手を あげて、「すみません」と 呼ぼう",
+          "hints": [
+            "下の「手を あげる」の ボタンを 押しましょう。",
+            "押したら、声か 文字で「すみません。」と 言います。"
+          ]
         },
         {
           "t": "wait",
@@ -223,6 +226,11 @@
         },
         {
           "t": "clear-objective"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "lunch2-call"
         },
         {
           "t": "fx",
@@ -254,7 +262,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "pose",
@@ -295,6 +303,11 @@
           "mode": "lunch2-eat"
         },
         {
+          "t": "face",
+          "expr": "tasty",
+          "show": true
+        },
+        {
           "t": "say",
           "who": "hendy",
           "text": "午後の 仕事も がんばりましょう。"
@@ -311,7 +324,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "pose",
@@ -361,6 +374,16 @@
           "t": "say",
           "who": "waiter",
           "text": "%price%円です。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "はい、どうぞ。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "lunch2-thanks"
         },
         {
           "t": "word-check"

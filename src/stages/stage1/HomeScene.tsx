@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import ameJson from "@content/stages/ame.json";
 import { playSfx } from "@/lib/audio";
 import { placePlayer, player } from "@/three/player";
 import { onFx } from "@/stages/events";
@@ -13,12 +12,11 @@ import { LaptopScreen } from "@/factory/small-parts";
 import { drawWindowTrees } from "@/factory/season-parts";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { ContactShadow, SunbeamPatch, WallAoStrip, WoodFloor } from "@/factory/wood-texture";
-import { currentSeason, gameDate } from "@/lib/season";
+import { dateOfDay, gameDate, HIRE_DAY, sceneSeason } from "@/lib/season";
 import { useGame, useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { Poster } from "@/factory/subway-parts";
 import { HomeUmbrellaStand } from "@/factory/rain-parts";
-import yubinJson from "@content/stages/yubin.json";
 import { YubinHomeExtras } from "@/stages/life/YubinHome";
 import { YUBIN_HOME_ANCHORS, YUBIN_HOME_SHOTS } from "@/stages/life/yubin-parts";
 import { Interactable } from "@/three/Interactable";
@@ -80,15 +78,6 @@ const BLOCKS: Rect[] = [
   { minX: 2.1, maxX: 3.0, minZ: 0.5, maxZ: 0.85 }, // くつばこ
 ];
 
-/** 雨の 朝（ステージ ame）の 日。カレンダーに 出す。 */
-const AME_DAY = (ameJson as { day?: string }).day ?? "04-10";
-/** 再配達を 受け取る 日（不在票の ステージの 次の 日）。カレンダーに 出す。 */
-const YUBIN_DAY = nextDay((yubinJson as { day?: string }).day ?? "04-21");
-function nextDay(md: string): string {
-  const [m, d] = md.split("-").map(Number) as [number, number];
-  const x = new Date(2001, m - 1, d + 1);
-  return `${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
-}
 /** 炊飯器（キッチンの 台の 上。手前の はし）。 */
 const RICE_COOKER: [number, number, number] = [0.86, 0.78, 0.55];
 /**
@@ -101,10 +90,16 @@ const GENKAN_X = 1.9 + 0.51 * 1.25;
 /** 玄関の 傘立て（雨の 朝。ドアの 手前の すみ）。 */
 const UMBRELLA_STAND: [number, number, number] = [2.35, 0, 2.0];
 
+/** その ステージの 日から shift 日 ずらした 日（カレンダーに 出す）。 */
+function homeDate(stageDay: string, shift: number): Date {
+  const d = dateOfDay(stageDay);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + shift);
+}
+
 /**
  * rain: 雨の 朝（ステージ「雨の 朝：電車が おくれる」）。目覚ましは 鳴らず、窓の 外は 雨。
  * yubin: 次の 日の 夜（ステージ「不在票と 再配達」。インターホン・配達の 人。src/stages/life/YubinHome.tsx）。
- * 玄関に 傘立てを 置き、押すと 傘を 持つ（fx take-umbrella）。カレンダーは 雨の 朝の 日（入社式の 印は 無し）。
+ * 玄関に 傘立てを 置き、押すと 傘を 持つ（fx take-umbrella）。カレンダーは どの ステージでも その 日（台本の day）に なる。
  * night: 入社式の 前の 日の 夜（ステージ1の s00-yoru。地図の 画面で 行き方を 調べる。docs/design/21_行き方を調べる.md）。
  * ステージ1では、夜に 決めた 家を 出る 時間を 玄関の ドアの メモ（3D）に 出す（朝も 見える。必ず守るルール10）。
  * 夜は カレンダーが 3月31日（入社式の 前の 日）、目覚ましは 台本の 時刻（21:00）。fx go-to-bed で 明かりを 消して ベッドで 寝る
@@ -159,8 +154,11 @@ export function HomeScene({
   );
   const focus = usePlay((s) => s.focus);
   const low = useSettings((v) => v.quality) === "low";
-  const winter = currentSeason() === "winter";
   const stageId = usePlay((s) => s.stageId);
+  const stageDay = usePlay((s) => s.stageDay) ?? HIRE_DAY;
+  // カレンダーの 日: 前の 日の 夜は 入社式の 前の 日、再配達を 受け取る 夜は 次の 日、ほかは その ステージの 日
+  const today = homeDate(stageDay, night ? -1 : yubin ? 1 : 0);
+  const winter = sceneSeason(stageDay) === "winter";
   const leaveAt = useGame((s) => s.leaveAt);
   const [umbrellaTaken, setUmbrellaTaken] = useState(false);
   useEffect(
@@ -467,7 +465,7 @@ export function HomeScene({
         rain={rain}
         night={dark}
       />
-      <Calendar day={rain ? AME_DAY : yubin ? YUBIN_DAY : undefined} eve={night} />
+      <Calendar date={today} />
       {yubin && <YubinHomeExtras />}
       {stageId === "stage1" && leaveAt && !rain && !yubin && <LeaveNote time={leaveAt} />}
       {rain && (
@@ -709,7 +707,7 @@ function WindowView({ rain, night = false }: { rain: boolean; night?: boolean })
         }
 
         // 手前の木（季節で色が変わる。春はパステル桜）
-        drawWindowTrees(ctx, w, h, currentSeason());
+        drawWindowTrees(ctx, w, h, sceneSeason());
 
         // うっすら斜めのガラス光沢
         ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
@@ -766,18 +764,15 @@ function drawRainOnGlass(ctx: CanvasRenderingContext2D, w: number, h: number) {
 }
 
 /**
- * カレンダー（入社式の日に赤い丸。ゲームの中の日 = 4月1日）。
- * day（"MM-DD"）を わたすと その 日に 赤い 丸（雨の 朝）。入社式の 字は 出さない。
- * eve: 入社式の 前の 日の 夜（3月31日。赤い 丸は 無く、下に「あしたは 入社式」）。朝の 場面では 4月1日に めくれて いる。
+ * カレンダー（date＝ゲームの中の その 日。src/lib/season.ts の sceneDate）。
+ * 入社式の 日（4月1日）は「入社式」、前の 日の 夜（3月31日）は 赤い 丸が 無く「あしたは 入社式」。ほかの 日は 日に 赤い 丸だけ。
  */
-function Calendar({ day, eve = false }: { day?: string; eve?: boolean }) {
-  const base = gameDate();
-  const [dm, dd] = (day ?? "").split("-").map(Number);
-  const d = eve
-    ? new Date(base.getFullYear(), base.getMonth(), base.getDate() - 1)
-    : day && dm && dd
-      ? new Date(base.getFullYear(), dm - 1, dd)
-      : base;
+function Calendar({ date: d }: { date: Date }) {
+  const hire = gameDate();
+  const key = d.toDateString();
+  const hireDay = key === hire.toDateString();
+  const eve =
+    key === new Date(hire.getFullYear(), hire.getMonth(), hire.getDate() - 1).toDateString();
   return (
     <CanvasPanel
       width={0.5}
@@ -787,7 +782,7 @@ function Calendar({ day, eve = false }: { day?: string; eve?: boolean }) {
       fontText={
         t("home.calMonth", { m: d.getMonth() + 1 }) + t(eve ? "home.calNoteEve" : "home.calNote")
       }
-      deps={[eve, day]}
+      deps={[key]}
       draw={(ctx, w, h) => {
         probes.calendar = `${d.getMonth() + 1}-${d.getDate()}`;
         ctx.fillStyle = "#ffffff";
@@ -821,7 +816,7 @@ function Calendar({ day, eve = false }: { day?: string; eve?: boolean }) {
         ctx.ellipse(w / 2, h * 0.545, w * 0.27, h * 0.19, 0, 0, Math.PI * 2);
         ctx.stroke();
         // 予定（入社式の 日だけ）
-        if (!day)
+        if (hireDay)
           drawRuby(ctx, t("home.calNote"), w / 2, h * 0.92, {
             size: h * 0.085,
             color: "#c8323c",

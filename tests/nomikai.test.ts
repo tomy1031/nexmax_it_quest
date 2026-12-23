@@ -68,6 +68,7 @@ describe("はじめての 飲み会（content/stages/nomikai.json）", () => {
     const need = step.need ?? 2;
     expect(repeatOk("ウーロン茶を お願いします。", check, need)).toBe(true);
     expect(repeatOk("オレンジジュースを ください。", check, need)).toBe(true);
-    expect(repeatOk("ウーロン茶", check, need)).toBe(false);
+    // 飲み物の 名前が 無い「お願いします」だけでは 注文に ならない
+    expect(repeatOk("お願いします", check, need)).toBe(false);
   });
 });

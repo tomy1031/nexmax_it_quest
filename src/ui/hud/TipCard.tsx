@@ -127,7 +127,7 @@ export function TipCard() {
   const tip = id ? TIPS[id] : undefined;
   if (!tip) return null;
   return (
-    <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-[#3b2c23]/45 p-4">
+    <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-[#3b2c23]/45 px-4 pt-[var(--hud-bar)] pb-4">
       <TipView key={tip.id} tip={tip} onClose={() => playActions.closeTip()} />
     </div>
   );

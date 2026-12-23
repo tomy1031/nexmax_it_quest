@@ -3,7 +3,7 @@
  * Gemini の キーが ある ときは src/lib/ai/minutes-decision.ts が AI で 見る。無い・失敗した ときは ここ。
  *
  * - 決まった こと: 開いた カードの 事実が 2つ 以上（開いた カードが 1まいなら 1つ）。開いた カードが 無い ときは、どの カードの 事実でも 1つ。
- * - まだ 決まって いない こと: 「写真」・相談中と 言われた こと・半分／開いて いない カードの 言葉の どれか 1つ 以上。
+ * - まだ 決まって いない こと: 「写真」・相談中と 言われた こと・半分／開いて いない カードの 言葉の どれか 1つ 以上（名前だけでも ○）。
  * - 次に する こと: 来週・メール・返事・確認・聞く・連絡・待つ の どれか 1つ 以上。
  * - 5字より 短い 欄は ✕。です・ます で 書いて いない 欄は ○に しない（△）。3つとも ○で 合格。
  */
@@ -127,7 +127,12 @@ export function judgeMinutesItems(
       const { count, need } = decidedFacts(m, text, notes);
       out[id] = count >= need ? "ok" : count >= 1 ? "partial" : "missing";
     } else if (id === "open") {
-      out[id] = factClauses(text).some((s) => OPEN_FACT.test(s) && has(s, openWords(m, notes)))
+      // 欄の 名前が もう「まだ 決まって いない こと」なので、名前だけ（「写真です。」）でも ○
+      // （「決まりました」「〜では ありません」は rejectsMinutesFact・DENIES_FACT で 止める）
+      const words = openWords(m, notes);
+      out[id] = factClauses(text).some(
+        (s) => has(s, words) && (OPEN_FACT.test(s) || !DENIES_FACT.test(s)),
+      )
         ? "ok"
         : "partial";
     } else {

@@ -161,11 +161,11 @@ describe("security2: 全員に 来た メール", () => {
     expect(inboxMails("inbox")).toBe(SECURITY_MAILS);
     expect(SECURITY_MAILS.some((m) => m.id === "fake-pw")).toBe(false);
   });
-  it("見つける 所は 差出人の 1字と 急がせる 文の 2つ（リンクは 怪しい 所に しない）", () => {
-    expect(kindsOf(pw)).toEqual(["from", "urgent"]);
+  it("見つける 所は 差出人の 1字・急がせる 文・リンクの 行き先の 3つ（見える 字と 行き先が ちがう）", () => {
+    expect(kindsOf(pw)).toEqual(["from", "urgent", "link"]);
     expect(spotAt(pw, "from")?.kind).toBe("from");
     expect(spotAt(pw, "body-2")?.kind).toBe("urgent");
-    expect(spotAt(pw, "link")).toBeNull();
+    expect(spotAt(pw, "link")?.kind).toBe("link");
     expect(pw.address.endsWith(".example")).toBe(true);
     expect(inboxDone({ "fake-pw": "fake" }, mails)).toBe(true);
     expect(inboxDone({}, mails)).toBe(false);

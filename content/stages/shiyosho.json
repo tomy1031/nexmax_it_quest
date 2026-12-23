@@ -1,0 +1,544 @@
+{
+  "id": "shiyosho",
+  "title": "SES：仕様書の とおりに 作る",
+  "subtitle": "ポイントの 計算",
+  "day": "06-02",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "作る"
+    },
+    {
+      "no": 2,
+      "title": "書いて いない ことを 聞く"
+    }
+  ],
+  "words": [
+    {
+      "word": "番号",
+      "en": "number"
+    },
+    {
+      "word": "計算",
+      "en": "calculation"
+    },
+    {
+      "word": "倍",
+      "en": "times (2倍 = double)"
+    },
+    {
+      "word": "未満",
+      "en": "less than"
+    },
+    {
+      "word": "割引",
+      "en": "discount"
+    },
+    {
+      "word": "書いて ある",
+      "en": "it is written"
+    },
+    {
+      "word": "書いて いない",
+      "en": "it is not written"
+    },
+    {
+      "word": "回答",
+      "en": "answer (to a question)"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-ticket",
+      "chapter": 1,
+      "title": "チケットを 受ける",
+      "scene": "neon-office",
+      "spawn": "door-out",
+      "requires": ["nyukansho"],
+      "words": ["bango", "keisan", "point"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual",
+          "style": "jacket"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "2日目の 朝です。"
+        },
+        {
+          "t": "objective",
+          "text": "入館証で ドアを 開けよう",
+          "target": "door",
+          "arrow": true,
+          "ladder": {
+            "words": ["nyukansho"],
+            "look": {
+              "target": "door",
+              "text": "ドアの 横の 機械を 見ましょう。"
+            },
+            "near": "きのうと 同じです。入館証を タッチします。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:door"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "door-open"
+        },
+        {
+          "t": "pause",
+          "ms": 1200
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ピッ。もう 慣れました。"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "おはよう ございます。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "今日から 作ります。チケットを 見て ください。"
+        },
+        {
+          "t": "fx",
+          "id": "my-unlock"
+        },
+        {
+          "t": "panel",
+          "id": "tickets",
+          "mode": "neon-12"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "まず、仕様書の 3-2を 読みます。"
+        }
+      ]
+    },
+    {
+      "id": "s02-yomu",
+      "chapter": 1,
+      "title": "決まりを 読む",
+      "scene": "neon-office",
+      "spawn": "door-out",
+      "requires": ["nyukansho"],
+      "words": ["kimaru", "bai", "miman"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual",
+          "style": "jacket"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "作る 前に、決まりを 読みます。"
+        },
+        {
+          "t": "panel",
+          "id": "shiryo",
+          "mode": "pick,find:3-2,count:3-2"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "はい、正解です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "「200円より 少ない」は「200円 未満」です。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "決まりは 3つ。この とおりに 作ります。"
+        },
+        {
+          "t": "tip",
+          "id": "shiyosho-naze"
+        },
+        {
+          "t": "word-check"
+        }
+      ]
+    },
+    {
+      "id": "s03-tsukuru",
+      "chapter": 1,
+      "title": "ブロックで 作る",
+      "scene": "neon-office",
+      "spawn": "door-out",
+      "requires": ["nyukansho"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual",
+          "style": "jacket"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "コードは 書きません。今日は ブロックで 作ります。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "決まりの 順番は、自分で 考えて ください。"
+        },
+        {
+          "t": "panel",
+          "id": "kumitate",
+          "mode": "build"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "全部 緑ですね。プルリクエストを 出しましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "pullreq",
+          "mode": "neon-point"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "仕様書の とおりです。ありがとう。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "1つ目の 仕事が できました。",
+          "pose": "cheer"
+        }
+      ]
+    },
+    {
+      "id": "s04-kizuku",
+      "chapter": 2,
+      "title": "新しい 行の テスト",
+      "scene": "neon-office",
+      "spawn": "door-out",
+      "requires": ["nyukansho"],
+      "words": ["waribiki", "kaitearu", "kaiteinai"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual",
+          "style": "jacket"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "表に、新しい 行の テストが 来ました。"
+        },
+        {
+          "t": "panel",
+          "id": "kumitate",
+          "mode": "kizuku"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "400円と 200円、どちらで 数えますか。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "仕様書を 読み直しましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "shiryo",
+          "mode": "find:3-2,none:waribiki"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "割引の 時の ことは、書いて いません。"
+        },
+        {
+          "t": "word-check"
+        }
+      ]
+    },
+    {
+      "id": "s05-kimenai",
+      "chapter": 2,
+      "title": "自分で 決めない",
+      "scene": "neon-office",
+      "spawn": "door-out",
+      "requires": ["nyukansho"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual",
+          "style": "jacket"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "choice",
+          "prompt": "割引の 時の 計算、どう しますか。",
+          "options": [
+            {
+              "text": "400円で 数えて 作る",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。自分で 決めた からです。奥田さんに 聞きましょう。"
+                },
+                {
+                  "t": "fx",
+                  "id": "shops-mismatch"
+                },
+                {
+                  "t": "focus",
+                  "target": "design-monitor"
+                },
+                {
+                  "t": "pause",
+                  "ms": 1400
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "ほかの 人は、200円で 作るかも しれません。",
+                  "pose": "guide"
+                },
+                {
+                  "t": "unfocus"
+                },
+                {
+                  "t": "fx",
+                  "id": "shops-off"
+                }
+              ]
+            },
+            {
+              "text": "200円で 数えて 作る",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。自分で 決めた からです。奥田さんに 聞きましょう。"
+                },
+                {
+                  "t": "fx",
+                  "id": "shops-mismatch"
+                },
+                {
+                  "t": "focus",
+                  "target": "design-monitor"
+                },
+                {
+                  "t": "pause",
+                  "ms": 1400
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "ほかの 人は、400円で 作るかも しれません。",
+                  "pose": "guide"
+                },
+                {
+                  "t": "unfocus"
+                },
+                {
+                  "t": "fx",
+                  "id": "shops-off"
+                }
+              ]
+            },
+            {
+              "text": "自分で 決めないで、聞く",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。書いて いない ことは、自分で 決めません。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "tip",
+          "id": "kimenai"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "困った ときは、まず となりの 私です。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "次は ネオンモールの 木村さん。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "それでも 困ったら、りささんです。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "では、私に 相談して ください。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "waribiki-sodan"
+        }
+      ]
+    },
+    {
+      "id": "s06-shitsumon",
+      "chapter": 2,
+      "title": "質問を 書く",
+      "scene": "neon-office",
+      "spawn": "door-out",
+      "requires": ["nyukansho"],
+      "words": ["kaito"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual",
+          "style": "jacket"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "木村さんに 質問を 書きましょう。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "自分の 考えは『案』と 書きます。"
+        },
+        {
+          "t": "panel",
+          "id": "shitsumon",
+          "mode": "neon-waribiki"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "いい 質問でした。仕様書を 直しました。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "仕様書を 開いて みましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "shiryo",
+          "mode": "ver:1.4,pick,find:3-2,read:3-2"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "新しい 行の テストが あります。ブロックを 足しましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "kumitate",
+          "mode": "fix"
+        },
+        {
+          "t": "fx",
+          "id": "shops-match"
+        },
+        {
+          "t": "focus",
+          "target": "design-monitor"
+        },
+        {
+          "t": "pause",
+          "ms": 1400
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "どの 店でも、同じ 2ポイントです。",
+          "pose": "guide"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "聞いて くれて、助かりました。"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "panel",
+          "id": "wrap-report",
+          "mode": "shiyosho-day"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "仕様書の とおりに 作れました。",
+          "pose": "cheer"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

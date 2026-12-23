@@ -24,7 +24,7 @@
       "spawn": "elevator",
       "words": ["teiji", "issue"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "say",
           "who": "nexmax",
@@ -41,19 +41,7 @@
         { "t": "wait", "event": "click:clock" },
         { "t": "clear-objective" },
         { "t": "focus", "target": "clock" },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "17時30分です。" },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "この 会社の 定時は 17時30分です。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "定時は、仕事が 終わる 時間です。"
-        },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "17時30分。定時です。" },
         { "t": "unfocus" },
         {
           "t": "say",
@@ -140,7 +128,7 @@
       "spawn": "elevator",
       "words": ["nippo", "ashita", "komaru"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "objective",
           "text": "自分の 席で 日報を 書こう",
@@ -179,18 +167,12 @@
       "spawn": "elevator",
       "words": ["osakini", "otsukaresama"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
           "text": "今日の 仕事は 終わりです。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "listen",
-          "text": "ヘンディさんたちは、まだ 仕事を します。"
         },
         {
           "t": "objective",
@@ -213,7 +195,7 @@
         { "t": "focus", "target": "goodbye" },
         {
           "t": "choice",
-          "prompt": "先に 帰ります。みんなに 何と 言いますか。",
+          "prompt": "先に 帰ります。みんなは まだ 仕事を して います。何と 言いますか。",
           "options": [
             {
               "text": "さようなら。",
@@ -231,7 +213,7 @@
                 {
                   "t": "verdict",
                   "ok": false,
-                  "text": "不正解です。先に 帰る 人は、まず「お先に…」と 言います。"
+                  "text": "不正解です。それは、残る 人が 言う あいさつです。"
                 }
               ]
             },
@@ -249,9 +231,7 @@
           ]
         },
         { "t": "panel", "id": "talk", "mode": "nippo-osakini" },
-        { "t": "say", "who": "me", "text": "お先に 失礼します。" },
         { "t": "say", "who": "people", "text": "お疲れさまでした！" },
-        { "t": "say", "who": "hendy", "text": "お疲れさまでした。また 明日！" },
         { "t": "tip", "id": "osakini" },
         { "t": "unfocus" },
         {

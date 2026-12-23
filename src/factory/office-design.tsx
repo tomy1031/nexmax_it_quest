@@ -2,6 +2,7 @@ import { Suspense, useEffect, useMemo } from "react";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { box, merge, paint } from "./kit";
+import { useSceneSeason, type SceneSeason } from "@/lib/season";
 import { useSettings } from "@/lib/store";
 
 type Room = "lobby" | "hall" | "office" | "meeting" | "neon" | "tower";
@@ -39,7 +40,7 @@ function wash(c: Paper, x: number, z: number, w: number, h: number, ink: string)
   c.restore();
 }
 
-function parquet(c: Paper, room: Room, low: boolean, evening: boolean) {
+function parquet(c: Paper, room: Room, low: boolean, evening: boolean, sunny: boolean) {
   const rand = seed();
   const [width, depth] = sizes[room];
   const colors = evening
@@ -81,7 +82,9 @@ function parquet(c: Paper, room: Room, low: boolean, evening: boolean) {
   sun.addColorStop(0, evening ? "#ffbe7040" : "#fff5cf85");
   sun.addColorStop(1, "#ffebbe00");
   c.fillStyle = sun;
-  for (let i = -2; i <= 3; i++) c.fillRect(-width * 0.41, 2.44 * i - 0.66, width * 0.88, 2.26);
+  // くもり・雨の 日は 床に 日が 差さない
+  if (sunny)
+    for (let i = -2; i <= 3; i++) c.fillRect(-width * 0.41, 2.44 * i - 0.66, width * 0.88, 2.26);
   c.restore();
   c.save();
   c.scale(width / 2, depth / 2);
@@ -200,8 +203,36 @@ function paving(c: Paper) {
   wash(c, 0, -11.75, 8.6, 4.2, "#493748ad");
 }
 
+/** 窓のすぐ外の木の色（季節ごと。昼は5色・夕方は4色）。 */
+const WINDOW_TREES: Record<SceneSeason, { day: string[]; evening: string[] }> = {
+  spring: {
+    day: ["#7daca0", "#82b787", "#edb5be", "#f2c0b6", "#a7b579"],
+    evening: ["#846a6b", "#bf8298", "#d0928f", "#70795a"],
+  },
+  hazakura: {
+    day: ["#7daca0", "#82b787", "#a9cf74", "#f0c3c6", "#8cbd5e"],
+    evening: ["#846a6b", "#8b9058", "#c78f92", "#70795a"],
+  },
+  fresh: {
+    day: ["#7fb08a", "#8fcb5c", "#b3e07a", "#9fd36a", "#74b64c"],
+    evening: ["#7c7a5e", "#9a9a58", "#b3a865", "#70795a"],
+  },
+  summer: {
+    day: ["#5c9a78", "#5f9e4a", "#78b45c", "#6aa84f", "#4b8a3c"],
+    evening: ["#64685a", "#6d7a4c", "#878a56", "#58664a"],
+  },
+  autumn: {
+    day: ["#9a8f52", "#e8a22a", "#d9622b", "#f0c14a", "#b8512c"],
+    evening: ["#8a5b45", "#c76f33", "#b94f2f", "#a98640"],
+  },
+  winter: {
+    day: ["#8a9a92", "#a39a8c", "#b7a898", "#c9c4bc", "#7f9484"],
+    evening: ["#7a6a6b", "#94807a", "#a68c80", "#6f7466"],
+  },
+};
+
 // 真鍮の見切り・格子・間接照明はまとめて1ドロー。表示専用で当たり判定はない。
-function details(room: Room, low: boolean, evening: boolean) {
+function details(room: Room, low: boolean, evening: boolean, season: SceneSeason) {
   const parts: THREE.BufferGeometry[] = [];
   const add = (pos: Vec, size: Vec, color: string) => parts.push(box(...size, color, { pos }));
   const oak = "#b97448",
@@ -299,7 +330,7 @@ function details(room: Room, low: boolean, evening: boolean) {
     }
     for (const z of [-3.4, -1, 1.4, 3.8]) add([-6.879, 1.8, z], [0.022, 1.75, 0.052], gold);
   }
-  // 窓辺の近景だけを軒・桜・深緑の層にして奥のビルや雲を残す。
+  // 窓辺の近景だけを軒・季節の木・深緑の層にして奥のビルや雲を残す。
   if (room === "office" || room === "meeting" || room === "hall") {
     const [x, span, y, center] =
       room === "office"
@@ -327,15 +358,12 @@ function details(room: Room, low: boolean, evening: boolean) {
         );
       }
     }
+    const leaves = WINDOW_TREES[season][evening ? "evening" : "day"];
     const n = low ? 24 : 52;
     for (let i = 0; i < n; i++) {
       const base = paint(
         new THREE.IcosahedronGeometry(0.99),
-        (evening
-          ? ["#846a6b", "#bf8298", "#d0928f", "#70795a"]
-          : ["#7daca0", "#82b787", "#edb5be", "#f2c0b6", "#a7b579"])[
-          Math.floor(i / 4) % (evening ? 4 : 5)
-        ]!,
+        leaves[Math.floor(i / 4) % leaves.length]!,
       );
       parts.push(
         base
@@ -447,11 +475,13 @@ function Surface({
   room,
   low,
   evening,
+  sunny = true,
   rug = false,
 }: {
   room: Room;
   low: boolean;
   evening: boolean;
+  sunny?: boolean;
   rug?: boolean;
 }) {
   const [w, d, cz] = sizes[room];
@@ -468,12 +498,12 @@ function Surface({
     c.scale(canvas.width / width, canvas.height / depth);
     if (rug) textile(c, width, depth, room);
     else if (room === "tower") paving(c);
-    else parquet(c, room, low, evening);
+    else parquet(c, room, low, evening, sunny);
     const result = new THREE.CanvasTexture(canvas);
     result.anisotropy = low ? 1 : 4;
     result.colorSpace = THREE.SRGBColorSpace;
     return result;
-  }, [width, depth, room, low, evening, rug]);
+  }, [width, depth, room, low, evening, sunny, rug]);
   useEffect(() => () => map.dispose(), [map]);
   return (
     <mesh position={[x, y, z]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
@@ -495,13 +525,22 @@ function Logo() {
   );
 }
 
-export function OfficeDesign({ room, evening = false }: { room: Room; evening?: boolean }) {
+export function OfficeDesign({
+  room,
+  evening = false,
+  sunny = true,
+}: {
+  room: Room;
+  evening?: boolean;
+  sunny?: boolean;
+}) {
   const low = useSettings((s) => s.quality) === "low";
-  const g = useMemo(() => details(room, low, evening), [room, low, evening]);
+  const season = useSceneSeason();
+  const g = useMemo(() => details(room, low, evening, season), [room, low, evening, season]);
   useEffect(() => () => g.dispose(), [g]);
   return (
     <>
-      <Surface low={low} room={room} evening={evening} />
+      <Surface low={low} room={room} evening={evening} sunny={sunny} />
       {rugs[room] && <Surface low={low} room={room} evening={evening} rug />}
       <mesh geometry={g} raycast={() => null}>
         <meshBasicMaterial vertexColors toneMapped={false} />

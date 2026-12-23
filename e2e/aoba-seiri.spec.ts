@@ -92,7 +92,7 @@ async function put(page: Page, card: string, col: "must" | "nice" | "later") {
   await page.getByTestId(`seiri-col-${col}`).click();
 }
 
-async function board(page: Page, shot: string) {
+async function board(page: Page, shot: string, useModel = false) {
   await expect(page.getByTestId("seiri")).toHaveAttribute("data-mode", "board");
   await expect(page.getByTestId("seiri-replay-0")).toBeVisible();
   await expect(page.getByTestId("seiri-decide")).toBeDisabled();
@@ -125,8 +125,26 @@ async function board(page: Page, shot: string) {
   await page.getByTestId("seiri-reason-send").click();
   await expect(page.getByTestId("seiri-reason-verdict")).toHaveAttribute("data-ok", "false");
   await page.screenshot({ path: `${SHOTS}/${shot}-board-3-reason-ng.png` });
-  await page.getByTestId("seiri-reason-input").fill("応募が できないから、必ずです。");
-  await page.getByTestId("seiri-reason-send").click();
+  if (useModel) {
+    // 3回 続けて 合格できない（理由が 無い・関係の ない 理由）→ 見本と「つぎへ」が 出る → 見本で 先へ
+    await expect(page.getByTestId("seiri-reason-model")).toHaveCount(0);
+    // 1回目（上の「必ずです。」）と 2回目まで は 見本が 出ない
+    for (const bad of ["8月から 働きます。"]) {
+      await page.getByTestId("seiri-reason-input").fill(bad);
+      await page.getByTestId("seiri-reason-send").click();
+      await expect(page.getByTestId("seiri-reason-verdict")).toHaveAttribute("data-ok", "false");
+      await expect(page.getByTestId("seiri-reason-model")).toHaveCount(0);
+    }
+    await page.getByTestId("seiri-reason-input").fill("きれいだから、必ず 要ります。");
+    await page.getByTestId("seiri-reason-send").click();
+    await expect(page.getByTestId("seiri-reason-model")).toBeVisible();
+    await expectText(page, "seiri-reason-model", "応募フォームが ないと");
+    await page.screenshot({ path: `${SHOTS}/${shot}-board-3b-reason-model.png` });
+    await page.getByTestId("seiri-reason-skip").click();
+  } else {
+    await page.getByTestId("seiri-reason-input").fill("応募が できないから、必ず 要ります。");
+    await page.getByTestId("seiri-reason-send").click();
+  }
   await expect(page.getByTestId("seiri-reason-verdict")).toHaveAttribute("data-ok", "true");
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/${shot}-board-4-ok.png` });
@@ -292,7 +310,7 @@ test("整理と 見積もりの ステージを 最初から 最後まで 通す
           expect(of("seiri:board")).toEqual(["ng", "ok"]);
           expect(of("seiri:reason")).toEqual(["ng", "ok"]);
           expect(rows.find((r) => r.item_id === "seiri:reason" && r.result === "ok")?.answer).toBe(
-            "応募が できないから、必ずです。",
+            "応募が できないから、必ず 要ります。",
           );
           expect(of("seiri:count")).toEqual(["ok"]);
           expect(of("seiri:size:top")).toEqual(["ng", "ok"]);
@@ -415,7 +433,7 @@ test("ステージ3の 保存が あると、カードの「聞いた 人」が 
       await expectText(page, "seiri-heard-form", "ヘンディ");
       await page.waitForTimeout(500);
       await page.screenshot({ path: `${SHOTS}/seiri-board-saved.png` });
-      await board(page, "seiri-saved");
+      await board(page, "seiri-saved", true);
       await expect.poll(async () => (await play(page)).panel).toBeNull();
       expect(errors).toEqual([]);
       return;

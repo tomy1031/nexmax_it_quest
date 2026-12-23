@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import type { ShitsumonField, ShitsumonTask } from "@/content/schema";
+import shiryoJson from "@content/shiryo.json";
+import type {
+  ShiryoFile,
+  ShitsumonField,
+  ShitsumonSpecTask,
+  ShitsumonTask,
+} from "@/content/schema";
 import { judgeShitsumon, judgeShitsumonFollow } from "@/lib/ai/shitsumon-decision";
 import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
@@ -12,10 +18,12 @@ import {
   pickFollow,
   SHITSUMON_FIELD_MAX,
   shitsumonFixOne,
+  specTaskOf,
   termBefore,
   termLines,
   useShitsumon,
   type ShitsumonFollow,
+  type ShitsumonItem,
   type ShitsumonJudgeResult,
   type ShitsumonStatus,
   type ShitsumonStep,
@@ -46,6 +54,13 @@ const LINE_MS = 70;
  *   thanks: お礼を 自分で 書く（何で 直ったかも）
  */
 export function ShitsumonPanel({ mode, onDone }: { mode: string; onDone: () => void }) {
+  // 仕様書の 質問（ターミナルの ない 形。相手は お客さまの 会社の 人。docs/design/19_案件の構成.md §10-1）
+  const spec = specTaskOf(mode);
+  if (spec) return <SpecAskStep task={spec} onDone={onDone} />;
+  return <TermOrWrite mode={mode} onDone={onDone} />;
+}
+
+function TermOrWrite({ mode, onDone }: { mode: string; onDone: () => void }) {
   const { task, step } = parseShitsumonMode(mode);
   // 上級: 1つの 箱で 質問を 書き、先輩が 1つ 聞き返す（docs/design/09_チケットと朝礼.md §12-8）
   if (step === "ask" && task.ask.free) return <FreeAskStep task={task} onDone={onDone} />;
@@ -73,11 +88,11 @@ function Frame({
 }) {
   return (
     <div
-      className="pop flex h-[min(96vh,720px)] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#c9d6e3] bg-white text-[#1f2328] shadow-2xl"
+      className="pop flex h-[min(96vh,var(--panel-h),720px)] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#c9d6e3] bg-white text-[#1f2328] shadow-2xl"
       data-testid="shitsumon"
       data-phase={phase}
     >
-      <header className="flex items-center gap-3 bg-[#235d6e] px-4 py-2 text-white sm:pr-36">
+      <header className="flex items-center gap-3 bg-[#235d6e] px-4 py-2 text-white">
         <span aria-hidden className="text-2xl">
           💬
         </span>
@@ -95,6 +110,53 @@ function Frame({
       </footer>
     </div>
   );
+}
+
+/** 何回 ✕でも 行き止まりに しない（3回で お手本と「つぎへ 進む」）。 */
+const STUCK_AFTER = 3;
+
+function StuckBox({
+  models,
+  onSkip,
+}: {
+  models: string[];
+  onSkip: () => void;
+}) {
+  return (
+    <div
+      className="mb-1 flex flex-col gap-1 rounded-xl border-2 border-[#e0a25a] bg-[#fff4e0] p-2"
+      data-testid="shitsumon-stuck"
+    >
+      <p className="text-sm font-extrabold text-[#b45a0c]">
+        <RubyText text={t("shitsumon.stuck")} />
+      </p>
+      <div className="text-ink text-sm font-bold" data-testid="shitsumon-stuck-model">
+        <RubyText text={t("talk.stuck.model")} />
+        {models.map((m, i) => (
+          <p key={i} className="whitespace-pre-wrap">
+            <GlossText text={m} />
+          </p>
+        ))}
+      </div>
+      <div>
+        <button
+          type="button"
+          className="btn btn-ghost !min-h-8 !py-1 text-sm"
+          onClick={onSkip}
+          data-testid="shitsumon-stuck-skip"
+        >
+          <RubyText text={t("talk.stuck.skip")} /> ▶
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** ✕の ときの 直す こと。です・ます は、どの 行かを 見せる。 */
+function fixTextOf(item: ShitsumonItem): string | null {
+  if (!item.impolite) return item.fix;
+  const line = item.badLines?.[0]?.slice(0, 40);
+  return line ? t("shitsumon.politeFixLine", { line }) : t("shitsumon.politeFix");
 }
 
 // ── ターミナル ──
@@ -118,6 +180,8 @@ function Terminal({
     const el = box.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [lines.length]);
+  // コピーは いちばん 新しい エラーだけ（前の エラーを 貼って ✕に なる のを 防ぐ）
+  const lastErrorAt = lines.map((l) => l.kind).lastIndexOf("error");
   return (
     <section
       className="flex min-h-0 flex-1 flex-col border-r border-[#0d1117] bg-[#161b22] text-white"
@@ -151,7 +215,7 @@ function Terminal({
             <span className={`min-w-0 flex-1 ${l.kind === "cmd" ? "font-bold" : ""}`}>
               {l.text || " "}
             </span>
-            {onCopy && l.kind === "error" && (
+            {onCopy && l.kind === "error" && i === lastErrorAt && (
               <button
                 type="button"
                 className="shrink-0 rounded-md border border-white/70 bg-[#0d1117] px-2 py-0.5 font-sans text-sm font-extrabold text-white hover:bg-[#30363d]"
@@ -282,7 +346,7 @@ function TermStep({
     });
     push([cmdLine(c), ...termLines(opt.out)]);
     if (opt.ok) {
-      setHint({ ok: true, text: t("shitsumon.cmdOk") });
+      setHint({ ok: true, text: opt.hint ?? "" });
       playSfx("ok");
       if (round === 0 && base?.then) {
         setRound(1);
@@ -325,7 +389,7 @@ function TermStep({
                   <span className={hint.ok ? "text-[#1f7a4d]" : "text-[#b03a2e]"}>
                     <RubyText text={hint.ok ? t("shitsumon.cmdOk") : t("shitsumon.cmdWrong")} />
                   </span>{" "}
-                  {!hint.ok && <GlossText text={hint.text} />}
+                  {hint.text && <GlossText text={hint.text} />}
                 </p>
               )
             )}
@@ -591,9 +655,27 @@ function WriteStep({
   const [result, setResult] = useState<ShitsumonJudgeResult | null>(null);
   const [replyShown, setReplyShown] = useState(false);
   const [copied, setCopied] = useState("");
+  const [fails, setFails] = useState(0);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const lines = termBefore(task, step);
+
+  /** 3回 ✕の ときの お手本（欄ごと）。エラーの 欄は、貼る エラーを 足す。 */
+  const modelTexts = (): Record<string, string> =>
+    Object.fromEntries(
+      fields.map((f) => [
+        f.id,
+        f.id === "error" && !f.model
+          ? `${t("shitsumon.errorModelLead")}\n${lastError(lines)}`
+          : (f.model ?? ""),
+      ]),
+    );
+  const skip = () => {
+    const m = modelTexts();
+    if (step === "ask") useShitsumon.setState({ question: m });
+    else useShitsumon.setState({ thanks: m[task.thanks.id] ?? "" });
+    onDone();
+  };
 
   const check = async () => {
     setPhase("checking");
@@ -622,6 +704,7 @@ function WriteStep({
       timer.current = window.setTimeout(() => setReplyShown(true), 1100);
     } else {
       setPhase("checked");
+      setFails((n) => n + 1);
       playSfx("ng");
     }
   };
@@ -648,7 +731,7 @@ function WriteStep({
   const shown = phase === "checked" || phase === "passed";
   const canCheck = !busy && Object.values(texts).some((v) => v.trim().length > 0);
   const fix = phase === "checked" && result ? shitsumonFixOne(result, fields) : null;
-  const fixText = fix ? (fix.item.impolite ? t("shitsumon.politeFix") : fix.item.fix) : null;
+  const fixText = fix ? fixTextOf(fix.item) : null;
 
   return (
     <Frame
@@ -758,6 +841,12 @@ function WriteStep({
             className="max-h-[62%] shrink-0 overflow-y-auto border-t-2 border-[#efe2c6] bg-white px-3 py-2"
             data-testid="shitsumon-compose"
           >
+            {fails >= STUCK_AFTER && (
+              <StuckBox
+                models={fields.map((f) => modelTexts()[f.id]!).filter((m) => m)}
+                onSkip={skip}
+              />
+            )}
             {fields.map((f) => {
               const item = shown ? result?.items[f.id] : undefined;
               const status = item?.status;
@@ -839,6 +928,7 @@ function FreeAskStep({ task, onDone }: { task: ShitsumonTask; onDone: () => void
   const [followShown, setFollowShown] = useState(false);
   const [replyShown, setReplyShown] = useState(false);
   const [copied, setCopied] = useState("");
+  const [fails, setFails] = useState(0);
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach((x) => window.clearTimeout(x)), []);
   const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
@@ -866,10 +956,11 @@ function FreeAskStep({ task, onDone }: { task: ShitsumonTask; onDone: () => void
       const fix = freeFixOne(res, fields, free);
       setVerdict({
         ok: false,
-        fix: fix ? (fix.item.impolite ? t("shitsumon.politeFix") : fix.item.fix) : null,
+        fix: fix ? fixTextOf(fix.item) : null,
         source: res.source,
       });
       setPhase("write");
+      setFails((n) => n + 1);
       playSfx("ng");
       return;
     }
@@ -909,7 +1000,7 @@ function FreeAskStep({ task, onDone }: { task: ShitsumonTask; onDone: () => void
     if (res.status !== "ok") {
       setVerdict({
         ok: false,
-        fix: res.impolite ? t("shitsumon.politeFix") : res.fix,
+        fix: fixTextOf(res),
         source: res.source,
       });
       setPhase("follow");
@@ -921,6 +1012,16 @@ function FreeAskStep({ task, onDone }: { task: ShitsumonTask; onDone: () => void
     setPhase("done");
     playSfx("ok");
     later(() => setReplyShown(true), 1100);
+  };
+
+  /** 3回 ✕の ときの お手本（エラーの 文は、貼る エラーを 足す）。 */
+  const modelText = (free.model ?? "%error%").replace(
+    "%error%",
+    `${t("shitsumon.errorModelLead")}\n${lastError(lines)}`,
+  );
+  const skip = () => {
+    useShitsumon.setState({ question: { free: modelText }, follow: null });
+    onDone();
   };
 
   const copy = (v: string) => {
@@ -1032,6 +1133,7 @@ function FreeAskStep({ task, onDone }: { task: ShitsumonTask; onDone: () => void
             data-testid="shitsumon-compose"
             data-target={writingQ ? "question" : "follow"}
           >
+            {writingQ && fails >= STUCK_AFTER && <StuckBox models={[modelText]} onSkip={skip} />}
             {writingA && follow && (
               <p className="mb-1 text-sm font-extrabold text-[#235d6e]">
                 ↩ <GlossText text={follow.ask} />
@@ -1068,5 +1170,289 @@ function FreeAskStep({ task, onDone }: { task: ShitsumonTask; onDone: () => void
         )}
       </ChatPane>
     </Frame>
+  );
+}
+
+// ── 仕様書の 質問（ターミナルの ない 形。docs/design/19_案件の構成.md §10-1） ──
+
+const SHIRYO = shiryoJson as ShiryoFile;
+
+/**
+ * 左に 仕様書の 本文と 見つけた こと（テストの 新しい 行）、右に 相手（木村さん）との ダイレクト メッセージ。
+ * 質問は 欄に 分けて 自分で 書く（選択式に しない）。判定は ターミナルの 課題の 質問と 同じ（欄ごとに ○△✕ と 直す こと 1つ）。
+ */
+function SpecAskStep({ task, onDone }: { task: ShitsumonSpecTask; onDone: () => void }) {
+  const fields = task.fields;
+  const [texts, setTexts] = useState<Record<string, string>>(() =>
+    Object.fromEntries(fields.map((f) => [f.id, ""])),
+  );
+  const [phase, setPhase] = useState<WritePhase>("write");
+  const [result, setResult] = useState<ShitsumonJudgeResult | null>(null);
+  const [replyShown, setReplyShown] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const nickname = useGame((s) => s.profile.nickname || s.profile.name) || t("ticket.you");
+  const to = t(`speaker.${task.to}` as Parameters<typeof t>[0]);
+  const section = SHIRYO.sections.find((x) => x.no === task.spec);
+  const tocRow = SHIRYO.toc.find((r) => r.no === task.spec);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [phase, replyShown]);
+
+  const check = async () => {
+    setPhase("checking");
+    const res = await judgeShitsumon(useSettings.getState().geminiKey, task.context, fields, texts);
+    setResult(res);
+    for (const f of fields) {
+      const st = res.items[f.id]?.status;
+      logAnswer({
+        kind: "write",
+        itemId: `shitsumon:${task.id}:ask-${f.id}`,
+        label: f.label,
+        answer: texts[f.id] ?? "",
+        result: st === "ok" ? "ok" : st === "partial" ? "part" : "ng",
+        ...(res.source === "ai" ? { judge: "ai" as const } : {}),
+      });
+    }
+    if (res.passed) {
+      setPhase("passed");
+      playSfx("ok");
+      timer.current = window.setTimeout(() => setReplyShown(true), 1100);
+    } else {
+      setPhase("checked");
+      playSfx("ng");
+    }
+  };
+  const edit = (id: string, v: string) => {
+    setTexts((prev) => ({ ...prev, [id]: v }));
+    if (phase === "checked") setPhase("write");
+  };
+
+  const busy = phase === "checking";
+  const shown = phase === "checked" || phase === "passed";
+  const canCheck = !busy && Object.values(texts).some((v) => v.trim().length > 0);
+  const fix = phase === "checked" && result ? shitsumonFixOne(result, fields) : null;
+  const fixText = fix ? fixTextOf(fix.item) : null;
+
+  return (
+    <div
+      className="pop flex h-[min(96vh,720px)] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#c9d6e3] bg-white text-[#1f2328] shadow-2xl"
+      data-testid="shitsumon"
+      data-phase={phase}
+      data-spec="1"
+    >
+      <header className="flex items-center gap-3 bg-[#235d6e] px-4 py-2 text-white sm:pr-36">
+        <span aria-hidden className="text-2xl">
+          💬
+        </span>
+        <span className="text-lg font-extrabold">
+          <RubyText text={task.title} />
+        </span>
+        <span className="font-bold">
+          <RubyText text={t("shitsumon.compose")} />
+        </span>
+      </header>
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        {/* 左: 仕様書の 本文・見つけた こと・よく ない 例 */}
+        <div className="flex min-h-0 flex-col overflow-y-auto border-r-2 border-[#d0d7de] bg-[#f6f8fa]">
+          <section className="m-3 flex flex-col gap-1 rounded-2xl border-2 border-[#d0d7de] bg-white p-3">
+            <p className="text-sm font-extrabold text-[#57606a]">
+              📄 <RubyText text={t("shitsumon.specLabel")} />
+            </p>
+            <p className="text-xl font-extrabold">
+              <span className="mr-2 font-mono text-[#0969da]">{task.spec}</span>
+              {tocRow && <RubyText text={tocRow.title} />}
+            </p>
+            <ul className="flex list-disc flex-col gap-0.5 pl-6">
+              {section?.lines.map((l) => (
+                <li key={l} className="text-lg leading-[2.05] font-bold">
+                  <RubyText text={l} />
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section
+            className="mx-3 mb-3 rounded-2xl border-2 border-[#d4a72c] bg-[#fff8c5] p-3"
+            data-testid="shitsumon-found"
+          >
+            <p className="text-lg leading-[2.05] font-extrabold">
+              🏷️ <RubyText text={task.found} />
+            </p>
+          </section>
+          <section
+            className="mt-auto shrink-0 border-t-2 border-[#d0d7de] bg-[#f6f8fa] px-3 py-2"
+            data-testid="shitsumon-draft"
+          >
+            <p className="mb-1 text-sm font-extrabold text-[#57606a]">
+              <RubyText text={t("shitsumon.example")} />
+            </p>
+            <div className="flex flex-wrap items-start gap-2">
+              <span className="shrink-0 rounded-full bg-[#6e7781] px-2 py-0.5 text-xs font-extrabold text-white">
+                <RubyText text={task.draft.who} />
+              </span>
+              <span className="rounded-2xl rounded-tl-sm bg-white px-3 py-0.5 text-lg leading-[2] font-bold">
+                <GlossText text={task.draft.text} />
+              </span>
+              <span className="shrink-0 rounded-full bg-[#235d6e] px-2 py-0.5 text-xs font-extrabold text-white">
+                <RubyText text={to} />
+              </span>
+              <span className="rounded-2xl rounded-tl-sm bg-[#e6f2ec] px-3 py-0.5 text-lg leading-[2] font-bold">
+                <GlossText text={task.draft.reply} />
+              </span>
+            </div>
+            <p className="text-sm font-extrabold text-[#b03a2e]">
+              <RubyText text={task.draft.note} />
+            </p>
+          </section>
+        </div>
+
+        {/* 右: 相手との ダイレクト メッセージ */}
+        <section className="flex min-h-0 flex-col bg-[#fffdf7]" data-testid="shitsumon-chat">
+          <header className="flex items-center gap-2 border-b-2 border-[#efe2c6] bg-[#fff9ec] px-4 py-2">
+            <span className="font-extrabold">
+              @ <RubyText text={to} />
+            </span>
+            <span className="h-2.5 w-2.5 rounded-full bg-[#1f9b6c]" aria-hidden />
+            <span className="text-cocoa text-sm font-bold">
+              <RubyText text={t("shitsumon.online")} />
+            </span>
+            <span className="text-cocoa ml-auto text-sm font-bold">
+              NMChat · <RubyText text={t("shitsumon.dm")} />
+            </span>
+          </header>
+          <div
+            ref={box}
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-3 pb-3"
+          >
+            <Msg who={task.to} name={to} time="09:30">
+              {task.intro.map((l, i) => (
+                <ChatLine key={i} text={l} />
+              ))}
+            </Msg>
+            {phase === "passed" && (
+              <Msg who="me" name={nickname} time={task.time} testId="shitsumon-sent">
+                {fields.map((f) =>
+                  (texts[f.id] ?? "").trim() ? (
+                    <ChatLine key={f.id} text={(texts[f.id] ?? "").trim()} />
+                  ) : null,
+                )}
+              </Msg>
+            )}
+            {phase === "passed" && !replyShown && (
+              <p className="text-cocoa mb-2 text-sm font-bold" data-testid="shitsumon-typing">
+                <RubyText text={t("shitsumon.typing", { who: to })} />
+              </p>
+            )}
+            {replyShown && (
+              <Msg who={task.to} name={to} time={task.time} testId="shitsumon-reply">
+                {task.reply.map((l, i) => (
+                  <ChatLine key={i} text={l} />
+                ))}
+              </Msg>
+            )}
+          </div>
+          {phase !== "passed" && (
+            <div
+              className="max-h-[62%] shrink-0 overflow-y-auto border-t-2 border-[#efe2c6] bg-white px-3 py-2"
+              data-testid="shitsumon-compose"
+            >
+              {fields.map((f) => {
+                const status = shown ? result?.items[f.id]?.status : undefined;
+                return (
+                  <div
+                    key={f.id}
+                    className="flex items-start gap-2 border-b border-dashed border-[#e6d4b3] py-1"
+                  >
+                    <span className="w-[6.5rem] shrink-0 pt-1.5 text-sm font-extrabold text-[#235d6e]">
+                      <GlossText text={f.label} />
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <input
+                        className="input w-full !bg-white !py-1"
+                        maxLength={SHITSUMON_FIELD_MAX}
+                        value={texts[f.id] ?? ""}
+                        onChange={(e) => edit(f.id, e.target.value)}
+                        data-testid={`shitsumon-input-${f.id}`}
+                      />
+                      <span className="text-sm leading-[1.9] font-bold text-[#57606a]">
+                        <RubyText text={t("mail.frame")} />
+                        {"："}
+                        <RubyText text={f.frame} />
+                      </span>
+                    </span>
+                    <span
+                      className={`w-8 shrink-0 pt-1 text-center font-extrabold ${status ? MARK_COLOR[status] : ""}`}
+                      data-testid={`shitsumon-item-${f.id}`}
+                      data-status={status ?? ""}
+                    >
+                      {status && <span className="text-2xl">{MARK[status]}</span>}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </div>
+      <footer className="flex min-h-[4.5rem] items-center justify-end gap-3 border-t-2 border-[#d0d7de] bg-[#f6f8fa] px-4 py-1.5">
+        <div className="min-w-0 flex-1">
+          {busy && (
+            <p className="font-extrabold">
+              <RubyText text={t("mail.checking")} />
+            </p>
+          )}
+          {shown && result && (
+            <div className="flex flex-col">
+              <p className="font-extrabold">
+                <span
+                  className={`text-lg ${result.passed ? "text-[#1f7a4d]" : "text-[#b03a2e]"}`}
+                  data-testid="shitsumon-verdict"
+                  data-ok={String(result.passed)}
+                >
+                  <RubyText text={result.passed ? t("shitsumon.pass") : t("shitsumon.fail")} />
+                </span>{" "}
+                <span
+                  className="text-sm font-bold text-[#57606a]"
+                  data-testid="shitsumon-source"
+                  data-source={result.source}
+                >
+                  <RubyText text={result.source === "ai" ? t("wrap.byAi") : t("wrap.byRule")} />
+                </span>
+              </p>
+              {fixText && (
+                <p className="font-extrabold" data-testid="shitsumon-fix">
+                  <RubyText text={t("mail.fixLabel")} />
+                  {"："}
+                  <GlossText text={fixText} />
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+        {phase === "passed" ? (
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={!replyShown}
+            onClick={onDone}
+            data-testid="shitsumon-next"
+          >
+            <RubyText text={t("hud.next")} />
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={!canCheck}
+            onClick={() => void check()}
+            data-testid="shitsumon-send"
+          >
+            <span aria-hidden>📨</span> <RubyText text={t("shitsumon.send")} />
+          </button>
+        )}
+      </footer>
+    </div>
   );
 }

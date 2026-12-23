@@ -99,7 +99,8 @@ export async function fillJikoPrepFree(page: Page, o: { shots?: string } = {}): 
   await expect(page.locator("[data-testid^=jiko-a-card-]")).toHaveCount(0);
   await page.getByTestId("jiko-hint-btn").click();
   await expect(page.getByTestId("jiko-hint")).toBeVisible();
-  await expect(page.getByTestId("jiko-hint-form")).toContainText(/食た?べ物/); // ふりがなは「食」「物」に 分けて 付く
+  // ふりがなの 文字が 間に 入る（食た べ物もの）
+  await expect(page.getByTestId("jiko-hint-form")).toContainText(/食(た)?べ物/);
   await box.fill("日本の 食べ物では、");
   await page.getByTestId("jiko-a-card-takoyaki").click();
   await expect(box).toHaveValue("日本の 食べ物では、たこ焼き");

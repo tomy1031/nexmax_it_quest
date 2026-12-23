@@ -52,7 +52,7 @@ const quest = (page: Page, fn: string, arg?: string) =>
 /** 声の 会話の 代わり（1回目は 足りない 言い方 → 2回目で 合格）。 */
 const FAKE: Record<string, { answers: string[]; reply: string }> = {
   "morning-thanks": {
-    answers: ["ありがとう", "昨日は ありがとう ございました"],
+    answers: ["ありがとう", "この前は ありがとう ございました"],
     reply: "いいえ。今日も いっしょに がんばりましょう。",
   },
   "toritsugi-nanori": {
@@ -82,7 +82,7 @@ const FAKE: Record<string, { answers: string[]; reply: string }> = {
 
 /** 書いて 伝える（キーが 無い 人）。1回目は 足りない → 2回目で 伝わる。 */
 const WRITE: Record<string, [string, string]> = {
-  "morning-thanks": ["ありがとう。", "昨日は ありがとう ございました。"],
+  "morning-thanks": ["ありがとう。", "この前は ありがとう ございました。"],
   "toritsugi-nanori": [
     "もしもし、ソクです。",
     "お電話 ありがとう ございます。ネクストメイクの ソクです。",
@@ -336,7 +336,7 @@ test("電話の 取り次ぎを 最初から 最後まで 通す（声あり）"
   await setup(page, true);
   const r = await runStage(page, true);
   expect(r.panels).toEqual(PANELS);
-  expect(r.tips).toEqual(["yokujitsu-orei", "toritsugi-seki"]);
+  expect(r.tips).toEqual(["toritsugi-seki"]);
   expect(r.waits).toEqual(WAITS);
   expect(r.verdicts.filter((v) => !v.ok)).toHaveLength(3);
   for (const mark of ["phone", "hold", "empty-seat", "back", "hendy-call"])

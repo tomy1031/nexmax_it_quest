@@ -2,11 +2,12 @@ import { useState } from "react";
 import researchJson from "@content/research.json";
 import type { ResearchSite } from "@/content/schema";
 import { logAnswer } from "@/lib/answers";
+import { withClient } from "@/lib/clients";
 import { playSfx } from "@/lib/audio";
 import { t } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
 
-const SITES = researchJson.sites as ResearchSite[];
+const SITES = withClient(researchJson.sites as ResearchSite[]);
 
 /** その id の サイトが あるか（食べ物ずかんの「調べる」を 出すか どうか）。 */
 export const hasResearchSite = (id: string) => SITES.some((s) => s.id === id);

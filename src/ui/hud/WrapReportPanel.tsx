@@ -5,7 +5,8 @@ import { judgeWrapReport } from "@/lib/ai/decisions";
 import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { useGame, useSettings } from "@/lib/store";
-import { t } from "@/lib/t";
+import { t, type UiKey } from "@/lib/t";
+import { TALK_STUCK_AFTER } from "@/lib/talk-feedback";
 import {
   judgeWrapOne,
   WRAP_ITEM_IDS,
@@ -19,6 +20,7 @@ import { usePlay } from "@/stages/play-store";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 import { Avatar } from "@/ui/hud/NMChat";
+import { StuckModel } from "@/ui/hud/StuckModel";
 
 const REPORTS = (reportsJson as unknown as { reports: WrapReportData[] }).reports;
 
@@ -52,6 +54,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
   const [phase, setPhase] = useState<Phase>("write");
   const [result, setResult] = useState<WrapJudgeResult | null>(null);
   const [sent, setSent] = useState<{ mode: Mode; lines: string[] } | null>(null);
+  const [fails, setFails] = useState(0);
 
   // 不合格の 文が 見える 所まで スクロールする
   const verdictRef = useRef<HTMLDivElement>(null);
@@ -94,6 +97,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
     if (ok) pass("one", [oneText.trim()]);
     else {
       setPhase("checked");
+      setFails((n) => n + 1);
       playSfx("ng");
     }
   };
@@ -121,6 +125,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
       );
     else {
       setPhase("checked");
+      setFails((n) => n + 1);
       playSfx("ng");
     }
   };
@@ -139,14 +144,14 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
 
   return (
     <div
-      className="glass-rainbow pop text-ink flex h-[min(84vh,700px)] w-full max-w-2xl flex-col overflow-hidden rounded-[30px]"
+      className="glass-rainbow pop text-ink flex h-[min(84vh,var(--panel-h),700px)] w-full max-w-2xl flex-col overflow-hidden rounded-[30px]"
       data-testid="wrap-report"
     >
       <header className="flex items-center gap-3 bg-gradient-to-r from-[#22859c] via-[#1f758e] to-[#235d6e] px-4 py-3 text-white shadow-sm">
         <Avatar who={report.who} />
         <span className="flex flex-col">
           <span className="text-lg font-extrabold">
-            <RubyText text={t("speaker.hendy")} />
+            <RubyText text={t(`speaker.${report.who}` as UiKey)} />
           </span>
           <span className="font-bold">
             <RubyText text={report.title} />
@@ -203,7 +208,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
                 <RubyText text={t("wrap.one")} />
               </span>
               <span className="font-bold">
-                <RubyText text={t("wrap.oneSub")} />
+                <RubyText text={report.oneSub ?? t("wrap.oneSub")} />
               </span>
             </button>
             <button
@@ -216,7 +221,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
                 <RubyText text={t("wrap.three")} />
               </span>
               <span className="font-bold">
-                <RubyText text={t("wrap.threeSub")} />
+                <RubyText text={report.threeSub ?? t("wrap.threeSub")} />
               </span>
             </button>
           </div>
@@ -320,6 +325,9 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
               <RubyText text={mode === "one" && report.one ? report.one.miss : t("wrap.fail")} />
             </p>
             {mode === "three" && result && <SourceNote source={result.source} />}
+            {report.model && fails >= TALK_STUCK_AFTER && (
+              <StuckModel lines={report.model} onSkip={onDone} testid="wrap" />
+            )}
           </div>
         )}
 

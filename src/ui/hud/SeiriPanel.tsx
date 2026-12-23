@@ -347,8 +347,22 @@ function Reason({ done, onPass }: { done: boolean; onPass: () => void }) {
   const [card, setCard] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [ng, setNg] = useState(false);
+  // 3回 続けて 合格できない と、見本と「つぎへ」が 出る
+  const [fails, setFails] = useState(0);
+  const model = card ? SEIRI.board.reason.model?.[card] : undefined;
+  const skip = () => {
+    logAnswer({
+      kind: "write",
+      itemId: "seiri:reason",
+      label: `${SEIRI.board.reason.ask} (${t("seiri.skip")})`,
+      answer: "(model)",
+      result: "ng",
+    });
+    setNg(false);
+    onPass();
+  };
   const send = () => {
-    const ok = judgeReason(text);
+    const ok = judgeReason(text, card);
     const c = musts.find((x) => x.id === card);
     logAnswer({
       kind: "write",
@@ -364,6 +378,7 @@ function Reason({ done, onPass }: { done: boolean; onPass: () => void }) {
     } else {
       playSfx("ng");
       setNg(true);
+      setFails((n) => n + 1);
     }
   };
   return (
@@ -418,6 +433,27 @@ function Reason({ done, onPass }: { done: boolean; onPass: () => void }) {
         >
           <RubyText text={t("seiri.reasonNg")} /> <GlossText text={SEIRI.board.reason.fix} />
         </p>
+      )}
+      {ng && fails >= 3 && model && (
+        <div
+          className="flex flex-col gap-1 rounded-xl bg-white/80 px-3 py-1.5"
+          data-testid="seiri-reason-model"
+        >
+          <p className="text-sm font-extrabold text-[#8a5a00]">
+            <RubyText text={t("seiri.modelHead")} />
+          </p>
+          <p className="text-lg font-bold">
+            <RubyText text={model} />
+          </p>
+          <button
+            type="button"
+            className="btn btn-sub min-h-9 self-start px-3 py-1 text-sm"
+            onClick={skip}
+            data-testid="seiri-reason-skip"
+          >
+            <RubyText text={t("seiri.skip")} /> ▶
+          </button>
+        </div>
       )}
       {done && (
         <p

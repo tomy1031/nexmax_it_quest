@@ -45,7 +45,9 @@ describe("先輩の 質問が 毎回 変わる（pickTalk）", () => {
     expect(asks[0]!.ask).toBe("日本の 料理は、何が 好きですか。");
     expect(asks[1]!.ask).toBe("休みは 何を しますか。");
     expect(repeatOk("サッカーを します", asks[1]!.check!, 1)).toBe(true);
-    expect(repeatOk("サッカーを します", asks[0]!.check!, 1)).toBe(false);
+    // 好きな 料理・休み・行きたい 所は、どれも 短い 答え（〜です・〜ます）を 通す（判定は src/lib/town-replies.ts の openAnswer）
+    expect(repeatOk("からあげです", asks[0]!.check!, 1)).toBe(true);
+    expect(repeatOk("ありがとう", asks[0]!.check!, 1)).toBe(false);
     expect(asks[2]!.ask).toBe("日本で どこに 行きたいですか。");
     expect(repeatOk("京都に 行きたいです", asks[2]!.check!, 1)).toBe(true);
   });

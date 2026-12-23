@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { HintLadder, SceneId, SpeakerId, PanelId } from "@/content/schema";
-import type { CasualStyle } from "@/lib/store";
+import type { Wear } from "@/lib/outfit";
+import type { Expression } from "@/three/chibi";
 
 /**
  * いま遊んでいるステージの画面の状態（保存しない）。runner が書き、画面の部品と 3D の場面が読む。
@@ -38,6 +39,8 @@ export interface Todo {
 
 export interface PlayState {
   stageId: string;
+  /** いまの ステージの 日（台本の day。MM-DD）。季節と カレンダーが 使う（src/lib/season.ts）。無ければ null。 */
+  stageDay: string | null;
   sectionId: string;
   chapter: number;
   scene: SceneId | null;
@@ -105,14 +108,17 @@ export interface PlayState {
    */
   lock: { stageId: string; sectionId: string; sectionIds: string[] } | null;
   /**
-   * 台本の wear の style。casual の 服の 形を この ステージの 間だけ かえる（保存しない）。
-   * 例: SES の 現場は ビジネスカジュアル（jacket）。null なら 学生の 設定の まま。
+   * 台本の wear。この ステージの 間だけ 着る 服（保存した アバターは 変えない。src/stages/wear.ts）。
+   * null なら 学生が 選んだ 服の まま。
    */
-  casualStyle: CasualStyle | null;
+  wear: Wear | null;
+  /** 台本の face。自分の 表情（null なら セリフの 文から 決める。src/three/my-face.ts）。 */
+  face: { expr: Expression } | null;
 }
 
 export const initialPlay: PlayState = {
   stageId: "",
+  stageDay: null,
   sectionId: "",
   chapter: 1,
   scene: null,
@@ -147,7 +153,8 @@ export const initialPlay: PlayState = {
   wordCard: null,
   why: null,
   lock: null,
-  casualStyle: null,
+  wear: null,
+  face: null,
 };
 
 export const usePlay = create<PlayState>(() => initialPlay);
@@ -246,6 +253,8 @@ export const LIVE_3D_PANELS: ReadonlySet<PanelId> = new Set<PanelId>([
   "skillsheet",
   "jiko-listen",
   "seiri",
+  "furikaeri",
+  "ido-happyo",
 ]);
 
 /**
@@ -255,7 +264,18 @@ export const LIVE_3D_PANELS: ReadonlySet<PanelId> = new Set<PanelId>([
  * 「読んで います…」の まま 進まない・文字の 入力が もたつく（2026-12-15）。
  */
 export function panelFreezes3D(panel: PlayState["panel"]): boolean {
+  // 社内コンペの 発表の 紙（junbi）だけは 画面 いっぱいの 作業（発表・質問は スクリーンの スライドを 見ながら 話す）
+  if (panel?.id === "ido-happyo" && panel.mode === "junbi") return true;
   return !!panel && !LIVE_3D_PANELS.has(panel.id);
+}
+
+/**
+ * うしろの 3D を 止めて よい 画面が 出て いるか。
+ * パネルの ほかに、場面の 始めの「この 場面の ことば」と 終わりの ことば チェックも 画面を おおうので 止める
+ * （止めないと、遅い PC では カードを 押しても 1分 近く 進まない ことが あった。2026-12-22）。
+ */
+export function freezes3D(s: Pick<PlayState, "panel" | "wordPreview" | "wordCheck">): boolean {
+  return s.wordPreview !== null || s.wordCheck !== null || panelFreezes3D(s.panel);
 }
 
 /** パネルが 画面を ふさいで いるか（3D の 目当ての ヒントを 出さない）。 */

@@ -165,18 +165,6 @@
         },
         {
           "t": "say",
-          "who": "nexmax",
-          "text": "休む 理由は、本当の ことを 伝えます。",
-          "pose": "guide"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "病気の 名前まで 書かなくても いいです。",
-          "pose": "guide"
-        },
-        {
-          "t": "say",
           "who": "me",
           "text": "でも、家に 薬が ありません。"
         },
@@ -193,7 +181,7 @@
         },
         {
           "t": "wear",
-          "outfit": "casual"
+          "outfit": "office"
         },
         {
           "t": "objective",
@@ -220,7 +208,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "casual"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -258,7 +246,7 @@
         {
           "t": "say",
           "who": "nexmax",
-          "text": "どこが どう なのか、声で 言いましょう。",
+          "text": "どこが 痛いですか。声で 言いましょう。",
           "pose": "guide"
         },
         {
@@ -324,7 +312,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "casual"
+          "outfit": "office"
         },
         {
           "t": "fx",
@@ -355,7 +343,7 @@
                 {
                   "t": "verdict",
                   "ok": false,
-                  "text": "不正解。「1日 3回」と 書いて あります。"
+                  "text": "不正解。箱の「1日」の 所を 読みましょう。"
                 },
                 {
                   "t": "say",
@@ -397,7 +385,7 @@
                 {
                   "t": "verdict",
                   "ok": false,
-                  "text": "不正解。「食後」は、ご飯の あとです。"
+                  "text": "不正解。「食後」の 字を 1つずつ 読みましょう。"
                 },
                 {
                   "t": "say",
@@ -413,7 +401,7 @@
                 {
                   "t": "verdict",
                   "ok": false,
-                  "text": "不正解。「食後」は、ご飯の あとです。"
+                  "text": "不正解。「食後」の 字を 1つずつ 読みましょう。"
                 },
                 {
                   "t": "say",

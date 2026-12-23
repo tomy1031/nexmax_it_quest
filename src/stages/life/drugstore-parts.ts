@@ -372,10 +372,7 @@ export function roomGeometry(): THREE.BufferGeometry {
       if ((x + z) % 2 === 0)
         parts.push(box(1, 0.004, 1, "#f8faf6", { pos: [-4.5 + x, 0.002, -3.5 + z] }));
   // 天井から 下げる 札の 金具（板の 字は 場面の CanvasPanel）
-  for (const [x, z, w] of [
-    [-2.6, -3.3, 1.2],
-    [2.6, -2.95, 1.5],
-  ] as const) {
+  for (const [x, z, w] of [[2.6, -2.95, 1.5]] as const) {
     parts.push(
       cyl(0.006, 0.5, STEEL, { pos: [x - w / 2 + 0.1, 2.75, z] }),
       cyl(0.006, 0.5, STEEL, { pos: [x + w / 2 - 0.1, 2.75, z] }),

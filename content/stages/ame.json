@@ -50,7 +50,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -160,7 +160,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -204,7 +204,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -394,6 +394,19 @@
           "text": "おくれそうなら、すぐ 連絡する。何分 おくれるか、まだ 分からない ときは、分かったら また 連絡する。"
         },
         {
+          "t": "sfx",
+          "id": "arrival-m"
+        },
+        {
+          "t": "pause",
+          "ms": 2400
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "お待たせ しました。まもなく、電車が 参ります。"
+        },
+        {
           "t": "objective",
           "text": "なんば・梅田 方面の 電車に 乗ろう",
           "arrow": false,
@@ -441,7 +454,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -456,7 +469,7 @@
         {
           "t": "say",
           "who": "nexmax",
-          "text": "電車が おくれた ことは、会社に 見せられます。",
+          "text": "電車が おくれた 日は、証明書を 会社に 見せます。",
           "pose": "guide"
         },
         {
@@ -537,14 +550,14 @@
         {
           "t": "say",
           "who": "nexmax",
-          "text": "おくれた 時間は、10分 ずつで 書きます。",
+          "text": "15分 おくれても、証明書には「20分」と 書きます。",
           "pose": "guide"
         },
         {
           "t": "memo-add",
           "id": "chien",
           "title": "遅延証明書",
-          "text": "電車が おくれた とき、大阪メトロの ホームページで 見られる。会社に 見せる。"
+          "text": "電車が おくれた とき、大阪メトロの ホームページで 見られる。会社に 見せる。時間は 10分 ずつで、15分 おくれたら「20分」と 書いて ある。"
         },
         {
           "t": "unfocus"
@@ -585,7 +598,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",

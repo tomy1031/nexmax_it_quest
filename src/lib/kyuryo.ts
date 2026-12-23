@@ -94,7 +94,14 @@ export function yosanMiss(text: string): YosanMiss | null {
       .split("／")
       .map((w) => w.trim())
       .filter(Boolean);
-  if (!words("kyuryo.check.what").some((w) => s.includes(w))) return "what";
+  // 決まった 使い道の 言葉でなくても、「（言葉）に／を／は ＋ 金額」の 形なら 使い道を 書いて いる
+  const named =
+    /([^\d\s、。]{1,12}?)(?:に|を|は|へ)[^\d]{0,3}[\d一二三四五六七八九十百千万]+(?:円|万)/.exec(s);
+  const notUse = /^(?:今月|今|わたし|私|ぼく|僕|これ|それ|予算|全部|ぜんぶ|合計|ごうけい)$/;
+  const hasWhat =
+    words("kyuryo.check.what").some((w) => s.includes(w)) ||
+    (named !== null && !notUse.test(named[1]!));
+  if (!hasWhat) return "what";
   if (!/[\d一二三四五六七八九十百千万]+(円|万)/.test(s)) return "money";
   const body = s.replace(/[。．.!！]+$/, "");
   if (!words("kyuryo.check.end").some((w) => body.endsWith(w))) return "end";

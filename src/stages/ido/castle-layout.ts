@@ -178,7 +178,8 @@ export const SPOTS: readonly IdoSpotLayout[] = [
   },
   {
     id: "tenshu",
-    marker: [0, 15.5, TENSHU_Z],
+    // いちばん 上の 階の 前（入口の 広場からも、門の 上に 見える）
+    marker: [0, 12.6, TENSHU_Z + 3.6],
     approach: [2.2, -16.4],
     board: [-2.9, 1.3, TENSHU_FRONT + 0.1],
     boardYaw: 0,

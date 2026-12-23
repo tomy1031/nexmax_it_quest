@@ -7,12 +7,16 @@ import { logAnswer, logInput } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import {
   addCustom,
+  addGenba,
   availableKeiken,
   canAddCustom,
   CUSTOM_KIND,
+  genbaLines,
+  genbaNote,
   keikenOk,
   keikenTexts,
   SKILLSHEET,
+  sheetForReading,
   skillCount,
   skillMapOf,
   skillRows,
@@ -21,12 +25,15 @@ import {
   toggleKeiken,
   toggleSkill,
   useSkillSheet,
+  type GenbaLine,
   type PrMode,
   type SkillSheet,
 } from "@/lib/skillsheet";
 import { useGame, useSettings } from "@/lib/store";
+import { TALK_STUCK_AFTER } from "@/lib/talk-feedback";
 import { t } from "@/lib/t";
 import { HEAD } from "@/three/chibi";
+import { useWornAvatar } from "@/stages/wear";
 import { Chibi } from "@/three/Chibi";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
@@ -64,7 +71,8 @@ const EXAMPLE = exampleSheet();
  * 見本（奥田さん）の ときは 出さない。動かないので、描くのは 変わった ときだけ（frameloop demand）。
  */
 function AvatarFace({ size = 96 }: { size?: number }) {
-  const avatar = useGame((s) => s.avatar);
+  // いま 着て いる 服で 写す（まだ 服を 選んで いない 人が 寝巻きで 写らない）
+  const avatar = useWornAvatar();
   const k = avatar.height / 168;
   const y = (HEAD.y + 0.02) * k * 1.2;
   return (
@@ -83,7 +91,11 @@ function AvatarFace({ size = 96 }: { size?: number }) {
         <hemisphereLight args={["#fffdf7", "#ffe4d4", 1.7]} />
         <directionalLight position={[1.5, 3, 3]} intensity={1.3} />
         <Suspense fallback={null}>
-          <Chibi config={{ ...avatar, bag: false, bagStyle: "none" }} motion="idle" />
+          <Chibi
+            config={{ ...avatar, bag: false, bagStyle: "none" }}
+            motion="idle"
+            shadow={false}
+          />
         </Suspense>
       </Canvas>
     </div>
@@ -102,6 +114,8 @@ export function SkillSheetPaper({
   compact = false,
   stamp = false,
   keikenLines,
+  genba = [],
+  fresh,
 }: {
   sheet: SkillSheet;
   owner: string;
@@ -111,6 +125,10 @@ export function SkillSheetPaper({
   stamp?: boolean;
   /** 経験の 文（見本は データの 文、自分は カードの 文）。 */
   keikenLines: string[];
+  /** 現場の 仕事の 行（帰社日に 増える。経験の 欄の 下に 出す。docs/design/19_案件の構成.md §14）。 */
+  genba?: GenbaLine[];
+  /** 今 増えた 行の id（黄色の 地と「NEW」の 札で 光る）。 */
+  fresh?: string;
 }) {
   const photo = usePhotoUrl();
   const rows = skillRows(sheet);
@@ -206,6 +224,33 @@ export function SkillSheetPaper({
             <RubyText text={l} />
           </p>
         ))}
+        {genba.map((g) => (
+          <div
+            key={g.id}
+            className={`${text} rounded-lg font-bold ${g.id === fresh ? "-mx-1 bg-[#fff3c4] px-1 shadow-[0_0_0_3px_rgba(245,170,30,0.55)]" : ""}`}
+            data-testid={`sheet-genba-${g.id}`}
+            data-fresh={g.id === fresh ? "1" : undefined}
+          >
+            <p className="flex items-baseline gap-1.5">
+              {g.id === fresh && (
+                <span className="shrink-0 rounded-full bg-[#d23b3b] px-2 text-xs leading-[1.8] font-black text-white">
+                  {SKILLSHEET.genba.badge}
+                </span>
+              )}
+              <span aria-hidden className="shrink-0">
+                {g.icon}
+              </span>
+              <span className="min-w-0">
+                <RubyText text={g.text} />
+              </span>
+            </p>
+            {g.note && (
+              <p className="text-cocoa pl-6" data-testid={`sheet-genba-note-${g.id}`}>
+                <RubyText text={`「${g.note}」`} />
+              </p>
+            )}
+          </div>
+        ))}
       </section>
       <section
         className={`${box} ${cls("tokui")}`}
@@ -241,12 +286,18 @@ export function SkillSheetPaper({
 export function SkillSheetPanel({ mode, onDone }: { mode?: string; onDone: () => void }) {
   return (
     <div
-      className="pointer-events-auto fixed inset-0 z-20 flex items-center justify-center bg-[#3b2c23]/45 p-1 sm:p-3"
+      className="pointer-events-auto fixed inset-0 z-20 flex items-center justify-center bg-[#3b2c23]/45 px-1 pt-[var(--hud-bar)] pb-1 sm:px-3 sm:pb-3"
       data-testid="skillsheet"
-      data-mode={mode === "write" ? "write" : "example"}
+      data-mode={mode === "write" ? "write" : mode?.startsWith("genba:") ? "genba" : "example"}
     >
       <div className="pop flex h-full max-h-[100%] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#d9cbb3] bg-[#f7f1e4] shadow-2xl">
-        {mode === "write" ? <WriteSheet onDone={onDone} /> : <ExampleSheet onDone={onDone} />}
+        {mode === "write" ? (
+          <WriteSheet onDone={onDone} />
+        ) : mode?.startsWith("genba:") ? (
+          <GenbaSheet id={mode.slice("genba:".length)} onDone={onDone} />
+        ) : (
+          <ExampleSheet onDone={onDone} />
+        )}
       </div>
     </div>
   );
@@ -373,6 +424,8 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
   const [step, setStep] = useState(0);
   const [verdict, setVerdict] = useState<Verdict>(null);
   const [checking, setChecking] = useState(false);
+  /** 今の 欄で ✕に なった 回数（3回で お手本と「つぎへ 進む」。会話と 同じ 形）。 */
+  const [fails, setFails] = useState(0);
   // 書いた 文が 合格した 欄（書き直したら もう一度 たしかめる）
   const [passed, setPassed] = useState<Record<string, boolean>>(() =>
     saved.done ? { tokui: true, pr: true } : ({} as Record<string, boolean>),
@@ -421,6 +474,7 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
         ...(res.source === "ai" ? { judge: "ai" as const } : {}),
       });
     if (res.ok && id) setPassed((p) => ({ ...p, [id]: true }));
+    if (!res.ok) setFails((n) => n + 1);
     playSfx(res.ok ? "ok" : "ng");
   };
 
@@ -437,6 +491,7 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
     }
     playSfx("click");
     setVerdict(null);
+    setFails(0);
     setStep(to);
   };
 
@@ -454,6 +509,7 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
       compact={step < 4}
       light={step < 4 ? (id ?? null) : null}
       keikenLines={keikenTexts(sheet)}
+      genba={genbaLines(sheet)}
     />
   );
 
@@ -536,6 +592,29 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
                 />
               </p>
             )}
+            {(id === "tokui" || id === "pr") && !canNext && fails >= TALK_STUCK_AFTER && (
+              <div
+                className="flex flex-col gap-2 rounded-2xl border-2 border-[#e0a25a] bg-[#fff4e0] p-3.5"
+                data-testid="sheet-stuck"
+              >
+                <p className="text-lg font-bold">
+                  <RubyText
+                    text={`${t("talk.stuck.model")} ${id === "tokui" ? SKILLSHEET.defaults.tokui : SKILLSHEET.defaults.pr[0]!}`}
+                  />
+                </p>
+                <button
+                  type="button"
+                  className="btn btn-ghost self-start"
+                  onClick={() => {
+                    setPassed((p) => ({ ...p, [id]: true }));
+                    go(step + 1);
+                  }}
+                  data-testid="sheet-stuck-skip"
+                >
+                  <RubyText text={t("talk.stuck.skip")} /> ▶
+                </button>
+              </div>
+            )}
           </section>
           <aside className="flex flex-col gap-1">
             <p className="text-cocoa text-sm font-extrabold">
@@ -607,6 +686,86 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
   );
 }
 
+/**
+ * 帰社日: 自分の スキルシートの「経験」に 現場の 仕事が 1行 増える（docs/design/19_案件の構成.md §14）。
+ * 増えた 行は 光る。下で 自分の 一言を 足せる（書かなくても 進める。書いた 一言は 先生の 画面にも 送る）。
+ * 書きおわって いない 人（途中の 場面から 始めた 人）は、仮の 中身の 紙に 行が 増える。
+ */
+function GenbaSheet({ id, onDone }: { id: string; onDone: () => void }) {
+  const saved = useSkillSheet((s) => s.sheet);
+  const save = useSkillSheet((s) => s.save);
+  const nickname = useGame((s) => s.profile.nickname);
+  const data = SKILLSHEET.genba;
+  const before = genbaLines(saved).find((g) => g.id === id)?.note ?? "";
+  const [note, setNote] = useState(before);
+  const base = sheetForReading(saved);
+  const shown = addGenba(base, id, note);
+  const owner = t("sheet.mineOwner", { name: nickname || t("talk.you") });
+
+  const submit = () => {
+    const clean = genbaNote(note, data.maxLength);
+    // 保存は 自分の シートに 足す（仮の 中身を 自分の 物に しない）
+    save(addGenba(saved, id, clean));
+    if (clean)
+      logInput({
+        kind: "write",
+        itemId: `sheet:genba-note:${id}`,
+        label: `${t("sheet.title")}：${data.lines.find((l) => l.id === id)?.text ?? id}`,
+        answer: clean,
+      });
+    playSfx("ok");
+    onDone();
+  };
+
+  return (
+    <>
+      <Header title={t("sheet.genbaTitle")} />
+      <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto p-3 sm:p-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="flex flex-col gap-2" data-testid="sheet-genba-paper">
+          <p className="rounded-2xl bg-[#1f7a4d] px-4 pt-3 pb-2 text-lg font-extrabold text-white">
+            <RubyText text={data.lead} />
+          </p>
+          <SkillSheetPaper
+            sheet={shown}
+            owner={owner}
+            face
+            compact
+            light="keiken"
+            keikenLines={keikenTexts(shown)}
+            genba={genbaLines(shown)}
+            fresh={id}
+          />
+        </div>
+        <section className="flex flex-col gap-3" data-testid="sheet-genba-write">
+          <Lead text={data.noteLead} />
+          <Frames frames={data.frames} roomy />
+          <input
+            className="input text-lg"
+            value={note}
+            maxLength={data.maxLength}
+            placeholder={data.placeholder}
+            onChange={(e) => setNote(e.target.value)}
+            data-testid="sheet-genba-input"
+          />
+          <p className="text-cocoa text-sm font-bold">
+            {[...note].length} / {data.maxLength}
+          </p>
+        </section>
+      </div>
+      <footer className="flex flex-wrap items-center gap-3 border-t-2 border-[#efe2c6] bg-[#fff9ec] p-3">
+        <button
+          type="button"
+          className="btn btn-primary ml-auto min-h-12 px-8 text-lg"
+          onClick={submit}
+          data-testid="sheet-genba-done"
+        >
+          <RubyText text={t("sheet.next")} /> ▶
+        </button>
+      </footer>
+    </>
+  );
+}
+
 function Lead({ text }: { text: string }) {
   return (
     <p className="cream-box rounded-2xl px-4 py-2 text-lg font-extrabold">
@@ -615,16 +774,19 @@ function Lead({ text }: { text: string }) {
   );
 }
 
-function Frames({ frames }: { frames: string[] }) {
+/** roomy: ふりがなの 上に 少し 余白を 足す（帰社日の 画面。ほかの 画面は 今の まま）。 */
+function Frames({ frames, roomy = false }: { frames: string[]; roomy?: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-2" data-testid="sheet-frames">
-      <span className="rounded-full bg-[#5c463a] px-3 py-0.5 text-sm font-extrabold text-white">
+      <span
+        className={`rounded-full bg-[#5c463a] px-3 text-sm font-extrabold text-white ${roomy ? "pt-2 pb-0.5" : "py-0.5"}`}
+      >
         <RubyText text={t("sheet.frame")} />
       </span>
       {frames.map((f) => (
         <span
           key={f}
-          className="rounded-xl border-2 border-dashed border-[#c9a36a] bg-[#fff9e8] px-3 py-1 text-lg font-bold"
+          className={`rounded-xl border-2 border-dashed border-[#c9a36a] bg-[#fff9e8] px-3 text-lg font-bold ${roomy ? "pt-2.5 pb-1" : "py-1"}`}
         >
           <RubyText text={f} />
         </span>

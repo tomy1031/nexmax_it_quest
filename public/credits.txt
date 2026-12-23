@@ -1,4 +1,4 @@
-# 3D モデルのクレジット
+# 3D モデルと音のクレジット
 
 `npm run assets:fetch` が `assets.json` から作る。手で直さない。
 
@@ -125,6 +125,10 @@
 
 - ネクマックス 3D モデル（public/models/nexmax/nexmax.glb）: https://github.com/tomy1031/lab/tree/97c6823/yokohama-roll/nexmax — ネクストメイクのキャラクター。持ち主（tomy さん）の lab リポジトリの「ハマころ！」のモデルを、持ち主の指示（2026-11-22）で使う。
 - アバターの部品（体・服・髪型・かざり）（public/models/avatar/avatar.glb）: tools/blender/build_avatar.py — このリポジトリで作った。ブレンダー（4.2）でスクリプトを動かして書き出す。ほかの作品のモデルは使っていない。
+
+## 音
+
+- OtoLogic（横断歩道の音: 通りゃんせ・カッコー・押しボタン）（public/sound/toryanse.mp3・public/sound/kakko.mp3・public/sound/button-wait.mp3・public/sound/button-press.mp3）: https://otologic.jp — CC BY 4.0。Crosswalk Signal 01・02・03 を、モノラルにして短く切って使っている。
 
 <!-- free-game-3d-assets:start -->
 

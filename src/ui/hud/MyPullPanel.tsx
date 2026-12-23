@@ -13,6 +13,7 @@ import {
 } from "@/lib/my-pulls";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
+import { TALK_STUCK_AFTER } from "@/lib/talk-feedback";
 import { RubyText } from "@/ui/RubyText";
 import { GhBranches, GhComment, GhDiffRow, GhFilesHead, GhTopBar } from "@/ui/hud/GitHubParts";
 import { LINE_MARK } from "@/ui/hud/github-style";
@@ -48,6 +49,8 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
   // reply: 返事
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [results, setResults] = useState<Record<string, ReplyResult>>({});
+  /** 返事が 合格しなかった 回数（3回で お手本と「つぎへ 進む」を 出す。行き止まりに しない）。 */
+  const [fails, setFails] = useState<Record<string, number>>({});
   // 前の step で 書いた 返事（?from= で 途中から 始めた ときは 無い）
   const [sent, setSent] = useState<Record<string, string>>(() =>
     step === "merge" ? { ...saved } : {},
@@ -143,11 +146,18 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
     });
     if (!res.passed) {
       playSfx("ng");
+      setFails((f) => ({ ...f, [id]: (f[id] ?? 0) + 1 }));
       return;
     }
     playSfx("ok");
     saveMyPullReply(id, text);
     setSent((s) => ({ ...s, [id]: text }));
+  };
+  /** お手本の 返事で 先へ 進む（3回 まちがえた あと。答えの 記録は 不合格の まま）。 */
+  const skipReply = (id: string, model: string) => {
+    playSfx("click");
+    saveMyPullReply(id, model);
+    setSent((s) => ({ ...s, [id]: model }));
   };
 
   const lead = complete
@@ -409,6 +419,27 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
                           data-testid={`mypr-reply-input-${c.id}`}
                         />
                         {res && !res.passed && <ReplyMiss result={res} checks={c.checks} />}
+                        {c.model && (fails[c.id] ?? 0) >= TALK_STUCK_AFTER && (
+                          <div
+                            className="flex flex-col gap-2 rounded-xl border-2 border-[#e0a25a] bg-[#fff4e0] p-3"
+                            data-testid={`mypr-stuck-${c.id}`}
+                          >
+                            <p className="text-lg leading-[2] font-extrabold text-[#b45a0c]">
+                              <RubyText text={t("talk.stuck.typed")} />
+                            </p>
+                            <p className="text-lg leading-[2] font-bold">
+                              <RubyText text={`${t("talk.stuck.model")} ${c.model}`} />
+                            </p>
+                            <button
+                              type="button"
+                              className="min-h-11 self-end rounded-xl border-2 border-[#d0d7de] bg-white px-5 text-base font-extrabold hover:bg-[#f6f8fa]"
+                              onClick={() => skipReply(c.id, c.model!)}
+                              data-testid={`mypr-stuck-skip-${c.id}`}
+                            >
+                              <RubyText text={t("talk.stuck.skip")} /> ▶
+                            </button>
+                          </div>
+                        )}
                         <button
                           type="button"
                           className="min-h-11 self-end rounded-xl bg-[#1f883d] px-5 text-base font-extrabold text-white hover:bg-[#1a7f37] disabled:opacity-50"

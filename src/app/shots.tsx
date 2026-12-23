@@ -32,6 +32,7 @@ import { npcLook } from "@/three/Crowd";
 import { WHY_SHOTS } from "@/app/why-shots";
 import { FOOD_SHOTS } from "@/app/food-shots";
 import { SCENE_SHOTS } from "@/app/scene-shots";
+import { AVATAR_SHOTS } from "@/app/avatar-shots";
 import type { AvatarConfig, HairStyle } from "@/lib/store";
 
 const PLACES = placesJson as PlacesFile;
@@ -1388,3 +1389,6 @@ Object.assign(SHOTS, WHY_SHOTS);
 Object.assign(SHOTS, FOOD_SHOTS);
 /** 場面を 好きな 所から 見る（日本の 3D 素材の 置きかえの 確かめ。src/app/scene-shots.tsx）。 */
 Object.assign(SHOTS, SCENE_SHOTS);
+
+// アバターの 見た目の 確かめ（src/app/avatar-shots.tsx）
+Object.assign(SHOTS, AVATAR_SHOTS);

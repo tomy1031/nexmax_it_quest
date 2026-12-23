@@ -28,7 +28,7 @@ type Play = {
 type Horenso = {
   boxes: { id: string; name: string }[];
   cards: { id: string; box: string; sample: string }[];
-  scenes: { id: string; box: string }[];
+  scenes: { id: string; box: string; keys: string[] }[];
 };
 const H = JSON.parse(
   readFileSync(new URL("../content/horenso.json", import.meta.url), "utf8"),
@@ -205,7 +205,8 @@ async function kotoba(page: Page, tag: string) {
       await page.screenshot({ path: `${SHOTS}/horenso-${tag}-kotoba-miss.png` });
     }
     const who = id === "heya" ? "みなさん" : "ヘンディさん、今 いいですか";
-    await text.fill(`${who}。${id}の ${nameOf(right)}です。`);
+    const topic = H.scenes.find((x) => x.id === id)!.keys[0]!;
+    await text.fill(`${who}。${topic}の ${nameOf(right)}です。`);
     await page.getByTestId("horenso-check").click();
     await expect(page.getByTestId("horenso-pass")).toBeVisible();
     if (n === 0) await page.screenshot({ path: `${SHOTS}/horenso-${tag}-kotoba-pass.png` });

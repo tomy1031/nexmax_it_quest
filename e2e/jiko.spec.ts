@@ -186,7 +186,7 @@ test("自己紹介: 準備で 文が できる → 聞く 問題 → 先生の�
     profile_id: ROSTER[1]!.id,
     display_name: "ピア",
     stage_id: "stage1",
-    section_id: "s15-hall",
+    section_id: "s15-jiko",
     try: 1,
     judge: "rule",
     created_at: new Date(Date.now() - 1000).toISOString(),
@@ -270,7 +270,7 @@ test("自己紹介タイム: 先生の 端末で 5つ 聞いて はくしゅ。�
     profile_id: id,
     display_name: name,
     stage_id: "stage1",
-    section_id: "s15-hall",
+    section_id: "s15-jiko",
     kind: "write",
     item_id: item,
     label: "",
@@ -539,7 +539,7 @@ const S_PREP = (now: number) =>
     profile_id: ROSTER[0]!.id,
     display_name: "ソク",
     stage_id: "stage1",
-    section_id: "s15-hall",
+    section_id: "s15-jiko",
     kind: "write",
     item_id: `free:jiko:prep:${q}`,
     label: "",
@@ -563,8 +563,8 @@ test("自己紹介タイムの 声: 声を 最後まで 聞いてから マイ�
       answers: ["ソクです", "ITです", "すしです", "アニメです", "京都です"],
       reply: "いいですね",
       tool: "save_answer",
-      // 本物に 近い 遅れ: 声は 1.5秒 鳴る（turn は その 前に 来る）・関数の すぐ あとに turn・文字は 0.8秒 遅れる
-      slow: { speakMs: 1500, heardLateMs: 800, turnBeforeReply: true },
+      // 本物に 近い 遅れ: 声は 4秒 鳴る（turn は その 前に 来る。短いと 遅い 機械で 確かめる 前に 鳴り終わる）・関数の すぐ あとに turn・文字は 0.8秒 遅れる
+      slow: { speakMs: 4000, heardLateMs: 800, turnBeforeReply: true },
     },
   );
   await page.goto("/admin/jiko");
@@ -628,7 +628,8 @@ test("自己紹介タイムの 声: Gemini が 途中で 切れたら、切れ�
   // 2つ目の 答えの あとで 切れる → 切れた ことが 出て、3つ目の 質問を 先生が 読む 形
   await expect(page.getByTestId("jiko-session-dropped")).toBeVisible({ timeout: 10_000 });
   await expect(page.getByTestId("jiko-session")).toHaveAttribute("data-phase", "manual");
-  await expect(page.getByTestId("jiko-session-question")).toContainText(/食た?べ物/);
+  // ふりがなの 文字が 間に 入る（食た べ物もの）
+  await expect(page.getByTestId("jiko-session-question")).toContainText(/食(た)?べ物/);
   await page.screenshot({ path: `${SHOTS}/jiko-voice-02-dropped.png` });
   for (let i = 0; i < 3; i += 1) await page.getByTestId("jiko-session-next").click();
   await expect(page.getByTestId("jiko-clap")).toBeVisible();

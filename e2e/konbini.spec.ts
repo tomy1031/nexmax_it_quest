@@ -118,11 +118,11 @@ test("1日目の 帰りの コンビニを 最初から 最後まで 通す", as
         expect(panels).toEqual(["talk:konbini-register", "certificate:"]);
         expect(tips).toEqual([
           "konbini",
+          "konbini-ninki",
           "konbini-hot",
           "atatame",
           "rejibukuro",
           "arukitabe",
-          "konbini-ninki",
         ]);
         expect(choices).toBe(2);
         // 選んだ 物（お弁当・550円）と、声で たのんだ フライドチキン（240円）の 合計が セリフに 入った

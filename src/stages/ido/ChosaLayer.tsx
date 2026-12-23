@@ -23,7 +23,14 @@ import { useLayout, type V3 } from "@/three/layout";
  */
 
 const LOOKS = charactersJson.characters as unknown as { id: string; look: AvatarConfig }[];
-const HENDY = { ...DEFAULT_AVATAR, ...LOOKS.find((c) => c.id === "hendy")!.look, bag: false };
+export const HENDY = {
+  ...DEFAULT_AVATAR,
+  ...LOOKS.find((c) => c.id === "hendy")!.look,
+  bag: false,
+};
+
+/** スポットの 名前の 札の 大きさ（入口の 広場から 字が 読める 大きさ）。 */
+const BOARD_SIZE: [number, number] = [2.15, 0.6];
 
 export function ChosaLayer({ hendyAt, talking }: { hendyAt: V3; talking: boolean }) {
   const phase = useChosa((s) => s.phase);
@@ -66,7 +73,7 @@ export function ChosaLayer({ hendyAt, talking }: { hendyAt: V3; talking: boolean
               <Board
                 position={sp.board as V3}
                 rotationY={sp.boardYaw}
-                size={[1.7, 0.46]}
+                size={BOARD_SIZE}
                 text={data.name}
                 bg={no >= 0 ? "#a8432c" : "#2a2523"}
                 fg="#ffffff"
@@ -79,7 +86,7 @@ export function ChosaLayer({ hendyAt, talking }: { hendyAt: V3; talking: boolean
             </Interactable>
             {no >= 0 && (
               <NumberFlag
-                at={[sp.board[0], sp.board[1] + 0.62, sp.board[2]]}
+                at={[sp.board[0], sp.board[1] + 0.7, sp.board[2]]}
                 yaw={sp.boardYaw}
                 no={no + 1}
               />
@@ -143,7 +150,7 @@ function faceRoad(x: number, z: number): number {
 }
 
 /** 置いた 立て札（小さい QR の 札）と、上の「1時間に 約 ○人」。 */
-function PlacedSign({
+export function PlacedSign({
   x,
   z,
   name,
