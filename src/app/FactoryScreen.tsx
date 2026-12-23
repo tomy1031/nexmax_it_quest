@@ -2,6 +2,7 @@ import { OrbitControls } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { Suspense } from "react";
 import { useSearch } from "wouter";
+import { FilmStage } from "@/app/movie/FilmStage";
 import { ShotStage } from "@/app/shots";
 import * as THREE from "three";
 import { DEFAULT_AVATAR } from "@/lib/store";
@@ -23,7 +24,10 @@ import { Lights } from "@/three/helpers";
  * 豆知識の絵を撮るときもここを使う（scripts/shots.mjs）。学生は使わない画面。
  */
 export default function FactoryScreen() {
-  const shot = new URLSearchParams(useSearch()).get("shot");
+  const query = new URLSearchParams(useSearch());
+  const shot = query.get("shot");
+  const film = query.get("film");
+  if (film) return <FilmStage id={film} />;
   if (shot) {
     return (
       <main className="h-full w-full" style={{ background: "transparent" }}>

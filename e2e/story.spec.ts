@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 
 /**
  * オープニングの ストーリー（docs/design/18_オープニングのストーリー.md）。
- * タイトル → ストーリー → 仮の ムービー（とばす）→ 絵 8枚を 1枚ずつ 進める → 今日 する こと → タイトルに もどる。
+ * タイトル → ストーリー → ムービー（とばす）→ 絵 8枚を 1枚ずつ 進める → 今日 する こと → タイトルに もどる。
  * 先生の リモコン（→／←）でも 進む・もどる こと、ムービーを もう一度 流して 最後の「ようこそ」まで 見られる ことも 確かめる。
  */
 
@@ -48,8 +48,29 @@ test("ストーリー: ムービーを とばして 絵 8枚を 進める", asyn
   const screen = page.getByTestId("story-screen");
   await expect(screen).toHaveAttribute("data-page", "movie");
   await expect(page.getByTestId("story-movie")).toBeVisible();
-  await page.waitForTimeout(1200);
-  await page.screenshot({ path: `${SHOTS}/story-01-movie.png` });
+  // 動画が 流れて いて、設定の「音」が 切なので、音を 出す ボタンが ある
+  const video = page.getByTestId("story-movie-video");
+  await expect
+    .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime), { timeout: 20_000 })
+    .toBeGreaterThan(0.3);
+  expect(await video.evaluate((v: HTMLVideoElement) => v.muted)).toBe(true);
+  await page.getByTestId("story-movie-sound").click();
+  await expect(page.getByTestId("story-movie-sound")).toHaveCount(0);
+  expect(await video.evaluate((v: HTMLVideoElement) => v.muted)).toBe(false);
+  // 字幕は 動画の 時間に 合わせて 替わる（ふりがな つき）
+  const caption = page.getByTestId("story-movie-caption");
+  for (const [at, text] of [
+    [37, "ネクストシティ"],
+    [59.5, "聞"],
+  ] as const) {
+    await video.evaluate((v: HTMLVideoElement, sec) => {
+      v.currentTime = sec;
+    }, at);
+    await expect(caption).toContainText(text);
+    await expect(caption.locator("rt").first()).toBeVisible();
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${SHOTS}/story-01-movie-${Math.floor(at)}.png` });
+  }
 
   // とばす → 1枚目
   await page.getByTestId("story-movie-skip").click();
@@ -106,11 +127,23 @@ test("ストーリー: ムービーを 最後まで 見ると「ようこそ」�
   // 学生が あとで 見直す: 上の「ムービー」で もう一度
   await page.getByTestId("story-replay").click();
   await expect(page.getByTestId("story-movie")).toBeVisible();
+  // 90秒 待たずに、おわりの 少し 前から 見る
+  const video = page.getByTestId("story-movie-video");
+  await expect
+    .poll(() => video.evaluate((v: HTMLVideoElement) => v.duration), { timeout: 20_000 })
+    .toBeGreaterThan(80);
+  await video.evaluate((v: HTMLVideoElement) => {
+    v.currentTime = v.duration - 2;
+  });
   await expect(page.getByTestId("story-movie")).toHaveAttribute("data-ended", "true", {
-    timeout: 40_000,
+    timeout: 20_000,
   });
   await expect(page.getByTestId("story-movie-welcome")).toBeVisible();
-  await expect(page.getByTestId("story-movie")).toContainText("ネクストシティ");
+  const world = page.getByTestId("story-movie-world");
+  await expect(world).toHaveAttribute("alt", /ネクストシティ/);
+  await expect
+    .poll(() => world.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+    .toBe(true);
   await expect(page.getByTestId("story-movie-skip")).toHaveCount(0);
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${SHOTS}/story-02-welcome.png` });

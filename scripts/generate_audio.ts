@@ -180,6 +180,13 @@ function collectAllTasks(): AudioTask[] {
     if (/^story\.(\d+|today)$/.test(k)) add(v, "nexmax", 1);
   }
 
+  // Priority 0: オープニングの 動画の セリフ（動画に まぜる。docs/design/24_オープニングの動画.md）
+  for (const l of readJson<{ lines: { who: "f" | "m" | "both"; text: string }[] }>(
+    "content/movies/opening.json",
+  ).lines)
+    for (const g of l.who === "both" ? (["f", "m"] as const) : [l.who])
+      add(l.text, "me", 0, baseIndex, g);
+
   // Priority 2〜3: 全ステージ（stage1/2/3/3-adv を最優先、続けてその他ステージ）
   type Beat = {
     t: string;

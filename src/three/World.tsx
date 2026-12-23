@@ -45,7 +45,7 @@ export function World({
   }, [pendingFrame]);
   const sceneKey = usePlay((s) => s.sceneKey);
   const quality = useSettings((s) => s.quality);
-  // 暗い 幕の パネルと「この 場面の ことば」の 間は、うしろの 3D を 毎こま 描かない（止まった 絵の まま。play-store の freezes3D）。
+  // 暗い 幕の パネル・「この 場面の ことば」・豆知識の カードの 間は、うしろの 3D を 毎こま 描かない（止まった 絵の まま。play-store の freezes3D）。
   // 開いて すぐは カメラが アップへ 動いて いる ので、止まる まで（cameraRest。長くても FREEZE_MAX_MS）は 描く
   const covered = usePlay(freezes3D);
   const [settled, setSettled] = useState(false);
