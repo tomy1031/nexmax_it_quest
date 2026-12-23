@@ -5,6 +5,7 @@ import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { t } from "@/lib/t";
 import { HintLadder } from "@/ui/hud/HintLadder";
+import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 
 const DATA = shiryoJson as ShiryoFile;
@@ -349,6 +350,7 @@ export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void
                         <RubyText text={noneItem.no} />
                       </button>
                     </div>
+                    <GlossChips texts={[noneItem.yes, noneItem.no]} ask={noneItem.q} />
                   </section>
                 )}
                 {question && (
@@ -378,6 +380,7 @@ export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void
                         </button>
                       ))}
                     </div>
+                    <GlossChips texts={question.options.map((o) => o.text)} ask={question.q} />
                   </section>
                 )}
               </div>
@@ -478,6 +481,9 @@ function FileList({
           </button>
         </li>
       ))}
+      <li>
+        <GlossChips texts={files.map((f) => f.name)} />
+      </li>
     </ul>
   );
 }
@@ -525,6 +531,7 @@ function Toc({
           </li>
         ))}
       </ol>
+      <GlossChips className="px-3 py-1.5" texts={DATA.toc.map((r) => r.title)} />
     </section>
   );
 }

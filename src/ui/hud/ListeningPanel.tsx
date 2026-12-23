@@ -29,6 +29,7 @@ import { useSettings } from "@/lib/store";
 import { annotateRuby } from "@/lib/text/furigana";
 import { t, type UiKey } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
+import { GlossChips } from "@/ui/GlossChips";
 import { RubyParts, RubyText } from "@/ui/RubyText";
 
 const BASE = import.meta.env.BASE_URL;
@@ -1319,6 +1320,7 @@ function SituationWork({
             </button>
           ))}
         </div>
+        <GlossChips texts={item.options.map((o) => o.text)} ask={item.text} />
         <div className="mt-auto flex items-end gap-3">
           <div className="min-w-0 flex-1">
             {result && <Feedback ok={result === "ok"} text={result === "ok" ? item.ok : item.ng} />}
@@ -1385,6 +1387,7 @@ function SortWork({
               <RubyText text={c.text} />
             </button>
           ))}
+        <GlossChips texts={cards.map((c) => c.text)} />
       </div>
       <div className="grid min-h-0 flex-1 grid-cols-2 gap-2 rounded-2xl border-4 border-[#c9ced6] bg-white p-2">
         {work.slots.map((s) => {

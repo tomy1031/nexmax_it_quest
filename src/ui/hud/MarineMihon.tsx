@@ -6,6 +6,7 @@ import { logMarine } from "@/lib/marine-log";
 import { t } from "@/lib/t";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { MarineBtn, MarineLead, MarineVerdict } from "@/ui/hud/MarineParts";
+import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -297,6 +298,7 @@ export function MarineMihon({
               );
             })}
           </div>
+          <GlossChips texts={m.rows.map((r) => r.text)} />
           {v && <MarineVerdict {...v} />}
           <div className="mt-auto flex flex-row-reverse flex-wrap items-start justify-end gap-2">
             {step.ladder && touched && !compared && <HintLadder ladder={step.ladder} />}

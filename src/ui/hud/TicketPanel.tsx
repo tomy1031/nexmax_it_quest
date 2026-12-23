@@ -17,6 +17,7 @@ import {
   type Kind,
 } from "@/lib/ticket";
 import { usePlay } from "@/stages/play-store";
+import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 import { GhBranches, GhComment, GhDiffRow, GhFilesHead, GhTopBar } from "@/ui/hud/GitHubParts";
@@ -971,6 +972,7 @@ function Wakeru({ onDone }: { onDone: () => void }) {
                   );
                 })}
             </ul>
+            <GlossChips texts={W.chips.filter((c) => placed[c.id] === kind).map((c) => c.text)} />
           </div>
         ))}
       </div>

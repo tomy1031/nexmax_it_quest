@@ -6,6 +6,7 @@ import { t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { IconBulb } from "@/ui/icons";
+import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 
@@ -90,6 +91,7 @@ function HintPractice({ onDone }: { onDone: () => void }) {
           </button>
         ))}
       </div>
+      <GlossChips className="justify-center" texts={QUIZ.options} />
 
       {pick !== null && (
         <p

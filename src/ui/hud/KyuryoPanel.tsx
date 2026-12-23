@@ -15,6 +15,7 @@ import {
 } from "@/lib/kyuryo";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
+import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 import { HintLadder } from "@/ui/hud/HintLadder";
 
@@ -311,6 +312,9 @@ function Read({ onDone }: { onDone: () => void }) {
                 );
               })}
             </div>
+            {q.show !== "yen" && (
+              <GlossChips texts={q.options.map((o) => rowOf(slip, o.row)?.label)} ask={q.ask} />
+            )}
             {fb && <Feedback ok={fb.ok} text={fb.text} />}
             {answered &&
               (last ? (

@@ -5,6 +5,7 @@ import { t } from "@/lib/t";
 import { myIssueNo, myIssueTitle, OWN_BOARD, useMyIssues } from "@/lib/tickets";
 import { hintTargetOf, usePlay } from "@/stages/play-store";
 import type { BugReportDraft } from "@/stages/stage2/tester-store";
+import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 import { HintLadder } from "@/ui/hud/HintLadder";
@@ -286,6 +287,7 @@ export function BugDeskPanel({
             </span>
           )}
         </div>
+        <GlossChips className="px-3 pt-1" texts={cards.map((c) => c.screen)} />
 
         {/* メイン領域: 左=なぞの カード＋テストする画面、右=バグ報告書 */}
         <div

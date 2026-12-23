@@ -26,6 +26,7 @@ import { t } from "@/lib/t";
 import { JikoCardImage } from "@/ui/jiko/JikoCardImage";
 import { JikoPrepForm } from "@/ui/jiko/JikoPrepForm";
 import { LoadingMeter } from "@/ui/LoadingMeter";
+import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 import { openNippo } from "@/lib/class-nippo";
@@ -318,6 +319,7 @@ function Speaker({ live }: { live: JikoLive }) {
               );
             })}
           </div>
+          <GlossChips className="justify-center" texts={quiz.options.map((o) => o.word)} />
           {picked && (
             <p
               className="rounded-xl bg-white px-3 py-2 text-lg font-extrabold"

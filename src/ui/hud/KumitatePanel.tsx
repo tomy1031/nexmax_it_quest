@@ -16,6 +16,7 @@ import {
 } from "@/lib/kumitate";
 import { t, type UiKey } from "@/lib/t";
 import { HintLadder } from "@/ui/hud/HintLadder";
+import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 
 const SHIRYO = shiryoJson as ShiryoFile;
@@ -191,6 +192,7 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
                       );
                     })}
                   </div>
+                  <GlossChips texts={palette.map((id) => blockOf(id)?.text)} />
                 </section>
               )}
 

@@ -33,6 +33,7 @@ import {
 } from "@/ui/hud/MarineParts";
 import { MarinePoker } from "@/ui/hud/MarinePoker";
 import { GamenThumb, MarineDoc, MarineView, TsunagariZu } from "@/ui/hud/MarineViews";
+import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -167,6 +168,7 @@ function Quiz({ work, step, onNext }: P<"quiz">) {
             <RubyText text={o.text} />
           </button>
         ))}
+        <GlossChips texts={step.options.map((o) => o.text)} ask={step.ask} />
         {v && <MarineVerdict {...v} />}
         {stuck && <MarineModel text={step.options[step.answer]!.text} />}
         <MarineFoot>
@@ -289,6 +291,7 @@ function Sort({ work, step, onNext }: P<"sort">) {
             </div>
           ))}
         </div>
+        <GlossChips texts={step.cards.map((c) => c.text)} />
         {v && <MarineVerdict {...v} />}
         <MarineFoot>
           {step.ladder && !done && <HintLadder ladder={step.ladder} />}
@@ -518,6 +521,7 @@ function Araidashi({ work, step, onNext }: P<"araidashi">) {
                   );
                 })}
               </div>
+              <GlossChips texts={pool.map((g) => g.label)} ask={row.ask} />
               {v && <MarineVerdict {...v} />}
               {stuck && <MarineModel text={row.answers.map(labelOf).join(t("marine.dot"))} />}
               <MarineFoot>
@@ -659,6 +663,7 @@ function Tsunagu({ work, step, onNext }: P<"map">) {
               </span>
             </button>
           ))}
+          <GlossChips texts={left.map((g) => g.label)} />
           {v && <MarineVerdict {...v} />}
           <MarineFoot>
             {step.ladder && !done && <HintLadder ladder={step.ladder} />}

@@ -19,6 +19,7 @@ import {
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { resetMyIssues, saveMyIssue, TICKET_BOARDS } from "@/lib/tickets";
+import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 import { PriorityChip } from "@/ui/hud/TicketsPanel";
@@ -416,6 +417,7 @@ function CheckSteps({
               </button>
             ))}
           </div>
+          <GlossChips texts={q.options.map((o) => o.text)} ask={q.ask} />
           {picked !== null && (
             <p
               className={`rounded-xl px-3 py-1 text-lg leading-[2] font-extrabold text-white ${answered ? "bg-[#1f7a55]" : "bg-[#a3352c]"}`}

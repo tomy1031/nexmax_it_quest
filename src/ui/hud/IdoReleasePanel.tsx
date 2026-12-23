@@ -18,6 +18,7 @@ import { GROUND } from "@/stages/ido/chosa-store";
 import { RELEASE_ROWS, rowRate, useWeeks } from "@/stages/stage2/release-parts";
 import { PlanFrame } from "@/ui/hud/IdoPlanPanel";
 import { WriteOne } from "@/ui/hud/WriteOne";
+import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -314,32 +315,38 @@ function Naosu({ onDone }: { onDone: () => void }) {
     >
       <div className="pretty-scroll min-h-0 flex-1 overflow-y-auto p-4">
         {step === "pick" && (
-          <ul className="grid gap-3 lg:grid-cols-3">
-            {FIX_IDS.map((id) => (
-              <li key={id}>
-                <button
-                  type="button"
-                  className="flex h-full w-full flex-col items-start gap-2 rounded-3xl border-[3px] border-[#c9b48c] bg-white p-4 text-left hover:border-[#1f4f7a]"
-                  onClick={() => {
-                    playSfx("click");
-                    setFix(id);
-                    setStep("why");
-                  }}
-                  data-testid={`release-fix-${id}`}
-                >
-                  <span aria-hidden className="text-4xl">
-                    {FIX_ICON[id]} {tried.includes(id) ? "✓" : ""}
-                  </span>
-                  <span className="text-2xl leading-[1.9] font-extrabold">
-                    <RubyText text={t(FIX_TEXT[id].name)} />
-                  </span>
-                  <span className="rounded-2xl bg-[#eef5fd] px-3 pt-2 pb-1 text-lg leading-[1.9] font-bold">
-                    <RubyText text={fact[id]} />
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="grid gap-3 lg:grid-cols-3">
+              {FIX_IDS.map((id) => (
+                <li key={id}>
+                  <button
+                    type="button"
+                    className="flex h-full w-full flex-col items-start gap-2 rounded-3xl border-[3px] border-[#c9b48c] bg-white p-4 text-left hover:border-[#1f4f7a]"
+                    onClick={() => {
+                      playSfx("click");
+                      setFix(id);
+                      setStep("why");
+                    }}
+                    data-testid={`release-fix-${id}`}
+                  >
+                    <span aria-hidden className="text-4xl">
+                      {FIX_ICON[id]} {tried.includes(id) ? "✓" : ""}
+                    </span>
+                    <span className="text-2xl leading-[1.9] font-extrabold">
+                      <RubyText text={t(FIX_TEXT[id].name)} />
+                    </span>
+                    <span className="rounded-2xl bg-[#eef5fd] px-3 pt-2 pb-1 text-lg leading-[1.9] font-bold">
+                      <RubyText text={fact[id]} />
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <GlossChips
+              className="mt-2"
+              texts={FIX_IDS.flatMap((id) => [t(FIX_TEXT[id].name), fact[id]])}
+            />
+          </>
         )}
         {step === "why" && fix && (
           <div className="mx-auto flex max-w-3xl flex-col gap-3">
