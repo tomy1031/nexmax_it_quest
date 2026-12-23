@@ -273,9 +273,14 @@ export function panelFreezes3D(panel: PlayState["panel"]): boolean {
  * うしろの 3D を 止めて よい 画面が 出て いるか。
  * パネルの ほかに、場面の 始めの「この 場面の ことば」と 終わりの ことば チェックも 画面を おおうので 止める
  * （止めないと、遅い PC では カードを 押しても 1分 近く 進まない ことが あった。2026-12-22）。
+ * 豆知識の カードも 画面を おおう ので 止める（遅い PC で 20秒 たっても 画面が 描き終わらない ことが あった。2026-12-23）。
  */
-export function freezes3D(s: Pick<PlayState, "panel" | "wordPreview" | "wordCheck">): boolean {
-  return s.wordPreview !== null || s.wordCheck !== null || panelFreezes3D(s.panel);
+export function freezes3D(
+  s: Pick<PlayState, "panel" | "wordPreview" | "wordCheck" | "tip">,
+): boolean {
+  return (
+    s.wordPreview !== null || s.wordCheck !== null || s.tip !== null || panelFreezes3D(s.panel)
+  );
 }
 
 /** パネルが 画面を ふさいで いるか（3D の 目当ての ヒントを 出さない）。 */

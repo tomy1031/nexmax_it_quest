@@ -385,8 +385,14 @@ async function checkTownGrows(page: Page) {
       "ginko",
       "gomi",
       "kyoto",
+      "nara",
+      "kobe",
       "yubin",
+      "ems",
       "bosai",
+      "taifu",
+      "shucho",
+      "nenmatsu",
       "kyuryo",
       "kintai",
       "horenso",
@@ -414,6 +420,10 @@ async function checkTownGrows(page: Page) {
       "ido-compe",
       "ido-release",
       "youken",
+      "mitsumori",
+      "kenshin",
+      "keihi",
+      "heya",
     ])
       g.state.stages[id] = { cleared: true, clearedAt: "2027-04-01T09:00:00.000Z" };
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));

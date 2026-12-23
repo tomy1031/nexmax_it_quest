@@ -9,11 +9,12 @@ import {
   gameYear,
   judgeReply,
   NITTEI_TASKS,
-  pickedCell,
+  nitteiOutcome,
   useNittei,
   type ReplyJudge,
 } from "@/lib/nittei";
 import { useGame } from "@/lib/store";
+import { spliceReply } from "@/lib/smart-reply";
 import { fill, t } from "@/lib/t";
 import { playActions } from "@/stages/play-store";
 import { GlossText } from "@/ui/GlossText";
@@ -25,7 +26,7 @@ import { NitteiCalendar } from "@/ui/hud/NitteiCalendar";
  * - find: 予定の 表で、2人とも 空いて いる こまを 3つ 押す（読む 確認なので 押す 形。まちがいは「不正解です」＋ 予定の 名前）。
  * - sample: ヘンディさんの 見本の メール。部分ごとに 名前の 札。件名・宛名・候補日には「なぜ？」（content/whys.json）。
  * - yamada: 架空の 山田さんの メール（件名なし・「いつが いいですか？」だけ）→ 山本社長が 2回 書き直す。
- * - reply: 山本社長の 返事（学生の 候補日の 2つ目を えらぶ）→ 表で その こまを 押して 予定に 入れる → 1行の 返信を 自分で 書く。
+ * - reply: 山本社長の 返事（学生の 候補日で 変わる: 1つ えらぶ・のこりを えらぶ・ほかの 日を 聞く。§13-8）→ 表で その こまを 押して 予定に 入れる → 1行の 返信を 自分で 書く。
  * 見つけた こま・予定に 入れた こまは、3D の かべの 画面にも 出る（useNittei）。
  */
 export function NitteiPanel({ mode, onDone }: { mode: string; onDone: () => void }) {
@@ -333,27 +334,40 @@ function Yamada({ task, onDone }: { task: NitteiTask; onDone: () => void }) {
 const MARK: Record<string, string> = { ok: "○", partial: "△", missing: "✕" };
 
 /** 山本社長の 返事 → 予定に 入れる → 1行の 返信。 */
-function Reply({ task, year, onDone }: { task: NitteiTask; year: number; onDone: () => void }) {
+function Reply({
+  task: base,
+  year,
+  onDone,
+}: {
+  task: NitteiTask;
+  year: number;
+  onDone: () => void;
+}) {
   const kouho = useNittei((s) => s.kouho);
   const added = useNittei((s) => s.added);
   const found = useNittei((s) => s.found);
   const profile = useGame((s) => s.profile);
   const name = profile.name || profile.nickname || t("ticket.you");
-  const picked = useMemo(() => pickedCell(task, kouho), [task, kouho]);
+  const words = useNittei((s) => s.words);
+  // 送った 候補日で 返事が 変わる（そのまま えらぶ・のこりを えらぶ・ほかの 日を 聞く）。task は 山本社長の 新しい 予定を 足した 表
+  const { change, task, cell: picked } = useMemo(() => nitteiOutcome(base, kouho), [base, kouho]);
+  const body = spliceReply(change?.body ?? task.reply.body, "mail:aoba-nittei", words);
+  const addAsk = change?.addAsk ?? task.reply.addAsk;
   const slotText = formatCell(task, task.weekAfter, picked, year);
   const [addMsg, setAddMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [text, setText] = useState("");
   const [res, setRes] = useState<ReplyJudge | null>(null);
   const passed = res !== null && res.status !== "missing";
-  // 表に 出す ○ は 送った 候補日（無ければ 見つけた こま）
-  const marks = kouho.length > 0 ? kouho.map(cellKey) : found;
+  // 表に 出す ○ は 送った 候補日（無ければ 見つけた こま）。山本社長の 予定が 入った こまは のぞく
+  const busyKeys = new Set((change?.busy ?? []).map(cellKey));
+  const marks = (kouho.length > 0 ? kouho.map(cellKey) : found).filter((k) => !busyKeys.has(k));
 
   const press = (cell: NitteiCell) => {
     if (added) return;
     logAnswer({
       kind: "choice",
       itemId: `nittei:${task.id}:add`,
-      label: task.reply.addAsk,
+      label: addAsk,
       answer: formatCell(task, task.weekAfter, cell, year),
       result: cellKey(cell) === cellKey(picked) ? "ok" : "ng",
     });
@@ -382,15 +396,16 @@ function Reply({ task, year, onDone }: { task: NitteiTask; year: number; onDone:
   return (
     <>
       <Header icon="📥" title={t("nittei.replyTitle")} />
-      <Ask text={added ? task.reply.writeAsk : task.reply.addAsk} />
+      <Ask text={added ? task.reply.writeAsk : addAsk} />
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex min-h-0 flex-col gap-2 overflow-y-auto border-r border-[#d0d7de] bg-[#f6f8fa] px-3 py-2">
           <article
             className="overflow-hidden rounded-xl border-2 border-[#9db4cc] bg-white"
             data-testid="nittei-reply-mail"
+            data-change={change?.id ?? ""}
           >
             <p className="bg-[#1d3557] px-3 py-1 font-extrabold text-white">
-              <RubyText text={t("mail.arrived")} />
+              <RubyText text={t("mail.arrived", { who: t("speaker.yamamoto") })} />
             </p>
             <dl className="grid grid-cols-[auto_1fr] gap-x-2 border-b border-[#eaeef2] px-3 py-0.5 text-sm font-bold">
               <dt className="text-[#57606a]">
@@ -401,7 +416,7 @@ function Reply({ task, year, onDone }: { task: NitteiTask; year: number; onDone:
               </dd>
             </dl>
             <div className="px-3 py-1 text-base leading-[2] font-bold">
-              {task.reply.body.map((line, i) => (
+              {body.map((line, i) => (
                 <p
                   key={i}
                   className={line.includes("%slot%") ? "text-[#b8336a]" : ""}

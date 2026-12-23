@@ -1,7 +1,7 @@
 {
   "id": "youken",
   "title": "受託：要件定義",
-  "subtitle": "お客さまに 会う 前に、できる 準備を 全部 します。",
+  "subtitle": "会う 前に 準備して、お客さまと 要件定義書を 作ります。",
   "day": "04-26",
   "chapters": [
     {
@@ -542,13 +542,542 @@
           "text": "メールを 読む → 分からない 言葉を 調べて 説明する → ルールを 調べる → 例の 数字で 計算する → 会社を 調べる → 気づいた ことを 質問に する（今の 流れ・困って いる こと・どう なって ほしいか・だれが 使うか・予算）"
         },
         {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「会う 前の 準備」 クリアです！"
+        }
+      ]
+    },
+    {
+      "id": "s05-meeting",
+      "chapter": 2,
+      "title": "お客さまに 質問する",
+      "scene": "meeting-room",
+      "spawn": "door",
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席に 座ろう",
+          "target": "my-seat",
+          "arrow": true,
+          "hints": ["右の 列の、あいて いる 席を クリックしましょう。"],
+          "ladder": {
+            "words": ["shitsumon"],
+            "look": {
+              "target": "my-seat",
+              "text": "光って いる いすを 見ましょう。"
+            },
+            "near": "ヘンディさんと 同じ 側の 席です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-seat"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "talk-view"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今日 決まった ことを、最後に 確かめます。"
+        },
+        {
+          "t": "focus",
+          "target": "yamamoto-seat"
+        },
+        {
+          "t": "say",
+          "who": "morimoto",
+          "text": "今日は、よろしく お願いします。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "シフト表は、毎月 何枚 作りますか。"
+        },
+        {
+          "t": "say",
+          "who": "morimoto",
+          "text": "場所ごとに、1枚ずつ 作ります。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "次は、あなたが 聞きましょう。"
+        },
+        {
+          "t": "focus",
+          "target": "board"
+        },
+        {
+          "t": "panel",
+          "id": "meeting",
+          "mode": "mg-kickoff"
+        },
+        {
+          "t": "focus",
+          "target": "yamamoto-seat"
+        },
+        {
+          "t": "say",
+          "who": "morimoto",
+          "text": "分の 数え方は、社内で 確かめます。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s05b-hanashi",
+      "chapter": 2,
+      "title": "今の 仕事の 話を 聞く",
+      "scene": "meeting-room",
+      "spawn": "door",
+      "words": ["getsumatsu", "utsusu", "leader", "kibou"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "focus",
+          "target": "yamamoto-seat"
+        },
+        {
+          "t": "say",
+          "who": "morimoto",
+          "text": "今の 仕事を、くわしく 話します。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "聞いて、大事な 言葉を 書きましょう。"
+        },
+        { "t": "focus", "target": "listen-mg-shigoto" },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "mg-shigoto"
+        },
+        {
+          "t": "focus",
+          "target": "yamamoto-seat"
+        },
+        {
+          "t": "say",
+          "who": "sawada",
+          "text": "有給の 管理は、お金を 見て 決めたいです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "くわしい お話、ありがとう ございました。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s06-nagare",
+      "chapter": 2,
+      "title": "流れを 図に する",
+      "scene": "meeting-room",
+      "spawn": "door",
+      "words": ["nagare", "zu", "tema", "youkyu"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "ミーティングの あとです。"
+        },
+        {
+          "t": "objective",
+          "text": "ホワイトボードを 見よう",
+          "target": "board",
+          "arrow": true,
+          "hints": ["おくの かべの ホワイトボードを クリックしましょう。"],
+          "ladder": {
+            "words": ["nagare"],
+            "look": {
+              "target": "board",
+              "text": "おくの かべを 見ましょう。"
+            },
+            "near": "かべの 大きい 白い 板です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:board"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "board"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "聞いた ことを、図に しましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "marine",
+          "mode": "nagare"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "次は、議事録です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "議事録は、その 日の うちに 送ります。"
+        },
+        {
+          "t": "panel",
+          "id": "minutes",
+          "mode": "mg-kickoff"
+        },
+        {
+          "t": "choice",
+          "prompt": "議事録が 書けました。いつ 送りますか。",
+          "options": [
+            {
+              "text": "来週の ミーティングで 見せます。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。来週は、みんな 忘れて います。その 日の うちに 送りましょう。"
+                }
+              ]
+            },
+            {
+              "text": "送りません。自分の メモだからです。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。議事録は、みんなで 確かめる 物です。お客さまに 送りましょう。"
+                }
+              ]
+            },
+            {
+              "text": "今日、お客さまに 送ります。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。ちがう 所が あれば、すぐに 直す ことが できます。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "tip",
+          "id": "giji-tanaka"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "memo-add",
+          "id": "youken-nagare",
+          "title": "聞いた あとに する こと",
+          "text": "だれが 何を するかを 図に する → 同じ 数字を 2回 書く 所を 見つける → 要求カードに する → 議事録は、その 日の うちに 送る（決まった こと・まだ 決まって いない こと・次に する こと）"
+        }
+      ]
+    },
+    {
+      "id": "s07-youken",
+      "chapter": 2,
+      "title": "要求を 要件に する",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["youken", "jidou", "konkai", "benri"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "次の 日です。要求カードを 使います。"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんと 話そう",
+          "target": "hendy",
+          "arrow": true,
+          "hints": ["左の 島の、ヘンディさんを クリックしましょう。"],
+          "ladder": {
+            "words": ["youkyu"],
+            "look": {
+              "target": "hendy",
+              "text": "左の 島を 見ましょう。"
+            },
+            "near": "光って いる 席の 人です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "「〜したい」を「〜できる 機能」に します。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "それが 要件です。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "かべの 画面を 見よう",
+          "target": "page-screen",
+          "arrow": true,
+          "hints": ["おくの かべの 大きい 画面を クリックしましょう。"],
+          "ladder": {
+            "words": ["youken"],
+            "look": {
+              "target": "page-screen",
+              "text": "おくの かべを 見ましょう。"
+            },
+            "near": "たなの 横の、大きい 画面です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:page-screen"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "page-screen"
+        },
+        {
+          "t": "panel",
+          "id": "marine",
+          "mode": "youken"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "全部が「必ず」では ない、と 分かりましたね。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "作る 順番が 決まりました。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "memo-add",
+          "id": "youken-youken",
+          "title": "要求と 要件",
+          "text": "要求: 〜したい（お客さまの 言葉） → 要件: 〜できる 機能（作る 物） → 4つに 分ける: 必ず・できれば・あとで・今回は しない"
+        }
+      ]
+    },
+    {
+      "id": "s08-goui",
+      "chapter": 2,
+      "title": "1枚に して 合意する",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["goui", "yakuwari", "jikai"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "今日は、要件定義書を 1枚に します。"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で 要件定義書を 作ろう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["右の 島の、パソコンが 光って いる 席を クリックしましょう。"],
+          "ladder": {
+            "words": ["youken"],
+            "look": {
+              "target": "my-desk",
+              "text": "光って いる 席を 見ましょう。"
+            },
+            "near": "右の 島の、あいて いる 席です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
+        {
+          "t": "panel",
+          "id": "marine",
+          "mode": "goui"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "森本さんに 送って、見て もらいましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "mail",
+          "mode": "mg-yoken"
+        },
+        {
+          "t": "panel",
+          "id": "marine",
+          "mode": "goui-in"
+        },
+        {
+          "t": "choice",
+          "prompt": "あとで「この 機能も ほしい」と 言われました。どう しますか。",
+          "options": [
+            {
+              "text": "お客さまの ためなので、だまって 足します。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。お金と 日数が 変わります。だまって 足しては いけません。"
+                }
+              ]
+            },
+            {
+              "text": "「もう 決まりました」と 言って、断ります。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。変える ことは できます。何が 変わるか、いっしょに 見ましょう。"
+                }
+              ]
+            },
+            {
+              "text": "要件定義書を 直して、もう 一度 合意します。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。1枚を 直すと、みんなが 同じ 物を 見る ことが できます。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんに 報告しよう",
+          "target": "hendy",
+          "arrow": true,
+          "hints": ["左の 島の、ヘンディさんを クリックしましょう。"],
+          "ladder": {
+            "words": ["goui"],
+            "look": {
+              "target": "hendy",
+              "text": "左の 島を 見ましょう。"
+            },
+            "near": "光って いる 席の 人です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "panel",
+          "id": "wrap-report",
+          "mode": "youken-day"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "次は、この 1枚で 見積もりを 作ります。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "memo-add",
+          "id": "youken-goui",
+          "title": "要件定義書の 4つの 欄",
+          "text": "目的 → する こと・しない こと → 機能（必ず・できれば・あとで） → 決まり（予算・いつから） → お客さまの「これで よいです」で 合意 → 変える ときは、こっそり 足さないで、この 1枚を 直す"
+        },
+        {
           "t": "word-check"
         },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "cheer",
-          "text": "「会う 前の 準備」 クリアです！"
+          "text": "「受託：要件定義」 クリアです！"
         },
         {
           "t": "end"

@@ -19,6 +19,7 @@ import {
   type WriteStatus,
   type YoukenMode,
 } from "@/lib/youken";
+import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 import { HintLadder } from "@/ui/hud/HintLadder";
@@ -353,6 +354,7 @@ function Rule({ onDone }: { onDone: () => void }) {
                   <RubyText text={o} />
                 </button>
               ))}
+              <GlossChips texts={q.options} ask={q.ask} />
               {verdict && <Verdict ok={verdict.ok} text={verdict.text} />}
               <div className="mt-auto flex flex-row-reverse flex-wrap items-start justify-end gap-2">
                 <HintLadder key={q.id} ladder={q.ladder} />

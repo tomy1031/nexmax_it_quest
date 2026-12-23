@@ -258,7 +258,10 @@ test("任意地図と大阪の路線を見ても、入力と選択とフォー�
   await reference.click();
   const overview = page.getByTestId("osaka-rail-overview");
   const panel = page.getByTestId("nav-reference-panel");
-  await expect(panel.getByRole("button")).toHaveCount(3);
+  // 押せる ことば（gloss-word）は 数えない
+  await expect(
+    panel.getByRole("button").and(page.locator(":not([data-testid=gloss-word])")),
+  ).toHaveCount(3);
   await expect(panel.locator("p, ul, ol")).toHaveCount(0);
   await expect(panel.getByRole("link")).toHaveCount(2);
   const image = overview.getByRole("img", { name: /JR/ });

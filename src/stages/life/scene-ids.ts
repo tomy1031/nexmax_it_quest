@@ -15,8 +15,23 @@ const LIFE_SCENES = [
   "bosai-machi",
   "yubin",
   "home-yubin",
+  "yubinkyoku",
+  "veranda",
+  "shin-kaisatsu",
+  "shin-home",
+  "shin-shanai",
   "kyoto-eki",
+  "nara-eki",
+  "nara-koen",
+  "daibutsu",
+  "kobe-eki",
+  "kitano",
+  "nankinmachi",
+  "meriken",
   "inari",
+  "fudosan",
+  "heya-room",
+  "kenshin-kaijo",
 ] as const;
 
 export function isLifeScene(id: SceneId): boolean {

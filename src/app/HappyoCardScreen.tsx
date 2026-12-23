@@ -12,6 +12,7 @@ import {
   type HappyoPlan,
 } from "@/lib/happyo";
 import { t } from "@/lib/t";
+import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 
 const BASE = import.meta.env.BASE_URL;
@@ -179,6 +180,7 @@ export default function HappyoCardScreen() {
                   );
                 })}
               </ul>
+              <GlossChips texts={parts.flatMap((p) => [p.title, p.lines[0]])} />
             </section>
 
             <section

@@ -29,6 +29,8 @@ import { usePlay } from "@/stages/play-store";
 import { BosaiParts } from "@/stages/stage2/bosai-parts";
 import { BOSAI_ANCHORS, BOSAI_SHOTS } from "@/stages/stage2/bosai-shots";
 import { DenwaParts } from "@/stages/stage2/denwa-parts";
+import { KurashiOfficeParts } from "@/stages/stage2/kurashi-office";
+import { KURASHI_SHOTS } from "@/stages/stage2/kurashi-shots";
 import { KyuryoParts } from "@/stages/stage2/kyuryo-parts";
 import { KYURYO_ANCHORS, KYURYO_SHOTS } from "@/stages/stage2/kyuryo-shots";
 import { KintaiParts } from "@/stages/stage2/kintai-parts";
@@ -55,6 +57,9 @@ import { IraiParts } from "@/stages/stage2/irai-parts";
 import { IRAI_SHOTS } from "@/stages/stage2/irai-shots";
 import { TicketParts } from "@/stages/stage2/ticket-parts";
 import { TICKET_SHOTS } from "@/stages/stage2/ticket-shots";
+import { KeihiParts } from "@/stages/stage2/keihi-parts";
+import { KEIHI_SHOTS } from "@/stages/stage2/keihi-shots";
+import { KenshinOfficeParts } from "@/stages/stage2/kenshin-parts";
 import { KishaOfficeParts } from "@/stages/stage2/kisha-office-parts";
 import { officeDay } from "@/stages/stage2/office-day";
 import {
@@ -72,6 +77,7 @@ import { CiBoard, KanbanBoard, WallCalendar } from "@/stages/stage2/office-wall"
 import { useTester } from "@/stages/stage2/tester-store";
 import { Chibi, type ChibiHolding, type ChibiMotion } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
+import { MarineScreen, useMarineBoard } from "@/stages/juta/MarineBoard";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
@@ -438,6 +444,10 @@ export function OfficeFloorScene() {
       ...BOSAI_SHOTS,
       // はじめての 給料明細（机の 上の スマホ・給与明細の 紙）
       ...KYURYO_SHOTS,
+      // 生活の ステージの 後半（自分の 机の 資料）
+      ...KURASHI_SHOTS,
+      // 経費の 精算（りささんが 申請書を 戻しに 来る）
+      ...KEIHI_SHOTS,
       // 勤怠と 退勤（退勤の 機械・机の 上）
       ...KINTAI_SHOTS,
       // 有給休暇（かべの 画面の 11月の 予定）
@@ -463,6 +473,8 @@ export function OfficeFloorScene() {
   // 夕方の 日報: 17時30分の 夕やけ（窓の 外が オレンジ色）
   // 勤怠と 退勤（1日目の 17時30分）: 時計・かばん・戸は 日報と 同じ。窓は 退勤を 押すと 夕方に なる
   const kintai = stageId === "kintai";
+  // 受託の 要件定義（後半）と 見積もり: おくの かべの 画面に、作って いる 物を 出す（docs/design/19 §19・§20）
+  const marineBoard = useMarineBoard();
   // 有給休暇: パソコンの 画面と かべの 画面は yukyu-parts.tsx が 出す
   const yukyu = stageId === "yukyu";
   const kintaiOut = useKintaiScene((s) => s.out);
@@ -475,7 +487,9 @@ export function OfficeFloorScene() {
   // 電話の 取り次ぎ（2日目の 朝）: お礼の あと、ヘンディさんは 下の コンビニへ（台本の fx で もどる）
   const toritsugi = stageId === "toritsugi";
   const toritsugiOut = useToritsugiScene((s) => s.hendyOut);
-  const hendyAway = (denwaStage && sectionId !== "s03-modoru") || (toritsugi && toritsugiOut);
+  const hendyAway =
+    (denwaStage && sectionId !== "s03-modoru" && sectionId !== "s04-orikaeshi") ||
+    (toritsugi && toritsugiOut);
   // 地震の そなえ: ヘンディさんと 社員は bosai-parts.tsx が 出す（ゆれの 間は 机の 下）
   const bosai = stageId === "bosai";
   const hendyCalling = useHendyCalling();
@@ -713,7 +727,8 @@ export function OfficeFloorScene() {
         stageId !== "aoba-seiri" &&
         stageId !== "sekkei" &&
         stageId !== "ido-release" &&
-        !yukyu && <CiBoard position={[-0.3, 0, -4.82]} />}
+        !yukyu &&
+        !marineBoard && <CiBoard position={[-0.3, 0, -4.82]} />}
       <Prop url="office/tea-counter" position={[1.7, 0, -4.6]} />
       <Prop url="office/coffee-machine" position={[2.18, 0.9, -4.6]} />
       <Prop url="home/mug" position={[1.38, 0.9, -4.56]} rotationY={1.8} />
@@ -1016,10 +1031,14 @@ export function OfficeFloorScene() {
       {stageId === "aoba-seiri" && <SeiriScreen />}
       {stageId === "ido-release" && <ReleaseScreen />}
       {stageId === "sekkei" && <SekkeiScreen />}
+      {marineBoard && <MarineScreen kind={marineBoard} />}
       {security && <SecurityParts />}
       {security2 && <Security2Parts />}
       {bosai && <BosaiParts />}
       {stageId === "kyuryo" && <KyuryoParts />}
+      <KurashiOfficeParts />
+      {stageId === "keihi" && <KeihiParts />}
+      {stageId === "kenshin" && <KenshinOfficeParts />}
       {stageId === "irai" && <IraiParts />}
       {stageId === "ticket" && <TicketParts />}
       {kintai && <KintaiParts />}

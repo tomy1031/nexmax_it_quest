@@ -1,0 +1,271 @@
+{
+  "$comment": "週末の 神戸（docs/design/13_週ごとの並び.md §16）。北野の 案内の 人（架空）が「なぜ 丘に 外国人の 家が あるか」を 話す。中身は 国土交通省 観光多言語解説データベースと 神戸市の ページ（docs/research/神戸.md）だけ。全部の 文で 聞こえた 言葉を 打ち、絵は 打った あとの 確認。理由の 話なので「どう しますか」は 置かない。",
+  "id": "kobe-kitano",
+  "title": "丘の 上の 家の 話",
+  "focus": "外国人は、どうして 丘に 住みましたか。",
+  "place": { "stage": "kobe", "week": 7, "kind": "annai" },
+  "participants": [
+    {
+      "id": "guide",
+      "name": "案内の 人",
+      "voice": "Leda"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "guide",
+      "text": "1868年に、神戸の 港が 開きました。"
+    },
+    {
+      "speaker": "guide",
+      "text": "外国から、商売を する 人が 来ました。"
+    },
+    {
+      "speaker": "guide",
+      "text": "海の 近くに、外国人の 町を 作る 予定でした。"
+    },
+    {
+      "speaker": "guide",
+      "text": "でも、町は 間に 合いませんでした。"
+    },
+    {
+      "speaker": "guide",
+      "text": "それで、日本人と 同じ 町に 住みました。"
+    },
+    {
+      "speaker": "guide",
+      "text": "この 丘は、海が よく 見えます。"
+    },
+    {
+      "speaker": "guide",
+      "text": "だから、ここに 家が ふえました。"
+    }
+  ],
+  "keywords": [
+    "1868年",
+    "神戸",
+    "港",
+    "開きました",
+    "外国",
+    "商売",
+    "人",
+    "来ました",
+    "海",
+    "近く",
+    "外国人",
+    "町",
+    "作る",
+    "予定",
+    "でも",
+    "間に 合いません",
+    "それで",
+    "日本人",
+    "同じ",
+    "住みました",
+    "丘",
+    "よく",
+    "見えます",
+    "だから",
+    "家",
+    "ふえました"
+  ],
+  "preOpen": ["でした", "ました", "ます"],
+  "sounds": [["1868年", "せんはっぴゃくろくじゅうはちねん"]],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "商売",
+      "en": "business, trade"
+    },
+    {
+      "word": "予定",
+      "en": "plan"
+    },
+    {
+      "word": "間に 合いません",
+      "en": "not in time"
+    },
+    {
+      "word": "丘",
+      "en": "hill"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "商売",
+        "en": "business, trade"
+      },
+      {
+        "word": "予定",
+        "en": "plan"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "eki",
+              "label": "駅が できた",
+              "icons": ["🚉", "🎉"]
+            },
+            {
+              "id": "minato",
+              "label": "港が できた",
+              "icons": ["⚓", "🚢", "🎉"]
+            },
+            {
+              "id": "kuko",
+              "label": "空港が できた",
+              "icons": ["✈️", "🎉"]
+            }
+          ],
+          "answer": "minato"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "shobai",
+              "label": "外国の 人が 物を 売る",
+              "icons": ["🚢", "🧑‍💼", "📦"]
+            },
+            {
+              "id": "gakusei",
+              "label": "外国の 学生が 勉強する",
+              "icons": ["🚢", "🧑‍🎓", "📚"]
+            },
+            {
+              "id": "isha",
+              "label": "お医者さんが 来る",
+              "icons": ["🚑", "🧑‍⚕️"]
+            }
+          ],
+          "answer": "shobai"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "yama",
+              "label": "山の 上に 町を 作る",
+              "icons": ["⛰️", "🏘️"]
+            },
+            {
+              "id": "umi",
+              "label": "海の 近くに 町を 作る",
+              "icons": ["🌊", "🏘️"]
+            },
+            {
+              "id": "shima",
+              "label": "島に 学校を 作る",
+              "icons": ["🏝️", "🏫"]
+            }
+          ],
+          "answer": "umi"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "dekita",
+              "label": "町が できた",
+              "icons": ["🏘️", "⭕"]
+            },
+            {
+              "id": "mada",
+              "label": "町が まだ できて いない",
+              "icons": ["🏗️", "⏰", "❌"]
+            },
+            {
+              "id": "kowareta",
+              "label": "町が 火事に なった",
+              "icons": ["🏘️", "🔥"]
+            }
+          ],
+          "answer": "mada"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "betsu",
+              "label": "べつの 町に 住む",
+              "icons": ["🏠", "↔️", "🏠"]
+            },
+            {
+              "id": "fune",
+              "label": "船に 住む",
+              "icons": ["🚢", "🛏️"]
+            },
+            {
+              "id": "issho",
+              "label": "同じ 町に 住む",
+              "icons": ["🏠", "🤝", "🏠"]
+            }
+          ],
+          "answer": "issho"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "mieru",
+              "label": "丘から 海が 見える",
+              "icons": ["⛰️", "👀", "🌊"]
+            },
+            {
+              "id": "kabe",
+              "label": "かべで 見えない",
+              "icons": ["🧱", "🙈"]
+            },
+            {
+              "id": "yuki",
+              "label": "丘に 雪が ある",
+              "icons": ["⛰️", "❄️"]
+            }
+          ],
+          "answer": "mieru"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "heru",
+              "label": "家が へる",
+              "icons": ["🏠", "🏠", "➡️", "🏠"]
+            },
+            {
+              "id": "fueru",
+              "label": "家が ふえる",
+              "icons": ["🏠", "➡️", "🏠", "🏠", "🏠"]
+            },
+            {
+              "id": "mise",
+              "label": "店に なる",
+              "icons": ["🏠", "➡️", "🏪"]
+            }
+          ],
+          "answer": "fueru"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "kobe-kitano-hanashi",
+    "title": "丘に 外国人の 家が ある 理由",
+    "text": "1868年に 港が 開いて、外国から 商売を する 人が 来た。海の 近くの 町は 間に 合わなかった。日本人と 同じ 町に 住んだ。丘から 海が よく 見えるので、家が ふえた。"
+  }
+}

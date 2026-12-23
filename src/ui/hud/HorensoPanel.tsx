@@ -12,6 +12,7 @@ import {
   type PastCard,
 } from "@/lib/horenso";
 import { t, type UiKey } from "@/lib/t";
+import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
@@ -148,6 +149,7 @@ function BoxButtons({
           </span>
         </button>
       ))}
+      <GlossChips className="col-span-3 justify-center" texts={HORENSO.boxes.map((b) => b.label)} />
     </div>
   );
 }
@@ -331,6 +333,10 @@ function Namae({ onDone }: { onDone: () => void }) {
           );
         })}
       </div>
+      <GlossChips
+        className="justify-center"
+        texts={HORENSO.boxes.flatMap((b) => [b.label, open.includes(b.id) ? b.desc : ""])}
+      />
       {all && (
         <div
           className="pop flex flex-col items-center gap-1 rounded-2xl bg-[#1d3557] px-4 py-3 text-white"

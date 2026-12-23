@@ -1,13 +1,17 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { passWordPreview } from "./helpers";
+import { atStep, quiz, rescue, show, sort, write } from "./marine-common";
+import { playLines } from "./lines-common";
 
 /**
- * 仕事「受託：要件定義」の 前半（docs/design/19_案件の構成.md §18）を 通す。Gemini の キーは 無い（決まりで 判定する）。
+ * 仕事「受託：要件定義」の 前半（docs/design/19_案件の構成.md §18）と 後半（§19）を 1本で 通す。Gemini の キーは 無い（決まりで 判定する）。
  * ヘンディさん → メールを 読む → 言葉の 説明（1回目は 形が ちがう・2段目の ヒントで メールが 光る・意味が ちがう）→
  * NMチャット → ルールの 読む 確認 5問（1問目は まちがえる）→ 3D の 事務所で 計算（A は 1回目 まちがえる・B は 夜・C・D）→
  * 15分ごとの 表 → 確かめる 質問（1回目は 質問の 形で ない）→ 上級（E・F）→ 夜の 入口の スタッフ → Excel の 画面 →
- * 会社サイトを 調べる → 気づいた こと と 質問（1回目は 短い・質問の 形で ない）→ 修了証。答えの 記録も 見る。
+ * 会社サイトを 調べる → 気づいた こと と 質問（1回目は 短い・質問の 形で ない）→
+ * 後半: スライド → 森本さんに 質問（書いて 聞く。2枚は ヘンディさんが 聞く）→ 流れの 図 → 議事録 → 要求を 要件に →
+ * 4つに 分ける（全部「必ず」は 不正解）→ 目的・予算 → メール → 合意の 印 → 報告 → 修了証。答えの 記録も 見る。
  */
 
 const SHOTS = "e2e-screens";
@@ -62,6 +66,7 @@ async function open(page: Page) {
     g.state.profile = { name: "ソク ピセット", nickname: "ソク", hasPhoto: false };
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
+  page.setDefaultTimeout(30_000);
   await page.goto("/stage/youken?fast=1");
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
 }
@@ -239,8 +244,152 @@ async function memo(page: Page) {
   await page.getByTestId("youken-next").click();
 }
 
-test("受託：要件定義の 前半を 最初から 最後まで 通す（キー なし）", async ({ page }) => {
-  test.setTimeout(12 * 60 * 1000);
+// ── 後半（§19） ──
+const S = (n: string) => `${SHOTS}/youken-${n}.png`;
+
+async function meeting(page: Page) {
+  await expect(page.getByTestId("meeting-tips")).toBeVisible();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: S("meeting-1-tips") });
+  await page.getByTestId("meeting-lesson-go").click();
+  for (let i = 0; i < 3; i += 1) {
+    const text = await plain(page, "meeting-quiz-text");
+    const good = text.includes("だれが作りますか");
+    await page.getByTestId(`meeting-quiz-${good ? "good" : "bad"}`).click();
+    await expect(page.getByTestId("meeting-quiz-verdict")).toHaveAttribute("data-ok", "true");
+    await page.getByTestId("meeting-quiz-next").click();
+  }
+  await expect(page.getByTestId("meeting-panel")).toContainText("森本");
+  // 準備で 書いた「聞く こと」が 手もとに ある
+  await expectText(page, "meeting-memo", "予算はいくらですか");
+  await page.getByTestId("meeting-typed-start").click();
+  await page.screenshot({ path: S("meeting-2-start") });
+  const asks = [
+    "シフト表は、だれが 作りますか。",
+    "14分は、どう 数えますか。",
+    "いちばん 困って いる ことは 何ですか。",
+    "予算は いくらですか。",
+    "いつから 使いますか。",
+    "時給は、だれが 見て いいですか。",
+    "夜の 勤務は、どの 日に 入れますか。",
+    "古い 数字は 移しますか。",
+  ];
+  for (const [i, q] of asks.entries()) {
+    await page.getByTestId("meeting-question").fill(q);
+    await page.getByTestId("meeting-send").click();
+    await expect(page.getByTestId("meeting-feedback")).toHaveCount(i + 1);
+    await page.waitForTimeout(400);
+    if (i === 1) await expectText(page, "meeting-log", "社内で確かめて");
+    if (i === 3) await page.screenshot({ path: S("meeting-3-asked") });
+  }
+  await page.getByTestId("meeting-show-result").click();
+  // 聞けなかった 2枚は、ヘンディさんが 聞いて くれる
+  await expect(page.getByTestId("meeting-helped")).toHaveAttribute("data-missed", "hoshii,dare");
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: S("meeting-4-result") });
+  await page.getByTestId("meeting-next").click();
+}
+
+async function minutes(page: Page) {
+  await expect(page.getByTestId("minutes")).toBeVisible();
+  await expect(page.getByTestId("minutes")).not.toContainText("%client%");
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: S("minutes-1") });
+  await page
+    .getByTestId("minutes-input-decided")
+    .fill("予算は 3,000,000円までです。10月 1日から 使います。");
+  await page.getByTestId("minutes-input-open").fill("分の 数え方は、まだ 決まって いません。");
+  await page.getByTestId("minutes-input-next").fill("今日 議事録を 送ります。");
+  await page.getByTestId("minutes-send").click();
+  await expect(page.getByTestId("minutes-item-next")).toHaveAttribute("data-status", "partial");
+  await page.screenshot({ path: S("minutes-2-ng") });
+  await page
+    .getByTestId("minutes-input-next")
+    .fill("今日 議事録を 送ります。来週、森本さんの 返事を 待ちます。");
+  await page.getByTestId("minutes-send").click();
+  await expect(page.getByTestId("minutes-verdict")).toHaveAttribute("data-ok", "true");
+  await page.getByTestId("minutes-next").click();
+}
+
+async function marinePanel(page: Page, mode: string) {
+  await expect(page.getByTestId("marine")).toHaveAttribute("data-mode", mode);
+  await expect(page.getByTestId("marine")).not.toContainText("%client%");
+  if (mode === "nagare") {
+    // 聞いて 書いた 物が 資料に なる（書けなかった 所は 箱の まま。▶で もう 一度 聞ける）
+    await expect(page.getByTestId("marine-kiki-line-0")).not.toHaveAttribute("data-revealed", "0");
+    await page.getByTestId("marine-kiki-play-3").click();
+    await sort(page, "nagare", "nagare", { shonin: "kanri" }, S("nagare").replace(".png", ""));
+    await quiz(page, "nagare", "tema", 1, S("nagare-4-tema"));
+    await show(page, "nagare", "card", S("nagare-5-card"));
+  } else if (mode === "youken") {
+    await show(page, "youken", "mihon", S("youken-1-mihon"));
+    await quiz(page, "youken", "hitotsu", 0);
+    await quiz(page, "youken", "yukyu");
+    await rescue(page, "youken", "shukei", "集計を 速く したい", S("youken-2-model"));
+    await atStep(page, "youken", "wakeru");
+    // 全部「必ず」に 入れると、ヘンディさんが 予算の ことを 聞く
+    const cards = await page
+      .locator('[data-testid^="marine-card-"]')
+      .evaluateAll((xs) => xs.map((x) => x.getAttribute("data-testid")!));
+    for (const c of cards) {
+      await page.getByTestId(c).click();
+      await page.getByTestId("marine-col-must").click({ position: { x: 20, y: 16 } });
+    }
+    await page.getByTestId("marine-check").click();
+    await expectText(page, "marine-verdict", "全部必ずだと、予算に入りますか。");
+    await page.screenshot({ path: S("youken-3-all-must") });
+    await sort(page, "youken", "wakeru", {}, S("youken-4-wakeru").replace(".png", ""));
+  } else if (mode === "goui") {
+    await write(
+      page,
+      "goui",
+      "mokuteki",
+      "写す 手間を なくして、シフトと 実績を 1つに する。",
+      "会社を 大きく する",
+      S("goui-1-ng"),
+    );
+    await quiz(page, "goui", "kimari", 0);
+    await atStep(page, "goui", "ichimai");
+    await expectText(page, "marine-mokuteki", "写す手間をなくして");
+    await show(page, "goui", "ichimai", S("goui-2-ichimai"));
+  } else {
+    await atStep(page, "goui-in", "in");
+    await expect(page.getByTestId("marine-goui")).toBeVisible();
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: S("goui-3-in") });
+    await page.getByTestId("marine-next").click();
+  }
+}
+
+async function yokenMail(page: Page) {
+  await expect(page.getByTestId("mail")).not.toContainText("%client%");
+  await page.getByTestId("mail-input-subject").fill("要件定義書の ご確認");
+  await page.getByTestId("mail-input-atena").fill("森本さん");
+  await page
+    .getByTestId("mail-input-yotei")
+    .fill("要件定義書を お送りします。合って いるか、確認を お願いします。");
+  await page.getByTestId("mail-send").click();
+  await expect(page.getByTestId("mail-verdict")).toHaveAttribute("data-ok", "false");
+  await page.screenshot({ path: S("mail-yoken-1-ng") });
+  await page.getByTestId("mail-input-atena").fill("森本様");
+  await page.getByTestId("mail-send").click();
+  await expect(page.getByTestId("mail-verdict")).toHaveAttribute("data-ok", "true");
+  await expectText(page, "mail-reply", "これでよいです");
+  await page.screenshot({ path: S("mail-yoken-2-reply") });
+  await page.getByTestId("mail-next").click();
+}
+
+async function report(page: Page) {
+  await page.getByTestId("wrap-choose-one").click();
+  await page.getByTestId("wrap-one-input").fill("お客さまと 要件を 決めました。");
+  await page.getByTestId("wrap-send").click();
+  await expect(page.getByTestId("wrap-verdict")).toHaveAttribute("data-ok", "true");
+  await page.screenshot({ path: S("report") });
+  await page.getByTestId("wrap-next").click();
+}
+
+test("受託：要件定義を 最初から 最後まで 通す（キー なし）", async ({ page }) => {
+  test.setTimeout(20 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await open(page);
@@ -248,7 +397,9 @@ test("受託：要件定義の 前半を 最初から 最後まで 通す（キ�
   const seen = new Set<string>();
   const panels: string[] = [];
   const waits: string[] = [];
-  const deadline = Date.now() + 11 * 60 * 1000;
+  const tips: string[] = [];
+  const wrongChoice = new Set<string>();
+  const deadline = Date.now() + 19 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);
@@ -276,6 +427,15 @@ test("受託：要件定義の 前半を 最初から 最後まで 通す（キ�
             "youken:keisan",
             "research:mg",
             "youken:memo",
+            "meeting:mg-kickoff",
+            "listening-lines:mg-shigoto",
+            "marine:nagare",
+            "minutes:mg-kickoff",
+            "marine:youken",
+            "marine:goui",
+            "mail:mg-yoken",
+            "marine:goui-in",
+            "wrap-report:youken-day",
             "certificate:",
           ]);
           expect(waits).toEqual([
@@ -286,7 +446,15 @@ test("受託：要件定義の 前半を 最初から 最後まで 通す（キ�
             "click:mg-staff",
             "click:mg-excel",
             "click:mg-desk",
+            "click:my-seat",
+            "click:board",
+            "click:hendy",
+            "click:page-screen",
+            "click:my-desk",
+            "click:hendy",
           ]);
+          expect(tips).toEqual(["giji-tanaka"]);
+          expect(wrongChoice.size).toBe(2);
           // 先生の 画面へ 送る 答えの 記録（10秒に 1回 まとめて 送る）
           await page.waitForTimeout(11000);
           const rows = (await page.evaluate(() => window.__fakeProgress?.answers ?? [])) as {
@@ -309,6 +477,19 @@ test("受託：要件定義の 前半を 最初から 最後まで 通す（キ�
           expect(
             rows.find((r) => r.item_id === "youken:keisan:shitsumon" && r.result === "ok")?.answer,
           ).toBe("働いた 分は、1分ずつ 数えますか。");
+          expect(of("listen:mg-shigoto:line:0")).toEqual(["ok"]);
+          expect(of("listen:mg-shigoto:picture:1")).toEqual(["ng"]);
+          expect(of("marine:nagare:nagare")).toEqual(["ng", "ok"]);
+          expect(of("marine:youken:shukei")).toEqual(["ng", "ng", "ng"]);
+          expect(of("marine:youken:wakeru")).toEqual(["ng", "ok"]);
+          expect(of("marine:goui:mokuteki")).toEqual(["ng", "ok"]);
+          expect(of("mail:mg-yoken:atena")).toEqual(["ng", "ok"]);
+          // 要件定義書は 端末に 残る（見積もりの ステージが 読む）
+          const juta = await page.evaluate(() =>
+            JSON.parse(localStorage.getItem("nexmax-it-quest:marine") ?? "{}"),
+          );
+          expect(juta.state.got).toEqual(["youkyu", "yoken", "agreed"]);
+          expect(juta.state.texts["goui:mokuteki"]).toContain("写す 手間を なくして");
           // 書いた 物は 端末に 残る（後半の ミーティングで 読む）
           const saved = await page.evaluate(() =>
             localStorage.getItem("nexmax-it-quest:youken-memo"),
@@ -342,14 +523,56 @@ test("受託：要件定義の 前半を 最初から 最後まで 通す（キ�
         case "youken:memo":
           await memo(page);
           break;
+        case "meeting:mg-kickoff":
+          await meeting(page);
+          break;
+        case "minutes:mg-kickoff":
+          await minutes(page);
+          break;
+        case "mail:mg-yoken":
+          await yokenMail(page);
+          break;
+        case "wrap-report:youken-day":
+          await report(page);
+          break;
+        case "listening-lines:mg-shigoto":
+          await playLines(page, "mg-shigoto", {
+            shots: S("kiku").replace(".png", ""),
+            partial: [2],
+            wrongPicture: [1],
+            wrongAction: [7],
+          });
+          break;
+        case "marine:nagare":
+        case "marine:youken":
+        case "marine:goui":
+        case "marine:goui-in":
+          await marinePanel(page, p.panel.mode!);
+          break;
         default:
           throw new Error(`知らない 画面: ${key}`);
       }
       await page.waitForTimeout(300);
       continue;
     }
-    if (p.tip) throw new Error(`豆知識は 無い はず: ${p.tip}`);
-    if (p.choice) throw new Error(`台本の 選ぶ 所は 無い はず: ${p.choice.prompt}`);
+    if (p.tip) {
+      tips.push(p.tip);
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: S(`tip-${p.tip}`) });
+      await page.getByTestId("tip-close").click();
+      await page.waitForTimeout(300);
+      continue;
+    }
+    if (p.choice) {
+      const key = p.choice.prompt;
+      await expect(page.getByTestId("choice")).toBeVisible();
+      const wrong = !wrongChoice.has(key);
+      wrongChoice.add(key);
+      await page.getByTestId(`choice-${wrong ? 0 : p.choice.options.length - 1}`).click();
+      await page.waitForTimeout(500);
+      if (wrong) await expect(page.getByText("不正解").first()).toBeVisible();
+      continue;
+    }
     if (p.verdict || p.line) {
       const text = p.line?.text ?? "";
       if (text.includes("%")) await expect(page.getByTestId("dialogue")).not.toContainText("%");

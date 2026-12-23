@@ -1,4 +1,4 @@
-import { normalizeJa } from "@/lib/voice-check";
+import { looksJapanese, normalizeJa } from "@/lib/voice-check";
 
 /**
  * 日本の生活のステージ（週末の京都・風邪・病院・不在票・有給）の、話す・書く答えの見かた。
@@ -36,7 +36,7 @@ export function symptomAnswer(text: string): boolean {
 }
 
 const PLACE =
-  /京都|きょうと|伏見|ふしみ|稲荷|いなり|神社|じんじゃ|鳥居|とりい|千本|せんぼん|参り|まいり|奈良|大阪|おおさか/;
+  /京都|きょうと|伏見|ふしみ|稲荷|いなり|神戸|こうべ|北野|きたの|南京町|なんきんまち|鹿|しか(?:に|を|が)|大仏|だいぶつ|東大寺|とうだいじ|神社|じんじゃ|鳥居|とりい|千本|せんぼん|参り|まいり|奈良|大阪|おおさか/;
 /** 「〜ました」「〜でした」「〜った」で 終わる（「あした」の「した」は 数えない）。 */
 const DONE = /(?:ました|でした|った|いた|んだ|べた|みた)(?:よ|ね|けど|が)?$/;
 const DONE_SURU =
@@ -119,6 +119,23 @@ export function handoverToPerson(text: string): boolean {
   return HANDOVER.test(s);
 }
 
+const NOT_AN_ANSWER =
+  /^(?:(?:はい|いいえ|うん|ええ)?(?:そうです(?:ね)?)?|(?:わかり|分かり)(?:ました|ません)|(?:知り|しり)ません|ありがとう(?:ございます)?|(?:おはよう|こんにちは|お疲れ|おつかれ).*|(?:特に|とくに)?(?:何も|なにも)(?:ありません|ないです|(?:使い|つかい)ません|(?:し|買い|かい)ません))$/;
+
+/**
+ * はじめての 給料の 話（0 = 何に 使いますか、1 = どうして ですか）。使い道は 自由なので、正しい 使い道は 決めない。
+ * 「はい」だけ・あいさつ・聞き返し（〜か）だけを 止める。「まだ 決めて いません」も 本当の 答えなので 通す。
+ */
+export function salaryAnswer(step: number, text: string): boolean {
+  const s = normalizeJa(text);
+  if (s.length < 2 || !looksJapanese(text) || NOT_AN_ANSWER.test(s)) return false;
+  if (/(?:です|ます|でしょう)か$/.test(s)) return false;
+  // 「送りません」だけでは 使い道が 分からない（「まだ 決めて いません」は 本当の 答え）
+  if (step === 0) return !/(?:ません|ないです|ない)$/.test(s) || /(?:決め|きめ|決ま|きま)/.test(s);
+  // 理由: 〜から・〜ので・〜ため・〜たい・ほしい、または 理由に なる 様子を 言い切る（「今の くつは 古いです」）
+  return /から|ので|ため|たい|ほし|欲し|です|ます|ました|ません/.test(s);
+}
+
 /** 話す・書く答えの 場面ごとの 見かた。 */
 export function judgeLifeReply(
   id: string,
@@ -128,7 +145,9 @@ export function judgeLifeReply(
 ): boolean | undefined {
   switch (id) {
     case "kyoto-shumatsu":
-      // 2つ目「どうでしたか」は 感想なので、日本語で 答えていれば よい（talks.json では check を 置かない）
+    case "nara-shumatsu":
+    case "kobe-shumatsu":
+      // 2つ目から 後ろは talks.json の とおり（感想は check を 置かないので、日本語で 答えて いれば よい）
       return step === 0 ? weekendWhere(text) : undefined;
     case "kusuri-ask":
       return step === 0 ? symptomAnswer(text) : undefined;
@@ -141,6 +160,8 @@ export function judgeLifeReply(
       return intercomAnswer(text);
     case "yubin-genkan":
       return (step === 1 || writing) && signNegated(text) ? false : undefined;
+    case "kyuryo-tsukaimichi":
+      return salaryAnswer(step, text);
     default:
       return undefined;
   }

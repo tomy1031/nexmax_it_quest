@@ -72,6 +72,72 @@ rt {
   ruby-align: center;
 }
 
+/*
+ * 文の 中の 押せる ことば（RubyText。docs/design/04_ことばと読む補助.md §16）。
+ * 点線の 色は 文字の 色に だいだい色を まぜた 色。文字が 白い（こい 色の 背景の）所では、自然に 白っぽく なる。
+ * HUD の 中には 押せない 文の 箱（3D の クリックを 通す 所）が あるので、ことばだけは 押せるように する。
+ */
+.gloss-word {
+  cursor: help;
+  border-radius: 2px;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 2px;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, #e79a2c);
+  text-underline-offset: 0.35em;
+}
+/* やさしい（N5 の）ことばは 数が 多いので、点線を 細く うすく する（押せるのは 同じ） */
+.gloss-word[data-easy] {
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+}
+.gloss-word:hover {
+  background-color: rgb(231 154 44 / 0.18);
+}
+.gloss-word:focus-visible {
+  outline: 3px solid #2d9ae8;
+  outline-offset: 2px;
+}
+.hud-root .gloss-word {
+  pointer-events: auto;
+}
+@media print {
+  .gloss-word {
+    text-decoration-line: none;
+  }
+  .gloss-chips {
+    display: none !important;
+  }
+}
+
+/* 選択肢の 中の ことばの 札（GlossChips）。1行に 小さく 並べる */
+.gloss-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.375rem;
+  flex-shrink: 0;
+  pointer-events: auto;
+}
+.gloss-chips-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.gloss-chip {
+  border: 2px dotted #c47a14;
+  border-radius: 999px;
+  background: #fffaf0;
+  color: #4a3426;
+  padding: 0.6875rem 0.625rem 0.1875rem;
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1.25;
+  cursor: help;
+}
+.gloss-chip:hover {
+  background: #ffedc2;
+}
+
 /* 明るくやさしい パステル虹＆春空背景（ステージ選択・設定・ストーリー・管理者・修了証） */
 .bg-pastel-page {
   background-color: #e4f6ff;

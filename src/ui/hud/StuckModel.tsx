@@ -9,11 +9,14 @@ export function StuckModel({
   lines,
   onSkip,
   testid,
+  code = false,
 }: {
   /** 見本の 文。 */
   lines: readonly string[];
   onSkip: () => void;
   testid: string;
+  /** 見本が コード・コマンド（英語）の とき。字の 形が 分かる 等幅の 字で、1行ずつ 出す。 */
+  code?: boolean;
 }) {
   return (
     <div
@@ -21,7 +24,18 @@ export function StuckModel({
       data-testid={`${testid}-stuck`}
     >
       <p className="w-full text-lg font-bold">
-        <RubyText text={`${t("talk.stuck.model")} ${lines.join(" ")}`} />
+        <RubyText
+          text={code ? t("talk.stuck.model") : `${t("talk.stuck.model")} ${lines.join(" ")}`}
+        />
+        {code && (
+          <code className="mt-1 block overflow-x-auto rounded-lg bg-[#0d1117] px-3 py-1.5 font-mono text-white">
+            {lines.map((l, i) => (
+              <span key={i} className="block whitespace-pre">
+                {l}
+              </span>
+            ))}
+          </code>
+        )}
       </p>
       <button
         type="button"

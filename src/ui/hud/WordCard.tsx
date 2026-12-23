@@ -6,6 +6,7 @@ import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { wordById } from "@/lib/words";
 import { playActions, usePlay } from "@/stages/play-store";
+import { GlossOff } from "@/ui/GlossOff";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 import { IconClose } from "@/ui/icons";
@@ -13,7 +14,9 @@ import { IconClose } from "@/ui/icons";
 const BASE = import.meta.env.BASE_URL;
 
 /**
- * ことばの カード（docs/design/04_ことばと読む補助.md §3）。文の 中の 点線の ことばを 押すと 出る。
+ * ことばの カード（docs/design/04_ことばと読む補助.md §3・§16）。文の 中の 点線の ことばを 押すと 出る。
+ * どの 画面の 上にも 出る（App の WordCardHost が 置く）。開いて いる 間の キーは src/ui/gloss-events.ts が 止める。
+ * 中の 文の ほかの ことばを 押すと、その ことばの カードに 入れかわる。
  * 1回 押すと、絵・読み方・やさしい 日本語・英語が 全部 出る（tomy さん 2026-12-08「小出しは めんどくさいだけ」）。
  * 下の「知って いる」「知らない」を 押すと、ことばノート（自分の 辞書）に 印が 付いて 閉じる。点は 引かない。
  */
@@ -40,12 +43,7 @@ function WordCardOverlay({ word }: { word: WordEntry }) {
   useEffect(() => {
     const previous = document.activeElement;
     closeRef.current?.focus({ preventScroll: true });
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") playActions.closeWord();
-    };
-    window.addEventListener("keydown", onKey);
     return () => {
-      window.removeEventListener("keydown", onKey);
       if (previous instanceof HTMLElement && previous.isConnected)
         previous.focus({ preventScroll: true });
     };
@@ -58,7 +56,7 @@ function WordCardOverlay({ word }: { word: WordEntry }) {
 
   return (
     <div
-      className="pointer-events-auto absolute inset-0 z-[70] grid place-items-center bg-[#e3f4ff]/80 p-4"
+      className="pointer-events-auto fixed inset-0 z-[900] grid place-items-center bg-[#e3f4ff]/80 p-4 select-none print:hidden"
       onClick={(e) => {
         e.stopPropagation();
         playActions.closeWord();
@@ -88,7 +86,9 @@ function WordCardOverlay({ word }: { word: WordEntry }) {
             id={titleId}
             className="absolute top-[16px] text-[17px] leading-tight font-black tracking-wide whitespace-nowrap text-white [text-shadow:0_2px_4px_rgba(14,74,128,0.55)]"
           >
-            <RubyText text={t("word.cardTitle")} />
+            <GlossOff>
+              <RubyText text={t("word.cardTitle")} />
+            </GlossOff>
           </span>
         </div>
         {/* 右上：メニューと揃えた まるいコーラルピンク×ボタン */}
@@ -186,6 +186,15 @@ export function WordPicture({ word, size }: { word: WordEntry; size: "lg" | "md"
  * 絵 → ことば＋英語（横並び）・聞くボタン・JLPTレベル・カテゴリ・みんなの日本語の課 → やさしい 日本語 → 使われた文・例文（押したときだけ英語訳）。
  */
 export function WordHints({ word, ok }: { word: WordEntry; ok?: boolean }) {
+  // 見出しの ことば 自身は 押しても 同じ カードなので、点線を 付けない
+  return (
+    <GlossOff word={word.id}>
+      <WordHintsBody word={word} ok={ok} />
+    </GlossOff>
+  );
+}
+
+function WordHintsBody({ word, ok }: { word: WordEntry; ok?: boolean }) {
   const canSpeak = useCanSpeak();
   const [openUsedId, setOpenUsedId] = useState<string | null>(null);
   const [openExampleId, setOpenExampleId] = useState<string | null>(null);

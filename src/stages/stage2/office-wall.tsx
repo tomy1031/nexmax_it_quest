@@ -406,13 +406,23 @@ const MONTHS = [
   "DECEMBER",
 ];
 
+/** とちゅうで 日が 進む ステージの、その 場面の 日（生活の ステージ2。docs/design/25_生活のステージ2.md §4）。 */
+const SECTION_DAY: Record<string, string> = {
+  "taifu/s03-kaisha": "09-13",
+  "shucho/s05-miyage": "06-16",
+  "nenmatsu/s03-meisai": "12-24",
+  "nenmatsu/s04-gensen": "12-24",
+};
+
 /** かべかけの カレンダー（今日＝台本の day に 赤い 丸）。年は ゲームの 中の 年（src/lib/season.ts）。 */
 export function WallCalendar({ position, rotationY = 0 }: { position: V3; rotationY?: number }) {
   const stageId = usePlay((s) => s.stageId);
   const year = useMemo(() => gameDate().getFullYear(), []);
   // 有給休暇は とちゅうで 半年 進む（10月の 相談と 申請の 日）
   const october = useYukyuScene((s) => s.october);
-  const stageDay = usePlay((s) => s.stageDay) ?? HIRE_DAY;
+  const sectionDay = usePlay((s) => SECTION_DAY[`${s.stageId}/${s.sectionId}`]);
+  const ownDay = usePlay((s) => s.stageDay) ?? HIRE_DAY;
+  const stageDay = sectionDay ?? ownDay;
   const day =
     stageId === "yukyu" && october
       ? dayKey(octToday(year))

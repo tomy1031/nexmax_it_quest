@@ -212,14 +212,13 @@
           "text": "ホームに 着いた。人が 多い……。"
         },
         {
-          "t": "say",
-          "who": "announce",
-          "text": "ただいま、大雨の ため、電車が おくれて います。"
+          "t": "focus",
+          "target": "listen-eki-chien"
         },
         {
-          "t": "say",
-          "who": "announce",
-          "text": "約15分の おくれです。ご注意 ください。"
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "eki-chien"
         },
         {
           "t": "focus",

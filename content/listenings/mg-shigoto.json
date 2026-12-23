@@ -1,0 +1,336 @@
+{
+  "$comment": "受託 %client% の ミーティングで、森本さんが 今の 仕事を 話す（docs/design/19_案件の構成.md §19・16_社長の話.md の 形）。聞いて 書いた 物が、次の「だれが する」の 図の 資料に なる（panel marine の listen）。人・数字は 架空。",
+  "id": "mg-shigoto",
+  "title": "今の 仕事の 話",
+  "focus": "だれが、いつ、何を しますか。大変な 仕事は、何ですか。",
+  "place": { "stage": "youken", "week": 18, "kind": "setsumei" },
+  "participants": [
+    {
+      "id": "morimoto",
+      "name": "森本さん",
+      "voice": "Kore"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "morimoto",
+      "text": "はじめに、スタッフが シフトの 希望を 出します。"
+    },
+    {
+      "speaker": "morimoto",
+      "text": "管理部が 見て、シフト表を 作ります。"
+    },
+    {
+      "speaker": "morimoto",
+      "text": "スタッフは 毎日、出勤簿に 時間を 書きます。"
+    },
+    {
+      "speaker": "morimoto",
+      "text": "現場の リーダーが 見て、承認します。"
+    },
+    {
+      "speaker": "morimoto",
+      "text": "月末に、管理部が 数字を Excelに 写します。"
+    },
+    {
+      "speaker": "morimoto",
+      "text": "同じ 数字を 2回 書くので、まちがいも 出ます。"
+    },
+    {
+      "speaker": "morimoto",
+      "text": "集計と 給与の 計算も、月末に 集まります。"
+    },
+    {
+      "speaker": "morimoto",
+      "text": "写す 仕事を なくして、集計を 速く したいです。"
+    }
+  ],
+  "keywords": [
+    "はじめに",
+    "スタッフ",
+    "シフト",
+    "希望",
+    "出します",
+    "管理部",
+    "見て",
+    "シフト表",
+    "作ります",
+    "毎日",
+    "出勤簿",
+    "時間",
+    "書きます",
+    "現場",
+    "リーダー",
+    "承認",
+    "月末",
+    "数字",
+    "Excel",
+    "写します",
+    "同じ",
+    "2回",
+    "書く",
+    "まちがい",
+    "出ます",
+    "集計",
+    "給与",
+    "計算",
+    "集まります",
+    "写す",
+    "仕事",
+    "なくして",
+    "速く"
+  ],
+  "preOpen": ["です", "ます"],
+  "sounds": [
+    ["2回", "にかい"],
+    ["Excel", "えくせる"]
+  ],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "希望",
+      "en": "wish / request"
+    },
+    {
+      "word": "出勤簿",
+      "en": "attendance book"
+    },
+    {
+      "word": "承認",
+      "en": "approval"
+    },
+    {
+      "word": "月末",
+      "en": "end of the month"
+    },
+    {
+      "word": "写します",
+      "en": "to copy (by hand)"
+    },
+    {
+      "word": "集計",
+      "en": "adding up the numbers"
+    },
+    {
+      "word": "給与",
+      "en": "salary"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "承認",
+        "en": "approval"
+      },
+      {
+        "word": "集計",
+        "en": "adding up the numbers"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "a",
+              "label": "シフトの 希望を 出す",
+              "image": "/img/words/negai.webp"
+            },
+            {
+              "id": "b",
+              "label": "会社から 帰る",
+              "image": "/img/words/taikin.webp"
+            },
+            {
+              "id": "c",
+              "label": "お金を はらう",
+              "image": "/img/words/shiharai.webp"
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "c",
+              "label": "計算する",
+              "image": "/img/words/keisan.webp"
+            },
+            {
+              "id": "a",
+              "label": "シフト表を 作る",
+              "image": "/img/words/nissu.webp"
+            },
+            {
+              "id": "b",
+              "label": "物を すてる",
+              "image": "/img/words/suteru.webp"
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "機械で 時間を 入れる",
+              "image": "/img/words/dakoku.webp"
+            },
+            {
+              "id": "c",
+              "label": "電話を する",
+              "image": "/img/words/denwa.webp"
+            },
+            {
+              "id": "a",
+              "label": "ノートに 時間を 書く",
+              "image": "/img/words/kiroku.webp"
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "a",
+              "label": "「よいです」の はんこを おす",
+              "image": "/img/words/shonin.webp"
+            },
+            {
+              "id": "b",
+              "label": "書類を はこぶ",
+              "image": "/img/words/shorui.webp"
+            },
+            {
+              "id": "c",
+              "label": "スマホを 見る",
+              "image": "/img/words/smaho.webp"
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "レジで お金を はらう",
+              "image": "/img/words/shiharai.webp"
+            },
+            {
+              "id": "a",
+              "label": "パソコンに 数字を 入れる",
+              "image": "/img/words/nyuryoku.webp"
+            },
+            {
+              "id": "c",
+              "label": "駅で 電話を する",
+              "image": "/img/words/denwa.webp"
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "c",
+              "label": "全部 正しい",
+              "image": "/img/words/tadashii.webp"
+            },
+            {
+              "id": "b",
+              "label": "完成した",
+              "image": "/img/words/kansei.webp"
+            },
+            {
+              "id": "a",
+              "label": "まちがいが 見つかる",
+              "image": "/img/words/machigai.webp"
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "早く 帰る",
+              "image": "/img/words/osakini.webp"
+            },
+            {
+              "id": "a",
+              "label": "とても いそがしい",
+              "image": "/img/words/isogashii.webp"
+            },
+            {
+              "id": "c",
+              "label": "お茶を 飲む",
+              "image": "/img/words/matcha.webp"
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "a",
+              "label": "手で 写さないで、速く 集計する",
+              "icons": ["✍️", "❌", "➡️", "⚡"]
+            },
+            {
+              "id": "b",
+              "label": "もっと たくさん 写す",
+              "icons": ["✍️", "✍️", "✍️"]
+            },
+            {
+              "id": "c",
+              "label": "人を ふやす",
+              "icons": ["👷", "➕", "👷"]
+            }
+          ],
+          "answer": "a"
+        },
+        "action": {
+          "question": "新しい システムで、なくす 仕事は どれですか。",
+          "options": [
+            {
+              "text": "シフトの 希望を 出す 仕事"
+            },
+            {
+              "text": "リーダーが 承認する 仕事"
+            },
+            {
+              "text": "数字を 手で 写す 仕事",
+              "correct": true
+            }
+          ],
+          "ok": "正解！ この 仕事を なくすのが、システムの 目的です。",
+          "ng": "不正解。なくしたいのは、数字を 手で 写す 仕事です。"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "listen-mg-shigoto",
+    "title": "今の 仕事の 話",
+    "text": "「だれが」「いつ」「何を」を 聞く → 大変な 仕事を 聞く → なくしたい 仕事を 聞く"
+  }
+}

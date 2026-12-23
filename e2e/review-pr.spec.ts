@@ -69,16 +69,28 @@ async function doPanel(page: Page, mode: string) {
   if (step === "fix") {
     await expect(page.getByTestId("mypr-mergebox")).toContainText("Changes requested");
     await expect(page.getByTestId("mypr-mergebox")).toContainText("Merging is blocked");
-    await page.getByTestId("mypr-fix-0").click();
+    // 直すのは 自分で 打つ（選ぶ ボタンは 無い）。1回目は 定数を 作っただけ、2回目は 使う 所も 直す
+    const code = page.getByTestId("mypr-code-input");
+    const original = await code.inputValue();
+    expect(original).toContain("message.length > 500");
+    await code.fill(`const MAX_LENGTH = 500;\n${original}`);
+    await page.getByTestId("mypr-code-push").click();
     await expect(page.getByTestId("mypr-fix-miss")).toContainText("不正解");
+    await expect(page.getByTestId("mypr-fix-miss")).toHaveAttribute("data-miss", "unused");
+    await page.waitForTimeout(300);
     await page.screenshot({ path: `${SHOTS}/review-fix-2-miss.png` });
-    await page.getByTestId("mypr-fix-1").click();
+    await code.fill(
+      `const MAX_LENGTH = 500\n${original.replace("message.length > 500", "message.length>MAX_LENGTH")}`,
+    );
+    await page.getByTestId("mypr-code-push").click();
     await expect(page.getByTestId("mypr-diff")).toHaveAttribute("data-fixed", "true");
     await expect(page.getByTestId("mypr-mergebox")).toHaveAttribute("data-ci", "pending");
     await page.screenshot({ path: `${SHOTS}/review-fix-3-ci.png` });
     await expect(page.getByTestId("mypr-mergebox")).toHaveAttribute("data-ci", "success");
     await expect(page.getByTestId("mypr-check-build")).toContainText("Successful");
     await expect(page.getByTestId("mypr-thread-const")).toContainText("Outdated");
+    // 変わった 所には、自分で 打った コードが 出る
+    await expect(page.getByTestId("mypr-diff")).toContainText("message.length>MAX_LENGTH");
   }
   if (step === "reply") {
     await expect(page.getByTestId("mypr-bad")).toContainText("OK");
@@ -118,12 +130,9 @@ async function doPanel(page: Page, mode: string) {
   await expect(panel).toHaveCount(0);
 }
 
-test("レビューの コメントを 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(16 * 60 * 1000);
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-
+async function profile(page: Page) {
   await page.goto("/");
+  await page.waitForLoadState("networkidle");
   await page.evaluate(() => {
     localStorage.setItem(
       "nexmax-it-quest:settings",
@@ -134,6 +143,14 @@ test("レビューの コメントを 最初から 最後まで 通す", async (
     g.state.profile = { name: "ソク ピセット", nickname: "ソク", hasPhoto: false };
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
+}
+
+test("レビューの コメントを 最初から 最後まで 通す", async ({ page }) => {
+  test.setTimeout(16 * 60 * 1000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+
+  await profile(page);
 
   await page.goto("/stage/review?fast=1");
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
@@ -251,4 +268,36 @@ test("レビューの コメントを 最初から 最後まで 通す", async (
     await page.waitForTimeout(150);
   }
   throw new Error("時間切れ");
+});
+
+test("コードを 自分で 直す: 全角・ヒント・3回 だめなら 見本", async ({ page }) => {
+  test.setTimeout(4 * 60 * 1000);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await profile(page);
+  await page.goto("/stage/review?fast=1");
+  await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
+  await quest(page, "openPanel", "mypull", "contact-fix:fix");
+  const code = page.getByTestId("mypr-code-input");
+  await expect(code).toBeVisible();
+  await page.getByTestId("mypr-code-tip").click();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/review-code-1-start.png` });
+  const original = await code.inputValue();
+  const miss = page.getByTestId("mypr-fix-miss");
+  for (const [text, kind] of [
+    [`const MAX_MESSAGE ＝ 500;\n${original}`, "zenkaku"],
+    [original.replace("500", "MAX_MESSAGE"), "undefined"],
+    [original, "same"],
+  ] as const) {
+    await code.fill(text);
+    await page.getByTestId("mypr-code-push").click();
+    await expect(miss).toHaveAttribute("data-miss", kind);
+  }
+  await expect(page.getByTestId("mypr-code-stuck")).toContainText("const MAX_MESSAGE = 500;");
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${SHOTS}/review-code-2-stuck.png` });
+  await page.getByTestId("mypr-code-skip").click();
+  await expect(page.getByTestId("mypr-diff")).toHaveAttribute("data-fixed", "true");
+  await expect(page.getByTestId("mypr-mergebox")).toHaveAttribute("data-ci", "success");
+  await page.screenshot({ path: `${SHOTS}/review-code-3-done.png` });
 });

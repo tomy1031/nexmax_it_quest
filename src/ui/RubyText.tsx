@@ -1,8 +1,45 @@
+import { useEffect } from "react";
+import { loadGloss, useGlossApi } from "@/lib/gloss-api";
 import type { FuriganaEntry, RubySegment } from "@/lib/text/furigana";
+import { armGlossWord } from "@/ui/gloss-events";
+import { useGlossZone } from "@/ui/gloss-zone";
 import { useRubySegments } from "@/ui/use-ruby-segments";
 
 /**
- * 読み方のデータからふりがなを付けて出す。**ふりがなの HTML を手で書かない**ための入口（AGENTS.md 必ず守るルール2）。
+ * ふりがなの 断片を 出し、ことばの 助け（content/words.json）に ある ことばを 押せる 形で 包む
+ * （docs/design/04_ことばと読む補助.md §16）。押すと ことばの カードが 開く（処理は src/ui/gloss-events.ts の 1か所）。
+ * ボタンの 中の ことばは 包む だけで、押せる 形には しない（armGlossWord が 決める）。
+ */
+function GlossParts({ text, segments }: { text: string; segments: readonly RubySegment[] }) {
+  const zone = useGlossZone();
+  const api = useGlossApi();
+  useEffect(() => {
+    if (zone.on) loadGloss();
+  }, [zone.on]);
+  if (!zone.on || !api) return <RubyParts parts={segments} />;
+  return (
+    <>
+      {api.groups(text, segments).map((g, i) =>
+        g.wordId && g.wordId !== zone.skip ? (
+          // ちがう ことばに 変わったら 作り直す（押せる 形は 出た ときに 1回 付ける）
+          <span
+            key={`${i}-${g.wordId}`}
+            ref={armGlossWord}
+            data-gloss={g.wordId}
+            data-easy={g.easy}
+          >
+            <RubyParts parts={g.parts} />
+          </span>
+        ) : (
+          <RubyParts key={i} parts={g.parts} />
+        ),
+      )}
+    </>
+  );
+}
+
+/**
+ * 読み方のデータからふりがなを付けて出す。ことばの 助けに ある ことばは、どの 画面でも 押せる。**ふりがなの HTML を手で書かない**ための入口（AGENTS.md 必ず守るルール2）。
  * 文字の色とふりがなの色はいつもそろう（rt の色は currentColor。src/styles/app.css）。
  */
 /**
@@ -60,7 +97,7 @@ export function RubyText({
   const wakachi = /[ \u3000]/.test(text) ? "[overflow-wrap:anywhere] break-keep" : "";
   return (
     <span className={`${wakachi} ${className ?? ""}`.trim() || undefined}>
-      <RubyParts parts={segments} />
+      <GlossParts text={text} segments={segments} />
     </span>
   );
 }

@@ -19,7 +19,8 @@ const GOOD: IssueTexts = {
   expected: "予約の 画面が 開く はずです",
   why: "お客さまが 予約 できないので、重要度が 高いです。",
 };
-const judge = (over: Partial<IssueTexts>) => judgeIssue(incident.issue, { ...GOOD, ...over }, "high");
+const judge = (over: Partial<IssueTexts>) =>
+  judgeIssue(incident.issue, { ...GOOD, ...over }, "high");
 
 describe("イシューの 題（A139）", () => {
   it.each([
@@ -63,7 +64,12 @@ describe("重要度の 理由（A146・A147）", () => {
   ])("正しい: %s", (why) => {
     expect(judge({ why }).why).toBe(true);
   });
-  it.each(["高いです。", "重要だから です。", "バグだから です。", "お客さまが 困るので、重要度が 高いです。"])("まちがい: %s", (why) => {
+  it.each([
+    "高いです。",
+    "重要だから です。",
+    "バグだから です。",
+    "お客さまが 困るので、重要度が 高いです。",
+  ])("まちがい: %s", (why) => {
     expect(judge({ why }).why).toBe(false);
   });
 });
@@ -185,6 +191,10 @@ describe("障害の 報告 1文（A143・A144）", () => {
   );
   it("3文の 説明が 3つの 欄と 同じ 順", () => {
     expect(report.threeSub).toBe("何が 起きたか → だれから → 次に する こと の 順に 書きます。");
-    expect(report.three.map((i) => i.label)).toEqual(["何が 起きたか", "だれからの 連絡か", "次に する こと"]);
+    expect(report.three.map((i) => i.label)).toEqual([
+      "何が 起きたか",
+      "だれからの 連絡か",
+      "次に する こと",
+    ]);
   });
 });

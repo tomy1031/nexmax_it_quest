@@ -14,6 +14,7 @@ import {
 import { speakJa } from "@/lib/speak";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
+import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
@@ -716,6 +717,7 @@ function Memo({ onDone }: { onDone: () => void }) {
             </button>
           ))}
         </div>
+        <GlossChips texts={IRAI.memo.chips.map((c) => c.text)} />
         {fb && (
           <Feedback
             ok={fb.ok}
@@ -882,6 +884,7 @@ function Ai({ onDone }: { onDone: () => void }) {
           {card("short")}
           {card("memo")}
         </div>
+        <GlossChips texts={[IRAI.request, ...IRAI.fields.map((f) => f.draft)]} />
         {phase === "working" && (
           <p className="animate-pulse text-lg font-extrabold" data-testid="irai-ai-working">
             🤖 <RubyText text={t("irai.ai.working")} />

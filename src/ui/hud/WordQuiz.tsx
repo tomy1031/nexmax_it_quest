@@ -15,7 +15,8 @@ import {
   dateKey,
   retryFor,
 } from "@/lib/word-quiz";
-import { WORDS, wordById } from "@/lib/words";
+import { quizWords, wordById } from "@/lib/words";
+import { GlossOff } from "@/ui/GlossOff";
 import { RubyText } from "@/ui/RubyText";
 import { WordHints, WordPicture } from "@/ui/hud/WordCard";
 import { IconCheck, IconClose } from "@/ui/icons";
@@ -39,7 +40,9 @@ function sayWord(word: WordEntry) {
 export function WordQuiz({ onClose, mode = "book" }: { onClose: () => void; mode?: QuizMode }) {
   const [round, setRound] = useState(0);
   return (
-    <QuizRound key={round} mode={mode} onClose={onClose} onAgain={() => setRound((n) => n + 1)} />
+    <GlossOff>
+      <QuizRound key={round} mode={mode} onClose={onClose} onAgain={() => setRound((n) => n + 1)} />
+    </GlossOff>
   );
 }
 
@@ -57,12 +60,13 @@ function QuizRound({
   // 開いた ときの ことばノートで 1度だけ 作る（とちゅうで ★が 付いても 問題は 変えない）
   const questions = useMemo(() => {
     const g = useGame.getState();
+    const all = quizWords(g.words);
     if (mode === "daily") {
       const today = dateKey();
-      return buildDailyQuiz(g.words, WORDS, today, retryFor(g.retry, today));
+      return buildDailyQuiz(g.words, all, today, retryFor(g.retry, today));
     }
-    if (mode === "weekly") return buildWeeklyQuiz(g.words, WORDS);
-    return buildQuiz(g.words, WORDS);
+    if (mode === "weekly") return buildWeeklyQuiz(g.words, all);
+    return buildQuiz(g.words, all);
   }, [mode]);
   // 聞く 問題は、声が 出せて 音が 出る ときだけ（それ以外は 読む 問題に する）
   const canSpeak = useCanSpeak();

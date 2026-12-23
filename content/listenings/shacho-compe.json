@@ -3,6 +3,7 @@
   "id": "shacho-compe",
   "title": "社長が 見る こと",
   "focus": "社長は、発表の 何を 見ますか。3つ あります。",
+  "place": { "stage": "ido-compe", "week": 23, "kind": "aisatsu" },
   "participants": [
     {
       "id": "matsui",

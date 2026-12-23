@@ -1,5 +1,5 @@
 {
-  "$comment": "プルリクエスト（アプリの 中の GitHub の 形の 画面。docs/design/09_チケットと朝礼.md §2-2）。画面の 字（Pull requests・Open・Files changed・Approve・Merged）は 本物と 同じ 英語。題・説明・質問・コメントは やさしい 日本語。diff の コードは 英語の まま（日本語を 入れない）。diff は public/tools/bug_report/site1-food-order/app.html の バグ（数を 変えても 合計が 変わらない）を 直す 形。質問は、答えの 行を 押して 答える（読む 確認）。レビューの コメントは 学生が 自分で 書く（選択式に しない）。review は、行を 選んで 作った 人に 質問を 書く 所（ていねいか・質問の 形かで 判定。返事は 決まった 文）。task は 直した バグの 画面（学生が 作った イシューと つなぐ）。keywords は 判定に 使う（組ごとに どれか 1つ）。",
+  "$comment": "プルリクエスト（アプリの 中の GitHub の 形の 画面。docs/design/09_チケットと朝礼.md §2-2）。画面の 字（Pull requests・Open・Files changed・Approve・Merged）は 本物と 同じ 英語。題・説明・質問・コメントは やさしい 日本語。diff の コードは 英語の まま（日本語を 入れない）。diff は public/tools/bug_report/site1-food-order/app.html の バグ（数を 変えても 合計が 変わらない）を 直す 形。質問は、答えの 行を 押して 答える（読む 確認）。レビューの コメントは 学生が 自分で 書く（選択式に しない）。review は、行を 選んで 作った 人に 質問を 書く 所（ていねいか・質問の 形かで 判定。返事は 上から 見て keywords が 合う もの、無ければ other。line が あれば その 行だけ）。task は 直した バグの 画面（学生が 作った イシューと つなぐ）。keywords は 判定に 使う（組ごとに どれか 1つ）。",
   "pulls": [
     {
       "id": "stage2-fix",
@@ -73,22 +73,89 @@
         "frame": "ここは なぜ 〜か。",
         "replies": [
           {
-            "id": "why",
-            "about": "Asks why this line was changed (the reason for the change).",
-            "keywords": ["なぜ", "どうして", "理由", "変え", "かえ"],
-            "text": "renderItems() は 合計を 計算しません。だから、renderAll() に 変えました。"
-          },
-          {
             "id": "test",
             "about": "Asks whether the change was tested or checked.",
-            "keywords": ["テスト", "てすと", "確認", "かくにん", "ためし"],
+            "keywords": ["テスト", "てすと", "確認", "かくにん", "ためし", "試し"],
             "text": "はい。数を 変えて、合計も 変わる ことを 確認しました。"
           },
           {
+            "id": "way",
+            "about": "Asks whether there is another way to fix it.",
+            "keywords": ["方法", "ほうほう", "やり方", "やりかた"],
+            "text": "ほかの 方法も あります。でも、これが いちばん 安全です。"
+          },
+          {
+            "id": "other-screens",
+            "about": "Asks whether other screens or other parts are affected.",
+            "keywords": ["ほか", "画面は", "画面も", "画面に", "影響"],
+            "text": "変えたのは、ここだけです。ほかの 画面は 変わりません。"
+          },
+          {
+            "id": "difference",
+            "about": "Asks what the difference between renderItems and renderAll is.",
+            "keywords": ["ちがい", "違い", "ちがう", "違う", "ちがいます", "違います"],
+            "text": "renderItems() は リストだけ 作ります。renderAll() は 合計も 計算します。"
+          },
+          {
+            "id": "removed",
+            "about": "Asks why the old line was removed, or whether it is safe to remove it.",
+            "keywords": [
+              "消し",
+              "けし",
+              "消す",
+              "けす",
+              "いらない",
+              "要らない",
+              "いりません",
+              "なくし"
+            ],
+            "text": "renderItems() は、renderAll() の 中に あります。だから、消しても 大丈夫です。"
+          },
+          {
+            "id": "why",
+            "about": "Asks why this line was changed (the reason for the change).",
+            "keywords": ["なぜ", "どうして", "理由", "変え", "かえ"],
+            "text": "renderItems() は 合計を 計算しません。だから、renderAll() に 変えました。",
+            "other": true
+          },
+          {
+            "id": "what-old",
+            "about": "Asks what the function renderItems does.",
+            "keywords": ["renderItems"],
+            "text": "renderItems() は、リストだけを 作ります。合計は 計算しません。"
+          },
+          {
             "id": "what",
-            "about": "Asks what this line or the function renderAll does.",
-            "keywords": ["何", "なに", "なん", "どんな", "renderAll"],
+            "about": "Asks what the function renderAll does.",
+            "keywords": ["renderAll"],
             "text": "renderAll() は、リストを 作って、合計も 計算します。"
+          },
+          {
+            "id": "line-removed",
+            "about": "Asks what this removed line does or means.",
+            "keywords": ["何", "なに", "なん", "どんな", "意味", "いみ"],
+            "text": "この 行は、リストだけを 作りました。だから、消しました。",
+            "line": [3]
+          },
+          {
+            "id": "line-added",
+            "about": "Asks what this added line does or means.",
+            "keywords": ["何", "なに", "なん", "どんな", "意味", "いみ"],
+            "text": "この 行は、合計も 計算します。だから、足しました。",
+            "line": [4]
+          },
+          {
+            "id": "fine",
+            "about": "Asks whether this change is correct or fine.",
+            "keywords": [
+              "いいですか",
+              "いいでしょうか",
+              "大丈夫",
+              "だいじょうぶ",
+              "正しい",
+              "直り"
+            ],
+            "text": "はい、大丈夫です。数を 変えると、合計も 変わります。"
           }
         ]
       }

@@ -1,0 +1,276 @@
+import { useCallback, useEffect, useMemo } from "react";
+import { CanvasPanel } from "@/factory/CanvasPanel";
+import { block, box, cyl, FLAT, merge } from "@/factory/kit";
+import { Prop, SkyDome } from "@/factory/props";
+import { AR_RUBY } from "@/factory/text-canvas";
+import { playSfx } from "@/lib/audio";
+import { t } from "@/lib/t";
+import { onFx } from "@/stages/events";
+import { Board } from "@/stages/life/InariScene";
+import { fitRuby } from "@/stages/life/weekend-draw";
+import { HitBox, PanelRows } from "@/stages/life/weekend-parts";
+import { usePlay } from "@/stages/play-store";
+import { b, pool, terrazzo, type PaintFloor, type Parts } from "@/stages/travel-art/drawing";
+import { crown, shade } from "@/stages/travel-art/garden";
+import { Detail, Surface } from "@/stages/travel-art/surfaces";
+import { Crowd, Walkers } from "@/three/Crowd";
+import { Interactable } from "@/three/Interactable";
+import { WordSpot } from "@/three/WordSpot";
+import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import type { Rect, V3 } from "@/three/layout";
+import { walkTo } from "@/three/player";
+
+/**
+ * 大阪の 駅前の 広場（週末の 神戸。docs/design/13_週ごとの並び.md §16）。
+ * 阪急・阪神・JR の 表を 読む（神戸の 駅の 名前が「神戸三宮」と「三ノ宮」で ちがう）→ 阪急の 入口を さがす（阪急と 阪神は 字が にて いる）。
+ * 3つの 入口が 1つの 広場に ならぶ 形は、くらべる ために 作った 物（本物の 梅田では はなれて いる）。
+ * 駅の 名前の 出どころは docs/research/神戸.md。ねだん・時間・のりばの 番号は 書かない。
+ *
+ * 台本との 約束:
+ *   地点: start  アップ: hyo
+ *   押せる 物: hyo・gyo-hankyu・gyo-hanshin・gyo-jr（表の 行）・iri-hankyu・iri-hanshin・iri-jr（入口）
+ *   演出（fx）: go-iri
+ */
+
+const WALK: Rect = { minX: -9, maxX: 9, minZ: -5.6, maxZ: 7.4 };
+const HYO: V3 = [0, 1.72, 0.2];
+const HYO_SIZE: [number, number] = [3.3, 1.9];
+const TITLE_H = 0.2;
+const GATE_Z = -6.4;
+
+const LINES = [
+  { id: "hanshin", x: -6, color: "#1f4f8f", from: "umeda", to: "kobesannomiya" },
+  { id: "hankyu", x: 0, color: "#6b2438", from: "umeda", to: "kobesannomiya" },
+  { id: "jr", x: 6, color: "#1c6fb8", from: "osaka", to: "sannomiya" },
+] as const;
+/** 表の 行の 順番。 */
+const ROWS = ["hankyu", "hanshin", "jr"] as const;
+
+export function KobeEkiScene() {
+  useSceneLayout({
+    anchors: { start: { pos: [0, 0, 5.4], yaw: Math.PI } },
+    walk: [WALK],
+    blocks: [{ minX: -1.8, maxX: 1.8, minZ: HYO[2] - 0.35, maxZ: HYO[2] + 0.3 }],
+    shots: { hyo: { pos: [0, 1.6, 3.7], look: [0, 1.22, 0], fov: 50 } },
+    camera: { mode: "follow", distance: 4.8, height: 2.0, yaw: 0 },
+    bounds: { minX: -10, maxX: 10, minZ: -7, maxZ: 10, maxY: 8 },
+    showPlayer: true,
+  });
+
+  const waiting = usePlay((s) => s.waitingFor);
+  const on = (id: string) => waiting === `click:${id}`;
+  useEffect(
+    () =>
+      onFx((id) => {
+        if (id !== "go-iri") return;
+        playSfx("pi");
+        walkTo(0, GATE_Z + 1.0);
+      }),
+    [],
+  );
+  const station = useMemo(() => stationGeometry(), []);
+  const frame = useMemo(
+    () =>
+      merge([
+        box(HYO_SIZE[0] + 0.12, HYO_SIZE[1] + 0.12, 0.08, "#55606e", { pos: [0, 0, -0.05] }),
+        ...[-1, 1].map((s) =>
+          box(0.1, HYO[1], 0.1, "#55606e", { pos: [s * 1.45, -HYO[1] / 2, -0.12] }),
+        ),
+      ]),
+    [],
+  );
+  const floor = useCallback<PaintFloor>((ctx) => paintFloor(ctx), []);
+
+  return (
+    <>
+      <Lights preset="day" />
+      <SkyDome />
+      <mesh geometry={station} material={FLAT} raycast={() => null} />
+      <Detail make={trees} />
+      <Surface draw={floor} extent={[-14, -7, 14, 12]} y={0.012} />
+      <WalkSurface size={[20, 16]} center={[0, 1]} />
+
+      {/* 3つの 会社の 表 */}
+      <Interactable
+        id="hyo"
+        approach={[0, HYO[2] + 2.0]}
+        marker={[0, 2.95, HYO[2]]}
+        disabled={!on("hyo")}
+      >
+        <group position={HYO}>
+          <mesh geometry={frame} material={FLAT} />
+          <CanvasPanel
+            width={HYO_SIZE[0]}
+            height={HYO_SIZE[1]}
+            ppm={380}
+            fontText={ROWS.map((r) => t(`kobe.co.${r}`)).join("") + t("kobe.hyo.title")}
+            draw={drawTable}
+          />
+        </group>
+      </Interactable>
+      <PanelRows
+        ids={[null, "gyo-hankyu", "gyo-hanshin", "gyo-jr"]}
+        enabled={on("gyo-jr")}
+        position={HYO}
+        size={HYO_SIZE}
+        titleH={TITLE_H}
+      />
+      <WordSpot word="kanban" position={[0, HYO[1] + 0.76, HYO[2] + 0.03]} size={[2.2, 0.32]} />
+
+      {/* 3つの 入口（看板の 字を 読んで えらぶ） */}
+      {LINES.map((l) => (
+        <group key={l.id}>
+          <Board
+            position={[l.x, 3.55, GATE_Z + 0.5]}
+            size={[3.4, 0.86]}
+            text={t(`kobe.sign.${l.id}`)}
+            bg={l.color}
+            fg="#ffffff"
+          />
+          <Interactable
+            id={`iri-${l.id}`}
+            approach={[l.x, GATE_Z + 1.1]}
+            marker={[l.x, 2.55, GATE_Z + 0.6]}
+            disabled={!on("iri-hankyu")}
+          >
+            <HitBox position={[l.x, 2.0, GATE_Z + 0.3]} size={[3.6, 4.0, 0.7]} />
+          </Interactable>
+        </group>
+      ))}
+
+      <Prop url="station/bench" position={[8.3, 0, 3.6]} rotationY={-Math.PI / 2} />
+      <Prop url="station/clock" position={[-3.4, 0, -4.6]} />
+      <Crowd
+        people={[
+          { pos: [3.5, 0, 0.8], yaw: -2.0, casual: true, holding: "phone" },
+          { pos: [-5.0, 0, 1.6], yaw: 0.7, casual: true, holding: null },
+          { pos: [-4.2, 0, 2.0], yaw: -1.9, casual: true, holding: "coffee" },
+        ]}
+      />
+      <Walkers
+        people={[
+          { from: [-8.2, -2.6], to: [8.2, -2.4], speed: 1.2, at: 0.2, casual: true },
+          { from: [8.4, -3.8], to: [-8.4, -4.0], speed: 1.1, at: 0.45, casual: true },
+          { from: [6.0, 6.6], to: [6.0, -5.2], speed: 1.0, at: 0.35, casual: true },
+        ]}
+      />
+      <Ready />
+    </>
+  );
+}
+
+function drawTable(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, w, h);
+  const th = h * TITLE_H;
+  ctx.fillStyle = "#2f3f5c";
+  ctx.fillRect(0, 0, w, th);
+  fitRuby(ctx, t("kobe.hyo.title"), w / 2, th * 0.8, w * 0.8, {
+    size: th * 0.5,
+    color: "#ffffff",
+    rubyColor: AR_RUBY,
+    align: "center",
+  });
+  // PanelRows と 同じ 行の 高さ（4行 ＋ 0.12）
+  const step = (h - th) / 4.12;
+  const cols = [w * 0.15, w * 0.45, w * 0.8] as const;
+  const cell = (text: string, col: number, row: number, k: number, color: string, ruby: string) =>
+    fitRuby(ctx, text, cols[col]!, th + step * (row + 0.84), w * (col ? 0.32 : 0.24), {
+      size: step * k,
+      color,
+      rubyColor: ruby,
+      align: "center",
+    });
+  ctx.fillStyle = "#e6ebf2";
+  ctx.fillRect(0, th, w, step * 1.04);
+  (["company", "from", "to"] as const).forEach((c, i) =>
+    cell(t(`kobe.hyo.${c}`), i, 0, 0.34, "#2a2523", "#0a6bd6"),
+  );
+  ROWS.forEach((id, i) => {
+    const l = LINES.find((x) => x.id === id)!;
+    const y = th + step * (i + 1.08);
+    ctx.fillStyle = l.color;
+    ctx.fillRect(w * 0.02, y + step * 0.06, w * 0.26, step * 0.88);
+    cell(t(`kobe.co.${id}`), 0, i + 1.06, 0.42, "#ffffff", AR_RUBY);
+    cell(t(`kobe.st.${l.from}`), 1, i + 1.06, 0.42, "#2a2523", "#0a6bd6");
+    cell(t(`kobe.st.${l.to}`), 2, i + 1.06, 0.48, "#8f2f4f", "#0a6bd6");
+    // 矢印
+    ctx.fillStyle = "#8b95a5";
+    ctx.beginPath();
+    ctx.moveTo(w * 0.605, y + step * 0.42);
+    ctx.lineTo(w * 0.632, y + step * 0.58);
+    ctx.lineTo(w * 0.605, y + step * 0.74);
+    ctx.fill();
+    ctx.fillStyle = "#cfd6e0";
+    ctx.fillRect(0, y + step * 0.99, w, 2);
+  });
+}
+
+/** 3つの 入口の 建物（色の ちがう 門）と、うしろの 町。 */
+function stationGeometry() {
+  const p: Parts = [
+    block(90, 0.04, 90, "#cfd3d6", { pos: [0, -0.06, 0] }),
+    // うしろの 長い 建物
+    block(23, 7.6, 4, "#eee9df", { pos: [0, 0, GATE_Z - 3.4] }),
+    box(23.4, 0.4, 4.6, "#c9c1b3", { pos: [0, 7.7, GATE_Z - 3.4] }),
+  ];
+  for (let i = 0; i < 12; i += 1)
+    p.push(box(1.3, 1.5, 0.08, "#a9cbe0", { pos: [-10.2 + i * 1.86, 5.8, GATE_Z - 1.36] }));
+  for (const l of LINES) {
+    // 門の はしら・上の はり・中の 明るい 通路と 改札
+    for (const s of [-1, 1])
+      p.push(block(0.5, 4.2, 1.6, l.color, { pos: [l.x + s * 1.95, 0, GATE_Z - 0.5] }));
+    p.push(block(4.4, 1.3, 1.7, l.color, { pos: [l.x, 2.95, GATE_Z - 0.45] }));
+    p.push(box(4.8, 0.12, 2.2, "#f5f1e8", { pos: [l.x, 4.32, GATE_Z - 0.3] }));
+    p.push(box(3.5, 2.95, 0.06, "#fdf1cf", { pos: [l.x, 1.48, GATE_Z - 1.3] }));
+    for (let k = -1; k <= 1; k += 1) {
+      p.push(block(0.24, 0.95, 0.9, "#8b95a5", { pos: [l.x + k * 1.05, 0, GATE_Z - 0.7] }));
+      p.push(box(0.2, 0.04, 0.3, "#3f8fd0", { pos: [l.x + k * 1.05, 0.98, GATE_Z - 0.4] }));
+    }
+  }
+  // 遠くの ビル
+  for (const [x, z, w, h, c] of [
+    [-17, -13, 7, 19, "#d7dee6"],
+    [-7, -19, 8, 25, "#cdd8e2"],
+    [4, -21, 9, 31, "#dbe3ea"],
+    [16, -14, 7, 22, "#d3d9e0"],
+    [-20, 3, 6, 15, "#e2dcd2"],
+    [20, 2, 6, 17, "#dde1e4"],
+  ] as const) {
+    p.push(block(w, h, 6, c, { pos: [x, 0, z] }));
+    for (let y = 2.4; y < h - 1; y += 2.2) {
+      p.push(box(w * 0.86, 1.1, 0.06, "#9fc0d8", { pos: [x, y, z + 3.02] }));
+      if (Math.abs(x) > 18)
+        p.push(box(0.06, 1.1, 5, "#9fc0d8", { pos: [x - Math.sign(x) * (w / 2 + 0.02), y, z] }));
+    }
+  }
+  for (const x of [-8.6, 8.6]) p.push(cyl(0.95, 0.5, "#b8a994", { pos: [x, 0.25, 6.2] }, 20));
+  return merge(p);
+}
+
+function trees(low: boolean): Parts {
+  const p: Parts = [];
+  for (const [x, z] of [
+    [-8.6, 6.2],
+    [8.6, 6.2],
+    [-11.8, -1.5],
+    [11.8, -1.5],
+  ] as const)
+    crown(p, x, 2.9, z, 1.0, low, true);
+  for (const x of [-10.6, 10.6])
+    for (let z = -4; z <= 6; z += 2.5) p.push(b(x, 0.35, z, 0.12, 0.7, 0.12, "#7d8794"));
+  return p;
+}
+
+function paintFloor(ctx: CanvasRenderingContext2D) {
+  terrazzo(ctx, 14, 12, "#e4ddd2", 1.1);
+  for (const l of LINES) {
+    // 入口の 前の 色の 帯と 点字の 板
+    ctx.fillStyle = `${l.color}38`;
+    ctx.fillRect(l.x - 1.7, GATE_Z + 0.4, 3.4, 1.5);
+    ctx.fillStyle = "#f2c94c";
+    ctx.fillRect(l.x - 0.16, GATE_Z + 0.4, 0.32, 5);
+  }
+  pool(ctx, 0, HYO[2] - 0.1, 2.1, 0.6, "#4a443c70");
+  for (const x of [-8.6, 8.6]) shade(ctx, x, 6.2, 2);
+}

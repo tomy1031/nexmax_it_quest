@@ -5,7 +5,8 @@ import { mkdirSync } from "node:fs";
 /**
  * 仕事「会社の 電話（上級）：聞いて メモする」（docs/design/09_チケットと朝礼.md §11-7）を 最初から 最後まで 通す。
  * 行き先 ボード → 電話に 出る → 相手（Aoba 青山店の 店長）の 声を 聞いて 答える（書く／言う）→
- * 番号を 復唱（相手が 1回 数字を 直す）→ 時間が 6時に 変わる → 見本なしで 伝言メモ → 机に 置く → 修了証。
+ * 番号を 復唱（相手が 1回 数字を 直す）→ 時間が 6時に 変わる → 見本なしで 伝言メモ → 机に 置く →
+ * 次の 日: 自分から 電話を かける（番号を 打つ → 名乗る → 店長を 呼んで もらう → 用件 → お礼 → 切る。§11-8）→ 修了証。
  * 1本目: キーが 無い（ブラウザの 声。作り物の __fakeSpeak）。字は かくれて いて、2回 聞き直すと 字を 見られる。
  * 2本目: キーが ある（作り物の Gemini Live）。マイクで 言う。
  * どちらも 1回目は わざと まちがえる。
@@ -40,7 +41,7 @@ const quest = (page: Page, fn: string, arg?: string) =>
 const ANSWERS: [string, string][] = [
   ["もしもし。", "お電話 ありがとうございます。ネクストメイクで ございます。"],
   ["ヘンディさんは 外出して おります。", "申し訳ございません。ヘンディは 外出して おります。"],
-  ["090-2468-1357", "090-2468-1357ですね。"],
+  ["090-0246-1357", "090-0246-1357ですね。"],
   ["分かりました。", "1375ですね。"],
   ["かしこまりました。ヘンディさんに 伝えます。", "かしこまりました。ヘンディに 伝えます。"],
 ];
@@ -87,11 +88,11 @@ async function callSpeech(page: Page, tag: string) {
       const said = await page.evaluate(
         () => (window as unknown as { __fakeSpeak: string[] }).__fakeSpeak,
       );
-      expect(said.join(" ")).toContain("ぜろきゅうぜろにいよんろくはちいちさんごおなな");
+      expect(said.join(" ")).toContain("ぜろきゅうぜろぜろにいよんろくいちさんごおなな");
       // 番号を 自分の メモに 書く（次の 伝言メモの 画面に 出る）
       await page
         .getByTestId("call-notes")
-        .fill("青山店 店長\nメニュー 写真\n5時 携帯\n090-2468-1357");
+        .fill("青山店 店長\nメニュー 写真\n5時 携帯\n090-0246-1357");
     }
     const [wrong, right] = ANSWERS[i]!;
     await page.getByTestId("call-input").fill(wrong);
@@ -110,7 +111,7 @@ async function callSpeech(page: Page, tag: string) {
   // 時間が 変わった → メモを 直す
   await page
     .getByTestId("call-notes")
-    .fill("青山店 店長\nメニュー 写真\n6時まで 携帯\n090-2468-1375");
+    .fill("青山店 店長\nメニュー 写真\n6時まで 携帯\n090-0246-1375");
   await expect(page.getByTestId("call")).toHaveAttribute("data-phase", "end", { timeout: 8000 });
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/${tag}-call-9-end.png` });
@@ -131,7 +132,7 @@ async function callLive(page: Page, tag: string) {
         await expect(page.getByTestId("call-line-hidden").first()).toBeVisible();
         await page
           .getByTestId("call-notes")
-          .fill("青山店 店長 メニュー写真 6時 携帯 090-2468-1375");
+          .fill("青山店 店長 メニュー写真 6時 携帯 090-0246-1375");
         await page.screenshot({ path: `${SHOTS}/${tag}-call-2-live.png` });
       }
       await page.getByTestId("call-mic").click();
@@ -147,6 +148,78 @@ async function callLive(page: Page, tag: string) {
   }
   await expect(page.getByTestId("call")).toHaveAttribute("data-phase", "end", { timeout: 8000 });
   await page.screenshot({ path: `${SHOTS}/${tag}-call-9-end.png` });
+  await page.getByTestId("call-done").click();
+}
+
+/** 自分から かける 電話の 答え（番ごと。人が 代わる 番は 学生の 番では ない）。 */
+const OUT_ANSWERS: [turn: number, wrong: string, right: string][] = [
+  [0, "もしもし、ソクです。", "お世話に なって おります。ネクストメイクの ソクです。"],
+  [1, "写真の 件です。", "店長は いらっしゃいますか。"],
+  [3, "写真の 件です。", "ネクストメイクの ソクです。写真の 件で お電話しました。"],
+  [4, "15枚 お願いします。", "写真は 5枚 お願いします。"],
+  [5, "ありがとう ございます。", "ありがとう ございます。失礼します。"],
+];
+
+/** 番号を 打つ（1回目は きのうの 携帯の 番号）。 */
+async function dial(page: Page, tag: string) {
+  const call = page.getByTestId("call");
+  await expect(call).toHaveAttribute("data-phase", "ring");
+  await expect(page.getByTestId("call-prep")).toContainText("03-6345-0123");
+  await expect(page.getByTestId("call-pickup")).toHaveCount(0);
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/${tag}-out-0-dial.png` });
+  await page.getByTestId("call-dial-input").fill("090-0246-1375");
+  await page.getByTestId("call-dial-go").click();
+  await expect(page.getByTestId("call-dial-ng")).toBeVisible();
+  await expect(call).toHaveAttribute("data-phase", "ring");
+  await page.getByTestId("call-dial-input").fill("03-6345-0123");
+  await page.getByTestId("call-dial-input").press("Enter");
+}
+
+async function callOut(page: Page, tag: string, live: boolean) {
+  const call = page.getByTestId("call");
+  if (live)
+    await page.evaluate(
+      (a) => {
+        (window as unknown as { __fakeLive: unknown }).__fakeLive = { answers: a, reply: "はい。" };
+      },
+      OUT_ANSWERS.flatMap(([, wrong, right]) => [wrong, right]),
+    );
+  await dial(page, tag);
+  await expect(call).toHaveAttribute("data-mode", live ? "live" : "speech");
+  const say = async (text: string) => {
+    if (live) {
+      await page.getByTestId("call-mic").click();
+      await expect(call).toHaveAttribute("data-phase", "talking");
+      await page.getByTestId("call-mic").click();
+    } else {
+      await page.getByTestId("call-input").fill(text);
+      await page.getByTestId("call-send").click();
+    }
+  };
+  for (const [n, [turn, wrong, right]] of OUT_ANSWERS.entries()) {
+    await expect(call).toHaveAttribute("data-turn", String(turn), { timeout: 12000 });
+    await waitYou(page, turn);
+    // 枚数の 所では、3回 だめなら 見本が 出て 進める（声が 無い とき）
+    const stuck = turn === 4 && !live;
+    for (let i = 0; i < (stuck ? 3 : 1); i += 1) {
+      await expect(page.getByTestId("call-stuck")).toHaveCount(0);
+      await say(wrong);
+      await expect(page.getByTestId("call-verdict")).toHaveAttribute("data-ok", "false");
+      await waitYou(page, turn);
+    }
+    if (stuck) {
+      await expect(page.getByTestId("call-stuck")).toContainText("5枚");
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: `${SHOTS}/${tag}-out-4-stuck.png` });
+      await page.getByTestId("call-skip").click();
+    } else await say(right);
+    await expect(page.getByTestId("call-me")).toHaveCount(n + 1);
+    if (turn === 3) await page.screenshot({ path: `${SHOTS}/${tag}-out-3-tencho.png` });
+  }
+  await expect(call).toHaveAttribute("data-phase", "end", { timeout: 8000 });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${SHOTS}/${tag}-out-9-end.png` });
   await page.getByTestId("call-done").click();
 }
 
@@ -178,7 +251,7 @@ async function memo(page: Page, tag: string, notes: string) {
   await expect(page.getByTestId("dengon-item-jikan")).toHaveAttribute("data-status", "missing");
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/${tag}-memo-2-fail.png` });
-  await fill({ dare: "Aoba 青山店の 店長", bango: "携帯 090-2468-1375", jikan: "6時までに" });
+  await fill({ dare: "Aoba 青山店の 店長", bango: "携帯 090-0246-1375", jikan: "6時までに" });
   await page.getByTestId("dengon-check").click();
   await expect(page.getByTestId("dengon-verdict")).toHaveAttribute("data-ok", "true");
   await page.waitForTimeout(300);
@@ -233,22 +306,31 @@ async function run(page: Page, tag: string, live: boolean) {
         await expect(page.getByTestId("certificate")).toBeVisible();
         await page.waitForTimeout(500);
         await page.screenshot({ path: `${SHOTS}/${tag}-zz-certificate.png` });
-        expect(panels).toEqual(["dengon:call:umeda-tencho", "dengon:umeda-tencho", "certificate:"]);
+        expect(panels).toEqual([
+          "dengon:call:umeda-tencho",
+          "dengon:umeda-tencho",
+          "dengon:call:aoyama-orikaeshi",
+          "certificate:",
+        ]);
         expect(waits).toEqual([
           "click:ikisaki",
           "click:phone",
           "click:my-desk",
           "click:hendy-desk",
           "click:hendy",
+          "click:hendy",
+          "click:orikaeshi-memo",
+          "click:phone",
         ]);
         expect(errors).toEqual([]);
         return;
       }
       if (p.panel.id !== "dengon") throw new Error(`知らない 画面: ${key}`);
-      if (p.panel.mode?.startsWith("call:")) {
+      if (p.panel.mode === "call:aoyama-orikaeshi") await callOut(page, tag, live);
+      else if (p.panel.mode?.startsWith("call:")) {
         if (live) await callLive(page, tag);
         else await callSpeech(page, tag);
-      } else await memo(page, tag, live ? "090-2468-1375" : "6時まで");
+      } else await memo(page, tag, live ? "090-0246-1375" : "6時まで");
       await page.waitForTimeout(300);
       continue;
     }
@@ -263,6 +345,11 @@ async function run(page: Page, tag: string, live: boolean) {
         await page.screenshot({ path: `${SHOTS}/${tag}-stage-${p.sectionId}.png` });
       }
       const text = p.line?.text ?? "";
+      if (text.includes("先に 見ます") && !seen.has("prep")) {
+        seen.add("prep");
+        await page.waitForTimeout(1500);
+        await page.screenshot({ path: `${SHOTS}/${tag}-fx-prep.png` });
+      }
       if (text.includes("行き先") && !seen.has("board")) {
         seen.add("board");
         await page.waitForTimeout(1500);
@@ -274,11 +361,12 @@ async function run(page: Page, tag: string, live: boolean) {
     }
     if (p.waitingFor) {
       const w = p.waitingFor;
-      if (!seen.has(`wait-${w}`)) {
-        seen.add(`wait-${w}`);
+      const at = p.sectionId === "s04-orikaeshi" ? "s04-" : "";
+      if (!seen.has(`${at}wait-${w}`)) {
+        seen.add(`${at}wait-${w}`);
         waits.push(w);
         await page.waitForTimeout(1200);
-        await page.screenshot({ path: `${SHOTS}/${tag}-wait-${w.replace(":", "-")}.png` });
+        await page.screenshot({ path: `${SHOTS}/${tag}-${at}wait-${w.replace(":", "-")}.png` });
       }
       await quest(page, "emit", w);
       await page.waitForTimeout(300);

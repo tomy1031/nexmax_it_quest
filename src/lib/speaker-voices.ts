@@ -40,6 +40,10 @@ export const SPEAKER_VOICES: Record<string, SpeakerVoiceProfile> = {
   doctor: { geminiVoice: "Charon", gender: "m", pitch: 0.92, rate: 0.85 },
   kanrinin: { geminiVoice: "Charon", gender: "m", pitch: 0.84, rate: 0.84 },
   haitatsu: { geminiVoice: "Puck", gender: "m", pitch: 1.0, rate: 0.85 },
+  // 不動産屋の 人（部屋を 借りる。docs/design/25_生活のステージ2.md）: 明るい 女性の 声
+  fudosan: { geminiVoice: "Kore", gender: "f", pitch: 1.02, rate: 0.85 },
+  // 健康診断の 検査の 人: はっきりした 声
+  kensa: { geminiVoice: "Kore", gender: "m", pitch: 0.98, rate: 0.85 },
   // りさ先生: 女性の 少しだけ 高めの 可愛らしい 声
   teacher: { geminiVoice: "Aoede", gender: "f", pitch: 1.16, rate: 0.86 },
   risa: { geminiVoice: "Aoede", gender: "f", pitch: 1.16, rate: 0.86 },
@@ -48,13 +52,20 @@ export const SPEAKER_VOICES: Record<string, SpeakerVoiceProfile> = {
   kimura: { geminiVoice: "Charon", gender: "m", pitch: 0.88, rate: 0.84 },
   // 森さん（ネオンモールの 若い 社員。社員食堂。docs/design/19_案件の構成.md §2）: 明るい 若い 女性の 声
   mori: { geminiVoice: "Kore", gender: "f", pitch: 1.1, rate: 0.85 },
+  // 受託の お客さま（docs/design/19_案件の構成.md §18・§19。架空の 人）: 森本さんは 落ち着いた 女性、沢田部長は 低めの 男性の 声
+  morimoto: { geminiVoice: "Kore", gender: "f", pitch: 1.02, rate: 0.85 },
+  sawada: { geminiVoice: "Charon", gender: "m", pitch: 0.84, rate: 0.84 },
   // 松井社長（入社式の 社長の 話。docs/design/16_社長の話.md §3）: 落ち着いた 社長らしい 声。
   // Live で 使えると 分かって いる 声から えらんだ（読み方の 指示は scripts/generate_audio.ts の styleHintFor）
   matsui: { geminiVoice: "Charon", gender: "m", pitch: 0.86, rate: 0.82 },
   // ネクマックス: 明るく 親しみやすい マスコットボイス
   nexmax: { geminiVoice: "Zephyr", gender: "f", pitch: 1.12, rate: 0.86 },
   staff: { geminiVoice: "Orus", gender: "m", pitch: 0.92, rate: 0.86 },
+  // テレビの ニュースの 人: 落ち着いた 男性の 声
+  announcer: { geminiVoice: "Charon", gender: "m", pitch: 0.96, rate: 0.86 },
   announce: { geminiVoice: "Aoede", gender: "f", pitch: 1.06, rate: 0.86 },
+  // 案内の 人（京都の 神社・奈良公園・神戸の 北野。聞く 練習）: 明るく 落ち着いた 女性の 声
+  guide: { geminiVoice: "Leda", gender: "f", pitch: 1.04, rate: 0.85 },
   people: { geminiVoice: "Fenrir", gender: "m", pitch: 0.95, rate: 0.86 },
   yamada: { geminiVoice: "Fenrir", gender: "m", pitch: 0.98, rate: 0.86 },
   tanaka: { geminiVoice: "Orus", gender: "m", pitch: 0.95, rate: 0.86 },

@@ -1,0 +1,238 @@
+{
+  "$comment": "1文ずつ 聞いて 打つ 練習（docs/design/16_社長の話.md §11）。駅の 前の ガイドさんの 案内。事実は docs/research/週末の観光.md と 今までの 文に ある ものだけ。聞いた とおりに おじぎを して、手水舎へ 行く。",
+  "id": "inari-guide",
+  "title": "ガイドさんの 案内",
+  "focus": "鳥居の 前で、何を しますか。",
+  "place": {
+    "stage": "kyoto",
+    "week": 5,
+    "kind": "annai"
+  },
+  "participants": [
+    {
+      "id": "guide",
+      "name": "ガイドさん",
+      "voice": "Leda"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "guide",
+      "text": "ここは、伏見稲荷大社です。"
+    },
+    {
+      "speaker": "guide",
+      "text": "赤い 門の 名前は、鳥居です。"
+    },
+    {
+      "speaker": "guide",
+      "text": "鳥居は、神社の 入口です。"
+    },
+    {
+      "speaker": "guide",
+      "text": "入る 前に、1回 おじぎを しましょう。"
+    },
+    {
+      "speaker": "guide",
+      "text": "次に、水で 手と 口を 洗います。"
+    },
+    {
+      "speaker": "guide",
+      "text": "おくに、たくさんの 鳥居が あります。"
+    }
+  ],
+  "keywords": [
+    "ここ",
+    "伏見稲荷大社",
+    "赤い",
+    "門",
+    "名前",
+    "鳥居",
+    "神社",
+    "入口",
+    "入る",
+    "前",
+    "1回",
+    "おじぎ",
+    "次",
+    "水",
+    "手",
+    "口",
+    "洗います",
+    "おく",
+    "たくさん",
+    "あります"
+  ],
+  "preOpen": ["ます", "です", "ましょう"],
+  "sounds": [
+    ["1回", "いっかい"],
+    ["伏見稲荷大社", "ふしみいなりたいしゃ"]
+  ],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "鳥居",
+      "en": "shrine gate"
+    },
+    {
+      "word": "おじぎ",
+      "en": "bow"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "鳥居",
+        "en": "shrine gate"
+      },
+      {
+        "word": "おじぎ",
+        "en": "bow"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "shiro",
+              "label": "お城",
+              "image": "/img/words/shiro.webp"
+            },
+            {
+              "id": "inari",
+              "label": "神社",
+              "image": "/img/words/jinja.webp"
+            },
+            {
+              "id": "eki",
+              "label": "駅",
+              "icons": ["🚉"]
+            }
+          ],
+          "answer": "inari"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "kaisatsu",
+              "label": "改札",
+              "image": "/img/words/kaisatsu.webp"
+            },
+            {
+              "id": "noren",
+              "label": "のれん",
+              "image": "/img/tips/why-noren.webp"
+            },
+            {
+              "id": "torii",
+              "label": "鳥居",
+              "image": "/img/words/torii.webp"
+            }
+          ],
+          "answer": "torii"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "iriguchi",
+              "label": "神社の 入口",
+              "icons": ["⛩️", "🚶", "➡️"]
+            },
+            {
+              "id": "deguchi",
+              "label": "駅の 出口",
+              "icons": ["🚉", "🚶"]
+            },
+            {
+              "id": "mise",
+              "label": "店の 入口",
+              "icons": ["🏪", "🚶"]
+            }
+          ],
+          "answer": "iriguchi"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "te",
+              "label": "手を たたく",
+              "icons": ["👏"]
+            },
+            {
+              "id": "hashiru",
+              "label": "走る",
+              "icons": ["🏃"]
+            },
+            {
+              "id": "ojigi",
+              "label": "おじぎを する",
+              "icons": ["🙇"]
+            }
+          ],
+          "answer": "ojigi"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "temizu",
+              "label": "手と 口を 洗う",
+              "icons": ["🤲", "💧"]
+            },
+            {
+              "id": "ashi",
+              "label": "足を 洗う",
+              "icons": ["🦶", "💧"]
+            },
+            {
+              "id": "nomu",
+              "label": "お茶を 飲む",
+              "icons": ["🍵"]
+            }
+          ],
+          "answer": "temizu"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "hitotsu",
+              "label": "鳥居が 1つ",
+              "icons": ["⛩️"]
+            },
+            {
+              "id": "takusan",
+              "label": "たくさんの 鳥居",
+              "icons": ["⛩️", "⛩️", "⛩️", "⛩️"]
+            },
+            {
+              "id": "yama",
+              "label": "たくさんの 山",
+              "icons": ["⛰️", "⛰️", "⛰️", "⛰️"]
+            }
+          ],
+          "answer": "takusan"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "kiku-inari-guide",
+    "title": "ガイドさんの 案内",
+    "text": "鳥居は 神社の 入口。入る 前に 1回 おじぎ。次に、水で 手と 口を 洗う。"
+  }
+}

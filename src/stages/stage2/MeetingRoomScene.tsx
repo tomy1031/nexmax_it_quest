@@ -27,7 +27,7 @@ import { useListeningStage } from "@/lib/listening/stage-store";
 import { NameTag } from "@/stages/stage1/OfficeScenes";
 import { useBoard } from "@/stages/stage2/board-store";
 import { useSeatedTeam } from "@/stages/stage2/team-seats";
-import { Whiteboard } from "@/stages/stage2/Whiteboard";
+import { BOARD_H, BOARD_W, Whiteboard } from "@/stages/stage2/Whiteboard";
 import { SeiriBoard } from "@/stages/stage2/seiri-parts";
 import { Chibi, type ChibiMotion } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
@@ -38,6 +38,7 @@ import { SesBoard, SesMeetingParts, SesMonitor } from "@/stages/stage2/ses-meeti
 import { SES_SHOTS, useSesState } from "@/stages/stage2/ses-meeting-state";
 import { HorensoBoard } from "@/stages/stage2/horenso-parts";
 import { HORENSO_SHOTS, useHorensoBoard } from "@/stages/stage2/horenso-state";
+import { MarineCards, MarineWhiteboard, useMarineBoard } from "@/stages/juta/MarineBoard";
 import { KishaBoard } from "@/stages/stage2/kisha-board";
 import { CompeScreen, HappyoStand, lookOf } from "@/stages/stage2/compe-parts";
 import { COMPE_SHOTS, HAPPYO_STAND, useCompe, useCompeStage } from "@/stages/stage2/compe-state";
@@ -62,6 +63,9 @@ const YAMAMOTO = {
 
 const MATSUI = lookOf("matsui");
 const RISA = lookOf("risa");
+const MORIMOTO = { ...DEFAULT_AVATAR, ...LOOKS.find((c) => c.id === "morimoto")!.look };
+const OKUDA = { ...DEFAULT_AVATAR, ...LOOKS.find((c) => c.id === "okuda")!.look };
+const SAWADA = { ...DEFAULT_AVATAR, ...LOOKS.find((c) => c.id === "sawada")!.look };
 
 const DOOR: V3 = [-3.0, 0, 3.3];
 const YAMAMOTO_STAND: V3 = [-1.9, 0, 2.4];
@@ -196,6 +200,12 @@ export function MeetingRoomScene() {
   useCompeStage(compe);
   const owari = useCompe((s) => s.slide === "owari");
   const clap = useCompe((s) => s.clap) && compe;
+  // 受託（要件定義の 後半・見積もり）: 山本社長は いない。お客さまの 森本さんと 沢田部長（s05 だけ）。白板は 場面ごと
+  // （docs/design/19_案件の構成.md §19・§20）
+  const juta = usePlay((s) => s.stageId === "youken" || s.stageId === "mitsumori");
+  const jutaMeeting = usePlay((s) => s.stageId === "youken" && /^s05b?-/.test(s.sectionId));
+  const mitsumori = usePlay((s) => s.stageId === "mitsumori");
+  const marineBoard = useMarineBoard();
   // アップの 間は 名前の 札を 出さない（手前の 人の 札が 大きく なって ホワイトボードを かくすため）
   const showTags = usePlay((s) => !s.focus);
   const line = usePlay((s) => s.line);
@@ -212,10 +222,11 @@ export function MeetingRoomScene() {
   const [entered, setEntered] = useState(() => usePlay.getState().sectionId !== "s02-team");
   useEffect(() => {
     const adv = usePlay.getState().stageId === "stage3-adv";
+    const youken = usePlay.getState().stageId === "youken";
     useBoard.setState({
-      known: usePlay.getState().sectionId === "s04-question",
+      known: youken || usePlay.getState().sectionId === "s04-question",
       // 上級（stage3-adv）は 開いた ときの 短い 答えが ちがう。半分の カードは 毎回 はじめから
-      meetingId: adv ? "aoba-kickoff-adv" : "aoba-kickoff",
+      meetingId: youken ? "mg-kickoff" : adv ? "aoba-kickoff-adv" : "aoba-kickoff",
       half: [],
     });
     return onFx((id) => {
@@ -285,18 +296,22 @@ export function MeetingRoomScene() {
     ? release
       ? "release.monitorTitle"
       : "compe.monitorTitle"
-    : horenso
-      ? "horenso.monitorTitle"
-      : "s2.monitorTitle";
+    : juta
+      ? "marine.roomTitle"
+      : horenso
+        ? "horenso.monitorTitle"
+        : "s2.monitorTitle";
   const monitorSub = compe
     ? release
       ? "release.monitorSub"
       : "compe.monitorSub"
-    : horenso
-      ? "horenso.monitorSub"
-      : seiri
-        ? "seiri.monitor"
-        : "s2.monitorSub";
+    : juta
+      ? "marine.roomSub"
+      : horenso
+        ? "horenso.monitorSub"
+        : seiri
+          ? "seiri.monitor"
+          : "s2.monitorSub";
   const yamamotoTalking =
     line?.who === "yamamoto" || talking === "yamamoto" || listenSpeaker === "yamamoto";
   const hendyTalking = line?.who === "hendy" || talking === "hendy" || listenSpeaker === "hendy";
@@ -337,7 +352,16 @@ export function MeetingRoomScene() {
         <meshStandardMaterial color="#b88b5e" />
       </mesh>
 
-      {kisha ? (
+      {juta && listenActive ? (
+        // 受託: 聞く 練習の 間は、ホワイトボードの 所に 大きい 画面を 出す（いまの 文の 虫食い）
+        <group position={[-0.8, 1.6, -3.47]}>
+          <mesh>
+            <boxGeometry args={[BOARD_W + 0.12, BOARD_H + 0.12, 0.04]} />
+            <meshStandardMaterial color="#2a2f38" />
+          </mesh>
+          <ListeningBoard3D width={BOARD_W} height={BOARD_H} position={[0, 0, 0.03]} />
+        </group>
+      ) : kisha ? (
         <KishaBoard />
       ) : ses ? (
         <SesBoard cards={sesState.cards} card={sesState.card} />
@@ -349,6 +373,8 @@ export function MeetingRoomScene() {
         <KishaBoard sortId="owari" />
       ) : compe ? (
         <CompeScreen />
+      ) : marineBoard ? (
+        <MarineWhiteboard kind={marineBoard} />
       ) : (
         <Whiteboard position={[-0.8, 1.6, -3.47]} />
       )}
@@ -362,14 +388,14 @@ export function MeetingRoomScene() {
           <boxGeometry args={[1.62, 0.96, 0.05]} />
           <meshStandardMaterial color="#2a2f38" />
         </mesh>
-        {listenActive && !compe ? (
+        {listenActive && !compe && !juta ? (
           <ListeningBoard3D width={1.5} height={0.85} />
         ) : (
           <CanvasPanel
             width={1.5}
             height={0.85}
             emissive
-            deps={[horenso, seiri, compe, release]}
+            deps={[horenso, seiri, compe, release, juta]}
             fontText={t(monitorTitle) + t(monitorSub)}
             draw={(ctx, w, h) => {
               const g = ctx.createLinearGradient(0, 0, w, h);
@@ -447,8 +473,35 @@ export function MeetingRoomScene() {
         </>
       )}
 
+      {/* 受託の お客さま（森本さん・沢田部長） */}
+      {jutaMeeting && (
+        <>
+          <Seated
+            seat={SEATS.yamamoto!}
+            look={MORIMOTO}
+            talking={
+              line?.who === "morimoto" || talking === "morimoto" || listenSpeaker === "morimoto"
+            }
+          />
+          <Seated
+            seat={{ pos: [LEFT_X, 0, ROWS[1]!], yaw: HALF }}
+            look={SAWADA}
+            talking={line?.who === "sawada"}
+            phase={0.6}
+          />
+        </>
+      )}
+
+      {/* 見積もり: 奥田さんと、テーブルの 日数の カード（docs/design/19_案件の構成.md §20-3） */}
+      {mitsumori && (
+        <>
+          <Seated seat={SEATS.yamamoto!} look={OKUDA} talking={line?.who === "okuda"} />
+          <MarineCards />
+        </>
+      )}
+
       {/* 山本社長 */}
-      {entered && !ses && !seiri && !horenso && !compe && (
+      {entered && !ses && !seiri && !horenso && !compe && !juta && (
         <Interactable
           id="yamamoto"
           approach={[-0.9, 2.5]}
@@ -465,7 +518,7 @@ export function MeetingRoomScene() {
 
       {/* チームの 人（えらんだ 順。頭の 上に 名前） */}
       {ses && <SesMeetingParts state={sesState} />}
-      {(ses || compe ? [] : team).map((m, i) => {
+      {(ses || compe || juta ? [] : team).map((m, i) => {
         const seat = SEATS[`team${i + 1}`];
         if (!seat) return null;
         return (

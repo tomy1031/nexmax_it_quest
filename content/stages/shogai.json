@@ -58,7 +58,19 @@
           "t": "say",
           "who": "nexmax",
           "pose": "listen",
-          "text": "山本社長から、エラーの 連絡です。"
+          "text": "山本社長から、留守番電話も 来て います。"
+        },
+        {
+          "t": "focus",
+          "target": "listen-shogai-rusuden"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "shogai-rusuden"
+        },
+        {
+          "t": "unfocus"
         },
         {
           "t": "say",

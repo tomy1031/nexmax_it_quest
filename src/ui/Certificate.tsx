@@ -10,10 +10,16 @@ import kusuri from "@content/stages/kusuri.json";
 import yakusho from "@content/stages/yakusho.json";
 import ginko from "@content/stages/ginko.json";
 import gomi from "@content/stages/gomi.json";
+import kobe from "@content/stages/kobe.json";
 import kyoto from "@content/stages/kyoto.json";
+import nara from "@content/stages/nara.json";
 import byoin from "@content/stages/byoin.json";
 import bosai from "@content/stages/bosai.json";
+import taifu from "@content/stages/taifu.json";
+import shucho from "@content/stages/shucho.json";
+import nenmatsu from "@content/stages/nenmatsu.json";
 import yubin from "@content/stages/yubin.json";
+import ems from "@content/stages/ems.json";
 import skillsheet from "@content/stages/skillsheet.json";
 import idoShiru from "@content/stages/ido-shiru.json";
 import hajimete from "@content/stages/hajimete.json";
@@ -26,6 +32,9 @@ import idoKikaku from "@content/stages/ido-kikaku.json";
 import idoCompe from "@content/stages/ido-compe.json";
 import idoRelease from "@content/stages/ido-release.json";
 import kyuryo from "@content/stages/kyuryo.json";
+import keihi from "@content/stages/keihi.json";
+import kenshin from "@content/stages/kenshin.json";
+import heya from "@content/stages/heya.json";
 import kintai from "@content/stages/kintai.json";
 import horenso from "@content/stages/horenso.json";
 import yukyu from "@content/stages/yukyu.json";
@@ -48,6 +57,7 @@ import stage3Adv from "@content/stages/stage3-adv.json";
 import aobaSeiri from "@content/stages/aoba-seiri.json";
 import sekkei from "@content/stages/sekkei.json";
 import testStage from "@content/stages/test.json";
+import mitsumori from "@content/stages/mitsumori.json";
 import youken from "@content/stages/youken.json";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
@@ -73,6 +83,11 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   sekkei: { stage: "sekkei.certStage", body: "sekkei.certBody", words: sekkei.words },
   test: { stage: "test.certStage", body: "test.certBody", words: testStage.words },
   youken: { stage: "youken.certStage", body: "youken.certBody", words: youken.words },
+  mitsumori: {
+    stage: "mitsumori.certStage",
+    body: "mitsumori.certBody",
+    words: mitsumori.words,
+  },
   review: { stage: "review.certStage", body: "review.certBody", words: review.words },
   shogai: { stage: "shogai.certStage", body: "shogai.certBody", words: shogai.words },
   nippo: { stage: "nippo.certStage", body: "nippo.certBody", words: nippo.words },
@@ -115,8 +130,17 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   ginko: { stage: "ginko.certStage", body: "ginko.certBody", words: ginko.words },
   gomi: { stage: "gomi.certStage", body: "gomi.certBody", words: gomi.words },
   kyoto: { stage: "kyoto.certStage", body: "kyoto.certBody", words: kyoto.words },
+  nara: { stage: "nara.certStage", body: "nara.certBody", words: nara.words },
+  kobe: { stage: "kobe.certStage", body: "kobe.certBody", words: kobe.words },
+  nenmatsu: { stage: "nenmatsu.certStage", body: "nenmatsu.certBody", words: nenmatsu.words },
+  shucho: { stage: "shucho.certStage", body: "shucho.certBody", words: shucho.words },
+  taifu: { stage: "taifu.certStage", body: "taifu.certBody", words: taifu.words },
   bosai: { stage: "bosai.certStage", body: "bosai.certBody", words: bosai.words },
+  ems: { stage: "ems.certStage", body: "ems.certBody", words: ems.words },
   yubin: { stage: "yubin.certStage", body: "yubin.certBody", words: yubin.words },
+  heya: { stage: "heya.certStage", body: "heya.certBody", words: heya.words },
+  kenshin: { stage: "kenshin.certStage", body: "kenshin.certBody", words: kenshin.words },
+  keihi: { stage: "keihi.certStage", body: "keihi.certBody", words: keihi.words },
   kyuryo: { stage: "kyuryo.certStage", body: "kyuryo.certBody", words: kyuryo.words },
   kintai: { stage: "kintai.certStage", body: "kintai.certBody", words: kintai.words },
   horenso: { stage: "horenso.certStage", body: "horenso.certBody", words: horenso.words },

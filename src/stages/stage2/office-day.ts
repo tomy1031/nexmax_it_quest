@@ -44,17 +44,27 @@ const SKY: Record<string, OfficeSky | Record<string, OfficeSky>> = {
   // 大雨で 電車が おくれた 日
   ame: "rain",
   kyoto: "morning",
+  nara: "clear",
+  kobe: "morning",
   denwa: "afternoon",
   mail: "afternoon",
   "aoba-seiri": "cloudy",
   // 午後 3時から。ヘンディさんが もどるのは 5時
-  "denwa-adv": { "s01-denwa": "afternoon", "s02-memo": "afternoon", "s03-modoru": "sunset" },
+  "denwa-adv": {
+    "s01-denwa": "afternoon",
+    "s02-memo": "afternoon",
+    "s03-modoru": "sunset",
+    // 次の 日の 午後 2時
+    "s04-orikaeshi": "afternoon",
+  },
   security2: "morning",
   sekkei: "clear",
   shogai: "cloudy",
   skillsheet: "morning",
   "ido-shiru": { "s01-chorei": "morning", "s03-kizuku": "afternoon" },
   kyuryo: "clear",
+  keihi: "clear",
+  kenshin: "morning",
   bosai: "afternoon",
 };
 

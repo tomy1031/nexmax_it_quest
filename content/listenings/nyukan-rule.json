@@ -1,0 +1,236 @@
+{
+  "$comment": "1文ずつ 聞いて 打つ 練習（docs/design/16_社長の話.md §11）。はじめての 日の ルールの 説明。受付・ゲート・エレベーター・窓の 写真で、聞いた とおりに する。",
+  "id": "nyukan-rule",
+  "title": "ビルの ルール",
+  "focus": "ビルの 中で、しては いけない ことは 何ですか。",
+  "place": {
+    "stage": "hajimete",
+    "week": 6,
+    "kind": "setsumei"
+  },
+  "participants": [
+    {
+      "id": "okuda",
+      "name": "奥田さん",
+      "voice": "Orus"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "okuda",
+      "text": "はじめに、受付で 名前を 言います。"
+    },
+    {
+      "speaker": "okuda",
+      "text": "入館証を もらって、首に かけます。"
+    },
+    {
+      "speaker": "okuda",
+      "text": "ゲートは、1人ずつ 通ります。"
+    },
+    {
+      "speaker": "okuda",
+      "text": "カードの ない 人は、入れません。"
+    },
+    {
+      "speaker": "okuda",
+      "text": "エレベーターは、高層階に 乗ります。"
+    },
+    {
+      "speaker": "okuda",
+      "text": "オフィスの 写真は、撮りません。"
+    }
+  ],
+  "keywords": [
+    "はじめ",
+    "受付",
+    "名前",
+    "言います",
+    "入館証",
+    "もらって",
+    "首",
+    "かけます",
+    "ゲート",
+    "1人ずつ",
+    "通ります",
+    "カード",
+    "ない",
+    "人",
+    "入れ",
+    "エレベーター",
+    "高層階",
+    "乗ります",
+    "オフィス",
+    "写真",
+    "撮り"
+  ],
+  "preOpen": ["ません", "ます"],
+  "sounds": [["1人ずつ", "ひとりずつ"]],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "入館証",
+      "en": "entry pass"
+    },
+    {
+      "word": "高層階",
+      "en": "upper floors"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "入館証",
+        "en": "entry pass"
+      },
+      {
+        "word": "高層階",
+        "en": "upper floors"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "shokudo",
+              "label": "食堂",
+              "image": "/img/words/teishoku.webp"
+            },
+            {
+              "id": "uketsuke",
+              "label": "受付",
+              "image": "/img/words/uketsuke.webp"
+            },
+            {
+              "id": "eki",
+              "label": "駅の 改札",
+              "image": "/img/words/kaisatsu.webp"
+            }
+          ],
+          "answer": "uketsuke"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "kaban",
+              "label": "かばんに 入れる",
+              "image": "/img/words/kaban.webp"
+            },
+            {
+              "id": "suteru",
+              "label": "捨てる",
+              "icons": ["🪪", "🗑️"]
+            },
+            {
+              "id": "kubi",
+              "label": "首に かける",
+              "image": "/img/words/kubi.webp"
+            }
+          ],
+          "answer": "kubi"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "hitori",
+              "label": "1人ずつ 通る",
+              "icons": ["🚪", "🧍"]
+            },
+            {
+              "id": "futari",
+              "label": "2人で 通る",
+              "icons": ["🚪", "🧍", "🧍"]
+            },
+            {
+              "id": "jitensha",
+              "label": "自転車で 通る",
+              "icons": ["🚪", "🚲"]
+            }
+          ],
+          "answer": "hitori"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "aru",
+              "label": "カードが なくても 入れる",
+              "icons": ["🪪", "❌", "🙆"]
+            },
+            {
+              "id": "okane",
+              "label": "お金が ないと 入れない",
+              "icons": ["💴", "❌", "🚪"]
+            },
+            {
+              "id": "nai",
+              "label": "カードが ないと 入れない",
+              "icons": ["🪪", "❌", "🚪"]
+            }
+          ],
+          "answer": "nai"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "koso",
+              "label": "高い 階へ 行く",
+              "icons": ["🏙️", "⬆️"]
+            },
+            {
+              "id": "chika",
+              "label": "地下へ 行く",
+              "icons": ["🏙️", "⬇️"]
+            },
+            {
+              "id": "kaidan",
+              "label": "階段",
+              "icons": ["🚶", "🪜"]
+            }
+          ],
+          "answer": "koso"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "toru",
+              "label": "写真を 撮る",
+              "image": "/img/words/shashin.webp"
+            },
+            {
+              "id": "dame",
+              "label": "写真を 撮らない",
+              "icons": ["🏢", "📷", "🚫"]
+            },
+            {
+              "id": "denwa",
+              "label": "電話を しない",
+              "icons": ["🏢", "📞", "🚫"]
+            }
+          ],
+          "answer": "dame"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "kiku-nyukan-rule",
+    "title": "ビルの ルール",
+    "text": "受付で 名前を 言う。入館証を 首に かける。ゲートは 1人ずつ。カードの ない 人は 入れない。エレベーターは 高層階。写真は 撮らない。"
+  }
+}

@@ -7,8 +7,11 @@ import { initAuth } from "@/lib/auth";
 import { startProfileSync } from "@/lib/profile-sync";
 import { startProgress } from "@/lib/progress";
 import { startQualityAuto } from "@/lib/quality-start";
+import { installGlossEvents } from "@/ui/gloss-events";
 import "@/styles/app.css";
 
+// 画面の 部品が キーを 聞きはじめる 前に 入れる（ことばの カードが 開いて いる 間、下の 画面へ 流さない）
+installGlossEvents();
 void initAuth();
 startProfileSync();
 startProgress();

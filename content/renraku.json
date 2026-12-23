@@ -1244,6 +1244,858 @@
           "near": "シールを 取る まで、みんなに 何を しないで ほしいか 書きましょう。"
         }
       }
+    },
+    {
+      "id": "hani-mg",
+      "tell": {
+        "title": "ヘンディさんに 伝える",
+        "to": "hendy",
+        "situation": "試作の 画面で、スタッフにも 全員の 時給が 見えます。",
+        "context": "The new employee tried the prototype of an attendance and shift system for a client. When the viewer is switched to an ordinary staff member, the hourly wages of all staff are visible, but the client had said that staff must not see each other's wages. The employee now tells the senior Hendy, face to face.",
+        "fields": [
+          {
+            "id": "yobikake",
+            "label": "① 声を かける",
+            "frame": "〇〇さん、今 いいですか。",
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["ヘンディ"],
+                "fix": "はじめに「ヘンディさん、」と 呼びましょう。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["今", "いま", "いいですか", "よろしいですか", "お疲れ", "おつかれ"],
+                "fix": "「今 いいですか。」も あると ていねいです。"
+              }
+            ],
+            "check": "Does it call Hendy by name and politely start the talk?"
+          },
+          {
+            "id": "nani",
+            "label": "② 見つけた こと",
+            "frame": "スタッフにも、〜が 見えます。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["時給", "じきゅう", "給料", "きゅうりょう", "給与", "きゅうよ", "お金"],
+                "fix": "何が 見えるか（時給）を 伝えましょう。"
+              },
+              {
+                "anyOf": [
+                  "見え",
+                  "みえ",
+                  "見られ",
+                  "みられ",
+                  "見る ことが",
+                  "見ることが",
+                  "出て",
+                  "でて",
+                  "表示"
+                ],
+                "fix": "何が あったか（見えます）を 伝えましょう。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": [
+                  "スタッフ",
+                  "みんな",
+                  "全員",
+                  "だれでも",
+                  "誰でも",
+                  "ほかの 人",
+                  "ほかの人"
+                ],
+                "fix": "だれに 見えるか（スタッフ）も 伝えると いいです。"
+              }
+            ],
+            "check": "Does it say that hourly wages can be seen (by staff / by everyone) in the prototype?"
+          }
+        ],
+        "model": ["ヘンディさん、今 いいですか。", "試作の 画面で、全員の 時給が 見えます。"],
+        "skip": true,
+        "reply": ["気づいて くれて、ありがとう！", "人で、見える 物が 変わる ように します。"],
+        "ladder": {
+          "words": ["jikyu", "kojin-joho"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "上の 文を 見ましょう。何が 見えますか。"
+          },
+          "near": "「時給が 見えます。」と 伝えましょう。"
+        }
+      },
+      "post": {
+        "title": "チームに 知らせる",
+        "channel": "mg-project",
+        "time": "11:20",
+        "context": "The client answered five questions about the attendance system. Now the scope is fixed: leaders approve on a smartphone and staff see their own shifts (two more screens, 7 to 9), and employee salary calculation and the connection to the payroll system are out of scope this time. The new employee writes a short message to the team chat channel.",
+        "fields": [
+          {
+            "id": "dare",
+            "label": "① だれに",
+            "frame": "〇〇、",
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["みなさん", "皆さん", "みんな", "全員", "各位", "皆様", "みなさま"],
+                "fix": "はじめに「みなさん、」と 書きましょう。"
+              }
+            ],
+            "check": "Does it address everyone in the team (minasan)?"
+          },
+          {
+            "id": "nani",
+            "label": "② 決まった こと",
+            "frame": "〜が 決まりました。／ 〜は しません。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "画面",
+                  "がめん",
+                  "範囲",
+                  "はんい",
+                  "承認",
+                  "しょうにん",
+                  "シフト",
+                  "給与",
+                  "きゅうよ",
+                  "つな",
+                  "しない",
+                  "機能",
+                  "きのう",
+                  "要件"
+                ],
+                "fix": "何が 決まったか（画面・する こと・しない こと）を 書きましょう。"
+              },
+              {
+                "anyOf": [
+                  "決まり",
+                  "きまり",
+                  "決め",
+                  "きめ",
+                  "ふえ",
+                  "増え",
+                  "なりま",
+                  "しません",
+                  "足しま",
+                  "9枚",
+                  "９枚",
+                  "つなぎません",
+                  "返事"
+                ],
+                "fix": "どう なったか（決まりました・ふえました・しません）を 書きましょう。"
+              }
+            ],
+            "check": "Does it say what was decided (for example: the screens became nine, two screens were added, we do not calculate employees' salaries this time)?"
+          },
+          {
+            "id": "onegai",
+            "label": "③ して ほしい こと",
+            "frame": "〜て ください。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "見て",
+                  "みて",
+                  "確かめて",
+                  "たしかめて",
+                  "確認",
+                  "かくにん",
+                  "読んで",
+                  "よんで",
+                  "教えて",
+                  "おしえて",
+                  "ご覧",
+                  "ごらん",
+                  "使って",
+                  "つかって",
+                  "チェック"
+                ],
+                "fix": "みんなに 何を して ほしいか 書きましょう（〜て ください）。"
+              }
+            ],
+            "check": "Does it politely ask the members to do something (look at the new list of screens, check it)?"
+          }
+        ],
+        "model": [
+          "みなさん、",
+          "画面が 9枚に なりました。社員の 給与は 計算しません。",
+          "画面の 一覧を 見て ください。"
+        ],
+        "replies": [
+          {
+            "who": "okuda",
+            "time": "11:21",
+            "text": "分かりました。9枚で 日数を 考えます！"
+          },
+          {
+            "who": "risa",
+            "time": "11:22",
+            "text": "しない ことも 分かって、助かります。"
+          },
+          {
+            "who": "hendy",
+            "time": "11:23",
+            "text": "連絡、ありがとう！"
+          }
+        ],
+        "reactions": [
+          {
+            "emoji": "👍",
+            "who": ["hendy", "okuda", "risa"]
+          }
+        ],
+        "ladder": {
+          "words": ["hani", "kakunin"],
+          "look": {
+            "target": "renraku-post-fields",
+            "text": "下の 3つの 型を 見ましょう。"
+          },
+          "near": "「画面が 9枚に なりました。」と 書いて みましょう。"
+        }
+      }
+    },
+    {
+      "id": "atesaki-mg",
+      "tell": {
+        "title": "ヘンディさんに 伝える",
+        "to": "hendy",
+        "situation": "宛先に、会社の 名前が 似て いる 人が いました。",
+        "context": "The new employee was about to email a price estimate to the client. In the address line there was one person from another company whose name differs from the client's by a single letter. The employee noticed before sending and removed that person. Now they tell the senior Hendy, face to face.",
+        "fields": [
+          {
+            "id": "yobikake",
+            "label": "① 声を かける",
+            "frame": "〇〇さん、今 いいですか。",
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["ヘンディ"],
+                "fix": "はじめに「ヘンディさん、」と 呼びましょう。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["今", "いま", "いいですか", "よろしいですか", "お疲れ", "おつかれ"],
+                "fix": "「今 いいですか。」も あると ていねいです。"
+              }
+            ],
+            "check": "Does it call Hendy by name and politely start the talk?"
+          },
+          {
+            "id": "nani",
+            "label": "② 見つけた ことと した こと",
+            "frame": "宛先に 〜が いました。〜ました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["宛先", "あてさき", "メール", "会社", "かいしゃ", "名前", "なまえ"],
+                "fix": "どこで 見つけたか（宛先）か、何が 似て いるか（会社の 名前）を 伝えましょう。"
+              },
+              {
+                "anyOf": [
+                  "似",
+                  "にて",
+                  "にた",
+                  "ちが",
+                  "違",
+                  "別の",
+                  "べつの",
+                  "ほかの",
+                  "他の",
+                  "1文字",
+                  "一文字"
+                ],
+                "fix": "何が あったか（似て いる・ちがう 会社）を 伝えましょう。"
+              },
+              {
+                "anyOf": [
+                  "外",
+                  "はず",
+                  "消し",
+                  "けし",
+                  "取り",
+                  "とりま",
+                  "送って いません",
+                  "送っていません",
+                  "送る 前",
+                  "送る前",
+                  "直し",
+                  "なおし"
+                ],
+                "fix": "自分が した こと（外しました）も 伝えましょう。"
+              }
+            ],
+            "check": "Does it say that a person from a different company with a similar name was in the address line, and that they removed that person (before sending)?"
+          }
+        ],
+        "model": [
+          "ヘンディさん、今 いいですか。",
+          "宛先に ちがう 会社の 人が いました。",
+          "送る 前に 外しました。"
+        ],
+        "skip": true,
+        "reply": ["送る 前に 気づいて、すばらしいです！", "見積もりは、大事な 情報です。"],
+        "ladder": {
+          "words": ["atesaki", "niru"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "上の 文を 見ましょう。だれが いましたか。"
+          },
+          "near": "「外しました。」も 伝えましょう。"
+        }
+      },
+      "post": {
+        "title": "チームに 知らせる",
+        "channel": "mg-project",
+        "time": "15:10",
+        "context": "Before sending a price estimate, the new employee found a person from another company with a very similar name in the address line, and removed that person. They already told Hendy. Now they write a short message to the team chat channel so that everyone checks the company name before sending.",
+        "fields": [
+          {
+            "id": "nani",
+            "label": "① 何が あったか",
+            "frame": "宛先に 〜が ありました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["宛先", "あてさき", "メール", "会社", "かいしゃ", "名前", "なまえ"],
+                "fix": "どこの 話か（宛先）か、何が 似て いるか（名前）を 書きましょう。"
+              },
+              {
+                "anyOf": [
+                  "似",
+                  "にて",
+                  "にた",
+                  "ちが",
+                  "違",
+                  "別の",
+                  "べつの",
+                  "ほかの",
+                  "他の",
+                  "1文字",
+                  "一文字"
+                ],
+                "fix": "何が あったか（似て いる・ちがう 会社）を 書きましょう。"
+              }
+            ],
+            "check": "Does it say that there was a person from a different company with a similar name in the address line?"
+          },
+          {
+            "id": "onegai",
+            "label": "② して ほしい こと",
+            "frame": "送る 前に 〜て ください。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "確かめて",
+                  "たしかめて",
+                  "確認",
+                  "かくにん",
+                  "見て",
+                  "みて",
+                  "気を つけて",
+                  "気をつけて",
+                  "注意",
+                  "ちゅうい",
+                  "チェック"
+                ],
+                "fix": "送る 前に 何を して ほしいか 書きましょう（〜て ください）。"
+              }
+            ],
+            "check": "Does it clearly ask the members to check the address (company name) before sending?"
+          }
+        ],
+        "model": [
+          "宛先に、名前が 似て いる 会社が ありました。",
+          "送る 前に、会社の 名前を 確かめて ください。"
+        ],
+        "replies": [
+          {
+            "who": "okuda",
+            "time": "15:11",
+            "text": "分かりました。会社の 名前も 見ます！"
+          },
+          {
+            "who": "risa",
+            "time": "15:12",
+            "text": "教えて くれて、ありがとう ございます。"
+          },
+          {
+            "who": "hendy",
+            "time": "15:13",
+            "text": "連絡、ありがとう！"
+          }
+        ],
+        "reactions": [
+          {
+            "emoji": "👍",
+            "who": ["hendy", "okuda", "risa"]
+          },
+          {
+            "emoji": "🙏",
+            "who": ["matsui"]
+          }
+        ],
+        "ladder": {
+          "words": ["atesaki", "kakunin"],
+          "look": {
+            "target": "renraku-post-fields",
+            "text": "下の 2つの 型を 見ましょう。"
+          },
+          "near": "送る 前に、みんなに 何を して ほしいか 書きましょう。"
+        }
+      }
+    },
+    {
+      "id": "taifu-zaitaku",
+      "tell": {
+        "title": "先輩に 聞く",
+        "to": "hendy",
+        "situation": "あした、電車が 止まる かもしれません。",
+        "context": "It is Monday at the office. A typhoon will reach Osaka tomorrow (Tuesday) morning and the train company says trains may stop. The new employee tells their senior Hendy about it and asks whether they may work from home tomorrow.",
+        "fields": [
+          {
+            "id": "yobikake",
+            "label": "① 声を かける",
+            "frame": "〇〇さん、今 いいですか。",
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["ヘンディ"],
+                "fix": "はじめに「ヘンディさん、」と 呼びましょう。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["今", "いま", "いいですか", "よろしいですか", "お疲れ", "おつかれ"],
+                "fix": "「今 いいですか。」も あると ていねいです。"
+              }
+            ],
+            "check": "Does it call Hendy by name and politely start the talk?"
+          },
+          {
+            "id": "nani",
+            "label": "② 何が あるか",
+            "frame": "あした、〜かもしれません。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "電車",
+                  "でんしゃ",
+                  "台風",
+                  "たいふう",
+                  "運休",
+                  "うんきゅう",
+                  "JR",
+                  "地下鉄"
+                ],
+                "fix": "何の 話か（電車・台風）を 言いましょう。"
+              },
+              {
+                "anyOf": [
+                  "止ま",
+                  "とま",
+                  "動か",
+                  "うごか",
+                  "来ます",
+                  "きます",
+                  "来る",
+                  "くる",
+                  "近づ",
+                  "ちかづ",
+                  "運休",
+                  "かもしれ",
+                  "かも しれ"
+                ],
+                "fix": "電車が どう なるか（止まる かもしれません）を 言いましょう。"
+              }
+            ],
+            "check": "Does it say that the trains may stop tomorrow because of the typhoon?"
+          },
+          {
+            "id": "kiku",
+            "label": "③ 聞きたい こと",
+            "frame": "家で 〜ても いいですか。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "家",
+                  "いえ",
+                  "うち",
+                  "自宅",
+                  "じたく",
+                  "在宅",
+                  "ざいたく",
+                  "リモート",
+                  "テレワーク"
+                ],
+                "fix": "どこで 仕事を したいか（家）を 言いましょう。"
+              },
+              {
+                "anyOf": [
+                  "いいですか",
+                  "いいでしょうか",
+                  "よろしいですか",
+                  "できますか",
+                  "大丈夫ですか",
+                  "だいじょうぶですか",
+                  "どうしますか",
+                  "どうすれば",
+                  "どうしたら",
+                  "お願い",
+                  "おねがい"
+                ],
+                "fix": "「〜ても いいですか。」と 聞きましょう。"
+              }
+            ],
+            "check": "Does it politely ask whether they may work from home tomorrow?"
+          }
+        ],
+        "model": [
+          "ヘンディさん、今 いいですか。",
+          "あした、電車が 止まる かもしれません。",
+          "家で 仕事を しても いいですか。"
+        ],
+        "skip": true,
+        "reply": [
+          "早く 聞いて くれて、ありがとう！",
+          "はい。あしたは 家で 仕事を しましょう。",
+          "朝、チャットで みんなに 知らせて ください。"
+        ],
+        "ladder": {
+          "words": ["tomaru"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "上の 文を 見ましょう。あした、何が ありますか。"
+          },
+          "near": "「電車が 止まる かもしれません。家で 仕事を しても いいですか。」"
+        }
+      },
+      "post": {
+        "title": "チームに 知らせる",
+        "channel": "general",
+        "time": "06:45",
+        "context": "It is Tuesday morning. A strong typhoon is in Osaka and all trains stop from 7:00. The new employee got permission from Hendy yesterday to work from home, and now writes a short message to the whole team in the chat channel: they will work from home today, and why.",
+        "fields": [
+          {
+            "id": "aisatsu",
+            "label": "① あいさつ",
+            "frame": "おはよう ございます。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["おはよう"],
+                "fix": "朝の あいさつ（おはよう ございます）を 書きましょう。"
+              }
+            ],
+            "check": "Does it start with a morning greeting?"
+          },
+          {
+            "id": "suru",
+            "label": "② 今日の こと",
+            "frame": "今日は 〜で 仕事を します。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "家",
+                  "いえ",
+                  "うち",
+                  "自宅",
+                  "じたく",
+                  "在宅",
+                  "ざいたく",
+                  "リモート",
+                  "テレワーク"
+                ],
+                "fix": "どこで 仕事を するか（家）を 書きましょう。"
+              },
+              {
+                "anyOf": ["仕事", "しごと", "働", "はたら", "勤務", "作業"],
+                "fix": "「仕事を します」と 書きましょう。"
+              }
+            ],
+            "check": "Does it say that they will work from home today?"
+          },
+          {
+            "id": "riyu",
+            "label": "③ 理由",
+            "frame": "理由は 〜からです。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "電車",
+                  "でんしゃ",
+                  "台風",
+                  "たいふう",
+                  "運休",
+                  "うんきゅう",
+                  "JR",
+                  "地下鉄"
+                ],
+                "fix": "なぜか（台風・電車）を 書きましょう。"
+              },
+              {
+                "anyOf": ["から", "ので", "ため", "理由", "りゆう", "止ま", "とま"],
+                "fix": "「〜からです。」で 理由を 書きましょう。"
+              }
+            ],
+            "check": "Does it give the reason (typhoon, or trains are stopped)?"
+          }
+        ],
+        "model": [
+          "おはよう ございます。",
+          "今日は 家で 仕事を します。",
+          "理由は、台風で 電車が 止まるからです。"
+        ],
+        "replies": [
+          {
+            "who": "hendy",
+            "time": "06:47",
+            "text": "分かりました。気を つけて！"
+          },
+          {
+            "who": "risa",
+            "time": "06:49",
+            "text": "わたしも 今日は 家で 仕事を します。"
+          },
+          {
+            "who": "matsui",
+            "time": "06:52",
+            "text": "早い 連絡、ありがとう。外に 出ないでね。"
+          }
+        ],
+        "reactions": [
+          {
+            "emoji": "👍",
+            "who": ["hendy", "okuda"]
+          },
+          {
+            "emoji": "🙏",
+            "who": ["matsui"]
+          }
+        ],
+        "ladder": {
+          "words": ["taifu"],
+          "look": {
+            "target": "renraku-post-fields",
+            "text": "下の 3つの 型を 見ましょう。"
+          },
+          "near": "「今日は 家で 仕事を します。」と、その 理由を 書きましょう。"
+        }
+      }
+    }
+  ],
+  "tells": [
+    {
+      "id": "heya-joken",
+      "persona": "You are a friendly clerk at a small real estate office in Osaka.",
+      "tell": {
+        "title": "不動産屋の 人に 言う",
+        "to": "fudosan",
+        "situation": "どんな 部屋が いいですか。自分の 条件を 伝えましょう。",
+        "skip": true,
+        "context": "A foreign student who will start working in Osaka visits a real estate office to rent a room. The clerk asked what kind of room they want. The student states their own conditions: a location (near a station, the company, etc.), the maximum monthly rent, and one more wish of their own. Any reasonable conditions are fine.",
+        "fields": [
+          {
+            "id": "basho",
+            "label": "① 場所",
+            "frame": "〜に 近い 部屋が いいです。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "駅",
+                  "えき",
+                  "会社",
+                  "学校",
+                  "スーパー",
+                  "コンビニ",
+                  "天王寺",
+                  "本町",
+                  "大阪",
+                  "町",
+                  "公園",
+                  "病院",
+                  "近い",
+                  "近く"
+                ],
+                "fix": "どこに 近い 部屋が いいか、言いましょう（駅など）。"
+              }
+            ],
+            "check": "Does it say where they want the room to be, for example near a station?"
+          },
+          {
+            "id": "yachin",
+            "label": "② 家賃",
+            "frame": "家賃は 〜円までです。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["万", "円", "えん"],
+                "fix": "家賃は いくらまでか、金額を 言いましょう。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["まで", "以内", "以下", "ぐらい", "くらい"],
+                "fix": "「〜円まで」と 言うと、よく 分かります。"
+              }
+            ],
+            "check": "Does it state the maximum monthly rent as an amount?"
+          },
+          {
+            "id": "hoshii",
+            "label": "③ もう 1つ",
+            "frame": "〜 部屋が いいです。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "部屋",
+                  "へや",
+                  "窓",
+                  "まど",
+                  "台所",
+                  "キッチン",
+                  "おふろ",
+                  "風呂",
+                  "トイレ",
+                  "エアコン",
+                  "明るい",
+                  "静か",
+                  "広い",
+                  "新しい",
+                  "きれい",
+                  "安い",
+                  "ベランダ",
+                  "エレベーター"
+                ],
+                "fix": "どんな 部屋が いいか、もう 1つ 言いましょう。"
+              }
+            ],
+            "check": "Does it say one more wish about the room (quiet, bright, new, large, and so on)?"
+          }
+        ],
+        "model": [
+          "駅に 近い 部屋が いいです。",
+          "家賃は 6万円までです。",
+          "明るい 部屋が いいです。"
+        ],
+        "reply": ["駅に 近くて、その 家賃ですね。", "3つ、いい 部屋が あります。"],
+        "ladder": {
+          "words": ["joken", "yachin"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "「条件」は、ほしい 部屋の ことです。型も 見ましょう。"
+          },
+          "near": "どこに 近いか、いくらまでか、どんな 部屋かを 言います。"
+        }
+      }
+    },
+    {
+      "id": "kenshin-asagohan",
+      "persona": "You are a kind receptionist at a health check center in Japan.",
+      "tell": {
+        "title": "受付の 人に 言う",
+        "to": "reception",
+        "situation": "れんしゅうです。朝ごはんを 食べて しまいました。受付で 自分から 言いましょう。",
+        "skip": true,
+        "context": "Practice at a company health check. The person must not eat breakfast before the blood test, but they ate this morning. They tell the receptionist honestly: an apology or opening, that they ate breakfast, when and what they ate, and ask what they should do. The time and food can be anything.",
+        "fields": [
+          {
+            "id": "yobikake",
+            "label": "① はじめ",
+            "frame": "すみません。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "すみません",
+                  "すいません",
+                  "すみませ",
+                  "あの",
+                  "申し訳",
+                  "もうしわけ",
+                  "ごめん"
+                ],
+                "fix": "はじめに「すみません」と 言いましょう。"
+              }
+            ],
+            "check": "Does it open politely, for example with sumimasen?"
+          },
+          {
+            "id": "shita",
+            "label": "② した こと",
+            "frame": "〜を 食べて しまいました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["食べ", "たべ", "飲ん", "飲み", "のん"],
+                "fix": "何を して しまったか、言いましょう。"
+              }
+            ],
+            "check": "Does it say that they ate (or drank) this morning?"
+          },
+          {
+            "id": "itsu",
+            "label": "③ いつ・何を",
+            "frame": "〜時に 〜を 食べました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["時", "じ", "分", "前", "まえ"],
+                "fix": "何時に 食べたか、言いましょう。"
+              }
+            ],
+            "check": "Does it say what time (and ideally what) they ate?"
+          },
+          {
+            "id": "dou",
+            "label": "④ 聞く",
+            "frame": "どう したら いいですか。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "どう",
+                  "いいですか",
+                  "だいじょうぶ",
+                  "大丈夫",
+                  "できますか",
+                  "受けられ",
+                  "うけられ"
+                ],
+                "fix": "「どう したら いいですか」と 聞きましょう。"
+              }
+            ],
+            "check": "Does it ask what they should do, or whether they can still take the check?"
+          }
+        ],
+        "model": [
+          "すみません。",
+          "朝ごはんを 食べて しまいました。",
+          "7時に パンを 食べました。",
+          "どう したら いいですか。"
+        ],
+        "reply": ["言って くれて、ありがとう ございます。", "先生に 聞いて みますね。"],
+        "ladder": {
+          "words": ["uketsuke"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "何を して しまったかを、もう一度 読みましょう。"
+          },
+          "near": "した ことを 言って、さいごに どう するか 聞きます。"
+        }
+      }
     }
   ]
 }

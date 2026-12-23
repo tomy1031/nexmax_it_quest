@@ -1,0 +1,500 @@
+{
+  "id": "nenmatsu",
+  "title": "日本の 生活：年末調整",
+  "subtitle": "12月に、1年の 税金を 計算し直します。外国に いる 家族の 紙を 書いて、給料明細と 源泉徴収票を 読みます。",
+  "day": "12-17",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "12月の お知らせ"
+    },
+    {
+      "no": 2,
+      "title": "家族の 紙"
+    },
+    {
+      "no": 3,
+      "title": "12月の 給料"
+    },
+    {
+      "no": 4,
+      "title": "4つの 数字"
+    }
+  ],
+  "words": [
+    {
+      "word": "年末調整",
+      "en": "year-end tax adjustment"
+    },
+    {
+      "word": "税金",
+      "en": "tax"
+    },
+    {
+      "word": "記録",
+      "en": "record"
+    },
+    {
+      "word": "訳",
+      "en": "translation"
+    },
+    {
+      "word": "源泉徴収票",
+      "en": "tax withholding slip"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-oshirase",
+      "chapter": 1,
+      "title": "12月の お知らせ",
+      "scene": "office-floor",
+      "spawn": "kyuryo-stand",
+      "words": ["nenmatsu-chosei", "zeikin"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "今日は、少し 先の 話です。",
+          "pose": "guide"
+        },
+        {
+          "t": "focus",
+          "target": "kurashi-calendar"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "カレンダーを 見て ください。12月です！",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "もう 12月ですか。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "kurashi-risa"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "%nickname%さん、今 いいですか。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "年末調整の 紙を 持って きました。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ねんまつ…、何ですか。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "税金の 話です。ゆっくり 話しますね。"
+        },
+        { "t": "focus", "target": "listen-nenmatsu-setsumei" },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "nenmatsu-setsumei"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "1年の 税金を、12月に 計算し直すんですね。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "多く 払った ときは、もどる ことが あります。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "足りない ときは、12月の 給料から 引きます。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "机の お知らせを 読もう",
+          "target": "kami",
+          "arrow": true,
+          "hints": ["自分の 机の 上です。", "青い 画面を クリックします。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:kami"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "kurashi-kami"
+        },
+        {
+          "t": "panel",
+          "id": "kurashi",
+          "mode": "nenmatsu-oshirase"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "あした、家で 書きます！"
+        },
+        {
+          "t": "todo-add",
+          "id": "nenmatsu",
+          "text": "家族の 紙を 書いて 出す"
+        }
+      ]
+    },
+    {
+      "id": "s02-kazoku",
+      "chapter": 2,
+      "title": "家族の 紙",
+      "scene": "home",
+      "spawn": "ems-living",
+      "words": ["kiroku", "yaku"],
+      "beats": [
+        {
+          "t": "time-card",
+          "day": 1,
+          "time": "10:00"
+        },
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "土曜日です。家で 紙を 書きます。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "わたしは、毎月 母に お金を 送って います。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "その 記録が、日本の 税金に 関係します。",
+          "pose": "cheer"
+        },
+        {
+          "t": "objective",
+          "text": "テーブルの 紙を 見よう",
+          "target": "kami",
+          "arrow": true,
+          "hints": ["ソファの 前の テーブルです。", "紙を クリックします。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:kami"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "kurashi-tsukue"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "お金を 送った 記録は、一人ずつ 要ります。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "kurashi",
+          "mode": "nenmatsu-kazoku"
+        },
+        {
+          "t": "tip",
+          "id": "nenmatsu-kiroku"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "山田さんは、送った 記録を すてました。",
+          "pose": "listen"
+        },
+        {
+          "t": "choice",
+          "prompt": "山田さんは、どう すると いいですか。",
+          "options": [
+            {
+              "text": "自分で 記録を 作ります",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。うその 記録を 作っては いけません。"
+                }
+              ]
+            },
+            {
+              "text": "お金を 送った 会社に 聞きます",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。もう 一度 記録を もらえるか 聞きます。"
+                }
+              ]
+            },
+            {
+              "text": "何も 言いません",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。会社は、紙が 無いと 分かりません。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "わたしは、スマホの 記録も とって おきます。"
+        }
+      ]
+    },
+    {
+      "id": "s03-meisai",
+      "chapter": 3,
+      "title": "12月の 給料",
+      "scene": "office-floor",
+      "spawn": "kyuryo-stand",
+      "words": ["nenmatsu-chosei"],
+      "beats": [
+        {
+          "t": "time-card",
+          "day": 7,
+          "time": "12:00"
+        },
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "todo-done",
+          "id": "nenmatsu"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "金曜日です。12月の 給料日です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "25日が 土曜日なので、今日 入ります。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "12月の 給料明細を 見よう",
+          "target": "kami",
+          "arrow": true,
+          "hints": ["自分の 机の 上です。", "緑の 画面を クリックします。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:kami"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "kurashi-kami"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "いつもと ちがう 行が、1つ あります。",
+          "pose": "listen"
+        },
+        {
+          "t": "panel",
+          "id": "kurashi",
+          "mode": "nenmatsu-meisai"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "お金が もどりました！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "毎年 同じでは ありません。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "足りない ときは、ここが「−」に なります。",
+          "pose": "guide"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s04-gensen",
+      "chapter": 4,
+      "title": "4つの 数字",
+      "scene": "office-floor",
+      "spawn": "kyuryo-stand",
+      "words": ["gensen-choshuhyo", "kojo"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "focus",
+          "target": "kurashi-risa"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "これも どうぞ。源泉徴収票です。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "漢字が 多いです…。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "大丈夫です。数字は 4つだけです。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "源泉徴収票を 見よう",
+          "target": "kami",
+          "arrow": true,
+          "hints": ["自分の 机の 上です。", "むらさきの 画面を クリックします。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:kami"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "kurashi-kami"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "1年の 給料と 税金が 書いて あります。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "kurashi",
+          "mode": "nenmatsu-gensen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "すてないで ください。あとで 使います。",
+          "pose": "guide"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "tip",
+          "id": "nenmatsu-juminzei"
+        },
+        {
+          "t": "focus",
+          "target": "kurashi-risa"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "分からない ことは ありますか。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "質問を 1つ しましょう。何でも いいです。",
+          "pose": "listen"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "nenmatsu-shitsumon"
+        },
+        {
+          "t": "focus",
+          "target": "kurashi-risa"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "いつでも 聞いて くださいね。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "むずかしい 紙が 読めました！ すごいです。",
+          "pose": "cheer"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

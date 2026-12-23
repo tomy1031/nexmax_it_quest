@@ -10,9 +10,10 @@ import {
   type MailTask,
   type NitteiCell,
 } from "@/content/schema";
+import { withClient } from "@/lib/clients";
 import { gameYear, judgeSlots, nitteiById } from "@/lib/nittei";
 
-export const MAILS = (mailsJson as unknown as { mails: MailTask[] }).mails;
+export const MAILS = withClient((mailsJson as unknown as { mails: MailTask[] }).mails);
 
 export type MailStatus = "ok" | "partial" | "missing";
 export type MailTexts = Record<MailFieldId, string>;
@@ -94,7 +95,7 @@ export function findCasual(texts: MailTexts, casual: readonly string[]): string 
 }
 
 const POLITE_END =
-  /(です|ます|ました|ません|ませんでした|でした|ございます|ございました|ください|ましょう)[ねよ]?$/;
+  /(です|ます|ました|ません|ませんでした|でした|ございます|ございました|ください|ましょう|でしょう)[ねよか]?$/;
 
 /** ていねいさ: 文の 欄を「。！？」で 切り、空で ない 文が 全部 です・ます などで 終わるか。 */
 export function judgeMailPolite(texts: MailTexts): boolean {

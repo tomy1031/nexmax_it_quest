@@ -69,7 +69,7 @@ const OPEN_FACT =
   /まだ|未定|みてい|相談中|そうだんちゅう|決まっていない|きまっていない|決まっていません|きまっていません/;
 const SAYS_DECIDED = /決まりました|きまりました|決定しました|けっていしました|決定済み/;
 const NO_ACTION =
-  /(?:連絡|れんらく|確認|かくにん|相談|そうだん|返信|へんしん)(?:は|を)?(?:しません|しない)|(?:待た|また|聞か|きか|送ら|おくら)(?:ない|ません)|何もしません|なにもしません/;
+  /(?:連絡|れんらく|確認|かくにん|相談|そうだん|返信|へんしん)(?:は|を)?(?:しません|しない)|(?:待た|また|聞か|きか|送ら|おくら)(?:ない|ません)|送りません|おくりません|何もしません|なにもしません/;
 
 /** 反対の 意味を、単語が 入って いる だけで 正解に しない。 */
 export function rejectsMinutesFact(id: MinutesFieldId, text: string): boolean {
@@ -79,14 +79,19 @@ export function rejectsMinutesFact(id: MinutesFieldId, text: string): boolean {
   return clauses.some((s) => NO_ACTION.test(s));
 }
 
+/** 議事録の 決まり（上級は adv の 中、受託の 要件定義は minutes。無ければ undefined）。 */
+export const minutesOf = (m: MeetingFile) => m.minutes ?? m.adv?.minutes;
+
 /** 決まった ことに 書けた 事実の 数（カードごとに 数える）と、要る 数。 */
 export function decidedFacts(
   m: MeetingFile,
   text: string,
   notes: MinutesNotes,
 ): { count: number; need: number } {
-  const facts = m.adv?.minutes.facts ?? {};
+  const facts = minutesOf(m)?.facts ?? {};
   const openedMust = m.cards.filter((c) => notes.opened.includes(c.id)).map((c) => c.id);
+  // ボーナスの カードは、事実の 言葉が ある ときだけ いつでも 数える（受託の 要件定義）
+  openedMust.push(...m.bonus.filter((c) => facts[c.id]).map((c) => c.id));
   const pool = openedMust.length > 0 ? openedMust : m.cards.map((c) => c.id);
   const clauses = factClauses(text).filter((s) => !DENIES_FACT.test(s));
   const count = pool.filter((id) => clauses.some((s) => has(s, facts[id] ?? []))).length;
@@ -96,7 +101,7 @@ export function decidedFacts(
 
 /** まだ 決まって いない ことの 言葉（写真・相談中・相談中と 言われた こと・半分／開いて いない カード）。 */
 export function openWords(m: MeetingFile, notes: MinutesNotes): string[] {
-  const mn = m.adv?.minutes;
+  const mn = minutesOf(m);
   if (!mn) return [];
   const fromUndecided = m.undecided
     .filter((u) => notes.undecided.includes(u.id))
@@ -113,7 +118,7 @@ export function judgeMinutesItems(
   texts: MinutesTexts,
   notes: MinutesNotes,
 ): Record<MinutesFieldId, MinutesStatus> {
-  const mn = m.adv?.minutes;
+  const mn = minutesOf(m);
   const out: Record<MinutesFieldId, MinutesStatus> = {
     decided: "missing",
     open: "missing",
@@ -130,13 +135,14 @@ export function judgeMinutesItems(
       // 欄の 名前が もう「まだ 決まって いない こと」なので、名前だけ（「写真です。」）でも ○
       // （「決まりました」「〜では ありません」は rejectsMinutesFact・DENIES_FACT で 止める）
       const words = openWords(m, notes);
-      out[id] = factClauses(text).some(
-        (s) => has(s, words) && (OPEN_FACT.test(s) || !DENIES_FACT.test(s)),
-      )
+      const open = (s: string) => OPEN_FACT.test(s) || has(s, mn.openAlso ?? []);
+      out[id] = factClauses(text).some((s) => has(s, words) && (open(s) || !DENIES_FACT.test(s)))
         ? "ok"
         : "partial";
     } else {
-      out[id] = has(text, mn.nextWords) ? "ok" : "partial";
+      // 次に する ことを いくつか 書く 議事録（nextNeed）は、文ごとに 数える
+      const n = factClauses(text).filter((s) => has(s, mn.nextWords)).length;
+      out[id] = n >= (mn.nextNeed ?? 1) ? "ok" : "partial";
     }
   }
   return out;
@@ -176,7 +182,7 @@ export function minutesFix(
   r: MinutesJudgeResult,
   id: MinutesFieldId,
 ): string | null {
-  const mn = m.adv?.minutes;
+  const mn = minutesOf(m);
   if (!mn) return null;
   const st = r.items[id];
   if (st === "ok") return null;
@@ -187,7 +193,7 @@ export function minutesFix(
 
 /** メモ「Aobaの 議事録」の 文（欄の 名前と 書いた 文）。 */
 export function minutesMemo(m: MeetingFile, texts: MinutesTexts): string {
-  const mn = m.adv?.minutes;
+  const mn = minutesOf(m);
   if (!mn) return "";
   return mn.fields.map((f) => `${f.label}: ${texts[f.id].trim()}`).join(" / ");
 }

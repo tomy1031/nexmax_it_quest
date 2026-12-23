@@ -1,0 +1,983 @@
+{
+  "id": "kobe",
+  "title": "週末：港の 町 神戸",
+  "subtitle": "5月の 土曜日。丘の 上の 家・中国の 食べ物の 町・海の 前の 震災の 記録。3つの 場所を 歩きます。",
+  "day": "05-18",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "北野の 丘"
+    },
+    {
+      "no": 2,
+      "title": "南京町"
+    },
+    {
+      "no": 3,
+      "title": "震災の 記録"
+    },
+    {
+      "no": 4,
+      "title": "月曜日に 話す"
+    }
+  ],
+  "words": [
+    {
+      "word": "港",
+      "en": "port, harbor"
+    },
+    {
+      "word": "丘",
+      "en": "hill"
+    },
+    {
+      "word": "外国人",
+      "en": "foreigner"
+    },
+    {
+      "word": "入れ物",
+      "en": "container"
+    },
+    {
+      "word": "震災",
+      "en": "earthquake disaster"
+    },
+    {
+      "word": "残す",
+      "en": "to leave, to keep"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-eki",
+      "chapter": 1,
+      "title": "駅の 名前が ちがう",
+      "scene": "kobe-eki",
+      "spawn": "start",
+      "words": ["minato", "kanban"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "own"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "hello",
+          "text": "5月の 土曜日。いい 天気です！"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "今日は、神戸へ 行きます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "神戸は、大きい 港が ある 町です。"
+        },
+        {
+          "t": "objective",
+          "text": "神戸へ 行く 電車の 表を 見よう",
+          "target": "hyo",
+          "arrow": true,
+          "ladder": {
+            "words": ["kanban"],
+            "look": {
+              "target": "hyo",
+              "text": "まん中の 白い 板を 見ましょう。"
+            },
+            "near": "電車の 会社が 3つ 書いて あります。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hyo"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hyo"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "会社に よって、駅の 名前が ちがいます。"
+        },
+        {
+          "t": "objective",
+          "text": "「三ノ宮」に 着く 電車の 行を 押そう",
+          "arrow": false,
+          "ladder": {
+            "words": ["kanban"],
+            "look": {
+              "target": "hyo",
+              "text": "表の 右の 駅の 名前を 見ましょう。"
+            },
+            "near": "名前の まん中に「ノ」が あります。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:gyo-jr",
+          "else": {
+            "click:gyo-hankyu": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。阪急は「神戸三宮」に 着きます。"
+              }
+            ],
+            "click:gyo-hanshin": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。阪神も「神戸三宮」に 着きます。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！「三ノ宮」は、JRの 駅です。"
+        },
+        {
+          "t": "tip",
+          "id": "sannomiya"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "今日は、阪急で 行きます。"
+        },
+        {
+          "t": "objective",
+          "text": "阪急の 入口へ 行こう",
+          "arrow": false,
+          "ladder": {
+            "words": ["kanban"],
+            "look": {
+              "target": "iri-hankyu",
+              "text": "入口の 上の 看板を 見ましょう。"
+            },
+            "near": "阪急と 阪神は、2つ目の 字が ちがいます。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:iri-hankyu",
+          "else": {
+            "click:iri-hanshin": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ここは 阪神です。名前を よく 見ましょう。"
+              }
+            ],
+            "click:iri-jr": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ここは JRの 入口です。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ ここが 阪急の 入口です。"
+        },
+        {
+          "t": "fx",
+          "id": "go-iri"
+        },
+        {
+          "t": "pause",
+          "ms": 700
+        }
+      ]
+    },
+    {
+      "id": "s02-hint",
+      "chapter": 1,
+      "title": "なぜ 外国の 家が あるの？",
+      "scene": "kitano",
+      "spawn": "start",
+      "words": ["oka", "tatemono", "minato", "gaikokujin"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "own"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "北野に 着きました。坂の 町です。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "日本の 家と、形が ちがいますね。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "昔、外国人が 住んで いた 家です。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "どうして、ここに 住んだんですか。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "いい 質問です！ 町で 理由を さがしましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "赤い れんがの 家の 札を 読もう",
+          "target": "fuda-ie",
+          "arrow": true,
+          "ladder": {
+            "words": ["tatemono"],
+            "look": {
+              "target": "fuda-ie",
+              "text": "赤い 家の 前の 札を 見ましょう。"
+            },
+            "near": "だれが 建てたか、書いて あります。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:fuda-ie"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "fuda-ie"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "ドイツから 来た 商人の 家でした。"
+        },
+        {
+          "t": "focus",
+          "target": "kazami"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "屋根の 上に、鳥が いますね。"
+        },
+        {
+          "t": "tip",
+          "id": "kazamidori"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "港の 札を 読もう",
+          "target": "fuda-minato",
+          "arrow": true,
+          "ladder": {
+            "words": ["minato"],
+            "look": {
+              "target": "fuda-minato",
+              "text": "道の 右の 青い 札を 見ましょう。"
+            },
+            "near": "1868年の ことが 書いて あります。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:fuda-minato"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "fuda-minato"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "1868年に、神戸の 港が 開きました。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "丘の はしから、下を 見よう",
+          "target": "miharashi",
+          "arrow": true,
+          "ladder": {
+            "words": ["oka"],
+            "look": {
+              "target": "miharashi",
+              "text": "白い さくの ほうを 見ましょう。"
+            },
+            "near": "町と 海が 見える 所です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:miharashi"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "miharashi"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "わあ、海と 港が 見えます！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "家・港・海。理由が 分かりますか。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s03-riyu",
+      "chapter": 1,
+      "title": "案内の 人に 理由を 聞く",
+      "scene": "kitano",
+      "spawn": "miharashi",
+      "words": ["gaikokujin", "oka", "riyu"],
+      "beats": [
+        {
+          "t": "objective",
+          "text": "案内の 人に 聞いて みよう",
+          "target": "guide",
+          "arrow": true,
+          "ladder": {
+            "words": ["riyu"],
+            "look": {
+              "target": "guide",
+              "text": "大きい 板の 横の 人を 見ましょう。"
+            },
+            "near": "青い 服の 人です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:guide"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "guide"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "どうして、丘に 外国人の 家が ありますか。"
+        },
+        {
+          "t": "say",
+          "who": "guide",
+          "text": "では、昔の 話を しますね。"
+        },
+        { "t": "focus", "target": "listen-kobe-kitano" },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "kobe-kitano"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "海が 見えるから、丘に 住んだんですね。"
+        },
+        {
+          "t": "say",
+          "who": "guide",
+          "text": "はい。今も 約30の 家が あります。"
+        },
+        {
+          "t": "tip",
+          "id": "kitano-ie"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "海を うしろに、写真を 撮ろう",
+          "target": "photo",
+          "arrow": true
+        },
+        {
+          "t": "wait",
+          "event": "click:photo"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "photo"
+        },
+        {
+          "t": "pause",
+          "ms": 700
+        },
+        {
+          "t": "fx",
+          "id": "photo"
+        },
+        {
+          "t": "pause",
+          "ms": 900
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "いい 写真が 撮れました！"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s04-nankin",
+      "chapter": 2,
+      "title": "入れ物は どこへ？",
+      "scene": "nankinmachi",
+      "spawn": "start",
+      "words": ["mise", "iremono", "modosu"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "own"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "南京町に 着きました。いい においです！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "港が 開いて、中国の 人も 来ました。"
+        },
+        {
+          "t": "tip",
+          "id": "nankinmachi"
+        },
+        {
+          "t": "objective",
+          "text": "「みなと屋」で 肉まんを 買おう",
+          "arrow": false,
+          "ladder": {
+            "words": ["mise"],
+            "look": {
+              "target": "mise-minato",
+              "text": "店の 上の 看板を 見ましょう。"
+            },
+            "near": "赤・黄色・青の 店が あります。名前を 読みます。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:mise-minato",
+          "else": {
+            "click:mise-hana": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ここは「はな屋」です。"
+              }
+            ],
+            "click:mise-hoshi": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ここは「ほし屋」です。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "mise-minato"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "いらっしゃいませ！"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "肉まんを 1つ ください。"
+        },
+        {
+          "t": "fx",
+          "id": "buy"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "はい、どうぞ。熱いですよ。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "face",
+          "expr": "tasty",
+          "show": true
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "あつい！ でも、おいしいです！"
+        },
+        {
+          "t": "fx",
+          "id": "tabeta"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "食べました。入れ物が のこりました。"
+        },
+        {
+          "t": "focus",
+          "target": "yamada"
+        },
+        {
+          "t": "say",
+          "who": "people",
+          "text": "入れ物は、ここに 置いて いいかな。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "山田さんです。店の 人が こまって います。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "お願いの 看板を 読もう",
+          "target": "onegai",
+          "arrow": true,
+          "ladder": {
+            "words": ["kanban"],
+            "look": {
+              "target": "onegai",
+              "text": "道の まん中の 看板を 見ましょう。"
+            },
+            "near": "入れ物と はしの 絵が あります。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:onegai"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "onegai"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "入れ物を どこに もどすか、書いて あります。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "hako"
+        },
+        {
+          "t": "objective",
+          "text": "入れ物を、正しい 所に もどそう",
+          "arrow": false,
+          "ladder": {
+            "words": ["iremono", "modosu"],
+            "look": {
+              "target": "hako-minato",
+              "text": "店の 前の 箱を 見ましょう。"
+            },
+            "near": "肉まんを 買った 店は、どこでしたか。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hako-minato",
+          "else": {
+            "click:hako-hana": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。「はな屋」では 買って いません。"
+              }
+            ],
+            "click:hako-hoshi": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。「ほし屋」では 買って いません。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "modosu"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ 買った 店に もどしました。"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "ありがとう ございます！"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "町を きれいに する 約束ですね。"
+        }
+      ]
+    },
+    {
+      "id": "s05-kiroku",
+      "chapter": 3,
+      "title": "海の 前の 記録",
+      "scene": "meriken",
+      "spawn": "start",
+      "words": ["shinsai", "jishin", "nokosu", "tsutaeru"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "own"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "海の 前に 来ました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "ここは、震災の 記録が ある 所です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "静かに 読みましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "1まい目の 板を 読もう",
+          "target": "ita-1",
+          "arrow": true
+        },
+        {
+          "t": "wait",
+          "event": "click:ita-1"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "ita-1"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "1995年1月17日の 朝です。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "5時46分に、大きい 地震が ありました。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "6,434人が なくなりました。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "2まい目の 板を 読もう",
+          "target": "ita-2",
+          "arrow": true
+        },
+        {
+          "t": "wait",
+          "event": "click:ita-2"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "ita-2"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "神戸の 港も、たくさん こわれました。"
+        },
+        {
+          "t": "focus",
+          "target": "ganpeki"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "こわれた 岸を、そのまま 残して います。"
+        },
+        {
+          "t": "pause",
+          "ms": 1500
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "3まい目の 板を 読もう",
+          "target": "ita-3",
+          "arrow": true
+        },
+        {
+          "t": "wait",
+          "event": "click:ita-3"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "ita-3"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "港は、1997年に 直りました。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "見た 人が、次の 人に 伝えます。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "少しの 間、海を 見よう",
+          "target": "umi",
+          "arrow": true
+        },
+        {
+          "t": "wait",
+          "event": "click:umi"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "umi"
+        },
+        {
+          "t": "pause",
+          "ms": 3500
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "わたしも、ここで 読んだ ことを 伝えます。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s06-getsuyo",
+      "chapter": 4,
+      "title": "月曜日：週末の 話",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["shumatsu", "minato", "riyu"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "hello",
+          "text": "月曜日の 朝です。会社に 来ました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "神戸で 見た ことを、先輩に 話しましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんに あいさつしよう",
+          "target": "hendy",
+          "arrow": true,
+          "ladder": {
+            "words": ["shumatsu"],
+            "look": {
+              "target": "hendy",
+              "text": "左の 机の 席を 見ましょう。"
+            },
+            "near": "いつも 教えて くれる 先輩です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "おはよう ございます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "おはよう ございます、%nickname%さん！"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "kobe-shumatsu"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "町の 話が よく 分かりました。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "また、ちがう 町へ 行きたいです。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "週末の 話が、日本語で できました！"
+        },
+        {
+          "t": "memo-add",
+          "id": "kobe-minato",
+          "title": "港の 町 神戸",
+          "text": "1868年に 港が 開いた。外国人が 来て、海が 見える 北野の 丘に 住んだ。南京町も 同じ ころに 始まった。食べ物の 入れ物は、買った 店に もどす。1995年1月17日の 震災の 記録が、海の 前に 残って いる。"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「神戸の 週末」 クリアです！"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

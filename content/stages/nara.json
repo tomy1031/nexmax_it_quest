@@ -1,0 +1,1158 @@
+{
+  "id": "nara",
+  "title": "週末：奈良の 鹿と 大仏",
+  "subtitle": "3週目の 土曜日。電車で 奈良へ 行って、鹿に せんべいを あげます。大仏も 見ます。",
+  "day": "04-20",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "近鉄で 奈良へ"
+    },
+    {
+      "no": 2,
+      "title": "奈良公園の 鹿"
+    },
+    {
+      "no": 3,
+      "title": "東大寺の 大仏"
+    },
+    {
+      "no": 4,
+      "title": "月曜日に 話す"
+    }
+  ],
+  "words": [
+    {
+      "word": "特急券",
+      "en": "limited express ticket"
+    },
+    {
+      "word": "鹿",
+      "en": "deer"
+    },
+    {
+      "word": "野生",
+      "en": "wild (animal)"
+    },
+    {
+      "word": "せんべい",
+      "en": "rice cracker"
+    },
+    {
+      "word": "大仏",
+      "en": "giant Buddha statue"
+    },
+    {
+      "word": "高さ",
+      "en": "height"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-eki",
+      "chapter": 1,
+      "title": "足りない 券は どれ",
+      "scene": "nara-eki",
+      "spawn": "start",
+      "words": ["tokkyu", "tokkyuken", "homen"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "own"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "hello",
+          "text": "3週目の 土曜日。今日は 休みです！"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "大阪難波駅に 来ました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "今日は、特急で 奈良へ 行きます。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "乗車券は、もう あります。"
+        },
+        {
+          "t": "objective",
+          "text": "特急の 案内を 読もう",
+          "target": "annai",
+          "arrow": true,
+          "ladder": {
+            "words": ["tokkyu"],
+            "look": {
+              "target": "annai",
+              "text": "右の 白い 板を 見ましょう。"
+            },
+            "near": "乗る 前に 読む 板です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:annai"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "annai"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "特急に 乗る とき、何が いりますか。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "板を よく 読んでから、機械へ 行きましょう。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "券を 売る 機械へ 行こう",
+          "target": "kikai",
+          "arrow": true,
+          "ladder": {
+            "words": ["tokkyuken"],
+            "look": {
+              "target": "kikai",
+              "text": "左の 機械を 見ましょう。"
+            },
+            "near": "画面に 券の 名前が あります。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:kikai"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "kikai"
+        },
+        {
+          "t": "objective",
+          "text": "足りない 券を、画面で 押そう",
+          "arrow": false,
+          "ladder": {
+            "words": ["tokkyuken", "tokkyu"],
+            "look": {
+              "target": "kikai",
+              "text": "画面の 2つの ボタンを 見ましょう。"
+            },
+            "near": "1つは、もう 持って います。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:ken-tokkyu",
+          "else": {
+            "click:ken-josha": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。乗車券は、もう あります。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "pose": "guide",
+                "text": "板に、券の 名前が 2つ ありましたね。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "buy-ken"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ 特急券を 買いました。"
+        },
+        {
+          "t": "tip",
+          "id": "tokkyuken"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "券が 2まい そろいました！"
+        },
+        {
+          "t": "objective",
+          "text": "奈良 方面の 階段へ 行こう",
+          "target": "kaidan",
+          "arrow": true,
+          "ladder": {
+            "words": ["homen"],
+            "look": {
+              "target": "kaidan",
+              "text": "上の 看板の 字を 見ましょう。"
+            },
+            "near": "奈良へ 行く 電車の 所です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:kaidan"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "go-kaidan"
+        },
+        {
+          "t": "pause",
+          "ms": 700
+        }
+      ]
+    },
+    {
+      "id": "s02-kanban",
+      "chapter": 2,
+      "title": "注意の 看板を 読む",
+      "scene": "nara-koen",
+      "spawn": "start",
+      "words": ["shika-2", "yasei", "kanban", "mochikaeru"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "own"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "奈良公園に 着きました。"
+        },
+        {
+          "t": "face",
+          "expr": "surprised",
+          "show": true
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "え！ 鹿が 道を 歩いて います！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "奈良の 鹿は、野生の 動物です。"
+        },
+        {
+          "t": "tip",
+          "id": "nara-shika"
+        },
+        {
+          "t": "objective",
+          "text": "注意の 看板を 読もう",
+          "target": "kanban",
+          "arrow": true,
+          "ladder": {
+            "words": ["kanban"],
+            "look": {
+              "target": "kanban",
+              "text": "道の 左の 大きい 板を 見ましょう。"
+            },
+            "near": "鹿の 絵が ある 板です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:kanban"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "kanban"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "鹿と 人を 守る ための 看板です。"
+        },
+        {
+          "t": "objective",
+          "text": "「あげて いい 物」が 分かる 行を 押そう",
+          "arrow": false,
+          "ladder": {
+            "words": ["senbei", "kanban"],
+            "look": {
+              "target": "kanban",
+              "text": "看板の 文を、上から 読みましょう。"
+            },
+            "near": "「だけ」の 字を さがしましょう。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:gyo-1",
+          "else": {
+            "click:gyo-2": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。これは「さわらない」の 注意です。"
+              }
+            ],
+            "click:gyo-3": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。これは ごみの 注意です。"
+              }
+            ],
+            "click:gyo-4": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。これは かばんの 注意です。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ あげて いい 物は、鹿せんべいだけです。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "パンは、だめですか。"
+        },
+        {
+          "t": "tip",
+          "id": "shika-senbei"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s03-annai",
+      "chapter": 2,
+      "title": "案内の 人の 話を 聞く",
+      "scene": "nara-koen",
+      "spawn": "kanban",
+      "words": ["senbei", "chui", "shika-2"],
+      "beats": [
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "案内の 人が、鹿の 話を して います。"
+        },
+        {
+          "t": "objective",
+          "text": "案内の 人の 所へ 行こう",
+          "target": "guide",
+          "arrow": true,
+          "ladder": {
+            "words": ["shika-2"],
+            "look": {
+              "target": "guide",
+              "text": "大きい 板の 横の 人を 見ましょう。"
+            },
+            "near": "緑の 服の 人です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:guide"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "guide"
+        },
+        {
+          "t": "say",
+          "who": "guide",
+          "text": "こんにちは。鹿の 話を 聞きますか。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "はい、お願いします！"
+        },
+        { "t": "focus", "target": "listen-nara-shika" },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "nara-shika"
+        },
+        {
+          "t": "say",
+          "who": "guide",
+          "text": "鹿せんべいは、あの 店に あります。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ありがとう ございます。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "鹿せんべいを 買おう",
+          "target": "mise",
+          "arrow": true,
+          "ladder": {
+            "words": ["senbei"],
+            "look": {
+              "target": "mise",
+              "text": "赤い 屋根の 店を 見ましょう。"
+            },
+            "near": "店に「鹿せんべい」と 書いて あります。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:mise"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "mise"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "鹿せんべいを 1つ ください。"
+        },
+        {
+          "t": "fx",
+          "id": "buy-senbei"
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "はい、どうぞ。早く あげて くださいね。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s04-ageru",
+      "chapter": 2,
+      "title": "鹿の おじぎ",
+      "scene": "nara-koen",
+      "spawn": "mise",
+      "words": ["ojigi", "senbei", "mochikaeru"],
+      "beats": [
+        {
+          "t": "fx",
+          "id": "atsumaru"
+        },
+        {
+          "t": "focus",
+          "target": "shika"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "hello",
+          "text": "鹿が 集まって 来ました！"
+        },
+        {
+          "t": "fx",
+          "id": "shika-bow"
+        },
+        {
+          "t": "pause",
+          "ms": 1500
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "え！ 鹿が おじぎを しました！"
+        },
+        {
+          "t": "objective",
+          "text": "鹿に おじぎを かえそう",
+          "ladder": {
+            "words": ["ojigi"],
+            "look": {
+              "target": "emote-bow",
+              "text": "画面の 下の ボタンを 見ましょう。"
+            },
+            "near": "朝の あいさつの ときも します。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "emote:bow"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "shika-bow"
+        },
+        {
+          "t": "pause",
+          "ms": 1200
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "待たせると、鹿が おこる ことが あります。"
+        },
+        {
+          "t": "objective",
+          "text": "鹿に せんべいを あげよう",
+          "target": "shika-1",
+          "arrow": true,
+          "ladder": {
+            "words": ["senbei"],
+            "look": {
+              "target": "shika-1",
+              "text": "前の 鹿を 見ましょう。"
+            },
+            "near": "おじぎを した 鹿に あげます。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:shika-1"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "feed-1"
+        },
+        {
+          "t": "pause",
+          "ms": 900
+        },
+        {
+          "t": "objective",
+          "text": "左の 鹿にも あげよう",
+          "target": "shika-2",
+          "arrow": true
+        },
+        {
+          "t": "wait",
+          "event": "click:shika-2"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "feed-2"
+        },
+        {
+          "t": "pause",
+          "ms": 900
+        },
+        {
+          "t": "objective",
+          "text": "右の 鹿にも あげよう",
+          "target": "shika-3",
+          "arrow": true
+        },
+        {
+          "t": "wait",
+          "event": "click:shika-3"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "feed-3"
+        },
+        {
+          "t": "pause",
+          "ms": 900
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "せんべいは、もう ありません。"
+        },
+        {
+          "t": "choice",
+          "prompt": "鹿は、どうして おじぎを しますか。",
+          "options": [
+            {
+              "text": "学校で 習ったから",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。野生の 鹿は 学校へ 行きません。"
+                }
+              ]
+            },
+            {
+              "text": "せんべいが もらえると 思うから",
+              "correct": true
+            },
+            {
+              "text": "人に あやまって いるから",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。鹿は あやまって いません。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "tip",
+          "id": "shika-ojigi"
+        },
+        {
+          "t": "fx",
+          "id": "kaeru"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "草の 上に、ふくろが 落ちて います。"
+        },
+        {
+          "t": "objective",
+          "text": "ふくろを 拾おう",
+          "target": "fukuro",
+          "arrow": true,
+          "ladder": {
+            "words": ["mochikaeru"],
+            "look": {
+              "target": "fukuro",
+              "text": "木の 前の 白い 物を 見ましょう。"
+            },
+            "near": "鹿が 食べると、あぶない 物です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:fukuro"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "hirou"
+        },
+        {
+          "t": "tip",
+          "id": "shika-fukuro"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "この ごみは、家に 持ち帰ります。"
+        }
+      ]
+    },
+    {
+      "id": "s05-daibutsu",
+      "chapter": 3,
+      "title": "大仏の 数字を 読む",
+      "scene": "daibutsu",
+      "spawn": "start",
+      "words": ["daibutsu", "otera", "genkin", "takasa"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "own"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "東大寺は、大きい お寺です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "中に 入る 前に、お金を はらいます。"
+        },
+        {
+          "t": "objective",
+          "text": "受付の 板を 読もう",
+          "target": "uketsuke",
+          "arrow": true,
+          "ladder": {
+            "words": ["genkin"],
+            "look": {
+              "target": "uketsuke",
+              "text": "入口の 白い 板を 見ましょう。"
+            },
+            "near": "お金の 数字が 書いて あります。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:uketsuke"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "uketsuke"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "こんにちは。大人 1人ですか。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "はい、大人 1人です。"
+        },
+        {
+          "t": "objective",
+          "text": "板を 読んで、正しい お金を 出そう",
+          "arrow": false,
+          "ladder": {
+            "words": ["genkin"],
+            "look": {
+              "target": "uketsuke",
+              "text": "板の「大人」の 行を 見ましょう。"
+            },
+            "near": "カードが 使えるかも、板に あります。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:pay-800",
+          "else": {
+            "click:pay-400": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。400円は 小学生の お金です。"
+              }
+            ],
+            "click:pay-card": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。カードは 使えません。現金だけです。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "pay"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ 現金で 800円です。"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "ありがとう ございます。どうぞ。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "大仏の 前へ 行こう",
+          "target": "daibutsu",
+          "arrow": true,
+          "ladder": {
+            "words": ["daibutsu"],
+            "look": {
+              "target": "daibutsu",
+              "text": "おくの 大きい 像を 見ましょう。"
+            },
+            "near": "まっすぐ 進みます。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:daibutsu"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "daibutsu"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "うわあ！ とても 大きいです！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "高さは、何メートル だと 思いますか。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "数字の 板を 見よう",
+          "target": "ita",
+          "arrow": true,
+          "ladder": {
+            "words": ["takasa"],
+            "look": {
+              "target": "ita",
+              "text": "大仏の 右の 白い 板を 見ましょう。"
+            },
+            "near": "数字が 4つ 書いて あります。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:ita"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "ita"
+        },
+        {
+          "t": "objective",
+          "text": "大仏の 高さの 行を 押そう",
+          "arrow": false,
+          "ladder": {
+            "words": ["takasa", "daibutsu"],
+            "look": {
+              "target": "ita",
+              "text": "「高さ」の 字を 見ましょう。"
+            },
+            "near": "「高さ」は 3つ あります。何の 高さですか。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:su-daibutsu",
+          "else": {
+            "click:su-dai": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。3.05メートルは、台の 高さです。"
+              }
+            ],
+            "click:su-den": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。48.742メートルは、建物の 高さです。"
+              }
+            ],
+            "click:su-nen": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。752年は、式を した 年です。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ 大仏は 14.98メートルです。"
+        },
+        {
+          "t": "objective",
+          "text": "大仏の 完成の 式を した 年を 押そう",
+          "arrow": false,
+          "ladder": {
+            "words": ["daibutsu"],
+            "look": {
+              "target": "ita",
+              "text": "「年」の 字を 見ましょう。"
+            },
+            "near": "「メートル」では ない 数字です。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:su-nen",
+          "else": {
+            "click:su-daibutsu": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。これは 大仏の 高さです。"
+              }
+            ],
+            "click:su-dai": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。これは 台の 高さです。"
+              }
+            ],
+            "click:su-den": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。これは 建物の 高さです。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ 752年です。1200年より 前です。"
+        },
+        {
+          "t": "fx",
+          "id": "kuraberu"
+        },
+        {
+          "t": "focus",
+          "target": "kuraberu"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "大仏の 横に、人を ならべました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "約9人で、大仏と 同じ 高さです！"
+        },
+        {
+          "t": "tip",
+          "id": "daibutsu"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "大仏と いっしょに 写真を 撮ろう",
+          "target": "photo",
+          "arrow": true
+        },
+        {
+          "t": "wait",
+          "event": "click:photo"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "photo"
+        },
+        {
+          "t": "pause",
+          "ms": 700
+        },
+        {
+          "t": "fx",
+          "id": "photo"
+        },
+        {
+          "t": "pause",
+          "ms": 900
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "月曜日に、会社で 見せましょう。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s06-getsuyo",
+      "chapter": 4,
+      "title": "月曜日：週末の 話",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["shumatsu", "shika-2", "daibutsu"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "hello",
+          "text": "月曜日の 朝です。会社に 来ました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "写真を 見せて、週末の 話を しましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんに あいさつしよう",
+          "target": "hendy",
+          "arrow": true,
+          "ladder": {
+            "words": ["shumatsu"],
+            "look": {
+              "target": "hendy",
+              "text": "左の 机の 席を 見ましょう。"
+            },
+            "near": "いつも 教えて くれる 先輩です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "おはよう ございます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "おはよう ございます、%nickname%さん！"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "nara-shumatsu"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "これは、奈良で 撮った 写真です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "本当だ。鹿が 近いですね！"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "週末の 話が、日本語で できました！"
+        },
+        {
+          "t": "memo-add",
+          "id": "nara-shika",
+          "title": "奈良の 鹿と 大仏",
+          "text": "特急は、乗車券と 特急券が いる。鹿は 野生の 動物。あげて いい 物は 鹿せんべいだけ。早く あげる。さわらない。ごみは 持ち帰る。大仏の 高さは 14.98メートル。"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「奈良の 週末」 クリアです！"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

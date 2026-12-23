@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import type { MailFieldId } from "@/content/schema";
 import { judgeMail } from "@/lib/ai/decisions";
+import { writeReply } from "@/lib/ai/reply-writer";
 import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import {
@@ -13,6 +14,7 @@ import {
   type MailTexts,
 } from "@/lib/mail";
 import { formatCell, gameYear, nitteiById, useNittei } from "@/lib/nittei";
+import { spliceReply } from "@/lib/smart-reply";
 import { useGame, useSettings } from "@/lib/store";
 import { fill, t } from "@/lib/t";
 import { GlossText } from "@/ui/GlossText";
@@ -34,7 +36,7 @@ const REPLY_DELAY_MS = 1400;
  * お客さまへの メール（台本の panel "mail"。docs/design/09_チケットと朝礼.md §6）。
  * 左に 架空の 山田さんの ていねいで ない 下書き、右に 自分で 書く メール（件名・宛名・名乗り・お礼・次の 予定・結び）。
  * 欄ごとに 自分で 書く（選択式に しない）。判定は 欄ごとに ○△✕。不合格は 直す ことを 1つだけ 出す（答えの 文は 出さない）。
- * 合格すると 送信され、少し あとに 山本社長から 決まった 文の 返事が 届く。
+ * 合格すると 送信され、少し あとに お客さまから 返事が 届く。中の 何行かは 学生の 文に 合わせて 変わる（content/replies.json。§14）。
  * 会議の 日を 決める メール（calendar が ある。docs/design/09 §13）は、左に 山田さんの 下書きの 代わりに 予定の 表、
  * 右に 決まった 行（あいさつ・名乗り・用件。preset）と 候補日 3つの 欄。返事は 次の 画面（panel "nittei"）で 届く。
  */
@@ -56,15 +58,28 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
   const year = useMemo(() => gameYear(), []);
   const found = useNittei((s) => s.found);
 
+  /** 返事の 中で 学生の 文に 合わせた 行（null は まだ 書いて いる）。 */
+  const [words, setWords] = useState<string[] | null>(null);
+
   // 送信の あと、少し 待って 返事が 届く（返事が 無い メールは 送って おわり）
   useEffect(() => {
-    if (phase !== "sent" || !mail.reply) return;
+    if (phase !== "sent" || !mail.reply || !words) return;
     const id = window.setTimeout(() => {
       setPhase("replied");
       playSfx("ok");
     }, REPLY_DELAY_MS);
     return () => window.clearTimeout(id);
-  }, [phase, mail.reply]);
+  }, [phase, mail.reply, words]);
+
+  /** お客さまの 返事を 書く。日程の メールは 次の 画面（panel "nittei"）の 返事で 使う。 */
+  const answer = async (written: MailTexts) => {
+    const filled = Object.fromEntries(Object.entries(written).map(([k, v]) => [k, v ?? ""]));
+    const res = await writeReply(useSettings.getState().geminiKey, `mail:${mail.id}`, {
+      texts: filled,
+    });
+    setWords(res.lines);
+    if (mail.calendar) useNittei.setState({ words: res.lines });
+  };
 
   const send = async () => {
     // 宛先を 選ぶ メール: 送る 前に 宛先を 確かめる（ちがう 宛先では 送らない。だれも まちがえて 送らない）
@@ -107,8 +122,9 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
     }
     if (res.passed) {
       // 送った 候補日は、次の 画面（山本社長の 返事）と 3D の かべの 画面で 使う
-      if (res.cells) useNittei.setState({ kouho: res.cells });
+      if (res.cells) useNittei.setState({ kouho: res.cells, words: null });
       setPhase("sent");
+      void answer(texts);
       playSfx("ok");
     } else {
       setFails((n) => n + 1);
@@ -116,7 +132,6 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
       playSfx("ng");
     }
   };
-
   /** 見本を 見て 先へ（3回 続けて 合格できなかった とき）。答えの 記録には 見本で 進んだ ことを 残す。 */
   const skipWithModel = () => {
     logAnswer({
@@ -126,6 +141,13 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
       answer: "(model)",
       result: "ng",
     });
+    // 送るのは 見本の 文（見本が 無い 欄は、書いた 文の まま）。宛先も 正しい 人に する
+    const model = Object.fromEntries(
+      Object.entries(mail.model ?? {}).map(([id, v]) => [id, v.replace(/%name%/g, name)]),
+    );
+    setTexts((prev) => ({ ...prev, ...model }));
+    void answer({ ...texts, ...model });
+    if (mail.toChoices) setToPick(mail.toChoices.findIndex((c) => c.address === mail.to.address));
     setToNote(null);
     setPhase("sent");
     playSfx("ok");
@@ -419,6 +441,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
                     ]
                   : null
               }
+              words={words}
             />
           )}
         </section>
@@ -470,9 +493,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
                       <p key={f.id}>
                         <RubyText text={f.label} />
                         {"："}
-                        <RubyText
-                          text={(mail.model?.[f.id] ?? "").replace(/%name%/g, vars.name)}
-                        />
+                        <RubyText text={(mail.model?.[f.id] ?? "").replace(/%name%/g, vars.name)} />
                       </p>
                     ))}
                   <button
@@ -584,6 +605,7 @@ function Inbox({
   vars,
   result,
   sent,
+  words,
 }: {
   mail: (typeof MAILS)[number];
   subject: string;
@@ -592,8 +614,11 @@ function Inbox({
   result: MailJudgeResult | null;
   /** 返事が 無い メールで、送った メールの 中身（宛名・候補日・結び）。 */
   sent: string[] | null;
+  /** 返事の 中で 学生の 文に 合わせた 行。 */
+  words: string[] | null;
 }) {
   const reply = mail.reply;
+  const body = reply ? spliceReply(reply.body, `mail:${mail.id}`, words) : [];
   return (
     <div className="flex flex-col gap-2" data-testid="mail-inbox">
       <p
@@ -649,7 +674,7 @@ function Inbox({
               data-testid="mail-reply"
             >
               <p className="bg-[#1d3557] px-3 py-1 font-extrabold text-white">
-                <RubyText text={t("mail.arrived")} />
+                <RubyText text={t("mail.arrived", { who: reply.who.replace(/（.*$/, "") })} />
               </p>
               <dl className="grid grid-cols-[auto_1fr] gap-x-2 border-b border-[#eaeef2] px-3 py-1 text-sm font-bold">
                 <dt className="text-[#57606a]">
@@ -667,8 +692,8 @@ function Inbox({
                 </dd>
               </dl>
               <div className="px-3 py-1.5 text-lg leading-[2.1] font-bold">
-                {reply.body.map((line, i) => (
-                  <p key={i} className={i === 2 || i === reply.body.length - 1 ? "mt-1.5" : ""}>
+                {body.map((line, i) => (
+                  <p key={i} className={i === 2 || i === body.length - 1 ? "mt-1.5" : ""}>
                     <GlossText text={fill(line, vars)} />
                   </p>
                 ))}

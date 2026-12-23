@@ -366,6 +366,23 @@
         },
         {
           "t": "say",
+          "who": "risa",
+          "text": "松井社長から、ビデオが 来て います。"
+        },
+        {
+          "t": "focus",
+          "target": "listen-kisha-shacho"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "kisha-shacho"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
           "who": "hendy",
           "text": "ネオンモールの 1か月を、ふりかえりましょう。"
         },
@@ -411,11 +428,6 @@
         },
         {
           "t": "unfocus"
-        },
-        {
-          "t": "say",
-          "who": "risa",
-          "text": "次の 現場でも、スキルシートが 増えますよ。"
         },
         {
           "t": "memo-add",

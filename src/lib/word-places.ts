@@ -14,12 +14,21 @@ import yakusho from "@content/stages/yakusho.json";
 import ginko from "@content/stages/ginko.json";
 import gomi from "@content/stages/gomi.json";
 import bosai from "@content/stages/bosai.json";
+import taifu from "@content/stages/taifu.json";
+import shucho from "@content/stages/shucho.json";
+import nenmatsu from "@content/stages/nenmatsu.json";
 import yubin from "@content/stages/yubin.json";
+import ems from "@content/stages/ems.json";
 import kyuryo from "@content/stages/kyuryo.json";
+import keihi from "@content/stages/keihi.json";
+import kenshin from "@content/stages/kenshin.json";
+import heya from "@content/stages/heya.json";
 import kintai from "@content/stages/kintai.json";
 import horenso from "@content/stages/horenso.json";
 import yukyu from "@content/stages/yukyu.json";
+import kobe from "@content/stages/kobe.json";
 import kyoto from "@content/stages/kyoto.json";
+import nara from "@content/stages/nara.json";
 import toritsugi from "@content/stages/toritsugi.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import ame from "@content/stages/ame.json";
@@ -44,6 +53,7 @@ import shokudo from "@content/stages/shokudo.json";
 import card from "@content/stages/card.json";
 import kisha from "@content/stages/kisha.json";
 import testStage from "@content/stages/test.json";
+import mitsumori from "@content/stages/mitsumori.json";
 import youken from "@content/stages/youken.json";
 import stage3Adv from "@content/stages/stage3-adv.json";
 import idoShiru from "@content/stages/ido-shiru.json";
@@ -75,12 +85,17 @@ export const PLACES = [
   "supermarket",
   "kusuri",
   "byoin",
+  "fudosan",
+  "kenshin",
   "yakusho",
   "ginko",
   "gomi",
   "bosai",
   "yubin",
+  "yubinkyoku",
   "kyoto",
+  "nara",
+  "kobe",
   "other",
 ] as const;
 export type PlaceId = (typeof PLACES)[number];
@@ -108,12 +123,20 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   supermarket: "supermarket",
   drugstore: "kusuri",
   clinic: "byoin",
+  fudosan: "fudosan",
+  "heya-room": "fudosan",
+  "kenshin-kaijo": "kenshin",
   kuyakusho: "yakusho",
   ginko: "ginko",
   gomi: "gomi",
   "bosai-machi": "bosai",
   yubin: "yubin",
   "home-yubin": "yubin",
+  yubinkyoku: "yubinkyoku",
+  veranda: "town",
+  "shin-kaisatsu": "station",
+  "shin-home": "station",
+  "shin-shanai": "station",
   "awaza-night": "station",
   "train-chuo-night": "station",
   "hommachi-night": "station",
@@ -134,6 +157,13 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   "neon-shokudo": "shokudo",
   "kyoto-eki": "station",
   inari: "kyoto",
+  "nara-eki": "station",
+  "nara-koen": "nara",
+  daibutsu: "nara",
+  "kobe-eki": "station",
+  kitano: "kobe",
+  nankinmachi: "kobe",
+  meriken: "kobe",
   // 自社開発 IDO の 大阪城（観光地。町に 入れる）
   "osaka-castle": "town",
   "mg-site": "office",
@@ -175,6 +205,7 @@ const STAGES = [
   testStage,
   shogai,
   youken,
+  mitsumori,
   lunch,
   lunchAdv,
   lunch2,
@@ -188,8 +219,15 @@ const STAGES = [
   ginko,
   gomi,
   bosai,
+  taifu,
+  shucho,
+  nenmatsu,
   yubin,
+  ems,
   kyuryo,
+  keihi,
+  kenshin,
+  heya,
   kaerimichi,
   ame,
   skillsheet,
@@ -199,6 +237,8 @@ const STAGES = [
   card,
   kisha,
   kyoto,
+  nara,
+  kobe,
   idoShiru,
   idoChosa,
   idoKikaku,
@@ -256,9 +296,18 @@ const SHOP_STAGES: Record<string, { sections: SectionLike[] }[]> = {
   ginko: [ginko],
   gomi: [gomi],
   bosai: [bosai],
+  taifu: [taifu],
+  shucho: [shucho],
+  nenmatsu: [nenmatsu],
   yubin: [yubin],
+  ems: [ems],
   kyuryo: [kyuryo],
+  keihi: [keihi],
+  kenshin: [kenshin],
+  heya: [heya],
   kyoto: [kyoto],
+  nara: [nara],
+  kobe: [kobe],
 };
 
 /** 店の 中の 字（src/stages/life の WordSpot と はり紙）。台本の 予告に ない ことばも ここで 数える。 */
@@ -274,9 +323,17 @@ const SHOP_SPOTS: Record<string, string[]> = {
   ginko: ["furikomi", "koza", "bangofuda", "inkan", "ansho-bango", "tsucho"],
   gomi: ["gomi", "yobi", "shigen", "bunbetsu"],
   bosai: ["hinan-basho", "hinanjo", "tsunami"],
+  taifu: ["monohoshizao"],
+  shucho: ["kaisatsu", "gosha", "madogawa"],
   yubin: ["fuzaihyo", "kakitome", "kigen", "saihaitatsu"],
+  ems: ["kokusai-yubin", "omosa", "funabin"],
+  heya: ["fudosanya", "daidokoro"],
+  kenshin: ["uketsuke", "shincho", "kensa", "kenkoushindan", "ketsuatsu"],
+  keihi: ["rireki"],
   kyuryo: ["meisai"],
   kyoto: ["temizu", "torii", "omiyage"],
+  nara: ["tokkyuken", "senbei", "genkin", "takasa"],
+  kobe: ["kanban", "minato", "iremono"],
 };
 
 /** 店の ことばの id（known = ことばの 助けに ある か）。店で ない ステージは 空。 */

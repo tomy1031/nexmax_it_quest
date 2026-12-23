@@ -1,0 +1,302 @@
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { CanvasPanel } from "@/factory/CanvasPanel";
+import { FLAT } from "@/factory/kit";
+import { Prop } from "@/factory/props";
+import { drawRuby, measureRuby } from "@/factory/text-canvas";
+import { ContactShadow, WallAoStrip } from "@/factory/wood-texture";
+import { t, type UiKey } from "@/lib/t";
+import { onFx } from "@/stages/events";
+import {
+  BOOTH_X,
+  COUNTER_Y,
+  CREW,
+  CREW_AT,
+  DOOR_X,
+  KENSHIN_BLOCKS,
+  KENSHIN_SHOTS,
+  KENSHIN_WALK,
+  NAME_POS,
+  RECEPTION_POS,
+  roomGeometry,
+  ROOM_D,
+  ROOM_W,
+  SIGN_Y,
+  SIGN_Z,
+  ST_AT,
+  ST_COLOR,
+  TEAL,
+  UKETSUKE_STAND,
+  WAIT_XS,
+  WAIT_Z,
+  WALL_H,
+} from "@/stages/life/kenshin-parts";
+import { usePlay } from "@/stages/play-store";
+import { Chibi } from "@/three/Chibi";
+import { npcLook } from "@/three/Crowd";
+import { Interactable } from "@/three/Interactable";
+import { WhySpot } from "@/three/WhySpot";
+import { WordSpot } from "@/three/WordSpot";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import type { V3 } from "@/three/layout";
+import { placePlayer } from "@/three/player";
+
+/**
+ * 健康診断の 会場（作り物の「わたぐも健診センター」）。docs/design/25_生活のステージ2.md。形は kenshin-parts.ts。
+ * 案内を 聞いて、番号の 札を 自分で 読んで 回る。行く 番号は 画面にも 3D にも 光らせない（4つとも 同じ ように 押せる）。
+ *
+ * 台本との 約束:
+ *   地点: door・uketsuke-stand・seat-2 と seat-4（すわる）
+ *   アップ: reception・st-1〜st-4
+ *   押せる 物: uketsuke・st-1〜st-4
+ *   演出（fx）: st-1〜st-4（その ブースの 中に 立つ）
+ */
+const STATIONS = [1, 2, 3, 4] as const;
+
+export function KenshinScene() {
+  useSceneLayout({
+    anchors: {
+      door: { pos: [DOOR_X, 0, 3.3], yaw: Math.PI },
+      "uketsuke-stand": { pos: UKETSUKE_STAND, yaw: -Math.PI / 2 },
+      "seat-2": ST_AT[1]!,
+      "seat-2-stand": { pos: [BOOTH_X[1], 0, -1.35], yaw: 0 },
+      "seat-4": ST_AT[3]!,
+      "seat-4-stand": { pos: [BOOTH_X[3], 0, -1.35], yaw: 0 },
+    },
+    walk: KENSHIN_WALK,
+    blocks: KENSHIN_BLOCKS,
+    shots: KENSHIN_SHOTS,
+    camera: { mode: "follow", distance: 3.8, height: 2.5 },
+    bounds: { minX: -5.3, maxX: 5.3, minZ: -3.8, maxZ: 7.6, maxY: WALL_H + 0.4 },
+    showPlayer: true,
+  });
+  const line = usePlay((s) => s.line);
+  const waiting = usePlay((s) => s.waitingFor);
+  const [at, setAt] = useState(0);
+  useEffect(
+    () =>
+      onFx((id) => {
+        const n = Number(/^st-([1-4])$/.exec(id)?.[1] ?? 0);
+        if (!n) return;
+        setAt(n);
+        const p = ST_AT[n - 1]!;
+        placePlayer(p.pos[0], p.pos[2], p.yaw);
+      }),
+    [],
+  );
+  const room = useMemo(() => roomGeometry(), []);
+  useEffect(() => () => room.dispose(), [room]);
+  const goRound = waiting?.startsWith("click:st-") ?? false;
+
+  return (
+    <>
+      <hemisphereLight args={["#ffffff", "#d8e4dc", 1.8]} />
+      <directionalLight position={[2, 8, 6]} intensity={0.95} color="#ffffff" />
+      <ambientLight intensity={0.45} color="#fbfffd" />
+      <pointLight position={[-3, 2.7, 1]} intensity={4} distance={10} color="#fffaf0" />
+      <pointLight position={[3, 2.7, 0.5]} intensity={4} distance={10} color="#ffffff" />
+      <color attach="background" args={["#cfeaf5"]} />
+      <mesh geometry={room} material={FLAT} />
+      <WallAoStrip position={[0, -3.98]} length={ROOM_W} depth={0.4} rotationY={0} opacity={0.3} />
+      <ContactShadow position={[-4.25, 1.55]} size={[0.9, 2.6]} opacity={0.34} />
+      <ContactShadow position={[WAIT_XS[1], WAIT_Z]} size={[2.3, 0.8]} opacity={0.32} />
+      <WalkSurface size={[ROOM_W, ROOM_D]} center={[0, 0]} />
+
+      {/* 会場の 名前（受付の うしろの かべ）と 受付の 札 */}
+      <CanvasPanel
+        width={2.5}
+        height={0.5}
+        position={NAME_POS}
+        rotation={[0, Math.PI / 2, 0]}
+        fontText={t("kenshin.sign")}
+        draw={(ctx, w, h) => {
+          ctx.fillStyle = TEAL;
+          ctx.fillRect(0, 0, w, h);
+          drawRuby(ctx, t("kenshin.sign"), w / 2, h * 0.8, {
+            size: h * 0.42,
+            color: "#ffffff",
+            align: "center",
+          });
+        }}
+      />
+      <CanvasPanel
+        width={0.62}
+        height={0.24}
+        ppm={700}
+        position={[-3.95, COUNTER_Y - 0.36, 1.55]}
+        rotation={[0, Math.PI / 2, 0]}
+        fontText={t("kenshin.uketsuke")}
+        draw={(ctx, w, h) => {
+          ctx.fillStyle = TEAL;
+          ctx.fillRect(0, 0, w, h);
+          drawRuby(ctx, t("kenshin.uketsuke"), w / 2, h * 0.84, {
+            size: h * 0.48,
+            color: "#ffffff",
+            align: "center",
+          });
+        }}
+      />
+      {/* 天井から 下がる 受付の 札（入口から 読める） */}
+      <CanvasPanel
+        width={1.1}
+        height={0.38}
+        position={[-4.2, 2.35, 2.2]}
+        fontText={t("kenshin.uketsuke")}
+        doubleSide
+        draw={(ctx, w, h) => {
+          ctx.fillStyle = TEAL;
+          ctx.fillRect(0, 0, w, h);
+          drawRuby(ctx, t("kenshin.uketsuke"), w / 2, h * 0.84, {
+            size: h * 0.48,
+            color: "#ffffff",
+            align: "center",
+          });
+        }}
+      />
+      <WordSpot
+        word="uketsuke"
+        position={[-4.2, 2.35, 2.22]}
+        size={[1.0, 0.32]}
+        marker={[-3.5, 2.4, 2.25]}
+      />
+
+      {/* 受付の 人 */}
+      <Interactable
+        id="uketsuke"
+        approach={[UKETSUKE_STAND[0], UKETSUKE_STAND[2]]}
+        marker={[RECEPTION_POS[0], 1.95, RECEPTION_POS[2]]}
+        disabled={waiting !== "click:uketsuke"}
+      >
+        <group position={RECEPTION_POS} rotation={[0, Math.PI / 2, 0]}>
+          <Suspense fallback={null}>
+            <Chibi
+              config={CREW[0]!}
+              motion={line?.who === "reception" ? "talking" : "idle"}
+              expression="happy"
+            />
+          </Suspense>
+          <mesh position={[0, 0.8, 0.4]}>
+            <boxGeometry args={[1.2, 1.6, 1.0]} />
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          </mesh>
+        </group>
+      </Interactable>
+      <WhySpot
+        why="kenshin-jun"
+        position={[-4.2, COUNTER_Y + 0.08, 0.85]}
+        size={[0.3, 0.12, 0.36]}
+      />
+
+      {/* 1番〜4番の ブース（札・検査の 人・押す 所） */}
+      {STATIONS.map((n) => (
+        <Station
+          key={n}
+          n={n}
+          talking={at === n && line?.who === (n === 4 ? "doctor" : "kensa")}
+          active={goRound}
+        />
+      ))}
+      <WordSpot
+        word="shincho"
+        position={[BOOTH_X[0], SIGN_Y - 0.02, SIGN_Z + 0.04]}
+        size={[1.6, 0.5]}
+        marker={[BOOTH_X[0] - 0.62, SIGN_Y - 0.42, SIGN_Z + 0.05]}
+      />
+      <WordSpot
+        word="kensa"
+        position={[BOOTH_X[1], SIGN_Y - 0.02, SIGN_Z + 0.04]}
+        size={[1.6, 0.5]}
+        marker={[BOOTH_X[1] - 0.62, SIGN_Y - 0.42, SIGN_Z + 0.05]}
+      />
+      <WhySpot
+        why="kenshin-asa"
+        position={[BOOTH_X[1] + 0.1, 0.6, ST_AT[1]!.pos[2] - 0.26]}
+        size={[0.3, 0.16, 0.3]}
+      />
+
+      {/* 2番を 待って いる 人（名前の 無い 人） */}
+      {WAIT_XS.map((x, i) => (
+        <group key={x} position={[x, 0, WAIT_Z]} rotation={[0, Math.PI, 0]}>
+          <Suspense fallback={null}>
+            <Chibi
+              config={npcLook([4, 12, 6][i]!, i === 1 ? "suit" : "casual")}
+              motion={i === 2 ? "phone" : "sitting"}
+              phase={i * 1.1}
+            />
+          </Suspense>
+        </group>
+      ))}
+      <Prop url="home/plant" position={[5.0, 0, 3.4]} />
+      <Prop url="home/plant" position={[0.5, 0, 0.6]} />
+      <Ready />
+    </>
+  );
+}
+
+/** 1つの ブース: 大きい 番号と 何の 検査かの 札（こい 色に 白い 字）、検査の 人、押す 所。 */
+function Station({
+  n,
+  talking,
+  active,
+}: {
+  n: (typeof STATIONS)[number];
+  talking: boolean;
+  active: boolean;
+}) {
+  const x = BOOTH_X[n - 1]!;
+  const label = t(`kenshin.no${n}` as UiKey);
+  const crew = CREW_AT[n - 1]!;
+  const sign: V3 = [x, SIGN_Y, SIGN_Z + 0.02];
+  return (
+    <>
+      <CanvasPanel
+        width={2.0}
+        height={0.62}
+        position={sign}
+        fontText={`${label}1234`}
+        draw={(ctx, w, h) => {
+          ctx.fillStyle = ST_COLOR[n - 1]!;
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(w * 0.15, h * 0.5, h * 0.4, 0, Math.PI * 2);
+          ctx.fill();
+          drawRuby(ctx, String(n), w * 0.15, h * 0.72, {
+            size: h * 0.62,
+            color: ST_COLOR[n - 1]!,
+            align: "center",
+          });
+          const base = h * 0.34;
+          const wide = measureRuby(ctx, label, { size: base, color: "#ffffff" });
+          const fit = Math.min(base, (base * w * 0.62) / wide);
+          drawRuby(ctx, label, w * 0.64, h * 0.76, {
+            size: fit,
+            color: "#ffffff",
+            align: "center",
+          });
+        }}
+      />
+      <group position={crew.pos} rotation={[0, crew.yaw, 0]}>
+        <Suspense fallback={null}>
+          {!crew.sit && <ContactShadow position={[0, 0]} size={[0.8, 0.52]} opacity={0.4} />}
+          <Chibi
+            config={CREW[n]!}
+            motion={crew.sit ? "sitting" : talking ? "talking" : "idle"}
+            expression="happy"
+            phase={n * 0.7}
+          />
+        </Suspense>
+      </group>
+      <Interactable
+        id={`st-${n}`}
+        approach={[x, -1.35]}
+        marker={[x, 1.85, SIGN_Z + 0.1]}
+        disabled={!active}
+      >
+        <mesh position={[x, 1.35, SIGN_Z - 0.12]}>
+          <boxGeometry args={[2.1, 2.7, 0.16]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      </Interactable>
+    </>
+  );
+}

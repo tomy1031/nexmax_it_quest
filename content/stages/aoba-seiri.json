@@ -25,7 +25,10 @@
       "words": ["kanarazu", "dekireba", "atode", "yusen", "riyu"],
       "beats": [
         { "t": "wear", "outfit": "office" },
-        { "t": "say", "who": "hendy", "text": "山本社長の 話を、整理しましょう。" },
+        { "t": "say", "who": "hendy", "text": "山本社長の 話を、もう 一度 聞きましょう。" },
+        { "t": "focus", "target": "listen-aoba-kibou" },
+        { "t": "panel", "id": "listening-lines", "mode": "aoba-kibou" },
+        { "t": "unfocus" },
         { "t": "say", "who": "hendy", "text": "聞いた ことを、3つに 分けます。" },
         {
           "t": "objective",

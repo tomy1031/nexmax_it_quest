@@ -14,10 +14,16 @@ import kusuriJson from "@content/stages/kusuri.json";
 import yakushoJson from "@content/stages/yakusho.json";
 import ginkoJson from "@content/stages/ginko.json";
 import gomiJson from "@content/stages/gomi.json";
+import kobeJson from "@content/stages/kobe.json";
 import kyotoJson from "@content/stages/kyoto.json";
+import naraJson from "@content/stages/nara.json";
 import byoinJson from "@content/stages/byoin.json";
 import bosaiJson from "@content/stages/bosai.json";
+import taifuJson from "@content/stages/taifu.json";
+import shuchoJson from "@content/stages/shucho.json";
+import nenmatsuJson from "@content/stages/nenmatsu.json";
 import yubinJson from "@content/stages/yubin.json";
+import emsJson from "@content/stages/ems.json";
 import skillsheetJson from "@content/stages/skillsheet.json";
 import hajimeteJson from "@content/stages/hajimete.json";
 import shiyoshoJson from "@content/stages/shiyosho.json";
@@ -25,6 +31,9 @@ import shokudoJson from "@content/stages/shokudo.json";
 import cardJson from "@content/stages/card.json";
 import kishaJson from "@content/stages/kisha.json";
 import kyuryoJson from "@content/stages/kyuryo.json";
+import keihiJson from "@content/stages/keihi.json";
+import kenshinJson from "@content/stages/kenshin.json";
+import heyaJson from "@content/stages/heya.json";
 import kintaiJson from "@content/stages/kintai.json";
 import horensoJson from "@content/stages/horenso.json";
 import yukyuJson from "@content/stages/yukyu.json";
@@ -53,6 +62,7 @@ import testJson from "@content/stages/test.json";
 import idoKikakuJson from "@content/stages/ido-kikaku.json";
 import idoCompeJson from "@content/stages/ido-compe.json";
 import idoReleaseJson from "@content/stages/ido-release.json";
+import mitsumoriJson from "@content/stages/mitsumori.json";
 import youkenJson from "@content/stages/youken.json";
 import type { StageFile } from "@/content/schema";
 import { isDevTools } from "@/lib/env";
@@ -89,8 +99,14 @@ const STAGES: Record<string, StageFile> = {
   ginko: ginkoJson as StageFile,
   gomi: gomiJson as StageFile,
   kyoto: kyotoJson as StageFile,
+  nara: naraJson as StageFile,
+  kobe: kobeJson as StageFile,
   bosai: bosaiJson as StageFile,
+  taifu: taifuJson as StageFile,
+  shucho: shuchoJson as StageFile,
+  nenmatsu: nenmatsuJson as StageFile,
   yubin: yubinJson as StageFile,
+  ems: emsJson as StageFile,
   skillsheet: skillsheetJson as StageFile,
   "ido-shiru": idoShiruJson as StageFile,
   hajimete: hajimeteJson as StageFile,
@@ -103,6 +119,9 @@ const STAGES: Record<string, StageFile> = {
   "ido-compe": idoCompeJson as StageFile,
   "ido-release": idoReleaseJson as StageFile,
   kyuryo: kyuryoJson as StageFile,
+  keihi: keihiJson as StageFile,
+  kenshin: kenshinJson as StageFile,
+  heya: heyaJson as StageFile,
   kintai: kintaiJson as StageFile,
   horenso: horensoJson as StageFile,
   yukyu: yukyuJson as StageFile,
@@ -126,6 +145,7 @@ const STAGES: Record<string, StageFile> = {
   sekkei: sekkeiJson as StageFile,
   test: testJson as StageFile,
   youken: youkenJson as StageFile,
+  mitsumori: mitsumoriJson as StageFile,
 };
 
 /** The loader caches rejections as well as results. Leave unrelated assets in cache. */

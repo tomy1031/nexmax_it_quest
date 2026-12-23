@@ -5,6 +5,7 @@ import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { GameIcon } from "@/ui/GameIcon";
 import { IconPlay } from "@/ui/icons";
+import { GlossOff } from "@/ui/GlossOff";
 import { RubyText } from "@/ui/RubyText";
 
 export function StagePlayControls({
@@ -104,12 +105,15 @@ export function StagePlayControls({
           aria-describedby={bodyId}
           data-testid={`${stageId}-restart-dialog`}
         >
-          <h3 id={headingId} className="text-lg leading-relaxed font-black">
-            <RubyText text={t("select.restartQuestion")} />
-          </h3>
-          <p id={bodyId} className="text-cocoa mt-2 text-sm leading-relaxed font-bold">
-            <RubyText text={t("select.restartNotice")} />
-          </p>
+          {/* ブラウザの dialog は どの 画面よりも 上に 出て、ことばの カードが 下に かくれるので 押せなく する */}
+          <GlossOff>
+            <h3 id={headingId} className="text-lg leading-relaxed font-black">
+              <RubyText text={t("select.restartQuestion")} />
+            </h3>
+            <p id={bodyId} className="text-cocoa mt-2 text-sm leading-relaxed font-bold">
+              <RubyText text={t("select.restartNotice")} />
+            </p>
+          </GlossOff>
           <div className="mt-4 flex flex-wrap gap-2 sm:justify-end">
             <button
               type="button"

@@ -122,8 +122,13 @@ export function judgeReply(text: string, checks: readonly ReplyCheck[]): ReplyRe
 interface RepliesState {
   /** コメントの id → 学生が 書いて 合格した 返事。 */
   replies: Record<string, string>;
+  /** pull の id → 学生が 自分で 打って 直した コード（あとの step の「変わった 所」に 出す）。 */
+  codes: Record<string, string>;
 }
-export const useMyPullReplies = create<RepliesState>(() => ({ replies: {} }));
+export const useMyPullReplies = create<RepliesState>(() => ({ replies: {}, codes: {} }));
 export function saveMyPullReply(commentId: string, text: string): void {
   useMyPullReplies.setState((s) => ({ replies: { ...s.replies, [commentId]: text } }));
+}
+export function saveMyPullCode(pullId: string, source: string): void {
+  useMyPullReplies.setState((s) => ({ codes: { ...s.codes, [pullId]: source } }));
 }

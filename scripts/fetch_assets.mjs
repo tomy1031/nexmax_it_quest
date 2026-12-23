@@ -6,12 +6,16 @@
  *   public/models/<file>.glb に置く。params があるものは polyfork のバリエーション（-remix.glb）。
  * - clips は人の動き（CC0）。public/models/clips/<name>.json に置く。
  * - 置いた GLB のクレジット（CC BY 4.0）を CREDITS.md に書き出す。手で直さない。
+ * - slim があるもの（骨と動きの入った動物など）は、使う動きだけを残し、数字を短くして小さくしてから置く。
  * - すでにあるファイルは取り直さない（--force で取り直す）。
  *
  * .mjs（形を変えられるプログラム版）は公開リポジトリに置けないので取らない（AGENTS.md 必ず守るルール9）。
  */
 import { mkdir, readFile, writeFile, stat } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { NodeIO } from "@gltf-transform/core";
+import { KHRMeshQuantization } from "@gltf-transform/extensions";
+import { prune, quantize, resample, weld } from "@gltf-transform/functions";
 import { extractJpSection } from "./jp_assets_lib.ts";
 
 const ROOT = new URL("..", import.meta.url).pathname;
@@ -45,6 +49,15 @@ async function exists(path) {
   }
 }
 
+/** 使う動き（clips）だけを残し、数字を短くして小さくする（形と色はそのまま）。 */
+async function slim(buf, { clips }) {
+  const io = new NodeIO().registerExtensions([KHRMeshQuantization]);
+  const doc = await io.readBinary(new Uint8Array(buf));
+  for (const a of doc.getRoot().listAnimations()) if (!clips.includes(a.getName())) a.dispose();
+  await doc.transform(resample(), weld(), quantize(), prune());
+  return Buffer.from(await io.writeBinary(doc));
+}
+
 const manifest = JSON.parse(await readFile(join(ROOT, "assets.json"), "utf8"));
 const credits = new Map();
 const oldText = await readFile(join(ROOT, "CREDITS.md"), "utf8").catch(() => "");
@@ -74,7 +87,8 @@ for (const model of manifest.models) {
   const url = model.params
     ? `${BASE}/cdn/${model.id}-remix.glb?p=${encodeURIComponent(JSON.stringify(model.params))}`
     : `${BASE}/cdn/${model.id}.glb`;
-  const buf = await get(url);
+  const raw = await get(url);
+  const buf = model.slim ? await slim(raw, model.slim) : raw;
   await mkdir(dirname(out), { recursive: true });
   await writeFile(out, buf);
   console.log(`取得  ${model.file} (${Math.round(buf.length / 1024)} KiB)`);

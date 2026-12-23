@@ -370,12 +370,20 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "%nickname%さん、入社 おめでとう ございます。"
+          "text": "部長、あいさつを お願いします。"
         },
         {
-          "t": "say",
-          "who": "hendy",
-          "text": "これから よろしく お願いします。では……"
+          "t": "focus",
+          "target": "listen-kanpai-aisatsu"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "kanpai-aisatsu"
+        },
+        {
+          "t": "focus",
+          "target": "table"
         },
         {
           "t": "panel",
@@ -660,7 +668,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "二次会は、行っても、行かなくても いいです。"
+          "text": "部長の あいさつを 思い出しましょう。"
         },
         {
           "t": "say",

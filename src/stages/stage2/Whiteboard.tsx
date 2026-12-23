@@ -11,24 +11,25 @@ import { pickCard, useBoard } from "@/stages/stage2/board-store";
  * 上級（03_ステージ2.md §9）は、1回目の 答えだけ 聞いた カードが「半分」（🌫️ 確かめる ／ 💬 理由を 聞く の 印）。
  */
 
-/** カードの 並びは 初級も 上級も 同じ（押した 所の 判定に 使う）。 */
+/** はじめの ミーティング（meetingId が 見つからない ときに 使う）。 */
 const MEETING = meetingContent("aoba-kickoff")!;
 
 export const BOARD_W = 3.2;
 export const BOARD_H = 1.7;
 const PPM = 400;
 
-/** 右の カードの 並び（4列 × 2行）。押した 所の 判定にも 使う（px）。 */
-function cardRects(w: number, h: number) {
+/** 右の カードの 並び（4列 × 2行。6まいまでは 3列）。押した 所の 判定にも 使う（px）。 */
+function cardRects(w: number, h: number, cards: readonly { id: string }[]) {
+  const n = cards.length <= 6 ? 3 : 4;
   const x0 = w * 0.385;
   const y0 = h * 0.19;
   const gap = w * 0.012;
-  const cw = (w * 0.6 - gap * 3) / 4;
+  const cw = (w * 0.6 - gap * (n - 1)) / n;
   const ch = (h * 0.77 - gap) / 2;
-  return MEETING.cards.map((c, i) => ({
+  return cards.map((c, i) => ({
     id: c.id,
-    x: x0 + (i % 4) * (cw + gap),
-    y: y0 + Math.floor(i / 4) * (ch + gap),
+    x: x0 + (i % n) * (cw + gap),
+    y: y0 + Math.floor(i / n) * (ch + gap),
     w: cw,
     h: ch,
   }));
@@ -218,9 +219,8 @@ export function Whiteboard({ position }: { position: [number, number, number] })
           ctx.fillRect(w * 0.37, h * 0.05, 3, h * 0.9);
           // ── 右: まだ わからない こと ──
           pill(ctx, t("s2.boardUnknown"), w * 0.385, h * 0.04, h * 0.1, "#5c463a");
-          for (const r of cardRects(w, h)) {
-            const c =
-              m.cards.find((x) => x.id === r.id) ?? MEETING.cards.find((x) => x.id === r.id)!;
+          for (const r of cardRects(w, h, m.cards)) {
+            const c = m.cards.find((x) => x.id === r.id)!;
             const open = opened.includes(c.id);
             const sel = selected === c.id && !open;
             const halfKind = !open && half.includes(c.id) ? m.adv?.cards[c.id]?.kind : undefined;
@@ -275,7 +275,7 @@ export function Whiteboard({ position }: { position: [number, number, number] })
         onPick={(x, y) => {
           const w = BOARD_W * PPM;
           const h = BOARD_H * PPM;
-          const hit = cardRects(w, h).find(
+          const hit = cardRects(w, h, m.cards).find(
             (r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h,
           );
           if (hit) pickCard(hit.id);
