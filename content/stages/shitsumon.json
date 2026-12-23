@@ -4,16 +4,40 @@
   "subtitle": "開発の 環境で エラー。自分で 試して、それでも だめなら チャットで 質問します。",
   "day": "04-21",
   "chapters": [
-    { "no": 1, "title": "環境を 作る" },
-    { "no": 2, "title": "チャットで 質問する" },
-    { "no": 3, "title": "解決と お礼" }
+    {
+      "no": 1,
+      "title": "環境を 作る"
+    },
+    {
+      "no": 2,
+      "title": "チャットで 質問する"
+    },
+    {
+      "no": 3,
+      "title": "解決と お礼"
+    }
   ],
   "words": [
-    { "word": "環境", "en": "environment (dev setup)" },
-    { "word": "エラー", "en": "error" },
-    { "word": "試す", "en": "to try" },
-    { "word": "質問", "en": "question" },
-    { "word": "解決", "en": "solution / solved" }
+    {
+      "word": "環境",
+      "en": "environment (dev setup)"
+    },
+    {
+      "word": "エラー",
+      "en": "error"
+    },
+    {
+      "word": "試す",
+      "en": "to try"
+    },
+    {
+      "word": "質問",
+      "en": "question"
+    },
+    {
+      "word": "解決",
+      "en": "solution / solved"
+    }
   ],
   "sections": [
     {
@@ -24,18 +48,27 @@
       "spawn": "elevator",
       "words": ["kankyo", "error", "tamesu"],
       "beats": [
-        { "t": "wear", "outfit": "office" },
         {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "次の 仕事の 準備を します。"
+          "t": "wear",
+          "outfit": "office"
         },
         {
           "t": "say",
           "who": "nexmax",
-          "pose": "guide",
-          "text": "今日は パソコンで 開発の 環境を 作ります。"
+          "text": "朝礼の 時間です。",
+          "pose": "guide"
+        },
+        {
+          "t": "focus",
+          "target": "listen-chorei-kankyo"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "chorei-kankyo"
+        },
+        {
+          "t": "unfocus"
         },
         {
           "t": "objective",
@@ -44,11 +77,28 @@
           "arrow": true,
           "hints": ["パソコンが ある 自分の 席を クリックしましょう。"]
         },
-        { "t": "wait", "event": "click:my-desk" },
-        { "t": "clear-objective" },
-        { "t": "focus", "target": "dev-screen" },
-        { "t": "panel", "id": "shitsumon", "mode": "aoba-dev:run" },
-        { "t": "say", "who": "nexmax", "pose": "listen", "text": "あっ、エラーが 出ました。" },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "dev-screen"
+        },
+        {
+          "t": "panel",
+          "id": "shitsumon",
+          "mode": "aoba-dev:run"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "あっ、エラーが 出ました。"
+        },
         {
           "t": "say",
           "who": "nexmax",
@@ -98,10 +148,26 @@
           "pose": "cheer",
           "text": "ITは あなたの 得意な ことです。"
         },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "まず 自分で 直して みましょう。" },
-        { "t": "panel", "id": "shitsumon", "mode": "aoba-dev:fix" },
-        { "t": "say", "who": "nexmax", "pose": "listen", "text": "また エラーです……。" },
-        { "t": "unfocus" }
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "まず 自分で 直して みましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "shitsumon",
+          "mode": "aoba-dev:fix"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "また エラーです……。"
+        },
+        {
+          "t": "unfocus"
+        }
       ]
     },
     {
@@ -112,22 +178,33 @@
       "spawn": "elevator",
       "words": ["shitsumon", "error"],
       "beats": [
-        { "t": "wear", "outfit": "office" },
-        { "t": "focus", "target": "dev-screen" },
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "focus",
+          "target": "dev-screen"
+        },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
           "text": "Node.jsの バージョンの エラーです。"
         },
-        { "t": "unfocus" },
+        {
+          "t": "unfocus"
+        },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
           "text": "15分 考えて 分からない ときは、聞きます。"
         },
-        { "t": "focus", "target": "hendy" },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
         {
           "t": "say",
           "who": "nexmax",
@@ -140,7 +217,9 @@
           "pose": "guide",
           "text": "チャットなら、時間が ある ときに 読めます。"
         },
-        { "t": "unfocus" },
+        {
+          "t": "unfocus"
+        },
         {
           "t": "choice",
           "prompt": "山田さんの チャット：「動きません。」 ヘンディさんは すぐ 答えられますか。",
@@ -168,16 +247,28 @@
             }
           ]
         },
-        { "t": "tip", "id": "shitsumon-kata" },
-        { "t": "objective", "text": "NMChatで ヘンディさんに 質問しよう" },
+        {
+          "t": "tip",
+          "id": "shitsumon-kata"
+        },
+        {
+          "t": "objective",
+          "text": "NMChatで ヘンディさんに 質問しよう"
+        },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
           "text": "送る 前に、名前や パスワードを 消します。"
         },
-        { "t": "panel", "id": "shitsumon", "mode": "aoba-dev:ask" },
-        { "t": "clear-objective" },
+        {
+          "t": "panel",
+          "id": "shitsumon",
+          "mode": "aoba-dev:ask"
+        },
+        {
+          "t": "clear-objective"
+        },
         {
           "t": "say",
           "who": "nexmax",
@@ -200,22 +291,34 @@
       "spawn": "elevator",
       "words": ["kaiketsu", "tamesu"],
       "beats": [
-        { "t": "wear", "outfit": "office" },
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
           "text": "ヘンディさんの 方法を 試しましょう。"
         },
-        { "t": "focus", "target": "dev-screen" },
-        { "t": "panel", "id": "shitsumon", "mode": "aoba-dev:setup" },
+        {
+          "t": "focus",
+          "target": "dev-screen"
+        },
+        {
+          "t": "panel",
+          "id": "shitsumon",
+          "mode": "aoba-dev:setup"
+        },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "cheer",
           "text": "動きました！ Aobaの 画面です。"
         },
-        { "t": "unfocus" },
+        {
+          "t": "unfocus"
+        },
         {
           "t": "say",
           "who": "nexmax",
@@ -228,27 +331,55 @@
           "pose": "guide",
           "text": "どう 直したかも 書きましょう。"
         },
-        { "t": "panel", "id": "shitsumon", "mode": "aoba-dev:thanks" },
-        { "t": "focus", "target": "hendy" },
-        { "t": "say", "who": "hendy", "text": "解決して、よかったです！" },
-        { "t": "say", "who": "hendy", "text": "質問の 書き方、とても いいです。" },
-        { "t": "say", "who": "hendy", "text": "準備が できましたね。次も よろしく。" },
-        { "t": "unfocus" },
+        {
+          "t": "panel",
+          "id": "shitsumon",
+          "mode": "aoba-dev:thanks"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "解決して、よかったです！"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "質問の 書き方、とても いいです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "準備が できましたね。次も よろしく。"
+        },
+        {
+          "t": "unfocus"
+        },
         {
           "t": "memo-add",
           "id": "shitsumon-kata",
           "title": "質問の 型",
           "text": "① 今 お時間 よろしいですか → ② したい こと → ③ 試した こと → ④ どう なったか（名前や パスワードを 消して、必要な エラーの 文だけ 貼る）→ ⑤ お願い。15分 考えて 分からなければ 聞く。解決したら お礼と、どう 直したか。"
         },
-        { "t": "word-check" },
+        {
+          "t": "word-check"
+        },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "cheer",
           "text": "「チャットで 質問」 クリアです！"
         },
-        { "t": "end" },
-        { "t": "panel", "id": "certificate" }
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
       ]
     }
   ]

@@ -401,11 +401,41 @@
           "text": "窓口の 人の 話を、よく 聞きましょう。",
           "pose": "listen"
         },
-        { "t": "focus", "target": "listen-ems-madoguchi" },
         {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "ems-madoguchi"
+          "t": "say",
+          "who": "clerk",
+          "text": "箱の 中身は 何ですか。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "Tシャツと ぬいぐるみと ノートです。"
+        },
+        {
+          "t": "say",
+          "who": "clerk",
+          "text": "スプレーや 電池は、入って いませんか。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "いいえ、入って いません。"
+        },
+        {
+          "t": "say",
+          "who": "clerk",
+          "text": "あぶない 物は、送れません。"
+        },
+        {
+          "t": "say",
+          "who": "clerk",
+          "text": "では、箱の 重さを はかります。"
+        },
+        {
+          "t": "memo-add",
+          "id": "listen-ems",
+          "title": "郵便局の 窓口の 質問",
+          "text": "中身を 言う → あぶない 物は 入れない → 箱の 重さを はかる"
         },
         {
           "t": "focus",

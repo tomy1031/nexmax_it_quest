@@ -1,0 +1,226 @@
+{
+  "$comment": "朝礼で、開発の 準備の しかたを 聞く。すぐ あとの エラーと 質問で 使う（docs/design/16_社長の話.md §11）。",
+  "id": "chorei-kankyo",
+  "title": "朝礼：開発の 準備",
+  "focus": "エラーが 出たら、どう しますか。",
+  "place": {
+    "stage": "shitsumon",
+    "week": 4,
+    "kind": "kaigi"
+  },
+  "participants": [
+    {
+      "id": "hendy",
+      "name": "ヘンディさん",
+      "voice": "Puck"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "hendy",
+      "text": "おはよう ございます。朝礼を 始めます。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "今日は、開発の 環境を 作って ください。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "エラーが 出たら、はじめに 文を 読みます。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "自分で、15分 考えて ください。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "分からない ときは、チャットで 聞いて ください。"
+    }
+  ],
+  "keywords": [
+    "おはよう",
+    "ございます",
+    "朝礼",
+    "始めます",
+    "今日",
+    "開発",
+    "環境",
+    "作って",
+    "エラー",
+    "出たら",
+    "はじめに",
+    "文",
+    "読みます",
+    "自分",
+    "15分",
+    "考えて",
+    "分からない",
+    "とき",
+    "チャット",
+    "聞いて"
+  ],
+  "preOpen": ["ください", "ます"],
+  "sounds": [],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "開発",
+      "en": "development"
+    },
+    {
+      "word": "環境",
+      "en": "environment, setup"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "開発",
+        "en": "development"
+      },
+      {
+        "word": "環境",
+        "en": "environment, setup"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "家に 帰る",
+              "icons": ["🌙", "🏠"]
+            },
+            {
+              "id": "a",
+              "label": "朝礼を 始める",
+              "icons": ["🌅", "👥"]
+            },
+            {
+              "id": "c",
+              "label": "昼ごはん",
+              "icons": ["☀️", "🍱"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "a",
+              "label": "パソコンの 準備",
+              "icons": ["💻", "🔧"]
+            },
+            {
+              "id": "b",
+              "label": "電話を する",
+              "icons": ["📞", "🙂"]
+            },
+            {
+              "id": "c",
+              "label": "机の そうじ",
+              "icons": ["🧹", "🪑"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "パソコンを 切る",
+              "icons": ["💻", "❌"]
+            },
+            {
+              "id": "c",
+              "label": "絵を かく",
+              "icons": ["🎨", "🖌️"]
+            },
+            {
+              "id": "a",
+              "label": "エラーの 文を 読む",
+              "icons": ["⚠️", "👀"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "a",
+              "label": "15分 考える",
+              "icons": ["🤔", "15分"]
+            },
+            {
+              "id": "b",
+              "label": "1分 考える",
+              "icons": ["🤔", "1分"]
+            },
+            {
+              "id": "c",
+              "label": "1日 考える",
+              "icons": ["🤔", "1日"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "手紙で 聞く",
+              "icons": ["✉️", "📮"]
+            },
+            {
+              "id": "c",
+              "label": "だれにも 言わない",
+              "icons": ["🤐", "❌"]
+            },
+            {
+              "id": "a",
+              "label": "チャットで 聞く",
+              "icons": ["💬", "❓"]
+            }
+          ],
+          "answer": "a"
+        },
+        "action": {
+          "question": "15分 考えました。でも、分かりません。どう しますか。",
+          "options": [
+            {
+              "text": "一人で 夕方まで 考える。"
+            },
+            {
+              "text": "チャットで 聞く。",
+              "correct": true
+            },
+            {
+              "text": "仕事を やめて 帰る。"
+            }
+          ],
+          "ok": "正解です。チャットで 聞きましょう。",
+          "ng": "不正解です。分からない ときは、チャットで 聞きます。"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "kiku-chorei-kankyo",
+    "title": "朝礼（開発の 準備）",
+    "text": "開発の 環境を 作る。エラーの 文を 読む。15分 考えて 分からない ときは、チャットで 聞く。"
+  }
+}

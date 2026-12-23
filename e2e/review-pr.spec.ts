@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { passWordPreview } from "./helpers";
+import { passListening, passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -146,7 +146,7 @@ async function profile(page: Page) {
 }
 
 test("レビューの コメントを 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(16 * 60 * 1000);
+  test.setTimeout(20 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -162,10 +162,14 @@ test("レビューの コメントを 最初から 最後まで 通す", async (
   const wrongChoice = new Set<string>();
   let choices = 0;
   // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-13。オフィスなどが 日本の 3D 素材に なって のびた。確かめる 中身は 同じ）
-  const deadline = Date.now() + 15 * 60 * 1000;
+  const deadline = Date.now() + 19 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);
+    if (p.panel?.id === "listening-lines") {
+      await passListening(page, p.panel.mode!);
+      continue;
+    }
     if (p.sectionId && sections.at(-1) !== p.sectionId) sections.push(p.sectionId);
     if (p.wordPreview) {
       if (!seen.has(`preview-${p.sectionId}`)) {
@@ -271,7 +275,7 @@ test("レビューの コメントを 最初から 最後まで 通す", async (
 });
 
 test("コードを 自分で 直す: 全角・ヒント・3回 だめなら 見本", async ({ page }) => {
-  test.setTimeout(4 * 60 * 1000);
+  test.setTimeout(8 * 60 * 1000);
   await page.setViewportSize({ width: 1280, height: 800 });
   await profile(page);
   await page.goto("/stage/review?fast=1");

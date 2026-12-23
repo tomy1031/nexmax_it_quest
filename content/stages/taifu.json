@@ -115,16 +115,34 @@
           "pose": "listen"
         },
         {
-          "t": "say",
-          "who": "nexmax",
-          "text": "ニュースを、1文ずつ 聞きましょう。",
-          "pose": "listen"
+          "t": "focus",
+          "target": "taifu-tv"
         },
-        { "t": "focus", "target": "listen-taifu-news" },
         {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "taifu-news"
+          "t": "say",
+          "who": "announce",
+          "text": "強い 台風が、大阪に 近づいて います。"
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "火曜日の 朝、風が とても 強く なります。"
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "外の 物を、今日 部屋に 入れて ください。"
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "台風の 間は、外に 出ないで ください。"
+        },
+        {
+          "t": "memo-add",
+          "id": "listen-taifu",
+          "title": "台風の ニュース",
+          "text": "火曜日の 朝 → 風が とても 強い → 外の 物を 部屋へ → 外に 出ない"
         },
         {
           "t": "say",

@@ -149,13 +149,34 @@
           "text": "時間と 持って 行く 物を 聞きましょう。"
         },
         {
-          "t": "focus",
-          "target": "listen-hanami-sasoi"
+          "t": "say",
+          "who": "hendy",
+          "text": "朝 10時に、駅の 前に 集まります。"
         },
         {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "hanami-sasoi"
+          "t": "say",
+          "who": "hendy",
+          "text": "シートは、わたしが 持って 行きます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "お弁当は、自分の 分を 持って きて ください。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "飲み物も、お願いします。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "ごみ袋も 忘れないで ください。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "雨が 降ったら、花見は しません。"
         },
         {
           "t": "say",
@@ -177,7 +198,7 @@
           "t": "memo-add",
           "id": "hanami-yotei",
           "title": "土曜日の 花見",
-          "text": "朝 10時に 駅の 前。シートは ヘンディさん。お弁当は 自分の 分。わたしは 飲み物と ごみ袋。雨が 降ったら 花見は しない。"
+          "text": "土曜日の 朝 10時に 駅の 前。シートは ヘンディさん。お弁当は 自分の 分。わたしは 飲み物と ごみ袋。雨が 降ったら 花見は しない。"
         },
         {
           "t": "say",
@@ -698,7 +719,11 @@
           "t": "fx",
           "id": "owari"
         },
-        { "t": "pose", "pose": "stand", "anchor": "seat" },
+        {
+          "t": "pose",
+          "pose": "stand",
+          "anchor": "seat"
+        },
         {
           "t": "say",
           "who": "hendy",

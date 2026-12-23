@@ -212,13 +212,20 @@
           "text": "ホームに 着いた。人が 多い……。"
         },
         {
-          "t": "focus",
-          "target": "listen-eki-chien"
+          "t": "say",
+          "who": "announce",
+          "text": "大雨の ため、電車が おくれて います。"
         },
         {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "eki-chien"
+          "t": "say",
+          "who": "announce",
+          "text": "御堂筋線は、約15分の おくれです。"
+        },
+        {
+          "t": "memo-add",
+          "id": "kiku-eki-chien",
+          "title": "駅の 放送",
+          "text": "大雨で 電車が おくれて いる。御堂筋線は 約15分 おくれ。"
         },
         {
           "t": "focus",

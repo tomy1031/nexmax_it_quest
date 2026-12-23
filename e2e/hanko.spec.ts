@@ -117,7 +117,6 @@ test("印鑑を 作る ステージを 最後まで 通し、修了証と 郵便
   expect(r.panels).toEqual([
     "talk:hanko-tsukuru",
     "inkan:chumon",
-    "listening-lines:hanko-setsumei",
     "inkan:kakunin",
     "inkan:osu",
     "certificate",
