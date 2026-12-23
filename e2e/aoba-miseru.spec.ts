@@ -280,7 +280,7 @@ test.describe("Aoba：ページを 見せる", () => {
     expect((await saved(page)).wall).toBeTruthy();
 
     // この あとの ステージの 会社の かべに、自分の ページが 出る
-    await openStage(page, "/stage/mail?fast=1");
+    await openStage(page, "/stage/sekkei?fast=1");
     await passWordPreview(page);
     await shoot(page, "miseru-a-9-kabe", 4000);
   });
