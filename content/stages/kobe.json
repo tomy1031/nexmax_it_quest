@@ -419,6 +419,7 @@
           "who": "guide",
           "text": "では、昔の 話を しますね。"
         },
+        { "t": "focus", "target": "listen-kobe-kitano" },
         {
           "t": "panel",
           "id": "listening-lines",

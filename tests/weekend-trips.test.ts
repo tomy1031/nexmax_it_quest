@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { LISTEN_SPOTS, listenIdOf } from "../src/stages/listen-spots";
 
 /**
  * 週末の 奈良・神戸（docs/design/13_週ごとの並び.md §15・§16）。
@@ -62,7 +63,9 @@ describe.each(["nara", "kobe"])("週末の %s", (id) => {
       }
       for (const n of need) {
         if (n.startsWith("emote:")) continue;
-        const name = n.replace(/^click:/u, "");
+        // 聞く 練習の カメラ（listen-…）は、もとに する アップが 場面に あれば よい
+        const spot = LISTEN_SPOTS[listenIdOf(n) ?? ""];
+        const name = typeof spot?.base === "string" ? spot.base : n.replace(/^click:/u, "");
         if (!has(src, name)) missing.push(`${s.id}: ${name}`);
       }
     }

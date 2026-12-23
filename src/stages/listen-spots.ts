@@ -95,6 +95,9 @@ export const LISTEN_SPOTS: Record<string, ListenSpot> = {
   "mg-henji": { base: "board" },
   "shacho-compe": { base: "compe-shacho" },
   "shacho-owari": { base: "compe-shacho" },
+  // 週末の 町: 案内の 人の 横に、場面の 板が ある
+  "nara-shika": { base: "guide" },
+  "kobe-kitano": { base: "guide" },
 };
 
 export const LISTEN_FOCUS = "listen-";

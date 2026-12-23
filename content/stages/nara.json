@@ -416,6 +416,7 @@
           "who": "me",
           "text": "はい、お願いします！"
         },
+        { "t": "focus", "target": "listen-nara-shika" },
         {
           "t": "panel",
           "id": "listening-lines",

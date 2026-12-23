@@ -3,6 +3,7 @@
   "id": "nara-shika",
   "title": "鹿と 会う ときの 話",
   "focus": "鹿に 会ったら、何に 気を つけますか。",
+  "place": { "stage": "nara", "week": 3, "kind": "annai" },
   "participants": [
     {
       "id": "guide",

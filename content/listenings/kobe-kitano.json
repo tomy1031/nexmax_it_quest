@@ -3,11 +3,12 @@
   "id": "kobe-kitano",
   "title": "丘の 上の 家の 話",
   "focus": "外国人は、どうして 丘に 住みましたか。",
+  "place": { "stage": "kobe", "week": 7, "kind": "annai" },
   "participants": [
     {
       "id": "guide",
       "name": "案内の 人",
-      "voice": "Orus"
+      "voice": "Leda"
     }
   ],
   "script": [
