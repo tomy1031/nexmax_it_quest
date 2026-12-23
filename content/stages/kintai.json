@@ -1,7 +1,7 @@
 {
   "id": "kintai",
   "title": "仕事：勤怠と 退勤",
-  "subtitle": "1日目の 夕方です。勤怠を 入力して、かたづけて、退勤します。",
+  "subtitle": "夕方です。勤怠を 入力して、かたづけて、退勤します。",
   "day": "04-01",
   "chapters": [
     { "no": 1, "title": "17時30分" },
@@ -24,7 +24,7 @@
       "spawn": "kintai-stand",
       "words": ["teiji", "kintai"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "pose", "pose": "sit", "anchor": "kintai-chair" },
         { "t": "sfx", "id": "chime" },
         { "t": "say", "who": "me", "text": "あ、チャイムが 鳴った。" },
@@ -43,10 +43,9 @@
         { "t": "clear-objective" },
         { "t": "focus", "target": "clock" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "17時30分。定時です。" },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "仕事が 終わる 時間です。" },
         { "t": "unfocus" },
         { "t": "focus", "target": "hendy" },
-        { "t": "say", "who": "hendy", "text": "1日目、お疲れさまでした。" },
+        { "t": "say", "who": "hendy", "text": "今日も、お疲れさまでした。" },
         { "t": "say", "who": "hendy", "text": "今日は ここまでです。" },
         { "t": "say", "who": "hendy", "text": "帰る 前に、勤怠を 入力して ください。" },
         { "t": "unfocus" },
@@ -74,7 +73,7 @@
       "spawn": "kintai-stand",
       "words": ["shukkin", "taikin", "kyukei", "dakoku"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "pose", "pose": "sit", "anchor": "kintai-chair" },
         {
           "t": "objective",
@@ -132,7 +131,7 @@
       "spawn": "kintai-stand",
       "words": ["shorui", "rokku"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "pose", "pose": "sit", "anchor": "kintai-chair" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "帰る 前に、机を かたづけます。" },
         { "t": "focus", "target": "kintai-desk" },
@@ -229,7 +228,7 @@
       "spawn": "kintai-stand",
       "words": ["taikin", "osakini"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "最後に、退勤を 押します。" },
         {
           "t": "objective",

@@ -100,7 +100,10 @@
             "つくり",
             "出し",
             "見せ",
-            "相談"
+            "相談",
+            "ミーティング",
+            "打ち合わせ",
+            "会議"
           ],
           "good": [
             [
@@ -121,7 +124,7 @@
           "check": "Does the [yotei] sentence say what the writer's team will do next (for example organize what they heard, or send a draft of the page next week)?",
           "forbid": [
             {
-              "words": ["しません", "ません"],
+              "words": ["しません", "送りません", "作りません", "連絡できません"],
               "fix": "「〜しません」では なく、この あと する ことを「〜を 〜します。」の 形で 書きましょう。"
             }
           ]
@@ -255,6 +258,9 @@
             "できるように"
           ],
           "reject": [
+            "直します",
+            "なおします",
+            "修正します",
             "直して いません",
             "直して いない",
             "直って いません",

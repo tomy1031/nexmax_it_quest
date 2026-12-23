@@ -133,7 +133,10 @@ export function conflictsWithTask(id: string, index: number, text: string): bool
   }
   if (id === "sec-hokoku") {
     if (index === 0)
-      return !/(?:怪しい|あやしい|不審|ふしん|ふぃっしんぐ|変な|へんな|おかしい|おかしな)/.test(s);
+      return (
+        !/(?:怪しい|あやしい|不審|ふしん|ふぃっしんぐ|変な|へんな|おかしい|おかしな)/.test(s) ||
+        /(?:来|届[いき]|とど[いき])(?:て(?:は)?い?)?ません/.test(s)
+      );
     return /(?:押し|おし|くりっくし|たっぷし|開き|ひらき|開い|ひらい)(?:ました|てしまいました|た)$/.test(
       s,
     );
@@ -147,7 +150,12 @@ export function conflictsWithTask(id: string, index: number, text: string): bool
     return /(?:席|せき)(?:に|には)(?:います|おります)|(?:電話|でんわ|折り返し|おりかえし)(?:は|を)?(?:しません|しない|できません)/.test(
       s,
     );
-  if (id === "toritsugi-shosho") return /(?:待ち|まち)(?:ます|ました)$/.test(s);
+  // 「待ちません」「待って います」は お願いに ならない。お客さまには、自分の 会社の 人に「さん」を 付けない
+  if (id === "toritsugi-shosho")
+    return /(?:待ち|まち)(?:ます|ました|ません)$|(?:待って|まって)(?:い)?(?:ます|ません)$|(?:へんでぃ|へんりー|へんり|へんで)(?:さん|様|さま)/.test(
+      s,
+    );
+  if (id === "gate-kotowaru") return /(?:聞か|きか|行か|いか)ないで/.test(s);
   if (id === "shogai-renraku")
     return (
       /(?:押せ|おせ)(?:ます|ました|る)(?:と|よ|$)/.test(s) &&
@@ -208,7 +216,7 @@ export function conflictsWithTask(id: string, index: number, text: string): bool
   }
   if (id === "yukyu-sodan") {
     if (
-      /(?:木曜|もく).*(?:金曜|きん)(?:日|ようび)?(?:の|で|は|合計|ごうけい|合わせて|あわせて)?(?:1|[3-9]|一|三|四|五|六|七|八|九)日(?:間|かん)?(?:です|休みます|やすみます)?$/.test(
+      /(?:木曜|もく).*(?:金曜|きん)(?:日|ようび)?(?:です|の|で|は|合計|ごうけい|合わせて|あわせて)*(?:1|[3-9]|一|三|四|五|六|七|八|九)日(?:間|かん)?(?:です|休みます|やすみます)?$/.test(
         s,
       )
     )

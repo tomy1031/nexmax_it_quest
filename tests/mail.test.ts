@@ -236,7 +236,13 @@ describe("お客さまへの メール: 宛名・どうも・次の 予定", () 
       "お話しした ことを まとめて、ご連絡いたします。",
     ])
       expect(judgeMailField(t, y)).not.toBe("missing");
-    for (const t of ["何もしません。", "なにもしません。", "連絡しません。", "来週です。", "はい。"])
+    for (const t of [
+      "何もしません。",
+      "なにもしません。",
+      "連絡しません。",
+      "来週です。",
+      "はい。",
+    ])
       expect(judgeMailField(t, y)).toBe("missing");
     expect(judgeMailRule({ ...GOOD, yotei: "何も しません。" }, mail).passed).toBe(false);
   });
@@ -262,7 +268,10 @@ describe("3回 続けて 合格できない ときの 見本", () => {
       }
       const r = judgeMailRule(texts, m);
       expect(r.passed, id).toBe(true);
-      expect(Object.values(r.items).every((s) => s === "ok"), id).toBe(true);
+      expect(
+        Object.values(r.items).every((s) => s === "ok"),
+        id,
+      ).toBe(true);
     }
   });
 });

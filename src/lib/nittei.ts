@@ -9,6 +9,7 @@ import { create } from "zustand";
 import nitteiJson from "@content/nittei.json";
 import type { NitteiCell, NitteiTask } from "@/content/schema";
 import { gameDate } from "@/lib/season";
+import { DOUMO_POLITE } from "@/lib/mail";
 import { t, type UiKey } from "@/lib/t";
 
 const NITTEI = nitteiJson as unknown as { weekChars: string; tasks: NitteiTask[] };
@@ -277,7 +278,8 @@ export function judgeReply(
     note: n,
   });
   const s = normalize(text);
-  const casual = task.reply.casual.find((w) => s.includes(normalize(w)));
+  const plain = s.replace(DOUMO_POLITE, "");
+  const casual = task.reply.casual.find((w) => plain.includes(normalize(w)));
   if (casual) return miss("casual", note("nittei.reply.casual", { word: casual }));
   if (!/承知|かしこまり/.test(s)) return miss("shochi", note("nittei.reply.shochi"));
   const p = parseSlot(s);

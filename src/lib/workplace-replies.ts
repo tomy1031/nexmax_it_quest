@@ -106,7 +106,7 @@ function takingPhoneMessage(step: number, text: string): boolean | undefined {
   const s = normalizeJa(text);
   if (step === 0) {
     // 「外しておりません」は不在の報告ではない。丁寧さよりも、その場の事実を先に見る。
-    return /^(?:(?:すみません|申し訳(?:ありません|ございません)?|もうしわけ(?:ありません|ございません)?)(?:が)?)?(?:(?:へんでぃ|へんりー|へんり|へんで)(?:は|が)?)?(?:今|いま|ただいま)?(?:(?:席|せき)(?:を|は|には?|に)?(?:外して(?:います|おります)|はずして(?:います|おります)|いません|おりません)|(?:席|せき)に(?:いない|おりません|いません)|(?:不在|ふざい)です|いません|おりません)(?:ので)?$/.test(
+    return /^(?:(?:すみません|申し訳(?:ありません|ございません)?|もうしわけ(?:ありません|ございません)?)(?:が)?)?(?:(?:へんでぃ|へんりー|へんり|へんで)(?:は|が)?)?(?:今|いま|ただいま)?(?:(?:席|せき)(?:を|は|には?|に)?(?:外して(?:います|おります)|はずして(?:います|おります)|いません|おりません)|(?:席|せき)に(?:いない|おりません|いません)|(?:不在|ふざい)です|いません|おりません)(?:ので|から)?$/.test(
       s,
     );
   }
@@ -127,7 +127,7 @@ function takingPhoneMessage(step: number, text: string): boolean | undefined {
  */
 function takingPhoneMessageWritten(text: string): boolean | undefined {
   const parts = text
-    .split(/[。．.!！?？\n]+/)
+    .split(/[。．.!！?？\n、,]+/)
     .map((x) => x.trim())
     .filter(Boolean);
   // お客さまには 自分の 会社の 人に「さん」を 付けない（付けたら 伝わらない）
@@ -147,7 +147,9 @@ function takingPhoneMessageWritten(text: string): boolean | undefined {
   // 片方だけなら、決まった ことばの 組（席・外・折り返し）に まかせる（「ヘンディは いません。」だけは 通らない）。
   // お客さまに「折り返し お電話を お願いします」と 頼む 文は、こちらから 折り返す 申し出では ない。
   const asksCaller = parts.some((x) =>
-    /(?:折り返し|おりかえし|後で|あとで|のちほど|後ほど).*(?:お願い|おねがい|ください|下さい)/.test(x),
+    /(?:折り返し|おりかえし|後で|あとで|のちほど|後ほど).*(?:お願い|おねがい|ください|下さい)/.test(
+      x,
+    ),
   );
   if (asksCaller && !callBack) return false;
   return away && callBack ? true : undefined;
