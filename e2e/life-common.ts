@@ -192,6 +192,10 @@ export async function runLife(
     wrong?: Record<string, string>;
     /** 写真を とる セリフ（ふくまれる 字 → 写真の 名前）。 */
     lines?: Record<string, string>;
+    /** 待って いる 出来事を 自分で 通す（通した なら true。順番が 決まって いない 3D の 作業 など）。 */
+    act?: (w: string) => Promise<boolean>;
+    /** ほかの 画面（通した なら true）。 */
+    panel?: (id: string, mode: string) => Promise<boolean>;
   },
 ): Promise<{ panels: string[]; tips: string[]; choices: number; verdicts: string[] }> {
   const stage = json<StageJson>(`content/stages/${o.id}.json`);
@@ -239,7 +243,9 @@ export async function runLife(
         await shot("zz-certificate");
         return { panels, tips, choices: wrongChoice.size, verdicts };
       }
-      if (id === "seikatsu") await playSeikatsu(page, mode, o.forms ?? {}, shot);
+      if (await o.panel?.(id, mode)) {
+        // 呼んだ 側で 通した
+      } else if (id === "seikatsu") await playSeikatsu(page, mode, o.forms ?? {}, shot);
       else if (id === "listening-lines") await playLines(page, mode, (n) => shot(`kiku-${n}`));
       else if (id === "tsutaeru") await writeTell(page, o.tell!, shot);
       else throw new Error(`知らない 画面: ${id}`);
@@ -290,7 +296,8 @@ export async function runLife(
       if (once(`wait-${w}`)) {
         await page.waitForTimeout(1200);
         await shot(`wait-${w.replace(/[^a-z0-9-]/g, "-")}`);
-        expect(await targets(page), w).toContain(w.replace("click:", ""));
+        if (w.startsWith("click:"))
+          expect(await targets(page), w).toContain(w.replace("click:", ""));
         for (const x of o.extra?.[w] ?? []) {
           expect(await targets(page)).toContain(x);
           await quest(page, "emit", `click:${x}`);
@@ -315,6 +322,7 @@ export async function runLife(
           continue;
         }
       }
+      if (await o.act?.(w)) continue;
       await quest(page, "emit", w);
       await page.waitForTimeout(300);
       continue;

@@ -857,6 +857,15 @@
       "pose": "guide"
     },
     {
+      "id": "sonae-kagu",
+      "title": "家具を 止める",
+      "text": "たんすは、棒と マットの 2つで 止めると 強いです。",
+      "more": "借りて いる 部屋は、かべに 穴を 開ける 前に 聞きましょう。",
+      "en": "The Tokyo Fire Department says 30-50% of people hurt in recent earthquakes were hurt by falling or moving furniture. Fixing furniture to the wall with metal brackets works best. If you rent and cannot make holes, use a tension pole at the top and a stopper or sticky mat at the bottom together; one of them alone is weak. Check that the ceiling is strong. Do not put tall furniture near your bed or the exit. (Checked December 2026)",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "fuzaihyo",
       "title": "不在票",
       "text": "るすの とき、郵便局は 郵便を 持って 帰ります。",
@@ -881,6 +890,15 @@
       "more": "書留は、玄関の 前には 置きません。",
       "en": "'Okihai' means the carrier leaves a parcel at a place you choose, such as in front of your door, so you do not need to be home. It helps reduce redeliveries. Registered mail (kakitome) is not left in front of the door, because someone must receive it and sign.",
       "image": "/img/tips/okihai.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "takuhai-box",
+      "title": "宅配ボックス",
+      "text": "マンションなどに ある、荷物を 入れる 箱です。",
+      "more": "番号の 紙は、荷物を 取るまで なくさない ように します。",
+      "en": "A parcel locker keeps your package locked until you come home. If the driver sets the PIN, the box number and PIN are written on the missed-delivery slip in your mailbox. In some buildings the PIN is decided by you or the management company, so ask them how yours works. Some items, such as chilled food or cash on delivery, cannot be left without you. Carriers advise choosing a place that few people can see and that rain and wind do not reach. (Checked December 2026)",
+      "image": "/img/nexmax/guide.webp",
       "pose": "guide"
     },
     {

@@ -1,7 +1,7 @@
 {
   "id": "bosai",
   "title": "日本の 生活：地震の そなえ",
-  "subtitle": "会社で 地震が 来ました。身を 守って、避難場所へ 行って、安否を 伝えます。",
+  "subtitle": "会社で 地震が 来ました。身を 守って、安否を 伝えます。さいごに、自分の 部屋で そなえます。",
   "day": "11-12",
   "chapters": [
     {
@@ -19,6 +19,10 @@
     {
       "no": 4,
       "title": "安否を 伝える"
+    },
+    {
+      "no": 5,
+      "title": "家で そなえる"
     }
   ],
   "words": [
@@ -49,6 +53,14 @@
     {
       "word": "安否",
       "en": "safety (whether someone is safe)"
+    },
+    {
+      "word": "家具",
+      "en": "furniture"
+    },
+    {
+      "word": "停電",
+      "en": "power cut"
     }
   ],
   "sections": [
@@ -802,6 +814,689 @@
           "t": "say",
           "who": "nexmax",
           "text": "会社と 家の 近くの 避難場所も、見て おきましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "次は、自分の 部屋の そなえです。",
+          "pose": "guide"
+        }
+      ]
+    },
+    {
+      "id": "s05-ie",
+      "chapter": 5,
+      "title": "家で そなえる",
+      "scene": "home",
+      "spawn": "sonae",
+      "words": ["kagu", "kaichu-dento", "teiden"],
+      "beats": [
+        {
+          "t": "time-card",
+          "day": 2,
+          "time": "13:00",
+          "note": "休みの 日の 昼"
+        },
+        {
+          "t": "wear",
+          "outfit": "own"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "今日は、自分の 部屋で そなえましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "もし 今、大きい 地震が 来たら…？",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "倒れる 物・落ちる 物を 3つ さがそう",
+          "hints": ["高い 物と、台の 上の 物を 見ましょう。", "たんす・テレビ・電子レンジです。"]
+        },
+        {
+          "t": "wait",
+          "event": "sonae-found",
+          "else": {
+            "click:closet": [
+              {
+                "t": "fx",
+                "id": "found-closet"
+              },
+              {
+                "t": "sfx",
+                "id": "found"
+              },
+              {
+                "t": "verdict",
+                "ok": true,
+                "text": "正解。たんすは 高いから、倒れます。"
+              }
+            ],
+            "click:tv": [
+              {
+                "t": "fx",
+                "id": "found-tv"
+              },
+              {
+                "t": "sfx",
+                "id": "found"
+              },
+              {
+                "t": "verdict",
+                "ok": true,
+                "text": "正解。テレビは うすいから、倒れます。"
+              }
+            ],
+            "click:renji": [
+              {
+                "t": "fx",
+                "id": "found-renji"
+              },
+              {
+                "t": "sfx",
+                "id": "found"
+              },
+              {
+                "t": "verdict",
+                "ok": true,
+                "text": "正解。電子レンジは 高い 所から 落ちます。"
+              }
+            ],
+            "click:bed": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。低い 物は、倒れにくいです。高い 物を さがしましょう。"
+              }
+            ],
+            "click:sofa": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。低い 物は、倒れにくいです。高い 物を さがしましょう。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "sonae-heya"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "何も しないと、どう なりますか。見て みましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "fx",
+          "id": "yure"
+        },
+        {
+          "t": "pause",
+          "ms": 1800
+        },
+        {
+          "t": "fx",
+          "id": "taoreru"
+        },
+        {
+          "t": "pause",
+          "ms": 1700
+        },
+        {
+          "t": "fx",
+          "id": "yure-stop"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "あっ！ 3つとも 倒れました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "たんすが 倒れると、出口へ 歩けません。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "地震の けがは、倒れた 家具の けがが 多いです。",
+          "pose": "guide"
+        },
+        {
+          "t": "fx",
+          "id": "naosu"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "だから、先に 家具を 止めます。",
+          "pose": "guide"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "dogu"
+        },
+        {
+          "t": "sfx",
+          "id": "card"
+        },
+        {
+          "t": "objective",
+          "text": "たんすを 止める 道具を 取ろう",
+          "target": "bou",
+          "arrow": false,
+          "hints": ["テーブルの 上に、道具が 2つ あります。", "青い 長い 棒です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:bou",
+          "else": {
+            "click:mat": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。大きい 家具は、マットだけでは 足りません。棒を 使います。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "bou-hand"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "つっぱり棒です。家具と 天井の 間に 入れます。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "つっぱり棒で 止めよう",
+          "target": "closet",
+          "arrow": false,
+          "hints": ["高い 家具に 使います。", "左の かべの たんすです。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:closet",
+          "else": {
+            "click:tv": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。テレビは 低いです。棒は、天井に 近い 家具に 使います。"
+              }
+            ],
+            "click:renji": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。電子レンジは 小さいです。棒は、大きい 家具に 使います。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "bou-closet"
+        },
+        {
+          "t": "sfx",
+          "id": "ok"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "下に マットも 入れました。2つ 使うと 強いです。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "マットを 取ろう",
+          "target": "mat",
+          "arrow": true,
+          "hints": ["テーブルの 上の 緑の マットです。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:mat"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "mat-hand"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "このマットは、くっついて 動きません。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "マットを 2つの 物の 下に 入れよう",
+          "hints": ["台の 上に ある 物の 下に 入れます。", "テレビと 電子レンジです。"]
+        },
+        {
+          "t": "wait",
+          "event": "sonae-mat",
+          "else": {
+            "click:tv": [
+              {
+                "t": "fx",
+                "id": "mat-tv"
+              },
+              {
+                "t": "sfx",
+                "id": "ok"
+              }
+            ],
+            "click:renji": [
+              {
+                "t": "fx",
+                "id": "mat-renji"
+              },
+              {
+                "t": "sfx",
+                "id": "ok"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "sonae-heya"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "もう 一度、同じ 地震です。",
+          "pose": "guide"
+        },
+        {
+          "t": "fx",
+          "id": "yure"
+        },
+        {
+          "t": "pause",
+          "ms": 3200
+        },
+        {
+          "t": "fx",
+          "id": "yure-stop"
+        },
+        {
+          "t": "sfx",
+          "id": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "倒れません！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "止めると、倒れにくく なります。",
+          "pose": "cheer"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "hako"
+        },
+        {
+          "t": "focus",
+          "target": "sonae-mizu"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "次は 水です。水道が 止まる ことが あります。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "ひとり 1日 3リットル。3日分 入れましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "ボトルは、1本 2リットルです。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "水を 入れて、箱を 押そう",
+          "hints": [
+            "ボトルを 押すと、箱に 入ります。",
+            "3リットル × 3日は、何リットルですか。",
+            "9リットル いります。5本 入れます。"
+          ]
+        },
+        {
+          "t": "wait",
+          "event": "sonae-mizu-ok",
+          "else": {
+            "click:mizu": [
+              {
+                "t": "fx",
+                "id": "mizu"
+              },
+              {
+                "t": "sfx",
+                "id": "card"
+              }
+            ],
+            "sonae-mizu-few": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。3日分には 足りません。3リットル × 3日を 計算しましょう。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "sfx",
+          "id": "ok"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解。3リットル × 3日で、9リットル いります。"
+        },
+        {
+          "t": "objective",
+          "text": "食べ物も 箱に 入れよう",
+          "target": "tabemono",
+          "arrow": true,
+          "hints": ["テーブルの 上の かんづめと ごはんです。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:tabemono"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "tabemono"
+        },
+        {
+          "t": "sfx",
+          "id": "ok"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "いつも 食べる 物を、少し 多く 買います。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "食べたら、また 買います。いつも 新しいです。",
+          "pose": "guide"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "yoru-dogu"
+        },
+        {
+          "t": "sfx",
+          "id": "card"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "さいごに、スリッパと 懐中電灯です。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "2つを 置く 所を えらぼう",
+          "hints": ["夜、ねて いる ときに 地震が 来たら…？", "ベッドの そばです。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:bed",
+          "else": {
+            "click:door": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。夜、暗い 部屋を 歩いて 取りに 行きますか。ねる 所の そばに 置きます。"
+              }
+            ],
+            "click:closet": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。たんすの 中は、すぐ 出せません。ねる 所の そばに 置きます。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "yoru-bed"
+        },
+        {
+          "t": "sfx",
+          "id": "ok"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解。ベッドの そばなら、すぐ 使えます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "では、夜に 地震が 来たら？",
+          "pose": "guide"
+        },
+        {
+          "t": "fx",
+          "id": "go-to-bed"
+        },
+        {
+          "t": "pause",
+          "ms": 1500
+        },
+        {
+          "t": "fx",
+          "id": "yure"
+        },
+        {
+          "t": "pause",
+          "ms": 2600
+        },
+        {
+          "t": "fx",
+          "id": "yure-stop"
+        },
+        {
+          "t": "fx",
+          "id": "garasu"
+        },
+        {
+          "t": "sfx",
+          "id": "glass"
+        },
+        {
+          "t": "fx",
+          "id": "wake-up"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "電気が つきません。停電です！"
+        },
+        {
+          "t": "objective",
+          "text": "懐中電灯を つけよう",
+          "target": "light",
+          "arrow": false,
+          "hints": ["ベッドの 横の 台に 置きました。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:light",
+          "else": {
+            "click:door": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。暗いと あぶないです。先に 懐中電灯を つけます。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "light-on"
+        },
+        {
+          "t": "sfx",
+          "id": "pi"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "床に、割れた ガラスが あります。"
+        },
+        {
+          "t": "objective",
+          "text": "足を 守ろう",
+          "target": "slipper",
+          "arrow": false,
+          "hints": ["ベッドの そばに 置いた 物です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:slipper",
+          "else": {
+            "click:door": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ガラスで 足を けがします。先に スリッパを はきます。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "slipper-on"
+        },
+        {
+          "t": "sfx",
+          "id": "ok"
+        },
+        {
+          "t": "objective",
+          "text": "ドアを 開けて、出口を 作ろう",
+          "target": "door",
+          "arrow": true,
+          "hints": ["右の 玄関の ドアです。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:door"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "sfx",
+          "id": "ok"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "たんすが 倒れて いないから、歩けました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "昼の そなえが、夜の あなたを 守りました。",
+          "pose": "cheer"
+        },
+        {
+          "t": "fx",
+          "id": "asa"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "次は、あなたの 本当の 部屋です。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "tsutaeru",
+          "mode": "sonae-ie"
+        },
+        {
+          "t": "tip",
+          "id": "sonae-kagu"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "今日 できる ことを、1つ しましょう。",
           "pose": "guide"
         },
         {

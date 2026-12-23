@@ -9,6 +9,7 @@ import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { onFx } from "@/stages/events";
 import { EmsLabel } from "@/stages/life/EmsHome";
+import { HONNIN_SHOTS, HonninParts } from "@/stages/life/HonninParts";
 import { HangSign } from "@/stages/life/KuyakushoScene";
 import { drawStreet } from "@/stages/life/supermarket-parts";
 import {
@@ -45,6 +46,7 @@ import { WordSpot } from "@/three/WordSpot";
  *
  * 台本との 約束:
  *   地点: door・madoguchi／アップ: madoguchi・hakari・hikae／押せる 物: madoguchi-1〜3・door-out
+ * 不在票の ステージの 本人限定受取（s05）でも 使う。窓口の 札を かえ、国際郵便の 小物の 代わりに HonninParts.tsx を 出す。
  *   演出（fx）: put-box（箱を はかりに のせる）・hikae（番号の 紙が 出る）
  */
 const CLERK: AvatarConfig = {
@@ -95,6 +97,12 @@ const SIGNS: { k: UiKey; bg: string }[] = [
   { k: "ems.w2", bg: PO_RED },
   { k: "ems.w3", bg: PO_BLUE },
 ];
+/** 本人限定受取（不在票の ステージ）の 札。 */
+const SIGNS_HONNIN: typeof SIGNS = [
+  { k: "ems.w1", bg: "#4d6b57" },
+  { k: "honnin.w2", bg: PO_RED },
+  { k: "honnin.w3", bg: PO_BLUE },
+];
 const HIKAE: V3 = [W2 - 0.38, PO_COUNTER_Y + 0.004, -2.16];
 
 export function YubinkyokuScene() {
@@ -106,6 +114,7 @@ export function YubinkyokuScene() {
     walk: PO_WALK,
     blocks: BLOCKS,
     shots: {
+      ...HONNIN_SHOTS,
       madoguchi: { pos: [1.35, 1.75, -0.35], look: [-0.45, 1.25, -2.75], fov: 54 },
       hakari: {
         pos: [HAKARI[0] + 0.2, 1.72, -1.05],
@@ -118,6 +127,8 @@ export function YubinkyokuScene() {
     bounds: { minX: -4.35, maxX: 4.35, minZ: -1.8, maxZ: PO_FRONT - 0.15, maxY: PO_WALL - 0.2 },
     showPlayer: true,
   });
+  const honnin = usePlay((s) => s.stageId) === "yubin";
+  const signs = honnin ? SIGNS_HONNIN : SIGNS;
   const line = usePlay((s) => s.line);
   const waiting = usePlay((s) => s.waitingFor);
   const [boxOn, setBoxOn] = useState(false);
@@ -198,14 +209,14 @@ export function YubinkyokuScene() {
       {/* 窓口（札・番号・押せる 所） */}
       {PO_WINDOWS.map((x, i) => (
         <group key={x}>
-          <HangSign k={SIGNS[i]!.k} pos={[x, 2.18, -2.1]} w={1.9} bg={SIGNS[i]!.bg} />
+          <HangSign k={signs[i]!.k} pos={[x, 2.18, -2.1]} w={1.9} bg={signs[i]!.bg} />
           <CanvasPanel
             width={0.3}
             height={0.3}
             position={[x - 0.78, 1.76, -2.1]}
             doubleSide
             draw={(ctx, w, h) => {
-              ctx.fillStyle = SIGNS[i]!.bg;
+              ctx.fillStyle = signs[i]!.bg;
               ctx.fillRect(0, 0, w, h);
               ctx.fillStyle = "#ffffff";
               ctx.font = `900 ${h * 0.7}px ${FONT_FAMILY}`;
@@ -227,12 +238,14 @@ export function YubinkyokuScene() {
           </Interactable>
         </group>
       ))}
-      <WordSpot
-        word="kokusai-yubin"
-        position={[W2, 2.18, -2.07]}
-        size={[1.8, 0.34]}
-        marker={[W2 + 1.05, 2.24, -2.05]}
-      />
+      {!honnin && (
+        <WordSpot
+          word="kokusai-yubin"
+          position={[W2, 2.18, -2.07]}
+          size={[1.8, 0.34]}
+          marker={[W2 + 1.05, 2.24, -2.05]}
+        />
+      )}
       <group position={[W2, PO_CLERK_Y, PO_CLERK_Z]}>
         <Suspense fallback={null}>
           <Chibi
@@ -276,12 +289,14 @@ export function YubinkyokuScene() {
           drawRuby(ctx, t("ems.gram"), w * 0.71, h * 0.72, { size: h * 0.2, color: "#ffffff" });
         }}
       />
-      <WordSpot
-        word="omosa"
-        position={[HAKARI[0] + 0.3, HAKARI[1] + 0.44, HAKARI[2] - 0.08]}
-        size={[0.3, 0.13]}
-        markerUp={0.1}
-      />
+      {!honnin && (
+        <WordSpot
+          word="omosa"
+          position={[HAKARI[0] + 0.3, HAKARI[1] + 0.44, HAKARI[2] - 0.08]}
+          size={[0.3, 0.13]}
+          markerUp={0.1}
+        />
+      )}
       {/* 番号の 紙（カウンターの 上。読める ように 本物より 大きい） */}
       {paper && (
         <DocBoard
@@ -295,24 +310,30 @@ export function YubinkyokuScene() {
       )}
 
       {/* ねだんの 表と ポスター（左右の かべ） */}
-      <DocBoard
-        id="ems-nedan"
-        width={1.7}
-        height={0.86}
-        ppm={460}
-        position={[-4.48, 1.75, -0.9]}
-        rotation={[0, Math.PI / 2, 0]}
-      />
-      <WordSpot
-        word="funabin"
-        position={[-4.46, 1.75, -0.9]}
-        size={[1.7, 0.86]}
-        rotationY={Math.PI / 2}
-        marker={[-4.3, 2.28, -1.6]}
-      />
-      <WhySpot why="ems-fune" position={[-4.4, 1.75, -0.35]} size={[0.2, 0.8, 0.6]} />
+      {honnin ? (
+        <HonninParts />
+      ) : (
+        <>
+          <DocBoard
+            id="ems-nedan"
+            width={1.7}
+            height={0.86}
+            ppm={460}
+            position={[-4.48, 1.75, -0.9]}
+            rotation={[0, Math.PI / 2, 0]}
+          />
+          <WordSpot
+            word="funabin"
+            position={[-4.46, 1.75, -0.9]}
+            size={[1.7, 0.86]}
+            rotationY={Math.PI / 2}
+            marker={[-4.3, 2.28, -1.6]}
+          />
+          <WhySpot why="ems-fune" position={[-4.4, 1.75, -0.35]} size={[0.2, 0.8, 0.6]} />
+        </>
+      )}
       <Poster />
-      <WhySpot why="ems-eigo" position={[4.4, 2.1, 1.7]} size={[0.2, 0.9, 0.8]} />
+      {!honnin && <WhySpot why="ems-eigo" position={[4.4, 2.1, 1.7]} size={[0.2, 0.9, 0.8]} />}
       <Plate
         k="ems.boxShop"
         w={1.7}

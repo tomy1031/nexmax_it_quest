@@ -2,6 +2,16 @@ import { describe, expect, it } from "vitest";
 import bosaiJson from "@content/stages/bosai.json";
 import type { StageFile } from "@/content/schema";
 import { anpiMiss } from "@/lib/anpi";
+import { judgeRenrakuRule, tellItem } from "@/lib/renraku";
+import {
+  allFound,
+  allMat,
+  applySonaeFx,
+  initialSonae,
+  SONAE_FX,
+  waterEvent,
+  waterL,
+} from "@/stages/life/sonae-state";
 import { applyBosaiFx, BOSAI_DONE_AT, initialBosai, shakeAmp } from "@/stages/life/bosai-state";
 
 type Beat = {
@@ -61,5 +71,55 @@ describe("地震の そなえ（docs/design/08_ランチと飲み会.md §5-6）
     for (const s of stage.sections)
       for (const b of s.beats as unknown as Beat[])
         if (b.t === "choice") expect(b.options!.filter((o) => o.correct).length, `${s.id}`).toBe(1);
+  });
+});
+
+describe("家での そなえ（§5-6 の s05-ie）", () => {
+  const beats = beatsOf("s05-ie");
+  const inElse = beats.flatMap((b) => Object.values(b.else ?? {}).flat() as Beat[]);
+  const ids = [...beats, ...inElse].filter((b) => b.t === "fx").map((b) => b.id!);
+
+  it("台本の fx は 全部 部屋が 知って いて、部屋の fx は 全部 台本で 使う", () => {
+    // ねる・起きる・朝は HomeScene の 演出
+    const home = ["go-to-bed", "wake-up", "asa"];
+    const mine = [...new Set(ids)].filter((id) => !home.includes(id));
+    expect(mine.sort()).toEqual([...SONAE_FX].sort());
+  });
+
+  it("3つ 見つけると そろう（同じ 物を 2回 押しても ふえない）", () => {
+    const f = (list: string[]) => list.reduce(applySonaeFx, initialSonae());
+    expect(allFound(f(["found-tv", "found-tv", "found-renji"]))).toBe(false);
+    expect(allFound(f(["found-tv", "found-closet", "found-renji"]))).toBe(true);
+    expect(allMat(f(["bou-closet", "mat-tv", "mat-tv"]))).toBe(false);
+    expect(allMat(f(["bou-closet", "mat-tv", "mat-renji"]))).toBe(true);
+  });
+
+  it("水は 3日分（9リットル）。4本は 足りない、5本と 6本は よい", () => {
+    const n = (k: number) =>
+      Array.from({ length: k }, () => "mizu").reduce(applySonaeFx, initialSonae());
+    expect(waterL(n(5))).toBe(10);
+    expect([0, 4, 5, 6].map((k) => waterEvent(n(k)))).toEqual([
+      "sonae-mizu-few",
+      "sonae-mizu-few",
+      "sonae-mizu-ok",
+      "sonae-mizu-ok",
+    ]);
+  });
+
+  it("最後に 自分の 部屋の そなえを 自分の 言葉で 言う（選択式に しない）", () => {
+    const at = beats.findIndex((b) => b.t === "panel" && b.id === "tsutaeru");
+    expect(beats[at]).toMatchObject({ mode: "sonae-ie" });
+    expect(beats.some((b) => b.t === "choice")).toBe(false);
+  });
+
+  it("自分の そなえ: どんな 物でも、何を・どこに・いつ が あれば 伝わる", () => {
+    const { fields, model } = tellItem("sonae-ie").tell;
+    const ok = (nani: string, doko: string, itsu: string) =>
+      judgeRenrakuRule({ nani, doko, itsu }, fields).passed;
+    expect(ok(model[0]!, model[1]!, model[2]!)).toBe(true);
+    expect(ok("くすりを そなえます。", "かばんに 入れます。", "あした します。")).toBe(true);
+    expect(ok("テレビを 止めます。", "マットで 止めます。", "給料日に 買います。")).toBe(true);
+    expect(ok("水を そなえます。", "台所に 置きます。", "します。")).toBe(false);
+    expect(ok("はい", "はい", "はい")).toBe(false);
   });
 });
