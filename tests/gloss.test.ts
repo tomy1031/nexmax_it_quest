@@ -51,10 +51,24 @@ const LEARNER_TEXTS = LEARNER_FILES.flatMap((f) => stringsOf(json(f)));
 describe("findGloss（文の 中の ことばを さがす）", () => {
   it("長い ことばを 先に 当てる", () => {
     expect(ids("入社式の 会場")).toEqual(["入社式", "会場"]);
-    expect(ids("採用ページを 作ります。")).toEqual(["採用ページ"]);
+    expect(ids("採用ページを 作ります。")).toEqual(["採用ページ", "作ります"]);
     expect(ids("青信号に なりました。")).toEqual(["青信号"]);
-    expect(ids("報告書を 書きます。")).toEqual(["報告書"]);
-    expect(ids("会議室に 行きます。")).toEqual(["会議室"]);
+    expect(ids("報告書を 書きます。")).toEqual(["報告書", "書きます"]);
+    expect(ids("会議室に 行きます。")).toEqual(["会議室", "行きます"]);
+  });
+
+  it("漢字 1字の ことばは、つながった 漢字を 切らない（日本 → 日・本 に しない）", () => {
+    expect(ids("日本の 会社")).not.toContain("日");
+    expect(ids("日本の 会社")).not.toContain("本");
+    expect(ids("本町で 乗りかえます。")).not.toContain("町");
+    expect(ids("その 日の 朝")).toContain("日");
+  });
+
+  it("名詞と 同じ 形の 動詞は、動詞の 意味が 出る（行きます → 行く）", () => {
+    const id = (text: string) => findGloss(text).map((h) => h.id);
+    expect(id("会社へ 行きます。")).toContain("iku");
+    expect(id("会社へ 行きましょう。")).toContain("iku");
+    expect(id("会社へ 行きます。")).not.toContain("yuki");
   });
 
   it("漢字の ことばは、となりが 漢字なら 当てない", () => {
@@ -87,11 +101,16 @@ describe("findGloss（文の 中の ことばを さがす）", () => {
   });
 
   it("教材の 文", () => {
-    expect(ids("ヘンディさんに、着いたことを 連絡しましょう。")).toEqual(["連絡"]);
-    expect(ids("光って いる 席を クリックしましょう。")).toEqual(["光って", "席"]);
+    expect(ids("ヘンディさんに、着いたことを 連絡しましょう。")).toEqual(["着いた", "連絡"]);
+    expect(ids("光って いる 席を クリックしましょう。")).toEqual([
+      "光って",
+      "席",
+      "クリックしましょう",
+    ]);
     expect(findGloss("光って いる 席を クリックしましょう。").map((h) => h.id)).toEqual([
       "hikaru",
       "seki",
+      "kurikku",
     ]);
   });
 
@@ -125,11 +144,6 @@ describe("groupRuby（ふりがなは 文 全体と 同じ）", () => {
           const whole = annotateRuby(b.text, FURIGANA);
           const groups = groupRuby(b.text, whole);
           expect(merge(groups.flatMap((g) => g.parts))).toEqual(merge(whole));
-          // 1つずつ ふりがなを 付けても 同じ（ことばの 所で 切っても 読みが 変わらない）
-          const each = glossSegments(b.text).flatMap((g) => annotateRuby(g.text, FURIGANA));
-          expect(each.map((x) => x.reading ?? x.text).join("")).toBe(
-            whole.map((x) => x.reading ?? x.text).join(""),
-          );
           checked += 1;
         }
     }

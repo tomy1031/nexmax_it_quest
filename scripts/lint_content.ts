@@ -212,6 +212,8 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/characters.json", charactersFile],
   ["content/talks.json", talksFile],
   ["content/words.json", wordsFile],
+  // 押すと 意味が 出るだけの ことば（docs/design/04_ことばと読む補助.md §18）
+  ["content/dict.json", wordsFile],
   ["content/grammar.json", grammarFile],
   ["content/foods.json", foodsFile],
   ["content/research.json", researchFile],
@@ -1710,17 +1712,23 @@ for (const [path, data] of parsed) {
   }
 }
 
-// ── ことばの 助け（content/words.json） ──
+// ── ことばの 助け（content/words.json）と、押すと 意味が 出るだけの 辞書（content/dict.json） ──
 {
   const surfaces = new Map<string, string>();
-  for (const w of wordList) {
+  const dictList =
+    (parsed.get("content/dict.json") as z.infer<typeof wordsFile> | undefined)?.words ?? [];
+  if (
+    new Set([...wordList, ...dictList].map((w) => w.id)).size !==
+    wordList.length + dictList.length
+  )
+    errors.push("content/dict.json: id が words.json か 自分の 中で 重なって いる");
+  for (const w of [...wordList, ...dictList]) {
     for (const surface of [w.word, ...(w.forms ?? [])]) {
       const other = surfaces.get(surface);
-      if (other)
-        errors.push(`content/words.json: 「${surface}」が「${other}」と「${w.id}」で 重なる`);
+      if (other) errors.push(`ことばの 助け: 「${surface}」が「${other}」と「${w.id}」で 重なる`);
       surfaces.set(surface, w.id);
     }
-    if ([...w.easy].length > 34)
+    if (wordIds.has(w.id) && [...w.easy].length > 34)
       warnings.push(
         `content/words.json: 「${w.word}」の 言いかえが 長い（${[...w.easy].length}字）`,
       );
@@ -1841,7 +1849,7 @@ for (const [path, data] of parsed) {
       );
   // どの 文にも 出て こない ことばは、押す 所が 無い（注意だけ）
   const all = texts
-    .filter((x) => !x.where.startsWith("content/words.json"))
+    .filter((x) => !/^content\/(words|dict)\.json/.test(x.where))
     .map((x) => x.text)
     .join("\n");
   for (const w of wordList) {

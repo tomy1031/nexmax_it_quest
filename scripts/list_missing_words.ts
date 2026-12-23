@@ -83,7 +83,7 @@ const found = new Map<string, Found>();
 
 for (const { where, text } of texts) {
   // 言葉の データ 自身の 説明文と、読む 文で ない もの
-  if (where.startsWith("content/words.json") || !JP.test(text)) continue;
+  if (/^content\/(words|dict)\.json/.test(where) || !JP.test(text)) continue;
   if (ONLY && !where.includes(ONLY)) continue;
   const covered = findGloss(text);
   const isCovered = (from: number, to: number) => covered.some((h) => h.start < to && h.end > from);

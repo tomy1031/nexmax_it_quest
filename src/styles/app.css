@@ -86,6 +86,11 @@ rt {
   text-decoration-color: color-mix(in srgb, currentColor 35%, #e79a2c);
   text-underline-offset: 0.35em;
 }
+/* やさしい（N5 の）ことばは 数が 多いので、点線を 細く うすく する（押せるのは 同じ） */
+.gloss-word[data-easy] {
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+}
 .gloss-word:hover {
   background-color: rgb(231 154 44 / 0.18);
 }

@@ -1,5 +1,6 @@
 import type { WordEntry } from "@/content/schema";
-import { wordById, WORDS } from "@/lib/words";
+import { ALL_WORDS } from "@/lib/dict";
+import { wordById } from "@/lib/words";
 import { KANJI, type RubySegment } from "@/lib/text/furigana";
 import { registerGloss } from "@/lib/gloss-api";
 
@@ -16,6 +17,7 @@ import { registerGloss } from "@/lib/gloss-api";
  * - ひらがなで 始まる ことばは、前の 字が ひらがなら 当てない（文は 区切りの 空白の 後から 始まる）。
  * - ただし、となりの 字が **別の ことばとして 当たった 字**なら、となりでも よい
  *  （「予約画面」は「予約」と「画面」の 2つに 当たる。どちらも 学生の 助けに なる）。
+ * - 漢字 1字の ことば（日・本・町）は、となりが 漢字なら いつも 当てない（「日本」を「日」と「本」に 切らない）。
  */
 
 export interface GlossHit {
@@ -53,7 +55,7 @@ export function buildSurfaces(words: readonly WordEntry[]): Surface[] {
   return list.sort((a, b) => b.surface.length - a.surface.length);
 }
 
-const DEFAULT_SURFACES = buildSurfaces(WORDS);
+const DEFAULT_SURFACES = buildSurfaces(ALL_WORDS);
 
 /** 1字目で 引く 表（全部の ことばを 文の 1字ごとに 見ない）。中の 順番は もとの 表と 同じ（長い 順）。 */
 const byFirst = new WeakMap<readonly Surface[], Map<string, Surface[]>>();
@@ -106,9 +108,13 @@ export function findGloss(
     let found: Surface | null = null;
     for (const s of table.get(text[i]!) ?? []) {
       if (!text.startsWith(s.surface, i)) continue;
-      if (!leftJoined && blockedLeft(s.surface[0]!, text[i - 1])) continue;
+      const oneKanji = s.surface.length === 1 && KANJI.test(s.surface);
+      if ((!leftJoined || oneKanji) && blockedLeft(s.surface[0]!, text[i - 1])) continue;
       const end = i + s.surface.length;
-      if (blockedRight(s.surface[s.surface.length - 1]!, text[end]) && !matchAt(end, true))
+      if (
+        blockedRight(s.surface[s.surface.length - 1]!, text[end]) &&
+        (oneKanji || !matchAt(end, true))
+      )
         continue;
       found = s;
       break;
@@ -151,6 +157,8 @@ export function glossSegments(
 export interface GlossGroup {
   /** ことばの id（ことばで ない 所は 無し）。 */
   wordId?: string;
+  /** やさしい（N5 の）ことば。点線を うすく する。 */
+  easy?: boolean;
   /** ふりがなの 断片（文 全体に ふりがなを 付けた 結果を、そのまま 分けた もの）。 */
   parts: RubySegment[];
 }
@@ -212,7 +220,10 @@ function groupHits(
     if (last && last.hit === hit) last.parts.push(piece.seg);
     else groups.push({ wordId: inWord ? h.id : undefined, parts: [piece.seg], hit });
   }
-  return groups.map(({ wordId, parts }) => (wordId ? { wordId, parts } : { parts }));
+  return groups.map(({ wordId, parts }) => {
+    if (!wordId) return { parts };
+    return wordById(wordId)?.jlpt === "N5" ? { wordId, easy: true, parts } : { wordId, parts };
+  });
 }
 
 /**

@@ -22,7 +22,12 @@ function GlossParts({ text, segments }: { text: string; segments: readonly RubyS
       {api.groups(text, segments).map((g, i) =>
         g.wordId && g.wordId !== zone.skip ? (
           // ちがう ことばに 変わったら 作り直す（押せる 形は 出た ときに 1回 付ける）
-          <span key={`${i}-${g.wordId}`} ref={armGlossWord} data-gloss={g.wordId}>
+          <span
+            key={`${i}-${g.wordId}`}
+            ref={armGlossWord}
+            data-gloss={g.wordId}
+            data-easy={g.easy}
+          >
             <RubyParts parts={g.parts} />
           </span>
         ) : (
