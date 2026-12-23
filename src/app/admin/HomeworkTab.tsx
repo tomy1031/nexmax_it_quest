@@ -325,6 +325,7 @@ function SkitCard({
 }) {
   const classKey = `${university}:${cohort}`;
   const [skitId, setSkitId] = useState(SKITS[0]?.id ?? "");
+  const [, navigate] = useLocation();
   const [roster, setRoster] = useState<RosterPerson[] | null>(null);
   const [load, setLoad] = useState<{ key: string; where: "db" | "local"; records: SkitRecords }>();
   const [pairs, setPairs] = useState<{ key: string; list: SkitPair[] } | null>(null);
@@ -407,6 +408,18 @@ function SkitCard({
           data-testid="admin-hw-draw"
         >
           🎲 <RubyText text={t("hw.draw")} />
+        </button>
+        {/* 台本を 開く（印刷）。この クラスの 休みの 週で ずらした 週が 出る */}
+        <button
+          type="button"
+          className="btn btn-ghost px-5 py-2.5"
+          onClick={() => {
+            playSfx("click");
+            navigate(`/skits/${skitId}?class=${encodeURIComponent(classKey)}`);
+          }}
+          data-testid="admin-hw-skit-script"
+        >
+          🖨️ <RubyText text={t("hw.skitScript")} />
         </button>
         {counts && (
           <span className="text-cocoa pb-2 text-sm font-extrabold" data-testid="admin-hw-count">

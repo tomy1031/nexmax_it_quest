@@ -3692,6 +3692,7 @@
     "hw.skitPick": "スキット",
     "hw.skitOption": "%title%（第%present%週）",
     "hw.draw": "くじで ペアと 役を 決める",
+    "hw.skitScript": "台本を 見る・印刷する",
     "hw.skitCount": "言えた %ok%人・もう1回 %again%人・まだ %todo%人",
     "hw.teacher": "先生",
     "hw.stOk": "言えた",
