@@ -224,6 +224,17 @@ export function YokenSheet({ agreed = false }: { agreed?: boolean }) {
               <RubyText text={x} />
             </p>
           ))}
+          <div data-testid="marine-mamoru">
+            <span className="mr-1 rounded-md border-2 border-[#7a4a9c] bg-white px-1.5 text-sm font-extrabold text-[#5a3378]">
+              🛡️ <RubyText text={y.mamoruLabel} />
+            </span>
+            {doc.mamoru.map((x) => (
+              <p key={x} className="pl-2">
+                {t("marine.dot")}
+                <RubyText text={x} />
+              </p>
+            ))}
+          </div>
         </div>
       </div>
     </Sheet>

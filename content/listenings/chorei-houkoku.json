@@ -1,0 +1,258 @@
+{
+  "$comment": "1文ずつ 聞いて 打つ 練習（docs/design/16_社長の話.md §11）。朝礼で 先輩 2人の 報告を 聞く（docs/design/24_レクチャーの時間.md §12-5）。話の 形（昨日・今日・困って いる こと）を 見つけて、すぐ あとで 自分の 報告を 書いて 話す。",
+  "id": "chorei-houkoku",
+  "title": "朝礼の 報告",
+  "focus": "2人は、どんな 順番で 話しますか。",
+  "place": {
+    "stage": "stage3",
+    "week": 10,
+    "kind": "setsumei"
+  },
+  "participants": [
+    {
+      "id": "hendy",
+      "name": "ヘンディさん",
+      "voice": "Puck"
+    },
+    {
+      "id": "risa",
+      "name": "りささん",
+      "voice": "Aoede"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "hendy",
+      "text": "昨日は、テストを しました。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "今日は、Aobaの 準備を します。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "困って いる ことは ありません。"
+    },
+    {
+      "speaker": "risa",
+      "text": "昨日は、お客さまに 会いました。"
+    },
+    {
+      "speaker": "risa",
+      "text": "今日は、見積もりを 作ります。"
+    },
+    {
+      "speaker": "risa",
+      "text": "明日の 会議の 部屋が ありません。"
+    }
+  ],
+  "keywords": [
+    "昨日",
+    "テスト",
+    "しました",
+    "今日",
+    "Aoba",
+    "準備",
+    "します",
+    "困って",
+    "こと",
+    "ありません",
+    "お客さま",
+    "会い",
+    "見積もり",
+    "作り",
+    "明日",
+    "会議",
+    "部屋"
+  ],
+  "preOpen": ["ます", "ました"],
+  "sounds": [["Aoba", "あおば"]],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "準備",
+      "en": "preparation"
+    },
+    {
+      "word": "見積もり",
+      "en": "estimate (how much it costs)"
+    },
+    {
+      "word": "困って いる",
+      "en": "having trouble"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "見積もり",
+        "en": "price estimate"
+      },
+      {
+        "word": "会議",
+        "en": "meeting"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "soji",
+              "label": "そうじ",
+              "icons": ["🧹", "🪣"]
+            },
+            {
+              "id": "test",
+              "label": "テスト",
+              "icons": ["🧪", "🖥️"]
+            },
+            {
+              "id": "denwa",
+              "label": "電話",
+              "icons": ["📞", "💬"]
+            }
+          ],
+          "answer": "test"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "junbi",
+              "label": "Aobaの 準備",
+              "icons": ["🍵", "📋"]
+            },
+            {
+              "id": "kaimono",
+              "label": "買い物",
+              "icons": ["🛍️", "👕"]
+            },
+            {
+              "id": "ryoko",
+              "label": "旅行",
+              "icons": ["🧳", "✈️"]
+            }
+          ],
+          "answer": "junbi"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "takusan",
+              "label": "困って いる",
+              "icons": ["😟", "❗"]
+            },
+            {
+              "id": "netsu",
+              "label": "熱が ある",
+              "icons": ["🤒", "🌡️"]
+            },
+            {
+              "id": "nai",
+              "label": "困って いない",
+              "icons": ["🙂", "👌"]
+            }
+          ],
+          "answer": "nai"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "tomodachi",
+              "label": "友達と 遊んだ",
+              "icons": ["🧑‍🤝‍🧑", "🎮"]
+            },
+            {
+              "id": "okyaku",
+              "label": "お客さまに 会った",
+              "icons": ["🤝", "🏢"]
+            },
+            {
+              "id": "neta",
+              "label": "家で 寝た",
+              "icons": ["🏠", "🛌"]
+            }
+          ],
+          "answer": "okyaku"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "mitsumori",
+              "label": "いくらかを 書く",
+              "icons": ["📄", "💴"]
+            },
+            {
+              "id": "tegami",
+              "label": "手紙を 書く",
+              "icons": ["✉️", "🖊️"]
+            },
+            {
+              "id": "e",
+              "label": "絵を かく",
+              "icons": ["🎨", "🖼️"]
+            }
+          ],
+          "answer": "mitsumori"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "kagi",
+              "label": "鍵が 無い",
+              "icons": ["🔑", "🙅"]
+            },
+            {
+              "id": "heya",
+              "label": "会議の 部屋が 無い",
+              "icons": ["🚪", "👥", "🙅"]
+            },
+            {
+              "id": "jikan",
+              "label": "時間が 無い",
+              "icons": ["🕒", "🙅"]
+            }
+          ],
+          "answer": "heya"
+        },
+        "action": {
+          "question": "2人は、どんな 順番で 話しましたか。",
+          "options": [
+            {
+              "text": "今日 → 昨日 → 困って いる こと"
+            },
+            {
+              "text": "困って いる こと → 今日 → 昨日"
+            },
+            {
+              "text": "昨日 → 今日 → 困って いる こと",
+              "correct": true
+            }
+          ],
+          "ok": "正解です。同じ 順番で、短く 話します。",
+          "ng": "不正解です。昨日、今日、困って いる ことの 順番でした。"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "kiku-chorei-houkoku",
+    "title": "朝礼の 報告の 形",
+    "text": "① 昨日 した こと ② 今日 する こと ③ 困って いる こと（無い 時は「ありません」）。"
+  }
+}

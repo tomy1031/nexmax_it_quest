@@ -573,7 +573,7 @@
       "who": "hendy",
       "title": "ネオンモールの 報告",
       "ask": "ネオンモールで した ことを、ヘンディさんに 報告しましょう。",
-      "context": "The learner is a new programmer at the Japanese IT company NextMake. For one month they worked at the client company Neon Mall (a big shopping mall company) through SES with their senior Okuda. There they built the point calculation of the point app by reading the specification, ran the tests, found a case not written in the specification (a half-price item) and consulted Okuda instead of deciding alone, and when their entry pass fell off they told Okuda right away. Today is the monthly 'return day' (kishabi): they came back to the NextMake office and report to their senior Hendy, with the saleswoman Risa also listening. The report has three parts: what they did, what they understood or learned, and what they will do next.",
+      "context": "The learner is a new programmer at the Japanese IT company NextMake. For one month they worked at the client company Neon Mall (a big shopping mall company) through SES with their senior Okuda. There they built the point calculation of the point app by reading the specification, ran the tests, found a case not written in the specification (a half-price item) and consulted Okuda instead of deciding alone, and when their entry pass fell off they told Okuda right away. Today is the monthly 'return day' (kishabi): they came back to the NextMake office and report to their senior Hendy, with the saleswoman Risa also listening. The learner has just heard a model of a short report (topic, conclusion, facts, request) and now writes in the same order. The report has three parts: the topic and the conclusion (how it went), the facts (what they did, with numbers if possible), and the next step or a request.",
       "one": {
         "help": "ネオンモールで した ことを、1つの 文で 書きましょう。",
         "frame": "ネオンモールで 〜を しました。",
@@ -601,10 +601,16 @@
       "three": [
         {
           "id": "result",
-          "label": "した こと",
-          "help": "ネオンモールで 何を しましたか。",
-          "frame": "ネオンモールで 〜を しました。",
+          "label": "何の 話と 結論",
+          "help": "何の 話ですか。どう なりましたか。",
+          "frame": "ネオンモールの 仕事の 件です。〜が できました。",
           "keywords": [
+            "ネオンモール",
+            "件",
+            "できました",
+            "出来",
+            "終わり",
+            "おわり",
             "計算",
             "けいさん",
             "ポイント",
@@ -616,42 +622,55 @@
             "アプリ",
             "ました"
           ],
-          "check": "Does the [result] sentence say what the learner did at Neon Mall (for example built the point calculation, ran tests, asked a question)?"
+          "check": "Does the [result] sentence say what the report is about (the work at Neon Mall) or how it went (for example: the point calculation is finished, the work went well)?"
         },
         {
           "id": "reason",
-          "label": "分かった こと",
-          "help": "何が 分かりましたか。",
-          "frame": "〜が 大事だと 分かりました。",
+          "label": "事実（した こと・数）",
+          "help": "何を しましたか。数も 書くと、よく 分かります。",
+          "frame": "〜を しました。テストは 〜個です。",
           "keywords": [
-            "分か",
-            "わか",
-            "大事",
-            "だいじ",
-            "大切",
-            "たいせつ",
-            "学",
-            "まな",
-            "気づ",
-            "きづ"
+            "ました",
+            "テスト",
+            "質問",
+            "しつもん",
+            "相談",
+            "そうだん",
+            "仕様書",
+            "しようしょ",
+            "計算",
+            "けいさん",
+            "個",
+            "回"
           ],
-          "check": "Does the [reason] sentence say something the learner understood or learned at the client company (for example: ask about things not written in the specification, tell Okuda right away, keep the client's secrets)?"
+          "check": "Does the [reason] sentence give a fact about the work (something the learner did, found or counted at Neon Mall, for example ran tests, asked a question, read the specification)?"
         },
         {
           "id": "next",
-          "label": "次に する こと",
-          "help": "次は、何を しますか。",
+          "label": "次に する こと・お願い",
+          "help": "次は、何を しますか。お願いも 書いて いいです。",
           "frame": "次は、〜します。",
-          "keywords": ["次", "つぎ", "続け", "つづけ", "がんば", "来月", "らいげつ", "これから"],
-          "check": "Does the [next] sentence say what the learner will do next (for example continue working at Neon Mall, keep asking questions, build the next part)?"
+          "keywords": [
+            "次",
+            "つぎ",
+            "続け",
+            "つづけ",
+            "がんば",
+            "来月",
+            "らいげつ",
+            "これから",
+            "お願い",
+            "おねがい",
+            "確認",
+            "かくにん",
+            "ください"
+          ],
+          "check": "Does the [next] sentence say what the learner will do next, or ask for something (for example continue at Neon Mall, build the next part, ask Hendy to check)?"
         }
       ],
       "reply": {
         "one": ["報告、ありがとう ございます。", "よく できましたね。"],
-        "three": [
-          "した こと・分かった こと・次に する ことが よく 分かります。",
-          "よく できましたね。"
-        ]
+        "three": ["結論が 早くて、よく 分かります。", "よく できましたね。"]
       }
     },
     {

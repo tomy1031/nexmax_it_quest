@@ -112,6 +112,44 @@
           "text": "おはよう ございます。少し ドキドキします。"
         },
         {
+          "t": "focus",
+          "target": "risa"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "今日は、大事な 人に 2人 会います。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "だれに 先に あいさつしますか。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "この 紙を 見て ください。"
+        },
+        {
+          "t": "panel",
+          "id": "marine",
+          "mode": "neon-hito"
+        },
+        {
+          "t": "memo-add",
+          "id": "neon-hito",
+          "title": "ネオンモールで 会う 人",
+          "text": "原田さん: システム部の 部長。木村さん: システムの 担当。上の 人に 先に あいさつする ことが 多い。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "行って らっしゃい！"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
           "t": "say",
           "who": "okuda",
           "text": "今日は 私と 一緒です。ルールを 話しますね。"
@@ -581,6 +619,70 @@
         {
           "t": "pause",
           "ms": 2600
+        },
+        {
+          "t": "focus",
+          "target": "futari"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "2人が 来ました。あいさつしましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "先に あいさつする 人を 押そう",
+          "target": "futari",
+          "ladder": {
+            "words": ["bucho"],
+            "look": {
+              "target": "futari",
+              "text": "2人の 名前を 見て、りささんの 紙を 思い出しましょう。"
+            },
+            "near": "原田さんは 部長で、木村さんは 担当です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:harada",
+          "else": {
+            "click:kimura": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。木村さんは 担当です。上の 人は、だれでしたか。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解。部長の 原田さんが 先です。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "harada-aisatsu"
+        },
+        {
+          "t": "say",
+          "who": "harada",
+          "text": "木村さん、あとは お願いします。"
+        },
+        {
+          "t": "fx",
+          "id": "harada-go"
+        },
+        {
+          "t": "pause",
+          "ms": 900
+        },
+        {
+          "t": "unfocus"
         },
         {
           "t": "say",

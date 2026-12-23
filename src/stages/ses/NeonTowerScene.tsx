@@ -56,7 +56,7 @@ import { player } from "@/three/player";
  *   居る 人: okuda-suit・risa（friends-wave で 出て くる）
  *
  * 「SES：はじめての 日」（hajimete。docs/design/13_はじめての日.md §11 neon-tower）でも 使う。
- * その ときは 時計が「8:45」で、friends-wave で 出て くるのは ビジネスカジュアルの 奥田さん 1人（りささんは 居ない）。
+ * その ときは 時計が「8:45」で、friends-wave で 出て くるのは ビジネスカジュアルの 奥田さんと、紙を 持って 来た りささん。
  */
 
 const SPAWN: V3 = [0, 0, 6];
@@ -74,11 +74,12 @@ const CLOCK_Y = 3.1;
 /**
  * ステージごとの 広場の 様子（時計の 時刻と、入口から 出て くる 人）。
  * skillsheet: 約束の 9:45 の 前に 着いた ことが 見て 分かる「9:40」。スーツの 奥田さんと りささん。
- * hajimete: 仕事は 9時から。15分 前の「8:45」（V1）。ビジネスカジュアルの 奥田さん だけ（りささんは 現場に 毎日は 居ない）。
+ * hajimete: 仕事は 9時から。15分 前の「8:45」（V1）。ビジネスカジュアルの 奥田さんと、行く 先の 人の 紙を
+ *   持って 来た りささん（はじめの 日だけ。docs/design/24_レクチャーの時間.md §12-3）。
  */
 interface TowerDay {
   clock: string;
-  /** 入口から 出て くる 人（suit = スーツの 奥田さんと りささん／biz = ビジネスカジュアルの 奥田さん 1人）。 */
+  /** 入口から 出て くる 人（suit = スーツの 奥田さんと りささん／biz = ビジネスカジュアルの 奥田さんと りささん）。 */
   friends: "suit" | "biz";
 }
 const TOWER_DAYS: Record<string, TowerDay> = {
@@ -190,6 +191,8 @@ export function NeonTowerScene() {
       // 看板（画面の 上の 方に 出す。まん中の 選ぶ 窓に かくれない）
       "tower-sign": { pos: [0, 2.2, 0], look: [0, 2.6, SIGN.z], fov: 50 },
       "look-up": cineShot(LOOK_UP),
+      // 紙を 持って 来た りささん（hajimete）
+      risa: { pos: [0.7, 1.5, RISA_POS[2] + 2.7], look: [1.6, 0.7, RISA_POS[2]], fov: 46 },
       // 広場の 時計（plaza-clock で この アップの 形を 書きかえて 寄る。さいごは CLOCK_SHOT）
       clock: { pos: [...CLOCK_SHOT.pos], look: [...CLOCK_SHOT.look], fov: CLOCK_SHOT.fov },
     }),
@@ -351,14 +354,12 @@ export function NeonTowerScene() {
             talking={speaking(line, "okuda")}
             onArrive={() => setFriends((f) => (f === "out" ? "wave" : f))}
           />
-          {day.friends === "suit" && (
-            <Friend
-              look={risa}
-              to={RISA_POS}
-              waving={friends === "wave"}
-              talking={speaking(line, "risa")}
-            />
-          )}
+          <Friend
+            look={risa}
+            to={RISA_POS}
+            waving={friends === "wave"}
+            talking={speaking(line, "risa")}
+          />
         </>
       )}
 

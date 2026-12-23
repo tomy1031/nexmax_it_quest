@@ -343,6 +343,8 @@ describe("台本の 流れ（遅刻を しない を 足した 形）", () => {
         .map((b) => b.mode!),
     );
     expect(modes).toEqual([
+      "ses-doushite",
+      "ses-dore",
       "ses-risa-greet",
       "mensetsu-renshu",
       "mensetsu-renshu-keiken",

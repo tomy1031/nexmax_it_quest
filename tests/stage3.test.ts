@@ -56,7 +56,6 @@ describe("ステージ3の 台本", () => {
     expect(used).toEqual([
       "jutaku-kaihatsu",
       "chorei",
-      "chorei-standup",
       "aoba",
       "okure-hayaku",
       "kikanai-to",

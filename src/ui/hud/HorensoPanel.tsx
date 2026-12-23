@@ -4,6 +4,7 @@ import { playSfx } from "@/lib/audio";
 import { logAnswer } from "@/lib/answers";
 import {
   boxOf,
+  fudaCards,
   HORENSO,
   judgeKotoba,
   loadPast,
@@ -34,6 +35,7 @@ const ICON: Record<Mode, string> = { wakeru: "🗂️", namae: "🏷️", matome
  * - namae: 箱の 札を 押して めくると、名前（報告・連絡・相談）が 出る。3つ めくると「報連相」。
  * - matome: 第2週の 先生の まとめの 3文を もう一度。
  * - kotoba: 場面の カードで どれを するか 選び（行動の 判断）、最初の 1文を 自分で 書く。
+ *   おわりに、前の 週と 今日の 自分の 文を 押して、名前の 札を 付ける（docs/design/24_レクチャーの時間.md §12-1）。
  */
 export function HorensoPanel({ mode, onDone }: { mode: string; onDone: () => void }) {
   const m: Mode = MODES.includes(mode as Mode) ? (mode as Mode) : "wakeru";
@@ -394,16 +396,8 @@ function Kotoba({ onDone }: { onDone: () => void }) {
   const [text, setText] = useState("");
   const [misses, setMisses] = useState<KotobaMiss[] | null>(null);
   const [fails, setFails] = useState(0);
-  if (i >= scenes.length) {
-    return (
-      <>
-        <p className="text-center text-2xl font-black" style={{ color: GREEN }}>
-          <RubyText text={t("horenso.kotobaDone")} />
-        </p>
-        <NextButton onClick={onDone} />
-      </>
-    );
-  }
+  const [written, setWritten] = useState<Record<string, string>>({});
+  if (i >= scenes.length) return <Fuda written={written} onDone={onDone} />;
   const s = scenes[i]!;
   const right = picked === s.box;
   const passed = misses !== null && misses.length === 0;
@@ -431,6 +425,7 @@ function Kotoba({ onDone }: { onDone: () => void }) {
     const m = judgeKotoba(text, s.box, s.keys);
     setMisses(m);
     if (m.length > 0) setFails((n) => n + 1);
+    else setWritten((w) => ({ ...w, [s.id]: text.trim() }));
     logAnswer({
       kind: "write",
       itemId: `horenso:kotoba:${s.id}:text`,
@@ -535,6 +530,84 @@ function Kotoba({ onDone }: { onDone: () => void }) {
         <HintLadder ladder={HORENSO.kotobaLadder} />
         {canNext && <NextButton onClick={next} />}
       </div>
+    </>
+  );
+}
+
+// ── おわりの 1枚: 自分の 文に 名前の 札を 付ける ──
+
+function Fuda({ written, onDone }: { written: Record<string, string>; onDone: () => void }) {
+  const [past, setPast] = useState<PastCard[] | null>(null);
+  const [open, setOpen] = useState<string[]>([]);
+  useEffect(() => {
+    let live = true;
+    void loadPast().then((c) => {
+      if (live) setPast(c);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (!past) return null;
+  const cards = fudaCards(past, written);
+  const all = cards.every((c) => open.includes(c.id));
+  return (
+    <>
+      <p className="text-center text-xl leading-[2] font-black" data-testid="horenso-fuda-lead">
+        <RubyText text={t(all ? "horenso.fuda.done" : "horenso.fuda.lead")} />
+      </p>
+      <div className="grid gap-2 sm:grid-cols-2" data-testid="horenso-fuda">
+        {cards.map((c) => {
+          const b = boxOf(c.box);
+          const shown = open.includes(c.id);
+          return (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => {
+                if (shown) return;
+                playSfx("ok");
+                setOpen((o) => [...o, c.id]);
+              }}
+              className="flex flex-col gap-1 rounded-2xl border-[3px] bg-white px-3 py-2 text-left"
+              style={{ borderColor: shown ? b.color : "#cddcf0" }}
+              data-testid={`horenso-fuda-${c.id}`}
+              data-open={shown ? "1" : "0"}
+              data-mine={c.mine ? "1" : "0"}
+            >
+              <span className="flex min-h-11 items-center justify-between gap-2">
+                <span className="text-base font-extrabold text-[#5b6470]">
+                  <RubyText
+                    text={
+                      c.week === null
+                        ? t("horenso.fuda.today")
+                        : c.mine
+                          ? t("horenso.week", { n: c.week })
+                          : t("horenso.fuda.sample")
+                    }
+                  />
+                </span>
+                {shown ? (
+                  <span
+                    className="pop rounded-full px-4 text-xl leading-[1.9] font-black text-white"
+                    style={{ background: b.color }}
+                  >
+                    {b.icon} <RubyText text={b.name} />
+                  </span>
+                ) : (
+                  <span className="rounded-full border-2 border-dashed border-[#9fb8d6] px-3 text-base font-extrabold text-[#2f5f8f]">
+                    <RubyText text={t("horenso.tapBox")} />
+                  </span>
+                )}
+              </span>
+              <span className="text-lg leading-[2.1] font-black">
+                <RubyText text={`「${c.text}」`} />
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {all && <NextButton onClick={onDone} />}
     </>
   );
 }

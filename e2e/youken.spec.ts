@@ -357,9 +357,11 @@ async function marinePanel(page: Page, mode: string) {
       "会社を 大きく する",
       S("goui-1-ng"),
     );
+    await sort(page, "goui", "mamoru", { hayai: "kyuyo" }, S("goui-1b-mamoru").replace(".png", ""));
     await quiz(page, "goui", "kimari", 0);
     await atStep(page, "goui", "ichimai");
     await expectText(page, "marine-mokuteki", "写す手間をなくして");
+    await expectText(page, "marine-mamoru", "時給は、ほかのスタッフに見せない");
     await show(page, "goui", "ichimai", S("goui-2-ichimai"));
   } else {
     await atStep(page, "goui-in", "in");

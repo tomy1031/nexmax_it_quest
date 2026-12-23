@@ -79,6 +79,7 @@ import {
   renrakuFile,
   seiriFile,
   miseruFile,
+  shigotoChizuFile,
   takiFile,
   mangaKashiFile,
   sekkeiFile,
@@ -252,6 +253,7 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/furikaeri.json", furikaeriFile],
   // ウォーターフォールの 時間（docs/design/24_レクチャーの時間.md）
   ["content/taki.json", takiFile],
+  ["content/shigoto-chizu.json", shigotoChizuFile],
   // 先輩が 貸して くれる まんが（docs/design/24_レクチャーの時間.md §10）
   ["content/manga-kashi.json", mangaKashiFile],
 ];
@@ -272,6 +274,7 @@ const MANGA_KASHI_SKIP = new Set(
 );
 const FILE_SKIP: Record<string, Set<string>> = {
   "content/taki.json": TAKI_SKIP,
+  "content/shigoto-chizu.json": new Set(["$comment", "id", "icon", "color", "type", "stages"]),
   "content/manga-kashi.json": MANGA_KASHI_SKIP,
 };
 for (const [path, schema] of contentFiles) {

@@ -1,11 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
+import { sort } from "./marine-common";
 import { STEP_TIMEOUT, passListening, passWordPreview } from "./helpers";
 
 /**
  * SES「帰社日」（docs/design/19_案件の構成.md §14）を 最初から 最後まで 通す。キーが 無い 人の 道（書いて 答える）。
- * 事務所に 戻る → ヘンディさんに あいさつ → 同期の 田中さんの 質問（1回目は わざと「くわしく 全部 話す」）→
- * 会議室Aで 報告（1文）→ りささんの 2つの 質問に 書いて 答える（1回目は 足りない）→
+ * 事務所に 戻る → エレベーターの 前で 松井社長に 短く 言えない → ヘンディさんに あいさつ → 同期の 田中さんの 質問（1回目は わざと「くわしく 全部 話す」）→
+ * 会議室Aで ヘンディさんの 手本を 聞いて 順番の カードに 分ける → 報告（1文）→ りささんの 2つの 質問に 書いて 答える（1回目は 足りない）→
  * スキルシートに 行が 1つ 増える（一言を 書く）→ ふりかえり（7まいを 分ける → 理由の 1文。1回目は から・ので が 無い）→ 修了証。
  * 答えの 記録（先生の 画面）と、保存された 増えた 行も 確かめる。
  */
@@ -174,6 +175,7 @@ test("SES 帰社日を キーが 無い 人の 道（書いて 答える）で �
     }
     // 1文ずつ 聞いて 打つ 練習（全部の 文を 打つ）
     if (p.panel?.id === "listening-lines") {
+      panels.push(`listening-lines:${p.panel.mode}`);
       await passListening(page, p.panel.mode!);
       await page.waitForTimeout(300);
       continue;
@@ -186,10 +188,14 @@ test("SES 帰社日を キーが 無い 人の 道（書いて 答える）で �
         await expect(page.getByTestId("certificate")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/${tag}-zz-certificate.png` });
         expect(panels).toEqual([
+          "talk:kisha-ev",
+          "listening-lines:houkoku-tehon",
+          "marine:houkoku-junban",
           "wrap-report:kisha-day",
           "talk:kisha-komatta",
           "talk:kisha-sodan",
           "skillsheet:genba:neon-point",
+          "listening-lines:kisha-shacho",
           "furikaeri:ses",
           "certificate:",
         ]);
@@ -228,7 +234,17 @@ test("SES 帰社日を キーが 無い 人の 道（書いて 答える）で �
         expect(errors).toEqual([]);
         return;
       }
-      if (p.panel.id === "wrap-report") await writeReport(page, shot);
+      if (p.panel.id === "talk" && p.panel.mode === "kisha-ev") {
+        // エレベーターの 前の 松井社長（判定なし。何を 書いても 進む）
+        await expect(page.getByTestId("talk-write")).toBeVisible();
+        await shot("ev-talk", 400);
+        await page.getByTestId("talk-write-input").fill("えっと、たくさん あります。");
+        await page.getByTestId("talk-write-check").click();
+        await expect(page.getByTestId("talk-write-ok")).toBeVisible();
+        await page.getByTestId("talk-write-next").click();
+      } else if (p.panel.id === "marine")
+        await sort(page, "houkoku-junban", "junban", { bug: "ketsuron" }, `${SHOTS}/${tag}-junban`);
+      else if (p.panel.id === "wrap-report") await writeReport(page, shot);
       else if (p.panel.id === "talk" && p.panel.mode === "kisha-komatta")
         await answerRisa(page, "komatta", "はい。", "資料が 多くて、大変でした。", shot);
       else if (p.panel.id === "talk" && p.panel.mode === "kisha-sodan")
@@ -276,6 +292,9 @@ test("SES 帰社日を キーが 無い 人の 道（書いて 答える）で �
       const text = p.line.text;
       if (!seen.has(`sec-${p.sectionId}`)) await shot(`sec-${p.sectionId}`);
       for (const [mark, name] of [
+        ["今から 出かけます", "ev-shacho"],
+        ["エレベーターが 来ました", "ev-open"],
+        ["いちばん 大事な", "ev-after"],
         ["おかえりなさい", "okaeri"],
         ["どんな 物？", "douki"],
         ["1つ 増えましたね", "risa-fueta"],

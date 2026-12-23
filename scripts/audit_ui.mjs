@@ -848,7 +848,44 @@ async function main() {
       }
       await page.setViewportSize({ width: 1280, height: 720 });
     }
-    const group = { taki: auditTaki, manga: auditManga, komaru: auditKomaru }[only];
+    /** 39. 手本と、仕事の 物の 中（docs/design/24_レクチャーの時間.md §12）: PC と スマホの 幅。 */
+    async function auditTehon() {
+      await seedStorage(page);
+      for (const [size, width, height] of [
+        ["pc", 1280, 720],
+        ["sp", 390, 844],
+      ]) {
+        await page.setViewportSize({ width, height });
+        for (const [name, stage, from, panel, mode, testid] of [
+          ["01_doushite", "skillsheet", "s01-ticket", "talk", "ses-doushite", "talk-write"],
+          ["02_dore", "skillsheet", "s01-ticket", "talk", "ses-dore", "talk-write"],
+          ["03_kami", "hajimete", "s01-tsuku", "marine", "neon-hito", "marine"],
+          ["04_harada", "hajimete", "s04-mado", "talk", "harada-aisatsu", "talk-write"],
+          ["05_shacho", "kisha", "s01-modoru", "talk", "kisha-ev", "talk-write"],
+          ["06_junban", "kisha", "s02-hokoku", "marine", "houkoku-junban", "marine"],
+          ["07_matcha", "stage3", "s01-shirabe", "research", "aoba", "research"],
+          ["08_mamoru", "youken", "s08-goui", "marine", "goui", "marine"],
+        ]) {
+          await page.goto(`${baseUrl}/stage/${stage}?fast=1&from=${from}`, {
+            waitUntil: "domcontentloaded",
+          });
+          await page.waitForFunction(() => Boolean(window.__quest?.play().scene), null, {
+            timeout: 60000,
+          });
+          await closePreview();
+          await page.evaluate(([p, m]) => window.__quest.openPanel(p, m), [panel, mode]);
+          await page.waitForSelector(`[data-testid^="${testid}"]`);
+          await checkScreen(`39_${name}_${size}`);
+        }
+      }
+      await page.setViewportSize({ width: 1280, height: 720 });
+    }
+    const group = {
+      taki: auditTaki,
+      manga: auditManga,
+      komaru: auditKomaru,
+      tehon: auditTehon,
+    }[only];
     if (group) {
       await group();
       console.log(`\n合計: ${allIssues.length} 件の問題（--only ${only}）。${OUT_DIR}`);
@@ -1261,6 +1298,7 @@ async function main() {
     await auditTaki();
     await auditManga();
     await auditKomaru();
+    await auditTehon();
 
     // 06. 修了証
     await page.goto(`${baseUrl}/certificate/stage1`, { waitUntil: "load" });

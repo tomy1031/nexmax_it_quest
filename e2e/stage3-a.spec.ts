@@ -39,6 +39,7 @@ test("ステージ3 その1: 配属から 山本社長に あいさつして 席
   // 場面の 画面を 1つも 飛ばして いない
   expect(log.panels).toEqual([
     "talk:morning",
+    "listening-lines:chorei-houkoku",
     "wrap-report:chorei-standup",
     "talk:chorei-standup",
     "talk:chorei",
