@@ -6,7 +6,7 @@ import { enterPlanetArea, openStage, passWordPreview } from "./helpers";
  * 仕事「チャットで 質問（上級）」（docs/design/09_チケットと朝礼.md §12-8）を 最初から 最後まで 通す。
  * npm run api → EADDRINUSE（ポート 3000 が 使われて いる）→ 使用中の ポートを 調べる →
  * 見本なしで 質問を 1つの メッセージに 書く → ヘンディさんが いちばん 弱い 所を 聞き返す → 答える →
- * 先輩と 確認して ポートの 空きを 見る（2回 選ぶ）→ 動いた → 何で 直ったかを 書いて お礼 → 修了証。
+ * 先輩と 確認して ポートの 空きを 見る（コマンドは 全部 自分で 打つ。§12-9）→ 動いた → 何で 直ったかを 書いて お礼 → 修了証。
  * 書く 問題・コマンドは、どれも 1回目に わざと まちがえる。Gemini の キーは 無い（決まりで 判定する）。
  */
 
@@ -36,21 +36,27 @@ const quest = (page: Page, fn: string, arg?: string) =>
   );
 
 const panelRoot = (page: Page) => page.getByTestId("shitsumon");
-const cmd = (page: Page, c: string) =>
-  page.locator(`[data-testid^="shitsumon-cmd-"][data-cmd="${c}"]`);
+/** コマンドを 自分で 打って Enter（選ぶ ボタンは 無い）。 */
+async function type(page: Page, c: string) {
+  await expect(page.getByTestId("shitsumon-type-run")).toBeVisible();
+  await page.waitForTimeout(300);
+  await page.getByTestId("shitsumon-type").fill(c);
+  await expect(page.getByTestId("shitsumon-type-run")).toBeEnabled({ timeout: 10_000 });
+  await page.getByTestId("shitsumon-type").press("Enter");
+}
 
 async function pick(page: Page, wrong: string, right: string) {
-  await cmd(page, wrong).click();
+  await type(page, wrong);
   await expect(page.getByTestId("shitsumon-verdict")).toHaveAttribute("data-ok", "false");
   await expect(page.getByTestId("shitsumon-hint")).toContainText("不正解");
-  await expect(cmd(page, right)).toBeEnabled();
-  await cmd(page, right).click();
+  await type(page, right);
   await expect(page.getByTestId("shitsumon-verdict")).toHaveAttribute("data-ok", "true");
 }
 
 /** ターミナルの step。rounds は [まちがい, 正しい] の 組（setup は 2組: 起動元 → 空き）。 */
 async function terminal(page: Page, name: string, rounds: [string, string][]) {
   await expect(panelRoot(page)).toBeVisible();
+  await expect(page.getByTestId("shitsumon-cmd-0")).toHaveCount(0);
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/${TAG}-${name}-1.png` });
   for (const [i, [wrong, right]] of rounds.entries()) {
@@ -62,8 +68,7 @@ async function terminal(page: Page, name: string, rounds: [string, string][]) {
     }
   }
   if (rounds.length) await expect(panelRoot(page)).toHaveAttribute("data-phase", "rerun");
-  await expect(cmd(page, "npm run api")).toBeEnabled({ timeout: 10_000 });
-  await cmd(page, "npm run api").click();
+  await type(page, "npm run api");
   await expect(panelRoot(page)).toHaveAttribute("data-phase", "done", { timeout: 10_000 });
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/${TAG}-${name}-3-done.png` });
@@ -143,12 +148,10 @@ async function thanks(page: Page) {
   await page.getByTestId("shitsumon-next").click();
 }
 
-test("チャットで 質問（上級）を 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(11 * 60 * 1000);
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-
+async function profile(page: Page) {
   await page.goto("/");
+  // 先に 読んで いる 部品（StageScreen）の 途中で 次の ページへ 行くと、読みこみの エラーに なる
+  await page.waitForLoadState("networkidle");
   await page.evaluate(() => {
     localStorage.setItem(
       "nexmax-it-quest:settings",
@@ -159,7 +162,14 @@ test("チャットで 質問（上級）を 最初から 最後まで 通す", a
     g.state.profile = { name: "ソク ピセット", nickname: "ソク", hasPhoto: false };
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
+}
 
+test("チャットで 質問（上級）を 最初から 最後まで 通す", async ({ page }) => {
+  test.setTimeout(11 * 60 * 1000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+
+  await profile(page);
   await openStage(page, "/stage/shitsumon-adv?fast=1");
 
   const seen = new Set<string>();
@@ -263,4 +273,58 @@ test("チャットで 質問（上級）を 最初から 最後まで 通す", a
     await page.waitForTimeout(150);
   }
   throw new Error("時間切れ");
+});
+
+test("コマンドを 自分で 打つ: 知らない コマンド・ヒント・3回 だめなら 見本", async ({ page }) => {
+  test.setTimeout(4 * 60 * 1000);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await profile(page);
+  const open = async (stage: string, mode: string) => {
+    await openStage(page, `/stage/${stage}?fast=1`);
+    await page.evaluate(
+      (m) =>
+        (
+          window as unknown as { __quest: { openPanel: (p: string, m: string) => void } }
+        ).__quest.openPanel("shitsumon", m),
+      mode,
+    );
+    await expect(panelRoot(page)).toBeVisible();
+  };
+  await open("shitsumon-adv", "aoba-port:fix");
+  const term = page.getByTestId("shitsumon-terminal");
+  await type(page, "port 3000");
+  await expect(term).toContainText("zsh: command not found: port");
+  await page.getByTestId("shitsumon-tip").click();
+  await expect(page.getByTestId("shitsumon-tip-0")).toContainText("lsof");
+  await page.screenshot({ path: `${SHOTS}/${TAG}-type-1-unknown.png` });
+  // 見る だけの コマンドは まちがいに 数えない
+  await type(page, "pwd");
+  await expect(page.getByTestId("shitsumon-verdict")).toHaveAttribute("data-ok", "null");
+  await type(page, "kill 3000");
+  await expect(page.getByTestId("shitsumon-verdict")).toContainText("先輩");
+  await expect(page.getByTestId("shitsumon-type-stuck")).toHaveCount(0);
+  await type(page, "lsof -i :5173");
+  await expect(page.getByTestId("shitsumon-type-stuck")).toContainText("lsof -nP -i :3000");
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${SHOTS}/${TAG}-type-2-stuck.png` });
+  await page.getByTestId("shitsumon-type-skip").click();
+  await expect(panelRoot(page)).toHaveAttribute("data-phase", "rerun");
+  await expect(term).toContainText("LISTEN");
+  // ↑ で 前に 打った コマンドが もどる
+  await page.waitForTimeout(400);
+  await page.getByTestId("shitsumon-type").press("ArrowUp");
+  await expect(page.getByTestId("shitsumon-type")).toHaveValue("lsof -i :5173");
+  await type(page, "npm run api");
+  await expect(panelRoot(page)).toHaveAttribute("data-phase", "done", { timeout: 10_000 });
+
+  // 初級は はじめは ボタン。「自分で 打つ」に かえられる
+  await open("shitsumon", "aoba-dev:fix");
+  await expect(page.getByTestId("shitsumon-cmd-0")).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/${TAG}-type-3-basic.png` });
+  await page.getByTestId("shitsumon-type-toggle").click();
+  await expect(page.getByTestId("shitsumon-cmd-0")).toHaveCount(0);
+  await type(page, "npm i");
+  await expect(page.getByTestId("shitsumon-verdict")).toHaveAttribute("data-ok", "true");
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/${TAG}-type-4-basic.png` });
 });

@@ -1942,18 +1942,47 @@ const termLine = z.string().regex(/^[\x20-\x7e➜]*$/, "ターミナルの 字�
 const termOption = z.object({
   cmd: z.string().regex(/^[\x20-\x7e]+$/),
   out: z.array(termLine).min(1),
+  /** 自分で 打つ とき、この 書き方も 同じ コマンドと して 受け取る（npm i など）。 */
+  accept: z.array(z.string().regex(/^[\x20-\x7e]+$/)).optional(),
   /** 正しい コマンド（選ぶと 次へ 進む）。 */
   ok: z.boolean().optional(),
   /** まちがいの ときに 出す 次に する こと 1つ。 */
   hint: learnerText.optional(),
 });
+/**
+ * 自分で 打つ とき（docs/design/09_チケットと朝礼.md §12-9）だけの コマンド。ボタンには 出さない。
+ * cmd の おわりが * なら、そこまで 同じ コマンドの どれにも 当たる。上から 見て、はじめに 当たった ものを 使う。
+ */
+const typedCommand = z
+  .object({
+    cmd: z.string().regex(/^[\x20-\x7e]+$/),
+    out: z.array(termLine),
+    ok: z.boolean().optional(),
+    hint: learnerText.optional(),
+  })
+  .refine((c) => c.ok || c.hint, "正しく ない コマンドには hint（直す こと 1つ）が 要る");
+export type TypedCommand = z.infer<typeof typedCommand>;
+/** 打つ ときの ヒント（1つ目 = どの コマンドか、2つ目 = 形）。 */
+const typedTips = z.array(learnerText).min(1).max(3).optional();
 const termStep = z.object({
   ask: learnerText,
+  /** 自分で 打つ ときの 文（ask が「選びましょう」の とき）。 */
+  askTyped: learnerText.optional(),
+  tips: typedTips,
+  typed: z.array(typedCommand).optional(),
   options: z.array(termOption).min(2),
   /** 正しい コマンドの あと、もう 一度 npm run dev した ときの 出力。 */
   rerun: z.array(termLine).min(1),
   /** 正しい コマンドの あとに、もう 1回 コマンドを 選ぶ（上級: 起動元を 確かめた あと、ポートを 再確認）。 */
-  then: z.object({ ask: learnerText, options: z.array(termOption).min(2) }).optional(),
+  then: z
+    .object({
+      ask: learnerText,
+      askTyped: learnerText.optional(),
+      tips: typedTips,
+      typed: z.array(typedCommand).optional(),
+      options: z.array(termOption).min(2),
+    })
+    .optional(),
 });
 /** 決まりの ことばの 組（どれか 1つ あれば よい）と、無い ときの 直す こと。 */
 const shitsumonNeed = z.object({
@@ -2003,7 +2032,24 @@ export const shitsumonTask = z.object({
   intro: z.array(learnerText).min(1),
   /** はじめから ターミナルに 出て いる 行。 */
   base: z.array(termLine).min(1),
-  run: z.object({ cmd: z.string().regex(/^[\x20-\x7e]+$/), out: z.array(termLine).min(1) }),
+  run: z.object({
+    cmd: z.string().regex(/^[\x20-\x7e]+$/),
+    out: z.array(termLine).min(1),
+    tips: typedTips,
+  }),
+  /**
+   * 自分で 打つ ターミナル（決まった コマンドだけに 答える。本物の コマンドは 動かさない）。
+   * always = いつも 打つ（上級）、optional = ボタンで 選ぶか、自分で 打つかを 学生が 決める。
+   */
+  shell: z.object({
+    typing: z.enum(["always", "optional"]),
+    node: z.string().regex(/^v\d+\.\d+\.\d+$/),
+    npm: z.string().regex(/^\d+\.\d+\.\d+$/),
+    /** package.json の version と scripts（「npm run」で 出る）。 */
+    version: z.string().min(1),
+    scripts: z.record(z.string(), z.string()),
+    ls: z.string().min(1),
+  }),
   /** 1つ目の エラーを 自分で 直す（コマンドを 選ぶ。読む 確認）。 */
   fix: termStep,
   ask: z.object({
@@ -2076,8 +2122,26 @@ export const shitsumonSpecTask = z.object({
   reply: z.array(learnerText).min(1),
 });
 export type ShitsumonSpecTask = z.infer<typeof shitsumonSpecTask>;
+/** 自分で 打った コマンドが 合わない ときの「次に する こと」（1つずつ）。 */
+export const shellHints = z.object({
+  notFound: learnerText,
+  near: learnerText,
+  space: learnerText,
+  fullwidth: learnerText,
+  noScript: learnerText,
+  scripts: learnerText,
+  npmUnknown: learnerText,
+  danger: learnerText,
+  harmless: learnerText,
+  unused: learnerText,
+  multi: learnerText,
+  same: learnerText,
+  rerun: learnerText,
+});
+export type ShellHints = z.infer<typeof shellHints>;
 export const shitsumonFile = z.object({
   $comment: z.string().optional(),
+  shell: shellHints,
   tasks: z.array(shitsumonTask).min(1),
   specTasks: z.array(shitsumonSpecTask).optional(),
 });

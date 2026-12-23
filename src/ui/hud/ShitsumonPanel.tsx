@@ -8,7 +8,9 @@ import type {
 } from "@/content/schema";
 import { judgeShitsumon, judgeShitsumonFollow } from "@/lib/ai/shitsumon-decision";
 import { logAnswer } from "@/lib/answers";
+import { FREE_PREFIX } from "@/lib/answers-rules";
 import { playSfx } from "@/lib/audio";
+import { runTyped, tidyCommand } from "@/lib/shell";
 import {
   freeFixOne,
   freePassed,
@@ -33,6 +35,7 @@ import { useGame, useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { GlossText } from "@/ui/GlossText";
 import { Avatar } from "@/ui/hud/NMChat";
+import { StuckModel } from "@/ui/hud/StuckModel";
 import { RubyText } from "@/ui/RubyText";
 
 const MARK: Record<ShitsumonStatus, string> = { ok: "○", partial: "△", missing: "✕" };
@@ -115,13 +118,7 @@ function Frame({
 /** 何回 ✕でも 行き止まりに しない（3回で お手本と「つぎへ 進む」）。 */
 const STUCK_AFTER = 3;
 
-function StuckBox({
-  models,
-  onSkip,
-}: {
-  models: string[];
-  onSkip: () => void;
-}) {
+function StuckBox({ models, onSkip }: { models: string[]; onSkip: () => void }) {
   return (
     <div
       className="mb-1 flex flex-col gap-1 rounded-xl border-2 border-[#e0a25a] bg-[#fff4e0] p-2"
@@ -180,6 +177,14 @@ function Terminal({
     const el = box.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [lines.length]);
+  // 下に ヒントや 見本が 出て せまく なっても、いちばん 新しい 行を 見せる
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const watch = new ResizeObserver(() => (el.scrollTop = el.scrollHeight));
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
   // コピーは いちばん 新しい エラーだけ（前の エラーを 貼って ✕に なる のを 防ぐ）
   const lastErrorAt = lines.map((l) => l.kind).lastIndexOf("error");
   return (
@@ -270,6 +275,91 @@ function CommandRow({
   );
 }
 
+/** ヒントを 出す ボタン（1つ目 = どの コマンドか、2つ目 = 形）。 */
+function TipBox({ tips, shown, onMore }: { tips: string[]; shown: number; onMore: () => void }) {
+  if (tips.length === 0) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-white">
+      {shown < tips.length && (
+        <button
+          type="button"
+          className="rounded-lg border border-white/60 bg-[#5a3f1c] px-3 py-1 font-extrabold text-white hover:bg-[#76542a]"
+          onClick={onMore}
+          data-testid="shitsumon-tip"
+        >
+          💡 <RubyText text={t("shitsumon.tip")} />
+        </button>
+      )}
+      {tips.slice(0, shown).map((x, i) => (
+        <span key={i} className="leading-loose" data-testid={`shitsumon-tip-${i}`}>
+          <RubyText text={x} />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** コマンドを 自分で 打つ 行（ターミナルの 下。Enter で 動かす。↑↓ で 前に 打った コマンド）。 */
+function TypeRow({ disabled, onRun }: { disabled: boolean; onRun: (raw: string) => void }) {
+  const [text, setText] = useState("");
+  const history = useRef<string[]>([]);
+  const at = useRef(0);
+  const box = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!disabled) box.current?.focus();
+  }, [disabled]);
+  const run = () => {
+    if (disabled || !text.trim()) return;
+    history.current.push(text);
+    at.current = history.current.length;
+    onRun(text);
+    setText("");
+  };
+  const recall = (step: -1 | 1) => {
+    const next = Math.min(history.current.length, Math.max(0, at.current + step));
+    at.current = next;
+    setText(history.current[next] ?? "");
+  };
+  return (
+    <form
+      className="flex items-center gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        run();
+      }}
+    >
+      <span className="font-mono text-lg font-bold text-white">$</span>
+      <input
+        ref={box}
+        className="min-w-0 flex-1 rounded-lg border-2 border-[#58a6ff] bg-[#161b22] px-3 py-1.5 font-mono text-lg font-bold text-white outline-none focus:border-white"
+        value={text}
+        maxLength={120}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+          e.preventDefault();
+          recall(e.key === "ArrowUp" ? -1 : 1);
+        }}
+        aria-label={t("shitsumon.typeLabel")}
+        autoComplete="off"
+        autoCapitalize="off"
+        autoCorrect="off"
+        spellCheck={false}
+        lang="en"
+        data-testid="shitsumon-type"
+      />
+      <button
+        type="submit"
+        className="rounded-lg border-2 border-[#58a6ff] bg-[#1f3b5c] px-3 py-1.5 font-extrabold text-white hover:bg-[#2a4f7a] disabled:opacity-60"
+        disabled={disabled || !text.trim()}
+        data-testid="shitsumon-type-run"
+      >
+        Enter ⏎
+      </button>
+    </form>
+  );
+}
+
 /** 行を 1行ずつ 出す（ターミナルらしく）。 */
 function useTyper(initial: TermLine[]) {
   const [lines, setLines] = useState<TermLine[]>(initial);
@@ -293,7 +383,7 @@ function useTyper(initial: TermLine[]) {
       ),
     );
   };
-  return { lines, busy, push };
+  return { lines, busy, push, clear: () => setLines([]) };
 }
 
 const cmdLine = (c: string): TermLine => ({ kind: "cmd", text: c });
@@ -307,15 +397,20 @@ function TermStep({
   step: Exclude<ShitsumonStep, "ask" | "thanks">;
   onDone: () => void;
 }) {
-  const { lines, busy, push } = useTyper(termBefore(task, step));
+  const { lines, busy, push, clear } = useTyper(termBefore(task, step));
   // "choose": コマンドを 選ぶ / "rerun": もう 一度 npm run dev を 押す / "done": 次へ
   const [phase, setPhase] = useState<"choose" | "rerun" | "done">("choose");
   const [wrong, setWrong] = useState<Set<number>>(new Set());
-  const [hint, setHint] = useState<{ ok: boolean; text: string } | null>(null);
+  const [hint, setHint] = useState<{ ok: boolean | null; text: string } | null>(null);
   const base = step === "fix" ? task.fix : step === "setup" ? task.setup : null;
   // 上級: 正しい コマンドの あとに、もう 1回 選ぶ（起動元の 確認と、先輩と 対応した あとの 再確認）
   const [round, setRound] = useState<0 | 1>(0);
   const spec = round === 1 && base?.then ? base.then : base;
+  // 自分で 打つか（上級は いつも。初級は 学生が えらぶ。docs/design/09_チケットと朝礼.md §12-9）
+  const [typing, setTyping] = useState(task.shell.typing === "always");
+  /** 打って 合わなかった 回数（3回で 見本と「つぎへ 進む」）と、出した ヒントの 数。正しく 打てたら 0に もどす。 */
+  const [misses, setMisses] = useState(0);
+  const [tipCount, setTipCount] = useState(0);
 
   const finish = () => {
     setPhase("done");
@@ -329,6 +424,19 @@ function TermStep({
 
   const runDev = (out: readonly string[]) => {
     push([cmdLine(task.run.cmd), ...termLines(out)], finish);
+  };
+
+  /** 正しい コマンドの あと（shown: 見本を 見て 進んだ とき。「正解です」とは 言わない）。 */
+  const accept = (text: string, shown = false) => {
+    setHint({ ok: shown ? null : true, text });
+    if (!shown) playSfx("ok");
+    if (round === 0 && base?.then) {
+      setRound(1);
+      setWrong(new Set());
+      return;
+    }
+    // 自分で 直した あとは、もう 一度 npm run dev を 動かす
+    setPhase("rerun");
   };
 
   const choose = (c: string, i: number) => {
@@ -345,30 +453,85 @@ function TermStep({
       result: opt.ok ? "ok" : "ng",
     });
     push([cmdLine(c), ...termLines(opt.out)]);
-    if (opt.ok) {
-      setHint({ ok: true, text: opt.hint ?? "" });
-      playSfx("ok");
-      if (round === 0 && base?.then) {
-        setRound(1);
-        setWrong(new Set());
-        return;
-      }
-      // 自分で 直した あとは、もう 一度 npm run dev を 押す
-      setPhase("rerun");
-    } else {
+    if (opt.ok) accept(opt.hint ?? "");
+    else {
       setWrong((prev) => new Set(prev).add(i));
       setHint({ ok: false, text: opt.hint ?? "" });
       playSfx("ng");
     }
   };
 
+  const runPhase = phase === "rerun" || step === "run";
+  const runOut = step === "run" ? task.run.out : rerunOut(task, step);
+  const nextTask = () => {
+    setMisses(0);
+    setTipCount(0);
+  };
+  const type = (raw: string) => {
+    const reply = runTyped(raw, task, {
+      phase: runPhase ? "run" : "choose",
+      spec,
+      // 直す 前に もう 一度 動かしても、出る エラーは 今までと 同じ
+      runOut: runPhase ? runOut : step === "setup" ? task.fix.rerun : task.run.out,
+    });
+    if (reply.result === "empty") return;
+    // 見る だけの コマンド（pwd・ls など）は、正解・不正解の ない 入力と して 残す
+    const looked = reply.result === "look";
+    const item = `shitsumon:${task.id}:${step}-${runPhase ? "run" : round}-type`;
+    logAnswer({
+      kind: "write",
+      itemId: looked ? `${FREE_PREFIX}${item}` : item,
+      label: ask,
+      answer: raw,
+      result: reply.result === "ng" ? "ng" : "ok",
+    });
+    if (reply.clear) {
+      clear();
+      setHint(null);
+      return;
+    }
+    if (reply.result === "ok") {
+      nextTask();
+      if (runPhase) {
+        setHint(null);
+        push([cmdLine(tidyCommand(raw)), ...termLines(reply.out)], finish);
+        return;
+      }
+      push([cmdLine(tidyCommand(raw)), ...termLines(reply.out)]);
+      accept(reply.hint);
+      return;
+    }
+    push([cmdLine(raw.trim()), ...termLines(reply.out)]);
+    setHint({ ok: reply.result === "look" ? null : false, text: reply.hint });
+    if (reply.result === "ng") {
+      setMisses((n) => n + 1);
+      playSfx("ng");
+    }
+  };
+  /** 3回 だめな ときの 見本の コマンド。 */
+  const model = runPhase ? task.run.cmd : spec!.options.find((o) => o.ok)!.cmd;
+  const skip = () => {
+    nextTask();
+    if (runPhase) {
+      setHint(null);
+      push([cmdLine(model), ...termLines(runOut)], finish);
+      return;
+    }
+    const right = spec!.options.find((o) => o.ok)!;
+    push([cmdLine(model), ...termLines(right.out)]);
+    accept(right.hint ?? "", true);
+  };
+  const tips = (runPhase ? task.run.tips : spec?.tips) ?? [];
+
   const cmds =
     phase === "rerun" || step === "run" ? [task.run.cmd] : spec!.options.map((o) => o.cmd);
   const ask =
-    step === "run"
-      ? t("shitsumon.runHint")
-      : phase === "choose"
-        ? spec!.ask
+    step !== "run" && phase === "choose"
+      ? typing
+        ? (spec!.askTyped ?? spec!.ask)
+        : spec!.ask
+      : typing
+        ? t(phase === "rerun" ? "shitsumon.typeAgain" : "shitsumon.typeHint")
         : t("shitsumon.runHint");
 
   return (
@@ -386,9 +549,13 @@ function TermStep({
             ) : (
               hint && (
                 <p data-ok={String(hint.ok)} data-testid="shitsumon-verdict">
-                  <span className={hint.ok ? "text-[#1f7a4d]" : "text-[#b03a2e]"}>
-                    <RubyText text={hint.ok ? t("shitsumon.cmdOk") : t("shitsumon.cmdWrong")} />
-                  </span>{" "}
+                  {hint.ok !== null && (
+                    <span className={hint.ok ? "text-[#1f7a4d]" : "text-[#b03a2e]"}>
+                      <RubyText
+                        text={hint.ok ? t("shitsumon.cmdOk") : t("shitsumon.cmdWrong")}
+                      />{" "}
+                    </span>
+                  )}
                   {hint.text && <GlossText text={hint.text} />}
                 </p>
               )
@@ -408,13 +575,39 @@ function TermStep({
       }
     >
       <Terminal lines={lines} repo={task.repo}>
-        {phase !== "done" && (
+        {phase !== "done" && typing && (
+          <div className="flex flex-col gap-2 border-t border-[#30363d] bg-[#0d1117] px-3 py-2">
+            {misses >= STUCK_AFTER && !busy ? (
+              <div className="text-ink">
+                <StuckModel code lines={[model]} onSkip={skip} testid="shitsumon-type" />
+              </div>
+            ) : (
+              <TipBox tips={tips} shown={tipCount} onMore={() => setTipCount((n) => n + 1)} />
+            )}
+            <TypeRow disabled={busy} onRun={type} />
+          </div>
+        )}
+        {phase !== "done" && !typing && (
           <CommandRow
             cmds={cmds}
             disabled={busy}
             wrong={phase === "choose" ? wrong : undefined}
             onRun={(c, i) => (phase === "rerun" ? runDev(rerunOut(task, step)) : choose(c, i))}
           />
+        )}
+        {phase !== "done" && task.shell.typing === "optional" && (
+          <div className="bg-[#0d1117] px-3 pb-2">
+            <button
+              type="button"
+              className="rounded-lg border border-white/60 bg-[#30363d] px-3 py-1 text-sm font-extrabold text-white hover:bg-[#444c56]"
+              onClick={() => setTyping((v) => !v)}
+              disabled={busy}
+              data-testid="shitsumon-type-toggle"
+            >
+              {typing ? "👆" : "⌨️"}{" "}
+              <RubyText text={t(typing ? "shitsumon.typeOff" : "shitsumon.typeOn")} />
+            </button>
+          </div>
         )}
       </Terminal>
       <ChatPane task={task} upto={step} />
