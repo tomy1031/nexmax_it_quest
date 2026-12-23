@@ -93,7 +93,7 @@ const quest = (page: Page, fn: string, arg?: string) =>
   page.evaluate(([f, a]) => (window as unknown as Win).__quest[f!]?.(a), [fn, arg] as const);
 
 /** 3D の 中の 物を マウスで 押す（カメラが 止まるまで 待つ）。 */
-async function clickTarget(page: Page, id: string, d: [number, number, number]) {
+export async function clickTarget(page: Page, id: string, d: [number, number, number]) {
   const at = () =>
     page.evaluate(
       ([k, [x, y, z]]) => {

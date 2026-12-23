@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { LISTEN_SPOTS, listenIdOf } from "../src/stages/listen-spots";
 
 /**
- * 週末の 奈良・神戸（docs/design/13_週ごとの並び.md §15・§16）。
+ * 週末の 奈良・神戸・花見（docs/design/13_週ごとの並び.md §15〜§17）。
  * 台本が 使う 地点・アップ・押せる 物・演出が 3D の 場面の プログラムに あるか と、
  * tomy さんの 決まり（聞く 練習は 1つ・震災の 場面は クイズに しない・確かめて いない 数字を 書かない）を 見る。
  */
@@ -29,6 +29,7 @@ const stage = (id: string) =>
 const SRC: Record<string, string> = {
   "nara-eki": "NaraEkiScene",
   "nara-koen": "NaraKoenScene",
+  "hanami-koen": "HanamiScene",
   daibutsu: "DaibutsuScene",
   "kobe-eki": "KobeEkiScene",
   kitano: "KitanoScene",
@@ -48,7 +49,7 @@ function has(src: string, id: string): boolean {
   return src.includes(`\`${head}\${`) && (/^\d$/u.test(tail) || src.includes(`"${tail}"`));
 }
 
-describe.each(["nara", "kobe"])("週末の %s", (id) => {
+describe.each(["nara", "kobe", "hanami"])("週末の %s", (id) => {
   const data = stage(id);
   const trips = data.sections.filter((s) => SRC[s.scene]);
 
@@ -76,7 +77,11 @@ describe.each(["nara", "kobe"])("週末の %s", (id) => {
     const missing: string[] = [];
     for (const s of trips)
       for (const b of s.beats)
-        if (b.t === "fx" && !/^feed-\d$/u.test(b.id!) && !source(s.scene).includes(`"${b.id}"`))
+        if (
+          b.t === "fx" &&
+          !/^(feed|hirou)-\d$/u.test(b.id!) &&
+          !source(s.scene).includes(`"${b.id}"`)
+        )
           missing.push(`${s.id}: ${b.id}`);
     expect(missing).toEqual([]);
   });
@@ -114,5 +119,34 @@ describe("確かめて いない 事を 書かない", () => {
       const yen = [...text.matchAll(/(\d[\d,]*)円/gu)].map((m) => m[1]);
       expect(yen.filter((y) => y !== "800" && y !== "400")).toEqual([]);
     }
+  });
+});
+
+describe("花見", () => {
+  const text = JSON.stringify(stage("hanami"));
+  it("本物の 公園の 名前・お酒・確かめて いない 事（600℃の 計算・カンボジアの 花）を 書かない", () => {
+    expect(text).not.toMatch(/大阪城|毛馬|造幣|酒|ビール|600|ロムドゥオル/u);
+  });
+  it("曜日は 年で かわるので、日付の 札を 使わない", () => {
+    expect(text).not.toContain('"time-card"');
+  });
+  it("座った まま かたづけない（通しで 遊んで いる とき、座った 形が 次の 場面に 残る）", () => {
+    const poses = stage("hanami")
+      .sections.at(-1)!
+      .beats.filter((b) => b.t === "pose");
+    expect(poses[0]!.pose).toBe("stand");
+  });
+  it("ヒントの 矢印は 答えの 物を 指さない（えらぶ 所）", () => {
+    for (const s of stage("hanami").sections)
+      s.beats.forEach((b, i) => {
+        if (b.t !== "wait" || !b.else) return;
+        const o = s.beats[i - 1] as unknown as {
+          target?: string;
+          ladder: { look: { target: string } };
+        };
+        const answer = b.event!.replace("click:", "");
+        expect(o.ladder.look.target).not.toBe(answer);
+        expect(o.target).not.toBe(answer);
+      });
   });
 });

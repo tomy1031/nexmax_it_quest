@@ -43,6 +43,7 @@ import gomi from "@content/stages/gomi.json";
 import kobe from "@content/stages/kobe.json";
 import kyoto from "@content/stages/kyoto.json";
 import nara from "@content/stages/nara.json";
+import hanami from "@content/stages/hanami.json";
 import skillsheet from "@content/stages/skillsheet.json";
 import hajimete from "@content/stages/hajimete.json";
 import shiyosho from "@content/stages/shiyosho.json";
@@ -184,6 +185,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   kyuryo: "yen",
   kyoto: "ticket",
   nara: "ticket",
+  hanami: "ticket",
   kobe: "ticket",
   skillsheet: "handshake",
   "ido-shiru": "ticket",
@@ -450,6 +452,7 @@ function StageSelectView() {
   const gomiOpen = isOpen("gomi");
   const kyotoOpen = isOpen("kyoto");
   const naraOpen = isOpen("nara");
+  const hanamiOpen = isOpen("hanami");
   const kobeOpen = isOpen("kobe");
   const bosaiOpen = isOpen("bosai");
   const taifuOpen = isOpen("taifu");
@@ -2578,6 +2581,25 @@ function StageSelectView() {
                     />
                   )}
 
+                  {/* はじめての 週末: 桜の 下で 花見（docs/design/13_週ごとの並び.md §17） */}
+                  {tab === "hanami" && (
+                    <StageTicketCard
+                      stageNo="hanami"
+                      badgeKey="select.hanami"
+                      stageId="hanami"
+                      stage={hanami}
+                      stops={HANAMI_STOPS}
+                      mascot="hello.webp"
+                      headerBg="bg-[linear-gradient(135deg,#ffdbe7_0%,#fff5f0_55%,#dff2ff_100%)]"
+                      badgeBg="bg-[#b83a68]"
+                      unlocked={hanamiOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/hanami?from=${section}` : "/stage/hanami")
+                      }
+                    />
+                  )}
+
                   {/* 3週目の 週末: 奈良の 鹿と 大仏（docs/design/13_週ごとの並び.md §15） */}
                   {tab === "nara" && (
                     <StageTicketCard
@@ -2996,6 +3018,12 @@ const KYURYO_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "smartphone", key: "kyuryo.stop1" },
   { img: "receipt", key: "kyuryo.stop2" },
   { img: "yen", key: "kyuryo.stop3" },
+];
+
+const HANAMI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "speak", key: "hanami.stop1" },
+  { img: "bow", key: "hanami.stop2" },
+  { img: "speak", key: "hanami.stop3" },
 ];
 
 const NARA_STOPS: readonly { img: string; key: UiKey }[] = [

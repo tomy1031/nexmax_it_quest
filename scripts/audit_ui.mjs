@@ -1228,6 +1228,16 @@ async function main() {
       await openStagePanel(stage, "talk", `${stage}-shumatsu`, "talk-write");
       await checkScreen(`${k}_${stage}_getsuyo`);
     }
+    // 20t〜20w. はじめての 週末の 花見（同 §17）: 聞く・持ち物を 分ける・カンボジアの 話
+    await openStagePanel("hanami", "listening-lines", "hanami-sasoi", "lines-intro");
+    await checkScreen("20t_hanami_kiku_intro");
+    await page.click('[data-testid="lines-start"]');
+    await page.waitForSelector('[data-testid="lines-stage-hear"]');
+    await checkScreen("20u_hanami_kiku_hear");
+    await openStagePanel("hanami", "kurashi", "hanami-buntan", "marine-check");
+    await checkScreen("20v_hanami_buntan");
+    await openStagePanel("hanami", "talk", "hanami-hanashi", "talk-write");
+    await checkScreen("20w_hanami_hanashi");
     await openStagePanel("ido-compe", "ido-happyo", "junbi", "compe-junbi");
     await checkScreen("20g_compe_junbi");
     await openStagePanel("ido-release", "ido-release", "kazu", "release-kazu");
