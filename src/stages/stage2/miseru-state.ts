@@ -4,6 +4,7 @@ import type { MiseruFace } from "@/content/schema";
 import { useMiseruStage } from "@/lib/miseru-store";
 import { box, fitShot, type Free } from "@/stages/stage2/miseru-camera";
 import type { Expression } from "@/three/chibi";
+import { usePlay } from "@/stages/play-store";
 import { useLayout, type Shot, type V3 } from "@/three/layout";
 
 /** 会議室A で ページを 見せる 所（ステージ id "aoba-miseru"。docs/design/26_ページを見せる.md §4）の 置き場と カメラ。 */
@@ -43,6 +44,14 @@ export function useHintSpots(spots: Record<string, V3>): void {
   }, [spots]);
 }
 
+/** セリフの 枠が 下に 出て いる 間の、空いて いる 所（横長の 小さい 画面では 枠が 大きい）。 */
+export const lineFree = (w: number, h: number): Free => ({
+  left: 0,
+  right: 1,
+  top: 58 / h,
+  bottom: h < 500 ? 0.41 : w < h ? 0.66 : 0.74,
+});
+
 export type MiseruView = "kaiwa" | "kao" | "photo";
 /**
  * 会議室の カメラ。kaiwa = スクリーンと 山本社長の 顔 ／ kao = 顔に 寄る（はじめの 1回）／
@@ -52,8 +61,10 @@ export function miseruShot(view: MiseruView, aspect: number, free: Free): Shot {
   if (view === "kao")
     return fitShot({
       points: box(SHACHO_HEAD, 1.25, 1.0),
-      yaw: 0.5,
-      pitch: -0.12,
+      // 縦長の 画面では 遠くから 写すので、つくえの お茶が 顔に かからない 上から 見る
+      yaw: aspect < 1 ? 0.15 : 0.5,
+      pitch: aspect < 1 ? -0.35 : -0.12,
+      minFov: aspect < 1 ? 56 : 34,
       aspect,
       free,
       room: ROOM,
@@ -75,14 +86,16 @@ export function miseruShot(view: MiseruView, aspect: number, free: Free): Shot {
 /** 画面の 大きさと パネルの 大きさに 合わせて、アップの カメラ（focus "miseru"）を 置きなおす。 */
 export function useMiseruCamera(): void {
   const size = useThree((s) => s.size);
-  const free = useMiseruStage((s) => s.free);
+  const open = usePlay((s) => s.panel?.id === "miseru");
+  const dock = useMiseruStage((s) => s.free);
   const view = useMiseruStage((s): MiseruView =>
     s.close ? "kao" : s.place === "soto" ? "photo" : "kaiwa",
   );
   useEffect(() => {
+    const free = open ? dock : lineFree(size.width, size.height);
     const shot = miseruShot(view, size.width / Math.max(1, size.height), free);
     useLayout.setState((s) => ({ shots: { ...s.shots, miseru: shot } }));
-  }, [size.width, size.height, free, view]);
+  }, [size.width, size.height, open, dock, view]);
 }
 
 /** 顔の 出し方（今の 表情の 部品＋首の かたむき）。なつかしい = にこにこ しながら、上を 見て 首を かしげる。 */

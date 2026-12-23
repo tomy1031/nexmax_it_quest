@@ -3,6 +3,8 @@ import { useMiseruStage } from "@/lib/miseru-store";
 
 /** 上の ボタンの 段（読み上げ・メニュー）の 高さ。3D の 人の 顔が ここに かからない ように する。 */
 const TOP_BAR = 58;
+/** 左下の「じっさいの 駅や 町と…」の 段。 */
+const FOOT = 28;
 
 /**
  * 3D の スクリーンと 顔を 見ながら 使う パネル。横に 長い 画面では 右の 列、縦に 長い 画面では 下に 出す。
@@ -22,7 +24,7 @@ export function Dock({ mode, children }: { mode: string; children: ReactNode }) 
           left: 0,
           right: side ? box.left / w : 1,
           top: Math.min(0.3, TOP_BAR / h),
-          bottom: side ? 1 : Math.max(0.3, box.top / h),
+          bottom: side ? 1 - FOOT / h : Math.max(0.3, box.top / h),
         },
       });
     };

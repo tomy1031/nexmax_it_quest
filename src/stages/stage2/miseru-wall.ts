@@ -23,8 +23,16 @@ export const WALL_POINTS: V3[] = [
   ...box([OKUDA_AT.pos[0], 0.97, OKUDA_AT.pos[2]], 0.75, 0.75),
 ];
 
+/** 縦長の 画面では 遠くから 写すので、つくえ・いすの 上から 見おろす（低いと いすの 背で かべが かくれる）。 */
 export const wallShot = (aspect: number, free: Free): Shot =>
-  fitShot({ points: WALL_POINTS, yaw: 0, pitch: -0.05, aspect, free, room: ROOM });
+  fitShot({
+    points: WALL_POINTS,
+    yaw: 0,
+    pitch: aspect < 1 ? -0.5 : -0.05,
+    aspect,
+    free,
+    room: ROOM,
+  });
 
 /** 2つの ページと 奥田さんの 顔が、パネルの 空いて いる 所に 入る カメラ（focus "miseru-wall"）。 */
 export function useMiseruWallCamera(): void {

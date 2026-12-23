@@ -63,13 +63,13 @@ function wrap(ctx: Ctx, text: string, maxW: number, size: number): string[] {
   const width = (s: string) => measureRuby(ctx, s, { size, color: "" });
   const lines: string[] = [];
   let cur = "";
-  for (const tok of text.split(/\s+/).filter(Boolean)) {
-    const next = cur ? `${cur} ${tok}` : tok;
-    if (width(next) <= maxW) {
-      cur = next;
+  // 言葉の 間（スペース）と「。」の あとで 切る
+  for (const tok of text.match(/[^\s。]+。*[」）]*\s*|\S+\s*/g) ?? []) {
+    if (width((cur + tok).trimEnd()) <= maxW) {
+      cur += tok;
       continue;
     }
-    if (cur) lines.push(cur);
+    if (cur) lines.push(cur.trimEnd());
     cur = "";
     for (const ch of tok) {
       if (cur && width(cur + ch) > maxW) {
@@ -78,7 +78,7 @@ function wrap(ctx: Ctx, text: string, maxW: number, size: number): string[] {
       } else cur += ch;
     }
   }
-  if (cur) lines.push(cur);
+  if (cur.trim()) lines.push(cur.trimEnd());
   return lines;
 }
 

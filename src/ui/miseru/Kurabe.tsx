@@ -164,7 +164,7 @@ export function Kurabe({ onDone }: { onDone: () => void }) {
               aria-pressed={picked === id}
               disabled={step === "riyu"}
               onClick={() => pick(id)}
-              className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-0.5 pt-1 text-center text-xs leading-tight font-extrabold ${picked === id ? "border-[#136848] bg-[#177a53] text-white [&_rt]:text-white" : "border-[#c9b896] bg-white"}`}
+              className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-0 pt-1 text-center text-[11px] leading-tight font-extrabold tracking-tighter sm:text-xs ${picked === id ? "border-[#136848] bg-[#177a53] text-white [&_rt]:text-white" : "border-[#c9b896] bg-white"}`}
               data-testid={`miseru-tab-${id}`}
             >
               <span className="text-lg leading-none" aria-hidden>
@@ -192,18 +192,20 @@ export function Kurabe({ onDone }: { onDone: () => void }) {
             </p>
           )}
           {lines.length > 0 && (
-            <div className="flex items-start gap-2">
-              <span className="mt-1.5 shrink-0 rounded-full bg-[#3a64a0] px-2.5 pt-1.5 pb-0.5 text-sm leading-none font-extrabold text-white [&_rt]:text-white">
-                <RubyText text={t("speaker.okuda")} />
-              </span>
-              <p className="min-w-0 flex-1 text-xl leading-[1.95] font-extrabold" role="status">
+            <div className="flex flex-col gap-0.5">
+              <div className="flex min-h-8 items-center justify-between gap-2">
+                <span className="rounded-full bg-[#3a64a0] px-2.5 pt-1.5 pb-0.5 text-sm leading-none font-extrabold text-white [&_rt]:text-white">
+                  <RubyText text={t("speaker.okuda")} />
+                </span>
+                {!playing && <SpeakButton text={lines.join(" ")} who="okuda" variant="icon" />}
+              </div>
+              <p className="text-xl leading-[1.95] font-extrabold" role="status">
                 {lines.map((l, i) => (
                   <span key={i} className="block" data-testid="miseru-line">
                     <GlossText text={fill(l, { nickname })} />
                   </span>
                 ))}
               </p>
-              {!playing && <SpeakButton text={lines.join(" ")} who="okuda" variant="icon" />}
             </div>
           )}
         </div>
@@ -247,7 +249,7 @@ export function Kurabe({ onDone }: { onDone: () => void }) {
         <>
           {!(step === "riyu" && told) && (
             <TalkInput
-              key={step}
+              key={`say-${step}`}
               voice={voice}
               placeholder={step === "kiku" ? UI.kikuPlace : UI.kotaePlace}
               busy={playing}
@@ -258,6 +260,8 @@ export function Kurabe({ onDone }: { onDone: () => void }) {
           {((step === "kiku" && heardOnce) || (step === "riyu" && told)) && !playing && (
             <button
               type="button"
+              // 小さい 画面でも「つぎへ」が 見える 所まで 動かす
+              ref={(el) => el?.scrollIntoView({ block: "nearest" })}
               className="btn btn-primary self-end"
               onClick={step === "kiku" ? toRiyu : toMane}
               data-testid={`miseru-next-${step}`}
@@ -267,7 +271,7 @@ export function Kurabe({ onDone }: { onDone: () => void }) {
           )}
           {!(step === "riyu" && told) && (
             <HintLadder
-              key={step}
+              key={`hint-${step}`}
               ladder={step === "kiku" ? MISERU.ladders.kiku : MISERU.ladders.riyu}
             />
           )}

@@ -49,6 +49,14 @@ describe.each(SIZES)("$name", (s) => {
     for (const p of SCREEN) inside(p, miseruShot("photo", aspect, free));
   });
   it("会社の かべの 2つの ページと 奥田さんが 入る", () => {
-    for (const p of WALL_POINTS) inside(p, wallShot(aspect, free));
+    const shot = wallShot(aspect, free);
+    for (const p of WALL_POINTS) {
+      inside(p, shot);
+      // おくの 列の いす・画面・すわって いる 人（z −1.35〜−0.15・高さ 1.4m まで）に かくれない
+      for (const z of [-1.35, -0.15]) {
+        const k = (z - shot.pos[2]) / (p[2] - shot.pos[2]);
+        if (k > 0) expect(shot.pos[1] + (p[1] - shot.pos[1]) * k).toBeGreaterThan(1.4);
+      }
+    }
   });
 });

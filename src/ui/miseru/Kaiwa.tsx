@@ -129,6 +129,7 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
   const show = useCallback(
     async (section: MiseruSection) => {
       const s = useMiseru.getState();
+      setKao(false);
       useMiseru.setState({
         view: section,
         shown: s.shown.includes(section) ? s.shown : [...s.shown, section],
@@ -362,7 +363,7 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
               disabled={away || next !== null}
               aria-pressed={view === id}
               onClick={() => void show(id)}
-              className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-0.5 pt-1 text-center text-xs leading-tight font-extrabold ${view === id ? "border-[#136848] bg-[#177a53] text-white [&_rt]:text-white" : shown.includes(id) ? "border-[#1f7a52] bg-[#e3f4ea]" : "border-[#c9b896] bg-white"}`}
+              className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-0 pt-1 text-center text-[11px] leading-tight font-extrabold tracking-tighter sm:text-xs ${view === id ? "border-[#136848] bg-[#177a53] text-white [&_rt]:text-white" : shown.includes(id) ? "border-[#1f7a52] bg-[#e3f4ea]" : "border-[#c9b896] bg-white"}`}
               data-testid={`miseru-tab-${id}`}
               data-shown={shown.includes(id)}
             >
@@ -393,18 +394,24 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
           </p>
         )}
         {talk.lines.length > 0 && (
-          <div className="flex items-start gap-2">
-            <span className="mt-1.5 shrink-0 rounded-full bg-[#2f6b4f] px-2.5 pt-1.5 pb-0.5 text-sm leading-none font-extrabold text-white [&_rt]:text-white">
-              <RubyText text={t(`speaker.${talk.who}` as UiKey)} />
-            </span>
-            <p className="min-w-0 flex-1 text-xl leading-[1.95] font-extrabold" role="status">
+          <div className="flex flex-col gap-0.5">
+            <div className="flex min-h-8 items-center justify-between gap-2">
+              <span
+                className={`rounded-full px-2.5 pt-1.5 pb-0.5 text-sm leading-none font-extrabold text-white [&_rt]:text-white ${talk.who === "hendy" ? "bg-[#b5482a]" : "bg-[#2f6b4f]"}`}
+              >
+                <RubyText text={t(`speaker.${talk.who}` as UiKey)} />
+              </span>
+              {!playing && (
+                <SpeakButton text={talk.lines.join(" ")} who={talk.who} variant="icon" />
+              )}
+            </div>
+            <p className="text-xl leading-[1.95] font-extrabold" role="status">
               {talk.lines.map((l, i) => (
                 <span key={i} className="block" data-testid="miseru-line">
                   <GlossText text={l} />
                 </span>
               ))}
             </p>
-            {!playing && <SpeakButton text={talk.lines.join(" ")} who={talk.who} variant="icon" />}
           </div>
         )}
         {kao && (
@@ -423,6 +430,8 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
       {next && (
         <button
           type="button"
+          // 小さい 画面でも「つぎへ」が 見える 所まで 動かす
+          ref={(el) => el?.scrollIntoView({ block: "nearest" })}
           className="btn btn-primary self-end"
           onClick={() => {
             if (next === "modoru") void modoru();
