@@ -140,12 +140,13 @@ function Visitor({
   );
   if (phase === "seated")
     return (
-      <group position={seat.pos}>
+      // key を 分けないと、歩いた ときの 向き（rotation）が 残って、すわった あと 横を 向く
+      <group key="seated" position={seat.pos}>
         <group rotation={[0, seat.yaw, 0]}>{body(talking ? "talking" : "idle", true)}</group>
       </group>
     );
   return (
-    <group ref={ref} position={DOOR}>
+    <group key="walking" ref={ref} position={DOOR}>
       {body(phase === "walk" ? "walk" : talking ? "talking" : greet, false)}
     </group>
   );
