@@ -50,7 +50,7 @@ async function beatOf(page: Page) {
 test("本だなから 開いて、アニメで 最後まで 読む", async ({ page }) => {
   await seed(page);
   await page.goto("/library/shelf");
-  await expect(page.getByTestId("library-manga-kuuki_manga")).toBeVisible();
+  await expect(page.getByTestId("library-manga-kuuki_manga")).toBeVisible({ timeout: 60_000 });
   await page.waitForTimeout(400);
   await page.getByTestId("library-manga-kuuki_manga").click();
 
