@@ -103,6 +103,8 @@ export function NankinmachiScene() {
         look: [ONEGAI[0], 1.25, ONEGAI[2]],
         fov: 46,
       },
+      // 3つの 店の 箱が ぜんぶ 見える 所から（箱が ヒントの 札に かくれない ように 上から 見る）
+      hako: { pos: [0, 3.2, 4.2], look: [0, 0, -0.4], fov: 66 },
     },
     camera: { mode: "follow", distance: 4.4, height: 1.9 },
     bounds: { minX: -3.7, maxX: 3.7, minZ: -13, maxZ: 13, maxY: 6 },
@@ -234,12 +236,13 @@ export function NankinmachiScene() {
               </group>
             </Interactable>
             <TextPanel
-              position={[hx - s.side * 0.29, 0.46, hz]}
+              position={[hx - s.side * 0.29, 0.43, hz]}
               rotationY={yaw}
-              size={[0.64, 0.34]}
+              size={[0.72, 0.64]}
+              title={t(`kobe.mise.${s.id}`)}
+              titleH={0.52}
+              head={s.color}
               lines={[{ text: t("kobe.sign.kaesu"), k: 4 }]}
-              bg={s.color}
-              ink="#ffffff"
               frame={s.color}
               post={false}
               center
@@ -249,8 +252,8 @@ export function NankinmachiScene() {
       })}
       <WordSpot
         word="iremono"
-        position={[-3.55 + 0.32, 0.46, 0.95]}
-        size={[0.6, 0.4]}
+        position={[-3.55 + 0.32, 0.25, 0.95]}
+        size={[0.6, 0.24]}
         rotationY={Math.PI / 2}
       />
 

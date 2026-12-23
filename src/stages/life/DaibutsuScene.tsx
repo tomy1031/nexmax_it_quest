@@ -82,8 +82,8 @@ export function DaibutsuScene() {
       uketsuke: { pos: [-4.1, 1.8, 5.7], look: [-4.3, 0.95, 2.4], fov: 52 },
       daibutsu: { pos: [0, 1.3, 4.6], look: [0, 9.3, BUDDHA_Z], fov: 62 },
       ita: {
-        pos: [ITA[0] + Math.sin(ITA_YAW) * 2.7, 1.55, ITA[2] + Math.cos(ITA_YAW) * 2.7],
-        look: [ITA[0], 1.4, ITA[2]],
+        pos: [ITA[0] + Math.sin(ITA_YAW) * 2.7, 1.45, ITA[2] + Math.cos(ITA_YAW) * 2.7],
+        look: [ITA[0], 1.25, ITA[2]],
         fov: 48,
       },
       kuraberu: { pos: [3.4, 6.4, 7.6], look: [3.6, 9.4, BUDDHA_Z], fov: 60 },

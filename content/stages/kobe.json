@@ -643,6 +643,10 @@
           "t": "unfocus"
         },
         {
+          "t": "focus",
+          "target": "hako"
+        },
+        {
           "t": "objective",
           "text": "入れ物を、正しい 所に もどそう",
           "arrow": false,
@@ -692,6 +696,9 @@
           "t": "say",
           "who": "waiter",
           "text": "ありがとう ございます！"
+        },
+        {
+          "t": "unfocus"
         },
         {
           "t": "say",
