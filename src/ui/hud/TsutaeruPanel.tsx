@@ -6,7 +6,7 @@ import { playSfx } from "@/lib/audio";
 import {
   judgeRenraku,
   renrakuFixOne,
-  renrakuItem,
+  tellItem,
   useRenraku,
   VOICE_TRIES_BEFORE_MODEL,
   waysOf,
@@ -36,7 +36,7 @@ import { SpeakButton } from "@/ui/SpeakButton";
  * 伝え終わると「renraku:told-<id>」の 出来事が 出る（3D の 場面が 使える）。
  */
 export function TsutaeruPanel({ id, onDone }: { id: string; onDone: () => void }) {
-  const item = renrakuItem(id);
+  const item = tellItem(id);
   const tell = item.tell;
   const ways = waysOf(item);
   const [way, setWay] = useState<RenrakuWay | null>(ways.length === 1 ? ways[0]! : null);
@@ -91,7 +91,7 @@ export function TsutaeruPanel({ id, onDone }: { id: string; onDone: () => void }
               data-hint-target="renraku-situation"
               data-testid="tsutaeru-situation"
             >
-              <span aria-hidden>⚠️ </span>
+              <span aria-hidden>{item.persona ? "💬" : "⚠️"} </span>
               <GlossText text={tell.situation} />
             </p>
           </div>
@@ -118,6 +118,7 @@ export function TsutaeruPanel({ id, onDone }: { id: string; onDone: () => void }
             id={item.id}
             way={way}
             to={tell.to}
+            persona={item.persona}
             title={title}
             context={tell.context}
             fields={tell.fields}
@@ -438,6 +439,7 @@ function TellVoice({
   id,
   way,
   to,
+  persona,
   title,
   context,
   fields,
@@ -451,6 +453,8 @@ function TellVoice({
   id: string;
   way: "voice" | "kata";
   to: string;
+  /** 声の 相手が だれか（英語。無ければ 会社の 先輩）。 */
+  persona?: string;
   title: string;
   context: string;
   fields: readonly ShitsumonField[];
@@ -585,8 +589,11 @@ function TellVoice({
       }
     };
     const system = [
-      `You are ${to === "hendy" ? "Hendy" : "a senior colleague"}, a kind senior at a Japanese IT company.`,
-      "A new employee who is a beginner in Japanese (JLPT N5) will tell you something important.",
+      persona ??
+        `You are ${to === "hendy" ? "Hendy" : "a senior colleague"}, a kind senior at a Japanese IT company.`,
+      persona
+        ? "A foreign customer who is a beginner in Japanese (JLPT N5) will tell you something important."
+        : "A new employee who is a beginner in Japanese (JLPT N5) will tell you something important.",
       'After each thing they say, reply with only "hai" (yes) in Japanese and nothing else.',
       "When you are told to say a sentence, say exactly that sentence in Japanese and nothing else.",
     ].join(" ");
@@ -612,7 +619,7 @@ function TellVoice({
       conn.current?.close();
       conn.current = null;
     };
-  }, [to, judgeSoon]);
+  }, [to, persona, judgeSoon]);
 
   const start = useCallback(() => {
     if (status !== "ready" || phaseRef.current !== "listen" || doneRef.current) return;

@@ -220,7 +220,7 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await page.getByTestId("area-tab-town1").click();
   await expect
     .poll(() => areaSpotIds(page))
-    .toEqual(["life2", "nomikai", "kaerimichi", "yakusho", "supermarket", "ginko"]);
+    .toEqual(["life2", "nomikai", "kaerimichi", "heya", "yakusho", "supermarket"]);
   await page.getByTestId("stage-tab-yakusho").click();
   await expect(page.getByTestId("stage-card-yakusho")).toBeVisible();
   await page.waitForTimeout(300);
@@ -228,7 +228,9 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
 
   // エリア8（町の 生活2）→ 京都。ロック中の カードも 開く
   await page.getByTestId("area-tab-town2").click();
-  await expect.poll(() => areaSpotIds(page)).toEqual(["gomi", "kyoto", "kusuri", "byoin", "yubin"]);
+  await expect
+    .poll(() => areaSpotIds(page))
+    .toEqual(["ginko", "gomi", "kyoto", "kusuri", "byoin", "yubin"]);
   await page.getByTestId("stage-tab-kyoto").click();
   await expect(page.getByTestId("stage-card-kyoto")).toBeVisible();
   await expect(page.getByTestId("stage-card-kyoto")).toContainText("クリアすると");

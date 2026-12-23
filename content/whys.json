@@ -639,6 +639,24 @@
       "en": "Because work in a Japanese company is done as a team. When what one person knows is shared early, problems can be fixed while they are still small. Ho-ren-so (report, inform, consult) is how the team keeps everyone informed.",
       "image": "/img/tips/why-horenso-naze.webp",
       "pose": "guide"
+    },
+    {
+      "id": "heya-oto",
+      "title": "なぜ 音に 気を つけますか？",
+      "text": "マンションでは、音が となりや 下の 部屋に 聞こえやすいです。",
+      "more": "夜から 朝は、とくに 静かに します。部屋を 見る ときも、音を 聞いて みましょう。",
+      "en": "In apartment buildings sound travels easily to the rooms next door, above and below. People are careful especially from night to early morning: loud voices, TV, music, washing machines and slamming doors often cause trouble.",
+      "image": "/img/tips/why-heya-oto.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "heya-hoken",
+      "title": "なぜ 保険に 入りますか？",
+      "text": "火事や 水の 事故は、となりの 部屋にも 広がるからです。",
+      "more": "部屋を 借りる とき、火災保険に 入る ことが 多いです。",
+      "en": "Fire or a water leak can also damage other people's rooms. That is why people usually take out fire insurance, which also covers water leaks, when they rent a room.",
+      "image": "/img/tips/why-heya-hoken.webp",
+      "pose": "guide"
     }
   ]
 }

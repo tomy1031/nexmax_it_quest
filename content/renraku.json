@@ -1651,5 +1651,113 @@
         }
       }
     }
+  ],
+  "tells": [
+    {
+      "id": "heya-joken",
+      "persona": "You are a friendly clerk at a small real estate office in Osaka.",
+      "tell": {
+        "title": "不動産屋の 人に 言う",
+        "to": "fudosan",
+        "situation": "どんな 部屋が いいですか。自分の 条件を 伝えましょう。",
+        "skip": true,
+        "context": "A foreign student who will start working in Osaka visits a real estate office to rent a room. The clerk asked what kind of room they want. The student states their own conditions: a location (near a station, the company, etc.), the maximum monthly rent, and one more wish of their own. Any reasonable conditions are fine.",
+        "fields": [
+          {
+            "id": "basho",
+            "label": "① 場所",
+            "frame": "〜に 近い 部屋が いいです。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "駅",
+                  "えき",
+                  "会社",
+                  "学校",
+                  "スーパー",
+                  "コンビニ",
+                  "天王寺",
+                  "本町",
+                  "大阪",
+                  "町",
+                  "公園",
+                  "病院",
+                  "近い",
+                  "近く"
+                ],
+                "fix": "どこに 近い 部屋が いいか、言いましょう（駅など）。"
+              }
+            ],
+            "check": "Does it say where they want the room to be, for example near a station?"
+          },
+          {
+            "id": "yachin",
+            "label": "② 家賃",
+            "frame": "家賃は 〜円までです。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["万", "円", "えん"],
+                "fix": "家賃は いくらまでか、金額を 言いましょう。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["まで", "以内", "以下", "ぐらい", "くらい"],
+                "fix": "「〜円まで」と 言うと、よく 分かります。"
+              }
+            ],
+            "check": "Does it state the maximum monthly rent as an amount?"
+          },
+          {
+            "id": "hoshii",
+            "label": "③ もう 1つ",
+            "frame": "〜 部屋が いいです。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "部屋",
+                  "へや",
+                  "窓",
+                  "まど",
+                  "台所",
+                  "キッチン",
+                  "おふろ",
+                  "風呂",
+                  "トイレ",
+                  "エアコン",
+                  "明るい",
+                  "静か",
+                  "広い",
+                  "新しい",
+                  "きれい",
+                  "安い",
+                  "ベランダ",
+                  "エレベーター"
+                ],
+                "fix": "どんな 部屋が いいか、もう 1つ 言いましょう。"
+              }
+            ],
+            "check": "Does it say one more wish about the room (quiet, bright, new, large, and so on)?"
+          }
+        ],
+        "model": [
+          "駅に 近い 部屋が いいです。",
+          "家賃は 6万円までです。",
+          "明るい 部屋が いいです。"
+        ],
+        "reply": ["駅に 近くて、その 家賃ですね。", "3つ、いい 部屋が あります。"],
+        "ladder": {
+          "words": ["joken", "yachin"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "「条件」は、ほしい 部屋の ことです。型も 見ましょう。"
+          },
+          "near": "どこに 近いか、いくらまでか、どんな 部屋かを 言います。"
+        }
+      }
+    }
   ]
 }

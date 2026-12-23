@@ -17,6 +17,8 @@ const LIFE_SCENES = [
   "home-yubin",
   "kyoto-eki",
   "inari",
+  "fudosan",
+  "heya-room",
 ] as const;
 
 export function isLifeScene(id: SceneId): boolean {

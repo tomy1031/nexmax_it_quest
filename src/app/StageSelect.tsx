@@ -50,6 +50,7 @@ import kisha from "@content/stages/kisha.json";
 import bosai from "@content/stages/bosai.json";
 import yubin from "@content/stages/yubin.json";
 import kyuryo from "@content/stages/kyuryo.json";
+import heya from "@content/stages/heya.json";
 import kintai from "@content/stages/kintai.json";
 import horenso from "@content/stages/horenso.json";
 import yukyu from "@content/stages/yukyu.json";
@@ -148,6 +149,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   supermarket: "tag",
   kusuri: "medicine",
   byoin: "ear",
+  heya: "tag",
   yakusho: "idcard",
   ginko: "yen",
   gomi: "clock",
@@ -420,6 +422,7 @@ function StageSelectView() {
   const superOpen = isOpen("supermarket");
   const kusuriOpen = isOpen("kusuri");
   const byoinOpen = isOpen("byoin");
+  const heyaOpen = isOpen("heya");
   const yakushoOpen = isOpen("yakusho");
   const ginkoOpen = isOpen("ginko");
   const gomiOpen = isOpen("gomi");
@@ -2543,6 +2546,25 @@ function StageSelectView() {
                     />
                   )}
 
+                  {/* 部屋を 借りる（docs/design/25_生活のステージ2.md） */}
+                  {tab === "heya" && (
+                    <StageTicketCard
+                      stageNo="heya"
+                      badgeKey="select.heya"
+                      stageId="heya"
+                      stage={heya}
+                      stops={HEYA_STOPS}
+                      mascot="hello.webp"
+                      headerBg="bg-[linear-gradient(135deg,#d3e8f2_0%,#fbf5e8_55%,#fdeedd_100%)]"
+                      badgeBg="bg-[#2f6e8f]"
+                      unlocked={heyaOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/heya?from=${section}` : "/stage/heya")
+                      }
+                    />
+                  )}
+
                   {/* 地震と 台風の そなえ（docs/design/08_ランチと飲み会.md §5-6） */}
                   {tab === "bosai" && (
                     <StageTicketCard
@@ -2979,6 +3001,11 @@ const AME_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "smartphone", key: "ame.stop3" },
 ];
 
+const HEYA_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "speak", key: "heya.stop1" },
+  { img: "magnifier", key: "heya.stop2" },
+  { img: "yen", key: "heya.stop3" },
+];
 const YAKUSHO_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "ticket", key: "yakusho.stop1" },
   { img: "memo", key: "yakusho.stop2" },

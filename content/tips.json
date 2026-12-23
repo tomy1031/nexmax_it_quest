@@ -1286,6 +1286,51 @@
       "en": "Kaizen (改善) means making things better little by little. If you change everything at once, you cannot tell what worked. If you change one thing at a time, the numbers will tell you.",
       "image": "/img/tips/kaizen.webp",
       "pose": "build"
+    },
+    {
+      "id": "madori",
+      "title": "1Kの Kは 台所",
+      "text": "数字は 部屋の 数、Kは 台所（キッチン）です。",
+      "more": "Lは 居間、Dは 食堂です。1LDKは、居間と 食堂と 台所が 1つに なって います。",
+      "en": "In Japanese floor plans the number is the number of separate rooms. K = kitchen, D = dining, L = living room. 1K is one room plus a kitchen. 1LDK is one room plus one big living-dining-kitchen space.",
+      "image": "/img/tips/madori.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "heya-hon",
+      "title": "カンボジア語の 本",
+      "text": "国の「部屋探しの ガイドブック」は、カンボジア語も あります。",
+      "more": "14の 言葉が あります。インターネットで 読めます。日本語の 本には、ふりがなが あります。",
+      "en": "Japan's Ministry of Land, Infrastructure, Transport and Tourism publishes an 'Apartment Search Guidebook' for foreigners in 14 languages, including Khmer. You can read it on the ministry's website. The Japanese version has furigana.",
+      "image": "/img/tips/heya-hon.webp",
+      "pose": "cheer"
+    },
+    {
+      "id": "shikikin",
+      "title": "敷金",
+      "text": "敷金は、部屋を 借りる とき 預ける お金です。",
+      "more": "部屋を 出る とき、直す お金を 引いて、残りが 返る ことが 多いです。",
+      "en": "A shikikin (deposit) is money you leave with the owner. When you move out, unpaid rent and repair costs are taken from it and the rest usually comes back. In some areas such as Kansai, contracts may fix an amount that is not returned (shikibiki), so check the contract.",
+      "image": "/img/tips/shikikin.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "reikin",
+      "title": "礼金",
+      "text": "礼金は、大家さんに 払う お礼の お金です。返って きません。",
+      "more": "礼金が ない 部屋も あります。部屋を さがす とき、見て みましょう。",
+      "en": "Reikin (key money) is paid to the owner when you sign the contract, and it is not returned. Recently there are also rooms without key money.",
+      "image": "/img/tips/reikin.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "heya-sodan",
+      "title": "困った ときの 電話",
+      "text": "外国人だからと 断られたら、国の 相談の 電話が あります。",
+      "more": "0570-090911（平日 9時から 17時）。英語など、10の 言葉で 話せます。",
+      "en": "If you are refused a room because you are a foreigner, you can consult the Legal Affairs Bureau: Foreign Language Human Rights Hotline 0570-090911 (weekdays 9:00-17:00, ten languages including English). Khmer is not included, so use English or ask someone who can help.",
+      "image": "/img/tips/heya-sodan.webp",
+      "pose": "guide"
     }
   ]
 }

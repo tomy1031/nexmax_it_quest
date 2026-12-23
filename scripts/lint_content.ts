@@ -55,6 +55,7 @@ import {
   nitteiFile,
   skillsheetFile,
   kyuryoFile,
+  seikatsuFile,
   iraiFile,
   ticketFile,
   kintaiFile,
@@ -626,6 +627,7 @@ const SECURITY_MODES = [
 // ── 先輩に 伝える ＋ NMチャットで 知らせる（content/renraku.json。docs/design/19_案件の構成.md §3） ──
 // anyOf・context・check（決まりと AI の 英語）・人の id・絵文字・チャンネルの id は 学生が 読まない。label・frame・fix は 読む。
 const RENRAKU_SKIP = new Set([
+  "persona",
   "$comment",
   "id",
   "to",
@@ -674,6 +676,17 @@ const RENRAKU_SKIP = new Set([
     }
   }
   collect(readJson(path), path, undefined, RENRAKU_SKIP);
+  // 伝えるだけの もの（生活の ステージの 不動産屋・受付。docs/design/25_生活のステージ2.md）
+  for (const it of data?.tells ?? []) {
+    if (
+      data!.items.some((x) => x.id === it.id) ||
+      data!.tells!.filter((x) => x.id === it.id).length > 1
+    )
+      errors.push(`${path}: 「${it.id}」が 重なって いる`);
+    for (const line of [...it.tell.model, ...it.tell.reply])
+      if ([...line.replace(/\s/g, "")].length > 30)
+        errors.push(`${path}: 「${it.id}」の 文が 30字を こえて いる: ${line}`);
+  }
 }
 // ── 整理と 見積もり（content/seiri.json。docs/design/19_案件の構成.md §15） ──
 // 列・大きさ・カードの 出どころ（from）・光る 所の id は 学生が 読まない。label・sub・fix・文は 読む。
@@ -1131,6 +1144,71 @@ for (const m of (parsed.get("content/mails.json") as z.infer<typeof mailsFile> |
       `content/mails.json: 「${m.id}」の 予定の 表「${m.calendar}」が content/nittei.json に 無い`,
     );
 
+// ── 生活の ステージ2の 画面（content/seikatsu/*.json。docs/design/25_生活のステージ2.md） ──
+const seikatsuModes = new Set<string>();
+{
+  const SEIKATSU_SKIP = new Set([
+    "$comment",
+    "id",
+    "icon",
+    "kind",
+    "band",
+    "clock",
+    "context",
+    "exact",
+    "anyOf",
+    "check",
+    "words",
+    "target",
+    "answers",
+  ]);
+  for (const f of readdirSync(join(ROOT, "content/seikatsu"))) {
+    if (!f.endsWith(".json")) continue;
+    const path = `content/seikatsu/${f}`;
+    const data = check(path, seikatsuFile);
+    collect(readJson(path), path, undefined, SEIKATSU_SKIP);
+    if (!data) continue;
+    parsed.set(path, data);
+    if (`${data.id}.json` !== f)
+      errors.push(`${path}: id「${data.id}」が ファイルの 名前と ちがう`);
+    for (const p of data.panels) {
+      const w = `${path}#${p.id}`;
+      if (seikatsuModes.has(`${data.id}:${p.id}`)) errors.push(`${w}: 画面の id が 重なって いる`);
+      seikatsuModes.add(`${data.id}:${p.id}`);
+      const view = p.view;
+      // 紙の 上の 押せる 所
+      const spots = new Set(
+        view.kind === "madori"
+          ? view.plans.flatMap((x) => x.rooms.map((r) => `${x.id}-${r.id}`))
+          : view.rows.map((r) => r.id),
+      );
+      const looks = new Set(
+        view.kind === "madori"
+          ? view.plans.map((x) => `plan-${x.id}`)
+          : [...view.rows.map((r) => `row-${r.id}`), "sheet-total"],
+      );
+      if (view.kind === "sheet")
+        for (const r of view.rows)
+          if (r.cells.length !== view.columns.length)
+            errors.push(`${w}: 行「${r.id}」の 数が 列の 数と 合わない`);
+      if (new Set(p.steps.map((s) => s.id)).size !== p.steps.length)
+        errors.push(`${w}: 手順の id が 重なって いる`);
+      for (const s of p.steps) {
+        if (s.kind === "quiz" && s.options.filter((o) => o.correct).length !== 1)
+          errors.push(`${w}.${s.id}: 正解の 選択肢は 1つに する`);
+        if (s.kind === "tap")
+          for (const id of [...s.answers, ...Object.keys(s.ngBy ?? {})])
+            if (!spots.has(id)) errors.push(`${w}.${s.id}: 押す 所「${id}」が 紙に 無い`);
+        if (s.kind === "form")
+          for (const fl of s.fields)
+            if (!s.model[fl.id]) errors.push(`${w}.${s.id}: 欄「${fl.id}」の 見本が 無い`);
+        if (s.ladder && !looks.has(s.ladder.look.target))
+          errors.push(`${w}.${s.id}: ヒントの 見る 所「${s.ladder.look.target}」が 無い`);
+      }
+    }
+  }
+}
+
 // ── リスニング（content/listenings/*.json。docs/design/02_リスニング.md） ──
 /** リスニングの 中で 学生の 目に 入らない 値（label は 学生が 読むので、ここでは 調べる）。 */
 const LISTENING_SKIP = new Set([
@@ -1508,6 +1586,8 @@ for (const [path, data] of parsed) {
         errors.push(
           `${w}: 1文ずつ 聞く 練習「${b.mode}」（lines の ある リスニング）が content/listenings に 無い`,
         );
+      if (b.t === "panel" && b.id === "seikatsu" && !seikatsuModes.has(b.mode ?? ""))
+        errors.push(`${w}: 画面「${b.mode}」が content/seikatsu に 無い`);
       if (b.t === "panel" && b.id === "minutes" && !minutesIds.has(b.mode ?? ""))
         errors.push(`${w}: 議事録「${b.mode}」の ミーティング（adv）が content/meetings に 無い`);
       if (b.t === "panel" && b.id === "marine" && !marineModes.has(b.mode ?? ""))

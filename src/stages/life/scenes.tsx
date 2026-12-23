@@ -14,6 +14,8 @@ import { YubinScene } from "@/stages/life/YubinScene";
 import { HomeScene } from "@/stages/stage1/HomeScene";
 import { KyotoEkiScene } from "@/stages/life/KyotoEkiScene";
 import { InariScene } from "@/stages/life/InariScene";
+import { FudosanScene } from "@/stages/life/FudosanScene";
+import { HeyaRoomScene } from "@/stages/life/HeyaRoomScene";
 
 /** 台本の scene の名前 → 3D の場面（生活の ステージ）。 */
 export function LifeScene({ id }: { id: SceneId }) {
@@ -50,6 +52,11 @@ export function LifeScene({ id }: { id: SceneId }) {
       return <KyotoEkiScene />;
     case "inari":
       return <InariScene />;
+    // 部屋を 借りる（不動産屋 → 見に 行く 空の 部屋）
+    case "fudosan":
+      return <FudosanScene />;
+    case "heya-room":
+      return <HeyaRoomScene />;
     default:
       return null;
   }

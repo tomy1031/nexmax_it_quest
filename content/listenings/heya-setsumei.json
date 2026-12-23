@@ -1,0 +1,262 @@
+{
+  "$comment": "不動産屋の 人の 部屋の 説明（docs/design/25_生活のステージ2.md。heya の 場面2）。店・部屋・金額は 架空の 例。",
+  "id": "heya-setsumei",
+  "title": "不動産屋の 人の 部屋の 説明",
+  "focus": "どんな 部屋ですか。毎月 いくら 払いますか。",
+  "participants": [
+    {
+      "id": "fudosan",
+      "name": "不動産屋の 人",
+      "voice": "Kore"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "fudosan",
+      "text": "この 部屋は 1Kで、2階に あります。"
+    },
+    {
+      "speaker": "fudosan",
+      "text": "天王寺駅から、歩いて 10分です。"
+    },
+    {
+      "speaker": "fudosan",
+      "text": "家賃は 5万円、管理費は 5千円です。"
+    },
+    {
+      "speaker": "fudosan",
+      "text": "窓が 大きくて、昼は とても 明るいです。"
+    },
+    {
+      "speaker": "fudosan",
+      "text": "冷蔵庫と 洗濯機は、ついて いません。"
+    },
+    {
+      "speaker": "fudosan",
+      "text": "今から、部屋を 見に 行きませんか。"
+    }
+  ],
+  "keywords": [
+    "この",
+    "部屋",
+    "1K",
+    "2階",
+    "天王寺駅",
+    "歩いて",
+    "10分",
+    "家賃",
+    "5万円",
+    "管理費",
+    "5千円",
+    "窓",
+    "大きくて",
+    "昼",
+    "とても",
+    "明るい",
+    "冷蔵庫",
+    "洗濯機",
+    "ついて",
+    "いません",
+    "今から",
+    "見に",
+    "行きませんか"
+  ],
+  "preOpen": ["です", "あります"],
+  "sounds": [["1K", "わんけー"]],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "家賃",
+      "en": "rent"
+    },
+    {
+      "word": "管理費",
+      "en": "maintenance fee"
+    },
+    {
+      "word": "窓",
+      "en": "window"
+    },
+    {
+      "word": "冷蔵庫",
+      "en": "refrigerator"
+    },
+    {
+      "word": "洗濯機",
+      "en": "washing machine"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "管理費",
+        "en": "maintenance fee"
+      },
+      {
+        "word": "冷蔵庫",
+        "en": "refrigerator"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "部屋が 3つ ある",
+              "icons": ["🛏️", "🛏️", "🛏️"]
+            },
+            {
+              "id": "a",
+              "label": "部屋 1つと 台所",
+              "icons": ["🛏️", "🍳"]
+            },
+            {
+              "id": "c",
+              "label": "台所が ない",
+              "icons": ["🛏️", "🍳", "❌"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "a",
+              "label": "駅まで 歩いて 行ける",
+              "icons": ["🚉", "🚶"]
+            },
+            {
+              "id": "b",
+              "label": "駅まで バスに 乗る",
+              "icons": ["🚉", "🚌"]
+            },
+            {
+              "id": "c",
+              "label": "駅の 中に ある",
+              "icons": ["🚉", "🛏️"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "毎月 5万円",
+              "icons": ["📅", "💴"]
+            },
+            {
+              "id": "c",
+              "label": "毎月 4万5千円",
+              "icons": ["📅", "👛"]
+            },
+            {
+              "id": "a",
+              "label": "毎月 5万5千円",
+              "icons": ["📅", "💴", "➕"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "c",
+              "label": "昼も 暗い",
+              "icons": ["🪟", "🌑"]
+            },
+            {
+              "id": "a",
+              "label": "日が よく 入る",
+              "icons": ["🪟", "☀️"]
+            },
+            {
+              "id": "b",
+              "label": "窓が ない",
+              "icons": ["🪟", "❌"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "a",
+              "label": "自分で 買う",
+              "icons": ["🧊", "🧺", "🛒"]
+            },
+            {
+              "id": "b",
+              "label": "もう 部屋に ある",
+              "icons": ["🧊", "🧺", "🏠"]
+            },
+            {
+              "id": "c",
+              "label": "置いては いけない",
+              "icons": ["🧊", "🧺", "🚫"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "電話で 話す",
+              "icons": ["📞"]
+            },
+            {
+              "id": "c",
+              "label": "店で ごはんを 食べる",
+              "icons": ["🍚"]
+            },
+            {
+              "id": "a",
+              "label": "いっしょに 部屋へ 行く",
+              "icons": ["🚶", "🚶", "🏠"]
+            }
+          ],
+          "answer": "a"
+        },
+        "action": {
+          "question": "部屋を 見たいです。何と 言いますか。",
+          "options": [
+            {
+              "text": "いいえ、だいじょうぶです。"
+            },
+            {
+              "text": "はい、見たいです。",
+              "correct": true
+            },
+            {
+              "text": "もう 見ました。"
+            }
+          ],
+          "ok": "正解！ いっしょに 部屋を 見に 行きます。",
+          "ng": "不正解。「見たい」と 伝えましょう。"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "listen-heya-setsumei",
+    "title": "部屋の 説明",
+    "text": "1K・駅から 歩いて 10分・家賃 5万円と 管理費 5千円・冷蔵庫と 洗濯機は 自分で 買う"
+  }
+}

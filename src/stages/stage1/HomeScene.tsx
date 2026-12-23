@@ -648,7 +648,7 @@ function Thermometer({ focus }: { focus: string | null }) {
 }
 
 /** 窓の外（朝の空とふわふわ雲、遠くの街並み、手前の季節の木）。窓のガラスの所に貼る（かべより前）。 */
-function WindowView({ rain, night = false }: { rain: boolean; night?: boolean }) {
+export function WindowView({ rain, night = false }: { rain: boolean; night?: boolean }) {
   return (
     <CanvasPanel
       width={1.6}
