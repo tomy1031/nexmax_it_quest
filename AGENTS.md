@@ -57,7 +57,7 @@ PC のブラウザで遊ぶのが基本。VR（WebXR）は後で足す。姉妹�
 | 作り終わったとき          | `npm run check`（型・ESLint・教材・単体テスト）を1回。見た目を変えたら `npm run build && npm run audit:ui` も1回                                                 |
 | PR を開いたとき           | GitHub が全部の画面テスト（e2e）を1回だけ流す。結果を待つ間は次の仕事をする                                                                                      |
 | 小さな直し                | 言葉・絵・色・音の差しかえで、進行・判定・保存を変えない物。PR の題名を「小さな直し：」で始めると、全部の画面テストは流れない。変えた場面のテスト1本でマージする |
-| 毎日の夜中2時（日本時間） | GitHub が本体の全部の画面テストを1回流す。次に作業する AI が、最初に結果を見る                                                                                   |
+| 毎日の夜中2時ごろ（日本） | GitHub が本体の全部の画面テストを1回流す。次に作業する AI が、最初に結果を見る                                                                                   |
 
 - **PR は、作り終わってから開く。** 途中で開くときは下書き（draft）にする。開いたあとの push では全部のテストは走り直さず、走っている分も止まらない。
 - 型・ESLint などが落ちたり、本体とぶつかったりして、開いたときに全部のテストが走らなかった PR は、直したあとに下の方法で1回流す。
@@ -78,10 +78,13 @@ PC のブラウザで遊ぶのが基本。VR（WebXR）は後で足す。姉妹�
 **回数を気にせず、納得するまで確かめるのは、次のとき。** 学生の保存データの形・DB・ログイン・台本を進める仕組み（`src/stages/runner.ts`）・
 たまにしか起きない不具合・使っているライブラリの大きな更新。
 
-仕事を始めるとき、夜の結果を1回だけ見る。落ちていたら、それを先に直す。
+仕事を始めるとき、本体で全部を流した最後の結果を1回だけ見る。落ちていたら、それを先に直す。
+**GitHub の決まった時間の実行は、何時間も遅れたり、始まらない日があったりする**（2026-12-24 は4時間たっても始まらなかった）。
+最後の実行が24時間より前なら、動いている物が無いことを見てから、本体で1回流す（上の dispatches に `ref=claude/friendly-darwin-6uwkf1`）。
 
 ```bash
-gh api "repos/tomy1031/nexmax_it_quest/actions/workflows/ci.yml/runs?event=schedule&per_page=1" --jq '.workflow_runs[0] | "\(.conclusion) \(.html_url)"'
+gh api "repos/tomy1031/nexmax_it_quest/actions/workflows/ci.yml/runs?branch=claude/friendly-darwin-6uwkf1&per_page=100" \
+  --jq '[.workflow_runs[] | select(.event != "push")][0] | if . then "\(.created_at) \(.status) \(.conclusion) \(.html_url)" else "まだ無い" end'
 ```
 
 ## 見直しの回数
