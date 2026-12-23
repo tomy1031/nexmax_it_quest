@@ -1169,6 +1169,7 @@
           "who": "hendy",
           "text": "聞いて、大事な 言葉を 書きましょう。"
         },
+        { "t": "focus", "target": "listen-mg-henji" },
         {
           "t": "panel",
           "id": "listening-lines",

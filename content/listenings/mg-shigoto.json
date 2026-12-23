@@ -3,6 +3,7 @@
   "id": "mg-shigoto",
   "title": "今の 仕事の 話",
   "focus": "だれが、いつ、何を しますか。大変な 仕事は、何ですか。",
+  "place": { "stage": "youken", "week": 18, "kind": "setsumei" },
   "participants": [
     {
       "id": "morimoto",

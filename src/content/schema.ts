@@ -3327,11 +3327,31 @@ export const listeningLines = z.object({
 });
 export type ListeningLines = z.infer<typeof listeningLines>;
 
+/** 聞く 練習の 種類（一覧の 札。docs/design/16_社長の話.md §11）。 */
+export const LISTENING_KINDS = [
+  "aisatsu",
+  "setsumei",
+  "hoso",
+  "irai",
+  "yotei",
+  "rusuban",
+  "annai",
+] as const;
+export type ListeningKind = (typeof LISTENING_KINDS)[number];
+
 export const listeningFile = z.object({
   $comment: z.string().optional(),
   id: z.string().regex(/^[a-z0-9-]+$/),
   title: learnerText,
   focus: learnerText,
+  /** どの ステージ・第何週・どんな 種類か（「聞く 練習」の 一覧 /listen と 宿題の 一覧で 使う）。 */
+  place: z
+    .object({
+      stage: z.string(),
+      week: z.number().int().min(1),
+      kind: z.enum(LISTENING_KINDS),
+    })
+    .optional(),
   participants: z
     .array(z.object({ id: z.string(), name: learnerText.optional(), voice: z.string().optional() }))
     .min(1),

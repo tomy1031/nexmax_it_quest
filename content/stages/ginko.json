@@ -539,19 +539,17 @@
           "target": "clerk"
         },
         {
-          "t": "say",
-          "who": "clerk",
-          "text": "キャッシュカードは、あとで 家に 届きます。"
+          "t": "focus",
+          "target": "listen-ginko-card"
         },
         {
-          "t": "say",
-          "who": "clerk",
-          "text": "申込書の 住所に、郵便で 送ります。"
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "ginko-card"
         },
         {
-          "t": "say",
-          "who": "me",
-          "text": "えっ、今日は もらえないんですか。"
+          "t": "focus",
+          "target": "clerk"
         },
         {
           "t": "choice",
@@ -602,7 +600,7 @@
         {
           "t": "say",
           "who": "clerk",
-          "text": "通帳は 今日 お渡しします。どうぞ。"
+          "text": "こちらが 通帳です。どうぞ。"
         },
         {
           "t": "focus",

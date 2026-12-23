@@ -665,10 +665,7 @@
           "pose": "guide",
           "text": "聞いて、大事な 言葉を 書きましょう。"
         },
-        {
-          "t": "focus",
-          "target": "board"
-        },
+        { "t": "focus", "target": "listen-mg-shigoto" },
         {
           "t": "panel",
           "id": "listening-lines",

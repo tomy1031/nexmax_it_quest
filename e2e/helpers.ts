@@ -99,3 +99,81 @@ export async function enterPlanetArea(page: Page, areaId: string): Promise<void>
     await tab.click();
   }
 }
+
+interface ListeningData {
+  script: { text: string }[];
+  lines: { works: { action?: unknown }[] };
+}
+
+/** 聞く 練習の 教材（content/listenings/<id>.json）。 */
+export const listeningData = (id: string): ListeningData =>
+  JSON.parse(
+    readFileSync(new URL(`../content/listenings/${id}.json`, import.meta.url), "utf8"),
+  ) as ListeningData;
+
+/**
+ * 1文ずつ 聞いて 打つ 練習（panel「listening-lines」。docs/design/16_社長の話.md §11）を 最初から 最後まで 通す。
+ * 声は にせ（window.__fakeLive）。どの 文も 打って 100％に してから、正しい 絵（と 行動）を 選んで 閉じる。
+ * shots を 渡すと、はじめ・打つ 画面・絵・行動・まとめの 写真を 撮る。wrong の 文では、絵を 1回 まちがえる。
+ */
+export async function passListening(
+  page: Page,
+  id: string,
+  o: { shots?: string; wrong?: number } = {},
+): Promise<void> {
+  const data = listeningData(id);
+  const last = data.script.length - 1;
+  const shot = async (name: string) => {
+    if (!o.shots) return;
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: `${o.shots}-${name}.png` });
+  };
+  // 声の にせは この 練習の 間だけ（「キーが 無い 人」の テストの 道を 変えない ように、おわったら 外す）
+  const added = await page.evaluate(() => {
+    const w = window as unknown as { __fakeLive?: unknown };
+    if (w.__fakeLive) return false;
+    w.__fakeLive = { answers: [] };
+    return true;
+  });
+  await page.getByTestId("lines-intro").waitFor();
+  await shot("listen-0-intro");
+  await page.getByTestId("lines-start").click();
+  for (let i = 0; i <= last; i += 1) {
+    await page.getByTestId("lines-stage-hear").waitFor();
+    // 打つ 前は 絵へ 進めない（選ぶだけで 進める 練習に しない）
+    if (await page.getByTestId("lines-to-picture").isEnabled())
+      throw new Error(`${id} の ${i + 1}文目: 打つ 前に 絵へ 進める`);
+    if (i === 0) await shot("listen-1-hear");
+    await page.getByTestId("lines-input").fill(data.script[i]!.text);
+    await page.getByTestId("lines-submit").click();
+    await page
+      .locator('[data-testid=lines-percent][data-value="100"]')
+      .waitFor({ timeout: 10_000 });
+    await page.getByTestId("lines-to-picture").click();
+    await page.getByTestId("lines-stage-picture").waitFor();
+    await shot(`listen-2-picture-${i}`);
+    if (o.wrong === i) {
+      await page.locator("[data-testid^=lines-picture-]:not([data-correct])").first().click();
+      await page.getByTestId("lines-answer-text").waitFor();
+      await shot("listen-2-picture-ng");
+    } else await page.locator("[data-testid^=lines-picture-][data-correct]").click();
+    await page.getByTestId("lines-next").click();
+    if (data.lines.works[i]!.action) {
+      await page.getByTestId("lines-stage-action").waitFor();
+      await shot("listen-3-action");
+      await page.locator("button[data-testid^=lines-action-][data-correct]").click();
+      await page.getByTestId("lines-next").click();
+    }
+    await page.getByTestId("lines-done").waitFor();
+    if (i === 1) await shot("listen-4-done");
+    await page.getByTestId("lines-next-line").click();
+  }
+  await page.getByTestId("lines-finish").waitFor();
+  await shot("listen-5-finish");
+  if (added)
+    await page.evaluate(() => {
+      delete (window as unknown as { __fakeLive?: unknown }).__fakeLive;
+    });
+  await page.getByTestId("lines-finish-close").click();
+  await page.getByTestId("lines-finish").waitFor({ state: "detached" });
+}

@@ -43,7 +43,9 @@
         { "t": "clear-objective" },
         { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "matsui", "text": "みなさん、おはようございます。" },
-        { "t": "say", "who": "matsui", "text": "次は、自分たちの サービスです。" },
+        { "t": "focus", "target": "listen-ido-shacho" },
+        { "t": "panel", "id": "listening-lines", "mode": "ido-shacho" },
+        { "t": "focus", "target": "hendy" },
         {
           "t": "dream",
           "title": "SESと 受託は、もう 体験しました。",
@@ -54,8 +56,6 @@
           ]
         },
         { "t": "say", "who": "hendy", "text": "3つ目は、自社開発です。" },
-        { "t": "say", "who": "hendy", "text": "うちの サービスは IDOです。" },
-        { "t": "say", "who": "hendy", "text": "観光の アプリです。観光客が 使います。" },
         {
           "t": "dream",
           "title": "IDO の 使い方",

@@ -89,6 +89,7 @@ import { StageAvatarOverlay } from "@/three/StageAvatarOverlay";
 import { SceneList } from "@/app/SceneList";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
 import { WordQuiz, type QuizMode } from "@/ui/hud/WordQuiz";
+import { ListenShortcut } from "@/ui/ListenShortcut";
 import { WordSetShortcut } from "@/ui/WordSetShortcut";
 import { CertShelf } from "@/ui/hud/Menu";
 import { WHYS } from "@/lib/whys";
@@ -1004,6 +1005,7 @@ function StageSelectView() {
                     }}
                   />
                   <WordSetShortcut wide />
+                  <ListenShortcut wide />
                   {weeklyShow && (
                     <button
                       type="button"
@@ -1509,6 +1511,7 @@ function StageSelectView() {
                   />
 
                   <WordSetShortcut />
+                  <ListenShortcut />
 
                   {weeklyShow && (
                     <button

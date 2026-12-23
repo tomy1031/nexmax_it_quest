@@ -83,7 +83,19 @@
         {
           "t": "say",
           "who": "okuda",
-          "text": "一緒に 行きましょう。"
+          "text": "一緒に 行きましょう。使い方を 話しますね。"
+        },
+        {
+          "t": "focus",
+          "target": "listen-shokudo-tsukaikata"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "shokudo-tsukaikata"
+        },
+        {
+          "t": "unfocus"
         },
         {
           "t": "say",
@@ -166,11 +178,6 @@
           "t": "clear-objective"
         },
         {
-          "t": "say",
-          "who": "okuda",
-          "text": "食堂は 32階です。"
-        },
-        {
           "t": "fx",
           "id": "elevator-up"
         },
@@ -227,18 +234,6 @@
         {
           "t": "tip",
           "id": "shainshokudo"
-        },
-        {
-          "t": "focus",
-          "target": "trays"
-        },
-        {
-          "t": "say",
-          "who": "okuda",
-          "text": "はじめに、トレーを 取ります。"
-        },
-        {
-          "t": "unfocus"
         },
         {
           "t": "objective",
@@ -393,13 +388,8 @@
           "id": "customer-go"
         },
         {
-          "t": "say",
-          "who": "okuda",
-          "text": "この 会社では、入館証で 払います。"
-        },
-        {
           "t": "objective",
-          "text": "レジで 入館証を タッチしよう",
+          "text": "レジで 払おう",
           "target": "register",
           "arrow": true,
           "ladder": {
@@ -640,7 +630,7 @@
         {
           "t": "say",
           "who": "okuda",
-          "text": "トレーは、自分で 返します。"
+          "text": "食べた あとは、何を しますか。"
         },
         {
           "t": "objective",
