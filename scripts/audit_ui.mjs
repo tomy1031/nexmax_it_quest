@@ -619,6 +619,10 @@ async function main() {
       reducedMotion: "reduce",
     });
     const page = await context.newPage();
+    // 日付と 時間の 札（台本の time-card）が 始めに ある ステージは、札を 閉じてから 調べる
+    await page.addInitScript(() => {
+      setInterval(() => document.querySelector('[data-testid="time-card-next"]')?.click(), 200);
+    });
     page.on("pageerror", (e) => console.error("[pageerror]", e.message));
 
     const allIssues = [];

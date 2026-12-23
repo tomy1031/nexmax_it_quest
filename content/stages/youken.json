@@ -2,7 +2,7 @@
   "id": "youken",
   "title": "受託：要件定義",
   "subtitle": "会う 前に 準備して、お客さまと 要件定義書を 作ります。",
-  "day": "04-26",
+  "day": "08-16",
   "chapters": [
     {
       "no": 1,
@@ -56,7 +56,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "4月 26日、月曜日です。"
+          "text": "8月 16日、月曜日です。"
         },
         {
           "t": "objective",

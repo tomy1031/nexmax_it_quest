@@ -306,7 +306,7 @@ async function minutes(page: Page) {
   await page.screenshot({ path: S("minutes-1") });
   await page
     .getByTestId("minutes-input-decided")
-    .fill("予算は 3,000,000円までです。10月 1日から 使います。");
+    .fill("予算は 3,000,000円までです。12月 1日から 使います。");
   await page.getByTestId("minutes-input-open").fill("分の 数え方は、まだ 決まって いません。");
   await page.getByTestId("minutes-input-next").fill("今日 議事録を 送ります。");
   await page.getByTestId("minutes-send").click();

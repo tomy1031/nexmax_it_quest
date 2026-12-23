@@ -2,7 +2,7 @@
   "id": "yakusho",
   "title": "日本の 生活：区役所で 住所の 届け出",
   "subtitle": "番号札を 取って、申請書を 書いて、窓口で 話します。住民票も もらいます。",
-  "day": "04-11",
+  "day": "04-09",
   "chapters": [
     {
       "no": 1,
@@ -56,6 +56,12 @@
       "spawn": "door",
       "words": ["kuyakusho", "madoguchi", "bangofuda", "jusho", "todokederu"],
       "beats": [
+        {
+          "t": "time-card",
+          "day": 0,
+          "time": "10:00",
+          "lead": "会社に 入った ころの 話です。"
+        },
         {
           "t": "wear",
           "outfit": "office"
@@ -580,12 +586,12 @@
           "prompt": "引っこした 日付は、いつですか。",
           "options": [
             {
-              "text": "4月11日",
+              "text": "4月9日",
               "then": [
                 {
                   "t": "verdict",
                   "ok": false,
-                  "text": "不正解。4月11日は、今日 届け出た 日付です。"
+                  "text": "不正解。4月9日は、今日 届け出た 日付です。"
                 },
                 {
                   "t": "say",

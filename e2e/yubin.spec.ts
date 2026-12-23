@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { passWordPreview } from "./helpers";
+import { passTimeCardIfShown, passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -91,6 +91,7 @@ test("不在票と 再配達の ステージを 最初から 最後まで 通す
   const deadline = Date.now() + 20 * 60 * 1000;
 
   while (Date.now() < deadline) {
+    if (await passTimeCardIfShown(page)) continue;
     const p = await play(page);
     // 5つ目の 場面（本人限定受取）から 修了証までは e2e/yubin-uketori.spec.ts
     if (p.sectionId === "s05-honnin") {
