@@ -11,8 +11,10 @@ on:
     # 基本の ブランチは claude/friendly-darwin-6uwkf1（main は 無い）。マージの あとは check だけ
     branches: [main, claude/friendly-darwin-6uwkf1]
   schedule:
-    # 日本時間の 夜中 2時（UTC 17:00）。ふだんの 枝（default branch）で 動く
-    - cron: "0 17 * * *"
+    # 日本時間の 夜中 2時23分（UTC 17:23）。ふだんの 枝（default branch）で 動く。
+    # ちょうどの 時間は GitHub が こみ合い、遅れたり 始まらなかったり する（2026-12-24 に 始まらなかった）ので、ずらす。
+    # それでも 始まらない 日の ことは、AGENTS.md の「テスト」に 書いて ある
+    - cron: "23 17 * * *"
   # もう1回 全部を 流したい とき: Actions の「Run workflow」で ブランチを 選ぶ
   workflow_dispatch:
 
