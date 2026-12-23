@@ -116,7 +116,7 @@ const YOYO_X = -3.98;
 const YOYO_Y = 0.37;
 const signPos = (i: number): V3 => {
   const s = STALLS[i]!;
-  return [Math.sign(s.p[0]) * 2.62, 1.75, s.p[2] + 1.35];
+  return [Math.sign(s.p[0]) * 2.62, 1.75 + Math.floor(i % 3) * 0.42, s.p[2] + 1.35];
 };
 
 export function MatsuriScene() {
@@ -128,7 +128,6 @@ export function MatsuriScene() {
       wa: { pos: onRing(RING_OUT, 0).p, yaw: Math.PI / 2 },
       kawa: { pos: [0.2, 0, -16.35], yaw: Math.PI },
       // ヒントの 矢印で 指す 所（答えは 指さない）
-      wagomu: { pos: [YOYO_X - 0.3, 0.75, -2.2], yaw: 0 },
       odoru: { pos: onRing(RING_IN, 0).p, yaw: 0 },
     },
     walk: [
@@ -248,6 +247,8 @@ export function MatsuriScene() {
   const picking = on("mise-2");
   const dancing = section === "s04-bon";
   const night = sky === "night";
+  // 8月の 夕方 5時は まだ 明るい。ヨーヨーの ころに 夕焼けに なる
+  const early = section === "s02-yatai";
 
   return (
     <>
@@ -267,9 +268,9 @@ export function MatsuriScene() {
       <pointLight position={[0, 3.2, 3]} intensity={16} distance={11} color="#ffcf8a" />
       <pointLight position={[YX, 3.6, YZ + 3.4]} intensity={20} distance={13} color="#ffcf8a" />
       <SkyDome
-        key={sky}
-        top={night ? "#26305f" : "#6b76bd"}
-        bottom={night ? "#6a62a0" : "#ffbf9a"}
+        key={early ? "early" : sky}
+        top={night ? "#26305f" : early ? "#6fa9e2" : "#6b76bd"}
+        bottom={night ? "#6a62a0" : early ? "#ffe3b4" : "#ffbf9a"}
       />
       <mesh geometry={geo.far.solid} material={FLAT} raycast={() => null} />
       <mesh geometry={geo.far.light} material={GLOW} raycast={() => null} />
@@ -287,7 +288,7 @@ export function MatsuriScene() {
         <Interactable
           key={s.kind}
           id={`mise-${i + 1}`}
-          marker={[signPos(i)[0], 2.6, signPos(i)[2]]}
+          marker={[signPos(i)[0], signPos(i)[1] + 0.72, signPos(i)[2]]}
           disabled={!picking || i === 0}
         >
           <group position={s.p} rotation={[0, s.yaw, 0]}>
@@ -332,7 +333,8 @@ export function MatsuriScene() {
         <mesh
           geometry={hookGeo}
           material={FLAT}
-          position={[YOYO_X + 0.55, YOYO_Y + 0.3, -2.5]}
+          position={[YOYO_X + 0.2, YOYO_Y + 0.5, -1.87]}
+          scale={1.25}
           raycast={() => null}
         />
       )}
@@ -452,7 +454,7 @@ export function MatsuriScene() {
       />
       <WordSpot
         word="takoyaki"
-        position={[signPos(0)[0], 2.13, signPos(0)[2] + 0.05]}
+        position={[signPos(0)[0], signPos(0)[1] + 0.26, signPos(0)[2] + 0.05]}
         size={[1.3, 0.36]}
       />
       <WordSpot word="yagura" position={[YX, 3.92, YZ + 1.56]} size={[1.9, 0.46]} />

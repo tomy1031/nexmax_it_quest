@@ -1246,7 +1246,7 @@ async function main() {
     for (const [stage, mode, work, talk] of [
       ["matsuri", "matsuri-sasoi", "matsuri-yotei", "matsuri-hanashi"],
       ["bonenkai", "bonenkai-annai", "bonenkai-henji", "bonenkai-speech"],
-      ["hatsumode", "hatsumode-hoso", "ema-negai", "hatsumode-hanashi"],
+      ["hatsumode", "hatsumode-hoso", "hatsumode-ema", "hatsumode-hanashi"],
     ]) {
       await openStagePanel(stage, "listening-lines", mode, "lines-intro");
       await checkScreen(`20x_${stage}_1_kiku_intro`);

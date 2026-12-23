@@ -164,7 +164,7 @@ export const myKujiGeo = merge([
 ]);
 
 /** 絵馬 1まい（家の 形の 木の 板・ひも・絵の 色）。原点は ひもの 上。 */
-export function emaGeo(color: string): THREE.BufferGeometry {
+export function emaGeo(color: string, plain = false): THREE.BufferGeometry {
   const s = new THREE.Shape();
   s.moveTo(-0.17, -0.34);
   s.lineTo(0.17, -0.34);
@@ -175,10 +175,15 @@ export function emaGeo(color: string): THREE.BufferGeometry {
     paint(new THREE.ExtrudeGeometry(s, { depth: 0.018, bevelEnabled: false }), "#e3bd86"),
     box(0.008, 0.09, 0.008, "#d9483b", { pos: [-0.012, -0.03, 0.01], rot: [0, 0, -0.25] }),
     box(0.008, 0.09, 0.008, "#d9483b", { pos: [0.012, -0.03, 0.01], rot: [0, 0, 0.25] }),
-    bud(0.06, -0.23, 0.02, 0.06, 0.05, 0.006, color),
-    ...[0, 1, 2].map((i) =>
-      box(0.012, 0.11, 0.004, "#5a4636", { pos: [-0.05 - i * 0.035, -0.23, 0.021] }),
-    ),
+    // 自分の 絵馬は 絵を 付けず、書いた 文を のせる（JinjaScene の MyEma）
+    ...(plain
+      ? []
+      : [
+          bud(0.06, -0.23, 0.02, 0.06, 0.05, 0.006, color),
+          ...[0, 1, 2].map((i) =>
+            box(0.012, 0.11, 0.004, "#5a4636", { pos: [-0.05 - i * 0.035, -0.23, 0.021] }),
+          ),
+        ]),
   ]);
 }
 /** 絵馬を かける 所。原点は まん中の 地面。+z を 向く。 */
@@ -220,9 +225,9 @@ export const furuiBoxGeo = (() => {
 /** 休む 所（赤い 布の いす・大きい 傘・台）。原点は いすの まん中の 地面。+z を 向く。 */
 export const yasumiGeo = (() => {
   const p: Parts = [
-    block(3.4, 0.38, 0.72, WOOD),
-    box(3.46, 0.05, 0.78, "#c8392f", { pos: [0, 0.4, 0] }),
-    box(3.46, 0.2, 0.02, "#c8392f", { pos: [0, 0.31, 0.39] }),
+    block(3.4, 0.2, 0.62, WOOD),
+    box(3.46, 0.05, 0.68, "#c8392f", { pos: [0, 0.22, 0] }),
+    box(3.46, 0.1, 0.02, "#c8392f", { pos: [0, 0.18, 0.34] }),
     post(1.35, 1.5, -0.75, 0.05, 3.0, DARK, 8),
     paint(new THREE.ConeGeometry(1.7, 0.6, 18), "#d9483b").translate(1.35, 3.0, -0.75),
     paint(new THREE.CylinderGeometry(1.0, 1.02, 0.03, 18), "#fff6ea").translate(1.35, 2.93, -0.75),

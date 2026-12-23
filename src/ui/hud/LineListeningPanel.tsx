@@ -551,7 +551,7 @@ function LinesRun({
                       <button
                         key={s.rate}
                         type="button"
-                        className={`rounded-full border-2 px-2 py-0.5 text-[11px] font-extrabold whitespace-nowrap text-white ${rate === s.rate ? "border-[#18825a] bg-[#1f9b6c]" : "border-[#48362c] bg-[#6e5648] opacity-75"}`}
+                        className={`rounded-full border-2 px-2 pt-1 pb-0.5 text-[11px] font-extrabold whitespace-nowrap text-white ${rate === s.rate ? "border-[#18825a] bg-[#1f9b6c]" : "border-[#48362c] bg-[#6e5648] opacity-75"}`}
                         aria-pressed={rate === s.rate}
                         onClick={() => setRate(s.rate)}
                       >

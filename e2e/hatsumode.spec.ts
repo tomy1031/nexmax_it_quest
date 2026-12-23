@@ -29,7 +29,7 @@ test("はじめての 初詣を 最初から 最後まで 通す（書いて 答
   if (only) return;
   expect(r.panels).toEqual([
     "listening-lines:hatsumode-hoso",
-    "kurashi:ema-negai",
+    "kurashi:hatsumode-ema",
     "talk:hatsumode-hanashi",
     "certificate",
   ]);
@@ -42,8 +42,8 @@ test("はじめての 初詣を 最初から 最後まで 通す（書いて 答
   ]);
   expect([...new Set(r.waits)]).toEqual([
     "emote:bow",
-    "click:retsu-migi",
     "click:furui-hako",
+    "click:retsu-migi",
     "emote:clap",
     "click:kuji-bako",
     "click:hiki-6",

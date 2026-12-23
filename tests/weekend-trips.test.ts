@@ -230,7 +230,7 @@ describe("行事に 出るか 出ないかは、自分で 決める", () => {
   };
   it("盆踊り・お参り・おみくじの 紙は、どれを えらんでも まちがいに しない", () => {
     for (const [id, prompt] of [
-      ["matsuri", "どれを 着ますか。"],
+      ["matsuri", "どれを 借りますか。"],
       ["matsuri", "どう しますか。"],
       ["hatsumode", "どう しますか。"],
       ["hatsumode", "おみくじの 紙を どう しますか。"],
@@ -252,7 +252,7 @@ describe("行事に 出るか 出ないかは、自分で 決める", () => {
     const waits = stage("bonenkai")
       .sections.flatMap((s) => s.beats)
       .filter((b) => b.t === "wait" && b.event!.startsWith("click:bingo-"));
-    expect(waits).toHaveLength(4);
+    expect(waits).toHaveLength(5);
     const table = readFileSync("src/stages/life/BonenkaiTable.tsx", "utf8");
     for (const w of waits) {
       const n = Number(w.event!.split("-")[1]);

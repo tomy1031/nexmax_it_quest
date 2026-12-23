@@ -28,7 +28,7 @@ test("夏祭りを 最初から 最後まで 通す（書いて 答える）", a
   expect(r.panels).toEqual([
     "listening-lines:matsuri-sasoi",
     "kurashi:matsuri-yotei",
-    "kurashi:hanabi-kyori",
+    "kurashi:matsuri-hanabi",
     "talk:matsuri-hanashi",
     "certificate",
   ]);

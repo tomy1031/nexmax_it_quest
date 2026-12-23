@@ -40,6 +40,7 @@ test("会社の 忘年会を 最初から 最後まで 通す（書いて 答え
     "click:gu-3",
     "click:bingo-7",
     "click:bingo-17",
+    "click:bingo-47",
     "click:bingo-60",
     "click:bingo-70",
     "emote:clap",

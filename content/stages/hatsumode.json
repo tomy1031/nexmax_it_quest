@@ -127,12 +127,17 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "新しい 年に、はじめて 行く ことです。"
+          "text": "はい。みんな、初詣に 来ました。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "初詣？ 何ですか。"
         },
         {
           "t": "say",
           "who": "hendy",
-          "text": "「初詣」と 言います。"
+          "text": "新しい 年に、はじめて 神社へ 行く ことです。"
         },
         {
           "t": "tip",
@@ -186,59 +191,6 @@
       "words": ["retsu", "narabu", "migigawa", "hidarigawa", "omamori"],
       "beats": [
         {
-          "t": "focus",
-          "target": "retsu"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "お参りの 列は、どちらですか。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "listen",
-          "text": "放送を 思い出しましょう。"
-        },
-        {
-          "t": "objective",
-          "text": "お参りの 列に 並ぼう",
-          "arrow": false,
-          "ladder": {
-            "words": ["migigawa", "hidarigawa"],
-            "look": {
-              "target": "retsu",
-              "text": "人の 向きを 見ましょう。どちらへ 歩いて いますか。"
-            },
-            "near": "放送で「道の 右がわ」と 言いました。",
-            "nearOnRequest": true
-          }
-        },
-        {
-          "t": "wait",
-          "event": "click:retsu-migi",
-          "else": {
-            "click:retsu-hidari": [
-              {
-                "t": "verdict",
-                "ok": false,
-                "text": "不正解。左がわは、帰る 人が 歩きます。ぶつかります。"
-              }
-            ]
-          }
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "verdict",
-          "ok": true,
-          "text": "正解！ お参りの 列は 右がわです。"
-        },
-        {
-          "t": "unfocus"
-        },
-        {
           "t": "say",
           "who": "hendy",
           "text": "去年の お守りを 持って きました。"
@@ -247,6 +199,10 @@
           "t": "say",
           "who": "hendy",
           "text": "どこに 入れますか。放送を 聞きましたか。"
+        },
+        {
+          "t": "focus",
+          "target": "hako"
         },
         {
           "t": "objective",
@@ -291,6 +247,56 @@
           "t": "say",
           "who": "hendy",
           "text": "ありがとう！ よく 聞いて いましたね。"
+        },
+        {
+          "t": "focus",
+          "target": "retsu"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "次は お参りです。列は、どちらですか。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "放送を 思い出しましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "お参りの 列に 並ぼう",
+          "arrow": false,
+          "ladder": {
+            "words": ["migigawa", "hidarigawa"],
+            "look": {
+              "target": "retsu",
+              "text": "人の 向きを 見ましょう。どちらへ 歩いて いますか。"
+            },
+            "near": "放送で「道の 右がわ」と 言いました。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:retsu-migi",
+          "else": {
+            "click:retsu-hidari": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。左がわは、帰る 人が 歩きます。ぶつかります。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ お参りの 列は 右がわです。"
         },
         {
           "t": "unfocus"
@@ -344,6 +350,14 @@
                 },
                 {
                   "t": "pause",
+                  "ms": 700
+                },
+                {
+                  "t": "fx",
+                  "id": "suzu"
+                },
+                {
+                  "t": "pause",
                   "ms": 1200
                 },
                 {
@@ -376,12 +390,30 @@
                   "text": "おわりに、もう 1回 おじぎを します。"
                 },
                 {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "はじめに、お金を 箱に 入れます。"
+                },
+                {
                   "t": "fx",
                   "id": "coin"
                 },
                 {
+                  "t": "pause",
+                  "ms": 700
+                },
+                {
+                  "t": "fx",
+                  "id": "suzu"
+                },
+                {
+                  "t": "pause",
+                  "ms": 900
+                },
+                {
                   "t": "objective",
-                  "text": "おじぎを 2回 しよう（1つ 押すと 2回）",
+                  "text": "おじぎを 2回 しよう（ボタンは 1回 押す）",
                   "arrow": false,
                   "ladder": {
                     "words": ["ojigi"],
@@ -522,7 +554,7 @@
         },
         {
           "t": "say",
-          "who": "people",
+          "who": "clerk",
           "text": "二十七番ですね。"
         },
         {
@@ -685,6 +717,10 @@
           "prompt": "仕事で 分からない とき、どう しますか。",
           "options": [
             {
+              "text": "早く 先輩に 聞く",
+              "correct": true
+            },
+            {
               "text": "1日 1人で 考える",
               "then": [
                 {
@@ -693,10 +729,6 @@
                   "text": "不正解。紙には「早く 相談すると よい」と あります。"
                 }
               ]
-            },
-            {
-              "text": "早く 先輩に 聞く",
-              "correct": true
             },
             {
               "text": "だまって 帰る",
@@ -817,7 +849,7 @@
         },
         {
           "t": "choice",
-          "prompt": "絵馬は、みんなが 見ます。書かない 物は？",
+          "prompt": "絵馬は、みんなが 見ます。書かない ほうが いい ことは？",
           "options": [
             {
               "text": "自分の 目標",
@@ -830,10 +862,6 @@
               ]
             },
             {
-              "text": "自分の 電話番号",
-              "correct": true
-            },
-            {
               "text": "家族への お願い",
               "then": [
                 {
@@ -842,6 +870,10 @@
                   "text": "不正解。家族の ことは 書いても いいです。"
                 }
               ]
+            },
+            {
+              "text": "自分の 電話番号",
+              "correct": true
             }
           ]
         },
@@ -853,7 +885,7 @@
         {
           "t": "panel",
           "id": "kurashi",
-          "mode": "ema-negai"
+          "mode": "hatsumode-ema"
         },
         {
           "t": "objective",
@@ -881,8 +913,12 @@
           "id": "ema"
         },
         {
+          "t": "focus",
+          "target": "my-ema"
+        },
+        {
           "t": "pause",
-          "ms": 900
+          "ms": 1800
         },
         {
           "t": "say",
@@ -996,7 +1032,7 @@
           "t": "memo-add",
           "id": "hatsumode-mokuhyo",
           "title": "初詣の メモ",
-          "text": "1月に はじめて 会う 人に「あけまして おめでとう ございます」。お参りは、しても しなくても いい。おみくじは「早く 相談すると よい」。絵馬に 電話番号は 書かない。"
+          "text": "1月に 会ったら、はじめに「あけまして おめでとう ございます」と 言う。お参りは、しても しなくても いい。おみくじは「早く 相談すると よい」。絵馬に 電話番号は 書かない。"
         },
         {
           "t": "unfocus"

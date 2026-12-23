@@ -194,7 +194,13 @@ export function yoyoGeo(color: string, ring: "up" | "down" | "under"): THREE.Buf
 }
 /** つる 道具（紙の ひもと、先の 金の 輪）。 */
 export const hookGeo = merge([
-  box(0.014, 0.3, 0.014, "#fffdf6", { pos: [0, 0.15, 0], rot: [0, 0.4, 0] }),
+  // ねじった 紙の ひも
+  ...Array.from({ length: 16 }, (_, i) =>
+    box(0.013, 0.021, 0.005, i % 2 ? "#fffdf6" : "#e9e2d2", {
+      pos: [Math.sin(i * 0.5) * 0.004, 0.012 + i * 0.019, 0],
+      rot: [0, i * 0.75, 0.12],
+    }),
+  ),
   paint(new THREE.TorusGeometry(0.022, 0.005, 6, 14, Math.PI * 1.4), "#c9a24a").translate(
     0,
     -0.012,

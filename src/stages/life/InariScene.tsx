@@ -362,6 +362,7 @@ export function Board({
   en,
   vertical = false,
   post = false,
+  pad = 0.08,
 }: {
   position: V3;
   rotationY?: number;
@@ -372,18 +373,20 @@ export function Board({
   en?: string;
   vertical?: boolean;
   post?: boolean;
+  /** ふちの 太さ（左右・上下の 合計）。 */
+  pad?: number;
 }) {
   const frame = useMemo(
     () =>
       merge([
-        box(size[0] + 0.08, size[1] + 0.08, 0.06, vertical ? "#c9a24a" : "#6b5a4c", {
-          pos: [0, 0, -0.035],
+        box(size[0] + pad, size[1] + pad, Math.min(0.06, pad), vertical ? "#c9a24a" : "#6b5a4c", {
+          pos: [0, 0, -Math.min(0.06, pad) / 2 - 0.005],
         }),
         ...(post
           ? [box(0.07, position[1], 0.07, "#6b5a4c", { pos: [0, -position[1] / 2, -0.06] })]
           : []),
       ]),
-    [size, vertical, post, position],
+    [size, vertical, post, position, pad],
   );
   const dark = bg !== "#ffffff" && !bg.startsWith("#ff") && !bg.startsWith("#fb");
   return (

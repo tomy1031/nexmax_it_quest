@@ -329,6 +329,7 @@ type BeatShape =
   | {
       t: "choice";
       prompt: string;
+      noWords?: true;
       options: { text: string; correct?: boolean; then?: BeatShape[] }[];
     }
   | { t: "panel"; id: PanelId; mode?: string; ifVar?: string }
@@ -350,7 +351,7 @@ type BeatShape =
   | { t: "verdict"; ok: boolean; text: string }
   | { t: "todo-add"; id: string; text: string }
   | { t: "todo-done"; id: string }
-  | { t: "memo-add"; id: string; title: string; text: string }
+  | { t: "memo-add"; id: string; title: string; text: string; own?: string[] }
   | {
       t: "wear";
       outfit: WearKind;
@@ -419,6 +420,8 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
     z.object({
       t: z.literal("choice"),
       prompt: learnerText,
+      /** 下の「ことば」の 札を 出さない（札が 答え そのものに なる 問い）。 */
+      noWords: z.literal(true).optional(),
       options: z
         .array(
           z.object({
@@ -465,7 +468,17 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
     /** やることリストの「できた」（横線を引く）。 */
     z.object({ t: z.literal("todo-done"), id: z.string() }),
     /** メモに足す（自動で書くメモ。tomy さん 2026-11-23「メモは自分でするのではなく、参考としていつでもみれるように自動生成させて」）。 */
-    z.object({ t: z.literal("memo-add"), id: z.string(), title: learnerText, text: learnerText }),
+    z.object({
+      t: z.literal("memo-add"),
+      id: z.string(),
+      title: learnerText,
+      text: learnerText,
+      /** 学生が 自分で 書いた 文を うしろに 足す（「<作業>:<手順>」）。1つも 書いて いなければ メモを 出さない。 */
+      own: z
+        .array(z.string().regex(/^[a-z0-9-]+:[a-z0-9-]+$/))
+        .min(1)
+        .optional(),
+    }),
     /**
      * ステージの 間だけ 服を 着せる（朝は 寝巻きで 起きる）。保存した アバターは 変えない。
      * office = ふだんの 仕事の 日、own = 休みの 日（src/content/wear-kinds.ts）。

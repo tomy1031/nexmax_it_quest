@@ -70,6 +70,8 @@ export const BONENKAI_SHOTS: Record<string, Shot> = {
     look: [CARD_POS[0] - 0.04, TOP_Y + 0.165, CARD_POS[2]],
     fov: 46,
   },
+  // あいさつ: 立って いる 自分と、こちらを 見る みんなを 横から
+  speech: { pos: [-0.35, 1.75, 3.35], look: [-0.75, 0.62, -0.3], fov: 56 },
   minna: { pos: [0.95, 1.75, 1.75], look: [TX - 0.15, 0.95, -0.9], fov: 54 },
 };
 
@@ -83,14 +85,14 @@ function potGeo(): THREE.BufferGeometry {
       0.165,
       0,
     ),
-    paint(new THREE.CylinderGeometry(POT_R * 0.95, POT_R * 0.72, 0.125, 26), "#8d6a52").translate(
+    paint(new THREE.CylinderGeometry(POT_R * 0.95, POT_R * 0.72, 0.11, 26), "#8d6a52").translate(
       0,
-      0.158,
+      0.15,
       0,
     ),
     ring(POT_R, 0.012, "#5d4335", { pos: [0, 0.23, 0], rot: [Math.PI / 2, 0, 0] }, 30),
     // だし
-    paint(new THREE.CylinderGeometry(POT_R * 0.95, POT_R * 0.95, 0.01, 26), "#e9c98a").translate(
+    paint(new THREE.CylinderGeometry(POT_R * 0.95, POT_R * 0.95, 0.01, 26), "#f6d683").translate(
       0,
       0.212,
       0,
@@ -173,7 +175,10 @@ export function BonenkaiTable() {
   const [pot, setPot] = useState(() => usePlay.getState().sectionId !== "s02-nabe");
   const [gu, setGu] = useState<readonly string[]>([]);
   const [boil, setBoil] = useState(false);
-  const [shime, setShime] = useState<"" | "zosui" | "udon">("");
+  const [shime, setShime] = useState<"" | "zosui" | "udon">(() =>
+    // しめの あとの 場面から 始めた ときは、雑炊に なって いる
+    usePlay.getState().sectionId === "s02-nabe" ? "" : "zosui",
+  );
   const [card, setCard] = useState(false);
   const [holes, setHoles] = useState<readonly number[]>([0]);
   const [present, setPresent] = useState(false);
@@ -305,7 +310,7 @@ export function BonenkaiTable() {
           <Interactable
             key={id}
             id={id}
-            marker={[at[0] - 0.02, at[1] + 0.3, at[2]]}
+            marker={[at[0] - 0.02, at[1] + 0.16, at[2]]}
             disabled={!pickGu || gu.includes(id)}
           >
             {!gu.includes(id) && (
@@ -316,7 +321,8 @@ export function BonenkaiTable() {
                   <Board
                     position={[0, 0, 0]}
                     rotationY={Math.PI / 2}
-                    size={[0.4, 0.085]}
+                    size={[0.33, 0.07]}
+                    pad={0.018}
                     text={t(key)}
                     bg="#ffffff"
                     fg="#2a2523"
@@ -333,7 +339,7 @@ export function BonenkaiTable() {
           <Interactable
             key={id}
             id={id}
-            marker={[at[0], at[1] + 0.22, at[2]]}
+            marker={[at[0] - 0.05, at[1] + 0.14, at[2]]}
             disabled={!pickHashi}
           >
             <mesh geometry={geo.hashi[i]!} material={FLAT} position={at} />
@@ -342,7 +348,8 @@ export function BonenkaiTable() {
               <Board
                 position={[0, 0, 0]}
                 rotationY={Math.PI / 2}
-                size={[0.24, 0.08]}
+                size={[0.2, 0.066]}
+                pad={0.018}
                 text={t(key)}
                 bg="#ffffff"
                 fg="#2a2523"

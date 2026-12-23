@@ -2,10 +2,13 @@ import charactersJson from "@content/characters.json";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type * as THREE from "three";
+import { CanvasPanel } from "@/factory/CanvasPanel";
 import { JpProp } from "@/factory/jp-props";
 import { FLAT } from "@/factory/kit";
 import { Prop, SkyDome } from "@/factory/props";
+import { drawRuby, measureRuby } from "@/factory/text-canvas";
 import { playSfx } from "@/lib/audio";
+import { useMarine } from "@/lib/marine";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { onFx } from "@/stages/events";
@@ -93,6 +96,8 @@ const FURUI: V3 = [-5.4, 0, 0.4];
 const MUSUBI: V3 = [5.9, 0, -7.4];
 const EMA: V3 = [-5.9, 0, -6.6];
 const YASUMI: V3 = [-6.2, 0, 7.0];
+/** 休む 所の 台で、すわる 所（ひざから 下が 台の 前に 出る）。 */
+const SIT_Z = 0.17;
 const HOSO: V3 = [3.1, 0, 5.2];
 const HALL_Z = -19.6;
 const SAISEN_Z = -11.4;
@@ -128,8 +133,8 @@ function friendSpots(section: string): { p: V3; yaw: number; sit?: boolean }[] {
     ];
   if (section === "s06-zenzai")
     return [
-      { p: [YASUMI[0] + 0.95, 0, YASUMI[2]], yaw: -0.35, sit: true },
-      { p: [YASUMI[0] - 1.05, 0, YASUMI[2]], yaw: 0.35, sit: true },
+      { p: [YASUMI[0] + 0.95, 0, YASUMI[2] + SIT_Z], yaw: -0.35, sit: true },
+      { p: [YASUMI[0] - 1.05, 0, YASUMI[2] + SIT_Z], yaw: 0.35, sit: true },
     ];
   return [
     { p: [1.05, 0, 9.3], yaw: -0.35 },
@@ -145,7 +150,7 @@ export function JinjaScene() {
       omairi: { pos: [1.15, 0, -9.9], yaw: Math.PI },
       kuji: { pos: [4.7, 0, -2.0], yaw: Math.PI / 2 },
       ema: { pos: [-5.3, 0, -4.9], yaw: Math.PI },
-      seki: { pos: [YASUMI[0] - 0.05, 0, YASUMI[2]], yaw: 0 },
+      seki: { pos: [YASUMI[0] - 0.05, 0, YASUMI[2] + SIT_Z], yaw: 0 },
       "seki-tatsu": { pos: [YASUMI[0] + 0.2, 0, YASUMI[2] + 1.2], yaw: 0.4 },
       // ヒントで 見る 所（答えは 指さない）
       retsu: { pos: [0, 1.0, 1.2], yaw: 0 },
@@ -179,6 +184,8 @@ export function JinjaScene() {
       hendy: { pos: [0.15, 1.25, 11.0], look: [0.95, 0.95, 9.3], fov: 46 },
       hoso: { pos: [2.5, 1.9, 9.6], look: [HOSO[0] + 0.05, 1.75, HOSO[2]], fov: 54 },
       retsu: { pos: [0, 3.1, 6.6], look: [0, 0.75, -2.5], fov: 54 },
+      // 左の 箱（古い お守り）と、右の 建物が 両方 見える
+      hako: { pos: [0.3, 3.3, 7.3], look: [0.4, 0.55, -0.6], fov: 72 },
       mae: { pos: [1.75, 2.15, -5.6], look: [0.15, 1.35, -12.6], fov: 58 },
       kuji: { pos: [3.7, 1.95, -0.9], look: [DRAWERS[0], 1.15, -1.95], fov: 52 },
       hikidashi: {
@@ -197,6 +204,7 @@ export function JinjaScene() {
       },
       musubu: { pos: [4.8, 1.7, -4.4], look: [MUSUBI[0], 1.1, MUSUBI[2]], fov: 50 },
       ema: { pos: [-5.2, 1.6, -3.7], look: [EMA[0], 1.2, EMA[2]], fov: 50 },
+      "my-ema": { pos: [EMA[0] + 0.1, 0.98, EMA[2] + 1.3], look: [EMA[0], 0.8, EMA[2]], fov: 46 },
       yasumi: { pos: [-4.6, 1.8, 10.3], look: [YASUMI[0], 0.95, YASUMI[2]], fov: 50 },
       "hendy-seki": {
         pos: [YASUMI[0] + 0.2, 1.15, YASUMI[2] + 1.95],
@@ -220,6 +228,8 @@ export function JinjaScene() {
   const [paper, setPaper] = useState(false);
   const [tied, setTied] = useState(false);
   const [ema, setEma] = useState(() => usePlay.getState().sectionId === "s06-zenzai");
+  /** 学生が 絵馬に 書いた 文（端末に のこって いる 物）。 */
+  const wish = useMarine((s) => s.texts["hatsumode-ema:negai"] ?? "");
   const [zenzai, setZenzai] = useState(false);
   const [old, setOld] = useState(false);
 
@@ -267,6 +277,7 @@ export function JinjaScene() {
       musubi: musubiGeo(low),
       emakake: emakakeGeo(),
       ema: emaGeo("#3f86c8"),
+      emaPlain: emaGeo("#3f86c8", true),
     }),
     [low],
   );
@@ -531,14 +542,7 @@ export function JinjaScene() {
         <mesh geometry={geo.emakake} material={FLAT} position={EMA} />
         <HitBox position={[EMA[0], 1.1, EMA[2]]} size={[2.7, 1.4, 0.2]} />
       </Interactable>
-      {ema && (
-        <mesh
-          geometry={geo.ema}
-          material={FLAT}
-          position={[EMA[0], 0.96, EMA[2] + 0.09]}
-          raycast={() => null}
-        />
-      )}
+      {ema && <MyEma plank={wish ? geo.emaPlain : geo.ema} text={wish} />}
       <Board
         position={[EMA[0] + 2.1, 1.35, EMA[2] + 0.2]}
         rotationY={0.1}
@@ -567,7 +571,7 @@ export function JinjaScene() {
             key={dx}
             geometry={zenzaiGeo}
             material={FLAT}
-            position={[YASUMI[0] + dx, 0.425, YASUMI[2] + 0.16]}
+            position={[YASUMI[0] + dx, 0.247, YASUMI[2] + 0.16]}
             scale={1.25}
             raycast={() => null}
           />
@@ -615,6 +619,23 @@ export function JinjaScene() {
             look: winter(15, "#b88a4a"),
             holding: null,
           },
+          ...(low
+            ? []
+            : (
+                [
+                  [-1.35, 6.6, -0.9, 0.2, 21, "#a86a8f"],
+                  [0.95, 6.9, 1.2, 1.4, 24, "#5f8f8a"],
+                  [-2.9, 7.2, -3.0, 0.4, 27, "#c98f4f"],
+                  [3.0, 6.4, 2.6, 1.0, 30, "#7a86c0"],
+                ] as const
+              ).map(([x, z, x2, z2, n, coat], i) => ({
+                from: [x, z] as [number, number],
+                to: [x2, z2] as [number, number],
+                speed: 0.42 + i * 0.05,
+                at: 0.2 * i,
+                look: winter(n, coat),
+                holding: null,
+              }))),
           {
             from: [-3.4, -3.2],
             to: [-3.4, 2.2],
@@ -628,6 +649,67 @@ export function JinjaScene() {
       <Ready />
     </>
   );
+}
+
+/** 自分の 絵馬。書いた 文が そのまま のる。 */
+const EMA_K = 2;
+const EMA_W = 0.31 * EMA_K;
+const EMA_H = 0.185 * EMA_K;
+function MyEma({ plank, text }: { plank: THREE.BufferGeometry; text: string }) {
+  return (
+    <group position={[EMA[0], 1.2, EMA[2] + 0.12]}>
+      <mesh geometry={plank} material={FLAT} scale={EMA_K} raycast={() => null} />
+      {text && (
+        <CanvasPanel
+          width={EMA_W}
+          height={EMA_H}
+          ppm={900}
+          position={[0, -0.24 * EMA_K, 0.021 * EMA_K]}
+          fontText={text}
+          deps={[text]}
+          draw={(ctx, w, h) => {
+            ctx.fillStyle = "#f0d3a4";
+            ctx.fillRect(0, 0, w, h);
+            const o = { color: "#3a2a20", rubyColor: "#0a6bd6" };
+            // 入る 大きさまで 小さく して、何行かに 分ける
+            let size = h * 0.24;
+            let lines = wrapRuby(ctx, text, w * 0.92, { ...o, size });
+            while (lines.length * size * 1.75 > h * 0.96 && size > h * 0.09) {
+              size *= 0.9;
+              lines = wrapRuby(ctx, text, w * 0.92, { ...o, size });
+            }
+            const step = size * 1.75;
+            const top = (h - step * lines.length) / 2;
+            lines.forEach((l, i) =>
+              drawRuby(ctx, l, w / 2, top + step * (i + 0.8), { ...o, size, align: "center" }),
+            );
+          }}
+        />
+      )}
+    </group>
+  );
+}
+/** 空白の 所（無ければ 字の 間）で 行を 分ける。 */
+function wrapRuby(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  max: number,
+  o: Parameters<typeof measureRuby>[2],
+): string[] {
+  const out: string[] = [];
+  let now = "";
+  const words = text
+    .split(/[ \u3000]+/)
+    .flatMap((w) => (measureRuby(ctx, w, o) > max ? [...w] : [w]));
+  for (const w of words) {
+    const next = now ? `${now}${w.length === 1 ? "" : " "}${w}` : w;
+    if (now && measureRuby(ctx, next, o) > max) {
+      out.push(now);
+      now = w;
+    } else now = next;
+  }
+  if (now) out.push(now);
+  return out;
 }
 
 /** おみくじの 箱（ふると ゆれて、番号の 棒が 出る）。 */

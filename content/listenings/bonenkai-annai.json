@@ -112,14 +112,14 @@
         "picture": {
           "options": [
             {
+              "id": "kyou",
+              "label": "今日",
+              "icons": ["👇", "📅", "🍲"]
+            },
+            {
               "id": "kin",
               "label": "来週の 金曜日",
               "icons": ["📅", "🍲"]
-            },
-            {
-              "id": "kyou",
-              "label": "今日",
-              "icons": ["⬇️", "🍲"]
             },
             {
               "id": "nichi",
@@ -156,11 +156,6 @@
         "picture": {
           "options": [
             {
-              "id": "yon",
-              "label": "1人 4,000円",
-              "icons": ["🧑", "💴"]
-            },
-            {
               "id": "minna",
               "label": "みんなで 4,000円",
               "icons": ["👥", "💴"]
@@ -169,6 +164,11 @@
               "id": "nashi",
               "label": "0円",
               "icons": ["🚫", "💴"]
+            },
+            {
+              "id": "yon",
+              "label": "1人 4,000円",
+              "icons": ["🧑", "💴"]
             }
           ],
           "answer": "yon"
@@ -177,11 +177,11 @@
           "question": "3人が 払うと、全部で いくらですか。",
           "options": [
             {
-              "text": "12,000円",
-              "correct": true
+              "text": "4,000円"
             },
             {
-              "text": "4,000円"
+              "text": "12,000円",
+              "correct": true
             },
             {
               "text": "7,000円"
@@ -195,14 +195,14 @@
         "picture": {
           "options": [
             {
-              "id": "oshieru",
-              "label": "食べられない 物を 言う",
-              "icons": ["🍖", "🙅", "💬"]
-            },
-            {
               "id": "tsukuru",
               "label": "料理を 作る",
               "icons": ["🍳", "👨‍🍳"]
+            },
+            {
+              "id": "oshieru",
+              "label": "食べられない 物を 言う",
+              "icons": ["🍖", "🙅", "💬"]
             },
             {
               "id": "motte",
@@ -239,14 +239,14 @@
         "picture": {
           "options": [
             {
-              "id": "yokatta",
-              "label": "よかった こと",
-              "icons": ["😊", "💬"]
-            },
-            {
               "id": "komatta",
               "label": "こまった こと",
               "icons": ["😢", "💬"]
+            },
+            {
+              "id": "yokatta",
+              "label": "よかった こと",
+              "icons": ["😊", "💬"]
             },
             {
               "id": "tenki",
@@ -261,11 +261,6 @@
         "picture": {
           "options": [
             {
-              "id": "sui",
-              "label": "水曜日までに 言う",
-              "icons": ["🙅", "💬", "📅"]
-            },
-            {
               "id": "tojitsu",
               "label": "店で 言う",
               "icons": ["🏮", "💬"]
@@ -274,6 +269,11 @@
               "id": "iwanai",
               "label": "何も 言わない",
               "icons": ["🤐"]
+            },
+            {
+              "id": "sui",
+              "label": "水曜日までに 言う",
+              "icons": ["🙅", "💬", "📅"]
             }
           ],
           "answer": "sui"

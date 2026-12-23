@@ -70,7 +70,7 @@ const KINDS = {
   outfit: {
     cell: BODY,
     yaw: -0.3,
-    ids: "suit casual kigurumi pajama aloha santa",
+    ids: "suit casual kigurumi pajama aloha santa yukata",
     look: (id) => ({
       outfit: id,
       ...(id === "aloha" ? { coat: "#2f6fb5", shoeType: "sandal", shoes: "#5b4a3f" } : {}),

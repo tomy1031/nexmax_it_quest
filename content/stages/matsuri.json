@@ -168,43 +168,39 @@
           "t": "memo-add",
           "id": "matsuri-yotei",
           "title": "土曜日の 夏祭り",
-          "text": "夕方 5時に 駅の 改札。屋台は 現金だけ。浴衣は 会社で 借りる ことが できる。花火は 夜 7時半から。雨が 降ったら、花火は ない。"
+          "text": "夕方 5時に 駅の 改札。屋台は 現金だけの 店が 多い。浴衣は 会社で 借りる ことが できる。花火は 夜 7時半から。雨が 降ったら、花火は ない。"
         },
         {
           "t": "say",
           "who": "hendy",
-          "text": "土曜日に 会いましょう！"
+          "text": "浴衣も 見ましょう。3つ あります。"
         },
         {
-          "t": "unfocus"
-        }
-      ]
-    },
-    {
-      "id": "s02-yatai",
-      "chapter": 2,
-      "title": "屋台で 買う",
-      "scene": "matsuri-hiroba",
-      "spawn": "start",
-      "words": ["yatai", "nedan", "takoyaki", "kakigori", "tomaru"],
-      "beats": [
+          "t": "say",
+          "who": "hendy",
+          "text": "これは 紺色です。着て みて ください。"
+        },
         {
           "t": "wear",
           "outfit": "yukata",
           "color": "kon"
         },
         {
+          "t": "face",
+          "expr": "surprised",
+          "show": true
+        },
+        {
           "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "土曜日の 夕方です。会社で 浴衣を 借ります。"
+          "who": "me",
+          "text": "わあ！ はじめて 着ました！"
         },
         {
           "t": "choice",
-          "prompt": "どれを 着ますか。",
+          "prompt": "どれを 借りますか。",
           "options": [
             {
-              "text": "こん色の 浴衣",
+              "text": "紺色の 浴衣",
               "correct": true,
               "then": [
                 {
@@ -226,7 +222,7 @@
               ]
             },
             {
-              "text": "むらさきの 浴衣",
+              "text": "紫の 浴衣",
               "correct": true,
               "then": [
                 {
@@ -237,7 +233,7 @@
               ]
             },
             {
-              "text": "いつもの 服",
+              "text": "借りないで、いつもの 服",
               "correct": true,
               "then": [
                 {
@@ -251,6 +247,35 @@
         {
           "t": "tip",
           "id": "yukata-eri"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "土曜日に 会いましょう！"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s02-yatai",
+      "chapter": 2,
+      "title": "屋台で 買う",
+      "scene": "matsuri-hiroba",
+      "spawn": "start",
+      "words": ["yatai", "nedan", "takoyaki", "kakigori", "tomaru"],
+      "beats": [
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "土曜日の 夕方 5時です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "駅で 会えましたね。川へ 行きましょう。"
         },
         {
           "t": "focus",
@@ -302,7 +327,7 @@
           "ladder": {
             "words": ["nedan"],
             "look": {
-              "target": "yatai",
+              "target": "start",
               "text": "店の 前の 札の 数字を 見ましょう。"
             },
             "near": "1,000円から 600円を 引くと、いくらですか。",
@@ -362,7 +387,7 @@
         },
         {
           "t": "say",
-          "who": "people",
+          "who": "waiter",
           "text": "はい、1,000円です。ありがとう！"
         },
         {
@@ -419,7 +444,7 @@
         },
         {
           "t": "say",
-          "who": "people",
+          "who": "waiter",
           "text": "紙の ひもで、ゴムの 輪を つって ください。"
         },
         {
@@ -440,7 +465,7 @@
           "ladder": {
             "words": ["wagomu", "nureru"],
             "look": {
-              "target": "wagomu",
+              "target": "yoyo",
               "text": "ゴムの 輪が どこに あるか、見ましょう。"
             },
             "near": "ゴムの 輪が、水の 上に ある ヨーヨーです。",
@@ -554,13 +579,13 @@
               ]
             },
             {
-              "text": "はしで 見る",
+              "text": "横で 見る",
               "correct": true,
               "then": [
                 {
                   "t": "say",
                   "who": "me",
-                  "text": "はしで 見て います。"
+                  "text": "横で 見て います。"
                 },
                 {
                   "t": "say",
@@ -580,11 +605,11 @@
           "t": "say",
           "who": "nexmax",
           "pose": "listen",
-          "text": "みんなは、どちらへ 進んで いますか。"
+          "text": "近くの 人は、どちらへ 進んで いますか。"
         },
         {
           "t": "objective",
-          "text": "みんなと 同じ 方の 矢印を 押そう",
+          "text": "近くの 人と 同じ 方の 矢印を 押そう",
           "arrow": false,
           "ladder": {
             "words": ["wa"],
@@ -604,7 +629,7 @@
               {
                 "t": "verdict",
                 "ok": false,
-                "text": "不正解。みんなは 右へ 進んで います。ぶつかります。"
+                "text": "不正解。近くの 人は 右へ 進んで います。"
               }
             ]
           }
@@ -615,7 +640,7 @@
         {
           "t": "verdict",
           "ok": true,
-          "text": "正解！ みんなと 同じ 方へ 進みます。"
+          "text": "正解！ 近くの 人と 同じ 方へ 進みます。"
         },
         {
           "t": "say",
@@ -738,12 +763,17 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "いい 所に 気が つきましたね。"
+          "text": "よく 気が つきましたね。"
         },
         {
           "t": "say",
           "who": "hendy",
-          "text": "光は とても 速いです。音は おそいです。"
+          "text": "光は とても 速いです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "音は、光より おそいです。"
         },
         {
           "t": "say",
@@ -791,7 +821,7 @@
                 {
                   "t": "verdict",
                   "ok": false,
-                  "text": "不正解。もう 少し 早いです。もう 1回 数えましょう。"
+                  "text": "不正解。もっと 早く 音が 来ました。もう 1回 数えましょう。"
                 },
                 {
                   "t": "fx",
@@ -811,9 +841,15 @@
           "text": "正解！ 3秒ぐらいです。"
         },
         {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "音の 秒で、花火の 遠さが 分かります。"
+        },
+        {
           "t": "panel",
           "id": "kurashi",
-          "mode": "hanabi-kyori"
+          "mode": "matsuri-hanabi"
         },
         {
           "t": "tip",
@@ -909,7 +945,11 @@
           "prompt": "どう やって 帰りますか。",
           "options": [
             {
-              "text": "走って、はじめの 電車に 乗る",
+              "text": "ゆっくり 歩いて 帰る",
+              "correct": true
+            },
+            {
+              "text": "走って、早い 電車に 乗る",
               "then": [
                 {
                   "t": "verdict",
@@ -917,10 +957,6 @@
                   "text": "不正解。暗くて 人が 多い 所で 走ると、あぶないです。"
                 }
               ]
-            },
-            {
-              "text": "ゆっくり 歩いて 帰る",
-              "correct": true
             },
             {
               "text": "屋台の 前で 立って 待つ",

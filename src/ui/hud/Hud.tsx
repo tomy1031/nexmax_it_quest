@@ -548,7 +548,9 @@ function Choice() {
             </button>
           ))}
         </div>
-        <GlossChips className="-mt-1" texts={choice.options} ask={choice.prompt} />
+        {!choice.noWords && (
+          <GlossChips className="-mt-1" texts={choice.options} ask={choice.prompt} />
+        )}
       </div>
     </div>
   );

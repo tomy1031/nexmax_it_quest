@@ -168,6 +168,12 @@ const HENDY_SEAT = seat("b2");
 const ZASHIKI_STAGE = "nomikai-adv";
 /** 忘年会（docs/design/13_週ごとの並び.md §20）。席は 初級と 同じで、部長も はじめから いる。みんな お茶で、鍋を 食べる。 */
 const BONENKAI_STAGE = "bonenkai";
+/** 立って 話す 人（自分の 席の うしろ）の 方へ、いすの 上で 少し 向く。 */
+const toSpeaker = (s: Seat): number => {
+  const to = Math.atan2(AX + 0.75 - s.pos[0], MY_SEAT.pos[2] - s.pos[2]);
+  const turn = Math.atan2(Math.sin(to - s.yaw), Math.cos(to - s.yaw));
+  return s.yaw + THREE.MathUtils.clamp(turn, -0.95, 0.95);
+};
 /** 立つ ときの、いすの うしろへの 下がり（大阪締め）。 */
 const STAND_BACK = 0.62;
 /** 座敷の 床の 高さ（m）。 */
@@ -617,6 +623,8 @@ export function IzakayaScene() {
   const [hendyEmpty, setHendyEmpty] = useState(false);
   const [tablet, setTablet] = useState<"off" | "menu" | "on" | "done">("off");
   // もう 1人の 同僚（A2）。自分が すわった あとに 来る
+  // 忘年会の あいさつ: 立って 話す 自分の 方を みんなが 見る
+  const speech = usePlay((s) => bonenkai && s.focus === "speech");
   const [joined, setJoined] = useState(() => bonenkai || done.length > 0);
 
   useEffect(() => {
@@ -947,7 +955,13 @@ export function IzakayaScene() {
         url="shop/chair"
         at={[
           // 座敷（上級）には いすを 置かない（座布団は 店の 形の 中）
-          ...(zashiki ? [] : SEATS.map((s) => ({ p: s.pos, r: s.yaw }))),
+          // 大阪締めで 立つ 間は、むこうがわの いすを かたづける（背もたれが 顔に かさなる）
+          ...(zashiki
+            ? []
+            : SEATS.filter((s) => !(bonenkai && stand && s.id.startsWith("b"))).map((s) => ({
+                p: s.pos,
+                r: s.yaw,
+              }))),
           { p: [-4.05, 0, 2.6], r: Math.PI / 2 },
           { p: [-2.75, 0, 2.6], r: -Math.PI / 2 },
           { p: [3.9, 0, 0.3], r: 0 },
@@ -1052,7 +1066,7 @@ export function IzakayaScene() {
                   zashiki ? ZA_SIT_Y : 0,
                   p.seat.pos[2],
                 ]}
-                rotation={[0, p.seat.yaw, 0]}
+                rotation={[0, speech ? toSpeaker(p.seat) : p.seat.yaw, 0]}
               >
                 <Chibi
                   config={p.look}

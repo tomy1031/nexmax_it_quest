@@ -2,7 +2,7 @@
   "id": "bonenkai",
   "title": "12月：会社の 忘年会",
   "subtitle": "12月の 金曜日。1年の おわりに、みんなで 鍋を 食べます。",
-  "day": "12-18",
+  "day": "12-25",
   "chapters": [
     {
       "no": 1,
@@ -155,7 +155,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "ヘンディさんに 返事を 書きましょう。"
+          "text": "ヘンディさんに 参加の 返事を 書きましょう。"
         },
         {
           "t": "panel",
@@ -183,6 +183,13 @@
           "t": "panel",
           "id": "kurashi",
           "mode": "bonenkai-aisatsu"
+        },
+        {
+          "t": "memo-add",
+          "id": "bonenkai-bun",
+          "title": "忘年会の あいさつ",
+          "text": "自分で 書いた 文です。",
+          "own": ["bonenkai-aisatsu:yokatta", "bonenkai-aisatsu:mokuhyo"]
         },
         {
           "t": "unfocus"
@@ -495,7 +502,7 @@
         {
           "t": "say",
           "who": "boss",
-          "text": "今年は、いい 会社に なりました。"
+          "text": "今年は、みんなで いい 仕事が できました。"
         },
         {
           "t": "say",
@@ -514,13 +521,19 @@
           "text": "作った 文を 思い出して、話しましょう。"
         },
         {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "ありがとうを 言いたい 人も 考えましょう。"
+        },
+        {
           "t": "pose",
           "pose": "stand",
-          "anchor": "my-seat-stand"
+          "anchor": "my-seat"
         },
         {
           "t": "focus",
-          "target": "minna"
+          "target": "speech"
         },
         {
           "t": "panel",
@@ -993,6 +1006,204 @@
         {
           "t": "say",
           "who": "hendy",
+          "text": "次は…「四十七番」です！"
+        },
+        {
+          "t": "objective",
+          "text": "「四十七番」の 数字を 押そう",
+          "arrow": false,
+          "ladder": {
+            "words": ["suji"],
+            "look": {
+              "target": "seat-card",
+              "text": "漢字の 数字を、左から 読みましょう。"
+            },
+            "near": "「四十」の 後ろに「七」が あります。40と 7です。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:bingo-47",
+          "else": {
+            "click:bingo-7": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。7は「七」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-21": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。21は「二十一」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-42": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。42は「四十二」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-53": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。53は「五十三」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-73": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。73は「七十三」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-12": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。12は「十二」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-17": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。17は「十七」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-34": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。34は「三十四」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-68": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。68は「六十八」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-3": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。3は「三」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-28": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。28は「二十八」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-58": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。58は「五十八」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-61": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。61は「六十一」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-14": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。14は「十四」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-24": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。24は「二十四」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-39": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。39は「三十九」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-75": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。75は「七十五」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-9": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。9は「九」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-19": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。19は「十九」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-44": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。44は「四十四」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-49": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。49は「四十九」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-70": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。70は「七十」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-60": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。60は「六十」です。もう 1回 読みましょう。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "ana-47"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！「四十七番」は 47です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
           "text": "次は…「六十番」です！"
         },
         {
@@ -1441,7 +1652,7 @@
         {
           "t": "pose",
           "pose": "stand",
-          "anchor": "my-seat-stand"
+          "anchor": "my-seat"
         },
         {
           "t": "fx",
@@ -1584,7 +1795,13 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "今年 みんなに 会うのは、今日が おわりです。"
+          "text": "来週から、会社は 休みです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "今年 みんなに 会うのは、今日が 最後です。"
         },
         {
           "t": "choice",
@@ -1601,10 +1818,6 @@
               ]
             },
             {
-              "text": "よい お年を。",
-              "correct": true
-            },
-            {
               "text": "いただきます。",
               "then": [
                 {
@@ -1613,8 +1826,13 @@
                   "text": "不正解。これは、食べる 前に 言います。"
                 }
               ]
+            },
+            {
+              "text": "よい お年を。",
+              "correct": true
             }
-          ]
+          ],
+          "noWords": true
         },
         {
           "t": "verdict",

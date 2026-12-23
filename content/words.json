@@ -11559,7 +11559,7 @@
     {
       "id": "kotoshi",
       "word": "今年",
-      "icon": "🎍",
+      "icon": "📆",
       "easy": "今の 年です。",
       "en": "this year",
       "kind": "work",
@@ -13173,7 +13173,7 @@
     {
       "id": "yoiotoshi",
       "word": "よい お年を",
-      "icon": "🎍",
+      "icon": "👋",
       "easy": "今年 もう 会わない 人に 言う、別れの あいさつです。",
       "en": "Have a good New Year",
       "kind": "life",
@@ -13239,7 +13239,7 @@
     {
       "id": "omamori",
       "word": "お守り",
-      "icon": "🧿",
+      "icon": "👝",
       "easy": "「元気で いますように」などと 願って 持つ、小さい 袋です。",
       "en": "lucky charm",
       "kind": "life",
@@ -13336,7 +13336,7 @@
     {
       "id": "mochi",
       "word": "もち",
-      "icon": "🍘",
+      "icon": "🍡",
       "easy": "米で 作った、やわらかくて のびる 食べ物です。",
       "en": "rice cake",
       "kind": "life",
@@ -13483,7 +13483,7 @@
     {
       "id": "retsu",
       "word": "列",
-      "icon": "📶",
+      "icon": "👥",
       "easy": "人や 物が、つづいて 並んで いる 形。",
       "en": "column; line; queue",
       "kind": "life",

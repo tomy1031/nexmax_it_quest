@@ -138,14 +138,14 @@
         "picture": {
           "options": [
             {
-              "id": "eki5",
-              "label": "駅で 5時",
-              "icons": ["🚉", "🕔"]
-            },
-            {
               "id": "eki7",
               "label": "駅で 7時",
               "icons": ["🚉", "🕖"]
+            },
+            {
+              "id": "eki5",
+              "label": "駅で 5時",
+              "icons": ["🚉", "🕔"]
             },
             {
               "id": "kawa5",
@@ -159,14 +159,14 @@
           "question": "何分ごろに 改札へ 行くと いいですか。",
           "options": [
             {
-              "text": "4時50分ごろ",
-              "correct": true
-            },
-            {
               "text": "5時10分ごろ"
             },
             {
               "text": "6時ごろ"
+            },
+            {
+              "text": "4時50分ごろ",
+              "correct": true
             }
           ],
           "ok": "正解！ 5時の 前に 着きます。",
@@ -177,11 +177,6 @@
         "picture": {
           "options": [
             {
-              "id": "kariru",
-              "label": "会社で 借りる",
-              "icons": ["👘", "🏢"]
-            },
-            {
               "id": "kau",
               "label": "店で 買う",
               "icons": ["👘", "💴"]
@@ -190,6 +185,11 @@
               "id": "tsukuru",
               "label": "家で 作る",
               "icons": ["👘", "🏠"]
+            },
+            {
+              "id": "kariru",
+              "label": "会社で 借りる",
+              "icons": ["👘", "🏢"]
             }
           ],
           "answer": "kariru"
@@ -221,14 +221,14 @@
         "picture": {
           "options": [
             {
-              "id": "genkin",
-              "label": "お金を 持って 行く",
-              "icons": ["💴", "🪙"]
-            },
-            {
               "id": "card",
               "label": "カードだけ 持って 行く",
               "icons": ["💳"]
+            },
+            {
+              "id": "genkin",
+              "label": "お金を 持って 行く",
+              "icons": ["💴", "🪙"]
             },
             {
               "id": "nashi",
@@ -243,11 +243,6 @@
         "picture": {
           "options": [
             {
-              "id": "h730",
-              "label": "7時半から 花火",
-              "icons": ["🎆", "🕢"]
-            },
-            {
               "id": "h530",
               "label": "5時半から 花火",
               "icons": ["🎆", "🕠"]
@@ -256,6 +251,11 @@
               "id": "o730",
               "label": "7時半に 帰る",
               "icons": ["🏠", "🕢"]
+            },
+            {
+              "id": "h730",
+              "label": "7時半から 花火",
+              "icons": ["🎆", "🕢"]
             }
           ],
           "answer": "h730"
@@ -265,14 +265,14 @@
         "picture": {
           "options": [
             {
-              "id": "nai",
-              "label": "雨の 日は 花火が ない",
-              "icons": ["🌧️", "🎆", "❌"]
-            },
-            {
               "id": "aru",
               "label": "雨の 日も 花火が ある",
               "icons": ["🌧️", "🎆", "⭕"]
+            },
+            {
+              "id": "nai",
+              "label": "雨の 日は 花火が ない",
+              "icons": ["🌧️", "🎆", "❌"]
             },
             {
               "id": "hare",
