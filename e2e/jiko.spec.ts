@@ -1,5 +1,5 @@
-import { newAuthFixturePage } from "./auth-fixture-page";
-import { expect, test, type Page } from "@playwright/test";
+import { test } from "./auth-fixture-page";
+import { expect, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { fillJikoPrep, fillJikoPrepFree } from "./jiko-common";
 
@@ -145,6 +145,7 @@ async function teacherSetup(page: Page, extra: Record<string, unknown> = {}, fak
 
 test("自己紹介: 準備で 文が できる → 聞く 問題 → 先生の「次へ 進む」で 学生の 画面が 進む", async ({
   page,
+  openSecondPage,
 }) => {
   test.setTimeout(5 * 60 * 1000);
   const errors: string[] = [];
@@ -178,7 +179,7 @@ test("自己紹介: 準備で 文が できる → 聞く 問題 → 先生の�
   expect(rows.find((r) => r.item_id === "free:jiko:prep:cards")?.answer).toContain("food=sushi");
 
   // 先生の 端末（同じ ブラウザの 別の ページ。にせの DB は ページごとなので、今の 様子を 学生の ページへ 写す）
-  const teacher = await newAuthFixturePage(page);
+  const teacher = await openSecondPage(page);
   teacher.on("pageerror", (e) => errors.push(e.message));
   const prepRows = rows.map((r, i) => ({
     ...r,
@@ -427,6 +428,7 @@ test("自己紹介タイム: 先生の 端末で 5つ 聞いて はくしゅ。�
 
 test("自己紹介タイム: DB に 表が まだ 無い ときも 先生の 端末だけで 動く（学生は「先に 進む」で 進める）", async ({
   page,
+  openSecondPage,
 }) => {
   test.setTimeout(3 * 60 * 1000);
   const errors: string[] = [];
@@ -451,7 +453,7 @@ test("自己紹介タイム: DB に 表が まだ 無い ときも 先生の 端
   await expect(page.getByTestId("jiko-released")).toBeVisible();
 
   // 学生: 表が 無い ときは 先生の 画面を 見る ように 出て、「先に 進む」で 進める
-  const student = await newAuthFixturePage(page);
+  const student = await openSecondPage(page);
   student.on("pageerror", (e) => errors.push(e.message));
   await studentSetup(student);
   await student.evaluate(() => {
