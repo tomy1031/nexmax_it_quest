@@ -73,7 +73,7 @@ export function FudosanScene() {
     shots: {
       staff: { pos: [2.55, 1.65, 1.15], look: [0.62, 0.98, -0.75], fov: 46 },
       plans: { pos: [0.7, 1.52, 0.02], look: [0.7, 0.76, -0.42], fov: 50 },
-      okane: { pos: [0.7, 1.42, 0.0], look: [0.7, 0.78, -0.4], fov: 46 },
+      okane: { pos: [0.7, 1.5, 0.05], look: [0.7, 0.78, -0.26], fov: 48 },
     },
     camera: { mode: "follow", distance: 3.4, height: 2.4 },
     bounds: { minX: -4.3, maxX: 4.3, minZ: -2.8, maxZ: 7.5, maxY: WALL_H - 0.35 },

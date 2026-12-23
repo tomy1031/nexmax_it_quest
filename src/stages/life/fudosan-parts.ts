@@ -167,7 +167,7 @@ function frontWall(): THREE.BufferGeometry[] {
     box(4.5 - r, 0.3, 0.12, WOOD_DARK, { pos: [(r + 4.5) / 2, 0.15, FRONT_Z] }),
     box(DOOR_W, 0.012, 0.9, "#7d8f95", { pos: [DOOR_X, 0.005, 2.4] }),
   ];
-  for (const x of [-4.46, -2.9, -1.5, -0.1, l, r, 4.46])
+  for (const x of [-4.46, -2.9, -1.5, l, r, 4.46])
     parts.push(box(0.07, 2.4, 0.09, STEEL, { pos: [x, 1.2, FRONT_Z] }));
   return parts;
 }
