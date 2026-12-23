@@ -557,7 +557,10 @@ export function MangaStage({
                 </div>
                 <DoneMark label={t("library.read")} testId="manga-read-mark" />
                 {manga.vocab.length > 0 && (
-                  <ul className="flex flex-wrap justify-center gap-1.5">
+                  // せまい 画面では、下の ボタンが 切れない ように ことばを 出さない（「ことば」の ボタンで 見られる）
+                  <ul
+                    className={`flex flex-wrap justify-center gap-1.5 ${kaku.length ? "max-sm:hidden" : ""}`}
+                  >
                     {manga.vocab.slice(0, 8).map((w) => (
                       <li
                         key={w.term}
