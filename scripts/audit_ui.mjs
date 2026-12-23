@@ -17,6 +17,7 @@
  *   すでに起動済みのサーバーを使う場合: node scripts/audit_ui.mjs --url http://localhost:4173
  */
 import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { mkdir, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
@@ -888,6 +889,28 @@ async function main() {
     await page.goto(`${baseUrl}/mitsumori-card`, { waitUntil: "load" });
     await page.waitForSelector('[data-testid="mg-print"]');
     await checkScreen("24z_mitsumori_card");
+
+    // 25. 生活の ステージの 後半（panel "kurashi"。content/kurashi.json の 作業を 全部。docs/design/25_生活のステージ2.md §4）
+    const kurashiWorks = JSON.parse(readFileSync("content/kurashi.json", "utf8")).works;
+    let kurashiStage = "";
+    for (const { id } of kurashiWorks) {
+      const stage = id.split("-")[0];
+      if (stage !== kurashiStage) {
+        kurashiStage = stage;
+        await page.goto(`${baseUrl}/stage/${stage}?fast=1`, { waitUntil: "load" });
+        await page.waitForFunction(() => {
+          const p = window.__quest?.play();
+          return Boolean(p && (p.line !== null || p.wordPreview !== null || p.waitingFor));
+        });
+        if (await page.evaluate(() => window.__quest.play().wordPreview !== null))
+          await passWords(page);
+        await page.waitForTimeout(800);
+      }
+      await page.evaluate((m) => window.__quest.openPanel("kurashi", m), id);
+      await page.waitForSelector(`[data-testid="kurashi"][data-mode="${id}"]`);
+      await page.waitForTimeout(300);
+      await checkScreen(`25_${id}`);
+    }
 
     // 31. ステージの 上の 段（読み上げ・日報・メニューと、メモ・やること）。画面の はばを かえて 見る
     await page.goto(`${baseUrl}/stage/stage1?fast=1&from=s13-awaza`, {

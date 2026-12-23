@@ -72,18 +72,6 @@
       "exampleEn": "I ask the teacher about the part I do not understand."
     },
     {
-      "id": "okuru",
-      "word": "送る",
-      "forms": ["送り", "送って", "送った", "送ります", "送ら", "送ろ", "送らない", "送りました"],
-      "icon": "📨",
-      "easy": "手紙や メールを 相手に とどける こと。",
-      "en": "to send",
-      "kind": "work",
-      "jlpt": "N5",
-      "example": "先生に メールを 送ります。",
-      "exampleEn": "I send an email to the teacher."
-    },
-    {
       "id": "kotoba",
       "word": "言葉",
       "forms": ["ことば"],
@@ -3172,18 +3160,6 @@
       "exampleEn": "This system is new."
     },
     {
-      "id": "tomaru",
-      "word": "止まる",
-      "forms": ["止まっ", "止まり", "止まら", "止まります", "止まって"],
-      "icon": "🛑",
-      "easy": "動いて いた 物が 動かなく なる こと。",
-      "en": "to stop",
-      "kind": "life",
-      "jlpt": "N5",
-      "example": "電車が 駅で 止まります。",
-      "exampleEn": "The train stops at the station."
-    },
-    {
       "id": "seikatsu",
       "word": "生活",
       "icon": "🏠",
@@ -4568,17 +4544,6 @@
       "jlpt": "N4",
       "example": "とうふは 大豆から 作ります。",
       "exampleEn": "Tofu is made from soybeans."
-    },
-    {
-      "id": "nakami",
-      "word": "中身",
-      "icon": "🎁",
-      "easy": "入れ物の 中に ある 物。",
-      "en": "contents",
-      "kind": "life",
-      "jlpt": "N3",
-      "example": "箱の 中身を 見ます。",
-      "exampleEn": "I look at the contents of the box."
     },
     {
       "id": "dentaku",
@@ -6349,18 +6314,6 @@
       "jlpt": "N5",
       "example": "わたしの 国は カンボジアです。",
       "exampleEn": "My country is Cambodia."
-    },
-    {
-      "id": "kuwashii",
-      "word": "くわしい",
-      "forms": ["くわしく", "くわしかった"],
-      "icon": "🔎",
-      "easy": "小さな ところまで よく 分かって いる こと。",
-      "en": "detailed; thorough",
-      "kind": "life",
-      "jlpt": "N4",
-      "example": "理由を くわしく 話して ください。",
-      "exampleEn": "Please explain the reason in detail."
     },
     {
       "id": "kikoeru",
@@ -8788,18 +8741,6 @@
       "jlpt": "N4",
       "example": "ていねいな 言葉で 話します。",
       "exampleEn": "I speak in polite words."
-    },
-    {
-      "id": "tsuku-2",
-      "word": "着く",
-      "forms": ["着きます", "着いて", "着いた", "着かない", "着きました", "着き"],
-      "icon": "🚉",
-      "easy": "行く 先に とどく こと。",
-      "en": "to arrive",
-      "kind": "life",
-      "jlpt": "N5",
-      "example": "9時に 会社に 着きます。",
-      "exampleEn": "I arrive at the company at 9."
     },
     {
       "id": "sutaffu",

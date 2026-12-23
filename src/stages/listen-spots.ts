@@ -98,6 +98,21 @@ export const LISTEN_SPOTS: Record<string, ListenSpot> = {
   // 週末の 町: 案内の 人の 横に、場面の 板が ある
   "nara-shika": { base: "guide" },
   "kobe-kitano": { base: "guide" },
+  "ems-madoguchi": { base: "madoguchi", up: 0.35, left: 0.5, board: BOARD },
+  "taifu-news": {
+    base: "taifu-tv",
+    up: 0.35,
+    left: 0.45,
+    board: { d: 0.8, x: 0.34, y: 0.42, h: 0.6 },
+    face: { icon: "📺" },
+  },
+  "shucho-hoso": {
+    base: "shanai",
+    up: 0.2,
+    board: { d: 1, x: 0.14, y: 0.42, h: 0.56 },
+    face: { icon: "📢" },
+  },
+  "nenmatsu-setsumei": { base: "kurashi-risa", up: 0.35, left: 0.5, board: BOARD },
 };
 
 export const LISTEN_FOCUS = "listen-";

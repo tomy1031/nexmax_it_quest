@@ -1376,6 +1376,78 @@
       "en": "When the port of Kobe opened in 1868, Chinese people moved here and brought their food and culture. Nankinmachi is one of Japan's three big Chinatowns, with Yokohama and Nagasaki.",
       "image": "/img/tips/nankinmachi.webp",
       "pose": "hello"
+    },
+    {
+      "id": "ems-kikenbutsu",
+      "title": "箱に 入れられない 物",
+      "text": "スプレー・香水・モバイルバッテリーは、国際郵便で 送れません。",
+      "more": "船で 送る ときも 同じです。お金（現金）も、EMSで 送れません。",
+      "en": "Sprays, perfume and power banks are \"dangerous goods\" and cannot be sent by international mail, not even by ship. Cash cannot be sent by EMS. Each country also has its own list, so check the Japan Post page before you pack. (Checked December 2026)",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "ems-data",
+      "title": "紙は ネットで 作る",
+      "text": "物を 送る ときの 紙は、「国際郵便マイページ」で 作ります。",
+      "more": "書いた 中身は、着く 国の 税関に 先に 送られます。だから、手で 書いた 紙では 出せません。",
+      "en": "For parcels, the label is made on the \"International Mail My Page\" website. The contents you type are sent to the customs office of the destination country in advance. Goods without this data are not accepted at the window. (Checked December 2026)",
+      "image": "/img/nexmax/build.webp",
+      "pose": "build"
+    },
+    {
+      "id": "taifu-safety",
+      "title": "スマホで 知らせを もらう",
+      "text": "「Safety tips」と いう アプリが あります。大雨や 地震を 知らせます。",
+      "more": "クメール語でも 読めます。天気が いい 日に 入れて おきましょう。",
+      "en": "\"Safety tips\" is the official app supervised by the Japan Tourism Agency. It sends warnings about heavy rain, earthquakes and more, and it supports Khmer. Install it before you need it. (Checked December 2026)",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "taifu-keikaku",
+      "title": "計画運休：来る 前に 止める",
+      "text": "台風が 来る 前に、電車を 止める ことを 決めて、早く 知らせます。",
+      "more": "電車は、台風が 行っても すぐに 動きません。線路を 調べてから 動きます。",
+      "en": "\"Keikaku unkyu\" means the railway company decides in advance to stop trains, and announces it early (for example about two days before as a possibility, and about one day before with details). After the storm, the tracks must be checked first, so trains do not restart at once. (Checked December 2026)",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "shucho-nana",
+      "title": "7号車は 仕事の 車両",
+      "text": "東海道新幹線の 7号車は、席で 電話や ネットの 会議が できます。",
+      "more": "ほかの 車両では、まわりの 人の ことを 考えて、デッキへ 出ると いいです。",
+      "en": "Car 7 of the Tokaido Shinkansen is the \"S Work\" car, where you may take calls and join online meetings at your seat. In other cars, it is considerate to step out to the deck. (Checked December 2026)",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "shucho-kobukuro",
+      "title": "1つずつの ふくろの お菓子",
+      "text": "会社の おみやげは、1つずつ ふくろに 入って いる お菓子が 便利です。",
+      "more": "人の 数を 数えて 買います。休みの 人の 机にも 置けます。",
+      "en": "For an office souvenir, individually wrapped sweets are handy: count the people first, and you can also leave one on the desk of someone who is away. It is a kind gesture, not a rule.",
+      "image": "/img/nexmax/cheer.webp",
+      "pose": "cheer"
+    },
+    {
+      "id": "nenmatsu-kiroku",
+      "title": "お金を 送った 記録",
+      "text": "外国の 家族に お金を 送ったら、記録を 取って おきましょう。",
+      "more": "家族 一人ずつの 記録が 要ります。お母さんと お父さんに 送る ときは、別べつに 送ると 分かりやすいです。",
+      "en": "To claim family living abroad as dependents, your company needs papers proving the relationship, records of money sent to each person that year, and Japanese translations. For family aged 30 to 69 the total must be 380,000 yen or more per person per year, unless they study abroad or have a disability. (Checked December 2026, rules for 2026)",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "nenmatsu-juminzei",
+      "title": "6月から 始まる 税金",
+      "text": "「住民税」は、町に 払う 税金です。前の 年の 給料で 決まります。",
+      "more": "6月の 給料から 引かれます。去年 働いて いない 人は、2年目の 6月から 始まる ことが あります。",
+      "en": "Resident tax is based on your income in the previous calendar year and is deducted from June to the following May. If you had little income before you started working, it may first appear on your payslip in June of your second year. (Osaka City, checked December 2026)",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
     }
   ]
 }

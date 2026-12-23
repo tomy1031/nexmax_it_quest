@@ -57,6 +57,8 @@ export const SPEAKER_VOICES: Record<string, SpeakerVoiceProfile> = {
   // ネクマックス: 明るく 親しみやすい マスコットボイス
   nexmax: { geminiVoice: "Zephyr", gender: "f", pitch: 1.12, rate: 0.86 },
   staff: { geminiVoice: "Orus", gender: "m", pitch: 0.92, rate: 0.86 },
+  // テレビの ニュースの 人: 落ち着いた 男性の 声
+  announcer: { geminiVoice: "Charon", gender: "m", pitch: 0.96, rate: 0.86 },
   announce: { geminiVoice: "Aoede", gender: "f", pitch: 1.06, rate: 0.86 },
   // 案内の 人（京都の 神社・奈良公園・神戸の 北野。聞く 練習）: 明るく 落ち着いた 女性の 声
   guide: { geminiVoice: "Leda", gender: "f", pitch: 1.04, rate: 0.85 },

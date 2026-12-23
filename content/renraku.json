@@ -1650,6 +1650,248 @@
           "near": "送る 前に、みんなに 何を して ほしいか 書きましょう。"
         }
       }
+    },
+    {
+      "id": "taifu-zaitaku",
+      "tell": {
+        "title": "先輩に 聞く",
+        "to": "hendy",
+        "situation": "あした、電車が 止まる かもしれません。",
+        "context": "It is Monday at the office. A typhoon will reach Osaka tomorrow (Tuesday) morning and the train company says trains may stop. The new employee tells their senior Hendy about it and asks whether they may work from home tomorrow.",
+        "fields": [
+          {
+            "id": "yobikake",
+            "label": "① 声を かける",
+            "frame": "〇〇さん、今 いいですか。",
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["ヘンディ"],
+                "fix": "はじめに「ヘンディさん、」と 呼びましょう。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["今", "いま", "いいですか", "よろしいですか", "お疲れ", "おつかれ"],
+                "fix": "「今 いいですか。」も あると ていねいです。"
+              }
+            ],
+            "check": "Does it call Hendy by name and politely start the talk?"
+          },
+          {
+            "id": "nani",
+            "label": "② 何が あるか",
+            "frame": "あした、〜かもしれません。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "電車",
+                  "でんしゃ",
+                  "台風",
+                  "たいふう",
+                  "運休",
+                  "うんきゅう",
+                  "JR",
+                  "地下鉄"
+                ],
+                "fix": "何の 話か（電車・台風）を 言いましょう。"
+              },
+              {
+                "anyOf": [
+                  "止ま",
+                  "とま",
+                  "動か",
+                  "うごか",
+                  "来ます",
+                  "きます",
+                  "来る",
+                  "くる",
+                  "近づ",
+                  "ちかづ",
+                  "運休",
+                  "かもしれ",
+                  "かも しれ"
+                ],
+                "fix": "電車が どう なるか（止まる かもしれません）を 言いましょう。"
+              }
+            ],
+            "check": "Does it say that the trains may stop tomorrow because of the typhoon?"
+          },
+          {
+            "id": "kiku",
+            "label": "③ 聞きたい こと",
+            "frame": "家で 〜ても いいですか。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "家",
+                  "いえ",
+                  "うち",
+                  "自宅",
+                  "じたく",
+                  "在宅",
+                  "ざいたく",
+                  "リモート",
+                  "テレワーク"
+                ],
+                "fix": "どこで 仕事を したいか（家）を 言いましょう。"
+              },
+              {
+                "anyOf": [
+                  "いいですか",
+                  "いいでしょうか",
+                  "よろしいですか",
+                  "できますか",
+                  "大丈夫ですか",
+                  "だいじょうぶですか",
+                  "どうしますか",
+                  "どうすれば",
+                  "どうしたら",
+                  "お願い",
+                  "おねがい"
+                ],
+                "fix": "「〜ても いいですか。」と 聞きましょう。"
+              }
+            ],
+            "check": "Does it politely ask whether they may work from home tomorrow?"
+          }
+        ],
+        "model": [
+          "ヘンディさん、今 いいですか。",
+          "あした、電車が 止まる かもしれません。",
+          "家で 仕事を しても いいですか。"
+        ],
+        "skip": true,
+        "reply": [
+          "早く 聞いて くれて、ありがとう！",
+          "はい。あしたは 家で 仕事を しましょう。",
+          "朝、チャットで みんなに 知らせて ください。"
+        ],
+        "ladder": {
+          "words": ["tomaru"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "上の 文を 見ましょう。あした、何が ありますか。"
+          },
+          "near": "「電車が 止まる かもしれません。家で 仕事を しても いいですか。」"
+        }
+      },
+      "post": {
+        "title": "チームに 知らせる",
+        "channel": "general",
+        "time": "06:45",
+        "context": "It is Tuesday morning. A strong typhoon is in Osaka and all trains stop from 7:00. The new employee got permission from Hendy yesterday to work from home, and now writes a short message to the whole team in the chat channel: they will work from home today, and why.",
+        "fields": [
+          {
+            "id": "aisatsu",
+            "label": "① あいさつ",
+            "frame": "おはよう ございます。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["おはよう"],
+                "fix": "朝の あいさつ（おはよう ございます）を 書きましょう。"
+              }
+            ],
+            "check": "Does it start with a morning greeting?"
+          },
+          {
+            "id": "suru",
+            "label": "② 今日の こと",
+            "frame": "今日は 〜で 仕事を します。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "家",
+                  "いえ",
+                  "うち",
+                  "自宅",
+                  "じたく",
+                  "在宅",
+                  "ざいたく",
+                  "リモート",
+                  "テレワーク"
+                ],
+                "fix": "どこで 仕事を するか（家）を 書きましょう。"
+              },
+              {
+                "anyOf": ["仕事", "しごと", "働", "はたら", "勤務", "作業"],
+                "fix": "「仕事を します」と 書きましょう。"
+              }
+            ],
+            "check": "Does it say that they will work from home today?"
+          },
+          {
+            "id": "riyu",
+            "label": "③ 理由",
+            "frame": "理由は 〜からです。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "電車",
+                  "でんしゃ",
+                  "台風",
+                  "たいふう",
+                  "運休",
+                  "うんきゅう",
+                  "JR",
+                  "地下鉄"
+                ],
+                "fix": "なぜか（台風・電車）を 書きましょう。"
+              },
+              {
+                "anyOf": ["から", "ので", "ため", "理由", "りゆう", "止ま", "とま"],
+                "fix": "「〜からです。」で 理由を 書きましょう。"
+              }
+            ],
+            "check": "Does it give the reason (typhoon, or trains are stopped)?"
+          }
+        ],
+        "model": [
+          "おはよう ございます。",
+          "今日は 家で 仕事を します。",
+          "理由は、台風で 電車が 止まるからです。"
+        ],
+        "replies": [
+          {
+            "who": "hendy",
+            "time": "06:47",
+            "text": "分かりました。気を つけて！"
+          },
+          {
+            "who": "risa",
+            "time": "06:49",
+            "text": "わたしも 今日は 家で 仕事を します。"
+          },
+          {
+            "who": "matsui",
+            "time": "06:52",
+            "text": "早い 連絡、ありがとう。外に 出ないでね。"
+          }
+        ],
+        "reactions": [
+          {
+            "emoji": "👍",
+            "who": ["hendy", "okuda"]
+          },
+          {
+            "emoji": "🙏",
+            "who": ["matsui"]
+          }
+        ],
+        "ladder": {
+          "words": ["taifu"],
+          "look": {
+            "target": "renraku-post-fields",
+            "text": "下の 3つの 型を 見ましょう。"
+          },
+          "near": "「今日は 家で 仕事を します。」と、その 理由を 書きましょう。"
+        }
+      }
     }
   ]
 }

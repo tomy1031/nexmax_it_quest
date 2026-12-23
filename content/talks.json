@@ -4401,6 +4401,294 @@
         }
       ],
       "closing": "よく 分かりました。ありがとう。"
+    },
+    {
+      "id": "ems-madoguchi",
+      "partner": "clerk",
+      "voice": "Kore",
+      "either": true,
+      "persona": "You are a kind clerk at the international mail window of a post office in Osaka. The customer %nickname%, a young foreign resident, is sending one box (two T-shirts, a stuffed doll, three notebooks and a card) to family in Cambodia. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When the customer answers, react in one very short kind sentence. Never talk about how many days it takes. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "中身は 何ですか。",
+          "hint": "「Tシャツと ぬいぐるみです。」",
+          "moreHints": ["「服と ノートです。」"],
+          "check": [["シャツ", "しゃつ", "服", "ふく", "ぬいぐるみ", "ノート", "のーと", "カード"]],
+          "need": 1,
+          "retry": "箱に 入れた 物を 言って みましょう。「〜と 〜です。」"
+        },
+        {
+          "kind": "answer",
+          "ask": "どの 送り方に しますか。",
+          "hint": "「EMSで お願いします。」",
+          "moreHints": ["「船便で お願いします。」"],
+          "check": [
+            [
+              "EMS",
+              "イーエムエス",
+              "いーえむえす",
+              "ems",
+              "航空",
+              "こうくう",
+              "船便",
+              "ふなびん",
+              "船",
+              "ふね",
+              "速い",
+              "はやい",
+              "安い",
+              "やすい"
+            ]
+          ],
+          "need": 1,
+          "retry": "「EMS」「航空便」「船便」から えらんで、「〜で お願いします。」"
+        }
+      ],
+      "closing": "はい、分かりました。",
+      "write": {
+        "step": 1,
+        "ask": "どの 送り方に しますか。",
+        "hint": "「EMSで お願いします。」",
+        "check": [
+          [
+            "EMS",
+            "イーエムエス",
+            "いーえむえす",
+            "ems",
+            "航空",
+            "こうくう",
+            "船便",
+            "ふなびん",
+            "船",
+            "ふね",
+            "速い",
+            "はやい",
+            "安い",
+            "やすい"
+          ]
+        ],
+        "need": 1,
+        "retry": "「EMS」「航空便」「船便」から えらんで 書きましょう。"
+      }
+    },
+    {
+      "id": "shucho-aisatsu",
+      "partner": "morimoto",
+      "voice": "Kore",
+      "either": true,
+      "persona": "You are Ms. Morimoto, a kind person from a client company in Tokyo. You meet %nickname%, a new programmer from the IT company Next Make (ネクストメイク), at Tokyo Station for the first time. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When %nickname% answers, react in one very short kind sentence. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "はじめまして。お名前を お願いします。",
+          "hint": "「はじめまして。ネクストメイクの %nickname%です。」",
+          "moreHints": ["「ネクストメイクの %nickname%と 申します。」"],
+          "check": [
+            ["ネクストメイク", "ねくすとめいく", "NextMake", "会社", "かいしゃ"],
+            ["です", "申します", "もうします", "といいます", "と いいます"]
+          ],
+          "need": 2,
+          "retry": "会社の 名前と 自分の 名前を 言いましょう。「ネクストメイクの 〜です。」"
+        },
+        {
+          "kind": "answer",
+          "ask": "新幹線は どうでしたか。",
+          "hint": "「富士山が 見えました。」",
+          "moreHints": ["「とても 速かったです。」"],
+          "check": [
+            [
+              "富士山",
+              "ふじさん",
+              "速い",
+              "速かった",
+              "はや",
+              "きれい",
+              "楽し",
+              "たのし",
+              "よかった",
+              "良かった",
+              "見え",
+              "みえ",
+              "すごい",
+              "静か",
+              "しずか"
+            ]
+          ],
+          "need": 1,
+          "retry": "思った ことを 言いましょう。「〜かったです。」「〜が 見えました。」"
+        }
+      ],
+      "closing": "そうですか。よかったです。",
+      "write": {
+        "step": 0,
+        "ask": "はじめまして。お名前を お願いします。",
+        "hint": "「はじめまして。ネクストメイクの %nickname%です。」",
+        "check": [
+          ["ネクストメイク", "ねくすとめいく", "NextMake", "会社", "かいしゃ"],
+          ["です", "申します", "もうします", "といいます", "と いいます"]
+        ],
+        "need": 2,
+        "retry": "会社の 名前と 自分の 名前を 書きましょう。「ネクストメイクの 〜です。」"
+      }
+    },
+    {
+      "id": "shucho-miyage",
+      "partner": "risa",
+      "voice": "Aoede",
+      "either": true,
+      "persona": "You are Risa, a friendly saleswoman at the Japanese IT company Next Make (ネクストメイク). %nickname% came back from a business trip to Tokyo and hands you a small box of sweets. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When %nickname% answers, react in one very short glad sentence. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "これは 何ですか。",
+          "hint": "「東京の おみやげです。どうぞ。」",
+          "moreHints": ["「お菓子です。みなさんで 食べて ください。」"],
+          "check": [
+            [
+              "どうぞ",
+              "お土産",
+              "おみやげ",
+              "みやげ",
+              "お菓子",
+              "おかし",
+              "食べて",
+              "たべて",
+              "ください"
+            ]
+          ],
+          "need": 1,
+          "retry": "「〜の おみやげです。どうぞ。」と 言って みましょう。"
+        }
+      ],
+      "closing": "わあ、ありがとう ございます！",
+      "write": {
+        "step": 0,
+        "ask": "おみやげを わたす ときの 一言を 書きましょう。",
+        "hint": "「東京の おみやげです。どうぞ。」",
+        "check": [
+          [
+            "どうぞ",
+            "お土産",
+            "おみやげ",
+            "みやげ",
+            "お菓子",
+            "おかし",
+            "食べて",
+            "たべて",
+            "ください"
+          ]
+        ],
+        "need": 1,
+        "retry": "「〜の おみやげです。どうぞ。」と 書いて みましょう。"
+      }
+    },
+    {
+      "id": "nenmatsu-shitsumon",
+      "partner": "risa",
+      "voice": "Aoede",
+      "either": true,
+      "persona": "You are Risa, a kind saleswoman at the Japanese IT company Next Make (ネクストメイク). You have just explained the year-end tax adjustment (年末調整) to %nickname%, a new programmer from Cambodia. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When %nickname% asks you something, answer in one or two very short sentences, using only these facts: the recalculation is normally done with the December salary; money may come back, or a shortfall is deducted; for family abroad the company needs papers that show they are family, records of the money sent, and Japanese translations; for family members aged 30 to 69, records of 380,000 yen or more sent in one year are needed, with some exceptions; the withholding slip is given by the end of January. For anything else say exactly 「いっしょに 総務部で 聞きましょう。」. Never calculate tax and never promise that money comes back. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "分からない ことは ありますか。",
+          "hint": "「お金は、いつ もどりますか。」",
+          "moreHints": ["「父の 紙も 要りますか。」", "「送った 記録は、どこで もらいますか。」"],
+          "check": [
+            ["か", "教えて", "おしえて", "ですか", "ますか"],
+            [
+              "税金",
+              "ぜいきん",
+              "お金",
+              "おかね",
+              "もど",
+              "戻る",
+              "戻り",
+              "記録",
+              "きろく",
+              "訳",
+              "やく",
+              "紙",
+              "かみ",
+              "書類",
+              "しょるい",
+              "家族",
+              "かぞく",
+              "母",
+              "父",
+              "はは",
+              "ちち",
+              "送る",
+              "送った",
+              "おく",
+              "給料",
+              "きゅうりょう",
+              "年末調整",
+              "ねんまつ",
+              "源泉徴収",
+              "数字",
+              "すうじ",
+              "いつ",
+              "どこ",
+              "何を",
+              "なにを",
+              "どう"
+            ]
+          ],
+          "need": 2,
+          "retry": "質問の 形で 言いましょう。「〜は、いつですか。」「〜は、何を 出しますか。」"
+        }
+      ],
+      "closing": "いい 質問ですね。総務部の 人にも 聞いて みましょう。",
+      "write": {
+        "step": 0,
+        "ask": "りささんへの 質問を 1つ 書きましょう。",
+        "hint": "「お金は、いつ もどりますか。」",
+        "check": [
+          ["か", "教えて", "おしえて", "ですか", "ますか"],
+          [
+            "税金",
+            "ぜいきん",
+            "お金",
+            "おかね",
+            "もど",
+            "戻る",
+            "戻り",
+            "記録",
+            "きろく",
+            "訳",
+            "やく",
+            "紙",
+            "かみ",
+            "書類",
+            "しょるい",
+            "家族",
+            "かぞく",
+            "母",
+            "父",
+            "はは",
+            "ちち",
+            "送る",
+            "送った",
+            "おく",
+            "給料",
+            "きゅうりょう",
+            "年末調整",
+            "ねんまつ",
+            "源泉徴収",
+            "数字",
+            "すうじ",
+            "いつ",
+            "どこ",
+            "何を",
+            "なにを",
+            "どう"
+          ]
+        ],
+        "need": 2,
+        "retry": "質問の 形で 書きましょう。「〜は、いつですか。」「〜は、何を 出しますか。」"
+      }
     }
   ]
 }

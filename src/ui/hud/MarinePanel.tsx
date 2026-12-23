@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import type { MarineStep } from "@/content/schema";
 import { playSfx } from "@/lib/audio";
 import {
@@ -31,6 +31,7 @@ import {
   WriteBox,
   type MarineV,
 } from "@/ui/hud/MarineParts";
+import { MarineLeft } from "@/ui/hud/marine-left";
 import { MarinePoker } from "@/ui/hud/MarinePoker";
 import { GamenThumb, MarineDoc, MarineView, TsunagariZu } from "@/ui/hud/MarineViews";
 import { GlossChips } from "@/ui/GlossChips";
@@ -84,7 +85,16 @@ export function MarinePanel({ mode, onDone }: { mode: string; onDone: () => void
   );
 }
 
-function Step({ work, step, onNext }: { work: string; step: MarineStep; onNext: () => void }) {
+/** 1つの 手順（生活の ステージの 作業 KurashiPanel でも 使う。左の 資料は MarineLeft で 替えられる）。 */
+export function Step({
+  work,
+  step,
+  onNext,
+}: {
+  work: string;
+  step: MarineStep;
+  onNext: () => void;
+}) {
   switch (step.kind) {
     case "quiz":
       return <Quiz work={work} step={step} onNext={onNext} />;
@@ -116,7 +126,10 @@ interface P<K extends MarineStep["kind"]> {
 
 /** 左に 資料、右に する こと。資料が 無い 手順は 1つの 列。 */
 function Frame({ step, children }: { step: MarineStep; children: React.ReactNode }) {
-  const left = step.doc ? (
+  const other = useContext(MarineLeft);
+  const left = other ? (
+    other(step)
+  ) : step.doc ? (
     <MarineDoc id={step.doc} />
   ) : step.listen ? (
     <KikiMemo id={step.listen} />

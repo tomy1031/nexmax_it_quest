@@ -17,7 +17,11 @@ import { useGame, useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { Poster } from "@/factory/subway-parts";
 import { HomeUmbrellaStand } from "@/factory/rain-parts";
+import { EmsHomeExtras } from "@/stages/life/EmsHome";
+import { KurashiKami } from "@/stages/stage2/kurashi-office";
+import { TaifuHomeExtras } from "@/stages/life/TaifuHome";
 import { YubinHomeExtras } from "@/stages/life/YubinHome";
+import { EMS_BOX, EMS_HOME_ANCHORS, EMS_HOME_SHOTS } from "@/stages/life/yubinkyoku-parts";
 import { YUBIN_HOME_ANCHORS, YUBIN_HOME_SHOTS } from "@/stages/life/yubin-parts";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
@@ -115,6 +119,7 @@ export function HomeScene({
     anchors: {
       bed: { pos: [-1.35, 0, -1.3], yaw: Math.PI / 2 },
       desk: { pos: [-0.3, 0, -1.1], yaw: Math.PI },
+      ...EMS_HOME_ANCHORS,
       ...(yubin ? YUBIN_HOME_ANCHORS : {}),
     },
     walk: WALK,
@@ -132,6 +137,10 @@ export function HomeScene({
       "door-note": { pos: [2.0, 1.55, 1.4], look: [3.1, 1.45, 1.4], fov: 38 },
       // 体温計の アップ（病院の ステージ。docs/design/08_ランチと飲み会.md §5-5）
       thermo: { pos: [-1.18, 0.92, -2.12], look: [-1.42, 0.5, -2.42], fov: 34 },
+      // 国際郵便の 箱（テーブルの 上。docs/design/25_生活のステージ2.md §4）
+      ...EMS_HOME_SHOTS,
+      // テレビの 天気の 図（台風の ステージ）
+      "taifu-tv": { pos: [-0.62, 0.98, 0.98], look: [0.4, 0.8, 0.9], fov: 44 },
       ...(yubin ? YUBIN_HOME_SHOTS : {}),
     },
     // 手前の上から ななめに見下ろす（向きは かえない）
@@ -156,8 +165,11 @@ export function HomeScene({
   const low = useSettings((v) => v.quality) === "low";
   const stageId = usePlay((s) => s.stageId);
   const stageDay = usePlay((s) => s.stageDay) ?? HIRE_DAY;
-  // カレンダーの 日: 前の 日の 夜は 入社式の 前の 日、再配達を 受け取る 夜は 次の 日、ほかは その ステージの 日
-  const today = homeDate(stageDay, night ? -1 : yubin ? 1 : 0);
+  // カレンダーの 日: 前の 日の 夜は 入社式の 前の 日、再配達を 受け取る 夜は 次の 日、台風の 朝は 2日 あと、ほかは その ステージの 日
+  const today = homeDate(
+    stageDay,
+    night ? -1 : yubin || stageId === "nenmatsu" ? 1 : rain && stageId === "taifu" ? 2 : 0,
+  );
   const winter = sceneSeason(stageDay) === "winter";
   const leaveAt = useGame((s) => s.leaveAt);
   const [umbrellaTaken, setUmbrellaTaken] = useState(false);
@@ -467,6 +479,18 @@ export function HomeScene({
       />
       <Calendar date={today} />
       {yubin && <YubinHomeExtras />}
+      {stageId === "ems" && <EmsHomeExtras />}
+      {stageId === "nenmatsu" && (
+        <>
+          <KurashiKami doc="nenmatsu-okasan" pos={EMS_BOX} approach={[-0.4, 0.1]} yaw={Math.PI} />
+          <WhySpot
+            why="nenmatsu-yaku"
+            position={[EMS_BOX[0] + 0.02, EMS_BOX[1] + 0.03, EMS_BOX[2] + 0.24]}
+            size={[0.3, 0.06, 0.12]}
+          />
+        </>
+      )}
+      {stageId === "taifu" && !rain && <TaifuHomeExtras />}
       {stageId === "stage1" && leaveAt && !rain && !yubin && <LeaveNote time={leaveAt} />}
       {rain && (
         <Interactable

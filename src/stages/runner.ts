@@ -10,7 +10,7 @@ import { showMyFace } from "@/three/my-face";
 import { planTrip, tripVars } from "@/lib/commute";
 import { RECOMMENDED_LEAVE } from "@/lib/guided-commute";
 import { objectiveAutomaticHintCount, objectiveHintLevel } from "@/lib/hint-ladder";
-import { gameDate } from "@/lib/season";
+import { sceneDate } from "@/lib/season";
 import { isOptionalStageExperience } from "@/lib/stage-experiences";
 import { finishStageStars, resetStageScore } from "@/lib/stage-stars";
 import { fill } from "@/lib/t";
@@ -579,7 +579,8 @@ export class StageRunner {
         return;
       }
       case "time-card": {
-        const base = gameDate();
+        // その ステージの 日（stage.day）から 数える。4月1日の ステージでは 入社式の 日と 同じ
+        const base = sceneDate();
         const date = new Date(base.getFullYear(), base.getMonth(), base.getDate() + beat.day);
         usePlay.setState({
           dream: [],

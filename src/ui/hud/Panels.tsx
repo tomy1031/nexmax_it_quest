@@ -22,6 +22,7 @@ import { ListeningPanel } from "@/ui/hud/ListeningPanel";
 import { LineListeningPanel } from "@/ui/hud/LineListeningPanel";
 import { WrapReportPanel } from "@/ui/hud/WrapReportPanel";
 import { TeamPanel } from "@/ui/hud/TeamPanel";
+import { KurashiPanel } from "@/ui/hud/KurashiPanel";
 import { MarinePanel } from "@/ui/hud/MarinePanel";
 import { MeetingPanel } from "@/ui/hud/MeetingPanel";
 import { MinutesPanel } from "@/ui/hud/MinutesPanel";
@@ -235,6 +236,9 @@ export function Panels() {
         <YoukenPanel key={panel.mode} mode={panel.mode ?? "mail"} onDone={close} />
       )}
       {/* 受託：要件定義の 後半と 見積もり（docs/design/19_案件の構成.md §19・§20） */}
+      {panel.id === "kurashi" && (
+        <KurashiPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
+      )}
       {panel.id === "marine" && (
         <MarinePanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
       )}

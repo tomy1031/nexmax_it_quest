@@ -639,6 +639,69 @@
       "en": "Because work in a Japanese company is done as a team. When what one person knows is shared early, problems can be fixed while they are still small. Ho-ren-so (report, inform, consult) is how the team keeps everyone informed.",
       "image": "/img/tips/why-horenso-naze.webp",
       "pose": "guide"
+    },
+    {
+      "id": "ems-eigo",
+      "title": "なぜ「Toy」だけでは だめですか？",
+      "text": "税関の 人が、箱を 開けないで 中身を 知りたいからです。",
+      "more": "「Stuffed Doll」の ように くわしく 書くと、何か すぐ 分かります。",
+      "en": "Customs officers want to know what is inside without opening the box. \"Toy\" is too vague; \"Stuffed Doll\" is clear. If the description is not enough, the box can be delayed or sent back.",
+      "image": "/img/nexmax/book.webp",
+      "pose": "build"
+    },
+    {
+      "id": "ems-fune",
+      "title": "なぜ 船便は 安いですか？",
+      "text": "船は、一度に たくさんの 荷物を 運べます。",
+      "more": "でも、船は ゆっくり 進みます。急がない ときに 使います。",
+      "en": "A ship can carry a lot at once, so it is cheaper. But it is slow, so people use it when they are not in a hurry.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "taifu-beranda",
+      "title": "なぜ ベランダの 物を しまいますか？",
+      "text": "強い 風で、物が 飛んで 行く ことが あるからです。",
+      "more": "下を 歩く 人や、となりの 家の 窓に 当たると、とても あぶないです。",
+      "en": "In a strong wind, poles, pots and bins can fly away and hit people or windows. Osaka City also asks people to bring them inside before a typhoon.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "shucho-nimai",
+      "title": "なぜ 切符が 2枚ですか？",
+      "text": "乗車券は、行く 所までの 切符です。特急券は、速い 電車に 乗る ための 切符です。",
+      "more": "2枚を 重ねて 改札に 入れます。出て きたら、2枚とも 取ります。",
+      "en": "The basic fare ticket (jousha-ken) covers the distance. The express ticket (tokkyuu-ken) is for using the fast train, and shows your car and seat. Put both in the gate together, and take both when they come out. Smart EX users can tap an IC card instead.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "shucho-fuji",
+      "title": "なぜ E席が 人気ですか？",
+      "text": "東京と 大阪の 間で、E席の 窓から 富士山が 見えるからです。",
+      "more": "行きも 帰りも E席の 方です。冬の 天気が いい 日は、よく 見えます。",
+      "en": "On the Tokaido Shinkansen, Mt. Fuji is on the E-seat side in both directions. It is visible only when the weather is clear, most often in winter.",
+      "image": "/img/nexmax/cheer.webp",
+      "pose": "cheer"
+    },
+    {
+      "id": "nenmatsu-naze",
+      "title": "なぜ 12月に 計算し直しますか？",
+      "text": "毎月の 税金は、だいたいの 計算です。1年の 給料が 決まると、正しい 税金が 分かります。",
+      "more": "家族や 保険の お金も、12月に いっしょに 計算します。会社が する ので、自分で 税務署に 行かなくても いい 人が 多いです。",
+      "en": "Income tax is withheld every month using a table that assumes your pay never changes. In December the yearly total is known, so the company recalculates the correct tax and refunds or collects the difference. Most employees then do not need to file a tax return themselves.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "nenmatsu-yaku",
+      "title": "なぜ 日本語の 訳が 要りますか？",
+      "text": "会社の 人が、紙の 中身を 読んで たしかめるからです。",
+      "more": "クメール語の 紙にも、英語の 紙にも、日本語の 訳を つけます。",
+      "en": "Documents written in a foreign language, English included, must be submitted together with a Japanese translation so that the content can be checked.",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
     }
   ]
 }

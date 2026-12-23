@@ -78,6 +78,7 @@ import {
   seiriFile,
   sekkeiFile,
   testFile,
+  kurashiFile,
   marineFile,
   youkenFile,
   type Beat,
@@ -894,6 +895,61 @@ const YOUKEN_SKIP = new Set([
   }
   collect(readJson(path), path, undefined, YOUKEN_SKIP);
 }
+// ── 生活の ステージの 作業（content/kurashi.json。docs/design/25_生活のステージ2.md §4） ──
+// 判定の 字（anyOf）・列と 行の id・色・席の 列は 学生が 読まない。
+const KURASHI_SKIP = new Set([
+  "$comment",
+  "id",
+  "anyOf",
+  "to",
+  "kind",
+  "color",
+  "doc",
+  "end",
+  "row",
+  "col",
+  "taken",
+  "target",
+  "words",
+]);
+const kurashiModes = new Set<string>();
+{
+  const path = "content/kurashi.json";
+  const data = check(path, kurashiFile);
+  if (data) {
+    parsed.set(path, data);
+    const docs = new Map(data.docs.map((d) => [d.id, d]));
+    const wordIds = new Set(
+      (readJson("content/words.json") as { words: { id: string }[] }).words.map((w) => w.id),
+    );
+    for (const w of data.works) {
+      if (kurashiModes.has(w.id)) errors.push(`${path}: 作業の id「${w.id}」が 重なる`);
+      kurashiModes.add(w.id);
+      for (const st of w.steps) {
+        const at = `${path}: ${w.id}:${st.id}`;
+        if (st.doc && !docs.has(st.doc)) errors.push(`${at} の 資料「${st.doc}」が 無い`);
+        for (const x of st.ladder?.words ?? [])
+          if (!wordIds.has(x)) errors.push(`${at} の ヒントの 言葉「${x}」が words.json に 無い`);
+        if (st.kind === "quiz" && st.answer >= st.options.length)
+          errors.push(`${at} の answer が 選択肢に 無い`);
+        if (st.kind === "sort")
+          for (const c of st.cards)
+            if (c.to.some((x) => !st.columns.some((k) => k.id === x)))
+              errors.push(`${at} の「${c.id}」の 列が 無い`);
+        if (st.kind === "pick")
+          for (const x of st.targets)
+            if (!docs.get(st.doc ?? "")?.rows.some((r) => r.id === x.row))
+              errors.push(`${at} の 行「${x.row}」が 資料に 無い`);
+        if (st.kind === "form")
+          for (const f of st.fields)
+            if (f.kind === "num" && f.answer === undefined)
+              errors.push(`${at} の「${f.id}」に 答えの 数字が 無い`);
+      }
+    }
+  }
+  collect(readJson(path), path, undefined, KURASHI_SKIP);
+}
+
 // ── 受託：要件定義の 後半と 見積もり（content/marine.json。docs/design/19_案件の構成.md §19・§20） ──
 // 判定の 字（anyOf）・列と 画面の id・光る 所・ことばの id は 学生が 読まない。
 const MARINE_SKIP = new Set([
@@ -1548,6 +1604,8 @@ for (const [path, data] of parsed) {
         errors.push(`${w}: 議事録「${b.mode}」の ミーティング（adv）が content/meetings に 無い`);
       if (b.t === "panel" && b.id === "marine" && !marineModes.has(b.mode ?? ""))
         errors.push(`${w}: 受託の 作業「${b.mode}」が content/marine.json の works に 無い`);
+      if (b.t === "panel" && b.id === "kurashi" && !kurashiModes.has(b.mode ?? ""))
+        errors.push(`${w}: 生活の 作業「${b.mode}」が content/kurashi.json の works に 無い`);
       if (b.t === "panel" && b.id === "wrap-report" && !reportIds.has(b.mode ?? ""))
         errors.push(`${w}: 報告「${b.mode}」が content/reports.json に 無い`);
       if (b.t === "panel" && b.id === "mail" && !mailIds.has(b.mode ?? ""))
