@@ -1340,6 +1340,24 @@
       "en": "For an office souvenir, individually wrapped sweets are handy: count the people first, and you can also leave one on the desk of someone who is away. It is a kind gesture, not a rule.",
       "image": "/img/nexmax/cheer.webp",
       "pose": "cheer"
+    },
+    {
+      "id": "nenmatsu-kiroku",
+      "title": "お金を 送った 記録",
+      "text": "外国の 家族に お金を 送ったら、記録を 取って おきましょう。",
+      "more": "家族 一人ずつの 記録が 要ります。お母さんと お父さんに 送る ときは、別べつに 送ると 分かりやすいです。",
+      "en": "To claim family living abroad as dependents, your company needs papers proving the relationship, records of money sent to each person that year, and Japanese translations. For family aged 30 to 69 the total must be 380,000 yen or more per person per year, unless they study abroad or have a disability. (Checked December 2026, rules for 2026)",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "nenmatsu-juminzei",
+      "title": "6月から 始まる 税金",
+      "text": "「住民税」は、町に 払う 税金です。前の 年の 給料で 決まります。",
+      "more": "6月の 給料から 引かれます。去年 働いて いない 人は、2年目の 6月から 始まる ことが あります。",
+      "en": "Resident tax is based on your income in the previous calendar year and is deducted from June to the following May. If you had little income before you started working, it may first appear on your payslip in June of your second year. (Osaka City, checked December 2026)",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
     }
   ]
 }

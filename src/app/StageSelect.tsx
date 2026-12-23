@@ -50,6 +50,7 @@ import kisha from "@content/stages/kisha.json";
 import bosai from "@content/stages/bosai.json";
 import taifu from "@content/stages/taifu.json";
 import shucho from "@content/stages/shucho.json";
+import nenmatsu from "@content/stages/nenmatsu.json";
 import yubin from "@content/stages/yubin.json";
 import ems from "@content/stages/ems.json";
 import kyuryo from "@content/stages/kyuryo.json";
@@ -159,6 +160,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   bosai: "smartphone",
   taifu: "ooame",
   shucho: "kaban",
+  nenmatsu: "zeikin",
   security: "pin",
   security2: "chat",
   irai: "menu",
@@ -433,6 +435,7 @@ function StageSelectView() {
   const bosaiOpen = isOpen("bosai");
   const taifuOpen = isOpen("taifu");
   const shuchoOpen = isOpen("shucho");
+  const nenmatsuOpen = isOpen("nenmatsu");
   const yubinOpen = isOpen("yubin");
   const emsOpen = isOpen("ems");
   const kyuryoOpen = isOpen("kyuryo");
@@ -2555,6 +2558,25 @@ function StageSelectView() {
                   {/* 地震と 台風の そなえ（docs/design/08_ランチと飲み会.md §5-6） */}
                   {/* 台風が 来る（docs/design/25_生活のステージ2.md §4） */}
                   {/* 東京へ 出張（docs/design/25_生活のステージ2.md §4） */}
+                  {/* 年末調整（docs/design/25_生活のステージ2.md §4） */}
+                  {tab === "nenmatsu" && (
+                    <StageTicketCard
+                      stageNo="nenmatsu"
+                      badgeKey="select.nenmatsu"
+                      stageId="nenmatsu"
+                      stage={nenmatsu}
+                      stops={NENMATSU_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#ece3f7_0%,#faf8fd_55%,#e0ecdf_100%)]"
+                      badgeBg="bg-[#5b3f86]"
+                      unlocked={nenmatsuOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/nenmatsu?from=${section}` : "/stage/nenmatsu")
+                      }
+                    />
+                  )}
+
                   {tab === "shucho" && (
                     <StageTicketCard
                       stageNo="shucho"
@@ -3089,6 +3111,11 @@ const SHUCHO_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "kaban", key: "shucho.stop1" },
   { img: "memo", key: "shucho.stop2" },
   { img: "speak", key: "shucho.stop3" },
+];
+const NENMATSU_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "zeikin", key: "nenmatsu.stop1" },
+  { img: "memo", key: "nenmatsu.stop2" },
+  { img: "speak", key: "nenmatsu.stop3" },
 ];
 const YUBIN_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "mail", key: "yubin.stop1" },

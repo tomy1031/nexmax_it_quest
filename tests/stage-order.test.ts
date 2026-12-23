@@ -125,7 +125,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
       "ginko",
     ]);
     expect(tabs("town2")).toEqual(["gomi", "kyoto", "kusuri", "byoin", "yubin", "ems"]);
-    expect(tabs("town3")).toEqual(["kyuryo", "yukyu", "bosai", "taifu", "shucho"]);
+    expect(tabs("town3")).toEqual(["kyuryo", "yukyu", "bosai", "taifu", "shucho", "nenmatsu"]);
   });
 
   it("仕事の 道は 1本道: 体験を 除いた 1つ 前の 仕事で 開く", () => {
@@ -149,8 +149,8 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
     }
     // 仕事の ステージには gate を 書かない
     expect(work.every((s) => s.gate === undefined)).toBe(true);
-    // 生活の ステージの 数（ランチ2・飲み会・終電・スーパー・区役所・銀行・ごみ・京都・薬局・病院・不在票・国際郵便・台風・出張・給料・有給・地震）
-    expect(life).toHaveLength(17);
+    // 生活の ステージの 数（ランチ2・飲み会・終電・スーパー・区役所・銀行・ごみ・京都・薬局・病院・不在票・国際郵便・台風・出張・年末調整・給料・有給・地震）
+    expect(life).toHaveLength(18);
   });
 
   it("第4週の 質問（shitsumon）は SES の 面接（skillsheet）より 前。案件の 順は 会社の 中 → SES → 受託 → 作って とどける", () => {
@@ -188,9 +188,10 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
         "ems",
         "taifu",
         "shucho",
+        "nenmatsu",
       ].sort(),
     );
-    expect(saves).toHaveLength(52);
+    expect(saves).toHaveLength(53);
   });
 
   it("after は 並びに ある ステージで、自分より 前", () => {
@@ -299,7 +300,10 @@ describe("開く 条件", () => {
     expect(openOf(workUntil("denwa")).get("kyuryo")).toBe(false);
     // 出張は マリンガードの 案件の 途中（要件定義の あと）
     expect(openOf(workUntil("shogai")).get("shucho")).toBe(false);
-    const all = openOf(workUntil("youken"));
+    expect(openOf(workUntil("youken")).get("shucho")).toBe(true);
+    // 年末調整は 見積もりの あと
+    expect(openOf(workUntil("youken")).get("nenmatsu")).toBe(false);
+    const all = openOf(workUntil("mitsumori"));
     for (const s of life) expect(all.get(s.tab), String(s.tab)).toBe(true);
   });
 

@@ -4400,6 +4400,14 @@
     "shucho.gosha": "号車",
     "shucho.deck": "デッキ",
     "shucho.de": "D・E",
-    "shucho.abc": "A・B・C"
+    "shucho.abc": "A・B・C",
+    "select.nenmatsu": "生活：年末調整",
+    "select.tabNenmatsu": "年末調整",
+    "nenmatsu.locked": "仕事の ステージ「見積もり」を クリアすると 遊べます。",
+    "nenmatsu.stop1": "お知らせを 読む",
+    "nenmatsu.stop2": "家族の 紙を 書く",
+    "nenmatsu.stop3": "4つの 数字",
+    "nenmatsu.certStage": "日本の 生活 年末調整",
+    "nenmatsu.certBody": "あなたは 年末調整の 説明を 聞き、外国に いる 家族の 紙を 書き、12月の 給料明細と 源泉徴収票の 4つの 数字を 読んで、分からない ことを 質問する ことが できました。"
   }
 }

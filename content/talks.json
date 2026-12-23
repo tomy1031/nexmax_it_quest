@@ -4296,6 +4296,113 @@
         "need": 1,
         "retry": "「〜の おみやげです。どうぞ。」と 書いて みましょう。"
       }
+    },
+    {
+      "id": "nenmatsu-shitsumon",
+      "partner": "risa",
+      "voice": "Aoede",
+      "either": true,
+      "persona": "You are Risa, a kind saleswoman at the Japanese IT company Next Make (ネクストメイク). You have just explained the year-end tax adjustment (年末調整) to %nickname%, a new programmer from Cambodia. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When %nickname% asks you something, answer in one or two very short sentences, using only these facts: the recalculation is normally done with the December salary; money may come back, or a shortfall is deducted; for family abroad the company needs papers that show they are family, records of the money sent, and Japanese translations; for family members aged 30 to 69, records of 380,000 yen or more sent in one year are needed, with some exceptions; the withholding slip is given by the end of January. For anything else say exactly 「いっしょに 総務部で 聞きましょう。」. Never calculate tax and never promise that money comes back. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "分からない ことは ありますか。",
+          "hint": "「お金は、いつ もどりますか。」",
+          "moreHints": ["「父の 紙も 要りますか。」", "「送った 記録は、どこで もらいますか。」"],
+          "check": [
+            ["か", "教えて", "おしえて", "ですか", "ますか"],
+            [
+              "税金",
+              "ぜいきん",
+              "お金",
+              "おかね",
+              "もど",
+              "戻る",
+              "戻り",
+              "記録",
+              "きろく",
+              "訳",
+              "やく",
+              "紙",
+              "かみ",
+              "書類",
+              "しょるい",
+              "家族",
+              "かぞく",
+              "母",
+              "父",
+              "はは",
+              "ちち",
+              "送る",
+              "送った",
+              "おく",
+              "給料",
+              "きゅうりょう",
+              "年末調整",
+              "ねんまつ",
+              "源泉徴収",
+              "数字",
+              "すうじ",
+              "いつ",
+              "どこ",
+              "何を",
+              "なにを",
+              "どう"
+            ]
+          ],
+          "need": 2,
+          "retry": "質問の 形で 言いましょう。「〜は、いつですか。」「〜は、何を 出しますか。」"
+        }
+      ],
+      "closing": "いい 質問ですね。総務部の 人にも 聞いて みましょう。",
+      "write": {
+        "step": 0,
+        "ask": "りささんへの 質問を 1つ 書きましょう。",
+        "hint": "「お金は、いつ もどりますか。」",
+        "check": [
+          ["か", "教えて", "おしえて", "ですか", "ますか"],
+          [
+            "税金",
+            "ぜいきん",
+            "お金",
+            "おかね",
+            "もど",
+            "戻る",
+            "戻り",
+            "記録",
+            "きろく",
+            "訳",
+            "やく",
+            "紙",
+            "かみ",
+            "書類",
+            "しょるい",
+            "家族",
+            "かぞく",
+            "母",
+            "父",
+            "はは",
+            "ちち",
+            "送る",
+            "送った",
+            "おく",
+            "給料",
+            "きゅうりょう",
+            "年末調整",
+            "ねんまつ",
+            "源泉徴収",
+            "数字",
+            "すうじ",
+            "いつ",
+            "どこ",
+            "何を",
+            "なにを",
+            "どう"
+          ]
+        ],
+        "need": 2,
+        "retry": "質問の 形で 書きましょう。「〜は、いつですか。」「〜は、何を 出しますか。」"
+      }
     }
   ]
 }

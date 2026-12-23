@@ -18,9 +18,10 @@ import { t } from "@/lib/t";
 import { Poster } from "@/factory/subway-parts";
 import { HomeUmbrellaStand } from "@/factory/rain-parts";
 import { EmsHomeExtras } from "@/stages/life/EmsHome";
+import { KurashiKami } from "@/stages/stage2/kurashi-office";
 import { TaifuHomeExtras } from "@/stages/life/TaifuHome";
 import { YubinHomeExtras } from "@/stages/life/YubinHome";
-import { EMS_HOME_ANCHORS, EMS_HOME_SHOTS } from "@/stages/life/yubinkyoku-parts";
+import { EMS_BOX, EMS_HOME_ANCHORS, EMS_HOME_SHOTS } from "@/stages/life/yubinkyoku-parts";
 import { YUBIN_HOME_ANCHORS, YUBIN_HOME_SHOTS } from "@/stages/life/yubin-parts";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
@@ -165,7 +166,10 @@ export function HomeScene({
   const stageId = usePlay((s) => s.stageId);
   const stageDay = usePlay((s) => s.stageDay) ?? HIRE_DAY;
   // カレンダーの 日: 前の 日の 夜は 入社式の 前の 日、再配達を 受け取る 夜は 次の 日、台風の 朝は 2日 あと、ほかは その ステージの 日
-  const today = homeDate(stageDay, night ? -1 : yubin ? 1 : rain && stageId === "taifu" ? 2 : 0);
+  const today = homeDate(
+    stageDay,
+    night ? -1 : yubin || stageId === "nenmatsu" ? 1 : rain && stageId === "taifu" ? 2 : 0,
+  );
   const winter = sceneSeason(stageDay) === "winter";
   const leaveAt = useGame((s) => s.leaveAt);
   const [umbrellaTaken, setUmbrellaTaken] = useState(false);
@@ -476,6 +480,16 @@ export function HomeScene({
       <Calendar date={today} />
       {yubin && <YubinHomeExtras />}
       {stageId === "ems" && <EmsHomeExtras />}
+      {stageId === "nenmatsu" && (
+        <>
+          <KurashiKami doc="nenmatsu-okasan" pos={EMS_BOX} approach={[-0.4, 0.1]} yaw={Math.PI} />
+          <WhySpot
+            why="nenmatsu-yaku"
+            position={[EMS_BOX[0] + 0.02, EMS_BOX[1] + 0.03, EMS_BOX[2] - 0.22]}
+            size={[0.3, 0.06, 0.12]}
+          />
+        </>
+      )}
       {stageId === "taifu" && !rain && <TaifuHomeExtras />}
       {stageId === "stage1" && leaveAt && !rain && !yubin && <LeaveNote time={leaveAt} />}
       {rain && (

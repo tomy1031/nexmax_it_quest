@@ -327,7 +327,7 @@ export async function runKurashi(page: Page, run: KurashiRun): Promise<KurashiRe
         await page.screenshot({
           path: `${SHOTS}/${run.id}-${p.sectionId}-wait-${w.replace(/[:]/g, "-")}.png`,
         });
-        for (const y of run.whys?.[w] ?? []) {
+        for (const y of run.whys?.[`${p.sectionId}/${w}`] ?? run.whys?.[w] ?? []) {
           await quest(page, "emit", `click:why-${y}`);
           await expect(page.getByTestId("why")).toBeVisible();
           await page.screenshot({ path: `${SHOTS}/${run.id}-why-${y}.png` });

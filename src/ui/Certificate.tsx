@@ -15,6 +15,7 @@ import byoin from "@content/stages/byoin.json";
 import bosai from "@content/stages/bosai.json";
 import taifu from "@content/stages/taifu.json";
 import shucho from "@content/stages/shucho.json";
+import nenmatsu from "@content/stages/nenmatsu.json";
 import yubin from "@content/stages/yubin.json";
 import ems from "@content/stages/ems.json";
 import skillsheet from "@content/stages/skillsheet.json";
@@ -124,6 +125,7 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   ginko: { stage: "ginko.certStage", body: "ginko.certBody", words: ginko.words },
   gomi: { stage: "gomi.certStage", body: "gomi.certBody", words: gomi.words },
   kyoto: { stage: "kyoto.certStage", body: "kyoto.certBody", words: kyoto.words },
+  nenmatsu: { stage: "nenmatsu.certStage", body: "nenmatsu.certBody", words: nenmatsu.words },
   shucho: { stage: "shucho.certStage", body: "shucho.certBody", words: shucho.words },
   taifu: { stage: "taifu.certStage", body: "taifu.certBody", words: taifu.words },
   bosai: { stage: "bosai.certStage", body: "bosai.certBody", words: bosai.words },

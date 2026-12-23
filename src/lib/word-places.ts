@@ -16,6 +16,7 @@ import gomi from "@content/stages/gomi.json";
 import bosai from "@content/stages/bosai.json";
 import taifu from "@content/stages/taifu.json";
 import shucho from "@content/stages/shucho.json";
+import nenmatsu from "@content/stages/nenmatsu.json";
 import yubin from "@content/stages/yubin.json";
 import ems from "@content/stages/ems.json";
 import kyuryo from "@content/stages/kyuryo.json";
@@ -201,6 +202,7 @@ const STAGES = [
   bosai,
   taifu,
   shucho,
+  nenmatsu,
   yubin,
   ems,
   kyuryo,
@@ -272,6 +274,7 @@ const SHOP_STAGES: Record<string, { sections: SectionLike[] }[]> = {
   bosai: [bosai],
   taifu: [taifu],
   shucho: [shucho],
+  nenmatsu: [nenmatsu],
   yubin: [yubin],
   ems: [ems],
   kyuryo: [kyuryo],

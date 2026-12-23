@@ -390,6 +390,7 @@ async function checkTownGrows(page: Page) {
       "bosai",
       "taifu",
       "shucho",
+      "nenmatsu",
       "kyuryo",
       "kintai",
       "horenso",

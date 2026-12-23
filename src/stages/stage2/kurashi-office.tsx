@@ -6,6 +6,8 @@ import { lookOf } from "@/stages/stage2/compe-parts";
 import { KURASHI_KAMI, KURASHI_RISA } from "@/stages/stage2/kurashi-shots";
 import { Chibi } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
+import type { V3 } from "@/three/layout";
+import { WhySpot } from "@/three/WhySpot";
 
 /**
  * 生活の ステージ（台風・出張・年末調整。docs/design/25_生活のステージ2.md §4）の オフィス。
@@ -17,9 +19,12 @@ const RISA = lookOf("risa");
 const DOC: Record<string, string> = {
   "taifu/s03-kaisha": "taifu-oshirase",
   "shucho/s01-yoyaku": "shucho-yotei",
+  "nenmatsu/s01-oshirase": "nenmatsu-tegami",
+  "nenmatsu/s03-meisai": "nenmatsu-meisai",
+  "nenmatsu/s04-gensen": "nenmatsu-gensen",
 };
 /** りささんが 自分の 机の 横に 立つ 場面。 */
-const RISA_AT = new Set(["shucho/s05-miyage"]);
+const RISA_AT = new Set(["shucho/s05-miyage", "nenmatsu/s01-oshirase", "nenmatsu/s04-gensen"]);
 /** 机に おみやげの 箱を 置く 場面。 */
 const MIYAGE_AT = "shucho/s05-miyage";
 
@@ -27,7 +32,12 @@ export function KurashiOfficeParts() {
   const at = usePlay((s) => `${s.stageId}/${s.sectionId}`);
   return (
     <>
-      <Kami doc={DOC[at]} />
+      {DOC[at] && (
+        <KurashiKami doc={DOC[at]} pos={KURASHI_KAMI} approach={[KURASHI_KAMI[0], 1.6]} />
+      )}
+      {at === "nenmatsu/s01-oshirase" && (
+        <WhySpot why="nenmatsu-naze" position={[2.72, 1.55, -4.85]} size={[0.4, 0.55, 0.1]} />
+      )}
       {RISA_AT.has(at) && <Risa />}
       {at === MIYAGE_AT && <Miyage />}
     </>
@@ -64,7 +74,18 @@ function Miyage() {
   return <mesh geometry={geo} material={FLAT} position={MIYAGE} raycast={() => null} />;
 }
 
-function Kami({ doc }: { doc: string | undefined }) {
+/** 立てて ある 資料（会社の 机・家の テーブル）。押せる 物は kami。 */
+export function KurashiKami({
+  doc,
+  pos,
+  approach,
+  yaw = 0,
+}: {
+  doc: string;
+  pos: V3;
+  approach: [number, number];
+  yaw?: number;
+}) {
   const waiting = usePlay((s) => s.waitingFor === "click:kami");
   const stand = useMemo(
     () =>
@@ -75,11 +96,10 @@ function Kami({ doc }: { doc: string | undefined }) {
     [],
   );
   useEffect(() => () => stand.dispose(), [stand]);
-  if (!doc) return null;
-  const [x, y, z] = KURASHI_KAMI;
+  const [x, y, z] = pos;
   return (
-    <Interactable id="kami" approach={[x, 1.6]} marker={[x, y + 0.52, z]} disabled={!waiting}>
-      <group position={KURASHI_KAMI}>
+    <Interactable id="kami" approach={approach} marker={[x, y + 0.52, z]} disabled={!waiting}>
+      <group position={pos} rotation={[0, yaw, 0]}>
         <mesh geometry={stand} material={FLAT} />
         <DocBoard
           id={doc}

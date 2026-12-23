@@ -117,5 +117,11 @@ export const EMS_HOME_ANCHORS: Layout["anchors"] = {
   "ems-living": { pos: [-0.5, 0, -0.3], yaw: Math.PI * 0.04 },
 };
 export const EMS_HOME_SHOTS: Layout["shots"] = {
+  /** テーブルに 立てた 紙（年末調整）。 */
+  "kurashi-tsukue": {
+    pos: [EMS_BOX[0], TABLE_Y + 0.42, EMS_BOX[2] - 0.62],
+    look: [EMS_BOX[0], TABLE_Y + 0.17, EMS_BOX[2]],
+    fov: 40,
+  },
   "ems-table": { pos: [-0.5, 1.62, 1.72], look: [-0.34, 0.34, 0.94], fov: 44 },
 };

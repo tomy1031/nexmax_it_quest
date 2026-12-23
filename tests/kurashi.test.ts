@@ -4,7 +4,9 @@ import talksJson from "@content/talks.json";
 import emsKiku from "@content/listenings/ems-madoguchi.json";
 import taifuKiku from "@content/listenings/taifu-news.json";
 import shuchoKiku from "@content/listenings/shucho-hoso.json";
+import nenmatsuKiku from "@content/listenings/nenmatsu-setsumei.json";
 import ems from "@content/stages/ems.json";
+import nenmatsu from "@content/stages/nenmatsu.json";
 import shucho from "@content/stages/shucho.json";
 import taifu from "@content/stages/taifu.json";
 import { kurashiFile, listeningFile, stageFile, talksFile } from "@/content/schema";
@@ -19,8 +21,8 @@ import {
 import { judgeMarineWrite, judgeSort, sortModel } from "@/lib/marine";
 
 /** 生活の ステージの 後半（国際郵便・台風・出張・年末調整。docs/design/25_生活のステージ2.md §4）。 */
-const KIKU = [emsKiku, taifuKiku, shuchoKiku].map((x) => listeningFile.parse(x));
-const STAGES = [ems, taifu, shucho].map((x) => stageFile.parse(x));
+const KIKU = [emsKiku, taifuKiku, shuchoKiku, nenmatsuKiku].map((x) => listeningFile.parse(x));
+const STAGES = [ems, taifu, shucho, nenmatsu].map((x) => stageFile.parse(x));
 const talks = talksFile.parse(talksJson).talks;
 
 describe("content/kurashi.json", () => {
@@ -80,6 +82,36 @@ describe("中身を 英語で 書く（国際郵便）", () => {
   });
 });
 
+describe("家族の 紙（年末調整）", () => {
+  const form = KURASHI.works
+    .find((w) => w.id === "nenmatsu-kazoku")!
+    .steps.find((s) => s.kind === "form")!;
+  it.each([
+    ["kankei", "母", true],
+    ["kankei", "はは", true],
+    ["kankei", "お母さん", false],
+    ["kankei", "父", false],
+    ["namae", "Sok Sophea", true],
+    ["okane", "４００，０００円", true],
+    ["okane", "40000", false],
+  ])("%s「%s」→ %s", (id, text, ok) => {
+    expect(
+      judgeField(
+        form.fields.find((f) => f.id === id)!,
+        text,
+      ).ok,
+    ).toBe(ok);
+  });
+  it("「もどる 人が 多い」と 書かない", () => {
+    // 学生が 読む 文だけ（説明の $comment は 見ない）
+    const { script, lines, memo } = listeningFile.parse(nenmatsuKiku);
+    const works = KURASHI.works.filter((w) => w.id.startsWith("nenmatsu"));
+    const text = JSON.stringify([nenmatsu, script, lines, memo, works]);
+    expect(text).toContain("もどる ことが あります");
+    expect(text).not.toMatch(/もどる 人が 多い/);
+  });
+});
+
 describe.each(KIKU.map((f) => [f.id, f] as const))("聞く 練習 %s", (_, file) => {
   const lines = file.lines!;
   it("6〜8文・1文 30字まで・「どう しますか」は 2問まで", () => {
@@ -129,6 +161,8 @@ describe("聞く 練習: ひらがなで 打っても 絵へ 進める", () => {
     ["ems-madoguchi", 5, "はやい やすい どちら"],
     ["taifu-news", 1, "つよい たいふう ちかづいて います"],
     ["taifu-news", 4, "そと もの へや いれて"],
+    ["nenmatsu-setsumei", 1, "ねんまつちょうせい 1ねん ぜいきん"],
+    ["nenmatsu-setsumei", 5, "おくった きろく かいしゃ だして"],
     ["shucho-hoso", 0, "でんしゃ のぞみ とうきょうゆき"],
     ["shucho-hoso", 2, "じゆうせき いちごうしゃ にごうしゃ"],
     ["shucho-hoso", 5, "とうきょう 11じ57ふん つきます"],

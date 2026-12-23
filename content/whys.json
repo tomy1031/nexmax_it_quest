@@ -684,6 +684,24 @@
       "en": "On the Tokaido Shinkansen, Mt. Fuji is on the E-seat side in both directions. It is visible only when the weather is clear, most often in winter.",
       "image": "/img/nexmax/cheer.webp",
       "pose": "cheer"
+    },
+    {
+      "id": "nenmatsu-naze",
+      "title": "なぜ 12月に 計算し直しますか？",
+      "text": "毎月の 税金は、だいたいの 計算です。1年の 給料が 決まると、正しい 税金が 分かります。",
+      "more": "家族や 保険の お金も、12月に いっしょに 計算します。会社が する ので、自分で 税務署に 行かなくても いい 人が 多いです。",
+      "en": "Income tax is withheld every month using a table that assumes your pay never changes. In December the yearly total is known, so the company recalculates the correct tax and refunds or collects the difference. Most employees then do not need to file a tax return themselves.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "nenmatsu-yaku",
+      "title": "なぜ 日本語の 訳が 要りますか？",
+      "text": "会社の 人が、紙の 中身を 読んで たしかめるからです。",
+      "more": "クメール語の 紙にも、英語の 紙にも、日本語の 訳を つけます。",
+      "en": "Documents written in a foreign language, English included, must be submitted together with a Japanese translation so that the content can be checked.",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
     }
   ]
 }

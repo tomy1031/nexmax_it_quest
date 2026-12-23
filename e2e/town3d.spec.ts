@@ -241,7 +241,7 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await page.getByTestId("area-tab-town3").click();
   await expect
     .poll(() => areaSpotIds(page))
-    .toEqual(["kyuryo", "yukyu", "bosai", "taifu", "shucho"]);
+    .toEqual(["kyuryo", "yukyu", "bosai", "taifu", "shucho", "nenmatsu"]);
   await page.getByTestId("stage-tab-kyuryo").click();
   await expect(page.getByTestId("stage-card-kyuryo")).toBeVisible();
   await page.waitForTimeout(300);

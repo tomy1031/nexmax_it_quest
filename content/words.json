@@ -6749,20 +6749,14 @@
     },
     {
       "id": "yaku",
-      "word": "役",
-      "icon": "🎭",
-      "easy": "練習で、ほかの 人に なる ことです。",
-      "en": "role",
-      "kind": "work",
+      "word": "訳",
+      "icon": "🔤",
+      "easy": "外国語を、ほかの 言葉に した 文です。",
+      "en": "translation",
+      "kind": "life",
       "jlpt": "N3",
-      "used": {
-        "text": "私が お客さまの 役を します。",
-        "where": "スキルシートと 面接",
-        "en": "I will play the role of the client."
-      },
-      "example": "練習で、先輩が お客さまの 役を しました。",
-      "img": "yaku.webp",
-      "exampleEn": "During practice, my senior colleague played the role of the client."
+      "example": "紙に 日本語の 訳を つけます。",
+      "exampleEn": "I attach a Japanese translation to the document."
     },
     {
       "id": "shiraberu",
@@ -11908,6 +11902,28 @@
       "jlpt": "N2",
       "example": "デッキに 出て、電話を します。",
       "exampleEn": "I go out to the deck and make a phone call."
+    },
+    {
+      "id": "nenmatsu-chosei",
+      "word": "年末調整",
+      "icon": "🧮",
+      "easy": "12月に、1年の 税金を 計算し直す ことです。",
+      "en": "year-end tax adjustment",
+      "kind": "life",
+      "jlpt": "N1",
+      "example": "年末調整の 紙を 会社に 出します。",
+      "exampleEn": "I hand in the year-end tax adjustment form to the company."
+    },
+    {
+      "id": "gensen-choshuhyo",
+      "word": "源泉徴収票",
+      "icon": "📄",
+      "easy": "1年の 給料と 税金が 書いて ある 紙です。",
+      "en": "tax withholding slip",
+      "kind": "life",
+      "jlpt": "N1",
+      "example": "会社から 源泉徴収票を もらいました。",
+      "exampleEn": "I received my tax withholding slip from the company."
     }
   ]
 }
