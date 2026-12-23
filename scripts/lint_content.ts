@@ -78,6 +78,7 @@ import {
   furikaeriFile,
   renrakuFile,
   seiriFile,
+  miseruFile,
   sekkeiFile,
   testFile,
   kurashiFile,
@@ -766,6 +767,59 @@ const SEIRI_SKIP = new Set([
       errors.push(`${path}: 「同じ」の 日数が 基準の 日数と ちがう`);
   }
   collect(readJson(path), path, undefined, SEIRI_SKIP);
+}
+// ── ページを 見せる（content/miseru.json。docs/design/26_ページを見せる.md） ──
+// 言い方の 見分けの 字（heard）・id・色の 番号・置く 所は 学生が 読まない。
+const MISERU_SKIP = new Set([
+  "yomi",
+  "told",
+  "persona",
+  "aiPersona",
+  "$comment",
+  "id",
+  "meeting",
+  "section",
+  "heard",
+  "main",
+  "soft",
+  "ink",
+  "face",
+  "then",
+  "given",
+  "order",
+  "storyAt",
+  "storySize",
+  "color",
+  "photoAt",
+  "big",
+  "target",
+  "words",
+]);
+{
+  const path = "content/miseru.json";
+  const data = check(path, miseruFile);
+  if (data) {
+    parsed.set(path, data);
+    const ids = new Set(data.zairyo.map((z) => z.id));
+    if (ids.size !== data.zairyo.length) errors.push(`${path}: 材料の id が 重なって いる`);
+    for (const id of data.okuda.page.given)
+      if (!ids.has(id)) errors.push(`${path}: 奥田さんの ページの 材料「${id}」が 無い`);
+    if (!data.colors.some((c) => c.id === data.okuda.page.color))
+      errors.push(`${path}: 奥田さんの ページの 色が colors に 無い`);
+    // 人が 言う 文は 30字まで
+    const spoken: string[] = [];
+    const pick = (v: unknown) => {
+      if (typeof v === "string") spoken.push(v);
+      else if (Array.isArray(v)) v.forEach(pick);
+      else if (v && typeof v === "object")
+        for (const [k, x] of Object.entries(v)) if (!["face", "then", "page"].includes(k)) pick(x);
+    };
+    pick([data.shacho, data.hendy, data.okuda, data.ai, data.zairyo.map((z) => z.tell)]);
+    for (const x of spoken)
+      if ([...x.replace(/%[a-z]+%/g, "□□□□")].length > 30)
+        errors.push(`${path}: 言う 文が 30字を こえて いる: ${x}`);
+  }
+  collect(readJson(path), path, undefined, MISERU_SKIP);
 }
 // ── 設計書を 読む（content/sekkei.json。docs/design/19_案件の構成.md §16） ──
 // コード（code・start・want・keys）・判定の ことば（anyOf・keywords）・AI に わたす 英語（context・check）・光る 所（target）は 学生が 読まない。
@@ -1728,6 +1782,12 @@ for (const [path, data] of parsed) {
       }
       if (b.t === "panel" && b.id === "seiri" && !["board", "kazoeru"].includes(b.mode ?? ""))
         errors.push(`${w}: 整理の 画面「${b.mode}」が 無い（board・kazoeru）`);
+      if (
+        b.t === "panel" &&
+        b.id === "miseru" &&
+        !["tsutaeru", "miseru", "naosu", "kurabe"].includes(b.mode ?? "")
+      )
+        errors.push(`${w}: ページの 画面「${b.mode}」が 無い（tsutaeru・miseru・naosu・kurabe）`);
       if (
         b.t === "panel" &&
         b.id === "sekkei" &&

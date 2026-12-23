@@ -57,6 +57,7 @@ import shitsumonAdvJson from "@content/stages/shitsumon-adv.json";
 import stage3AdvJson from "@content/stages/stage3-adv.json";
 import idoShiruJson from "@content/stages/ido-shiru.json";
 import aobaSeiriJson from "@content/stages/aoba-seiri.json";
+import aobaMiseruJson from "@content/stages/aoba-miseru.json";
 import idoChosaJson from "@content/stages/ido-chosa.json";
 import sekkeiJson from "@content/stages/sekkei.json";
 import testJson from "@content/stages/test.json";
@@ -144,6 +145,7 @@ const STAGES: Record<string, StageFile> = {
   "shitsumon-adv": shitsumonAdvJson as StageFile,
   "stage3-adv": stage3AdvJson as StageFile,
   "aoba-seiri": aobaSeiriJson as StageFile,
+  "aoba-miseru": aobaMiseruJson as StageFile,
   sekkei: sekkeiJson as StageFile,
   test: testJson as StageFile,
   youken: youkenJson as StageFile,

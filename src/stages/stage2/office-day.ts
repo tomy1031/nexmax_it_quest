@@ -51,6 +51,7 @@ const SKY: Record<string, OfficeSky | Record<string, OfficeSky>> = {
   denwa: "afternoon",
   mail: "afternoon",
   "aoba-seiri": "cloudy",
+  "aoba-miseru": "clear",
   // 午後 3時から。ヘンディさんが もどるのは 5時
   "denwa-adv": {
     "s01-denwa": "afternoon",

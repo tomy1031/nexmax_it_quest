@@ -11291,6 +11291,18 @@
       "jlpt": "N2",
       "example": "優先席で おばあさんが 座って います。",
       "exampleEn": "An elderly woman is sitting in the priority seat."
+    },
+    {
+      "id": "kininaru",
+      "word": "気に なる",
+      "forms": ["気に なります", "気に なって", "気になる", "気になります"],
+      "icon": "🤔",
+      "easy": "「もっと 知りたい」「だいじょうぶかな」と 思う こと。",
+      "en": "to be on one's mind; to concern",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "この ページは、どこが 気に なりますか。",
+      "exampleEn": "What about this page is on your mind?"
     }
   ]
 }

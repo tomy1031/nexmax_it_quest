@@ -1038,6 +1038,10 @@ async function main() {
       ["34_16_shucho_hoso", "/stage/shucho?fast=1", "listening-lines", "shucho-hoso"],
       ["34_17_taifu_news", "/stage/taifu?fast=1", "listening-lines", "taifu-news"],
       ["34_18_taifu_zaitaku", "/stage/taifu?fast=1", "tsutaeru", "taifu-zaitaku"],
+      // ページを 見せる（docs/design/26_ページを見せる.md）: AIに 伝える・見せながら 聞く・見くらべる
+      ["35_01_miseru_tsutaeru", "/stage/aoba-miseru?fast=1", "miseru", "tsutaeru"],
+      ["35_02_miseru_miseru", "/stage/aoba-miseru?fast=1&from=s02-miseru", "miseru", "miseru"],
+      ["35_03_miseru_kurabe", "/stage/aoba-miseru?fast=1&from=s04-kurabe", "miseru", "kurabe"],
     ]) {
       await page.goto(`${baseUrl}${url}`, { waitUntil: "domcontentloaded" });
       await page.waitForFunction(() => Boolean(window.__quest?.play().scene), null, {
