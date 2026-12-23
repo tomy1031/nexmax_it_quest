@@ -4639,7 +4639,7 @@
       "icon": "🔢",
       "img": "fuda.webp",
       "easy": "字や 番号が 書いて ある 小さい 板です。",
-      "en": "a small tag with a number (for a shoe cupboard, it is also the key)",
+      "en": "a small sign or tag with words or numbers (on a shoe cupboard, it is also the key)",
       "kind": "life",
       "jlpt": "N3",
       "used": {
@@ -9027,9 +9027,9 @@
       "kind": "life",
       "jlpt": "N5",
       "used": {
-        "text": "質問には、理由を 短く 答えます。",
+        "text": "質問には、理由を 短く 分かりやすく 答えます。",
         "where": "レビューの コメント",
-        "en": "When answering a question, give the reason briefly."
+        "en": "When answering a question, give the reason briefly and clearly."
       },
       "example": "返事は 短い 文で 書きます。",
       "img": "mijikai.webp",

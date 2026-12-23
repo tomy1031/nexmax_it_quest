@@ -13,6 +13,7 @@ import {
   todayWorked,
   worked,
   yamadaRows,
+  todayLabel,
 } from "@/lib/kintai";
 import {
   applyKintaiFx,
@@ -45,14 +46,20 @@ describe("勤怠と 退勤（docs/design/12_1日目の流れ.md §5-4）", () =>
     expect(parseDur("ひる")).toBeNull();
   });
 
-  it("出勤は ゲートの 時刻。定時・入社式の 時刻には それぞれの 直す こと", () => {
+  it("今日の 日付は、どの 年でも 4月の 月曜日（入社式の 日・休みの 日に しない）", () => {
+    expect(todayLabel(new Date(2026, 3, 1))).toBe("4月13日（月）");
+    expect(todayLabel(new Date(2027, 3, 1))).toBe("4月12日（月）");
+    expect(todayLabel(new Date(2028, 3, 1))).toBe("4月10日（月）");
+  });
+
+  it("出勤は ゲートの 時刻。定時・予定の 時刻には それぞれの 直す こと", () => {
     expect(checkIn("8:38").ok).toBe(true);
     expect(checkIn("８時３８分").ok).toBe(true);
     expect(fix(checkIn(""))).toBe("kintai.e.inEmpty");
     expect(fix(checkIn("くじ"))).toBe("kintai.e.timeForm");
     expect(fix(checkIn("9:00"))).toBe("kintai.e.inTeiji");
-    // 入社式は 9:00（定時と 同じ）。研修の 13:00 は「もう 会社の 中」
-    expect(fix(checkIn("13:00"))).toBe("kintai.e.inEvent");
+    // 依頼の 14:00 は「もう 会社の 中」
+    expect(fix(checkIn("14:00"))).toBe("kintai.e.inEvent");
     expect(fix(checkIn("8:30"))).toBe("kintai.e.inGate");
   });
 

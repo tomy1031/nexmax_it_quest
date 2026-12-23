@@ -103,9 +103,21 @@ async function clickTarget(page: Page, id: string, d: [number, number, number]) 
       },
       [id, d] as const,
     );
+  // カメラが 止まるまで 待つ。遅い 機械では 250ミリ秒の 間に 絵が 1枚も 進まない ことが あり、
+  // 時間だけで 見ると 動いて いる 途中を「止まった」と まちがえる。だから 絵が 8枚 進む 間も 待つ。
+  const frames = () =>
+    page.evaluate(
+      () =>
+        new Promise<void>((done) => {
+          let n = 8;
+          const tick = () => (--n > 0 ? requestAnimationFrame(tick) : done());
+          requestAnimationFrame(tick);
+        }),
+    );
   let last = await at();
   for (let i = 0; i < 40; i += 1) {
     await page.waitForTimeout(250);
+    await frames();
     const now = await at();
     if (last && now && Math.hypot(now.x - last.x, now.y - last.y) < 0.6) break;
     last = now;

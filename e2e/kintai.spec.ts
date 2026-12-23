@@ -113,8 +113,8 @@ async function nyuryoku(page: Page) {
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/kintai-nyuryoku-0.png` });
   await ladder(page, "nyuryoku", "shukkin", 1, "けいは");
-  // 1回目: 研修の 時刻（もう 会社の 中）と、ランチの 時刻（長さで ない）
-  await page.getByTestId("kintai-in").fill("13:00");
+  // 1回目: 依頼の 時刻（もう 会社の 中）と、ランチの 時刻（長さで ない）
+  await page.getByTestId("kintai-in").fill("14:00");
   await page.getByTestId("kintai-rest").fill("12:00");
   await page.getByTestId("kintai-check").click();
   await expect(page.getByTestId("kintai-mark-in")).toHaveText("✕");
