@@ -197,8 +197,11 @@ describe.each(["matsuri", "bonenkai", "hatsumode"])("季節の 行事 %s", (id) 
     expect(panels.filter((b) => b.id === "kurashi").length).toBeGreaterThan(0);
   });
 
-  it("日付の 札を 使わない。同じ 文の 質問が 2つ ない。お酒を すすめない", () => {
-    expect(all.some((b) => b.t === "time-card")).toBe(false);
+  it("日付の 札は、前の 話（夏祭り）の 始めだけ。同じ 文の 質問が 2つ ない。お酒を すすめない", () => {
+    // 開く 合図の 仕事（8月30日）より 前の 日なので「8月の 話です。」と 言う（§7。tests/stage-dates.test.ts）
+    const cards = all.filter((b) => b.t === "time-card");
+    expect(cards).toHaveLength(id === "matsuri" ? 1 : 0);
+    if (cards[0]) expect(all[0]).toMatchObject({ t: "time-card", lead: "8月の 話です。" });
     const prompts = all.filter((b) => b.t === "choice").map((b) => b.prompt);
     expect(new Set(prompts).size).toBe(prompts.length);
     expect(JSON.stringify(data)).not.toMatch(/ビール|日本酒|ワイン/u);

@@ -51,13 +51,8 @@ const plain = (page: Page, testId: string) =>
     return (c.textContent ?? "").replace(/\s/g, "");
   });
 
-/** ゲームの 中の 4月1日（今日より 前なら 次の 年。src/lib/season.ts の gameDate と 同じ）。 */
-function gameDay(): Date {
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const d = new Date(now.getFullYear(), 3, 1);
-  return d < today ? new Date(now.getFullYear() + 1, 3, 1) : d;
-}
+/** ゲームの 中の 4月1日（src/lib/season.ts の gameDate と 同じ）。 */
+const gameDay = () => new Date(2027, 3, 1);
 const WEEK = ["日曜日", "月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日"];
 
 async function setup(page: Page) {

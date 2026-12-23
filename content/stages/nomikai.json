@@ -2,7 +2,7 @@
   "id": "nomikai",
   "title": "日本の 生活：はじめての 飲み会",
   "subtitle": "居酒屋で、席・乾杯・料理・帰り方を 体験します。",
-  "day": "04-01",
+  "day": "04-23",
   "chapters": [
     {
       "no": 1,
@@ -54,7 +54,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -248,7 +248,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "pose",
@@ -419,7 +419,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "pose",
@@ -606,7 +606,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "pose",
@@ -760,7 +760,7 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "気を つけて 帰って ください。また 明日。"
+          "text": "気を つけて 帰って ください。また 来週。"
         },
         {
           "t": "objective",
@@ -806,7 +806,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "cheer",
-          "text": "明日の 朝、もう一度 お礼を 言いましょう。"
+          "text": "月曜日に、もう一度 お礼を 言いましょう。"
         },
         {
           "t": "end"

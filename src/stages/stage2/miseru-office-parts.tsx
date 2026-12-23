@@ -136,7 +136,7 @@ export function MiseruWall() {
 }
 
 /** この 日より あとの 会社の かべに 出す、自分の Aobaの ページ（最後まで 終えた 学生だけ）。 */
-const SHOWN_AFTER = "04-23";
+const SHOWN_AFTER = "06-22";
 export function MiseruKeepsake() {
   const wall = useMiseru(myWallPage);
   if (!wall || sceneDay() <= SHOWN_AFTER) return null;

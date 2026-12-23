@@ -67,8 +67,8 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
       "ses",
       "aoba",
       "deliver",
-      "ido",
       "marine",
+      "ido",
       "town1",
       "town2",
       "town3",
@@ -85,8 +85,8 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
       "ses",
       "aoba",
       "deliver",
-      "ido",
       "marine",
+      "ido",
       "town1",
       "town2",
       "town3",
@@ -502,7 +502,7 @@ describe("次に 遊ぶ ステージ（1つだけ 光る）", () => {
   });
 
   it("仕事を 全部 クリアすると、町の 生活の まだの いちばん 前が 光る。全部 クリアすると 無い", () => {
-    expect(nextOf(workUntil("mitsumori"))).toEqual(["hanami"]);
+    expect(nextOf(workUntil("ido-release"))).toEqual(["hanami"]);
     const all = Object.fromEntries(STAGE_ORDER.map((s) => [s.save, done]));
     expect(nextOf(all)).toEqual([]);
   });

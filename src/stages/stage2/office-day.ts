@@ -88,22 +88,22 @@ const FIXED_CREW = new Set([
 
 /** おみやげが 台に ある 日。京都の おみやげは、週末に 自分が 持って きた 物（kyoto の つぎの 日から）。 */
 const SWEETS: Record<string, OfficeSweets> = {
-  "04-07": "sakuramochi",
-  "04-16": "yatsuhashi",
-  "04-27": "cookie",
-  "05-12": "kashiwamochi",
-  "05-25": "cookie",
-  "11-12": "manju",
+  "04-05": "sakuramochi",
+  "04-26": "kashiwamochi",
+  "05-25": "yatsuhashi",
+  "07-05": "cookie",
+  "08-30": "cookie",
+  "11-19": "manju",
 };
 
 /** 自分の 机に 物が ふえる 日（この日から ある）。 */
 const DESK: [string, DeskItem][] = [
-  ["04-07", "postcard"],
+  ["04-14", "postcard"],
   // 京都の 小さい 鳥居（kyoto の 週末の あと）
-  ["04-16", "torii"],
-  ["04-27", "cactus"],
+  ["05-17", "torii"],
+  ["07-05", "cactus"],
   // 大阪城の 絵はがき（ido-shiru で 行った あと）
-  ["05-25", "castle"],
+  ["09-29", "castle"],
   ["11-01", "momiji-card"],
 ];
 

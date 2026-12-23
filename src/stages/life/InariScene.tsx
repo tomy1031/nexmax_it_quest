@@ -123,9 +123,10 @@ export function InariScene() {
       // 札の 正面から（屋根の 柱が 札の 字に かからない）
       chozuya: { pos: [-2.3, 2.0, -4.2], look: [CHOZU[0] - 0.4, 1.15, CHOZU[2]], fov: 52 },
       "chozuya-sign": {
-        pos: [CHOZU_SIGN[0] + 2.1, 1.6, CHOZU_SIGN[2] + 0.35],
-        look: [CHOZU_SIGN[0], 1.5, CHOZU_SIGN[2]],
-        fov: 46,
+        // 4行 全部が、セリフの 枠の 上に 入る
+        pos: [CHOZU_SIGN[0] + 2.5, 1.8, CHOZU_SIGN[2] + 0.35],
+        look: [CHOZU_SIGN[0], 1.18, CHOZU_SIGN[2]],
+        fov: 50,
       },
       // お賽銭の 箱（下）と 鈴（上）の 両方が、セリフの 枠の 上に 入る
       honden: { pos: [3.0, 2.2, -7.0], look: [0, 1.0, -13.4], fov: 58 },
@@ -487,7 +488,7 @@ function ChozuSign() {
           lines.forEach((k, i) => {
             drawRuby(ctx, t(k), w * 0.04, h * (0.36 + i * 0.185), {
               size: h * 0.068,
-              color: i === 3 ? "#b9401f" : "#2a2523",
+              color: "#2a2523",
               rubyColor: "#0a6bd6",
             });
           });

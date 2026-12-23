@@ -4,7 +4,7 @@
   "tasks": [
     {
       "id": "aoba-meeting",
-      "weekAfter": "04-16",
+      "weekAfter": "06-30",
       "title": "来週の 予定",
       "slots": [
         { "id": "am", "start": "10:00", "end": "11:00" },

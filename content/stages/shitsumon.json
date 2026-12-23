@@ -2,7 +2,7 @@
   "id": "shitsumon",
   "title": "チャットで 質問：エラーを 先輩に 聞く",
   "subtitle": "開発の 環境で エラー。自分で 試して、それでも だめなら チャットで 質問します。",
-  "day": "04-07",
+  "day": "04-21",
   "chapters": [
     { "no": 1, "title": "環境を 作る" },
     { "no": 2, "title": "チャットで 質問する" },
@@ -29,7 +29,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "もうすぐ Aobaの 仕事が 始まります。"
+          "text": "次の 仕事の 準備を します。"
         },
         {
           "t": "say",
@@ -232,7 +232,7 @@
         { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "hendy", "text": "解決して、よかったです！" },
         { "t": "say", "who": "hendy", "text": "質問の 書き方、とても いいです。" },
-        { "t": "say", "who": "hendy", "text": "もうすぐ 始まります。Aobaを よろしく。" },
+        { "t": "say", "who": "hendy", "text": "準備が できましたね。次も よろしく。" },
         { "t": "unfocus" },
         {
           "t": "memo-add",

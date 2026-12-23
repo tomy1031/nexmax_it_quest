@@ -2,7 +2,7 @@
   "id": "matsuri",
   "title": "夏：川の そばの 夏祭り",
   "subtitle": "8月の 土曜日。浴衣を 着て、会社の 人と 夏祭りへ 行きます。",
-  "day": "08-01",
+  "day": "08-19",
   "chapters": [
     {
       "no": 1,
@@ -57,6 +57,12 @@
       "words": ["natsumatsuri", "yukata", "kariru", "genkin", "hanabi"],
       "beats": [
         {
+          "t": "time-card",
+          "day": 0,
+          "time": "17:30",
+          "lead": "8月の 話です。"
+        },
+        {
           "t": "wear",
           "outfit": "office"
         },
@@ -64,7 +70,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "8月です。とても 暑いです。"
+          "text": "とても 暑いです。"
         },
         {
           "t": "say",

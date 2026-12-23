@@ -438,8 +438,8 @@ async function checkTownGrows(page: Page) {
   await page.goto("/stages?view=area");
   await expect(page.getByTestId("stage-select-screen")).toHaveAttribute("data-night", "true");
   await expect(page.getByTestId("town-night")).toBeVisible();
-  // 全部 クリアした 人は 仕事の いちばん 後ろの エリア（受託 %client%）が 開く。ステージ3の カードを 選んで 重なりを 見る
-  await expect(page.getByTestId("area-tab-marine")).toHaveAttribute("aria-pressed", "true");
+  // 全部 クリアした 人は 仕事の いちばん 後ろの エリア（自社開発 IDO）が 開く。ステージ3の カードを 選んで 重なりを 見る
+  await expect(page.getByTestId("area-tab-ido")).toHaveAttribute("aria-pressed", "true");
   await page.getByTestId("area-tab-aoba").click();
   await page.getByTestId("stage-tab-3").click();
   await page.waitForTimeout(1200);
