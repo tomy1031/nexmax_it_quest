@@ -1,21 +1,51 @@
 name: CI
 
+# 流す 物の 決まりは AGENTS.md の「テスト」。
+# - check（型・ESLint・教材・単体テスト・ビルド。3分くらい）: PR に push する たび・本体に 入った たび
+# - e2e（全部の 画面テスト）: PR を 開いた とき（下書きなら 下書きを 外した とき）に 1回だけ。
+#   開いた あとの push では 走り直さず、走って いる 分も 止めない。本体は 毎日 1回、夜中に 流す
 on:
   pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
   push:
-    # 基本の ブランチは claude/friendly-darwin-6uwkf1（main は 無い）。マージの あとも 動く ように
+    # 基本の ブランチは claude/friendly-darwin-6uwkf1（main は 無い）。マージの あとは check だけ
     branches: [main, claude/friendly-darwin-6uwkf1]
+  schedule:
+    # 日本時間の 夜中 2時（UTC 17:00）。ふだんの 枝（default branch）で 動く
+    - cron: "0 17 * * *"
+  # もう1回 全部を 流したい とき: Actions の「Run workflow」で ブランチを 選ぶ
+  workflow_dispatch:
 
-# 同じ プルリクエストに 続けて push した ときは、古い 実行を 止めて 新しい 方だけ 走らせる
+# push の たびの check は、新しい 方だけ 走らせる。全部の 画面テストの 実行とは 組を 分ける
+# （前は 同じ 組だったので、push する たびに 2時間の テストが 途中で 止まって やり直しに なって いた）
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}-${{ github.event.action == 'synchronize' && 'push' || 'full' }}
   cancel-in-progress: true
 
 jobs:
   check:
     runs-on: ubuntu-latest
+    outputs:
+      browser: ${{ steps.scope.outputs.browser }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # PR で 変わった ファイルを 調べる ため、ひとつ 前の コミットまで 取る
+          fetch-depth: 2
+      # 文書・絵の 元・事前の 音声・単体テスト・道具（tools）だけの PR では、画面テストを 流さない
+      - id: scope
+        name: 画面テストが 要るか
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          browser=yes
+          if [ "$EVENT" = "pull_request" ]; then
+            files=$(git -c core.quotePath=false diff --name-only HEAD^1 HEAD)
+            if [ -n "$files" ] && ! grep -qvE '^(docs|codex_out|public/audio|tests|tools|\.agents|\.gemini)/|\.md$' <<< "$files"; then
+              browser=no
+            fi
+          fi
+          echo "browser=$browser" | tee -a "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -30,12 +60,31 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     needs: check
-    # ステージが ふえて 4台でも 2時間を こえる ように なったので、8台に 分けて 同時に 走らせる
+    # 流すのは、夜の 1回・手で 動かした とき・PR を 開いた ときだけ。
+    # 題名が「小さな直し」で 始まる PR と、下書きの PR では 流さない
+    # 夜の 1回と 手で 動かした ときは、check が 落ちて いても 流す。
+    # PR で check が 落ちたら 流さない（直した あと、手で 1回 流す）
+    if: >-
+      !cancelled() &&
+      (
+        github.event_name == 'schedule' ||
+        github.event_name == 'workflow_dispatch' ||
+        (
+          github.event_name == 'pull_request' &&
+          needs.check.result == 'success' &&
+          needs.check.outputs.browser == 'yes' &&
+          github.event.action != 'synchronize' &&
+          !github.event.pull_request.draft &&
+          !startsWith(github.event.pull_request.title, '小さな直し')
+        )
+      )
+    # 8台では いちばん 遅い 台が 2時間ちかく（早い 台は 30分くらい）かかった。同じ 264本を 16台に 分けると、
+    # いちばん 遅い 台で 75分くらいの 見込み。同時に 動かせるのは 20台まで（2026-12-23 に 実測）なので、これより ふやさない
     # （公開の リポジトリなので、GitHub の 標準の 機械は 無料）
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -47,8 +96,8 @@ jobs:
       # （その 置き場が 403 を 返すと、apt が 止まって テストが 始まらない ことが あった。2026-12-16）
       - run: sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
       - run: npx playwright install --with-deps chromium
-      # --fully-parallel: ファイルでは なく テスト 1本ずつで 8台に 分ける（重い ステージが 1台に 集まらない ように）
-      - run: npm run e2e -- --fully-parallel --shard=${{ matrix.shard }}/8
+      # --fully-parallel: ファイルでは なく テスト 1本ずつで 分ける（重い ステージが 1台に 集まらない ように）
+      - run: npm run e2e -- --fully-parallel --shard=${{ matrix.shard }}/${{ strategy.job-total }}
       # 落ちた テストの その ときの 画面の ようす（ARIA の 写し）を ログに 出す。成果物を 開かなくても 原因が 読める
       - name: 落ちた テストの 画面の ようす
         if: failure()
