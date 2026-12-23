@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { passWordPreview } from "./helpers";
+import { passTimeCardIfShown, passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -79,6 +79,7 @@ test("区役所で 住所の 届け出を 最初から 最後まで 通す", asy
   const deadline = Date.now() + 14 * 60 * 1000;
 
   while (Date.now() < deadline) {
+    if (await passTimeCardIfShown(page)) continue;
     const p = await play(page);
     if (p.wordPreview) {
       if (!seen.has(`preview-${p.sectionId}`)) {

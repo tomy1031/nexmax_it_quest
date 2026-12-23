@@ -2,7 +2,7 @@
   "id": "security",
   "title": "情報セキュリティの 研修：会社の データを 守ろう",
   "subtitle": "今日は セキュリティの 研修です。お客さまの 大事な データを 守る 約束を、オフィスで やって 覚えます。",
-  "day": "04-01",
+  "day": "04-12",
   "chapters": [
     {
       "no": 1,
@@ -54,7 +54,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "fx",
@@ -366,7 +366,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "fx",
@@ -526,7 +526,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "fx",
@@ -719,7 +719,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "fx",

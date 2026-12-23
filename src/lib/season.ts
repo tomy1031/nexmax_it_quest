@@ -38,20 +38,24 @@ function monthDay(md: string): [number, number] {
   return md.split("-").map(Number) as [number, number];
 }
 
-/** ゲームの中の入社式の日（今日から見て、次に来る その日。今日がその日なら今日）。 */
-export function gameDate(now = new Date()): Date {
+/**
+ * ゲームの中の入社の年。授業（2027年1月〜6月）のとちゅうで変わらないように、1つに決める。
+ * 台本と教材には「8月 16日、月曜日」のように曜日つきの日付がある。年を変えるときは、曜日も全部直す（tests/stage-dates.test.ts が見はる）。
+ */
+export const GAME_YEAR = 2027;
+
+/** ゲームの中の入社式の日。 */
+export function gameDate(): Date {
   const [m, d] = monthDay(HIRE_DAY);
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const day = new Date(now.getFullYear(), m - 1, d);
-  return day < today ? new Date(now.getFullYear() + 1, m - 1, d) : day;
+  return new Date(GAME_YEAR, m - 1, d);
 }
 
-/** 入社式から1年の間の MM-DD の日（4月1日〜12月31日は入社の年、1月〜3月は次の年）。 */
-export function dateOfDay(md: string, now = new Date()): Date {
-  const hire = gameDate(now);
+/** MM-DD の日。3月は入社の前（部屋さがし・入社式の前の日）、4月〜12月は入社の年、1月・2月は次の年。 */
+export function dateOfDay(md: string): Date {
+  const hire = gameDate();
   const [m, d] = monthDay(md);
   const day = new Date(hire.getFullYear(), m - 1, d);
-  return day < hire ? new Date(hire.getFullYear() + 1, m - 1, d) : day;
+  return m < 3 ? new Date(hire.getFullYear() + 1, m - 1, d) : day;
 }
 
 /** いま遊んでいるステージの日（MM-DD）。ステージの外では入社式の日。 */
@@ -60,8 +64,8 @@ export function sceneDay(): string {
 }
 
 /** いま遊んでいるステージの日。 */
-export function sceneDate(now = new Date()): Date {
-  return dateOfDay(sceneDay(), now);
+export function sceneDate(): Date {
+  return dateOfDay(sceneDay());
 }
 
 /** YYYY-MM-DD（その土地の日付で）。 */

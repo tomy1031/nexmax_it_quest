@@ -38,16 +38,12 @@ const correctOf = (prompt: string) =>
     .find((b) => b.t === "choice" && b.prompt === prompt)!
     .options!.findIndex((o) => o.correct);
 
-// ゲームの 中の 年（src/lib/season.ts の gameDate と 同じ: 次に 来る 4月1日の 年）と、休み・締め切りの 日（src/lib/yukyu.ts と 同じ 計算）
-function gameYear(now = new Date()): number {
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return new Date(now.getFullYear(), 3, 1) < today ? now.getFullYear() + 1 : now.getFullYear();
-}
+// ゲームの 中の 年（src/lib/season.ts の GAME_YEAR）と、休み・締め切りの 日（src/lib/yukyu.ts と 同じ 計算）
 function nthWeekday(year: number, month: number, weekday: number, n: number): Date {
   const first = new Date(year, month - 1, 1).getDay();
   return new Date(year, month - 1, 1 + ((weekday - first + 7) % 7) + (n - 1) * 7);
 }
-const YEAR = gameYear();
+const YEAR = 2027;
 const MON = nthWeekday(YEAR, 11, 1, 2);
 const day = (d: number) => new Date(YEAR, 10, MON.getDate() + d - 1);
 const START = day(4);

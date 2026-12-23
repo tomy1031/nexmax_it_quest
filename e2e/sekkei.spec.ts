@@ -89,7 +89,7 @@ async function tickets(page: Page) {
   await expect(page.getByTestId("ticket-miss")).toBeVisible();
   await page
     .getByTestId("ticket-input")
-    .fill("予約の フォームを 作ります。設計書 2.1を 見ます。5月 14日までに 作ります。");
+    .fill("予約の フォームを 作ります。設計書 2.1を 見ます。7月 9日までに 作ります。");
   await page.getByTestId("ticket-send").click();
   await expect(page.getByTestId("ticket-done")).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/sekkei-ticket-2-done.png` });

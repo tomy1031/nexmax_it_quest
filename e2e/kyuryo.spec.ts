@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { passWordPreview } from "./helpers";
+import { passTimeCardIfShown, passWordPreview } from "./helpers";
 import { mkdirSync, readFileSync } from "node:fs";
 
 /**
@@ -231,6 +231,7 @@ test("はじめての 給料明細の ステージを 最初から 最後まで 
   const deadline = Date.now() + 32 * 60 * 1000;
 
   while (Date.now() < deadline) {
+    if (await passTimeCardIfShown(page)) continue;
     const p = await play(page);
     if (p.wordPreview) {
       if (!seen.has(`preview-${p.sectionId}`)) {

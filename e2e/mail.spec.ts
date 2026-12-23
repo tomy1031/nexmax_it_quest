@@ -45,17 +45,11 @@ const plain = (page: Page, testid: string, nth = 0) =>
       return c.textContent ?? "";
     });
 
-/** ゲームの 中の 年（src/lib/season.ts の gameDate と 同じ: 次の 4月1日の 年）。 */
-function gameYear(): number {
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return new Date(now.getFullYear(), 3, 1) < today ? now.getFullYear() + 1 : now.getFullYear();
-}
-/** 4月16日の 次の 月曜日から day 日目（月曜日=1）。 */
+/** 6月30日の 次の 月曜日から day 日目（月曜日=1）。content/nittei.json の weekAfter と 同じ。 */
 function day(n: number): { md: string; w: string } {
-  const base = new Date(gameYear(), 3, 16);
+  const base = new Date(2027, 5, 30);
   const add = (8 - base.getDay()) % 7 || 7;
-  const d = new Date(gameYear(), 3, 16 + add + n - 1);
+  const d = new Date(2027, 5, 30 + add + n - 1);
   return { md: `${d.getMonth() + 1}月${d.getDate()}日`, w: "日月火水木金土"[d.getDay()]! };
 }
 const slot = (n: number, time: string) => `${day(n).md}（${day(n).w}）${time}`;

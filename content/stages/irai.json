@@ -2,7 +2,7 @@
   "id": "irai",
   "title": "先輩の 依頼：聞いて、質問して、メモ",
   "subtitle": "ヘンディさんから 小さな 仕事。足りない 所を 見つけて、作る 前に 質問します。",
-  "day": "04-01",
+  "day": "04-19",
   "chapters": [
     {
       "no": 1,
@@ -54,7 +54,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -188,7 +188,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "objective",
@@ -269,7 +269,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "objective",
@@ -394,7 +394,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "focus",
@@ -447,7 +447,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "focus",

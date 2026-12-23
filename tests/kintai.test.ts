@@ -46,10 +46,8 @@ describe("勤怠と 退勤（docs/design/12_1日目の流れ.md §5-4）", () =>
     expect(parseDur("ひる")).toBeNull();
   });
 
-  it("今日の 日付は、どの 年でも 4月の 月曜日（入社式の 日・休みの 日に しない）", () => {
-    expect(todayLabel(new Date(2026, 3, 1))).toBe("4月13日（月）");
-    expect(todayLabel(new Date(2027, 3, 1))).toBe("4月12日（月）");
-    expect(todayLabel(new Date(2028, 3, 1))).toBe("4月10日（月）");
+  it("今日の 日付は、台本の 日（ふつうの 仕事の 日）と 同じ", () => {
+    expect(todayLabel()).toBe("4月22日（木）");
   });
 
   it("出勤は ゲートの 時刻。定時・予定の 時刻には それぞれの 直す こと", () => {
