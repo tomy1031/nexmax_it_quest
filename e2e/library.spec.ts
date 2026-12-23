@@ -151,3 +151,16 @@ test("せまい 画面でも まんがと 読みものが 読める", async ({ p
   await page.goto("/library/manga/nai");
   await expect(page.getByTestId("library-missing")).toBeVisible();
 });
+
+test("地球儀の 図書館の 建物の 札 → ライブラリ", async ({ page }) => {
+  await seed(page, true);
+  await page.goto("/stages");
+  const pin = page.getByTestId("planet-library");
+  await expect(pin).toBeVisible({ timeout: 90_000 });
+  await expect(page.locator('[data-testid^="area-tab-"]')).toHaveCount(13);
+  await page.screenshot({ path: `${SHOTS}/library-globe.png` });
+  // 星は ゆれて いるので、場所を ねらわずに 押す
+  await pin.dispatchEvent("click");
+  await expect(page.getByTestId("library")).toBeVisible();
+  await expect(page).toHaveURL(/\/library\?from=\/stages/);
+});

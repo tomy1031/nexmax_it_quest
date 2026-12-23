@@ -7,9 +7,14 @@ import type { AreaTheme, TownArea } from "@/three/town-layout";
 import { FirstFrame } from "@/three/FirstFrame";
 import { LoadingScreen } from "@/ui/LoadingMeter";
 import { Merged } from "@/three/planet/merge";
-import { RiverTown, labelPoint } from "@/three/planet/RiverTown";
+import { RiverTown, labelPoint, libraryLabelPoint } from "@/three/planet/RiverTown";
 import { LoopTrain } from "@/three/planet/rail";
-import { AREA_GLOBE_COORDS, latLonToVec3, PLANET_RADIUS } from "@/three/planet/planet-layout";
+import {
+  AREA_GLOBE_COORDS,
+  latLonToVec3,
+  LIBRARY_SITE,
+  PLANET_RADIUS,
+} from "@/three/planet/planet-layout";
 
 export type PlanetPinState = {
   x: number;
@@ -33,6 +38,8 @@ export function OsakaPlanetScene<Id extends string | number>({
   onSelectArea,
   onHoverArea,
   pinElsRef,
+  libraryPinRef,
+  onSelectLibrary,
 }: {
   children: ReactNode;
   areas: readonly TownArea<Id>[];
@@ -44,6 +51,9 @@ export function OsakaPlanetScene<Id extends string | number>({
   onSelectArea: (area: AreaTheme) => void;
   onHoverArea: (area: AreaTheme | null) => void;
   pinElsRef: MutableRefObject<Partial<Record<AreaTheme, HTMLButtonElement | null>>>;
+  /** 図書館の 札（建物の 上に 出す）。 */
+  libraryPinRef: MutableRefObject<HTMLButtonElement | null>;
+  onSelectLibrary: () => void;
 }) {
   const [ready, setReady] = useState(false);
   const low = useSettings((s) => s.quality) === "low";
@@ -169,6 +179,10 @@ export function OsakaPlanetScene<Id extends string | number>({
           }}
           onHoverArea={onHoverArea}
           pinElsRef={pinElsRef}
+          libraryPinRef={libraryPinRef}
+          onSelectLibrary={() => {
+            if (!dragRef.current.moved && !enteringArea) onSelectLibrary();
+          }}
         />
         {!ready && <FirstFrame onReady={() => setReady(true)} />}
       </Canvas>
@@ -191,6 +205,8 @@ function OsakaPlanetRig<Id extends string | number>({
   onSelectArea,
   onHoverArea,
   pinElsRef,
+  libraryPinRef,
+  onSelectLibrary,
 }: {
   areas: readonly TownArea<Id>[];
   hoveredArea: AreaTheme | null;
@@ -214,6 +230,8 @@ function OsakaPlanetRig<Id extends string | number>({
   onSelectArea: (area: AreaTheme) => void;
   onHoverArea: (area: AreaTheme | null) => void;
   pinElsRef: MutableRefObject<Partial<Record<AreaTheme, HTMLButtonElement | null>>>;
+  libraryPinRef: MutableRefObject<HTMLButtonElement | null>;
+  onSelectLibrary: () => void;
 }) {
   const globeRef = useRef<THREE.Group>(null);
   const { camera, size } = useThree();
@@ -252,6 +270,13 @@ function OsakaPlanetRig<Id extends string | number>({
         };
       }),
     [areas],
+  );
+  const libraryAnchor = useMemo(
+    () => ({
+      localAnchor: libraryLabelPoint(),
+      surfaceNormal: latLonToVec3(LIBRARY_SITE.lat, LIBRARY_SITE.lon, 1),
+    }),
+    [],
   );
   const tmpPos = useMemo(() => new THREE.Vector3(), []);
   const tmpNorm = useMemo(() => new THREE.Vector3(), []);
@@ -309,8 +334,11 @@ function OsakaPlanetRig<Id extends string | number>({
 
     // エリアのピンを 3D → 2D 画面座標へ同期（React 再描画ゼロで 60fps）
     tmpCamDir.copy(camera.position).sub(g.position).normalize();
-    for (const { area, localAnchor, surfaceNormal } of anchors) {
-      const btn = pinElsRef.current[area.id];
+    const pins = [
+      ...anchors.map((a) => ({ ...a, id: a.area.id, btn: pinElsRef.current[a.area.id] })),
+      { ...libraryAnchor, id: null, btn: libraryPinRef.current },
+    ];
+    for (const { id, btn, localAnchor, surfaceNormal } of pins) {
       if (!btn) continue;
       tmpPos.copy(localAnchor).applyMatrix4(g.matrixWorld);
       tmpNorm.copy(surfaceNormal).transformDirection(g.matrixWorld);
@@ -325,7 +353,7 @@ function OsakaPlanetRig<Id extends string | number>({
       const horizon = PLANET_RADIUS / camera.position.distanceTo(g.position);
       const front = facing > horizon;
       const opacity = enteringArea
-        ? enteringArea === area.id
+        ? enteringArea === id
           ? 1
           : 0
         : front
@@ -362,6 +390,9 @@ function OsakaPlanetRig<Id extends string | number>({
           onHover={onHoverArea}
           onSelect={(id) => {
             if (pinElsRef.current[id]?.disabled === false) onSelectArea(id);
+          }}
+          onLibrary={() => {
+            if (libraryPinRef.current?.disabled === false) onSelectLibrary();
           }}
         />
         <LoopTrain still={reduced || low} low={low} />

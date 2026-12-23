@@ -490,6 +490,7 @@ function StageSelectView() {
   const [focusedArea, setFocusedArea] = useState<AreaTheme | null>(null);
   const [enteringArea, setEnteringArea] = useState<AreaTheme | null>(null);
   const pinElsRef = useRef<Partial<Record<AreaTheme, HTMLButtonElement | null>>>({});
+  const libraryPinRef = useRef<HTMLButtonElement | null>(null);
   const zoomTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -675,16 +676,17 @@ function StageSelectView() {
   const go = (section?: string) =>
     navigate(section ? `/stage/stage1?from=${section}` : "/stage/stage1");
 
+  const openLibrary = () => {
+    playSfx("click");
+    navigate("/library?from=/stages");
+  };
   /** 右上共通のトップメニュー（ライブラリ・修了証のたな・アバターづくり・タイトルへ） */
   const topMenuButtons = (
     <div className="flex flex-wrap items-center gap-2">
       <button
         type="button"
         className="rounded-full border-2 border-white/90 bg-white/95 px-3.5 py-2 text-sm font-bold text-sky-950 shadow-md transition hover:-translate-y-0.5 hover:bg-amber-50 active:translate-y-0"
-        onClick={() => {
-          playSfx("click");
-          navigate("/library?from=/stages");
-        }}
+        onClick={openLibrary}
         data-testid="select-library"
       >
         <GameIcon name="library" className="h-5 w-5 translate-y-[1px]" />
@@ -741,6 +743,7 @@ function StageSelectView() {
       {/* ═══ STEP 1: エリア選択（ぐるぐる回せる 3D「バーチャル空間 Osaka」球体マップ） ═══ */}
       {view === "planet" && (
         <>
+          {/* 13 エリアが 720px の 高さに 入る ように、数字（0/4）と 同じ ことを 言う 棒（route-bar）は 出さない */}
           <style>{`
             .osaka-route { border: 1px solid #ffffffcc; border-radius: 26px; padding: 8px;
               background: #f6fcffeb; box-shadow: 0 8px 30px #12364c30, inset 0 0 0 3px #ffffff85; }
@@ -756,7 +759,6 @@ function StageSelectView() {
                 width:300px; grid-template-columns:1fr; grid-auto-rows:minmax(44px,1fr); overflow-y:auto;
                 padding:8px 12px; gap:2px; }
               .osaka-route button { padding: 1px 10px; gap: 12px; }
-              /* 13 エリアが 720px の 高さに 入る ように、数字（0/4）と 同じ ことを 言う 棒は 出さない */
               .osaka-route .route-bar { display:none; }
               .osaka-route button > img { width: min(5.8vh,52px); height: min(5.8vh,52px); }
               .osaka-route .route-title { font-size: 14px; }
@@ -843,8 +845,27 @@ function StageSelectView() {
                 onSelectArea={handlePlanetAreaClick}
                 onHoverArea={() => undefined}
                 pinElsRef={pinElsRef}
+                libraryPinRef={libraryPinRef}
+                onSelectLibrary={openLibrary}
               >
                 <div className="osaka-pins pointer-events-none absolute inset-0 z-10 overflow-hidden">
+                  {/* 図書館の 建物の 札（押すと ライブラリ。キーボードでは 上の「ライブラリ」） */}
+                  <button
+                    ref={libraryPinRef}
+                    type="button"
+                    onClick={openLibrary}
+                    data-testid="planet-library"
+                    aria-hidden="true"
+                    tabIndex={-1}
+                    style={{ opacity: 0, pointerEvents: "none" }}
+                    className="absolute top-0 left-0 flex items-center gap-1 rounded-full border-[3px] border-white bg-[#27517b] px-2.5 pt-1.5 pb-0.5 text-xs font-black whitespace-nowrap text-white shadow-[0_4px_0_#19537240,0_7px_14px_#10385836]"
+                  >
+                    <RubyText text={t("library.entry")} />
+                    <span
+                      aria-hidden
+                      className="absolute -bottom-2 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-[#27517b]"
+                    />
+                  </button>
                   {townAreas.map((area) => {
                     const next = area.spots.some((spot) => spot.isNew && !spot.cleared);
                     const isPicked = pickedArea === area.id;

@@ -12,10 +12,11 @@ import {
   tower,
   pagoda,
   station,
+  library,
 } from "./facades";
 import { river, waterfront, terrain, type Shadow } from "./quays";
 import { orchard } from "./orchard";
-import { AREA_GLOBE_COORDS, PLANET_RADIUS } from "./planet-layout";
+import { AREA_GLOBE_COORDS, LIBRARY_SITE, PLANET_RADIUS } from "./planet-layout";
 import type { AreaTheme } from "@/three/town-layout";
 import type { Season } from "@/lib/season";
 
@@ -24,6 +25,15 @@ const ids = Object.keys(AREA_GLOBE_COORDS) as AreaTheme[];
 export function labelPoint(id: AreaTheme) {
   const { site, size, yaw, height, tilt, lift } = districtAnchor(id);
   return new T.Vector3(0, size * height, 0).applyMatrix4(frame(site, yaw, lift, tilt));
+}
+const LIBRARY = { size: 0.42, yaw: -6, tilt: 60 };
+const libraryLift = Math.sin((LIBRARY.tilt - LIBRARY_SITE.lat) * rad) * LIBRARY.size * 0.083;
+const librarySite: Site = [LIBRARY_SITE.lon, LIBRARY_SITE.lat];
+/** 図書館の 札を つける 点（開いた 本の 上）。 */
+export function libraryLabelPoint() {
+  return new T.Vector3(0, LIBRARY.size * 1.05, 0).applyMatrix4(
+    frame(librarySite, LIBRARY.yaw, libraryLift, LIBRARY.tilt),
+  );
 }
 function scenery(night: boolean, low: boolean, season: Season) {
   const shadows: Shadow[] = [];
@@ -135,6 +145,11 @@ function scenery(night: boolean, low: boolean, season: Season) {
     line([0.138, 0.426], [0.188, 0.219]);
     line([-0.075, 0.426], [-0.201, 0.147]);
   });
+  const books = new Craft(night, low);
+  books.at(librarySite, LIBRARY.yaw, libraryLift, LIBRARY.tilt, LIBRARY.size);
+  terrace(books);
+  library(books);
+  shadows.push([librarySite, 7, 5, 1.6]);
   waterfront(c);
   // One boat on either side of the globe. The bow and wheelhouse follow the river tangent.
   for (const x of [-15, 109]) {
@@ -215,7 +230,7 @@ function scenery(night: boolean, low: boolean, season: Season) {
   const foliage = orchard(c, season, shadows);
   const surface = terrain(low, night, season, shadows);
   const town = c.build();
-  return { buildings, town, surface, foliage };
+  return { buildings, town, surface, foliage, books: books.build() };
 }
 function outline(id: AreaTheme) {
   const c = new Craft(false, false);
@@ -241,6 +256,7 @@ export function RiverTown({
   active,
   onSelect,
   onHover,
+  onLibrary,
 }: {
   night: boolean;
   low: boolean;
@@ -250,8 +266,9 @@ export function RiverTown({
   active: readonly AreaTheme[];
   onSelect: (id: AreaTheme) => void;
   onHover: (id: AreaTheme | null) => void;
+  onLibrary: () => void;
 }) {
-  const { buildings, surface, town, foliage } = useMemo(
+  const { buildings, surface, town, foliage, books } = useMemo(
     () => scenery(night, low, season),
     [night, low, season],
   );
@@ -264,8 +281,9 @@ export function RiverTown({
       town.dispose();
       foliage.geometry.dispose();
       foliage.map.dispose();
+      books.dispose();
     },
-    [buildings, surface, town, foliage],
+    [buildings, surface, town, foliage, books],
   );
   return (
     <>
@@ -288,6 +306,15 @@ export function RiverTown({
         />
       </mesh>
       <mesh geometry={ring} raycast={() => null}>
+        <meshBasicMaterial vertexColors side={T.DoubleSide} toneMapped={false} />
+      </mesh>
+      <mesh
+        geometry={books}
+        onClick={(e) => {
+          e.stopPropagation();
+          onLibrary();
+        }}
+      >
         <meshBasicMaterial vertexColors side={T.DoubleSide} toneMapped={false} />
       </mesh>
       {buildings.map(({ id, shape }) =>
