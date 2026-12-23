@@ -1,0 +1,293 @@
+{
+  "$comment": "夏祭り（docs/design/13_週ごとの並び.md §18）。先輩が 時間・服・お金・花火の 時間を 話す。tomy さん「夏祭り・忘年会・初詣も同じ作り方で進めて」（2026-12-23）。",
+  "id": "matsuri-sasoi",
+  "title": "夏祭りの 時間と 持ち物の 話",
+  "focus": "何時に、どこで 会いますか。何を 持って 行きますか。",
+  "place": {
+    "stage": "matsuri",
+    "week": 18,
+    "kind": "setsumei"
+  },
+  "participants": [
+    {
+      "id": "hendy",
+      "name": "ヘンディさん",
+      "voice": "Puck"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "hendy",
+      "text": "土曜日に、川の そばで 夏祭りが あります。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "夕方 5時に、駅の 改札で 会いましょう。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "浴衣は、会社で 借りる ことが できます。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "いつもの 服で 来ても いいです。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "屋台は、現金だけの 店が 多いです。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "花火は、夜 7時半に 始まります。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "雨が 降ったら、花火は ありません。"
+    }
+  ],
+  "keywords": [
+    "土曜日",
+    "川",
+    "夏祭り",
+    "夕方",
+    "5時",
+    "駅",
+    "改札",
+    "会いましょう",
+    "浴衣",
+    "会社",
+    "借りる",
+    "いつもの",
+    "服",
+    "来ても",
+    "屋台",
+    "現金",
+    "店",
+    "多い",
+    "花火",
+    "夜",
+    "7時半",
+    "始まります",
+    "雨",
+    "降ったら"
+  ],
+  "preOpen": ["あります"],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "夏祭り",
+      "en": "summer festival"
+    },
+    {
+      "word": "浴衣",
+      "en": "light summer kimono"
+    },
+    {
+      "word": "借りる",
+      "en": "to borrow"
+    },
+    {
+      "word": "屋台",
+      "en": "food stall"
+    },
+    {
+      "word": "現金",
+      "en": "cash"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "借りる",
+        "en": "to borrow"
+      },
+      {
+        "word": "現金",
+        "en": "cash"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "kawa",
+              "label": "川の そばの 祭り",
+              "icons": ["🌊", "🏮"]
+            },
+            {
+              "id": "yama",
+              "label": "山の 祭り",
+              "icons": ["⛰️", "🏮"]
+            },
+            {
+              "id": "kaisha",
+              "label": "会社の 会議",
+              "icons": ["🏢", "💻"]
+            }
+          ],
+          "answer": "kawa"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "eki5",
+              "label": "駅で 5時",
+              "icons": ["🚉", "🕔"]
+            },
+            {
+              "id": "eki7",
+              "label": "駅で 7時",
+              "icons": ["🚉", "🕖"]
+            },
+            {
+              "id": "kawa5",
+              "label": "川で 5時",
+              "icons": ["🌊", "🕔"]
+            }
+          ],
+          "answer": "eki5"
+        },
+        "action": {
+          "question": "何分ごろに 改札へ 行くと いいですか。",
+          "options": [
+            {
+              "text": "4時50分ごろ",
+              "correct": true
+            },
+            {
+              "text": "5時10分ごろ"
+            },
+            {
+              "text": "6時ごろ"
+            }
+          ],
+          "ok": "正解！ 5時の 前に 着きます。",
+          "ng": "不正解。会う 時間は 5時です。その 前に 着きます。"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "kariru",
+              "label": "会社で 借りる",
+              "icons": ["👘", "🏢"]
+            },
+            {
+              "id": "kau",
+              "label": "店で 買う",
+              "icons": ["👘", "💴"]
+            },
+            {
+              "id": "tsukuru",
+              "label": "家で 作る",
+              "icons": ["👘", "🏠"]
+            }
+          ],
+          "answer": "kariru"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "fuku",
+              "label": "Tシャツでも いい",
+              "icons": ["👕", "⭕"]
+            },
+            {
+              "id": "yukata",
+              "label": "浴衣だけ",
+              "icons": ["👘", "⭕"]
+            },
+            {
+              "id": "suit",
+              "label": "スーツだけ",
+              "icons": ["👔", "⭕"]
+            }
+          ],
+          "answer": "fuku"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "genkin",
+              "label": "お金を 持って 行く",
+              "icons": ["💴", "🪙"]
+            },
+            {
+              "id": "card",
+              "label": "カードだけ 持って 行く",
+              "icons": ["💳"]
+            },
+            {
+              "id": "nashi",
+              "label": "お金は いらない",
+              "icons": ["🚫", "💴"]
+            }
+          ],
+          "answer": "genkin"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "h730",
+              "label": "7時半から 花火",
+              "icons": ["🎆", "🕢"]
+            },
+            {
+              "id": "h530",
+              "label": "5時半から 花火",
+              "icons": ["🎆", "🕠"]
+            },
+            {
+              "id": "o730",
+              "label": "7時半に 帰る",
+              "icons": ["🏠", "🕢"]
+            }
+          ],
+          "answer": "h730"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "nai",
+              "label": "雨の 日は 花火が ない",
+              "icons": ["🌧️", "🎆", "❌"]
+            },
+            {
+              "id": "aru",
+              "label": "雨の 日も 花火が ある",
+              "icons": ["🌧️", "🎆", "⭕"]
+            },
+            {
+              "id": "hare",
+              "label": "晴れの 日は ない",
+              "icons": ["☀️", "🎆", "❌"]
+            }
+          ],
+          "answer": "nai"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "matsuri-sasoi-hanashi",
+    "title": "夏祭りの 時間と 持ち物",
+    "text": "土曜日の 夕方 5時に、駅の 改札で 会う。浴衣は 会社で 借りる ことが できる。いつもの 服でも いい。屋台は 現金だけの 店が 多い。花火は 夜 7時半。雨が 降ったら、花火は ない。"
+  }
+}

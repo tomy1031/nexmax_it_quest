@@ -1,0 +1,291 @@
+{
+  "$comment": "初詣（docs/design/13_週ごとの並び.md §20）。神社の 放送を 聞いて、列・古い お守りの 箱・おみくじの 建物へ 自分で 行く。神社は 作り物。",
+  "id": "hatsumode-hoso",
+  "title": "神社の 放送",
+  "focus": "列は どちらですか。古い お守りは、どこですか。",
+  "place": {
+    "stage": "hatsumode",
+    "week": 40,
+    "kind": "hoso"
+  },
+  "participants": [
+    {
+      "id": "announce",
+      "name": "アナウンス",
+      "voice": "Aoede"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "announce",
+      "text": "お参りの 列は、道の 右がわです。"
+    },
+    {
+      "speaker": "announce",
+      "text": "帰る 人は、左がわを 歩いて ください。"
+    },
+    {
+      "speaker": "announce",
+      "text": "古い お守りは、左の 箱に 入れて ください。"
+    },
+    {
+      "speaker": "announce",
+      "text": "おみくじは、右の 建物に あります。"
+    },
+    {
+      "speaker": "announce",
+      "text": "おみくじは、持って 帰っても いいです。"
+    },
+    {
+      "speaker": "announce",
+      "text": "写真は、列の 外で とって ください。"
+    },
+    {
+      "speaker": "announce",
+      "text": "温かい ぜんざいは、入口の 左に あります。"
+    }
+  ],
+  "keywords": [
+    "お参り",
+    "列",
+    "道",
+    "右",
+    "帰る",
+    "人",
+    "左",
+    "歩いて",
+    "古い",
+    "お守り",
+    "箱",
+    "入れて",
+    "おみくじ",
+    "建物",
+    "持って",
+    "帰っても",
+    "写真",
+    "外",
+    "とって",
+    "温かい",
+    "ぜんざい",
+    "入口"
+  ],
+  "preOpen": ["ください"],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "お参り",
+      "en": "to pray at a shrine"
+    },
+    {
+      "word": "列",
+      "en": "line; queue"
+    },
+    {
+      "word": "お守り",
+      "en": "lucky charm"
+    },
+    {
+      "word": "おみくじ",
+      "en": "fortune slip"
+    },
+    {
+      "word": "ぜんざい",
+      "en": "sweet red bean soup"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "右がわ",
+        "en": "right side"
+      },
+      {
+        "word": "お守り",
+        "en": "lucky charm"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "migi",
+              "label": "右がわの 列",
+              "icons": ["👥", "➡️"]
+            },
+            {
+              "id": "hidari",
+              "label": "左がわの 列",
+              "icons": ["👥", "⬅️"]
+            },
+            {
+              "id": "naka",
+              "label": "列は ない",
+              "icons": ["👥", "❌"]
+            }
+          ],
+          "answer": "migi"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "kaeru",
+              "label": "帰る 人は 左",
+              "icons": ["🏠", "⬅️"]
+            },
+            {
+              "id": "kaeru2",
+              "label": "帰る 人は 右",
+              "icons": ["🏠", "➡️"]
+            },
+            {
+              "id": "hashiru",
+              "label": "走って 帰る",
+              "icons": ["🏃", "🏠"]
+            }
+          ],
+          "answer": "kaeru"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "hako",
+              "label": "古い 物を 左の 箱へ",
+              "icons": ["📦", "⬅️"]
+            },
+            {
+              "id": "migi",
+              "label": "古い 物を 右の 箱へ",
+              "icons": ["📦", "➡️"]
+            },
+            {
+              "id": "suteru",
+              "label": "家で 捨てる",
+              "icons": ["🏠", "🗑️"]
+            }
+          ],
+          "answer": "hako"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "tatemono",
+              "label": "右の 建物",
+              "icons": ["🏯", "➡️"]
+            },
+            {
+              "id": "hidari",
+              "label": "左の 建物",
+              "icons": ["🏯", "⬅️"]
+            },
+            {
+              "id": "eki",
+              "label": "駅の 中",
+              "icons": ["🚉"]
+            }
+          ],
+          "answer": "tatemono"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "ii",
+              "label": "家に 持って 帰る",
+              "icons": ["📜", "🏠", "⭕"]
+            },
+            {
+              "id": "dame",
+              "label": "持って 帰れない",
+              "icons": ["📜", "🏠", "❌"]
+            },
+            {
+              "id": "kau",
+              "label": "2まい 買う",
+              "icons": ["📜", "📜", "💴"]
+            }
+          ],
+          "answer": "ii"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "soto",
+              "label": "列の 外で とる",
+              "icons": ["📷", "👤"]
+            },
+            {
+              "id": "naka",
+              "label": "列の 中で とる",
+              "icons": ["👥", "📷"]
+            },
+            {
+              "id": "dame",
+              "label": "写真は だめ",
+              "icons": ["📷", "❌"]
+            }
+          ],
+          "answer": "soto"
+        },
+        "action": {
+          "question": "写真を とりたいです。どう しますか。",
+          "options": [
+            {
+              "text": "列を 出てから とる",
+              "correct": true
+            },
+            {
+              "text": "列の 中で 止まる"
+            },
+            {
+              "text": "前の 人を おす"
+            }
+          ],
+          "ok": "正解！ 列の 人が 止まりません。",
+          "ng": "不正解。列の 中では とりません。列を 出ます。"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "hidari",
+              "label": "入口の 左の 店",
+              "icons": ["🍲", "🚪", "⬅️"]
+            },
+            {
+              "id": "migi",
+              "label": "入口の 右の 店",
+              "icons": ["🍲", "🚪", "➡️"]
+            },
+            {
+              "id": "oku",
+              "label": "いちばん 奥",
+              "icons": ["🍲", "🏯"]
+            }
+          ],
+          "answer": "hidari"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "hatsumode-hoso-hanashi",
+    "title": "神社の 放送",
+    "text": "お参りの 列は 右がわ。帰る 人は 左がわ。古い お守りは 左の 箱。おみくじは 右の 建物で、持って 帰っても いい。写真は 列の 外で とる。ぜんざいは 入口の 左。"
+  }
+}

@@ -488,7 +488,7 @@ export class StageRunner {
         doneTodo(beat.id);
         return;
       case "wear":
-        usePlay.setState({ wear: { outfit: beat.outfit, style: beat.style } });
+        usePlay.setState({ wear: { outfit: beat.outfit, style: beat.style, color: beat.color } });
         return;
       case "by-outfit":
         await this.runBeats(outfitBranch(beat, wornNow().outfit));

@@ -20,6 +20,9 @@ import kobeJson from "@content/stages/kobe.json";
 import kyotoJson from "@content/stages/kyoto.json";
 import naraJson from "@content/stages/nara.json";
 import hanamiJson from "@content/stages/hanami.json";
+import matsuriJson from "@content/stages/matsuri.json";
+import bonenkaiJson from "@content/stages/bonenkai.json";
+import hatsumodeJson from "@content/stages/hatsumode.json";
 import byoinJson from "@content/stages/byoin.json";
 import bosaiJson from "@content/stages/bosai.json";
 import taifuJson from "@content/stages/taifu.json";
@@ -110,6 +113,9 @@ const FILES: Record<string, unknown> = {
   kyoto: kyotoJson,
   nara: naraJson,
   hanami: hanamiJson,
+  matsuri: matsuriJson,
+  bonenkai: bonenkaiJson,
+  hatsumode: hatsumodeJson,
   kobe: kobeJson,
   bosai: bosaiJson,
   taifu: taifuJson,

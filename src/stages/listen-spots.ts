@@ -98,6 +98,15 @@ export const LISTEN_SPOTS: Record<string, ListenSpot> = {
   // 週末の 町: 案内の 人の 横に、場面の 板が ある
   // 会社の 自分の フロア（はじめての 週末の 花見の さそい）
   "hanami-sasoi": { base: "hendy", up: 0.35, left: 0.5, board: BOARD },
+  // 夏祭り・忘年会の さそい（会社）、初詣の 放送（神社）
+  "matsuri-sasoi": { base: "hendy", up: 0.35, left: 0.5, board: BOARD },
+  "bonenkai-annai": { base: "hendy", up: 0.35, left: 0.5, board: BOARD },
+  "hatsumode-hoso": {
+    base: "hoso",
+    up: 0.3,
+    board: { d: 1.4, x: 0.2, y: 0.42, h: 0.6 },
+    face: { icon: "📢" },
+  },
   "nara-shika": { base: "guide" },
   "kobe-kitano": { base: "guide" },
   // 本人限定受取（不在票の ステージ）。国際郵便と 同じ 郵便局の 窓口

@@ -14,6 +14,9 @@ import kobe from "@content/stages/kobe.json";
 import kyoto from "@content/stages/kyoto.json";
 import nara from "@content/stages/nara.json";
 import hanami from "@content/stages/hanami.json";
+import matsuri from "@content/stages/matsuri.json";
+import bonenkai from "@content/stages/bonenkai.json";
+import hatsumode from "@content/stages/hatsumode.json";
 import byoin from "@content/stages/byoin.json";
 import bosai from "@content/stages/bosai.json";
 import taifu from "@content/stages/taifu.json";
@@ -132,6 +135,9 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   gomi: { stage: "gomi.certStage", body: "gomi.certBody", words: gomi.words },
   kyoto: { stage: "kyoto.certStage", body: "kyoto.certBody", words: kyoto.words },
   hanami: { stage: "hanami.certStage", body: "hanami.certBody", words: hanami.words },
+  matsuri: { stage: "matsuri.certStage", body: "matsuri.certBody", words: matsuri.words },
+  bonenkai: { stage: "bonenkai.certStage", body: "bonenkai.certBody", words: bonenkai.words },
+  hatsumode: { stage: "hatsumode.certStage", body: "hatsumode.certBody", words: hatsumode.words },
   nara: { stage: "nara.certStage", body: "nara.certBody", words: nara.words },
   kobe: { stage: "kobe.certStage", body: "kobe.certBody", words: kobe.words },
   nenmatsu: { stage: "nenmatsu.certStage", body: "nenmatsu.certBody", words: nenmatsu.words },

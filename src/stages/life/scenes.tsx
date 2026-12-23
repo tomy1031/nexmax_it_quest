@@ -19,6 +19,8 @@ import { KyotoEkiScene } from "@/stages/life/KyotoEkiScene";
 import { InariScene } from "@/stages/life/InariScene";
 import { NaraEkiScene } from "@/stages/life/NaraEkiScene";
 import { HanamiScene } from "@/stages/life/HanamiScene";
+import { MatsuriScene } from "@/stages/life/MatsuriScene";
+import { JinjaScene } from "@/stages/life/JinjaScene";
 import { NaraKoenScene } from "@/stages/life/NaraKoenScene";
 import { DaibutsuScene } from "@/stages/life/DaibutsuScene";
 import { KobeEkiScene } from "@/stages/life/KobeEkiScene";
@@ -80,6 +82,11 @@ export function LifeScene({ id }: { id: SceneId }) {
     // はじめての 週末の 花見（川の そばの 桜の 公園）
     case "hanami-koen":
       return <HanamiScene />;
+    // 夏祭り・初詣（docs/design/13_週ごとの並び.md §18・§20）
+    case "matsuri-hiroba":
+      return <MatsuriScene />;
+    case "hatsumode-jinja":
+      return <JinjaScene />;
     // 週末の 奈良（近鉄の 駅 → 奈良公園 → 大仏殿）
     case "nara-eki":
       return <NaraEkiScene />;

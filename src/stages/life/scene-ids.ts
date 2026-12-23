@@ -24,6 +24,8 @@ const LIFE_SCENES = [
   "nara-eki",
   "nara-koen",
   "hanami-koen",
+  "matsuri-hiroba",
+  "hatsumode-jinja",
   "daibutsu",
   "kobe-eki",
   "kitano",

@@ -1,0 +1,289 @@
+{
+  "$comment": "忘年会（docs/design/13_週ごとの並び.md §19）。幹事の 先輩が 日・店・会費・あいさつを 話す。休む ときの 理由は 聞かない（docs/research/忘年会.md）。",
+  "id": "bonenkai-annai",
+  "title": "忘年会の 案内",
+  "focus": "いつ、どこで しますか。何を 話しますか。",
+  "place": {
+    "stage": "bonenkai",
+    "week": 37,
+    "kind": "setsumei"
+  },
+  "participants": [
+    {
+      "id": "hendy",
+      "name": "ヘンディさん",
+      "voice": "Puck"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "hendy",
+      "text": "来週の 金曜日に、忘年会を します。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "夜 7時に、駅の 前の 店に 来て ください。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "会費は、1人 4,000円です。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "食べられない 物が あったら、教えて ください。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "1人ずつ、短い あいさつを します。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "今年 よかった ことを 話して ください。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "来られない 人は、水曜日までに 言って ください。"
+    }
+  ],
+  "keywords": [
+    "来週",
+    "金曜日",
+    "忘年会",
+    "夜",
+    "7時",
+    "駅",
+    "前",
+    "店",
+    "来て",
+    "会費",
+    "1人",
+    "4,000円",
+    "食べられない",
+    "物",
+    "教えて",
+    "1人ずつ",
+    "短い",
+    "あいさつ",
+    "今年",
+    "よかった",
+    "話して",
+    "来られない",
+    "水曜日",
+    "言って"
+  ],
+  "preOpen": ["ください"],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "忘年会",
+      "en": "year-end party"
+    },
+    {
+      "word": "会費",
+      "en": "party fee"
+    },
+    {
+      "word": "食べられない",
+      "en": "can't eat"
+    },
+    {
+      "word": "来られない",
+      "en": "can't come"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "会費",
+        "en": "party fee"
+      },
+      {
+        "word": "水曜日までに",
+        "en": "by Wednesday"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "kin",
+              "label": "来週の 金曜日",
+              "icons": ["📅", "🍲"]
+            },
+            {
+              "id": "kyou",
+              "label": "今日",
+              "icons": ["⬇️", "🍲"]
+            },
+            {
+              "id": "nichi",
+              "label": "日曜日",
+              "icons": ["🌞", "🍲"]
+            }
+          ],
+          "answer": "kin"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "eki7",
+              "label": "駅の 前で 7時",
+              "icons": ["🚉", "🕖"]
+            },
+            {
+              "id": "kaisha7",
+              "label": "会社で 7時",
+              "icons": ["🏢", "🕖"]
+            },
+            {
+              "id": "eki5",
+              "label": "駅の 前で 5時",
+              "icons": ["🚉", "🕔"]
+            }
+          ],
+          "answer": "eki7"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "yon",
+              "label": "1人 4,000円",
+              "icons": ["🧑", "💴"]
+            },
+            {
+              "id": "minna",
+              "label": "みんなで 4,000円",
+              "icons": ["👥", "💴"]
+            },
+            {
+              "id": "nashi",
+              "label": "0円",
+              "icons": ["🚫", "💴"]
+            }
+          ],
+          "answer": "yon"
+        },
+        "action": {
+          "question": "3人が 払うと、全部で いくらですか。",
+          "options": [
+            {
+              "text": "12,000円",
+              "correct": true
+            },
+            {
+              "text": "4,000円"
+            },
+            {
+              "text": "7,000円"
+            }
+          ],
+          "ok": "正解！ 4,000円 × 3人です。",
+          "ng": "不正解。1人が 4,000円ずつ 払います。"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "oshieru",
+              "label": "食べられない 物を 言う",
+              "icons": ["🍖", "🙅", "💬"]
+            },
+            {
+              "id": "tsukuru",
+              "label": "料理を 作る",
+              "icons": ["🍳", "👨‍🍳"]
+            },
+            {
+              "id": "motte",
+              "label": "食べ物を 持って 行く",
+              "icons": ["🍱", "🛍️"]
+            }
+          ],
+          "answer": "oshieru"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "aisatsu",
+              "label": "みんなが 少し 話す",
+              "icons": ["🧑", "💬", "👩", "💬"]
+            },
+            {
+              "id": "uta",
+              "label": "みんなで 歌う",
+              "icons": ["🎤", "🎵"]
+            },
+            {
+              "id": "nashi",
+              "label": "だれも 話さない",
+              "icons": ["🤐"]
+            }
+          ],
+          "answer": "aisatsu"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "yokatta",
+              "label": "よかった こと",
+              "icons": ["😊", "💬"]
+            },
+            {
+              "id": "komatta",
+              "label": "こまった こと",
+              "icons": ["😢", "💬"]
+            },
+            {
+              "id": "tenki",
+              "label": "天気の こと",
+              "icons": ["☀️", "💬"]
+            }
+          ],
+          "answer": "yokatta"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "sui",
+              "label": "水曜日までに 言う",
+              "icons": ["🙅", "💬", "📅"]
+            },
+            {
+              "id": "tojitsu",
+              "label": "店で 言う",
+              "icons": ["🏮", "💬"]
+            },
+            {
+              "id": "iwanai",
+              "label": "何も 言わない",
+              "icons": ["🤐"]
+            }
+          ],
+          "answer": "sui"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "bonenkai-annai-hanashi",
+    "title": "忘年会の 案内",
+    "text": "来週の 金曜日、夜 7時に、駅の 前の 店。会費は 1人 4,000円。食べられない 物が あったら、教える。1人ずつ、今年 よかった ことを 話す。来られない 人は、水曜日までに 言う。"
+  }
+}

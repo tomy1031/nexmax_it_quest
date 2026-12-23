@@ -31,6 +31,8 @@ export const AREA_GLOBE_COORDS: Record<AreaTheme, { lat: number; lon: number; co
   town3: { lat: 32, lon: -178, color: "#9b7be8" },
   // 町の 生活4（2026-12-23 に 足した。町の 生活2・3の 北の あいた 所。川から 60°以上、ほかの 建物・お店から 25°以上）
   town4: { lat: 46, lon: -146, color: "#e58a3c" },
+  // 季節の 行事（2026-12-23 に 足した。町の 生活1の 南の あいた 所。川から 19°・ほかの 建物・お店から 35°以上）
+  town5: { lat: -43, lon: -166, color: "#e2557a" },
 };
 
 /**
@@ -57,6 +59,7 @@ export const AREA_MINIATURE: Record<
   town2: "life",
   town3: "life",
   town4: "kurashi",
+  town5: "kyoto",
 };
 
 export function latLonToVec3(latDeg: number, lonDeg: number, radius: number): THREE.Vector3 {

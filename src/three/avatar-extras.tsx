@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import * as THREE from "three";
 import type { AvatarConfig } from "@/lib/store";
+import { YukataBody } from "@/three/yukata";
 import { earScale, wornFaceShape } from "@/three/avatar-head";
 import {
   bagStyleOf,
@@ -208,6 +209,7 @@ export function AvatarBodyExtras({ config }: { config: AvatarConfig }) {
       {/* アロハの えりと 花の レイ・サンタの ふわふわと ベルト（tomy さん 2026-12-12「変な服」） */}
       {config.outfit === "aloha" && <AlohaDetails color={config.coat} />}
       {config.outfit === "santa" && <SantaDetails />}
+      {config.outfit === "yukata" && <YukataBody config={config} />}
 
       {/* 首もとの かざり（クロマー・マフラー・ちょうネクタイ・社員証） */}
       {!isKig && neck !== "none" && <NeckwearMesh style={neck} color={neckColor} />}

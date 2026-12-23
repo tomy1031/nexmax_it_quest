@@ -134,7 +134,10 @@ export type SfxId =
   | "water"
   | "arrival-m"
   | "arrival-c"
-  | "train-in";
+  | "train-in"
+  | "hanabi"
+  | "taiko"
+  | "kuji";
 
 export function playSfx(id: SfxId | string): void {
   switch (id) {
@@ -264,6 +267,29 @@ export function playSfx(id: SfxId | string): void {
       return;
     case "train-in":
       trainIn();
+      return;
+    // 夏祭り・初詣（docs/design/13_週ごとの並び.md §18・§20）。どれも 自作の 音
+    case "hanabi":
+      // 遠くの 花火の「どーん」と、あとの ぱらぱら
+      tone(62, 0, 0.9, "sine", 0.3);
+      tone(44, 0.02, 1.2, "sine", 0.22);
+      rustle(0, 0.5, 420, 90, 0.2);
+      rustle(0.35, 0.8, 3600, 1800, 0.05);
+      return;
+    case "taiko":
+      // 盆踊りの 太鼓「どん どん どどん」
+      [0, 0.5, 1.0, 1.25, 1.75].forEach((s) => {
+        tone(98, s, 0.32, "sine", 0.2);
+        tone(66, s, 0.4, "sine", 0.12);
+        rustle(s, 0.05, 900, 300, 0.08);
+      });
+      return;
+    case "kuji":
+      // おみくじの 箱を ふる「からから」
+      [0, 0.16, 0.32, 0.52, 0.68, 0.86].forEach((s, i) => {
+        tone(i % 2 ? 720 : 610, s, 0.07, "triangle", 0.06);
+        rustle(s, 0.05, 2600, 1400, 0.07);
+      });
       return;
     case "card":
       tone(523, 0, 0.1, "triangle", 0.07);

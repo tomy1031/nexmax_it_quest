@@ -163,6 +163,7 @@ export function createOsakaPlanetTexture(
       town2: night ? "#6e5c52" : "#fff3d6",
       town3: night ? "#564c80" : "#efe8ff",
       town4: night ? "#6e5c52" : "#ffe9d2",
+      town5: night ? "#704a50" : "#ffe3ea",
     };
     for (const [id, coord] of Object.entries(AREA_GLOBE_COORDS) as [
       AreaTheme,

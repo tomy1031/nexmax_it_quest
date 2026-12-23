@@ -1,0 +1,980 @@
+{
+  "id": "matsuri",
+  "title": "夏：川の そばの 夏祭り",
+  "subtitle": "8月の 土曜日。浴衣を 着て、会社の 人と 夏祭りへ 行きます。",
+  "day": "08-01",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "先輩の さそい"
+    },
+    {
+      "no": 2,
+      "title": "屋台で 買う"
+    },
+    {
+      "no": 3,
+      "title": "盆踊りと 花火"
+    },
+    {
+      "no": 4,
+      "title": "祭りの 話"
+    }
+  ],
+  "words": [
+    {
+      "word": "夏祭り",
+      "en": "summer festival"
+    },
+    {
+      "word": "浴衣",
+      "en": "light summer kimono"
+    },
+    {
+      "word": "屋台",
+      "en": "food stall"
+    },
+    {
+      "word": "盆踊り",
+      "en": "Bon dance"
+    },
+    {
+      "word": "花火",
+      "en": "fireworks"
+    },
+    {
+      "word": "現金",
+      "en": "cash"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-sasoi",
+      "chapter": 1,
+      "title": "先輩の さそい",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["natsumatsuri", "yukata", "kariru", "genkin", "hanabi"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "8月です。とても 暑いです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "木曜日の 仕事が おわりました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "ヘンディさんが、よんで います。"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんの 所へ 行こう",
+          "target": "hendy",
+          "arrow": true,
+          "ladder": {
+            "words": ["sasou"],
+            "look": {
+              "target": "hendy",
+              "text": "左の 机の 席を 見ましょう。"
+            },
+            "near": "いつも 教えて くれる 先輩です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "お疲れさまです、%nickname%さん。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "お疲れさまです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "土曜日に、夏祭りへ 行きませんか。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "夏祭り？ どんな 祭りですか。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "屋台で 食べて、踊って、花火を 見ます。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "楽しそうですね！ 行きたいです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "時間と 持って 行く 物を 聞きましょう。"
+        },
+        {
+          "t": "focus",
+          "target": "listen-matsuri-sasoi"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "matsuri-sasoi"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "分かりました。楽しみです！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "聞いた ことを、予定に 書きましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "kurashi",
+          "mode": "matsuri-yotei"
+        },
+        {
+          "t": "memo-add",
+          "id": "matsuri-yotei",
+          "title": "土曜日の 夏祭り",
+          "text": "夕方 5時に 駅の 改札。屋台は 現金だけ。浴衣は 会社で 借りる ことが できる。花火は 夜 7時半から。雨が 降ったら、花火は ない。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "土曜日に 会いましょう！"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s02-yatai",
+      "chapter": 2,
+      "title": "屋台で 買う",
+      "scene": "matsuri-hiroba",
+      "spawn": "start",
+      "words": ["yatai", "nedan", "takoyaki", "kakigori", "tomaru"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "yukata",
+          "color": "kon"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "土曜日の 夕方です。会社で 浴衣を 借ります。"
+        },
+        {
+          "t": "choice",
+          "prompt": "どれを 着ますか。",
+          "options": [
+            {
+              "text": "こん色の 浴衣",
+              "correct": true,
+              "then": [
+                {
+                  "t": "wear",
+                  "outfit": "yukata",
+                  "color": "kon"
+                }
+              ]
+            },
+            {
+              "text": "白い 浴衣",
+              "correct": true,
+              "then": [
+                {
+                  "t": "wear",
+                  "outfit": "yukata",
+                  "color": "shiro"
+                }
+              ]
+            },
+            {
+              "text": "むらさきの 浴衣",
+              "correct": true,
+              "then": [
+                {
+                  "t": "wear",
+                  "outfit": "yukata",
+                  "color": "murasaki"
+                }
+              ]
+            },
+            {
+              "text": "いつもの 服",
+              "correct": true,
+              "then": [
+                {
+                  "t": "wear",
+                  "outfit": "own"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "tip",
+          "id": "yukata-eri"
+        },
+        {
+          "t": "focus",
+          "target": "iriguchi"
+        },
+        {
+          "t": "face",
+          "expr": "surprised",
+          "show": true
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "わあ！ 店が たくさん あります！"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "これは 屋台です。食べ物と 遊びの 店です。"
+        },
+        {
+          "t": "tip",
+          "id": "matsuri-hajimari"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "1,000円で、食べ物を 2つ 買いましょう。"
+        },
+        {
+          "t": "focus",
+          "target": "nedan"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "たこ焼きを 食べたいです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "たこ焼きは 600円です。札を 読みましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "1,000円で 買える もう 1つの 食べ物を 押そう",
+          "arrow": false,
+          "ladder": {
+            "words": ["nedan"],
+            "look": {
+              "target": "yatai",
+              "text": "店の 前の 札の 数字を 見ましょう。"
+            },
+            "near": "1,000円から 600円を 引くと、いくらですか。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:mise-2",
+          "else": {
+            "click:mise-3": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。これは 遊びの 店です。食べ物を さがしましょう。"
+              }
+            ],
+            "click:mise-4": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。600円と 600円で、1,200円です。"
+              }
+            ],
+            "click:mise-5": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。600円と 500円で、1,100円です。"
+              }
+            ],
+            "click:mise-6": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。600円と 500円で、1,100円です。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ 600円と 400円で、1,000円です。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "たこ焼きと かき氷を ください。"
+        },
+        {
+          "t": "fx",
+          "id": "kau"
+        },
+        {
+          "t": "say",
+          "who": "people",
+          "text": "はい、1,000円です。ありがとう！"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "人が 多いですから、止まって 食べましょう。"
+        },
+        {
+          "t": "eat",
+          "foods": ["takoyaki", "kakigori"]
+        },
+        {
+          "t": "fx",
+          "id": "taberu"
+        },
+        {
+          "t": "face",
+          "expr": "tasty",
+          "show": true
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "たこ焼きは 熱いです。かき氷は 冷たいです。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s03-yoyo",
+      "chapter": 2,
+      "title": "ヨーヨーつり",
+      "scene": "matsuri-hiroba",
+      "spawn": "yoyo",
+      "words": ["yoyo", "wagomu", "tsuru", "nureru"],
+      "beats": [
+        {
+          "t": "focus",
+          "target": "yoyo"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "これは、ヨーヨーつりです。"
+        },
+        {
+          "t": "say",
+          "who": "people",
+          "text": "紙の ひもで、ゴムの 輪を つって ください。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "紙は、水に ぬれると 弱く なります。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "ひもを、水に 入れたく ないですね。"
+        },
+        {
+          "t": "objective",
+          "text": "紙が ぬれない ヨーヨーを 選ぼう",
+          "arrow": false,
+          "ladder": {
+            "words": ["wagomu", "nureru"],
+            "look": {
+              "target": "wagomu",
+              "text": "ゴムの 輪が どこに あるか、見ましょう。"
+            },
+            "near": "ゴムの 輪が、水の 上に ある ヨーヨーです。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:yoyo-2",
+          "else": {
+            "click:yoyo-1": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ゴムの 輪が 水の 中です。紙が ぬれます。"
+              }
+            ],
+            "click:yoyo-3": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ゴムの 輪が 水の 中です。紙が ぬれます。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "tsuru"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ 紙が ぬれないで、つれました。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "つれました！"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "上手ですね。それは おみやげです。"
+        },
+        {
+          "t": "tip",
+          "id": "yoyo-kami"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s04-bon",
+      "chapter": 3,
+      "title": "盆踊りの 輪",
+      "scene": "matsuri-hiroba",
+      "spawn": "wa",
+      "words": ["bonodori", "taiko", "wa", "mane", "odoru"],
+      "beats": [
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "夜に なりました。太鼓の 音が します。"
+        },
+        {
+          "t": "focus",
+          "target": "yagura"
+        },
+        {
+          "t": "fx",
+          "id": "taiko"
+        },
+        {
+          "t": "pause",
+          "ms": 1800
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "盆踊りです。やぐらの まわりで 踊ります。"
+        },
+        {
+          "t": "tip",
+          "id": "bonodori-odoru"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "この 祭りでは、だれでも 踊れます。"
+        },
+        {
+          "t": "choice",
+          "prompt": "どう しますか。",
+          "options": [
+            {
+              "text": "輪に 入って 踊る",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "いっしょに 踊りたいです！"
+                }
+              ]
+            },
+            {
+              "text": "はしで 見る",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "はしで 見て います。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "見ながら、手だけ まねを しましょう。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "focus",
+          "target": "odori"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "みんなは、どちらへ 進んで いますか。"
+        },
+        {
+          "t": "objective",
+          "text": "みんなと 同じ 方の 矢印を 押そう",
+          "arrow": false,
+          "ladder": {
+            "words": ["wa"],
+            "look": {
+              "target": "odoru",
+              "text": "踊って いる 人の 顔の 向きを 見ましょう。"
+            },
+            "near": "前の 人の うしろに ついて 進みます。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:muki-2",
+          "else": {
+            "click:muki-1": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。みんなは 右へ 進んで います。ぶつかります。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ みんなと 同じ 方へ 進みます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "前の 人の まねを して ください。"
+        },
+        {
+          "t": "fx",
+          "id": "taiko"
+        },
+        {
+          "t": "fx",
+          "id": "odori-te"
+        },
+        {
+          "t": "objective",
+          "text": "前の 人と 同じように、手を 上げよう",
+          "arrow": false,
+          "ladder": {
+            "words": ["mane"],
+            "look": {
+              "target": "emote-raise",
+              "text": "画面の 下の ボタンを 見ましょう。"
+            },
+            "near": "手を 上に 上げる 動きです。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "emote:raise"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "pause",
+          "ms": 1200
+        },
+        {
+          "t": "fx",
+          "id": "taiko"
+        },
+        {
+          "t": "fx",
+          "id": "odori-pan"
+        },
+        {
+          "t": "objective",
+          "text": "次は、手を たたこう",
+          "arrow": false,
+          "ladder": {
+            "words": ["tataku"],
+            "look": {
+              "target": "emote-clap",
+              "text": "画面の 下の ボタンを 見ましょう。"
+            },
+            "near": "「パン」と 音が する 動きです。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "emote:clap"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "pause",
+          "ms": 1200
+        },
+        {
+          "t": "fx",
+          "id": "odori-free"
+        },
+        {
+          "t": "say",
+          "who": "people",
+          "text": "いいですね！ もう 1回 踊りましょう。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "動きが 分かりました。楽しいです！"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s05-hanabi",
+      "chapter": 3,
+      "title": "花火は どのぐらい 遠い？",
+      "scene": "matsuri-hiroba",
+      "spawn": "kawa",
+      "words": ["hanabi", "hikari", "oto", "byou", "tooi"],
+      "beats": [
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "7時半です。もうすぐ 花火です。"
+        },
+        {
+          "t": "focus",
+          "target": "hanabi"
+        },
+        {
+          "t": "fx",
+          "id": "hanabi-1"
+        },
+        {
+          "t": "pause",
+          "ms": 5600
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "あれ？ 音が あとから 来ました。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "いい 所に 気が つきましたね。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "光は とても 速いです。音は おそいです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "光ってから 音まで、何秒か 数えましょう。"
+        },
+        {
+          "t": "fx",
+          "id": "hanabi-1"
+        },
+        {
+          "t": "pause",
+          "ms": 5600
+        },
+        {
+          "t": "choice",
+          "prompt": "光ってから 音まで、何秒でしたか。",
+          "options": [
+            {
+              "text": "すぐ（0秒）",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。光の あとに、音が 来ました。もう 1回 見ましょう。"
+                },
+                {
+                  "t": "fx",
+                  "id": "hanabi-1"
+                },
+                {
+                  "t": "pause",
+                  "ms": 5600
+                }
+              ]
+            },
+            {
+              "text": "3秒ぐらい",
+              "correct": true
+            },
+            {
+              "text": "10秒ぐらい",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。もう 少し 早いです。もう 1回 数えましょう。"
+                },
+                {
+                  "t": "fx",
+                  "id": "hanabi-1"
+                },
+                {
+                  "t": "pause",
+                  "ms": 5600
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ 3秒ぐらいです。"
+        },
+        {
+          "t": "panel",
+          "id": "kurashi",
+          "mode": "hanabi-kyori"
+        },
+        {
+          "t": "tip",
+          "id": "hanabi-iro"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "次は、たくさん 上がりますよ。"
+        },
+        {
+          "t": "fx",
+          "id": "hanabi-many"
+        },
+        {
+          "t": "face",
+          "expr": "surprised",
+          "show": true
+        },
+        {
+          "t": "pause",
+          "ms": 5200
+        },
+        {
+          "t": "say",
+          "who": "people",
+          "text": "わあ！ きれい！"
+        },
+        {
+          "t": "pause",
+          "ms": 2600
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "音が、おなかに 来ます！"
+        },
+        {
+          "t": "pause",
+          "ms": 1600
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s06-hanashi",
+      "chapter": 4,
+      "title": "祭りの 話",
+      "scene": "matsuri-hiroba",
+      "spawn": "kawa",
+      "words": ["omatsuri", "tanoshimi", "omiyage", "komu"],
+      "beats": [
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今日は どうでしたか。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "自分の 言葉で 話しましょう。"
+        },
+        {
+          "t": "focus",
+          "target": "hendy-kawa"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "matsuri-hanashi"
+        },
+        {
+          "t": "say",
+          "who": "people",
+          "text": "いい 話ですね！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "祭りの 話を、日本語で できました！"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "帰りの 駅は、人が 多いです。"
+        },
+        {
+          "t": "choice",
+          "prompt": "どう やって 帰りますか。",
+          "options": [
+            {
+              "text": "走って、はじめの 電車に 乗る",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。暗くて 人が 多い 所で 走ると、あぶないです。"
+                }
+              ]
+            },
+            {
+              "text": "ゆっくり 歩いて 帰る",
+              "correct": true
+            },
+            {
+              "text": "屋台の 前で 立って 待つ",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。店の 前に 立つと、ほかの 人が 買えません。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ ゆっくり 歩くと、あぶなく ないです。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "今日は ありがとう ございました！"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "また 行きましょう。気を つけて！"
+        },
+        {
+          "t": "memo-add",
+          "id": "matsuri-kimari",
+          "title": "夏祭りの メモ",
+          "text": "屋台は 現金だけの 店も ある。食べ物は 止まって 食べる。盆踊りは、前の 人の まねを する。花火は、光ってから 音までの 秒 × 340mで、遠さが 分かる。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「川の そばの 夏祭り」 クリアです！"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

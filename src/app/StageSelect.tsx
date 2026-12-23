@@ -44,6 +44,9 @@ import kobe from "@content/stages/kobe.json";
 import kyoto from "@content/stages/kyoto.json";
 import nara from "@content/stages/nara.json";
 import hanami from "@content/stages/hanami.json";
+import matsuri from "@content/stages/matsuri.json";
+import bonenkai from "@content/stages/bonenkai.json";
+import hatsumode from "@content/stages/hatsumode.json";
 import skillsheet from "@content/stages/skillsheet.json";
 import hajimete from "@content/stages/hajimete.json";
 import shiyosho from "@content/stages/shiyosho.json";
@@ -135,6 +138,8 @@ const AREA_BG_IMG: Record<AreaTheme, string> = {
   town3: "img/ui/bg-area-life.webp",
   // 秋の 町の 絵（台風・年末調整など、秋から 冬の ステージ）
   town4: "img/ui/bg-area-town3.webp",
+  // 季節の 行事。専用の 絵が できるまで 町の 生活の 絵
+  town5: "img/ui/bg-area-kurashi.webp",
 };
 
 /** 各ステージのアイコン画像（public/img/ui/flow/*.webp）。 */
@@ -186,6 +191,9 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   kyoto: "ticket",
   nara: "ticket",
   hanami: "ticket",
+  matsuri: "ticket",
+  bonenkai: "toast",
+  hatsumode: "bow",
   kobe: "ticket",
   skillsheet: "handshake",
   "ido-shiru": "ticket",
@@ -453,6 +461,9 @@ function StageSelectView() {
   const kyotoOpen = isOpen("kyoto");
   const naraOpen = isOpen("nara");
   const hanamiOpen = isOpen("hanami");
+  const matsuriOpen = isOpen("matsuri");
+  const bonenkaiOpen = isOpen("bonenkai");
+  const hatsumodeOpen = isOpen("hatsumode");
   const kobeOpen = isOpen("kobe");
   const bosaiOpen = isOpen("bosai");
   const taifuOpen = isOpen("taifu");
@@ -746,7 +757,7 @@ function StageSelectView() {
       {/* ═══ STEP 1: エリア選択（ぐるぐる回せる 3D「バーチャル空間 Osaka」球体マップ） ═══ */}
       {view === "planet" && (
         <>
-          {/* 13 エリアが 720px の 高さに 入る ように、数字（0/4）と 同じ ことを 言う 棒（route-bar）は 出さない */}
+          {/* 14 エリアが 720px の 高さに 入る ように、数字（0/4）と 同じ ことを 言う 棒（route-bar）は 出さない */}
           <style>{`
             .osaka-route { border: 1px solid #ffffffcc; border-radius: 26px; padding: 8px;
               background: #f6fcffeb; box-shadow: 0 8px 30px #12364c30, inset 0 0 0 3px #ffffff85; }
@@ -758,9 +769,9 @@ function StageSelectView() {
             .osaka-route button:focus-visible { outline:3px solid #184985; outline-offset:1px; }
             @media (min-width: 1120px) and (min-height: 650px) {
               .osaka-globe { right: 318px; }
-              .osaka-route { position:absolute; right:20px; top:74px; bottom:10px;
+              .osaka-route { position:absolute; right:20px; top:70px; bottom:6px;
                 width:300px; grid-template-columns:1fr; grid-auto-rows:minmax(44px,1fr); overflow-y:auto;
-                padding:8px 12px; gap:2px; }
+                padding:6px 12px; gap:1px; }
               .osaka-route button { padding: 1px 10px; gap: 12px; }
               .osaka-route .route-bar { display:none; }
               .osaka-route button > img { width: min(5.8vh,52px); height: min(5.8vh,52px); }
@@ -2626,6 +2637,63 @@ function StageSelectView() {
                     />
                   )}
 
+                  {/* 夏の 土曜日: 夏祭り（docs/design/13_週ごとの並び.md §18） */}
+                  {tab === "matsuri" && (
+                    <StageTicketCard
+                      stageNo="matsuri"
+                      badgeKey="select.matsuri"
+                      stageId="matsuri"
+                      stage={matsuri}
+                      stops={MATSURI_STOPS}
+                      mascot="cheer.webp"
+                      headerBg="bg-[linear-gradient(135deg,#dfe6ff_0%,#fff2ea_55%,#ffe3d6_100%)]"
+                      badgeBg="bg-[#a8372a]"
+                      unlocked={matsuriOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/matsuri?from=${section}` : "/stage/matsuri")
+                      }
+                    />
+                  )}
+
+                  {/* 12月の 金曜日: 忘年会（同 §19） */}
+                  {tab === "bonenkai" && (
+                    <StageTicketCard
+                      stageNo="bonenkai"
+                      badgeKey="select.bonenkai"
+                      stageId="bonenkai"
+                      stage={bonenkai}
+                      stops={BONENKAI_STOPS}
+                      mascot="hello.webp"
+                      headerBg="bg-[linear-gradient(135deg,#ffe6cf_0%,#fff8ef_55%,#f6e3d6_100%)]"
+                      badgeBg="bg-[#7a4030]"
+                      unlocked={bonenkaiOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/bonenkai?from=${section}` : "/stage/bonenkai")
+                      }
+                    />
+                  )}
+
+                  {/* 1月の はじめ: 初詣（同 §20） */}
+                  {tab === "hatsumode" && (
+                    <StageTicketCard
+                      stageNo="hatsumode"
+                      badgeKey="select.hatsumode"
+                      stageId="hatsumode"
+                      stage={hatsumode}
+                      stops={HATSUMODE_STOPS}
+                      mascot="hello.webp"
+                      headerBg="bg-[linear-gradient(135deg,#ffe1d9_0%,#fffaf0_55%,#e4f3ea_100%)]"
+                      badgeBg="bg-[#b03a2a]"
+                      unlocked={hatsumodeOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/hatsumode?from=${section}` : "/stage/hatsumode")
+                      }
+                    />
+                  )}
+
                   {/* 3週目の 週末: 奈良の 鹿と 大仏（docs/design/13_週ごとの並び.md §15） */}
                   {tab === "nara" && (
                     <StageTicketCard
@@ -3050,6 +3118,24 @@ const HANAMI_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "speak", key: "hanami.stop1" },
   { img: "bow", key: "hanami.stop2" },
   { img: "speak", key: "hanami.stop3" },
+];
+
+const MATSURI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "speak", key: "matsuri.stop1" },
+  { img: "ticket", key: "matsuri.stop2" },
+  { img: "speak", key: "matsuri.stop3" },
+];
+
+const BONENKAI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "speak", key: "bonenkai.stop1" },
+  { img: "toast", key: "bonenkai.stop2" },
+  { img: "speak", key: "bonenkai.stop3" },
+];
+
+const HATSUMODE_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "speak", key: "hatsumode.stop1" },
+  { img: "bow", key: "hatsumode.stop2" },
+  { img: "speak", key: "hatsumode.stop3" },
 ];
 
 const NARA_STOPS: readonly { img: string; key: UiKey }[] = [

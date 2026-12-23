@@ -145,6 +145,14 @@ const areaPics: { file: string; what: string }[] = [
     file: "bg-area-marine.webp",
     what: "受託 %client%: 夜の 事務所の ある 通り（背景。今は 仕事の 背景を 借りて いる）",
   },
+  {
+    file: "district-town5.webp",
+    what: "季節の 行事: 今は 町の 生活3と 同じ 建物。提灯と 小さい 屋台と 門松の ある、明るい 祭りの 建物",
+  },
+  {
+    file: "bg-area-town5.webp",
+    what: "季節の 行事: 川の そばの 祭りの 広場。提灯の 列と 夕方の 空（背景。今は ほかの 町の 背景を 借りて いる）",
+  },
 ];
 const areaLeft = areaPics.filter((a) => !existsSync(`public/img/ui/${a.file}`));
 out.push(`## エリアの 札と 背景（${areaLeft.length}）— public/img/ui/`);

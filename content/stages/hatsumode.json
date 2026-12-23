@@ -1,0 +1,1023 @@
+{
+  "id": "hatsumode",
+  "title": "お正月：はじめての 初詣",
+  "subtitle": "1月 2日。会社の 人と 神社へ 行って、今年の 目標を 書きます。",
+  "day": "01-02",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "新年の あいさつ"
+    },
+    {
+      "no": 2,
+      "title": "お参りの 列"
+    },
+    {
+      "no": 3,
+      "title": "おみくじと 絵馬"
+    },
+    {
+      "no": 4,
+      "title": "新しい 年の 話"
+    }
+  ],
+  "words": [
+    {
+      "word": "初詣",
+      "en": "first shrine visit of the year"
+    },
+    {
+      "word": "神社",
+      "en": "shrine"
+    },
+    {
+      "word": "お守り",
+      "en": "lucky charm"
+    },
+    {
+      "word": "おみくじ",
+      "en": "fortune slip"
+    },
+    {
+      "word": "絵馬",
+      "en": "wooden wish plate"
+    },
+    {
+      "word": "目標",
+      "en": "goal"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-aisatsu",
+      "chapter": 1,
+      "title": "新年の あいさつ",
+      "scene": "hatsumode-jinja",
+      "spawn": "start",
+      "words": ["oshogatsu", "hatsumode", "jinja", "ojigi", "kotoshi"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "own"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "1月 2日の 朝です。会社は 休みです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "おはよう ございます、%nickname%さん。"
+        },
+        {
+          "t": "objective",
+          "text": "おじぎを して、新年の あいさつを しよう",
+          "arrow": false,
+          "ladder": {
+            "words": ["ojigi"],
+            "look": {
+              "target": "emote-bow",
+              "text": "画面の 下の ボタンを 見ましょう。"
+            },
+            "near": "頭を 下げる 動きです。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "emote:bow"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "あけまして おめでとう ございます！"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "あけまして おめでとう ございます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今年も よろしく お願いします。"
+        },
+        {
+          "t": "focus",
+          "target": "iriguchi"
+        },
+        {
+          "t": "face",
+          "expr": "surprised",
+          "show": true
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "お正月の 神社は、人が 多いですね！"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "新しい 年に、はじめて 行く ことです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "「初詣」と 言います。"
+        },
+        {
+          "t": "tip",
+          "id": "hatsumode-densha"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "わたしは お参りします。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "%nickname%さんは、見るだけでも いいです。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "分かりました。ありがとう ございます。"
+        },
+        {
+          "t": "focus",
+          "target": "hoso"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "放送が あります。聞いて みましょう。"
+        },
+        {
+          "t": "focus",
+          "target": "listen-hatsumode-hoso"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "hatsumode-hoso"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s02-retsu",
+      "chapter": 2,
+      "title": "放送の とおりに 並ぶ",
+      "scene": "hatsumode-jinja",
+      "spawn": "michi",
+      "words": ["retsu", "narabu", "migigawa", "hidarigawa", "omamori"],
+      "beats": [
+        {
+          "t": "focus",
+          "target": "retsu"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "お参りの 列は、どちらですか。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "放送を 思い出しましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "お参りの 列に 並ぼう",
+          "arrow": false,
+          "ladder": {
+            "words": ["migigawa", "hidarigawa"],
+            "look": {
+              "target": "retsu",
+              "text": "人の 向きを 見ましょう。どちらへ 歩いて いますか。"
+            },
+            "near": "放送で「道の 右がわ」と 言いました。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:retsu-migi",
+          "else": {
+            "click:retsu-hidari": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。左がわは、帰る 人が 歩きます。ぶつかります。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ お参りの 列は 右がわです。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "去年の お守りを 持って きました。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "どこに 入れますか。放送を 聞きましたか。"
+        },
+        {
+          "t": "objective",
+          "text": "古い お守りを 入れる 所を 押そう",
+          "arrow": false,
+          "ladder": {
+            "words": ["omamori"],
+            "look": {
+              "target": "michi",
+              "text": "道の 左と 右を 見ましょう。札が あります。"
+            },
+            "near": "放送で「左の 箱」と 言いました。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:furui-hako",
+          "else": {
+            "click:mado": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ここは、新しい お守りを 買う 所です。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "furui"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ 古い お守りは、左の 箱です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "ありがとう！ よく 聞いて いましたね。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s03-omairi",
+      "chapter": 2,
+      "title": "お参りを する？ 見る？",
+      "scene": "hatsumode-jinja",
+      "spawn": "omairi",
+      "words": ["omairi", "negai", "ojigi", "tataku"],
+      "beats": [
+        {
+          "t": "focus",
+          "target": "mae"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "わたしたちの 番です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "お参りは、しても しなくても いいです。"
+        },
+        {
+          "t": "choice",
+          "prompt": "どう しますか。",
+          "options": [
+            {
+              "text": "横で 見て いる",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "わたしは、横で 見て います。"
+                },
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "はい。少し 待って いて ください。"
+                },
+                {
+                  "t": "fx",
+                  "id": "coin"
+                },
+                {
+                  "t": "pause",
+                  "ms": 1200
+                },
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "お待たせしました。"
+                }
+              ]
+            },
+            {
+              "text": "お参りを する",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "この 神社の やり方です。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "2回 おじぎ、2回 手を たたきます。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "おわりに、もう 1回 おじぎを します。"
+                },
+                {
+                  "t": "fx",
+                  "id": "coin"
+                },
+                {
+                  "t": "objective",
+                  "text": "おじぎを 2回 しよう（1つ 押すと 2回）",
+                  "arrow": false,
+                  "ladder": {
+                    "words": ["ojigi"],
+                    "look": {
+                      "target": "emote-bow",
+                      "text": "画面の 下の ボタンを 見ましょう。"
+                    },
+                    "near": "頭を 下げる 動きです。"
+                  }
+                },
+                {
+                  "t": "wait",
+                  "event": "emote:bow"
+                },
+                {
+                  "t": "clear-objective"
+                },
+                {
+                  "t": "pause",
+                  "ms": 1500
+                },
+                {
+                  "t": "objective",
+                  "text": "手を 2回 たたこう",
+                  "arrow": false,
+                  "ladder": {
+                    "words": ["tataku"],
+                    "look": {
+                      "target": "emote-clap",
+                      "text": "画面の 下の ボタンを 見ましょう。"
+                    },
+                    "near": "「パン・パン」と たたきます。"
+                  }
+                },
+                {
+                  "t": "wait",
+                  "event": "emote:clap"
+                },
+                {
+                  "t": "clear-objective"
+                },
+                {
+                  "t": "pause",
+                  "ms": 1500
+                },
+                {
+                  "t": "objective",
+                  "text": "もう 1回 おじぎを しよう",
+                  "arrow": false,
+                  "ladder": {
+                    "words": ["ojigi"],
+                    "look": {
+                      "target": "emote-bow",
+                      "text": "画面の 下の ボタンを 見ましょう。"
+                    },
+                    "near": "はじめと 同じ 動きです。"
+                  }
+                },
+                {
+                  "t": "wait",
+                  "event": "emote:bow"
+                },
+                {
+                  "t": "clear-objective"
+                },
+                {
+                  "t": "pause",
+                  "ms": 1300
+                },
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "家族の ことを お願いしました。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "tip",
+          "id": "omairi-4kai"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s04-omikuji",
+      "chapter": 3,
+      "title": "おみくじを 引く",
+      "scene": "hatsumode-jinja",
+      "spawn": "kuji",
+      "words": ["omikuji", "bango", "hikidashi", "sodan", "musubu"],
+      "beats": [
+        {
+          "t": "focus",
+          "target": "kuji"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "おみくじを 引きましょう。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今年の ことが、紙に 書いて あります。"
+        },
+        {
+          "t": "objective",
+          "text": "おみくじの 箱を 押して、ふろう",
+          "target": "kuji-bako",
+          "arrow": true,
+          "ladder": {
+            "words": ["omikuji"],
+            "look": {
+              "target": "kuji-bako",
+              "text": "台の 上の 茶色い 箱です。"
+            },
+            "near": "光って いる 箱を 押します。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:kuji-bako"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "kuji"
+        },
+        {
+          "t": "pause",
+          "ms": 2000
+        },
+        {
+          "t": "say",
+          "who": "people",
+          "text": "二十七番ですね。"
+        },
+        {
+          "t": "focus",
+          "target": "hikidashi"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "同じ 番号の 引き出しを さがしましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "「二十七番」の 引き出しを 押そう",
+          "arrow": false,
+          "ladder": {
+            "words": ["hikidashi"],
+            "look": {
+              "target": "tana",
+              "text": "引き出しの 札を、左から 読みましょう。"
+            },
+            "near": "「二十」の 後ろに「七」が あります。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hiki-6",
+          "else": {
+            "click:hiki-1": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ここは「二番」（2）です。"
+              }
+            ],
+            "click:hiki-2": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ここは「七番」（7）です。"
+              }
+            ],
+            "click:hiki-3": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ここは「十二番」（12）です。"
+              }
+            ],
+            "click:hiki-4": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ここは「十七番」（17）です。"
+              }
+            ],
+            "click:hiki-5": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ここは「二十番」（20）です。"
+              }
+            ],
+            "click:hiki-7": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ここは「七十二番」（72）です。"
+              }
+            ],
+            "click:hiki-8": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ここは「七十番」（70）です。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "kami"
+        },
+        {
+          "t": "focus",
+          "target": "kami"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ 二十七番の 紙が ありました。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "「吉」です。いい ことが ありそうですね。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "仕事の ことを 読みましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "仕事の 行を 押そう",
+          "arrow": false,
+          "ladder": {
+            "words": ["shigoto"],
+            "look": {
+              "target": "kami",
+              "text": "紙の 行の はじめの 言葉を 見ましょう。"
+            },
+            "near": "会社で する ことの 行です。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:mikuji-2",
+          "else": {
+            "click:mikuji-1": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。これは、願いごとの 行です。"
+              }
+            ],
+            "click:mikuji-3": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。これは、旅行の 行です。"
+              }
+            ],
+            "click:mikuji-4": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。これは、体の ことの 行です。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！「早く 相談すると よい」です。"
+        },
+        {
+          "t": "choice",
+          "prompt": "仕事で 分からない とき、どう しますか。",
+          "options": [
+            {
+              "text": "1日 1人で 考える",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。紙には「早く 相談すると よい」と あります。"
+                }
+              ]
+            },
+            {
+              "text": "早く 先輩に 聞く",
+              "correct": true
+            },
+            {
+              "text": "だまって 帰る",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。だれも、こまって いる ことが 分かりません。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ 早く 聞くと、早く 進みます。"
+        },
+        {
+          "t": "tip",
+          "id": "omikuji-junban"
+        },
+        {
+          "t": "choice",
+          "prompt": "おみくじの 紙を どう しますか。",
+          "options": [
+            {
+              "text": "家に 持って 帰る",
+              "correct": true,
+              "then": [
+                {
+                  "t": "fx",
+                  "id": "motta"
+                },
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "また 読みたいので、持って 帰ります。"
+                }
+              ]
+            },
+            {
+              "text": "神社に 結ぶ",
+              "correct": true,
+              "then": [
+                {
+                  "t": "focus",
+                  "target": "musubu"
+                },
+                {
+                  "t": "objective",
+                  "text": "紙を 結ぶ 所を 押そう",
+                  "target": "musubu",
+                  "arrow": true,
+                  "ladder": {
+                    "words": ["musubu"],
+                    "look": {
+                      "target": "musubu",
+                      "text": "白い 紙が たくさん ある 所です。"
+                    },
+                    "near": "光って いる 所を 押します。"
+                  }
+                },
+                {
+                  "t": "wait",
+                  "event": "click:musubu"
+                },
+                {
+                  "t": "clear-objective"
+                },
+                {
+                  "t": "fx",
+                  "id": "musunda"
+                },
+                {
+                  "t": "pause",
+                  "ms": 900
+                },
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "結びました！"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s05-ema",
+      "chapter": 3,
+      "title": "絵馬に 今年の 目標",
+      "scene": "hatsumode-jinja",
+      "spawn": "ema",
+      "words": ["ema", "mokuhyo", "negai", "denwa-bangou"],
+      "beats": [
+        {
+          "t": "focus",
+          "target": "ema"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "これは 絵馬です。願いを 書く 板です。"
+        },
+        {
+          "t": "tip",
+          "id": "ema-uma"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "お願いでも、今年の 目標でも いいです。"
+        },
+        {
+          "t": "choice",
+          "prompt": "絵馬は、みんなが 見ます。書かない 物は？",
+          "options": [
+            {
+              "text": "自分の 目標",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。目標は 書いても いいです。"
+                }
+              ]
+            },
+            {
+              "text": "自分の 電話番号",
+              "correct": true
+            },
+            {
+              "text": "家族への お願い",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。家族の ことは 書いても いいです。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ 知らない 人も 見るので、書きません。"
+        },
+        {
+          "t": "panel",
+          "id": "kurashi",
+          "mode": "ema-negai"
+        },
+        {
+          "t": "objective",
+          "text": "絵馬を かけよう",
+          "target": "emakake",
+          "arrow": true,
+          "ladder": {
+            "words": ["ema"],
+            "look": {
+              "target": "emakake",
+              "text": "板が たくさん ある 所です。"
+            },
+            "near": "光って いる 所を 押します。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:emakake"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "ema"
+        },
+        {
+          "t": "pause",
+          "ms": 900
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "今年の 目標が 決まりました！"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s06-zenzai",
+      "chapter": 4,
+      "title": "ぜんざいと 新しい 年の 話",
+      "scene": "hatsumode-jinja",
+      "spawn": "seki-tatsu",
+      "words": ["zenzai", "mochi", "amai", "mokuhyo"],
+      "beats": [
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "seki"
+        },
+        {
+          "t": "focus",
+          "target": "yasumi"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "寒いですね。温かい 物を 食べましょう。"
+        },
+        {
+          "t": "fx",
+          "id": "zenzai"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "ぜんざいです。中に もちが あります。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "もちは 小さく して、よく かみます。"
+        },
+        {
+          "t": "eat",
+          "foods": ["zenzai"]
+        },
+        {
+          "t": "fx",
+          "id": "zenzai-owari"
+        },
+        {
+          "t": "face",
+          "expr": "tasty",
+          "show": true
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "あまくて、温かいです！"
+        },
+        {
+          "t": "tip",
+          "id": "zoni-maru"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "%nickname%さんの 国の お正月も 聞きたいです。"
+        },
+        {
+          "t": "focus",
+          "target": "hendy-seki"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "hatsumode-hanashi"
+        },
+        {
+          "t": "focus",
+          "target": "yasumi"
+        },
+        {
+          "t": "say",
+          "who": "people",
+          "text": "いい 話ですね！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "今年の 目標を、日本語で 話せました！"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今年も、いっしょに がんばりましょう。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "はい！ よろしく お願いします。"
+        },
+        {
+          "t": "memo-add",
+          "id": "hatsumode-mokuhyo",
+          "title": "初詣の メモ",
+          "text": "1月に はじめて 会う 人に「あけまして おめでとう ございます」。お参りは、しても しなくても いい。おみくじは「早く 相談すると よい」。絵馬に 電話番号は 書かない。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「はじめての 初詣」 クリアです！"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

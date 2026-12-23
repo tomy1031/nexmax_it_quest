@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { LISTEN_SPOTS, listenIdOf } from "../src/stages/listen-spots";
 
 /**
- * 週末の 奈良・神戸・花見（docs/design/13_週ごとの並び.md §15〜§17）。
+ * 週末の 奈良・神戸・花見と、季節の 行事（docs/design/13_週ごとの並び.md §15〜§20）。
  * 台本が 使う 地点・アップ・押せる 物・演出が 3D の 場面の プログラムに あるか と、
  * tomy さんの 決まり（聞く 練習は 1つ・震災の 場面は クイズに しない・確かめて いない 数字を 書かない）を 見る。
  */
@@ -30,6 +30,9 @@ const SRC: Record<string, string> = {
   "nara-eki": "NaraEkiScene",
   "nara-koen": "NaraKoenScene",
   "hanami-koen": "HanamiScene",
+  "matsuri-hiroba": "MatsuriScene",
+  "hatsumode-jinja": "JinjaScene",
+  izakaya: "IzakayaScene",
   daibutsu: "DaibutsuScene",
   "kobe-eki": "KobeEkiScene",
   kitano: "KitanoScene",
@@ -148,5 +151,118 @@ describe("花見", () => {
         expect(o.ladder.look.target).not.toBe(answer);
         expect(o.target).not.toBe(answer);
       });
+  });
+});
+
+describe.each(["matsuri", "bonenkai", "hatsumode"])("季節の 行事 %s", (id) => {
+  const data = stage(id);
+  type Any = Beat & { options?: { correct?: boolean; then?: Beat[] }[]; prompt?: string };
+  /** 選んだ あとの 台本（then）も ふくめた 全部。 */
+  const deep = (bs: Beat[]): Any[] =>
+    bs.flatMap((b) => [
+      b as Any,
+      ...((b as Any).options ?? []).flatMap((o) => deep(o.then ?? [])),
+      ...Object.values(b.else ?? {}).flatMap((x) => deep(x)),
+    ]);
+  const all = data.sections.flatMap((s) => deep(s.beats));
+
+  it("台本の 地点・アップ・押せる 物・演出が 3D の 場面に ある", () => {
+    const missing: string[] = [];
+    for (const s of data.sections.filter((x) => SRC[x.scene])) {
+      const src =
+        source(s.scene) +
+        (s.scene === "izakaya" ? readFileSync("src/stages/life/BonenkaiTable.tsx", "utf8") : "");
+      const need = [s.spawn];
+      for (const b of deep(s.beats)) {
+        if (b.t === "focus") need.push(b.target!);
+        if (b.t === "wait") need.push(b.event!, ...Object.keys(b.else ?? {}));
+        if (b.t === "fx") need.push(b.id!);
+      }
+      for (const n of new Set(need)) {
+        if (n.startsWith("emote:") || /^(click:bingo|ana)-\d+$/u.test(n)) continue;
+        const spot = LISTEN_SPOTS[listenIdOf(n) ?? ""];
+        const name = typeof spot?.base === "string" ? spot.base : n.replace(/^click:/u, "");
+        const head = name.replace(/\d+$/u, "");
+        if (!has(src, name) && !src.includes(`\`${head}\${`) && !src.includes(`/^${head}(`))
+          missing.push(`${s.id}: ${name}`);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it("聞く 練習が 1つ、話す 所が 1つ、自分で 書く 所が 1つ 以上 ある", () => {
+    const panels = all.filter((b) => b.t === "panel");
+    expect(panels.filter((b) => b.id === "listening-lines")).toHaveLength(1);
+    expect(panels.filter((b) => b.id === "talk")).toHaveLength(1);
+    expect(panels.filter((b) => b.id === "kurashi").length).toBeGreaterThan(0);
+  });
+
+  it("日付の 札を 使わない。同じ 文の 質問が 2つ ない。お酒を すすめない", () => {
+    expect(all.some((b) => b.t === "time-card")).toBe(false);
+    const prompts = all.filter((b) => b.t === "choice").map((b) => b.prompt);
+    expect(new Set(prompts).size).toBe(prompts.length);
+    expect(JSON.stringify(data)).not.toMatch(/ビール|日本酒|ワイン/u);
+  });
+
+  it("ヒントの 矢印は 答えの 物を 指さない（えらぶ 所）", () => {
+    for (const s of data.sections)
+      s.beats.forEach((b, i) => {
+        if (b.t !== "wait" || !b.else) return;
+        const o = s.beats[i - 1] as unknown as {
+          target?: string;
+          ladder: { look: { target: string } };
+        };
+        const answer = b.event!.replace("click:", "");
+        expect(o.ladder.look.target).not.toBe(answer);
+        expect(o.target).not.toBe(answer);
+      });
+  });
+});
+
+describe("行事に 出るか 出ないかは、自分で 決める", () => {
+  const free = (id: string, prompt: string) => {
+    const c = stage(id)
+      .sections.flatMap((s) => s.beats)
+      .find((b) => (b as unknown as { prompt?: string }).prompt === prompt) as unknown as {
+      options: { text: string; correct?: boolean }[];
+    };
+    return c.options;
+  };
+  it("盆踊り・お参り・おみくじの 紙は、どれを えらんでも まちがいに しない", () => {
+    for (const [id, prompt] of [
+      ["matsuri", "どれを 着ますか。"],
+      ["matsuri", "どう しますか。"],
+      ["hatsumode", "どう しますか。"],
+      ["hatsumode", "おみくじの 紙を どう しますか。"],
+    ] as const)
+      expect(
+        free(id, prompt).every((o) => o.correct),
+        `${id} ${prompt}`,
+      ).toBe(true);
+  });
+  it("忘年会は 休んでも よく、理由を 聞かない", () => {
+    expect(JSON.stringify(stage("bonenkai"))).toContain("休んでも いいです。理由は 聞きません。");
+  });
+  it("漢字の 番号と、カードの 数字が 合って いる", () => {
+    const N = "〇一二三四五六七八九";
+    const kanji = (n: number) => {
+      const [a, b] = [Math.floor(n / 10), n % 10];
+      return `${a > 1 ? N[a] : ""}${a ? "十" : ""}${b ? N[b] : ""}`;
+    };
+    const waits = stage("bonenkai")
+      .sections.flatMap((s) => s.beats)
+      .filter((b) => b.t === "wait" && b.event!.startsWith("click:bingo-"));
+    expect(waits).toHaveLength(4);
+    const table = readFileSync("src/stages/life/BonenkaiTable.tsx", "utf8");
+    for (const w of waits) {
+      const n = Number(w.event!.split("-")[1]);
+      expect(table).toMatch(new RegExp(`\\b${n}\\b`, "u"));
+      const others = Object.entries(w.else!);
+      expect(others).toHaveLength(23);
+      for (const [k, [b]] of others) {
+        const m = Number(k.split("-")[1]);
+        expect(b!.text).toContain(`${m}は「${kanji(m)}」です`);
+      }
+    }
   });
 });

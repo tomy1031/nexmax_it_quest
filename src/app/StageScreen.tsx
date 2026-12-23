@@ -18,6 +18,9 @@ import kobeJson from "@content/stages/kobe.json";
 import kyotoJson from "@content/stages/kyoto.json";
 import naraJson from "@content/stages/nara.json";
 import hanamiJson from "@content/stages/hanami.json";
+import matsuriJson from "@content/stages/matsuri.json";
+import bonenkaiJson from "@content/stages/bonenkai.json";
+import hatsumodeJson from "@content/stages/hatsumode.json";
 import byoinJson from "@content/stages/byoin.json";
 import bosaiJson from "@content/stages/bosai.json";
 import taifuJson from "@content/stages/taifu.json";
@@ -102,6 +105,9 @@ const STAGES: Record<string, StageFile> = {
   kyoto: kyotoJson as StageFile,
   nara: naraJson as StageFile,
   hanami: hanamiJson as StageFile,
+  matsuri: matsuriJson as StageFile,
+  bonenkai: bonenkaiJson as StageFile,
+  hatsumode: hatsumodeJson as StageFile,
   kobe: kobeJson as StageFile,
   bosai: bosaiJson as StageFile,
   taifu: taifuJson as StageFile,

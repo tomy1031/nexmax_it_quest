@@ -1601,6 +1601,123 @@
       "en": "These cherry trees are Somei-yoshino. They all come from one original tree and were multiplied by grafting its branches, so they are genetic clones. That is why trees in the same area bloom and fall together - a bit like cloning a repository in Git!",
       "image": "/img/tips/sakura-clone.webp",
       "pose": "listen"
+    },
+    {
+      "id": "yukata-eri",
+      "title": "浴衣の えりは「y」の 形",
+      "text": "自分から 見て、左の えりを 上に します。前の 人からは「y」に 見えます。",
+      "more": "反対に 着るのは、亡くなった 人の 着方だと 言われて います。だから、みんな 気を つけます。",
+      "en": "When you wear a yukata, the left side goes on top. From the front, the collar looks like the letter y. The opposite way is said to be for people who have died.",
+      "image": "/img/tips/yukata-eri.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "matsuri-hajimari",
+      "title": "夏祭りは、病気と 関係が ある",
+      "text": "昔は、夏に 病気が 多く なりました。「病気が なくなって ほしい」と 願う 祭りが 始まりました。",
+      "more": "大阪の「天神祭」も、その 1つです。7月に あって、川に たくさんの 船が 出ます。",
+      "en": "Long ago, sickness spread easily in summer. Many summer festivals began as a wish for it to go away. Osaka's Tenjin Festival in July is one of them, with many boats on the river.",
+      "image": "/img/tips/matsuri-hajimari.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "yoyo-kami",
+      "title": "ねじった 紙は 強い",
+      "text": "紙の ひもは、細かく ねじると 強く なります。でも、水に ぬれると 弱く なります。",
+      "more": "針の 近くを 短く 持つと、つりやすいです。次に 遊ぶ とき、ためして みましょう。",
+      "en": "Twisting paper tightly makes it stronger, but wet paper gets weak. For yo-yo fishing, hold the paper string short, near the hook.",
+      "image": "/img/tips/yoyo-kami.webp",
+      "pose": "cheer"
+    },
+    {
+      "id": "bonodori-odoru",
+      "title": "盆踊りは、だれの ため？",
+      "text": "「お盆」に、亡くなった 家族が 帰って 来ると 言われて います。みんなで 楽しく 踊って むかえます。",
+      "more": "今は、町の 人が 集まって 楽しむ 日でも あります。だれでも 踊れる 祭りが たくさん あります。",
+      "en": "During Obon, it is said that the spirits of family members who have died come home. People welcome them by dancing happily. Today it is also a fun event for the neighborhood.",
+      "image": "/img/tips/bonodori-odoru.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "hanabi-iro",
+      "title": "花火の 色は、金属の 色",
+      "text": "花火の 色は、中に 入れる 金属で 変わります。銅は 青緑、ナトリウムは 黄色です。",
+      "more": "理科の 時間に 火の 色の 実験を した 人も いますか。同じ 仕組みです。",
+      "en": "Firework colors come from different metals. Copper burns blue-green and sodium burns yellow. It is the same as the flame test in science class.",
+      "image": "/img/tips/hanabi-iro.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "bonenkai-imi",
+      "title": "「忘年会」の 意味",
+      "text": "「年を 忘れる 会」と 書きます。1年の 大変な ことを 忘れて、休む 会です。",
+      "more": "1772年の 本にも「忘年会」と 書いて あります。友だちや 家族と する 人も います。",
+      "en": "The word bonenkai literally means a party to forget the year: to let go of the hard things. The word already appears in a book from 1772.",
+      "image": "/img/tips/bonenkai-imi.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "nabe-shime",
+      "title": "鍋の「しめ」の 1位は 雑炊",
+      "text": "鍋の おわりに、残った スープで 食べる 物を「しめ」と 言います。",
+      "more": "2021年に 1,100人に 聞くと、雑炊が 1位でした。2位は うどん、3位は ラーメンです。",
+      "en": "Shime is the last dish cooked in the leftover hot-pot soup. In a 2021 survey of 1,100 people, rice porridge came first, udon second and ramen third.",
+      "image": "/img/tips/nabe-shime.webp",
+      "pose": "cheer"
+    },
+    {
+      "id": "osakajime",
+      "title": "大阪締めは、会社の 株とも 関係が ある",
+      "text": "昔、大阪の 米の 市場で、売る 人と 買う 人が 手を たたいたのが 始まりと 言われて います。",
+      "more": "今も、大阪の 株の 取引所で、1年の はじめの 日に します。1回だけ たたく「一丁締め」も あります。",
+      "en": "Osaka-jime is said to come from Osaka's old rice market, where people clapped when a deal was made. Even today it is done at the Osaka Exchange on the first trading day of the year.",
+      "image": "/img/tips/osakajime.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "hatsumode-densha",
+      "title": "初詣を 広めたのは 電車",
+      "text": "昔は、家の 近くの 神社へ 行く 人が 多かったです。",
+      "more": "電車が できて、遠くの 有名な 神社や お寺へ 行く 人が 多く なりました。",
+      "en": "Hatsumode became popular because of trains. In the Meiji era, railways made it possible to visit famous shrines and temples far away.",
+      "image": "/img/tips/hatsumode-densha.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "omairi-4kai",
+      "title": "手を 4回 たたく 神社も ある",
+      "text": "2回 たたく 神社が 多いです。でも、島根県の 出雲大社では 4回です。",
+      "more": "やり方は 神社で ちがいます。その 神社の 案内を 見ると 分かります。",
+      "en": "Most shrines ask you to clap twice, but at Izumo Taisha in Shimane you clap four times. Each shrine has its own way, so read the sign there.",
+      "image": "/img/tips/omairi-4kai.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "omikuji-junban",
+      "title": "おみくじの 順番は、神社で ちがう",
+      "text": "「大吉」は とても いいです。でも、「吉」と「中吉」の どちらが 上かは、神社で ちがいます。",
+      "more": "同じ 決まりが ないので、分からない ときは、その 神社の 人に 聞きます。",
+      "en": "The order of fortunes on omikuji is not the same everywhere. Whether kichi or chukichi is better depends on the shrine. There is no national standard, so ask the shrine.",
+      "image": "/img/tips/omikuji-junban.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "ema-uma",
+      "title": "絵馬は、昔は 本物の 馬",
+      "text": "昔の 人は、願いが ある とき、神社に 本物の 馬を おくりました。",
+      "more": "馬は 高いので、馬の 形の 物、馬の 絵に 変わりました。だから「絵の 馬」と 書きます。",
+      "en": "Long ago, people gave real horses to shrines with their wishes. Later they gave horse figures, and then pictures of horses. That is why ema is written as picture-horse.",
+      "image": "/img/tips/ema-uma.webp",
+      "pose": "cheer"
+    },
+    {
+      "id": "zoni-maru",
+      "title": "大阪の 雑煮は、丸い",
+      "text": "「雑煮」は、お正月に 食べる もちの スープです。大阪では、丸い もちと 白い みそを 使う 家が 多いです。",
+      "more": "丸い 物は「けんかを しないで、仲よく」の 意味です。家や 町で、味が ちがいます。",
+      "en": "Zoni is a New Year soup with rice cakes. In Osaka many families use round rice cakes and white miso. Round shapes stand for getting along well. The taste differs by family and region.",
+      "image": "/img/tips/zoni-maru.webp",
+      "pose": "listen"
     }
   ]
 }
