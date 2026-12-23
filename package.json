@@ -14,6 +14,7 @@
     "lint:content": "tsx scripts/lint_content.ts",
     "lint:secrets": "secretlint --secretlintignore .secretlintignore \"**/*\"",
     "furigana:suggest": "tsx scripts/suggest_furigana.ts",
+    "words:missing": "tsx --tsconfig tsconfig.node.json scripts/list_missing_words.ts",
     "assets:fetch": "node scripts/fetch_assets.mjs",
     "sync:academy": "node scripts/sync_academy.mjs",
     "sync:quest": "node scripts/sync_quest.mjs",

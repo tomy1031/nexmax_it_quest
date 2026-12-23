@@ -1244,10 +1244,28 @@
     },
     {
       "id": "test-yamada",
-      "title": "なぜ ためしては いけない？",
-      "text": "山田さんは 前に、番号を 1つずつ 変えて、人の 予約を たくさん 見ました。",
-      "more": "見つけた 人でも、人の 情報は 見ません。1つ 見えたら、すぐ 閉じて 報告します。",
-      "en": "Yamada (a fictional employee) once found a page that showed other people's data, and kept changing the number to look at more. Even the person who finds the problem must not look at other people's personal information. Seeing one is enough to know it is a problem: close the page at once and report it.",
+      "title": "テストを 減らすと？",
+      "text": "山田さんは 前に、予算に 合わせる ために、テストを だまって 減らしました。給料の 計算が ちがって いて、お客さまが とても 困りました。",
+      "more": "テストの 日数は、お客さまを 守る 日数です。減らしたい ときは、だまって しないで、お客さまに 相談しましょう。",
+      "en": "Yamada (a fictional employee) once quietly cut the test days to fit the budget. The salary calculation was wrong and the client was in real trouble. Test days protect the client. Never cut them in secret.",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "giji-tanaka",
+      "title": "議事録を 送らないと？",
+      "text": "田中さんは 前に、議事録を 送りませんでした。来月、「言った」「言って いない」と 話が 分かれました。",
+      "more": "その 日の うちに 送ると、ちがう 所を すぐに 直す ことが できます。短くて いいです。",
+      "en": "Tanaka (a fictional employee) once did not send the meeting minutes. A month later, he and the client remembered different things. If you send short minutes on the same day, everyone checks the same text and mistakes are fixed right away.",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "shisaku-yamada",
+      "title": "聞かないで 作ると？",
+      "text": "山田さんは 前に、「たぶん こうだ」と 考えて、聞かないで 作りました。あとで ちがうと 分かって、全部 作り直しました。",
+      "more": "聞くのは、10分です。作り直すのは、何日も かかります。分からない 所は、作る 前に 聞きましょう。",
+      "en": "Yamada (a fictional employee) once guessed what the client wanted and built it without asking. It was wrong, and he had to build everything again. Asking takes ten minutes. Rebuilding takes many days.",
       "image": "/img/nexmax/listen.webp",
       "pose": "listen"
     },

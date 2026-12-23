@@ -12,7 +12,8 @@ import { AnswersNotice, Card, Picker } from "@/app/admin/parts";
 import { AnswerLine } from "@/app/admin/StudentsTab";
 import type { AnswersLoad } from "@/app/admin/use-class-data";
 import type { ClassAnswerRow } from "@/lib/answers-rules";
-import { byNewest, nameOf, toCsv } from "@/lib/class-answers";
+import { byNewest, nameOf } from "@/lib/class-answers";
+import { saveCsv } from "@/lib/save-csv";
 import { t } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
 
@@ -78,17 +79,7 @@ export function TextsTab({ answers }: { answers: AnswersLoad | null }) {
       `${RESULT_STYLE[shownResult(r)].mark} ${t(RESULT_STYLE[shownResult(r)].key)}`,
       r.try,
     ]);
-    const blob = new Blob([toCsv([head, ...body])], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    const d = new Date();
-    const p = (n: number) => String(n).padStart(2, "0");
-    a.href = url;
-    a.download = `itquest-answers-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    saveCsv("itquest-answers", [head, ...body]);
   };
 
   const all = { value: ALL, label: t("admin.filterAll") };

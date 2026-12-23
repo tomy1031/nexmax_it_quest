@@ -26,6 +26,7 @@ import { t, type UiKey } from "@/lib/t";
 import { dateKey } from "@/lib/word-quiz";
 import { wordById } from "@/lib/words";
 import { usePlay } from "@/stages/play-store";
+import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 import { IconBulb, IconCheck, IconClose, IconExit, IconMemo, IconPlay } from "@/ui/icons";
 
@@ -345,6 +346,7 @@ function NippoNote({
                               <RubyText text={w} />
                             </button>
                           ))}
+                          <GlossChips className="w-full" texts={chips[row]} />
                         </div>
                       )}
                     </section>

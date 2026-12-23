@@ -53,6 +53,7 @@ import testJson from "@content/stages/test.json";
 import idoKikakuJson from "@content/stages/ido-kikaku.json";
 import idoCompeJson from "@content/stages/ido-compe.json";
 import idoReleaseJson from "@content/stages/ido-release.json";
+import mitsumoriJson from "@content/stages/mitsumori.json";
 import youkenJson from "@content/stages/youken.json";
 import type { StageFile } from "@/content/schema";
 import { isDevTools } from "@/lib/env";
@@ -126,6 +127,7 @@ const STAGES: Record<string, StageFile> = {
   sekkei: sekkeiJson as StageFile,
   test: testJson as StageFile,
   youken: youkenJson as StageFile,
+  mitsumori: mitsumoriJson as StageFile,
 };
 
 /** The loader caches rejections as well as results. Leave unrelated assets in cache. */

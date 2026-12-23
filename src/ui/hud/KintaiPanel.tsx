@@ -12,6 +12,7 @@ import {
 } from "@/lib/kintai";
 import { allPassed, checkFields, type FieldResult } from "@/lib/paper-form";
 import { t, type UiKey } from "@/lib/t";
+import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import {
@@ -202,6 +203,7 @@ function Yomu({ onDone }: { onDone: () => void }) {
                 </button>
               ))}
             </div>
+            <GlossChips texts={q.options.map((o) => o.text)} ask={q.ask} />
             {fb && <Feedback ok={fb.ok} text={fb.text} />}
             {answered &&
               (last ? (

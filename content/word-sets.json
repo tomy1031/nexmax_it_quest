@@ -1266,6 +1266,231 @@
       ]
     },
     {
+      "id": "w18",
+      "label": "第18週",
+      "title": "要件定義",
+      "case": "受託 要件定義",
+      "test": 18,
+      "words": [
+        {
+          "id": "youkyu"
+        },
+        {
+          "id": "youken"
+        },
+        {
+          "id": "zu"
+        },
+        {
+          "id": "hani"
+        },
+        {
+          "id": "goui"
+        },
+        {
+          "id": "gyomu"
+        },
+        {
+          "id": "nagare"
+        },
+        {
+          "id": "utsusu"
+        },
+        {
+          "id": "atsumeru"
+        },
+        {
+          "id": "tema"
+        },
+        {
+          "id": "jidou"
+        },
+        {
+          "id": "kibou"
+        },
+        {
+          "id": "getsumatsu"
+        },
+        {
+          "id": "bucho"
+        },
+        {
+          "id": "jikai"
+        },
+        {
+          "id": "konkai"
+        },
+        {
+          "id": "shukkinsha"
+        },
+        {
+          "id": "leader"
+        },
+        {
+          "id": "benri"
+        },
+        {
+          "id": "yakuwari"
+        }
+      ],
+      "apart": [
+        ["youkyu", "youken"],
+        ["youkyu", "kibou"],
+        ["konkai", "jikai"],
+        ["shukkinsha", "leader"]
+      ]
+    },
+    {
+      "id": "w19",
+      "label": "第19週",
+      "title": "画面と 部品",
+      "case": "受託 見積もり",
+      "test": 19,
+      "words": [
+        {
+          "id": "buhin"
+        },
+        {
+          "id": "tsunagari"
+        },
+        {
+          "id": "touroku"
+        },
+        {
+          "id": "shisaku"
+        },
+        {
+          "id": "kuraberu"
+        },
+        {
+          "id": "insatsu"
+        },
+        {
+          "id": "tarinai"
+        },
+        {
+          "id": "tsuika"
+        },
+        {
+          "id": "mainichi"
+        },
+        {
+          "id": "shisetsu"
+        },
+        {
+          "id": "hyou"
+        },
+        {
+          "id": "wakareru"
+        },
+        {
+          "id": "tsunagu"
+        },
+        {
+          "id": "fukumu"
+        },
+        {
+          "id": "eikyou"
+        },
+        {
+          "id": "more"
+        },
+        {
+          "id": "sagyou"
+        },
+        {
+          "id": "kengen"
+        },
+        {
+          "id": "jissai"
+        },
+        {
+          "id": "waku"
+        }
+      ],
+      "apart": [
+        ["tsunagari", "tsunagu"],
+        ["tarinai", "more"],
+        ["buhin", "shisetsu"],
+        ["insatsu", "sagyou"]
+      ]
+    },
+    {
+      "id": "w20",
+      "label": "第20週",
+      "title": "見積もりと 案",
+      "case": "受託 見積もり",
+      "test": 20,
+      "words": [
+        {
+          "id": "fukuzatsu"
+        },
+        {
+          "id": "kantan"
+        },
+        {
+          "id": "konkyo"
+        },
+        {
+          "id": "wariai"
+        },
+        {
+          "id": "koeru"
+        },
+        {
+          "id": "an"
+        },
+        {
+          "id": "zenbu"
+        },
+        {
+          "id": "ichibu"
+        },
+        {
+          "id": "teian"
+        },
+        {
+          "id": "herasu"
+        },
+        {
+          "id": "zentei"
+        },
+        {
+          "id": "shoujiki"
+        },
+        {
+          "id": "shinrai"
+        },
+        {
+          "id": "shohizei"
+        },
+        {
+          "id": "ryoukin"
+        },
+        {
+          "id": "kotoshi"
+        },
+        {
+          "id": "rainen"
+        },
+        {
+          "id": "dankai"
+        },
+        {
+          "id": "sa"
+        },
+        {
+          "id": "misumoru"
+        }
+      ],
+      "apart": [
+        ["an", "teian"],
+        ["zenbu", "ichibu"],
+        ["kotoshi", "rainen"],
+        ["fukuzatsu", "kantan"]
+      ]
+    },
+    {
       "id": "w21",
       "label": "第21週",
       "title": "観光と 企画",
@@ -1420,7 +1645,7 @@
           "id": "happyo"
         },
         {
-          "id": "teian"
+          "id": "chumoku"
         },
         {
           "id": "kotaeru"
@@ -1479,8 +1704,7 @@
       ],
       "apart": [
         ["sansei", "hantai"],
-        ["owari", "ketsuron"],
-        ["teian", "saiyo"]
+        ["owari", "ketsuron"]
       ]
     }
   ]

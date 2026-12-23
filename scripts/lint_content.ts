@@ -13,7 +13,7 @@
  *
  * 分かち書きが無い長い文は「注意」として出す（止めない）。
  */
-import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, statSync, existsSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import ts from "typescript";
 import { OUTFIT_BRANCH_KEYS } from "../src/lib/outfit";
@@ -77,6 +77,7 @@ import {
   seiriFile,
   sekkeiFile,
   testFile,
+  marineFile,
   youkenFile,
   type Beat,
 } from "../src/content/schema";
@@ -172,6 +173,7 @@ const MEETING_SKIP_KEYS = new Set([
   "deepMarkers",
   "tests",
   "who",
+  "openAlso",
   "tip",
   // 上級（adv）の 決まり: 深掘りに 要る 言葉・議事録の 判定の 言葉・AI への 英語（学生は 読まない）
   "kind",
@@ -210,6 +212,8 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/characters.json", charactersFile],
   ["content/talks.json", talksFile],
   ["content/words.json", wordsFile],
+  // 押すと 意味が 出るだけの ことば（docs/design/04_ことばと読む補助.md §18）
+  ["content/dict.json", wordsFile],
   ["content/grammar.json", grammarFile],
   ["content/foods.json", foodsFile],
   ["content/research.json", researchFile],
@@ -271,6 +275,16 @@ for (const f of readdirSync(join(ROOT, "content/meetings"))) {
     for (const id of [...Object.keys(mn.facts), ...Object.keys(mn.cardWords)])
       if (!cardIds.has(id)) errors.push(`${path}: 議事録の「${id}」は カードに 無い`);
     for (const id of mn.said)
+      if (!data.undecided.some((u) => u.id === id))
+        errors.push(`${path}: 議事録の said「${id}」は undecided に 無い`);
+    minutesIds.add(data.id);
+  }
+  if (data?.minutes) {
+    // 上級で ない 議事録（受託の 要件定義）: 事実の 言葉は ボーナスの カードにも 書いて よい
+    const ids = new Set([...data.cards, ...data.bonus].map((c) => c.id));
+    for (const id of [...Object.keys(data.minutes.facts), ...Object.keys(data.minutes.cardWords)])
+      if (!ids.has(id)) errors.push(`${path}: 議事録の「${id}」は カードに 無い`);
+    for (const id of data.minutes.said)
       if (!data.undecided.some((u) => u.id === id))
         errors.push(`${path}: 議事録の said「${id}」は undecided に 無い`);
     minutesIds.add(data.id);
@@ -342,6 +356,7 @@ const MAILS_SKIP = new Set([
   "check",
   "min",
   "must",
+  "reject",
   "good",
   "address",
   "from",
@@ -843,6 +858,90 @@ const YOUKEN_SKIP = new Set([
   }
   collect(readJson(path), path, undefined, YOUKEN_SKIP);
 }
+// ── 受託：要件定義の 後半と 見積もり（content/marine.json。docs/design/19_案件の構成.md §19・§20） ──
+// 判定の 字（anyOf）・列と 画面の id・光る 所・ことばの id は 学生が 読まない。
+const MARINE_SKIP = new Set([
+  "$comment",
+  "id",
+  "anyOf",
+  "to",
+  "col",
+  "kind",
+  "color",
+  "shape",
+  "view",
+  "doc",
+  "listen",
+  "gamen",
+  "kijun",
+  "answers",
+  "end",
+  "who",
+  "after",
+  "bar",
+  "from",
+  "gives",
+  "target",
+  "words",
+]);
+const marineModes = new Set<string>();
+/** 作業の 資料に 使う 聞く 練習（あとで content/listenings に あるか 見る）。 */
+const marineListens: { at: string; id: string }[] = [];
+{
+  const path = "content/marine.json";
+  const data = check(path, marineFile);
+  if (data) {
+    parsed.set(path, data);
+    const docIds = new Set(data.docs.map((d) => d.id));
+    const gamenIds = new Set(data.gamen.map((g) => g.id));
+    const roundIds = new Set(data.poker.rounds.map((r) => r.id));
+    const wordIds = new Set(
+      (readJson("content/words.json") as { words: { id: string }[] }).words.map((w) => w.id),
+    );
+    for (const w of data.works) {
+      marineModes.add(w.id);
+      const ids = w.steps.map((x) => x.id);
+      if (new Set(ids).size !== ids.length) errors.push(`${path}: ${w.id} の 手順の id が 重なる`);
+      for (const st of w.steps) {
+        const at = `${path}: ${w.id}:${st.id}`;
+        if (st.doc && !docIds.has(st.doc)) errors.push(`${at} の 資料「${st.doc}」が 無い`);
+        if (st.listen) marineListens.push({ at, id: st.listen });
+        for (const x of st.ladder?.words ?? [])
+          if (!wordIds.has(x)) errors.push(`${at} の ヒントの 言葉「${x}」が words.json に 無い`);
+        if (st.kind === "quiz" && st.answer >= st.options.length)
+          errors.push(`${at} の answer が 選択肢に 無い`);
+        if (st.kind === "sort") {
+          const cols = new Set(st.columns.map((c) => c.id));
+          for (const c of st.cards)
+            if (c.to.some((x) => !cols.has(x))) errors.push(`${at} の「${c.id}」の 列が 無い`);
+        }
+        if (st.kind === "araidashi")
+          for (const r of st.rows)
+            for (const x of r.answers)
+              if (!gamenIds.has(x)) errors.push(`${at} の 画面「${x}」が 無い`);
+        if (st.kind === "poker")
+          for (const x of st.rounds)
+            if (!roundIds.has(x)) errors.push(`${at} の 回「${x}」が 無い`);
+      }
+    }
+  }
+  collect(readJson(path), path, undefined, MARINE_SKIP);
+  // 会社の 名前は clients.json の 1か所だけ（ほかの 文は %client%）
+  const name = (readJson("content/clients.json") as { clients: { name: string }[] }).clients[0]
+    ?.name;
+  for (const f of [
+    path,
+    "content/meetings/mg-kickoff.json",
+    "content/mails.json",
+    "content/reports.json",
+    "content/renraku.json",
+    "content/ui.json",
+    "content/stages/youken.json",
+    "content/stages/mitsumori.json",
+  ])
+    if (name && JSON.stringify(readJson(f)).includes(name))
+      errors.push(`${f}: 会社の 名前を 直接 書いて いる（%client% に する）`);
+}
 // ── 先輩の 依頼（content/irai.json。docs/design/12_1日目の流れ.md §5-3） ──
 // 欄の id・札の 欄（field）・光る 所の id は 学生が 読まない。
 const IRAI_SKIP = new Set([
@@ -1124,6 +1223,10 @@ for (const f of readdirSync(join(ROOT, "content/listenings"))) {
   listeningIds.add(data.id);
   if (data.lines) linesListeningIds.add(data.id);
 }
+
+for (const x of marineListens)
+  if (!linesListeningIds.has(x.id))
+    errors.push(`${x.at} の 聞く 練習「${x.id}」（lines の ある リスニング）が 無い`);
 
 // 3段の ヒントの「見る 所」の 文（look は SKIP_KEYS に あるので、ここで 足す。kyuryo.json は look も 集めて いる）
 for (const [path, data] of parsed)
@@ -1407,6 +1510,8 @@ for (const [path, data] of parsed) {
         );
       if (b.t === "panel" && b.id === "minutes" && !minutesIds.has(b.mode ?? ""))
         errors.push(`${w}: 議事録「${b.mode}」の ミーティング（adv）が content/meetings に 無い`);
+      if (b.t === "panel" && b.id === "marine" && !marineModes.has(b.mode ?? ""))
+        errors.push(`${w}: 受託の 作業「${b.mode}」が content/marine.json の works に 無い`);
       if (b.t === "panel" && b.id === "wrap-report" && !reportIds.has(b.mode ?? ""))
         errors.push(`${w}: 報告「${b.mode}」が content/reports.json に 無い`);
       if (b.t === "panel" && b.id === "mail" && !mailIds.has(b.mode ?? ""))
@@ -1607,17 +1712,23 @@ for (const [path, data] of parsed) {
   }
 }
 
-// ── ことばの 助け（content/words.json） ──
+// ── ことばの 助け（content/words.json）と、押すと 意味が 出るだけの 辞書（content/dict.json） ──
 {
   const surfaces = new Map<string, string>();
-  for (const w of wordList) {
+  const dictList =
+    (parsed.get("content/dict.json") as z.infer<typeof wordsFile> | undefined)?.words ?? [];
+  if (
+    new Set([...wordList, ...dictList].map((w) => w.id)).size !==
+    wordList.length + dictList.length
+  )
+    errors.push("content/dict.json: id が words.json か 自分の 中で 重なって いる");
+  for (const w of [...wordList, ...dictList]) {
     for (const surface of [w.word, ...(w.forms ?? [])]) {
       const other = surfaces.get(surface);
-      if (other)
-        errors.push(`content/words.json: 「${surface}」が「${other}」と「${w.id}」で 重なる`);
+      if (other) errors.push(`ことばの 助け: 「${surface}」が「${other}」と「${w.id}」で 重なる`);
       surfaces.set(surface, w.id);
     }
-    if ([...w.easy].length > 34)
+    if (wordIds.has(w.id) && [...w.easy].length > 34)
       warnings.push(
         `content/words.json: 「${w.word}」の 言いかえが 長い（${[...w.easy].length}字）`,
       );
@@ -1738,7 +1849,7 @@ for (const [path, data] of parsed) {
       );
   // どの 文にも 出て こない ことばは、押す 所が 無い（注意だけ）
   const all = texts
-    .filter((x) => !x.where.startsWith("content/words.json"))
+    .filter((x) => !/^content\/(words|dict)\.json/.test(x.where))
     .map((x) => x.text)
     .join("\n");
   for (const w of wordList) {
@@ -1791,6 +1902,13 @@ for (const file of srcFiles) {
     ts.forEachChild(node, visit);
   };
   visit(source);
+}
+
+// 集めた 文を ファイルに 書いて 終わる（scripts/list_missing_words.ts が 使う）
+const textsTo = process.argv.indexOf("--texts");
+if (textsTo >= 0) {
+  writeFileSync(process.argv[textsTo + 1]!, JSON.stringify(texts));
+  process.exit(0);
 }
 
 // ── 結果 ──

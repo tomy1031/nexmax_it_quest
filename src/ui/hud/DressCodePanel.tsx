@@ -6,6 +6,7 @@ import { t } from "@/lib/t";
 import { dressReasonOk, judgeDays } from "@/lib/dress-code";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { IconCheck } from "@/ui/icons";
+import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 
@@ -178,6 +179,7 @@ export function DressCodePanel({ onDone }: { onDone: () => void }) {
                 </button>
               );
             })}
+            <GlossChips texts={DATA.days.map((d) => d.what)} />
           </section>
         </div>
 

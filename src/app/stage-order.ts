@@ -56,7 +56,8 @@ export type StageTab =
   | "ido-kikaku"
   | "ido-compe"
   | "ido-release"
-  | "youken";
+  | "youken"
+  | "mitsumori";
 
 /** 道: 仕事（授業の 本筋。1本道）と 町の 生活（仕事の 合間・週末。仕事の ステージを 終えると 開く）。 */
 export type Road = "work" | "life";
@@ -208,6 +209,7 @@ const LINES: readonly Line[] = [
   { tab: "ido-release", save: "ido-release", area: "ido",     labelKey: "select.tabIdoRelease", icon: "📈", roof: "#c4553a", wall: "#fff3ee", kind: "shop" },
   // ── 仕事 ── 受託 %client%（第17〜20週。要件定義 → 見積もり。docs/design/19_案件の構成.md §18）
   { tab: "youken",     save: "youken",      area: "marine",  labelKey: "select.tabYouken",     icon: "📋", roof: "#2f5f9e", wall: "#edf3fb", kind: "tall" },
+  { tab: "mitsumori",  save: "mitsumori",   area: "marine",  labelKey: "select.tabMitsumori",  icon: "🧮", roof: "#2f5f9e", wall: "#edf3fb", kind: "tall" },
 
   // ── 町の 生活 ── gate の 仕事を 終えると 開く（「合間」の 列の 順。まだ 無い 仕事の 週の 物は、今ある いちばん 近い 前の 仕事に して いる）
   { tab: "life2",      save: "lunch2",      area: "town1",   labelKey: "select.tabSample",     icon: "🍝", roof: "#e8a13a", wall: "#fff7dc", kind: "shop", words: true, gate: "security" },

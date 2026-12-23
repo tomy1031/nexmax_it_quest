@@ -16,6 +16,7 @@ import {
   type QuestPlayer,
   type QuestState,
 } from "@/lib/quest/state";
+import { GlossChips } from "@/ui/GlossChips";
 import { RubyParts, RubyText } from "@/ui/RubyText";
 import { useRubySegments } from "@/ui/use-ruby-segments";
 import {
@@ -463,14 +464,17 @@ export function QuestPlay({
               </span>
             </button>
           ) : step === "talk" ? (
-            <Dialogue
-              key={`${state.phaseIndex}-${here.line}`}
-              quest={quest}
-              state={state}
-              phase={phase}
-              line={here.line}
-              onNext={() => setTalk({ ...here, line: here.line + 1 })}
-            />
+            <>
+              <Dialogue
+                key={`${state.phaseIndex}-${here.line}`}
+                quest={quest}
+                state={state}
+                phase={phase}
+                line={here.line}
+                onNext={() => setTalk({ ...here, line: here.line + 1 })}
+              />
+              <GlossChips className="px-3 pb-1" texts={[phase.dialogue[here.line]?.text]} />
+            </>
           ) : step === "risk" && event?.kind === "risk" ? (
             <RiskBody event={event} onNext={() => dispatch({ type: "advance" })} />
           ) : step === "revive" && event?.kind === "revive" ? (
@@ -753,6 +757,11 @@ function ChooseBody({
           );
         })}
       </ul>
+      <GlossChips
+        className="px-3 py-1"
+        texts={order.map((i) => phase.options[i]?.text)}
+        ask={phase.question}
+      />
     </div>
   );
 }

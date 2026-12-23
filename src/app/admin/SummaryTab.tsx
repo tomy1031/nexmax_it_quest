@@ -22,6 +22,7 @@ import {
 } from "@/lib/class-answers";
 import { groupStudents, hardWords, stuckStudents, type ClassRow } from "@/lib/progress-rules";
 import { t } from "@/lib/t";
+import "@/lib/dict";
 import { wordById } from "@/lib/words";
 import { RubyText } from "@/ui/RubyText";
 

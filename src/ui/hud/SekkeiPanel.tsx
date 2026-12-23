@@ -28,6 +28,7 @@ import { useGame, useSettings } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { judgeTicketComment } from "@/lib/tickets";
 import { usePlay } from "@/stages/play-store";
+import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { GhBranches, GhComment, GhTopBar } from "@/ui/hud/GitHubParts";
 import { HintLadder } from "@/ui/hud/HintLadder";
@@ -232,6 +233,7 @@ function Hyo({
                 key={it.id}
                 className={`border-t border-[#d0d7de] font-bold ${onPick ? "cursor-pointer hover:bg-[#f0f6ff]" : ""} ${lit ? GLOW : ""} ${mark === "ng" ? "bg-[#ffebe9]" : ""}`}
                 onClick={onPick ? () => onPick(it.id) : undefined}
+                data-pressable={onPick ? "" : undefined}
                 data-testid={`sekkei-row-${it.id}`}
                 data-hint-target={`sekkei-row-${it.id}`}
                 data-lit={lit ? "1" : "0"}
@@ -491,6 +493,10 @@ function Awanai({ onDone }: { onDone: () => void }) {
           glow={lit ? new Set([a.docItem]) : undefined}
           marks={docMarks}
           compact
+        />
+        <GlossChips
+          className="col-span-full"
+          texts={[...SEKKEI.ticket.lines.map((l) => l.text), ...SEKKEI_ITEMS.map((i) => i.label)]}
         />
       </div>
       <footer className="flex flex-wrap items-center gap-3 border-t-2 border-[#d0d7de] bg-[#f6f8fa] px-4 py-2">

@@ -44,6 +44,20 @@ function ownIndex(base: FuriganaIndex, own: readonly FuriganaEntry[]): FuriganaI
   return index;
 }
 
+/** 同じ 文の 結果を 使い回す（索引ごと）。学生が 打った 文も 通るので、たまりすぎたら はじめから。 */
+const annotated = new WeakMap<FuriganaIndex, Map<string, RubySegment[]>>();
+const ANNOTATED_MAX = 4000;
+function annotate(text: string, index: FuriganaIndex): RubySegment[] {
+  let byText = annotated.get(index);
+  if (!byText) annotated.set(index, (byText = new Map()));
+  const known = byText.get(text);
+  if (known) return known;
+  if (byText.size >= ANNOTATED_MAX) byText.clear();
+  const segments = annotateRuby(text, index);
+  byText.set(text, segments);
+  return segments;
+}
+
 /** 文に ふりがなを 付けた 断片（設定で ふりがなを 消して いる ときは 文 1つ）。GlossText も これを 使う。 */
 export function useRubySegments(
   text: string,
@@ -56,5 +70,5 @@ export function useRubySegments(
     if (own?.length) return ownIndex(base, own);
     return extra?.length ? withExtra(base, extra) : base;
   }, [base, extra, own]);
-  return useMemo(() => (show ? annotateRuby(text, index) : [{ text }]), [text, show, index]);
+  return useMemo(() => (show ? annotate(text, index) : [{ text }]), [text, show, index]);
 }

@@ -89,7 +89,8 @@ test("学生: まとめの テスト6（30問）・見積もりの 説明・チ�
 
   // スキット「見積もりの 説明」（第18週に 配る・第20週に 発表）
   await page.goto("/skits");
-  await expect(page.locator("[data-testid^=skit-open-]")).toHaveCount(9);
+  // 画面を 読みこむ 間を 待つ（上の ログインの 確かめと 同じ）
+  await expect(page.locator("[data-testid^=skit-open-]")).toHaveCount(9, { timeout: 30_000 });
   await page.getByTestId("skit-open-mitsumori-setsumei").click();
   const lines = page.getByTestId("skit-lines");
   await expect(page.getByTestId("skit-line")).toHaveCount(10);
