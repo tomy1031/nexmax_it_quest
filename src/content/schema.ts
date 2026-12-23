@@ -866,8 +866,8 @@ export const pullRequest = z.object({
     .optional(),
   /**
    * 行を 選んで、作った 人に 質問する（レビューの コメント。§2-2）。学生が 自分で 書く（選択式に しない）。
-   * 判定は ていねいか・質問の 形か。replies は ヘンディさんの 決まった 返事（keywords が 合う もの。
-   * 合わなければ 1つ目）。about は AI に わたす 返事の 中身の 説明（英語。学生は 読まない）。
+   * 判定は ていねいか・質問の 形か。replies は ヘンディさんの 決まった 返事（上から 見て keywords が 合う もの。
+   * 合わなければ other。キーが あれば AI が 質問に 合わせて 書く。content/replies.json）。about は AI に わたす 返事の 中身の 説明（英語。学生は 読まない）。
    */
   review: z
     .object({
@@ -880,6 +880,10 @@ export const pullRequest = z.object({
             about: z.string().min(1),
             keywords: z.array(z.string().min(1)).min(1),
             text: learnerText,
+            /** この 行を 選んだ ときだけ 使う（diff の no）。無ければ どの 行でも。 */
+            line: z.array(z.number().int()).min(1).optional(),
+            /** どの ことばにも 合わない ときの 返事（無ければ 1つ目）。 */
+            other: z.boolean().optional(),
           }),
         )
         .min(1),
@@ -1084,7 +1088,7 @@ export const mailTask = z.object({
   signature: z.array(learnerText).min(1),
   /** 3回 続けて 合格できない ときに 出す 見本（欄の id ごと）。あれば「つぎへ」で、見本で 送って 先へ 進める。 */
   model: z.partialRecord(z.enum(MAIL_FIELD_IDS), learnerText).optional(),
-  /** 合格すると 届く 返事（決まった 文。ふりがなを 付けるため AI に 作らせない）。無い ときは 送って おわり（返事は 次の 画面）。 */
+  /** 合格すると 届く 返事（決まった 文。中の 何行かは、content/replies.json で 学生の 文に 合わせて 変わる）。無い ときは 送って おわり（返事は 次の 画面）。 */
   reply: z
     .object({
       who: learnerText,
@@ -1200,6 +1204,69 @@ export const dengonFile = z.object({
   calls: z.array(dengonCall).optional(),
 });
 
+// ── 学生の 文に 合わせて 変わる 返事（content/replies.json。docs/design/09_チケットと朝礼.md §14） ──
+
+/** 決まりの 条件。書いた ものが 全部 合えば 当たり。空白・句読点・大文字と 小文字の ちがいは 見ない。 */
+const replyWhen = z.object({
+  /** 見る 欄（無ければ その 返事の 欄 全部）。 */
+  fields: z.array(z.string().min(1)).min(1).optional(),
+  /** 判定で ✕だった 欄（聞き返し）。 */
+  miss: z.string().min(1).optional(),
+  /** 何か 書いて ある 欄。 */
+  filled: z.string().min(1).optional(),
+  /** 組ごとに どれか 1つ 要る。 */
+  all: z
+    .array(z.array(z.string().min(1)).min(1))
+    .min(1)
+    .optional(),
+  /** どれも 無い こと。 */
+  none: z.array(z.string().min(1)).min(1).optional(),
+  /** 文が この どれかと 同じ。 */
+  exact: z.array(z.string().min(1)).min(1).optional(),
+});
+export type ReplyWhen = z.infer<typeof replyWhen>;
+const replyCase = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  when: replyWhen.optional(),
+  /** 返事の 文（1文 30字まで）。空は「言わない」。 */
+  lines: z.array(learnerText.max(30)).max(3),
+});
+const replyPick = z
+  .array(replyCase)
+  .min(1)
+  .refine(
+    (cs) => !cs.at(-1)?.when,
+    "さいごの case は when なし（どれにも 当たらない とき）に する",
+  );
+export const smartReply = z.object({
+  id: z.string().regex(/^[a-z0-9:-]+$/),
+  /** もとの 返事の 何行目から（0から）、何行を 入れかえるか。 */
+  at: z.number().int().min(0),
+  count: z.number().int().min(0),
+  /** 決まりで 見る 欄が 1つだけの とき。 */
+  field: z.string().min(1).optional(),
+  /** AI に わたさない 欄（学生の 名前・宛名・日付）。 */
+  skipFields: z.array(z.string().min(1)).optional(),
+  /** 聞き返す 返事か（always = かならず 1つ聞く・ifAny = 聞いても よい）。無ければ 聞かない。 */
+  ask: z.enum(["always", "ifAny"]).optional(),
+  /** AI の 返事に 数字・日・曜日・時間を 1つも 入れさせない（お客さまの メール）。 */
+  noNumbers: z.boolean().optional(),
+  /** AI の 役（英語）。 */
+  brief: z.string().min(1),
+  /** AI が 使って よい 事実（英語）。 */
+  facts: z.array(z.string().min(1)),
+  picks: z.array(replyPick),
+  /** 聞き返しに 学生が 答えた あとの 返事（決まりだけ）。 */
+  after: z.array(replyPick).optional(),
+});
+export type SmartReply = z.infer<typeof smartReply>;
+export const repliesFile = z.object({
+  $comment: z.string().optional(),
+  /** AI に わたす 決まり（英語。どの 返事にも 付ける。%count% は 文の 数）。 */
+  rules: z.array(z.string().min(1)).min(1),
+  replies: z.array(smartReply).min(1),
+});
+
 // ── 会議の 日を 決める（content/nittei.json。docs/design/09_チケットと朝礼.md §13） ──
 
 const hhmm = z.string().regex(/^\d{2}:\d{2}$/);
@@ -1285,6 +1352,23 @@ export const nitteiTask = z.object({
     frame: learnerText,
     /** くだけた ことば（あると 不合格）。 */
     casual: z.array(z.string().min(1)).min(1),
+    /**
+     * 山本社長が そのまま えらばない 返事（docs/design/09_チケットと朝礼.md §13-8）。上から 見て、送った 候補日に when の こまが 全部 ある ものを 使う。
+     * busy は そのあと 山本社長に 入った 予定。のこった 候補日が あれば それを えらび、無ければ 2人とも 空いて いる ほかの 日を 聞く。
+     * 日時は いつも ここと 予定の 表から 計算する（AI に 作らせない）。
+     */
+    changes: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9-]+$/),
+          when: z.array(nitteiCell).min(1),
+          busy: z.array(nitteiCell).min(1),
+          what: learnerText,
+          body: z.array(learnerText).min(1),
+          addAsk: learnerText,
+        }),
+      )
+      .optional(),
   }),
   /** 決まった こまに 入る 予定の 名前（3D の かべの 画面にも 出る）。 */
   event: learnerText,

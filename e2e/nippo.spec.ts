@@ -59,13 +59,25 @@ async function nippo(page: Page) {
   await expect(page.getByTestId("wrap-source")).toHaveAttribute("data-source", "rule");
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/nippo-report-2-fail.png` });
-  // 2回目: チケットの 番号を 入れる
-  await fill({ result: "今日は #41の メールの 画面を テストしました。" });
+  // 2回目: チケットの 番号を 入れる。困って いる ことも 書く
+  await fill({
+    result: "今日は #41の メールの 画面を テストしました。",
+    next: "予約の 画面の 漢字が 読めません。",
+  });
   await page.getByTestId("wrap-send").click();
   await expect(page.getByTestId("wrap-verdict")).toHaveAttribute("data-ok", "true");
-  await expect(page.getByTestId("wrap-reply")).toContainText("いつでも");
+  // 書いた ことに 合わせて、ヘンディさんが 1つ 聞き返す（答えなくても つぎへ 進める）
+  await expect(page.getByTestId("wrap-reply")).toContainText("ですか");
+  await expect(page.getByTestId("wrap-reply")).not.toContainText("いつでも");
+  await expect(page.getByTestId("wrap-next")).toBeEnabled();
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/nippo-report-3-pass.png` });
+  await page.getByTestId("wrap-answer-input").fill("予約の ボタンの 上の 漢字です。");
+  await page.getByTestId("wrap-answer-send").click();
+  await expect(page.getByTestId("wrap-answer-reply")).toContainText("ました");
+  await expect(page.getByTestId("wrap-answer-reply")).toBeInViewport({ ratio: 0.9 });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${SHOTS}/nippo-report-4-answer.png` });
   await page.getByTestId("wrap-next").click();
 }
 
