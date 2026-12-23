@@ -683,7 +683,7 @@ function StageSelectView() {
     playSfx("click");
     navigate("/library?from=/stages");
   };
-  /** 右上共通のトップメニュー（ライブラリ・修了証のたな・アバターづくり・タイトルへ） */
+  /** 右上共通のトップメニュー（ライブラリ・修了証・アバターづくり・タイトルへ） */
   const topMenuButtons = (
     <div className="flex flex-wrap items-center gap-2">
       <button

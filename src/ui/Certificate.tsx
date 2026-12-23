@@ -229,7 +229,7 @@ export function Certificate({
   onClose: () => void;
   /** 続けて 遊べる 次の ステージ。 */
   next?: { label: string; go: () => void; disabled?: boolean };
-  /** 閉じる ボタンの 言葉（修了証の たなから 開いた ときは「たなに もどる」）。 */
+  /** 閉じる ボタンの 言葉（修了証の 一覧から 開いた ときは「一覧に もどる」）。 */
   backKey?: UiKey;
 }) {
   const profile = useGame((s) => s.profile);
