@@ -136,6 +136,23 @@ export function salaryAnswer(step: number, text: string): boolean {
   return /から|ので|ため|たい|ほし|欲し|です|ます|ました|ません/.test(s);
 }
 
+/**
+ * 100円ショップの 値段を くらべる 答え: 「日本の ほうが 安いです」。
+ * 「カンボジアの ほうが 安いです」「日本は 安く ないです」は、同じ ことばが 入って いても 止める。
+ */
+export function japanCheaper(text: string): boolean {
+  const s = normalizeJa(text);
+  if (/(?:安く|やすく)(?:は)?(?:ない|ありません)/.test(s)) return false;
+  if (
+    /(?:かんぼじあ|カンボジア)(?:の(?:ほう|方))?(?:が|は|も)(?!.*(?:日本|にほん|にっぽん)).*(?:安|やす)/.test(
+      s,
+    )
+  )
+    return false;
+  if (/(?:日本|にほん|にっぽん)より/.test(s)) return false;
+  return /(?:日本|にほん|にっぽん).*(?:安い|やすい|安く|やすく)/.test(s);
+}
+
 /** 話す・書く答えの 場面ごとの 見かた。 */
 export function judgeLifeReply(
   id: string,
@@ -160,6 +177,8 @@ export function judgeLifeReply(
       return intercomAnswer(text);
     case "yubin-genkan":
       return (step === 1 || writing) && signNegated(text) ? false : undefined;
+    case "hyakkin-tomo":
+      return japanCheaper(text);
     case "kyuryo-tsukaimichi":
       return salaryAnswer(step, text);
     default:

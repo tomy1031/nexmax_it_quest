@@ -39,6 +39,7 @@ import kusuri from "@content/stages/kusuri.json";
 import byoin from "@content/stages/byoin.json";
 import yakusho from "@content/stages/yakusho.json";
 import ginko from "@content/stages/ginko.json";
+import hyakkin from "@content/stages/hyakkin.json";
 import gomi from "@content/stages/gomi.json";
 import kobe from "@content/stages/kobe.json";
 import kyoto from "@content/stages/kyoto.json";
@@ -166,6 +167,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   kenshin: "medicine",
   yakusho: "idcard",
   ginko: "yen",
+  hyakkin: "tag",
   gomi: "clock",
   yubin: "receipt",
   ems: "mail",
@@ -447,6 +449,7 @@ function StageSelectView() {
   const kenshinOpen = isOpen("kenshin");
   const yakushoOpen = isOpen("yakusho");
   const ginkoOpen = isOpen("ginko");
+  const hyakkinOpen = isOpen("hyakkin");
   const gomiOpen = isOpen("gomi");
   const kyotoOpen = isOpen("kyoto");
   const naraOpen = isOpen("nara");
@@ -2637,6 +2640,25 @@ function StageSelectView() {
                     />
                   )}
 
+                  {/* 100円ショップ（docs/design/27_買い物と印鑑.md） */}
+                  {tab === "hyakkin" && (
+                    <StageTicketCard
+                      stageNo="hyakkin"
+                      badgeKey="select.hyakkin"
+                      stageId="hyakkin"
+                      stage={hyakkin}
+                      stops={HYAKKIN_STOPS}
+                      mascot="hello.webp"
+                      headerBg="bg-[linear-gradient(135deg,#fbdce6_0%,#fff6f1_55%,#e4f4ff_100%)]"
+                      badgeBg="bg-[#c43d6b]"
+                      unlocked={hyakkinOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/hyakkin?from=${section}` : "/stage/hyakkin")
+                      }
+                    />
+                  )}
+
                   {/* 5月の 週末: 港の 町 神戸（docs/design/13_週ごとの並び.md §16） */}
                   {tab === "kobe" && (
                     <StageTicketCard
@@ -3218,6 +3240,11 @@ const AME_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "smartphone", key: "ame.stop3" },
 ];
 
+const HYAKKIN_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "magnifier", key: "hyakkin.stop1" },
+  { img: "yen", key: "hyakkin.stop2" },
+  { img: "speak", key: "hyakkin.stop3" },
+];
 const HEYA_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "speak", key: "heya.stop1" },
   { img: "magnifier", key: "heya.stop2" },

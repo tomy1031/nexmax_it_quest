@@ -2501,17 +2501,6 @@
       "exampleEn": "My phone's battery is low."
     },
     {
-      "id": "hanko",
-      "word": "はんこ",
-      "icon": "🔴",
-      "easy": "名前などの 形を 紙に 押す 道具。",
-      "en": "stamp; seal",
-      "kind": "life",
-      "jlpt": "N4",
-      "example": "書類に はんこを 押します。",
-      "exampleEn": "I stamp the document."
-    },
-    {
       "id": "magukappu",
       "word": "マグカップ",
       "icon": "☕",

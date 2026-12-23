@@ -139,6 +139,8 @@ export const sceneId = z.enum([
   "shin-shanai",
   /** 不動産屋（カウンター・間取り図・はじめに 払う お金の 紙。docs/design/25_生活のステージ2.md）。 */
   "fudosan",
+  /** 100円ショップ（docs/design/27_買い物と印鑑.md）。 */
+  "hyakkin",
   /** 見に 行く 空の 部屋（1K。ステージ1の 家と 同じ 間取り。同上）。 */
   "heya-room",
   /** 健康診断の 会場（受付と 1番〜4番の ブース。同上）。 */

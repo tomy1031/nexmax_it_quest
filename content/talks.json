@@ -4689,6 +4689,150 @@
         "need": 2,
         "retry": "質問の 形で 書きましょう。「〜は、いつですか。」「〜は、何を 出しますか。」"
       }
+    },
+    {
+      "id": "hyakkin-ask",
+      "partner": "waiter",
+      "voice": "Leda",
+      "optional": true,
+      "persona": "You are a friendly staff member of a 100-yen shop in Osaka. A customer, %nickname%, a young foreign resident, comes to ask you where the sponges are. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "はい、いらっしゃいませ。何か お探しですか。",
+          "hint": "「すみません、スポンジは どこに ありますか。」",
+          "check": [
+            ["スポンジ", "すぽんじ"],
+            [
+              "どこ",
+              "どちら",
+              "何番",
+              "なんばん",
+              "ありますか",
+              "ありませんか",
+              "さがし",
+              "探し",
+              "ください",
+              "ほしい",
+              "欲しい"
+            ]
+          ],
+          "need": 2,
+          "retry": "さがして いる 物を 言います。「スポンジは どこに ありますか。」"
+        }
+      ],
+      "write": {
+        "ask": "はい、いらっしゃいませ。何か お探しですか。",
+        "hint": "「すみません、スポンジは どこに ありますか。」",
+        "check": [
+          ["スポンジ", "すぽんじ"],
+          [
+            "どこ",
+            "どちら",
+            "何番",
+            "なんばん",
+            "ありますか",
+            "ありませんか",
+            "さがし",
+            "探し",
+            "ください",
+            "ほしい",
+            "欲しい"
+          ]
+        ],
+        "need": 2,
+        "retry": "さがして いる 物を 言います。「スポンジは どこに ありますか。」"
+      }
+    },
+    {
+      "id": "hyakkin-hanko",
+      "partner": "waiter",
+      "voice": "Leda",
+      "optional": true,
+      "persona": "You are a friendly staff member of a 100-yen shop in Osaka. The shop sells ready-made name seals (hanko) only for common Japanese family names. A customer, %nickname%, a young foreign resident, asks whether you have a seal with their own name. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "はい。何か お困りですか。",
+          "hint": "「わたしの 名前の はんこは ありますか。」",
+          "check": [
+            ["はんこ", "ハンコ", "印鑑", "いんかん"],
+            [
+              "ありますか",
+              "ありませんか",
+              "どこ",
+              "買えますか",
+              "かえますか",
+              "ほしい",
+              "欲しい",
+              "さがし",
+              "探し",
+              "ください",
+              "作れますか",
+              "つくれますか",
+              "ありません",
+              "ないです"
+            ]
+          ],
+          "need": 2,
+          "retry": "はんこの ことを 聞きます。「わたしの 名前の はんこは ありますか。」"
+        }
+      ],
+      "write": {
+        "ask": "はい。何か お困りですか。",
+        "hint": "「わたしの 名前の はんこは ありますか。」",
+        "check": [
+          ["はんこ", "ハンコ", "印鑑", "いんかん"],
+          [
+            "ありますか",
+            "ありませんか",
+            "どこ",
+            "買えますか",
+            "かえますか",
+            "ほしい",
+            "欲しい",
+            "さがし",
+            "探し",
+            "ください",
+            "作れますか",
+            "つくれますか",
+            "ありません",
+            "ないです"
+          ]
+        ],
+        "need": 2,
+        "retry": "はんこの ことを 聞きます。「わたしの 名前の はんこは ありますか。」"
+      }
+    },
+    {
+      "id": "hyakkin-tomo",
+      "partner": "phone",
+      "voice": "Leda",
+      "optional": true,
+      "persona": "You are a friend of %nickname% in Phnom Penh, talking on the phone. %nickname% lives in Osaka now. The same 100-yen shop item costs 110 yen in Japan and 1.9 dollars in Cambodia, so it is cheaper in Japan. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "カンボジアと 日本と、どちらが 安いですか。",
+          "hint": "「日本の ほうが 安いです。」",
+          "check": [
+            ["日本", "にほん", "にっぽん"],
+            ["安い", "やすい", "安く", "やすく"]
+          ],
+          "need": 2,
+          "retry": "板の 値段を 見て、国の 名前を 言います。「日本の ほうが 安いです。」"
+        }
+      ],
+      "write": {
+        "ask": "カンボジアと 日本と、どちらが 安いですか。",
+        "hint": "「日本の ほうが 安いです。」",
+        "check": [
+          ["日本", "にほん", "にっぽん"],
+          ["安い", "やすい", "安く", "やすく"]
+        ],
+        "need": 2,
+        "retry": "板の 値段を 見て、国の 名前を 言います。「日本の ほうが 安いです。」"
+      }
     }
   ]
 }

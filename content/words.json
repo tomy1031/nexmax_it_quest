@@ -12511,6 +12511,86 @@
       },
       "example": "荷物は 宅配ボックスに あります。",
       "exampleEn": "The package is in the parcel locker."
+    },
+    {
+      "id": "hyakkin",
+      "word": "100円ショップ",
+      "icon": "🏪",
+      "easy": "100円の 物が たくさん ある 店です。",
+      "en": "100-yen shop",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "ここは 100円ショップです。",
+        "where": "100円ショップ",
+        "en": "This is a 100-yen shop."
+      },
+      "example": "100円ショップで 皿を 買いました。",
+      "exampleEn": "I bought a plate at a 100-yen shop."
+    },
+    {
+      "id": "sponge",
+      "word": "スポンジ",
+      "icon": "🧽",
+      "easy": "皿や おふろを 洗う とき 使う、やわらかい 物です。",
+      "en": "sponge",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "スポンジが ありました。",
+        "where": "100円ショップ",
+        "en": "I found the sponges."
+      },
+      "example": "スポンジで 皿を 洗います。",
+      "exampleEn": "I wash the dishes with a sponge."
+    },
+    {
+      "id": "hanger",
+      "word": "ハンガー",
+      "icon": "🧥",
+      "easy": "服を かける 物です。",
+      "en": "clothes hanger",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "ハンガーは、洗濯の ときに 使います。",
+        "where": "100円ショップ",
+        "en": "You use hangers when you do the laundry."
+      },
+      "example": "シャツを ハンガーに かけます。",
+      "exampleEn": "I put the shirt on a hanger."
+    },
+    {
+      "id": "myoji",
+      "word": "名字",
+      "icon": "👪",
+      "easy": "家族の 名前です。「佐藤さん」の「佐藤」です。",
+      "en": "family name",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "日本人の 名字が ならんで います。",
+        "where": "100円ショップ",
+        "en": "Japanese family names are lined up."
+      },
+      "example": "日本では、名字で 呼ぶ ことが 多いです。",
+      "exampleEn": "In Japan, people are often called by their family name."
+    },
+    {
+      "id": "hanko",
+      "word": "はんこ",
+      "icon": "🔴",
+      "easy": "名前などの 形を 紙に 押す 道具です。",
+      "en": "stamp; seal (hanko)",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "はんこです。名前を 紙に 押します。",
+        "where": "100円ショップ",
+        "en": "It is a hanko. You stamp your name on paper with it."
+      },
+      "example": "書類に はんこを 押します。",
+      "exampleEn": "I stamp the document."
     }
   ]
 }

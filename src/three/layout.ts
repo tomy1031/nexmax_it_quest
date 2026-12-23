@@ -21,6 +21,8 @@ export interface Shot {
   pos: V3;
   look: V3;
   fov?: number;
+  /** 板の アップ。たてに 長い 画面でも width（m）が 入る まで 下がる。drop は 板を 上へ ずらす 量（会話の 枠に かくれない ように）。 */
+  fit?: { width: number; drop: number };
 }
 
 export interface Trigger {

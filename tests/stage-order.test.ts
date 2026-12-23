@@ -109,7 +109,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
     expect(tabs("request")).toEqual(["irai", "ame", "shitsumon", "nippo", "kintai", "horenso"]);
     expect(tabs("ses")).toEqual(["skillsheet", "hajimete", "shiyosho", "shokudo", "card", "kisha"]);
     expect(tabs("aoba")).toEqual([3, "seiri", "sekkei", "mail", "toritsugi", "denwa"]);
-    expect(tabs("deliver")).toEqual(["review", "test", "shogai"]);
+    expect(tabs("deliver")).toEqual(["review", "test", "shogai", "yukyu"]);
     expect(tabs("ido")).toEqual([
       "ido-shiru",
       "ido-chosa",
@@ -126,9 +126,9 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
       "yakusho",
       "supermarket",
     ]);
-    expect(tabs("town2")).toEqual(["ginko", "gomi", "kyoto", "kusuri", "keihi", "byoin"]);
-    expect(tabs("town3")).toEqual(["yubin", "nara", "kenshin", "ems", "kobe", "kyuryo"]);
-    expect(tabs("town4")).toEqual(["yukyu", "bosai", "taifu", "shucho", "nenmatsu"]);
+    expect(tabs("town2")).toEqual(["ginko", "hyakkin", "gomi", "kyoto", "kusuri"]);
+    expect(tabs("town3")).toEqual(["keihi", "byoin", "yubin", "nara", "kenshin", "ems"]);
+    expect(tabs("town4")).toEqual(["kobe", "kyuryo", "bosai", "taifu", "shucho", "nenmatsu"]);
   });
 
   it("仕事の 道は 1本道: 体験を 除いた 1つ 前の 仕事で 開く", () => {
@@ -152,7 +152,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
     }
     // 仕事の ステージには gate を 書かない
     expect(work.every((s) => s.gate === undefined)).toBe(true);
-    // 生活の ステージの 数（ランチ2・飲み会・終電・部屋・スーパー・区役所・銀行・ごみ・京都・薬局・経費・病院・不在票・奈良・健康診断・国際郵便・神戸・給料・有給・地震・台風・出張・年末調整）
+    // 生活の ステージの 数（ランチ2・飲み会・終電・部屋・スーパー・区役所・銀行・100円ショップ・ごみ・京都・薬局・経費・病院・不在票・奈良・健康診断・国際郵便・神戸・給料・地震・台風・出張・年末調整）
     expect(life).toHaveLength(23);
   });
 
@@ -197,9 +197,10 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
         "kenshin",
         "keihi",
         "heya",
+        "hyakkin",
       ].sort(),
     );
-    expect(saves).toHaveLength(58);
+    expect(saves).toHaveLength(59);
   });
 
   it("after は 並びに ある ステージで、自分より 前", () => {
@@ -298,7 +299,7 @@ describe("開く 条件", () => {
     expect(wk4.get("heya")).toBe(true);
     expect(wk4.get("yakusho")).toBe(false);
     const ses = openOf(workUntil("skillsheet"));
-    for (const tab of ["yakusho", "supermarket", "ginko", "gomi", "kyoto"] as const) {
+    for (const tab of ["yakusho", "supermarket", "ginko", "hyakkin", "gomi", "kyoto"] as const) {
       expect(ses.get(tab), tab).toBe(true);
     }
     expect(ses.get("kusuri")).toBe(false);

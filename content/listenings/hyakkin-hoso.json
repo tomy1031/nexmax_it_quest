@@ -1,0 +1,211 @@
+{
+  "$comment": "1文ずつ 聞いて 打つ 練習（docs/design/16_社長の話.md §11）。100円ショップの 店の 放送。聞いた「3番の 通路」へ、あとで 傘を さがしに 行く。",
+  "id": "hyakkin-hoso",
+  "title": "100円ショップの 放送",
+  "focus": "いくらですか。傘は どこですか。",
+  "place": {
+    "stage": "hyakkin",
+    "week": 5,
+    "kind": "hoso"
+  },
+  "participants": [
+    {
+      "id": "announce",
+      "name": "アナウンス",
+      "voice": "Aoede"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "announce",
+      "text": "この 店の 物は、100円です。"
+    },
+    {
+      "speaker": "announce",
+      "text": "300円の 物も あります。"
+    },
+    {
+      "speaker": "announce",
+      "text": "レジで 消費税を 足します。"
+    },
+    {
+      "speaker": "announce",
+      "text": "傘は、3番の 通路に あります。"
+    },
+    {
+      "speaker": "announce",
+      "text": "店は、夜 9時に 閉まります。"
+    }
+  ],
+  "keywords": [
+    "店",
+    "物",
+    "100円",
+    "300円",
+    "あります",
+    "レジ",
+    "消費税",
+    "足します",
+    "傘",
+    "3番",
+    "通路",
+    "夜",
+    "9時",
+    "閉まり"
+  ],
+  "preOpen": ["ます", "です"],
+  "sounds": [
+    ["100円", "ひゃくえん"],
+    ["300円", "さんびゃくえん"],
+    ["3番", "さんばん"],
+    ["9時", "くじ"]
+  ],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "消費税",
+      "en": "consumption tax"
+    },
+    {
+      "word": "通路",
+      "en": "aisle"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "消費税",
+        "en": "consumption tax"
+      },
+      {
+        "word": "通路",
+        "en": "aisle"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "hyaku",
+              "label": "100円",
+              "icons": ["🏷️", "💯"]
+            },
+            {
+              "id": "sen",
+              "label": "1,000円",
+              "icons": ["🏷️", "💴"]
+            },
+            {
+              "id": "tada",
+              "label": "0円",
+              "icons": ["🏷️", "0️⃣"]
+            }
+          ],
+          "answer": "hyaku"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "takai",
+              "label": "3,000円の 物も ある",
+              "icons": ["➕", "💴"]
+            },
+            {
+              "id": "sanbyaku",
+              "label": "300円の 物も ある",
+              "icons": ["➕", "🪙"]
+            },
+            {
+              "id": "nashi",
+              "label": "100円の 物だけ",
+              "icons": ["🪙", "☝️"]
+            }
+          ],
+          "answer": "sanbyaku"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "yasui",
+              "label": "レジで 安く なる",
+              "icons": ["🧾", "⬇️"]
+            },
+            {
+              "id": "onaji",
+              "label": "レジで 同じ 値段",
+              "icons": ["🧾", "🟰"]
+            },
+            {
+              "id": "tasu",
+              "label": "レジで 税金を 足す",
+              "icons": ["🧾", "➕"]
+            }
+          ],
+          "answer": "tasu"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "ichi",
+              "label": "1番の 通路",
+              "icons": ["☂️", "1️⃣"]
+            },
+            {
+              "id": "ni",
+              "label": "2番の 通路",
+              "icons": ["☂️", "2️⃣"]
+            },
+            {
+              "id": "san",
+              "label": "3番の 通路",
+              "icons": ["☂️", "3️⃣"]
+            }
+          ],
+          "answer": "san"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "roku",
+              "label": "夜 6時",
+              "icons": ["🌙"],
+              "clock": "6:00"
+            },
+            {
+              "id": "ku",
+              "label": "夜 9時",
+              "icons": ["🌙"],
+              "clock": "9:00"
+            },
+            {
+              "id": "juichi",
+              "label": "夜 11時",
+              "icons": ["🌙"],
+              "clock": "11:00"
+            }
+          ],
+          "answer": "ku"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "kiku-hyakkin-hoso",
+    "title": "100円ショップの 放送",
+    "text": "100円の 物と 300円の 物が ある。レジで 消費税を 足す。傘は 3番の 通路。夜 9時に 閉まる。"
+  }
+}

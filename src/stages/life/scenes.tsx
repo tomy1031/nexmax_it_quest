@@ -24,6 +24,7 @@ import { KobeEkiScene } from "@/stages/life/KobeEkiScene";
 import { KitanoScene } from "@/stages/life/KitanoScene";
 import { NankinmachiScene } from "@/stages/life/NankinmachiScene";
 import { MerikenScene } from "@/stages/life/MerikenScene";
+import { HyakkinScene } from "@/stages/life/HyakkinScene";
 import { FudosanScene } from "@/stages/life/FudosanScene";
 import { KenshinScene } from "@/stages/life/KenshinScene";
 import { HeyaRoomScene } from "@/stages/life/HeyaRoomScene";
@@ -95,6 +96,8 @@ export function LifeScene({ id }: { id: SceneId }) {
     // 部屋を 借りる（不動産屋 → 見に 行く 空の 部屋）
     case "fudosan":
       return <FudosanScene />;
+    case "hyakkin":
+      return <HyakkinScene />;
     case "heya-room":
       return <HeyaRoomScene />;
     case "kenshin-kaijo":
