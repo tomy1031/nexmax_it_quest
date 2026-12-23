@@ -3,7 +3,7 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { Prop } from "@/factory/props";
 import { drawRuby, FONT_FAMILY, roundRect } from "@/factory/text-canvas";
 import type { NitteiTask } from "@/content/schema";
-import { cellKey, dayParts, gameYear, NITTEI_TASKS, useNittei } from "@/lib/nittei";
+import { cellKey, dayParts, gameYear, nitteiOutcome, NITTEI_TASKS, useNittei } from "@/lib/nittei";
 import { t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
 import { CAL_H, CAL_SCREEN, CAL_W, CAL_Y } from "@/stages/stage2/mail-shots";
@@ -158,6 +158,8 @@ export function MailParts() {
   const year = useMemo(() => gameYear(), []);
   // 送った あとは 送った 候補日、その 前は 見つけた こまに ○
   const marks = kouho.length > 0 ? kouho.map(cellKey) : found;
+  // 予定に 入れた あとは、山本社長の 新しい 予定も 出す（§13-8）
+  const task = useMemo(() => (added ? nitteiOutcome(TASK, kouho).task : TASK), [added, kouho]);
   const addedKey = added ? cellKey(added) : null;
   const fontText = useMemo(
     () =>
@@ -185,7 +187,7 @@ export function MailParts() {
           emissive
           fontText={fontText}
           deps={[marks.join(","), addedKey, year]}
-          draw={(ctx, w, h) => drawCalendar(ctx, w, h, TASK, year, marks, addedKey)}
+          draw={(ctx, w, h) => drawCalendar(ctx, w, h, task, year, added ? [] : marks, addedKey)}
         />
       </group>
       <Interactable
