@@ -756,7 +756,7 @@ function StageSelectView() {
                 width:300px; grid-template-columns:1fr; grid-auto-rows:minmax(44px,1fr); overflow-y:auto;
                 padding:8px 12px; gap:2px; }
               .osaka-route button { padding: 1px 10px; gap: 12px; }
-              /* 13 エリアが 720px の 高さに 入る ように、数字（0/4）と 同じ ことを 言う 棒は 出さない */
+              /* Keep 13 areas inside a 720px screen: the bar repeats the 0/4 count, so hide it. */
               .osaka-route .route-bar { display:none; }
               .osaka-route button > img { width: min(5.8vh,52px); height: min(5.8vh,52px); }
               .osaka-route .route-title { font-size: 14px; }
