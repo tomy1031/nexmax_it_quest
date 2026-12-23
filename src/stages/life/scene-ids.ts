@@ -31,6 +31,8 @@ const LIFE_SCENES = [
   "meriken",
   "inari",
   "fudosan",
+  "hyakkin",
+  "hankoya",
   "heya-room",
   "kenshin-kaijo",
 ] as const;

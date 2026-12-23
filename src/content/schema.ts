@@ -139,6 +139,10 @@ export const sceneId = z.enum([
   "shin-shanai",
   /** 不動産屋（カウンター・間取り図・はじめに 払う お金の 紙。docs/design/25_生活のステージ2.md）。 */
   "fudosan",
+  /** 100円ショップ（docs/design/27_買い物と印鑑.md）。 */
+  "hyakkin",
+  /** はんこの 店（docs/design/27_買い物と印鑑.md）。 */
+  "hankoya",
   /** 見に 行く 空の 部屋（1K。ステージ1の 家と 同じ 間取り。同上）。 */
   "heya-room",
   /** 健康診断の 会場（受付と 1番〜4番の ブース。同上）。 */
@@ -294,6 +298,8 @@ export const panelId = z.enum([
   "kurashi",
   /** 生活の ステージ2の 紙を 読む・計算する・書く 画面（mode は「ファイル:画面」。例 "heya:madori"。content/seikatsu/*.json。docs/design/25_生活のステージ2.md）。 */
   "seikatsu",
+  /** 印鑑（mode: chumon = 注文書・kakunin = 字を 確かめる・osu = 紙に 押す・yubin = 郵便の 受け取り。docs/design/27_買い物と印鑑.md §4）。 */
+  "inkan",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -373,7 +379,14 @@ type BeatShape =
       items: { text: string; icon: string; x?: number; y?: number }[];
     }
   | { t: "word-check" }
-  | { t: "time-card"; day: number; time: string; lead?: string; note?: string }
+  | {
+      t: "time-card";
+      day: number;
+      weekday?: number;
+      time: string;
+      lead?: string;
+      note?: string;
+    }
   | { t: "sleep"; from: string; to: string; ms?: number }
   | { t: "day-clock"; mode: "today" | "complete" }
   | { t: "end" };
@@ -546,6 +559,8 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
     z.object({
       t: z.literal("time-card"),
       day: z.number().int().min(-14).max(60),
+      /** セリフで 曜日を 言う とき（日曜日=0）。day の 日から 見て、次に 来る この 曜日に する（年が 変わっても 曜日が 合う）。 */
+      weekday: z.number().int().min(0).max(6).optional(),
       time: clockTime,
       lead: learnerText.optional(),
       note: learnerText.optional(),

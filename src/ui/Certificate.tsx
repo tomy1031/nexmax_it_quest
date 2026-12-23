@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import stage1 from "@content/stages/stage1.json";
 import stage2 from "@content/stages/stage2.json";
 import stage3 from "@content/stages/stage3.json";
@@ -9,6 +10,8 @@ import supermarket from "@content/stages/supermarket.json";
 import kusuri from "@content/stages/kusuri.json";
 import yakusho from "@content/stages/yakusho.json";
 import ginko from "@content/stages/ginko.json";
+import hyakkin from "@content/stages/hyakkin.json";
+import hanko from "@content/stages/hanko.json";
 import gomi from "@content/stages/gomi.json";
 import kobe from "@content/stages/kobe.json";
 import kyoto from "@content/stages/kyoto.json";
@@ -65,6 +68,10 @@ import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { drawRuby, ensureFont, makeCanvas, roundRect } from "@/factory/text-canvas";
+import { drawInkan } from "@/factory/inkan";
+import type { InkanSpec } from "@/lib/inkan";
+import { InkanMark } from "@/ui/InkanMark";
+import { InkanOsu } from "@/ui/InkanOsu";
 import { RubyText } from "@/ui/RubyText";
 import { StarRating } from "@/ui/StarRating";
 import { useAvatarPortrait } from "@/ui/use-photo";
@@ -142,6 +149,8 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   bosai: { stage: "bosai.certStage", body: "bosai.certBody", words: bosai.words },
   ems: { stage: "ems.certStage", body: "ems.certBody", words: ems.words },
   yubin: { stage: "yubin.certStage", body: "yubin.certBody", words: yubin.words },
+  hyakkin: { stage: "hyakkin.certStage", body: "hyakkin.certBody", words: hyakkin.words },
+  hanko: { stage: "hanko.certStage", body: "hanko.certBody", words: hanko.words },
   heya: { stage: "heya.certStage", body: "heya.certBody", words: heya.words },
   kenshin: { stage: "kenshin.certStage", body: "kenshin.certBody", words: kenshin.words },
   keihi: { stage: "keihi.certStage", body: "keihi.certBody", words: keihi.words },
@@ -239,6 +248,11 @@ export function Certificate({
   // 自分の 顔は アバターの 顔の 絵（写真は 使わない。tomy さん 2026-12-15）
   const photo = useAvatarPortrait();
   const [saving, setSaving] = useState(false);
+  // はんこの 店で 印鑑を 作った 人だけ、修了証に 押せる（docs/design/27_買い物と印鑑.md §5）
+  const inkan = useGame((s) => s.inkan);
+  const stamped = useGame((s) => s.certInkan?.[stageId]);
+  const stampCert = useGame((s) => s.stampCert);
+  const [stamping, setStamping] = useState(false);
   const date = dateText(progress?.clearedAt);
   const cert = certOf(stageId);
 
@@ -251,6 +265,7 @@ export function Certificate({
         photo,
         date,
         stageId,
+        inkan: stamped,
       });
       const a = document.createElement("a");
       a.href = url;
@@ -331,9 +346,12 @@ export function Certificate({
               <p className="text-cocoa text-xs font-extrabold sm:text-sm">
                 <RubyText text={t("cert.company")} />
               </p>
-              <p className="text-2xl leading-tight font-black tracking-wide sm:text-[28px]">
-                {profile.name}
-              </p>
+              <div className="flex items-center justify-center gap-3 sm:justify-start">
+                <p className="min-w-0 text-2xl leading-tight font-black tracking-wide sm:text-[28px]">
+                  {profile.name}
+                </p>
+                {stamped && <InkanMark spec={stamped} size={50} testid="cert-inkan-mark" />}
+              </div>
               <p className="text-sm font-extrabold text-[#2a869e] sm:text-base">
                 <RubyText text={t(cert.stage)} />
               </p>
@@ -360,6 +378,16 @@ export function Certificate({
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-2.5 pt-0.5 sm:justify-end">
+              {inkan && !stamped && (
+                <button
+                  type="button"
+                  className="btn btn-sub rounded-full px-5 py-1.5 text-sm"
+                  onClick={() => setStamping(true)}
+                  data-testid="cert-inkan"
+                >
+                  <RubyText text={t("inkan.certButton")} />
+                </button>
+              )}
               <button
                 type="button"
                 className="btn btn-sub rounded-full px-5 py-1.5 text-sm"
@@ -391,6 +419,36 @@ export function Certificate({
           </div>
         </div>
       </div>
+      {stamping &&
+        inkan &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[90] grid place-items-center overflow-y-auto bg-[#2b2019]/60 p-3"
+            role="dialog"
+            aria-modal="true"
+            data-testid="cert-inkan-dialog"
+          >
+            <div className="text-ink w-full max-w-2xl rounded-[24px] bg-[#fffdf8] p-4 shadow-2xl">
+              <InkanOsu
+                spec={inkan}
+                onDone={() => {
+                  stampCert(stageId);
+                  setStamping(false);
+                }}
+                other={{ key: "inkan.cancel", go: () => setStamping(false) }}
+              >
+                <p className="border-b-2 border-[#e8c362] pb-1 text-lg font-extrabold">
+                  <RubyText text={t("cert.title")} />
+                </p>
+                <p className="mt-2 font-extrabold text-[#1d6478]">
+                  <RubyText text={t(cert.stage)} />
+                </p>
+                <p className="mt-1 text-xl font-black break-words">{profile.name}</p>
+              </InkanOsu>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
@@ -412,6 +470,7 @@ async function renderCertificate(o: {
   photo: string | null;
   date: string;
   stageId: string;
+  inkan?: InkanSpec;
 }): Promise<string> {
   const cert = certOf(o.stageId);
   const W = 1600;
@@ -425,7 +484,7 @@ async function renderCertificate(o: {
     t("cert.words"),
     ...cert.words.map((w) => w.word),
   ];
-  await ensureFont(texts.join(""));
+  await ensureFont(texts.join("") + (o.inkan?.text ?? ""));
   const g = ctx.createLinearGradient(0, 0, W, H);
   g.addColorStop(0, "#fffdf6");
   g.addColorStop(1, "#eef7ff");
@@ -471,6 +530,8 @@ async function renderCertificate(o: {
   ctx.font = "900 72px sans-serif";
   ctx.fillStyle = ink;
   ctx.fillText(o.name, 440, 450);
+  if (o.inkan)
+    drawInkan(ctx, o.inkan, Math.min(W - 130, 440 + ctx.measureText(o.name).width + 90), 425, 58);
   drawRuby(ctx, t(cert.stage), 440, 530, { size: 40, color: "#0a6bd6", rubyColor: ruby });
   drawRuby(ctx, t(cert.body), 120, 650, { size: 38, color: ink, rubyColor: ruby });
   drawRuby(ctx, t("cert.words"), 120, 750, { size: 32, color: "#9a7a12", rubyColor: ruby });

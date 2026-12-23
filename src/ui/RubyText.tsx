@@ -54,20 +54,43 @@ function squeeze(base: string, reading: string): React.CSSProperties | undefined
   return { letterSpacing: `${ls.toFixed(3)}em` };
 }
 
+/**
+ * すぐ あとの ふりがなの 字と 1つに まとめる 所。数字（「50円」）と、ことばの 前の「お・ご」（「お願いします」）。
+ * まとめないと、ふりがなの 前で 折れて「50／円です」「お／願いします」に なる。
+ */
+const HEAD = /(?:[0-9.,]*[0-9]|(?:^|[ \u3000「（])[おご])$/;
+const headOf = (text: string) => (HEAD.exec(text)?.[0] ?? "").replace(/^[ \u3000「（]/, "");
+
 /** ふりがなの 断片を 出す（<ruby> を 組み立てるのは ここだけ）。 */
 export function RubyParts({ parts }: { parts: readonly RubySegment[] }) {
+  const joinOf = (i: number) => {
+    const seg = parts[i];
+    if (!seg || seg.reading || !parts[i + 1]?.reading) return "";
+    return headOf(seg.text);
+  };
   return (
     <>
-      {parts.map((seg, i) =>
-        seg.reading ? (
+      {parts.map((seg, i) => {
+        if (!seg.reading) {
+          const head = joinOf(i);
+          return <span key={i}>{head ? seg.text.slice(0, -head.length) : seg.text}</span>;
+        }
+        const ruby = (
           <ruby key={i}>
             {seg.text}
             <rt style={squeeze(seg.text, seg.reading)}>{seg.reading}</rt>
           </ruby>
+        );
+        const head = joinOf(i - 1);
+        return head ? (
+          <span key={i} className="whitespace-nowrap">
+            {head}
+            {ruby}
+          </span>
         ) : (
-          <span key={i}>{seg.text}</span>
-        ),
-      )}
+          ruby
+        );
+      })}
     </>
   );
 }

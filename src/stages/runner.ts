@@ -14,6 +14,7 @@ import { sceneDate } from "@/lib/season";
 import { isOptionalStageExperience } from "@/lib/stage-experiences";
 import { finishStageStars, resetStageScore } from "@/lib/stage-stars";
 import { fill } from "@/lib/t";
+import { cardDate } from "@/lib/time-card";
 import { earlierWordsOf, pickCheckWords } from "@/lib/word-check";
 import { WORDS } from "@/lib/words";
 import { questEvents } from "@/stages/events";
@@ -129,6 +130,9 @@ export class StageRunner {
     const leaveAt = savedLeave ?? (stage.id === "stage1" ? RECOMMENDED_LEAVE : undefined);
     if (leaveAt && !savedLeave) useGame.getState().setLeaveAt(leaveAt);
     if (leaveAt) usePlay.setState({ vars: { ...usePlay.getState().vars, ...tripVars(leaveAt) } });
+    // 自分の 印鑑を 持って いる 人だけの 道（郵便の 受け取り。docs/design/27_買い物と印鑑.md §5）
+    if (useGame.getState().inkan)
+      usePlay.setState({ vars: { ...usePlay.getState().vars, inkan: "1" } });
     // 途中から 始めた ときの 服（前の 場面で 着て いた 服。保存した 服は 変えない）
     usePlay.setState({ wear: wearAt(stage, index, useGame.getState().avatar) });
     // 途中から始めたときは、前の場面までの「やること」を そろえておく
@@ -581,7 +585,7 @@ export class StageRunner {
       case "time-card": {
         // その ステージの 日（stage.day）から 数える。4月1日の ステージでは 入社式の 日と 同じ
         const base = sceneDate();
-        const date = new Date(base.getFullYear(), base.getMonth(), base.getDate() + beat.day);
+        const date = cardDate(base, beat.day, beat.weekday);
         usePlay.setState({
           dream: [],
           dreamImage: null,

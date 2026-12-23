@@ -12708,6 +12708,192 @@
       },
       "example": "荷物は 宅配ボックスに あります。",
       "exampleEn": "The package is in the parcel locker."
+    },
+    {
+      "id": "hyakkin",
+      "word": "100円ショップ",
+      "icon": "🏪",
+      "easy": "100円の 物が たくさん ある 店です。",
+      "en": "100-yen shop",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "ここは 100円ショップです。",
+        "where": "100円ショップ",
+        "en": "This is a 100-yen shop."
+      },
+      "example": "100円ショップで 皿を 買いました。",
+      "exampleEn": "I bought a plate at a 100-yen shop."
+    },
+    {
+      "id": "sponge",
+      "word": "スポンジ",
+      "icon": "🧽",
+      "easy": "皿や おふろを 洗う とき 使う、やわらかい 物です。",
+      "en": "sponge",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "スポンジが ありました。",
+        "where": "100円ショップ",
+        "en": "I found the sponges."
+      },
+      "example": "スポンジで 皿を 洗います。",
+      "exampleEn": "I wash the dishes with a sponge."
+    },
+    {
+      "id": "hanger",
+      "word": "ハンガー",
+      "icon": "🧥",
+      "easy": "服を かける 物です。",
+      "en": "clothes hanger",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "ハンガーは、洗濯の ときに 使います。",
+        "where": "100円ショップ",
+        "en": "You use hangers when you do the laundry."
+      },
+      "example": "シャツを ハンガーに かけます。",
+      "exampleEn": "I put the shirt on a hanger."
+    },
+    {
+      "id": "myoji",
+      "word": "名字",
+      "icon": "👪",
+      "easy": "家族の 名前です。「佐藤さん」の「佐藤」です。",
+      "en": "family name",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "日本人の 名字が ならんで います。",
+        "where": "100円ショップ",
+        "en": "Japanese family names are lined up."
+      },
+      "example": "日本では、名字で 呼ぶ ことが 多いです。",
+      "exampleEn": "In Japan, people are often called by their family name."
+    },
+    {
+      "id": "hanko",
+      "word": "はんこ",
+      "icon": "🔴",
+      "easy": "名前などの 形を 紙に 押す 道具です。",
+      "en": "stamp; seal (hanko)",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "はんこです。名前を 紙に 押します。",
+        "where": "100円ショップ",
+        "en": "It is a hanko. You stamp your name on paper with it."
+      },
+      "example": "書類に はんこを 押します。",
+      "exampleEn": "I stamp the document."
+    },
+    {
+      "id": "sain",
+      "word": "サイン",
+      "icon": "✍️",
+      "easy": "自分で 名前を 書く ことです。",
+      "en": "signature",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "印鑑は、日本では サインと 同じです。",
+        "where": "はんこの 店",
+        "en": "In Japan, a personal seal works like a signature."
+      },
+      "example": "ここに サインを お願いします。",
+      "exampleEn": "Please sign here."
+    },
+    {
+      "id": "chumonsho",
+      "word": "注文書",
+      "icon": "📝",
+      "easy": "「これを 作って ください」と 書く 紙です。",
+      "en": "order form",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "では、注文書を 書いて ください。",
+        "where": "はんこの 店",
+        "en": "Then please fill in the order form."
+      },
+      "example": "注文書に 名前を 書きます。",
+      "exampleEn": "I write my name on the order form."
+    },
+    {
+      "id": "tate",
+      "word": "縦",
+      "icon": "↕️",
+      "easy": "上から 下の 向きです。",
+      "en": "vertical",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "縦",
+        "where": "はんこの 店",
+        "en": "vertical"
+      },
+      "example": "日本の 新聞は 縦に 読みます。",
+      "exampleEn": "Japanese newspapers are read vertically."
+    },
+    {
+      "id": "yoko",
+      "word": "横",
+      "icon": "↔️",
+      "easy": "左から 右の 向きです。",
+      "en": "horizontal; side",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "横",
+        "where": "はんこの 店",
+        "en": "horizontal"
+      },
+      "example": "ノートに 横に 書きます。",
+      "exampleEn": "I write horizontally in my notebook."
+    },
+    {
+      "id": "shuniku",
+      "word": "朱肉",
+      "icon": "🟥",
+      "easy": "印鑑に つける 赤い インクです。",
+      "en": "red ink pad for seals",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "朱肉",
+        "where": "はんこの 店",
+        "en": "red ink pad"
+      },
+      "example": "印鑑に 朱肉を つけて、紙に 押します。",
+      "exampleEn": "I put red ink on the seal and stamp the paper."
+    },
+    {
+      "id": "kasu",
+      "word": "貸す",
+      "icon": "🤝",
+      "easy": "自分の 物を、少しの 間 人に わたす ことです。",
+      "en": "to lend",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "印鑑は、人に 貸しません。",
+        "where": "はんこの 店",
+        "en": "You do not lend your personal seal to anyone."
+      },
+      "example": "友だちに 本を 貸します。",
+      "exampleEn": "I lend a book to my friend.",
+      "forms": [
+        "貸し",
+        "貸して",
+        "貸さない",
+        "貸さないで",
+        "貸しません",
+        "貸します",
+        "貸せません",
+        "貸せ"
+      ]
     }
   ]
 }
