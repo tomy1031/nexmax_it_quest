@@ -539,13 +539,35 @@
           "target": "clerk"
         },
         {
-          "t": "focus",
-          "target": "listen-ginko-card"
+          "t": "say",
+          "who": "clerk",
+          "text": "通帳は、今日 お渡しします。"
         },
         {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "ginko-card"
+          "t": "say",
+          "who": "clerk",
+          "text": "カードは、郵便で 送ります。"
+        },
+        {
+          "t": "say",
+          "who": "clerk",
+          "text": "申込書に 書いた 住所に 届きます。"
+        },
+        {
+          "t": "say",
+          "who": "clerk",
+          "text": "家で、カードを 受け取って ください。"
+        },
+        {
+          "t": "say",
+          "who": "clerk",
+          "text": "暗証番号は、だれにも 言わないで ください。"
+        },
+        {
+          "t": "memo-add",
+          "id": "kiku-ginko-card",
+          "title": "窓口の 人の 説明",
+          "text": "通帳は 今日 もらう。カードは 郵便で 家に 届く。暗証番号は だれにも 言わない。"
         },
         {
           "t": "focus",

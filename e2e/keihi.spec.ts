@@ -40,7 +40,6 @@ test("経費の 精算を 最初から 最後まで（キーが 無い 人の �
     },
   });
   expect(r.panels).toEqual([
-    "listening-lines:keihi-dashikata",
     "seikatsu:keihi:rireki",
     "seikatsu:keihi:shinsei",
     "seikatsu:keihi:modori",

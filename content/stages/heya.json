@@ -231,15 +231,34 @@
         },
         {
           "t": "say",
-          "who": "nexmax",
-          "text": "よく 聞いて、聞こえた ことを 打ちましょう。",
-          "pose": "listen"
+          "who": "fudosan",
+          "text": "この 部屋は 1Kで、2階に あります。"
         },
-        { "t": "focus", "target": "listen-heya-setsumei" },
         {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "heya-setsumei"
+          "t": "say",
+          "who": "fudosan",
+          "text": "天王寺駅から、歩いて 10分です。"
+        },
+        {
+          "t": "say",
+          "who": "fudosan",
+          "text": "家賃は 5万円、管理費は 5千円です。"
+        },
+        {
+          "t": "say",
+          "who": "fudosan",
+          "text": "冷蔵庫と 洗濯機は、ついて いません。"
+        },
+        {
+          "t": "say",
+          "who": "fudosan",
+          "text": "今から、部屋を 見に 行きませんか。"
+        },
+        {
+          "t": "memo-add",
+          "id": "listen-heya-setsumei",
+          "title": "部屋の 説明",
+          "text": "1K・駅から 歩いて 10分・家賃 5万円と 管理費 5千円・冷蔵庫と 洗濯機は ついて いない"
         },
         {
           "t": "say",

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { passWordPreview } from "./helpers";
+import { passListening, passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -188,7 +188,7 @@ async function reply(page: Page) {
 }
 
 test("日程の メールの ステージを 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(14 * 60 * 1000);
+  test.setTimeout(18 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   // にせの DB（答えの 記録が ここに 入る）
@@ -219,10 +219,14 @@ test("日程の メールの ステージを 最初から 最後まで 通す", 
   let choices = 0;
   // オフィスを 日本の 3D 素材に 置きかえて、CI の 遅い 機械で 時間が のびた（2026-12-13。確かめる 中身は 同じ）
   // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-13。オフィスなどが 日本の 3D 素材に なって のびた。確かめる 中身は 同じ）
-  const deadline = Date.now() + 13 * 60 * 1000;
+  const deadline = Date.now() + 17 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);
+    if (p.panel?.id === "listening-lines") {
+      await passListening(page, p.panel.mode!);
+      continue;
+    }
     if (p.wordPreview) {
       if (!seen.has(`preview-${p.sectionId}`)) {
         seen.add(`preview-${p.sectionId}`);

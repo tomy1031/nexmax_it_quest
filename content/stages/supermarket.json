@@ -417,13 +417,25 @@
           "id": "stickers"
         },
         {
-          "t": "focus",
-          "target": "listen-super-hoso"
+          "t": "say",
+          "who": "announce",
+          "text": "ただいまから、夕方の セールです。"
         },
         {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "super-hoso"
+          "t": "say",
+          "who": "announce",
+          "text": "黄色い シールの お弁当は、半額です。"
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "赤い シールは、2割引です。"
+        },
+        {
+          "t": "memo-add",
+          "id": "kiku-super-hoso",
+          "title": "店の 放送",
+          "text": "黄色い シールは 半額。赤い シールは 2割引。"
         },
         {
           "t": "unfocus"

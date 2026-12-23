@@ -419,11 +419,41 @@
           "who": "guide",
           "text": "では、昔の 話を しますね。"
         },
-        { "t": "focus", "target": "listen-kobe-kitano" },
         {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "kobe-kitano"
+          "t": "say",
+          "who": "guide",
+          "text": "1868年に、神戸の 港が 開きました。"
+        },
+        {
+          "t": "say",
+          "who": "guide",
+          "text": "外国から、商売を する 人が 来ました。"
+        },
+        {
+          "t": "say",
+          "who": "guide",
+          "text": "でも、外国人の 町は、まだ できて いませんでした。"
+        },
+        {
+          "t": "say",
+          "who": "guide",
+          "text": "それで、日本人と 同じ 町に 住みました。"
+        },
+        {
+          "t": "say",
+          "who": "guide",
+          "text": "この 丘は、海が よく 見えます。"
+        },
+        {
+          "t": "say",
+          "who": "guide",
+          "text": "だから、ここに 家が ふえました。"
+        },
+        {
+          "t": "memo-add",
+          "id": "kobe-kitano-hanashi",
+          "title": "丘に 外国人の 家が ある 理由",
+          "text": "1868年に 港が 開いて、外国から 商売を する 人が 来た。外国人の 町は まだ できて いなかったので、日本人と 同じ 町に 住んだ。丘から 海が よく 見える。"
         },
         {
           "t": "say",

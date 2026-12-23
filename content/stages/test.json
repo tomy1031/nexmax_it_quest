@@ -4,17 +4,44 @@
   "subtitle": "本番に 出す 前に、テスト項目を 考えて 確かめます。",
   "day": "07-26",
   "chapters": [
-    { "no": 1, "title": "テスト項目を 書く" },
-    { "no": 2, "title": "テストする" },
-    { "no": 3, "title": "ほかの 人の 予約が 見える" },
-    { "no": 4, "title": "チームに 連絡する" }
+    {
+      "no": 1,
+      "title": "テスト項目を 書く"
+    },
+    {
+      "no": 2,
+      "title": "テストする"
+    },
+    {
+      "no": 3,
+      "title": "ほかの 人の 予約が 見える"
+    },
+    {
+      "no": 4,
+      "title": "チームに 連絡する"
+    }
   ],
   "words": [
-    { "word": "テスト項目", "en": "test item / test case" },
-    { "word": "期待", "en": "expected result" },
-    { "word": "合格", "en": "pass" },
-    { "word": "不合格", "en": "fail" },
-    { "word": "個人情報", "en": "personal information" }
+    {
+      "word": "テスト項目",
+      "en": "test item / test case"
+    },
+    {
+      "word": "期待",
+      "en": "expected result"
+    },
+    {
+      "word": "合格",
+      "en": "pass"
+    },
+    {
+      "word": "不合格",
+      "en": "fail"
+    },
+    {
+      "word": "個人情報",
+      "en": "personal information"
+    }
   ],
   "sections": [
     {
@@ -25,7 +52,10 @@
       "spawn": "elevator",
       "words": ["test", "test-komoku", "kitai", "nyuryoku"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
         {
           "t": "say",
           "who": "nexmax",
@@ -39,16 +69,43 @@
           "arrow": true,
           "hints": ["左の 島の、ヘンディさんを クリックしましょう。"]
         },
-        { "t": "wait", "event": "click:hendy" },
-        { "t": "clear-objective" },
-        { "t": "focus", "target": "hendy" },
-        { "t": "say", "who": "hendy", "text": "本番に 出す 前に、テストを します。" },
-        { "t": "say", "who": "hendy", "text": "何を 確かめるか、表に 書きます。" },
-        { "t": "say", "who": "hendy", "text": "これを「テスト項目」と 言います。" },
-        { "t": "say", "who": "hendy", "text": "どう なれば 正しいかが「期待」です。" },
-        { "t": "say", "who": "hendy", "text": "3つは 見本を 書きました。" },
-        { "t": "say", "who": "hendy", "text": "あと 2つを、自分で 考えて ください。" },
-        { "t": "unfocus" },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "focus",
+          "target": "listen-mtg-test"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "mtg-test"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "確かめる ことを「テスト項目」と 言います。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "どう なれば 正しいかが「期待」です。"
+        },
+        {
+          "t": "unfocus"
+        },
         {
           "t": "objective",
           "text": "自分の 席で テスト項目を 書こう",
@@ -56,23 +113,37 @@
           "arrow": true,
           "hints": ["右の 島の、パソコンが 光って いる 席を クリックしましょう。"]
         },
-        { "t": "wait", "event": "click:my-desk" },
-        { "t": "clear-objective" },
-        { "t": "focus", "target": "my-desk" },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
           "text": "設計書の 表を 見て 考えます。"
         },
-        { "t": "panel", "id": "incident", "mode": "aoba-reserve:koumoku" },
+        {
+          "t": "panel",
+          "id": "incident",
+          "mode": "aoba-reserve:koumoku"
+        },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "cheer",
           "text": "エラーに なる テストも 大事です。"
         },
-        { "t": "unfocus" }
+        {
+          "t": "unfocus"
+        }
       ]
     },
     {
@@ -83,7 +154,10 @@
       "spawn": "elevator",
       "words": ["kekka", "gokaku", "fugokaku", "issue"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
         {
           "t": "say",
           "who": "nexmax",
@@ -97,9 +171,17 @@
           "arrow": true,
           "hints": ["右の 島の、パソコンが 光って いる 席を クリックしましょう。"]
         },
-        { "t": "wait", "event": "click:my-desk" },
-        { "t": "clear-objective" },
-        { "t": "focus", "target": "my-desk" },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
         {
           "t": "say",
           "who": "nexmax",
@@ -112,7 +194,11 @@
           "pose": "guide",
           "text": "ちがったら、不合格です。"
         },
-        { "t": "panel", "id": "incident", "mode": "aoba-reserve:yaru" },
+        {
+          "t": "panel",
+          "id": "incident",
+          "mode": "aoba-reserve:yaru"
+        },
         {
           "t": "say",
           "who": "nexmax",
@@ -125,12 +211,31 @@
           "pose": "guide",
           "text": "不合格の テストは、イシューに 書きます。"
         },
-        { "t": "panel", "id": "incident", "mode": "aoba-reserve:test-issue" },
-        { "t": "unfocus" },
-        { "t": "focus", "target": "hendy" },
-        { "t": "say", "who": "hendy", "text": "イシュー、読みました。よく 分かります。" },
-        { "t": "say", "who": "hendy", "text": "電話は、あとで 直しましょう。" },
-        { "t": "unfocus" }
+        {
+          "t": "panel",
+          "id": "incident",
+          "mode": "aoba-reserve:test-issue"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "イシュー、読みました。よく 分かります。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "電話は、あとで 直しましょう。"
+        },
+        {
+          "t": "unfocus"
+        }
       ]
     },
     {
@@ -141,7 +246,10 @@
       "spawn": "elevator",
       "words": ["kojin-joho", "tojiru", "bango", "hokoku"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
         {
           "t": "say",
           "who": "nexmax",
@@ -155,13 +263,35 @@
           "arrow": true,
           "hints": ["左の 島の、ヘンディさんを クリックしましょう。"]
         },
-        { "t": "wait", "event": "click:hendy" },
-        { "t": "clear-objective" },
-        { "t": "focus", "target": "hendy" },
-        { "t": "say", "who": "hendy", "text": "表に、6番を 足しました。" },
-        { "t": "say", "who": "hendy", "text": "予約の あとの、確認ページの テストです。" },
-        { "t": "say", "who": "hendy", "text": "アドレスの 最後が、予約の 番号です。" },
-        { "t": "unfocus" },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "表に、6番を 足しました。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "予約の あとの、確認ページの テストです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "アドレスの 最後が、予約の 番号です。"
+        },
+        {
+          "t": "unfocus"
+        },
         {
           "t": "objective",
           "text": "自分の 席で 6番を ためそう",
@@ -169,18 +299,35 @@
           "arrow": true,
           "hints": ["右の 島の、パソコンが 光って いる 席を クリックしましょう。"]
         },
-        { "t": "wait", "event": "click:my-desk" },
-        { "t": "clear-objective" },
-        { "t": "focus", "target": "my-desk" },
-        { "t": "panel", "id": "incident", "mode": "aoba-reserve:kakunin" },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
+        {
+          "t": "panel",
+          "id": "incident",
+          "mode": "aoba-reserve:kakunin"
+        },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "listen",
           "text": "名前と 電話は、個人情報です。"
         },
-        { "t": "tip", "id": "test-yamada" },
-        { "t": "unfocus" },
+        {
+          "t": "tip",
+          "id": "test-yamada"
+        },
+        {
+          "t": "unfocus"
+        },
         {
           "t": "objective",
           "text": "ヘンディさんに 報告しよう",
@@ -188,16 +335,30 @@
           "arrow": true,
           "hints": ["左の 島の、ヘンディさんを クリックしましょう。"]
         },
-        { "t": "wait", "event": "click:hendy" },
-        { "t": "clear-objective" },
-        { "t": "focus", "target": "hendy" },
-        { "t": "panel", "id": "tsutaeru", "mode": "yoyaku-mieru" },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "panel",
+          "id": "tsutaeru",
+          "mode": "yoyaku-mieru"
+        },
         {
           "t": "say",
           "who": "hendy",
           "text": "テストの データでも、本番では お客さまの 名前です。"
         },
-        { "t": "unfocus" }
+        {
+          "t": "unfocus"
+        }
       ]
     },
     {
@@ -208,48 +369,123 @@
       "spawn": "elevator",
       "words": ["renraku", "tomeru", "kekka"],
       "beats": [
-        { "t": "wear", "outfit": "suit" },
-        { "t": "focus", "target": "hendy" },
-        { "t": "say", "who": "hendy", "text": "チームに 連絡して ください。" },
-        { "t": "say", "who": "hendy", "text": "直る まで、確認ページを 開かない ように。" },
-        { "t": "unfocus" },
-        { "t": "focus", "target": "my-desk" },
-        { "t": "panel", "id": "nmchat", "mode": "post:yoyaku-mieru" },
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "チームに 連絡して ください。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "直る まで、確認ページを 開かない ように。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
+        {
+          "t": "panel",
+          "id": "nmchat",
+          "mode": "post:yoyaku-mieru"
+        },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
           "text": "ヘンディさんが、ページを 止めました。"
         },
-        { "t": "panel", "id": "incident", "mode": "aoba-reserve:tometa" },
-        { "t": "unfocus" },
-        { "t": "focus", "target": "hendy" },
-        { "t": "say", "who": "hendy", "text": "本番の 前に 見つけて くれて、よかったです。" },
-        { "t": "say", "who": "hendy", "text": "チームで 直してから、また テストします。" },
-        { "t": "say", "who": "hendy", "text": "最後に、テストの 結果を 教えて ください。" },
-        { "t": "unfocus" },
-        { "t": "focus", "target": "my-desk" },
-        { "t": "panel", "id": "incident", "mode": "aoba-reserve:kekka" },
-        { "t": "unfocus" },
-        { "t": "focus", "target": "hendy" },
-        { "t": "say", "who": "hendy", "text": "数字で 言うと、よく 分かります。" },
-        { "t": "say", "who": "hendy", "text": "ありがとう ございました！" },
+        {
+          "t": "panel",
+          "id": "incident",
+          "mode": "aoba-reserve:tometa"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "本番の 前に 見つけて くれて、よかったです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "チームで 直してから、また テストします。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "最後に、テストの 結果を 教えて ください。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
+        {
+          "t": "panel",
+          "id": "incident",
+          "mode": "aoba-reserve:kekka"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "数字で 言うと、よく 分かります。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "ありがとう ございました！"
+        },
         {
           "t": "memo-add",
           "id": "test-nagare",
           "title": "テストの 進め方",
           "text": "テスト項目（入れる 物・期待）を 書く → 表の とおりに ためす → 合格・不合格を 付ける → 不合格は イシュー → ほかの 人の 情報が 見えたら、すぐ 閉じて 報告・連絡"
         },
-        { "t": "unfocus" },
-        { "t": "word-check" },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "word-check"
+        },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "cheer",
           "text": "「テスト：自分で 確かめる」 クリアです！"
         },
-        { "t": "end" },
-        { "t": "panel", "id": "certificate" }
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
       ]
     }
   ]

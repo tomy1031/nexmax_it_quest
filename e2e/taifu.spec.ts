@@ -62,7 +62,6 @@ test("台風を 最初から 最後まで 通す（書いて 答える）", asyn
     },
   });
   expect(r.panels).toEqual([
-    "listening-lines:taifu-news",
     "kurashi:taifu-level",
     "kurashi:taifu-junbi",
     "kurashi:taifu-kanosei",

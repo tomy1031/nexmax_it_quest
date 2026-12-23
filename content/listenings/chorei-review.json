@@ -1,0 +1,251 @@
+{
+  "$comment": "朝礼で、自分の プルリクエストの コメントの 話を 聞く。すぐ あとの 直しと 返事で 使う（docs/design/16_社長の話.md §11）。",
+  "id": "chorei-review",
+  "title": "朝礼：レビューの コメント",
+  "focus": "コメントは いくつ ありますか。直した あと、何を しますか。",
+  "place": {
+    "stage": "review",
+    "week": 14,
+    "kind": "kaigi"
+  },
+  "participants": [
+    {
+      "id": "hendy",
+      "name": "ヘンディさん",
+      "voice": "Puck"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "hendy",
+      "text": "おはよう ございます。朝礼を 始めます。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "昨日の プルリクエストを 読みました。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "コメントを、2つ 書きました。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "1つは、直して ほしい 所です。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "もう 1つは、質問です。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "直したら、返事を 書いて ください。"
+    }
+  ],
+  "keywords": [
+    "おはよう",
+    "ございます",
+    "朝礼",
+    "始めます",
+    "昨日",
+    "プルリクエスト",
+    "読みました",
+    "コメント",
+    "2つ",
+    "書きました",
+    "1つ",
+    "直して",
+    "ほしい",
+    "所",
+    "もう",
+    "質問",
+    "直したら",
+    "返事",
+    "書いて"
+  ],
+  "preOpen": ["ください", "ます", "です"],
+  "sounds": [],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "質問",
+      "en": "question"
+    },
+    {
+      "word": "返事",
+      "en": "reply"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "質問",
+        "en": "question"
+      },
+      {
+        "word": "返事",
+        "en": "reply"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "家に 帰る",
+              "icons": ["🌙", "🏠"]
+            },
+            {
+              "id": "a",
+              "label": "朝礼を 始める",
+              "icons": ["🌅", "👥"]
+            },
+            {
+              "id": "c",
+              "label": "昼ごはん",
+              "icons": ["☀️", "🍱"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "a",
+              "label": "コードを 読んだ",
+              "icons": ["💻", "👀"]
+            },
+            {
+              "id": "b",
+              "label": "手紙を 読んだ",
+              "icons": ["✉️", "👀"]
+            },
+            {
+              "id": "c",
+              "label": "本を 読んだ",
+              "icons": ["📚", "👀"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "コメントが 1つ",
+              "icons": ["💬"]
+            },
+            {
+              "id": "c",
+              "label": "コメントが 3つ",
+              "icons": ["💬", "💬", "💬"]
+            },
+            {
+              "id": "a",
+              "label": "コメントが 2つ",
+              "icons": ["💬", "💬"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "a",
+              "label": "直す",
+              "icons": ["🔧", "💻"]
+            },
+            {
+              "id": "b",
+              "label": "消す",
+              "icons": ["🗑️", "💻"]
+            },
+            {
+              "id": "c",
+              "label": "見るだけ",
+              "icons": ["👀", "💻"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "お祝い",
+              "icons": ["🎉", "💐"]
+            },
+            {
+              "id": "c",
+              "label": "予定",
+              "icons": ["📅", "🕘"]
+            },
+            {
+              "id": "a",
+              "label": "質問",
+              "icons": ["❓", "💬"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "電話を する",
+              "icons": ["📞", "🙂"]
+            },
+            {
+              "id": "a",
+              "label": "返事を 書く",
+              "icons": ["💬", "✏️"]
+            },
+            {
+              "id": "c",
+              "label": "何も しない",
+              "icons": ["😶", "❌"]
+            }
+          ],
+          "answer": "a"
+        },
+        "action": {
+          "question": "1つ目を 直しました。次に、何を しますか。",
+          "options": [
+            {
+              "text": "何も 言わないで 帰る。"
+            },
+            {
+              "text": "コメントに 返事を 書く。",
+              "correct": true
+            },
+            {
+              "text": "コメントを 消す。"
+            }
+          ],
+          "ok": "正解です。直したら、返事を 書きましょう。",
+          "ng": "不正解です。直したら、返事を 書きます。"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "kiku-chorei-review",
+    "title": "朝礼（レビュー）",
+    "text": "コメントは 2つ。1つは 直す 所、1つは 質問。直したら 返事を 書く。"
+  }
+}

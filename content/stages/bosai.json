@@ -361,13 +361,30 @@
           "id": "chime"
         },
         {
-          "t": "focus",
-          "target": "listen-bosai-hoso"
+          "t": "say",
+          "who": "announce",
+          "text": "大きい 地震が ありました。"
         },
         {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "bosai-hoso"
+          "t": "say",
+          "who": "announce",
+          "text": "エレベーターは、使わないで ください。"
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "階段で、1階へ 下りて ください。"
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "外の 公園に 集まって ください。"
+        },
+        {
+          "t": "memo-add",
+          "id": "kiku-bosai-hoso",
+          "title": "ビルの 放送",
+          "text": "エレベーターは 使わない。階段で 1階へ。外の 公園に 集まる。"
         },
         {
           "t": "unfocus"

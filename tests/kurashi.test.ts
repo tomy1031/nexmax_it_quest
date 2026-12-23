@@ -1,27 +1,15 @@
 import { describe, expect, it } from "vitest";
 import kurashiJson from "@content/kurashi.json";
 import talksJson from "@content/talks.json";
-import emsKiku from "@content/listenings/ems-madoguchi.json";
-import taifuKiku from "@content/listenings/taifu-news.json";
-import shuchoKiku from "@content/listenings/shucho-hoso.json";
-import nenmatsuKiku from "@content/listenings/nenmatsu-setsumei.json";
 import ems from "@content/stages/ems.json";
 import nenmatsu from "@content/stages/nenmatsu.json";
 import shucho from "@content/stages/shucho.json";
 import taifu from "@content/stages/taifu.json";
-import { kurashiFile, listeningFile, stageFile, talksFile } from "@/content/schema";
+import { kurashiFile, stageFile, talksFile } from "@/content/schema";
 import { judgeField, judgeSeat, KURASHI, type SeatStep } from "@/lib/kurashi";
-import {
-  canOpenPicture,
-  lineFull,
-  linePercent,
-  startLine,
-  submitHeard,
-} from "@/lib/listening/lines";
 import { judgeMarineWrite, judgeSort, sortModel } from "@/lib/marine";
 
 /** 生活の ステージの 後半（国際郵便・台風・出張・年末調整。docs/design/25_生活のステージ2.md §4）。 */
-const KIKU = [emsKiku, taifuKiku, shuchoKiku, nenmatsuKiku].map((x) => listeningFile.parse(x));
 const STAGES = [ems, taifu, shucho, nenmatsu].map((x) => stageFile.parse(x));
 const talks = talksFile.parse(talksJson).talks;
 
@@ -104,44 +92,18 @@ describe("家族の 紙（年末調整）", () => {
   });
   it("「もどる 人が 多い」と 書かない", () => {
     // 学生が 読む 文だけ（説明の $comment は 見ない）
-    const { script, lines, memo } = listeningFile.parse(nenmatsuKiku);
     const works = KURASHI.works.filter((w) => w.id.startsWith("nenmatsu"));
-    const text = JSON.stringify([nenmatsu, script, lines, memo, works]);
+    const text = JSON.stringify([nenmatsu, works]);
     expect(text).toContain("もどる ことが あります");
     expect(text).not.toMatch(/もどる 人が 多い/);
   });
 });
 
-describe.each(KIKU.map((f) => [f.id, f] as const))("聞く 練習 %s", (_, file) => {
-  const lines = file.lines!;
-  it("6〜8文・1文 30字まで・「どう しますか」は 2問まで", () => {
-    expect(file.script.length).toBeGreaterThanOrEqual(6);
-    expect(file.script.length).toBeLessThanOrEqual(8);
-    for (const s of file.script) expect([...s.text].length).toBeLessThanOrEqual(30);
-    expect(lines.works).toHaveLength(file.script.length);
-    expect(lines.works.filter((w) => w.action).length).toBeLessThanOrEqual(2);
-  });
-  it.each(file.script.map((s, i) => [i, s.text] as const))(
-    "%i「%s」: 打つ 前は 絵へ 進めない・全部 打つと 100％",
-    (i, text) => {
-      const s = startLine(file, i);
-      expect(canOpenPicture(linePercent(s), lines.unlockRate, false)).toBe(false);
-      expect(lineFull(submitHeard(s, text).state)).toBe(true);
-    },
-  );
-  it("正しい 絵が、いつも 同じ 場所に ならない", () => {
-    const at = lines.works.map((w) =>
-      w.picture.options.findIndex((o) => o.id === w.picture.answer),
-    );
-    expect(new Set(at).size).toBe(3);
-  });
-});
-
 describe.each(STAGES.map((s) => [s.id, s] as const))("台本 %s", (_, stage) => {
   const beats = stage.sections.flatMap((s) => s.beats);
-  it("聞く 練習は 1本・話すか 書く 所が ある・修了証で 終わる", () => {
+  it("打つ 聞く 練習は 入れない（日常の 話。tomy さん 2026-12-23）・話すか 書く 所が ある・修了証で 終わる", () => {
     const panels = beats.flatMap((b) => (b.t === "panel" ? [b] : []));
-    expect(panels.filter((p) => p.id === "listening-lines")).toHaveLength(1);
+    expect(panels.filter((p) => p.id === "listening-lines")).toHaveLength(0);
     expect(panels.some((p) => p.id === "talk" || p.id === "nmchat")).toBe(true);
     expect(panels.at(-1)?.id).toBe("certificate");
     expect(stage.chapters!.length).toBeLessThanOrEqual(4);
@@ -151,23 +113,5 @@ describe.each(STAGES.map((s) => [s.id, s] as const))("台本 %s", (_, stage) => 
     for (const b of beats)
       if (b.t === "panel" && b.id === "talk")
         expect(talks.find((x) => x.id === b.mode)?.write, b.mode).toBeDefined();
-  });
-});
-
-describe("聞く 練習: ひらがなで 打っても 絵へ 進める", () => {
-  it.each([
-    ["ems-madoguchi", 2, "すぷれー でんち はいって"],
-    ["ems-madoguchi", 3, "はこ おもさ はかります"],
-    ["ems-madoguchi", 5, "はやい やすい どちら"],
-    ["taifu-news", 1, "つよい たいふう ちかづいて います"],
-    ["taifu-news", 4, "そと もの へや いれて"],
-    ["nenmatsu-setsumei", 1, "ねんまつちょうせい 1ねん ぜいきん"],
-    ["nenmatsu-setsumei", 5, "おくった きろく かいしゃ だして"],
-    ["shucho-hoso", 0, "でんしゃ のぞみ とうきょうゆき"],
-    ["shucho-hoso", 2, "じゆうせき いちごうしゃ にごうしゃ"],
-    ["shucho-hoso", 5, "とうきょう 11じ57ふん つきます"],
-  ] as const)("%s %#", (id, i, heard) => {
-    const file = KIKU.find((f) => f.id === id)!;
-    expect(linePercent(submitHeard(startLine(file, i), heard).state)).toBeGreaterThan(50);
   });
 });

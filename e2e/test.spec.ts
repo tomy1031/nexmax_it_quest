@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { passWordPreview } from "./helpers";
+import { passListening, passWordPreview } from "./helpers";
 
 /**
  * 仕事「テスト：自分で 確かめる」（docs/design/19_案件の構成.md §17）を 通す。Gemini の キーは 無い（決まりで 判定する）。
@@ -280,7 +280,7 @@ async function kekka(page: Page) {
 }
 
 test("テストの ステージを 最初から 最後まで 通す（キー なし）", async ({ page }) => {
-  test.setTimeout(14 * 60 * 1000);
+  test.setTimeout(18 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await open(page);
@@ -289,10 +289,14 @@ test("テストの ステージを 最初から 最後まで 通す（キー な
   const panels: string[] = [];
   const tips: string[] = [];
   const waits: string[] = [];
-  const deadline = Date.now() + 13 * 60 * 1000;
+  const deadline = Date.now() + 17 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);
+    if (p.panel?.id === "listening-lines") {
+      await passListening(page, p.panel.mode!);
+      continue;
+    }
     if (p.wordPreview) {
       await passWordPreview(page);
       await page.waitForTimeout(200);

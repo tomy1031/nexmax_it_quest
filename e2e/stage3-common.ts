@@ -574,7 +574,9 @@ export async function runStage3(
             await expect(page.getByTestId("talk-line")).toHaveAttribute("data-own", "true", {
               timeout: 10000,
             });
-            expect(await plainText(page, "talk-line")).toBe("昨日はネオンモールのアプリを作りました。");
+            expect(await plainText(page, "talk-line")).toBe(
+              "昨日はネオンモールのアプリを作りました。",
+            );
           }
           for (let i = 0; i < 40; i += 1) {
             await page.waitForTimeout(500);

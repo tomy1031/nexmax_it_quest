@@ -317,16 +317,44 @@
           "text": "回る 順番を 言いますね。"
         },
         {
-          "t": "say",
-          "who": "nexmax",
-          "text": "よく 聞いて、聞こえた ことを 打ちましょう。",
-          "pose": "listen"
+          "t": "focus",
+          "target": "reception"
         },
-        { "t": "focus", "target": "listen-kenshin-annai" },
         {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "kenshin-annai"
+          "t": "say",
+          "who": "reception",
+          "text": "はじめに、1番で 身長と 体重を はかります。"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "つぎは、3番へ どうぞ。レントゲンです。"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "2番は 人が 多いので、3番の あとです。"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "2番では、うでから 少し 血を とります。"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "さいごに、4番で 先生と 話します。"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "終わったら、紙を 受付に 出して ください。"
+        },
+        {
+          "t": "memo-add",
+          "id": "listen-kenshin-annai",
+          "title": "回る 順番",
+          "text": "1番 身長と 体重 → 3番 レントゲン → 2番 血の 検査 → 4番 先生 → 紙を 受付に 出す"
         },
         {
           "t": "unfocus"

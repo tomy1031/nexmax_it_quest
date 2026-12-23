@@ -308,13 +308,25 @@
           "text": "ガイドさんの 案内を 聞きましょう。"
         },
         {
-          "t": "focus",
-          "target": "listen-inari-guide"
+          "t": "say",
+          "who": "guide",
+          "text": "赤い 門の 名前は、鳥居です。"
         },
         {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "inari-guide"
+          "t": "say",
+          "who": "guide",
+          "text": "鳥居は、神社の 入口です。"
+        },
+        {
+          "t": "say",
+          "who": "guide",
+          "text": "入る 前に、1回 おじぎを しましょう。"
+        },
+        {
+          "t": "memo-add",
+          "id": "kiku-inari-guide",
+          "title": "ガイドさんの 案内",
+          "text": "鳥居は 神社の 入口。入る 前に 1回 おじぎ。"
         },
         {
           "t": "focus",
