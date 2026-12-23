@@ -100,7 +100,7 @@ export function NankinmachiScene() {
       yamada: { pos: [0.7, 1.75, -4.1], look: [3.9, 1.15, -7.1], fov: 48 },
       onegai: {
         pos: [ONEGAI[0], 1.5, ONEGAI[2] + 2.5],
-        look: [ONEGAI[0], 1.25, ONEGAI[2]],
+        look: [ONEGAI[0], 1.12, ONEGAI[2]],
         fov: 46,
       },
       // 3つの 店の 箱が ぜんぶ 見える 所から（箱が ヒントの 札に かくれない ように 上から 見る）

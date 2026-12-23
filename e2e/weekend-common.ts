@@ -259,9 +259,13 @@ export async function runWeekend(page: Page, o: WeekendOptions): Promise<Weekend
       }
       r.waits.push(w);
       if (w.startsWith("emote:")) {
-        await page.getByTestId(w.replace(":", "-")).click();
+        await page.getByTestId(w.replace(":", "-")).click({ timeout: 30_000 });
         await page.waitForTimeout(500);
         await page.screenshot({ path: `${tag}-emote.png` });
+        // 動きが 終わってから 合図が 出る（待たないと、消えた ボタンを もう 一度 押しに 行く）
+        await expect
+          .poll(async () => (await play(page)).waitingFor, { timeout: 30_000 })
+          .not.toBe(w);
       } else if (!o.voice && o.real[w]) {
         await page.screenshot({ path: `${tag}-real-${w.replace(":", "-")}.png` });
         await clickTarget(page, w.replace("click:", ""), o.real[w]);
