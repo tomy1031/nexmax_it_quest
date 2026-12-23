@@ -181,6 +181,9 @@ async function talk(page: Page, mode: string, run: KurashiRun) {
     return;
   }
   const [bad, good] = run.write![mode]!;
+  // 声と 書くの 両方を えらべる 会話では、先に「書いて 答える」を 押す
+  await expect(id("talk-write").or(id("talk-fallback")).first()).toBeVisible();
+  if (await id("talk-fallback").isVisible()) await id("talk-fallback").click();
   await expect(id("talk-write")).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/${run.id}-write-${mode}-0.png` });
   await id("talk-write-input").fill(bad);
