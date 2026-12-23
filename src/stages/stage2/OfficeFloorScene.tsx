@@ -478,7 +478,9 @@ export function OfficeFloorScene() {
   // 電話の 取り次ぎ（2日目の 朝）: お礼の あと、ヘンディさんは 下の コンビニへ（台本の fx で もどる）
   const toritsugi = stageId === "toritsugi";
   const toritsugiOut = useToritsugiScene((s) => s.hendyOut);
-  const hendyAway = (denwaStage && sectionId !== "s03-modoru") || (toritsugi && toritsugiOut);
+  const hendyAway =
+    (denwaStage && sectionId !== "s03-modoru" && sectionId !== "s04-orikaeshi") ||
+    (toritsugi && toritsugiOut);
   // 地震の そなえ: ヘンディさんと 社員は bosai-parts.tsx が 出す（ゆれの 間は 机の 下）
   const bosai = stageId === "bosai";
   const hendyCalling = useHendyCalling();

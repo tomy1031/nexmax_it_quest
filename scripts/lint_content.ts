@@ -396,6 +396,7 @@ const DENGON_SKIP = new Set([
   "persona",
   "voice",
   "callerNo",
+  "re",
 ]);
 const dengonIds = new Set<string>();
 {
@@ -430,6 +431,10 @@ const SHITSUMON_SKIP = new Set([
   "base",
   "cmd",
   "out",
+  "accept",
+  "scripts",
+  "ls",
+  "typing",
   "rerun",
   "anyOf",
   "context",

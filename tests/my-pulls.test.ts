@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import myPullsJson from "../content/my-pulls.json";
 import reviewJson from "../content/stages/review.json";
 import { myPullsFile, stageFile } from "../src/content/schema";
+import { fileOf, judgeConstFix } from "../src/lib/code-fix";
 import {
   isPoliteReply,
   judgeCommentLine,
@@ -20,12 +21,10 @@ describe("自分の プルリクエストに 来た レビュー（docs/design/0
       expect(pull.before.find((l) => l.no === c.line)?.sign, c.id).toBe("+");
       expect(pull.after.find((l) => l.no === c.afterLine)?.sign, c.id).toBe("+");
     }
-    // 直した あとの 行は、直し方の 正解の コードと 同じ
-    const ok = pull.fix.options.find((o) => o.correct)!;
+    // 3回 だめな ときの 見本は、直した あとの コードと 同じで、見かたを 通る
     const after = pull.after.map((l) => l.code);
-    for (const code of ok.code) expect(after).toContain(code);
-    expect(pull.fix.options.filter((o) => o.correct)).toHaveLength(1);
-    for (const o of pull.fix.options.filter((x) => !x.correct)) expect(o.miss).toBeTruthy();
+    for (const code of pull.fix.model) expect(after).toContain(code);
+    expect(judgeConstFix(fileOf(pull.after), fileOf(pull.before), pull.fix.value).ok).toBe(true);
   });
 
   it("どの 行の 話か: コメントの 行だけが 正解", () => {

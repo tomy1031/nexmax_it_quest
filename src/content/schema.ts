@@ -904,6 +904,7 @@ const diffLine = z.object({
   sign: z.enum(["+", "-", " "]),
   code: codeLine,
 });
+export type DiffLine = z.infer<typeof diffLine>;
 /** 返事の 判定の 1項目。keywords の どれか 1つが 入って いれば ○。label は ○✕の 横に 出す 名前、hint は ✕の ときの 次に する こと。 */
 const replyCheck = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -951,18 +952,28 @@ export const myPull = z.object({
       }),
     )
     .length(2),
-  /** 直し方を 選ぶ（コードは 英語の まま）。正解は 1つ。 */
+  /**
+   * 自分で コードを 打って 直す（docs/design/09_チケットと朝礼.md §10-6。見かたは src/lib/code-fix.ts）。
+   * value は 定数に する 数字、mark は 直す 行の しるし（この 字が ある 行に 💬）、model は 3回 だめな ときの 見本。
+   */
   fix: z.object({
     ask: learnerText,
-    options: z
-      .array(
-        z.object({
-          code: z.array(codeLine).min(1),
-          correct: z.boolean().optional(),
-          miss: learnerText.optional(),
-        }),
-      )
-      .min(2),
+    value: z.string().regex(/^\d+$/),
+    mark: codeLine,
+    tips: z.array(learnerText).min(1).max(3),
+    misses: z.object({
+      zenkaku: learnerText,
+      same: learnerText,
+      undefined: learnerText,
+      keyword: learnerText,
+      value: learnerText,
+      taken: learnerText,
+      name: learnerText,
+      unused: learnerText,
+      order: learnerText,
+      other: learnerText,
+    }),
+    model: z.array(codeLine).min(1),
     commit: codeLine,
   }),
   /** もう一度 見た あとの ヘンディさんの コメント（Approve）。 */
@@ -1165,7 +1176,9 @@ const callNeed = z.object({ anyOf: z.array(z.string().min(1)).min(1), fix: learn
 const callTurn = z.object({
   /** この 番の 前に 相手が 言う 文（聞く 文。はじめは 字を かくす）。 */
   lines: z.array(learnerText),
-  /** 学生の 番（無ければ、相手が 言い おわって 電話が 切れる）。 */
+  /** この 番に 話す 人（取り次ぎの 前の「お店の 人」など。無ければ caller）。 */
+  by: learnerText.optional(),
+  /** 学生の 番（無ければ 次の 人に 代わる。さいごの 番なら、相手が 言い おわって 電話が 切れる）。 */
   you: z
     .object({
       /** する ことの 目じるし（文の 見本では なく、する ことの 名前だけ）。 */
@@ -1177,6 +1190,12 @@ const callTurn = z.object({
       digits: z
         .object({ anyOf: z.array(z.string().regex(/^\d+$/)).min(1), fix: learnerText })
         .optional(),
+      /** 会社の あとに 自分の 名前を 言ったか（「ネクストメイクの 〇〇です」）。どんな 名前でも よい。 */
+      intro: z.object({ fix: learnerText }).optional(),
+      /** 数と 数え方（正規表現。空白を 取り、漢字の 数字を 直した 文を 見る。例: 5枚・ごまい）。 */
+      count: z.object({ re: z.string().min(1), fix: learnerText }).optional(),
+      /** 3回 だめな ときに 見せる 見本（%nickname% は 学生の 呼び名）。 */
+      model: learnerText,
     })
     .optional(),
 });
@@ -1195,6 +1214,12 @@ export const dengonCall = z.object({
   /** Gemini Live の 声と 役（英語。学生は 読まない）。 */
   voice: z.string().optional(),
   persona: z.string().min(1),
+  /** 自分から かける 電話（§11-8）。鳴る 電話に 出る 代わりに、番号（callerNo）を 自分で 打つ。 */
+  dial: z.object({ task: learnerText, fix: learnerText }).optional(),
+  /** かける 前に 見る メモ（3D の 机の 札と、画面の 右に 同じ ものを 出す）。 */
+  prep: z.object({ title: learnerText, lines: z.array(learnerText).min(1).max(5) }).optional(),
+  /** 話が おわった ときの 文と、電話を 切る ボタン（無ければ 相手が 先に 切る）。 */
+  hangup: z.object({ text: learnerText, button: learnerText }).optional(),
   turns: z.array(callTurn).min(2),
 });
 export type DengonCall = z.infer<typeof dengonCall>;
@@ -2026,18 +2051,47 @@ const termLine = z.string().regex(/^[\x20-\x7e➜]*$/, "ターミナルの 字�
 const termOption = z.object({
   cmd: z.string().regex(/^[\x20-\x7e]+$/),
   out: z.array(termLine).min(1),
+  /** 自分で 打つ とき、この 書き方も 同じ コマンドと して 受け取る（npm i など）。 */
+  accept: z.array(z.string().regex(/^[\x20-\x7e]+$/)).optional(),
   /** 正しい コマンド（選ぶと 次へ 進む）。 */
   ok: z.boolean().optional(),
   /** まちがいの ときに 出す 次に する こと 1つ。 */
   hint: learnerText.optional(),
 });
+/**
+ * 自分で 打つ とき（docs/design/09_チケットと朝礼.md §12-9）だけの コマンド。ボタンには 出さない。
+ * cmd の おわりが * なら、そこまで 同じ コマンドの どれにも 当たる。上から 見て、はじめに 当たった ものを 使う。
+ */
+const typedCommand = z
+  .object({
+    cmd: z.string().regex(/^[\x20-\x7e]+$/),
+    out: z.array(termLine),
+    ok: z.boolean().optional(),
+    hint: learnerText.optional(),
+  })
+  .refine((c) => c.ok || c.hint, "正しく ない コマンドには hint（直す こと 1つ）が 要る");
+export type TypedCommand = z.infer<typeof typedCommand>;
+/** 打つ ときの ヒント（1つ目 = どの コマンドか、2つ目 = 形）。 */
+const typedTips = z.array(learnerText).min(1).max(3).optional();
 const termStep = z.object({
   ask: learnerText,
+  /** 自分で 打つ ときの 文（ask が「選びましょう」の とき）。 */
+  askTyped: learnerText.optional(),
+  tips: typedTips,
+  typed: z.array(typedCommand).optional(),
   options: z.array(termOption).min(2),
   /** 正しい コマンドの あと、もう 一度 npm run dev した ときの 出力。 */
   rerun: z.array(termLine).min(1),
   /** 正しい コマンドの あとに、もう 1回 コマンドを 選ぶ（上級: 起動元を 確かめた あと、ポートを 再確認）。 */
-  then: z.object({ ask: learnerText, options: z.array(termOption).min(2) }).optional(),
+  then: z
+    .object({
+      ask: learnerText,
+      askTyped: learnerText.optional(),
+      tips: typedTips,
+      typed: z.array(typedCommand).optional(),
+      options: z.array(termOption).min(2),
+    })
+    .optional(),
 });
 /** 決まりの ことばの 組（どれか 1つ あれば よい）と、無い ときの 直す こと。 */
 const shitsumonNeed = z.object({
@@ -2087,7 +2141,24 @@ export const shitsumonTask = z.object({
   intro: z.array(learnerText).min(1),
   /** はじめから ターミナルに 出て いる 行。 */
   base: z.array(termLine).min(1),
-  run: z.object({ cmd: z.string().regex(/^[\x20-\x7e]+$/), out: z.array(termLine).min(1) }),
+  run: z.object({
+    cmd: z.string().regex(/^[\x20-\x7e]+$/),
+    out: z.array(termLine).min(1),
+    tips: typedTips,
+  }),
+  /**
+   * 自分で 打つ ターミナル（決まった コマンドだけに 答える。本物の コマンドは 動かさない）。
+   * always = いつも 打つ（上級）、optional = ボタンで 選ぶか、自分で 打つかを 学生が 決める。
+   */
+  shell: z.object({
+    typing: z.enum(["always", "optional"]),
+    node: z.string().regex(/^v\d+\.\d+\.\d+$/),
+    npm: z.string().regex(/^\d+\.\d+\.\d+$/),
+    /** package.json の version と scripts（「npm run」で 出る）。 */
+    version: z.string().min(1),
+    scripts: z.record(z.string(), z.string()),
+    ls: z.string().min(1),
+  }),
   /** 1つ目の エラーを 自分で 直す（コマンドを 選ぶ。読む 確認）。 */
   fix: termStep,
   ask: z.object({
@@ -2160,8 +2231,26 @@ export const shitsumonSpecTask = z.object({
   reply: z.array(learnerText).min(1),
 });
 export type ShitsumonSpecTask = z.infer<typeof shitsumonSpecTask>;
+/** 自分で 打った コマンドが 合わない ときの「次に する こと」（1つずつ）。 */
+export const shellHints = z.object({
+  notFound: learnerText,
+  near: learnerText,
+  space: learnerText,
+  fullwidth: learnerText,
+  noScript: learnerText,
+  scripts: learnerText,
+  npmUnknown: learnerText,
+  danger: learnerText,
+  harmless: learnerText,
+  unused: learnerText,
+  multi: learnerText,
+  same: learnerText,
+  rerun: learnerText,
+});
+export type ShellHints = z.infer<typeof shellHints>;
 export const shitsumonFile = z.object({
   $comment: z.string().optional(),
+  shell: shellHints,
   tasks: z.array(shitsumonTask).min(1),
   specTasks: z.array(shitsumonSpecTask).optional(),
 });
@@ -3022,6 +3111,8 @@ const talkFollow = z.object({
   when: z.array(z.string().min(1)).min(1).optional(),
   /** 学生の 答えに この ことばが あると、もう 聞かなくて よい（あとに 回す。「困って いる ことは？」に「ありません」など）。 */
   unless: z.array(z.string().min(1)).min(1).optional(),
+  /** 3回 うまく いかなかった ときに 見せる 答えの 見本。 */
+  model: learnerText.optional(),
 });
 export type TalkFollow = z.infer<typeof talkFollow>;
 
@@ -3040,10 +3131,17 @@ const talkDeep = z.object({
   check: z.array(checkGroup).min(1).optional(),
   need: z.number().int().min(1).optional(),
   retry: learnerText.optional(),
+  /** はじめの 質問で 3回 うまく いかなかった ときに 見せる 見本。 */
+  model: learnerText.optional(),
   follows: z.array(talkFollow).min(2),
   /** 先輩が もう1つ 聞く 回数（1〜2。はじめの 質問と あわせて 2〜3往復）。 */
   more: z.number().int().min(1).max(2),
   closing: learnerText,
+  /**
+   * true なら あいさつ などの 短い 会話。話しおわっても 台本の 変数 deep を 入れない
+   * （あとの「見本なしを えらんだ 人だけの 場面」を 出さない。docs/design/09_チケットと朝礼.md §7-8）。
+   */
+  light: z.boolean().optional(),
 });
 export type TalkDeep = z.infer<typeof talkDeep>;
 
