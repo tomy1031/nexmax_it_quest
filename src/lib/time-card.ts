@@ -38,6 +38,13 @@ export function timeLabel(hhmm: string): string {
   return m === 0 ? hour : hour + t("timecard.min", { n: m });
 }
 
+/** 札の 日。base から day 日 あと。weekday（日曜日=0）が あれば、その 日から 見て 次に 来る その 曜日（同じ 日も 入れる）。 */
+export function cardDate(base: Date, day: number, weekday?: number): Date {
+  const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + day);
+  if (weekday !== undefined) d.setDate(d.getDate() + ((weekday - d.getDay() + 7) % 7));
+  return d;
+}
+
 /** 札の 日付（「3月31日（水曜日）」）。 */
 export function dateLabel(d: Date): string {
   return t("timecard.date", {

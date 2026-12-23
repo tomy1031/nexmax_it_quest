@@ -84,6 +84,12 @@ export const LISTEN_SPOTS: Record<string, ListenSpot> = {
     board: { d: 1.2, x: 0.2, y: 0.42, h: 0.6 },
     face: { icon: "📢" },
   },
+  "hyakkin-hoso": {
+    base: { pos: [0.3, 1.6, 3.2], look: [0, 1.5, -2], fov: 52 },
+    up: 0.25,
+    board: { d: 1.2, x: 0.16, y: 0.42, h: 0.6 },
+    face: { icon: "📢" },
+  },
   "inari-guide": {
     base: "torii-big",
     up: 0.1,
@@ -124,6 +130,7 @@ export const LISTEN_SPOTS: Record<string, ListenSpot> = {
     board: { d: 1, x: 0.14, y: 0.42, h: 0.56 },
     face: { icon: "📢" },
   },
+  "hanko-setsumei": { base: "tenshu", up: 0.35, left: 0.5, board: { ...BOARD, d: 1.2 } },
   "heya-setsumei": { base: "staff", up: 0.35, left: 0.5, board: { ...BOARD, d: 1.2 } },
   // ヘンディさんの となりに 立つ りささん（keihi-shots.ts の KEIHI_RISA）
   "keihi-dashikata": {

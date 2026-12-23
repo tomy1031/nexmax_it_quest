@@ -1,0 +1,207 @@
+{
+  "$comment": "1文ずつ 聞いて 打つ 練習（docs/design/16_社長の話.md §11）。はんこの 店の 人の 説明。聞いた「火曜日の 夜 7時」に、次の 場面で 取りに 行く。",
+  "id": "hanko-setsumei",
+  "title": "はんこの 店の 人の 話",
+  "focus": "いつ できますか。何を しては いけませんか。",
+  "place": {
+    "stage": "hanko",
+    "week": 5,
+    "kind": "setsumei"
+  },
+  "participants": [
+    {
+      "id": "waiter",
+      "name": "店員さん",
+      "voice": "Leda"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "waiter",
+      "text": "三日で できます。"
+    },
+    {
+      "speaker": "waiter",
+      "text": "火曜日の 夜 7時に 来て ください。"
+    },
+    {
+      "speaker": "waiter",
+      "text": "印鑑は、サインと 同じです。"
+    },
+    {
+      "speaker": "waiter",
+      "text": "ほかの 人に 貸さないで ください。"
+    },
+    {
+      "speaker": "waiter",
+      "text": "なくさないで ください。"
+    }
+  ],
+  "keywords": [
+    "三日",
+    "できます",
+    "火曜日",
+    "夜",
+    "7時",
+    "来て",
+    "印鑑",
+    "サイン",
+    "同じ",
+    "人",
+    "貸さないで",
+    "なくさないで"
+  ],
+  "preOpen": ["ます", "です", "ください"],
+  "sounds": [
+    ["三日", "みっか"],
+    ["7時", "しちじ"]
+  ],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "印鑑",
+      "en": "personal seal"
+    },
+    {
+      "word": "貸さないで",
+      "en": "do not lend"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "三日",
+        "en": "three days"
+      },
+      {
+        "word": "印鑑",
+        "en": "personal seal"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "kyou",
+              "label": "今日 できる",
+              "icons": ["📅", "0️⃣"]
+            },
+            {
+              "id": "mikka",
+              "label": "三日で できる",
+              "icons": ["📅", "3️⃣"]
+            },
+            {
+              "id": "juunichi",
+              "label": "十日で できる",
+              "icons": ["📅", "🔟"]
+            }
+          ],
+          "answer": "mikka"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "asa7",
+              "label": "朝 7時",
+              "icons": ["☀️"],
+              "clock": "7:00"
+            },
+            {
+              "id": "yoru7",
+              "label": "夜 7時",
+              "icons": ["🌙"],
+              "clock": "7:00"
+            },
+            {
+              "id": "yoru9",
+              "label": "夜 9時",
+              "icons": ["🌙"],
+              "clock": "9:00"
+            }
+          ],
+          "answer": "yoru7"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "shashin",
+              "label": "写真と 同じ",
+              "icons": ["🔴", "🟰", "📷"]
+            },
+            {
+              "id": "okane",
+              "label": "お金と 同じ",
+              "icons": ["🔴", "🟰", "💴"]
+            },
+            {
+              "id": "sain",
+              "label": "サインと 同じ",
+              "icons": ["🔴", "🟰", "✍️"]
+            }
+          ],
+          "answer": "sain"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "kasu",
+              "label": "友だちに 貸す",
+              "icons": ["🔴", "🤝"]
+            },
+            {
+              "id": "kasanai",
+              "label": "だれにも 貸さない",
+              "icons": ["🔴", "🙅"]
+            },
+            {
+              "id": "ageru",
+              "label": "友だちに あげる",
+              "icons": ["🔴", "🎁"]
+            }
+          ],
+          "answer": "kasanai"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "shimau",
+              "label": "家の 引き出しに 入れる",
+              "icons": ["🔴", "🏠"]
+            },
+            {
+              "id": "eki",
+              "label": "駅に おく",
+              "icons": ["🔴", "🚉"]
+            },
+            {
+              "id": "suteru",
+              "label": "ごみに 出す",
+              "icons": ["🔴", "🗑️"]
+            }
+          ],
+          "answer": "shimau"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "kiku-hanko-setsumei",
+    "title": "はんこの 店の 話",
+    "text": "印鑑は 三日で できる。火曜日の 夜 7時に 取りに 行く。サインと 同じなので、人に 貸さない。なくさない。"
+  }
+}

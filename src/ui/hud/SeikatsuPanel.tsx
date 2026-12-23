@@ -128,7 +128,7 @@ export function SeikatsuPanel({ mode, onDone }: { mode: string; onDone: () => vo
       >
         <div className="min-w-0">{left}</div>
         <div className="flex min-w-0 flex-col gap-2.5">
-          <div className="flex items-start gap-3">
+          <div className="flex flex-wrap items-start gap-3 sm:flex-nowrap">
             {panel.steps.length > 1 && (
               <span
                 className="mt-1 shrink-0 text-sm font-extrabold text-[#57606a]"
@@ -136,7 +136,7 @@ export function SeikatsuPanel({ mode, onDone }: { mode: string; onDone: () => vo
               >{`${i + 1} / ${panel.steps.length}`}</span>
             )}
             <p
-              className="min-w-0 flex-1 text-xl font-extrabold"
+              className="min-w-52 flex-1 text-xl font-extrabold sm:min-w-0"
               data-testid="seikatsu-q"
               data-q={step.id}
               data-kind={step.kind}
