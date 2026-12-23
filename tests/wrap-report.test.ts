@@ -334,7 +334,8 @@ describe("ミーティングの 1文の 報告（だれと 何を）", () => {
       expect(judge(t), t).toBe(false);
   });
   it("足りない ときは「だれと」「何を」を 書く ことを 出す", () => {
-    expect(one.need).toBe(2);
+    // 3つ目は「〜ました」（しなかった 報告を 止める）
+    expect(one.need).toBe(3);
     expect(one.miss).toContain("だれと");
     expect(one.miss).toContain("何を");
   });

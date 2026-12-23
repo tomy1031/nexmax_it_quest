@@ -77,10 +77,11 @@ export function yamadaRows(): YamadaRow[] {
 
 // ── 今日 ──
 
-/** 今日（入社式の 日。4月1日）の「4月1日（水）」。曜日は ゲームの 中の 年で かわる。 */
+/** 今日（ふつうの 仕事の 日）の「4月12日（月）」。4月10日 以後の 最初の 月曜日（年が かわっても 平日に なる）。 */
 export function todayLabel(now = gameDate()): string {
-  const d = new Date(now.getFullYear(), 3, 1);
-  return `${t("nittei.md", { m: 4, d: 1 })}${t("nittei.wParen", { w: weekChar(d) })}`;
+  const d = new Date(now.getFullYear(), 3, 10);
+  d.setDate(10 + ((8 - d.getDay()) % 7));
+  return `${t("nittei.md", { m: 4, d: d.getDate() })}${t("nittei.wParen", { w: weekChar(d) })}`;
 }
 
 /** 今日 働いた 時間（退勤の あと。「6:50」）。 */
