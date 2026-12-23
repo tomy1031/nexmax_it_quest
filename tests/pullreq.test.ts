@@ -4,7 +4,7 @@ import stage2Json from "../content/stages/stage2.json";
 import tipsJson from "../content/tips.json";
 import wordsJson from "../content/words.json";
 import { pullreqsFile, stageFile } from "../src/content/schema";
-import { judgePullLine, judgeReviewRule } from "../src/lib/pullreqs";
+import { judgePullLine, judgeReviewRule, repliesForLine } from "../src/lib/pullreqs";
 import { judgeTicketComment } from "../src/lib/tickets";
 
 const pulls = pullreqsFile.parse(pullreqsJson).pulls;
@@ -98,8 +98,16 @@ describe("プルリクエストの 行の 質問（レビューの コメント�
     expect(judgeReviewRule("テストは しましたか？", replies).reply).toBe("test");
     expect(judgeReviewRule("renderAll は 何を しますか。", replies).reply).toBe("what");
     expect(judgeReviewRule("どうしてですか。", replies).passed).toBe(true);
-    // ことばが 合わない ときは 1つ目の 返事
-    expect(judgeReviewRule("これで いいですか。", replies).reply).toBe(replies[0]!.id);
+    expect(judgeReviewRule("これで いいですか。", replies).reply).toBe("fine");
+    expect(judgeReviewRule("他の 画面は どうですか。", replies).reply).toBe("other-screens");
+    // ことばが 合わない ときは other の 返事（変えた 理由）
+    expect(judgeReviewRule("むずかしいですか。", replies).reply).toBe("why");
+  });
+  it("同じ 質問でも、選んだ 行で 返事が 変わる", () => {
+    const on = (line: number) =>
+      judgeReviewRule("これは 何ですか。", repliesForLine(replies, line)).reply;
+    expect(on(3)).toBe("line-removed");
+    expect(on(4)).toBe("line-added");
   });
   it("ていねいで ない・質問の 形で ない・短すぎる 文は 不合格", () => {
     expect(judgeReviewRule("なぜ 変えた？", replies)).toMatchObject({

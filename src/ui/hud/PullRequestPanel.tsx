@@ -1,8 +1,15 @@
 import { Fragment, useEffect, useState } from "react";
 import { judgeReviewQuestion } from "@/lib/ai/decisions";
+import { writeReply } from "@/lib/ai/reply-writer";
 import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
-import { judgePullLine, PULL_REQUESTS, REVIEW_MAX, type ReviewJudgeResult } from "@/lib/pullreqs";
+import {
+  judgePullLine,
+  PULL_REQUESTS,
+  repliesForLine,
+  REVIEW_MAX,
+  type ReviewJudgeResult,
+} from "@/lib/pullreqs";
 import { useGame, useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { fixedIssueNo, hitsReject, judgeTicketComment, useMyIssues } from "@/lib/tickets";
@@ -123,11 +130,22 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
     if (!review || line === null || judging) return;
     setJudging(true);
     const code = pull.diff.find((l) => l.no === line)?.code ?? "";
+    const replies = repliesForLine(review.replies, line);
     const res = await judgeReviewQuestion(useSettings.getState().geminiKey, {
       text: ask,
       code,
-      replies: review.replies,
+      replies,
     });
+    // 合格の あと、質問に 合わせた 返事を 書く（だめな ときは 決まりの 返事。§14）
+    const stock = (replies.find((r) => r.id === res.reply) ?? replies[0]!).text;
+    const written = res.passed
+      ? await writeReply(
+          useSettings.getState().geminiKey,
+          `pullreq:${pull.id}`,
+          { texts: { line: code, question: ask } },
+          { fallback: [stock] },
+        )
+      : null;
     setJudging(false);
     setRv(res);
     logAnswer({
@@ -138,13 +156,12 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
       result: res.passed ? "ok" : "ng",
       ...(res.source === "ai" ? { judge: "ai" as const } : {}),
     });
-    if (!res.passed) {
+    if (!written) {
       playSfx("ng");
       return;
     }
     playSfx("ok");
-    const reply = review.replies.find((r) => r.id === res.reply) ?? review.replies[0]!;
-    setAsked({ line, text: ask.trim(), reply: reply.text });
+    setAsked({ line, text: ask.trim(), reply: written.lines.join(" ") });
     setAsk("");
     setLine(null);
     setPhase("comment");
@@ -288,7 +305,11 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
                     data-testid="pr-miss"
                   >
                     <RubyText
-                      text={rejected && pull.comment.rejectMiss ? pull.comment.rejectMiss : pull.comment.miss}
+                      text={
+                        rejected && pull.comment.rejectMiss
+                          ? pull.comment.rejectMiss
+                          : pull.comment.miss
+                      }
                     />
                   </p>
                 )}
