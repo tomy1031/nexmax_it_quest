@@ -14,6 +14,8 @@ import {
   isHidden,
   menuFoods,
   researchKey,
+  shokudoMenu,
+  soldOutNow,
 } from "@/lib/foods";
 import { repeatOk } from "@/lib/voice-check";
 import { useGame } from "@/lib/store";
@@ -33,6 +35,19 @@ describe("料理の データ（content/foods.json）", () => {
   it("id で 料理を 引ける", () => {
     expect(foodById("karaage")?.price).toBe(850);
     expect(foodById("nai")).toBeUndefined();
+  });
+});
+
+describe("社員食堂の メニュー（foods.json の shokudo）", () => {
+  it("日替わり定食・カレー・天ぷらうどんが、会社の 食堂の ねだんで 出る", () => {
+    const menu = shokudoMenu();
+    expect(menu.map((m) => m.food.id)).toEqual(["higawari", "curry", "tempura-udon"]);
+    expect(menu.map((m) => m.price)).toEqual([500, 400, 400]);
+    // さくら食堂より 安い（今ある 料理は 元の ねだんの まま 変えない）
+    for (const m of menu) expect(m.price).toBeLessThanOrEqual(m.food.price);
+    expect(foodById("curry")?.price).toBe(750);
+    // 日替わり定食は さくら食堂の メニューに 出ない
+    expect(menuFoods("basic").some((f) => f.id === "higawari")).toBe(false);
   });
 });
 
@@ -147,7 +162,7 @@ describe("食品サンプルの 店（lunch2）", () => {
 
   it("「これを ください。」は、料理の 名前を 言わなくても 通る", () => {
     const talk = (talksJson.talks as unknown as Talk[]).find((x) => x.id === "lunch2-order")!;
-    const step = talk.steps[1]!;
+    const step = talk.steps[0]!;
     const groups = fillFoodCheck(step.check ?? [], { foodid: "ramen" });
     expect(repeatOk("これをください", groups, step.need ?? 2)).toBe(true);
     expect(repeatOk("ラーメン", groups, step.need ?? 2)).toBe(false);
@@ -220,5 +235,33 @@ describe("料理を 調べる（食べ物ずかんの「もっと 調べる」�
       );
       expect(new Set(pagesOf).size).toBeGreaterThanOrEqual(2);
     }
+  });
+});
+
+describe("上級の ランチ: 売り切れと、店員さんに 聞く", () => {
+  it("はじめては いつも 売り切れ。2回目からは 売り切れない ことも ある", () => {
+    for (const roll of [0, 0.3, 0.5, 0.99]) expect(soldOutNow(false, roll)).toBe(true);
+    expect(soldOutNow(true, 0.2)).toBe(true);
+    expect(soldOutNow(true, 0.5)).toBe(false);
+    expect(soldOutNow(true, 0.99)).toBe(false);
+  });
+
+  it("売り切れの 場面は、売り切れの ときだけ 出る（選び直し・言い直しまで まとめて 飛ばす）", () => {
+    const beats = stageFile.parse(lunchAdvJson).sections.find((s) => s.id === "s02-order")!.beats;
+    const by = beats.find((b) => b.t === "by-var")!;
+    if (by.t !== "by-var") throw new Error("by-var では ない");
+    expect(by.var).toBe("soldout");
+    expect(by.unset).toEqual([]);
+    const text = JSON.stringify(by.set);
+    for (const w of ["売り切れです", "advanced-again", "lunch-adv-change"])
+      expect(text).toContain(w);
+    expect(JSON.stringify(beats.filter((b) => b !== by))).not.toContain("売り切れ");
+  });
+
+  it("上級の メニューの どの 料理にも、店員さんの 説明の 文が ある", () => {
+    const talk = talksFile.parse(talksJson).talks.find((x) => x.id === "lunch-adv-nani")!;
+    expect(talk.partner).toBe("waiter");
+    expect(talk.closing).toBe("%askeasy%");
+    for (const f of menuFoods("advanced")) expect(f.easy.length, f.name).toBeGreaterThan(5);
   });
 });

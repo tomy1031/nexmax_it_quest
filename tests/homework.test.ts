@@ -41,6 +41,7 @@ describe("単語 セット 第3週〜第16週", () => {
         "w12",
         "w14",
         "w16",
+        "w17",
         "w21",
       ]),
     );
@@ -335,11 +336,12 @@ describe("宿題の 材料3（第17〜24週）", () => {
         expect(x.choices).toContain(x.id);
         expect(x.reading).toMatch(/^[ぁ-ゖー]+$/);
       }
-      // どの セットからも 1語 以上 出る（1週ずつ 順に 取る）
-      for (const sid of m6.sets) {
+      // 1週ずつ 順に 取るので、セットが 15より 多い ときは 15の ちがう セットから 1語ずつ 出る
+      const hit = m6.sets.filter((sid) => {
         const set = WORD_SETS.find((s) => s.id === sid)!;
-        expect(q.some((x) => set.words.some((w) => w.id === x.id))).toBe(true);
-      }
+        return q.some((x) => set.words.some((w) => w.id === x.id));
+      });
+      expect(hit).toHaveLength(Math.min(m6.sets.length, 15));
     }
     // 30問の 点も 100点 まん点
     const all = Array.from({ length: 15 }, (_, i) => ({

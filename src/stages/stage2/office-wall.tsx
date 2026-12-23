@@ -5,7 +5,7 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { Prop } from "@/factory/props";
 import { drawRuby, FONT_FAMILY, measureRuby, roundRect } from "@/factory/text-canvas";
 import { gameDate, HIRE_DAY } from "@/lib/season";
-import { dayKey, octToday, useYukyuScene } from "@/lib/yukyu";
+import { dayKey, nthWeekday, octToday, useYukyuScene } from "@/lib/yukyu";
 import { useGame } from "@/lib/store";
 import { usePlay } from "@/stages/play-store";
 import { COLUMNS, useKanban, type KanbanCard, type KanbanView } from "@/stages/stage2/kanban";
@@ -413,7 +413,13 @@ export function WallCalendar({ position, rotationY = 0 }: { position: V3; rotati
   // 有給休暇は とちゅうで 半年 進む（10月の 相談と 申請の 日）
   const october = useYukyuScene((s) => s.october);
   const stageDay = usePlay((s) => s.stageDay) ?? HIRE_DAY;
-  const day = stageId === "yukyu" && october ? dayKey(octToday(year)) : stageDay;
+  const day =
+    stageId === "yukyu" && october
+      ? dayKey(octToday(year))
+      : stageId === "ticket"
+        ? // 「月曜日の 朝」に 始まる。どの 年でも 曜日が 合う ように、4月の 第2月曜日に する
+          dayKey(nthWeekday(year, 4, 1, 2))
+        : stageDay;
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       <mesh position={[0, 0.27, -0.004]}>

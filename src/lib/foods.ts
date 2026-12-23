@@ -13,6 +13,15 @@ export function foodById(id: string): FoodEntry | undefined {
   return BY_ID.get(id);
 }
 
+/** 社員食堂の メニュー（料理と、この 会社の 食堂の ねだん。docs/design/19_案件の構成.md §2）。データの 順番の まま。 */
+export function shokudoMenu(): { food: FoodEntry; price: number }[] {
+  const list = (foodsJson as { shokudo?: { id: string; price: number }[] }).shokudo ?? [];
+  return list.flatMap((m) => {
+    const food = BY_ID.get(m.id);
+    return food ? [{ food, price: m.price }] : [];
+  });
+}
+
 /** メニューに 出す 料理（初級は basic、上級は advanced）。データの 順番の まま。 */
 export function menuFoods(level: FoodEntry["level"], all: readonly FoodEntry[] = FOODS) {
   return all.filter((f) => f.level === level);
@@ -56,4 +65,13 @@ export function fillFoodCheck(
     else if (food) out.push([...food.heard, ...g.filter((x) => x !== "%food%")]);
   }
   return out;
+}
+
+/**
+ * 上級の ランチで、はじめに たのんだ 料理が 売り切れに なるか（docs/design/08_ランチと飲み会.md §2）。
+ * はじめて 遊ぶ ときは、いつも 売り切れ（たのみ直す 練習を 全員が する）。2回目からは、売り切れない ことも ある。
+ * roll は 0 以上 1 未満の でたらめな 数。
+ */
+export function soldOutNow(clearedBefore: boolean, roll: number): boolean {
+  return !clearedBefore || roll < 0.5;
 }

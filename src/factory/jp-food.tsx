@@ -187,6 +187,8 @@ export const SERVED: Record<string, { dish: DishId; teishoku: boolean }> = {
   yakizakana: { dish: "yakizakana", teishoku: true },
   "tempura-udon": { dish: "tempura-udon", teishoku: false },
   "tsukimi-udon": { dish: "tsukimi-udon", teishoku: false },
+  // 社員食堂の 日替わり定食（今日は からあげ。docs/design/19_案件の構成.md §2）
+  higawari: { dish: "karaage", teishoku: true },
 };
 
 /**

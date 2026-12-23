@@ -75,11 +75,19 @@ export function boardSummary(
     .join(" / ");
 }
 
-/** 理由の 1文（決まりで 見る。6字 以上で、理由の 言葉が 入って いる）。 */
-export function judgeReason(text: string): boolean {
+/**
+ * 理由の 1文（決まりで 見る。6字 以上で、理由の 言葉が 入って いる）。
+ * cardId が あると、選んだ カードの 理由の ことば（reason.words）が 1つ 入って いないと ✕、
+ * 反対の 意味（reason.not。「なくても いい」など）が 入って いても ✕。
+ */
+export function judgeReason(text: string, cardId?: string | null): boolean {
   const s = text.replace(/\s/g, "");
   if ([...s].length < 6) return false;
-  return /から|ので|ため|ないと/.test(s);
+  if (!/から|ので|ため|ないと/.test(s)) return false;
+  const { words, not } = SEIRI.board.reason;
+  if (cardId && not?.some((w) => s.includes(w))) return false;
+  const mine = cardId ? words?.[cardId] : undefined;
+  return !mine || mine.some((w) => s.includes(w));
 }
 
 // ── 聞いた 人 ─────────────────────────────────────────

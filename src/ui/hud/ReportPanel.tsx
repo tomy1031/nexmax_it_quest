@@ -3,7 +3,12 @@ import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
-import { arrivalReportCheck, delayReportCheck, sickReportCheck } from "@/lib/report-check";
+import {
+  arrivalReportCheck,
+  delayReportCheck,
+  sickReportCheck,
+  usedOsoi,
+} from "@/lib/report-check";
 import { RubyText } from "@/ui/RubyText";
 import { Avatar } from "@/ui/hud/NMChat";
 
@@ -91,7 +96,8 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
         : arrivalReportCheck(text, home);
     log(result === "ok");
     if (result !== "ok") {
-      setError(REPORT_ERROR[result]);
+      // 帰りの 連絡で「家に 着きました」と 書いた とき: 今は 駅（家では ない）
+      setError(result === "place" && mode === "home" ? "report.placeHome" : REPORT_ERROR[result]);
       playSfx("ng");
       return;
     }
@@ -148,6 +154,14 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
                 <RubyText text={t(delay ? "report.delayHendy1" : "report.hendy1", { nickname })} />
                 <br />
                 <RubyText text={t(tx.reply)} />
+                {delay && usedOsoi(sent) && (
+                  <>
+                    <br />
+                    <span data-testid="report-osoi-note">
+                      <RubyText text={t("report.delayOkure")} />
+                    </span>
+                  </>
+                )}
               </div>
             </div>
           </>

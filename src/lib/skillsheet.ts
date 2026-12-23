@@ -36,6 +36,17 @@ export interface SkillSheet {
   pr: string[];
   /** りささんに 出した（書きおわった）。 */
   done: boolean;
+  /**
+   * 現場（お客さまの 会社）の 仕事の 行（帰社日に 増える。増えた 順）。note は 学生が 足した 一言。
+   * 前の 保存には 無い ので、読む ときは genbaOf を 通す（docs/design/19_案件の構成.md §14）。
+   */
+  genba?: GenbaEntry[];
+}
+
+/** 現場の 仕事の 行（content/skillsheet.json の genba.lines の id と、学生の 一言）。 */
+export interface GenbaEntry {
+  id: string;
+  note: string;
 }
 
 export const EMPTY_SHEET: SkillSheet = {
@@ -179,18 +190,21 @@ const strip = (s: string) => s.replace(/[\s\u3000]+/g, "");
 /** 字の 数（空白・句読点は 数えない）。 */
 const count = (s: string) => [...strip(s).replace(/[。、！？!?,.「」『』]/g, "")].length;
 
-/** 得意な こと（決まり）: 型の ことばの どれかが 入り、longer の 字より 長い。 */
-export function judgeTokuiRule(
-  text: string,
-  data: SkillsheetData["tokui"] = SKILLSHEET.tokui,
-): boolean {
-  const s = strip(text);
-  if (count(s) <= data.longer) return false;
-  return data.keywords.some((k) => s.includes(k));
+/** 型の「〜」が 残って いる 文。 */
+const HAS_FRAME = /[〜～~]/;
+
+/** 打ち消しの 文（「得意では ありません」「質問しません」）。ただし「遅刻しません」などは、よい 所の 文。 */
+function negated(sentence: string): boolean {
+  return (
+    /(?:ません(?:でした)?|(?:では|じゃ|く)ない(?:です)?|ないです|なかったです)$/.test(sentence) &&
+    !/(?:(?:遅刻|ちこく)し|(?:諦め|あきらめ)|(?:忘れ|わすれ)|(?:負け|まけ)|(?:休み|やすみ)|(?:うそ|嘘)(?:を|は)?(?:言い|いい|つき)|そのままにし)ません$/.test(
+      sentence,
+    )
+  );
 }
 
 /** です・ます の 文の 終わり（ました・でした も よい）。 */
-const POLITE_END = /(ます|です|ました|でした)$/;
+const POLITE_END = /(ます|です|ました|でした|ません)$/;
 
 /** 文に 切る（。！？ と 改行）。 */
 export function sentencesOf(text: string): string[] {
@@ -199,8 +213,30 @@ export function sentencesOf(text: string): string[] {
     .filter((x) => x.length > 0);
 }
 
+/** 得意な こと（決まり）: 型の ことばの どれかが 入り、longer の 字より 長い。打ち消しの 文と「〜」の 残りは ✕。 */
+export function judgeTokuiRule(
+  text: string,
+  data: SkillsheetData["tokui"] = SKILLSHEET.tokui,
+): boolean {
+  if (count(strip(text)) <= data.longer || HAS_FRAME.test(text)) return false;
+  return sentencesOf(text).some((x) => !negated(x) && data.keywords.some((k) => x.includes(k)));
+}
+
+/** 「私は 〜ます。」の 形の、自分の 文か。身分や 名前だけ（私は 学生です）は、よい 所では ない。 */
+function aboutMyself(sentence: string): boolean {
+  const said = /^(?:私|わたし|僕|ぼく)は、?(.+?)(?:ます|です|ました|ません)$/.exec(sentence)?.[1];
+  if (!said || negated(sentence)) return false;
+  if (/^(?:質問|しつもん)があり$/.test(said)) return false;
+  return !(
+    /(?:です)$/.test(sentence) &&
+    (/(?:学生|がくせい|生徒|プログラマー|エンジニア|人|じん|歳|さい|才)$/.test(said) ||
+      /^(?!リーダー)[ァ-ヶー・]+$/.test(said))
+  );
+}
+
 /**
- * 自己PR（決まり）: です・ます で 終わる 文が 要る 数（1文なら 1・3文なら 3）だけ あり、型の ことばが 1つ 以上 入る。
+ * 自己PR（決まり）: です・ます で 終わる 文が 要る 数（1文なら 1・3文なら 3）だけ あり、
+ * 「私は 〜ます。」の 形の 自分の 文か、型の ことばの ある 文が 1つ 以上 ある。打ち消しの 文と「〜」の 残りは 数えない。
  * 3文の ときは、3つの 欄が どれも です・ます で 終わる 文で ないと いけない。
  */
 export function judgePrRule(
@@ -210,16 +246,16 @@ export function judgePrRule(
 ): boolean {
   const need = mode === "one" ? 1 : 3;
   const used = lines.slice(0, need);
-  if (used.length < need) return false;
-  const all = used.join("。");
-  const askingForHelp = sentencesOf(all).some((s) =>
-    /^(?:私は|わたしは)?(?:(?:分からない|わからない|困った|こまった)(?:こと|ところ|とき)(?:があれば|は|を)?|(?:分からなかったら|わからなかったら|困ったら|こまったら)|(?:必要|ひつよう)なときは)?(?:すぐ)?(?:先輩|せんぱい|担当者|たんとうしゃ|上司|じょうし)に(?:質問|しつもん)(?:を)?(?:します|いたします|できます)$/.test(
-      s,
-    ),
-  );
-  if (!askingForHelp && !data.keywords.some((k) => strip(all).includes(k))) return false;
-  if (mode === "three") return used.every((l) => sentencesOf(l).some((x) => POLITE_END.test(x)));
-  return sentencesOf(all).filter((x) => POLITE_END.test(x)).length >= need;
+  if (used.length < need || used.some((l) => HAS_FRAME.test(l))) return false;
+  const good = used.map((l) => sentencesOf(l).filter((x) => POLITE_END.test(x) && !negated(x)));
+  if (good.some((l) => l.length === 0)) return false;
+  const askingForHelp =
+    /^(?:私は|わたしは)?(?:(?:分からない|わからない|困った|こまった)(?:こと|ところ|とき)(?:があれば|は|を)?|(?:分からなかったら|わからなかったら|困ったら|こまったら)|(?:必要|ひつよう)なときは)?(?:すぐ)?(?:先輩|せんぱい|担当者|たんとうしゃ|上司|じょうし)に(?:質問|しつもん)(?:を)?(?:します|いたします|できます)$/;
+  return good
+    .flat()
+    .some(
+      (x) => aboutMyself(x) || askingForHelp.test(x) || data.keywords.some((k) => x.includes(k)),
+    );
 }
 
 /** スキルの 欄が 書けたか（どれかの 種類で 1つ 以上）。 */
@@ -256,10 +292,64 @@ export function defaultSheet(data: SkillsheetData = SKILLSHEET): SkillSheet {
   };
 }
 
-/** 読む ための スキルシート（書きおわって いない ときは 仮の 中身）。 */
+/**
+ * 読む ための スキルシート（書きおわって いない ときは 仮の 中身）。
+ * 現場の 行（genba）は、仮の 中身の ときも 自分の 物を 残す（帰社日から 始めた 人も 増えた 行が 見える）。
+ */
 export function sheetForReading(sheet: SkillSheet, data: SkillsheetData = SKILLSHEET): SkillSheet {
   // 書いて いない 人の 紙に、使える 技術や 自己PRを 作って 足さない。
-  return sheet.done ? sheet : { ...defaultSheet(data), skills: skillMapOf([]), tokui: "", pr: [] };
+  // 帰社日（§14）で 足した 現場の 行は、書いて いない 人の 紙でも 残す。
+  if (sheet.done) return sheet;
+  const blank = { ...defaultSheet(data), skills: skillMapOf([]), tokui: "", pr: [] };
+  const genba = genbaOf(sheet);
+  return genba.length > 0 ? { ...blank, genba } : blank;
+}
+
+/** 現場の 行（前の 保存で 無い ときは 空）。 */
+export function genbaOf(sheet: Pick<SkillSheet, "genba">): GenbaEntry[] {
+  return Array.isArray(sheet.genba) ? sheet.genba : [];
+}
+
+/** 一言（前後と 重なった 空白を 1つに。maxLength 字まで）。 */
+export function genbaNote(note: string, maxLength: number = SKILLSHEET.genba.maxLength): string {
+  return [...note.replace(/[\s\u3000]+/g, " ").trim()].slice(0, maxLength).join("");
+}
+
+/**
+ * 現場の 行を 足す（同じ id が あれば 一言だけ 書きかえる。知らない id は 足さない）。
+ * 帰社日を もう一度 遊んでも 行は 1つの まま。
+ */
+export function addGenba(
+  sheet: SkillSheet,
+  id: string,
+  note: string,
+  data: SkillsheetData = SKILLSHEET,
+): SkillSheet {
+  if (!data.genba.lines.some((l) => l.id === id)) return sheet;
+  const entry: GenbaEntry = { id, note: genbaNote(note, data.genba.maxLength) };
+  const now = genbaOf(sheet);
+  const genba = now.some((g) => g.id === id)
+    ? now.map((g) => (g.id === id ? entry : g))
+    : [...now, entry];
+  return { ...sheet, genba };
+}
+
+export interface GenbaLine {
+  id: string;
+  icon: string;
+  text: string;
+  note: string;
+}
+
+/** 紙の 上の 現場の 行（データの 文と 一言。知らない id は 出さない）。 */
+export function genbaLines(
+  sheet: Pick<SkillSheet, "genba">,
+  data: SkillsheetData = SKILLSHEET,
+): GenbaLine[] {
+  return genbaOf(sheet).flatMap((g) => {
+    const line = data.genba.lines.find((l) => l.id === g.id);
+    return line ? [{ id: g.id, icon: line.icon, text: line.text, note: g.note }] : [];
+  });
 }
 
 /** 「経験」の 文（カードの 文。選んだ 順）。 */

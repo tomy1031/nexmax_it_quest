@@ -31,12 +31,15 @@ export const SAVE_ANSWER_FN = saveAnswerFn(5, "self-introduction");
 export interface HendyScene {
   /** 何の 時間か（1〜2文）。 */
   scene: string;
+  /** 名前を 答えた ときだけ 言う 一言（日本語）。名前の 質問が ある 場面だけに 入れる。 */
+  nameReply?: string;
 }
 
 /** 入社式の 自己紹介タイム。 */
 export const JIKO_SCENE: HendyScene = {
   scene:
     "You are hosting the self-introductions of new employees at the company entrance ceremony, in front of the whole class.",
+  nameReply: JIKO.hendy.nice,
 };
 
 /**
@@ -58,10 +61,14 @@ export function hendySystem(fixedReaction: boolean, scene: HendyScene = JIKO_SCE
     "Rules:",
     "- Speak only Japanese. Speak slowly and clearly, with very simple words.",
     "- Ask a question only when the app tells you to, using exactly the sentence the app gives. Never ask the next question by yourself.",
-    "- When the new employee finishes answering, first call the function save_answer with the question number and what they said, exactly as heard, in Japanese. Never correct it and never give a score.",
+    "- When the new employee finishes answering, first call the function save_answer ONCE with the question number and what they said, exactly as heard, in Japanese. Never correct it and never give a score.",
+    "- Call save_answer only one time for each answer. When it returns, do not call it again: speak your reaction right away. Never talk about the function, saving or sending.",
+    ...(scene.nameReply
+      ? [`- When the answer is their name (question 1), say only 「${speakText(scene.nameReply)}」`]
+      : []),
     fixedReaction
-      ? `- Then say only one of these sentences, and nothing else: ${reactions}`
-      : `- Then react in ONE very short and friendly Japanese sentence (at most 15 characters) that fits their answer, for example ${reactions}. Do not ask anything back.`,
-    `- If you could not hear an answer, say only 「${speakText(JIKO.hendy.again)}」`,
+      ? `- ${scene.nameReply ? "For the other answers, say" : "Then say"} only one of these sentences, and nothing else: ${reactions}`
+      : `- ${scene.nameReply ? "For the other answers, react" : "Then react"} in ONE very short and friendly Japanese sentence (at most 15 characters) that fits their answer, for example ${reactions}. Do not ask anything back.`,
+    `- If you could not hear an answer, or they only said a filler sound (e-to, ano, u-n), do not call save_answer and say only 「${speakText(JIKO.hendy.again)}」`,
   ].join("\n");
 }

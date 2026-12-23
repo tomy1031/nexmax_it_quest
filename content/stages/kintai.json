@@ -115,7 +115,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "listen",
-          "text": "今日、何時に 会社に 着きましたか。"
+          "text": "ゲートの 記録を 見ましょう。何時ですか。"
         },
         { "t": "panel", "id": "kintai", "mode": "nyuryoku" },
         { "t": "fx", "id": "kintai-input" },

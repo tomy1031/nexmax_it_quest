@@ -55,7 +55,7 @@
         {
           "t": "say",
           "who": "me",
-          "text": "研修が おわりました。"
+          "text": "お昼ごはんが おわりました。"
         },
         {
           "t": "say",
@@ -117,7 +117,7 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "なぞを 解く ように 見つけて ください。"
+          "text": "なぞを 解いて、バグを 見つけて ください。"
         },
         {
           "t": "say",
@@ -234,51 +234,41 @@
         },
         {
           "t": "say",
-          "who": "hendy",
-          "text": "直した コードは、プルリクエストに あります。"
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "直ったか、自分で もう一度 確認します。"
         },
-        {
-          "t": "tip",
-          "id": "pull-request"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "はじめに、プルリクエストを 見て ください。"
-        },
-        {
-          "t": "unfocus"
-        },
+        { "t": "unfocus" },
         {
           "t": "objective",
-          "text": "自分の 席で プルリクエストを 見よう",
+          "text": "自分の 席で 直した 画面を 確認しよう",
           "target": "my-desk",
           "arrow": true,
           "hints": ["パソコンが ある 自分の 席を クリックしましょう。"],
           "ladder": {
-            "words": ["seki", "pull-request"],
-            "look": {
-              "target": "my-desk",
-              "text": "パソコンが ある 席を 見ましょう。"
-            },
+            "words": ["seki", "gamen", "kakunin"],
+            "look": { "target": "my-desk", "text": "パソコンが ある 席を 見ましょう。" },
             "near": "自分の 席を クリックすると、パソコンが 開きます。"
           }
         },
+        { "t": "wait", "event": "click:my-desk" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "my-desk" },
+        { "t": "panel", "id": "fix-check" },
         {
-          "t": "wait",
-          "event": "click:my-desk"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "focus",
-          "target": "my-desk"
-        },
-        {
-          "t": "panel",
-          "id": "pullreq",
-          "mode": "stage2-fix"
+          "t": "choice",
+          "prompt": "ヘンディさんが 直した コードも 見ますか。",
+          "options": [
+            { "text": "見ません。イシューに 書きます。", "correct": true },
+            {
+              "text": "見ます。（おまけ）",
+              "correct": true,
+              "then": [
+                { "t": "tip", "id": "pull-request" },
+                { "t": "panel", "id": "pullreq", "mode": "stage2-fix" }
+              ]
+            }
+          ]
         },
         {
           "t": "say",

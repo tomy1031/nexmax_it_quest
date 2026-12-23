@@ -21,6 +21,12 @@ export function dressReasonOk(text: string, keys: readonly string[]): boolean {
   );
   if (visit) return true;
   if (/来る|くる|来ます|(?:が|に|へ)きます|来社|いらっしゃ/.test(s)) return false;
+  // 「お客さまの 会社だから」は、行く 所が お客さまの 会社だと 分かって いる
+  if (
+    /(?:客さま|客様|客さん|客)の(?:会社|かいしゃ)/.test(s) ||
+    /きゃくさ[まん]の(?:会社|かいしゃ)/.test(s)
+  )
+    return true;
   return (
     /会う|会いま|あう|あいま|打ち合わせ|打ち合せ/.test(s) ||
     /\b(?:visit(?:ing)?|meet(?:ing)?|go(?:ing)? to)\b/.test(en)

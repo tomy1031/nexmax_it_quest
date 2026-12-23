@@ -113,7 +113,7 @@ test("先生が 止めた 場面は 地図の 仕事に 出さない", async ({ 
 
 test("上級も 保存した 場面から 続けられる", async ({ page }) => {
   await setup(page, {
-    // 上級は きほんを クリアしてから 開く（tomy さん 2026-12-21）
+    // 上級は 基本（ランチ）を クリアしてから 開く（2026-12-21 の 決定）
     stages: {
       stage1: { cleared: true },
       lunch: { cleared: true },

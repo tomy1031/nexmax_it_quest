@@ -310,6 +310,8 @@ function TodoList() {
   const todos = usePlay((s) => s.todos);
   const hide = useSettings((s) => s.hideDoneTodos ?? true);
   const setSettings = useSettings((s) => s.setSettings);
+  // 券売機の 画面を アップに している 間は 出さない（画面の 上の「期間を 選んで ください」に 重なる）
+  const atMachine = usePlay((s) => s.focus === "pass-machine");
   // もう たたんだ もの（いま できた ばかりの ものは、少しの 間 横線で 見せる）
   const [folded, setFolded] = useState<ReadonlySet<string>>(
     () => new Set(todos.filter((x) => x.done).map((x) => x.id)),
@@ -321,8 +323,6 @@ function TodoList() {
     );
     return () => window.clearTimeout(id);
   }, [todos]);
-  // 券売機の 画面を アップに している 間は 出さない（画面の 上の「期間を 選んで ください」に 重なる）
-  const atMachine = usePlay((s) => s.focus === "pass-machine");
   if (todos.length === 0 || atMachine) return null;
   const shown = hide ? todos.filter((x) => !x.done || !folded.has(x.id)) : todos;
   const doneCount = todos.filter((x) => x.done).length;

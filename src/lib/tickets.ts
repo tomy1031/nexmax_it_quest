@@ -8,10 +8,21 @@ export const TICKET_BOARDS = ticketsJson.boards as TicketBoard[];
 export const OWN_BOARD = TICKET_BOARDS.find((b) => b.own);
 
 /** コメントの 判定。keywords の 組ごとに、どれか 1つが 入って いれば 合格。 */
-export function judgeTicketComment(text: string, keywords: string[][]): boolean {
+export function judgeTicketComment(
+  text: string,
+  keywords: string[][],
+  reject: readonly string[] = [],
+): boolean {
   const s = text.replace(/\s+/g, "").toLowerCase();
   if (s.length < 3) return false;
+  if (reject.some((k) => s.includes(k.replace(/\s+/g, "").toLowerCase()))) return false;
   return keywords.every((group) => group.some((k) => s.includes(k.toLowerCase())));
+}
+
+/** 反対の 意味の ことば（reject）が 入って いるか。入って いたら、miss の 代わりに rejectMiss を 出す。 */
+export function hitsReject(text: string, reject: readonly string[] = []): boolean {
+  const s = text.replace(/\s+/g, "").toLowerCase();
+  return reject.some((k) => s.includes(k.replace(/\s+/g, "").toLowerCase()));
 }
 
 // ── 学生が 作った イシュー（docs/design/09_チケットと朝礼.md §2-3） ──

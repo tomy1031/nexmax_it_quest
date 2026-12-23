@@ -4,7 +4,7 @@ import { playSfx } from "@/lib/audio";
 import { targetsDialogueAudioControl } from "@/lib/dialogue-audio";
 import { JIKO } from "@/lib/jiko/data";
 import { hendySystem, SAVE_ANSWER_FN, type saveAnswerFn } from "@/lib/jiko/hendy";
-import type { JikoTurn } from "@/lib/jiko/rules";
+import { dedupeReply, isFiller, type JikoTurn } from "@/lib/jiko/rules";
 import { speakJa, stopSpeak } from "@/lib/speak";
 import { speakText } from "@/lib/speak-text";
 import { t, type UiKey } from "@/lib/t";
@@ -176,7 +176,8 @@ export function JikoSession({
     clearTimers();
     turnAt.current = 0;
     const said = heardRef.current.trim() || savedRef.current?.trim() || "";
-    if (!said) {
+    // 「えーと」だけの 答えは 答えに ならないので、もう一度 聞く
+    if (!said || (!savedRef.current?.trim() && isFiller(said))) {
       setNotice("unheard");
       setPhaseBoth("listen");
       return;
@@ -219,7 +220,7 @@ export function JikoSession({
         q: qs[i]!.id,
         heard: heardRef.current.trim(),
         ...(savedRef.current ? { saved: savedRef.current.trim() } : {}),
-        ...(replyRef.current.trim() ? { reply: replyRef.current.trim() } : {}),
+        ...(replyRef.current.trim() ? { reply: dedupeReply(replyRef.current) } : {}),
       },
     ];
   };

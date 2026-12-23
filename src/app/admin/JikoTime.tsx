@@ -48,6 +48,8 @@ import { RubyText } from "@/ui/RubyText";
 
 /** 見本（先生が 自分で）の id。記録には 残さない。 */
 const SAMPLE = "sample";
+/** 準備の 答えを 読み直す 間（ミリ秒）。準備の 行だけ 読むので 軽い。 */
+const PREP_POLL_MS = 15_000;
 
 type View = "ready" | "prep" | "session" | "clap";
 
@@ -158,7 +160,11 @@ function Time({
   const roster = rosterLoad?.key === classKey ? rosterLoad.list : null;
   const [records, setRecords] = useState<JikoRecord[]>([]);
   const [where, setWhere] = useState<"db" | "local">("db");
-  const [prepRows, setPrepRows] = useState<ClassAnswerRow[]>([]);
+  const [prepLoad, setPrepLoad] = useState<{ key: string; rows: ClassAnswerRow[] } | null>(null);
+  const prepRows = useMemo(
+    () => (prepLoad?.key === classKey ? prepLoad.rows : []),
+    [prepLoad, classKey],
+  );
   const [selected, setSelected] = useState<string | null>(null);
   const [view, setView] = useState<View>("ready");
   const [released, setReleased] = useState<"none" | "confirm" | "done" | "local">("none");
@@ -178,11 +184,29 @@ function Time({
     void fetchJikoRoster(university, cohort).then((r) => {
       if (!gone) setRosterLoad({ key: `${university}:${cohort}`, list: r ?? [] });
     });
-    void fetchPrepRows(university, cohort).then((rows) => {
-      if (!gone) setPrepRows(rows ?? []);
-    });
     return () => {
       gone = true;
+    };
+  }, [university, cohort]);
+
+  // 準備の 答え（答えの 記録）。先に 開いて おいても 届く よう、開いて いる 間は 読み直す
+  // （開いた ときに 1回 読むだけだと、あとから 準備を 終えた 学生の ヒント・カードが 出ず、スタートで 欠席と 同じ 扱いに なった）
+  const reloadPrep = useCallback(async () => {
+    const rows = await fetchPrepRows(university, cohort);
+    if (rows) setPrepLoad({ key: `${university}:${cohort}`, rows });
+    return rows;
+  }, [university, cohort]);
+  useEffect(() => {
+    let gone = false;
+    const tick = () =>
+      void fetchPrepRows(university, cohort).then((rows) => {
+        if (!gone && rows) setPrepLoad({ key: `${university}:${cohort}`, rows });
+      });
+    tick();
+    const id = window.setInterval(tick, PREP_POLL_MS);
+    return () => {
+      gone = true;
+      window.clearInterval(id);
     };
   }, [university, cohort]);
 
@@ -310,13 +334,17 @@ function Time({
     update(id, (r) => setStatus(r, status, new Date(), Date.now()));
   };
 
-  const start = () => {
+  const start = async () => {
     if (!selected) return;
-    const rec = records.find((r) => r.id === selected);
-    // 欠席だった 学生（準備も まだ）は、準備から
-    if (selected !== SAMPLE && rec && !prepOf(selected)) {
-      setView("prep");
-      return;
+    const id = selected;
+    const rec = records.find((r) => r.id === id);
+    // 欠席だった 学生（準備も まだ）は、準備から。準備を 終えた ばかりで まだ 届いて いない ことも あるので、1回 読み直して から 決める
+    if (id !== SAMPLE && rec && !prepOf(id)) {
+      const rows = await reloadPrep();
+      if (!rows || !prepFromAnswers(rows, id)) {
+        setView("prep");
+        return;
+      }
     }
     setView("session");
   };
@@ -520,7 +548,7 @@ function Time({
               avatar={avatarOf(selected)}
               status={current?.status ?? null}
               hasPrep={selected === SAMPLE || Boolean(prepOf(selected))}
-              onStart={start}
+              onStart={() => void start()}
               onStatus={(s) => current && changeStatus(current.id, s)}
             />
           )}

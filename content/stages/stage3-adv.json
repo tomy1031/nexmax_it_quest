@@ -19,6 +19,10 @@
   ],
   "words": [
     {
+      "word": "深掘り",
+      "en": "digging deeper: asking a follow-up question"
+    },
+    {
       "word": "あいまい",
       "en": "vague"
     },
@@ -50,7 +54,7 @@
       "title": "上級の 準備",
       "scene": "meeting-room",
       "spawn": "door",
-      "words": ["aimai", "gutaiteki", "riyu"],
+      "words": ["fukabori", "aimai", "gutaiteki", "riyu"],
       "beats": [
         {
           "t": "wear",
@@ -60,6 +64,16 @@
           "t": "say",
           "who": "hendy",
           "text": "今日は 上級の ミーティングです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "前の ミーティングの 続きです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "あいまいな 答えを、くわしく 聞きます。"
         },
         {
           "t": "say",
@@ -76,6 +90,12 @@
           "who": "nexmax",
           "pose": "guide",
           "text": "答えが あいまいな ときは、確かめます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "もっと くわしく 聞く ことを、深掘りと 言います。"
         },
         {
           "t": "say",

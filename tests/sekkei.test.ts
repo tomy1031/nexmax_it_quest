@@ -136,7 +136,7 @@ describe("チケットの コメントと レビューの お願い", () => {
     const kw = board.comment.keywords;
     expect(
       judgeTicketComment(
-        "予約の フォームを 作ります。設計書 2.1を 見ます。4月 9日までに 作ります。",
+        "予約の フォームを 作ります。設計書 2.1を 見ます。5月 14日までに 作ります。",
         kw,
       ),
     ).toBe(true);
@@ -148,5 +148,101 @@ describe("チケットの コメントと レビューの お願い", () => {
       judgeTicketComment("設計書の とおりに 3か所を 直しました。レビューを お願いします。", kw),
     ).toBe(true);
     expect(judgeTicketComment("お願いします。", kw)).toBe(false);
+  });
+});
+
+/** 点検の 直し: 質問の 数字の 向き・番号・合わない 所を 押した ときの 文・しめきり。 */
+describe("質問の 判定（数字の 向き・番号）", () => {
+  const fields = SEKKEI.shitsumon.fields;
+  const ok = (texts: Record<string, string>) => judgeShitsumonRule(texts, fields);
+  const base = {
+    bango: "チケット 30と 設計書 2.1の ことです。",
+    chigai: "チケットは 10人、設計書は 8人です。",
+    kikitai: "どちらが 正しいですか。",
+  };
+
+  it("正しい 質問は 合格（数字の 書き方が ちがっても）", () => {
+    for (const chigai of [
+      "チケットは 10人、設計書は 8人です。",
+      "チケットは 10人で、設計書は 8人です。",
+      "設計書は 8人で、チケットは 10人です。",
+      "人数が ちがいます。チケットは 10人、設計書は 8人です。",
+      "人数が ちがいます。チケットは １０人、設計書は ８人です。",
+      "人数の 数字が ちがいます。チケットの 10人と 設計書の 8人です。",
+      "チケットでは 人数が 10人、設計書では 8人です。",
+      "チケットの 人数は 10人です。設計書の 人数は 8人です。",
+      "人数が チケットは 10人で、設計書は 8人で ちがいます。",
+      "チケットは 1〜10人、設計書は 1〜8人です。",
+      "チケットには 10人と あります。設計書には 8人と あります。",
+    ])
+      expect(ok({ ...base, chigai }).items.chigai!.status, chigai).toBe("ok");
+  });
+
+  it("数字が 反対・両方 同じ は ✕（直す ことを 出す）", () => {
+    for (const chigai of [
+      "チケットは 8人、設計書は 10人です。",
+      "設計書は 10人で、チケットは 8人です。",
+      "チケットの 8人と 設計書の 10人が ちがいます。",
+      "チケットは 1〜8人、設計書は 1〜10人です。",
+    ]) {
+      const r = ok({ ...base, chigai }).items.chigai!;
+      expect(r.status, chigai).toBe("missing");
+      expect(r.fix, chigai).toContain("反対");
+    }
+    // 両方 同じ 数字・数字が 足りない 文も ✕
+    for (const chigai of [
+      "チケットは 10人、設計書は 10人です。",
+      "チケットは 8人、設計書は 8人です。",
+    ])
+      expect(ok({ ...base, chigai }).items.chigai!.status, chigai).toBe("missing");
+  });
+
+  it("① は チケットの 番号と 設計書の 番号の 両方が 要る", () => {
+    for (const bango of [
+      "チケット 30と 設計書 2.1の ことです。",
+      "チケット30と設計書2.1です。",
+      "チケット ３０と 設計書 ２．１の ことです。",
+      "AOBA-30と 設計書 2.1の ことです。",
+      "チケット #30と 設計書 2-1の ことです。",
+    ])
+      expect(ok({ ...base, bango }).items.bango!.status, bango).toBe("ok");
+    const a = ok({ ...base, bango: "チケット 30の ことです。" }).items.bango!;
+    expect(a.status).toBe("missing");
+    expect(a.fix).toContain("設計書");
+    const b = ok({ ...base, bango: "設計書 2.1の ことです。" }).items.bango!;
+    expect(b.status).toBe("missing");
+    expect(b.fix).toContain("チケット");
+  });
+
+  it("合わない 所を 押した ときは「ちがう 数字は ありません」", () => {
+    expect(SEKKEI.awanai.missTicket).toContain("ちがう 数字は ありません");
+    expect(SEKKEI.awanai.missDoc).toContain("ちがう 数字は ありません");
+    expect(SEKKEI.awanai.missTicket).not.toContain("合って います");
+    expect(SEKKEI.awanai.missDoc).not.toContain("合って います");
+  });
+
+  it("しめきりは 5月 14日（金）で、チケットの コメントの 日にちも 合う", () => {
+    const board = TICKET_BOARDS.find((b) => b.id === "aoba-30")!;
+    const kw = board.comment.keywords;
+    for (const t of [
+      "予約の フォームを 作ります。設計書 2.1を 見ます。5月 14日までに 作ります。",
+      "予約の フォームを 作ります。設計書 2.1を 見ます。5/14までに 作ります。",
+      "予約フォームを 作ります。設計書の 2.1を 見ます。5月14日の 金曜日までに 作ります。",
+      "予約の フォームを 作ります。設計書 2.1を 見ます。金曜日までに 作ります。",
+    ])
+      expect(judgeTicketComment(t, kw), t).toBe(true);
+    // 前の しめきり（4月 9日）では 合わない
+    expect(
+      judgeTicketComment(
+        "予約の フォームを 作ります。設計書 2.1を 見ます。4月 9日までに 作ります。",
+        kw,
+      ),
+    ).toBe(false);
+    const texts = board.issues.find((i) => i.no === board.goal)!.comments.map((c) => c.text);
+    expect(texts).toContain("5月 14日（金）までに お願いします。");
+    // 採用ページは まだ 作って いる 途中（公開しました では ない）
+    const prev = board.issues.find((i) => i.no === 29)!;
+    expect(prev.state).toBe("open");
+    expect(prev.comments.map((c) => c.text).join()).not.toContain("公開しました");
   });
 });

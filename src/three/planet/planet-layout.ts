@@ -25,6 +25,7 @@ export const AREA_GLOBE_COORDS: Record<AreaTheme, { lat: number; lon: number; co
   deliver: { lat: 22, lon: 73, color: "#2a9a8c" },
   // 自社開発 IDO（2026-12-16 に 足した。表側の あいた 所。川から 20°以上、ほかの 建物・お店から 25°以上）
   ido: { lat: 10, lon: -76, color: "#c4553a" },
+  marine: { lat: -44, lon: 100, color: "#2f5f9e" },
   town1: { lat: -10, lon: -152, color: "#38a8e8" },
   town2: { lat: 22, lon: -155, color: "#f2b13d" },
   town3: { lat: 32, lon: -178, color: "#9b7be8" },
@@ -43,6 +44,7 @@ export const AREA_MINIATURE: Record<
   aoba: "team",
   deliver: "work",
   ido: "kyoto",
+  marine: "work",
   town1: "kurashi",
   town2: "life",
   town3: "life",

@@ -99,7 +99,7 @@ test("地震の そなえの ステージを 最初から 最後まで 通す", 
         await page.screenshot({ path: `${SHOTS}/bosai-zz-certificate.png` });
         expect(panels).toEqual(["anpi", "certificate"]);
         expect(tips).toEqual(["shakeout", "kitaku", "dengon171", "sonae"]);
-        expect(choices).toBe(4);
+        expect(choices).toBe(5);
         for (const mark of [
           "shake",
           "under",

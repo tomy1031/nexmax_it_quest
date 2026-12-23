@@ -36,6 +36,7 @@ type Play = {
   tip: string | null;
   panel: { id: string; mode?: string } | null;
   waitingFor: string | null;
+  choice: { prompt: string; options: string[] } | null;
   wordPreview: string[] | null;
   wordCheck: string[] | null;
   chapterBanner: number | null;
@@ -360,6 +361,10 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         await page.screenshot({ path: `${SHOTS}/s2-tester-desk-full.png` });
         await bugHintLadder(page);
         await page.getByTestId("bug-write-toggle").click();
+        // 「した こと → 見た 結果 → 正しい 結果」と、はじめの 1問の 例（ほかの 画面）
+        await expect(page.getByTestId("bug-report-flow")).toHaveAttribute("data-example", "1");
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: `${SHOTS}/s2-tester-report-example.png` });
         await page.getByTestId("bug-fill-screen").click();
         await page.getByTestId("bug-input-action").fill("商品をカートに入れて＋を押しました");
         await page.getByTestId("bug-input-actual").fill("合計の金額が変わりませんでした");
@@ -565,6 +570,32 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         await page.getByTestId("wrap-next").click();
         continue;
       }
+      if (p.panel.id === "fix-check") {
+        // 直した 画面を 自分で さわる: ＋を 押す 前は「まだ」→ ちがう 数字は 不正解 → 画面の 合計を 書いて 正解
+        const site = page.frameLocator('[data-testid="fix-iframe"]');
+        await site.locator('[data-name="Chicken Curry"]').click();
+        await page.getByTestId("fix-input").fill("$5.50");
+        await page.getByTestId("fix-send").click();
+        await expect(page.getByTestId("fix-check")).toHaveAttribute("data-state", "not-yet");
+        await site.getByRole("button", { name: "＋" }).click();
+        await expect(site.locator("#total")).toHaveText("$11.00");
+        await page.getByTestId("fix-send").click();
+        await expect(page.getByTestId("fix-check")).toHaveAttribute("data-state", "miss");
+        await expect(page.getByTestId("fix-verdict")).toContainText("不正解");
+        await expect(page.getByTestId("fix-model")).toHaveCount(0);
+        await page.screenshot({ path: `${SHOTS}/s2-fix-check-1-miss.png` });
+        // 3回 ちがうと 見本と「つぎへ」が 出る。正しく 書けば、そのまま 正解に なる
+        await page.getByTestId("fix-send").click();
+        await expect(page.getByTestId("fix-model")).toBeVisible();
+        await expect(page.getByTestId("fix-next")).toBeVisible();
+        await page.screenshot({ path: `${SHOTS}/s2-fix-check-2-model.png` });
+        await page.getByTestId("fix-input").fill("合計は $11.00です。");
+        await page.getByTestId("fix-send").click();
+        await expect(page.getByTestId("fix-check")).toHaveAttribute("data-state", "ok");
+        await page.screenshot({ path: `${SHOTS}/s2-fix-check-3-ok.png` });
+        await page.getByTestId("fix-next").click();
+        continue;
+      }
       if (p.panel.id === "pullreq") {
         // プルリクエスト: 変わった 所を 読む（答えの 行を 押す）→ レビューの コメント → Approve → Merged
         const pr = page.getByTestId("pullreq");
@@ -656,6 +687,15 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         expect(errors).toEqual([]);
         return;
       }
+    }
+
+    if (p.choice) {
+      // コード（プルリクエスト）は おまけ。ここでは 見る 方を えらぶ（見ない 方も ある）
+      expect(p.choice.options).toHaveLength(2);
+      await page.screenshot({ path: `${SHOTS}/s2-fix-choice.png` });
+      await page.getByTestId("choice-1").click();
+      await page.waitForTimeout(200);
+      continue;
     }
 
     if (p.waitingFor) {

@@ -158,7 +158,15 @@ export interface AvatarConfig {
     | "wide"
     | "wink"
     | "laugh"
-    | "peace";
+    | "peace"
+    | "softRound"
+    | "softSparkle"
+    | "softDroopy"
+    | "softAlmond"
+    | "softCat"
+    | "softCool"
+    | "softSmall"
+    | "softShine";
   /** 目の 色（無ければ もとの こげ茶）。 */
   eyeColor?: string;
   /** まゆの 形。 */

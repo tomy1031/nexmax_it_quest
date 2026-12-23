@@ -81,11 +81,11 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   // 1. 最初は 3D「バーチャル空間 Osaka」球体マップが開く
   await expect(page.getByTestId("osaka-planet-screen")).toBeVisible();
   await expect(page.getByTestId("osaka-planet-canvas")).toBeVisible();
-  await expect(page.getByTestId("select-progress")).toContainText("2 / 39");
+  await expect(page.getByTestId("select-progress")).toContainText("2 / 48");
 
-  // 全 39 ステージが 案件ごとの 11 エリア（仕事 8・町の 生活 3。はじめての チケットと 自社開発を 足した）に 整理されている（docs/design/13_週ごとの並び.md §14）
+  // 全 48 ステージが 案件ごとの 11 エリア（仕事 8・町の 生活 3。はじめての チケットと 自社開発を 足した）に 整理されている（docs/design/13_週ごとの並び.md §14）
   const all = await allSpots(page);
-  expect(all).toHaveLength(39);
+  expect(all).toHaveLength(48);
   expect(all.find((s) => s.id === "life")).toMatchObject({ cleared: true, locked: false });
   expect(all.find((s) => s.id === "konbini")).toMatchObject({ cleared: false, locked: true });
   // 入社の 日: ランチの あとは バグ探し（ステージ2）。セキュリティは 第3週の エリアなので まだ 開かない
@@ -96,7 +96,7 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   expect(all.find((s) => s.id === "life")!.words!.found).toBe(2);
   expect(all.find((s) => s.id === "life")!.words!.total).toBeGreaterThan(2);
   expect(all.find((s) => s.id === "1")!.words).toBeNull();
-  expect(new Set(all.map((s) => s.areaId)).size).toBe(11);
+  expect(new Set(all.map((s) => s.areaId)).size).toBe(12);
 
   // 10エリアのボタンがすべて画面内に収まり、次に 遊ぶ エリア（入社の 日）だけに 印が 付く
   const AREA_IDS = [
@@ -112,7 +112,7 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
     "town2",
     "town3",
   ];
-  await expect(page.locator('[data-testid^="area-tab-"]')).toHaveCount(11);
+  await expect(page.locator('[data-testid^="area-tab-"]')).toHaveCount(12);
   for (const id of AREA_IDS) {
     const box = await page.getByTestId(`area-tab-${id}`).boundingBox();
     expect(box!.x).toBeGreaterThanOrEqual(0);
@@ -190,7 +190,9 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
 
   // エリア4（SES ネオンモール）→ スキルシートと 面接
   await page.getByTestId("area-tab-ses").click();
-  await expect.poll(() => areaSpotIds(page)).toEqual(["skillsheet", "hajimete"]);
+  await expect
+    .poll(() => areaSpotIds(page))
+    .toEqual(["skillsheet", "hajimete", "shiyosho", "shokudo", "card", "kisha"]);
 
   // エリア5（受託 Aoba）→ 配属・メール・取り次ぎ・電話
   await page.getByTestId("area-tab-aoba").click();
@@ -204,13 +206,15 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e-screens/town3d-area4.png" });
 
-  // エリア6（作って とどける）→ レビュー・本番の エラー
+  // エリア6（作って とどける）→ レビュー・テスト・本番の エラー
   await page.getByTestId("area-tab-deliver").click();
-  await expect.poll(() => areaSpotIds(page)).toEqual(["review", "shogai"]);
+  await expect.poll(() => areaSpotIds(page)).toEqual(["review", "test", "shogai"]);
 
-  // 自社開発 IDO → IDO を 知る・現地調査（docs/design/19_案件の構成.md §23・§24）
+  // 自社開発 IDO → IDO を 知る・現地調査・物語と 売り方（docs/design/19_案件の構成.md §23〜§25）
   await page.getByTestId("area-tab-ido").click();
-  await expect.poll(() => areaSpotIds(page)).toEqual(["ido-shiru", "ido-chosa"]);
+  await expect
+    .poll(() => areaSpotIds(page))
+    .toEqual(["ido-shiru", "ido-chosa", "ido-kikaku", "ido-compe", "ido-release"]);
 
   // エリア7（町の 生活1。6けん）
   await page.getByTestId("area-tab-town1").click();
@@ -240,7 +244,7 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await page.screenshot({ path: "e2e-screens/town3d-area8.png" });
 
   // エリアの 札は 10。帯は 横に 動き、選んだ 札は 帯の 見える 所に 入る（崩れない）
-  await expect(page.locator('[data-testid^="area-tab-"]')).toHaveCount(11);
+  await expect(page.locator('[data-testid^="area-tab-"]')).toHaveCount(12);
   const nav = await page
     .locator("nav")
     .filter({ has: page.getByTestId("area-tab-join") })
@@ -252,6 +256,29 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
     expect(box!.x).toBeGreaterThanOrEqual(nav!.x - 1);
     expect(box!.x + box!.width).toBeLessThanOrEqual(Math.min(1280, nav!.x + nav!.width) + 1);
     expect(box!.height).toBeLessThan(70);
+  }
+
+  // 1280 の はばでは、どの エリアを 選んでも 11の 札が 全部 帯の 中に 入る（端で 切れない）
+  for (const picked of AREA_IDS) {
+    await page.getByTestId(`area-tab-${picked}`).click();
+    await expect(page.getByTestId(`area-tab-${picked}`)).toHaveAttribute("aria-pressed", "true");
+    // 札の はばが 変わる 動き（transition）が 終わるまで 待つ
+    await expect
+      .poll(() =>
+        page
+          .locator("nav")
+          .filter({ has: page.getByTestId("area-tab-join") })
+          .evaluate((el) => {
+            const bar = el.getBoundingClientRect();
+            return Array.from(el.querySelectorAll("button"))
+              .filter((b) => {
+                const r = b.getBoundingClientRect();
+                return r.left < bar.left - 1 || r.right > bar.right + 1;
+              })
+              .map((b) => b.dataset.testid);
+          }),
+      )
+      .toEqual([]);
   }
 
   // 4. 全ステージ一覧ドロワーからランチを押すとエリア1に戻ってランチカードが開く

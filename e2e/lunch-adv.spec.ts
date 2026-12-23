@@ -206,6 +206,7 @@ async function runLunchAdv(page: Page, route: Route) {
             await page.getByTestId("food-item-tsukimi-udon").click();
             await expect(page.getByTestId("food-mystery")).toBeVisible();
             await expect(page.getByTestId("food-easy")).toHaveCount(0);
+            if (route.surprise === "food-try") await askWaiter(page, S);
             await page.getByTestId("food-choose").click();
             expect((await play(page)).vars.soldout).toBe("tsukimi-udon");
           } else if (!surprised) {
@@ -370,3 +371,87 @@ async function runLunchAdv(page: Page, route: Route) {
   }
   throw new Error("時間切れ");
 }
+
+/** 分からない 料理を 店員さんに「これは 何ですか。」と 聞く → 説明の 文が 出る。 */
+async function askWaiter(page: Page, shot: string) {
+  await page.evaluate(() => {
+    (window as unknown as { __fakeLive: unknown }).__fakeLive = {
+      answers: ["これは何ですか"],
+      reply: "はい",
+    };
+  });
+  await page.screenshot({ path: `${shot}-ask-01.png` });
+  await page.getByTestId("food-ask").click();
+  await page.getByTestId("talk-start").click();
+  for (let i = 0; i < 30; i += 1) {
+    await page.waitForTimeout(500);
+    if (await page.getByTestId("talk-next").isVisible()) break;
+    const mic = page.getByTestId("talk-mic");
+    if (await micReady(mic)) {
+      await tapMic(mic);
+      await page.waitForTimeout(300);
+      await tapMic(mic);
+      await page.waitForTimeout(900);
+    }
+  }
+  await page.screenshot({ path: `${shot}-ask-02-talk.png` });
+  await page.getByTestId("talk-next").click();
+  await expect(page.getByTestId("food-told")).toBeVisible();
+  await expect(page.getByTestId("food-ask")).toHaveCount(0);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${shot}-ask-03-told.png` });
+}
+
+test("2回目の 上級: 売り切れない ときは そのまま 料理が 来る。聞いた 料理では おどろかない", async ({
+  page,
+}) => {
+  test.setTimeout(5 * 60 * 1000);
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "nexmax-it-quest:settings",
+      JSON.stringify({ state: { sound: false, furigana: true, quality: "low" }, version: 1 }),
+    );
+    const raw = localStorage.getItem("nexmax-it-quest:game");
+    const g = raw ? JSON.parse(raw) : { state: {}, version: 3 };
+    g.state.profile = { name: "ソク ピセット", nickname: "ソク", hasPhoto: false };
+    g.state.stages = { "lunch-adv": { section: null, done: [], cleared: true } };
+    localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
+  });
+  await page.goto("/stage/lunch-adv?fast=1&from=s02-order");
+  await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
+  const panels: string[] = [];
+  const end = Date.now() + 4 * 60_000;
+  while (Date.now() < end) {
+    const p = await play(page);
+    if (p.wordPreview || p.wordCheck) await quest(page, "closeWords");
+    else if (p.panel) {
+      panels.push(`${p.panel.id}:${p.panel.mode ?? ""}`);
+      if (p.panel.id === "food-menu") {
+        await page.getByTestId("food-item-uni-don").click();
+        await askWaiter(page, `${SHOTS}/lunchadv-2nd`);
+        await page.evaluate(() => {
+          Math.random = () => 0.9;
+        });
+        await page.getByTestId("food-choose").click();
+        expect((await play(page)).vars.soldout).toBe("");
+      } else if (p.panel.id === "food-serve") {
+        await page.getByTestId("food-open").click();
+        await expect(page.getByTestId("food-easy")).toBeVisible();
+        await expect(page.getByTestId("food-surprise")).toHaveCount(0);
+        break;
+      } else await quest(page, "closePanel");
+    } else if (p.tip) await page.getByTestId("tip-close").click();
+    else if (p.line || p.verdict) {
+      expect(p.line?.text ?? "").not.toContain("売り切れ");
+      await quest(page, "advance");
+    } else if (p.waitingFor) await quest(page, "emit", p.waitingFor);
+    await page.waitForTimeout(200);
+  }
+  expect(panels).toEqual([
+    "food-menu:advanced",
+    "talk:lunch-call",
+    "talk:lunch-adv-order",
+    "food-serve:",
+  ]);
+});

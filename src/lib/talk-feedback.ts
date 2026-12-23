@@ -90,6 +90,8 @@ export function lacksTalkDetail(
   return (
     onlyReply &&
     (id === "aoba-soudan" ||
+      // 「好きな 食べ物は 何ですか」に「はい」だけでは 答えに ならない（「はい・いいえ」で 答える 質問は 除く）
+      (/^lunch(?:-adv)?-eat$/.test(id) && /何|どこ/.test(question)) ||
       (id === "hendy" && index > 0) ||
       (id === "nomikai-adv-boss" && index !== 1))
   );
@@ -121,9 +123,17 @@ export function conflictsWithTask(id: string, index: number, text: string): bool
       )
     )
       return true;
+    // 「おくれる とき、連絡しない」「質問は しません」は 社長の 話と 反対
+    if (
+      /(?:連絡|れんらく|質問|しつもん|相談|そうだん)(?:は|を|も)?(?:しません|しない)(?:こと|事)?(?:です)?$|(?:聞か|きか)ない(?:こと|事)?(?:です)?$/.test(
+        s,
+      )
+    )
+      return true;
   }
   if (id === "sec-hokoku") {
-    if (index === 0) return !/(?:怪しい|あやしい|不審|ふしん|ふぃっしんぐ)/.test(s);
+    if (index === 0)
+      return !/(?:怪しい|あやしい|不審|ふしん|ふぃっしんぐ|変な|へんな|おかしい|おかしな)/.test(s);
     return /(?:押し|おし|くりっくし|たっぷし|開き|ひらき|開い|ひらい)(?:ました|てしまいました|た)$/.test(
       s,
     );
@@ -143,10 +153,19 @@ export function conflictsWithTask(id: string, index: number, text: string): bool
       /(?:押せ|おせ)(?:ます|ました|る)(?:と|よ|$)/.test(s) &&
       !/(?:押せ|おせ)(?:ない|ません)/.test(s)
     );
-  if (id === "chorei" && index === 0) return /(?:調べ|しらべ|見|み)(?:ません|ない)$/.test(s);
+  if (id === "konbini-register" && index === 2)
+    return /(?:現金|げんきん|かーど|かど)(?:は|が)(?:ありません|ないです|ない)$/.test(s);
+  // 「ボタンに まちがいは ありません」は、見つけた 報告と 反対
+  if (id === "ticket-betsu")
+    return /(?:まちがい|間違い|ばぐ|ちがう所|ちがうところ|変な所|変なところ|おかしい所|おかしいところ)(?:は|が|も)?(?:ありません|ないです|ない)/.test(
+      s,
+    );
+  if (id === "lunch-adv-nani") return /(?:何|なに|なん)(?:でも|も)/.test(s);
+  if (id === "chorei" && index === 0)
+    return /(?:お願い|おねがい)(?:は)?(?:しません|しない)/.test(s);
   if (id === "yamamoto-close") return /(?:連絡|れんらく)(?:は|を)?(?:しません|しない)/.test(s);
   if (id === "ses-risa-greet") return /^(?:はじめまして|初めまして)よろしく/.test(s);
-  if (id === "mensetsu-renshu" || id === "mensetsu-honban") {
+  if (id.startsWith("mensetsu-renshu") || id === "mensetsu-honban") {
     if (
       index === 0 &&
       /^(?:はじめまして|初めまして)?(?:です|と?申します|と?もうします)よろしく/.test(s)
@@ -155,7 +174,7 @@ export function conflictsWithTask(id: string, index: number, text: string): bool
     if (index <= 1 && /(?:勉強|べんきょう)(?:を|は)?(?:やめました|止めました)$/.test(s))
       return true;
   }
-  if (id === "mensetsu-shitsumon" || (id === "mensetsu-renshu" && index === 3)) {
+  if (id === "mensetsu-shitsumon" || id === "mensetsu-renshu-shitsumon") {
     return /^(?:ですか|ますか|でしょうか|教えてください|おしえてください|昼ごはんですか)$/.test(s);
   }
   if ((id === "jikan-kakunin" || id === "mensetsu-jikan") && index === 1) {
@@ -171,7 +190,7 @@ export function conflictsWithTask(id: string, index: number, text: string): bool
       s,
     );
   }
-  if ((id === "mensetsu-honban" || id === "mensetsu-renshu") && index === 2) {
+  if (id === "mensetsu-renshu-komatta" || (id === "mensetsu-honban" && index === 2)) {
     if (
       /(?:質問|しつもん|相談|そうだん)(?:は|を|も)?(?:しません|しない|せず)|(?:聞き|きき|調べ|しらべ)ません|(?:聞か|きか|調べ|しらべ)ない/.test(
         s,

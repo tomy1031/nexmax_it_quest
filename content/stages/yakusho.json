@@ -54,7 +54,7 @@
       "title": "案内板と 番号札",
       "scene": "kuyakusho",
       "spawn": "door",
-      "words": ["kuyakusho", "madoguchi", "bangofuda", "jusho"],
+      "words": ["kuyakusho", "madoguchi", "bangofuda", "jusho", "todokederu"],
       "beats": [
         {
           "t": "wear",

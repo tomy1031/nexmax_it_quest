@@ -137,7 +137,12 @@ test("会社の 電話で 伝言メモを 書く ステージを 最初から �
           await expect(page.getByTestId("certificate")).toBeVisible();
           await page.waitForTimeout(500);
           await page.screenshot({ path: `${SHOTS}/denwa-zz-certificate.png` });
-          expect(panels).toEqual(["talk:denwa-uketsuke", "dengon:aoba-yamamoto", "certificate:"]);
+          expect(panels).toEqual([
+            "talk:denwa-uketsuke",
+            "talk:denwa-fukusho",
+            "dengon:aoba-yamamoto",
+            "certificate:",
+          ]);
           expect(tips).toEqual(["uchi-san", "dengon-memo"]);
           expect(waits).toEqual([
             "click:door-a",
@@ -167,7 +172,7 @@ test("会社の 電話で 伝言メモを 書く ステージを 最初から �
             );
             const spoken = answers.filter((a) => a.kind === "speak");
             expect(spoken.length).toBeGreaterThanOrEqual(2);
-            expect(spoken.every((a) => a.item_id.startsWith("talk:denwa-uketsuke:"))).toBe(true);
+            expect(spoken.every((a) => a.item_id.startsWith("talk:denwa-"))).toBe(true);
             const keys = answers.map((a) => `${a.section_id}/${a.item_id}/${a.try}`);
             expect(new Set(keys).size).toBe(keys.length);
           }
@@ -178,12 +183,15 @@ test("会社の 電話で 伝言メモを 書く ステージを 最初から �
           break;
         case "talk": {
           // 声で 電話に 出る（作り物の 声の 認識。1回目は 足りない → 2回目で 合格）
-          await page.evaluate(() => {
-            (window as unknown as { __fakeLive: unknown }).__fakeLive = {
-              answers: ["もしもし", "お電話ありがとうございます。ネクストメイクでございます。"],
-              reply: "Aobaの山本です。",
-            };
-          });
+          const fukusho = p.panel.mode === "denwa-fukusho";
+          await page.evaluate((f) => {
+            (window as unknown as { __fakeLive: unknown }).__fakeLive = f
+              ? { answers: ["はい", "番号は 06-1357-2468ですね。"], reply: "はい、そうです。" }
+              : {
+                  answers: ["もしもし", "お電話ありがとうございます。ネクストメイクでございます。"],
+                  reply: "Aobaの山本です。",
+                };
+          }, fukusho);
           await page.getByTestId("talk-start").click();
           for (let i = 0; i < 40; i += 1) {
             await page.waitForTimeout(500);

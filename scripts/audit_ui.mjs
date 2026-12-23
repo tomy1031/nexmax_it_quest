@@ -63,6 +63,18 @@ async function capture(page, name) {
   return out;
 }
 
+/** 「この 場面の ことば」: 全部の ことばに 印を 付けて「はじめる」を 押す（付けないと 押せない。2026-12-21 の 決定）。 */
+async function passWords(page) {
+  const cards = page.locator('[data-testid^="word-preview-card-"]');
+  for (let i = 0; i < (await cards.count()); i += 1) {
+    if ((await cards.nth(i).getAttribute("data-know")) !== "unset") continue;
+    await cards.nth(i).click();
+    await page.click('[data-testid="word-card-know"]');
+    await page.waitForSelector('[data-testid="word-card"]', { state: "detached" });
+  }
+  await page.click('[data-testid="word-preview-go"]');
+}
+
 async function seedStorage(page, { ready = true, withWords = true } = {}) {
   await page.evaluate(
     ({ ready: isReady, withWords: seedWords }) => {
@@ -715,14 +727,32 @@ async function main() {
       [7, "town1"],
       [8, "town2"],
       [9, "town3"],
-      [10, "tickets"],
-      [11, "ido"],
+      [2, "tickets"],
+      [10, "ido"],
     ]) {
       const btn = page.getByTestId(`area-tab-${id}`);
       if (!(await btn.isVisible().catch(() => false))) continue;
       await btn.click();
       await page.waitForTimeout(450);
       await checkScreen(`05e_stages_area${n}`);
+    }
+    // 自社開発の「物語と 売り方」の カードと、チームの 企画シートの 札（docs/design/19_案件の構成.md §25-5）
+    const kikakuTab = page.getByTestId("stage-tab-ido-kikaku");
+    if (await kikakuTab.isVisible().catch(() => false)) {
+      await kikakuTab.click();
+      await page.waitForTimeout(450);
+      await checkScreen("05f_stages_ido_kikaku");
+    }
+    // 「社内コンペ」の カードと チームの 発表の 札（§26-5）・「リリースの あと」の カード（§27）
+    for (const [id, name] of [
+      ["ido-compe", "05g_stages_ido_compe"],
+      ["ido-release", "05h_stages_ido_release"],
+    ]) {
+      const tab = page.getByTestId(`stage-tab-${id}`);
+      if (!(await tab.isVisible().catch(() => false))) continue;
+      await tab.click();
+      await page.waitForTimeout(450);
+      await checkScreen(name);
     }
 
     // 20. 資料の 画面（共有フォルダの 仕様書。長い 目次と 短い 本文。docs/design/13_はじめての日.md §7）
@@ -740,7 +770,92 @@ async function main() {
     await page.waitForTimeout(300);
     await checkScreen("20b_shiryo_read");
 
-    // 21. ステージの 上の 段（読み上げ・日報・メニューと、メモ・やること）。画面の はばを かえて 見る
+    // 21. 仕様書の とおりに 作る（レシートを 数える・ブロックで 組み立てる。docs/design/19_案件の構成.md §9・§10）
+    await page.goto(`${baseUrl}/stage/shiyosho?fast=1&from=s03-tsukuru`, {
+      waitUntil: "load",
+    });
+    await page.waitForFunction(() => Boolean(window.__quest));
+    // 場面の 始まり（服・席）が 終わってから 開く
+    await page.waitForFunction(() => {
+      const p = window.__quest.play();
+      return p.line !== null || p.wordPreview !== null;
+    });
+    if (await page.evaluate(() => window.__quest.play().wordPreview !== null)) {
+      await passWords(page);
+      await page.waitForFunction(() => window.__quest.play().line !== null);
+    }
+    await page.waitForTimeout(800);
+    await page.evaluate(() => window.__quest.openPanel("shiryo", "pick,find:3-2,count:3-2"));
+    await page.waitForSelector('[data-testid="shiryo"][data-step="pick"]');
+    await page.click('[data-testid="shiryo-file-v1-3"]');
+    await page.waitForSelector('[data-testid="shiryo"][data-step="find"]');
+    await page.click('[data-testid="shiryo-toc-3-2"]');
+    await page.waitForSelector('[data-testid="shiryo"][data-step="count"]');
+    await page.waitForTimeout(300);
+    await checkScreen("21_shiryo_count");
+    await page.evaluate(() => window.__quest.openPanel("kumitate", "build"));
+    await page.waitForSelector('[data-testid="kumitate"][data-mode="build"]');
+    for (const id of ["waru", "kakeru", "suteru"])
+      await page.click(`[data-testid="kumitate-block-${id}"]`);
+    await page.click('[data-testid="kumitate-spec-toggle"]');
+    await page.click('[data-testid="kumitate-run"]');
+    await page.waitForSelector('[data-testid="kumitate-verdict"]');
+    await checkScreen("21b_kumitate_red");
+    await page.evaluate(() => window.__quest.openPanel("kumitate", "kizuku"));
+    await page.waitForSelector('[data-testid="kumitate"][data-mode="kizuku"]');
+    await page.click('[data-testid="kumitate-run"]');
+    await page.waitForSelector('[data-testid="kumitate-unknown"]');
+    await checkScreen("21c_kumitate_kizuku");
+
+    // 22. カードが ない！（奥田さんに 報告・NMチャットで 連絡・報告書。docs/design/19_案件の構成.md §13）
+    await page.goto(`${baseUrl}/stage/card?fast=1&from=s04-renraku`, { waitUntil: "load" });
+    await page.waitForFunction(() => Boolean(window.__quest));
+    await page.waitForFunction(() => {
+      const p = window.__quest.play();
+      return p.line !== null || p.wordPreview !== null;
+    });
+    if (await page.evaluate(() => window.__quest.play().wordPreview !== null)) {
+      await passWords(page);
+      await page.waitForFunction(() => window.__quest.play().line !== null);
+    }
+    await page.waitForTimeout(800);
+    await page.evaluate(() => window.__quest.openPanel("tsutaeru", "card"));
+    await page.waitForSelector('[data-testid="tsutaeru-pick"]');
+    await page.click('[data-testid="tsutaeru-way-write"]');
+    await page.waitForSelector('[data-testid="tsutaeru"][data-way="write"]');
+    await page.waitForTimeout(300);
+    await checkScreen("22_card_tell");
+    await page.evaluate(() => window.__quest.openPanel("nmchat", "post:card"));
+    await page.waitForSelector('[data-testid="renraku-post"]');
+    await page.waitForTimeout(300);
+    await checkScreen("22b_card_post");
+    await page.evaluate(() => window.__quest.openPanel("form", "card-report"));
+    await page.waitForSelector('[data-testid="yform"][data-mode="card-report"]');
+    await page.waitForTimeout(300);
+    await checkScreen("22c_card_report");
+
+    // 23. 帰社日（スキルシートに 増えた 行・ふりかえり。docs/design/19_案件の構成.md §14）
+    await page.goto(`${baseUrl}/stage/kisha?fast=1&from=s03-sheet`, { waitUntil: "load" });
+    await page.waitForFunction(() => Boolean(window.__quest));
+    await page.waitForFunction(() => {
+      const p = window.__quest.play();
+      return p.line !== null || p.wordPreview !== null;
+    });
+    if (await page.evaluate(() => window.__quest.play().wordPreview !== null)) {
+      await passWords(page);
+      await page.waitForFunction(() => window.__quest.play().line !== null);
+    }
+    await page.waitForTimeout(800);
+    await page.evaluate(() => window.__quest.openPanel("skillsheet", "genba:neon-point"));
+    await page.waitForSelector('[data-testid="sheet-genba-paper"]');
+    await page.waitForTimeout(300);
+    await checkScreen("23_kisha_sheet");
+    await page.evaluate(() => window.__quest.openPanel("furikaeri", "ses"));
+    await page.waitForSelector('[data-testid="furikaeri"][data-step="sort"]');
+    await page.waitForTimeout(300);
+    await checkScreen("23b_kisha_furikaeri");
+
+    // 31. ステージの 上の 段（読み上げ・日報・メニューと、メモ・やること）。画面の はばを かえて 見る
     await page.goto(`${baseUrl}/stage/stage1?fast=1&from=s13-awaza`, {
       waitUntil: "domcontentloaded",
     });
@@ -781,23 +896,23 @@ async function main() {
       [390, 844],
     ]) {
       await page.setViewportSize({ width: w, height: h });
-      await checkMemo(`21_hud_memo_${w}`);
+      await checkMemo(`31_hud_memo_${w}`);
     }
     // 文字を いちばん 大きく した とき（設定の 文字の 大きさ 1.3）。信頼の コップも 出した 形は e2e/hud-layout.spec.ts で 見る
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.evaluate(() => {
       document.documentElement.style.fontSize = `${16 * 1.3}px`;
     });
-    await checkMemo("21b_hud_memo_large");
+    await checkMemo("31b_hud_memo_large");
     await page.evaluate(() => {
       document.documentElement.style.fontSize = "16px";
     });
 
-    // 22. 3D の 物を 読んで 答える 選択肢（電光掲示板・ビルの 案内板）。箱が 画面の 下の 半分に あるか
+    // 32. 3D の 物を 読んで 答える 選択肢（電光掲示板・ビルの 案内板）。箱が 画面の 下の 半分に あるか
     for (const [name, url, w, h] of [
-      ["22_choice_board", "/stage/ame?fast=1&from=a03-delay", 1280, 720],
-      ["22b_choice_sign", "/stage/byoin?fast=1&from=s02-kanban", 1280, 720],
-      ["22c_choice_phone", "/stage/ame?fast=1&from=a03-delay", 390, 844],
+      ["32_choice_board", "/stage/ame?fast=1&from=a03-delay", 1280, 720],
+      ["32b_choice_sign", "/stage/byoin?fast=1&from=s02-kanban", 1280, 720],
+      ["32c_choice_phone", "/stage/ame?fast=1&from=a03-delay", 390, 844],
     ]) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto(`${baseUrl}${url}`, { waitUntil: "domcontentloaded" });
@@ -830,10 +945,15 @@ async function main() {
     }
     await page.setViewportSize({ width: 1280, height: 720 });
 
-    // 23. ステージの 大きい パネル（上の 段の ボタンと 重ならない）
+    // 33. ステージの 大きい パネル（上の 段の ボタンと 重ならない）
     for (const [name, url, id, mode] of [
-      ["23_panel_mail", "/stage/mail?fast=1", "mail", "kouho"],
-      ["23b_panel_nmchat", "/stage/stage1?fast=1&from=s02-nmchat", "nmchat", undefined],
+      ["33_panel_mail", "/stage/mail?fast=1", "mail", "kouho"],
+      ["33b_panel_nmchat", "/stage/stage1?fast=1&from=s02-nmchat", "nmchat", undefined],
+      ["33c_panel_test", "/stage/test?fast=1", "incident", "aoba-reserve:yaru"],
+      ["33d_panel_test_koumoku", "/stage/test?fast=1", "incident", "aoba-reserve:koumoku"],
+      ["33e_panel_kikaku", "/stage/ido-kikaku?fast=1", "ido-plan", "story"],
+      ["33f_panel_kikaku_price", "/stage/ido-kikaku?fast=1", "ido-plan", "price"],
+      ["33g_panel_youken", "/stage/youken?fast=1", "youken", "mail"],
     ]) {
       await page.goto(`${baseUrl}${url}`, { waitUntil: "domcontentloaded" });
       await page.waitForFunction(() => Boolean(window.__quest?.play().scene), null, {
@@ -938,6 +1058,77 @@ async function main() {
     await page.goto(`${baseUrl}/happyo`, { waitUntil: "load" });
     await page.waitForSelector('[data-testid="happyo-card"]');
     await checkScreen("19m_happyo_card");
+    // 20. チームの 企画シート（プノンペン。物語・値段の タブ。docs/design/19_案件の構成.md §25）
+    await page.goto(`${baseUrl}/ido-team`, { waitUntil: "load" });
+    await page.waitForSelector('[data-testid="ido-team"]');
+    await page.fill('[data-testid="plan-add-input"]', "中央市場");
+    await page.click('[data-testid="plan-add"]');
+    await page.fill(
+      '[data-testid="plan-line-0"]',
+      "毎朝、たくさんの 人が 市場で 買い物を します。",
+    );
+    await page.click('[data-testid="plan-check"]');
+    await page.waitForSelector('[data-testid="plan-story-ok"]');
+    await checkScreen("20_ido_team_story");
+    await page.click('[data-testid="plan-tab-price"]');
+    await page.click('[data-testid="plan-price-1000"]');
+    await checkScreen("20b_ido_team_price");
+    await page.click('[data-testid="plan-tab-shop"]');
+    await checkScreen("20c_ido_team_shop");
+    // 20d〜20g. チームの 発表の 画面（準備・物語の スライド・言う 文・質問の 時間。§26-5）
+    await page.goto(`${baseUrl}/ido-happyo`, { waitUntil: "load" });
+    await page.waitForSelector('[data-testid="team-happyo-start"]');
+    await page.fill('[data-testid="team-happyo-who"]', "日本人の 観光客に 来て ほしいです。");
+    await checkScreen("20d_ido_happyo_start");
+    await page.click('[data-testid="team-happyo-start"]');
+    await page.waitForSelector('[data-testid="team-slides"]');
+    for (let i = 0; i < 20; i += 1) {
+      const at = await page.getAttribute('[data-testid="team-slides"]', "data-slide");
+      if (at?.startsWith("spot:")) {
+        await page.click('[data-testid="team-text-toggle"]');
+        await checkScreen("20e_ido_happyo_story");
+      }
+      if (await page.isDisabled('[data-testid="team-slide-next"]')) break;
+      await page.click('[data-testid="team-slide-next"]');
+    }
+    await page.waitForSelector('[data-testid="team-questions"]');
+    await checkScreen("20f_ido_happyo_questions");
+    // 20g〜20k. 社内コンペの 発表の 紙（§26）と、リリースの あとの 数・直す 所（§27）
+    const openStagePanel = async (stage, panel, mode, testid) => {
+      await page.goto(`${baseUrl}/stage/${stage}?fast=1`, { waitUntil: "load" });
+      await page.waitForFunction(() => Boolean(window.__quest));
+      await page.waitForFunction(() => {
+        const p = window.__quest.play();
+        return p.line !== null || p.wordPreview !== null;
+      });
+      if (await page.evaluate(() => window.__quest.play().wordPreview !== null)) {
+        await passWords(page);
+        await page.waitForFunction(() => window.__quest.play().line !== null);
+      }
+      await page.waitForTimeout(800);
+      await page.evaluate(([p, m]) => window.__quest.openPanel(p, m), [panel, mode]);
+      await page.waitForSelector(`[data-testid="${testid}"]`);
+      await page.waitForTimeout(300);
+    };
+    await openStagePanel("ido-compe", "listening-lines", "shacho-compe", "lines-intro");
+    await checkScreen("20l_compe_kiku_intro");
+    await page.click('[data-testid="lines-start"]');
+    await page.waitForSelector('[data-testid="lines-stage-hear"]');
+    await checkScreen("20m_compe_kiku_hear");
+    await openStagePanel("ido-compe", "ido-happyo", "junbi", "compe-junbi");
+    await checkScreen("20g_compe_junbi");
+    await openStagePanel("ido-release", "ido-release", "kazu", "release-kazu");
+    await page.click('[data-testid="release-view-kuni"]');
+    await checkScreen("20h_release_kazu");
+    await page.evaluate(() => window.__quest.openPanel("ido-release", "naosu"));
+    await page.waitForSelector('[data-testid="release-naosu"]');
+    await checkScreen("20i_release_naosu");
+    await page.click('[data-testid="release-fix-eigo"]');
+    await page.fill('[data-testid="release-why-input"]', "日本語が 分からないからです。");
+    await checkScreen("20j_release_why");
+    await page.click('[data-testid="release-why-check"]');
+    await page.waitForSelector('[data-testid="release-effect"]');
+    await checkScreen("20k_release_after");
 
     // 07. ステージ1 → この場面のことば（予告）＆ ことばカード（★付き含む）
     await page.goto(`${baseUrl}/stage/stage1?fast=1&from=s13-awaza`, {

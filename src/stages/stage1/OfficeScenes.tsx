@@ -686,7 +686,7 @@ export function OfficeHallScene() {
   // 前の かべの 時計は、前の 日の 夜に 家を 出る 時間を 決めた ときだけ、着いた 時間を 出す（入社式の 会場の 場面の 間）
   const leaveAt = useGame((s) => s.leaveAt);
   const arrive = usePlay((s) => s.vars.arrive);
-  const showClock = Boolean(leaveAt && arrive) && sectionId === "s15-hall";
+  const showClock = Boolean(leaveAt && arrive) && sectionId.startsWith("s15-");
   const low = useSettings((s) => s.quality) === "low";
 
   const geo = useMemo(

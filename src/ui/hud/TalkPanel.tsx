@@ -22,10 +22,17 @@ import {
   TALK_STUCK_AFTER,
 } from "@/lib/talk-feedback";
 import { looksJapanese, repeatOk, writtenGroups, writtenOk } from "@/lib/voice-check";
+import { sesReplyCue, talkReply } from "@/lib/ses-replies";
 import { judgeWorkplaceReply, politePracticeModel } from "@/lib/workplace-replies";
 import { pickTalk, talkQuestionPicker } from "@/lib/talk-pick";
 import { followPrompt, matchFollow, rankFollows } from "@/lib/talk-deep";
-import { firstKeiken, keikenTexts, sheetForReading, useSkillSheet } from "@/lib/skillsheet";
+import {
+  firstKeiken,
+  genbaLines,
+  keikenTexts,
+  sheetForReading,
+  useSkillSheet,
+} from "@/lib/skillsheet";
 import { usePlay } from "@/stages/play-store";
 import { SkillSheetPaper } from "@/ui/hud/SkillSheetPanel";
 import { speakText } from "@/lib/speak-text";
@@ -67,7 +74,19 @@ type ErrKey = "noKey" | "noMic" | "key" | "model" | "network" | "closed";
  * （typed。選択式に しない。見かたは 声と 同じ）。同じ 所で 3回 うまく いかなかった ときは、お手本を 見せて
  * 「書いて 答える」か「つぎへ」を 出す（行き止まりを 作らない。docs/design/12_1日目の流れ.md §7-3）。
  */
-export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => void }) {
+export function TalkPanel({
+  talkId,
+  onDone,
+  judge: judgeStep,
+  onStep,
+}: {
+  talkId: string;
+  onDone: () => void;
+  /** 学生の 企画シートで 答えが 変わる 会話（社内コンペの 発表）の 見かた。undefined なら 台本の check で 見る。 */
+  judge?: (index: number, text: string) => boolean | undefined;
+  /** 今の 所が 変わった（3D の スライドを 送る）。 */
+  onStep?: (index: number) => void;
+}) {
   // 先輩の 質問が 毎回 変わる 会話は、開いた ときに 1つ 選ぶ（開いて いる 間は 変えない）
   const talk = useMemo(() => {
     const found = TALKS.find((x) => x.id === talkId);
@@ -90,6 +109,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   const [err, setErr] = useState<ErrKey | null>(null);
   const [phase, setPhase] = useState<Phase>("listen");
   const [stepIndex, setStepIndex] = useState(0);
+  useEffect(() => onStep?.(stepIndex), [stepIndex, onStep]);
   const [heard, setHeard] = useState("");
   /** 相手の ことば（新しい ものが 下。画面には 2つまで 出す）。 */
   const [partnerLines, setPartnerLines] = useState<string[]>([]);
@@ -118,6 +138,10 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   /** 今の 所で うまく いかなかった 回数（次の 所へ 進むと 0 に もどる）。 */
   const [fails, setFails] = useState(0);
   const [recognitionFails, setRecognitionFails] = useState(0);
+  /** あと 1つだけ 足りない ときの 文（talk.cues。無ければ いつもの retry）。 */
+  const [cue, setCue] = useState<string | null>(null);
+  /** さいごに 合格した 答え（学生の 質問への 答え talk.replies を 選ぶ）。 */
+  const passedRef = useRef("");
 
   const conn = useRef<LiveConn | null>(null);
   const heardRef = useRef("");
@@ -163,6 +187,8 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   /** 台本の 文を 相手に そのまま 言ってもらう（質問・しめくくり）。 */
   const partnerSays = useCallback((text: string, english: string) => {
     const line = fill(text, varsRef.current);
+    // しめくくりは 台本の 次の セリフと 同じ ことが ある（同じ 文を 2回 見せない。say の skipIfSpoken）
+    if (closingRef.current) usePlay.setState((s) => ({ vars: { ...s.vars, spokenClosing: line } }));
     freeReply.current = false;
     setPartnerLines((ls) => [...ls, line].slice(-2));
     // 書いて 答える 形: 相手の 声は 待たない（文は 画面に 出る。「聞く」ボタンで 聞ける）
@@ -251,13 +277,11 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
       setHeard("");
       heardRef.current = "";
       if (i >= talk.steps.length) {
-        if (talk.closing) {
+        const last = talkReply(talk, passedRef.current);
+        if (last) {
           closingRef.current = true;
           setClosing(true);
-          partnerSays(
-            talk.closing,
-            "Now say exactly this sentence to the new employee, then stop:",
-          );
+          partnerSays(last, "Now say exactly this sentence to the new employee, then stop:");
         } else {
           setStatus("done");
         }
@@ -333,7 +357,20 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
     const index = deepRef.current ? deepRoundRef.current : stepRef.current;
     const exactVerdict = deepRef.current
       ? undefined
-      : judgeWorkplaceReply(talk.id, index, said, varsRef.current.name);
+      : (judgeStep?.(index, said) ??
+        judgeWorkplaceReply(
+          talk.id,
+          index,
+          said,
+          varsRef.current.name,
+          false,
+          varsRef.current.nickname,
+        ));
+    setCue(
+      deepRef.current
+        ? null
+        : sesReplyCue(talk, index, said, [varsRef.current.name, varsRef.current.nickname]),
+    );
     if (
       lacksTalkDetail(talk.id, index, said, deepRef.current, question) ||
       (!deepRef.current && exactVerdict !== true && conflictsWithTask(talk.id, index, said))
@@ -380,6 +417,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
       setPracticeModel(politePracticeModel(talk, stepRef.current, said, varsRef.current.name));
       setResult("ok");
       playSfx("ok");
+      passedRef.current = said;
       goStep(stepRef.current + 1);
     };
     if (step.kind === "repeat") {
@@ -428,7 +466,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
         "The answer was not clear. Kindly ask the same question again, slowly:",
       );
     }
-  }, [talk, goStep, goDeep, partnerSays]);
+  }, [talk, goStep, goDeep, partnerSays, judgeStep]);
 
   /** 見本なしの 会話が できない（つながらない・切れた）→ 今までの 見本の ある 形に もどる。 */
   const fallBack = useCallback(() => {
@@ -672,7 +710,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
   const step: TalkStep | undefined = talk.steps[stepIndex];
   const own = writtenLine(step);
   const face =
-    talk.partner === "hendy" || talk.partner === "yamamoto"
+    talk.partner === "hendy" || talk.partner === "yamamoto" || talk.partner === "matsui"
       ? `${BASE}img/people/${talk.partner}.webp`
       : null;
   const errKey: UiKey | null = err ? (`talk.err.${err}` as UiKey) : null;
@@ -699,7 +737,7 @@ export function TalkPanel({ talkId, onDone }: { talkId: string; onDone: () => vo
       ? (own ?? fill(step.say, vars))
       : fill(hintText, vars);
   const showPattern = Boolean(talk.asking) && isTalkPattern(modelText);
-  const retryCue = talkRetryCue(fill(retryText ?? "", vars), modelText, typed);
+  const retryCue = talkRetryCue(fill(cue ?? retryText ?? "", vars), modelText, typed);
   // 質問する 練習（irai）は、聞き方の 型を はじめから 見せる
   const asking = Boolean(talk.asking);
 
@@ -1255,6 +1293,7 @@ function TalkSheet() {
         face
         compact
         keikenLines={keikenTexts(sheet)}
+        genba={genbaLines(sheet)}
       />
     </div>
   );

@@ -46,7 +46,7 @@
       "title": "帰り方を 考える",
       "scene": "awaza-night",
       "spawn": "stairs",
-      "words": ["shuden", "ikisaki", "denkokeijiban"],
+      "words": ["shuden", "ikisaki", "denkokeijiban", "noriokureru"],
       "beats": [
         {
           "t": "wear",
@@ -71,7 +71,7 @@
         {
           "t": "todo-add",
           "id": "renraku-home",
-          "text": "家に 着いたら、ヘンディさんに 連絡する"
+          "text": "天王寺駅に 着いたら、ヘンディさんに 連絡する"
         },
         {
           "t": "say",
@@ -159,10 +159,53 @@
           "pose": "guide"
         },
         {
-          "t": "say",
-          "who": "nexmax",
-          "text": "時刻は、この アプリの 中の 時刻です。",
-          "pose": "guide"
+          "t": "choice",
+          "prompt": "本町へ 行く 次の 電車は、何時ですか？",
+          "options": [
+            {
+              "text": "23:44",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。23:44は、コスモスクエア 行きです。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "本町・長田 方面の 1番線を 見ましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "23:55",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。23:55は、その 次の 電車です。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "いちばん 上の 時刻を 見ましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "23:43",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。1番線の 長田 行きは、23:43です。"
+                }
+              ]
+            }
+          ]
         },
         {
           "t": "say",
@@ -571,7 +614,7 @@
                 {
                   "t": "say",
                   "who": "nexmax",
-                  "text": "「最終」は、いちばん 最後と いう 意味です。",
+                  "text": "さっきの「終電」を 思い出しましょう。",
                   "pose": "guide"
                 }
               ]
@@ -587,7 +630,7 @@
                 {
                   "t": "say",
                   "who": "nexmax",
-                  "text": "「最終」は、いちばん 最後と いう 意味です。",
+                  "text": "さっきの「終電」を 思い出しましょう。",
                   "pose": "guide"
                 }
               ]
@@ -632,6 +675,20 @@
         },
         {
           "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "k05b-board",
+      "chapter": 2,
+      "title": "最終の 電車に 乗る",
+      "scene": "hommachi-midosuji-last",
+      "spawn": "stairs",
+      "words": ["shuden", "ikisaki"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
         },
         {
           "t": "sfx",
@@ -696,7 +753,7 @@
               },
               {
                 "t": "jump",
-                "to": "k05-midosuji"
+                "to": "k05b-board"
               }
             ]
           }

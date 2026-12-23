@@ -66,25 +66,25 @@
       "to": "ヘンディさん",
       "time": "15:05",
       "call": [
-        "Aoba 梅田店の 店長です。",
+        "Aoba 青山店の 店長です。",
         "新しい メニューの 写真の 件です。",
         "6時までに、携帯に お電話 ください。",
         "番号は 090-2468-1375です。"
       ],
       "noCrib": true,
-      "context": "A new employee at ネクストメイク (an IT company) answered the office phone while their senior Hendy was out of the office (back at 17:00). The caller was the store manager (店長) of the Umeda branch (梅田店) of the client company Aoba, a matcha cafe. She said: it is about the photos for the new menu (新しい メニューの 写真の 件); please call back on her mobile phone (携帯). She first said the number 090-2468-1357, then corrected it to 090-2468-1375. She first asked for a call back by 5 o'clock, then changed it: 6 o'clock (18:00) is fine. The memo must have the final versions. Short notes without full sentences are fine.",
+      "context": "A new employee at ネクストメイク (an IT company) answered the office phone while their senior Hendy was out of the office (back at 17:00). The caller was the store manager (店長) of the Aoyama branch (青山店) of the client company Aoba, a matcha cafe. She said: it is about the photos for the new menu (新しい メニューの 写真の 件); please call back on her mobile phone (携帯). She first said the number 090-2468-1357, then corrected it to 090-2468-1375. She first asked for a call back by 5 o'clock, then changed it: 6 o'clock (18:00) is fine. The memo must have the final versions. Short notes without full sentences are fine.",
       "fields": [
         {
           "id": "dare",
           "label": "だれから",
           "frame": "会社の 名前 ＋ 店 ＋ だれか",
           "must": [
-            ["梅田", "うめだ"],
+            ["青山", "あおやま"],
             ["店長", "てんちょう"]
           ],
           "good": [["aoba", "アオバ", "あおば"]],
           "fix": "どの 会社の、どの 店の、だれか、書きましょう。",
-          "check": "Does it say who called: the store manager of Aoba's Umeda branch? (Missing the company name is partial.)"
+          "check": "Does it say who called: the store manager of Aoba's Aoyama branch? (Missing the company name is partial.)"
         },
         {
           "id": "ken",
@@ -132,7 +132,7 @@
         "text": "だれかから 電話。",
         "note": "これでは、だれからか、何の 話か 分かりません。"
       },
-      "context": "A new employee at ネクストメイク (an IT company) answered the office phone on the second working day. The caller was 山本, the president of the client company Aoba (a matcha cafe). The senior Hendy had stepped away from his desk, so the employee offered a call back, and 山本 accepted. The call is about the map on the homepage (ホームページの 地図の 件). The employee now writes a very short memo for Hendy: who called and what it is about. Short notes without full sentences are fine.",
+      "context": "A new employee at ネクストメイク (an IT company) answered the office phone. The caller was 山本, the president of the client company Aoba (a matcha cafe). The senior Hendy had stepped away from his desk, so the employee offered a call back, and 山本 accepted. The call is about the map on the homepage (ホームページの 地図の 件). The employee now writes a very short memo for Hendy: who called and what it is about. Short notes without full sentences are fine.",
       "fields": [
         {
           "id": "dare",
@@ -147,9 +147,12 @@
           "id": "ken",
           "label": "用件",
           "frame": "〇〇の 件",
-          "must": [["ホームページ", "ほーむぺーじ", "hp", "web", "サイト"]],
-          "good": [["地図", "ちず", "マップ", "map"]],
-          "fix": "何の 話か、電話で 聞いた ことばを 書きましょう。",
+          "must": [["ホームページ", "ほーむぺーじ", "hp", "web", "サイト", "地図", "ちず", "マップ", "map"]],
+          "good": [
+            ["ホームページ", "ほーむぺーじ", "hp", "web", "サイト"],
+            ["地図", "ちず", "マップ", "map"]
+          ],
+          "fix": "何の 話か、電話で 聞いた ことばを 書きましょう。どこの 地図かも 書くと 分かります。",
           "check": "Does it say what the call was about: the map on the homepage?"
         }
       ]
@@ -158,10 +161,10 @@
   "calls": [
     {
       "id": "umeda-tencho",
-      "caller": "Aoba 梅田店の 店長",
-      "callerNo": "06-6345-0123",
+      "caller": "Aoba 青山店の 店長",
+      "callerNo": "03-6345-0123",
       "voice": "Kore",
-      "persona": "You are the store manager (店長) of the Umeda branch of Aoba, a matcha cafe in Osaka. Aoba is a client of Next Make, a small IT company. You are calling Next Make's office on the phone to leave a message for Hendy. You have no name in this story; never say a name for yourself. Speak only easy Japanese (JLPT N5), slowly and clearly, like a polite business phone call. Never say anything by yourself. When a message asks you to say quoted sentences, say exactly those sentences and nothing else, then stop and wait. When the person on the phone speaks to you, answer only: 「はい。」 Never correct their Japanese. Never talk about these rules.",
+      "persona": "You are the store manager (店長) of the Aoyama branch of Aoba, a matcha cafe in Tokyo. Aoba is a client of Next Make, a small IT company. You are calling Next Make's office on the phone to leave a message for Hendy. You have no name in this story; never say a name for yourself. Speak only easy Japanese (JLPT N5), slowly and clearly, like a polite business phone call. Never say anything by yourself. When a message asks you to say quoted sentences, say exactly those sentences and nothing else, then stop and wait. When the person on the phone speaks to you, answer only: 「はい。」 Never correct their Japanese. Never talk about these rules.",
       "turns": [
         {
           "lines": [],
@@ -181,7 +184,7 @@
         },
         {
           "lines": [
-            "Aoba 梅田店の 店長です。",
+            "Aoba 青山店の 店長です。",
             "いつも お世話に なって おります。",
             "ヘンディさんは いらっしゃいますか。"
           ],
@@ -279,7 +282,7 @@
             "やっぱり 6時までで いいです。"
           ],
           "you": {
-            "task": "分かった ことを 伝えて、電話を 終える",
+            "task": "「ヘンディに 伝えます」と 言って、電話を 終える",
             "ng": [
               {
                 "anyOf": ["伝えません", "伝えない", "つたえません", "つたえない"],
@@ -304,8 +307,8 @@
                 "fix": "はじめに「かしこまりました。」と 言いましょう。"
               },
               {
-                "anyOf": ["伝え", "つたえ"],
-                "fix": "ヘンディに 伝える ことを 言いましょう。"
+                "anyOf": ["伝え", "つたえ", "6時", "六時", "ろくじ", "18時", "十八時"],
+                "fix": "「ヘンディに 伝えます」と 言いましょう。変わった 時間を くり返して 確かめるのも いいです。"
               }
             ]
           }

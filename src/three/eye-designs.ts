@@ -17,8 +17,9 @@ export interface EyeDesign {
   label: UiKey;
   group: EyeGroup | null;
 }
-export type EyeGroup = "cute" | "kira" | "cool" | "mood";
+export type EyeGroup = "soft" | "cute" | "kira" | "cool" | "mood";
 export const EYE_GROUPS: readonly { id: EyeGroup; label: UiKey }[] = [
+  { id: "soft", label: "avatar.eyeGroup.soft" },
   { id: "cute", label: "avatar.eyeGroup.cute" },
   { id: "kira", label: "avatar.eyeGroup.kira" },
   { id: "cool", label: "avatar.eyeGroup.cool" },
@@ -34,6 +35,15 @@ const d = (
 ): EyeDesign => ({ id, eyes, motif, label, group });
 
 export const EYE_DESIGNS: readonly EyeDesign[] = [
+  // 同じ 絵柄で そろえた 8種類（2026-12-22 の 新しい 絵）
+  d("soft", "softRound", "avatar.eyes.softRound"),
+  d("soft", "softSparkle", "avatar.eyes.softSparkle"),
+  d("soft", "softDroopy", "avatar.eyes.softDroopy"),
+  d("soft", "softAlmond", "avatar.eyes.softAlmond"),
+  d("soft", "softCat", "avatar.eyes.softCat"),
+  d("soft", "softCool", "avatar.eyes.softCool"),
+  d("soft", "softSmall", "avatar.eyes.softSmall"),
+  d("soft", "softShine", "avatar.eyes.softShine"),
   d("cute", "round", "avatar.eyes.round"),
   d("cute", "bright", "avatar.eyes.bright"),
   d("cute", "droopy", "avatar.eyes.droopy"),

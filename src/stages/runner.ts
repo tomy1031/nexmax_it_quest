@@ -341,6 +341,11 @@ export class StageRunner {
   private async runBeat(beat: Beat): Promise<void> {
     switch (beat.t) {
       case "say": {
+        if (beat.skipIfSpoken) {
+          const { vars } = usePlay.getState();
+          usePlay.setState({ vars: { ...vars, spokenClosing: "" } });
+          if (vars.spokenClosing && vars.spokenClosing === fill(beat.text, vars)) return;
+        }
         this.say(beat);
         await this.waitFor("next");
         this.check();
@@ -487,6 +492,9 @@ export class StageRunner {
         return;
       case "by-outfit":
         await this.runBeats(outfitBranch(beat, wornNow().outfit));
+        return;
+      case "by-var":
+        await this.runBeats(usePlay.getState().vars[beat.var] ? beat.set : beat.unset);
         return;
       case "by-arrival": {
         // 家を 出る 時間を まだ 決めて いない（夜の 場面より 後から 始めた）ときは、どちらも 流さない

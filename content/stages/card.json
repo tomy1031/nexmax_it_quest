@@ -1,0 +1,486 @@
+{
+  "id": "card",
+  "title": "SES：カードが ない！",
+  "subtitle": "なくしたら、すぐ 言います。",
+  "day": "07-05",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "カードが ない"
+    },
+    {
+      "no": 2,
+      "title": "どう する？"
+    },
+    {
+      "no": 3,
+      "title": "すぐ 言う"
+    },
+    {
+      "no": 4,
+      "title": "連絡と 報告書"
+    }
+  ],
+  "words": [
+    {
+      "word": "なくす",
+      "en": "to lose"
+    },
+    {
+      "word": "気づく",
+      "en": "to notice"
+    },
+    {
+      "word": "止める",
+      "en": "to stop"
+    },
+    {
+      "word": "最後に",
+      "en": "last; at the end"
+    },
+    {
+      "word": "迷惑",
+      "en": "trouble (to others)"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-nai",
+      "chapter": 1,
+      "title": "カードが ない",
+      "scene": "neon-office",
+      "spawn": "door-out",
+      "requires": ["nyukansho"],
+      "words": ["nakusu", "kidzuku", "kanagu"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual",
+          "style": "jacket"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "もうすぐ 1時です。戻りましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "ドアの 機械に 入館証を タッチしよう",
+          "target": "door",
+          "arrow": true,
+          "ladder": {
+            "words": ["nyukansho", "touch"],
+            "look": {
+              "target": "door",
+              "text": "ドアの 右の 機械を 見ましょう。"
+            },
+            "near": "朝と 同じ ように、カードを タッチします。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:door"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "door-ng"
+        },
+        {
+          "t": "pause",
+          "ms": 900
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "あれ？ 入館証が ありません。"
+        },
+        {
+          "t": "fx",
+          "id": "pass-check"
+        },
+        {
+          "t": "focus",
+          "target": "my-chest"
+        },
+        {
+          "t": "pause",
+          "ms": 1400
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "ひもの 金具が 外れて います。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "食堂の 前は、ありました。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "12時55分に 気づきました。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "入館証が ないと、部屋に 入れません。",
+          "pose": "guide"
+        }
+      ]
+    },
+    {
+      "id": "s02-dou",
+      "chapter": 2,
+      "title": "どう する？",
+      "scene": "neon-office",
+      "spawn": "door-out",
+      "requires": ["nyukansho"],
+      "words": ["sugu", "sagasu", "hirou"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual",
+          "style": "jacket"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "どう しよう……。"
+        },
+        {
+          "t": "choice",
+          "prompt": "入館証を なくしました。どう しますか。",
+          "options": [
+            {
+              "text": "1時間 さがしてから 言う",
+              "then": [
+                {
+                  "t": "fx",
+                  "id": "imagine-1h"
+                },
+                {
+                  "t": "focus",
+                  "target": "imagine"
+                },
+                {
+                  "t": "pause",
+                  "ms": 3200
+                },
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。その 間に、だれかが 使うかも しれません。"
+                },
+                {
+                  "t": "unfocus"
+                },
+                {
+                  "t": "fx",
+                  "id": "imagine-off"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "なくしたら、すぐ 言いましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "だれにも 言わないで、明日 さがす",
+              "then": [
+                {
+                  "t": "fx",
+                  "id": "imagine-tomorrow"
+                },
+                {
+                  "t": "focus",
+                  "target": "imagine"
+                },
+                {
+                  "t": "pause",
+                  "ms": 3200
+                },
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。明日まで、だれかが 使えます。"
+                },
+                {
+                  "t": "unfocus"
+                },
+                {
+                  "t": "fx",
+                  "id": "imagine-off"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "なくしたら、すぐ 言いましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "すぐ 奥田さんに 言う",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。すぐ 言う ことが、いちばん 大事です。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "カードは、拾った 人も 使えます。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "だから、探す 前に 言います。",
+          "pose": "guide"
+        }
+      ]
+    },
+    {
+      "id": "s03-iu",
+      "chapter": 3,
+      "title": "すぐ 言う",
+      "scene": "neon-office",
+      "spawn": "door-out",
+      "requires": ["nyukansho"],
+      "words": ["saigoni", "tomeru", "teishi"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual",
+          "style": "jacket"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "奥田さんに 伝えましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "tsutaeru",
+          "mode": "card"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "木村さんに 電話します。"
+        },
+        {
+          "t": "fx",
+          "id": "okuda-phone"
+        },
+        {
+          "t": "pause",
+          "ms": 1600
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "木村さん、入館証を 1枚 止めて ください。"
+        },
+        {
+          "t": "fx",
+          "id": "kimura-out"
+        },
+        {
+          "t": "pause",
+          "ms": 3200
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "すぐ カードを 止めます。"
+        },
+        {
+          "t": "fx",
+          "id": "card-stop"
+        },
+        {
+          "t": "focus",
+          "target": "pass-screen"
+        },
+        {
+          "t": "pause",
+          "ms": 1400
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "これで、だれも 使えません。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "「停止」は、止めて ある ことです。",
+          "pose": "guide"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "最後は 食堂の レジですね。"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "一緒に 見に 行きましょう。"
+        },
+        {
+          "t": "fx",
+          "id": "elevator-up"
+        },
+        {
+          "t": "pause",
+          "ms": 2600
+        }
+      ]
+    },
+    {
+      "id": "s04-renraku",
+      "chapter": 4,
+      "title": "連絡と 報告書",
+      "scene": "neon-shokudo",
+      "spawn": "lift",
+      "requires": ["nyukansho"],
+      "words": ["renraku", "hokokusho", "meiwaku"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual",
+          "style": "jacket"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "レジの 近くを 見て みましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "レジの 下を 見よう",
+          "target": "lost-card",
+          "arrow": true,
+          "ladder": {
+            "words": ["saigoni", "reji"],
+            "look": {
+              "target": "lost-card",
+              "text": "レジの 下の 床を 見ましょう。"
+            },
+            "near": "白い カードが 落ちて います。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:lost-card"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "lost-card"
+        },
+        {
+          "t": "pause",
+          "ms": 1200
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ありました！"
+        },
+        {
+          "t": "fx",
+          "id": "card-pick"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "止めて あったので、だれも 使って いません。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "木村さんに、また 使える ように して もらいます。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "りささんにも 連絡しましょう。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "自分の 会社にも、知らせます。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "nmchat",
+          "mode": "post:card"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "最後に、報告書を 書きましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "form",
+          "mode": "card-report"
+        },
+        {
+          "t": "tip",
+          "id": "okureta-tanaka"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "これで 大丈夫です。仕事に 戻りましょう。"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "金具は、毎朝 見ましょう。",
+          "pose": "cheer"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

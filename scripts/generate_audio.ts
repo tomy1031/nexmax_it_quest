@@ -202,8 +202,8 @@ function collectAllTasks(): AudioTask[] {
         for (const arr of Object.values(b.else)) walkBeats(arr, prio);
       }
       // 服で 分かれる 台本（suit・other・funny・服の 名前。src/lib/outfit.ts）
-      // 家を 出る 時間で 分かれる 台本（ontime・late。docs/design/21_行き方を調べる.md）も 同じ
-      if (b.t === "by-outfit" || b.t === "by-arrival") {
+      // 家を 出る 時間で 分かれる 台本（ontime・late。docs/design/21_行き方を調べる.md）・変数で 分かれる 台本（set・unset）も 同じ
+      if (b.t === "by-outfit" || b.t === "by-arrival" || b.t === "by-var") {
         for (const [k, arr] of Object.entries(b))
           if (k !== "t" && Array.isArray(arr)) walkBeats(arr as Beat[], prio);
       }
@@ -281,6 +281,7 @@ function collectAllTasks(): AudioTask[] {
       partner?: string;
       steps?: { ask?: string; say?: string }[];
       closing?: string;
+      replies?: { text?: string }[];
       deep?: { open?: string; closing?: string; follows?: { ask?: string }[] };
     }[];
   }>("content/talks.json");
@@ -291,6 +292,7 @@ function collectAllTasks(): AudioTask[] {
       if (st.say) add(st.say, "me", 5);
     }
     if (tk.closing) add(tk.closing, npcWho, 5);
+    for (const r of tk.replies ?? []) if (r.text) add(r.text, npcWho, 5);
     if (tk.deep?.open) add(tk.deep.open, npcWho, 5);
     if (tk.deep?.closing) add(tk.deep.closing, npcWho, 5);
     for (const fl of tk.deep?.follows ?? []) if (fl.ask) add(fl.ask, npcWho, 5);

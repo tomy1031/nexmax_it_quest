@@ -95,6 +95,14 @@ export function judgeWakeru(placed: Readonly<Record<string, Kind>>): {
 const GUESS = /(思|おも)(い|う|っ)|かも|たぶん|多分|でしょう|はず/;
 const POLITE = /(です|ます|ました|ません|でした)[。.!！]*$/;
 
+/** 画面の 数字と 正しい 数字を 反対に 書いて いるか（「1,100円に なります。正しくは 1,210円です。」）。 */
+function saysReverse(m: string, shown: number, right: number): boolean {
+  const after =
+    /(?:正しくは|ただしくは|正しい(?:金額|合計|数字)?は|本当は|ほんとうは)\D*(\d+)/.exec(m);
+  if (after) return after[1] !== String(right);
+  return new RegExp(String(shown) + /円?(?:が|は)(?:正し|ただし)/.source).test(m);
+}
+
 /**
  * 見た こと: 画面の 合計と 正しい 合計の 数字が 2つ 入って いて、「思います」などの 考えが 入って いない、ていねいな 文。
  * 考えた こと: 消費税・2回 が 入って いて、「〜と 思います。」（かも しれません も よい）で 終わる。
@@ -110,6 +118,7 @@ export function judgeTsutaeru(
   let mitaMiss: string | null = null;
   if (!m.includes(String(total.shown)) || !m.includes(String(total.right)))
     mitaMiss = T.mita.missNumber;
+  else if (saysReverse(m, total.shown, total.right)) mitaMiss = T.mita.missReverse;
   else if (GUESS.test(m)) mitaMiss = T.mita.missOmoi;
   else if (!POLITE.test(m)) mitaMiss = T.mita.missPolite;
 

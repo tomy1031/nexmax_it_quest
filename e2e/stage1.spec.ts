@@ -419,9 +419,7 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
                       "おはようございます",
                       "ソクピセットです",
                       "カンボジアのプノンペンから来ました",
-                      "ITを勉強しました",
                       "サッカーです",
-                      "ラーメンが好きです",
                     ];
           await page.evaluate((a) => {
             (window as unknown as { __fakeLive: unknown }).__fakeLive = {

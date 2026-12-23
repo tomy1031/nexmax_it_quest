@@ -6,7 +6,10 @@
       "title": "山本社長への お礼の メール",
       "ask": "山田さんの 下書きを 直して、山本社長に 送りましょう。",
       "context": "The learner (JLPT N5-N4) is a new employee at ネクストメイク, a Japanese IT company. Their team just had a 30-minute kickoff meeting with President Yamamoto of Aoba株式会社 (a matcha cafe company), a client. The team will build a recruiting web page for Aoba. Next, the team will organize what they heard and send a draft of the page. Now the learner writes a short thank-you email to the client, part by part.",
-      "to": { "name": "山本社長（Aoba）", "address": "yamamoto@aoba.example" },
+      "to": {
+        "name": "山本社長（Aoba）",
+        "address": "yamamoto@aoba.example"
+      },
       "from": "intern@nextmake.example",
       "draft": {
         "who": "山田さん",
@@ -24,8 +27,8 @@
         {
           "id": "subject",
           "label": "件名",
-          "frame": "〜の 〜",
-          "fix": "件名に、何の メールかを 短く 書きましょう（〜の 〜）。",
+          "frame": "〜の お礼",
+          "fix": "件名に、何の メールかを 短く 書きましょう（〜の お礼）。",
           "min": 2,
           "must": [],
           "good": [
@@ -44,7 +47,19 @@
             ["Aoba", "AOBA", "aoba", "あおば", "アオバ", "株式会社"],
             ["山本", "やまもと"]
           ],
-          "check": "Is the [atena] a correct business-email addressee line: the client's company name (Aoba) and the person's name (Yamamoto) followed by -sama (様), not -san?"
+          "check": "Is the [atena] a correct business-email addressee line: the client's company name (Aoba) and the person's name (Yamamoto) followed by -sama (様), not -san?",
+          "mustAlso": [
+            {
+              "anyOf": ["山本", "やまもと"],
+              "fix": "宛名に、山本社長の 名前（山本）を 書きましょう。「会社の 名前 〇〇様」の 形です。"
+            }
+          ],
+          "forbid": [
+            {
+              "words": ["山元", "ミドリ", "みどり"],
+              "fix": "山元さんは、ミドリ印刷の 人です。山本社長（Aoba）の 名前に しましょう。"
+            }
+          ]
         },
         {
           "id": "nanori",
@@ -72,7 +87,21 @@
           "frame": "〜を 〜します。",
           "fix": "この あと 何を するかを「〜を 〜します。」の 形で 書きましょう。",
           "min": 5,
-          "must": [],
+          "must": [
+            "送",
+            "整理",
+            "作",
+            "案",
+            "連絡",
+            "確認",
+            "考え",
+            "まとめ",
+            "おくり",
+            "つくり",
+            "出し",
+            "見せ",
+            "相談"
+          ],
           "good": [
             [
               "送",
@@ -89,7 +118,13 @@
               "つくり"
             ]
           ],
-          "check": "Does the [yotei] sentence say what the writer's team will do next (for example organize what they heard, or send a draft of the page next week)?"
+          "check": "Does the [yotei] sentence say what the writer's team will do next (for example organize what they heard, or send a draft of the page next week)?",
+          "forbid": [
+            {
+              "words": ["しません", "ません"],
+              "fix": "「〜しません」では なく、この あと する ことを「〜を 〜します。」の 形で 書きましょう。"
+            }
+          ]
         },
         {
           "id": "musubi",
@@ -129,6 +164,14 @@
           "よろしく お願いいたします。",
           "Aoba株式会社 山本"
         ]
+      },
+      "model": {
+        "subject": "本日の ミーティングの お礼",
+        "atena": "Aoba株式会社 山本様",
+        "nanori": "ネクストメイクの %name%です。",
+        "orei": "本日は お時間を いただき、ありがとう ございました。",
+        "yotei": "聞いた ことを 整理して、来週 ページの 案を 送ります。",
+        "musubi": "よろしく お願いいたします。"
       }
     },
     {
@@ -136,7 +179,10 @@
       "title": "山本社長への おわびの メール",
       "ask": "田中さんの 下書きを 直して、山本社長に 送りましょう。",
       "context": "The learner (JLPT N5-N4) is a new employee at ネクストメイク, a Japanese IT company that runs the website of the client Aoba株式会社 (a matcha cafe company). This morning President Yamamoto of Aoba reported that the reservation button on the live website could not be pressed. The learner reproduced the problem (it happened only at smartphone width), wrote an issue, and the team fixed it and confirmed the fix on the live site. Now the learner writes a short apology and report email to the client, part by part.",
-      "to": { "name": "山本社長（Aoba）", "address": "yamamoto@aoba.example" },
+      "to": {
+        "name": "山本社長（Aoba）",
+        "address": "yamamoto@aoba.example"
+      },
       "from": "intern@nextmake.example",
       "draft": {
         "who": "田中さん",
@@ -151,8 +197,8 @@
           "frame": "〜の 〜に ついて",
           "fix": "件名に、何の メールかを 短く 書きましょう（〜の 〜に ついて）。",
           "min": 2,
-          "must": [],
-          "good": [["エラー", "予約", "ボタン", "おわび", "お詫び", "不具合", "障害", "報告"]],
+          "must": ["エラー", "予約", "ボタン", "おわび", "お詫び", "不具合", "障害", "報告"],
+          "good": [],
           "check": "Is the [subject] a short, clear email subject line that says this email is about the reservation button error (an apology or report about it)?"
         },
         {
@@ -170,7 +216,7 @@
         },
         {
           "id": "nanori",
-          "label": "名乗り",
+          "label": "名乗り（自分の 名前）",
           "frame": "〜の 〜です。",
           "fix": "名乗りは「〜の 〜です。」の 形で、会社の 名前と 自分の 名前を 書きましょう。",
           "min": 4,
@@ -197,13 +243,27 @@
           "frame": "〜を 直しました。",
           "fix": "何を 直したかを「〜を 直しました。」の 形で 書きましょう。",
           "min": 5,
-          "must": ["直し", "なおし", "直り", "なおり", "修正"],
+          "must": ["直し", "なおし", "直り", "なおり", "修正", "ようにしました", "ようになりました", "押せる", "できるように"],
+          "reject": [
+            "直して いません",
+            "直して いない",
+            "直って いません",
+            "直って いない",
+            "直しません",
+            "直りません",
+            "直せません",
+            "まだ 直して",
+            "まだ 直って",
+            "まだ 押せ",
+            "まだ 修正",
+            "修正して いません"
+          ],
           "good": [["予約", "よやく", "ボタン"]],
           "check": "Does the [hokoku] sentence clearly report what was fixed (the reservation button that could not be pressed on smartphones) in past polite form?"
         },
         {
           "id": "musubi",
-          "label": "結び",
+          "label": "結び（さいごの あいさつ）",
           "frame": "よろしく 〜。",
           "fix": "結びは「よろしく 〜。」の 形で 書きましょう。「いたします」は、もっと ていねいです。",
           "min": 4,
@@ -246,12 +306,23 @@
       "title": "打ち合わせの 日程の メール",
       "ask": "候補日を 3つ 書いて、山本社長に 送りましょう。",
       "context": "The learner (JLPT N5-N4) is a new employee at ネクストメイク, a Japanese IT company. Their senior Hendy and President Yamamoto of Aoba株式会社 (a client, a matcha cafe company) need a one-hour meeting next week about the reservation screen of Aoba's website. The learner checked both calendars and now writes the email that proposes three candidate dates. The greeting, self-introduction and purpose lines are already written; the learner writes the subject, the addressee line, the three candidate dates (checked by rules, not by you) and the closing line.",
-      "to": { "name": "山本社長（Aoba）", "address": "yamamoto@aoba.example" },
+      "to": {
+        "name": "山本社長（Aoba）",
+        "address": "yamamoto@aoba.example"
+      },
       "from": "intern@nextmake.example",
       "calendar": "aoba-meeting",
       "preset": [
-        { "after": "atena", "label": "あいさつ", "text": "いつも お世話に なって おります。" },
-        { "after": "atena", "label": "名乗り", "text": "ネクストメイクの %name%です。" },
+        {
+          "after": "atena",
+          "label": "あいさつ",
+          "text": "いつも お世話に なって おります。"
+        },
+        {
+          "after": "atena",
+          "label": "名乗り",
+          "text": "ネクストメイクの %name%です。"
+        },
         {
           "after": "atena",
           "label": "用件",
@@ -280,7 +351,19 @@
             ["Aoba", "AOBA", "aoba", "あおば", "アオバ", "株式会社"],
             ["山本", "やまもと"]
           ],
-          "check": "Is the [atena] a correct business-email addressee line: the client's company name (Aoba株式会社) and the person's name (Yamamoto) followed by -sama (様), not -san?"
+          "check": "Is the [atena] a correct business-email addressee line: the client's company name (Aoba株式会社) and the person's name (Yamamoto) followed by -sama (様), not -san?",
+          "mustAlso": [
+            {
+              "anyOf": ["山本", "やまもと"],
+              "fix": "宛名に、山本社長の 名前（山本）を 書きましょう。「会社の 名前 〇〇様」の 形です。"
+            }
+          ],
+          "forbid": [
+            {
+              "words": ["山元", "ミドリ", "みどり"],
+              "fix": "山元さんは、ミドリ印刷の 人です。山本社長（Aoba）の 名前に しましょう。"
+            }
+          ]
         },
         {
           "id": "kouho1",
@@ -414,7 +497,19 @@
             ["Aoba", "AOBA", "aoba", "あおば", "アオバ", "株式会社"],
             ["山本", "やまもと"]
           ],
-          "check": "Is the [atena] a correct business-email addressee line: the client's company name (Aoba株式会社) and the person's name (Yamamoto) followed by -sama (様), not -san?"
+          "check": "Is the [atena] a correct business-email addressee line: the client's company name (Aoba株式会社) and the person's name (Yamamoto) followed by -sama (様), not -san?",
+          "mustAlso": [
+            {
+              "anyOf": ["山本", "やまもと"],
+              "fix": "宛名に、山本社長の 名前（山本）を 書きましょう。「会社の 名前 〇〇様」の 形です。"
+            }
+          ],
+          "forbid": [
+            {
+              "words": ["山元", "ミドリ", "みどり"],
+              "fix": "山元さんは、ミドリ印刷の 人です。山本社長（Aoba）の 名前に しましょう。"
+            }
+          ]
         },
         {
           "id": "musubi",
@@ -454,6 +549,11 @@
           "よろしく お願いいたします。",
           "Aoba株式会社 山本"
         ]
+      },
+      "model": {
+        "subject": "採用ページの お見積もり",
+        "atena": "Aoba株式会社 山本様",
+        "musubi": "よろしく お願いいたします。"
       }
     }
   ]

@@ -42,12 +42,16 @@
         { "t": "wait", "event": "click:hendy" },
         { "t": "clear-objective" },
         { "t": "focus", "target": "hendy" },
-        { "t": "say", "who": "hendy", "text": "さっき、山本社長と 電話で 話しました。" },
+        { "t": "say", "who": "hendy", "text": "山本社長から、連絡が ありました。" },
         { "t": "say", "who": "hendy", "text": "予約の 画面の 打ち合わせを します。" },
-        { "t": "say", "who": "hendy", "text": "来週、1時間 会いたいそうです。" },
+        { "t": "say", "who": "hendy", "text": "山本社長は、来週 1時間 会いたいそうです。" },
         { "t": "say", "who": "hendy", "text": "日程を 決める メールを お願いします。" },
         { "t": "say", "who": "me", "text": "はい、分かりました。" },
-        { "t": "say", "who": "hendy", "text": "2人の 予定は、かべの 画面に あります。" },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "わたしと 山本社長の 予定は、かべの 画面に あります。"
+        },
         { "t": "say", "who": "hendy", "text": "山本社長の 都合も 入れました。" },
         { "t": "unfocus" },
         {
@@ -135,7 +139,7 @@
               ]
             },
             {
-              "text": "1つだけだと、だめな とき また メールが 要るから。",
+              "text": "1つが だめな とき、もう 1回 メールを 書くから。",
               "correct": true,
               "then": [
                 {

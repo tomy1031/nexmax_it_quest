@@ -65,8 +65,10 @@ export async function loadPast(cards: readonly HorensoCard[] = HORENSO.cards): P
 }
 
 /** 書いた 最初の 1文の 足りない 所（無ければ 空）。 */
-export type KotobaMiss = "name" | "call" | "polite";
+export type KotobaMiss = "name" | "call" | "polite" | "tilde" | "topic";
 const MISS_KEY: Record<KotobaMiss, UiKey> = {
+  tilde: "horenso.miss.tilde",
+  topic: "horenso.miss.topic",
   name: "horenso.miss.name",
   call: "horenso.miss.call",
   polite: "horenso.miss.polite",
@@ -74,14 +76,26 @@ const MISS_KEY: Record<KotobaMiss, UiKey> = {
 
 /**
  * 最初の 1文を 決まりで 見る（AI は 使わない）: 選んだ 名前（報告・連絡・相談）・だれに 言うか（〜さん・みなさん）・
- * 「です」「ます」で 終わるか。足りない 所を 前から 順に 返す。
+ * 「です」「ます」「ました」などで 終わるか。足りない 所を 前から 順に 返す。
+ * 型の「〜」が 残って いたら、それだけ 返す。keys（場面の ことば）が あれば、どれか 1つ 入って いるかも 見る。
  */
-export function judgeKotoba(text: string, box: HorensoBoxId): KotobaMiss[] {
+export function judgeKotoba(
+  text: string,
+  box: HorensoBoxId,
+  keys?: readonly string[],
+): KotobaMiss[] {
   const s = text.replace(/\s+/g, "");
+  if (/[〜～~]/.test(s)) return ["tilde"];
   const out: KotobaMiss[] = [];
   if (!s.includes(boxOf(box).name) && !s.includes(boxOf(box).kana)) out.push("name");
   if (!/さん|みなさん|皆さん|みんな|皆様|みなさま/.test(s)) out.push("call");
-  if (!/(です|ます|ください|でしょうか|ますか|ですか)[。．.!！?？]*$/.test(s)) out.push("polite");
+  if (keys && !keys.some((k) => s.includes(k))) out.push("topic");
+  if (
+    !/(です|ます|ました|でした|ません|ください|でしょうか|ましょう|ますか|ですか)[ねよ]?[。．.!！?？]*$/.test(
+      s,
+    )
+  )
+    out.push("polite");
   return out;
 }
 

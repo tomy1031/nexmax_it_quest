@@ -4,7 +4,7 @@ import { micReady, passWordPreview, tapMic } from "./helpers";
 
 /**
  * 第2週の ケース「はじめての チケット」（docs/design/20_はじめてのチケット.md）を 最初から 最後まで 通す。
- * 朝礼（1回目は 長く 話す → 1文で 言う）→ チケット #31 を 読んで 3つを 書く（1回目は 欄を まちがえる・3段の ヒント）→
+ * 朝礼（1回目は 週末の 話 → 今日 する 仕事を 言う）→ チケット #31 を 読んで 3つを 書く（1回目は 欄を まちがえる・3段の ヒント）→
  * 確かめずに 始める（ちがう 画面を 直す）→ ヘンディさんに 確かめる → チケットに 書く（1回目は 足りない）→
  * 画面と 正しい 結果を くらべる・電卓で 試す → 別の バグ（1回目は 自分で 直す・2回目は 何も しない → すぐ 言う）→
  * 見た ことと 考えた ことを 分ける・書く（1回目は 考えが まざる）→ いらない 行を 消す → レビュー（1回目は 何も 言わない）→ 修了証。
@@ -38,7 +38,7 @@ const quest = (page: Page, fn: string, arg?: string) =>
 
 /** 選ぶ 問題（問いの 一部 → 正解の 文の 一部）。正解の 前に、ほかの 答えを 全部 1回ずつ 押す。 */
 const RIGHT: [string, string][] = [
-  ["朝礼で", "1文で 言う"],
+  ["朝礼で", "分かりやすく 言う"],
   ["次に、何を", "確かめる"],
   ["チケットに ない", "すぐ ヘンディさん"],
   ["レビューの 返事", "直します"],
@@ -233,6 +233,16 @@ async function tickets(page: Page) {
   await expect(page.getByTestId("ticket-done")).toBeVisible();
   await shot(page, "issue-2-ok");
   await page.getByTestId("ticket-done").click();
+  // ヘンディさんの コメントが 付いた 知らせが、メニューの NMChat に 出る（見たら 消える）
+  await page.getByTestId("hud-menu").click();
+  await expect(page.getByTestId("menu-nmchat-badge")).toBeVisible();
+  await page.getByTestId("menu-nmchat").click();
+  await expect(page.getByTestId("nmchat-issue-notice")).toContainText("コメント");
+  await shot(page, "issue-3-notice");
+  await page.getByTestId("nmchat-issue-notice-read").click();
+  await expect(page.getByTestId("nmchat-issue-notice")).toHaveCount(0);
+  await page.getByTestId("nmchat-close").click();
+  await page.getByTestId("menu-close").click();
 }
 
 /**
@@ -271,7 +281,7 @@ async function talkVoice(page: Page, mode: string) {
 
 /** 書いて 伝える（キーが 無い 人。1回目は 足りない 文）。 */
 const WRITE: Record<string, [string, string]> = {
-  "ticket-chorei": ["チケットです", "今日は チケットの 仕事を します。"],
+  "ticket-chorei": ["チケットです", "今日は 注文の 画面の バグを 直します。"],
   "ticket-kakunin": ["合計を 直します。", "合計の 金額を 直します。金曜日まで で いいですか。"],
   "ticket-betsu": ["すみません", "ボタンの 字の まちがいを 見つけました。"],
   "ticket-rei": ["はい", "ありがとう ございます。直します。"],
@@ -302,7 +312,7 @@ async function run(page: Page, voice: boolean, from?: string) {
         // 朝礼は 1回目に 足りない 答え（もう一度 言う）
         answers: [
           "チケットです",
-          "今日は チケットの 仕事を します",
+          "今日は 注文の 画面の バグを 直します",
           "合計の 金額を 直します 金曜日まで で いいですか",
           "ボタンの 字の まちがいを 見つけました",
           "ありがとう ございます 直します",

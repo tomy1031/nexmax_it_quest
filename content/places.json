@@ -180,6 +180,31 @@
       ]
     },
     {
+      "id": "hommachi-midosuji-last",
+      "station": "hommachi",
+      "line": "M",
+      "prev": "yodoyabashi",
+      "next": "shinsaibashi",
+      "night": true,
+      "now": "23:56",
+      "tracks": [
+        {
+          "side": "left",
+          "track": 1,
+          "direction": "天王寺・あびこ 方面",
+          "en": "for Tennoji / Abiko",
+          "led": [{ "kind": "普通", "time": "0:02", "dest": "あびこ", "last": true }]
+        },
+        {
+          "side": "right",
+          "track": 2,
+          "direction": "梅田・新大阪 方面",
+          "en": "for Umeda / Shin-Osaka",
+          "led": [{ "kind": "普通", "time": "0:05", "dest": "新大阪", "last": true }]
+        }
+      ]
+    },
+    {
       "id": "tennoji-night",
       "station": "tennoji",
       "line": "M",

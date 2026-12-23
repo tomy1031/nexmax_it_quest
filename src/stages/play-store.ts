@@ -253,6 +253,8 @@ export const LIVE_3D_PANELS: ReadonlySet<PanelId> = new Set<PanelId>([
   "skillsheet",
   "jiko-listen",
   "seiri",
+  "furikaeri",
+  "ido-happyo",
 ]);
 
 /**
@@ -262,7 +264,18 @@ export const LIVE_3D_PANELS: ReadonlySet<PanelId> = new Set<PanelId>([
  * 「読んで います…」の まま 進まない・文字の 入力が もたつく（2026-12-15）。
  */
 export function panelFreezes3D(panel: PlayState["panel"]): boolean {
+  // 社内コンペの 発表の 紙（junbi）だけは 画面 いっぱいの 作業（発表・質問は スクリーンの スライドを 見ながら 話す）
+  if (panel?.id === "ido-happyo" && panel.mode === "junbi") return true;
   return !!panel && !LIVE_3D_PANELS.has(panel.id);
+}
+
+/**
+ * うしろの 3D を 止めて よい 画面が 出て いるか。
+ * パネルの ほかに、場面の 始めの「この 場面の ことば」と 終わりの ことば チェックも 画面を おおうので 止める
+ * （止めないと、遅い PC では カードを 押しても 1分 近く 進まない ことが あった。2026-12-22）。
+ */
+export function freezes3D(s: Pick<PlayState, "panel" | "wordPreview" | "wordCheck">): boolean {
+  return s.wordPreview !== null || s.wordCheck !== null || panelFreezes3D(s.panel);
 }
 
 /** パネルが 画面を ふさいで いるか（3D の 目当ての ヒントを 出さない）。 */

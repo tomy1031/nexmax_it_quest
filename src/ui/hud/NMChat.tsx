@@ -13,6 +13,7 @@ import { SpeakButton } from "@/ui/SpeakButton";
 import { useAvatarPortrait } from "@/ui/use-photo";
 import { RenrakuPostBox } from "@/ui/hud/RenrakuPost";
 import { renrakuItem, useRenraku } from "@/lib/renraku";
+import { useIssueNotices } from "@/lib/issue-notices";
 
 const CHAT = chatJson as ChatFile;
 const BASE = import.meta.env.BASE_URL;
@@ -47,6 +48,9 @@ export function NMChat({
   const stage2 = useGame((s) => Boolean(s.stages.stage2));
   const stage3 = useGame((s) => Boolean(s.stages.stage3));
   const shogai = useGame((s) => Boolean(s.stages.shogai));
+  const card = useGame((s) => Boolean(s.stages.card));
+  const youken = useGame((s) => Boolean(s.stages.youken));
+  const idoRelease = useGame((s) => Boolean(s.stages["ido-release"]));
   const stageId = usePlay((s) => s.stageId);
   const sectionId = usePlay((s) => s.sectionId);
   const channels = CHAT.channels.filter((c) => {
@@ -54,9 +58,16 @@ export function NMChat({
     if (c.id === "aoba-project") return stage3 || stageId === "stage3" || must === c.id;
     // 本番の エラー（docs/design/09 §8）の 山本社長からの 連絡は、その ステージに 入ってから 出す
     if (c.id === "aoba-support") return shogai || stageId === "shogai" || must === c.id;
+    // SES の 現場からの 連絡（カードが ない！。docs/design/19_案件の構成.md §13）は、その ステージに 入ってから 出す
+    if (c.id === "ses-neon") return card || stageId === "card" || must === c.id;
+    // 受託 %client% の 案件の 連絡（docs/design/19_案件の構成.md §18）は、要件定義の ステージに 入ってから 出す
+    if (c.id === "mg-project") return youken || stageId === "youken" || must === c.id;
+    // IDOの 連絡（docs/design/19_案件の構成.md §27）は、リリースの あとの ステージに 入ってから 出す
+    if (c.id === "ido-project") return idoRelease || stageId === "ido-release" || must === c.id;
     return true;
   });
   const [moreBelow, setMoreBelow] = useState<boolean | null>(null);
+  const issueNotices = useIssueNotices((s) => s.items);
   const nickname = useGame((s) => s.profile.nickname);
   const [read, setRead] = useState(mode === "view");
   const scroller = useRef<HTMLDivElement | null>(null);
@@ -182,6 +193,37 @@ export function NMChat({
         </nav>
       </aside>
       <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-[#fffef9]">
+        {mode === "view" && issueNotices.length > 0 && (
+          <ul
+            className="flex shrink-0 flex-col gap-1 border-b-2 border-[#efdba1] bg-[#fff7db] px-3 py-2 sm:px-5"
+            data-testid="nmchat-issue-notice"
+          >
+            {issueNotices.map((n) => (
+              <li
+                key={n.id}
+                className="flex flex-wrap items-center gap-2 font-extrabold text-[#61431c]"
+              >
+                <span aria-hidden>🔔</span>
+                <span className="min-w-0 break-words" role="status">
+                  <RubyText
+                    text={t("chat.issueNotice", {
+                      no: n.no,
+                      who: t(`speaker.${n.who}` as UiKey),
+                    })}
+                  />
+                </span>
+              </li>
+            ))}
+            <button
+              type="button"
+              onClick={() => useIssueNotices.getState().clear()}
+              className="min-h-11 self-start rounded-xl bg-[#285c66] px-4 py-2 text-sm text-white hover:bg-[#1f4750]"
+              data-testid="nmchat-issue-notice-read"
+            >
+              <RubyText text={t("chat.issueNoticeRead")} />
+            </button>
+          </ul>
+        )}
         {showReadHint && (
           <div
             className={`flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-[#fff7db] px-3 py-2 text-center font-extrabold text-[#61431c] sm:px-5 ${current ? "border-b-2 border-[#efdba1]" : "flex-1 content-center"}`}
@@ -220,7 +262,7 @@ export function NMChat({
                   </span>
                 </h3>
                 <p className="text-cocoa truncate text-sm font-bold">
-                  <RubyText text={current.topic} />
+                  <RubyText text={fill(current.topic, vars)} />
                 </p>
               </div>
             </header>

@@ -12,6 +12,9 @@ export function checkBirth(text: string): FieldResult {
   const s = norm(text);
   if (!s) return { ok: false, fix: "yform.e.empty" };
   const m = /((?:19|20)\d{2})\D+(\d{1,2})\D+(\d{1,2})/.exec(s);
+  // 日・月・年の 順（12/05/2004）は、3つ 書いて あっても 順番が ちがう
+  if (!m && /^\d{1,2}\D+\d{1,2}\D+(?:19|20)\d{2}\D*$/.test(s))
+    return { ok: false, fix: "mform.e.birthOrder" };
   if (!m) return { ok: false, fix: "mform.e.birth" };
   const month = Number(m[2]);
   const day = Number(m[3]);
@@ -32,11 +35,12 @@ export function checkSymptom(text: string): FieldResult {
   return { ok: true };
 }
 
-/** いつから: 今日（4月15日）から 見て「昨日（から）」。日付（14日）でも よい。 */
+/** いつから: 今日（4月15日）から 見て「おととい（から）」。メモの 日付（13日）や「2日前」でも よい。薬局の 朝（13日）から 始まって いる。 */
 export function checkSince(text: string): FieldResult {
   const s = norm(text);
   if (!s) return { ok: false, fix: "yform.e.empty" };
-  if (/昨日|きのう|14日|十四日|じゅうよっか|4\/14|昨夜|ゆうべ/.test(s)) return { ok: true };
+  if (/おととい|一昨日|13日|十三日|じゅうさんにち|2日前|二日前|ふつかまえ|4\/13/.test(s))
+    return { ok: true };
   return { ok: false, fix: "mform.e.since" };
 }
 
@@ -60,7 +64,8 @@ export function checkMedicine(text: string): FieldResult {
 export function checkDegree(text: string): FieldResult {
   const s = norm(text).replace(/[．，,]/g, ".");
   if (!s) return { ok: false, fix: "yform.e.empty" };
-  if (/37\.8|37度8|三十七度八/.test(s)) return { ok: true };
+  if (/37\.8|37点8|37度8|三十七度八|三十七点八|さんじゅうなな(?:ど|てん)はち/.test(s))
+    return { ok: true };
   return { ok: false, fix: "sform.e.degree" };
 }
 
@@ -99,7 +104,8 @@ export const MONSHIN_FORM: FormSpec = {
 
 /**
  * 診察で 医者の 質問に 書いて 答える（Gemini の キーが 無い 人だけ。台本の ifVar "nolive"）。
- * キーが ある 人は 同じ 質問に 声で 答える（content/talks.json の byoin-shinsatsu）。
+ * キーが ある 人は 3つの 質問に 声で 答える（content/talks.json の byoin-shinsatsu）。
+ * キーが 無い 人は、問診票に 同じ 内容を 書いて 来たので、熱の「何度ですか」だけを 書く。
  */
 export const SHINSATSU_FORM: FormSpec = {
   title: "sform.title",
@@ -109,12 +115,9 @@ export const SHINSATSU_FORM: FormSpec = {
   icon: "🩺",
   memoTitle: "mform.memo",
   memoStack: true,
-  memo: MEMO.slice(0, 4),
-  fields: [
-    { id: "doushita", label: "sform.q1", hint: "sform.q1Hint", check: checkSymptom },
-    { id: "itsukara", label: "sform.q2", hint: "sform.q2Hint", check: checkSince },
-    { id: "nando", label: "sform.q3", hint: "sform.q3Hint", check: checkDegree },
-  ],
+  memo: [MEMO[0], MEMO[2]],
+  // 問診票で 同じ ことを もう 書いたので、診察では 熱の 数字だけ 書く（どう しましたか・いつからは 声の 会話で 聞く）
+  fields: [{ id: "nando", label: "sform.q3", hint: "sform.q3Hint", check: checkDegree }],
   ok: "sform.ok",
   go: "sform.go",
   submit: "sform.submit",

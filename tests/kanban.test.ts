@@ -23,8 +23,7 @@ function panelsOf(stage: unknown): string[] {
 describe("オフィスの カンバン（学生の 付せんが 動く）", () => {
   it("見張る 画面は 台本に ある", () => {
     const p2 = panelsOf(stage2Json);
-    for (const k of ["tester:", "pullreq:stage2-fix", "tickets:stage2-bug"])
-      expect(p2).toContain(k);
+    for (const k of ["tester:", "fix-check:", "tickets:stage2-bug"]) expect(p2).toContain(k);
     const p3 = panelsOf(stage3Json);
     for (const k of ["tickets:aoba-take", "tickets:aoba-done"]) expect(p3).toContain(k);
   });
@@ -32,12 +31,10 @@ describe("オフィスの カンバン（学生の 付せんが 動く）", () =
   it("ステージ2: テストの 後に 出て、To Do → Doing → Done", () => {
     expect(kanbanView("stage2", "s01-tester-start", [])!.mine).toBeNull();
     expect(kanbanView("stage2", "s02-bug-work", ["tester:"])!.mine!.col).toBe(0);
-    expect(kanbanView("stage2", "s02-bug-work", ["tester:", "pullreq:stage2-fix"])!.mine!.col).toBe(
-      1,
-    );
+    expect(kanbanView("stage2", "s02-bug-work", ["tester:", "fix-check:"])!.mine!.col).toBe(1);
     const done = kanbanView("stage2", "s02-bug-work", [
       "tester:",
-      "pullreq:stage2-fix",
+      "fix-check:",
       "tickets:stage2-bug",
     ])!;
     expect(done.mine!.col).toBe(2);

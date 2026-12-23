@@ -5,12 +5,14 @@ import { useGame } from "@/lib/store";
 import { fill, t } from "@/lib/t";
 import {
   fixedIssueNo,
+  hitsReject,
   judgeTicketComment,
   myIssueTitle,
   TICKET_BOARDS,
   useMyIssues,
   type IssueDraft,
 } from "@/lib/tickets";
+import { useIssueNotices } from "@/lib/issue-notices";
 import { usePlay } from "@/stages/play-store";
 import { RubyText } from "@/ui/RubyText";
 import { Avatar } from "@/ui/hud/NMChat";
@@ -63,6 +65,8 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
   const [added, setAdded] = useState<Comment[]>([]);
   const [closed, setClosed] = useState(false);
   const [miss, setMiss] = useState(false);
+  /** 反対の 意味の ことばが 入って いた（rejectMiss を 出す）。 */
+  const [rejected, setRejected] = useState(false);
   const [hours, setHours] = useState<number | null>(null);
   const [estMiss, setEstMiss] = useState<"long" | "reason" | null>(null);
   // 新しい コメント（ヘンディさんの 返事）が 画面の 下に かくれない ように、見える 所まで 動かす
@@ -113,7 +117,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
     if (no === goal && phase === "open") setPhase("comment");
   };
   const send = () => {
-    const commentOk = judgeTicketComment(text, board.comment.keywords);
+    const commentOk = judgeTicketComment(text, board.comment.keywords, board.comment.reject);
     logAnswer({
       kind: "write",
       itemId: `ticket:${board.id}:comment`,
@@ -123,12 +127,16 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
     });
     if (!commentOk) {
       playSfx("click");
+      setRejected(hitsReject(text, board.comment.reject));
       setMiss(true);
       return;
     }
     playSfx("ok");
     setMiss(false);
     setAdded([{ who: "me", text: text.trim() }, board.reply]);
+    useIssueNotices
+      .getState()
+      .add({ id: `${board.id}:${goal}:comment`, no: goal, who: board.reply.who });
     setText("");
     setPhase(after("comment"));
   };
@@ -161,6 +169,9 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
       { who: "me", text: `${t("ticket.estimateLine", { h: hours })} ${text.trim()}` },
       est.reply,
     ]);
+    useIssueNotices
+      .getState()
+      .add({ id: `${board.id}:${goal}:estimate`, no: goal, who: est.reply.who });
     setText("");
     setPhase(after("estimate"));
   };
@@ -365,7 +376,9 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                     role="status"
                     data-testid="ticket-miss"
                   >
-                    <RubyText text={board.comment.miss} />
+                    <RubyText
+                      text={rejected && board.comment.rejectMiss ? board.comment.rejectMiss : board.comment.miss}
+                    />
                   </p>
                 )}
                 <button

@@ -64,7 +64,8 @@ export async function openStage(page: Page, url: string, tries = 3): Promise<voi
  */
 export async function passWordPreview(page: Page): Promise<void> {
   const go = page.getByTestId("word-preview-go");
-  await go.waitFor({ state: "visible", timeout: 15_000 });
+  // CI では 3D の 読みこみ中に 画面が 20秒を こえて 止まる ことが あるので、長めに 待つ
+  await go.waitFor({ state: "visible", timeout: 60_000 });
   if (!(await go.isEnabled().catch(() => false))) {
     const cards = page.locator('[data-testid^="word-preview-card-"]');
     const count = await cards.count();
@@ -72,15 +73,15 @@ export async function passWordPreview(page: Page): Promise<void> {
       const card = cards.nth(i);
       const id = (await card.getAttribute("data-testid"))?.replace("word-preview-card-", "");
       if (id && (await page.getByTestId(`word-preview-status-${id}`).count()) > 0) continue;
-      await card.click();
-      await page.getByTestId("word-card-know").click();
+      await card.click({ timeout: 60_000 });
+      await page.getByTestId("word-card-know").click({ timeout: 60_000 });
       await page
         .getByTestId("word-card")
         .waitFor({ state: "detached", timeout: 5000 })
         .catch(() => {});
     }
   }
-  await go.click();
+  await go.click({ timeout: 60_000 });
 }
 
 /**

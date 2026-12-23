@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { Incident, IncidentDevice } from "@/content/schema";
+import type { Incident, IncidentDevice, IncidentIssue } from "@/content/schema";
 import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import {
@@ -22,6 +22,8 @@ import { resetMyIssues, saveMyIssue, TICKET_BOARDS } from "@/lib/tickets";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 import { PriorityChip } from "@/ui/hud/TicketsPanel";
+import { TestPanel } from "@/ui/hud/TestPanel";
+import { testModeOf } from "@/lib/test-koumoku";
 
 const DEVICE_LABEL: Record<IncidentDevice, UiKey> = { pc: "incident.pc", sp: "incident.sp" };
 const DEVICE_ICON: Record<IncidentDevice, string> = { pc: "💻", sp: "📱" };
@@ -44,10 +46,19 @@ const FIELD_LABEL: Record<Exclude<IssueFieldId, "title">, UiKey> = {
  * - repro: 両方の 幅で「席を 予約する」を 押し、どんな ときに 起きるかを 答える（読む 確認なので 選択式）。
  * - issue: 題・4つの 欄・重要度の 理由を 自分で 書く（選択式に しない）。重要度は 選ぶ（決める だけ）。
  * - verify: 直った サイトで、両方の 幅で 押せる ことを 確かめる（直した 所の ほかも 見る）。
+ * - koumoku・yaru・test-issue・kakunin・tometa・kekka: 本番に 出す 前の テスト（TestPanel。content/test.json）。
  * 判定は ぼかさない（不正解・不合格と 書き、直す ことを 1つ 添える）。何回でも やり直せる。
  */
-export function IncidentPanel({ mode: rawMode, onDone }: { mode: string; onDone: () => void }) {
+export function IncidentPanel({ mode, onDone }: { mode: string; onDone: () => void }) {
+  // テスト（テスト項目の 表・テストする・確認ページ・結果の 1文。docs/design/19_案件の構成.md §17）
+  const test = testModeOf(mode);
+  if (test) return <TestPanel mode={test} onDone={onDone} />;
+  return <IncidentMain mode={mode} onDone={onDone} />;
+}
+
+function IncidentMain({ mode: rawMode, onDone }: { mode: string; onDone: () => void }) {
   const { incident, mode } = parseIncidentMode(rawMode);
+  const board = TICKET_BOARDS.find((b) => b.id === incident.board);
   const [device, setDevice] = useState<IncidentDevice>("pc");
   const [presses, setPresses] = useState<Press[]>([]);
   const [done, setDone] = useState(false);
@@ -144,7 +155,15 @@ export function IncidentPanel({ mode: rawMode, onDone }: { mode: string; onDone:
           {/* 右: する こと */}
           <section className="cream-box flex min-h-0 flex-col gap-2 overflow-y-auto rounded-2xl p-3">
             {mode === "issue" ? (
-              <IssueForm incident={incident} onMade={() => setDone(true)} onDone={onDone} />
+              <IssueForm
+                logId={`incident:${incident.id}`}
+                spec={incident.issue}
+                repo={board?.repo ?? ""}
+                no={board?.goal ?? 1}
+                save={{ task: incident.id, screen: incident.site.page }}
+                onMade={() => setDone(true)}
+                onDone={onDone}
+              />
             ) : (
               <CheckSteps
                 incident={incident}
@@ -434,18 +453,29 @@ function CheckSteps({
   );
 }
 
-/** イシューを 書く（GitHub の New issue の 形。ボタンの 字は 本物と 同じ 英語）。 */
-function IssueForm({
-  incident,
+/**
+ * イシューを 書く（GitHub の New issue の 形。ボタンの 字は 本物と 同じ 英語）。本番の エラーと テスト（TestPanel）で 使う。
+ * save が ある ときだけ、学生の イシューとして 残す（チケットと プルリクエストの 画面が 番号と 本文を 読む）。
+ */
+export function IssueForm({
+  logId,
+  spec,
+  repo,
+  no,
+  save,
   onMade,
   onDone,
 }: {
-  incident: Incident;
+  /** 答えの 記録の itemId の 前の 部分（「incident:aoba-reserve」など）。 */
+  logId: string;
+  spec: IncidentIssue;
+  repo: string;
+  /** 作った イシューの 番号。 */
+  no: number;
+  save?: { task: string; screen: string };
   onMade: () => void;
   onDone: () => void;
 }) {
-  const spec = incident.issue;
-  const board = TICKET_BOARDS.find((b) => b.id === incident.board);
   const nickname = useGame((s) => s.profile.nickname);
   const [texts, setTexts] = useState<IssueTexts>(EMPTY_ISSUE);
   const [priority, setPriority] = useState<Priority | null>(null);
@@ -465,21 +495,21 @@ function IssueForm({
     for (const id of ISSUE_FIELDS)
       logAnswer({
         kind: "write",
-        itemId: `incident:${incident.id}:${id}`,
+        itemId: `${logId}:${id}`,
         label: t(id === "title" ? "incident.issueTitle" : FIELD_LABEL[id]),
         answer: texts[id],
         result: r.items[id] ? "ok" : "ng",
       });
     logAnswer({
       kind: "choice",
-      itemId: `incident:${incident.id}:priority`,
+      itemId: `${logId}:priority`,
       label: spec.priority.ask,
       answer: priority ? t(PRIORITY_LABEL[priority]) : "",
       result: r.priority ? "ok" : "ng",
     });
     logAnswer({
       kind: "write",
-      itemId: `incident:${incident.id}:why`,
+      itemId: `${logId}:why`,
       label: spec.priority.why.ask,
       answer: texts.why,
       result: r.why ? "ok" : "ng",
@@ -490,21 +520,23 @@ function IssueForm({
     }
     playSfx("ok");
     // 学生が 作った イシュー（チケットと プルリクエストの 画面が 番号と 本文を 読む）
-    resetMyIssues();
-    saveMyIssue({
-      task: incident.id,
-      screen: incident.site.page,
-      title: texts.title.trim(),
-      priority: priority ?? undefined,
-      draft: {
-        where: texts.where,
-        action: texts.action,
-        actual: texts.actual,
-        expected: texts.expected,
-      },
-    });
+    if (save) {
+      resetMyIssues();
+      saveMyIssue({
+        task: save.task,
+        screen: save.screen,
+        title: texts.title.trim(),
+        priority: priority ?? undefined,
+        draft: {
+          where: texts.where,
+          action: texts.action,
+          actual: texts.actual,
+          expected: texts.expected,
+        },
+      });
+    }
     // 作り直した ので、学生の イシューは 1つ目（goal の 番号）
-    setMade(board?.goal ?? 1);
+    setMade(no);
     onMade();
   };
 
@@ -525,7 +557,7 @@ function IssueForm({
         <div className="overflow-hidden rounded-xl border border-[#d0d7de] bg-white text-[#1f2328]">
           <p className="flex flex-wrap items-center gap-x-2 bg-[#24292f] px-3 py-0.5 text-sm leading-[2.2] font-extrabold text-white">
             <span aria-hidden>🐙</span>
-            <span>{board?.repo}</span>
+            <span>{repo}</span>
             <span>· Issues</span>
           </p>
           <p className="flex flex-wrap items-center gap-2 px-3 py-1 text-lg leading-[2.2] font-extrabold">
@@ -566,7 +598,7 @@ function IssueForm({
     <div className="flex flex-col gap-1.5" data-testid="incident-issue">
       <p className="flex flex-wrap items-center gap-x-2 rounded-xl bg-[#24292f] px-3 py-0.5 text-sm leading-[2.2] font-extrabold text-white">
         <span aria-hidden>🐙</span>
-        <span>{board?.repo}</span>
+        <span>{repo}</span>
         <span>· New issue</span>
       </p>
       <p
