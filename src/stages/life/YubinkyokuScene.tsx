@@ -112,7 +112,7 @@ export function YubinkyokuScene() {
         look: [HAKARI[0] + 0.12, 1.12, HAKARI[2] - 0.05],
         fov: 44,
       },
-      hikae: { pos: [HIKAE[0], 1.62, -1.7], look: [HIKAE[0], 0.92, HIKAE[2] - 0.02], fov: 34 },
+      hikae: { pos: [HIKAE[0], 1.62, -1.7], look: [HIKAE[0], 0.92, HIKAE[2] + 0.1], fov: 34 },
     },
     camera: { mode: "follow", distance: 3.4, height: 2.3 },
     bounds: { minX: -4.35, maxX: 4.35, minZ: -1.8, maxZ: PO_FRONT - 0.15, maxY: PO_WALL - 0.2 },

@@ -7,7 +7,7 @@ export const KURASHI_RISA: V3 = [0.55, 0, 1.75];
 export const KURASHI_SHOTS: Record<string, Shot> = {
   "kurashi-kami": {
     pos: [KURASHI_KAMI[0], 1.12, KURASHI_KAMI[2] + 0.62],
-    look: [KURASHI_KAMI[0], 0.88, KURASHI_KAMI[2]],
+    look: [KURASHI_KAMI[0], 0.835, KURASHI_KAMI[2]],
     fov: 40,
   },
   /** かべの カレンダー（年末調整。12月に 進んだ ことが 分かる）。 */

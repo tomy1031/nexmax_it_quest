@@ -485,7 +485,7 @@ export function HomeScene({
           <KurashiKami doc="nenmatsu-okasan" pos={EMS_BOX} approach={[-0.4, 0.1]} yaw={Math.PI} />
           <WhySpot
             why="nenmatsu-yaku"
-            position={[EMS_BOX[0] + 0.02, EMS_BOX[1] + 0.03, EMS_BOX[2] - 0.22]}
+            position={[EMS_BOX[0] + 0.02, EMS_BOX[1] + 0.03, EMS_BOX[2] + 0.24]}
             size={[0.3, 0.06, 0.12]}
           />
         </>
