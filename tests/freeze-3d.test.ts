@@ -9,7 +9,7 @@ describe("うしろの 3D を 止める 画面", () => {
   });
 
   it("豆知識の カードの 間は 止める", () => {
-    expect(freezes3D({ ...initialPlay, tip: "kaisha" })).toBe(true);
+    expect(freezes3D({ ...initialPlay, tip: "shisaku-yamada" })).toBe(true);
   });
 
   it("3D を 見ながら 使う パネルの 間は 止めない", () => {

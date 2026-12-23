@@ -3143,7 +3143,15 @@ export const researchFile = z.object({
 /** セリフの「聞く」の 読み（content/speak.json）。声だけに 使い、学生の 目には 入らない。 */
 export const speakFile = z.object({
   $comment: z.string().optional(),
-  readings: z.array(z.tuple([z.string().min(1), z.string().regex(/^[ぁ-ゖァ-ヶー]+$/)])),
+  /** 読みは かなだけ。「、」は、もとの 字にも 同じ 数だけ ある ときだけ 使える（「今、」→「いま、」）。 */
+  readings: z.array(
+    z
+      .tuple([z.string().min(1), z.string().regex(/^[ぁ-ゖァ-ヶー][ぁ-ゖァ-ヶー、]*$/)])
+      .refine(
+        ([word, reading]) => word.split("、").length === reading.split("、").length,
+        "読みの「、」の 数が もとの 字と ちがう",
+      ),
+  ),
 });
 
 // ── NMChat ────────────────────────────────────────────
@@ -4942,6 +4950,36 @@ export const clientsFile = z.object({
     .min(1),
 });
 export type ClientsFile = z.infer<typeof clientsFile>;
+
+/**
+ * オープニングの 動画の セリフと 字幕（content/movies/*.json。docs/design/24_オープニングの動画.md）。
+ * start・end は 動画の 秒。who: f・m = 主人公の 女の子・男の子（未来の 自分）、both = 2人で いっしょに。
+ */
+export const movieLine = z
+  .object({
+    id: z.string().regex(/^[a-z0-9-]+$/),
+    who: z.enum(["f", "m", "both"]),
+    text: learnerText,
+    /** 小さく 添える 英語。いちばん 大切な 最後の 1行には 付けない。 */
+    en: z.string().min(1).optional(),
+    start: z.number().min(0),
+    end: z.number().min(0),
+  })
+  .refine((l) => l.end > l.start, "end は start より あと");
+export const movieFile = z
+  .object({
+    $comment: z.string().optional(),
+    id: z.string().regex(/^[a-z0-9-]+$/),
+    video: z.string().min(1),
+    seconds: z.number().positive(),
+    lines: z.array(movieLine).min(1),
+  })
+  .refine(
+    (m) =>
+      m.lines.every((l, i) => l.end <= m.seconds && (i === 0 || l.start >= m.lines[i - 1]!.end)),
+    "字幕の 時間が 重なって いるか、動画より 長い",
+  );
+export type MovieData = z.infer<typeof movieFile>;
 
 // ── 受託：要件定義の 前半（content/youken.json。docs/design/19_案件の構成.md §18） ──
 

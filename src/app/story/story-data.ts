@@ -1,3 +1,5 @@
+import openingJson from "@content/movies/opening.json";
+import type { MovieData } from "@/content/schema";
 import type { UiKey } from "@/lib/t";
 
 /**
@@ -88,33 +90,26 @@ export const STORY_PAGES: StoryPage[] = [
 ];
 
 /**
- * ストーリーの 最初の ムービー。**仮（アテ）**: tomy さん 2026-12-15「ムービーは べっと 検討するので、アテで 入れて おいてください」。
- * 今 ある 絵を ゆっくり 切りかえる スライドで、最後に「ようこそ」と 世界の 名前だけ 出す。ナレーションは 無い。
- *
- * 本物に 替える ときは、ここ 1か所を 差しかえる:
- * - 動画が できたら { kind: "video", src: "video/opening.mp4", end: … } に する（OpeningMovie が video を 流す）。
- * - 3D の カメラ映像に する ときは、OpeningMovie の kind を 1つ 足す（場面と カメラの 道すじを ここに 書く）。
- * 4つ目〜7つ目の 場面は、あとの 4〜7枚目（勉強する 中身）と 同じ 順番に そろえる。
+ * ストーリーの 最初の ムービー（docs/design/24_オープニングの動画.md）。
+ * 2032年の 自分から 電話が 来て、ネクストシティ大阪を 見せて くれる。セリフと 字幕の 時間は content/movies/opening.json。
+ * 動画の 中には 字幕を 焼きこんで いない（ふりがなを 読み方の データから 付けて、画面の 上に 重ねる）。
  */
-export type MovieShot = { image: string; seconds: number };
-export type MovieEnd = { image: string };
-export type OpeningMovieDef =
-  | { kind: "slides"; shots: MovieShot[]; end: MovieEnd }
-  | { kind: "video"; src: string; end: MovieEnd };
+export type OpeningMovieDef = {
+  /** 上から 順に、流せる 形式の ものを 使う。 */
+  sources: { src: string; type: string }[];
+  /** 読みこむ 間の 絵。 */
+  poster: string;
+  captions: MovieData;
+  /** おわりの「ようこそ」「ネクストシティ大阪」の 後ろの 絵。 */
+  end: { image: string };
+};
 
 export const OPENING_MOVIE: OpeningMovieDef = {
-  kind: "slides",
-  shots: [
-    // 朝の 電車 → 町を 歩く → 会社の ビルに 着く
-    { image: "img/words/chikatetsu.webp", seconds: 3.5 },
-    { image: "img/words/tatemono.webp", seconds: 3.5 },
-    { image: "img/words/honsha.webp", seconds: 3.5 },
-    // これからの 仕事（4〜7枚目と 同じ 順番）
-    { image: "img/words/uchiawase.webp", seconds: 2.5 },
-    { image: "img/words/kinmusaki.webp", seconds: 2.5 },
-    { image: "img/words/meeting.webp", seconds: 2.5 },
-    { image: "img/words/gamen.webp", seconds: 2.5 },
+  sources: [
+    { src: openingJson.video, type: "video/mp4" },
+    { src: openingJson.video.replace(/\.mp4$/, ".webm"), type: "video/webm" },
   ],
-  // 最後: ネクストシティ大阪の 地球儀に「ようこそ」「ネクストシティ大阪」
+  poster: "video/opening-poster.webp",
+  captions: openingJson as MovieData,
   end: { image: `${S}draft-world.webp` },
 };
