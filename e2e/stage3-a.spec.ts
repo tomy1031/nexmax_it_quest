@@ -35,13 +35,15 @@ test("ステージ3 その1: 配属から 山本社長に あいさつして 席
   // 遅い 機械（CI）で 6分ほど。持ち時間は その 2倍
   const log = await runStage3(page, { stopAt: "s03-listen", minutes: 36 });
 
-  expect(log.sections).toEqual(["s01-haizoku", "s02-team"]);
+  expect(log.sections).toEqual(["s01-haizoku", "s01-taki", "s01-chizu", "s01-shirabe", "s02-team"]);
   // 場面の 画面を 1つも 飛ばして いない
   expect(log.panels).toEqual([
     "talk:morning",
     "wrap-report:chorei-standup",
     "talk:chorei-standup",
     "talk:chorei",
+    "taki:play",
+    "taki:map",
     "nmchat:aoba-project",
     "tickets:aoba-take",
     "tickets:aoba-late",
@@ -65,7 +67,9 @@ test("ステージ3 その1: 配属から 山本社長に あいさつして 席
   }));
   expect(saved.team?.map((m) => m.id)).toContain(PARTNER.id);
   expect(saved.team?.find((m) => m.id === PARTNER.id)?.name).toBe(PARTNER.name);
-  expect(saved.done).toEqual(expect.arrayContaining(["s01-haizoku", "s02-team"]));
+  expect(saved.done).toEqual(
+    expect.arrayContaining(["s01-haizoku", "s01-taki", "s01-chizu", "s01-shirabe", "s02-team"]),
+  );
   expect(errors).toEqual([]);
 });
 

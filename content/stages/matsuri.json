@@ -146,13 +146,34 @@
           "text": "時間と 持って 行く 物を 聞きましょう。"
         },
         {
-          "t": "focus",
-          "target": "listen-matsuri-sasoi"
+          "t": "say",
+          "who": "hendy",
+          "text": "川の そばで あります。"
         },
         {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "matsuri-sasoi"
+          "t": "say",
+          "who": "hendy",
+          "text": "夕方 5時に、駅の 改札で 会いましょう。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "はい。何を 持って 行きますか。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "お金です。現金だけの 店が 多いです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "花火は、夜 7時半に 始まります。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "雨が 降ったら、花火は ありません。"
         },
         {
           "t": "say",

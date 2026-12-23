@@ -6880,7 +6880,7 @@
     {
       "id": "maniau",
       "word": "間に合う",
-      "forms": ["間に 合い", "間に 合う"],
+      "forms": ["間に 合い", "間に 合う", "間に合い"],
       "icon": "🏃",
       "easy": "時間の 前に 着きます。",
       "en": "to be in time",
@@ -13725,6 +13725,54 @@
         "貸せません",
         "貸せ"
       ]
+    },
+    {
+      "id": "taki",
+      "word": "滝",
+      "icon": "💧",
+      "easy": "山の 上から、水が 下へ 落ちる 所です。",
+      "en": "waterfall",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "滝の 地図を 見よう",
+        "where": "配属",
+        "en": "Let's look at the waterfall map."
+      },
+      "example": "山で 大きい 滝を 見ました。",
+      "exampleEn": "I saw a big waterfall in the mountains."
+    },
+    {
+      "id": "dan",
+      "word": "段",
+      "icon": "🪜",
+      "easy": "階段の ように、上から 順番に ならぶ 所です。",
+      "en": "step; stage",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "滝の 地図は、テストの 段です。",
+        "where": "テスト",
+        "en": "On the waterfall map, we are at the test step."
+      },
+      "example": "上の 段から、順番に 進みます。",
+      "exampleEn": "We go in order from the top step."
+    },
+    {
+      "id": "hoshu",
+      "word": "保守",
+      "icon": "🔧",
+      "easy": "使って いる アプリを 見て、直す 仕事です。",
+      "en": "maintenance",
+      "kind": "it",
+      "jlpt": "N1",
+      "used": {
+        "text": "保守",
+        "where": "ゲームの 世界",
+        "en": "maintenance"
+      },
+      "example": "アプリの 保守を して います。",
+      "exampleEn": "I do maintenance on the app."
     }
   ]
 }

@@ -302,6 +302,8 @@ export const panelId = z.enum([
   "kurashi",
   /** 生活の ステージ2の 紙を 読む・計算する・書く 画面（mode は「ファイル:画面」。例 "heya:madori"。content/seikatsu/*.json。docs/design/25_生活のステージ2.md）。 */
   "seikatsu",
+  /** ウォーターフォールの 時間（mode: play = ゲームの 世界の 10の 場面・map = かべの 滝の 地図。content/taki.json。docs/design/24_レクチャーの時間.md）。 */
+  "taki",
   /** 印鑑（mode: chumon = 注文書・kakunin = 字を 確かめる・osu = 紙に 押す・yubin = 郵便の 受け取り。docs/design/27_買い物と印鑑.md §4）。 */
   "inkan",
 ]);
@@ -3755,11 +3757,10 @@ export type ListeningLines = z.infer<typeof listeningLines>;
 export const LISTENING_KINDS = [
   "aisatsu",
   "setsumei",
-  "hoso",
   "irai",
   "yotei",
   "rusuban",
-  "annai",
+  "kaigi",
 ] as const;
 export type ListeningKind = (typeof LISTENING_KINDS)[number];
 
@@ -4141,6 +4142,83 @@ export const questFile = z
     });
   });
 export type Quest = z.infer<typeof questFile>;
+
+/* ------------------------------------------------------------------ *
+ * ウォーターフォールの 時間（content/taki.json。docs/design/24_レクチャーの時間.md）
+ * 授業用の 10の 場面と、会社の かべの 滝の 地図。
+ * ------------------------------------------------------------------ */
+
+/** 文を 出す 決まり。if は 全部 選んだ とき、unless は どれも 選んで いない ときだけ 出る。 */
+const takiWhen = {
+  if: z.array(z.string().min(1)).min(1).optional(),
+  unless: z.array(z.string().min(1)).min(1).optional(),
+};
+export const takiTalk = z.object({
+  /** guide = ネクマックス ／ boss = 社長 ／ player = 遊ぶ 人（順番で 回る）／ guest = お客さま ／ system = 地の 文。 */
+  who: z.enum(["guide", "boss", "engineer", "player", "guest", "system"]),
+  text: learnerText,
+  ...takiWhen,
+});
+export type TakiTalk = z.infer<typeof takiTalk>;
+/** 困った ことを ならべる 所（issues = テストで 見つかった 物 ／ left = 直さないで 出した 物）。 */
+const takiShow = z.object({ show: z.enum(["issues", "left"]) });
+export const takiOption = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  text: learnerText,
+  ...takiWhen,
+  /** 選んだ あとに 起きた こと。 */
+  lines: z.array(takiTalk).min(1),
+});
+export type TakiOption = z.infer<typeof takiOption>;
+export const takiScene = z.object({
+  id: z.string().regex(/^s\d+$/),
+  /** 章の 名前（滝の 段）。 */
+  name: learnerText,
+  desc: learnerText,
+  /** 場面の 左に 立つ 人。 */
+  cast: z.enum(["guide", "boss", "engineer"]),
+  /** その 人の ドット絵（quest-art.tsx の 絵。base = 水色の ネクマックス ／ p07 など = 30の 場面の 相手役）。 */
+  art: z.string().regex(/^(base|angel|engineer|p\d\d)$/),
+  lines: z.array(z.union([takiTalk, takiShow])).min(1),
+  ask: learnerText,
+  options: z.array(takiOption).min(3).max(4),
+});
+export type TakiScene = z.infer<typeof takiScene>;
+/** テストの 章で 出て くる 困った こと。back は 決める はずだった 場面、days は 直す 日の 数。 */
+export const takiIssue = z.object({
+  id: z.string().regex(/^[a-z]+$/),
+  text: learnerText,
+  back: z.string(),
+  days: z.number().int().min(1).max(9),
+  ...takiWhen,
+});
+export type TakiIssue = z.infer<typeof takiIssue>;
+export const takiStep = z.object({
+  id: z.string().regex(/^[a-z]+$/),
+  name: learnerText,
+  term: learnerText,
+  en: z.string().min(1),
+  text: z.array(learnerText).min(1).max(2),
+});
+export type TakiStep = z.infer<typeof takiStep>;
+/** どの ステージが 滝の どの 段か。from が あれば、その 段から 上に もどった 印を 出す。 */
+export const takiStage = z.object({
+  stage: z.string().min(1),
+  sections: z.array(z.string().min(1)).min(1).optional(),
+  step: z.string(),
+  from: z.string().optional(),
+});
+export type TakiStage = z.infer<typeof takiStage>;
+export const takiFile = z.object({
+  $comment: z.string().optional(),
+  /** 見積もりの 選び方ごとの、テストで 直せる 日の 数。 */
+  days: z.record(z.string(), z.number().int().min(0)),
+  scenes: z.array(takiScene).length(10),
+  issues: z.array(takiIssue).min(1),
+  steps: z.array(takiStep).length(5),
+  stages: z.array(takiStage).min(1),
+});
+export type TakiData = z.infer<typeof takiFile>;
 
 /* ------------------------------------------------------------------ *
  * ネクストメイクライブラリ（docs/design/11_ネクストメイクライブラリ.md）。

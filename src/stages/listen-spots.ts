@@ -22,15 +22,26 @@ export interface ListenSpot {
 
 const BOARD = { d: 1.5, x: 0.34, y: 0.42, h: 0.64 };
 
+/** 会社の フロアで、ヘンディさんの 話を 聞く。 */
+const HENDY: ListenSpot = { base: "hendy", up: 0.35, left: 0.5, board: BOARD };
+
 export const LISTEN_SPOTS: Record<string, ListenSpot> = {
   "chorei-yotei": { base: "irai-hendy", up: 0.35, left: 0.5, board: BOARD },
-  "security-yakusoku": { base: "hendy", up: 0.35, left: 0.5, board: BOARD },
-  "eki-chien": {
-    base: "led-boards",
-    up: 0.1,
-    board: { d: 1.8, x: 0.2, y: 0.42, h: 0.54 },
-    face: { icon: "📢" },
+  "chorei-kankyo": HENDY,
+  "chorei-sekkei": HENDY,
+  "chorei-review": HENDY,
+  "mtg-test": HENDY,
+  "mtg-kikaku": HENDY,
+  "mtg-uchiawase": HENDY,
+  // 会議室: 机の むこうから、いすに 座った ヘンディさんの 顔を 見る（meeting の SEATS.hendy）
+  "mtg-furikaeri": {
+    base: { pos: [-0.7, 1.4, -0.7], look: [1.0, 1.05, -1.5], fov: 50 },
+    up: 0.66,
+    left: 0.45,
+    // 自分の 頭より 手前に 立てる
+    board: { ...BOARD, d: 0.8 },
   },
+  "security-yakusoku": { base: "hendy", up: 0.35, left: 0.5, board: BOARD },
   "nyukan-rule": {
     base: { pos: [-0.3, 1.7, -2.2], look: [-1.7, 1.2, -6], fov: 50 },
     up: 0.3,
@@ -38,7 +49,7 @@ export const LISTEN_SPOTS: Record<string, ListenSpot> = {
     board: BOARD,
   },
   // 机の むこうから、いすに 座った 奥田さんの 顔を 見る（office30-parts の OKUDA_X・CHAIR_Z）
-  "shokudo-tsukaikata": {
+  "chorei-neon": {
     base: { pos: [-3.0, 1.5, -1.0], look: [-2.25, 1.0, 0.78], fov: 48 },
     up: 0.6,
     left: 0.45,
@@ -77,85 +88,11 @@ export const LISTEN_SPOTS: Record<string, ListenSpot> = {
     board: { ...BOARD, x: 0.2 },
     face: { image: "img/people/matsui-3d.webp" },
   },
-  "kanpai-aisatsu": { base: "seat-back", up: 0.35, left: 0.5, board: BOARD },
-  "super-hoso": {
-    base: "deli",
-    up: 0.3,
-    board: { d: 1.2, x: 0.2, y: 0.42, h: 0.6 },
-    face: { icon: "📢" },
-  },
-  "hyakkin-hoso": {
-    base: { pos: [0.3, 1.6, 3.2], look: [0, 1.5, -2], fov: 52 },
-    up: 0.25,
-    board: { d: 1.2, x: 0.16, y: 0.42, h: 0.6 },
-    face: { icon: "📢" },
-  },
-  "inari-guide": {
-    base: "torii-big",
-    up: 0.1,
-    board: { ...BOARD, x: 0.14 },
-    face: { icon: "🚩" },
-  },
-  "isha-setsumei": { base: "doctor", up: 0.35, left: 0.5, board: { ...BOARD, d: 0.85, x: 0.3 } },
-  "bosai-hoso": {
-    base: "room",
-    up: 0.2,
-    board: { ...BOARD, x: 0.12 },
-    face: { icon: "📢" },
-  },
-  "ginko-card": { base: "clerk", up: 0.35, left: 0.5, board: BOARD },
   // 会議室の スクリーンに 出る（カメラも もとの アップの まま）
   "mg-shigoto": { base: "board" },
   "mg-henji": { base: "board" },
   "shacho-compe": { base: "compe-shacho" },
   "shacho-owari": { base: "compe-shacho" },
-  // 週末の 町: 案内の 人の 横に、場面の 板が ある
-  // 会社の 自分の フロア（はじめての 週末の 花見の さそい）
-  "hanami-sasoi": { base: "hendy", up: 0.35, left: 0.5, board: BOARD },
-  // 夏祭り・忘年会の さそい（会社）、初詣の 放送（神社）
-  "matsuri-sasoi": { base: "hendy", up: 0.35, left: 0.5, board: BOARD },
-  "bonenkai-annai": { base: "hendy", up: 0.35, left: 0.5, board: BOARD },
-  "hatsumode-hoso": {
-    base: "hoso",
-    up: 0.3,
-    board: { d: 1.4, x: 0.2, y: 0.42, h: 0.6 },
-    face: { icon: "📢" },
-  },
-  "nara-shika": { base: "guide" },
-  "kobe-kitano": { base: "guide" },
-  // 本人限定受取（不在票の ステージ）。国際郵便と 同じ 郵便局の 窓口
-  "yubin-honnin": { base: "madoguchi", up: 0.35, left: 0.5, board: BOARD },
-  "ems-madoguchi": { base: "madoguchi", up: 0.35, left: 0.5, board: BOARD },
-  "taifu-news": {
-    base: "taifu-tv",
-    up: 0.35,
-    left: 0.45,
-    board: { d: 0.8, x: 0.34, y: 0.42, h: 0.6 },
-    face: { icon: "📺" },
-  },
-  "shucho-hoso": {
-    base: "shanai",
-    up: 0.2,
-    board: { d: 1, x: 0.14, y: 0.42, h: 0.56 },
-    face: { icon: "📢" },
-  },
-  "hanko-setsumei": { base: "tenshu", up: 0.35, left: 0.5, board: { ...BOARD, d: 1.2 } },
-  "heya-setsumei": { base: "staff", up: 0.35, left: 0.5, board: { ...BOARD, d: 1.2 } },
-  // ヘンディさんの となりに 立つ りささん（keihi-shots.ts の KEIHI_RISA）
-  "keihi-dashikata": {
-    base: { pos: [-0.7, 1.5, 4.1], look: [-1.75, 0.95, 1.75], fov: 46 },
-    up: 0.35,
-    left: 0.5,
-    board: BOARD,
-  },
-  "kenshin-annai": { base: "reception", up: 0.35, left: 0.5, board: BOARD },
-  "nenmatsu-setsumei": {
-    base: "kurashi-risa",
-    up: 0.35,
-    left: 0.5,
-    // 自分の 頭より 手前に 立てる
-    board: { ...BOARD, d: 0.8 },
-  },
 };
 
 export const LISTEN_FOCUS = "listen-";

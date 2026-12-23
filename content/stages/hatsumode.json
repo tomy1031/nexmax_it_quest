@@ -169,13 +169,24 @@
           "text": "放送が あります。聞いて みましょう。"
         },
         {
-          "t": "focus",
-          "target": "listen-hatsumode-hoso"
+          "t": "say",
+          "who": "announce",
+          "text": "お参りの 列は、道の 右がわです。"
         },
         {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "hatsumode-hoso"
+          "t": "say",
+          "who": "announce",
+          "text": "帰る 人は、左がわを 歩いて ください。"
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "古い お守りは、左の 箱に 入れて ください。"
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "おみくじは、右の 建物に あります。"
         },
         {
           "t": "unfocus"

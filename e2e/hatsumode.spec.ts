@@ -3,7 +3,7 @@ import { runKurashi, type KurashiRun } from "./kurashi-common";
 
 /**
  * はじめての 初詣（docs/design/13_週ごとの並び.md §22）。
- * 新年の あいさつ → 神社の 放送を 聞いて 打つ → 列・古い お守り → お参り → おみくじ → 絵馬に 書く → ぜんざいと お正月の 話。
+ * 新年の あいさつ → 神社の 放送を 聞く → 列・古い お守り → お参り → おみくじ → 絵馬に 書く → ぜんざいと お正月の 話。
  * 1本目は キーの 無い 人（書いて 答える）で 最初から 修了証まで。3D の 物は 合図を 送らずに マウスで 押す。
  * 2本目は 声で 話す 場面だけ。1つの 場面だけ 見る とき: HATSUMODE_FROM=<場面> npx playwright test e2e/hatsumode.spec.ts
  */
@@ -27,12 +27,7 @@ const real: KurashiRun["real"] = {
 test("はじめての 初詣を 最初から 最後まで 通す（書いて 答える）", async ({ page }) => {
   const r = await runKurashi(page, { id: "hatsumode", from: only, until: only, write, real });
   if (only) return;
-  expect(r.panels).toEqual([
-    "listening-lines:hatsumode-hoso",
-    "kurashi:hatsumode-ema",
-    "talk:hatsumode-hanashi",
-    "certificate",
-  ]);
+  expect(r.panels).toEqual(["kurashi:hatsumode-ema", "talk:hatsumode-hanashi", "certificate"]);
   expect(r.tips).toEqual([
     "hatsumode-densha",
     "omairi-4kai",

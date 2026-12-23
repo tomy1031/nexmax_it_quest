@@ -71,7 +71,6 @@ test("100円ショップの ステージを 最初から 最後まで 通す（�
     },
   });
   expect(r.panels).toEqual([
-    "listening-lines:hyakkin-hoso",
     "talk:hyakkin-ask",
     "talk:hyakkin-hanko",
     "seikatsu:hyakkin:regi",

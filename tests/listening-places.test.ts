@@ -21,8 +21,8 @@ const stageOf = (id: string) =>
   };
 
 describe("各所の 聞く 練習の 教材", () => {
-  it("一覧に 社長の 話と 36本が ある", () => {
-    expect(PRACTICES).toHaveLength(37);
+  it("一覧に 社長の 話と 20本が ある", () => {
+    expect(PRACTICES).toHaveLength(21);
   });
 
   it.each(PRACTICES.map((f) => [f.id, f] as const))(
@@ -87,12 +87,26 @@ describe("各所の 聞く 練習の 教材", () => {
   });
 });
 
+describe("聞く 練習は ITの 仕事の 話だけ（tomy さん 2026-12-23）", () => {
+  it("町の 生活の ステージには 置かない", () => {
+    for (const f of PRACTICES) {
+      const area = STAGE_ORDER.find((s) => s.save === f.place.stage)!;
+      expect(area.road, f.id).toBe("work");
+    }
+  });
+  it("朝礼・ミーティングの 話が いちばん 多い", () => {
+    const count = (k: string) => PRACTICES.filter((f) => f.place.kind === k).length;
+    for (const k of new Set(PRACTICES.map((f) => f.place.kind)))
+      if (k !== "kaigi") expect(count("kaigi"), k).toBeGreaterThan(count(k));
+  });
+});
+
 describe("一覧の 計算", () => {
-  const f = PRACTICES.find((x) => x.id === "eki-chien")!;
+  const f = PRACTICES.find((x) => x.id === "security-yakusoku")!;
   it("ステージを 終えたか、一度でも 打ったら 聞ける", () => {
     expect(canPractice(f, {}, {})).toBe(false);
-    expect(canPractice(f, { ame: { cleared: true } }, {})).toBe(true);
-    expect(canPractice(f, {}, { "eki-chien": { 0: { best: 20 } } })).toBe(true);
+    expect(canPractice(f, { security: { cleared: true } }, {})).toBe(true);
+    expect(canPractice(f, {}, { "security-yakusoku": { 0: { best: 20 } } })).toBe(true);
   });
   it("文ごとの ％は、まだの 文が 0", () => {
     expect(lineBests(f, { 1: { best: 80 } })).toEqual([0, 80, 0, 0, 0, 0]);
@@ -111,7 +125,7 @@ describe("3D の 見せ方", () => {
     fov: 50,
   };
   it("focus の 名前から id を 取る", () => {
-    expect(listenIdOf("listen-eki-chien")).toBe("eki-chien");
+    expect(listenIdOf("listen-security-yakusoku")).toBe("security-yakusoku");
     expect(listenIdOf("hendy")).toBeNull();
   });
   it("見る 所を 下げて 話す 人を 上へ よせ、板は カメラの 前に 立つ", () => {

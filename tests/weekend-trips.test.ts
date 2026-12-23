@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { LISTEN_SPOTS, listenIdOf } from "../src/stages/listen-spots";
 
@@ -89,13 +89,11 @@ describe.each(["nara", "kobe", "hanami"])("週末の %s", (id) => {
     expect(missing).toEqual([]);
   });
 
-  it("聞く 練習（打って 入れる）が 1つ、先輩に 話す 所が 1つ ある。「どう する？」は 2問まで", () => {
+  it("日常の 話なので、打つ 聞く 練習は 入れない（tomy さん 2026-12-23）。先輩に 話す 所が 1つ ある。「どう する？」は 2問まで", () => {
     const beats = data.sections.flatMap((s) => s.beats);
-    expect(beats.filter((b) => b.t === "panel" && b.id === "listening-lines")).toHaveLength(1);
+    expect(beats.filter((b) => b.t === "panel" && b.id === "listening-lines")).toHaveLength(0);
     expect(beats.filter((b) => b.t === "panel" && b.id === "talk")).toHaveLength(1);
     expect(beats.filter((b) => b.t === "choice").length).toBeLessThanOrEqual(2);
-    const mode = beats.find((b) => b.id === "listening-lines")!.mode!;
-    expect(readdirSync("content/listenings")).toContain(`${mode}.json`);
   });
 });
 
@@ -190,9 +188,9 @@ describe.each(["matsuri", "bonenkai", "hatsumode"])("季節の 行事 %s", (id) 
     expect(missing).toEqual([]);
   });
 
-  it("聞く 練習が 1つ、話す 所が 1つ、自分で 書く 所が 1つ 以上 ある", () => {
+  it("日常の 話なので、打つ 聞く 練習は 入れない（tomy さん 2026-12-23）。話す 所が 1つ、自分で 書く 所が 1つ 以上 ある", () => {
     const panels = all.filter((b) => b.t === "panel");
-    expect(panels.filter((b) => b.id === "listening-lines")).toHaveLength(1);
+    expect(panels.filter((b) => b.id === "listening-lines")).toHaveLength(0);
     expect(panels.filter((b) => b.id === "talk")).toHaveLength(1);
     expect(panels.filter((b) => b.id === "kurashi").length).toBeGreaterThan(0);
   });

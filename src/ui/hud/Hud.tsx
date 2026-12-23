@@ -25,6 +25,7 @@ import { MemoBox } from "@/ui/hud/MemoPanel";
 import { Dialogue } from "@/ui/hud/Dialogue";
 import { TipCard } from "@/ui/hud/TipCard";
 import { WhyCard } from "@/ui/hud/WhyCard";
+import { TakiMapCard } from "@/ui/taki/TakiMapCard";
 import { HintGlow, LadderSteps } from "@/ui/hud/HintLadder";
 import { WordHelp } from "@/ui/hud/WordHelp";
 import { WordPreview } from "@/ui/hud/WordPreview";
@@ -48,7 +49,7 @@ export function Hud() {
   const line = usePlay((s) => s.line);
   const verdict = usePlay((s) => s.verdict);
   const dream = usePlay((s) => s.dream);
-  const wordCard = usePlay((s) => Boolean(s.wordCard || s.why));
+  const wordCard = usePlay((s) => Boolean(s.wordCard || s.why || s.takiMap));
   const nippo = useNippoOpen((s) => Boolean(s.open));
   const root = useRef<HTMLDivElement>(null);
   const toolbar = useRef<HTMLDivElement>(null);
@@ -164,6 +165,7 @@ export function Hud() {
       {menu && <Menu onClose={() => setMenu(false)} initialMap={startOnMap} />}
       <WordHelp />
       <WhyCard />
+      <TakiMapCard />
     </div>
   );
 }

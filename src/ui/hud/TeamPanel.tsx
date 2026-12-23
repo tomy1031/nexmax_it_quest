@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { logInput } from "@/lib/answers";
 import { fetchClassmates, type Classmate } from "@/lib/classmates";
 import { ensureTeam, MAX_TEAM, useTeam, type TeamMember } from "@/lib/team/store";
-import { t } from "@/lib/t";
+import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
 
 type Mode = "solo" | "multi";
@@ -15,7 +15,18 @@ const MORE = MAX_TEAM - 1;
  * ログインしていて DB が 動いていれば 同じ 学校・期生の 一覧から えらぶ。それ以外は ニックネームを 入れる。
  * えらんだ 順が 質問の 順番。
  */
-export function TeamPanel({ onDone }: { onDone: () => void }) {
+export function TeamPanel({
+  onDone,
+  lead = "team.lead",
+  pick = "team.pickLead",
+  order = "team.order",
+}: {
+  onDone: () => void;
+  /** 題の 下の 説明・名簿の 上の 説明・順番の 名前（質問の 時間の ほかでも 使う とき）。 */
+  lead?: UiKey;
+  pick?: UiKey;
+  order?: UiKey;
+}) {
   const setMembers = useTeam((s) => s.setMembers);
   const initial = useMemo(() => ensureTeam(), []);
   const me = initial[0]!;
@@ -96,7 +107,7 @@ export function TeamPanel({ onDone }: { onDone: () => void }) {
           <RubyText text={t("team.title")} />
         </h2>
         <p className="text-cocoa text-lg leading-[2.1] font-bold">
-          <RubyText text={t("team.lead")} />
+          <RubyText text={t(lead)} />
         </p>
       </div>
 
@@ -125,7 +136,7 @@ export function TeamPanel({ onDone }: { onDone: () => void }) {
           ) : useList ? (
             <>
               <p className="font-bold">
-                <RubyText text={t("team.pickLead")} />
+                <RubyText text={t(pick)} />
               </p>
               <div className="flex max-h-56 flex-wrap gap-2 overflow-y-auto p-1">
                 {classmates.map((c) => {
@@ -186,7 +197,7 @@ export function TeamPanel({ onDone }: { onDone: () => void }) {
 
       <div className="flex flex-col gap-2">
         <span className="text-cocoa text-sm font-extrabold">
-          <RubyText text={t("team.order")} />
+          <RubyText text={t(order)} />
         </span>
         <ol className="flex flex-wrap gap-2" data-testid="team-chips">
           {team.map((m, i) => (

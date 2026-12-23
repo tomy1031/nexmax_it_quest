@@ -21,7 +21,6 @@ test("東京へ 出張を 最初から 最後まで 通す（書いて 答える
   expect(r.panels).toEqual([
     "kurashi:shucho-densha",
     "kurashi:shucho-kippu",
-    "listening-lines:shucho-hoso",
     "talk:shucho-aisatsu",
     "talk:shucho-miyage",
     "certificate",

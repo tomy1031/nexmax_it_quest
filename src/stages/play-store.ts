@@ -102,6 +102,8 @@ export interface PlayState {
   wordCard: string | null;
   /** 開いて いる「日本の なぜ？」（content/whys.json の id）。台本は 待たない。 */
   why: string | null;
+  /** かべの 滝の 地図を 大きく 見て いる（台本は 待たない。docs/design/24_レクチャーの時間.md §3-5）。 */
+  takiMap: boolean;
   /**
    * 「今日は ここまで」で 止まって いる（docs/design/05_先生の画面.md §4）。止まって いない ときは null。
    * sectionId は 入ろうと した 場面、sectionIds は その ステージの 場面の 順番（開いたかを 確かめる のに 使う）。
@@ -152,6 +154,7 @@ export const initialPlay: PlayState = {
   wordCheck: null,
   wordCard: null,
   why: null,
+  takiMap: false,
   lock: null,
   wear: null,
   face: null,
@@ -227,6 +230,12 @@ export const playActions = {
   },
   closeWhy(): void {
     usePlay.setState({ why: null });
+  },
+  openTakiMap(): void {
+    usePlay.setState({ takiMap: true });
+  },
+  closeTakiMap(): void {
+    usePlay.setState({ takiMap: false });
   },
 };
 

@@ -868,13 +868,20 @@
           "pose": "listen"
         },
         {
-          "t": "focus",
-          "target": "listen-yubin-honnin"
+          "t": "say",
+          "who": "clerk",
+          "text": "こんにちは。届いた 紙を 見せて ください。"
         },
         {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "yubin-honnin"
+          "t": "say",
+          "who": "clerk",
+          "text": "お名前を 言って ください。"
+        },
+        {
+          "t": "memo-add",
+          "id": "listen-honnin",
+          "title": "受け取りの 窓口",
+          "text": "届いた 紙 → 名前 → 本人確認の 物"
         },
         {
           "t": "fx",

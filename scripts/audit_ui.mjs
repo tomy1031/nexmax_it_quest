@@ -33,6 +33,9 @@ const args = process.argv.slice(2);
 const urlArgIdx = args.indexOf("--url");
 const externalUrl = urlArgIdx >= 0 ? args[urlArgIdx + 1] : null;
 const strict = !args.includes("--no-fail");
+// 1つの 組の 画面だけ 調べる（例 --only taki。作っている 間に 使う。PR の 前は 付けずに 全部）
+const onlyArgIdx = args.indexOf("--only");
+const only = onlyArgIdx >= 0 ? args[onlyArgIdx + 1] : null;
 
 async function waitForServer(url, timeoutMs = 15000) {
   const start = Date.now();
@@ -666,6 +669,97 @@ async function main() {
       await page.waitForTimeout(200);
     }
 
+    /** 36. ウォーターフォールの 時間（docs/design/24_レクチャーの時間.md）: PC と スマホの 幅。 */
+    async function auditTaki() {
+      await seedStorage(page);
+      for (const [size, width, height] of [
+        ["pc", 1280, 720],
+        ["sp", 390, 844],
+      ]) {
+        await page.setViewportSize({ width, height });
+        await page.evaluate(() => localStorage.removeItem("nexmax-it-quest:taki"));
+        await page.goto(`${baseUrl}/stage/stage3?fast=1&from=s01-taki`, {
+          waitUntil: "domcontentloaded",
+        });
+        await page.waitForFunction(() => Boolean(window.__quest?.play().scene), null, {
+          timeout: 60000,
+        });
+        await page.evaluate(() => window.__quest.openPanel("taki", "play"));
+        await page.waitForSelector('[data-testid="taki-start"]');
+        await checkScreen(`36_01_taki_title_${size}`);
+        await page.click('[data-testid="taki-code"]');
+        await page.fill('[data-testid="taki-code-input"]', "12");
+        await page.click('[data-testid="taki-code-send"]');
+        await checkScreen(`36_02_taki_code_${size}`);
+        // 4人の 途中の 記録を 置いて 開き直す（4人で 選ぶ 所・1人の 理由・テストの 図・終わり）
+        const team = ["ソク", "ソピア", "ダラ", "チャンナ"];
+        const picks = {
+          s1: "s1-sugu",
+          s2: "s2-hai",
+          s3: "s3-zenbu",
+          s4: "s4-ato",
+          s5: "s5-30",
+          s6: "s6-sugu",
+          s7: "s7-hai",
+          s8: "s8-mama",
+          s9: "s9-sugu",
+          s10: "s10-naosu",
+        };
+        const upTo = (n) => Object.fromEntries(Object.entries(picks).slice(0, n));
+        for (const [name, game, step] of [
+          ["03_choose", { names: team, scene: 2, picks: upTo(2) }, "choose"],
+          ["04_reason", { names: ["ソク"], scene: 2, picks: upTo(3) }, "reason"],
+          ["05_test", { names: team, scene: 7, picks: upTo(7) }, "map"],
+          ["06_end", { names: team, scene: 10, picks }, "end"],
+        ]) {
+          await page.evaluate((g) => {
+            localStorage.setItem(
+              "nexmax-it-quest:taki",
+              JSON.stringify({ state: { game: { reasons: {}, ...g }, team: [] }, version: 1 }),
+            );
+          }, game);
+          await page.reload({ waitUntil: "domcontentloaded" });
+          await page.waitForFunction(() => Boolean(window.__quest?.play().scene), null, {
+            timeout: 60000,
+          });
+          await page.evaluate(() => window.__quest.openPanel("taki", "play"));
+          const wanted = step === "end" ? '[data-testid="taki-end"]' : `[data-step="${step}"]`;
+          for (let i = 0; i < 80 && (await page.locator(wanted).count()) === 0; i += 1) {
+            const next = page.locator('[data-testid="taki"] [data-quest="next"]');
+            if ((await next.count()) > 0) await next.click();
+            else await page.waitForTimeout(200);
+          }
+          await page.waitForSelector(wanted);
+          await checkScreen(`36_${name.replace("_", "_taki_")}_${size}`);
+        }
+        // 滝の 地図: いつもの 段と、上に もどった 段（第13週・第16週）
+        for (const [name, stage, from] of [
+          ["07", "stage3", "s01-chizu"],
+          ["08", "sekkei", "s03-awanai"],
+          ["09", "shogai", "s02-saigen"],
+        ]) {
+          await page.goto(`${baseUrl}/stage/${stage}?fast=1&from=${from}`, {
+            waitUntil: "domcontentloaded",
+          });
+          await page.waitForFunction(() => Boolean(window.__quest?.play().scene), null, {
+            timeout: 60000,
+          });
+          await closePreview();
+          await page.evaluate(() => window.__quest.openPanel("taki", "map"));
+          await page.waitForSelector('[data-testid="taki-map"]');
+          await checkScreen(`36_${name}_taki_map_${stage}_${size}`);
+        }
+      }
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.evaluate(() => localStorage.removeItem("nexmax-it-quest:taki"));
+    }
+    if (only === "taki") {
+      await auditTaki();
+      console.log(`\n合計: ${allIssues.length} 件の問題（--only taki）。${OUT_DIR}`);
+      if (strict && allIssues.length > 0) process.exitCode = 1;
+      return;
+    }
+
     // 01. タイトル（初回・設定前）
     await seedStorage(page, { ready: false });
     await page.goto(`${baseUrl}/`, { waitUntil: "load" });
@@ -1023,32 +1117,23 @@ async function main() {
       ["33j_panel_terminal_type", "/stage/shitsumon-adv?fast=1", "shitsumon", "aoba-port:fix"],
       ["33k_panel_code_fix", "/stage/review?fast=1", "mypull", "contact-fix:fix"],
       ["33l_panel_call_out", "/stage/denwa-adv?fast=1", "dengon", "call:aoyama-orikaeshi"],
-      // 生活の ステージ2（docs/design/25_生活のステージ2.md）の 部屋・経費・健診の 作業の 画面と、聞く 練習（kurashi の 作業は 25）
-      ["34_01_ems_madoguchi", "/stage/ems?fast=1", "listening-lines", "ems-madoguchi"],
+      // 生活の ステージ2（docs/design/25_生活のステージ2.md）の 部屋・経費・健診の 作業の 画面（kurashi の 作業は 25）
       ["34_02_heya_joken", "/stage/heya?fast=1", "tsutaeru", "heya-joken"],
       ["34_03_heya_madori", "/stage/heya?fast=1", "seikatsu", "heya:madori"],
-      ["34_04_heya_setsumei", "/stage/heya?fast=1", "listening-lines", "heya-setsumei"],
       ["34_05_heya_okane", "/stage/heya?fast=1", "seikatsu", "heya:okane"],
-      ["34_06_keihi_dashikata", "/stage/keihi?fast=1", "listening-lines", "keihi-dashikata"],
       ["34_07_keihi_rireki", "/stage/keihi?fast=1", "seikatsu", "keihi:rireki"],
       ["34_08_keihi_shinsei", "/stage/keihi?fast=1", "seikatsu", "keihi:shinsei"],
       ["34_09_keihi_modori", "/stage/keihi?fast=1", "seikatsu", "keihi:modori"],
       ["34_10_kenshin_oshirase", "/stage/kenshin?fast=1", "seikatsu", "kenshin:oshirase"],
       ["34_11_kenshin_yoru", "/stage/kenshin?fast=1", "seikatsu", "kenshin:yoru"],
       ["34_12_kenshin_asagohan", "/stage/kenshin?fast=1", "tsutaeru", "kenshin-asagohan"],
-      ["34_13_kenshin_annai", "/stage/kenshin?fast=1", "listening-lines", "kenshin-annai"],
       ["34_14_kenshin_kekka", "/stage/kenshin?fast=1", "seikatsu", "kenshin:kekka"],
-      ["34_15_nenmatsu_setsumei", "/stage/nenmatsu?fast=1", "listening-lines", "nenmatsu-setsumei"],
-      ["34_16_shucho_hoso", "/stage/shucho?fast=1", "listening-lines", "shucho-hoso"],
-      ["34_17_taifu_news", "/stage/taifu?fast=1", "listening-lines", "taifu-news"],
       ["34_18_taifu_zaitaku", "/stage/taifu?fast=1", "tsutaeru", "taifu-zaitaku"],
       // 買い物と 印鑑（docs/design/27_買い物と印鑑.md）
-      ["34_19_hyakkin_hoso", "/stage/hyakkin?fast=1", "listening-lines", "hyakkin-hoso"],
       ["34_20_hyakkin_ask", "/stage/hyakkin?fast=1", "talk", "hyakkin-ask"],
       ["34_21_hyakkin_regi", "/stage/hyakkin?fast=1", "seikatsu", "hyakkin:regi"],
       ["34_22_hyakkin_tomo", "/stage/hyakkin?fast=1", "talk", "hyakkin-tomo"],
       ["34_23_hanko_chumon", "/stage/hanko?fast=1", "inkan", "chumon"],
-      ["34_24_hanko_setsumei", "/stage/hanko?fast=1", "listening-lines", "hanko-setsumei"],
       ["34_25_hanko_kakunin", "/stage/hanko?fast=1", "inkan", "kakunin"],
       ["34_26_hanko_osu", "/stage/hanko?fast=1", "inkan", "osu"],
       ["34_27_yubin_inkan", "/stage/hanko?fast=1", "inkan", "yubin"],
@@ -1067,6 +1152,8 @@ async function main() {
       await page.waitForFunction((i) => window.__quest.play().panel?.id === i, id);
       await checkScreen(name);
     }
+
+    await auditTaki();
 
     // 06. 修了証
     await page.goto(`${baseUrl}/certificate/stage1`, { waitUntil: "load" });
@@ -1126,13 +1213,13 @@ async function main() {
     await page.evaluate(() => {
       const key = "nexmax-it-quest:game";
       const g = JSON.parse(localStorage.getItem(key) ?? '{"state":{},"version":3}');
-      g.state.stages = { ...g.state.stages, ame: { ...g.state.stages?.ame, cleared: true } };
+      g.state.stages = { ...g.state.stages, sekkei: { ...g.state.stages?.sekkei, cleared: true } };
       localStorage.setItem(key, JSON.stringify(g));
     });
     await page.goto(`${baseUrl}/listen`, { waitUntil: "load" });
     await page.waitForSelector('[data-testid="listen-list"]');
     await checkScreen("19n_listen_list");
-    await page.click('[data-testid="listen-open-eki-chien"]');
+    await page.click('[data-testid="listen-open-chorei-sekkei"]');
     await page.waitForSelector('[data-testid="lines-start"]');
     await checkScreen("19o_listen_practice");
     await page.click('[data-testid="lines-start"]');
@@ -1234,44 +1321,29 @@ async function main() {
     await page.click('[data-testid="lines-start"]');
     await page.waitForSelector('[data-testid="lines-stage-hear"]');
     await checkScreen("20m_compe_kiku_hear");
-    // 20n〜20s. 週末の 奈良・神戸（docs/design/13_週ごとの並び.md §15・§16）: 案内の 人の 話を 聞く 画面・月曜日に 話す 画面
-    for (const [stage, mode, n, m, k] of [
-      ["nara", "nara-shika", "20n", "20o", "20p"],
-      ["kobe", "kobe-kitano", "20q", "20r", "20s"],
+    // 20n〜20s. 週末の 奈良・神戸（docs/design/13_週ごとの並び.md §15・§16）: 月曜日に 話す 画面
+    for (const [stage, k] of [
+      ["nara", "20p"],
+      ["kobe", "20s"],
     ]) {
-      await openStagePanel(stage, "listening-lines", mode, "lines-intro");
-      await checkScreen(`${n}_${stage}_kiku_intro`);
-      await page.click('[data-testid="lines-start"]');
-      await page.waitForSelector('[data-testid="lines-stage-hear"]');
-      await checkScreen(`${m}_${stage}_kiku_hear`);
       await openStagePanel(stage, "talk", `${stage}-shumatsu`, "talk-write");
       await checkScreen(`${k}_${stage}_getsuyo`);
     }
-    // 20t〜20w. はじめての 週末の 花見（同 §17）: 聞く・持ち物を 分ける・カンボジアの 話
-    await openStagePanel("hanami", "listening-lines", "hanami-sasoi", "lines-intro");
-    await checkScreen("20t_hanami_kiku_intro");
-    await page.click('[data-testid="lines-start"]');
-    await page.waitForSelector('[data-testid="lines-stage-hear"]');
-    await checkScreen("20u_hanami_kiku_hear");
+    // 20t〜20w. はじめての 週末の 花見（同 §17）: 持ち物を 分ける・カンボジアの 話
     await openStagePanel("hanami", "kurashi", "hanami-buntan", "marine-check");
     await checkScreen("20v_hanami_buntan");
     await openStagePanel("hanami", "talk", "hanami-hanashi", "talk-typed-start");
     await checkScreen("20w_hanami_hanashi");
-    // 20x. 季節の 行事（同 §19〜§21。夏祭り・忘年会・初詣）: 聞く・書く・話す
-    for (const [stage, mode, work, talk] of [
-      ["matsuri", "matsuri-sasoi", "matsuri-yotei", "matsuri-hanashi"],
-      ["bonenkai", "bonenkai-annai", "bonenkai-henji", "bonenkai-speech"],
-      ["hatsumode", "hatsumode-hoso", "hatsumode-ema", "hatsumode-hanashi"],
+    // 20x. 季節の 行事（同 §20〜§22。夏祭り・忘年会・初詣）: 書く・話す
+    for (const [stage, work, talk] of [
+      ["matsuri", "matsuri-yotei", "matsuri-hanashi"],
+      ["bonenkai", "bonenkai-henji", "bonenkai-speech"],
+      ["hatsumode", "hatsumode-ema", "hatsumode-hanashi"],
     ]) {
-      await openStagePanel(stage, "listening-lines", mode, "lines-intro");
-      await checkScreen(`20x_${stage}_1_kiku_intro`);
-      await page.click('[data-testid="lines-start"]');
-      await page.waitForSelector('[data-testid="lines-stage-hear"]');
-      await checkScreen(`20x_${stage}_2_kiku_hear`);
       await openStagePanel(stage, "kurashi", work, "marine-check");
-      await checkScreen(`20x_${stage}_3_kaku`);
+      await checkScreen(`20x_${stage}_1_kaku`);
       await openStagePanel(stage, "talk", talk, "talk-typed-start");
-      await checkScreen(`20x_${stage}_4_hanashi`);
+      await checkScreen(`20x_${stage}_2_hanashi`);
     }
     await openStagePanel("ido-compe", "ido-happyo", "junbi", "compe-junbi");
     await checkScreen("20g_compe_junbi");

@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { enterPlanetArea, micReady, passWordPreview, tapMic } from "./helpers";
+import { enterTakiCode } from "./taki-common";
 import { mkdirSync, readFileSync } from "node:fs";
 // ことばの データ（テストは リポジトリの 一番上で 動く）
 const wordsJson = JSON.parse(readFileSync("content/words.json", "utf8")) as unknown;
@@ -379,6 +380,11 @@ export async function runStage3(
         });
       }
       switch (p.panel.id) {
+        case "taki":
+          // ゲームの 世界（10の 場面の 中身は e2e/taki.spec.ts。ここは 番号で 先へ 進む）と 滝の 地図
+          if (p.panel.mode === "map") await page.getByTestId("taki-map-close").click();
+          else await enterTakiCode(page);
+          break;
         case "nmchat":
           await page.getByTestId("channel-aoba-project").click();
           await page.waitForTimeout(300);
@@ -574,7 +580,9 @@ export async function runStage3(
             await expect(page.getByTestId("talk-line")).toHaveAttribute("data-own", "true", {
               timeout: 10000,
             });
-            expect(await plainText(page, "talk-line")).toBe("昨日はネオンモールのアプリを作りました。");
+            expect(await plainText(page, "talk-line")).toBe(
+              "昨日はネオンモールのアプリを作りました。",
+            );
           }
           for (let i = 0; i < 40; i += 1) {
             await page.waitForTimeout(500);

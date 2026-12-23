@@ -3,7 +3,7 @@ import { runKurashi, type KurashiRun } from "./kurashi-common";
 
 /**
  * 夏祭り（docs/design/13_週ごとの並び.md §20）。
- * 先輩の 話を 聞いて 打つ → 浴衣を 選ぶ → 屋台の 札で 1,000円の 買い物 → ヨーヨー → 盆踊り → 花火の 遠さ → 祭りの 話。
+ * 先輩の さそいを 聞いて 予定を 書く → 浴衣を 選ぶ → 屋台の 札で 1,000円の 買い物 → ヨーヨー → 盆踊り → 花火の 遠さ → 祭りの 話。
  * 1本目は キーの 無い 人（書いて 答える）で 最初から 修了証まで。3D の 物は 合図を 送らずに マウスで 押す。
  * 2本目は 声で 話す 場面だけ。1つの 場面だけ 見る とき: MATSURI_FROM=<場面> npx playwright test e2e/matsuri.spec.ts
  */
@@ -26,7 +26,6 @@ test("夏祭りを 最初から 最後まで 通す（書いて 答える）", a
   const r = await runKurashi(page, { id: "matsuri", from: only, until: only, write, real });
   if (only) return;
   expect(r.panels).toEqual([
-    "listening-lines:matsuri-sasoi",
     "kurashi:matsuri-yotei",
     "kurashi:matsuri-hanabi",
     "talk:matsuri-hanashi",

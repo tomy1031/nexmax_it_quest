@@ -39,7 +39,6 @@ test("部屋を 借りる ステージを 最初から 最後まで 通す（キ
   expect(r.panels).toEqual([
     "tsutaeru:heya-joken",
     "seikatsu:heya:madori",
-    "listening-lines:heya-setsumei",
     "seikatsu:heya:okane",
     "certificate",
   ]);

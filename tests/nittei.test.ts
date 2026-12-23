@@ -236,6 +236,7 @@ describe("台本（content/stages/mail.json）", () => {
       ),
     );
     expect(panels).toEqual([
+      "listening-lines:mtg-uchiawase",
       "nittei:aoba-meeting:find",
       "nittei:aoba-meeting:sample",
       "mail:aoba-nittei",

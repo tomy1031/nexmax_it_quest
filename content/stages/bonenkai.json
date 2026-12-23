@@ -133,13 +133,34 @@
           "text": "いつ、どこで するか、聞きましょう。"
         },
         {
-          "t": "focus",
-          "target": "listen-bonenkai-annai"
+          "t": "say",
+          "who": "hendy",
+          "text": "来週の 金曜日、夜 7時です。"
         },
         {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "bonenkai-annai"
+          "t": "say",
+          "who": "hendy",
+          "text": "駅の 前の 店に 来て ください。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "会費は、1人 4,000円です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "食べられない 物が あったら、教えて ください。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "1人ずつ、短い あいさつを します。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今年 よかった ことを 話して ください。"
         },
         {
           "t": "say",
