@@ -357,12 +357,7 @@ function Namae({ onDone }: { onDone: () => void }) {
           <p className="text-base font-bold">ho-ren-so: report, inform, consult</p>
         </div>
       )}
-      {/* 6枚の 下に かくれない ように、いつも 下に 見せる */}
-      {all && (
-        <div className="sticky bottom-0 flex justify-end">
-          <NextButton onClick={onDone} />
-        </div>
-      )}
+      {all && <NextButton onClick={onDone} />}
     </>
   );
 }
@@ -617,7 +612,12 @@ function Fuda({ written, onDone }: { written: Record<string, string>; onDone: ()
           );
         })}
       </div>
-      {all && <NextButton onClick={onDone} />}
+      {/* 6枚の 下に かくれない ように、いつも 下に 見せる */}
+      {all && (
+        <div className="sticky bottom-0 flex justify-end">
+          <NextButton onClick={onDone} />
+        </div>
+      )}
     </>
   );
 }
