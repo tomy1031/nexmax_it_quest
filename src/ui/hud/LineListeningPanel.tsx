@@ -503,7 +503,10 @@ function LinesRun({
     <>
       <Dock>
         {/* せまい 画面では たてに 積む（上に 虫食いの 文、下に 打つ 所） */}
-        <div className="flex h-[46vh] max-h-[340px] min-h-[300px] w-full gap-3 max-md:h-auto max-md:max-h-[64dvh] max-md:flex-col-reverse max-md:justify-end max-md:overflow-y-auto">
+        {/* 声が 作れない ときは エラーの 箱の 分だけ 高くする（下の ボタンが 外に 出ないように） */}
+        <div
+          className={`flex w-full gap-3 max-md:h-auto max-md:max-h-[64dvh] max-md:flex-col-reverse max-md:justify-end max-md:overflow-y-auto ${voiceError ? "min-h-[300px]" : "h-[46vh] max-h-[340px] min-h-[300px]"}`}
+        >
           <section
             className="glass-rainbow pop text-ink relative flex w-[42%] min-w-0 flex-col gap-1.5 overflow-visible rounded-[26px] px-4 py-2.5 max-md:w-full max-md:shrink-0"
             data-testid="lines-memo"

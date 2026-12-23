@@ -674,7 +674,7 @@ function InboxStep({
         </article>
 
         {/* 見分ける 点と、決める ボタン */}
-        <aside className="flex min-h-0 flex-col gap-2 overflow-y-auto border-l-2 border-[#d0d7de] bg-[#f6f8fa] p-3">
+        <aside className="flex min-h-0 flex-col gap-1.5 overflow-y-auto border-l-2 border-[#d0d7de] bg-[#f6f8fa] px-3 py-2">
           <p className="font-extrabold">
             <RubyText text={t(later ? "sec2.mail.checks" : "sec.mail.checks")} />
           </p>
