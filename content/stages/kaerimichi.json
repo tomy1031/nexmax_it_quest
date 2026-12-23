@@ -2,7 +2,7 @@
   "id": "kaerimichi",
   "title": "日本の 生活：帰りの 電車",
   "subtitle": "飲み会の あと、終電で 家に 帰ります。",
-  "day": "04-01",
+  "day": "04-23",
   "chapters": [
     {
       "no": 1,
@@ -50,7 +50,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -287,7 +287,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "sfx",
@@ -375,7 +375,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -434,7 +434,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -519,7 +519,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -688,7 +688,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "sfx",
@@ -776,7 +776,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "say",
@@ -841,7 +841,7 @@
       "beats": [
         {
           "t": "wear",
-          "outfit": "suit"
+          "outfit": "office"
         },
         {
           "t": "todo-done",
@@ -908,7 +908,7 @@
         {
           "t": "say",
           "who": "nexmax",
-          "text": "明日の 朝、もう一度 お礼を 言いましょう。",
+          "text": "月曜日に、もう一度 お礼を 言いましょう。",
           "pose": "cheer"
         },
         {

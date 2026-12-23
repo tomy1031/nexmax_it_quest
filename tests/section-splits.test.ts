@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import bosai from "@content/stages/bosai.json";
+import idoKikaku from "@content/stages/ido-kikaku.json";
 import stage1 from "@content/stages/stage1.json";
 import yubin from "@content/stages/yubin.json";
 import { stageFile } from "@/content/schema";
@@ -86,8 +87,8 @@ describe("入社式の 会場を 3つの 場面に 分けた（docs/design/01_�
   });
 });
 
-describe("最後の 後ろに あとから 足した 場面（地震の そなえ・不在票）", () => {
-  it.each([bosai, yubin].map((x) => [x.id, stageFile.parse(x)] as const))(
+describe("最後の 後ろに あとから 足した 場面（地震の そなえ・不在票・社内コンペの 練習）", () => {
+  it.each([bosai, yubin, idoKikaku].map((x) => [x.id, stageFile.parse(x)] as const))(
     "%s: 足す 前に 終えた 人は、クリアの まま。前の 場面が 足りない 人は まだ",
     (id, st) => {
       const all = st.sections.map((s) => s.id);

@@ -117,7 +117,7 @@ describe("ステージごとの 服の 決まり", () => {
       .readdirSync(dir)
       .map((f) => f.replace(".json", ""))
       .filter((id) => stage(id).day === "04-01" && id !== "stage1");
-    expect(day1.length).toBeGreaterThan(5);
+    expect(day1.length).toBeGreaterThan(2);
     for (const id of [...day1, "stage3", "stage3-adv"])
       expect(new Set(wearsOf(id)), id).toEqual(new Set(["suit"]));
     const ss = stage("skillsheet");
@@ -126,7 +126,19 @@ describe("ステージごとの 服の 決まり", () => {
   });
 
   it("ふだんの 仕事の 日は スーツを 着せない", () => {
-    for (const id of ["nippo", "ticket", "review", "yukyu", "shitsumon", "sekkei", "denwa"])
+    for (const id of [
+      "nippo",
+      "ticket",
+      "review",
+      "yukyu",
+      "shitsumon",
+      "sekkei",
+      "denwa",
+      "security",
+      "irai",
+      "nomikai",
+      "kaerimichi",
+    ])
       expect(new Set(wearsOf(id)), id).toEqual(new Set(["office"]));
     expect(new Set(wearsOf("supermarket"))).toEqual(new Set(["own"]));
   });

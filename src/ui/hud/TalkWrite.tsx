@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { Talk } from "@/content/schema";
-import { logAnswer } from "@/lib/answers";
+import { logAnswer, logInput } from "@/lib/answers";
 import { useGame } from "@/lib/store";
 import { fill, t, type UiKey } from "@/lib/t";
 import {
@@ -11,7 +11,7 @@ import {
   TALK_STUCK_AFTER,
 } from "@/lib/talk-feedback";
 import { usePlay } from "@/stages/play-store";
-import { repeatOk } from "@/lib/voice-check";
+import { looksJapanese, repeatOk } from "@/lib/voice-check";
 import { firstKeiken, useSkillSheet } from "@/lib/skillsheet";
 import { sesReplyCue, talkReply } from "@/lib/ses-replies";
 import { judgeWorkplaceReply, politePracticeModel } from "@/lib/workplace-replies";
@@ -26,6 +26,8 @@ import { TalkPolitePractice } from "@/ui/hud/TalkPolitePractice";
  */
 export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) {
   const w = talk.write!;
+  /** 判定しない 会話（答えられなくても 進む）。 */
+  const free = w.check.length === 0;
   const profile = useGame((s) => s.profile);
   const playVars = usePlay((s) => s.vars);
   const vars = { ...playVars, name: profile.name, nickname: profile.nickname };
@@ -60,18 +62,21 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
     }
     lastWrittenAnswer.current = text;
     const at = w.step ?? 0;
-    const ok =
-      !conflictsWithTask(talk.id, at, text) &&
-      (judgeWorkplaceReply(talk.id, at, text, profile.name, true, profile.nickname) ??
-        repeatOk(text, w.check, w.need));
+    const ok = free
+      ? looksJapanese(text)
+      : !conflictsWithTask(talk.id, at, text) &&
+        (judgeWorkplaceReply(talk.id, at, text, profile.name, true, profile.nickname) ??
+          repeatOk(text, w.check, w.need));
     setCue(ok ? null : sesReplyCue(talk, at, text, [profile.name, profile.nickname]));
-    logAnswer({
-      kind: "write",
+    const answer = {
+      kind: "write" as const,
       itemId: `talkwrite:${talk.id}:text`,
       label: fill(w.ask, vars),
       answer: text,
-      result: ok ? "ok" : "ng",
-    });
+    };
+    // check が 空の 会話は 判定しない（答えの 記録にも 点を 付けない）
+    if (!free) logAnswer({ ...answer, result: ok ? "ok" : "ng" });
+    else logInput(answer);
     if (!ok) setFails((n) => n + 1);
     setResult(ok ? "ok" : "retry");
   };
@@ -227,7 +232,7 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
               data-testid="talk-write-ok"
               role="status"
             >
-              <RubyText text={t("talk.write.ok")} />
+              <RubyText text={t(free ? "talk.feedback.practice" : "talk.write.ok")} />
             </p>
             <button
               type="button"

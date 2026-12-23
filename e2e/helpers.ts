@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
 /**
@@ -251,4 +251,14 @@ export async function passManga(
   await page.getByTestId("koma-next").click();
   if (item.after?.length) await readLent(page, "after", o.shots);
   await page.getByTestId("manga-kashi").waitFor({ state: "detached" });
+}
+
+/** 日付と 時間の 札（台本の time-card）が 出て いたら 閉じる。閉じたら true。 */
+export async function passTimeCardIfShown(page: Page): Promise<boolean> {
+  const card = page.getByTestId("time-card-next");
+  if (!(await card.isVisible())) return false;
+  await expect(card).toBeEnabled({ timeout: 15_000 });
+  await card.click();
+  await expect(card).toBeHidden();
+  return true;
 }

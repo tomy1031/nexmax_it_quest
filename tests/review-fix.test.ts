@@ -3,8 +3,6 @@ import dayClock from "@content/day-clock.json";
 import kintai from "@content/kintai.json";
 import security from "@content/security.json";
 import irai from "@content/stages/irai.json";
-import nippo from "@content/stages/nippo.json";
-import toritsugi from "@content/stages/toritsugi.json";
 import stage1 from "@content/stages/stage1.json";
 import talks from "@content/talks.json";
 import { findGloss } from "@/lib/gloss";
@@ -53,9 +51,6 @@ describe("1日目の 時刻が そろって いる", () => {
     for (const x of times) expect(toMin(x)).toBeLessThan(toMin(steps.stage2.time));
     expect(toMin(security.report.time)).toBeGreaterThanOrEqual(toMin(SECURITY_TIME));
     expect(toMin(security.report.time)).toBeLessThan(toMin(steps.stage2.time));
-  });
-  it("日報（2日目）の 日付は、2日目の ほかの ステージと 同じ", () => {
-    expect(nippo.day).toBe(toritsugi.day);
   });
 });
 

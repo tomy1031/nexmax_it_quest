@@ -974,7 +974,7 @@
       "jlpt": "N4",
       "minna": 41,
       "used": {
-        "text": "明日の 朝、もう一度 お礼を 言いましょう。",
+        "text": "月曜日に、もう一度 お礼を 言いましょう。",
         "where": "終電",
         "en": "Let's say thank you again tomorrow morning."
       },
@@ -12377,7 +12377,7 @@
       "kind": "life",
       "jlpt": "N2",
       "used": {
-        "text": "4月28日に 健康診断が あります。",
+        "text": "7月27日に 健康診断が あります。",
         "where": "会社の お知らせ",
         "en": "There is a health check on April 28."
       },
@@ -12974,6 +12974,21 @@
       },
       "example": "コンフリクトを 2人で 直しました。",
       "exampleEn": "The two of us fixed the conflict."
+    },
+    {
+      "id": "tousha",
+      "word": "当社",
+      "icon": "🏢",
+      "easy": "話して いる 人の 会社です。",
+      "en": "our company",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "当社の ことを 知って いますか。",
+        "where": "スキルシートと 面接"
+      },
+      "example": "当社は アプリを 作って います。",
+      "exampleEn": "Our company makes apps."
     }
   ]
 }

@@ -16,14 +16,16 @@ import {
 import { initialPlay, usePlay } from "@/stages/play-store";
 
 describe("ゲームの中の日と季節", () => {
-  it("入社式の日は、今日から見て次に来る 4月1日", () => {
-    expect(isoDay(gameDate(new Date(2026, 10, 23)))).toBe("2027-04-01");
-    expect(isoDay(gameDate(new Date(2027, 2, 31)))).toBe("2027-04-01");
-    expect(isoDay(gameDate(new Date(2027, 3, 1, 15)))).toBe("2027-04-01");
-    expect(isoDay(gameDate(new Date(2027, 3, 2)))).toBe("2028-04-01");
+  it("入社式の日は 2027年4月1日。授業のとちゅう（2027年4月2日から）も、年は変わらない", () => {
+    vi.useFakeTimers();
+    for (const now of [new Date(2026, 10, 23), new Date(2027, 3, 1), new Date(2027, 5, 18)]) {
+      vi.setSystemTime(now);
+      expect(isoDay(gameDate())).toBe("2027-04-01");
+    }
+    vi.useRealTimers();
   });
   it("4月1日は春", () => {
-    expect(seasonOf(gameDate(new Date(2026, 10, 23)))).toBe("spring");
+    expect(seasonOf(gameDate())).toBe("spring");
   });
   it("月から季節が決まる", () => {
     expect(seasonOf(new Date(2027, 6, 1))).toBe("summer");
@@ -99,8 +101,8 @@ describe("いま遊んでいるステージの日と季節", () => {
       }
     }
     expect(sceneSeasonOf(DAYS.stage1!)).toBe("spring");
-    expect(sceneSeasonOf(DAYS["ido-chosa"]!)).toBe("fresh");
-    expect(sceneSeasonOf(DAYS.hajimete!)).toBe("summer");
+    expect(sceneSeasonOf(DAYS.hajimete!)).toBe("fresh");
+    expect(sceneSeasonOf(DAYS["ido-chosa"]!)).toBe("summer");
     expect(sceneSeasonOf(DAYS.bosai!)).toBe("autumn");
   });
 
@@ -116,12 +118,12 @@ describe("いま遊んでいるステージの日と季節", () => {
     expect(sceneSeason()).toBe("spring");
   });
 
-  it("ステージの日は、入社式から1年の間の日になる", () => {
-    const now = new Date(2026, 10, 23);
-    expect(isoDay(dateOfDay("04-01", now))).toBe("2027-04-01");
-    expect(isoDay(dateOfDay("11-12", now))).toBe("2027-11-12");
-    expect(isoDay(dateOfDay("03-31", now))).toBe("2028-03-31");
+  it("ステージの日は、入社の前の3月から次の年の2月までの日になる", () => {
+    expect(isoDay(dateOfDay("04-01"))).toBe("2027-04-01");
+    expect(isoDay(dateOfDay("11-12"))).toBe("2027-11-12");
+    expect(isoDay(dateOfDay("03-20"))).toBe("2027-03-20");
+    expect(isoDay(dateOfDay("01-15"))).toBe("2028-01-15");
     usePlay.setState({ stageId: "byoin", stageDay: "04-15" });
-    expect(isoDay(sceneDate(now))).toBe("2027-04-15");
+    expect(isoDay(sceneDate())).toBe("2027-04-15");
   });
 });

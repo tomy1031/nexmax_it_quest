@@ -1093,9 +1093,9 @@
     {
       "id": "temizu",
       "title": "手水の 手順",
-      "text": "右手で ひしゃく → 左手 → 右手 → 左手に 水で 口。",
-      "more": "ひしゃくに 口を つけません。",
-      "en": "At the water basin (temizuya): hold the ladle in your right hand and pour water over your left hand; then hold it in your left hand and pour over your right hand; then pour water into your left hand and rinse your mouth. Never touch the ladle with your mouth (Japan National Tourism Organization). Small details can differ from shrine to shrine; follow the sign if there is one.",
+      "text": "右手で ひしゃく → 左手 → 右手 → 口 → 左手。",
+      "more": "口を すすぐ 水は、左手に 入れます。ひしゃくに 口を つけません。少し ちがう 神社も あります。札が あったら、札の とおりに しましょう。",
+      "en": "At the water basin (temizuya): hold the ladle in your right hand and pour water over your left hand; then hold it in your left hand and pour over your right hand; then hold it in your right hand again, pour water into your left hand and rinse your mouth, and finally rinse your left hand once more. Never touch the ladle with your mouth (Association of Shinto Shrines; Ise Jingu). Small details can differ from shrine to shrine; follow the sign if there is one.",
       "image": "/img/tips/temizu.webp",
       "pose": "guide"
     },
