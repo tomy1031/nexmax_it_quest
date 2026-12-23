@@ -39,6 +39,8 @@ const ICON: Record<Mode, string> = { wakeru: "🗂️", namae: "🏷️", matome
  */
 export function HorensoPanel({ mode, onDone }: { mode: string; onDone: () => void }) {
   const m: Mode = MODES.includes(mode as Mode) ? (mode as Mode) : "wakeru";
+  // おわりの 1枚の 間は、書く 所の 題と 説明を 出さない
+  const [fuda, setFuda] = useState(false);
   return (
     <div
       className="pop text-ink flex max-h-[min(96vh,var(--panel-h))] w-full max-w-5xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#cddcf0] bg-[#fffdf7] shadow-2xl"
@@ -50,17 +52,19 @@ export function HorensoPanel({ mode, onDone }: { mode: string; onDone: () => voi
           {ICON[m]}
         </span>
         <span className="text-xl font-extrabold">
-          <RubyText text={t(`horenso.title.${m}` as UiKey)} />
+          <RubyText text={t(fuda ? "horenso.fuda.title" : (`horenso.title.${m}` as UiKey))} />
         </span>
       </header>
-      <p className="border-b border-[#d6e2f0] bg-[#eef4fb] px-4 py-1 text-lg font-extrabold">
-        <RubyText text={t(`horenso.help.${m}` as UiKey)} />
-      </p>
+      {!fuda && (
+        <p className="border-b border-[#d6e2f0] bg-[#eef4fb] px-4 py-1 text-lg font-extrabold">
+          <RubyText text={t(`horenso.help.${m}` as UiKey)} />
+        </p>
+      )}
       <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
         {m === "wakeru" && <Wakeru onDone={onDone} />}
         {m === "namae" && <Namae onDone={onDone} />}
         {m === "matome" && <Matome onDone={onDone} />}
-        {m === "kotoba" && <Kotoba onDone={onDone} />}
+        {m === "kotoba" && <Kotoba onDone={onDone} onFuda={() => setFuda(true)} />}
       </div>
     </div>
   );
@@ -353,7 +357,12 @@ function Namae({ onDone }: { onDone: () => void }) {
           <p className="text-base font-bold">ho-ren-so: report, inform, consult</p>
         </div>
       )}
-      {all && <NextButton onClick={onDone} />}
+      {/* 6枚の 下に かくれない ように、いつも 下に 見せる */}
+      {all && (
+        <div className="sticky bottom-0 flex justify-end">
+          <NextButton onClick={onDone} />
+        </div>
+      )}
     </>
   );
 }
@@ -389,7 +398,7 @@ function Matome({ onDone }: { onDone: () => void }) {
 /** 最初の 1文を 必ず 書く 場面の 数（残りは 選ぶだけで 進める）。 */
 const REQUIRED_WRITES = 2;
 
-function Kotoba({ onDone }: { onDone: () => void }) {
+function Kotoba({ onDone, onFuda }: { onDone: () => void; onFuda: () => void }) {
   const scenes = HORENSO.scenes;
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<HorensoBoxId | null>(null);
@@ -440,6 +449,7 @@ function Kotoba({ onDone }: { onDone: () => void }) {
     setText("");
     setMisses(null);
     setFails(0);
+    if (i + 1 >= scenes.length) onFuda();
     setI((n) => n + 1);
   };
 

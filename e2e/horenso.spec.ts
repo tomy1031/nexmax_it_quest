@@ -225,9 +225,12 @@ async function kotoba(page: Page, tag: string) {
   await page.screenshot({ path: `${SHOTS}/horenso-${tag}-fuda-1.png` });
   // スマホの 幅でも 6枚 ぜんぶと 次への ボタンに とどく
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.waitForTimeout(400);
+  await expect(page.getByTestId("horenso-next")).toBeInViewport();
+  await page.waitForTimeout(1500);
   await page.screenshot({ path: `${SHOTS}/horenso-${tag}-fuda-sp.png` });
   await page.getByTestId("horenso-next").scrollIntoViewIfNeeded();
+  await fuda.nth(5).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
   await page.screenshot({ path: `${SHOTS}/horenso-${tag}-fuda-sp-2.png` });
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.getByTestId("horenso-next").click();

@@ -181,7 +181,9 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
           ["skillsheet", true],
           ["suit", true],
         ]);
-        expect.soft(p.memos.map((m) => m.id)).toEqual(["skillsheet", "mensetsu"]);
+        expect
+          .soft(p.memos.map((m) => m.id))
+          .toEqual(["kiku-ses-shigoto", "skillsheet", "mensetsu"]);
         // 書いた スキルシートは 端末に 残る（DB には 送らない）
         const saved = await page.evaluate(() =>
           JSON.parse(localStorage.getItem("nexmax-it-quest:skillsheet") ?? "{}"),
