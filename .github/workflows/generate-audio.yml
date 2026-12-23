@@ -26,6 +26,8 @@ on:
 
 permissions:
   contents: write
+  # 音声を 入れた あとに、公開（pages.yml）を 動かす ため
+  actions: write
 
 concurrency:
   group: generate-audio-${{ github.ref }}
@@ -78,6 +80,9 @@ jobs:
             audio-ng/
 
       - name: Commit and push generated audio
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -90,3 +95,7 @@ jobs:
           git commit -m "事前音声データを更新（累計 ${COUNT} 件）"
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
+          # この workflow の push では 公開が 自動で 動かない（GitHub の 決まり）。ふだんの 枝なら、ここで 動かす
+          if [ "${GITHUB_REF_NAME}" = "${DEFAULT_BRANCH}" ]; then
+            gh workflow run pages.yml --ref "${GITHUB_REF_NAME}"
+          fi
