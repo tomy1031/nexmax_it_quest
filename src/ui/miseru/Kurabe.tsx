@@ -21,6 +21,7 @@ import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { Dock } from "@/ui/miseru/Dock";
+import { HINT_ROW } from "@/ui/miseru/hint-row";
 import { readMs, wait } from "@/ui/miseru/pace";
 import { TalkInput } from "@/ui/miseru/TalkInput";
 import { useVoice } from "@/ui/miseru/use-voice";
@@ -271,6 +272,7 @@ export function Kurabe({ onDone }: { onDone: () => void }) {
           )}
           {!(step === "riyu" && told) && (
             <HintLadder
+              className={HINT_ROW}
               key={`hint-${step}`}
               ladder={step === "kiku" ? MISERU.ladders.kiku : MISERU.ladders.riyu}
             />

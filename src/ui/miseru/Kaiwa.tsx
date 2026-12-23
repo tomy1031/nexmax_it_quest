@@ -32,6 +32,7 @@ import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { Dock } from "@/ui/miseru/Dock";
+import { HINT_ROW } from "@/ui/miseru/hint-row";
 import { pace, readMs, wait } from "@/ui/miseru/pace";
 import { TalkInput } from "@/ui/miseru/TalkInput";
 import { AiLine, OwnTop } from "@/ui/miseru/TsutaeruAi";
@@ -538,6 +539,7 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
             </>
           )}
           <HintLadder
+            className={HINT_ROW}
             key={asked ? "oubo" : "miseru"}
             ladder={asked ? MISERU.ladders.oubo : MISERU.ladders.miseru}
           />

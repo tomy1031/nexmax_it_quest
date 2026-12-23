@@ -5,6 +5,7 @@ import { colorOf, MISERU, missingAll, TOP_MAX, zairyoById } from "@/lib/miseru";
 import { startMiseru, useMiseru } from "@/lib/miseru-store";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
+import { HINT_ROW } from "@/ui/miseru/hint-row";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { MiseruSectionView } from "@/ui/miseru/MiseruPage";
 import { pace } from "@/ui/miseru/pace";
@@ -196,7 +197,7 @@ export function TsutaeruAi({ onDone }: { onDone: () => void }) {
               )}
             </div>
           </div>
-          <HintLadder ladder={MISERU.ladders.tsutaeru} />
+          <HintLadder className={HINT_ROW} ladder={MISERU.ladders.tsutaeru} />
           <GlossChips texts={[...memos.map((z) => z.label), ...edit.lines]} />
         </div>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 border-t-2 border-[#e6d4b3] bg-[#efe9dc] p-3 sm:border-t-0 sm:border-l-2">
