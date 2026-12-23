@@ -1019,6 +1019,25 @@ async function main() {
       ["33j_panel_terminal_type", "/stage/shitsumon-adv?fast=1", "shitsumon", "aoba-port:fix"],
       ["33k_panel_code_fix", "/stage/review?fast=1", "mypull", "contact-fix:fix"],
       ["33l_panel_call_out", "/stage/denwa-adv?fast=1", "dengon", "call:aoyama-orikaeshi"],
+      // 生活の ステージ2（docs/design/25_生活のステージ2.md）の 部屋・経費・健診の 作業の 画面と、聞く 練習（kurashi の 作業は 25）
+      ["34_01_ems_madoguchi", "/stage/ems?fast=1", "listening-lines", "ems-madoguchi"],
+      ["34_02_heya_joken", "/stage/heya?fast=1", "tsutaeru", "heya-joken"],
+      ["34_03_heya_madori", "/stage/heya?fast=1", "seikatsu", "heya:madori"],
+      ["34_04_heya_setsumei", "/stage/heya?fast=1", "listening-lines", "heya-setsumei"],
+      ["34_05_heya_okane", "/stage/heya?fast=1", "seikatsu", "heya:okane"],
+      ["34_06_keihi_dashikata", "/stage/keihi?fast=1", "listening-lines", "keihi-dashikata"],
+      ["34_07_keihi_rireki", "/stage/keihi?fast=1", "seikatsu", "keihi:rireki"],
+      ["34_08_keihi_shinsei", "/stage/keihi?fast=1", "seikatsu", "keihi:shinsei"],
+      ["34_09_keihi_modori", "/stage/keihi?fast=1", "seikatsu", "keihi:modori"],
+      ["34_10_kenshin_oshirase", "/stage/kenshin?fast=1", "seikatsu", "kenshin:oshirase"],
+      ["34_11_kenshin_yoru", "/stage/kenshin?fast=1", "seikatsu", "kenshin:yoru"],
+      ["34_12_kenshin_asagohan", "/stage/kenshin?fast=1", "tsutaeru", "kenshin-asagohan"],
+      ["34_13_kenshin_annai", "/stage/kenshin?fast=1", "listening-lines", "kenshin-annai"],
+      ["34_14_kenshin_kekka", "/stage/kenshin?fast=1", "seikatsu", "kenshin:kekka"],
+      ["34_15_nenmatsu_setsumei", "/stage/nenmatsu?fast=1", "listening-lines", "nenmatsu-setsumei"],
+      ["34_16_shucho_hoso", "/stage/shucho?fast=1", "listening-lines", "shucho-hoso"],
+      ["34_17_taifu_news", "/stage/taifu?fast=1", "listening-lines", "taifu-news"],
+      ["34_18_taifu_zaitaku", "/stage/taifu?fast=1", "tsutaeru", "taifu-zaitaku"],
     ]) {
       await page.goto(`${baseUrl}${url}`, { waitUntil: "domcontentloaded" });
       await page.waitForFunction(() => Boolean(window.__quest?.play().scene), null, {

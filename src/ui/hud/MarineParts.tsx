@@ -145,7 +145,10 @@ export function WriteBox({
         <p className="flex flex-wrap items-center gap-1.5 text-base leading-[2] font-bold">
           <RubyText text={t("marine.hints")} />
           {hints.map((h) => (
-            <span key={h} className="rounded-full border-2 border-[#d9c49a] bg-white px-2">
+            <span
+              key={h}
+              className="rounded-full border-2 border-[#d9c49a] bg-white px-2.5 pt-2.5 pb-1 leading-tight"
+            >
               <RubyText text={h} />
             </span>
           ))}
