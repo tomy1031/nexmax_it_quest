@@ -9,7 +9,8 @@ import kintaiJson from "@content/kintai.json";
 import type { KintaiData } from "@/content/schema";
 import { weekChar } from "@/lib/nittei";
 import { norm, type FieldResult } from "@/lib/paper-form";
-import { gameDate } from "@/lib/season";
+import { dateOfDay } from "@/lib/season";
+import kintaiStage from "@content/stages/kintai.json";
 import { t, type UiKey } from "@/lib/t";
 
 export const KINTAI = kintaiJson as KintaiData;
@@ -77,11 +78,10 @@ export function yamadaRows(): YamadaRow[] {
 
 // ── 今日 ──
 
-/** 今日（ふつうの 仕事の 日）の「4月12日（月）」。4月10日 以後の 最初の 月曜日（年が かわっても 平日に なる）。 */
-export function todayLabel(now = gameDate()): string {
-  const d = new Date(now.getFullYear(), 3, 10);
-  d.setDate(10 + ((8 - d.getDay()) % 7));
-  return `${t("nittei.md", { m: 4, d: d.getDate() })}${t("nittei.wParen", { w: weekChar(d) })}`;
+/** 今日（勤怠の ステージの 日。ふつうの 仕事の 日）の「4月22日（木）」。 */
+export function todayLabel(): string {
+  const d = dateOfDay(kintaiStage.day);
+  return `${t("nittei.md", { m: d.getMonth() + 1, d: d.getDate() })}${t("nittei.wParen", { w: weekChar(d) })}`;
 }
 
 /** 今日 働いた 時間（退勤の あと。「6:50」）。 */

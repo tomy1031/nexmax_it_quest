@@ -2,7 +2,7 @@
   "id": "yubin",
   "title": "日本の 生活：不在票と 再配達",
   "subtitle": "不在票を 読んで、再配達を たのみます。郵便局の 窓口と、置き配も します。",
-  "day": "04-21",
+  "day": "05-18",
   "chapters": [
     {
       "no": 1,
@@ -68,6 +68,12 @@
       "spawn": "gate",
       "words": ["fuzaihyo"],
       "beats": [
+        {
+          "t": "time-card",
+          "day": 0,
+          "time": "19:20",
+          "lead": "口座を 作った あとの 話です。"
+        },
         {
           "t": "wear",
           "outfit": "office"
@@ -310,7 +316,7 @@
           "prompt": "いつまで 郵便局に ありますか。",
           "options": [
             {
-              "text": "4月21日",
+              "text": "5月18日",
               "then": [
                 {
                   "t": "verdict",
@@ -320,7 +326,7 @@
               ]
             },
             {
-              "text": "4月30日",
+              "text": "5月31日",
               "then": [
                 {
                   "t": "verdict",
@@ -330,7 +336,7 @@
               ]
             },
             {
-              "text": "4月28日",
+              "text": "5月25日",
               "correct": true
             }
           ]

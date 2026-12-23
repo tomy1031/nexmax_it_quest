@@ -57,13 +57,13 @@ describe("オフィスの その日の ようす", () => {
   });
 
   it("自分の 机の 物は ふえる だけで、へらない", () => {
-    const days = ["04-01", "04-07", "04-16", "04-27", "05-25", "11-12", "02-01"];
+    const days = ["04-01", "04-14", "05-17", "07-05", "09-29", "11-12", "02-01"];
     const n = days.map((d) => officeDay("mail", "s01-yotei", d).desk.length);
     expect(n).toEqual([0, 1, 2, 3, 4, 5, 5]);
   });
 
   it("京都の おみやげは、京都へ 行く 前の 日には 無い", () => {
-    for (const s of stages.filter((x) => x.day <= "04-13"))
+    for (const s of stages.filter((x) => x.day <= "05-15"))
       expect(officeDay(s.id, s.first.id, s.day).sweets).not.toBe("yatsuhashi");
   });
 });

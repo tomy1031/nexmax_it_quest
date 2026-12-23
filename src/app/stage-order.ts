@@ -92,8 +92,8 @@ type AreaLine = Omit<AreaDef, "badgeKey">;
 /**
  * エリア（前から 順に。1つの エリアは 6けんまで）。案件の 順（会社の 中 → SES → 受託 → 自社開発）の 仕事の エリアの あとに、町の 生活の エリアを 置く。
  * ステージが 1つも ない エリアは 画面に 出さない（はじめての チケットは、その ステージの 1行が 入ると 出る）。
- * 受託 %client%（marine）は 2026-12-16 に 足した。自社開発 IDO の エリアは、最初の ステージの PR で marine の あと・town1 の 前に 1行 足す
- * （AreaTheme・地球儀の 座標などにも 1行。src/three/town-layout.ts の AreaTheme の 説明）。
+ * 受託 %client%（marine。第17〜20週）の 次が 自社開発 IDO（第21〜24週。社長の「おわりの 話」が ある いちばん 後ろの 仕事）。
+ * 台本の 日付（day）も この 順に 進む（tests/stage-dates.test.ts）。
  */
 // prettier-ignore
 export const AREA_DEFS: readonly AreaLine[] = [
@@ -104,8 +104,8 @@ export const AREA_DEFS: readonly AreaLine[] = [
   { id: "ses",     road: "work", subKey: "select.areaSesSub",     iconImg: "img/ui/district-week1end.webp", tint: "bg-[#fbeef8]/92 border-[#ecbfe0]", accent: "#b03a8c" },
   { id: "aoba",    road: "work", subKey: "select.areaAobaSub",    iconImg: "img/ui/district-aoba.webp", tint: "bg-[#f1f9ea]/92 border-[#c6e4b0]", accent: "#479e6c" },
   { id: "deliver", road: "work", subKey: "select.areaDeliverSub", iconImg: "img/ui/district-deliver.webp", tint: "bg-[#eefaf8]/92 border-[#b3e3dc]", accent: "#2a9a8c" },
-  { id: "ido",     road: "work", subKey: "select.areaIdoSub",     iconImg: "img/ui/district-ido.webp", tint: "bg-[#fff3ee]/92 border-[#f1c7b4]", accent: "#c4553a" },
   { id: "marine",  road: "work", subKey: "select.areaMarineSub",  iconImg: "img/ui/district-day1pm.webp", tint: "bg-[#eef3fb]/92 border-[#b7c8e6]", accent: "#2f5f9e" },
+  { id: "ido",     road: "work", subKey: "select.areaIdoSub",     iconImg: "img/ui/district-ido.webp", tint: "bg-[#fff3ee]/92 border-[#f1c7b4]", accent: "#c4553a" },
   { id: "town1",   road: "life", subKey: "select.areaTown1Sub",   iconImg: "img/ui/district-week1.webp", tint: "bg-[#fff8ec]/92 border-[#f0d3a5]", accent: "#d97a26" },
   { id: "town2",   road: "life", subKey: "select.areaTown2Sub",   iconImg: "img/ui/district-week3.webp", tint: "bg-[#eef7ff]/92 border-[#b8dcfa]", accent: "#2d87d0" },
   { id: "town3",   road: "life", subKey: "select.areaTown3Sub",   iconImg: "img/ui/district-weekend2.webp", tint: "bg-[#f3f0ff]/92 border-[#cfc5f2]", accent: "#7a5bd0" },

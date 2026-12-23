@@ -7,7 +7,7 @@
     "done": "予約 できました。",
     "fields": [
       { "id": "name", "label": "名前", "value": "テスト 太郎" },
-      { "id": "date", "label": "日", "value": "4月 20日", "fixed": true },
+      { "id": "date", "label": "日", "value": "8月 10日", "fixed": true },
       { "id": "people", "label": "人数", "value": "3" },
       { "id": "phone", "label": "電話", "value": "000-1234-5678" },
       { "id": "memo", "label": "メモ", "value": "" }
@@ -166,10 +166,10 @@
       "input": "確認ページの 番号を 1023に 変える",
       "expect": "「見られません」と 出る"
     },
-    "me": { "name": "テスト 太郎", "date": "4月 20日", "people": "3人", "phone": "000-1234-5678" },
+    "me": { "name": "テスト 太郎", "date": "8月 10日", "people": "3人", "phone": "000-1234-5678" },
     "otherPerson": {
       "name": "テスト 花子",
-      "date": "4月 22日",
+      "date": "8月 12日",
       "people": "4人",
       "phone": "000-9876-5432"
     },

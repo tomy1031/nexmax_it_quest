@@ -57,6 +57,13 @@
       "words": ["kyuryo", "furikomi", "koza"],
       "beats": [
         {
+          "t": "time-card",
+          "day": 0,
+          "time": "10:00",
+          "lead": "5月の 話です。",
+          "note": "はじめての 給料日"
+        },
+        {
           "t": "wear",
           "outfit": "office"
         },
