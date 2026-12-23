@@ -11617,6 +11617,145 @@
       "jlpt": "N1",
       "example": "足す ときは、もう一度 見積もります。",
       "exampleEn": "When we add something, we estimate again."
+    },
+    {
+      "id": "kokusai-yubin",
+      "word": "国際郵便",
+      "icon": "🌏",
+      "easy": "ほかの 国へ 送る 郵便です。",
+      "en": "international mail",
+      "kind": "life",
+      "jlpt": "N2",
+      "example": "国際郵便で、家族に 服を 送ります。",
+      "exampleEn": "I send clothes to my family by international mail."
+    },
+    {
+      "id": "nakami",
+      "word": "中身",
+      "icon": "🎁",
+      "easy": "箱や かばんの 中に 入って いる 物です。",
+      "en": "contents; what is inside",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "箱の 中身を 英語で 書きます。",
+      "exampleEn": "I write the contents of the box in English."
+    },
+    {
+      "id": "kikenbutsu",
+      "word": "あぶない 物",
+      "icon": "⚠️",
+      "easy": "火が ついたり、人が けがを したり する 物です。",
+      "en": "dangerous things",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "あぶない 物は、箱に 入れません。",
+      "exampleEn": "We do not put dangerous things in the box."
+    },
+    {
+      "id": "zeikan",
+      "word": "税関",
+      "icon": "🛃",
+      "easy": "国に 入る 物を 調べる 所です。",
+      "en": "customs",
+      "kind": "life",
+      "jlpt": "N1",
+      "example": "税関の 人が、紙を 読みます。",
+      "exampleEn": "The customs officer reads the paper."
+    },
+    {
+      "id": "kuwashii",
+      "word": "くわしい",
+      "forms": [
+        "くわしく",
+        "くわしかった"
+      ],
+      "icon": "🔍",
+      "easy": "小さい ことまで、よく 分かる ように。",
+      "en": "in detail",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "中身を くわしく 書きます。",
+      "exampleEn": "I write the contents in detail."
+    },
+    {
+      "id": "omosa",
+      "word": "重さ",
+      "icon": "⚖️",
+      "easy": "どの くらい 重いか です。",
+      "en": "weight",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "箱の 重さを はかります。",
+      "exampleEn": "We check the weight of the box."
+    },
+    {
+      "id": "funabin",
+      "word": "船便",
+      "icon": "🚢",
+      "easy": "船で 送る 送り方です。安いですが、時間が かかります。",
+      "en": "sea mail",
+      "kind": "life",
+      "jlpt": "N2",
+      "example": "急がないので、船便で 送ります。",
+      "exampleEn": "I am not in a hurry, so I send it by sea mail."
+    },
+    {
+      "id": "kokubin",
+      "word": "航空便",
+      "icon": "✈️",
+      "easy": "飛行機で 送る 送り方です。",
+      "en": "airmail",
+      "kind": "life",
+      "jlpt": "N2",
+      "example": "航空便は、船便より 速いです。",
+      "exampleEn": "Airmail is faster than sea mail."
+    },
+    {
+      "id": "toiawase-bango",
+      "word": "お問い合わせ番号",
+      "icon": "🔢",
+      "easy": "荷物が 今 どこに あるか 調べる 番号です。",
+      "en": "tracking number",
+      "kind": "life",
+      "jlpt": "N2",
+      "example": "お問い合わせ番号で、箱を 調べます。",
+      "exampleEn": "I look up the box with the tracking number."
+    },
+    {
+      "id": "okuru",
+      "word": "送る",
+      "forms": [
+        "送ります",
+        "送りました",
+        "送って",
+        "送りたい",
+        "送らない"
+      ],
+      "icon": "📤",
+      "easy": "物や 手紙を、遠い 所へ とどけて もらいます。",
+      "en": "to send",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "母に 手紙を 送ります。",
+      "exampleEn": "I send a letter to my mother."
+    },
+    {
+      "id": "tsuku-arrive",
+      "word": "着く",
+      "forms": [
+        "着きます",
+        "着きました",
+        "着いた",
+        "着いて",
+        "着くまで"
+      ],
+      "icon": "📍",
+      "easy": "行きたい 所に 来ました。",
+      "en": "to arrive",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "箱が 家に 着きました。",
+      "exampleEn": "The box arrived at the house."
     }
   ]
 }

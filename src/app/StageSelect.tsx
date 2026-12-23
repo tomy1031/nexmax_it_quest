@@ -49,6 +49,7 @@ import card from "@content/stages/card.json";
 import kisha from "@content/stages/kisha.json";
 import bosai from "@content/stages/bosai.json";
 import yubin from "@content/stages/yubin.json";
+import ems from "@content/stages/ems.json";
 import kyuryo from "@content/stages/kyuryo.json";
 import kintai from "@content/stages/kintai.json";
 import horenso from "@content/stages/horenso.json";
@@ -152,6 +153,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   ginko: "yen",
   gomi: "clock",
   yubin: "receipt",
+  ems: "mail",
   bosai: "smartphone",
   security: "pin",
   security2: "chat",
@@ -426,6 +428,7 @@ function StageSelectView() {
   const kyotoOpen = isOpen("kyoto");
   const bosaiOpen = isOpen("bosai");
   const yubinOpen = isOpen("yubin");
+  const emsOpen = isOpen("ems");
   const kyuryoOpen = isOpen("kyuryo");
   const ameOpen = isOpen("ame");
   const homeOpen = isOpen("kaerimichi");
@@ -2582,6 +2585,25 @@ function StageSelectView() {
                     />
                   )}
 
+                  {/* 国際郵便を 送る（docs/design/25_生活のステージ2.md §4） */}
+                  {tab === "ems" && (
+                    <StageTicketCard
+                      stageNo="ems"
+                      badgeKey="select.ems"
+                      stageId="ems"
+                      stage={ems}
+                      stops={EMS_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#fde3df_0%,#fbf6ee_55%,#dde8f7_100%)]"
+                      badgeBg="bg-[#a3352c]"
+                      unlocked={emsOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/ems?from=${section}` : "/stage/ems")
+                      }
+                    />
+                  )}
+
                   {tab === "yubin" && (
                     <StageTicketCard
                       stageNo="yubin"
@@ -3009,6 +3031,11 @@ const BYOIN_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "medicine", key: "byoin.stop3" },
 ];
 
+const EMS_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "mail", key: "ems.stop1" },
+  { img: "memo", key: "ems.stop2" },
+  { img: "speak", key: "ems.stop3" },
+];
 const YUBIN_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "mail", key: "yubin.stop1" },
   { img: "smartphone", key: "yubin.stop2" },

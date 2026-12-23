@@ -4352,6 +4352,27 @@
     "menu.marine": "案件の 資料",
     "meet.helperTitle": "%who%が 聞いて くれました",
     "youken.stop5": "質問して 聞く",
-    "youken.stop8": "合意する"
+    "youken.stop8": "合意する",
+    "kurashi.formNg": "不正解の 欄が あります。✕の 所を 直しましょう。",
+    "kurashi.pickRow": "👈 表の 行を 押しましょう。",
+    "kurashi.seaSide": "海の 方",
+    "kurashi.fujiSide": "富士山の 方",
+    "select.ems": "生活：国際郵便",
+    "select.tabEms": "国際郵便",
+    "ems.locked": "仕事の ステージ「レビュー」を クリアすると 遊べます。",
+    "ems.stop1": "箱に 入れる",
+    "ems.stop2": "英語で 書く",
+    "ems.stop3": "窓口で 送る",
+    "ems.certStage": "日本の 生活 国際郵便",
+    "ems.certBody": "あなたは 送れない 物を 分け、中身を 英語で くわしく 書き、郵便局の 窓口で 話して、家族に 箱を 送る ことが できました。",
+    "place.yubinkyoku": "郵便局",
+    "ems.post": "郵便局",
+    "ems.w1": "切手・はがき",
+    "ems.w2": "国際郵便",
+    "ems.w3": "荷物（日本の 中）",
+    "ems.poster": "送れない 物",
+    "ems.boxShop": "箱を 売って います",
+    "ems.gram": "グラム",
+    "ems.fragile": "カンボジア"
   }
 }

@@ -211,8 +211,7 @@ describe("宛先に 似た 名前（atesaki）の 報告", () => {
     nani: "宛先に 似た 名前が あります。",
     shita: "山本社長を 選んで 送りました。",
   };
-  const status = (nani: string) =>
-    judgeRenrakuRule({ ...base, nani }, tellF).items.nani!.status;
+  const status = (nani: string) => judgeRenrakuRule({ ...base, nani }, tellF).items.nani!.status;
 
   it("学生が 書きそうな 言い方は 合格", () => {
     for (const nani of [

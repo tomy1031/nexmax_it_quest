@@ -639,6 +639,24 @@
       "en": "Because work in a Japanese company is done as a team. When what one person knows is shared early, problems can be fixed while they are still small. Ho-ren-so (report, inform, consult) is how the team keeps everyone informed.",
       "image": "/img/tips/why-horenso-naze.webp",
       "pose": "guide"
+    },
+    {
+      "id": "ems-eigo",
+      "title": "なぜ「Toy」だけでは だめですか？",
+      "text": "税関の 人が、箱を 開けないで 中身を 知りたいからです。",
+      "more": "「Stuffed Doll」の ように くわしく 書くと、何か すぐ 分かります。",
+      "en": "Customs officers want to know what is inside without opening the box. \"Toy\" is too vague; \"Stuffed Doll\" is clear. If the description is not enough, the box can be delayed or sent back.",
+      "image": "/img/nexmax/book.webp",
+      "pose": "build"
+    },
+    {
+      "id": "ems-fune",
+      "title": "なぜ 船便は 安いですか？",
+      "text": "船は、一度に たくさんの 荷物を 運べます。",
+      "more": "でも、船は ゆっくり 進みます。急がない ときに 使います。",
+      "en": "A ship can carry a lot at once, so it is cheaper. But it is slow, so people use it when they are not in a hurry.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

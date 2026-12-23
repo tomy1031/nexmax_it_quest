@@ -17,7 +17,9 @@ import { useGame, useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { Poster } from "@/factory/subway-parts";
 import { HomeUmbrellaStand } from "@/factory/rain-parts";
+import { EmsHomeExtras } from "@/stages/life/EmsHome";
 import { YubinHomeExtras } from "@/stages/life/YubinHome";
+import { EMS_HOME_ANCHORS, EMS_HOME_SHOTS } from "@/stages/life/yubinkyoku-parts";
 import { YUBIN_HOME_ANCHORS, YUBIN_HOME_SHOTS } from "@/stages/life/yubin-parts";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
@@ -115,6 +117,7 @@ export function HomeScene({
     anchors: {
       bed: { pos: [-1.35, 0, -1.3], yaw: Math.PI / 2 },
       desk: { pos: [-0.3, 0, -1.1], yaw: Math.PI },
+      ...EMS_HOME_ANCHORS,
       ...(yubin ? YUBIN_HOME_ANCHORS : {}),
     },
     walk: WALK,
@@ -132,6 +135,8 @@ export function HomeScene({
       "door-note": { pos: [2.0, 1.55, 1.4], look: [3.1, 1.45, 1.4], fov: 38 },
       // 体温計の アップ（病院の ステージ。docs/design/08_ランチと飲み会.md §5-5）
       thermo: { pos: [-1.18, 0.92, -2.12], look: [-1.42, 0.5, -2.42], fov: 34 },
+      // 国際郵便の 箱（テーブルの 上。docs/design/25_生活のステージ2.md §4）
+      ...EMS_HOME_SHOTS,
       ...(yubin ? YUBIN_HOME_SHOTS : {}),
     },
     // 手前の上から ななめに見下ろす（向きは かえない）
@@ -467,6 +472,7 @@ export function HomeScene({
       />
       <Calendar date={today} />
       {yubin && <YubinHomeExtras />}
+      {stageId === "ems" && <EmsHomeExtras />}
       {stageId === "stage1" && leaveAt && !rain && !yubin && <LeaveNote time={leaveAt} />}
       {rain && (
         <Interactable

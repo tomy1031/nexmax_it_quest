@@ -1286,6 +1286,24 @@
       "en": "Kaizen (改善) means making things better little by little. If you change everything at once, you cannot tell what worked. If you change one thing at a time, the numbers will tell you.",
       "image": "/img/tips/kaizen.webp",
       "pose": "build"
+    },
+    {
+      "id": "ems-kikenbutsu",
+      "title": "箱に 入れられない 物",
+      "text": "スプレー・香水・モバイルバッテリーは、国際郵便で 送れません。",
+      "more": "船で 送る ときも 同じです。お金（現金）も、EMSで 送れません。",
+      "en": "Sprays, perfume and power banks are \"dangerous goods\" and cannot be sent by international mail, not even by ship. Cash cannot be sent by EMS. Each country also has its own list, so check the Japan Post page before you pack. (Checked December 2026)",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "ems-data",
+      "title": "紙は ネットで 作る",
+      "text": "物を 送る ときの 紙は、「国際郵便マイページ」で 作ります。",
+      "more": "書いた 中身は、着く 国の 税関に 先に 送られます。だから、手で 書いた 紙では 出せません。",
+      "en": "For parcels, the label is made on the \"International Mail My Page\" website. The contents you type are sent to the customs office of the destination country in advance. Goods without this data are not accepted at the window. (Checked December 2026)",
+      "image": "/img/nexmax/build.webp",
+      "pose": "build"
     }
   ]
 }

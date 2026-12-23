@@ -15,6 +15,7 @@ const LIFE_SCENES = [
   "bosai-machi",
   "yubin",
   "home-yubin",
+  "yubinkyoku",
   "kyoto-eki",
   "inari",
 ] as const;

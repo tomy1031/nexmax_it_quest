@@ -228,7 +228,9 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
 
   // エリア8（町の 生活2）→ 京都。ロック中の カードも 開く
   await page.getByTestId("area-tab-town2").click();
-  await expect.poll(() => areaSpotIds(page)).toEqual(["gomi", "kyoto", "kusuri", "byoin", "yubin"]);
+  await expect
+    .poll(() => areaSpotIds(page))
+    .toEqual(["gomi", "kyoto", "kusuri", "byoin", "yubin", "ems"]);
   await page.getByTestId("stage-tab-kyoto").click();
   await expect(page.getByTestId("stage-card-kyoto")).toBeVisible();
   await expect(page.getByTestId("stage-card-kyoto")).toContainText("クリアすると");

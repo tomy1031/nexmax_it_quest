@@ -115,13 +115,7 @@ function Frame({
 /** 何回 ✕でも 行き止まりに しない（3回で お手本と「つぎへ 進む」）。 */
 const STUCK_AFTER = 3;
 
-function StuckBox({
-  models,
-  onSkip,
-}: {
-  models: string[];
-  onSkip: () => void;
-}) {
+function StuckBox({ models, onSkip }: { models: string[]; onSkip: () => void }) {
   return (
     <div
       className="mb-1 flex flex-col gap-1 rounded-xl border-2 border-[#e0a25a] bg-[#fff4e0] p-2"

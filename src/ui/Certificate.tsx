@@ -14,6 +14,7 @@ import kyoto from "@content/stages/kyoto.json";
 import byoin from "@content/stages/byoin.json";
 import bosai from "@content/stages/bosai.json";
 import yubin from "@content/stages/yubin.json";
+import ems from "@content/stages/ems.json";
 import skillsheet from "@content/stages/skillsheet.json";
 import idoShiru from "@content/stages/ido-shiru.json";
 import hajimete from "@content/stages/hajimete.json";
@@ -122,6 +123,7 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   gomi: { stage: "gomi.certStage", body: "gomi.certBody", words: gomi.words },
   kyoto: { stage: "kyoto.certStage", body: "kyoto.certBody", words: kyoto.words },
   bosai: { stage: "bosai.certStage", body: "bosai.certBody", words: bosai.words },
+  ems: { stage: "ems.certStage", body: "ems.certBody", words: ems.words },
   yubin: { stage: "yubin.certStage", body: "yubin.certBody", words: yubin.words },
   kyuryo: { stage: "kyuryo.certStage", body: "kyuryo.certBody", words: kyuryo.words },
   kintai: { stage: "kintai.certStage", body: "kintai.certBody", words: kintai.words },

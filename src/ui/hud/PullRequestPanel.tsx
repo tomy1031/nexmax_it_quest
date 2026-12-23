@@ -288,7 +288,11 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
                     data-testid="pr-miss"
                   >
                     <RubyText
-                      text={rejected && pull.comment.rejectMiss ? pull.comment.rejectMiss : pull.comment.miss}
+                      text={
+                        rejected && pull.comment.rejectMiss
+                          ? pull.comment.rejectMiss
+                          : pull.comment.miss
+                      }
                     />
                   </p>
                 )}

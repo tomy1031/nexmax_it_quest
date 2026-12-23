@@ -4115,6 +4115,91 @@
         }
       ],
       "closing": "よく 分かりました。ありがとう。"
+    },
+    {
+      "id": "ems-madoguchi",
+      "partner": "clerk",
+      "voice": "Kore",
+      "either": true,
+      "persona": "You are a kind clerk at the international mail window of a post office in Osaka. The customer %nickname%, a young foreign resident, is sending one box (two T-shirts, a stuffed doll, three notebooks and a card) to family in Cambodia. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When the customer answers, react in one very short kind sentence. Never talk about how many days it takes. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "中身は 何ですか。",
+          "hint": "「Tシャツと ぬいぐるみです。」",
+          "moreHints": [
+            "「服と ノートです。」"
+          ],
+          "check": [
+            [
+              "シャツ",
+              "しゃつ",
+              "服",
+              "ふく",
+              "ぬいぐるみ",
+              "ノート",
+              "のーと",
+              "カード"
+            ]
+          ],
+          "need": 1,
+          "retry": "箱に 入れた 物を 言って みましょう。「〜と 〜です。」"
+        },
+        {
+          "kind": "answer",
+          "ask": "どの 送り方に しますか。",
+          "hint": "「EMSで お願いします。」",
+          "moreHints": [
+            "「船便で お願いします。」"
+          ],
+          "check": [
+            [
+              "EMS",
+              "イーエムエス",
+              "いーえむえす",
+              "ems",
+              "航空",
+              "こうくう",
+              "船便",
+              "ふなびん",
+              "船",
+              "ふね",
+              "速い",
+              "はやい",
+              "安い",
+              "やすい"
+            ]
+          ],
+          "need": 1,
+          "retry": "「EMS」「航空便」「船便」から えらんで、「〜で お願いします。」"
+        }
+      ],
+      "closing": "はい、分かりました。",
+      "write": {
+        "step": 1,
+        "ask": "どの 送り方に しますか。",
+        "hint": "「EMSで お願いします。」",
+        "check": [
+          [
+            "EMS",
+            "イーエムエス",
+            "いーえむえす",
+            "ems",
+            "航空",
+            "こうくう",
+            "船便",
+            "ふなびん",
+            "船",
+            "ふね",
+            "速い",
+            "はやい",
+            "安い",
+            "やすい"
+          ]
+        ],
+        "need": 1,
+        "retry": "「EMS」「航空便」「船便」から えらんで 書きましょう。"
+      }
     }
   ]
 }

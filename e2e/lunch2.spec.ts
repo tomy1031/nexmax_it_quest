@@ -386,6 +386,7 @@ async function checkTownGrows(page: Page) {
       "gomi",
       "kyoto",
       "yubin",
+      "ems",
       "bosai",
       "kyuryo",
       "kintai",

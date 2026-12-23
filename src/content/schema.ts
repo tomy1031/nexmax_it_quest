@@ -123,6 +123,8 @@ export const sceneId = z.enum([
   "yubin",
   /** 自分の 部屋（夜。再配達を 受け取る。ステージ1の 家を 夜に して 使い回す。§5-7）。 */
   "home-yubin",
+  /** 郵便局の 中（国際郵便を 送る。docs/design/25_生活のステージ2.md §4）。 */
+  "yubinkyoku",
   /** 帰りの 電車（飲み会の あと。ステージ1の 駅と 電車を 夜に して 使い回す）。 */
   "awaza-night",
   "train-chuo-night",
@@ -255,6 +257,8 @@ export const panelId = z.enum([
   "youken",
   /** 受託：要件定義の 後半と 見積もり（mode は content/marine.json の works の id。手順を 1つずつ する 画面。docs/design/19_案件の構成.md §19・§20）。 */
   "marine",
+  /** 生活の ステージ（国際郵便・台風・出張・年末調整）の 作業の 画面（mode は content/kurashi.json の works の id。docs/design/25_生活のステージ2.md §4）。 */
+  "kurashi",
 ]);
 export type PanelId = z.infer<typeof panelId>;
 
@@ -4739,6 +4743,108 @@ export const marineStep = z.discriminatedUnion("kind", [
 ]);
 export type MarineStep = z.infer<typeof marineStep>;
 export type MarineStepOf<K extends MarineStep["kind"]> = Extract<MarineStep, { kind: K }>;
+
+// ── 生活の ステージの 作業（content/kurashi.json。docs/design/25_生活のステージ2.md §4） ──
+
+/** 表・紙の 資料。画面の 左と、3D の 紙・板（src/factory/doc-board.tsx）の 両方に 同じ 物を 出す。 */
+export const kurashiDoc = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  icon: z.string(),
+  title: learnerText,
+  /** 題の 色（こい 色。字は 白）。 */
+  color: z.string().regex(/^#[0-9a-f]{6}$/),
+  /** 表の 列の 名前。 */
+  head: z.array(learnerText).optional(),
+  /** 列の はばの 割合（無ければ 同じ はば）。 */
+  widths: z.array(z.number().positive()).optional(),
+  rows: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]+$/),
+        cells: z.array(learnerText).min(1),
+        big: z.boolean().optional(),
+      }),
+    )
+    .min(1),
+  note: learnerText.optional(),
+});
+export type KurashiDoc = z.infer<typeof kurashiDoc>;
+
+const [kurashiQuiz, kurashiSort, kurashiWrite, kurashiNumber, kurashiShow] = marineStep.options;
+
+/** 紙・ネットの 画面に 自分で 書く 欄。num = 数字、latin = 英語（ローマ字）だけ、text = 自由。 */
+export const kurashiField = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  label: learnerText,
+  kind: z.enum(["num", "latin", "text"]),
+  /** 欄の 下に 小さく 出す 形（答えは 書かない）。 */
+  frame: learnerText.optional(),
+  /** num の 答え。 */
+  answer: z.number().optional(),
+  /** latin・text: どれか 1つは 入って いて ほしい 言葉の 組。 */
+  need: z.array(z.object({ anyOf: z.array(z.string()).min(1), fix: learnerText })).optional(),
+  /** これだけでは 足りない 言葉（欄の 全部が この 言葉の とき）。 */
+  tooShort: z.object({ anyOf: z.array(z.string()).min(1), fix: learnerText }).optional(),
+  fix: learnerText,
+  model: learnerText,
+});
+export type KurashiField = z.infer<typeof kurashiField>;
+
+export const kurashiStep = z.discriminatedUnion("kind", [
+  kurashiQuiz,
+  kurashiSort,
+  kurashiWrite,
+  kurashiNumber,
+  kurashiShow,
+  /** いくつかの 欄を 自分で 書く。 */
+  z.object({
+    kind: z.literal("form"),
+    ...marineBase,
+    title: learnerText,
+    fields: z.array(kurashiField).min(1),
+    ok: learnerText,
+  }),
+  /** 資料（doc）の 行を 押して さがす。 */
+  z.object({
+    kind: z.literal("pick"),
+    ...marineBase,
+    targets: z
+      .array(z.object({ ask: learnerText, row: z.string(), ok: learnerText, fix: learnerText }))
+      .min(1),
+  }),
+  /** 新幹線の 席の 図から えらぶ。 */
+  z.object({
+    kind: z.literal("seat"),
+    ...marineBase,
+    ask: learnerText,
+    rows: z.array(z.number().int()).min(2),
+    taken: z.array(z.string()),
+    /** 正しい 席（列の 字。行は どれでも よい）。 */
+    col: z.enum(["A", "B", "C", "D", "E"]),
+    ok: learnerText,
+    /** 窓の 反対側・まん中や 通路の 席を えらんだ とき。 */
+    fixSide: learnerText,
+    fixAisle: learnerText,
+  }),
+]);
+export type KurashiStep = z.infer<typeof kurashiStep>;
+export type KurashiStepOf<K extends KurashiStep["kind"]> = Extract<KurashiStep, { kind: K }>;
+
+export const kurashiFile = z.object({
+  $comment: z.string().optional(),
+  docs: z.array(kurashiDoc).min(1),
+  works: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z0-9-]+$/),
+        icon: z.string(),
+        title: learnerText,
+        steps: z.array(kurashiStep).min(1),
+      }),
+    )
+    .min(1),
+});
+export type KurashiFile = z.infer<typeof kurashiFile>;
 
 export const marineGamen = z.object({
   id: z.string(),

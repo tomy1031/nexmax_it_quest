@@ -124,7 +124,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
       "supermarket",
       "ginko",
     ]);
-    expect(tabs("town2")).toEqual(["gomi", "kyoto", "kusuri", "byoin", "yubin"]);
+    expect(tabs("town2")).toEqual(["gomi", "kyoto", "kusuri", "byoin", "yubin", "ems"]);
     expect(tabs("town3")).toEqual(["kyuryo", "yukyu", "bosai"]);
   });
 
@@ -149,8 +149,8 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
     }
     // 仕事の ステージには gate を 書かない
     expect(work.every((s) => s.gate === undefined)).toBe(true);
-    // 生活の ステージの 数（ランチ2・飲み会・終電・スーパー・区役所・銀行・ごみ・京都・薬局・病院・不在票・給料・有給・地震）
-    expect(life).toHaveLength(14);
+    // 生活の ステージの 数（ランチ2・飲み会・終電・スーパー・区役所・銀行・ごみ・京都・薬局・病院・不在票・国際郵便・給料・有給・地震）
+    expect(life).toHaveLength(15);
   });
 
   it("第4週の 質問（shitsumon）は SES の 面接（skillsheet）より 前。案件の 順は 会社の 中 → SES → 受託 → 作って とどける", () => {
@@ -185,9 +185,10 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
         "ido-release",
         "youken",
         "mitsumori",
+        "ems",
       ].sort(),
     );
-    expect(saves).toHaveLength(49);
+    expect(saves).toHaveLength(50);
   });
 
   it("after は 並びに ある ステージで、自分より 前", () => {
