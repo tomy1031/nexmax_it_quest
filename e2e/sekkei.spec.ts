@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { passWordPreview } from "./helpers";
+import { passListening, passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -233,7 +233,7 @@ async function naosu(page: Page) {
 }
 
 test("設計書を 読む ステージを 最初から 最後まで 通す（キー なし）", async ({ page }) => {
-  test.setTimeout(14 * 60 * 1000);
+  test.setTimeout(18 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await open(page);
@@ -243,10 +243,14 @@ test("設計書を 読む ステージを 最初から 最後まで 通す（キ
   const tips: string[] = [];
   const waits: string[] = [];
   const wrongChoice = new Set<string>();
-  const deadline = Date.now() + 13 * 60 * 1000;
+  const deadline = Date.now() + 17 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);
+    if (p.panel?.id === "listening-lines") {
+      await passListening(page, p.panel.mode!);
+      continue;
+    }
     if (p.wordPreview) {
       await passWordPreview(page);
       await page.waitForTimeout(200);

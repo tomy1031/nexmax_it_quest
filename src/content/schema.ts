@@ -3726,11 +3726,10 @@ export type ListeningLines = z.infer<typeof listeningLines>;
 export const LISTENING_KINDS = [
   "aisatsu",
   "setsumei",
-  "hoso",
   "irai",
   "yotei",
   "rusuban",
-  "annai",
+  "kaigi",
 ] as const;
 export type ListeningKind = (typeof LISTENING_KINDS)[number];
 

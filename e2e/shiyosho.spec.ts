@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { STEP_TIMEOUT, passWordPreview, tapMic } from "./helpers";
+import { passListening, STEP_TIMEOUT, passWordPreview, tapMic } from "./helpers";
 
 /**
  * SES「仕様書の とおりに 作る」（docs/design/19_案件の構成.md §9・§10）を 最初から 最後まで 通す。
@@ -304,7 +304,7 @@ async function runStage(page: Page, voice: boolean) {
   const tips: string[] = [];
   const verdicts: string[] = [];
   let wrongDone = false;
-  const deadline = Date.now() + 12 * 60 * 1000;
+  const deadline = Date.now() + 16 * 60 * 1000;
   const shot = async (name: string, wait = 1500) => {
     if (seen.has(name)) return;
     seen.add(name);
@@ -314,6 +314,10 @@ async function runStage(page: Page, voice: boolean) {
 
   while (Date.now() < deadline) {
     const p = await play(page);
+    if (p.panel?.id === "listening-lines") {
+      await passListening(page, p.panel.mode!);
+      continue;
+    }
     if (p.wordPreview) {
       await shot(`preview-${p.sectionId}`, 300);
       await passWordPreview(page);
@@ -437,21 +441,21 @@ async function runStage(page: Page, voice: boolean) {
 }
 
 test("SES 仕様書の とおりに 作る を 声の 会話で 通す", async ({ page }) => {
-  test.setTimeout(14 * 60 * 1000);
+  test.setTimeout(18 * 60 * 1000);
   await runStage(page, true);
 });
 
 test("SES 仕様書の とおりに 作る を キーが 無い 人の 道（書いて 伝える）で 通す", async ({
   page,
 }) => {
-  test.setTimeout(14 * 60 * 1000);
+  test.setTimeout(18 * 60 * 1000);
   await runStage(page, false);
 });
 
 test("SES 仕様書の とおりに 作る を 場面4から 始めても、部屋の 中で 続きが できる", async ({
   page,
 }) => {
-  test.setTimeout(5 * 60 * 1000);
+  test.setTimeout(9 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await setup(page, false, "s04-kizuku");
@@ -460,6 +464,10 @@ test("SES 仕様書の とおりに 作る を 場面4から 始めても、部�
   let p = await play(page);
   while (Date.now() < deadline) {
     p = await play(page);
+    if (p.panel?.id === "listening-lines") {
+      await passListening(page, p.panel.mode!);
+      continue;
+    }
     if (p.wordPreview) {
       await passWordPreview(page);
       await page.waitForTimeout(200);

@@ -108,13 +108,26 @@
         },
         {
           "t": "say",
-          "who": "okuda",
-          "text": "おはよう ございます。"
+          "who": "nexmax",
+          "text": "朝の ミーティングの 時間です。",
+          "pose": "guide"
+        },
+        {
+          "t": "focus",
+          "target": "listen-chorei-neon"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "chorei-neon"
+        },
+        {
+          "t": "unfocus"
         },
         {
           "t": "say",
           "who": "okuda",
-          "text": "今日から 作ります。チケットを 見て ください。"
+          "text": "では、チケットを 見て ください。"
         },
         {
           "t": "fx",

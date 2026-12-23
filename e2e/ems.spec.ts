@@ -16,7 +16,6 @@ test("国際郵便を 最初から 最後まで 通す（書いて 答える）"
     "kurashi:ems-wakeru",
     "kurashi:ems-card",
     "kurashi:ems-naiyo",
-    "listening-lines:ems-madoguchi",
     "kurashi:ems-nedan",
     "talk:ems-madoguchi",
     "kurashi:ems-oikake",

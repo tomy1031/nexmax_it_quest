@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { openStage, passWordPreview } from "./helpers";
+import { passListening, openStage, passWordPreview } from "./helpers";
 
 /**
  * 仕事「チャットで 質問：エラーを 先輩に 聞く」（docs/design/09_チケットと朝礼.md §12）を 最初から 最後まで 通す。
@@ -140,7 +140,7 @@ async function thanks(page: Page) {
 }
 
 test("チャットで 先輩に 質問する ステージを 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(12 * 60 * 1000);
+  test.setTimeout(16 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -165,10 +165,14 @@ test("チャットで 先輩に 質問する ステージを 最初から 最後
   const wrongChoice = new Set<string>();
   let choices = 0;
   // オフィスを 日本の 3D 素材に 置きかえて、CI の 遅い 機械で 時間が のびた（2026-12-13。確かめる 中身は 同じ）
-  const deadline = Date.now() + 11 * 60 * 1000;
+  const deadline = Date.now() + 15 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);
+    if (p.panel?.id === "listening-lines") {
+      await passListening(page, p.panel.mode!);
+      continue;
+    }
     if (p.wordPreview) {
       if (!seen.has(`preview-${p.sectionId}`)) {
         seen.add(`preview-${p.sectionId}`);

@@ -1,0 +1,237 @@
+{
+  "$comment": "お客さまとの 打ち合わせの 準備を 聞く。すぐ あとの 予定の 表と メールで 使う（docs/design/16_社長の話.md §11）。",
+  "id": "mtg-uchiawase",
+  "title": "打ち合わせの 準備",
+  "focus": "だれの 予定を 見ますか。そのあと、何を しますか。",
+  "place": {
+    "stage": "mail",
+    "week": 12,
+    "kind": "kaigi"
+  },
+  "participants": [
+    {
+      "id": "hendy",
+      "name": "ヘンディさん",
+      "voice": "Puck"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "hendy",
+      "text": "山本社長から、連絡が ありました。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "予約の 画面の 打ち合わせを します。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "来週、1時間 話したいそうです。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "はじめに、わたしと 社長の 予定を 見て ください。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "空いて いる 時間を、3つ 見つけます。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "それから、メールを 書いて ください。"
+    }
+  ],
+  "keywords": [
+    "山本社長",
+    "連絡",
+    "ありました",
+    "予約",
+    "画面",
+    "打ち合わせ",
+    "します",
+    "来週",
+    "1時間",
+    "話したい",
+    "はじめに",
+    "わたし",
+    "予定",
+    "見て",
+    "空いて",
+    "時間",
+    "3つ",
+    "見つけます",
+    "それから",
+    "メール",
+    "書いて",
+    "社長"
+  ],
+  "preOpen": ["ください", "ます", "です"],
+  "sounds": [],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "打ち合わせ",
+      "en": "meeting"
+    },
+    {
+      "word": "予定",
+      "en": "schedule"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "打ち合わせ",
+        "en": "meeting"
+      },
+      {
+        "word": "予定",
+        "en": "schedule"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "荷物が 来た",
+              "icons": ["📦", "🚚"]
+            },
+            {
+              "id": "a",
+              "label": "連絡が 来た",
+              "icons": ["📩", "👔"]
+            },
+            {
+              "id": "c",
+              "label": "雨が 来た",
+              "icons": ["☔", "☁️"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "a",
+              "label": "予約の 画面の 話",
+              "icons": ["📅", "🖥️", "👥"]
+            },
+            {
+              "id": "b",
+              "label": "料理の 話",
+              "icons": ["🍳", "👥"]
+            },
+            {
+              "id": "c",
+              "label": "旅行の 話",
+              "icons": ["✈️", "👥"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "10分",
+              "icons": ["🗓️", "10分"]
+            },
+            {
+              "id": "c",
+              "label": "1日",
+              "icons": ["🗓️", "1日"]
+            },
+            {
+              "id": "a",
+              "label": "1時間",
+              "icons": ["🗓️", "1時間"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "a",
+              "label": "予定を 見る",
+              "icons": ["📅", "👀"]
+            },
+            {
+              "id": "b",
+              "label": "天気を 見る",
+              "icons": ["☀️", "👀"]
+            },
+            {
+              "id": "c",
+              "label": "写真を 見る",
+              "icons": ["📷", "👀"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "1つの 時間",
+              "icons": ["🕘"]
+            },
+            {
+              "id": "c",
+              "label": "時間が ない",
+              "icons": ["🕘", "❌"]
+            },
+            {
+              "id": "a",
+              "label": "3つの 時間",
+              "icons": ["🕘", "🕐", "🕒"]
+            }
+          ],
+          "answer": "a"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "b",
+              "label": "電話を する",
+              "icons": ["📞", "🙂"]
+            },
+            {
+              "id": "a",
+              "label": "メールを 書く",
+              "icons": ["✉️", "✏️"]
+            },
+            {
+              "id": "c",
+              "label": "会いに 行く",
+              "icons": ["🚶", "🏢"]
+            }
+          ],
+          "answer": "a"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "kiku-mtg-uchiawase",
+    "title": "打ち合わせの 準備",
+    "text": "山本社長と 予約の 画面の 打ち合わせ。来週 1時間。空いて いる 時間を 3つ → メール。"
+  }
+}

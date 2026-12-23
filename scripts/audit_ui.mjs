@@ -1168,32 +1168,23 @@ async function main() {
       ["33j_panel_terminal_type", "/stage/shitsumon-adv?fast=1", "shitsumon", "aoba-port:fix"],
       ["33k_panel_code_fix", "/stage/review?fast=1", "mypull", "contact-fix:fix"],
       ["33l_panel_call_out", "/stage/denwa-adv?fast=1", "dengon", "call:aoyama-orikaeshi"],
-      // 生活の ステージ2（docs/design/25_生活のステージ2.md）の 部屋・経費・健診の 作業の 画面と、聞く 練習（kurashi の 作業は 25）
-      ["34_01_ems_madoguchi", "/stage/ems?fast=1", "listening-lines", "ems-madoguchi"],
+      // 生活の ステージ2（docs/design/25_生活のステージ2.md）の 部屋・経費・健診の 作業の 画面（kurashi の 作業は 25）
       ["34_02_heya_joken", "/stage/heya?fast=1", "tsutaeru", "heya-joken"],
       ["34_03_heya_madori", "/stage/heya?fast=1", "seikatsu", "heya:madori"],
-      ["34_04_heya_setsumei", "/stage/heya?fast=1", "listening-lines", "heya-setsumei"],
       ["34_05_heya_okane", "/stage/heya?fast=1", "seikatsu", "heya:okane"],
-      ["34_06_keihi_dashikata", "/stage/keihi?fast=1", "listening-lines", "keihi-dashikata"],
       ["34_07_keihi_rireki", "/stage/keihi?fast=1", "seikatsu", "keihi:rireki"],
       ["34_08_keihi_shinsei", "/stage/keihi?fast=1", "seikatsu", "keihi:shinsei"],
       ["34_09_keihi_modori", "/stage/keihi?fast=1", "seikatsu", "keihi:modori"],
       ["34_10_kenshin_oshirase", "/stage/kenshin?fast=1", "seikatsu", "kenshin:oshirase"],
       ["34_11_kenshin_yoru", "/stage/kenshin?fast=1", "seikatsu", "kenshin:yoru"],
       ["34_12_kenshin_asagohan", "/stage/kenshin?fast=1", "tsutaeru", "kenshin-asagohan"],
-      ["34_13_kenshin_annai", "/stage/kenshin?fast=1", "listening-lines", "kenshin-annai"],
       ["34_14_kenshin_kekka", "/stage/kenshin?fast=1", "seikatsu", "kenshin:kekka"],
-      ["34_15_nenmatsu_setsumei", "/stage/nenmatsu?fast=1", "listening-lines", "nenmatsu-setsumei"],
-      ["34_16_shucho_hoso", "/stage/shucho?fast=1", "listening-lines", "shucho-hoso"],
-      ["34_17_taifu_news", "/stage/taifu?fast=1", "listening-lines", "taifu-news"],
       ["34_18_taifu_zaitaku", "/stage/taifu?fast=1", "tsutaeru", "taifu-zaitaku"],
       // 買い物と 印鑑（docs/design/27_買い物と印鑑.md）
-      ["34_19_hyakkin_hoso", "/stage/hyakkin?fast=1", "listening-lines", "hyakkin-hoso"],
       ["34_20_hyakkin_ask", "/stage/hyakkin?fast=1", "talk", "hyakkin-ask"],
       ["34_21_hyakkin_regi", "/stage/hyakkin?fast=1", "seikatsu", "hyakkin:regi"],
       ["34_22_hyakkin_tomo", "/stage/hyakkin?fast=1", "talk", "hyakkin-tomo"],
       ["34_23_hanko_chumon", "/stage/hanko?fast=1", "inkan", "chumon"],
-      ["34_24_hanko_setsumei", "/stage/hanko?fast=1", "listening-lines", "hanko-setsumei"],
       ["34_25_hanko_kakunin", "/stage/hanko?fast=1", "inkan", "kakunin"],
       ["34_26_hanko_osu", "/stage/hanko?fast=1", "inkan", "osu"],
       ["34_27_yubin_inkan", "/stage/hanko?fast=1", "inkan", "yubin"],
@@ -1274,13 +1265,13 @@ async function main() {
     await page.evaluate(() => {
       const key = "nexmax-it-quest:game";
       const g = JSON.parse(localStorage.getItem(key) ?? '{"state":{},"version":3}');
-      g.state.stages = { ...g.state.stages, ame: { ...g.state.stages?.ame, cleared: true } };
+      g.state.stages = { ...g.state.stages, sekkei: { ...g.state.stages?.sekkei, cleared: true } };
       localStorage.setItem(key, JSON.stringify(g));
     });
     await page.goto(`${baseUrl}/listen`, { waitUntil: "load" });
     await page.waitForSelector('[data-testid="listen-list"]');
     await checkScreen("19n_listen_list");
-    await page.click('[data-testid="listen-open-eki-chien"]');
+    await page.click('[data-testid="listen-open-chorei-sekkei"]');
     await page.waitForSelector('[data-testid="lines-start"]');
     await checkScreen("19o_listen_practice");
     await page.click('[data-testid="lines-start"]');
@@ -1382,25 +1373,15 @@ async function main() {
     await page.click('[data-testid="lines-start"]');
     await page.waitForSelector('[data-testid="lines-stage-hear"]');
     await checkScreen("20m_compe_kiku_hear");
-    // 20n〜20s. 週末の 奈良・神戸（docs/design/13_週ごとの並び.md §15・§16）: 案内の 人の 話を 聞く 画面・月曜日に 話す 画面
-    for (const [stage, mode, n, m, k] of [
-      ["nara", "nara-shika", "20n", "20o", "20p"],
-      ["kobe", "kobe-kitano", "20q", "20r", "20s"],
+    // 20n〜20s. 週末の 奈良・神戸（docs/design/13_週ごとの並び.md §15・§16）: 月曜日に 話す 画面
+    for (const [stage, k] of [
+      ["nara", "20p"],
+      ["kobe", "20s"],
     ]) {
-      await openStagePanel(stage, "listening-lines", mode, "lines-intro");
-      await checkScreen(`${n}_${stage}_kiku_intro`);
-      await page.click('[data-testid="lines-start"]');
-      await page.waitForSelector('[data-testid="lines-stage-hear"]');
-      await checkScreen(`${m}_${stage}_kiku_hear`);
       await openStagePanel(stage, "talk", `${stage}-shumatsu`, "talk-write");
       await checkScreen(`${k}_${stage}_getsuyo`);
     }
-    // 20t〜20w. はじめての 週末の 花見（同 §17）: 聞く・持ち物を 分ける・カンボジアの 話
-    await openStagePanel("hanami", "listening-lines", "hanami-sasoi", "lines-intro");
-    await checkScreen("20t_hanami_kiku_intro");
-    await page.click('[data-testid="lines-start"]');
-    await page.waitForSelector('[data-testid="lines-stage-hear"]');
-    await checkScreen("20u_hanami_kiku_hear");
+    // 20t〜20w. はじめての 週末の 花見（同 §17）: 持ち物を 分ける・カンボジアの 話
     await openStagePanel("hanami", "kurashi", "hanami-buntan", "marine-check");
     await checkScreen("20v_hanami_buntan");
     await openStagePanel("hanami", "talk", "hanami-hanashi", "talk-typed-start");

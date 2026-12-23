@@ -91,12 +91,7 @@ test("本人限定受取と 置き配を 最後まで 通す", async ({ page }) 
       "届いて いました": "okihai-hon",
     },
   });
-  expect(r.panels).toEqual([
-    "listening-lines:yubin-honnin",
-    "sign:honnin",
-    "tsutaeru:yubin-okihai",
-    "certificate",
-  ]);
+  expect(r.panels).toEqual(["sign:honnin", "tsutaeru:yubin-okihai", "certificate"]);
   expect(r.tips).toEqual(["honnin", "takuhai-box"]);
   expect(errors).toEqual([]);
 });

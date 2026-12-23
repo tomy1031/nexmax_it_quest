@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 import { listeningData, openStage, passListening, passWordPreview } from "./helpers";
 
 /**
- * 各所の 聞く 練習（docs/design/16_社長の話.md §11）。代表の 3本（放送・説明・留守番電話）を 最初から 最後まで 打つ。
+ * 各所の 聞く 練習（docs/design/16_社長の話.md §11）。代表の 3本（朝礼・説明・留守番電話）を 最初から 最後まで 打つ。
  * どの 文も 打つ 前は 絵へ 進めない（選ぶだけで 進める 形に しない）こと、記録・メモ・「聞く 練習」の 一覧も 見る。
  */
 const SHOTS = "e2e-screens";
@@ -96,7 +96,7 @@ async function walkTo(page: Page, id: string): Promise<void> {
 }
 
 const CASES = [
-  { stage: "ame", from: "a03-delay", id: "eki-chien", wrong: 1 },
+  { stage: "sekkei", from: "s01-ticket", id: "chorei-sekkei", wrong: 1 },
   { stage: "security", from: "s01-seki", id: "security-yakusoku" },
   { stage: "shogai", from: "s01-renraku", id: "shogai-rusuden" },
 ] as const;
@@ -144,7 +144,7 @@ test("「聞く 練習」の 一覧: ステージ選択から 入り、終えた
   page,
 }) => {
   test.setTimeout(5 * 60_000);
-  await setup(page, { ame: { cleared: true } });
+  await setup(page, { sekkei: { cleared: true } });
   await page.goto("/stages");
   await page.getByTestId("listen-open").click({ timeout: 60_000 });
   // はじめて 開く 画面の 読みこみは、CI では 5秒を こえる ことが ある
@@ -152,15 +152,15 @@ test("「聞く 練習」の 一覧: ステージ選択から 入り、終えた
   await expect(page.getByTestId("listen-open-shogai-rusuden")).toBeDisabled();
   await expect(page.getByTestId("listen-open-shogai-rusuden")).toContainText(/障/);
   await page.screenshot({ path: `${SHOTS}/kiku-list.png` });
-  await page.getByTestId("listen-open-eki-chien").click();
-  await passListening(page, "eki-chien", { shots: `${SHOTS}/kiku-practice` });
+  await page.getByTestId("listen-open-chorei-sekkei").click();
+  await passListening(page, "chorei-sekkei", { shots: `${SHOTS}/kiku-practice` });
   await expect(page.getByTestId("listen-list")).toBeVisible();
-  await expect(page.getByTestId("listen-open-eki-chien")).toContainText("100%");
+  await expect(page.getByTestId("listen-open-chorei-sekkei")).toContainText("100%");
   // まだの ものは URL から でも 開かない
   await page.goto("/listen/shogai-rusuden");
   await expect(page.getByTestId("listen-list")).toBeVisible();
   // もう 一度 入ると、はじめから 打つ（答えが 見えた まま に しない）
-  await page.goto("/listen/eki-chien");
+  await page.goto("/listen/chorei-sekkei");
   await expect(page.getByTestId("listen-best-0")).toHaveAttribute("data-value", "100");
   await page.getByTestId("lines-start").click();
   // はじめから 開いて いる「ます」の 分だけ（50％より 下）。絵へは まだ 進めない

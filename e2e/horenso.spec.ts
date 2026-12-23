@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { passWordPreview } from "./helpers";
+import { passListening, passWordPreview } from "./helpers";
 import { mkdirSync, readFileSync } from "node:fs";
 
 /**
@@ -218,9 +218,13 @@ async function kotoba(page: Page, tag: string) {
 async function runStage(page: Page, tag: string, withPast: boolean) {
   const panels: string[] = [];
   const seen = new Set<string>();
-  const deadline = Date.now() + 15 * 60 * 1000;
+  const deadline = Date.now() + 19 * 60 * 1000;
   while (Date.now() < deadline) {
     const p = await play(page);
+    if (p.panel?.id === "listening-lines") {
+      await passListening(page, p.panel.mode!);
+      continue;
+    }
     if (p.wordPreview) {
       await passWordPreview(page);
       await page.waitForTimeout(200);
@@ -300,7 +304,7 @@ const EXPECT_PANELS = [
 ];
 
 test("3つの 伝え方: 前に 書いた 文が ある 学生（端末と DB の 文を 分ける）", async ({ page }) => {
-  test.setTimeout(16 * 60 * 1000);
+  test.setTimeout(20 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await setup(page, true);
@@ -327,7 +331,7 @@ test("3つの 伝え方: 前に 書いた 文が ある 学生（端末と DB �
 test("3つの 伝え方: 前の 文が 無い 学生（休んだ）は 見本の 文で 最後まで 進む", async ({
   page,
 }) => {
-  test.setTimeout(16 * 60 * 1000);
+  test.setTimeout(20 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await setup(page, false);

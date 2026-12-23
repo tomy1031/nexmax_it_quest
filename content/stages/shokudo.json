@@ -86,13 +86,30 @@
           "text": "一緒に 行きましょう。使い方を 話しますね。"
         },
         {
-          "t": "focus",
-          "target": "listen-shokudo-tsukaikata"
+          "t": "say",
+          "who": "okuda",
+          "text": "食堂は、32階に あります。"
         },
         {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "shokudo-tsukaikata"
+          "t": "say",
+          "who": "okuda",
+          "text": "はじめに、トレーを 取ります。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "見本を 見て、機械で 選びます。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "お金は、入館証で 払います。"
+        },
+        {
+          "t": "memo-add",
+          "id": "kiku-shokudo-tsukaikata",
+          "title": "社員食堂の 使い方",
+          "text": "食堂は 32階。トレーを 取る → 見本を 見て 機械で 選ぶ → 入館証で 払う。"
         },
         {
           "t": "unfocus"
