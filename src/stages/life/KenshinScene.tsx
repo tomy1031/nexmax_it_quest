@@ -209,7 +209,7 @@ export function KenshinScene() {
       />
       <WhySpot
         why="kenshin-asa"
-        position={[BOOTH_X[1] + 0.1, 0.8, ST_AT[1]!.pos[2] - 0.26]}
+        position={[BOOTH_X[1] + 0.1, 0.6, ST_AT[1]!.pos[2] - 0.26]}
         size={[0.3, 0.16, 0.3]}
       />
 

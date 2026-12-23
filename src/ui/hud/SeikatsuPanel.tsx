@@ -286,7 +286,7 @@ function PlansView({
           </p>
           <PlanFigure plan={p} marks={view.marks} onTap={onTap} />
           <dl
-            className="grid grid-cols-[auto_1fr] gap-x-3 text-base font-bold"
+            className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-base font-bold"
             data-hint-target={`plan-${p.id}`}
           >
             <dt>

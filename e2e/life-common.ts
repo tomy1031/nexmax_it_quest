@@ -20,6 +20,7 @@ type Play = {
   panel: { id: string; mode?: string } | null;
   tip: string | null;
   waitingFor: string | null;
+  timeCard: { time: string } | null;
   wordPreview: string[] | null;
   wordCheck: string[] | null;
 };
@@ -54,6 +55,12 @@ const targets = (page: Page) =>
     ),
   );
 const json = <T>(path: string) => JSON.parse(readFileSync(path, "utf8")) as T;
+
+/** 日付と 時間の 札を 閉じる。 */
+export async function passTimeCard(page: Page): Promise<void> {
+  await page.getByTestId("time-card-next").click();
+  await expect.poll(async () => (await play(page)).timeCard).toBeNull();
+}
 
 /** 名前と 設定を 入れて、ステージを 開く。 */
 export async function startStage(page: Page, url: string): Promise<void> {
@@ -204,6 +211,14 @@ export async function runLife(
 
   while (Date.now() < deadline) {
     const p = await play(page);
+    if (p.timeCard) {
+      if (once(`card-${p.sectionId}`)) {
+        await page.waitForTimeout(600);
+        await shot(`card-${p.sectionId}`);
+      }
+      await passTimeCard(page);
+      continue;
+    }
     if (p.wordPreview) {
       if (once(`preview-${p.sectionId}`)) await shot(`preview-${p.sectionId}`);
       await passWordPreview(page);
@@ -318,7 +333,9 @@ export async function voiceTell(
   await expect
     .poll(
       async () => {
-        if ((await play(page)).wordPreview) await passWordPreview(page);
+        const now = await play(page);
+        if (now.timeCard) await passTimeCard(page);
+        else if (now.wordPreview) await passWordPreview(page);
         const p = await play(page);
         return Boolean(p.line || p.waitingFor);
       },

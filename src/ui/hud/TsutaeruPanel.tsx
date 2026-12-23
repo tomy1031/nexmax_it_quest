@@ -43,6 +43,11 @@ export function TsutaeruPanel({ id, onDone }: { id: string; onDone: () => void }
   const [autoNote, setAutoNote] = useState(false);
   const [passed, setPassed] = useState(false);
   const [replyShown, setReplyShown] = useState(false);
+  const replyRef = useRef<HTMLDivElement>(null);
+  // 書く 欄が 多い ときも、返事と「つぎへ」が 画面の 中に 見える ように する
+  useEffect(() => {
+    if (replyShown) replyRef.current?.scrollIntoView({ block: "end" });
+  }, [replyShown]);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const who = t(`speaker.${tell.to}` as UiKey);
@@ -132,7 +137,7 @@ export function TsutaeruPanel({ id, onDone }: { id: string; onDone: () => void }
         )}
 
         {passed && (
-          <div className="flex flex-wrap items-end gap-3">
+          <div ref={replyRef} className="flex flex-wrap items-end gap-3">
             <div className="min-w-0 flex-1">
               {replyShown ? (
                 <div

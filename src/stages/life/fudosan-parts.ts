@@ -71,10 +71,11 @@ const SEAT_C = "#7fb6cf";
 function chair([x, , z]: V3): THREE.BufferGeometry[] {
   return put(
     [
-      box(0.44, 0.07, 0.44, SEAT_C, { pos: [0, 0.45, 0] }),
-      box(0.44, 0.42, 0.06, SEAT_C, { pos: [0, 0.72, 0.24], rot: [0.12, 0, 0] }),
+      // すわる 所は アバターの 腰の 下（0.23）に 合わせる
+      box(0.44, 0.07, 0.44, SEAT_C, { pos: [0, 0.19, 0] }),
+      box(0.44, 0.4, 0.06, SEAT_C, { pos: [0, 0.42, 0.24], rot: [0.12, 0, 0] }),
       ...[-1, 1].flatMap((sx) =>
-        [-1, 1].map((sz) => cyl(0.018, 0.42, STEEL, { pos: [sx * 0.18, 0.21, sz * 0.18] })),
+        [-1, 1].map((sz) => cyl(0.018, 0.17, STEEL, { pos: [sx * 0.18, 0.085, sz * 0.18] })),
       ),
     ],
     [x, 0, z],
@@ -112,8 +113,12 @@ export function roomGeometry(): THREE.BufferGeometry {
     ...chair(SEAT),
     ...chair(SEAT2),
     // カウンターの 上の パソコン
-    ...[STAFF_POS[0] + 0.62, STAFF2_POS[0] + 0.62].flatMap((x) => [
-      box(0.42, 0.28, 0.025, "#2a2d33", { pos: [x, COUNTER_Y + 0.26, -0.75], rot: [0, 0.35, 0] }),
+    // （自分の 席の ほうは、店の 人の 顔が かくれないように 左に 置く）
+    ...[STAFF_POS[0] - 0.72, STAFF2_POS[0] + 0.62].flatMap((x, i) => [
+      box(0.42, 0.28, 0.025, "#2a2d33", {
+        pos: [x, COUNTER_Y + 0.26, -0.75],
+        rot: [0, i === 0 ? -0.35 : 0.35, 0],
+      }),
       cyl(0.015, 0.14, STEEL, { pos: [x, COUNTER_Y + 0.07, -0.77] }),
       block(0.2, 0.012, 0.14, STEEL, { pos: [x, COUNTER_Y, -0.77] }),
     ]),
@@ -162,7 +167,7 @@ function frontWall(): THREE.BufferGeometry[] {
     box(4.5 - r, 0.3, 0.12, WOOD_DARK, { pos: [(r + 4.5) / 2, 0.15, FRONT_Z] }),
     box(DOOR_W, 0.012, 0.9, "#7d8f95", { pos: [DOOR_X, 0.005, 2.4] }),
   ];
-  for (const x of [-4.46, -2.9, -1.1, 0.6, l, r, 4.46])
+  for (const x of [-4.46, -2.9, -1.5, -0.1, l, r, 4.46])
     parts.push(box(0.07, 2.4, 0.09, STEEL, { pos: [x, 1.2, FRONT_Z] }));
   return parts;
 }

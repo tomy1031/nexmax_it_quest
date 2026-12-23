@@ -20,7 +20,7 @@ export const DOOR_X = -2.4;
 export const RECEPTION_POS: V3 = [-4.95, 0, 1.55];
 export const UKETSUKE_STAND: V3 = [-3.25, 0, 1.55];
 const COUNTER_X = -4.25;
-export const COUNTER_Y = 0.98;
+export const COUNTER_Y = 0.74;
 
 /** ブース（1番〜4番）の まん中の x。 */
 export const BOOTH_X = [-4.0, -1.35, 1.35, 4.0] as const;
@@ -97,7 +97,7 @@ const boothShot = (i: number, look: V3): Shot => ({
   fov: 46,
 });
 export const KENSHIN_SHOTS: Record<string, Shot> = {
-  reception: { pos: [-1.75, 1.7, 3.25], look: [-4.45, 1.0, 1.35], fov: 44 },
+  reception: { pos: [-2.35, 1.65, 2.75], look: [-4.7, 0.85, 1.4], fov: 44 },
   "st-1": boothShot(0, [BOOTH_X[0] + 0.1, 1.05, -2.9]),
   "st-2": boothShot(1, [BOOTH_X[1] + 0.05, 0.85, -2.75]),
   "st-3": boothShot(2, [BOOTH_X[2] + 0.1, 1.05, -2.9]),
@@ -108,6 +108,9 @@ const WALL = "#f7fbfa";
 const STEEL = "#c7cfd8";
 const DARK = "#3b4350";
 const WHITE = "#ffffff";
+
+/** すわる 所の 高さ（アバターの 腰の 下に 合わせる）。 */
+const SIT_Y = 0.2;
 
 /** 1番: 身長計と 体重計（自分が のる 台）。 */
 function height(): THREE.BufferGeometry[] {
@@ -134,16 +137,16 @@ function blood(): THREE.BufferGeometry[] {
   const z = ST_AT[1]!.pos[2];
   const tubes = ["#c0392b", "#7a5bc7", "#d9a441"];
   return [
-    block(0.5, 0.7, 0.95, "#f1f4f6", { pos: [x + 0.02, 0, z] }),
-    box(0.54, 0.03, 1.0, WHITE, { pos: [x + 0.02, 0.715, z] }),
-    box(0.34, 0.07, 0.2, "#cfe9f1", { pos: [x - 0.04, 0.765, z + 0.15] }),
-    box(0.2, 0.03, 0.26, "#8fb7c4", { pos: [x + 0.08, 0.745, z - 0.26] }),
+    block(0.5, 0.5, 0.95, "#f1f4f6", { pos: [x + 0.02, 0, z] }),
+    box(0.54, 0.03, 1.0, WHITE, { pos: [x + 0.02, 0.515, z] }),
+    box(0.34, 0.07, 0.2, "#cfe9f1", { pos: [x - 0.04, 0.565, z + 0.15] }),
+    box(0.2, 0.03, 0.26, "#8fb7c4", { pos: [x + 0.08, 0.545, z - 0.26] }),
     ...tubes.flatMap((c, i) => [
-      cyl(0.012, 0.1, WHITE, { pos: [x + 0.02 + i * 0.05, 0.8, z - 0.26] }),
-      cyl(0.014, 0.025, c, { pos: [x + 0.02 + i * 0.05, 0.86, z - 0.26] }),
+      cyl(0.012, 0.1, WHITE, { pos: [x + 0.02 + i * 0.05, 0.6, z - 0.26] }),
+      cyl(0.014, 0.025, c, { pos: [x + 0.02 + i * 0.05, 0.66, z - 0.26] }),
     ]),
-    ...stool([ST_AT[1]!.pos[0], 0, z], "#e89aa4"),
-    ...stool([CREW_AT[1]!.pos[0], 0, z], DARK),
+    ...stool([ST_AT[1]!.pos[0], 0, z], "#e89aa4", SIT_Y),
+    ...stool([CREW_AT[1]!.pos[0], 0, z], DARK, SIT_Y),
   ];
 }
 
@@ -168,12 +171,12 @@ function xray(): THREE.BufferGeometry[] {
 function doctor(): THREE.BufferGeometry[] {
   const x = BOOTH_X[3];
   return [
-    block(1.5, 0.72, 0.55, "#f1f4f6", { pos: [x + 0.2, 0, -3.65] }),
-    box(0.5, 0.32, 0.03, "#2a2d33", { pos: [x + 0.35, 0.98, -3.75] }),
-    cyl(0.02, 0.12, DARK, { pos: [x + 0.35, 0.78, -3.77] }),
-    box(0.24, 0.015, 0.3, WHITE, { pos: [x - 0.2, 0.73, -3.6] }),
-    ...stool([ST_AT[3]!.pos[0], 0, ST_AT[3]!.pos[2]], "#8fd0e8"),
-    ...stool([CREW_AT[3]!.pos[0], 0, CREW_AT[3]!.pos[2]], DARK),
+    block(1.5, 0.58, 0.55, "#f1f4f6", { pos: [x + 0.2, 0, -3.65] }),
+    box(0.5, 0.32, 0.03, "#2a2d33", { pos: [x + 0.35, 0.84, -3.75] }),
+    cyl(0.02, 0.12, DARK, { pos: [x + 0.35, 0.64, -3.77] }),
+    box(0.24, 0.015, 0.3, WHITE, { pos: [x - 0.2, 0.59, -3.6] }),
+    ...stool([ST_AT[3]!.pos[0], 0, ST_AT[3]!.pos[2]], "#8fd0e8", SIT_Y),
+    ...stool([CREW_AT[3]!.pos[0], 0, CREW_AT[3]!.pos[2]], DARK, SIT_Y),
   ];
 }
 
@@ -200,9 +203,9 @@ export function roomGeometry(): THREE.BufferGeometry {
     box(0.3, 0.06, 0.4, "#8fb7c4", { pos: [COUNTER_X + 0.02, COUNTER_Y + 0.035, 0.85] }),
     box(0.22, 0.01, 0.3, WHITE, { pos: [COUNTER_X + 0.02, COUNTER_Y + 0.07, 0.85] }),
     // 待つ いす（3つ つながった いす）
-    box(2.05, 0.07, 0.48, "#8fd0e8", { pos: [WAIT_XS[1], 0.42, WAIT_Z] }),
-    box(2.05, 0.4, 0.06, "#8fd0e8", { pos: [WAIT_XS[1], 0.7, WAIT_Z + 0.27] }),
-    ...[-0.8, 0.8].map((d) => block(0.06, 0.39, 0.4, STEEL, { pos: [WAIT_XS[1] + d, 0, WAIT_Z] })),
+    box(2.05, 0.07, 0.48, "#8fd0e8", { pos: [WAIT_XS[1], 0.19, WAIT_Z] }),
+    box(2.05, 0.4, 0.06, "#8fd0e8", { pos: [WAIT_XS[1], 0.44, WAIT_Z + 0.27] }),
+    ...[-0.8, 0.8].map((d) => block(0.06, 0.16, 0.4, STEEL, { pos: [WAIT_XS[1] + d, 0, WAIT_Z] })),
     ...height(),
     ...blood(),
     ...xray(),

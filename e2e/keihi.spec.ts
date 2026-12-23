@@ -32,7 +32,12 @@ test("経費の 精算を 最初から 最後まで（キーが 無い 人の �
       "click:rireki": ["why-ryoshusho-densha", "word-rireki"],
       "click:modori": ["why-ryoshusho-7nen"],
     },
-    lines: { "ゆっくり 説明": "risa", 戻しますね: "modoshi", "日付も 金額も": "ok" },
+    lines: {
+      "ゆっくり 説明": "risa",
+      "22日の 2つ": "slip",
+      戻しますね: "modoshi",
+      "日付も 金額も": "ok",
+    },
   });
   expect(r.panels).toEqual([
     "listening-lines:keihi-dashikata",
