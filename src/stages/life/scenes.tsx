@@ -82,7 +82,7 @@ export function LifeScene({ id }: { id: SceneId }) {
     // はじめての 週末の 花見（川の そばの 桜の 公園）
     case "hanami-koen":
       return <HanamiScene />;
-    // 夏祭り・初詣（docs/design/13_週ごとの並び.md §18・§20）
+    // 夏祭り・初詣（docs/design/13_週ごとの並び.md §19・§21）
     case "matsuri-hiroba":
       return <MatsuriScene />;
     case "hatsumode-jinja":

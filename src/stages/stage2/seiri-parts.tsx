@@ -139,7 +139,7 @@ export function SeiriBoard() {
   const placedKey = SEIRI_CARDS.map((c) => placed[c.id] ?? "-").join(",");
   const marksKey = marks ? Object.entries(marks).join(",") : "";
   const heardKey = Object.entries(heard)
-    .map(([k, v]) => `${k}:${String(v.mine)}`)
+    .map(([k, v]) => `${k}:${String(v?.mine)}`)
     .join(",");
 
   return (

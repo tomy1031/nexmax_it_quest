@@ -40,7 +40,7 @@ import type { Rect, V3 } from "@/three/layout";
 import { player } from "@/three/player";
 
 /**
- * 川の そばの 夏祭り（docs/design/13_週ごとの並び.md §18）。夕方の 屋台 → 夜の 盆踊り → 川の 花火。
+ * 川の そばの 夏祭り（docs/design/13_週ごとの並び.md §19）。夕方の 屋台 → 夜の 盆踊り → 川の 花火。
  * 祭りも 広場も 作り物で、名前を 付けない。ねだんは 作り物（docs/research/夏祭り.md の 目安の 中）。
  *
  * 台本との 約束:

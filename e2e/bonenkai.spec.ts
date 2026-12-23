@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { runKurashi, type KurashiRun } from "./kurashi-common";
 
 /**
- * 会社の 忘年会（docs/design/13_週ごとの並び.md §19）。
+ * 会社の 忘年会（docs/design/13_週ごとの並び.md §20）。
  * 幹事の 案内を 聞いて 打つ → 返事と あいさつを 書く → 鍋 → みんなの 前で 話す → 漢字の 数字の ビンゴ → 大阪締め。
  * 1本目は キーの 無い 人（書いて 答える）で 最初から 修了証まで。3D の 物は 合図を 送らずに マウスで 押す。
  * 2本目は 声で 話す 場面だけ。1つの 場面だけ 見る とき: BONENKAI_FROM=<場面> npx playwright test e2e/bonenkai.spec.ts

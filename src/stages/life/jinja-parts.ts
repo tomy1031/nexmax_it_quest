@@ -4,7 +4,7 @@ import { bud, pool, post, random, type PaintFloor, type Parts } from "@/stages/t
 import type { V3 } from "@/three/layout";
 
 /**
- * 初詣の 神社（docs/design/13_週ごとの並び.md §20）の 形。+z が 入口（鳥居）、おくに お参りの 所。
+ * 初詣の 神社（docs/design/13_週ごとの並び.md §21）の 形。+z が 入口（鳥居）、おくに お参りの 所。
  * 作り物の 神社なので 名前を 付けない。京都の 稲荷（朱色）と ちがう 木の 色に する。
  */
 const WOOD = "#a97c55";

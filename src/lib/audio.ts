@@ -268,7 +268,7 @@ export function playSfx(id: SfxId | string): void {
     case "train-in":
       trainIn();
       return;
-    // 夏祭り・初詣（docs/design/13_週ごとの並び.md §18・§20）。どれも 自作の 音
+    // 夏祭り・初詣（docs/design/13_週ごとの並び.md §19・§21）。どれも 自作の 音
     case "hanabi":
       // 遠くの 花火の「どーん」と、あとの ぱらぱら
       tone(62, 0, 0.9, "sine", 0.3);

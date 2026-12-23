@@ -5,7 +5,7 @@ import { useSettings } from "@/lib/store";
 import type { V3 } from "@/three/layout";
 
 /**
- * 川の むこうの 打ち上げ花火（docs/design/13_週ごとの並び.md §18）。
+ * 川の むこうの 打ち上げ花火（docs/design/13_週ごとの並び.md §19）。
  * 1つの 花火 = 上がる 光の 線 → 開く → 下へ 落ちながら 消える。since（performance.now）から 自分で 動く。
  */
 export interface Burst {

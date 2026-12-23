@@ -16,7 +16,7 @@ import { fireInteractable, Interactable } from "@/three/Interactable";
 import type { Shot, V3 } from "@/three/layout";
 
 /**
- * 忘年会（docs/design/13_週ごとの並び.md §19）の テーブルの 上。居酒屋（IzakayaScene）の 長い テーブルに のせる。
+ * 忘年会（docs/design/13_週ごとの並び.md §20）の テーブルの 上。居酒屋（IzakayaScene）の 長い テーブルに のせる。
  * 鍋（火が 通りにくい 物から 入れる・生の 肉の はしを 分ける・しめ）と、ビンゴの カード。
  *
  * 台本との 約束:

@@ -1,7 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { kanaToRomaji } from "./kana-romaji";
-import { openGate } from "./wtest-gate";
+import { openGate, typeReading } from "./wtest-gate";
 
 /**
  * 宿題の 材料3（第17〜24週。docs/design/04_ことばと読む補助.md §15・05_先生の画面.md §15）。
@@ -38,9 +37,7 @@ async function answerRight(page: Page) {
   const q = page.getByTestId("wtest-q");
   await expect(q).toHaveAttribute("data-phase", "reading");
   const kana = (await q.getAttribute("data-reading"))!;
-  await expect(page.getByTestId("wtest-input")).toBeFocused();
-  await page.keyboard.type(kanaToRomaji(kana));
-  await page.keyboard.press("Enter");
+  await typeReading(page, kana);
   await expect(q).toHaveAttribute("data-phase", "meaning");
   const word = await q.getAttribute("data-word");
   await q.getByTestId(`wtest-option-${word}`).click();
