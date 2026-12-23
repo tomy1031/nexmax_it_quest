@@ -12,6 +12,7 @@ import { playSfx } from "@/lib/audio";
 import { DEFAULT_AVATAR, useGame, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
+import { MangaBook, mangaShot, useMangaFx } from "@/stages/manga-book";
 import { usePlay } from "@/stages/play-store";
 import { cineShot, useCinematic, type CineKey } from "@/stages/ses/cinematic";
 import { cityGeometry } from "@/stages/ses/neon-parts";
@@ -163,6 +164,9 @@ function yawTo(from: [number, number], to: [number, number]): number {
   return Math.atan2(to[0] - from[0], to[1] - from[1]);
 }
 
+/** 奥田さんが 貸して くれる まんが（自分の 席の テーブルの 上）。 */
+const MANGA_AT: V3 = [MY_SEAT[0], TABLE_Y + 0.002, ROWS[0].z + 0.2];
+
 type TrayAt = "none" | "counter" | "carry" | "table" | "returned";
 
 export function NeonShokudoScene() {
@@ -185,6 +189,7 @@ export function NeonShokudoScene() {
       },
       register: { pos: [4.6, 1.55, REGISTER_Z + 1.1], look: [READER[0], 1.0, READER[2]], fov: 46 },
       neighbor: { pos: [0.1, 1.6, -1.35], look: [0.1, 0.85, ROWS[0].z + 0.4], fov: 62 },
+      "manga-kashi": mangaShot(MANGA_AT),
       "lost-card": {
         pos: [LOST_CARD[0] - 0.5, 0.62, LOST_CARD[2] + 0.42],
         look: [LOST_CARD[0], 0.02, LOST_CARD[2]],
@@ -216,6 +221,7 @@ export function NeonShokudoScene() {
     showPlayer: true,
   });
 
+  const manga = useMangaFx();
   const playCine = useCinematic(shots);
   const line = usePlay((s) => s.line);
   const waiting = usePlay((s) => s.waitingFor);
@@ -555,6 +561,7 @@ export function NeonShokudoScene() {
           raycast={() => null}
         />
       )}
+      {manga && <MangaBook manga={manga} at={MANGA_AT} />}
       {/* 奥田さんの トレー（すわって いる とき） */}
       {okudaSeated && (
         <group position={[OKUDA_SEAT[0], TABLE_Y, ROWS[0].z + 0.18]}>

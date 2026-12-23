@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { passListening, passWordPreview } from "./helpers";
+import { passListening, passManga, passWordPreview } from "./helpers";
 
 /**
  * 仕事「テスト：自分で 確かめる」（docs/design/19_案件の構成.md §17）を 通す。Gemini の キーは 無い（決まりで 判定する）。
@@ -310,6 +310,10 @@ test("テストの ステージを 最初から 最後まで 通す（キー な
     if (p.panel) {
       const key = `${p.panel.id}:${p.panel.mode ?? ""}`;
       if (panels.at(-1) !== key) panels.push(key);
+      if (p.panel.id === "manga") {
+        await passManga(page, p.panel.mode!);
+        continue;
+      }
       await page.waitForTimeout(500);
       switch (key) {
         case "certificate:": {
@@ -325,6 +329,7 @@ test("テストの ステージを 最初から 最後まで 通す（キー な
             "nmchat:post:yoyaku-mieru",
             "incident:aoba-reserve:tometa",
             "incident:aoba-reserve:kekka",
+            "manga:test",
             "certificate:",
           ]);
           expect(tips).toEqual(["test-yamada"]);

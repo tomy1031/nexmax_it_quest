@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { passWordPreview } from "./helpers";
+import { passManga, passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -280,6 +280,10 @@ async function run(page: Page, voice: boolean, from?: string) {
         expect(errors).toEqual([]);
         return { panels, tips, verdicts, seen };
       }
+      if (p.panel.id === "manga") {
+        await passManga(page, p.panel.mode!);
+        continue;
+      }
       if (p.panel.id === "irai") {
         const m = p.panel.mode;
         if (m === "kiku") await kiku(page);
@@ -380,6 +384,7 @@ test("先輩の 依頼を 最初から 最後まで 通す（キーが ある �
     "tickets:irai",
     "irai:tanaka",
     "irai:ai",
+    "manga:kuuki",
     "certificate:",
   ]);
   expect(r.tips).toEqual(["irai-kiku", "irai-kakunin"]);
@@ -398,6 +403,7 @@ test("キーが 無い 人は、質問を 書いて 伝える（質問の 場面
     "tickets:irai",
     "irai:tanaka",
     "irai:ai",
+    "manga:kuuki",
     "certificate:",
   ]);
 });

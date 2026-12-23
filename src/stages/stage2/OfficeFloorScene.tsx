@@ -66,6 +66,8 @@ import { IRAI_SHOTS } from "@/stages/stage2/irai-shots";
 import { TicketParts } from "@/stages/stage2/ticket-parts";
 import { TICKET_SHOTS } from "@/stages/stage2/ticket-shots";
 import { KeihiParts } from "@/stages/stage2/keihi-parts";
+import { OfficeManga } from "@/stages/stage2/manga-parts";
+import { MANGA_SHOTS } from "@/stages/stage2/manga-shots";
 import { KEIHI_SHOTS } from "@/stages/stage2/keihi-shots";
 import { KenshinOfficeParts } from "@/stages/stage2/kenshin-parts";
 import { KishaOfficeParts } from "@/stages/stage2/kisha-office-parts";
@@ -458,6 +460,8 @@ export function OfficeFloorScene() {
       ...KURASHI_SHOTS,
       // 経費の 精算（りささんが 申請書を 戻しに 来る）
       ...KEIHI_SHOTS,
+      // 先輩が 貸して くれる まんが（自分の 机の 上の 本と、りささん）
+      ...MANGA_SHOTS,
       // 勤怠と 退勤（退勤の 機械・机の 上）
       ...KINTAI_SHOTS,
       // 有給休暇（かべの 画面の 11月の 予定）
@@ -1069,6 +1073,7 @@ export function OfficeFloorScene() {
       {bosai && <BosaiParts />}
       {stageId === "kyuryo" && <KyuryoParts />}
       <KurashiOfficeParts />
+      <OfficeManga />
       {stageId === "keihi" && <KeihiParts />}
       {stageId === "kenshin" && <KenshinOfficeParts />}
       {stageId === "irai" && <IraiParts />}

@@ -1,0 +1,551 @@
+{
+  "$comment": "先輩が 貸して くれる まんが（docs/design/24_レクチャーの時間.md §10）。絵と セリフは content/library/manga/ の 物を 使う（ここに 写さない）。page は 1から、frame は 0から（content/library/frames.json の 順）。paper・text・tail は コマの 四角の 中の 割合。label・frame・check は 学生の 画面に 出ない。",
+  "items": [
+    {
+      "id": "kuuki",
+      "manga": "kuuki_manga",
+      "read": [
+        { "page": 1 },
+        { "page": 2, "talk": "あなたなら、どれですか。となりの 人と 話しましょう。" },
+        { "page": 3 }
+      ],
+      "koma": {
+        "page": 4,
+        "frame": 0,
+        "paper": [{ "rect": [0.03, 0.69, 0.65, 0.28], "look": "bubble" }],
+        "text": [0.06, 0.71, 0.59, 0.24],
+        "tail": [0.31, 0.58]
+      },
+      "ask": "赤い 服の 人は、先輩に 何と 言いますか。",
+      "context": "A manga panel about 'reading the air'. At a company drinking party, the senior colleague sitting next to the woman in red has an almost empty glass. The learner writes what the woman in red says to the senior. Any short polite offer or question about a drink works (offering to pour, asking what they want next, suggesting tea).",
+      "fields": [
+        {
+          "id": "nani",
+          "label": "飲み物の こと",
+          "frame": "〜を 〜ましょうか。",
+          "polite": true,
+          "need": [
+            {
+              "anyOf": [
+                "注ぎ",
+                "注い",
+                "つぎま",
+                "つぎし",
+                "ついで",
+                "飲み",
+                "飲ま",
+                "おかわり",
+                "お代わり",
+                "いかが",
+                "頼み",
+                "頼ん",
+                "注文",
+                "入れま",
+                "ビール",
+                "お茶",
+                "お酒",
+                "ウーロン",
+                "ジュース",
+                "グラス",
+                "もう一杯",
+                "もう1杯"
+              ],
+              "fix": "先輩の グラスを 見ましょう。飲み物の ことを 聞きます。"
+            }
+          ],
+          "ng": [
+            {
+              "anyOf": ["飲まないで", "注いで ください", "ついで ください", "飲みすぎ"],
+              "fix": "先輩が うれしい ことを 聞きましょう。"
+            }
+          ],
+          "check": "Does the line offer a drink to the senior or ask about the senior's drink, politely?"
+        },
+        {
+          "id": "kiku",
+          "label": "聞く 形",
+          "frame": "〜ましょうか。",
+          "polite": false,
+          "need": [
+            {
+              "anyOf": [
+                "ましょうか",
+                "ますか",
+                "ませんか",
+                "いかが",
+                "どうですか",
+                "でしょうか",
+                "ですか",
+                "よろしい"
+              ],
+              "fix": "「〜ましょうか」の ような、聞く 形に しましょう。"
+            }
+          ],
+          "check": "Is it a question or an offer, so that the senior can choose the answer?"
+        }
+      ],
+      "ladder": {
+        "words": ["tsugu", "nomimono", "senpai"],
+        "look": { "target": "manga-koma", "text": "先輩の グラスを 見ましょう。" },
+        "near": "グラスが もうすぐ 空です。「〜ましょうか」で 聞きます。"
+      },
+      "model": "お注ぎ しましょうか。",
+      "moto": { "page": 4, "frame": 2, "text": "お注ぎしましょうか？" },
+      "after": [{ "page": 5 }]
+    },
+    {
+      "id": "sekkeisho",
+      "manga": "soudan_manga",
+      "read": [{ "page": 17, "talk": "あなたなら、どう しますか。となりの 人と 話しましょう。" }],
+      "koma": {
+        "page": 20,
+        "frame": 0,
+        "paper": [
+          { "rect": [0.44, 0.05, 0.22, 0.06], "look": "plain" },
+          { "rect": [0.268, 0.1, 0.64, 0.07], "look": "plain" },
+          { "rect": [0.265, 0.165, 0.645, 0.16], "look": "plain" },
+          { "rect": [0.265, 0.3, 0.5, 0.2], "look": "plain" }
+        ],
+        "text": [0.265, 0.055, 0.63, 0.4]
+      },
+      "ask": "ソカさんは、先輩に 何と 言いますか。田中さんへの 返事に なります。",
+      "context": "A manga panel. Soka, a new programmer, found that the design document has no rule for rounding the price. She goes to her senior, Hendy. The learner writes what Soka says to the senior. It should say what is unclear and ask for help or advice. The same line is sent to a friend, Tanaka, who has the same problem (something is not written in the design document).",
+      "fields": [
+        {
+          "id": "nani",
+          "label": "困って いる こと",
+          "frame": "〜に ついて",
+          "polite": true,
+          "need": [
+            {
+              "anyOf": [
+                "設計書",
+                "ルール",
+                "計算",
+                "割引",
+                "小数",
+                "四捨五入",
+                "切り捨て",
+                "書いて",
+                "書かれて",
+                "料金",
+                "値段"
+              ],
+              "fix": "何で 困って いるかも 書きましょう。"
+            }
+          ],
+          "ng": [
+            {
+              "anyOf": [
+                "自分で 決めます",
+                "自分で 決めました",
+                "勝手に",
+                "相談しません",
+                "聞きません"
+              ],
+              "fix": "決める 前に、先輩に 聞きましょう。"
+            }
+          ],
+          "check": "Does the line say what the problem is (the design document or the rule for the calculation is missing or unclear)?"
+        },
+        {
+          "id": "kiku",
+          "label": "聞く 言葉",
+          "frame": "〜か。",
+          "polite": false,
+          "need": [
+            {
+              "anyOf": [
+                "ですか",
+                "ますか",
+                "ましょうか",
+                "ませんか",
+                "でしょうか",
+                "相談",
+                "教えて",
+                "確認して ください",
+                "見て ください",
+                "いかが"
+              ],
+              "fix": "先輩に 聞く 言葉も 書きましょう。"
+            }
+          ],
+          "check": "Does the line ask the senior a question or ask for advice?"
+        }
+      ],
+      "ladder": {
+        "words": ["sekkei", "rule", "sodan"],
+        "look": { "target": "manga-koma", "text": "ソカさんは、設計書を 見せて います。" },
+        "near": "何が 無いかを 言って、先輩に 聞きます。"
+      },
+      "model": "設計書に ルールが ありません。相談しても いいですか。",
+      "moto": {
+        "page": 20,
+        "frame": 0,
+        "text": "ヘンディさん、今、お時間 よろしいでしょうか。料金計算に ついて、相談が あります。設計書を 確認しましたが、小数点以下の ルールが ありません。"
+      },
+      "after": [{ "page": 20, "frames": [1, 2] }]
+    },
+    {
+      "id": "renraku",
+      "manga": "renraku_manga",
+      "read": [
+        { "page": 1 },
+        { "page": 2 },
+        { "page": 3, "talk": "ヘンディさんは 分かりますか。となりの 人と 話しましょう。" },
+        { "page": 4 },
+        { "page": 5 }
+      ],
+      "koma": {
+        "page": 6,
+        "frame": 0,
+        "paper": [
+          { "rect": [0.48, 0.215, 0.49, 0.1], "look": "plain" },
+          { "rect": [0.405, 0.3, 0.58, 0.565], "look": "card" }
+        ],
+        "text": [0.425, 0.31, 0.54, 0.54]
+      },
+      "ask": "ソカさんの チャットを、もう 一度 書きましょう。",
+      "context": "A manga panel. Soka, a programmer, found at 10:10 that login fails with a 500 error in the development environment. It worked yesterday at 17:00. Her first chat was only 'I cannot log in, help!' with no name. The learner rewrites the chat message so that Hendy notices it and understands what happened.",
+      "fields": [
+        {
+          "id": "dare",
+          "label": "だれに",
+          "frame": "@〜さん",
+          "polite": false,
+          "need": [
+            { "anyOf": ["ヘンディ", "ヘンデイ"], "fix": "だれに 送りますか。名前も 書きましょう。" }
+          ],
+          "check": "Is the message addressed to Hendy?"
+        },
+        {
+          "id": "doko",
+          "label": "どこで",
+          "frame": "〜画面で",
+          "polite": false,
+          "need": [
+            { "anyOf": ["ログイン"], "fix": "どの 画面ですか。画面の 名前を 書きましょう。" }
+          ],
+          "check": "Does it say that the problem is on the login screen or with logging in?"
+        },
+        {
+          "id": "nani",
+          "label": "何が",
+          "frame": "〜が 出ました。",
+          "polite": false,
+          "need": [
+            {
+              "anyOf": [
+                "エラー",
+                "500",
+                "できません",
+                "できない",
+                "できなく",
+                "入れません",
+                "入れない",
+                "失敗",
+                "動きません",
+                "開きません"
+              ],
+              "fix": "何が 起きましたか。画面に 出た 物を 書きましょう。"
+            }
+          ],
+          "good": [
+            {
+              "anyOf": ["時", ":", "昨日", "今日", "今朝", "さっき", "本日", "今"],
+              "fix": "「いつ」も 書くと、もっと よく 分かります。"
+            }
+          ],
+          "check": "Does it say what happened (error 500, or login fails)?"
+        }
+      ],
+      "ladder": {
+        "words": ["login", "error", "renraku"],
+        "look": { "target": "manga-koma", "text": "この チャットは、ヘンディさんが 読みます。" },
+        "near": "だれに、どの 画面で、何が 出たか。3つを 書きます。"
+      },
+      "model": "@ヘンディさん ログイン画面で エラー500が 出ました。",
+      "moto": {
+        "page": 6,
+        "frame": 0,
+        "text": "開発環境の ログイン画面で エラー500が 発生しました。\n奥田さんと 一緒に 原因を 調べて います。"
+      },
+      "after": [{ "page": 6, "frames": [1, 2] }]
+    },
+    {
+      "id": "conflict",
+      "manga": "soudan_manga",
+      "read": [
+        { "page": 22 },
+        { "page": 25 },
+        { "page": 32, "talk": "あなたなら、どう しますか。となりの 人と 話しましょう。" }
+      ],
+      "koma": {
+        "page": 35,
+        "frame": 0,
+        "paper": [
+          { "rect": [0.255, 0.055, 0.45, 0.05], "look": "plain" },
+          { "rect": [0.23, 0.095, 0.632, 0.11], "look": "plain" },
+          { "rect": [0.205, 0.2, 0.71, 0.16], "look": "plain" },
+          { "rect": [0.23, 0.35, 0.58, 0.09], "look": "plain" }
+        ],
+        "text": [0.22, 0.09, 0.66, 0.33]
+      },
+      "ask": "ソカさんは、奥田さんに 何と 言いますか。",
+      "context": "A manga panel. Soka, a programmer, got a merge conflict in Git and does not know which code to keep. If she keeps only hers, another person's code may disappear. She talks to her senior, Okuda. The learner writes what Soka says. It should say what happened and ask for help.",
+      "fields": [
+        {
+          "id": "nani",
+          "label": "起きた こと",
+          "frame": "〜が 起きました。",
+          "polite": true,
+          "need": [
+            {
+              "anyOf": ["コンフリクト", "conflict", "マージ", "merge", "コード", "Git", "ぶつかり"],
+              "fix": "何が 起きたかも 書きましょう。"
+            }
+          ],
+          "ng": [
+            {
+              "anyOf": [
+                "消します",
+                "消しました",
+                "だけ 残します",
+                "だけ 残しました",
+                "相談しません",
+                "聞きません"
+              ],
+              "fix": "消す 前に、奥田さんに 聞きましょう。"
+            }
+          ],
+          "check": "Does the line say that there is a conflict or that she does not know which code to keep?"
+        },
+        {
+          "id": "kiku",
+          "label": "聞く 言葉",
+          "frame": "〜か。",
+          "polite": false,
+          "need": [
+            {
+              "anyOf": [
+                "ですか",
+                "ますか",
+                "ましょうか",
+                "ませんか",
+                "でしょうか",
+                "相談",
+                "教えて",
+                "見て ください",
+                "確認して ください",
+                "手伝って",
+                "いかが"
+              ],
+              "fix": "奥田さんに 聞く 言葉も 書きましょう。"
+            }
+          ],
+          "check": "Does the line ask the senior a question or ask for help?"
+        }
+      ],
+      "ladder": {
+        "words": ["conflict", "merge", "sodan"],
+        "look": {
+          "target": "manga-koma",
+          "text": "画面に、赤い コードと 青い コードが あります。"
+        },
+        "near": "何が 起きたかを 言って、一緒に 見て もらいます。"
+      },
+      "model": "コンフリクトが 起きました。一緒に 見て もらえますか。",
+      "moto": {
+        "page": 35,
+        "frame": 0,
+        "text": "コンフリクトが 起きました。変更された コードを 確認しましたが、どちらの コードを 残せば いいか わかりません。一緒に 確認して いただけませんか。"
+      },
+      "after": [{ "page": 35, "frames": [1, 2] }]
+    },
+    {
+      "id": "test",
+      "manga": "soudan_manga",
+      "read": [{ "page": 37 }, { "page": 40, "frames": [0] }],
+      "koma": {
+        "page": 40,
+        "frame": 1,
+        "paper": [
+          { "rect": [0.17, 0.06, 0.55, 0.11], "look": "plain" },
+          { "rect": [0.12, 0.15, 0.7, 0.245], "look": "plain" }
+        ],
+        "text": [0.13, 0.08, 0.67, 0.3]
+      },
+      "ask": "奥田さんは 何と 言いますか。田中さんへの 返事に なります。",
+      "context": "A manga panel. Soka made an order function and tested ordering 1 item and 10 items. She asks her senior, Okuda, what other tests are needed. The picture shows an empty shelf (out of stock) and a credit card with an X (payment failed). The learner writes what Okuda says: one more case to test. Any sensible extra test case is fine (out of stock, payment fails, zero items, too many items, wrong address). The same line is sent to a friend, Tanaka.",
+      "fields": [
+        {
+          "id": "tasu",
+          "label": "足す テスト",
+          "frame": "〜の 場合は どう なりますか。",
+          "polite": true,
+          "need": [
+            {
+              "anyOf": [
+                "在庫",
+                "無い",
+                "ない とき",
+                "ない 時",
+                "ない 場合",
+                "なくなった",
+                "売り切れ",
+                "決済",
+                "支払",
+                "払え",
+                "払う",
+                "カード",
+                "失敗",
+                "エラー",
+                "ゼロ",
+                "100個",
+                "1000個",
+                "多すぎ",
+                "たくさん",
+                "キャンセル",
+                "マイナス",
+                "住所",
+                "同時",
+                "2回"
+              ],
+              "fix": "絵を 見ましょう。困るのは、どんな 時ですか。"
+            }
+          ],
+          "ng": [
+            {
+              "anyOf": [
+                "いりません",
+                "必要ない",
+                "必要 ありません",
+                "十分です",
+                "これで いいです",
+                "これで 大丈夫",
+                "問題ない",
+                "問題 ありません",
+                "カードは 使えません"
+              ],
+              "fix": "まだ 足りない テストが あります。絵を 見ましょう。"
+            }
+          ],
+          "check": "Does the line name one more case that should be tested, other than ordering 1 item or 10 items?"
+        }
+      ],
+      "ladder": {
+        "words": ["zaiko", "test"],
+        "look": { "target": "manga-koma", "text": "たなの 絵と、カードの 絵を 見ましょう。" },
+        "near": "うまく いかない 時を 1つ 考えて、聞きます。"
+      },
+      "model": "在庫が ない 場合は、どう なりますか。",
+      "moto": {
+        "page": 40,
+        "frame": 1,
+        "text": "在庫が ない 場合は どう なりますか？　決済に 失敗した 場合は どう なりますか？"
+      },
+      "after": [{ "page": 41 }]
+    },
+    {
+      "id": "tsugi",
+      "manga": "renraku_manga",
+      "read": [{ "page": 7, "frames": [0] }],
+      "koma": {
+        "page": 7,
+        "frame": 1,
+        "paper": [{ "rect": [0.183, 0.213, 0.757, 0.432], "look": "card" }],
+        "text": [0.205, 0.235, 0.71, 0.39]
+      },
+      "ask": "今は 10:40です。ソカさんは、何と 書きますか。",
+      "context": "A manga panel. It is 10:40. Soka and Okuda still do not know the cause of the login error. Okuda says: 'Let's decide the time of the next contact.' The learner writes Soka's chat message to Hendy. It must say when (a time) she will contact him next. Saying that the cause is still unknown is good but optional.",
+      "fields": [
+        {
+          "id": "itsu",
+          "label": "次の 時間",
+          "frame": "次は 〜時に",
+          "polite": true,
+          "need": [
+            {
+              "anyOf": [
+                "0時",
+                "1時",
+                "2時",
+                "3時",
+                "4時",
+                "5時",
+                "6時",
+                "7時",
+                "8時",
+                "9時",
+                ":",
+                "分後",
+                "時間後",
+                "一時",
+                "二時",
+                "三時",
+                "十時",
+                "午後",
+                "昼",
+                "夕方",
+                "30分",
+                "20分",
+                "10分",
+                "15分"
+              ],
+              "fix": "次は いつですか。時間を 書きましょう。"
+            }
+          ],
+          "ng": [
+            {
+              "anyOf": ["連絡しません", "連絡できません", "待って いて ください"],
+              "fix": "次に 連絡する 時間を 書きましょう。"
+            }
+          ],
+          "check": "Does the message give a clear time for the next contact?"
+        },
+        {
+          "id": "renraku",
+          "label": "また 連絡する こと",
+          "frame": "連絡します。",
+          "polite": false,
+          "need": [
+            {
+              "anyOf": [
+                "連絡",
+                "知らせ",
+                "報告",
+                "伝え",
+                "電話",
+                "メール",
+                "チャット",
+                "教え",
+                "話し",
+                "話します"
+              ],
+              "fix": "その 時間に、何を しますか。"
+            }
+          ],
+          "good": [
+            {
+              "anyOf": ["まだ", "分かりません", "わかりません", "調べ", "原因"],
+              "fix": "今の ことも 書くと、もっと 安心します。"
+            }
+          ],
+          "check": "Does the message say that she will contact him again?"
+        }
+      ],
+      "ladder": {
+        "words": ["genin", "renraku", "jikan"],
+        "look": { "target": "manga-koma", "text": "チャットの 時間を 見ましょう。" },
+        "near": "まだ 分からない ことと、次の 時間を 書きます。"
+      },
+      "model": "原因は まだ 分かりません。次は 11時に 連絡します。",
+      "moto": {
+        "page": 7,
+        "frame": 1,
+        "text": "原因は まだ 分かりません。\n奥田さんと、昨日から 何が 変わったかを 調べて います。\n次は 11:10に 連絡します。"
+      },
+      "after": [{ "page": 7, "frames": [2] }, { "page": 8 }]
+    }
+  ]
+}

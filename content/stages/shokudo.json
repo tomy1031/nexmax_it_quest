@@ -77,6 +77,20 @@
         },
         {
           "t": "say",
+          "who": "nexmax",
+          "text": "田中さんから チャットが 来ました。",
+          "pose": "guide"
+        },
+        { "t": "say", "who": "tanaka", "text": "設計書に 書いて いません。どう しよう。" },
+        { "t": "fx", "id": "manga-sekkeisho" },
+        { "t": "focus", "target": "manga-kashi" },
+        { "t": "say", "who": "okuda", "text": "この まんがに、同じ 話が あります。" },
+        { "t": "say", "who": "okuda", "text": "読んで、田中さんに 教えましょう。" },
+        { "t": "panel", "id": "manga", "mode": "sekkeisho" },
+        { "t": "say", "who": "tanaka", "text": "ありがとう！ 先輩に そう 言います。" },
+        { "t": "unfocus" },
+        {
+          "t": "say",
           "who": "okuda",
           "text": "この ビルには、社員食堂が あります。"
         },

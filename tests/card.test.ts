@@ -160,6 +160,7 @@ describe("台本", () => {
       "tsutaeru:card",
       "nmchat:post:card",
       "form:card-report",
+      "manga:renraku",
       "certificate:",
     ]);
   });

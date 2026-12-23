@@ -12944,6 +12944,38 @@
       "exampleEn": "I do maintenance on the app."
     },
     {
+      "id": "zaiko",
+      "word": "在庫",
+      "icon": "📦",
+      "easy": "店や 会社に 今 ある 物の 数です。",
+      "en": "stock; inventory",
+      "kind": "work",
+      "jlpt": "N1",
+      "used": {
+        "text": "在庫が ない 場合は、どう なりますか。",
+        "where": "テスト",
+        "en": "What happens if it is out of stock?"
+      },
+      "example": "在庫が 3つ あります。",
+      "exampleEn": "There are three in stock."
+    },
+    {
+      "id": "conflict",
+      "word": "コンフリクト",
+      "icon": "💥",
+      "easy": "2人が 同じ 所を 直して、ぶつかる ことです。",
+      "en": "(merge) conflict",
+      "kind": "it",
+      "jlpt": "N1",
+      "used": {
+        "text": "コンフリクトが 起きました。",
+        "where": "レビューの コメント",
+        "en": "A conflict happened."
+      },
+      "example": "コンフリクトを 2人で 直しました。",
+      "exampleEn": "The two of us fixed the conflict."
+    },
+    {
       "id": "tousha",
       "word": "当社",
       "icon": "🏢",

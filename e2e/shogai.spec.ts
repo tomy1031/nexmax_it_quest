@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { micReady, passListening, passWordPreview, tapMic } from "./helpers";
+import { micReady, passListening, passManga, passWordPreview, tapMic } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -257,6 +257,10 @@ test("本番で エラーを 最初から 最後まで 通す", async ({ page })
     if (p.panel) {
       const key = `${p.panel.id}:${p.panel.mode ?? ""}`;
       if (panels.at(-1) !== key) panels.push(key);
+      if (p.panel.id === "manga") {
+        await passManga(page, p.panel.mode!);
+        continue;
+      }
       await page.waitForTimeout(500);
       switch (p.panel.id) {
         case "certificate":
@@ -269,6 +273,7 @@ test("本番で エラーを 最初から 最後まで 通す", async ({ page })
             "talk:shogai-renraku",
             "incident:aoba-reserve:repro",
             "incident:aoba-reserve:issue",
+            "manga:tsugi",
             "pullreq:shogai-fix",
             "incident:aoba-reserve:verify",
             "tickets:shogai",

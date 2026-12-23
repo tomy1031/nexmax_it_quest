@@ -669,6 +669,56 @@ async function main() {
       await page.waitForTimeout(200);
     }
 
+    /** 38. 先輩が 貸して くれる まんが（docs/design/24_レクチャーの時間.md §10）: PC と スマホの 幅。 */
+    async function auditManga() {
+      await seedStorage(page);
+      const { items } = JSON.parse(readFileSync(join(ROOT, "content/manga-kashi.json"), "utf8"));
+      for (const [size, width, height] of [
+        ["pc", 1280, 720],
+        ["sp", 390, 844],
+      ]) {
+        await page.setViewportSize({ width, height });
+        await page.goto(`${baseUrl}/stage/irai?fast=1&from=s05-tanaka`, {
+          waitUntil: "domcontentloaded",
+        });
+        await page.waitForFunction(() => Boolean(window.__quest?.play().scene), null, {
+          timeout: 60000,
+        });
+        for (const item of items) {
+          await page.evaluate((id) => window.__quest.openPanel("manga", id), item.id);
+          await page.waitForSelector(`[data-item="${item.id}"] [data-testid="manga-start"]`);
+          await page.waitForSelector('[data-testid="book-open"]', { state: "detached" });
+          await page.click('[data-testid="manga-start"]');
+          for (let i = 0; i < 80; i += 1) {
+            if ((await page.locator('[data-testid="koma-write"]').count()) > 0) break;
+            // となりの 人と 話す 所
+            if ((await page.locator('[data-testid="manga-talk"]').count()) > 0)
+              await checkScreen(`38_${item.id}_1_talk_${size}`);
+            await page.click('[data-testid="manga-next"]', { timeout: 3000 }).catch(() => null);
+            await page.waitForTimeout(150);
+          }
+          await page.waitForSelector('[data-testid="koma-write"]');
+          if (item.id === "kuuki") {
+            // 3回 だめな とき（直し方・見本・ヒントが いっしょに 出る）
+            await page.click('[data-testid="hint-ladder-btn"]');
+            for (let i = 0; i < 3; i += 1) {
+              await page.fill('[data-testid="koma-input"]', "分かりません。");
+              await page.click('[data-testid="koma-send"]');
+              await page.waitForSelector('[data-testid="koma-fb"]');
+            }
+            await page.waitForSelector('[data-testid="koma-stuck"]');
+            await checkScreen(`38_${item.id}_2_stuck_${size}`);
+          }
+          await page.fill('[data-testid="koma-input"]', item.model);
+          await checkScreen(`38_${item.id}_3_write_${size}`);
+          await page.click('[data-testid="koma-send"]');
+          await page.waitForSelector('[data-testid="koma-compare"]');
+          await checkScreen(`38_${item.id}_4_compare_${size}`);
+        }
+      }
+      await page.setViewportSize({ width: 1280, height: 720 });
+    }
+
     /** 36. ウォーターフォールの 時間（docs/design/24_レクチャーの時間.md）: PC と スマホの 幅。 */
     async function auditTaki() {
       await seedStorage(page);
@@ -798,15 +848,10 @@ async function main() {
       }
       await page.setViewportSize({ width: 1280, height: 720 });
     }
-    if (only === "komaru") {
-      await auditKomaru();
-      console.log(`\n合計: ${allIssues.length} 件の問題（--only komaru）。${OUT_DIR}`);
-      if (strict && allIssues.length > 0) process.exitCode = 1;
-      return;
-    }
-    if (only === "taki") {
-      await auditTaki();
-      console.log(`\n合計: ${allIssues.length} 件の問題（--only taki）。${OUT_DIR}`);
+    const group = { taki: auditTaki, manga: auditManga, komaru: auditKomaru }[only];
+    if (group) {
+      await group();
+      console.log(`\n合計: ${allIssues.length} 件の問題（--only ${only}）。${OUT_DIR}`);
       if (strict && allIssues.length > 0) process.exitCode = 1;
       return;
     }
@@ -1205,6 +1250,7 @@ async function main() {
     }
 
     await auditTaki();
+    await auditManga();
     await auditKomaru();
 
     // 06. 修了証

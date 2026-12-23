@@ -8,8 +8,10 @@ import { DoneMark, R, ReadingsProvider, Zoom } from "@/app/library/parts";
 import type { LibraryManga } from "@/content/schema";
 import { playSfx } from "@/lib/audio";
 import { libraryImg, loadManga, startPanel, useLibrary, useLibraryContent } from "@/lib/library";
+import { kashiItem } from "@/lib/manga-kashi";
 import { t } from "@/lib/t";
 import { LoadingScreen } from "@/ui/LoadingMeter";
+import { MangaKashi } from "@/ui/manga/MangaKashi";
 import { RubyText } from "@/ui/RubyText";
 
 const BASE = import.meta.env.BASE_URL;
@@ -26,6 +28,18 @@ const BASE = import.meta.env.BASE_URL;
  */
 export default function MangaReader({ id }: { id: string }) {
   const manga = useLibraryContent(id, loadManga);
+  const [, navigate] = useLocation();
+  // 「コマの 言葉を 書く」（?kaku=<content/manga-kashi.json の id>。docs/design/24_レクチャーの時間.md §10）
+  const kaku = new URLSearchParams(useSearch()).get("kaku") ?? undefined;
+  if (kashiItem(kaku)?.manga === id)
+    return (
+      <MangaKashi
+        key={kaku}
+        id={kaku!}
+        start="write"
+        onDone={() => navigate(`/library/manga/${id}`)}
+      />
+    );
   if (manga === undefined) return <LoadingScreen />;
   if (manga === null) return <NotFound />;
   return (

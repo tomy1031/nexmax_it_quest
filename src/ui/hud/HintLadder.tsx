@@ -204,7 +204,7 @@ function WordChip({ id }: { id: string }) {
   return (
     <button
       type="button"
-      className="inline-flex items-center gap-1 rounded-full border-2 border-dashed bg-[#fff6e8] px-2.5 py-0.5 text-base font-extrabold transition hover:-translate-y-0.5"
+      className="inline-flex items-center gap-1 rounded-full border-2 border-dashed bg-[#fff6e8] px-2.5 pt-1.5 pb-0.5 text-base font-extrabold transition hover:-translate-y-0.5"
       style={{ borderColor: "#ffb02e", color: "#8a4b00" }}
       onClick={(e) => {
         e.stopPropagation();
