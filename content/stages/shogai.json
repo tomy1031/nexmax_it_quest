@@ -213,6 +213,7 @@
         { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "hendy", "text": "イシュー、読みました。よく 分かります。" },
         { "t": "say", "who": "hendy", "text": "スマホの 幅だけ ですね。すぐ 直します。" },
+        { "t": "say", "who": "hendy", "text": "滝の 地図の 印は、作る 段に もどります。" },
         { "t": "unfocus" }
       ]
     },

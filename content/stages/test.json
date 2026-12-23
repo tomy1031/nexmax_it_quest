@@ -43,6 +43,7 @@
         { "t": "clear-objective" },
         { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "hendy", "text": "本番に 出す 前に、テストを します。" },
+        { "t": "say", "who": "hendy", "text": "滝の 地図は、テストの 段です。" },
         { "t": "say", "who": "hendy", "text": "何を 確かめるか、表に 書きます。" },
         { "t": "say", "who": "hendy", "text": "これを「テスト項目」と 言います。" },
         { "t": "say", "who": "hendy", "text": "どう なれば 正しいかが「期待」です。" },

@@ -11328,6 +11328,72 @@
       "jlpt": "N4",
       "example": "この ページは、どこが 気に なりますか。",
       "exampleEn": "What about this page is on your mind?"
+    },
+    {
+      "id": "yokyuteigi",
+      "word": "要求定義",
+      "icon": "🙋",
+      "easy": "お客さんが 何を してほしいかを 聞く 仕事。",
+      "en": "defining what the customer wants",
+      "kind": "it",
+      "jlpt": "N1",
+      "example": "要求定義で、困って いる ことを 聞きます。",
+      "exampleEn": "In this step, we ask what the customer has trouble with."
+    },
+    {
+      "id": "shori",
+      "word": "処理",
+      "icon": "⚙️",
+      "easy": "プログラムが する 仕事。",
+      "en": "process; processing",
+      "kind": "it",
+      "jlpt": "N2",
+      "example": "この 画面の 処理を 書きます。",
+      "exampleEn": "I write the process for this screen."
+    },
+    {
+      "id": "deploy",
+      "word": "デプロイ",
+      "icon": "🚀",
+      "easy": "作った 物を、使える 所に 置く こと。",
+      "en": "deploy",
+      "kind": "it",
+      "jlpt": "N1",
+      "example": "夜に デプロイを します。",
+      "exampleEn": "We deploy at night."
+    },
+    {
+      "id": "nenmatsu-toki",
+      "word": "年末",
+      "icon": "🎍",
+      "easy": "1年の 終わりの ころ。",
+      "en": "the end of the year",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "年末は、お店が いそがしいです。",
+      "exampleEn": "Shops are busy at the end of the year."
+    },
+    {
+      "id": "kickoff",
+      "word": "キックオフミーティング",
+      "icon": "🤝",
+      "easy": "仕事を 始める 時に、みんなで 会う 会議。",
+      "en": "kickoff meeting (first meeting of a project)",
+      "kind": "work",
+      "jlpt": "N1",
+      "example": "あした、キックオフミーティングが あります。",
+      "exampleEn": "There is a kickoff meeting tomorrow."
+    },
+    {
+      "id": "quiz-asobi",
+      "word": "クイズ",
+      "icon": "❓",
+      "easy": "問題に 答える 遊び。",
+      "en": "quiz",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "友だちと クイズを します。",
+      "exampleEn": "I do a quiz with my friends."
     }
   ]
 }

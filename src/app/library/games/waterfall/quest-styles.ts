@@ -17,6 +17,9 @@
  * - 会話・問い・選択肢・解説（`.qx-t`）… いつもの 丸い 字。**ふりがなを 読みやすく する ため**
  *   （「読めるかが 最優先」・注意事項の 製品の 制約）
  *
+ * ## 授業の 短い ゲームへの 入口（qx-short。QuestBody.tsx）
+ * 30の 場面を 遊んで いる 間は 出さない。
+ *
  * ## スマホと パソコン
  * 幅は **画面ではなく ゲームの 箱**で 見る（`@container`）。ステージの 中に 埋めこむと
  * 画面が 広くても 箱は せまい ことが ある。
@@ -279,6 +282,9 @@ export const QUEST_STYLES = `
 .quest-shell .qx-stats { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .quest-shell .qx-stats li { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid #262d47; padding: 4px 8px; font-size: 13px; }
 .quest-shell .qx-stats img { width: 20px; height: 20px; }
+
+.quest-shell .qx-short { margin: 0; padding: 10px 12px 0; text-align: center; }
+.quest-shell .qx-short-wrap:has([data-quest="play"]) .qx-short { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .quest-shell *, .quest-shell *::before, .quest-shell *::after { animation: none !important; transition: none !important; }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Quest, QuestPhase } from "@/content/schema";
 import { useSettings } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
@@ -17,12 +17,10 @@ import {
   type QuestState,
 } from "@/lib/quest/state";
 import { GlossChips } from "@/ui/GlossChips";
-import { RubyParts, RubyText } from "@/ui/RubyText";
-import { useRubySegments } from "@/ui/use-ruby-segments";
+import { RubyText } from "@/ui/RubyText";
 import {
   SPEAKER_NAME,
   SpriteFace,
-  WATERFALL_MAP,
   chapterBackground,
   chapterOf,
   enemyFocus,
@@ -35,6 +33,7 @@ import {
   speakerSprite,
   type QuestSpeaker,
 } from "./quest-art";
+import { FallsChart, prefersReducedMotion, QuestModal, TalkBox, TROOP_AT } from "./quest-parts";
 import { QuestButton, QuestWindow } from "./quest-window";
 
 /**
@@ -160,14 +159,6 @@ function fxOf(event: QuestEvent, players: readonly QuestPlayer[], key: number): 
 /* ------------------------------------------------------------------ *
  * 遊ぶ 画面
  * ------------------------------------------------------------------ */
-
-/** 場面の 中の 仲間の 立ち位置（左・上 の %）。2列を ずらして 4人まで。 */
-const TROOP_AT: readonly (readonly [number, number])[] = [
-  [0, 0],
-  [50, 18],
-  [4, 42],
-  [54, 60],
-];
 
 export function QuestPlay({
   quest,
@@ -520,13 +511,6 @@ export function QuestPlay({
   );
 }
 
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-  );
-}
-
 /* ------------------------------------------------------------------ *
  * 小さな 部品
  * ------------------------------------------------------------------ */
@@ -601,11 +585,7 @@ function PartyCard({ player, turn, hurt }: { player: QuestPlayer; turn: boolean;
  * COMMAND ウィンドウの 中身
  * ------------------------------------------------------------------ */
 
-/**
- * 場面の 頭の 会話（1行ずつ・文字送り・hero は メンバーに 順番で 回る）。
- * 押すと その 行を 全部 出し、もう 一度 押すと 次の 行へ。
- * ふりがなの ついた 語は ひとかたまりで 出す（読みが 途中で 切れない）。<ruby> は RubyParts が 組み立てる。
- */
+/** 場面の 頭の 会話の 1行（hero は メンバーに 順番で 回る）。出し方は TalkBox。 */
 function Dialogue({
   quest,
   state,
@@ -620,29 +600,6 @@ function Dialogue({
   onNext: () => void;
 }) {
   const current = phase.dialogue[line];
-  const segments = useRubySegments(current?.text ?? "", quest.furigana);
-  const tokens = useMemo(
-    () =>
-      segments.flatMap((seg) =>
-        seg.reading ? [seg] : [...seg.text].map((char) => ({ text: char })),
-      ),
-    [segments],
-  );
-  // 動きを 減らす 設定の 人には、はじめから 全部 出す
-  const [shown, setShown] = useState(() => (prefersReducedMotion() ? Number.MAX_SAFE_INTEGER : 0));
-  const done = shown >= tokens.length;
-
-  useEffect(() => {
-    if (prefersReducedMotion()) return;
-    const timer = setInterval(() => {
-      setShown((n) => {
-        if (n + 1 >= tokens.length) clearInterval(timer);
-        return n + 1;
-      });
-    }, 38);
-    return () => clearInterval(timer);
-  }, [tokens.length]);
-
   if (!current) return null;
 
   const heroOrdinal = phase.dialogue
@@ -656,43 +613,26 @@ function Dialogue({
     current.speaker === "hero" || current.speaker === "system" ? null : current.speaker;
 
   return (
-    <button
-      type="button"
-      data-quest="next"
-      className="qx-talk"
-      onClick={() => (done ? onNext() : setShown(tokens.length))}
-    >
-      {current.speaker === "hero" ? (
-        hero ? (
-          <SpriteFace src={playerSprite(hero)} className="qx-portrait" />
-        ) : (
-          <span />
-        )
-      ) : speaker ? (
-        <SpriteFace
-          src={speakerSprite(speaker, phase)}
-          focus={speakerFocus(speaker)}
-          className="qx-portrait"
-        />
-      ) : (
-        <span />
-      )}
-      <span>
-        {current.speaker === "hero" ? (
-          <span className="qx-who">{hero?.name ?? t("library.quest.you")}</span>
+    <TalkBox
+      text={current.text}
+      extra={quest.furigana}
+      face={
+        hero
+          ? { src: playerSprite(hero) }
+          : speaker
+            ? { src: speakerSprite(speaker, phase), focus: speakerFocus(speaker) }
+            : null
+      }
+      name={
+        current.speaker === "hero" ? (
+          (hero?.name ?? t("library.quest.you"))
         ) : speaker ? (
-          <span className="qx-who">
-            <RubyText text={t(SPEAKER_NAME[speaker])} />
-          </span>
-        ) : null}
-        <span className={`qx-say qx-t ${current.speaker === "system" ? "qx-system" : ""}`}>
-          <RubyParts parts={tokens.slice(0, shown)} />
-        </span>
-      </span>
-      <span className="qx-more" style={{ visibility: done ? "visible" : "hidden" }}>
-        <Ui k="library.quest.talkNext" /> <i>▼</i>
-      </span>
-    </button>
+          <RubyText text={t(SPEAKER_NAME[speaker])} />
+        ) : null
+      }
+      system={current.speaker === "system"}
+      onNext={onNext}
+    />
   );
 }
 
@@ -1059,38 +999,6 @@ function ReflectionModal({
  * しらべる 画面（原典の 3つの モーダル）
  * ------------------------------------------------------------------ */
 
-function QuestModal({
-  title,
-  onClose,
-  children,
-}: {
-  title: string;
-  onClose: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <div data-quest="modal" className="qx-modal">
-      <QuestWindow>
-        <h3>
-          <span>{title}</span>
-          <button
-            type="button"
-            aria-label={t("library.quest.closeAria")}
-            onClick={onClose}
-            className="qx-x"
-          >
-            ×
-          </button>
-        </h3>
-        <div className="qx-body">{children}</div>
-        <QuestButton onClick={onClose} className="w-full">
-          <Ui k="library.quest.close" />
-        </QuestButton>
-      </QuestWindow>
-    </div>
-  );
-}
-
 /**
  * 工程の 図 — 10段の 滝。いまの 段に 1人目の ネクマックスが 立ち、終わった 段には ✓ が 付く。
  * 章の 名前は データから 集める。
@@ -1114,32 +1022,13 @@ function ProcessChart({
   chapters.sort((a, b) => a.num - b.num);
 
   const now = quest.phases[state.phaseIndex];
-  const nowNum = now ? chapterOf(now) : 1;
   const lead = state.players[0];
-
   return (
-    <div className="qx-falls">
-      <img className="qx-px" src={WATERFALL_MAP} alt="" />
-      <ol>
-        {chapters.map((chapter) => {
-          const past = chapter.num < nowNum;
-          const current = chapter.num === nowNum;
-          return (
-            <li key={chapter.num} className={past ? "qx-done" : current ? "qx-now" : ""}>
-              <span className="qx-n">{past ? "✓" : chapter.num}</span>
-              <span className="qx-l qx-t">
-                {ruby(chapter.name)}
-                {current && lead ? (
-                  <img className="qx-me qx-px" src={playerSprite(lead)} alt="" />
-                ) : null}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
-      <p className="qx-note qx-t">
-        <Ui k="library.quest.processNote" />
-      </p>
-    </div>
+    <FallsChart
+      steps={chapters}
+      now={now ? chapterOf(now) : 1}
+      me={lead ? playerSprite(lead) : undefined}
+      ruby={ruby}
+    />
   );
 }
