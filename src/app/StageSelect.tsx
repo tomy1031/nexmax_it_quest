@@ -3417,13 +3417,13 @@ function StageTicketCard({
           <span className="text-cocoa flex h-13 w-13 shrink-0 flex-col items-center justify-center rounded-full bg-[#eddcba] px-1 pt-1 text-center text-[10px] leading-[1.65] font-extrabold">
             <RubyText text={t("s2.flowLabel")} />
           </span>
-          <div className="flex min-w-0 flex-1 items-center justify-between gap-1 text-xs font-extrabold">
+          <div className="flex min-w-0 flex-1 items-stretch justify-between gap-1 text-xs font-extrabold">
             {stops.map((stop, i) => (
               <span key={stop.key} className="contents">
                 {i > 0 && (
                   <svg
                     viewBox="0 0 12 14"
-                    className="h-3.5 w-2.5 shrink-0 text-[#f0b838]"
+                    className="h-3.5 w-2.5 shrink-0 self-center text-[#f0b838]"
                     aria-hidden
                   >
                     <path d="M2 1.5 L10.5 7 L2 12.5 Z" fill="currentColor" />
@@ -3435,7 +3435,11 @@ function StageTicketCard({
                     alt=""
                     className="h-9 w-9 object-contain"
                   />
-                  <span className="text-ink text-[11px] leading-snug whitespace-nowrap">
+                  {/* 長い ときは 言葉の 間で 折る（となりの 字に 重ならない） */}
+                  <span
+                    className="text-ink text-center text-[11px] leading-[1.7] break-keep"
+                    data-testid="flow-stop"
+                  >
                     <RubyText text={t(stop.key)} />
                   </span>
                 </span>
