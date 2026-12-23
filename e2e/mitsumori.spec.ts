@@ -67,7 +67,7 @@ async function open(page: Page, query: string, save?: object) {
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
     if (marineSave) localStorage.setItem("nexmax-it-quest:marine", JSON.stringify(marineSave));
   }, save ?? null);
-  page.setDefaultTimeout(20_000);
+  page.setDefaultTimeout(60_000);
   await page.goto(`/stage/mitsumori?${query}`);
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
 }

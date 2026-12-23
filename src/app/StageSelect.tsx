@@ -819,6 +819,11 @@ function StageSelectView() {
               .osaka-guide .glass-rainbow > img { width:21px;height:21px; }
               .osaka-guide [data-testid="select-whys"] { padding:3px 5px; gap:3px; }
               .osaka-guide [data-testid="select-whys"] span { font-size:10px; }
+              /* Keep the three shortcuts on one row so the globe keeps its height. */
+              .osaka-guide [data-testid="wset-open"], .osaka-guide [data-testid="listen-open"] {
+                padding:4px 7px;gap:2px;min-height:36px; }
+              .osaka-guide [data-testid="wset-open"] span, .osaka-guide [data-testid="listen-open"] span {
+                font-size:11px; }
               .osaka-guide [data-testid="daily-quiz-status"] { padding:1px 4px;font-size:10px; }
               .osaka-route { max-height:28dvh; gap:3px; border-radius:18px; }
               .osaka-route button { border-radius:13px;min-height:47px;gap:3px; }
