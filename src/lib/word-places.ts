@@ -16,6 +16,7 @@ import gomi from "@content/stages/gomi.json";
 import bosai from "@content/stages/bosai.json";
 import yubin from "@content/stages/yubin.json";
 import kyuryo from "@content/stages/kyuryo.json";
+import keihi from "@content/stages/keihi.json";
 import heya from "@content/stages/heya.json";
 import kintai from "@content/stages/kintai.json";
 import horenso from "@content/stages/horenso.json";
@@ -196,6 +197,7 @@ const STAGES = [
   bosai,
   yubin,
   kyuryo,
+  keihi,
   heya,
   kaerimichi,
   ame,
@@ -265,6 +267,7 @@ const SHOP_STAGES: Record<string, { sections: SectionLike[] }[]> = {
   bosai: [bosai],
   yubin: [yubin],
   kyuryo: [kyuryo],
+  keihi: [keihi],
   heya: [heya],
   kyoto: [kyoto],
 };
@@ -284,6 +287,7 @@ const SHOP_SPOTS: Record<string, string[]> = {
   bosai: ["hinan-basho", "hinanjo", "tsunami"],
   yubin: ["fuzaihyo", "kakitome", "kigen", "saihaitatsu"],
   heya: ["fudosanya", "daidokoro"],
+  keihi: ["rireki"],
   kyuryo: ["meisai"],
   kyoto: ["temizu", "torii", "omiyage"],
 };

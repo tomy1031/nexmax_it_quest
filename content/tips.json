@@ -1331,6 +1331,33 @@
       "en": "If you are refused a room because you are a foreigner, you can consult the Legal Affairs Bureau: Foreign Language Human Rights Hotline 0570-090911 (weekdays 9:00-17:00, ten languages including English). Khmer is not included, so use English or ask someone who can help.",
       "image": "/img/tips/heya-sodan.webp",
       "pose": "guide"
+    },
+    {
+      "id": "keihi",
+      "title": "経費",
+      "text": "仕事で 使った お金は、会社に 出して もらいます。",
+      "more": "電車・タクシー・仕事の 本などです。何を 出せるかは 会社で ちがいます。",
+      "en": "Money you spend for work (trains, taxis, books for work) is called keihi. You pay first, then hand in a form and the company pays you back. What you can claim depends on each company's rules.",
+      "image": "/img/tips/keihi.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "ic-rireki",
+      "title": "カードの 履歴",
+      "text": "ICOCAの 履歴は、駅の 券売機で 紙に 出せます。",
+      "more": "20件まで 出ます。26週間 すぎた 物は 出ません。早く 出しましょう。",
+      "en": "You can print your ICOCA history at a station ticket machine: up to the latest 20 records, and only from the last 26 weeks. Rides inside your commuter pass section are not shown. So claim your expenses early.",
+      "image": "/img/tips/ic-rireki.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "ryoshusho-kaisha",
+      "title": "会社の 決まり",
+      "text": "電車も 領収書が 要る 会社が あります。はじめに 聞きましょう。",
+      "more": "領収書の 決まりは 会社で ちがいます。新しい 会社では、はじめに 聞くと 安心です。",
+      "en": "Many companies accept train fares without a receipt, but some companies ask for one. Rules differ by company, so ask first.",
+      "image": "/img/tips/ryoshusho-kaisha.webp",
+      "pose": "listen"
     }
   ]
 }

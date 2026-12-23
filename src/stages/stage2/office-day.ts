@@ -55,6 +55,7 @@ const SKY: Record<string, OfficeSky | Record<string, OfficeSky>> = {
   skillsheet: "morning",
   "ido-shiru": { "s01-chorei": "morning", "s03-kizuku": "afternoon" },
   kyuryo: "clear",
+  keihi: "clear",
   bosai: "afternoon",
 };
 

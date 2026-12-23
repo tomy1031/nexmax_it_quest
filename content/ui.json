@@ -4378,6 +4378,18 @@
     "heya.flyers": "おすすめの 部屋",
     "heya.okaneTitle": "はじめに 払う お金",
     "heya.okaneTotal": "合計は いくら？",
-    "heya.hoken": "火災保険"
+    "heya.hoken": "火災保険",
+    "select.keihi": "生活：経費の 精算",
+    "select.tabKeihi": "経費の 精算",
+    "keihi.stop1": "出し方を 聞く",
+    "keihi.stop2": "履歴を 見る",
+    "keihi.stop3": "申請書を 書く",
+    "keihi.certStage": "日本の 生活 経費の 精算",
+    "keihi.certBody": "あなたは 経費の 出し方を 聞き、カードの 履歴から 仕事の 電車を 見つけ、申請書を 自分で 書いて、直して 出す ことが できました。",
+    "keihi.paper": "ICカードの 履歴",
+    "keihi.memo": "22日 Aobaの 店",
+    "keihi.modori": "もどって きた 申請書",
+    "keihi.naosu": "乗った 日が ちがいます",
+    "keihi.techo": "手帳"
   }
 }

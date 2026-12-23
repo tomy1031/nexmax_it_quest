@@ -2145,18 +2145,6 @@
       "exampleEn": "I put a pin on the map."
     },
     {
-      "id": "modosu",
-      "word": "もどす",
-      "forms": ["もどし", "もどします", "もどして", "もどした", "もどさ"],
-      "icon": "↩️",
-      "easy": "前の 場所や 状態に かえす こと。",
-      "en": "to put back; to return",
-      "kind": "life",
-      "jlpt": "N4",
-      "example": "本を もとの 所に もどします。",
-      "exampleEn": "I put the book back where it was."
-    },
-    {
       "id": "yane",
       "word": "屋根",
       "icon": "🏠",

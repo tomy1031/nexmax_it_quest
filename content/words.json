@@ -11763,6 +11763,71 @@
       },
       "example": "部屋の 契約を します。",
       "exampleEn": "I sign a contract for a room."
+    },
+    {
+      "id": "keihi",
+      "word": "経費",
+      "icon": "💴",
+      "easy": "仕事で 使った お金です。",
+      "en": "business expenses",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "仕事で 使った お金を「経費」と 言います。",
+        "where": "りささんの 説明",
+        "en": "Money used for work is called keihi."
+      },
+      "example": "経費を 会社に 出して もらいます。",
+      "exampleEn": "The company pays my business expenses."
+    },
+    {
+      "id": "rireki",
+      "word": "履歴",
+      "icon": "📜",
+      "easy": "前に した ことの 記録です。",
+      "en": "history; record",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "ICカードの 履歴を 見ます。",
+        "where": "ICカードの 履歴",
+        "en": "I look at my IC card history."
+      },
+      "example": "カードの 履歴を 紙に 出します。",
+      "exampleEn": "I print my card history."
+    },
+    {
+      "id": "ryoshusho",
+      "word": "領収書",
+      "icon": "🧾",
+      "easy": "お金を 払った ことが 分かる 紙です。",
+      "en": "receipt",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "タクシーに 乗ったら、領収書を もらいます。",
+        "where": "りささんの 説明",
+        "en": "When you take a taxi, you get a receipt."
+      },
+      "example": "店で 領収書を もらいました。",
+      "exampleEn": "I got a receipt at the shop."
+    },
+    {
+      "id": "modosu",
+      "word": "戻す",
+      "forms": ["戻し"],
+      "icon": "↩️",
+      "easy": "前の 所へ 返す ことです。",
+      "en": "to return; to send back",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "申請書を 戻しますね。",
+        "where": "もどって きた 申請書",
+        "en": "I will send the application back."
+      },
+      "example": "本を たなに 戻します。",
+      "exampleEn": "I return the book to the shelf."
     }
   ]
 }

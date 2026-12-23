@@ -657,6 +657,24 @@
       "en": "Fire or a water leak can also damage other people's rooms. That is why people usually take out fire insurance, which also covers water leaks, when they rent a room.",
       "image": "/img/tips/why-heya-hoken.webp",
       "pose": "guide"
+    },
+    {
+      "id": "ryoshusho-densha",
+      "title": "なぜ 電車は 領収書が なくても いい ことが 多いですか？",
+      "text": "3万円より 安い 電車や バスは、会社が 記録を 書けば いいからです。",
+      "more": "会社の 税金の 決まりです。それでも、領収書が 要る 会社も あります。",
+      "en": "For trains, buses and ships under 30,000 yen (tax included), Japanese tax rules let a company keep only its own account book record, without a receipt. Some companies still ask for receipts under their own rules.",
+      "image": "/img/tips/why-ryoshusho-densha.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "ryoshusho-7nen",
+      "title": "なぜ 領収書を すてませんか？",
+      "text": "会社は、領収書を 7年 とって おきます。税金の 決まりです。",
+      "more": "自分の 机に 置いた ままに しないで、早く 会社に 出しましょう。",
+      "en": "Companies in Japan must keep receipts and account books for seven years under tax rules. So hand in your receipts quickly and do not throw them away.",
+      "image": "/img/tips/why-ryoshusho-7nen.webp",
+      "pose": "listen"
     }
   ]
 }
