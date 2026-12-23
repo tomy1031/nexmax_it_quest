@@ -2,6 +2,12 @@ import type { Locator, Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
 /**
+ * 押す・写真を とる などの 1回の 待ち時間（page.setDefaultTimeout に 渡す）。テストごとに 決めない。
+ * 20秒に して いた 見積もりの テストが、CI の 遅い 機械で 写真 1枚に 間に合わず 落ちた（2026-12-23）。
+ */
+export const STEP_TIMEOUT = 60_000;
+
+/**
  * 声の 会話の マイクが 押せるか（見えて いて、押せる 状態）。
  * isVisible の すぐ あとに マイクが 消える（会話が おわる）と、isEnabled は テストの 持ち時間いっぱい 待って しまう。
  * 重い 機械で 9分 止まった ので、待つのは 少しだけに する（消えたら false）。
