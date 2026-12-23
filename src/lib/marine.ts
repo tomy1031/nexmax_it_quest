@@ -117,6 +117,15 @@ export function judgeSort(step: SortStep, placed: Placed): SortJudge {
   return { ok: !missing && !fix, missing, marks, fix, allIn };
 }
 
+/** 自分で 書いた 質問（mine の 箱）が あれば、カードの 文を それに かえる。 */
+export function withMine(step: SortStep, memo: Readonly<Record<string, string>>): SortStep {
+  if (!step.cards.some((c) => c.mine)) return step;
+  return {
+    ...step,
+    cards: step.cards.map((c) => ({ ...c, text: (c.mine && memo[c.mine]?.trim()) || c.text })),
+  };
+}
+
 /** 正しい 置き方（3回 うまく いかない 時の 見本。to が 2つ あれば 1つ目）。 */
 export function sortModel(step: SortStep): Placed {
   return Object.fromEntries(step.cards.map((c) => [c.id, c.to[0]!]));

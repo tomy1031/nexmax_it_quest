@@ -495,7 +495,7 @@
       "title": "面接の 練習",
       "scene": "meeting-room",
       "spawn": "door",
-      "words": ["mensetsu", "jikoshokai", "yaku", "shiraberu"],
+      "words": ["mensetsu", "jikoshokai", "shiraberu"],
       "beats": [
         {
           "t": "wear",
@@ -652,8 +652,73 @@
           "mode": "mensetsu-renshu-shitsumon"
         },
         {
+          "t": "focus",
+          "target": "yaku"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "あと 1つ、聞きます。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "mensetsu-renshu-kaisha"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "うーん。もう 少し 知りたいです。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "『当社』は、話して いる 人の 会社です。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "お客さまは、ネオンモールです。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "会社の サイトを、いっしょに 見ましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "research",
+          "mode": "neon"
+        },
+        {
+          "t": "focus",
+          "target": "yaku"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "では、もう 1回 聞きます。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "mensetsu-renshu-mou"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "よく 調べましたね。うれしいです！"
+        },
+        {
           "t": "fx",
           "id": "role-plate-off"
+        },
+        {
+          "t": "unfocus"
         },
         {
           "t": "say",
@@ -1166,6 +1231,11 @@
           "t": "panel",
           "id": "talk",
           "mode": "mensetsu-honban"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "mensetsu-kaisha"
         },
         {
           "t": "say",

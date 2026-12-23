@@ -1,4 +1,5 @@
 import type { Talk } from "@/content/schema";
+import { judgeKomaruReply } from "@/lib/komaru-replies";
 import { saysOwnName } from "@/lib/own-name";
 import { judgeSesReply } from "@/lib/ses-replies";
 import { t } from "@/lib/t";
@@ -187,6 +188,8 @@ export function judgeWorkplaceReply(
 ): boolean | undefined {
   const ses = judgeSesReply(id, step, text, [learnerName, nickname], writing);
   if (ses !== undefined) return ses;
+  const komaru = judgeKomaruReply(id, step, text);
+  if (komaru !== undefined) return komaru;
   const s = normalizeJa(text);
   const town = judgeTownReply(id, step, text, writing);
   if (town !== undefined) return town;

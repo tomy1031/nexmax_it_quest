@@ -3477,8 +3477,9 @@ export const talk = z
      */
     write: talkAsk
       .extend({
-        check: z.array(checkGroup).min(1),
-        need: z.number().int().min(1),
+        /** 空（[]）なら 判定しない（日本語で 何か 書けば 進む。答えられない ことを 先に 体験する 所。docs/design/24 §11）。 */
+        check: z.array(checkGroup),
+        need: z.number().int().min(0),
         /** 書く 問いが、steps の 何番目と 同じ 質問か（判定を 同じに する。無ければ 0）。 */
         step: z.number().int().min(0).optional(),
       })
@@ -3784,6 +3785,8 @@ export const meetingCard = z.object({
   frame: learnerText.optional(),
   example: learnerText.optional(),
   praise: learnerText.optional(),
+  /** この ことに 答える 人（others の id。無ければ client。docs/design/24_レクチャーの時間.md §11）。 */
+  by: z.string().optional(),
 });
 export type MeetingCard = z.infer<typeof meetingCard>;
 
@@ -3884,6 +3887,17 @@ export const meetingFile = z.object({
   ),
   cards: z.array(meetingCard).min(1),
   bonus: z.array(meetingCard),
+  /** client の となりで、by の カードに 答える 人。call は 名前を 呼んだ 印、handoff は 呼ばなかった 時に client が 言う 文。 */
+  others: z
+    .array(
+      z.object({
+        id: z.string(),
+        call: keywordList.min(1),
+        handoff: learnerText,
+        praise: learnerText,
+      }),
+    )
+    .optional(),
   undecided: z.array(
     z.object({
       id: z.string(),
@@ -5276,6 +5290,8 @@ export const marineStep = z.discriminatedUnion("kind", [
           id: z.string(),
           icon: z.string(),
           text: learnerText,
+          /** 準備で 書いた 自分の 質問（content/youken.json の memo の 箱の id）。書いて あれば text の 代わりに 出す。 */
+          mine: z.string().optional(),
           to: z.array(z.string()).min(1),
           fix: learnerText,
         }),

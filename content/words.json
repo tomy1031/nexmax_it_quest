@@ -12942,6 +12942,21 @@
       },
       "example": "アプリの 保守を して います。",
       "exampleEn": "I do maintenance on the app."
+    },
+    {
+      "id": "tousha",
+      "word": "当社",
+      "icon": "🏢",
+      "easy": "話して いる 人の 会社です。",
+      "en": "our company",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "当社の ことを 知って いますか。",
+        "where": "スキルシートと 面接"
+      },
+      "example": "当社は アプリを 作って います。",
+      "exampleEn": "Our company makes apps."
     }
   ]
 }

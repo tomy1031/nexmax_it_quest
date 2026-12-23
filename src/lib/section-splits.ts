@@ -10,6 +10,8 @@ const SPLITS: Readonly<Record<string, { from: string; added: readonly string[]; 
     added: ["s01-taki", "s01-chizu", "s01-shirabe"],
     next: "s02-team",
   },
+  // 会う 前の 準備の あとに、金曜の「ミーティングの 練習」を 足した（2026-12-23。§11）
+  youken: { from: "s04-research", added: ["s04b-renshu"], next: "s05-meeting" },
   stage1: { from: "s15-hall", added: ["s15-shacho", "s15-jiko"], next: "s16-jugyo" },
 };
 
@@ -39,6 +41,8 @@ export const ADDED_LATER: Readonly<Record<string, readonly string[]>> = {
   bosai: ["s05-ie"],
   // 本人限定受取・置き配（2026-12-23。§5-7）
   yubin: ["s05-honnin", "s06-okihai"],
+  // 社内コンペの 練習（2026-12-23。docs/design/24_レクチャーの時間.md §11）
+  "ido-kikaku": ["s04-renshu"],
 };
 
 /** クリアを 数える ときの 場面（あとから 足した 物を 除く）。 */

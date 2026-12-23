@@ -348,8 +348,11 @@ describe("台本の 流れ（遅刻を しない を 足した 形）", () => {
       "mensetsu-renshu-keiken",
       "mensetsu-renshu-komatta",
       "mensetsu-renshu-shitsumon",
+      "mensetsu-renshu-kaisha",
+      "mensetsu-renshu-mou",
       "jikan-kakunin",
       "mensetsu-honban",
+      "mensetsu-kaisha",
       "mensetsu-jikan",
       "mensetsu-shitsumon",
     ]);
