@@ -269,7 +269,7 @@ function ObjectiveBar() {
               e.stopPropagation();
               toggleHint();
             }}
-            className="rounded-full bg-[#6e5648] px-2.5 pt-1.5 pb-0.5 text-xs font-extrabold text-white"
+            className="rounded-full bg-[#6e5648] px-2.5 pt-2.5 pb-1 text-xs font-extrabold text-white"
             data-testid="objective-hint-toggle"
           >
             <RubyText text={t(hintOpen ? "hud.objectiveHideHint" : "hud.objectiveTap")} />
