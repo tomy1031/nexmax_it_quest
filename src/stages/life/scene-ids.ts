@@ -16,6 +16,7 @@ const LIFE_SCENES = [
   "yubin",
   "home-yubin",
   "yubinkyoku",
+  "veranda",
   "kyoto-eki",
   "inari",
 ] as const;

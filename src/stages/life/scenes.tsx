@@ -11,6 +11,7 @@ import { GomiScene } from "@/stages/life/GomiScene";
 import { ClinicScene } from "@/stages/life/ClinicScene";
 import { BosaiScene } from "@/stages/life/BosaiScene";
 import { YubinScene } from "@/stages/life/YubinScene";
+import { VerandaScene } from "@/stages/life/VerandaScene";
 import { YubinkyokuScene } from "@/stages/life/YubinkyokuScene";
 import { HomeScene } from "@/stages/stage1/HomeScene";
 import { KyotoEkiScene } from "@/stages/life/KyotoEkiScene";
@@ -49,6 +50,9 @@ export function LifeScene({ id }: { id: SceneId }) {
     // 郵便局の 中（国際郵便）
     case "yubinkyoku":
       return <YubinkyokuScene />;
+    // 自分の 部屋の ベランダ（台風の 準備）
+    case "veranda":
+      return <VerandaScene />;
     // 週末の 京都（京都駅 → 伏見稲荷大社）
     case "kyoto-eki":
       return <KyotoEkiScene />;

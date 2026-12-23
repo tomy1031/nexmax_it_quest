@@ -657,6 +657,15 @@
       "en": "A ship can carry a lot at once, so it is cheaper. But it is slow, so people use it when they are not in a hurry.",
       "image": "/img/nexmax/guide.webp",
       "pose": "guide"
+    },
+    {
+      "id": "taifu-beranda",
+      "title": "なぜ ベランダの 物を しまいますか？",
+      "text": "強い 風で、物が 飛んで 行く ことが あるからです。",
+      "more": "下を 歩く 人や、となりの 家の 窓に 当たると、とても あぶないです。",
+      "en": "In a strong wind, poles, pots and bins can fly away and hit people or windows. Osaka City also asks people to bring them inside before a typhoon.",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

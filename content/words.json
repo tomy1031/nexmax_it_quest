@@ -11665,10 +11665,7 @@
     {
       "id": "kuwashii",
       "word": "くわしい",
-      "forms": [
-        "くわしく",
-        "くわしかった"
-      ],
+      "forms": ["くわしく", "くわしかった"],
       "icon": "🔍",
       "easy": "小さい ことまで、よく 分かる ように。",
       "en": "in detail",
@@ -11724,13 +11721,7 @@
     {
       "id": "okuru",
       "word": "送る",
-      "forms": [
-        "送ります",
-        "送りました",
-        "送って",
-        "送りたい",
-        "送らない"
-      ],
+      "forms": ["送ります", "送りました", "送って", "送りたい", "送らない"],
       "icon": "📤",
       "easy": "物や 手紙を、遠い 所へ とどけて もらいます。",
       "en": "to send",
@@ -11742,13 +11733,7 @@
     {
       "id": "tsuku-arrive",
       "word": "着く",
-      "forms": [
-        "着きます",
-        "着きました",
-        "着いた",
-        "着いて",
-        "着くまで"
-      ],
+      "forms": ["着きます", "着きました", "着いた", "着いて", "着くまで"],
       "icon": "📍",
       "easy": "行きたい 所に 来ました。",
       "en": "to arrive",
@@ -11756,6 +11741,85 @@
       "jlpt": "N5",
       "example": "箱が 家に 着きました。",
       "exampleEn": "The box arrived at the house."
+    },
+    {
+      "id": "taifu",
+      "word": "台風",
+      "icon": "🌀",
+      "easy": "強い 風と たくさんの 雨が 来る 天気です。夏から 秋に 多いです。",
+      "en": "typhoon",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "あさって、台風が 来ます。",
+      "exampleEn": "A typhoon will come the day after tomorrow."
+    },
+    {
+      "id": "chikazuku",
+      "word": "近づく",
+      "forms": ["近づいて", "近づきます", "近づきました"],
+      "icon": "➡️",
+      "easy": "だんだん 近くに 来ます。",
+      "en": "to come closer",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "台風が 大阪に 近づいて います。",
+      "exampleEn": "A typhoon is coming closer to Osaka."
+    },
+    {
+      "id": "monohoshizao",
+      "word": "物干しざお",
+      "icon": "👕",
+      "easy": "洗濯物を かける 長い 棒です。",
+      "en": "laundry pole",
+      "kind": "life",
+      "jlpt": "N1",
+      "example": "風が 強いので、物干しざおを 下ろします。",
+      "exampleEn": "The wind is strong, so I take down the laundry pole."
+    },
+    {
+      "id": "teiden",
+      "word": "停電",
+      "icon": "💡",
+      "easy": "電気が 来なく なる ことです。",
+      "en": "power cut",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "台風で、停電に なる ことが あります。",
+      "exampleEn": "A typhoon sometimes causes a power cut."
+    },
+    {
+      "id": "kaichu-dento",
+      "word": "懐中電灯",
+      "icon": "🔦",
+      "easy": "手で 持つ 小さい 電気です。暗い 所で 使います。",
+      "en": "flashlight",
+      "kind": "life",
+      "jlpt": "N2",
+      "example": "停電の 前に、懐中電灯を 出します。",
+      "exampleEn": "I take out a flashlight before a power cut."
+    },
+    {
+      "id": "tomaru",
+      "word": "止まる",
+      "forms": ["止まります", "止まりました", "止まって", "止まった"],
+      "icon": "✋",
+      "easy": "動いて いた 物が、動かなく なります。",
+      "en": "to stop",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "台風で、電車が 止まります。",
+      "exampleEn": "The trains stop because of the typhoon."
+    },
+    {
+      "id": "keikaku-unkyu",
+      "word": "計画運休",
+      "icon": "🚆",
+      "easy": "台風などの 前に 決めて、電車を 止める ことです。",
+      "en": "planned train suspension",
+      "kind": "life",
+      "jlpt": "N1",
+      "example": "あしたは 計画運休です。家で 仕事を します。",
+      "exampleEn": "Trains are stopped as planned tomorrow. I will work from home."
     }
   ]
 }

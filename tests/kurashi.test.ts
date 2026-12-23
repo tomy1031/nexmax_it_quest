@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import kurashiJson from "@content/kurashi.json";
 import talksJson from "@content/talks.json";
 import emsKiku from "@content/listenings/ems-madoguchi.json";
+import taifuKiku from "@content/listenings/taifu-news.json";
 import ems from "@content/stages/ems.json";
+import taifu from "@content/stages/taifu.json";
 import { kurashiFile, listeningFile, stageFile, talksFile } from "@/content/schema";
 import { judgeField, judgeSeat, KURASHI, type SeatStep } from "@/lib/kurashi";
 import {
@@ -15,8 +17,8 @@ import {
 import { judgeMarineWrite, judgeSort, sortModel } from "@/lib/marine";
 
 /** 生活の ステージの 後半（国際郵便・台風・出張・年末調整。docs/design/25_生活のステージ2.md §4）。 */
-const KIKU = [listeningFile.parse(emsKiku)];
-const STAGES = [stageFile.parse(ems)];
+const KIKU = [emsKiku, taifuKiku].map((x) => listeningFile.parse(x));
+const STAGES = [ems, taifu].map((x) => stageFile.parse(x));
 const talks = talksFile.parse(talksJson).talks;
 
 describe("content/kurashi.json", () => {
@@ -121,6 +123,8 @@ describe("聞く 練習: ひらがなで 打っても 絵へ 進める", () => {
     ["ems-madoguchi", 2, "すぷれー でんち はいって"],
     ["ems-madoguchi", 3, "はこ おもさ はかります"],
     ["ems-madoguchi", 5, "はやい やすい どちら"],
+    ["taifu-news", 1, "つよい たいふう ちかづいて います"],
+    ["taifu-news", 4, "そと もの へや いれて"],
   ] as const)("%s %#", (id, i, heard) => {
     const file = KIKU.find((f) => f.id === id)!;
     expect(linePercent(submitHeard(startLine(file, i), heard).state)).toBeGreaterThan(50);

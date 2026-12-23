@@ -29,6 +29,8 @@ import { usePlay } from "@/stages/play-store";
 import { BosaiParts } from "@/stages/stage2/bosai-parts";
 import { BOSAI_ANCHORS, BOSAI_SHOTS } from "@/stages/stage2/bosai-shots";
 import { DenwaParts } from "@/stages/stage2/denwa-parts";
+import { KurashiOfficeParts } from "@/stages/stage2/kurashi-office";
+import { KURASHI_SHOTS } from "@/stages/stage2/kurashi-shots";
 import { KyuryoParts } from "@/stages/stage2/kyuryo-parts";
 import { KYURYO_ANCHORS, KYURYO_SHOTS } from "@/stages/stage2/kyuryo-shots";
 import { KintaiParts } from "@/stages/stage2/kintai-parts";
@@ -439,6 +441,8 @@ export function OfficeFloorScene() {
       ...BOSAI_SHOTS,
       // はじめての 給料明細（机の 上の スマホ・給与明細の 紙）
       ...KYURYO_SHOTS,
+      // 生活の ステージの 後半（自分の 机の 資料）
+      ...KURASHI_SHOTS,
       // 勤怠と 退勤（退勤の 機械・机の 上）
       ...KINTAI_SHOTS,
       // 有給休暇（かべの 画面の 11月の 予定）
@@ -1025,6 +1029,7 @@ export function OfficeFloorScene() {
       {security2 && <Security2Parts />}
       {bosai && <BosaiParts />}
       {stageId === "kyuryo" && <KyuryoParts />}
+      <KurashiOfficeParts />
       {stageId === "irai" && <IraiParts />}
       {stageId === "ticket" && <TicketParts />}
       {kintai && <KintaiParts />}

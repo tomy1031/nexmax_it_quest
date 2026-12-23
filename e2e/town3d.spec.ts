@@ -239,7 +239,7 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
 
   // エリア9（町の 生活3）→ 給料明細・有給・地震
   await page.getByTestId("area-tab-town3").click();
-  await expect.poll(() => areaSpotIds(page)).toEqual(["kyuryo", "yukyu", "bosai"]);
+  await expect.poll(() => areaSpotIds(page)).toEqual(["kyuryo", "yukyu", "bosai", "taifu"]);
   await page.getByTestId("stage-tab-kyuryo").click();
   await expect(page.getByTestId("stage-card-kyuryo")).toBeVisible();
   await page.waitForTimeout(300);

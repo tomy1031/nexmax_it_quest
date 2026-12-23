@@ -32,6 +32,7 @@ export type StageTab =
   | "ginko"
   | "gomi"
   | "bosai"
+  | "taifu"
   | "yubin"
   | "ems"
   | "kyuryo"
@@ -228,6 +229,7 @@ const LINES: readonly Line[] = [
   { tab: "kyuryo",     save: "kyuryo",      area: "town3",   labelKey: "select.tabKyuryo",     icon: "💴", roof: "#3f8f7a", wall: "#f4f8ee", kind: "tall", words: true, gate: "shogai" },
   { tab: "yukyu",      save: "yukyu",       area: "town3",   labelKey: "select.tabYukyu",      icon: "🌴", roof: "#2f6f5e", wall: "#eef8f2", kind: "flat", gate: "shogai" },
   { tab: "bosai",      save: "bosai",       area: "town3",   labelKey: "select.tabBosai",      icon: "⛑️", roof: "#e0803a", wall: "#fbf6ea", kind: "flat", words: true, gate: "shogai" },
+  { tab: "taifu",      save: "taifu",       area: "town3",   labelKey: "select.tabTaifu",        icon: "🌀", roof: "#39506e", wall: "#eef2f7", kind: "flat", words: true, gate: "shogai" },
 ];
 
 const defIndex = (a: AreaTheme) => AREA_DEFS.findIndex((x) => x.id === a);

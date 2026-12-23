@@ -3184,18 +3184,6 @@
       "exampleEn": "This system is new."
     },
     {
-      "id": "tomaru",
-      "word": "止まる",
-      "forms": ["止まっ", "止まり", "止まら", "止まります", "止まって"],
-      "icon": "🛑",
-      "easy": "動いて いた 物が 動かなく なる こと。",
-      "en": "to stop",
-      "kind": "life",
-      "jlpt": "N5",
-      "example": "電車が 駅で 止まります。",
-      "exampleEn": "The train stops at the station."
-    },
-    {
       "id": "seikatsu",
       "word": "生活",
       "icon": "🏠",

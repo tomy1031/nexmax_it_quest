@@ -125,6 +125,8 @@ export const sceneId = z.enum([
   "home-yubin",
   /** 郵便局の 中（国際郵便を 送る。docs/design/25_生活のステージ2.md §4）。 */
   "yubinkyoku",
+  /** 自分の 部屋の ベランダ（台風の 準備。docs/design/25 §4）。 */
+  "veranda",
   /** 帰りの 電車（飲み会の あと。ステージ1の 駅と 電車を 夜に して 使い回す）。 */
   "awaza-night",
   "train-chuo-night",

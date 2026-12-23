@@ -4373,6 +4373,17 @@
     "ems.poster": "送れない 物",
     "ems.boxShop": "箱を 売って います",
     "ems.gram": "グラム",
-    "ems.fragile": "カンボジア"
+    "ems.fragile": "カンボジア",
+    "select.taifu": "生活：台風が 来る",
+    "select.tabTaifu": "台風",
+    "taifu.locked": "仕事の ステージ「障害対応」を クリアすると 遊べます。",
+    "taifu.stop1": "天気の ニュース",
+    "taifu.stop2": "部屋の 準備",
+    "taifu.stop3": "チームに 知らせる",
+    "taifu.certStage": "日本の 生活 台風",
+    "taifu.certBody": "あなたは 台風の ニュースを 聞いて 部屋を 準備し、電車の お知らせを 読んで、先輩に 聞いて、チームに 理由を 書いて 知らせる ことが できました。",
+    "taifu.tv.title": "台風の ニュース",
+    "taifu.tv.osaka": "大阪",
+    "taifu.tv.day": "火曜日の 朝"
   }
 }

@@ -48,6 +48,7 @@ import shokudo from "@content/stages/shokudo.json";
 import card from "@content/stages/card.json";
 import kisha from "@content/stages/kisha.json";
 import bosai from "@content/stages/bosai.json";
+import taifu from "@content/stages/taifu.json";
 import yubin from "@content/stages/yubin.json";
 import ems from "@content/stages/ems.json";
 import kyuryo from "@content/stages/kyuryo.json";
@@ -155,6 +156,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   yubin: "receipt",
   ems: "mail",
   bosai: "smartphone",
+  taifu: "ooame",
   security: "pin",
   security2: "chat",
   irai: "menu",
@@ -427,6 +429,7 @@ function StageSelectView() {
   const gomiOpen = isOpen("gomi");
   const kyotoOpen = isOpen("kyoto");
   const bosaiOpen = isOpen("bosai");
+  const taifuOpen = isOpen("taifu");
   const yubinOpen = isOpen("yubin");
   const emsOpen = isOpen("ems");
   const kyuryoOpen = isOpen("kyuryo");
@@ -2547,6 +2550,25 @@ function StageSelectView() {
                   )}
 
                   {/* 地震と 台風の そなえ（docs/design/08_ランチと飲み会.md §5-6） */}
+                  {/* 台風が 来る（docs/design/25_生活のステージ2.md §4） */}
+                  {tab === "taifu" && (
+                    <StageTicketCard
+                      stageNo="taifu"
+                      badgeKey="select.taifu"
+                      stageId="taifu"
+                      stage={taifu}
+                      stops={TAIFU_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#dbe6f2_0%,#f3f6fa_55%,#cfdcea_100%)]"
+                      badgeBg="bg-[#39506e]"
+                      unlocked={taifuOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/taifu?from=${section}` : "/stage/taifu")
+                      }
+                    />
+                  )}
+
                   {tab === "bosai" && (
                     <StageTicketCard
                       stageNo="bosai"
@@ -3035,6 +3057,11 @@ const EMS_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "mail", key: "ems.stop1" },
   { img: "memo", key: "ems.stop2" },
   { img: "speak", key: "ems.stop3" },
+];
+const TAIFU_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "ooame", key: "taifu.stop1" },
+  { img: "memo", key: "taifu.stop2" },
+  { img: "speak", key: "taifu.stop3" },
 ];
 const YUBIN_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "mail", key: "yubin.stop1" },

@@ -1304,6 +1304,24 @@
       "en": "For parcels, the label is made on the \"International Mail My Page\" website. The contents you type are sent to the customs office of the destination country in advance. Goods without this data are not accepted at the window. (Checked December 2026)",
       "image": "/img/nexmax/build.webp",
       "pose": "build"
+    },
+    {
+      "id": "taifu-safety",
+      "title": "スマホで 知らせを もらう",
+      "text": "「Safety tips」と いう アプリが あります。大雨や 地震を 知らせます。",
+      "more": "クメール語でも 読めます。天気が いい 日に 入れて おきましょう。",
+      "en": "\"Safety tips\" is the official app supervised by the Japan Tourism Agency. It sends warnings about heavy rain, earthquakes and more, and it supports Khmer. Install it before you need it. (Checked December 2026)",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "taifu-keikaku",
+      "title": "計画運休：来る 前に 止める",
+      "text": "台風が 来る 前に、電車を 止める ことを 決めて、早く 知らせます。",
+      "more": "電車は、台風が 行っても すぐに 動きません。線路を 調べてから 動きます。",
+      "en": "\"Keikaku unkyu\" means the railway company decides in advance to stop trains, and announces it early (for example about two days before as a possibility, and about one day before with details). After the storm, the tracks must be checked first, so trains do not restart at once. (Checked December 2026)",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
     }
   ]
 }

@@ -17,6 +17,7 @@ import gomiJson from "@content/stages/gomi.json";
 import kyotoJson from "@content/stages/kyoto.json";
 import byoinJson from "@content/stages/byoin.json";
 import bosaiJson from "@content/stages/bosai.json";
+import taifuJson from "@content/stages/taifu.json";
 import yubinJson from "@content/stages/yubin.json";
 import emsJson from "@content/stages/ems.json";
 import skillsheetJson from "@content/stages/skillsheet.json";
@@ -92,6 +93,7 @@ const STAGES: Record<string, StageFile> = {
   gomi: gomiJson as StageFile,
   kyoto: kyotoJson as StageFile,
   bosai: bosaiJson as StageFile,
+  taifu: taifuJson as StageFile,
   yubin: yubinJson as StageFile,
   ems: emsJson as StageFile,
   skillsheet: skillsheetJson as StageFile,

@@ -18,6 +18,7 @@ import { t } from "@/lib/t";
 import { Poster } from "@/factory/subway-parts";
 import { HomeUmbrellaStand } from "@/factory/rain-parts";
 import { EmsHomeExtras } from "@/stages/life/EmsHome";
+import { TaifuHomeExtras } from "@/stages/life/TaifuHome";
 import { YubinHomeExtras } from "@/stages/life/YubinHome";
 import { EMS_HOME_ANCHORS, EMS_HOME_SHOTS } from "@/stages/life/yubinkyoku-parts";
 import { YUBIN_HOME_ANCHORS, YUBIN_HOME_SHOTS } from "@/stages/life/yubin-parts";
@@ -137,6 +138,8 @@ export function HomeScene({
       thermo: { pos: [-1.18, 0.92, -2.12], look: [-1.42, 0.5, -2.42], fov: 34 },
       // 国際郵便の 箱（テーブルの 上。docs/design/25_生活のステージ2.md §4）
       ...EMS_HOME_SHOTS,
+      // テレビの 天気の 図（台風の ステージ）
+      "taifu-tv": { pos: [-0.62, 0.98, 0.98], look: [0.4, 0.8, 0.9], fov: 44 },
       ...(yubin ? YUBIN_HOME_SHOTS : {}),
     },
     // 手前の上から ななめに見下ろす（向きは かえない）
@@ -161,8 +164,8 @@ export function HomeScene({
   const low = useSettings((v) => v.quality) === "low";
   const stageId = usePlay((s) => s.stageId);
   const stageDay = usePlay((s) => s.stageDay) ?? HIRE_DAY;
-  // カレンダーの 日: 前の 日の 夜は 入社式の 前の 日、再配達を 受け取る 夜は 次の 日、ほかは その ステージの 日
-  const today = homeDate(stageDay, night ? -1 : yubin ? 1 : 0);
+  // カレンダーの 日: 前の 日の 夜は 入社式の 前の 日、再配達を 受け取る 夜は 次の 日、台風の 朝は 2日 あと、ほかは その ステージの 日
+  const today = homeDate(stageDay, night ? -1 : yubin ? 1 : rain && stageId === "taifu" ? 2 : 0);
   const winter = sceneSeason(stageDay) === "winter";
   const leaveAt = useGame((s) => s.leaveAt);
   const [umbrellaTaken, setUmbrellaTaken] = useState(false);
@@ -473,6 +476,7 @@ export function HomeScene({
       <Calendar date={today} />
       {yubin && <YubinHomeExtras />}
       {stageId === "ems" && <EmsHomeExtras />}
+      {stageId === "taifu" && !rain && <TaifuHomeExtras />}
       {stageId === "stage1" && leaveAt && !rain && !yubin && <LeaveNote time={leaveAt} />}
       {rain && (
         <Interactable
