@@ -752,11 +752,13 @@ function StageSelectView() {
             .osaka-route button:focus-visible { outline:3px solid #184985; outline-offset:1px; }
             @media (min-width: 1120px) and (min-height: 650px) {
               .osaka-globe { right: 318px; }
-              .osaka-route { position:absolute; right:20px; top:76px; bottom:16px;
-                width:300px; grid-template-columns:1fr; grid-auto-rows:minmax(46px,1fr); overflow-y:auto;
-                padding:12px; gap:4px; }
-              .osaka-route button { padding: 2px 10px; gap: 12px; }
-              .osaka-route button > img { width: min(6.4vh,52px); height: min(6.4vh,52px); }
+              .osaka-route { position:absolute; right:20px; top:74px; bottom:10px;
+                width:300px; grid-template-columns:1fr; grid-auto-rows:minmax(44px,1fr); overflow-y:auto;
+                padding:8px 12px; gap:2px; }
+              .osaka-route button { padding: 1px 10px; gap: 12px; }
+              /* 13 エリアが 720px の 高さに 入る ように、数字（0/4）と 同じ ことを 言う 棒は 出さない */
+              .osaka-route .route-bar { display:none; }
+              .osaka-route button > img { width: min(5.8vh,52px); height: min(5.8vh,52px); }
               .osaka-route .route-title { font-size: 14px; }
               .osaka-route .route-description { font-size: 12px; }
               .osaka-guide { padding-right: 318px; }
@@ -1126,7 +1128,7 @@ function StageSelectView() {
                         >
                           <RubyText text={t(area.subKey)} />
                         </span>
-                        <span aria-hidden className="mt-1 flex h-1 gap-0.5">
+                        <span aria-hidden className="route-bar mt-1 flex h-1 gap-0.5">
                           {area.spots.map((spot, index) => (
                             <span
                               key={index}

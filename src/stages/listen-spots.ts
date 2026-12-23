@@ -121,7 +121,13 @@ export const LISTEN_SPOTS: Record<string, ListenSpot> = {
     board: BOARD,
   },
   "kenshin-annai": { base: "reception", up: 0.35, left: 0.5, board: BOARD },
-  "nenmatsu-setsumei": { base: "kurashi-risa", up: 0.35, left: 0.5, board: BOARD },
+  "nenmatsu-setsumei": {
+    base: "kurashi-risa",
+    up: 0.35,
+    left: 0.5,
+    // 自分の 頭より 手前に 立てる
+    board: { ...BOARD, d: 0.8 },
+  },
 };
 
 export const LISTEN_FOCUS = "listen-";
