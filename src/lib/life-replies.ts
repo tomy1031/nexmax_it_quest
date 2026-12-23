@@ -36,7 +36,7 @@ export function symptomAnswer(text: string): boolean {
 }
 
 const PLACE =
-  /京都|きょうと|伏見|ふしみ|稲荷|いなり|神社|じんじゃ|鳥居|とりい|千本|せんぼん|参り|まいり|奈良|大阪|おおさか/;
+  /京都|きょうと|伏見|ふしみ|稲荷|いなり|神戸|こうべ|北野|きたの|南京町|なんきんまち|鹿|しか(?:に|を|が)|大仏|だいぶつ|東大寺|とうだいじ|神社|じんじゃ|鳥居|とりい|千本|せんぼん|参り|まいり|奈良|大阪|おおさか/;
 /** 「〜ました」「〜でした」「〜った」で 終わる（「あした」の「した」は 数えない）。 */
 const DONE = /(?:ました|でした|った|いた|んだ|べた|みた)(?:よ|ね|けど|が)?$/;
 const DONE_SURU =
@@ -128,7 +128,9 @@ export function judgeLifeReply(
 ): boolean | undefined {
   switch (id) {
     case "kyoto-shumatsu":
-      // 2つ目「どうでしたか」は 感想なので、日本語で 答えていれば よい（talks.json では check を 置かない）
+    case "nara-shumatsu":
+    case "kobe-shumatsu":
+      // 2つ目から 後ろは talks.json の とおり（感想は check を 置かないので、日本語で 答えて いれば よい）
       return step === 0 ? weekendWhere(text) : undefined;
     case "kusuri-ask":
       return step === 0 ? symptomAnswer(text) : undefined;

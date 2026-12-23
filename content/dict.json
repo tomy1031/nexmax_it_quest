@@ -1074,18 +1074,6 @@
       "exampleEn": "I put salt in the soup."
     },
     {
-      "id": "nokosu",
-      "word": "残す",
-      "forms": ["残し", "残します", "残して", "残した", "残さ", "残さない"],
-      "icon": "📝",
-      "easy": "なくさないで、そこに おく こと。",
-      "en": "to leave; to keep",
-      "kind": "life",
-      "jlpt": "N4",
-      "example": "ごはんを 残しません。",
-      "exampleEn": "I do not leave any rice."
-    },
-    {
       "id": "tsukareru",
       "word": "疲れる",
       "forms": [
@@ -2143,18 +2131,6 @@
       "jlpt": "N4",
       "example": "地図に ピンを 立てます。",
       "exampleEn": "I put a pin on the map."
-    },
-    {
-      "id": "modosu",
-      "word": "もどす",
-      "forms": ["もどし", "もどします", "もどして", "もどした", "もどさ"],
-      "icon": "↩️",
-      "easy": "前の 場所や 状態に かえす こと。",
-      "en": "to put back; to return",
-      "kind": "life",
-      "jlpt": "N4",
-      "example": "本を もとの 所に もどします。",
-      "exampleEn": "I put the book back where it was."
     },
     {
       "id": "yane",
@@ -4681,17 +4657,6 @@
       "jlpt": "N3",
       "example": "インターン生が 3人 来ました。",
       "exampleEn": "Three interns came."
-    },
-    {
-      "id": "otera",
-      "word": "お寺",
-      "icon": "🛕",
-      "easy": "ほとけを まつって いる 建物。",
-      "en": "Buddhist temple",
-      "kind": "life",
-      "jlpt": "N5",
-      "example": "京都で お寺を 見ました。",
-      "exampleEn": "I saw temples in Kyoto."
     },
     {
       "id": "katai",

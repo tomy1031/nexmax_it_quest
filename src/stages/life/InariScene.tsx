@@ -677,8 +677,8 @@ function PhotoSpots({ enabled }: { enabled: boolean }) {
   );
 }
 
-/** 写真の 光（カメラの 前に 白い 板を 一瞬 出す）。 */
-function Flash() {
+/** 写真の 光（週末の 奈良・神戸でも 使う。カメラの 前に 白い 板を 一瞬 出す）。 */
+export function Flash() {
   const ref = useRef<THREE.Mesh>(null);
   const at = useRef(-10);
   const camera = useThree((s) => s.camera);

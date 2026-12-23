@@ -24,9 +24,11 @@
 - Boardroom Table by Polyfork (https://polyfork.dev/asset/boardroom-table-d5d666), CC BY 4.0
 - Booth Divider Screen by Polyfork (https://polyfork.dev/asset/booth-divider-screen-08f696), CC BY 4.0
 - Breakout Sofa Module by Polyfork (https://polyfork.dev/asset/breakout-sofa-module-1bb15e), CC BY 4.0
+- Broadleaf Oak by Polyfork (https://polyfork.dev/asset/broadleaf-oak-997c22), CC BY 4.0
 - Cafe Wall Sconce by Polyfork (https://polyfork.dev/asset/cafe-wall-sconce-1ee40b), CC BY 4.0
 - Chalkboard Menu Board by Polyfork (https://polyfork.dev/asset/chalkboard-menu-board-a24d9d), CC BY 4.0
 - Cherry Blossom Tree by Polyfork (https://polyfork.dev/asset/cherry-blossom-tree-3f7ab7), CC BY 4.0
+- Chinese Paifang Archway by Polyfork (https://polyfork.dev/asset/chinese-paifang-archway-8a9e41), CC BY 4.0
 - City Bicycle by Polyfork (https://polyfork.dev/asset/city-bicycle-5b67d1), CC BY 4.0
 - City Taxi by Polyfork (https://polyfork.dev/asset/city-taxi-eefa91), CC BY 4.0
 - Coat Rack by Polyfork (https://polyfork.dev/asset/coat-rack-57bbbc), CC BY 4.0
@@ -38,6 +40,7 @@
 - Convex Traffic Mirror by Polyfork (https://polyfork.dev/asset/convex-traffic-mirror-a64d15), CC BY 4.0
 - Corner Shophouse by Polyfork (https://polyfork.dev/asset/corner-shophouse-ad15c2), CC BY 4.0
 - Cushion by Polyfork (https://polyfork.dev/asset/cushion-121479), CC BY 4.0
+- Deer by Polyfork (https://polyfork.dev/asset/deer-base), CC BY 4.0
 - Delivery Moped by Polyfork (https://polyfork.dev/asset/delivery-moped-1aa2ce), CC BY 4.0
 - Desk Keyboard by Polyfork (https://polyfork.dev/asset/desk-keyboard-6cd4d9), CC BY 4.0
 - Desk Mouse by Polyfork (https://polyfork.dev/asset/desk-mouse-2c7d42), CC BY 4.0
@@ -54,6 +57,7 @@
 - Ginkgo Tree by Polyfork (https://polyfork.dev/asset/ginkgo-tree-baa895), CC BY 4.0
 - Glass-Door Drinks Fridge by Polyfork (https://polyfork.dev/asset/glass-door-drinks-fridge-21f077), CC BY 4.0
 - Guardrail Section by Polyfork (https://polyfork.dev/asset/guardrail-section-68c3c4), CC BY 4.0
+- Hanging Lantern String by Polyfork (https://polyfork.dev/asset/hanging-lantern-string-00e560), CC BY 4.0
 - Hanging Plant Basket by Polyfork (https://polyfork.dev/asset/hanging-plant-basket-66a002), CC BY 4.0
 - Illuminated Exit Sign by Polyfork (https://polyfork.dev/asset/illuminated-exit-sign-23becd), CC BY 4.0
 - Kei Van by Polyfork (https://polyfork.dev/asset/kei-van-211ed5), CC BY 4.0
@@ -62,11 +66,13 @@
 - Locker Bank by Polyfork (https://polyfork.dev/asset/locker-bank-1784b8), CC BY 4.0
 - Locker Bank by Polyfork (https://polyfork.dev/asset/locker-bank-cdcd9d), CC BY 4.0
 - Manhole Cover by Polyfork (https://polyfork.dev/asset/manhole-cover-137569), CC BY 4.0
+- Market Stall by Polyfork (https://polyfork.dev/asset/market-stall-94937d), CC BY 4.0
 - Meeting Chair by Polyfork (https://polyfork.dev/asset/meeting-chair-731ce0), CC BY 4.0
 - Meeting Room Display by Polyfork (https://polyfork.dev/asset/meeting-room-display-fddfc3), CC BY 4.0
 - Meter Box by Polyfork (https://polyfork.dev/asset/meter-box-1e6e42), CC BY 4.0
 - Microwave Oven by Polyfork (https://polyfork.dev/asset/microwave-oven-7f60d4), CC BY 4.0
 - Monitor Arm by Polyfork (https://polyfork.dev/asset/monitor-arm-609448), CC BY 4.0
+- Mooring Bollard by Polyfork (https://polyfork.dev/asset/mooring-bollard-2d4bc9), CC BY 4.0
 - Multifunction Printer by Polyfork (https://polyfork.dev/asset/multifunction-printer-3aa70b), CC BY 4.0
 - Noren Curtain by Polyfork (https://polyfork.dev/asset/noren-curtain-7b9e53), CC BY 4.0
 - Office Coffee Machine by Polyfork (https://polyfork.dev/asset/office-coffee-machine-9da5e6), CC BY 4.0
@@ -108,6 +114,7 @@
 - Three-Storey Shophouse by Polyfork (https://polyfork.dev/asset/three-storey-shophouse-2f6378), CC BY 4.0
 - Three-Stream Recycling Station by Polyfork (https://polyfork.dev/asset/three-stream-recycling-station-14da24), CC BY 4.0
 - Toilet by Polyfork (https://polyfork.dev/asset/toilet-2edbd9), CC BY 4.0
+- Two-Storey Family House by Polyfork (https://polyfork.dev/asset/two-storey-family-house-c63c4a), CC BY 4.0
 - Two-Storey Shophouse by Polyfork (https://polyfork.dev/asset/two-storey-shophouse-183790), CC BY 4.0
 - Utility Pole by Polyfork (https://polyfork.dev/asset/utility-pole-574130), CC BY 4.0
 - Vending Machine by Polyfork (https://polyfork.dev/asset/vending-machine-471c29), CC BY 4.0
@@ -125,8 +132,6 @@
 
 - ネクマックス 3D モデル（public/models/nexmax/nexmax.glb）: https://github.com/tomy1031/lab/tree/97c6823/yokohama-roll/nexmax — ネクストメイクのキャラクター。持ち主（tomy さん）の lab リポジトリの「ハマころ！」のモデルを、持ち主の指示（2026-11-22）で使う。
 - アバターの部品（体・服・髪型・かざり）（public/models/avatar/avatar.glb）: tools/blender/build_avatar.py — このリポジトリで作った。ブレンダー（4.2）でスクリプトを動かして書き出す。ほかの作品のモデルは使っていない。
-- ライブラリの本の表紙（public/library/covers/_.webp）と本だな・開いた本・ゲームコーナー・読みものの飾り絵（public/img/ui/lib-_.webp）: nanobanana 3（Gemini の画像生成）で作った（docs/gemini/ライブラリの見た目の相談.md）。キャラクターの見た目は academy の基準の絵を参照している。
-- ステージ選択のエリア別背景（public/img/ui/bg-area-_.webp）・エリア5アイコン（area-kurashi.webp）・ステージ台座（stage-pad.webp）・9-slice ゲームボタンとカード枠（btn-_.webp・ui-panel-frame.webp）・メニューと状態アイコン（icon-*.webp）: nanobanana（Gemini の画像生成）で作った。
 
 ## 音
 

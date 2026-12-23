@@ -228,16 +228,18 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
 
   // エリア8（町の 生活2）→ 京都。ロック中の カードも 開く
   await page.getByTestId("area-tab-town2").click();
-  await expect.poll(() => areaSpotIds(page)).toEqual(["gomi", "kyoto", "kusuri", "byoin", "yubin"]);
+  await expect
+    .poll(() => areaSpotIds(page))
+    .toEqual(["gomi", "kyoto", "kusuri", "byoin", "yubin", "nara"]);
   await page.getByTestId("stage-tab-kyoto").click();
   await expect(page.getByTestId("stage-card-kyoto")).toBeVisible();
   await expect(page.getByTestId("stage-card-kyoto")).toContainText("クリアすると");
   await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e-screens/town3d-area6-kyoto.png" });
 
-  // エリア9（町の 生活3）→ 給料明細・有給・地震
+  // エリア9（町の 生活3）→ 神戸・給料明細・有給・地震
   await page.getByTestId("area-tab-town3").click();
-  await expect.poll(() => areaSpotIds(page)).toEqual(["kyuryo", "yukyu", "bosai"]);
+  await expect.poll(() => areaSpotIds(page)).toEqual(["kobe", "kyuryo", "yukyu", "bosai"]);
   await page.getByTestId("stage-tab-kyuryo").click();
   await expect(page.getByTestId("stage-card-kyuryo")).toBeVisible();
   await page.waitForTimeout(300);

@@ -124,8 +124,8 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
       "supermarket",
       "ginko",
     ]);
-    expect(tabs("town2")).toEqual(["gomi", "kyoto", "kusuri", "byoin", "yubin"]);
-    expect(tabs("town3")).toEqual(["kyuryo", "yukyu", "bosai"]);
+    expect(tabs("town2")).toEqual(["gomi", "kyoto", "kusuri", "byoin", "yubin", "nara"]);
+    expect(tabs("town3")).toEqual(["kobe", "kyuryo", "yukyu", "bosai"]);
   });
 
   it("仕事の 道は 1本道: 体験を 除いた 1つ 前の 仕事で 開く", () => {
@@ -149,8 +149,8 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
     }
     // 仕事の ステージには gate を 書かない
     expect(work.every((s) => s.gate === undefined)).toBe(true);
-    // 生活の ステージの 数（ランチ2・飲み会・終電・スーパー・区役所・銀行・ごみ・京都・薬局・病院・不在票・給料・有給・地震）
-    expect(life).toHaveLength(14);
+    // 生活の ステージの 数（ランチ2・飲み会・終電・スーパー・区役所・銀行・ごみ・京都・薬局・病院・不在票・奈良・神戸・給料・有給・地震）
+    expect(life).toHaveLength(16);
   });
 
   it("第4週の 質問（shitsumon）は SES の 面接（skillsheet）より 前。案件の 順は 会社の 中 → SES → 受託 → 作って とどける", () => {
@@ -163,7 +163,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
   it("保存の id は 今までと 同じで、重ならない。前の 並び（2026-12-13）の ステージは 1つも 消えて いない", () => {
     const saves = STAGE_ORDER.map((s) => s.save);
     expect(new Set(saves).size).toBe(saves.length);
-    // 2026-12-13 の 並びに、あとから 足した ステージ（aoba-seiri・はじめての チケット・はじめての 日・自社開発 IDO を 知る・現地調査・設計書を 読む・伝えて 知らせる）を 足した 物
+    // 2026-12-13 の 並びに、あとから 足した ステージ（aoba-seiri・はじめての チケット・はじめての 日・自社開発 IDO を 知る・現地調査・設計書を 読む・伝えて 知らせる・週末の 奈良と 神戸）を 足した 物
     expect([...saves].sort()).toEqual(
       [
         ...LEGACY_LINE_1213,
@@ -185,9 +185,11 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
         "ido-release",
         "youken",
         "mitsumori",
+        "nara",
+        "kobe",
       ].sort(),
     );
-    expect(saves).toHaveLength(49);
+    expect(saves).toHaveLength(51);
   });
 
   it("after は 並びに ある ステージで、自分より 前", () => {
@@ -293,6 +295,9 @@ describe("開く 条件", () => {
     expect(openOf(workUntil(3)).get("byoin")).toBe(false);
     expect(openOf(workUntil("mail")).get("byoin")).toBe(true);
     expect(openOf(workUntil("denwa")).get("yubin")).toBe(true);
+    expect(openOf(workUntil("mail")).get("nara")).toBe(false);
+    expect(openOf(workUntil("denwa")).get("nara")).toBe(true);
+    expect(openOf(workUntil("denwa")).get("kobe")).toBe(false);
     expect(openOf(workUntil("denwa")).get("kyuryo")).toBe(false);
     const all = openOf(workUntil("shogai"));
     for (const s of life) expect(all.get(s.tab), String(s.tab)).toBe(true);
