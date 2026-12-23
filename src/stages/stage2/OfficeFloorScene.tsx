@@ -57,6 +57,7 @@ import { TicketParts } from "@/stages/stage2/ticket-parts";
 import { TICKET_SHOTS } from "@/stages/stage2/ticket-shots";
 import { KeihiParts } from "@/stages/stage2/keihi-parts";
 import { KEIHI_SHOTS } from "@/stages/stage2/keihi-shots";
+import { KenshinOfficeParts } from "@/stages/stage2/kenshin-parts";
 import { KishaOfficeParts } from "@/stages/stage2/kisha-office-parts";
 import { officeDay } from "@/stages/stage2/office-day";
 import {
@@ -1030,6 +1031,7 @@ export function OfficeFloorScene() {
       {bosai && <BosaiParts />}
       {stageId === "kyuryo" && <KyuryoParts />}
       {stageId === "keihi" && <KeihiParts />}
+      {stageId === "kenshin" && <KenshinOfficeParts />}
       {stageId === "irai" && <IraiParts />}
       {stageId === "ticket" && <TicketParts />}
       {kintai && <KintaiParts />}

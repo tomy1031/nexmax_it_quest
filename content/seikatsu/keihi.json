@@ -12,7 +12,7 @@
         "kind": "sheet",
         "title": "ICカードの 履歴",
         "sub": "定期券の 所は 出ません",
-        "columns": ["日", "使った 所"],
+        "columns": ["日付", "使った 所"],
         "rows": [
           {
             "id": "iki18",

@@ -11688,7 +11688,7 @@
       "id": "hiatari",
       "word": "日当たり",
       "icon": "☀️",
-      "easy": "部屋に 日が 入る ことです。",
+      "easy": "太陽の 光が 部屋に 入る ことです。",
       "en": "amount of sunlight",
       "kind": "life",
       "jlpt": "N2",
@@ -11828,6 +11828,87 @@
       },
       "example": "本を たなに 戻します。",
       "exampleEn": "I return the book to the shelf."
+    },
+    {
+      "id": "kenkoushindan",
+      "word": "健康診断",
+      "forms": ["健診"],
+      "icon": "🩺",
+      "easy": "体が 元気か、しらべる ことです。",
+      "en": "health check",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "4月28日に 健康診断が あります。",
+        "where": "会社の お知らせ",
+        "en": "There is a health check on April 28."
+      },
+      "example": "会社の 健康診断を 受けます。",
+      "exampleEn": "I have my company's health check."
+    },
+    {
+      "id": "kensa",
+      "word": "検査",
+      "icon": "🔬",
+      "easy": "体や 物を くわしく しらべる ことです。",
+      "en": "test; examination",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "2番は 血の 検査です。",
+        "where": "健康診断の 会場",
+        "en": "Number 2 is the blood test."
+      },
+      "example": "目の 検査を します。",
+      "exampleEn": "I have an eye test."
+    },
+    {
+      "id": "shincho",
+      "word": "身長",
+      "icon": "📏",
+      "easy": "体の 高さです。",
+      "en": "height",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "1番で 身長を はかります。",
+        "where": "健康診断の 会場",
+        "en": "Your height is measured at number 1."
+      },
+      "example": "身長を はかります。",
+      "exampleEn": "I measure my height."
+    },
+    {
+      "id": "taiju",
+      "word": "体重",
+      "icon": "⚖️",
+      "easy": "体の 重さです。",
+      "en": "weight",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "1番で 体重を はかります。",
+        "where": "健康診断の 会場",
+        "en": "Your weight is measured at number 1."
+      },
+      "example": "体重を はかります。",
+      "exampleEn": "I measure my weight."
+    },
+    {
+      "id": "ketsuatsu",
+      "word": "血圧",
+      "icon": "🫀",
+      "easy": "血が 流れる 力です。",
+      "en": "blood pressure",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "田中さんの 血圧は Eです。",
+        "where": "結果の 紙",
+        "en": "Tanaka-san's blood pressure result is E."
+      },
+      "example": "病院で 血圧を はかります。",
+      "exampleEn": "My blood pressure is measured at the hospital."
     }
   ]
 }

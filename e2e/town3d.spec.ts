@@ -237,9 +237,11 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e-screens/town3d-area6-kyoto.png" });
 
-  // エリア9（町の 生活3）→ 不在票・給料明細・有給・地震
+  // エリア9（町の 生活3）→ 不在票・健康診断・給料明細・有給・地震
   await page.getByTestId("area-tab-town3").click();
-  await expect.poll(() => areaSpotIds(page)).toEqual(["yubin", "kyuryo", "yukyu", "bosai"]);
+  await expect
+    .poll(() => areaSpotIds(page))
+    .toEqual(["yubin", "kenshin", "kyuryo", "yukyu", "bosai"]);
   await page.getByTestId("stage-tab-kyuryo").click();
   await expect(page.getByTestId("stage-card-kyuryo")).toBeVisible();
   await page.waitForTimeout(300);

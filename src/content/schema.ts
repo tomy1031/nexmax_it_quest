@@ -80,6 +80,8 @@ export const speakerId = z.enum([
   "haitatsu",
   /** 不動産屋の 人（名前の 無い 人。部屋を 借りる ステージ。docs/design/25_生活のステージ2.md）。 */
   "fudosan",
+  /** 健康診断の 検査の 人（名前の 無い 人。docs/design/25_生活のステージ2.md）。 */
+  "kensa",
   /** 同期の 田中さん（架空の ネクストメイクの 社員。帰社日。docs/design/19_案件の構成.md §14）。 */
   "tanaka",
   /** お客さま（%client%）の 管理部の 森本さんと、上の 人の 沢田部長（架空。docs/design/19_案件の構成.md §18・§19）。 */
@@ -129,6 +131,8 @@ export const sceneId = z.enum([
   "fudosan",
   /** 見に 行く 空の 部屋（1K。ステージ1の 家と 同じ 間取り。同上）。 */
   "heya-room",
+  /** 健康診断の 会場（受付と 1番〜4番の ブース。同上）。 */
+  "kenshin-kaijo",
   /** 帰りの 電車（飲み会の あと。ステージ1の 駅と 電車を 夜に して 使い回す）。 */
   "awaza-night",
   "train-chuo-night",
@@ -514,7 +518,7 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
      */
     z.object({
       t: z.literal("time-card"),
-      day: z.number().int().min(-14).max(7),
+      day: z.number().int().min(-14).max(60),
       time: clockTime,
       lead: learnerText.optional(),
       note: learnerText.optional(),

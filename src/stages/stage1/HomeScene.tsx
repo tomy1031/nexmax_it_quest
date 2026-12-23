@@ -130,6 +130,8 @@ export function HomeScene({
       genkan: { pos: [1.85, 1.3, 3.4], look: [2.4, 0.5, 1.95], fov: 40 },
       // 玄関の ドアの メモ（家を 出る 時間。docs/design/21_行き方を調べる.md）
       "door-note": { pos: [2.0, 1.55, 1.4], look: [3.1, 1.45, 1.4], fov: 38 },
+      // 冷蔵庫の 横の メモ（健康診断の 前の 日の 夜。docs/design/25_生活のステージ2.md）
+      fridge: { pos: [1.45, 1.6, -0.75], look: [0.9, 1.0, -2.2], fov: 44 },
       // 体温計の アップ（病院の ステージ。docs/design/08_ランチと飲み会.md §5-5）
       thermo: { pos: [-1.18, 0.92, -2.12], look: [-1.42, 0.5, -2.42], fov: 34 },
       ...(yubin ? YUBIN_HOME_SHOTS : {}),
@@ -434,6 +436,7 @@ export function HomeScene({
       <Prop url="home/tv" position={[0.42, 0.4, 0.9]} rotationY={-Math.PI / 2} scale={0.85} />
       {/* ろうか: 冷蔵庫と電子レンジ・キッチン */}
       <Prop url="home/fridge" position={[0.92, 0, -2.4]} rotationY={Math.PI / 2} scale={0.8} />
+      {stageId === "kenshin" && <KenshinFridge />}
       <Prop
         url="home/microwave"
         position={[0.92, 1.52, -2.4]}
@@ -825,5 +828,47 @@ function Calendar({ date: d }: { date: Date }) {
           });
       }}
     />
+  );
+}
+
+/** 健康診断の 前の 日の 夜: 冷蔵庫（押すと 食べる 物を 決める）と、横に はった 決まりの メモ。 */
+function KenshinFridge() {
+  const waiting = usePlay((s) => s.waitingFor);
+  const text = t("kenshin.fridge");
+  return (
+    <>
+      <Interactable
+        id="fridge"
+        approach={[1.15, -1.6]}
+        marker={[0.92, 1.75, -2.2]}
+        disabled={waiting !== "click:fridge"}
+      >
+        <mesh position={[0.92, 0.8, -2.4]}>
+          <boxGeometry args={[0.6, 1.6, 0.62]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      </Interactable>
+      <CanvasPanel
+        width={0.4}
+        height={0.3}
+        ppm={900}
+        position={[0.89, 1.12, -2.15]}
+        fontText={text}
+        draw={(ctx, w, h) => {
+          ctx.fillStyle = "#fff6c9";
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = "#c0392b";
+          ctx.beginPath();
+          ctx.arc(w / 2, h * 0.08, h * 0.05, 0, Math.PI * 2);
+          ctx.fill();
+          const [a, b] = [
+            text.slice(0, text.indexOf(" ", 3)),
+            text.slice(text.indexOf(" ", 3) + 1),
+          ];
+          drawRuby(ctx, a, w / 2, h * 0.48, { size: h * 0.15, color: "#24343a", align: "center" });
+          drawRuby(ctx, b, w / 2, h * 0.86, { size: h * 0.15, color: "#24343a", align: "center" });
+        }}
+      />
+    </>
   );
 }

@@ -26,6 +26,7 @@ import cardJson from "@content/stages/card.json";
 import kishaJson from "@content/stages/kisha.json";
 import kyuryoJson from "@content/stages/kyuryo.json";
 import keihiJson from "@content/stages/keihi.json";
+import kenshinJson from "@content/stages/kenshin.json";
 import heyaJson from "@content/stages/heya.json";
 import kintaiJson from "@content/stages/kintai.json";
 import horensoJson from "@content/stages/horenso.json";
@@ -107,6 +108,7 @@ const STAGES: Record<string, StageFile> = {
   "ido-release": idoReleaseJson as StageFile,
   kyuryo: kyuryoJson as StageFile,
   keihi: keihiJson as StageFile,
+  kenshin: kenshinJson as StageFile,
   heya: heyaJson as StageFile,
   kintai: kintaiJson as StageFile,
   horenso: horensoJson as StageFile,

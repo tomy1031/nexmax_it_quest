@@ -675,6 +675,24 @@
       "en": "Companies in Japan must keep receipts and account books for seven years under tax rules. So hand in your receipts quickly and do not throw them away.",
       "image": "/img/tips/why-ryoshusho-7nen.webp",
       "pose": "listen"
+    },
+    {
+      "id": "kenshin-asa",
+      "title": "なぜ 朝ごはんを 食べませんか？",
+      "text": "食べると、血の 検査の 数が 変わるからです。",
+      "more": "10時間 くらい 食べないで 受ける ことが 多いです。時間は 病院の 紙を 見ましょう。",
+      "en": "Eating changes the values in the blood test. Blood is usually taken after about 10 hours without food. The exact rules differ by clinic, so follow the paper you received.",
+      "image": "/img/tips/why-kenshin-asa.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kenshin-jun",
+      "title": "なぜ 番号の 順で ない ときが ありますか？",
+      "text": "人が 多い 所を あとに して、早く 終わる ように します。",
+      "more": "会場の 人の 言葉と、番号の 札を よく 見ましょう。",
+      "en": "The order can change so that people do not wait too long at a crowded station. Listen to the staff and look at the number signs.",
+      "image": "/img/tips/why-kenshin-jun.webp",
+      "pose": "listen"
     }
   ]
 }

@@ -35,6 +35,7 @@ export type StageTab =
   | "yubin"
   | "kyuryo"
   | "keihi"
+  | "kenshin"
   | "heya"
   | "ame"
   | "shogai"
@@ -227,6 +228,7 @@ const LINES: readonly Line[] = [
   { tab: "keihi",      save: "keihi",       area: "town2",   labelKey: "select.tabKeihi",      icon: "🧾", roof: "#8a4b2f", wall: "#fbf3ea", kind: "flat", words: true, gate: "seiri" },
   { tab: "byoin",      save: "byoin",       area: "town2",   labelKey: "select.tabByoin",      icon: "🏥", roof: "#5bb8b0", wall: "#f3fbfa", kind: "shop", words: true, gate: "mail" },
   { tab: "yubin",      save: "yubin",       area: "town3",   labelKey: "select.tabYubin",      icon: "📮", roof: "#3f6fa3", wall: "#f4f6fa", kind: "flat", words: true, gate: "denwa" },
+  { tab: "kenshin",    save: "kenshin",     area: "town3",   labelKey: "select.tabKenshin",    icon: "🩺", roof: "#1f7a72", wall: "#eef8f6", kind: "flat", words: true, gate: "denwa" },
   { tab: "kyuryo",     save: "kyuryo",      area: "town3",   labelKey: "select.tabKyuryo",     icon: "💴", roof: "#3f8f7a", wall: "#f4f8ee", kind: "tall", words: true, gate: "shogai" },
   { tab: "yukyu",      save: "yukyu",       area: "town3",   labelKey: "select.tabYukyu",      icon: "🌴", roof: "#2f6f5e", wall: "#eef8f2", kind: "flat", gate: "shogai" },
   { tab: "bosai",      save: "bosai",       area: "town3",   labelKey: "select.tabBosai",      icon: "⛑️", roof: "#e0803a", wall: "#fbf6ea", kind: "flat", words: true, gate: "shogai" },

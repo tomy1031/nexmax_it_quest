@@ -1,6 +1,6 @@
 import type { SeikatsuSheet } from "@/content/schema";
 import { CanvasPanel } from "@/factory/CanvasPanel";
-import { drawRuby } from "@/factory/text-canvas";
+import { drawRuby, measureRuby } from "@/factory/text-canvas";
 import { yen } from "@/lib/kyuryo";
 import { KYURYO_SLIP, KYURYO_SLIP_SIZE } from "@/stages/stage2/kyuryo-shots";
 
@@ -41,7 +41,12 @@ export function DeskSheet({
         sheet.rows.forEach((r, i) => {
           const y = h * (0.3 + i * Math.min(0.14, 0.72 / sheet.rows.length));
           drawRuby(ctx, r.cells[0]!, w * 0.04, y, { size: h * 0.052, color: "#24343a" });
-          drawRuby(ctx, r.cells[1]!, w * 0.32, y, { size: h * 0.052, color: "#24343a" });
+          const room = w * (r.yen === undefined ? 0.64 : 0.46);
+          const wide = measureRuby(ctx, r.cells[1]!, { size: h * 0.052, color: "#24343a" });
+          drawRuby(ctx, r.cells[1]!, w * 0.32, y, {
+            size: h * 0.052 * Math.min(1, room / wide),
+            color: "#24343a",
+          });
           if (r.yen !== undefined)
             drawRuby(ctx, yen(r.yen), w * 0.96, y, {
               size: h * 0.052,

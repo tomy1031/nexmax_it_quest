@@ -1,0 +1,847 @@
+{
+  "id": "kenshin",
+  "title": "日本の 生活：健康診断",
+  "subtitle": "会社が 1年に 1回 する 健康診断です。前の日の 決まりを 守って、番号の 順に 回ります。",
+  "day": "04-28",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "お知らせ"
+    },
+    {
+      "no": 2,
+      "title": "前の日の 夜"
+    },
+    {
+      "no": 3,
+      "title": "会場"
+    },
+    {
+      "no": 4,
+      "title": "結果の 紙"
+    }
+  ],
+  "words": [
+    {
+      "word": "健康診断",
+      "en": "health check"
+    },
+    {
+      "word": "検査",
+      "en": "test; examination"
+    },
+    {
+      "word": "身長",
+      "en": "height"
+    },
+    {
+      "word": "体重",
+      "en": "weight"
+    },
+    {
+      "word": "結果",
+      "en": "result"
+    }
+  ],
+  "sections": [
+    {
+      "id": "n01-oshirase",
+      "chapter": 1,
+      "title": "お知らせを 読む",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["kenkoushindan", "uketsuke"],
+      "beats": [
+        {
+          "t": "time-card",
+          "day": 23,
+          "time": "10:00",
+          "note": "健康診断の 4日 前"
+        },
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "fx",
+          "id": "oshirase"
+        },
+        {
+          "t": "goto",
+          "anchor": "kyuryo-stand"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "kyuryo-chair"
+        },
+        {
+          "t": "focus",
+          "target": "keihi-risa"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "来週、会社の 健康診断が あります。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "この 紙を、よく 読んで ください。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "私は 元気です。病院に 行きますか。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "元気な 人も、1年に 1回 行きます。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "tip",
+          "id": "kenshin-kaisha"
+        },
+        {
+          "t": "objective",
+          "text": "机の 上の お知らせを 読もう",
+          "target": "oshirase",
+          "arrow": true,
+          "hints": ["自分の 机の 左に、白い 紙が あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:oshirase"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "panel",
+          "id": "seikatsu",
+          "mode": "kenshin:oshirase"
+        },
+        {
+          "t": "todo-add",
+          "id": "kenshin",
+          "text": "28日 9時に 健康診断へ 行く"
+        },
+        {
+          "t": "memo-add",
+          "id": "kenshin-kimari",
+          "title": "健康診断の 決まり",
+          "text": "前の日は 夜 9時までに 食べる・お酒は だめ・朝ごはんは 食べない・水は 少し いい"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "前の日の 夜から、決まりが ありますね。"
+        }
+      ]
+    },
+    {
+      "id": "n02-yoru",
+      "chapter": 2,
+      "title": "前の日の 夜",
+      "scene": "home-night",
+      "spawn": "desk",
+      "beats": [
+        {
+          "t": "time-card",
+          "day": 26,
+          "time": "20:30",
+          "note": "健康診断の 前の日の 夜"
+        },
+        {
+          "t": "wear",
+          "outfit": "pajama"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "おなかが すきました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "あしたの 朝は、健康診断です。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "冷蔵庫を 開けて、食べる 物を 決めよう",
+          "target": "fridge",
+          "arrow": true,
+          "hints": ["ろうかの おくに、冷蔵庫が あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:fridge"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "panel",
+          "id": "seikatsu",
+          "mode": "kenshin:yoru"
+        },
+        {
+          "t": "focus",
+          "target": "fridge"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "カレーと 水に します。いただきます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "田中さんは、夜 11時に ラーメンを 食べました。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "血の 検査を、べつの 日に しました。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "9時を すぎたら、水だけですね。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "もう 寝ます。おやすみなさい。"
+        },
+        {
+          "t": "fx",
+          "id": "go-to-bed"
+        },
+        {
+          "t": "pause",
+          "ms": 1500
+        },
+        {
+          "t": "sleep",
+          "from": "22:30",
+          "to": "7:00"
+        }
+      ]
+    },
+    {
+      "id": "n03-kaijo",
+      "chapter": 3,
+      "title": "番号の 順に 回る",
+      "scene": "kenshin-kaijo",
+      "spawn": "door",
+      "words": ["kensa", "shincho", "taiju"],
+      "beats": [
+        {
+          "t": "time-card",
+          "day": 27,
+          "time": "9:00",
+          "note": "健康診断の 日の 朝"
+        },
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "朝ごはんは 食べて いません。水だけです。"
+        },
+        {
+          "t": "objective",
+          "text": "受付へ 行こう",
+          "target": "uketsuke",
+          "arrow": true,
+          "hints": ["「受付」の 札を さがしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:uketsuke"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "reception"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "おはようございます。紙を お願いします。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "もし 朝ごはんを 食べて しまったら、どう しますか。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "かくさないで、自分から 言います。れんしゅうです。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "tsutaeru",
+          "mode": "kenshin-asagohan"
+        },
+        {
+          "t": "tip",
+          "id": "kenshin-shojiki"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "今日は 食べて いませんね。いいですね。"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "回る 順番を 言いますね。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "よく 聞いて、聞こえた ことを 打ちましょう。",
+          "pose": "listen"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "kenshin-annai"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "はじめの 番号へ 行こう",
+          "target": "st-1",
+          "hints": ["「はじめに、1番」と 言いました。", "1の 札の 所です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:st-1",
+          "else": {
+            "click:st-2": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。2番は、3番の あとです。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "つぎの 番号の 札を さがしましょう。",
+                "pose": "guide"
+              }
+            ],
+            "click:st-3": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。3番は、1番の あとです。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "つぎの 番号の 札を さがしましょう。",
+                "pose": "guide"
+              }
+            ],
+            "click:st-4": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。4番は、さいごです。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "つぎの 番号の 札を さがしましょう。",
+                "pose": "guide"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "st-1"
+        },
+        {
+          "t": "focus",
+          "target": "st-1"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "身長と 体重を はかりました。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "つぎの 番号へ 行こう",
+          "target": "st-3",
+          "hints": ["「つぎは、3番へ」と 言いました。", "3の 札の 所です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:st-3",
+          "else": {
+            "click:st-1": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。1番は、もう 終わりました。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "つぎの 番号の 札を さがしましょう。",
+                "pose": "guide"
+              }
+            ],
+            "click:st-2": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。2番は、3番の あとです。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "つぎの 番号の 札を さがしましょう。",
+                "pose": "guide"
+              }
+            ],
+            "click:st-4": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。4番は、さいごです。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "つぎの 番号の 札を さがしましょう。",
+                "pose": "guide"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "st-3"
+        },
+        {
+          "t": "focus",
+          "target": "st-3"
+        },
+        {
+          "t": "say",
+          "who": "kensa",
+          "text": "大きく 息を すって、止めて ください。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "レントゲンは、すぐ 終わりました。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "3番の つぎの 番号へ 行こう",
+          "target": "st-2",
+          "hints": ["まだ 行って いない 番号は、2と 4です。", "先生と 話すのは さいごです。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:st-2",
+          "else": {
+            "click:st-1": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。1番は、もう 終わりました。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "つぎの 番号の 札を さがしましょう。",
+                "pose": "guide"
+              }
+            ],
+            "click:st-3": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。3番は、もう 終わりました。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "つぎの 番号の 札を さがしましょう。",
+                "pose": "guide"
+              }
+            ],
+            "click:st-4": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。4番は、さいごです。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "つぎの 番号の 札を さがしましょう。",
+                "pose": "guide"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "st-2"
+        },
+        {
+          "t": "focus",
+          "target": "st-2"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "seat-2"
+        },
+        {
+          "t": "say",
+          "who": "kensa",
+          "text": "うでを 出して ください。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "少し いたかったですが、終わりました。"
+        },
+        {
+          "t": "pose",
+          "pose": "stand",
+          "anchor": "seat-2"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "さいごの 番号へ 行こう",
+          "target": "st-4",
+          "hints": ["先生と 話す 所です。", "4の 札の 所です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:st-4",
+          "else": {
+            "click:st-1": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。1番は、もう 終わりました。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "つぎの 番号の 札を さがしましょう。",
+                "pose": "guide"
+              }
+            ],
+            "click:st-2": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。2番は、もう 終わりました。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "つぎの 番号の 札を さがしましょう。",
+                "pose": "guide"
+              }
+            ],
+            "click:st-3": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。3番は、もう 終わりました。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "つぎの 番号の 札を さがしましょう。",
+                "pose": "guide"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "st-4"
+        },
+        {
+          "t": "focus",
+          "target": "st-4"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "seat-4"
+        },
+        {
+          "t": "say",
+          "who": "doctor",
+          "text": "体の 悪い 所は ありますか。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "いいえ、元気です。"
+        },
+        {
+          "t": "say",
+          "who": "doctor",
+          "text": "よく ねて、よく 食べて くださいね。"
+        },
+        {
+          "t": "pose",
+          "pose": "stand",
+          "anchor": "seat-4"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "受付に 紙を 出そう",
+          "target": "uketsuke",
+          "arrow": true,
+          "hints": ["入口の 近くの「受付」です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:uketsuke"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "reception"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "終わりました。お願いします。"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "おつかれさまでした。もう 食べても いいですよ。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "todo-done",
+          "id": "kenshin"
+        }
+      ]
+    },
+    {
+      "id": "n04-kekka",
+      "chapter": 4,
+      "title": "結果を 読む",
+      "scene": "office-floor",
+      "spawn": "kyuryo-stand",
+      "words": ["kekka", "ketsuatsu"],
+      "beats": [
+        {
+          "t": "time-card",
+          "day": 48,
+          "time": "13:00",
+          "lead": "3週間 あとです。",
+          "note": "結果の 紙が 来た 日"
+        },
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "fx",
+          "id": "kekka"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "kyuryo-chair"
+        },
+        {
+          "t": "focus",
+          "target": "keihi-risa"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "健康診断の 結果が 来ました。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "自分の 紙は、自分だけで 見て くださいね。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "A・B・C…… どういう 意味ですか。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "田中さんの 紙で、読み方を れんしゅうします。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "机の 上の 田中さんの 紙を 読もう",
+          "target": "kekka",
+          "arrow": true,
+          "hints": ["自分の 机の 左に、白い 紙が あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:kekka"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "panel",
+          "id": "seikatsu",
+          "mode": "kenshin:kekka"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "血圧の Eは、いちばん 悪い、では ないですね。"
+        },
+        {
+          "t": "tip",
+          "id": "kekka-kimari"
+        },
+        {
+          "t": "choice",
+          "prompt": "自分の 紙に「C」が ありました。どう しますか。",
+          "options": [
+            {
+              "text": "元気だから、何も しない",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。元気でも、もう一度 検査が 要る ことが あります。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "紙の 説明を 読みましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "だれにも 言わないで 心配する",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。心配する だけでは、分かりません。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "聞く ことが できる 人が います。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "紙の 説明を 読んで、病院で もう一度 検査を する",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "会社の 人に 相談しても いいですよ。",
+          "pose": "guide"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "元気な 人も、体を 見て もらいます。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "病気を 早く 見つける ためです。いい 習慣ですね。",
+          "pose": "cheer"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

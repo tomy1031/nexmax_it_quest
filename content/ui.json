@@ -4390,6 +4390,24 @@
     "keihi.memo": "22日 Aobaの 店",
     "keihi.modori": "もどって きた 申請書",
     "keihi.naosu": "乗った 日が ちがいます",
-    "keihi.techo": "手帳"
+    "keihi.techo": "手帳",
+    "select.kenshin": "生活：健康診断",
+    "select.tabKenshin": "健康診断",
+    "kenshin.stop1": "お知らせを 読む",
+    "kenshin.stop2": "番号を 回る",
+    "kenshin.stop3": "結果を 読む",
+    "kenshin.certStage": "日本の 生活 健康診断",
+    "kenshin.certBody": "あなたは 健康診断の お知らせを 読み、前の日の 決まりを 守り、案内を 聞いて 番号を 回り、結果の 紙を 読む ことが できました。",
+    "place.kenshin": "健康診断の 会場",
+    "speaker.kensa": "検査の 人",
+    "kenshin.sign": "わたぐも健診センター",
+    "kenshin.uketsuke": "受付",
+    "kenshin.paper": "健康診断の お知らせ",
+    "kenshin.kekka": "田中さんの 結果",
+    "kenshin.no1": "身長・体重",
+    "kenshin.no2": "血の 検査",
+    "kenshin.no3": "レントゲン",
+    "kenshin.no4": "先生と 話す",
+    "kenshin.fridge": "夜 9時までに 食べる"
   }
 }

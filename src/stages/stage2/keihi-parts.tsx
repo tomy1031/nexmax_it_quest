@@ -15,6 +15,7 @@ import { Chibi } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
+import type { V3 } from "@/three/layout";
 
 /**
  * 経費の 精算（ステージ id "keihi"。docs/design/25_生活のステージ2.md）だけで オフィスに 足す 物。
@@ -24,7 +25,6 @@ import { WordSpot } from "@/three/WordSpot";
 const sheetOf = (mode: string) => seikatsuPanelOf(mode)!.panel.view as SeikatsuSheet;
 
 export function KeihiParts() {
-  const line = usePlay((s) => s.line);
   const waiting = usePlay((s) => s.waitingFor);
   const [paper, setPaper] = useState<"rireki" | "modori" | null>(null);
   const [atDesk, setAtDesk] = useState(false);
@@ -36,32 +36,10 @@ export function KeihiParts() {
       }),
     [],
   );
-  const risa = useMemo(() => ({ ...risaLook(), bag: false }), []);
-  const at = atDesk ? KEIHI_RISA_DESK : KEIHI_RISA;
   const [sx, sy, sz] = KYURYO_SLIP;
   return (
     <>
-      <Interactable
-        id="risa"
-        approach={[at.pos[0] + 0.5, at.pos[2] + 1.0]}
-        marker={[at.pos[0], 1.95, at.pos[2]]}
-        disabled={waiting !== "click:risa"}
-      >
-        <group position={at.pos} rotation={[0, at.yaw, 0]}>
-          <Suspense fallback={null}>
-            <ContactShadow position={[0, 0]} size={[0.82, 0.54]} opacity={0.52} />
-            <Chibi
-              config={risa}
-              motion={line?.who === "risa" ? "talking" : "idle"}
-              expression="happy"
-            />
-          </Suspense>
-          <mesh position={[0, 0.8, 0]}>
-            <boxGeometry args={[0.8, 1.6, 0.8]} />
-            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-          </mesh>
-        </group>
-      </Interactable>
+      <DeskRisa at={atDesk ? KEIHI_RISA_DESK : KEIHI_RISA} />
 
       {paper === "rireki" && (
         <>
@@ -135,5 +113,35 @@ export function KeihiParts() {
         }}
       />
     </>
+  );
+}
+
+/** 立って 話す りささん（健康診断の ステージの オフィスでも 使う）。台本が click:risa を 待つ 間だけ 押せる。 */
+export function DeskRisa({ at }: { at: { pos: V3; yaw: number } }) {
+  const line = usePlay((s) => s.line);
+  const waiting = usePlay((s) => s.waitingFor);
+  const risa = useMemo(() => ({ ...risaLook(), bag: false }), []);
+  return (
+    <Interactable
+      id="risa"
+      approach={[at.pos[0] + 0.5, at.pos[2] + 1.0]}
+      marker={[at.pos[0], 1.95, at.pos[2]]}
+      disabled={waiting !== "click:risa"}
+    >
+      <group position={at.pos} rotation={[0, at.yaw, 0]}>
+        <Suspense fallback={null}>
+          <ContactShadow position={[0, 0]} size={[0.82, 0.54]} opacity={0.52} />
+          <Chibi
+            config={risa}
+            motion={line?.who === "risa" ? "talking" : "idle"}
+            expression="happy"
+          />
+        </Suspense>
+        <mesh position={[0, 0.8, 0]}>
+          <boxGeometry args={[0.8, 1.6, 0.8]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      </group>
+    </Interactable>
   );
 }

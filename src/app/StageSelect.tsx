@@ -51,6 +51,7 @@ import bosai from "@content/stages/bosai.json";
 import yubin from "@content/stages/yubin.json";
 import kyuryo from "@content/stages/kyuryo.json";
 import keihi from "@content/stages/keihi.json";
+import kenshin from "@content/stages/kenshin.json";
 import heya from "@content/stages/heya.json";
 import kintai from "@content/stages/kintai.json";
 import horenso from "@content/stages/horenso.json";
@@ -152,6 +153,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   byoin: "ear",
   heya: "tag",
   keihi: "yen",
+  kenshin: "medicine",
   yakusho: "idcard",
   ginko: "yen",
   gomi: "clock",
@@ -426,6 +428,7 @@ function StageSelectView() {
   const byoinOpen = isOpen("byoin");
   const heyaOpen = isOpen("heya");
   const keihiOpen = isOpen("keihi");
+  const kenshinOpen = isOpen("kenshin");
   const yakushoOpen = isOpen("yakusho");
   const ginkoOpen = isOpen("ginko");
   const gomiOpen = isOpen("gomi");
@@ -2587,6 +2590,25 @@ function StageSelectView() {
                     />
                   )}
 
+                  {/* 健康診断（docs/design/25_生活のステージ2.md） */}
+                  {tab === "kenshin" && (
+                    <StageTicketCard
+                      stageNo="kenshin"
+                      badgeKey="select.kenshin"
+                      stageId="kenshin"
+                      stage={kenshin}
+                      stops={KENSHIN_STOPS}
+                      mascot="hello.webp"
+                      headerBg="bg-[linear-gradient(135deg,#d3efe9_0%,#fbf8ec_55%,#fde9ec_100%)]"
+                      badgeBg="bg-[#1f7a72]"
+                      unlocked={kenshinOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/kenshin?from=${section}` : "/stage/kenshin")
+                      }
+                    />
+                  )}
+
                   {/* 地震と 台風の そなえ（docs/design/08_ランチと飲み会.md §5-6） */}
                   {tab === "bosai" && (
                     <StageTicketCard
@@ -3032,6 +3054,11 @@ const KEIHI_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "listen", key: "keihi.stop1" },
   { img: "magnifier", key: "keihi.stop2" },
   { img: "memo", key: "keihi.stop3" },
+];
+const KENSHIN_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "memo", key: "kenshin.stop1" },
+  { img: "ear", key: "kenshin.stop2" },
+  { img: "magnifier", key: "kenshin.stop3" },
 ];
 const YAKUSHO_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "ticket", key: "yakusho.stop1" },

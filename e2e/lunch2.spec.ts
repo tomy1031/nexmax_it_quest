@@ -415,6 +415,7 @@ async function checkTownGrows(page: Page) {
       "ido-release",
       "youken",
       "mitsumori",
+      "kenshin",
       "keihi",
       "heya",
     ])

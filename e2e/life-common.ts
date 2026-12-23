@@ -181,6 +181,8 @@ export async function runLife(
     forms?: Record<string, { ng: Fields[]; ok: Fields | "skip" }>;
     /** その 出来事を 待って いる 間に 押す「なぜ？」と ことばの 印。 */
     extra?: Record<string, string[]>;
+    /** その 出来事の 前に 押す まちがい（else の 台本が「不正解」と 言う）。 */
+    wrong?: Record<string, string>;
     /** 写真を とる セリフ（ふくまれる 字 → 写真の 名前）。 */
     lines?: Record<string, string>;
   },
@@ -289,6 +291,13 @@ export async function runLife(
             await expect(page.getByTestId("word-card")).toHaveCount(0);
           }
           expect((await play(page)).waitingFor).toBe(w);
+        }
+        const miss = o.wrong?.[w];
+        if (miss) {
+          await quest(page, "emit", miss);
+          await expect.poll(async () => (await play(page)).verdict?.ok).toBe(false);
+          await shot(`wrong-${w.replace(/[^a-z0-9-]/g, "-")}`);
+          continue;
         }
       }
       await quest(page, "emit", w);

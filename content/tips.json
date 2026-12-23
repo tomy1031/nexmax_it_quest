@@ -1358,6 +1358,33 @@
       "en": "Many companies accept train fares without a receipt, but some companies ask for one. Rules differ by company, so ask first.",
       "image": "/img/tips/ryoshusho-kaisha.webp",
       "pose": "listen"
+    },
+    {
+      "id": "kenshin-kaisha",
+      "title": "会社の 健康診断",
+      "text": "会社は、1年に 1回、社員の 健康診断を します。お金は 会社が 払います。",
+      "more": "法律の 決まりです。働く 人も 受けます。国が ちがっても 同じです。",
+      "en": "By law, companies in Japan must give their employees a health check once a year, and in principle the company pays for it. Employees must also take it.",
+      "image": "/img/tips/kenshin-kaisha.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kenshin-shojiki",
+      "title": "決まりを 守れなかった とき",
+      "text": "かくさないで、受付で 言いましょう。",
+      "more": "食べた あとは、血の 検査の 数が 変わります。どう するかは 病院が 決めます。",
+      "en": "If you ate or could not follow the rules, tell the reception honestly. Food changes the blood test results. The clinic will decide what to do, for example change the order or the day.",
+      "image": "/img/tips/kenshin-shojiki.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "kekka-kimari",
+      "title": "結果の 文字",
+      "text": "A・B・C・D・Eの 意味は、病院で ちがう ことが あります。",
+      "more": "紙の 下の 説明を 読みましょう。分からない ときは、会社の 人か 病院に 聞きます。",
+      "en": "The meaning of result letters A-E can differ by clinic. In one common system C means 're-test and improve your lifestyle', D means 'detailed exam or treatment needed' and E means 'already under treatment'. Always read the explanation on your own result sheet.",
+      "image": "/img/tips/kekka-kimari.webp",
+      "pose": "guide"
     }
   ]
 }
