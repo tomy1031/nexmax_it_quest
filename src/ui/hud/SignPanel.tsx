@@ -11,9 +11,12 @@ const INK = "#1f2d4d";
 /**
  * 郵便を 受け取る サイン（台本の panel "sign"。docs/design/08_ランチと飲み会.md §5-7）。
  * 配達の 人が 出した 受け取りの 紙に、指か マウスで 自分の 名前を 書く（字の 形は 見ない。線が 少し あれば よい）。
+ * mode "honnin" は 郵便局の 窓口（本人限定受取。無ければ 書留）。
  * 点を 打った だけ・小さすぎる ときは「もう 少し 大きく」。書いた 線は 保存しない。
  */
-export function SignPanel({ onDone }: { onDone: () => void }) {
+export function SignPanel({ mode, onDone }: { mode?: string; onDone: () => void }) {
+  // 本人限定受取（郵便局の 窓口）の ときは、郵便の 種類と 差出人が ちがう
+  const honnin = mode === "honnin";
   const canvas = useRef<HTMLCanvasElement>(null);
   const strokes = useRef<[number, number][][]>([]);
   const drawing = useRef(false);
@@ -64,13 +67,13 @@ export function SignPanel({ onDone }: { onDone: () => void }) {
             <RubyText text={t("yubin.slip.kind")} />
           </dt>
           <dd>
-            <RubyText text={t("yubin.slip.kindValue")} />
+            <RubyText text={t(honnin ? "honnin.kind" : "yubin.slip.kindValue")} />
           </dd>
           <dt className="text-[#4a5b78]">
             <RubyText text={t("yubin.slip.from")} />
           </dt>
           <dd>
-            <RubyText text={t("yubin.slip.fromValue")} />
+            <RubyText text={t(honnin ? "honnin.from" : "yubin.slip.fromValue")} />
           </dd>
         </dl>
         <p className="text-lg font-extrabold">

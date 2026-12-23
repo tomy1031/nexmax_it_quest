@@ -33,6 +33,12 @@ export const AREA_GLOBE_COORDS: Record<AreaTheme, { lat: number; lon: number; co
   town4: { lat: 46, lon: -146, color: "#e58a3c" },
 };
 
+/**
+ * 図書館の 建物（押すと /library。エリアでは ない）。表の まん中の 近く、道と 川の あいだの あいた 所。
+ * 木は この まわりに 植えない（orchard.ts）。
+ */
+export const LIBRARY_SITE = { lat: -4, lon: 8 };
+
 /** エリアの ミニチュア（絵の 種類は 5つ＋京都。同じ 種類を 2つの エリアで 使う 所が ある）。 */
 export const AREA_MINIATURE: Record<
   AreaTheme,

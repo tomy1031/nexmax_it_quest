@@ -21,6 +21,9 @@ const vite = await createViteServer({
     hmr: false,
     ws: process.env.E2E_PORT ? { port: port + 20000 } : undefined,
     watch: null,
+    // あとから 読みこむ 画面（図書館・聞く 練習など）の プログラムを 先に 用意して おく。
+    // CI では、はじめて 開いた ときの「よみこんで います」が 5秒を こえて、テストが 落ちた（2026-12-23）
+    warmup: { clientFiles: ["./src/main.tsx", "./src/app/**/*.tsx"] },
   },
 });
 

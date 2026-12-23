@@ -224,5 +224,12 @@ test("先生: 宿題の タブで 番号・書き取り・スキットの くじ
   await page.getByTestId("admin-hw-skit-pick").selectOption("toritsugi");
   await expect(page.getByTestId("admin-hw-skit-note")).toContainText("背中");
   await skit.screenshot({ path: `${SHOTS}/homework-11-skit-note.png` });
+  // 休みの 週を えらんで 台本を 開くと、発表の 週が 1週 うしろに ずれる（学生が ふつうに 開くと ずれない）
+  await page.getByTestId("admin-hw-holiday-pick").selectOption("1");
+  await page.getByTestId("admin-hw-skit-script").click();
+  await expect(page.getByTestId("skit-how")).toContainText("12");
+  await page.screenshot({ path: `${SHOTS}/homework-12-skit-holiday.png` });
+  await page.goto("/skits/toritsugi");
+  await expect(page.getByTestId("skit-how")).toContainText("11");
   expect(errors).toEqual([]);
 });

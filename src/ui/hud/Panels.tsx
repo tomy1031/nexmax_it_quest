@@ -203,7 +203,7 @@ export function Panels() {
       {panel.id === "form" && <PaperFormPanel key={panel.mode} mode={panel.mode} onDone={close} />}
       {panel.id === "pin" && <PinPanel onDone={close} />}
       {panel.id === "anpi" && <AnpiPanel onDone={close} />}
-      {panel.id === "sign" && <SignPanel onDone={close} />}
+      {panel.id === "sign" && <SignPanel mode={panel.mode} onDone={close} />}
       {panel.id === "meisai" && (
         <KyuryoPanel key={panel.mode} mode={panel.mode ?? "read"} onDone={close} />
       )}

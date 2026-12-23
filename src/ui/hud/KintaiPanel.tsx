@@ -165,7 +165,11 @@ function Yomu({ onDone }: { onDone: () => void }) {
   const allDone = answered && last;
   return (
     <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto p-3 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <YamadaTable />
+      {/* ヒントは 表の 下に 出す（右に 出すと、3つ 開いた とき 答えの ボタンが 画面の 外に 出る） */}
+      <div className="flex min-w-0 flex-col gap-3">
+        <YamadaTable />
+        {q && !allDone && <HintLadder ladder={KINTAI.yomu.ladder} />}
+      </div>
       <div className="flex min-w-0 flex-col gap-3">
         {q && (
           <>
@@ -183,7 +187,6 @@ function Yomu({ onDone }: { onDone: () => void }) {
             <p className="text-xl font-extrabold" data-testid="kintai-q" data-q={q.id}>
               <RubyText text={q.ask} />
             </p>
-            {!allDone && <HintLadder ladder={KINTAI.yomu.ladder} />}
             <div className="flex flex-col gap-2">
               {q.options.map((o, k) => (
                 <button
@@ -397,7 +400,8 @@ function Nyuryoku({ onDone }: { onDone: () => void }) {
         </div>
       </section>
       {!passed && <HintLadder ladder={KINTAI.nyuryoku.ladder} />}
-      <footer className="flex flex-wrap items-center gap-3">
+      {/* ヒントを 開いても「確かめる」が 画面の 下に のこる */}
+      <footer className="sticky -bottom-3 -mx-3 -mb-3 flex flex-wrap items-center gap-3 bg-[#fffdf7] px-3 py-2">
         {result && (
           <p
             className="text-lg font-extrabold"

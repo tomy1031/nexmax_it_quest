@@ -7,7 +7,7 @@ import {
 import { supabaseClient, useAuth } from "@/lib/auth";
 import { fakeProgress } from "@/lib/progress-fake";
 import { currentOf, groupStudents, type ClassRow } from "@/lib/progress-rules";
-import { withSplitSections } from "@/lib/section-splits";
+import { clearSections, withSplitSections } from "@/lib/section-splits";
 
 /**
  * 先生の 画面の 答えの まとめ方（docs/design/05_先生の画面.md §8）。
@@ -355,7 +355,7 @@ export interface StudentSummary {
 
 export type StageSections = readonly { id: string; sections: readonly { id: string }[] }[];
 
-/** 学生 1人の 終えた ステージ（全部の 場面に finished_at が ある）。 */
+/** 学生 1人の 終えた ステージ（全部の 場面に finished_at が ある。あとから 足した 場面は 数えない）。 */
 export function clearedStageIds(rows: readonly ClassRow[], stages: StageSections): string[] {
   return stages
     .filter((s) => {
@@ -366,7 +366,11 @@ export function clearedStageIds(rows: readonly ClassRow[], stages: StageSections
           mine.map((r) => r.section_id!),
         ),
       );
-      return s.sections.length > 0 && s.sections.every((x) => done.has(x.id));
+      const need = clearSections(
+        s.id,
+        s.sections.map((x) => x.id),
+      );
+      return need.length > 0 && need.every((id) => done.has(id));
     })
     .map((s) => s.id);
 }

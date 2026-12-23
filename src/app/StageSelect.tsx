@@ -493,6 +493,7 @@ function StageSelectView() {
   const [focusedArea, setFocusedArea] = useState<AreaTheme | null>(null);
   const [enteringArea, setEnteringArea] = useState<AreaTheme | null>(null);
   const pinElsRef = useRef<Partial<Record<AreaTheme, HTMLButtonElement | null>>>({});
+  const libraryPinRef = useRef<HTMLButtonElement | null>(null);
   const zoomTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -678,16 +679,17 @@ function StageSelectView() {
   const go = (section?: string) =>
     navigate(section ? `/stage/stage1?from=${section}` : "/stage/stage1");
 
+  const openLibrary = () => {
+    playSfx("click");
+    navigate("/library?from=/stages");
+  };
   /** 右上共通のトップメニュー（ライブラリ・修了証のたな・アバターづくり・タイトルへ） */
   const topMenuButtons = (
     <div className="flex flex-wrap items-center gap-2">
       <button
         type="button"
         className="rounded-full border-2 border-white/90 bg-white/95 px-3.5 py-2 text-sm font-bold text-sky-950 shadow-md transition hover:-translate-y-0.5 hover:bg-amber-50 active:translate-y-0"
-        onClick={() => {
-          playSfx("click");
-          navigate("/library?from=/stages");
-        }}
+        onClick={openLibrary}
         data-testid="select-library"
       >
         <GameIcon name="library" className="h-5 w-5 translate-y-[1px]" />
@@ -744,6 +746,7 @@ function StageSelectView() {
       {/* ═══ STEP 1: エリア選択（ぐるぐる回せる 3D「バーチャル空間 Osaka」球体マップ） ═══ */}
       {view === "planet" && (
         <>
+          {/* 13 エリアが 720px の 高さに 入る ように、数字（0/4）と 同じ ことを 言う 棒（route-bar）は 出さない */}
           <style>{`
             .osaka-route { border: 1px solid #ffffffcc; border-radius: 26px; padding: 8px;
               background: #f6fcffeb; box-shadow: 0 8px 30px #12364c30, inset 0 0 0 3px #ffffff85; }
@@ -759,7 +762,6 @@ function StageSelectView() {
                 width:300px; grid-template-columns:1fr; grid-auto-rows:minmax(44px,1fr); overflow-y:auto;
                 padding:8px 12px; gap:2px; }
               .osaka-route button { padding: 1px 10px; gap: 12px; }
-              /* Keep 13 areas inside a 720px screen: the bar repeats the 0/4 count, so hide it. */
               .osaka-route .route-bar { display:none; }
               .osaka-route button > img { width: min(5.8vh,52px); height: min(5.8vh,52px); }
               .osaka-route .route-title { font-size: 14px; }
@@ -825,7 +827,7 @@ function StageSelectView() {
               .osaka-guide [data-testid="wset-open"] span, .osaka-guide [data-testid="listen-open"] span {
                 font-size:11px; }
               .osaka-guide [data-testid="daily-quiz-status"] { padding:1px 4px;font-size:10px; }
-              .osaka-route { max-height:28dvh; gap:3px; border-radius:18px; }
+              .osaka-route { max-height:25dvh; gap:3px; border-radius:18px; }
               .osaka-route button { border-radius:13px;min-height:47px;gap:3px; }
               .osaka-route button > img { width:24px;height:24px; }
             }
@@ -851,8 +853,27 @@ function StageSelectView() {
                 onSelectArea={handlePlanetAreaClick}
                 onHoverArea={() => undefined}
                 pinElsRef={pinElsRef}
+                libraryPinRef={libraryPinRef}
+                onSelectLibrary={openLibrary}
               >
                 <div className="osaka-pins pointer-events-none absolute inset-0 z-10 overflow-hidden">
+                  {/* 図書館の 建物の 札（押すと ライブラリ。キーボードでは 上の「ライブラリ」） */}
+                  <button
+                    ref={libraryPinRef}
+                    type="button"
+                    onClick={openLibrary}
+                    data-testid="planet-library"
+                    aria-hidden="true"
+                    tabIndex={-1}
+                    style={{ opacity: 0, pointerEvents: "none" }}
+                    className="absolute top-0 left-0 flex items-center gap-1 rounded-full border-[3px] border-white bg-[#27517b] px-2.5 pt-1.5 pb-0.5 text-xs font-black whitespace-nowrap text-white shadow-[0_4px_0_#19537240,0_7px_14px_#10385836]"
+                  >
+                    <RubyText text={t("library.entry")} />
+                    <span
+                      aria-hidden
+                      className="absolute -bottom-2 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-[#27517b]"
+                    />
+                  </button>
                   {townAreas.map((area) => {
                     const next = area.spots.some((spot) => spot.isNew && !spot.cleared);
                     const isPicked = pickedArea === area.id;
@@ -3429,13 +3450,13 @@ function StageTicketCard({
           <span className="text-cocoa flex h-13 w-13 shrink-0 flex-col items-center justify-center rounded-full bg-[#eddcba] px-1 pt-1 text-center text-[10px] leading-[1.65] font-extrabold">
             <RubyText text={t("s2.flowLabel")} />
           </span>
-          <div className="flex min-w-0 flex-1 items-center justify-between gap-1 text-xs font-extrabold">
+          <div className="flex min-w-0 flex-1 items-stretch justify-between gap-1 text-xs font-extrabold">
             {stops.map((stop, i) => (
               <span key={stop.key} className="contents">
                 {i > 0 && (
                   <svg
                     viewBox="0 0 12 14"
-                    className="h-3.5 w-2.5 shrink-0 text-[#f0b838]"
+                    className="h-3.5 w-2.5 shrink-0 self-center text-[#f0b838]"
                     aria-hidden
                   >
                     <path d="M2 1.5 L10.5 7 L2 12.5 Z" fill="currentColor" />
@@ -3447,7 +3468,11 @@ function StageTicketCard({
                     alt=""
                     className="h-9 w-9 object-contain"
                   />
-                  <span className="text-ink text-[11px] leading-snug whitespace-nowrap">
+                  {/* 長い ときは 言葉の 間で 折る（となりの 字に 重ならない） */}
+                  <span
+                    className="text-ink text-center text-[11px] leading-[1.7] break-keep"
+                    data-testid="flow-stop"
+                  >
                     <RubyText text={t(stop.key)} />
                   </span>
                 </span>

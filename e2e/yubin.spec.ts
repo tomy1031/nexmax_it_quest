@@ -7,7 +7,7 @@ import { mkdirSync } from "node:fs";
  * 夜 7時20分に 帰る → 郵便受け（1回目は となりの 部屋で 不正解）→ 不在票を 取る → 読む（選ぶ 問題は 1回目に まちがえる）→
  * スマホで 再配達（1回目は 番号の けた不足・ちがう 日・18時〜20時 で ✕ → 直して 申し込む）→
  * 次の 夜、インターホンに 声で 答える → 玄関で「サインで いいですか」（キーが 無い 人の「書いて 伝える」。1回目は 足りない）→
- * サイン（1回目は 点だけで 小さい）→ 封筒を 開ける → 修了証。
+ * サイン（1回目は 点だけで 小さい）→ 封筒を 開ける → 郵便局の 場面に 入る（その 先は e2e/yubin-uketori.spec.ts）。
  * 「日本の なぜ？」2つと ことばの 印も 押す。町の 建物からの 入口は e2e/town3d.spec.ts で 見る。
  */
 
@@ -92,6 +92,28 @@ test("不在票と 再配達の ステージを 最初から 最後まで 通す
 
   while (Date.now() < deadline) {
     const p = await play(page);
+    // 5つ目の 場面（本人限定受取）から 修了証までは e2e/yubin-uketori.spec.ts
+    if (p.sectionId === "s05-honnin") {
+      await page.waitForTimeout(1500);
+      await page.screenshot({ path: `${SHOTS}/yubin-to-s05.png` });
+      expect(panels).toEqual(["redeliver:", "talk:yubin-intercom", "talk:yubin-genkan", "sign:"]);
+      expect(tips).toEqual(["fuzaihyo", "okihai"]);
+      expect(choices).toBe(3);
+      expect(p.todos.map((x) => [x.id, x.done])).toEqual([["yubin", true]]);
+      for (const mark of [
+        "word-spot",
+        "why-box",
+        "why-jikantai",
+        "write",
+        "talk",
+        "rd-ng",
+        "sign-short",
+      ])
+        expect(seen.has(mark), mark).toBe(true);
+      expect(verdicts.filter((v) => v.startsWith("不正解")).length).toBeGreaterThanOrEqual(4);
+      expect(errors).toEqual([]);
+      return;
+    }
     if (p.wordPreview) {
       if (!seen.has(`preview-${p.sectionId}`)) {
         seen.add(`preview-${p.sectionId}`);
@@ -111,33 +133,6 @@ test("不在票と 再配達の ステージを 最初から 最後まで 通す
       const key = `${p.panel.id}:${p.panel.mode ?? ""}`;
       if (panels.at(-1) !== key) panels.push(key);
       await page.waitForTimeout(500);
-      if (p.panel.id === "certificate") {
-        await expect(page.getByTestId("certificate")).toBeVisible();
-        await page.screenshot({ path: `${SHOTS}/yubin-zz-certificate.png` });
-        expect(panels).toEqual([
-          "redeliver:",
-          "talk:yubin-intercom",
-          "talk:yubin-genkan",
-          "sign:",
-          "certificate:",
-        ]);
-        expect(tips).toEqual(["fuzaihyo", "okihai", "honnin"]);
-        expect(choices).toBe(3);
-        expect(p.todos.map((x) => [x.id, x.done])).toEqual([["yubin", true]]);
-        for (const mark of [
-          "word-spot",
-          "why-box",
-          "why-jikantai",
-          "write",
-          "talk",
-          "rd-ng",
-          "sign-short",
-        ])
-          expect(seen.has(mark), mark).toBe(true);
-        expect(verdicts.filter((v) => v.startsWith("不正解")).length).toBeGreaterThanOrEqual(4);
-        expect(errors).toEqual([]);
-        return;
-      }
       if (p.panel.id === "redeliver") {
         // 左に 3D の 不在票、右に スマホ（画面を 暗くしない）
         await expect(page.getByTestId("redeliver")).toBeVisible();

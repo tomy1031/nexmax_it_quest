@@ -147,7 +147,8 @@ test("「聞く 練習」の 一覧: ステージ選択から 入り、終えた
   await setup(page, { ame: { cleared: true } });
   await page.goto("/stages");
   await page.getByTestId("listen-open").click({ timeout: 60_000 });
-  await expect(page.getByTestId("listen-list")).toBeVisible();
+  // はじめて 開く 画面の 読みこみは、CI では 5秒を こえる ことが ある
+  await expect(page.getByTestId("listen-list")).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId("listen-open-shogai-rusuden")).toBeDisabled();
   await expect(page.getByTestId("listen-open-shogai-rusuden")).toContainText(/障/);
   await page.screenshot({ path: `${SHOTS}/kiku-list.png` });

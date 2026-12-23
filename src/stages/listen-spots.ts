@@ -100,6 +100,8 @@ export const LISTEN_SPOTS: Record<string, ListenSpot> = {
   "hanami-sasoi": { base: "hendy", up: 0.35, left: 0.5, board: BOARD },
   "nara-shika": { base: "guide" },
   "kobe-kitano": { base: "guide" },
+  // 本人限定受取（不在票の ステージ）。国際郵便と 同じ 郵便局の 窓口
+  "yubin-honnin": { base: "madoguchi", up: 0.35, left: 0.5, board: BOARD },
   "ems-madoguchi": { base: "madoguchi", up: 0.35, left: 0.5, board: BOARD },
   "taifu-news": {
     base: "taifu-tv",

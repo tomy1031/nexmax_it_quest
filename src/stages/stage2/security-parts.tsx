@@ -231,7 +231,13 @@ function drawPoster(ctx: CanvasRenderingContext2D, w: number, h: number) {
     ctx.textAlign = "center";
     ctx.fillText(it.mark, x + ch * 0.32, y + ch * 0.61);
     ctx.textAlign = "left";
-    drawRuby(ctx, t(it.key), x + ch * 0.66, y + ch * 0.68, { size: ch * 0.2, color: "#1f2328" });
+    // 長い 約束は、札の 中に 入る 大きさに する
+    ctx.font = `800 ${ch * 0.2}px ${FONT_FAMILY}`;
+    const fit = Math.min(1, (cw - ch * 0.74) / ctx.measureText(t(it.key)).width);
+    drawRuby(ctx, t(it.key), x + ch * 0.66, y + ch * 0.68, {
+      size: ch * 0.2 * fit,
+      color: "#1f2328",
+    });
   });
 }
 

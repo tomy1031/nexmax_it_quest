@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import bosai from "@content/stages/bosai.json";
 import stage1 from "@content/stages/stage1.json";
+import yubin from "@content/stages/yubin.json";
 import { stageFile } from "@/content/schema";
 import { clearedStageIds } from "@/lib/class-answers";
 import { buildClassTable, isLocked, type ClassRow } from "@/lib/progress-rules";
-import { withSplitSections } from "@/lib/section-splits";
+import { ADDED_LATER, clearSections, withSplitSections } from "@/lib/section-splits";
 
 const stage = stageFile.parse(stage1);
 const ids = stage.sections.map((s) => s.id);
@@ -82,4 +84,24 @@ describe("入社式の 会場を 3つの 場面に 分けた（docs/design/01_�
       .cells;
     expect([now["s15-shacho"]!.state, now["s15-jiko"]!.state]).toEqual(["doing", "none"]);
   });
+});
+
+describe("最後の 後ろに あとから 足した 場面（地震の そなえ・不在票）", () => {
+  it.each([bosai, yubin].map((x) => [x.id, stageFile.parse(x)] as const))(
+    "%s: 足す 前に 終えた 人は、クリアの まま。前の 場面が 足りない 人は まだ",
+    (id, st) => {
+      const all = st.sections.map((s) => s.id);
+      const before = clearSections(id, all);
+      // 足した 場面は 台本に あり、最後に まとまって いる
+      expect(all).toEqual([...before, ...ADDED_LATER[id]!]);
+      const cleared = (done: string[]) =>
+        clearedStageIds(
+          done.map((x) => ({ ...row(x), stage_id: id })),
+          [{ id, sections: st.sections }],
+        );
+      expect(cleared(before)).toEqual([id]);
+      expect(cleared(all)).toEqual([id]);
+      expect(cleared(before.slice(0, -1))).toEqual([]);
+    },
+  );
 });

@@ -4836,17 +4836,6 @@
       "exampleEn": "The phone call was cut off."
     },
     {
-      "id": "takuhaiboxu",
-      "word": "宅配ボックス",
-      "icon": "📦",
-      "easy": "家の 前に ある、荷物を 入れる 箱。",
-      "en": "parcel locker",
-      "kind": "life",
-      "jlpt": "N3",
-      "example": "荷物は 宅配ボックスに あります。",
-      "exampleEn": "The package is in the parcel locker."
-    },
-    {
       "id": "tanpan",
       "word": "短パン",
       "icon": "🩳",

@@ -12644,6 +12644,70 @@
       },
       "example": "紙を ごみ箱に 入れます。",
       "exampleEn": "I put the paper in the trash can."
+    },
+    {
+      "id": "kagu",
+      "word": "家具",
+      "icon": "🪑",
+      "easy": "たんすや 机や ベッドなど、部屋で 使う 大きい 物です。",
+      "en": "furniture",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "先に 家具を 止めます。",
+        "where": "家で そなえる",
+        "en": "First, we fix the furniture in place."
+      },
+      "example": "新しい 部屋に 家具を 置きます。",
+      "exampleEn": "I put furniture in my new room."
+    },
+    {
+      "id": "honnin-kakunin",
+      "word": "本人確認",
+      "icon": "🪪",
+      "easy": "「わたしが その 人です」と、カードなどで 見せる ことです。",
+      "en": "identity check",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "だから、本人確認の 物を 見せます。",
+        "where": "郵便局の 窓口",
+        "en": "So you show something that proves who you are."
+      },
+      "example": "本人確認の ため、在留カードを 見せました。",
+      "exampleEn": "I showed my residence card to prove who I am."
+    },
+    {
+      "id": "okihai",
+      "word": "置き配",
+      "icon": "📦",
+      "easy": "家に いない とき、荷物を 決めた 所に 置いて もらう ことです。",
+      "en": "drop-off delivery (left at a chosen place)",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "では、「置き配」を たのみましょう。",
+        "where": "マンションの 前",
+        "en": "Then let's ask for drop-off delivery."
+      },
+      "example": "昼は いないので、置き配を たのみました。",
+      "exampleEn": "I'm not home during the day, so I asked for drop-off delivery."
+    },
+    {
+      "id": "takuhai-box",
+      "word": "宅配ボックス",
+      "icon": "🗄️",
+      "easy": "いない とき、荷物を 入れて もらう、かぎの かかる 箱です。",
+      "en": "parcel locker",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "この 番号で、宅配ボックスを 開けます。",
+        "where": "マンションの 前",
+        "en": "You open the parcel locker with these numbers."
+      },
+      "example": "荷物は 宅配ボックスに あります。",
+      "exampleEn": "The package is in the parcel locker."
     }
   ]
 }

@@ -67,6 +67,7 @@ async function open(page: Page, query: string, save?: object) {
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
     if (marineSave) localStorage.setItem("nexmax-it-quest:marine", JSON.stringify(marineSave));
   }, save ?? null);
+  // CI の 機械では、事務所の 3D が 動いて いる 間の 写真 1枚に 20秒 近く かかる（2026-12-23 に 2回 20秒を こえた）
   page.setDefaultTimeout(60_000);
   await page.goto(`/stage/mitsumori?${query}`);
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
