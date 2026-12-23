@@ -1685,6 +1685,648 @@
           "near": "送る 前に、みんなに 何を して ほしいか 書きましょう。"
         }
       }
+    },
+    {
+      "id": "taifu-zaitaku",
+      "tell": {
+        "title": "先輩に 聞く",
+        "to": "hendy",
+        "situation": "あした、電車が 止まる かもしれません。",
+        "context": "It is Monday at the office. A typhoon will reach Osaka tomorrow (Tuesday) morning and the train company says trains may stop. The new employee tells their senior Hendy about it and asks whether they may work from home tomorrow.",
+        "fields": [
+          {
+            "id": "yobikake",
+            "label": "① 声を かける",
+            "frame": "〇〇さん、今 いいですか。",
+            "polite": false,
+            "need": [
+              {
+                "anyOf": ["ヘンディ"],
+                "fix": "はじめに「ヘンディさん、」と 呼びましょう。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["今", "いま", "いいですか", "よろしいですか", "お疲れ", "おつかれ"],
+                "fix": "「今 いいですか。」も あると ていねいです。"
+              }
+            ],
+            "check": "Does it call Hendy by name and politely start the talk?"
+          },
+          {
+            "id": "nani",
+            "label": "② 何が あるか",
+            "frame": "あした、〜かもしれません。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "電車",
+                  "でんしゃ",
+                  "台風",
+                  "たいふう",
+                  "運休",
+                  "うんきゅう",
+                  "JR",
+                  "地下鉄"
+                ],
+                "fix": "何の 話か（電車・台風）を 言いましょう。"
+              },
+              {
+                "anyOf": [
+                  "止ま",
+                  "とま",
+                  "動か",
+                  "うごか",
+                  "来ます",
+                  "きます",
+                  "来る",
+                  "くる",
+                  "近づ",
+                  "ちかづ",
+                  "運休",
+                  "かもしれ",
+                  "かも しれ"
+                ],
+                "fix": "電車が どう なるか（止まる かもしれません）を 言いましょう。"
+              }
+            ],
+            "check": "Does it say that the trains may stop tomorrow because of the typhoon?"
+          },
+          {
+            "id": "kiku",
+            "label": "③ 聞きたい こと",
+            "frame": "家で 〜ても いいですか。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "家",
+                  "いえ",
+                  "うち",
+                  "自宅",
+                  "じたく",
+                  "在宅",
+                  "ざいたく",
+                  "リモート",
+                  "テレワーク"
+                ],
+                "fix": "どこで 仕事を したいか（家）を 言いましょう。"
+              },
+              {
+                "anyOf": [
+                  "いいですか",
+                  "いいでしょうか",
+                  "よろしいですか",
+                  "できますか",
+                  "大丈夫ですか",
+                  "だいじょうぶですか",
+                  "どうしますか",
+                  "どうすれば",
+                  "どうしたら",
+                  "お願い",
+                  "おねがい"
+                ],
+                "fix": "「〜ても いいですか。」と 聞きましょう。"
+              }
+            ],
+            "check": "Does it politely ask whether they may work from home tomorrow?"
+          }
+        ],
+        "model": [
+          "ヘンディさん、今 いいですか。",
+          "あした、電車が 止まる かもしれません。",
+          "家で 仕事を しても いいですか。"
+        ],
+        "skip": true,
+        "reply": [
+          "早く 聞いて くれて、ありがとう！",
+          "はい。あしたは 家で 仕事を しましょう。",
+          "朝、チャットで みんなに 知らせて ください。"
+        ],
+        "ladder": {
+          "words": ["tomaru"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "上の 文を 見ましょう。あした、何が ありますか。"
+          },
+          "near": "「電車が 止まる かもしれません。家で 仕事を しても いいですか。」"
+        }
+      },
+      "post": {
+        "title": "チームに 知らせる",
+        "channel": "general",
+        "time": "06:45",
+        "context": "It is Tuesday morning. A strong typhoon is in Osaka and all trains stop from 7:00. The new employee got permission from Hendy yesterday to work from home, and now writes a short message to the whole team in the chat channel: they will work from home today, and why.",
+        "fields": [
+          {
+            "id": "aisatsu",
+            "label": "① あいさつ",
+            "frame": "おはよう ございます。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["おはよう"],
+                "fix": "朝の あいさつ（おはよう ございます）を 書きましょう。"
+              }
+            ],
+            "check": "Does it start with a morning greeting?"
+          },
+          {
+            "id": "suru",
+            "label": "② 今日の こと",
+            "frame": "今日は 〜で 仕事を します。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "家",
+                  "いえ",
+                  "うち",
+                  "自宅",
+                  "じたく",
+                  "在宅",
+                  "ざいたく",
+                  "リモート",
+                  "テレワーク"
+                ],
+                "fix": "どこで 仕事を するか（家）を 書きましょう。"
+              },
+              {
+                "anyOf": ["仕事", "しごと", "働", "はたら", "勤務", "作業"],
+                "fix": "「仕事を します」と 書きましょう。"
+              }
+            ],
+            "check": "Does it say that they will work from home today?"
+          },
+          {
+            "id": "riyu",
+            "label": "③ 理由",
+            "frame": "理由は 〜からです。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "電車",
+                  "でんしゃ",
+                  "台風",
+                  "たいふう",
+                  "運休",
+                  "うんきゅう",
+                  "JR",
+                  "地下鉄"
+                ],
+                "fix": "なぜか（台風・電車）を 書きましょう。"
+              },
+              {
+                "anyOf": ["から", "ので", "ため", "理由", "りゆう", "止ま", "とま"],
+                "fix": "「〜からです。」で 理由を 書きましょう。"
+              }
+            ],
+            "check": "Does it give the reason (typhoon, or trains are stopped)?"
+          }
+        ],
+        "model": [
+          "おはよう ございます。",
+          "今日は 家で 仕事を します。",
+          "理由は、台風で 電車が 止まるからです。"
+        ],
+        "replies": [
+          {
+            "who": "hendy",
+            "time": "06:47",
+            "text": "分かりました。気を つけて！"
+          },
+          {
+            "who": "risa",
+            "time": "06:49",
+            "text": "わたしも 今日は 家で 仕事を します。"
+          },
+          {
+            "who": "matsui",
+            "time": "06:52",
+            "text": "早い 連絡、ありがとう。外に 出ないでね。"
+          }
+        ],
+        "reactions": [
+          {
+            "emoji": "👍",
+            "who": ["hendy", "okuda"]
+          },
+          {
+            "emoji": "🙏",
+            "who": ["matsui"]
+          }
+        ],
+        "ladder": {
+          "words": ["taifu"],
+          "look": {
+            "target": "renraku-post-fields",
+            "text": "下の 3つの 型を 見ましょう。"
+          },
+          "near": "「今日は 家で 仕事を します。」と、その 理由を 書きましょう。"
+        }
+      }
+    }
+  ],
+  "tells": [
+    {
+      "id": "heya-joken",
+      "persona": "You are a friendly clerk at a small real estate office in Osaka.",
+      "tell": {
+        "title": "不動産屋の 人に 言う",
+        "to": "fudosan",
+        "situation": "どんな 部屋が いいですか。自分の 条件を 伝えましょう。",
+        "skip": true,
+        "context": "A foreign student who will start working in Osaka visits a real estate office to rent a room. The clerk asked what kind of room they want. The student states their own conditions: a location (near a station, the company, etc.), the maximum monthly rent, and one more wish of their own. Any reasonable conditions are fine.",
+        "fields": [
+          {
+            "id": "basho",
+            "label": "① 場所",
+            "frame": "〜に 近い 部屋が いいです。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "駅",
+                  "えき",
+                  "会社",
+                  "学校",
+                  "スーパー",
+                  "コンビニ",
+                  "天王寺",
+                  "本町",
+                  "大阪",
+                  "町",
+                  "公園",
+                  "病院",
+                  "近い",
+                  "近く"
+                ],
+                "fix": "どこに 近い 部屋が いいか、言いましょう（駅など）。"
+              }
+            ],
+            "check": "Does it say where they want the room to be, for example near a station?"
+          },
+          {
+            "id": "yachin",
+            "label": "② 家賃",
+            "frame": "家賃は 〜円までです。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["万", "円", "えん"],
+                "fix": "家賃は いくらまでか、金額を 言いましょう。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["まで", "以内", "以下", "ぐらい", "くらい"],
+                "fix": "「〜円まで」と 言うと、よく 分かります。"
+              }
+            ],
+            "check": "Does it state the maximum monthly rent as an amount?"
+          },
+          {
+            "id": "hoshii",
+            "label": "③ もう 1つ",
+            "frame": "〜 部屋が いいです。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "部屋",
+                  "へや",
+                  "窓",
+                  "まど",
+                  "台所",
+                  "キッチン",
+                  "おふろ",
+                  "風呂",
+                  "トイレ",
+                  "エアコン",
+                  "明るい",
+                  "静か",
+                  "広い",
+                  "新しい",
+                  "きれい",
+                  "安い",
+                  "ベランダ",
+                  "エレベーター"
+                ],
+                "fix": "どんな 部屋が いいか、もう 1つ 言いましょう。"
+              }
+            ],
+            "check": "Does it say one more wish about the room (quiet, bright, new, large, and so on)?"
+          }
+        ],
+        "model": [
+          "駅に 近い 部屋が いいです。",
+          "家賃は 6万円までです。",
+          "明るい 部屋が いいです。"
+        ],
+        "reply": ["駅に 近くて、その 家賃ですね。", "3つ、いい 部屋が あります。"],
+        "ladder": {
+          "words": ["joken", "yachin"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "「条件」は、ほしい 部屋の ことです。型も 見ましょう。"
+          },
+          "near": "どこに 近いか、いくらまでか、どんな 部屋かを 言います。"
+        }
+      }
+    },
+    {
+      "id": "kenshin-asagohan",
+      "persona": "You are a kind receptionist at a health check center in Japan.",
+      "tell": {
+        "title": "受付の 人に 言う",
+        "to": "reception",
+        "situation": "れんしゅうです。朝ごはんを 食べて しまいました。受付で 自分から 言いましょう。",
+        "skip": true,
+        "context": "Practice at a company health check. The person must not eat breakfast before the blood test, but they ate this morning. They tell the receptionist honestly: an apology or opening, that they ate breakfast, when and what they ate, and ask what they should do. The time and food can be anything.",
+        "fields": [
+          {
+            "id": "yobikake",
+            "label": "① はじめ",
+            "frame": "すみません。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "すみません",
+                  "すいません",
+                  "すみませ",
+                  "あの",
+                  "申し訳",
+                  "もうしわけ",
+                  "ごめん"
+                ],
+                "fix": "はじめに「すみません」と 言いましょう。"
+              }
+            ],
+            "check": "Does it open politely, for example with sumimasen?"
+          },
+          {
+            "id": "shita",
+            "label": "② した こと",
+            "frame": "〜を 食べて しまいました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["食べ", "たべ", "飲ん", "飲み", "のん"],
+                "fix": "何を して しまったか、言いましょう。"
+              }
+            ],
+            "check": "Does it say that they ate (or drank) this morning?"
+          },
+          {
+            "id": "itsu",
+            "label": "③ いつ・何を",
+            "frame": "〜時に 〜を 食べました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["時", "じ", "分", "前", "まえ"],
+                "fix": "何時に 食べたか、言いましょう。"
+              }
+            ],
+            "check": "Does it say what time (and ideally what) they ate?"
+          },
+          {
+            "id": "dou",
+            "label": "④ 聞く",
+            "frame": "どう したら いいですか。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "どう",
+                  "いいですか",
+                  "だいじょうぶ",
+                  "大丈夫",
+                  "できますか",
+                  "受けられ",
+                  "うけられ"
+                ],
+                "fix": "「どう したら いいですか」と 聞きましょう。"
+              }
+            ],
+            "check": "Does it ask what they should do, or whether they can still take the check?"
+          }
+        ],
+        "model": [
+          "すみません。",
+          "朝ごはんを 食べて しまいました。",
+          "7時に パンを 食べました。",
+          "どう したら いいですか。"
+        ],
+        "reply": ["言って くれて、ありがとう ございます。", "先生に 聞いて みますね。"],
+        "ladder": {
+          "words": ["uketsuke"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "何を して しまったかを、もう一度 読みましょう。"
+          },
+          "near": "した ことを 言って、さいごに どう するか 聞きます。"
+        }
+      }
+    },
+    {
+      "id": "sonae-ie",
+      "persona": "You are Nexmax, a friendly guide who helps a student prepare their own room for an earthquake.",
+      "tell": {
+        "title": "自分の そなえを 話す",
+        "to": "nexmax",
+        "situation": "あなたの 本当の 部屋で、何を そなえますか。今日から できる ことを 言いましょう。",
+        "skip": true,
+        "context": "The student talks about their own real room. They say one thing they will prepare for an earthquake (water, food, a flashlight, slippers, fixing furniture, a phone battery, or anything reasonable), where they put it or how they do it, and when they do it. Any real, personal answer is fine. Do not require specific items.",
+        "fields": [
+          {
+            "id": "nani",
+            "label": "① 何を",
+            "frame": "〜を そなえます。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["を", "水", "食べ物", "家具", "電気", "スリッパ", "バッテリー", "マット"],
+                "fix": "何を そなえるか、言いましょう。"
+              }
+            ],
+            "check": "Does it say what they will prepare, buy, fix or check for an earthquake?"
+          },
+          {
+            "id": "doko",
+            "label": "② どこに・どう",
+            "frame": "〜に 置きます。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["に", "で", "置", "止め", "入れ", "買", "持"],
+                "fix": "どこに 置くか、どう するか、言いましょう。"
+              }
+            ],
+            "check": "Does it say where they will put it, or how they will do it?"
+          },
+          {
+            "id": "itsu",
+            "label": "③ いつ",
+            "frame": "〜 します。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "今日",
+                  "きょう",
+                  "明日",
+                  "あした",
+                  "あす",
+                  "今",
+                  "週",
+                  "曜",
+                  "月",
+                  "日",
+                  "夜",
+                  "朝",
+                  "昼",
+                  "帰",
+                  "給料",
+                  "時",
+                  "前",
+                  "あと",
+                  "後",
+                  "すぐ"
+                ],
+                "fix": "いつ するか、言いましょう。例: 今週の 土曜日"
+              }
+            ],
+            "check": "Does it say when they will do it?"
+          }
+        ],
+        "model": [
+          "水を 5本 そなえます。",
+          "ベッドの 下に 置きます。",
+          "今週の 土曜日に 買います。"
+        ],
+        "reply": [
+          "いいですね。あなたの 部屋が 強く なります。",
+          "その 日に、もう 一度 思い出しましょう。"
+        ],
+        "ladder": {
+          "words": ["kagu", "kaichu-dento"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "自分の 部屋を 思い出しましょう。何が 倒れますか。何が ありませんか。"
+          },
+          "near": "何を・どこに・いつ、の 順に 言います。"
+        }
+      }
+    },
+    {
+      "id": "yubin-okihai",
+      "persona": "You are a friendly parcel delivery driver in Osaka who reads a customer's note.",
+      "tell": {
+        "title": "配達の 人への メモ",
+        "to": "haitatsu",
+        "situation": "明日の 昼に 本が 届きます。配達の 人に、置き配を お願いしましょう。",
+        "skip": true,
+        "context": "The student will not be home at noon tomorrow because of work. They leave a note for the delivery driver: why they cannot receive the parcel, where to leave it (the parcel locker), and what to do if the locker is full. For the last one, any reasonable idea is fine (bring it back another time, leave a slip, call me, put it in front of my door on the 2nd floor, and so on).",
+        "fields": [
+          {
+            "id": "riyu",
+            "label": "① どうして",
+            "frame": "昼は 〜",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "仕事",
+                  "しごと",
+                  "会社",
+                  "かいしゃ",
+                  "いません",
+                  "いない",
+                  "居ません",
+                  "留守",
+                  "るす",
+                  "出かけ",
+                  "でかけ",
+                  "はたら",
+                  "働"
+                ],
+                "fix": "昼、どうして 受け取れないか、書きましょう。"
+              }
+            ],
+            "check": "Does it say they will not be home (for example because of work)?"
+          },
+          {
+            "id": "doko",
+            "label": "② お願い",
+            "frame": "〜に 入れて ください。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["ボックス", "ぼっくす", "箱", "はこ"],
+                "fix": "どこに 入れて もらうか、書きましょう。"
+              },
+              {
+                "anyOf": [
+                  "ください",
+                  "下さい",
+                  "お願い",
+                  "おねがい",
+                  "もらえ",
+                  "いただけ",
+                  "くれませんか"
+                ],
+                "fix": "「〜て ください」で お願いしましょう。"
+              }
+            ],
+            "check": "Does it politely ask the driver to put the parcel in the parcel locker?"
+          },
+          {
+            "id": "ippai",
+            "label": "③ ボックスが いっぱいの とき",
+            "frame": "いっぱいの ときは、〜",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "ください",
+                  "下さい",
+                  "お願い",
+                  "おねがい",
+                  "もらえ",
+                  "いただけ",
+                  "くれませんか",
+                  "たのみます",
+                  "頼みます",
+                  "します",
+                  "いいです",
+                  "大丈夫",
+                  "だいじょうぶ"
+                ],
+                "fix": "いっぱいの とき、どう して ほしいか、書きましょう。例: また 来て ください"
+              }
+            ],
+            "check": "Does it say what the driver should do, or what the student will do, if the locker is full?"
+          }
+        ],
+        "model": [
+          "昼は 仕事で 家に いません。",
+          "宅配ボックスに 入れて ください。",
+          "いっぱいの ときは、また 来て ください。"
+        ],
+        "reply": ["メモを 読みました。わかりました。", "宅配ボックスに 入れて おきますね。"],
+        "ladder": {
+          "words": ["okihai", "takuhai-box"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "昼は どこに いますか。荷物は どこに 入れて もらいますか。"
+          },
+          "near": "「どうして・どこに・いっぱいの ときは」の 順に 書きます。"
+        }
+      }
     }
   ]
 }

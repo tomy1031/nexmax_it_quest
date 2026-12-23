@@ -40,7 +40,9 @@ import byoin from "@content/stages/byoin.json";
 import yakusho from "@content/stages/yakusho.json";
 import ginko from "@content/stages/ginko.json";
 import gomi from "@content/stages/gomi.json";
+import kobe from "@content/stages/kobe.json";
 import kyoto from "@content/stages/kyoto.json";
+import nara from "@content/stages/nara.json";
 import skillsheet from "@content/stages/skillsheet.json";
 import hajimete from "@content/stages/hajimete.json";
 import shiyosho from "@content/stages/shiyosho.json";
@@ -48,8 +50,15 @@ import shokudo from "@content/stages/shokudo.json";
 import card from "@content/stages/card.json";
 import kisha from "@content/stages/kisha.json";
 import bosai from "@content/stages/bosai.json";
+import taifu from "@content/stages/taifu.json";
+import shucho from "@content/stages/shucho.json";
+import nenmatsu from "@content/stages/nenmatsu.json";
 import yubin from "@content/stages/yubin.json";
+import ems from "@content/stages/ems.json";
 import kyuryo from "@content/stages/kyuryo.json";
+import keihi from "@content/stages/keihi.json";
+import kenshin from "@content/stages/kenshin.json";
+import heya from "@content/stages/heya.json";
 import kintai from "@content/stages/kintai.json";
 import horenso from "@content/stages/horenso.json";
 import yukyu from "@content/stages/yukyu.json";
@@ -89,6 +98,7 @@ import { StageAvatarOverlay } from "@/three/StageAvatarOverlay";
 import { SceneList } from "@/app/SceneList";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
 import { WordQuiz, type QuizMode } from "@/ui/hud/WordQuiz";
+import { ListenShortcut } from "@/ui/ListenShortcut";
 import { WordSetShortcut } from "@/ui/WordSetShortcut";
 import { CertShelf } from "@/ui/hud/Menu";
 import { WHYS } from "@/lib/whys";
@@ -120,7 +130,10 @@ const AREA_BG_IMG: Record<AreaTheme, string> = {
   marine: "img/ui/bg-area-work.webp",
   town1: "img/ui/bg-area-life.webp",
   town2: "img/ui/bg-area-kurashi.webp",
-  town3: "img/ui/bg-area-town3.webp",
+  // 町の 生活3（奈良・神戸・給料明細…。春）は、専用の 絵が できるまで 町の 生活1と 同じ 絵
+  town3: "img/ui/bg-area-life.webp",
+  // 秋の 町の 絵（台風・年末調整など、秋から 冬の ステージ）
+  town4: "img/ui/bg-area-town3.webp",
 };
 
 /** 各ステージのアイコン画像（public/img/ui/flow/*.webp）。 */
@@ -148,11 +161,18 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   supermarket: "tag",
   kusuri: "medicine",
   byoin: "ear",
+  heya: "tag",
+  keihi: "yen",
+  kenshin: "medicine",
   yakusho: "idcard",
   ginko: "yen",
   gomi: "clock",
   yubin: "receipt",
+  ems: "mail",
   bosai: "smartphone",
+  taifu: "ooame",
+  shucho: "kaban",
+  nenmatsu: "zeikin",
   security: "pin",
   security2: "chat",
   irai: "menu",
@@ -163,6 +183,8 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   toritsugi: "transfer",
   kyuryo: "yen",
   kyoto: "ticket",
+  nara: "ticket",
+  kobe: "ticket",
   skillsheet: "handshake",
   "ido-shiru": "ticket",
   hajimete: "idcard",
@@ -420,12 +442,21 @@ function StageSelectView() {
   const superOpen = isOpen("supermarket");
   const kusuriOpen = isOpen("kusuri");
   const byoinOpen = isOpen("byoin");
+  const heyaOpen = isOpen("heya");
+  const keihiOpen = isOpen("keihi");
+  const kenshinOpen = isOpen("kenshin");
   const yakushoOpen = isOpen("yakusho");
   const ginkoOpen = isOpen("ginko");
   const gomiOpen = isOpen("gomi");
   const kyotoOpen = isOpen("kyoto");
+  const naraOpen = isOpen("nara");
+  const kobeOpen = isOpen("kobe");
   const bosaiOpen = isOpen("bosai");
+  const taifuOpen = isOpen("taifu");
+  const shuchoOpen = isOpen("shucho");
+  const nenmatsuOpen = isOpen("nenmatsu");
   const yubinOpen = isOpen("yubin");
+  const emsOpen = isOpen("ems");
   const kyuryoOpen = isOpen("kyuryo");
   const ameOpen = isOpen("ame");
   const homeOpen = isOpen("kaerimichi");
@@ -459,6 +490,7 @@ function StageSelectView() {
   const [focusedArea, setFocusedArea] = useState<AreaTheme | null>(null);
   const [enteringArea, setEnteringArea] = useState<AreaTheme | null>(null);
   const pinElsRef = useRef<Partial<Record<AreaTheme, HTMLButtonElement | null>>>({});
+  const libraryPinRef = useRef<HTMLButtonElement | null>(null);
   const zoomTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -644,16 +676,17 @@ function StageSelectView() {
   const go = (section?: string) =>
     navigate(section ? `/stage/stage1?from=${section}` : "/stage/stage1");
 
+  const openLibrary = () => {
+    playSfx("click");
+    navigate("/library?from=/stages");
+  };
   /** 右上共通のトップメニュー（ライブラリ・修了証のたな・アバターづくり・タイトルへ） */
   const topMenuButtons = (
     <div className="flex flex-wrap items-center gap-2">
       <button
         type="button"
         className="rounded-full border-2 border-white/90 bg-white/95 px-3.5 py-2 text-sm font-bold text-sky-950 shadow-md transition hover:-translate-y-0.5 hover:bg-amber-50 active:translate-y-0"
-        onClick={() => {
-          playSfx("click");
-          navigate("/library?from=/stages");
-        }}
+        onClick={openLibrary}
         data-testid="select-library"
       >
         <GameIcon name="library" className="h-5 w-5 translate-y-[1px]" />
@@ -710,6 +743,7 @@ function StageSelectView() {
       {/* ═══ STEP 1: エリア選択（ぐるぐる回せる 3D「バーチャル空間 Osaka」球体マップ） ═══ */}
       {view === "planet" && (
         <>
+          {/* 13 エリアが 720px の 高さに 入る ように、数字（0/4）と 同じ ことを 言う 棒（route-bar）は 出さない */}
           <style>{`
             .osaka-route { border: 1px solid #ffffffcc; border-radius: 26px; padding: 8px;
               background: #f6fcffeb; box-shadow: 0 8px 30px #12364c30, inset 0 0 0 3px #ffffff85; }
@@ -721,11 +755,12 @@ function StageSelectView() {
             .osaka-route button:focus-visible { outline:3px solid #184985; outline-offset:1px; }
             @media (min-width: 1120px) and (min-height: 650px) {
               .osaka-globe { right: 318px; }
-              .osaka-route { position:absolute; right:20px; top:76px; bottom:16px;
-                width:300px; grid-template-columns:1fr; grid-auto-rows:minmax(46px,1fr); overflow-y:auto;
-                padding:12px; gap:4px; }
-              .osaka-route button { padding: 2px 10px; gap: 12px; }
-              .osaka-route button > img { width: min(6.4vh,52px); height: min(6.4vh,52px); }
+              .osaka-route { position:absolute; right:20px; top:74px; bottom:10px;
+                width:300px; grid-template-columns:1fr; grid-auto-rows:minmax(44px,1fr); overflow-y:auto;
+                padding:8px 12px; gap:2px; }
+              .osaka-route button { padding: 1px 10px; gap: 12px; }
+              .osaka-route .route-bar { display:none; }
+              .osaka-route button > img { width: min(5.8vh,52px); height: min(5.8vh,52px); }
               .osaka-route .route-title { font-size: 14px; }
               .osaka-route .route-description { font-size: 12px; }
               .osaka-guide { padding-right: 318px; }
@@ -784,7 +819,7 @@ function StageSelectView() {
               .osaka-guide [data-testid="select-whys"] { padding:3px 5px; gap:3px; }
               .osaka-guide [data-testid="select-whys"] span { font-size:10px; }
               .osaka-guide [data-testid="daily-quiz-status"] { padding:1px 4px;font-size:10px; }
-              .osaka-route { max-height:28dvh; gap:3px; border-radius:18px; }
+              .osaka-route { max-height:25dvh; gap:3px; border-radius:18px; }
               .osaka-route button { border-radius:13px;min-height:47px;gap:3px; }
               .osaka-route button > img { width:24px;height:24px; }
             }
@@ -810,8 +845,27 @@ function StageSelectView() {
                 onSelectArea={handlePlanetAreaClick}
                 onHoverArea={() => undefined}
                 pinElsRef={pinElsRef}
+                libraryPinRef={libraryPinRef}
+                onSelectLibrary={openLibrary}
               >
                 <div className="osaka-pins pointer-events-none absolute inset-0 z-10 overflow-hidden">
+                  {/* 図書館の 建物の 札（押すと ライブラリ。キーボードでは 上の「ライブラリ」） */}
+                  <button
+                    ref={libraryPinRef}
+                    type="button"
+                    onClick={openLibrary}
+                    data-testid="planet-library"
+                    aria-hidden="true"
+                    tabIndex={-1}
+                    style={{ opacity: 0, pointerEvents: "none" }}
+                    className="absolute top-0 left-0 flex items-center gap-1 rounded-full border-[3px] border-white bg-[#27517b] px-2.5 pt-1.5 pb-0.5 text-xs font-black whitespace-nowrap text-white shadow-[0_4px_0_#19537240,0_7px_14px_#10385836]"
+                  >
+                    <RubyText text={t("library.entry")} />
+                    <span
+                      aria-hidden
+                      className="absolute -bottom-2 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-[#27517b]"
+                    />
+                  </button>
                   {townAreas.map((area) => {
                     const next = area.spots.some((spot) => spot.isNew && !spot.cleared);
                     const isPicked = pickedArea === area.id;
@@ -1004,6 +1058,7 @@ function StageSelectView() {
                     }}
                   />
                   <WordSetShortcut wide />
+                  <ListenShortcut wide />
                   {weeklyShow && (
                     <button
                       type="button"
@@ -1094,7 +1149,7 @@ function StageSelectView() {
                         >
                           <RubyText text={t(area.subKey)} />
                         </span>
-                        <span aria-hidden className="mt-1 flex h-1 gap-0.5">
+                        <span aria-hidden className="route-bar mt-1 flex h-1 gap-0.5">
                           {area.spots.map((spot, index) => (
                             <span
                               key={index}
@@ -1509,6 +1564,7 @@ function StageSelectView() {
                   />
 
                   <WordSetShortcut />
+                  <ListenShortcut />
 
                   {weeklyShow && (
                     <button
@@ -2543,7 +2599,159 @@ function StageSelectView() {
                     />
                   )}
 
+                  {/* 3週目の 週末: 奈良の 鹿と 大仏（docs/design/13_週ごとの並び.md §15） */}
+                  {tab === "nara" && (
+                    <StageTicketCard
+                      stageNo="nara"
+                      badgeKey="select.nara"
+                      stageId="nara"
+                      stage={nara}
+                      stops={NARA_STOPS}
+                      mascot="hello.webp"
+                      headerBg="bg-[linear-gradient(135deg,#e3f2d4_0%,#fdf8e6_55%,#e4f4ff_100%)]"
+                      badgeBg="bg-[#6d5230]"
+                      unlocked={naraOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/nara?from=${section}` : "/stage/nara")
+                      }
+                    />
+                  )}
+
+                  {/* 部屋を 借りる（docs/design/25_生活のステージ2.md） */}
+                  {tab === "heya" && (
+                    <StageTicketCard
+                      stageNo="heya"
+                      badgeKey="select.heya"
+                      stageId="heya"
+                      stage={heya}
+                      stops={HEYA_STOPS}
+                      mascot="hello.webp"
+                      headerBg="bg-[linear-gradient(135deg,#d3e8f2_0%,#fbf5e8_55%,#fdeedd_100%)]"
+                      badgeBg="bg-[#2f6e8f]"
+                      unlocked={heyaOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/heya?from=${section}` : "/stage/heya")
+                      }
+                    />
+                  )}
+
+                  {/* 5月の 週末: 港の 町 神戸（docs/design/13_週ごとの並び.md §16） */}
+                  {tab === "kobe" && (
+                    <StageTicketCard
+                      stageNo="kobe"
+                      badgeKey="select.kobe"
+                      stageId="kobe"
+                      stage={kobe}
+                      stops={KOBE_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#dcecfb_0%,#fff6ec_55%,#fbe3dc_100%)]"
+                      badgeBg="bg-[#2f5f9e]"
+                      unlocked={kobeOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/kobe?from=${section}` : "/stage/kobe")
+                      }
+                    />
+                  )}
+
+                  {/* 経費の 精算（docs/design/25_生活のステージ2.md） */}
+                  {tab === "keihi" && (
+                    <StageTicketCard
+                      stageNo="keihi"
+                      badgeKey="select.keihi"
+                      stageId="keihi"
+                      stage={keihi}
+                      stops={KEIHI_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#f6dfcc_0%,#fbf5e8_55%,#e7f1f4_100%)]"
+                      badgeBg="bg-[#8a4b2f]"
+                      unlocked={keihiOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/keihi?from=${section}` : "/stage/keihi")
+                      }
+                    />
+                  )}
+
+                  {/* 健康診断（docs/design/25_生活のステージ2.md） */}
+                  {tab === "kenshin" && (
+                    <StageTicketCard
+                      stageNo="kenshin"
+                      badgeKey="select.kenshin"
+                      stageId="kenshin"
+                      stage={kenshin}
+                      stops={KENSHIN_STOPS}
+                      mascot="hello.webp"
+                      headerBg="bg-[linear-gradient(135deg,#d3efe9_0%,#fbf8ec_55%,#fde9ec_100%)]"
+                      badgeBg="bg-[#1f7a72]"
+                      unlocked={kenshinOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/kenshin?from=${section}` : "/stage/kenshin")
+                      }
+                    />
+                  )}
+
                   {/* 地震と 台風の そなえ（docs/design/08_ランチと飲み会.md §5-6） */}
+                  {/* 台風が 来る（docs/design/25_生活のステージ2.md §4） */}
+                  {/* 東京へ 出張（docs/design/25_生活のステージ2.md §4） */}
+                  {/* 年末調整（docs/design/25_生活のステージ2.md §4） */}
+                  {tab === "nenmatsu" && (
+                    <StageTicketCard
+                      stageNo="nenmatsu"
+                      badgeKey="select.nenmatsu"
+                      stageId="nenmatsu"
+                      stage={nenmatsu}
+                      stops={NENMATSU_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#ece3f7_0%,#faf8fd_55%,#e0ecdf_100%)]"
+                      badgeBg="bg-[#5b3f86]"
+                      unlocked={nenmatsuOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/nenmatsu?from=${section}` : "/stage/nenmatsu")
+                      }
+                    />
+                  )}
+
+                  {tab === "shucho" && (
+                    <StageTicketCard
+                      stageNo="shucho"
+                      badgeKey="select.shucho"
+                      stageId="shucho"
+                      stage={shucho}
+                      stops={SHUCHO_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#dbe5f5_0%,#f7f9fc_55%,#cfe3f1_100%)]"
+                      badgeBg="bg-[#1d3a6b]"
+                      unlocked={shuchoOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/shucho?from=${section}` : "/stage/shucho")
+                      }
+                    />
+                  )}
+
+                  {tab === "taifu" && (
+                    <StageTicketCard
+                      stageNo="taifu"
+                      badgeKey="select.taifu"
+                      stageId="taifu"
+                      stage={taifu}
+                      stops={TAIFU_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#dbe6f2_0%,#f3f6fa_55%,#cfdcea_100%)]"
+                      badgeBg="bg-[#39506e]"
+                      unlocked={taifuOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/taifu?from=${section}` : "/stage/taifu")
+                      }
+                    />
+                  )}
+
                   {tab === "bosai" && (
                     <StageTicketCard
                       stageNo="bosai"
@@ -2578,6 +2786,25 @@ function StageSelectView() {
                       onHover={setHoverStart}
                       go={(section) =>
                         navigate(section ? `/stage/security2?from=${section}` : "/stage/security2")
+                      }
+                    />
+                  )}
+
+                  {/* 国際郵便を 送る（docs/design/25_生活のステージ2.md §4） */}
+                  {tab === "ems" && (
+                    <StageTicketCard
+                      stageNo="ems"
+                      badgeKey="select.ems"
+                      stageId="ems"
+                      stage={ems}
+                      stops={EMS_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#fde3df_0%,#fbf6ee_55%,#dde8f7_100%)]"
+                      badgeBg="bg-[#a3352c]"
+                      unlocked={emsOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/ems?from=${section}` : "/stage/ems")
                       }
                     />
                   )}
@@ -2792,6 +3019,18 @@ const KYURYO_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "yen", key: "kyuryo.stop3" },
 ];
 
+const NARA_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "station", key: "nara.stop1" },
+  { img: "bow", key: "nara.stop2" },
+  { img: "speak", key: "nara.stop3" },
+];
+
+const KOBE_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "station", key: "kobe.stop1" },
+  { img: "bow", key: "kobe.stop2" },
+  { img: "speak", key: "kobe.stop3" },
+];
+
 const KYOTO_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "station", key: "kyoto.stop1" },
   { img: "bow", key: "kyoto.stop2" },
@@ -2979,6 +3218,21 @@ const AME_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "smartphone", key: "ame.stop3" },
 ];
 
+const HEYA_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "speak", key: "heya.stop1" },
+  { img: "magnifier", key: "heya.stop2" },
+  { img: "yen", key: "heya.stop3" },
+];
+const KEIHI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "listen", key: "keihi.stop1" },
+  { img: "magnifier", key: "keihi.stop2" },
+  { img: "memo", key: "keihi.stop3" },
+];
+const KENSHIN_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "memo", key: "kenshin.stop1" },
+  { img: "ear", key: "kenshin.stop2" },
+  { img: "magnifier", key: "kenshin.stop3" },
+];
 const YAKUSHO_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "ticket", key: "yakusho.stop1" },
   { img: "memo", key: "yakusho.stop2" },
@@ -3009,6 +3263,26 @@ const BYOIN_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "medicine", key: "byoin.stop3" },
 ];
 
+const EMS_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "mail", key: "ems.stop1" },
+  { img: "memo", key: "ems.stop2" },
+  { img: "speak", key: "ems.stop3" },
+];
+const TAIFU_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "ooame", key: "taifu.stop1" },
+  { img: "memo", key: "taifu.stop2" },
+  { img: "speak", key: "taifu.stop3" },
+];
+const SHUCHO_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "kaban", key: "shucho.stop1" },
+  { img: "memo", key: "shucho.stop2" },
+  { img: "speak", key: "shucho.stop3" },
+];
+const NENMATSU_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "zeikin", key: "nenmatsu.stop1" },
+  { img: "memo", key: "nenmatsu.stop2" },
+  { img: "speak", key: "nenmatsu.stop3" },
+];
 const YUBIN_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "mail", key: "yubin.stop1" },
   { img: "smartphone", key: "yubin.stop2" },
@@ -3143,13 +3417,13 @@ function StageTicketCard({
           <span className="text-cocoa flex h-13 w-13 shrink-0 flex-col items-center justify-center rounded-full bg-[#eddcba] px-1 pt-1 text-center text-[10px] leading-[1.65] font-extrabold">
             <RubyText text={t("s2.flowLabel")} />
           </span>
-          <div className="flex min-w-0 flex-1 items-center justify-between gap-1 text-xs font-extrabold">
+          <div className="flex min-w-0 flex-1 items-stretch justify-between gap-1 text-xs font-extrabold">
             {stops.map((stop, i) => (
               <span key={stop.key} className="contents">
                 {i > 0 && (
                   <svg
                     viewBox="0 0 12 14"
-                    className="h-3.5 w-2.5 shrink-0 text-[#f0b838]"
+                    className="h-3.5 w-2.5 shrink-0 self-center text-[#f0b838]"
                     aria-hidden
                   >
                     <path d="M2 1.5 L10.5 7 L2 12.5 Z" fill="currentColor" />
@@ -3161,7 +3435,11 @@ function StageTicketCard({
                     alt=""
                     className="h-9 w-9 object-contain"
                   />
-                  <span className="text-ink text-[11px] leading-snug whitespace-nowrap">
+                  {/* 長い ときは 言葉の 間で 折る（となりの 字に 重ならない） */}
+                  <span
+                    className="text-ink text-center text-[11px] leading-[1.7] break-keep"
+                    data-testid="flow-stop"
+                  >
                     <RubyText text={t(stop.key)} />
                   </span>
                 </span>

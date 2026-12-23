@@ -72,18 +72,6 @@
       "exampleEn": "I ask the teacher about the part I do not understand."
     },
     {
-      "id": "okuru",
-      "word": "送る",
-      "forms": ["送り", "送って", "送った", "送ります", "送ら", "送ろ", "送らない", "送りました"],
-      "icon": "📨",
-      "easy": "手紙や メールを 相手に とどける こと。",
-      "en": "to send",
-      "kind": "work",
-      "jlpt": "N5",
-      "example": "先生に メールを 送ります。",
-      "exampleEn": "I send an email to the teacher."
-    },
-    {
       "id": "kotoba",
       "word": "言葉",
       "forms": ["ことば"],
@@ -1072,18 +1060,6 @@
       "jlpt": "N5",
       "example": "スープに 塩を 入れます。",
       "exampleEn": "I put salt in the soup."
-    },
-    {
-      "id": "nokosu",
-      "word": "残す",
-      "forms": ["残し", "残します", "残して", "残した", "残さ", "残さない"],
-      "icon": "📝",
-      "easy": "なくさないで、そこに おく こと。",
-      "en": "to leave; to keep",
-      "kind": "life",
-      "jlpt": "N4",
-      "example": "ごはんを 残しません。",
-      "exampleEn": "I do not leave any rice."
     },
     {
       "id": "tsukareru",
@@ -2145,18 +2121,6 @@
       "exampleEn": "I put a pin on the map."
     },
     {
-      "id": "modosu",
-      "word": "もどす",
-      "forms": ["もどし", "もどします", "もどして", "もどした", "もどさ"],
-      "icon": "↩️",
-      "easy": "前の 場所や 状態に かえす こと。",
-      "en": "to put back; to return",
-      "kind": "life",
-      "jlpt": "N4",
-      "example": "本を もとの 所に もどします。",
-      "exampleEn": "I put the book back where it was."
-    },
-    {
       "id": "yane",
       "word": "屋根",
       "icon": "🏠",
@@ -2696,17 +2660,6 @@
       "exampleEn": "We sort empty cans when putting them out."
     },
     {
-      "id": "kenkoushindan",
-      "word": "健康診断",
-      "icon": "🩺",
-      "easy": "体が 元気か どうか 見て もらう こと。",
-      "en": "health checkup",
-      "kind": "work",
-      "jlpt": "N2",
-      "example": "会社で 健康診断を 受けます。",
-      "exampleEn": "I have a health checkup at the company."
-    },
-    {
       "id": "koyouhoken",
       "word": "雇用保険",
       "icon": "🛡️",
@@ -3194,18 +3147,6 @@
       "jlpt": "N4",
       "example": "この システムは 新しいです。",
       "exampleEn": "This system is new."
-    },
-    {
-      "id": "tomaru",
-      "word": "止まる",
-      "forms": ["止まっ", "止まり", "止まら", "止まります", "止まって"],
-      "icon": "🛑",
-      "easy": "動いて いた 物が 動かなく なる こと。",
-      "en": "to stop",
-      "kind": "life",
-      "jlpt": "N5",
-      "example": "電車が 駅で 止まります。",
-      "exampleEn": "The train stops at the station."
     },
     {
       "id": "seikatsu",
@@ -4594,17 +4535,6 @@
       "exampleEn": "Tofu is made from soybeans."
     },
     {
-      "id": "nakami",
-      "word": "中身",
-      "icon": "🎁",
-      "easy": "入れ物の 中に ある 物。",
-      "en": "contents",
-      "kind": "life",
-      "jlpt": "N3",
-      "example": "箱の 中身を 見ます。",
-      "exampleEn": "I look at the contents of the box."
-    },
-    {
       "id": "dentaku",
       "word": "電卓",
       "icon": "🧮",
@@ -4681,17 +4611,6 @@
       "jlpt": "N3",
       "example": "インターン生が 3人 来ました。",
       "exampleEn": "Three interns came."
-    },
-    {
-      "id": "otera",
-      "word": "お寺",
-      "icon": "🛕",
-      "easy": "ほとけを まつって いる 建物。",
-      "en": "Buddhist temple",
-      "kind": "life",
-      "jlpt": "N5",
-      "example": "京都で お寺を 見ました。",
-      "exampleEn": "I saw temples in Kyoto."
     },
     {
       "id": "katai",
@@ -4950,17 +4869,6 @@
       "jlpt": "N4",
       "example": "電話が 切れました。",
       "exampleEn": "The phone call was cut off."
-    },
-    {
-      "id": "takuhaiboxu",
-      "word": "宅配ボックス",
-      "icon": "📦",
-      "easy": "家の 前に ある、荷物を 入れる 箱。",
-      "en": "parcel locker",
-      "kind": "life",
-      "jlpt": "N3",
-      "example": "荷物は 宅配ボックスに あります。",
-      "exampleEn": "The package is in the parcel locker."
     },
     {
       "id": "tanpan",
@@ -6384,18 +6292,6 @@
       "jlpt": "N5",
       "example": "わたしの 国は カンボジアです。",
       "exampleEn": "My country is Cambodia."
-    },
-    {
-      "id": "kuwashii",
-      "word": "くわしい",
-      "forms": ["くわしく", "くわしかった"],
-      "icon": "🔎",
-      "easy": "小さな ところまで よく 分かって いる こと。",
-      "en": "detailed; thorough",
-      "kind": "life",
-      "jlpt": "N4",
-      "example": "理由を くわしく 話して ください。",
-      "exampleEn": "Please explain the reason in detail."
     },
     {
       "id": "kikoeru",
@@ -8823,18 +8719,6 @@
       "jlpt": "N4",
       "example": "ていねいな 言葉で 話します。",
       "exampleEn": "I speak in polite words."
-    },
-    {
-      "id": "tsuku-2",
-      "word": "着く",
-      "forms": ["着きます", "着いて", "着いた", "着かない", "着きました", "着き"],
-      "icon": "🚉",
-      "easy": "行く 先に とどく こと。",
-      "en": "to arrive",
-      "kind": "life",
-      "jlpt": "N5",
-      "example": "9時に 会社に 着きます。",
-      "exampleEn": "I arrive at the company at 9."
     },
     {
       "id": "sutaffu",

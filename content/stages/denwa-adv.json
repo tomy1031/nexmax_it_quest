@@ -1,12 +1,13 @@
 {
   "id": "denwa-adv",
   "title": "会社の 電話（上級）：聞いて メモする",
-  "subtitle": "ヘンディさんは 外出中。声だけで 伝言を 聞いて、番号を 確かめ、伝言メモを 書きます。",
+  "subtitle": "ヘンディさんは 外出中。声だけで 伝言を 聞いて、伝言メモを 書きます。次の 日は、自分から お店に 電話を かけます。",
   "day": "04-21",
   "chapters": [
     { "no": 1, "title": "電話を 聞く" },
     { "no": 2, "title": "伝言メモを 書く" },
-    { "no": 3, "title": "ヘンディさんに 伝える" }
+    { "no": 3, "title": "ヘンディさんに 伝える" },
+    { "no": 4, "title": "自分から 電話を かける" }
   ],
   "words": [
     { "word": "外出", "en": "out of the office" },
@@ -135,6 +136,84 @@
           "id": "denwa-adv-flow",
           "title": "電話の 復唱",
           "text": "聞いた 番号は くり返して 確かめる（「〜ですね。」）→ とちゅうで 変わった ことは、最後の 形を メモに 書く → 携帯か 会社の 電話かも 書く。"
+        }
+      ]
+    },
+    {
+      "id": "s04-orikaeshi",
+      "chapter": 4,
+      "title": "自分から 電話を かける",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["orikaeshi", "yoken", "ken"],
+      "beats": [
+        { "t": "wear", "outfit": "office" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "次の 日の 午後 2時です。" },
+        {
+          "t": "objective",
+          "text": "ヘンディさんの 話を 聞こう",
+          "target": "hendy",
+          "arrow": true,
+          "hints": ["左の 島の 席に いる ヘンディさんを クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:hendy" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "hendy", "text": "お昼に、青山店の 店長から" },
+        { "t": "say", "who": "hendy", "text": "あなたに お電話が ありました。" },
+        { "t": "say", "who": "hendy", "text": "写真は 何枚 要るか、の 件です。" },
+        { "t": "say", "who": "hendy", "text": "折り返し、お電話を お願いします。" },
+        { "t": "say", "who": "hendy", "text": "用件は、机の メモに 書きました。" },
+        { "t": "say", "who": "me", "text": "はい、分かりました。" },
+        { "t": "unfocus" },
+        {
+          "t": "objective",
+          "text": "かける 前に、机の メモを 読もう",
+          "target": "orikaeshi-memo",
+          "arrow": true,
+          "hints": ["自分の 席の、電話の 左の メモを クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:orikaeshi-memo" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "orikaeshi-memo" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "だれに、何を 言うか、先に 見ます。"
+        },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "お昼の お店は 忙しいです。" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "だから、今 かけるのが いいです。"
+        },
+        { "t": "unfocus" },
+        {
+          "t": "objective",
+          "text": "お店に 電話を かけよう",
+          "target": "phone",
+          "arrow": true,
+          "hints": ["自分の 席の 電話を クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:phone" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "toritsugi-phone" },
+        { "t": "panel", "id": "dengon", "mode": "call:aoyama-orikaeshi" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "ふつう、かけた 人が 先に 切ります。"
+        },
+        { "t": "unfocus" },
+        { "t": "say", "who": "hendy", "text": "折り返し、ありがとう ございました。" },
+        {
+          "t": "memo-add",
+          "id": "denwa-adv-kakeru",
+          "title": "電話の かけ方",
+          "text": "かける 前に 用件を メモに 書く → 会社と 名前を 言う →「〜は いらっしゃいますか。」→ 人が 代わったら、もう 一度 名前と 用件を 言う → お礼を 言って「失礼します。」"
         },
         { "t": "word-check" },
         {

@@ -417,9 +417,16 @@
           "id": "stickers"
         },
         {
-          "t": "say",
-          "who": "waiter",
-          "text": "今から、お弁当が 安く なります！"
+          "t": "focus",
+          "target": "listen-super-hoso"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "super-hoso"
+        },
+        {
+          "t": "unfocus"
         },
         {
           "t": "objective",

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { passWordPreview, tapMic } from "./helpers";
+import { passListening, passWordPreview, tapMic } from "./helpers";
 
 /**
  * SES「社員食堂」（docs/design/19_案件の構成.md §2）を 最初から 最後まで 通す。
@@ -111,6 +111,12 @@ async function runStage(page: Page, voice: boolean) {
     if (p.wordCheck) {
       await quest(page, "closeWords");
       await page.waitForTimeout(200);
+      continue;
+    }
+    // 1文ずつ 聞いて 打つ 練習（全部の 文を 打つ）
+    if (p.panel?.id === "listening-lines") {
+      await passListening(page, p.panel.mode!);
+      await page.waitForTimeout(300);
       continue;
     }
     if (p.panel) {
@@ -264,10 +270,9 @@ async function runStage(page: Page, voice: boolean) {
       if (!seen.has(`sec-${p.sectionId}`)) await shot(`sec-${p.sectionId}`);
       for (const [mark, name] of [
         ["昼休みです", "clock-12"],
-        ["32階です", "to-32"],
+        ["使い方を 話しますね", "to-32"],
         ["大きい 窓", "window"],
         ["ほかの 会社の 人も 使います", "shokudo-all"],
-        ["トレーを 取ります", "trays"],
         ["見本を 見て", "sample-case"],
         ["はい、どうぞ", "counter"],
         ["私たちが 作って", "app-phone"],

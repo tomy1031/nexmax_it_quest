@@ -157,6 +157,25 @@ async function machigai(page: Page) {
   await page.getByTestId("meisai-done").click();
 }
 
+/** ヘンディさんの「何に 使いますか」に、自分の ことばで 答える（キーが 無いので 書いて 答える）。 */
+async function tsukaimichi(page: Page) {
+  const answer = async (text: string) => {
+    await page.getByTestId("talk-typed-input").fill(text);
+    await page.getByTestId("talk-typed-check").click();
+  };
+  await page.getByTestId("talk-typed-start").click();
+  await answer("はい。");
+  await expect(page.getByTestId("talk-retry")).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/kyuryo-talk-1-retry.png` });
+  await answer("国の 家族に 送りたいです。");
+  await expect(page.getByTestId("talk-panel")).toContainText("どうして");
+  await page.waitForTimeout(600);
+  await answer("お礼を したいからです。");
+  await expect(page.getByTestId("talk-done")).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/kyuryo-talk-2-done.png` });
+  await page.getByTestId("talk-next").click();
+}
+
 async function kakei(page: Page) {
   await expect(page.getByTestId("meisai-left")).toHaveAttribute("data-over", "0");
   await page.screenshot({ path: `${SHOTS}/kyuryo-kakei-0.png` });
@@ -239,6 +258,7 @@ test("はじめての 給料明細の ステージを 最初から 最後まで 
           "meisai:read",
           "meisai:keisan",
           "meisai:machigai",
+          "talk:kyuryo-tsukaimichi",
           "meisai:kakei",
           "certificate:",
         ]);
@@ -249,6 +269,11 @@ test("はじめての 給料明細の ステージを 最初から 最後まで 
         expect(verdicts).toContain("正解。総務部の 人か 上司に、すぐ 言います。");
         expect(errors).toEqual([]);
         return;
+      }
+      if (p.panel.id === "talk") {
+        await tsukaimichi(page);
+        await page.waitForTimeout(300);
+        continue;
       }
       if (p.panel.id !== "meisai") throw new Error(`知らない 画面: ${p.panel.id}`);
       await expect(page.getByTestId("meisai")).toHaveAttribute("data-mode", p.panel.mode ?? "");

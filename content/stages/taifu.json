@@ -1,0 +1,567 @@
+{
+  "id": "taifu",
+  "title": "日本の 生活：台風が 来る",
+  "subtitle": "天気の ニュースを 聞いて、部屋を 準備します。電車が 止まる 前に、会社の 先輩に 聞きます。",
+  "day": "09-12",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "天気の ニュース"
+    },
+    {
+      "no": 2,
+      "title": "部屋の 準備"
+    },
+    {
+      "no": 3,
+      "title": "電車の お知らせ"
+    },
+    {
+      "no": 4,
+      "title": "台風の 朝"
+    }
+  ],
+  "words": [
+    {
+      "word": "台風",
+      "en": "typhoon"
+    },
+    {
+      "word": "近づく",
+      "en": "to come closer"
+    },
+    {
+      "word": "避難",
+      "en": "evacuation"
+    },
+    {
+      "word": "懐中電灯",
+      "en": "flashlight"
+    },
+    {
+      "word": "計画運休",
+      "en": "planned train suspension"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-news",
+      "chapter": 1,
+      "title": "天気の ニュース",
+      "scene": "home",
+      "spawn": "ems-living",
+      "words": ["taifu", "chikazuku", "hinan"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "日曜日の 午後です。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "風が、少し 強く なって きました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "天気の ニュースを 見ましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "テレビを つけよう",
+          "target": "tv",
+          "arrow": true,
+          "hints": ["ソファの 前に あります。", "テレビを クリックします。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:tv"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "tv-news"
+        },
+        {
+          "t": "sfx",
+          "id": "click"
+        },
+        {
+          "t": "focus",
+          "target": "taifu-tv"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "大きい 雲が、日本に 来て います。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "「台風」です。強い 風と 雨が 来ます。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "ニュースを、1文ずつ 聞きましょう。",
+          "pose": "listen"
+        },
+        { "t": "focus", "target": "listen-taifu-news" },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "taifu-news"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "あさって、大阪に 来ます！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "大雨の 知らせの レベルも 見ましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "kurashi",
+          "mode": "taifu-level"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "レベル4までに、避難が 終わる ように します。",
+          "pose": "guide"
+        },
+        {
+          "t": "tip",
+          "id": "taifu-safety"
+        }
+      ]
+    },
+    {
+      "id": "s02-junbi",
+      "chapter": 2,
+      "title": "部屋の 準備",
+      "scene": "veranda",
+      "spawn": "mado",
+      "words": ["monohoshizao", "teiden", "kaichu-dento"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "focus",
+          "target": "sora"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "空が 暗いです。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "ベランダを 見て ください。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "強い 風で、物が 飛ぶ ことが あります。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "人に 当たると、あぶないです。",
+          "pose": "listen"
+        },
+        {
+          "t": "objective",
+          "text": "植木鉢を 部屋に 入れよう",
+          "target": "hachi",
+          "arrow": true,
+          "hints": ["花の 鉢です。", "ベランダの 左に あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:hachi"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "hachi-in"
+        },
+        {
+          "t": "sfx",
+          "id": "card"
+        },
+        {
+          "t": "objective",
+          "text": "ごみ箱を 部屋に 入れよう",
+          "target": "gomibako",
+          "arrow": true,
+          "hints": ["青い 箱です。", "ベランダの 右に あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:gomibako"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "gomibako-in"
+        },
+        {
+          "t": "sfx",
+          "id": "card"
+        },
+        {
+          "t": "objective",
+          "text": "物干しざおを 下ろそう",
+          "target": "sao",
+          "arrow": true,
+          "hints": ["洗濯物を かける 長い 棒です。", "高い 所に あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:sao"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "sao-in"
+        },
+        {
+          "t": "sfx",
+          "id": "card"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "全部 部屋に 入れました！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "いいですね。次は、部屋の 中です。",
+          "pose": "cheer"
+        },
+        {
+          "t": "objective",
+          "text": "部屋に 入ろう",
+          "target": "mado",
+          "arrow": true,
+          "hints": ["大きい ガラスの 窓です。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:mado"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "panel",
+          "id": "kurashi",
+          "mode": "taifu-junbi"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "水と 懐中電灯が あります。充電も しました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "これで、停電に なっても 大丈夫です。",
+          "pose": "guide"
+        }
+      ]
+    },
+    {
+      "id": "s03-kaisha",
+      "chapter": 3,
+      "title": "電車の お知らせ",
+      "scene": "office-floor",
+      "spawn": "kyuryo-stand",
+      "words": ["tomaru", "keikaku-unkyu"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "月曜日です。会社に 来ました。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "外は、まだ 雨が 降って いません。"
+        },
+        {
+          "t": "sfx",
+          "id": "chime"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "電車の お知らせが 来ましたよ。",
+          "pose": "listen"
+        },
+        {
+          "t": "objective",
+          "text": "机の 上の お知らせを 読もう",
+          "target": "kami",
+          "arrow": true,
+          "hints": ["自分の 机の 上です。", "青い 画面を クリックします。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:kami"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "kurashi-kami"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "えっ、まだ 来て いないのに 止まるんですか。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "panel",
+          "id": "kurashi",
+          "mode": "taifu-kanosei"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "台風が 来る 前に、電車を 止めます。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "これを「計画運休」と 言います。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "なぜ、来る 前に 止めますか。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "駅と 駅の 間で 止まると、降りられません。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "だから、先に 知らせて、先に 止めます。",
+          "pose": "guide"
+        },
+        {
+          "t": "tip",
+          "id": "taifu-keikaku"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "あしたの ことを、先輩に 聞きましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "tsutaeru",
+          "mode": "taifu-zaitaku"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "早く 帰るか、家で 仕事を するか。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "それは、会社が 決めます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "だから、早く 聞くのは いい ことです。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "todo-add",
+          "id": "taifu",
+          "text": "朝、チャットで 知らせる"
+        }
+      ]
+    },
+    {
+      "id": "s04-asa",
+      "chapter": 4,
+      "title": "台風の 朝",
+      "scene": "home-rain",
+      "spawn": "desk",
+      "words": ["taifu"],
+      "beats": [
+        {
+          "t": "time-card",
+          "day": 2,
+          "time": "6:30"
+        },
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "火曜日の 朝です。風の 音が すごいです。"
+        },
+        {
+          "t": "focus",
+          "target": "window"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "外に 出ないで くださいね。",
+          "pose": "listen"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "パソコンで お知らせを 見よう",
+          "target": "pc",
+          "arrow": true,
+          "hints": ["窓の 前の 机です。", "机の 上の パソコンを クリックします。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:pc"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "pc"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "panel",
+          "id": "kurashi",
+          "mode": "taifu-kettei"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "今日は、会社に 行けません。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "チームに チャットで 知らせましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "nmchat",
+          "mode": "post:taifu-zaitaku"
+        },
+        {
+          "t": "todo-done",
+          "id": "taifu"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "分かりやすい 連絡でした！",
+          "pose": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "午後、雨が やみました。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "でも、電車は まだ 止まって います。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "線路に 木や 物が ないか、調べるからです。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "すぐに 出かけないで、お知らせを 待ちましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "台風の 準備が できる ように なりましたね！",
+          "pose": "cheer"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

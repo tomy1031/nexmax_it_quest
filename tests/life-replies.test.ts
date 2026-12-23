@@ -20,7 +20,7 @@ function voice(id: string, index: number, said: string): boolean {
   if (step.kind !== "answer" && step.kind !== "repeat") throw new Error("answer のみ");
   const exact = judgeWorkplaceReply(id, index, said, NAME);
   if (exact !== true && conflictsWithTask(id, index, said)) return false;
-  if (step.kind === "answer" && !step.check) return looksJapanese(said);
+  if (step.kind === "answer" && !step.check) return exact ?? looksJapanese(said);
   return exact ?? repeatOk(said, step.check!, ("need" in step ? step.need : undefined) ?? 1);
 }
 
@@ -52,6 +52,27 @@ describe("ごみ: 電池の 出し方を 聞く（A205）", () => {
   it.each(bad)("まちがい: %s", (s) => {
     expect(voice("gomi-denchi", 0, s)).toBe(false);
     expect(written("gomi-denchi", s)).toBe(false);
+  });
+});
+
+describe("奈良・神戸: 月曜日に 週末の 話を する", () => {
+  it.each([
+    ["nara-shumatsu", "奈良へ 行きました。"],
+    ["nara-shumatsu", "奈良で 鹿に せんべいを あげました。"],
+    ["nara-shumatsu", "大仏を 見ました。"],
+    ["kobe-shumatsu", "神戸へ 行きました。"],
+    ["kobe-shumatsu", "南京町で 肉まんを 食べました。"],
+    ["kobe-shumatsu", "北野の 丘から 海を 見ました。"],
+  ])("どこへ 行ったか 伝わる: %s %s", (id, s) => {
+    expect(voice(id, 0, s)).toBe(true);
+  });
+  it.each([
+    ["nara-shumatsu", "あしたです"],
+    ["nara-shumatsu", "はい"],
+    ["kobe-shumatsu", "あしたです"],
+    ["kobe-shumatsu", "ありがとう ございます。"],
+  ])("答えに ならない: %s %s", (id, s) => {
+    expect(voice(id, 0, s)).toBe(false);
   });
 });
 
@@ -355,4 +376,32 @@ describe("地震: 安否の 返事（A248）", () => {
     ["いま 公園に います。", "safe"],
     ["無事です。", "place"],
   ] as const)("止める: %s", (s, miss) => expect(anpiMiss(s)).toBe(miss));
+});
+
+describe("給料の 使い道の 話（B18。docs/design/08_ランチと飲み会.md §5-8）", () => {
+  it.each([
+    [0, "国の 家族に 送りたいです。"],
+    [0, "くつ"],
+    [0, "スニーカーを買います"],
+    [0, "貯金します。"],
+    [0, "まだ 決めて いません。"],
+    [0, "友だちと ご飯を 食べに 行きます。"],
+    [0, "使いません。貯金します。"],
+    [1, "家族に お礼を したいからです。"],
+    [1, "今の くつが 古いので。"],
+    [1, "来月 母の 誕生日です。"],
+    [1, "将来の ため"],
+  ])("通る %i: %s", (step, s) => expect(voice("kyuryo-tsukaimichi", step, s)).toBe(true));
+  it.each([
+    [0, "はい。"],
+    [0, "はい、そうです。"],
+    [0, "分かりません。"],
+    [0, "何も 使いません。"],
+    [0, "お疲れさまです。"],
+    [0, "給料ですか。"],
+    [0, "I will buy shoes"],
+    [1, "はい。"],
+    [1, "ありがとうございます。"],
+    [1, "分かりません"],
+  ])("止める %i: %s", (step, s) => expect(voice("kyuryo-tsukaimichi", step, s)).toBe(false));
 });

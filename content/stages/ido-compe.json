@@ -101,6 +101,7 @@
           "pose": "guide",
           "text": "聞こえた 言葉を 書きましょう。"
         },
+        { "t": "focus", "target": "listen-shacho-compe" },
         {
           "t": "panel",
           "id": "listening-lines",

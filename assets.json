@@ -484,6 +484,35 @@
     {
       "file": "kyoto/young-pine",
       "id": "young-pine-0d7695"
+    },
+    {
+      "file": "nara/deer",
+      "id": "deer-base",
+      "slim": { "clips": ["Walk", "Idle"] }
+    },
+    {
+      "file": "nara/oak",
+      "id": "broadleaf-oak-997c22"
+    },
+    {
+      "file": "kobe/paifang",
+      "id": "chinese-paifang-archway-8a9e41"
+    },
+    {
+      "file": "kobe/house",
+      "id": "two-storey-family-house-c63c4a"
+    },
+    {
+      "file": "kobe/stall",
+      "id": "market-stall-94937d"
+    },
+    {
+      "file": "kobe/lanterns",
+      "id": "hanging-lantern-string-00e560"
+    },
+    {
+      "file": "kobe/mooring",
+      "id": "mooring-bollard-2d4bc9"
     }
   ],
   "clips": [],

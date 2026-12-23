@@ -241,9 +241,6 @@ function Envelope({ st, clickable }: { st: YubinState; clickable: boolean }) {
 
 /** 封筒から 出た キャッシュカード（銀行の 名前と、自分の 名前。区役所・銀行で 書いた 名前は 保存 しないので プロフィールの 名前）。 */
 function CashCard() {
-  const name = useGame((s) => s.profile.name) || t("yubin.slip.youName");
-  const bank = t("ginko.sign");
-  const title = t("yubin.card.title");
   const ref = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     const g = ref.current;
@@ -253,44 +250,65 @@ function CashCard() {
   });
   return (
     <group ref={ref} position={CARD_POS}>
-      <CanvasPanel
-        width={0.34}
-        height={0.215}
-        ppm={1400}
-        emissive
-        deps={[name]}
-        fontText={bank + title + name}
-        draw={(ctx, w, h) => {
-          // 緑の カード（銀行の 看板と 同じ 色。こい 地に 白い 字）
-          const g = ctx.createLinearGradient(0, 0, w, h);
-          g.addColorStop(0, "#2f7d5b");
-          g.addColorStop(1, "#5bb489");
-          ctx.fillStyle = g;
-          ctx.fillRect(0, 0, w, h);
-          drawRuby(ctx, bank, w * 0.06, h * 0.24, {
-            size: h * 0.12,
-            color: WHITE,
-            rubyColor: WHITE,
-          });
-          drawRuby(ctx, title, w * 0.94, h * 0.24, {
-            size: h * 0.08,
-            color: WHITE,
-            rubyColor: WHITE,
-            align: "right",
-          });
-          // IC チップ
-          ctx.fillStyle = "#e8c66a";
-          ctx.fillRect(w * 0.08, h * 0.38, w * 0.14, h * 0.2);
-          ctx.strokeStyle = "#b8963a";
-          ctx.lineWidth = 2;
-          ctx.strokeRect(w * 0.08, h * 0.38, w * 0.14, h * 0.2);
-          // 名前（長い ときは 小さく）
-          const base = h * 0.1;
-          const wide = measureRuby(ctx, name, { size: base, color: WHITE });
-          const fit = wide > w * 0.84 ? (base * w * 0.84) / wide : base;
-          drawRuby(ctx, name, w * 0.08, h * 0.88, { size: fit, color: WHITE, rubyColor: WHITE });
-        }}
-      />
+      <CashFace width={0.34} height={0.215} emissive />
     </group>
+  );
+}
+
+/** キャッシュカードの 面（作り物の 銀行）。郵便局の 窓口（HonninParts.tsx）でも 使う。 */
+export function CashFace({
+  width,
+  height,
+  emissive = false,
+  position,
+}: {
+  width: number;
+  height: number;
+  emissive?: boolean;
+  position?: [number, number, number];
+}) {
+  const name = useGame((s) => s.profile.name) || t("yubin.slip.youName");
+  const bank = t("ginko.sign");
+  const title = t("yubin.card.title");
+  return (
+    <CanvasPanel
+      width={width}
+      height={height}
+      ppm={1400}
+      emissive={emissive}
+      position={position}
+      deps={[name]}
+      fontText={bank + title + name}
+      draw={(ctx, w, h) => {
+        // 緑の カード（銀行の 看板と 同じ 色。こい 地に 白い 字）
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, "#2f7d5b");
+        g.addColorStop(1, "#5bb489");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+        drawRuby(ctx, bank, w * 0.06, h * 0.24, {
+          size: h * 0.12,
+          color: WHITE,
+          rubyColor: WHITE,
+        });
+        drawRuby(ctx, title, w * 0.94, h * 0.24, {
+          size: h * 0.08,
+          color: WHITE,
+          rubyColor: WHITE,
+          align: "right",
+        });
+        // IC チップ
+        ctx.fillStyle = "#e8c66a";
+        ctx.fillRect(w * 0.08, h * 0.38, w * 0.14, h * 0.2);
+        ctx.strokeStyle = "#b8963a";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(w * 0.08, h * 0.38, w * 0.14, h * 0.2);
+        // 名前（長い ときは 小さく）
+        const base = h * 0.1;
+        const wide = measureRuby(ctx, name, { size: base, color: WHITE });
+        const fit = wide > w * 0.84 ? (base * w * 0.84) / wide : base;
+        drawRuby(ctx, name, w * 0.08, h * 0.88, { size: fit, color: WHITE, rubyColor: WHITE });
+      }}
+    />
   );
 }

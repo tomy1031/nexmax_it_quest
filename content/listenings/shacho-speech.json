@@ -3,6 +3,7 @@
   "id": "shacho-speech",
   "title": "社長の 話",
   "focus": "社長は、大事な ことを 3つ 話します。何と 何と 何ですか。",
+  "place": { "stage": "stage1", "week": 1, "kind": "aisatsu" },
   "participants": [
     {
       "id": "matsui",

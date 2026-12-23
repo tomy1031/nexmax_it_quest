@@ -1,0 +1,503 @@
+{
+  "id": "keihi",
+  "title": "日本の 生活：経費の 精算",
+  "subtitle": "Aobaの 店へ 行った 次の 日。仕事で 乗った 電車の お金を、会社に 出して もらいます。",
+  "day": "04-23",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "出し方を 聞く"
+    },
+    {
+      "no": 2,
+      "title": "履歴を 見る"
+    },
+    {
+      "no": 3,
+      "title": "申請書を 書く"
+    },
+    {
+      "no": 4,
+      "title": "直して 出す"
+    }
+  ],
+  "words": [
+    {
+      "word": "経費",
+      "en": "business expenses"
+    },
+    {
+      "word": "交通費",
+      "en": "transportation costs"
+    },
+    {
+      "word": "領収書",
+      "en": "receipt"
+    },
+    {
+      "word": "履歴",
+      "en": "history; record"
+    },
+    {
+      "word": "申請書",
+      "en": "application form"
+    }
+  ],
+  "sections": [
+    {
+      "id": "k01-kiku",
+      "chapter": 1,
+      "title": "経費の 出し方を 聞く",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["keihi", "kotsuhi", "ryoshusho"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "おはようございます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "きのうは Aobaの 店へ 行きましたね。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "はい。ページの 話を して きました。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "交通費を 出して くださいね。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "えっ、私が お金を 出しますか。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "ちがいます。会社から お金を もらいます。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "仕事で 使った お金を「経費」と 言います。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "申請書を 会社に「出す」と、お金が もどります。",
+          "pose": "guide"
+        },
+        {
+          "t": "tip",
+          "id": "keihi"
+        },
+        {
+          "t": "todo-add",
+          "id": "keihi",
+          "text": "交通費の 申請書を 出す"
+        },
+        {
+          "t": "objective",
+          "text": "りささんに 出し方を 聞こう",
+          "target": "risa",
+          "arrow": true,
+          "hints": ["ヘンディさんの となりに、りささんが います。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:risa"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "経費の 出し方を 教えて ください。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "はい。ゆっくり 説明しますね。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "よく 聞いて、聞こえた ことを 打ちましょう。",
+          "pose": "listen"
+        },
+        { "t": "focus", "target": "listen-keihi-dashikata" },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "keihi-dashikata"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "来週の 月曜日までに 出します。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "はい、お願いします。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "tip",
+          "id": "ryoshusho-kaisha"
+        }
+      ]
+    },
+    {
+      "id": "k02-rireki",
+      "chapter": 2,
+      "title": "履歴から 見つける",
+      "scene": "office-floor",
+      "spawn": "kyuryo-stand",
+      "words": ["rireki"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "fx",
+          "id": "rireki"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "kyuryo-chair"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "朝、駅で カードの 履歴を 紙に 出しました。"
+        },
+        {
+          "t": "tip",
+          "id": "ic-rireki"
+        },
+        {
+          "t": "objective",
+          "text": "机の 上の 履歴の 紙を 見よう",
+          "target": "rireki",
+          "arrow": true,
+          "hints": ["自分の 机の 左に、白い 紙が あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:rireki"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "panel",
+          "id": "seikatsu",
+          "mode": "keihi:rireki"
+        },
+        {
+          "t": "focus",
+          "target": "kyuryo-slip"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "仕事の 電車は、22日の 2つです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "遊びの 電車は、書いては いけません。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "山田さんは、遊びの 電車も 書きました。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "りささんに 聞かれて、書き直しました。",
+          "pose": "listen"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "memo-add",
+          "id": "keihi-densha",
+          "title": "仕事で 乗った 電車",
+          "text": "4月22日・阿波座と 大阪港・行きと 帰りで 480円"
+        }
+      ]
+    },
+    {
+      "id": "k03-kaku",
+      "chapter": 3,
+      "title": "申請書を 書く",
+      "scene": "office-floor",
+      "spawn": "kyuryo-stand",
+      "words": ["shinseisho", "mokuteki"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "fx",
+          "id": "rireki"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "kyuryo-chair"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "申請書は、パソコンで 書きます。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "「何の ため」は、自分の 言葉で 書きます。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "自分の パソコンで 申請書を 書こう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["目の 前の パソコンです。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "panel",
+          "id": "seikatsu",
+          "mode": "keihi:shinsei"
+        },
+        {
+          "t": "sfx",
+          "id": "pi"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "りささんに 送りました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "何の ためかが 分かると、早く 見て もらえます。",
+          "pose": "guide"
+        },
+        {
+          "t": "choice",
+          "prompt": "帰りに、店で 仕事の 本を 買います。店の 人が「領収書は 要りますか」と 聞きました。",
+          "options": [
+            {
+              "text": "「いいえ、要りません」と 言う",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。本の お金を 払った ことが 分かりません。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "りささんの 話を 思い出しましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "「はい、お願いします」と 言う",
+              "correct": true
+            },
+            {
+              "text": "何も 言わないで 帰る",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。紙が ないと、経費に できない ことが あります。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "店の 人の 言葉に、答えましょう。",
+                  "pose": "guide"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "本や タクシーは、領収書を もらいます。",
+          "pose": "guide"
+        }
+      ]
+    },
+    {
+      "id": "k04-naosu",
+      "chapter": 4,
+      "title": "直して 出す",
+      "scene": "office-floor",
+      "spawn": "kyuryo-stand",
+      "words": ["modosu"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "fx",
+          "id": "risa-tsukue"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "kyuryo-chair"
+        },
+        {
+          "t": "focus",
+          "target": "keihi-risa"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "申請書、ありがとう ございます。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "1つ ちがう 所が あるので、戻しますね。"
+        },
+        {
+          "t": "fx",
+          "id": "modori"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "すみません。見て みます。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "戻って きても、だいじょうぶです。直せます。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "机の 上の 申請書を 見よう",
+          "target": "modori",
+          "arrow": true,
+          "hints": ["自分の 机の 左に、赤い 字の 紙が あります。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:modori"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "panel",
+          "id": "seikatsu",
+          "mode": "keihi:modori"
+        },
+        {
+          "t": "focus",
+          "target": "keihi-risa"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "りささん、日を 直しました。お願いします。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "はい。日付も 金額も、合って います。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "お金は、給料と いっしょに 入ります。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "お金が 入る 日も、会社で ちがいます。",
+          "pose": "guide"
+        },
+        {
+          "t": "todo-done",
+          "id": "keihi"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "聞く・見つける・書く・直す。全部 できましたね。",
+          "pose": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "次からは、一人で 経費を 出せますね。",
+          "pose": "cheer"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

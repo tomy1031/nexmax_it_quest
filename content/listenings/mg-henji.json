@@ -3,6 +3,7 @@
   "id": "mg-henji",
   "title": "森本さんの 留守番電話",
   "focus": "何を 先に 作りますか。何を 次に しますか。",
+  "place": { "stage": "mitsumori", "week": 20, "kind": "rusuban" },
   "participants": [
     {
       "id": "morimoto",

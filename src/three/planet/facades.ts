@@ -443,6 +443,37 @@ function civic(c: Craft) {
   c.drum(0, 0.943, 0, 0.025, 0.065, gold, 6);
 }
 
+/** 図書館（押すと /library）。本の 背の ような 色の まどと、屋根の 上の 開いた 本。 */
+export function library(c: Craft) {
+  c.box(0, 0.25, 0, 0.84, 0.46, 0.52, "#f6e3bb", 0.84, 0.03);
+  c.box(0, 0.5, 0, 0.94, 0.05, 0.62, "#27517b");
+  steps(c, 0.3, 0.6);
+  const spines = ["#d8432f", "#2f7fc4", "#2f9a6a", "#f0a020", "#7a55b8", "#d8432f"];
+  for (const [i, ink] of spines.entries())
+    c.pane((i - 2.5) * 0.125, 0.25 + (i % 2) * 0.015, 0.265, 0.085, 0.31 + (i % 2) * 0.03, ink);
+  // 開いた 本（赤い 表紙と 白い ページ）。正面を 向く
+  for (const k of [-1, 1]) {
+    const page = (ink: string, z: number, grow: number) => {
+      const pts: [number, number, number][] = [
+        [0, 0.57 - grow, z],
+        [(0.34 + grow) * k, 0.65 - grow, z],
+        [(0.34 + grow) * k, 0.99 + grow, z],
+        [0, 0.91 + grow, z],
+      ];
+      c.face(ink, 1, k > 0 ? pts : pts.reverse());
+    };
+    page("#d8432f", 0.05, 0.035);
+    page("#fffdf4", 0.065, 0);
+    for (let i = 0; i < 3; i++)
+      c.beam(
+        [0.06 * k, 0.83 - i * 0.075, 0.07],
+        [0.28 * k, 0.885 - i * 0.075, 0.07],
+        0.014,
+        "#8b9bb0",
+      );
+  }
+}
+
 /** 建物の 形（札の 絵 public/img/ui/district-<形>.webp と 同じ）。 */
 export type DistrictLook =
   | "day1"
@@ -470,7 +501,8 @@ export const districtLookOf: Record<AreaTheme, DistrictLook> = {
   marine: "day1pm",
   town1: "week1",
   town2: "week3",
-  town3: "week2",
+  town3: "weekend2",
+  town4: "week2",
 };
 /** 形ごとの [大きさ, 札の 高さ]。 */
 const lookSize: Record<DistrictLook, [number, number]> = {
@@ -501,6 +533,7 @@ const districtYaw: Record<AreaTheme, number> = {
   town1: -24,
   town2: -20,
   town3: 16,
+  town4: 14,
 };
 export const districtLayout = Object.fromEntries(
   (Object.keys(districtYaw) as AreaTheme[]).map((id) => {

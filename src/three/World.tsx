@@ -16,6 +16,7 @@ import { FirstFrame } from "@/three/FirstFrame";
 import { isJutaScene } from "@/stages/juta/scene-ids";
 import { JutaScene } from "@/stages/juta/scenes";
 import { CameraRig } from "@/three/CameraRig";
+import { ListeningStand } from "@/three/ListeningStand";
 import { FpsWatch } from "@/three/FpsWatch";
 import { ClickRing, Companion, HintMarker, ObjectiveMarker } from "@/three/helpers";
 import { Player } from "@/three/Player";
@@ -90,6 +91,9 @@ export function World({
             <Stage1Scene key={sceneKey} id={scene} />
           ))}
         <Player />
+        <Suspense fallback={null}>
+          <ListeningStand />
+        </Suspense>
         <Companion />
         {pendingFrame && <FirstFrame key={pendingFrame} onReady={() => onReady(pendingFrame)} />}
       </Suspense>

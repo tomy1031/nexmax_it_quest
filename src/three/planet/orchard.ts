@@ -1,6 +1,7 @@
 import * as T from "three";
 import { Craft, earth, frame, rad, random, type Point, type Site } from "./craft";
 import { districtCount, river, sites, type Shadow } from "./quays";
+import { LIBRARY_SITE } from "./planet-layout";
 import type { Season } from "@/lib/season";
 
 /** Sapling atlas. A cell is one bough, not a billboard of a whole tree.
@@ -227,6 +228,8 @@ export function orchard(c: Craft, season: Season, shadows: Shadow[]) {
   for (const [x, y, size, species] of trees) {
     const site: Site = [x, y];
     if (Math.abs(y - river(x)) < 6.6) continue;
+    // 図書館の 前と 横は あける
+    if (Math.hypot(x - LIBRARY_SITE.lon, y - LIBRARY_SITE.lat) < 8) continue;
     const cherry = species === 0,
       conifer = species === 2;
     const tilt = Math.min(72, Math.max(51, 63 + y * 0.31));

@@ -381,7 +381,11 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                     data-testid="ticket-miss"
                   >
                     <RubyText
-                      text={rejected && board.comment.rejectMiss ? board.comment.rejectMiss : board.comment.miss}
+                      text={
+                        rejected && board.comment.rejectMiss
+                          ? board.comment.rejectMiss
+                          : board.comment.miss
+                      }
                     />
                   </p>
                 )}

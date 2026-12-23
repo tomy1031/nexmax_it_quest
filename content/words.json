@@ -6749,20 +6749,14 @@
     },
     {
       "id": "yaku",
-      "word": "役",
-      "icon": "🎭",
-      "easy": "練習で、ほかの 人に なる ことです。",
-      "en": "role",
-      "kind": "work",
+      "word": "訳",
+      "icon": "🔤",
+      "easy": "外国語を、ほかの 言葉に した 文です。",
+      "en": "translation",
+      "kind": "life",
       "jlpt": "N3",
-      "used": {
-        "text": "私が お客さまの 役を します。",
-        "where": "スキルシートと 面接",
-        "en": "I will play the role of the client."
-      },
-      "example": "練習で、先輩が お客さまの 役を しました。",
-      "img": "yaku.webp",
-      "exampleEn": "During practice, my senior colleague played the role of the client."
+      "example": "紙に 日本語の 訳を つけます。",
+      "exampleEn": "I attach a Japanese translation to the document."
     },
     {
       "id": "shiraberu",
@@ -11617,6 +11611,906 @@
       "jlpt": "N1",
       "example": "足す ときは、もう一度 見積もります。",
       "exampleEn": "When we add something, we estimate again."
+    },
+    {
+      "id": "otera",
+      "word": "お寺",
+      "icon": "🛕",
+      "easy": "ほとけを まつって いる 建物。",
+      "en": "Buddhist temple",
+      "kind": "life",
+      "jlpt": "N5",
+      "used": {
+        "text": "東大寺に 着きました。大きい お寺です。",
+        "where": "奈良の 週末",
+        "en": "I have arrived at Todaiji. It is a big temple."
+      },
+      "example": "京都で お寺を 見ました。",
+      "exampleEn": "I saw temples in Kyoto."
+    },
+    {
+      "id": "modosu",
+      "word": "もどす",
+      "forms": ["もどし", "もどします", "もどして", "もどした", "もどさ", "戻し"],
+      "icon": "↩️",
+      "easy": "前の 場所や 状態に かえす こと。",
+      "en": "to put back; to return",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "正解！ 買った 店に もどしました。",
+        "where": "神戸の 週末",
+        "en": "Correct! You returned it to the shop where you bought it."
+      },
+      "example": "本を もとの 所に もどします。",
+      "exampleEn": "I put the book back where it was."
+    },
+    {
+      "id": "nokosu",
+      "word": "残す",
+      "forms": ["残し", "残します", "残して", "残した", "残さ", "残さない"],
+      "icon": "📝",
+      "easy": "なくさないで、そこに おく こと。",
+      "en": "to leave; to keep",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "こわれた 岸を、そのまま 残して います。",
+        "where": "神戸の 週末",
+        "en": "The broken quay is kept just as it was."
+      },
+      "example": "ごはんを 残しません。",
+      "exampleEn": "I do not leave any rice."
+    },
+    {
+      "id": "tokkyu",
+      "word": "特急",
+      "icon": "🚄",
+      "easy": "とても 速い 電車です。止まる 駅が 少ないです。",
+      "en": "limited express train",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "今日は、特急で 奈良へ 行きます。",
+        "where": "奈良の 週末",
+        "en": "Today we are taking a limited express to Nara."
+      },
+      "example": "特急で 旅行に 行きます。",
+      "exampleEn": "I go on a trip by limited express."
+    },
+    {
+      "id": "tokkyuken",
+      "word": "特急券",
+      "icon": "🎫",
+      "easy": "特急に 乗る ための 券です。",
+      "en": "limited express ticket",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "正解！ 特急券を 買いました。",
+        "where": "奈良の 週末",
+        "en": "Correct! You bought a limited express ticket."
+      },
+      "example": "機械で 特急券を 買います。",
+      "exampleEn": "I buy a limited express ticket from the machine."
+    },
+    {
+      "id": "shika-2",
+      "word": "鹿",
+      "icon": "🦌",
+      "easy": "足が 細くて、速く 走る 動物です。",
+      "en": "deer",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "え！ 鹿が 道を 歩いて います！",
+        "where": "奈良の 週末",
+        "en": "Wow! Deer are walking on the path!"
+      },
+      "example": "奈良で 鹿を 見ました。",
+      "exampleEn": "I saw deer in Nara."
+    },
+    {
+      "id": "yasei",
+      "word": "野生",
+      "icon": "🌿",
+      "easy": "人が 飼って いない 動物や 植物の ことです。",
+      "en": "wild (animals, plants)",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "奈良の 鹿は、野生の 動物です。",
+        "where": "奈良の 週末",
+        "en": "The deer in Nara are wild animals."
+      },
+      "example": "山に 野生の さるが います。",
+      "exampleEn": "There are wild monkeys in the mountains."
+    },
+    {
+      "id": "senbei",
+      "word": "せんべい",
+      "icon": "🍘",
+      "easy": "うすくて かたい、日本の お菓子です。",
+      "en": "rice cracker",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "正解！ あげて いい 物は、鹿せんべいだけです。",
+        "where": "奈良の 週末",
+        "en": "Correct! You may give the deer only deer crackers."
+      },
+      "example": "お茶と いっしょに せんべいを 食べます。",
+      "exampleEn": "I eat rice crackers with tea."
+    },
+    {
+      "id": "mochikaeru",
+      "word": "持ち帰る",
+      "forms": ["持ち帰ります", "持ち帰って", "持ち帰った", "持ち帰り"],
+      "icon": "🛍️",
+      "easy": "持って、家に 帰る ことです。",
+      "en": "to take home",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "この ごみは、家に 持ち帰ります。",
+        "where": "奈良の 週末",
+        "en": "I will take this trash home."
+      },
+      "example": "のこった 料理を 持ち帰ります。",
+      "exampleEn": "I take the leftover food home."
+    },
+    {
+      "id": "daibutsu",
+      "word": "大仏",
+      "icon": "🪷",
+      "easy": "とても 大きい ほとけの 像です。",
+      "en": "giant statue of Buddha",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "正解！ 大仏は 14.98メートルです。",
+        "where": "奈良の 週末",
+        "en": "Correct! The great Buddha is 14.98 meters tall."
+      },
+      "example": "奈良の 大仏を 見に 行きます。",
+      "exampleEn": "I am going to see the great Buddha in Nara."
+    },
+    {
+      "id": "takasa",
+      "word": "高さ",
+      "icon": "📏",
+      "easy": "下から 上までの 長さです。",
+      "en": "height",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "約9人で、大仏と 同じ 高さです！",
+        "where": "奈良の 週末",
+        "en": "About nine people standing on each other make the same height as the great Buddha!"
+      },
+      "example": "机の 高さを はかります。",
+      "exampleEn": "I measure the height of the desk."
+    },
+    {
+      "id": "minato",
+      "word": "港",
+      "icon": "⚓",
+      "easy": "船が 着いたり、出たり する 所です。",
+      "en": "port; harbor",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "神戸は、大きい 港が ある 町です。",
+        "where": "神戸の 週末",
+        "en": "Kobe is a town with a big port."
+      },
+      "example": "港で 大きい 船を 見ました。",
+      "exampleEn": "I saw a big ship at the port."
+    },
+    {
+      "id": "oka",
+      "word": "丘",
+      "icon": "⛰️",
+      "easy": "山より 低い、少し 高い 土地です。",
+      "en": "hill",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "どうして、丘に 外国人の 家が ありますか。",
+        "where": "神戸の 週末",
+        "en": "Why are there foreigners' houses on the hill?"
+      },
+      "example": "丘の 上から 町を 見ます。",
+      "exampleEn": "I look at the town from the top of the hill."
+    },
+    {
+      "id": "gaikokujin",
+      "word": "外国人",
+      "icon": "🌏",
+      "easy": "ほかの 国の 人です。",
+      "en": "foreigner; person from another country",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "昔、外国人が 住んで いた 家です。",
+        "where": "神戸の 週末",
+        "en": "These are houses where foreigners lived long ago."
+      },
+      "example": "この 町には、外国人が たくさん 住んで います。",
+      "exampleEn": "Many people from other countries live in this town."
+    },
+    {
+      "id": "iremono",
+      "word": "入れ物",
+      "icon": "🥡",
+      "easy": "物を 入れる ための 物です。",
+      "en": "container",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "食べました。入れ物が のこりました。",
+        "where": "神戸の 週末",
+        "en": "I ate it. The container is left."
+      },
+      "example": "入れ物に お弁当を 入れます。",
+      "exampleEn": "I put my lunch in a container."
+    },
+    {
+      "id": "shinsai",
+      "word": "震災",
+      "icon": "🕯️",
+      "easy": "大きい 地震で、人や 町が こまる ことです。",
+      "en": "earthquake disaster",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "ここは、震災の 記録が ある 所です。",
+        "where": "神戸の 週末",
+        "en": "This is a place with a record of the earthquake disaster."
+      },
+      "example": "震災の 話を 本で 読みました。",
+      "exampleEn": "I read about the earthquake disaster in a book."
+    },
+    {
+      "id": "kokusai-yubin",
+      "word": "国際郵便",
+      "icon": "🌏",
+      "easy": "ほかの 国へ 送る 郵便です。",
+      "en": "international mail",
+      "kind": "life",
+      "jlpt": "N2",
+      "example": "国際郵便で、家族に 服を 送ります。",
+      "exampleEn": "I send clothes to my family by international mail."
+    },
+    {
+      "id": "nakami",
+      "word": "中身",
+      "icon": "🎁",
+      "easy": "箱や かばんの 中に 入って いる 物です。",
+      "en": "contents; what is inside",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "箱の 中身を 英語で 書きます。",
+      "exampleEn": "I write the contents of the box in English."
+    },
+    {
+      "id": "kikenbutsu",
+      "word": "あぶない 物",
+      "icon": "⚠️",
+      "easy": "火が ついたり、人が けがを したり する 物です。",
+      "en": "dangerous things",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "あぶない 物は、箱に 入れません。",
+      "exampleEn": "We do not put dangerous things in the box."
+    },
+    {
+      "id": "zeikan",
+      "word": "税関",
+      "icon": "🛃",
+      "easy": "国に 入る 物を 調べる 所です。",
+      "en": "customs",
+      "kind": "life",
+      "jlpt": "N1",
+      "example": "税関の 人が、紙を 読みます。",
+      "exampleEn": "The customs officer reads the paper."
+    },
+    {
+      "id": "kuwashii",
+      "word": "くわしい",
+      "forms": ["くわしく", "くわしかった"],
+      "icon": "🔍",
+      "easy": "小さい ことまで、よく 分かる ように。",
+      "en": "in detail",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "中身を くわしく 書きます。",
+      "exampleEn": "I write the contents in detail."
+    },
+    {
+      "id": "omosa",
+      "word": "重さ",
+      "icon": "⚖️",
+      "easy": "どの くらい 重いか です。",
+      "en": "weight",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "箱の 重さを はかります。",
+      "exampleEn": "We check the weight of the box."
+    },
+    {
+      "id": "funabin",
+      "word": "船便",
+      "icon": "🚢",
+      "easy": "船で 送る 送り方です。安いですが、時間が かかります。",
+      "en": "sea mail",
+      "kind": "life",
+      "jlpt": "N2",
+      "example": "急がないので、船便で 送ります。",
+      "exampleEn": "I am not in a hurry, so I send it by sea mail."
+    },
+    {
+      "id": "kokubin",
+      "word": "航空便",
+      "icon": "✈️",
+      "easy": "飛行機で 送る 送り方です。",
+      "en": "airmail",
+      "kind": "life",
+      "jlpt": "N2",
+      "example": "航空便は、船便より 速いです。",
+      "exampleEn": "Airmail is faster than sea mail."
+    },
+    {
+      "id": "toiawase-bango",
+      "word": "お問い合わせ番号",
+      "icon": "🔢",
+      "easy": "荷物が 今 どこに あるか 調べる 番号です。",
+      "en": "tracking number",
+      "kind": "life",
+      "jlpt": "N2",
+      "example": "お問い合わせ番号で、箱を 調べます。",
+      "exampleEn": "I look up the box with the tracking number."
+    },
+    {
+      "id": "okuru",
+      "word": "送る",
+      "forms": ["送ります", "送りました", "送って", "送りたい", "送らない"],
+      "icon": "📤",
+      "easy": "物や 手紙を、遠い 所へ とどけて もらいます。",
+      "en": "to send",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "母に 手紙を 送ります。",
+      "exampleEn": "I send a letter to my mother."
+    },
+    {
+      "id": "tsuku-arrive",
+      "word": "着く",
+      "forms": ["着きます", "着きました", "着いた", "着いて", "着くまで"],
+      "icon": "📍",
+      "easy": "行きたい 所に 来ました。",
+      "en": "to arrive",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "箱が 家に 着きました。",
+      "exampleEn": "The box arrived at the house."
+    },
+    {
+      "id": "taifu",
+      "word": "台風",
+      "icon": "🌀",
+      "easy": "強い 風と たくさんの 雨が 来る 天気です。夏から 秋に 多いです。",
+      "en": "typhoon",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "あさって、台風が 来ます。",
+      "exampleEn": "A typhoon will come the day after tomorrow."
+    },
+    {
+      "id": "chikazuku",
+      "word": "近づく",
+      "forms": ["近づいて", "近づきます", "近づきました"],
+      "icon": "➡️",
+      "easy": "だんだん 近くに 来ます。",
+      "en": "to come closer",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "台風が 大阪に 近づいて います。",
+      "exampleEn": "A typhoon is coming closer to Osaka."
+    },
+    {
+      "id": "monohoshizao",
+      "word": "物干しざお",
+      "icon": "👕",
+      "easy": "洗濯物を かける 長い 棒です。",
+      "en": "laundry pole",
+      "kind": "life",
+      "jlpt": "N1",
+      "example": "風が 強いので、物干しざおを 下ろします。",
+      "exampleEn": "The wind is strong, so I take down the laundry pole."
+    },
+    {
+      "id": "teiden",
+      "word": "停電",
+      "icon": "💡",
+      "easy": "電気が 来なく なる ことです。",
+      "en": "power cut",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "台風で、停電に なる ことが あります。",
+      "exampleEn": "A typhoon sometimes causes a power cut."
+    },
+    {
+      "id": "kaichu-dento",
+      "word": "懐中電灯",
+      "icon": "🔦",
+      "easy": "手で 持つ 小さい 電気です。暗い 所で 使います。",
+      "en": "flashlight",
+      "kind": "life",
+      "jlpt": "N2",
+      "example": "停電の 前に、懐中電灯を 出します。",
+      "exampleEn": "I take out a flashlight before a power cut."
+    },
+    {
+      "id": "tomaru",
+      "word": "止まる",
+      "forms": ["止まります", "止まりました", "止まって", "止まった"],
+      "icon": "✋",
+      "easy": "動いて いた 物が、動かなく なります。",
+      "en": "to stop",
+      "kind": "life",
+      "jlpt": "N5",
+      "example": "台風で、電車が 止まります。",
+      "exampleEn": "The trains stop because of the typhoon."
+    },
+    {
+      "id": "keikaku-unkyu",
+      "word": "計画運休",
+      "icon": "🚆",
+      "easy": "台風などの 前に 決めて、電車を 止める ことです。",
+      "en": "planned train suspension",
+      "kind": "life",
+      "jlpt": "N1",
+      "example": "あしたは 計画運休です。家で 仕事を します。",
+      "exampleEn": "Trains are stopped as planned tomorrow. I will work from home."
+    },
+    {
+      "id": "shutcho",
+      "word": "出張",
+      "icon": "💼",
+      "easy": "仕事で、遠い 所へ 行く ことです。",
+      "en": "business trip",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "あした、東京へ 出張します。",
+      "exampleEn": "I am going to Tokyo on business tomorrow."
+    },
+    {
+      "id": "shinkansen",
+      "word": "新幹線",
+      "icon": "🚄",
+      "easy": "とても 速い 電車です。遠い 町へ 行きます。",
+      "en": "Shinkansen (bullet train)",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "新幹線で 東京へ 行きます。",
+      "exampleEn": "I go to Tokyo by Shinkansen."
+    },
+    {
+      "id": "joshaken",
+      "word": "乗車券",
+      "icon": "🎫",
+      "easy": "電車に 乗る 切符です。行く 所が 書いて あります。",
+      "en": "basic fare ticket",
+      "kind": "life",
+      "jlpt": "N2",
+      "example": "乗車券は、新大阪から 東京までです。",
+      "exampleEn": "The fare ticket is from Shin-Osaka to Tokyo."
+    },
+    {
+      "id": "gosha",
+      "word": "号車",
+      "icon": "🔢",
+      "easy": "電車の 何番目の 車かを 言う 言葉です。",
+      "en": "car number",
+      "kind": "life",
+      "jlpt": "N2",
+      "example": "わたしの 席は 12号車です。",
+      "exampleEn": "My seat is in car 12."
+    },
+    {
+      "id": "madogawa",
+      "word": "窓側",
+      "icon": "🪟",
+      "easy": "窓の 近くの 席です。",
+      "en": "window side",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "窓側の 席から、富士山が 見えます。",
+      "exampleEn": "You can see Mt. Fuji from the window seat."
+    },
+    {
+      "id": "shanai-hoso",
+      "word": "放送",
+      "icon": "📢",
+      "easy": "駅や 電車の 中で、みんなに 知らせる 声です。",
+      "en": "announcement",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "電車の 放送を 聞きます。",
+      "exampleEn": "I listen to the train announcement."
+    },
+    {
+      "id": "deck",
+      "word": "デッキ",
+      "icon": "🚪",
+      "easy": "新幹線の ドアの 近くの 所です。席は ありません。",
+      "en": "deck (area by the train doors)",
+      "kind": "life",
+      "jlpt": "N2",
+      "example": "デッキに 出て、電話を します。",
+      "exampleEn": "I go out to the deck and make a phone call."
+    },
+    {
+      "id": "nenmatsu-chosei",
+      "word": "年末調整",
+      "icon": "🧮",
+      "easy": "12月に、1年の 税金を 計算し直す ことです。",
+      "en": "year-end tax adjustment",
+      "kind": "life",
+      "jlpt": "N1",
+      "example": "年末調整の 紙を 会社に 出します。",
+      "exampleEn": "I hand in the year-end tax adjustment form to the company."
+    },
+    {
+      "id": "gensen-choshuhyo",
+      "word": "源泉徴収票",
+      "icon": "📄",
+      "easy": "1年の 給料と 税金が 書いて ある 紙です。",
+      "en": "tax withholding slip",
+      "kind": "life",
+      "jlpt": "N1",
+      "example": "会社から 源泉徴収票を もらいました。",
+      "exampleEn": "I received my tax withholding slip from the company."
+    },
+    {
+      "id": "fudosanya",
+      "word": "不動産屋",
+      "forms": ["不動産"],
+      "icon": "🏠",
+      "easy": "部屋や 家を 紹介する 店です。",
+      "en": "real estate office",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "不動産屋は、部屋を 紹介する 店です。",
+        "where": "部屋さがし",
+        "en": "A real estate office is a shop that introduces rooms."
+      },
+      "example": "不動産屋で 部屋を さがします。",
+      "exampleEn": "I look for a room at a real estate office."
+    },
+    {
+      "id": "madori",
+      "word": "間取り",
+      "forms": ["間取り図"],
+      "icon": "📐",
+      "easy": "部屋の 形と、どこに 何が あるかです。",
+      "en": "floor plan; room layout",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "3つの 部屋の 間取り図です。",
+        "where": "部屋さがし",
+        "en": "These are the floor plans of three rooms."
+      },
+      "example": "間取りは 1Kです。",
+      "exampleEn": "The layout is 1K (one room and a kitchen)."
+    },
+    {
+      "id": "daidokoro",
+      "word": "台所",
+      "icon": "🍳",
+      "easy": "料理を する 所です。",
+      "en": "kitchen",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "Kは 台所です。",
+        "where": "間取り図",
+        "en": "K means kitchen."
+      },
+      "example": "台所で 料理を します。",
+      "exampleEn": "I cook in the kitchen."
+    },
+    {
+      "id": "kanrihi",
+      "word": "管理費",
+      "icon": "💡",
+      "easy": "みんなが 使う 所の 電気や 掃除の お金です。",
+      "en": "maintenance fee",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "家賃は 5万円、管理費は 5千円です。",
+        "where": "間取り図",
+        "en": "The rent is 50,000 yen and the maintenance fee is 5,000 yen."
+      },
+      "example": "家賃と 管理費を 毎月 払います。",
+      "exampleEn": "I pay the rent and the maintenance fee every month."
+    },
+    {
+      "id": "hiatari",
+      "word": "日当たり",
+      "icon": "☀️",
+      "easy": "太陽の 光が 部屋に 入る ことです。",
+      "en": "amount of sunlight",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "日当たりが いいですね。",
+        "where": "部屋を 見る 日",
+        "en": "It gets a lot of sunlight."
+      },
+      "example": "この 部屋は 日当たりが いいです。",
+      "exampleEn": "This room gets a lot of sunlight."
+    },
+    {
+      "id": "konsento",
+      "word": "コンセント",
+      "icon": "🔌",
+      "easy": "電気を 使う ための、かべの 穴です。",
+      "en": "electrical outlet",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "コンセントは、かべに あります。",
+        "where": "部屋を 見る 日",
+        "en": "The outlet is on the wall."
+      },
+      "example": "コンセントで スマホを 充電します。",
+      "exampleEn": "I charge my phone at the outlet."
+    },
+    {
+      "id": "shikikin",
+      "word": "敷金",
+      "icon": "🔁",
+      "easy": "部屋を 借りる とき、預ける お金です。",
+      "en": "security deposit",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "敷金は、預ける お金です。",
+        "where": "はじめに 払う お金",
+        "en": "The security deposit is money you leave with the owner."
+      },
+      "example": "敷金は 家賃の 1か月分です。",
+      "exampleEn": "The deposit is one month's rent."
+    },
+    {
+      "id": "reikin",
+      "word": "礼金",
+      "icon": "🎁",
+      "easy": "部屋を 借りる とき、大家さんに 払う お礼の お金です。",
+      "en": "key money (not returned)",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "礼金は、返って きません。",
+        "where": "はじめに 払う お金",
+        "en": "Key money is not returned."
+      },
+      "example": "この 部屋は 礼金が ありません。",
+      "exampleEn": "This room has no key money."
+    },
+    {
+      "id": "keiyaku",
+      "word": "契約",
+      "icon": "🖊️",
+      "easy": "紙に 名前を 書いて する、大切な 約束です。",
+      "en": "contract",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "契約の 紙を よく 読みます。",
+        "where": "はじめに 払う お金",
+        "en": "I read the contract carefully."
+      },
+      "example": "部屋の 契約を します。",
+      "exampleEn": "I sign a contract for a room."
+    },
+    {
+      "id": "keihi",
+      "word": "経費",
+      "icon": "💴",
+      "easy": "仕事で 使った お金です。",
+      "en": "business expenses",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "仕事で 使った お金を「経費」と 言います。",
+        "where": "りささんの 説明",
+        "en": "Money used for work is called keihi."
+      },
+      "example": "経費を 会社に 出して もらいます。",
+      "exampleEn": "The company pays my business expenses."
+    },
+    {
+      "id": "rireki",
+      "word": "履歴",
+      "icon": "📜",
+      "easy": "前に した ことの 記録です。",
+      "en": "history; record",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "ICカードの 履歴を 見ます。",
+        "where": "ICカードの 履歴",
+        "en": "I look at my IC card history."
+      },
+      "example": "カードの 履歴を 紙に 出します。",
+      "exampleEn": "I print my card history."
+    },
+    {
+      "id": "ryoshusho",
+      "word": "領収書",
+      "icon": "🧾",
+      "easy": "お金を 払った ことが 分かる 紙です。",
+      "en": "receipt",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "タクシーに 乗ったら、領収書を もらいます。",
+        "where": "りささんの 説明",
+        "en": "When you take a taxi, you get a receipt."
+      },
+      "example": "店で 領収書を もらいました。",
+      "exampleEn": "I got a receipt at the shop."
+    },
+    {
+      "id": "kenkoushindan",
+      "word": "健康診断",
+      "forms": ["健診"],
+      "icon": "🩺",
+      "easy": "体が 元気か、しらべる ことです。",
+      "en": "health check",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "4月28日に 健康診断が あります。",
+        "where": "会社の お知らせ",
+        "en": "There is a health check on April 28."
+      },
+      "example": "会社の 健康診断を 受けます。",
+      "exampleEn": "I have my company's health check."
+    },
+    {
+      "id": "kensa",
+      "word": "検査",
+      "icon": "🔬",
+      "easy": "体や 物を くわしく しらべる ことです。",
+      "en": "test; examination",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "2番は 血の 検査です。",
+        "where": "健康診断の 会場",
+        "en": "Number 2 is the blood test."
+      },
+      "example": "目の 検査を します。",
+      "exampleEn": "I have an eye test."
+    },
+    {
+      "id": "shincho",
+      "word": "身長",
+      "icon": "📏",
+      "easy": "体の 高さです。",
+      "en": "height",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "1番で 身長を はかります。",
+        "where": "健康診断の 会場",
+        "en": "Your height is measured at number 1."
+      },
+      "example": "身長を はかります。",
+      "exampleEn": "I measure my height."
+    },
+    {
+      "id": "taiju",
+      "word": "体重",
+      "icon": "⚖️",
+      "easy": "体の 重さです。",
+      "en": "weight",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "1番で 体重を はかります。",
+        "where": "健康診断の 会場",
+        "en": "Your weight is measured at number 1."
+      },
+      "example": "体重を はかります。",
+      "exampleEn": "I measure my weight."
+    },
+    {
+      "id": "ketsuatsu",
+      "word": "血圧",
+      "icon": "🫀",
+      "easy": "血が 流れる 力です。",
+      "en": "blood pressure",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "田中さんの 血圧は Eです。",
+        "where": "結果の 紙",
+        "en": "Tanaka-san's blood pressure result is E."
+      },
+      "example": "病院で 血圧を はかります。",
+      "exampleEn": "My blood pressure is measured at the hospital."
+    },
+    {
+      "id": "kagu",
+      "word": "家具",
+      "icon": "🪑",
+      "easy": "たんすや 机や ベッドなど、部屋で 使う 大きい 物です。",
+      "en": "furniture",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "先に 家具を 止めます。",
+        "where": "家で そなえる",
+        "en": "First, we fix the furniture in place."
+      },
+      "example": "新しい 部屋に 家具を 置きます。",
+      "exampleEn": "I put furniture in my new room."
+    },
+    {
+      "id": "honnin-kakunin",
+      "word": "本人確認",
+      "icon": "🪪",
+      "easy": "「わたしが その 人です」と、カードなどで 見せる ことです。",
+      "en": "identity check",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "だから、本人確認の 物を 見せます。",
+        "where": "郵便局の 窓口",
+        "en": "So you show something that proves who you are."
+      },
+      "example": "本人確認の ため、在留カードを 見せました。",
+      "exampleEn": "I showed my residence card to prove who I am."
+    },
+    {
+      "id": "okihai",
+      "word": "置き配",
+      "icon": "📦",
+      "easy": "家に いない とき、荷物を 決めた 所に 置いて もらう ことです。",
+      "en": "drop-off delivery (left at a chosen place)",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "では、「置き配」を たのみましょう。",
+        "where": "マンションの 前",
+        "en": "Then let's ask for drop-off delivery."
+      },
+      "example": "昼は いないので、置き配を たのみました。",
+      "exampleEn": "I'm not home during the day, so I asked for drop-off delivery."
+    },
+    {
+      "id": "takuhai-box",
+      "word": "宅配ボックス",
+      "icon": "🗄️",
+      "easy": "いない とき、荷物を 入れて もらう、かぎの かかる 箱です。",
+      "en": "parcel locker",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "この 番号で、宅配ボックスを 開けます。",
+        "where": "マンションの 前",
+        "en": "You open the parcel locker with these numbers."
+      },
+      "example": "荷物は 宅配ボックスに あります。",
+      "exampleEn": "The package is in the parcel locker."
     }
   ]
 }

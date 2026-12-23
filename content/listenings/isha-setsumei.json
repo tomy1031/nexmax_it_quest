@@ -1,0 +1,253 @@
+{
+  "$comment": "1文ずつ 聞いて 打つ 練習（docs/design/16_社長の話.md §11）。診察の おわりの 説明。薬の 飲み方と「また 来る」ときを 聞く。薬の 名前と 飲む 日数は 言わない（処方せんに ない 事実を 足さない）。",
+  "id": "isha-setsumei",
+  "title": "お医者さんの 説明",
+  "focus": "薬は、いつ 飲みますか。いつ また 来ますか。",
+  "place": {
+    "stage": "byoin",
+    "week": 11,
+    "kind": "setsumei"
+  },
+  "participants": [
+    {
+      "id": "doctor",
+      "name": "お医者さん",
+      "voice": "Charon"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "doctor",
+      "text": "のどが 赤いです。風邪ですね。"
+    },
+    {
+      "speaker": "doctor",
+      "text": "今日と 明日は、休んで ください。"
+    },
+    {
+      "speaker": "doctor",
+      "text": "薬は、1日 3回 飲んで ください。"
+    },
+    {
+      "speaker": "doctor",
+      "text": "ご飯の あとに 飲んで ください。"
+    },
+    {
+      "speaker": "doctor",
+      "text": "水を たくさん 飲んで くださいね。"
+    },
+    {
+      "speaker": "doctor",
+      "text": "熱が 下がらない ときは、また 来て ください。"
+    }
+  ],
+  "keywords": [
+    "のど",
+    "赤い",
+    "風邪",
+    "今日",
+    "明日",
+    "休んで",
+    "薬",
+    "1日",
+    "3回",
+    "飲んで",
+    "ご飯",
+    "あと",
+    "水",
+    "たくさん",
+    "熱",
+    "下がらない",
+    "また",
+    "来て"
+  ],
+  "preOpen": ["ください", "です"],
+  "sounds": [
+    ["1日", "いちにち"],
+    ["3回", "さんかい"]
+  ],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "風邪",
+      "en": "a cold"
+    },
+    {
+      "word": "下がらない",
+      "en": "does not go down"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "風邪",
+        "en": "a cold"
+      },
+      {
+        "word": "下がらない",
+        "en": "does not go down"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "ashi",
+              "label": "足が 痛い",
+              "icons": ["🦵", "💥"]
+            },
+            {
+              "id": "nodo",
+              "label": "のどが 赤い",
+              "icons": ["😮", "🔴"]
+            },
+            {
+              "id": "me",
+              "label": "目が 赤い",
+              "icons": ["👁️", "🔴"]
+            }
+          ],
+          "answer": "nodo"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "hataraku",
+              "label": "会社へ 行く",
+              "image": "/img/words/shukkin.webp"
+            },
+            {
+              "id": "undo",
+              "label": "走る",
+              "icons": ["🏃", "☀️"]
+            },
+            {
+              "id": "yasumu",
+              "label": "2日 休む",
+              "icons": ["🛌", "2️⃣"]
+            }
+          ],
+          "answer": "yasumu"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "3",
+              "label": "1日 3回",
+              "icons": ["💊", "💊", "💊"]
+            },
+            {
+              "id": "1",
+              "label": "1日 1回",
+              "icons": ["💊"]
+            },
+            {
+              "id": "2",
+              "label": "1日 2回",
+              "icons": ["💊", "💊"]
+            }
+          ],
+          "answer": "3"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "mae",
+              "label": "ご飯の 前",
+              "icons": ["💊", "➡️", "🍚"]
+            },
+            {
+              "id": "neru",
+              "label": "寝る 前",
+              "icons": ["💊", "➡️", "🛌"]
+            },
+            {
+              "id": "ato",
+              "label": "ご飯の あと",
+              "icons": ["🍚", "➡️", "💊"]
+            }
+          ],
+          "answer": "ato"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "mizu",
+              "label": "水を 飲む",
+              "icons": ["🚰", "🥛", "🥛"]
+            },
+            {
+              "id": "coffee",
+              "label": "コーヒーを 飲む",
+              "icons": ["☕", "☕"]
+            },
+            {
+              "id": "sake",
+              "label": "お酒を 飲む",
+              "icons": ["🍺", "🍺"]
+            }
+          ],
+          "answer": "mizu"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "kaisha",
+              "label": "会社へ 行く",
+              "icons": ["🌡️", "⬆️", "🏢"]
+            },
+            {
+              "id": "mata",
+              "label": "また 病院に 来る",
+              "icons": ["🌡️", "⬆️", "🏥"]
+            },
+            {
+              "id": "shiyakusho",
+              "label": "市役所へ 行く",
+              "icons": ["🌡️", "⬆️", "🏛️"]
+            }
+          ],
+          "answer": "mata"
+        },
+        "action": {
+          "question": "薬を 飲みました。でも、まだ 熱が あります。どう しますか。",
+          "options": [
+            {
+              "text": "薬を 2倍 飲む"
+            },
+            {
+              "text": "もう 一度 病院に 行く",
+              "correct": true
+            },
+            {
+              "text": "そのまま 会社に 行く"
+            }
+          ],
+          "ok": "正解です。先生は「また 来て ください」と 言いました。",
+          "ng": "不正解です。また 病院に 行って、先生に 見て もらいます。"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "kiku-isha-setsumei",
+    "title": "お医者さんの 説明",
+    "text": "風邪。今日と 明日は 休む。薬は 1日 3回、ご飯の あと。熱が 下がらない ときは、また 病院へ。"
+  }
+}

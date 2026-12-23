@@ -5,7 +5,7 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { box, FLAT, merge } from "@/factory/kit";
 import { drawRuby, FONT_FAMILY, roundRect } from "@/factory/text-canvas";
 import { playSfx } from "@/lib/audio";
-import { DENGON_CALLS } from "@/lib/denwa-call";
+import { DENGON_CALLS, OUT_CALL } from "@/lib/denwa-call";
 import { DENGON_MEMOS, useDengonMemo } from "@/lib/dengon";
 import { t } from "@/lib/t";
 import { questEvents } from "@/stages/events";
@@ -63,6 +63,9 @@ export function DenwaParts({
   const showDesk = useWaiting("hendy-desk");
   const showBoard = useWaiting("ikisaki");
   const back = sectionId === "s03-modoru";
+  // 上級の 次の 日: 自分から かける（電話は 鳴らない。きのうの 行き先 ボードと 伝言メモは もう 無い）
+  const callOut = adv && sectionId === "s04-orikaeshi";
+  const showPrep = useWaiting("orikaeshi-memo");
   const hold = useToritsugiScene((s) => s.hold) && toritsugi;
 
   // 取り次ぎ: 場面の はじめの 様子（とちゅうから 始めた ときは もう 終わった fx を 当てる）
@@ -79,14 +82,15 @@ export function DenwaParts({
   const callerNo = adv ? (ADV_CALL?.callerNo ?? "") : CALLER_NO;
 
   // 電話を 取った あとは、受話器を 耳に 当てた ことに して 台から 外す。番号は 画面に 残す
-  const [answered, setAnswered] = useState(false);
+  const [answeredIn, setAnsweredIn] = useState("");
+  const answered = callOut ? answeredIn === sectionId : answeredIn !== "";
   const [placed, setPlaced] = useState(false);
   // 鳴るのは 出る 前だけ（取り次ぎでは 保留の あとにも 電話を 押す）
-  const ringing = phoneOn && !answered;
+  const ringing = phoneOn && !answered && !callOut;
   useEffect(
     () =>
       questEvents.on((name) => {
-        if (name === "click:phone") setAnswered(true);
+        if (name === "click:phone") setAnsweredIn(usePlay.getState().sectionId);
         // 取り次ぎでは 席を 見る だけ（メモは 置かない）
         if (name === "click:hendy-desk" && !toritsugi) setPlaced(true);
       }),
@@ -222,6 +226,7 @@ export function DenwaParts({
               position={[0.035, 0.0145, -0.06]}
               rotation={[-Math.PI / 2, 0, 0]}
               emissive
+              deps={[callOut]}
               draw={(ctx, w, h) => {
                 ctx.fillStyle = "#14324a";
                 ctx.fillRect(0, 0, w, h);
@@ -231,7 +236,7 @@ export function DenwaParts({
                 // 上級は 登録の ない 番号（だれからかは 電話で 聞く）
                 ctx.fillText(adv ? "TEL" : "Aoba", w / 2, h * 0.38);
                 ctx.font = `800 ${h * 0.3}px ${FONT_FAMILY}`;
-                ctx.fillText(callerNo, w / 2, h * 0.8);
+                ctx.fillText(callOut ? "14:00" : callerNo, w / 2, h * 0.8);
                 ctx.textAlign = "left";
               }}
             />
@@ -296,7 +301,7 @@ export function DenwaParts({
       )}
 
       {/* 上級: ヘンディさんの 机の 行き先 ボード（外出・17:00 もどり。濃い 字は 白い 地に 黒。もどると しまう） */}
-      {adv && !back && (
+      {adv && !back && !callOut && (
         <Interactable
           id="ikisaki"
           approach={[DENWA_HENDY_DESK_X + 0.15, 1.75]}
@@ -371,7 +376,7 @@ export function DenwaParts({
       </Interactable>
 
       {/* 置いた 伝言メモ（ピンクの 紙。学生が 書いた 字が そのまま 出る） */}
-      {(placed || back) && (
+      {(placed || back) && !callOut && (
         <CanvasPanel
           width={0.36}
           height={0.26}
@@ -411,6 +416,18 @@ export function DenwaParts({
         />
       )}
 
+      {/* 上級の 次の 日: 電話の 左の「折り返しの メモ」（番号・用件・答え） */}
+      {callOut && OUT_CALL?.prep && (
+        <Interactable
+          id="orikaeshi-memo"
+          approach={[TORITSUGI_CARD[0], 1.65]}
+          marker={[TORITSUGI_CARD[0], 1.25, TORITSUGI_CARD[2]]}
+          disabled={!showPrep}
+        >
+          <PrepCard title={OUT_CALL.prep.title} lines={OUT_CALL.prep.lines} />
+        </Interactable>
+      )}
+
       {/* 日本の なぜ？（上級は 電話の 横に「復唱」だけ。初級で 見た 説明は 出さない） */}
       {adv && (
         <WhySpot
@@ -443,6 +460,43 @@ export function DenwaParts({
         </>
       )}
     </>
+  );
+}
+
+/** 上級: 電話の 左に 立てた「折り返しの メモ」（ヘンディさんが 書いた。薄い 黄色の 紙に 濃い 字）。 */
+function PrepCard({ title, lines }: { title: string; lines: readonly string[] }) {
+  return (
+    <group position={TORITSUGI_CARD} rotation={[-0.25, 0.35, 0]}>
+      <mesh position={[0, 0, -0.006]}>
+        <boxGeometry args={[0.36, 0.25, 0.008]} />
+        <meshStandardMaterial color="#8a6a2f" />
+      </mesh>
+      <CanvasPanel
+        width={0.34}
+        height={0.23}
+        ppm={2000}
+        position={[0, 0, 0]}
+        fontText={[title, ...lines].join("")}
+        draw={(ctx, w, h) => {
+          ctx.fillStyle = "#fffbe8";
+          ctx.fillRect(0, 0, w, h);
+          // 見出しの 帯（濃い 地に 白い 字）
+          ctx.fillStyle = "#5b4a8b";
+          ctx.fillRect(0, 0, w, h * 0.22);
+          drawRuby(ctx, title, w / 2, h * 0.185, {
+            size: h * 0.095,
+            color: "#ffffff",
+            align: "center",
+          });
+          lines.forEach((text, i) =>
+            drawRuby(ctx, text, w * 0.05, h * (0.4 + i * 0.185), {
+              size: h * 0.085,
+              color: "#1f2328",
+            }),
+          );
+        }}
+      />
+    </group>
   );
 }
 

@@ -1,9 +1,11 @@
 import { Fragment, useState } from "react";
-import { Redirect, useLocation } from "wouter";
+import { Redirect, useLocation, useSearch } from "wouter";
+import { ListenWeeks } from "@/app/ListenWeeks";
 import { useSetupComplete } from "@/app/use-setup";
 import type { Skit } from "@/content/schema";
 import { playSfx } from "@/lib/audio";
-import { partLabels, skitById, SKITS, skitText, type SkitPart } from "@/lib/homework";
+import { partLabels, shiftWeek, skitById, SKITS, skitText, type SkitPart } from "@/lib/homework";
+import { loadHoliday } from "@/lib/homework-records";
 import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
 import { GlossChips } from "@/ui/GlossChips";
@@ -18,6 +20,7 @@ const BASE = import.meta.env.BASE_URL;
  * - /skits/:id … 台本。学生は 家で 両方の 役を 声に 出して 覚える（片方の 役を かくして 練習できる）。
  *   先生は 印刷できる（新入社員の 名前の 所は、学生が 自分の 名前を 書く 線に なる）。
  * 確かめるのは 教室（ペアで 紙を 見ないで 言う。役は 当日 くじ）。アプリでは 答えさせない。
+ * 休みの 週（§15）は 先生の 端末に だけ 残る。先生の 画面から 開いた とき（?class=学校:期）は、週の 番号を ずらして 出す。
  */
 export default function SkitScreen({ skitId }: { skitId?: string }) {
   if (!skitId) return <SkitList />;
@@ -60,6 +63,7 @@ function Header({ onBack, title }: { onBack: () => void; title: string }) {
 function SkitList() {
   const [, navigate] = useLocation();
   const setupOk = useSetupComplete();
+  const { query, weekOf } = useClassWeeks();
   return (
     <main className="bg-pastel-page pretty-scroll h-full overflow-y-auto" data-testid="skit-list">
       <div className="mx-auto flex w-full max-w-[980px] flex-col gap-4 px-4 pt-3 pb-10 md:px-6">
@@ -82,7 +86,7 @@ function SkitList() {
                 className="glass flex h-full w-full flex-col items-start gap-1.5 rounded-[24px] border-[3px] border-[#e6d4b3] px-5 py-4 text-left transition hover:-translate-y-0.5"
                 onClick={() => {
                   playSfx("click");
-                  navigate(`/skits/${s.id}`);
+                  navigate(`/skits/${s.id}${query}`);
                 }}
                 data-testid={`skit-open-${s.id}`}
               >
@@ -90,7 +94,9 @@ function SkitList() {
                   <RubyText text={t("skit.name", { title: s.title })} />
                 </span>
                 <span className="rounded-full bg-[#2d6fb0] px-3 pt-2.5 pb-0.5 text-xs leading-tight font-extrabold text-white">
-                  <RubyText text={t("skit.when", { week: s.week, present: s.present })} />
+                  <RubyText
+                    text={t("skit.when", { week: weekOf(s.week), present: weekOf(s.present) })}
+                  />
                 </span>
                 <span className="text-cocoa text-sm leading-relaxed font-bold">
                   <RubyText text={s.scene} />
@@ -100,6 +106,11 @@ function SkitList() {
           ))}
         </ul>
         <GlossChips texts={SKITS.map((s) => s.scene)} />
+        {/* 週ごとの 聞く 練習（docs/design/16_社長の話.md §11） */}
+        <h2 className="text-ink mt-2 text-xl leading-relaxed font-black">
+          🎧 <RubyText text={t("listenList.hwTitle")} />
+        </h2>
+        <ListenWeeks />
         {/* 第22週の 宿題: チームの 発表で 自分が 言う 文（§15） */}
         <button
           type="button"
@@ -116,6 +127,17 @@ function SkitList() {
       </div>
     </main>
   );
+}
+
+/** 先生の 画面の「休みの 週」で ずらした 週（学生が ふつうに 開いた ときは、台本の 週の まま）。 */
+function useClassWeeks() {
+  const search = useSearch();
+  const classKey = new URLSearchParams(search).get("class");
+  const holiday = classKey ? loadHoliday(classKey) : null;
+  return {
+    query: classKey ? `?class=${encodeURIComponent(classKey)}` : "",
+    weekOf: (week: number) => shiftWeek(week, holiday),
+  };
 }
 
 /** 台本の 文（%nickname% の 所は、画面では 自分の 名前、印刷では 名前を 書く 線）。 */
@@ -143,6 +165,8 @@ function SkitPage({ skit }: { skit: Skit }) {
   const nickname = useGame((s) => s.profile.nickname) || t("skit.you");
   const [hide, setHide] = useState<SkitPart | null>(null);
   const [shown, setShown] = useState<Record<number, true>>({});
+  const { query, weekOf } = useClassWeeks();
+  const present = weekOf(skit.present);
   const roleOf = (id: string) => skit.roles.find((r) => r.id === id);
 
   return (
@@ -152,12 +176,15 @@ function SkitPage({ skit }: { skit: Skit }) {
       data-skit={skit.id}
     >
       <div className="mx-auto flex w-full max-w-[980px] flex-col gap-4 px-4 pt-3 pb-10 md:px-6 print:max-w-none print:gap-2 print:p-0">
-        <Header onBack={() => navigate("/skits")} title={t("skit.name", { title: skit.title })} />
+        <Header
+          onBack={() => navigate(`/skits${query}`)}
+          title={t("skit.name", { title: skit.title })}
+        />
 
         {/* 印刷の ときだけ: 題と 名前の 欄 */}
         <div className="hidden items-end justify-between gap-4 border-b-2 border-[#4a3426] pb-1 print:flex">
           <p className="text-xl font-black">
-            <RubyText text={t("skit.printTitle", { title: skit.title, present: skit.present })} />
+            <RubyText text={t("skit.printTitle", { title: skit.title, present })} />
           </p>
           <p className="text-base font-bold">
             <RubyText text={t("wset.printName")} />
@@ -170,7 +197,7 @@ function SkitPage({ skit }: { skit: Skit }) {
             <RubyText text={skit.scene} />
           </p>
           <p className="text-cocoa text-sm leading-relaxed font-bold" data-testid="skit-how">
-            <RubyText text={t("skit.how", { present: skit.present })} />
+            <RubyText text={t("skit.how", { present })} />
           </p>
           <p className="flex flex-wrap gap-2 text-sm font-bold">
             {(["a", "b"] as const).map((p) => (

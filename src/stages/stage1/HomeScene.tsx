@@ -17,7 +17,12 @@ import { useGame, useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { Poster } from "@/factory/subway-parts";
 import { HomeUmbrellaStand } from "@/factory/rain-parts";
+import { EmsHomeExtras } from "@/stages/life/EmsHome";
+import { SONAE_ANCHORS, SONAE_SHOTS, SonaeHome } from "@/stages/life/SonaeHome";
+import { KurashiKami } from "@/stages/stage2/kurashi-office";
+import { TaifuHomeExtras } from "@/stages/life/TaifuHome";
 import { YubinHomeExtras } from "@/stages/life/YubinHome";
+import { EMS_BOX, EMS_HOME_ANCHORS, EMS_HOME_SHOTS } from "@/stages/life/yubinkyoku-parts";
 import { YUBIN_HOME_ANCHORS, YUBIN_HOME_SHOTS } from "@/stages/life/yubin-parts";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
@@ -115,6 +120,8 @@ export function HomeScene({
     anchors: {
       bed: { pos: [-1.35, 0, -1.3], yaw: Math.PI / 2 },
       desk: { pos: [-0.3, 0, -1.1], yaw: Math.PI },
+      ...EMS_HOME_ANCHORS,
+      ...SONAE_ANCHORS,
       ...(yubin ? YUBIN_HOME_ANCHORS : {}),
     },
     walk: WALK,
@@ -130,8 +137,16 @@ export function HomeScene({
       genkan: { pos: [1.85, 1.3, 3.4], look: [2.4, 0.5, 1.95], fov: 40 },
       // 玄関の ドアの メモ（家を 出る 時間。docs/design/21_行き方を調べる.md）
       "door-note": { pos: [2.0, 1.55, 1.4], look: [3.1, 1.45, 1.4], fov: 38 },
+      // 冷蔵庫の 横の メモ（健康診断の 前の 日の 夜。docs/design/25_生活のステージ2.md）
+      fridge: { pos: [1.45, 1.6, -0.75], look: [0.9, 1.0, -2.2], fov: 44 },
       // 体温計の アップ（病院の ステージ。docs/design/08_ランチと飲み会.md §5-5）
       thermo: { pos: [-1.18, 0.92, -2.12], look: [-1.42, 0.5, -2.42], fov: 34 },
+      // 国際郵便の 箱（テーブルの 上。docs/design/25_生活のステージ2.md §4）
+      ...EMS_HOME_SHOTS,
+      // 家での そなえ（地震の ステージ。docs/design/08_ランチと飲み会.md §5-6）
+      ...SONAE_SHOTS,
+      // テレビの 天気の 図（台風の ステージ）
+      "taifu-tv": { pos: [-0.62, 0.98, 0.98], look: [0.4, 0.8, 0.9], fov: 44 },
       ...(yubin ? YUBIN_HOME_SHOTS : {}),
     },
     // 手前の上から ななめに見下ろす（向きは かえない）
@@ -156,8 +171,19 @@ export function HomeScene({
   const low = useSettings((v) => v.quality) === "low";
   const stageId = usePlay((s) => s.stageId);
   const stageDay = usePlay((s) => s.stageDay) ?? HIRE_DAY;
-  // カレンダーの 日: 前の 日の 夜は 入社式の 前の 日、再配達を 受け取る 夜は 次の 日、ほかは その ステージの 日
-  const today = homeDate(stageDay, night ? -1 : yubin ? 1 : 0);
+  // 地震の ステージの 家での そなえ: たんす・テレビ・電子レンジは SonaeHome が 出す（ゆれると 倒れる）
+  const sonae = stageId === "bosai";
+  // カレンダーの 日: 前の 日の 夜は 入社式の 前の 日、再配達を 受け取る 夜は 次の 日、台風の 朝と 家での そなえは 2日 あと、ほかは その ステージの 日
+  const today = homeDate(
+    stageDay,
+    night
+      ? -1
+      : yubin || stageId === "nenmatsu"
+        ? 1
+        : sonae || (rain && stageId === "taifu")
+          ? 2
+          : 0,
+  );
   const winter = sceneSeason(stageDay) === "winter";
   const leaveAt = useGame((s) => s.leaveAt);
   const [umbrellaTaken, setUmbrellaTaken] = useState(false);
@@ -172,8 +198,10 @@ export function HomeScene({
   );
 
   // 3D の 目覚ましの 時刻（台本の time-card・sleep が 決める。決めて いなければ 夜は 21:00、朝は 7:00）
-  const clock = usePlay((s) => s.clock) ?? (night ? "21:00" : "7:00");
+  const stageClock = usePlay((s) => s.clock) ?? (night ? "21:00" : "7:00");
   const [lightsOff, setLightsOff] = useState(false);
+  // 家での そなえの 夜は 停電なので、時計も 消える
+  const clock = sonae && lightsOff ? "" : stageClock;
   // はじめ（目覚まし）は、ベッドで寝ている。fx wake-up で起きて、ベッドの横に立つ
   const [sleeping, setSleeping] = useState(() => usePlay.getState().sectionId === "s01-wake");
   useEffect(() => {
@@ -189,6 +217,11 @@ export function HomeScene({
         player.target = null;
         player.path = [];
         player.pose = { kind: "sleep", pos: SLEEP_POS, yaw: 0 };
+        return;
+      }
+      if (id === "asa") {
+        // 夜の あと、朝に なる（家での そなえ）
+        setLightsOff(false);
         return;
       }
       if (id !== "wake-up") return;
@@ -338,7 +371,7 @@ export function HomeScene({
       ) : (
         <Lights preset={rain ? "rain" : "room"} />
       )}
-      <color attach="background" args={[dark ? "#3d4a72" : "#d8f3ff"]} />
+      <color attach="background" args={[dark || lightsOff ? "#3d4a72" : "#d8f3ff"]} />
       <mesh geometry={room} material={roomMat} />
       {/* 軽量な木目フローリング（部屋＋ろうか） */}
       <WoodFloor
@@ -383,7 +416,7 @@ export function HomeScene({
         opacity={0.3}
       />
       {/* 朝の窓からの明るい日だまり（雨の朝は消す） */}
-      {!rain && !dark && (
+      {!rain && !dark && !lightsOff && (
         <SunbeamPatch
           position={[-0.45, -1.15]}
           size={[2.65, 3.1]}
@@ -414,7 +447,7 @@ export function HomeScene({
       <Prop url="home/table-lamp" position={[-1.55, 0.5, -2.62]} scale={0.8} />
       <Prop url="home/cushion" position={[-2.95, 0.55, -2.25]} rotationY={0.3} />
       <Prop url="home/wall-art" position={[-3.18, 0.05, -1.6]} rotationY={Math.PI / 2} />
-      <Prop url="home/wardrobe" position={[-2.9, 0, 0]} rotationY={Math.PI / 2} />
+      {!sonae && <Prop url="home/wardrobe" position={[-2.9, 0, 0]} rotationY={Math.PI / 2} />}
       <Prop url="home/basket" position={[-2.95, 0, 1.75]} />
       <Prop url="home/laundry" position={[-2.3, 0, 1.85]} />
       {/* ソファ・テーブル・テレビ（テレビは 部屋の 右の かべの前） */}
@@ -431,15 +464,20 @@ export function HomeScene({
           scale={0.68}
         />
       )}
-      <Prop url="home/tv" position={[0.42, 0.4, 0.9]} rotationY={-Math.PI / 2} scale={0.85} />
+      {!sonae && (
+        <Prop url="home/tv" position={[0.42, 0.4, 0.9]} rotationY={-Math.PI / 2} scale={0.85} />
+      )}
       {/* ろうか: 冷蔵庫と電子レンジ・キッチン */}
       <Prop url="home/fridge" position={[0.92, 0, -2.4]} rotationY={Math.PI / 2} scale={0.8} />
-      <Prop
-        url="home/microwave"
-        position={[0.92, 1.52, -2.4]}
-        rotationY={Math.PI / 2}
-        scale={0.8}
-      />
+      {stageId === "kenshin" && <KenshinFridge />}
+      {!sonae && (
+        <Prop
+          url="home/microwave"
+          position={[0.92, 1.52, -2.4]}
+          rotationY={Math.PI / 2}
+          scale={0.8}
+        />
+      )}
       <Prop url="home/kitchen" position={[0.86, 0, 1.0]} rotationY={Math.PI / 2} scale={0.85} />
       {/* 日本の 3D 素材（docs/design/12_日本の3D素材.md §6 の 順 6）: 炊飯器・せんたく機・玄関の 土間 */}
       {!low && (
@@ -461,12 +499,25 @@ export function HomeScene({
       <Poster kind="osaka" position={[-2.45, 1.75, -2.79]} />
       {/* 同じ部屋が使い回されても、窓の絵は新しい時刻・天気で描き直す。 */}
       <WindowView
-        key={`${dark ? "night" : "day"}-${rain ? "rain" : "dry"}`}
+        key={`${dark || lightsOff ? "night" : "day"}-${rain ? "rain" : "dry"}`}
         rain={rain}
-        night={dark}
+        night={dark || lightsOff}
       />
       <Calendar date={today} />
       {yubin && <YubinHomeExtras />}
+      {sonae && <SonaeHome />}
+      {stageId === "ems" && <EmsHomeExtras />}
+      {stageId === "nenmatsu" && (
+        <>
+          <KurashiKami doc="nenmatsu-okasan" pos={EMS_BOX} approach={[-0.4, 0.1]} yaw={Math.PI} />
+          <WhySpot
+            why="nenmatsu-yaku"
+            position={[EMS_BOX[0] + 0.02, EMS_BOX[1] + 0.03, EMS_BOX[2] + 0.24]}
+            size={[0.3, 0.06, 0.12]}
+          />
+        </>
+      )}
+      {stageId === "taifu" && !rain && <TaifuHomeExtras />}
       {stageId === "stage1" && leaveAt && !rain && !yubin && <LeaveNote time={leaveAt} />}
       {rain && (
         <Interactable
@@ -648,7 +699,7 @@ function Thermometer({ focus }: { focus: string | null }) {
 }
 
 /** 窓の外（朝の空とふわふわ雲、遠くの街並み、手前の季節の木）。窓のガラスの所に貼る（かべより前）。 */
-function WindowView({ rain, night = false }: { rain: boolean; night?: boolean }) {
+export function WindowView({ rain, night = false }: { rain: boolean; night?: boolean }) {
   return (
     <CanvasPanel
       width={1.6}
@@ -825,5 +876,47 @@ function Calendar({ date: d }: { date: Date }) {
           });
       }}
     />
+  );
+}
+
+/** 健康診断の 前の 日の 夜: 冷蔵庫（押すと 食べる 物を 決める）と、横に はった 決まりの メモ。 */
+function KenshinFridge() {
+  const waiting = usePlay((s) => s.waitingFor);
+  const text = t("kenshin.fridge");
+  return (
+    <>
+      <Interactable
+        id="fridge"
+        approach={[1.15, -1.6]}
+        marker={[0.92, 1.75, -2.2]}
+        disabled={waiting !== "click:fridge"}
+      >
+        <mesh position={[0.92, 0.8, -2.4]}>
+          <boxGeometry args={[0.6, 1.6, 0.62]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      </Interactable>
+      <CanvasPanel
+        width={0.4}
+        height={0.3}
+        ppm={900}
+        position={[0.89, 1.12, -2.15]}
+        fontText={text}
+        draw={(ctx, w, h) => {
+          ctx.fillStyle = "#fff6c9";
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = "#c0392b";
+          ctx.beginPath();
+          ctx.arc(w / 2, h * 0.08, h * 0.05, 0, Math.PI * 2);
+          ctx.fill();
+          const [a, b] = [
+            text.slice(0, text.indexOf(" ", 3)),
+            text.slice(text.indexOf(" ", 3) + 1),
+          ];
+          drawRuby(ctx, a, w / 2, h * 0.48, { size: h * 0.15, color: "#24343a", align: "center" });
+          drawRuby(ctx, b, w / 2, h * 0.86, { size: h * 0.15, color: "#24343a", align: "center" });
+        }}
+      />
+    </>
   );
 }

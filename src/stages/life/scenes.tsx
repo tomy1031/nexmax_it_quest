@@ -11,9 +11,22 @@ import { GomiScene } from "@/stages/life/GomiScene";
 import { ClinicScene } from "@/stages/life/ClinicScene";
 import { BosaiScene } from "@/stages/life/BosaiScene";
 import { YubinScene } from "@/stages/life/YubinScene";
+import { ShinHomeScene, ShinKaisatsuScene, ShinShanaiScene } from "@/stages/life/ShinkansenScene";
+import { VerandaScene } from "@/stages/life/VerandaScene";
+import { YubinkyokuScene } from "@/stages/life/YubinkyokuScene";
 import { HomeScene } from "@/stages/stage1/HomeScene";
 import { KyotoEkiScene } from "@/stages/life/KyotoEkiScene";
 import { InariScene } from "@/stages/life/InariScene";
+import { NaraEkiScene } from "@/stages/life/NaraEkiScene";
+import { NaraKoenScene } from "@/stages/life/NaraKoenScene";
+import { DaibutsuScene } from "@/stages/life/DaibutsuScene";
+import { KobeEkiScene } from "@/stages/life/KobeEkiScene";
+import { KitanoScene } from "@/stages/life/KitanoScene";
+import { NankinmachiScene } from "@/stages/life/NankinmachiScene";
+import { MerikenScene } from "@/stages/life/MerikenScene";
+import { FudosanScene } from "@/stages/life/FudosanScene";
+import { KenshinScene } from "@/stages/life/KenshinScene";
+import { HeyaRoomScene } from "@/stages/life/HeyaRoomScene";
 
 /** 台本の scene の名前 → 3D の場面（生活の ステージ）。 */
 export function LifeScene({ id }: { id: SceneId }) {
@@ -45,11 +58,47 @@ export function LifeScene({ id }: { id: SceneId }) {
       return <YubinScene />;
     case "home-yubin":
       return <HomeScene yubin />;
+    // 郵便局の 中（国際郵便）
+    case "yubinkyoku":
+      return <YubinkyokuScene />;
+    // 自分の 部屋の ベランダ（台風の 準備）
+    case "veranda":
+      return <VerandaScene />;
+    // 新幹線（東京へ 出張）
+    case "shin-kaisatsu":
+      return <ShinKaisatsuScene />;
+    case "shin-home":
+      return <ShinHomeScene />;
+    case "shin-shanai":
+      return <ShinShanaiScene />;
     // 週末の 京都（京都駅 → 伏見稲荷大社）
     case "kyoto-eki":
       return <KyotoEkiScene />;
     case "inari":
       return <InariScene />;
+    // 週末の 奈良（近鉄の 駅 → 奈良公園 → 大仏殿）
+    case "nara-eki":
+      return <NaraEkiScene />;
+    case "nara-koen":
+      return <NaraKoenScene />;
+    case "daibutsu":
+      return <DaibutsuScene />;
+    // 週末の 神戸（大阪の 駅 → 北野の 丘 → 南京町 → 海の 前の 震災の 記録）
+    case "kobe-eki":
+      return <KobeEkiScene />;
+    case "kitano":
+      return <KitanoScene />;
+    case "nankinmachi":
+      return <NankinmachiScene />;
+    case "meriken":
+      return <MerikenScene />;
+    // 部屋を 借りる（不動産屋 → 見に 行く 空の 部屋）
+    case "fudosan":
+      return <FudosanScene />;
+    case "heya-room":
+      return <HeyaRoomScene />;
+    case "kenshin-kaijo":
+      return <KenshinScene />;
     default:
       return null;
   }

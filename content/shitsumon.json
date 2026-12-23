@@ -1,5 +1,20 @@
 {
   "$comment": "チャットで 先輩に 質問する（台本の panel \"shitsumon\" の mode「id:step」）。docs/design/09_チケットと朝礼.md §12。ターミナルの 字（cmd・out・base・paste）は 本物と 同じ 英語。need・good・anyOf は 決まりの 判定、context・check は AI に わたす 英語（学生は 読まない）。",
+  "shell": {
+    "notFound": "その コマンドは ありません。つづりを 確かめましょう。",
+    "near": "つづりが 少し ちがいます。1文字ずつ 見て 直しましょう。",
+    "space": "空白（スペース）の 場所を 直しましょう。",
+    "fullwidth": "全角の 文字が あります。半角の 英語で 打ちましょう。",
+    "noScript": "その 名前は ありません。「npm run」で 名前を 見ましょう。",
+    "scripts": "名前が 出ました。動かす 名前を 1つ 選んで 打ちましょう。",
+    "npmUnknown": "npm に その 命令は ありません。つづりを 確かめましょう。",
+    "danger": "この コマンドは 動かしません。使う 前に、先輩と 確かめます。",
+    "harmless": "動きました。でも、今 知りたい ことは まだ 出て いません。",
+    "unused": "この 練習では 動かしません。上の 文を もう 一度 読みましょう。",
+    "multi": "コマンドは 1つずつ 打ちましょう。",
+    "same": "同じ エラーです。先に、エラーの 原因を 調べましょう。",
+    "rerun": "調べる ことは 終わりました。もう 一度「%cmd%」を 打ちましょう。"
+  },
   "tasks": [
     {
       "id": "aoba-dev",
@@ -14,7 +29,8 @@
       ],
       "run": {
         "cmd": "npm run dev",
-        "out": ["", "> aoba-reserve@0.1.0 dev", "> vite", "", "!sh: vite: command not found"]
+        "out": ["", "> aoba-reserve@0.1.0 dev", "> vite", "", "!sh: vite: command not found"],
+        "tips": ["「npm run」の あとに、動かす 名前を 書きます。", "npm run ＿＿＿"]
       },
       "fix": {
         "ask": "エラーを 直す コマンドを 選びましょう。",
@@ -42,7 +58,8 @@
               "",
               "added 214 packages, and audited 215 packages in 9s",
               "found 0 vulnerabilities"
-            ]
+            ],
+            "accept": ["npm i", "npm install vite", "npm i vite"]
           },
           {
             "cmd": "sudo npm run dev",
@@ -56,6 +73,15 @@
           "> vite",
           "",
           "!You are using Node.js 16.20.2. Vite requires Node.js version 20.19+ or 22.12+. Please upgrade your Node.js version."
+        ],
+        "askTyped": "エラーを 直す コマンドを 打ちましょう。",
+        "tips": ["vite が まだ 入って いません。npm で 入れます。", "npm ＿＿＿＿＿＿＿"],
+        "typed": [
+          {
+            "cmd": "vite",
+            "out": ["!zsh: command not found: vite"],
+            "hint": "vite が まだ 入って いません。npm で 入れましょう。"
+          }
         ]
       },
       "ask": {
@@ -218,6 +244,12 @@
               "Computing checksum with shasum -a 256",
               "Checksums matched!",
               "Now using node v20.19.5 (npm v10.8.2)"
+            ],
+            "accept": [
+              "nvm install v20",
+              "nvm install 20.19",
+              "nvm install 20.19.5",
+              "nvm install v20.19.5"
             ]
           },
           {
@@ -235,6 +267,24 @@
           "",
           "+  ➜  Local:   http://localhost:5173/",
           "   ➜  Network: use --host to expose"
+        ],
+        "askTyped": "ヘンディさんの チャットを 読んで、コマンドを 打ちましょう。",
+        "tips": ["Node.js を 入れる コマンドは、チャットに あります。", "nvm ＿＿＿＿＿＿＿ ＿＿"],
+        "typed": [
+          {
+            "cmd": "nvm use 20",
+            "out": [
+              "!N/A: version \"v20\" is not yet installed.",
+              "",
+              "You need to run `nvm install 20` to install and use it."
+            ],
+            "hint": "まだ 入って いません。エラーの 文を 読みましょう。"
+          },
+          {
+            "cmd": "nvm install",
+            "out": [],
+            "hint": "入れる 番号も 書きましょう。チャットに あります。"
+          }
         ]
       },
       "thanks": {
@@ -288,6 +338,17 @@
         "model": "nvm install 20 で 解決しました。ありがとう ございました。",
         "check": "Does it say the problem is solved, what fixed it (nvm / Node 20), and thank the senior politely?",
         "reply": ["よかったです！", "直し方も 書いて くれて、ありがとう ございます。"]
+      },
+      "shell": {
+        "typing": "optional",
+        "node": "v16.20.2",
+        "npm": "8.19.4",
+        "version": "0.1.0",
+        "scripts": {
+          "dev": "vite",
+          "build": "vite build"
+        },
+        "ls": "README.md        index.html       package.json     src              vite.config.ts"
       }
     },
     {
@@ -323,7 +384,8 @@
           "}",
           "",
           "Node.js v20.19.5"
-        ]
+        ],
+        "tips": ["「npm run」だけ 打つと、動かす 名前が 出ます。", "npm run ＿＿＿"]
       },
       "fix": {
         "ask": "3000番の ポートが 使われて います。何が 使って いるか、調べましょう。",
@@ -344,7 +406,15 @@
               "COMMAND   PID USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME",
               "node    48213  you   23u  IPv6 0x3f2a9c1d7e5b8a40      0t0  TCP *:3000 (LISTEN)"
             ],
-            "ok": true
+            "ok": true,
+            "accept": [
+              "lsof -nP -i:3000",
+              "lsof -n -P -i :3000",
+              "lsof -Pn -i :3000",
+              "lsof -nP -iTCP:3000",
+              "lsof -nP -i TCP:3000",
+              "lsof -nP -i tcp:3000"
+            ]
           }
         ],
         "rerun": [
@@ -372,6 +442,69 @@
           "}",
           "",
           "Node.js v20.19.5"
+        ],
+        "tips": ["ポートを 調べる コマンドは「lsof」です。", "lsof -nP -i :＿＿＿＿"],
+        "typed": [
+          {
+            "cmd": "lsof -i :3000",
+            "out": [
+              "COMMAND   PID USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME",
+              "node    48213  you   23u  IPv6 0x3f2a9c1d7e5b8a40      0t0  TCP *:hbci (LISTEN)"
+            ],
+            "ok": true
+          },
+          {
+            "cmd": "lsof -i:3000",
+            "out": [
+              "COMMAND   PID USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME",
+              "node    48213  you   23u  IPv6 0x3f2a9c1d7e5b8a40      0t0  TCP *:hbci (LISTEN)"
+            ],
+            "ok": true
+          },
+          {
+            "cmd": "lsof -i tcp:3000",
+            "out": [
+              "COMMAND   PID USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME",
+              "node    48213  you   23u  IPv6 0x3f2a9c1d7e5b8a40      0t0  TCP *:hbci (LISTEN)"
+            ],
+            "ok": true
+          },
+          {
+            "cmd": "lsof -i TCP:3000",
+            "out": [
+              "COMMAND   PID USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME",
+              "node    48213  you   23u  IPv6 0x3f2a9c1d7e5b8a40      0t0  TCP *:hbci (LISTEN)"
+            ],
+            "ok": true
+          },
+          {
+            "cmd": "lsof -iTCP:3000",
+            "out": [
+              "COMMAND   PID USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME",
+              "node    48213  you   23u  IPv6 0x3f2a9c1d7e5b8a40      0t0  TCP *:hbci (LISTEN)"
+            ],
+            "ok": true
+          },
+          {
+            "cmd": "lsof -i :*",
+            "out": [],
+            "hint": "ポートの 番号が ちがいます。エラーの 文の 番号を 見ましょう。"
+          },
+          {
+            "cmd": "lsof -nP -i :*",
+            "out": [],
+            "hint": "ポートの 番号が ちがいます。エラーの 文の 番号を 見ましょう。"
+          },
+          {
+            "cmd": "lsof*",
+            "out": [],
+            "hint": "lsof は 合って います。うしろに「-i :番号」を 書きましょう。"
+          },
+          {
+            "cmd": "ps*",
+            "out": [],
+            "hint": "ps は プログラムを 見る コマンドです。ポートは lsof で 見ます。"
+          }
         ]
       },
       "ask": {
@@ -632,7 +765,12 @@
           {
             "cmd": "ps -p 48213 -o user,command",
             "ok": true,
-            "out": ["USER  COMMAND", "you   node /Users/you/work/aoba-reserve/server/index.js"]
+            "out": ["USER  COMMAND", "you   node /Users/you/work/aoba-reserve/server/index.js"],
+            "accept": [
+              "ps -o user,command -p 48213",
+              "ps -p 48213 -o user -o command",
+              "ps -p48213 -o user,command"
+            ]
           },
           {
             "cmd": "whoami",
@@ -657,7 +795,71 @@
               "cmd": "lsof -nP -i :3000",
               "ok": true,
               "hint": "何も 出ません。3000番は 空いて います。",
-              "out": [""]
+              "out": [""],
+              "accept": [
+                "lsof -nP -i:3000",
+                "lsof -n -P -i :3000",
+                "lsof -Pn -i :3000",
+                "lsof -nP -iTCP:3000",
+                "lsof -nP -i TCP:3000",
+                "lsof -nP -i tcp:3000"
+              ]
+            }
+          ],
+          "tips": [
+            "さっき ポートを 調べた コマンドを、もう 一度 使います。",
+            "lsof -nP -i :＿＿＿＿"
+          ],
+          "typed": [
+            {
+              "cmd": "lsof -i :3000",
+              "out": [""],
+              "ok": true,
+              "hint": "何も 出ません。3000番は 空いて います。"
+            },
+            {
+              "cmd": "lsof -i:3000",
+              "out": [""],
+              "ok": true,
+              "hint": "何も 出ません。3000番は 空いて います。"
+            },
+            {
+              "cmd": "lsof -i tcp:3000",
+              "out": [""],
+              "ok": true,
+              "hint": "何も 出ません。3000番は 空いて います。"
+            },
+            {
+              "cmd": "lsof -i TCP:3000",
+              "out": [""],
+              "ok": true,
+              "hint": "何も 出ません。3000番は 空いて います。"
+            },
+            {
+              "cmd": "lsof -iTCP:3000",
+              "out": [""],
+              "ok": true,
+              "hint": "何も 出ません。3000番は 空いて います。"
+            },
+            {
+              "cmd": "lsof -i :*",
+              "out": [],
+              "hint": "ポートの 番号が ちがいます。エラーの 文の 番号を 見ましょう。"
+            },
+            {
+              "cmd": "lsof -nP -i :*",
+              "out": [],
+              "hint": "ポートの 番号が ちがいます。エラーの 文の 番号を 見ましょう。"
+            },
+            {
+              "cmd": "lsof*",
+              "out": [],
+              "hint": "lsof は 合って います。うしろに「-i :番号」を 書きましょう。"
+            },
+            {
+              "cmd": "ps*",
+              "out": [],
+              "hint": "ps は プログラムを 見る コマンドです。ポートは lsof で 見ます。"
             }
           ]
         },
@@ -667,6 +869,50 @@
           "> node server/index.js",
           "",
           "+Aoba API listening on http://localhost:3000"
+        ],
+        "tips": [
+          "プログラムを 見る コマンドは「ps」です。PIDの 番号を 使います。",
+          "ps -p ＿＿＿＿＿ -o user,command"
+        ],
+        "typed": [
+          {
+            "cmd": "ps aux | grep 48213",
+            "out": [
+              "you   48213   0.0  0.3 411203584  52736 s001  S+   10:02AM   0:00.42 node /Users/you/work/aoba-reserve/server/index.js"
+            ],
+            "ok": true
+          },
+          {
+            "cmd": "ps -fp 48213",
+            "out": [
+              "  UID   PID  PPID   C STIME   TTY           TIME CMD",
+              "  501 48213 48190   0 10:02AM ttys001    0:00.42 node /Users/you/work/aoba-reserve/server/index.js"
+            ],
+            "hint": "名前が 番号で 出ました。「-o user,command」を 使いましょう。"
+          },
+          {
+            "cmd": "ps -p 48213",
+            "out": [
+              "  PID TTY           TIME CMD",
+              "48213 ttys001    0:00.42 node /Users/you/work/aoba-reserve/server/index.js"
+            ],
+            "hint": "だれの プログラムかも 見ましょう。「-o user,command」を 足します。"
+          },
+          {
+            "cmd": "ps -p *",
+            "out": [],
+            "hint": "PIDは、上の lsof の 結果に あります。番号を 確かめましょう。"
+          },
+          {
+            "cmd": "ps*",
+            "out": [],
+            "hint": "ps は 合って います。うしろに「-p 番号」を 書きましょう。"
+          },
+          {
+            "cmd": "lsof*",
+            "out": [],
+            "hint": "PIDは もう 分かりました。次は その 番号の プログラムを 見ます。"
+          }
         ]
       },
       "thanks": {
@@ -736,6 +982,18 @@
         "model": "先輩と 確かめて、前の APIを 止めました。解決しました。ありがとう ございました。",
         "check": "Does the learner mention resolving the issue, the check with their senior or closing their own previous API, and thank the senior politely?",
         "reply": ["よかったです！", "前の サーバーが 残って いましたね。"]
+      },
+      "shell": {
+        "typing": "always",
+        "node": "v20.19.5",
+        "npm": "10.8.2",
+        "version": "0.2.0",
+        "scripts": {
+          "dev": "vite",
+          "build": "vite build",
+          "api": "node server/index.js"
+        },
+        "ls": "README.md        index.html       node_modules     package.json     server           src              vite.config.ts"
       }
     }
   ],

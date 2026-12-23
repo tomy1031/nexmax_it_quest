@@ -2,8 +2,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import reportsJson from "@content/reports.json";
 import type { WrapReportData } from "@/content/schema";
 import { judgeWrapReport } from "@/lib/ai/decisions";
-import { logAnswer } from "@/lib/answers";
+import { writeReply } from "@/lib/ai/reply-writer";
+import { logAnswer, logInput } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
+import { isQuestion, ruleLines, smartReplyById, spliceReply } from "@/lib/smart-reply";
 import { useGame, useSettings } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { TALK_STUCK_AFTER } from "@/lib/talk-feedback";
@@ -39,6 +41,8 @@ const STATUS_KEY = {
  * 章の おわりの 報告（docs/design/06_報告と復習.md）。NMChat の 形。
  * 1文か 3文（結論・理由・次に する こと）を 自分で 書く（選択式に しない）。何回でも 送れる。
  * 合格すると ヘンディさんの 返事が 出て、「つぎへ」で 台本が 先へ 進む。
+ * 返事の 中の 決まった 行は、書いた 中身に 合わせて 変わる（content/replies.json の wrap:<id>。日報の「困って いる こと」に
+ * ヘンディさんが 1つ 聞き返す）。聞き返しには 答えても 答えなくても 先へ 進める。
  * 1文の 報告が 無い 報告（朝礼の 報告 chorei-standup: 昨日・今日・困って いる こと）は、選ぶ 画面を 出さずに 3つの 欄から 始める。
  */
 export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone: () => void }) {
@@ -55,12 +59,21 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
   const [result, setResult] = useState<WrapJudgeResult | null>(null);
   const [sent, setSent] = useState<{ mode: Mode; lines: string[] } | null>(null);
   const [fails, setFails] = useState(0);
+  // 書いた 中身に 合わせた 返事の 行（3つの 欄の 報告だけ）と、聞き返しへの 学生の 答え
+  const [words, setWords] = useState<string[] | null>(null);
+  const [answer, setAnswer] = useState("");
+  const [answered, setAnswered] = useState<{ text: string; lines: string[] } | null>(null);
 
   // 不合格の 文が 見える 所まで スクロールする
   const verdictRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (phase === "checked") verdictRef.current?.scrollIntoView({ block: "nearest" });
   }, [phase]);
+  // 聞き返しに 答えた あとの 返事が 見える 所まで スクロールする
+  const answerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (answered) answerRef.current?.scrollIntoView({ block: "end" });
+  }, [answered]);
 
   if (!report) return null;
 
@@ -105,6 +118,10 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
   const sendThree = async () => {
     setPhase("checking");
     const res = await judgeWrapReport(useSettings.getState().geminiKey, report, texts);
+    const written = res.passed
+      ? await writeReply(useSettings.getState().geminiKey, `wrap:${report.id}`, { texts })
+      : null;
+    setWords(written?.lines ?? null);
     setResult(res);
     // 先生の 画面へ: 3つの 欄ごとに 1行
     for (const item of report.three) {
@@ -128,6 +145,21 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
       setFails((n) => n + 1);
       playSfx("ng");
     }
+  };
+
+  const smart = smartReplyById(`wrap:${report.id}`);
+  const asksBack = Boolean(smart?.after && words && words.some(isQuestion));
+  const sendAnswer = () => {
+    const text = answer.trim();
+    if (!text || !smart?.after) return;
+    logInput({
+      kind: "write",
+      itemId: `wrap:${report.id}:answer`,
+      label: words?.find(isQuestion) ?? "",
+      answer: text,
+    });
+    setAnswered({ text, lines: ruleLines(smart.after, { texts: { answer: text } }) });
+    playSfx("ok");
   };
 
   const tryThree = () => {
@@ -355,15 +387,69 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
             <div className="pop mt-2 mb-3 flex gap-2" data-testid="wrap-reply">
               <Avatar who={report.who} />
               <div className="cream-box rounded-2xl rounded-bl-sm px-4 py-2 text-lg leading-[2.2] font-bold">
-                {((sent.mode === "one" && report.reply.one) || report.reply.three).map(
-                  (line, i) => (
-                    <span key={i} className="block">
-                      <RubyText text={line} />
-                    </span>
-                  ),
-                )}
+                {(
+                  (sent.mode === "one" && report.reply.one) ||
+                  spliceReply(report.reply.three, `wrap:${report.id}`, words)
+                ).map((line, i) => (
+                  <span key={i} className="block">
+                    <GlossText text={line} />
+                  </span>
+                ))}
               </div>
             </div>
+            {/* ヘンディさんの 聞き返しに 答える（答えなくても 先へ 進める） */}
+            {asksBack && !answered && (
+              <div className="mb-3 flex flex-col gap-1" data-testid="wrap-answer">
+                <p className="font-extrabold">
+                  ↩ <RubyText text={t("wrap.answer")} />
+                </p>
+                <div className="flex items-center gap-2">
+                  <input
+                    className="input w-full"
+                    maxLength={WRAP_THREE_MAX}
+                    value={answer}
+                    onChange={(e) => setAnswer(e.target.value)}
+                    aria-label={t("wrap.answer")}
+                    data-testid="wrap-answer-input"
+                  />
+                  <button
+                    type="button"
+                    className="btn shrink-0"
+                    disabled={!answer.trim()}
+                    onClick={sendAnswer}
+                    data-testid="wrap-answer-send"
+                  >
+                    <RubyText text={t("wrap.send")} />
+                  </button>
+                </div>
+                <p className="text-cocoa text-sm font-bold">
+                  <RubyText text={t("wrap.answerNote")} />
+                </p>
+              </div>
+            )}
+            {answered && (
+              <>
+                <div className="mb-3 flex justify-end">
+                  <p className="text-ink max-w-[85%] rounded-2xl rounded-br-sm border border-[#a8e2c4] bg-[#dff7ea] px-4 py-2 text-lg leading-[2.2] font-bold">
+                    <RubyText text={answered.text} />
+                  </p>
+                </div>
+                <div
+                  ref={answerRef}
+                  className="pop mb-3 flex gap-2"
+                  data-testid="wrap-answer-reply"
+                >
+                  <Avatar who={report.who} />
+                  <div className="cream-box rounded-2xl rounded-bl-sm px-4 py-2 text-lg leading-[2.2] font-bold">
+                    {answered.lines.map((line, i) => (
+                      <span key={i} className="block">
+                        <GlossText text={line} />
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
           </>
         )}
       </div>

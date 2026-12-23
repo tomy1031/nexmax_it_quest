@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
+import { kindOf, stageLabelOf } from "@/app/listen-labels";
 import { AdminLoading, Card, Picker } from "@/app/admin/parts";
 import type { ProgressLoad } from "@/app/admin/use-class-data";
 import { playSfx } from "@/lib/audio";
@@ -22,6 +23,7 @@ import {
   type SkitRecords,
   type SkitStatus,
 } from "@/lib/homework";
+import { practiceWeeks } from "@/lib/listening/practice";
 import { loadHoliday, loadSkitRecords, saveHoliday, saveSkitRecord } from "@/lib/homework-records";
 import { fetchJikoRoster, type RosterPerson } from "@/lib/jiko/data";
 import { groupStudents } from "@/lib/progress-rules";
@@ -59,6 +61,7 @@ export function HomeworkTab({
       <HolidayCard holiday={holiday} onChange={changeHoliday} />
       <TestCodeCard />
       <DictationCard holiday={holiday} />
+      <ListenCard holiday={holiday} />
       <SkitCard university={university} cohort={cohort} progress={progress} holiday={holiday} />
       <KoeCard university={university} cohort={cohort} holiday={holiday} />
     </>
@@ -251,6 +254,50 @@ function DictationCard({ holiday }: { holiday: number | null }) {
   );
 }
 
+// ── 2の つぎ. 聞く 練習（家で くり返す） ──
+
+function ListenCard({ holiday }: { holiday: number | null }) {
+  const weeks = practiceWeeks();
+  const [week, setWeek] = useState(String(weeks[0]?.week ?? ""));
+  const files = weeks.find((w) => String(w.week) === week)?.files ?? [];
+  return (
+    <Card title={t("hw.listenTitle")} help={t("hw.listenHelp")} testid="admin-hw-listen">
+      <Picker
+        label={t("hw.listenPick")}
+        value={week}
+        onChange={setWeek}
+        options={weeks.map((w) => ({
+          value: String(w.week),
+          label: t("hw.holidayWeek", { n: shiftWeek(w.week, holiday) }),
+        }))}
+        testid="admin-hw-listen-pick"
+      />
+      <ul className="flex flex-col gap-2">
+        {files.map((f) => (
+          <li
+            key={f.id}
+            className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border-2 border-[#e6d4b3] bg-white px-3 py-2"
+            data-testid={`admin-hw-listen-${f.id}`}
+          >
+            <span className="text-lg leading-[2] font-extrabold">
+              🎧 <RubyText text={f.title} />
+            </span>
+            <span className="rounded-full bg-[#6e5648] px-2.5 pt-2 pb-0.5 text-xs leading-tight font-extrabold text-white">
+              <RubyText text={kindOf(f)} />
+            </span>
+            <span className="text-cocoa text-sm leading-[2] font-bold">
+              <RubyText text={t("listenList.fromStage", { stage: stageLabelOf(f) })} />
+            </span>
+            <span className="text-cocoa w-full text-base leading-[2] font-bold">
+              👂 <RubyText text={f.focus} />
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
 // ── 3. スキットの 発表 ──
 
 const STATUS_LABEL: Record<SkitStatus, UiKey> = {
@@ -278,6 +325,7 @@ function SkitCard({
 }) {
   const classKey = `${university}:${cohort}`;
   const [skitId, setSkitId] = useState(SKITS[0]?.id ?? "");
+  const [, navigate] = useLocation();
   const [roster, setRoster] = useState<RosterPerson[] | null>(null);
   const [load, setLoad] = useState<{ key: string; where: "db" | "local"; records: SkitRecords }>();
   const [pairs, setPairs] = useState<{ key: string; list: SkitPair[] } | null>(null);
@@ -360,6 +408,18 @@ function SkitCard({
           data-testid="admin-hw-draw"
         >
           🎲 <RubyText text={t("hw.draw")} />
+        </button>
+        {/* 台本を 開く（印刷）。この クラスの 休みの 週で ずらした 週が 出る */}
+        <button
+          type="button"
+          className="btn btn-ghost px-5 py-2.5"
+          onClick={() => {
+            playSfx("click");
+            navigate(`/skits/${skitId}?class=${encodeURIComponent(classKey)}`);
+          }}
+          data-testid="admin-hw-skit-script"
+        >
+          🖨️ <RubyText text={t("hw.skitScript")} />
         </button>
         {counts && (
           <span className="text-cocoa pb-2 text-sm font-extrabold" data-testid="admin-hw-count">

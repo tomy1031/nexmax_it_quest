@@ -162,7 +162,8 @@ export function RestaurantScene() {
     walk: WALK,
     blocks: BLOCKS,
     shots: {
-      waiter: { pos: [1.9, 1.45, 2.2], look: [2.9, 1.0, 0.1], fov: 50 },
+      // 学生は 店員の 手前に 立つので、ななめ 横から 見る（自分の 頭が 店員の 顔を かくさないように）
+      waiter: { pos: [0.9, 1.6, 1.5], look: [2.75, 1.0, 0.4], fov: 50 },
       hendy: { pos: [0.9, 1.3, 0.4], look: [-1.0, 0.8, TABLE_Z], fov: 50 },
       "talk-view": { pos: [0.6, 1.7, 2.2], look: [-0.4, 0.9, -0.8], fov: 55 },
     },

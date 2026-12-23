@@ -857,6 +857,15 @@
       "pose": "guide"
     },
     {
+      "id": "sonae-kagu",
+      "title": "家具を 止める",
+      "text": "たんすは、棒と マットの 2つで 止めると 強いです。",
+      "more": "借りて いる 部屋は、かべに 穴を 開ける 前に 聞きましょう。",
+      "en": "The Tokyo Fire Department says 30-50% of people hurt in recent earthquakes were hurt by falling or moving furniture. Fixing furniture to the wall with metal brackets works best. If you rent and cannot make holes, use a tension pole at the top and a stopper or sticky mat at the bottom together; one of them alone is weak. Check that the ceiling is strong. Do not put tall furniture near your bed or the exit. (Checked December 2026)",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
       "id": "fuzaihyo",
       "title": "不在票",
       "text": "るすの とき、郵便局は 郵便を 持って 帰ります。",
@@ -881,6 +890,15 @@
       "more": "書留は、玄関の 前には 置きません。",
       "en": "'Okihai' means the carrier leaves a parcel at a place you choose, such as in front of your door, so you do not need to be home. It helps reduce redeliveries. Registered mail (kakitome) is not left in front of the door, because someone must receive it and sign.",
       "image": "/img/tips/okihai.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "takuhai-box",
+      "title": "宅配ボックス",
+      "text": "マンションなどに ある、荷物を 入れる 箱です。",
+      "more": "番号の 紙は、荷物を 取るまで なくさない ように します。",
+      "en": "A parcel locker keeps your package locked until you come home. If the driver sets the PIN, the box number and PIN are written on the missed-delivery slip in your mailbox. In some buildings the PIN is decided by you or the management company, so ask them how yours works. Some items, such as chilled food or cash on delivery, cannot be left without you. Carriers advise choosing a place that few people can see and that rain and wind do not reach. (Checked December 2026)",
+      "image": "/img/nexmax/guide.webp",
       "pose": "guide"
     },
     {
@@ -1286,6 +1304,267 @@
       "en": "Kaizen (改善) means making things better little by little. If you change everything at once, you cannot tell what worked. If you change one thing at a time, the numbers will tell you.",
       "image": "/img/tips/kaizen.webp",
       "pose": "build"
+    },
+    {
+      "id": "tokkyuken",
+      "title": "特急は 券が 2つ",
+      "text": "近鉄の 特急は、乗車券の ほかに 特急券が いります。",
+      "more": "特急「あをによし」は、大阪難波から 近鉄奈良まで 約35分です。",
+      "en": "On Kintetsu limited express trains you need two tickets: a regular fare ticket (joshaken) and a limited express ticket (tokkyuken). The limited express Aoniyoshi takes about 35 minutes from Osaka-Namba to Kintetsu-Nara (Kintetsu official site, December 2026).",
+      "image": "/img/tips/tokkyuken.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "nara-shika",
+      "title": "鹿は 国の 天然記念物",
+      "text": "奈良公園の 鹿は 野生で、国が 大切に 守る 動物です。全部で 約1,300 います。",
+      "more": "1,250年 以上、大切に されて きました。だから、人を あまり こわがりません。",
+      "en": "The deer in Nara Park are wild sika deer. There are about 1,300 of them, and they have been a national Natural Monument since 1957. People have protected them for more than 1,250 years, so they are not very afraid of people - but they are wild animals, not pets.",
+      "image": "/img/tips/nara-shika.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "shika-senbei",
+      "title": "鹿せんべいは 米ぬかで 作る",
+      "text": "鹿せんべいには、砂糖が 入って いません。鹿の ための おやつです。",
+      "more": "人の お菓子や パンを 食べると、鹿は 病気に なります。",
+      "en": "Deer crackers (shika senbei) are made mainly from rice bran, with no sugar or spices, because they are for deer. Human snacks, bread or paper can make the deer very sick, so deer crackers are the only thing you may give them.",
+      "image": "/img/tips/shika-senbei.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "shika-ojigi",
+      "title": "おじぎは「ください」の 合図",
+      "text": "多くの 鹿は、せんべいが もらえると 思って おじぎを します。",
+      "more": "昔から、鹿は 神さまの 使いだと 言われて います。",
+      "en": "Many deer in Nara have learned to bow because they expect to get a cracker. Give it soon: if you make them wait or tease them, they can get excited and bite or push. According to an old story, a god came to Nara riding a white deer, so deer are called messengers of the gods.",
+      "image": "/img/tips/shika-ojigi.webp",
+      "pose": "hello"
+    },
+    {
+      "id": "shika-fukuro",
+      "title": "おなかの 中に 4キロの ふくろ",
+      "text": "5歳の 鹿の おなかから、約4キロの ポリ袋が 見つかりました。",
+      "more": "鹿は、紙や ふくろを 食べ物と まちがえます。ごみは 家に 持ち帰ります。",
+      "en": "About 4 kg of plastic bags were once found in the stomach of a five-year-old deer in Nara. Deer mistake paper and plastic bags for food. Take all your trash home.",
+      "image": "/img/tips/shika-fukuro.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "daibutsu",
+      "title": "東大寺の 大仏",
+      "text": "752年に、大仏の 完成の 式を しました。今の 建物は、江戸時代に もう一度 建てた 物です。",
+      "more": "入る お金は 大人 800円で、現金だけです（2026年12月）。",
+      "en": "The ceremony to complete the Great Buddha of Todaiji was held in 752. The statue is 14.98 m tall and its base is 3.05 m. The hall you see today was rebuilt in 1709, in the Edo period. Entry is 800 yen for adults, cash only (Todaiji official site, December 2026).",
+      "image": "/img/tips/daibutsu.webp",
+      "pose": "hello"
+    },
+    {
+      "id": "sannomiya",
+      "title": "同じ 町で、ちがう 名前",
+      "text": "JRの 駅は「三ノ宮」、阪急と 阪神の 駅は「神戸三宮」です。",
+      "more": "どれも 神戸の 町の まん中に あります。待ち合わせの ときは、会社の 名前も 言いましょう。",
+      "en": "The JR station is written 三ノ宮 (Sannomiya), while Hankyu and Hanshin use 神戸三宮 (Kobe-Sannomiya). They are close to each other in the center of Kobe. When you meet someone there, say which railway company's station you mean.",
+      "image": "/img/tips/sannomiya.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kazamidori",
+      "title": "風見鶏の 家",
+      "text": "1909年ごろ、ドイツから 来た 商人が 自分の 家を 建てました。",
+      "more": "この 町で、れんがの かべの 洋風の 建物は ここだけです。",
+      "en": "This house (Kazamidori no Yakata, 'Weathercock House') was built around 1909 by a German trader as his own home. It is the only Western-style building with brick walls in the Kitano area (Kobe City).",
+      "image": "/img/tips/kazamidori.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kitano-ie",
+      "title": "200より 多い 家が、今は 約30",
+      "text": "昔、北野の あたりには、200より 多い 家が ならんで いました。",
+      "more": "日本人と 外国人が、同じ 町に 住んで いました。今 残って いるのは 約30です。",
+      "en": "More than 200 Western-style and Japanese-style houses once stood here, and Japanese and foreign people lived side by side. About 30 of the Western houses remain today (Japan Tourism Agency / Kobe City).",
+      "image": "/img/tips/kitano-ie.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "nankinmachi",
+      "title": "港が 作った 町",
+      "text": "1868年に 港が 開いて、中国の 人が ここに 来ました。",
+      "more": "横浜・長崎と いっしょに、日本の 大きい 中華街の 1つです。",
+      "en": "When the port of Kobe opened in 1868, Chinese people moved here and brought their food and culture. Nankinmachi is one of Japan's three big Chinatowns, with Yokohama and Nagasaki.",
+      "image": "/img/tips/nankinmachi.webp",
+      "pose": "hello"
+    },
+    {
+      "id": "ems-kikenbutsu",
+      "title": "箱に 入れられない 物",
+      "text": "スプレー・香水・モバイルバッテリーは、国際郵便で 送れません。",
+      "more": "船で 送る ときも 同じです。お金（現金）も、EMSで 送れません。",
+      "en": "Sprays, perfume and power banks are \"dangerous goods\" and cannot be sent by international mail, not even by ship. Cash cannot be sent by EMS. Each country also has its own list, so check the Japan Post page before you pack. (Checked December 2026)",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "ems-data",
+      "title": "紙は ネットで 作る",
+      "text": "物を 送る ときの 紙は、「国際郵便マイページ」で 作ります。",
+      "more": "書いた 中身は、着く 国の 税関に 先に 送られます。だから、手で 書いた 紙では 出せません。",
+      "en": "For parcels, the label is made on the \"International Mail My Page\" website. The contents you type are sent to the customs office of the destination country in advance. Goods without this data are not accepted at the window. (Checked December 2026)",
+      "image": "/img/nexmax/build.webp",
+      "pose": "build"
+    },
+    {
+      "id": "taifu-safety",
+      "title": "スマホで 知らせを もらう",
+      "text": "「Safety tips」と いう アプリが あります。大雨や 地震を 知らせます。",
+      "more": "クメール語でも 読めます。天気が いい 日に 入れて おきましょう。",
+      "en": "\"Safety tips\" is the official app supervised by the Japan Tourism Agency. It sends warnings about heavy rain, earthquakes and more, and it supports Khmer. Install it before you need it. (Checked December 2026)",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "taifu-keikaku",
+      "title": "計画運休：来る 前に 止める",
+      "text": "台風が 来る 前に、電車を 止める ことを 決めて、早く 知らせます。",
+      "more": "電車は、台風が 行っても すぐに 動きません。線路を 調べてから 動きます。",
+      "en": "\"Keikaku unkyu\" means the railway company decides in advance to stop trains, and announces it early (for example about two days before as a possibility, and about one day before with details). After the storm, the tracks must be checked first, so trains do not restart at once. (Checked December 2026)",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "shucho-nana",
+      "title": "7号車は 仕事の 車両",
+      "text": "東海道新幹線の 7号車は、席で 電話や ネットの 会議が できます。",
+      "more": "ほかの 車両では、まわりの 人の ことを 考えて、デッキへ 出ると いいです。",
+      "en": "Car 7 of the Tokaido Shinkansen is the \"S Work\" car, where you may take calls and join online meetings at your seat. In other cars, it is considerate to step out to the deck. (Checked December 2026)",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "shucho-kobukuro",
+      "title": "1つずつの ふくろの お菓子",
+      "text": "会社の おみやげは、1つずつ ふくろに 入って いる お菓子が 便利です。",
+      "more": "人の 数を 数えて 買います。休みの 人の 机にも 置けます。",
+      "en": "For an office souvenir, individually wrapped sweets are handy: count the people first, and you can also leave one on the desk of someone who is away. It is a kind gesture, not a rule.",
+      "image": "/img/nexmax/cheer.webp",
+      "pose": "cheer"
+    },
+    {
+      "id": "nenmatsu-kiroku",
+      "title": "お金を 送った 記録",
+      "text": "外国の 家族に お金を 送ったら、記録を 取って おきましょう。",
+      "more": "家族 一人ずつの 記録が 要ります。お母さんと お父さんに 送る ときは、別べつに 送ると 分かりやすいです。",
+      "en": "To claim family living abroad as dependents, your company needs papers proving the relationship, records of money sent to each person that year, and Japanese translations. For family aged 30 to 69 the total must be 380,000 yen or more per person per year, unless they study abroad or have a disability. (Checked December 2026, rules for 2026)",
+      "image": "/img/nexmax/guide.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "nenmatsu-juminzei",
+      "title": "6月から 始まる 税金",
+      "text": "「住民税」は、町に 払う 税金です。前の 年の 給料で 決まります。",
+      "more": "6月の 給料から 引かれます。去年 働いて いない 人は、2年目の 6月から 始まる ことが あります。",
+      "en": "Resident tax is based on your income in the previous calendar year and is deducted from June to the following May. If you had little income before you started working, it may first appear on your payslip in June of your second year. (Osaka City, checked December 2026)",
+      "image": "/img/nexmax/listen.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "madori",
+      "title": "1Kの Kは 台所",
+      "text": "数字は 部屋の 数、Kは 台所（キッチン）です。",
+      "more": "Lは 居間、Dは 食堂です。1LDKは、居間と 食堂と 台所が 1つに なって います。",
+      "en": "In Japanese floor plans the number is the number of separate rooms. K = kitchen, D = dining, L = living room. 1K is one room plus a kitchen. 1LDK is one room plus one big living-dining-kitchen space.",
+      "image": "/img/tips/madori.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "heya-hon",
+      "title": "カンボジア語の 本",
+      "text": "国の「部屋探しの ガイドブック」は、カンボジア語も あります。",
+      "more": "14の 言葉が あります。インターネットで 読めます。日本語の 本には、ふりがなが あります。",
+      "en": "Japan's Ministry of Land, Infrastructure, Transport and Tourism publishes an 'Apartment Search Guidebook' for foreigners in 14 languages, including Khmer. You can read it on the ministry's website. The Japanese version has furigana.",
+      "image": "/img/tips/heya-hon.webp",
+      "pose": "cheer"
+    },
+    {
+      "id": "shikikin",
+      "title": "敷金",
+      "text": "敷金は、部屋を 借りる とき 預ける お金です。",
+      "more": "部屋を 出る とき、直す お金を 引いて、残りが 返る ことが 多いです。",
+      "en": "A shikikin (deposit) is money you leave with the owner. When you move out, unpaid rent and repair costs are taken from it and the rest usually comes back. In some areas such as Kansai, contracts may fix an amount that is not returned (shikibiki), so check the contract.",
+      "image": "/img/tips/shikikin.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "reikin",
+      "title": "礼金",
+      "text": "礼金は、大家さんに 払う お礼の お金です。返って きません。",
+      "more": "礼金が ない 部屋も あります。部屋を さがす とき、見て みましょう。",
+      "en": "Reikin (key money) is paid to the owner when you sign the contract, and it is not returned. Recently there are also rooms without key money.",
+      "image": "/img/tips/reikin.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "heya-sodan",
+      "title": "困った ときの 電話",
+      "text": "外国人だからと 断られたら、国の 相談の 電話が あります。",
+      "more": "0570-090911（平日 9時から 17時）。英語など、10の 言葉で 話せます。",
+      "en": "If you are refused a room because you are a foreigner, you can consult the Legal Affairs Bureau: Foreign Language Human Rights Hotline 0570-090911 (weekdays 9:00-17:00, ten languages including English). Khmer is not included, so use English or ask someone who can help.",
+      "image": "/img/tips/heya-sodan.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "keihi",
+      "title": "経費",
+      "text": "仕事で 使った お金は、会社に 出して もらいます。",
+      "more": "電車・タクシー・仕事の 本などです。何を 出せるかは 会社で ちがいます。",
+      "en": "Money you spend for work (trains, taxis, books for work) is called keihi. You pay first, then hand in a form and the company pays you back. What you can claim depends on each company's rules.",
+      "image": "/img/tips/keihi.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "ic-rireki",
+      "title": "カードの 履歴",
+      "text": "ICOCAの 履歴は、駅の 券売機で 紙に 出せます。",
+      "more": "20件まで 出ます。26週間 すぎた 物は 出ません。早く 出しましょう。",
+      "en": "You can print your ICOCA history at a station ticket machine: up to the latest 20 records, and only from the last 26 weeks. Rides inside your commuter pass section are not shown. So claim your expenses early.",
+      "image": "/img/tips/ic-rireki.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "ryoshusho-kaisha",
+      "title": "会社の 決まり",
+      "text": "電車も 領収書が 要る 会社が あります。はじめに 聞きましょう。",
+      "more": "領収書の 決まりは 会社で ちがいます。新しい 会社では、はじめに 聞くと 安心です。",
+      "en": "Many companies accept train fares without a receipt, but some companies ask for one. Rules differ by company, so ask first.",
+      "image": "/img/tips/ryoshusho-kaisha.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "kenshin-kaisha",
+      "title": "会社の 健康診断",
+      "text": "会社は、1年に 1回、社員の 健康診断を します。お金は 会社が 払います。",
+      "more": "法律の 決まりです。働く 人も 受けます。国が ちがっても 同じです。",
+      "en": "By law, companies in Japan must give their employees a health check once a year, and in principle the company pays for it. Employees must also take it.",
+      "image": "/img/tips/kenshin-kaisha.webp",
+      "pose": "guide"
+    },
+    {
+      "id": "kenshin-shojiki",
+      "title": "決まりを 守れなかった とき",
+      "text": "かくさないで、受付で 言いましょう。",
+      "more": "食べた あとは、血の 検査の 数が 変わります。どう するかは 病院が 決めます。",
+      "en": "If you ate or could not follow the rules, tell the reception honestly. Food changes the blood test results. The clinic will decide what to do, for example change the order or the day.",
+      "image": "/img/tips/kenshin-shojiki.webp",
+      "pose": "listen"
+    },
+    {
+      "id": "kekka-kimari",
+      "title": "結果の 文字",
+      "text": "A・B・C・D・Eの 意味は、病院で ちがう ことが あります。",
+      "more": "紙の 下の 説明を 読みましょう。分からない ときは、会社の 人か 病院に 聞きます。",
+      "en": "The meaning of result letters A-E can differ by clinic. In one common system C means 're-test and improve your lifestyle', D means 'detailed exam or treatment needed' and E means 'already under treatment'. Always read the explanation on your own result sheet.",
+      "image": "/img/tips/kekka-kimari.webp",
+      "pose": "guide"
     }
   ]
 }

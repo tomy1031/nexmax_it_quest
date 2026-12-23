@@ -53,8 +53,10 @@ import {
   libraryIndexFile,
   libraryMangaFile,
   nitteiFile,
+  repliesFile,
   skillsheetFile,
   kyuryoFile,
+  seikatsuFile,
   iraiFile,
   ticketFile,
   kintaiFile,
@@ -78,6 +80,7 @@ import {
   seiriFile,
   sekkeiFile,
   testFile,
+  kurashiFile,
   marineFile,
   youkenFile,
   type Beat,
@@ -396,6 +399,7 @@ const DENGON_SKIP = new Set([
   "persona",
   "voice",
   "callerNo",
+  "re",
 ]);
 const dengonIds = new Set<string>();
 {
@@ -430,6 +434,10 @@ const SHITSUMON_SKIP = new Set([
   "base",
   "cmd",
   "out",
+  "accept",
+  "scripts",
+  "ls",
+  "typing",
   "rerun",
   "anyOf",
   "context",
@@ -523,6 +531,36 @@ const nitteiIds = new Set<string>();
     }
   }
   collect(readJson(path), path, undefined, NITTEI_SKIP);
+}
+
+// ── 学生の 文に 合わせて 変わる 返事（content/replies.json。docs/design/09_チケットと朝礼.md §14） ──
+// brief・facts（AI に わたす 英語）と when（決まりの ことば）は 学生が 読まない。
+{
+  const path = "content/replies.json";
+  const data = check(path, repliesFile);
+  if (data) {
+    parsed.set(path, data);
+    const ids = data.replies.map((r) => r.id);
+    if (new Set(ids).size !== ids.length) errors.push(`${path}: 返事の id が 重なって いる`);
+  }
+  collect(
+    readJson(path),
+    path,
+    undefined,
+    new Set([
+      "$comment",
+      "id",
+      "at",
+      "count",
+      "field",
+      "skipFields",
+      "ask",
+      "rules",
+      "brief",
+      "facts",
+      "when",
+    ]),
+  );
 }
 // ── 給料明細（content/kyuryo.json。docs/design/08_ランチと飲み会.md §5-8） ──
 // 行の id・row・slip・show・step・yen・max・value は 学生が 読まない（数は 画面が 円の 形に する）。
@@ -627,6 +665,7 @@ const SECURITY_MODES = [
 // ── 先輩に 伝える ＋ NMチャットで 知らせる（content/renraku.json。docs/design/19_案件の構成.md §3） ──
 // anyOf・context・check（決まりと AI の 英語）・人の id・絵文字・チャンネルの id は 学生が 読まない。label・frame・fix は 読む。
 const RENRAKU_SKIP = new Set([
+  "persona",
   "$comment",
   "id",
   "to",
@@ -675,6 +714,17 @@ const RENRAKU_SKIP = new Set([
     }
   }
   collect(readJson(path), path, undefined, RENRAKU_SKIP);
+  // 伝えるだけの もの（生活の ステージの 不動産屋・受付。docs/design/25_生活のステージ2.md）
+  for (const it of data?.tells ?? []) {
+    if (
+      data!.items.some((x) => x.id === it.id) ||
+      data!.tells!.filter((x) => x.id === it.id).length > 1
+    )
+      errors.push(`${path}: 「${it.id}」が 重なって いる`);
+    for (const line of [...it.tell.model, ...it.tell.reply])
+      if ([...line.replace(/\s/g, "")].length > 30)
+        errors.push(`${path}: 「${it.id}」の 文が 30字を こえて いる: ${line}`);
+  }
 }
 // ── 整理と 見積もり（content/seiri.json。docs/design/19_案件の構成.md §15） ──
 // 列・大きさ・カードの 出どころ（from）・光る 所の id は 学生が 読まない。label・sub・fix・文は 読む。
@@ -859,6 +909,61 @@ const YOUKEN_SKIP = new Set([
   }
   collect(readJson(path), path, undefined, YOUKEN_SKIP);
 }
+// ── 生活の ステージの 作業（content/kurashi.json。docs/design/25_生活のステージ2.md §4） ──
+// 判定の 字（anyOf）・列と 行の id・色・席の 列は 学生が 読まない。
+const KURASHI_SKIP = new Set([
+  "$comment",
+  "id",
+  "anyOf",
+  "to",
+  "kind",
+  "color",
+  "doc",
+  "end",
+  "row",
+  "col",
+  "taken",
+  "target",
+  "words",
+]);
+const kurashiModes = new Set<string>();
+{
+  const path = "content/kurashi.json";
+  const data = check(path, kurashiFile);
+  if (data) {
+    parsed.set(path, data);
+    const docs = new Map(data.docs.map((d) => [d.id, d]));
+    const wordIds = new Set(
+      (readJson("content/words.json") as { words: { id: string }[] }).words.map((w) => w.id),
+    );
+    for (const w of data.works) {
+      if (kurashiModes.has(w.id)) errors.push(`${path}: 作業の id「${w.id}」が 重なる`);
+      kurashiModes.add(w.id);
+      for (const st of w.steps) {
+        const at = `${path}: ${w.id}:${st.id}`;
+        if (st.doc && !docs.has(st.doc)) errors.push(`${at} の 資料「${st.doc}」が 無い`);
+        for (const x of st.ladder?.words ?? [])
+          if (!wordIds.has(x)) errors.push(`${at} の ヒントの 言葉「${x}」が words.json に 無い`);
+        if (st.kind === "quiz" && st.answer >= st.options.length)
+          errors.push(`${at} の answer が 選択肢に 無い`);
+        if (st.kind === "sort")
+          for (const c of st.cards)
+            if (c.to.some((x) => !st.columns.some((k) => k.id === x)))
+              errors.push(`${at} の「${c.id}」の 列が 無い`);
+        if (st.kind === "pick")
+          for (const x of st.targets)
+            if (!docs.get(st.doc ?? "")?.rows.some((r) => r.id === x.row))
+              errors.push(`${at} の 行「${x.row}」が 資料に 無い`);
+        if (st.kind === "form")
+          for (const f of st.fields)
+            if (f.kind === "num" && f.answer === undefined)
+              errors.push(`${at} の「${f.id}」に 答えの 数字が 無い`);
+      }
+    }
+  }
+  collect(readJson(path), path, undefined, KURASHI_SKIP);
+}
+
 // ── 受託：要件定義の 後半と 見積もり（content/marine.json。docs/design/19_案件の構成.md §19・§20） ──
 // 判定の 字（anyOf）・列と 画面の id・光る 所・ことばの id は 学生が 読まない。
 const MARINE_SKIP = new Set([
@@ -1131,6 +1236,71 @@ for (const m of (parsed.get("content/mails.json") as z.infer<typeof mailsFile> |
     errors.push(
       `content/mails.json: 「${m.id}」の 予定の 表「${m.calendar}」が content/nittei.json に 無い`,
     );
+
+// ── 生活の ステージ2の 画面（content/seikatsu/*.json。docs/design/25_生活のステージ2.md） ──
+const seikatsuModes = new Set<string>();
+{
+  const SEIKATSU_SKIP = new Set([
+    "$comment",
+    "id",
+    "icon",
+    "kind",
+    "band",
+    "clock",
+    "context",
+    "exact",
+    "anyOf",
+    "check",
+    "words",
+    "target",
+    "answers",
+  ]);
+  for (const f of readdirSync(join(ROOT, "content/seikatsu"))) {
+    if (!f.endsWith(".json")) continue;
+    const path = `content/seikatsu/${f}`;
+    const data = check(path, seikatsuFile);
+    collect(readJson(path), path, undefined, SEIKATSU_SKIP);
+    if (!data) continue;
+    parsed.set(path, data);
+    if (`${data.id}.json` !== f)
+      errors.push(`${path}: id「${data.id}」が ファイルの 名前と ちがう`);
+    for (const p of data.panels) {
+      const w = `${path}#${p.id}`;
+      if (seikatsuModes.has(`${data.id}:${p.id}`)) errors.push(`${w}: 画面の id が 重なって いる`);
+      seikatsuModes.add(`${data.id}:${p.id}`);
+      const view = p.view;
+      // 紙の 上の 押せる 所
+      const spots = new Set(
+        view.kind === "madori"
+          ? view.plans.flatMap((x) => x.rooms.map((r) => `${x.id}-${r.id}`))
+          : view.rows.map((r) => r.id),
+      );
+      const looks = new Set(
+        view.kind === "madori"
+          ? view.plans.map((x) => `plan-${x.id}`)
+          : [...view.rows.map((r) => `row-${r.id}`), "sheet-total"],
+      );
+      if (view.kind === "sheet")
+        for (const r of view.rows)
+          if (r.cells.length !== view.columns.length)
+            errors.push(`${w}: 行「${r.id}」の 数が 列の 数と 合わない`);
+      if (new Set(p.steps.map((s) => s.id)).size !== p.steps.length)
+        errors.push(`${w}: 手順の id が 重なって いる`);
+      for (const s of p.steps) {
+        if (s.kind === "quiz" && s.options.filter((o) => o.correct).length !== 1)
+          errors.push(`${w}.${s.id}: 正解の 選択肢は 1つに する`);
+        if (s.kind === "tap")
+          for (const id of [...s.answers, ...Object.keys(s.ngBy ?? {})])
+            if (!spots.has(id)) errors.push(`${w}.${s.id}: 押す 所「${id}」が 紙に 無い`);
+        if (s.kind === "form")
+          for (const fl of s.fields)
+            if (!s.model[fl.id]) errors.push(`${w}.${s.id}: 欄「${fl.id}」の 見本が 無い`);
+        if (s.ladder && !looks.has(s.ladder.look.target))
+          errors.push(`${w}.${s.id}: ヒントの 見る 所「${s.ladder.look.target}」が 無い`);
+      }
+    }
+  }
+}
 
 // ── オープニングの 動画の セリフと 字幕（content/movies/*.json。docs/design/24_オープニングの動画.md） ──
 for (const f of readdirSync(join(ROOT, "content/movies"))) {
@@ -1523,10 +1693,14 @@ for (const [path, data] of parsed) {
         errors.push(
           `${w}: 1文ずつ 聞く 練習「${b.mode}」（lines の ある リスニング）が content/listenings に 無い`,
         );
+      if (b.t === "panel" && b.id === "seikatsu" && !seikatsuModes.has(b.mode ?? ""))
+        errors.push(`${w}: 画面「${b.mode}」が content/seikatsu に 無い`);
       if (b.t === "panel" && b.id === "minutes" && !minutesIds.has(b.mode ?? ""))
         errors.push(`${w}: 議事録「${b.mode}」の ミーティング（adv）が content/meetings に 無い`);
       if (b.t === "panel" && b.id === "marine" && !marineModes.has(b.mode ?? ""))
         errors.push(`${w}: 受託の 作業「${b.mode}」が content/marine.json の works に 無い`);
+      if (b.t === "panel" && b.id === "kurashi" && !kurashiModes.has(b.mode ?? ""))
+        errors.push(`${w}: 生活の 作業「${b.mode}」が content/kurashi.json の works に 無い`);
       if (b.t === "panel" && b.id === "wrap-report" && !reportIds.has(b.mode ?? ""))
         errors.push(`${w}: 報告「${b.mode}」が content/reports.json に 無い`);
       if (b.t === "panel" && b.id === "mail" && !mailIds.has(b.mode ?? ""))

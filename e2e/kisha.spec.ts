@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { STEP_TIMEOUT, passWordPreview } from "./helpers";
+import { STEP_TIMEOUT, passListening, passWordPreview } from "./helpers";
 
 /**
  * SES「帰社日」（docs/design/19_案件の構成.md §14）を 最初から 最後まで 通す。キーが 無い 人の 道（書いて 答える）。
@@ -172,6 +172,12 @@ test("SES 帰社日を キーが 無い 人の 道（書いて 答える）で �
       await page.waitForTimeout(200);
       continue;
     }
+    // 1文ずつ 聞いて 打つ 練習（全部の 文を 打つ）
+    if (p.panel?.id === "listening-lines") {
+      await passListening(page, p.panel.mode!);
+      await page.waitForTimeout(300);
+      continue;
+    }
     if (p.panel) {
       const key = `${p.panel.id}:${p.panel.mode ?? ""}`;
       if (panels.at(-1) !== key) panels.push(key);
@@ -273,7 +279,7 @@ test("SES 帰社日を キーが 無い 人の 道（書いて 答える）で �
         ["おかえりなさい", "okaeri"],
         ["どんな 物？", "douki"],
         ["1つ 増えましたね", "risa-fueta"],
-        ["スキルシートが 増えますよ", "risa-next"],
+        ["ビデオが 来て", "risa-next"],
       ] as const)
         if (text.includes(mark)) await shot(name, 1500);
       await quest(page, "advance");

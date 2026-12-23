@@ -166,7 +166,13 @@ export function ShitsumonParts({ adv = false }: { adv?: boolean }) {
   const stored = useShitsumon((s) => s.screen);
   // ステージに 入る たびに はじめから（前に 遊んだ 時の 画面・書いた 文を 残さない）
   useEffect(() => {
-    useShitsumon.setState({ screen: "idle", question: null, follow: null, thanks: null });
+    useShitsumon.setState({
+      screen: "idle",
+      question: null,
+      follow: null,
+      reply: null,
+      thanks: null,
+    });
   }, []);
   // 場面から 始めた ときも、そこまでの 画面に する（2つ目・3つ目の 場面は 2つ目の エラーから）
   const base: Screen =

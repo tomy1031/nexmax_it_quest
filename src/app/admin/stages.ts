@@ -16,11 +16,20 @@ import nippoJson from "@content/stages/nippo.json";
 import yakushoJson from "@content/stages/yakusho.json";
 import ginkoJson from "@content/stages/ginko.json";
 import gomiJson from "@content/stages/gomi.json";
+import kobeJson from "@content/stages/kobe.json";
 import kyotoJson from "@content/stages/kyoto.json";
+import naraJson from "@content/stages/nara.json";
 import byoinJson from "@content/stages/byoin.json";
 import bosaiJson from "@content/stages/bosai.json";
+import taifuJson from "@content/stages/taifu.json";
+import shuchoJson from "@content/stages/shucho.json";
+import nenmatsuJson from "@content/stages/nenmatsu.json";
 import yubinJson from "@content/stages/yubin.json";
+import emsJson from "@content/stages/ems.json";
 import kyuryoJson from "@content/stages/kyuryo.json";
+import keihiJson from "@content/stages/keihi.json";
+import kenshinJson from "@content/stages/kenshin.json";
+import heyaJson from "@content/stages/heya.json";
 import kintaiJson from "@content/stages/kintai.json";
 import horensoJson from "@content/stages/horenso.json";
 import yukyuJson from "@content/stages/yukyu.json";
@@ -98,9 +107,18 @@ const FILES: Record<string, unknown> = {
   ginko: ginkoJson,
   gomi: gomiJson,
   kyoto: kyotoJson,
+  nara: naraJson,
+  kobe: kobeJson,
   bosai: bosaiJson,
+  taifu: taifuJson,
+  shucho: shuchoJson,
+  nenmatsu: nenmatsuJson,
   yubin: yubinJson,
+  ems: emsJson,
   kyuryo: kyuryoJson,
+  keihi: keihiJson,
+  kenshin: kenshinJson,
+  heya: heyaJson,
   kaerimichi: kaerimichiJson,
   ame: ameJson,
   nippo: nippoJson,

@@ -3,6 +3,7 @@
   "id": "shacho-owari",
   "title": "社長の おわりの 話",
   "focus": "信頼は、はじめは ゼロでした。どうして ふえましたか。",
+  "place": { "stage": "ido-release", "week": 24, "kind": "aisatsu" },
   "participants": [
     {
       "id": "matsui",

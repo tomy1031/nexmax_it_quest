@@ -48,8 +48,11 @@ import {
   SLIP_W,
   YUBIN_BLOCKS,
 } from "@/stages/life/yubin-parts";
+import { OKIHAI_ANCHORS, OKIHAI_SHOTS, OkihaiParts } from "@/stages/life/OkihaiParts";
 import {
+  applyOkihaiFx,
   applyYubinFx,
+  initialOkihai,
   initialYubin,
   YUBIN_DONE_AT,
   type YubinState,
@@ -71,6 +74,7 @@ import type { Shot, V3 } from "@/three/layout";
  *   アップ: posuto・slip・slip-read（不在票を 右に）・slip-left（不在票を 左に。右に スマホの 画面）・phone
  *   押せる 物: posuto-<部屋>・slip・entrance
  *   演出（fx）: open-posuto・take-slip・phone-done
+ * 置き配の 場面（s06-okihai）で 足す 物は OkihaiParts.tsx。
  */
 
 const WHITE = "#ffffff";
@@ -89,10 +93,12 @@ export function YubinScene() {
     anchors: {
       gate: { pos: GATE_STAND, yaw: Math.PI },
       posuto: { pos: POST_STAND, yaw: Math.PI },
+      ...OKIHAI_ANCHORS,
     },
     walk: [PLAZA],
     blocks: YUBIN_BLOCKS,
     shots: {
+      ...OKIHAI_SHOTS,
       posuto: {
         pos: [door[0] + 0.15, door[1] + 0.3, door[2] + 1.2],
         look: [door[0], door[1] - 0.05, door[2]],
@@ -115,7 +121,16 @@ export function YubinScene() {
   const [st, setSt] = useState<YubinState>(() =>
     (YUBIN_DONE_AT[usePlay.getState().sectionId] ?? []).reduce(applyYubinFx, initialYubin()),
   );
-  useEffect(() => onFx((id) => setSt((s) => applyYubinFx(s, id))), []);
+  const [oki, setOki] = useState(initialOkihai);
+  useEffect(
+    () =>
+      onFx((id) => {
+        setSt((s) => applyYubinFx(s, id));
+        setOki((s) => applyOkihaiFx(s, id));
+      }),
+    [],
+  );
+  const okihai = usePlay((s) => s.sectionId) === "s06-okihai";
   const waiting = usePlay((s) => s.waitingFor);
   const postsOn = waiting === `click:posuto-${MY_ROOM}`;
 
@@ -221,17 +236,20 @@ export function YubinScene() {
         <PostDoor
           key={r}
           room={r}
-          open={r === MY_ROOM && st.posuto === "open"}
-          clickable={postsOn}
+          open={r === MY_ROOM && (st.posuto === "open" || oki.opened)}
+          clickable={postsOn && (!okihai || r === MY_ROOM)}
         />
       ))}
+      {okihai && <OkihaiParts st={oki} />}
       {st.posuto === "open" && <mesh geometry={flyers} material={FLAT} raycast={() => null} />}
-      <WhySpot
-        why="kakitome-box"
-        position={[BOX_X, 0.9, FRONT_Z + 0.6]}
-        size={[0.9, 1.6, 0.3]}
-        markerUp={0.15}
-      />
+      {!okihai && (
+        <WhySpot
+          why="kakitome-box"
+          position={[BOX_X, 0.9, FRONT_Z + 0.6]}
+          size={[0.9, 1.6, 0.3]}
+          markerUp={0.15}
+        />
+      )}
 
       {/* 宅配ボックス */}
       <mesh geometry={takuhai} material={FLAT} raycast={() => null} />
@@ -252,7 +270,7 @@ export function YubinScene() {
       />
 
       {/* 不在票（郵便受けの 中 → 手に 取ると 目の 前に うかぶ） */}
-      <Slip st={st} clickable={waiting === "click:slip"} />
+      {!okihai && <Slip st={st} clickable={waiting === "click:slip"} />}
       {st.slip === "float" && <SlipSpots />}
       {st.phone && <Phone />}
       {st.phone && (

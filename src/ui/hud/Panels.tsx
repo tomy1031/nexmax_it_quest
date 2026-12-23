@@ -22,6 +22,7 @@ import { ListeningPanel } from "@/ui/hud/ListeningPanel";
 import { LineListeningPanel } from "@/ui/hud/LineListeningPanel";
 import { WrapReportPanel } from "@/ui/hud/WrapReportPanel";
 import { TeamPanel } from "@/ui/hud/TeamPanel";
+import { KurashiPanel } from "@/ui/hud/KurashiPanel";
 import { MarinePanel } from "@/ui/hud/MarinePanel";
 import { MeetingPanel } from "@/ui/hud/MeetingPanel";
 import { MinutesPanel } from "@/ui/hud/MinutesPanel";
@@ -48,6 +49,7 @@ import { SkillSheetPanel } from "@/ui/hud/SkillSheetPanel";
 import { ShiryoPanel } from "@/ui/hud/ShiryoPanel";
 import { KumitatePanel } from "@/ui/hud/KumitatePanel";
 import { KyuryoPanel } from "@/ui/hud/KyuryoPanel";
+import { SeikatsuPanel } from "@/ui/hud/SeikatsuPanel";
 import { SecurityPanel } from "@/ui/hud/SecurityPanel";
 import { IraiPanel } from "@/ui/hud/IraiPanel";
 import { TicketPanel } from "@/ui/hud/TicketPanel";
@@ -201,9 +203,13 @@ export function Panels() {
       {panel.id === "form" && <PaperFormPanel key={panel.mode} mode={panel.mode} onDone={close} />}
       {panel.id === "pin" && <PinPanel onDone={close} />}
       {panel.id === "anpi" && <AnpiPanel onDone={close} />}
-      {panel.id === "sign" && <SignPanel onDone={close} />}
+      {panel.id === "sign" && <SignPanel mode={panel.mode} onDone={close} />}
       {panel.id === "meisai" && (
         <KyuryoPanel key={panel.mode} mode={panel.mode ?? "read"} onDone={close} />
+      )}
+      {/* 生活の ステージ2の 紙（部屋・経費・健康診断。docs/design/25_生活のステージ2.md） */}
+      {panel.id === "seikatsu" && (
+        <SeikatsuPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
       )}
       {panel.id === "security" && (
         <SecurityPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
@@ -235,6 +241,9 @@ export function Panels() {
         <YoukenPanel key={panel.mode} mode={panel.mode ?? "mail"} onDone={close} />
       )}
       {/* 受託：要件定義の 後半と 見積もり（docs/design/19_案件の構成.md §19・§20） */}
+      {panel.id === "kurashi" && (
+        <KurashiPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
+      )}
       {panel.id === "marine" && (
         <MarinePanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
       )}

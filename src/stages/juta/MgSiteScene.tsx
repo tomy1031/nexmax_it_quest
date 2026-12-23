@@ -141,12 +141,12 @@ export function MgSiteScene() {
         <Prop url="home/plant" position={[8.3, 0, 1.4]} />
       </Suspense>
 
-      {/* 入口の 看板（会社の 名前は content/clients.json） */}
+      {/* 入口の 看板（会社の 名前は content/clients.json）。高いと 上の「いま する こと」に かくれるので、ひさしの 前に 付ける */}
       <CanvasPanel
         width={3}
         height={0.55}
         ppm={260}
-        position={[DOOR_X, 3.25, FACADE_Z + 0.04]}
+        position={[DOOR_X, 2.75, FACADE_Z + 1.07]}
         emissive
         fontText={t("youken.3d.sign")}
         draw={(ctx, w, h) => {

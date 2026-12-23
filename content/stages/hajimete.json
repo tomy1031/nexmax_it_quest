@@ -114,7 +114,19 @@
         {
           "t": "say",
           "who": "okuda",
-          "text": "大丈夫です。今日は 私と 一緒です。"
+          "text": "今日は 私と 一緒です。ルールを 話しますね。"
+        },
+        {
+          "t": "focus",
+          "target": "listen-nyukan-rule"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "nyukan-rule"
+        },
+        {
+          "t": "unfocus"
         },
         {
           "t": "objective",
@@ -148,11 +160,6 @@
         {
           "t": "focus",
           "target": "reception"
-        },
-        {
-          "t": "say",
-          "who": "okuda",
-          "text": "はじめての 日は、受付で 名前を 言います。"
         },
         {
           "t": "say",
@@ -226,7 +233,7 @@
         {
           "t": "say",
           "who": "okuda",
-          "text": "毎日、首に かけます。なくさないで ください。"
+          "text": "なくさないで ください。"
         },
         {
           "t": "unfocus"

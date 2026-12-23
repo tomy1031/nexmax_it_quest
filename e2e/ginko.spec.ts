@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { passWordPreview } from "./helpers";
+import { passListening, passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -97,6 +97,12 @@ test("銀行で 口座を 作る ステージを 最初から 最後まで 通�
     if (p.wordCheck) {
       await quest(page, "closeWords");
       await page.waitForTimeout(200);
+      continue;
+    }
+    // 1文ずつ 聞いて 打つ 練習（全部の 文を 打つ）
+    if (p.panel?.id === "listening-lines") {
+      await passListening(page, p.panel.mode!);
+      await page.waitForTimeout(300);
       continue;
     }
     if (p.panel) {
@@ -247,7 +253,7 @@ test("銀行で 口座を 作る ステージを 最初から 最後まで 通�
         ["窓口へ どうぞ", "call-23"],
         ["お預かり", "clerk"],
         ["見ないで", "pinpad"],
-        ["家に 届きます", "mail"],
+        ["もう 一度 来ました", "mail"],
         ["通帳を 読みましょう", "book-up"],
       ] as const)
         if (text.includes(mark) && !seen.has(name)) {

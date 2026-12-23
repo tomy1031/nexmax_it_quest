@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { passWordPreview } from "./helpers";
+import { passListening, passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -396,6 +396,12 @@ async function runStage(page: Page, run: Run) {
       await page.waitForTimeout(200);
       continue;
     }
+    // 1文ずつ 聞いて 打つ 練習（全部の 文を 打つ）
+    if (p.panel?.id === "listening-lines") {
+      await passListening(page, p.panel.mode!);
+      await page.waitForTimeout(300);
+      continue;
+    }
     if (p.panel) {
       const key = `${p.panel.id}:${p.panel.mode ?? ""}`;
       if (panels.at(-1) !== key) panels.push(key);
@@ -486,7 +492,7 @@ async function runStage(page: Page, run: Run) {
       }
       // 3D の 場面（札・ロックの 画面・引き出し・山田さんの 画面・付せん・USB・ポスター）を 写真に 残す
       for (const [mark, name] of [
-        ["ポスターが、今日の 約束", "poster"],
+        ["約束は、ポスターにも", "poster"],
         ["机の 上の 札を", "sign"],
         ["ロックしました！", "locked"],
         ["机に 紙が", "paper"],

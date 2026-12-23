@@ -23,6 +23,8 @@ export const DENWA_SHOTS: Record<string, Shot> = {
   "hendy-desk": { pos: [DENWA_HENDY_DESK_X + 0.1, 1.5, 1.55], look: [-2.52, 0.72, 0.55], fov: 40 },
   // 取り次ぎ: 電話と、左の「電話の ことば」の 札（どちらも 入る）
   "toritsugi-phone": { pos: [2.5, 1.32, 1.5], look: [2.2, 0.8, 0.5], fov: 48 },
+  // 上級の 次の 日: 電話の 左の「折り返しの メモ」（取り次ぎの 札と 同じ 所）
+  "orikaeshi-memo": { pos: [2.12, 1.12, 1.15], look: [2.02, 0.86, 0.55], fov: 38 },
   // 上級: 行き先 ボード
   ikisaki: { pos: [-2.8, 1.18, 1.25], look: [DENWA_BOARD[0], 0.93, DENWA_BOARD[2]], fov: 40 },
 };

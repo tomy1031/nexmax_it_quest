@@ -53,6 +53,8 @@ export function timeLabel(ms: number): string {
 /** ステージの 外の 置き場（今日の ことば・ライブラリの ゲーム）。 */
 const OUTSIDE: Record<string, UiKey> = {
   words: "admin.stageWords",
+  // 「聞く 練習」の 一覧で くり返した 答え（docs/design/16_社長の話.md §11）
+  listen: "listenList.title",
   library: "library.title",
   // チームの 企画シート（プノンペン。ステージの 外。docs/design/19_案件の構成.md §25-5）
   "ido-team": "idoTeam.title",

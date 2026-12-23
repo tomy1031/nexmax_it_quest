@@ -421,6 +421,7 @@
           "who": "hendy",
           "text": "社長から、おわりの 話が あります。"
         },
+        { "t": "focus", "target": "listen-shacho-owari" },
         {
           "t": "panel",
           "id": "listening-lines",

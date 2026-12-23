@@ -6,8 +6,8 @@
 import { create } from "zustand";
 import dengonJson from "@content/dengon.json";
 import type { CallYou, DengonCall } from "@/content/schema";
-import { digitsOf } from "@/lib/text/digits";
-import { matchedGroups } from "@/lib/voice-check";
+import { digitsOf, kanjiToDigits } from "@/lib/text/digits";
+import { matchedGroups, normalizeJa } from "@/lib/voice-check";
 
 export const DENGON_CALLS =
   (dengonJson as unknown as { calls?: DengonCall[] }).calls ?? ([] as DengonCall[]);
@@ -25,6 +25,21 @@ export interface CallJudge {
   fix: string | null;
 }
 
+/** 自分から かける 電話（§11-8）。3D の 机の メモと、画面の 右の メモに 使う。 */
+export const OUT_CALL = DENGON_CALLS.find((c) => c.dial) ?? null;
+
+/** 打った 番号が 合って いるか（ハイフン・空白・全角の ちがいは 見ない）。 */
+export function dialOk(typed: string, call: Pick<DengonCall, "callerNo">): boolean {
+  return typed.normalize("NFKC").replace(/\D/g, "") === call.callerNo.replace(/\D/g, "");
+}
+
+/** 「ネクストメイクの 〇〇です／と 申します」の 〇〇が あるか（名前の 聞きとりは くずれやすいので、中身は 見ない）。 */
+export function saysOwnName(text: string): boolean {
+  const s = normalizeJa(text);
+  const m = /(?:ねくすとめいく|nextmake)の(.{1,20}?)(?:です|と申|ともうし|でございます)/.exec(s);
+  return Boolean(m && !/^(?:もの|者|人|ひと|社員|しゃいん|新人)$/.test(m[1]!));
+}
+
 /** 学生の 1回分（言った・書いた 文）を 見る。だめな ことば → 数字 → 要る ことば の 順に 見て、最初の 1つを 返す。 */
 export function judgeCallTurn(text: string, you: CallYou): CallJudge {
   const said = text.trim();
@@ -39,8 +54,13 @@ export function judgeCallTurn(text: string, you: CallYou): CallJudge {
     );
     if (!you.digits.anyOf.includes(d)) return { ok: false, fix: you.digits.fix };
   }
+  if (you.count) {
+    const s = kanjiToDigits(said).replace(/\s/g, "");
+    if (!new RegExp(you.count.re).test(s)) return { ok: false, fix: you.count.fix };
+  }
   for (const n of you.need ?? [])
     if (matchedGroups(said, [n.anyOf]) === 0) return { ok: false, fix: n.fix };
+  if (you.intro && !saysOwnName(said)) return { ok: false, fix: you.intro.fix };
   return { ok: true, fix: null };
 }
 
