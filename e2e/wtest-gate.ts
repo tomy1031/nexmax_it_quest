@@ -1,3 +1,4 @@
+import { kanaToRomaji } from "./kana-romaji";
 import { expect, type Page } from "@playwright/test";
 import { localDay, testCode } from "../src/lib/test-code";
 
@@ -16,4 +17,16 @@ export async function openGate(page: Page, testId: string, miss = false) {
   }
   await page.getByTestId("wtest-gate-input").fill(code);
   await page.getByTestId("wtest-gate-go").click();
+}
+
+/**
+ * 読みを 打って 決める。打った 字が 入力欄に 入った ことを 見てから Enter を 押す
+ * （見ないで 押すと、字が 入らなかった ときに「意味の 段に 進まない」と だけ 出て、理由が 分からない）。
+ */
+export async function typeReading(page: Page, kana: string) {
+  const input = page.getByTestId("wtest-input");
+  await expect(input).toBeFocused();
+  await input.pressSequentially(kanaToRomaji(kana));
+  await expect(input).toHaveValue(kana);
+  await input.press("Enter");
 }

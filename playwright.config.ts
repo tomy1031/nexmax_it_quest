@@ -12,6 +12,8 @@ export default defineConfig({
   testDir: "e2e",
   // 1本の 持ち時間。遅い 機械（CPU 4つ）では ステージ1が 7分 こえる ので、長めに とる（ことばの 予告と チェックを 足して さらに のばした）
   timeout: 22 * 60 * 1000,
+  // 物が 出るのを 待つ 時間。画面の 最初の 読みこみは、GitHub の 機械が 重いと 5秒（もとの 値）を こえる
+  expect: { timeout: 20 * 1000 },
   fullyParallel: false,
   workers: 1,
   reporter: [["list"]],

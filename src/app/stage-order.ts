@@ -50,10 +50,12 @@ export type StageTab =
   | "mail"
   | "kyoto"
   | "nara"
+  | "hanami"
   | "kobe"
   | "skillsheet"
   | "ido-shiru"
   | "seiri"
+  | "miseru"
   | "hajimete"
   | "ido-chosa"
   | "sekkei"
@@ -202,12 +204,13 @@ const LINES: readonly Line[] = [
   // ── 仕事 ── 受託 Aoba（第10〜12週）
   { tab: 3,            save: "stage3",      area: "aoba",    labelKey: "select.tabStage3",     icon: "🍵", roof: "#479e6c", wall: "#eaf8e5", kind: "shop", adv: "stage3-adv" },
   { tab: "seiri",      save: "aoba-seiri",  area: "aoba",    labelKey: "select.tabSeiri",      icon: "🧮", roof: "#5f9a3e", wall: "#f1f8e6", kind: "flat" },
-  { tab: "sekkei",     save: "sekkei",      area: "aoba",    labelKey: "select.tabSekkei",     icon: "📐", roof: "#3f7d8c", wall: "#ecf6f8", kind: "flat" },
+  { tab: "miseru",     save: "aoba-miseru", area: "aoba",    labelKey: "select.tabMiseru",     icon: "💻", roof: "#2f8a5f", wall: "#eaf8f0", kind: "flat" },
   { tab: "mail",       save: "mail",        area: "aoba",    labelKey: "select.tabMail",       icon: "✉️", roof: "#c2577a", wall: "#fdeef3", kind: "flat" },
   { tab: "toritsugi",  save: "toritsugi",   area: "aoba",    labelKey: "select.tabToritsugi",  icon: "📞", roof: "#2a9d8f", wall: "#e7f7f4", kind: "flat" },
   { tab: "denwa",      save: "denwa",       area: "aoba",    labelKey: "select.tabDenwa",      icon: "☎️", roof: "#3394a3", wall: "#e6f6f8", kind: "flat", adv: "denwa-adv" },
 
-  // ── 仕事 ── 作って とどける（第13〜16週。設計 → レビュー → テスト → 本番の エラー。sekkei は 受託 Aoba の エリアに 入れた）
+  // ── 仕事 ── 作って とどける（第13〜16週。設計 → レビュー → テスト → 本番の エラー。sekkei は 2026-12-23 に 受託 Aoba から 移した。docs/design/26_ページを見せる.md §6）
+  { tab: "sekkei",     save: "sekkei",      area: "deliver", labelKey: "select.tabSekkei",     icon: "📐", roof: "#3f7d8c", wall: "#ecf6f8", kind: "flat" },
   { tab: "review",     save: "review",      area: "deliver", labelKey: "select.tabReview",     icon: "🔍", roof: "#725ec0", wall: "#f1ecfc", kind: "flat" },
   { tab: "test",       save: "test",        area: "deliver", labelKey: "select.tabTest",       icon: "🧪", roof: "#3c8d6e", wall: "#ebf7f1", kind: "flat" },
   { tab: "shogai",     save: "shogai",      area: "deliver", labelKey: "select.tabShogai",     icon: "🚨", roof: "#c74336", wall: "#fdedec", kind: "tall" },
@@ -223,18 +226,20 @@ const LINES: readonly Line[] = [
   { tab: "mitsumori",  save: "mitsumori",   area: "marine",  labelKey: "select.tabMitsumori",  icon: "🧮", roof: "#2f5f9e", wall: "#edf3fb", kind: "tall" },
 
   // ── 町の 生活 ── gate の 仕事を 終えると 開く（「合間」の 列の 順。まだ 無い 仕事の 週の 物は、今ある いちばん 近い 前の 仕事に して いる）
+  // はじめての 土曜日の 花見（docs/design/13_週ごとの並び.md §17）
+  { tab: "hanami",     save: "hanami",      area: "town1",   labelKey: "select.tabHanami",     icon: "🌸", roof: "#d9628c", wall: "#fff3f6", kind: "shop", words: true, gate: 2 },
   { tab: "life2",      save: "lunch2",      area: "town1",   labelKey: "select.tabSample",     icon: "🍝", roof: "#e8a13a", wall: "#fff7dc", kind: "shop", words: true, gate: "security" },
   { tab: "nomikai",    save: "nomikai",     area: "town1",   labelKey: "select.tabNomikai",    icon: "🏮", roof: "#593b2e", wall: "#f5dec0", kind: "shop", words: true, adv: "nomikai-adv", lanterns: true, gate: "horenso" },
   { tab: "kaerimichi", save: "kaerimichi",  area: "town1",   labelKey: "select.tabKaerimichi", icon: "🌙", roof: "#3a4d82", wall: "#e8eefc", kind: "flat", gate: "horenso" },
   { tab: "heya",       save: "heya",        area: "town1",   labelKey: "select.tabHeya",       icon: "🏘️", roof: "#2f6e8f", wall: "#f6f1e6", kind: "shop", words: true, gate: "horenso" },
   { tab: "yakusho",    save: "yakusho",     area: "town1",   labelKey: "select.tabYakusho",    icon: "🏛️", roof: "#376796", wall: "#f5f2e9", kind: "tall", words: true, gate: "skillsheet" },
-  { tab: "supermarket",save: "supermarket", area: "town1",   labelKey: "select.tabSuper",      icon: "🛒", roof: "#de5a54", wall: "#fff4ed", kind: "flat", words: true, gate: "skillsheet" },
+  { tab: "supermarket",save: "supermarket", area: "town2",   labelKey: "select.tabSuper",      icon: "🛒", roof: "#de5a54", wall: "#fff4ed", kind: "flat", words: true, gate: "skillsheet" },
   { tab: "ginko",      save: "ginko",       area: "town2",   labelKey: "select.tabGinko",      icon: "🏦", roof: "#2f8560", wall: "#f4f2ea", kind: "tall", words: true, gate: "skillsheet" },
   { tab: "gomi",       save: "gomi",        area: "town2",   labelKey: "select.tabGomi",       icon: "♻️", roof: "#4f9a6a", wall: "#fbf6e6", kind: "flat", words: true, gate: "skillsheet" },
   { tab: "kyoto",      save: "kyoto",       area: "town2",   labelKey: "select.tabKyoto",      icon: "⛩️", roof: "#d6533c", wall: "#fff3e6", kind: "shop", words: true, gate: "skillsheet" },
   { tab: "kusuri",     save: "kusuri",      area: "town2",   labelKey: "select.tabKusuri",     icon: "💊", roof: "#3aa0d8", wall: "#f0fbff", kind: "shop", words: true, gate: 3 },
   { tab: "keihi",      save: "keihi",       area: "town2",   labelKey: "select.tabKeihi",      icon: "🧾", roof: "#8a4b2f", wall: "#fbf3ea", kind: "flat", words: true, gate: "seiri" },
-  { tab: "byoin",      save: "byoin",       area: "town2",   labelKey: "select.tabByoin",      icon: "🏥", roof: "#5bb8b0", wall: "#f3fbfa", kind: "shop", words: true, gate: "mail" },
+  { tab: "byoin",      save: "byoin",       area: "town3",   labelKey: "select.tabByoin",      icon: "🏥", roof: "#5bb8b0", wall: "#f3fbfa", kind: "shop", words: true, gate: "mail" },
   { tab: "yubin",      save: "yubin",       area: "town3",   labelKey: "select.tabYubin",      icon: "📮", roof: "#3f6fa3", wall: "#f4f6fa", kind: "flat", words: true, gate: "denwa" },
   // 3週目の 土曜日の 奈良。町3（docs/design/13_週ごとの並び.md §15）
   { tab: "nara",       save: "nara",        area: "town3",   labelKey: "select.tabNara",       icon: "🦌", roof: "#8a6a3f", wall: "#f6f2df", kind: "shop", words: true, gate: "denwa" },
@@ -242,7 +247,7 @@ const LINES: readonly Line[] = [
   { tab: "ems",        save: "ems",         area: "town3",   labelKey: "select.tabEms",          icon: "📦", roof: "#a3352c", wall: "#f8f1ec", kind: "flat", words: true, gate: "review" },
   // 5月の 土曜日の 神戸。町3（§16）
   { tab: "kobe",       save: "kobe",        area: "town3",   labelKey: "select.tabKobe",       icon: "⚓", roof: "#a4483a", wall: "#eef5fb", kind: "shop", words: true, gate: "shogai" },
-  { tab: "kyuryo",     save: "kyuryo",      area: "town3",   labelKey: "select.tabKyuryo",     icon: "💴", roof: "#3f8f7a", wall: "#f4f8ee", kind: "tall", words: true, gate: "shogai" },
+  { tab: "kyuryo",     save: "kyuryo",      area: "town4",   labelKey: "select.tabKyuryo",     icon: "💴", roof: "#3f8f7a", wall: "#f4f8ee", kind: "tall", words: true, gate: "shogai" },
   { tab: "yukyu",      save: "yukyu",       area: "town4",   labelKey: "select.tabYukyu",      icon: "🌴", roof: "#2f6f5e", wall: "#eef8f2", kind: "flat", gate: "shogai" },
   { tab: "bosai",      save: "bosai",       area: "town4",   labelKey: "select.tabBosai",      icon: "⛑️", roof: "#e0803a", wall: "#fbf6ea", kind: "flat", words: true, gate: "shogai" },
   { tab: "taifu",      save: "taifu",       area: "town4",   labelKey: "select.tabTaifu",        icon: "🌀", roof: "#39506e", wall: "#eef2f7", kind: "flat", words: true, gate: "shogai" },
@@ -374,6 +379,12 @@ export const LEGACY_LINE_1213: readonly string[] = [
  */
 export const LEGACY_LINE_1213_UNTIL = "2027-01-18T00:00:00.000Z";
 
+/**
+ * 3つ目の 前の 並び: 受託 Aoba の 中で「見積もり」の すぐ あとに「設計書」が あった 所だけ（2026-12-23 に「ページを 見せる」を 入れて、
+ * 設計書を 次の エリアの 先頭へ 移した）。見積もりまで 終えて いた 学生の「設計書」を 閉じない。
+ */
+export const LEGACY_SEKKEI: LegacyOrder = [["sekkei", ["aoba-seiri"]]];
+
 type LegacyOrder = readonly (readonly [save: string, after: readonly string[] | null])[];
 
 /** 前の 並びたち（古い 順）。どれかで 開いて いた 所は 開く。 */
@@ -383,6 +394,7 @@ const LEGACY_ORDERS: readonly { until: string; order: LegacyOrder }[] = [
     until: LEGACY_LINE_1213_UNTIL,
     order: LEGACY_LINE_1213.map((save, i) => [save, i === 0 ? null : [LEGACY_LINE_1213[i - 1]!]]),
   },
+  { until: LEGACY_LINE_1213_UNTIL, order: LEGACY_SEKKEI },
 ];
 
 /** 前の 並びで 開いて いた 保存の id（それぞれの 並びの 開く 条件を、その 並びの 時より 前の クリアだけで 計算する）。 */
@@ -410,7 +422,7 @@ const areaIndex = (a: AreaTheme) => AREAS.findIndex((x) => x.id === a);
  * 開く 条件: はじめから ／ after の どれかを クリア ／ そのステージを 始めた・クリアした ／
  * 同じ 道で 順番が 後ろの ステージを 1つでも クリアした ／ 管理者（unlockAll）／ 先生が 授業で その エリアを 開いた（classOpen）。
  * 町の 生活は、gate の 仕事か、それより 後ろの 仕事を 1つでも クリアすると 開く。
- * さらに、前の 並び（LEGACY_ORDER・LEGACY_LINE_1213）で 開いて いた 所も 開く（それぞれの 時より 前の クリアだけ）。
+ * さらに、前の 並び（LEGACY_ORDER・LEGACY_LINE_1213・LEGACY_SEKKEI）で 開いて いた 所も 開く（それぞれの 時より 前の クリアだけ）。
  * この 決まりで、前の 並びで 先に 進んで いた 人の 所が 急に ロックに ならない。
  *
  * 次に 遊ぶ ステージ（光る 所。いつも 1つまで）は 仕事の 道から 選ぶ: 先生が 開いた いちばん 後ろの 仕事の エリアに

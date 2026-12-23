@@ -21,8 +21,8 @@ const stageOf = (id: string) =>
   };
 
 describe("各所の 聞く 練習の 教材", () => {
-  it("一覧に 社長の 話と 29本が ある", () => {
-    expect(PRACTICES).toHaveLength(30);
+  it("一覧に 社長の 話と 31本が ある", () => {
+    expect(PRACTICES).toHaveLength(32);
   });
 
   it.each(PRACTICES.map((f) => [f.id, f] as const))(

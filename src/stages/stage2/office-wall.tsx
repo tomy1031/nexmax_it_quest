@@ -408,13 +408,14 @@ const MONTHS = [
 
 /** とちゅうで 日が 進む ステージの、その 場面の 日（生活の ステージ2。docs/design/25_生活のステージ2.md §4）。 */
 const SECTION_DAY: Record<string, string> = {
+  "hanami/s01-sasoi": "04-01",
   "taifu/s03-kaisha": "09-13",
   "shucho/s05-miyage": "10-20",
   "ticket/t04-genin": "04-07",
   "ticket/t05-betsu": "04-07",
   "ticket/t06-tsutaeru": "04-07",
   "ticket/t07-review": "04-07",
-  "sekkei/s04-naosu": "06-28",
+  "sekkei/s04-naosu": "07-12",
   "denwa-adv/s04-orikaeshi": "07-09",
   "test/s03-mieru": "07-28",
   "test/s04-shiraseru": "07-28",

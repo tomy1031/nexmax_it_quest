@@ -59,6 +59,7 @@ import { DayClockAfter } from "@/ui/hud/DayClockPanels";
 import { JikoListenPanel, JikoPrepPanel } from "@/ui/hud/JikoPanels";
 import { IdoPanel } from "@/ui/hud/IdoPanel";
 import { TsutaeruPanel } from "@/ui/hud/TsutaeruPanel";
+import { MiseruPanel } from "@/ui/hud/MiseruPanel";
 import { SeiriPanel } from "@/ui/hud/SeiriPanel";
 import { SekkeiPanel } from "@/ui/hud/SekkeiPanel";
 import { FurikaeriPanel } from "@/ui/hud/FurikaeriPanel";
@@ -131,6 +132,9 @@ export function Panels() {
   // 整理と 見積もり（ホワイトボード・かべの 画面を 見ながら 使う ので 下に 出す。docs/design/19_案件の構成.md §15）
   if (panel.id === "seiri")
     return <SeiriPanel key={panel.mode} mode={panel.mode ?? "board"} onDone={close} />;
+  // ページを 見せる（3D の スクリーンと 山本社長の 顔を 見ながら 使う。docs/design/26_ページを見せる.md）
+  if (panel.id === "miseru")
+    return <MiseruPanel key={panel.mode} mode={panel.mode ?? "miseru"} onDone={close} />;
   // ふりかえり（カードを 2つの 箱に 分ける）も、3D の ホワイトボードが 見える ように 下に 出す（docs/design/19_案件の構成.md §14）
   if (panel.id === "furikaeri")
     return <FurikaeriPanel key={panel.mode} id={panel.mode ?? ""} onDone={close} />;

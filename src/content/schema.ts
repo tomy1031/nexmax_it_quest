@@ -173,6 +173,8 @@ export const sceneId = z.enum([
   "nara-eki",
   /** 奈良公園（鹿・注意の 看板・案内の 人・鹿せんべいの 店）と、東大寺の 大仏殿の 中（受付・大仏・数字の 板）。§15。 */
   "nara-koen",
+  /** 川の そばの 桜の 公園（はじめての 週末の 花見。§17。公園は 作り物）。 */
+  "hanami-koen",
   "daibutsu",
   /** 大阪の 駅の 通路（週末の 神戸: 阪急・阪神・JR の 入口。§16）。 */
   "kobe-eki",
@@ -263,6 +265,8 @@ export const panelId = z.enum([
   "tsutaeru",
   /** 整理と 見積もり（mode: board = 聞いた カードを 必ず・できれば・あとでに 分ける・kazoeru = ページを 数えて 金額を 見る。content/seiri.json。docs/design/19_案件の構成.md §15）。 */
   "seiri",
+  /** ページを 見せる（mode: tsutaeru = 自分の メモを AI に 伝えて ページを 作る・miseru = 山本社長に 見せながら 聞く・naosu = 聞いた 話で 直して OK を もらう・kurabe = 奥田さんの ページと 見くらべる。content/miseru.json。docs/design/26_ページを見せる.md）。 */
+  "miseru",
   /** 現地調査（ido-chosa）で 選んだ 理由を 1文で 書く（mode: why。docs/design/19_案件の構成.md §24-2）。 */
   "ido-chosa",
   /** 設計書を 読む（mode: yomu = 表を 読む・awanai = チケットと 合わない 所を さがす・shitsumon = チャットで 聞く・naosu = プルリクエストで 直す。content/sekkei.json。docs/design/19_案件の構成.md §16）。 */
@@ -749,8 +753,9 @@ export const foodEntry = z.object({
    * basic・advanced は さくら食堂の メニュー。sample は 食品サンプルの 店（ケースの サンプルから 選ぶ）。
    * izakaya は 飲み会の 大皿（台本の eat で ずかんに 入る）。konbini は コンビニの たなで 選ぶと 入る。
    * shokudo は 社員食堂だけの 料理（日替わり定食。メニューは foodsFile の shokudo）。
+   * hanami は 花見の お菓子（台本の eat で ずかんに 入る。docs/design/13_週ごとの並び.md §17）。
    */
-  level: z.enum(["basic", "advanced", "sample", "izakaya", "konbini", "shokudo"]),
+  level: z.enum(["basic", "advanced", "sample", "izakaya", "konbini", "shokudo", "hanami"]),
   /** 「調べる」の サイト（content/research.json の food-<research>）。無ければ food-<id>。同じ 料理の 別の 店の 物で 使う。 */
   research: z
     .string()
@@ -2479,7 +2484,11 @@ export const seiriCard = z.object({
   from: z.object({
     kind: z.enum(["known", "card", "bonus", "undecided"]),
     ids: z.array(z.string().min(1)).min(1),
+    /** 場面の はじめの「聞く 練習」で 全員が 聞いた 話（stage3 で 聞けて いなくても 自分が 聞いた 物に する）。 */
+    practice: z.boolean().optional(),
   }),
+  /** 「必ず」に しても 不正解に しない（山本社長に 見せて 確かめる）。 */
+  kakunin: z.boolean().optional(),
   /** 「必ず」の カード（判定は「必ず」だけ。ほかは「できれば」でも「あとで」でも よい）。 */
   must: z.boolean(),
   /** まちがえた ときに 出す 1文（答えの 列の 名前は 書かない）。 */
@@ -2546,6 +2555,222 @@ export const seiriFile = z.object({
   }),
 });
 export type SeiriData = z.infer<typeof seiriFile>;
+
+// ── ページを 見せる（content/miseru.json。docs/design/26_ページを見せる.md） ──
+
+export const MISERU_SECTIONS = ["top", "jobs", "cond", "look", "apply"] as const;
+export const miseruSection = z.enum(MISERU_SECTIONS);
+export type MiseruSection = z.infer<typeof miseruSection>;
+const miseruId = z.string().regex(/^[a-z0-9-]+$/i);
+/** 山本社長が 言う 文と 顔（then は 言った あとの 顔。nod は うなずく）。 */
+export const MISERU_FACES = [
+  "normal",
+  "thinking",
+  "happy",
+  "surprised",
+  "troubled",
+  "natsukashii",
+] as const;
+export const miseruFace = z.enum(MISERU_FACES);
+export type MiseruFace = z.infer<typeof miseruFace>;
+export const miseruReply = z.object({
+  face: miseruFace,
+  then: miseruFace.optional(),
+  nod: z.boolean().optional(),
+  lines: z.array(learnerText).min(1).max(3),
+});
+export type MiseruReply = z.infer<typeof miseruReply>;
+/** AI に 渡せる 材料（1つの 話）。 */
+export const miseruZairyo = z.object({
+  id: miseruId,
+  icon: z.string().min(1),
+  label: learnerText,
+  section: miseruSection,
+  /** 思い・笑顔の 話（置く 所を 動かせる）。 */
+  story: z.boolean().optional(),
+  memo: learnerText,
+  /** ページに 出る 文。 */
+  page: learnerText,
+  /** 山本社長が その 話を する 文。 */
+  tell: z.array(learnerText).min(1).max(3),
+});
+export type MiseruZairyo = z.infer<typeof miseruZairyo>;
+/** ページの 様子（保存する 物。奥田さんの ページも 同じ 形）。 */
+export const miseruPage = z.object({
+  given: z.array(miseruId),
+  order: z.array(miseruSection).length(MISERU_SECTIONS.length),
+  /** いちばん 上に 書いた 自分の 言葉（空なら はじめの 言葉）。 */
+  top: z.string().max(40),
+  storyAt: miseruSection,
+  storySize: z.enum(["small", "big"]),
+  color: miseruId,
+  photoAt: miseruSection.nullable(),
+  big: z.array(miseruSection),
+  /** 応募の 所に 足した こと（id は channels。自分の 言葉なら null）。 */
+  send: z.array(z.object({ id: miseruId.nullable(), text: z.string().min(1).max(40) })),
+  /** 奥田さんの ページの 見せ方を まねした 所。 */
+  deco: z.array(miseruSection),
+});
+export type MiseruPage = z.infer<typeof miseruPage>;
+const miseruLines = z.array(learnerText).min(1).max(3);
+const miseruBySection = z.object({
+  top: miseruLines,
+  jobs: miseruLines,
+  cond: miseruLines,
+  look: miseruLines,
+  apply: miseruLines,
+});
+const miseruHeard = z.array(z.string().min(1)).min(1);
+export const miseruFile = z.object({
+  $comment: z.string().optional(),
+  meeting: z.string().min(1),
+  /** 学生の 文を 読む ときの 言葉（材料・所を 見分ける）。 */
+  yomi: z.object({
+    omoi: miseruHeard,
+    job1: miseruHeard,
+    job2: miseruHeard,
+    pay: miseruHeard,
+    cond: miseruHeard,
+    notCond: miseruHeard,
+    start: miseruHeard,
+    jobs: miseruHeard,
+    notJobs: miseruHeard,
+    apply: miseruHeard,
+    photo: miseruHeard,
+    design: miseruHeard,
+    story: miseruHeard,
+    condAt: miseruHeard,
+    jobsAt: miseruHeard,
+    applyAt: miseruHeard,
+  }),
+  /** 社長の 声の 字から、どの 材料の 話かを 見る 言葉。 */
+  told: z.record(miseruId, miseruHeard),
+  /** 声の 山本社長の 役の 文（%facts%・%section%・%left% は プログラムが 入れる）。 */
+  persona: z.array(z.string().min(1)).min(1),
+  /** 声で 直しを 聞く AI の 役の 文（直すのは page-editor.ts）。 */
+  aiPersona: z.string().min(1),
+  sections: z
+    .array(
+      z.object({
+        id: miseruSection,
+        icon: z.string().min(1),
+        label: learnerText,
+        head: learnerText,
+      }),
+    )
+    .length(MISERU_SECTIONS.length),
+  zairyo: z.array(miseruZairyo).min(8),
+  page: z.object({
+    site: learnerText,
+    boshu: learnerText,
+    boshuSub: learnerText,
+    aki: learnerText,
+    noPhoto: learnerText,
+    job1Head: learnerText,
+    job2Head: learnerText,
+    rows: z.object({ pay: learnerText, cond: learnerText, start: learnerText }),
+    form: z.array(learnerText).length(3),
+    send: learnerText,
+    sendFrom: learnerText,
+    deco: z.object({ step1: learnerText, step2: learnerText }),
+  }),
+  colors: z
+    .array(
+      z.object({
+        id: miseruId,
+        label: learnerText,
+        main: z.string().regex(/^#[0-9a-f]{6}$/),
+        soft: z.string().regex(/^#[0-9a-f]{6}$/),
+        ink: z.string().regex(/^#[0-9a-f]{6}$/),
+        heard: miseruHeard,
+      }),
+    )
+    .min(2),
+  ai: z.object({
+    first: miseruLines,
+    missing: learnerText,
+    leaveOpen: learnerText,
+    put: learnerText,
+    storyBottom: learnerText,
+    done: learnerText,
+    ownTop: learnerText,
+    mada: learnerText,
+    mou: learnerText,
+    same: learnerText,
+    askTarget: learnerText,
+    askWhere: learnerText,
+    askTop: learnerText,
+    back: learnerText,
+    thinking: learnerText,
+  }),
+  shacho: z.object({
+    top: z.object({
+      boshu: miseruReply,
+      omoi: miseruReply,
+      kore: miseruReply,
+      own: miseruReply,
+      ok: miseruReply,
+    }),
+    shita: miseruReply,
+    aki: miseruReply,
+    sorotta: miseruReply,
+    iroChigau: miseruReply,
+    iroOnaji: miseruReply,
+    shashin: miseruReply,
+    oubo: miseruReply,
+    ouboOk: miseruReply,
+    ouboAto: miseruReply,
+    ouboWakaranai: miseruReply,
+    hai: miseruReply,
+    bonyari: miseruReply,
+    bonyariOk: miseruReply,
+    kiniTop: miseruReply,
+    kiniAki: miseruReply,
+    kiniIro: miseruReply,
+    kiniHoka: miseruReply,
+    kiniNai: miseruReply,
+    omoiHanasu: miseruReply,
+    omoiTsuzuki: miseruReply,
+    mata: miseruReply,
+    zenbu: miseruReply,
+    shashinMada: miseruReply,
+    mitei: miseruReply,
+    kikoenai: miseruReply,
+    hokamo: miseruReply,
+    ok: miseruReply,
+    kaeru: miseruReply,
+    modoru: miseruReply,
+  }),
+  hendy: z.object({ kaeru: miseruLines, modoru: miseruLines }),
+  okuda: z.object({
+    page: miseruPage,
+    koko: miseruBySection,
+    doushite: miseruBySection,
+    kiku: miseruLines,
+    mouIchido: miseruLines,
+    naruhodo: miseruLines,
+    kufu: miseruLines,
+    ireta: miseruLines,
+  }),
+  kufu: z.object({
+    own: learnerText,
+    send: learnerText,
+    photo: learnerText,
+    order: learnerText,
+    color: learnerText,
+    story: learnerText,
+  }),
+  channels: z.array(z.object({ id: miseruId, add: learnerText, heard: miseruHeard })).min(3),
+  ladders: z.object({
+    tsutaeru: hintLadder,
+    miseru: hintLadder,
+    oubo: hintLadder,
+    kiku: hintLadder,
+    riyu: hintLadder,
+  }),
+  ui: z.record(z.string().regex(/^[a-zA-Z]+$/), learnerText),
+});
+export type MiseruData = z.infer<typeof miseruFile>;
 
 // ── 設計書を 読む（content/sekkei.json。docs/design/19_案件の構成.md §16） ──
 

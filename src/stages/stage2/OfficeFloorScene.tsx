@@ -43,6 +43,7 @@ import { DENWA_SHOTS } from "@/stages/stage2/denwa-shots";
 import { useToritsugiScene } from "@/stages/stage2/toritsugi-state";
 import { MailParts } from "@/stages/stage2/mail-parts";
 import { MAIL_SHOTS } from "@/stages/stage2/mail-shots";
+import { MiseruKeepsake, MiseruWall } from "@/stages/stage2/miseru-office-parts";
 import { SEIRI_SHOTS, SeiriScreen } from "@/stages/stage2/seiri-parts";
 import { RELEASE_SHOTS, ReleaseScreen } from "@/stages/stage2/release-parts";
 import { SEKKEI_SHOTS, SekkeiScreen } from "@/stages/stage2/sekkei-parts";
@@ -477,6 +478,8 @@ export function OfficeFloorScene() {
   const marineBoard = useMarineBoard();
   // 有給休暇: パソコンの 画面と かべの 画面は yukyu-parts.tsx が 出す
   const yukyu = stageId === "yukyu";
+  // ページを 見せる（第3章）: かべに 自分と 奥田さんの ページを 出す
+  const miseruWall = stageId === "aoba-miseru" && sectionId === "s04-kurabe";
   const kintaiOut = useKintaiScene((s) => s.out);
   const skyKind = kintai && kintaiOut ? "sunset" : day.sky;
   const evening = skyKind === "sunset";
@@ -728,6 +731,7 @@ export function OfficeFloorScene() {
         stageId !== "sekkei" &&
         stageId !== "ido-release" &&
         !yukyu &&
+        !miseruWall &&
         !marineBoard && <CiBoard position={[-0.3, 0, -4.82]} />}
       <Prop url="office/tea-counter" position={[1.7, 0, -4.6]} />
       <Prop url="office/coffee-machine" position={[2.18, 0.9, -4.6]} />
@@ -933,6 +937,17 @@ export function OfficeFloorScene() {
                 });
                 ctx.fillStyle = "#2d87d0";
                 ctx.fillRect(w * 0.72, h * 0.8, w * 0.22, h * 0.12);
+              } else if (stageId === "aoba-miseru") {
+                // 作りかけの ページ（いちばん 上の 大きい 絵と、下の 四角。まだ 色が 無い）
+                ctx.fillStyle = "#eceef1";
+                ctx.fillRect(0, 0, w, h);
+                ctx.fillStyle = "#6b7280";
+                ctx.fillRect(0, 0, w, h * 0.46);
+                ctx.fillStyle = "#ffffff";
+                ctx.font = `800 ${h * 0.16}px ${FONT_FAMILY}`;
+                ctx.fillText("Aoba", w * 0.07, h * 0.28);
+                for (const x of [0.07, 0.38, 0.69])
+                  ctx.fillRect(w * x, h * 0.56, w * 0.25, h * 0.34);
               } else if (stageId === "stage2") {
                 // テスター業務の テスト画面 プレビュー
                 ctx.fillStyle = "#fffdf6";
@@ -1029,6 +1044,8 @@ export function OfficeFloorScene() {
       {shitsumonStage && <ShitsumonParts adv={stageId === "shitsumon-adv"} />}
       {stageId === "mail" && <MailParts />}
       {stageId === "aoba-seiri" && <SeiriScreen />}
+      {miseruWall && <MiseruWall />}
+      <MiseruKeepsake />
       {stageId === "ido-release" && <ReleaseScreen />}
       {stageId === "sekkei" && <SekkeiScreen />}
       {marineBoard && <MarineScreen kind={marineBoard} />}

@@ -45,10 +45,13 @@ const SKY: Record<string, OfficeSky | Record<string, OfficeSky>> = {
   ame: "rain",
   kyoto: "morning",
   nara: "clear",
+  // 木曜日の 夕方
+  hanami: "sunset",
   kobe: "morning",
   denwa: "afternoon",
   mail: "afternoon",
   "aoba-seiri": "cloudy",
+  "aoba-miseru": "clear",
   // 午後 3時から。ヘンディさんが もどるのは 5時
   "denwa-adv": {
     "s01-denwa": "afternoon",
@@ -86,7 +89,7 @@ const SWEETS: Record<string, OfficeSweets> = {
   "04-05": "sakuramochi",
   "04-26": "kashiwamochi",
   "05-25": "yatsuhashi",
-  "06-21": "cookie",
+  "07-05": "cookie",
   "08-30": "cookie",
   "11-19": "manju",
 };
@@ -96,7 +99,7 @@ const DESK: [string, DeskItem][] = [
   ["04-14", "postcard"],
   // 京都の 小さい 鳥居（kyoto の 週末の あと）
   ["05-17", "torii"],
-  ["06-21", "cactus"],
+  ["07-05", "cactus"],
   // 大阪城の 絵はがき（ido-shiru で 行った あと）
   ["09-29", "castle"],
   ["11-01", "momiji-card"],

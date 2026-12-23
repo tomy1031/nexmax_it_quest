@@ -29,6 +29,7 @@ import yukyu from "@content/stages/yukyu.json";
 import kobe from "@content/stages/kobe.json";
 import kyoto from "@content/stages/kyoto.json";
 import nara from "@content/stages/nara.json";
+import hanami from "@content/stages/hanami.json";
 import toritsugi from "@content/stages/toritsugi.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import ame from "@content/stages/ame.json";
@@ -46,6 +47,7 @@ import denwaAdv from "@content/stages/denwa-adv.json";
 import shitsumonAdv from "@content/stages/shitsumon-adv.json";
 import skillsheet from "@content/stages/skillsheet.json";
 import aobaSeiri from "@content/stages/aoba-seiri.json";
+import aobaMiseru from "@content/stages/aoba-miseru.json";
 import hajimete from "@content/stages/hajimete.json";
 import sekkei from "@content/stages/sekkei.json";
 import shiyosho from "@content/stages/shiyosho.json";
@@ -95,6 +97,7 @@ export const PLACES = [
   "yubinkyoku",
   "kyoto",
   "nara",
+  "hanami",
   "kobe",
   "other",
 ] as const;
@@ -159,6 +162,7 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   inari: "kyoto",
   "nara-eki": "station",
   "nara-koen": "nara",
+  "hanami-koen": "hanami",
   daibutsu: "nara",
   "kobe-eki": "station",
   kitano: "kobe",
@@ -200,6 +204,7 @@ const STAGES = [
   stage3,
   stage3Adv,
   aobaSeiri,
+  aobaMiseru,
   sekkei,
   review,
   testStage,
@@ -238,6 +243,7 @@ const STAGES = [
   kisha,
   kyoto,
   nara,
+  hanami,
   kobe,
   idoShiru,
   idoChosa,
@@ -307,6 +313,7 @@ const SHOP_STAGES: Record<string, { sections: SectionLike[] }[]> = {
   heya: [heya],
   kyoto: [kyoto],
   nara: [nara],
+  hanami: [hanami],
   kobe: [kobe],
 };
 
@@ -332,6 +339,7 @@ const SHOP_SPOTS: Record<string, string[]> = {
   keihi: ["rireki"],
   kyuryo: ["meisai"],
   kyoto: ["temizu", "torii", "omiyage"],
+  hanami: ["shiito", "mankai", "hanabira", "eda"],
   nara: ["tokkyuken", "senbei", "genkin", "takasa"],
   kobe: ["kanban", "minato", "iremono"],
 };

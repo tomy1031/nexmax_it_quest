@@ -13,6 +13,7 @@ import gomi from "@content/stages/gomi.json";
 import kobe from "@content/stages/kobe.json";
 import kyoto from "@content/stages/kyoto.json";
 import nara from "@content/stages/nara.json";
+import hanami from "@content/stages/hanami.json";
 import byoin from "@content/stages/byoin.json";
 import bosai from "@content/stages/bosai.json";
 import taifu from "@content/stages/taifu.json";
@@ -55,6 +56,7 @@ import denwaAdv from "@content/stages/denwa-adv.json";
 import shitsumonAdv from "@content/stages/shitsumon-adv.json";
 import stage3Adv from "@content/stages/stage3-adv.json";
 import aobaSeiri from "@content/stages/aoba-seiri.json";
+import aobaMiseru from "@content/stages/aoba-miseru.json";
 import sekkei from "@content/stages/sekkei.json";
 import testStage from "@content/stages/test.json";
 import mitsumori from "@content/stages/mitsumori.json";
@@ -80,6 +82,7 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
     words: stage3Adv.words,
   },
   "aoba-seiri": { stage: "seiri.certStage", body: "seiri.certBody", words: aobaSeiri.words },
+  "aoba-miseru": { stage: "miseru.certStage", body: "miseru.certBody", words: aobaMiseru.words },
   sekkei: { stage: "sekkei.certStage", body: "sekkei.certBody", words: sekkei.words },
   test: { stage: "test.certStage", body: "test.certBody", words: testStage.words },
   youken: { stage: "youken.certStage", body: "youken.certBody", words: youken.words },
@@ -130,6 +133,7 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   ginko: { stage: "ginko.certStage", body: "ginko.certBody", words: ginko.words },
   gomi: { stage: "gomi.certStage", body: "gomi.certBody", words: gomi.words },
   kyoto: { stage: "kyoto.certStage", body: "kyoto.certBody", words: kyoto.words },
+  hanami: { stage: "hanami.certStage", body: "hanami.certBody", words: hanami.words },
   nara: { stage: "nara.certStage", body: "nara.certBody", words: nara.words },
   kobe: { stage: "kobe.certStage", body: "kobe.certBody", words: kobe.words },
   nenmatsu: { stage: "nenmatsu.certStage", body: "nenmatsu.certBody", words: nenmatsu.words },
@@ -227,7 +231,7 @@ export function Certificate({
   onClose: () => void;
   /** 続けて 遊べる 次の ステージ。 */
   next?: { label: string; go: () => void; disabled?: boolean };
-  /** 閉じる ボタンの 言葉（修了証の たなから 開いた ときは「たなに もどる」）。 */
+  /** 閉じる ボタンの 言葉（修了証の 一覧から 開いた ときは「一覧に もどる」）。 */
   backKey?: UiKey;
 }) {
   const profile = useGame((s) => s.profile);

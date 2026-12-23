@@ -204,13 +204,11 @@
         { "t": "panel", "id": "tsutaeru", "mode": "atesaki" },
         { "t": "panel", "id": "nmchat", "mode": "post:atesaki" },
         { "t": "say", "who": "hendy", "text": "山本社長の 返事も、読みました。" },
-        { "t": "say", "who": "hendy", "text": "Aobaの 仕事の 流れを、1回 通りましたね。" },
         {
           "t": "say",
           "who": "hendy",
-          "text": "システムの 見積もりは、もっと 考える ことが 多いです。"
+          "text": "次は、ページを 作って、山本社長に 見せましょう。"
         },
-        { "t": "say", "who": "hendy", "text": "それは、次の 案件で 学びます。" },
         { "t": "unfocus" },
         {
           "t": "memo-add",

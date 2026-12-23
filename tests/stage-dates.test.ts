@@ -73,7 +73,7 @@ describe("台本の日付と遊ぶ順番", () => {
     const [sun, mon, tue, wed, fri, sat] = [0, 1, 2, 3, 5, 6];
     for (const id of ["ticket", "sekkei", "kusuri", "youken", "ido-shiru", "ido-kikaku", "shucho"])
       expect(week(id), id).toBe(mon);
-    for (const id of ["kyoto", "nara", "kobe", "heya"]) expect(week(id), id).toBe(sat);
+    for (const id of ["kyoto", "nara", "kobe", "heya", "hanami"]) expect(week(id), id).toBe(sat);
     for (const id of ["supermarket", "ems", "taifu"]) expect(week(id), id).toBe(sun);
     for (const id of ["horenso", "nomikai", "kaerimichi", "nomikai-adv"])
       expect(week(id), id).toBe(fri);
@@ -85,7 +85,7 @@ describe("台本の日付と遊ぶ順番", () => {
   });
 
   it("会社や役所へ行くステージは、休みの日にしない", () => {
-    const off = new Set(["kyoto", "nara", "kobe", "supermarket", "ems", "taifu", "heya"]);
+    const off = new Set(["kyoto", "nara", "kobe", "supermarket", "ems", "taifu", "heya", "hanami"]);
     for (const [id, s] of stages) {
       if (off.has(id)) continue;
       expect([0, 6], id).not.toContain(week(id));

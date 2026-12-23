@@ -1,0 +1,240 @@
+{
+  "$comment": "1文ずつ 聞いて 打つ 練習（docs/design/26_ページを見せる.md §3・docs/design/16_社長の話.md §11）。山本社長が、ページを 見ながら 思い出した 話。打ち終わると、この 話を ページに 入れられる。どこに 置くかは 学生が 決めるので、「どう しますか」の 問いは 置かない。",
+  "id": "aoba-egao",
+  "title": "その 日の こと",
+  "focus": "だれが、何と 言いましたか。",
+  "place": {
+    "stage": "aoba-miseru",
+    "week": 12,
+    "kind": "irai"
+  },
+  "participants": [
+    {
+      "id": "yamamoto",
+      "name": "山本社長",
+      "voice": "Kore"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "yamamoto",
+      "text": "前に、カンボジアで 抹茶を 出しました。"
+    },
+    {
+      "speaker": "yamamoto",
+      "text": "学生さんが、笑顔で 飲みました。"
+    },
+    {
+      "speaker": "yamamoto",
+      "text": "また 飲みたいと 言いました。"
+    },
+    {
+      "speaker": "yamamoto",
+      "text": "あの 笑顔が、忘れられません。"
+    },
+    {
+      "speaker": "yamamoto",
+      "text": "だから、プノンペンに 店を 作ります。"
+    },
+    {
+      "speaker": "yamamoto",
+      "text": "この 話を、ページで 伝えたいです。"
+    }
+  ],
+  "keywords": [
+    "前に",
+    "カンボジア",
+    "抹茶",
+    "出しました",
+    "学生さん",
+    "笑顔",
+    "飲みました",
+    "また",
+    "飲みたい",
+    "言いました",
+    "忘れられません",
+    "だから",
+    "プノンペン",
+    "店",
+    "作ります",
+    "話",
+    "ページ",
+    "伝えたい"
+  ],
+  "preOpen": ["です", "ます", "ました"],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "抹茶",
+      "en": "matcha (powdered green tea)"
+    },
+    {
+      "word": "笑顔",
+      "en": "smile"
+    },
+    {
+      "word": "忘れられません",
+      "en": "cannot forget"
+    },
+    {
+      "word": "伝えたい",
+      "en": "want to tell"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "笑顔",
+        "en": "smile"
+      },
+      {
+        "word": "抹茶",
+        "en": "matcha"
+      }
+    ],
+    "works": [
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "cha",
+              "label": "抹茶を 出す",
+              "icons": ["🙋", "🍵"]
+            },
+            {
+              "id": "coffee",
+              "label": "コーヒーを 出す",
+              "icons": ["🙋", "☕"]
+            },
+            {
+              "id": "gohan",
+              "label": "ごはんを 出す",
+              "icons": ["🙋", "🍚"]
+            }
+          ],
+          "answer": "cha"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "nemui",
+              "label": "ねむい 顔で 飲む",
+              "icons": ["🥱", "🍵"]
+            },
+            {
+              "id": "naku",
+              "label": "泣いて 飲む",
+              "icons": ["😢", "🍵"]
+            },
+            {
+              "id": "egao",
+              "label": "笑顔で 飲む",
+              "icons": ["😊", "🍵"]
+            }
+          ],
+          "answer": "egao"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "iranai",
+              "label": "もう 飲みたくない",
+              "icons": ["💬", "🍵", "❌"]
+            },
+            {
+              "id": "mata",
+              "label": "もう 一度 飲みたい",
+              "icons": ["💬", "🍵", "🔁"]
+            },
+            {
+              "id": "kau",
+              "label": "お茶を 買いたい",
+              "icons": ["💬", "🍵", "💴"]
+            }
+          ],
+          "answer": "mata"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "kane",
+              "label": "お金を 思い出す",
+              "icons": ["💭", "💴"]
+            },
+            {
+              "id": "ie",
+              "label": "家を 思い出す",
+              "icons": ["💭", "🏠"]
+            },
+            {
+              "id": "egao",
+              "label": "笑顔を 思い出す",
+              "icons": ["💭", "😊"]
+            }
+          ],
+          "answer": "egao"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "mise",
+              "label": "店を 作る",
+              "icons": ["🏪", "✨"]
+            },
+            {
+              "id": "gakko",
+              "label": "学校を 作る",
+              "icons": ["🏫", "✨"]
+            },
+            {
+              "id": "hotel",
+              "label": "ホテルを 作る",
+              "icons": ["🏨", "✨"]
+            }
+          ],
+          "answer": "mise"
+        }
+      },
+      {
+        "picture": {
+          "options": [
+            {
+              "id": "denwa",
+              "label": "電話で 伝える",
+              "icons": ["📞", "💬"]
+            },
+            {
+              "id": "page",
+              "label": "ページで 伝える",
+              "icons": ["🖥️", "💬"]
+            },
+            {
+              "id": "tegami",
+              "label": "手紙で 伝える",
+              "icons": ["✉️", "💬"]
+            }
+          ],
+          "answer": "page"
+        }
+      }
+    ]
+  },
+  "memo": {
+    "id": "aoba-egao",
+    "title": "「また 飲みたい」の 話",
+    "text": "山本社長は 前に、カンボジアで 抹茶を 出した。学生さんが「また 飲みたい」と 言った。その 笑顔が 忘れられない → プノンペンに 店を 作る。"
+  }
+}

@@ -43,6 +43,7 @@ import gomi from "@content/stages/gomi.json";
 import kobe from "@content/stages/kobe.json";
 import kyoto from "@content/stages/kyoto.json";
 import nara from "@content/stages/nara.json";
+import hanami from "@content/stages/hanami.json";
 import skillsheet from "@content/stages/skillsheet.json";
 import hajimete from "@content/stages/hajimete.json";
 import shiyosho from "@content/stages/shiyosho.json";
@@ -71,6 +72,7 @@ import denwa from "@content/stages/denwa.json";
 import shitsumon from "@content/stages/shitsumon.json";
 import mail from "@content/stages/mail.json";
 import aobaSeiri from "@content/stages/aoba-seiri.json";
+import aobaMiseru from "@content/stages/aoba-miseru.json";
 import sekkei from "@content/stages/sekkei.json";
 import testStage from "@content/stages/test.json";
 import mitsumoriStage from "@content/stages/mitsumori.json";
@@ -149,6 +151,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   denwa: "phone",
   mail: "mail",
   seiri: "yen",
+  miseru: "chat",
   sekkei: "laptop",
   test: "memo",
   youken: "mail",
@@ -184,6 +187,7 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   kyuryo: "yen",
   kyoto: "ticket",
   nara: "ticket",
+  hanami: "ticket",
   kobe: "ticket",
   skillsheet: "handshake",
   "ido-shiru": "ticket",
@@ -431,6 +435,7 @@ function StageSelectView() {
   const shitsumonOpen = isOpen("shitsumon");
   const mailOpen = isOpen("mail");
   const seiriOpen = isOpen("seiri");
+  const miseruOpen = isOpen("miseru");
   const sekkeiOpen = isOpen("sekkei");
   const testOpen = isOpen("test");
   const youkenOpen = isOpen("youken");
@@ -450,6 +455,7 @@ function StageSelectView() {
   const gomiOpen = isOpen("gomi");
   const kyotoOpen = isOpen("kyoto");
   const naraOpen = isOpen("nara");
+  const hanamiOpen = isOpen("hanami");
   const kobeOpen = isOpen("kobe");
   const bosaiOpen = isOpen("bosai");
   const taifuOpen = isOpen("taifu");
@@ -680,7 +686,7 @@ function StageSelectView() {
     playSfx("click");
     navigate("/library?from=/stages");
   };
-  /** 右上共通のトップメニュー（ライブラリ・修了証のたな・アバターづくり・タイトルへ） */
+  /** 右上共通のトップメニュー（ライブラリ・修了証・アバターづくり・タイトルへ） */
   const topMenuButtons = (
     <div className="flex flex-wrap items-center gap-2">
       <button
@@ -818,6 +824,11 @@ function StageSelectView() {
               .osaka-guide .glass-rainbow > img { width:21px;height:21px; }
               .osaka-guide [data-testid="select-whys"] { padding:3px 5px; gap:3px; }
               .osaka-guide [data-testid="select-whys"] span { font-size:10px; }
+              /* Keep the three shortcuts on one row so the globe keeps its height. */
+              .osaka-guide [data-testid="wset-open"], .osaka-guide [data-testid="listen-open"] {
+                padding:4px 7px;gap:2px;min-height:36px; }
+              .osaka-guide [data-testid="wset-open"] span, .osaka-guide [data-testid="listen-open"] span {
+                font-size:11px; }
               .osaka-guide [data-testid="daily-quiz-status"] { padding:1px 4px;font-size:10px; }
               .osaka-route { max-height:25dvh; gap:3px; border-radius:18px; }
               .osaka-route button { border-radius:13px;min-height:47px;gap:3px; }
@@ -2353,6 +2364,26 @@ function StageSelectView() {
                       }
                     />
                   )}
+                  {/* ページを 見せる（Aoba の 受託。docs/design/26_ページを見せる.md） */}
+                  {tab === "miseru" && (
+                    <StageTicketCard
+                      stageNo="miseru"
+                      badgeKey="select.miseru"
+                      stageId="aoba-miseru"
+                      stage={aobaMiseru}
+                      stops={MISERU_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#d8f0e2_0%,#eefaf3_55%,#fff3e3_100%)]"
+                      badgeBg="bg-[#2c7a50]"
+                      unlocked={miseruOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(
+                          section ? `/stage/aoba-miseru?from=${section}` : "/stage/aoba-miseru",
+                        )
+                      }
+                    />
+                  )}
                   {/* 設計書を 読む（Aoba の 予約の ページ。docs/design/19_案件の構成.md §16） */}
                   {tab === "sekkei" && (
                     <StageTicketCard
@@ -2595,6 +2626,25 @@ function StageSelectView() {
                       onHover={setHoverStart}
                       go={(section) =>
                         navigate(section ? `/stage/kyoto?from=${section}` : "/stage/kyoto")
+                      }
+                    />
+                  )}
+
+                  {/* はじめての 週末: 桜の 下で 花見（docs/design/13_週ごとの並び.md §17） */}
+                  {tab === "hanami" && (
+                    <StageTicketCard
+                      stageNo="hanami"
+                      badgeKey="select.hanami"
+                      stageId="hanami"
+                      stage={hanami}
+                      stops={HANAMI_STOPS}
+                      mascot="hello.webp"
+                      headerBg="bg-[linear-gradient(135deg,#ffdbe7_0%,#fff5f0_55%,#dff2ff_100%)]"
+                      badgeBg="bg-[#b83a68]"
+                      unlocked={hanamiOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/hanami?from=${section}` : "/stage/hanami")
                       }
                     />
                   )}
@@ -3019,6 +3069,12 @@ const KYURYO_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "yen", key: "kyuryo.stop3" },
 ];
 
+const HANAMI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "speak", key: "hanami.stop1" },
+  { img: "bow", key: "hanami.stop2" },
+  { img: "speak", key: "hanami.stop3" },
+];
+
 const NARA_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "station", key: "nara.stop1" },
   { img: "bow", key: "nara.stop2" },
@@ -3170,6 +3226,12 @@ const SEIRI_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "memo", key: "seiri.stop1" },
   { img: "yen", key: "seiri.stop2" },
   { img: "mail", key: "seiri.stop3" },
+];
+
+const MISERU_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "laptop", key: "miseru.stop1" },
+  { img: "chat", key: "miseru.stop2" },
+  { img: "magnifier", key: "miseru.stop3" },
 ];
 
 const SEKKEI_STOPS: readonly { img: string; key: UiKey }[] = [

@@ -18,6 +18,7 @@ import { HomeScene } from "@/stages/stage1/HomeScene";
 import { KyotoEkiScene } from "@/stages/life/KyotoEkiScene";
 import { InariScene } from "@/stages/life/InariScene";
 import { NaraEkiScene } from "@/stages/life/NaraEkiScene";
+import { HanamiScene } from "@/stages/life/HanamiScene";
 import { NaraKoenScene } from "@/stages/life/NaraKoenScene";
 import { DaibutsuScene } from "@/stages/life/DaibutsuScene";
 import { KobeEkiScene } from "@/stages/life/KobeEkiScene";
@@ -76,6 +77,9 @@ export function LifeScene({ id }: { id: SceneId }) {
       return <KyotoEkiScene />;
     case "inari":
       return <InariScene />;
+    // はじめての 週末の 花見（川の そばの 桜の 公園）
+    case "hanami-koen":
+      return <HanamiScene />;
     // 週末の 奈良（近鉄の 駅 → 奈良公園 → 大仏殿）
     case "nara-eki":
       return <NaraEkiScene />;

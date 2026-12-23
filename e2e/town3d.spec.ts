@@ -81,11 +81,11 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   // 1. 最初は 3D「バーチャル空間 Osaka」球体マップが開く
   await expect(page.getByTestId("osaka-planet-screen")).toBeVisible();
   await expect(page.getByTestId("osaka-planet-canvas")).toBeVisible();
-  await expect(page.getByTestId("select-progress")).toContainText("2 / 58");
+  await expect(page.getByTestId("select-progress")).toContainText("2 / 60");
 
-  // 全 58 ステージが 案件ごとの 13 エリア（仕事 9・町の 生活 4。はじめての チケットと 自社開発を 足した）に 整理されている（docs/design/13_週ごとの並び.md §14）
+  // 全 60 ステージが 案件ごとの 13 エリア（仕事 9・町の 生活 4。はじめての チケットと 自社開発を 足した）に 整理されている（docs/design/13_週ごとの並び.md §14）
   const all = await allSpots(page);
-  expect(all).toHaveLength(58);
+  expect(all).toHaveLength(60);
   expect(all.find((s) => s.id === "life")).toMatchObject({ cleared: true, locked: false });
   expect(all.find((s) => s.id === "konbini")).toMatchObject({ cleared: false, locked: true });
   // 入社の 日: ランチの あとは バグ探し（ステージ2）。セキュリティは 第3週の エリアなので まだ 開かない
@@ -199,7 +199,7 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await page.getByTestId("area-tab-aoba").click();
   await expect
     .poll(() => areaSpotIds(page))
-    .toEqual(["3", "seiri", "sekkei", "mail", "toritsugi", "denwa"]);
+    .toEqual(["3", "seiri", "miseru", "mail", "toritsugi", "denwa"]);
   await page.getByTestId("stage-tab-3").click();
   await expect(page.getByTestId("stage-card-3")).toBeVisible();
   // 炎アイコン（town-adv-3）は廃止され、基本クリア前は上級がロックされる（2026-12-21 #2）
@@ -207,9 +207,9 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e-screens/town3d-area4.png" });
 
-  // エリア6（作って とどける）→ レビュー・テスト・本番の エラー
+  // エリア6（作って とどける）→ 設計書・レビュー・テスト・本番の エラー
   await page.getByTestId("area-tab-deliver").click();
-  await expect.poll(() => areaSpotIds(page)).toEqual(["review", "test", "shogai"]);
+  await expect.poll(() => areaSpotIds(page)).toEqual(["sekkei", "review", "test", "shogai"]);
 
   // 自社開発 IDO → IDO を 知る・現地調査・物語と 売り方（docs/design/19_案件の構成.md §23〜§25）
   await page.getByTestId("area-tab-ido").click();
@@ -221,7 +221,7 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await page.getByTestId("area-tab-town1").click();
   await expect
     .poll(() => areaSpotIds(page))
-    .toEqual(["life2", "nomikai", "kaerimichi", "heya", "yakusho", "supermarket"]);
+    .toEqual(["hanami", "life2", "nomikai", "kaerimichi", "heya", "yakusho"]);
   await page.getByTestId("stage-tab-yakusho").click();
   await expect(page.getByTestId("stage-card-yakusho")).toBeVisible();
   await page.waitForTimeout(300);
@@ -231,28 +231,28 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await page.getByTestId("area-tab-town2").click();
   await expect
     .poll(() => areaSpotIds(page))
-    .toEqual(["ginko", "gomi", "kyoto", "kusuri", "keihi", "byoin"]);
+    .toEqual(["supermarket", "ginko", "gomi", "kyoto", "kusuri", "keihi"]);
   await page.getByTestId("stage-tab-kyoto").click();
   await expect(page.getByTestId("stage-card-kyoto")).toBeVisible();
   await expect(page.getByTestId("stage-card-kyoto")).toContainText("クリアすると");
   await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e-screens/town3d-area6-kyoto.png" });
 
-  // エリア9（町の 生活3）→ 不在票・奈良・健康診断・国際郵便・神戸・給料明細
+  // エリア9（町の 生活3）→ 病院・不在票・奈良・健康診断・国際郵便・神戸
   await page.getByTestId("area-tab-town3").click();
   await expect
     .poll(() => areaSpotIds(page))
-    .toEqual(["yubin", "nara", "kenshin", "ems", "kobe", "kyuryo"]);
-  await page.getByTestId("stage-tab-kyuryo").click();
-  await expect(page.getByTestId("stage-card-kyuryo")).toBeVisible();
+    .toEqual(["byoin", "yubin", "nara", "kenshin", "ems", "kobe"]);
+  await page.getByTestId("stage-tab-kobe").click();
+  await expect(page.getByTestId("stage-card-kobe")).toBeVisible();
   await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e-screens/town3d-area8.png" });
 
-  // 町の 生活4 → 有給・地震・台風・出張・年末調整
+  // 町の 生活4 → 給料明細・有給・地震・台風・出張・年末調整
   await page.getByTestId("area-tab-town4").click();
   await expect
     .poll(() => areaSpotIds(page))
-    .toEqual(["yukyu", "bosai", "taifu", "shucho", "nenmatsu"]);
+    .toEqual(["kyuryo", "yukyu", "bosai", "taifu", "shucho", "nenmatsu"]);
   await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e-screens/town3d-area9.png" });
 

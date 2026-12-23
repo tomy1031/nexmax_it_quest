@@ -437,6 +437,18 @@
       "heard": ["日替わり", "ひがわり"],
       "senpai": "日替わりは、安くて 早いですよ。",
       "level": "shokudo"
+    },
+    {
+      "id": "hanami-dango",
+      "name": "花見だんご",
+      "icon": "🍡",
+      "easy": "ピンク・白・緑の、もちもちの 甘い お菓子です。",
+      "en": "hanami dango (three-colored sweet rice dumplings)",
+      "price": 150,
+      "tastes": ["あまい", "おいしい"],
+      "heard": ["だんご", "団子", "花見だんご"],
+      "senpai": "3つの 色が、春の 色ですよ。",
+      "level": "hanami"
     }
   ],
   "shokudo": [

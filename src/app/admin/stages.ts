@@ -19,6 +19,7 @@ import gomiJson from "@content/stages/gomi.json";
 import kobeJson from "@content/stages/kobe.json";
 import kyotoJson from "@content/stages/kyoto.json";
 import naraJson from "@content/stages/nara.json";
+import hanamiJson from "@content/stages/hanami.json";
 import byoinJson from "@content/stages/byoin.json";
 import bosaiJson from "@content/stages/bosai.json";
 import taifuJson from "@content/stages/taifu.json";
@@ -46,6 +47,7 @@ import denwaAdvJson from "@content/stages/denwa-adv.json";
 import shitsumonAdvJson from "@content/stages/shitsumon-adv.json";
 import stage3AdvJson from "@content/stages/stage3-adv.json";
 import aobaSeiriJson from "@content/stages/aoba-seiri.json";
+import aobaMiseruJson from "@content/stages/aoba-miseru.json";
 import sekkeiJson from "@content/stages/sekkei.json";
 import testJson from "@content/stages/test.json";
 import mitsumoriJson from "@content/stages/mitsumori.json";
@@ -82,6 +84,7 @@ const FILES: Record<string, unknown> = {
   stage3: stage3Json,
   "stage3-adv": stage3AdvJson,
   "aoba-seiri": aobaSeiriJson,
+  "aoba-miseru": aobaMiseruJson,
   sekkei: sekkeiJson,
   test: testJson,
   youken: youkenJson,
@@ -108,6 +111,7 @@ const FILES: Record<string, unknown> = {
   gomi: gomiJson,
   kyoto: kyotoJson,
   nara: naraJson,
+  hanami: hanamiJson,
   kobe: kobeJson,
   bosai: bosaiJson,
   taifu: taifuJson,

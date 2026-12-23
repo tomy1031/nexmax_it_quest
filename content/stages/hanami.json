@@ -1,0 +1,917 @@
+{
+  "id": "hanami",
+  "title": "週末：桜の 下で 花見",
+  "subtitle": "はじめての 土曜日。会社の 人と 公園へ 行って、桜の 下で お弁当を 食べます。",
+  "day": "04-03",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "先輩の さそい"
+    },
+    {
+      "no": 2,
+      "title": "公園の 場所"
+    },
+    {
+      "no": 3,
+      "title": "桜の 下で"
+    },
+    {
+      "no": 4,
+      "title": "かたづけ"
+    }
+  ],
+  "words": [
+    {
+      "word": "花見",
+      "en": "cherry blossom viewing"
+    },
+    {
+      "word": "満開",
+      "en": "full bloom"
+    },
+    {
+      "word": "シート",
+      "en": "picnic sheet"
+    },
+    {
+      "word": "花びら",
+      "en": "petal"
+    },
+    {
+      "word": "散る",
+      "en": "to fall (petals)"
+    },
+    {
+      "word": "持ち帰る",
+      "en": "to take home"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-sasoi",
+      "chapter": 1,
+      "title": "先輩の さそい",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["hanami", "sakura", "atsumaru", "nomimono", "shiito"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "木曜日の 夕方です。仕事が おわりました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "hello",
+          "text": "窓の 外の 桜が、とても きれいです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "ヘンディさんが、よんで います。"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんの 所へ 行こう",
+          "target": "hendy",
+          "arrow": true,
+          "ladder": {
+            "words": ["hanami"],
+            "look": {
+              "target": "hendy",
+              "text": "左の 机の 席を 見ましょう。"
+            },
+            "near": "いつも 教えて くれる 先輩です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "お疲れさまです、%nickname%さん。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "お疲れさまです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "土曜日は、時間が ありますか。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "はい、あります！"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "みんなで 花見を しませんか。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "花見？ 花を 見ますか。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "はい。桜の 下で、お弁当を 食べます。"
+        },
+        {
+          "t": "tip",
+          "id": "hanami-mankai"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "時間と 持って 行く 物を 聞きましょう。"
+        },
+        {
+          "t": "focus",
+          "target": "listen-hanami-sasoi"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "hanami-sasoi"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "分かりました。楽しみです！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "だれが 何を 持って 行くか、分けましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "kurashi",
+          "mode": "hanami-buntan"
+        },
+        {
+          "t": "memo-add",
+          "id": "hanami-yotei",
+          "title": "土曜日の 花見",
+          "text": "朝 10時に 駅の 前。シートは ヘンディさん。お弁当は 自分の 分。わたしは 飲み物と ごみ袋。雨が 降ったら 花見は しない。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "ありがとう！ 土曜日に 会いましょう。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s02-basho",
+      "chapter": 2,
+      "title": "シートの 場所を えらぶ",
+      "scene": "hanami-koen",
+      "spawn": "start",
+      "words": ["kouen", "kanban", "eda", "ne-root", "basho"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "own"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "土曜日の 朝です。みんなで 公園に 来ました。"
+        },
+        {
+          "t": "face",
+          "expr": "surprised",
+          "show": true
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "わあ！ 道の 上も、ぜんぶ 桜です！"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今日は 満開です。いい 日ですね。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "はじめに、公園の 看板を 読みましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "公園の 看板を 読もう",
+          "target": "kanban",
+          "arrow": true,
+          "ladder": {
+            "words": ["kanban"],
+            "look": {
+              "target": "kanban",
+              "text": "道の 左の 大きい 板を 見ましょう。"
+            },
+            "near": "「お花見の お願い」と 書いて あります。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:kanban"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "kanban"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "山田さんは、ここで 肉を 焼きたいです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "いいですか。看板で さがしましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "肉を 焼いても いいか、分かる 行を 押そう",
+          "arrow": false,
+          "ladder": {
+            "words": ["kanban"],
+            "look": {
+              "target": "kanban",
+              "text": "看板の 文を、上から 読みましょう。"
+            },
+            "near": "肉を 焼く とき、何を 使いますか。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:gyo-2",
+          "else": {
+            "click:gyo-1": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。これは、木の 枝の お願いです。"
+              }
+            ],
+            "click:gyo-3": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。これは、ごみの お願いです。"
+              }
+            ],
+            "click:gyo-4": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。これは、シートの 場所の お願いです。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ この 公園では、火を 使えません。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "いい 場所を さがしましょう。"
+        },
+        {
+          "t": "focus",
+          "target": "basho"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "場所が 3つ あります。看板を 思い出して。"
+        },
+        {
+          "t": "objective",
+          "text": "シートを しく 場所を えらぼう",
+          "arrow": false,
+          "ladder": {
+            "words": ["basho", "ne-root"],
+            "look": {
+              "target": "kanban",
+              "text": "地面を 見ましょう。道ですか。根が ありますか。"
+            },
+            "near": "人が 通らない 所で、木の 根が ない 所です。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:basho-3",
+          "else": {
+            "click:basho-1": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ここは 道です。人が 通れなく なります。"
+              }
+            ],
+            "click:basho-2": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ここは 木の 根の 上です。桜が 弱く なります。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ 道でも 根の 上でも ありません。"
+        },
+        {
+          "t": "fx",
+          "id": "shiku"
+        },
+        {
+          "t": "pause",
+          "ms": 1400
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "いいですね。ここに シートを しきます。"
+        },
+        {
+          "t": "tip",
+          "id": "sakura-ne"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s03-sakura",
+      "chapter": 3,
+      "title": "桜の 下で お弁当",
+      "scene": "hanami-koen",
+      "spawn": "shiito",
+      "words": ["mankai", "chiru", "hanabira", "bento", "kanpai"],
+      "beats": [
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "くつを ぬいで、座りましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "くつを ぬいで、シートに 座ろう",
+          "target": "shiito",
+          "arrow": true,
+          "ladder": {
+            "words": ["shiito"],
+            "look": {
+              "target": "shiito",
+              "text": "青い シートを 見ましょう。"
+            },
+            "near": "シートを 押します。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:shiito"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "kutsu"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "seat"
+        },
+        {
+          "t": "focus",
+          "target": "minna"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "飲み物を どうぞ。ごみ袋も あります。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "ありがとう。みんなで 乾杯しましょう。"
+        },
+        {
+          "t": "fx",
+          "id": "kanpai"
+        },
+        {
+          "t": "say",
+          "who": "people",
+          "text": "乾杯！"
+        },
+        {
+          "t": "pause",
+          "ms": 1200
+        },
+        {
+          "t": "fx",
+          "id": "dango"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "これは、花見だんごです。どうぞ。"
+        },
+        {
+          "t": "eat",
+          "foods": ["hanami-dango"]
+        },
+        {
+          "t": "face",
+          "expr": "tasty",
+          "show": true
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "あまくて、おいしいです！"
+        },
+        {
+          "t": "fx",
+          "id": "kaze"
+        },
+        {
+          "t": "pause",
+          "ms": 1800
+        },
+        {
+          "t": "say",
+          "who": "people",
+          "text": "わあ！ 花びらの 雨です！"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "桜は、すぐに 散ります。だから 大切です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "花の まん中を 見て ください。"
+        },
+        {
+          "t": "focus",
+          "target": "hana"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "まん中が 赤い 花は、もうすぐ 散ります。"
+        },
+        {
+          "t": "objective",
+          "text": "もうすぐ 散る 花を 押そう",
+          "arrow": false,
+          "ladder": {
+            "words": ["chiru"],
+            "look": {
+              "target": "eda",
+              "text": "花の まん中の 色を くらべましょう。"
+            },
+            "near": "1つだけ、まん中の 色が ちがいます。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hana-3",
+          "else": {
+            "click:hana-1": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。まん中が 緑です。まだ 散りません。"
+              }
+            ],
+            "click:hana-2": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。まん中が 緑です。まだ 散りません。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "chiru"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ まん中が 赤い 花は、もうすぐ 散ります。"
+        },
+        {
+          "t": "tip",
+          "id": "sakura-akai"
+        },
+        {
+          "t": "focus",
+          "target": "namiki"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "川の そばの 桜も、みんな 満開です。"
+        },
+        {
+          "t": "choice",
+          "prompt": "ここの 桜は、どうして いっしょに 咲きますか。",
+          "options": [
+            {
+              "text": "公園の 人が、毎日 数えるから",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。人は 花を 咲かせる ことが できません。"
+                }
+              ]
+            },
+            {
+              "text": "もとは 同じ 1本の 木だから",
+              "correct": true
+            },
+            {
+              "text": "となりの 木を 見て いるから",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。木は となりを 見る ことが できません。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "tip",
+          "id": "sakura-clone"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "同じ 物が たくさん！ ITの 話みたいです。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s04-hanashi",
+      "chapter": 3,
+      "title": "カンボジアの 4月の 話",
+      "scene": "hanami-koen",
+      "spawn": "shiito",
+      "words": ["hanami", "omatsuri", "oshogatsu", "tanoshimi"],
+      "beats": [
+        {
+          "t": "fx",
+          "id": "suwaru"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "seat"
+        },
+        {
+          "t": "focus",
+          "target": "minna"
+        },
+        {
+          "t": "say",
+          "who": "people",
+          "text": "%nickname%さんの 国の 話を 聞きたいです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "自分の 言葉で 話しましょう。"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "hanami-hanashi"
+        },
+        {
+          "t": "focus",
+          "target": "minna"
+        },
+        {
+          "t": "say",
+          "who": "people",
+          "text": "いい 話ですね！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "自分の 国の 話を、日本語で できました！"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s05-katazuke",
+      "chapter": 4,
+      "title": "ごみは 持って 帰る",
+      "scene": "hanami-koen",
+      "spawn": "shiito",
+      "words": ["katazukeru", "hirou", "gomibako", "mochikaeru"],
+      "beats": [
+        {
+          "t": "fx",
+          "id": "owari"
+        },
+        { "t": "pose", "pose": "stand", "anchor": "seat" },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "3時です。そろそろ 帰りましょう。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ごみを かたづけます。"
+        },
+        {
+          "t": "objective",
+          "text": "お弁当の 箱を 拾おう",
+          "target": "gomi-1",
+          "arrow": true,
+          "ladder": {
+            "words": ["hirou"],
+            "look": {
+              "target": "gomi-1",
+              "text": "シートの まわりを 見ましょう。"
+            },
+            "near": "光って いる 所を 押します。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:gomi-1"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "hirou-1"
+        },
+        {
+          "t": "pause",
+          "ms": 500
+        },
+        {
+          "t": "objective",
+          "text": "ペットボトルも 拾おう",
+          "target": "gomi-2",
+          "arrow": true
+        },
+        {
+          "t": "wait",
+          "event": "click:gomi-2"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "hirou-2"
+        },
+        {
+          "t": "pause",
+          "ms": 500
+        },
+        {
+          "t": "objective",
+          "text": "紙の コップも 拾おう",
+          "target": "gomi-3",
+          "arrow": true
+        },
+        {
+          "t": "wait",
+          "event": "click:gomi-3"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "hirou-3"
+        },
+        {
+          "t": "pause",
+          "ms": 500
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ごみ箱は、どこに ありますか。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "この 公園に、ごみ箱は ありません。"
+        },
+        {
+          "t": "choice",
+          "prompt": "ごみ袋を どう しますか。",
+          "options": [
+            {
+              "text": "木の 下に おいて 帰る",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。看板に「持ち帰って ください」と ありました。"
+                }
+              ]
+            },
+            {
+              "text": "鳥に あげる",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。袋は 食べ物では ありません。鳥に あぶないです。"
+                }
+              ]
+            },
+            {
+              "text": "家に 持って 帰る",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ 家で 分けて、ごみの 日に 出します。"
+        },
+        {
+          "t": "objective",
+          "text": "シートを かたづけよう",
+          "target": "shiito",
+          "arrow": true,
+          "ladder": {
+            "words": ["katazukeru"],
+            "look": {
+              "target": "shiito",
+              "text": "青い シートを 見ましょう。"
+            },
+            "near": "シートを 押します。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:shiito"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "tatamu"
+        },
+        {
+          "t": "pause",
+          "ms": 900
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "来た 時と 同じに なりましたね。"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんに お礼を 言って、おじぎを しよう",
+          "arrow": false,
+          "ladder": {
+            "words": ["ojigi"],
+            "look": {
+              "target": "emote-bow",
+              "text": "画面の 下の ボタンを 見ましょう。"
+            },
+            "near": "さようならの ときも します。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "emote:bow"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "今日は ありがとう ございました！"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "来週も がんばりましょう。気を つけて！"
+        },
+        {
+          "t": "memo-add",
+          "id": "hanami-kimari",
+          "title": "花見の やくそく",
+          "text": "道と 木の 根の 上に シートを しかない。枝を 折らない。火を 使わない。ごみは 家に 持って 帰る。決まりは 公園で ちがうので、看板を 読む。"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「はじめての 花見」 クリアです！"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

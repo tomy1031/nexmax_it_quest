@@ -1,0 +1,293 @@
+{
+  "id": "aoba-miseru",
+  "title": "Aoba：ページを 見せる",
+  "subtitle": "AIと 作った ページを 山本社長に 見せて、話を 聞きながら 直します。",
+  "day": "06-22",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "AIに 伝える"
+    },
+    {
+      "no": 2,
+      "title": "見せながら 聞く"
+    },
+    {
+      "no": 3,
+      "title": "奥田さんの ページ"
+    }
+  ],
+  "words": [
+    {
+      "word": "伝える",
+      "en": "to tell / to convey"
+    },
+    {
+      "word": "笑顔",
+      "en": "smile"
+    },
+    {
+      "word": "条件",
+      "en": "condition / requirement"
+    },
+    {
+      "word": "募集",
+      "en": "recruiting"
+    },
+    {
+      "word": "比べる",
+      "en": "to compare"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-tsutaeru",
+      "chapter": 1,
+      "title": "AIに 伝える",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["tsutaeru", "boshu", "naosu", "junban"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんと 話そう",
+          "target": "hendy",
+          "arrow": true,
+          "hints": ["左の 島の、ヘンディさんを クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "見積もりは、OKでした。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "次は、ページを 作ります。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "作るのは AIです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "でも、AIは 山本社長に 会って いません。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "だから、聞いた ことを AIに 伝えます。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で ページを 作ろう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["右の 島の、パソコンが 光って いる 席を クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
+        {
+          "t": "panel",
+          "id": "miseru",
+          "mode": "tsutaeru"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s02-miseru",
+      "chapter": 2,
+      "title": "見せながら 聞く",
+      "scene": "meeting-room",
+      "spawn": "miseru-stand",
+      "words": ["egao", "joken", "kyuryo", "obo"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "focus",
+          "target": "miseru"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "AIと 作った ページです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "%nickname%さんが、見せます。"
+        },
+        {
+          "t": "say",
+          "who": "yamamoto",
+          "text": "はい。楽しみです。"
+        },
+        {
+          "t": "panel",
+          "id": "miseru",
+          "mode": "miseru"
+        },
+        {
+          "t": "focus",
+          "target": "listen-aoba-egao"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "aoba-egao"
+        }
+      ]
+    },
+    {
+      "id": "s03-naosu",
+      "chapter": 2,
+      "title": "その場で 直す",
+      "scene": "meeting-room",
+      "spawn": "miseru-stand",
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "focus",
+          "target": "miseru"
+        },
+        {
+          "t": "panel",
+          "id": "miseru",
+          "mode": "naosu"
+        },
+        {
+          "t": "say",
+          "who": "yamamoto",
+          "text": "次は、店の 予約の ページも お願いしたいです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "はい。会社で 話して、連絡します。"
+        },
+        {
+          "t": "say",
+          "who": "yamamoto",
+          "text": "いい ページを、ありがとう ございます。"
+        },
+        {
+          "t": "pose",
+          "pose": "bow"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s04-kurabe",
+      "chapter": 3,
+      "title": "奥田さんの ページ",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["riyu", "kuraberu", "kangaeru"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "objective",
+          "text": "奥田さんと 話そう",
+          "target": "okuda",
+          "arrow": true,
+          "hints": ["おくの かべの 画面の 横に、奥田さんが います。クリックしましょう。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:okuda"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "miseru-wall"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "%nickname%さんの メモを 読みました。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "ぼくも、同じ メモで 作って みました。"
+        },
+        {
+          "t": "panel",
+          "id": "miseru",
+          "mode": "kurabe"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "memo-add",
+          "id": "aoba-miseru",
+          "title": "お客さまの OK",
+          "text": "お客さまが「これで お願いします」と 言ったら OK。「うーん、分かりました」は、まだ OKでは ない →「どこが 気に なりますか」と 聞く。"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「ページを 見せる」 クリアです！"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}
