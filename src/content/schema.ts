@@ -300,6 +300,8 @@ export const panelId = z.enum([
   "seikatsu",
   /** ウォーターフォールの 時間（mode: play = ゲームの 世界の 10の 場面・map = かべの 滝の 地図。content/taki.json。docs/design/24_レクチャーの時間.md）。 */
   "taki",
+  /** 先輩が 貸して くれる まんが（mode は content/manga-kashi.json の items の id。読む → 最後の コマを 書く → くらべる → つづき。docs/design/24_レクチャーの時間.md §10）。 */
+  "manga",
   /** 印鑑（mode: chumon = 注文書・kakunin = 字を 確かめる・osu = 紙に 押す・yubin = 郵便の 受け取り。docs/design/27_買い物と印鑑.md §4）。 */
   "inkan",
 ]);
@@ -4188,6 +4190,66 @@ export const takiFile = z.object({
   stages: z.array(takiStage).min(1),
 });
 export type TakiData = z.infer<typeof takiFile>;
+
+/* ------------------------------------------------------------------ *
+ * 先輩が 貸して くれる まんが（content/manga-kashi.json。docs/design/24_レクチャーの時間.md §10）
+ * まんがの 絵と セリフは content/library/manga/ の 物を そのまま 使う。ここには「どこを 読むか・どの コマを 書くか」だけを 書く。
+ * ------------------------------------------------------------------ */
+
+/** [x, y, 幅, 高さ]。ページの 絵では なく、その コマの 四角に 対する 割合（0〜1）。 */
+const komaRect = z.tuple([
+  z.number().min(0).max(1),
+  z.number().min(0).max(1),
+  z.number().min(0).max(1),
+  z.number().min(0).max(1),
+]);
+/** 読む 所。page は 1から（ライブラリの まんがの ページ）、frames は 0から（無ければ ページ 全部）。 */
+const mangaRead = z.object({
+  page: z.number().int().min(1),
+  frames: z.array(z.number().int().min(0)).min(1).optional(),
+  /** ここで オートを 止めて、となりの 人と 話す（まんがの クイズの 答えの 前など）。 */
+  talk: learnerText.optional(),
+});
+export type MangaRead = z.infer<typeof mangaRead>;
+export const mangaKashiItem = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  /** content/library/manga/ の id。 */
+  manga: z.string().min(1),
+  read: z.array(mangaRead).min(1),
+  /** 学生が 言葉を 書く コマ。 */
+  koma: z.object({
+    page: z.number().int().min(1),
+    frame: z.number().int().min(0),
+    /** もとの 字を かくす 白い 紙。plain = 吹き出しの 中を ぬる ／ card = チャットの 1つの 箱 ／ bubble = 新しい 吹き出し。 */
+    paper: z.array(z.object({ rect: komaRect, look: z.enum(["plain", "card", "bubble"]) })).min(1),
+    /** 学生の 文を 出す 所。 */
+    text: komaRect,
+    /** 新しい 吹き出しの しっぽの 先（話す 人の 口）。 */
+    tail: z.tuple([z.number(), z.number()]).optional(),
+  }),
+  /** 学生に 聞く こと。 */
+  ask: learnerText,
+  /** AI に わたす 場面の 説明（英語。学生は 読まない）。 */
+  context: z.string().min(1),
+  /** 判定の 部分。どの 部分も 同じ 1つの 文を 見る（src/lib/manga-kashi.ts の judgeKoma）。 */
+  fields: z.array(shitsumonField).min(1),
+  ladder: hintLadder,
+  /** 3回 うまく いかなかった ときに 出す 見本。 */
+  model: learnerText,
+  /** もとの まんがの 言葉（くらべる とき）。text は まんがの セリフに ある 文。 */
+  moto: z.object({
+    page: z.number().int().min(1),
+    frame: z.number().int().min(0),
+    text: learnerText,
+  }),
+  /** くらべた あとに 読む つづき。 */
+  after: z.array(mangaRead).optional(),
+});
+export type MangaKashiItem = z.infer<typeof mangaKashiItem>;
+export const mangaKashiFile = z.object({
+  $comment: z.string().optional(),
+  items: z.array(mangaKashiItem).min(1),
+});
 
 /* ------------------------------------------------------------------ *
  * ネクストメイクライブラリ（docs/design/11_ネクストメイクライブラリ.md）。

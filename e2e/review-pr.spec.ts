@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { passWordPreview } from "./helpers";
+import { passManga, passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -185,6 +185,10 @@ test("レビューの コメントを 最初から 最後まで 通す", async (
     if (p.panel) {
       const key = `${p.panel.id}:${p.panel.mode ?? ""}`;
       if (panels.at(-1) !== key) panels.push(key);
+      if (p.panel.id === "manga") {
+        await passManga(page, p.panel.mode!);
+        continue;
+      }
       await page.waitForTimeout(400);
       if (p.panel.id === "certificate") {
         await expect(page.getByTestId("certificate")).toBeVisible();
@@ -195,6 +199,7 @@ test("レビューの コメントを 最初から 最後まで 通す", async (
           "mypull:contact-fix:fix",
           "mypull:contact-fix:reply",
           "mypull:contact-fix:merge",
+          "manga:conflict",
           "certificate:",
         ]);
         expect(tips).toEqual(["shiteki", "review-reply"]);

@@ -459,6 +459,12 @@
           "t": "tip",
           "id": "okureta-tanaka"
         },
+        { "t": "fx", "id": "manga-renraku" },
+        { "t": "focus", "target": "manga-kashi" },
+        { "t": "say", "who": "okuda", "text": "この まんがの 人も、連絡で 困りました。" },
+        { "t": "say", "who": "okuda", "text": "貸しますね。読んで みて ください。" },
+        { "t": "panel", "id": "manga", "mode": "renraku" },
+        { "t": "unfocus" },
         {
           "t": "say",
           "who": "okuda",

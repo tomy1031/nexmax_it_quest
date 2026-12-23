@@ -549,6 +549,19 @@
           "title": "依頼の 聞き方",
           "text": "依頼メモは 4つ: 何を・どこに・いつまで・どう なれば OK。分からない 所は、作る 前に 質問する。最後に「〜で よろしいですか」で 確認する。AI に たのむ ときも、同じ 4つを わたす。"
         },
+        { "t": "say", "who": "hendy", "text": "この 部屋、ちょっと 暑いですね。" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "山田さんは「はい、暑いですね。」と 答えました。",
+          "pose": "listen"
+        },
+        { "t": "fx", "id": "manga-kuuki" },
+        { "t": "focus", "target": "manga-kashi" },
+        { "t": "say", "who": "risa", "text": "この まんがを 貸しますね。" },
+        { "t": "panel", "id": "manga", "mode": "kuuki" },
+        { "t": "say", "who": "risa", "text": "「窓を 開けましょうか」も、同じです。" },
+        { "t": "unfocus" },
         {
           "t": "word-check"
         },

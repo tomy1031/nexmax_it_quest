@@ -80,6 +80,7 @@ import {
   seiriFile,
   miseruFile,
   takiFile,
+  mangaKashiFile,
   sekkeiFile,
   testFile,
   kurashiFile,
@@ -251,6 +252,8 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/furikaeri.json", furikaeriFile],
   // ウォーターフォールの 時間（docs/design/24_レクチャーの時間.md）
   ["content/taki.json", takiFile],
+  // 先輩が 貸して くれる まんが（docs/design/24_レクチャーの時間.md §10）
+  ["content/manga-kashi.json", mangaKashiFile],
 ];
 for (const f of readdirSync(join(ROOT, "content/stages"))) {
   if (f.endsWith(".json")) contentFiles.push([`content/stages/${f}`, stageFile]);
@@ -263,10 +266,18 @@ const linesListeningIds = new Set<string>();
 const TAKI_SKIP = new Set(
   "$comment id en who art cast back days if unless show step stage from sections".split(" "),
 );
+/** 貸して くれる まんが: 学生が 読むのは 聞く こと・ヒント・見本・直し方（もとの セリフは まんがの 読み方で 出す）。 */
+const MANGA_KASHI_SKIP = new Set(
+  "$comment id manga context check anyOf label frame target words moto".split(" "),
+);
+const FILE_SKIP: Record<string, Set<string>> = {
+  "content/taki.json": TAKI_SKIP,
+  "content/manga-kashi.json": MANGA_KASHI_SKIP,
+};
 for (const [path, schema] of contentFiles) {
   const data = check(path, schema);
   if (data) parsed.set(path, data);
-  collect(readJson(path), path, undefined, path === "content/taki.json" ? TAKI_SKIP : SKIP_KEYS);
+  collect(readJson(path), path, undefined, FILE_SKIP[path] ?? SKIP_KEYS);
 }
 /** 議事録（上級）が ある ミーティングの id（台本の panel "minutes" の mode）。 */
 const minutesIds = new Set<string>();
@@ -1770,6 +1781,60 @@ for (const x of furikaeriData?.sorts ?? []) {
   }
 }
 
+// ── 先輩が 貸して くれる まんが（content/manga-kashi.json。docs/design/24_レクチャーの時間.md §10） ──
+const kashiData = parsed.get("content/manga-kashi.json") as
+  z.infer<typeof mangaKashiFile> | undefined;
+const kashiIds = new Set((kashiData?.items ?? []).map((x) => x.id));
+if (kashiData) {
+  const path = "content/manga-kashi.json";
+  if (kashiIds.size !== kashiData.items.length) errors.push(`${path}: id が 重なって いる`);
+  const frames = (
+    readJson("content/library/frames.json") as { images: Record<string, { frames: unknown[] }> }
+  ).images;
+  const plain = (s: string) => s.replace(/\s/g, "");
+  const usedModes = new Set<string>();
+  for (const [p, data] of parsed)
+    if (p.startsWith("content/stages/"))
+      for (const s of (data as z.infer<typeof stageFile>).sections)
+        for (const b of s.beats)
+          if (b.t === "panel" && b.id === "manga") usedModes.add(b.mode ?? "");
+  for (const x of kashiData.items) {
+    const at = `${path}: ${x.id}`;
+    if (!usedModes.has(x.id)) errors.push(`${at} が どの 台本にも 出て いない`);
+    const file = `content/library/manga/${x.manga}.json`;
+    if (!existsSync(join(ROOT, file))) {
+      errors.push(`${at} の まんが「${x.manga}」が 無い`);
+      continue;
+    }
+    const manga = readJson(file) as {
+      pages: { panels: { image?: string; lines: { text: string }[] }[] }[];
+    };
+    const has = (page: number, list: number[] = []) => {
+      const image = manga.pages[page - 1]?.panels[0]?.image;
+      const n = image ? (frames[image]?.frames.length ?? 0) : 0;
+      if (n === 0) errors.push(`${at} の ${page}ページの 絵か コマが 無い`);
+      for (const f of list) if (f >= n) errors.push(`${at} の ${page}ページに コマ ${f} が 無い`);
+    };
+    for (const r of [...x.read, ...(x.after ?? [])]) has(r.page, r.frames);
+    has(x.koma.page, [x.koma.frame]);
+    has(x.moto.page, [x.moto.frame]);
+    // 書く コマは、先に 読む 所に 入れない（答えが 見える）
+    if (
+      x.read.some((r) => r.page === x.koma.page && (!r.frames || r.frames.includes(x.koma.frame)))
+    )
+      errors.push(`${at} は 書く コマを 先に 読ませて いる`);
+    const lines = manga.pages[x.moto.page - 1]?.panels[0]?.lines ?? [];
+    if (!lines.some((l) => plain(l.text).includes(plain(x.moto.text))))
+      errors.push(`${at} の もとの 言葉（moto）が まんがの セリフに 無い`);
+    const short = [x.ask, x.ladder.look.text, x.ladder.near, ...x.read.map((r) => r.talk ?? "")];
+    for (const f of x.fields)
+      for (const n of [...f.need, ...(f.good ?? []), ...(f.ng ?? [])]) short.push(n.fix);
+    for (const text of short)
+      for (const one of text.split(/(?<=[。？])/))
+        if ([...one.trim()].length > 30) errors.push(`${at} の 文が 30字を こえる — 「${one}」`);
+  }
+}
+
 const skillsheetData = parsed.get("content/skillsheet.json") as
   z.infer<typeof skillsheetFile> | undefined;
 const genbaIds = new Set((skillsheetData?.genba.lines ?? []).map((l) => l.id));
@@ -1809,6 +1874,10 @@ for (const [path, data] of parsed) {
       const w = `${where}[${i}]`;
       if (b.t === "tip" && !tipIds.has(b.id))
         errors.push(`${w}: 豆知識「${b.id}」が content/tips.json に無い`);
+      if (b.t === "panel" && b.id === "manga" && !kashiIds.has(b.mode ?? ""))
+        errors.push(
+          `${path}: 貸して くれる まんが「${b.mode}」が content/manga-kashi.json に 無い`,
+        );
       if (b.t === "panel" && b.id === "listening" && !listeningIds.has(b.mode ?? ""))
         errors.push(`${w}: リスニング「${b.mode}」が content/listenings に 無い`);
       if (b.t === "panel" && b.id === "listening-lines" && !linesListeningIds.has(b.mode ?? ""))

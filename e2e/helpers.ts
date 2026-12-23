@@ -183,3 +183,72 @@ export async function passListening(
   await page.getByTestId("lines-finish-close").click();
   await page.getByTestId("lines-finish").waitFor({ state: "detached" });
 }
+
+interface KashiData {
+  id: string;
+  model: string;
+  koma: { page: number };
+  after?: unknown[];
+}
+/** 先輩が 貸して くれる まんが（content/manga-kashi.json）。 */
+export const kashiData = (id: string): KashiData =>
+  (
+    JSON.parse(readFileSync(new URL("../content/manga-kashi.json", import.meta.url), "utf8")) as {
+      items: KashiData[];
+    }
+  ).items.find((x) => x.id === id)!;
+
+/** 貸して もらった まんがを、つぎの 画面に 変わるまで「つぎ」で 読む。 */
+export async function readLent(page: Page, step: "read" | "after", shots?: string): Promise<void> {
+  const kashi = page.locator(`[data-testid=manga-kashi][data-step=${step}]`);
+  await page.getByTestId("manga-next").waitFor();
+  // 本が 開く 動きの 間は 押さない
+  await page.getByTestId("book-open").waitFor({ state: "detached" });
+  if (step === "read") await page.getByTestId("manga-start").click();
+  for (let i = 0; i < 80; i += 1) {
+    if (shots) {
+      await page.waitForTimeout(1300);
+      await page.screenshot({ path: `${shots}-${step}-${String(i).padStart(2, "0")}.png` });
+    }
+    // さいごの 1回で まんがの 画面が 消える ので、消えたら あきらめる
+    await page
+      .getByTestId("manga-next")
+      .click({ timeout: 5000 })
+      .catch(() => undefined);
+    await page.waitForTimeout(120);
+    if ((await kashi.count()) === 0) return;
+  }
+  throw new Error("まんがが 終わらない");
+}
+
+/**
+ * 先輩が 貸して くれる まんが（台本の panel "manga"。docs/design/24_レクチャーの時間.md §10）を 通す:
+ * 読む → コマの 言葉を 書く（answer が 無ければ 見本の 文）→ くらべる → つづきを 読む。
+ */
+export async function passManga(
+  page: Page,
+  id: string,
+  o: { answer?: string; shots?: string } = {},
+): Promise<void> {
+  const item = kashiData(id);
+  const shot = async (name: string) => {
+    if (!o.shots) return;
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${o.shots}-${name}.png` });
+  };
+  await page.locator(`[data-testid=manga-kashi][data-item=${id}]`).waitFor();
+  await readLent(page, "read", o.shots);
+  await page.getByTestId("koma-write").waitFor();
+  await shot("write-0");
+  // 書くまで 先へ 進めない（読むだけ・選ぶだけで 終わらせない）
+  if (await page.getByTestId("koma-send").isEnabled()) throw new Error(`${id}: 書く 前に 送れる`);
+  const answer = o.answer ?? item.model;
+  await page.getByTestId("koma-input").fill(answer);
+  await shot("write-1");
+  await page.getByTestId("koma-send").click();
+  await page.locator("[data-testid=koma-compare][data-own='1']").waitFor();
+  await shot("compare");
+  await page.getByTestId("koma-next").click();
+  if (item.after?.length) await readLent(page, "after", o.shots);
+  await page.getByTestId("manga-kashi").waitFor({ state: "detached" });
+}

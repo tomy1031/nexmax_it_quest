@@ -11,6 +11,7 @@ import { playSfx } from "@/lib/audio";
 import { useGame, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
+import { MangaBook, mangaShot, useMangaFx } from "@/stages/manga-book";
 import { usePlay } from "@/stages/play-store";
 import { cineShot, useCinematic, writeShot, type CineKey } from "@/stages/ses/cinematic";
 import { ElevatorOverlay } from "@/stages/ses/ElevatorOverlay";
@@ -132,6 +133,9 @@ const PHOTO_AT: V3 = [1.6, 1.45, -2.95];
 const PHOTO_W = 0.66;
 const PHOTO_H = 0.37;
 
+/** 奥田さんが 貸して くれる まんが（自分の パソコンの 横）。 */
+const MANGA_AT: V3 = [MY_X + 0.38, laptopAt(MY_X)[1] + 0.002, DESK_Z + 0.16];
+
 const MY_LOCKER = myLockerCenter();
 /** 自分の パソコンの 目印の 高さ。 */
 const LAPTOP_TOP = 1.0;
@@ -250,6 +254,7 @@ export function NeonOfficeScene() {
         look: [IMAGINE[0], IMAGINE[1] + 0.32, IMAGINE[2]],
         fov: 52,
       },
+      "manga-kashi": mangaShot(MANGA_AT),
       "pass-screen": {
         pos: [PASS_SCREEN[0] - 0.25, PASS_SCREEN[1] - 0.05, PASS_SCREEN[2] + 0.75],
         look: [PASS_SCREEN[0], PASS_SCREEN[1] - 0.12, PASS_SCREEN[2]],
@@ -283,6 +288,7 @@ export function NeonOfficeScene() {
     showPlayer: true,
   });
 
+  const manga = useMangaFx();
   const playCine = useCinematic(shots);
   const line = usePlay((s) => s.line);
   const waiting = usePlay((s) => s.waitingFor);
@@ -710,6 +716,7 @@ export function NeonOfficeScene() {
         fontText={t("sec.3d.locked")}
         draw={(ctx, w, h) => drawOfficeLaptop(ctx, w, h, myLocked)}
       />
+      {manga && <MangaBook manga={manga} at={MANGA_AT} />}
       <Interactable
         id="my-pc"
         approach={[MY_X, SEAT_STAND_Z]}

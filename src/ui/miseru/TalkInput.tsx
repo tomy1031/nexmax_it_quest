@@ -14,12 +14,15 @@ export function TalkInput({
   placeholder,
   busy = false,
   onSend,
+  onType,
   testid,
 }: {
   voice?: Voice;
   placeholder: string;
   busy?: boolean;
   onSend: (text: string) => void;
+  /** 打って いる 間の 文（まんがの 吹き出しに そのまま 出す）。 */
+  onType?: (text: string) => void;
   testid: string;
 }) {
   const [text, setText] = useState("");
@@ -46,7 +49,10 @@ export function TalkInput({
           maxLength={SAY_MAX_CHARS}
           placeholder={placeholder}
           aria-label={placeholder}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            setText(e.target.value);
+            onType?.(e.target.value);
+          }}
           className="text-ink min-h-12 min-w-0 flex-1 rounded-2xl border-2 border-[#8a7357] bg-white px-3 text-lg font-bold outline-none placeholder:text-base placeholder:text-[#7a6a58] focus:border-[#2f7d5b]"
           data-testid={`${testid}-input`}
         />
