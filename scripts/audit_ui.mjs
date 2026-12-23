@@ -1236,7 +1236,7 @@ async function main() {
     await checkScreen("20u_hanami_kiku_hear");
     await openStagePanel("hanami", "kurashi", "hanami-buntan", "marine-check");
     await checkScreen("20v_hanami_buntan");
-    await openStagePanel("hanami", "talk", "hanami-hanashi", "talk-write");
+    await openStagePanel("hanami", "talk", "hanami-hanashi", "talk-typed-start");
     await checkScreen("20w_hanami_hanashi");
     await openStagePanel("ido-compe", "ido-happyo", "junbi", "compe-junbi");
     await checkScreen("20g_compe_junbi");
