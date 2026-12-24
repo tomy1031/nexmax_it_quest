@@ -185,7 +185,7 @@ function Browser({ address, children }: { address: ReactNode; children: ReactNod
 
 function PlainAddress({ url }: { url: string }) {
   return (
-    <span className="min-w-0 flex-1 truncate rounded-full bg-white px-3 py-0.5 text-sm font-bold text-[#5c463a]">
+    <span className="min-w-0 flex-1 basis-full truncate rounded-full bg-white px-3 py-0.5 text-sm font-bold text-[#5c463a] lg:basis-0">
       🔒 {url}
     </span>
   );
@@ -569,7 +569,7 @@ export function ReserveForm({
           🍵 <RubyText text={t("test.siteName")} />
         </p>
       )}
-      <div className="flex flex-col gap-2 p-3">
+      <div className="flex flex-col gap-1.5 p-3">
         <p className="text-xl font-extrabold">
           📅 <RubyText text={f.title} />
         </p>
@@ -598,7 +598,7 @@ export function ReserveForm({
                     disabled={disabled}
                     readOnly={!onChange}
                     onChange={(e) => onChange?.(field.id, e.target.value)}
-                    className={`w-full min-w-0 rounded-lg border-2 bg-white px-2 py-0.5 text-base font-bold focus:border-[#1f9b6c] focus:outline-none sm:flex-1 ${onChange ? "min-h-11" : ""} ${result?.errors.includes(field.id) ? "border-[#d1242f]" : "border-[#b7cdb0]"}`}
+                    className={`w-full min-w-0 rounded-lg border-2 bg-white px-2 py-0.5 text-base font-bold focus:border-[#1f9b6c] focus:outline-none sm:flex-1 ${onChange ? "min-h-11 md:min-h-0" : ""} ${result?.errors.includes(field.id) ? "border-[#d1242f]" : "border-[#b7cdb0]"}`}
                     data-testid={`test-form-${field.id}`}
                   />
                 )}

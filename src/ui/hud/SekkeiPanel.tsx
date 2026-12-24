@@ -138,7 +138,7 @@ function NeedBadge({ hissu, need }: { hissu: boolean; need?: string }) {
     );
   return (
     <span
-      className={`inline-block rounded-full px-2.5 pt-1 text-base leading-[1.9] font-extrabold text-white ${hissu ? "bg-[#b3261e]" : "bg-[#57606a]"}`}
+      className={`inline-block rounded-full px-2 pt-1 text-sm leading-[1.9] font-extrabold text-white md:px-2.5 md:text-base ${hissu ? "bg-[#b3261e]" : "bg-[#57606a]"}`}
     >
       <RubyText text={t(hissu ? "sekkei.hissu" : "sekkei.nini")} />{" "}
       <span className="text-sm">{hissu ? "required" : "optional"}</span>
@@ -819,7 +819,7 @@ function Naosu({ onDone }: { onDone: () => void }) {
 
   return (
     <div
-      className="pop flex max-h-full w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#e6d4b3] bg-white text-[#1f2328] shadow-2xl"
+      className="pop flex max-h-full w-full max-w-6xl flex-col overflow-x-hidden overflow-y-auto rounded-[24px] border-[3px] border-[#e6d4b3] bg-white text-[#1f2328] shadow-2xl md:overflow-hidden max-md:[&>*]:shrink-0"
       data-testid="sekkei"
       data-mode="naosu"
       data-phase={phase}
@@ -859,7 +859,7 @@ function Naosu({ onDone }: { onDone: () => void }) {
           </span>
         ))}
       </div>
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto p-3 md:grid md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="flex flex-col gap-3 p-3 md:grid md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:overflow-y-auto">
         <section className="flex min-w-0 shrink-0 flex-col overflow-hidden rounded-xl border border-[#d0d7de]">
           <p className="flex flex-wrap items-center gap-3 border-b border-[#d0d7de] bg-[#f6f8fa] px-3 py-1.5 text-base font-extrabold">
             <span>Files changed</span>
@@ -891,7 +891,7 @@ function Naosu({ onDone }: { onDone: () => void }) {
         {phase === "fix" && (
           <div className="flex flex-wrap items-center gap-3">
             <HintLadder ladder={pr.ladder} />
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
               {commit && !commit.ok && (
                 <Verdict
                   ok={false}

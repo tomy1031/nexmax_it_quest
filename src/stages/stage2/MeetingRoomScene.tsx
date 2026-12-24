@@ -321,11 +321,12 @@ export function MeetingRoomScene() {
   const extras = useMemo(
     () =>
       merge([
-        mergeAt(teaBottleGeo(), AT_TEA),
+        // Zoomの 画面の ときは 出さない（スマホの 縦だと、画面の 前に 立つ）
+        ...(zoom ? [] : [mergeAt(teaBottleGeo(), AT_TEA)]),
         // 白板の 上に 巻いた スクリーン（プロジェクターを 使う ときに 下ろす）
         mergeAt(rolledScreenGeo(2.6), [{ p: [-0.8, 2.72, -3.42] }]),
       ]),
-    [],
+    [zoom],
   );
 
   const monitorTitle =

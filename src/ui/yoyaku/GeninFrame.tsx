@@ -28,10 +28,10 @@ export function GeninFrame({
     >
       <div className="glass pop text-ink flex h-full w-full max-w-6xl flex-col overflow-hidden rounded-[20px] border-[3px] border-[#e6d4b3] bg-[#fffdf7] shadow-2xl">
         <header className="flex flex-wrap items-center gap-2.5 border-b-2 border-[#efe2c6] bg-[#235d6e] px-4 py-1.5 text-white [&_rt]:text-white">
-          <span className="rounded-full bg-[#8a2a22] px-3 py-0.5 text-sm font-extrabold text-white">
+          <span className="rounded-full bg-[#8a2a22] px-3 pt-2 pb-0.5 text-sm font-extrabold text-white">
             <RubyText text={app} />
           </span>
-          <span className="rounded-full bg-[#3b2c23]/55 px-3 py-0.5 text-sm font-extrabold text-white">
+          <span className="rounded-full bg-[#3b2c23]/55 px-3 pt-2 pb-0.5 text-sm font-extrabold text-white">
             <RubyText text={t(step)} />
           </span>
         </header>
