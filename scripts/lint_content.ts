@@ -88,6 +88,11 @@ import {
   kurashiFile,
   marineFile,
   youkenFile,
+  uchiawaseFile,
+  sekkeishoFile,
+  kokaiFile,
+  geninFile,
+  videoFile,
   type Beat,
 } from "../src/content/schema";
 import {
@@ -845,6 +850,56 @@ const MISERU_SKIP = new Set([
   }
   collect(readJson(path), path, undefined, MISERU_SKIP);
 }
+// ── Aoba の 予約の ページと 原因・ビデオ（打ち合わせ・設計書を 書く・公開・本番の エラー） ──
+// 作る人の ための 覚え書き（$comment・$note・persona）・絵の 指示（art・kari・show）・言い方の 見分けの 字（heard…）・コードは 学生が 読まない。
+const YOYAKU_SKIP = new Set([
+  "$comment",
+  "$note",
+  "id",
+  "art",
+  "kari",
+  "show",
+  "persona",
+  "heard",
+  "heardMouichido",
+  "heardBonyari",
+  "heardAisatsu",
+  "heardOrei",
+  "not",
+  "unlessMemo",
+  "code",
+]);
+for (const [path, schema] of [
+  ["content/uchiawase.json", uchiawaseFile],
+  ["content/sekkeisho.json", sekkeishoFile],
+  ["content/kokai.json", kokaiFile],
+  ["content/genin.json", geninFile],
+  ["content/video.json", videoFile],
+] as const) {
+  const data = check(path, schema as z.ZodType<unknown>);
+  if (data) parsed.set(path, data);
+  const raw = readJson(path) as { yoyaku?: { miseru?: { yoyaku?: { memo?: string } } } };
+  // 公開の yoyaku.memo は 作る人の ための 覚え書き
+  delete raw.yoyaku?.miseru?.yoyaku?.memo;
+  collect(raw, path, undefined, YOYAKU_SKIP);
+  // 人が 言う 文は 30字まで
+  const say = (v: unknown, spoken: boolean) => {
+    if (typeof v === "string") {
+      if (spoken && [...v.replace(/%[a-z]+%/g, "□□□□")].length > 30)
+        errors.push(`${path}: 言う 文が 30字を こえて いる: ${v}`);
+    } else if (Array.isArray(v)) v.forEach((x) => say(x, spoken));
+    else if (v && typeof v === "object")
+      for (const [k, x] of Object.entries(v))
+        say(x, spoken || ["lines", "henji", "mae", "answers"].includes(k));
+  };
+  say(raw, false);
+}
+for (const v of (parsed.get("content/video.json") as z.infer<typeof videoFile> | undefined)
+  ?.videos ?? [])
+  for (const sc of v.scenes)
+    for (const x of [...(sc.kiita ?? []), ...(sc.kikanai ?? [])])
+      if ([...x.replace(/%[a-z]+%/g, "□□□□")].length > 30)
+        errors.push(`content/video.json: 言う 文が 30字を こえて いる: ${x}`);
 // ── 設計書を 読む（content/sekkei.json。docs/design/19_案件の構成.md §16） ──
 // コード（code・start・want・keys）・判定の ことば（anyOf・keywords）・AI に わたす 英語（context・check）・光る 所（target）は 学生が 読まない。
 const SEKKEI_SKIP = new Set([

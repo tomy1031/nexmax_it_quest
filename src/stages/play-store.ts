@@ -276,6 +276,8 @@ export const LIVE_3D_PANELS: ReadonlySet<PanelId> = new Set<PanelId>([
   "jiko-listen",
   "seiri",
   "miseru",
+  "uchiawase",
+  "kokai",
   "furikaeri",
   "ido-happyo",
   "hanasu",
@@ -296,6 +298,8 @@ export function panelFreezes3D(panel: PlayState["panel"]): boolean {
   // ページを 見せる: AI に 伝える（tsutaeru）だけは 画面 いっぱいの 作業（ほかは スクリーンと 顔を 見ながら 話す）
   if (panel?.id === "miseru" && panel.mode === "tsutaeru") return true;
   if (panel?.id === "neon") return !NEON_LIVE_MODES.has((panel.mode ?? "").split(":")[0]!);
+  // 公開: 2人に 見せる 会議（Zoomの 画面を 見ながら 話す）だけ 3D を 描く
+  if (panel?.id === "kokai" && panel.mode !== "yoyaku:miseru") return true;
   return !!panel && !LIVE_3D_PANELS.has(panel.id);
 }
 

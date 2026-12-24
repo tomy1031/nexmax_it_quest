@@ -53,6 +53,8 @@ import shitsumonAdv from "@content/stages/shitsumon-adv.json";
 import skillsheet from "@content/stages/skillsheet.json";
 import aobaSeiri from "@content/stages/aoba-seiri.json";
 import aobaMiseru from "@content/stages/aoba-miseru.json";
+import aobaUchiawase from "@content/stages/aoba-uchiawase.json";
+import aobaKokai from "@content/stages/aoba-kokai.json";
 import hajimete from "@content/stages/hajimete.json";
 import sekkei from "@content/stages/sekkei.json";
 import shiyosho from "@content/stages/shiyosho.json";
@@ -219,6 +221,8 @@ const STAGES = [
   stage3Adv,
   aobaSeiri,
   aobaMiseru,
+  aobaUchiawase,
+  aobaKokai,
   sekkei,
   review,
   testStage,

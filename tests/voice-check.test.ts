@@ -15,6 +15,9 @@ import { validateAppSettings } from "../src/lib/app-settings-rules";
 const talks = talksFile.parse(talksJson).talks;
 const greet = talks.find((x) => x.id === "hendy")!.steps[0]!;
 
+/** 見本の「〜」に 入れる 言葉（話の id ごと）。 */
+const BLANKS: Record<string, string> = { "test-nanide": "スマホ" };
+
 describe("声の 見かた", () => {
   it("カタカナと 記号を そろえる", () => {
     expect(normalizeJa("ソク、ピセット。")).toBe("そくぴせっと");
@@ -43,7 +46,8 @@ describe("声の 見かた", () => {
     for (const talk of talks) {
       for (const step of talk.steps) {
         if (step.kind !== "answer" || !step.check || /[%（]/.test(step.hint)) continue;
-        const said = step.hint.replace(/[「」]/g, "");
+        // 見本が「〜」の 空いた 形の ときは、空いた 所に 言葉を 入れて 言う
+        const said = step.hint.replace(/[「」]/g, "").replace("〜", BLANKS[talk.id] ?? "〜");
         expect(repeatOk(said, step.check, step.need ?? 1), `${talk.id}: ${step.hint}`).toBe(true);
         expect(repeatOk(said.replace(/\s/g, ""), step.check, step.need ?? 1)).toBe(true);
       }

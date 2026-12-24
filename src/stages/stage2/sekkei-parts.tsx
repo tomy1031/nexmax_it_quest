@@ -2,8 +2,9 @@ import { useMemo } from "react";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { Prop } from "@/factory/props";
 import { drawRuby, roundRect } from "@/factory/text-canvas";
-import { SEKKEI, SEKKEI_ITEMS, useSekkei } from "@/lib/sekkei";
+import { SEKKEI, sekkeiItems, useSekkei } from "@/lib/sekkei";
 import { t } from "@/lib/t";
+import { hitotsuSaved, kataSaved, mine, useYoyaku } from "@/lib/yoyaku-store";
 import { usePlay } from "@/stages/play-store";
 import { CAL_H, CAL_SCREEN, CAL_W, CAL_Y } from "@/stages/stage2/mail-shots";
 import { Interactable } from "@/three/Interactable";
@@ -12,6 +13,7 @@ import type { Shot } from "@/three/layout";
 /**
  * 設計書を 読む（ステージ id "sekkei"。docs/design/19_案件の構成.md §16）の 3D の 物。
  * SekkeiScreen: オフィスの おくの かべの 画面（日程の メールの 予定の 表と 同じ 所）に、設計書 2.1 の 項目の 表。
+ * 学生が 表を 書いて いる 間（s01-hyo）は 出さない（答えが 先に 見えて しまうため）。
  * 合わない 所を 見つけると、人数の 行と チケットの 数字が 赤く 光る。ヘンディさんが 答えると、チケットの 数字が 8人に なる
  * （進むのに 要る 情報を 3D の 中にも 置く。AGENTS.md ルール10）。濃い 色の 上の 字と ふりがなは 白。
  */
@@ -29,6 +31,9 @@ export function SekkeiScreen() {
   const found = useSekkei((s) => s.found);
   const answered = useSekkei((s) => s.answered);
   const sh = SEKKEI.shiryo;
+  // メモの 行は、学生が 打ち合わせで 決めた 形
+  const save = useYoyaku();
+  const items = useMemo(() => sekkeiItems(kataSaved(mine(save)), hitotsuSaved(mine(save))), [save]);
   const people = SEKKEI.ticket.lines.find((l) => l.id === SEKKEI.awanai.ticketLine);
   const ticketText = answered ? SEKKEI.ticket.fixed.text : (people?.text ?? "");
   const fontText = useMemo(
@@ -42,12 +47,12 @@ export function SekkeiScreen() {
         sh.head.need,
         sh.head.limit,
         sh.head.ex,
-        ...SEKKEI_ITEMS.flatMap((i) => [i.label, i.limit, i.ex]),
+        ...items.flatMap((i) => [i.label, i.limit, i.ex]),
         SEKKEI.ticket.fixed.text,
         ...SEKKEI.ticket.lines.map((l) => l.text),
         "0123456789",
       ].join(""),
-    [sh],
+    [items, sh],
   );
   return (
     <>
@@ -60,7 +65,7 @@ export function SekkeiScreen() {
           position={[0, CAL_Y, 0.075]}
           emissive
           fontText={fontText}
-          deps={[String(found), String(answered)]}
+          deps={[String(found), String(answered), items]}
           draw={(ctx, w, h) => {
             ctx.fillStyle = "#f6f8fa";
             ctx.fillRect(0, 0, w, h);
@@ -80,7 +85,7 @@ export function SekkeiScreen() {
             [sh.head.item, sh.head.need, sh.head.limit, sh.head.ex].forEach((s, i) => {
               drawRuby(ctx, s, cols[i]!, top + rowH * 0.8, { size: rowH * 0.36, color: "#ffffff" });
             });
-            SEKKEI_ITEMS.forEach((it, r) => {
+            items.forEach((it, r) => {
               const y = top + rowH * (r + 1);
               const lit = found && it.id === SEKKEI.awanai.docItem;
               ctx.fillStyle = lit ? "#ffe3d3" : r % 2 ? "#ffffff" : "#eef2f6";
@@ -99,7 +104,7 @@ export function SekkeiScreen() {
               ctx.fill();
               drawRuby(
                 ctx,
-                t(it.hissu ? "sekkei.hissu" : "sekkei.nini"),
+                it.need ?? t(it.hissu ? "sekkei.hissu" : "sekkei.nini"),
                 cols[1]! + w * 0.065,
                 base,
                 {
@@ -113,7 +118,7 @@ export function SekkeiScreen() {
             });
             // チケットの 人数（見つけた あと）
             if (found) {
-              const y = top + rowH * (SEKKEI_ITEMS.length + 1) + h * 0.025;
+              const y = top + rowH * (items.length + 1) + h * 0.025;
               ctx.fillStyle = answered ? "#1f7a55" : "#d9480f";
               roundRect(ctx, w * 0.03, y, w * 0.94, rowH * 0.95, rowH * 0.3);
               ctx.fill();

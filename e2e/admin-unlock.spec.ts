@@ -82,8 +82,8 @@ test("管理者で ない 人は、ステージ1 だけ 開いて いる", async
   expect(all.find((s) => s.id === "mail")?.locked).toBe(true);
   // 情報セキュリティの 研修も ランチを クリアするまで 開かない（docs/design/13_週ごとの並び.md）
   expect(all.find((s) => s.id === "security")?.locked).toBe(true);
-  // 2日目の 電話の 取り次ぎも、1日目の 最後（コンビニ）を クリアするまで 開かない
-  expect(all.find((s) => s.id === "toritsugi")?.locked).toBe(true);
+  // Aoba の 打ち合わせも、前の 仕事を クリアするまで 開かない
+  expect(all.find((s) => s.id === "uchiawase")?.locked).toBe(true);
   expect(all.find((s) => s.id === "bosai")?.locked).toBe(true);
   expect(all.find((s) => s.id === "yubin")?.locked).toBe(true);
   expect(all.find((s) => s.id === "security2")?.locked).toBe(true);

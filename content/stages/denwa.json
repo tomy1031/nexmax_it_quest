@@ -2,49 +2,63 @@
   "id": "denwa",
   "title": "会社の 電話：伝言メモを 書く",
   "subtitle": "ヘンディさんは 会議中。電話に 出て、伝言メモを 書きます。",
-  "day": "07-02",
+  "day": "07-12",
   "chapters": [
-    { "no": 1, "title": "電話に 出る" },
-    { "no": 2, "title": "伝言メモを 書く" },
-    { "no": 3, "title": "ヘンディさんに 伝える" }
+    { "no": 1, "title": "朝の お礼" },
+    { "no": 2, "title": "電話に 出る" },
+    { "no": 3, "title": "伝言メモを 書く" },
+    { "no": 4, "title": "ヘンディさんに 伝える" }
   ],
   "words": [
     { "word": "電話", "en": "telephone" },
-    { "word": "伝言", "en": "message (for someone)" },
-    { "word": "折り返し", "en": "calling back" },
+    { "word": "保留", "en": "putting a call on hold" },
     { "word": "会議中", "en": "in a meeting" },
-    { "word": "番号", "en": "number" }
+    { "word": "伝言", "en": "message (for someone)" },
+    { "word": "人数", "en": "number of people" }
   ],
   "sections": [
     {
-      "id": "s01-denwa",
+      "id": "s01-orei",
       "chapter": 1,
+      "title": "朝の お礼",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["orei", "uchiawase"],
+      "beats": [
+        { "t": "wear", "outfit": "office" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "月曜日の 朝です。" },
+        {
+          "t": "objective",
+          "text": "ヘンディさんに お礼を 言おう",
+          "target": "hendy",
+          "arrow": true,
+          "hints": ["左の 島の、ヘンディさんを クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:hendy" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "panel", "id": "talk", "mode": "denwa-orei" },
+        { "t": "say", "who": "hendy", "text": "10時から 会議です。" },
+        { "t": "say", "who": "hendy", "text": "電話を お願いします。" },
+        { "t": "say", "who": "me", "text": "はい、分かりました。" },
+        { "t": "unfocus" }
+      ]
+    },
+    {
+      "id": "s02-denwa",
+      "chapter": 2,
       "title": "電話に 出る",
       "scene": "office-floor",
       "spawn": "elevator",
-      "words": ["kaigichu", "denwa"],
+      "words": ["denwa", "horyu", "kaigichu", "dengon"],
       "beats": [
         { "t": "wear", "outfit": "office" },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "今は 午後 2時です。" },
-        {
-          "t": "objective",
-          "text": "会議室Aの 戸を 見よう",
-          "target": "door-a",
-          "arrow": true,
-          "hints": ["おくの かべの 茶色の 戸を クリックしましょう。"]
-        },
-        { "t": "wait", "event": "click:door-a" },
-        { "t": "clear-objective" },
-        { "t": "focus", "target": "meeting" },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "ヘンディさんは 会議中です。" },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "会議は 2時30分までです。" },
-        { "t": "unfocus" },
-        { "t": "say", "who": "nexmax", "pose": "listen", "text": "あっ、電話が 鳴って います！" },
+        { "t": "fx", "id": "hendy-out" },
         {
           "t": "say",
           "who": "nexmax",
-          "pose": "guide",
-          "text": "会社の 電話は、3コールの 間に 出ます。"
+          "pose": "listen",
+          "text": "10時 20分。電話が 鳴って います！"
         },
         {
           "t": "objective",
@@ -55,137 +69,123 @@
         },
         { "t": "wait", "event": "click:phone" },
         { "t": "clear-objective" },
-        { "t": "focus", "target": "phone" },
-        {
-          "t": "choice",
-          "prompt": "電話に 出ました。はじめに 何と 言いますか。",
-          "options": [
-            {
-              "text": "もしもし。だれですか。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。会社の 電話では、はじめに 会社の 名前を 言います。"
-                }
-              ]
-            },
-            {
-              "text": "はい、何ですか。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。お客さまかも しれません。ていねいに 言います。"
-                }
-              ]
-            },
-            {
-              "text": "お電話 ありがとう ございます。ネクストメイクで ございます。",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。お礼と 会社の 名前を 言います。"
-                }
-              ]
-            }
-          ]
-        },
-        { "t": "panel", "id": "talk", "mode": "denwa-uketsuke" },
-        { "t": "say", "who": "yamamoto", "text": "Aobaの 山本です。", "skipIfSpoken": true },
+        { "t": "focus", "target": "toritsugi-phone" },
+        { "t": "panel", "id": "talk", "mode": "denwa-nanori" },
+        { "t": "say", "who": "ogawa", "text": "Aobaの 小川です。", "skipIfSpoken": true },
         { "t": "say", "who": "me", "text": "いつも お世話に なって おります。" },
-        { "t": "say", "who": "yamamoto", "text": "ヘンディさんは いらっしゃいますか。" },
-        {
-          "t": "choice",
-          "prompt": "ヘンディさんは 会議中です。山本社長に 何と 言いますか。",
-          "options": [
-            {
-              "text": "あいにく ヘンディさんは 会議中で ございます。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。お客さまに 話す とき、自分の 会社の 人に「さん」を 付けません。"
-                }
-              ]
-            },
-            {
-              "text": "あいにく ヘンディは 会議中で ございます。",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。お客さまの 前では「ヘンディ」と 言います。"
-                }
-              ]
-            }
-          ]
-        },
-        { "t": "tip", "id": "uchi-san" },
-        { "t": "say", "who": "me", "text": "あいにく ヘンディは 会議中で ございます。" },
-        { "t": "say", "who": "yamamoto", "text": "では、伝言を お願いします。" },
-        { "t": "say", "who": "yamamoto", "text": "予約の 画面の 件です。" },
-        { "t": "say", "who": "yamamoto", "text": "4時までに、お電話 ください。" },
-        { "t": "say", "who": "yamamoto", "text": "番号は 06-1357-2468です。" },
-        { "t": "panel", "id": "talk", "mode": "denwa-fukusho" },
-        { "t": "say", "who": "yamamoto", "text": "はい、そうです。", "skipIfSpoken": true },
-        { "t": "say", "who": "me", "text": "かしこまりました。ヘンディに 伝えます。" },
-        { "t": "say", "who": "yamamoto", "text": "よろしく お願いします。" },
-        { "t": "unfocus" }
-      ]
-    },
-    {
-      "id": "s02-memo",
-      "chapter": 2,
-      "title": "伝言メモを 書く",
-      "scene": "office-floor",
-      "spawn": "elevator",
-      "words": ["dengon", "orikaeshi", "bango"],
-      "beats": [
-        { "t": "wear", "outfit": "office" },
+        { "t": "say", "who": "ogawa", "text": "ヘンディさんは、いらっしゃいますか。" },
+        { "t": "say", "who": "me", "text": "少々 お待ち ください。" },
+        { "t": "unfocus" },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "電話の 話を、ヘンディさんに 伝えます。"
+          "text": "相手に 聞こえない ように、保留を 押します。"
         },
         {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "listen",
-          "text": "山田さんの メモを 見て みましょう。"
+          "t": "objective",
+          "text": "保留ボタンを 押そう",
+          "target": "phone",
+          "arrow": true,
+          "hints": ["電話の 右の、オレンジ色の ボタンを クリックしましょう。"]
         },
+        { "t": "wait", "event": "click:phone" },
+        { "t": "clear-objective" },
+        { "t": "fx", "id": "hold-on" },
+        {
+          "t": "objective",
+          "text": "会議室Aを 見よう",
+          "target": "door-a",
+          "arrow": true,
+          "hints": ["おくの かべの 茶色の 戸を クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:door-a" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "meeting" },
+        { "t": "say", "who": "me", "text": "まだ、会議中です。" },
+        { "t": "unfocus" },
+        { "t": "tip", "id": "uchi-san" },
+        {
+          "t": "objective",
+          "text": "電話に もどろう",
+          "target": "phone",
+          "arrow": true,
+          "hints": ["自分の 席の 電話を クリックしましょう。オレンジ色の 光が 光って います。"]
+        },
+        { "t": "wait", "event": "click:phone" },
+        { "t": "clear-objective" },
+        { "t": "fx", "id": "hold-off" },
+        { "t": "focus", "target": "toritsugi-phone" },
+        { "t": "panel", "id": "talk", "mode": "denwa-inai" },
+        { "t": "say", "who": "ogawa", "text": "では、伝言を お願いします。" },
+        { "t": "say", "who": "ogawa", "text": "予約の 人数の 件です。" },
+        {
+          "t": "by-var",
+          "var": "kiita-table",
+          "set": [
+            { "t": "say", "who": "ogawa", "text": "テーブルの こと、聞いて くれましたね。" },
+            { "t": "say", "who": "ogawa", "text": "お店で、確かめました。" }
+          ],
+          "unset": []
+        },
+        { "t": "say", "who": "ogawa", "text": "10人の テーブルは、ありませんでした。" },
+        { "t": "say", "who": "ogawa", "text": "8人までに して ください。" },
+        { "t": "panel", "id": "talk", "mode": "denwa-fukusho8" },
+        { "t": "say", "who": "ogawa", "text": "はい。8人までです。", "skipIfSpoken": true },
+        { "t": "panel", "id": "talk", "mode": "denwa-hoka" },
+        { "t": "say", "who": "me", "text": "ヘンディに 伝えます。" },
+        { "t": "say", "who": "ogawa", "text": "よろしく お願いします。" },
+        { "t": "say", "who": "me", "text": "失礼いたします。" },
+        { "t": "unfocus" }
+      ]
+    },
+    {
+      "id": "s03-memo",
+      "chapter": 3,
+      "title": "伝言メモを 書く",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["dengon", "ken", "ninzu"],
+      "beats": [
+        { "t": "wear", "outfit": "office" },
+        { "t": "fx", "id": "hendy-out" },
         {
           "t": "choice",
-          "prompt": "山田さんの 伝言メモ：「電話が ありました。」 これで、ヘンディさんは 電話を かけられますか。",
+          "prompt": "田中さんの 伝言メモ：「電話が ありました。」 何が 足りませんか。",
           "options": [
             {
-              "text": "はい。かけられます。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。だれから、何の 件か、分かりません。"
-                }
-              ]
-            },
-            {
-              "text": "いいえ。だれに かけるか 分かりません。",
+              "text": "だれからか、何の 件か",
               "correct": true,
               "then": [
                 {
                   "t": "verdict",
                   "ok": true,
-                  "text": "正解です。名前と 番号が 要ります。"
+                  "text": "正解です。だれから・何の 件・何が 変わるかを 書きます。"
+                }
+              ]
+            },
+            {
+              "text": "今日の 天気",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。ヘンディさんが 次に する ことを 考えましょう。"
+                }
+              ]
+            },
+            {
+              "text": "自分の 電話番号",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。ヘンディさんは、だれと 話しますか。"
                 }
               ]
             }
           ]
         },
-        { "t": "tip", "id": "dengon-memo" },
         {
           "t": "objective",
           "text": "自分の 席で 伝言メモを 書こう",
@@ -196,13 +196,7 @@
         { "t": "wait", "event": "click:my-desk" },
         { "t": "clear-objective" },
         { "t": "focus", "target": "my-desk" },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "だれから・何の 件・番号・時間を 書きます。"
-        },
-        { "t": "panel", "id": "dengon", "mode": "aoba-yamamoto" },
+        { "t": "panel", "id": "dengon", "mode": "aoba-ogawa" },
         { "t": "unfocus" },
         {
           "t": "objective",
@@ -214,33 +208,23 @@
         { "t": "wait", "event": "click:hendy-desk" },
         { "t": "clear-objective" },
         { "t": "focus", "target": "hendy-desk" },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "cheer",
-          "text": "パソコンの 前に 置きました。よく 見えます。"
-        },
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "よく 見える 所に 置きました。" },
         { "t": "unfocus" }
       ]
     },
     {
-      "id": "s03-modoru",
-      "chapter": 3,
+      "id": "s04-modoru",
+      "chapter": 4,
       "title": "ヘンディさんに 伝える",
       "scene": "office-floor",
       "spawn": "elevator",
-      "words": ["dengon", "orikaeshi"],
       "beats": [
         { "t": "wear", "outfit": "office" },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "2時30分。会議が 終わりました。"
-        },
+        { "t": "fx", "id": "hendy-back" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "11時。会議が 終わりました。" },
         {
           "t": "objective",
-          "text": "ヘンディさんに 伝えよう",
+          "text": "ヘンディさんと 話そう",
           "target": "hendy",
           "arrow": true,
           "hints": ["自分の 席に もどった ヘンディさんを クリックしましょう。"]
@@ -248,41 +232,19 @@
         { "t": "wait", "event": "click:hendy" },
         { "t": "clear-objective" },
         { "t": "focus", "target": "hendy" },
-        { "t": "say", "who": "me", "text": "ヘンディさん、お電話が ありました。" },
-        { "t": "say", "who": "me", "text": "机に 伝言メモを 置きました。" },
-        { "t": "say", "who": "hendy", "text": "メモ、ありがとう ございます。" },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "番号も 時間も、よく 分かります。"
-        },
-        { "t": "say", "who": "hendy", "text": "すぐ 折り返します。" },
-        { "t": "fx", "id": "hendy-call" },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "ネクストメイクの ヘンディです。"
-        },
+        { "t": "say", "who": "me", "text": "Aobaの 小川店長から 電話が ありました。" },
+        { "t": "say", "who": "hendy", "text": "メモで、すぐ 分かりました。" },
+        { "t": "say", "who": "hendy", "text": "設計書も、8人に しましょう。" },
+        { "t": "say", "who": "me", "text": "はい、分かりました。" },
         { "t": "unfocus" },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "自分の 名前にも「さん」を 付けません。"
-        },
         {
           "t": "memo-add",
           "id": "denwa-flow",
           "title": "会社の 電話",
-          "text": "3コールの 間に 出る → 「お電話 ありがとう ございます。ネクストメイクで ございます。」 → お客さまには「ヘンディは 会議中で ございます」（さんを 付けない）→ 伝言メモ（だれから・何の 件・番号・時間）"
+          "text": "「お電話 ありがとう ございます。ネクストメイクの 〇〇です。」→ 保留 → いない 時は「申し訳 ございません。ヘンディは、会議中です。」（さんを 付けない）→ 聞いた 数を くり返す「8人までですね。」→ 伝言メモ（だれから・何の 件・何が どう 変わるか）"
         },
         { "t": "word-check" },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "cheer",
-          "text": "「会社の 電話」 クリアです！"
-        },
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "「会社の 電話」 クリアです！" },
         { "t": "end" },
         { "t": "panel", "id": "certificate" }
       ]

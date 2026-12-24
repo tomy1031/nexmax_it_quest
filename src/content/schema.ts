@@ -91,6 +91,8 @@ export const speakerId = z.enum([
   "sawada",
   /** ネオンモールの 原田部長（木村さんの 上の 人。架空。はじめての 日。docs/design/24_レクチャーの時間.md §12-3）。 */
   "harada",
+  /** Aoba 青山の 店の 小川店長（架空。予約の ページの 打ち合わせ・電話・公開・ビデオ）。 */
+  "ogawa",
 ]);
 export type SpeakerId = z.infer<typeof speakerId>;
 
@@ -283,6 +285,14 @@ export const panelId = z.enum([
   "hanasu",
   /** ネオンモールの 仕事の 画面（mode: shashin = 写真の 中を 見る・wakeru = 話して いい ことと 秘密・erabu = 見せる 買い物を 3つ 選ぶ・toosu:<a・b・c・han> = テスト用の レジに 通す・point = 昼ごはんの ポイント・tokei = カードが 無い 時に する こと・tomatta = 止まるまでの 時間・ichipun = エレベーターの 1分。content/neon.json。docs/design/29_ネオンモールの仕事.md）。 */
   "neon",
+  /** 予約の ページの 打ち合わせ（mode: kiku = 自分で 聞く・iken = 2人の 意見・owari = 聞いた ことを 確かめる。content/uchiawase.json）。 */
+  "uchiawase",
+  /** 設計書を 自分で 書く（mode: hyo = 表・mitsumori = 見積もり・kakunin = 社長に 確かめる・ai = AIに わたす・ai-kiku。content/sekkeisho.json）。 */
+  "sekkeisho",
+  /** ページを 公開する（mode: saiyo:miru・saiyo:kokai・yoyaku:miseru・yoyaku:kokai。content/kokai.json）。 */
+  "kokai",
+  /** お店からの ビデオ（mode: aoba-mise・naze・aoba-tsugi。content/video.json）。 */
+  "video",
   /** 現地調査（ido-chosa）で 選んだ 理由を 1文で 書く（mode: why。docs/design/19_案件の構成.md §24-2）。 */
   "ido-chosa",
   /** 設計書を 読む（mode: yomu = 表を 読む・awanai = チケットと 合わない 所を さがす・shitsumon = チャットで 聞く・naosu = プルリクエストで 直す。content/sekkei.json。docs/design/19_案件の構成.md §16）。 */
@@ -890,7 +900,21 @@ export const foodsFile = z.object({
 
 // ── チケット（content/tickets.json。docs/design/09_チケットと朝礼.md） ──
 
-const ticketComment = z.object({ who: z.string().regex(/^[a-z]+$/), text: learnerText });
+const ticketComment = z.object({
+  who: z.string().regex(/^[a-z]+$/),
+  text: learnerText,
+  /** 学生が 直す 行（number の 所だけ 数字の 欄に なる。want で 正解。steps の "edit"）。 */
+  edit: z
+    .object({
+      id: z.string().regex(/^[a-z0-9-]+$/),
+      number: z.string().regex(/^\d+$/),
+      want: z.string().regex(/^\d+$/),
+      max: z.string().regex(/^\d+$/),
+      ok: learnerText,
+      fix: learnerText,
+    })
+    .optional(),
+});
 /** アプリの 中の GitHub の 形の 画面。1つの board が、台本の panel "tickets" の mode 1つ。 */
 export const ticketBoard = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -909,7 +933,9 @@ export const ticketBoard = z.object({
       }),
     )
     .min(2),
-  steps: z.array(z.enum(["open", "comment", "estimate", "close"])).min(2),
+  steps: z.array(z.enum(["open", "edit", "comment", "estimate", "close"])).min(2),
+  /** コメントの 数を 直す（steps に "edit" が ある とき。miss は ちがう 行を 押した 時）。 */
+  edit: z.object({ ask: learnerText, miss: learnerText, ladder: hintLadder }).optional(),
   /** コメントは 学生が 自分で 書く。keywords は 組ごとに どれか 1つ 入って いれば よい。 */
   comment: z.object({
     ask: learnerText,
@@ -920,6 +946,8 @@ export const ticketBoard = z.object({
     reject: z.array(z.string().min(1)).optional(),
     /** reject に 当たった ときに 出す 文（無ければ miss）。 */
     rejectMiss: learnerText.optional(),
+    /** 3回 だめな ときに 出す 見本。 */
+    model: learnerText.optional(),
   }),
   reply: ticketComment,
   /**
@@ -1084,6 +1112,10 @@ export const myPull = z.object({
         kind: z.enum(["change", "question"]),
         text: learnerText,
         line: z.number().int().min(1),
+        /** 同じ 話の、ほかの 行（ここを 押しても 正解）。 */
+        lineAlso: z.array(z.number().int().min(1)).min(1).optional(),
+        /** 学生が 打ち合わせで 決めた 形ごとに、text・frame・model を 変える（content/uchiawase.json の iken.kangae の review）。 */
+        textFrom: z.literal("uchiawase.iken").optional(),
         afterLine: z.number().int().min(1),
         /** どの 行の 話かを まちがえた ときの 文（次に 見る 所を 1つ）。 */
         miss: learnerText,
@@ -1114,6 +1146,8 @@ export const myPull = z.object({
       name: learnerText,
       unused: learnerText,
       order: learnerText,
+      /** 同じ 数字が まだ 1つ 残って いる。 */
+      rest: learnerText.optional(),
       other: learnerText,
     }),
     model: z.array(codeLine).min(1),
@@ -1142,6 +1176,8 @@ export const MAIL_FIELD_IDS = [
   "nanori",
   "owabi",
   "hokoku",
+  /** これからの こと（同じ エラーを くり返さない ために する こと。障害の おわびの メール）。 */
+  "korekara",
   "orei",
   "yotei",
   /** 候補日 3つ（会議の 日を 決める メール。予定の 表で 判定する。docs/design/09 §13）。 */
@@ -1165,6 +1201,8 @@ export const mailField = z.object({
   min: z.number().int().min(1),
   must: z.array(z.string().min(1)),
   good: z.array(z.array(z.string().min(1)).min(1)),
+  /** はじめから 入れて おく 学生の 文（保存の 名前。team-rule = 障害の あとに 足した 1行。無ければ 空）。学生は 直せる。 */
+  prefill: z.string().min(1).optional(),
   /** 入って いたら ✕に する ことば（空白は 数えない）。「直して いません」など、反対の 意味を 通さない。 */
   reject: z.array(z.string().min(1)).optional(),
   check: z.string().min(1),
@@ -1259,7 +1297,8 @@ export const mailsFile = z.object({
 
 // ── 電話の 伝言メモ（content/dengon.json。docs/design/09_チケットと朝礼.md §11） ──
 
-export const DENGON_FIELD_IDS = ["dare", "ken", "bango", "jikan"] as const;
+/** kawari = 何が どう 変わるか（折り返しの いらない 電話）。 */
+export const DENGON_FIELD_IDS = ["dare", "ken", "bango", "jikan", "kawari"] as const;
 export type DengonFieldId = (typeof DENGON_FIELD_IDS)[number];
 
 /**
@@ -3089,7 +3128,7 @@ export const incidentsFile = z.object({
 
 // ── テスト：自分で 確かめる（content/test.json。docs/design/19_案件の構成.md §17） ──
 
-export const testFieldId = z.enum(["name", "date", "people", "phone", "memo"]);
+export const testFieldId = z.enum(["name", "date", "time", "people", "phone", "memo"]);
 export type TestFieldId = z.infer<typeof testFieldId>;
 const testOutcome = z.enum(["ok", "error"]);
 /** 行動の 判断の 1つ（ok は 正解。verdict は 判定の 文）。 */
@@ -3127,7 +3166,7 @@ export const testFile = z.object({
           fixed: z.boolean().optional(),
         }),
       )
-      .length(5),
+      .length(6),
     /** エラーの 文（項目ごと）。 */
     errors: z.record(testFieldId, learnerText),
   }),
@@ -3147,6 +3186,8 @@ export const testFile = z.object({
         field: testFieldId,
         /** 見本の 行の 入れる 物（学生が 書く 行には 無い）。 */
         input: z.string().optional(),
+        /** この 幅で ためす 行（sp = スマホ。無ければ どの 幅でも よい）。 */
+        device: z.enum(["pc", "sp"]).optional(),
         expect: testOutcome,
         /** 学生が 書く 行: 型と、不正解の ときの 文。 */
         own: z
@@ -3167,6 +3208,8 @@ export const testFile = z.object({
     markNg: learnerText,
     markOk: learnerText,
     done: learnerText,
+    /** 幅を 決めた 行の 案内（sp = 幅が ちがう 時・swap = 幅の かえ方）。 */
+    device: z.object({ sp: learnerText, swap: learnerText }).optional(),
     ladder: hintLadder,
   }),
   issue: incidentIssue.extend({
@@ -3269,7 +3312,7 @@ export const speakFile = z.object({
 // ── NMChat ────────────────────────────────────────────
 
 export const chatMessage = z.object({
-  from: z.enum(["hendy", "nexmax", "me", "system", "yamada", "tanaka", "yamamoto"]),
+  from: z.enum(["hendy", "nexmax", "me", "system", "yamada", "tanaka", "yamamoto", "ogawa"]),
   time: z.string(),
   lines: z.array(learnerText).min(1),
 });
@@ -3580,7 +3623,14 @@ export const talk = z
     closing: learnerText.optional(),
     /** 学生の 質問への 答え（when の ことばが 入って いたら、closing の かわりに 言う。上から 見る）。 */
     replies: z
-      .array(z.object({ when: z.array(z.string().min(1)).min(1), text: learnerText }))
+      .array(
+        z.object({
+          when: z.array(z.string().min(1)).min(1),
+          text: learnerText,
+          /** この 返事に なった 時に 覚える 印（台本の by-var の 名前）。 */
+          set: z.string().min(1).optional(),
+        }),
+      )
       .min(1)
       .optional(),
     /**
@@ -4281,6 +4331,8 @@ export const takiStage = z.object({
   sections: z.array(z.string().min(1)).min(1).optional(),
   step: z.string(),
   from: z.string().optional(),
+  /** どの 仕事の 段か（採用ページ・予約の ページ）。2つ目の 仕事で 印が はじめに もどる 理由が 分かる。 */
+  page: learnerText.optional(),
 });
 export type TakiStage = z.infer<typeof takiStage>;
 export const takiFile = z.object({
@@ -6088,3 +6140,811 @@ export const neonFile = z.object({
   }),
 });
 export type NeonFile = z.infer<typeof neonFile>;
+
+/**
+ * 新しい 5つの データの 形の 案（zod）。src/content/schema.ts の おわりに 足して 使う。
+ * content/*.json から 機械で 作ったので、今の データとは 合って いる。まだ 型検査・lint は 動かして いない。
+ * 決まった 言葉だけの 所（who・kind・id など）は、必要なら z.enum に しぼる。
+ */
+/** 1人が 言う こと（face は 顔。nod = うなずく・sets = 覚える 印・answer = 学生の 答えを 待つ）。 */
+const serifu = z.object({
+  who: speakerId,
+  face: z.enum(["normal", "happy", "troubled", "thinking", "surprised"]).optional(),
+  lines: z.array(learnerText.max(40)),
+  nod: z.boolean().optional(),
+  sets: z.string().optional(),
+  answer: z.string().optional(),
+});
+
+// ── content/uchiawase.json ──
+export const uchiawaseFile = z.object({
+  $comment: z.string().optional(),
+  people: z.array(
+    z.object({
+      id: z.string(),
+      where: learnerText,
+    }),
+  ),
+  /** 右の 仮の ページで 変わる 所。 */
+  page: z.object({
+    site: learnerText,
+    url: z.string(),
+    title: learnerText,
+    button: learnerText,
+    aki: learnerText,
+    spots: z.array(
+      z.object({
+        id: z.string(),
+        chip: learnerText,
+      }),
+    ),
+    fields: z.array(
+      z.object({
+        id: z.string(),
+        label: learnerText,
+      }),
+    ),
+  }),
+  /** 見る 順（上から。はじめに 当たった 1つ）。 */
+  order: z.array(z.string()),
+  /** お客さまに 聞ける こと（1つ = 質問 1つ）。 */
+  asks: z.array(
+    z.object({
+      id: z.string(),
+      icon: z.string(),
+      spot: z.string().optional(),
+      chip: learnerText.optional(),
+      memo: learnerText,
+      /** 当たる 言葉。外側 = どれか、中 = 全部、いちばん 中 = どれか 1つ（空白と 句読点は 見ない）。 */
+      heard: z.array(z.array(z.array(z.string()))),
+      /** 学生の 言い方の 例（ヒントの 3段目と、テストに 使う）。 */
+      iikata: z.array(learnerText),
+      answer: z.array(serifu),
+      /** もう 一度 聞いた 時の 答え。 */
+      again: z.array(serifu),
+      /** 答えの すぐ あとに「どうしてですか」と 聞いた 時の 答え。 */
+      naze: z.array(serifu).optional(),
+      /** 右の 仮の ページで 変わる 所。 */
+      page: z
+        .array(
+          z.object({
+            op: z.string(),
+            field: z.string(),
+            value: learnerText.optional(),
+          }),
+        )
+        .optional(),
+      /** 設計書（content/sekkeisho.json）の どの 行に カードが 置けるか。 */
+      sekkei: z.array(z.string()).optional(),
+      /** 入って いたら 当てない 言葉。 */
+      not: z.array(z.string()).optional(),
+      /** あとの 場面で 変わる 言葉（作る 人への メモ。画面には 出さない）。 */
+      ato: z
+        .array(
+          z.object({
+            stage: z.string(),
+            section: z.string(),
+            var: z.string(),
+            /** 打ち合わせで 聞いた 時。 */
+            kiita: z.array(learnerText),
+            /** 打ち合わせで 聞かなかった 時。 */
+            kikanai: z.array(learnerText),
+          }),
+        )
+        .optional(),
+      /** この 質問で、次の 画面（2人の 意見）へ 行く。 */
+      goto: z.string().optional(),
+      /** 「まだ 決めて いません」の 質問（設計書の「まだ 決まって いない こと」に 入る）。 */
+      mitei: z.boolean().optional(),
+    }),
+  ),
+  tsuzuki: z.object({
+    /** 当たる 言葉。外側 = どれか、中 = 全部、いちばん 中 = どれか 1つ（空白と 句読点は 見ない）。 */
+    heard: z.array(z.string()),
+    nashi: z.array(serifu),
+  }),
+  hoka: z.object({
+    $note: z.string().optional(),
+    heardMouichido: z.array(z.string()),
+    /** 「まだ 決めて いません」の 質問（設計書の「まだ 決まって いない こと」に 入る）。 */
+    mitei: z.array(serifu),
+    kikoenai: z.array(serifu),
+    kikoenai2: z.array(serifu),
+    bonyari: z.array(serifu),
+    aisatsu: z.array(serifu),
+    orei: z.array(serifu),
+    heardBonyari: z.array(z.string()),
+    heardAisatsu: z.array(z.string()),
+    heardOrei: z.array(z.string()),
+  }),
+  iken: z.object({
+    $note: z.string().optional(),
+    hajime: z.array(serifu),
+    lead: learnerText,
+    /** 学生の 考えの 4つの 形。 */
+    kangae: z.array(
+      z.object({
+        id: z.string(),
+        icon: z.string(),
+        label: learnerText,
+        /** 当たる 言葉。外側 = どれか、中 = 全部、いちばん 中 = どれか 1つ（空白と 句読点は 見ない）。 */
+        heard: z.array(z.array(z.array(z.string()))),
+        /** 学生の 言い方の 例（ヒントの 3段目と、テストに 使う）。 */
+        iikata: z.array(learnerText),
+        say: z.array(serifu),
+        dousite: z.array(serifu),
+        riyuRei: z.array(learnerText),
+        /** おわりに 必ず そろえる こと。 */
+        owari: z.array(serifu),
+        riyu: learnerText,
+        /** 設計書（content/sekkeisho.json）の どの 行に カードが 置けるか。 */
+        sekkei: z
+          .object({
+            item: learnerText,
+            need: learnerText,
+            /** 数の 欄（preset = はじめから 入って いる・card = 聞いた カード・number = 学生が 数を 入れる・kimeta = 打ち合わせで 決めた 形）。 */
+            limit: learnerText,
+            ex: learnerText,
+          })
+          .optional(),
+        form: z
+          .object({
+            label: learnerText,
+            kind: z.string(),
+          })
+          .nullable()
+          .optional(),
+        /** プルリクエスト（content/sekkei.json の pull）の 7行目を これに かえる。 */
+        pullLine: z
+          .object({
+            no: z.number(),
+            field: z.string(),
+            code: z.string(),
+            start: z.object({
+              required: z.string().optional(),
+              maxLength: z.string(),
+              show: z.string().optional(),
+            }),
+            want: z.object({
+              required: z.string().optional(),
+              maxLength: z.string(),
+              show: z.string().optional(),
+            }),
+          })
+          .optional(),
+        /** レビューの 2つ目の コメントを これに かえる。 */
+        review: z
+          .object({
+            text: learnerText,
+            frame: learnerText,
+            model: learnerText,
+          })
+          .optional(),
+        zoom: z.array(serifu).optional(),
+        hitotsuLabel: z
+          .object({
+            rei: z.array(learnerText),
+            max: z.number(),
+            nashi: learnerText,
+          })
+          .optional(),
+        wakeru: z
+          .object({
+            hai: z.string(),
+            iie: z.string(),
+            nashi: z.string(),
+          })
+          .optional(),
+      }),
+    ),
+    mijikai: z.array(serifu),
+    damatte: z.array(serifu),
+    matome: z.array(serifu),
+  }),
+  /** おわりに 必ず そろえる こと。 */
+  owari: z.object({
+    /** 聞かなかった 時に、相手から 言って くれる こと。 */
+    tarinai: z.array(
+      z.object({
+        unless: z.string(),
+        lines: z.array(serifu),
+        gives: z.string(),
+      }),
+    ),
+    kakunin: z.object({
+      unless: z.string(),
+      lines: z.array(serifu),
+      gives: z.string(),
+    }),
+    yomu: z.object({
+      lead: learnerText,
+      rei: z.array(learnerText),
+      /** 当たる 言葉。外側 = どれか、中 = 全部、いちばん 中 = どれか 1つ（空白と 句読点は 見ない）。 */
+      heard: z.array(z.array(z.string())),
+      need: z.number(),
+      ok: z.array(serifu),
+      mijikai: z.array(serifu),
+    }),
+    hoka: z.object({
+      lines: z.array(serifu),
+      $note: z.string().optional(),
+      button: learnerText,
+    }),
+    shime: z.array(serifu),
+  }),
+  kata: z.object({
+    $note: z.string().optional(),
+    kiku: z.array(learnerText),
+    iken: z.array(learnerText),
+    riyu: z.array(learnerText),
+    yomu: z.array(learnerText),
+  }),
+  /** 💡の 3段ヒント。 */
+  ladders: z.object({
+    kiku: hintLadder,
+    fukaku: hintLadder,
+    iken: hintLadder,
+    riyu: hintLadder,
+    yomu: hintLadder,
+  }),
+  ui: z.object({
+    memoTitle: learnerText,
+    kiku: learnerText,
+    mic: learnerText,
+    place: learnerText,
+    hint: learnerText,
+    owaru: learnerText,
+    kangaeTitle: learnerText,
+    kangaePlace: learnerText,
+    riyuPlace: learnerText,
+    /** 「まだ 決めて いません」の 質問（設計書の「まだ 決まって いない こと」に 入る）。 */
+    mitei: learnerText,
+    next: learnerText,
+  }),
+  /** 声の AI への 指示（英語。学生は 読まない）。 */
+  persona: z.array(z.string()),
+});
+export type UchiawaseData = z.infer<typeof uchiawaseFile>;
+
+// ── content/sekkeisho.json ──
+export const sekkeishoFile = z.object({
+  $comment: z.string().optional(),
+  hyo: z.object({
+    no: z.string(),
+    title: learnerText,
+    version: learnerText,
+    by: learnerText,
+    lead: learnerText,
+    cols: z.object({
+      item: learnerText,
+      need: learnerText,
+      /** 数の 欄（preset = はじめから 入って いる・card = 聞いた カード・number = 学生が 数を 入れる・kimeta = 打ち合わせで 決めた 形）。 */
+      limit: learnerText,
+      riyu: learnerText,
+    }),
+    aki: learnerText,
+    top: z.object({
+      id: z.string(),
+      label: learnerText,
+      from: z.string(),
+      card: learnerText,
+    }),
+    /** 表の 行。 */
+    rows: z.array(
+      z.object({
+        id: z.string(),
+        label: learnerText,
+        need: z.string(),
+        /** 数の 欄（preset = はじめから 入って いる・card = 聞いた カード・number = 学生が 数を 入れる・kimeta = 打ち合わせで 決めた 形）。 */
+        limit: z.object({
+          kind: z.string(),
+          text: learnerText.optional(),
+          from: z.string().optional(),
+          nashi: z.string().optional(),
+          min: z.number().optional(),
+          answer: z.number().optional(),
+          unit: learnerText.optional(),
+        }),
+        riyu: z.object({
+          rei: learnerText.optional(),
+          from: z.string().optional(),
+          kind: z.string().optional(),
+        }),
+        needFix: learnerText.optional(),
+        nai: z
+          .object({
+            who: z.string(),
+            lines: z.array(learnerText),
+            ask: z.string(),
+          })
+          .optional(),
+        ok: learnerText.optional(),
+        old: z
+          .object({
+            value: z.number(),
+            who: z.string(),
+            lines: z.array(learnerText),
+          })
+          .optional(),
+        fix: learnerText.optional(),
+        note: learnerText.optional(),
+      }),
+    ),
+    /** 表の 下に 置ける カード。 */
+    more: z.array(
+      z.object({
+        id: z.string(),
+        label: learnerText,
+        from: z.string(),
+        text: learnerText,
+      }),
+    ),
+    riyuNote: learnerText,
+    ok: learnerText,
+    chat: z.object({
+      $note: z.string().optional(),
+      with: z.string(),
+      open: learnerText,
+      place: learnerText,
+      mae: z.array(learnerText),
+      answers: z.object({
+        ninzu: z.array(learnerText),
+        jikan: z.array(learnerText),
+        kyunin: z.array(learnerText),
+      }),
+      /** あとの 場面で 変わる 言葉（作る 人への メモ。画面には 出さない）。 */
+      ato: z.array(learnerText),
+    }),
+    ladder: hintLadder,
+  }),
+  mitsumori: z.object({
+    $comment: z.string().optional(),
+    lead: learnerText,
+    base: z.object({
+      label: learnerText,
+      days: z.number(),
+      blocks: z.number(),
+    }),
+    perDay: z.number(),
+    sizes: z.object({
+      big: z.number(),
+      same: z.number(),
+      small: z.number(),
+    }),
+    pages: z.array(
+      z.object({
+        id: z.string(),
+        icon: z.string(),
+        label: learnerText,
+        size: z.string(),
+        blocks: z.number(),
+      }),
+    ),
+    answer: z.object({
+      days: z.number(),
+      yen: z.number(),
+    }),
+    ok: learnerText,
+    fixDays: learnerText,
+    fixYen: learnerText,
+    ladder: hintLadder,
+    ladderTotal: hintLadder,
+  }),
+  kakunin: z.object({
+    $note: z.string().optional(),
+    with: z.string(),
+    attach: z.array(learnerText),
+    okuru: z.object({
+      lead: learnerText,
+      frame: learnerText,
+      need: z.array(
+        z.object({
+          anyOf: z.array(z.string()),
+          fix: learnerText,
+        }),
+      ),
+      model: learnerText,
+    }),
+    henji: z.array(learnerText),
+    button: learnerText,
+    tomeru: serifu,
+    kiku: z.object({
+      lead: learnerText,
+      /** 当たる 言葉。外側 = どれか、中 = 全部、いちばん 中 = どれか 1つ（空白と 句読点は 見ない）。 */
+      heard: z.array(z.array(z.array(z.string()))),
+      /** 学生の 言い方の 例（ヒントの 3段目と、テストに 使う）。 */
+      iikata: z.array(learnerText),
+      bonyari: z.object({
+        /** 当たる 言葉。外側 = どれか、中 = 全部、いちばん 中 = どれか 1つ（空白と 句読点は 見ない）。 */
+        heard: z.array(z.string()),
+        henji: z.array(learnerText),
+        /** あとの 場面で 変わる 言葉（作る 人への メモ。画面には 出さない）。 */
+        ato: serifu,
+      }),
+      model: learnerText,
+    }),
+    ok: z.array(learnerText),
+    jibunDe: serifu,
+    ladder: hintLadder,
+  }),
+  ai: z.object({
+    lead: learnerText,
+    watasu: z.object({
+      id: z.string(),
+      label: learnerText,
+      button: learnerText,
+    }),
+    thinking: learnerText,
+    done: z.array(learnerText),
+    /** AIが 読んだ 物の 一覧。 */
+    yonda: z.object({
+      title: learnerText,
+      note: learnerText,
+      items: z.array(
+        z.object({
+          id: z.string(),
+          icon: z.string(),
+          label: learnerText,
+          lines: z.array(learnerText),
+          gives: z.string().optional(),
+        }),
+      ),
+    }),
+    kiku: z.object({
+      $note: z.string().optional(),
+      who: z.string(),
+      lines: z.array(learnerText),
+      /** 当たる 言葉。外側 = どれか、中 = 全部、いちばん 中 = どれか 1つ（空白と 句読点は 見ない）。 */
+      heard: z.array(z.array(z.array(z.string()))),
+      rei: z.array(learnerText),
+      ok: z.array(learnerText),
+      hoka: z.array(learnerText),
+      wakaranai: z.array(learnerText),
+    }),
+  }),
+});
+export type SekkeishoData = z.infer<typeof sekkeishoFile>;
+
+// ── content/kokai.json ──
+export const kokaiFile = z.object({
+  $comment: z.string().optional(),
+  saiyo: z.object({
+    url: z.string(),
+    miru: z.object({
+      lead: learnerText,
+      kiku: z.object({
+        who: z.string(),
+        lines: z.array(learnerText),
+        $note: z.string().optional(),
+        omoidasu: z.array(learnerText),
+        kotae: z.array(
+          z.object({
+            id: z.string(),
+            /** 当たる 言葉。外側 = どれか、中 = 全部、いちばん 中 = どれか 1つ（空白と 句読点は 見ない）。 */
+            heard: z.array(z.string()),
+            lines: z.array(learnerText),
+          }),
+        ),
+        hoka: z.array(learnerText),
+        /** 学生の 言い方の 例（ヒントの 3段目と、テストに 使う）。 */
+        iikata: z.array(learnerText),
+      }),
+      steps: z.array(
+        z.object({
+          id: z.string(),
+          device: z.string().optional(),
+          text: learnerText,
+        }),
+      ),
+      obo: z.object({
+        done: learnerText,
+        close: learnerText,
+      }),
+      /** あとの 場面で 変わる 言葉（作る 人への メモ。画面には 出さない）。 */
+      ato: z.array(serifu),
+      ladder: hintLadder,
+    }),
+    kokai: z.object({
+      chat: z.array(
+        z.object({
+          who: z.string(),
+          time: z.string(),
+          lines: z.array(learnerText),
+        }),
+      ),
+      button: learnerText,
+      busy: learnerText,
+      done: learnerText,
+      e: z.array(
+        z.object({
+          id: z.string(),
+          caption: learnerText,
+          art: z.string(),
+          kari: z.string().optional(),
+          counter: z
+            .object({
+              label: learnerText,
+              from: z.number(),
+              to: z.number(),
+              ms: z.number(),
+            })
+            .optional(),
+        }),
+      ),
+    }),
+  }),
+  yoyaku: z.object({
+    url: z.string(),
+    miseru: z.object({
+      lead: learnerText,
+      people: z.array(z.string()),
+      hajime: z.array(serifu),
+      /** 見せる 順番は 自由。 */
+      miseruMono: z.array(
+        z.object({
+          id: z.string(),
+          icon: z.string(),
+          label: learnerText,
+        }),
+      ),
+      $note: z.string().optional(),
+      yoyaku: z.object({
+        lead: learnerText,
+        kita: z.array(serifu),
+        gamen: z.object({
+          var: z.string(),
+          /** 打ち合わせで 聞いた 時。 */
+          kiita: z.array(serifu),
+          /** 打ち合わせで 聞かなかった 時。 */
+          kikanai: z.array(z.unknown()),
+        }),
+        memo: learnerText,
+        kyunin: z.object({
+          by: z.string(),
+          hajime: z.array(serifu),
+          /** 打ち合わせで 聞いた 時。 */
+          kiita: z.object({
+            /** 右の 仮の ページで 変わる 所。 */
+            page: z.array(learnerText),
+            lines: z.array(serifu),
+          }),
+          /** 打ち合わせで 聞かなかった 時。 */
+          kikanai: z.object({
+            /** 右の 仮の ページで 変わる 所。 */
+            page: z.array(learnerText),
+            lines: z.array(serifu),
+            tasu: z.object({
+              lead: learnerText,
+              place: learnerText,
+              max: z.number(),
+              rei: z.array(learnerText),
+              fix: learnerText,
+            }),
+            /** あとの 場面で 変わる 言葉（作る 人への メモ。画面には 出さない）。 */
+            ato: z.array(serifu),
+          }),
+        }),
+      }),
+      kekka: z.object({
+        lead: learnerText,
+        /** 当たる 言葉。外側 = どれか、中 = 全部、いちばん 中 = どれか 1つ（空白と 句読点は 見ない）。 */
+        heard: z.array(z.array(z.array(z.string()))),
+        /** 学生の 言い方の 例（ヒントの 3段目と、テストに 使う）。 */
+        iikata: z.array(learnerText),
+        ok: z.array(serifu),
+        oksugi: z.object({
+          $note: z.string().optional(),
+          /** 当たる 言葉。外側 = どれか、中 = 全部、いちばん 中 = どれか 1つ（空白と 句読点は 見ない）。 */
+          heard: z.array(z.string()),
+          lines: z.array(serifu),
+        }),
+        model: learnerText,
+      }),
+      ok: z.object({
+        lead: learnerText,
+        /** 当たる 言葉。外側 = どれか、中 = 全部、いちばん 中 = どれか 1つ（空白と 句読点は 見ない）。 */
+        heard: z.array(z.array(z.array(z.string()))),
+        /** 学生の 言い方の 例（ヒントの 3段目と、テストに 使う）。 */
+        iikata: z.array(learnerText),
+        bonyari: z.array(serifu),
+        mada: z.array(serifu),
+        itsu: z.object({
+          var: z.string(),
+          /** 打ち合わせで 聞いた 時。 */
+          kiita: z.array(serifu),
+          /** 打ち合わせで 聞かなかった 時。 */
+          kikanai: z.array(z.unknown()),
+        }),
+        ok: z.array(serifu),
+        model: learnerText,
+      }),
+      kata: z.object({
+        $note: z.string().optional(),
+        kekka: z.array(learnerText),
+        ok: z.array(learnerText),
+        kyunin: z.array(learnerText),
+      }),
+      /** 💡の 3段ヒント。 */
+      ladders: z.object({
+        kekka: hintLadder,
+        ok: hintLadder,
+        kyunin: hintLadder,
+      }),
+    }),
+    kokai: z.object({
+      button: learnerText,
+      busy: learnerText,
+      done: learnerText,
+      /** 公開の 日の できごと（1つずつ「つぎへ」）。 */
+      nagare: z.array(
+        z.object({
+          time: z.string(),
+          kind: z.string(),
+          text: learnerText.optional(),
+          who: z.string().optional(),
+          lines: z.array(learnerText).optional(),
+          face: z.string().optional(),
+        }),
+      ),
+      $note: z.string().optional(),
+    }),
+  }),
+});
+export type KokaiData = z.infer<typeof kokaiFile>;
+
+// ── content/genin.json ──
+export const geninFile = z.object({
+  $comment: z.string().optional(),
+  genin: z.object({
+    lead: learnerText,
+    /** 昨日 変えた 物（出す・消すを 学生が 切りかえる）。 */
+    kaeta: z.array(
+      z.object({
+        id: z.string(),
+        time: z.string(),
+        icon: z.string(),
+        label: learnerText,
+        off: learnerText,
+      }),
+    ),
+    toggle: z.object({
+      on: learnerText,
+      off: learnerText,
+    }),
+    $note: z.string().optional(),
+    kekka: z.array(
+      z.object({
+        when: z.object({
+          kokai: z.boolean(),
+          coupon: z.boolean().optional(),
+        }),
+        ok: z.boolean(),
+        text: learnerText,
+        device: z.string().optional(),
+      }),
+    ),
+    modosu: learnerText,
+    done: z.object({
+      when: z.object({
+        kokai: z.boolean(),
+        shashin: z.boolean(),
+        coupon: z.boolean(),
+      }),
+      text: learnerText,
+    }),
+    mada: z.object({
+      when: z.object({
+        kokai: z.boolean(),
+        shashin: z.boolean(),
+        coupon: z.boolean(),
+      }),
+      text: learnerText,
+    }),
+    doushite: z.object({
+      ask: learnerText,
+      $note: z.string().optional(),
+      show: z.string(),
+    }),
+    ladder: hintLadder,
+  }),
+  tasu: z.object({
+    lead: learnerText,
+    table: z.object({
+      title: learnerText,
+      /** 表の 行。 */
+      rows: z.array(learnerText),
+    }),
+    frame: learnerText,
+    /** 当たる 言葉。外側 = どれか、中 = 全部、いちばん 中 = どれか 1つ（空白と 句読点は 見ない）。 */
+    heard: z.array(z.array(z.array(z.string()))),
+    rei: z.array(learnerText),
+    max: z.number(),
+    fix: learnerText,
+    ok: z.array(serifu),
+    $note: z.string().optional(),
+    ladder: hintLadder,
+  }),
+  saitest: z.object({
+    lead: learnerText,
+    /** 直した 行の 番号。 */
+    naoshita: z.array(z.number()),
+    all: z.number(),
+    dake: serifu,
+    nai: serifu,
+    nokori: serifu,
+    run: learnerText,
+    done: learnerText,
+    $note: z.string().optional(),
+    ladder: hintLadder,
+  }),
+});
+export type GeninData = z.infer<typeof geninFile>;
+
+// ── content/video.json ──
+export const videoFile = z.object({
+  $comment: z.string().optional(),
+  /** ビデオ。scenes を 順に 出す。 */
+  videos: z.array(
+    z.object({
+      id: z.string(),
+      title: learnerText,
+      who: z.string(),
+      art: z
+        .object({
+          scene: z.string(),
+          kari: z.string(),
+        })
+        .optional(),
+      scenes: z.array(
+        z.object({
+          id: z.string(),
+          show: z.string(),
+          lines: z.array(learnerText).optional(),
+          var: z.string().optional(),
+          /** 打ち合わせで 聞いた 時。 */
+          kiita: z.array(learnerText).optional(),
+          /** 打ち合わせで 聞かなかった 時。 */
+          kikanai: z.array(learnerText).optional(),
+        }),
+      ),
+      replay: learnerText.optional(),
+      kotae: z
+        .object({
+          place: learnerText,
+          mic: learnerText,
+          /** 学生の 言い方の 例（ヒントの 3段目と、テストに 使う）。 */
+          iikata: z.array(learnerText),
+          kata: z.array(learnerText),
+          mijikai: z.array(learnerText),
+          aikotoba: z.array(
+            z.object({
+              id: z.string(),
+              /** 当たる 言葉。外側 = どれか、中 = 全部、いちばん 中 = どれか 1つ（空白と 句読点は 見ない）。 */
+              heard: z.array(z.string()),
+              unlessMemo: z.array(z.string()).optional(),
+              lines: z.array(learnerText),
+            }),
+          ),
+          itsumo: z.array(learnerText),
+          memo: z.object({
+            id: z.string(),
+            title: learnerText,
+            text: z.string(),
+          }),
+        })
+        .optional(),
+    }),
+  ),
+  /** 答えの すぐ あとに「どうしてですか」と 聞いた 時の 答え。 */
+  naze: z.object({
+    $note: z.string().optional(),
+    lead: learnerText,
+    place: learnerText,
+    frame: learnerText,
+    rei: z.array(learnerText),
+    max: z.number(),
+    mijikai: learnerText,
+    ladder: hintLadder,
+  }),
+});
+export type VideoData = z.infer<typeof videoFile>;

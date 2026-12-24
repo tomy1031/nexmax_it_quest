@@ -1010,6 +1010,205 @@
       "closing": "はい、そうです。"
     },
     {
+      "id": "denwa-orei",
+      "partner": "hendy",
+      "voice": "Puck",
+      "optional": true,
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. It is Monday morning. Last week you and the new employee %nickname% had an online meeting with 山本社長 and 小川店長 of the client Aoba. Now %nickname% says good morning and thanks you for last week. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask questions by yourself. When the new employee thanks you, answer only: 「いいえ。質問、よかったですよ。」 If you could not understand, say only: 「すみません、もう 一度 お願いします。」 When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "repeat",
+          "say": "おはよう ございます。先週は、ありがとう ございました。",
+          "check": [
+            ["おはよう"],
+            ["ありがとう"],
+            ["先週", "せんしゅう", "打ち合わせ", "うちあわせ", "会議", "かいぎ"]
+          ],
+          "need": 2,
+          "retry": "朝の あいさつと、先週の お礼を 言います。"
+        }
+      ],
+      "write": {
+        "ask": "おはよう ございます。",
+        "hint": "「おはよう ございます。先週は、〜。」",
+        "check": [
+          ["おはよう"],
+          ["ありがとう"],
+          ["先週", "せんしゅう", "打ち合わせ", "うちあわせ", "会議", "かいぎ"]
+        ],
+        "need": 2,
+        "retry": "朝の あいさつと、先週の お礼を 言います。"
+      },
+      "closing": "いいえ。質問、よかったですよ。"
+    },
+    {
+      "id": "denwa-nanori",
+      "partner": "ogawa",
+      "voice": "Leda",
+      "optional": true,
+      "persona": "You are 小川 (Ogawa), the store manager (店長) of the Aoyama branch of Aoba, a Japanese matcha cafe company and a client of ネクストメイク, a small IT company in Osaka. You talked with Hendy and the new employee %nickname% last week in an online meeting about the reservation page of the website. Today you are calling the office of ネクストメイク by phone to talk to Hendy (ヘンディ), and %nickname% picks up. Speak only easy, polite Japanese (JLPT N5), slowly, in short sentences. Never ask questions by yourself. When the new employee answers the phone politely with the company name and their own name (for example お電話 ありがとう ございます。ネクストメイクの %nickname%です。), answer only: 「Aobaの 小川です。」 If you could not understand, say only: 「すみません、もう 一度 お願いします。」 When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "repeat",
+          "say": "お電話 ありがとう ございます。ネクストメイクの %nickname%です。",
+          "check": [
+            ["電話", "でんわ"],
+            ["ありがとう"],
+            ["ネクストメイク", "ねくすとめいく", "nextmake", "next make"]
+          ],
+          "need": 3,
+          "retry": "お礼 → 会社の 名前 → 自分の 名前の 順です。"
+        }
+      ],
+      "write": {
+        "ask": "（プルルル… 電話に 出ます）",
+        "hint": "「お電話 ありがとう ございます。ネクストメイクの %nickname%です。」",
+        "check": [
+          ["電話", "でんわ"],
+          ["ありがとう"],
+          ["ネクストメイク", "ねくすとめいく", "nextmake", "next make"]
+        ],
+        "need": 3,
+        "retry": "お礼 → 会社の 名前 → 自分の 名前の 順です。"
+      },
+      "closing": "Aobaの 小川です。"
+    },
+    {
+      "id": "denwa-inai",
+      "partner": "ogawa",
+      "voice": "Leda",
+      "optional": true,
+      "persona": "You are 小川 (Ogawa), the store manager (店長) of the Aoyama branch of Aoba, a Japanese matcha cafe company and a client of ネクストメイク, a small IT company in Osaka. You talked with Hendy and the new employee %nickname% last week in an online meeting about the reservation page of the website. Today you are calling the office of ネクストメイク by phone to talk to Hendy (ヘンディ), and %nickname% picks up. Speak only easy, polite Japanese (JLPT N5), slowly, in short sentences. Never ask questions by yourself. You asked for Hendy and waited. When the new employee says that Hendy is in a meeting now (for example 申し訳 ございません。ヘンディは、会議中です。), answer only: 「そうですか。」 If you could not understand, say only: 「すみません、もう 一度 お願いします。」 When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "repeat",
+          "lead": "はい。",
+          "say": "申し訳 ございません。ヘンディは、会議中です。",
+          "check": [
+            ["申し訳", "もうしわけ", "すみません"],
+            ["会議", "かいぎ", "ミーティング", "みーてぃんぐ"]
+          ],
+          "need": 2,
+          "retry": "お客さまには「ヘンディ」と 言います。「さん」は 付けません。"
+        }
+      ],
+      "write": {
+        "ask": "（ヘンディさんは 会議中です。小川店長に 伝えます）",
+        "hint": "「申し訳 ございません。ヘンディは、〜です。」",
+        "check": [
+          ["申し訳", "もうしわけ", "すみません"],
+          ["会議", "かいぎ", "ミーティング", "みーてぃんぐ"]
+        ],
+        "need": 2,
+        "retry": "お客さまには「ヘンディ」と 言います。「さん」は 付けません。"
+      },
+      "closing": "そうですか。"
+    },
+    {
+      "id": "denwa-fukusho8",
+      "partner": "ogawa",
+      "voice": "Leda",
+      "optional": true,
+      "persona": "You are 小川 (Ogawa), the store manager (店長) of the Aoyama branch of Aoba, a Japanese matcha cafe company and a client of ネクストメイク, a small IT company in Osaka. You talked with Hendy and the new employee %nickname% last week in an online meeting about the reservation page of the website. Today you are calling the office of ネクストメイク by phone to talk to Hendy (ヘンディ), and %nickname% picks up. Speak only easy, polite Japanese (JLPT N5), slowly, in short sentences. Never ask questions by yourself. You just said that there is no table for 10 people and asked to make the limit 8 people. When the new employee repeats the number back to confirm it (for example 8人までですね), answer only: 「はい。8人までです。」 If you could not understand, say only: 「すみません、もう 一度 お願いします。」 When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "repeat",
+          "say": "8人までですね。",
+          "check": [
+            ["8人", "８人", "八人", "はちにん"],
+            ["ですね", "ですか", "ですよね"]
+          ],
+          "need": 2,
+          "retry": "聞いた 数を くり返して、「〜ですね。」と 言います。"
+        }
+      ],
+      "write": {
+        "ask": "8人までに して ください。",
+        "hint": "「〜までですね。」",
+        "check": [
+          ["8人", "８人", "八人", "はちにん"],
+          ["ですね", "ですか", "ですよね"]
+        ],
+        "need": 2,
+        "retry": "聞いた 数を くり返して、「〜ですね。」と 言います。"
+      },
+      "closing": "はい。8人までです。"
+    },
+    {
+      "id": "denwa-hoka",
+      "partner": "ogawa",
+      "voice": "Leda",
+      "optional": true,
+      "persona": "You are 小川 (Ogawa), the store manager (店長) of the Aoyama branch of Aoba, a Japanese matcha cafe company and a client of ネクストメイク, a small IT company in Osaka. You talked with Hendy and the new employee %nickname% last week in an online meeting about the reservation page of the website. Today you are calling the office of ネクストメイク by phone to talk to Hendy (ヘンディ), and %nickname% picks up. Speak only easy, polite Japanese (JLPT N5), slowly, in short sentences. Never ask questions by yourself. You already said the limit is 8 people. When the new employee asks what to do for groups of 9 or more, answer only: 「お店に 電話を ください、と 書いて ください。」 When the new employee says there is nothing else, answer only: 「はい、分かりました。」 If you could not understand, say only: 「すみません、もう 一度 お願いします。」 When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "ほかに、何か ありますか。",
+          "hint": "「9人の 時は、どう しますか。」",
+          "moreHints": ["「いいえ、ありません。」"]
+        }
+      ],
+      "write": {
+        "ask": "ほかに、何か ありますか。",
+        "hint": "「9人の 時は、どう しますか。」「いいえ、ありません。」",
+        "check": [],
+        "need": 0
+      },
+      "closing": "はい、分かりました。",
+      "replies": [
+        {
+          "when": [
+            "9人",
+            "９人",
+            "九人",
+            "きゅうにん",
+            "くにん",
+            "多い",
+            "おおい",
+            "大人数",
+            "大勢",
+            "おおぜい",
+            "10人",
+            "１０人",
+            "団体",
+            "8人より",
+            "もっと"
+          ],
+          "text": "お店に 電話を ください、と 書いて ください。",
+          "set": "kyunin"
+        }
+      ]
+    },
+    {
+      "id": "test-nanide",
+      "partner": "hendy",
+      "voice": "Puck",
+      "optional": true,
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. You and the new employee %nickname% are making a test table for the reservation page of the client Aoba (a matcha cafe). You want %nickname% to notice that customers make reservations on their smartphones. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. When the new employee says smartphone, answer only: 「はい。スマホの 画面は、小さいですね。」 If you could not understand, say only: 「すみません、もう 一度 お願いします。」 When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "お客さまは、何を 使って 予約しますか。",
+          "hint": "「〜で 予約します。」",
+          "check": [
+            ["スマホ", "すまほ", "スマートフォン", "すまーとふぉん", "携帯", "けいたい", "phone"]
+          ],
+          "need": 1,
+          "retry": "電車の 中で、みなさんは 何を 見て いますか。"
+        }
+      ],
+      "write": {
+        "ask": "お客さまは、何を 使って 予約しますか。",
+        "hint": "「〜で 予約します。」",
+        "check": [
+          ["スマホ", "すまほ", "スマートフォン", "すまーとふぉん", "携帯", "けいたい", "phone"]
+        ],
+        "need": 1,
+        "retry": "電車の 中で、みなさんは 何を 見て いますか。"
+      },
+      "closing": "はい。スマホの 画面は、小さいですね。"
+    },
+    {
       "id": "nomikai-kotowaru",
       "partner": "hendy",
       "voice": "Puck",

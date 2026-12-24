@@ -979,142 +979,63 @@
     {
       "stage": "stage3",
       "sections": ["s01-chizu", "s01-shirabe", "s02-team", "s03-listen", "s04-question"],
-      "step": "kimeru"
+      "step": "kimeru",
+      "page": "採用ページ"
     },
-    {
-      "stage": "stage3-adv",
-      "step": "kimeru"
-    },
-    {
-      "stage": "aoba-seiri",
-      "step": "kimeru"
-    },
-    {
-      "stage": "aoba-miseru",
-      "step": "kimeru"
-    },
+    { "stage": "stage3-adv", "step": "kimeru", "page": "採用ページ" },
+    { "stage": "aoba-seiri", "step": "kimeru", "page": "採用ページ" },
+    { "stage": "aoba-miseru", "step": "tsukuru", "page": "採用ページ" },
+    { "stage": "keihi", "step": "tsukuru", "page": "採用ページ" },
+    { "stage": "mail", "sections": ["s00-miru"], "step": "test", "page": "採用ページ" },
+    { "stage": "mail", "sections": ["s00-kokai"], "step": "tsukau", "page": "採用ページ" },
     {
       "stage": "mail",
-      "step": "kimeru"
-    },
-    {
-      "stage": "toritsugi",
-      "step": "kimeru"
-    },
-    {
-      "stage": "denwa",
-      "step": "kimeru"
-    },
-    {
-      "stage": "denwa-adv",
-      "step": "kimeru"
-    },
-    {
-      "stage": "keihi",
-      "step": "kimeru"
-    },
-    {
-      "stage": "nara",
-      "step": "kimeru"
-    },
-    {
-      "stage": "kenshin",
-      "step": "kimeru"
-    },
-    {
-      "stage": "sekkei",
-      "sections": ["s01-ticket", "s02-yomu"],
-      "step": "sekkei"
-    },
-    {
-      "stage": "sekkei",
-      "sections": ["s03-awanai"],
+      "sections": ["s01-yotei", "s02-katachi", "s03-kaku", "s04-kimaru"],
       "step": "kimeru",
-      "from": "sekkei"
+      "page": "予約の ページ"
     },
+    { "stage": "aoba-uchiawase", "step": "kimeru", "page": "予約の ページ" },
+    { "stage": "denwa", "step": "kimeru", "page": "予約の ページ" },
+    { "stage": "denwa-adv", "step": "kimeru", "page": "予約の ページ" },
+    { "stage": "sekkei", "step": "sekkei", "page": "予約の ページ" },
+    { "stage": "review", "step": "tsukuru", "page": "予約の ページ" },
+    { "stage": "nara", "step": "tsukuru", "page": "予約の ページ" },
+    { "stage": "kenshin", "step": "tsukuru", "page": "予約の ページ" },
+    { "stage": "test", "step": "test", "page": "予約の ページ" },
     {
-      "stage": "sekkei",
-      "sections": ["s04-naosu"],
-      "step": "sekkei"
+      "stage": "aoba-kokai",
+      "sections": ["s01-saitest", "s02-miseru"],
+      "step": "test",
+      "page": "予約の ページ"
     },
-    {
-      "stage": "review",
-      "step": "tsukuru"
-    },
-    {
-      "stage": "test",
-      "step": "test"
-    },
+    { "stage": "aoba-kokai", "sections": ["s03-kokai"], "step": "tsukau", "page": "予約の ページ" },
     {
       "stage": "shogai",
-      "sections": ["s01-renraku", "s02-saigen", "s03-issue", "s04-fix"],
+      "sections": ["s01-renraku", "s02-saigen", "s02b-genin", "s03-issue", "s04-fix"],
       "step": "tsukuru",
-      "from": "tsukau"
+      "from": "tsukau",
+      "page": "予約の ページ"
     },
     {
       "stage": "shogai",
-      "sections": ["s05-owabi"],
-      "step": "tsukau"
+      "sections": ["s04b-tsugi", "s05-owabi", "s07-video"],
+      "step": "tsukau",
+      "page": "予約の ページ"
     },
-    {
-      "stage": "yukyu",
-      "step": "tsukau"
-    },
-    {
-      "stage": "youken",
-      "step": "tsukau"
-    },
-    {
-      "stage": "mitsumori",
-      "step": "tsukau"
-    },
-    {
-      "stage": "ido-shiru",
-      "step": "tsukau"
-    },
-    {
-      "stage": "ido-kikaku",
-      "step": "tsukau"
-    },
-    {
-      "stage": "ido-compe",
-      "step": "tsukau"
-    },
-    {
-      "stage": "ido-release",
-      "step": "tsukau"
-    },
-    {
-      "stage": "kobe",
-      "step": "tsukau"
-    },
-    {
-      "stage": "kyuryo",
-      "step": "tsukau"
-    },
-    {
-      "stage": "bosai",
-      "step": "tsukau"
-    },
-    {
-      "stage": "taifu",
-      "step": "tsukau"
-    },
-    {
-      "stage": "shucho",
-      "step": "tsukau"
-    },
-    {
-      "stage": "nenmatsu",
-      "step": "tsukau"
-    },
-    {
-      "stage": "matsuri",
-      "step": "tsukau"
-    },
-    {
-      "stage": "bonenkai",
-      "step": "tsukau"
-    }
+    { "stage": "yukyu", "step": "tsukau" },
+    { "stage": "youken", "step": "tsukau" },
+    { "stage": "mitsumori", "step": "tsukau" },
+    { "stage": "ido-shiru", "step": "tsukau" },
+    { "stage": "ido-kikaku", "step": "tsukau" },
+    { "stage": "ido-compe", "step": "tsukau" },
+    { "stage": "ido-release", "step": "tsukau" },
+    { "stage": "kobe", "step": "tsukau" },
+    { "stage": "kyuryo", "step": "tsukau" },
+    { "stage": "bosai", "step": "tsukau" },
+    { "stage": "taifu", "step": "tsukau" },
+    { "stage": "shucho", "step": "tsukau" },
+    { "stage": "nenmatsu", "step": "tsukau" },
+    { "stage": "matsuri", "step": "tsukau" },
+    { "stage": "bonenkai", "step": "tsukau" }
   ]
 }

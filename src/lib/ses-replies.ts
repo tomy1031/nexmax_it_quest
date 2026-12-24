@@ -212,5 +212,10 @@ export function sesReplyCue(
 
 /** 会話の さいごの 文。学生の 質問への 答え（replies）が あれば それ、無ければ closing。 */
 export function talkReply(talk: Talk, said: string): string | undefined {
-  return talk.replies?.find((r) => matchedGroups(said, [r.when]) > 0)?.text ?? talk.closing;
+  return matchedReply(talk, said)?.text ?? talk.closing;
+}
+
+/** 学生の 文の ことばに 合った 返事（無ければ undefined）。set の ある 返事は、画面が 印を 覚える。 */
+export function matchedReply(talk: Talk, said: string) {
+  return talk.replies?.find((r) => matchedGroups(said, [r.when]) > 0);
 }

@@ -39,6 +39,7 @@ export const EMPTY_MAIL: MailTexts = {
   nanori: "",
   owabi: "",
   hokoku: "",
+  korekara: "",
   orei: "",
   yotei: "",
   kouho1: "",
@@ -47,11 +48,28 @@ export const EMPTY_MAIL: MailTexts = {
   musubi: "",
 };
 
+/**
+ * はじめの 欄の 中身。prefill の ある 欄は、保存した 学生の 文を 入れて おく（学生は 直せる）。
+ * 「これから」で はじまって いない ときは、形（frame）の「〜」より 前の 言葉を つける。です・ますには 直さない。
+ */
+export function initialMailTexts(
+  mail: Pick<MailTask, "fields">,
+  saved: (name: string) => string,
+): MailTexts {
+  const texts = { ...EMPTY_MAIL };
+  for (const f of mail.fields) {
+    const text = f.prefill ? saved(f.prefill).trim() : "";
+    if (text) texts[f.id] = /^これから/.test(text) ? text : `${f.frame.split("〜")[0]}${text}`;
+  }
+  return texts;
+}
+
 /** 文の 終わりを 見る 欄（件名と 宛名は 文で ないので 見ない）。 */
 const SENTENCE_FIELDS: readonly MailFieldId[] = [
   "nanori",
   "owabi",
   "hokoku",
+  "korekara",
   "orei",
   "yotei",
   "musubi",
@@ -118,6 +136,7 @@ const UNUSED_ITEMS: Record<MailFieldId, MailStatus> = {
   nanori: "ok",
   owabi: "ok",
   hokoku: "ok",
+  korekara: "ok",
   orei: "ok",
   yotei: "ok",
   kouho1: "ok",

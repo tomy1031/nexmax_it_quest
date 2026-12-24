@@ -1,0 +1,131 @@
+{
+  "id": "aoba-kokai",
+  "title": "Aoba：予約の ページの 公開",
+  "subtitle": "もう 一度 テストして、お客さまに 見せて、公開します。",
+  "day": "07-30",
+  "chapters": [
+    { "no": 1, "title": "もう 一度 テストする" },
+    { "no": 2, "title": "2人に 見せる" },
+    { "no": 3, "title": "公開する" }
+  ],
+  "words": [
+    { "word": "公開", "en": "release (making a page open to everyone)" },
+    { "word": "合格", "en": "pass (a test)" },
+    { "word": "結果", "en": "result" },
+    { "word": "安心", "en": "relief / peace of mind" },
+    { "word": "本番", "en": "production (the live site)" }
+  ],
+  "sections": [
+    {
+      "id": "s01-saitest",
+      "chapter": 1,
+      "title": "もう 一度 テストする",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["test", "kekka", "gokaku"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "7月 30日、金曜日の 朝です。" },
+        {
+          "t": "objective",
+          "text": "ヘンディさんと 話そう",
+          "target": "hendy",
+          "arrow": true,
+          "hints": ["左の 島の、ヘンディさんを クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:hendy" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "hendy", "text": "2つとも、直しました。" },
+        { "t": "say", "who": "hendy", "text": "電話の 欄と、確認ページです。" },
+        { "t": "say", "who": "hendy", "text": "どこを、もう 一度 テストしますか。" },
+        { "t": "unfocus" },
+        {
+          "t": "objective",
+          "text": "自分の 席で テストしよう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["右の 島の、光って いる 席を クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:my-desk" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "my-desk" },
+        { "t": "panel", "id": "incident", "mode": "aoba-reserve:saitest" },
+        { "t": "unfocus" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "me", "text": "全部、合格しました。" },
+        { "t": "say", "who": "hendy", "text": "では、2人に 見せましょう。" },
+        { "t": "unfocus" }
+      ]
+    },
+    {
+      "id": "s02-miseru",
+      "chapter": 2,
+      "title": "2人に 見せる",
+      "scene": "meeting-room",
+      "spawn": "miseru-stand",
+      "words": ["kokai", "anshin", "kakunin"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "focus", "target": "uchiawase" },
+        { "t": "panel", "id": "kokai", "mode": "yoyaku:miseru" },
+        { "t": "say", "who": "me", "text": "ありがとう ございました。" },
+        { "t": "pose", "pose": "bow" },
+        { "t": "unfocus" }
+      ]
+    },
+    {
+      "id": "s03-kokai",
+      "chapter": 3,
+      "title": "公開する",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["kokai", "coupon", "shashin"],
+      "beats": [
+        { "t": "wear", "outfit": "office" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "8月 2日、月曜日の 朝です。" },
+        {
+          "t": "objective",
+          "text": "ヘンディさんと 話そう",
+          "target": "hendy",
+          "arrow": true,
+          "hints": ["左の 島の、ヘンディさんを クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:hendy" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "me", "text": "どうして、金曜日に 出しませんでしたか。" },
+        { "t": "say", "who": "hendy", "text": "土曜日に 困ると、直す 人が いません。" },
+        { "t": "say", "who": "hendy", "text": "今日なら、みんな います。" },
+        { "t": "unfocus" },
+        {
+          "t": "objective",
+          "text": "自分の 席で 公開しよう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["右の 島の、光って いる 席を クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:my-desk" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "my-desk" },
+        { "t": "panel", "id": "kokai", "mode": "yoyaku:kokai" },
+        { "t": "unfocus" },
+        {
+          "t": "memo-add",
+          "id": "kokai-junban",
+          "title": "公開の 前と あと",
+          "text": "直した 所と、ほかの 所を もう 一度 テストする → お客さまに 見せる → まちがいも 言う →「公開しても いいですか。」と 聞く → 人が いる 日に 公開する"
+        },
+        { "t": "word-check" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「予約の ページの 公開」 クリアです！"
+        },
+        { "t": "end" },
+        { "t": "panel", "id": "certificate" }
+      ]
+    }
+  ]
+}

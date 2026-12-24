@@ -422,6 +422,7 @@ const NAMED = new Set([
   "risa",
   "matsui",
   "kimura",
+  "ogawa",
 ]);
 function chatName(from: string): string {
   if (NAMED.has(from)) return t(`speaker.${from}` as UiKey);
@@ -432,6 +433,7 @@ const INITIAL: Record<string, { key: UiKey; bg: string }> = {
   okuda: { key: "renraku.initial.okuda", bg: "#2E4034" },
   risa: { key: "renraku.initial.risa", bg: "#c4577a" },
   kimura: { key: "renraku.initial.kimura", bg: "#3f5a8a" },
+  ogawa: { key: "renraku.initial.ogawa", bg: "#7a4a8a" },
 };
 const PORTRAIT: Record<string, string> = {
   hendy: "hendy.webp",

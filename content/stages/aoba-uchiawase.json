@@ -1,0 +1,85 @@
+{
+  "id": "aoba-uchiawase",
+  "title": "Aoba：予約の ページの 打ち合わせ",
+  "subtitle": "お客さまに 自分で 聞いて、予約の ページを 決めます。",
+  "day": "07-09",
+  "chapters": [
+    { "no": 1, "title": "自分で 聞く" },
+    { "no": 2, "title": "2人の 意見" },
+    { "no": 3, "title": "聞いた ことを 確かめる" }
+  ],
+  "words": [
+    { "word": "打ち合わせ", "en": "meeting (to talk and decide)" },
+    { "word": "予約", "en": "reservation" },
+    { "word": "人数", "en": "number of people" },
+    { "word": "希望", "en": "wish / request" },
+    { "word": "意見", "en": "opinion" }
+  ],
+  "sections": [
+    {
+      "id": "s01-kiku",
+      "chapter": 1,
+      "title": "自分で 聞く",
+      "scene": "meeting-room",
+      "spawn": "miseru-stand",
+      "words": ["uchiawase", "yoyaku", "ninzu", "denwa-bangou"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "focus", "target": "uchiawase" },
+        { "t": "say", "who": "yamamoto", "text": "こんにちは。お願いします。" },
+        { "t": "say", "who": "yamamoto", "text": "青山の 店の、小川店長も います。" },
+        { "t": "say", "who": "ogawa", "text": "小川です。お店で 電話を 受けて います。" },
+        { "t": "say", "who": "me", "text": "はじめまして。%nickname%です。" },
+        { "t": "say", "who": "hendy", "text": "今日は、%nickname%さんが 聞いて ください。" },
+        { "t": "say", "who": "hendy", "text": "聞いた ことが、設計書に なります。" },
+        { "t": "panel", "id": "uchiawase", "mode": "kiku" }
+      ]
+    },
+    {
+      "id": "s02-iken",
+      "chapter": 2,
+      "title": "2人の 意見",
+      "scene": "meeting-room",
+      "spawn": "miseru-stand",
+      "words": ["iken", "kibou", "tochu", "riyu"],
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "focus", "target": "uchiawase" },
+        { "t": "panel", "id": "uchiawase", "mode": "iken" }
+      ]
+    },
+    {
+      "id": "s03-owari",
+      "chapter": 3,
+      "title": "聞いた ことを 確かめる",
+      "scene": "meeting-room",
+      "spawn": "miseru-stand",
+      "beats": [
+        { "t": "wear", "outfit": "suit" },
+        { "t": "focus", "target": "uchiawase" },
+        { "t": "panel", "id": "uchiawase", "mode": "owari" },
+        { "t": "say", "who": "me", "text": "ありがとう ございました。" },
+        { "t": "pose", "pose": "bow" },
+        { "t": "unfocus" },
+        { "t": "say", "who": "hendy", "text": "おつかれさまでした。" },
+        { "t": "say", "who": "hendy", "text": "今日の 話で、チケットを 作りますね。" },
+        { "t": "say", "who": "hendy", "text": "設計書は、来週 書きましょう。" },
+        {
+          "t": "memo-add",
+          "id": "uchiawase-kiku",
+          "title": "お客さまに 聞く 言葉",
+          "text": "「何人までですか。」→ 数が 決まる。「だれが 見ますか。」→ 守る 情報が 分かる。「何を 使って 見ますか。」→ 画面の 幅が 分かる。「どうしてですか。」→ 作る 理由が 分かる。"
+        },
+        { "t": "word-check" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「予約の ページの 打ち合わせ」 クリアです！"
+        },
+        { "t": "end" },
+        { "t": "panel", "id": "certificate" }
+      ]
+    }
+  ]
+}

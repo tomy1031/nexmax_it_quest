@@ -99,11 +99,13 @@ describe("報告・コメント・メール", () => {
     for (const x of ["3時", "三時", "15時"]) expect(at(x), x).toBe(true);
     for (const x of ["13時", "午前3時", "5時"]) expect(at(x), x).toBe(false);
   });
-  it("レビューの 理由: 見えないから・困るから も 理由", () => {
+  it("レビューの 理由: 決めた 理由は「〜から」「〜ので」「〜ため」の 形なら 理由", () => {
     const checks = MY_PULLS[0]!.comments[1]!.checks;
-    expect(judgeReply("空白は 見えないからです。", checks).passed).toBe(true);
-    expect(judgeReply("名前が 空白だけだと 困るからです。", checks).passed).toBe(true);
-    expect(judgeReply("空白が 好きだからです。", checks).passed).toBe(false);
+    expect(judgeReply("長いと、お客さまが 途中で やめるからです。", checks).passed).toBe(true);
+    expect(judgeReply("お客さまが 困るので、任意です。", checks).passed).toBe(true);
+    expect(judgeReply("お客さまの ためです。", checks).passed).toBe(true);
+    // 理由の 形に なって いない 文は 通さない
+    expect(judgeReply("長いと、お客さまが やめます。", checks).passed).toBe(false);
   });
   it("会社の 電話の 終わり: 「ヘンディに 伝えます」だけでも よい", () => {
     const you = DENGON_CALLS[0]!.turns.filter((x) => x.you).at(-1)!.you!;

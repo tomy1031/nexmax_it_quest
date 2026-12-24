@@ -160,6 +160,8 @@ export interface TakiMark {
   at: number;
   /** 上に もどる 前の 段（もどって いない ときは null）。 */
   from: number | null;
+  /** どの 仕事の 段か（採用ページ・予約の ページ。無い ステージも ある）。 */
+  page?: string;
 }
 
 const stepNo = (id: string): number => TAKI.steps.findIndex((s) => s.id === id);
@@ -169,7 +171,9 @@ export function markOf(stageId: string, sectionId: string): TakiMark | null {
   const row = TAKI.stages.find(
     (r) => r.stage === stageId && (!r.sections || r.sections.includes(sectionId)),
   );
-  return row ? { at: stepNo(row.step), from: row.from ? stepNo(row.from) : null } : null;
+  if (!row) return null;
+  const mark: TakiMark = { at: stepNo(row.step), from: row.from ? stepNo(row.from) : null };
+  return row.page ? { ...mark, page: row.page } : mark;
 }
 
 export const stepAt = (i: number): TakiStep => TAKI.steps[i]!;

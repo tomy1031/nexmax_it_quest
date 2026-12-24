@@ -1,3 +1,4 @@
+import { yoyakuVar } from "@/lib/yoyaku-store";
 import type { Beat, Section, StageFile } from "@/content/schema";
 import { logAnswer, logInput } from "@/lib/answers";
 import { hashText } from "@/lib/answers-rules";
@@ -563,7 +564,8 @@ export class StageRunner {
         return;
       case "by-var":
         {
-          const v = usePlay.getState().vars[beat.var];
+          // 打ち合わせで 聞いた こと（kiita-…）は、ステージを こえて 端末に 残る（lib/yoyaku-store.ts）
+          const v = usePlay.getState().vars[beat.var] || yoyakuVar(beat.var);
           await this.runBeats((beat.is === undefined ? v : v === beat.is) ? beat.set : beat.unset);
         }
         return;

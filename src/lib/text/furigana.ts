@@ -292,6 +292,13 @@ function annotateWords(text: string, index: FuriganaIndex): RubySegment[] {
         continue;
       }
     }
+    // 数を 入れる 欄の すぐ あとの「人まで」（数字は 欄の 中に ある）
+    if (i === 0 && text.startsWith("人まで")) {
+      segments.push({ text: "人", reading: "にん" });
+      i = 1;
+      plainStart = 1;
+      continue;
+    }
     // 人数は下1桁だけで決めない。11人・12人は「にん」、1人・2人・4人だけが特別な読み（ひとり・ふたり・よにん）。
     // 数字も <ruby> の親文字に含め、数字と「ひとり」を二重に読ませない。
     if (text[i] === "人" && i > 0 && DIGITS.includes(text[i - 1] ?? "")) {
@@ -361,7 +368,12 @@ function annotateWords(text: string, index: FuriganaIndex): RubySegment[] {
                         text.endsWith("い ", i) ||
                         text.endsWith("い", i) ||
                         // 「会う 日」「来る 日」「行く 日」（動詞の あとの 日は ひ）
-                        /[うるくすつむぶぐ] ?$/.test(text.slice(Math.max(0, i - 2), i))) &&
+                        /[うるくすつむぶぐ] ?$/.test(text.slice(Math.max(0, i - 2), i)) ||
+                        // 欄の 名前の「日」・「名前・日・人数」（曜日の ならび「土・日」は にち）
+                        (/(^|[^月火水木金土][・、]|「|[^月火水木金土]、 ?)$/.test(
+                          text.slice(0, i),
+                        ) &&
+                          !/^[・、〜～]?[月火水木金土]/.test(text.slice(i + 1)))) &&
                       !KANJI.test(text[i + 1] ?? "")
                     ? "ひ"
                     : text[i] === "人" &&

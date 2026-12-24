@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { WATERFALL_MAP } from "@/app/library/games/waterfall/quest-art";
-import { markOf, TAKI } from "@/lib/taki";
+import { markOf, TAKI, type TakiMark } from "@/lib/taki";
 import { useTaki } from "@/lib/taki-store";
 import { t } from "@/lib/t";
 import { playActions, usePlay } from "@/stages/play-store";
@@ -15,7 +15,7 @@ export function TakiMapView({ onClose }: { onClose: () => void }) {
   const stageId = usePlay((s) => s.stageId);
   const sectionId = usePlay((s) => s.sectionId);
   const team = useTaki((s) => s.team);
-  const mark = markOf(stageId, sectionId) ?? { at: 0, from: null };
+  const mark: TakiMark = markOf(stageId, sectionId) ?? { at: 0, from: null };
   const [open, setOpen] = useState(mark.at);
   return (
     <div
@@ -28,6 +28,15 @@ export function TakiMapView({ onClose }: { onClose: () => void }) {
       <h2 id="taki-map-title" className="text-center text-2xl font-extrabold">
         <RubyText text={t("taki.mapTitle")} />
       </h2>
+      {/* どの 仕事の 地図か（2つ目の 仕事で、印は はじめに もどる） */}
+      {mark.page && (
+        <p
+          className="self-center rounded-full bg-[#1f6e94] px-3 pt-2 pb-0.5 text-base leading-tight font-extrabold text-white"
+          data-testid="taki-map-page"
+        >
+          <RubyText text={mark.page} />
+        </p>
+      )}
       <div className="flex gap-3 sm:gap-4">
         <img
           src={WATERFALL_MAP}

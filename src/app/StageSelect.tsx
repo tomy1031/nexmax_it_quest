@@ -68,7 +68,6 @@ import heya from "@content/stages/heya.json";
 import kintai from "@content/stages/kintai.json";
 import horenso from "@content/stages/horenso.json";
 import yukyu from "@content/stages/yukyu.json";
-import toritsugi from "@content/stages/toritsugi.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
 import nippo from "@content/stages/nippo.json";
@@ -78,6 +77,8 @@ import shitsumon from "@content/stages/shitsumon.json";
 import mail from "@content/stages/mail.json";
 import aobaSeiri from "@content/stages/aoba-seiri.json";
 import aobaMiseru from "@content/stages/aoba-miseru.json";
+import aobaUchiawase from "@content/stages/aoba-uchiawase.json";
+import aobaKokai from "@content/stages/aoba-kokai.json";
 import sekkei from "@content/stages/sekkei.json";
 import testStage from "@content/stages/test.json";
 import mitsumoriStage from "@content/stages/mitsumori.json";
@@ -93,6 +94,7 @@ import idoRelease from "@content/stages/ido-release.json";
 import { useAuth } from "@/lib/auth";
 import { isDevTools } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
+import { renamedSection } from "@/lib/section-splits";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { QUIZ_MIN, WEEKLY_COUNT, dateKey, retryFor, weeklyDue } from "@/lib/word-quiz";
@@ -159,6 +161,8 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   mail: "mail",
   seiri: "yen",
   miseru: "chat",
+  uchiawase: "speak",
+  kokai: "laptop",
   sekkei: "laptop",
   test: "memo",
   youken: "mail",
@@ -192,7 +196,6 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   kintai: "clock",
   horenso: "speak",
   yukyu: "wave",
-  toritsugi: "transfer",
   kyuryo: "yen",
   kyoto: "ticket",
   nara: "ticket",
@@ -411,6 +414,14 @@ function StageSelectView() {
   const unlockParam = isAdmin || (isDevTools && new URLSearchParams(search).get("unlock") === "1");
   // 開く 条件・次に 遊ぶ ステージ（docs/design/12_1日目の流れ.md §2。画面に よらない 計算は stage-order.ts）
   const savedStages = useGame((s) => s.stages);
+  // 台本を 作り直して 場面の id が 変わった ステージは、「つづきから」の 場所を 今の id に 直す
+  useEffect(() => {
+    for (const [id, s] of Object.entries(savedStages)) {
+      if (!s?.section) continue;
+      const now = renamedSection(id, s.section);
+      if (now !== s.section) useGame.getState().setSection(id, now);
+    }
+  }, [savedStages]);
   // 先生が 授業で 開いた エリア（「今日は ここまで」と 同じ 設定。画面を 開く たびに 読み直す）
   const openUntil = useAppSettings((s) => s.openUntil);
   useEffect(() => {
@@ -427,7 +438,6 @@ function StageSelectView() {
   const kintaiOpen = isOpen("kintai");
   const horensoOpen = isOpen("horenso");
   const yukyuOpen = isOpen("yukyu");
-  const toritsugiOpen = isOpen("toritsugi");
   const stage3Open = isOpen(3);
   const shogaiOpen = isOpen("shogai");
   const nippoOpen = isOpen("nippo");
@@ -448,6 +458,8 @@ function StageSelectView() {
   const mailOpen = isOpen("mail");
   const seiriOpen = isOpen("seiri");
   const miseruOpen = isOpen("miseru");
+  const uchiawaseOpen = isOpen("uchiawase");
+  const kokaiOpen = isOpen("kokai");
   const sekkeiOpen = isOpen("sekkei");
   const testOpen = isOpen("test");
   const youkenOpen = isOpen("youken");
@@ -1842,25 +1854,6 @@ function StageSelectView() {
                     />
                   )}
 
-                  {/* 2日目の 朝: 電話の 取り次ぎ（docs/design/12_1日目の流れ.md §1-10） */}
-                  {tab === "toritsugi" && (
-                    <StageTicketCard
-                      stageNo="toritsugi"
-                      badgeKey="select.toritsugi"
-                      stageId="toritsugi"
-                      stage={toritsugi}
-                      stops={TORITSUGI_STOPS}
-                      mascot="guide.webp"
-                      headerBg="bg-[linear-gradient(135deg,#d3f1ec_0%,#eef9f6_55%,#fff3e3_100%)]"
-                      badgeBg="bg-[#1f6f66]"
-                      unlocked={toritsugiOpen}
-                      onHover={setHoverStart}
-                      go={(section) =>
-                        navigate(section ? `/stage/toritsugi?from=${section}` : "/stage/toritsugi")
-                      }
-                    />
-                  )}
-
                   {/* 日本の 生活 2（食品サンプルの 店。docs/design/08_ランチと飲み会.md §2-2） */}
                   {tab === "life2" && (
                     <StageTicketCard
@@ -2397,6 +2390,48 @@ function StageSelectView() {
                       go={(section) =>
                         navigate(
                           section ? `/stage/aoba-miseru?from=${section}` : "/stage/aoba-miseru",
+                        )
+                      }
+                    />
+                  )}
+                  {/* 予約の ページの 打ち合わせ（Aoba の 受託） */}
+                  {tab === "uchiawase" && (
+                    <StageTicketCard
+                      stageNo="uchiawase"
+                      badgeKey="select.uchiawase"
+                      stageId="aoba-uchiawase"
+                      stage={aobaUchiawase}
+                      stops={UCHIAWASE_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#d3f1ec_0%,#eef9f6_55%,#fff3e3_100%)]"
+                      badgeBg="bg-[#1f6f66]"
+                      unlocked={uchiawaseOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(
+                          section
+                            ? `/stage/aoba-uchiawase?from=${section}`
+                            : "/stage/aoba-uchiawase",
+                        )
+                      }
+                    />
+                  )}
+                  {/* 予約の ページの 公開（Aoba の 受託） */}
+                  {tab === "kokai" && (
+                    <StageTicketCard
+                      stageNo="kokai"
+                      badgeKey="select.kokai"
+                      stageId="aoba-kokai"
+                      stage={aobaKokai}
+                      stops={KOKAI_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#d8eef6_0%,#eef8fb_55%,#fff3e3_100%)]"
+                      badgeBg="bg-[#2a6c86]"
+                      unlocked={kokaiOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(
+                          section ? `/stage/aoba-kokai?from=${section}` : "/stage/aoba-kokai",
                         )
                       }
                     />
@@ -3156,12 +3191,6 @@ const YUKYU_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "handshake", key: "yukyu.stop3" },
 ];
 
-const TORITSUGI_STOPS: readonly { img: string; key: UiKey }[] = [
-  { img: "bow", key: "toritsugi.stop1" },
-  { img: "phone", key: "toritsugi.stop2" },
-  { img: "memo", key: "toritsugi.stop3" },
-];
-
 const SECURITY_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "laptop", key: "security.stop1" },
   { img: "mail", key: "security.stop2" },
@@ -3362,6 +3391,18 @@ const MISERU_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "laptop", key: "miseru.stop1" },
   { img: "chat", key: "miseru.stop2" },
   { img: "magnifier", key: "miseru.stop3" },
+];
+
+const UCHIAWASE_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "speak", key: "uchiawase.stop1" },
+  { img: "chat", key: "uchiawase.stop2" },
+  { img: "memo", key: "uchiawase.stop3" },
+];
+
+const KOKAI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "magnifier", key: "kokai.stop1" },
+  { img: "speak", key: "kokai.stop2" },
+  { img: "laptop", key: "kokai.stop3" },
 ];
 
 const SEKKEI_STOPS: readonly { img: string; key: UiKey }[] = [

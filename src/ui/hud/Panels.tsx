@@ -60,6 +60,10 @@ import { DayClockAfter } from "@/ui/hud/DayClockPanels";
 import { JikoListenPanel, JikoPrepPanel } from "@/ui/hud/JikoPanels";
 import { IdoPanel } from "@/ui/hud/IdoPanel";
 import { TsutaeruPanel } from "@/ui/hud/TsutaeruPanel";
+import { KokaiPanel } from "@/ui/yoyaku/KokaiPanel";
+import { SekkeishoPanel } from "@/ui/yoyaku/SekkeishoPanel";
+import { UchiawasePanel } from "@/ui/yoyaku/UchiawasePanel";
+import { VideoPanel } from "@/ui/yoyaku/VideoPanel";
 import { MiseruPanel } from "@/ui/hud/MiseruPanel";
 import { SeiriPanel } from "@/ui/hud/SeiriPanel";
 import { SekkeiPanel } from "@/ui/hud/SekkeiPanel";
@@ -149,6 +153,18 @@ export function Panels() {
   // ネオンモールの 仕事の 画面（幕を 出すか どうかは mode で 決まる）
   if (panel.id === "neon")
     return <NeonPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />;
+  // 予約の ページの 打ち合わせ（3D の スクリーンの Zoomの 画面を 見ながら 話す。docs/design/28_予約のページ.md）
+  if (panel.id === "uchiawase")
+    return <UchiawasePanel key={panel.mode} mode={panel.mode ?? "kiku"} onDone={close} />;
+  // ページを 公開する（docs/design/28_予約のページ.md §8）
+  if (panel.id === "kokai")
+    return <KokaiPanel key={panel.mode} mode={panel.mode ?? "saiyo:miru"} onDone={close} />;
+  // お店からの ビデオ
+  if (panel.id === "video")
+    return <VideoPanel key={panel.mode} mode={panel.mode ?? "aoba-mise"} onDone={close} />;
+  // 設計書を 書く・見積もり・AIに わたす（作業の 画面。docs/design/28_予約のページ.md §5）
+  if (panel.id === "sekkeisho")
+    return <SekkeishoPanel key={panel.mode} mode={panel.mode ?? "hyo"} onDone={close} />;
   // ふりかえり（カードを 2つの 箱に 分ける）も、3D の ホワイトボードが 見える ように 下に 出す（docs/design/19_案件の構成.md §14）
   if (panel.id === "furikaeri")
     return <FurikaeriPanel key={panel.mode} id={panel.mode ?? ""} onDone={close} />;
