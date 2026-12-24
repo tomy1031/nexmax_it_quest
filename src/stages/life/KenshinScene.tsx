@@ -190,7 +190,7 @@ export function KenshinScene() {
       <CanvasPanel
         width={1.1}
         height={0.38}
-        position={[-4.2, 2.35, 2.2]}
+        position={[-4.2, 1.9, 2.2]}
         fontText={t("kenshin.uketsuke")}
         doubleSide
         draw={(ctx, w, h) => {
@@ -205,9 +205,9 @@ export function KenshinScene() {
       />
       <WordSpot
         word="uketsuke"
-        position={[-4.2, 2.35, 2.22]}
+        position={[-4.2, 1.9, 2.22]}
         size={[1.0, 0.32]}
-        marker={[-3.5, 2.4, 2.25]}
+        marker={[-3.5, 1.95, 2.25]}
       />
 
       {/* 受付の 人 */}

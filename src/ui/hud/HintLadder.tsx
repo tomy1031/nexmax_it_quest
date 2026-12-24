@@ -102,7 +102,7 @@ export function HintLadder({ ladder, className = "" }: { ladder: Ladder; classNa
       <div className="flex items-center gap-2">
         <button
           type="button"
-          className={`relative inline-flex min-h-10 items-center gap-1.5 rounded-full py-1 pr-3 pl-1.5 text-base font-extrabold text-white shadow-[0_3px_0_#8a520a] transition active:translate-y-[2px] active:shadow-none disabled:cursor-default disabled:shadow-none ${nudge ? "hint-wiggle" : ""}`}
+          className={`relative inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full py-1 pr-3 pl-1.5 text-base font-extrabold whitespace-nowrap text-white shadow-[0_3px_0_#8a520a] transition active:translate-y-[2px] active:shadow-none disabled:cursor-default disabled:shadow-none ${nudge ? "hint-wiggle" : ""}`}
           style={{ background: AMBER, opacity: done ? 0.55 : ready ? 1 : 0.8 }}
           disabled={!ready}
           onClick={press}

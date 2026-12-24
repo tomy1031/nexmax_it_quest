@@ -1,4 +1,5 @@
 import { OfficeDesign } from "@/factory/office-design";
+import { wainscot, WallPicture } from "@/factory/room-finish";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Billboard } from "@react-three/drei";
@@ -710,6 +711,12 @@ export function OfficeHallScene() {
         box(10, 0.1, 13, "#d9cbb4", { pos: [0, -0.05, 0] }),
         box(10, 0.1, 13, "#f7f4ee", { pos: [0, 3.4, 0] }),
         box(0.2, 3.4, 13, "#f1ece3", { pos: [5, 1.7, 0] }),
+        ...wainscot("z", 4.9, -5.9, 6.3, -1, {
+          h: 1.0,
+          face: "#dfb98d",
+          rib: "#cfa273",
+          cap: "#9d6b45",
+        }),
         box(10, 3.4, 0.2, "#f1ece3", { pos: [0, 1.7, -6.1] }),
         // 左の かべ（窓）
         box(0.2, 0.9, 13, "#f1ece3", { pos: [-5, 0.45, 0] }),
@@ -846,6 +853,13 @@ export function OfficeHallScene() {
       <JpMany url="office/coat-rack" at={HALL_RACKS} />
       <Many url="office/planter-divider" at={HALL_PLANTERS} />
       <Many url="home/wall-art" at={HALL_ART} />
+      <WallPicture
+        src="ui/bg-area-aoba.webp"
+        w={1.5}
+        h={0.84}
+        position={[4.86, 1.72, 4.9]}
+        yaw={-HALF}
+      />
       <Prop url="station/wall-clock" position={[4.87, 0.4, -3.6]} rotationY={-HALF} />
       {showClock && arrive && <HallClock time={arrive} />}
 

@@ -258,8 +258,9 @@ function stationGeometry() {
   p.push(box(0.07, 0.44, 0.03, "#4a4550", { pos: [0, 8.9, GATE_Z - 1.2] }));
   p.push(box(0.32, 0.07, 0.03, "#4a4550", { pos: [0.14, 8.72, GATE_Z - 1.2] }));
   // 広場の 旗と 花だん（歩く 所の 外）
-  const flags = ["#e8755f", "#f2c14e", "#4fa3a5", "#7f8fd0"];
-  for (const [i, x] of [-10.4, -7.4, 7.4, 10.4].entries()) {
+  // （旗は 路線の 看板に 重ならない 両はしだけ）
+  const flags = ["#e8755f", "#7f8fd0"];
+  for (const [i, x] of [-10.4, 10.4].entries()) {
     p.push(cyl(0.06, 4.6, "#8b95a5", { pos: [x, 2.3, GATE_Z + 0.5] }));
     p.push(box(0.75, 1.9, 0.04, flags[i]!, { pos: [x + 0.42, 3.45, GATE_Z + 0.5] }));
     p.push(box(0.75, 0.3, 0.05, "#fffaf0", { pos: [x + 0.42, 2.75, GATE_Z + 0.5] }));

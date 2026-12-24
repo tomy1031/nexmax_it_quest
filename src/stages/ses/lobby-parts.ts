@@ -107,18 +107,24 @@ const LOBBY_PANEL = { h: 1.1, face: "#e6c79d", rib: "#d8b083", cap: "#b98450", g
 export function lobbyGeometry(): THREE.BufferGeometry {
   const { minX, maxX, minZ, maxZ } = LOBBY;
   const W = maxX - minX;
-  const D = maxZ - minZ;
   const cx = (minX + maxX) / 2;
-  const cz = (minZ + maxZ) / 2;
   const H = LOBBY_CEIL;
+  // おくへ 長い 面は z=0 で 2つに 分ける。1枚が カメラの 後ろまで 続くと、画面カードの 無い PC で
+  // かどの 線が 手前の 物の 上に 出る（docs/design/28_画面の見た目の底上げ.md §7）
+  const spans: [number, number][] = [
+    [minZ, 0],
+    [0, maxZ],
+  ];
+  const long = (w: number, h: number, color: string, x: number, y: number) =>
+    spans.map(([a, b]) => box(w, h, b - a, color, { pos: [x, y, (a + b) / 2] }));
   const parts: THREE.BufferGeometry[] = [
     // 床（石の 市松）
-    box(W, 0.1, D, FLOOR, { pos: [cx, -0.05, cz] }),
+    ...long(W, 0.1, FLOOR, cx, -0.05),
     // 天井
-    box(W, 0.1, D, "#fcfaf5", { pos: [cx, H + 0.05, cz] }),
+    ...long(W, 0.1, "#fcfaf5", cx, H + 0.05),
     // 左右と 奥の かべ
-    box(0.2, H, D, WALL, { pos: [minX - 0.1, H / 2, cz] }),
-    box(0.2, H, D, WALL, { pos: [maxX + 0.1, H / 2, cz] }),
+    ...long(0.2, H, WALL, minX - 0.1, H / 2),
+    ...long(0.2, H, WALL, maxX + 0.1, H / 2),
     box(W, H, 0.2, "#eef3ef", { pos: [cx, H / 2, minZ - 0.1] }),
     // 入口の かべ（戸の 上と 両がわの 柱。ガラスは 場面で 足す）
     box(W, H - 2.7, 0.25, WALL, { pos: [cx, 2.7 + (H - 2.7) / 2, maxZ + 0.1] }),
@@ -127,16 +133,16 @@ export function lobbyGeometry(): THREE.BufferGeometry {
     box(0.3, 2.7, 0.3, "#d8dde2", { pos: [minX + 0.15, 1.35, maxZ + 0.1] }),
     box(0.3, 2.7, 0.3, "#d8dde2", { pos: [maxX - 0.15, 1.35, maxZ + 0.1] }),
     // かべの 下の ミントの 帯
-    box(0.04, 0.18, D, MINT, { pos: [minX + 0.02, 0.09, cz] }),
-    box(0.04, 0.18, D, MINT, { pos: [maxX - 0.02, 0.09, cz] }),
+    ...long(0.04, 0.18, MINT, minX + 0.02, 0.09),
+    ...long(0.04, 0.18, MINT, maxX - 0.02, 0.09),
   ];
   // かべの 木の 板・天井の 木の 線
   parts.push(
-    ...wainscot("z", minX, minZ, maxZ, 1, LOBBY_PANEL),
-    ...wainscot("z", maxX, minZ, maxZ, -1, LOBBY_PANEL),
-    ...[-7.6, -3.6, 0.4, 4.4, 8.2].map((x) =>
-      box(0.5, 0.07, D, "#e4bf92", { pos: [x, H - 0.035, cz] }),
-    ),
+    ...spans.flatMap(([a, b]) => [
+      ...wainscot("z", minX, a, b, 1, LOBBY_PANEL),
+      ...wainscot("z", maxX, a, b, -1, LOBBY_PANEL),
+    ]),
+    ...[-7.6, -3.6, 0.4, 4.4, 8.2].flatMap((x) => long(0.5, 0.07, "#e4bf92", x, H - 0.035)),
     // エレベーターの かべの 石と 木
     ...[-6.8, -4.6, -2.4, 6.6].map((x) =>
       box(1.5, H - 0.5, 0.05, "#dfb98c", { pos: [x, (H - 0.5) / 2, minZ + 0.03] }),
@@ -220,8 +226,7 @@ export function lobbyLightsGeometry(): THREE.BufferGeometry {
 /** 受付の 看板（こい ティールの 地に 白い 字。ふりがなも 白）。 */
 export function drawUketsukeSign(ctx: CanvasRenderingContext2D, w: number, h: number): void {
   ctx.fillStyle = MINT_DEEP;
-  roundRect(ctx, 0, 0, w, h, h * 0.18);
-  ctx.fill();
+  ctx.fillRect(0, 0, w, h);
   drawRuby(ctx, t("neon.uketsuke"), w / 2, h * 0.8, {
     size: h * 0.5,
     color: "#ffffff",
@@ -240,8 +245,7 @@ export function drawLiftSign(
   kind: "low" | "high",
 ): void {
   ctx.fillStyle = "#2a3550";
-  roundRect(ctx, 0, 0, w, h, h * 0.12);
-  ctx.fill();
+  ctx.fillRect(0, 0, w, h);
   ctx.strokeStyle = MINT;
   ctx.lineWidth = h * 0.04;
   roundRect(ctx, h * 0.05, h * 0.05, w - h * 0.1, h * 0.9, h * 0.1);

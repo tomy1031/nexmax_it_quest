@@ -96,6 +96,11 @@ export function officeGeometry(): THREE.BufferGeometry {
     box(hw.maxX - hw.minX, 0.08, 0.05, "#d9ab78", {
       pos: [(hw.minX + hw.maxX) / 2, H - 0.08, maxZ + 0.23],
     }),
+    ...[hw.minX + 0.03, hw.maxX - 0.03].map((x) =>
+      box(0.05, 0.08, hw.maxZ - maxZ - 0.2, "#d9ab78", {
+        pos: [x, H - 0.08, (hw.maxZ + maxZ + 0.2) / 2],
+      }),
+    ),
     box(W, 0.1, D, "#fcf9f3", { pos: [0, H + 0.05, cz] }),
     // 左右の かべ
     box(0.2, H, D, WALL, { pos: [minX - 0.1, H / 2, cz] }),

@@ -469,7 +469,7 @@ export function NeonLobbyScene() {
 
       {/* ソファ・植木（右の かべと すみ） */}
       <JpProp url="neon/sofa3" position={[7.9, 0, -1.0]} rotationY={-HALF} />
-      <Prop url="home/plant" position={[-2.6, 0, 3.0]} />
+      <Prop url="home/plant" position={[-2.6, 0, 3.0]} rotationY={0.6} />
       <Prop url="home/plant" position={[2.6, 0, 3.0]} />
       <Prop url="cafe/olive-tree" position={[-8.2, 0, -5.5]} />
       <Prop url="cafe/olive-tree" position={[8.2, 0, -5.5]} />

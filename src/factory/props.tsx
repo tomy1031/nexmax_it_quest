@@ -1,6 +1,6 @@
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { FLAT } from "@/factory/kit";
 import { surfaceTexture } from "@/factory/surface-textures";
@@ -218,7 +218,8 @@ export function Many({ url, at, recolor }: { url: string; at: Place[]; recolor?:
   }, [gltf, recolor]);
   const refs = useRef<(THREE.InstancedMesh | null)[]>([]);
   const key = JSON.stringify(at);
-  useEffect(() => {
+  // 最初の 1こまから 正しい 所に 出す（useEffect だと、一瞬 まん中に 重なって 出る）
+  useLayoutEffect(() => {
     const m = new THREE.Matrix4();
     const q = new THREE.Quaternion();
     const e = new THREE.Euler();

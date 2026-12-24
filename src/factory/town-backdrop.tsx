@@ -305,7 +305,8 @@ function hills(radius: number, height: number, color: string, seed: number): THR
     const b1 = p(a1, -2, 0.86);
     const t0 = p(a0, top(a0));
     const t1 = p(a1, top(a1));
-    pts.push(...b0, ...t1, ...b1, ...b0, ...t0, ...t1);
+    // まん中（自分の いる 所）から 見える 向き
+    pts.push(...b0, ...b1, ...t1, ...b0, ...t1, ...t0);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pts), 3));
@@ -365,7 +366,7 @@ export function buildTown(
       const at = dist + (r() - 0.5) * 3;
       if (isOpen(deg, THREE.MathUtils.radToDeg(5 / dist))) continue;
       const roll = r();
-      if (kind === "sato" ? roll < 0.72 : roll < 0.14) {
+      if (kind === "sato" ? roll < (row === 0 ? 0.94 : 0.78) : roll < 0.14) {
         for (let k = 0; k < (kind === "sato" ? 3 : 2); k += 1)
           put(tree(r, season), parts, deg + ((k - 1) * 200) / dist, at + r() * 4 - 1, 0);
         continue;
@@ -468,14 +469,97 @@ export function TownBackdrop(o: TownOpts) {
   );
 }
 
+/** 3階から 見おろす 近所（道・歩道・庭・木・車）。まん中は 自分の 部屋。 */
+function buildYard(night: boolean, rain: boolean, season: SceneSeason): THREE.BufferGeometry {
+  const c = (hex: string) => (night ? shade(hex, 0.62) : rain ? shade(hex, 0.9) : hex);
+  const r = rng(77);
+  const parts: THREE.BufferGeometry[] = [];
+  // 道 2本（部屋の 右と 手前）と 歩道・白い 線
+  const roadC = c("#9aa3b0");
+  const walk = c("#ddd5c6");
+  parts.push(
+    box(6.6, 0.04, 90, walk, { pos: [13, 0, 0] }),
+    box(4.6, 0.06, 90, roadC, { pos: [13, 0.02, 0] }),
+  );
+  parts.push(
+    box(90, 0.04, 6.6, walk, { pos: [0, 0.005, 12] }),
+    box(90, 0.06, 4.6, roadC, { pos: [0, 0.03, 12] }),
+  );
+  for (let i = -14; i <= 14; i += 1) {
+    if (Math.abs(i * 3 - 12) > 3)
+      parts.push(box(0.16, 0.02, 1.5, c("#f7f5ee"), { pos: [13, 0.07, i * 3] }));
+    if (Math.abs(i * 3 - 13) > 3)
+      parts.push(box(1.5, 0.02, 0.16, c("#f7f5ee"), { pos: [i * 3, 0.08, 12] }));
+  }
+  // 横断歩道（しましま）
+  for (let k = 0; k < 6; k += 1)
+    parts.push(box(0.42, 0.02, 2.2, c("#f7f5ee"), { pos: [11.1 + k * 0.76, 0.08, 7.9] }));
+  // 庭と 植えこみと 木
+  const leaf = LEAF[season];
+  for (const [x, z, w, d] of [
+    [4, 5.2, 9, 4.4],
+    [-8, 4.6, 11, 5.4],
+    [-11, -6, 9, 12],
+    [6.4, -7.4, 5.6, 9],
+    [21, 5.6, 7.4, 4.6],
+    [21, 18.6, 7.4, 5],
+    [2, 18.8, 15, 5],
+    [-14, 18.8, 10, 5],
+  ] as const) {
+    parts.push(box(w, 0.1, d, c("#a9cf86"), { pos: [x, 0, z] }));
+    for (let i = 0; i < 4; i += 1) {
+      const tx = x + (r() - 0.5) * (w - 1.6);
+      const tz = z + (r() - 0.5) * (d - 1.4);
+      const s = 0.9 + r() * 0.8;
+      parts.push(cyl(0.12, 1.4, c("#8a6552"), { pos: [tx, 0.7, tz] }, 6));
+      parts.push(
+        paint(new THREE.IcosahedronGeometry(s, 1), c(pick(leaf, r()))).translate(
+          tx,
+          1.4 + s * 0.7,
+          tz,
+        ),
+      );
+    }
+  }
+  // とまって いる 車
+  for (const [x, z, turn, col] of [
+    [14.1, -4, 0, "#e8755f"],
+    [11.9, 2.6, 0, "#f7f5ee"],
+    [-4.5, 13.1, 1, "#5fa8d3"],
+    [5.2, 10.9, 1, "#f2c14e"],
+  ] as const) {
+    const l = turn ? 3.2 : 1.6;
+    const w = turn ? 1.6 : 3.2;
+    parts.push(box(l, 0.7, w, c(col), { pos: [x, 0.55, z] }));
+    parts.push(
+      box(l * (turn ? 0.55 : 0.88), 0.5, w * (turn ? 0.88 : 0.55), c("#cfe6f2"), {
+        pos: [x, 1.1, z],
+      }),
+    );
+  }
+  const g = merge(parts);
+  haze(g, night ? "#4f5f9a" : rain ? "#c3cdd6" : "#dff2fb", 0, 60, 0.6, 0.24);
+  return g;
+}
+
 /**
  * 上から 見る 部屋（自分の 家・部屋さがし）の 外。3階くらいの 高さから、まわりの 屋根が 下に 見える。
  * 部屋より 目立たない ように、かすみを こく する。
  */
 export function HomeOutside({ night = false, rain = false }: { night?: boolean; rain?: boolean }) {
-  const haze = night ? "#4f5f9a" : rain ? "#c3cdd6" : "#dff2fb";
+  const hazeC = night ? "#4f5f9a" : rain ? "#c3cdd6" : "#dff2fb";
+  const season = useSceneSeason();
+  const yard = useMemo(() => buildYard(night, rain, season), [night, rain, season]);
+  useEffect(() => () => yard.dispose(), [yard]);
   return (
     <>
+      <mesh
+        geometry={yard}
+        material={FLAT}
+        position={[0, -14.95, 0]}
+        raycast={() => null}
+        userData={{ noShadow: true }}
+      />
       {night ? (
         <SkyDome top="#27336a" bottom="#5c6cab" />
       ) : rain ? (
@@ -485,9 +569,9 @@ export function HomeOutside({ night = false, rain = false }: { night?: boolean; 
       )}
       <TownBackdrop
         y={-15}
-        near={17}
-        far={66}
-        haze={haze}
+        near={24}
+        far={70}
+        haze={hazeC}
         mist={0.42}
         ground={night ? "#5f6a94" : "#cfd8c0"}
         night={night}

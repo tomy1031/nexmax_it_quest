@@ -143,14 +143,16 @@ rt {
   background-color: #e4f6ff;
   /* 上から: 下の 景色（日本の 町の うすい 影絵）・花びら・空（docs/design/28_画面の見た目の底上げ.md §6） */
   background-image:
-    var(--ui-nihon, none), var(--ui-petals, none),
+    var(--ui-nihon, none), var(--ui-fuji, none), var(--ui-petals, none),
     linear-gradient(180deg, #c9ebff 0%, #e6f6fb 38%, #fff6ea 78%, #eaf6dc 100%);
-  background-repeat: repeat-x, repeat, no-repeat;
+  background-repeat: repeat-x, no-repeat, repeat, no-repeat;
   background-position:
     50% 100%,
+    76% 100%,
     0 0,
     0 0;
   background-size:
+    auto min(40vh, 24rem),
     auto min(40vh, 24rem),
     400px 400px,
     100% 100%;
@@ -159,11 +161,13 @@ rt {
 /* 発表の スライドは、字の じゃまに ならない ように 景色を 低く */
 .bg-slide {
   background-size:
-    auto min(24vh, 13rem),
+    auto min(15vh, 8rem),
+    auto min(15vh, 8rem),
     400px 400px,
     100% 100%;
   background-position:
     50% calc(100% - 4.2rem),
+    76% calc(100% - 4.2rem),
     0 0,
     0 0;
 }
@@ -194,7 +198,9 @@ rt {
   position: absolute;
   inset: auto 0 0 0;
   height: min(26vh, 14rem);
-  background: var(--ui-nihon, none) 50% 100% / auto 100% repeat-x;
+  background:
+    var(--ui-machi, none) 50% 100% / auto 100% repeat-x,
+    var(--ui-fuji, none) 76% 100% / auto 100% no-repeat;
   opacity: 0.55;
   pointer-events: none;
 }

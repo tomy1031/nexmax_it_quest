@@ -179,8 +179,8 @@ export function NaraKoenScene() {
       <TownBackdrop
         kind="sato"
         center={[0, -4]}
-        near={24}
-        far={66}
+        near={27}
+        far={68}
         open={[[228, 258]]}
         ground="#a9cf86"
         seed={5}
