@@ -1275,6 +1275,25 @@ async function main() {
       ["35_01_miseru_tsutaeru", "/stage/aoba-miseru?fast=1", "miseru", "tsutaeru"],
       ["35_02_miseru_miseru", "/stage/aoba-miseru?fast=1&from=s02-miseru", "miseru", "miseru"],
       ["35_03_miseru_kurabe", "/stage/aoba-miseru?fast=1&from=s04-kurabe", "miseru", "kurabe"],
+      // 予約の ページ（docs/design/28_予約のページ.md）
+      ["36_01_saiyo_miru", "/stage/mail?fast=1", "kokai", "saiyo:miru"],
+      ["36_02_saiyo_kokai", "/stage/mail?fast=1", "kokai", "saiyo:kokai"],
+      ["36_03_uchiawase_kiku", "/stage/aoba-uchiawase?fast=1", "uchiawase", "kiku"],
+      ["36_04_uchiawase_iken", "/stage/aoba-uchiawase?fast=1", "uchiawase", "iken"],
+      ["36_05_uchiawase_owari", "/stage/aoba-uchiawase?fast=1", "uchiawase", "owari"],
+      ["36_06_sekkeisho_hyo", "/stage/sekkei?fast=1", "sekkeisho", "hyo"],
+      ["36_07_sekkeisho_mitsumori", "/stage/sekkei?fast=1", "sekkeisho", "mitsumori"],
+      ["36_08_sekkeisho_kakunin", "/stage/sekkei?fast=1", "sekkeisho", "kakunin"],
+      ["36_09_ai", "/stage/review?fast=1", "sekkeisho", "ai"],
+      ["36_10_ai_kiku", "/stage/review?fast=1", "sekkeisho", "ai-kiku"],
+      ["36_11_saitest", "/stage/aoba-kokai?fast=1", "incident", "aoba-reserve:saitest"],
+      ["36_12_miseru", "/stage/aoba-kokai?fast=1&from=s02-miseru", "kokai", "yoyaku:miseru"],
+      ["36_13_yoyaku_kokai", "/stage/aoba-kokai?fast=1", "kokai", "yoyaku:kokai"],
+      ["36_14_genin", "/stage/shogai?fast=1", "incident", "aoba-reserve:genin"],
+      ["36_15_hyo_tasu", "/stage/shogai?fast=1", "incident", "aoba-reserve:hyo-tasu"],
+      ["36_16_video", "/stage/shogai?fast=1", "video", "aoba-mise"],
+      ["36_17_video_naze", "/stage/shogai?fast=1", "video", "naze"],
+      ["36_18_video_tsugi", "/stage/shogai?fast=1", "video", "aoba-tsugi"],
     ]) {
       await page.goto(`${baseUrl}${url}`, { waitUntil: "domcontentloaded" });
       await page.waitForFunction(() => Boolean(window.__quest?.play().scene), null, {
