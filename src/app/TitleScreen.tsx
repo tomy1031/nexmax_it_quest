@@ -44,7 +44,6 @@ export function TitleScreen() {
   const [credits, setCredits] = useState(false);
   const loginFailed = loginState === "error" || (loginState === "idle" && message === "retry");
   const cancelled = loginState === "idle" && message === "cancelled";
-  const showLoginGuide = access === "login" && !opening && !loginFailed && !cancelled;
   const notice = unconfigured
     ? t("title.loginUnconfigured")
     : unavailable
@@ -56,7 +55,7 @@ export function TitleScreen() {
             ? t("title.loginCancelled")
             : loginFailed
               ? t("title.loginRetry")
-              : t("title.loginGuide")
+              : null
         : retryTeacher
           ? t("title.loginTeacherRetry")
           : message === "teacher-denied"
@@ -261,25 +260,22 @@ export function TitleScreen() {
             data-testid={needsLogin ? "title-login-notice" : "title-locked"}
           >
             <RubyText text={notice} />
-            {showLoginGuide && (
-              <span className="block" style={{ fontSize: px(17) }}>
-                <RubyText text={t("title.loginGuest")} />
-              </span>
-            )}
           </p>
         )}
       </div>
 
-      {/* ネクストメイクライブラリ（設定の 前でも 開ける。真ん中の 帯と ボタンの 並びには 入れない） */}
-      <button
-        type="button"
-        className="btn btn-sky absolute top-3 right-3 z-10 px-4 py-2 text-sm"
-        onClick={() => navigate("/library?from=/")}
-        data-testid="title-library"
-      >
-        <span aria-hidden>📚</span>
-        <RubyText text={t("library.entry")} />
-      </button>
+      {/* ネクストメイクライブラリ。ログイン前の 人には、ある ことを 見せない（tomy さん 2026-12-24） */}
+      {!needsLogin && (
+        <button
+          type="button"
+          className="btn btn-sky absolute top-3 right-3 z-10 px-4 py-2 text-sm"
+          onClick={() => navigate("/library?from=/")}
+          data-testid="title-library"
+        >
+          <span aria-hidden>📚</span>
+          <RubyText text={t("library.entry")} />
+        </button>
+      )}
 
       {/* クレジット（音と 3D モデルの 出どころ。目立たない 小さい 文字。tomy さん 2026-12-22） */}
       <button

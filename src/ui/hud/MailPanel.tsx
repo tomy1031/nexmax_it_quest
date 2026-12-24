@@ -707,13 +707,5 @@ function Inbox({
 }
 
 function SourceNote({ source }: { source: "ai" | "rule" }) {
-  return (
-    <span
-      className="text-sm font-bold text-[#57606a]"
-      data-testid="mail-source"
-      data-source={source}
-    >
-      <RubyText text={source === "ai" ? t("wrap.byAi") : t("wrap.byRule")} />
-    </span>
-  );
+  return <span hidden data-testid="mail-source" data-source={source} />;
 }

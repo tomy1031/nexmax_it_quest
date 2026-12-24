@@ -117,7 +117,6 @@ test("AIの練習は画面の確認まで。追加課題は任意で保存され
   page.on("request", (r) => {
     if (["POST", "PUT", "PATCH"].includes(r.method())) writeRequests.push(r.url());
   });
-  await expect(page.getByTestId("irai-ai-local-only")).toContainText("データ");
   await expect(page.getByTestId("irai-ai-practice")).toHaveCount(0);
   await page.getByTestId("irai-ai-short").click();
   await expect(page.getByTestId("irai-fb")).toContainText("メモ");

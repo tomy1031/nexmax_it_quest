@@ -28,6 +28,11 @@ test("a first-time student returns to the original stage and section after the t
   await page.goto(target);
   await expect(page).toHaveURL("/");
   await expect(page.getByTestId("world")).toHaveCount(0);
+  // ログイン前の 人には、先生に 届く こと・ライブラリが ある ことを 見せない（tomy さん 2026-12-24）
+  await expect(page.getByTestId("title-login")).toBeEnabled();
+  await expect(page.getByTestId("title-login-notice")).toHaveCount(0);
+  await expect(page.getByTestId("title-library")).toHaveCount(0);
+  await page.screenshot({ path: "e2e-screens/title-before-login.png" });
   await page.getByTestId("title-login").click();
   await expect(page).toHaveURL("/settings?setup=1");
   await expect(page.getByTestId("settings-first-profile")).toBeVisible();

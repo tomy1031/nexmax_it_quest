@@ -165,7 +165,6 @@ async function kurabe(page: Page, shot: string, reason: string) {
 }
 
 test.describe("Aoba：ページを 見せる", () => {
-  test.describe.configure({ timeout: 600_000 });
   test.use({ actionTimeout: 30_000 });
 
   test("何も 聞けて いない 学生: 聞いて 直す・「うーん」を 見のがしても 続きから・キー 無し", async ({

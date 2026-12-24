@@ -432,11 +432,6 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
                                 )}
                               />
                             </p>
-                            <p className="text-sm font-bold">
-                              <RubyText
-                                text={t(rv.source === "ai" ? "wrap.byAi" : "wrap.byRule")}
-                              />
-                            </p>
                           </div>
                         )}
                         <div className="flex justify-end gap-2">

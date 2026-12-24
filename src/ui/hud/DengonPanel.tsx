@@ -260,13 +260,7 @@ function DengonMemo({ memoId, onDone }: { memoId: string; onDone: () => void }) 
                 >
                   <RubyText text={result.passed ? t("denwa.pass") : t("denwa.fail")} />
                 </span>{" "}
-                <span
-                  className="text-sm font-bold text-[#57606a]"
-                  data-testid="dengon-source"
-                  data-source={result.source}
-                >
-                  <RubyText text={result.source === "ai" ? t("wrap.byAi") : t("wrap.byRule")} />
-                </span>
+                <span hidden data-testid="dengon-source" data-source={result.source} />
               </p>
               {fix && (
                 <p className="font-extrabold" data-testid="dengon-fix">

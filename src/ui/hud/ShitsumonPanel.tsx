@@ -1042,13 +1042,7 @@ function WriteStep({
                   >
                     <RubyText text={result.passed ? t("shitsumon.pass") : t("shitsumon.fail")} />
                   </span>{" "}
-                  <span
-                    className="text-sm font-bold text-[#57606a]"
-                    data-testid="shitsumon-source"
-                    data-source={result.source}
-                  >
-                    <RubyText text={result.source === "ai" ? t("wrap.byAi") : t("wrap.byRule")} />
-                  </span>
+                  <span hidden data-testid="shitsumon-source" data-source={result.source} />
                 </p>
                 {fixText && (
                   <p className="font-extrabold" data-testid="shitsumon-fix">
@@ -1372,13 +1366,7 @@ function FreeAskStep({ task, onDone }: { task: ShitsumonTask; onDone: () => void
                   >
                     <RubyText text={verdict.ok ? t("shitsumon.pass") : t("shitsumon.fail")} />
                   </span>{" "}
-                  <span
-                    className="text-sm font-bold text-[#57606a]"
-                    data-testid="shitsumon-source"
-                    data-source={verdict.source}
-                  >
-                    <RubyText text={verdict.source === "ai" ? t("wrap.byAi") : t("wrap.byRule")} />
-                  </span>
+                  <span hidden data-testid="shitsumon-source" data-source={verdict.source} />
                 </p>
                 {verdict.fix && (
                   <p className="font-extrabold" data-testid="shitsumon-fix">
@@ -1717,13 +1705,7 @@ function SpecAskStep({ task, onDone }: { task: ShitsumonSpecTask; onDone: () => 
                 >
                   <RubyText text={result.passed ? t("shitsumon.pass") : t("shitsumon.fail")} />
                 </span>{" "}
-                <span
-                  className="text-sm font-bold text-[#57606a]"
-                  data-testid="shitsumon-source"
-                  data-source={result.source}
-                >
-                  <RubyText text={result.source === "ai" ? t("wrap.byAi") : t("wrap.byRule")} />
-                </span>
+                <span hidden data-testid="shitsumon-source" data-source={result.source} />
               </p>
               {fixText && (
                 <p className="font-extrabold" data-testid="shitsumon-fix">

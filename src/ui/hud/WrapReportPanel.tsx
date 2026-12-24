@@ -502,9 +502,5 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
 }
 
 function SourceNote({ source }: { source: "ai" | "rule" }) {
-  return (
-    <p className="text-cocoa text-sm font-bold" data-testid="wrap-source" data-source={source}>
-      <RubyText text={source === "ai" ? t("wrap.byAi") : t("wrap.byRule")} />
-    </p>
-  );
+  return <span hidden data-testid="wrap-source" data-source={source} />;
 }

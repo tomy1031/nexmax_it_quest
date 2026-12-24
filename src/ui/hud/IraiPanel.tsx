@@ -877,9 +877,6 @@ function Ai({ onDone }: { onDone: () => void }) {
   return (
     <div className="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div className="flex min-w-0 flex-col gap-3">
-        <p className="text-base leading-loose font-bold" data-testid="irai-ai-local-only">
-          <RubyText text={t("irai.ai.localOnly")} />
-        </p>
         <div className="flex flex-wrap gap-3 [&>button]:basis-44">
           {card("short")}
           {card("memo")}
@@ -970,9 +967,6 @@ function AiTransferPractice() {
           data-testid="irai-ai-practice-text"
         />
       </label>
-      <p className="text-sm leading-loose font-bold">
-        <RubyText text={t("irai.ai.practice.local")} />
-      </p>
       <details className="mt-1 text-base leading-loose font-bold">
         <summary className="cursor-pointer text-[#2f5f8f]">
           <RubyText text={t("irai.ai.practice.readExample")} />
