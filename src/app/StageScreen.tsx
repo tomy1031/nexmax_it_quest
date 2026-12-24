@@ -284,9 +284,6 @@ export default function StageScreen({ stageId }: { stageId: string }) {
         ) : (
           <LoadingCover pending={!frame || frame !== drawn} />
         ))}
-      <p className="pointer-events-none absolute bottom-1 left-2 z-0 rounded-full bg-[#3b2c23]/55 px-2.5 pt-1.5 pb-0.5 text-[10px] leading-snug font-bold text-white">
-        <RubyText text={t("hud.disclaimer")} />
-      </p>
     </main>
   );
 }

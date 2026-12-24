@@ -532,9 +532,6 @@ function AccountSection() {
           <RubyText text={t("settings.logoutError")} />
         </p>
       )}
-      <p className="text-cocoa text-sm font-bold" data-testid="settings-send-notice">
-        <RubyText text={t("settings.sendNotice")} />
-      </p>
     </Section>
   );
 }

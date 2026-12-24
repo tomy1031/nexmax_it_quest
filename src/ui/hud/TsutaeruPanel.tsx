@@ -239,13 +239,7 @@ export function RenrakuVerdict({
         >
           <RubyText text={result.passed ? t("renraku.pass") : t(failKey)} />
         </span>{" "}
-        <span
-          className="text-sm font-bold text-[#57606a]"
-          data-testid={`${testId}-source`}
-          data-source={result.source}
-        >
-          <RubyText text={result.source === "ai" ? t("wrap.byAi") : t("wrap.byRule")} />
-        </span>
+        <span hidden data-testid={`${testId}-source`} data-source={result.source} />
       </p>
       {!result.passed && fixText && (
         <p className="text-lg font-extrabold text-[#b45a0c]" data-testid={`${testId}-fix`}>

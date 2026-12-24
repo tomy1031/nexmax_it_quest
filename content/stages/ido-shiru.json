@@ -108,7 +108,6 @@
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "続きは、チケットで 見ます。" },
         { "t": "panel", "id": "ido", "mode": "ticket" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "チケットは 有料です。" },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "この 値段は、作り物です。" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "地図が 開きました。" },
         { "t": "panel", "id": "ido", "mode": "map" },
         {

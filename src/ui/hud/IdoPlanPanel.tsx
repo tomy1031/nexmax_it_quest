@@ -631,7 +631,7 @@ function TeamNote() {
       data-testid="plan-team-note"
     >
       <p className="text-base font-extrabold text-[#8a4b12]">
-        👩‍🏫 <RubyText text={t("idoKikaku.teacherCheck")} />
+        ✅ <RubyText text={t("idoKikaku.teacherCheck")} />
       </p>
       <Help k="idoKikaku.noAi" />
     </aside>

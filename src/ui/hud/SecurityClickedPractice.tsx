@@ -33,9 +33,6 @@ export function SecurityClickedPractice() {
           <GlossText text={t("sec.clicked.caseUnknown")} />
         </p>
       </div>
-      <p className="text-sm leading-loose font-bold">
-        <RubyText text={t("sec.clicked.local")} />
-      </p>
       <form
         className="grid gap-3"
         onKeyDown={(event) => {

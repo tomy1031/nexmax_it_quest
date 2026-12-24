@@ -890,13 +890,7 @@ function ReportStep({ onDone }: { onDone: () => void }) {
                   >
                     <RubyText text={result.passed ? t("shitsumon.pass") : t("shitsumon.fail")} />
                   </span>{" "}
-                  <span
-                    className="text-sm font-bold text-[#57606a]"
-                    data-testid="sec-report-source"
-                    data-source={result.source}
-                  >
-                    <RubyText text={result.source === "ai" ? t("wrap.byAi") : t("wrap.byRule")} />
-                  </span>
+                  <span hidden data-testid="sec-report-source" data-source={result.source} />
                 </p>
                 {fixText && (
                   <p className="font-extrabold" data-testid="sec-report-fix">
@@ -1592,9 +1586,6 @@ function PromiseStep({ later = false, onDone }: { later?: boolean; onDone: () =>
                     data-ok={String(passed)}
                   >
                     <RubyText text={passed ? t("sec.promise.pass") : t("shitsumon.fail")} />
-                  </span>{" "}
-                  <span className="text-sm font-bold text-[#57606a]">
-                    <RubyText text={res.source === "ai" ? t("wrap.byAi") : t("wrap.byRule")} />
                   </span>
                 </p>
                 {res.fix && (

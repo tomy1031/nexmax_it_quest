@@ -680,9 +680,6 @@ function Shitsumon({ onDone }: { onDone: () => void }) {
                 data-ok={String(result.passed)}
               >
                 <RubyText text={result.passed ? t("shitsumon.pass") : t("shitsumon.fail")} />
-              </span>{" "}
-              <span className="text-sm font-bold text-[#57606a]" data-source={result.source}>
-                <RubyText text={result.source === "ai" ? t("wrap.byAi") : t("wrap.byRule")} />
               </span>
               {fixText && (
                 <span className="block" data-testid="sekkei-ask-fix">

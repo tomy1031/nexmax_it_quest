@@ -254,9 +254,6 @@ function Minutes({ m, onDone }: { m: MeetingFile; onDone: () => void }) {
               <RubyText
                 text={result.passed ? t("minutes.pass") : `${t("minutes.fail")} ${firstFix ?? ""}`}
               />
-              <span className="text-cocoa ml-2 text-sm font-bold">
-                <RubyText text={t(result.source === "ai" ? "minutes.byAi" : "minutes.byRule")} />
-              </span>
             </p>
           )}
           {phase === "judging" && (
