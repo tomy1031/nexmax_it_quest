@@ -16,7 +16,7 @@ export interface MarineV {
 export function MarineLead({ text, done }: { text: string; done?: boolean }) {
   return (
     <p
-      className={`px-4 pt-1.5 text-lg leading-[2] font-extrabold text-white ${done ? "bg-[#1f7a55]" : "bg-[#8f6626]"}`}
+      className={`lead-band px-4 pt-1.5 text-lg leading-[2] font-extrabold ${done ? "is-done" : ""}`}
       role="status"
       data-testid="marine-lead"
     >
@@ -83,7 +83,7 @@ export function MarineModel({ text }: { text: string }) {
 export function MarineAsk({ text }: { text: string }) {
   return (
     <p
-      className="rounded-2xl bg-[#8f6626] px-3 pt-2 pb-1 text-xl leading-[2] font-extrabold text-white"
+      className="ask-box rounded-2xl px-3 pt-2 pb-1 text-xl leading-[2] font-extrabold"
       data-testid="marine-ask"
     >
       <RubyText text={text} />

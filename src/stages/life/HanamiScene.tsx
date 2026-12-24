@@ -255,7 +255,7 @@ export function HanamiScene() {
       <SkyDome />
       <mesh geometry={geo.far} material={FLAT} raycast={() => null} />
       <mesh geometry={geo.lanterns} material={FLAT} raycast={() => null} />
-      <Surface draw={river} extent={[-18, -40, -6, 22]} y={-0.12} />
+      <Surface draw={river} extent={[-18, -40, -6, 22]} y={-0.12} shadow={false} />
       <Surface draw={ground} extent={[-6.4, -18, 11.6, 11]} y={0.012} />
       <WalkSurface size={[18, 26]} center={[2, -3]} />
       <Boat />

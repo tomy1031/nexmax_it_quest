@@ -2,6 +2,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { FLAT } from "@/factory/kit";
+import { ShopStreet } from "@/factory/shop-street";
 import { Prop } from "@/factory/props";
 import { drawRuby } from "@/factory/text-canvas";
 import { ContactShadow } from "@/factory/wood-texture";
@@ -171,6 +172,15 @@ export function HyakkinScene() {
       <ambientLight intensity={0.42} color="#fffafa" />
       <pointLight position={[0, 2.7, 0.6]} intensity={4.5} distance={10} color="#ffffff" />
       <color attach="background" args={["#bfe6fb"]} />
+      <ShopStreet
+        w={ROOM_W}
+        h={WALL_H}
+        front={FRONT_Z}
+        back={-ROOM_D / 2}
+        accent={PINK}
+        wall="#fbeee6"
+        seed={1}
+      />
       <mesh geometry={geo.room} material={FLAT} />
       <mesh geometry={geo.glass} material={glassMat} raycast={() => null} />
       <ContactShadow position={[REGI_X, REGI_Z]} size={[1.1, 2.3]} opacity={0.3} />

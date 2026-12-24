@@ -7,6 +7,8 @@ import { SERVED, ServedFood } from "@/factory/jp-food";
 import { JpMany } from "@/factory/jp-props";
 import { FLAT, glowMaterial } from "@/factory/kit";
 import { Clouds, Prop, SkyDome } from "@/factory/props";
+import { plankFloor, WallPicture } from "@/factory/room-finish";
+import { Surface } from "@/stages/travel-art/surfaces";
 import { foodById, shokudoMenu } from "@/lib/foods";
 import { playSfx } from "@/lib/audio";
 import { pointOf } from "@/lib/neon";
@@ -16,6 +18,7 @@ import { onFx } from "@/stages/events";
 import { MangaBook, mangaShot, useMangaFx } from "@/stages/manga-book";
 import { usePlay } from "@/stages/play-store";
 import { cineShot, useCinematic, type CineKey } from "@/stages/ses/cinematic";
+import { HorizonBackdrop } from "@/factory/surface-textures";
 import { cityGeometry } from "@/stages/ses/neon-parts";
 import { NyukanshoCard, NyukanshoNeck, usePassLost } from "@/stages/ses/nyukansho";
 import { moriLook, okudaLook, speaking } from "@/stages/ses/ses-people";
@@ -41,6 +44,7 @@ import {
   ENTRY,
   KIOSK_Z,
   lampsGeometry,
+  LAMPS,
   LINE_X,
   MORI_SEAT,
   MY_SEAT,
@@ -85,6 +89,28 @@ import { placePlayer } from "@/three/player";
  */
 
 const HALF = Math.PI / 2;
+/** 木の 床（窓ぎわは 日が 当たって 明るい）。 */
+const FLOOR: [number, number, number, number] = [ROOM.minX, ROOM.minZ, ROOM.maxX, ROOM.maxZ];
+const floor = plankFloor(FLOOR, {
+  tones: ["#e3c39a", "#dab688", "#ead0ab", "#d3ac7c"],
+  lamps: LAMPS.map(([x, z]) => [x, z]),
+  marks: (ctx) => {
+    // 窓から 入る 日の 光（窓の わくの かげ）
+    ctx.save();
+    ctx.globalAlpha = 0.42;
+    ctx.fillStyle = "#fff3cf";
+    for (let i = 0; i < 7; i += 1) {
+      const x = ROOM.minX + i * 2;
+      ctx.beginPath();
+      ctx.moveTo(x + 0.08, ROOM.minZ);
+      ctx.lineTo(x + 1.92, ROOM.minZ);
+      ctx.lineTo(x + 1.5, ROOM.minZ + 2.3);
+      ctx.lineTo(x - 0.34, ROOM.minZ + 2.3);
+      ctx.fill();
+    }
+    ctx.restore();
+  },
+});
 const LIFT: V3 = [5.0, 0, ROOM.maxZ - 0.5];
 /** カードが ない！: レジの 下の 床に 落ちた 入館証。 */
 const LOST_CARD: V3 = [5.8, 0.012, REGISTER_Z + 0.2];
@@ -438,6 +464,7 @@ export function NeonShokudoScene() {
       {!low && <Clouds count={8} y={22} />}
 
       {/* 窓の 下の 町（30階と 同じ。かるい 画質でも 出す） */}
+      <HorizonBackdrop y={-2} z={-74} width={180} height={38} />
       <mesh geometry={city} material={FLAT} raycast={() => null} />
       <mesh geometry={room} material={FLAT} raycast={() => null} />
       <mesh geometry={lamps} material={lampMat} raycast={() => null} />
@@ -448,6 +475,21 @@ export function NeonShokudoScene() {
       >
         <planeGeometry args={[ROOM.maxX - ROOM.minX, ROOM_H - 0.42]} />
       </mesh>
+      <Surface extent={FLOOR} y={0.004} draw={floor} />
+      <WallPicture
+        src="ui/bg-area-town3.webp"
+        w={2.6}
+        h={1.3}
+        position={[ROOM.minX + 0.04, 1.85, -1.2]}
+        yaw={HALF}
+      />
+      <WallPicture
+        src="posters/cafe.webp"
+        w={0.86}
+        h={1.12}
+        position={[ROOM.minX + 0.04, 1.85, 1.6]}
+        yaw={HALF}
+      />
       <WalkSurface size={[15, 12]} center={[0, 0.5]} />
 
       {/* 入口の 上の 看板 */}

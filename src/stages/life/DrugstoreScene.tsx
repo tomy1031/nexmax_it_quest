@@ -6,6 +6,7 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { FLAT, glowMaterial } from "@/factory/kit";
 import { Prop } from "@/factory/props";
 import { drawRuby } from "@/factory/text-canvas";
+import { ShopOutside } from "@/factory/town-backdrop";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { onFx } from "@/stages/events";
@@ -31,7 +32,7 @@ import {
   ROOM_W,
   roomGeometry,
 } from "@/stages/life/drugstore-parts";
-import { DOOR_H, DOOR_LEAF_W, doorLeafGeometry, drawStreet } from "@/stages/life/supermarket-parts";
+import { DOOR_H, DOOR_LEAF_W, doorLeafGeometry } from "@/stages/life/supermarket-parts";
 import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
@@ -208,21 +209,12 @@ export function DrugstoreScene() {
       <pointLight position={[-2, 2.7, 0]} intensity={4.5} distance={10} color="#ffffff" />
       <pointLight position={[2.5, 2.7, -1.5]} intensity={4} distance={9} color="#ffffff" />
       <color attach="background" args={["#b8e8ff"]} />
+      <ShopOutside front={FRONT_Z} seed={43} />
       <mesh geometry={room} material={FLAT} />
       <LifeFinish kind="pharmacy" />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />
       <WalkSurface size={[ROOM_W, ROOM_D]} center={[0, 0]} />
 
-      {/* 窓の 外（朝の 町の 通り） */}
-      <CanvasPanel
-        width={ROOM_W}
-        height={2.45}
-        ppm={90}
-        position={[0, 1.22, FRONT_Z - 0.015]}
-        rotation={[0, Math.PI, 0]}
-        emissive
-        draw={(ctx, w, h) => drawStreet(ctx, w, h, false)}
-      />
       <AutoDoor glass={glassMat} />
 
       {/* 店の 名前（おくの かべの 上。みどりの 板に 白い 字） */}

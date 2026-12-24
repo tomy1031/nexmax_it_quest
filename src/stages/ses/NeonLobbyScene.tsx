@@ -5,6 +5,9 @@ import { FLAT, glowMaterial } from "@/factory/kit";
 import { JpProp } from "@/factory/jp-props";
 import { Prop } from "@/factory/props";
 import { GATE_H, READER_Z, SecurityGateRow, type GateLane } from "@/factory/security-gate";
+import { stoneFloor, WallPicture } from "@/factory/room-finish";
+import { SkyDome } from "@/factory/props";
+import { Surface } from "@/stages/travel-art/surfaces";
 import { playSfx } from "@/lib/audio";
 import { useGame, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
@@ -72,6 +75,22 @@ import { placePlayer, player } from "@/three/player";
  */
 
 const HALF = Math.PI / 2;
+/** みがいた 石の 床（天井の 明かりが うつる）。 */
+const FLOOR: [number, number, number, number] = [LOBBY.minX, LOBBY.minZ, LOBBY.maxX, LOBBY.maxZ];
+const floor = stoneFloor(FLOOR, {
+  a: "#f6efe3",
+  b: "#e9dcc9",
+  step: 1,
+  lamps: [-6, -2, 2, 6].flatMap((x) =>
+    [-11, -6.7, -2.4, 1.9].map((z) => [x, z] as [number, number]),
+  ),
+  marks: (ctx) => {
+    ctx.fillStyle = "#4f8f86";
+    ctx.fillRect(-1.1, 2.7, 2.2, 1.0);
+    ctx.fillStyle = "#68a89d";
+    for (let k = 0; k < 11; k += 1) ctx.fillRect(-1.0 + k * 0.19, 2.78, 0.1, 0.84);
+  },
+});
 const SPAWN: V3 = [0, 0, 2.8];
 /** 知らない 人が 入って くる 所・止まる 所（自分の 右うしろ）・受付の 前。 */
 const STRANGER_IN: [number, number] = [0.7, 3.3];
@@ -304,6 +323,22 @@ export function NeonLobbyScene() {
 
       <mesh geometry={room} material={FLAT} raycast={() => null} />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />
+      <Surface extent={FLOOR} y={0.003} draw={floor} />
+      <SkyDome />
+      <WallPicture
+        src="ui/bg-area-ses.webp"
+        w={3}
+        h={1.6}
+        position={[LOBBY.maxX - 0.04, 2.2, -1.6]}
+        yaw={-HALF}
+      />
+      <WallPicture
+        src="ui/bg-area-deliver.webp"
+        w={3}
+        h={1.6}
+        position={[LOBBY.minX + 0.04, 2.2, 0.4]}
+        yaw={HALF}
+      />
       <WalkSurface size={[18, 18]} center={[0, -5]} />
 
       {/* 入口の ガラスの かべと 戸（外の 明るさが 見える） */}
@@ -434,7 +469,7 @@ export function NeonLobbyScene() {
 
       {/* ソファ・植木（右の かべと すみ） */}
       <JpProp url="neon/sofa3" position={[7.9, 0, -1.0]} rotationY={-HALF} />
-      <Prop url="home/plant" position={[-2.6, 0, 3.0]} />
+      <Prop url="home/plant" position={[-2.6, 0, 3.0]} rotationY={0.6} />
       <Prop url="home/plant" position={[2.6, 0, 3.0]} />
       <Prop url="cafe/olive-tree" position={[-8.2, 0, -5.5]} />
       <Prop url="cafe/olive-tree" position={[8.2, 0, -5.5]} />

@@ -276,7 +276,7 @@ export function MatsuriScene() {
       <mesh geometry={geo.far.light} material={GLOW} raycast={() => null} />
       <mesh geometry={geo.lanterns.rope} material={FLAT} raycast={() => null} />
       <mesh geometry={geo.lanterns.glow} material={GLOW} raycast={() => null} />
-      <Surface draw={nightRiver} extent={[-70, -90, 70, RIVER_Z]} y={-0.25} />
+      <Surface draw={nightRiver} extent={[-70, -90, 70, RIVER_Z]} y={-0.25} shadow={false} />
       <Surface draw={plaza} extent={[-11, RIVER_Z, 11, 11]} y={0.012} />
       <WalkSurface size={[16, 28]} center={[0, -3.5]} />
       <Boats />

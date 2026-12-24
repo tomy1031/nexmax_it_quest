@@ -482,9 +482,19 @@ function ChapterBanner() {
   return (
     <div className="absolute inset-0 grid place-items-center bg-[#fffdf8]/16">
       <div
-        className="pop glass-rainbow text-ink rounded-[34px] px-12 py-6 text-center"
+        className="pop glass-rainbow text-ink relative rounded-[34px] px-14 py-7 text-center"
         data-testid="chapter-banner"
       >
+        <img
+          src={`${import.meta.env.BASE_URL}img/ui/cloud-sakura.webp`}
+          alt=""
+          className="pointer-events-none absolute -top-9 -left-12 w-28 -rotate-6"
+        />
+        <img
+          src={`${import.meta.env.BASE_URL}img/ui/cloud-sakura.webp`}
+          alt=""
+          className="pointer-events-none absolute -right-12 -bottom-8 w-24 rotate-6"
+        />
         <p className="text-sm font-extrabold tracking-widest text-[#1f9b6c]">
           {stageId.toUpperCase()}
         </p>

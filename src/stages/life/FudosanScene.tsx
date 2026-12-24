@@ -3,6 +3,7 @@ import * as THREE from "three";
 import type { MadoriPlan, SeikatsuSheet } from "@/content/schema";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { FLAT } from "@/factory/kit";
+import { ShopStreet } from "@/factory/shop-street";
 import { Prop } from "@/factory/props";
 import { drawRuby } from "@/factory/text-canvas";
 import { ContactShadow, WallAoStrip, WoodFloor } from "@/factory/wood-texture";
@@ -119,6 +120,7 @@ export function FudosanScene() {
       <ambientLight intensity={0.42} color="#fffdf6" />
       <pointLight position={[0, 2.7, 0.4]} intensity={4.5} distance={9} color="#fff2dc" />
       <color attach="background" args={["#bfe6fb"]} />
+      <ShopStreet w={ROOM_W} h={WALL_H} front={FRONT_Z} back={-ROOM_D / 2} accent={BLUE} />
       <mesh geometry={room} material={FLAT} />
       <mesh geometry={glass} material={glassMat} raycast={() => null} />
       <WoodFloor variant="maple" size={[ROOM_W, ROOM_D]} position={[0, 0.002, 0]} repeat={[4, 3]} />

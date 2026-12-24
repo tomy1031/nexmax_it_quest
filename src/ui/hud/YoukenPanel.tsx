@@ -52,11 +52,11 @@ export function YoukenPanel({ mode, onDone }: { mode: string; onDone: () => void
   const m = youkenModeOf(mode);
   return (
     <div
-      className="pop text-ink flex max-h-full w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#c9d6e3] bg-white shadow-2xl"
+      className="pop text-ink flex max-h-full w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#e6d4b3] bg-[#fffdf8] shadow-2xl"
       data-testid="youken"
       data-mode={m}
     >
-      <header className="flex flex-wrap items-center gap-3 bg-[#1d3a5f] px-4 py-2 text-white">
+      <header className="work-head flex flex-wrap items-center gap-3 px-4 py-2 text-white">
         <span aria-hidden className="text-2xl">
           {m === "mail" ? "✉️" : m === "rule" ? "📘" : m === "keisan" ? "⏱️" : "📝"}
         </span>
@@ -77,7 +77,7 @@ export function YoukenPanel({ mode, onDone }: { mode: string; onDone: () => void
 function Lead({ text, done }: { text: string; done?: boolean }) {
   return (
     <p
-      className={`px-4 py-1.5 text-lg leading-[2.1] font-extrabold text-white ${done ? "bg-[#1f7a55]" : "bg-[#8f6626]"}`}
+      className={`lead-band px-4 py-1.5 text-lg leading-[2.1] font-extrabold ${done ? "is-done" : ""}`}
       role="status"
       data-testid="youken-lead"
     >
@@ -335,7 +335,7 @@ function Rule({ onDone }: { onDone: () => void }) {
         <Box className="bg-[#fffaf0]">
           {q ? (
             <>
-              <div className="rounded-2xl bg-[#8f6626] px-3 py-2 text-white">
+              <div className="ask-box rounded-2xl px-3 py-2">
                 <p className="text-sm font-extrabold">
                   <RubyText text={t("research.q")} /> {step + 1} / {r.questions.length}
                 </p>

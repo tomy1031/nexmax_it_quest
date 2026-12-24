@@ -96,7 +96,7 @@ export function FurikaeriPanel({ id, onDone }: { id: string; onDone: () => void 
       data-step={step}
     >
       <div className="pop text-ink flex max-h-[min(66vh,600px)] w-full max-w-5xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#d9cbb3] bg-[#f7f1e4] shadow-2xl">
-        <header className="flex items-center gap-3 bg-[#2f5d50] px-4 py-2 text-white">
+        <header className="work-head work-head-green flex items-center gap-3 px-4 py-2 text-white">
           <span aria-hidden className="text-2xl">
             🗂️
           </span>

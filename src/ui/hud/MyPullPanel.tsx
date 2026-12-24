@@ -170,7 +170,7 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
 
       {/* 今 する こと */}
       <p
-        className={`px-4 py-2 text-xl leading-[2.1] font-extrabold text-white ${complete ? "bg-[#1f7a55]" : "bg-[#8f6626]"}`}
+        className={`lead-band px-4 py-2 text-xl leading-[2.1] font-extrabold ${complete ? "is-done" : ""}`}
         role="status"
         data-testid="mypr-lead"
       >
@@ -252,7 +252,7 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
                       {isNow && (
                         <div ref={focusRef} className="mt-2 flex flex-col gap-2">
                           {current && (
-                            <div className="rounded-2xl bg-[#8f6626] px-3 py-2 text-white">
+                            <div className="ask-box rounded-2xl px-3 py-2">
                               <p
                                 className="text-xl leading-[2.1] font-extrabold"
                                 data-testid="mypr-question"

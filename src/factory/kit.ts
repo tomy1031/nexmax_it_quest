@@ -21,11 +21,15 @@ export interface PastelOpts {
   /**
    * 光が当たったあとの色も整える（いちばん暗い所を うすい ラベンダーの灰色に、いちばん明るい所を クリーム色に）。
    * コントラストが やわらかくなり、黒が出なくなる。町・駅の部品（FLAT）だけに使う。
+   * 2026-12-24 から、いっしょに 3つ する（画質「軽い」でも 出る。docs/design/28_画面の見た目の底上げ.md §2）。
+   * - 立っている 面の 足もと（床から 0.55m）を 少し こくする（床に ちゃんと 立って 見える）。
+   * - 横から 見える 面の ふちに、空の 色を うすく のせる（形が はっきりする）。
+   * - 光が 強すぎる 所を つぶさない（白い かべの 段差が 見える）。
    */
   grade?: boolean;
 }
 
-export const PASTEL: PastelOpts = { lift: 0.06, sat: 1.08, tint: "#fffaf0", grade: true };
+export const PASTEL: PastelOpts = { lift: 0.05, sat: 1.17, tint: "#fffaf0", grade: true };
 
 export function pastelize<T extends THREE.Material>(mat: T, o: PastelOpts = PASTEL): T {
   const tint = new THREE.Color(o.tint ?? "#fffaf0");
@@ -44,18 +48,31 @@ export function pastelize<T extends THREE.Material>(mat: T, o: PastelOpts = PAST
           diffuseColor.rgb = pc * pc;
         }`,
       );
-    if (o.grade)
+    if (o.grade) {
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <opaque_fragment>",
         `{
+          vec3 upView = viewMatrix[1].xyz;
+          float flatness = abs(dot(upView, normal));
+          float worldY = cameraPosition.y - dot(upView, vViewPosition);
+          float foot = (1.0 - smoothstep(0.0, 0.55, worldY)) * step(-0.05, worldY);
+          float side = 1.0 - smoothstep(0.35, 0.8, flatness);
           vec3 gc = sqrt(max(outgoingLight, vec3(0.0)));
-          gc = mix(vec3(0.225, 0.214, 0.283), vec3(1.0, 0.990, 0.958), clamp(gc, 0.0, 1.0));
+          gc *= mix(vec3(1.0), vec3(0.83, 0.82, 0.87), foot * side);
+          float rim = 1.0 - min(abs(dot(vViewPosition, normal)) * inversesqrt(dot(vViewPosition, vViewPosition)), 1.0);
+          gc += vec3(0.045, 0.06, 0.075) * (rim * rim * rim * side);
+          vec3 over = max(gc - 0.84, vec3(0.0));
+          gc = min(gc, vec3(0.84)) + over / (1.0 + over * 6.25);
+          gc = mix(vec3(0.158, 0.146, 0.212), vec3(1.0, 0.990, 0.958), clamp(gc, 0.0, 1.0));
           outgoingLight = gc * gc;
         }
         #include <opaque_fragment>`,
       );
+    }
   };
-  mat.customProgramCacheKey = () => `pastel2-${o.lift}-${o.sat}-${o.tint ?? ""}-${o.grade ?? false}`;
+  mat.customProgramCacheKey = () =>
+    `pastel4-${o.lift}-${o.sat}-${o.tint ?? ""}-${o.grade ?? false}`;
+  mat.userData.pastel = Boolean(o.grade);
   mat.needsUpdate = true;
   return mat;
 }

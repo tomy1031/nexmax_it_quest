@@ -1,5 +1,5 @@
 import { useGLTF } from "@react-three/drei";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { pastelize } from "@/factory/kit";
 import type { Place } from "@/factory/props";
@@ -224,7 +224,8 @@ export function JpMany({ url, at }: { url: string; at: JpPlace[] }) {
   const parts = useParts(url);
   const refs = useRef<(THREE.InstancedMesh | null)[]>([]);
   const key = JSON.stringify(at);
-  useEffect(() => {
+  // 最初の 1こまから 正しい 所に 出す（useEffect だと、一瞬 まん中に 重なって 出る）
+  useLayoutEffect(() => {
     const m = new THREE.Matrix4();
     const q = new THREE.Quaternion();
     const e = new THREE.Euler();

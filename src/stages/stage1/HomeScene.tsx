@@ -8,6 +8,7 @@ import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { addWorldBoxUv, texturedFlatMaterial } from "@/factory/surface-textures";
 import { JpProp } from "@/factory/jp-props";
 import { Prop } from "@/factory/props";
+import { HomeOutside } from "@/factory/town-backdrop";
 import { LaptopScreen } from "@/factory/small-parts";
 import { drawWindowTrees } from "@/factory/season-parts";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
@@ -373,7 +374,7 @@ export function HomeScene({
       ) : (
         <Lights preset={rain ? "rain" : "room"} />
       )}
-      <color attach="background" args={[dark || lightsOff ? "#3d4a72" : "#d8f3ff"]} />
+      <HomeOutside night={dark || lightsOff} rain={rain} />
       <mesh geometry={room} material={roomMat} />
       {/* 軽量な木目フローリング（部屋＋ろうか） */}
       <WoodFloor

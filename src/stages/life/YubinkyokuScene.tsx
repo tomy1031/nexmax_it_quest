@@ -5,6 +5,8 @@ import { DocBoard } from "@/factory/doc-board";
 import { FLAT } from "@/factory/kit";
 import { Prop } from "@/factory/props";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
+import { stoneFloor, WallPicture } from "@/factory/room-finish";
+import { Surface } from "@/stages/travel-art/surfaces";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { onFx } from "@/stages/events";
@@ -97,6 +99,34 @@ const SIGNS: { k: UiKey; bg: string }[] = [
   { k: "ems.w2", bg: PO_RED },
   { k: "ems.w3", bg: PO_BLUE },
 ];
+/** 石の 床と、入口から 窓口への 赤い 線。 */
+const FLOOR: [number, number, number, number] = [-PO_W / 2, PO_BACK, PO_W / 2, PO_FRONT];
+const PO_LAMPS: [number, number][] = [
+  [-2.8, 0.7],
+  [0, 0.7],
+  [2.8, 0.7],
+  [-2.8, -1.5],
+  [0, -1.5],
+  [2.8, -1.5],
+];
+const floor = stoneFloor(FLOOR, {
+  a: "#f3ecdf",
+  b: "#e9dfcf",
+  step: 0.6,
+  lamps: PO_LAMPS,
+  marks: (ctx) => {
+    ctx.fillStyle = "#d9695e";
+    ctx.fillRect(-0.46, -1.5, 0.12, 3.6);
+    ctx.fillStyle = "#f4b3a8";
+    ctx.fillRect(-0.43, -1.5, 0.02, 3.6);
+    // 入口の マット
+    ctx.fillStyle = "#7a4a44";
+    ctx.fillRect(2.15, 2.75, 1.7, 0.75);
+    ctx.fillStyle = "#96605a";
+    for (let k = 0; k < 9; k += 1) ctx.fillRect(2.24 + k * 0.175, 2.82, 0.09, 0.61);
+  },
+});
+
 /** 本人限定受取（不在票の ステージ）の 札。 */
 const SIGNS_HONNIN: typeof SIGNS = [
   { k: "ems.w1", bg: "#4d6b57" },
@@ -166,12 +196,26 @@ export function YubinkyokuScene() {
 
   return (
     <>
-      <hemisphereLight args={["#ffffff", "#d8d2c4", 1.8]} />
+      <hemisphereLight args={["#ffffff", "#ecdcc4", 1.9]} />
       <directionalLight position={[2, 8, 4]} intensity={0.9} />
       <ambientLight intensity={0.42} color="#fffaf0" />
       <pointLight position={[-1, 2.6, -0.6]} intensity={5} distance={10} color="#fff6e8" />
       <color attach="background" args={["#f3efe6"]} />
       <mesh geometry={room} material={FLAT} />
+      <Surface extent={FLOOR} y={0.004} draw={floor} />
+      {PO_LAMPS.map(([x, z]) => (
+        <mesh key={`${x}${z}`} position={[x, PO_WALL - 0.02, z]} raycast={() => null}>
+          <boxGeometry args={[1.5, 0.04, 0.42]} />
+          <meshBasicMaterial color="#fffdf4" toneMapped={false} />
+        </mesh>
+      ))}
+      <WallPicture
+        src="ui/bg-area-life.webp"
+        w={1.5}
+        h={0.86}
+        position={[-4.46, 1.86, 1.55]}
+        yaw={Math.PI / 2}
+      />
       <WalkSurface size={[PO_W, PO_FRONT - PO_BACK]} center={[0, (PO_FRONT + PO_BACK) / 2]} />
       {/* 入口の 外（昼の 通り）と ガラスの ドア */}
       <CanvasPanel
