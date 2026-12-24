@@ -20,9 +20,9 @@ import { createJSONStorage, persist } from "zustand/middleware";
 
 /**
  * 服の 種類。aloha（アロハシャツと 短パン）・santa（サンタ）は、変な服の 楽しみ（tomy さん 2026-12-12
- * 「変な服の人がいたほうが面白い」）。変な服の 分けは src/lib/outfit.ts。
+ * 「変な服の人がいたほうが面白い」）。yukata（浴衣）は 夏祭りの 間だけで、着がえの 画面には 出さない。変な服の 分けは src/lib/outfit.ts。
  */
-export type Outfit = "suit" | "casual" | "kigurumi" | "pajama" | "aloha" | "santa";
+export type Outfit = "suit" | "casual" | "kigurumi" | "pajama" | "aloha" | "santa" | "yukata";
 /** 着ぐるみの どうぶつ（tomy さん 2026-11-23「服の中に着ぐるみをつくって」＋パンダ・かえる・しば犬）。 */
 export type Kigurumi = "bear" | "cat" | "rabbit" | "panda" | "frog" | "shiba";
 export type EyebrowStyle =

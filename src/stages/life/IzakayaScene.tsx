@@ -21,9 +21,11 @@ import {
   zabutonGeo,
 } from "@/factory/zashiki";
 import { addWorldBoxUv, surfaceTexture, texturedFlatMaterial } from "@/factory/surface-textures";
+import { playSfx } from "@/lib/audio";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
+import { BONENKAI_SHOTS, BonenkaiTable } from "@/stages/life/BonenkaiTable";
 import { usePlay } from "@/stages/play-store";
 import { Chibi, type FloorSit } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
@@ -164,6 +166,16 @@ const HENDY_SEAT = seat("b2");
 // 床の 高さ ＋ 座卓の 高さ ＝ 初級の テーブルの 高さ（TOP_Y）なので、テーブルの 上の 物は そのまま 使える。
 /** 上級（nomikai-adv）の ときだけ 座敷に する。初級は テーブルの まま。 */
 const ZASHIKI_STAGE = "nomikai-adv";
+/** 忘年会（docs/design/13_週ごとの並び.md §21）。席は 初級と 同じで、部長も はじめから いる。みんな お茶で、鍋を 食べる。 */
+const BONENKAI_STAGE = "bonenkai";
+/** 立って 話す 人（自分の 席の うしろ）の 方へ、いすの 上で 少し 向く。 */
+const toSpeaker = (s: Seat): number => {
+  const to = Math.atan2(AX + 0.75 - s.pos[0], MY_SEAT.pos[2] - s.pos[2]);
+  const turn = Math.atan2(Math.sin(to - s.yaw), Math.cos(to - s.yaw));
+  return s.yaw + THREE.MathUtils.clamp(turn, -0.95, 0.95);
+};
+/** 立つ ときの、いすの うしろへの 下がり（大阪締め）。 */
+const STAND_BACK = 0.62;
 /** 座敷の 床の 高さ（m）。 */
 const ZA_H = 0.34;
 /**
@@ -508,6 +520,7 @@ function tabletPoint(u: number, v: number, out = 0): V3 {
 export function IzakayaScene() {
   // 上級は 座敷（場面の 間は 変わらない）
   const zashiki = useMemo(() => usePlay.getState().stageId === ZASHIKI_STAGE, []);
+  const bonenkai = useMemo(() => usePlay.getState().stageId === BONENKAI_STAGE, []);
   useSceneLayout({
     anchors: {
       // 入口から 少し 入った 所（入口の すぐ 前だと、カメラが 手前の かべに 当たって 真上からに なる）
@@ -524,6 +537,7 @@ export function IzakayaScene() {
     walk: WALK,
     blocks: zashiki ? [ROOM, GETA_RECT, ...BLOCKS] : BLOCKS,
     shots: {
+      ...(bonenkai ? BONENKAI_SHOTS : {}),
       // 上級: 店の 中から 座敷の 個室（しょうじの かべ・引き戸・中の たたみと 座卓）
       zashiki: { pos: [1.9, 2.05, 2.7], look: [-1.2, 0.7, -0.6], fov: 52 },
       // 上級: 自分の 座布団を 横の 前から（正座 → 足を くずす。くつしたの 足・座布団・座卓）
@@ -573,11 +587,14 @@ export function IzakayaScene() {
   const line = usePlay((s) => s.line);
   const done = useMemo(() => DONE_AT[usePlay.getState().sectionId] ?? [], []);
   const [atTable, setAtTable] = useState(() => done.includes("waiter-come"));
-  const [drinks, setDrinks] = useState(() => done.includes("drinks-come"));
+  const [drinks, setDrinks] = useState(() => bonenkai || done.includes("drinks-come"));
   const [cheers, setCheers] = useState(false);
   const [food, setFood] = useState(() => done.includes("food-come"));
   const [lastOne, setLastOne] = useState(() => done.includes("karaage-last"));
-  const [boss, setBoss] = useState(() => done.includes("boss-come"));
+  const [boss, setBoss] = useState(() => bonenkai || done.includes("boss-come"));
+  // 忘年会: みんなが 立つ・手を たたく（大阪締め）
+  const [stand, setStand] = useState(false);
+  const [claps, setClaps] = useState(false);
   // 上級: 部長の グラスが 空・ビールの びん・伝票
   const [bossEmpty, setBossEmpty] = useState(false);
   const [bottle, setBottle] = useState(false);
@@ -606,12 +623,26 @@ export function IzakayaScene() {
   const [hendyEmpty, setHendyEmpty] = useState(false);
   const [tablet, setTablet] = useState<"off" | "menu" | "on" | "done">("off");
   // もう 1人の 同僚（A2）。自分が すわった あとに 来る
-  const [joined, setJoined] = useState(() => done.length > 0);
+  // 忘年会の あいさつ: 立って 話す 自分の 方を みんなが 見る
+  const speech = usePlay((s) => bonenkai && s.focus === "speech");
+  const [joined, setJoined] = useState(() => bonenkai || done.length > 0);
 
   useEffect(() => {
     let timer = 0;
+    let clapTimer = 0;
     const kuzusuTimers: number[] = [];
     const off = onFx((id) => {
+      if (id === "tatsu") setStand(true);
+      if (id === "suwaru") setStand(false);
+      // 手拍子（うつ 数だけ 音を 出す）
+      const te = /^te-(2|3)$/.exec(id);
+      if (te) {
+        setClaps(true);
+        for (const s of te[1] === "3" ? [0, 260, 780] : [0, 520])
+          kuzusuTimers.push(window.setTimeout(() => playSfx("clap"), s));
+        window.clearTimeout(clapTimer);
+        clapTimer = window.setTimeout(() => setClaps(false), 1500);
+      }
       if (id === "waiter-come") setAtTable(true);
       if (id === "drinks-come") setDrinks(true);
       if (id === "food-come") setFood(true);
@@ -679,6 +710,7 @@ export function IzakayaScene() {
     return () => {
       off();
       window.clearTimeout(timer);
+      window.clearTimeout(clapTimer);
       for (const k of kuzusuTimers) window.clearTimeout(k);
     };
   }, [zashiki]);
@@ -923,7 +955,13 @@ export function IzakayaScene() {
         url="shop/chair"
         at={[
           // 座敷（上級）には いすを 置かない（座布団は 店の 形の 中）
-          ...(zashiki ? [] : SEATS.map((s) => ({ p: s.pos, r: s.yaw }))),
+          // 大阪締めで 立つ 間は、むこうがわの いすを かたづける（背もたれが 顔に かさなる）
+          ...(zashiki
+            ? []
+            : SEATS.filter((s) => !(bonenkai && stand && s.id.startsWith("b"))).map((s) => ({
+                p: s.pos,
+                r: s.yaw,
+              }))),
           { p: [-4.05, 0, 2.6], r: Math.PI / 2 },
           { p: [-2.75, 0, 2.6], r: -Math.PI / 2 },
           { p: [3.9, 0, 0.3], r: 0 },
@@ -960,7 +998,7 @@ export function IzakayaScene() {
         at={[
           { p: [2.3, 0.95, -2.2] },
           { p: [3.2, 0.95, -2.2] },
-          { p: [TX, TOP_Y, 0.85] },
+          ...(bonenkai ? [] : [{ p: [TX, TOP_Y, 0.85] as V3 }]),
           { p: [TX, TOP_Y, -2.05] },
           { p: [-3.95, 0.75, -2.0], r: Math.PI / 2 },
           { p: [-3.95, 0.75, -0.3], r: Math.PI / 2 },
@@ -1023,19 +1061,29 @@ export function IzakayaScene() {
             p.show && (
               <group
                 key={p.seat.id}
-                position={[p.seat.pos[0], zashiki ? ZA_SIT_Y : 0, p.seat.pos[2]]}
-                rotation={[0, p.seat.yaw, 0]}
+                position={[
+                  p.seat.pos[0] + (stand ? Math.sign(p.seat.pos[0] - TX) * STAND_BACK : 0),
+                  zashiki ? ZA_SIT_Y : 0,
+                  p.seat.pos[2],
+                ]}
+                rotation={[0, speech ? toSpeaker(p.seat) : p.seat.yaw, 0]}
               >
                 <Chibi
                   config={p.look}
                   motion={
-                    cheers || (p.boss && toastBoss)
-                      ? "sit-raise"
-                      : (p.hendy && line?.who === "hendy") || (p.boss && line?.who === "boss")
-                        ? "talking"
-                        : "sitting"
+                    stand
+                      ? claps
+                        ? "clap"
+                        : p.hendy && line?.who === "hendy"
+                          ? "talking"
+                          : "idle"
+                      : cheers || (p.boss && toastBoss)
+                        ? "sit-raise"
+                        : (p.hendy && line?.who === "hendy") || (p.boss && line?.who === "boss")
+                          ? "talking"
+                          : "sitting"
                   }
-                  seated
+                  seated={!stand}
                   floor={floorOf(i + 1)}
                   socks={zashiki}
                   phase={i * 0.31}
@@ -1088,7 +1136,7 @@ export function IzakayaScene() {
           return (
             <Glass
               key={s.id}
-              geo={mine ? tea : empty ? emptyGlass : beer}
+              geo={mine || bonenkai ? tea : empty ? emptyGlass : beer}
               from={s.glass}
               to={toastTo ?? s.cheers}
               up={cheers || toastTo !== null}
@@ -1171,6 +1219,8 @@ export function IzakayaScene() {
         </>
       )}
 
+      {bonenkai && <BonenkaiTable />}
+
       {/* 上級: ビールの びん（fx: bottle）と 伝票（fx: receipt） */}
       {bottle && (
         <mesh geometry={beerBottle} material={FLAT} position={BOTTLE_POS} raycast={() => null} />
@@ -1235,12 +1285,14 @@ export function IzakayaScene() {
         </>
       )}
       {/* 日本の なぜ？（自分の 席の おしぼり） */}
-      <WhySpot
-        why="oshibori"
-        position={[TX + MY_SIDE * 0.4, TOP_Y + 0.04, MY_SEAT.pos[2] - MY_SIDE * 0.28]}
-        size={[0.14, 0.1, 0.2]}
-        markerUp={0.16}
-      />
+      {!bonenkai && (
+        <WhySpot
+          why="oshibori"
+          position={[TX + MY_SIDE * 0.4, TOP_Y + 0.04, MY_SEAT.pos[2] - MY_SIDE * 0.28]}
+          size={[0.14, 0.1, 0.2]}
+          markerUp={0.16}
+        />
+      )}
 
       {/* 店員 */}
       <Interactable

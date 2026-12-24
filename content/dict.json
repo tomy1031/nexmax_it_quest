@@ -1444,18 +1444,6 @@
       "exampleEn": "I drink juice in the morning."
     },
     {
-      "id": "tataku",
-      "word": "たたく",
-      "forms": ["たたき", "たたこ", "たたいて", "たたきます", "たたいた"],
-      "icon": "👏",
-      "easy": "手や 物で、強く 打つ こと。",
-      "en": "to hit; to clap",
-      "kind": "life",
-      "jlpt": "N4",
-      "example": "ドアを 2回 たたきます。",
-      "exampleEn": "I knock on the door twice."
-    },
-    {
       "id": "hitori",
       "word": "ひとり",
       "icon": "🧍",
@@ -2886,17 +2874,6 @@
       "exampleEn": "I play with friends on days off."
     },
     {
-      "id": "wa",
-      "word": "輪",
-      "icon": "⭕",
-      "easy": "まるい 形。",
-      "en": "ring; circle",
-      "kind": "life",
-      "jlpt": "N4",
-      "example": "光って いる 輪を クリックします。",
-      "exampleEn": "I click the glowing ring."
-    },
-    {
       "id": "kaku",
       "word": "書く",
       "forms": ["書き", "書い", "書か", "書こ", "書きます", "書いて", "書いた"],
@@ -3537,17 +3514,6 @@
       "jlpt": "N4",
       "example": "会議で だまって いました。",
       "exampleEn": "I was silent in the meeting."
-    },
-    {
-      "id": "oto",
-      "word": "音",
-      "icon": "🔊",
-      "easy": "聞こえる もの。人や 物から 出る。",
-      "en": "sound",
-      "kind": "life",
-      "jlpt": "N5",
-      "example": "大きい 音が 聞こえます。",
-      "exampleEn": "I hear a loud sound."
     },
     {
       "id": "tsugini",
@@ -4310,17 +4276,6 @@
       "exampleEn": "I install new software."
     },
     {
-      "id": "toriniku",
-      "word": "とり肉",
-      "icon": "🍗",
-      "easy": "とりの 肉。",
-      "en": "chicken (meat)",
-      "kind": "life",
-      "jlpt": "N5",
-      "example": "夜ごはんは とり肉です。",
-      "exampleEn": "Dinner is chicken."
-    },
-    {
       "id": "nooto",
       "word": "ノート",
       "icon": "📓",
@@ -4375,18 +4330,6 @@
       "jlpt": "N5",
       "example": "荷物が 重いです。",
       "exampleEn": "The baggage is heavy."
-    },
-    {
-      "id": "amai",
-      "word": "甘い",
-      "icon": "🍰",
-      "easy": "さとうのような 味。",
-      "en": "sweet",
-      "kind": "life",
-      "jlpt": "N5",
-      "example": "この ケーキは 甘いです。",
-      "exampleEn": "This cake is sweet.",
-      "forms": ["あまい", "あまく", "あまかった"]
     },
     {
       "id": "keiro",
@@ -5599,18 +5542,6 @@
       "exampleEn": "I check the train line."
     },
     {
-      "id": "yagura",
-      "word": "櫓",
-      "forms": ["やぐら"],
-      "icon": "🏯",
-      "easy": "お城の 高い ところに ある 建物。",
-      "en": "turret; watchtower",
-      "kind": "life",
-      "jlpt": "N1",
-      "example": "お城には やぐらが あります。",
-      "exampleEn": "The castle has turrets."
-    },
-    {
       "id": "ushiro",
       "word": "後ろ",
       "icon": "🔙",
@@ -6305,17 +6236,6 @@
       "jlpt": "N4",
       "example": "この 資料は 今日 もらえますか。",
       "exampleEn": "Can I get these materials today?"
-    },
-    {
-      "id": "retsu",
-      "word": "列",
-      "icon": "📶",
-      "easy": "表や 絵で、上から 下に つづく 1本の ならび。",
-      "en": "column; line; queue",
-      "kind": "life",
-      "jlpt": "N4",
-      "example": "表の 左の 列を 見ます。",
-      "exampleEn": "I look at the left column of the table."
     },
     {
       "id": "oriru-2",
@@ -7326,18 +7246,6 @@
       "exampleEn": "I get medicine from the doctor."
     },
     {
-      "id": "tooi",
-      "word": "遠い",
-      "forms": ["遠く", "遠かった", "遠くて"],
-      "icon": "↗️",
-      "easy": "ここから はなれて いる こと。",
-      "en": "far",
-      "kind": "life",
-      "jlpt": "N5",
-      "example": "駅は 家から 遠いです。",
-      "exampleEn": "The station is far from my house."
-    },
-    {
       "id": "sugiru",
       "word": "過ぎる",
       "forms": ["過ぎ", "過ぎて", "過ぎます", "過ぎた"],
@@ -7963,30 +7871,6 @@
       "exampleEn": "I read the manga panels in order."
     },
     {
-      "id": "komu",
-      "word": "混む",
-      "forms": ["こんで", "こみます", "こんだ", "混み", "混んで"],
-      "icon": "🚇",
-      "easy": "人が たくさん いて、場所が いっぱいに なる こと。",
-      "en": "to be crowded",
-      "kind": "life",
-      "jlpt": "N4",
-      "example": "朝の 電車は とても こみます。",
-      "exampleEn": "The morning train is very crowded."
-    },
-    {
-      "id": "sasou",
-      "word": "さそう",
-      "forms": ["さそい", "さそわ", "さそって", "さそいます"],
-      "icon": "💌",
-      "easy": "いっしょに 行こうと 声を かける こと。",
-      "en": "to invite",
-      "kind": "life",
-      "jlpt": "N4",
-      "example": "友だちを ごはんに さそいます。",
-      "exampleEn": "I invite a friend to a meal."
-    },
-    {
       "id": "jama",
       "word": "じゃま",
       "icon": "🚧",
@@ -8075,18 +7959,6 @@
       "jlpt": "N3",
       "example": "とろとろの たまごを 食べます。",
       "exampleEn": "I eat soft, runny egg."
-    },
-    {
-      "id": "nureru",
-      "word": "ぬれる",
-      "forms": ["ぬれて", "ぬれます", "ぬれた"],
-      "icon": "💧",
-      "easy": "水が かかって しめる こと。",
-      "en": "to get wet",
-      "kind": "life",
-      "jlpt": "N4",
-      "example": "雨で かばんが ぬれて います。",
-      "exampleEn": "My bag is wet from the rain."
     },
     {
       "id": "hasamu",
@@ -9723,18 +9595,6 @@
       "exampleEn": "I serve tea to the customer."
     },
     {
-      "id": "takoyaki-2",
-      "word": "たこ焼き",
-      "icon": "🐙",
-      "easy": "小さく 丸い 形で、たこが 入った 大阪の 食べ物。",
-      "en": "takoyaki (octopus balls)",
-      "kind": "life",
-      "jlpt": "N4",
-      "example": "大阪で たこ焼きを 食べました。",
-      "exampleEn": "I ate takoyaki in Osaka.",
-      "forms": ["たこやき", "たこやきを"]
-    },
-    {
       "id": "pea",
       "word": "ペア",
       "icon": "👫",
@@ -10041,17 +9901,6 @@
       "jlpt": "N4",
       "example": "お客さんが 少し 減りました。",
       "exampleEn": "The number of customers decreased a little."
-    },
-    {
-      "id": "hikari",
-      "word": "光",
-      "icon": "💡",
-      "easy": "明るい もの。電気や 火から 出る。",
-      "en": "light",
-      "kind": "life",
-      "jlpt": "N4",
-      "example": "窓から 光が 入ります。",
-      "exampleEn": "Light comes in through the window."
     },
     {
       "id": "kon",
@@ -10507,27 +10356,6 @@
       "jlpt": "N4",
       "example": "日本に 来て 半年です。",
       "exampleEn": "It has been half a year since I came to Japan."
-    },
-    {
-      "id": "narabu",
-      "word": "並ぶ",
-      "forms": [
-        "並び",
-        "並んで",
-        "並んだ",
-        "並びます",
-        "ならぶ",
-        "ならび",
-        "ならん",
-        "ならびましょう"
-      ],
-      "icon": "🧍",
-      "easy": "順番に 1つずつ 前に 立つ。",
-      "en": "to line up",
-      "kind": "life",
-      "jlpt": "N4",
-      "example": "駅で 並んで 待ちます。",
-      "exampleEn": "I wait in line at the station."
     },
     {
       "id": "ki-tree",
@@ -11155,17 +10983,6 @@
       "jlpt": "N5",
       "example": "この 本は 1万円です。",
       "exampleEn": "This book is 10,000 yen."
-    },
-    {
-      "id": "yasai",
-      "word": "野菜",
-      "icon": "🥬",
-      "easy": "サラダなどに 入る 食べ物。",
-      "en": "vegetables",
-      "kind": "life",
-      "jlpt": "N5",
-      "example": "毎日 野菜を 食べます。",
-      "exampleEn": "I eat vegetables every day."
     },
     {
       "id": "nagasu",

@@ -157,7 +157,7 @@ test("地球儀の 図書館の 建物の 札 → ライブラリ", async ({ pag
   await page.goto("/stages");
   const pin = page.getByTestId("planet-library");
   await expect(pin).toBeVisible({ timeout: 90_000 });
-  await expect(page.locator('[data-testid^="area-tab-"]')).toHaveCount(13);
+  await expect(page.locator('[data-testid^="area-tab-"]')).toHaveCount(14);
   await page.screenshot({ path: `${SHOTS}/library-globe.png` });
   // 星は ゆれて いるので、場所を ねらわずに 押す
   await pin.dispatchEvent("click");

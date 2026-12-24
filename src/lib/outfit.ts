@@ -1,5 +1,6 @@
-import type { WearKind } from "../content/wear-kinds";
+import type { WearKind, YukataColor } from "../content/wear-kinds";
 import type { AvatarConfig, CasualStyle, Outfit } from "@/lib/store";
+import { YUKATA_COLORS } from "../three/yukata-colors";
 
 /**
  * 服の 分け（docs/design/12_1日目の流れ.md §1-1-1・§1-1-2）。
@@ -32,7 +33,7 @@ type Branches<T> = { suit: T[]; other: T[] } & Partial<
 /** 服に 合う 台本を 選ぶ（スーツ → 服の 名前 → 変な服なら funny → other）。 */
 export function outfitBranch<T>(beat: Branches<T>, outfit: Outfit): T[] {
   if (outfit === "suit") return beat.suit;
-  const own = beat[outfit];
+  const own = outfit === "yukata" ? undefined : beat[outfit];
   if (own) return own;
   if (isFunnyOutfit(outfit) && beat.funny) return beat.funny;
   return beat.other;
@@ -51,6 +52,22 @@ export interface Wear {
   outfit: WearKind;
   /** casual の ときの 服の 形（SES の 現場の ジャケット など）。 */
   style?: CasualStyle;
+  /** yukata の ときの 色。 */
+  color?: YukataColor;
+}
+
+/** 浴衣を 着た 見た目（髪・顔は そのまま。上着の 小物と かばんは 外す）。 */
+export function yukataLook(saved: AvatarConfig, color: YukataColor = "kon"): AvatarConfig {
+  return {
+    ...saved,
+    ...YUKATA_COLORS[color],
+    outfit: "yukata",
+    neckwear: "none",
+    bagStyle: "none",
+    bag: false,
+    shoeType: "sandal",
+    shoes: "#6b4630",
+  };
 }
 
 /** ふだんの 服（色と 形は 学生が 選んだ もの）。会社では サンダルを はかない（content/dress-code.json）。 */
@@ -71,6 +88,7 @@ export function wornLook(saved: AvatarConfig, wear: Wear | null): AvatarConfig {
     if (choseSuit || ["kigurumi", "aloha", "santa"].includes(saved.outfit)) return saved;
     return everyday(saved, false);
   }
+  if (wear.outfit === "yukata") return yukataLook(saved, wear.color);
   if (wear.outfit === saved.outfit && !wear.style) return saved;
   return {
     ...saved,

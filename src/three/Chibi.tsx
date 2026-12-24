@@ -13,6 +13,7 @@ import {
   footShadowSize,
 } from "@/three/foot-shadow";
 import { isDevTools } from "@/lib/env";
+import { YukataSleeve } from "@/three/yukata";
 import { avatarHeadGeometry, wornFaceShape } from "@/three/avatar-head";
 
 export type ChibiMotion =
@@ -144,6 +145,7 @@ export function Chibi({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const parts = useMemo(() => pickParts(gltf.scene, config), [gltf, key]);
   const J = parts.joints;
+  const yukata = config.outfit === "yukata";
   const shape = wornFaceShape(config);
   const headGeo = avatarHeadGeometry(shape);
   // くつしたの 足・正座の すね（座敷で だけ 見せる。形は 今の 足と サンダルの 足の 部品を 使い回す）
@@ -235,8 +237,10 @@ export function Chibi({
         stride.current = (stride.current + Math.min(dt, 0.1) * f) % (Math.PI * 2);
         const sw = Math.sin(stride.current);
         const amp = m === "run" ? 0.9 : 0.6;
-        lLx = sw * amp;
-        lRx = -sw * amp;
+        // 浴衣は 下の 布が せまいので、足は 小さく 出す
+        const step = yukata ? 0.24 : amp;
+        lLx = sw * step;
+        lRx = -sw * step;
         aLx = -sw * amp * 1.1;
         aRx = sw * amp * 1.1;
         const lift = Math.cos(stride.current);
@@ -541,10 +545,12 @@ export function Chibi({
             </group>
             <group ref={armL} position={shoulderL} scale={[build.wide, build.arm, build.wide]}>
               {meshes(parts.armL)}
+              {yukata && <YukataSleeve config={config} sx={1} />}
               {holding === "notebook" && <Notebook />}
             </group>
             <group ref={armR} position={shoulderR} scale={[build.wide, build.arm, build.wide]}>
               {meshes(parts.armR)}
+              {yukata && <YukataSleeve config={config} sx={-1} />}
               {holding && <Held kind={holding} calling={motion === "calling"} />}
             </group>
           </group>

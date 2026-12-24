@@ -79,6 +79,9 @@ describe("台本の日付と遊ぶ順番", () => {
     for (const id of ["horenso", "nomikai", "kaerimichi", "nomikai-adv"])
       expect(week(id), id).toBe(fri);
     for (const id of ["gomi", "yubin"]) expect(week(id), id).toBe(tue);
+    // 夏祭りは 木曜日に さそわれて 土曜日に 行く。忘年会は 次の 週の 金曜日（12月24日）
+    expect(week("matsuri", 2)).toBe(sat);
+    expect(week("bonenkai", 8)).toBe(fri);
     expect(week("byoin")).toBe(wed);
     expect(week("test", 2)).toBe(wed);
     expect(week("bosai", 2)).toBe(sun);
@@ -87,7 +90,7 @@ describe("台本の日付と遊ぶ順番", () => {
 
   it("会社や役所へ行くステージは、休みの日にしない", () => {
     const off = new Set(
-      "kyoto nara kobe supermarket ems taifu heya hanami hyakkin hanko".split(" "),
+      "kyoto nara kobe supermarket ems taifu heya hanami hyakkin hanko hatsumode".split(" "),
     );
     for (const [id, s] of stages) {
       if (off.has(id)) continue;

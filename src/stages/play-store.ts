@@ -55,7 +55,7 @@ export interface PlayState {
    * 目当て（objective）の ladder の 光は ここに 入れず、hintTargetOf() が hintLevel から 出す。
    */
   hintTarget: string | null;
-  choice: { prompt: string; options: string[] } | null;
+  choice: { prompt: string; options: string[]; noWords?: boolean } | null;
   tip: string | null;
   panel: { id: PanelId; mode?: string } | null;
   verdict: { ok: boolean; text: string } | null;

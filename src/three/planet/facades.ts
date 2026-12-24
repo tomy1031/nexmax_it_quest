@@ -503,6 +503,7 @@ export const districtLookOf: Record<AreaTheme, DistrictLook> = {
   town2: "week3",
   town3: "weekend2",
   town4: "week2",
+  town5: "weekend2",
 };
 /** 形ごとの [大きさ, 札の 高さ]。 */
 const lookSize: Record<DistrictLook, [number, number]> = {
@@ -534,6 +535,7 @@ const districtYaw: Record<AreaTheme, number> = {
   town2: -20,
   town3: 16,
   town4: 14,
+  town5: 12,
 };
 export const districtLayout = Object.fromEntries(
   (Object.keys(districtYaw) as AreaTheme[]).map((id) => {

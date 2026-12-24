@@ -45,9 +45,11 @@ export function startLine(
 /**
  * 書いた 文を 言葉に 分ける。空白・読点・句点で 区切った ものを 1つずつ 入れる
  * （文を まるごと 書いても、言葉ごとに 書いても 当たる。1か所 まちがえても、ほかの 所は 開く）。
+ * 「4,000円」の けたの 点では 切らない（「4000円」と 書いても 同じ）。
  */
 export function splitHeard(raw: string): string[] {
   return raw
+    .replace(/(\d)[,，](?=\d{3})/gu, "$1")
     .split(/[\s\u3000、。，．,.!?！？「」]+/u)
     .map((s) => s.trim())
     .filter(Boolean);

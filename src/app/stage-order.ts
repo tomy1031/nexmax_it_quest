@@ -53,6 +53,9 @@ export type StageTab =
   | "kyoto"
   | "nara"
   | "hanami"
+  | "matsuri"
+  | "bonenkai"
+  | "hatsumode"
   | "kobe"
   | "skillsheet"
   | "ido-shiru"
@@ -110,6 +113,8 @@ export const AREA_DEFS: readonly AreaLine[] = [
   { id: "town2",   road: "life", subKey: "select.areaTown2Sub",   iconImg: "img/ui/district-week3.webp", tint: "bg-[#eef7ff]/92 border-[#b8dcfa]", accent: "#2d87d0" },
   { id: "town3",   road: "life", subKey: "select.areaTown3Sub",   iconImg: "img/ui/district-weekend2.webp", tint: "bg-[#f3f0ff]/92 border-[#cfc5f2]", accent: "#7a5bd0" },
   { id: "town4",   road: "life", subKey: "select.areaTown4Sub",   iconImg: "img/ui/district-week2.webp", tint: "bg-[#fff3e8]/92 border-[#eec9a4]", accent: "#b5622a" },
+  // 季節の 行事（夏祭り・忘年会・初詣。docs/design/13_週ごとの並び.md §20）
+  { id: "town5",   road: "life", subKey: "select.areaTown5Sub",   iconImg: "img/ui/district-weekend2.webp", tint: "bg-[#fff0f3]/92 border-[#f2bccb]", accent: "#c23f66" },
 ];
 
 /** 札の「エリアN」（content/ui.json）。エリアが 増えたら ここと ui.json に 足す。 */
@@ -127,6 +132,7 @@ const BADGE_KEYS: readonly UiKey[] = [
   "select.area11",
   "select.area12",
   "select.area13",
+  "select.area14",
 ];
 
 /** 1つの エリアに 置ける ステージの 数（3D の 曲がり道と 一覧が 崩れない 数）。 */
@@ -259,6 +265,10 @@ const LINES: readonly Line[] = [
   { tab: "bosai",      save: "bosai",       area: "town4",   labelKey: "select.tabBosai",      icon: "⛑️", roof: "#e0803a", wall: "#fbf6ea", kind: "flat", words: true, gate: "shogai" },
   { tab: "taifu",      save: "taifu",       area: "town4",   labelKey: "select.tabTaifu",        icon: "🌀", roof: "#39506e", wall: "#eef2f7", kind: "flat", words: true, gate: "shogai" },
   { tab: "nenmatsu",   save: "nenmatsu",    area: "town4",   labelKey: "select.tabNenmatsu",     icon: "🧮", roof: "#5b3f86", wall: "#f5f1fa", kind: "flat", words: true, gate: "mitsumori" },
+  // 季節の 行事（夏祭り・忘年会・初詣。docs/design/13_週ごとの並び.md §20〜§22）
+  { tab: "matsuri",    save: "matsuri",     area: "town5",   labelKey: "select.tabMatsuri",     icon: "🎆", roof: "#c2452f", wall: "#fff4e6", kind: "shop", words: true, lanterns: true, gate: "mitsumori" },
+  { tab: "bonenkai",   save: "bonenkai",    area: "town5",   labelKey: "select.tabBonenkai",    icon: "🍲", roof: "#6b3a2a", wall: "#f8ead8", kind: "shop", words: true, lanterns: true, gate: "mitsumori" },
+  { tab: "hatsumode",  save: "hatsumode",   area: "town5",   labelKey: "select.tabHatsumode",   icon: "🎍", roof: "#d6533c", wall: "#fff6ea", kind: "shop", words: true, gate: "mitsumori" },
 ];
 
 const defIndex = (a: AreaTheme) => AREA_DEFS.findIndex((x) => x.id === a);

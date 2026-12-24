@@ -32,6 +32,9 @@ import kobe from "@content/stages/kobe.json";
 import kyoto from "@content/stages/kyoto.json";
 import nara from "@content/stages/nara.json";
 import hanami from "@content/stages/hanami.json";
+import matsuri from "@content/stages/matsuri.json";
+import bonenkai from "@content/stages/bonenkai.json";
+import hatsumode from "@content/stages/hatsumode.json";
 import toritsugi from "@content/stages/toritsugi.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import ame from "@content/stages/ame.json";
@@ -102,6 +105,8 @@ export const PLACES = [
   "kyoto",
   "nara",
   "hanami",
+  "matsuri",
+  "jinja",
   "kobe",
   "other",
 ] as const;
@@ -169,6 +174,8 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   "nara-eki": "station",
   "nara-koen": "nara",
   "hanami-koen": "hanami",
+  "matsuri-hiroba": "matsuri",
+  "hatsumode-jinja": "jinja",
   daibutsu: "nara",
   "kobe-eki": "station",
   kitano: "kobe",
@@ -252,6 +259,9 @@ const STAGES = [
   kyoto,
   nara,
   hanami,
+  matsuri,
+  bonenkai,
+  hatsumode,
   kobe,
   idoShiru,
   idoChosa,
@@ -324,6 +334,9 @@ const SHOP_STAGES: Record<string, { sections: SectionLike[] }[]> = {
   kyoto: [kyoto],
   nara: [nara],
   hanami: [hanami],
+  matsuri: [matsuri],
+  bonenkai: [bonenkai],
+  hatsumode: [hatsumode],
   kobe: [kobe],
 };
 

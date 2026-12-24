@@ -449,11 +449,68 @@
       "heard": ["だんご", "団子", "花見だんご"],
       "senpai": "3つの 色が、春の 色ですよ。",
       "level": "hanami"
+    },
+    {
+      "id": "takoyaki",
+      "name": "たこ焼き",
+      "icon": "🐙",
+      "easy": "小麦粉の 丸い 食べ物です。中に たこが 入って います。",
+      "en": "takoyaki (octopus balls)",
+      "price": 600,
+      "tastes": ["あつい", "おいしい"],
+      "heard": ["たこ焼き", "たこやき"],
+      "senpai": "熱いですから、少し 待って 食べます。",
+      "level": "matsuri"
+    },
+    {
+      "id": "kakigori",
+      "name": "かき氷",
+      "icon": "🍧",
+      "easy": "氷を 細かく して、甘い 水を かけた 物です。",
+      "en": "shaved ice with syrup",
+      "price": 400,
+      "tastes": ["つめたい", "あまい"],
+      "heard": ["かき氷", "かきごおり"],
+      "senpai": "急いで 食べると、頭が 痛く なりますよ。",
+      "level": "matsuri"
+    },
+    {
+      "id": "nabe",
+      "name": "とり肉の 鍋",
+      "icon": "🍲",
+      "easy": "肉と 野菜を、大きい 鍋で 温めて 食べる 料理です。",
+      "en": "chicken and vegetable hot pot",
+      "price": 1500,
+      "tastes": ["あつい", "おいしい"],
+      "heard": ["鍋", "なべ"],
+      "senpai": "野菜も たくさん 食べて くださいね。",
+      "level": "bonenkai"
+    },
+    {
+      "id": "zenzai",
+      "name": "ぜんざい",
+      "icon": "🥣",
+      "easy": "あまい 豆の スープです。中に もちが 入って います。",
+      "en": "zenzai (sweet red bean soup with rice cake)",
+      "price": 400,
+      "tastes": ["あまい", "あつい"],
+      "heard": ["ぜんざい"],
+      "senpai": "豆が あまいです。びっくりしますか。",
+      "level": "hatsumode"
     }
   ],
   "shokudo": [
-    { "id": "higawari", "price": 500 },
-    { "id": "curry", "price": 400 },
-    { "id": "tempura-udon", "price": 400 }
+    {
+      "id": "higawari",
+      "price": 500
+    },
+    {
+      "id": "curry",
+      "price": 400
+    },
+    {
+      "id": "tempura-udon",
+      "price": 400
+    }
   ]
 }

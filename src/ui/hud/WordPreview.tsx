@@ -81,7 +81,8 @@ function PreviewContents({ ids, covered }: { ids: string[]; covered: boolean }) 
       }}
     >
       <div
-        className="pop text-ink relative flex max-h-full w-full max-w-3xl flex-col overflow-hidden rounded-[26px] border-[5px] border-transparent shadow-[0_18px_42px_rgba(74,98,132,0.18)] sm:rounded-[34px]"
+        // 5枚の ときは 横に ひろげて 1段に する（下の 説明の 文が 切れない）
+        className={`pop text-ink relative flex max-h-full w-full max-w-3xl flex-col overflow-hidden rounded-[26px] border-[5px] border-transparent shadow-[0_18px_42px_rgba(74,98,132,0.18)] sm:rounded-[34px] ${words.length >= 5 ? "sm:max-w-[60rem]" : ""}`}
         role="dialog"
         aria-labelledby={titleId}
         aria-describedby={leadId}

@@ -73,6 +73,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
       "town2",
       "town3",
       "town4",
+      "town5",
     ]);
     const roads = AREA_DEFS.map((a) => a.road);
     expect(roads).toEqual([...roads].sort((a, b) => (a === b ? 0 : a === "work" ? -1 : 1)));
@@ -90,6 +91,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
       "town2",
       "town3",
       "town4",
+      "town5",
     ]);
   });
 
@@ -122,6 +124,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
     expect(tabs("town2")).toEqual(["supermarket", "ginko", "hyakkin", "hanko", "gomi", "kyoto"]);
     expect(tabs("town3")).toEqual(["kusuri", "keihi", "byoin", "yubin", "nara", "kenshin"]);
     expect(tabs("town4")).toEqual(["ems", "kobe", "kyuryo", "bosai", "taifu", "nenmatsu"]);
+    expect(tabs("town5")).toEqual(["matsuri", "bonenkai", "hatsumode"]);
   });
 
   it("仕事の 道は 1本道: 体験を 除いた 1つ 前の 仕事で 開く", () => {
@@ -145,8 +148,8 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
     }
     // 仕事の ステージには gate を 書かない
     expect(work.every((s) => s.gate === undefined)).toBe(true);
-    // 生活の ステージの 数（花見・ランチ2・飲み会・終電・部屋・区役所・スーパー・銀行・100円ショップ・印鑑・ごみ・京都・薬局・経費・病院・不在票・奈良・健康診断・国際郵便・神戸・給料・地震・台風・年末調整）
-    expect(life).toHaveLength(24);
+    // 生活の ステージの 数（花見・ランチ2・飲み会・終電・部屋・区役所・スーパー・銀行・100円ショップ・印鑑・ごみ・京都・薬局・経費・病院・不在票・奈良・健康診断・国際郵便・神戸・給料・地震・台風・年末調整・夏祭り・忘年会・初詣）
+    expect(life).toHaveLength(27);
   });
 
   it("第4週の 質問（shitsumon）は SES の 面接（skillsheet）より 前。案件の 順は 会社の 中 → SES → 受託 → 作って とどける", () => {
@@ -159,7 +162,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
   it("保存の id は 今までと 同じで、重ならない。前の 並び（2026-12-13）の ステージは 1つも 消えて いない", () => {
     const saves = STAGE_ORDER.map((s) => s.save);
     expect(new Set(saves).size).toBe(saves.length);
-    // 2026-12-13 の 並びに、あとから 足した ステージ（aoba-seiri・aoba-miseru・はじめての チケット・はじめての 日・自社開発 IDO を 知る・現地調査・設計書を 読む・伝えて 知らせる・週末の 奈良と 神戸・花見）を 足した 物
+    // 2026-12-13 の 並びに、あとから 足した ステージ（aoba-seiri・aoba-miseru・はじめての チケット・はじめての 日・自社開発 IDO を 知る・現地調査・設計書を 読む・伝えて 知らせる・週末の 奈良と 神戸・花見・夏祭り・忘年会・初詣）を 足した 物
     expect([...saves].sort()).toEqual(
       [
         ...LEGACY_LINE_1213,
@@ -194,9 +197,12 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
         "hanami",
         "hyakkin",
         "hanko",
+        "matsuri",
+        "bonenkai",
+        "hatsumode",
       ].sort(),
     );
-    expect(saves).toHaveLength(62);
+    expect(saves).toHaveLength(65);
   });
 
   it("after は 並びに ある ステージで、自分より 前", () => {

@@ -526,6 +526,7 @@ const OUTFIT_LABEL: Record<AvatarConfig["outfit"], UiKey> = {
   pajama: "avatar.pajama",
   aloha: "avatar.aloha",
   santa: "avatar.santa",
+  yukata: "avatar.yukata",
 };
 
 const FIGURES = [

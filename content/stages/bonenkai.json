@@ -1,0 +1,1926 @@
+{
+  "id": "bonenkai",
+  "title": "12月：会社の 忘年会",
+  "subtitle": "12月の 金曜日。1年の おわりに、みんなで 鍋を 食べます。",
+  "day": "12-16",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "幹事の 案内"
+    },
+    {
+      "no": 2,
+      "title": "鍋を 作る"
+    },
+    {
+      "no": 3,
+      "title": "今年と 来年の 話"
+    },
+    {
+      "no": 4,
+      "title": "ビンゴと 大阪締め"
+    }
+  ],
+  "words": [
+    {
+      "word": "忘年会",
+      "en": "year-end party"
+    },
+    {
+      "word": "会費",
+      "en": "party fee"
+    },
+    {
+      "word": "鍋",
+      "en": "hot pot"
+    },
+    {
+      "word": "目標",
+      "en": "goal"
+    },
+    {
+      "word": "番号",
+      "en": "number"
+    },
+    {
+      "word": "よいお年を",
+      "en": "Have a good New Year"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-annai",
+      "chapter": 1,
+      "title": "幹事の 案内",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["bonenkai", "kanji-host", "kaihi", "sanka", "aisatsu"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "12月です。もうすぐ 1年が おわります。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "ヘンディさんが、よんで います。"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんの 所へ 行こう",
+          "target": "hendy",
+          "arrow": true,
+          "ladder": {
+            "words": ["sasou"],
+            "look": {
+              "target": "hendy",
+              "text": "机の 前の 席を 見ましょう。"
+            },
+            "near": "いつも 教えて くれる 先輩です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "お疲れさまです、%nickname%さん。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "お疲れさまです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "忘年会を します。わたしが 幹事です。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "忘年会は、何を しますか。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "1年の おわりに、みんなで 食べる 会です。"
+        },
+        {
+          "t": "tip",
+          "id": "bonenkai-imi"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "いつ、どこで するか、聞きましょう。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "来週の 金曜日、夜 7時です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "駅の 前の 店に 来て ください。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "会費は、1人 4,000円です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "食べられない 物が あったら、教えて ください。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "1人ずつ、短い あいさつを します。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今年 よかった ことを 話して ください。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "休んでも いいです。理由は 聞きません。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "分かりました。わたしは 行きたいです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "ヘンディさんに 参加の 返事を 書きましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "kurashi",
+          "mode": "bonenkai-henji"
+        },
+        {
+          "t": "memo-add",
+          "id": "bonenkai-yotei",
+          "title": "来週の 忘年会",
+          "text": "金曜日の 夜 7時。駅の 前の 店。会費は 4,000円。短い あいさつを する。今年 よかった ことを 話す。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "ありがとう。楽しみに して います。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "あいさつの 文も 作って おきましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "kurashi",
+          "mode": "bonenkai-aisatsu"
+        },
+        {
+          "t": "memo-add",
+          "id": "bonenkai-bun",
+          "title": "忘年会の あいさつ",
+          "text": "自分で 書いた 文です。",
+          "own": ["bonenkai-aisatsu:yokatta", "bonenkai-aisatsu:mokuhyo"]
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s02-nabe",
+      "chapter": 2,
+      "title": "みんなで 鍋を 作る",
+      "scene": "izakaya",
+      "spawn": "my-seat",
+      "words": ["nabe", "nama-niku", "toriniku", "yasai", "kanpai"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "金曜日の 夜です。みんなが 店に 来ました。"
+        },
+        {
+          "t": "focus",
+          "target": "minna"
+        },
+        {
+          "t": "say",
+          "who": "boss",
+          "text": "みなさん、1年間 お疲れさまでした。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "お酒を 飲まない 人は、お茶で いいです。"
+        },
+        {
+          "t": "fx",
+          "id": "kanpai"
+        },
+        {
+          "t": "say",
+          "who": "people",
+          "text": "乾杯！"
+        },
+        {
+          "t": "pause",
+          "ms": 1600
+        },
+        {
+          "t": "fx",
+          "id": "nabe-come"
+        },
+        {
+          "t": "focus",
+          "target": "nabe"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今日は 鍋です。みんなで 作ります。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "時間が かかる 物を、先に 入れます。"
+        },
+        {
+          "t": "objective",
+          "text": "はじめに 入れる 物を 押そう",
+          "arrow": false,
+          "ladder": {
+            "words": ["yasai"],
+            "look": {
+              "target": "my-seat",
+              "text": "皿の 前の 札を 読みましょう。"
+            },
+            "near": "かたくて、すぐに やわらかく ならない 物です。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:gu-1",
+          "else": {
+            "click:gu-2": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。肉は 次です。もっと かたい 物が あります。"
+              }
+            ],
+            "click:gu-3": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。はくさいは、すぐに やわらかく なります。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "gu-1"
+        },
+        {
+          "t": "fx",
+          "id": "nabe-boil"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ だいこんは かたいので、はじめです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "次は、とり肉です。まだ 生です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "とり肉を 入れる はしを 選びましょう。"
+        },
+        {
+          "t": "objective",
+          "text": "生の 肉を 入れる はしを 押そう",
+          "arrow": false,
+          "ladder": {
+            "words": ["nama-niku"],
+            "look": {
+              "target": "my-seat",
+              "text": "はしの 横の 札を 読みましょう。"
+            },
+            "near": "自分の 口に 入れない はしです。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hashi-niku",
+          "else": {
+            "click:hashi-jibun": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。生の 肉に さわった はしは、口に 入れません。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "gu-2"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ 肉の はしと、食べる はしを 分けます。"
+        },
+        {
+          "t": "objective",
+          "text": "おわりに、はくさいと きのこを 入れよう",
+          "target": "gu-3",
+          "arrow": true,
+          "ladder": {
+            "words": ["yasai"],
+            "look": {
+              "target": "my-seat",
+              "text": "まだ 皿に ある 物を 見ましょう。"
+            },
+            "near": "葉の 野菜と きのこです。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:gu-3"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "gu-3"
+        },
+        {
+          "t": "pause",
+          "ms": 1200
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "肉の 中まで 白く なりました。どうぞ。"
+        },
+        {
+          "t": "eat",
+          "foods": ["nabe"]
+        },
+        {
+          "t": "face",
+          "expr": "tasty",
+          "show": true
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "温かくて、おいしいです！"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "おわりに、しめを 食べます。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "しめ？ 何ですか。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "鍋の スープで 作る、ごはんや うどんです。"
+        },
+        {
+          "t": "choice",
+          "prompt": "どちらを 食べたいですか。",
+          "options": [
+            {
+              "text": "雑炊（ごはんと たまご）",
+              "correct": true,
+              "then": [
+                {
+                  "t": "fx",
+                  "id": "shime-zosui"
+                },
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "雑炊が いいです。"
+                }
+              ]
+            },
+            {
+              "text": "うどん",
+              "correct": true,
+              "then": [
+                {
+                  "t": "fx",
+                  "id": "shime-udon"
+                },
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "うどんが いいです。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "pause",
+          "ms": 1400
+        },
+        {
+          "t": "tip",
+          "id": "nabe-shime"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s03-aisatsu",
+      "chapter": 3,
+      "title": "今年と 来年の 話",
+      "scene": "izakaya",
+      "spawn": "my-seat",
+      "words": ["kotoshi", "rainen", "mokuhyo", "dekiru", "aisatsu"],
+      "beats": [
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "focus",
+          "target": "minna"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "では、1人ずつ あいさつを お願いします。"
+        },
+        {
+          "t": "say",
+          "who": "boss",
+          "text": "今年は、みんなで いい 仕事が できました。"
+        },
+        {
+          "t": "say",
+          "who": "people",
+          "text": "ありがとう ございます！"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "次は、%nickname%さんです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "作った 文を 思い出して、話しましょう。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "ありがとうを 言いたい 人も 考えましょう。"
+        },
+        {
+          "t": "pose",
+          "pose": "stand",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "focus",
+          "target": "speech"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "bonenkai-speech"
+        },
+        {
+          "t": "fx",
+          "id": "te-3"
+        },
+        {
+          "t": "say",
+          "who": "people",
+          "text": "いい あいさつですね！"
+        },
+        {
+          "t": "say",
+          "who": "boss",
+          "text": "来年も、よろしく お願いします。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "みんなの 前で、日本語で 話せました！"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s04-bingo",
+      "chapter": 4,
+      "title": "漢字の 数字で ビンゴ",
+      "scene": "izakaya",
+      "spawn": "my-seat",
+      "words": ["bingo", "bango", "suji", "keihin"],
+      "beats": [
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "focus",
+          "target": "minna"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "次は、ビンゴを しましょう！"
+        },
+        {
+          "t": "fx",
+          "id": "card"
+        },
+        {
+          "t": "focus",
+          "target": "bingo"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "聞いた 番号の 数字に、あなを あけます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "あなが 5つ ならぶと、ビンゴです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "はじめの 番号は…「七番」です！"
+        },
+        {
+          "t": "objective",
+          "text": "「七番」の 数字を 押そう",
+          "arrow": false,
+          "ladder": {
+            "words": ["suji"],
+            "look": {
+              "target": "seat-card",
+              "text": "漢字の 数字を、左から 読みましょう。"
+            },
+            "near": "6の 次の 数字です。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:bingo-7",
+          "else": {
+            "click:bingo-21": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。21は「二十一」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-42": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。42は「四十二」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-53": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。53は「五十三」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-73": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。73は「七十三」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-12": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。12は「十二」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-17": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。17は「十七」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-34": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。34は「三十四」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-47": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。47は「四十七」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-68": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。68は「六十八」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-3": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。3は「三」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-28": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。28は「二十八」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-58": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。58は「五十八」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-61": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。61は「六十一」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-14": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。14は「十四」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-24": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。24は「二十四」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-39": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。39は「三十九」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-60": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。60は「六十」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-75": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。75は「七十五」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-9": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。9は「九」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-19": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。19は「十九」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-44": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。44は「四十四」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-49": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。49は「四十九」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-70": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。70は「七十」です。もう 1回 読みましょう。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "ana-7"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！「七番」は 7です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "次は…「十七番」です！"
+        },
+        {
+          "t": "objective",
+          "text": "「十七番」の 数字を 押そう",
+          "arrow": false,
+          "ladder": {
+            "words": ["suji"],
+            "look": {
+              "target": "seat-card",
+              "text": "漢字の 数字を、左から 読みましょう。"
+            },
+            "near": "「十」の 後ろに「七」が あります。10と 7です。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:bingo-17",
+          "else": {
+            "click:bingo-7": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。7は「七」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-21": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。21は「二十一」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-42": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。42は「四十二」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-53": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。53は「五十三」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-73": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。73は「七十三」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-12": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。12は「十二」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-34": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。34は「三十四」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-47": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。47は「四十七」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-68": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。68は「六十八」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-3": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。3は「三」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-28": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。28は「二十八」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-58": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。58は「五十八」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-61": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。61は「六十一」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-14": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。14は「十四」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-24": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。24は「二十四」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-39": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。39は「三十九」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-60": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。60は「六十」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-75": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。75は「七十五」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-9": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。9は「九」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-19": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。19は「十九」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-44": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。44は「四十四」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-49": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。49は「四十九」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-70": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。70は「七十」です。もう 1回 読みましょう。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "ana-17"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！「十七番」は 17です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "次は…「四十七番」です！"
+        },
+        {
+          "t": "objective",
+          "text": "「四十七番」の 数字を 押そう",
+          "arrow": false,
+          "ladder": {
+            "words": ["suji"],
+            "look": {
+              "target": "seat-card",
+              "text": "漢字の 数字を、左から 読みましょう。"
+            },
+            "near": "「四十」の 後ろに「七」が あります。40と 7です。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:bingo-47",
+          "else": {
+            "click:bingo-7": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。7は「七」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-21": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。21は「二十一」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-42": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。42は「四十二」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-53": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。53は「五十三」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-73": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。73は「七十三」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-12": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。12は「十二」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-17": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。17は「十七」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-34": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。34は「三十四」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-68": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。68は「六十八」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-3": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。3は「三」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-28": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。28は「二十八」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-58": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。58は「五十八」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-61": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。61は「六十一」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-14": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。14は「十四」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-24": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。24は「二十四」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-39": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。39は「三十九」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-75": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。75は「七十五」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-9": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。9は「九」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-19": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。19は「十九」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-44": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。44は「四十四」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-49": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。49は「四十九」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-70": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。70は「七十」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-60": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。60は「六十」です。もう 1回 読みましょう。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "ana-47"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！「四十七番」は 47です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "次は…「六十番」です！"
+        },
+        {
+          "t": "objective",
+          "text": "「六十番」の 数字を 押そう",
+          "arrow": false,
+          "ladder": {
+            "words": ["suji"],
+            "look": {
+              "target": "seat-card",
+              "text": "漢字の 数字を、左から 読みましょう。"
+            },
+            "near": "「十」の 前に「六」が あります。10が 6つです。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:bingo-60",
+          "else": {
+            "click:bingo-7": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。7は「七」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-21": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。21は「二十一」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-42": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。42は「四十二」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-53": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。53は「五十三」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-73": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。73は「七十三」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-12": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。12は「十二」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-17": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。17は「十七」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-34": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。34は「三十四」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-47": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。47は「四十七」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-68": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。68は「六十八」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-3": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。3は「三」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-28": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。28は「二十八」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-58": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。58は「五十八」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-61": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。61は「六十一」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-14": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。14は「十四」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-24": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。24は「二十四」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-39": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。39は「三十九」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-75": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。75は「七十五」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-9": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。9は「九」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-19": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。19は「十九」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-44": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。44は「四十四」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-49": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。49は「四十九」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-70": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。70は「七十」です。もう 1回 読みましょう。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "ana-60"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！「六十番」は 60です。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "あと 1つで、5つ ならびます！"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "その ときは「リーチ！」と 言います。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "リーチ！"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "次は…「七十番」です！"
+        },
+        {
+          "t": "objective",
+          "text": "「七十番」の 数字を 押そう",
+          "arrow": false,
+          "ladder": {
+            "words": ["suji"],
+            "look": {
+              "target": "seat-card",
+              "text": "漢字の 数字を、左から 読みましょう。"
+            },
+            "near": "「七」が「十」の 前に あります。10が 7つです。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:bingo-70",
+          "else": {
+            "click:bingo-7": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。7は「七」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-21": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。21は「二十一」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-42": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。42は「四十二」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-53": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。53は「五十三」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-73": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。73は「七十三」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-12": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。12は「十二」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-17": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。17は「十七」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-34": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。34は「三十四」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-47": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。47は「四十七」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-68": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。68は「六十八」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-3": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。3は「三」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-28": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。28は「二十八」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-58": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。58は「五十八」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-61": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。61は「六十一」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-14": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。14は「十四」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-24": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。24は「二十四」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-39": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。39は「三十九」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-60": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。60は「六十」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-75": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。75は「七十五」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-9": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。9は「九」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-19": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。19は「十九」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-44": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。44は「四十四」です。もう 1回 読みましょう。"
+              }
+            ],
+            "click:bingo-49": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。49は「四十九」です。もう 1回 読みましょう。"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "ana-70"
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！「七十番」は 70です。"
+        },
+        {
+          "t": "face",
+          "expr": "surprised",
+          "show": true
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ビンゴです！"
+        },
+        {
+          "t": "fx",
+          "id": "present"
+        },
+        {
+          "t": "say",
+          "who": "people",
+          "text": "おめでとう！"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "おめでとう。お菓子の プレゼントです。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s05-shime",
+      "chapter": 4,
+      "title": "大阪締めと あいさつ",
+      "scene": "izakaya",
+      "spawn": "my-seat-stand",
+      "words": ["osakajime", "tataku", "yoiotoshi", "ojigi"],
+      "beats": [
+        {
+          "t": "pose",
+          "pose": "stand",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "fx",
+          "id": "tatsu"
+        },
+        {
+          "t": "focus",
+          "target": "minna"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "おわりに、大阪締めを しましょう。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "大阪締め？"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "みんなで 手を たたいて、おわります。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "声を 聞いて、その あとに たたきます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "打ちま〜しょ！"
+        },
+        {
+          "t": "objective",
+          "text": "手を たたこう（パン・パン）",
+          "arrow": false,
+          "ladder": {
+            "words": ["tataku"],
+            "look": {
+              "target": "emote-clap",
+              "text": "画面の 下の ボタンを 見ましょう。"
+            },
+            "near": "ヘンディさんの 声の あとに、手を たたきます。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "emote:clap"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "te-2"
+        },
+        {
+          "t": "pause",
+          "ms": 1300
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "もひとつせ〜！"
+        },
+        {
+          "t": "objective",
+          "text": "もう 1回 たたこう（パン・パン）",
+          "arrow": false,
+          "ladder": {
+            "words": ["tataku"],
+            "look": {
+              "target": "emote-clap",
+              "text": "画面の 下の ボタンを 見ましょう。"
+            },
+            "near": "ヘンディさんの 声の あとに、手を たたきます。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "emote:clap"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "te-2"
+        },
+        {
+          "t": "pause",
+          "ms": 1300
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "祝うて 三度！"
+        },
+        {
+          "t": "objective",
+          "text": "3回 たたこう（パパン・パン）",
+          "arrow": false,
+          "ladder": {
+            "words": ["tataku"],
+            "look": {
+              "target": "emote-clap",
+              "text": "画面の 下の ボタンを 見ましょう。"
+            },
+            "near": "ヘンディさんの 声の あとに、手を たたきます。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "emote:clap"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "te-3"
+        },
+        {
+          "t": "pause",
+          "ms": 1500
+        },
+        {
+          "t": "say",
+          "who": "people",
+          "text": "ありがとう ございました！"
+        },
+        {
+          "t": "tip",
+          "id": "osakajime"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "来週から、会社は 休みです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "今年 みんなに 会うのは、今日が 最後です。"
+        },
+        {
+          "t": "choice",
+          "prompt": "帰る とき、何と 言いますか。",
+          "options": [
+            {
+              "text": "あけまして おめでとう ございます。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。これは、1月に 言います。"
+                }
+              ]
+            },
+            {
+              "text": "いただきます。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。これは、食べる 前に 言います。"
+                }
+              ]
+            },
+            {
+              "text": "よい お年を。",
+              "correct": true
+            }
+          ],
+          "noWords": true
+        },
+        {
+          "t": "verdict",
+          "ok": true,
+          "text": "正解！ 今年 もう 会わない 人に 言います。"
+        },
+        {
+          "t": "objective",
+          "text": "「よい お年を」と 言って、おじぎを しよう",
+          "arrow": false,
+          "ladder": {
+            "words": ["ojigi"],
+            "look": {
+              "target": "emote-bow",
+              "text": "画面の 下の ボタンを 見ましょう。"
+            },
+            "near": "さようならの ときも します。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "emote:bow"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "今年は ありがとう ございました。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "よい お年を！"
+        },
+        {
+          "t": "say",
+          "who": "people",
+          "text": "よい お年を！"
+        },
+        {
+          "t": "memo-add",
+          "id": "bonenkai-kimari",
+          "title": "忘年会の メモ",
+          "text": "鍋は、かたい 物から 入れる。生の 肉の はしと 食べる はしを 分ける。今年 もう 会わない 人に「よい お年を」と 言う。1月に なったら「あけまして おめでとう ございます」。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「会社の 忘年会」 クリアです！"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

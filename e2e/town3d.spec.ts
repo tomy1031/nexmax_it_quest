@@ -81,11 +81,11 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   // 1. 最初は 3D「バーチャル空間 Osaka」球体マップが開く
   await expect(page.getByTestId("osaka-planet-screen")).toBeVisible();
   await expect(page.getByTestId("osaka-planet-canvas")).toBeVisible();
-  await expect(page.getByTestId("select-progress")).toContainText("2 / 62");
+  await expect(page.getByTestId("select-progress")).toContainText("2 / 65");
 
-  // 全 62 ステージが 案件ごとの 13 エリア（仕事 9・町の 生活 4。はじめての チケットと 自社開発を 足した）に 整理されている（docs/design/13_週ごとの並び.md §14）
+  // 全 65 ステージが 案件ごとの 14 エリア（仕事 9・町の 生活 5。はじめての チケットと 自社開発を 足した）に 整理されている（docs/design/13_週ごとの並び.md §14）
   const all = await allSpots(page);
-  expect(all).toHaveLength(62);
+  expect(all).toHaveLength(65);
   expect(all.find((s) => s.id === "life")).toMatchObject({ cleared: true, locked: false });
   expect(all.find((s) => s.id === "konbini")).toMatchObject({ cleared: false, locked: true });
   // 入社の 日: ランチの あとは バグ探し（ステージ2）。セキュリティは 第3週の エリアなので まだ 開かない
@@ -96,7 +96,7 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   expect(all.find((s) => s.id === "life")!.words!.found).toBe(2);
   expect(all.find((s) => s.id === "life")!.words!.total).toBeGreaterThan(2);
   expect(all.find((s) => s.id === "1")!.words).toBeNull();
-  expect(new Set(all.map((s) => s.areaId)).size).toBe(13);
+  expect(new Set(all.map((s) => s.areaId)).size).toBe(14);
 
   // 10エリアのボタンがすべて画面内に収まり、次に 遊ぶ エリア（入社の 日）だけに 印が 付く
   const AREA_IDS = [
@@ -112,8 +112,9 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
     "town2",
     "town3",
     "town4",
+    "town5",
   ];
-  await expect(page.locator('[data-testid^="area-tab-"]')).toHaveCount(13);
+  await expect(page.locator('[data-testid^="area-tab-"]')).toHaveCount(14);
   for (const id of AREA_IDS) {
     const box = await page.getByTestId(`area-tab-${id}`).boundingBox();
     expect(box!.x).toBeGreaterThanOrEqual(0);
@@ -258,13 +259,19 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e-screens/town3d-area9.png" });
 
+  // 季節の 行事 → 夏祭り・忘年会・初詣
+  await page.getByTestId("area-tab-town5").click();
+  await expect.poll(() => areaSpotIds(page)).toEqual(["matsuri", "bonenkai", "hatsumode"]);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: "e2e-screens/town3d-area14.png" });
+
   // エリアの 札は 10。帯は 横に 動き、選んだ 札は 帯の 見える 所に 入る（崩れない）
-  await expect(page.locator('[data-testid^="area-tab-"]')).toHaveCount(13);
+  await expect(page.locator('[data-testid^="area-tab-"]')).toHaveCount(14);
   const nav = await page
     .locator("nav")
     .filter({ has: page.getByTestId("area-tab-join") })
     .boundingBox();
-  for (const id of ["town4", "join"]) {
+  for (const id of ["town5", "join"]) {
     if (id === "join") await page.getByTestId("area-tab-join").click();
     await page.waitForTimeout(500);
     const box = await page.getByTestId(`area-tab-${id}`).boundingBox();

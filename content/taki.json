@@ -1107,6 +1107,14 @@
     {
       "stage": "nenmatsu",
       "step": "tsukau"
+    },
+    {
+      "stage": "matsuri",
+      "step": "tsukau"
+    },
+    {
+      "stage": "bonenkai",
+      "step": "tsukau"
     }
   ]
 }

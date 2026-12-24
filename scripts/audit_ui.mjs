@@ -1470,6 +1470,17 @@ async function main() {
     await checkScreen("20v_hanami_buntan");
     await openStagePanel("hanami", "talk", "hanami-hanashi", "talk-typed-start");
     await checkScreen("20w_hanami_hanashi");
+    // 20x. 季節の 行事（同 §20〜§22。夏祭り・忘年会・初詣）: 書く・話す
+    for (const [stage, work, talk] of [
+      ["matsuri", "matsuri-yotei", "matsuri-hanashi"],
+      ["bonenkai", "bonenkai-henji", "bonenkai-speech"],
+      ["hatsumode", "hatsumode-ema", "hatsumode-hanashi"],
+    ]) {
+      await openStagePanel(stage, "kurashi", work, "marine-check");
+      await checkScreen(`20x_${stage}_1_kaku`);
+      await openStagePanel(stage, "talk", talk, "talk-typed-start");
+      await checkScreen(`20x_${stage}_2_hanashi`);
+    }
     await openStagePanel("ido-compe", "ido-happyo", "junbi", "compe-junbi");
     await checkScreen("20g_compe_junbi");
     await openStagePanel("ido-release", "ido-release", "kazu", "release-kazu");

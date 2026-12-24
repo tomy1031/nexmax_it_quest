@@ -33,7 +33,7 @@ export function isDressBeat(b: Beat): boolean {
 /** 場面に 入った ときに もう 着て いる 服（はじめの 会話や 画面より 前の wear）。 */
 export function entryWear(section: Section): Wear | null {
   for (const b of section.beats) {
-    if (b.t === "wear") return { outfit: b.outfit, style: b.style };
+    if (b.t === "wear") return { outfit: b.outfit, style: b.style, color: b.color };
     if (b.t === "say" || b.t === "panel" || b.t === "wait" || b.t === "objective") return null;
   }
   return null;
@@ -48,7 +48,7 @@ export function wearAt(stage: StageFile, index: number, saved: AvatarConfig): We
   let dressed = false;
   for (const s of stage.sections.slice(0, index))
     for (const b of s.beats) {
-      if (b.t === "wear") wear = { outfit: b.outfit, style: b.style };
+      if (b.t === "wear") wear = { outfit: b.outfit, style: b.style, color: b.color };
       if (isDressBeat(b)) {
         wear = null;
         dressed = true;

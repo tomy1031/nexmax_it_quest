@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { yukataTexture } from "@/three/yukata-cloth";
 import type {
   AvatarConfig,
   BagStyle,
@@ -92,7 +93,7 @@ export function socksColorOf(cfg: AvatarConfig): string {
   }
   if (cfg.outfit === "suit") return bottomOf(cfg) === "skirt" ? "#3b302c" : "#2b303c";
   if (cfg.outfit === "santa") return bottomOf(cfg) === "skirt" ? SANTA_TIGHTS : SANTA_RED;
-  if (cfg.outfit === "aloha") return cfg.skin;
+  if (cfg.outfit === "aloha" || cfg.outfit === "yukata") return cfg.skin;
   return "#efede6";
 }
 
@@ -177,6 +178,21 @@ function alohaMaterial(base: string): THREE.Material {
   const m = new THREE.MeshToonMaterial({ map: alohaTexture(base), gradientMap: ref.gradientMap });
   pastelize(m, PASTEL_CLOTH);
   alohaMatCache.set(base, m);
+  return m;
+}
+
+const yukataMatCache = new Map<string, THREE.Material>();
+/** 浴衣の 布（模様の 絵を そのまま 色に 使う）。 */
+export function yukataMaterial(base: string): THREE.Material {
+  const hit = yukataMatCache.get(base);
+  if (hit) return hit;
+  const ref = softMaterial("#ffffff") as THREE.MeshToonMaterial;
+  const m = new THREE.MeshToonMaterial({
+    map: yukataTexture(base),
+    gradientMap: ref.gradientMap,
+    side: THREE.DoubleSide,
+  });
+  yukataMatCache.set(base, m);
   return m;
 }
 
@@ -436,6 +452,7 @@ function colorFor(name: string, cfg: AvatarConfig): string | null {
   const santa = cfg.outfit === "santa";
   const aloha = cfg.outfit === "aloha";
   const hoodie = cfg.outfit === "casual" && casualStyleOf(cfg) === "hoodie";
+  const yukata = cfg.outfit === "yukata";
   const bottom = bottomOf(cfg);
   const top = suit ? cfg.suit : santa ? SANTA_RED : cfg.coat;
   const pants = suit ? cfg.suit : santa ? SANTA_RED : cfg.pants;
@@ -474,12 +491,14 @@ function colorFor(name: string, cfg: AvatarConfig): string | null {
     case "bag_backpack":
       return !suit && bagStyleOf(cfg) === "backpack" ? (cfg.bagColor ?? "#2b2f37") : null;
     case "bottom_hips":
+      if (yukata) return null;
       return bottom === "pants" ? pants : null;
     case "bottom_skirt":
+      if (yukata) return null;
       return bottom === "skirt" ? pants : null;
     case "leg":
       // アロハは 短パン（足は はだ）。サンタの スカートは 白い タイツ
-      if (aloha) return cfg.skin;
+      if (aloha || yukata) return cfg.skin;
       if (bottom === "skirt") return suit ? "#3b302c" : santa ? SANTA_TIGHTS : cfg.skin;
       return pants;
     case "hand":
@@ -527,7 +546,7 @@ function fabricFor(name: string, cfg: AvatarConfig): Fabric | undefined {
   const suit = cfg.outfit === "suit";
   // アロハの 上着は 花の 模様（alohaMaterial）。サンタは ふわっと した ニット
   if (
-    cfg.outfit === "aloha" &&
+    (cfg.outfit === "aloha" || cfg.outfit === "yukata") &&
     (side === "top_torso" || side === "top_torsoF" || side === "sleeve")
   )
     return undefined;
@@ -570,13 +589,21 @@ export function pickParts(scene: THREE.Object3D, cfg: AvatarConfig): AvatarParts
     // 髪は頂点の色（つやの帯。ふつうの所は 0.8）を使うので、色を明るくしておく
     const isHair = name.startsWith("hair_");
     const alohaTop = cfg.outfit === "aloha" && /^(top_torsoF?|sleeve_[LR])$/.test(name);
+    const yukataTop = cfg.outfit === "yukata" && /^(top_torsoF?|sleeve_[LR])$/.test(name);
     const m = new THREE.Mesh(
       src.geometry,
       isHair
         ? softMaterial(boost(color, 1.25), true, undefined, "hair")
         : alohaTop
           ? alohaMaterial(color)
-          : softMaterial(color, false, fabricFor(name, cfg), color === cfg.skin ? "skin" : "cloth"),
+          : yukataTop
+            ? yukataMaterial(color)
+            : softMaterial(
+                color,
+                false,
+                fabricFor(name, cfg),
+                color === cfg.skin ? "skin" : "cloth",
+              ),
     );
     m.name = name;
     if (/^(sleeve|hand|cuff)_L$/.test(name)) {

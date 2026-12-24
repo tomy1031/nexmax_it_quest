@@ -47,6 +47,8 @@ const SKY: Record<string, OfficeSky | Record<string, OfficeSky>> = {
   nara: "clear",
   // 木曜日の 夕方
   hanami: "sunset",
+  matsuri: "sunset",
+  bonenkai: "sunset",
   kobe: "morning",
   denwa: "afternoon",
   mail: "afternoon",

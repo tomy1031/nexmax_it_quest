@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { WEAR_KINDS, type WearKind } from "./wear-kinds";
+import { WEAR_KINDS, YUKATA_COLOR_IDS, type WearKind, type YukataColor } from "./wear-kinds";
 
 /**
  * 教材データの形（AGENTS.md 必ず守るルール5）。
@@ -181,6 +181,10 @@ export const sceneId = z.enum([
   "nara-koen",
   /** 川の そばの 桜の 公園（はじめての 週末の 花見。§17。公園は 作り物）。 */
   "hanami-koen",
+  /** 川の そばの 夏祭りの 広場（屋台・やぐら・花火。§20。祭りは 作り物）。 */
+  "matsuri-hiroba",
+  /** 初詣の 神社（列・おみくじ・絵馬・休む所。§22。神社は 作り物）。 */
+  "hatsumode-jinja",
   "daibutsu",
   /** 大阪の 駅の 通路（週末の 神戸: 阪急・阪神・JR の 入口。§16）。 */
   "kobe-eki",
@@ -337,6 +341,7 @@ type BeatShape =
   | {
       t: "choice";
       prompt: string;
+      noWords?: true;
       options: { text: string; correct?: boolean; then?: BeatShape[] }[];
     }
   | { t: "panel"; id: PanelId; mode?: string; ifVar?: string }
@@ -358,11 +363,12 @@ type BeatShape =
   | { t: "verdict"; ok: boolean; text: string }
   | { t: "todo-add"; id: string; text: string }
   | { t: "todo-done"; id: string }
-  | { t: "memo-add"; id: string; title: string; text: string }
+  | { t: "memo-add"; id: string; title: string; text: string; own?: string[] }
   | {
       t: "wear";
       outfit: WearKind;
       style?: "hoodie" | "cardigan" | "tshirt" | "jacket";
+      color?: YukataColor;
     }
   | {
       t: "by-outfit";
@@ -433,6 +439,8 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
     z.object({
       t: z.literal("choice"),
       prompt: learnerText,
+      /** 下の「ことば」の 札を 出さない（札が 答え そのものに なる 問い）。 */
+      noWords: z.literal(true).optional(),
       options: z
         .array(
           z.object({
@@ -479,7 +487,17 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
     /** やることリストの「できた」（横線を引く）。 */
     z.object({ t: z.literal("todo-done"), id: z.string() }),
     /** メモに足す（自動で書くメモ。tomy さん 2026-11-23「メモは自分でするのではなく、参考としていつでもみれるように自動生成させて」）。 */
-    z.object({ t: z.literal("memo-add"), id: z.string(), title: learnerText, text: learnerText }),
+    z.object({
+      t: z.literal("memo-add"),
+      id: z.string(),
+      title: learnerText,
+      text: learnerText,
+      /** 学生が 自分で 書いた 文を うしろに 足す（「<作業>:<手順>」）。1つも 書いて いなければ メモを 出さない。 */
+      own: z
+        .array(z.string().regex(/^[a-z0-9-]+:[a-z0-9-]+$/))
+        .min(1)
+        .optional(),
+    }),
     /**
      * ステージの 間だけ 服を 着せる（朝は 寝巻きで 起きる）。保存した アバターは 変えない。
      * office = ふだんの 仕事の 日、own = 休みの 日（src/content/wear-kinds.ts）。
@@ -492,6 +510,8 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
        * "jacket" = ビジネスカジュアル（SES の 現場。tomy さん 2026-12-15。docs/design/13_はじめての日.md §13）。
        */
       style: z.enum(["hoodie", "cardigan", "tshirt", "jacket"]).optional(),
+      /** yukata の ときの 色（無ければ こん色）。 */
+      color: z.enum(YUKATA_COLOR_IDS).optional(),
     }),
     /**
      * 自分の 服で 分かれる 台本。選ぶ 順は「スーツ → 服の 名前の 台本 → 変な服なら funny → other」
@@ -774,9 +794,21 @@ export const foodEntry = z.object({
    * basic・advanced は さくら食堂の メニュー。sample は 食品サンプルの 店（ケースの サンプルから 選ぶ）。
    * izakaya は 飲み会の 大皿（台本の eat で ずかんに 入る）。konbini は コンビニの たなで 選ぶと 入る。
    * shokudo は 社員食堂だけの 料理（日替わり定食。メニューは foodsFile の shokudo）。
+   * matsuri・bonenkai・hatsumode は その 行事の 食べ物（同 §20〜§22）。
    * hanami は 花見の お菓子（台本の eat で ずかんに 入る。docs/design/13_週ごとの並び.md §17）。
    */
-  level: z.enum(["basic", "advanced", "sample", "izakaya", "konbini", "shokudo", "hanami"]),
+  level: z.enum([
+    "basic",
+    "advanced",
+    "sample",
+    "izakaya",
+    "konbini",
+    "shokudo",
+    "hanami",
+    "matsuri",
+    "bonenkai",
+    "hatsumode",
+  ]),
   /** 「調べる」の サイト（content/research.json の food-<research>）。無ければ food-<id>。同じ 料理の 別の 店の 物で 使う。 */
   research: z
     .string()

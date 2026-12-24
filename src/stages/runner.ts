@@ -18,6 +18,7 @@ import { cardDate } from "@/lib/time-card";
 import { earlierWordsOf, pickCheckWords } from "@/lib/word-check";
 import { WORDS } from "@/lib/words";
 import { questEvents } from "@/stages/events";
+import { useMarine } from "@/lib/marine";
 import { lockExempt, mustStopAt } from "@/stages/lock-gate";
 import { initialPlay, usePlay, waits } from "@/stages/play-store";
 import { useLayout } from "@/three/layout";
@@ -56,6 +57,14 @@ function addMemo(id: string, title: string, text: string): void {
   const list = usePlay.getState().memos;
   if (list.some((x) => x.id === id)) return;
   usePlay.setState({ memos: [...list, { id, title, text }] });
+}
+
+/** メモの 文に、学生が 自分で 書いた 文を 足す。own が あって 1つも 書いて いなければ ""（メモを 出さない）。 */
+function withOwn(text: string, own?: string[]): string {
+  if (!own) return text;
+  const { texts } = useMarine.getState();
+  const wrote = own.map((k) => texts[k]?.trim()).filter(Boolean);
+  return wrote.length ? [text, ...wrote].join(" ") : "";
 }
 
 function doneTodo(id: string): void {
@@ -142,7 +151,10 @@ export class StageRunner {
       for (const b of s.beats) {
         if (b.t === "todo-add") addTodo(b.id, b.text);
         if (b.t === "todo-done") doneTodo(b.id);
-        if (b.t === "memo-add" && !/%[a-z]+%/.test(b.text)) addMemo(b.id, b.title, b.text);
+        if (b.t === "memo-add" && !/%[a-z]+%/.test(b.text)) {
+          const text = withOwn(b.text, b.own);
+          if (text) addMemo(b.id, b.title, text);
+        }
       }
     }
     let lastChapter = 0;
@@ -411,7 +423,11 @@ export class StageRunner {
       case "choice": {
         for (;;) {
           usePlay.setState({
-            choice: { prompt: beat.prompt, options: beat.options.map((o) => o.text) },
+            choice: {
+              prompt: beat.prompt,
+              options: beat.options.map((o) => o.text),
+              noWords: beat.noWords,
+            },
           });
           const i = await this.waitFor("choice");
           this.check();
@@ -492,7 +508,7 @@ export class StageRunner {
         doneTodo(beat.id);
         return;
       case "wear":
-        usePlay.setState({ wear: { outfit: beat.outfit, style: beat.style } });
+        usePlay.setState({ wear: { outfit: beat.outfit, style: beat.style, color: beat.color } });
         return;
       case "by-outfit":
         await this.runBeats(outfitBranch(beat, wornNow().outfit));
@@ -532,8 +548,8 @@ export class StageRunner {
       }
       case "memo-add": {
         // %heard% など、画面の部品が あとから 決めた 文を 入れる（決まって いなければ 書かない）
-        const text = fill(beat.text, usePlay.getState().vars);
-        if (/%[a-z]+%/.test(text)) return;
+        const text = withOwn(fill(beat.text, usePlay.getState().vars), beat.own);
+        if (!text || /%[a-z]+%/.test(text)) return;
         addMemo(beat.id, beat.title, text);
         if (!this.opts.fast) playSfx("pi");
         return;
