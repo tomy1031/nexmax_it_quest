@@ -5,11 +5,15 @@ import { mkdirSync } from "node:fs";
 /**
  * 仕事「本番で エラー（障害対応）」（docs/design/09_チケットと朝礼.md §8）を 最初から 最後まで 通す。
  * NMChat で 連絡を 受ける → ヘンディさんに 報告 → 本番で 再現（スマホの 幅だけ 押せない）→
- * イシューを 書く（重要度と 理由）→ PR を 読む → 本番で 直った ことを 確かめる → おわびの メール → 修了証。
+ * 昨日 変えた 物を 消して 原因を 見つける → イシューを 書く（重要度と 理由）→ PR を 読む →
+ * 本番で 直った ことを 確かめる → テストの 表に 1行 足す → おわびの メール（これからの ことも）→
+ * お店からの ビデオ →「作る 理由」を 書く（打ち合わせで 聞いて いない 学生）→ 山本社長の 次の 仕事 → 修了証。
  * 選ぶ 問題・書く 問題は、どれも 1回目に わざと まちがえる。
  */
 
 const SHOTS = "e2e-screens";
+/** テストの 表に 足す 1行（おわびの メールの「これからの こと」の 下書きに なる）。 */
+const TEAM_RULE = "何かを 足したら、スマホでも 見る。";
 mkdirSync(SHOTS, { recursive: true });
 
 type Play = {
@@ -60,6 +64,96 @@ async function repro(page: Page) {
   await expect(page.getByTestId("incident-verdict")).toHaveAttribute("data-ok", "true");
   await page.screenshot({ path: `${SHOTS}/shogai-repro-4-ok.png` });
   await page.getByTestId("incident-next").click();
+}
+
+/** 昨日 変えた 3つを 消したり 出したり して、スマホの 幅で 原因を 見つける。 */
+async function genin(page: Page) {
+  await expect(page.getByTestId("genin")).toBeVisible();
+  await expect(page.getByTestId("genin-viewport")).toHaveAttribute("data-device", "sp");
+  const result = page.getByTestId("genin-result");
+  const reserve = () => page.getByTestId("prod-reserve").click({ force: true });
+  const toggle = (id: string) => page.getByTestId(`genin-toggle-${id}`).click();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/shogai-genin-1.png` });
+  // 何も 消さないと、押せない
+  await reserve();
+  await expect(result).toHaveAttribute("data-ok", "false");
+  await expect(result).toContainText("押せません");
+  // 公開を 消すと、ボタンが 無い
+  await toggle("kokai");
+  await expect(page.getByTestId("prod-reserve")).toHaveCount(0);
+  await expect(page.getByTestId("genin-modosu")).toBeVisible();
+  await toggle("kokai");
+  // 2つ 消すと 押せるが、どちらが 原因か 分からない
+  await toggle("shashin");
+  await toggle("coupon");
+  await reserve();
+  await expect(result).toHaveAttribute("data-ok", "true");
+  await expect(page.getByTestId("genin-mada")).toBeVisible();
+  await expect(page.getByTestId("genin-next")).toHaveCount(0);
+  await page.screenshot({ path: `${SHOTS}/shogai-genin-2-mada.png` });
+  // 写真を もどして、帯だけ 消す
+  await toggle("shashin");
+  await reserve();
+  await expect(page.getByTestId("genin")).toHaveAttribute("data-done", "true");
+  await expect(page.getByTestId("genin-doushite")).toBeVisible();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${SHOTS}/shogai-genin-3-done.png` });
+  await page.getByTestId("genin-next").click();
+}
+
+/** チームの テストの 表に 1行 足す（1回目は 足りない）。 */
+async function tasu(page: Page) {
+  await expect(page.getByTestId("tasu")).toBeVisible();
+  await page.getByTestId("tasu-input").fill("がんばります。");
+  await page.getByTestId("tasu-send").click();
+  await expect(page.getByTestId("tasu-fix")).toBeVisible();
+  await expect(page.getByTestId("tasu-added")).toHaveCount(0);
+  await page.getByTestId("tasu-input").fill(TEAM_RULE);
+  await page.getByTestId("tasu-send").click();
+  await expect(page.getByTestId("tasu-added")).toBeVisible();
+  await expect(page.getByTestId("tasu-ok-0")).toBeVisible();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${SHOTS}/shogai-tasu.png` });
+  await page.getByTestId("tasu-next").click();
+}
+
+const saved = (page: Page) =>
+  page.evaluate(
+    () =>
+      JSON.parse(localStorage.getItem("nexmax-it-quest:yoyaku") ?? "{}").state as {
+        rule: string;
+        naze: string;
+      },
+  );
+
+/** 小川店長の ビデオ → 山本社長の 次の 仕事。 */
+async function video(page: Page, mode: string) {
+  await expect(page.getByTestId("video")).toHaveAttribute("data-mode", mode);
+  if (mode === "aoba-mise") {
+    await expect(page.getByTestId("video-e")).toHaveAttribute("data-end", "true", {
+      timeout: 60_000,
+    });
+    // 打ち合わせで「どうして」を 聞いて いない 学生の 言葉
+    await expect(page.getByTestId("video-lines")).toContainText("止まりました");
+    await page.screenshot({ path: `${SHOTS}/shogai-video-mise.png` });
+  } else if (mode === "naze") {
+    await page.getByTestId("video-say-input").fill("電話が 多くて、手が 止まるから。");
+    await page.getByTestId("video-say-send").click();
+    await expect(page.getByTestId("video-riyu")).toContainText("から");
+    expect((await saved(page)).naze).toBe("電話が 多くて、手が 止まるから。");
+    await page.screenshot({ path: `${SHOTS}/shogai-video-naze.png` });
+  } else {
+    await expect(page.getByTestId("video-talk")).toHaveAttribute("data-end", "true", {
+      timeout: 60_000,
+    });
+    await expect(page.getByTestId("video-next")).toHaveCount(0);
+    await page.getByTestId("video-say-input").fill("英語の ページが いいです。");
+    await page.getByTestId("video-say-send").click();
+    await expect(page.getByTestId("video-talk")).toContainText("プノンペン");
+    await page.screenshot({ path: `${SHOTS}/shogai-video-tsugi.png` });
+  }
+  await page.getByTestId("video-next").click();
 }
 
 async function issue(page: Page) {
@@ -169,6 +263,8 @@ async function mail(page: Page) {
   await expect(page.getByTestId("mail")).toBeVisible();
   await expect(page.getByTestId("mail-draft")).toContainText("tanaka@");
   await expect(page.getByTestId("mail-input-orei")).toHaveCount(0);
+  // 表に 足した 1行が、これからの ことの 下書きに 入る
+  await expect(page.getByTestId("mail-input-korekara")).toHaveValue(TEAM_RULE);
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/shogai-mail-1-write.png` });
   // 1回目: 田中さんの 下書きと 同じ 書き方（「バグでした。」は おわびに ならない）
@@ -185,6 +281,7 @@ async function mail(page: Page) {
   await expect(page.getByTestId("mail-verdict")).toContainText("不合格");
   await expect(page.getByTestId("mail-item-owabi")).toHaveAttribute("data-status", "missing");
   await expect(page.getByTestId("mail-item-hokoku")).toHaveAttribute("data-status", "ok");
+  await expect(page.getByTestId("mail-item-korekara")).toHaveAttribute("data-status", "ok");
   await expect(page.getByTestId("mail-source")).toHaveAttribute("data-source", "rule");
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/shogai-mail-2-fail.png` });
@@ -272,12 +369,17 @@ test("本番で エラーを 最初から 最後まで 通す", async ({ page })
             "wrap-report:shogai-renraku",
             "talk:shogai-renraku",
             "incident:aoba-reserve:repro",
+            "incident:aoba-reserve:genin",
             "incident:aoba-reserve:issue",
             "manga:tsugi",
             "pullreq:shogai-fix",
             "incident:aoba-reserve:verify",
             "tickets:shogai",
+            "incident:aoba-reserve:hyo-tasu",
             "mail:shogai-owabi",
+            "video:aoba-mise",
+            "video:naze",
+            "video:aoba-tsugi",
             "certificate:",
           ]);
           expect(tips).toEqual(["shogai", "saigen", "juyodo", "owabi-mail"]);
@@ -334,10 +436,15 @@ test("本番で エラーを 最初から 最後まで 通す", async ({ page })
         case "incident": {
           const mode = p.panel.mode ?? "";
           if (mode.endsWith(":repro")) await repro(page);
+          else if (mode.endsWith(":genin")) await genin(page);
+          else if (mode.endsWith(":hyo-tasu")) await tasu(page);
           else if (mode.endsWith(":issue")) await issue(page);
           else await verify(page);
           break;
         }
+        case "video":
+          await video(page, p.panel.mode!);
+          break;
         case "pullreq":
           await pullreq(page);
           break;
