@@ -97,7 +97,7 @@ function DengonMemo({ memoId, onDone }: { memoId: string; onDone: () => void }) 
       data-testid="dengon"
       data-phase={phase}
     >
-      <header className="flex items-center gap-3 bg-[#1d3557] px-4 py-2 text-white">
+      <header className="work-head flex items-center gap-3 px-4 py-2 text-white">
         <span aria-hidden className="text-2xl">
           ☎️
         </span>

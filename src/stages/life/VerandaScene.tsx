@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
-import { CanvasPanel } from "@/factory/CanvasPanel";
 import { FLAT } from "@/factory/kit";
-import { Prop } from "@/factory/props";
+import { Prop, SkyDome } from "@/factory/props";
+import { TownBackdrop } from "@/factory/town-backdrop";
 import { onFx } from "@/stages/events";
 import {
   binGeometry,
@@ -94,23 +94,15 @@ export function VerandaScene() {
       <directionalLight position={[2, 7, 6]} intensity={0.75} color="#e8eef5" />
       <ambientLight intensity={0.4} />
       <pointLight position={[0, 2.1, -0.8]} intensity={2.4} distance={3.4} color="#ffe2b8" />
-      <color attach="background" args={["#a9b5c1"]} />
+      {/* 台風の 前の 空と、下に 見える 町 */}
+      <SkyDome top="#56657a" bottom="#c9cfd2" clouds={0.85} cloudColor="#a3adb9" sun="#e0dccf" />
+      <TownBackdrop y={-7.2} near={13} far={64} haze="#b9c2c9" ground="#a9b09f" seed={12} />
       <mesh geometry={geo.room} material={FLAT} />
       <WalkSurface size={[VE_W, VE_D]} center={[0, VE_D / 2]} />
       {/* 窓の ガラス（右 半分。左は 開いて いる） */}
       <mesh position={[MADO_W / 4, MADO_H / 2, -0.02]} material={glass} raycast={() => null}>
         <boxGeometry args={[MADO_W / 2 - 0.05, MADO_H - 0.08, 0.02]} />
       </mesh>
-      {/* 台風の 前の 空 */}
-      <CanvasPanel
-        width={26}
-        height={18}
-        ppm={32}
-        position={[0, 5.4, 11]}
-        rotation={[0, Math.PI, 0]}
-        emissive
-        draw={drawStormSky}
-      />
       <Interactable
         id="hachi"
         approach={[HACHI[0] + 0.55, 0.85]}
@@ -179,28 +171,4 @@ export function VerandaScene() {
       <Ready />
     </>
   );
-}
-
-/** 灰色の 雲と、町の かげ。 */
-function drawStormSky(ctx: CanvasRenderingContext2D, w: number, h: number) {
-  const g = ctx.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, "#6f7d8d");
-  g.addColorStop(0.7, "#b9c4ce");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, w, h);
-  for (let i = 0; i < 34; i += 1) {
-    const x = ((i * 137) % 100) / 100;
-    const y = ((i * 61) % 58) / 100;
-    ctx.fillStyle = ["rgba(86,98,112,0.5)", "rgba(150,161,173,0.55)", "rgba(110,122,136,0.5)"][
-      i % 3
-    ]!;
-    ctx.beginPath();
-    ctx.ellipse(x * w, (0.04 + y) * h, w * 0.11, h * 0.07, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  for (let i = 0; i < 26; i += 1) {
-    const bh = h * (0.09 + ((i * 5) % 7) * 0.024);
-    ctx.fillStyle = ["#8b97a5", "#97a2ae", "#7f8b99"][i % 3]!;
-    ctx.fillRect(i * w * 0.04, h - bh - h * 0.12, w * 0.034, bh + h * 0.12);
-  }
 }

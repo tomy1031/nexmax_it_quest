@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { merge, FLAT } from "@/factory/kit";
 import { useSceneSeason } from "@/lib/season";
 import { useSettings } from "@/lib/store";
+import { FloorShadow } from "@/three/FloorShadow";
 
 import type { Parts, PaintFloor } from "./drawing";
 // この工房が置くのは描画だけ。衝突やタップには参加させない。
@@ -22,10 +23,13 @@ export function Surface({
   extent,
   y,
   draw,
+  shadow = true,
 }: {
   extent: [number, number, number, number];
   y: number;
   draw: PaintFloor;
+  /** 物の かげを 落とす（川など、床では ない 絵は false）。 */
+  shadow?: boolean;
 }) {
   const [x0, z0, x1, z1] = extent;
   const low = useSettings((s) => s.quality === "low");
@@ -50,13 +54,21 @@ export function Surface({
   }, [x0, z0, x1, z1, low, draw, season]);
   useEffect(() => () => texture.dispose(), [texture]);
   return (
-    <mesh
-      rotation={[-Math.PI / 2, 0, 0]}
-      position={[(x0 + x1) / 2, y, (z0 + z1) / 2]}
-      raycast={() => null}
-    >
-      <planeGeometry args={[x1 - x0, z1 - z0]} />
-      <meshBasicMaterial map={texture} alphaTest={0.5} toneMapped={false} />
-    </mesh>
+    <>
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[(x0 + x1) / 2, y, (z0 + z1) / 2]}
+        raycast={() => null}
+      >
+        <planeGeometry args={[x1 - x0, z1 - z0]} />
+        <meshBasicMaterial map={texture} alphaTest={0.5} toneMapped={false} />
+      </mesh>
+      {shadow && (
+        <FloorShadow
+          size={[x1 - x0, z1 - z0]}
+          position={[(x0 + x1) / 2, y + 0.004, (z0 + z1) / 2]}
+        />
+      )}
+    </>
   );
 }

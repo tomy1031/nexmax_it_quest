@@ -176,7 +176,10 @@ function ListPage({ set }: { set: WordSet }) {
         </div>
 
         {/* 週の タブ */}
-        <div className="flex flex-wrap gap-3 print:hidden" role="tablist">
+        <div
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 print:hidden"
+          role="tablist"
+        >
           {WORD_SETS.map((s) => {
             const on = s.id === set.id;
             return (

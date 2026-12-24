@@ -67,7 +67,7 @@ export function SekkeiPanel({ mode, onDone }: { mode: string; onDone: () => void
       data-testid="sekkei"
       data-mode={m}
     >
-      <header className="flex flex-wrap items-center gap-3 bg-[#1d3557] px-4 py-2 text-white">
+      <header className="work-head flex flex-wrap items-center gap-3 px-4 py-2 text-white">
         <span aria-hidden className="text-2xl">
           📐
         </span>
@@ -90,7 +90,7 @@ export function SekkeiPanel({ mode, onDone }: { mode: string; onDone: () => void
 function Lead({ text, done }: { text: string; done?: boolean }) {
   return (
     <p
-      className={`px-4 py-1.5 text-lg leading-[2.1] font-extrabold text-white ${done ? "bg-[#1f7a55]" : "bg-[#8f6626]"}`}
+      className={`lead-band px-4 py-1.5 text-lg leading-[2.1] font-extrabold ${done ? "is-done" : ""}`}
       role="status"
       data-testid="sekkei-lead"
     >

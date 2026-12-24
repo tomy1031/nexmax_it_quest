@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo } from "react";
 import { CanvasPanel } from "@/factory/CanvasPanel";
-import { block, box, cyl, FLAT, merge } from "@/factory/kit";
+import { block, box, cyl, FLAT, merge, ring } from "@/factory/kit";
 import { Prop, SkyDome } from "@/factory/props";
+import { TownBackdrop } from "@/factory/town-backdrop";
 import { AR_RUBY } from "@/factory/text-canvas";
 import { playSfx } from "@/lib/audio";
 import { t } from "@/lib/t";
@@ -10,7 +11,7 @@ import { Board } from "@/stages/life/InariScene";
 import { fitRuby } from "@/stages/life/weekend-draw";
 import { HitBox, PanelRows } from "@/stages/life/weekend-parts";
 import { usePlay } from "@/stages/play-store";
-import { b, pool, terrazzo, type PaintFloor, type Parts } from "@/stages/travel-art/drawing";
+import { b, bud, pool, terrazzo, type PaintFloor, type Parts } from "@/stages/travel-art/drawing";
 import { crown, shade } from "@/stages/travel-art/garden";
 import { Detail, Surface } from "@/stages/travel-art/surfaces";
 import { Crowd, Walkers } from "@/three/Crowd";
@@ -85,6 +86,15 @@ export function KobeEkiScene() {
     <>
       <Lights preset="day" />
       <SkyDome />
+      <TownBackdrop
+        kind="city"
+        near={26}
+        far={84}
+        ground="#d8d3ca"
+        landmark="wheel"
+        landmarkAt={318}
+        seed={9}
+      />
       <mesh geometry={station} material={FLAT} raycast={() => null} />
       <Detail make={trees} />
       <Surface draw={floor} extent={[-14, -7, 14, 12]} y={0.012} />
@@ -209,7 +219,7 @@ function drawTable(ctx: CanvasRenderingContext2D, w: number, h: number) {
 /** 3つの 入口の 建物（色の ちがう 門）と、うしろの 町。 */
 function stationGeometry() {
   const p: Parts = [
-    block(90, 0.04, 90, "#cfd3d6", { pos: [0, -0.06, 0] }),
+    block(56, 0.04, 56, "#d8d3ca", { pos: [0, -0.06, 0] }),
     // うしろの 長い 建物
     block(23, 7.6, 4, "#eee9df", { pos: [0, 0, GATE_Z - 3.4] }),
     box(23.4, 0.4, 4.6, "#c9c1b3", { pos: [0, 7.7, GATE_Z - 3.4] }),
@@ -228,21 +238,44 @@ function stationGeometry() {
       p.push(box(0.2, 0.04, 0.3, "#3f8fd0", { pos: [l.x + k * 1.05, 0.98, GATE_Z - 0.4] }));
     }
   }
-  // 遠くの ビル
-  for (const [x, z, w, h, c] of [
-    [-17, -13, 7, 19, "#d7dee6"],
-    [-7, -19, 8, 25, "#cdd8e2"],
-    [4, -21, 9, 31, "#dbe3ea"],
-    [16, -14, 7, 22, "#d3d9e0"],
-    [-20, 3, 6, 15, "#e2dcd2"],
-    [20, 2, 6, 17, "#dde1e4"],
-  ] as const) {
-    p.push(block(w, h, 6, c, { pos: [x, 0, z] }));
-    for (let y = 2.4; y < h - 1; y += 2.2) {
-      p.push(box(w * 0.86, 1.1, 0.06, "#9fc0d8", { pos: [x, y, z + 3.02] }));
-      if (Math.abs(x) > 18)
-        p.push(box(0.06, 1.1, 5, "#9fc0d8", { pos: [x - Math.sign(x) * (w / 2 + 0.02), y, z] }));
-    }
+  // 駅の 建物の かざり（れんがの こし・はしら・ガラスの ひさし・旗・花だん）
+  const face = GATE_Z - 1.38;
+  p.push(box(23.1, 0.9, 0.1, "#b9765c", { pos: [0, 0.45, face] }));
+  p.push(box(23.2, 0.12, 0.2, "#e2c9a8", { pos: [0, 0.95, face] }));
+  for (let i = 0; i < 7; i += 1) {
+    const x = -11.2 + i * 3.73;
+    p.push(box(0.34, 7.4, 0.2, "#fbf6ec", { pos: [x, 3.7, face] }));
+    p.push(box(0.5, 0.24, 0.3, "#d9b98d", { pos: [x, 7.36, face] }));
+  }
+  p.push(box(23.2, 0.2, 0.34, "#d9b98d", { pos: [0, 4.86, face] }));
+  // 屋根の まん中の 時計の 塔
+  p.push(box(3.4, 1.9, 2.6, "#fbf6ec", { pos: [0, 8.7, GATE_Z - 2.6] }));
+  p.push(box(3.8, 0.3, 3, "#b9765c", { pos: [0, 9.75, GATE_Z - 2.6] }));
+  p.push(
+    cyl(0.68, 0.08, "#fffdf6", { pos: [0, 8.72, GATE_Z - 1.27], rot: [Math.PI / 2, 0, 0] }, 24),
+  );
+  p.push(ring(0.7, 0.07, "#b9765c", { pos: [0, 8.72, GATE_Z - 1.22] }, 24));
+  p.push(box(0.07, 0.44, 0.03, "#4a4550", { pos: [0, 8.9, GATE_Z - 1.2] }));
+  p.push(box(0.32, 0.07, 0.03, "#4a4550", { pos: [0.14, 8.72, GATE_Z - 1.2] }));
+  // 広場の 旗と 花だん（歩く 所の 外）
+  const flags = ["#e8755f", "#f2c14e", "#4fa3a5", "#7f8fd0"];
+  for (const [i, x] of [-10.4, -7.4, 7.4, 10.4].entries()) {
+    p.push(cyl(0.06, 4.6, "#8b95a5", { pos: [x, 2.3, GATE_Z + 0.5] }));
+    p.push(box(0.75, 1.9, 0.04, flags[i]!, { pos: [x + 0.42, 3.45, GATE_Z + 0.5] }));
+    p.push(box(0.75, 0.3, 0.05, "#fffaf0", { pos: [x + 0.42, 2.75, GATE_Z + 0.5] }));
+    p.push(block(1.9, 0.4, 0.8, "#c9a584", { pos: [x, 0, GATE_Z + 0.5] }));
+    for (let k = 0; k < 9; k += 1)
+      p.push(
+        bud(
+          x - 0.8 + k * 0.2,
+          0.5 + (k % 2) * 0.05,
+          GATE_Z + 0.42 + (k % 3) * 0.1,
+          0.15,
+          0.14,
+          0.15,
+          ["#7fb868", "#f58ca5", "#ffd27a", "#7fb868", "#ffffff"][k % 5]!,
+        ),
+      );
   }
   for (const x of [-8.6, 8.6]) p.push(cyl(0.95, 0.5, "#b8a994", { pos: [x, 0.25, 6.2] }, 20));
   return merge(p);

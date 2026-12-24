@@ -2,6 +2,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type * as THREE from "three";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { Prop, SkyDome } from "@/factory/props";
+import { TownBackdrop } from "@/factory/town-backdrop";
 import { playSfx } from "@/lib/audio";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
@@ -174,6 +175,16 @@ export function NaraKoenScene() {
     <>
       <Lights preset="day" />
       <SkyDome />
+      {/* 公園の 外の 木・家・山なみ（塔の 前は あける） */}
+      <TownBackdrop
+        kind="sato"
+        center={[0, -4]}
+        near={24}
+        far={66}
+        open={[[228, 258]]}
+        ground="#a9cf86"
+        seed={5}
+      />
       <mesh geometry={far} material={FLAT} raycast={() => null} />
       <Detail make={grove} />
       <Surface draw={lawn} extent={[-10, -15, 10, 11]} y={0.012} />
@@ -387,14 +398,7 @@ function shopGeometry(): THREE.BufferGeometry {
 
 /** 遠くの 山と 五重の 塔・地面。 */
 function farGeometry(): THREE.BufferGeometry {
-  const p: Parts = [block(120, 0.04, 120, "#a9cf86", { pos: [0, -0.06, -20] })];
-  // なだらかな 山
-  for (const [x, z, w, h, c] of [
-    [-34, -62, 34, 11, "#7fae74"],
-    [6, -70, 44, 14, "#6f9f70"],
-    [44, -58, 30, 10, "#86b57a"],
-  ] as const)
-    p.push(bud(x, -1, z, w, h, 12, c));
+  const p: Parts = [block(60, 0.04, 60, "#a9cf86", { pos: [0, -0.06, -12] })];
   // 塔（5つの 屋根）
   const tx = -16;
   const tz = -36;

@@ -141,12 +141,119 @@ rt {
 /* 明るくやさしい パステル虹＆春空背景（ステージ選択・設定・ストーリー・管理者・修了証） */
 .bg-pastel-page {
   background-color: #e4f6ff;
+  /* 上から: 下の 景色（日本の 町の うすい 影絵）・花びら・空（docs/design/28_画面の見た目の底上げ.md §6） */
   background-image:
-    radial-gradient(rgb(255 255 255 / 0.72) 2.2px, transparent 2.2px),
-    radial-gradient(circle at 16% 12%, #fff8eb 0%, #e4f9ee 44%, #d3efff 100%);
+    var(--ui-nihon, none), var(--ui-petals, none),
+    linear-gradient(180deg, #c9ebff 0%, #e6f6fb 38%, #fff6ea 78%, #eaf6dc 100%);
+  background-repeat: repeat-x, repeat, no-repeat;
+  background-position:
+    50% 100%,
+    0 0,
+    0 0;
   background-size:
-    28px 28px,
+    auto min(40vh, 24rem),
+    400px 400px,
     100% 100%;
+}
+
+/* 発表の スライドは、字の じゃまに ならない ように 景色を 低く */
+.bg-slide {
+  background-size:
+    auto min(24vh, 13rem),
+    400px 400px,
+    100% 100%;
+  background-position:
+    50% calc(100% - 4.2rem),
+    0 0,
+    0 0;
+}
+@media print {
+  .bg-pastel-page {
+    background: #ffffff;
+  }
+}
+
+/* 日付と 時間の 札の 空（夜は 星、昼は 朝やけ）。字は 白 */
+.time-sky-night {
+  background:
+    radial-gradient(1.6px 1.6px at 12% 18%, #ffffff, transparent),
+    radial-gradient(1.4px 1.4px at 27% 9%, #dfe7ff, transparent),
+    radial-gradient(2px 2px at 41% 22%, #fff3c4, transparent),
+    radial-gradient(1.4px 1.4px at 58% 7%, #ffffff, transparent),
+    radial-gradient(1.8px 1.8px at 72% 17%, #ffffff, transparent),
+    radial-gradient(1.4px 1.4px at 85% 10%, #dfe7ff, transparent),
+    radial-gradient(2px 2px at 93% 27%, #fff3c4, transparent),
+    radial-gradient(1.5px 1.5px at 7% 42%, #dfe7ff, transparent),
+    radial-gradient(1.5px 1.5px at 90% 48%, #ffffff, transparent),
+    linear-gradient(180deg, #151d47 0%, #26346f 58%, #4b5794 100%);
+}
+.time-sky-day {
+  background: linear-gradient(180deg, #245a9f 0%, #2f73b8 62%, #4b8bc6 80%, #f3b98f 100%);
+}
+.time-sky-town {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: min(26vh, 14rem);
+  background: var(--ui-nihon, none) 50% 100% / auto 100% repeat-x;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.time-sky-night .time-sky-town {
+  filter: brightness(0.42) saturate(1.3) hue-rotate(18deg);
+  opacity: 0.8;
+}
+
+/* 仕事の 画面の 見出し（青い 海の 波の もよう。字は 白） */
+.work-head {
+  background-color: #235d82;
+  background-image:
+    radial-gradient(
+      circle at 50% 100%,
+      transparent 0 5px,
+      rgb(255 255 255 / 0.09) 5px 6.5px,
+      transparent 6.5px 10px,
+      rgb(255 255 255 / 0.09) 10px 11.5px,
+      transparent 11.5px
+    ),
+    linear-gradient(96deg, #1f4f7a 0%, #23698a 62%, #217382 100%);
+  background-size:
+    24px 12px,
+    100% 100%;
+  box-shadow: inset 0 -3px 0 rgb(245 191 59 / 0.85);
+}
+.work-head-green {
+  background-color: #2b6353;
+  background-image:
+    radial-gradient(
+      circle at 50% 100%,
+      transparent 0 5px,
+      rgb(255 255 255 / 0.09) 5px 6.5px,
+      transparent 6.5px 10px,
+      rgb(255 255 255 / 0.09) 10px 11.5px,
+      transparent 11.5px
+    ),
+    linear-gradient(96deg, #285647 0%, #2b6b58 62%, #2a7461 100%);
+}
+
+/* いま する ことの 帯（見出しの すぐ 下）。できたら 緑 */
+.lead-band {
+  color: #4c3417;
+  background: linear-gradient(180deg, #fff9e8, #ffefc9);
+  border-bottom: 2px solid #f1d592;
+}
+.lead-band.is-done {
+  color: #14523a;
+  background: linear-gradient(180deg, #effbf3, #d6f2e1);
+  border-bottom-color: #a5dcbd;
+}
+
+/* 問いの 箱（白い 紙に オレンジの 線） */
+.ask-box {
+  color: var(--color-ink);
+  background: linear-gradient(180deg, #ffffff, #fff8e9);
+  border: 2px solid #f1d592;
+  border-left: 9px solid #e58a2c;
+  box-shadow: 0 3px 0 rgb(216 195 160 / 0.45);
 }
 
 /* クリーム色の丸いカード（3D の上でも ページの上でも やさしく読みやすい） */

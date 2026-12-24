@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { box, merge, paint } from "@/factory/kit";
+import { wainscot } from "@/factory/room-finish";
 import { drawRuby, roundRect } from "@/factory/text-canvas";
 import { t } from "@/lib/t";
 import { CORAL, MINT, MINT_DEEP } from "@/stages/ses/neon-parts";
@@ -99,9 +100,10 @@ export const LOBBY_BLOCKS: Rect[] = [
 
 const WALL = "#f7f1e6";
 const FLOOR = "#ece4d6";
-const FLOOR_STONE = "#e2d8c6";
 
 /** 床・かべ・天井・入口の わく・ゲートの 両がわの 低い ガラスの かべの 台・エレベーターの 戸と わく・床の 案内の 線。 */
+const LOBBY_PANEL = { h: 1.1, face: "#e6c79d", rib: "#d8b083", cap: "#b98450", gap: 0.34 };
+
 export function lobbyGeometry(): THREE.BufferGeometry {
   const { minX, maxX, minZ, maxZ } = LOBBY;
   const W = maxX - minX;
@@ -128,11 +130,26 @@ export function lobbyGeometry(): THREE.BufferGeometry {
     box(0.04, 0.18, D, MINT, { pos: [minX + 0.02, 0.09, cz] }),
     box(0.04, 0.18, D, MINT, { pos: [maxX - 0.02, 0.09, cz] }),
   ];
-  // 床の 石の 目地（市松に 少し 色を 変える）
-  for (let x = minX + 1; x < maxX; x += 2)
-    for (let z = minZ + 1; z < maxZ; z += 2)
-      if ((Math.round(x) + Math.round(z)) % 4 === 0)
-        parts.push(box(1.96, 0.01, 1.96, FLOOR_STONE, { pos: [x, 0.004, z] }));
+  // かべの 木の 板・天井の 木の 線
+  parts.push(
+    ...wainscot("z", minX, minZ, maxZ, 1, LOBBY_PANEL),
+    ...wainscot("z", maxX, minZ, maxZ, -1, LOBBY_PANEL),
+    ...[-7.6, -3.6, 0.4, 4.4, 8.2].map((x) =>
+      box(0.5, 0.07, D, "#e4bf92", { pos: [x, H - 0.035, cz] }),
+    ),
+    // エレベーターの かべの 石と 木
+    ...[-6.8, -4.6, -2.4, 6.6].map((x) =>
+      box(1.5, H - 0.5, 0.05, "#dfb98c", { pos: [x, (H - 0.5) / 2, minZ + 0.03] }),
+    ),
+  );
+  // 受付の うしろの 板の 両がわの 木の こうし
+  for (let i = 0; i < 9; i += 1)
+    for (const s of [-1, 1])
+      parts.push(
+        box(0.05, 2.8, 0.05, "#c9955f", {
+          pos: [COUNTER[0] + s * (2.0 + i * 0.075), 1.42, RECEPTION_WALL_Z + 0.13],
+        }),
+      );
 
   // 受付の うしろの かべ（ミントの 板）
   parts.push(box(5.2, 2.9, 0.2, "#e4f5ef", { pos: [COUNTER[0], 1.45, RECEPTION_WALL_Z] }));

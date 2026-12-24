@@ -68,7 +68,7 @@ export default function IdoHappyoScreen() {
 
   return (
     <main
-      className="flex h-full flex-col items-center overflow-y-auto bg-[linear-gradient(160deg,#fff3ee,#f6efe0_55%,#e8f6e0)] p-4"
+      className="bg-pastel-page flex h-full flex-col items-center overflow-y-auto p-4"
       data-testid="team-happyo"
     >
       <div className="text-ink my-auto flex w-full max-w-3xl flex-col gap-4 rounded-[28px] border-[3px] border-[#d9cbb3] bg-[#fffaf0] p-6 shadow-xl">
@@ -218,11 +218,11 @@ function Slides({ plan, onEnd }: { plan: HappyoPlan; onEnd: () => void }) {
   const low = left <= 30;
   return (
     <main
-      className="text-ink flex h-full flex-col overflow-hidden bg-[#fdfcf8]"
+      className="text-ink bg-pastel-page bg-slide flex h-full flex-col overflow-hidden"
       data-testid="team-slides"
       data-slide={s?.id ?? "question"}
     >
-      <header className="flex min-h-16 items-center gap-4 bg-[#1f4f7a] px-6 pt-3 pb-2 text-white">
+      <header className="work-head flex min-h-16 items-center gap-4 px-6 pt-3 pb-2 text-white">
         <span className="rounded-lg bg-white/20 px-2 text-xl font-black tracking-widest">IDO</span>
         <span className="text-2xl font-extrabold">
           <RubyText text={s?.title ?? t("teamHappyo.qTitle")} />

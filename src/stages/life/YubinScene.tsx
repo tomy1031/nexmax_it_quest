@@ -5,6 +5,7 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { FLAT } from "@/factory/kit";
 import { JpProp } from "@/factory/jp-props";
 import { Prop, seasonTree, SkyDome } from "@/factory/props";
+import { TownBackdrop } from "@/factory/town-backdrop";
 import { drawRuby, FONT_FAMILY, measureRuby } from "@/factory/text-canvas";
 import { useSceneSeason } from "@/lib/season";
 import { useGame, useSettings } from "@/lib/store";
@@ -174,7 +175,18 @@ export function YubinScene() {
       <hemisphereLight args={["#9fb0ea", "#55588c", 1.02]} />
       <directionalLight position={[-5, 9, 6]} intensity={0.72} color="#b4c4ff" />
       <ambientLight intensity={0.3} color="#c3caf5" />
-      <SkyDome top="#1d2857" bottom="#5a69a8" />
+      <SkyDome top="#1d2857" bottom="#6b78bd" clouds={0.3} cloudColor="#8f9be0" />
+      <TownBackdrop
+        center={[0, 0]}
+        near={27}
+        far={72}
+        ground="#d5d2cf"
+        haze="#6b78bd"
+        landmark="tower"
+        landmarkAt={236}
+        seed={6}
+        night
+      />
       {/* 入口の あかりと 門の 街灯（あたたかい 色） */}
       <pointLight position={LAMP_POS} intensity={11} distance={8.5} color="#ffd794" />
       <pointLight

@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { JpProp } from "@/factory/jp-props";
 import { block, box, FLAT, merge, paint, stairs } from "@/factory/kit";
 import { cherryRecolor, Many, Prop, SkyDome } from "@/factory/props";
+import { TownBackdrop } from "@/factory/town-backdrop";
 import { addWorldBoxUv, surfaceTexture, texturedFlatMaterial } from "@/factory/surface-textures";
 import { broadSeason, useSceneSeason, type Season } from "@/lib/season";
 import { useSettings } from "@/lib/store";
@@ -210,6 +211,16 @@ export function OsakaCastleScene() {
     <>
       <Lights preset="day" />
       <SkyDome />
+      {/* 公園の 木の 向こうに、大阪の 町と 山なみ */}
+      <TownBackdrop
+        kind="city"
+        center={[0, -10]}
+        near={74}
+        far={138}
+        rise={0.62}
+        ground="#bfdc9f"
+        seed={3}
+      />
       <mesh geometry={ground} material={gravelMat} raycast={() => null} />
       <WalkSurface size={[26, 31]} center={[0, -4.5]} />
       <mesh geometry={water} raycast={() => null}>
@@ -336,7 +347,7 @@ function roadStrip(
 /** 地面（草・入口の 広場・門の 中の 砂利・道）。 */
 function groundGeometry(): THREE.BufferGeometry {
   return merge([
-    block(240, 0.04, 240, "#cfe6b6", { pos: [0, -0.06, -8] }),
+    block(96, 0.04, 96, "#bfdc9f", { pos: [0, -0.06, -8] }),
     block(18.4, 0.03, 12, "#efe5d0", { pos: [0, -0.03, 4.6] }),
     // 門の 中の 広い 所（砂利）
     block(24, 0.03, 15.4, "#ebe2cf", { pos: [0, -0.03, -12.6] }),
@@ -513,17 +524,6 @@ function backdropGeometry(season: Season): THREE.BufferGeometry {
         .scale(1, 0.95, 1)
         .translate(Math.cos(a) * d, r * 0.75, -17 - Math.sin(a) * d * 0.95),
     );
-  }
-  const glass = ["#b9d3e6", "#c9dcea", "#a9c6dd", "#d5e2ea"];
-  for (let i = 0; i < 16; i += 1) {
-    const x = -52 + i * 7 + rnd(i + 7) * 3;
-    const h = 9 + rnd(i + 20) * 13;
-    const w = 4 + rnd(i + 31) * 2.6;
-    const z = -74 - rnd(i + 3) * 14;
-    parts.push(block(w, h, 5, glass[i % 4]!, { pos: [x, 0, z] }));
-    // 窓の 帯
-    for (let y = 2; y < h - 1; y += 2)
-      parts.push(box(w + 0.05, 0.7, 5.05, "#e9f3f8", { pos: [x, y, z] }));
   }
   return merge(parts);
 }

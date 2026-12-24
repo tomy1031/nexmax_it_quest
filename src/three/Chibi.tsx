@@ -57,6 +57,8 @@ export interface ChibiBuild {
   wide: number;
 }
 /** 頭を 小さく した とき、首が あかない ように 下げる 長さ（頭の 半径）。 */
+/** 場面の かげ（SceneShadows）に 入れない。動くたびに 描き直さない ため、足もとの かげ だけに する。 */
+const NO_SHADOW = { noShadow: true };
 const HEAD_DROP = 0.24;
 const NORMAL_BUILD: ChibiBuild = { head: 1, leg: 1, arm: 1, wide: 1 };
 
@@ -515,7 +517,7 @@ export function Chibi({
           renderOrder={1}
         />
       )}
-      <group ref={root} scale={scale}>
+      <group ref={root} scale={scale} userData={NO_SHADOW}>
         {/* 腰を中心に曲げる（おじぎ）ため、体は腰の高さに置き、中身を下げる */}
         <group ref={body} position={[0, hipY * build.leg, 0]}>
           <group position={[0, -hipY, 0]}>

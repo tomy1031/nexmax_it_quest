@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { block, box, cyl, merge, paint } from "@/factory/kit";
+import { wainscot } from "@/factory/room-finish";
 import { drawRuby, measureRuby } from "@/factory/text-canvas";
 import { t } from "@/lib/t";
 import { CORAL_DEEP, drawAppScreen, MINT, MINT_DEEP } from "@/stages/ses/neon-parts";
@@ -103,6 +104,8 @@ const WOOD = "#d9b98c";
 const WOOD_DARK = "#a9875e";
 
 /** 部屋（床・天井・かべ・窓の 枠）と、長い テーブル・見本の ケース・タッチの 機械・レジの 台・返す 棚・調味料の 台。 */
+const PANEL = { h: 0.95, face: "#e6c79d", rib: "#d8b083", cap: "#b98450", gap: 0.26 };
+
 export function shokudoGeometry(): THREE.BufferGeometry {
   const { minX, maxX, minZ, maxZ } = ROOM;
   const W = maxX - minX;
@@ -112,8 +115,10 @@ export function shokudoGeometry(): THREE.BufferGeometry {
     // 床（明るい 木）・天井
     box(W, 0.1, D, "#e8dcc6", { pos: [0, -0.05, 0] }),
     box(W, 0.1, D, "#fdfaf4", { pos: [0, H + 0.05, 0] }),
-    // 窓ぎわの 明るい 床（日だまりの 色）
-    box(W, 0.01, 1.6, "#f1e6cf", { pos: [0, 0.006, minZ + 0.8] }),
+    // こしの 板（左・手前の かべ）と、天井の 木の はり
+    ...wainscot("z", minX, minZ + 0.2, maxZ, 1, PANEL),
+    ...wainscot("x", maxZ, minX, RETURN[0] - 0.7, -1, PANEL),
+    ...[-3.4, -1.1, 1.2, 3.5].map((z) => box(W, 0.16, 0.2, "#dcb282", { pos: [0, H - 0.08, z] })),
     // 左右の かべ
     box(0.2, H, D, WALL, { pos: [minX - 0.1, H / 2, 0] }),
     box(0.2, H, D, WALL, { pos: [maxX + 0.1, H / 2, 0] }),

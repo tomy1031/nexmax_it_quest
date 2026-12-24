@@ -1,5 +1,6 @@
 import type * as THREE from "three";
 import { box, merge } from "@/factory/kit";
+import { wainscot } from "@/factory/room-finish";
 import { drawRuby, FONT_FAMILY, roundRect } from "@/factory/text-canvas";
 import { t } from "@/lib/t";
 import type { Rect, V3 } from "@/three/layout";
@@ -67,7 +68,8 @@ export const SHELF = { x: OFFICE.minX + 0.22, minZ: -3.7, maxZ: 2.6, h: 2.05, d:
 /** 壁の 時計（手前の かべの 内がわ）。 */
 export const CLOCK: V3 = [1.6, 2.2, OFFICE.maxZ - 0.02];
 
-const WALL = "#f6efe3";
+const WOOD_PANEL = { h: 0.94, face: "#e6c79d", rib: "#d8b083", cap: "#b98450", gap: 0.24 };
+const WALL = "#fdf5e6";
 const WALL_OUT = "#eef3ef";
 
 export function officeGeometry(): THREE.BufferGeometry {
@@ -82,7 +84,18 @@ export function officeGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [
     // 床（明るい 木の 色）・じゅうたん（机の 島の 下）・天井
     box(W, 0.1, D, "#e3d6c1", { pos: [0, -0.05, cz] }),
-    box(4.2, 0.01, 3.2, "#cde3de", { pos: [-1.6, 0.006, 0.4] }),
+    // ろうかと 部屋の かべの こしの 板
+    ...wainscot("x", maxZ + 0.2, dr + 0.06, hw.maxX, 1, WOOD_PANEL),
+    ...wainscot("x", hw.maxZ, hw.minX, hw.maxX, -1, WOOD_PANEL),
+    ...wainscot("z", hw.maxX, hw.minZ, hw.maxZ, -1, WOOD_PANEL),
+    ...wainscot("z", maxX, minZ + 0.3, maxZ, -1, WOOD_PANEL),
+    ...wainscot("x", maxZ, LOCKER.x0 + LOCKER.colW * LOCKER.cols + 0.1, maxX, -1, WOOD_PANEL),
+    // 天井の ふちの 木の 線
+    box(W, 0.08, 0.05, "#d9ab78", { pos: [0, H - 0.08, maxZ - 0.03] }),
+    box(0.05, 0.08, D, "#d9ab78", { pos: [maxX - 0.03, H - 0.08, cz] }),
+    box(hw.maxX - hw.minX, 0.08, 0.05, "#d9ab78", {
+      pos: [(hw.minX + hw.maxX) / 2, H - 0.08, maxZ + 0.23],
+    }),
     box(W, 0.1, D, "#fcf9f3", { pos: [0, H + 0.05, cz] }),
     // 左右の かべ
     box(0.2, H, D, WALL, { pos: [minX - 0.1, H / 2, cz] }),

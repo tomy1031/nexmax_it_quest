@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { block, box, cyl, merge } from "@/factory/kit";
+import { wainscot } from "@/factory/room-finish";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { stool } from "@/stages/life/kuyakusho-parts";
 import type { Rect, Shot, V3 } from "@/three/layout";
@@ -15,6 +16,11 @@ export const ROOM_W = 11;
 export const ROOM_D = 8;
 export const WALL_H = 3;
 export const DOOR_X = -2.4;
+/** 見える 部屋の 高さ・奥行き（入口の 外の ろうかまで）。 */
+export const VIEW_H = 3.7;
+export const VIEW_D = 12;
+export const VIEW_Z = 2;
+const KEN_PANEL = { h: 0.96, face: "#f0dcbc", rib: "#e3c79c", cap: "#c39a66", gap: 0.26 };
 
 /** 受付（左の かべの 前。受付の 人は +x を 向く）。 */
 export const RECEPTION_POS: V3 = [-4.95, 0, 1.55];
@@ -183,15 +189,20 @@ function doctor(): THREE.BufferGeometry[] {
 /** 会場の 形（床・かべ・ブース・受付・いす。1つに まとめる）。 */
 export function roomGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [
-    box(ROOM_W, 0.1, ROOM_D, "#e3ece6", { pos: [0, -0.05, 0] }),
-    box(ROOM_W, WALL_H, 0.2, WALL, { pos: [0, WALL_H / 2, -4.1] }),
-    box(0.2, WALL_H, ROOM_D, WALL, { pos: [-5.6, WALL_H / 2, 0] }),
-    box(0.2, WALL_H, ROOM_D, WALL, { pos: [5.6, WALL_H / 2, 0] }),
+    // 床・かべ・天井。入口の 外の ろうかまで つづけて 見せる（カメラが さがる 所）
+    box(ROOM_W, 0.1, VIEW_D, "#e9efe6", { pos: [0, -0.05, VIEW_Z] }),
+    box(ROOM_W, VIEW_H, 0.2, WALL, { pos: [0, VIEW_H / 2, -4.1] }),
+    box(0.2, VIEW_H, VIEW_D, WALL, { pos: [-5.6, VIEW_H / 2, VIEW_Z] }),
+    box(0.2, VIEW_H, VIEW_D, WALL, { pos: [5.6, VIEW_H / 2, VIEW_Z] }),
+    box(ROOM_W + 0.4, 0.1, VIEW_D, "#fffdf6", { pos: [0, VIEW_H + 0.05, VIEW_Z] }),
+    box(ROOM_W, 0.26, 0.03, "#8fd0c4", { pos: [0, 3.34, -3.98] }),
+    box(ROOM_W, 0.05, 0.04, "#d8b98d", { pos: [0, 3.19, -3.975] }),
+    ...wainscot("z", 5.5, -1.5, 8, -1, KEN_PANEL),
+    ...wainscot("z", -5.5, 2.7, 8, 1, KEN_PANEL),
     box(ROOM_W, 0.12, 0.02, "#a7c9c3", { pos: [0, 0.06, -3.99] }),
     // 手前の ひくい かべ（入口は あける）
     box(DOOR_X - 0.8 + 5.5, 0.35, 0.12, WALL, { pos: [(DOOR_X - 0.8 - 5.5) / 2, 0.175, 4] }),
     box(5.5 - DOOR_X - 0.8, 0.35, 0.12, WALL, { pos: [(DOOR_X + 0.8 + 5.5) / 2, 0.175, 4] }),
-    box(1.5, 0.012, 0.7, "#6f8a85", { pos: [DOOR_X, 0.006, 3.55] }),
     // 受付の カウンター
     block(0.55, COUNTER_Y - 0.03, 2.3, "#d2ab7c", { pos: [COUNTER_X, 0, 1.55] }),
     box(0.65, 0.05, 2.36, "#fbf7ef", { pos: [COUNTER_X + 0.02, COUNTER_Y - 0.02, 1.55] }),
@@ -211,10 +222,6 @@ export function roomGeometry(): THREE.BufferGeometry {
     ...xray(),
     ...doctor(),
   ];
-  for (let x = 0; x < ROOM_W; x += 1)
-    for (let z = 0; z < ROOM_D; z += 1)
-      if ((x + z) % 2 === 0)
-        parts.push(box(1, 0.004, 1, "#edf3ef", { pos: [-5 + x, 0.002, -3.5 + z] }));
   // ブースの 間の しきり
   for (const x of EDGES)
     parts.push(

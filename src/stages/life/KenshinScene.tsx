@@ -4,6 +4,8 @@ import { FLAT } from "@/factory/kit";
 import { Prop } from "@/factory/props";
 import { drawRuby, measureRuby } from "@/factory/text-canvas";
 import { ContactShadow, WallAoStrip } from "@/factory/wood-texture";
+import { stoneFloor, WallPicture } from "@/factory/room-finish";
+import { Surface } from "@/stages/travel-art/surfaces";
 import { t, type UiKey } from "@/lib/t";
 import { onFx } from "@/stages/events";
 import {
@@ -28,6 +30,9 @@ import {
   UKETSUKE_STAND,
   WAIT_XS,
   WAIT_Z,
+  VIEW_D,
+  VIEW_H,
+  VIEW_Z,
   WALL_H,
 } from "@/stages/life/kenshin-parts";
 import { usePlay } from "@/stages/play-store";
@@ -51,6 +56,30 @@ import { placePlayer } from "@/three/player";
  *   演出（fx）: st-1〜st-4（その ブースの 中に 立つ）
  */
 const STATIONS = [1, 2, 3, 4] as const;
+/** 明るい 市松の 床と、入口の マット。 */
+const FLOOR: [number, number, number, number] = [
+  -ROOM_W / 2,
+  VIEW_Z - VIEW_D / 2,
+  ROOM_W / 2,
+  VIEW_Z + VIEW_D / 2,
+];
+const LAMPS: [number, number][] = [-3.6, 0, 3.6].flatMap((x) =>
+  [-2.8, 0.6, 4.6].map((z) => [x, z] as [number, number]),
+);
+const floor = stoneFloor(FLOOR, {
+  a: "#f4f6ee",
+  b: "#dcebe3",
+  step: 1,
+  checker: true,
+  grout: "#7f9a9044",
+  lamps: LAMPS,
+  marks: (ctx) => {
+    ctx.fillStyle = "#4f8f86";
+    ctx.fillRect(DOOR_X - 0.75, 3.2, 1.5, 0.7);
+    ctx.fillStyle = "#6fab9f";
+    for (let k = 0; k < 8; k += 1) ctx.fillRect(DOOR_X - 0.66 + k * 0.17, 3.27, 0.09, 0.56);
+  },
+});
 
 export function KenshinScene() {
   useSceneLayout({
@@ -89,7 +118,7 @@ export function KenshinScene() {
 
   return (
     <>
-      <hemisphereLight args={["#ffffff", "#d8e4dc", 1.8]} />
+      <hemisphereLight args={["#ffffff", "#e6e6d6", 1.9]} />
       <directionalLight position={[2, 8, 6]} intensity={0.95} color="#ffffff" />
       <ambientLight intensity={0.45} color="#fbfffd" />
       <pointLight position={[-3, 2.7, 1]} intensity={4} distance={10} color="#fffaf0" />
@@ -99,6 +128,28 @@ export function KenshinScene() {
       <WallAoStrip position={[0, -3.98]} length={ROOM_W} depth={0.4} rotationY={0} opacity={0.3} />
       <ContactShadow position={[-4.25, 1.55]} size={[0.9, 2.6]} opacity={0.34} />
       <ContactShadow position={[WAIT_XS[1], WAIT_Z]} size={[2.3, 0.8]} opacity={0.32} />
+      <Surface extent={FLOOR} y={0.003} draw={floor} />
+      {LAMPS.map(([x, z]) => (
+        <mesh key={`${x}${z}`} position={[x, VIEW_H - 0.02, z]} raycast={() => null}>
+          <boxGeometry args={[1.5, 0.04, 0.6]} />
+          <meshBasicMaterial color="#fffef8" toneMapped={false} />
+        </mesh>
+      ))}
+      <WallPicture
+        src="ui/bg-area-team.webp"
+        w={1.9}
+        h={1.05}
+        position={[5.46, 1.85, 0.9]}
+        yaw={-Math.PI / 2}
+      />
+      <WallPicture
+        src="posters/ginkgo.webp"
+        w={0.8}
+        h={0.86}
+        crop={[0, 0, 1]}
+        position={[5.46, 1.85, 2.9]}
+        yaw={-Math.PI / 2}
+      />
       <WalkSurface size={[ROOM_W, ROOM_D]} center={[0, 0]} />
 
       {/* 会場の 名前（受付の うしろの かべ）と 受付の 札 */}

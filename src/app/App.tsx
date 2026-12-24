@@ -101,6 +101,8 @@ export function App() {
     s.setProperty("--ui-btn-sky", `url("${b}img/ui/btn-sky.webp")`);
     s.setProperty("--ui-btn-gold", `url("${b}img/ui/btn-gold.webp")`);
     s.setProperty("--ui-btn-coral", `url("${b}img/ui/btn-coral.webp")`);
+    s.setProperty("--ui-nihon", `url("${b}img/ui/bg-nihon.svg")`);
+    s.setProperty("--ui-petals", `url("${b}img/ui/bg-petals.svg")`);
     s.setProperty("--ui-panel-frame", `url("${b}img/ui/ui-panel-frame.webp")`);
   }, []);
 

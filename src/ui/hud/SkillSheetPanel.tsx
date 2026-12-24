@@ -306,7 +306,7 @@ export function SkillSheetPanel({ mode, onDone }: { mode?: string; onDone: () =>
 
 function Header({ title }: { title: string }) {
   return (
-    <header className="flex items-center gap-3 bg-[#2f5d50] px-4 py-2 text-white">
+    <header className="work-head work-head-green flex items-center gap-3 px-4 py-2 text-white">
       <span aria-hidden className="text-2xl">
         📄
       </span>

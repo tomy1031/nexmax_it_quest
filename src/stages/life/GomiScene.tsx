@@ -4,7 +4,8 @@ import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { JpMany, JpProp } from "@/factory/jp-props";
-import { Prop, seasonTree } from "@/factory/props";
+import { Prop, seasonTree, SkyDome } from "@/factory/props";
+import { TownBackdrop } from "@/factory/town-backdrop";
 import { drawRuby } from "@/factory/text-canvas";
 import { useSceneSeason } from "@/lib/season";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
@@ -264,7 +265,16 @@ export function GomiScene() {
       <hemisphereLight args={["#d6f2ff", "#d4efd6", 2.2]} />
       <directionalLight position={[6, 12, 8]} intensity={2.3} color="#fff6e6" />
       <ambientLight intensity={0.55} color="#fff9ff" />
-      <color attach="background" args={["#bfe6ff"]} />
+      <SkyDome />
+      <TownBackdrop
+        center={[0, 0]}
+        near={27}
+        far={72}
+        ground="#dcd8c8"
+        landmark="tower"
+        landmarkAt={236}
+        seed={6}
+      />
       <mesh geometry={ground} material={FLAT} raycast={() => null} />
       <WalkSurface
         size={[PLAZA.maxX - PLAZA.minX + 2, PLAZA.maxZ - PLAZA.minZ + 2]}
