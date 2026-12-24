@@ -4,7 +4,7 @@ import { mkdirSync } from "node:fs";
 
 /**
  * 仕事「会社の 電話（上級）：聞いて メモする」（docs/design/09_チケットと朝礼.md §11-7）を 最初から 最後まで 通す。
- * 行き先 ボード → 電話に 出る → 相手（Aoba 青山店の 店長）の 声を 聞いて 答える（書く／言う）→
+ * 行き先 ボード → 電話に 出る → 相手（Aoba 青山店の 小川店長）の 声を 聞いて 答える（書く／言う）→
  * 番号を 復唱（相手が 1回 数字を 直す）→ 時間が 6時に 変わる → 見本なしで 伝言メモ → 机に 置く →
  * 次の 日: 自分から 電話を かける（番号を 打つ → 名乗る → 店長を 呼んで もらう → 用件 → お礼 → 切る。§11-8）→ 修了証。
  * 1本目: キーが 無い（ブラウザの 声。作り物の __fakeSpeak）。字は かくれて いて、2回 聞き直すと 字を 見られる。
@@ -68,7 +68,7 @@ async function callSpeech(page: Page, tag: string) {
       const said = await page.evaluate(
         () => (window as unknown as { __fakeSpeak: string[] }).__fakeSpeak,
       );
-      expect(said.join(" ")).toContain("店長");
+      expect(said.join(" ")).toContain("おがわ");
       await page.screenshot({ path: `${SHOTS}/${tag}-call-1-hidden.png` });
       // 2回 聞き直すと「字を 見る」が 出る。見ると ヒントの 段が 上がる
       await expect(page.getByTestId("call-show-text")).toHaveCount(0);
@@ -154,7 +154,7 @@ async function callLive(page: Page, tag: string) {
 /** 自分から かける 電話の 答え（番ごと。人が 代わる 番は 学生の 番では ない）。 */
 const OUT_ANSWERS: [turn: number, wrong: string, right: string][] = [
   [0, "もしもし、ソクです。", "お世話に なって おります。ネクストメイクの ソクです。"],
-  [1, "写真の 件です。", "店長は いらっしゃいますか。"],
+  [1, "写真の 件です。", "小川店長は いらっしゃいますか。"],
   [3, "写真の 件です。", "ネクストメイクの ソクです。写真の 件で お電話しました。"],
   [4, "15枚 お願いします。", "写真は 5枚 お願いします。"],
   [5, "ありがとう ございます。", "ありがとう ございます。失礼します。"],
@@ -165,6 +165,7 @@ async function dial(page: Page, tag: string) {
   const call = page.getByTestId("call");
   await expect(call).toHaveAttribute("data-phase", "ring");
   await expect(page.getByTestId("call-prep")).toContainText("03-6345-0123");
+  await expect(page.getByTestId("call-prep")).toContainText("小川");
   await expect(page.getByTestId("call-pickup")).toHaveCount(0);
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/${tag}-out-0-dial.png` });
@@ -251,7 +252,7 @@ async function memo(page: Page, tag: string, notes: string) {
   await expect(page.getByTestId("dengon-item-jikan")).toHaveAttribute("data-status", "missing");
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/${tag}-memo-2-fail.png` });
-  await fill({ dare: "Aoba 青山店の 店長", bango: "携帯 090-0246-1375", jikan: "6時までに" });
+  await fill({ dare: "Aoba 青山店の 小川店長", bango: "携帯 090-0246-1375", jikan: "6時までに" });
   await page.getByTestId("dengon-check").click();
   await expect(page.getByTestId("dengon-verdict")).toHaveAttribute("data-ok", "true");
   await page.waitForTimeout(300);

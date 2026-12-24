@@ -1283,6 +1283,8 @@ export const dengonTask = z.object({
   to: learnerText,
   /** 電話を 受けた 時間（メモの 上に 自動で 入る）。 */
   time: z.string().regex(/^\d{1,2}:\d{2}$/),
+  /** 電話を くれた 人（「電話で 聞いた こと」の 名前の 札）。無ければ 山本社長。 */
+  caller: z.enum(["yamamoto", "ogawa"]).optional(),
   /** 電話で 聞いた こと（相手の 言った 文。台本の say と 同じ 文）。 */
   call: z.array(learnerText).min(1),
   /** 失敗の 例（架空の 山田さんの メモ）。上級（noCrib）では 出さない。 */

@@ -4,9 +4,11 @@ import { mkdirSync } from "node:fs";
 
 /**
  * 仕事「会社の 電話：伝言メモを 書く」（docs/design/09_チケットと朝礼.md §11）を 最初から 最後まで 通す。
- * 会議中の 札 → 電話が 鳴る → 出る（はじめの ことばを 選ぶ）→ 声で 言う（作り物の 声）→「ヘンディは 会議中で ございます」を 選ぶ →
- * 山田さんの メモを 見る（選ぶ）→ 伝言メモを 書く（4つの 欄）→ ヘンディさんの 机に 置く → ヘンディさんが もどる → 修了証。
- * 選ぶ 問題・書く 問題は、どれも 1回目に わざと まちがえる。Gemini の キーは 無い（決まりで 判定する）。
+ * ヘンディさんに 先週の お礼 → 電話が 鳴る → 出る（名乗り）→ 保留 → 会議室を 見る → 電話に もどる →
+ * 「会議中です」→ 聞いた 数を くり返す → ほかに 聞く（9人）→ 田中さんの メモを 見る（選ぶ）→
+ * 伝言メモを 書く（だれから・何の 件・何が どう 変わるか）→ ヘンディさんの 机に 置く → ヘンディさんが もどる → 修了証。
+ * 声の 会話（作り物の 声）は、はじめに 足りない 言い方を する。選ぶ 問題・書く 問題は、1回目に わざと まちがえる。
+ * Gemini の キーは 無い（決まりで 判定する）。
  */
 
 const SHOTS = "e2e-screens";
@@ -39,39 +41,61 @@ async function dengon(page: Page) {
       await page.getByTestId(`dengon-input-${id}`).fill(text);
   };
   await expect(page.getByTestId("dengon")).toBeVisible();
-  // 左に 電話で 聞いた こと（番号）と 山田さんの メモ。受けた 人は 自分の 名前
-  await expect(page.getByTestId("dengon-call")).toContainText("06-1357-2468");
+  // 左に 電話で 聞いた こと（8人まで）と 山田さんの メモ。受けた 人は 自分の 名前
+  await expect(page.getByTestId("dengon-call")).toContainText(/8人(にん)?までに/);
+  // 名前の 札は、電話を くれた 小川店長
+  await expect(page.getByTestId("dengon-call")).toContainText("店長");
   await expect(page.getByTestId("dengon-draft")).toContainText("ありました");
+  await expect(page.locator('[data-testid^="dengon-input-"]')).toHaveCount(3);
   await expect(page.getByTestId("dengon-taken")).toContainText("ソク");
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/denwa-memo-1-write.png` });
-  // 1回目: 山田さんと 同じ「電話が ありました」＋ 番号の 数字の まちがい ＋ 会議の 時間
+  // 1回目: 山田さんと 同じ「電話が ありました」＋ 数の 向きが 逆
   await fill({
     dare: "電話が ありました。",
-    ken: "予約の 画面の 件",
-    bango: "06-1357-2486",
-    jikan: "2時30分",
+    ken: "予約の 人数の 件",
+    kawari: "8人から 10人",
   });
   await page.getByTestId("dengon-check").click();
   await expect(page.getByTestId("dengon-verdict")).toHaveAttribute("data-ok", "false");
   await expect(page.getByTestId("dengon-verdict")).toContainText("不合格");
   await expect(page.getByTestId("dengon-item-dare")).toHaveAttribute("data-status", "missing");
   await expect(page.getByTestId("dengon-item-ken")).toHaveAttribute("data-status", "ok");
-  await expect(page.getByTestId("dengon-item-bango")).toHaveAttribute("data-status", "missing");
-  await expect(page.getByTestId("dengon-item-jikan")).toHaveAttribute("data-status", "missing");
+  await expect(page.getByTestId("dengon-item-kawari")).toHaveAttribute("data-status", "missing");
   await expect(page.getByTestId("dengon-fix")).toContainText("名前");
   await expect(page.getByTestId("dengon-source")).toHaveAttribute("data-source", "rule");
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/denwa-memo-2-fail.png` });
-  // 2回目: だれから・番号・時間を 直す（全角の 数字でも よい）
-  await fill({ dare: "Aobaの 山本社長", bango: "０６－１３５７－２４６８", jikan: "4時までに" });
+  // 2回目: だれから・数を 直す（全角の 数字でも よい）
+  await fill({ dare: "Aobaの 小川店長", kawari: "１０人から ８人に" });
   await page.getByTestId("dengon-check").click();
   await expect(page.getByTestId("dengon-verdict")).toHaveAttribute("data-ok", "true");
-  await expect(page.getByTestId("dengon-item-bango")).toHaveAttribute("data-status", "ok");
+  await expect(page.getByTestId("dengon-item-kawari")).toHaveAttribute("data-status", "ok");
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/denwa-memo-3-pass.png` });
   await page.getByTestId("dengon-next").click();
 }
+
+/** 声の 会話の 代わり（はじめに 足りない 言い方 → 次で 合格）。 */
+const FAKE: Record<string, { answers: string[]; reply: string }> = {
+  "denwa-orei": {
+    answers: ["おはようございます。", "おはようございます。先週はありがとうございました。"],
+    reply: "いいえ。質問、よかったですよ。",
+  },
+  "denwa-nanori": {
+    answers: ["もしもし", "お電話ありがとうございます。ネクストメイクのソクです。"],
+    reply: "Aobaの小川です。",
+  },
+  "denwa-inai": {
+    answers: ["いません。", "申し訳ございません。ヘンディは、会議中です。"],
+    reply: "そうですか。",
+  },
+  "denwa-fukusho8": { answers: ["はい", "8人までですね。"], reply: "はい。8人までです。" },
+  "denwa-hoka": {
+    answers: ["9人の時は、どうしますか。"],
+    reply: "お店に 電話を ください、と 書いて ください。",
+  },
+};
 
 test("会社の 電話で 伝言メモを 書く ステージを 最初から 最後まで 通す", async ({ page }) => {
   test.setTimeout(21 * 60 * 1000);
@@ -138,20 +162,33 @@ test("会社の 電話で 伝言メモを 書く ステージを 最初から �
           await page.waitForTimeout(500);
           await page.screenshot({ path: `${SHOTS}/denwa-zz-certificate.png` });
           expect(panels).toEqual([
-            "talk:denwa-uketsuke",
-            "talk:denwa-fukusho",
-            "dengon:aoba-yamamoto",
+            "talk:denwa-orei",
+            "talk:denwa-nanori",
+            "talk:denwa-inai",
+            "talk:denwa-fukusho8",
+            "talk:denwa-hoka",
+            "dengon:aoba-ogawa",
             "certificate:",
           ]);
-          expect(tips).toEqual(["uchi-san", "dengon-memo"]);
+          expect(tips).toEqual(["uchi-san"]);
           expect(waits).toEqual([
+            "click:hendy",
+            "click:phone",
+            "click:phone",
             "click:door-a",
             "click:phone",
             "click:my-desk",
             "click:hendy-desk",
             "click:hendy",
           ]);
-          expect(choices).toBe(3);
+          expect(choices).toBe(1);
+          // 9人の 時を 聞けたら、あとの ステージ（設計書）の ために 覚える
+          expect(
+            await page.evaluate(
+              () =>
+                JSON.parse(localStorage.getItem("nexmax-it-quest:yoyaku") ?? "{}").state?.kyunin,
+            ),
+          ).toBe(true);
           {
             // 答えの 記録: 声で 話した 分が「speak」で 入って いて、同じ 答えが 重なって いない
             await page.waitForTimeout(11000);
@@ -172,7 +209,8 @@ test("会社の 電話で 伝言メモを 書く ステージを 最初から �
             );
             const spoken = answers.filter((a) => a.kind === "speak");
             expect(spoken.length).toBeGreaterThanOrEqual(2);
-            expect(spoken.every((a) => a.item_id.startsWith("talk:denwa-"))).toBe(true);
+            // 「ほかの 用事」（denwa-hoka）は 正しい 答えが 無いので、free: が 付いた 名前で 入る
+            expect(spoken.every((a) => /^(free:)?talk:denwa-/.test(a.item_id))).toBe(true);
             const keys = answers.map((a) => `${a.section_id}/${a.item_id}/${a.try}`);
             expect(new Set(keys).size).toBe(keys.length);
           }
@@ -182,18 +220,12 @@ test("会社の 電話で 伝言メモを 書く ステージを 最初から �
           await dengon(page);
           break;
         case "talk": {
-          // 声で 電話に 出る（作り物の 声の 認識。1回目は 足りない → 2回目で 合格）
-          const fukusho = p.panel.mode === "denwa-fukusho";
+          // 声で 話す（作り物の 声の 認識）
           await page.evaluate((f) => {
-            (window as unknown as { __fakeLive: unknown }).__fakeLive = f
-              ? { answers: ["はい", "番号は 06-1357-2468ですね。"], reply: "はい、そうです。" }
-              : {
-                  answers: ["もしもし", "お電話ありがとうございます。ネクストメイクでございます。"],
-                  reply: "Aobaの山本です。",
-                };
-          }, fukusho);
+            (window as unknown as { __fakeLive: unknown }).__fakeLive = f;
+          }, FAKE[p.panel.mode!]!);
           await page.getByTestId("talk-start").click();
-          for (let i = 0; i < 40; i += 1) {
+          for (let i = 0; i < 50; i += 1) {
             await page.waitForTimeout(500);
             if (await page.getByTestId("talk-next").isVisible()) break;
             const mic = page.getByTestId("talk-mic");
@@ -204,7 +236,7 @@ test("会社の 電話で 伝言メモを 書く ステージを 最初から �
               await page.waitForTimeout(900);
             }
           }
-          await page.screenshot({ path: `${SHOTS}/denwa-talk-done.png` });
+          await page.screenshot({ path: `${SHOTS}/denwa-talk-${p.panel.mode}.png` });
           await page.getByTestId("talk-next").click();
           break;
         }
@@ -229,13 +261,14 @@ test("会社の 電話で 伝言メモを 書く ステージを 最初から �
         choices += 1;
         await page.waitForTimeout(900);
         await page.screenshot({ path: `${SHOTS}/denwa-choice-${choices}.png` });
-        await page.getByTestId("choice-0").click();
+        // 正しいのは 1つ目。わざと 2つ目を 選ぶ
+        await page.getByTestId("choice-1").click();
         await page.waitForTimeout(500);
         expect((await play(page)).verdict).toBeTruthy();
         await expect(page.getByText("不正解").first()).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/denwa-choice-${choices}-wrong.png` });
       } else {
-        await page.getByTestId(`choice-${p.choice.options.length - 1}`).click();
+        await page.getByTestId("choice-0").click();
         await page.waitForTimeout(300);
       }
       continue;
@@ -248,12 +281,12 @@ test("会社の 電話で 伝言メモを 書く ステージを 最初から �
         await page.waitForTimeout(1500);
         await page.screenshot({ path: `${SHOTS}/denwa-stage-${p.sectionId}.png` });
       }
-      // 会議中の 札・電話の 画面（番号）・机の 上の 伝言メモ・折り返しの 電話を 写真に 残す
+      // 会議中の 札・電話・机の 上の 伝言メモ・もどった ヘンディさんを 写真に 残す
       for (const [mark, name] of [
         ["会議中です", "meeting"],
-        ["Aobaの 山本です", "phone"],
-        ["置きました。よく", "memo"],
-        ["ネクストメイクの ヘンディです", "hendy-call"],
+        ["少々 お待ち", "phone"],
+        ["置きました", "memo"],
+        ["メモで、すぐ 分かりました", "hendy-back"],
       ] as const) {
         if (text.includes(mark) && !seen.has(name)) {
           seen.add(name);
@@ -267,11 +300,14 @@ test("会社の 電話で 伝言メモを 書く ステージを 最初から �
     }
     if (p.waitingFor) {
       const w = p.waitingFor;
-      if (!seen.has(`wait-${w}`)) {
-        seen.add(`wait-${w}`);
+      const key = `${w}#${waits.filter((x) => x === w).length}`;
+      if (!seen.has(`wait-${key}`)) {
+        seen.add(`wait-${key}`);
         waits.push(w);
         await page.waitForTimeout(1200);
-        await page.screenshot({ path: `${SHOTS}/denwa-wait-${w.replace(":", "-")}.png` });
+        await page.screenshot({
+          path: `${SHOTS}/denwa-wait-${waits.length}-${w.replace(":", "-")}.png`,
+        });
       }
       await quest(page, "emit", w);
       await page.waitForTimeout(300);
