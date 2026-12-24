@@ -126,7 +126,7 @@ export default function IdoTeamScreen() {
 
   return (
     <div
-      className="flex h-full flex-col items-center gap-2 overflow-hidden bg-[linear-gradient(160deg,#fff3ee,#f6efe0_55%,#e8f6e0)] p-2 sm:p-3"
+      className="bg-pastel-page flex h-full flex-col items-center gap-2 overflow-hidden p-2 sm:p-3"
       data-testid="ido-team-screen"
     >
       {plan ? (

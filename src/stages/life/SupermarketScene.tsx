@@ -6,6 +6,7 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { FLAT, glowMaterial } from "@/factory/kit";
 import { Prop } from "@/factory/props";
 import { drawRuby } from "@/factory/text-canvas";
+import { ShopOutside } from "@/factory/town-backdrop";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { onFx } from "@/stages/events";
@@ -28,7 +29,6 @@ import {
   DOOR_X,
   DOOR_Z,
   doorLeafGeometry,
-  drawStreet,
   EGG_POS,
   EGG_X,
   eggOneGeometry,
@@ -289,22 +289,12 @@ export function SupermarketScene() {
       <pointLight position={[-2, 2.9, 0]} intensity={5} distance={11} color="#ffffff" />
       <pointLight position={[3, 2.9, -1]} intensity={4} distance={9} color="#ffffff" />
       <color attach="background" args={[evening ? "#3a2f55" : "#b8e8ff"]} />
+      <ShopOutside front={FRONT_Z} evening={evening} seed={41} />
       <mesh geometry={room} material={FLAT} />
       <LifeFinish kind="market" />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />
       <WalkSurface size={[ROOM_W, ROOM_D]} center={[0, 0]} />
 
-      {/* 窓の 外（町の 通り。夕方に なると 空が オレンジ） */}
-      <CanvasPanel
-        width={ROOM_W}
-        height={2.6}
-        ppm={90}
-        position={[0, 1.3, FRONT_Z - 0.015]}
-        rotation={[0, Math.PI, 0]}
-        emissive
-        deps={[evening]}
-        draw={(ctx, w, h) => drawStreet(ctx, w, h, evening)}
-      />
       <AutoDoor glass={glassMat} />
 
       {/* 店の 名前（おくの かべ。赤い 板に 白い 字） */}

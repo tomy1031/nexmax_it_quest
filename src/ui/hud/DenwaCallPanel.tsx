@@ -378,7 +378,7 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
       data-mode={mode}
       data-turn={turn}
     >
-      <header className="flex items-center gap-3 bg-[#1d3557] px-4 py-2 text-white">
+      <header className="work-head flex items-center gap-3 px-4 py-2 text-white">
         <span aria-hidden className="text-2xl">
           📞
         </span>

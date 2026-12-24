@@ -111,14 +111,16 @@ function TimeCardView() {
   return (
     <div
       className={`curtain-in pointer-events-auto absolute inset-0 grid place-items-center p-4 ${
-        night ? "bg-[#1c2550]" : "bg-[linear-gradient(180deg,#24407a,#3b6aa8)]"
+        night ? "time-sky-night" : "time-sky-day"
       }`}
       data-testid="time-card"
       data-night={night ? "1" : "0"}
       data-date={`${card.date.getMonth() + 1}-${card.date.getDate()}`}
       data-time={card.time}
     >
-      <div className="flex flex-col items-center gap-4 text-center text-white">
+      {/* 下に 日本の 町の 影絵（字の うしろに 来ない ひくい 所だけ） */}
+      <div className="time-sky-town" aria-hidden />
+      <div className="relative flex flex-col items-center gap-4 text-center text-white">
         <span className="text-5xl" aria-hidden>
           {night ? "🌙" : "☀️"}
         </span>

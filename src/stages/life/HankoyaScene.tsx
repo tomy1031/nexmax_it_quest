@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { drawInkan } from "@/factory/inkan";
 import { FLAT } from "@/factory/kit";
+import { ShopStreet } from "@/factory/shop-street";
 import { drawRuby } from "@/factory/text-canvas";
 import { ContactShadow } from "@/factory/wood-texture";
 import { fallbackInkan } from "@/lib/inkan";
@@ -107,6 +108,16 @@ export function HankoyaScene() {
       <ambientLight intensity={0.42} color="#fff6ea" />
       <pointLight position={[0, 2.5, 0.4]} intensity={4.2} distance={9} color="#ffe9c9" />
       <color attach="background" args={[night ? "#1c2742" : "#bfe6fb"]} />
+      <ShopStreet
+        w={ROOM_W}
+        h={WALL_H}
+        front={FRONT_Z}
+        back={-ROOM_D / 2}
+        accent="#a02c2c"
+        wall="#f3e2c6"
+        night={night}
+        seed={2}
+      />
       <mesh geometry={geo.room} material={FLAT} />
       <mesh geometry={geo.glass} material={glassMat} raycast={() => null} />
       <ContactShadow position={[0, COUNTER_Z]} size={[4.4, 1]} opacity={0.3} />

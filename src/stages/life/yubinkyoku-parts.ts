@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { block, box, cyl, merge } from "@/factory/kit";
+import { wainscot } from "@/factory/room-finish";
 import type { Layout, Rect, V3 } from "@/three/layout";
 
 /**
@@ -20,6 +21,7 @@ export const PO_CLERK_Y = 0.36;
 /** はかりの 台（国際郵便の 窓口の 右）。 */
 export const HAKARI: V3 = [0.12, PO_COUNTER_Y, -2.22];
 export const PO_DOOR_X = 3.0;
+const PO_PANEL = { h: 0.94, face: "#ecd2ab", rib: "#ddb988", cap: "#b98b58", gap: 0.26 };
 export const PO_RED = "#a3352c";
 export const PO_BLUE = "#2f5f93";
 
@@ -35,10 +37,24 @@ export function postOfficeGeometry(): THREE.BufferGeometry {
   const midZ = (PO_FRONT + PO_BACK) / 2;
   const cz = -2.27;
   const p: THREE.BufferGeometry[] = [
-    box(PO_W, 0.1, depth, "#dfe3e2", { pos: [0, -0.05, midZ] }),
-    // 赤い 線（入口から 窓口へ）
-    box(0.12, 0.004, 3.6, "#d9796e", { pos: [-0.4, 0.003, 0.3] }),
-    box(PO_W, PO_WALL, 0.12, "#f8f3e8", { pos: [0, PO_WALL / 2, PO_BACK - 0.06] }),
+    box(PO_W, 0.1, depth, "#ece6da", { pos: [0, -0.05, midZ] }),
+    // 天井と はり
+    box(PO_W, 0.1, depth, "#fffaf1", { pos: [0, PO_WALL + 0.05, midZ] }),
+    ...[-2.6, -0.4, 1.8].map((z) =>
+      box(PO_W, 0.1, 0.16, "#e8cda6", { pos: [0, PO_WALL - 0.05, z] }),
+    ),
+    // かべの こしの 板（左と 右）
+    ...wainscot("z", -PO_W / 2, PO_COUNTER_FRONT, PO_FRONT, 1, PO_PANEL),
+    ...wainscot("z", PO_W / 2, PO_COUNTER_FRONT, PO_FRONT, -1, PO_PANEL),
+    // カウンターの 前の 木の 板
+    ...wainscot("x", PO_COUNTER_FRONT - 0.03, -PO_W / 2, PO_W / 2, 1, {
+      h: 0.52,
+      face: "#f0d9b6",
+      rib: "#e2c294",
+      cap: "#b98b58",
+      gap: 0.2,
+    }),
+    box(PO_W, PO_WALL, 0.12, "#fff6e6", { pos: [0, PO_WALL / 2, PO_BACK - 0.06] }),
     box(0.12, PO_WALL, depth, "#f8f3e8", { pos: [-PO_W / 2 - 0.06, PO_WALL / 2, midZ] }),
     box(0.12, PO_WALL, depth, "#f8f3e8", { pos: [PO_W / 2 + 0.06, PO_WALL / 2, midZ] }),
     // かべの 赤い 帯

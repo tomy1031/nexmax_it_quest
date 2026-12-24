@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { box, merge, paint } from "./kit";
 import { useSceneSeason, type SceneSeason } from "@/lib/season";
 import { useSettings } from "@/lib/store";
+import { FloorShadow } from "@/three/FloorShadow";
 
 type Room = "lobby" | "hall" | "office" | "meeting" | "neon" | "tower";
 type Vec = [number, number, number];
@@ -506,10 +507,13 @@ function Surface({
   }, [width, depth, room, low, evening, sunny, rug]);
   useEffect(() => () => map.dispose(), [map]);
   return (
-    <mesh position={[x, y, z]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
-      <planeGeometry args={[width, depth]} />
-      <meshBasicMaterial map={map} toneMapped={false} />
-    </mesh>
+    <>
+      <mesh position={[x, y, z]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
+        <planeGeometry args={[width, depth]} />
+        <meshBasicMaterial map={map} toneMapped={false} />
+      </mesh>
+      {!rug && <FloorShadow size={[width, depth]} position={[x, y + 0.006, z]} opacity={0.24} />}
+    </>
   );
 }
 

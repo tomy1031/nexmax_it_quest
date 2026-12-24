@@ -84,7 +84,7 @@ export function MerikenScene() {
     <>
       <Lights preset="day" />
       {/* 明るすぎない 空（静かな 場面） */}
-      <SkyDome top="#8fb9d6" bottom="#eef3f5" />
+      <SkyDome top="#7fb4da" bottom="#f3f4ef" clouds={0.6} sun="#fbeed6" />
       <mesh geometry={far} material={FLAT} raycast={() => null} />
       <mesh geometry={quay} material={FLAT} raycast={() => null} />
       <mesh geometry={ruin} material={FLAT} raycast={() => null} />
@@ -252,9 +252,9 @@ function ruinGeometry(): THREE.BufferGeometry {
 /** 海・むこうの 岸・ゆっくりした 船・遠くの 山。 */
 function harbourGeometry(): THREE.BufferGeometry {
   const p: Parts = [
-    box(600, 0.1, 400, "#5f9db8", { pos: [0, SEA_Y - 0.06, EDGE_Z - 199.8] }),
+    box(600, 0.1, 400, "#58a3c0", { pos: [0, SEA_Y - 0.06, EDGE_Z - 199.8] }),
     // こわれた 岸の 左の 海
-    box(120, 0.1, 16.4, "#5f9db8", { pos: [-73.8, SEA_Y - 0.06, -1.2] }),
+    box(120, 0.1, 16.4, "#58a3c0", { pos: [-73.8, SEA_Y - 0.06, -1.2] }),
     box(300, 0.1, 90, "#8fbdcf", { pos: [0, SEA_Y, -190] }),
     box(200, 2.6, 8, "#b9beba", { pos: [-20, SEA_Y + 0.6, -120] }),
   ];

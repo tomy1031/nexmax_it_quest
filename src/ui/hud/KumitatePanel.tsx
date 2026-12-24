@@ -142,7 +142,7 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
     >
       <div className="pop text-ink flex h-full max-h-full w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#c9d1d9] bg-[#f6f8fa] shadow-2xl">
         {/* 上の 帯（こい 色の 上は 白い 字） */}
-        <header className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-[#24292f] px-4 py-2 text-white">
+        <header className="work-head flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-white">
           <span aria-hidden className="text-2xl">
             🧩
           </span>

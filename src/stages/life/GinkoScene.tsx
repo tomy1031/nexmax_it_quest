@@ -6,6 +6,7 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { FLAT, glowMaterial } from "@/factory/kit";
 import { Prop } from "@/factory/props";
 import { drawRuby, measureRuby } from "@/factory/text-canvas";
+import { ShopOutside } from "@/factory/town-backdrop";
 import { getWrittenName } from "@/lib/paper-form";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
@@ -42,7 +43,6 @@ import {
 } from "@/stages/life/ginko-parts";
 import { cardStandGeometry, FRONT_Z } from "@/stages/life/kuyakusho-parts";
 import { AutoDoor, HangSign } from "@/stages/life/KuyakushoScene";
-import { drawStreet } from "@/stages/life/supermarket-parts";
 import { DOOR_H, DOOR_LEAF_W } from "@/stages/life/supermarket-parts";
 import { usePlay } from "@/stages/play-store";
 import { Chibi, type ChibiMotion } from "@/three/Chibi";
@@ -313,22 +313,13 @@ export function GinkoScene() {
       <pointLight position={[-3, 2.8, -1]} intensity={4.5} distance={11} color="#fff6e8" />
       <pointLight position={[3, 2.8, 1.5]} intensity={4} distance={11} color="#ffffff" />
       <color attach="background" args={["#b8e8ff"]} />
+      <ShopOutside front={FRONT_Z} seed={31} />
       <mesh geometry={room} material={FLAT} />
       <LifeFinish kind="bank" />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />
       <mesh geometry={atmGlass} material={glassMat} raycast={() => null} />
       <WalkSurface size={[ROOM_W, ROOM_D]} center={[0, 0]} />
 
-      {/* 窓の 外（昼の 町の 通り） */}
-      <CanvasPanel
-        width={ROOM_W}
-        height={2.6}
-        ppm={80}
-        position={[0, 1.3, FRONT_Z - 0.015]}
-        rotation={[0, Math.PI, 0]}
-        emissive
-        draw={(ctx, w, h) => drawStreet(ctx, w, h, false)}
-      />
       <AutoDoor glass={glassMat} />
 
       {/* 銀行の 名前（おくの かべの 上。緑の 板に 白い 字。木の 葉の しるし） */}

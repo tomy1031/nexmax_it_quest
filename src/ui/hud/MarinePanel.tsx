@@ -67,12 +67,12 @@ export function MarinePanel({ mode, onDone }: { mode: string; onDone: () => void
   };
   return (
     <div
-      className="pop text-ink flex max-h-[var(--panel-h)] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#c9d6e3] bg-white shadow-2xl"
+      className="pop text-ink flex max-h-[var(--panel-h)] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#e6d4b3] bg-[#fffdf8] shadow-2xl"
       data-testid="marine"
       data-mode={work.id}
       data-step={step.id}
     >
-      <header className="flex items-center gap-3 bg-[#1d3a5f] px-4 py-1.5 text-white">
+      <header className="work-head flex items-center gap-3 px-4 py-1.5 text-white">
         <span aria-hidden className="text-2xl">
           {work.icon}
         </span>

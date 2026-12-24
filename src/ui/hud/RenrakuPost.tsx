@@ -66,7 +66,7 @@ export function RenrakuPostBox({
       data-testid="renraku-post"
       data-hint-target="renraku-post-fields"
     >
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <p className="inline-flex items-center gap-2 rounded-full bg-[#58acb6] px-3 py-0.5 text-sm font-extrabold text-white">
           <span aria-hidden>📣</span>
           <RubyText text={title} />

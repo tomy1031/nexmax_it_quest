@@ -149,7 +149,7 @@ export function PlanFrame({
       data-testid={testid}
       data-mode={dataMode}
     >
-      <header className="flex min-h-14 flex-wrap items-center gap-3 bg-[#1f4f7a] px-4 pt-3 pb-2 text-white">
+      <header className="work-head flex min-h-14 flex-wrap items-center gap-3 px-4 pt-3 pb-2 text-white">
         <span className="rounded-lg bg-white/20 px-2 py-0.5 text-lg font-black tracking-widest">
           IDO
         </span>

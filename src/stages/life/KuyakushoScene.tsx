@@ -7,6 +7,7 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { FLAT, glowMaterial } from "@/factory/kit";
 import { Prop } from "@/factory/props";
 import { drawRuby, measureRuby } from "@/factory/text-canvas";
+import { ShopOutside } from "@/factory/town-backdrop";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { gameDate } from "@/lib/season";
 import { t, type UiKey } from "@/lib/t";
@@ -41,7 +42,7 @@ import {
   YAKUSHO_BLOCKS,
   YAKUSHO_WALK,
 } from "@/stages/life/kuyakusho-parts";
-import { DOOR_H, DOOR_LEAF_W, doorLeafGeometry, drawStreet } from "@/stages/life/supermarket-parts";
+import { DOOR_H, DOOR_LEAF_W, doorLeafGeometry } from "@/stages/life/supermarket-parts";
 import { usePlay } from "@/stages/play-store";
 import { Chibi, type ChibiMotion } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
@@ -317,21 +318,12 @@ export function KuyakushoScene() {
       <pointLight position={[-3, 2.8, -1]} intensity={4.5} distance={11} color="#ffffff" />
       <pointLight position={[3, 2.8, 1.5]} intensity={4} distance={11} color="#ffffff" />
       <color attach="background" args={["#b8e8ff"]} />
+      <ShopOutside front={FRONT_Z} seed={37} />
       <mesh geometry={room} material={FLAT} />
       <LifeFinish kind="ward" />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />
       <WalkSurface size={[ROOM_W, ROOM_D]} center={[0, 0]} />
 
-      {/* 窓の 外（朝の 町の 通り） */}
-      <CanvasPanel
-        width={ROOM_W}
-        height={2.6}
-        ppm={80}
-        position={[0, 1.3, FRONT_Z - 0.015]}
-        rotation={[0, Math.PI, 0]}
-        emissive
-        draw={(ctx, w, h) => drawStreet(ctx, w, h, false)}
-      />
       <AutoDoor glass={glassMat} />
 
       {/* 区役所の 名前（おくの かべの 上。紺の 板に 白い 字） */}
