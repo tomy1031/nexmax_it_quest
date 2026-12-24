@@ -3,6 +3,7 @@
  *（npm run words:missing。docs/design/04_ことばと読む補助.md §16）。
  *
  * - 学生が 読む 文は lint:content と 同じ 集め方で 集める（lint_content.ts に --texts を 付けて 動かす）。
+ *   ライブラリ（content/library/）の 記事・まんが・クエストは、ここで 足す。
  * - 画面と 同じ さがし方（src/lib/gloss.ts の findGloss）で もう 押せる 所は 数えない。
  * - 名詞・動詞・形容詞・副詞だけを 出す。となり合う 名詞は 1つに つなげる（「要件」＋「定義」→「要件定義」）。
  * - **そのまま 足さない。** 切り方を まちがえる ことが あるので、使われて いる 文を 見て 1つずつ 決める。
@@ -14,7 +15,7 @@
  *   npm run words:missing -- --json > missing.json
  */
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import kuromoji from "kuromoji";
@@ -43,6 +44,22 @@ try {
   texts = JSON.parse(readFileSync(out, "utf8")) as { where: string; text: string }[];
 } finally {
   rmSync(dir, { recursive: true, force: true });
+}
+
+// ライブラリの 記事・まんが・クエストは、読み方を 自分で 持つので 上の 集め方に 入らない。ここで 足す
+const NOT_TEXT = new Set(["furigana", "id", "kind", "art", "src", "img", "image", "alt", "aria"]);
+const collect = (value: unknown, where: string): void => {
+  if (typeof value === "string") {
+    if (/[ぁ-ゖァ-ヺ㐀-鿿]/.test(value))
+      texts.push({ where, text: value.replace(/<[^>]*>/g, " ") });
+  } else if (Array.isArray(value)) value.forEach((v) => collect(v, where));
+  else if (value && typeof value === "object")
+    for (const [k, v] of Object.entries(value)) if (!NOT_TEXT.has(k)) collect(v, where);
+};
+for (const kind of ["articles", "manga", "quests"]) {
+  const base = join("content/library", kind);
+  for (const f of readdirSync(join(ROOT, base)).filter((n) => /^[a-z].*\.json$/.test(n)))
+    collect(JSON.parse(readFileSync(join(ROOT, base, f), "utf8")), `${base}/${f}`);
 }
 
 const tokenizer = await new Promise<kuromoji.Tokenizer<kuromoji.IpadicFeatures>>(
