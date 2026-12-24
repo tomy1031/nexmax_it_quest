@@ -1,5 +1,6 @@
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Billboard } from "@react-three/drei";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { box, FLAT, glowMaterial, merge } from "@/factory/kit";
@@ -11,6 +12,7 @@ import { playSfx } from "@/lib/audio";
 import { useGame, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
+import { MangaBook, mangaShot, useMangaFx } from "@/stages/manga-book";
 import { usePlay } from "@/stages/play-store";
 import { cineShot, useCinematic, writeShot, type CineKey } from "@/stages/ses/cinematic";
 import { ElevatorOverlay } from "@/stages/ses/ElevatorOverlay";
@@ -70,7 +72,8 @@ import {
   TABLE,
   WHITEBOARD,
 } from "@/stages/ses/office30-parts";
-import { kimuraLook, okudaLook, speaking } from "@/stages/ses/ses-people";
+import { haradaLook, kimuraLook, okudaLook, speaking } from "@/stages/ses/ses-people";
+import { drawRuby } from "@/factory/text-canvas";
 import { Walker, type Route } from "@/stages/ses/walker";
 import { Chibi } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
@@ -91,6 +94,7 @@ import { placePlayer } from "@/three/player";
  *              phone-in・phone-out（V12）・okuda-lock（V13）・my-lock・
  *              shelf-pan（V14。棚の 前に 立ち、カメラが 棚を 左から 右へ）・my-unlock（資料を 読む 前に 自分の 画面を 開く）・
  *              clock-18（V16。壁の 時計が 18:00）・kimura-bye（木村さんが ロッカーの 近くへ 来る）・elevator-down（30 から 1 へ）
+ *              kimura-come（木村さんと 原田部長が 2人で 来る）・harada-go（原田部長が 会議へ 行く）・
  *   居る 人: okuda（ビジネスカジュアル。入館証）・kimura（はじめは 窓の 横の ホワイトボードの 前）
  * 場面6・7から 始めた ときは、奥田さんは 自分の 席に すわって いて、木村さんは ルールの モニターの 横に いる。
  * 自分の 画面は、場面6から なら ロックした まま（場面5の おわりの 形）、場面7から なら 開いて いる。
@@ -118,6 +122,16 @@ const OKUDA_WINDOW: [number, number] = [-0.6, -2.7];
 /** 木村さん: はじめは ホワイトボードの 前 → 窓の 前で あいさつ → ルールの モニターの 横。 */
 const KIMURA_BOARD: [number, number] = [4.3, -2.2];
 const KIMURA_GREET: [number, number] = [1.7, -2.3];
+/** 原田部長: 木村さんと 2人で あいさつに 来て（どちらに 先に あいさつするかを 学生が 選ぶ）、会議へ 行く（docs/design/24 §12-3）。 */
+const HARADA_FROM: [number, number] = [4.6, -1.3];
+const HARADA_GREET: [number, number] = [0.85, -0.95];
+const KIMURA_FUTARI: [number, number] = [1.65, -1.25];
+const HARADA_OUT: [number, number][] = [
+  [0.35, 0.4],
+  [0.3, 2.2],
+  [DOOR_X, 2.9],
+  [DOOR_X, 5.0],
+];
 const KIMURA_RULE: [number, number] = [5.15, 1.55];
 /** カードが ない！: 木村さんは ドアの 内がわで 待ち、ドアが 開くと ろうかへ 出る。 */
 const KIMURA_DOOR_IN: [number, number] = [DOOR_X + 0.6, 2.9];
@@ -131,6 +145,9 @@ const PASS_SCREEN: V3 = [READER[0], READER[1] + 0.47, READER[2] + 0.015];
 const PHOTO_AT: V3 = [1.6, 1.45, -2.95];
 const PHOTO_W = 0.66;
 const PHOTO_H = 0.37;
+
+/** 奥田さんが 貸して くれる まんが（自分の パソコンの 横）。 */
+const MANGA_AT: V3 = [MY_X + 0.38, laptopAt(MY_X)[1] + 0.002, DESK_Z + 0.16];
 
 const MY_LOCKER = myLockerCenter();
 /** 自分の パソコンの 目印の 高さ。 */
@@ -214,6 +231,13 @@ export function NeonOfficeScene() {
     () => ({
       door: inside ? DOOR_SHOT : cineShot(DOOR_OPENING),
       window: { pos: [...WINDOW_SHOT.pos], look: [...WINDOW_SHOT.look], fov: WINDOW_SHOT.fov },
+      // あいさつに 来た 2人（自分の 横から 見る）
+      futari: {
+        pos: [1.3, 1.5, -3.3],
+        look: [1.61, 1.08, -1.1],
+        fov: 50,
+        tall: { pos: [1.25, 1.6, -3.75], look: [1.25, 0.75, -1.1], fov: 66 },
+      },
       photo: {
         // 写真が 画面の 下の 方に 来る（上の 判定の 札と 赤い 枠が 重ならない）
         pos: [PHOTO_AT[0], PHOTO_AT[1] + 0.16, PHOTO_AT[2] + 0.95],
@@ -250,6 +274,7 @@ export function NeonOfficeScene() {
         look: [IMAGINE[0], IMAGINE[1] + 0.32, IMAGINE[2]],
         fov: 52,
       },
+      "manga-kashi": mangaShot(MANGA_AT),
       "pass-screen": {
         pos: [PASS_SCREEN[0] - 0.25, PASS_SCREEN[1] - 0.05, PASS_SCREEN[2] + 0.75],
         look: [PASS_SCREEN[0], PASS_SCREEN[1] - 0.12, PASS_SCREEN[2]],
@@ -270,6 +295,7 @@ export function NeonOfficeScene() {
     targets: {
       door: [READER[0], READER[1] + 0.15, READER[2]],
       window: [0.5, 1.4, OFFICE.minZ],
+      futari: [HARADA_GREET[0], 1.5, HARADA_GREET[1]],
       "rule-monitor": [OFFICE.maxX - 0.1, RULE_Y + 0.4, RULE_Z],
       nda: [NDA[0], NDA[1] + 0.05, NDA[2]],
       locker: [MY_LOCKER[0], MY_LOCKER[1] + 0.2, MY_LOCKER[2] - 0.05],
@@ -283,6 +309,7 @@ export function NeonOfficeScene() {
     showPlayer: true,
   });
 
+  const manga = useMangaFx();
   const playCine = useCinematic(shots);
   const line = usePlay((s) => s.line);
   const waiting = usePlay((s) => s.waitingFor);
@@ -319,6 +346,7 @@ export function NeonOfficeScene() {
           ? yawTo(KIMURA_GREET, [ME_WINDOW[0], ME_WINDOW[2]])
           : HALF,
   });
+  const [haradaRoute, setHaradaRoute] = useState<Route | null>(null);
   const lockerAnim = useRef<Anim>(null);
   // 時計の 時刻（はじめは 9時。場面7の clock-18 で 18時）
   const [clock, setClock] = useState<[number, number]>(lunch ? [11, 55] : lost ? [12, 55] : [9, 0]);
@@ -404,11 +432,30 @@ export function NeonOfficeScene() {
             if (usePlay.getState().focus === "photo") usePlay.setState({ focus: "window" });
           });
         }
+        if (id === "harada-go")
+          setHaradaRoute((r) => ({
+            key: (r?.key ?? 0) + 1,
+            pts: HARADA_OUT,
+            face: 0,
+            onEnd: () => setHaradaRoute(null),
+          }));
         if (id === "kimura-come") {
+          // 自分も 奥田さんも、来た 2人の 方を 向く
+          placePlayer(ME_WINDOW[0], ME_WINDOW[2], yawTo([ME_WINDOW[0], ME_WINDOW[2]], [1.3, -1.8]));
+          setOkudaRoute((r) => ({
+            key: r.key + 1,
+            pts: [],
+            face: yawTo(OKUDA_WINDOW, HARADA_GREET),
+          }));
+          setHaradaRoute({
+            key: 1,
+            pts: [HARADA_GREET],
+            face: yawTo(HARADA_GREET, [ME_WINDOW[0], ME_WINDOW[2]]),
+          });
           setKimuraRoute((r) => ({
             key: r.key + 1,
-            pts: [KIMURA_GREET],
-            face: yawTo(KIMURA_GREET, [ME_WINDOW[0], ME_WINDOW[2]]),
+            pts: [KIMURA_FUTARI],
+            face: yawTo(KIMURA_FUTARI, [ME_WINDOW[0], ME_WINDOW[2]]),
           }));
         }
         if (id === "rule-1") {
@@ -543,6 +590,9 @@ export function NeonOfficeScene() {
 
   const okuda = useMemo(() => okudaLook(), []);
   const kimura = useMemo(() => kimuraLook(), []);
+  const harada = useMemo(() => haradaLook(), []);
+  // どちらに 先に あいさつするか（2人の どちらかを 押す）
+  const futari = waiting === "click:harada";
   const okudaChest = <NyukanshoNeck config={okuda} name={t("neon.okudaName")} />;
   const pcOn = waiting === "click:my-pc" || waiting === "click:shelf";
   // ロックを 先に する 場面: 場面5は 棚、場面7は ロッカーを 先に 押すと「不正解」（自分の パソコンと 両方 押せる）
@@ -710,6 +760,7 @@ export function NeonOfficeScene() {
         fontText={t("sec.3d.locked")}
         draw={(ctx, w, h) => drawOfficeLaptop(ctx, w, h, myLocked)}
       />
+      {manga && <MangaBook manga={manga} at={MANGA_AT} />}
       <Interactable
         id="my-pc"
         approach={[MY_X, SEAT_STAND_Z]}
@@ -854,12 +905,56 @@ export function NeonOfficeScene() {
         route={kimuraRoute}
         talking={speaking(line, "kimura")}
       />
+      {haradaRoute && (
+        <Walker
+          look={harada}
+          start={HARADA_FROM}
+          startYaw={-HALF}
+          route={haradaRoute}
+          talking={speaking(line, "harada")}
+        />
+      )}
+      {futari && (
+        <>
+          <PersonPick id="harada" at={HARADA_GREET} name={t("neon.tag.harada")} />
+          <PersonPick id="kimura" at={KIMURA_FUTARI} name={t("speaker.kimura")} />
+        </>
+      )}
 
       {/* 帰りの エレベーター（30 から 1 へ。カメラの すぐ 前の 暗い 板） */}
       <ElevatorOverlay active={lift !== null} from={lift?.from ?? 30} to={lift?.to ?? 1} />
 
       <Ready />
     </>
+  );
+}
+
+/** 押して 選ぶ 人（頭の 上に 名前だけの 札。役職は、もらった 紙で 思い出す）。 */
+function PersonPick({ id, at, name }: { id: string; at: [number, number]; name: string }) {
+  return (
+    <Interactable id={id} marker={[at[0], 1.85, at[1]]}>
+      <mesh position={[at[0], 0.7, at[1]]}>
+        <boxGeometry args={[0.6, 1.4, 0.6]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
+      <Billboard position={[at[0], 1.52, at[1]]}>
+        <CanvasPanel
+          width={0.56}
+          height={0.24}
+          ppm={600}
+          fontText={name}
+          draw={(ctx, w, h) => {
+            ctx.fillStyle = "#1d3a5f";
+            ctx.fillRect(0, 0, w, h);
+            drawRuby(ctx, name, w / 2, h * 0.82, {
+              size: h * 0.46,
+              color: "#ffffff",
+              align: "center",
+            });
+          }}
+        />
+      </Billboard>
+    </Interactable>
   );
 }
 

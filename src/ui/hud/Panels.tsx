@@ -79,6 +79,9 @@ const NEXT_STAGE: Record<string, { stage: string; key: UiKey }> = {
   nomikai: { stage: "kaerimichi", key: "kaerimichi.next" },
 };
 
+const MangaKashi = lazy(() =>
+  import("@/ui/manga/MangaKashi").then((m) => ({ default: m.MangaKashi })),
+);
 const TakiPanel = lazy(() => import("@/ui/taki/TakiPanel").then((m) => ({ default: m.TakiPanel })));
 
 /** 台本が開く画面（NMChat・着がえ・路線図・メモ・連絡・修了証）。閉じると台本が先へ進む。 */
@@ -141,6 +144,21 @@ export function Panels() {
   // ふりかえり（カードを 2つの 箱に 分ける）も、3D の ホワイトボードが 見える ように 下に 出す（docs/design/19_案件の構成.md §14）
   if (panel.id === "furikaeri")
     return <FurikaeriPanel key={panel.mode} id={panel.mode ?? ""} onDone={close} />;
+  // 先輩が 貸して くれる まんが（画面 いっぱい。docs/design/24_レクチャーの時間.md §10）
+  if (panel.id === "manga")
+    return (
+      <div className="bg-pastel-page pointer-events-auto absolute inset-0 z-20 pt-[var(--hud-bar)]">
+        <Suspense
+          fallback={
+            <div className="grid h-full place-items-center">
+              <LoadingMeter />
+            </div>
+          }
+        >
+          <MangaKashi key={panel.mode} id={panel.mode ?? ""} onDone={close} />
+        </Suspense>
+      </div>
+    );
   // ウォーターフォールの 時間（ゲームの 世界・滝の 地図。画面 いっぱい。docs/design/24_レクチャーの時間.md）
   if (panel.id === "taki")
     return (

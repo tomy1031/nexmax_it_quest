@@ -36,6 +36,10 @@ export interface Unit {
   beats: Beat[];
   /** 1コマ 1枚の 絵（ゆっくり 寄る だけ）。 */
   single: boolean;
+  /** 紙で かくす コマ（先輩が 貸して くれる まんがで、まだ 読まない 所。src/lib/manga-kashi.ts）。 */
+  covered?: Rect[];
+  /** この ページの おわりで オートを 止めて 出す 文（となりの 人と 話す 所）。 */
+  talk?: string;
 }
 
 /**

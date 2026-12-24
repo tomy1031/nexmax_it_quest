@@ -227,6 +227,20 @@
       "beats": [
         { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "30分 たちました。" },
+        { "t": "say", "who": "nexmax", "text": "山本社長から 電話です。", "pose": "listen" },
+        { "t": "say", "who": "yamamoto", "text": "まだ ですか。いつ 分かりますか。" },
+        { "t": "fx", "id": "manga-tsugi" },
+        { "t": "focus", "target": "manga-kashi" },
+        { "t": "say", "who": "risa", "text": "次の 時間を、まだ 言って いませんね。" },
+        { "t": "say", "who": "risa", "text": "まんがの つづきを 貸しますね。" },
+        { "t": "panel", "id": "manga", "mode": "tsugi" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "山本社長にも、次の 時間を 言いました。",
+          "pose": "guide"
+        },
+        { "t": "unfocus" },
         { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "hendy", "text": "直しました。プルリクエストを 見て ください。" },
         { "t": "unfocus" },

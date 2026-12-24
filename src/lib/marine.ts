@@ -117,6 +117,21 @@ export function judgeSort(step: SortStep, placed: Placed): SortJudge {
   return { ok: !missing && !fix, missing, marks, fix, allIn };
 }
 
+/** 自分で 書いた 質問（mine の 箱）が あれば、カードの 文を それに かえる。 */
+export function withMine(step: SortStep, memo: Readonly<Record<string, string>>): SortStep {
+  if (!step.cards.some((c) => c.mine)) return step;
+  return {
+    ...step,
+    cards: step.cards.map((c) => ({ ...c, text: (c.mine && memo[c.mine]?.trim()) || c.text })),
+  };
+}
+
+/** あとから 出る 列を 出して よいか: 残って いる カードが、どれも その 列に 入る 物だけに なった 時。 */
+export function canOpenLater(step: SortStep, placed: Placed): boolean {
+  const late = step.columns.filter((c) => c.later).map((c) => c.id);
+  return step.cards.every((c) => placed[c.id] || c.to.every((x) => late.includes(x)));
+}
+
 /** 正しい 置き方（3回 うまく いかない 時の 見本。to が 2つ あれば 1つ目）。 */
 export function sortModel(step: SortStep): Placed {
   return Object.fromEntries(step.cards.map((c) => [c.id, c.to[0]!]));
@@ -280,6 +295,8 @@ export interface YokenDoc {
   shinai: string[];
   kinou: { col: string; label: string; items: string[] }[];
   kimari: string[];
+  /** 「決まり」の 欄の 中の「まもる こと」。 */
+  mamoru: string[];
   agreed: boolean;
 }
 
@@ -307,6 +324,7 @@ export function yokenDoc(save: MarineSave): YokenDoc {
         ],
       })),
     kimari: y.kimari,
+    mamoru: y.mamoru,
     agreed: save.got.includes("agreed"),
   };
 }

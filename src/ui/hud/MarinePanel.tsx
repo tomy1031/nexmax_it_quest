@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { MarineStep } from "@/content/schema";
 import { playSfx } from "@/lib/audio";
 import {
@@ -9,14 +9,17 @@ import {
   MARINE_STUCK_AFTER,
   marineWork,
   readMarineNumber,
+  canOpenLater,
   sortModel,
   sortSummary,
   useMarine,
   useMarineLive,
+  withMine,
   type Placed,
 } from "@/lib/marine";
 import { logMarine } from "@/lib/marine-log";
 import { t } from "@/lib/t";
+import { useYoukenMemo } from "@/lib/youken";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { KikiMemo } from "@/ui/hud/KikiMemo";
@@ -76,7 +79,7 @@ export function MarinePanel({ mode, onDone }: { mode: string; onDone: () => void
         <span className="text-lg font-extrabold">
           <RubyText text={work.title} />
         </span>
-        <span className="ml-auto rounded-full bg-white/20 px-3 text-base font-extrabold">
+        <span className="ml-auto shrink-0 rounded-full bg-white/20 px-3 text-base font-extrabold whitespace-nowrap">
           {i + 1} / {work.steps.length}
         </span>
       </header>
@@ -138,10 +141,10 @@ function Frame({ step, children }: { step: MarineStep; children: React.ReactNode
   ) : null;
   return (
     <div
-      className={`grid min-h-0 flex-1 overflow-y-auto ${left ? "lg:grid-cols-2 lg:overflow-hidden" : ""}`}
+      className={`grid min-h-0 flex-1 grid-cols-1 overflow-y-auto ${left ? "lg:grid-cols-2 lg:overflow-hidden" : ""}`}
     >
-      {left && <section className="min-h-0 p-3 lg:overflow-y-auto">{left}</section>}
-      <section className="flex min-h-0 flex-col gap-2 bg-[#fffaf0] p-3 lg:overflow-y-auto">
+      {left && <section className="p-3 lg:min-h-0 lg:overflow-y-auto">{left}</section>}
+      <section className="flex flex-col gap-2 bg-[#fffaf0] p-3 lg:min-h-0 lg:overflow-y-auto">
         {children}
       </section>
     </div>
@@ -195,7 +198,10 @@ function Quiz({ work, step, onNext }: P<"quiz">) {
 
 // ── カードを 列に 分ける ──
 
-function Sort({ work, step, onNext }: P<"sort">) {
+function Sort({ work, step: raw, onNext }: P<"sort">) {
+  // 準備で 書いた 自分の 質問の カード（だれに 聞くか）
+  const memo = useYoukenMemo((s) => s.shitsumon);
+  const step = useMemo(() => withMine(raw, memo), [raw, memo]);
   const key = `${work}:${step.id}`;
   const [placed, setPlaced] = useState<Placed>({});
   const [sel, setSel] = useState<string | null>(null);
@@ -203,6 +209,26 @@ function Sort({ work, step, onNext }: P<"sort">) {
   const [v, setV] = useState<MarineV | null>(null);
   const [fails, setFails] = useState(0);
   const [done, setDone] = useState(false);
+  // はじめは 出さない 列（置けない カードだけに なってから、学生が ボタンで 出す）
+  const later = step.columns.find((c) => c.later)?.later;
+  const [opened, setOpened] = useState(false);
+  const columns = opened ? step.columns : step.columns.filter((c) => !c.later);
+  const openLater = () => {
+    if (!later) return;
+    const ok = canOpenLater(step, placed);
+    if (ok) {
+      setOpened(true);
+      setMarks(null);
+    }
+    logMarine("choice", `${key}:later`, step.lead, later.button, ok);
+    setV({ ok, text: ok ? later.ok : later.early });
+    playSfx(ok ? "ok" : "ng");
+  };
+  // 画面が 小さい 時: 結果と「つぎへ」が 見える 所まで 動かす
+  const foot = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (v) foot.current?.scrollIntoView({ block: "nearest" });
+  }, [v]);
   // 3D の 板にも 同じ 様子を 出す
   useEffect(() => {
     useMarineLive.setState({ sort: { key, placed } });
@@ -238,6 +264,7 @@ function Sort({ work, step, onNext }: P<"sort">) {
   /** 3回 うまく いかない 時: 見本の 置き方を 見せて 先へ。 */
   const model = () => {
     const m = sortModel(step);
+    setOpened(true);
     setPlaced(m);
     setMarks(judgeSort(step, m).marks);
     useMarine.getState().setSort(key, m);
@@ -276,13 +303,23 @@ function Sort({ work, step, onNext }: P<"sort">) {
             {pool.map(card)}
           </div>
         )}
+        {later && !opened && !done && (
+          <button
+            type="button"
+            className="btn min-h-11 self-start border-[#7a4a9c] px-4 text-base font-extrabold"
+            onClick={openLater}
+            data-testid="marine-later"
+          >
+            🤔 <RubyText text={later.button} />
+          </button>
+        )}
         <div
           className="grid gap-1.5"
           style={{
-            gridTemplateColumns: `repeat(${step.columns.length === 3 ? 3 : 2}, minmax(0, 1fr))`,
+            gridTemplateColumns: `repeat(${columns.length === 3 ? 3 : 2}, minmax(0, 1fr))`,
           }}
         >
-          {step.columns.map((col) => (
+          {columns.map((col) => (
             <div
               key={col.id}
               role="button"
@@ -324,6 +361,7 @@ function Sort({ work, step, onNext }: P<"sort">) {
             </>
           )}
         </MarineFoot>
+        <div ref={foot} aria-hidden />
       </Frame>
     </>
   );
@@ -501,8 +539,8 @@ function Araidashi({ work, step, onNext }: P<"araidashi">) {
   return (
     <>
       <MarineLead text={row ? step.lead : step.ok} done={!row} />
-      <div className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[1.5fr_1fr] lg:overflow-hidden">
-        <section className="flex min-h-0 flex-col gap-2 p-3 lg:overflow-y-auto">
+      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[1.5fr_1fr] lg:overflow-hidden">
+        <section className="flex flex-col gap-2 p-3 lg:min-h-0 lg:overflow-y-auto">
           {row ? (
             <>
               <p className="rounded-xl border-l-8 border-[#3a64a0] bg-[#eef4fb] px-3 pt-2 text-lg leading-[2] font-extrabold">
@@ -562,7 +600,7 @@ function Araidashi({ work, step, onNext }: P<"araidashi">) {
             </MarineFoot>
           )}
         </section>
-        <aside className="flex min-h-0 flex-col gap-1.5 bg-[#fffaf0] p-3 lg:overflow-y-auto">
+        <aside className="flex flex-col gap-1.5 bg-[#fffaf0] p-3 lg:min-h-0 lg:overflow-y-auto">
           <p className="text-lg leading-[2] font-black" data-testid="marine-gamen-count">
             🖼️ <RubyText text={t("marine.gamen", { n: got.length })} />
           </p>

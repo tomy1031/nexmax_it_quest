@@ -7,7 +7,7 @@ import { playLines } from "./kiku-common";
  * 自社開発：社内コンペ（docs/design/19_案件の構成.md §26）。
  * 1本目: ステージを 最初から 最後まで（キーが 無い 人の 道 = 書いて 発表する）。
  *   社長の 話を 聞いて 打つ → 山田さんの 例で 足りない 物に 気づく → 発表の 紙（「だれに」を 1回 まちがえる → 直す・値段の 理由）
- *   → 前に 立つ → 6つを 発表（はじめに ちがう 値段で 止まる。スライドが 変わる）→ 社長の 質問 3つ（3回 失敗 → 見本と つぎへ）
+ *   → 前に 立つ → 6つを 発表（はじめに ちがう 値段で 止まる。スライドが 変わる）→ 社長の 質問 4つ（3回 失敗 → 見本と つぎへ）
  *   → 採用 → 修了証。
  * 2本目: 企画シートが 空の 人（見本で 補う）。
  * 3本目: チームの 発表の 画面（企画シートの 保存から スライド・文を 見せる・時計・質問の 時間・ファイル）。
@@ -173,9 +173,16 @@ async function shitsumon(page: Page, own: boolean) {
     await expect(page.getByTestId("talk-retry")).toBeVisible();
     await answerTyped(page, "長い 歴史が あるからです。");
     await answerTyped(page, "ポスターを 増やします。");
+    // 練習で 聞かれた 質問が 本番に 出る（docs/design/24 §11）
+    await expect(page.getByTestId("talk-partner")).toContainText("どこで");
+    await shot(page, "7-question-doko");
+    await answerTyped(page, "はい、本当です。");
+    await expect(page.getByTestId("talk-retry")).toBeVisible();
+    await answerTyped(page, "事実の カードで 調べました。");
   } else {
     await answerTyped(page, "有名な 場所だからです。");
-    for (let i = 0; i < 3; i += 1) await answerTyped(page, "何も しません。");
+    await answerTyped(page, "ポスターを 増やします。");
+    for (let i = 0; i < 3; i += 1) await answerTyped(page, "分かりません。");
     await expect(page.getByTestId("talk-stuck")).toBeVisible();
     await page.getByTestId("talk-stuck-skip").click();
   }

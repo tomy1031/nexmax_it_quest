@@ -19,6 +19,8 @@ export const SES_SHOTS = {
   risa: { pos: [0.5, 1.45, 3.15] as V3, look: [-1.9, 0.95, 2.2] as V3, fov: 50 },
   // りささんの 前の「お客さま」の 札（V5）。札が 画面の まん中に 大きく 入る 近さ
   plate: { pos: [0.75, 1.2, -0.65] as V3, look: [-0.32, 0.86, ROWS[0]!] as V3, fov: 40 },
+  // 練習で 役を する 人の 顔と 札（docs/design/24 §11）。上から 見て、札が 顔を かくさない ように する
+  yaku: { pos: [0.5, 1.72, -1.05] as V3, look: [-0.7, 0.58, ROWS[0]!] as V3, fov: 50 },
   monitor: { pos: [1.6, 1.6, -0.9] as V3, look: [2.55, 1.6, -3.47] as V3, fov: 50 },
   sheet: { pos: [0.6, 1.55, ROWS[1]! + 0.9] as V3, look: [0, 0.74, ROWS[1]!] as V3, fov: 45 },
   whiteboard: { pos: [0.1, 1.5, 0.9] as V3, look: [-0.8, 1.4, -3.47] as V3, fov: 55 },
@@ -97,4 +99,20 @@ export function useSesState(): SesState {
     [],
   );
   return s;
+}
+
+/** 練習で 先輩が する 役（台本の fx yaku-morimoto・yaku-sawada・yaku-shacho・yaku-off。札を 出す）。 */
+export type Yaku = "morimoto" | "sawada" | "shacho";
+
+export function useYaku(): Yaku | null {
+  const [yaku, setYaku] = useState<Yaku | null>(null);
+  useEffect(
+    () =>
+      onFx((id) => {
+        const who = /^yaku-(morimoto|sawada|shacho|off)$/.exec(id)?.[1];
+        if (who) setYaku(who === "off" ? null : (who as Yaku));
+      }),
+    [],
+  );
+  return yaku;
 }

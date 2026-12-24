@@ -212,6 +212,27 @@ async function kotoba(page: Page, tag: string) {
     if (n === 0) await page.screenshot({ path: `${SHOTS}/horenso-${tag}-kotoba-pass.png` });
     await page.getByTestId("horenso-next").click();
   }
+  // おわりの 1枚: 文を 押すと 名前の 札が 付く。全部 付くまで 次へは 出ない（docs/design/24 §12-1）
+  const fuda = page.getByTestId("horenso-fuda").locator("button");
+  await expect(fuda).toHaveCount(6);
+  await page.screenshot({ path: `${SHOTS}/horenso-${tag}-fuda-0.png` });
+  for (let n = 0; n < 6; n += 1) {
+    await expect(page.getByTestId("horenso-next")).toHaveCount(0);
+    await fuda.nth(n).click();
+    await expect(fuda.nth(n)).toHaveAttribute("data-open", "1");
+  }
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/horenso-${tag}-fuda-1.png` });
+  // スマホの 幅でも 6枚 ぜんぶと 次への ボタンに とどく
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByTestId("horenso-next")).toBeInViewport();
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${SHOTS}/horenso-${tag}-fuda-sp.png` });
+  await page.getByTestId("horenso-next").scrollIntoViewIfNeeded();
+  await fuda.nth(5).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${SHOTS}/horenso-${tag}-fuda-sp-2.png` });
+  await page.setViewportSize({ width: 1280, height: 720 });
   await page.getByTestId("horenso-next").click();
 }
 

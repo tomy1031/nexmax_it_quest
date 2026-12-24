@@ -669,6 +669,56 @@ async function main() {
       await page.waitForTimeout(200);
     }
 
+    /** 38. 先輩が 貸して くれる まんが（docs/design/24_レクチャーの時間.md §10）: PC と スマホの 幅。 */
+    async function auditManga() {
+      await seedStorage(page);
+      const { items } = JSON.parse(readFileSync(join(ROOT, "content/manga-kashi.json"), "utf8"));
+      for (const [size, width, height] of [
+        ["pc", 1280, 720],
+        ["sp", 390, 844],
+      ]) {
+        await page.setViewportSize({ width, height });
+        await page.goto(`${baseUrl}/stage/irai?fast=1&from=s05-tanaka`, {
+          waitUntil: "domcontentloaded",
+        });
+        await page.waitForFunction(() => Boolean(window.__quest?.play().scene), null, {
+          timeout: 60000,
+        });
+        for (const item of items) {
+          await page.evaluate((id) => window.__quest.openPanel("manga", id), item.id);
+          await page.waitForSelector(`[data-item="${item.id}"] [data-testid="manga-start"]`);
+          await page.waitForSelector('[data-testid="book-open"]', { state: "detached" });
+          await page.click('[data-testid="manga-start"]');
+          for (let i = 0; i < 80; i += 1) {
+            if ((await page.locator('[data-testid="koma-write"]').count()) > 0) break;
+            // となりの 人と 話す 所
+            if ((await page.locator('[data-testid="manga-talk"]').count()) > 0)
+              await checkScreen(`38_${item.id}_1_talk_${size}`);
+            await page.click('[data-testid="manga-next"]', { timeout: 3000 }).catch(() => null);
+            await page.waitForTimeout(150);
+          }
+          await page.waitForSelector('[data-testid="koma-write"]');
+          if (item.id === "kuuki") {
+            // 3回 だめな とき（直し方・見本・ヒントが いっしょに 出る）
+            await page.click('[data-testid="hint-ladder-btn"]');
+            for (let i = 0; i < 3; i += 1) {
+              await page.fill('[data-testid="koma-input"]', "分かりません。");
+              await page.click('[data-testid="koma-send"]');
+              await page.waitForSelector('[data-testid="koma-fb"]');
+            }
+            await page.waitForSelector('[data-testid="koma-stuck"]');
+            await checkScreen(`38_${item.id}_2_stuck_${size}`);
+          }
+          await page.fill('[data-testid="koma-input"]', item.model);
+          await checkScreen(`38_${item.id}_3_write_${size}`);
+          await page.click('[data-testid="koma-send"]');
+          await page.waitForSelector('[data-testid="koma-compare"]');
+          await checkScreen(`38_${item.id}_4_compare_${size}`);
+        }
+      }
+      await page.setViewportSize({ width: 1280, height: 720 });
+    }
+
     /** 36. ウォーターフォールの 時間（docs/design/24_レクチャーの時間.md）: PC と スマホの 幅。 */
     async function auditTaki() {
       await seedStorage(page);
@@ -753,9 +803,92 @@ async function main() {
       await page.setViewportSize({ width: 1280, height: 720 });
       await page.evaluate(() => localStorage.removeItem("nexmax-it-quest:taki"));
     }
-    if (only === "taki") {
-      await auditTaki();
-      console.log(`\n合計: ${allIssues.length} 件の問題（--only taki）。${OUT_DIR}`);
+    /** 37. 練習の 相手が 困らせる 所（docs/design/24_レクチャーの時間.md §11）: PC と スマホの 幅。 */
+    async function auditKomaru() {
+      await seedStorage(page);
+      for (const [size, width, height] of [
+        ["pc", 1280, 720],
+        ["sp", 390, 844],
+      ]) {
+        await page.setViewportSize({ width, height });
+        for (const [name, stage, from, panel, mode, testid] of [
+          ["01_kaisha", "skillsheet", "s04-renshu", "talk", "mensetsu-renshu-kaisha", "talk-write"],
+          ["02_site", "skillsheet", "s04-renshu", "research", "neon", "research"],
+          ["03_mou", "skillsheet", "s04-renshu", "talk", "mensetsu-renshu-mou", "talk-write"],
+          ["04_mtg", "youken", "s04b-renshu", "talk", "mtg-renshu", "talk-typed-start"],
+          ["05_dare", "youken", "s04b-renshu", "marine", "dare", "marine"],
+          ["06_mtg_mou", "youken", "s04b-renshu", "talk", "mtg-renshu-mou", "talk-typed-start"],
+          ["07_compe", "ido-kikaku", "s04-renshu", "talk", "compe-renshu", "talk-typed-start"],
+          ["08_shirabeta", "ido-kikaku", "s04-renshu", "marine", "shirabeta", "marine"],
+          [
+            "09_compe_mou",
+            "ido-kikaku",
+            "s04-renshu",
+            "talk",
+            "compe-renshu-mou",
+            "talk-typed-start",
+          ],
+        ]) {
+          await page.goto(`${baseUrl}/stage/${stage}?fast=1&from=${from}`, {
+            waitUntil: "domcontentloaded",
+          });
+          await page.waitForFunction(() => Boolean(window.__quest?.play().scene), null, {
+            timeout: 60000,
+          });
+          await closePreview();
+          await page.evaluate(([p, m]) => window.__quest.openPanel(p, m), [panel, mode]);
+          await page.waitForSelector(`[data-testid="${testid}"]`);
+          await checkScreen(`37_${name}_${size}`);
+          if (testid === "talk-typed-start") {
+            await page.click(`[data-testid="${testid}"]`);
+            await page.waitForSelector('[data-testid="talk-typed-input"]');
+            await checkScreen(`37_${name}_answer_${size}`);
+          }
+        }
+      }
+      await page.setViewportSize({ width: 1280, height: 720 });
+    }
+    /** 39. 手本と、仕事の 物の 中（docs/design/24_レクチャーの時間.md §12）: PC と スマホの 幅。 */
+    async function auditTehon() {
+      await seedStorage(page);
+      for (const [size, width, height] of [
+        ["pc", 1280, 720],
+        ["sp", 390, 844],
+      ]) {
+        await page.setViewportSize({ width, height });
+        for (const [name, stage, from, panel, mode, testid] of [
+          ["01_doushite", "skillsheet", "s01-ticket", "talk", "ses-doushite", "talk-write"],
+          ["02_dore", "skillsheet", "s01-ticket", "talk", "ses-dore", "talk-write"],
+          ["03_kami", "hajimete", "s01-tsuku", "marine", "neon-hito", "marine"],
+          ["04_harada", "hajimete", "s04-mado", "talk", "harada-aisatsu", "talk-write"],
+          ["05_shacho", "kisha", "s01-modoru", "talk", "kisha-ev", "talk-write"],
+          ["06_junban", "kisha", "s02-hokoku", "marine", "houkoku-junban", "marine"],
+          ["07_matcha", "stage3", "s01-shirabe", "research", "aoba", "research"],
+          ["08_mamoru", "youken", "s08-goui", "marine", "goui", "marine"],
+        ]) {
+          await page.goto(`${baseUrl}/stage/${stage}?fast=1&from=${from}`, {
+            waitUntil: "domcontentloaded",
+          });
+          await page.waitForFunction(() => Boolean(window.__quest?.play().scene), null, {
+            timeout: 60000,
+          });
+          await closePreview();
+          await page.evaluate(([p, m]) => window.__quest.openPanel(p, m), [panel, mode]);
+          await page.waitForSelector(`[data-testid^="${testid}"]`);
+          await checkScreen(`39_${name}_${size}`);
+        }
+      }
+      await page.setViewportSize({ width: 1280, height: 720 });
+    }
+    const group = {
+      taki: auditTaki,
+      manga: auditManga,
+      komaru: auditKomaru,
+      tehon: auditTehon,
+    }[only];
+    if (group) {
+      await group();
+      console.log(`\n合計: ${allIssues.length} 件の問題（--only ${only}）。${OUT_DIR}`);
       if (strict && allIssues.length > 0) process.exitCode = 1;
       return;
     }
@@ -1154,6 +1287,9 @@ async function main() {
     }
 
     await auditTaki();
+    await auditManga();
+    await auditKomaru();
+    await auditTehon();
 
     // 06. 修了証
     await page.goto(`${baseUrl}/certificate/stage1`, { waitUntil: "load" });

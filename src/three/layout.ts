@@ -23,6 +23,8 @@ export interface Shot {
   fov?: number;
   /** 板の アップ。たてに 長い 画面でも width（m）が 入る まで 下がる。drop は 板を 上へ ずらす 量（会話の 枠に かくれない ように）。 */
   fit?: { width: number; drop: number };
+  /** たてに 長い 画面（スマホ）だけの カメラ。後ろの かべで 下がれない 所で 使う。 */
+  tall?: Pick<Shot, "pos" | "look" | "fov">;
 }
 
 export interface Trigger {

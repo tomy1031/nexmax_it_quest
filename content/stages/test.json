@@ -476,6 +476,43 @@
           "t": "unfocus"
         },
         {
+          "t": "say",
+          "who": "nexmax",
+          "text": "田中さんから チャットが 来ました。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "tanaka",
+          "text": "注文の テストです。1個と 10個で いいですか。"
+        },
+        {
+          "t": "fx",
+          "id": "manga-test"
+        },
+        {
+          "t": "focus",
+          "target": "manga-kashi"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "この まんがを 読んで、教えましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "manga",
+          "mode": "test"
+        },
+        {
+          "t": "say",
+          "who": "tanaka",
+          "text": "ありがとう！ テストを 足します。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
           "t": "word-check"
         },
         {

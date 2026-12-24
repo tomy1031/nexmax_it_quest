@@ -273,10 +273,16 @@ const HENDY = {
 export const useHendyAtMap = (): boolean =>
   usePlay((s) => s.stageId === "stage3" && s.sectionId === CHIZU_SECTION);
 
-export function HendyAtMap() {
+export function HendyAtMap({
+  at = HENDY_AT,
+  yaw = -HALF + 0.5,
+}: {
+  at?: V3;
+  yaw?: number;
+} = {}) {
   const talking = usePlay((s) => s.line?.who === "hendy");
   return (
-    <group position={HENDY_AT} rotation={[0, -HALF + 0.5, 0]}>
+    <group position={at} rotation={[0, yaw, 0]}>
       <ContactShadow position={[0, 0]} size={[0.82, 0.54]} opacity={0.5} />
       <Suspense fallback={null}>
         <Chibi config={HENDY} motion={talking ? "talking" : "idle"} expression="happy" />

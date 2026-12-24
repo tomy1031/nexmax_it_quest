@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { STEP_TIMEOUT, passWordPreview } from "./helpers";
 import { atStep, quiz, rescue, show, sort, write } from "./marine-common";
+import { komaruSort, komaruTyped } from "./komaru-common";
 import { playLines } from "./lines-common";
 
 /**
@@ -10,6 +11,7 @@ import { playLines } from "./lines-common";
  * NMチャット → ルールの 読む 確認 5問（1問目は まちがえる）→ 3D の 事務所で 計算（A は 1回目 まちがえる・B は 夜・C・D）→
  * 15分ごとの 表 → 確かめる 質問（1回目は 質問の 形で ない）→ 上級（E・F）→ 夜の 入口の スタッフ → Excel の 画面 →
  * 会社サイトを 調べる → 気づいた こと と 質問（1回目は 短い・質問の 形で ない）→
+ * 金曜の 練習（ヘンディさんが 森本さんの 役 → だれに 聞くかで 分ける → 沢田部長に もう 1回。docs/design/24 §11）→
  * 後半: スライド → 森本さんに 質問（書いて 聞く。2枚は ヘンディさんが 聞く）→ 流れの 図 → 議事録 → 要求を 要件に →
  * 4つに 分ける（全部「必ず」は 不正解）→ 目的・予算 → メール → 合意の 印 → 報告 → 修了証。答えの 記録も 見る。
  */
@@ -25,6 +27,7 @@ type Play = {
   panel: { id: string; mode?: string } | null;
   tip: string | null;
   waitingFor: string | null;
+  dream: unknown[] | null;
   wordPreview: string[] | null;
   wordCheck: string[] | null;
 };
@@ -262,6 +265,9 @@ async function meeting(page: Page) {
   await expect(page.getByTestId("meeting-panel")).toContainText("森本");
   // 準備で 書いた「聞く こと」が 手もとに ある
   await expectText(page, "meeting-memo", "予算はいくらですか");
+  // だれに 聞くかの 札（練習で 分けた とおり。予算だけ 沢田部長）
+  await expect(page.getByTestId("meeting-memo-to-sawada")).toHaveCount(1);
+  await expect(page.getByTestId("meeting-memo-to-morimoto")).toHaveCount(4);
   await page.getByTestId("meeting-typed-start").click();
   await page.screenshot({ path: S("meeting-2-start") });
   const asks = [
@@ -269,7 +275,7 @@ async function meeting(page: Page) {
     "14分は、どう 数えますか。",
     "いちばん 困って いる ことは 何ですか。",
     "予算は いくらですか。",
-    "いつから 使いますか。",
+    "沢田部長、いつから 使いますか。",
     "時給は、だれが 見て いいですか。",
     "夜の 勤務は、どの 日に 入れますか。",
     "古い 数字は 移しますか。",
@@ -277,10 +283,13 @@ async function meeting(page: Page) {
   for (const [i, q] of asks.entries()) {
     await page.getByTestId("meeting-question").fill(q);
     await page.getByTestId("meeting-send").click();
-    await expect(page.getByTestId("meeting-feedback")).toHaveCount(i + 1);
+    // 名前を 呼んで 聞いた 回は、ほめる 一言が 1つ 多い
+    await expect(page.getByTestId("meeting-feedback")).toHaveCount(i + (i >= 4 ? 2 : 1));
     await page.waitForTimeout(400);
     if (i === 1) await expectText(page, "meeting-log", "社内で確かめて");
-    if (i === 3) await page.screenshot({ path: S("meeting-3-asked") });
+    if (i === 3) await expectText(page, "meeting-log", "部長の沢田がお答えします");
+    if (i === 4) await expectText(page, "meeting-log", "名前を呼んで聞けました");
+    if (i === 4) await page.screenshot({ path: S("meeting-3-asked") });
   }
   await page.getByTestId("meeting-show-result").click();
   // 聞けなかった 2枚は、ヘンディさんが 聞いて くれる
@@ -348,9 +357,11 @@ async function marinePanel(page: Page, mode: string) {
       "会社を 大きく する",
       S("goui-1-ng"),
     );
+    await sort(page, "goui", "mamoru", { hayai: "kyuyo" }, S("goui-1b-mamoru").replace(".png", ""));
     await quiz(page, "goui", "kimari", 0);
     await atStep(page, "goui", "ichimai");
     await expectText(page, "marine-mokuteki", "写す手間をなくして");
+    await expectText(page, "marine-mamoru", "時給は、ほかのスタッフに見せない");
     await show(page, "goui", "ichimai", S("goui-2-ichimai"));
   } else {
     await atStep(page, "goui-in", "in");
@@ -427,6 +438,9 @@ test("受託：要件定義を 最初から 最後まで 通す（キー なし�
             "youken:keisan",
             "research:mg",
             "youken:memo",
+            "talk:mtg-renshu",
+            "marine:dare",
+            "talk:mtg-renshu-mou",
             "meeting:mg-kickoff",
             "listening-lines:mg-shigoto",
             "marine:nagare",
@@ -480,6 +494,7 @@ test("受託：要件定義を 最初から 最後まで 通す（キー なし�
           expect(of("listen:mg-shigoto:line:0")).toEqual(["ok"]);
           expect(of("listen:mg-shigoto:picture:1")).toEqual(["ng"]);
           expect(of("marine:nagare:nagare")).toEqual(["ng", "ok"]);
+          expect(of("marine:dare:dare")).toEqual(["ng", "ok"]);
           expect(of("marine:youken:shukei")).toEqual(["ng", "ng", "ng"]);
           expect(of("marine:youken:wakeru")).toEqual(["ng", "ok"]);
           expect(of("marine:goui:mokuteki")).toEqual(["ng", "ok"]);
@@ -522,6 +537,15 @@ test("受託：要件定義を 最初から 最後まで 通す（キー なし�
           break;
         case "youken:memo":
           await memo(page);
+          break;
+        case "talk:mtg-renshu":
+        case "talk:mtg-renshu-mou":
+          await komaruTyped(page, p.panel.mode!, (n) => page.screenshot({ path: S(n) }));
+          break;
+        case "marine:dare":
+          // 自分が 書いた 質問の カード
+          await expectText(page, "marine-card-nagare", "シフトは、だれがExcelに入れますか");
+          await komaruSort(page, "dare", S("dare").replace(".png", ""));
           break;
         case "meeting:mg-kickoff":
           await meeting(page);
@@ -571,6 +595,13 @@ test("受託：要件定義を 最初から 最後まで 通す（キー なし�
       await page.getByTestId(`choice-${wrong ? 0 : p.choice.options.length - 1}`).click();
       await page.waitForTimeout(500);
       if (wrong) await expect(page.getByText("不正解").first()).toBeVisible();
+      continue;
+    }
+    // 時間の 画面（金曜の 練習に 進む 所）
+    if (p.dream) {
+      await page.waitForTimeout(300);
+      await quest(page, "advance");
+      await page.waitForTimeout(150);
       continue;
     }
     if (p.verdict || p.line) {

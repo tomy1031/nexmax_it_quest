@@ -50,6 +50,8 @@ export const SPEAKER_VOICES: Record<string, SpeakerVoiceProfile> = {
   // SES の ステージ（docs/design/12_スキルシートと面接.md §3）: 木村さんは 40代の 男性。
   // 奥田さんは 下の ライブラリの まんがと 同じ 人なので、同じ 声（okuda）を 使う
   kimura: { geminiVoice: "Charon", gender: "m", pitch: 0.88, rate: 0.84 },
+  // 原田部長（木村さんの 上の 人。架空。docs/design/24 §12-3）: 低めの 落ち着いた 男性の 声
+  harada: { geminiVoice: "Orus", gender: "m", pitch: 0.84, rate: 0.84 },
   // 森さん（ネオンモールの 若い 社員。社員食堂。docs/design/19_案件の構成.md §2）: 明るい 若い 女性の 声
   mori: { geminiVoice: "Kore", gender: "f", pitch: 1.1, rate: 0.85 },
   // 受託の お客さま（docs/design/19_案件の構成.md §18・§19。架空の 人）: 森本さんは 落ち着いた 女性、沢田部長は 低めの 男性の 声

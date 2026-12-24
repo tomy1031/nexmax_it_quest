@@ -185,6 +185,32 @@
       }
     },
     {
+      "id": "harada",
+      "name": "原田部長",
+      "look": {
+        "outfit": "suit",
+        "figure": "m",
+        "skin": "#eac3a0",
+        "hair": "#77767c",
+        "hairStyle": "side",
+        "glasses": false,
+        "glassesStyle": "none",
+        "height": 170,
+        "eyes": "calm",
+        "eyebrow": "straight",
+        "mouth": "smile",
+        "blush": false,
+        "suit": "#2f3a4d",
+        "shirt": "#ffffff",
+        "tie": "#7a3b3b",
+        "coat": "#2f3a4d",
+        "pants": "#2f3a4d",
+        "bag": false,
+        "bagStyle": "none",
+        "accessory": "none"
+      }
+    },
+    {
       "id": "matsui",
       "name": "松井社長",
       "look": {

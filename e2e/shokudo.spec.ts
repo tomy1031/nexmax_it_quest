@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { passListening, passWordPreview, tapMic } from "./helpers";
+import { passListening, passManga, passWordPreview, tapMic } from "./helpers";
 
 /**
  * SES「社員食堂」（docs/design/19_案件の構成.md §2）を 最初から 最後まで 通す。
@@ -122,11 +122,16 @@ async function runStage(page: Page, voice: boolean) {
     if (p.panel) {
       const key = `${p.panel.id}:${p.panel.mode ?? ""}`;
       if (panels.at(-1) !== key) panels.push(key);
+      if (p.panel.id === "manga") {
+        await passManga(page, p.panel.mode!);
+        continue;
+      }
       await page.waitForTimeout(500);
       if (p.panel.id === "certificate") {
         await expect(page.getByTestId("certificate")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/${tag}-zz-certificate.png` });
         expect(panels).toEqual([
+          "manga:sekkeisho",
           "food-menu:shokudo",
           "food-serve:",
           "talk:shokudo-doko",

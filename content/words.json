@@ -13773,6 +13773,133 @@
       },
       "example": "アプリの 保守を して います。",
       "exampleEn": "I do maintenance on the app."
+    },
+    {
+      "id": "zaiko",
+      "word": "在庫",
+      "icon": "📦",
+      "easy": "店や 会社に 今 ある 物の 数です。",
+      "en": "stock; inventory",
+      "kind": "work",
+      "jlpt": "N1",
+      "used": {
+        "text": "在庫が ない 場合は、どう なりますか。",
+        "where": "テスト",
+        "en": "What happens if it is out of stock?"
+      },
+      "example": "在庫が 3つ あります。",
+      "exampleEn": "There are three in stock."
+    },
+    {
+      "id": "conflict",
+      "word": "コンフリクト",
+      "icon": "💥",
+      "easy": "2人が 同じ 所を 直して、ぶつかる ことです。",
+      "en": "(merge) conflict",
+      "kind": "it",
+      "jlpt": "N1",
+      "used": {
+        "text": "コンフリクトが 起きました。",
+        "where": "レビューの コメント",
+        "en": "A conflict happened."
+      },
+      "example": "コンフリクトを 2人で 直しました。",
+      "exampleEn": "The two of us fixed the conflict."
+    },
+    {
+      "id": "tousha",
+      "word": "当社",
+      "icon": "🏢",
+      "easy": "話して いる 人の 会社です。",
+      "en": "our company",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "当社の ことを 知って いますか。",
+        "where": "スキルシートと 面接"
+      },
+      "example": "当社は アプリを 作って います。",
+      "exampleEn": "Our company makes apps."
+    },
+    {
+      "id": "yakushoku",
+      "word": "役職",
+      "icon": "🪪",
+      "easy": "会社の 中の、部長や 課長などの 名前です。",
+      "en": "job title / position",
+      "kind": "work",
+      "jlpt": "N1",
+      "used": {
+        "text": "役職（上から 順番）",
+        "where": "はじめての 日",
+        "en": "Job titles (from the top)"
+      },
+      "example": "名刺に 役職が 書いて あります。",
+      "exampleEn": "The job title is written on the business card."
+    },
+    {
+      "id": "kacho",
+      "word": "課長",
+      "icon": "👔",
+      "easy": "会社で、部長の 次の 人です。小さい チームの 上の 人です。",
+      "en": "section manager",
+      "kind": "work",
+      "jlpt": "N4",
+      "used": {
+        "text": "社長 → 部長 → 課長 → 係長",
+        "where": "はじめての 日",
+        "en": "President → department manager → section manager → team leader"
+      },
+      "example": "課長に 相談しました。",
+      "exampleEn": "I asked the section manager for advice."
+    },
+    {
+      "id": "kakaricho",
+      "word": "係長",
+      "icon": "👔",
+      "easy": "会社で、課長の 次の 人です。",
+      "en": "team leader (below the section manager)",
+      "kind": "work",
+      "jlpt": "N1",
+      "used": {
+        "text": "社長 → 部長 → 課長 → 係長",
+        "where": "はじめての 日",
+        "en": "President → department manager → section manager → team leader"
+      },
+      "example": "係長が 仕事を 教えて くれました。",
+      "exampleEn": "The team leader taught me the work."
+    },
+    {
+      "id": "tehon",
+      "word": "手本",
+      "icon": "⭐",
+      "easy": "まねを する ための、いい 例です。",
+      "en": "model / good example",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "わたしの 手本を 聞いて ください。",
+        "where": "帰社日",
+        "en": "Please listen to my example."
+      },
+      "example": "先輩の 手本を 見て、同じように します。",
+      "exampleEn": "I watch my senior's example and do the same."
+    },
+    {
+      "id": "kona-ocha",
+      "word": "粉の お茶",
+      "icon": "🍵",
+      "easy": "とても 小さく した お茶の 葉。お湯を 入れて 飲みます。",
+      "en": "powdered tea",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "抹茶は、緑の 粉の お茶です。",
+        "where": "受託開発 Aoba",
+        "en": "Matcha is a green powdered tea."
+      },
+      "example": "抹茶は、粉の お茶です。",
+      "exampleEn": "Matcha is a powdered tea."
     }
   ]
 }

@@ -14,6 +14,7 @@ import {
 import { DoneMark, R, Zoom } from "@/app/library/parts";
 import type { LibraryManga } from "@/content/schema";
 import { playSfx } from "@/lib/audio";
+import { kashiOf } from "@/lib/manga-kashi";
 import { LIBRARY, libraryImg, useLibrary } from "@/lib/library";
 import { speakJa, speechAudible, stopSpeak, useCanSpeak, useSpeakState } from "@/lib/speak";
 import { voiceProfileFor } from "@/lib/speaker-voices";
@@ -55,6 +56,15 @@ interface Speaker {
   initial: string;
 }
 
+/** 先輩が 貸して くれた まんが（ステージの 中。src/ui/manga/MangaKashi.tsx）: 読む 所だけを わたす。 */
+export interface MangaLend {
+  units: Unit[];
+  /** さいごまで 読んだ（読みおわりの 画面は 出さない）。 */
+  onFinish: () => void;
+  /** すぐに 読みはじめる（もう 一度「おして 読みはじめる」を 出さない）。 */
+  go?: boolean;
+}
+
 /**
  * まんがを アニメで 読む（/library/manga/:id の はじめの 見方。docs/design/11_ネクストメイクライブラリ.md §10）。
  * 1コマずつ カメラが 寄り、その コマの セリフを 1行ずつ 出して、声で 読む。オートで 進む・手で 進める。
@@ -65,14 +75,18 @@ export function MangaStage({
   onIndex,
   onPageView,
   onBack,
+  lend,
 }: {
   manga: LibraryManga;
   initial: number;
-  onIndex: (unit: number) => void;
-  onPageView: () => void;
-  onBack: () => void;
+  onIndex?: (unit: number) => void;
+  onPageView?: () => void;
+  onBack?: () => void;
+  /** 貸して もらった ときは、しおり・「読んだ」・ほかの 本への 道を 出さない。 */
+  lend?: MangaLend;
 }) {
-  const units = useMemo(() => buildUnits(manga), [manga]);
+  const all = useMemo(() => buildUnits(manga), [manga]);
+  const units = lend?.units ?? all;
   const lastUnit = units.length - 1;
   const markDone = useLibrary((s) => s.markDone);
   const setBookmark = useLibrary((s) => s.setBookmark);
@@ -82,8 +96,9 @@ export function MangaStage({
   const [calm] = useState(calmMotion);
 
   const [pos, setPos] = useState({ unit: Math.min(initial, lastUnit), beat: 0 });
-  const [started, setStarted] = useState(false);
-  const [playing, setPlaying] = useState(false);
+  // つづきを 読む ときは、もう 一度「おして 読みはじめる」を 出さない
+  const [started, setStarted] = useState(Boolean(lend?.go));
+  const [playing, setPlaying] = useState(Boolean(lend?.go));
   const [finished, setFinished] = useState(false);
   /** 読み終えた ひと間（これと ちがう 間は「話して いる」）。 */
   const [endedKey, setEndedKey] = useState("");
@@ -188,12 +203,15 @@ export function MangaStage({
       setPos({ unit: pos.unit, beat: pos.beat + 1 });
     } else if (pos.unit < lastUnit) {
       turnPage(pos.unit + 1, false);
+    } else if (lend) {
+      setPlaying(false);
+      lend.onFinish();
     } else {
       setPlaying(false);
       setFinished(true);
       playSfx("cheer");
     }
-  }, [finished, pos, unit.beats.length, lastUnit, turnPage]);
+  }, [finished, pos, unit.beats.length, lastUnit, turnPage, lend]);
 
   const prev = useCallback(() => {
     setStarted(true);
@@ -212,15 +230,21 @@ export function MangaStage({
   };
 
   // しおり（ページ 単位）と「読んだ」
+  const lent = Boolean(lend);
   useEffect(() => {
+    if (lent) return;
     setBookmark(manga.id, pos.unit);
-    onIndex(pos.unit);
-  }, [pos.unit, manga.id, setBookmark, onIndex]);
+    onIndex?.(pos.unit);
+  }, [lent, pos.unit, manga.id, setBookmark, onIndex]);
   useEffect(() => {
     if (finished) markDone(`manga:${manga.id}`);
   }, [finished, manga.id, markDone]);
 
   // ── 声と オート ───────────────────────────────────
+  /** ページの おわり。貸して もらった まんがの さいごと、となりの 人と 話す 所では、オートで 先へ 行かない。 */
+  const lastBeat = pos.beat >= unit.beats.length - 1;
+  const holds = lastBeat && (Boolean(unit.talk) || (lent && pos.unit >= lastUnit));
+  const held = useRef("");
   const nextRef = useRef(next);
   nextRef.current = next;
   const beatKey = `${pos.unit}:${pos.beat}`;
@@ -252,6 +276,9 @@ export function MangaStage({
     if (!started || finished || reading) return;
     // カードを 閉じた だけで、もう 読み終えた 行を もう一度 読まない（オートの ときは 次へ 進む ために 読む）
     if (back && !playing && endedKey === runKey) return;
+    // オートを ここで 止めた だけなので、同じ 行を もう一度 読まない
+    if (held.current === beatKey && !playing) return;
+    held.current = "";
     const text = beat.line?.text ?? null;
     const f = SPEEDS[speed]!.f;
     let alive = true;
@@ -259,6 +286,12 @@ export function MangaStage({
     const after = () => {
       if (!alive) return;
       setEndedKey(runKey);
+      if (playing && holds) {
+        held.current = beatKey;
+        setEndedKey(`${beatKey}:0:${speed}`);
+        setPlaying(false);
+        return;
+      }
       if (playing) timer = window.setTimeout(() => alive && nextRef.current(), text ? 420 : 0);
     };
     const useVoice = voiceNow;
@@ -309,6 +342,7 @@ export function MangaStage({
   const unitText = unit.beats.map((b) => b.line?.text ?? "").join("");
   const unitWords = manga.vocab.filter((v) => unitText.includes(v.term));
   const frameNo = beat.frame === null ? null : beat.frame + 1;
+  const kaku = kashiOf(manga.id);
   const nextBook = useMemo(() => {
     const i = LIBRARY.manga.findIndex((m) => m.id === manga.id);
     const order = [...LIBRARY.manga.slice(i + 1), ...LIBRARY.manga.slice(0, i)];
@@ -326,17 +360,20 @@ export function MangaStage({
       data-frame={beat.frame ?? "page"}
       data-playing={playing ? "1" : "0"}
       data-finished={finished ? "1" : "0"}
+      data-lend={lent ? "1" : undefined}
     >
       {/* 上の 帯: とじる・題・どこを 読んで いるか・ページ全体を 見る */}
       <header className="flex shrink-0 flex-wrap items-center gap-2 px-3 pt-2.5 pb-1.5 md:px-5">
-        <button
-          type="button"
-          className="btn btn-ghost shrink-0 px-3.5 py-1.5 text-sm"
-          onClick={onBack}
-          data-testid="manga-back"
-        >
-          ← <RubyText text={t("library.anime.close")} />
-        </button>
+        {onBack && (
+          <button
+            type="button"
+            className="btn btn-ghost shrink-0 px-3.5 py-1.5 text-sm"
+            onClick={onBack}
+            data-testid="manga-back"
+          >
+            ← <RubyText text={t("library.anime.close")} />
+          </button>
+        )}
         <h1 className="text-ink min-w-0 flex-1 truncate pt-1 text-base font-black md:text-lg">
           📖 <R text={manga.title} />
         </h1>
@@ -357,14 +394,16 @@ export function MangaStage({
             </span>
           )}
         </span>
-        <button
-          type="button"
-          className="btn btn-sub shrink-0 px-3 py-1.5 text-xs"
-          onClick={onPageView}
-          data-testid="manga-mode-page"
-        >
-          🗒 <RubyText text={t("library.anime.pageView")} />
-        </button>
+        {onPageView && (
+          <button
+            type="button"
+            className="btn btn-sub shrink-0 px-3 py-1.5 text-xs"
+            onClick={onPageView}
+            data-testid="manga-mode-page"
+          >
+            🗒 <RubyText text={t("library.anime.pageView")} />
+          </button>
+        )}
       </header>
 
       {/* 進み具合（ページ と ひと間） */}
@@ -444,7 +483,7 @@ export function MangaStage({
           )}
 
           {/* 大きく 見る */}
-          {unit.image && (
+          {unit.image && !unit.covered?.length && (
             <button
               type="button"
               className="absolute right-2.5 bottom-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-black/60 px-3 pt-2 pb-1 text-xs font-extrabold text-white hover:bg-black/75"
@@ -457,6 +496,19 @@ export function MangaStage({
             >
               🔍 <RubyText text={t("library.zoom")} />
             </button>
+          )}
+
+          {/* となりの 人と 話す 所（ここで 自然に 止まる） */}
+          {unit.talk && lastBeat && started && (
+            <p
+              className="pop absolute top-3 left-1/2 z-10 flex w-max max-w-[92%] -translate-x-1/2 items-center gap-2 rounded-2xl border-2 border-white bg-[#177a53] px-4 pt-2 pb-1.5 text-base font-extrabold [word-break:keep-all] text-white shadow-[0_4px_12px_rgba(0,0,0,0.3)] [&_rt]:text-white"
+              data-testid="manga-talk"
+            >
+              <span aria-hidden>💬</span>
+              <span className="min-w-0">
+                <RubyText text={unit.talk} />
+              </span>
+            </p>
           )}
 
           {/* はじめに 押す（声の 自動再生は 押して から） */}
@@ -505,7 +557,10 @@ export function MangaStage({
                 </div>
                 <DoneMark label={t("library.read")} testId="manga-read-mark" />
                 {manga.vocab.length > 0 && (
-                  <ul className="flex flex-wrap justify-center gap-1.5">
+                  // せまい 画面では、下の ボタンが 切れない ように ことばを 出さない（「ことば」の ボタンで 見られる）
+                  <ul
+                    className={`flex flex-wrap justify-center gap-1.5 ${kaku.length ? "max-sm:hidden" : ""}`}
+                  >
                     {manga.vocab.slice(0, 8).map((w) => (
                       <li
                         key={w.term}
@@ -541,6 +596,26 @@ export function MangaStage({
                   <p className="text-cocoa text-sm font-extrabold">
                     <RubyText text={t("library.anime.allRead")} />
                   </p>
+                )}
+                {kaku.length > 0 && (
+                  <div
+                    className="flex w-full flex-wrap items-center justify-center gap-2"
+                    data-testid="manga-kaku"
+                  >
+                    <span className="text-ink text-sm font-extrabold">
+                      <RubyText text={t("manga.kaku.lead")} />
+                    </span>
+                    {kaku.map((k) => (
+                      <Link
+                        key={k.id}
+                        href={`/library/manga/${manga.id}?kaku=${k.id}`}
+                        className="btn btn-coral px-3 py-1.5 text-sm"
+                        data-testid={`manga-kaku-${k.id}`}
+                      >
+                        ✏️ <RubyText text={t("manga.kaku.page", { p: k.koma.page })} />
+                      </Link>
+                    ))}
+                  </div>
                 )}
                 <div className="flex flex-wrap justify-center gap-2">
                   <button
@@ -848,6 +923,22 @@ function Layer({
             <img src={`${BASE}img/nexmax/book.webp`} alt="" className="h-32 w-32 opacity-80" />
           </div>
         )}
+        {unit.covered?.map((c) => (
+          <span
+            key={c.join()}
+            className="absolute grid place-items-center rounded-[1%] bg-[#fff7e4] text-[#c9ad84] shadow-[inset_0_0_0_2px_#ead9b8]"
+            style={{
+              left: `${c[0] * 100}%`,
+              top: `${c[1] * 100}%`,
+              width: `${c[2] * 100}%`,
+              height: `${c[3] * 100}%`,
+            }}
+            data-testid={keyName === "flip" ? undefined : "manga-covered"}
+            aria-hidden
+          >
+            <span className="text-3xl font-black">?</span>
+          </span>
+        ))}
         {spot && <Spot rect={spot} s={camera.s} transition={ms > 0 ? `${ms}ms ${ease}` : null} />}
       </div>
     </div>

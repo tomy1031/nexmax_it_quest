@@ -345,6 +345,37 @@
           "text": "読む → どの 行の 話か 見る → 修正 → 返事（修正しました。ご確認 お願いします。／理由）→ Approve → マージ"
         },
         {
+          "t": "fx",
+          "id": "manga-conflict"
+        },
+        {
+          "t": "focus",
+          "target": "manga-kashi"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "お疲れさまです。まんがの つづきです。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "マージで 困った 人の 話ですよ。"
+        },
+        {
+          "t": "panel",
+          "id": "manga",
+          "mode": "conflict"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "困ったら、マージの 前に 聞きましょう。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
           "t": "word-check"
         },
         {

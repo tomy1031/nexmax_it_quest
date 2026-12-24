@@ -2141,6 +2141,59 @@
       }
     },
     {
+      "id": "ses-doushite",
+      "partner": "hendy",
+      "voice": "Puck",
+      "optional": true,
+      "either": true,
+      "asking": true,
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. You are standing by your desk in the office with the new employee %nickname%. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner. After each learner response say only はい。 and wait for the app. The new employee has just read a ticket about working at a client company and will ask you why. Do not explain anything yet.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "どう しましたか。",
+          "hint": "どうして ほかの 会社へ 行きますか。",
+          "check": [["どうして", "なぜ", "なんで", "何で", "理由", "りゆう"]],
+          "need": 1,
+          "retry": "「どうして」を 使って、聞きましょう。"
+        }
+      ],
+      "closing": "いい 質問です。地図を 見ましょう。",
+      "write": {
+        "ask": "どう しましたか。",
+        "hint": "どうして ほかの 会社へ 行きますか。",
+        "check": [["どうして", "なぜ", "なんで", "何で", "理由", "りゆう"]],
+        "need": 1,
+        "retry": "「どうして」を 使って、聞きましょう。"
+      }
+    },
+    {
+      "id": "ses-dore",
+      "partner": "hendy",
+      "voice": "Puck",
+      "optional": true,
+      "either": true,
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. You are standing by your desk in the office with the new employee %nickname%. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner. After each learner response say only はい。 and wait for the app. You have just explained three types of work (SES, contract development, in-house development) with a map on the wall.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "今度の 仕事は、どの タイプですか。",
+          "hint": "SESです。お客さまの 会社で 働きます。",
+          "check": [["SES", "エスイーエス"]],
+          "need": 1,
+          "retry": "お客さまの 会社で 働く タイプは、どれですか。"
+        }
+      ],
+      "closing": "そうです。今度は SESです。",
+      "write": {
+        "ask": "今度の 仕事は、どの タイプですか。",
+        "hint": "SESです。お客さまの 会社で 働きます。",
+        "check": [["SES", "エスイーエス"]],
+        "need": 1,
+        "retry": "お客さまの 会社で 働く タイプは、どれですか。"
+      }
+    },
+    {
       "id": "ses-risa-greet",
       "partner": "risa",
       "voice": "Aoede",
@@ -2447,6 +2500,85 @@
       "closing": "いい 質問ですね。"
     },
     {
+      "id": "mensetsu-renshu-kaisha",
+      "partner": "risa",
+      "voice": "Aoede",
+      "optional": true,
+      "persona": "You are Risa, a saleswoman at NextMake. In this practice you play the role of the customer who interviews the learner before an SES job. Ask only the fixed interview questions you are given, one at a time. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner. Accept honest learning in progress. Never imply they did paid work or built an app. After each learner response say only はい。 and wait for the app.",
+      "write": {
+        "ask": "当社の ことを 知って いますか。",
+        "hint": "すみません。まだ よく 知りません。",
+        "check": [],
+        "need": 0
+      },
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "当社の ことを 知って いますか。",
+          "hint": "すみません。まだ よく 知りません。"
+        }
+      ],
+      "closing": "はい。ありがとう ございます。"
+    },
+    {
+      "id": "mensetsu-renshu-mou",
+      "partner": "risa",
+      "voice": "Aoede",
+      "optional": true,
+      "persona": "You are Risa, a saleswoman at NextMake. In this practice you play the role of the customer who interviews the learner before an SES job. Ask only the fixed interview questions you are given, one at a time. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner. Accept honest learning in progress. Never imply they did paid work or built an app. After each learner response say only はい。 and wait for the app.",
+      "write": {
+        "ask": "当社の ことを 知って いますか。",
+        "hint": "大きい モールの 会社です。アプリで ポイントが たまります。",
+        "check": [
+          [
+            "モール",
+            "お店",
+            "みせ",
+            "店",
+            "アプリ",
+            "ポイント",
+            "大阪",
+            "おおさか",
+            "梅田",
+            "うめだ",
+            "プノンペン",
+            "買い物",
+            "かいもの"
+          ]
+        ],
+        "need": 1,
+        "retry": "サイトで 見た ことを、1つ 言いましょう。"
+      },
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "当社の ことを 知って いますか。",
+          "hint": "大きい モールの 会社です。アプリで ポイントが たまります。",
+          "check": [
+            [
+              "モール",
+              "お店",
+              "みせ",
+              "店",
+              "アプリ",
+              "ポイント",
+              "大阪",
+              "おおさか",
+              "梅田",
+              "うめだ",
+              "プノンペン",
+              "買い物",
+              "かいもの"
+            ]
+          ],
+          "need": 1,
+          "retry": "サイトで 見た ことを、1つ 言いましょう。",
+          "moreHints": ["本社は 大阪の 梅田に あります。", "プノンペンにも 店が あります。"]
+        }
+      ],
+      "closing": "はい。よく 分かりました。"
+    },
+    {
       "id": "jikan-kakunin",
       "partner": "risa",
       "voice": "Aoede",
@@ -2693,6 +2825,64 @@
       "cues": {
         "name": "名前も 入れましょう。『〜と 申します』です。"
       }
+    },
+    {
+      "id": "mensetsu-kaisha",
+      "partner": "kimura",
+      "voice": "Charon",
+      "optional": true,
+      "persona": "You are Mr. Kimura, the person in charge of the system at Neon Mall, a large shopping mall company. You are interviewing the learner, a new programmer who will work at your company through SES. You are kind and speak clearly. Ask only the fixed interview questions you are given, one at a time. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner. Accept honest learning in progress. Never imply they did paid work or built an app. After each learner response say only はい。 and wait for the app.",
+      "write": {
+        "ask": "当社の ことを 知って いますか。",
+        "hint": "大きい モールの 会社です。アプリで ポイントが たまります。",
+        "check": [
+          [
+            "モール",
+            "お店",
+            "みせ",
+            "店",
+            "アプリ",
+            "ポイント",
+            "大阪",
+            "おおさか",
+            "梅田",
+            "うめだ",
+            "プノンペン",
+            "買い物",
+            "かいもの"
+          ]
+        ],
+        "need": 1,
+        "retry": "サイトで 見た ことを、1つ 言いましょう。"
+      },
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "当社の ことを 知って いますか。",
+          "hint": "大きい モールの 会社です。アプリで ポイントが たまります。",
+          "check": [
+            [
+              "モール",
+              "お店",
+              "みせ",
+              "店",
+              "アプリ",
+              "ポイント",
+              "大阪",
+              "おおさか",
+              "梅田",
+              "うめだ",
+              "プノンペン",
+              "買い物",
+              "かいもの"
+            ]
+          ],
+          "need": 1,
+          "retry": "サイトで 見た ことを、1つ 言いましょう。",
+          "moreHints": ["本社は 大阪の 梅田に あります。", "プノンペンにも 店が あります。"]
+        }
+      ],
+      "closing": "調べて くれましたね。うれしいです。"
     },
     {
       "id": "mensetsu-jikan",
@@ -4205,6 +4395,32 @@
       }
     },
     {
+      "id": "harada-aisatsu",
+      "partner": "harada",
+      "voice": "Orus",
+      "optional": true,
+      "either": true,
+      "persona": "You are Mr. Harada (原田), the head of the system department at Neon Mall, a large shopping mall company. A new programmer from the IT company NextMake (ネクストメイク) starts working in your office today through SES and greets you first. You are calm and kind. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), slowly, in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner. After each learner response say only はい。 and wait for the app.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "おはよう ございます。部長の 原田です。",
+          "hint": "はじめまして。ネクストメイクの %name%です。",
+          "check": [["ネクストメイク", "ねくすとめいく", "nextmake", "next make"]],
+          "need": 1,
+          "retry": "会社の 名前と、自分の 名前を 言いましょう。"
+        }
+      ],
+      "closing": "よろしく お願いします。",
+      "write": {
+        "ask": "おはよう ございます。部長の 原田です。",
+        "hint": "はじめまして。ネクストメイクの %name%です。",
+        "check": [["ネクストメイク", "ねくすとめいく", "nextmake", "next make"]],
+        "need": 1,
+        "retry": "会社の 名前と、自分の 名前を 書きましょう。"
+      }
+    },
+    {
       "id": "neon-aisatsu",
       "partner": "kimura",
       "voice": "Charon",
@@ -4447,6 +4663,28 @@
       }
     },
     {
+      "id": "kisha-ev",
+      "partner": "matsui",
+      "voice": "Charon",
+      "optional": true,
+      "either": true,
+      "persona": "You are Matsui (松井), the kind president of Next Make, a small IT company in Osaka. You meet the new employee %nickname% in front of the elevator. They have just come back from one month at the client company Neon Mall. You are about to go out and you are waiting for the elevator. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Any answer is fine. Never judge it, never correct it, never translate, never answer for the learner. After each learner response say only はい。 and wait for the app.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "ネオンモールの 仕事は、どうでしたか。",
+          "hint": "ポイントの 計算が できました。"
+        }
+      ],
+      "closing": "なるほど。それで、どう なりましたか。",
+      "write": {
+        "ask": "ネオンモールの 仕事は、どうでしたか。",
+        "hint": "ポイントの 計算が できました。",
+        "check": [],
+        "need": 0
+      }
+    },
+    {
       "id": "kisha-komatta",
       "partner": "risa",
       "voice": "Aoede",
@@ -4626,9 +4864,127 @@
           "check": [["します"]],
           "need": 1,
           "retry": "次に する ことを 1つ 言って みましょう。「〜を 〜ます。」"
+        },
+        {
+          "kind": "answer",
+          "lead": "物語も よかったです。",
+          "ask": "それは 本当ですか。どこで 調べましたか。",
+          "hint": "事実の カードで 調べました。",
+          "moreHints": ["大阪城へ 行って、見ました。"],
+          "check": [
+            ["カード", "調べ", "しらべ", "見ました", "みました", "読みました", "よみました"]
+          ],
+          "need": 1,
+          "retry": "見た 場所や 物を 言いましょう。「〜で 調べました。」"
         }
       ],
       "closing": "よく 分かりました。ありがとう。"
+    },
+    {
+      "id": "compe-renshu",
+      "partner": "risa",
+      "voice": "Aoede",
+      "either": true,
+      "persona": "You are Risa, a cheerful saleswoman at NextMake. In this practice you play the role of the company president at the in-house planning contest. The learner practises talking about Osaka Castle. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner. After each learner response say only はい。 and wait for the app.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "大阪城の 話を、1つ して ください。",
+          "hint": "1583年、豊臣秀吉が 城を 作り始めました。"
+        },
+        {
+          "kind": "answer",
+          "lead": "おもしろい 話ですね。",
+          "ask": "それは 本当ですか。どこで 調べましたか。",
+          "hint": "すみません。よく 覚えて いません。"
+        }
+      ],
+      "closing": "そうですか。"
+    },
+    {
+      "id": "compe-renshu-mou",
+      "partner": "risa",
+      "voice": "Aoede",
+      "either": true,
+      "persona": "You are Risa, a cheerful saleswoman at NextMake. In this practice you play the role of the company president at the in-house planning contest. The learner answers where the facts come from and what the learner thinks. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner. After each learner response say only はい。 and wait for the app.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "それは 本当ですか。どこで 調べましたか。",
+          "hint": "事実の カードで 調べました。",
+          "moreHints": ["大阪城へ 行って、見ました。"],
+          "check": [
+            ["カード", "調べ", "しらべ", "見ました", "みました", "読みました", "よみました"]
+          ],
+          "need": 1,
+          "retry": "見た 場所や 物を 言いましょう。「〜で 調べました。」"
+        },
+        {
+          "kind": "answer",
+          "ask": "あなたは、どう 思いますか。",
+          "hint": "歴史が 好きな 人は、楽しいと 思います。",
+          "moreHints": ["わたしは、天守閣が いちばん 好きです。"],
+          "check": [["思い", "思う", "思って", "おも", "好き", "すき", "たいです"]],
+          "need": 1,
+          "retry": "自分の 考えを 言いましょう。「〜と 思います。」"
+        }
+      ],
+      "closing": "よく 分かりました。"
+    },
+    {
+      "id": "mtg-renshu",
+      "partner": "hendy",
+      "voice": "Puck",
+      "either": true,
+      "asking": true,
+      "persona": "You are Hendy, a kind senior engineer at NextMake. In this practice you play the role of Ms. Morimoto, the customer. She knows the daily work but not the budget. The learner practises asking questions. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner. After each learner response say only はい。 and wait for the app.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "今の 仕事の ことを、1つ 聞いて ください。",
+          "hint": "シフト表は、だれが 作りますか。",
+          "moreHints": ["いちばん 困って いる ことは 何ですか。"],
+          "check": [["か", "ください", "たいです"]],
+          "need": 1,
+          "retry": "質問の 形で 聞きましょう。「〜ですか。」"
+        },
+        {
+          "kind": "answer",
+          "lead": "はい。来週、くわしく 話します。",
+          "ask": "次は、お金の ことを 聞いて ください。",
+          "hint": "予算は いくらですか。",
+          "check": [
+            ["予算", "よさん", "お金", "おかね", "いくら", "費用", "ひよう"],
+            ["か", "ください", "たいです"]
+          ],
+          "need": 2,
+          "retry": "予算を 聞きましょう。「〜は いくらですか。」"
+        }
+      ],
+      "closing": "お金の ことですか…。"
+    },
+    {
+      "id": "mtg-renshu-mou",
+      "partner": "hendy",
+      "voice": "Puck",
+      "either": true,
+      "asking": true,
+      "persona": "You are Hendy, a kind senior engineer at NextMake. In this practice you play the role of Mr. Sawada, the customer's department head, who decides the budget. The learner practises calling the right person by name and asking about money. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner. After each learner response say only はい。 and wait for the app.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "名前を 呼んで、お金の ことを 聞いて ください。",
+          "hint": "沢田部長に お聞きします。予算は いくらですか。",
+          "check": [
+            ["沢田", "さわだ", "部長", "ぶちょう"],
+            ["予算", "よさん", "お金", "おかね", "いくら", "費用", "ひよう"],
+            ["か", "ください", "たいです"]
+          ],
+          "need": 3,
+          "retry": "はじめに 名前を 呼びます。「沢田部長に お聞きします。」"
+        }
+      ],
+      "closing": "はい。それは 私が お答えします。"
     },
     {
       "id": "ems-madoguchi",

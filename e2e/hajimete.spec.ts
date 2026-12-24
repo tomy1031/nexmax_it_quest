@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { quiz } from "./marine-common";
 import { passListening, passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
@@ -48,6 +49,8 @@ const ANSWERS: Record<string, string[]> = {
     "システムの木村さんと約束があります。",
   ],
   "gate-kotowaru": ["すみません。受付で聞いてください。"],
+  // 部長の 原田さんに 先に（1回目は 会社の 名前が 無い）
+  "harada-aisatsu": ["ソクです。", "はじめまして。ネクストメイクのソクです。"],
   "neon-aisatsu": ["ソクです。今日からよろしくお願いします。"],
   "shiryo-kiku": ["今日は、どこを読みますか。"],
   "neon-kaeri": ["8時45分に来ます。"],
@@ -60,6 +63,7 @@ const WRITE: Record<string, { miss: string; cue?: string; ok: string }> = {
     ok: "ネクストメイクの ソクです。木村さんと 約束が あります。",
   },
   "gate-kotowaru": { miss: "だめです。", ok: "すみません。受付で 聞いて ください。" },
+  "harada-aisatsu": { miss: "おはよう ございます。", ok: "ネクストメイクの ソクです。" },
   "neon-aisatsu": { miss: "ソクです。", ok: "ソクです。今日から よろしく お願いします。" },
   "shiryo-kiku": { miss: "資料が 多いです。", ok: "今日は、どこを 読みますか。" },
   "neon-kaeri": { miss: "9時に 来ます。", cue: "まる", ok: "8時45分に 来ます。" },
@@ -193,8 +197,10 @@ async function runStage(page: Page, voice: boolean) {
         await expect(page.getByTestId("certificate")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/${tag}-zz-certificate.png` });
         expect(panels).toEqual([
+          "marine:neon-hito",
           "talk:nyukan-uketsuke",
           "talk:gate-kotowaru",
+          "talk:harada-aisatsu",
           "talk:neon-aisatsu",
           "talk:shiryo-kiku",
           "shiryo:pick,find:3-2,read:3-2",
@@ -210,6 +216,8 @@ async function runStage(page: Page, voice: boolean) {
           "ok:正解。30階は『高層階』です。",
           "ng:不正解。会社の 画面が 写りました。写真を 消しましょう。",
           "ok:正解。オフィスの 中では 撮りません。",
+          "ng:不正解。木村さんは 担当です。上の 人は、だれでしたか。",
+          "ok:正解。部長の 原田さんが 先です。",
           "ng:不正解。仕事の 中身は 秘密です。",
           "ok:正解。『話せません』と 言います。",
           "ng:不正解。画面が 開いた ままです。先に ロックしましょう。",
@@ -252,6 +260,8 @@ async function runStage(page: Page, voice: boolean) {
           "ok",
           "ng",
           "ok",
+          "ng",
+          "ok",
         ]);
         // 資料の 画面: 古い 仕様書 → 最新・ちがう 番号 → 3-2・ちがう 答え → 正しい 答え 2つ
         expect(
@@ -274,6 +284,8 @@ async function runStage(page: Page, voice: boolean) {
             "talkwrite:nyukan-uketsuke:text:ok",
             "talkwrite:gate-kotowaru:text:ng",
             "talkwrite:gate-kotowaru:text:ok",
+            "talkwrite:harada-aisatsu:text:ng",
+            "talkwrite:harada-aisatsu:text:ok",
             "talkwrite:neon-aisatsu:text:ng",
             "talkwrite:neon-aisatsu:text:ok",
             "talkwrite:shiryo-kiku:text:ng",
@@ -284,6 +296,11 @@ async function runStage(page: Page, voice: boolean) {
         }
         expect(errors).toEqual([]);
         return;
+      }
+      if (p.panel.id === "marine") {
+        // りささんの 紙（だれに 先に あいさつするか。1回目は わざと 木村さん）
+        await quiz(page, "neon-hito", "saki", 0, `${SHOTS}/${tag}-neon-hito.png`);
+        continue;
       }
       if (p.panel.id === "shiryo") {
         await runShiryo(page, tag);
@@ -388,6 +405,10 @@ async function runStage(page: Page, voice: boolean) {
         ["エレベーターは 2つ", "v6-signs"],
         ["部屋の ドアも", "v7-door"],
         ["いい 景色", "v8-window"],
+        ["2人 会います", "risa-kami"],
+        ["行って らっしゃい", "risa-itte"],
+        ["2人が 来ました", "futari"],
+        ["あとは お願い", "harada-done"],
         ["木村です", "v8-kimura"],
         ["1つ目", "v10-rule-1"],
         ["名前を 書いて", "v11-nda"],
@@ -421,6 +442,10 @@ async function runStage(page: Page, voice: boolean) {
         // 1回目は わざと 低層階の エレベーターを 押す
         seen.add("low-first");
         await quest(page, "emit", "click:elevator-low");
+      } else if (w === "click:harada" && !seen.has("kimura-first")) {
+        // 1回目は わざと 木村さんに 先に あいさつする
+        seen.add("kimura-first");
+        await quest(page, "emit", "click:kimura");
       } else if (w === "click:my-pc" && !seen.has("shelf-first")) {
         // 1回目は わざと ロックしないで 棚を 押す
         seen.add("shelf-first");

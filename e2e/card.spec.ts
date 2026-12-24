@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { passWordPreview } from "./helpers";
+import { passManga, passWordPreview } from "./helpers";
 
 /**
  * SES「カードが ない！」（docs/design/19_案件の構成.md §13）を 最初から 最後まで 通す。キーが 無い 人の 道（書いて 伝える）。
@@ -169,6 +169,10 @@ test("SES カードが ない！を キーが 無い 人の 道（書いて 伝�
     if (p.panel) {
       const key = `${p.panel.id}:${p.panel.mode ?? ""}`;
       if (panels.at(-1) !== key) panels.push(key);
+      if (p.panel.id === "manga") {
+        await passManga(page, p.panel.mode!);
+        continue;
+      }
       await page.waitForTimeout(400);
       if (p.panel.id === "certificate") {
         await expect(page.getByTestId("certificate")).toBeVisible();
@@ -177,6 +181,7 @@ test("SES カードが ない！を キーが 無い 人の 道（書いて 伝�
           "tsutaeru:card",
           "nmchat:post:card",
           "form:card-report",
+          "manga:renraku",
           "certificate:",
         ]);
         expect(tips).toEqual(["okureta-tanaka"]);

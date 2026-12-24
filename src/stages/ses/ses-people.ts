@@ -158,8 +158,18 @@ export function risaLook(): AvatarConfig {
   return build(lookOf("risa") ?? FALLBACK.risa);
 }
 
+/** 松井社長（オフィスの エレベーターの 前。帰社日）。 */
+export function matsuiLook(): AvatarConfig {
+  return build(lookOf("matsui") ?? FALLBACK["okuda-suit"]);
+}
+
 export function kimuraLook(): AvatarConfig {
   return build(lookOf("kimura") ?? FALLBACK.kimura);
+}
+
+/** ネオンモールの 原田部長（木村さんの 上の 人。架空。docs/design/24_レクチャーの時間.md §12-3）。 */
+export function haradaLook(): AvatarConfig {
+  return build(lookOf("harada") ?? FALLBACK.kimura);
 }
 
 /** ネオンモールの 森さん（木村さんの チームの 若い 人。架空。社員食堂。docs/design/19_案件の構成.md §2）。 */
@@ -170,7 +180,7 @@ export function moriLook(): AvatarConfig {
 }
 
 /** いま 話して いる 人か（台本の 話す 人の id。奥田さんは okuda でも okuda-suit でも よい）。 */
-export function speaking(line: Line | null, who: "okuda" | "risa" | "kimura"): boolean {
+export function speaking(line: Line | null, who: "okuda" | "risa" | "kimura" | "harada"): boolean {
   if (!line) return false;
   // 話す 人の id は 別の 作業で 足す ので、文字列として くらべる
   const id: string = line.who;

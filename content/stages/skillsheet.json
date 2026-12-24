@@ -98,6 +98,78 @@
           "pose": "guide"
         },
         {
+          "t": "say",
+          "who": "me",
+          "text": "えっ、ほかの 会社へ 行きますか。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ネクストメイクの 仕事では ありませんか。"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんに 理由を 聞こう",
+          "target": "hendy",
+          "arrow": true,
+          "hints": ["ヘンディさんは、自分の 席の 横に います。"]
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "ses-doushite"
+        },
+        {
+          "t": "fx",
+          "id": "shigoto-hendy"
+        },
+        {
+          "t": "focus",
+          "target": "listen-ses-shigoto"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "ses-shigoto"
+        },
+        {
+          "t": "focus",
+          "target": "shigoto-map"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "ネクストメイクは、3つ 全部 します。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "ses-dore"
+        },
+        {
+          "t": "fx",
+          "id": "shigoto-mark"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今の 仕事に、札を はりました。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
           "t": "objective",
           "text": "会議室Aへ 行こう",
           "target": "door-a",
@@ -187,20 +259,11 @@
         },
         {
           "t": "fx",
-          "id": "ses-monitor-1"
+          "id": "ses-monitor-2"
         },
         {
           "t": "focus",
           "target": "monitor"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "SESは、お客さまの 会社で 働きます。"
-        },
-        {
-          "t": "fx",
-          "id": "ses-monitor-2"
         },
         {
           "t": "say",
@@ -215,43 +278,6 @@
           "t": "say",
           "who": "hendy",
           "text": "一人では ありません。先輩と 行きます。"
-        },
-        {
-          "t": "choice",
-          "prompt": "SESでは、どこで 働きますか。",
-          "options": [
-            {
-              "text": "ネクストメイクの オフィス",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。モニターの 図を 見ましょう。"
-                }
-              ]
-            },
-            {
-              "text": "お客さまの 会社",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解。お客さまの 会社へ 行って 働きます。"
-                }
-              ]
-            },
-            {
-              "text": "自分の 家",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。モニターの 図を 見ましょう。"
-                }
-              ]
-            }
-          ]
         },
         {
           "t": "unfocus"
@@ -495,7 +521,7 @@
       "title": "面接の 練習",
       "scene": "meeting-room",
       "spawn": "door",
-      "words": ["mensetsu", "jikoshokai", "yaku", "shiraberu"],
+      "words": ["mensetsu", "jikoshokai", "shiraberu"],
       "beats": [
         {
           "t": "wear",
@@ -652,8 +678,73 @@
           "mode": "mensetsu-renshu-shitsumon"
         },
         {
+          "t": "focus",
+          "target": "yaku"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "あと 1つ、聞きます。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "mensetsu-renshu-kaisha"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "うーん。もう 少し 知りたいです。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "『当社』は、話して いる 人の 会社です。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "お客さまは、ネオンモールです。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "会社の サイトを、いっしょに 見ましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "research",
+          "mode": "neon"
+        },
+        {
+          "t": "focus",
+          "target": "yaku"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "では、もう 1回 聞きます。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "mensetsu-renshu-mou"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "よく 調べましたね。うれしいです！"
+        },
+        {
           "t": "fx",
           "id": "role-plate-off"
+        },
+        {
+          "t": "unfocus"
         },
         {
           "t": "say",
@@ -1166,6 +1257,11 @@
           "t": "panel",
           "id": "talk",
           "mode": "mensetsu-honban"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "mensetsu-kaisha"
         },
         {
           "t": "say",

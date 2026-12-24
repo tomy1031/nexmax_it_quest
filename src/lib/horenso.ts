@@ -64,6 +64,35 @@ export async function loadPast(cards: readonly HorensoCard[] = HORENSO.cards): P
   return pickPast(cards, local, db);
 }
 
+/** 名前の 札を 付ける 文（おわりの 1枚。docs/design/24_レクチャーの時間.md §12-1）。week が null なら 今日 書いた 文。 */
+export interface FudaCard {
+  id: string;
+  box: HorensoBoxId;
+  text: string;
+  mine: boolean;
+  week: number | null;
+}
+
+/**
+ * 自分の 文に 名前が 付く 1枚の カード: 名前ごとに 2つまで（前に 書いた 文を 1つ・今日 合格した 文を 1つ）。
+ * 自分の 文を 先に 選ぶ。今日の 文が 無い 名前は、前の 週の 文で うめる。
+ */
+export function fudaCards(
+  past: readonly PastCard[],
+  written: Readonly<Record<string, string>>,
+): FudaCard[] {
+  return HORENSO.boxes.flatMap((b) => {
+    const before = past
+      .filter((p) => p.card.box === b.id)
+      .sort((x, y) => Number(y.mine) - Number(x.mine))
+      .map((p) => ({ id: p.card.id, box: b.id, text: p.text, mine: p.mine, week: p.card.week }));
+    const today = HORENSO.scenes
+      .filter((s) => s.box === b.id && written[s.id])
+      .map((s) => ({ id: s.id, box: b.id, text: written[s.id]!, mine: true, week: null }));
+    return [...before.slice(0, 1), ...today, ...before.slice(1)].slice(0, 2);
+  });
+}
+
 /** 書いた 最初の 1文の 足りない 所（無ければ 空）。 */
 export type KotobaMiss = "name" | "call" | "polite" | "tilde" | "topic";
 const MISS_KEY: Record<KotobaMiss, UiKey> = {

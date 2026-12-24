@@ -46,15 +46,8 @@
         { "t": "focus", "target": "listen-ido-shacho" },
         { "t": "panel", "id": "listening-lines", "mode": "ido-shacho" },
         { "t": "focus", "target": "hendy" },
-        {
-          "t": "dream",
-          "title": "SESと 受託は、もう 体験しました。",
-          "items": [
-            { "text": "SES： お客さまの 会社で 働く", "icon": "🏢" },
-            { "text": "受託： たのまれた 物を 作る", "icon": "🤝" },
-            { "text": "自社開発： 自分たちの サービスを 作る", "icon": "💡" }
-          ]
-        },
+        { "t": "focus", "target": "shigoto-map" },
+        { "t": "say", "who": "hendy", "text": "SESと 受託は、もう 体験しましたね。" },
         { "t": "say", "who": "hendy", "text": "3つ目は、自社開発です。" },
         {
           "t": "dream",

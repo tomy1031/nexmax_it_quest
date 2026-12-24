@@ -533,7 +533,7 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "来週の ミーティングで 聞きましょう。"
+          "text": "金曜日に、1回 練習しましょう。"
         },
         {
           "t": "memo-add",
@@ -544,8 +544,140 @@
         {
           "t": "say",
           "who": "nexmax",
-          "pose": "cheer",
-          "text": "「会う 前の 準備」 クリアです！"
+          "text": "次は、ミーティングの 練習だ！",
+          "pose": "cheer"
+        }
+      ]
+    },
+    {
+      "id": "s04b-renshu",
+      "chapter": 1,
+      "title": "ミーティングの 練習",
+      "scene": "meeting-room",
+      "spawn": "door",
+      "words": ["bucho", "yosan", "shitsumon"],
+      "beats": [
+        {
+          "t": "time-card",
+          "day": 0,
+          "weekday": 5,
+          "time": "15:00"
+        },
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "来週は、お客さまに 会います。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今日は、質問の 練習を しましょう。"
+        },
+        {
+          "t": "fx",
+          "id": "yaku-morimoto"
+        },
+        {
+          "t": "focus",
+          "target": "yaku"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "わたしが 森本さんの 役を します。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "mtg-renshu"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "すみません。わたしでは 分かりません。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "えっ。だれに 聞けば いいですか。"
+        },
+        {
+          "t": "fx",
+          "id": "yaku-off"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "来週は、沢田部長も 来ます。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "だれに 聞くか、カードを 分けましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "marine",
+          "mode": "dare"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "では、もう 1回 やりましょう。"
+        },
+        {
+          "t": "fx",
+          "id": "yaku-sawada"
+        },
+        {
+          "t": "focus",
+          "target": "yaku"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今度は、沢田部長の 役です。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "mtg-renshu-mou"
+        },
+        {
+          "t": "fx",
+          "id": "yaku-off"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "いい 聞き方です。来週も そう 聞きましょう。"
+        },
+        {
+          "t": "memo-add",
+          "id": "youken-dare",
+          "title": "だれに 聞くか",
+          "text": "毎日の 仕事の ことは、森本さん。お金と 日にちは、沢田部長。はじめに 名前を 呼ぶ。「沢田部長に お聞きします。」"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "「会う 前の 準備」 クリアです！",
+          "pose": "cheer"
         }
       ]
     },
@@ -665,7 +797,10 @@
           "pose": "guide",
           "text": "聞いて、大事な 言葉を 書きましょう。"
         },
-        { "t": "focus", "target": "listen-mg-shigoto" },
+        {
+          "t": "focus",
+          "target": "listen-mg-shigoto"
+        },
         {
           "t": "panel",
           "id": "listening-lines",

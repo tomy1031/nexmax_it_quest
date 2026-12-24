@@ -5,6 +5,7 @@ import type { Shot, V3 } from "@/three/layout";
  * PC の 画面では 何も 変えない。画面の 向きが 変わっても 合う ように、カメラが 毎回 計算する。
  */
 export function fitShot(shot: Shot, aspect: number): Shot {
+  if (shot.tall && aspect < 1) return { ...shot, ...shot.tall };
   if (!shot.fit) return shot;
   const { width, drop } = shot.fit;
   const [dx, dy, dz] = [0, 1, 2].map((i) => shot.pos[i]! - shot.look[i]!) as V3;

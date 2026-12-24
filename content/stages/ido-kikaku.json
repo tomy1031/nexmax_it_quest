@@ -15,6 +15,10 @@
     {
       "no": 3,
       "title": "ごほうびを 考える"
+    },
+    {
+      "no": 4,
+      "title": "発表の 練習"
     }
   ],
   "words": [
@@ -442,7 +446,7 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "次は、社長の 前で 発表です。"
+          "text": "金曜日に、発表の 練習を しましょう。"
         },
         {
           "t": "unfocus"
@@ -452,6 +456,128 @@
           "id": "ido-kikaku-team",
           "title": "チームの 企画シート",
           "text": "授業では、チームで プノンペンの IDOを 書く。ステージ選択の「チームの 企画シート」から 開く。事実（年・人の 名前）は 先生が 確かめる。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "次は、発表の 練習だ！",
+          "pose": "cheer"
+        }
+      ]
+    },
+    {
+      "id": "s04-renshu",
+      "chapter": 4,
+      "title": "発表の 練習",
+      "scene": "meeting-room",
+      "spawn": "door",
+      "words": ["happyo", "shiraberu", "jijitsu"],
+      "beats": [
+        {
+          "t": "time-card",
+          "day": 0,
+          "weekday": 5,
+          "time": "15:00"
+        },
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "my-seat"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "月曜日は、社長の 前で 発表ですね。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "今日は、いっしょに 練習しましょう。"
+        },
+        {
+          "t": "fx",
+          "id": "yaku-shacho"
+        },
+        {
+          "t": "focus",
+          "target": "yaku"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "私が 社長の 役を します。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "compe-renshu"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "うーん。もう 少し 知りたいです。"
+        },
+        {
+          "t": "fx",
+          "id": "yaku-off"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "調べた ことと、考えを 分けましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "marine",
+          "mode": "shirabeta"
+        },
+        {
+          "t": "fx",
+          "id": "yaku-shacho"
+        },
+        {
+          "t": "focus",
+          "target": "yaku"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "では、もう 1回 聞きます。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "compe-renshu-mou"
+        },
+        {
+          "t": "fx",
+          "id": "yaku-off"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "とても 分かりやすいです！"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "月曜日も、同じように 話しましょう。"
+        },
+        {
+          "t": "memo-add",
+          "id": "ido-kikaku-doko",
+          "title": "「どこで 調べましたか」",
+          "text": "調べた ことは「〜で 調べました。」。自分の 考えは「〜と 思います。」。2つを 分けて 話す。"
         },
         {
           "t": "word-check"
