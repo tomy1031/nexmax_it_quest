@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { quiz } from "./marine-common";
 import { passListening, passWordPreview } from "./helpers";
+import { passHanasu, passNeon } from "./neon-common";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -48,7 +49,6 @@ const ANSWERS: Record<string, string[]> = {
     "おはようございます。ネクストメイクのソクです。",
     "システムの木村さんと約束があります。",
   ],
-  "gate-kotowaru": ["すみません。受付で聞いてください。"],
   // 部長の 原田さんに 先に（1回目は 会社の 名前が 無い）
   "harada-aisatsu": ["ソクです。", "はじめまして。ネクストメイクのソクです。"],
   "neon-aisatsu": ["ソクです。今日からよろしくお願いします。"],
@@ -62,25 +62,11 @@ const WRITE: Record<string, { miss: string; cue?: string; ok: string }> = {
     cue: "も 入",
     ok: "ネクストメイクの ソクです。木村さんと 約束が あります。",
   },
-  "gate-kotowaru": { miss: "だめです。", ok: "すみません。受付で 聞いて ください。" },
   "harada-aisatsu": { miss: "おはよう ございます。", ok: "ネクストメイクの ソクです。" },
   "neon-aisatsu": { miss: "ソクです。", ok: "ソクです。今日から よろしく お願いします。" },
   "shiryo-kiku": { miss: "資料が 多いです。", ok: "今日は、どこを 読みますか。" },
   "neon-kaeri": { miss: "9時に 来ます。", cue: "まる", ok: "8時45分に 来ます。" },
 };
-const RIGHT: Record<string, string> = {
-  "どう しますか。": "『受付で 聞いて ください』と 言う",
-  "窓の 景色を、スマホで 撮りますか。": "撮らない",
-  "友だちが『何を 作って いますか』と 聞きました。どう 答えますか。":
-    "『ごめんなさい。話せません』と 言う",
-};
-/** 1回目に わざと まちがえる 選択の 写真の 名前。 */
-const CHOICE_SHOT: Record<string, string> = {
-  "どう しますか。": "choice-gate",
-  "窓の 景色を、スマホで 撮りますか。": "choice-photo",
-  "友だちが『何を 作って いますか』と 聞きました。どう 答えますか。": "choice-himitsu",
-};
-
 async function setup(page: Page, voice: boolean) {
   await page.addInitScript(() => {
     window.__fakeProgress = { rows: [] } as never;
@@ -160,7 +146,9 @@ async function runStage(page: Page, voice: boolean) {
   const panels: string[] = [];
   const tips: string[] = [];
   const verdicts: string[] = [];
-  const wrongChoice = new Set<string>();
+  const said: Record<string, string[]> = {
+    gate: ["すみません。受付で 聞いて ください。"],
+  };
   const deadline = Date.now() + 14 * 60 * 1000;
 
   const shot = async (name: string, wait = 1500) => {
@@ -199,9 +187,11 @@ async function runStage(page: Page, voice: boolean) {
         expect(panels).toEqual([
           "marine:neon-hito",
           "talk:nyukan-uketsuke",
-          "talk:gate-kotowaru",
+          "hanasu:gate",
+          "neon:shashin",
           "talk:harada-aisatsu",
           "talk:neon-aisatsu",
+          "neon:wakeru",
           "talk:shiryo-kiku",
           "shiryo:pick,find:3-2,read:3-2",
           "talk:neon-kaeri",
@@ -210,16 +200,10 @@ async function runStage(page: Page, voice: boolean) {
         ]);
         expect(tips).toEqual(["hitori-zutsu", "himitsu", "saishin"]);
         expect(verdicts).toEqual([
-          "ng:不正解。ゲートは 1人ずつ 通ります。",
-          "ok:正解。知らない 人を 入れません。",
           "ng:不正解。看板を 見ましょう。30階は『高層階』です。",
           "ok:正解。30階は『高層階』です。",
-          "ng:不正解。会社の 画面が 写りました。写真を 消しましょう。",
-          "ok:正解。オフィスの 中では 撮りません。",
           "ng:不正解。木村さんは 担当です。上の 人は、だれでしたか。",
           "ok:正解。部長の 原田さんが 先です。",
-          "ng:不正解。仕事の 中身は 秘密です。",
-          "ok:正解。『話せません』と 言います。",
           "ng:不正解。画面が 開いた ままです。先に ロックしましょう。",
           "ok:正解。画面を ロックしました。",
           "ng:不正解。画面が 開いた ままです。先に ロックしましょう。",
@@ -245,14 +229,15 @@ async function runStage(page: Page, voice: boolean) {
           answer: string;
           result: string;
         }[];
-        expect(sent.filter((r) => r.item_id.startsWith("choice:")).map((r) => r.result)).toEqual([
-          "ng",
+        // 写真の 中の 3つ・話して いい ことの 6まい（1まい目は わざと まちがえる）
+        expect(sent.filter((r) => r.item_id === "neon:shashin").map((r) => r.result)).toEqual([
           "ok",
-          "ng",
           "ok",
-          "ng",
           "ok",
         ]);
+        expect(
+          sent.filter((r) => r.item_id.startsWith("neon:wakeru:")).map((r) => r.result),
+        ).toEqual(["ng", "ok", "ok", "ok", "ok", "ok", "ok"]);
         expect(sent.filter((r) => r.item_id.startsWith("task:")).map((r) => r.result)).toEqual([
           "ng",
           "ok",
@@ -282,8 +267,6 @@ async function runStage(page: Page, voice: boolean) {
           expect(w.map((r) => `${r.item_id}:${r.result}`)).toEqual([
             "talkwrite:nyukan-uketsuke:text:ng",
             "talkwrite:nyukan-uketsuke:text:ok",
-            "talkwrite:gate-kotowaru:text:ng",
-            "talkwrite:gate-kotowaru:text:ok",
             "talkwrite:harada-aisatsu:text:ng",
             "talkwrite:harada-aisatsu:text:ok",
             "talkwrite:neon-aisatsu:text:ng",
@@ -316,6 +299,14 @@ async function runStage(page: Page, voice: boolean) {
         await page.screenshot({ path: `${SHOTS}/${tag}-wrap-report.png` });
         await page.getByTestId("wrap-next").click();
         await page.waitForTimeout(300);
+        continue;
+      }
+      if (p.panel.id === "hanasu") {
+        await passHanasu(page, p.panel.mode ?? "", said, shot);
+        continue;
+      }
+      if (p.panel.id === "neon") {
+        await passNeon(page, p.panel.mode ?? "", shot);
         continue;
       }
       if (p.panel.id !== "talk") throw new Error(`知らない 画面: ${key}`);
@@ -363,27 +354,9 @@ async function runStage(page: Page, voice: boolean) {
       await page.getByTestId("tip-close").click();
       continue;
     }
-    if (p.choice) {
-      const prompt = p.choice.prompt;
-      const right = p.choice.options.indexOf(RIGHT[prompt] ?? "");
-      expect(right).toBeGreaterThanOrEqual(0);
-      if (!wrongChoice.has(prompt)) {
-        wrongChoice.add(prompt);
-        await shot(CHOICE_SHOT[prompt] ?? "choice", 3000);
-        await page.getByTestId(`choice-${right === 0 ? 1 : 0}`).click();
-      } else {
-        await page.getByTestId(`choice-${right}`).click();
-      }
-      await page.waitForTimeout(300);
-      continue;
-    }
     if (p.verdict) {
       const v = `${p.verdict.ok ? "ok" : "ng"}:${p.verdict.text}`;
       if (verdicts.at(-1) !== v) verdicts.push(v);
-      // V5: 2人で 通ろうと して 赤く 閉じた ゲート
-      if (v.includes("1人ずつ")) await shot("v5-gate-red", 500);
-      // V9: 撮った 写真（モニターの 図が 赤い 枠で 光る）
-      if (v.includes("写りました")) await shot("v9-photo", 300);
       // V13: 自分で ロックした 画面
       if (v.includes("ロックしました")) await shot("v13-my-lock", 300);
       await quest(page, "advance");

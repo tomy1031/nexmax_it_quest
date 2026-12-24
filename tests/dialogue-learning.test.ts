@@ -96,8 +96,7 @@ describe("初級の会話：言い換え、聞き返し、仕事の中身", () =
     );
     for (const s of [
       get("mensetsu-renshu-keiken").steps[0]!,
-      get("mensetsu-honban").steps[1]!,
-      get("mensetsu-honban").write!,
+      get("mensetsu-renshu-keiken").write!,
     ]) {
       for (const card of sheet.keiken.cards)
         expect(repeatOk(card.text, s.check!, s.need!), card.text).toBe(true);
@@ -205,7 +204,7 @@ describe("実務会話の内容と事実を確認する", () => {
     ["jikan-kakunin", 0, "午後9時45分です。", "朝9時45分です。"],
     ["mensetsu-jikan", 1, "遅れても連絡しません。", "すぐ連絡します。"],
     ["jikan-kakunin", 1, "電話はしません。", "電話できません。チャットで連絡します。"],
-    ["mensetsu-honban", 2, "相談しません。", "まず自分で調べます。"],
+    ["mensetsu-komatta", 0, "相談しません。", "まず自分で調べます。"],
     ["mensetsu-renshu-komatta", 0, "だれにも聞きません。", "先輩に聞きます。"],
     ["irai-ok", 0, "どこを押しますか。", "押したらどこに行きますか。"],
     ["irai-doko", 0, "場所はここです。", "場所を教えてください。"],

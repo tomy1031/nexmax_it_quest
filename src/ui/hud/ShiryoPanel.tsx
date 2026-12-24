@@ -3,7 +3,8 @@ import shiryoJson from "@content/shiryo.json";
 import type { ShiryoFile } from "@/content/schema";
 import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
-import { t } from "@/lib/t";
+import { useGame } from "@/lib/store";
+import { fill, t } from "@/lib/t";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
@@ -16,6 +17,7 @@ type ShiryoStep =
   | { kind: "find"; no: string }
   | { kind: "read"; no: string }
   | { kind: "count"; no: string }
+  | { kind: "see"; no: string }
   | { kind: "none"; id: string };
 
 /**
@@ -28,7 +30,8 @@ function parseShiryoMode(mode: string): { steps: ShiryoStep[]; ver: string | nul
   for (const part of mode.split(",")) {
     const [kind, no] = part.trim().split(":");
     if (kind === "pick") out.push({ kind: "pick" });
-    else if ((kind === "find" || kind === "read" || kind === "count") && no) out.push({ kind, no });
+    else if ((kind === "find" || kind === "read" || kind === "count" || kind === "see") && no)
+      out.push({ kind, no });
     else if (kind === "none" && no) out.push({ kind: "none", id: no });
     else if (kind === "ver" && no) ver = no;
   }
@@ -52,6 +55,7 @@ const STEP_LABEL = {
   read: "shiryo.stepRead",
   count: "shiryo.stepCount",
   none: "shiryo.stepNone",
+  see: "shiryo.stepSee",
 } as const;
 
 type Verdict = { ok: boolean; text: string; okuda?: string };
@@ -62,6 +66,7 @@ type Verdict = { ok: boolean; text: string; okuda?: string };
  *   pick       … 仕様書が 2つ（古い・最新）。日付と 番号を 見て 最新を 開く（古い 方は 奥田さんが「日付を 見ましょう。」）
  *   find:<番号> … 左の 長い 目次から、番号で さがして 押す（「多い」は 目次の 長さで 見せる）
  *   read:<番号> … 右の 短い 本文を 読んで、問いに 答える（本文は 横に 出した まま）
+ *   see:<番号>  … 新しい 版の「変えた 所」を 見る（判定しない。質問した 学生の 名前が 出る）
  * 判定は ぼかさない。何回 まちがえても 先へ 進める。次の ステージ「仕様書の とおりに 作る」も この 画面を 使う。
  */
 export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void }) {
@@ -82,7 +87,7 @@ export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void
   const lastNo = ([...steps].reverse().find((s) => "no" in s) as { no: string } | undefined)?.no;
   // 本文に 出す 番号（さがして 見つけた 所・読む 所）
   const shownNo =
-    step?.kind === "read" || step?.kind === "count"
+    step?.kind === "read" || step?.kind === "count" || step?.kind === "see"
       ? step.no
       : step?.kind === "find"
         ? found
@@ -102,7 +107,18 @@ export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void
   const receipt = receipts[qi];
   const noneItem = step?.kind === "none" ? DATA.none?.find((x) => x.id === step.id) : undefined;
 
+  const nickname = useGame((s) => s.profile.nickname.trim() || s.profile.name.trim());
+  /** 本文に 増えた 行（決まりの 1行か、「変えた 所」の 行）。 */
+  const addedLines =
+    added && added.no === shownNo
+      ? [added.line]
+      : added && added.changed.no === shownNo
+        ? added.changed.lines.map((l) => fill(l, { nickname }))
+        : [];
+
   const next = () => {
+    // 見た 所を、おわりの 画面でも 出して おく
+    if (step?.kind === "see") setFound(step.no);
     setVerdict(null);
     setQi(0);
     setTyped("");
@@ -202,7 +218,9 @@ export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void
             ? (DATA.count?.ask ?? "")
             : step?.kind === "none"
               ? (noneItem?.ask ?? "")
-              : DATA.read.done;
+              : step?.kind === "see"
+                ? DATA.see.ask
+                : DATA.read.done;
   const ladder =
     step?.kind === "pick"
       ? DATA.pick.ladder
@@ -229,7 +247,7 @@ export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void
           <span className="text-lg font-extrabold">
             <RubyText text={DATA.folder} />
           </span>
-          <ol className="ml-auto flex gap-1.5">
+          <ol className="ml-auto flex flex-wrap justify-end gap-1.5">
             {steps.map((s, k) => (
               <li
                 key={`${s.kind}-${k}`}
@@ -278,7 +296,11 @@ export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void
                   no={shownNo}
                   title={tocRow?.title}
                   section={section}
-                  added={added && added.no === shownNo ? added : undefined}
+                  added={
+                    added && addedLines.length > 0
+                      ? { v: added.file.version, lines: addedLines }
+                      : undefined
+                  }
                 />
                 {receipt && (
                   <section
@@ -408,11 +430,12 @@ export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void
               <RubyText text={verdict.okuda} />
             </p>
           )}
-          {(step?.kind === "read" || step?.kind === "count") && verdict?.ok && (
+          {(((step?.kind === "read" || step?.kind === "count") && verdict?.ok) ||
+            step?.kind === "see") && (
             <button
               type="button"
               className="btn btn-primary ml-auto min-h-12 px-6 text-lg"
-              onClick={afterOk}
+              onClick={step.kind === "see" ? next : afterOk}
               data-testid="shiryo-next"
             >
               <RubyText text={t("shiryo.next")} />
@@ -546,8 +569,8 @@ function Body({
   no: string | null | undefined;
   title: string | undefined;
   section: ShiryoFile["sections"][number] | undefined;
-  /** 新しい 版で 増えた 1行。 */
-  added?: NonNullable<ShiryoFile["update"]>;
+  /** 新しい 版で 増えた 行。 */
+  added?: { v: string; lines: string[] };
 }) {
   return (
     <section
@@ -571,17 +594,20 @@ function Body({
                   <RubyText text={l} />
                 </li>
               ))}
-              {added && (
+              {added?.lines.map((l, i) => (
                 <li
+                  key={l}
                   className="rounded-lg bg-[#fff8c5] text-xl leading-[2.1] font-extrabold"
                   data-testid="shiryo-added"
                 >
-                  <span className="mr-2 rounded-full bg-[#9a6700] px-2 py-0.5 text-sm text-white">
-                    <RubyText text={t("shiryo.addedIn", { v: added.file.version })} />
-                  </span>
-                  <RubyText text={added.line} />
+                  {i === 0 && (
+                    <span className="mr-2 rounded-full bg-[#9a6700] px-2 py-0.5 text-sm text-white">
+                      <RubyText text={t("shiryo.addedIn", { v: added.v })} />
+                    </span>
+                  )}
+                  <RubyText text={l} />
                 </li>
-              )}
+              ))}
             </ul>
             <div className="flex flex-wrap gap-2">
               {section.pics.map((p) => (

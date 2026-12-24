@@ -15,6 +15,10 @@
     {
       "no": 3,
       "title": "スキルシートと ふりかえり"
+    },
+    {
+      "no": 4,
+      "title": "もう 一度、エレベーター"
     }
   ],
   "words": [
@@ -191,66 +195,87 @@
         {
           "t": "say",
           "who": "tanaka",
-          "text": "ネオンモールの 新しい アプリ、どんな 物？"
+          "text": "今、何を 作って いるの？"
         },
         {
-          "t": "choice",
-          "prompt": "田中さんに、どう 答えますか。",
-          "options": [
-            {
-              "text": "くわしく 全部 話す",
+          "t": "hanasu",
+          "id": "tanaka",
+          "model": "お客さまの 仕事なので、話せません。",
+          "skip": "kotowaru",
+          "replies": {
+            "ryouhou": {
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。お客さまの 仕事は、会社の 中でも 秘密です。"
+                  "t": "say",
+                  "who": "tanaka",
+                  "text": "そうか、秘密だね。でも、楽しそう！"
                 },
                 {
                   "t": "say",
-                  "who": "nexmax",
-                  "text": "くわしい ことは、話しません。",
-                  "pose": "guide"
+                  "who": "hendy",
+                  "text": "いい 答えです。"
                 }
               ]
             },
-            {
-              "text": "「あとで、資料を 送るね。」",
+            "kotowaru": {
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。お客さまの 資料は、外に 出しません。"
+                  "t": "say",
+                  "who": "tanaka",
+                  "text": "そうか、秘密だね。ごめん。"
                 },
                 {
                   "t": "say",
-                  "who": "nexmax",
-                  "text": "くわしい ことは、話しません。",
-                  "pose": "guide"
+                  "who": "hendy",
+                  "text": "いい 答えです。"
                 }
               ]
             },
-            {
-              "text": "「お客さまの 仕事なので、話せません。」",
-              "correct": true,
+            "daijoubu": {
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解。お客さまの 秘密は、会社の 中でも 話しません。"
+                  "t": "say",
+                  "who": "tanaka",
+                  "text": "へえ、いいね！"
+                },
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "秘密は、言いませんでしたね。"
+                }
+              ]
+            },
+            "moreta": {
+              "again": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "それは、お客さまの 秘密です。"
+                },
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "会社の 中でも、話しません。"
+                },
+                {
+                  "t": "say",
+                  "who": "tanaka",
+                  "text": "ごめん。話せる ことだけ、教えて。"
+                }
+              ]
+            },
+            "other": {
+              "again": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "tanaka",
+                  "text": "ネオンモールの 仕事は、どう？"
                 }
               ]
             }
-          ]
-        },
-        {
-          "t": "say",
-          "who": "tanaka",
-          "text": "そうか、秘密だね。ごめん。"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "いい 答えです。"
+          }
         },
         {
           "t": "say",
@@ -355,6 +380,32 @@
           "t": "say",
           "who": "hendy",
           "text": "次は、ネオンモールの 報告です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "報告は 仕事です。ここでは 話せます。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "木村さんから、メールが 来ました。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "3週間で、12,000回 使われました。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "計算の まちがいは、0です。"
+        },
+        {
+          "t": "memo-add",
+          "id": "kisha-kazu",
+          "title": "ポイントの 計算の 結果",
+          "text": "3週間で 12,000回 使われた。計算の まちがいは 0。"
         },
         {
           "t": "say",
@@ -535,6 +586,65 @@
           "id": "kisha",
           "title": "帰社日",
           "text": "月に 1回、自分の 会社に 戻って 報告する 日。お客さまの 秘密は、会社の 中でも 話さない。"
+        }
+      ]
+    },
+    {
+      "id": "s04-yugata",
+      "chapter": 4,
+      "title": "もう 一度、エレベーター",
+      "scene": "shanai-ev",
+      "spawn": "inside",
+      "words": ["elevator", "mijikai"],
+      "beats": [
+        {
+          "t": "time-card",
+          "day": 0,
+          "time": "18:00",
+          "note": "帰る 時間"
+        },
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "say",
+          "who": "matsui",
+          "text": "お疲れさまです。今 帰りますか。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "はい。お疲れさまです。"
+        },
+        {
+          "t": "say",
+          "who": "matsui",
+          "text": "ここは 2人だけですね。"
+        },
+        {
+          "t": "say",
+          "who": "matsui",
+          "text": "朝の 話を、聞かせて ください。"
+        },
+        {
+          "t": "say",
+          "who": "matsui",
+          "text": "下まで、1分です。"
+        },
+        {
+          "t": "panel",
+          "id": "neon",
+          "mode": "ichipun"
+        },
+        {
+          "t": "sfx",
+          "id": "chime"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "今度は、話せました！"
         },
         {
           "t": "word-check"

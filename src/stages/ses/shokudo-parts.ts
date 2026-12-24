@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { block, box, cyl, merge, paint } from "@/factory/kit";
 import { drawRuby, measureRuby } from "@/factory/text-canvas";
 import { t } from "@/lib/t";
-import { CORAL_DEEP, drawAppScreen, MINT, MINT_DEEP } from "@/stages/ses/neon-parts";
+import { CORAL_DEEP, MINT, MINT_DEEP } from "@/stages/ses/neon-parts";
 import type { Rect, V3 } from "@/three/layout";
 
 /**
@@ -63,7 +63,7 @@ export const OKUDA_SEAT: V3 = [-1.95, 0, ROWS[0].z + CHAIR_OFF];
 export const MORI_SEAT: V3 = [-0.35, 0, ROWS[0].z + CHAIR_OFF];
 /** となりの テーブルの 人（窓の 列の 右の テーブル）。 */
 export const NEIGHBOR_SEAT: V3 = [1.35, 0, ROWS[0].z + CHAIR_OFF];
-/** アプリの 人が すわる 所（右の テーブルの おく）。 */
+/** 食べて いる 人（右の テーブルの おく）。 */
 export const CUSTOMER_SEAT: V3 = [3.55, 0, ROWS[0].z + CHAIR_OFF];
 /** 食べて いる 人（2つ目の 列。画質「軽い」では 出さない）。 */
 export const EATER_SEAT: V3 = [-3.95, 0, ROWS[1].z - CHAIR_OFF];
@@ -399,16 +399,15 @@ export function drawKiosk(
   });
 }
 
-/**
- * カードを 読む 機械の 画面。はじめは「入館証を タッチ」（青）、払った あとは「ありがとう ございました ○円」（緑）。
- * 地は こい 色なので 字は 白。
- */
-export function drawReader(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  paid: number | null,
-) {
+/** レジの 画面に 出す 買い物（はらった 金額と、もらう ポイント。items = 買った 物の 名前）。 */
+export interface Paid {
+  yen: number;
+  pt: number;
+  items?: string;
+}
+
+/** カードを 読む 機械の 画面（ふだんは「入館証を タッチ」。払うと、金額と ポイント）。 */
+export function drawReader(ctx: CanvasRenderingContext2D, w: number, h: number, paid: Paid | null) {
   ctx.fillStyle = paid !== null ? "#1f8a5b" : "#2f5f8f";
   ctx.fillRect(0, 0, w, h);
   if (paid === null) {
@@ -419,26 +418,21 @@ export function drawReader(
     });
     return;
   }
-  const paidText = t("shokudo.paid");
-  const base = { size: h * 0.18, color: "#ffffff" };
+  const top = paid.items ?? t("shokudo.paid");
+  const base = { size: h * 0.15, color: "#ffffff" };
   // 板の 幅に 収まる 大きさに 縮める（「ありがとう ございました」が 切れないように）。
-  const fit = Math.min(1, (w * 0.9) / measureRuby(ctx, paidText, base));
-  drawRuby(ctx, paidText, w / 2, h * 0.42, {
-    size: base.size * fit,
+  const fit = Math.min(1, (w * 0.9) / measureRuby(ctx, top, base));
+  drawRuby(ctx, top, w / 2, h * 0.27, { ...base, size: base.size * fit, align: "center" });
+  drawRuby(ctx, t("shokudo.yen", { n: paid.yen }), w / 2, h * 0.58, {
+    size: h * 0.21,
     color: "#ffffff",
     align: "center",
   });
-  drawRuby(ctx, t("shokudo.yen", { n: paid }), w / 2, h * 0.85, {
-    size: h * 0.24,
-    color: "#ffffff",
+  drawRuby(ctx, t("neon.pointsN", { n: paid.pt }), w / 2, h * 0.92, {
+    size: h * 0.21,
+    color: "#ffe9a8",
     align: "center",
   });
-}
-
-/** 前の 人の スマホ（ネオンモールの アプリ。ポイント）。たて長の 板に 合わせて、まわりは 透明。 */
-export function drawPhone(ctx: CanvasRenderingContext2D, w: number, h: number) {
-  ctx.clearRect(0, 0, w, h);
-  drawAppScreen(ctx, w, h);
 }
 
 /** 調味料の びんの 札「味の友」（赤い 地に 白い 字。作り物の 名前）。 */

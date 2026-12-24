@@ -79,6 +79,7 @@ import {
   renrakuFile,
   seiriFile,
   miseruFile,
+  neonFile,
   shigotoChizuFile,
   takiFile,
   mangaKashiFile,
@@ -96,6 +97,7 @@ import {
   type FuriganaEntry,
 } from "../src/lib/text/furigana";
 import { checkCounterReadings, checkFuriganaEntries } from "../src/lib/text/furigana-checks";
+import { HANASU_KEYS, NEON_MODES } from "../src/lib/hanasu-keys";
 import { answersIn, checkLadder, findLadders, isDayOne } from "../src/lib/text/hint-ladder-checks";
 
 const ROOT = join(import.meta.dirname, "..");
@@ -247,6 +249,7 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/clients.json", clientsFile],
   // 資料の 画面（docs/design/13_はじめての日.md §7）
   ["content/shiryo.json", shiryoFile],
+  ["content/neon.json", neonFile],
   // ブロックで 組み立てる 画面（docs/design/19_案件の構成.md §9）
   ["content/kumitate.json", kumitateFile],
   // ふりかえり（体験の カードを 2つの 箱に 分ける。docs/design/19_案件の構成.md §14）
@@ -1851,6 +1854,7 @@ function shiryoModeErrors(mode: string): string[] {
     if (kind === "pick" && no === undefined) continue;
     if (kind === "count" && shiryoData?.count && shiryoData.sections.some((x) => x.no === no))
       continue;
+    if (kind === "see" && shiryoData?.update?.changed.no === no) continue;
     if (kind === "none" && shiryoData?.none?.some((x) => x.id === no)) continue;
     if (kind === "ver" && shiryoData?.update?.file.version === no) continue;
     if (kind === "find" && shiryoData?.toc.some((r) => r.no === no)) continue;
@@ -1861,7 +1865,7 @@ function shiryoModeErrors(mode: string): string[] {
     )
       continue;
     out.push(
-      `資料の 画面の 手順「${step}」が 無い（pick・find:<目次の 番号>・read:<本文の 番号>・count:<本文の 番号>・none:<id>・ver:<版>）`,
+      `資料の 画面の 手順「${step}」が 無い（pick・find:<目次の 番号>・read:<本文の 番号>・count:<本文の 番号>・none:<id>・see:<変えた 所の 番号>・ver:<版>）`,
     );
   }
   return out;
@@ -1986,6 +1990,21 @@ for (const [path, data] of parsed) {
         walk(b.set, `${w}.set`);
         walk(b.unset, `${w}.unset`);
       }
+      if (b.t === "hanasu") {
+        // 返事の 名前と、見かた（src/lib/hanasu-keys.ts）が 合って いるか
+        const keys = (HANASU_KEYS as Record<string, readonly string[] | undefined>)[b.id];
+        if (!keys) errors.push(`${w}: hanasu「${b.id}」が src/lib/hanasu-keys.ts に 無い`);
+        for (const k of [...(keys ?? []), "other"])
+          if (!b.replies[k]) errors.push(`${w}: hanasu「${b.id}」の 返事「${k}」が 無い`);
+        for (const k of Object.keys(b.replies))
+          if (k !== "other" && !keys?.includes(k))
+            errors.push(`${w}: hanasu「${b.id}」の 返事「${k}」は 使われない`);
+        if (!b.replies[b.skip] || b.replies[b.skip]!.again)
+          errors.push(`${w}: hanasu「${b.id}」の skip は 先へ 進む 返事に する`);
+        for (const [k, r] of Object.entries(b.replies)) walk(r.then, `${w}.replies.${k}`);
+      }
+      if (b.t === "panel" && b.id === "neon" && !NEON_MODES.includes(b.mode ?? ""))
+        errors.push(`${w}: ネオンモールの 画面「${b.mode}」が 無い（${NEON_MODES.join("・")}）`);
     });
   };
   for (const s of stage.sections) {
@@ -2027,6 +2046,12 @@ for (const [path, data] of parsed) {
       if (b.t === "by-var") {
         sayLength(b.set, `${w}.set`);
         sayLength(b.unset, `${w}.unset`);
+      }
+      if (b.t === "hanasu") {
+        for (const x of [b.model, ...(b.frames ?? [])])
+          if ([...x].length > SAY_MAX)
+            errors.push(`${w}: 答えの 見本・型が ${SAY_MAX}字を こえる — 「${x}」`);
+        for (const [k, r] of Object.entries(b.replies)) sayLength(r.then, `${w}.replies.${k}`);
       }
     });
   };

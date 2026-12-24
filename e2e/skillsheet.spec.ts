@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { passListening, passWordPreview } from "./helpers";
+import { passHanasu } from "./neon-common";
 import { komaruResearch } from "./komaru-common";
 import { mkdirSync } from "node:fs";
 
@@ -44,6 +45,7 @@ const NO_SHEET = [
   "mensetsu-renshu-kaisha",
   "mensetsu-renshu-mou",
   "mensetsu-kaisha",
+  "mensetsu-komatta",
 ];
 
 /** 声の 会話の 答え（__fakeLive が 聞きとった ことに する 文。順番に 使う）。 */
@@ -65,11 +67,8 @@ const ANSWERS: Record<string, string[]> = {
   "mensetsu-renshu-mou": ["ネオンモールです。", "大きいモールの会社です。"],
   "mensetsu-kaisha": ["はい。アプリでポイントがたまります。"],
   "jikan-kakunin": ["9時45分に会います。", "すぐ、りささんに電話します。"],
-  "mensetsu-honban": [
-    "ソクと申します。よろしくお願いします。",
-    "学校でアプリを作りました。",
-    "まず調べます。それから奥田さんに聞きます。",
-  ],
+  "mensetsu-honban": ["ソクと申します。よろしくお願いします。"],
+  "mensetsu-komatta": ["まず調べます。それから奥田さんに聞きます。"],
   "mensetsu-jikan": ["はい、行けます。", "すぐ、電話で連絡します。"],
   "mensetsu-shitsumon": ["チームは何人ですか。"],
 };
@@ -118,6 +117,10 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
   const tips: string[] = [];
   const wrongChoice = new Set<string>();
   let choices = 0;
+  const said: Record<string, string[]> = {
+    tsukutta: ["学校の アプリを 作りました。"],
+    muzukashi: ["エラーを 直すのが 難しかったです。"],
+  };
   // 遅い 機械（CI）で 17分を こえた（2026-12-13。オフィスの 日本の 3D 素材で のびた。確かめる 中身は 同じ）
   const deadline = Date.now() + 34 * 60 * 1000;
 
@@ -169,6 +172,10 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
           "talk:mensetsu-renshu-mou",
           "talk:jikan-kakunin",
           "talk:mensetsu-honban",
+          // 自分の スキルシートから 聞かれる
+          "hanasu:tsukutta",
+          "hanasu:muzukashi",
+          "talk:mensetsu-komatta",
           "talk:mensetsu-kaisha",
           "talk:mensetsu-jikan",
           "talk:mensetsu-shitsumon",
@@ -369,6 +376,13 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
         continue;
       }
 
+      if (p.panel.id === "hanasu") {
+        await passHanasu(page, p.panel.mode ?? "", said, async (n, wait = 500) => {
+          await page.waitForTimeout(wait);
+          await page.screenshot({ path: `${SHOTS}/skillsheet-${n}.png` });
+        });
+        continue;
+      }
       if (p.panel.id !== "talk") throw new Error(`知らない 画面: ${key}`);
       const mode = p.panel.mode ?? "";
       await page.evaluate((a) => {
@@ -524,9 +538,9 @@ const WRITE: Record<string, { miss: string; cue: string; ok: string }> = {
   "mensetsu-renshu-mou": { miss: "知りません。", cue: "サイト", ok: "店が たくさん あります。" },
   "jikan-kakunin": { miss: "がんばります。", cue: "どうやって", ok: "りささんに 電話します。" },
   "mensetsu-honban": {
-    miss: "お願いします。",
-    cue: "きましょう",
-    ok: "ホームページを 作りました。",
+    miss: "学生です。よろしく お願いします。",
+    cue: "も 入",
+    ok: "ソクと 申します。よろしく お願いします。",
   },
   "mensetsu-kaisha": { miss: "はい、知って います。", cue: "サイト", ok: "モールの 会社です。" },
   "mensetsu-jikan": { miss: "連絡しません。", cue: "どうやって", ok: "すぐ、電話で 連絡します。" },
@@ -571,6 +585,10 @@ test("SES スキルシートと 面接: キーが 無い 人も、練習から �
   await page.goto("/stage/skillsheet?fast=1&from=s04-renshu");
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
   const talks: string[] = [];
+  const said: Record<string, string[]> = {
+    tsukutta: ["ホームページを 作りました。"],
+    muzukashi: ["日本語が 難しかったです。"],
+  };
   const deadline = Date.now() + 11 * 60 * 1000;
   while (Date.now() < deadline) {
     const p = await play(page);
@@ -584,8 +602,17 @@ test("SES スキルシートと 面接: キーが 無い 人も、練習から �
         await page.waitForTimeout(300);
         continue;
       }
+      if (p.panel.id === "hanasu") {
+        await passHanasu(page, p.panel.mode ?? "", said, () => Promise.resolve());
+        continue;
+      }
       expect(p.panel.id).toBe("talk");
       const mode = p.panel.mode ?? "";
+      // 書く 形が 無い 会話（困った ときは）は、キーが 無い 人には 出ないで 進む
+      if (!WRITE[mode]) {
+        await page.waitForTimeout(100);
+        continue;
+      }
       const w = WRITE[mode]!;
       talks.push(mode);
       await expect(page.getByTestId("talk-write")).toBeVisible();

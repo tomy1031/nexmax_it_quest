@@ -61,7 +61,6 @@ describe("話す・書く 答え", () => {
     ["toritsugi-shosho", 0, "待ちません。"],
     ["shiryo-kiku", 0, "どこも 読んで いません。"],
     ["kyoto-shumatsu", 0, "京都へ 行きたいです。"],
-    ["gate-kotowaru", 0, "受付で 聞かないで ください。"],
     ["sec-hokoku", 0, "怪しい メールは 来て いません。"],
     ["ginko-ask", 0, "口座を 解約したいです。"],
     ["super-ask", 0, "卵を 探して いません。"],

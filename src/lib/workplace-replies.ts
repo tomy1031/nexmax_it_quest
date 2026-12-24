@@ -215,7 +215,7 @@ export function judgeWorkplaceReply(
     )
       return false;
   }
-  if (id === "mensetsu-renshu-komatta" || (id === "mensetsu-honban" && step === 2)) {
+  if (id === "mensetsu-renshu-komatta" || id === "mensetsu-komatta") {
     // 「聞く」だけの部分一致では「聞かない」や「音楽を聞く」も通ってしまう。
     const person =
       /(?:先輩|せんぱい|上司|じょうし|担当者|たんとうしゃ|担当の人|たんとうのひと|奥田さん|おくださん|詳しい人|くわしいひと)/

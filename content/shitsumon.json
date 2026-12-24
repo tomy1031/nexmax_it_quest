@@ -1076,6 +1076,7 @@
           "id": "an",
           "label": "④ 自分の 案",
           "frame": "案：〜で 数えると 思います。",
+          "prefill": "案：%anname%で 数えるのが いいです。%riyuutext%",
           "polite": true,
           "need": [
             {
@@ -1092,11 +1093,7 @@
           "check": "Does it give the learner's own idea, clearly marked with 案 as a proposal (not as a decision)?"
         }
       ],
-      "reply": [
-        "質問、ありがとう ございます。回答です。",
-        "はらった 金額で 数えます。",
-        "仕様書を 直します。"
-      ]
+      "reply": ["質問、ありがとう ございます。", "よく 分かる 質問です。"]
     }
   ]
 }

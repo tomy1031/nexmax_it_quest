@@ -15,6 +15,7 @@ export function TalkInput({
   busy = false,
   onSend,
   onType,
+  heard,
   testid,
 }: {
   voice?: Voice;
@@ -23,9 +24,16 @@ export function TalkInput({
   onSend: (text: string) => void;
   /** 打って いる 間の 文（まんがの 吹き出しに そのまま 出す）。 */
   onType?: (text: string) => void;
+  /** 声で 聞きとった 文。欄に 入れて、自分で 見て 直してから 送る。 */
+  heard?: string;
   testid: string;
 }) {
   const [text, setText] = useState("");
+  const [lastHeard, setLastHeard] = useState(heard);
+  if (heard !== lastHeard) {
+    setLastHeard(heard);
+    if (heard) setText([...heard].slice(0, SAY_MAX_CHARS).join(""));
+  }
   const [settings, setSettings] = useState(false);
   const send = () => {
     if (busy || !hasSpeechTranscript(text)) return;

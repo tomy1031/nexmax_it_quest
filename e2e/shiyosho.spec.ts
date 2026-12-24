@@ -1,14 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { passListening, STEP_TIMEOUT, passWordPreview, tapMic } from "./helpers";
+import { passHanasu, passNeon } from "./neon-common";
 
 /**
  * SES「仕様書の とおりに 作る」（docs/design/19_案件の構成.md §9・§10）を 最初から 最後まで 通す。
  * 2日目の 朝（入館証で ドア）→ チケット #12（何・番号・いつまで → 見積もり。1回目は わざと 長い 時間）→
  * 資料の 画面（最新 → 3-2 → レシートを 数える。1回目は わざと ちがう 数）→ 組み立て（1回目は わざと 順番を まちがえて 赤）→
  * プルリクエスト（Request review → 奥田さんが Approve）→ 新しい 行の テスト（正しい ポイントが 無い）→
- * 仕様書に 書いて いない（1回目は わざと「書いて ある」）→ 自分で 決めない（1回目は わざと 400円 → 2つの 店が 合わない）→
- * 奥田さんに 相談 → 木村さんに 質問（1回目は 足りない 文）→ 仕様書 1.4 → 組み立てを 直す → 報告 → 修了証。
+ * 仕様書に 書いて いない（1回目は わざと「書いて ある」）→ 奥田さんに 相談 → 自分の 案（400円）と 理由 →
+ * 木村さんに 質問（1回目は 足りない 文。案は はじめから 入って いる）→ 仕様書 1.4（変えた 所に 自分の 名前）→ 組み立てを 直す → 報告 →
+ * 1週間 あと、木村さんに 見せる（買い物を 3つ 選ぶ → レジに 通す → 話す）→ OK → 修了証。
  * 1本目は 声の 会話（__fakeLive）。2本目は キーが 無い 人の 道（書いて 伝える・質問は 決まった 判定）。
  */
 
@@ -153,6 +155,11 @@ async function runShiryo(page: Page, mode: string, tag: string) {
     await expect(panel).toHaveAttribute("data-step", "read");
     await page.screenshot({ path: `${SHOTS}/${tag}-shiryo-v14.png` });
     await answerReadQuestions(page);
+    // 変えた 所に、質問した 自分の 名前が 出る
+    await expect(panel).toHaveAttribute("data-step", "see");
+    await expect(page.getByTestId("shiryo-body")).toContainText("ソク");
+    await page.screenshot({ path: `${SHOTS}/${tag}-shiryo-v14-namae.png` });
+    await page.getByTestId("shiryo-next").click();
   }
   await expect(panel).toHaveAttribute("data-step", "done");
   await page.getByTestId("shiryo-close").click();
@@ -242,9 +249,10 @@ async function runShitsumon(page: Page, tag: string) {
   await page
     .getByTestId("shitsumon-input-kikitai")
     .fill("400円と 200円の、どちらの 金額で 数えますか。");
-  await page.getByTestId("shitsumon-input-an").fill("案: はらった 金額で 数えます。");
+  // 案の 欄には、前に 考えた 自分の 案と 理由が 入って いる
+  await expect(page.getByTestId("shitsumon-input-an")).toHaveValue(/もとの 値段.*レシート/);
   await page.getByTestId("shitsumon-send").click();
-  await expect(page.getByTestId("shitsumon-reply")).toContainText("はらった");
+  await expect(page.getByTestId("shitsumon-reply")).toContainText("ありがとう");
   await page.screenshot({ path: `${SHOTS}/${tag}-shitsumon-reply.png` });
   await page.getByTestId("shitsumon-next").click();
   await page.waitForTimeout(300);
@@ -291,8 +299,6 @@ async function runTalk(page: Page, voice: boolean, tag: string) {
   await page.waitForTimeout(300);
 }
 
-const RIGHT = "自分で 決めないで、聞く";
-
 async function runStage(page: Page, voice: boolean) {
   const tag = voice ? "shiyosho" : "shiyosho-write";
   const errors: string[] = [];
@@ -303,7 +309,11 @@ async function runStage(page: Page, voice: boolean) {
   const panels: string[] = [];
   const tips: string[] = [];
   const verdicts: string[] = [];
-  let wrongDone = false;
+  const said: Record<string, string[]> = {
+    riyuu: ["レシートと 同じですから。"],
+    miseru: ["600円です。", "600円で、6ポイントです。"],
+    hanashi: ["決まりです。", "200円から、1ポイントです。"],
+  };
   const deadline = Date.now() + 16 * 60 * 1000;
   const shot = async (name: string, wait = 1500) => {
     if (seen.has(name)) return;
@@ -345,17 +355,22 @@ async function runStage(page: Page, voice: boolean) {
           "kumitate:kizuku",
           "shiryo:find:3-2,none:waribiki",
           "talk:waribiki-sodan",
+          "hanasu:riyuu",
           "shitsumon:neon-waribiki",
-          "shiryo:ver:1.4,pick,find:3-2,read:3-2",
+          "shiryo:ver:1.4,pick,find:3-2,read:3-2,see:7",
           "kumitate:fix",
           "wrap-report:shiyosho-day",
+          "neon:erabu",
+          "neon:toosu:a",
+          "hanasu:miseru",
+          "neon:toosu:b",
+          "neon:toosu:c",
+          "neon:toosu:han",
+          "hanasu:hanashi",
           "certificate:",
         ]);
         expect(tips).toEqual(["shiyosho-naze", "kimenai"]);
-        expect(verdicts).toEqual([
-          "ng:不正解。自分で 決めた からです。奥田さんに 聞きましょう。",
-          "ok:正解。書いて いない ことは、自分で 決めません。",
-        ]);
+        expect(verdicts).toEqual([]);
         const game = await page.evaluate(() =>
           JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}"),
         );
@@ -376,6 +391,14 @@ async function runStage(page: Page, voice: boolean) {
           ]);
         expect(errors).toEqual([]);
         return;
+      }
+      if (p.panel.id === "hanasu") {
+        await passHanasu(page, p.panel.mode ?? "", said, shot);
+        continue;
+      }
+      if (p.panel.id === "neon") {
+        await passNeon(page, p.panel.mode ?? "", shot);
+        continue;
       }
       if (p.panel.id === "tickets") await runTickets(page, tag);
       else if (p.panel.id === "shiryo") await runShiryo(page, mode, tag);
@@ -403,13 +426,9 @@ async function runStage(page: Page, voice: boolean) {
       continue;
     }
     if (p.choice) {
-      const right = p.choice.options.indexOf(RIGHT);
-      expect(right).toBeGreaterThanOrEqual(0);
-      if (!wrongDone) {
-        wrongDone = true;
-        await shot("choice-kimenai", 2000);
-        await page.getByTestId("choice-0").click();
-      } else await page.getByTestId(`choice-${right}`).click();
+      // 2つの 数え方（どちらを 選んでも よい）。400円の 方を 選ぶ
+      await shot("choice-an", 2000);
+      await page.getByTestId("choice-0").click();
       await page.waitForTimeout(300);
       continue;
     }

@@ -60,8 +60,6 @@ describe("スキルシートと 面接", () => {
       [
         { id: "mensetsu-renshu-keiken", step: 0 },
         { id: "mensetsu-renshu-keiken", step: 0, write: true },
-        { id: "mensetsu-honban", step: 1 },
-        { id: "mensetsu-honban", step: 0, write: true },
       ],
       [
         "ホームページを 作りました。",
@@ -92,7 +90,7 @@ describe("スキルシートと 面接", () => {
       [
         { id: "mensetsu-renshu-komatta", step: 0 },
         { id: "mensetsu-renshu-komatta", step: 0, write: true },
-        { id: "mensetsu-honban", step: 2 },
+        { id: "mensetsu-komatta", step: 0 },
       ],
       [
         "先輩に 言います。",
@@ -123,6 +121,7 @@ describe("スキルシートと 面接", () => {
       { id: "mensetsu-renshu", step: 0 },
       { id: "mensetsu-renshu", step: 0, write: true },
       { id: "mensetsu-honban", step: 0 },
+      { id: "mensetsu-honban", step: 0, write: true },
     ];
     table(
       cases,

@@ -1,11 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { passManga, passWordPreview } from "./helpers";
+import { passHanasu, passNeon } from "./neon-common";
 
 /**
  * SES「カードが ない！」（docs/design/19_案件の構成.md §13）を 最初から 最後まで 通す。キーが 無い 人の 道（書いて 伝える）。
- * ドアの 前（機械を 押しても 開かない → 胸に カードが 無い・金具が 外れた）→ 行動の 判断（1回目は わざと「1時間 さがしてから 言う」）→
- * 奥田さんに 報告（声を 選ぶ → キーが 無いので 書くに → 1回目は 最後に 使った 所が 無い → 書き足す）→ 木村さんが 止める（停止）→
+ * ドアの 前（機械を 押しても 開かない → 胸に カードが 無い・金具が 外れた）→ 何から するかを 決める（1か所 さがして から 奥田さんに 言う）→
+ * 奥田さんに 報告（声を 選ぶ → キーが 無いので 書くに → 1回目は 気づいた 時間が 無い → 書き足す）→ 木村さんが 止める（停止）→
+ * カードが 使えた 時間（6分）→ 記録を 見て、なくした 所を 言う（1回目は ちがう 所）→
  * 32階の 食堂で レジの 下の カードを 拾う → NMチャットで りささんと ヘンディさんに 連絡（1回目は 今 どう なって いるかが 無い）→
  * 報告書（1回目は です・ます が 無い）→ 豆知識（田中さん）→ 修了証。答えの 記録（先生の 画面）も 確かめる。
  */
@@ -34,10 +36,6 @@ const quest = (page: Page, fn: string, arg?: string) =>
       (window as unknown as { __quest: Record<string, (x?: string) => void> }).__quest[f!]?.(a),
     [fn, arg] as const,
   );
-
-const PROMPT = "入館証を なくしました。どう しますか。";
-const WRONG = "1時間 さがしてから 言う";
-const RIGHT = "すぐ 奥田さんに 言う";
 
 type Ans = { item_id: string; answer: string; result: string };
 
@@ -75,16 +73,15 @@ async function tellOkuda(page: Page, shot: (n: string, w?: number) => Promise<vo
   await page.getByTestId("tsutaeru-way-voice").click();
   await expect(panel).toHaveAttribute("data-way", "write");
   await expect(page.getByTestId("tsutaeru-auto-write")).toBeVisible();
-  // 1回目: 最後に 使った 所が 無い → 足りない
+  // 1回目: 気づいた 時間が 無い → 足りない
   await page.getByTestId("tsutaeru-input-yobikake").fill("奥田さん、すみません。");
   await page.getByTestId("tsutaeru-input-nani").fill("入館証が ありません。");
-  await page.getByTestId("tsutaeru-input-itsu").fill("12時55分に 気づきました。");
   await page.getByTestId("tsutaeru-send").click();
   await expect(page.getByTestId("tsutaeru-verdict")).toHaveAttribute("data-ok", "false");
-  await expect(page.getByTestId("tsutaeru-item-saigo")).toHaveAttribute("data-status", "missing");
+  await expect(page.getByTestId("tsutaeru-item-itsu")).toHaveAttribute("data-status", "missing");
   await shot("tell-ng", 300);
   // 2回目: 書き足す → 伝わる
-  await page.getByTestId("tsutaeru-input-saigo").fill("最後に 食堂の レジで 使いました。");
+  await page.getByTestId("tsutaeru-input-itsu").fill("12時55分に 気づきました。");
   await page.getByTestId("tsutaeru-send").click();
   await expect(panel).toHaveAttribute("data-passed", "true");
   await expect(page.getByTestId("tsutaeru-reply")).toContainText("ありがとう");
@@ -144,7 +141,9 @@ test("SES カードが ない！を キーが 無い 人の 道（書いて 伝�
   const panels: string[] = [];
   const tips: string[] = [];
   const verdicts: string[] = [];
-  let wrongChoice = false;
+  const said: Record<string, string[]> = {
+    doko: ["30階の ドアです。", "食堂の レジの あとです。"],
+  };
   const deadline = Date.now() + 10 * 60 * 1000;
   const shot = async (name: string, wait = 1500) => {
     if (seen.has(name)) return;
@@ -178,7 +177,10 @@ test("SES カードが ない！を キーが 無い 人の 道（書いて 伝�
         await expect(page.getByTestId("certificate")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/${tag}-zz-certificate.png` });
         expect(panels).toEqual([
+          "neon:tokei",
           "tsutaeru:card",
+          "neon:tomatta",
+          "hanasu:doko",
           "nmchat:post:card",
           "form:card-report",
           "manga:renraku",
@@ -186,20 +188,16 @@ test("SES カードが ない！を キーが 無い 人の 道（書いて 伝�
         ]);
         expect(tips).toEqual(["okureta-tanaka"]);
         expect(verdicts).toEqual([
-          "ng:不正解。その 間に、だれかが 使うかも しれません。",
-          "ok:正解。すぐ 言う ことが、いちばん 大事です。",
+          "ng:不正解。いちばん 下の 時間を 見ましょう。",
+          "ok:正解。最後は 食堂の レジです。",
         ]);
         const game = await page.evaluate(() =>
           JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}"),
         );
         expect(game.state.inventory).toContain("nyukansho");
         expect(game.state.stages.card.cleared).toBe(true);
-        // 先生の 画面へ: 行動の 判断・伝えた 文・チャットの 文・報告書
+        // 先生の 画面へ: 伝えた 文・チャットの 文・報告書
         const sent = (await page.evaluate(() => window.__fakeProgress?.answers ?? [])) as Ans[];
-        expect(sent.filter((r) => r.item_id.startsWith("choice:")).map((r) => r.result)).toEqual([
-          "ng",
-          "ok",
-        ]);
         expect(
           sent
             .filter((r) => /^(free:)?tsutaeru:|^nmchat-post:/.test(r.item_id))
@@ -212,7 +210,7 @@ test("SES カードが ない！を キーが 無い 人の 道（書いて 伝�
           "nmchat-post:card=ok",
         ]);
         const told = sent.find((r) => r.item_id === "tsutaeru:card:write" && r.result === "ok");
-        expect(told?.answer).toContain("レジ");
+        expect(told?.answer).toContain("55分");
         const form = sent.filter((r) => r.item_id.startsWith("form:card-report:"));
         expect(form.at(-1)?.result).toBe("ok");
         expect(form.some((r) => r.answer.includes("金具"))).toBe(true);
@@ -234,30 +232,20 @@ test("SES カードが ない！を キーが 無い 人の 道（書いて 伝�
         await page.waitForTimeout(300);
         continue;
       }
+      if (p.panel.id === "hanasu") {
+        await passHanasu(page, p.panel.mode ?? "", said, shot);
+        continue;
+      }
+      if (p.panel.id === "neon") {
+        await passNeon(page, p.panel.mode ?? "", shot);
+        continue;
+      }
       throw new Error(`知らない 画面: ${key}`);
     }
     if (p.tip) {
       if (tips.at(-1) !== p.tip) tips.push(p.tip);
       await shot(`tip-${p.tip}`, 300);
       await page.getByTestId("tip-close").click();
-      continue;
-    }
-    if (p.choice) {
-      expect(p.choice.prompt).toBe(PROMPT);
-      const right = p.choice.options.indexOf(RIGHT);
-      const wrong = p.choice.options.indexOf(WRONG);
-      expect(right).toBeGreaterThanOrEqual(0);
-      expect(wrong).toBeGreaterThanOrEqual(0);
-      if (!wrongChoice) {
-        wrongChoice = true;
-        await shot("choice", 1200);
-        await page.getByTestId(`choice-${wrong}`).click();
-        // 「もしも」の 絵（時計が 進む・ゲートに 知らない 人）
-        await shot("imagine", 2400);
-      } else {
-        await page.getByTestId(`choice-${right}`).click();
-      }
-      await page.waitForTimeout(300);
       continue;
     }
     if (p.verdict) {

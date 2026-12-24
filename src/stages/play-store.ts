@@ -58,6 +58,18 @@ export interface PlayState {
   choice: { prompt: string; options: string[]; noWords?: boolean } | null;
   tip: string | null;
   panel: { id: PanelId; mode?: string } | null;
+  /** 学生が 自分の ことばで 答える 欄（台本の hanasu。panel "hanasu" と 一緒に 出る）。 */
+  hanasu: {
+    id: string;
+    /** 相手が さいごに 言った 文。 */
+    ask: Line | null;
+    show: "kiroku" | null;
+    frames: string[];
+    ladder: HintLadder | null;
+    model: string;
+    /** 3回 伝わらなかった（見本と「つぎへ 進む」を 出す）。 */
+    stuck: boolean;
+  } | null;
   verdict: { ok: boolean; text: string } | null;
   dream: { text: string; icon: string; x?: number; y?: number }[] | null;
   /** 思いうかべる場面の絵（なければ絵文字を出す）。 */
@@ -133,6 +145,7 @@ export const initialPlay: PlayState = {
   choice: null,
   tip: null,
   panel: null,
+  hanasu: null,
   verdict: null,
   dream: null,
   dreamImage: null,
@@ -265,7 +278,11 @@ export const LIVE_3D_PANELS: ReadonlySet<PanelId> = new Set<PanelId>([
   "miseru",
   "furikaeri",
   "ido-happyo",
+  "hanasu",
 ]);
+
+/** ネオンモールの 仕事の 画面の うち、3D（レジ・モニター・エレベーター）を 見ながら 使う 物。 */
+const NEON_LIVE_MODES = new Set(["toosu", "point", "ichipun"]);
 
 /**
  * うしろの 3D を 止めて よいか（暗い 幕の パネルが 開いて いる 間）。
@@ -278,6 +295,7 @@ export function panelFreezes3D(panel: PlayState["panel"]): boolean {
   if (panel?.id === "ido-happyo" && panel.mode === "junbi") return true;
   // ページを 見せる: AI に 伝える（tsutaeru）だけは 画面 いっぱいの 作業（ほかは スクリーンと 顔を 見ながら 話す）
   if (panel?.id === "miseru" && panel.mode === "tsutaeru") return true;
+  if (panel?.id === "neon") return !NEON_LIVE_MODES.has((panel.mode ?? "").split(":")[0]!);
   return !!panel && !LIVE_3D_PANELS.has(panel.id);
 }
 

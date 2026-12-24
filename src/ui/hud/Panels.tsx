@@ -66,6 +66,8 @@ import { SekkeiPanel } from "@/ui/hud/SekkeiPanel";
 import { FurikaeriPanel } from "@/ui/hud/FurikaeriPanel";
 import { YoukenPanel } from "@/ui/hud/YoukenPanel";
 import { postIdOf } from "@/lib/renraku";
+import { Hanasu } from "@/ui/neon/Hanasu";
+import { NeonPanel } from "@/ui/neon/NeonPanel";
 import { IdoChosaPanel } from "@/ui/hud/IdoChosaPanel";
 import { IdoPlanPanel } from "@/ui/hud/IdoPlanPanel";
 import { IdoHappyoPanel } from "@/ui/hud/IdoHappyoPanel";
@@ -141,6 +143,12 @@ export function Panels() {
   // ページを 見せる（3D の スクリーンと 山本社長の 顔を 見ながら 使う。docs/design/26_ページを見せる.md）
   if (panel.id === "miseru")
     return <MiseruPanel key={panel.mode} mode={panel.mode ?? "miseru"} onDone={close} />;
+  // 自分の ことばで 答える（3D の 相手を 見ながら、下で 書くか 話す。docs/design/29_ネオンモールの仕事.md §2）
+  if (panel.id === "hanasu")
+    return <Hanasu key={panel.mode} onDone={(answer) => playActions.closePanel(answer)} />;
+  // ネオンモールの 仕事の 画面（幕を 出すか どうかは mode で 決まる）
+  if (panel.id === "neon")
+    return <NeonPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />;
   // ふりかえり（カードを 2つの 箱に 分ける）も、3D の ホワイトボードが 見える ように 下に 出す（docs/design/19_案件の構成.md §14）
   if (panel.id === "furikaeri")
     return <FurikaeriPanel key={panel.mode} id={panel.mode ?? ""} onDone={close} />;

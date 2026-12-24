@@ -16,6 +16,7 @@ import { useCinematic, type CineKey } from "@/stages/ses/cinematic";
 import {
   cityGeometry,
   drawAppScreen,
+  drawReji,
   drawRoofName,
   drawSheet,
   drawWelcome,
@@ -38,7 +39,7 @@ import {
   TABLE_Y,
   WINDOW_GLASS,
 } from "@/stages/ses/neon-parts";
-import { kimuraLook, okudaSuitLook, risaLook, speaking } from "@/stages/ses/ses-people";
+import { kimuraLook, okudaLook, okudaSuitLook, risaLook, speaking } from "@/stages/ses/ses-people";
 import { Chibi, type ChibiMotion } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
 import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
@@ -60,6 +61,11 @@ import { drawRuby } from "@/factory/text-canvas";
  *   演出（fx）: window-view（V9）・sit-early（自分だけ すわる）・stand-up・all-sit・sheets-on-table（V10）・app-screen（V11）・
  *              all-bow（V12）・to-hall・cheer（花びら）
  *   居る 人: kimura（テーブルの 向こう）・okuda-suit（自分の 右）・risa（自分の 左）
+ *
+ * ステージ shiyosho の 場面7（作った 物を 木村さんに 見せる。docs/design/29_ネオンモールの仕事.md §6）でも 使う:
+ *   はじめから すわって いる。りささんは 居ない・奥田さんは ふだんの 服・テーブルに テスト用の レジ・モニターは レジの 画面。
+ *   演出（fx）: kimura-come（木村さんが 来て、おじぎを して すわる）・reji-clear・reji-show（レジに 通した 金額と ポイント）
+ *   アップ: reji（モニター。下の 半分は 答える 欄が 出る）・kimura
  */
 
 const HALF = Math.PI / 2;
@@ -145,6 +151,11 @@ const TEA: Place[] = [
   ...SEAT_XS.map((x) => ({ p: [x + 0.32, TABLE_Y, -0.05] as V3, r: x })),
   ...SEAT_XS.map((x) => ({ p: [x + 0.55, TABLE_Y, -0.95] as V3, r: -x })),
 ];
+/** テスト用の レジ（自分の 右の 前。画面は 自分の 方）。 */
+const REJI: V3 = [0.56, TABLE_Y, -0.36];
+/** 木村さんが 来て、おじぎを して から すわるまで。 */
+const KIMURA_SIT_MS = 2300;
+
 const HERBS: Place[] = [
   { p: [-3.0, 0.445, ROOM.minZ + 0.2] },
   { p: [-2.6, 0.445, ROOM.minZ + 0.22] },
@@ -173,6 +184,20 @@ export function NeonMeetingScene() {
       sheets: { pos: [0, 1.36, SHEET_Z + 0.2], look: [0, TABLE_Y, SHEET_Z - 0.02], fov: 46 },
       // 「いすの 前へ 行こう」の 間: 自分の いすの うしろの 高い 所から、テーブル・自分の いす（矢印）・向こうの 木村さん
       chair: { pos: [0, 2.15, ROOM.maxZ - 0.35], look: [0, 0.75, -1.0], fov: 55 },
+      // 木村さんに 見せる 日: レジの 画面（下の 半分に 答える 欄が 出るので、モニターは 上の 半分に 写す）
+      reji: {
+        pos: [2.25, 1.42, -0.35],
+        look: [ROOM.maxX - 0.08, 0.86, -0.5],
+        fov: 52,
+        tall: { pos: [1.15, 1.5, -0.42], look: [ROOM.maxX - 0.08, 0.55, -0.5], fov: 62 },
+      },
+      // 木村さんの 顔（下の 半分に 答える 欄が 出る）
+      kimura: {
+        pos: [0.12, 1.45, 0.05],
+        look: [KIMURA.seat[0], 0.8, KIMURA.seat[2]],
+        fov: 52,
+        tall: { pos: [0.12, 1.5, 0.05], look: [KIMURA.seat[0], 0.74, KIMURA.seat[2]], fov: 62 },
+      },
       // エレベーターの 前（会議室の 方から、3人と うしろの エレベーター）
       hall: { pos: [8.0, 1.75, 1.0], look: [11.6, 1.05, 1.0], fov: 55 },
     }),
@@ -192,6 +217,8 @@ export function NeonMeetingScene() {
       window: [0, 1.4, ROOM.minZ],
       monitor: [ROOM.maxX - 0.1, 1.9, -0.5],
       sheets: [0, TABLE_Y + 0.05, SHEET_Z],
+      reji: [ROOM.maxX - 0.1, 1.9, -0.5],
+      kimura: [KIMURA.seat[0], 1.3, KIMURA.seat[2]],
     },
     camera: { mode: "follow", distance: 3.4, height: 2.3 },
     bounds: {
@@ -206,7 +233,11 @@ export function NeonMeetingScene() {
 
   const playCine = useCinematic(shots);
   const line = usePlay((s) => s.line);
-  const [seated, setSeated] = useState(false);
+  // 木村さんに 見せる 日（はじめから すわって いる）
+  const miseru = usePlay((s) => s.stageId === "shiyosho");
+  const [seated, setSeated] = useState(miseru);
+  const [kimuraAt, setKimuraAt] = useState<"none" | "stand" | "seat">(miseru ? "none" : "stand");
+  const [reji, setReji] = useState<{ yen: string; pt: string } | null>(null);
   const [bowing, setBowing] = useState(false);
   const [cheering, setCheering] = useState(false);
   const [jumping, setJumping] = useState(false);
@@ -223,6 +254,12 @@ export function NeonMeetingScene() {
         if (id === "all-sit") {
           setSeated(true);
           sitMe();
+        }
+        if (id === "kimura-come") setKimuraAt("stand");
+        if (id === "reji-clear") setReji(null);
+        if (id === "reji-show") {
+          const { rejien, rejipt } = usePlay.getState().vars;
+          setReji({ yen: rejien ?? "", pt: rejipt ?? "" });
         }
         if (id === "sheets-on-table") setSheets(true);
         if (id === "app-screen") setApp(true);
@@ -262,6 +299,11 @@ export function NeonMeetingScene() {
     const id = window.setTimeout(() => setBowing(false), 2400);
     return () => window.clearTimeout(id);
   }, [bowing]);
+  useEffect(() => {
+    if (!miseru || kimuraAt !== "stand") return;
+    const id = window.setTimeout(() => setKimuraAt("seat"), KIMURA_SIT_MS);
+    return () => window.clearTimeout(id);
+  }, [miseru, kimuraAt]);
   useEffect(() => {
     if (!jumping) return;
     const id = window.setTimeout(() => setJumping(false), 3500);
@@ -324,7 +366,7 @@ export function NeonMeetingScene() {
   );
 
   const kimura = useMemo(() => kimuraLook(), []);
-  const okuda = useMemo(() => okudaSuitLook(), []);
+  const okuda = useMemo(() => (miseru ? okudaLook() : okudaSuitLook()), [miseru]);
   const risa = useMemo(() => risaLook(), []);
   const me = useGame((s) => s.avatar);
   const nickname = useGame((s) => s.profile.nickname.trim());
@@ -347,7 +389,7 @@ export function NeonMeetingScene() {
 
   const pose = (who: "okuda" | "risa" | "kimura"): ChibiMotion => {
     if (jumping && who !== "kimura") return "cheer";
-    if (bowing) return "bow";
+    if (bowing || (miseru && who === "kimura" && kimuraAt === "stand")) return "bow";
     if (speaking(line, who)) return "talking";
     return "idle";
   };
@@ -419,9 +461,17 @@ export function NeonMeetingScene() {
           ppm={420}
           position={[0, 1.265, 0.075]}
           emissive
-          deps={[app]}
-          fontText={app ? `${t("neon.appName")}${t("neon.appPoints")}` : t("neon.brand")}
-          draw={app ? drawAppScreen : drawWelcome}
+          deps={[app, miseru, reji]}
+          fontText={
+            miseru
+              ? `${t("neon.rejiTitle")}${t("neon.rejiDay")}${t("neon.rejiYen")}${t("neon.rejiPt")}`
+              : app
+                ? `${t("neon.appName")}${t("neon.appPoints")}`
+                : t("neon.brand")
+          }
+          draw={
+            miseru ? (ctx, w, h) => drawReji(ctx, w, h, reji) : app ? drawAppScreen : drawWelcome
+          }
         />
       </group>
 
@@ -491,8 +541,18 @@ export function NeonMeetingScene() {
         </>
       )}
 
+      {/* 木村さんに 見せる 日: テーブルの テスト用の レジ */}
+      {miseru && <Prop url="cafe/pos" position={REJI} />}
+
       {/* 人（会議室: 立つ・すわる・おじぎ。エレベーターの 前: 奥田さんと りささん） */}
-      <Person look={kimura} spot={KIMURA} seated={seated} motion={pose("kimura")} />
+      {kimuraAt !== "none" && (
+        <Person
+          look={kimura}
+          spot={KIMURA}
+          seated={miseru ? kimuraAt === "seat" : seated}
+          motion={pose("kimura")}
+        />
+      )}
       {inHall ? (
         <>
           <Standing look={okuda} pos={HALL_OKUDA} yaw={HALL_YAW} motion={pose("okuda")} />
@@ -501,7 +561,7 @@ export function NeonMeetingScene() {
       ) : (
         <>
           <Person look={okuda} spot={OKUDA} seated={seated} motion={pose("okuda")} />
-          <Person look={risa} spot={RISA} seated={seated} motion={pose("risa")} />
+          {!miseru && <Person look={risa} spot={RISA} seated={seated} motion={pose("risa")} />}
         </>
       )}
       {cheering && <PetalFall trees={petals} />}

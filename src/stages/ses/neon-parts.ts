@@ -593,6 +593,44 @@ export function drawAppScreen(ctx: CanvasRenderingContext2D, w: number, h: numbe
   });
 }
 
+/**
+ * かべの モニター（木村さんに 見せる 日）: テスト用の レジの 画面。通した 買い物の 金額と ポイントを 大きく 出す。
+ * reji が null の 間は、数の 所を 空けて おく（まだ 通して いない）。
+ */
+export function drawReji(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  reji: { yen: string; pt: string } | null,
+) {
+  ctx.fillStyle = "#f7fbfd";
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = MINT_DEEP;
+  ctx.fillRect(0, 0, w, h * 0.22);
+  drawRuby(ctx, t("neon.rejiTitle"), w * 0.05, h * 0.165, { size: h * 0.085, color: "#ffffff" });
+  drawRuby(ctx, t("neon.rejiDay"), w * 0.95, h * 0.165, {
+    size: h * 0.07,
+    color: "#ffffff",
+    align: "right",
+  });
+  const rows = [
+    [t("neon.rejiYen"), reji ? t("kumitate.yen", { n: reji.yen }) : "", "#1f3b4d"],
+    [t("neon.rejiPt"), reji ? t("neon.pointsN", { n: reji.pt }) : "", "#1a7f37"],
+  ] as const;
+  rows.forEach(([name, value, color], i) => {
+    const y = h * (0.28 + i * 0.35);
+    ctx.fillStyle = "#ffffff";
+    roundRect(ctx, w * 0.04, y, w * 0.92, h * 0.31, h * 0.04);
+    ctx.fill();
+    ctx.strokeStyle = "#c9d6de";
+    ctx.lineWidth = h * 0.006;
+    ctx.stroke();
+    drawRuby(ctx, name, w * 0.08, y + h * 0.2, { size: h * 0.068, color: "#1f3b4d" });
+    if (value)
+      drawRuby(ctx, value, w * 0.92, y + h * 0.22, { size: h * 0.13, color, align: "right" });
+  });
+}
+
 export interface SheetFace {
   skin: string;
   hair: string;

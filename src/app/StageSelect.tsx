@@ -3280,9 +3280,9 @@ const IDO_SHIRU_STOPS: readonly { img: string; key: UiKey }[] = [
 ];
 
 const SHIYOSHO_STOPS: readonly { img: string; key: UiKey }[] = [
-  { img: "memo", key: "shiyosho.stop1" },
-  { img: "wrench", key: "shiyosho.stop2" },
-  { img: "magnifier", key: "shiyosho.stop3" },
+  { img: "wrench", key: "shiyosho.stop1" },
+  { img: "magnifier", key: "shiyosho.stop2" },
+  { img: "speak", key: "shiyosho.stop3" },
 ];
 
 const HAJIMETE_STOPS: readonly { img: string; key: UiKey }[] = [
@@ -3317,9 +3317,9 @@ const CARD_STOPS: readonly { img: string; key: UiKey }[] = [
 ];
 
 const KISHA_STOPS: readonly { img: string; key: UiKey }[] = [
-  { img: "speak", key: "kisha.stop1" },
+  { img: "idcard", key: "kisha.stop1" },
   { img: "memo", key: "kisha.stop2" },
-  { img: "idcard", key: "kisha.stop3" },
+  { img: "speak", key: "kisha.stop3" },
 ];
 
 const IDO_KIKAKU_STOPS: readonly { img: string; key: UiKey }[] = [

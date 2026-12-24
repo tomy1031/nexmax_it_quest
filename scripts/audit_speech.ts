@@ -64,6 +64,7 @@ type Beat = {
   late?: Beat[];
   set?: Beat[];
   unset?: Beat[];
+  replies?: Record<string, { then: Beat[] }>;
 };
 
 for (const f of fs.readdirSync("content/stages").filter((x) => x.endsWith(".json"))) {
@@ -99,6 +100,8 @@ for (const f of fs.readdirSync("content/stages").filter((x) => x.endsWith(".json
         walk(b.set, ctx);
         walk(b.unset, ctx);
       }
+      // 自分の ことばで 答える 所の、相手の 返事（docs/design/29_ネオンモールの仕事.md §2）
+      if (b.t === "hanasu") for (const r of Object.values(b.replies ?? {})) walk(r.then, ctx);
     }
   };
   for (const s of j.sections) walk(s.beats, s.id);

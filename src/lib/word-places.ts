@@ -128,6 +128,7 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   "office-hall": "office",
   "office-floor": "office",
   "meeting-room": "office",
+  "shanai-ev": "office",
   restaurant: "shokudo",
   "sample-shop": "shokudo",
   izakaya: "izakaya",
