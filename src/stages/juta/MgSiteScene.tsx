@@ -3,6 +3,10 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { block, box, FLAT, merge } from "@/factory/kit";
 import { Prop } from "@/factory/props";
 import { AR_RUBY, drawRuby, roundRect } from "@/factory/text-canvas";
+import { SkyDome } from "@/factory/props";
+import { plankFloor, stoneFloor, wainscot } from "@/factory/room-finish";
+import { TownBackdrop } from "@/factory/town-backdrop";
+import { Surface } from "@/stages/travel-art/surfaces";
 import { t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
@@ -30,6 +34,30 @@ const ROOM = { minX: 1, maxX: 9, back: -4, front: 2 };
 const EXCEL = { x: 5, y: 1.75, w: 4.2, h: 2.1 };
 const CARD = { z: -0.9, y: 1.45 };
 const DESK: V3 = [4.4, 0, -1.6];
+
+const MG_PANEL = { h: 0.95, face: "#d8ae7e", rib: "#c99a68", cap: "#a87448", gap: 0.28 };
+/** 事務所の 木の 床と、外の 歩道（docs/design/28_画面の見た目の底上げ.md §5）。 */
+const OFFICE_FLOOR: [number, number, number, number] = [
+  ROOM.minX,
+  ROOM.back,
+  ROOM.maxX,
+  ROOM.front,
+];
+const officeFloor = plankFloor(OFFICE_FLOOR, {
+  tones: ["#d9b183", "#cfa374", "#e2bd92", "#c99a6a"],
+  lamps: [[(ROOM.minX + ROOM.maxX) / 2, -1.4]],
+});
+const PAVE: [number, number, number, number] = [-13, -4, 13, 6.5];
+const pave = stoneFloor(PAVE, {
+  a: "#a5a7c0",
+  b: "#989bb6",
+  step: 0.8,
+  grout: "#4a507044",
+  lamps: [
+    [DOOR_X, -1.6],
+    [-1.6, 1.2],
+  ],
+});
 
 const WALK: Rect[] = [
   { minX: -9.5, maxX: 8.4, minZ: -1.3, maxZ: 6.5 },
@@ -73,11 +101,49 @@ export function MgSiteScene() {
     () =>
       merge([
         // 道と 歩道
-        block(22, 0.02, 16, "#596079", { pos: [-0.5, -0.02, 1] }),
+        block(40, 0.02, 24, "#6a7196", { pos: [-0.5, -0.03, 5] }),
+        // 歩道の ふち・車道の 白い 線・横断歩道
+        block(26, 0.06, 0.24, "#a9aec6", { pos: [-0.5, -0.01, 6.6] }),
+        ...Array.from({ length: 7 }, (_, i) =>
+          block(1.8, 0.012, 0.14, "#d9dced", { pos: [-10 + i * 3.4, 0, 9.4] }),
+        ),
+        ...Array.from({ length: 5 }, (_, i) =>
+          block(0.5, 0.012, 2.6, "#d9dced", { pos: [-6 + i * 0.95, 0, 8.4] }),
+        ),
         block(11, 0.05, 2.6, "#8b90a6", { pos: [-5.4, 0, -2.7] }),
         // 建物（夜。うすい 灰色の かべ）
         block(10, 6.4, 4, "#c4c8d6", { pos: [-5.5, 0, FACADE_Z - 2] }),
         block(10.2, 0.25, 4.2, "#9aa0b4", { pos: [-5.5, 6.4, FACADE_Z - 2] }),
+        // れんがの こし・階の 間の 線・右の はしの はしら・植えこみ
+        block(4.6, 0.9, 0.1, "#a9827a", { pos: [-8.2, 0, FACADE_Z + 0.05] }),
+        block(1.9, 0.9, 0.1, "#a9827a", { pos: [-1.45, 0, FACADE_Z + 0.05] }),
+        block(10.1, 0.14, 0.16, "#e6e8f2", { pos: [-5.5, 3.02, FACADE_Z + 0.06] }),
+        block(10.1, 0.1, 0.12, "#e6e8f2", { pos: [-5.5, 4.86, FACADE_Z + 0.05] }),
+        ...[-10.35, -0.65].map((x) =>
+          block(0.36, 6.4, 0.16, "#dfe2ee", { pos: [x, 0, FACADE_Z + 0.06] }),
+        ),
+        ...[-9.2, -7.6, -1.5].flatMap((x) => [
+          block(1.3, 0.42, 0.5, "#8b6a58", { pos: [x, 0.03, FACADE_Z + 0.42] }),
+          ...Array.from({ length: 5 }, (_, k) =>
+            box(0.3, 0.34, 0.4, k % 2 ? "#5f9a72" : "#78b083", {
+              pos: [x - 0.5 + k * 0.25, 0.58 + (k % 3) * 0.05, FACADE_Z + 0.42],
+              rot: [0, k, 0],
+            }),
+          ),
+        ]),
+        // 事務所の 中: 木の こしの 板・天井の はり・本の 棚・夜の 窓の わく
+        ...wainscot("x", ROOM.back, ROOM.minX, ROOM.maxX, 1, { ...MG_PANEL, h: 0.66 }),
+        ...wainscot("z", ROOM.maxX, ROOM.back, ROOM.front, -1, MG_PANEL),
+        box(ROOM.maxX - ROOM.minX, 0.16, 0.2, "#c99a6c", {
+          pos: [(ROOM.minX + ROOM.maxX) / 2, 3.12, ROOM.back + 0.06],
+        }),
+        box(0.2, 0.16, ROOM.front - ROOM.back, "#c99a6c", {
+          pos: [ROOM.maxX - 0.06, 3.12, (ROOM.back + ROOM.front) / 2],
+        }),
+        // 床の はしの 木の ふち（道との さかい）
+        block(ROOM.maxX - ROOM.minX, 0.12, 0.16, "#b98458", {
+          pos: [(ROOM.minX + ROOM.maxX) / 2, -0.04, ROOM.front + 0.06],
+        }),
         // 入口の ひさし
         box(2.6, 0.12, 1.1, "#7d8398", { pos: [DOOR_X, 2.75, FACADE_Z + 0.5] }),
         // 事務所の 部屋: 床・おくの かべ・右の かべ・左の 低い しきり
@@ -122,7 +188,17 @@ export function MgSiteScene() {
   return (
     <>
       <Lights preset="night" />
-      <color attach="background" args={["#3a4577"]} />
+      <SkyDome top="#1d2857" bottom="#6b78bd" clouds={0.3} cloudColor="#8f9be0" />
+      <TownBackdrop
+        near={25}
+        far={74}
+        ground="#6a7196"
+        haze="#6b78bd"
+        landmark="tower"
+        landmarkAt={236}
+        seed={17}
+        night
+      />
       <pointLight
         position={[DOOR_X, 2.6, FACADE_Z + 1.2]}
         intensity={7}
@@ -134,6 +210,8 @@ export function MgSiteScene() {
       <mesh geometry={glow}>
         <meshBasicMaterial vertexColors toneMapped={false} />
       </mesh>
+      <Surface extent={OFFICE_FLOOR} y={0.044} draw={officeFloor} />
+      <Surface extent={PAVE} y={0.004} draw={pave} />
       <WalkSurface size={[20, 12]} center={[-0.5, 1.5]} />
       <Suspense fallback={null}>
         <Prop url="street/lamp" position={[-1.6, 0, 0.6]} />

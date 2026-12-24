@@ -101,7 +101,7 @@ export function TestPanel({ mode, onDone }: { mode: TestMode; onDone: () => void
 function Lead({ text, done }: { text: string; done?: boolean }) {
   return (
     <p
-      className={`px-4 py-1 text-lg leading-[2] font-extrabold text-white ${done ? "bg-[#1f7a55]" : "bg-[#8f6626]"}`}
+      className={`lead-band px-4 py-1 text-lg leading-[2] font-extrabold ${done ? "is-done" : ""}`}
       role="status"
       data-testid="test-lead"
     >
@@ -409,7 +409,7 @@ function Koumoku({ onDone }: { onDone: () => void }) {
         {/* 右: テスト項目の 表 */}
         <Side>
           <p
-            className="rounded-xl bg-[#8f6626] px-3 py-1 text-base leading-[2] font-extrabold text-white"
+            className="ask-box rounded-xl px-3 py-1 text-base leading-[2] font-extrabold"
             data-testid="test-point"
           >
             🎯 <RubyText text={k.point} />
@@ -1033,7 +1033,7 @@ function Kakunin({ stopped, onDone }: { stopped: boolean; onDone: () => void }) 
           {/* ほかの 人の 予約が 見えた: どう するか（行動の 判断） */}
           {!stopped && (page === "other" || picked !== null) && (
             <div className="flex flex-col gap-1.5" data-testid="test-choice">
-              <p className="rounded-xl bg-[#8f6626] px-3 py-1 text-lg leading-[2] font-extrabold text-white">
+              <p className="ask-box rounded-xl px-3 py-1 text-lg leading-[2] font-extrabold">
                 <RubyText text={k.choice.ask} />
               </p>
               {k.choice.options.map((o, i) => (

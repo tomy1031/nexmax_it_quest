@@ -106,7 +106,7 @@ function IncidentMain({ mode: rawMode, onDone }: { mode: string; onDone: () => v
           </span>
         </header>
         <p
-          className="bg-[#8f6626] px-4 py-1 text-lg leading-[2] font-extrabold text-white"
+          className="lead-band px-4 py-1 text-lg leading-[2] font-extrabold"
           role="status"
           data-testid="incident-lead"
         >
@@ -268,7 +268,7 @@ function CheckSteps({
       {/* 再現: どんな ときに 起きるか（読む 確認。選択式で よい） */}
       {mode === "repro" && tried && (
         <div className="flex flex-col gap-1.5" data-testid="incident-question">
-          <p className="rounded-xl bg-[#8f6626] px-3 py-1 text-lg leading-[2] font-extrabold text-white">
+          <p className="ask-box rounded-xl px-3 py-1 text-lg leading-[2] font-extrabold">
             <RubyText text={q.ask} />
           </p>
           <div className="flex flex-col gap-1.5">
@@ -482,7 +482,7 @@ export function IssueForm({
         <span>· New issue</span>
       </p>
       <p
-        className="rounded-xl bg-[#8f6626] px-3 py-1 text-base leading-[2] font-extrabold text-white"
+        className="ask-box rounded-xl px-3 py-1 text-base leading-[2] font-extrabold"
         data-testid="incident-point"
       >
         🎯 <RubyText text={spec.point} />

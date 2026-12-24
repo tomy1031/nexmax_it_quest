@@ -69,13 +69,13 @@ export default function HappyoCardScreen() {
             ← <RubyText text={t("wset.back")} />
           </button>
           <div className="pointer-events-none order-last flex w-full justify-center md:absolute md:inset-x-0 md:top-0 md:order-none md:w-auto">
-            <div className="relative flex items-center justify-center">
+            <div className="relative flex h-[76px] min-w-[300px] items-start justify-center px-12 sm:px-[72px]">
               <img
                 src={`${BASE}img/ui/ribbon-rainbow.webp`}
                 alt=""
-                className="h-[76px] w-auto max-w-[420px] drop-shadow-[0_4px_8px_rgba(74,52,38,0.16)]"
+                className="absolute inset-0 h-full w-full drop-shadow-[0_4px_8px_rgba(74,52,38,0.16)]"
               />
-              <h1 className="text-ink absolute top-[13px] text-[20px] leading-tight font-black whitespace-nowrap">
+              <h1 className="text-ink relative mt-[13px] text-[17px] leading-tight font-black whitespace-nowrap sm:text-[20px]">
                 🎤 <RubyText text={t("happyo.title")} />
               </h1>
             </div>

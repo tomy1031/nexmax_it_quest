@@ -194,7 +194,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
 
       {/* 今 する こと */}
       <p
-        className={`px-4 py-2 text-xl leading-[2.1] font-extrabold text-white ${merged ? "bg-[#1f7a55]" : "bg-[#8f6626]"}`}
+        className={`lead-band px-4 py-2 text-xl leading-[2.1] font-extrabold ${merged ? "is-done" : ""}`}
         role="status"
         data-testid="pr-lead"
       >
@@ -236,7 +236,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
 
             {/* 読む 確認（答えの 行を 押す） */}
             {question && (
-              <div className="rounded-2xl bg-[#8f6626] px-3 py-2 text-white">
+              <div className="ask-box rounded-2xl px-3 py-2">
                 <p className="text-sm font-extrabold">
                   <RubyText text={t("research.q")} /> {step + 1} / {pull.questions.length}
                 </p>

@@ -186,21 +186,24 @@ export function ApartmentFront() {
   }, []);
   useEffect(() => () => ground.dispose(), [ground]);
   return (
-    <Suspense fallback={null}>
+    <>
       <mesh geometry={ground} material={FLAT} raycast={() => null} />
+      {/* 建物は、そろってから 幕を 開ける（戸と 郵便受けだけが ういて 見えない ように）。へいと 家は 後から */}
       <JpProp
         url="apartment/apartment-3f"
         position={[ENTRANCE_X, 0, FRONT_Z - (APT_D * APT_S) / 2]}
         scale={APT_S}
       />
-      <JpMany url="apartment/block-wall" at={WALLS} />
-      <JpProp
-        url="apartment/block-gate"
-        position={[GATE_X, 0, WALL_Z]}
-        scale={[GATE_SX, GATE_SY, 1]}
-      />
-      <JpMany url="apartment/house" at={HOUSES} />
-    </Suspense>
+      <Suspense fallback={null}>
+        <JpMany url="apartment/block-wall" at={WALLS} />
+        <JpProp
+          url="apartment/block-gate"
+          position={[GATE_X, 0, WALL_Z]}
+          scale={[GATE_SX, GATE_SY, 1]}
+        />
+        <JpMany url="apartment/house" at={HOUSES} />
+      </Suspense>
+    </>
   );
 }
 

@@ -7,7 +7,8 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { drawHinanBasho, drawHinanjo, drawTsunamiBldg, SIGN_GREEN } from "@/factory/bosai-signs";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { JpProp } from "@/factory/jp-props";
-import { Many, Prop, seasonTree, type Place } from "@/factory/props";
+import { Many, Prop, seasonTree, type Place, SkyDome } from "@/factory/props";
+import { TownBackdrop } from "@/factory/town-backdrop";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { useSceneSeason } from "@/lib/season";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
@@ -196,7 +197,8 @@ export function BosaiScene() {
       <hemisphereLight args={["#d6f2ff", "#d4efd6", 2.2]} />
       <directionalLight position={[6, 12, 8]} intensity={2.2} color="#fff6e6" />
       <ambientLight intensity={0.55} color="#fff9ff" />
-      <color attach="background" args={["#bfe6ff"]} />
+      <SkyDome />
+      <TownBackdrop center={[1, 0]} near={27} far={72} ground="#dcdcc9" seed={4} />
       <mesh geometry={ground} material={FLAT} raycast={() => null} />
       <ParkStreet />
       <mesh geometry={building} material={FLAT} raycast={() => null} />

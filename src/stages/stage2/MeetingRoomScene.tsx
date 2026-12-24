@@ -14,10 +14,11 @@ import {
   type ScreenSpec,
 } from "@/factory/office-parts";
 import { JpMany, JpProp } from "@/factory/jp-props";
-import { Many, Prop, type Place } from "@/factory/props";
+import { Many, Prop, SkyDome, type Place } from "@/factory/props";
 import { ContactShadow, SunbeamPatch, WallAoStrip } from "@/factory/wood-texture";
 import { LAPTOP_SCREEN } from "@/factory/small-parts";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
+import { TownBackdrop } from "@/factory/town-backdrop";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
@@ -385,11 +386,22 @@ export function MeetingRoomScene() {
       {/* 天井の プロジェクター（白板の 方を 向く） */}
       {!miseru && <Projector position={[-0.4, 2.62, -0.4]} ceiling={2.95} />}
 
-      {/* 窓の 外（春の 空） */}
-      <mesh position={[-4.22, 1.65, 0]} rotation={[0, Math.PI / 2, 0]}>
-        <planeGeometry args={[7, 1.6]} />
-        <meshBasicMaterial color="#bfe3fb" />
-      </mesh>
+      {/* 窓の 外（空と、上から 見る 大阪の 町。窓の ある 左がわだけ 建てる） */}
+      <SkyDome />
+      <TownBackdrop
+        kind="city"
+        y={-17}
+        near={24}
+        far={96}
+        open={[
+          [0, 100],
+          [260, 360],
+        ]}
+        haze="#dff2fb"
+        mist={0.3}
+        ground="#cfd8c0"
+        seed={53}
+      />
       {/* 戸 */}
       <mesh position={[-3.05, 1.1, 3.62]}>
         <boxGeometry args={[1.0, 2.2, 0.06]} />

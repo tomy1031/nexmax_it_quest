@@ -300,14 +300,15 @@ export function JinjaScene() {
       <WalkSurface size={[20, 26]} center={[0, 1.5]} />
 
       {/* 鳥居（門松つき）・こま犬・灯ろう・お参りの 建物 */}
+      {/* 鳥居と お参りの 建物は、そろってから 幕を 開ける（しめ縄だけが ういて 見えない ように） */}
+      <JpProp url="shrine/torii" position={[0, 0, 7.9]} scale={1.12} />
+      <JpProp url="shrine/hall" position={[0, 0, HALL_Z]} scale={[1.15, 1.05, 1.05]} />
       <Suspense fallback={null}>
-        <JpProp url="shrine/torii" position={[0, 0, 7.9]} scale={1.12} />
         <JpProp url="shrine/komainu" position={[0, 0, 4.4]} scale={[1.7, 1, 1]} />
         {[-3.1, 3.1].map((x) => (
           <JpProp key={x} url="shrine/lantern" position={[x, 0, -8.6]} />
         ))}
         <JpProp url="shrine/lantern" position={[-3.1, 0, 2.2]} />
-        <JpProp url="shrine/hall" position={[0, 0, HALL_Z]} scale={[1.15, 1.05, 1.05]} />
         <JpProp url="shrine/chozubachi" position={[-3.4, 0, 9.6]} scale={1.1} />
         {(
           [

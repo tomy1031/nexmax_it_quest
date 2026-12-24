@@ -400,7 +400,7 @@ export function BugDeskPanel({
 
             {/* この 画面の 報告で 大事な こと */}
             <p
-              className="rounded-xl bg-[#8f6626] px-3 py-1.5 text-sm leading-relaxed font-extrabold text-white sm:text-base"
+              className="ask-box rounded-xl px-3 py-1.5 text-sm leading-relaxed font-extrabold sm:text-base"
               data-testid="bug-report-point"
             >
               🎯 <RubyText text={task.report.point} />

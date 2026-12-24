@@ -5,6 +5,7 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { FLAT, glowMaterial } from "@/factory/kit";
 import { Prop } from "@/factory/props";
 import { drawRuby, measureRuby } from "@/factory/text-canvas";
+import { ShopOutside } from "@/factory/town-backdrop";
 import { getWrittenName } from "@/lib/paper-form";
 import { speakJa } from "@/lib/speak";
 import { DEFAULT_AVATAR, useGame, type AvatarConfig } from "@/lib/store";
@@ -296,6 +297,7 @@ export function ClinicScene() {
       <pointLight position={[3, 2.8, 1.5]} intensity={4} distance={11} color="#ffffff" />
       <pointLight position={[-0.6, 2.6, -3]} intensity={3} distance={7} color="#ffffff" />
       <color attach="background" args={["#b8e8ff"]} />
+      <ShopOutside seed={47} />
       <mesh geometry={room} material={FLAT} />
       <LifeFinish kind="clinic" />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />
