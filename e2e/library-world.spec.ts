@@ -4,7 +4,7 @@ import { mkdirSync } from "node:fs";
 /**
  * 3D の ネクストメイク ライブラリ（docs/design/11_ネクストメイクライブラリ.md §9「ゲームの中のゲーム」）。
  * 図書館を 歩く → ゲーム機を 押す → 前まで 歩いて カメラが 寄り、ゲーム機の わくの 中で ゲームが 動く → やめる。
- * 本を 押すと 引き出して まんがへ。ログインして いない ときは ゲームの 代わりに「ログインすると 遊べます」。
+ * 本を 押すと 引き出して まんがへ。ログインして いない ときは、図書館ごと 開かない。
  */
 const SHOTS = "e2e-screens";
 mkdirSync(SHOTS, { recursive: true });
@@ -135,35 +135,21 @@ test("図書館を 歩き、ゲーム機の 中で ゲームを 遊んで やめ
   expect(errors).toEqual([]);
 });
 
-test("ログインして いない ときは ゲーム機に ゲームを 出さない・ゲームの ファイルを 直に 開くと ライブラリへ", async ({
+test("ログインして いない ときは 図書館も ゲームも 開かず、タイトルへ もどる（ファイルを 直に 開いても）", async ({
   page,
 }) => {
-  test.setTimeout(4 * 60 * 1000);
   await seed(page, "out");
-  await page.goto("/library/game/kuuki-yomi");
-  await ready(page);
-  await expect(page.getByTestId("game-cabinet")).toHaveAttribute("data-phase", "open");
-  await expect(page.getByTestId("library-login-gate")).toBeVisible();
-  await expect(page.getByTestId("kuuki-frame")).toHaveCount(0);
-  await page.screenshot({ path: `${SHOTS}/library-world-8-login.png` });
-  await page.getByTestId("library-gate-back").click();
-  await expect(page).toHaveURL(/\/library$/);
-
-  // 2D（かるい 画面）でも 同じ
-  await page.evaluate(() => {
-    const raw = JSON.parse(localStorage.getItem("nexmax-it-quest:settings")!);
-    raw.state.quality = "low";
-    localStorage.setItem("nexmax-it-quest:settings", JSON.stringify(raw));
-  });
-  await page.goto("/library/game/waterfall-quest");
-  await expect(page.getByTestId("library-login-gate")).toBeVisible();
-  await expect(page.locator('[data-quest="slot"]')).toHaveCount(0);
-  await page.getByTestId("library-gate-title").click();
-  await expect(page).toHaveURL("/");
-
-  // ゲームの ファイルを 直に 開くと、アプリの ライブラリへ もどされる
-  await page.goto("/tools/kuuki-yomi/index.html");
-  await expect(page).toHaveURL(/\/library$/, { timeout: 10_000 });
+  for (const path of [
+    "/library",
+    "/library/game/waterfall-quest",
+    // ゲームの ファイルは、自分で /library へ もどし、そこから タイトルへ
+    "/tools/kuuki-yomi/index.html",
+  ]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/, { timeout: 30_000 });
+    await expect(page.getByTestId("title-login")).toBeVisible();
+    await expect(page.getByTestId("library-world")).toHaveCount(0);
+  }
 });
 
 test("せまい 画面では わくを 細く して ゲームを 大きく 出す", async ({ page }) => {

@@ -88,7 +88,7 @@ test("a temporary connection problem does not lose the learning link", async ({
   await expect(page).toHaveURL("/words/w1/test");
 });
 
-test("library games retain their gated link without gating their public library shelves", async ({
+test("the whole library asks for login and returns to the requested book or game", async ({
   page,
 }) => {
   await prepareProfile(page);
@@ -101,13 +101,26 @@ test("library games retain their gated link without gating their public library 
       }),
     ),
   );
-  await page.goto("/library/shelf");
-  await expect(page.locator("main")).toBeVisible();
-  await expect(page).toHaveURL("/library/shelf");
+  // 本だな・まんが・読みものも、ログインの 前は タイトルに もどる（tomy さん 2026-12-24）
+  for (const path of [
+    "/library",
+    "/library/shelf",
+    "/library/article/asakai_lecture",
+    "/library/manga/hajimari_manga",
+  ]) {
+    await page.goto(path);
+    await expect(page).toHaveURL("/");
+    await expect(page.getByTestId("title-login")).toBeVisible();
+  }
+  // ログインすると、開こうと した まんがに もどる
+  await page.getByTestId("title-login").click();
+  await expect(page).toHaveURL("/library/manga/hajimari_manga");
+  await expect(page.getByTestId("title-login")).toHaveCount(0);
+  // ゲームも 同じ（ログインを 切って、もう一度）
+  await page.evaluate(() => localStorage.removeItem("sb-localhost-auth-token"));
   await page.goto("/library/game/kuuki-yomi");
-  await expect(page.getByTestId("library-login-gate")).toBeVisible();
+  await expect(page).toHaveURL("/");
   await expect(page.getByTestId("kuuki-frame")).toHaveCount(0);
-  await page.getByTestId("library-gate-title").click();
   await page.getByTestId("title-login").click();
   await expect(page).toHaveURL("/library/game/kuuki-yomi");
   await expect(page.getByTestId("kuuki-frame")).toBeVisible();

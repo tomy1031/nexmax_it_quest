@@ -157,15 +157,35 @@ export function App() {
           <Route path="/certificate/:id">
             {(params) => <CertificatePage stageId={params.id} />}
           </Route>
-          {/* ネクストメイクライブラリ（docs/design/11_ネクストメイクライブラリ.md。入口・まんが・読みもの・ゲーム） */}
+          {/* ネクストメイクライブラリ（docs/design/11_ネクストメイクライブラリ.md。入口・まんが・読みもの・ゲーム）。全部 ログインした 人だけ（tomy さん 2026-12-24） */}
           {/* /library と /library/game/:id は 3D の 図書館（同じ 部品の まま ゲーム機に 寄る・はなれる。§9） */}
           <Route path={/^\/library(?:\/game\/(?<game>[^/]+))?\/?$/}>
-            {(params: { game?: string }) => <LibraryHome game={params.game ?? null} />}
+            {(params: { game?: string }) => (
+              <NeedExperience>
+                <LibraryHome game={params.game ?? null} />
+              </NeedExperience>
+            )}
           </Route>
           {/* 2D の 本だな（3D の 中の 案内の 板から。「かるい」画面では /library が これ） */}
-          <Route path="/library/shelf" component={LibraryScreen} />
-          <Route path="/library/manga/:id">{(params) => <MangaReader id={params.id} />}</Route>
-          <Route path="/library/article/:id">{(params) => <ArticleView id={params.id} />}</Route>
+          <Route path="/library/shelf">
+            <NeedExperience>
+              <LibraryScreen />
+            </NeedExperience>
+          </Route>
+          <Route path="/library/manga/:id">
+            {(params) => (
+              <NeedExperience>
+                <MangaReader id={params.id} />
+              </NeedExperience>
+            )}
+          </Route>
+          <Route path="/library/article/:id">
+            {(params) => (
+              <NeedExperience>
+                <ArticleView id={params.id} />
+              </NeedExperience>
+            )}
+          </Route>
           {/* 単語 セット（設定が まだの 先生も 印刷できる ように、設定の 前でも 開ける） */}
           <Route path="/words">
             <Redirect to="/words/w1" />
