@@ -1,6 +1,7 @@
 import * as T from "three";
 import { Craft, earth, frame, rad, random, type Point, type Site } from "./craft";
-import { districtCount, river, sites, type Shadow } from "./quays";
+import { districtCount, isClear, river, sites, type Shadow } from "./quays";
+import { kofunForest, kofunTrees } from "./poles";
 import { LIBRARY_SITE } from "./planet-layout";
 import type { Season } from "@/lib/season";
 
@@ -225,9 +226,28 @@ export function orchard(c: Craft, season: Season, shadows: Shadow[]) {
     const y = 54 + 7 * Math.sin(x * rad * 4.6);
     trees.push([x, y, 0.17 + rng() * 0.119, x % 5 < 2 ? 0 : 1]);
   }
-  for (const [x, y, size, species] of trees) {
+  // clearings に 関係なく 植える 木（名所の 形に そって 置いた 物）
+  const forest: Tree[] = [];
+  // 北の 森（古墳の まわり）。低い 緯度ほど 本数を ふやして、すき間を 同じに する
+  for (const [y, n] of [
+    [51, 9],
+    [57, 22],
+    [63, 17],
+  ] as Site[])
+    for (let i = 0; i < n; i += c.low ? 2 : 1)
+      trees.push([
+        (i / n) * 360 - 180 + rng() * 9,
+        y + rng() * 4 - 2,
+        0.19 + rng() * 0.13,
+        [0, 1, 2, 1][Math.floor(rng() * 4)]!,
+      ]);
+  for (const [k, [x, y, s]] of kofunForest(c.low).entries()) forest.push([x, y, s, k % 4 ? 1 : 0]);
+  // 海ぞいの 並木
+  for (let x = -174; x < 180; x += c.low ? 18 : 11)
+    trees.push([x + rng() * 4, -41.6 + rng() * 1.6, 0.17 + rng() * 0.07, x % 3 ? 1 : 0]);
+  for (const [i, [x, y, size, species]] of [...trees, ...forest].entries()) {
     const site: Site = [x, y];
-    if (Math.abs(y - river(x)) < 6.6) continue;
+    if (Math.abs(y - river(x)) < 6.6 || (i < trees.length && !isClear(site))) continue;
     // 図書館の 前と 横は あける
     if (Math.hypot(x - LIBRARY_SITE.lon, y - LIBRARY_SITE.lat) < 8) continue;
     const cherry = species === 0,
@@ -304,9 +324,33 @@ export function orchard(c: Craft, season: Season, shadows: Shadow[]) {
     }
     shadows.push([site, (size * 14) / Math.cos(y * rad), size * 11, size * 4]);
   }
+  // 古墳の 上の 森
+  for (const [p, size] of kofunTrees()) {
+    const up = new T.Vector3(...p).normalize();
+    const m = new T.Matrix4()
+      .makeRotationFromQuaternion(
+        new T.Quaternion().setFromUnitVectors(
+          new T.Vector3(0, 1, 0),
+          up.add(new T.Vector3(0, 0, 0.55)).normalize(),
+        ),
+      )
+      .setPosition(...p);
+    for (let j = 0; j < (c.low ? 2 : 3); j++)
+      spray(
+        m,
+        [0, size * 0.42, 0],
+        size,
+        size,
+        6 + ((j + pts.length) % 6),
+        0.82 + j * 0.1,
+        j * 1.05,
+      );
+  }
   // Low clipped hedging on either side of the entry steps. Plant a clump as
   // overlapping sprays, so the brush line breaks up the angular terrace edge.
   for (const [k, [x, y]] of sites.entries()) {
+    // 海の 近くは 線路に かかるので 植えない
+    if (y < -38) continue;
     const sides = [-1, 1];
     for (const side of sides) {
       const m = frame(

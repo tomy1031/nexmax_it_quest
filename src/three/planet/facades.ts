@@ -85,7 +85,7 @@ export function terrace(c: Craft, w = 1.035, d = 0.78) {
   if (!c.low)
     for (let i = -3; i <= 3; i++) c.pane(i * w * 0.108, -0.016, b + 0.002, 0.007, 0.038, "#af856e");
 }
-function steps(c: Craft, z = 0.3, w = 0.48) {
+export function steps(c: Craft, z = 0.3, w = 0.48) {
   for (let i = 0; i < 3; i++)
     c.box(
       0,
@@ -97,7 +97,7 @@ function steps(c: Craft, z = 0.3, w = 0.48) {
       i === 0 ? "#d5ad8f" : ivory,
     );
 }
-function glass(
+export function glass(
   c: Craft,
   y: number,
   w: number,
@@ -132,7 +132,7 @@ function glass(
     }
   }
 }
-function entrance(c: Craft, z: number, h = 0.28, roof = pine) {
+export function entrance(c: Craft, z: number, h = 0.28, roof = pine) {
   c.box(0, h / 2, z, 0.4, h, 0.04, "#583f3a");
   for (const side of [-1, 1]) {
     c.pane(0.082 * side, h * 0.52, z + 0.021, 0.139, h * 0.85, lamp);
@@ -144,7 +144,7 @@ function entrance(c: Craft, z: number, h = 0.28, roof = pine) {
   c.box(0, h - 0.001, z + 0.131, 0.49, 0.021, 0.009, gold);
   steps(c, z + 0.067);
 }
-function roofDeck(c: Craft, h: number, w: number, d: number, color: string) {
+export function roofDeck(c: Craft, h: number, w: number, d: number, color: string) {
   c.box(0, h, 0, w + 0.072, 0.046, d + 0.06, color, 0.86, 0.025);
   c.box(0, h + 0.028, 0, w + 0.065, 0.015, d + 0.06, plaster, 0.83, 0.024);
   c.box(0, h + 0.041, 0, w - 0.045, 0.015, d - 0.051, "#74849b");
@@ -213,7 +213,7 @@ export function office(c: Craft, n: number, trim = "#4c7291", style = 0) {
   else roofDeck(c, H, w, d, trim);
 }
 // Splayed corners, heavy dark soffit, folded ridge and an optional gilded finial.
-function eaves(
+export function eaves(
   c: Craft,
   y: number,
   w: number,
@@ -359,7 +359,7 @@ export function pagoda(c: Craft, levels = 4) {
   for (let j = 0; j < 4; j++)
     c.drum(0, levels * 0.193 + 0.133 + j * 0.038, 0, 0.06 - j * 0.009, 0.011, gold, 8);
 }
-function torii(c: Craft) {
+export function torii(c: Craft) {
   for (const k of [-1, 1]) {
     c.drum(k * 0.285, 0, 0.346, 0.048, 0.526, "#f03918", 8, 0.034);
     c.drum(k * 0.285, 0, 0.346, 0.065, 0.08, dark, 8);
@@ -383,7 +383,7 @@ export function wheel(c: Craft) {
   ];
   for (let i = 0; i < n; i++) {
     c.beam(p(i, 0.51, 0), p(i + 1, 0.51, 0), 0.027, "#fc583f");
-    c.beam(p(i, 0.41, 0), p(i + 1, 0.41, 0), 0.015, ivory);
+    if (!c.low) c.beam(p(i, 0.41, 0), p(i + 1, 0.41, 0), 0.015, ivory);
     c.beam(p(i, 0.045, 0), p(i, 0.51, 0), 0.012, ivory);
     const [x, y, z] = p(i, 0.52, 0.041);
     c.box(x, y - 0.04, z, 0.103, 0.126, 0.114, i % 2 ? "#f94a36" : "#ff9432", 0.83, 0.016);

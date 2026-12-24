@@ -8,6 +8,8 @@ import { FirstFrame } from "@/three/FirstFrame";
 import { LoadingScreen } from "@/ui/LoadingMeter";
 import { Merged } from "@/three/planet/merge";
 import { RiverTown, labelPoint, libraryLabelPoint } from "@/three/planet/RiverTown";
+import { Craft } from "@/three/planet/craft";
+import { airplane } from "@/three/planet/landmarks";
 import { LoopTrain } from "@/three/planet/rail";
 import {
   AREA_GLOBE_COORDS,
@@ -376,6 +378,7 @@ function OsakaPlanetRig<Id extends string | number>({
       {/* 回転する大阪の星本体 */}
       <group ref={globeRef}>
         <RiverTown
+          still={reduced || low}
           night={night}
           low={low}
           season={season}
@@ -401,6 +404,7 @@ function OsakaPlanetRig<Id extends string | number>({
       {/* まわりをゆっくり回るふわふわ雲＆桜の花びら */}
       {night && !low && !reduced && <OrbitingClouds night={night} />}
       {!low && !reduced && <OrbitingPetals />}
+      {!low && !reduced && <FlyingPlane night={night} />}
     </group>
   );
 }
@@ -471,6 +475,35 @@ function OrbitingClouds({ night }: { night: boolean }) {
           </group>
         ))}
       </Merged>
+    </group>
+  );
+}
+
+/** 日本へ 来る 飛行機。町の 上を ゆっくり 回る（描画は 1回）。 */
+function FlyingPlane({ night }: { night: boolean }) {
+  const orbit = useRef<THREE.Group>(null);
+  const shape = useMemo(() => {
+    const c = new Craft(night, false);
+    airplane(c);
+    return c.build();
+  }, [night]);
+  useEffect(() => () => shape.dispose(), [shape]);
+  useFrame(({ clock }) => {
+    if (orbit.current) orbit.current.rotation.y = 0.5 + clock.elapsedTime * 0.11;
+  });
+  return (
+    <group rotation={[0.36, 0, -0.34]} position={[0, 0.2, 0]}>
+      <group ref={orbit}>
+        <mesh
+          geometry={shape}
+          position={[0, 0, 2.42]}
+          rotation={[0.24, 0, 0.05]}
+          scale={0.34}
+          raycast={() => null}
+        >
+          <meshBasicMaterial vertexColors side={THREE.DoubleSide} toneMapped={false} />
+        </mesh>
+      </group>
     </group>
   );
 }

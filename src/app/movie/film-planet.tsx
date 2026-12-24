@@ -2,6 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { PLANET_RADIUS } from "@/three/planet/planet-layout";
+import { signAtlas } from "@/three/planet/signs";
 import { scenery } from "@/three/planet/RiverTown";
 
 /**
@@ -132,12 +133,13 @@ export function FilmPlanet({
   const parts = useMemo(() => {
     const s = scenery(night, false, "spring");
     const colored = filmMaterial(u, night, { vertexColors: true });
-    const list = [s.town, ...s.buildings.map((b) => b.shape)].map((g) => ({
+    const list = [s.town, s.water, ...s.buildings.map((b) => b.shape)].map((g) => ({
       geo: unroll(g),
       mat: colored,
     }));
     const ground = unroll(new THREE.SphereGeometry(PLANET_RADIUS, 100, 64));
     list.push({ geo: ground, mat: filmMaterial(u, night, { map: s.surface }) });
+    list.push({ geo: unroll(s.signs), mat: filmMaterial(u, night, { map: signAtlas() }) });
     list.push({
       geo: unroll(s.foliage.geometry),
       mat: filmMaterial(u, night, {
