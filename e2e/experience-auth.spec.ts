@@ -24,18 +24,26 @@ async function prepare(page: Page) {
 
 test("ログイン前の直リンクは体験を開かず、案内や単語一覧は見られる", async ({ page }) => {
   await prepare(page);
-  for (const path of ["/dive", "/stages", "/stage/stage1?fast=1", "/words/w1/test"]) {
+  for (const path of [
+    "/dive",
+    "/stages",
+    "/stage/stage1?fast=1",
+    "/words/w1/test",
+    // ライブラリは、本も ゲームも ログインした 人だけ（tomy さん 2026-12-24）
+    "/library",
+    "/library/shelf",
+    "/library/article/asakai_lecture",
+    "/library/game/waterfall-quest",
+    "/library/game/kuuki-yomi",
+  ]) {
     await page.goto(path);
     await expect(page).toHaveURL("/");
     await expect(page.getByTestId("title-login")).toBeEnabled();
     await expect(page.getByTestId("world")).toHaveCount(0);
+    await expect(page.getByTestId("library-world")).toHaveCount(0);
+    await expect(page.locator('[data-quest="slot"]')).toHaveCount(0);
+    await expect(page.getByTestId("kuuki-frame")).toHaveCount(0);
   }
-  await page.goto("/library/game/waterfall-quest");
-  await expect(page.getByTestId("library-login-gate")).toBeVisible();
-  await expect(page.locator('[data-quest="slot"]')).toHaveCount(0);
-  await page.goto("/library/game/kuuki-yomi");
-  await expect(page.getByTestId("library-login-gate")).toBeVisible();
-  await expect(page.getByTestId("kuuki-frame")).toHaveCount(0);
   await page.goto("/words/w1");
   await expect(page).toHaveURL("/words/w1");
   await page.goto("/story");

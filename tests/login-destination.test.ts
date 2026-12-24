@@ -28,6 +28,13 @@ describe("learning-links after authentication", () => {
       path: "/library/game/kuuki-yomi?from=%2Fstages",
       kind: "student",
     });
+    for (const path of [
+      "/library",
+      "/library/shelf",
+      "/library/manga/hajimari_manga",
+      "/library/article/asakai_lecture",
+    ])
+      expect(safeLoginDestination(path)).toEqual({ path, kind: "student" });
     expect(safeLoginDestination("/admin/jiko")).toEqual({ path: "/admin/jiko", kind: "teacher" });
   });
 
@@ -40,7 +47,8 @@ describe("learning-links after authentication", () => {
       "/stage/stage1\n",
       "/words/unlisted/test",
       "/library/game/unlisted",
-      "/library/shelf",
+      "/library/manga/unlisted",
+      "/library/article/unlisted",
       "/admin/unknown",
       "/settings",
     ])

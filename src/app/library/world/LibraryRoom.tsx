@@ -218,10 +218,10 @@ function WoodSign({ x, text, accent }: { x: number; text: string; accent: string
   );
 }
 
-/** ゲームコーナーの ネオンの 看板（＋ ログインした 人だけ の 決まり）と パステル虹の のれん。 */
+/** ゲームコーナーの ネオンの 看板と パステル虹の のれん。 */
 function NeonSign() {
   const text = t("library.world.sign.games");
-  const sub = t("library.world.loginOnly");
+  const sub = t("library.world.gameSub");
   const tex = useDrawnTexture(
     900,
     270,
