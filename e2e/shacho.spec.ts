@@ -117,7 +117,6 @@ async function untilShacho(page: Page, said: string[]) {
 test("社長の 話: 50％を こえて 絵と 行動へ。コップに 水が 入り、先生の 画面に 答えが 出る", async ({
   page,
 }) => {
-  test.setTimeout(6 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await setup(page);
