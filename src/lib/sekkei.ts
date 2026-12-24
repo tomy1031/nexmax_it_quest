@@ -10,10 +10,55 @@
 import { create } from "zustand";
 import sekkeiJson from "@content/sekkei.json";
 import type { SekkeiData, SekkeiLine, SekkeiQuestion } from "@/content/schema";
+import { t } from "@/lib/t";
+import { kangaeById, memoRow, type KataId } from "@/lib/yoyaku";
+import { hitotsuSaved, kataSaved } from "@/lib/yoyaku-store";
 
 export const SEKKEI = sekkeiJson as unknown as SekkeiData;
 export const SEKKEI_ITEMS = SEKKEI.shiryo.items;
-export const SEKKEI_LINES: readonly SekkeiLine[] = SEKKEI.pull.lines;
+
+// ── 学生が 決めた「希望の 欄」で 変わる 所（コードの 1行と、表の メモの 行） ──
+
+/** コードの 行。メモの 行だけ、決めた 形の 物に する（判定・ヒント・出す コードは 全部 これ）。 */
+export function sekkeiLines(kata: KataId = kataSaved()): readonly SekkeiLine[] {
+  const own = kangaeById(kata).pullLine;
+  if (!own) return SEKKEI.pull.lines;
+  return SEKKEI.pull.lines.map((l) => (l.no === own.no ? (own as unknown as SekkeiLine) : l));
+}
+
+/** 表の 1行。need は「必須／任意」の 代わりに 出す 字（「作らない」の ときだけ）。 */
+export type SekkeiShownItem = SekkeiData["shiryo"]["items"][number] & { need?: string };
+
+/** 設計書の 表。メモの 行は 決めた 形（7月 13日に 書いた 表と 同じ）。 */
+export function sekkeiItems(
+  kata: KataId = kataSaved(),
+  hitotsu: string = hitotsuSaved(),
+): SekkeiShownItem[] {
+  const row = memoRow(kata, hitotsu);
+  return SEKKEI_ITEMS.map((it) =>
+    it.id === "memo"
+      ? {
+          id: it.id,
+          label: row.item,
+          hissu: false,
+          limit: row.limit,
+          ex: row.ex,
+          ...(kata === "ato" ? { need: row.need } : {}),
+        }
+      : it,
+  );
+}
+
+/** 直す 種類。「作らない」の 欄が ある ときは「出さない」も 1つの 種類。 */
+export function pullKinds(
+  lines: readonly SekkeiLine[] = sekkeiLines(),
+): SekkeiData["pull"]["kinds"] {
+  if (!lines.some((l) => l.want?.show !== undefined)) return SEKKEI.pull.kinds;
+  return [
+    ...SEKKEI.pull.kinds,
+    { id: "show", keys: ["show"], label: t("sekkei.kindShow"), fix: t("sekkei.kindShowFix") },
+  ];
+}
 
 export type SekkeiMode = "yomu" | "awanai" | "shitsumon" | "naosu";
 export const SEKKEI_MODES: readonly SekkeiMode[] = ["yomu", "awanai", "shitsumon", "naosu"];
@@ -46,7 +91,7 @@ export function judgeAwanai(pick: AwanaiPick): boolean {
 /** 行ごとの 値（行の 番号 → キー → 値）。 */
 export type CodeValues = Record<number, Record<string, string>>;
 
-export function initialCode(lines: readonly SekkeiLine[] = SEKKEI_LINES): CodeValues {
+export function initialCode(lines: readonly SekkeiLine[] = sekkeiLines()): CodeValues {
   const v: CodeValues = {};
   for (const l of lines) if (l.start) v[l.no] = { ...l.start };
   return v;
@@ -67,8 +112,8 @@ export interface CodeJudge {
 
 export function judgeCode(
   values: CodeValues,
-  lines: readonly SekkeiLine[] = SEKKEI_LINES,
-  kinds: SekkeiData["pull"]["kinds"] = SEKKEI.pull.kinds,
+  lines: readonly SekkeiLine[] = sekkeiLines(),
+  kinds: SekkeiData["pull"]["kinds"] = pullKinds(lines),
 ): CodeJudge {
   const wrongKeys = new Set<string>();
   for (const l of lines) {
@@ -107,7 +152,7 @@ export function splitLine(code: string): ({ text: string } | { key: string })[] 
 }
 
 /** 答えの 記録に 残す 値の 文（先生が 読む。「name.maxLength=20 …」）。 */
-export function codeSummary(values: CodeValues, lines: readonly SekkeiLine[] = SEKKEI_LINES) {
+export function codeSummary(values: CodeValues, lines: readonly SekkeiLine[] = sekkeiLines()) {
   return lines
     .filter((l) => l.field && l.start)
     .map(

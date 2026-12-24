@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { TicketBoard } from "@/content/schema";
 import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
@@ -13,13 +14,17 @@ import {
   type IssueDraft,
 } from "@/lib/tickets";
 import { useIssueNotices } from "@/lib/issue-notices";
+import { TALK_STUCK_AFTER } from "@/lib/talk-feedback";
 import { usePlay } from "@/stages/play-store";
 import { GlossChips } from "@/ui/GlossChips";
-import { RubyText } from "@/ui/RubyText";
+import { RubyParts, RubyText } from "@/ui/RubyText";
+import { useRubySegments } from "@/ui/use-ruby-segments";
+import { HintLadder } from "@/ui/hud/HintLadder";
 import { Avatar } from "@/ui/hud/NMChat";
 
-type Phase = "open" | "comment" | "estimate" | "close" | "done";
-type Comment = { who: string; text: string };
+type Phase = "open" | "edit" | "comment" | "estimate" | "close" | "done";
+type Comment = TicketBoard["reply"];
+type Edit = NonNullable<Comment["edit"]>;
 type View = {
   no: number;
   title: string;
@@ -68,6 +73,12 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
   const [miss, setMiss] = useState(false);
   /** 反対の 意味の ことばが 入って いた（rejectMiss を 出す）。 */
   const [rejected, setRejected] = useState(false);
+  /** コメントが 通らなかった 回数（3回で 見本を 出す）。 */
+  const [fails, setFails] = useState(0);
+  /** edit の 段: 直す 欄の 中身（null = まだ 行を 押して いない）・判定・ちがう 行を 押した。 */
+  const [editValue, setEditValue] = useState<string | null>(null);
+  const [editResult, setEditResult] = useState<"ok" | "fix" | null>(null);
+  const [editMiss, setEditMiss] = useState(false);
   const [hours, setHours] = useState<number | null>(null);
   const [estMiss, setEstMiss] = useState<"long" | "reason" | null>(null);
   // 新しい コメント（ヘンディさんの 返事）が 画面の 下に かくれない ように、見える 所まで 動かす
@@ -115,7 +126,35 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
   const open = (no: number) => {
     playSfx("click");
     setOpenNo(no);
-    if (no === goal && phase === "open") setPhase("comment");
+    if (no === goal && phase === "open") setPhase(after("open"));
+  };
+  /** 直す 行を 押した（edit の ある 行が 正解）。 */
+  const pickRow = (c: Comment) => {
+    if (!board.edit || editValue !== null) return;
+    logAnswer({
+      kind: "choice",
+      itemId: `ticket:${board.id}:edit-line`,
+      label: board.edit.ask,
+      answer: fill(c.text, vars),
+      result: c.edit ? "ok" : "ng",
+    });
+    playSfx("click");
+    setEditMiss(!c.edit);
+    if (c.edit) setEditValue(c.edit.number);
+  };
+  const sendEdit = (edit: Edit) => {
+    const value = (editValue ?? "").normalize("NFKC").trim();
+    const ok = value === edit.want;
+    logAnswer({
+      kind: "write",
+      itemId: `ticket:${board.id}:edit`,
+      label: board.edit?.ask ?? "",
+      answer: value,
+      result: ok ? "ok" : "ng",
+    });
+    playSfx(ok ? "ok" : "click");
+    setEditResult(ok ? "ok" : "fix");
+    if (ok) setPhase(after("edit"));
   };
   const send = () => {
     const commentOk = judgeTicketComment(text, board.comment.keywords, board.comment.reject);
@@ -130,6 +169,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
       playSfx("click");
       setRejected(hitsReject(text, board.comment.reject));
       setMiss(true);
+      setFails((n) => n + 1);
       return;
     }
     playSfx("ok");
@@ -185,13 +225,15 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
   const lead =
     phase === "open"
       ? t("ticket.lead.open", { no: goal })
-      : phase === "comment"
-        ? board.comment.ask
-        : phase === "estimate" && board.estimate
-          ? board.estimate.ask
-          : phase === "close"
-            ? t("ticket.lead.close")
-            : t("ticket.lead.done");
+      : phase === "edit" && board.edit
+        ? board.edit.ask
+        : phase === "comment"
+          ? board.comment.ask
+          : phase === "estimate" && board.estimate
+            ? board.estimate.ask
+            : phase === "close"
+              ? t("ticket.lead.close")
+              : t("ticket.lead.done");
 
   return (
     <div
@@ -339,14 +381,84 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                       T
                     </span>
                   )}
-                  <div className="min-w-0 flex-1 overflow-hidden rounded-xl border border-[#d0d7de]">
-                    <p className="border-b border-[#d0d7de] bg-[#f6f8fa] px-3 py-1 text-base font-extrabold">
-                      <RubyText text={name(c.who)} />
-                    </p>
-                    <p className="px-3 py-2 text-xl leading-[2.1] font-bold break-words">
-                      <RubyText text={fill(c.text, vars)} />
-                    </p>
-                  </div>
+                  {(() => {
+                    const editing = isGoal && phase === "edit";
+                    const open = editing && c.edit !== undefined && editValue !== null;
+                    const fixed = c.edit !== undefined && editResult === "ok";
+                    const press = editing && !open;
+                    return (
+                      <div
+                        className={`min-w-0 flex-1 overflow-hidden rounded-xl border border-[#d0d7de] ${press ? "cursor-pointer hover:border-[#0969da] hover:bg-[#f6f8fa]" : ""}`}
+                        {...(press
+                          ? {
+                              role: "button",
+                              tabIndex: 0,
+                              onClick: () => pickRow(c),
+                              onKeyDown: (e: React.KeyboardEvent) => {
+                                if (e.key !== "Enter" && e.key !== " ") return;
+                                e.preventDefault();
+                                pickRow(c);
+                              },
+                            }
+                          : {})}
+                        data-testid={editing ? `ticket-edit-row-${n}` : undefined}
+                        data-hint-target={c.edit ? `ticket-comment-${c.edit.id}` : undefined}
+                      >
+                        <p className="border-b border-[#d0d7de] bg-[#f6f8fa] px-3 py-1 text-base font-extrabold">
+                          <RubyText text={name(c.who)} />
+                        </p>
+                        <p className="px-3 py-2 text-xl leading-[2.1] font-bold break-words">
+                          {c.edit && (open || fixed) ? (
+                            <EditedLine
+                              text={fill(c.text, vars)}
+                              number={c.edit.number}
+                              after={fixed ? c.edit.want : undefined}
+                            >
+                              <input
+                                value={editValue ?? ""}
+                                onChange={(e) => {
+                                  setEditValue(e.target.value);
+                                  setEditResult(null);
+                                }}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter" && !e.nativeEvent.isComposing)
+                                    sendEdit(c.edit!);
+                                }}
+                                inputMode="numeric"
+                                maxLength={c.edit.max.length}
+                                aria-label={t("ticket.write")}
+                                className="mx-1 w-16 rounded-lg border-2 border-[#0969da] bg-white text-center"
+                                data-testid="ticket-edit-input"
+                              />
+                            </EditedLine>
+                          ) : (
+                            <RubyText text={fill(c.text, vars)} />
+                          )}
+                        </p>
+                        {open && (
+                          <button
+                            type="button"
+                            className="mx-3 mb-2 min-h-11 rounded-xl bg-[#1f883d] px-6 text-lg font-extrabold text-white hover:bg-[#1a7f37] disabled:opacity-50"
+                            disabled={(editValue ?? "").trim().length === 0}
+                            onClick={() => sendEdit(c.edit!)}
+                            data-testid="ticket-edit-ok"
+                          >
+                            <RubyText text={t("ticket.editOk")} />
+                          </button>
+                        )}
+                        {c.edit && editResult && (
+                          <p
+                            className={`px-3 py-2 text-lg leading-[2] font-extrabold text-white ${editResult === "ok" ? "bg-[#1f7a55]" : "bg-[#a3352c]"}`}
+                            role="status"
+                            data-testid="ticket-edit-verdict"
+                            data-ok={editResult === "ok"}
+                          >
+                            <RubyText text={editResult === "ok" ? c.edit.ok : c.edit.fix} />
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </li>
               ))}
             </ol>
@@ -358,6 +470,22 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
               >
                 <RubyText text={t(issue.body ? "issue.later" : "ticket.notMine")} />
               </p>
+            )}
+
+            {isGoal && phase === "edit" && board.edit && (
+              <>
+                {editMiss && (
+                  <p
+                    className="rounded-xl bg-[#a3352c] px-3 py-2 text-lg leading-[2] font-extrabold text-white"
+                    role="status"
+                    data-testid="ticket-edit-verdict"
+                    data-ok="false"
+                  >
+                    <RubyText text={board.edit.miss} />
+                  </p>
+                )}
+                <HintLadder ladder={board.edit.ladder} />
+              </>
             )}
 
             {isGoal && phase === "comment" && (
@@ -387,6 +515,14 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                           : board.comment.miss
                       }
                     />
+                  </p>
+                )}
+                {fails >= TALK_STUCK_AFTER && board.comment.model && (
+                  <p
+                    className="rounded-xl border-2 border-[#e0a25a] bg-[#fff4e0] px-3 py-2 text-lg leading-[2] font-bold"
+                    data-testid="ticket-model"
+                  >
+                    <RubyText text={`${t("talk.stuck.model")} ${board.comment.model}`} />
                   </p>
                 )}
                 <button
@@ -491,6 +627,40 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
         </footer>
       )}
     </div>
+  );
+}
+
+/**
+ * 直す 行の 文。数字の 所だけを 欄（children）に する。after が あれば、前の 数に 線を 引いて 新しい 数を 出す。
+ * ふりがなは 文の 全部で 付けて から 分ける（分けて 付けると「10人」の 読みが かわる）。
+ */
+function EditedLine({
+  text,
+  number,
+  after,
+  children,
+}: {
+  text: string;
+  number: string;
+  after?: string;
+  children: React.ReactNode;
+}) {
+  const parts = useRubySegments(text);
+  const at = parts.findIndex((p) => !p.reading && p.text.includes(number));
+  if (at < 0) return <RubyText text={text} />;
+  const [head, ...tail] = parts[at]!.text.split(number);
+  return (
+    <span>
+      <RubyParts parts={[...parts.slice(0, at), { text: head! }]} />
+      {after === undefined ? (
+        children
+      ) : (
+        <>
+          <s className="text-[#8c959f]">{number}</s> <span className="text-[#1f7a4d]">{after}</span>
+        </>
+      )}
+      <RubyParts parts={[{ text: tail.join(number) }, ...parts.slice(at + 1)]} />
+    </span>
   );
 }
 

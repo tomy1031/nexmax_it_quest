@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { SettingsScreen } from "@/app/SettingsScreen";
 import { MISERU, SAY_MAX_CHARS } from "@/lib/miseru";
 import { t, type UiKey } from "@/lib/t";
@@ -7,6 +7,8 @@ import type { Voice } from "@/ui/miseru/use-voice";
 import { RubyText } from "@/ui/RubyText";
 
 const UI = MISERU.ui;
+/** 型の 空いて いる 所（〜）。 */
+const BLANK = /〜/g;
 
 /** 書いて 送る 欄と、声で 話す ボタン（どちらでも よい。キーが 無くても 書いて 進める）。 */
 export function TalkInput({
@@ -16,6 +18,9 @@ export function TalkInput({
   onSend,
   onType,
   testid,
+  kata,
+  insert,
+  allowEmpty = false,
 }: {
   voice?: Voice;
   placeholder: string;
@@ -24,17 +29,67 @@ export function TalkInput({
   /** 打って いる 間の 文（まんがの 吹き出しに そのまま 出す）。 */
   onType?: (text: string) => void;
   testid: string;
+  /** 言い方の 型（「〜は、何人までですか。」）。押すと 欄に 入り、〜の 所に カーソルが 行く。 */
+  kata?: readonly string[];
+  /** 外から 入れる 言葉（空いて いる 所の「人数」など）。at が 変わる たびに 1回 入れる。 */
+  insert?: { text: string; at: number } | null;
+  /** 何も 書かないで 送れる（相手が「ゆっくりで、いいですよ。」と 言う 所）。 */
+  allowEmpty?: boolean;
 }) {
+  const input = useRef<HTMLInputElement>(null);
   const [text, setText] = useState("");
   const [settings, setSettings] = useState(false);
   const send = () => {
-    if (busy || !hasSpeechTranscript(text)) return;
-    onSend(text.trim());
+    if (busy || (!allowEmpty && !hasSpeechTranscript(text))) return;
+    // 型の 残りの「〜」は 送らない
+    onSend(text.replace(BLANK, "").replace(/ {2,}/g, " ").trim());
     setText("");
   };
+  /** 字を 入れて、カーソルを 置く。 */
+  const put = useCallback((next: string, at: number) => {
+    setText(next);
+    window.requestAnimationFrame(() => {
+      input.current?.focus({ preventScroll: true });
+      input.current?.setSelectionRange(at, at);
+    });
+  }, []);
+  /** 型を 入れる。先に 書いた 短い 言葉（「人数」）が あれば、はじめの 〜 に 入れる。 */
+  const putKata = (k: string) => {
+    const now = text.trim();
+    const word = now && !/[。？?〜]/.test(now) ? now : "";
+    const at = Math.max(0, k.search(/〜/));
+    put((k.slice(0, at) + word + k.slice(at + 1)).slice(0, SAY_MAX_CHARS), at + word.length);
+  };
+  useEffect(() => {
+    if (!insert) return;
+    const el = input.current;
+    const now = el?.value ?? "";
+    const at = el && document.activeElement === el ? (el.selectionStart ?? now.length) : now.length;
+    put(now.slice(0, at) + insert.text + now.slice(at), at + insert.text.length);
+    // at が 変わった ときだけ
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [insert?.at]);
   const mic = voice?.mic;
   return (
     <div className="flex flex-col gap-2">
+      {kata && kata.length > 0 && (
+        <div
+          // せまい 画面では 横に 1段（入力の 欄が 下へ 行かない ように）
+          className="flex gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible"
+          data-testid={`${testid}-kata`}
+        >
+          {kata.map((k) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => putKata(k)}
+              className="min-h-11 shrink-0 rounded-xl border-2 border-[#c9b896] bg-white px-2 pt-2.5 pb-1 text-base leading-tight font-bold hover:bg-[#fff6df]"
+            >
+              <RubyText text={k} />
+            </button>
+          ))}
+        </div>
+      )}
       <form
         className="flex items-stretch gap-2"
         onSubmit={(e) => {
@@ -43,6 +98,7 @@ export function TalkInput({
         }}
       >
         <input
+          ref={input}
           type="text"
           lang="ja"
           value={text}
@@ -59,7 +115,7 @@ export function TalkInput({
         <button
           type="submit"
           className="btn btn-primary shrink-0"
-          disabled={busy || !hasSpeechTranscript(text)}
+          disabled={busy || (!allowEmpty && !hasSpeechTranscript(text))}
           data-testid={`${testid}-send`}
         >
           <RubyText text={UI.send} />

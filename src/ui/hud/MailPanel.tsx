@@ -5,7 +5,7 @@ import { writeReply } from "@/lib/ai/reply-writer";
 import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import {
-  EMPTY_MAIL,
+  initialMailTexts,
   MAIL_FIELD_MAX,
   MAILS,
   mailFixOne,
@@ -16,6 +16,7 @@ import {
 import { formatCell, gameYear, nitteiById, useNittei } from "@/lib/nittei";
 import { spliceReply } from "@/lib/smart-reply";
 import { useGame, useSettings } from "@/lib/store";
+import { savedText } from "@/lib/yoyaku-store";
 import { fill, t } from "@/lib/t";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
@@ -46,7 +47,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
   const name = profile.name || profile.nickname || t("ticket.you");
   const vars = { name, nickname: profile.nickname || name };
 
-  const [texts, setTexts] = useState<MailTexts>(EMPTY_MAIL);
+  const [texts, setTexts] = useState<MailTexts>(() => initialMailTexts(mail, savedText));
   const [phase, setPhase] = useState<Phase>("write");
   const [result, setResult] = useState<MailJudgeResult | null>(null);
   // 3回 続けて 合格できない と、見本と「つぎへ」が 出る（mail.model が ある メール）

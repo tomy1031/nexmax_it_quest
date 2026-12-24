@@ -53,8 +53,10 @@ import {
   TAKI_MEETING_SHOTS,
   TAKI_SECTION,
 } from "@/stages/stage2/taki-parts";
+import { ZoomScreen } from "@/stages/stage2/zoom-parts";
 import { MISERU_STAND } from "@/stages/stage2/miseru-state";
 import { useMiseruStage } from "@/lib/miseru-store";
+import { useZoom, ZOOM_STAGES } from "@/lib/yoyaku-store";
 import { COMPE_SHOTS, HAPPYO_STAND, useCompe, useCompeStage } from "@/stages/stage2/compe-state";
 
 /**
@@ -205,10 +207,16 @@ export function MeetingRoomScene() {
   // 整理と 見積もり（aoba-seiri）: 山本社長は いない。白板は 3つの 列（docs/design/19_案件の構成.md §15）
   const seiri = usePlay((s) => s.stageId === "aoba-seiri");
   // ページを 見せる: 白板の 所に スクリーン。山本社長と ヘンディさんだけ（docs/design/26_ページを見せる.md §4）
-  const miseru = usePlay((s) => s.stageId === "aoba-miseru");
+  const shacho = usePlay((s) => s.stageId === "aoba-miseru");
+  // 予約の ページの 打ち合わせ・公開の 前: スクリーンに Zoomの 画面（2人の 顔と ページ）。部屋には ヘンディさんだけ
+  // （docs/design/28_予約のページ.md §4）
+  const zoom = usePlay((s) => ZOOM_STAGES.includes(s.stageId));
+  /** 白板の 所が スクリーンの ステージ。 */
+  const miseru = shacho || zoom;
   // 古い ゲーム機の 場面: ヘンディさんと 2人だけ。かべの モニターの 所に ゲーム機を 置く
   const taki = usePlay((s) => s.stageId === "stage3" && s.sectionId === TAKI_SECTION);
   const miseruTalking = useMiseruStage((s) => s.talking);
+  const zoomTalking = useZoom((s) => s.talking);
   // SES の ステージ（スキルシートと 面接・帰社日）: 山本社長・チームの 人・Aoba の 白板は 出さない
   const ses = usePlay((s) => s.stageId === "skillsheet" || s.stageId === "kisha");
   // 帰社日: ホワイトボードは ふりかえりの 2つの 箱（docs/design/19_案件の構成.md §14）
@@ -347,6 +355,7 @@ export function MeetingRoomScene() {
   const hendyTalking =
     line?.who === "hendy" ||
     miseruTalking === "hendy" ||
+    zoomTalking === "hendy" ||
     talking === "hendy" ||
     listenSpeaker === "hendy";
 
@@ -399,6 +408,8 @@ export function MeetingRoomScene() {
         <KishaBoard />
       ) : ses ? (
         <SesBoard cards={sesState.cards} card={sesState.card} />
+      ) : zoom ? (
+        <ZoomScreen />
       ) : miseru ? (
         <MiseruScreen />
       ) : seiri ? (
@@ -548,7 +559,7 @@ export function MeetingRoomScene() {
       )}
 
       {/* ページを 見せる: 山本社長（顔と 目が 変わる） */}
-      {miseru && <MiseruPeople />}
+      {shacho && <MiseruPeople />}
 
       {/* 山本社長 */}
       {taki && <OldGameMachine />}

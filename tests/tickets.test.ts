@@ -87,6 +87,20 @@ describe("チケット（アプリの 中の イシューの 画面）", () => {
     expect(judgeTicketComment("終わりました。", done)).toBe(false);
   });
 
+  it("aoba-30 は 開く → 数を 直す → コメント。直す 行は 1つで、見本の コメントは 合格", () => {
+    const b = board("aoba-30");
+    expect(b.steps).toEqual(["open", "edit", "comment"]);
+    const rows = b.issues.find((i) => i.no === b.goal)!.comments.filter((c) => c.edit);
+    expect(rows).toHaveLength(1);
+    const edit = rows[0]!.edit!;
+    expect([edit.number, edit.want]).toEqual(["10", "8"]);
+    expect(rows[0]!.text).toContain(edit.number);
+    expect(b.edit!.ladder.look.target).toBe(`ticket-comment-${edit.id}`);
+    const { keywords, reject, model } = b.comment;
+    expect(judgeTicketComment(model!, keywords, reject)).toBe(true);
+    expect(judgeTicketComment("人数を 直しました。", keywords, reject)).toBe(false);
+  });
+
   it("見積もり: 14時に 間に合わない 時間も 選べる・理由は「〜ので」で 書く", () => {
     const est = board("aoba-take").estimate!;
     expect(board("aoba-take").steps).toContain("estimate");

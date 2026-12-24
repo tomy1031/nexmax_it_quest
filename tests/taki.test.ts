@@ -143,18 +143,26 @@ describe("かべの 滝の 地図", () => {
   it("進むと 下の 段へ、第13週と 第16週で 上に もどる", () => {
     expect(id(markOf("stage3", "s01-chizu")?.at)).toBe("kimeru");
     expect(id(markOf("sekkei", "s01-ticket")?.at)).toBe("sekkei");
-    const back = markOf("sekkei", "s03-awanai");
-    expect([id(back?.at), id(back?.from)]).toEqual(["kimeru", "sekkei"]);
+    // 2つ目の 仕事（予約の ページ）で、印は 上に もどる
+    expect(id(markOf("mail", "s00-kokai")?.at)).toBe("tsukau");
+    expect(id(markOf("mail", "s01-yotei")?.at)).toBe("kimeru");
     expect(id(markOf("test", "s01-koumoku")?.at)).toBe("test");
     const shogai = markOf("shogai", "s01-renraku");
     expect([id(shogai?.at), id(shogai?.from)]).toEqual(["tsukuru", "tsukau"]);
     expect(id(markOf("shogai", "s05-owabi")?.at)).toBe("tsukau");
   });
+  it("どの 仕事の 段か（page）を 地図に 出す。仕事の 無い ステージには 出さない", () => {
+    expect(markOf("mail", "s00-kokai")?.page).toBe("採用ページ");
+    expect(markOf("mail", "s01-yotei")?.page).toBe("予約の ページ");
+    expect(markOf("sekkei", "s01-ticket")?.page).toBe("予約の ページ");
+    expect(markOf("yukyu", "s01-x")).not.toHaveProperty("page");
+  });
   it("stage3 より あとの 会社の 場面には、どこかの 段が 決まって いる", () => {
     // 配属より 前の ステージ（SES まで）は、地図が まだ 無い
     const later = readdirSync("content/stages")
       .map((f) => JSON.parse(readFileSync(`content/stages/${f}`, "utf8")) as StageJson)
-      .filter((s) => !BEFORE.includes(s.id));
+      // 取り次ぎは 2026-12-24 に 道から 外した（src/app/stage-order.ts の LEGACY_TORITSUGI）
+      .filter((s) => !BEFORE.includes(s.id) && s.id !== "toritsugi");
     const none = later.flatMap((s) =>
       s.sections
         .filter((x) => x.scene === "office-floor" && !markOf(s.id, x.id))

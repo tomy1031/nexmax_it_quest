@@ -40,7 +40,10 @@ export function CodeFix({ pull, onPush }: { pull: MyPull; onPush: (source: strin
     setFails((n) => n + 1);
   };
   const missText = miss?.miss
-    ? pull.fix.misses[miss.miss].replace("%line%", String(miss.line ?? 1))
+    ? (pull.fix.misses[miss.miss] ?? pull.fix.misses.other).replace(
+        "%line%",
+        String(miss.line ?? 1),
+      )
     : "";
 
   return (

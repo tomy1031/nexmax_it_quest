@@ -13,7 +13,9 @@ import {
   tally,
   TEST,
   testModeOf,
+  saitestRows,
 } from "@/lib/test-koumoku";
+import { GENIN } from "@/lib/yoyaku";
 
 const row = (no: number) => TEST.rows.find((r) => r.no === no)!;
 
@@ -76,35 +78,50 @@ describe("テスト：自分で 確かめる（docs/design/19_案件の構成.md
     expect(matchesRow(row(4), "9", { ...DEFAULT_VALUES, people: "9" })).toBe(true);
   });
 
-  it("合格／不合格: 1〜4番は 合格、5番（電話）は 不合格。確認ページを 入れて 6こ・4こ・2こ", () => {
+  it("合格／不合格: 1〜4番と 6番は 合格、5番（電話）は 不合格。確認ページ（7番）を 入れて 7こ・5こ・2こ", () => {
     const own = { 4: { input: "9", expect: "エラー" }, 5: { input: "あいう", expect: "エラー" } };
     const results = TEST.rows.map((r) =>
       passOf(r, outcomeOf({ ...DEFAULT_VALUES, [r.field]: rowInput(r, own) })),
     );
-    expect(results).toEqual([true, true, true, true, false]);
-    expect(tally(own)).toEqual({ total: 6, ok: 4, ng: 2 });
+    expect(results).toEqual([true, true, true, true, false, true]);
+    expect(tally(own)).toEqual({ total: 7, ok: 5, ng: 2 });
     // 書かずに 途中から 始めても 同じ（fallback）
-    expect(tally({})).toEqual({ total: 6, ok: 4, ng: 2 });
+    expect(tally({})).toEqual({ total: 7, ok: 5, ng: 2 });
     // 5番に 長い 番号を 書いても 不合格（電話の バグ）
     expect(tally({ 5: { input: "00012345678901", expect: "エラー" } })).toEqual({
-      total: 6,
-      ok: 4,
+      total: 7,
+      ok: 5,
       ng: 2,
     });
   });
 
+  it("6番は スマホの 幅で ためす 行。確認ページは 7番", () => {
+    expect(TEST.rows.find((r) => r.no === 6)).toMatchObject({ device: "sp", expect: "ok" });
+    expect(TEST.rows.filter((r) => r.device).map((r) => r.no)).toEqual([6]);
+    expect(TEST.kakunin.row.no).toBe(7);
+  });
+
+  it("もう 一度 テストする 表: 7行。前は 5番と 7番が 不合格。直した あとは 期待の とおり", () => {
+    const rows = saitestRows({});
+    expect(rows.map((r) => r.no)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(rows.filter((r) => !r.beforePass).map((r) => r.no)).toEqual(GENIN.saitest.naoshita);
+    expect(rows).toHaveLength(GENIN.saitest.all);
+    expect(rows[4]!.after).toBe("エラーが 出た");
+    expect(rows[6]!.after).toContain("見られません");
+  });
+
   it("結果の 1文: 全部・合格・不合格の 数が 表と 同じ", () => {
-    const want = { total: 6, ok: 4, ng: 2 };
-    expect(judgeKekka("6こ テストしました。4こ 合格、2こ 不合格です。", want)).toEqual({
+    const want = { total: 7, ok: 5, ng: 2 };
+    expect(judgeKekka("7こ テストしました。5こ 合格、2こ 不合格です。", want)).toEqual({
       ok: true,
       fix: null,
     });
-    expect(judgeKekka("テストは ６こです。合格は ４こ、不合格は ２こでした。", want).ok).toBe(true);
-    expect(judgeKekka("6個のテストをしました。4個が合格、2個が不合格です。", want).ok).toBe(true);
-    expect(judgeKekka("5こ テストしました。4こ 合格、2こ 不合格です。", want).fix).toBe("total");
-    expect(judgeKekka("6こ テストしました。5こ 合格、2こ 不合格です。", want).fix).toBe("ok");
-    expect(judgeKekka("6こ テストしました。4こ 合格、1こ 不合格です。", want).fix).toBe("ng");
-    expect(judgeKekka("6こ テスト 4こ 合格 2こ 不合格", want).fix).toBe("polite");
+    expect(judgeKekka("テストは ７こです。合格は ５こ、不合格は ２こでした。", want).ok).toBe(true);
+    expect(judgeKekka("7個のテストをしました。5個が合格、2個が不合格です。", want).ok).toBe(true);
+    expect(judgeKekka("6こ テストしました。5こ 合格、2こ 不合格です。", want).fix).toBe("total");
+    expect(judgeKekka("7こ テストしました。4こ 合格、2こ 不合格です。", want).fix).toBe("ok");
+    expect(judgeKekka("7こ テストしました。5こ 合格、1こ 不合格です。", want).fix).toBe("ng");
+    expect(judgeKekka("7こ テスト 5こ 合格 2こ 不合格", want).fix).toBe("polite");
     expect(judgeKekka("テストしました。", want).ok).toBe(false);
   });
   it("イシュー: 重要度は 高か 中で ○（低は 不正解）。欄は shogai と 同じ 判定", () => {

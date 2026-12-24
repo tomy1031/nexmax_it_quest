@@ -1,0 +1,234 @@
+{
+  "$comment": "設計書を 自分で 書く（ステージ sekkei。台本の panel \"sekkeisho\" の mode hyo・mitsumori・kakunin）と、AIに わたす 所（ステージ review。mode ai）。設計は Duet の 設計_Aoba の 5・6。カードは 打ち合わせ（content/uchiawase.json の asks の sekkei）と 7月 12日の 電話から 来る。○✕は「数」と「必須・任意」だけ。メモの 行は 学生が 決めた 形（uchiawase.json の iken.kangae の sekkei）が 正しい 形なので ○✕を 付けない。preset の 数は 会社で 決まって いる ので はじめから 入って いる。",
+  "hyo": {
+    "no": "2.1",
+    "title": "予約の フォーム",
+    "version": "7月 13日",
+    "by": "書いた 人：%nickname%",
+    "lead": "聞いた カードを、表に 置きましょう。",
+    "cols": { "item": "項目", "need": "必須／任意", "limit": "数", "riyu": "理由" },
+    "aki": "まだ 聞いて いません",
+    "top": {
+      "id": "naze",
+      "label": "作る 理由",
+      "from": "naze",
+      "card": "電話が 多くて、抹茶を 作る 手が 止まる。"
+    },
+    "rows": [
+      {
+        "id": "name",
+        "label": "名前",
+        "need": "hissu",
+        "limit": { "kind": "preset", "text": "20文字まで" },
+        "riyu": { "rei": "だれの 予約か 分かる" },
+        "needFix": "不正解です。名前が ないと、だれの 予約か 分かりません。"
+      },
+      {
+        "id": "date",
+        "label": "日",
+        "need": "hissu",
+        "limit": { "kind": "card", "from": "itsumade", "text": "明日から", "nashi": "—" },
+        "riyu": { "rei": "お菓子を、朝 作る", "from": "itsumade" },
+        "needFix": "不正解です。日が ないと、席を 用意できません。"
+      },
+      {
+        "id": "time",
+        "label": "時間",
+        "need": "hissu",
+        "limit": { "kind": "card", "from": "jikan", "text": "10時〜18時" },
+        "riyu": { "rei": "店は 夜 7時まで", "from": "jikan" },
+        "needFix": "不正解です。時間が ないと、いつ 来るか 分かりません。",
+        "nai": { "who": "hendy", "lines": ["お客さまは、何時に 来ますか。"], "ask": "jikan" }
+      },
+      {
+        "id": "people",
+        "label": "人数",
+        "need": "hissu",
+        "limit": { "kind": "number", "min": 1, "answer": 8, "unit": "人まで", "from": "denwa" },
+        "riyu": { "rei": "10人の テーブルが ない", "from": "denwa" },
+        "ok": "正解です。電話の メモと 同じです。",
+        "old": { "value": 10, "who": "hendy", "lines": ["昨日の 電話の メモを、見て ください。"] },
+        "fix": "不正解です。電話の メモの 数を 見ましょう。",
+        "needFix": "不正解です。人数が ないと、席を 決められません。"
+      },
+      {
+        "id": "phone",
+        "label": "電話",
+        "need": "hissu",
+        "limit": { "kind": "preset", "text": "13文字まで" },
+        "riyu": { "rei": "席が ない 時に 電話する", "from": "ippai" },
+        "needFix": "不正解です。電話が ないと、店から 連絡できません。"
+      },
+      {
+        "id": "memo",
+        "label": "メモ",
+        "need": "kimeta",
+        "limit": { "kind": "kimeta" },
+        "riyu": { "kind": "kimeta" },
+        "note": "打ち合わせで、決めた 形です。"
+      }
+    ],
+    "more": [
+      {
+        "id": "kyunin",
+        "label": "9人から",
+        "from": "kyunin",
+        "text": "「お店に 電話して ください」と 出す"
+      },
+      { "id": "dare", "label": "予約を 見る 人", "from": "dare", "text": "店の 人だけ" },
+      { "id": "nanide", "label": "見る 画面", "from": "nanide", "text": "スマホが 多い" },
+      {
+        "id": "kakunin",
+        "label": "予約の 確認ページ",
+        "from": "kakunin",
+        "text": "番号を 入れると、見られる"
+      },
+      { "id": "itsu", "label": "公開の 日", "from": "itsu", "text": "8月の はじめ" },
+      { "id": "mitei", "label": "まだ 決まって いない こと", "from": "mitei", "text": "%mitei%" }
+    ],
+    "riyuNote": "理由は、書いても 書かなくても いいです。",
+    "ok": "正解です。設計書が できました。",
+    "chat": {
+      "$note": "小川店長に チャットで 聞ける。答えは uchiawase.json の asks の 同じ id。返事は すぐ 来る。電話の あとなので 人数だけ ちがう。",
+      "with": "ogawa",
+      "open": "小川店長に 聞く",
+      "place": "聞きたい ことを 書きましょう",
+      "mae": ["はい。何でしょうか。"],
+      "answers": {
+        "ninzu": ["8人までで お願いします。", "昨日、電話で 話しました。"],
+        "jikan": ["時間は、10時から 18時までです。", "言って いませんでした。すみません。"],
+        "kyunin": ["9人からは、お店に 電話を ください。"]
+      },
+      "ato": ["ほかにも あれば、聞いて ください。"]
+    },
+    "ladder": {
+      "words": ["hissu", "ninzu"],
+      "look": { "target": "sekkeisho-hyo", "text": "色の ない 所を 見ましょう。" },
+      "near": "数が ない 所は、小川店長に 聞けます。"
+    }
+  },
+  "mitsumori": {
+    "$comment": "形は content/seiri.json の estimate と 同じ（前と 同じ 表）。2枚で 3日 ＋ 1日 ＝ 4日、4 × 50,000円 ＝ 200,000円。",
+    "lead": "前と 同じ 表です。自分で 出しましょう。",
+    "base": { "label": "前に 作った 会社の 紹介の ページ", "days": 2, "blocks": 4 },
+    "perDay": 50000,
+    "sizes": { "big": 3, "same": 2, "small": 1 },
+    "pages": [
+      { "id": "yoyaku", "icon": "📅", "label": "予約の ページ", "size": "big", "blocks": 6 },
+      { "id": "kakunin", "icon": "🔎", "label": "予約の 確認ページ", "size": "small", "blocks": 2 }
+    ],
+    "answer": { "days": 4, "yen": 200000 },
+    "ok": "正解です。4日で、200,000円です。",
+    "fixDays": "不正解です。2枚の 日数を 足しましょう。",
+    "fixYen": "不正解です。日数に、1日の 値段を かけましょう。",
+    "ladder": {
+      "words": ["kijun", "nissu"],
+      "look": { "target": "seiri-base", "text": "左の 基準の ページと、長さを くらべましょう。" },
+      "near": "大きい ページは 3日、小さい ページは 1日です。"
+    },
+    "ladderTotal": {
+      "words": ["gokei", "kingaku"],
+      "look": { "target": "seiri-table", "text": "表の 日数を、全部 足しましょう。" },
+      "near": "合計の 日数に、1日の 値段を かけます。"
+    }
+  },
+  "kakunin": {
+    "$note": "NMチャットの 形。1 送る → 2 返事（まだ OKでは ない）→ 3「作り始める」を 押す と ヘンディさんが 止める。押す 前に 自分で 聞いた 学生は、3を 通らない。→ 4 自分で 聞く → 5 はっきりした OK。",
+    "with": "yamamoto",
+    "attach": ["設計書 2.1 予約の フォーム", "見積もり 4日・200,000円"],
+    "okuru": {
+      "lead": "設計書と 見積もりを、山本社長に 送りましょう。",
+      "frame": "〜と 〜を 送ります。ご確認 お願いします。",
+      "need": [
+        {
+          "anyOf": ["設計書", "せっけいしょ", "見積", "みつもり"],
+          "fix": "まだ 足りません。何を 送るか 書きましょう。"
+        },
+        {
+          "anyOf": ["確認", "かくにん", "見て", "みて", "お願い", "おねがい"],
+          "fix": "まだ 足りません。見て ほしい ことを 書きましょう。"
+        }
+      ],
+      "model": "設計書と 見積もりを 送ります。ご確認 お願いします。"
+    },
+    "henji": ["見ました。きれいな 表ですね。"],
+    "button": "作り始める",
+    "tomeru": {
+      "who": "hendy",
+      "lines": ["社長は、何と 言いましたか。", "「これで お願いします」は、聞きましたか。"]
+    },
+    "kiku": {
+      "lead": "山本社長に、はっきり 聞きましょう。",
+      "heard": [
+        [
+          ["作って", "つくって", "始めて", "はじめて", "進めて", "すすめて"],
+          ["いい", "よろしい", "大丈夫"]
+        ],
+        [
+          ["これで", "この形で", "この 形で"],
+          ["いい", "よろしい", "大丈夫"]
+        ]
+      ],
+      "iikata": [
+        "この 形で、作っても いいですか。",
+        "これで いいですか。",
+        "作り始めても よろしいですか。"
+      ],
+      "bonyari": {
+        "heard": ["どうですか", "いかがですか", "どう 思いますか"],
+        "henji": ["いいと 思います。"],
+        "ato": { "who": "hendy", "lines": ["もう 一度、はっきり 聞きましょう。"] }
+      },
+      "model": "この 形で、作っても いいですか。"
+    },
+    "ok": ["はい。これで お願いします。"],
+    "jibunDe": { "who": "hendy", "lines": ["自分で 聞けましたね。"] },
+    "ladder": {
+      "words": ["kakunin", "sekkei"],
+      "look": { "target": "nmchat-last", "text": "山本社長の 返事を、もう 一度 読みましょう。" },
+      "near": "「〇〇ても いいですか。」の 形で 聞けます。"
+    }
+  },
+  "ai": {
+    "lead": "AIに、設計書を わたしましょう。",
+    "watasu": { "id": "sekkeisho", "label": "設計書 2.1", "button": "わたす" },
+    "thinking": "ページを 作って います…",
+    "done": ["ページを 作りました。"],
+    "yonda": {
+      "title": "AIが 読んだ 物",
+      "note": "押すと、中が 見られます。",
+      "items": [
+        {
+          "id": "sekkeisho",
+          "icon": "📐",
+          "label": "設計書 2.1（7月 13日）",
+          "lines": ["名前 20文字まで", "人数 1〜8人", "メモは 打ち合わせの 形"]
+        },
+        {
+          "id": "ticket",
+          "icon": "🎫",
+          "label": "チケット #30（7月 9日の 形）",
+          "lines": ["人数は 1〜10人です。"],
+          "gives": "ninzu"
+        },
+        {
+          "id": "mae",
+          "icon": "📄",
+          "label": "前の お問い合わせの フォーム",
+          "lines": ["名前 30文字まで", "メモは 必須"],
+          "gives": "mojisu,hissu"
+        }
+      ]
+    },
+    "kiku": {
+      "$note": "直した あとに 出す。答えても 答えなくても 進める。○✕は 無い。",
+      "who": "hendy",
+      "lines": ["AIは、どうして 10人に しましたか。"],
+      "heard": [[["チケット", "ちけっと", "古い", "ふるい", "前の", "まえの", "7月 9日"]]],
+      "rei": ["直す 前の チケットを 読んだからです。"],
+      "ok": ["はい。古い 物も 読みました。"],
+      "hoka": ["読んだ 物を、押して みましょう。"],
+      "wakaranai": ["チケットの 数は、前の 数でしたね。"]
+    }
+  }
+}

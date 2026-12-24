@@ -21278,6 +21278,39 @@
       "jlpt": "N1",
       "example": "サイバーな 服を 選びます。",
       "exampleEn": "I choose cyber-style clothes."
+    },
+    {
+      "id": "kyanseru",
+      "word": "キャンセル",
+      "icon": "✖️",
+      "easy": "予約や 注文を やめる こと。",
+      "en": "cancellation",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "ホテルの 予約を キャンセルしました。",
+      "exampleEn": "I canceled the hotel reservation."
+    },
+    {
+      "id": "ankeeto",
+      "word": "アンケート",
+      "icon": "📋",
+      "easy": "同じ 質問に、たくさんの 人が 答える 紙。",
+      "en": "questionnaire, survey",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "お客さまに アンケートを お願いしました。",
+      "exampleEn": "We asked customers to fill in a survey."
+    },
+    {
+      "id": "choudo",
+      "word": "ちょうど",
+      "icon": "🎯",
+      "easy": "時間や 数が、ぴったりの こと。いい 時の こと。",
+      "en": "just, exactly",
+      "kind": "life",
+      "jlpt": "N4",
+      "example": "今、ちょうど 10時です。",
+      "exampleEn": "It is exactly ten o'clock now."
     }
   ]
 }

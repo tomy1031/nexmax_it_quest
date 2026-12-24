@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { judgeMail } from "@/lib/ai/decisions";
 import {
   EMPTY_MAIL,
+  initialMailTexts,
   judgeMailField,
   judgeMailRule,
   mailFixOne,
@@ -91,16 +92,18 @@ describe("おわびの メール", () => {
     nanori: "ネクストメイクの ソクです。",
     owabi: "ご迷惑を おかけして、申し訳 ございません。",
     hokoku: "スマホで 予約の ボタンが 押せない エラーを 直しました。",
+    korekara: "これからは、スマホでも 必ず 確認します。",
     musubi: "よろしく お願いいたします。",
   };
 
-  it("使う 欄は 件名・宛名・名乗り・おわび・直した こと・結び", () => {
+  it("使う 欄は 件名・宛名・名乗り・おわび・直した こと・これからの こと・結び", () => {
     expect(owabi.fields.map((f) => f.id)).toEqual([
       "subject",
       "atena",
       "nanori",
       "owabi",
       "hokoku",
+      "korekara",
       "musubi",
     ]);
   });
@@ -123,6 +126,26 @@ describe("おわびの メール", () => {
         owabi.fields.map((f) => f.id),
       ),
     ).toEqual({ kind: "field", id: "owabi" });
+  });
+
+  it("これからの ことが 無いと ✕。ふつうの 形は ていねいの ✕（です・ますを 学生が 直す）", () => {
+    expect(judgeMailRule({ ...OK, korekara: "" }, owabi).items.korekara).toBe("missing");
+    const plain = judgeMailRule(
+      { ...OK, korekara: "これからは、何かを 足したら、スマホでも 見る。" },
+      owabi,
+    );
+    expect(plain.items.korekara).not.toBe("missing");
+    expect(plain.polite).toBe(false);
+    expect(plain.passed).toBe(false);
+  });
+
+  it("テストの 表に 足した 1行は、はじめから 入る（「これからは、」を つける。直せる 欄の 中身だけ）", () => {
+    const rule = "何かを 足したら、スマホでも 見る。";
+    const at = (saved: string) => initialMailTexts(owabi, () => saved).korekara;
+    expect(at(rule)).toBe(`これからは、${rule}`);
+    expect(at("これから、スマホも 見ます。")).toBe("これから、スマホも 見ます。");
+    expect(at("")).toBe("");
+    expect(initialMailTexts(mail, () => rule)).toEqual(EMPTY_MAIL);
   });
 
   it("直した ことが 書いて いないと ✕", () => {

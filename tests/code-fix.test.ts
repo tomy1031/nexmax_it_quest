@@ -6,69 +6,71 @@ import { codeTokens, diffOf, fileOf, fixedPull, judgeConstFix } from "../src/lib
 const pull = myPullsFile.parse(myPullsJson).pulls[0]!;
 const base = fileOf(pull.before);
 const judge = (src: string) => judgeConstFix(src, base, pull.fix.value);
-const LIMIT = "  if (message.length > 500) return false;";
-/** 上に decl を 足し、500の 行を line に かえた ファイル。 */
-const edit = (decl: string, line: string) => `${decl}\n${base.replace(LIMIT, line)}`;
-const USE = "  if (message.length > MAX_MESSAGE) return false;";
+const PEOPLE = "  people: { required: true, min: 1, max: 8 },";
+const TEXT = "export const peopleText = { from: 1, to: 8 };";
+/** 2つの 8を name に かえて、上に decl を 足した ファイル。 */
+const edit = (decl: string, name = "MAX_PEOPLE", src = base) =>
+  `${decl}\n${src.replace("max: 8", `max: ${name}`).replace("to: 8", `to: ${name}`)}`;
+const DECL = "const MAX_PEOPLE = 8;";
+const GOOD = edit(DECL);
 
 describe("自分で 打って 直した コードの 見かた（docs/design/09_チケットと朝礼.md §10-6）", () => {
-  it("もとの ファイルには、消した 行が 無く、直す 行が 1つ ある", () => {
-    expect(base).toContain(LIMIT);
-    expect(base).not.toContain('message === ""');
+  it("もとの ファイルには、直す 8が 2つの 行に ある", () => {
+    expect(base).toContain(PEOPLE);
+    expect(base).toContain(TEXT);
     expect(base.split("\n").filter((l) => l.includes(pull.fix.mark))).toHaveLength(1);
   });
 
   it.each([
-    ["見本の とおり", edit("const MAX_MESSAGE = 500;", USE)],
-    ["セミコロンなし", edit("const MAX_MESSAGE = 500", USE.replace(";", ""))],
-    ["空白の ちがい", edit("const MAX_MESSAGE=500;", "if(message.length>MAX_MESSAGE)return false")],
-    ["ほかの 名前", edit("const maxLength = 500;", USE.replace("MAX_MESSAGE", "maxLength"))],
-    [
-      "{ } で 書く",
-      edit("const LIMIT = 500;", "  if (message.length > LIMIT) {\n    return false;\n  }"),
-    ],
-    ["反対の 向き", edit("const LIMIT = 500;", "  if (LIMIT < message.length) return false;")],
-    [
-      "コメント付き",
-      edit(
-        "// 最大の 文字数\nconst LIMIT = 500;",
-        "  if (message.length > LIMIT) return false; // OK",
-      ),
-    ],
-    [
-      "関数の 中で 作る",
-      base.replace(LIMIT, `  const LIMIT = 500;\n  if (message.length > LIMIT) return false;`),
-    ],
-    ["ファイルの 下で 作る", `${base.replace(LIMIT, USE)}\nconst MAX_MESSAGE = 500;`],
+    ["見本の とおり", GOOD],
+    ["セミコロンなし", edit("const MAX_PEOPLE = 8").replaceAll(";", "")],
+    ["空白の ちがい", edit("const MAX_PEOPLE=8;").replace("max: MAX_PEOPLE", "max:MAX_PEOPLE")],
+    ["ほかの 名前", edit("const maxPeople = 8;", "maxPeople")],
+    ["短い 名前", edit("const MAX = 8;", "MAX")],
+    ["コメント付き", edit("// 予約の 人数\nconst MAX_PEOPLE = 8;")],
   ])("通る: %s", (_, src) => expect(judge(src)).toMatchObject({ ok: true }));
 
   it.each([
     ["same", base],
-    ["same", base.replace("500", "499 + 1")],
-    ["zenkaku", edit("const MAX_MESSAGE ＝ 500;", USE)],
-    ["zenkaku", edit("const　MAX_MESSAGE = 500;", USE)],
-    ["undefined", base.replace("500", "max")],
-    ["keyword", edit("let MAX_MESSAGE = 500;", USE)],
-    ["keyword", edit("MAX_MESSAGE = 500;", USE)],
-    ["value", edit("const MAX_MESSAGE = 50;", USE)],
-    ["taken", edit("const name = 500;", USE.replace("MAX_MESSAGE", "name"))],
-    ["name", edit("const a = 500;", USE.replace("MAX_MESSAGE", "a"))],
-    ["name", edit("const NUM_500 = 500;", USE.replace("MAX_MESSAGE", "NUM_500"))],
-    ["unused", edit("const MAX_MESSAGE = 500;", LIMIT)],
-    ["order", base.replace(LIMIT, `${USE}\n  const MAX_MESSAGE = 500;`)],
-    ["other", edit("const MAX_MESSAGE = 500;", USE.replace(">", "<"))],
-    ["other", edit("const MAX_MESSAGE = 500;", USE).replace("return true", "return false")],
-    ["other", edit("const MAX_MESSAGE = 500;", USE).replace("  return true;\n", "")],
-    ["other", edit("const MAX_MESSAGE = 500;", USE.replace("return false", "return\n false"))],
+    ["same", base.replace("max: 8", "max: 4 + 4")],
+    ["zenkaku", edit("const MAX_PEOPLE ＝ 8;")],
+    ["zenkaku", edit("const　MAX_PEOPLE = 8;")],
+    ["undefined", base.replace("max: 8", "max: MAX_PEOPLE")],
+    ["undefined", edit("").replace("\n", "")],
+    ["keyword", edit("let MAX_PEOPLE = 8;")],
+    ["keyword", edit("MAX_PEOPLE = 8;")],
+    ["value", edit("const MAX_PEOPLE = 10;")],
+    ["taken", edit("const name = 8;", "name")],
+    ["name", edit("const a = 8;", "a")],
+    ["name", edit("const EIGHT = 8;", "EIGHT")],
+    ["unused", `${DECL}\n${base}`],
+    ["order", `${edit("")}\n${DECL}`],
+    ["rest", `${DECL}\n${base.replace("max: 8", "max: MAX_PEOPLE")}`],
+    ["rest", `${DECL}\n${base.replace("to: 8", "to: MAX_PEOPLE")}`],
+    ["other", GOOD.replace("maxLength: 20", "maxLength: 30")],
+    ["other", GOOD.replace("required: true", "required: false")],
+    ["other", GOOD.replace('  date:   { required: true, from: "tomorrow" },\n', "")],
   ] as const)("止める（%s）", (miss, src) => {
     expect(judge(src)).toMatchObject({ ok: false, miss });
     expect(pull.fix.misses[miss]).toBeTruthy();
   });
 
+  it("8が 1つ 残って いる ときは、その 行を 言う", () => {
+    const src = `${DECL}\n${base.replace("max: 8", "max: MAX_PEOPLE")}`;
+    const at = src.split("\n").indexOf(TEXT) + 1;
+    expect(judge(src)).toMatchObject({ miss: "rest", line: at });
+  });
+
   it("ほかの 所が 変わった ときは、その 行を 言う", () => {
-    const src = edit("const MAX_MESSAGE = 500;", USE).replace("return true", "return 1");
-    const at = src.split("\n").findIndex((l) => l.includes("return 1")) + 1;
+    const src = GOOD.replace("maxLength: 13", "maxLength: 15");
+    const at = src.split("\n").findIndex((l) => l.includes("maxLength: 15")) + 1;
     expect(judge(src)).toMatchObject({ miss: "other", line: at });
+  });
+
+  it("使う 所が 関数の 中なら、ファイルの 下で 作っても よい（いちばん 外だけ）", () => {
+    const fn = "function ok(n) {\n  return n <= 8;\n}";
+    const below = `${fn.replace("<= 8", "<= MAX_PEOPLE")}\n${DECL}`;
+    expect(judgeConstFix(below, fn, "8")).toMatchObject({ ok: true });
   });
 
   it("打った コードを 動かさない（危ない 文字列は ただの まちがい）", () => {
@@ -85,15 +87,12 @@ describe("自分で 打って 直した コードの 見かた（docs/design/09_
   it("打った コードから 変わった 所を 作り、コメントは その 行に 付く", () => {
     const same = fixedPull(pull, fileOf(pull.after));
     expect(same.diff).toEqual(pull.after);
-    expect(same.lines).toEqual({ const: 9, why: 4 });
-    const mine = fixedPull(
-      pull,
-      base.replace(LIMIT, "  const LIMIT = 500;\n  if (message.length > LIMIT) return false;"),
-    );
+    expect(same.lines).toEqual({ const: 7, why: 9 });
+    const mine = fixedPull(pull, edit("const LIMIT = 8;", "LIMIT"));
     const at = (no: number) => mine.diff.find((l) => l.no === no)!;
     expect(at(mine.lines["const"]!)).toMatchObject({ sign: "+" });
-    expect(at(mine.lines["const"]!).code).toContain("> LIMIT");
-    expect(at(mine.lines["why"]!).code).toContain("form.name");
+    expect(at(mine.lines["const"]!).code).toContain("max: LIMIT");
+    expect(at(mine.lines["why"]!).code).toContain("memo:");
     // 途中から 始めた とき・合わない コードは、データの 形
     expect(fixedPull(pull, null).diff).toEqual(pull.after);
     expect(diffOf(["a", "b"], ["a", "c"]).map((l) => l.sign)).toEqual([" ", "-", "+"]);

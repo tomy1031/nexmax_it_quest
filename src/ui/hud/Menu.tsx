@@ -474,17 +474,19 @@ function WhyShelf({ onOpen, kind }: { onOpen: (id: string) => void; kind: "why" 
 }
 
 /** 修了証の ある ステージ（src/ui/Certificate.tsx の CERT と 同じ 並び。生活の ランチは 食べ物ずかんが 代わり）。 */
-const CERT_SHELF: readonly { id: string; label: UiKey }[] = [
+const CERT_SHELF: readonly { id: string; label: UiKey; retired?: boolean }[] = [
   { id: "stage1", label: "cert.stage" },
   { id: "stage2", label: "s2t.certStage" },
   { id: "kintai", label: "kintai.certStage" },
   { id: "horenso", label: "horenso.certStage" },
   { id: "yukyu", label: "yukyu.certStage" },
-  { id: "toritsugi", label: "toritsugi.certStage" },
+  { id: "toritsugi", label: "toritsugi.certStage", retired: true },
   { id: "stage3", label: "s2.certStage" },
   { id: "stage3-adv", label: "meetAdv.certStage" },
   { id: "aoba-seiri", label: "seiri.certStage" },
   { id: "aoba-miseru", label: "miseru.certStage" },
+  { id: "aoba-uchiawase", label: "uchiawase.certStage" },
+  { id: "aoba-kokai", label: "kokai.certStage" },
   { id: "sekkei", label: "sekkei.certStage" },
   { id: "nippo", label: "nippo.certStage" },
   { id: "review", label: "review.certStage" },
@@ -558,7 +560,9 @@ export function CertShelf() {
         <Certificate stageId={open} onClose={() => setOpen(null)} backKey="certShelf.back" />
       </div>
     );
-  const got = CERT_SHELF.filter((c) => stages[c.id]?.cleared).length;
+  // コースから 外した ステージ（retired）は、前に クリアした 人の たなに だけ 出す
+  const shelf = CERT_SHELF.filter((c) => !c.retired || stages[c.id]?.cleared);
+  const got = shelf.filter((c) => stages[c.id]?.cleared).length;
   return (
     <div
       className="flex flex-col gap-3 rounded-2xl border-2 border-[#e0c47a] bg-[#fff8e2] p-3"
@@ -570,7 +574,7 @@ export function CertShelf() {
           <RubyText text={t("certShelf.title")} />
         </span>
         <span className="text-cocoa font-extrabold">
-          {got} / {CERT_SHELF.length}
+          {got} / {shelf.length}
         </span>
       </div>
       <p className="text-cocoa text-sm font-bold">
@@ -590,7 +594,7 @@ export function CertShelf() {
       )}
       {/* たなの 板（3つずつ）。クリアした ものは 金の わくの 修了証、まだの ものは「？」 */}
       <div className="grid grid-cols-2 gap-x-3 gap-y-4 border-b-8 border-[#c89a5a] pb-2 sm:grid-cols-3">
-        {CERT_SHELF.map((c) => {
+        {shelf.map((c) => {
           const p = stages[c.id];
           return p?.cleared ? (
             <button

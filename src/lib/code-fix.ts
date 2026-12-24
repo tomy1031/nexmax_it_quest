@@ -25,12 +25,14 @@ export type CodeMiss =
   /** 使う 所より 下で 作って いる。 */
   | "order"
   /** ほかの 所が 変わった。 */
-  | "other";
+  | "other"
+  /** 定数に 直した 所は あるが、同じ 数字が まだ 残って いる。 */
+  | "rest";
 
 export interface CodeVerdict {
   ok: boolean;
   miss?: CodeMiss;
-  /** other の とき、はじめに ちがう 行（1から）。 */
+  /** other の とき、はじめに ちがう 行（1から）。rest の とき、数字が 残って いる 行。 */
   line?: number;
   /** ok の とき、定数を 使った 行（1から）。 */
   useLine?: number;
@@ -119,7 +121,10 @@ export function judgeConstFix(source: string, original: string, value: string): 
     const unknown = tokens.find(
       (x) => isName(x.text) && !known.has(x.text) && !RESERVED.has(x.text),
     );
-    if (unknown && !words.includes(value)) return no("undefined", unknown.line);
+    // 数字の 所が 知らない 名前に なって いる（8が 2つ ある ときは、1つだけ 名前に した 場合も）
+    const count = (list: readonly string[]) => list.filter((w) => w === value).length;
+    if (unknown && count(words) < count(base.map((x) => x.text)))
+      return no("undefined", unknown.line);
     return unknown ? no("other", unknown.line) : no("same");
   }
   const name = words[at]!;
@@ -127,15 +132,16 @@ export function judgeConstFix(source: string, original: string, value: string): 
   if (known.has(name)) return no("taken", tokens[at]!.line);
   if (words[at - 1] !== "const") return no("keyword", tokens[at]!.line);
   if (words[at + 2] !== value) return no("value", tokens[at]!.line);
-  if (RESERVED.has(name) || name.length < 3 || /\d{2,}|five|hundred/i.test(name))
+  if (RESERVED.has(name) || name.length < 3 || /\d{2,}|five|hundred|eight/i.test(name))
     return no("name", tokens[at]!.line);
 
   const rest = tokens.filter((_, i) => i < at - (hasWord ? 1 : 0) || i > at + 2);
   const use = rest.find((x) => x.text === name);
   if (!use) return no("unused", tokens[at]!.line);
-  // 関数の 中で 作る ときは、使う 所より 上（ファイルの いちばん 外なら、下でも 動く）
+  // 使う 所より 上に 作る。下で 作って 動くのは、使う 所が 関数の 中に あって、いちばん 外で 作る ときだけ
   const depth = words.slice(0, at).reduce((n, w) => n + (w === "{" ? 1 : w === "}" ? -1 : 0), 0);
-  if (depth > 0 && tokens.indexOf(use) < at) return no("order", tokens[at]!.line);
+  const inFunction = words.includes("function") || words.includes("=>");
+  if ((depth > 0 || !inFunction) && tokens.indexOf(use) < at) return no("order", tokens[at]!.line);
   const broken = brokenReturn(rest);
   if (broken) return no("other", broken.line);
   const mine = canonical(
@@ -145,6 +151,8 @@ export function judgeConstFix(source: string, original: string, value: string): 
   const want = canonical(base, value);
   if (mine.length !== want.length || mine.some((x, i) => x.text !== want[i]!.text))
     return no("other", firstDiff(mine, want));
+  const left = rest.find((x) => x.text === value);
+  if (left) return no("rest", left.line);
   return { ok: true, useLine: use.line };
 }
 

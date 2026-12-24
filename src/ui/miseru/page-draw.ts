@@ -59,7 +59,7 @@ export const pageFontText = (page: MiseruPage): string =>
 // ── 小さい 道具 ───────────────────────────────────────
 
 /** 幅に 入る 行に 分ける。空白で 切り、空白の 無い 長い 言葉は 字で 切る。 */
-function wrap(ctx: Ctx, text: string, maxW: number, size: number): string[] {
+export function wrap(ctx: Ctx, text: string, maxW: number, size: number): string[] {
   const width = (s: string) => measureRuby(ctx, s, { size, color: "" });
   const lines: string[] = [];
   let cur = "";
@@ -90,7 +90,7 @@ interface TextOpts {
   middle?: boolean;
 }
 /** 四角に 入る まで 字を 小さく して 描く。描いた 高さを 返す。 */
-function text(
+export function text(
   ctx: Ctx,
   s: string,
   x: number,
@@ -117,7 +117,15 @@ function text(
   return used;
 }
 
-function fillRound(ctx: Ctx, x: number, y: number, w: number, h: number, r: number, bg: string) {
+export function fillRound(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+  bg: string,
+) {
   ctx.fillStyle = bg;
   roundRect(ctx, x, y, w, h, r);
   ctx.fill();

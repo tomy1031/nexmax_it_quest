@@ -1,111 +1,57 @@
 {
-  "$comment": "朝礼で、新しい 仕事の 始め方を 聞く。すぐ あとの チケットと 設計書で 使う（docs/design/16_社長の話.md §11）。",
+  "$comment": "朝礼で、設計書の 書き方を 聞く。すぐ あとの 表で 使う（docs/design/16_社長の話.md §11）。声は 作り直す（文が 新しい）。",
   "id": "chorei-sekkei",
-  "title": "朝礼：予約の ページ",
-  "focus": "何を 作りますか。作る 前に、何を しますか。",
-  "place": {
-    "stage": "sekkei",
-    "week": 13,
-    "kind": "kaigi"
-  },
-  "participants": [
-    {
-      "id": "hendy",
-      "name": "ヘンディさん",
-      "voice": "Puck"
-    }
-  ],
+  "title": "朝礼：設計書を 書く",
+  "focus": "今日は、何を 書きますか。足りない 所は、どう しますか。",
+  "place": { "stage": "sekkei", "week": 13, "kind": "kaigi" },
+  "participants": [{ "id": "hendy", "name": "ヘンディさん", "voice": "Puck" }],
   "script": [
-    {
-      "speaker": "hendy",
-      "text": "おはよう ございます。朝礼を 始めます。"
-    },
-    {
-      "speaker": "hendy",
-      "text": "今日から、Aobaの 予約の ページを 作ります。"
-    },
-    {
-      "speaker": "hendy",
-      "text": "はじめに、チケットを 読んで ください。"
-    },
-    {
-      "speaker": "hendy",
-      "text": "次に、設計書を 読みます。"
-    },
-    {
-      "speaker": "hendy",
-      "text": "合わない 所が あったら、聞いて ください。"
-    }
+    { "speaker": "hendy", "text": "おはよう ございます。朝礼を 始めます。" },
+    { "speaker": "hendy", "text": "今日は、設計書を 書きます。" },
+    { "speaker": "hendy", "text": "打ち合わせの カードを 使います。" },
+    { "speaker": "hendy", "text": "昨日の 電話も、思い出して ください。" },
+    { "speaker": "hendy", "text": "足りない 所は、小川店長に 聞きましょう。" }
   ],
   "keywords": [
     "おはよう",
     "ございます",
     "朝礼",
     "始めます",
-    "今日から",
-    "Aoba",
-    "予約",
-    "ページ",
-    "作ります",
-    "はじめに",
-    "チケット",
-    "読んで",
-    "次に",
+    "今日",
     "設計書",
-    "読みます",
-    "合わない",
+    "書きます",
+    "打ち合わせ",
+    "カード",
+    "使います",
+    "昨日",
+    "電話",
+    "思い出して",
+    "足りない",
     "所",
-    "あったら",
-    "聞いて"
+    "小川店長",
+    "聞きましょう"
   ],
   "preOpen": ["ください", "ます"],
   "sounds": [],
   "revealGoal": 50,
-  "check": {
-    "minLength": 2,
-    "maxMiss": 5
-  },
+  "check": { "minLength": 2, "maxMiss": 5 },
   "glossary": [
-    {
-      "word": "予約",
-      "en": "reservation"
-    },
-    {
-      "word": "設計書",
-      "en": "design document"
-    }
+    { "word": "設計書", "en": "design document" },
+    { "word": "足りない", "en": "not enough, missing" }
   ],
   "lines": {
     "unlockRate": 50,
     "challenge": [
-      {
-        "word": "予約",
-        "en": "reservation"
-      },
-      {
-        "word": "設計書",
-        "en": "design document"
-      }
+      { "word": "設計書", "en": "design document" },
+      { "word": "足りない", "en": "not enough, missing" }
     ],
     "works": [
       {
         "picture": {
           "options": [
-            {
-              "id": "b",
-              "label": "家に 帰る",
-              "icons": ["🌙", "🏠"]
-            },
-            {
-              "id": "a",
-              "label": "朝礼を 始める",
-              "icons": ["🌅", "👥"]
-            },
-            {
-              "id": "c",
-              "label": "昼ごはん",
-              "icons": ["☀️", "🍱"]
-            }
+            { "id": "b", "label": "家に 帰る", "icons": ["🌙", "🏠"] },
+            { "id": "a", "label": "朝礼を 始める", "icons": ["🌅", "👥"] },
+            { "id": "c", "label": "昼ごはん", "icons": ["☀️", "🍱"] }
           ],
           "answer": "a"
         }
@@ -113,21 +59,9 @@
       {
         "picture": {
           "options": [
-            {
-              "id": "a",
-              "label": "予約の ページ",
-              "icons": ["📅", "🖥️"]
-            },
-            {
-              "id": "b",
-              "label": "写真の ページ",
-              "icons": ["📷", "🖥️"]
-            },
-            {
-              "id": "c",
-              "label": "地図の ページ",
-              "icons": ["🗺️", "🖥️"]
-            }
+            { "id": "a", "label": "設計書を 書く", "icons": ["📐", "✏️"] },
+            { "id": "b", "label": "新聞を 読む", "icons": ["📰", "👀"] },
+            { "id": "c", "label": "本を 買う", "icons": ["📚", "💴"] }
           ],
           "answer": "a"
         }
@@ -135,21 +69,9 @@
       {
         "picture": {
           "options": [
-            {
-              "id": "b",
-              "label": "メールを 書く",
-              "icons": ["✉️", "✏️"]
-            },
-            {
-              "id": "c",
-              "label": "コードを 消す",
-              "icons": ["💻", "🗑️"]
-            },
-            {
-              "id": "a",
-              "label": "チケットを 読む",
-              "icons": ["🎫", "👀"]
-            }
+            { "id": "b", "label": "写真を とる", "icons": ["📷", "🙂"] },
+            { "id": "a", "label": "カードを 使う", "icons": ["🗂️", "👉"] },
+            { "id": "c", "label": "カードを 買う", "icons": ["🗂️", "💴"] }
           ],
           "answer": "a"
         }
@@ -157,21 +79,9 @@
       {
         "picture": {
           "options": [
-            {
-              "id": "a",
-              "label": "設計書を 読む",
-              "icons": ["📐", "👀"]
-            },
-            {
-              "id": "b",
-              "label": "新聞を 読む",
-              "icons": ["📰", "👀"]
-            },
-            {
-              "id": "c",
-              "label": "本を 買う",
-              "icons": ["📚", "💴"]
-            }
+            { "id": "b", "label": "メールを 消す", "icons": ["✉️", "🗑️"] },
+            { "id": "c", "label": "電話を 買う", "icons": ["📞", "💴"] },
+            { "id": "a", "label": "電話の 話を 使う", "icons": ["📞", "💭"] }
           ],
           "answer": "a"
         }
@@ -179,47 +89,28 @@
       {
         "picture": {
           "options": [
-            {
-              "id": "b",
-              "label": "ちがう 所を 消す",
-              "icons": ["📐", "🗑️"]
-            },
-            {
-              "id": "c",
-              "label": "一人で 決める",
-              "icons": ["🙋", "✅"]
-            },
-            {
-              "id": "a",
-              "label": "ちがう 所を 聞く",
-              "icons": ["📐", "≠", "❓"]
-            }
+            { "id": "b", "label": "自分で 決める", "icons": ["🙋", "✅"] },
+            { "id": "a", "label": "小川店長に 聞く", "icons": ["🏪", "❓"] },
+            { "id": "c", "label": "何も しない", "icons": ["😶", "❌"] }
           ],
           "answer": "a"
         },
         "action": {
-          "question": "チケットと 設計書の 数字が ちがいます。どう しますか。",
+          "question": "表に、時間が ありません。どう しますか。",
           "options": [
-            {
-              "text": "好きな 数字に する。"
-            },
-            {
-              "text": "ヘンディさんに 聞く。",
-              "correct": true
-            },
-            {
-              "text": "何も 言わないで 作る。"
-            }
+            { "text": "好きな 時間を 書く。" },
+            { "text": "小川店長に 聞く。", "correct": true },
+            { "text": "何も 言わないで 作る。" }
           ],
-          "ok": "正解です。合わない 所は、聞きましょう。",
-          "ng": "不正解です。合わない 所が あったら、聞きます。"
+          "ok": "正解です。足りない 所は、聞きましょう。",
+          "ng": "不正解です。足りない 所は、小川店長に 聞きます。"
         }
       }
     ]
   },
   "memo": {
     "id": "kiku-chorei-sekkei",
-    "title": "朝礼（予約の ページ）",
-    "text": "Aobaの 予約の ページを 作る。チケット → 設計書。合わない 所は 聞く。"
+    "title": "朝礼（設計書を 書く）",
+    "text": "聞いた カードと 昨日の 電話を 使って、設計書を 書く。足りない 所は、小川店長に 聞く。"
   }
 }

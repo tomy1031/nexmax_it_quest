@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { SekkeiItem, SekkeiLine } from "@/content/schema";
+import type { SekkeiLine } from "@/content/schema";
 import { judgeShitsumon } from "@/lib/ai/shitsumon-decision";
 import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
@@ -10,13 +10,15 @@ import {
   judgeCode,
   judgeYomu,
   SEKKEI,
-  SEKKEI_ITEMS,
-  SEKKEI_LINES,
+  pullKinds,
+  sekkeiItems,
+  sekkeiLines,
   splitLine,
   useSekkei,
   type AwanaiPick,
   type CodeValues,
   type SekkeiMode,
+  type SekkeiShownItem,
 } from "@/lib/sekkei";
 import {
   SHITSUMON_FIELD_MAX,
@@ -127,7 +129,13 @@ function NextButton({ onClick, disabled }: { onClick: () => void; disabled?: boo
   );
 }
 
-function NeedBadge({ hissu }: { hissu: boolean }) {
+function NeedBadge({ hissu, need }: { hissu: boolean; need?: string }) {
+  if (need)
+    return (
+      <span className="inline-block rounded-full bg-[#57606a] px-2.5 pt-1 text-base leading-[1.9] font-extrabold text-white [&_rt]:text-white">
+        <RubyText text={need} />
+      </span>
+    );
   return (
     <span
       className={`inline-block rounded-full px-2.5 pt-1 text-base leading-[1.9] font-extrabold text-white ${hissu ? "bg-[#b3261e]" : "bg-[#57606a]"}`}
@@ -141,6 +149,7 @@ function NeedBadge({ hissu }: { hissu: boolean }) {
 /** 画面の 図（作り物の サイトの 予約の フォーム。入力は できない）。 */
 function Zu() {
   const zu = SEKKEI.shiryo.zu;
+  const items = sekkeiItems();
   return (
     <section className="flex min-w-0 flex-col gap-1" data-testid="sekkei-zu">
       <p className="text-base font-extrabold text-[#1d3557]">
@@ -158,7 +167,7 @@ function Zu() {
           <p className="text-lg font-extrabold">
             <RubyText text={zu.title} />
           </p>
-          {SEKKEI_ITEMS.map((it) => (
+          {items.map((it) => (
             <div key={it.id} className="flex items-center gap-2">
               <span className="w-16 shrink-0 text-base font-bold">
                 <RubyText text={it.label} />
@@ -225,34 +234,36 @@ function Hyo({
           </tr>
         </thead>
         <tbody>
-          {SEKKEI_ITEMS.filter((it: SekkeiItem) => !only || only.includes(it.id)).map((it) => {
-            const mark = marks?.[it.id];
-            const lit = glow?.has(it.id);
-            return (
-              <tr
-                key={it.id}
-                className={`border-t border-[#d0d7de] font-bold ${onPick ? "cursor-pointer hover:bg-[#f0f6ff]" : ""} ${lit ? GLOW : ""} ${mark === "ng" ? "bg-[#ffebe9]" : ""}`}
-                onClick={onPick ? () => onPick(it.id) : undefined}
-                data-pressable={onPick ? "" : undefined}
-                data-testid={`sekkei-row-${it.id}`}
-                data-hint-target={`sekkei-row-${it.id}`}
-                data-lit={lit ? "1" : "0"}
-              >
-                <td className={`${cell} font-extrabold break-words`}>
-                  <RubyText text={it.label} />
-                </td>
-                <td className={cell} data-hint-target="sekkei-col-need">
-                  <NeedBadge hissu={it.hissu} />
-                </td>
-                <td className={`${cell} break-words`}>
-                  <RubyText text={it.limit} />
-                </td>
-                <td className={`${cell} break-words text-[#424a53]`}>
-                  <RubyText text={it.ex} />
-                </td>
-              </tr>
-            );
-          })}
+          {sekkeiItems()
+            .filter((it: SekkeiShownItem) => !only || only.includes(it.id))
+            .map((it) => {
+              const mark = marks?.[it.id];
+              const lit = glow?.has(it.id);
+              return (
+                <tr
+                  key={it.id}
+                  className={`border-t border-[#d0d7de] font-bold ${onPick ? "cursor-pointer hover:bg-[#f0f6ff]" : ""} ${lit ? GLOW : ""} ${mark === "ng" ? "bg-[#ffebe9]" : ""}`}
+                  onClick={onPick ? () => onPick(it.id) : undefined}
+                  data-pressable={onPick ? "" : undefined}
+                  data-testid={`sekkei-row-${it.id}`}
+                  data-hint-target={`sekkei-row-${it.id}`}
+                  data-lit={lit ? "1" : "0"}
+                >
+                  <td className={`${cell} font-extrabold break-words`}>
+                    <RubyText text={it.label} />
+                  </td>
+                  <td className={cell} data-hint-target="sekkei-col-need">
+                    <NeedBadge hissu={it.hissu} need={it.need} />
+                  </td>
+                  <td className={`${cell} break-words`}>
+                    <RubyText text={it.limit} />
+                  </td>
+                  <td className={`${cell} break-words text-[#424a53]`}>
+                    <RubyText text={it.ex} />
+                  </td>
+                </tr>
+              );
+            })}
         </tbody>
       </table>
     </section>
@@ -455,7 +466,7 @@ function Awanai({ onDone }: { onDone: () => void }) {
     const label =
       p.side === "ticket"
         ? (SEKKEI.ticket.lines.find((l) => l.id === p.id)?.text ?? p.id)
-        : (SEKKEI_ITEMS.find((i) => i.id === p.id)?.label ?? p.id);
+        : (sekkeiItems().find((i) => i.id === p.id)?.label ?? p.id);
     logAnswer({
       kind: "task",
       itemId: "sekkei:awanai",
@@ -496,7 +507,7 @@ function Awanai({ onDone }: { onDone: () => void }) {
         />
         <GlossChips
           className="col-span-full"
-          texts={[...SEKKEI.ticket.lines.map((l) => l.text), ...SEKKEI_ITEMS.map((i) => i.label)]}
+          texts={[...SEKKEI.ticket.lines.map((l) => l.text), ...sekkeiItems().map((i) => i.label)]}
         />
       </div>
       <footer className="flex flex-wrap items-center gap-3 border-t-2 border-[#d0d7de] bg-[#f6f8fa] px-4 py-2">
@@ -744,7 +755,10 @@ function ChatMsg({
 function Naosu({ onDone }: { onDone: () => void }) {
   const pr = SEKKEI.pull;
   const nickname = useGame((s) => s.profile.nickname || s.profile.name) || t("ticket.you");
-  const [values, setValues] = useState<CodeValues>(() => initialCode());
+  // 決めた 形の コードは、画面を 開いた ときに 1回 読む
+  const [lines] = useState(() => sekkeiLines());
+  const kinds = pullKinds(lines);
+  const [values, setValues] = useState<CodeValues>(() => initialCode(lines));
   const [editing, setEditing] = useState<number | null>(null);
   const [phase, setPhase] = useState<"fix" | "review" | "done">("fix");
   const [commit, setCommit] = useState<{ ok: boolean; fix: string | null } | null>(null);
@@ -757,12 +771,12 @@ function Naosu({ onDone }: { onDone: () => void }) {
     setCommit(null);
   };
   const doCommit = () => {
-    const j = judgeCode(values);
+    const j = judgeCode(values, lines);
     logAnswer({
       kind: "task",
       itemId: "sekkei:code",
       label: t("sekkei.leadNaosu"),
-      answer: codeSummary(values),
+      answer: codeSummary(values, lines),
       result: j.ok ? "ok" : "ng",
     });
     setKindsDone(j.done);
@@ -774,7 +788,7 @@ function Naosu({ onDone }: { onDone: () => void }) {
       return;
     }
     playSfx("ng");
-    const first = pr.kinds.find((k) => k.id === j.wrongKinds[0]);
+    const first = kinds.find((k) => k.id === j.wrongKinds[0]);
     setCommit({ ok: false, fix: first?.fix ?? null });
   };
   const sendReview = () => {
@@ -833,7 +847,7 @@ function Naosu({ onDone }: { onDone: () => void }) {
         <span className="text-base font-extrabold">
           <RubyText text={t("sekkei.toDo")} />
         </span>
-        {pr.kinds.map((k) => (
+        {kinds.map((k) => (
           <span
             key={k.id}
             className={`rounded-full border-2 px-3 pt-0.5 text-base leading-[2] font-extrabold ${kindsDone[k.id] ? "border-[#1f7a55] bg-[#1f7a55] text-white" : "border-[#d0d7de] bg-white"}`}
@@ -845,8 +859,8 @@ function Naosu({ onDone }: { onDone: () => void }) {
           </span>
         ))}
       </div>
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-3 overflow-y-auto p-3">
-        <section className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-[#d0d7de]">
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto p-3 md:grid md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <section className="flex min-w-0 shrink-0 flex-col overflow-hidden rounded-xl border border-[#d0d7de]">
           <p className="flex flex-wrap items-center gap-3 border-b border-[#d0d7de] bg-[#f6f8fa] px-3 py-1.5 text-base font-extrabold">
             <span>Files changed</span>
             <code className="font-mono">{pr.file}</code>
@@ -858,8 +872,8 @@ function Naosu({ onDone }: { onDone: () => void }) {
               </span>
             )}
           </p>
-          <div className="font-mono text-[15px]">
-            {SEKKEI_LINES.map((l) => (
+          <div className="font-mono text-[13px] sm:text-[15px]">
+            {lines.map((l) => (
               <CodeRow
                 key={l.no}
                 line={l}
@@ -968,11 +982,11 @@ function CodeRow({
       data-testid={`sekkei-line-${line.no}`}
       data-editing={editing ? "true" : "false"}
     >
-      <span className="w-10 shrink-0 bg-[#f6f8fa] px-2 py-1 text-right text-[#57606a] select-none">
+      <span className="w-8 shrink-0 bg-[#f6f8fa] px-1 py-1 text-right text-[#57606a] select-none sm:w-10 sm:px-2">
         {line.no}
       </span>
       {editing ? (
-        <span className="flex min-w-0 flex-1 flex-wrap items-center px-2 py-0.5 whitespace-pre">
+        <span className="flex min-w-0 flex-1 flex-wrap items-center px-2 py-0.5 break-all whitespace-pre-wrap">
           {splitLine(line.code).map((part, i) =>
             "text" in part ? (
               <span key={i}>{part.text}</span>
@@ -989,7 +1003,7 @@ function CodeRow({
       ) : (
         <button
           type="button"
-          className={`min-w-0 flex-1 px-2 py-1 text-left whitespace-pre ${onPick ? "cursor-pointer hover:bg-[#f0f6ff]" : "cursor-default"}`}
+          className={`min-w-0 flex-1 px-2 py-1 text-left break-words whitespace-pre-wrap ${onPick ? "min-h-11 cursor-pointer hover:bg-[#f0f6ff] md:min-h-0" : "cursor-default"}`}
           disabled={!onPick}
           onClick={onPick}
           data-testid={`sekkei-line-btn-${line.no}`}

@@ -181,11 +181,8 @@
       "id": "shogai-owabi",
       "title": "山本社長への おわびの メール",
       "ask": "田中さんの 下書きを 直して、山本社長に 送りましょう。",
-      "context": "The learner (JLPT N5-N4) is a new employee at ネクストメイク, a Japanese IT company that runs the website of the client Aoba株式会社 (a matcha cafe company). This morning President Yamamoto of Aoba reported that the reservation button on the live website could not be pressed. The learner reproduced the problem (it happened only at smartphone width), wrote an issue, and the team fixed it and confirmed the fix on the live site. Now the learner writes a short apology and report email to the client, part by part.",
-      "to": {
-        "name": "山本社長（Aoba）",
-        "address": "yamamoto@aoba.example"
-      },
+      "context": "The learner (JLPT N5-N4) is a new employee at ネクストメイク, a Japanese IT company that runs the website of the client Aoba株式会社 (a matcha cafe company). This morning President Yamamoto of Aoba reported that the reservation button on the live website could not be pressed. The learner reproduced the problem (it happened only at smartphone width), found the cause (a coupon banner added the day before was on top of the button), wrote an issue, and the team fixed it and confirmed the fix on the live site. Now the learner writes a short apology and report email to the client, part by part.",
+      "to": { "name": "山本社長（Aoba）", "address": "yamamoto@aoba.example" },
       "from": "intern@nextmake.example",
       "draft": {
         "who": "田中さん",
@@ -278,6 +275,32 @@
           "check": "Does the [hokoku] sentence clearly report what was fixed (the reservation button that could not be pressed on smartphones) in past polite form?"
         },
         {
+          "id": "korekara",
+          "label": "これからの こと",
+          "frame": "これからは、〜。",
+          "prefill": "team-rule",
+          "fix": "これから 何を するかを、1つ 書きましょう。「これからは、〜。」",
+          "min": 6,
+          "must": [
+            "スマホ",
+            "すまほ",
+            "携帯",
+            "幅",
+            "テスト",
+            "てすと",
+            "見ます",
+            "みます",
+            "見る",
+            "みる",
+            "確認",
+            "かくにん",
+            "確かめ",
+            "たしかめ"
+          ],
+          "good": [["これから", "次から", "つぎから", "必ず", "かならず", "今後"]],
+          "check": "Does the [korekara] sentence say what the team will do from now on so that the same problem does not happen again (for example: check at smartphone width, too, whenever something is added)?"
+        },
+        {
           "id": "musubi",
           "label": "結び（さいごの あいさつ）",
           "frame": "よろしく 〜。",
@@ -312,6 +335,7 @@
           "Aobaの 山本です。",
           "早く 直して いただき、ありがとう ございました。",
           "スマホで 予約が できる ことを 確認しました。",
+          "これからの ことも、よく 分かりました。",
           "これからも よろしく お願いいたします。",
           "Aoba株式会社 山本"
         ]
@@ -342,7 +366,7 @@
         {
           "after": "atena",
           "label": "用件",
-          "text": "予約の 画面の 打ち合わせの 日程を ご相談 させて ください。次の 日時は いかがでしょうか。"
+          "text": "予約の ページの 打ち合わせの 日程を ご相談 させて ください。次の 日時は いかがでしょうか。"
         }
       ],
       "fields": [
