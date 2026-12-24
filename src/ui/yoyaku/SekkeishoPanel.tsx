@@ -553,7 +553,7 @@ function Mitsumori({ onDone }: { onDone: () => void }) {
           <span className="text-base leading-[1.8] font-bold">
             <GlossText text={MITSU.base.label} />
           </span>
-          <span className="rounded-full bg-[#1d3557] px-3 pt-2 pb-0.5 text-lg font-extrabold text-white [&_rt]:text-white">
+          <span className="rounded-full bg-[#1d3557] px-3 pt-3 pb-1 text-lg leading-tight font-extrabold text-white [&_rt]:text-white">
             <RubyText text={t("seiri.daysN", { n: MITSU.base.days })} />
           </span>
         </div>

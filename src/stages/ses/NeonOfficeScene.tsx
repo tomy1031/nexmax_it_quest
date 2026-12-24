@@ -74,6 +74,8 @@ import {
 } from "@/stages/ses/office30-parts";
 import { haradaLook, kimuraLook, okudaLook, speaking } from "@/stages/ses/ses-people";
 import { drawRuby } from "@/factory/text-canvas";
+import { carpetFloor, stoneFloor, WallPicture } from "@/factory/room-finish";
+import { Surface } from "@/stages/travel-art/surfaces";
 import { Walker, type Route } from "@/stages/ses/walker";
 import { Chibi } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
@@ -114,6 +116,46 @@ import { placePlayer } from "@/three/player";
  */
 
 const HALF = Math.PI / 2;
+/** 部屋の タイルカーペット（机の 島は ミント）と、ろうかの 石の 床。 */
+const FLOOR: [number, number, number, number] = [
+  OFFICE.minX,
+  OFFICE.minZ,
+  OFFICE.maxX,
+  OFFICE.maxZ,
+];
+const floor = carpetFloor(FLOOR, {
+  a: "#d9cbb6",
+  b: "#cfbfa8",
+  lamps: [
+    [-1.6, 0.2],
+    [1.6, -1.6],
+    [3.6, 1.6],
+    [-3.6, -1.8],
+  ],
+  marks: (ctx) => {
+    ctx.fillStyle = "#8fbfb4";
+    ctx.fillRect(-3.7, -1.2, 4.2, 3.2);
+    ctx.fillStyle = "#a6d0c6";
+    for (let x = 0; x < 8; x += 1)
+      for (let z = 0; z < 6; z += 1)
+        if ((x + z) % 2) ctx.fillRect(-3.6 + x * 0.5, -1.1 + z * 0.5, 0.5, 0.5);
+    ctx.strokeStyle = "#5f978c";
+    ctx.lineWidth = 0.05;
+    ctx.strokeRect(-3.62, -1.12, 4.04, 3.04);
+  },
+});
+const HALL_FLOOR: [number, number, number, number] = [
+  HALLWAY.minX,
+  OFFICE.maxZ,
+  HALLWAY.maxX,
+  HALLWAY.maxZ,
+];
+const hallFloor = stoneFloor(HALL_FLOOR, {
+  a: "#f1e8da",
+  b: "#e6dac8",
+  step: 0.6,
+  lamps: [[-4.2, 5.3]],
+});
 const DOOR_OUT: V3 = [DOOR_X, 0, 5.5];
 /** 窓の 前（自分・奥田さん）。 */
 const ME_WINDOW: V3 = [0.4, 0, -2.85];
@@ -634,6 +676,23 @@ export function NeonOfficeScene() {
       >
         <planeGeometry args={[OFFICE.maxX - OFFICE.minX, OFFICE_H - 0.42]} />
       </mesh>
+      <Surface extent={FLOOR} y={0.003} draw={floor} />
+      <Surface extent={HALL_FLOOR} y={0.003} draw={hallFloor} />
+      {/* ろうかと 部屋の 絵 */}
+      <WallPicture
+        src="ui/bg-area-ses.webp"
+        w={0.86}
+        h={0.62}
+        crop={[0.12, 0.05, 0.75]}
+        position={[DOOR_X + 1.42, 1.72, OFFICE.maxZ + 0.23]}
+      />
+      <WallPicture
+        src="ui/bg-area-deliver.webp"
+        w={1.5}
+        h={0.84}
+        position={[3.4, 1.75, OFFICE.maxZ - 0.03]}
+        yaw={Math.PI}
+      />
       <WalkSurface size={[13, 11]} center={[0, 1.2]} />
 
       {/* 入口の ドア（V7。横に すべって 開く）と カードを 読む 機械 */}

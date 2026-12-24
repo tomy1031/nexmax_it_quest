@@ -31,7 +31,7 @@ export function TakiMapView({ onClose }: { onClose: () => void }) {
       {/* どの 仕事の 地図か（2つ目の 仕事で、印は はじめに もどる） */}
       {mark.page && (
         <p
-          className="self-center rounded-full bg-[#1f6e94] px-3 text-base font-extrabold text-white"
+          className="self-center rounded-full bg-[#1f6e94] px-3 pt-2 pb-0.5 text-base leading-tight font-extrabold text-white"
           data-testid="taki-map-page"
         >
           <RubyText text={mark.page} />

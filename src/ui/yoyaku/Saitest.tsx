@@ -15,7 +15,7 @@ import { GeninFrame, GeninNext, Hitokoto } from "@/ui/yoyaku/GeninFrame";
 function Mark({ pass }: { pass: boolean }) {
   return (
     <span
-      className={`inline-block rounded-full px-2 pt-0.5 text-sm leading-[1.9] font-extrabold text-white [&_rt]:text-white ${pass ? "bg-[#1f7a55]" : "bg-[#b3261e]"}`}
+      className={`inline-block rounded-full px-2 pt-2 pb-0.5 text-sm leading-[1.6] font-extrabold text-white [&_rt]:text-white ${pass ? "bg-[#1f7a55]" : "bg-[#b3261e]"}`}
     >
       <RubyText text={t(pass ? "test.pass" : "test.fail")} />
     </span>

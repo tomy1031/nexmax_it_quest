@@ -711,84 +711,125 @@ export function doorLeafGeometry(): THREE.BufferGeometry {
   ]);
 }
 
-/** 窓の 外（町の 通り）。evening なら 夕方の 空（オレンジ）と 明かりの ついた 窓。 */
+/**
+ * 窓の 外（町の 通り）。evening なら 夕方の 空（オレンジ）と 明かりの ついた 窓。
+ * 窓は 近くから ななめに 見る ことが 多いので、空だけに ならない ように、ビル・店・街路樹を 高く 描く。
+ */
 export function drawStreet(
   ctx: CanvasRenderingContext2D,
   w: number,
   h: number,
   evening: boolean,
 ): void {
-  const sky = ctx.createLinearGradient(0, 0, 0, h);
-  if (evening) {
-    sky.addColorStop(0, "#5a4f8f");
-    sky.addColorStop(0.45, "#e9876b");
-    sky.addColorStop(0.75, "#ffc27a");
-  } else {
-    sky.addColorStop(0, "#8fd0f4");
-    sky.addColorStop(0.75, "#d9f0fb");
-  }
+  const pick = <T>(day: T, eve: T) => (evening ? eve : day);
+  const rect = (c: string, x: number, y: number, bw: number, bh: number) => {
+    ctx.fillStyle = c;
+    ctx.fillRect(x, y, bw, bh);
+  };
+  const puff = (c: string, x: number, y: number, r: number) => {
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  const ground = h * 0.78;
+  const sky = ctx.createLinearGradient(0, 0, 0, ground);
+  sky.addColorStop(0, pick("#7cc6f2", "#5a4f8f"));
+  sky.addColorStop(0.55, pick("#c3e6f8", "#e9876b"));
+  sky.addColorStop(1, pick("#f3f8f4", "#ffc27a"));
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, w, h);
-  if (!evening) {
-    ctx.fillStyle = "rgba(255,255,255,0.9)";
-    for (const [cx, cy, r] of [
-      [0.15, 0.18, 0.05],
-      [0.2, 0.16, 0.06],
-      [0.62, 0.12, 0.05],
-      [0.68, 0.14, 0.045],
-    ] as const) {
-      ctx.beginPath();
-      ctx.arc(cx * w, cy * h, r * h, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  } else {
-    ctx.fillStyle = "#ffe2a0";
-    ctx.beginPath();
-    ctx.arc(w * 0.78, h * 0.6, h * 0.07, 0, Math.PI * 2);
-    ctx.fill();
+  // 雲（下が 平らな 形）
+  for (const [cx, cy, r] of [
+    [0.1, 0.2, 0.07],
+    [0.37, 0.13, 0.055],
+    [0.63, 0.22, 0.075],
+    [0.9, 0.12, 0.06],
+  ] as const)
+    for (const [dx, k] of [
+      [-1.5, 0.62],
+      [-0.6, 0.95],
+      [0.4, 1.12],
+      [1.4, 0.7],
+    ] as const)
+      puff(
+        pick("rgba(255,255,255,0.92)", "rgba(255,205,180,0.6)"),
+        cx * w + dx * r * h,
+        cy * h - k * r * h * 0.4,
+        r * h * k,
+      );
+  if (evening) puff("#ffe2a0", w * 0.78, h * 0.55, h * 0.08);
+
+  // 遠くの ビル（空の 色に 近い）→ 近くの ビルと 家
+  for (let i = 0; i < 26; i += 1) {
+    const bh = h * (0.3 + ((i * 7) % 5) * 0.07);
+    rect(
+      pick(i % 2 ? "#bcd6e6" : "#cadfe9", i % 2 ? "#8a6684" : "#97708a"),
+      (i * w) / 25 - w * 0.02,
+      ground - bh,
+      w * 0.036,
+      bh,
+    );
   }
-  // 家と ビル（かげ）
-  const ground = h * 0.74;
-  for (let i = 0; i < 18; i += 1) {
-    const bw = w * (0.045 + ((i * 7) % 4) * 0.008);
-    const bh = h * (0.18 + ((i * 5) % 6) * 0.06);
-    const x = i * w * 0.058 - w * 0.01;
-    ctx.fillStyle = evening ? (i % 2 ? "#4a3d5e" : "#5a4766") : i % 2 ? "#c9d3dc" : "#e3d6c3";
-    ctx.fillRect(x, ground - bh, bw, bh);
-    if (i % 3 === 0) {
-      // 家の 屋根
-      ctx.fillStyle = evening ? "#3a2f4a" : "#8a5a4a";
+  const walls = pick(
+    ["#fbeed8", "#e6edf1", "#f3dccd", "#dfe9e2", "#f6e6c9"],
+    ["#6b5470", "#5d4c6c", "#75586c", "#5a5070", "#6a5468"],
+  );
+  const roofs = pick(["#5f7f9e", "#a7644f", "#6a7f86"], ["#3d3558", "#4a3450", "#3a3a58"]);
+  for (let i = 0; i < 14; i += 1) {
+    const bw = w * 0.058;
+    const x = (i * w) / 14 + w * 0.006;
+    const house = i % 3 === 1;
+    const bh = h * (house ? 0.27 : 0.42 + ((i * 5) % 4) * 0.055);
+    const y = ground - bh;
+    rect(walls[i % walls.length]!, x, y, bw, bh);
+    if (house) {
+      ctx.fillStyle = roofs[i % roofs.length]!;
       ctx.beginPath();
-      ctx.moveTo(x - bw * 0.1, ground - bh);
-      ctx.lineTo(x + bw / 2, ground - bh - h * 0.06);
-      ctx.lineTo(x + bw * 1.1, ground - bh);
+      ctx.moveTo(x - bw * 0.1, y);
+      ctx.lineTo(x + bw * 0.2, y - h * 0.09);
+      ctx.lineTo(x + bw * 0.8, y - h * 0.09);
+      ctx.lineTo(x + bw * 1.1, y);
       ctx.fill();
-    }
-    for (let r = 0; r < Math.floor(bh / (h * 0.07)); r += 1)
-      for (let c = 0; c < 2; c += 1) {
-        if ((i + r * 3 + c) % 3 === 0) continue;
-        ctx.fillStyle = evening ? ((i + r) % 4 ? "#ffd98a" : "#ffb86b") : "#9fb8cc";
-        ctx.fillRect(
-          x + bw * (0.2 + c * 0.4),
-          ground - bh + h * 0.03 + r * h * 0.07,
-          bw * 0.2,
-          h * 0.03,
+    } else rect(roofs[i % roofs.length]!, x - bw * 0.03, y - h * 0.014, bw * 1.06, h * 0.024);
+    // 窓
+    const rows = Math.floor((bh - h * 0.16) / (h * 0.085));
+    for (let r = 0; r < rows; r += 1)
+      for (let c = 0; c < 3; c += 1) {
+        const lit = (i + r * 2 + c) % 4 !== 0;
+        rect(
+          pick("#8fc0da", lit ? "#ffd98a" : "#463c5c"),
+          x + bw * (0.12 + c * 0.29),
+          y + h * 0.035 + r * h * 0.085,
+          bw * 0.19,
+          h * 0.05,
         );
       }
+    // 1階の 店（ガラスと ひさし）
+    rect(pick("#a9d3e2", "#ffd08a"), x + bw * 0.1, ground - h * 0.105, bw * 0.8, h * 0.105);
+    const n = 6;
+    for (let k = 0; k < n; k += 1)
+      rect(
+        k % 2 ? "#fff6e6" : ["#d9604c", "#3f8f7a", "#3f79ad"][i % 3]!,
+        x + (bw * k) / n,
+        ground - h * 0.135,
+        bw / n + 0.5,
+        h * 0.042,
+      );
   }
-  // 道・駐輪場の 自転車の かげ
-  ctx.fillStyle = evening ? "#4b4257" : "#9aa3ad";
-  ctx.fillRect(0, ground, w, h - ground);
-  ctx.fillStyle = evening ? "#6a6275" : "#c7ccd2";
-  ctx.fillRect(0, ground + h * 0.08, w, h * 0.02);
-  ctx.strokeStyle = evening ? "#2a2433" : "#59617a";
-  ctx.lineWidth = h * 0.008;
-  for (let i = 0; i < 6; i += 1) {
-    const x = w * (0.05 + i * 0.05);
-    for (const dx of [0, h * 0.07]) {
-      ctx.beginPath();
-      ctx.arc(x + dx, ground + h * 0.17, h * 0.03, 0, Math.PI * 2);
-      ctx.stroke();
-    }
+  // 歩道・道・白い 線
+  rect(pick("#e6dfd2", "#77697e"), 0, ground, w, h * 0.055);
+  rect(pick("#8e98a5", "#4b4257"), 0, ground + h * 0.055, w, h);
+  for (let i = 0; i < 24; i += 1)
+    rect(pick("#f4f4ee", "#a99bb0"), (i * w) / 24, ground + h * 0.135, w / 48, h * 0.014);
+  // 街路樹
+  const leaf = pick(["#7fbf63", "#93cd74", "#6dae58"], ["#4f5a5e", "#5a6664", "#465058"]);
+  for (let i = 0; i < 10; i += 1) {
+    const x = w * (0.045 + i * 0.1);
+    const top = ground - h * (0.27 + (i % 3) * 0.035);
+    rect(pick("#8a6552", "#3e3044"), x - h * 0.012, top, h * 0.024, ground - top + h * 0.03);
+    puff(leaf[2]!, x + h * 0.055, top + h * 0.02, h * 0.075);
+    puff(leaf[0]!, x - h * 0.05, top, h * 0.085);
+    puff(leaf[1]!, x + h * 0.01, top - h * 0.065, h * 0.085);
   }
 }

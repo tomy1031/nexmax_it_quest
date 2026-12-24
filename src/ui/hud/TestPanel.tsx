@@ -101,7 +101,7 @@ export function TestPanel({ mode, onDone }: { mode: TestMode; onDone: () => void
 function Lead({ text, done }: { text: string; done?: boolean }) {
   return (
     <p
-      className={`px-4 py-1 text-lg leading-[2] font-extrabold text-white ${done ? "bg-[#1f7a55]" : "bg-[#8f6626]"}`}
+      className={`lead-band px-4 py-1 text-lg leading-[2] font-extrabold ${done ? "is-done" : ""}`}
       role="status"
       data-testid="test-lead"
     >
@@ -185,7 +185,7 @@ function Browser({ address, children }: { address: ReactNode; children: ReactNod
 
 function PlainAddress({ url }: { url: string }) {
   return (
-    <span className="min-w-0 flex-1 truncate rounded-full bg-white px-3 py-0.5 text-sm font-bold text-[#5c463a]">
+    <span className="min-w-0 flex-1 basis-full truncate rounded-full bg-white px-3 py-0.5 text-sm font-bold text-[#5c463a] lg:basis-0">
       🔒 {url}
     </span>
   );
@@ -409,7 +409,7 @@ function Koumoku({ onDone }: { onDone: () => void }) {
         {/* 右: テスト項目の 表 */}
         <Side>
           <p
-            className="rounded-xl bg-[#8f6626] px-3 py-1 text-base leading-[2] font-extrabold text-white"
+            className="ask-box rounded-xl px-3 py-1 text-base leading-[2] font-extrabold"
             data-testid="test-point"
           >
             🎯 <RubyText text={k.point} />
@@ -569,7 +569,7 @@ export function ReserveForm({
           🍵 <RubyText text={t("test.siteName")} />
         </p>
       )}
-      <div className="flex flex-col gap-2 p-3">
+      <div className="flex flex-col gap-1.5 p-3">
         <p className="text-xl font-extrabold">
           📅 <RubyText text={f.title} />
         </p>
@@ -598,7 +598,7 @@ export function ReserveForm({
                     disabled={disabled}
                     readOnly={!onChange}
                     onChange={(e) => onChange?.(field.id, e.target.value)}
-                    className={`w-full min-w-0 rounded-lg border-2 bg-white px-2 py-0.5 text-base font-bold focus:border-[#1f9b6c] focus:outline-none sm:flex-1 ${onChange ? "min-h-11" : ""} ${result?.errors.includes(field.id) ? "border-[#d1242f]" : "border-[#b7cdb0]"}`}
+                    className={`w-full min-w-0 rounded-lg border-2 bg-white px-2 py-0.5 text-base font-bold focus:border-[#1f9b6c] focus:outline-none sm:flex-1 ${onChange ? "min-h-11 md:min-h-0" : ""} ${result?.errors.includes(field.id) ? "border-[#d1242f]" : "border-[#b7cdb0]"}`}
                     data-testid={`test-form-${field.id}`}
                   />
                 )}
@@ -1033,7 +1033,7 @@ function Kakunin({ stopped, onDone }: { stopped: boolean; onDone: () => void }) 
           {/* ほかの 人の 予約が 見えた: どう するか（行動の 判断） */}
           {!stopped && (page === "other" || picked !== null) && (
             <div className="flex flex-col gap-1.5" data-testid="test-choice">
-              <p className="rounded-xl bg-[#8f6626] px-3 py-1 text-lg leading-[2] font-extrabold text-white">
+              <p className="ask-box rounded-xl px-3 py-1 text-lg leading-[2] font-extrabold">
                 <RubyText text={k.choice.ask} />
               </p>
               {k.choice.options.map((o, i) => (

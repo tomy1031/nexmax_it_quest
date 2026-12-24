@@ -185,9 +185,6 @@ export function roomGeometry(): THREE.BufferGeometry {
     ),
     // 外の 歩道
     box(ROOM_W + 8, 0.1, 5, "#cfd3d6", { pos: [0, -0.06, 6.5] }),
-    ...Array.from({ length: 17 }, (_, i) =>
-      box(0.02, 0.004, 3.2, "#b9bec3", { pos: [-8 + i, -0.007, 5.65] }),
-    ),
     // かべ
     box(ROOM_W, WALL_H, 0.15, WALL, { pos: [0, WALL_H / 2, -4.075] }),
     box(0.15, WALL_H, ROOM_D, WALL, { pos: [-4.575, WALL_H / 2, 0] }),

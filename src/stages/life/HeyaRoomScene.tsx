@@ -3,6 +3,7 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { JpProp } from "@/factory/jp-props";
 import { Prop } from "@/factory/props";
+import { HomeOutside } from "@/factory/town-backdrop";
 import { addWorldBoxUv, texturedFlatMaterial } from "@/factory/surface-textures";
 import { SunbeamPatch, WallAoStrip, WoodFloor } from "@/factory/wood-texture";
 import { onFx } from "@/stages/events";
@@ -167,7 +168,7 @@ export function HeyaRoomScene() {
   return (
     <>
       <Lights preset="room" />
-      <color attach="background" args={["#d8f3ff"]} />
+      <HomeOutside />
       <mesh geometry={room} material={mat} />
       <mesh geometry={outlet} material={FLAT} raycast={() => null} />
       <WoodFloor

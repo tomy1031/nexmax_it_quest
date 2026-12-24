@@ -133,7 +133,7 @@ export function ResearchPanel({ siteId, onDone }: { siteId: string; onDone: () =
         </ul>
         {question ? (
           <>
-            <div className="rounded-2xl bg-[#8f6626] px-3 py-2 text-white">
+            <div className="ask-box rounded-2xl px-3 py-2">
               <p className="text-sm font-extrabold">
                 <RubyText text={t("research.q")} /> {step + 1} / {site.questions.length}
               </p>

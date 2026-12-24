@@ -269,7 +269,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
 
       {/* 今 する こと */}
       <p
-        className={`px-4 py-2 text-xl leading-[2.1] font-extrabold text-white ${phase === "done" ? "bg-[#1f7a55]" : "bg-[#8f6626]"}`}
+        className={`lead-band px-4 py-2 text-xl leading-[2.1] font-extrabold ${phase === "done" ? "is-done" : ""}`}
         role="status"
         data-testid="ticket-lead"
       >
