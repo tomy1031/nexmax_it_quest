@@ -569,7 +569,7 @@ test("SES スキルシートと 面接: キーが 無い 人も、練習から �
       JSON.stringify({
         state: {
           sheet: {
-            skills: { gengo: { javascript: 2 } },
+            skills: { gengo: { javascript: 3 } },
             custom: [],
             keiken: ["school-app"],
             tokui: "",

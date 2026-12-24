@@ -349,6 +349,7 @@
           "t": "pause",
           "ms": 3000
         },
+        { "t": "focus", "target": "stranger" },
         {
           "t": "say",
           "who": "people",
@@ -465,6 +466,7 @@
             }
           }
         },
+        { "t": "unfocus" },
         {
           "t": "say",
           "who": "okuda",

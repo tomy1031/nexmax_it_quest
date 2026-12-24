@@ -1,6 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { passListening, STEP_TIMEOUT, passWordPreview, tapMic } from "./helpers";
+import {
+  passListening,
+  STEP_TIMEOUT,
+  passWordPreview,
+  tapMic,
+  passTimeCardIfShown,
+} from "./helpers";
 import { passHanasu, passNeon } from "./neon-common";
 
 /**
@@ -323,6 +329,7 @@ async function runStage(page: Page, voice: boolean) {
   };
 
   while (Date.now() < deadline) {
+    if (await passTimeCardIfShown(page)) continue;
     const p = await play(page);
     if (p.panel?.id === "listening-lines") {
       await passListening(page, p.panel.mode!);

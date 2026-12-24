@@ -194,7 +194,7 @@ export function NeonMeetingScene() {
       // 木村さんの 顔（下の 半分に 答える 欄が 出る）
       kimura: {
         pos: [0.12, 1.45, 0.05],
-        look: [KIMURA.seat[0], 0.8, KIMURA.seat[2]],
+        look: [KIMURA.seat[0], 0.52, KIMURA.seat[2]],
         fov: 52,
         tall: { pos: [0.12, 1.5, 0.05], look: [KIMURA.seat[0], 0.74, KIMURA.seat[2]], fov: 62 },
       },

@@ -123,6 +123,17 @@ export function NeonLobbyScene() {
       reception: { pos: [-1.3, 1.85, -0.6], look: [-4.0, 1.15, -3.2], fov: 52 },
       // ゲート（右手前の 高い 所から 3台と、通った 先）
       gate: { pos: [4.9, 2.1, -2.6], look: [2.3, 0.8, -6.3], fov: 50 },
+      // うしろから 来た 人の 顔（自分の 前から。下の 半分に 答える 欄が 出る）
+      stranger: {
+        pos: [STRANGER_WAIT[0] - 0.55, 1.45, STRANGER_WAIT[1] - 1.6],
+        look: [STRANGER_WAIT[0], 0.5, STRANGER_WAIT[1]],
+        fov: 52,
+        tall: {
+          pos: [STRANGER_WAIT[0] - 0.55, 1.45, STRANGER_WAIT[1] - 1.6],
+          look: [STRANGER_WAIT[0], 0.75, STRANGER_WAIT[1]],
+          fov: 62,
+        },
+      },
       // エレベーターの 上の 看板 2つ（ホールの まん中から 見上げる）
       "elevator-signs": {
         pos: [(LIFT_LOW_X + LIFT_HIGH_X) / 2, 1.6, LIFT_BACK_Z + 5.8],
@@ -176,6 +187,14 @@ export function NeonLobbyScene() {
       usePlay.subscribe((s, prev) => {
         if (s.focus === "reception" && prev.focus !== "reception")
           placePlayer(ME_AT_COUNTER[0], ME_AT_COUNTER[2], Math.PI);
+        // 遅い PCで まだ 歩いて いても、顔の アップの ときは もう 自分の うしろに いる
+        if (s.focus === "stranger" && prev.focus !== "stranger")
+          setStranger((r) => ({
+            key: (r?.key ?? 0) + 1,
+            start: STRANGER_WAIT,
+            pts: [],
+            face: yawTo(STRANGER_WAIT, GATE_FRONT),
+          }));
       }),
     [],
   );

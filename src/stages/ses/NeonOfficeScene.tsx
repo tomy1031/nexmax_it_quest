@@ -283,6 +283,17 @@ export function NeonOfficeScene() {
         fov: 52,
       },
       "okuda-pc": { pos: [-1.6, 1.95, 2.05], look: [-1.7, 0.78, DESK_Z - 0.1], fov: 44 },
+      // 奥田さんの 顔（机の 向こうから。下の 半分に 答える 欄が 出る）
+      "okuda-kao": {
+        pos: [OKUDA_X + 0.25, 1.45, DESK_Z - 1.0],
+        look: [OKUDA_X + 0.1, 0.5, CHAIR_Z],
+        fov: 52,
+        tall: {
+          pos: [OKUDA_X + 0.25, 1.45, DESK_Z - 1.0],
+          look: [OKUDA_X, 0.68, CHAIR_Z],
+          fov: 62,
+        },
+      },
       clock: { pos: [CLOCK[0] - 0.3, 1.6, 1.6], look: CLOCK, fov: 40 },
       shelf: cineShot(SHELF_PAN),
       "design-monitor": {
@@ -652,7 +663,7 @@ export function NeonOfficeScene() {
         w={0.86}
         h={0.62}
         crop={[0.12, 0.05, 0.75]}
-        position={[DOOR_X + 1.42, 1.72, OFFICE.maxZ + 0.23]}
+        position={[DOOR_X + 1.78, 1.72, OFFICE.maxZ + 0.23]}
       />
       <WallPicture
         src="ui/bg-area-deliver.webp"

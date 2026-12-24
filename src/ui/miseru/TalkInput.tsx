@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { SettingsScreen } from "@/app/SettingsScreen";
 import { MISERU, SAY_MAX_CHARS } from "@/lib/miseru";
 import { t, type UiKey } from "@/lib/t";
@@ -16,6 +16,7 @@ export function TalkInput({
   onSend,
   onType,
   heard,
+  extra,
   testid,
 }: {
   voice?: Voice;
@@ -26,6 +27,8 @@ export function TalkInput({
   onType?: (text: string) => void;
   /** 声で 聞きとった 文。欄に 入れて、自分で 見て 直してから 送る。 */
   heard?: string;
+  /** 「声で 話す」の 横に ならべる ボタン。 */
+  extra?: ReactNode;
   testid: string;
 }) {
   const [text, setText] = useState("");
@@ -128,6 +131,7 @@ export function TalkInput({
               </div>
             </div>
           )}
+          {extra}
         </div>
       )}
       {settings && (

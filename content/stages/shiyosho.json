@@ -408,6 +408,7 @@
         {
           "t": "unfocus"
         },
+        { "t": "focus", "target": "okuda-kao" },
         {
           "t": "say",
           "who": "okuda",
@@ -450,6 +451,7 @@
             }
           }
         },
+        { "t": "unfocus" },
         {
           "t": "say",
           "who": "okuda",

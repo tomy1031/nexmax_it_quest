@@ -1289,9 +1289,7 @@
             }
           ]
         },
-        {
-          "t": "unfocus"
-        },
+        { "t": "focus", "target": "kimura" },
         {
           "t": "by-var",
           "var": "wazacan",
@@ -1533,6 +1531,7 @@
             }
           ]
         },
+        { "t": "unfocus" },
         {
           "t": "panel",
           "id": "talk",

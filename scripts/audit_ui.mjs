@@ -880,7 +880,38 @@ async function main() {
       }
       await page.setViewportSize({ width: 1280, height: 720 });
     }
+    /** ネオンモールの 仕事の 画面（docs/design/29_ネオンモールの仕事.md）。PCと スマホの 縦の 2つの 大きさで 見る。 */
+    async function auditNeon() {
+      await seedStorage(page);
+      for (const [size, w, h] of [
+        ["pc", 1280, 720],
+        ["sp", 390, 844],
+      ]) {
+        await page.setViewportSize({ width: w, height: h });
+        for (const [name, url, mode] of [
+          ["41_01_shashin", "/stage/hajimete?fast=1&from=s04-mado", "shashin"],
+          ["41_02_wakeru", "/stage/hajimete?fast=1&from=s05-rule", "wakeru"],
+          ["41_03_erabu", "/stage/shiyosho?fast=1&from=s07-miseru", "erabu"],
+          ["41_04_toosu", "/stage/shiyosho?fast=1&from=s07-miseru", "toosu:han"],
+          ["41_05_point", "/stage/shokudo?fast=1&from=s02-erabu", "point"],
+          ["41_06_tokei", "/stage/card?fast=1&from=s02-dou", "tokei"],
+          ["41_07_tomatta", "/stage/card?fast=1&from=s02-dou", "tomatta"],
+          ["41_08_ichipun", "/stage/kisha?fast=1&from=s04-yugata", "ichipun"],
+        ]) {
+          await page.goto(`${baseUrl}${url}`, { waitUntil: "domcontentloaded" });
+          await page.waitForFunction(() => Boolean(window.__quest?.play().scene), null, {
+            timeout: 60000,
+          });
+          await closePreview();
+          await page.evaluate((m) => window.__quest.openPanel("neon", m), mode);
+          await page.waitForSelector(`[data-testid="neon-${mode.split(":")[0]}"]`);
+          await checkScreen(`${name}_${size}`);
+        }
+      }
+      await page.setViewportSize({ width: 1280, height: 720 });
+    }
     const group = {
+      neon: auditNeon,
       taki: auditTaki,
       manga: auditManga,
       komaru: auditKomaru,
@@ -1290,6 +1321,7 @@ async function main() {
     await auditManga();
     await auditKomaru();
     await auditTehon();
+    await auditNeon();
 
     // 06. 修了証
     await page.goto(`${baseUrl}/certificate/stage1`, { waitUntil: "load" });

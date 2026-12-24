@@ -129,6 +129,13 @@ function isGreetingLine(x: string): boolean {
   return bare.length <= 12 && /(さん|さま|様|先輩|せんぱい)$/.test(bare);
 }
 
+/** 「〜ですから。」「〜ますから。」の 理由の 文（です・ますの 文と 同じに 見る。lenient の ときだけ）。 */
+const POLITE_KARA = /(?:です|ます|ました|でした|ません)から$/;
+const politeEnd = (x: string, lenient: boolean): boolean => {
+  const end = x.replace(/[、,\s」』）)]+$/, "");
+  return POLITE_END.test(end) || (lenient && POLITE_KARA.test(end));
+};
+
 /**
  * 文の おわりが です・ます の 形か（「。」「？」などは 見ない）。複数の 文なら、どれも。
  * lenient: あいさつ・名前だけ・「：」で 終わる 行は 見ない（質問の 欄だけ。ほかの 画面は 今まで どおり）。
@@ -137,14 +144,12 @@ export function endsPolite(text: string, lenient = false): boolean {
   const all = sentencesOf(text);
   const sentences = lenient ? all.filter((x) => !isGreetingLine(x)) : all;
   if (sentences.length === 0) return false;
-  return sentences.every((x) => POLITE_END.test(x.replace(/[、,\s」』）)]+$/, "")));
+  return sentences.every((x) => politeEnd(x, lenient));
 }
 
 /** です・ます で 終わって いない 行（どの 行が 悪いかを 見せる ため。lenient の 見かた）。 */
 export function impoliteLines(text: string): string[] {
-  return sentencesOf(text).filter(
-    (x) => !isGreetingLine(x) && !POLITE_END.test(x.replace(/[、,\s」』）)]+$/, "")),
-  );
+  return sentencesOf(text).filter((x) => !isGreetingLine(x) && !politeEnd(x, true));
 }
 
 /**

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { sort } from "./marine-common";
-import { STEP_TIMEOUT, passListening, passWordPreview } from "./helpers";
+import { STEP_TIMEOUT, passListening, passWordPreview, passTimeCardIfShown } from "./helpers";
 import { passHanasu, passNeon } from "./neon-common";
 
 /**
@@ -162,6 +162,7 @@ test("SES 帰社日を キーが 無い 人の 道（書いて 答える）で �
   };
 
   while (Date.now() < deadline) {
+    if (await passTimeCardIfShown(page)) continue;
     const p = await play(page);
     if (p.wordPreview) {
       await shot(`preview-${p.sectionId}`, 300);

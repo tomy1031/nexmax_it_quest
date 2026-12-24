@@ -192,6 +192,7 @@
           "text": "同期の 田中さんです。",
           "pose": "guide"
         },
+        { "t": "focus", "target": "douki" },
         {
           "t": "say",
           "who": "tanaka",
@@ -277,6 +278,7 @@
             }
           }
         },
+        { "t": "unfocus" },
         {
           "t": "say",
           "who": "nexmax",

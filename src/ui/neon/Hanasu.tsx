@@ -98,6 +98,19 @@ export function Hanasu({ onDone }: { onDone: (answer?: HanasuAnswer) => void }) 
             placeholder={UI.place}
             onSend={send}
             testid="hanasu"
+            extra={
+              shown.length > 0 && (
+                <button
+                  type="button"
+                  className="btn btn-ghost min-h-11 px-3 py-1 text-base"
+                  onClick={() => setFrames((x) => !x)}
+                  aria-expanded={frames}
+                  data-testid="hanasu-frames"
+                >
+                  <RubyText text={UI.frames} />
+                </button>
+              )
+            }
           />
           {spoken && (
             <p className="text-cocoa text-base font-bold" data-testid="hanasu-heard">
@@ -109,24 +122,7 @@ export function Hanasu({ onDone }: { onDone: (answer?: HanasuAnswer) => void }) 
               <RubyText text={t("talk.feedback.repeat")} />
             </p>
           )}
-          {(shown.length > 0 || h.ladder) && (
-            <div className="flex flex-wrap items-start gap-2">
-              {shown.length > 0 && (
-                <button
-                  type="button"
-                  className="btn btn-ghost min-h-11 px-3 py-1 text-base"
-                  onClick={() => setFrames((x) => !x)}
-                  aria-expanded={frames}
-                  data-testid="hanasu-frames"
-                >
-                  <RubyText text={UI.frames} />
-                </button>
-              )}
-              {h.ladder && (
-                <HintLadder ladder={h.ladder} className={`min-w-0 flex-1 ${HINT_ROW}`} />
-              )}
-            </div>
-          )}
+          {h.ladder && <HintLadder ladder={h.ladder} className={`min-w-0 ${HINT_ROW}`} />}
           {frames && (
             <div className="flex flex-wrap gap-2" data-testid="hanasu-frame-list">
               {shown.map((f) => (
