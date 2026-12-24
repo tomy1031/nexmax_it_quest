@@ -3,7 +3,8 @@ import { passListening, passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
- * 仕事「お客さまへの メール：会議の 日を 決める」（docs/design/09_チケットと朝礼.md §13）を 最初から 最後まで 通す。
+ * 仕事「採用ページの 公開と、会議の メール」（docs/design/09_チケットと朝礼.md §13）を 最初から 最後まで 通す。
+ * 自分の 席で 採用ページを 2つの 幅で 見る（「応募する」を 押して、ヘンディさんに 答える）→ 公開する →
  * ヘンディさんと 話す → かべの 画面 → 予定の 表で 空いて いる こまを 3つ（1回目は 予定の ある こまを 押す）→
  * 見本の メール（なぜ？を 1つ 開く）→ 選ぶ 問題 2つ → 自分の 席で メールを 書く（1回目は わざと まちがえる）→
  * 山田さんの メール → 選ぶ 問題 → 山本社長の 返事（候補日の 2つ目）→ 予定に 入れる（1回目は ちがう こま）→
@@ -53,6 +54,50 @@ function day(n: number): { md: string; w: string } {
   return { md: `${d.getMonth() + 1}月${d.getDate()}日`, w: "日月火水木金土"[d.getDay()]! };
 }
 const slot = (n: number, time: string) => `${day(n).md}（${day(n).w}）${time}`;
+
+/** 公開の 前に、PCの 幅と スマホの 幅で 見て、「応募する」を 押す。 */
+async function miru(page: Page) {
+  await expect(page.getByTestId("kokai")).toHaveAttribute("data-mode", "saiyo:miru");
+  await expect(page.getByTestId("kokai-step-pc")).toHaveAttribute("data-done", "true");
+  for (const id of ["sp", "obo"])
+    await expect(page.getByTestId(`kokai-step-${id}`)).toHaveAttribute("data-done", "false");
+  await expect(page.getByTestId("kokai-next")).toHaveCount(0);
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/mail-kokai-1-pc.png` });
+  await page.getByTestId("kokai-haba-sp").click();
+  await expect(page.getByTestId("kokai-phone")).toBeVisible();
+  await expect(page.getByTestId("kokai-step-sp")).toHaveAttribute("data-done", "true");
+  await page.getByTestId("kokai-obo").click();
+  await expect(page.getByTestId("kokai-obo-done")).toBeVisible();
+  await expect(page.getByTestId("kokai-step-obo")).toHaveAttribute("data-done", "true");
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${SHOTS}/mail-kokai-2-sp.png` });
+  await page.getByTestId("kokai-obo-close").click();
+  await expect(page.getByTestId("kokai-obo-done")).toHaveCount(0);
+  // 3つ 見ても、ヘンディさんに 答えるまでは 先へ 行けない
+  await expect(page.getByTestId("kokai-next")).toHaveCount(0);
+  await page.getByTestId("kokai-say-input").fill("スマホです。");
+  await page.getByTestId("kokai-say-send").click();
+  expect(await plain(page, "kokai-reply")).toContain("スマホの 幅も 見ましょう");
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${SHOTS}/mail-kokai-3-done.png` });
+  await page.getByTestId("kokai-next").click();
+}
+
+/** 山本社長の チャット →「公開する」→ 見て いる 人が 3つ 出る。 */
+async function kokai(page: Page) {
+  await expect(page.getByTestId("kokai")).toHaveAttribute("data-mode", "saiyo:kokai");
+  await expect(page.getByTestId("yoyaku-msg").first()).toHaveAttribute("data-who", "yamamoto");
+  await page.getByTestId("kokai-press").click();
+  await expect(page.getByTestId("kokai-done")).toBeVisible();
+  for (const id of ["shacho", "gakusei", "kazu"]) {
+    await expect(page.getByTestId("kokai-e")).toHaveAttribute("data-e", id);
+    if (id === "kazu") await expect(page.getByTestId("kokai-counter")).toContainText("48");
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${SHOTS}/mail-kokai-4-${id}.png` });
+    await page.getByTestId("kokai-next").click();
+  }
+}
 
 async function find(page: Page) {
   await expect(page.getByTestId("nittei")).toHaveAttribute("data-step", "find");
@@ -124,7 +169,7 @@ async function write(page: Page) {
   await page.screenshot({ path: `${SHOTS}/mail-write-2-fail.png` });
   // 2回目: 件名・宛名・候補日を 直す（候補日の 2つ目が 予定の ある 日の まま → その 欄だけ 直す ことが 出る）
   await fill({
-    subject: "予約の 画面の 打ち合わせの 日程の ご相談",
+    subject: "予約の ページの 打ち合わせの 日程の ご相談",
     atena: "Aoba株式会社 山本様",
     kouho1: slot(2, "10:00〜11:00"),
     kouho3: `${day(5).md.replace("月", "/").replace("日", "")}(${day(5).w}) 13:00-14:00`,
@@ -252,6 +297,8 @@ test("日程の メールの ステージを 最初から 最後まで 通す", 
           await page.waitForTimeout(500);
           await page.screenshot({ path: `${SHOTS}/mail-zz-certificate.png` });
           expect(panels).toEqual([
+            "kokai:saiyo:miru",
+            "kokai:saiyo:kokai",
             "nittei:aoba-meeting:find",
             "nittei:aoba-meeting:sample",
             "mail:aoba-nittei",
@@ -261,6 +308,7 @@ test("日程の メールの ステージを 最初から 最後まで 通す", 
           ]);
           expect(tips).toEqual(["nittei-mail"]);
           expect(waits).toEqual([
+            "click:my-desk",
             "click:hendy",
             "click:cal-screen",
             "click:my-desk",
@@ -278,6 +326,8 @@ test("日程の メールの ステージを 最初から 最後まで 通す", 
             }[];
             const writes = rows.filter((r) => r.kind === "write");
             expect(writes.length).toBeGreaterThan(0);
+            // 公開の 前の「学生さんは、何を 使って 見ますか。」の 答え
+            expect(rows.filter((r) => r.item_id === "free:kokai:saiyo:kiku")).toHaveLength(1);
             // メールの 欄ごとに 1行（わざと 2回 まちがえて、3回目で 合格）
             const subject = rows.filter((r) => r.item_id === "mail:aoba-nittei:subject");
             expect(subject.map((r) => r.try)).toEqual([1, 2, 3]);
@@ -301,6 +351,12 @@ test("日程の メールの ステージを 最初から 最後まで 通す", 
           }
           expect(errors).toEqual([]);
           return;
+        case "kokai:saiyo:miru":
+          await miru(page);
+          break;
+        case "kokai:saiyo:kokai":
+          await kokai(page);
+          break;
         case "nittei:aoba-meeting:find":
           await find(page);
           break;
