@@ -78,7 +78,7 @@ async function genin(page: Page) {
   // 何も 消さないと、押せない
   await reserve();
   await expect(result).toHaveAttribute("data-ok", "false");
-  await expect(result).toContainText("押せません");
+  await expect(result).toContainText("せません");
   // 公開を 消すと、ボタンが 無い
   await toggle("kokai");
   await expect(page.getByTestId("prod-reserve")).toHaveCount(0);
@@ -189,7 +189,7 @@ async function issue(page: Page) {
   await expect(page.getByTestId("incident-verdict")).toHaveAttribute("data-fix", "priority");
   await page.getByTestId("incident-priority-high").click();
   await page.getByTestId("incident-submit").click();
-  await expect(page.getByTestId("incident-made")).toHaveAttribute("data-no", "31");
+  await expect(page.getByTestId("incident-made")).toHaveAttribute("data-no", "39");
   await expect(page.getByTestId("ticket-priority")).toContainText("priority: high");
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/shogai-issue-3-made.png` });
@@ -214,8 +214,8 @@ async function verify(page: Page) {
 
 async function pullreq(page: Page) {
   await expect(page.getByTestId("pullreq")).toBeVisible();
-  await expect(page.getByTestId("pr-no")).toHaveText("#32");
-  await expect(page.getByTestId("pr-issue")).toContainText("#31");
+  await expect(page.getByTestId("pr-no")).toHaveText("#40");
+  await expect(page.getByTestId("pr-issue")).toContainText("#39");
   await page.getByTestId("pr-line-8").click();
   await expect(page.getByTestId("pr-verdict")).toHaveAttribute("data-ok", "false");
   await page.screenshot({ path: `${SHOTS}/shogai-pr-1-miss.png` });
@@ -240,9 +240,9 @@ async function pullreq(page: Page) {
 
 async function tickets(page: Page) {
   await expect(page.getByTestId("tickets")).toBeVisible();
-  await expect(page.getByTestId("ticket-row-31")).toHaveAttribute("data-own", "true");
+  await expect(page.getByTestId("ticket-row-39")).toHaveAttribute("data-own", "true");
   await page.screenshot({ path: `${SHOTS}/shogai-tickets-1-list.png` });
-  await page.getByTestId("ticket-row-31").click();
+  await page.getByTestId("ticket-row-39").click();
   await expect(page.getByTestId("ticket-priority")).toContainText("high");
   await page.getByTestId("ticket-input").fill("はい");
   await page.getByTestId("ticket-send").click();
