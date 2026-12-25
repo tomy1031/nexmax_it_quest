@@ -37,7 +37,7 @@ const CHOREI_LEFT: ListenSpot = {
 /** 朝礼: 3人とも 入る。 */
 const CHOREI_ALL: ListenSpot = {
   ...CHOREI,
-  base: { pos: [-2.15, 1.62, 5.35], look: [-2.8, 0.95, 1.7], fov: 50 },
+  base: { pos: [-2.15, 1.6, 5.0], look: [-2.8, 0.95, 1.7], fov: 55 },
   left: 0.54,
 };
 
