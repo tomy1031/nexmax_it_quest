@@ -146,7 +146,9 @@ async function runStage(page: Page, voice: boolean) {
   const panels: string[] = [];
   const tips: string[] = [];
   const verdicts: string[] = [];
-  const wrongChoice = new Set<string>();
+  const said: Record<string, string[]> = {
+    gate: ["すみません。受付で 聞いて ください。"],
+  };
   // GitHub の 機械が 遅い 日は 14分を こえる（最後の せりふの 前で 切れた。2026-12-25）
   const deadline = Date.now() + 26 * 60 * 1000;
 
