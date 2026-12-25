@@ -1,8 +1,9 @@
 import * as THREE from "three";
+import { artPart, mergeArt } from "@/factory/art-parts";
 import { block, box, cyl, merge, paint } from "@/factory/kit";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
-import { put } from "@/stages/life/konbini-parts";
+import { glint, put } from "@/stages/life/konbini-parts";
 import type { Rect, V3 } from "@/three/layout";
 
 /**
@@ -56,45 +57,101 @@ export const PINK = "#c43d6b";
 const staff = (o: Partial<AvatarConfig>): AvatarConfig =>
   ({
     ...DEFAULT_AVATAR,
-    outfit: "suit",
-    eyes: "smile",
+    outfit: "casual",
+    casualStyle: "apron",
+    coat: PINK,
+    coat2: "#ffffff",
     suit: PINK,
     shirt: "#ffffff",
     tie: "#ffffff",
     pants: "#2c2f36",
     bag: false,
+    bagStyle: "none",
     ...o,
   }) as AvatarConfig;
 export const TENIN_LOOK = staff({
   figure: "f",
   hair: "#5a3a26",
-  hairStyle: "bob",
+  hairStyle: "clipbob",
+  eyes: "sparkle",
+  mouth: "open",
   height: 162,
 });
 export const CASHIER_LOOK = staff({
   figure: "f",
   hair: "#2b2019",
-  hairStyle: "ponytail",
+  hairStyle: "budtail",
+  eyes: "softAlmond",
+  glasses: true,
+  glassesStyle: "round",
   height: 158,
 });
 
 const WALL = "#fdf8f2";
 const SHELF = "#f6f1ea";
-const STEEL = "#c7cfd8";
+const STEEL = "#e6eaec";
 const WOOD = "#d9b283";
-const GOODS = ["#f4b6c2", "#9ad0ec", "#ffe08a", "#a9dcb4", "#c9b8ee", "#ffc59a"];
+/** おくの たなの うしろの 板（うすい ピンク・水色・若草）。 */
+const BACKS = ["#fbd9e2", "#d3eaf6", "#dcefd6"];
+/** 小物の 絵（mise-zakka）の 台紙の 色。 */
+const CARD = ["#fbd3dc", "#cfe8f7", "#fdebb8", "#d3efd6", "#e3d9f6", "#ffdcc2"];
 
-/** 商品の 列（x 0〜len に ならび、+z を 向く）。 */
-function goods(len: number, seed: number, h = 0.24): THREE.BufferGeometry[] {
-  const n = Math.floor(len / 0.17);
+/** つるした 小物（横 cols 列・たて rows 列。まん中が 原点。+z を 向く）。 */
+function hung(cols: number, rows: number, seed: number): THREE.BufferGeometry[] {
+  return Array.from({ length: cols * rows }, (_, i) =>
+    artPart("mise-zakka", {
+      at: [
+        ((i % cols) - (cols - 1) / 2) * 0.19,
+        ((rows - 1) / 2 - Math.floor(i / cols)) * 0.205,
+        0.004 + ((i * 7 + seed) % 3) * 0.006,
+      ],
+      size: [0.18, 0.18],
+      cell: (i * 5 + seed * 7) % 32,
+    }),
+  );
+}
+
+/** 箱入りの 小物の 列（x 0〜len に ならび、+z を 向く。前の 面は 小物の 絵）。 */
+function boxes(len: number, seed: number, h: number, depth = 0.16): THREE.BufferGeometry[] {
+  const w = h * 0.92;
+  const n = Math.floor(len / (w + 0.012));
+  const gap = (len - n * w) / n;
   return Array.from({ length: n }, (_, i) => {
-    const k = (i * 5 + seed * 3) % 7;
-    const c = GOODS[(i + seed) % GOODS.length]!;
-    const hh = h * (0.62 + (k % 4) * 0.12);
-    return k % 3 === 0
-      ? cyl(0.055, hh, c, { pos: [0.085 + i * 0.17, hh / 2, 0] }, 10)
-      : box(0.13, hh, 0.12, c, { pos: [0.085 + i * 0.17, hh / 2, 0] });
-  });
+    // 同じ 物を 2つずつ ならべる
+    const cell = ((i >> 1) * 5 + seed * 3) % 32;
+    const x = (i + 0.5) * (w + gap);
+    return [
+      block(w, h, depth, CARD[(i + seed) % 6]!, { pos: [x, 0, -depth / 2], round: 0.012 }),
+      artPart("mise-zakka", { at: [x, h / 2, 0.002], size: [w - 0.008, h - 0.008], cell }),
+    ];
+  }).flat();
+}
+
+/** 丸い かご（中に まるい 小物が 山に なる）。 */
+function basket(x: number, seed: number): THREE.BufferGeometry[] {
+  const c = ["#f58fa8", "#7cc3e8", "#ffd66b", "#9ad48a"];
+  return [
+    cyl(0.085, 0.11, ["#fffaf2", "#f7c3d2", "#cfe8f7"][seed % 3]!, { pos: [x, 0.055, -0.09] }, 12),
+    cyl(0.09, 0.016, WOOD, { pos: [x, 0.112, -0.09] }, 12),
+    ...[0, 1, 2, 3].map((i) =>
+      paint(new THREE.IcosahedronGeometry(0.042, 1), c[(i + seed) % 4]!).translate(
+        x + Math.cos(i * 1.57) * 0.04,
+        0.135 + (i === 0 ? 0.03 : 0),
+        -0.09 + Math.sin(i * 1.57) * 0.035,
+      ),
+    ),
+  ];
+}
+
+/** 商品の 列（x 0〜len に ならび、+z を 向く）。箱を 2だんに 積み、はしに かごを おく。 */
+function goods(len: number, seed: number, h = 0.36): THREE.BufferGeometry[] {
+  const side = seed % 3 === 1 && len > 0.5 ? 0.2 : 0;
+  const one = h / 2 - 0.004;
+  return [
+    ...boxes(len - side, seed, one),
+    ...put(boxes(len - side, seed + 4, one), [0, one + 0.004, -0.012]),
+    ...(side ? basket(len - 0.1, seed) : []),
+  ];
 }
 
 /** スポンジ 1つ（黄色と 緑の 2だん）。 */
@@ -130,8 +187,8 @@ export function kasaGeometry(color: string): THREE.BufferGeometry {
 function backShelf(cx: number, seed: number): THREE.BufferGeometry[] {
   const w = 2.5;
   const out: THREE.BufferGeometry[] = [
-    box(w, 2.0, 0.05, SHELF, { pos: [cx, 1.0, -3.93] }),
-    block(w, 0.14, 0.5, "#e4d8c8", { pos: [cx, 0, -3.7] }),
+    box(w, 2.0, 0.05, BACKS[(seed / 2) % 3]!, { pos: [cx, 1.0, -3.93], surf: null }),
+    block(w, 0.14, 0.5, "#ffffff", { pos: [cx, 0, -3.7] }),
     box(0.05, 2.0, 0.5, SHELF, { pos: [cx - w / 2, 1.0, -3.7] }),
     box(0.05, 2.0, 0.5, SHELF, { pos: [cx + w / 2, 1.0, -3.7] }),
   ];
@@ -154,8 +211,9 @@ function gondola(x: number, seed: number): THREE.BufferGeometry[] {
     box(0.05, 1.5, len, SHELF, { pos: [x, 0.75, cz] }),
     block(0.56, 0.12, len, "#e4d8c8", { pos: [x, 0, cz] }),
     box(0.6, 0.04, len, "#ffffff", { pos: [x, 1.52, cz] }),
-    // はしの 板（ピンク）
-    box(0.6, 1.5, 0.04, "#f0a5bd", { pos: [x, 0.75, GONDOLA_Z1 + 0.02] }),
+    // はしの 板（うすい ピンク。小物を 3列に つるす）
+    box(0.62, 1.56, 0.04, "#f7c3d2", { pos: [x, 0.78, GONDOLA_Z1 + 0.02] }),
+    ...put(hung(3, 7, seed), [x, 0.8, GONDOLA_Z1 + 0.05]),
   ];
   for (const [r, y] of [0.12, 0.56, 1.02].entries()) {
     if (r > 0) out.push(box(0.54, 0.025, len, SHELF, { pos: [x, y, cz] }));
@@ -175,13 +233,13 @@ export function roomGeometry(): THREE.BufferGeometry {
   const l = DOOR_X - DOOR_W / 2;
   const r = DOOR_X + DOOR_W / 2;
   const parts: THREE.BufferGeometry[] = [
-    box(ROOM_W, 0.1, ROOM_D, "#f3ede4", { pos: [0, -0.05, 0] }),
-    // ゆかの タイルの 線
-    ...Array.from({ length: 10 }, (_, i) =>
-      box(0.018, 0.004, ROOM_D, "#ded5c8", { pos: [-4.5 + i, 0.002, 0] }),
+    box(ROOM_W, 0.1, ROOM_D, "#f7f0e6", { pos: [0, -0.05, 0], surf: "stone" }),
+    // ゆかの タイルの 線（50cm）
+    ...Array.from({ length: 17 }, (_, i) =>
+      box(0.012, 0.004, ROOM_D, "#e4d9ca", { pos: [-4 + i * 0.5, 0.002, 0] }),
     ),
-    ...Array.from({ length: 9 }, (_, i) =>
-      box(ROOM_W, 0.004, 0.018, "#ded5c8", { pos: [0, 0.002, -4 + i] }),
+    ...Array.from({ length: 15 }, (_, i) =>
+      box(ROOM_W, 0.004, 0.012, "#e4d9ca", { pos: [0, 0.002, -3.5 + i * 0.5] }),
     ),
     // 外の 歩道
     box(ROOM_W + 8, 0.1, 5, "#cfd3d6", { pos: [0, -0.06, 6.5] }),
@@ -198,10 +256,17 @@ export function roomGeometry(): THREE.BufferGeometry {
     block(0.3, 0.14, 0.34, "#3a3f47", { pos: [REGI_X + 0.16, REGI_Y, REGI_Z - 0.62] }),
     cyl(0.014, 0.18, STEEL, { pos: [REGI_X + 0.1, REGI_Y + 0.2, REGI_Z - 0.62] }),
     // 店員さんの 足もとの 台（台の 上に 顔が 出る ように）
-    block(0.6, CASHIER_POS[1], 1.4, "#e4d8c8", { pos: [CASHIER_POS[0], 0, CASHIER_POS[2]] }),
+    // 床と 同じ 色の 長い 段（レジの 中の ぜんぶ）
+    block(1.5, CASHIER_POS[1], 2.1, "#f3eadd", { pos: [3.74, 0, 0.7], surf: "stone" }),
+    box(0.03, 0.03, 2.1, WOOD, { pos: [2.99, CASHIER_POS[1] - 0.01, 0.7] }),
     // はんこの たなの 台
-    block(0.34, 0.5, 1.8, "#efe3cd", { pos: [HANKO_X + 0.02, 0, HANKO_Z] }),
-    box(0.12, 1.5, 1.8, "#efe3cd", { pos: [HANKO_X - 0.1, 1.15, HANKO_Z] }),
+    block(0.34, 0.5, 1.8, "#fffaf2", { pos: [HANKO_X + 0.02, 0, HANKO_Z] }),
+    box(0.38, 0.035, 1.86, WOOD, { pos: [HANKO_X + 0.03, 0.515, HANKO_Z] }),
+    box(0.12, 1.5, 1.86, WOOD, { pos: [HANKO_X - 0.1, 1.15, HANKO_Z] }),
+    ...[-1, 1].map((s) =>
+      box(0.05, 1.42, 0.05, "#c99b62", { pos: [HANKO_X - 0.01, 1.22, HANKO_Z + s * 0.885] }),
+    ),
+    box(0.05, 0.05, 1.82, "#c99b62", { pos: [HANKO_X - 0.01, 1.92, HANKO_Z] }),
     // 入口の 札の 足
     block(0.5, 0.05, 0.3, STEEL, { pos: FUDA_POS }),
     cyl(0.025, 1.0, STEEL, { pos: [FUDA_POS[0], 0.5, FUDA_POS[2]] }),
@@ -223,7 +288,7 @@ export function roomGeometry(): THREE.BufferGeometry {
   ];
   for (const s of [-1, 1])
     parts.push(box(0.02, 0.16, ROOM_D, "#f0a5bd", { pos: [s * 4.49, 2.05, 0] }));
-  return merge(parts);
+  return mergeArt(parts);
 }
 
 /** ガラス（手前の かべ）。 */
@@ -233,6 +298,10 @@ export function glassGeometry(): THREE.BufferGeometry {
   return merge([
     box(l + 4.5, 2.1, 0.02, "#ffffff", { pos: [(l - 4.5) / 2, 1.35, FRONT_Z] }),
     box(4.5 - r, 2.1, 0.02, "#ffffff", { pos: [(r + 4.5) / 2, 1.35, FRONT_Z] }),
+    // ななめの 光（重ねて 少し 白く する）
+    ...[-3.75, -2.35, 2.3, 3.7].flatMap((x) =>
+      [0.014, 0.018, 0.022].flatMap((dz) => put(glint(1.3, 2.06), [x, 1.35, FRONT_Z + dz])),
+    ),
   ]);
 }
 

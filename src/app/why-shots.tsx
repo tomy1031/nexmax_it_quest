@@ -280,9 +280,14 @@ export const WHY_SHOTS: Record<string, ShotDef> = {
       <>
         <mesh geometry={PRIORITY_SEAT} material={FLAT} />
         <PrioritySign position={[0, 1.6, 0.01]} />
-        <group position={[-0.35, 0.02, 0.28]}>
+        <group position={[-0.3, 0.24, 0.34]}>
           <Chibi
-            config={{ ...DEFAULT_AVATAR, outfit: "casual", hair: "#d8d8d8", height: 152 }}
+            config={{
+              ...DEFAULT_AVATAR,
+              ...{ outfit: "casual", casualStyle: "cardigan", figure: "f", bottom: "pants" },
+              ...{ hair: "#d8d8d8", hairStyle: "bun", glasses: true, height: 152 },
+              ...{ coat: "#b98fae", pants: "#5b5468", bag: false, bagStyle: "none" },
+            }}
             motion="sitting"
             seated
           />
@@ -553,8 +558,8 @@ const PLATFORM_FLOOR = merge([
   block(2.4, 0.04, 0.25, "#f2f2ee", { pos: [0, -0.02, 1.5] }),
 ]);
 const PRIORITY_SEAT = merge([
-  block(1.6, 0.45, 0.5, "#f08a24", { pos: [0, 0, 0.25] }),
-  block(1.6, 0.5, 0.1, "#d97a1c", { pos: [0, 0.45, 0.05] }),
+  block(1.6, 0.45, 0.5, "#f08a24", { pos: [0, 0, 0.25], surf: "fabric" }),
+  block(1.6, 0.5, 0.1, "#d97a1c", { pos: [0, 0.45, 0.05], surf: "fabric" }),
   block(1.8, 2.4, 0.08, "#e6e9ed", { pos: [0, 0, -0.04] }),
 ]);
 const TATAMI = tatamiGeo(2.4, 1.8);

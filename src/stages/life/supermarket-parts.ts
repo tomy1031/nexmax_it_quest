@@ -1,13 +1,14 @@
 import * as THREE from "three";
+import { artPart, mergeArt } from "@/factory/art-parts";
 import { block, box, cyl, merge, paint, ring } from "@/factory/kit";
 import {
-  blob,
+  doorMat,
   cup,
   itemGeometry,
   type Kind,
   lump,
-  poster,
   put,
+  shopPoster,
   stockRow,
 } from "@/stages/life/konbini-parts";
 import type { Rect, V3 } from "@/three/layout";
@@ -120,12 +121,14 @@ export const SUPER_BLOCKS: Rect[] = [
 
 // ── 色 ──
 const WHITE = "#fbfcfd";
+/** かべ（あたたかい クリーム）。 */
+const WALL = "#fcf8ef";
 const PANEL = "#f1f4f7";
-const STEEL = "#cfd6dd";
+const STEEL = "#e2e6e9";
 const DARK = "#3b4350";
 const BRAND = "#d9534f";
 const BRAND_SUB = "#ffffff";
-const FLOOR = "#eef0ec";
+const FLOOR = "#f6f3ec";
 const MEAT = ["#f2a0a0", "#e98a8a", "#d2504a", "#f4b6a6", "#c9463f"];
 const FISH = ["#f58c6e", "#cfd8e3", "#9fb3c8"];
 
@@ -314,7 +317,7 @@ function backCases(): THREE.BufferGeometry[] {
         pos: [(DAIRY_X0 + DAIRY_X1) / 2, y - 0.02, BACK_FRONT_Z + 0.03],
       }),
     );
-    const kind: Kind = lv === 0 ? "carton" : lv === 1 ? "bottle" : lv === 2 ? "cup" : "carton";
+    const kind: Kind = lv === 0 ? "carton" : lv === 1 ? "bottle" : lv === 2 ? "yogurt" : "carton";
     const runs: [number, number][] =
       lv === 2
         ? [
@@ -346,16 +349,30 @@ function backCases(): THREE.BufferGeometry[] {
   return parts;
 }
 
-/** 卵（パックを 2段 重ねて ならべる）。選ぶ 卵の 所（まん中の 段の x 2.55〜3.45）は あける。 */
+/** 卵。下 2だんは とじた 紙の パック（前に 卵の 絵）、いちばん 上は あいた パック。選ぶ 卵の 所（x 2.55〜3.45）は あける。 */
 function eggsOnShelves(): THREE.BufferGeometry[] {
   const parts: THREE.BufferGeometry[] = [];
   EGG_SHELF_Y.forEach((y, lv) => {
-    for (let x = EGG_X0 + 0.2; x < EGG_X1 - 0.1; x += 0.3) {
-      if (lv === 1 && Math.abs(x - EGG_X) < 0.45) continue;
-      for (const z of [-4.0, -4.14]) {
-        parts.push(...put(eggPack(0, 0), [x, y, z]));
-        if (lv === 0) parts.push(...put(eggPack(0, 0), [x, y + 0.075, z]));
+    let n = lv;
+    for (let x = EGG_X0 + 0.22; x < EGG_X1 - 0.12; x += 0.366) {
+      if (lv === 1 && Math.abs(x - EGG_X) < 0.5) continue;
+      n += 1;
+      for (let k = 0; k < 2; k += 1) {
+        const c = ["#8fc7e8", "#f6c15a", "#f4a3b4"][n % 3]!;
+        parts.push(
+          block(0.34, 0.085, 0.3, "#e9dcc6", { pos: [x, y + k * 0.09, -4.1], surf: null }),
+          box(0.12, 0.0865, 0.302, c, { pos: [x + 0.09, y + 0.043 + k * 0.09, -4.1], round: 0 }),
+          artPart("mise-posters", {
+            at: [x - 0.06, y + 0.043 + k * 0.09, -3.948],
+            size: [0.16, 0.066],
+            cell: 6,
+            crop: [0.18, 0.56, 0.82, 0.96],
+          }),
+        );
       }
+      const top = eggPack(0, 0);
+      for (const g of top) g.scale(1.22, 1.22, 1.5);
+      parts.push(...put(top, [x, y + 0.18, -4.06]));
     }
   });
   return parts;
@@ -403,60 +420,96 @@ function deliCase(): THREE.BufferGeometry[] {
 }
 
 // ── 野菜の 台（右の かべの 手前） ──
+/** なめらかな 丸い 野菜。 */
+function round(rx: number, ry: number, rz: number, color: string, pos: V3): THREE.BufferGeometry {
+  return paint(new THREE.SphereGeometry(1, 9, 6), color)
+    .scale(rx, ry, rz)
+    .translate(...pos);
+}
+/** 野菜 1こ（下の 面が y=0）。i は ならびの 番号（向きと 色を 少しずつ 変える）。 */
+const VEG: ((i: number) => THREE.BufferGeometry[])[] = [
+  // キャベツ（明るい 黄緑の 玉に、外の 葉が 2まい）
+  (i) => [
+    round(0.095, 0.088, 0.095, i % 2 ? "#b4dc78" : "#a9d86e", [0, 0.09, 0]),
+    round(0.072, 0.094, 0.1, "#8cc75a", [-0.036, 0.078, 0.008]),
+    round(0.07, 0.09, 0.098, "#9bd067", [0.04, 0.076, -0.008]),
+    round(0.03, 0.016, 0.03, "#dff0b4", [0.006, 0.176, 0.01]),
+  ],
+  // トマト（へた つき）
+  (i) => [
+    round(0.08, 0.07, 0.08, i % 3 ? "#ee5140" : "#f2654a", [0, 0.07, 0]),
+    ...[0.3, 1.87].map((a) =>
+      box(0.075, 0.006, 0.018, "#5aa44c", { pos: [0, 0.14, 0], rot: [0, a, 0] }),
+    ),
+    cyl(0.006, 0.022, "#4c8f42", { pos: [0, 0.15, 0] }, 5),
+  ],
+  // にんじん（先が 細い。葉が つく。手前へ 向ける）
+  (i) => {
+    const body = paint(new THREE.CylinderGeometry(0.036, 0.007, 0.21, 9), "#ff9142");
+    return [
+      body.rotateZ(-Math.PI / 2 - 0.05),
+      box(0.004, 0.066, 0.01, "#ec7a2c", { pos: [0.02, 0, 0.0], round: 0 }),
+      ...[-0.5, 0, 0.5].map((a) =>
+        round(0.05, 0.012, 0.017, a ? "#6cb85a" : "#58a64c", [0.145, 0.006, a * 0.045]),
+      ),
+    ].map((g) => g.rotateY(Math.PI + (i % 3) * 0.12 - 0.12).translate(0, 0.038, 0));
+  },
+  // 玉ねぎ（上が とがる）
+  (i) => [
+    round(0.076, 0.068, 0.076, i % 2 ? "#f0c27a" : "#eab766", [0, 0.066, 0]),
+    paint(new THREE.CylinderGeometry(0.005, 0.034, 0.05, 7), "#dba557").translate(0, 0.142, 0),
+  ],
+  // ねぎ（白い くきと 緑の 葉）
+  () => [
+    cyl(0.021, 0.42, "#fbfaf0", { pos: [0.02, 0.022, 0], rot: [0, 0, Math.PI / 2] }, 7),
+    cyl(0.023, 0.12, "#bfe08c", { pos: [0.24, 0.023, 0], rot: [0, 0, Math.PI / 2] }, 7),
+    ...[-0.12, 0.12].map((a) =>
+      box(0.24, 0.012, 0.03, "#5fae54", { pos: [0.4, 0.032, a * 0.12], rot: [0, a, 0.08] }),
+    ),
+  ],
+];
+
 function vegTables(): THREE.BufferGeometry[] {
   const len = VEG_Z1 - VEG_Z0;
   const zc = (VEG_Z0 + VEG_Z1) / 2;
+  const wood = "#d9b27c";
   const parts: THREE.BufferGeometry[] = [
-    block(1.2, 0.7, len, "#b98a5a", { pos: [5.35, 0, zc] }),
-    box(1.2, 0.04, len, "#9c6f45", { pos: [5.35, 0.72, zc], rot: [0, 0, 0] }),
-    box(0.05, 1.7, len, "#eaf5e4", { pos: [5.97, 0.85, zc] }),
+    block(1.2, 0.7, len, wood, { pos: [5.35, 0, zc] }),
+    box(1.22, 0.04, len + 0.02, "#c99b62", { pos: [5.35, 0.72, zc] }),
+    // かべの 板（木の わくの 中に 野菜の 絵）
+    box(0.03, 0.9, len, "#c99b62", { pos: [5.978, 1.3, zc] }),
+    ...put(shopPoster(1.56, 0.78, 5), [5.95, 1.3, zc], -Math.PI / 2),
   ];
-  const kinds: [string, (x: number, z: number) => THREE.BufferGeometry[]][] = [
-    ["cabbage", (x, z) => [blob(0.102, 0.098, 0.102, "#85c240", [x, 0.82, z])]],
-    ["tomato", (x, z) => [bead(0.084, 0.076, 0.083, "#ed4234", [x, 0.79, z])]],
-    [
-      "carrot",
-      (x, z) => [cyl(0.035, 0.185, "#ff8a3d", { pos: [x, 0.78, z], rot: [0, 0, Math.PI / 2] })],
-    ],
-    ["onion", (x, z) => [bead(0.081, 0.076, 0.08, "#e5a54d", [x, 0.79, z])]],
-    [
-      "negi",
-      (x, z) => [
-        cyl(0.026, 0.4, "#f4f4ea", { pos: [x, 0.79, z], rot: [0, 0, Math.PI / 2] }),
-        cyl(0.028, 0.18, "#4f9a4b", { pos: [x + 0.28, 0.8, z], rot: [0, 0, Math.PI / 2] }),
-      ],
-    ],
-  ];
-  kinds.forEach(([, make], k) => {
-    const z0 = VEG_Z0 + 0.15 + k * (len / kinds.length);
-    // 野菜の 箱（木の わく）
+  VEG.forEach((make, k) => {
+    const cell = len / VEG.length;
+    const z0 = VEG_Z0 + cell * (k + 0.5);
+    // 木の 箱（ふちが 上がって いる）
     parts.push(
-      box(0.9, 0.05, len / kinds.length - 0.06, "#d8b083", {
-        pos: [5.3, 0.76, z0 + len / kinds.length / 2 - 0.15],
-      }),
+      box(1.0, 0.03, cell - 0.03, "#eccb98", { pos: [5.3, 0.755, z0] }),
+      box(1.02, 0.075, 0.02, wood, { pos: [5.3, 0.775, z0 - cell / 2 + 0.015] }),
+      box(0.02, 0.075, cell - 0.03, wood, { pos: [4.8, 0.775, z0] }),
     );
-    for (let i = 0; i < (k === 4 ? 3 : 5); i += 1)
-      for (let j = 0; j < 2; j += 1) {
-        const x = k === 4 ? 5.15 + i * 0.027 : 4.95 + i * 0.18;
-        const z = k === 4 ? z0 - 0.08 + (i * 2 + j) * 0.057 : z0 + j * 0.164;
-        const g = make(x, z);
-        // 箱の底に合わせて葉・へたを添える
-        const h = [0.095, 0.077, 0.04, 0.078, 0.031][k]!;
-        for (const p of g) p.translate(0, 0.785 + h - (k === 0 ? 0.82 : k === 2 ? 0.78 : 0.79), 0);
-        if (k === 1 || k === 0)
-          parts.push(cyl(0.043, 0.014, "#428141", { pos: [x, 0.784 + 2 * h, z] }, 5));
-        parts.push(...g);
-      }
+    const negi = k === 4;
+    const cols = negi ? 2 : 5;
+    for (let i = 0; i < cols; i += 1)
+      for (let j = 0; j < (negi ? 5 : 2); j += 1)
+        parts.push(
+          ...put(make(i + j), [
+            negi ? 4.98 + i * 0.05 : 4.92 + i * 0.19,
+            0.77 + (negi ? i * 0.04 : 0),
+            z0 + (negi ? (j - 2) * 0.06 + i * 0.03 : (j - 0.5) * 0.19),
+          ]),
+        );
   });
   return parts;
 }
 
 // ── まん中の たな ──
 const SIDE_KINDS: Kind[][] = [
-  ["bag", "box", "box", "small"],
-  ["box", "bag", "small", "box"],
-  ["bottle", "box", "bag", "small"],
-  ["can", "box", "bottle", "small"],
+  ["bag", "box", "box", "cup"],
+  ["box", "bag", "cup", "box"],
+  ["care", "box", "bag", "small"],
+  ["care", "cup", "bottle", "box"],
 ];
 function gondola(cx: number, index: number): THREE.BufferGeometry[] {
   const len = GONDOLA_Z1 - GONDOLA_Z0;
@@ -490,9 +543,11 @@ function gondola(cx: number, index: number): THREE.BufferGeometry[] {
   parts.push(
     box(0.9, GONDOLA_H, 0.03, PANEL, { pos: [cx, GONDOLA_H / 2, ez + 0.015] }),
     block(0.9, 0.1, 0.32, STEEL, { pos: [cx, 0, ez + 0.16] }),
-    box(0.9, 0.3, 0.03, index === 0 ? "#ffd23f" : BRAND, {
-      pos: [cx, GONDOLA_H + 0.18, ez + 0.04],
-    }),
+    ...put(shopPoster(0.86, 0.42, index === 0 ? 1 : 4, index === 0 ? 5 : 2), [
+      cx,
+      GONDOLA_H + 0.24,
+      ez + 0.04,
+    ]),
   );
   [0.1, 0.55, 1.0].forEach((y, lv) => {
     parts.push(box(0.9, 0.025, 0.3, WHITE, { pos: [cx, y, ez + 0.17] }));
@@ -615,41 +670,58 @@ function front(): THREE.BufferGeometry[] {
     box(1.86, 0.12, 0.12, "#aab3bd", { pos: [DOOR_X, DOOR_H + 0.07, z - 0.02] }),
     box(0.16, 0.05, 0.08, "#2a2d33", { pos: [DOOR_X, DOOR_H + 0.03, z - 0.1] }),
     // 足ふきマット
-    box(1.7, 0.012, 0.9, "#7a5a52", { pos: [DOOR_X, 0.006, 3.85] }),
-    box(1.5, 0.014, 0.7, "#6a4a44", { pos: [DOOR_X, 0.007, 3.85] }),
+    ...doorMat(DOOR_X, 3.85, 1.7, 0.9, "#a8615a"),
   ];
   for (const x of [-5.97, -4.0, -2.0, 0, 2.0, DOOR_X - 0.9, DOOR_X + 0.9, 5.97])
     parts.push(box(0.07, 2.6, 0.08, STEEL, { pos: [x, 1.3, z] }));
   // 窓の ポスター（店の 中を 向く。字の 無い 色の 板）
-  const posters: [number, string, string][] = [
-    [-1.0, "#ffd23f", BRAND],
-    [1.0, "#59b35a", "#ffffff"],
-    [5.3, BRAND, "#fff3b8"],
-  ];
-  for (const [x, bg, ac] of posters)
-    parts.push(...put(poster(0.7, 0.5, bg, ac), [x, 2.2, z - 0.05], Math.PI));
+  for (const [x, cell] of [
+    [-1.0, 7],
+    [1.0, 5],
+    [5.35, 6],
+  ] as const)
+    parts.push(...put(shopPoster(0.9, 0.45, cell), [x, 2.25, z - 0.05], Math.PI));
   return parts;
 }
 
 /** 店の 形（床・かべ・天井・ケース・たな・レジ・入口。1つに まとめる）。 */
 export function roomGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [
-    box(ROOM_W, 0.1, ROOM_D, FLOOR, { pos: [0, -0.05, 0] }),
-    box(ROOM_W, 0.1, ROOM_D, "#ffffff", { pos: [0, WALL_H + 0.05, 0] }),
-    box(ROOM_W, WALL_H, 0.2, WHITE, { pos: [0, WALL_H / 2, -4.6] }),
-    box(0.2, WALL_H, ROOM_D, WHITE, { pos: [-6.1, WALL_H / 2, 0] }),
-    box(0.2, WALL_H, ROOM_D, WHITE, { pos: [6.1, WALL_H / 2, 0] }),
+    box(ROOM_W, 0.1, ROOM_D, FLOOR, { pos: [0, -0.05, 0], surf: "stone" }),
+    box(ROOM_W, 0.1, ROOM_D, "#ffffff", { pos: [0, WALL_H + 0.05, 0], surf: null }),
+    box(ROOM_W, WALL_H, 0.2, WALL, { pos: [0, WALL_H / 2, -4.6] }),
+    box(0.2, WALL_H, ROOM_D, WALL, { pos: [-6.1, WALL_H / 2, 0] }),
+    box(0.2, WALL_H, ROOM_D, WALL, { pos: [6.1, WALL_H / 2, 0] }),
     // 左右の かべの 店の 色の 線
     box(0.02, 0.12, ROOM_D, BRAND, { pos: [-5.99, 2.5, 0] }),
     box(0.02, 0.12, ROOM_D, BRAND, { pos: [5.99, 2.5, 0] }),
     // 通路の 線（床。レジへの 道）
     box(0.06, 0.004, 2.6, "#d9534f", { pos: [-1.6, 0.003, -0.9] }),
   ];
-  // 床の タイル（うすい 市松もよう）
-  for (let x = 0; x < ROOM_W; x += 1)
-    for (let z = 0; z < ROOM_D; z += 1)
-      if ((x + z) % 2 === 0)
-        parts.push(box(1, 0.004, 1, "#f8f9f6", { pos: [-5.5 + x, 0.002, -4 + z] }));
+  // 天井の 板の つぎ目
+  for (let i = 1; i < 18; i += 1)
+    parts.push(
+      box(0.012, 0.004, ROOM_D, "#dfe5ea", {
+        pos: [-6 + i * 0.667, WALL_H - 0.002, 0],
+        surf: null,
+      }),
+    );
+  for (let i = 1; i < 13; i += 1)
+    parts.push(
+      box(ROOM_W, 0.004, 0.012, "#dfe5ea", {
+        pos: [0, WALL_H - 0.002, -4.5 + i * 0.692],
+        surf: null,
+      }),
+    );
+  // かべの 上の ほうの 食べ物の 絵（おくの かべの 右・右の かべ・左の かべ）
+  parts.push(
+    ...put(shopPoster(1.1, 0.55, 6), [1.3, 2.62, -4.49]),
+    ...put(shopPoster(1.1, 0.55, 2), [4.75, 2.62, -4.49]),
+    ...put(shopPoster(1.0, 0.5, 4), [-4.6, 2.72, -4.49]),
+    ...put(shopPoster(1.1, 0.55, 0), [5.99, 2.75, 3.3], -Math.PI / 2),
+    ...put(shopPoster(1.1, 0.55, 1), [-5.99, 2.78, 0.4], Math.PI / 2),
+    ...put(shopPoster(1.1, 0.55, 3), [-5.99, 2.78, 3.0], Math.PI / 2),
+  );
   // 天井から 下げる 案内の 板の 金具（板の 字は 場面の CanvasPanel）
   for (const [x, z] of [
     [-4.0, -1.0],
@@ -675,7 +747,7 @@ export function roomGeometry(): THREE.BufferGeometry {
     ...basketStack(),
     ...front(),
   );
-  return merge(parts);
+  return mergeArt(parts);
 }
 
 /** 光る 部品（天井の 明かり・ケースの 中の 明かり）。 */
@@ -703,11 +775,17 @@ export function doorLeafGeometry(): THREE.BufferGeometry {
   const w = DOOR_LEAF_W;
   const h = DOOR_H;
   return merge([
-    box(0.05, h, 0.04, STEEL, { pos: [-w / 2 + 0.025, h / 2, 0] }),
-    box(0.05, h, 0.04, STEEL, { pos: [w / 2 - 0.025, h / 2, 0] }),
-    box(w, 0.06, 0.04, STEEL, { pos: [0, h - 0.03, 0] }),
-    box(w, 0.12, 0.04, STEEL, { pos: [0, 0.06, 0] }),
-    box(w - 0.1, 0.07, 0.012, BRAND, { pos: [0, 1.25, 0] }),
+    // 細い 明るい 金属の わくと、目の 高さの 白い 丸の しるし
+    box(0.03, h, 0.035, "#eef1f3", { pos: [-w / 2 + 0.015, h / 2, 0] }),
+    box(0.03, h, 0.035, "#eef1f3", { pos: [w / 2 - 0.015, h / 2, 0] }),
+    box(w, 0.035, 0.035, "#eef1f3", { pos: [0, h - 0.018, 0] }),
+    box(w, 0.06, 0.035, "#eef1f3", { pos: [0, 0.03, 0] }),
+    ...Array.from({ length: 5 }, (_, i) =>
+      cyl(0.018, 0.01, "#ffffff", {
+        pos: [(i - 2) * w * 0.16, 1.2, 0],
+        rot: [Math.PI / 2, 0, 0],
+      }),
+    ),
   ]);
 }
 

@@ -224,27 +224,33 @@ export function JpMany({ url, at }: { url: string; at: JpPlace[] }) {
   const parts = useParts(url);
   const refs = useRef<(THREE.InstancedMesh | null)[]>([]);
   const key = JSON.stringify(at);
-  // 最初の 1こまから 正しい 所に 出す（useEffect だと、一瞬 まん中に 重なって 出る）
-  useLayoutEffect(() => {
+  // 最初の 1こまから 正しい 所に 出す（useEffect だと、一瞬 まん中に 重なって 出る）。
+  // 形が 作り直された ときも、できた その場で 並べる（ref の 中）。小さい 家が まん中に 落ちて 見えない ように。
+  const place = (im: THREE.InstancedMesh, part: (typeof parts)[number]) => {
+    if (im.userData.placed === key && im.userData.part === part) return;
+    im.userData.placed = key;
+    im.userData.part = part;
     const m = new THREE.Matrix4();
     const q = new THREE.Quaternion();
     const e = new THREE.Euler();
     const v = new THREE.Vector3();
     const sc = new THREE.Vector3();
+    at.forEach((pl, j) => {
+      e.set(0, pl.r ?? 0, 0);
+      q.setFromEuler(e);
+      const s = pl.s ?? 1;
+      if (Array.isArray(s)) sc.set(...s);
+      else sc.set(s, s, s);
+      m.compose(v.set(...pl.p), q, sc).multiply(part.matrix);
+      im.setMatrixAt(j, m);
+    });
+    im.instanceMatrix.needsUpdate = true;
+    im.computeBoundingSphere();
+  };
+  useLayoutEffect(() => {
     parts.forEach((part, i) => {
       const im = refs.current[i];
-      if (!im) return;
-      at.forEach((pl, j) => {
-        e.set(0, pl.r ?? 0, 0);
-        q.setFromEuler(e);
-        const s = pl.s ?? 1;
-        if (Array.isArray(s)) sc.set(...s);
-        else sc.set(s, s, s);
-        m.compose(v.set(...pl.p), q, sc).multiply(part.matrix);
-        im.setMatrixAt(j, m);
-      });
-      im.instanceMatrix.needsUpdate = true;
-      im.computeBoundingSphere();
+      if (im) place(im, part);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [parts, key]);
@@ -254,7 +260,10 @@ export function JpMany({ url, at }: { url: string; at: JpPlace[] }) {
       {parts.map((part, i) => (
         <instancedMesh
           key={`${i}-${at.length}`}
-          ref={(r) => void (refs.current[i] = r)}
+          ref={(r) => {
+            refs.current[i] = r;
+            if (r) place(r, part);
+          }}
           args={[part.geo, part.mat, at.length]}
           frustumCulled={false}
           raycast={noRaycast}

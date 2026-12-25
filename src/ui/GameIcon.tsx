@@ -14,10 +14,7 @@ export type GameIconName =
   | "fire"
   | "star";
 
-/**
- * nanobanana で作成したどうぶつの森ふうゲーム UI アイコン。
- * 絵文字のかわりに使って、画面全体のデザインを統一する。
- */
+/** 画面の ふっくらした 絵の アイコン（public/img/ui/icon-*.webp）。ほかの 絵文字の 代わりは src/ui/EmojiPic.tsx。 */
 export function GameIcon({
   name,
   className = "h-5 w-5",

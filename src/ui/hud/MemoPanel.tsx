@@ -3,6 +3,7 @@ import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { usePlay, type MemoItem } from "@/stages/play-store";
 import { GlossText } from "@/ui/GlossText";
+import { IconPlay } from "@/ui/icons";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -17,16 +18,18 @@ function MemoRow({ m, open, onToggle }: { m: MemoItem; open: boolean; onToggle: 
     <li className="pop cream-box overflow-hidden rounded-xl">
       <button
         type="button"
-        className="text-ink flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-[15px] font-extrabold hover:bg-[#efe2c6]"
+        className="text-ink flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-base font-extrabold hover:bg-[#fbe7bd]"
         onClick={onToggle}
         aria-expanded={open}
         data-testid={`memo-${m.id}`}
       >
-        <span className="text-xs text-[#c47a14]">{open ? "▼" : "▶"}</span>
+        <IconPlay
+          className={`h-3.5 w-3.5 shrink-0 text-[#3f8f86] transition-transform ${open ? "rotate-90" : ""}`}
+        />
         <RubyText text={m.title} />
       </button>
       {open && (
-        <p className="text-cocoa px-3 pb-2 text-[15px] leading-relaxed font-bold">
+        <p className="text-ink px-3 pb-2 text-base leading-relaxed font-bold">
           <GlossText text={m.text} />
         </p>
       )}
@@ -50,19 +53,18 @@ export function MemoBox() {
   const shown = big ? memos : memos.slice(-3);
   return (
     <div
-      className={`glass text-ink pointer-events-auto max-w-full overflow-hidden rounded-[24px] border-[#f0d3a0] ${big ? "max-h-[70vh] w-[min(80vw,440px)] overflow-y-auto" : "w-[min(60vw,280px)]"}`}
+      className={`notebook pointer-events-auto max-w-full overflow-hidden ${big ? "max-h-[70vh] w-[min(80vw,440px)] overflow-y-auto" : "w-[min(60vw,270px)]"}`}
       data-testid="memo-box"
     >
-      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 bg-[linear-gradient(90deg,#fff3d6,#ffe9d6)] px-3.5 py-2">
-        <span className="flex items-center gap-1.5 text-sm font-extrabold whitespace-nowrap">
-          <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#e09d2c]" aria-hidden />
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 pt-2 pb-1">
+        <span className="flex items-center gap-1.5 text-base font-extrabold whitespace-nowrap">
           <RubyText text={t("memo.title")} />
-          <span className="text-cocoa ml-1 text-xs">{memos.length}</span>
+          <span className="text-cocoa ml-1 text-sm">{memos.length}</span>
         </span>
         {(memos.length > 3 || big) && (
           <button
             type="button"
-            className="rounded-full bg-[#6e5648] px-2.5 pt-2 pb-0.5 text-[11px] leading-snug font-extrabold text-white hover:bg-[#7d6253]"
+            className="tag cursor-pointer"
             onClick={() => setSettings({ memoBig: !big })}
             data-testid="memo-more"
           >

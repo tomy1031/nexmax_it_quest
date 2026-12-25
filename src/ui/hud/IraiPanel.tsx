@@ -16,10 +16,12 @@ import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
+import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { Avatar } from "@/ui/hud/NMChat";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 
 /** 見出しの 帯（こい 青。字は 白）。 */
 const BAND = "#2f5f8f";
@@ -63,19 +65,12 @@ export function IraiPanel({ mode, onDone }: { mode: string; onDone: () => void }
     : "kiku";
   return (
     <div
-      className="pop text-ink flex max-h-[min(96vh,var(--panel-h))] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#cddcf0] bg-[#fffdf7] shadow-2xl"
+      className="pop text-ink laptop flex max-h-[min(96vh,var(--panel-h))] w-full max-w-6xl flex-col overflow-hidden"
       data-testid="irai"
       data-mode={m}
     >
-      <header className="flex items-center gap-3 px-4 py-2 text-white" style={{ background: BAND }}>
-        <span aria-hidden className="text-2xl">
-          {ICON[m]}
-        </span>
-        <span className="text-xl font-extrabold">
-          <RubyText text={t(TITLE[m])} />
-        </span>
-      </header>
-      <p className="border-b border-[#d6e2f0] bg-[#eef4fb] px-4 py-1 text-lg font-extrabold">
+      <PanelHead icon={ICON[m]} title={t(TITLE[m])} />
+      <p className="lead-band px-5 pt-3.5 pb-1.5 text-lg leading-snug font-extrabold">
         <RubyText text={m === "ai" ? IRAI.ai.ask : t(HELP[m])} />
       </p>
       <div className="min-h-0 flex-1 overflow-y-auto p-3">
@@ -95,7 +90,7 @@ function NextButton({ onDone, testid = "irai-next" }: { onDone: () => void; test
   return (
     <button
       type="button"
-      className="btn btn-primary pop min-h-12 self-end px-6 text-lg"
+      className="btn btn-primary pop min-h-14 self-end px-8 text-xl"
       onClick={onDone}
       data-testid={testid}
     >
@@ -107,13 +102,12 @@ function NextButton({ onDone, testid = "irai-next" }: { onDone: () => void; test
 function Feedback({ ok, text }: { ok: boolean; text: string }) {
   return (
     <div
-      className="pop rounded-xl border-2 bg-white px-3 py-2"
-      style={{ borderColor: ok ? GREEN : RED }}
+      className={`pop ${ok ? "say-ok" : "say-ng"}`}
       role="status"
       data-testid="irai-fb"
       data-ok={ok ? "1" : "0"}
     >
-      <p className="text-lg font-extrabold" style={{ color: ok ? GREEN : RED }}>
+      <p className="text-lg">
         {ok ? "✓ " : "✕ "}
         <RubyText text={text} />
       </p>
@@ -158,8 +152,8 @@ function Confetti() {
 function Stamp({ text, testid }: { text: string; testid?: string }) {
   return (
     <span
-      className="pop absolute top-2 right-3 rotate-[-10deg] rounded-lg border-[3px] px-2 py-0.5 text-lg font-extrabold"
-      style={{ borderColor: GREEN, color: GREEN, background: "rgb(255 255 255 / 0.85)" }}
+      className="pop absolute top-2 right-3 rotate-[-8deg] rounded-full px-4 pt-3 pb-1.5 text-xl leading-snug font-black text-white shadow-[var(--lift-s)]"
+      style={{ background: GREEN }}
       data-testid={testid}
     >
       <RubyText text={text} />
@@ -170,7 +164,7 @@ function Stamp({ text, testid }: { text: string; testid?: string }) {
 /** ヘンディさんの 依頼の 文（聞いた あと）。🔊 で もう一度。 */
 function RequestQuote() {
   return (
-    <div className="flex items-start gap-2 rounded-xl bg-[#eef4fb] p-2" data-testid="irai-quote">
+    <div className="bubble flex items-start gap-2 p-3" data-testid="irai-quote">
       <Avatar who="hendy" />
       <p className="min-w-0 flex-1 text-lg leading-[2.2] font-extrabold">
         <GlossText text={`「${IRAI.request}」`} />
@@ -213,41 +207,42 @@ function Portal({
   const glowAt = (at: string) =>
     glow ? (
       <span
-        className="hint-wiggle inline-flex items-center gap-1 rounded-full border-2 border-dashed border-[#e0a21c] bg-[#fff6d8] px-2 text-sm font-extrabold text-[#8a5a00]"
+        className="hint-wiggle inline-flex items-center gap-1 rounded-2xl bg-[#ffe08a] px-2.5 pt-2.5 pb-1 text-sm leading-snug font-extrabold text-[#6b4400]"
         data-testid={`irai-spot-${at}`}
       >
         ？ <RubyText text={spot(at)?.label ?? ""} />
       </span>
     ) : null;
   return (
-    <div
-      className="relative overflow-hidden rounded-xl border-2 border-[#c9d3df] bg-white shadow-sm"
-      data-testid="irai-portal"
-    >
+    <div className="paper-card relative overflow-hidden rounded-xl" data-testid="irai-portal">
       {/* ブラウザの 上の 帯 */}
-      <div className="flex items-center gap-1.5 bg-[#e6e9ee] px-2 py-1">
+      <div className="flex items-center gap-1.5 bg-[#f0e6d2] px-2 py-1">
         {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
           <span key={c} className="h-2.5 w-2.5 rounded-full" style={{ background: c }} />
         ))}
-        <span className="ml-2 rounded bg-white px-2 text-xs font-bold text-[#57606a]">
+        <span className="ml-2 rounded bg-white px-2 text-sm font-bold text-[#6b5a4a]">
           portal.local/news
         </span>
       </div>
-      <div className="grid grid-cols-[4.5rem_1fr]">
+      <div className="grid grid-cols-[6.5rem_minmax(0,1fr)]">
         {/* 左の メニュー */}
-        <div className="flex flex-col items-center gap-2 bg-[#2f4a6b] py-3 text-xl">
-          <span aria-hidden>🏠</span>
-          <span aria-hidden className="rounded-lg bg-white/25 px-1">
-            📢
+        <div className="flex flex-col items-center gap-2 bg-[#2a7d87] py-3 text-xl">
+          <span aria-hidden>
+            <EmojiPic ch="🏠" />
           </span>
-          <span aria-hidden>📅</span>
+          <span aria-hidden className="rounded-lg bg-white/25 px-1">
+            <EmojiPic ch="📢" />
+          </span>
+          <span aria-hidden>
+            <EmojiPic ch="📅" />
+          </span>
           {glowAt("hidari")}
           {btn("hidari")}
         </div>
         <div className="flex min-h-[13rem] flex-col gap-1.5 p-3">
-          <div className="flex flex-wrap items-center gap-2 border-b-2 border-[#e6e9ee] pb-1.5">
+          <div className="flex flex-wrap items-center gap-2 border-b-2 border-[#f0e6d2] pb-1.5">
             <span className="text-xl font-extrabold">
-              📢 <RubyText text={p.title} />
+              <EmojiPic ch="📢" /> <RubyText text={p.title} />
             </span>
             <span className="ml-auto flex items-center gap-2">
               {glowAt("migiue")}
@@ -257,9 +252,9 @@ function Portal({
           {p.items.map((it, i) => (
             <p
               key={it}
-              className="flex items-center gap-2 rounded-lg bg-[#f6f8fa] px-2 text-base font-bold"
+              className="flex items-center gap-2 rounded-lg bg-[#fdf6e6] px-2 text-base font-bold"
             >
-              <span className="text-sm text-[#57606a]">{`4/${1 + i}`}</span>
+              <span className="text-sm text-[#6b5a4a]">{`4/${1 + i}`}</span>
               <RubyText text={it} />
             </p>
           ))}
@@ -271,15 +266,15 @@ function Portal({
       </div>
       {form && (
         <div
-          className="pop absolute inset-x-6 top-10 bottom-4 flex flex-col gap-2 rounded-xl border-2 border-[#2f6fb5] bg-white p-3 shadow-xl"
+          className="pop paper-card absolute inset-x-6 top-10 bottom-4 flex flex-col gap-2 rounded-xl p-3"
           data-testid="irai-portal-form"
         >
           <p className="text-lg font-extrabold">
-            ✏️ <RubyText text={p.form} />
+            <EmojiPic ch="✏️" /> <RubyText text={p.form} />
           </p>
-          <span className="h-7 rounded-lg border-2 border-[#d0d7de]" />
-          <span className="h-14 rounded-lg border-2 border-[#d0d7de]" />
-          <span className="self-end rounded-lg bg-[#1f883d] px-4 py-1 text-sm font-extrabold text-white">
+          <span className="paper-card h-7" />
+          <span className="paper-card h-14" />
+          <span className="self-end rounded-lg bg-[#1f8258] px-4 py-1 text-sm font-extrabold text-white">
             OK
           </span>
         </div>
@@ -308,12 +303,9 @@ function MemoCard({
   stamp?: boolean;
 }) {
   return (
-    <div
-      className="relative rounded-2xl border-2 border-[#c9a36a] bg-[#fffaf0] p-3 shadow-sm"
-      data-testid="irai-memo"
-    >
+    <div className="cream-box relative rounded-[1.4rem] p-3" data-testid="irai-memo">
       <p className="mb-2 flex items-center gap-2 text-lg font-extrabold text-[#7a5418]">
-        📋 <RubyText text={t("irai.memoTitle")} />
+        <EmojiPic ch="📋" /> <RubyText text={t("irai.memoTitle")} />
         <span className="text-sm font-bold text-[#8c7a5e]">#9</span>
       </p>
       <ul className="flex flex-col gap-2">
@@ -323,7 +315,7 @@ function MemoCard({
           const inner = (
             <>
               <span aria-hidden className="hidden shrink-0 text-2xl sm:inline">
-                {FIELD_ICON[f.id]}
+                <EmojiText text={FIELD_ICON[f.id]} />
               </span>
               <span className="w-16 shrink-0 text-left text-base font-extrabold break-words text-[#7a5418] sm:w-28">
                 <RubyText text={f.label} />
@@ -342,20 +334,14 @@ function MemoCard({
               )}
             </>
           );
-          const cls = `flex min-h-14 min-w-0 flex-1 items-center gap-2 rounded-xl border-2 px-2 py-1 ${
-            mark === "ng"
-              ? "border-[#e0a49c] bg-[#fdf0ee]"
-              : on
-                ? "border-[#1aa6c9] bg-[#e8f8fd]"
-                : "border-[#ead9bb] bg-white"
-          }`;
+          const cls = `${onRow ? "pick-card" : "paper-card flex pt-2 pb-1"} min-h-14 min-w-0 flex-1 items-center gap-2 px-3 ${mark === "ng" ? "border-[#e0705c]! bg-[#ffe9e4]!" : ""}`;
           return (
             <li key={f.id} className="min-w-0" data-hint-target={`irai-field-${f.id}`}>
               <div className="flex items-center gap-1.5">
                 {onRow ? (
                   <button
                     type="button"
-                    className={`${cls} transition hover:-translate-y-0.5 ${on ? "ring-2 ring-[#1aa6c9]" : ""}`}
+                    className={cls}
                     onClick={() => onRow(f.id)}
                     aria-pressed={on}
                     data-testid={`irai-field-${f.id}`}
@@ -382,7 +368,7 @@ function MemoCard({
 /** 欄に 置く「？」の 札。 */
 function HatenaTag() {
   return (
-    <span className="pop inline-grid h-9 w-9 shrink-0 rotate-[-6deg] place-items-center rounded-lg bg-[#e0a21c] text-xl font-extrabold text-white shadow">
+    <span className="pop inline-grid h-9 w-9 shrink-0 rotate-[-6deg] place-items-center rounded-xl bg-[#c47a14] text-xl font-extrabold text-white shadow">
       ？
     </span>
   );
@@ -428,8 +414,8 @@ function Kiku({ onDone }: { onDone: () => void }) {
       <div className="flex min-w-0 flex-col gap-3">
         <div className="flex items-start gap-3">
           <Avatar who="hendy" />
-          <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border-2 border-[#cddcf0] bg-white p-3">
-            <p className="text-sm font-extrabold text-[#2f5f8f]">
+          <div className="paper-card min-w-0 flex-1 rounded-tl-sm p-3">
+            <p className="text-sm font-extrabold text-[#17697a]">
               <RubyText text={t("speaker.hendy")} />
             </p>
             {heard ? (
@@ -460,7 +446,7 @@ function Kiku({ onDone }: { onDone: () => void }) {
               disabled={playing}
               data-testid="irai-listen"
             >
-              🔊 <RubyText text={t("irai.listen")} />
+              <EmojiPic ch="🔊" /> <RubyText text={t("irai.listen")} />
             </button>
             {!heard && (
               <button
@@ -495,7 +481,7 @@ function CheckedFieldHelp({
 }) {
   return (
     <div
-      className="mt-1 rounded-lg border border-[#e2c4a6] bg-white px-3 py-1.5 text-base leading-loose font-bold text-[#63401a]"
+      className="paper-card mt-1 rounded-lg px-3 py-1.5 text-base leading-loose font-bold text-[#63401a]"
       data-testid={"irai-field-help-" + miss.field}
     >
       <p>
@@ -503,7 +489,7 @@ function CheckedFieldHelp({
       </p>
       {answer && (
         <details>
-          <summary className="min-h-10 cursor-pointer text-[#2f5f8f]">
+          <summary className="min-h-10 cursor-pointer text-[#17697a]">
             <RubyText text={t("irai.readAnswer")} />
           </summary>
           <p
@@ -575,7 +561,7 @@ function Hatena({ onDone }: { onDone: () => void }) {
                     <RubyText text={f.draft} />
                   </span>
                 ) : (
-                  <span className="h-1 flex-1 border-b-2 border-dashed border-[#d9c7a6]" />
+                  <span className="h-1 flex-1 border-b-2 border-dotted border-[#cbb79c]" />
                 )}
                 {placed.has(id) && <HatenaTag />}
               </>
@@ -591,7 +577,7 @@ function Hatena({ onDone }: { onDone: () => void }) {
         {!ok && (
           <button
             type="button"
-            className="btn btn-primary min-h-12 self-end px-6 text-lg"
+            className="btn btn-primary min-h-14 self-end px-8 text-xl"
             disabled={placed.size === 0}
             onClick={check}
             data-testid="irai-check"
@@ -708,12 +694,12 @@ function Memo({ onDone }: { onDone: () => void }) {
             <button
               key={c.id}
               type="button"
-              className={`min-h-12 rounded-xl border-2 border-[#e0c68e] bg-white px-3 text-lg font-extrabold shadow-sm transition hover:-translate-y-0.5 disabled:opacity-40 ${used.has(c.id) ? "opacity-40" : ""}`}
+              className={`paper-card min-h-12 rounded-xl px-3 text-lg font-extrabold transition hover:-translate-y-0.5 disabled:opacity-40 ${used.has(c.id) ? "opacity-40" : ""}`}
               disabled={ok}
               onClick={() => pickChip(c.id)}
               data-testid={`irai-chip-${c.id}`}
             >
-              {FIELD_ICON[c.field]} <RubyText text={c.text} />
+              <EmojiText text={FIELD_ICON[c.field]} /> <RubyText text={c.text} />
             </button>
           ))}
         </div>
@@ -727,7 +713,7 @@ function Memo({ onDone }: { onDone: () => void }) {
         {!ok && (
           <button
             type="button"
-            className="btn btn-primary min-h-12 self-end px-6 text-lg"
+            className="btn btn-primary min-h-14 self-end px-8 text-xl"
             disabled={!full}
             onClick={check}
             data-testid="irai-check"
@@ -746,10 +732,7 @@ function Memo({ onDone }: { onDone: () => void }) {
 function Tanaka({ onDone }: { onDone: () => void }) {
   return (
     <div className="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <div
-        className="overflow-hidden rounded-xl border-2 border-[#d0d7de] bg-white"
-        data-testid="irai-tanaka-log"
-      >
+      <div className="paper-card overflow-hidden" data-testid="irai-tanaka-log">
         <p className="bg-[#1b2a5c] px-3 py-1 text-base font-extrabold text-white">
           # portal-dev · <RubyText text={t("irai.lastMonth")} />
         </p>
@@ -761,13 +744,13 @@ function Tanaka({ onDone }: { onDone: () => void }) {
               ) : (
                 <span
                   aria-hidden
-                  className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#57606a] text-xl font-extrabold text-white"
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#7a6656] text-xl font-extrabold text-white"
                 >
                   T
                 </span>
               )}
               <div className="min-w-0">
-                <p className="text-sm font-extrabold text-[#57606a]">
+                <p className="text-sm font-extrabold text-[#6b5a4a]">
                   <RubyText text={t(`speaker.${l.who}` as UiKey)} />
                 </p>
                 <p className="text-lg leading-[2.1] font-bold">
@@ -790,15 +773,17 @@ function Tanaka({ onDone }: { onDone: () => void }) {
 function LoginMock() {
   return (
     <div
-      className="relative flex flex-col items-center gap-2 rounded-xl border-2 border-[#c9d3df] bg-[#f6f8fa] p-4"
+      className="cream-box relative flex flex-col items-center gap-2 rounded-[1.4rem] p-4"
       data-testid="irai-tanaka-mock"
     >
       <span className="w-full rounded-lg border-2 border-dashed border-[#2d9b5a] py-1 text-center text-2xl font-extrabold text-[#2d9b5a]">
         ？
       </span>
-      <span className="text-2xl">🔐</span>
-      <span className="h-6 w-3/4 rounded border-2 border-[#d0d7de] bg-white" />
-      <span className="h-6 w-3/4 rounded border-2 border-[#d0d7de] bg-white" />
+      <span className="text-2xl">
+        <EmojiPic ch="🔐" />
+      </span>
+      <span className="h-6 w-3/4 rounded border-2 border-[#ecdfc4] bg-white" />
+      <span className="h-6 w-3/4 rounded border-2 border-[#ecdfc4] bg-white" />
       <span className="rounded-lg bg-[#2f6fb5] px-4 py-1 text-sm font-extrabold text-white">
         Login
       </span>
@@ -845,15 +830,13 @@ function Ai({ onDone }: { onDone: () => void }) {
     return (
       <button
         type="button"
-        className={`flex min-w-0 flex-1 flex-col gap-2 rounded-2xl border-[3px] bg-white p-3 text-left shadow-sm transition hover:-translate-y-0.5 disabled:hover:translate-y-0 ${
-          miss ? "border-[#e0a49c] opacity-60" : "border-[#9fd6e6]"
-        }`}
+        className={`pick-card min-w-0 flex-1 flex-col gap-2 text-left ${miss ? "opacity-60" : ""}`}
         disabled={phase !== "pick" || miss}
         onClick={() => give(what)}
         data-testid={`irai-ai-${what}`}
       >
         <span className="text-lg font-extrabold" style={{ color: BAND }}>
-          {what === "short" ? "💬" : "📋"}{" "}
+          <EmojiText text={what === "short" ? "💬" : "📋"} />{" "}
           <RubyText text={t(what === "short" ? "irai.ai.short" : "irai.ai.memo")} />
           {miss && <span style={{ color: RED }}> ✕</span>}
         </span>
@@ -865,7 +848,7 @@ function Ai({ onDone }: { onDone: () => void }) {
           <span className="flex flex-col">
             {IRAI.fields.map((f) => (
               <span key={f.id} className="text-base leading-[2.1] font-bold">
-                {FIELD_ICON[f.id]}{" "}
+                <EmojiText text={FIELD_ICON[f.id]} />{" "}
                 <RubyText text={f.known ? (f.draft ?? "") : (rightChip(f.id)?.text ?? "")} />
               </span>
             ))}
@@ -884,14 +867,14 @@ function Ai({ onDone }: { onDone: () => void }) {
         <GlossChips texts={[IRAI.request, ...IRAI.fields.map((f) => f.draft)]} />
         {phase === "working" && (
           <p className="animate-pulse text-lg font-extrabold" data-testid="irai-ai-working">
-            🤖 <RubyText text={t("irai.ai.working")} />
+            <EmojiPic ch="🤖" /> <RubyText text={t("irai.ai.working")} />
           </p>
         )}
         {(phase === "result" || phase === "done") && given && (
           <>
             <div className="pop flex items-start gap-2 rounded-xl bg-[#f1ecfc] p-2">
               <span aria-hidden className="text-3xl">
-                🤖
+                <EmojiPic ch="🤖" />
               </span>
               <p className="text-lg leading-[2.1] font-bold" data-testid="irai-ai-say">
                 <RubyText text={right ? IRAI.ai.right : IRAI.ai.wrong} />
@@ -901,7 +884,7 @@ function Ai({ onDone }: { onDone: () => void }) {
             {!right && (
               <button
                 type="button"
-                className="btn btn-primary min-h-12 self-end px-6 text-lg"
+                className="btn btn-primary min-h-14 self-end px-8 text-xl"
                 onClick={() => {
                   playSfx("click");
                   setPhase("pick");
@@ -949,11 +932,8 @@ function Ai({ onDone }: { onDone: () => void }) {
 /** 選んだ 人だけの 追加練習。入力は この 画面だけで、通信・採点・進級条件に 使わない。 */
 function AiTransferPractice() {
   return (
-    <details
-      className="rounded-xl border-2 border-[#cddcf0] bg-white p-3"
-      data-testid="irai-ai-practice"
-    >
-      <summary className="cursor-pointer text-lg font-extrabold text-[#2f5f8f]">
+    <details className="paper-card rounded-xl p-3" data-testid="irai-ai-practice">
+      <summary className="cursor-pointer text-lg font-extrabold text-[#17697a]">
         <RubyText text={t("irai.ai.practice.title")} />
       </summary>
       <p className="mt-2 text-base leading-loose font-bold">
@@ -961,14 +941,10 @@ function AiTransferPractice() {
       </p>
       <label className="mt-2 block text-base leading-loose font-bold">
         <GlossText text={t("irai.ai.practice.ask")} />
-        <textarea
-          rows={2}
-          className="w-full rounded-lg border-2 border-[#9cb4ce] bg-white p-2 text-base"
-          data-testid="irai-ai-practice-text"
-        />
+        <textarea rows={2} className="input w-full text-base" data-testid="irai-ai-practice-text" />
       </label>
       <details className="mt-1 text-base leading-loose font-bold">
-        <summary className="cursor-pointer text-[#2f5f8f]">
+        <summary className="cursor-pointer text-[#17697a]">
           <RubyText text={t("irai.ai.practice.readExample")} />
         </summary>
         <p data-testid="irai-ai-practice-example">

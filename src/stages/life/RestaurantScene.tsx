@@ -1,3 +1,4 @@
+import { OfficeGreens, type GreenAt } from "@/factory/office-greens";
 import { LifeFinish } from "./LifeFinish";
 import { useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
@@ -7,13 +8,13 @@ import charactersJson from "@content/characters.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { SERVED, ServedFood } from "@/factory/jp-food";
 import { JpMany, JpProp } from "@/factory/jp-props";
+import { SoftDiscs } from "@/factory/art-parts";
+import { ArtQuads, type ArtItem } from "@/factory/art";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { Many, Prop } from "@/factory/props";
-import { WINDOW_LEAVES } from "@/factory/season-parts";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { ContactShadow, SunbeamPatch, WallAoStrip, WoodFloor } from "@/factory/wood-texture";
 import { foodById, menuFoods } from "@/lib/foods";
-import { sceneSeason } from "@/lib/season";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
@@ -39,17 +40,21 @@ const HENDY = { ...DEFAULT_AVATAR, ...LOOKS.find((c) => c.id === "hendy")!.look,
 /** 店員（名前の 無い 人）。白い シャツと こん色の エプロンの 色。 */
 const WAITER: AvatarConfig = {
   ...DEFAULT_AVATAR,
-  outfit: "suit",
+  outfit: "casual",
   figure: "f",
   hair: "#2b2019",
-  hairStyle: "bob",
+  hairStyle: "lowbuns",
   height: 160,
-  eyes: "smile",
+  eyes: "softCat",
   suit: "#2f4a6b",
   shirt: "#ffffff",
   tie: "#2f4a6b",
   pants: "#2c2f36",
   bag: false,
+  casualStyle: "apron",
+  coat: "#2f4a6b",
+  coat2: "#ffffff",
+  bagStyle: "none",
 } as AvatarConfig;
 
 const TABLE: Rect = { minX: -0.5, maxX: 0.5, minZ: -1.1, maxZ: -0.1 };
@@ -71,6 +76,62 @@ function MyTray() {
   const geo = useMemo(() => merge(tray(0, 0, 0)), []);
   return <mesh geometry={geo} material={FLAT} raycast={() => null} />;
 }
+
+/** 水の グラス（丸い 筒。中に 水の 面と、ふちの 光）。 */
+function waterGlass(x: number, y: number, z: number): THREE.BufferGeometry[] {
+  const at = (dy: number): V3 => [x, y + dy, z];
+  return [
+    cyl(0.036, 0.085, "#bfe6f7", { pos: at(0.0425) }, 14),
+    cyl(0.038, 0.03, "#e9f7fd", { pos: at(0.1) }, 14),
+    cyl(0.033, 0.002, "#a6d9ef", { pos: at(0.116) }, 14),
+    box(0.006, 0.07, 0.004, "#ffffff", { pos: [x - 0.02, y + 0.055, z + 0.032] }),
+    block(0.022, 0.016, 0.022, "#ffffff", { pos: [x + 0.01, y + 0.112, z], rot: [0, 0.5, 0] }),
+  ];
+}
+/** しょうゆ さし（丸い 体に 赤い ふた）。 */
+function soyBottle(x: number, y: number, z: number): THREE.BufferGeometry[] {
+  return [
+    cyl(0.032, 0.05, "#6b3a22", { pos: [x, y + 0.027, z] }, 14),
+    cyl(0.026, 0.022, "#d9ecf2", { pos: [x, y + 0.062, z] }, 14),
+    cyl(0.02, 0.022, "#d9463a", { pos: [x, y + 0.083, z] }, 12),
+    cyl(0.006, 0.026, "#d9463a", { pos: [x + 0.02, y + 0.088, z], rot: [0, 0, -1.1] }, 6),
+  ];
+}
+/** おくの 台所の 物（カウンターの 上。前に おいて ある 物の うしろ）。 */
+function kitchenThings(): THREE.BufferGeometry[] {
+  const y = 0.95;
+  const z = -3.3;
+  return [
+    // 重ねた 皿と 汁わん
+    ...Array.from({ length: 6 }, (_, i) =>
+      cyl(
+        0.11,
+        0.012,
+        i % 2 ? "#fffaf0" : "#cfe3ee",
+        { pos: [-1.66, y + 0.008 + i * 0.016, z] },
+        16,
+      ),
+    ),
+    ...[0, 1, 2].map((i) =>
+      cyl(0.06 + i * 0.004, 0.034, "#c04a3a", { pos: [-0.86, y + 0.02 + i * 0.036, z] }, 14),
+    ),
+    ...[0, 1].map((i) =>
+      cyl(0.06 + i * 0.004, 0.034, "#3f3a44", { pos: [-0.7, y + 0.02 + i * 0.036, z] }, 14),
+    ),
+    // 赤い なべ（ふたと 取っ手）
+    cyl(0.13, 0.13, "#d9563f", { pos: [0.62, y + 0.066, z] }, 18),
+    cyl(0.135, 0.016, "#f0a08a", { pos: [0.62, y + 0.138, z] }, 18),
+    cyl(0.02, 0.03, "#fff3dc", { pos: [0.62, y + 0.16, z] }, 10),
+    ...[-1, 1].map((s) => box(0.05, 0.02, 0.05, "#fff3dc", { pos: [0.62 + s * 0.15, y + 0.1, z] })),
+  ];
+}
+/** かべの 明かりの まわりの 光の 輪。 */
+const GLOWS = [
+  { p: [3.965, 1.72, -1.9], r: 0.62, dir: "x-" },
+  { p: [-3.965, 1.72, -3.0], r: 0.62, dir: "x+" },
+  { p: [-3.965, 1.72, 0.45], r: 0.62, dir: "x+" },
+  { p: [-2.6, 1.72, 3.465], r: 0.62, dir: "z-" },
+] as const;
 
 /** 湯気は通常画質の温かい汁物だけ。高さを抑え、顔と選択肢には重ねない。 */
 function Steam({ setMeal }: { setMeal: boolean }) {
@@ -104,6 +165,10 @@ function Steam({ setMeal }: { setMeal: boolean }) {
     </group>
   );
 }
+/** 左の かべの 窓の 外の 町。 */
+const WINDOW: ArtItem[] = [
+  { at: [-3.94, 1.85, -1.3], size: [1.82, 1], yaw: Math.PI / 2, crop: [0, 0.12, 1, 0.92] },
+];
 const HENDY_SEAT = { pos: [-1.0, 0, TABLE_Z] as V3, yaw: Math.PI / 2 };
 const MY_SEAT = { pos: [1.0, 0, TABLE_Z] as V3, yaw: -Math.PI / 2 };
 // 入口から 入って すぐ 前に 立つ（自分の 頭に かくれない ように、少し 右の おく）。
@@ -144,6 +209,13 @@ const LAMPS: [number, number][] = [
 function useWaiting(id: string): boolean {
   return usePlay((s) => s.waitingFor === `click:${id}`);
 }
+
+/** 植木（おくの すみ・入口の 両がわ）。 */
+const GREENS: GreenAt[] = [
+  { p: [3.62, 0, -3.05], s: 1.05, kind: "leafy" },
+  { p: [3.6, 0, 3], s: 0.8, kind: "palm" },
+  { p: [0.9, 0, 3.1], s: 0.7, kind: "leafy" },
+];
 
 export function RestaurantScene() {
   const low = useSettings((s) => s.quality) === "low";
@@ -203,41 +275,51 @@ export function RestaurantScene() {
         // 床の下地（表面は WoodFloor のハニーオーク木目フローリング）・天井・かべ
         box(8, 0.1, 7, "#daa962", { pos: [0, -0.052, 0] }),
         box(8, 0.1, 7, "#fff9ea", { pos: [0, 3.0, 0] }),
-        box(8, 3.0, 0.2, "#fff5d8", { pos: [0, 1.5, -3.6] }),
-        box(0.2, 3.0, 7, "#fff5d8", { pos: [4.1, 1.5, 0] }),
-        box(0.2, 3.0, 7, "#fff5d8", { pos: [-4.1, 1.5, 0] }),
-        box(8, 3.0, 0.2, "#fff5d8", { pos: [0, 1.5, 3.6] }),
+        box(8, 3.0, 0.2, "#fdf1e0", { pos: [0, 1.5, -3.6] }),
+        box(0.2, 3.0, 7, "#fdf1e0", { pos: [4.1, 1.5, 0] }),
+        box(0.2, 3.0, 7, "#fdf1e0", { pos: [-4.1, 1.5, 0] }),
+        box(8, 3.0, 0.2, "#fdf1e0", { pos: [0, 1.5, 3.6] }),
         // かべの 下の さわやかな セージミント腰壁と 細い 縁取り
-        box(8, 0.9, 0.05, "#add6b2", { pos: [0, 0.45, -3.47] }),
-        box(8, 0.9, 0.05, "#add6b2", { pos: [0, 0.45, 3.47] }),
-        box(0.05, 0.9, 7, "#add6b2", { pos: [3.97, 0.45, 0] }),
-        box(0.05, 0.9, 7, "#add6b2", { pos: [-3.97, 0.45, 0] }),
-        box(8, 0.06, 0.07, "#8bb891", { pos: [0, 0.93, -3.46] }),
-        box(8, 0.06, 0.07, "#8bb891", { pos: [0, 0.93, 3.46] }),
-        box(0.07, 0.06, 7, "#8bb891", { pos: [3.96, 0.93, 0] }),
-        box(0.07, 0.06, 7, "#8bb891", { pos: [-3.96, 0.93, 0] }),
+        box(8, 0.9, 0.05, "#b9dcba", { pos: [0, 0.45, -3.47] }),
+        box(8, 0.9, 0.05, "#b9dcba", { pos: [0, 0.45, 3.47] }),
+        box(0.05, 0.9, 7, "#b9dcba", { pos: [3.97, 0.45, 0] }),
+        box(0.05, 0.9, 7, "#b9dcba", { pos: [-3.97, 0.45, 0] }),
+        box(8, 0.06, 0.07, "#9cc9a0", { pos: [0, 0.93, -3.46] }),
+        box(8, 0.06, 0.07, "#9cc9a0", { pos: [0, 0.93, 3.46] }),
+        box(0.07, 0.06, 7, "#9cc9a0", { pos: [3.96, 0.93, 0] }),
+        box(0.07, 0.06, 7, "#9cc9a0", { pos: [-3.96, 0.93, 0] }),
         // 天井の 木の はり（3本）
-        ...[-2.2, 0, 2.2].map((z) => box(8, 0.16, 0.18, "#a67448", { pos: [0, 2.87, z] })),
-        // 左の かべの 窓枠（ガラス部分は CanvasPanel で青空と雲を描く）
-        box(0.06, 0.07, 1.94, "#a67448", { pos: [-3.96, 2.38, -1.3] }),
-        box(0.06, 0.07, 1.94, "#a67448", { pos: [-3.96, 1.32, -1.3] }),
+        ...[-2.2, 0, 2.2].map((z) => box(8, 0.16, 0.18, "#c08a56", { pos: [0, 2.87, z] })),
+        // 左の かべの 窓枠（ガラスの 所は 外の 町の 絵）
+        box(0.06, 0.07, 1.94, "#c08a56", { pos: [-3.96, 2.38, -1.3] }),
+        box(0.06, 0.07, 1.94, "#c08a56", { pos: [-3.96, 1.32, -1.3] }),
         ...[-2.24, -1.3, -0.36].map((z) =>
-          box(0.06, 1.0, 0.06, "#a67448", { pos: [-3.96, 1.85, z] }),
+          box(0.06, 1.0, 0.06, "#c08a56", { pos: [-3.96, 1.85, z] }),
         ),
         // 2人がけの テーブル（あたたかい 木の 天板と 4本の 足）
         block(1.0, 0.06, 1.0, "#d8954c", { pos: [0, 0.68, TABLE_Z] }),
         ...[-0.42, 0.42].flatMap((x) =>
           [-0.42, 0.42].map((z) =>
-            block(0.07, 0.68, 0.07, "#a6703c", { pos: [x, 0, TABLE_Z + z] }),
+            block(0.07, 0.68, 0.07, "#c08a56", { pos: [x, 0, TABLE_Z + z] }),
           ),
         ),
         // お水（2つ）と おしぼり（2つ）
-        block(0.07, 0.11, 0.07, "#cfeaf7", { pos: [-0.3, 0.74, TABLE_Z + 0.3] }),
-        block(0.07, 0.11, 0.07, "#cfeaf7", { pos: [0.3, 0.74, TABLE_Z + 0.3] }),
+        ...waterGlass(-0.3, 0.74, TABLE_Z + 0.34),
+        ...waterGlass(0.3, 0.74, TABLE_Z + 0.34),
+        ...soyBottle(0.13, 0.74, TABLE_Z - 0.38),
+        // かべの 下の 板の たての 線（右・左・おく）
+        ...Array.from({ length: 24 }, (_, i) => -3.3 + i * 0.29).flatMap((z) =>
+          [-1, 1].map((s) => box(0.012, 0.84, 0.014, "#9cc9a0", { pos: [s * 3.943, 0.46, z] })),
+        ),
+        ...Array.from({ length: 27 }, (_, i) =>
+          box(0.014, 0.84, 0.012, "#9cc9a0", { pos: [-3.8 + i * 0.29, 0.46, -3.443] }),
+        ),
+        // おくの カウンターの 上の 台所の 物（重ねた 皿・汁わん・赤い なべ）
+        ...kitchenThings(),
         block(0.08, 0.03, 0.18, "#ffffff", { pos: [-0.32, 0.74, TABLE_Z - 0.32] }),
         block(0.08, 0.03, 0.18, "#ffffff", { pos: [0.32, 0.74, TABLE_Z - 0.32] }),
         // ヘンディさんの おぼん（料理は 日本の 素材の とんかつ定食）
-        ...tray(-0.26, 0.74, TABLE_Z),
+        ...tray(-0.27, 0.74, TABLE_Z),
         // テーブルの 上の 明かり（紙の かさ。天井から 下げる）
         ...LAMPS.flatMap(([x, z]) => [
           cyl(0.008, 0.45, "#5b4030", { pos: [x, 2.72, z] }),
@@ -245,15 +327,15 @@ export function RestaurantScene() {
           ...[-0.094, 0.094].map((dy) =>
             cyl(0.174, 0.015, "#97522a", { pos: [x, 2.42 + dy, z] }, 10),
           ),
-          cyl(0.1, 0.03, "#7d5a3a", { pos: [x, 2.53, z] }, 10),
+          cyl(0.1, 0.03, "#a9774a", { pos: [x, 2.53, z] }, 10),
         ]),
         // 入口: 木の 引き戸（のれんは 日本の 素材）
         box(1.5, 2.15, 0.05, "#ead9b6", { pos: [2.3, 1.08, 3.48] }),
-        ...[1.55, 2.3, 3.05].map((x) => box(0.06, 2.15, 0.07, "#7d5a3a", { pos: [x, 1.08, 3.46] })),
+        ...[1.55, 2.3, 3.05].map((x) => box(0.06, 2.15, 0.07, "#a9774a", { pos: [x, 1.08, 3.46] })),
         ...Array.from({ length: 12 }, (_, i) =>
           box(0.018, 2.07, 0.05, "#aa7146", { pos: [1.61 + 0.125 * i, 1.08, 3.443] }),
         ),
-        box(1.5, 0.06, 0.07, "#7d5a3a", { pos: [2.3, 1.1, 3.46] }),
+        box(1.5, 0.06, 0.07, "#a9774a", { pos: [2.3, 1.1, 3.46] }),
       ]),
     [],
   );
@@ -311,46 +393,8 @@ export function RestaurantScene() {
       <ContactShadow position={[2.9, -2.25]} size={[1.6, 1.2]} opacity={0.28} />
       <ContactShadow position={[0.1, -3.05]} size={[3.8, 0.95]} opacity={0.32} />
       <ContactShadow position={[-2.9, 2.5]} size={[1.8, 0.95]} opacity={0.3} />
-      {/* 左のかべの窓（青空とふわふわ雲＋その日の季節の木） */}
-      <CanvasPanel
-        width={1.82}
-        height={1.0}
-        ppm={180}
-        position={[-3.94, 1.85, -1.3]}
-        rotation={[0, Math.PI / 2, 0]}
-        emissive
-        draw={(ctx, w, h) => {
-          const g = ctx.createLinearGradient(0, 0, 0, h);
-          g.addColorStop(0, "#62ccff");
-          g.addColorStop(1, "#dcf6ff");
-          ctx.fillStyle = g;
-          ctx.fillRect(0, 0, w, h);
-          ctx.fillStyle = "rgba(255,255,255,0.92)";
-          for (const [cx, cy, r] of [
-            [w * 0.25, h * 0.34, h * 0.19],
-            [w * 0.36, h * 0.3, h * 0.22],
-            [w * 0.48, h * 0.36, h * 0.16],
-            [w * 0.76, h * 0.38, h * 0.18],
-            [w * 0.86, h * 0.34, h * 0.15],
-          ] as const) {
-            ctx.beginPath();
-            ctx.arc(cx, cy, r, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          // 窓の下からのぞく木の梢（季節の色）
-          const tree = WINDOW_LEAVES[sceneSeason()];
-          for (const [cx, cy, r, col] of [
-            [w * 0.16, h * 0.88, h * 0.24, tree[0]],
-            [w * 0.3, h * 0.94, h * 0.2, tree[1]],
-            [w * 0.84, h * 0.9, h * 0.23, tree[2]],
-          ] as const) {
-            ctx.fillStyle = col;
-            ctx.beginPath();
-            ctx.arc(cx, cy, r, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }}
-      />
+      {/* 左のかべの窓（外の 町の 絵） */}
+      <ArtQuads name="home-window-day" items={WINDOW} />
       <WalkSurface size={[8, 7]} center={[0, 0]} />
 
       {/* 店の 名前（おくの かべ） */}
@@ -433,9 +477,8 @@ export function RestaurantScene() {
       />
 
       {/* 植物・時計・かべの 明かり・黒板 */}
-      <Prop url="cafe/olive-tree" position={[3.35, 0, -3.0]} scale={0.85} />
-      <Prop url="home/plant" position={[3.6, 0, 3.0]} scale={0.8} />
-      <Prop url="home/plant" position={[0.9, 0, 3.1]} scale={0.7} />
+      <SoftDiscs at={GLOWS} color="#ffc46b" opacity={0.42} />
+      <OfficeGreens at={GREENS} />
       <Prop url="station/wall-clock" position={[3.98, 0, -0.5]} rotationY={-Math.PI / 2} />
       {/* 入口の 近くの 黒板（本日の おすすめ・春だけ）。docs/design/12_1日目の流れ.md §1-4 */}
       <RestaurantBoard />
@@ -495,7 +538,9 @@ export function RestaurantScene() {
         ]}
       />
       {/* ヘンディさんの 料理（とんかつ定食） */}
-      <ServedFood foodId="tonkatsu" position={[-0.26, 0.76, TABLE_Z]} rotationY={-Math.PI / 2} />
+      <group position={[-0.27, 0.76, TABLE_Z]} scale={1.15}>
+        <ServedFood foodId="tonkatsu" position={[0, 0, 0]} rotationY={-Math.PI / 2} />
+      </group>
 
       {/* 左の かべの 長いすの 席（2つ）と、右の おくの テーブル */}
       <Many
@@ -523,7 +568,11 @@ export function RestaurantScene() {
       />
 
       {/* ヘンディさん（先に 席に いる） */}
-      <group position={HENDY_SEAT.pos} rotation={[0, HENDY_SEAT.yaw, 0]}>
+      {/* いすの 座る 面の 高さに 上げる */}
+      <group
+        position={[HENDY_SEAT.pos[0], 0.17, HENDY_SEAT.pos[2]]}
+        rotation={[0, HENDY_SEAT.yaw, 0]}
+      >
         <Suspense fallback={null}>
           <Chibi
             config={HENDY}

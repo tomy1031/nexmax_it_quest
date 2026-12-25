@@ -1,5 +1,5 @@
 import type { WearKind, YukataColor } from "../content/wear-kinds";
-import type { AvatarConfig, CasualStyle, Outfit } from "@/lib/store";
+import type { AvatarConfig, CasualStyle, Outfit, ShoeType } from "@/lib/store";
 import { YUKATA_COLORS } from "../three/yukata-colors";
 
 /**
@@ -70,12 +70,15 @@ export function yukataLook(saved: AvatarConfig, color: YukataColor = "kon"): Ava
   };
 }
 
-/** ふだんの 服（色と 形は 学生が 選んだ もの）。会社では サンダルを はかない（content/dress-code.json）。 */
+/** 会社で はかない くつ。 */
+const NOT_AT_WORK: readonly (ShoeType | undefined)[] = ["sandal", "geta", "fluffy"];
+/** ふだんの 服（色と 形は 学生が 選んだ もの）。会社では 短い ズボンと サンダルを はかない（content/dress-code.json）。 */
 function everyday(saved: AvatarConfig, office: boolean): AvatarConfig {
   return {
     ...saved,
     outfit: "casual",
-    ...(office && saved.shoeType === "sandal" ? { shoeType: "sneaker" as const } : {}),
+    ...(office && NOT_AT_WORK.includes(saved.shoeType) ? { shoeType: "sneaker" as const } : {}),
+    ...(office && saved.bottomStyle === "shorts" ? { bottomStyle: "slim" as const } : {}),
   };
 }
 

@@ -1,6 +1,7 @@
 import { useLocation } from "wouter";
 import { playSfx } from "@/lib/audio";
 import { t } from "@/lib/t";
+import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -12,17 +13,15 @@ export function ListenShortcut({ wide }: { wide?: boolean }) {
   return (
     <button
       type="button"
-      className={`flex max-w-full items-center rounded-full border-2 border-[#a9d3f2] bg-[#eaf6ff]/95 pt-2 pb-1.5 shadow transition hover:-translate-y-0.5 ${wide ? "gap-2 px-3.5" : "gap-1.5 px-3"}`}
+      className="text-ink flex h-11 max-w-full items-center gap-2 rounded-full bg-[#fffaeb]/95 px-3.5 pt-1 shadow-[var(--lift-s)] transition hover:-translate-y-0.5 hover:bg-white"
       onClick={() => {
         playSfx("click");
         navigate("/listen");
       }}
       data-testid="listen-open"
     >
-      <span aria-hidden className={wide ? "text-base leading-none" : "text-sm leading-none"}>
-        🎧
-      </span>
-      <span className={`text-ink text-xs font-extrabold ${wide ? "sm:text-sm" : ""}`}>
+      <EmojiPic ch="🎧" className="-mt-1 text-xl" />
+      <span className={`text-xs font-extrabold ${wide ? "sm:text-sm" : ""}`}>
         <RubyText text={t("listenList.open")} />
       </span>
     </button>

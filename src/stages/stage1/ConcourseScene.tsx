@@ -4,6 +4,7 @@ import { t } from "@/lib/t";
 import { playSfx } from "@/lib/audio";
 import { onFx } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
+import { ArtQuads, type ArtItem } from "@/factory/art";
 import { block, box, FLAT, merge, stairs } from "@/factory/kit";
 import {
   GateRow,
@@ -31,6 +32,17 @@ import { cameraAim, walkTo } from "@/three/player";
  *
  * 座標: 北のかべ z=-8（路線図・券売機）。改札は z=1 の線（御堂筋線 x=-5、谷町線 x=6）。改札の中は z>1。
  */
+
+/** 改札の 線の 低い かべ（クリーム色の 石と、木の 手すり）。 */
+const lowWall = (w: number, x: number) => [
+  block(w, 1.06, 0.25, "#f3eadb", { pos: [x, 0, 1], surf: "stone" }),
+  block(w, 0.12, 0.29, "#b9a58d", { pos: [x, 0, 1] }),
+  box(w, 0.07, 0.31, "#cf9f6c", { pos: [x, 1.09, 1], round: 0.03 }),
+];
+/** JR への のりかえ口の 中（地下の 通路）。 */
+const JR_PASSAGE: ArtItem[] = [
+  { at: [14.47, 1.3, -4], size: [2.6, 2.6], yaw: -Math.PI / 2, crop: [0.125, 0, 0.875, 1] },
+];
 
 const UNPAID: Rect = { minX: -13.5, maxX: 13.8, minZ: -7.0, maxZ: 0.3 };
 /** 御堂筋線の改札の通り道（改札を通るときだけ歩ける）。 */
@@ -101,37 +113,42 @@ export function ConcourseScene() {
           ),
         ]),
         // 地上からの階段（北西のすみ）
-        stairs(10, 2.6, 0.2, 0.32, "#c9cdd3", { pos: [-12, 0, -6.8], rot: [0, Math.PI / 2, 0] }),
+        stairs(10, 2.6, 0.2, 0.32, "#e6dac6", { pos: [-12, 0, -6.8], rot: [0, Math.PI / 2, 0] }),
         // 改札の線のかべ（改札の外と中を分ける）
-        block(5.5, 1.1, 0.25, "#c8ced6", { pos: [-10.25, 0, 1] }),
-        block(5.6, 1.1, 0.25, "#c8ced6", { pos: [0.4, 0, 1] }),
-        block(5.5, 1.1, 0.25, "#c8ced6", { pos: [11, 0, 1] }),
+        ...lowWall(5.5, -10.25),
+        ...lowWall(5.6, 0.4),
+        ...lowWall(5.5, 11),
         // 御堂筋線と谷町線の改札の中を分けるかべ
-        block(0.25, 3.4, 7, "#e3e6ea", { pos: [1, 0, 4.6] }),
+        block(0.25, 3.4, 7, "#fff6e6", { pos: [1, 0, 4.6], surf: "tile" }),
+        block(0.31, 0.9, 7, "#d39a63", { pos: [1, 0, 4.6], surf: "plank" }),
         // ホームへの階段
         // ホームへ下りる階段（床の穴の中を、南へ下りていく。tomy さん 2026-11-22「階段が登りしかない」）
         ...Array.from({ length: 10 }, (_, i) =>
-          block(2.8, 3.4 - 0.3 * (i + 1), 0.335, i % 2 ? "#c3c7cd" : "#cfd3d9", {
+          block(2.8, 3.4 - 0.3 * (i + 1), 0.335, i % 2 ? "#ddd0ba" : "#e6dac6", {
             pos: [-5, -3.4, STAIR_HOLE.minZ + 0.17 + i * 0.335],
           }),
         ),
         // 階段の両がわと奥のかべ（床より下）
-        box(0.1, 3.4, 3.4, "#e6e8ea", { pos: [STAIR_HOLE.minX - 0.05, -1.7, 6.27] }),
-        box(0.1, 3.4, 3.4, "#e6e8ea", { pos: [STAIR_HOLE.maxX + 0.05, -1.7, 6.27] }),
-        box(2.9, 3.4, 0.1, "#e6e8ea", { pos: [-5, -1.7, STAIR_HOLE.maxZ] }),
+        box(0.1, 3.4, 3.4, "#fff6e6", { pos: [STAIR_HOLE.minX - 0.05, -1.7, 6.27] }),
+        box(0.1, 3.4, 3.4, "#fff6e6", { pos: [STAIR_HOLE.maxX + 0.05, -1.7, 6.27] }),
+        box(2.9, 3.4, 0.1, "#fff6e6", { pos: [-5, -1.7, STAIR_HOLE.maxZ] }),
         // 穴のまわりの低いかべ（横）と、下りる手すり
-        block(0.14, 1.0, 3.4, "#d4d8de", { pos: [STAIR_HOLE.minX - 0.07, 0, 6.27] }),
-        block(0.14, 1.0, 3.4, "#d4d8de", { pos: [STAIR_HOLE.maxX + 0.07, 0, 6.27] }),
-        box(0.06, 0.06, 4.6, "#b9bec6", {
+        block(0.14, 1.0, 3.4, "#efe6d6", { pos: [STAIR_HOLE.minX - 0.07, 0, 6.27] }),
+        block(0.14, 1.0, 3.4, "#efe6d6", { pos: [STAIR_HOLE.maxX + 0.07, 0, 6.27] }),
+        box(0.06, 0.06, 4.6, "#cf9f6c", {
           pos: [-6.2, -0.75, 6.27],
           rot: [Math.atan2(3.0, 3.35), 0, 0],
         }),
-        box(0.06, 0.06, 4.6, "#b9bec6", {
+        box(0.06, 0.06, 4.6, "#cf9f6c", {
           pos: [-3.8, -0.75, 6.27],
           rot: [Math.atan2(3.0, 3.35), 0, 0],
         }),
         // JR へののりかえ口（東のかべの通路）
-        box(0.3, 2.6, 3, "#5a6170", { pos: [14.85, 1.3, -4] }),
+        // （木の わくと 明るい はり。中の 絵は JR_PASSAGE）
+        box(0.3, 2.72, 0.18, "#cf9f6c", { pos: [14.6, 1.36, -4 - 1.4] }),
+        box(0.3, 2.72, 0.18, "#cf9f6c", { pos: [14.6, 1.36, -4 + 1.4] }),
+        box(0.34, 0.22, 3.1, "#cf9f6c", { pos: [14.6, 2.72, -4] }),
+        box(0.36, 0.05, 2.9, "#fffdf4", { pos: [14.52, 2.6, -4] }),
       ]),
     [],
   );
@@ -142,7 +159,7 @@ export function ConcourseScene() {
     <>
       <RailSetting kind="tennoji" />
       <Lights preset="underground" />
-      <color attach="background" args={["#d7dde5"]} />
+      <color attach="background" args={["#f3ebdd"]} />
       <Hall
         width={30}
         depth={16}
@@ -159,9 +176,9 @@ export function ConcourseScene() {
       <WalkSurface size={[30, 16]} />
 
       {/* 「8番出口」のような白いタイルの通路の空気: 同じポスターのならび・出口の黄色い看板・ロッカー */}
-      <PosterRow kinds={["nexmax", "manner"]} x={-14.97} zs={[2.4, 5.2]} rotationY={Math.PI / 2} />
+      <PosterRow kinds={[0, "manner"]} x={-14.97} zs={[2.4, 5.2]} rotationY={Math.PI / 2} />
       <PosterRow
-        kinds={["cafe", "rush", "ginkgo", "manner"]}
+        kinds={[2, "cafe", 6, "manner"]}
         x={14.97}
         zs={[-0.8, 1.9, 4.6, 7.0]}
         rotationY={-Math.PI / 2}
@@ -314,8 +331,9 @@ export function ConcourseScene() {
       <Interactable id="jr" approach={[13.4, -4]} marker={[14.5, 2.2, -4]}>
         <mesh position={[14.6, 1.3, -4]}>
           <boxGeometry args={[0.2, 2.6, 2.6]} />
-          <meshStandardMaterial color="#3c4352" />
+          <meshStandardMaterial color="#f7dfae" />
         </mesh>
+        <ArtQuads name="passage-view" items={JR_PASSAGE} />
       </Interactable>
       <HangingSign
         position={[12.6, 2.85, -4]}

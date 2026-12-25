@@ -31,6 +31,51 @@ import { NexmaxModel, type NexmaxMotion } from "@/three/Nexmax";
 
 const OTHER: Record<Hero, Hero> = { f: "m", m: "f" };
 
+/** 電話が 来た しるし: 緑の 丸と 受話器。まわりに 輪が ひろがる（far の 分まで）。 */
+function callMark(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  far: number,
+  t: number,
+) {
+  const power = ctx.globalAlpha;
+  const r = size * (1 + 0.08 * Math.sin(t * 10));
+  ctx.lineWidth = size * 0.056;
+  ctx.strokeStyle = "#7ff0b0";
+  for (let k = 0; k < 3; k += 1) {
+    const q = (((t * 0.9 + k / 3) % 1) + 1) % 1;
+    ctx.globalAlpha = power * (1 - q) * 0.5;
+    ctx.beginPath();
+    ctx.arc(x, y, r + q * far, 0, 7);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = power;
+  ctx.fillStyle = "#30c26b";
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, 7);
+  ctx.fill();
+  // 受話器
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-0.75 + Math.sin(t * 40) * 0.08);
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineCap = "round";
+  ctx.lineWidth = r * 0.24;
+  ctx.beginPath();
+  ctx.arc(0, -r * 0.42, r * 0.62, 0.35, Math.PI - 0.35);
+  ctx.stroke();
+  ctx.lineWidth = r * 0.42;
+  for (const s of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(s * r * 0.52, -r * 0.2);
+    ctx.lineTo(s * r * 0.6, -r * 0.06);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 /* ------------------------------------------------------------------ 1. 夜の 部屋で 電話が 鳴る（0〜6秒） */
 function Room({ who }: { who: Hero }) {
   const h = HEROES[who];
@@ -66,6 +111,7 @@ function Room({ who }: { who: Hero }) {
       <StudentRoom accent={h.accent} wall={who === "f" ? "#e9b9a4" : "#a9cfdc"} />
       <group ref={body} position={[0, 0.02, -0.22]}>
         <Chibi
+          detail="close"
           shadow={false}
           config={{ ...h.now, bag: false, bagStyle: "none", mouth: busy ? "flat" : h.now.mouth }}
           motion={motion}
@@ -91,11 +137,8 @@ function Room({ who }: { who: Hero }) {
             ctx.fillStyle = g;
             roundRect(ctx, W * 0.05, H * 0.03, W * 0.9, H * 0.94, W * 0.12);
             ctx.fill();
-            if (!on) return;
-            ctx.fillStyle = "#3b2f2a";
-            ctx.textAlign = "center";
-            ctx.font = `800 ${W * 0.33}px ${FONT_FAMILY}`;
-            ctx.fillText("2032", W / 2, H * 0.4);
+            // 「2032」は 次の 場面の ベルで はじめて 見せる
+            if (on) callMark(ctx, W / 2, H * 0.52, W * 0.24, W * 0.21, t);
           }}
         />
       </group>
@@ -157,7 +200,8 @@ function Phone({ who, start }: { who: Hero; start: number }) {
   const h = HEROES[who];
   const lit = 1.5;
   const motion = useAt<ChibiMotion>((t) =>
-    t < lit ? "idle" : t < start ? "wave" : t < start + 3 ? "talking" : "wave",
+    // 手を ふるのは、うつった 時に 2人 いっしょに 1回だけ。聞く 間は 動かない（だれの 番か 分かる）
+    t < lit - 0.3 ? "idle" : t < 1.9 ? "wave" : t >= start && t < start + 3 ? "talking" : "idle",
   );
   const [frame, wall] = useMemo(
     () => [
@@ -182,12 +226,12 @@ function Phone({ who, start }: { who: Hero; start: number }) {
       <Lights preset="night" />
       <pointLight position={[0.8, 1.6, 0.4]} intensity={3} distance={6} color="#ffd9a0" />
       <group position={[0, -1.5, -0.62]} scale={1.3}>
-        <Chibi shadow={false} config={h.future} build={GROWN} motion={motion} />
+        <Chibi detail="close" shadow={false} config={h.future} build={GROWN} motion={motion} />
       </group>
       {/* 出る 前: 暗い 影だけ */}
       <mesh ref={veil} position={[0, 0, -0.7]}>
         <planeGeometry args={[3, 4]} />
-        <meshBasicMaterial color="#1c2050" transparent toneMapped={false} />
+        <meshBasicMaterial color="#1c2050" transparent depthWrite={false} toneMapped={false} />
       </mesh>
       <mesh geometry={frame} position={[0, 0, 0.02]}>
         <meshBasicMaterial color="#22252f" toneMapped={false} />
@@ -212,40 +256,7 @@ function Phone({ who, start }: { who: Hero; start: number }) {
           ctx.shadowBlur = 0;
           if (big > 0.02) {
             ctx.globalAlpha = big;
-            const y = H * 0.8;
-            const r = W * 0.13 * (1 + 0.08 * Math.sin(t * 10));
-            for (let k = 0; k < 3; k += 1) {
-              const q = (((t * 0.9 + k / 3) % 1) + 1) % 1;
-              ctx.globalAlpha = big * (1 - q) * 0.5;
-              ctx.strokeStyle = "#7ff0b0";
-              ctx.lineWidth = 5;
-              ctx.beginPath();
-              ctx.arc(W / 2, y, r + q * W * 0.24, 0, 7);
-              ctx.stroke();
-            }
-            ctx.globalAlpha = big;
-            ctx.fillStyle = "#30c26b";
-            ctx.beginPath();
-            ctx.arc(W / 2, y, r, 0, 7);
-            ctx.fill();
-            // 受話器
-            ctx.save();
-            ctx.translate(W / 2, y);
-            ctx.rotate(-0.75 + Math.sin(t * 40) * 0.08);
-            ctx.strokeStyle = "#ffffff";
-            ctx.lineCap = "round";
-            ctx.lineWidth = r * 0.24;
-            ctx.beginPath();
-            ctx.arc(0, -r * 0.42, r * 0.62, 0.35, Math.PI - 0.35);
-            ctx.stroke();
-            ctx.lineWidth = r * 0.42;
-            for (const s of [-1, 1]) {
-              ctx.beginPath();
-              ctx.moveTo(s * r * 0.52, -r * 0.2);
-              ctx.lineTo(s * r * 0.6, -r * 0.06);
-              ctx.stroke();
-            }
-            ctx.restore();
+            callMark(ctx, W / 2, H * 0.8, W * 0.13, W * 0.24, t);
             ctx.globalAlpha = 1;
           }
         }}
@@ -329,6 +340,7 @@ function Pair() {
           rotation={[0, w === "f" ? 0.12 : -0.12, 0]}
         >
           <Chibi
+            detail="close"
             shadow={false}
             config={HEROES[w].future}
             build={GROWN}
@@ -351,7 +363,7 @@ function Promise() {
   const book = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     const k = ramp(clock.elapsedTime, 0.3, 1.5);
-    book.current?.position.set(0, mix(0.55, 0.72, k), mix(0.25, 0.7, k));
+    book.current?.position.set(0, mix(0.5, 0.56, k), mix(0.2, 0.23, k));
     book.current?.rotation.set(-0.12, Math.sin(clock.elapsedTime * 1.3) * 0.05, 0);
   });
   return (
@@ -360,10 +372,13 @@ function Promise() {
       {(["f", "m"] as const).map((w) => (
         <group
           key={w}
-          position={[w === "f" ? -0.5 : 0.5, 0, 0]}
-          rotation={[0, w === "f" ? 0.22 : -0.22, 0]}
+          position={[w === "f" ? -0.4 : 0.4, 0, 0]}
+          rotation={[0, w === "f" ? 0.4 : -0.4, 0]}
+          // ノートに 近い 方の 手で 持つ ように、女の子は 左右を 入れかえる
+          scale={[w === "f" ? -1 : 1, 1, 1]}
         >
           <Chibi
+            detail="close"
             shadow={false}
             config={HEROES[w].future}
             build={GROWN}
@@ -372,14 +387,16 @@ function Promise() {
           />
         </group>
       ))}
-      <group ref={book}>
+      <group ref={book} scale={1.12}>
         <GiftBook position={[0, 0, 0]} />
+        {/* 2人の 後ろに 置く（体の 中に 入ると、光の 板の ふちが 顔に 出る） */}
         <Halo
-          position={[0, 0, -0.1]}
-          size={1.2}
+          position={[0, 0.32, -0.95]}
+          size={1.7}
           color="#ffd98a"
-          at={(t) => 0.55 * ramp(t, 0.6, 1.6)}
+          at={(t) => 0.5 * ramp(t, 0.6, 1.6)}
         />
+        <BookGlow />
       </group>
       <FilmCamera
         keys={[
@@ -389,6 +406,15 @@ function Promise() {
       />
     </>
   );
+}
+
+/** ノートから もれる 光が、2人を あたたかく 照らす。 */
+function BookGlow() {
+  const light = useRef<THREE.PointLight>(null);
+  useFrame(({ clock }) => {
+    if (light.current) light.current.intensity = 0.2 * ramp(clock.elapsedTime, 0.6, 1.8);
+  });
+  return <pointLight ref={light} position={[0, 0.15, 0.25]} distance={2.4} color="#ffcfa6" />;
 }
 
 /* ------------------------------------------------------------------ 4. ノートが 町に なる（CG の 見せ場） */
@@ -940,10 +966,18 @@ function Work() {
         <NexmaxModel motion={nex} face="happy" />
       </group>
       <group position={[-1.95, 0, 0.15]} rotation={[0, 0.95, 0]}>
-        <Chibi shadow={false} config={FILM_CLIENT} motion={client} expression={clientFace} />
-      </group>
-      <group position={[1.55, 0, 0.35]} rotation={[0, -0.85, 0]}>
         <Chibi
+          detail="close"
+          shadow={false}
+          config={FILM_CLIENT}
+          motion={client}
+          expression={clientFace}
+        />
+      </group>
+      {/* 2人は 同じ 奥行きに ならべる（いつも 同じ 大きさ） */}
+      <group position={[1.35, 0, 0.1]} rotation={[0, -0.72, 0]}>
+        <Chibi
+          detail="close"
           shadow={false}
           config={{ ...HEROES.f.now, bag: false, bagStyle: "none" }}
           motion={girl}
@@ -951,8 +985,9 @@ function Work() {
           holding={girl === "writing" ? "notebook" : undefined}
         />
       </group>
-      <group position={[2.3, 0, -0.35]} rotation={[0, -0.8, 0]}>
+      <group position={[2.05, 0, 0.1]} rotation={[0, -0.72, 0]}>
         <Chibi
+          detail="close"
           shadow={false}
           config={{ ...HEROES.m.now, bag: false, bagStyle: "none" }}
           motion={boy}
@@ -984,7 +1019,7 @@ function Work() {
           { t: 4.3, pos: [-0.8, 1.35, 2.9], look: [-1.5, 1.05, 0], fov: 42 },
           { t: 5.1, pos: [0.7, 1.35, 3.1], look: [1.2, 1.1, 0], fov: 42 },
           { t: 6.6, pos: [0.6, 1.35, 3.1], look: [1.15, 1.1, 0], fov: 42 },
-          { t: 7.6, pos: [-0.4, 1.4, 3.7], look: [-0.7, 1.15, 0], fov: 42 },
+          { t: 7.6, pos: [-0.1, 1.42, 4.1], look: [-0.1, 1.2, 0], fov: 42 },
           { t: 9.2, pos: [0, 1.45, 4.2], look: [0, 1.25, -0.5], fov: 42 },
           { t: 13, pos: [0, 1.5, 4.5], look: [0, 1.25, -0.5], fov: 42 },
         ]}
@@ -995,26 +1030,32 @@ function Work() {
 
 /* ------------------------------------------------------------------ 6.5 はじめて 言葉が 通じた（さくら食堂） */
 /** 店は アプリの さくら食堂の まま。男の子を 正面から 撮る（アプリの カメラは 後ろからなので）。 */
+/** 「はい！」（49.2秒の 鐘）。ふきだし・笑顔・光を いっしょに 出す。 */
+const YES = 2.42;
 function Please() {
   const motion = useAt<ChibiMotion>((t) => (t < 0.45 ? "sitting" : "sit-raise"));
-  const face = useAt<Expression>((t) => (t < 0.45 ? "thinking" : t < 1.7 ? "normal" : "happy"));
+  const face = useAt<Expression>((t) => (t < 0.45 ? "thinking" : t < YES ? "normal" : "happy"));
   const config = {
     ...HEROES.m.now,
     outfit: "suit" as const,
     suit: "#26314f",
     tie: "#1f86b8",
     bag: false,
+    shoeType: "leather" as const,
+    shoes: "#2a2422",
   };
   return (
     <>
       <RestaurantScene />
       <group
-        position={[1.0, 0, -0.6]}
+        // いすの 座る 面の 高さに 上げる
+        position={[1.0, 0.17, -0.6]}
         rotation={[0, -Math.PI / 2 + 0.6, 0]}
         // カメラに 近い 方の 手を 上げる ように、左右を 入れかえる
         scale={[-1, 1, 1]}
       >
         <Chibi
+          detail="close"
           shadow={false}
           config={{ ...config, bagStyle: "none" }}
           motion={motion}
@@ -1025,7 +1066,7 @@ function Please() {
       </group>
       <Bubble
         text={ui("movie.yes")}
-        at={1.6}
+        at={YES}
         position={[0.12, 1.72, -1.6]}
         size={0.17}
         tail="left"
@@ -1034,7 +1075,7 @@ function Please() {
         position={[0.95, 1.0, -0.9]}
         size={2.6}
         color="#ffd98a"
-        at={(t) => 0.28 * ramp(t, 1.7, 2.3)}
+        at={(t) => 0.28 * ramp(t, YES, YES + 0.5)}
       />
       <FilmCamera
         keys={[
@@ -1248,15 +1289,35 @@ function Merge() {
       />
       <Shade color="#2b2450">
         <group ref={f}>
-          <Chibi shadow={false} config={HEROES.f.future} build={GROWN} motion="walk" />
+          <Chibi
+            detail="close"
+            shadow={false}
+            config={HEROES.f.future}
+            build={GROWN}
+            motion="walk"
+          />
         </group>
         <group ref={m}>
-          <Chibi shadow={false} config={HEROES.m.future} build={GROWN} motion="walk" phase={0.4} />
+          <Chibi
+            detail="close"
+            shadow={false}
+            config={HEROES.m.future}
+            build={GROWN}
+            motion="walk"
+            phase={0.4}
+          />
         </group>
         <group ref={one}>
           <Chibi
+            detail="close"
             shadow={false}
-            config={{ ...HEROES.f.future, hairStyle: "pixie", height: 172, bag: true }}
+            config={{
+              ...HEROES.f.future,
+              hairStyle: "pixie",
+              accessory: "none",
+              height: 172,
+              bag: true,
+            }}
             motion="idle"
           />
         </group>

@@ -96,16 +96,8 @@ export function App() {
   useEffect(() => {
     const b = import.meta.env.BASE_URL;
     const s = document.documentElement.style;
-    s.setProperty("--ui-btn-primary", `url("${b}img/ui/btn-primary.webp")`);
-    s.setProperty("--ui-btn-sub", `url("${b}img/ui/btn-sub.webp")`);
-    s.setProperty("--ui-btn-sky", `url("${b}img/ui/btn-sky.webp")`);
-    s.setProperty("--ui-btn-gold", `url("${b}img/ui/btn-gold.webp")`);
-    s.setProperty("--ui-btn-coral", `url("${b}img/ui/btn-coral.webp")`);
-    s.setProperty("--ui-nihon", `url("${b}img/ui/bg-nihon.svg")`);
     s.setProperty("--ui-fuji", `url("${b}img/ui/bg-fuji.svg")`);
     s.setProperty("--ui-machi", `url("${b}img/ui/bg-machi.svg")`);
-    s.setProperty("--ui-petals", `url("${b}img/ui/bg-petals.svg")`);
-    s.setProperty("--ui-panel-frame", `url("${b}img/ui/ui-panel-frame.webp")`);
   }, []);
 
   // GitHub Pages では URL の頭にリポジトリの名前が付く（/nexmax_it_quest/stages など）

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CanvasPanel } from "@/factory/CanvasPanel";
-import { block, box, FLAT, merge, stairs } from "@/factory/kit";
+import { ArtQuads, type ArtItem } from "@/factory/art";
+import { block, box, cyl, FLAT, merge, stairs } from "@/factory/kit";
 import { Prop } from "@/factory/props";
 import { Hall, HangingSign } from "@/factory/station-parts";
 import { AR_RUBY, roundRect } from "@/factory/text-canvas";
@@ -38,6 +39,15 @@ const KIKAI: V3 = [-3.6, 0, -2.6];
 const SCREEN: V3 = [KIKAI[0], 1.42, KIKAI[2] + 0.43];
 const STAIRS_X = 0;
 const STAIRS_Z = -5.0;
+
+/** 階段の 上の 明るい ホーム。 */
+const STAIR_LIGHT: ArtItem[] = [{ at: [STAIRS_X, 2.28, STAIRS_Z - 2.42], size: [2.75, 2.1] }];
+/** おくの かべの 左右の 光る 広告（奈良の 旅の 絵）。 */
+const NARA_WALL: ArtItem[] = [-4.8, 4.8].map((x) => ({
+  at: [x, 1.62, -7.41],
+  size: [5.3, 2.3],
+  crop: x < 0 ? [0, 0, 1, 1] : [1, 0, 0, 1],
+}));
 
 export function NaraEkiScene() {
   useSceneLayout({
@@ -84,13 +94,16 @@ export function NaraEkiScene() {
   const steps = useMemo(
     () =>
       merge([
-        stairs(8, 2.7, 0.2, 0.26, "#c9c5bc", { pos: [STAIRS_X, 0, STAIRS_Z] }),
+        stairs(8, 2.7, 0.2, 0.26, "#e6dac6", { pos: [STAIRS_X, 0, STAIRS_Z] }),
         ...[-1.45, 1.45].flatMap((x) => [
-          block(0.14, 1.9, 2.4, "#aab0b8", { pos: [x, 0, STAIRS_Z - 1.2] }),
+          block(0.14, 1.9, 2.4, "#fff3df", { pos: [x, 0, STAIRS_Z - 1.2] }),
           box(0.18, 0.08, 2.4, "#6e3b52", { pos: [x, 1.93, STAIRS_Z - 1.2] }),
         ]),
-        // 階段の おく（明るい 出口）
-        box(2.75, 2.2, 0.04, "#fff1c9", { pos: [STAIRS_X, 2.2, STAIRS_Z - 2.42] }),
+        ...Array.from({ length: 8 }, (_, i) =>
+          box(2.7, 0.012, 0.05, "#ffcf4a", {
+            pos: [STAIRS_X, 0.2 * (i + 1) + 0.004, STAIRS_Z - 0.03 - i * 0.26],
+          }),
+        ),
       ]),
     [],
   );
@@ -99,7 +112,7 @@ export function NaraEkiScene() {
   return (
     <>
       <Lights preset="underground" />
-      <color attach="background" args={["#e2e0ea"]} />
+      <color attach="background" args={["#f5ecdf"]} />
       <Hall
         width={16}
         depth={15}
@@ -113,6 +126,8 @@ export function NaraEkiScene() {
       <Detail make={trim} />
       <Surface draw={floor} extent={[-8, -7.5, 8, 7.5]} y={0.0055} />
       <mesh geometry={steps} material={FLAT} />
+      <ArtQuads name="platform-light" items={STAIR_LIGHT} />
+      <ArtQuads name="nara-wall" items={NARA_WALL} />
       <WalkSurface size={[16, 12]} />
 
       <Board
@@ -275,7 +290,8 @@ export function NaraEkiScene() {
       <Walkers
         people={[
           { from: [-6.6, 0.8], to: [6.6, 0.9], speed: 1.0, at: 0.8, casual: true },
-          { from: [6.4, 5.0], to: [-6.2, 5.2], speed: 1.1, at: 0.4, casual: true },
+          // はじめの カメラ（z≒7.7）と 自分（z=3.4）の あいだは 通らない（大きい 頭が 前を ふさぐ）。案内の 板の うしろを 歩く
+          { from: [6.6, -5.9], to: [2.2, -5.9], speed: 1.1, at: 0.4, casual: true },
         ]}
       />
       <Ready />
@@ -283,45 +299,63 @@ export function NaraEkiScene() {
   );
 }
 
-/** 券売機（2.0m の はばの 箱・画面の わく・お金と 券の 口）。原点は 下の 面の まん中。 */
+/** 券売機（2.0m の はばの 箱・画面の わく・お金と 券の 口・荷物を おく 台）。原点は 下の 面の まん中。 */
 function machineGeometry() {
   return merge([
-    block(2.0, 2.06, 0.8, "#d3d7de", { pos: [0, 0, 0] }),
-    box(2.06, 0.08, 0.86, "#9aa2ad", { pos: [0, 2.08, 0] }),
-    box(1.62, 1.07, 0.06, "#2a2f3a", { pos: [0, 1.42, 0.38] }),
-    box(1.9, 0.1, 0.3, "#b9bfc8", { pos: [0, 0.8, 0.5], rot: [0.16, 0, 0] }),
-    box(0.4, 0.05, 0.03, "#23262e", { pos: [-0.62, 0.72, 0.41] }),
-    box(0.5, 0.16, 0.05, "#23262e", { pos: [0.45, 0.6, 0.41] }),
-    box(0.16, 0.16, 0.03, "#5b9bd0", { pos: [-0.2, 0.68, 0.41] }),
+    block(2.0, 2.06, 0.8, "#f1ece2", { pos: [0, 0, 0], round: 0.06, surf: "metal" }),
+    block(2.04, 0.14, 0.84, "#b9a58d", { pos: [0, 0, 0], round: 0.03 }),
+    box(2.08, 0.1, 0.88, "#6e3b52", { pos: [0, 2.08, 0], round: 0.04 }),
+    box(1.64, 1.09, 0.06, "#4a3a4c", { pos: [0, 1.42, 0.38], round: 0.028 }),
+    // 荷物を おく 台（木）
+    box(1.9, 0.06, 0.3, "#cf9f6c", { pos: [0, 0.8, 0.5], rot: [0.1, 0, 0], round: 0.025 }),
+    // お札・硬貨の 口、カードを のせる 青い 光、券が 出る 口
+    box(0.44, 0.17, 0.04, "#fffaf0", { pos: [-0.62, 0.66, 0.4], round: 0.018 }),
+    box(0.32, 0.035, 0.03, "#3b3a40", { pos: [-0.62, 0.69, 0.42] }),
+    box(0.32, 0.03, 0.03, "#5fc3a4", { pos: [-0.62, 0.62, 0.42] }),
+    box(0.22, 0.2, 0.04, "#e9f7ff", { pos: [-0.16, 0.64, 0.4], round: 0.018 }),
+    cyl(0.07, 0.03, "#2f9fe0", { pos: [-0.16, 0.64, 0.42], rot: [Math.PI / 2, 0, 0] }, 18),
+    box(0.56, 0.22, 0.05, "#d9cfbf", { pos: [0.45, 0.6, 0.4], round: 0.022 }),
+    box(0.48, 0.14, 0.05, "#3b3a40", { pos: [0.45, 0.59, 0.415] }),
     // 上の 看板を ささえる 棒
-    box(0.06, 0.3, 0.06, "#8b919c", { pos: [-0.7, 2.2, 0.36] }),
-    box(0.06, 0.3, 0.06, "#8b919c", { pos: [0.7, 2.2, 0.36] }),
+    box(0.06, 0.3, 0.06, "#cf9f6c", { pos: [-0.7, 2.2, 0.36] }),
+    box(0.06, 0.3, 0.06, "#cf9f6c", { pos: [0.7, 2.2, 0.36] }),
   ]);
 }
 
-/** かべと 天井の 飾り（紫の 線・明るい 天井の あかり・おくの かべの ガラス）。 */
+/** かべと 天井の 飾り（天井の 板と 細い 木の 線・おくの かべの 光る 広告の わく）。 */
 function trim(low: boolean): Parts {
-  const p: Parts = [];
-  for (let x = -7; x <= 7; x += low ? 2.8 : 1.4) p.push(b(x, 3.3, 0, 0.05, 0.06, 15, "#c7c2cc"));
+  const p: Parts = [box(16, 0.02, 15, "#fffaf0", { pos: [0, 3.335, 0], surf: "ceiling" })];
+  for (let x = -7; x <= 7; x += low ? 2.8 : 1.4) p.push(b(x, 3.3, 0, 0.07, 0.06, 15, "#d9ab78"));
   for (const x of [-4.8, 4.8]) {
-    p.push(b(x, 1.62, -7.42, 5.4, 2.3, 0.05, "#bcd3de"));
-    for (let i = -2; i <= 2; i += 1)
-      p.push(b(x + i * 1.34, 1.62, -7.38, 0.06, 2.3, 0.06, "#6e7684"));
-    p.push(
-      b(x, 0.45, -7.37, 5.5, 0.1, 0.08, "#6e3b52"),
-      b(x, 2.8, -7.37, 5.5, 0.1, 0.08, "#6e3b52"),
-    );
+    for (const i of [-1, 1]) p.push(b(x + i * 2.7, 1.62, -7.38, 0.1, 2.44, 0.1, "#cf9f6c"));
+    for (const y of [0.42, 2.82]) p.push(b(x, y, -7.38, 5.5, 0.1, 0.1, "#cf9f6c"));
   }
   return p;
 }
 
 function paintFloor(ctx: CanvasRenderingContext2D) {
-  terrazzo(ctx, 8, 7.5, "#d9d0c9", 0.86);
+  terrazzo(ctx, 8, 7.5, "#e8dccc", 1);
   for (let x = -6; x <= 6; x += 4)
-    for (let z = -6; z <= 6; z += 3) pool(ctx, x, z, 1, 1.4, "#fff3dd80");
+    for (let z = -6; z <= 6; z += 3) pool(ctx, x, z, 1, 1.4, "#fffaee70");
   pool(ctx, ANNAI[0], ANNAI[2] - 0.05, 1.5, 0.45, "#3c2c3858");
   pool(ctx, KIKAI[0], KIKAI[2] + 0.1, 1.4, 0.8, "#3c2c3870");
   // 階段の 前の 黄色い 点字の 板
-  ctx.fillStyle = "#f2c94c";
-  ctx.fillRect(-1.35, STAIRS_Z + 0.12, 2.7, 0.3);
+  dots(ctx, -1.35, STAIRS_Z + 0.1, 9, 1);
+}
+
+/** 点の ある 黄色い 板（30cm。nx まい × nz まい）。 */
+function dots(ctx: CanvasRenderingContext2D, x0: number, z0: number, nx: number, nz: number) {
+  for (let i = 0; i < nx; i += 1)
+    for (let j = 0; j < nz; j += 1) {
+      const [x, z] = [x0 + i * 0.3, z0 + j * 0.3];
+      ctx.fillStyle = "#ffcf3a";
+      ctx.fillRect(x + 0.004, z + 0.004, 0.292, 0.292);
+      ctx.fillStyle = "#ffe796";
+      for (let a = 0; a < 4; a += 1)
+        for (let c = 0; c < 4; c += 1) {
+          ctx.beginPath();
+          ctx.arc(x + 0.045 + a * 0.07, z + 0.045 + c * 0.07, 0.021, 0, Math.PI * 2);
+          ctx.fill();
+        }
+    }
 }

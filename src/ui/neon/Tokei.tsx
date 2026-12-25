@@ -5,6 +5,7 @@ import { actTokei, clockJa, KIZUITA, NEON, startTokei, tokeiVars, type TokeiAct 
 import { usePlay } from "@/stages/play-store";
 import { GlossText } from "@/ui/GlossText";
 import { Frame } from "@/ui/neon/Frame";
+import { EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
 const T = NEON.tokei;
@@ -102,7 +103,7 @@ export function Tokei({ onDone }: { onDone: () => void }) {
       {found && (
         <p
           role="status"
-          className="rounded-2xl border-2 border-[#c9d3e0] bg-white px-4 pt-2.5 pb-1.5 text-lg font-bold"
+          className="rounded-2xl border-2 border-[#ead9bd] bg-[#fffdf7] px-4 pt-2.5 pb-1.5 text-lg font-bold"
           data-testid="neon-tokei-found"
         >
           <GlossText text={found} />
@@ -118,11 +119,13 @@ export function Tokei({ onDone }: { onDone: () => void }) {
               <button
                 key={a.id}
                 type="button"
-                className="flex min-h-16 items-center justify-center gap-2 rounded-2xl border-[3px] border-[#2f4a6b] bg-white px-3 pt-2 pb-1 text-xl font-extrabold shadow-[0_3px_0_#2f4a6b] active:translate-y-0.5"
+                className="flex min-h-16 items-center justify-center gap-2 rounded-2xl border-[3px] border-[var(--c-teal)] bg-[#fffdf7] px-3 pt-2 pb-1 text-xl font-extrabold shadow-[0_4px_0_var(--c-teal-deep)] active:translate-y-0.5"
                 onClick={() => act(a.id, a.name)}
                 data-testid={`neon-tokei-${a.id}`}
               >
-                <span aria-hidden>{a.icon}</span>
+                <span aria-hidden>
+                  <EmojiText text={a.icon} />
+                </span>
                 <RubyText text={a.name} />
               </button>
             ))}
@@ -169,8 +172,8 @@ export function Tomatta({ onDone }: { onDone: () => void }) {
           </p>
         ))}
       </div>
-      <div className="h-7 w-full overflow-hidden rounded-full bg-[#dbe3ee]" aria-hidden>
-        <div className="h-full rounded-full bg-[#c23a4e]" style={{ width: `${width}%` }} />
+      <div className="h-7 w-full overflow-hidden rounded-full bg-[#efe3cd]" aria-hidden>
+        <div className="h-full rounded-full bg-[var(--c-coral)]" style={{ width: `${width}%` }} />
       </div>
       <p className="text-center text-xl leading-[2.1] font-extrabold">
         <GlossText text={M.lead} />

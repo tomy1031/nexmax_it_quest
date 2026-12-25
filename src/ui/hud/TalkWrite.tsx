@@ -18,6 +18,7 @@ import { setYoyakuVar } from "@/lib/yoyaku-store";
 import { judgeWorkplaceReply, politePracticeModel } from "@/lib/workplace-replies";
 import { RubyText } from "@/ui/RubyText";
 import { TalkPolitePractice } from "@/ui/hud/TalkPolitePractice";
+import { EmojiPic } from "@/ui/EmojiPic";
 
 /**
  * 声の 会話（Gemini Live）の 代わりに「書いて 伝える」形（content/talks.json の write）。
@@ -91,17 +92,17 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
       data-testid="talk-write"
     >
       <div
-        className={`glass-rainbow pop text-ink relative flex w-full max-w-4xl flex-col gap-3 rounded-[30px] p-4 sm:p-5 ${practiceModel ? "pretty-scroll max-h-[var(--panel-h)] overflow-y-auto overscroll-contain [&>*]:shrink-0" : ""}`}
+        className={`glass-rainbow pop text-ink relative flex w-full max-w-4xl flex-col gap-3 rounded-[2.2rem] px-5 pt-5 pb-5 sm:px-7 ${practiceModel ? "pretty-scroll max-h-[var(--panel-h)] overflow-y-auto overscroll-contain [&>*]:shrink-0" : ""}`}
       >
         {/* 相手 */}
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2 text-sm font-extrabold">
-            <span className="inline-flex items-center rounded-full bg-gradient-to-b from-[#ea7a48] to-[#cb5827] px-3.5 py-0.5 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.32),0_2px_0_#9b3f19]">
+            <span className="name-tag bg-[#c65a2b] pt-3 pb-1">
               <RubyText text={t(`speaker.${talk.partner}` as UiKey)} />
             </span>
           </p>
           <p
-            className="text-ink text-xl leading-[2.3] font-extrabold sm:text-2xl"
+            className="text-ink mt-1 rounded-[1.6rem] rounded-tl-sm bg-white px-5 pt-2 text-xl leading-[2.1] font-extrabold shadow-[var(--lift-s)] sm:text-2xl"
             data-testid="talk-write-ask"
           >
             <RubyText text={fill(w.ask, vars)} />
@@ -109,10 +110,12 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
         </div>
 
         {/* すること */}
-        <div className="cream-box flex flex-col gap-2 rounded-2xl p-3.5">
+        <div className="cream-box flex flex-col gap-2 rounded-[1.6rem] px-5 pt-4 pb-4">
           <div className="flex flex-wrap items-center gap-3">
-            <p className="inline-flex items-center gap-2 rounded-full bg-[#c47a14] px-3 py-0.5 text-sm font-extrabold text-white">
-              <span aria-hidden>✏️</span>
+            <p className="inline-flex items-center gap-2 rounded-full bg-[#a8620c] px-4 pt-2.5 pb-1 text-base leading-tight font-extrabold text-white">
+              <span aria-hidden>
+                <EmojiPic ch="✏️" />
+              </span>
               <RubyText text={talk.asking ? t("talk.write.askBadge") : t("talk.write.badge")} />
             </p>
             {showPattern ? (
@@ -122,7 +125,7 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
             ) : (
               <button
                 type="button"
-                className="btn btn-ghost min-h-9 px-3 py-1 text-sm"
+                className="btn btn-ghost min-h-11 px-4 text-base"
                 onClick={() => setHint((h) => !h)}
                 aria-expanded={hint}
                 data-testid="talk-write-hint"
@@ -159,14 +162,14 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
                   check();
               }}
               disabled={result === "ok"}
-              className="text-ink min-h-12 min-w-0 flex-1 basis-full rounded-2xl border-2 border-[#e6d4b3] bg-white px-4 text-xl font-bold outline-none focus:border-[#c47a14] sm:basis-0"
+              className="input min-h-14 min-w-0 flex-1 basis-full text-xl sm:basis-0"
               data-testid="talk-write-input"
               aria-label={t(talk.asking ? "talk.write.askBadge" : "talk.write.badge")}
             />
             {result !== "ok" && (
               <button
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-primary min-h-14 px-7 text-xl"
                 disabled={!text.trim()}
                 onClick={check}
                 data-testid="talk-write-check"
@@ -191,7 +194,7 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
             <p
               id="talk-write-feedback"
               role="status"
-              className="text-lg font-extrabold text-[#b45a0c]"
+              className="rounded-2xl bg-[#ffeeb8] px-4 pt-3 pb-1.5 text-lg leading-snug font-extrabold text-[#7a3f10]"
               data-testid="talk-write-retry"
             >
               <RubyText text={retryCue || t("talk.feedback.reviseText")} />
@@ -201,10 +204,10 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
 
         {result !== "ok" && fails >= TALK_STUCK_AFTER && (
           <div
-            className="flex flex-col gap-2 rounded-2xl border-2 border-[#e0a25a] bg-[#fff4e0] p-3.5"
+            className="cream-box flex flex-col gap-2 rounded-[1.6rem] px-5 pt-4 pb-4"
             data-testid="talk-stuck"
           >
-            <p className="text-lg font-extrabold text-[#b45a0c]">
+            <p className="rounded-2xl bg-[#ffeeb8] px-4 pt-3 pb-1.5 text-lg leading-snug font-extrabold text-[#7a3f10]">
               <RubyText text={t("talk.stuck.typed")} />
             </p>
             <p className="text-ink text-lg font-bold" data-testid="talk-stuck-model">
@@ -231,16 +234,12 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
         )}
         {result === "ok" && (
           <div className="flex flex-wrap items-center gap-3">
-            <p
-              className="text-lg font-extrabold text-[#157a4e]"
-              data-testid="talk-write-ok"
-              role="status"
-            >
+            <p className="say-ok text-lg" data-testid="talk-write-ok" role="status">
               <RubyText text={t(free ? "talk.feedback.practice" : "talk.write.ok")} />
             </p>
             <button
               type="button"
-              className="btn btn-primary ml-auto"
+              className="btn btn-primary ml-auto min-h-14 px-8 text-xl"
               onClick={onDone}
               data-testid="talk-write-next"
             >

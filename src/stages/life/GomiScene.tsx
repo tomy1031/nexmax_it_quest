@@ -4,10 +4,11 @@ import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { JpMany, JpProp } from "@/factory/jp-props";
-import { Prop, seasonTree, SkyDome } from "@/factory/props";
+import { ArtQuads, type ArtItem } from "@/factory/art";
+import { Foliage, type TreeAt } from "@/factory/foliage";
+import { Prop, SkyDome } from "@/factory/props";
 import { TownBackdrop } from "@/factory/town-backdrop";
 import { drawRuby } from "@/factory/text-canvas";
-import { useSceneSeason } from "@/lib/season";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { onFx } from "@/stages/events";
@@ -42,6 +43,8 @@ import {
   KANRININ_POS,
   koshiGeometry,
   mailboxGeometry,
+  PLAZA_EXTENT,
+  plazaPaint,
   OKIBA,
   okibaGeometry,
   PLAZA,
@@ -66,6 +69,7 @@ import { Interactable } from "@/three/Interactable";
 import { player } from "@/three/player";
 import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
+import { Surface } from "@/stages/travel-art/surfaces";
 import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Shot, V3 } from "@/three/layout";
 
@@ -96,6 +100,15 @@ const KANRININ: AvatarConfig = {
   hat: "cap",
   hatColor: "#3f7656",
   bag: false,
+  eyebrow: "thick",
+  beard: "mustache",
+  cheek: "oval",
+  wrinkle: true,
+  neckwear: "whistle",
+  neckColor: "#e2c98f",
+  shoeType: "boots",
+  shoes: "#6b5138",
+  bagStyle: "none",
 } as AvatarConfig;
 
 /** 立つ 所。 */
@@ -156,6 +169,32 @@ function itemTarget(id: ItemId, place: ItemPlace, i: number): V3 {
   const jz = (Math.floor(i / 3) % 2) * 0.16 - 0.08;
   return [bin.x + jx, place === "futsu" ? 0.03 : 0.12, BIN_Z + jz];
 }
+
+/** 戸の おくに 見える 玄関ホールの 絵。 */
+const HALL_ART: ArtItem[] = [
+  {
+    at: [ENTRANCE_X, 1.13, FRONT_Z + 0.018],
+    size: [1.84, 2.26],
+    cell: 0,
+    crop: [0.12, 0.02, 0.9, 0.98],
+  },
+];
+
+/** 庭の 緑: 左の へいの 花だん・へいの むこうの 木・道の きわの 植えこみ・向かいの 並木。 */
+const GREEN: TreeAt[] = [
+  ...[-0.4, 0.9, 2.2, 3.5].map((z, i): TreeAt => ({
+    kind: "shrub",
+    p: [-7.75, 0, z],
+    size: [0.55, 0.62 + (i % 2) * 0.12, 1.25],
+    bloom: ["#ffb8cc", "#fff3c4"][i % 2],
+  })),
+  { kind: "sakura", p: [-10.2, 0, 2.6], s: 1.0, r: 0.6 },
+  { kind: "round", p: [10.4, 0, 3.2], s: 0.95, r: 2 },
+  { kind: "shrub", p: [3.1, 0.1, ROAD_Z - 0.8], size: [1.5, 0.55, 0.5], bloom: "#ffb8cc" },
+  { kind: "shrub", p: [4.9, 0.1, ROAD_Z - 0.8], size: [1.7, 0.62, 0.5] },
+  { kind: "round", p: [-3, 0, ROAD_Z + 6.4], far: true },
+  { kind: "sakura", p: [4, 0, ROAD_Z + 6.4], far: true, r: 1 },
+];
 
 export function GomiScene() {
   const boardFace: V3 = [BOARD_POS[0], BOARD_POS[1] + 0.15, BOARD_POS[2]];
@@ -255,14 +294,13 @@ export function GomiScene() {
     [ground, okiba, dai, mailbox, entrance, gate, bagGeo, koshi, bins, glass],
   );
 
-  const tree = seasonTree(useSceneSeason());
   const low = useSettings((v) => v.quality) === "low";
   const signName = t("gomi.sign");
   const okibaName = t("gomi.okiba");
 
   return (
     <>
-      <hemisphereLight args={["#d6f2ff", "#d4efd6", 2.2]} />
+      <hemisphereLight args={["#e6f4ff", "#efe6d2", 2.15]} />
       <directionalLight position={[6, 12, 8]} intensity={2.3} color="#fff6e6" />
       <ambientLight intensity={0.55} color="#fff9ff" />
       <SkyDome />
@@ -276,6 +314,8 @@ export function GomiScene() {
         seed={6}
       />
       <mesh geometry={ground} material={FLAT} raycast={() => null} />
+      <Surface draw={plazaPaint} extent={PLAZA_EXTENT} y={0.012} surf="concrete" />
+      <Foliage trees={GREEN} />
       <WalkSurface
         size={[PLAZA.maxX - PLAZA.minX + 2, PLAZA.maxZ - PLAZA.minZ + 2]}
         center={[0, (PLAZA.minZ + PLAZA.maxZ) / 2]}
@@ -284,6 +324,8 @@ export function GomiScene() {
       {/* 建物（コーポさくら）と 入口 */}
       <ApartmentFront />
       <mesh geometry={entrance} material={FLAT} raycast={() => null} />
+      {/* 戸の おくの 玄関ホール */}
+      <ArtQuads name="doorway-rooms" items={HALL_ART} grid={[2, 1]} />
       <mesh position={[ENTRANCE_X, 1.12, FRONT_Z + 0.04]} material={glass} raycast={() => null}>
         <boxGeometry args={[1.8, 2.2, 0.02]} />
       </mesh>
@@ -531,8 +573,6 @@ export function GomiScene() {
           rotationY={Math.PI / 2}
           scale={0.82}
         />
-        <Prop {...tree} position={[-3, 0, ROAD_Z + 6.4]} />
-        <Prop {...tree} position={[4, 0, ROAD_Z + 6.4]} />
         {!low && (
           <>
             <Prop url="street/bike-rack" position={[-6.5, 0, FRONT_Z + 0.6]} />
@@ -545,8 +585,6 @@ export function GomiScene() {
             />
             <Prop url="street/planter" position={[-0.9, 0, ROAD_Z - 0.85]} />
             <Prop url="street/planter" position={[1.4, 0, ROAD_Z - 0.85]} />
-            <Prop url="street/shrub" position={[4.0, 0, ROAD_Z - 0.85]} />
-            <Prop url="street/shrub" position={[5.4, 0, ROAD_Z - 0.85]} />
             <Prop url="street/mirror" position={[-8.2, 0, ROAD_Z + 0.4]} rotationY={0.6} />
           </>
         )}

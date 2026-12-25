@@ -5,6 +5,7 @@ import * as THREE from "three";
 import ui from "@content/ui.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { JpMany, JpProp } from "@/factory/jp-props";
+import { PartsArt } from "@/factory/art-parts";
 import { box, FLAT, glowMaterial, merge } from "@/factory/kit";
 import { Prop } from "@/factory/props";
 import { drawRuby } from "@/factory/text-canvas";
@@ -127,14 +128,17 @@ const CLERK: AvatarConfig = {
   outfit: "suit",
   figure: "f",
   hair: "#2b2019",
-  hairStyle: "bob",
+  hairStyle: "microbob",
   height: 160,
-  eyes: "smile",
+  eyes: "softRound",
   suit: BRAND,
   shirt: "#ffffff",
   tie: BRAND_SUB,
   pants: "#2c2f36",
   bag: false,
+  mouth: "open",
+  suitNeck: "tie",
+  bagStyle: "none",
 } as AvatarConfig;
 /** ほかの 客（名前の 無い 人）。飲み物の 冷蔵庫の 前と、雑誌の たなの 前。 */
 const CUSTOMERS: { look: AvatarConfig; pos: V3; yaw: number }[] = [
@@ -331,13 +335,14 @@ export function KonbiniScene() {
   return (
     <>
       {/* 白くて 明るい 店の 明かり */}
-      <hemisphereLight args={["#ffffff", "#c4cedb", 1.9]} />
+      <hemisphereLight args={["#ffffff", "#dedad4", 1.9]} />
       <directionalLight position={[1, 8, 3]} intensity={0.95} color="#ffffff" />
       <ambientLight intensity={0.42} color="#f4f8ff" />
       <pointLight position={[-1.5, 2.7, 0]} intensity={5} distance={10} color="#ffffff" />
       <pointLight position={[3, 2.7, -0.5]} intensity={4} distance={8} color="#ffffff" />
       <color attach="background" args={["#0e1638"]} />
       <mesh geometry={room} material={FLAT} />
+      <PartsArt geo={room} />
       <LifeFinish kind="konbini" />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />
       <mesh geometry={warm} material={warmMat} raycast={() => null} />
@@ -645,7 +650,7 @@ export function KonbiniScene() {
       {CUSTOMERS.map((c, i) => (
         <group key={i} position={c.pos} rotation={[0, c.yaw, 0]}>
           <Suspense fallback={null}>
-            <Chibi config={c.look} motion="idle" phase={i * 1.7} />
+            <Chibi detail="far" config={c.look} motion="idle" phase={i * 1.7} />
           </Suspense>
         </group>
       ))}

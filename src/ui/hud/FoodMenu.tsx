@@ -16,6 +16,7 @@ import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
 import { questEvents } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 import { hasResearchSite, ResearchPanel } from "@/ui/hud/ResearchPanel";
 import { TalkPanel } from "@/ui/hud/TalkPanel";
@@ -40,11 +41,20 @@ export function FoodPicture({
   if (hidden) {
     return (
       <span
-        className={`${box} grid shrink-0 place-items-center rounded-2xl border-2 border-dashed border-[#dcc6a0] bg-[#faf2e2] ${emoji} font-extrabold text-[#c2a984]`}
+        className={`${box} relative grid shrink-0 place-items-center overflow-hidden rounded-[1.1rem] border-[3px] border-white bg-[#f3e6cb] ${emoji} font-black text-white shadow-[var(--lift-s)] [text-shadow:0_2px_6px_rgb(120_84_40/0.55)]`}
         aria-hidden
         data-testid="food-hidden"
       >
-        ？
+        {/* まだの 料理は、うすい ベージュの ぼやけた 絵に する（食べると 色が つく） */}
+        {food.img && (
+          <img
+            src={`${BASE}img/foods/${food.img}`}
+            alt=""
+            loading="lazy"
+            className="absolute inset-0 h-full w-full scale-110 object-cover opacity-45 [filter:grayscale(1)_sepia(0.55)_blur(3px)]"
+          />
+        )}
+        <span className="relative">？</span>
       </span>
     );
   }
@@ -53,7 +63,7 @@ export function FoodPicture({
       <img
         src={`${BASE}img/foods/${food.img}`}
         alt=""
-        className={`${box} shrink-0 rounded-2xl border-2 border-[#e6d4b3] bg-white object-cover`}
+        className={`${box} shrink-0 rounded-[1.1rem] border-[3px] border-white bg-white object-cover shadow-[var(--lift-s)]`}
         loading="lazy"
         data-testid="food-picture"
       />
@@ -64,7 +74,7 @@ export function FoodPicture({
       className={`${box} grid shrink-0 place-items-center rounded-2xl border-2 border-[#e6d4b3] bg-white ${emoji} leading-none`}
       aria-hidden
     >
-      {food.icon}
+      <EmojiText text={food.icon} />
     </span>
   );
 }
@@ -97,7 +107,7 @@ function FoodCompare({ food }: { food: FoodEntry }) {
       {food.odoroki && (
         <p className="flex items-center gap-2 text-lg font-extrabold" data-testid="food-odoroki">
           <span className="text-cocoa">
-            😲 <RubyText text={t("food.odoroki")} />
+            <EmojiPic ch="😲" /> <RubyText text={t("food.odoroki")} />
           </span>
           <span className="text-2xl">
             <OdorokiStars n={food.odoroki} />
@@ -160,7 +170,7 @@ export function FoodDetail({
                 className="btn btn-sky px-4 py-1.5"
                 onClick={() => speakJa(food.name)}
               >
-                🔊 <RubyText text={t("hud.speak")} />
+                <EmojiPic ch="🔊" /> <RubyText text={t("hud.speak")} />
               </button>
             )}
           </div>
@@ -307,7 +317,7 @@ export function FoodMenuPanel({
                 onClick={() => ask(open)}
                 data-testid="food-ask"
               >
-                🙋 <RubyText text={t("food.ask")} />
+                <EmojiPic ch="🙋" /> <RubyText text={t("food.ask")} />
               </button>
             )}
             <button
@@ -569,7 +579,7 @@ export function FoodServePanel({ onDone }: { onDone: () => void }) {
             data-testid="food-surprise"
           >
             <p className="text-2xl leading-[2.1] font-extrabold">
-              😲 <RubyText text={t("food.surpriseTitle")} />
+              <EmojiPic ch="😲" /> <RubyText text={t("food.surpriseTitle")} />
             </p>
             <p className="text-xl leading-[2.1] font-bold" data-testid="food-surprise-line">
               <RubyText text={food.surprise ?? ""} />
@@ -585,7 +595,7 @@ export function FoodServePanel({ onDone }: { onDone: () => void }) {
               onClick={() => setStep("open")}
               data-testid="food-try"
             >
-              🥢 <RubyText text={t("food.tryEat")} />
+              <EmojiPic ch="🥢" /> <RubyText text={t("food.tryEat")} />
             </button>
             <button
               type="button"
@@ -606,7 +616,7 @@ export function FoodServePanel({ onDone }: { onDone: () => void }) {
             <FoodDetail food={food} price={price} />
           </div>
           <p className="text-cocoa text-center font-extrabold" data-testid="food-in-book">
-            📖 <RubyText text={t("food.inBook")} />
+            <EmojiPic ch="📖" /> <RubyText text={t("food.inBook")} />
           </p>
           <button
             type="button"
@@ -657,7 +667,7 @@ export function FoodBook() {
               className="rounded-full bg-[#1f7a55] px-4 py-1.5 text-lg font-extrabold text-white"
               data-testid="food-researched"
             >
-              🔎 <RubyText text={t("food.researched")} /> ✓
+              <EmojiPic ch="🔎" /> <RubyText text={t("food.researched")} /> ✓
             </p>
           ) : (
             <button
@@ -666,7 +676,7 @@ export function FoodBook() {
               onClick={() => setResearching(true)}
               data-testid="food-research-open"
             >
-              🔎 <RubyText text={t("food.research")} />
+              <EmojiPic ch="🔎" /> <RubyText text={t("food.research")} />
             </button>
           ))}
         <button
@@ -686,21 +696,18 @@ export function FoodBook() {
         <p className="text-cocoa font-bold">
           <RubyText text={t(count.got === 0 ? "food.bookEmpty" : "food.bookLead")} />
         </p>
-        <span
-          className="rounded-full bg-gradient-to-b from-[#d9912e] to-[#a96b18] px-3.5 py-1 text-base font-extrabold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_2px_0_#7d4e10]"
-          data-testid="food-book-count"
-        >
+        <span className="tag tag-amber px-4 text-lg" data-testid="food-book-count">
           {count.got} / {count.total}
         </span>
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {FOODS.map((food) => {
           const got = eaten.includes(food.id);
           return (
             <button
               key={food.id}
               type="button"
-              className="cream-box flex flex-col items-center gap-1 rounded-2xl p-2.5 text-center transition hover:-translate-y-0.5 hover:border-[#85d4b0] disabled:opacity-80 disabled:hover:translate-y-0"
+              className="pick-card relative h-full w-full flex-col items-center gap-1 rounded-[var(--r-box)] px-2.5 pt-3 pb-1.5 text-center disabled:bg-[#fdf6e6] disabled:text-[#8a7560]"
               onClick={() => setOpenId(food.id)}
               disabled={!got}
               data-testid={`food-book-${food.id}`}
@@ -717,11 +724,17 @@ export function FoodBook() {
                 </span>
               )}
               {got && hasResearchSite(`food-${researchKey(food)}`) && (
-                <span className="text-sm font-extrabold" aria-hidden>
-                  {notes.includes(researchKey(food)) ? "🔎✓" : "🔎"}
+                <span
+                  className="absolute top-1.5 right-1.5 grid h-10 w-10 place-items-center rounded-full bg-white text-2xl leading-none shadow-[var(--lift-s)]"
+                  aria-hidden
+                >
+                  <EmojiPic ch="🔎" />
+                  {notes.includes(researchKey(food)) && (
+                    <EmojiPic ch="✅" className="absolute -right-1 -bottom-1 text-base" />
+                  )}
                 </span>
               )}
-              <span className="text-lg leading-[1.9] font-extrabold">
+              <span className="mt-auto text-xl leading-[1.7] font-extrabold">
                 <RubyText text={food.name} />
               </span>
             </button>

@@ -1,7 +1,8 @@
 import { useFrame } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { box, cyl, merge } from "@/factory/kit";
+import { ArtQuads, type ArtItem } from "@/factory/art";
+import { box, merge } from "@/factory/kit";
 import { useSettings } from "@/lib/store";
 import { loadSignTexture } from "@/three/planet/quads";
 
@@ -9,10 +10,10 @@ import { loadSignTexture } from "@/three/planet/quads";
  * ネオンモールの 光る 広告（帰りの 通勤の 夜の 駅の かべ。docs/design/14_地球儀の配置.md の「ネオンモールを 帰りの 通勤の 夜へ」）。
  * So さん 2026-12-13「ネオンモールの ネオンは 地球儀では なく ステージ（帰りの 通勤の 夜）に」。
  * 帰りの 駅は 全部 地下で 外が 見えないので、遠くの 建物では なく、線路の 向こうの かべの 光る 広告の 箱の 中に、
- * 夜の ネオンモールを 浅い 立体で 置く（ガラスの 入口・角の ガラスの 塔・横長の 本体・マゼンタと 紫の 帯・屋上の 看板）。
+ * 夜の ネオンモールの 絵（neon-mall-night）を 置き、マゼンタの 帯と 屋上の 看板だけ 前に 出す。
  * プノンペンの 大きな モールを 思わせる 形。実在の ロゴ・店名・書体は 使わない（看板は 仮の 画像 neonmall-logo.webp）。
  *
- * 軽さ: 動かない 所は 1つの 形（頂点の 色）、帯（マゼンタ）と 看板の 字で 合わせて 3回 描く。三角形は 約 600。
+ * 軽さ: わく・絵・帯（マゼンタ）・看板の 字の 4回だけ 描く。
  * マゼンタの 帯は 4秒で ゆっくり 明暗。画質「軽い」と「動きを 減らす」設定では 止める。点光源は 画質「ふつう」だけ。
  * 板は XY の 面で、+z の 方を 向く（うしろの 面が かべに つく）。
  */
@@ -20,64 +21,24 @@ import { loadSignTexture } from "@/three/planet/quads";
 /** 箱の 外の 大きさ（横・たて）。 */
 const NEON_AD_SIZE: [number, number] = [3.1, 1.7];
 
-const IW = 2.9; // 中の 絵の 横
-const IH = 1.5; // 中の 絵の たて
-const Y0 = -0.5; // 地面の 高さ（箱の 中心が 0）
-const BW = 2.0; // モールの 本体の 横
-const BH = 0.5; // 本体の 高さ
-const BZ = 0.12; // 本体の 前の 面
-const TOP = Y0 + BH;
+/** 中の 絵（neon-mall-night）の 大きさと、うしろの 面からの 出。 */
+const ART: ArtItem[] = [{ at: [0, 0, 0.068], size: [2.92, 1.512] }];
+/** 絵の 中の マゼンタの 帯の 所（まん中の x・y と 長さ）。光る 帯を 同じ 所に 重ねる。 */
+const BAND = { x: 0.175, y: 0.234, w: 1.98 };
+/** 看板の 字の まん中の 高さ（帯の 上の 夜空）。 */
+const LOGO_Y = BAND.y + 0.27;
 
 const MAGENTA = new THREE.Color("#ff2fa0");
 
-function staticGeometry(): THREE.BufferGeometry {
+/** 光る 箱の わく（かどの 丸い クリーム色）と、看板の 足と うしろの こい 板（白い 字が 読めるように）。 */
+function frameGeometry(): THREE.BufferGeometry {
   const p: THREE.BufferGeometry[] = [
-    // 箱の わく（銀色）と 夜空の 板・地面
-    box(NEON_AD_SIZE[0], NEON_AD_SIZE[1], 0.06, "#b8bdc4", { pos: [0, 0, 0.03] }),
-    box(IW, IH, 0.01, "#262a5c", { pos: [0, 0.05, 0.065] }),
-    box(IW, 0.28, 0.012, "#3b3658", { pos: [0, Y0 - 0.14 + 0.0, 0.068] }),
-    // 駐車場の 白い 線
-    ...[-1.2, -0.9, 0.9, 1.2].map((x) =>
-      box(0.02, 0.1, 0.004, "#8a8fae", { pos: [x, Y0 - 0.12, 0.076] }),
+    box(NEON_AD_SIZE[0], NEON_AD_SIZE[1], 0.06, "#fff3dc", { pos: [0, 0, 0.03], round: 0.028 }),
+    ...[-0.45, 0.45].map((dx) =>
+      box(0.035, 0.12, 0.02, "#fff0d2", { pos: [BAND.x + dx, BAND.y + 0.07, 0.076] }),
     ),
-    // 本体（クリーム #f7f1e6 を 夜に 少し 暗く）
-    box(BW, BH, 0.06, "#e2d8c8", { pos: [0.08, Y0 + BH / 2, BZ - 0.03] }),
-    // 細い 紫の 帯（マゼンタの 下）
-    box(BW + 0.02, 0.035, 0.012, "#a05cff", { pos: [0.08, TOP - 0.115, BZ + 0.006] }),
-    // 屋上の ふちの 線（水色）
-    box(BW + 0.02, 0.018, 0.02, "#37e0ff", { pos: [0.08, TOP + 0.009, BZ - 0.01] }),
-    // ガラスの 入口（中央。前へ 出る。あたたかい 色で 光る）と、ガラスの 縦の 線
-    box(0.52, 0.56, 0.05, "#ffd9a0", { pos: [0.08, Y0 + 0.28, BZ + 0.025] }),
-    ...[-0.13, 0, 0.13].map((dx) =>
-      box(0.012, 0.5, 0.004, "#c9a77a", { pos: [0.08 + dx, Y0 + 0.25, BZ + 0.052] }),
-    ),
-    // 入口の 白い ひさし
-    box(0.72, 0.03, 0.08, "#ffffff", { pos: [0.08, Y0 + 0.4, BZ + 0.04] }),
-    // 左はしの 角の ガラスの 塔（丸い）と 階の 線
-    cyl(0.16, 0.66, "#ffe3b8", { pos: [-BW / 2 + 0.1, Y0 + 0.33, BZ - 0.02] }, 14),
-    ...[0.18, 0.34, 0.5].map((y) =>
-      cyl(0.165, 0.012, "#c9a77a", { pos: [-BW / 2 + 0.1, Y0 + y, BZ - 0.02] }, 14),
-    ),
-    // 屋上の 看板の 足と、裏の 濃い 板（白い 字が 読めるように）
-    box(0.03, 0.12, 0.02, "#d8d2e0", { pos: [-0.4, TOP + 0.06, BZ - 0.04] }),
-    box(0.03, 0.12, 0.02, "#d8d2e0", { pos: [0.56, TOP + 0.06, BZ - 0.04] }),
-    box(1.3, 0.38, 0.016, "#c4007a", { pos: [0.08, TOP + 0.27, BZ - 0.042] }),
-    box(1.26, 0.34, 0.02, "#3a2050", { pos: [0.08, TOP + 0.27, BZ - 0.03] }),
-    // 入口の 左右の ヤシ（かげ絵）
-    ...[-0.36, 0.52].flatMap((x) => [
-      box(0.03, 0.34, 0.01, "#2c2a45", { pos: [x, Y0 + 0.17, BZ + 0.07] }),
-      box(0.22, 0.04, 0.01, "#2f5a4a", { pos: [x, Y0 + 0.35, BZ + 0.072], rot: [0, 0, 0.35] }),
-      box(0.22, 0.04, 0.01, "#2f5a4a", { pos: [x, Y0 + 0.35, BZ + 0.072], rot: [0, 0, -0.35] }),
-    ]),
-    // 星
-    ...[
-      [-1.25, 0.6],
-      [-0.7, 0.68],
-      [1.0, 0.62],
-      [1.3, 0.45],
-      [-1.3, 0.25],
-      [1.25, 0.1],
-    ].map(([x, y]) => box(0.025, 0.025, 0.004, "#fff6d8", { pos: [x!, y!, 0.072] })),
+    box(1.32, 0.38, 0.016, "#ff5fb8", { pos: [BAND.x, LOGO_Y, 0.078], round: 0.007 }),
+    box(1.27, 0.33, 0.02, "#3a2050", { pos: [BAND.x, LOGO_Y, 0.086], round: 0.009 }),
   ];
   const g = merge(p);
   p.forEach((x) => x.dispose());
@@ -86,7 +47,7 @@ function staticGeometry(): THREE.BufferGeometry {
 
 /** マゼンタの 帯（本体の 上の ふち。前に 出す）。 */
 function magentaGeometry(): THREE.BufferGeometry {
-  return new THREE.BoxGeometry(BW + 0.04, 0.09, 0.016).translate(0.08, TOP - 0.05, BZ + 0.009);
+  return new THREE.BoxGeometry(BAND.w, 0.046, 0.016).translate(BAND.x, BAND.y, 0.078);
 }
 
 export function NeonMallAd({
@@ -103,10 +64,10 @@ export function NeonMallAd({
       Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches),
     [],
   );
-  const geo = useMemo(() => staticGeometry(), []);
+  const geo = useMemo(() => frameGeometry(), []);
   const magenta = useMemo(() => magentaGeometry(), []);
   const logoGeo = useMemo(
-    () => new THREE.PlaneGeometry(1.2, 0.3).translate(0.08, TOP + 0.27, BZ - 0.018),
+    () => new THREE.PlaneGeometry(1.2, 0.3).translate(BAND.x, LOGO_Y, 0.099),
     [],
   );
   useLayoutEffect(
@@ -128,6 +89,7 @@ export function NeonMallAd({
       <mesh geometry={geo} raycast={() => {}}>
         <meshBasicMaterial vertexColors toneMapped={false} />
       </mesh>
+      <ArtQuads name="neon-mall-night" items={ART} />
       <mesh geometry={magenta} raycast={() => {}}>
         <meshBasicMaterial ref={magentaMat} color={MAGENTA} toneMapped={false} />
       </mesh>

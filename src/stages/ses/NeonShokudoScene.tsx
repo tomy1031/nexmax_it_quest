@@ -1,3 +1,4 @@
+import { OfficeGreens, type GreenAt } from "@/factory/office-greens";
 import { useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -18,13 +19,15 @@ import { onFx } from "@/stages/events";
 import { MangaBook, mangaShot, useMangaFx } from "@/stages/manga-book";
 import { usePlay } from "@/stages/play-store";
 import { cineShot, useCinematic, type CineKey } from "@/stages/ses/cinematic";
-import { HorizonBackdrop } from "@/factory/surface-textures";
+import { ArtQuads, type ArtItem } from "@/factory/art";
+import { HighriseView } from "@/factory/office-design";
 import { cityGeometry } from "@/stages/ses/neon-parts";
 import { NyukanshoCard, NyukanshoNeck, usePassLost } from "@/stages/ses/nyukansho";
 import { moriLook, okudaLook, speaking } from "@/stages/ses/ses-people";
 import {
   BLOCKS,
   CASE_Z,
+  DISH_ZS,
   chairSpots,
   CONDIMENT,
   COUNTER_TRAY,
@@ -89,6 +92,13 @@ import { placePlayer } from "@/three/player";
  */
 
 const HALF = Math.PI / 2;
+/** かべの 料理の 絵 3まい（からあげ・うどん・カレー）。 */
+const DISH_PICTURES: ArtItem[] = DISH_ZS.map((z, i) => ({
+  at: [ROOM.maxX - 0.032, 2.3, z],
+  size: [0.64, 0.64],
+  yaw: -HALF,
+  cell: i,
+}));
 /** 木の 床（窓ぎわは 日が 当たって 明るい）。 */
 const FLOOR: [number, number, number, number] = [ROOM.minX, ROOM.minZ, ROOM.maxX, ROOM.maxZ];
 const floor = plankFloor(FLOOR, {
@@ -139,28 +149,35 @@ function look(p: Partial<AvatarConfig>): AvatarConfig {
   return { ...DEFAULT_AVATAR, bag: false, bagStyle: "none", ...p } as AvatarConfig;
 }
 const STAFF = look({
-  outfit: "suit",
+  outfit: "casual",
   figure: "f",
   hair: "#2b2019",
-  hairStyle: "bun",
+  hairStyle: "lowbuns",
   height: 158,
-  eyes: "smile",
+  eyes: "softDroopy",
   suit: "#ffffff",
   shirt: "#ffffff",
   tie: "#5fb3a5",
   pants: "#3f4450",
+  casualStyle: "apron",
+  coat: "#5fb3a5",
+  coat2: "#ffffff",
+  mouth: "open",
+  hat: "towel",
+  hatColor: "#ffffff",
 });
 const CUSTOMER = look({
   outfit: "casual",
   casualStyle: "jacket",
   figure: "m",
   hair: "#3a2c24",
-  hairStyle: "side",
+  hairStyle: "wavy",
   height: 172,
-  eyes: "calm",
+  eyes: "softAlmond",
   coat: "#4a5568",
   shirt: "#f4f6f8",
   pants: "#2c2f36",
+  faceShape: "oval",
 });
 const NEIGHBOR = look({
   outfit: "suit",
@@ -170,23 +187,26 @@ const NEIGHBOR = look({
   glasses: true,
   glassesStyle: "round",
   height: 175,
-  eyes: "calm",
+  eyes: "softCool",
   suit: "#5b4a3a",
   shirt: "#f4f6f8",
   tie: "#c27b0e",
   pants: "#4a3d31",
+  eyebrow: "straight",
+  faceShape: "softTaper",
 });
 const EATER = look({
   outfit: "casual",
   casualStyle: "cardigan",
   figure: "f",
   hair: "#4a3226",
-  hairStyle: "lowpony",
+  hairStyle: "fishtail",
   height: 160,
   eyes: "lashes",
   coat: "#d6c3a5",
   shirt: "#ffffff",
   pants: "#3f4450",
+  cheek: "freckles",
 });
 
 function yawTo(from: [number, number], to: [number, number]): number {
@@ -197,6 +217,12 @@ function yawTo(from: [number, number], to: [number, number]): number {
 const MANGA_AT: V3 = [MY_SEAT[0], TABLE_Y + 0.002, ROWS[0].z + 0.2];
 
 type TrayAt = "none" | "counter" | "carry" | "table" | "returned";
+
+/** 植木（窓の 両はし）。 */
+const GREENS: GreenAt[] = [
+  { p: [ROOM.minX + 0.6, 0, ROOM.minZ + 0.6], kind: "tree" },
+  { p: [5.2, 0, ROOM.minZ + 0.6], kind: "tree", r: 1 },
+];
 
 export function NeonShokudoScene() {
   const [startSection] = useState(() => usePlay.getState().sectionId);
@@ -262,6 +288,7 @@ export function NeonShokudoScene() {
       "lost-card": [LOST_CARD[0], 0.35, LOST_CARD[2]],
     },
     camera: { mode: "follow", distance: 3.4, height: 2.3 },
+    companionSide: -1,
     bounds: ROOM_BOUNDS,
     showPlayer: true,
   });
@@ -474,7 +501,7 @@ export function NeonShokudoScene() {
       {!low && <Clouds count={8} y={22} />}
 
       {/* 窓の 下の 町（30階と 同じ。かるい 画質でも 出す） */}
-      <HorizonBackdrop y={-2} z={-74} width={180} height={38} />
+      <HighriseView />
       <mesh geometry={city} material={FLAT} raycast={() => null} />
       <mesh geometry={room} material={FLAT} raycast={() => null} />
       <mesh geometry={lamps} material={lampMat} raycast={() => null} />
@@ -500,6 +527,8 @@ export function NeonShokudoScene() {
         position={[ROOM.minX + 0.04, 1.85, 1.6]}
         yaw={HALF}
       />
+      {/* 料理の 絵（右の かべ。もらう 列の 上） */}
+      <ArtQuads name="teishoku" items={DISH_PICTURES} grid={[3, 1]} />
       <WalkSurface size={[15, 12]} center={[0, 0.5]} />
 
       {/* 入口の 上の 看板 */}
@@ -523,7 +552,7 @@ export function NeonShokudoScene() {
         position={[LINE_X - 0.29, 0.62, TRAYS_Z]}
         rotation={[0, -HALF, 0]}
         fontText={t("shokudo.trays")}
-        draw={(ctx, w, h) => drawLabel(ctx, w, h, t("shokudo.trays"), "#5f6b7a")}
+        draw={(ctx, w, h) => drawLabel(ctx, w, h, t("shokudo.trays"), "#8a5a36")}
       />
       <Interactable
         id="trays"
@@ -761,9 +790,7 @@ export function NeonShokudoScene() {
       </Interactable>
 
       {/* 植木（窓の 両はし・入口） */}
-      <Prop url="cafe/olive-tree" position={[ROOM.minX + 0.6, 0, ROOM.minZ + 0.6]} />
-      <Prop url="cafe/olive-tree" position={[5.2, 0, ROOM.minZ + 0.6]} />
-      {!low && <Prop url="home/plant" position={[ENTRY.minX - 0.5, 0, ROOM.maxZ - 0.4]} />}
+      <OfficeGreens at={GREENS} />
 
       {/* 人: 奥田さん（入口 → 列 → 席）・森さん・前の 人・となりの テーブルの 人・食べて いる 人 */}
       {okudaSeated ? (

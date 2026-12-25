@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BASE_URL } from "@/lib/env";
 import type { DengonCall } from "@/content/schema";
 import { liveAvailable, openLive, type LiveConn, type LiveEvent } from "@/lib/ai/live";
 import { logAnswer } from "@/lib/answers";
@@ -17,7 +18,9 @@ import { fill, t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
 import { GlossText } from "@/ui/GlossText";
 import { StuckModel } from "@/ui/hud/StuckModel";
+import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
+import { EmojiPic } from "@/ui/EmojiPic";
 
 /** live: Gemini Live の 声 / speech: ブラウザの 声 / text: 声が 出ない（字で 読む） */
 type Mode = "live" | "speech" | "text";
@@ -372,19 +375,13 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
 
   return (
     <div
-      className="pop flex h-[min(96vh,var(--panel-h),700px)] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#c9d6e3] bg-white text-[#1f2328] shadow-2xl"
+      className="pop laptop text-ink flex h-[min(96vh,var(--panel-h),700px)] w-full max-w-6xl flex-col overflow-hidden"
       data-testid="call"
       data-phase={phase}
       data-mode={mode}
       data-turn={turn}
     >
-      <header className="work-head flex items-center gap-3 px-4 py-2 text-white">
-        <span aria-hidden className="text-2xl">
-          📞
-        </span>
-        <span className="text-lg font-extrabold">
-          <RubyText text={t("denwaAdv.title")} />
-        </span>
+      <PanelHead icon="📞" title={t("denwaAdv.title")}>
         {/* 自分から かける ときは、番号を 打って つながってから 出す */}
         {(!call.dial || (phase !== "ring" && phase !== "connecting")) && (
           <span className="font-mono text-lg font-bold" data-testid="call-number">
@@ -404,11 +401,11 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
             }
           />
         </span>
-      </header>
+      </PanelHead>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,3fr)_minmax(0,2fr)] max-md:auto-rows-max max-md:grid-cols-1 max-md:overflow-y-auto">
         {/* 左: 電話の やりとり（相手の 文は はじめ 字を かくす） */}
-        <section className="flex min-h-0 flex-col border-r border-[#d0d7de] bg-[#f6f8fa]">
+        <section className="flex min-h-0 flex-col">
           {call.dial && phase === "ring" ? (
             <form
               className="flex min-h-0 flex-1 flex-col items-center gap-3 overflow-y-auto p-4"
@@ -418,14 +415,16 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
               }}
               data-testid="call-dial"
             >
-              <span aria-hidden className="mt-auto text-6xl">
-                ☎️
-              </span>
-              <p className="text-xl font-extrabold">
+              <img
+                src={`${BASE_URL}img/words/denwa.webp`}
+                alt=""
+                className="mt-auto h-40 w-40 rounded-[2.4rem] object-cover shadow-[var(--lift)]"
+              />
+              <p className="text-2xl leading-snug font-extrabold">
                 <GlossText text={call.dial.task} />
               </p>
               <input
-                className="input !w-80 text-center font-mono !text-2xl font-extrabold"
+                className="input w-80! text-center font-mono !text-2xl font-extrabold"
                 type="tel"
                 inputMode="tel"
                 autoComplete="off"
@@ -437,11 +436,7 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
                 data-testid="call-dial-input"
               />
               {dialNg && (
-                <p
-                  className="font-extrabold text-[#b03a2e]"
-                  role="status"
-                  data-testid="call-dial-ng"
-                >
+                <p className="say-ng text-lg" role="status" data-testid="call-dial-ng">
                   <RubyText text={call.dial.fix} />
                 </p>
               )}
@@ -457,57 +452,67 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
               ) : null}
               <button
                 type="submit"
-                className="btn btn-primary mb-auto min-h-14 px-8 text-xl"
+                className="btn btn-primary mb-auto min-h-16 px-12 text-2xl"
                 disabled={!number.trim()}
                 data-testid="call-dial-go"
               >
-                <span aria-hidden>📞</span> <RubyText text={t("denwaAdv.dial")} />
+                <span aria-hidden>
+                  <EmojiPic ch="📞" />
+                </span>{" "}
+                <RubyText text={t("denwaAdv.dial")} />
               </button>
             </form>
           ) : phase === "ring" || phase === "connecting" ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-4 p-4">
-              <span aria-hidden className={`text-7xl ${phase === "ring" ? "animate-bounce" : ""}`}>
-                ☎️
-              </span>
+              <img
+                src={`${BASE_URL}img/words/denwa.webp`}
+                alt=""
+                className={`h-48 w-48 rounded-[2.4rem] object-cover shadow-[var(--lift)] ${phase === "ring" ? "animate-bounce" : ""}`}
+              />
               <p className="font-mono text-2xl font-extrabold">{call.callerNo}</p>
               {!call.dial && (
                 <button
                   type="button"
-                  className="btn btn-primary min-h-14 px-8 text-xl"
+                  className="btn btn-primary min-h-16 px-12 text-2xl"
                   disabled={phase !== "ring"}
                   onClick={() => void pickUp()}
                   data-testid="call-pickup"
                 >
-                  <span aria-hidden>📞</span> <RubyText text={t("denwaAdv.pickup")} />
+                  <span aria-hidden>
+                    <EmojiPic ch="📞" />
+                  </span>{" "}
+                  <RubyText text={t("denwaAdv.pickup")} />
                 </button>
               )}
             </div>
           ) : (
             <ol
               ref={logBox}
-              className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 py-3"
+              className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 py-4"
               data-testid="call-log"
             >
               {log.map((l, i) =>
                 l.who === "caller" ? (
                   <li key={i} className="flex items-start gap-2">
-                    <span className="shrink-0 rounded-full bg-[#2f5d50] px-2 pt-2.5 pb-1 text-xs leading-tight font-extrabold text-white">
+                    <span className="shrink-0 rounded-full bg-[#2f5d50] px-3 pt-2.5 pb-1 text-sm leading-tight font-extrabold text-white">
                       <RubyText text={l.by ?? call.caller} />
                     </span>
                     {shown(l.turn) ? (
                       <span
-                        className="rounded-2xl rounded-tl-sm bg-[#e6f2ec] px-3 py-0.5 text-lg leading-[2] font-bold"
+                        className="rounded-[1.3rem] rounded-tl-sm bg-white px-4 pt-1.5 pb-0.5 text-xl leading-[1.9] font-bold shadow-[var(--lift-s)]"
                         data-testid="call-line"
                       >
                         <GlossText text={l.text} />
                       </span>
                     ) : (
                       <span
-                        className="flex items-center gap-1 rounded-2xl rounded-tl-sm bg-[#dfe7e3] px-3 py-1.5 text-lg font-bold text-[#2f5d50]"
+                        className="flex items-center gap-1 rounded-[1.3rem] rounded-tl-sm bg-white px-4 py-2 text-lg font-bold text-[#2f5d50] shadow-[var(--lift-s)]"
                         data-testid="call-line-hidden"
                         aria-label={t("denwaAdv.hidden")}
                       >
-                        <span aria-hidden>🔊</span>
+                        <span aria-hidden>
+                          <EmojiPic ch="🔊" />
+                        </span>
                         <span aria-hidden className="tracking-[0.3em]">
                           {"•".repeat(Math.min(12, Math.max(4, Math.round(l.text.length / 2))))}
                         </span>
@@ -517,12 +522,12 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
                 ) : (
                   <li key={i} className="flex items-start justify-end gap-2">
                     <span
-                      className="rounded-2xl rounded-tr-sm bg-[#fff1c9] px-3 py-0.5 text-lg leading-[2] font-bold"
+                      className="rounded-[1.3rem] rounded-tr-sm bg-[#d3f0df] px-4 pt-1.5 pb-0.5 text-xl leading-[1.9] font-bold shadow-[var(--lift-s)]"
                       data-testid="call-me"
                     >
                       {l.text}
                     </span>
-                    <span className="shrink-0 rounded-full bg-[#c05a2b] px-2 pt-2.5 pb-1 text-xs leading-tight font-extrabold text-white">
+                    <span className="shrink-0 rounded-full bg-[#c05a2b] px-3 pt-2.5 pb-1 text-sm leading-tight font-extrabold text-white">
                       <RubyText text={nickname} />
                     </span>
                   </li>
@@ -530,14 +535,14 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
               )}
               {(phase === "caller" || speaking) && (
                 <li className="text-sm font-extrabold text-[#2f5d50]" data-testid="call-speaking">
-                  🔊 <RubyText text={t("denwaAdv.listening")} />
+                  <EmojiPic ch="🔊" /> <RubyText text={t("denwaAdv.listening")} />
                 </li>
               )}
             </ol>
           )}
           {note && (
             <p
-              className="border-t border-[#d0d7de] bg-[#fff4e5] px-3 py-1 text-sm font-extrabold"
+              className="mx-5 mb-2 rounded-full bg-[#ffeeb8] px-4 pt-2.5 pb-1 text-sm leading-tight font-extrabold"
               data-testid="call-note"
             >
               <RubyText text={t(note === "liveFail" ? "denwaAdv.liveFail" : "denwaAdv.noVoice")} />
@@ -546,17 +551,14 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
         </section>
 
         {/* 右: メモ帳（聞きながら 自分で 書く。次の 伝言メモの 画面に 出る） */}
-        <section className="flex min-h-0 flex-col gap-2 bg-[#eef1f4] p-3">
+        <section className="flex min-h-0 flex-col gap-2 px-5 pt-4 pb-2">
           {/* 自分から かける: 3D の 机と 同じ メモ（番号・用件・答え） */}
           {call.prep && (
-            <div
-              className="shrink-0 overflow-hidden rounded-xl border border-[#d9c98f] bg-[#fffbe8]"
-              data-testid="call-prep"
-            >
-              <p className="bg-[#5b4a8b] px-3 pt-2 pb-0.5 font-extrabold text-white">
-                📌 <RubyText text={call.prep.title} />
+            <div className="sticky-note mt-1 shrink-0 px-4 pt-4 pb-2" data-testid="call-prep">
+              <p className="text-lg leading-snug font-black text-[#8a3b22]">
+                <EmojiPic ch="📌" /> <RubyText text={call.prep.title} />
               </p>
-              <ul className="px-3 py-1 text-lg leading-[2] font-bold">
+              <ul className="text-lg leading-[2] font-bold">
                 {call.prep.lines.map((l) => (
                   <li key={l}>
                     <GlossText text={l} />
@@ -565,17 +567,17 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
               </ul>
             </div>
           )}
-          <p className="font-extrabold text-[#5b4a8b]">
-            ✏️ <RubyText text={t("denwaAdv.notes")} />
+          <p className="text-lg font-black text-[#17697a]">
+            <EmojiPic ch="✏️" /> <RubyText text={t("denwaAdv.notes")} />
           </p>
           <textarea
-            className="input min-h-0 w-full flex-1 resize-none !bg-[repeating-linear-gradient(#fffbe8_0,#fffbe8_2.1rem,#e9dcae_2.1rem,#e9dcae_2.2rem)] font-mono !text-lg !leading-[2.2rem]"
+            className="input min-h-0 w-full flex-1 resize-none !bg-[repeating-linear-gradient(#fffdf3_0,#fffdf3_2.1rem,#cfe3e6_2.1rem,#cfe3e6_2.2rem)] font-mono !text-lg !leading-[2.2rem]"
             value={notes}
             maxLength={300}
             onChange={(e) => useCallNotes.setState({ text: e.target.value })}
             data-testid="call-notes"
           />
-          <p className="text-sm font-bold text-[#57606a]">
+          <p className="text-sm font-bold text-[#6b5a4a]">
             <RubyText text={t("denwaAdv.notesHint")} />
           </p>
         </section>
@@ -583,17 +585,17 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
 
       {/* 自分から かける 電話は、つながるまで 話す 所を 出さない（番号を 打つ 所と まぎれない） */}
       <footer
-        className="flex min-h-[5.5rem] flex-col gap-1.5 border-t-2 border-[#d0d7de] bg-[#f6f8fa] px-4 py-2"
+        className="flex min-h-[5.5rem] flex-col gap-2 px-5 pt-2 pb-4"
         hidden={Boolean(call.dial) && phase === "ring"}
       >
         {phase === "end" ? (
           <div className="flex items-center justify-between gap-3">
-            <p className="text-lg font-extrabold text-[#1f7a4d]">
-              📴 <RubyText text={call.hangup?.text ?? t("denwaAdv.ended")} />
+            <p className="say-ok text-lg">
+              <EmojiPic ch="📴" /> <RubyText text={call.hangup?.text ?? t("denwaAdv.ended")} />
             </p>
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary min-h-14 px-8 text-xl"
               onClick={onDone}
               data-testid="call-done"
             >
@@ -604,7 +606,7 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
           <>
             <div className="flex flex-wrap items-center gap-2">
               {you && yourTurn && (
-                <p className="font-extrabold" data-testid="call-task">
+                <p className="text-lg font-extrabold" data-testid="call-task">
                   <RubyText text={t("denwaAdv.yourTurn")} />
                   {"："}
                   <GlossText text={you.task} />
@@ -614,30 +616,30 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
                 {hasLines && mode !== "text" && phase !== "ring" && (
                   <button
                     type="button"
-                    className="btn btn-sub !px-3 !py-1 text-sm"
+                    className="btn btn-sub min-h-11! px-4! text-base"
                     disabled={phase !== "you"}
                     onClick={replay}
                     data-testid="call-replay"
                     data-count={count}
                   >
-                    🔁 <RubyText text={t("denwaAdv.replay")} />
+                    <EmojiPic ch="🔁" /> <RubyText text={t("denwaAdv.replay")} />
                   </button>
                 )}
                 {canShow && (
                   <button
                     type="button"
-                    className="btn btn-sub !px-3 !py-1 text-sm"
+                    className="btn btn-sub min-h-11! px-4! text-base"
                     onClick={showText}
                     data-testid="call-show-text"
                   >
-                    👀 <RubyText text={t("denwaAdv.showText")} />
+                    <EmojiPic ch="👀" /> <RubyText text={t("denwaAdv.showText")} />
                   </button>
                 )}
               </span>
             </div>
             {notHeard && (
               <p
-                className="text-sm font-bold text-[#57606a]"
+                className="text-sm font-bold text-[#6b5a4a]"
                 role="status"
                 data-testid="call-recognition"
               >
@@ -645,15 +647,19 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
               </p>
             )}
             {result && (
-              <p className="font-extrabold" data-testid="call-verdict" data-ok={String(result.ok)}>
-                <span className={result.ok ? "text-[#1f7a4d]" : "text-[#b03a2e]"}>
+              <p
+                className={`text-lg ${result.ok ? "say-ok" : "say-ng"}`}
+                data-testid="call-verdict"
+                data-ok={String(result.ok)}
+              >
+                <span className="font-black">
                   <RubyText text={result.ok ? t("denwaAdv.ok") : t("denwaAdv.ng")} />
                 </span>{" "}
                 {result.fix && <GlossText text={result.fix} />}
               </p>
             )}
             {live && heard && (phase === "judging" || (result && !result.ok)) && (
-              <p className="text-sm font-bold text-[#57606a]" data-testid="call-heard">
+              <p className="text-sm font-bold text-[#6b5a4a]" data-testid="call-heard">
                 <RubyText text={t("denwaAdv.heard")} />
                 {"："}
                 {heard}
@@ -671,7 +677,7 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
             )}
             <div className="flex items-end gap-2">
               <textarea
-                className="input min-h-0 flex-1 resize-none !py-1"
+                className="input min-h-14! flex-1 resize-none text-xl"
                 rows={1}
                 maxLength={80}
                 aria-label={t("denwaAdv.write")}
@@ -688,7 +694,7 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
               />
               <button
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-primary min-h-14 px-8 text-xl"
                 disabled={phase !== "you" || !draft.trim()}
                 onClick={() => answer(draft, "write")}
                 data-testid="call-send"
@@ -698,12 +704,12 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
               {live && (
                 <button
                   type="button"
-                  className={`btn !px-4 ${phase === "talking" ? "animate-pulse !bg-[#d94f61] text-white" : "btn-sky"}`}
+                  className={`btn min-h-14 px-5! text-lg ${phase === "talking" ? "animate-pulse !bg-[#d94f61] text-white" : "btn-sky"}`}
                   disabled={phase !== "you" && phase !== "talking"}
                   onClick={() => (phase === "talking" ? micEnd() : micStart())}
                   data-testid="call-mic"
                 >
-                  🎤{" "}
+                  <EmojiPic ch="🎤" />{" "}
                   <RubyText
                     text={phase === "talking" ? t("denwaAdv.micStop") : t("denwaAdv.mic")}
                   />

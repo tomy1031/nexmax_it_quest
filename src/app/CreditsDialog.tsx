@@ -37,25 +37,22 @@ export function CreditsDialog({ onClose }: { onClose: () => void }) {
   }, []);
 
   return (
-    <div
-      className="absolute inset-0 z-50 grid place-items-center bg-[#e3f4ff]/80 p-4"
-      onClick={onClose}
-    >
+    <div className="veil absolute inset-0 z-50 grid place-items-center p-4" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="pop text-ink relative w-full max-w-md rounded-[28px] bg-[#fffdf6] px-6 py-6 shadow-[0_18px_42px_rgba(74,98,132,0.22)]"
+        className="pop text-ink relative w-full max-w-md rounded-[var(--r-card)] border-4 border-white bg-[var(--paper)] px-7 py-6 shadow-[var(--lift)]"
         onClick={(e) => e.stopPropagation()}
         data-testid="credits-dialog"
       >
-        <h2 id={titleId} className="mb-4 text-xl font-extrabold">
+        <h2 id={titleId} className="mb-4 text-2xl font-black">
           <RubyText text={t("title.credits")} />
         </h2>
         <button
           ref={closeRef}
           type="button"
-          className="btn absolute -top-3 -right-3 grid h-11 w-11 place-items-center rounded-full border-[3px] border-[#ffd8de] bg-[linear-gradient(180deg,#ff9ca8,#ef6c7e)] p-0 text-white"
+          className="close-round absolute -top-4 -right-4"
           onClick={onClose}
           aria-label={t("hud.close")}
           title={t("hud.close")}

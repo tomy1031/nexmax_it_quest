@@ -127,7 +127,7 @@ export function Ichipun({ onDone }: { onDone: () => void }) {
           </p>
           <div className="h-3.5 overflow-hidden rounded-full bg-[#e6dcc8]" aria-hidden>
             <div
-              className="h-full rounded-full bg-[#c47a14] transition-[width] duration-300"
+              className="h-full rounded-full bg-[var(--c-amber)] transition-[width] duration-300"
               style={{ width: `${over ? 0 : (left / I.seconds) * 100}%` }}
             />
           </div>
@@ -149,7 +149,7 @@ export function Ichipun({ onDone }: { onDone: () => void }) {
 
       <div className="flex items-end gap-2">
         <div className="min-w-0 flex-1">
-          <span className="inline-flex items-center rounded-full bg-[#26365e] px-3.5 pt-1 pb-0.5 text-sm font-extrabold text-white">
+          <span className="inline-flex items-center rounded-full bg-[var(--c-teal)] px-3.5 pt-1 pb-0.5 text-sm font-extrabold text-white">
             <RubyText text={t("speaker.matsui")} />
           </span>
           <p

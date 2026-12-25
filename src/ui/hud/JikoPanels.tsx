@@ -27,9 +27,11 @@ import { JikoCardImage } from "@/ui/jiko/JikoCardImage";
 import { JikoPrepForm } from "@/ui/jiko/JikoPrepForm";
 import { LoadingMeter } from "@/ui/LoadingMeter";
 import { GlossChips } from "@/ui/GlossChips";
+import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 import { openNippo } from "@/lib/class-nippo";
+import { EmojiPic } from "@/ui/EmojiPic";
 
 /**
  * 入社式の 自己紹介の 学生の 画面（docs/design/17_自己紹介.md）。
@@ -179,23 +181,16 @@ function JikoListen({ onDone, onOpenTime }: { onDone: () => void; onOpenTime?: (
   const speaking = live?.speakerName ? (live.speakerId ?? `sample:${live.speakerName}`) : null;
 
   return (
-    <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 px-3 pt-[var(--hud-bar)] pb-3">
+    <div className="veil pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto px-3 pt-[var(--hud-bar)] pb-3">
       <div
-        className="pop text-ink flex max-h-[min(92vh,var(--panel-h))] w-full max-w-3xl flex-col overflow-hidden rounded-[28px] border-[3px] border-[#e6d4b3] bg-[#fffdf8] shadow-2xl"
+        className="pop text-ink clip-board flex max-h-[min(92vh,var(--panel-h))] w-full max-w-3xl flex-col overflow-hidden"
         data-testid="jiko-listen"
         data-state={released ? "released" : state}
       >
-        <header className="flex items-center gap-3 bg-[#d9772b] px-5 py-2.5 text-white">
-          <span aria-hidden className="text-2xl">
-            🎤
-          </span>
-          <span className="text-xl font-extrabold">
-            <RubyText text={t("jiko.timeTitle")} />
-          </span>
-        </header>
+        <PanelHead icon="🎤" title={t("jiko.timeTitle")} paper />
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 sm:p-5">
           {onOpenTime && (
-            <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-[#fff1dc] px-4 py-3">
+            <div className="cream-box flex flex-wrap items-center gap-3 rounded-[1.4rem] px-4 py-3">
               <span className="flex-1 text-base font-extrabold">
                 <RubyText text={t("jiko.listenTeacher")} />
               </span>
@@ -211,18 +206,18 @@ function JikoListen({ onDone, onOpenTime }: { onDone: () => void; onOpenTime?: (
           )}
           {released ? (
             <p
-              className="pop rounded-2xl bg-[#eefaf3] px-4 py-6 text-center text-2xl font-extrabold text-[#1f7a4d]"
+              className="pop say-ok px-4 py-6 text-center text-2xl"
               data-testid="jiko-listen-released"
             >
               <RubyText text={t("jiko.listenReleased")} />
             </p>
           ) : speaking && speaking === me ? (
             <div
-              className="flex flex-col items-center gap-2 rounded-3xl bg-[#fff1dc] px-4 py-6 text-center"
+              className="cream-box flex flex-col items-center gap-2 rounded-[1.6rem] px-4 py-6 text-center"
               data-testid="jiko-listen-me"
             >
               <span className="bob text-6xl" aria-hidden>
-                🙋
+                <EmojiPic ch="🙋" />
               </span>
               <p className="text-2xl font-extrabold">
                 <RubyText text={t("jiko.listenMe")} />
@@ -236,7 +231,7 @@ function JikoListen({ onDone, onOpenTime }: { onDone: () => void; onOpenTime?: (
               data-testid="jiko-listen-wait"
             >
               <span className="bob text-6xl" aria-hidden>
-                👀
+                <EmojiPic ch="👀" />
               </span>
               <p className="text-xl font-extrabold">
                 <RubyText text={t(state === "ok" ? "jiko.listenWait" : "jiko.listenLook")} />
@@ -244,7 +239,7 @@ function JikoListen({ onDone, onOpenTime }: { onDone: () => void; onOpenTime?: (
             </div>
           )}
         </div>
-        <footer className="flex flex-wrap items-center gap-2 border-t-2 border-[#f0e2c8] bg-[#fff8ec] px-4 py-3">
+        <footer className="flex flex-wrap items-center gap-2 px-5 pt-2 pb-4">
           <span className="text-cocoa flex-1 text-sm font-bold">
             <RubyText text={t("jiko.listenSkipHelp")} />
           </span>
@@ -288,10 +283,12 @@ function Speaker({ live }: { live: JikoLive }) {
   return (
     <div className="flex flex-col gap-3" data-testid="jiko-listen-speaker">
       <p className="flex flex-wrap items-center justify-center gap-2 text-center text-2xl font-extrabold">
-        <span aria-hidden>🎤</span>
+        <span aria-hidden>
+          <EmojiPic ch="🎤" />
+        </span>
         <RubyText text={t("jiko.listenNow", { name: live.speakerName })} />
       </p>
-      <p className="flex flex-wrap items-center gap-2 rounded-2xl bg-white px-4 py-2 text-lg font-extrabold shadow-sm">
+      <p className="ask-box flex flex-wrap items-center gap-2 rounded-[1.6rem] text-xl font-extrabold">
         <RubyText text={question} />
         <SpeakButton text={question} variant="icon" />
       </p>
@@ -306,7 +303,7 @@ function Speaker({ live }: { live: JikoLive }) {
                   key={o.id}
                   type="button"
                   disabled={picked !== null}
-                  className={`flex flex-col items-center gap-1 rounded-3xl border-[3px] bg-white p-2 transition ${isRight ? "border-[#2f9e6e] bg-[#eefaf3]" : isPicked ? "border-[#b03a2e]" : "border-[#efe3cc] hover:border-[#f0b77a]"}`}
+                  className={`pick-card flex-col items-center gap-1 p-3 ${isRight ? "border-[#3fb58a]! bg-[#e2f6ea]!" : isPicked ? "border-[#e0705c]!" : ""}`}
                   onClick={() => pick(o.id)}
                   data-testid={`jiko-listen-option-${o.id}`}
                   {...(o.id === quiz.correct ? { "data-correct": "" } : {})}
@@ -322,8 +319,7 @@ function Speaker({ live }: { live: JikoLive }) {
           <GlossChips className="justify-center" texts={quiz.options.map((o) => o.word)} />
           {picked && (
             <p
-              className="rounded-xl bg-white px-3 py-2 text-lg font-extrabold"
-              style={{ color: picked === quiz.correct ? "#1f7a4d" : "#b03a2e" }}
+              className={`text-lg ${picked === quiz.correct ? "say-ok" : "say-ng"}`}
               data-testid={picked === quiz.correct ? "jiko-listen-ok" : "jiko-listen-ng"}
             >
               <RubyText
@@ -347,7 +343,7 @@ function Speaker({ live }: { live: JikoLive }) {
           />
           <button
             type="button"
-            className="btn btn-primary self-end px-5 py-2"
+            className="btn btn-primary self-end px-8 py-2 text-xl"
             disabled={sent || !text.trim()}
             onClick={() => {
               setSent(true);

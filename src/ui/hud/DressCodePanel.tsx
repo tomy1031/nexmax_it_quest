@@ -7,8 +7,10 @@ import { dressReasonOk, judgeDays } from "@/lib/dress-code";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { IconCheck } from "@/ui/icons";
 import { GlossChips } from "@/ui/GlossChips";
+import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 
 const DATA = dressJson as DressCode;
 
@@ -69,24 +71,17 @@ export function DressCodePanel({ onDone }: { onDone: () => void }) {
 
   return (
     <div
-      className="pop text-ink flex max-h-[min(92vh,var(--panel-h))] w-full max-w-4xl flex-col overflow-hidden rounded-[28px] border-[3px] border-[#e6d4b3] bg-[#fffdf8] shadow-2xl"
+      className="pop text-ink clip-board flex max-h-[min(92vh,var(--panel-h))] w-full max-w-4xl flex-col overflow-hidden"
       data-testid="dress-code"
       data-phase={phase}
     >
-      <header className="flex items-center gap-3 bg-[#5b7bb0] px-5 py-2.5 text-white">
-        <span aria-hidden className="text-2xl">
-          👔
-        </span>
-        <span className="text-xl font-extrabold">
-          <RubyText text={t("dress.title")} />
-        </span>
-      </header>
+      <PanelHead icon="👔" title={t("dress.title")} paper />
 
-      <div className="flex flex-col gap-2.5 overflow-y-auto p-3">
-        <div className="grid gap-3 md:grid-cols-2">
+      <div className="flex flex-col gap-3 overflow-y-auto px-4 pt-3 pb-5">
+        <div className="grid gap-4 md:grid-cols-2">
           {/* きまりの 表（ヘンディさんの 話） */}
-          <section className="flex flex-col gap-2 rounded-2xl border-2 border-[#d9e5f2] bg-[#f4f8fd] p-3">
-            <h3 className="text-lg font-extrabold text-[#2c4a66]">
+          <section className="notebook flex flex-col gap-1 py-3 pr-4 pl-9">
+            <h3 className="text-xl font-black text-[#17697a]">
               <RubyText text={t("dress.rules")} />
             </h3>
             {DATA.rules.map((r) => (
@@ -94,13 +89,13 @@ export function DressCodePanel({ onDone }: { onDone: () => void }) {
                 key={r.id}
                 data-hint-target={r.id}
                 data-testid={`dress-rule-${r.id}`}
-                className={`flex items-center gap-2 rounded-xl bg-white px-3 py-1 ${r.ng ? "border-2 border-[#e9b3a8]" : "border-2 border-transparent"}`}
+                className={`flex items-center gap-3 rounded-xl px-2 pt-2 pb-1 ${r.ng ? "bg-[#ffe9e4]" : ""}`}
               >
                 <span aria-hidden className="text-2xl">
-                  {r.icon}
+                  <EmojiText text={r.icon} />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col leading-snug">
-                  <span className="text-sm font-bold text-[#57606a]">
+                  <span className="text-sm font-bold text-[#6b5a4a]">
                     <RubyText text={r.when} />
                   </span>
                   <span
@@ -115,9 +110,11 @@ export function DressCodePanel({ onDone }: { onDone: () => void }) {
           </section>
 
           {/* カレンダー */}
-          <section className="flex flex-col gap-2 rounded-2xl border-2 border-[#f0dcc0] bg-[#fff8ee] p-3">
-            <h3 className="flex items-center gap-2 text-lg font-extrabold text-[#7a4a1c]">
-              <span aria-hidden>📅</span>
+          <section className="cream-box flex flex-col gap-2 rounded-[1.6rem] p-3">
+            <h3 className="flex items-center gap-2 px-1 text-xl font-black text-[#7a4a1c]">
+              <span aria-hidden>
+                <EmojiPic ch="📅" />
+              </span>
               <RubyText text={t("dress.calendar")} />
             </h3>
             {DATA.days.map((d) => {
@@ -132,19 +129,19 @@ export function DressCodePanel({ onDone }: { onDone: () => void }) {
                   disabled={phase !== "place"}
                   data-testid={`dress-day-${d.id}`}
                   data-card={placed[d.id] ?? ""}
-                  className={`flex items-center gap-2 rounded-xl border-2 bg-white px-3 py-1 text-left transition ${
+                  className={`pick-card items-center gap-2 py-1.5 pr-2 pl-2 ${
                     r === true
-                      ? "border-[#4fae7d]"
+                      ? "border-[#3fb58a]!"
                       : r === false
-                        ? "border-[#c9826f]"
+                        ? "border-[#e0705c]!"
                         : canPut
-                          ? "border-[#38b6e8] shadow-[0_0_0_3px_rgba(56,182,232,0.25)]"
-                          : "border-[#ead9bf]"
+                          ? "border-[#ffcf4a]!"
+                          : ""
                   }`}
                 >
                   <span className="flex w-20 shrink-0 flex-col items-center">
                     <span aria-hidden className="text-2xl">
-                      {d.icon}
+                      <EmojiText text={d.icon} />
                     </span>
                     <span className="text-sm font-extrabold">
                       <RubyText text={d.date} />
@@ -154,19 +151,19 @@ export function DressCodePanel({ onDone }: { onDone: () => void }) {
                     <RubyText text={d.what} />
                   </span>
                   <span
-                    className={`grid h-14 w-24 shrink-0 place-items-center rounded-xl border-2 border-dashed text-center ${card ? "border-[#5b7bb0] bg-[#eef3fb]" : "border-[#d8c4a4] text-[#a08a6a]"}`}
+                    className={`grid h-16 w-28 shrink-0 place-items-center rounded-2xl text-center ${card ? "bg-[#dff3f3]" : "slot-empty"}`}
                   >
                     {card ? (
                       <span className="flex flex-col items-center leading-tight">
                         <span aria-hidden className="text-2xl">
-                          {card.icon}
+                          <EmojiText text={card.icon} />
                         </span>
-                        <span className="text-xs font-extrabold">
+                        <span className="text-sm leading-tight font-extrabold">
                           <RubyText text={card.label} />
                         </span>
                       </span>
                     ) : (
-                      <span className="text-xs font-bold">
+                      <span className="text-sm font-bold">
                         <RubyText text={t("dress.empty")} />
                       </span>
                     )}
@@ -185,7 +182,7 @@ export function DressCodePanel({ onDone }: { onDone: () => void }) {
 
         {phase === "place" && (
           <>
-            <p className="text-center text-lg font-extrabold">
+            <p className="text-center text-xl leading-snug font-black">
               <RubyText text={t("dress.pick")} />
             </p>
             {/* 服の カード */}
@@ -199,12 +196,13 @@ export function DressCodePanel({ onDone }: { onDone: () => void }) {
                     setPicked(c.id);
                   }}
                   data-testid={`dress-card-${c.id}`}
-                  className={`flex w-32 flex-col items-center gap-0.5 rounded-2xl border-[3px] bg-white px-2 py-2 shadow transition hover:-translate-y-0.5 ${picked === c.id ? "-translate-y-1 border-[#38b6e8] shadow-[0_6px_14px_rgba(56,182,232,0.35)]" : "border-[#e6d4b3]"}`}
+                  aria-pressed={picked === c.id}
+                  className="pick-card w-36 flex-col items-center gap-1 px-2"
                 >
-                  <span aria-hidden className="text-3xl">
-                    {c.icon}
+                  <span aria-hidden className="text-4xl leading-none">
+                    <EmojiText text={c.icon} />
                   </span>
-                  <span className="text-center text-sm font-extrabold">
+                  <span className="text-center text-base leading-tight font-extrabold">
                     <RubyText text={c.label} />
                   </span>
                 </button>
@@ -214,7 +212,7 @@ export function DressCodePanel({ onDone }: { onDone: () => void }) {
               <HintLadder ladder={DATA.ladder} />
               <button
                 type="button"
-                className="btn btn-primary min-h-12 px-8 text-lg"
+                className="btn btn-primary min-h-14 px-8 text-xl"
                 onClick={check}
                 disabled={!allPlaced}
                 data-testid="dress-check"
@@ -228,22 +226,18 @@ export function DressCodePanel({ onDone }: { onDone: () => void }) {
         {/* 判定（まちがえた 日だけ 理由を 1文） */}
         {result && (
           <div
-            className="flex flex-col gap-1 rounded-2xl border-2 px-4 py-2"
-            style={{
-              borderColor: wrongDays.length ? "#e2b7aa" : "#a9dcc0",
-              background: wrongDays.length ? "#fdf1ed" : "#effaf3",
-            }}
+            className={`flex flex-col gap-1 ${wrongDays.length ? "say-ng" : "say-ok"}`}
             data-testid="dress-verdict"
             data-ok={wrongDays.length === 0}
           >
             {wrongDays.length === 0 ? (
-              <p className="text-lg font-extrabold text-[#1f7a4d]">
+              <p className="text-lg font-extrabold">
                 <RubyText text={t("dress.allOk")} />
               </p>
             ) : (
               <>
                 {wrongDays.map((d) => (
-                  <p key={d.id} className="text-base font-extrabold text-[#8a3a26]">
+                  <p key={d.id} className="text-base font-extrabold">
                     ✕ <RubyText text={d.date} /> <RubyText text={t("dress.ng")} />{" "}
                     <RubyText text={d.why} />
                   </p>
@@ -258,12 +252,12 @@ export function DressCodePanel({ onDone }: { onDone: () => void }) {
 
         {phase !== "place" && writeDay && (
           <section
-            className="pop flex flex-col gap-2 rounded-2xl border-2 border-[#d9e5f2] bg-[#f4f8fd] p-3"
+            className="pop cream-box flex flex-col gap-2 rounded-[1.6rem] p-4"
             data-testid="dress-write"
           >
             <div className="flex items-center gap-2">
               <span aria-hidden className="text-2xl">
-                ✍️
+                <EmojiPic ch="✍️" />
               </span>
               <p className="flex-1 text-lg font-extrabold">
                 <RubyText text={DATA.write.prompt} /> <RubyText text={t("dress.write")} />
@@ -275,38 +269,32 @@ export function DressCodePanel({ onDone }: { onDone: () => void }) {
                 testid="dress-speak"
               />
             </div>
-            <p className="text-base font-bold text-[#2c4a66]">
-              <span className="mr-2 rounded-full bg-[#5b7bb0] px-2 py-0.5 text-xs font-extrabold text-white">
+            <p className="text-base font-bold text-[#5c463a]">
+              <span className="tag tag-teal mr-2">
                 <RubyText text={t("dress.pattern")} />
               </span>
               <RubyText text={DATA.write.pattern} />
             </p>
             <textarea
-              className="min-h-16 w-full rounded-xl border-2 border-[#c9d8ea] bg-white p-2 text-lg"
+              className="input min-h-16 w-full text-lg"
               value={text}
               onChange={(e) => setText(e.target.value)}
               disabled={phase === "done"}
               data-testid="dress-input"
             />
             {writeNg && phase === "write" && (
-              <p
-                className="rounded-xl bg-[#fdecea] px-3 py-1 font-extrabold text-[#a3402c]"
-                data-testid="dress-write-ng"
-              >
+              <p className="say-ng" data-testid="dress-write-ng">
                 <RubyText text={t("dress.ng")} /> <RubyText text={DATA.write.ng} />
               </p>
             )}
             {phase === "done" ? (
               <div className="flex items-center justify-between gap-2">
-                <p
-                  className="stamp text-lg font-extrabold text-[#1f7a4d]"
-                  data-testid="dress-write-ok"
-                >
+                <p className="stamp say-ok text-lg" data-testid="dress-write-ok">
                   <RubyText text={DATA.write.ok} />
                 </p>
                 <button
                   type="button"
-                  className="btn btn-primary min-h-12 px-8 text-lg"
+                  className="btn btn-primary min-h-14 px-8 text-xl"
                   onClick={onDone}
                   data-testid="dress-done"
                 >
@@ -317,7 +305,7 @@ export function DressCodePanel({ onDone }: { onDone: () => void }) {
               <div className="flex justify-end">
                 <button
                   type="button"
-                  className="btn btn-primary min-h-12 px-8 text-lg"
+                  className="btn btn-primary min-h-14 px-8 text-xl"
                   onClick={send}
                   disabled={text.trim().length === 0}
                   data-testid="dress-send"

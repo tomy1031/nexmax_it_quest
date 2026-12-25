@@ -7,6 +7,7 @@ import { isKuukiDoneMessage, markKuukiDone, useKuukiDone } from "@/lib/library-k
 import { t } from "@/lib/t";
 import { IconCheck } from "@/ui/icons";
 import { LoadingMeter } from "@/ui/LoadingMeter";
+import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
 /** academy から 写した ゲーム（scripts/sync_kuuki_yomi.mjs）。相対の 道なので、置き場の 頭（BASE_URL）の 下で 開ける。 */
@@ -106,7 +107,7 @@ function KuukiGame() {
         <header className="glass-rainbow relative z-10 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-none px-3 py-2">
           <button
             type="button"
-            className="btn btn-ghost px-3.5 py-1.5 text-sm"
+            className="btn btn-sub px-3.5 py-1.5 text-sm"
             onClick={exit}
             data-testid="kuuki-back"
           >
@@ -114,7 +115,9 @@ function KuukiGame() {
             <RubyText text={t("library.kuuki.back")} />
           </button>
           <h1 className="text-ink text-lg font-extrabold sm:text-xl">
-            <span aria-hidden>🎮 </span>
+            <span aria-hidden>
+              <EmojiPic ch="🎮" />{" "}
+            </span>
             <RubyText text={t("library.kuuki.title")} />
           </h1>
           {done && (

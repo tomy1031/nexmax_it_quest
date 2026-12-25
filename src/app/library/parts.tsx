@@ -45,7 +45,7 @@ export function Zoom({ src, onClose }: { src: string; onClose: () => void }) {
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 overflow-auto bg-[#241a14]/90"
+      className="fixed inset-0 z-50 overflow-auto bg-[#3d4468]/90"
       data-testid="library-zoom"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -75,10 +75,7 @@ export function Zoom({ src, onClose }: { src: string; onClose: () => void }) {
 /** 読んだ・遊んだ の しるし（緑の 丸い 札）。 */
 export function DoneMark({ label, testId }: { label: string; testId?: string }) {
   return (
-    <span
-      className="inline-flex items-center gap-1 rounded-full border-2 border-white bg-[linear-gradient(180deg,#36c789,#1f9e68)] px-2.5 pt-1 pb-0.5 text-xs font-black text-white shadow-[0_2px_6px_rgba(31,158,104,0.35)]"
-      data-testid={testId}
-    >
+    <span className="tag tag-green gap-1 text-sm" data-testid={testId}>
       <span aria-hidden>✓</span>
       <RubyText text={label} />
     </span>

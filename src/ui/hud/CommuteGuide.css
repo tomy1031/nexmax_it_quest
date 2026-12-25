@@ -3,20 +3,23 @@
 }
 
 .nav-panel {
-  --nav-ink: #202124;
-  --nav-brand: #1a73e8;
-  --nav-brand-dark: #1558b0;
-  --nav-line: #dadce0;
+  --nav-ink: #47352b;
+  --nav-brand: #1d7a86;
+  --nav-brand-dark: #17616c;
+  --nav-line: #e8dcc2;
   width: min(100%, 1020px);
   height: min(37.5rem, calc(100dvh - 5rem));
   min-height: 0;
   overflow: hidden;
-  border: 1px solid #dadce0;
-  border-radius: 1.25rem;
+  /* 仕事の パソコンと 同じ わく（.laptop と そろえる） */
+  border: 0.4rem solid #4d6b78;
+  border-radius: 1.6rem;
   padding: 0;
   color: var(--nav-ink);
-  background: #f8f9fa;
-  box-shadow: 0 18px 60px rgba(32, 33, 36, 0.28);
+  background: #fffaf0;
+  box-shadow:
+    0 0.42rem 0 -0.06rem #b7c9cd,
+    0 1.1rem 1.6rem rgb(60 50 100 / 0.26);
 }
 
 .nav-panel--embed {
@@ -48,7 +51,9 @@
 }
 
 .nav-top {
-  border-bottom: 1px solid var(--nav-line);
+  background:
+    radial-gradient(rgb(255 255 255 / 0.12) 1.5px, transparent 1.6px) 0 0 / 16px 16px,
+    var(--nav-brand);
 }
 
 .nav-bottom {
@@ -59,7 +64,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  color: #202124;
+  color: #ffffff;
   font-size: 1rem;
   font-weight: 900;
   letter-spacing: 0.01em;
@@ -71,7 +76,7 @@
   height: 2rem;
   place-items: center;
   border-radius: 0.6rem;
-  background: #e8f0fe;
+  background: #e0f2ef;
   font-style: normal;
 }
 
@@ -80,17 +85,16 @@
   align-items: center;
   gap: 0.3rem;
   min-height: 2.15rem;
-  border: 1px solid #1558b0;
   border-radius: 9999px;
   padding: 0.45rem 0.8rem 0.25rem;
-  background: #1a73e8;
+  background: #a7630d;
   color: #fff;
   font-size: 0.78rem;
   font-weight: 800;
 }
 
 .nav-hint-btn:hover {
-  background: #1558b0;
+  background: #8c5209;
 }
 
 .nav-panel
@@ -110,8 +114,8 @@
 .nav-training {
   border-radius: 2rem;
   padding: 0.15rem 0.55rem;
-  background: #e8f0fe;
-  color: #174ea6;
+  background: #e0f2ef;
+  color: #17616c;
   font-size: 0.75rem;
   font-weight: 800;
 }
@@ -133,7 +137,7 @@
   border: 1px solid var(--nav-line);
   border-radius: 1rem;
   background: #fff;
-  box-shadow: 0 2px 8px rgba(60, 64, 67, 0.08);
+  box-shadow: 0 2px 8px rgb(120 90 50 / 0.1);
 }
 
 .nav-mode-bar {
@@ -142,7 +146,7 @@
   gap: 0.35rem;
   margin-bottom: 0.65rem;
   padding-bottom: 0.55rem;
-  border-bottom: 1px solid #e8eaed;
+  border-bottom: 1px solid #efe5cf;
 }
 
 .nav-mode-tab {
@@ -156,8 +160,8 @@
   border: 2px solid transparent;
   border-radius: 0.85rem;
   padding: 0.3rem 0.2rem;
-  background: #f1f3f4;
-  color: #3c4043;
+  background: #f7eedb;
+  color: #5a463a;
   font-size: 0.72rem;
   font-weight: 800;
   transition:
@@ -167,15 +171,15 @@
 }
 
 .nav-mode-tab:hover {
-  background: #e8f0fe;
-  color: #174ea6;
+  background: #e0f2ef;
+  color: #17616c;
 }
 
 .nav-mode-tab.is-active {
-  border-color: #1a73e8;
-  background: #1a73e8;
+  border-color: #1d7a86;
+  background: #1d7a86;
   color: #fff;
-  box-shadow: 0 3px 10px rgba(26, 115, 232, 0.28);
+  box-shadow: 0 3px 10px rgb(29 122 134 / 0.28);
 }
 
 .nav-mode-tab--train {
@@ -183,9 +187,9 @@
 }
 
 .nav-mode-tab--train.is-nudge {
-  border-color: #1a73e8;
-  background: #e8f0fe;
-  color: #174ea6;
+  border-color: #1d7a86;
+  background: #e0f2ef;
+  color: #17616c;
 }
 
 .nav-mode-icon {
@@ -203,7 +207,7 @@
   right: -0.2rem;
   border-radius: 9999px;
   padding: 0.05rem 0.35rem;
-  background: #c5221f;
+  background: #c4465b;
   color: #fff;
   font-size: 0.62rem;
   font-weight: 900;
@@ -217,8 +221,8 @@
   gap: 0.55rem;
   border-radius: 0.9rem;
   padding: 0.55rem 0.6rem;
-  background: #f8f9fa;
-  border: 1px solid #dadce0;
+  background: #fffaf0;
+  border: 1px solid #e8dcc2;
 }
 
 .nav-gmaps-rail {
@@ -232,10 +236,10 @@
 .nav-gmaps-dot {
   width: 0.75rem;
   height: 0.75rem;
-  border: 2.5px solid #1a73e8;
+  border: 2.5px solid #1d7a86;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.18);
+  box-shadow: 0 0 0 3px rgb(29 122 134 / 0.18);
 }
 
 .nav-gmaps-dots {
@@ -249,7 +253,7 @@
   width: 0.82rem;
   height: 0.82rem;
   border-radius: 50% 50% 50% 0;
-  background: #ea4335;
+  background: #d9583b;
   transform: rotate(-45deg);
 }
 
@@ -264,11 +268,11 @@
 .nav-origin-auto {
   display: flex;
   flex-direction: column;
-  border: 1px solid #d2e3fc;
+  border: 1px solid #bfe0da;
   border-radius: 0.65rem;
   padding: 0.38rem 0.6rem;
-  background: #e8f0fe;
-  color: #174ea6;
+  background: #e0f2ef;
+  color: #17616c;
   font-size: 0.85rem;
 }
 
@@ -278,7 +282,7 @@
 }
 
 .nav-origin-auto small {
-  color: #1967d2;
+  color: #17616c;
   font-size: 0.72rem;
   font-weight: 700;
 }
@@ -292,11 +296,11 @@
 .nav-sheet input {
   width: 100%;
   min-height: 2.75rem;
-  border: 2px solid #1a73e8;
+  border: 2px solid #1d7a86;
   border-radius: 0.65rem;
   padding: 0.4rem 2.2rem 0.4rem 0.65rem;
   background: #fff;
-  color: #202124;
+  color: #47352b;
   font-size: 16px;
   font-weight: 700;
 }
@@ -309,8 +313,8 @@
   height: 1.85rem;
   place-items: center;
   border-radius: 50%;
-  background: #e8eaed;
-  color: #3c4043;
+  background: #efe5cf;
+  color: #5a463a;
   font-size: 1rem;
   font-weight: 900;
 }
@@ -320,11 +324,11 @@
   flex-direction: column;
   gap: 0.4rem;
   margin-top: 0.55rem;
-  border: 1.5px solid #fbbc04;
+  border: 1.5px solid #e8b93c;
   border-radius: 0.8rem;
   padding: 0.55rem 0.7rem;
-  background: #fef7e0;
-  color: #4d3800;
+  background: #fff3c4;
+  color: #5c4310;
   font-size: 0.82rem;
   font-weight: 750;
 }
@@ -334,7 +338,7 @@
   min-height: 2.25rem;
   border-radius: 9999px;
   padding: 0.25rem 0.8rem;
-  background: #1a73e8;
+  background: #1d7a86;
   color: #fff;
   font-size: 0.8rem;
   font-weight: 800;
@@ -345,11 +349,11 @@
   flex-direction: column;
   gap: 0.45rem;
   margin-top: 0.6rem;
-  border: 1.5px solid #f28b82;
+  border: 1.5px solid #f0a08d;
   border-radius: 0.8rem;
   padding: 0.65rem 0.75rem;
-  background: #fce8e6;
-  color: #a50e0e;
+  background: #ffe3dc;
+  color: #8f2a17;
   font-size: 0.84rem;
   font-weight: 800;
 }
@@ -362,7 +366,7 @@
 
 .nav-sheet label,
 .nav-note {
-  color: #5f6368;
+  color: #6b574a;
   font-size: 0.8rem;
   font-weight: 700;
 }
@@ -378,17 +382,17 @@
   margin-top: 0.6rem;
   align-items: center;
   gap: 0.55rem;
-  border: 1.5px solid #d2e3fc;
+  border: 1.5px solid #bfe0da;
   border-radius: 0.85rem;
   padding: 0.55rem 0.7rem;
-  background: #f8fbff;
+  background: #ffffff;
   color: var(--nav-ink);
   text-align: left;
 }
 
 .nav-place:hover {
-  border-color: #1a73e8;
-  background: #e8f0fe;
+  border-color: #1d7a86;
+  background: #e0f2ef;
 }
 
 .nav-place-pin {
@@ -399,7 +403,7 @@
   flex: none;
   border-radius: 9999px;
   padding: 0.25rem 0.65rem;
-  background: #1a73e8;
+  background: #1d7a86;
   color: #fff;
   font-size: 0.76rem;
   font-weight: 800;
@@ -407,7 +411,7 @@
 
 .nav-panel small {
   display: block;
-  color: #5f6368;
+  color: #6b574a;
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -416,25 +420,26 @@
 .nav-secondary,
 .nav-link {
   min-height: 2.75rem;
-  border-radius: 0.75rem;
+  border-radius: 9999px;
   padding: 0.3rem 0.8rem;
   font-size: 0.88rem;
   font-weight: 800;
 }
 
 .nav-action {
-  background: var(--nav-brand);
+  background: #23875f;
   color: white;
+  box-shadow: 0 0.22rem 0 #1a6647;
 }
 
 .nav-action:hover {
-  background: var(--nav-brand-dark);
+  background: #1f7a55;
 }
 
 .nav-secondary {
-  border: 1px solid #dadce0;
-  background: #3c4043;
+  background: #74594a;
   color: #fff;
+  box-shadow: 0 0.22rem 0 #55402f;
 }
 
 .nav-secondary[aria-pressed="true"] {
@@ -443,7 +448,7 @@
 }
 
 .nav-link {
-  color: #174ea6;
+  color: #17616c;
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
@@ -454,7 +459,7 @@
 }
 
 .nav-panel :is(button, input, h2, summary):focus-visible {
-  outline: 2px solid #1a73e8;
+  outline: 2px solid #1d7a86;
   outline-offset: 2px;
 }
 
@@ -468,7 +473,7 @@
 }
 
 .nav-result-count {
-  color: #45616d;
+  color: #6b574a;
   font-size: 0.8rem;
   font-weight: 750;
 }
@@ -498,7 +503,7 @@
   border: 1px solid var(--nav-line);
   border-radius: 0.8rem;
   padding: 0.75rem;
-  background: #f7fafb;
+  background: #fffdf5;
   scroll-margin-block: 0.4rem;
 }
 
@@ -550,7 +555,7 @@
 
 .nav-itinerary-home::before,
 .nav-itinerary-walk[data-step="walk-home"]::before {
-  border-left: 0.18rem dashed #557683;
+  border-left: 0.18rem dashed #8a7566;
   background: none;
 }
 
@@ -559,7 +564,7 @@
 }
 
 .nav-itinerary-home::after {
-  border-color: #1a73e8;
+  border-color: #1d7a86;
 }
 
 .nav-itinerary-point[data-step="transfer"]::after {
@@ -575,12 +580,12 @@
 .nav-itinerary-point.nav-itinerary-arrival-walk::before {
   background:
     linear-gradient(var(--rail-before), var(--rail-before)) top / 100% 1.04rem no-repeat,
-    repeating-linear-gradient(to bottom, #557683 0 3px, transparent 3px 7px);
+    repeating-linear-gradient(to bottom, #8a7566 0 3px, transparent 3px 7px);
 }
 
 .nav-itinerary > .nav-itinerary-walk::before,
 .nav-itinerary-destination::before {
-  border-left: 0.18rem dashed #557683;
+  border-left: 0.18rem dashed #8a7566;
   background: none;
 }
 
@@ -590,7 +595,7 @@
 }
 
 .nav-itinerary-role {
-  color: #45616d;
+  color: #6b574a;
   font-size: 0.73rem;
   font-weight: 800;
 }
@@ -619,7 +624,7 @@
 }
 
 .nav-itinerary-direction {
-  color: #334e5b;
+  color: #5a463a;
   font-size: 0.79rem;
   font-weight: 700;
 }
@@ -638,7 +643,7 @@
 }
 
 .nav-itinerary-count {
-  color: #45616d;
+  color: #6b574a;
   font-size: 0.76rem;
   font-weight: 800;
 }
@@ -646,7 +651,7 @@
 .nav-station-details {
   margin-top: 0.48rem;
   border-top: 1px solid var(--nav-line);
-  color: #254956;
+  color: #5a463a;
   font-size: 0.8rem;
 }
 
@@ -675,7 +680,7 @@
 
 .nav-itinerary-walk {
   padding-block: 0.35rem;
-  color: #334e5b;
+  color: #5a463a;
   font-size: 0.8rem;
   font-weight: 750;
 }
@@ -740,7 +745,7 @@
   flex-wrap: wrap;
   gap: 0.3rem 0.65rem;
   padding: 0.35rem 0.55rem;
-  color: #314754;
+  color: #5a463a;
   font-size: 0.7rem;
   font-weight: 800;
 }
@@ -760,7 +765,7 @@
 
 .nav-map-caption .nav-map-walk {
   height: 0;
-  border-top: 2px dashed #315b7b;
+  border-top: 2px dashed #5a463a;
 }
 
 .nav-reference-top {
@@ -818,7 +823,7 @@
   border-top: 1px solid var(--nav-line);
   padding: 0.32rem 0.58rem;
   background: white;
-  color: #334e5b;
+  color: #5a463a;
   font-size: 0.72rem;
   line-height: 1.45;
 }
@@ -1031,14 +1036,14 @@
 .nav-suggest {
   margin: -0.35rem 0 0;
   overflow: hidden;
-  border: 1px solid #dadce0;
+  border: 1px solid #e8dcc2;
   border-radius: 0 0 0.9rem 0.9rem;
   background: #fff;
-  box-shadow: 0 6px 14px rgba(60, 64, 67, 0.18);
+  box-shadow: 0 6px 14px rgb(120 90 50 / 0.18);
   flex-shrink: 0;
 }
 .nav-suggest li + li {
-  border-top: 1px solid #eceff1;
+  border-top: 1px solid #f3ead6;
 }
 .nav-suggest-item {
   display: flex;
@@ -1051,14 +1056,14 @@
 }
 .nav-suggest-item:hover,
 .nav-suggest-item:focus-visible {
-  background: #e8f0fe;
+  background: #e0f2ef;
 }
 .nav-suggest-item strong,
 .nav-suggest-item small {
   display: block;
 }
 .nav-suggest-item small {
-  color: #5f6368;
+  color: #6b574a;
   font-size: 0.75rem;
 }
 .nav-suggest-item mark {
@@ -1068,7 +1073,7 @@
 .nav-summary {
   margin: 0 0 0.5rem;
   border-radius: 0.75rem;
-  background: #e8f0fe;
+  background: #e0f2ef;
   padding: 0.35rem 0.7rem;
   font-weight: 800;
   line-height: 2;
@@ -1076,7 +1081,7 @@
 .nav-time {
   display: inline-block;
   margin-right: 0.5rem;
-  color: #1a5fb4;
+  color: #17616c;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1097,5 +1102,109 @@
   }
   .nav-details > :not(.nav-itinerary):not(.nav-summary) {
     order: 3;
+  }
+}
+
+/* 広い 画面: ほかの 仕事の 画面と 同じ 字と ボタンの 大きさに する */
+@media (min-width: 60rem) and (min-height: 40rem) {
+  .nav-panel {
+    width: min(100%, 1120px);
+    border-width: 0.65rem;
+    border-radius: 1.8rem;
+  }
+  .nav-panel--embed {
+    height: min(36rem, calc(100dvh - 9rem));
+  }
+  .nav-top {
+    padding: 0.6rem 1.1rem;
+  }
+  .nav-bottom {
+    padding: 0.6rem 1.1rem 0.75rem;
+  }
+  .nav-brand {
+    font-size: 1.35rem;
+  }
+  .nav-brand i {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.8rem;
+  }
+  .nav-hint-btn {
+    min-height: 2.6rem;
+    padding: 0.6rem 1.1rem 0.25rem;
+    font-size: 1rem;
+  }
+  .nav-training {
+    padding: 0.4rem 0.8rem 0.1rem;
+    font-size: 0.875rem;
+  }
+  .nav-sheet {
+    padding: 1rem;
+    border-radius: 1.4rem;
+  }
+  .nav-mode-tab {
+    min-height: 3.8rem;
+    border-radius: 1.1rem;
+    font-size: 0.95rem;
+  }
+  .nav-mode-icon {
+    font-size: 1.6rem;
+  }
+  .nav-mode-rec {
+    padding: 0.25rem 0.5rem 0.05rem;
+    font-size: 0.75rem;
+  }
+  .nav-origin-auto,
+  .nav-sheet input,
+  .nav-place,
+  .nav-hint-box,
+  .nav-mode-alert,
+  .nav-summary {
+    font-size: 1.05rem;
+  }
+  .nav-sheet input {
+    min-height: 3.1rem;
+    border-radius: 0.9rem;
+  }
+  .nav-place {
+    min-height: 3.8rem;
+    border-radius: 1.2rem;
+  }
+  .nav-place-go,
+  .nav-hint-fill {
+    padding: 0.5rem 1rem 0.15rem;
+    font-size: 0.95rem;
+  }
+  .nav-action,
+  .nav-secondary,
+  .nav-link {
+    min-height: 3.1rem;
+    padding: 0.6rem 1.4rem 0.2rem;
+    font-size: 1.1rem;
+  }
+  .nav-panel h2 {
+    font-size: 1.25rem;
+  }
+  .nav-panel small,
+  .nav-origin-auto small,
+  .nav-note,
+  .nav-itinerary-role,
+  .nav-itinerary-direction,
+  .nav-itinerary-count,
+  .nav-map-caption,
+  .nav-result-count,
+  .nav-line-chip {
+    font-size: 0.9rem;
+  }
+  .nav-itinerary,
+  .nav-itinerary-walk,
+  .nav-station-details {
+    font-size: 0.95rem;
+  }
+  .nav-itinerary-point strong {
+    font-size: 1.1rem;
+  }
+  .nav-station-code {
+    font-size: 0.8rem;
   }
 }

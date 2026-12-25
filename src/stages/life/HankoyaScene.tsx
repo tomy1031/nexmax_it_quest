@@ -2,6 +2,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { drawInkan } from "@/factory/inkan";
+import { PartsArt } from "@/factory/art-parts";
 import { FLAT } from "@/factory/kit";
 import { ShopStreet } from "@/factory/shop-street";
 import { drawRuby } from "@/factory/text-canvas";
@@ -85,7 +86,7 @@ export function HankoyaScene() {
       new THREE.MeshStandardMaterial({
         color: "#d6eefa",
         transparent: true,
-        opacity: 0.16,
+        opacity: 0.09,
         roughness: 0.15,
         depthWrite: false,
       }),
@@ -119,6 +120,7 @@ export function HankoyaScene() {
         seed={2}
       />
       <mesh geometry={geo.room} material={FLAT} />
+      <PartsArt geo={geo.room} />
       <mesh geometry={geo.glass} material={glassMat} raycast={() => null} />
       <ContactShadow position={[0, COUNTER_Z]} size={[4.4, 1]} opacity={0.3} />
       <WalkSurface size={[ROOM_W + 2, ROOM_D + 5]} center={[0, 1.5]} />

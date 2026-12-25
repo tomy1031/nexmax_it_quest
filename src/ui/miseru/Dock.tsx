@@ -52,7 +52,7 @@ export function Dock({
       data-testid={testid}
       data-mode={mode}
     >
-      <div className="glass-rainbow pop text-ink flex h-full flex-col gap-2 overflow-y-auto overscroll-contain rounded-[24px] p-3 [&>*]:shrink-0">
+      <div className="glass-rainbow pop text-ink flex h-full flex-col gap-2.5 overflow-y-auto overscroll-contain rounded-[2rem] px-4 pt-3.5 pb-4 [&>*]:shrink-0">
         {children}
       </div>
     </div>

@@ -27,7 +27,7 @@ const MATSUI_Z = -0.45;
 
 const SHOT: Shot = {
   pos: [0.1, 1.45, 1.35],
-  look: [0, 0.38, MATSUI_Z],
+  look: [0, 0.28, MATSUI_Z],
   fov: 58,
   tall: { pos: [0.1, 1.5, 1.15], look: [0, 0.82, MATSUI_Z], fov: 58 },
 };

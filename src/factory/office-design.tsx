@@ -1,7 +1,9 @@
 import { Suspense, useEffect, useMemo } from "react";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
-import { box, merge, paint } from "./kit";
+import { artTexture, ArtQuads, type ArtItem } from "./art";
+import { FLAT, box, merge, paint, shade } from "./kit";
+import { addSurface, type SurfaceName } from "./surface-atlas";
 import { useSceneSeason, type SceneSeason } from "@/lib/season";
 import { useSettings } from "@/lib/store";
 import { FloorShadow } from "@/three/FloorShadow";
@@ -45,9 +47,10 @@ function parquet(c: Paper, room: Room, low: boolean, evening: boolean, sunny: bo
   const rand = seed();
   const [width, depth] = sizes[room];
   const colors = evening
-    ? ["#a77458", "#c38b65", "#b67e5f", "#aa7b61"]
-    : ["#d3a276", "#e1b687", "#d6ac85", "#dbb389", "#eac298"];
-  const unit = 0.186;
+    ? ["#b27d5d", "#c08964", "#b98360", "#bb8864"]
+    : ["#dcae80", "#e3b78a", "#dfb286", "#e2b68c", "#e8bf96"];
+  // 1枚 はば 12.5cm・長さ 62cm
+  const unit = 0.125;
   c.save();
   c.rotate(Math.PI / 4);
   c.scale(unit, unit);
@@ -60,10 +63,10 @@ function parquet(c: Paper, room: Room, low: boolean, evening: boolean, sunny: bo
         if (turn) c.rotate(Math.PI / 2);
         c.fillStyle = colors[Math.floor(rand() * colors.length)]!;
         c.fillRect(0, 0, 5.04, 1.04);
-        c.fillStyle = "#88573948";
+        c.fillStyle = "#88573934";
         c.fillRect(0, 0, 5, 0.045);
         c.fillRect(0, 0, 0.04, 1);
-        c.fillStyle = "#fff7c94a";
+        c.fillStyle = "#fff7c938";
         c.fillRect(0, 0.052, 5, 0.045);
         if (!low)
           for (let j = 0; j < 6; j++) {
@@ -204,6 +207,142 @@ function paving(c: Paper) {
   wash(c, 0, -11.75, 8.6, 4.2, "#493748ad");
 }
 
+/** エレベーターの 戸の 色（どの 場面も 同じ 銀色）。 */
+export const LIFT_DOOR = "#cbd1d4";
+/** 同じ 銀色に 見える、details() の 外の 色（details() は 色を 明るく して 焼くので、その分）。 */
+export const LIFT_FACE = "#dcdfe1";
+
+/** 光の 計算を しない 素材（頂点の 色＋面の 模様）。details() と、エレベーターの 戸が 使う。 */
+export const PLAIN = (() => {
+  const m = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+  m.onBeforeCompile = (shader, renderer) => {
+    addSurface(shader, renderer, "vertex");
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <color_fragment>",
+      "#include <color_fragment>\n  diffuseColor.rgb *= surfK;",
+    );
+  };
+  m.customProgramCacheKey = () => "office-plain";
+  return m;
+})();
+
+/** 日の あたる 葉（少し 黄色く 明るい）。 */
+const sunny = (color: string) => `#${new THREE.Color(color).lerp(SUN, 0.22).getHexString()}`;
+const SUN = new THREE.Color("#fff2a8");
+
+/** ふちが もこもこの 葉の かたまり（平たい 円の ふちを 波に する）。 */
+function clump(r: number, n: number, phase: number): THREE.BufferGeometry {
+  const g = new THREE.CircleGeometry(r, n);
+  const p = g.getAttribute("position");
+  for (let i = 1; i < p.count; i += 1) {
+    const a = ((i - 1) / n) * Math.PI * 2;
+    const k = 1 + 0.13 * Math.cos(a * 5 + phase) + 0.05 * Math.sin(a * 3 + phase);
+    p.setXY(i, p.getX(i) * k, p.getY(i) * k);
+  }
+  return g;
+}
+
+/** かべの 内がわ だけの 面（外から 見ると すける。カメラが かべの 外に 出る 場面で、視界を ふさがない）。 */
+export function innerWall(
+  w: number,
+  h: number,
+  color: string,
+  pos: Vec,
+  yaw = Math.PI,
+  surf: SurfaceName | null = null,
+): THREE.BufferGeometry {
+  return paint(new THREE.PlaneGeometry(w, h), color, surf)
+    .rotateY(yaw)
+    .translate(...pos);
+}
+
+/** 7階の 窓の 外の 町（左の かべの 窓の すぐ 外に はる 1まいの 絵。空は 場面が 出す）。 */
+export function CityView({
+  x,
+  w,
+  top,
+  bottom,
+  tone,
+}: {
+  x: number;
+  /** はる はば（z の 向き）。 */
+  w: number;
+  /** 窓の 上・下の 高さ（見える 所だけ はる）。 */
+  top: number;
+  bottom: number;
+  /** かける 色（夕方・雨の 日）。 */
+  tone?: string;
+}) {
+  const items = useMemo<ArtItem[]>(() => {
+    // 絵は 横 4：たて 1。地平線（上から 47%）を 目の 高さ 1.85m に
+    const h = w / 4;
+    const t = (1.85 + h * 0.47 - top) / h;
+    const b = (1.85 + h * 0.47 - bottom) / h;
+    return [
+      {
+        at: [x, (top + bottom) / 2, 0],
+        size: [w, top - bottom],
+        yaw: Math.PI / 2,
+        crop: [0, Math.max(0, t), 1, Math.min(1, b)],
+      },
+    ];
+  }, [x, w, top, bottom]);
+  return <ArtQuads name="city-7f" items={items} cutout tone={tone} />;
+}
+
+/** かべの 絵（office-art の 4まいから cell を 選ぶ）。at は 絵の 面の 中心、yaw は 向き。動かない 一覧を わたす。 */
+export type OfficePicture = { at: [number, number, number]; yaw: number; cell: number };
+export function OfficePictures({ list }: { list: readonly OfficePicture[] }) {
+  const items = useMemo<ArtItem[]>(() => list.map((p) => ({ ...p, size: [0.54, 0.72] })), [list]);
+  const frames = useMemo(
+    () =>
+      merge(
+        list.flatMap(({ at: [x, y, z], yaw }) =>
+          (
+            [
+              [0.7, 0.88, "#b98350", 0.02],
+              [0.64, 0.82, "#fffaf0", 0.012],
+            ] as const
+          ).map(([w, h, c, back]) =>
+            box(w, h, 0.022, c)
+              .rotateY(yaw)
+              .translate(x - Math.sin(yaw) * back, y, z - Math.cos(yaw) * back),
+          ),
+        ),
+      ),
+    [list],
+  );
+  useEffect(() => () => frames.dispose(), [frames]);
+  return (
+    <>
+      <mesh geometry={frames} material={FLAT} raycast={() => null} />
+      <ArtQuads name="office-art" items={items} grid={[4, 1]} />
+    </>
+  );
+}
+
+/** 30階の 窓の 奥の 遠い 町と 山（上の はしは 空へ とけこむ。「かるい」では 出さない）。 */
+export function HighriseView() {
+  const low = useSettings((s) => s.quality) === "low";
+  const mat = useMemo(
+    () =>
+      new THREE.MeshBasicMaterial({
+        map: artTexture("horizon-highrise"),
+        transparent: true,
+        fog: false,
+        depthWrite: false,
+      }),
+    [],
+  );
+  useEffect(() => () => mat.dispose(), [mat]);
+  if (low) return null;
+  return (
+    <mesh position={[0, -2, -74]} material={mat} raycast={() => null}>
+      <planeGeometry args={[180, 38]} />
+    </mesh>
+  );
+}
+
 /** 窓のすぐ外の木の色（季節ごと。昼は5色・夕方は4色）。 */
 const WINDOW_TREES: Record<SceneSeason, { day: string[]; evening: string[] }> = {
   spring: {
@@ -235,9 +374,10 @@ const WINDOW_TREES: Record<SceneSeason, { day: string[]; evening: string[] }> = 
 // 真鍮の見切り・格子・間接照明はまとめて1ドロー。表示専用で当たり判定はない。
 function details(room: Room, low: boolean, evening: boolean, season: SceneSeason) {
   const parts: THREE.BufferGeometry[] = [];
-  const add = (pos: Vec, size: Vec, color: string) => parts.push(box(...size, color, { pos }));
-  const oak = "#b97448",
-    bronze = "#735146",
+  const add = (pos: Vec, size: Vec, color: string, surf?: SurfaceName | null, round?: number) =>
+    parts.push(box(...size, color, { pos, surf, round }));
+  const oak = "#c98d5c",
+    bronze = "#8a6248",
     dark = "#244451",
     gold = "#eab778",
     led = "#fff0ba";
@@ -249,7 +389,10 @@ function details(room: Room, low: boolean, evening: boolean, season: SceneSeason
       add(
         [x - w / 2 + ((i + 0.5) * w) / n, y, z + 0.019 * front],
         [(w / n) * 0.75, h, 0.028],
-        i % 3 ? oak : "#cc8c60",
+        i % 3 ? oak : "#d69e6e",
+        undefined,
+        // 広場の 花だんの 格子は 遠くから 見るので、かどを 丸めない（三角形を へらす）
+        room === "tower" ? 0 : undefined,
       );
     }
   }
@@ -279,29 +422,22 @@ function details(room: Room, low: boolean, evening: boolean, season: SceneSeason
     add([x, 2.192, z + 0.034 * front], [w, 0.016, 0.018], led);
     // 静止した扉のみ。操作する左の昇降機には敷居と枠以外は足さない。
     if (room === "office" || x === 4.4) {
-      add([x, 1.1, z], [0.019, 2.2, 0.027], dark);
-      for (const s of [-1, 1])
-        for (let j = 0; j < 7; j++) {
-          add(
-            [x + (s * (j + 0.5) * w) / 14, 1.1, z],
-            [w / 14, 2.2, 0.018],
-            ["#95999c", "#a3a5a7", "#b5b7b7", "#bdbebc", "#adb2b8", "#9fa7aa", "#959b9f"][j]!,
-          );
-        }
+      add([x, 1.1, z], [w, 2.2, 0.018], LIFT_DOOR, "metal");
+      add([x, 1.1, z + 0.004 * front], [0.012, 2.2, 0.014], "#8a949c");
+      // 下の けとばし板
+      add([x, 0.11, z + 0.005 * front], [w - 0.04, 0.2, 0.012], shade(LIFT_DOOR, 0.9), "metal");
     }
   }
   if (room === "lobby") {
     flutes(-3.2, -0.151, 0.4, 2.78, 0.56);
     add([-3.2, 0.047, -0.411], [2.73, 0.094, 0.45], bronze);
-    for (const x of [1.35, 3.08]) add([x, 1.1, -4.99], [0.53, 2.22, 0.137], "#c6b8ab");
     add([-3.2, 0.68, -0.126], [2.87, 0.047, 0.102], gold);
     add([-3.2, 0.102, -0.136], [2.78, 0.044, 0.069], led);
     add([-3.2, 0.417, -0.096], [1.99, 0.393, 0.043], gold);
     add([-3.2, 0.417, -0.068], [1.96, 0.372, 0.018], "#fffaf2");
     add([-3.2, 0.648, -0.124], [2.77, 0.018, 0.038], led);
-    add([0.1, 1.67, -5.18], [1.01, 3.34, 0.04], dark);
-    flutes(0.1, -5.12, 1.67, 0.97, 3.34);
-    add([0.1, 0.1, -5.085], [0.98, 0.04, 0.016], led);
+    flutes(0.1, -4.885, 1.67, 0.97, 3.34);
+    add([0.1, 0.1, -4.84], [0.98, 0.04, 0.016], led);
     for (const x of [2.2, 4.4]) lift(x, -4.812, 1, x === 2.2 ? 1.15 : 1.04);
     for (const s of [-1, 1]) {
       add([5.874 * s, 0.12, 0], [0.04, 0.24, 9.8], bronze);
@@ -323,66 +459,42 @@ function details(room: Room, low: boolean, evening: boolean, season: SceneSeason
         add([x, 0.675, 0.793 * s], [3.13, 0.033, 0.021], oak);
         add([x + 1.59 * s, 0.679, 0], [0.022, 0.042, 1.56], oak);
         // 視線を遮らない、低い吸音フェルト。
-        add([x, 0.896, 0.045 * s], [3.1, 0.31, 0.012], evening ? "#52757a" : "#5a9797");
+        add([x, 0.896, 0.045 * s], [3.1, 0.31, 0.012], evening ? "#5f8a88" : "#7cbcb2");
       }
       add([x, 1.063, 0], [3.12, 0.023, 0.116], gold);
       for (let i = -4; i <= 4; i++)
-        add([x + i * 0.353, 3.221, 0], [0.148, 0.049, 9.76], i % 3 ? "#cd9870" : "#d6ae83");
+        add([x + i * 0.353, 3.221, 0], [0.148, 0.049, 9.76], i % 3 ? "#cf9f74" : "#d9b288");
     }
     for (const z of [-3.4, -1, 1.4, 3.8]) add([-6.879, 1.8, z], [0.022, 1.75, 0.052], gold);
   }
-  // 窓辺の近景だけを軒・季節の木・深緑の層にして奥のビルや雲を残す。
+  // 窓の すぐ 外の 木の こずえ（季節の 色）。丸い 葉の かたまりを 3つの 明るさで 重ねる。奥の 町は CityView の 絵
   if (room === "office" || room === "meeting" || room === "hall") {
-    const [x, span, y, center] =
-      room === "office"
-        ? [-7.023, 10, 0.91, -2.14]
-        : room === "hall"
-          ? [-5.03, 12, 0.91, -2.7]
-          : [-4.1, 7, 0.85, -1.24];
-    for (let i = 0; i < 4; i++) {
-      const z = center,
-        height = y + 0.22 + i * 0.186,
-        width = 0.97 - i * 0.145;
-      add([x, height, z], [0.014, 0.178, width], evening ? "#d5a489" : "#f8f4ec");
-      add([x + 0.008, height + 0.078, z], [0.018, 0.048, width + 0.18], gold);
-      add([x + 0.011, height + 0.118, z], [0.019, 0.06, width + 0.241], "#376e76");
-      for (const s of [-1, 1]) {
-        const roof = box(0.014, 0.04, width * 0.57, "#376e76", {
-          pos: [x + 0.012, height + 0.18, z + s * width * 0.241],
-          rot: [s * 0.257, 0, 0],
-        });
-        parts.push(roof);
-        add(
-          [x + 0.014, height, z + s * width * 0.26],
-          [0.014, 0.057, 0.072],
-          evening ? "#ffd590" : "#56798a",
-        );
-      }
-    }
+    const [x, span, y] =
+      room === "office" ? [-7.023, 10, 0.86] : room === "hall" ? [-5.03, 12, 0.84] : [-4.1, 7, 0.8];
     const leaves = WINDOW_TREES[season][evening ? "evening" : "day"];
-    const n = low ? 24 : 52;
-    for (let i = 0; i < n; i++) {
-      const base = paint(
-        new THREE.IcosahedronGeometry(0.99),
-        leaves[Math.floor(i / 4) % leaves.length]!,
-      );
+    const n = low ? 14 : 26;
+    const puff = (r: number, color: string, py: number, z: number, dx: number) =>
       parts.push(
-        base
-          .scale(0.006, 0.1 + rand() * 0.14, (span / n) * 0.98)
-          .translate(x + 0.025, y + 0.05 + rand() * 0.07, span * ((i + 0.5) / n - 0.5)),
+        paint(clump(r, low ? 10 : 20, py * 40 + z * 9), color, "leaf")
+          .rotateY(Math.PI / 2)
+          .translate(x + dx, py, z),
       );
+    for (let i = 0; i < n; i++) {
+      const color = leaves[Math.floor(i / 3) % leaves.length]!;
+      const r = 0.13 + rand() * 0.07;
+      const z = span * ((i + 0.5) / n - 0.5) + (rand() - 0.5) * 0.12;
+      const py = y + 0.02 + rand() * 0.1;
+      puff(r, shade(color, 0.86), py, z, 0.004);
+      puff(r * 0.74, color, py + r * 0.2, z + r * 0.12, 0.008);
+      if (!low) puff(r * 0.42, sunny(color), py + r * 0.42, z + r * 0.22, 0.012);
     }
   }
   if (room === "hall") {
     for (const s of [-1, 1]) {
-      add([3.2 + 0.607 * s, 1.68, 6.39], [0.041, 3.36, 0.224], oak);
-      add([3.2 + 0.584 * s, 1.68, 6.38], [0.013, 3.36, 0.116], gold);
-      add([3.2 + 0.571 * s, 1.68, 6.37], [0.012, 3.36, 0.027], led);
       add([s * 4.87, 0.129, 0.14], [0.052, 0.258, 12.28], bronze);
       add([s * 4.845, 0.22, 0.14], [0.024, 0.022, 12.26], gold);
       add([s * 3.26, 3.16, -5.93], [2.02, 0.042, 0.025], led);
     }
-    // 入室時はカメラが壁の外にある。画面を横断する上枠は付けない。
   }
   if (room === "meeting") {
     for (const z of [-3.1, -1.985, -0.85, 0.3, 1.44, 2.57])
@@ -405,14 +517,15 @@ function details(room: Room, low: boolean, evening: boolean, season: SceneSeason
     }
     add([0, 0.382, -3.15], [8.97, 0.052, 0.08], bronze);
     add([0, 0.419, -3.131], [8.97, 0.024, 0.042], gold);
-    for (let i = -2; i <= 2; i++) add([1.5 * i, 1.5, -3.425], [0.036, 2.72, 0.039], dark);
+    // 窓の わく（上の ブラインドの 下まで）
+    for (let i = -2; i <= 2; i++) add([1.5 * i, 1.45, -3.425], [0.036, 2.02, 0.039], "#8b9ea6");
     // 窓から下を見たとき、中央の大通り・川・遠くの山が隠れないよう外側だけに置く。
     for (const x of [-36, -28, -20, 20, 28, 36]) {
       const h = 22 + rand() * 6;
-      add([x, -40 + h / 2, -38], [4.95, h, 4.2], x < 0 ? "#b6cddb" : "#b8c5d9");
-      add([x, -39.47 + h, -38], [2.03, 1.16, 2.9], "#c1cdda");
+      add([x, -40 + h / 2, -38], [4.95, h, 4.2], x < 0 ? "#efe4d4" : "#e4e8e6");
+      add([x, -39.47 + h, -38], [2.03, 1.16, 2.9], "#d8d2c8");
       for (let j = 0; j < (low ? 3 : 11); j++)
-        add([x, -40.5 + h - j * 1.17, -35.883], [4.16, 0.49, 0.048], "#dceaf2");
+        add([x, -40.5 + h - j * 1.17, -35.883], [4.16, 0.49, 0.048], "#a9cbda");
     }
   }
   if (room === "tower") {
@@ -422,32 +535,22 @@ function details(room: Room, low: boolean, evening: boolean, season: SceneSeason
           const ring = paint(new THREE.CylinderGeometry(1.262, 1.262, 0.24, 16, 1, true), oak);
           parts.push(ring.translate(x * s, 0.248, z));
         }
-      for (let i = 0; i < 5; i++) {
-        const x = s * (2.04 + i * 2.08);
-        add([x, 2.31, -9.882], [0.17, 4.62, 0.15], dark);
-        add([x, 2.31, -9.791], [0.045, 4.61, 0.035], gold);
-      }
       add([s * 1.272, 1.39, -9.84], [0.133, 2.77, 0.24], dark);
       add([s * 1.336, 1.39, -9.71], [0.03, 2.77, 0.022], led);
       add([s * 6.2, 0.31, -8.46], [5.07, 0.564, 0.12], bronze);
       add([s * 6.2, 0.585, -8.46], [5.09, 0.04, 0.143], gold);
       flutes(s * 6.2, -8.38, 0.31, 5, 0.48);
-      for (let i = 0; i < (low ? 12 : 33); i++) {
-        const x = 6.2 * s - 2.25 + rand() * 4.5;
+      for (let i = 0; i < (low ? 12 : 15); i++) {
+        const x = 6.2 * s - 2.25 + ((i + rand()) / (low ? 12 : 15)) * 4.5;
         const plant = paint(
-          new THREE.IcosahedronGeometry(1),
-          ["#689256", "#487c67", "#96ac62", "#4e8a5b"][i % 4]!,
+          new THREE.IcosahedronGeometry(1, low ? 0 : 1),
+          ["#6fae58", "#549a62", "#94c46a", "#5fa35c"][i % 4]!,
         );
         parts.push(
           plant
-            .scale(0.306, 0.18 + rand() * 0.17, 0.292)
+            .scale(0.33, 0.24 + rand() * 0.12, 0.3)
             .translate(x, 0.671 + rand() * 0.12, -8.875 + rand() * 0.197),
         );
-      }
-      for (let i = 0; i < 4; i++) {
-        const x = s * (4.59 + 2 * i);
-        add([x, 53, -9.68], [0.24, 96, 0.32], dark);
-        add([x, 53, -9.49], [0.074, 96, 0.082], gold);
       }
     }
     add([0, 2.784, -9.84], [2.68, 0.13, 0.24], dark);
@@ -546,9 +649,7 @@ export function OfficeDesign({
     <>
       <Surface low={low} room={room} evening={evening} sunny={sunny} />
       {rugs[room] && <Surface low={low} room={room} evening={evening} rug />}
-      <mesh geometry={g} raycast={() => null}>
-        <meshBasicMaterial vertexColors toneMapped={false} />
-      </mesh>
+      <mesh geometry={g} material={PLAIN} raycast={() => null} />
       {room === "lobby" && (
         <Suspense fallback={null}>
           <Logo />

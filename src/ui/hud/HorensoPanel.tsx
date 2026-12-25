@@ -15,14 +15,15 @@ import {
 import { t, type UiKey } from "@/lib/t";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
+import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 import { HintLadder } from "@/ui/hud/HintLadder";
+import { EmojiText } from "@/ui/EmojiPic";
 
 /** 見出しの 帯（こい 青。字は 白）。 */
 const BAND = "#2f5f8f";
-const RED = "#b03a2e";
-const GREEN = "#1f7a4d";
+const GREEN = "#1a7a50";
 
 type Mode = "wakeru" | "namae" | "matome" | "kotoba";
 const MODES: readonly Mode[] = ["wakeru", "namae", "matome", "kotoba"];
@@ -43,24 +44,22 @@ export function HorensoPanel({ mode, onDone }: { mode: string; onDone: () => voi
   const [fuda, setFuda] = useState(false);
   return (
     <div
-      className="pop text-ink flex max-h-[min(96vh,var(--panel-h))] w-full max-w-5xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#cddcf0] bg-[#fffdf7] shadow-2xl"
+      className="pop text-ink clip-board flex max-h-[min(96vh,var(--panel-h))] w-full max-w-5xl flex-col overflow-hidden"
       data-testid="horenso"
       data-mode={m}
     >
-      <header className="flex items-center gap-3 px-4 py-2 text-white" style={{ background: BAND }}>
-        <span aria-hidden className="text-2xl">
-          {ICON[m]}
-        </span>
-        <span className="text-xl font-extrabold">
-          <RubyText text={t(fuda ? "horenso.fuda.title" : (`horenso.title.${m}` as UiKey))} />
-        </span>
-      </header>
+      <PanelHead
+        icon={ICON[m]}
+        title={t(fuda ? "horenso.fuda.title" : (`horenso.title.${m}` as UiKey))}
+        paper
+        band={BAND}
+      />
       {!fuda && (
-        <p className="border-b border-[#d6e2f0] bg-[#eef4fb] px-4 py-1 text-lg font-extrabold">
+        <p className="lead-band mx-4 rounded-2xl px-5 pt-3.5 pb-1.5 text-lg leading-snug font-extrabold">
           <RubyText text={t(`horenso.help.${m}` as UiKey)} />
         </p>
       )}
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pt-4 pb-5">
         {m === "wakeru" && <Wakeru onDone={onDone} />}
         {m === "namae" && <Namae onDone={onDone} />}
         {m === "matome" && <Matome onDone={onDone} />}
@@ -82,7 +81,7 @@ function NextButton({
   return (
     <button
       type="button"
-      className="btn btn-primary pop min-h-12 self-end px-6 text-lg"
+      className="btn btn-primary pop min-h-14 self-end px-8 text-xl"
       onClick={onClick}
       data-testid={testid}
     >
@@ -94,22 +93,34 @@ function NextButton({
 function Verdict({ ok, lines }: { ok: boolean; lines: string[] }) {
   return (
     <div
-      className="pop rounded-xl border-2 bg-white px-4 py-2"
-      style={{ borderColor: ok ? GREEN : RED }}
+      className={`pop ${ok ? "say-ok" : "say-ng"}`}
       role="status"
       data-testid="horenso-fb"
       data-ok={ok ? "1" : "0"}
     >
-      <p className="text-xl font-extrabold" style={{ color: ok ? GREEN : RED }}>
+      <p className="text-xl font-extrabold">
         {ok ? "✓ " : "✕ "}
         <RubyText text={t(ok ? "horenso.ok" : "horenso.ng")} />
       </p>
       {lines.map((l) => (
-        <p key={l} className="text-lg leading-[2.1] font-bold" style={{ color: ok ? GREEN : RED }}>
+        <p key={l} className="text-lg leading-relaxed font-bold">
           <RubyText text={l} />
         </p>
       ))}
     </div>
+  );
+}
+
+/** 箱の 色の まるに のせた 絵。 */
+function BoxIcon({ icon, color }: { icon: string; color: string }) {
+  return (
+    <span
+      aria-hidden
+      className="grid h-16 w-16 place-items-center rounded-full text-4xl leading-none"
+      style={{ background: `${color}2e` }}
+    >
+      <EmojiText text={icon} />
+    </span>
   );
 }
 
@@ -135,22 +146,17 @@ function BoxButtons({
           type="button"
           disabled={locked}
           onClick={() => onPick(b.id)}
-          className="flex min-h-28 flex-col items-center justify-center gap-1 rounded-2xl border-[3px] bg-white px-2 py-2 text-center transition enabled:hover:-translate-y-0.5 disabled:opacity-90"
-          style={{
-            borderColor: b.color,
-            background: picked === b.id ? `${b.color}22` : "#ffffff",
-          }}
+          aria-pressed={picked === b.id}
+          className="pick-card min-h-32 flex-col items-center justify-center gap-1 px-3 text-center"
           data-testid={`${testid}-${b.id}`}
         >
-          <span aria-hidden className="text-4xl">
-            {b.icon}
-          </span>
+          <BoxIcon icon={b.icon} color={b.color} />
           {named && (
             <span className="text-2xl font-black" style={{ color: b.color }}>
               <RubyText text={b.name} />
             </span>
           )}
-          <span className="text-lg leading-[2] font-extrabold">
+          <span className="text-lg leading-snug font-extrabold">
             <RubyText text={b.label} />
           </span>
         </button>
@@ -196,11 +202,10 @@ function Wakeru({ onDone }: { onDone: () => void }) {
           {HORENSO.boxes.map((b) => (
             <div
               key={b.id}
-              className="rounded-2xl border-[3px] bg-white p-2"
-              style={{ borderColor: b.color }}
+              className="cream-box flex flex-col items-center gap-1 rounded-[1.6rem] p-3"
             >
-              <p className="text-center text-lg leading-[2] font-extrabold">
-                <span aria-hidden>{b.icon} </span>
+              <BoxIcon icon={b.icon} color={b.color} />
+              <p className="text-center text-lg leading-snug font-extrabold">
                 <RubyText text={b.label} />
               </p>
               {cards
@@ -208,7 +213,7 @@ function Wakeru({ onDone }: { onDone: () => void }) {
                 .map((c) => (
                   <p
                     key={c.card.id}
-                    className="mt-1 rounded-lg bg-[#f5f7fa] px-2 py-1 text-base leading-[2] font-bold"
+                    className="paper-card mt-1 w-full px-3 pt-2 pb-0.5 text-base leading-snug font-bold"
                   >
                     <RubyText text={t("horenso.week", { n: c.card.week })} />{" "}
                     <RubyText text={c.card.where} />
@@ -246,7 +251,7 @@ function Wakeru({ onDone }: { onDone: () => void }) {
   return (
     <>
       <div className="flex items-center justify-between gap-2">
-        <span className="rounded-full bg-[#eef4fb] px-3 py-0.5 text-lg font-extrabold">
+        <span className="tag tag-teal text-base">
           <RubyText text={t("horenso.week", { n: c.card.week })} /> <RubyText text={c.card.where} />
         </span>
         <span className="text-lg font-extrabold" data-testid="horenso-count">
@@ -254,13 +259,12 @@ function Wakeru({ onDone }: { onDone: () => void }) {
         </span>
       </div>
       <div
-        className="rounded-2xl border-[3px] border-dashed bg-white px-4 py-3"
-        style={{ borderColor: c.mine ? "#2f6aa3" : "#9aa5b1" }}
+        className="paper-lined paper-card px-6 pt-4 pb-3"
         data-testid="horenso-card"
         data-card={c.card.id}
         data-mine={c.mine ? "1" : "0"}
       >
-        <p className="text-base font-extrabold" style={{ color: c.mine ? "#2f6aa3" : "#6b7684" }}>
+        <p className={`tag ${c.mine ? "tag-green" : "tag-amber"}`}>
           <RubyText text={t(c.mine ? "horenso.mine" : "horenso.sample")} />
         </p>
         <p className="text-2xl leading-[2.2] font-black" data-testid="horenso-card-text">
@@ -303,18 +307,12 @@ function Namae({ onDone }: { onDone: () => void }) {
               key={b.id}
               type="button"
               onClick={() => flip(b.id)}
-              className="flex min-h-56 flex-col items-center justify-center gap-1 rounded-2xl border-[3px] px-2 py-3 text-center"
-              style={{
-                borderColor: b.color,
-                background: shown ? "#ffffff" : `${b.color}14`,
-              }}
+              className="pick-card min-h-60 flex-col items-center justify-center gap-1.5 px-3 text-center"
               data-testid={`horenso-flip-${b.id}`}
               data-open={shown ? "1" : "0"}
             >
-              <span aria-hidden className="text-4xl">
-                {b.icon}
-              </span>
-              <span className="text-lg leading-[2] font-extrabold">
+              <BoxIcon icon={b.icon} color={b.color} />
+              <span className="text-lg leading-snug font-extrabold">
                 <RubyText text={b.label} />
               </span>
               {shown ? (
@@ -322,7 +320,7 @@ function Namae({ onDone }: { onDone: () => void }) {
                   <span className="text-5xl leading-[1.9] font-black" style={{ color: b.color }}>
                     <RubyText text={b.name} />
                   </span>
-                  <span className="text-base font-bold text-[#5b6470]">{b.en}</span>
+                  <span className="text-base font-bold text-[#6b5a4a]">{b.en}</span>
                   <span className="text-lg leading-[2] font-bold">
                     <GlossText text={b.desc} />
                   </span>
@@ -345,7 +343,7 @@ function Namae({ onDone }: { onDone: () => void }) {
       />
       {all && (
         <div
-          className="pop flex flex-col items-center gap-1 rounded-2xl bg-[#1d3557] px-4 py-3 text-white"
+          className="pop flex flex-col items-center gap-1 rounded-[1.6rem] bg-[#1f7a72] px-4 py-3 text-white"
           data-testid="horenso-all"
         >
           <p className="text-5xl leading-[1.9] font-black">
@@ -369,12 +367,9 @@ function Matome({ onDone }: { onDone: () => void }) {
     <>
       <ol className="flex flex-col gap-3" data-testid="horenso-matome">
         {HORENSO.matome.map((x) => (
-          <li
-            key={x.text}
-            className="flex items-center gap-3 rounded-2xl border-2 border-[#cddcf0] bg-white px-4 py-2"
-          >
+          <li key={x.text} className="paper-card flex items-center gap-3 px-4 py-2">
             <span aria-hidden className="text-4xl">
-              {x.icon}
+              <EmojiText text={x.icon} />
             </span>
             <span className="min-w-0 flex-1 text-2xl leading-[2.2] font-black">
               <GlossText text={x.text} />
@@ -457,12 +452,12 @@ function Kotoba({ onDone, onFuda }: { onDone: () => void; onFuda: () => void }) 
         </span>
       </div>
       <div
-        className="flex items-center gap-3 rounded-2xl border-[3px] border-[#cddcf0] bg-white px-4 py-3"
+        className="paper-card flex items-center gap-3 px-4 py-3"
         data-testid="horenso-scene"
         data-scene={s.id}
       >
         <span aria-hidden className="text-5xl">
-          {s.icon}
+          <EmojiText text={s.icon} />
         </span>
         <p className="min-w-0 flex-1 text-2xl leading-[2.2] font-black">
           <GlossText text={s.text} />
@@ -479,18 +474,18 @@ function Kotoba({ onDone, onFuda }: { onDone: () => void; onFuda: () => void }) 
       {right && (
         <>
           <Verdict ok lines={[s.reason]} />
-          <div className="flex flex-col gap-2 rounded-2xl bg-[#eef4fb] px-4 py-2">
+          <div className="cream-box flex flex-col gap-2 rounded-[1.6rem] px-5 pt-4 pb-4">
             <p className="text-lg font-extrabold">
               <RubyText text={t(writeOptional ? "horenso.writeLater" : "horenso.write")} />
             </p>
-            <p className="text-lg leading-[2.1] font-bold text-[#5b6470]">
+            <p className="text-lg leading-[2.1] font-bold text-[#6b5a4a]">
               <RubyText text={t("horenso.mihon", { text: HORENSO.mihon })} />
             </p>
             <p className="text-xl leading-[2.1] font-black" data-hint-target="horenso-frame">
               <RubyText text={t("horenso.frame", { frame: s.frame })} />
             </p>
             <textarea
-              className="min-h-20 rounded-xl border-2 border-[#9fb8d6] bg-white px-3 py-2 text-xl font-bold"
+              className="input min-h-20 text-xl"
               value={text}
               disabled={passed}
               onChange={(e) => {
@@ -503,7 +498,7 @@ function Kotoba({ onDone, onFuda }: { onDone: () => void; onFuda: () => void }) 
             {!passed && (
               <button
                 type="button"
-                className="btn btn-primary min-h-12 self-end px-6 text-lg"
+                className="btn btn-primary min-h-14 self-end px-8 text-xl"
                 onClick={check}
                 disabled={!text.trim()}
                 data-testid="horenso-check"
@@ -516,16 +511,12 @@ function Kotoba({ onDone, onFuda }: { onDone: () => void; onFuda: () => void }) 
             <Verdict ok={false} lines={misses.map((x) => missText(x, s.box))} />
           )}
           {stuck && (
-            <p className="text-lg font-extrabold text-[#b45a0c]" data-testid="horenso-stuck">
+            <p className="say-ng text-lg" data-testid="horenso-stuck">
               <RubyText text={t("horenso.stuck")} />
             </p>
           )}
           {passed && (
-            <p
-              className="pop text-xl font-extrabold"
-              style={{ color: GREEN }}
-              data-testid="horenso-pass"
-            >
+            <p className="pop say-ok text-xl" data-testid="horenso-pass">
               ✓ <RubyText text={t("horenso.pass")} />
             </p>
           )}
@@ -574,14 +565,13 @@ function Fuda({ written, onDone }: { written: Record<string, string>; onDone: ()
                 playSfx("ok");
                 setOpen((o) => [...o, c.id]);
               }}
-              className="flex flex-col gap-1 rounded-2xl border-[3px] bg-white px-3 py-2 text-left"
-              style={{ borderColor: shown ? b.color : "#cddcf0" }}
+              className="pick-card flex-col gap-1 text-left"
               data-testid={`horenso-fuda-${c.id}`}
               data-open={shown ? "1" : "0"}
               data-mine={c.mine ? "1" : "0"}
             >
               <span className="flex min-h-11 items-center justify-between gap-2">
-                <span className="text-base font-extrabold text-[#5b6470]">
+                <span className="text-base font-extrabold text-[#6b5a4a]">
                   <RubyText
                     text={
                       c.week === null
@@ -597,10 +587,10 @@ function Fuda({ written, onDone }: { written: Record<string, string>; onDone: ()
                     className="pop rounded-full px-4 text-xl leading-[1.9] font-black text-white"
                     style={{ background: b.color }}
                   >
-                    {b.icon} <RubyText text={b.name} />
+                    <EmojiText text={b.icon} /> <RubyText text={b.name} />
                   </span>
                 ) : (
-                  <span className="rounded-full border-2 border-dashed border-[#9fb8d6] px-3 text-base font-extrabold text-[#2f5f8f]">
+                  <span className="tag tag-coral text-base">
                     <RubyText text={t("horenso.tapBox")} />
                   </span>
                 )}

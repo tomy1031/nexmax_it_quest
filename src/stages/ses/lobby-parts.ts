@@ -98,7 +98,7 @@ export const LOBBY_BLOCKS: Rect[] = [
   { minX: 7.8, maxX: 8.6, minZ: -5.9, maxZ: -5.1 },
 ];
 
-const WALL = "#f7f1e6";
+const WALL = "#fffaf0";
 const FLOOR = "#ece4d6";
 
 /** 床・かべ・天井・入口の わく・ゲートの 両がわの 低い ガラスの かべの 台・エレベーターの 戸と わく・床の 案内の 線。 */
@@ -121,11 +121,13 @@ export function lobbyGeometry(): THREE.BufferGeometry {
     // 床（石の 市松）
     ...long(W, 0.1, FLOOR, cx, -0.05),
     // 天井
-    ...long(W, 0.1, "#fcfaf5", cx, H + 0.05),
+    ...spans.map(([a, b]) =>
+      box(W, 0.1, b - a, "#fffdf7", { pos: [cx, H + 0.05, (a + b) / 2], surf: "ceiling" }),
+    ),
     // 左右と 奥の かべ
     ...long(0.2, H, WALL, minX - 0.1, H / 2),
     ...long(0.2, H, WALL, maxX + 0.1, H / 2),
-    box(W, H, 0.2, "#eef3ef", { pos: [cx, H / 2, minZ - 0.1] }),
+    box(W, H, 0.2, WALL, { pos: [cx, H / 2, minZ - 0.1] }),
     // 入口の かべ（戸の 上と 両がわの 柱。ガラスは 場面で 足す）
     box(W, H - 2.7, 0.25, WALL, { pos: [cx, 2.7 + (H - 2.7) / 2, maxZ + 0.1] }),
     box(0.3, 2.7, 0.3, "#d8dde2", { pos: [-DOOR_HALF - 0.15, 1.35, maxZ + 0.1] }),
@@ -144,22 +146,57 @@ export function lobbyGeometry(): THREE.BufferGeometry {
     ]),
     ...[-7.6, -3.6, 0.4, 4.4, 8.2].flatMap((x) => long(0.5, 0.07, "#e4bf92", x, H - 0.035)),
     // エレベーターの かべの 石と 木
-    ...[-6.8, -4.6, -2.4, 6.6].map((x) =>
-      box(1.5, H - 0.5, 0.05, "#dfb98c", { pos: [x, (H - 0.5) / 2, minZ + 0.03] }),
-    ),
+    ...(
+      [
+        [-6.9, 1.5],
+        [-4.8, 1.5],
+        [-2.1, 2.6],
+        [6.6, 1.5],
+      ] as const
+    ).map(([x, w]) => box(w, H - 0.5, 0.05, "#dfb98c", { pos: [x, (H - 0.5) / 2, minZ + 0.03] })),
   );
   // 受付の うしろの 板の 両がわの 木の こうし
   for (let i = 0; i < 9; i += 1)
     for (const s of [-1, 1])
       parts.push(
-        box(0.05, 2.8, 0.05, "#c9955f", {
+        box(0.05, 2.8, 0.05, "#d9a876", {
           pos: [COUNTER[0] + s * (2.0 + i * 0.075), 1.42, RECEPTION_WALL_Z + 0.13],
+          surf: null,
         }),
       );
 
-  // 受付の うしろの かべ（ミントの 板）
-  parts.push(box(5.2, 2.9, 0.2, "#e4f5ef", { pos: [COUNTER[0], 1.45, RECEPTION_WALL_Z] }));
-  parts.push(box(5.3, 0.12, 0.26, MINT, { pos: [COUNTER[0], 2.95, RECEPTION_WALL_Z] }));
+  // 受付の うしろの かべ（ミントの 布の 板を 6まい。間に 細い みぞ・上に やわらかい 明かり）
+  parts.push(box(5.2, 2.9, 0.16, "#9fd4c6", { pos: [COUNTER[0], 1.45, RECEPTION_WALL_Z] }));
+  for (let i = 0; i < 6; i += 1)
+    parts.push(
+      box(0.635, 2.86, 0.03, "#cdeae1", {
+        pos: [COUNTER[0] + (i - 2.5) * 0.65, 1.45, RECEPTION_WALL_Z + 0.085],
+        surf: "fabric",
+      }),
+    );
+  parts.push(box(5.3, 0.12, 0.26, "#d9a876", { pos: [COUNTER[0], 2.95, RECEPTION_WALL_Z] }));
+  parts.push(box(3.9, 0.02, 0.05, "#fff6dc", { pos: [COUNTER[0], 2.88, RECEPTION_WALL_Z + 0.13] }));
+  // 看板の 板（木の ふち）
+  for (const [w, h, y] of [
+    [1.38, 0.58, 2.35],
+    [1.98, 0.58, 1.6],
+  ] as const)
+    parts.push(box(w, h, 0.05, "#c99a6c", { pos: [COUNTER[0], y, RECEPTION_WALL_Z + 0.125] }));
+  // カウンターの 前と 右はしの 木の 板（たての こうし）・足もとの 明かり
+  const front = COUNTER[2] + 0.415;
+  parts.push(
+    box(3.24, 0.6, 0.02, "#b98a5e", { pos: [COUNTER[0], 0.37, front] }),
+    box(3.24, 0.03, 0.03, "#fff0c8", { pos: [COUNTER[0], 0.05, front + 0.01] }),
+    ...[-1, 1].map((s) =>
+      box(0.03, 0.72, 0.82, "#dcb080", { pos: [COUNTER[0] + s * 1.62, 0.37, COUNTER[2]] }),
+    ),
+    ...Array.from({ length: 36 }, (_, i) =>
+      box(0.062, 0.58, 0.025, i % 3 ? "#dcb080" : "#e8c59b", {
+        pos: [COUNTER[0] - 1.575 + i * 0.09, 0.37, front + 0.02],
+        surf: null,
+      }),
+    ),
+  );
 
   // ゲートの 両がわの 低い かべの 台（上に ガラスを のせる）
   const gl = GATE_AT[0] - (GATE_LANES / 2) * GATE_PITCH - 0.12;
@@ -176,7 +213,8 @@ export function lobbyGeometry(): THREE.BufferGeometry {
     );
     for (const s of [-1, 1])
       parts.push(
-        box(LIFT_DOOR_W / 2 - 0.01, LIFT_DOOR_H, 0.06, "#e3e7ec", {
+        box(LIFT_DOOR_W / 2 - 0.01, LIFT_DOOR_H, 0.06, "#dfe4e7", {
+          surf: "metal",
           pos: [x + s * (LIFT_DOOR_W / 4), LIFT_DOOR_H / 2, LIFT_BACK_Z + 0.13],
         }),
       );

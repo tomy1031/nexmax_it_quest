@@ -19,6 +19,7 @@ import { RELEASE_ROWS, rowRate, useWeeks } from "@/stages/stage2/release-parts";
 import { PlanFrame } from "@/ui/hud/IdoPlanPanel";
 import { WriteOne } from "@/ui/hud/WriteOne";
 import { GlossChips } from "@/ui/GlossChips";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -37,13 +38,18 @@ function Funnel({ week, before }: { week: ReleaseWeek; before?: ReleaseWeek }) {
   return (
     <ul className="flex flex-col gap-2" data-testid="release-funnel">
       {RELEASE_ROWS.map((r) => (
-        <li key={r.id} className="rounded-2xl bg-white px-3 pt-2 pb-2.5" data-n={week[r.id]}>
-          <div className="flex items-end gap-2 text-lg font-extrabold">
-            <span aria-hidden>{r.icon}</span>
+        <li key={r.id} className="paper-card px-4 pt-2.5 pb-3" data-n={week[r.id]}>
+          <div className="flex items-end gap-2.5 text-xl font-extrabold">
+            <span aria-hidden className="text-4xl leading-none">
+              <EmojiText text={r.icon} />
+            </span>
             <RubyText text={t(r.key)} />
-            <span className="ml-auto text-xl whitespace-nowrap" style={{ color: r.color }}>
+            <span
+              className="ml-auto text-2xl font-black whitespace-nowrap"
+              style={{ color: r.color }}
+            >
               {before && (
-                <span className="mr-2 text-base text-[#57606a]">
+                <span className="mr-2 text-base text-[#6b5a4a]">
                   <RubyText text={t("release.people", { n: yen(before[r.id]) })} /> →
                 </span>
               )}
@@ -60,7 +66,7 @@ function Funnel({ week, before }: { week: ReleaseWeek; before?: ReleaseWeek }) {
 function Bar({ rate, color }: { rate: number | null; color: string }) {
   if (rate === null) return null;
   return (
-    <div className="mt-1 h-3.5 overflow-hidden rounded-full bg-[#e3e8ee]" aria-hidden>
+    <div className="mt-1.5 h-5 overflow-hidden rounded-full bg-[#f3ead6] p-[3px]" aria-hidden>
       <div
         className="h-full rounded-full"
         style={{ width: `${Math.max(3, rate * 100)}%`, background: color }}
@@ -82,11 +88,11 @@ function Detail({ view, week }: { view: View; week: ReleaseWeek }) {
     const max = bestSpot(week).passers;
     return (
       <div className="flex flex-col gap-2" data-testid="release-detail-fuda">
-        <h3 className="text-xl font-extrabold">
+        <h3 className="text-2xl leading-relaxed font-black">
           <RubyText text={t("release.fuda.title")} />
         </h3>
         {week.spots.map((s) => (
-          <div key={s.id} className="rounded-2xl bg-white px-3 pt-2 pb-2.5">
+          <div key={s.id} className="paper-card px-4 pt-2.5 pb-3">
             <p className="flex text-lg font-extrabold">
               <RubyText text={s.name} />
               <span className="ml-auto text-[#3a64a0]">
@@ -111,11 +117,11 @@ function Detail({ view, week }: { view: View; week: ReleaseWeek }) {
       ];
   return (
     <div className="flex flex-col gap-2" data-testid={`release-detail-${view}`}>
-      <h3 className="text-xl font-extrabold">
+      <h3 className="text-2xl leading-relaxed font-black">
         <RubyText text={t(kuni ? "release.kuni.title" : "release.toshi.title")} />
       </h3>
       {rows.map((r) => (
-        <div key={r.key} className="rounded-2xl bg-white px-3 pt-2 pb-3">
+        <div key={r.key} className="paper-card px-4 pt-2.5 pb-3">
           <p className="text-lg font-extrabold">
             <RubyText text={t(r.key as UiKey)} />
           </p>
@@ -125,7 +131,7 @@ function Detail({ view, week }: { view: View; week: ReleaseWeek }) {
               <RubyText text={t("release.people", { n: yen(r.all) })} />
             </span>
           </p>
-          <Bar rate={1} color="#9fb3c8" />
+          <Bar rate={1} color="#a9d3d8" />
           <p className="mt-1 flex text-lg font-bold">
             <RubyText text={t(kuni ? "release.row.read" : "release.row.buy")} />
             <span className="ml-auto text-[#1f7a4d]">
@@ -171,25 +177,21 @@ function Kazu({ onDone }: { onDone: () => void }) {
         </>
       }
     >
-      <div className="pretty-scroll grid min-h-0 flex-1 gap-4 overflow-y-auto p-4 lg:grid-cols-2">
+      <div className="pretty-scroll grid min-h-0 flex-1 gap-5 overflow-y-auto px-5 pt-4 pb-3 lg:grid-cols-2">
         <section>
           <Funnel week={before} />
           <p className="mt-2 text-lg font-extrabold">
-            💴 <RubyText text={t("release.yen", { yen: yen(before.yen) })} />
+            <EmojiPic ch="💴" /> <RubyText text={t("release.yen", { yen: yen(before.yen) })} />
           </p>
         </section>
         <section className="flex flex-col gap-3">
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-3">
             {VIEWS.map((v) => (
               <button
                 key={v.id}
                 type="button"
                 aria-pressed={view === v.id}
-                className={`min-h-14 rounded-2xl border-2 px-2 text-lg font-extrabold ${
-                  view === v.id
-                    ? "border-[#1f4f7a] bg-[#1f4f7a] text-white"
-                    : "border-[#c9b48c] bg-white"
-                }`}
+                className="pick-card flex-col items-center justify-center gap-0.5 px-2 pt-3 pb-1.5 text-lg"
                 onClick={() => {
                   playSfx("click");
                   setView(v.id);
@@ -197,15 +199,22 @@ function Kazu({ onDone }: { onDone: () => void }) {
                 }}
                 data-testid={`release-view-${v.id}`}
               >
-                <span aria-hidden>{seen.includes(v.id) ? "✓ " : v.icon} </span>
-                <RubyText text={t(v.key)} />
+                <span aria-hidden className="relative text-4xl leading-none">
+                  <EmojiText text={v.icon} />
+                  {seen.includes(v.id) && (
+                    <EmojiPic ch="✅" className="absolute -right-3.5 -bottom-1 text-xl" />
+                  )}
+                </span>
+                <span className="pt-2">
+                  <RubyText text={t(v.key)} />
+                </span>
               </button>
             ))}
           </div>
           {view ? (
             <Detail view={view} week={before} />
           ) : (
-            <p className="rounded-2xl bg-white/80 p-4 text-lg font-bold">
+            <p className="cream-box rounded-[var(--r-box)] px-5 pt-4 pb-3 text-xl leading-[2] font-bold">
               <RubyText text={t("release.kazu.how")} />
             </p>
           )}
@@ -215,7 +224,14 @@ function Kazu({ onDone }: { onDone: () => void }) {
   );
 }
 
+const WORDS = `${import.meta.env.BASE_URL}img/words/`;
 const FIX_ICON: Record<FixId, string> = { fuda: "📍", eigo: "🔤", gakusei: "🎒" };
+/** 直し方の 絵（ことばの 絵から）。 */
+const FIX_PIC: Record<FixId, string> = {
+  fuda: `${WORDS}tatefuda.webp`,
+  eigo: `${WORDS}kankokyaku.webp`,
+  gakusei: `${WORDS}waribiki.webp`,
+};
 const FIX_TEXT: Record<FixId, { name: UiKey; model: UiKey; h1: UiKey; h2: UiKey }> = {
   fuda: {
     name: "release.fix.fuda",
@@ -276,7 +292,7 @@ function Naosu({ onDone }: { onDone: () => void }) {
             {tried.length < FIX_IDS.length && (
               <button
                 type="button"
-                className="btn btn-ghost min-h-12 px-5 text-lg"
+                className="btn btn-sub min-h-12 px-5 text-lg"
                 onClick={() => {
                   playSfx("click");
                   setFix(null);
@@ -313,15 +329,15 @@ function Naosu({ onDone }: { onDone: () => void }) {
         )
       }
     >
-      <div className="pretty-scroll min-h-0 flex-1 overflow-y-auto p-4">
+      <div className="pretty-scroll min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-3">
         {step === "pick" && (
           <>
-            <ul className="grid gap-3 lg:grid-cols-3">
+            <ul className="grid gap-5 lg:grid-cols-3">
               {FIX_IDS.map((id) => (
                 <li key={id}>
                   <button
                     type="button"
-                    className="flex h-full w-full flex-col items-start gap-2 rounded-3xl border-[3px] border-[#c9b48c] bg-white p-4 text-left hover:border-[#1f4f7a]"
+                    className="pick-card h-full w-full flex-col items-center gap-2 px-4 pt-4 pb-4 text-center"
                     onClick={() => {
                       playSfx("click");
                       setFix(id);
@@ -329,13 +345,20 @@ function Naosu({ onDone }: { onDone: () => void }) {
                     }}
                     data-testid={`release-fix-${id}`}
                   >
-                    <span aria-hidden className="text-4xl">
-                      {FIX_ICON[id]} {tried.includes(id) ? "✓" : ""}
+                    <span aria-hidden className="relative">
+                      <img
+                        src={FIX_PIC[id]}
+                        alt=""
+                        className="h-44 w-44 rounded-[var(--r-box)] object-cover"
+                      />
+                      <span className="absolute -right-3 -bottom-2 grid h-14 w-14 place-items-center rounded-full bg-white text-4xl leading-none shadow-[var(--lift-s)]">
+                        <EmojiText text={tried.includes(id) ? "✅" : FIX_ICON[id]} />
+                      </span>
                     </span>
-                    <span className="text-2xl leading-[1.9] font-extrabold">
+                    <span className="pt-1 text-2xl leading-[1.9] font-extrabold">
                       <RubyText text={t(FIX_TEXT[id].name)} />
                     </span>
-                    <span className="rounded-2xl bg-[#eef5fd] px-3 pt-2 pb-1 text-lg leading-[1.9] font-bold">
+                    <span className="cream-box w-full flex-1 rounded-[1.1rem] px-3 pt-2.5 pb-1.5 text-lg leading-[1.9] font-bold">
                       <RubyText text={fact[id]} />
                     </span>
                   </button>
@@ -349,36 +372,46 @@ function Naosu({ onDone }: { onDone: () => void }) {
           </>
         )}
         {step === "why" && fix && (
-          <div className="mx-auto flex max-w-3xl flex-col gap-3">
-            <p className="rounded-2xl bg-[#1f4f7a] px-4 pt-3 pb-2 text-xl font-extrabold text-white">
-              <span aria-hidden>{FIX_ICON[fix]}</span> <RubyText text={t(FIX_TEXT[fix].name)} />
-            </p>
-            <p className="rounded-2xl bg-[#eef5fd] px-4 pt-3 pb-1 text-lg font-bold">
-              <RubyText text={fact[fix]} />
-            </p>
-            <WriteOne
-              key={fix}
-              testid="release-why"
-              itemId={`ido:release:why:${fix}`}
-              title={t("release.why.title")}
-              form={t("release.why.form")}
-              hints={[t(FIX_TEXT[fix].h1), t(FIX_TEXT[fix].h2), t("release.hint3")]}
-              judge={(x) => miss(fix, x)}
-              model={t(FIX_TEXT[fix].model)}
-              onOk={() => show(fix)}
+          <div className="grid gap-6 lg:grid-cols-[16rem_1fr]">
+            <img
+              src={FIX_PIC[fix]}
+              alt=""
+              className="hidden aspect-square w-full rounded-[var(--r-card)] border-[6px] border-white object-cover shadow-[var(--lift-s)] lg:block"
             />
-            <button
-              type="button"
-              className="btn btn-ghost self-start px-4"
-              onClick={() => {
-                playSfx("click");
-                setFix(null);
-                setStep("pick");
-              }}
-              data-testid="release-repick"
-            >
-              ◀ <RubyText text={t("release.repick")} />
-            </button>
+            <div className="flex flex-col gap-3">
+              <p className="flex items-center gap-2 text-3xl leading-relaxed font-black">
+                <span aria-hidden>
+                  <EmojiText text={FIX_ICON[fix]} />
+                </span>{" "}
+                <RubyText text={t(FIX_TEXT[fix].name)} />
+              </p>
+              <p className="cream-box rounded-[1.1rem] px-4 pt-3 pb-1.5 text-lg font-bold">
+                <RubyText text={fact[fix]} />
+              </p>
+              <WriteOne
+                key={fix}
+                testid="release-why"
+                itemId={`ido:release:why:${fix}`}
+                title={t("release.why.title")}
+                form={t("release.why.form")}
+                hints={[t(FIX_TEXT[fix].h1), t(FIX_TEXT[fix].h2), t("release.hint3")]}
+                judge={(x) => miss(fix, x)}
+                model={t(FIX_TEXT[fix].model)}
+                onOk={() => show(fix)}
+              />
+              <button
+                type="button"
+                className="btn btn-sub self-start px-4"
+                onClick={() => {
+                  playSfx("click");
+                  setFix(null);
+                  setStep("pick");
+                }}
+                data-testid="release-repick"
+              >
+                ◀ <RubyText text={t("release.repick")} />
+              </button>
+            </div>
           </div>
         )}
         {step === "after" && fix && after && (
@@ -391,7 +424,7 @@ function Naosu({ onDone }: { onDone: () => void }) {
             </section>
             <section className="flex flex-col gap-3">
               <p
-                className="rounded-2xl bg-[#1f7a4d] px-4 pt-3 pb-2 text-xl leading-[1.9] font-extrabold text-white"
+                className="say-ok text-2xl leading-[1.9]"
                 data-testid="release-effect"
                 data-effect={fixEffect(before, after)}
               >
@@ -404,14 +437,14 @@ function Naosu({ onDone }: { onDone: () => void }) {
                   )}
                 />
               </p>
-              <p className="rounded-2xl bg-white px-4 pt-3 pb-2 text-lg leading-[2] font-bold">
-                💴{" "}
+              <p className="paper-card px-5 pt-3 pb-2 text-xl leading-[2] font-bold">
+                <EmojiPic ch="💴" />{" "}
                 <RubyText
                   text={t("release.effect.yen", { a: yen(before.yen), b: yen(after.yen) })}
                 />
               </p>
               {tried.length < FIX_IDS.length && (
-                <p className="rounded-2xl bg-white px-4 pt-3 pb-2 text-lg leading-[2] font-bold">
+                <p className="paper-card px-5 pt-3 pb-2 text-xl leading-[2] font-bold">
                   <RubyText text={t("release.effect.note")} />
                 </p>
               )}

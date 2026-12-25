@@ -76,7 +76,7 @@ export function Point({ onDone }: { onDone: () => void }) {
           maxLength={4}
           onChange={(e) => setText(e.target.value)}
           aria-label={P.title}
-          className="text-ink min-h-14 w-24 rounded-2xl border-2 border-[#8a7357] bg-white px-3 text-center text-3xl font-extrabold outline-none focus:border-[#2f7d5b]"
+          className="text-ink min-h-14 w-24 rounded-2xl border-2 border-[#8a7357] bg-[#fffdf7] px-3 text-center text-3xl font-extrabold outline-none focus:border-[#2f7d5b]"
           data-testid="neon-point-input"
         />
         <span className="text-xl font-extrabold">
@@ -94,7 +94,7 @@ export function Point({ onDone }: { onDone: () => void }) {
       {fails > 0 && (
         <p
           role="status"
-          className="rounded-2xl bg-[#a8620f] px-4 pt-2.5 pb-1.5 text-lg font-extrabold text-white"
+          className="rounded-2xl bg-[var(--c-amber-deep)] px-4 pt-2.5 pb-1.5 text-lg font-extrabold text-white"
           data-testid="neon-point-ng"
         >
           <RubyText text={P.ng} />

@@ -9,6 +9,8 @@ import { LoadingScreen } from "@/ui/LoadingMeter";
 import { Merged } from "@/three/planet/merge";
 import { RiverTown, labelPoint, libraryLabelPoint } from "@/three/planet/RiverTown";
 import { Craft } from "@/three/planet/craft";
+import { BIG_SIGN, MARKS } from "@/three/planet/marks";
+import { chooseMarks, pushOut, type Box } from "@/three/planet/pin-layout";
 import { airplane } from "@/three/planet/landmarks";
 import { LoopTrain } from "@/three/planet/rail";
 import {
@@ -41,6 +43,7 @@ export function OsakaPlanetScene<Id extends string | number>({
   onHoverArea,
   pinElsRef,
   libraryPinRef,
+  markElsRef,
   onSelectLibrary,
 }: {
   children: ReactNode;
@@ -55,6 +58,8 @@ export function OsakaPlanetScene<Id extends string | number>({
   pinElsRef: MutableRefObject<Partial<Record<AreaTheme, HTMLButtonElement | null>>>;
   /** 図書館の 札（建物の 上に 出す）。 */
   libraryPinRef: MutableRefObject<HTMLButtonElement | null>;
+  /** 名所の 名前の 札（古墳・大阪城 など。押せない）。 */
+  markElsRef: MutableRefObject<Partial<Record<string, HTMLElement | null>>>;
   onSelectLibrary: () => void;
 }) {
   const [ready, setReady] = useState(false);
@@ -151,7 +156,8 @@ export function OsakaPlanetScene<Id extends string | number>({
       <Canvas
         camera={{ position: [0, 0.2, 8.15], fov: 36, near: 0.1, far: 100 }}
         dpr={low ? 1 : [1.22, 1.5]}
-        gl={{ antialias: !low, alpha: true }}
+        // いちばん 見せたい 絵なので、かるい でも ふちを なめらかに する
+        gl={{ antialias: true, alpha: true }}
       >
         <ambientLight intensity={night ? 0.72 : 0.5} color={night ? "#d2dcff" : "#fffcf5"} />
         <hemisphereLight
@@ -182,6 +188,7 @@ export function OsakaPlanetScene<Id extends string | number>({
           onHoverArea={onHoverArea}
           pinElsRef={pinElsRef}
           libraryPinRef={libraryPinRef}
+          markElsRef={markElsRef}
           onSelectLibrary={() => {
             if (!dragRef.current.moved && !enteringArea) onSelectLibrary();
           }}
@@ -208,6 +215,7 @@ function OsakaPlanetRig<Id extends string | number>({
   onHoverArea,
   pinElsRef,
   libraryPinRef,
+  markElsRef,
   onSelectLibrary,
 }: {
   areas: readonly TownArea<Id>[];
@@ -233,10 +241,19 @@ function OsakaPlanetRig<Id extends string | number>({
   onHoverArea: (area: AreaTheme | null) => void;
   pinElsRef: MutableRefObject<Partial<Record<AreaTheme, HTMLButtonElement | null>>>;
   libraryPinRef: MutableRefObject<HTMLButtonElement | null>;
+  markElsRef: MutableRefObject<Partial<Record<string, HTMLElement | null>>>;
   onSelectLibrary: () => void;
 }) {
   const globeRef = useRef<THREE.Group>(null);
-  const { camera, size } = useThree();
+  const { camera, size, gl } = useThree();
+  /** 画面の ボタンと 札の 大きさ。毎こまは 測らず、0.25秒に 1回だけ 測りなおす。 */
+  const layout = useRef({
+    at: -1,
+    avoid: [] as Box[],
+    sizes: new Map<string, { w: number; h: number }>(),
+    moved: new Map<string, { dx: number; dy: number }>(),
+    marks: new Set<string>(),
+  });
   const reduced = useMemo(
     () =>
       typeof window !== "undefined" &&
@@ -336,23 +353,51 @@ function OsakaPlanetRig<Id extends string | number>({
 
     // エリアのピンを 3D → 2D 画面座標へ同期（React 再描画ゼロで 60fps）
     tmpCamDir.copy(camera.position).sub(g.position).normalize();
-    const pins = [
+    const pins: {
+      id: AreaTheme | null;
+      btn: HTMLButtonElement | null | undefined;
+      localAnchor: THREE.Vector3;
+      surfaceNormal: THREE.Vector3;
+    }[] = [
       ...anchors.map((a) => ({ ...a, id: a.area.id, btn: pinElsRef.current[a.area.id] })),
       { ...libraryAnchor, id: null, btn: libraryPinRef.current },
     ];
-    for (const { id, btn, localAnchor, surfaceNormal } of pins) {
-      if (!btn) continue;
-      tmpPos.copy(localAnchor).applyMatrix4(g.matrixWorld);
-      tmpNorm.copy(surfaceNormal).transformDirection(g.matrixWorld);
+    const lay = layout.current;
+    if (lay.at < 0 || state.clock.elapsedTime - lay.at > 0.25) {
+      lay.at = state.clock.elapsedTime;
+      const home = gl.domElement.getBoundingClientRect();
+      lay.avoid = Array.from(document.querySelectorAll("[data-pin-avoid]"), (el) => {
+        const r = el.getBoundingClientRect();
+        return { x: r.left - home.left, y: r.top - home.top, w: r.width, h: r.height };
+      }).filter((r) => r.w > 0 && r.h > 0);
+      const measure = (key: string, el: HTMLElement | null | undefined) => {
+        if (el) lay.sizes.set(key, { w: el.offsetWidth, h: el.offsetHeight });
+      };
+      for (const { id, btn } of pins) measure(id ?? "library", btn);
+      for (const m of MARKS) measure(m.id, markElsRef.current[m.id]);
+    }
+    const bounds = { w: size.width, h: size.height };
+    // 遠近投影の地平線。裏の建物は地球の向こうなのでピンも当たり判定も隠す。
+    const horizon = PLANET_RADIUS / camera.position.distanceTo(g.position);
+    const place = (point: THREE.Vector3, normal: THREE.Vector3) => {
+      tmpPos.copy(point).applyMatrix4(g.matrixWorld);
+      tmpNorm.copy(normal).transformDirection(g.matrixWorld);
       const facing = tmpNorm.dot(tmpCamDir);
-
       const proj = tmpPos.project(camera);
-      const sx = (proj.x * 0.5 + 0.5) * size.width;
-      const sy =
-        (-proj.y * 0.5 + 0.5) * size.height -
-        Math.min(9, size.height * 0.011) * Math.max(0, facing);
-      // 遠近投影の地平線。裏の建物は地球の向こうなのでピンも当たり判定も隠す。
-      const horizon = PLANET_RADIUS / camera.position.distanceTo(g.position);
+      return {
+        facing,
+        x: (proj.x * 0.5 + 0.5) * size.width,
+        y: (-proj.y * 0.5 + 0.5) * size.height,
+      };
+    };
+    const taken: Box[] = [...lay.avoid];
+    const order = pins
+      .map((pin) => ({ ...pin, at: place(pin.localAnchor, pin.surfaceNormal) }))
+      .sort((a, b) => b.at.facing - a.at.facing);
+    for (const { id, btn, at } of order) {
+      if (!btn) continue;
+      const key = id ?? "library";
+      const { facing } = at;
       const front = facing > horizon;
       const opacity = enteringArea
         ? enteringArea === id
@@ -362,12 +407,65 @@ function OsakaPlanetRig<Id extends string | number>({
           ? THREE.MathUtils.clamp((facing - horizon - 0.1) * 14, 0, 1)
           : 0;
       const scale = front ? 0.84 + THREE.MathUtils.clamp(facing, 0, 1) * 0.16 : 0.72;
+      const visible = opacity > 0.5 && !enteringArea;
+      let sx = at.x;
+      let sy = at.y - Math.min(9, size.height * 0.011) * Math.max(0, facing);
+      const box = lay.sizes.get(key);
+      if (visible && box) {
+        // 札が 上の ボタンなどの 下に 入ったら、すき間へ ずらす（急に 飛ばない ように 少しずつ）
+        const w = box.w * scale;
+        const h = box.h * scale;
+        const top = sy - box.h * 0.6 - h / 2;
+        const from = { x: sx - w / 2, y: top, w, h };
+        // 先に 置いた（正面に 近い）札とも 重ねない。遠くまで 動かさないと 空かない ときは、重なった まま
+        const free = pushOut(from, taken, bounds, 3);
+        const goal = Math.hypot(free.dx, free.dy) < 46 ? free : pushOut(from, lay.avoid, bounds);
+        const last = lay.moved.get(key);
+        const k = reduced || !last ? 1 : 1 - Math.exp(-14 * d);
+        const dx = THREE.MathUtils.lerp(last?.dx ?? 0, goal.dx, k);
+        const dy = THREE.MathUtils.lerp(last?.dy ?? 0, goal.dy, k);
+        lay.moved.set(key, { dx, dy });
+        sx += dx;
+        sy += dy;
+        taken.push({ x: sx - w / 2, y: top + dy, w, h });
+      } else lay.moved.delete(key);
       btn.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -110%) scale(${scale.toFixed(3)})`;
       btn.style.opacity = opacity.toFixed(3);
-      const visible = opacity > 0.5 && !enteringArea;
       btn.style.pointerEvents = visible ? "auto" : "none";
       if (btn.disabled === visible) btn.disabled = !visible;
       btn.style.zIndex = String(Math.round(20 + facing * 20));
+    }
+
+    // 大看板の 絵には、名所の 札を 重ねない（大きさは 画面の 高さに 合わせる）
+    const sign = place(BIG_SIGN.point, BIG_SIGN.normal);
+    if (sign.facing > horizon) {
+      const w = (92 * 8) / camera.position.z;
+      const px = (size.height / 720) * w;
+      taken.push({ x: sign.x - px / 2, y: sign.y - px * 0.7, w: px, h: px * 1.4 });
+    }
+
+    // 名所の 名前の 札（正面に 近い 物から 少しだけ。ほかの 札とは 重ねない）
+    const spots = MARKS.map(({ id, point, normal }) => {
+      const { facing, x, y } = place(point, normal);
+      const { w, h } = lay.sizes.get(id) ?? { w: 0, h: 0 };
+      return { id, facing, px: x, py: y, box: { x: x - w / 2, y: y - h - 5, w, h } };
+    });
+    lay.marks = enteringArea
+      ? new Set()
+      : chooseMarks(
+          spots.filter((s) => s.box.w > 0),
+          taken,
+          bounds,
+          lay.marks,
+          size.width < 480 ? 2 : 4,
+        );
+    for (const { id, px, py } of spots) {
+      const el = markElsRef.current[id];
+      if (!el) continue;
+      const on = lay.marks.has(id);
+      el.style.transform = `translate3d(${px.toFixed(1)}px, ${(py - 5).toFixed(1)}px, 0) translate(-50%, -100%)`;
+      el.style.opacity = on ? "1" : "0";
+      el.dataset.on = String(on);
     }
   });
 

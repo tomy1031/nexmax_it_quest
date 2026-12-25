@@ -7,6 +7,7 @@ import { fill, t, type UiKey } from "@/lib/t";
 import { useAppSettings } from "@/lib/app-settings";
 import { usePlay } from "@/stages/play-store";
 import { GlossText } from "@/ui/GlossText";
+import { IconPlay } from "@/ui/icons";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 
@@ -36,15 +37,23 @@ function speakerBadgeColor(who: string): string {
   return "bg-[#6e5648]";
 }
 
-const sideBtn =
-  "flex min-h-11 items-center justify-center gap-1 rounded-2xl border-2 border-[#3b2c23] bg-[#4a382c] px-3 pt-2.5 pb-1.5 text-base leading-snug font-extrabold text-white shadow-[0_3px_0_#3b2c23]";
+/** 顔の 絵の ふち（切れた 頭が 出ない ように 丸く 切る）。ネクマックスは ふちなしで はずむ。 */
+const FACE =
+  "h-16 w-16 shrink-0 self-start sm:absolute sm:bottom-3 sm:left-3 sm:h-28 sm:w-28 sm:self-auto";
 
 /**
  * セリフの 枠（1画面 1文）。枠の どこを 押しても 次へ 進む。
  * 文の 中の 点線の ことばは 押すと 助けが 出る（GlossText。進まない）。
  * 枠は button に しない（中に 押せる ことばを 入れるため）。
  */
-export function Dialogue({ autoReadPaused }: { autoReadPaused: boolean }) {
+export function Dialogue({
+  autoReadPaused,
+  covered = false,
+}: {
+  autoReadPaused: boolean;
+  /** メニュー・日報が 上に ある（箱が 半分 見えない ように しまう）。 */
+  covered?: boolean;
+}) {
   const current = usePlay((s) => s.line);
   const log = usePlay((s) => s.log);
   const back = useDialogueBack((s) => s.back);
@@ -92,7 +101,8 @@ export function Dialogue({ autoReadPaused }: { autoReadPaused: boolean }) {
       cancel?.();
     };
   }, [accountId, autoRead, autoReadPaused, back, blocked, current, text0]);
-  if (!line) return null;
+  // パネル・選択肢などが 出て いる 間は しまう（うしろに 箱が 半分 見えない ように）
+  if (!line || blocked || covered) return null;
   const earlier = back > 0;
   const text = fill(line.text, { ...vars, nickname, name, teacher });
   // 撮った顔写真はキャラのセリフに出さない（tomy さん 2026-12-04）
@@ -102,72 +112,82 @@ export function Dialogue({ autoReadPaused }: { autoReadPaused: boolean }) {
       : line.who === "hendy" || line.who === "yamamoto" || line.who === "matsui"
         ? `${BASE}img/people/${line.who}.webp`
         : null;
-  const announce = line.who === "announce";
   return (
-    <div className="pointer-events-auto absolute right-0 bottom-0 left-0 flex justify-center p-3 sm:p-5">
+    <div className="pointer-events-auto absolute right-0 bottom-0 left-0 flex justify-center px-3 pt-8 pb-8 sm:px-5">
       <div
         role="group"
         onClick={() => dialogueNext()}
-        // せまい 幅（スマホ）では、ボタンを セリフの 下の 段に 回す（セリフが 1語ずつ 縦に ならばない・「聞く」が はみ出さない）
-        className={`pop text-ink flex w-full max-w-4xl cursor-pointer flex-wrap items-end gap-3 rounded-[30px] p-4 text-left sm:flex-nowrap sm:gap-4 sm:p-5 ${earlier ? "glass border-2 border-dashed border-[#e0a020]" : announce ? "glass border-[#e0b248]" : "glass-rainbow"}`}
+        className={`pop bubble w-full max-w-4xl cursor-pointer px-5 pt-7 pb-8 text-left sm:pr-10 sm:pb-9 ${face ? "sm:min-h-36 sm:pl-37" : "sm:min-h-30 sm:pl-12"} ${earlier ? "outline-4 outline-offset-2 outline-[#e6a93c] outline-dashed" : ""}`}
         data-testid="dialogue"
         key={text}
       >
-        {face ? (
-          <img
-            src={face}
-            alt=""
-            // 松井社長の 本物の 絵（docs/codex/社長の話の絵.md）が まだ 無い 間は、3D で 撮った 仮の 絵を 出す
-            onError={(e) => {
-              const img = e.currentTarget;
-              if (line.who === "matsui" && !img.src.endsWith(MATSUI_DRAFT))
-                img.src = `${BASE}${MATSUI_DRAFT}`;
-            }}
-            className={`h-14 w-14 shrink-0 self-start rounded-2xl object-cover sm:h-24 sm:w-24 sm:self-end ${line.who === "nexmax" ? "bob" : "border-2 border-[#e6d4b3] bg-[#f8efdc]"}`}
-          />
-        ) : null}
-        <span className="flex min-w-[60%] flex-1 flex-col items-start gap-1 sm:min-w-0">
-          <span className="flex flex-wrap items-center gap-2">
-            <span
-              className={`inline-flex items-center rounded-full border border-white/60 px-3.5 pt-1.5 pb-0.5 text-sm leading-snug font-extrabold text-white shadow-xs ${speakerBadgeColor(line.who)}`}
-            >
-              <RubyText text={speakerName(line.who, nickname)} />
-            </span>
-            {earlier ? (
-              <span
-                className="inline-flex items-center rounded-full bg-[#8a5a0c] px-3 pt-1.5 pb-0.5 text-sm leading-snug font-extrabold text-white"
-                data-testid="dialogue-back-badge"
-              >
-                <RubyText text={t("hud.backBadge")} />
-              </span>
-            ) : null}
+        <span
+          className={`absolute -top-5 left-6 z-10 flex items-center gap-2 ${face ? "sm:left-34" : "sm:left-8"}`}
+        >
+          <span className={`name-tag ${speakerBadgeColor(line.who)}`}>
+            <RubyText text={speakerName(line.who, nickname)} />
           </span>
-          <span className="text-ink text-2xl leading-[2.4] font-extrabold sm:text-[1.7rem]">
+          {earlier ? (
+            <span className="tag tag-amber" data-testid="dialogue-back-badge">
+              <RubyText text={t("hud.backBadge")} />
+            </span>
+          ) : null}
+        </span>
+        <span className="flex items-start gap-3">
+          {face ? (
+            <img
+              src={face}
+              alt=""
+              // 松井社長の 本物の 絵（docs/codex/社長の話の絵.md）が まだ 無い 間は、3D で 撮った 仮の 絵を 出す
+              onError={(e) => {
+                const img = e.currentTarget;
+                if (line.who === "matsui" && !img.src.endsWith(MATSUI_DRAFT))
+                  img.src = `${BASE}${MATSUI_DRAFT}`;
+              }}
+              className={`${FACE} ${line.who === "nexmax" ? "bob object-contain" : "rounded-full border-4 border-white bg-[#cfe9e4] object-cover object-top shadow-md"}`}
+            />
+          ) : null}
+          <span className="text-ink block min-w-0 flex-1 text-[1.4rem] leading-[2.15] font-extrabold sm:text-[1.75rem]">
             <GlossText text={text} />
           </span>
         </span>
-        <span className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-2 self-end">
+        {/* 下の まん中で はずむ 三角（ふきだしの どこを 押しても 進む 印） */}
+        <svg
+          viewBox="0 0 24 17"
+          className="next-mark absolute bottom-2 left-1/2 -ml-3 max-sm:left-8"
+          fill="currentColor"
+          aria-hidden
+        >
+          <path d="M4.2 1.5h15.6c2 0 3 2 1.8 3.5l-7.7 9.6a2.5 2.5 0 0 1-3.8 0L2.4 5C1.2 3.5 2.2 1.5 4.2 1.5z" />
+        </svg>
+        <span className="absolute right-6 -bottom-5 flex items-center gap-2 sm:right-9">
           {canBack(log, back) ? (
             <button
               type="button"
-              className={sideBtn}
+              className="btn btn-sub min-h-11 px-3.5 pt-2.5 pb-1.5 text-[15px] leading-snug"
               onClick={(e) => {
                 e.stopPropagation();
                 goBack();
               }}
               data-testid="dialogue-back"
             >
-              ◀ <RubyText text={t("hud.back")} />
+              <RubyText text={t("hud.back")} />
             </button>
           ) : null}
-          <SpeakButton text={text} who={line.who} stopPropagation testid="dialogue-speak" />
-          {/* つぎへ（大きめ。枠の どこを押しても 進む） */}
+          <SpeakButton
+            text={text}
+            who={line.who}
+            stopPropagation
+            className="text-[15px]"
+            testid="dialogue-speak"
+          />
           <button
             type="button"
-            className="btn btn-primary min-h-11 min-w-28 px-4 py-2 text-base"
+            className="btn btn-primary min-h-11 px-5 pt-2.5 pb-1.5 text-base leading-snug"
             data-testid="dialogue-next"
           >
-            <RubyText text={t("hud.next")} /> ▶
+            <RubyText text={t("hud.next")} />
+            <IconPlay className="h-4 w-4" />
           </button>
         </span>
       </div>

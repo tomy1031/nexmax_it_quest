@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { idsOf, type PartId, type PartKind } from "../three/avatar/catalog";
 import { WEAR_KINDS, YUKATA_COLOR_IDS, type WearKind, type YukataColor } from "./wear-kinds";
 
 /**
@@ -3439,6 +3440,9 @@ export type PlacesFile = z.infer<typeof placesFile>;
 
 // ── 主要キャラの見た目 ─────────────────────────────────
 
+/** アバターの 部品の id（src/three/avatar/catalog.ts の 一覧に ある 物だけ）。 */
+const part = <K extends PartKind>(k: K) => z.enum(idsOf(k) as [PartId<K>, ...PartId<K>[]]);
+
 export const charactersFile = z.object({
   $comment: z.string().optional(),
   characters: z.array(
@@ -3450,22 +3454,57 @@ export const charactersFile = z.object({
         figure: z.enum(["m", "f"]),
         skin: z.string(),
         hair: z.string(),
-        hairStyle: z.enum([
-          "model",
-          "spiky",
-          "side",
-          "bob",
-          "long",
-          "ponytail",
-          "twin",
-          "bun",
-          /** 奥田さんの くせの ある 髪・りささんの 低い 位置で 結んだ 髪（docs/design/12 §3）。 */
-          "messy",
-          "lowpony",
-        ]),
+        hairStyle: part("hairStyle"),
         glasses: z.boolean(),
         height: z.number().min(140).max(200),
-        eyes: z.enum(["round", "smile", "sparkle", "calm", "lashes"]).optional(),
+        /** 目は 人の 目の 形だけ（星・ねこ などの 遊びの 目は 使わない）。 */
+        eyes: z
+          .enum([
+            "round",
+            "smile",
+            "sparkle",
+            "calm",
+            "small",
+            "lashes",
+            "droopy",
+            "sharp",
+            "dot",
+            "bright",
+            "sleepy",
+            "softRound",
+            "softSparkle",
+            "softAlmond",
+            "softCool",
+            "softSmall",
+          ])
+          .optional(),
+        faceShape: z.enum(["classic", "oval", "softTaper"]).optional(),
+        eyeColor: z.string().optional(),
+        eyebrow: part("eyebrow").optional(),
+        nose: part("nose").optional(),
+        mouth: part("mouth").optional(),
+        cheek: part("cheek").optional(),
+        faceMark: part("faceMark").optional(),
+        beard: part("beard").optional(),
+        /** 目じりと 口の 横の 笑いじわ（年上の 人だけ）。 */
+        wrinkle: z.boolean().optional(),
+        hairTip: part("hairTip").optional(),
+        hair2: z.string().optional(),
+        glassesStyle: part("glassesStyle").optional(),
+        glassesColor: z.string().optional(),
+        accessory: part("accessory").optional(),
+        neckwear: part("neckwear").optional(),
+        neckColor: z.string().optional(),
+        bagStyle: part("bagStyle").optional(),
+        bagColor: z.string().optional(),
+        casualStyle: part("casualStyle").optional(),
+        coat2: z.string().optional(),
+        suitStyle: part("suitStyle").optional(),
+        suitNeck: part("suitNeck").optional(),
+        bottom: z.enum(["pants", "skirt"]).optional(),
+        bottomStyle: part("bottomStyle").optional(),
+        shoeType: part("shoeType").optional(),
+        shoes: z.string().optional(),
         blush: z.boolean().optional(),
         suit: z.string(),
         shirt: z.string(),

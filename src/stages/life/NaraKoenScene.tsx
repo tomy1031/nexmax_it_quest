@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type * as THREE from "three";
+import { Foliage, grassTufts, type TreeAt } from "@/factory/foliage";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { Prop, SkyDome } from "@/factory/props";
 import { TownBackdrop } from "@/factory/town-backdrop";
@@ -7,6 +8,7 @@ import { playSfx } from "@/lib/audio";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
+import { skirt } from "@/stages/ido/tenshu";
 import { Board } from "@/stages/life/InariScene";
 import { Deer, type DeerState } from "@/stages/life/NaraDeer";
 import { useGuideTalking } from "@/stages/life/weekend-draw";
@@ -15,13 +17,15 @@ import { usePlay } from "@/stages/play-store";
 import {
   b,
   bud,
+  lawnPaint,
   pool,
   post,
   random,
+  soilPath,
   type PaintFloor,
   type Parts,
 } from "@/stages/travel-art/drawing";
-import { crown, shade } from "@/stages/travel-art/garden";
+import { shade } from "@/stages/travel-art/garden";
 import { Detail, Surface } from "@/stages/travel-art/surfaces";
 import { Chibi } from "@/three/Chibi";
 import { Walkers } from "@/three/Crowd";
@@ -66,31 +70,44 @@ const BAG: V3 = [3.7, 0, -8.7];
 const GUIDE_LOOK = {
   ...DEFAULT_AVATAR,
   outfit: "casual",
-  casualStyle: "jacket",
+  casualStyle: "trackJacket",
   figure: "f",
   hair: "#4a3326",
   hairStyle: "ponytail",
   height: 160,
-  eyes: "smile",
+  eyes: "softSparkle",
   coat: "#3f8a5a",
   pants: "#5a5148",
   hat: "cap",
   hatColor: "#3f8a5a",
   bag: false,
+  cheek: "freckles",
+  mouth: "open",
+  coat2: "#fff8ec",
+  neckwear: "whistle",
+  neckColor: "#e8b04a",
+  bagStyle: "none",
 } as AvatarConfig;
 
 const SHOP_LOOK = {
   ...DEFAULT_AVATAR,
   outfit: "casual",
-  casualStyle: "cardigan",
+  casualStyle: "apron",
   figure: "f",
   hair: "#8a8580",
   hairStyle: "bun",
   height: 152,
-  eyes: "smile",
+  eyes: "softDroopy",
   coat: "#a4483a",
   pants: "#3d3a3a",
   bag: false,
+  coat2: "#fff4e6",
+  eyebrow: "gentle",
+  glasses: true,
+  glassesStyle: "oval",
+  cheek: "oval",
+  wrinkle: true,
+  bagStyle: "none",
 } as AvatarConfig;
 
 const yawTo = (from: [number, number], to: [number, number]) =>
@@ -181,13 +198,15 @@ export function NaraKoenScene() {
         center={[0, -4]}
         near={27}
         far={68}
-        open={[[228, 258]]}
-        ground="#a9cf86"
+        open={[[236, 282]]}
+        ground="#a6d47c"
         seed={5}
       />
       <mesh geometry={far} material={FLAT} raycast={() => null} />
-      <Detail make={grove} />
-      <Surface draw={lawn} extent={[-10, -15, 10, 11]} y={0.012} />
+      <Foliage trees={GROVE} />
+      <Detail make={lawnParts} />
+      <Surface surf="grass" draw={lawn} extent={[...LAWN_AREA]} y={0.012} />
+      <Surface surf="stucco" draw={path} extent={[...PATH_AREA]} y={0.014} shadow={false} />
       <WalkSurface size={[18, 24]} center={[0, -2]} />
 
       <Board
@@ -298,23 +317,9 @@ export function NaraKoenScene() {
         ))}
         {/* 道と 芝生の ほかの 鹿 */}
         <Deer start={[1.0, 1.2]} yaw={-1.9} phase={0.2} />
-        <Deer start={[6.4, 1.9]} yaw={2.4} phase={0.6} grazing size={0.95} />
+        <Deer start={[5.6, -0.4]} yaw={2.6} phase={0.6} grazing size={0.95} />
         <Deer start={[-7.0, -1.6]} yaw={0.9} phase={0.8} grazing size={0.9} />
         <Deer start={[6.9, -11.6]} yaw={-0.8} phase={0.45} grazing size={0.85} />
-        {[
-          [-7.6, 5.4],
-          [7.8, 6.6],
-          [8.6, -5.8],
-          [-8.6, -9.6],
-        ].map(([x, z], i) => (
-          <Prop
-            key={i}
-            url="nara/oak"
-            position={[x!, 0, z!]}
-            rotationY={i * 1.3}
-            scale={0.9 + (i % 2) * 0.15}
-          />
-        ))}
         {[-3.6, 3.6].map((x) => (
           <Prop key={x} url="kyoto/stone-lantern" position={[x, 0, -12.4]} />
         ))}
@@ -398,51 +403,94 @@ function shopGeometry(): THREE.BufferGeometry {
 
 /** 遠くの 山と 五重の 塔・地面。 */
 function farGeometry(): THREE.BufferGeometry {
-  const p: Parts = [block(60, 0.04, 60, "#a9cf86", { pos: [0, -0.06, -12] })];
-  // 塔（5つの 屋根）
-  const tx = -16;
-  const tz = -36;
-  p.push(block(5.4, 0.8, 5.4, "#c9c2b2", { pos: [tx, 0, tz] }));
+  const p: Parts = [block(60, 0.04, 60, "#a6d47c", { pos: [0, -0.06, -12], surf: "grass" })];
+  // 塔（5つの そった 屋根）。看板の 右上に 見える 所に 立つ
+  const [tx, tz] = [-7.6, -37];
+  const tower: Parts = [block(6.6, 0.9, 6.6, "#d8cfbd", { surf: "stone" })];
+  const roof: [string, string, string] = ["#71879a", "#5f7488", "#4a5c70"];
   for (let i = 0; i < 5; i += 1) {
-    const y = 0.8 + i * 2.5;
-    const w = 3.5 - i * 0.28;
-    p.push(block(w, 1.9, w, "#efe6d2", { pos: [tx, y, tz] }));
+    const y = 0.9 + i * 2.75;
+    const w = 4 - i * 0.34;
+    tower.push(block(w, 2, w, "#fbf1dc", { pos: [0, y, 0], surf: "plaster" }));
     for (const s of [-1, 1])
-      p.push(block(0.22, 1.9, w + 0.08, "#8a5a3a", { pos: [tx + (s * w) / 2, y, tz] }));
-    p.push(box(w + 2.0, 0.22, w + 2.0, "#4a4a4c", { pos: [tx, y + 2.0, tz] }));
-    p.push(box(w + 1.2, 0.3, w + 1.2, "#5a5a5c", { pos: [tx, y + 2.25, tz] }));
+      for (const e of [-1, -0.34, 0.34, 1]) {
+        tower.push(block(0.2, 2, 0.2, "#c5603f", { pos: [(e * w) / 2, y, (s * w) / 2] }));
+        tower.push(block(0.2, 2, 0.2, "#c5603f", { pos: [(s * w) / 2, y, (e * w) / 2] }));
+      }
+    // 手すりと、とびら
+    tower.push(box(w + 0.9, 0.12, w + 0.9, "#b5553a", { pos: [0, y + 0.06, 0] }));
+    tower.push(box(w * 0.26, 1.5, w + 0.06, "#8f5a3d", { pos: [0, y + 0.8, 0] }));
+    tower.push(...skirt(w * 0.72, w + 2.7, y + 2.95, y + 1.95, roof));
   }
-  p.push(post(tx, 15.6, tz, 0.14, 4.2, "#8f7b4a"));
+  const top = 0.9 + 5 * 2.75;
+  tower.push(post(0, top + 1.9, 0, 0.11, 4, "#d8b45c", 10));
+  for (let i = 0; i < 6; i += 1)
+    tower.push(cyl(0.42 - i * 0.03, 0.1, "#d8b45c", { pos: [0, top + 1.2 + i * 0.36, 0] }, 14));
+  p.push(...tower.map((g) => g.translate(tx, 0, tz)));
   return merge(p);
 }
 
-/** 芝生の まわりの 木と しげみ・木の さく。 */
-function grove(low: boolean): Parts {
+/** 近くの 木と、公園を かこむ 林。 */
+const GROVE: readonly TreeAt[] = [
+  { kind: "round", p: [-8.6, 0, 5.4], s: 1.28, evergreen: true },
+  { kind: "round", p: [8.4, 0, 6.6], s: 1.3 },
+  { kind: "maple", p: [8.6, 0, -5.8], s: 1.15 },
+  { kind: "round", p: [-8.6, 0, -9.6], s: 1.2 },
+  ...(
+    [
+      [-11.8, -1.5, 1.35],
+      [12.2, 1.0, 1.45],
+      [-13, -15, 1.5],
+      [-10.4, -18.4, 1.3],
+      [6.4, -18.4, 1.45],
+      [12, -13.5, 1.5],
+      [-12.5, 9, 1.35],
+      [12.8, 11, 1.4],
+      [0.9, -21.5, 1.3],
+      [-15.5, 3.4, 1.5],
+      [15.4, -5, 1.5],
+    ] as const
+  ).map(([x, z, s], i): TreeAt => ({
+    kind: i % 4 === 2 ? "maple" : "round",
+    evergreen: i % 3 === 0,
+    far: true,
+    p: [x, 0, z],
+    s,
+  })),
+  ...[-11.4, -8.4, 7.2, 10.6].map((x): TreeAt => ({
+    kind: "shrub",
+    far: true,
+    p: [x, 0, -15.8],
+    size: [2.6, 0.9, 1.3],
+    r: 0,
+  })),
+];
+
+/** 草の 束と、木の さく。 */
+function lawnParts(low: boolean): Parts {
   const p: Parts = [];
-  for (const [x, z, s] of [
-    [-11.5, -1.5, 1.5],
-    [11.8, 1.0, 1.6],
-    [-12, -15, 1.7],
-    [-5.2, -17.6, 1.5],
-    [5.0, -17.8, 1.6],
-    [12, -13.5, 1.7],
-    [-12.5, 9, 1.5],
-    [12.5, 11, 1.5],
-  ] as const)
-    crown(p, x, 3.6 * (s / 1.5), z, s, low, true, true);
   const rnd = random(77);
-  // 小さい 草
-  for (let i = 0; i < (low ? 40 : 110); i += 1) {
-    const x = (rnd() - 0.5) * 18;
-    const z = -14 + rnd() * 23;
-    if (Math.abs(x) < 2.0) continue;
-    p.push(bud(x, 0.03, z, 0.09 + rnd() * 0.08, 0.09, 0.09, rnd() > 0.5 ? "#7db45c" : "#93c46c"));
+  const spots: { x: number; z: number; y: number; s: number }[] = [];
+  for (let i = 0; i < (low ? 16 : 34); i += 1) {
+    const cx = (rnd() - 0.5) * 18;
+    const cz = -14 + rnd() * 24;
+    if (Math.abs(cx) < 2.6) continue;
+    // 10本くらいずつ かたまって はえる
+    for (let k = 0; k < (low ? 4 : 8); k += 1)
+      spots.push({
+        x: cx + (rnd() - 0.5) * 0.9,
+        z: cz + (rnd() - 0.5) * 0.7,
+        y: 0.012,
+        s: 0.7 + rnd() * 0.6,
+      });
   }
+  p.push(grassTufts(spots));
   // 低い 木の さく（歩ける 所の はし）
   for (const x of [-9.3, 9.3])
     for (let z = -13.5; z <= 9; z += 1.5) {
-      p.push(post(x, 0.32, z, 0.07, 0.64, "#8a6b4a", 6));
-      if (z < 8.5) p.push(b(x, 0.5, z + 0.75, 0.05, 0.07, 1.5, "#a07f5a"));
+      p.push(post(x, 0.32, z, 0.075, 0.64, "#a5815c", 8));
+      p.push(bud(x, 0.65, z, 0.085, 0.05, 0.085, "#c09a70", 0, null));
+      if (z < 8.5) p.push(b(x, 0.5, z + 0.75, 0.055, 0.08, 1.5, "#b8936a"));
     }
   return p;
 }
@@ -457,41 +505,15 @@ const bagGeo = merge([
   box(0.05, 0.16, 0.02, "#f7f8fb", { pos: [0.08, 0.33, 0], rot: [0, 0, -0.3] }),
 ]);
 
-/** 芝生と 土の 道（かげ・色の むらも 1まいに 焼く）。 */
+/** 芝生（木もれ日・看板や 店の かげ）。 */
+const LAWN_AREA = [-10, -15, 10, 11] as const;
 const lawn: PaintFloor = (ctx) => {
-  ctx.fillStyle = "#b5d98f";
-  ctx.fillRect(-10, -15, 20, 26);
-  const rnd = random(12);
-  for (let i = 0; i < 90; i += 1)
-    pool(
-      ctx,
-      (rnd() - 0.5) * 20,
-      -15 + rnd() * 26,
-      0.8 + rnd() * 1.6,
-      0.6 + rnd(),
-      rnd() > 0.5 ? "#9cc97670" : "#cfe8a670",
-    );
-  // 土の 道（少し まがる）
-  ctx.strokeStyle = "#e9dcc0";
-  ctx.lineWidth = 3.9;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(0, 12);
-  ctx.bezierCurveTo(0.6, 4, -0.5, -4, 0, -16);
-  ctx.stroke();
-  ctx.strokeStyle = "#f4ead4";
-  ctx.lineWidth = 2.9;
-  ctx.stroke();
-  for (let i = 0; i < 70; i += 1)
-    pool(ctx, (rnd() - 0.5) * 3, -15 + rnd() * 26, 0.12, 0.09, "#c9b99a90");
-  for (const [x, z, r] of [
-    [-7.6, 5.4, 2.2],
-    [7.8, 6.6, 2.2],
-    [8.6, -5.8, 2.2],
-    [-8.6, -9.6, 2.2],
-  ] as const)
-    shade(ctx, x, z, r);
-  pool(ctx, SIGN[0], SIGN[2] - 0.1, 1.7, 0.7, "#4b5a3a80");
-  pool(ctx, STORY[0], STORY[2] - 0.2, 2.1, 0.9, "#4b5a3a80");
-  pool(ctx, SHOP[0], SHOP[2], 1.8, 2.1, "#4b5a3a88");
+  lawnPaint(ctx, LAWN_AREA, 12, 320);
+  for (const t of GROVE.slice(0, 4)) shade(ctx, t.p[0], t.p[2], 2.6, true);
+  pool(ctx, SIGN[0], SIGN[2] - 0.1, 1.7, 0.7, "#4b6a3a66");
+  pool(ctx, STORY[0], STORY[2] - 0.2, 2.1, 0.9, "#4b6a3a66");
+  pool(ctx, SHOP[0], SHOP[2], 1.8, 2.1, "#4b6a3a70");
 };
+/** 土の 道。 */
+const PATH_AREA = [-2.2, -15, 2.2, 11] as const;
+const path: PaintFloor = (ctx) => soilPath(ctx, PATH_AREA, 1.8, 12);

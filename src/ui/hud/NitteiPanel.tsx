@@ -18,6 +18,7 @@ import { spliceReply } from "@/lib/smart-reply";
 import { fill, t } from "@/lib/t";
 import { playActions } from "@/stages/play-store";
 import { GlossText } from "@/ui/GlossText";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 import { NitteiCalendar } from "@/ui/hud/NitteiCalendar";
 
@@ -35,7 +36,7 @@ export function NitteiPanel({ mode, onDone }: { mode: string; onDone: () => void
   const year = useMemo(() => gameYear(), []);
   return (
     <div
-      className="pop flex h-[min(96vh,var(--panel-h),700px)] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#c9d6e3] bg-white text-[#1f2328] shadow-2xl"
+      className="pop laptop text-ink flex h-[min(96vh,var(--panel-h),700px)] w-full max-w-6xl flex-col overflow-hidden"
       data-testid="nittei"
       data-step={step}
     >
@@ -56,7 +57,7 @@ function Header({ icon, title }: { icon: string; title: string }) {
   return (
     <header className="work-head flex items-center gap-3 px-4 py-2 text-white">
       <span aria-hidden className="text-2xl">
-        {icon}
+        <EmojiText text={icon} />
       </span>
       <span className="text-lg font-extrabold">
         <RubyText text={title} />
@@ -67,7 +68,7 @@ function Header({ icon, title }: { icon: string; title: string }) {
 
 function Ask({ text }: { text: string }) {
   return (
-    <p className="border-b border-[#d0d7de] bg-[#eef4fa] px-4 py-0.5 text-lg font-extrabold">
+    <p className="bg-[#fff0bd] px-5 pt-1.5 pb-0.5 text-xl leading-relaxed font-extrabold">
       <GlossText text={text} />
     </p>
   );
@@ -75,7 +76,7 @@ function Ask({ text }: { text: string }) {
 
 function Footer({ children }: { children: React.ReactNode }) {
   return (
-    <footer className="flex min-h-[4.5rem] items-center justify-end gap-3 border-t-2 border-[#d0d7de] bg-[#f6f8fa] px-4 py-1.5">
+    <footer className="flex min-h-[4.5rem] items-center justify-end gap-3 px-5 pt-1 pb-3">
       {children}
     </footer>
   );
@@ -85,7 +86,7 @@ function NextButton({ onDone, disabled = false }: { onDone: () => void; disabled
   return (
     <button
       type="button"
-      className="btn btn-primary"
+      className="btn btn-primary min-w-40 text-xl"
       disabled={disabled}
       onClick={onDone}
       data-testid="nittei-next"
@@ -142,13 +143,13 @@ function Find({ task, year, onDone }: { task: NitteiTask; year: number; onDone: 
         <div className="flex min-w-0 flex-1 items-center gap-4">
           <p className="shrink-0 font-extrabold" data-testid="nittei-count">
             <RubyText text={t("nittei.found")} />{" "}
-            <span className="text-2xl text-[#1f7a4d]">
+            <span className="text-4xl font-black text-[#1f7a4d]">
               {Math.min(found.length, task.need)} / {task.need}
             </span>
           </p>
           {msg && (
             <p
-              className={`min-w-0 font-extrabold ${msg.ok ? "text-[#1f7a4d]" : "text-[#b03a2e]"}`}
+              className={`min-w-0 ${msg.ok ? "say-ok" : "say-ng"}`}
               data-testid="nittei-verdict"
               data-ok={msg.ok ? "true" : "false"}
             >
@@ -181,19 +182,16 @@ function Sample({ task, year, onDone }: { task: NitteiTask; year: number; onDone
     <>
       <Header icon="✉️" title={t("nittei.sampleTitle")} />
       <Ask text={s.ask} />
-      <div className="min-h-0 flex-1 overflow-y-auto bg-[#f6f8fa] px-4 py-2">
-        <article
-          className="overflow-hidden rounded-xl border border-[#d0d7de] bg-white"
-          data-testid="nittei-sample"
-        >
-          <dl className="grid grid-cols-[auto_1fr] gap-x-2 border-b border-[#eaeef2] px-3 py-1 text-sm font-bold">
-            <dt className="text-[#57606a]">
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-3">
+        <article className="paper-card overflow-hidden" data-testid="nittei-sample">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-2 bg-[#f7f1e2] px-4 pt-2 pb-1 text-sm font-bold">
+            <dt className="text-[#6b5a4a]">
               <RubyText text={t("mail.fromLabel")} />
             </dt>
             <dd>
               <RubyText text={s.who} /> &lt;{s.address}&gt;
             </dd>
-            <dt className="text-[#57606a]">
+            <dt className="text-[#6b5a4a]">
               <RubyText text={t("mail.toLabel")} />
             </dt>
             <dd>
@@ -210,15 +208,15 @@ function Sample({ task, year, onDone }: { task: NitteiTask; year: number; onDone
               return (
                 <li
                   key={p.part}
-                  className="flex items-start gap-3 border-b border-dashed border-[#eaeef2] px-3 py-0.5 last:border-b-0"
+                  className="flex items-start gap-3 border-b-2 border-dashed border-[#eadcc0] px-4 py-1 last:border-b-0"
                   data-testid={`nittei-part-${p.part}`}
                 >
                   <span
-                    className={`mt-1 w-[5.5rem] shrink-0 rounded-full px-2 py-0.5 text-center text-sm leading-[1.9] font-extrabold text-white ${PART_COLOR[p.part] ?? "bg-[#57606a]"}`}
+                    className={`mt-1 w-[5.5rem] shrink-0 rounded-full px-2 pt-2 pb-0.5 text-center text-sm leading-[1.7] font-extrabold text-white ${PART_COLOR[p.part] ?? "bg-[#57606a]"}`}
                   >
                     <RubyText text={p.label} />
                   </span>
-                  <span className="flex min-w-0 flex-1 flex-col text-base leading-[1.9] font-bold">
+                  <span className="flex min-w-0 flex-1 flex-col text-lg leading-[1.9] font-bold">
                     {lines.map((line, i) => (
                       <span key={i}>
                         <GlossText text={p.part === "kenmei" ? kenmei : line} />
@@ -228,7 +226,7 @@ function Sample({ task, year, onDone }: { task: NitteiTask; year: number; onDone
                   {p.why && (
                     <button
                       type="button"
-                      className="mt-1 shrink-0 rounded-full border-2 border-[#8a63d2] bg-[#f3ecff] px-3 py-0.5 text-sm leading-[1.9] font-extrabold text-[#5b3aa6] hover:bg-[#e6daff]"
+                      className="btn btn-sub mt-1 min-h-0 shrink-0 rounded-full px-4 pt-1.5 pb-0.5 text-sm leading-[1.7]"
                       onClick={() => playActions.openWhy(p.why!)}
                       data-testid={`nittei-why-${p.part}`}
                     >
@@ -257,7 +255,7 @@ function Yamada({ task, onDone }: { task: NitteiTask; onDone: () => void }) {
       <Ask text={y.ask} />
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <ol
-          className="flex min-h-0 flex-col gap-1.5 overflow-y-auto border-r border-[#d0d7de] bg-[#f6f8fa] px-3 py-2"
+          className="flex min-h-0 flex-col gap-3 overflow-y-auto bg-[#eaf4f2] px-4 py-3"
           data-testid="nittei-yamada"
         >
           {y.mails.map((m, i) => {
@@ -265,19 +263,19 @@ function Yamada({ task, onDone }: { task: NitteiTask; onDone: () => void }) {
             return (
               <li
                 key={i}
-                className={`overflow-hidden rounded-xl border-2 bg-white ${mine ? "mr-16 border-[#f0b9a8]" : "ml-16 border-[#9db4cc]"}`}
+                className={`paper-card overflow-hidden ${mine ? "mr-14" : "ml-14"}`}
                 data-testid={`nittei-yamada-${i}`}
               >
                 <p
-                  className={`flex items-center gap-2 px-3 py-0.5 text-sm font-extrabold ${mine ? "bg-[#fff1ec] text-[#8f3a1f]" : "bg-[#eef4fa] text-[#1d3557]"}`}
+                  className={`flex items-center gap-2 px-4 pt-1.5 pb-0.5 text-base font-extrabold ${mine ? "bg-[#fde3d6] text-[#8f3a1f]" : "bg-[#d6eef0] text-[#1a5560]"}`}
                 >
-                  <span className="text-lg text-[#57606a]">{i + 1}</span>
+                  <span className="text-lg text-[#6b5a4a]">{i + 1}</span>
                   <RubyText text={mine ? t("nittei.yamadaFrom") : task.reply.who} />
-                  <span className="ml-auto text-[#57606a]">
+                  <span className="ml-auto text-[#6b5a4a]">
                     <RubyText text={m.at} />
                   </span>
                 </p>
-                <p className="px-3 text-sm font-bold text-[#57606a]">
+                <p className="px-3 text-sm font-bold text-[#6b5a4a]">
                   <RubyText text={t("mail.subjectLabel")} />
                   {"："}
                   {m.subject.trim() === "" || m.subject.endsWith(":") ? (
@@ -291,7 +289,7 @@ function Yamada({ task, onDone }: { task: NitteiTask; onDone: () => void }) {
                     m.subject
                   )}
                 </p>
-                <div className="px-3 pb-1 text-lg leading-[1.9] font-bold">
+                <div className="px-4 pb-2 text-lg leading-[1.9] font-bold">
                   {m.body.map((line, j) => (
                     <p key={j}>
                       <GlossText text={line} />
@@ -304,7 +302,7 @@ function Yamada({ task, onDone }: { task: NitteiTask; onDone: () => void }) {
         </ol>
         <div className="flex min-h-0 flex-col justify-center gap-3 overflow-y-auto px-4 py-2">
           <div
-            className="rounded-2xl border-[3px] border-[#e8a7b3] bg-[#fff3f5] px-4 py-3"
+            className="rounded-[var(--r-box)] bg-[#fde3e6] px-5 pt-4 pb-3"
             data-testid="nittei-yamada-count"
           >
             <p className="text-sm font-extrabold text-[#a33a52]">
@@ -314,7 +312,7 @@ function Yamada({ task, onDone }: { task: NitteiTask; onDone: () => void }) {
               <GlossText text={y.count} />
             </p>
           </div>
-          <div className="rounded-2xl border-[3px] border-[#9fd8b8] bg-[#ecfaf2] px-4 py-3">
+          <div className="rounded-[var(--r-box)] bg-[#d6f0e3] px-5 pt-4 pb-3">
             <p className="text-sm font-extrabold text-[#1f7a4d]">
               <RubyText text={t("nittei.mineTitle")} />
             </p>
@@ -398,24 +396,27 @@ function Reply({
       <Header icon="📥" title={t("nittei.replyTitle")} />
       <Ask text={added ? task.reply.writeAsk : addAsk} />
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="flex min-h-0 flex-col gap-2 overflow-y-auto border-r border-[#d0d7de] bg-[#f6f8fa] px-3 py-2">
+        <div className="flex min-h-0 flex-col gap-3 overflow-y-auto bg-[#eaf4f2] px-4 py-3">
           <article
-            className="overflow-hidden rounded-xl border-2 border-[#9db4cc] bg-white"
+            className="paper-card shrink-0 overflow-hidden"
             data-testid="nittei-reply-mail"
             data-change={change?.id ?? ""}
           >
-            <p className="bg-[#1d3557] px-3 py-1 font-extrabold text-white">
+            <p className="bg-[#d6eef0] px-4 pt-2 pb-1 font-extrabold text-[#1a5560]">
               <RubyText text={t("mail.arrived", { who: t("speaker.yamamoto") })} />
             </p>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-2 border-b border-[#eaeef2] px-3 py-0.5 text-sm font-bold">
-              <dt className="text-[#57606a]">
+            <dl className="grid grid-cols-[auto_1fr] gap-x-2 bg-[#f7f1e2] px-4 pt-1.5 pb-0.5 text-sm font-bold">
+              <dt className="text-[#6b5a4a]">
                 <RubyText text={t("mail.fromLabel")} />
               </dt>
               <dd>
                 <RubyText text={task.reply.who} /> &lt;{task.reply.address}&gt;
               </dd>
             </dl>
-            <div className="px-3 py-1 text-base leading-[2] font-bold">
+            {/* 書く 段に なったら 行の 間を つめて、下の「型」の 行まで 見える ように する */}
+            <div
+              className={`px-3 py-1 text-base font-bold ${added ? "leading-[1.75]" : "leading-[2]"}`}
+            >
               {body.map((line, i) => (
                 <p
                   key={i}
@@ -428,11 +429,8 @@ function Reply({
             </div>
           </article>
           {added && (
-            <div
-              className="rounded-xl border-2 border-[#d0d7de] bg-white px-3 py-1.5"
-              data-testid="nittei-write"
-            >
-              <p className="font-extrabold text-[#1d3557]">
+            <div className="paper-card px-4 py-2" data-testid="nittei-write">
+              <p className="font-extrabold text-[#1a5560]">
                 <RubyText text={t("nittei.replyLabel")} />
               </p>
               <input
@@ -446,7 +444,7 @@ function Reply({
                 }}
                 data-testid="nittei-input"
               />
-              <p className="text-sm leading-[1.9] font-bold text-[#57606a]">
+              <p className="text-sm leading-[1.9] font-bold text-[#6b5a4a]">
                 <RubyText text={t("mail.frame")} />
                 {"："}
                 <RubyText text={task.reply.frame} />
@@ -455,8 +453,11 @@ function Reply({
           )}
         </div>
         <div className="flex min-h-0 flex-col gap-1 overflow-y-auto px-3 py-2">
-          <p className="font-extrabold text-[#1d3557]">
-            <span aria-hidden>📅</span> <RubyText text={task.title} />
+          <p className="font-extrabold text-[#1a5560]">
+            <span aria-hidden>
+              <EmojiPic ch="📅" />
+            </span>{" "}
+            <RubyText text={task.title} />
           </p>
           <NitteiCalendar
             task={task}
@@ -469,7 +470,7 @@ function Reply({
           />
           {addMsg && (
             <p
-              className={`font-extrabold ${addMsg.ok ? "text-[#1f7a4d]" : "text-[#b03a2e]"}`}
+              className={`${addMsg.ok ? "say-ok" : "say-ng"}`}
               data-testid="nittei-add-verdict"
               data-ok={addMsg.ok ? "true" : "false"}
             >
@@ -506,12 +507,15 @@ function Reply({
         ) : (
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary min-w-40 text-xl"
             disabled={!added || text.trim().length === 0}
             onClick={send}
             data-testid="nittei-send"
           >
-            <span aria-hidden>📨</span> <RubyText text={t("mail.send")} />
+            <span aria-hidden>
+              <EmojiPic ch="📨" />
+            </span>{" "}
+            <RubyText text={t("mail.send")} />
           </button>
         )}
       </Footer>

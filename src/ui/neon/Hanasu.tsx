@@ -71,13 +71,13 @@ export function Hanasu({ onDone }: { onDone: (answer?: HanasuAnswer) => void }) 
       data-testid="hanasu"
       data-id={h.id}
     >
-      <div className="glass-rainbow pop text-ink flex max-h-[min(78dvh,var(--panel-h))] w-full max-w-4xl flex-col gap-3 overflow-y-auto overscroll-contain rounded-[26px] p-3.5 sm:p-5 [&>*]:shrink-0">
+      <div className="glass-rainbow pop text-ink flex max-h-[min(78dvh,var(--panel-h))] w-full max-w-4xl flex-col gap-3 overflow-y-auto overscroll-contain rounded-[var(--r-card)] p-3.5 sm:p-5 [&>*]:shrink-0">
         {h.show === "kiroku" && <KirokuTable />}
         {h.ask && (
           <div className="flex items-end gap-2">
             <div className="min-w-0 flex-1">
               <p className="flex flex-wrap items-center gap-2 text-sm font-extrabold">
-                <span className="inline-flex items-center rounded-full bg-[#5c463a] px-3.5 pt-1 pb-0.5 text-white">
+                <span className="inline-flex items-center rounded-full bg-[var(--c-brown-deep)] px-3.5 pt-1 pb-0.5 text-white">
                   <RubyText text={t(`speaker.${h.ask.who}` as UiKey)} />
                 </span>
               </p>

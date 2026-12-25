@@ -325,6 +325,31 @@ export function danjiri(c: Craft) {
 /** 神戸の 港の 赤い 塔。まん中が 細い、つづみの 形。 */
 export function portTower(c: Craft) {
   terrace(c, 0.9, 0.78);
+  // 広場: 石だたみ・花だん・海がわの 手すり
+  const cols = c.low ? 0 : 8,
+    lines = 7;
+  for (let i = 0; i < cols; i++)
+    for (let j = 0; j < lines; j++) {
+      if ((i + j) % 2) continue;
+      const x = -0.38 + (0.76 * i) / cols,
+        z = -0.31 + (0.62 * j) / lines,
+        w = 0.76 / cols,
+        d = 0.62 / lines;
+      c.face("#d9a98a", 1.05, [
+        [x, 0.008, z + d],
+        [x + w, 0.008, z + d],
+        [x + w, 0.008, z],
+        [x, 0.008, z],
+      ]);
+    }
+  for (const k of c.low ? [] : [-1, 1]) {
+    c.box(k * 0.33, 0.03, 0.26, 0.15, 0.05, 0.1, "#9a6a4d");
+    c.box(k * 0.33, 0.066, 0.26, 0.13, 0.035, 0.08, "#57a043", 0.8, 0.02);
+    for (const dx of [-0.04, 0, 0.04])
+      c.box(k * 0.33 + dx, 0.09, 0.265, 0.022, 0.018, 0.022, dx ? "#ff8fb8" : "#fff0a8");
+    c.beam([k * 0.21, 0.085, 0.345], [k * 0.4, 0.085, 0.345], 0.012, white);
+    for (const x of [0.21, 0.305, 0.4]) c.box(k * x, 0.045, 0.345, 0.014, 0.08, 0.014, white);
+  }
   c.drum(0, 0, 0, 0.3, 0.1, white, 12, 0.28);
   c.pane(0, 0.06, 0.29, 0.26, 0.06, lamp);
   const n = c.low ? 10 : 16,

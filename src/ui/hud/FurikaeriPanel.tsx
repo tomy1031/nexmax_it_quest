@@ -17,20 +17,14 @@ import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { StuckModel } from "@/ui/hud/StuckModel";
+import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
+import { EmojiText } from "@/ui/EmojiPic";
 
 /** 箱の 色（濃い 色の 地に 白い 字。1つ目 = 緑・2つ目 = こはく色）。 */
 const BOX_STYLE = [
-  {
-    head: "bg-[#1f7a4d]",
-    body: "border-[#1f7a4d] bg-[#eaf7ef]",
-    btn: "border-[#136848] bg-[#1f9b6c]",
-  },
-  {
-    head: "bg-[#a8620f]",
-    body: "border-[#a8620f] bg-[#fff4e2]",
-    btn: "border-[#7d4808] bg-[#c47a14]",
-  },
+  { tag: "tag-green", body: "bg-[#dff3e6]", btn: "btn-primary" },
+  { tag: "tag-amber", body: "bg-[#ffeecb]", btn: "btn-gold" },
 ] as const;
 
 type Step = "sort" | "reason" | "done";
@@ -95,43 +89,36 @@ export function FurikaeriPanel({ id, onDone }: { id: string; onDone: () => void 
       data-testid="furikaeri"
       data-step={step}
     >
-      <div className="pop text-ink flex max-h-[min(66vh,600px)] w-full max-w-5xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#d9cbb3] bg-[#f7f1e4] shadow-2xl">
-        <header className="work-head work-head-green flex items-center gap-3 px-4 py-2 text-white">
-          <span aria-hidden className="text-2xl">
-            🗂️
-          </span>
-          <span className="text-xl font-extrabold">
-            <RubyText text={sort.title} />
-          </span>
-        </header>
+      <div className="pop text-ink clip-board flex max-h-[min(82vh,640px)] w-full max-w-5xl flex-col overflow-hidden">
+        <PanelHead icon="🗂️" title={sort.title} paper />
 
         {step === "sort" ? (
-          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
-            <p className="cream-box rounded-2xl px-4 pt-3 pb-2 text-lg font-extrabold">
+          <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-5 pt-1.5 pb-2">
+            <p className="cream-box rounded-2xl px-4 pt-2.5 pb-1.5 text-lg font-extrabold">
               <GlossText text={sort.lead} />
             </p>
             {/* まだ 入れて いない カード（下の 2つの ボタンで 箱に 入れる） */}
-            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="furikaeri-cards">
+            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4" data-testid="furikaeri-cards">
               {sort.cards
                 .filter((c) => placement[c.id] === undefined)
                 .map((c) => (
                   <li
                     key={c.id}
-                    className="flex flex-col gap-1.5 rounded-2xl border-2 border-[#d9cbb3] bg-white p-2 shadow-sm"
+                    className="paper-card flex flex-col justify-between gap-1 px-2 pt-1.5 pb-2.5"
                     data-testid={`furikaeri-card-${c.id}`}
                   >
-                    <span className="flex items-center gap-2 text-lg leading-[2] font-extrabold">
+                    <span className="flex items-center gap-2 px-1 pt-1.5 text-lg leading-snug font-extrabold">
                       <span aria-hidden className="text-2xl">
-                        {c.icon}
+                        <EmojiText text={c.icon} />
                       </span>
                       <RubyText text={c.text} />
                     </span>
-                    <span className="flex gap-1.5">
+                    <span className="grid grid-cols-2 gap-1.5 sm:grid-cols-1">
                       {sort.boxes.map((b, i) => (
                         <button
                           key={b.id}
                           type="button"
-                          className={`flex min-h-11 flex-1 items-center justify-center gap-1 rounded-xl border-2 px-1 text-base font-extrabold text-white ${BOX_STYLE[i]!.btn}`}
+                          className={`btn min-h-11 justify-start gap-1.5 px-2 pt-1 pb-0.5 text-left text-base leading-snug break-keep max-sm:flex-col max-sm:justify-center max-sm:gap-0 max-sm:text-center max-sm:text-sm lg:min-h-10 ${BOX_STYLE[i]!.btn}`}
                           onClick={() => {
                             playSfx("click");
                             setPlacement((p) => place(sort, p, c.id, b.id));
@@ -139,7 +126,10 @@ export function FurikaeriPanel({ id, onDone }: { id: string; onDone: () => void 
                           aria-label={b.label}
                           data-testid={`furikaeri-put-${c.id}-${b.id}`}
                         >
-                          <span aria-hidden>{b.icon}</span>
+                          <span aria-hidden className="text-xl leading-none">
+                            <EmojiText text={b.icon} />
+                          </span>
+                          <RubyText text={b.label} />
                         </button>
                       ))}
                     </span>
@@ -147,43 +137,40 @@ export function FurikaeriPanel({ id, onDone }: { id: string; onDone: () => void 
                 ))}
             </ul>
             {done && (
-              <p
-                className="rounded-2xl bg-[#1f7a4d] px-4 py-2 text-lg font-extrabold text-white"
-                data-testid="furikaeri-sorted"
-              >
+              <p className="say-ok text-lg" data-testid="furikaeri-sorted">
                 <RubyText text={sort.sortDone} />
               </p>
             )}
             {/* 2つの 箱（入れた カードを 押すと もどる） */}
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2">
               {sort.boxes.map((b, i) => (
                 <section
                   key={b.id}
-                  className={`flex min-h-[7rem] flex-col overflow-hidden rounded-2xl border-2 ${BOX_STYLE[i]!.body}`}
+                  className={`flex min-h-[7.5rem] flex-col gap-1 rounded-[1.6rem] p-3 ${BOX_STYLE[i]!.body}`}
                   data-testid={`furikaeri-box-${b.id}`}
                 >
-                  <h3
-                    className={`flex items-center gap-2 px-3 py-1 text-lg font-extrabold text-white ${BOX_STYLE[i]!.head}`}
-                  >
-                    <span aria-hidden>{b.icon}</span>
-                    <RubyText text={b.label} />
-                    <span className="ml-auto text-base">
-                      {cardsIn(sort, placement, b.id).length}
+                  <h3 className={`tag self-start text-lg ${BOX_STYLE[i]!.tag}`}>
+                    <span aria-hidden>
+                      <EmojiText text={b.icon} />
                     </span>
+                    <RubyText text={b.label} />
+                    <span className="text-base">{cardsIn(sort, placement, b.id).length}</span>
                   </h3>
-                  <ul className="flex flex-wrap gap-1.5 p-2">
+                  <ul className="flex flex-wrap gap-2">
                     {cardsIn(sort, placement, b.id).map((c) => (
                       <li key={c.id}>
                         <button
                           type="button"
-                          className="flex items-center gap-1 rounded-xl border-2 border-[#d9cbb3] bg-white px-2 py-0.5 text-base leading-[2] font-bold"
+                          className="pick-card min-h-11 items-center gap-1 px-3 pt-1.5 pb-1 text-base leading-snug font-bold"
                           onClick={() => {
                             playSfx("click");
                             setPlacement((p) => unplace(p, c.id));
                           }}
                           data-testid={`furikaeri-in-${c.id}`}
                         >
-                          <span aria-hidden>{c.icon}</span>
+                          <span aria-hidden>
+                            <EmojiText text={c.icon} />
+                          </span>
                           <RubyText text={c.text} />
                           <span aria-hidden className="text-cocoa ml-1">
                             ↩
@@ -193,7 +180,7 @@ export function FurikaeriPanel({ id, onDone }: { id: string; onDone: () => void 
                     ))}
                   </ul>
                   <GlossChips
-                    className="px-2 pb-2"
+                    className=""
                     texts={cardsIn(sort, placement, b.id).map((c) => c.text)}
                   />
                 </section>
@@ -201,7 +188,7 @@ export function FurikaeriPanel({ id, onDone }: { id: string; onDone: () => void 
             </div>
           </div>
         ) : (
-          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
+          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 pt-3 pb-3">
             <div className="flex flex-wrap items-center gap-2">
               <p className="cream-box flex-1 rounded-2xl px-4 pt-3 pb-2 text-lg font-extrabold">
                 <GlossText text={sort.reason.lead} />
@@ -218,11 +205,7 @@ export function FurikaeriPanel({ id, onDone }: { id: string; onDone: () => void 
                     key={c.id}
                     type="button"
                     disabled={step === "done"}
-                    className={`flex items-center gap-1 rounded-xl border-2 px-2 py-0.5 text-base leading-[2] font-bold ${
-                      on
-                        ? `text-white ${BOX_STYLE[i < 0 ? 0 : i]!.btn} shadow-[0_0_0_3px_rgba(245,170,30,0.6)]`
-                        : "border-[#d9cbb3] bg-white"
-                    }`}
+                    className={`pick-card min-h-11 items-center gap-1 px-3 pt-1.5 pb-1 text-base leading-snug font-bold ${BOX_STYLE[i < 0 ? 0 : i]!.body}`}
                     onClick={() => {
                       playSfx("click");
                       setChosen(c.id);
@@ -231,7 +214,9 @@ export function FurikaeriPanel({ id, onDone }: { id: string; onDone: () => void 
                     aria-pressed={on}
                     data-testid={`furikaeri-pick-${c.id}`}
                   >
-                    <span aria-hidden>{c.icon}</span>
+                    <span aria-hidden>
+                      <EmojiText text={c.icon} />
+                    </span>
                     <RubyText text={c.text} />
                   </button>
                 );
@@ -243,13 +228,13 @@ export function FurikaeriPanel({ id, onDone }: { id: string; onDone: () => void 
               data-hint-target="furikaeri-frames"
               data-testid="furikaeri-frames"
             >
-              <span className="rounded-full bg-[#5c463a] px-3 pt-2 pb-0.5 text-sm font-extrabold text-white">
+              <span className="tag tag-teal">
                 <RubyText text={t("sheet.frame")} />
               </span>
               {sort.reason.frames.map((f) => (
                 <span
                   key={f}
-                  className="rounded-xl border-2 border-dashed border-[#c9a36a] bg-[#fff9e8] px-3 pt-2.5 pb-1 text-lg font-bold"
+                  className="cream-box rounded-2xl px-4 pt-3 pb-1.5 text-lg leading-snug font-bold"
                 >
                   <RubyText text={f} />
                 </span>
@@ -270,7 +255,7 @@ export function FurikaeriPanel({ id, onDone }: { id: string; onDone: () => void 
               <p
                 // カードが 多いと 下に かくれるので、判定が 出たら 見える 所まで 動かす
                 ref={(el) => el?.scrollIntoView({ block: "nearest" })}
-                className={`rounded-2xl px-4 py-2 text-xl font-extrabold text-white ${verdict ? "bg-[#1f7a4d]" : "bg-[#b03a2e]"}`}
+                className={`text-xl leading-[1.9] ${verdict ? "say-ok" : "say-ng"}`}
                 data-testid="furikaeri-verdict"
                 data-ok={verdict ? "1" : "0"}
               >
@@ -283,11 +268,11 @@ export function FurikaeriPanel({ id, onDone }: { id: string; onDone: () => void 
           </div>
         )}
 
-        <footer className="flex flex-wrap items-center gap-3 border-t-2 border-[#efe2c6] bg-[#fff9ec] p-3">
+        <footer className="flex flex-wrap items-center gap-3 px-5 pt-1.5 pb-3">
           {step === "reason" && (
             <button
               type="button"
-              className="btn btn-ghost min-h-12 px-5"
+              className="btn btn-sub min-h-12 px-5"
               onClick={() => {
                 playSfx("click");
                 setStep("sort");
@@ -301,7 +286,7 @@ export function FurikaeriPanel({ id, onDone }: { id: string; onDone: () => void 
           {step === "sort" && (
             <button
               type="button"
-              className="btn btn-primary ml-auto min-h-12 px-8 text-lg"
+              className="btn btn-primary ml-auto min-h-14 px-8 text-xl"
               disabled={!done}
               onClick={toReason}
               data-testid="furikaeri-next"
@@ -312,7 +297,7 @@ export function FurikaeriPanel({ id, onDone }: { id: string; onDone: () => void 
           {step === "reason" && (
             <button
               type="button"
-              className="btn btn-primary ml-auto min-h-12 px-6 text-lg"
+              className="btn btn-primary ml-auto min-h-14 px-8 text-xl"
               disabled={!chosen || !text.trim()}
               onClick={check}
               data-testid="furikaeri-check"
@@ -323,7 +308,7 @@ export function FurikaeriPanel({ id, onDone }: { id: string; onDone: () => void 
           {step === "done" && (
             <button
               type="button"
-              className="btn btn-primary ml-auto min-h-12 px-8 text-lg"
+              className="btn btn-primary ml-auto min-h-14 px-8 text-xl"
               onClick={() => {
                 playSfx("click");
                 onDone();

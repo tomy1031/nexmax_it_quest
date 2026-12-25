@@ -19,10 +19,10 @@ export function SecurityClickedPractice() {
 
   return (
     <div className="grid min-w-0 gap-3 p-3 sm:p-5" data-testid="sec-clicked-practice">
-      <h2 ref={intro} tabIndex={-1} className="text-lg leading-loose font-extrabold text-[#1d3557]">
+      <h2 ref={intro} tabIndex={-1} className="text-lg leading-loose font-extrabold text-[#17697a]">
         <RubyText text={t("sec.clicked.case")} />
       </h2>
-      <div className="rounded-xl border-2 border-[#c9d6e3] bg-[#f6f8fa] p-3 leading-loose font-bold">
+      <div className="cream-box rounded-[1.4rem] p-3 leading-loose font-bold">
         <p>
           <RubyText text={t("sec.clicked.caseTime")} />
         </p>
@@ -54,7 +54,7 @@ export function SecurityClickedPractice() {
               <input
                 id={id}
                 data-testid={id}
-                className="w-full rounded-lg border-2 border-[#9cb4ce] bg-white p-2 text-base"
+                className="input w-full text-base"
                 type="text"
                 lang="ja"
                 autoComplete="off"
@@ -96,7 +96,7 @@ export function SecurityClickedPractice() {
         </p>
       )}
       {confirmed && (
-        <div className="grid gap-2 rounded-xl border-2 border-[#a6ccba] bg-[#eef9f2] p-3 leading-loose font-bold">
+        <div className="cream-box grid gap-2 rounded-[1.4rem] p-3 leading-loose font-bold">
           <p ref={reply} tabIndex={-1} data-testid="sec-clicked-reply">
             <RubyText text={t("speaker.hendy") + "："} />
             <GlossText text={t("sec.clicked.reply")} />

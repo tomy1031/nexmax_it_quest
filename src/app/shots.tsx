@@ -18,7 +18,7 @@ import { IcocaCard, LaptopScreen, Phone, Receipt } from "@/factory/small-parts";
 import { Noren, VSign } from "@/factory/town-parts";
 import { Chibi } from "@/three/Chibi";
 import { FLAT, block, box, cyl, merge, paint } from "@/factory/kit";
-import { EYE_SLOTS } from "@/three/face-parts";
+import { EYES } from "@/three/avatar/face/eyes";
 import { NexmaxModel } from "@/three/Nexmax";
 import { Crowd } from "@/three/Crowd";
 import { player } from "@/three/player";
@@ -34,6 +34,7 @@ import { FOOD_SHOTS } from "@/app/food-shots";
 import { SCENE_SHOTS } from "@/app/scene-shots";
 import { AVATAR_SHOTS } from "@/app/avatar-shots";
 import type { AvatarConfig, HairStyle } from "@/lib/store";
+import { quilt, quiltMaterial } from "@/stages/stage1/home-finishes";
 
 const PLACES = placesJson as PlacesFile;
 const north = PLACES.platforms[0]!.tracks[1]!;
@@ -669,7 +670,7 @@ SHOTS["eyes-all"] = {
   light: "day",
   scene: () => (
     <>
-      {(Object.keys(EYE_SLOTS) as AvatarConfig["eyes"][]).map((e, i) => (
+      {(Object.keys(EYES) as AvatarConfig["eyes"][]).map((e, i) => (
         <group key={e} position={[-2.4 + (i % 6) * 0.96, 1.05 - Math.floor(i / 6) * 0.95, 0]}>
           <Chibi
             config={{
@@ -1357,10 +1358,8 @@ SHOTS["listening-shacho-neru"] = {
       <group position={[-0.02, 0.6, 0.95]} rotation={[-Math.PI / 2, 0, 0, "YXZ"]}>
         <Chibi config={NEWBIE} motion="sleep" />
       </group>
-      <mesh position={[-0.02, 0.72, 0.55]}>
-        <boxGeometry args={[1.25, 0.16, 1.05]} />
-        <meshStandardMaterial color="#9cc3e6" roughness={0.9} />
-      </mesh>
+      {/* 掛け布団は 家の 場面と 同じ 物（ベッドは 原点なので、家の 場面の ずれ 1.65 を 足す） */}
+      <mesh geometry={quilt(true)} material={quiltMaterial()} position={[0, 0, 1.65]} />
     </>
   ),
 };

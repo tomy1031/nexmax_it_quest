@@ -8,6 +8,7 @@ import { clearLoginDestination, getLoginDestination } from "@/lib/login-return";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { KANJI } from "@/lib/text/furigana";
+import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 import { LoadingStrip } from "@/ui/LoadingMeter";
 import { IconBookOpen, IconGearSolid, IconPlay } from "@/ui/icons";
@@ -268,11 +269,11 @@ export function TitleScreen() {
       {!needsLogin && (
         <button
           type="button"
-          className="btn btn-sky absolute top-3 right-3 z-10 px-4 py-2 text-sm"
+          className="btn btn-sky absolute top-3 right-3 z-10 px-4 pt-2.5 pb-1.5 text-sm leading-snug"
           onClick={() => navigate("/library?from=/")}
           data-testid="title-library"
         >
-          <span aria-hidden>📚</span>
+          <EmojiPic ch="📚" className="text-lg" />
           <RubyText text={t("library.entry")} />
         </button>
       )}

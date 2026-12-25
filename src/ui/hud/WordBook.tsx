@@ -5,12 +5,12 @@ import {
   defaultGrammarFilter,
   selectGrammar,
   jlptBadgeColor,
-  kindBadgeColor,
   kindIcon,
 } from "@/lib/grammar";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { wordById } from "@/lib/words";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 import { KnowButtons, WordHints, WordPicture } from "@/ui/hud/WordCard";
@@ -138,7 +138,7 @@ export function WordBook() {
     return (
       <div className="flex flex-col gap-3" data-testid="wordbook">
         <div
-          className="cream-box pop mx-auto flex w-full max-w-lg flex-col gap-3 rounded-[26px] bg-white px-6 py-5"
+          className="paper-card pop mx-auto flex w-full max-w-4xl flex-col gap-4 px-6 py-5"
           data-testid="wordbook-card"
           data-word={opened.word.id}
         >
@@ -153,7 +153,7 @@ export function WordBook() {
           <div className="flex justify-center">
             <button
               type="button"
-              className="btn btn-ghost"
+              className="btn btn-sub"
               onClick={() => setOpen(null)}
               data-testid="wordbook-back"
             >
@@ -167,75 +167,92 @@ export function WordBook() {
 
   return (
     <div className="flex flex-col gap-3" data-testid="wordbook">
-      {/* 上部 モード切りかえ: ことばノート / 文法ノート */}
-      <div className="flex flex-wrap items-center gap-2" role="tablist">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "words"}
-          onClick={() => setTab("words")}
-          data-testid="wordbook-tab-words"
-          className={`inline-flex items-center gap-1.5 rounded-full border-2 px-4 pt-2 pb-1 text-base leading-snug font-extrabold ${
-            tab === "words"
-              ? "border-[#146e48] bg-[#1f9b6c] text-white shadow-xs"
-              : "text-ink border-[#e6d4b3] bg-white hover:bg-[#f8efdc]"
-          }`}
-        >
-          <span aria-hidden>📖</span>
-          <RubyText text={t("words.tabWords")} />
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "grammar"}
-          onClick={() => setTab("grammar")}
-          data-testid="wordbook-tab-grammar"
-          className={`inline-flex items-center gap-1.5 rounded-full border-2 px-4 pt-2 pb-1 text-base leading-snug font-extrabold ${
-            tab === "grammar"
-              ? "border-[#155994] bg-[#1b74bc] text-white shadow-xs"
-              : "text-ink border-[#e6d4b3] bg-white hover:bg-[#f8efdc]"
-          }`}
-        >
-          <span aria-hidden>📝</span>
-          <RubyText text={t("words.tabGrammar")} />
-        </button>
+      {/* 上の 段: 左は ことばノート / 文法ノート の 切りかえ、右は ことばの 絞り込み */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "words"}
+            onClick={() => setTab("words")}
+            data-testid="wordbook-tab-words"
+            data-on={tab === "words"}
+            className="pick-card items-center gap-2 rounded-full px-6 pt-2.5 pb-1.5 text-xl leading-snug"
+          >
+            <span aria-hidden>
+              <EmojiPic ch="📖" />
+            </span>
+            <RubyText text={t("words.tabWords")} />
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "grammar"}
+            onClick={() => setTab("grammar")}
+            data-testid="wordbook-tab-grammar"
+            data-on={tab === "grammar"}
+            className="pick-card items-center gap-2 rounded-full px-6 pt-2.5 pb-1.5 text-xl leading-snug"
+          >
+            <span aria-hidden>
+              <EmojiPic ch="📝" />
+            </span>
+            <RubyText text={t("words.tabGrammar")} />
+          </button>
+        </div>
+        {tab === "words" && (
+          <div className="ml-auto flex flex-wrap gap-2">
+            <Chip
+              active={filter === "all"}
+              onClick={() => setFilter("all")}
+              label={t("words.filterAll")}
+              testid="wordbook-filter-all"
+            />
+            <Chip
+              active={filter === "unknown"}
+              onClick={() => setFilter("unknown")}
+              label={t("words.filterUnknown")}
+              testid="wordbook-filter-unknown"
+            />
+            <Chip
+              active={filter === "todo"}
+              onClick={() => setFilter("todo")}
+              label={t("words.filterTodo")}
+              testid="wordbook-filter-todo"
+            />
+          </div>
+        )}
       </div>
 
       {tab === "grammar" ? (
         <GrammarBook />
       ) : (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="flex items-baseline gap-3 text-xl font-extrabold">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:flex-nowrap">
+            <h3 className="flex shrink-0 items-baseline gap-3 text-2xl leading-relaxed font-black">
               <RubyText text={t("words.title")} />
               <span className="text-cocoa text-base" data-testid="wordbook-count">
                 <RubyText text={t("words.count", { n: list.length, star })} />
               </span>
             </h3>
-            <div className="flex flex-wrap gap-2">
-              <Chip
-                active={filter === "all"}
-                onClick={() => setFilter("all")}
-                label={t("words.filterAll")}
-                testid="wordbook-filter-all"
-              />
-              <Chip
-                active={filter === "unknown"}
-                onClick={() => setFilter("unknown")}
-                label={t("words.filterUnknown")}
-                testid="wordbook-filter-unknown"
-              />
-              <Chip
-                active={filter === "todo"}
-                onClick={() => setFilter("todo")}
-                label={t("words.filterTodo")}
-                testid="wordbook-filter-todo"
-              />
-            </div>
+            <p className="text-cocoa min-w-0 flex-1 text-right text-sm leading-loose font-bold">
+              <RubyText text={t(list.length >= QUIZ_MIN ? "quiz.lead" : "quiz.need")} />
+            </p>
+            <button
+              type="button"
+              className="btn btn-primary min-h-12 shrink-0 px-5 text-lg"
+              onClick={() => setQuiz(true)}
+              disabled={list.length < QUIZ_MIN}
+              data-testid="wordbook-quiz"
+            >
+              <EmojiPic ch="🎯" /> <RubyText text={t("quiz.start")} />
+            </button>
           </div>
 
           {/* JLPT レベル ＆ カテゴリ（IT用語・ビジネス用語・日本の生活）絞り込み */}
-          <div className="flex flex-wrap items-center gap-1.5" data-testid="wordbook-meta-filters">
+          <div
+            className="cream-box flex flex-wrap items-center gap-1 rounded-[var(--r-box)] px-2 py-2"
+            data-testid="wordbook-meta-filters"
+          >
             {(
               [
                 ["all", t("word.allLevels")],
@@ -253,17 +270,18 @@ export function WordBook() {
                 testid={`wordbook-level-${lv}`}
               />
             ))}
-            <span className="mx-1 h-4 w-px bg-[#e2d1b2]" aria-hidden />
+            <span className="mx-1 h-6 w-0.5 rounded bg-[#e2d1b2]" aria-hidden />
             {(
               [
-                ["all", t("word.allKinds")],
-                ["it", `💻 ${t("word.kind.it")}`],
-                ["work", `💼 ${t("word.kind.work")}`],
-                ["life", `🏠 ${t("word.kind.life")}`],
+                ["all", t("word.allKinds"), ""],
+                ["it", t("word.kind.it"), "💻"],
+                ["work", t("word.kind.work"), "💼"],
+                ["life", t("word.kind.life"), "🏠"],
               ] as const
-            ).map(([k, label]) => (
+            ).map(([k, label, icon]) => (
               <SmallChip
                 key={k}
+                icon={icon}
                 active={kindFilter === k}
                 onClick={() => setKindFilter(k)}
                 label={label}
@@ -273,7 +291,7 @@ export function WordBook() {
           </div>
 
           {places.length > 0 && (
-            <div className="flex flex-wrap gap-1.5" role="tablist" data-testid="wordbook-places">
+            <div className="flex flex-wrap gap-2" role="tablist" data-testid="wordbook-places">
               <PlaceTab
                 active={place === "all"}
                 onClick={() => setPlace("all")}
@@ -298,29 +316,16 @@ export function WordBook() {
 
           {place !== "all" && (
             <p
-              className="flex items-center gap-2 rounded-2xl bg-[#235d6e] px-4 py-1.5 text-lg font-extrabold text-white"
+              className="flex items-center gap-2 rounded-full bg-[#d6eef0] px-5 pt-2.5 pb-1 text-xl font-extrabold text-[#1a5560]"
               data-testid="wordbook-place-title"
               data-place={place}
             >
-              <span aria-hidden>{PLACE_ICON[place]}</span>
+              <span aria-hidden>
+                <EmojiPic ch={PLACE_ICON[place]} className="text-2xl" />
+              </span>
               <RubyText text={t("place.found", { place: t(PLACE_LABEL[place]) })} />
             </p>
           )}
-
-          <div className="cream-box flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-2.5">
-            <p className="text-base leading-loose font-bold">
-              <RubyText text={t(list.length >= QUIZ_MIN ? "quiz.lead" : "quiz.need")} />
-            </p>
-            <button
-              type="button"
-              className="btn btn-primary min-h-12 px-6 text-lg"
-              onClick={() => setQuiz(true)}
-              disabled={list.length < QUIZ_MIN}
-              data-testid="wordbook-quiz"
-            >
-              🎯 <RubyText text={t("quiz.start")} />
-            </button>
-          </div>
 
           <WeekLearned words={week} onOpen={setOpen} />
 
@@ -329,49 +334,44 @@ export function WordBook() {
               <RubyText text={t("words.empty")} />
             </p>
           ) : (
-            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {shown.map(({ word, note, place: wordPlace }) => (
                 <li key={word.id}>
                   <button
                     type="button"
-                    className="text-ink flex w-full items-center gap-3 rounded-2xl border-2 border-[#e6d4b3] bg-[#fffbf0] px-3 py-2 text-left hover:bg-[#f8efdc]"
+                    className="pick-card relative w-full items-center gap-3 rounded-[var(--r-box)] py-2 pr-3 pl-2 text-left"
                     onClick={() => setOpen(word.id)}
                     data-testid={`wordbook-row-${word.id}`}
                     data-place={wordPlace}
                   >
                     <WordPicture word={word} size="sm" />
-                    <span className="min-w-0 flex-1 text-2xl leading-[1.9] font-extrabold">
-                      <RubyText text={word.word} />
-                    </span>
-                    <span className="flex shrink-0 items-center gap-1">
-                      {word.jlpt && (
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-[11px] leading-none font-black text-white ${jlptBadgeColor(word.jlpt)}`}
-                        >
-                          {word.jlpt}
+                    <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
+                      <span className="pt-1 text-2xl leading-[1.6] font-extrabold">
+                        <RubyText text={word.word} />
+                      </span>
+                      <span className="flex flex-wrap items-center gap-1.5">
+                        {word.jlpt && (
+                          <span className={`tag ${jlptBadgeColor(word.jlpt)}`}>{word.jlpt}</span>
+                        )}
+                        <span title={t(`word.kind.${word.kind}` as UiKey)}>
+                          <EmojiPic ch={kindIcon(word.kind)} className="text-2xl" />
                         </span>
-                      )}
-                      <span
-                        className={`rounded-full px-1.5 py-0.5 text-xs leading-none text-white ${kindBadgeColor(word.kind)}`}
-                        title={t(`word.kind.${word.kind}` as UiKey)}
-                      >
-                        {kindIcon(word.kind)}
+                        {/* ぜんぶの ときは、出会った 場所の 札（場所の タブの ときは 出さない） */}
+                        {place === "all" && (
+                          <span className="tag tag-teal gap-1">
+                            <EmojiPic ch={PLACE_ICON[wordPlace]} />
+                            <RubyText text={t(PLACE_LABEL[wordPlace])} />
+                          </span>
+                        )}
                       </span>
                     </span>
-                    {/* ぜんぶの ときは、出会った 場所の 札（場所の タブの ときは 出さない） */}
-                    {place === "all" && (
-                      <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#235d6e] px-2.5 pt-1.5 pb-0.5 text-xs leading-snug font-extrabold text-white">
-                        <span aria-hidden>{PLACE_ICON[wordPlace]}</span>
-                        <RubyText text={t(PLACE_LABEL[wordPlace])} />
-                      </span>
-                    )}
                     {note.know !== undefined && (
-                      <span className="shrink-0 text-xl" data-testid={`wordbook-know-${word.id}`}>
-                        {note.know ? "😀" : "🤔"}
+                      <span className="shrink-0 text-3xl" data-testid={`wordbook-know-${word.id}`}>
+                        <EmojiPic ch={note.know ? "😀" : "🤔"} />
                       </span>
                     )}
                     <span
-                      className={`w-6 shrink-0 text-center text-xl ${note.ok ? "text-[#c47a14]" : "text-transparent"}`}
+                      className={`w-7 shrink-0 text-center text-2xl ${note.ok ? "text-[#e09a1c]" : "text-transparent"}`}
                       aria-hidden={!note.ok}
                     >
                       ★
@@ -391,6 +391,11 @@ export function WordBook() {
   );
 }
 
+/** 選ぶ 欄の 右の 矢印。 */
+const ARROW = `url("data:image/svg+xml,${encodeURIComponent(
+  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='M5 8l5 5 5-5' fill='none' stroke='#1a6b76' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>",
+)}")`;
+
 /** 教科書の課と JLPT は別の目安。新しい課を選ぶと、前の絞り込みを解除する。 */
 const scopes = ["first", "second"] as const;
 function GrammarBook() {
@@ -401,9 +406,9 @@ function GrammarBook() {
 
   return (
     <div className="flex min-w-0 flex-col gap-3" data-testid="grammar-book">
-      <div className="rounded-2xl border-2 border-[#d2e4ed] bg-[#f2f9ff] p-3">
+      <div className="rounded-[var(--r-box)] bg-[#dcedf5] px-5 pt-3 pb-4">
         <div className="flex flex-wrap items-baseline justify-between gap-1">
-          <h3 className="text-lg leading-loose font-extrabold text-[#155994]">
+          <h3 className="text-2xl leading-loose font-black text-[#155994]">
             <RubyText text={t("grammar.title")} />
           </h3>
           <p className="text-cocoa hidden text-sm leading-loose font-bold sm:block">
@@ -414,7 +419,8 @@ function GrammarBook() {
           <label className="min-w-0 flex-1 basis-28 sm:basis-40">
             <RubyText text={t("grammar.select")} className="block leading-loose" />
             <select
-              className="text-ink h-11 w-full rounded-xl border-2 border-[#a4c5d8] bg-white px-2 text-base"
+              className="input h-12 w-full appearance-none pr-10 text-lg"
+              style={{ background: `#fffefa ${ARROW} no-repeat right 0.8rem center / 1.4rem` }}
               data-testid="grammar-lesson"
               value={filter.scope}
               onChange={(event) => {
@@ -452,7 +458,7 @@ function GrammarBook() {
             <RubyText text={t("grammar.search")} className="block leading-loose" />
             <input
               type="search"
-              className="text-ink h-11 w-full rounded-xl border-2 border-[#a4c5d8] bg-white px-3 text-base"
+              className="input h-12 w-full text-lg"
               data-testid="grammar-search"
               placeholder={t("grammar.placeholder")}
               value={filter.query}
@@ -461,7 +467,7 @@ function GrammarBook() {
           </label>
           <button
             type="button"
-            className="min-h-11 rounded-xl bg-[#155994] px-3 pt-1 text-white"
+            className="btn btn-sky min-h-12 rounded-full px-5 pt-1.5 text-base"
             data-testid="grammar-reset"
             onClick={() => {
               setFilter(defaultGrammarFilter);
@@ -477,7 +483,7 @@ function GrammarBook() {
         type="button"
         aria-expanded={showFilters}
         onClick={() => setShowFilters(!showFilters)}
-        className="min-h-10 self-start rounded-xl border-2 border-[#e6d4b3] bg-white px-3 py-1 text-sm leading-loose font-bold sm:hidden"
+        className="pick-card min-h-10 self-start rounded-full px-4 py-1 text-sm leading-loose sm:hidden"
         data-testid="grammar-toggle"
       >
         <span aria-hidden>{showFilters ? "− " : "+ "}</span>
@@ -533,7 +539,7 @@ function GrammarBook() {
       {matches.length > 0 && <GrammarCards items={matches} />}
       {others.length > 0 && (
         <section className="space-y-2" data-testid="grammar-references">
-          <h4 className="rounded-xl bg-[#795032] px-3 py-1 text-sm leading-loose font-black text-white">
+          <h4 className="rounded-full bg-[#795032] px-5 pt-1.5 text-base leading-loose font-black text-white">
             <RubyText text={t("grammar.more", { n: others.length })} />
           </h4>
           {typeof filter.scope === "number" && (
@@ -555,26 +561,18 @@ function GrammarCards({ items }: { items: GrammarEntry[] }) {
       {items.map((g) => (
         <li
           key={g.id}
-          className="flex min-w-0 flex-col gap-2 rounded-2xl border-2 border-[#e6d4b3] bg-[#fffdf8] p-3 [overflow-wrap:anywhere] shadow-2xs"
+          className="paper-card flex min-w-0 flex-col gap-2.5 px-5 pt-3 pb-4 [overflow-wrap:anywhere]"
           data-testid={`grammar-card-${g.id}`}
           data-lesson={g.minna}
           data-match={g.reference?.kind ?? "exact"}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-ink text-xl leading-[1.8] font-black">
+            <p className="text-ink text-2xl leading-[1.8] font-black">
               <RubyText text={g.pattern} />
             </p>
             <div className="flex flex-wrap items-center gap-1.5">
-              {g.jlpt && (
-                <span
-                  className={`rounded-full px-2.5 py-1 text-xs leading-none font-black text-white ${jlptBadgeColor(g.jlpt)}`}
-                >
-                  {g.jlpt}
-                </span>
-              )}
-              <span
-                className={`inline-block rounded-full px-2.5 pt-2.5 pb-1 text-xs leading-snug font-extrabold text-white ${g.reference ? "bg-[#795032]" : "bg-[#155994]"}`}
-              >
+              {g.jlpt && <span className={`tag ${jlptBadgeColor(g.jlpt)}`}>{g.jlpt}</span>}
+              <span className={`tag ${g.reference ? "bg-[#795032]" : "bg-[#155994]"}`}>
                 <RubyText
                   text={
                     g.reference
@@ -586,7 +584,7 @@ function GrammarCards({ items }: { items: GrammarEntry[] }) {
             </div>
           </div>
           {g.reference && (
-            <div className="rounded-xl border border-[#dec6a6] bg-[#fff7eb] px-3 py-2 text-sm leading-loose font-bold">
+            <div className="rounded-[1.1rem] bg-[#fff0bd] px-4 pt-2 pb-1 text-sm leading-loose font-bold">
               {g.reference.kind === "unverified" ? (
                 <RubyText text={t("grammar.unverifiedNote")} />
               ) : (
@@ -604,37 +602,37 @@ function GrammarCards({ items }: { items: GrammarEntry[] }) {
               )}
             </div>
           )}
-          <div className="cream-box rounded-xl px-3 py-2">
-            <p className="text-ink text-base leading-[1.9] font-bold">
+          <div className="cream-box rounded-[1.1rem] px-4 pt-2 pb-2">
+            <p className="text-ink text-lg leading-[1.9] font-bold">
               <RubyText text={g.easy} />
             </p>
-            <p lang="en" className="text-cocoa text-xs font-extrabold">
+            <p lang="en" className="text-cocoa text-sm font-extrabold">
               {g.en}
             </p>
           </div>
-          <div className="flex flex-col gap-1.5 rounded-xl border border-[#efe2c8] bg-white px-3 py-2">
+          <div className="flex flex-col gap-2 px-1">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
                 <div className="mb-1 flex flex-wrap items-center gap-1">
-                  <span className="inline-block rounded-full bg-[#235d6e] px-2.5 pt-2.5 pb-0.5 text-[10px] leading-snug font-extrabold text-white">
+                  <span className="tag tag-teal">
                     <RubyText text={t("word.used")} />
                   </span>
-                  <span className="inline-block rounded-full bg-[#6e5648] px-2.5 pt-2.5 pb-0.5 text-[10px] leading-snug font-extrabold text-white">
+                  <span className="tag bg-[#6e5648]">
                     <RubyText text={g.used.where} />
                   </span>
                 </div>
-                <p className="text-ink text-sm leading-[1.95] font-bold">
+                <p className="text-ink text-base leading-[1.95] font-bold">
                   <RubyText text={g.used.text} />
                 </p>
               </div>
               <SpeakButton text={g.used.text} who="nexmax" variant="icon" />
             </div>
-            <div className="flex items-start justify-between gap-2 border-t border-[#f3e7d0] pt-1.5">
+            <div className="flex items-start justify-between gap-2 border-t-2 border-dashed border-[#eadcc0] pt-2.5">
               <div className="min-w-0 flex-1">
-                <span className="mb-1 inline-block rounded-full bg-[#1f8a5e] px-2.5 pt-2.5 pb-0.5 text-[10px] leading-snug font-extrabold text-white">
+                <span className="tag tag-green mb-1">
                   <RubyText text={t("word.example")} />
                 </span>
-                <p className="text-ink text-sm leading-[1.95] font-bold">
+                <p className="text-ink text-base leading-[1.95] font-bold">
                   <RubyText text={g.example} />
                 </p>
               </div>
@@ -651,7 +649,7 @@ function GrammarCards({ items }: { items: GrammarEntry[] }) {
 function WeekLearned({ words, onOpen }: { words: WordEntry[]; onOpen: (id: string) => void }) {
   return (
     <section
-      className="flex flex-col gap-2 rounded-2xl border-2 border-[#f2d48a] bg-[#fff6dc] px-4 py-2.5"
+      className="flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-[var(--r-box)] bg-[#fff0bd] px-5 py-2"
       data-testid="wordbook-week"
       data-n={words.length}
     >
@@ -660,10 +658,7 @@ function WeekLearned({ words, onOpen }: { words: WordEntry[]; onOpen: (id: strin
           ★
         </span>
         <RubyText text={t("words.week")} />
-        <span
-          className="rounded-full bg-[#b06d12] px-2.5 py-0.5 text-sm text-white"
-          data-testid="wordbook-week-count"
-        >
+        <span className="tag tag-amber text-sm" data-testid="wordbook-week-count">
           {t("words.weekCount", { n: words.length })}
         </span>
       </h4>
@@ -677,7 +672,7 @@ function WeekLearned({ words, onOpen }: { words: WordEntry[]; onOpen: (id: strin
             <li key={w.id}>
               <button
                 type="button"
-                className="text-ink flex items-center gap-1.5 rounded-full border-2 border-[#e6d4b3] bg-white py-0.5 pr-3 pl-1 text-lg leading-[1.9] font-extrabold hover:bg-[#f8efdc]"
+                className="pick-card items-center gap-2 py-1 pr-4 pl-1 text-lg leading-[1.7]"
                 onClick={() => onOpen(w.id)}
                 data-testid={`wordbook-week-${w.id}`}
               >
@@ -706,7 +701,7 @@ function Chip({
   return (
     <button
       type="button"
-      className={`rounded-full border-2 px-4 pt-2 pb-1 text-sm leading-snug font-extrabold ${active ? "border-[#48362c] bg-[#6e5648] text-white" : "text-ink border-[#e6d4b3] bg-white"}`}
+      className="pick-card items-center rounded-full px-5 pt-2 pb-1 text-base leading-snug"
       onClick={onClick}
       aria-pressed={active}
       data-testid={testid}
@@ -721,24 +716,23 @@ function SmallChip({
   onClick,
   label,
   testid,
+  icon = "",
 }: {
   active: boolean;
   onClick: () => void;
   label: string;
   testid: string;
+  icon?: string;
 }) {
   return (
     <button
       type="button"
-      className={`rounded-full border-2 px-3 pt-2.5 pb-1 text-xs leading-snug font-extrabold transition ${
-        active
-          ? "border-[#1b4a58] bg-[#235d6e] text-white"
-          : "text-ink border-[#e6d4b3] bg-white hover:bg-[#f8efdc]"
-      }`}
+      className="pick-card min-h-10 items-center gap-1 rounded-full px-2.5 pt-2 pb-1 text-sm leading-snug"
       onClick={onClick}
       aria-pressed={active}
       data-testid={testid}
     >
+      {icon && <EmojiPic ch={icon} className="text-lg" />}
       <RubyText text={label} />
     </button>
   );
@@ -764,18 +758,17 @@ function PlaceTab({
     <button
       type="button"
       role="tab"
-      className={`flex items-center gap-1.5 rounded-t-2xl rounded-b-md border-2 px-3 pt-2 pb-1 text-base leading-snug font-extrabold ${active ? "border-[#1b4a58] bg-[#235d6e] text-white" : "text-ink border-[#e6d4b3] bg-[#fffbf0] hover:bg-[#f8efdc]"}`}
+      data-on={active}
+      className="pick-card items-center gap-1.5 rounded-full px-3.5 pt-2 pb-1 text-base leading-snug"
       onClick={onClick}
       aria-selected={active}
       data-testid={testid}
     >
-      <span aria-hidden>{icon}</span>
-      <RubyText text={label} />
-      <span
-        className={`rounded-full px-1.5 text-xs ${active ? "bg-white/25 text-white" : "bg-[#efe2c8] text-[#6e5648]"}`}
-      >
-        {n}
+      <span aria-hidden>
+        <EmojiText text={icon} />
       </span>
+      <RubyText text={label} />
+      <span className="rounded-full bg-[#efe2c8] px-2 text-xs text-[#6e5648]">{n}</span>
     </button>
   );
 }

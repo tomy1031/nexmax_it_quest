@@ -107,9 +107,16 @@ test("ステージ選択からアバターづくりスタジオを開き、お�
   await page.getByTestId("avatar-mouth-cat").click();
   await page.getByTestId("avatar-tab-cheek").click();
   await page.getByTestId("avatar-cheek-heart").click();
+  await page.getByTestId("avatar-tab-faceMark").click();
   await page.getByTestId("avatar-mark-bandaid").click();
   await page.waitForTimeout(600);
   await page.screenshot({ path: "e2e-screens/avatar-tab-face-done.png" });
+
+  // 着ぐるみには 付けられない 小物が あるので、ふだんの 服に 着がえる
+  await page.getByTestId("avatar-cat-items").click();
+  await expect(page.getByTestId("avatar-tab-neckwear")).toHaveCount(0);
+  await page.getByTestId("avatar-cat-outfit").click();
+  await page.getByTestId("avatar-outfit-casual").click();
 
   // 小物タブ: ぼうし・めがね・首もと（クロマー）・かざり
   await page.getByTestId("avatar-cat-items").click();

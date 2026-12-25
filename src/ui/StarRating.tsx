@@ -27,10 +27,10 @@ export function StarRating({
         return (
           <svg key={n} viewBox="0 0 24 24" className={`${dim} shrink-0`} aria-hidden="true">
             <path
-              d="M12 2.4l2.92 5.92 6.53.95-4.72 4.6 1.12 6.5L12 17.3l-5.85 3.07 1.12-6.5-4.72-4.6 6.53-.95L12 2.4z"
-              fill={filled ? "#f5b82e" : "#e5dccb"}
-              stroke={filled ? "#b87609" : "#b8ab96"}
-              strokeWidth="1.6"
+              d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"
+              fill={filled ? "#ffc93f" : "#efe5d2"}
+              stroke={filled ? "#e59a16" : "#d6c8ae"}
+              strokeWidth="3"
               strokeLinejoin="round"
             />
           </svg>

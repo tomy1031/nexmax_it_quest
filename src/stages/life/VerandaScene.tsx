@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
+import { ArtQuads, type ArtItem } from "@/factory/art";
 import { FLAT } from "@/factory/kit";
 import { Prop, SkyDome } from "@/factory/props";
 import { TownBackdrop } from "@/factory/town-backdrop";
@@ -15,6 +16,7 @@ import {
   poleGeometry,
   SAO,
   SAO_IN,
+  saokakeGeometry,
   VE_BLOCKS,
   VE_D,
   VE_W,
@@ -35,6 +37,13 @@ import { WordSpot } from "@/three/WordSpot";
  *   地点: mado／アップ: sora（空）／押せる 物: hachi・gomibako・sao・mado
  *   演出（fx）: hachi-in・gomibako-in・sao-in
  */
+/** 細い 棒の かげは にじんで よごれに 見えるので、落とさない。 */
+const NO_SHADOW = { noShadow: true };
+/** 窓の 中の おくの かべ（自分の 部屋の 絵）。 */
+const ROOM_ART: ArtItem[] = [
+  { at: [0, 1.25, -1.66], size: [3.3, 2.5], cell: 1, crop: [0, 0, 1, 0.785] },
+];
+
 const useWait = (id: string) => usePlay((s) => s.waitingFor === `click:${id}`);
 
 export function VerandaScene() {
@@ -57,6 +66,7 @@ export function VerandaScene() {
   const geo = useMemo(
     () => ({
       room: verandaGeometry(),
+      kake: saokakeGeometry(),
       bin: binGeometry(),
       pole: poleGeometry(true),
       poleIn: poleGeometry(false),
@@ -91,13 +101,23 @@ export function VerandaScene() {
   return (
     <>
       <hemisphereLight args={["#eef3f8", "#b3b0a8", 1.7]} />
-      <directionalLight position={[2, 7, 6]} intensity={0.75} color="#e8eef5" />
+      <directionalLight position={[2, 7, 6]} intensity={1.0} color="#dfe9f7" />
       <ambientLight intensity={0.4} />
       <pointLight position={[0, 2.1, -0.8]} intensity={2.4} distance={3.4} color="#ffe2b8" />
       {/* 台風の 前の 空と、下に 見える 町 */}
       <SkyDome top="#56657a" bottom="#c9cfd2" clouds={0.85} cloudColor="#a3adb9" sun="#e0dccf" />
-      <TownBackdrop y={-7.2} near={13} far={64} haze="#b9c2c9" ground="#a9b09f" seed={12} />
+      <TownBackdrop
+        y={-7.2}
+        near={13}
+        far={64}
+        haze="#96a3ad"
+        ground="#a9b79a"
+        tone="#98a3b0"
+        seed={12}
+      />
       <mesh geometry={geo.room} material={FLAT} />
+      <ArtQuads name="doorway-rooms" items={ROOM_ART} grid={[2, 1]} />
+      <mesh geometry={geo.kake} material={FLAT} raycast={() => null} userData={NO_SHADOW} />
       <WalkSurface size={[VE_W, VE_D]} center={[0, VE_D / 2]} />
       {/* 窓の ガラス（右 半分。左は 開いて いる） */}
       <mesh position={[MADO_W / 4, MADO_H / 2, -0.02]} material={glass} raycast={() => null}>
@@ -133,7 +153,9 @@ export function VerandaScene() {
         marker={[0.1, SAO[1] + 0.22, SAO[2]]}
         disabled={!sao}
       >
-        {!has("sao") && <mesh geometry={geo.pole} material={FLAT} position={SAO} />}
+        {!has("sao") && (
+          <mesh geometry={geo.pole} material={FLAT} position={SAO} userData={NO_SHADOW} />
+        )}
         <mesh position={SAO}>
           <boxGeometry args={[3.4, 0.3, 0.3]} />
           {hit}

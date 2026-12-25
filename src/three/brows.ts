@@ -1,4 +1,5 @@
-import type { EyebrowStyle } from "@/lib/store";
+import type { EyebrowStyle, HairStyle } from "@/lib/store";
+import { lightOf, mix, times } from "@/three/avatar/face/ink";
 
 /**
  * まゆの 形。線を プログラムで 描く（はじめの 絵は「たれまゆ」と「きりっ」の 向きが 逆で、太さも ばらばらだった。
@@ -23,7 +24,48 @@ interface BrowShape {
 }
 
 export const BROW_SHAPES: Record<EyebrowStyle, BrowShape> = {
-  // ── ふつうの 6つ ──
+  // ── ふつう ──
+  // ほそい・みじかい・まるい・りりしい（太さが 外へ しぼむ）
+  thin: {
+    kind: "curve",
+    points: [
+      [-0.92, -0.2],
+      [0.02, 0.7],
+      [0.94, -0.24],
+    ],
+    weight: 0.62,
+    ends: [0.7, 0.5],
+  },
+  short: {
+    kind: "curve",
+    points: [
+      [-0.5, -0.02],
+      [0, 0.26],
+      [0.54, -0.1],
+    ],
+    weight: 1.75,
+    ends: [0.9, 0.8],
+  },
+  round: {
+    kind: "curve",
+    points: [
+      [-0.74, -0.34],
+      [0, 1.04],
+      [0.78, -0.4],
+    ],
+    weight: 1.55,
+    ends: [0.92, 0.88],
+  },
+  strong: {
+    kind: "curve",
+    points: [
+      [-0.94, -0.34],
+      [0.3, 0.7],
+      [0.98, 0.16],
+    ],
+    weight: 1.9,
+    ends: [0.9, 0.5],
+  },
   // やさしい: ひくい まるい 弓
   soft: {
     kind: "curve",
@@ -201,15 +243,34 @@ export function browPoint(style: EyebrowStyle, t: number): Point {
   return [x, p[1] + ((x - p[0]) / (q[0] - p[0])) * (q[1] - p[1])];
 }
 
-/** まゆの 色。髪の 色を 少し こくする。白や 金の 髪は、はだの 上で 見えるように もっと こく する。
+/** まゆの 色。髪の 色を 少し こくする。明るい 髪は、はだを 暗くした 色を まぜて、いつも はだより 暗く する（白い 髪・こい はだでも 見える）。
  * 髪の 色が ない 古い 保存でも、顔が 描けなく ならない ように こげ茶に する。 */
-export function browColor(hair: string | undefined): string {
-  const n = parseInt((hair ?? "#4a3326").replace("#", ""), 16);
-  const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  const light = (0.299 * rgb[0]! + 0.587 * rgb[1]! + 0.114 * rgb[2]!) / 255;
-  const k = 0.85 - 0.3 * Math.min(1, Math.max(0, (light - 0.45) / 0.35));
-  return `rgb(${rgb.map((v) => Math.round(v * k)).join(",")})`;
+export function browColor(hair: string | undefined, skin = "#fde5d0"): string {
+  const own = hair ?? "#4a3326";
+  const light = Math.min(1, Math.max(0, (lightOf(own) / 255 - 0.45) / 0.35));
+  const base = times(own, 0.85 - 0.3 * light);
+  const dark = times(skin, 0.36);
+  // はだの 明るさの 56% より 暗く なるまで まぜる
+  const over = (lightOf(base) - lightOf(skin) * 0.56) / (lightOf(base) - lightOf(dark));
+  return mix(base, dark, lightOf(base) > lightOf(dark) ? Math.max(0.3 * light, over) : 0);
 }
+
+/**
+ * 前髪が まゆの 半分を かくす 髪では、まゆを 目の 方へ 下げて 内へ よせる（[下へ, 内へ] mm）。
+ * 内がわの 短い はしだけが 残ると、こまった 顔に 見える。髪の 形を 変えたら はかり直す（前髪と まゆの 重なりが 1割より 少なく なる 量）。
+ */
+export const BROW_TUCK: Partial<Record<HairStyle, readonly [down: number, inward: number]>> = {
+  side: [5, 0],
+  center: [13, 3],
+  pixie: [12, 9],
+  bowl: [9, 0],
+  wavy: [11, 0],
+  curtain: [12, 9],
+  shaggy: [10, 0],
+  catbuns: [13, 3],
+  hime: [10, 0],
+  osage: [11, 0],
+};
 
 interface Dot {
   x: number;

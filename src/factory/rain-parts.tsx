@@ -1,8 +1,9 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { CanvasPanel } from "@/factory/CanvasPanel";
-import { block, cyl, FLAT, merge, paint } from "@/factory/kit";
+import { block, cyl, FLAT, merge, paint, shade } from "@/factory/kit";
 import { LINE } from "@/factory/signs";
 import { drawRuby, FONT_FAMILY, roundRect } from "@/factory/text-canvas";
 import { useSettings } from "@/lib/store";
@@ -38,7 +39,7 @@ const RAIN_BOX: V3 = [16, 9, 16];
  * 降る 雨（細い 線を たくさん。カメラの まわりだけに 降らせて、カメラに ついて いく）。
  * 1つの 線の かたまり（1回の 描画）。low の 画質では 数を 半分に する。
  */
-export function Rain({ count = 900 }: { count?: number }) {
+export function Rain({ count = 1300 }: { count?: number }) {
   const low = useSettings((s) => s.quality) === "low";
   const n = low ? Math.round(count / 2) : count;
   const camera = useThree((s) => s.camera);
@@ -76,21 +77,84 @@ export function Rain({ count = 900 }: { count?: number }) {
       a[o] = x;
       a[o + 1] = d.y;
       a[o + 2] = z;
-      a[o + 3] = x + 0.04;
-      a[o + 4] = d.y + 0.7;
+      a[o + 3] = x + 0.02;
+      a[o + 4] = d.y + 0.34;
       a[o + 5] = z;
     });
     attr.needsUpdate = true;
   });
   return (
     <lineSegments ref={lines} geometry={geo} frustumCulled={false} raycast={() => null}>
-      <lineBasicMaterial color="#8ea5bd" transparent opacity={0.7} depthWrite={false} />
+      <lineBasicMaterial color="#f2f8ff" transparent opacity={0.5} depthWrite={false} />
     </lineSegments>
   );
 }
 
+/** 水たまりの 絵（ふちは やわらかく、中に 空と 雲が うつる）。1回だけ かく。 */
+let puddleMat: THREE.MeshBasicMaterial | null = null;
+function puddleMaterial(): THREE.MeshBasicMaterial {
+  if (puddleMat) return puddleMat;
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 160;
+  const ctx = canvas.getContext("2d")!;
+  ctx.translate(128, 80);
+  const blob = (k: number) => {
+    ctx.beginPath();
+    for (let i = 0; i <= 48; i += 1) {
+      const a = (i / 48) * Math.PI * 2;
+      const r = k * (0.86 + 0.08 * Math.sin(3 * a + 0.6) + 0.05 * Math.sin(5 * a + 2));
+      ctx.lineTo(Math.cos(a) * 122 * r, Math.sin(a) * 74 * r);
+    }
+    ctx.closePath();
+  };
+  ctx.filter = "blur(3px)";
+  blob(1);
+  ctx.fillStyle = "rgba(118,130,148,0.4)";
+  ctx.fill();
+  const sky = ctx.createLinearGradient(0, -70, 0, 70);
+  sky.addColorStop(0, "rgba(176,196,214,0.62)");
+  sky.addColorStop(1, "rgba(224,233,241,0.62)");
+  blob(0.94);
+  ctx.fillStyle = sky;
+  ctx.fill();
+  // うつった 雲
+  ctx.filter = "blur(5px)";
+  ctx.fillStyle = "rgba(255,255,255,0.4)";
+  for (const [x, y, w] of [
+    [-40, -12, 34],
+    [-14, -20, 26],
+    [44, 14, 36],
+    [16, 24, 24],
+  ] as const) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, w, w * 0.32, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // 雨つぶの 輪
+  ctx.filter = "none";
+  ctx.strokeStyle = "rgba(255,255,255,0.6)";
+  ctx.lineWidth = 2;
+  for (const [x, y, w] of [
+    [-62, 14, 15],
+    [30, -22, 19],
+    [30, -22, 10],
+    [72, 10, 11],
+    [-8, 34, 13],
+  ] as const) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, w, w * 0.6, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  puddleMat = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false });
+  return puddleMat;
+}
+
 /**
- * ぬれた 地面（少し 暗く、光る 板を 上に 重ねる）と 水たまり。歩く 所の 当たりには しない。
+ * ぬれた 地面（うすい 水の 色の 板を 上に 重ねる）と、空が うつる 水たまり。歩く 所の 当たりには しない。
+ * 水たまりは まとめて 1回で 描く。
  */
 export function WetGround({
   size,
@@ -101,6 +165,21 @@ export function WetGround({
   center?: [number, number];
   puddles?: [number, number, number][];
 }) {
+  const pools = useMemo(
+    () =>
+      puddles.length
+        ? mergeGeometries(
+            puddles.map(([x, z, r], i) =>
+              new THREE.PlaneGeometry(r * 2.3, r * 1.4)
+                .rotateX(-Math.PI / 2)
+                .rotateY(((i * 37) % 9) * 0.06 - 0.24 + (i % 2) * Math.PI)
+                .translate(x, 0, z),
+            ),
+          )
+        : null,
+    [puddles],
+  );
+  useEffect(() => () => pools?.dispose(), [pools]);
   return (
     <group raycast={() => null}>
       <mesh
@@ -110,51 +189,71 @@ export function WetGround({
       >
         <planeGeometry args={size} />
         <meshStandardMaterial
-          color="#4f6276"
+          color="#7f97b4"
           transparent
-          opacity={0.22}
+          opacity={0.2}
           roughness={0.15}
           metalness={0.1}
           depthWrite={false}
         />
       </mesh>
-      {puddles.map(([x, z, r], i) => (
+      {pools && (
         <mesh
-          key={i}
-          position={[x, 0.035, z]}
-          rotation={[-Math.PI / 2, 0, 0]}
-          scale={[1, 0.6, 1]}
+          geometry={pools}
+          material={puddleMaterial()}
+          position={[0, 0.035, 0]}
+          renderOrder={1}
           raycast={() => null}
-        >
-          <circleGeometry args={[r, 18]} />
-          <meshStandardMaterial
-            color="#9fb9d2"
-            transparent
-            opacity={0.55}
-            roughness={0.05}
-            metalness={0.2}
-            depthWrite={false}
-          />
-        </mesh>
-      ))}
+        />
+      )}
     </group>
   );
 }
 
 // ── 傘 ──────────────────────────────────────
 
-/** 開いた 傘の 高さ（ちびキャラの 頭の 上）。 */
-const CANOPY_Y = 2.05;
+/** 開いた 傘の 高さ（ちびキャラの 頭の すぐ 上）。 */
+const CANOPY_Y = 1.72;
+/** 自分の 傘の 色（家の 傘立ての 傘と 同じ、明るい 青）。 */
+const MY_UMBRELLA = "#5aa3dd";
+
+/** 傘の 布（8まいの 布を つないだ、ふくらんだ 形。ふちは 骨と 骨の 間が 少し 上がる）。 */
+function canopy(color: string): THREE.BufferGeometry {
+  const g = new THREE.SphereGeometry(1, 32, 6, 0, Math.PI * 2, 0, Math.PI * 0.42);
+  const p = g.getAttribute("position");
+  const v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i += 1) {
+    v.fromBufferAttribute(p, i);
+    const a = Math.atan2(v.z, v.x);
+    const out = Math.hypot(v.x, v.z);
+    const fold = Math.abs(Math.sin(a * 4));
+    const k = 1 - 0.07 * fold * out;
+    p.setXYZ(i, v.x * 0.66 * k, (v.y - 1) * 0.5 + 0.045 * fold * out * out, v.z * 0.66 * k);
+  }
+  g.computeVertexNormals();
+  return paint(g, color);
+}
 
 function openUmbrellaGeo(color: string): THREE.BufferGeometry {
-  const canopy = paint(new THREE.ConeGeometry(0.62, 0.26, 10, 1, false), color);
-  // 骨の 先の 小さい 玉と、まん中の 先・柄・まがった 持つ 所
-  const parts: THREE.BufferGeometry[] = [at(canopy, [0, CANOPY_Y, 0])];
-  parts.push(cyl(0.012, 0.12, "#dcdcdc", { pos: [0, CANOPY_Y + 0.18, 0] }, 6));
-  parts.push(cyl(0.011, CANOPY_Y - 0.9, "#cfcfcf", { pos: [0, (CANOPY_Y + 0.9) / 2, 0] }, 6));
+  // 布（表と、少し こい うら）・白い ふち・まん中の 先・柄・まがった 持つ 所
+  const inside = canopy(shade(color, 0.86)).scale(0.985, 0.985, 0.985);
+  const idx = inside.getAttribute("position");
+  // うらの 面は 三角の 向きを ひっくり返す
+  for (let i = 0; i < idx.count; i += 3) {
+    const v = [idx.getX(i + 1), idx.getY(i + 1), idx.getZ(i + 1)] as const;
+    idx.setXYZ(i + 1, idx.getX(i + 2), idx.getY(i + 2), idx.getZ(i + 2));
+    idx.setXYZ(i + 2, ...v);
+  }
+  const top = CANOPY_Y + 0.2;
+  const parts: THREE.BufferGeometry[] = [
+    at(canopy(color), [0, top, 0]),
+    at(inside, [0, top - 0.004, 0]),
+    cyl(0.016, 0.1, "#f7f3ea", { pos: [0, top + 0.04, 0] }, 8),
+    cyl(0.016, top - 0.9, "#f1ece0", { pos: [0, (top + 0.9) / 2, 0] }, 8),
+  ];
   parts.push(
     at(
-      paint(new THREE.TorusGeometry(0.045, 0.014, 6, 10, Math.PI), "#4a3426"),
+      paint(new THREE.TorusGeometry(0.045, 0.02, 6, 10, Math.PI), "#c98f5a"),
       [0.045, 0.9, 0],
       [0, 0, Math.PI],
     ),
@@ -170,7 +269,7 @@ export function OpenUmbrella({ color, position }: { color: string; position?: V3
 }
 
 /** 自分が さして いる 傘（自分の 位置に ついて いく）。 */
-export function PlayerUmbrella({ color = "#3b6ea5" }: { color?: string }) {
+export function PlayerUmbrella({ color = MY_UMBRELLA }: { color?: string }) {
   const group = useRef<THREE.Group>(null);
   useFrame(() => {
     const g = group.current;
@@ -193,8 +292,8 @@ export function HomeUmbrellaStand({ position, taken }: { position: V3; taken: bo
   const stand = useMemo(
     () =>
       merge([
-        cyl(0.13, 0.42, "#7d8a99", { pos: [0, 0.21, 0] }, 12),
-        cyl(0.135, 0.04, "#5c6774", { pos: [0, 0.41, 0] }, 12),
+        cyl(0.13, 0.42, "#f1e3c9", { pos: [0, 0.21, 0] }, 12),
+        cyl(0.135, 0.04, "#d9ab78", { pos: [0, 0.41, 0] }, 12),
         // とうめいな ビニール傘（白っぽい）
         at(
           paint(new THREE.CylinderGeometry(0.04, 0.01, 0.6, 8), "#e8eef2"),
@@ -212,12 +311,12 @@ export function HomeUmbrellaStand({ position, taken }: { position: V3; taken: bo
     () =>
       merge([
         at(
-          paint(new THREE.CylinderGeometry(0.048, 0.012, 0.66, 8), "#3b6ea5"),
+          paint(new THREE.CylinderGeometry(0.048, 0.012, 0.66, 8), MY_UMBRELLA),
           [-0.04, 0.56, -0.02],
           [0.1, 0, 0.12],
         ),
         at(
-          paint(new THREE.TorusGeometry(0.035, 0.012, 6, 10, Math.PI), "#4a3426"),
+          paint(new THREE.TorusGeometry(0.035, 0.012, 6, 10, Math.PI), "#c98f5a"),
           [-0.06, 0.98, -0.06],
         ),
       ]),

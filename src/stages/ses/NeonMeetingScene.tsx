@@ -1,11 +1,11 @@
-import { OfficeDesign } from "@/factory/office-design";
+import { OfficeGreens, type GreenAt } from "@/factory/office-greens";
+import { HighriseView, OfficeDesign } from "@/factory/office-design";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { FLAT, glowMaterial, merge, box } from "@/factory/kit";
 import { mergeAt, teaBottleGeo } from "@/factory/office-parts";
 import { Clouds, Many, Prop, SkyDome, type Place } from "@/factory/props";
-import { HorizonBackdrop } from "@/factory/surface-textures";
 import { PetalFall } from "@/factory/season-parts";
 import { FONT_FAMILY } from "@/factory/text-canvas";
 import { useGame, type AvatarConfig } from "@/lib/store";
@@ -149,7 +149,15 @@ const SHEET_XS = [-0.2, 0.2] as const;
 
 const TEA: Place[] = [
   ...SEAT_XS.map((x) => ({ p: [x + 0.32, TABLE_Y, -0.05] as V3, r: x })),
-  ...SEAT_XS.map((x) => ({ p: [x + 0.55, TABLE_Y, -0.95] as V3, r: -x })),
+  ...SEAT_XS.map((x) => ({ p: [x + 0.42, TABLE_Y, -0.72] as V3, r: -x })),
+];
+/** 植木: 窓の 両はし・手前の すみ・エレベーターの 前。 */
+const GREENS: GreenAt[] = [
+  { p: [ROOM.minX + 0.5, 0, ROOM.minZ + 0.5], kind: "leafy" },
+  { p: [ROOM.maxX - 0.5, 0, ROOM.minZ + 0.5], kind: "palm" },
+  { p: [ROOM.minX + 0.6, 0, ROOM.maxZ - 0.55], kind: "tree" },
+  { p: [ROOM.maxX - 0.4, 0, ROOM.maxZ - 0.4], kind: "leafy", s: 0.75 },
+  { p: [6.0, 0, 2.6], kind: "leafy" },
 ];
 /** テスト用の レジ（自分の 右の 前。画面は 自分の 方）。 */
 const REJI: V3 = [0.56, TABLE_Y, -0.36];
@@ -406,7 +414,7 @@ export function NeonMeetingScene() {
       <Clouds count={8} y={22} />
 
       {/* 窓の 下の 町（40m 下） */}
-      <HorizonBackdrop y={-2} z={-74} width={180} height={38} />
+      <HighriseView />
       <mesh geometry={city} material={FLAT} raycast={() => null} />
 
       {/* 会議室・エレベーターの 前・天井の あかり */}
@@ -430,15 +438,7 @@ export function NeonMeetingScene() {
         <meshStandardMaterial color="#d8dce2" />
       </mesh>
 
-      {/* 長い テーブル（1.8m の 会議の テーブルを 2つ）と、まん中の スピーカーフォン */}
-      {[-0.9, 0.9].map((x) => (
-        <Prop
-          key={x}
-          url="office/boardroom-table"
-          position={[x, 0, (TABLE.minZ + TABLE.maxZ) / 2]}
-          scale={[0.75, 1, (TABLE.maxZ - TABLE.minZ) / 1.2]}
-        />
-      ))}
+      {/* 長い テーブル（neon-parts.ts）の まん中の スピーカーフォン */}
       <Prop url="office/speakerphone" position={[0, TABLE_Y, -0.32]} />
 
       {/* いす 6つ */}
@@ -449,12 +449,17 @@ export function NeonMeetingScene() {
           position={[x, 0, NEAR_Z]}
           rotationY={Math.PI}
         />,
-        <Prop key={`f${x}`} url="office/seminar-chair" position={[x, 0, FAR_Z]} rotationY={0} />,
+        // 向こうの 列は 背が 低い いす（うしろに 立つ 人の 顔が かくれない ように）
+        <Prop
+          key={`f${x}`}
+          url="office/seminar-chair"
+          position={[x, 0, FAR_Z]}
+          scale={[1, 0.84, 1]}
+        />,
       ])}
 
       {/* かべの モニター（右の かべ。ふだんは ネオンモールの しるし。V11 で アプリの 画面） */}
       <group position={[ROOM.maxX - 0.07, 0, -0.5]} rotation={[0, -HALF, 0]}>
-        <Prop url="office/wall-display" position={[0, 0, 0]} />
         <CanvasPanel
           width={1.6}
           height={1.05}
@@ -493,10 +498,7 @@ export function NeonMeetingScene() {
       <Prop url="home/wall-art" position={[0.2, 0, ROOM.maxZ - 0.03]} rotationY={Math.PI} />
 
       {/* 植木（窓の 両はし・手前の すみ）と 窓ぎわの 小さい 鉢 */}
-      <Prop url="home/plant" position={[ROOM.minX + 0.5, 0, ROOM.minZ + 0.5]} />
-      <Prop url="home/plant" position={[ROOM.maxX - 0.5, 0, ROOM.minZ + 0.5]} />
-      <Prop url="cafe/olive-tree" position={[ROOM.minX + 0.6, 0, ROOM.maxZ - 0.55]} />
-      <Prop url="home/plant" position={[ROOM.maxX - 0.4, 0, ROOM.maxZ - 0.4]} scale={0.8} />
+      <OfficeGreens at={GREENS} />
       <Many url="cafe/herb-pot" at={HERBS} />
 
       {/* テーブルの 2まいの スキルシート（V10） */}
@@ -692,7 +694,6 @@ function HallParts() {
         draw={drawRoofName}
       />
       <Prop url="office/sofa" position={[8.5, 0, HALL.minZ + 0.45]} />
-      <Prop url="home/plant" position={[6.0, 0, 2.6]} />
     </>
   );
 }

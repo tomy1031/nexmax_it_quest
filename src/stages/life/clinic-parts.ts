@@ -1,6 +1,6 @@
 import * as THREE from "three";
+import type { ArtItem } from "@/factory/art";
 import { block, box, cyl, merge } from "@/factory/kit";
-import { poster, put } from "@/stages/life/konbini-parts";
 import {
   bench,
   DOOR_X,
@@ -108,7 +108,7 @@ export const CLINIC_BLOCKS: Rect[] = [
 ];
 
 // ── 色 ──
-const WALL = "#f7fbfa";
+const WALL = "#fffcf4";
 const FLOOR = "#e3ece6";
 const FLOOR_TILE = "#edf3ef";
 const WOOD = "#d2ab7c";
@@ -134,16 +134,41 @@ function reception(): THREE.BufferGeometry[] {
     block(len - 0.2, 0.72, 0.6, "#f1f4f6", { pos: [xc + 0.1, 0, -0.55] }),
     box(0.46, 0.3, 0.03, "#2a2d33", { pos: [RECEPTION_POS[0] - 0.55, 0.92, -0.5] }),
     box(0.46, 0.3, 0.03, "#2a2d33", { pos: [5.6, 0.92, -0.5] }),
-    // おくの たな（カルテの ファイル）
-    block(len, 1.9, 0.35, "#eef0f2", { pos: [xc, 0, -1.75] }),
+    // おくの たな（下は 戸だな・上は カルテの ファイル）
+    box(len, 1.96, 0.03, "#fbecd2", { pos: [xc, 0.98, -1.91] }),
+    block(len, 0.66, 0.34, "#e6c49a", { pos: [xc, 0, -1.74] }),
+    ...[0.66, 1.08, 1.5, 1.94].map((y) =>
+      box(len + 0.04, 0.035, 0.36, "#dcb585", { pos: [xc, y, -1.74] }),
+    ),
+    ...Array.from({ length: 6 }, (_, i) =>
+      box(0.04, 1.94, 0.35, "#dcb585", {
+        pos: [COUNTER_X0 + 0.02 + (i * (len - 0.04)) / 5, 0.97, -1.74],
+      }),
+    ),
   ];
-  for (let r = 0; r < 3; r += 1)
-    for (let k = 0; k < 26; k += 1)
+  const bay = (len - 0.04) / 5;
+  for (let i = 0; i < 5; i += 1) {
+    const x0 = COUNTER_X0 + 0.06 + i * bay;
+    for (const s of [0.25, 0.75])
       parts.push(
-        box(0.12, 0.34, 0.26, ["#7fcfc3", "#f3d27a", "#f2a3b3", "#9cc7ef"][(r + k) % 4]!, {
-          pos: [COUNTER_X0 + 0.3 + k * 0.18, 0.3 + r * 0.55, -1.7],
-        }),
+        box(bay / 2 - 0.05, 0.54, 0.02, "#f3dcb9", { pos: [x0 + (bay - 0.04) * s, 0.34, -1.565] }),
       );
+    const n = Math.floor((bay - 0.1) / 0.088);
+    for (let r = 0; r < 3; r += 1)
+      for (let k = 0; k < n; k += 1) {
+        if ((k * 5 + r * 3 + i) % 8 === 4) continue;
+        const h = 0.27 + ((k + r) % 3) * 0.025;
+        parts.push(
+          box(
+            0.074,
+            h,
+            0.24,
+            ["#7fcfc3", "#f3d27a", "#f2a3b3", "#9cc7ef", "#fff3dc"][(k + r * 2 + i) % 5]!,
+            { pos: [x0 + 0.05 + k * 0.088, 0.68 + r * 0.42 + h / 2, -1.72], surf: null },
+          ),
+        );
+      }
+  }
   // 受付の 横の しきり（受付の おくへは 入らない）
   parts.push(box(0.08, 1.2, 2.6, WALL, { pos: [COUNTER_X0 - 0.06, 0.6, -0.65] }));
   // 問診票の 台（クリップボードが 3まい 立つ）
@@ -251,52 +276,70 @@ function front(): THREE.BufferGeometry[] {
     box(ROOM_W, 0.08, 0.09, STEEL, { pos: [0, 2.6, z] }),
     box(ROOM_W - 2.2, 0.3, 0.06, "#e3ece6", { pos: [-1.1, 0.15, z] }),
     box(1.86, 0.12, 0.12, "#aab3bd", { pos: [DOOR_X, 2.27, z - 0.02] }),
-    box(1.8, 0.012, 1.0, "#6f8a85", { pos: [DOOR_X, 0.006, 4.35] }),
+    box(1.8, 0.014, 1.0, "#5fae9f", { pos: [DOOR_X, 0.007, 4.35], surf: "carpet" }),
+    // 外の 上の 帯（木の 色。看板の うしろ）
+    box(ROOM_W, 0.6, 0.012, "#e8c69b", { pos: [0, 2.9, FRONT_Z + 0.2], surf: "plank" }),
   ];
   for (const x of [-6.97, -4.6, -2.2, 0.2, 2.6, DOOR_X - 0.95, DOOR_X + 0.95, 6.97])
     parts.push(box(0.07, 2.6, 0.08, STEEL, { pos: [x, 1.3, z] }));
   // ビルの 上の 階（外から 見える。窓の 帯）
-  parts.push(box(ROOM_W + 0.4, 4.2, 0.4, "#f2ede3", { pos: [0, WALL_H + 2.1, FRONT_Z + 0.2] }));
-  for (let f = 0; f < 3; f += 1)
-    parts.push(
-      box(ROOM_W - 1, 0.7, 0.02, "#bfe3f2", { pos: [0, WALL_H + 0.7 + f * 1.25, FRONT_Z + 0.41] }),
-    );
+  parts.push(
+    box(ROOM_W + 0.4, 4.2, 0.4, "#fbeedb", { pos: [0, WALL_H + 2.1, FRONT_Z + 0.2], surf: "tile" }),
+  );
+  for (let f = 0; f < 3; f += 1) {
+    const y = WALL_H + 0.75 + f * 1.25;
+    for (let i = 0; i < 6; i += 1) {
+      const x = -5.75 + i * 2.3;
+      parts.push(
+        box(1.7, 0.78, 0.03, "#fffaf0", { pos: [x, y, FRONT_Z + 0.41], surf: null }),
+        ...[-1, 1].map((k) =>
+          box(0.76, 0.64, 0.02, k > 0 ? "#bfe3f2" : "#a9d6ea", {
+            pos: [x + k * 0.4, y, FRONT_Z + 0.425],
+            surf: null,
+          }),
+        ),
+        box(1.8, 0.07, 0.1, "#e2bd90", { pos: [x, y - 0.42, FRONT_Z + 0.44], surf: null }),
+      );
+    }
+  }
   // 外の 歩道と 車道
   parts.push(
-    box(22, 0.1, 3.6, "#d8d2c6", { pos: [1.5, -0.05, 7.0] }),
-    box(22, 0.1, 4, "#8c9096", { pos: [1.5, -0.06, 10.8] }),
-    box(22, 0.16, 0.2, "#cfc8bb", { pos: [1.5, 0.02, 8.85] }),
+    box(22, 0.1, 3.6, "#f1e3cd", { pos: [1.5, -0.05, 7.0], surf: "stone" }),
+    box(22, 0.1, 4, "#a9abb4", { pos: [1.5, -0.06, 10.8], surf: "asphalt" }),
+    box(22, 0.16, 0.2, "#f3ece0", { pos: [1.5, 0.02, 8.85] }),
   );
   for (let i = 0; i < 11; i += 1)
     parts.push(box(1.2, 0.012, 0.12, "#ffffff", { pos: [-8.5 + i * 2, 0.0, 10.8] }));
-  // 外の ビルの 案内の 柱と 板
+  // 外の ビルの 案内の 板（柱は LifeFinish）
   const [kx, , kz] = KANBAN_POS;
-  parts.push(
-    cyl(0.04, 2.6, STEEL, { pos: [kx - 0.55, 1.3, kz] }),
-    cyl(0.04, 2.6, STEEL, { pos: [kx + 0.55, 1.3, kz] }),
-    box(1.3, 1.6, 0.08, "#e9edf1", { pos: [kx, 1.75, kz - 0.02] }),
-  );
+  parts.push(box(1.3, 1.6, 0.08, "#e9edf1", { pos: [kx, 1.75, kz - 0.02] }));
   // 右どなりの 薬局（字の 無い 店先。看板は ClinicScene で 字を 書く）
   parts.push(
     box(3.4, WALL_H, 0.3, "#f7f4ea", { pos: [9.0, WALL_H / 2, FRONT_Z + 0.15] }),
     box(2.2, 2.2, 0.04, "#cdeaf5", { pos: [9.0, 1.15, FRONT_Z + 0.32] }),
-    box(3.4, 0.5, 0.36, "#5bb36f", { pos: [9.0, 2.75, FRONT_Z + 0.2] }),
+    box(3.48, 0.5, 0.36, "#5bb36f", { pos: [9.0, 2.76, FRONT_Z + 0.2] }),
   );
-  // 植木の 鉢（入口の 左。中）
-  parts.push(cyl(0.22, 0.4, "#c98d5a", { pos: [3.1, 0.2, 4.45] }, 12));
   return parts;
 }
 
-/** かべの 字の 無い ポスター。 */
+/** かべの 健康の 絵（待合室の 左の かべに 2まい・診察室 2 の おくに 1まい）。 */
+export const CLINIC_POSTERS: ArtItem[] = (
+  [
+    [[-6.968, 1.6, 1.6], Math.PI / 2],
+    [[-6.968, 1.6, 2.9], Math.PI / 2],
+    [[0.6, 1.6, -4.968], 0],
+  ] as [V3, number][]
+).map(([at, yaw], cell) => ({ at, yaw, cell, size: [0.6, 0.79] }));
+
+/** かべの ポスターの 木の わく（絵は ClinicScene で はる）。 */
 function wallThings(): THREE.BufferGeometry[] {
   const parts: THREE.BufferGeometry[] = [];
-  for (const [z, bg, ac] of [
-    [1.6, "#e6f6f2", TEAL],
-    [2.9, "#fff2c2", "#f2a3b3"],
-  ] as const)
-    parts.push(...put(poster(0.6, 0.84, bg, ac), [-6.97, 1.6, z], Math.PI / 2));
-  // 診察室 2 の おくの かべ（字の 無い 体の 絵の ポスター）
-  parts.push(...put(poster(0.6, 0.84, "#eef6fb", "#9cc7ef"), [0.6, 1.6, -4.97], 0));
+  for (const { at, yaw = 0 } of CLINIC_POSTERS)
+    parts.push(
+      box(0.68, 0.87, 0.024, "#d9b184")
+        .rotateY(yaw)
+        .translate(at[0] - Math.sin(yaw) * 0.016, at[1], at[2] - Math.cos(yaw) * 0.016),
+    );
   return parts;
 }
 
@@ -304,7 +347,7 @@ function wallThings(): THREE.BufferGeometry[] {
 export function roomGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [
     box(ROOM_W, 0.1, ROOM_D, FLOOR, { pos: [0, -0.05, 0] }),
-    box(ROOM_W, 0.1, ROOM_D, "#ffffff", { pos: [0, WALL_H + 0.05, 0] }),
+    box(ROOM_W, 0.1, ROOM_D, "#ffffff", { pos: [0, WALL_H + 0.05, 0], surf: "ceiling" }),
     box(ROOM_W, WALL_H, 0.2, WALL, { pos: [0, WALL_H / 2, -5.1] }),
     box(0.2, WALL_H, ROOM_D, WALL, { pos: [-7.1, WALL_H / 2, 0] }),
     box(0.2, WALL_H, ROOM_D, WALL, { pos: [7.1, WALL_H / 2, 0] }),

@@ -33,7 +33,7 @@ function ClockOverlay({ mode }: { mode: "today" | "complete" }) {
   return (
     <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-[radial-gradient(circle,rgba(205,238,255,0.55),rgba(74,52,38,0.45))] p-4">
       <div
-        className="pop glass-light flex flex-col items-center gap-5 rounded-[3rem] px-8 py-7 shadow-2xl"
+        className="pop glass-light flex flex-col items-center gap-5 rounded-[3rem] px-8 py-7 shadow-[var(--lift)]"
         data-testid="day-clock-overlay"
         data-mode={mode}
       >

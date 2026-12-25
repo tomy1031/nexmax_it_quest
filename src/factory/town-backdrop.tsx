@@ -1,12 +1,14 @@
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
+import { Panorama } from "@/factory/art";
 import { box, cyl, FLAT, merge, paint, shade } from "@/factory/kit";
 import { SkyDome } from "@/factory/props";
 import { useSceneSeason, type SceneSeason } from "@/lib/season";
 
 /**
  * 場面の まわりに 見える 日本の 町（空の 下の 何も ない 所を うめる。docs/design/28_画面の見た目の底上げ.md §3）。
- * 家（かわらの 屋根）・ビル（屋上の タンク）・電柱と 電線・木・遠くの 山を、1つの 形に まとめて 1回で 描く。
+ * 近くの 家（かわらの 屋根）・ビル（屋上の タンク）・電柱と 電線・木は 1つの 形に まとめて 1回で 描く。
+ * いちばん 遠い 町と 山は、横長の 絵 1まい（tex/art/horizon-*.webp。昼の 町・夜の 町・里の 山）を まわりに はる。
  * 遠い 物ほど 空の 色に 近づける（かすみ）ので、場面の 物より 目立たない。画質「軽い」でも 出す（絵を 読まない・約 1万 三角形）。
  * 見た目だけ。歩ける 範囲・当たり・押せる 物は 変えない。文字は 書かない（読む 物を ふやさない）。
  */
@@ -42,6 +44,8 @@ export interface TownOpts {
   /** 目じるしの 向き（度）。 */
   landmarkAt?: number;
   seed?: number;
+  /** いちばん 遠い 絵に かける 色（あらしの 前など。書かなければ かすみの 色から 決める）。 */
+  tone?: string;
 }
 
 type V3 = [number, number, number];
@@ -86,12 +90,35 @@ function gable(w: number, h: number, d: number, color: string): THREE.BufferGeom
   const tris = [a, b, r, a, r, l, c, e, l, c, l, r, b, c, r, e, a, l, a, c, b, a, e, c];
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(tris.flat()), 3));
-  return paint(g, color);
+  return paint(g, color, "kawara");
 }
+
+/** 遠くの 箱（かどの 丸みは 見えないので、ふつうの 箱で 軽く する）。 */
+const flat: typeof box = (w, h, d, color, o) => box(w, h, d, color, { ...o, round: 0 });
 
 /** 窓などの うすい 面（+z を 向く）。 */
 function pane(w: number, h: number, color: string, at: V3, yaw = 0): THREE.BufferGeometry {
   const g = paint(new THREE.PlaneGeometry(w, h), color);
+  g.translate(...at);
+  return yaw ? g.rotateY(yaw) : g;
+}
+
+/** 窓の ガラス（空が うつって 上ほど 明るい）。 */
+function glassPane(w: number, h: number, color: string, at: V3, yaw = 0): THREE.BufferGeometry {
+  const g = paint(new THREE.PlaneGeometry(w, h), color);
+  const y = g.getAttribute("position");
+  const c = g.getAttribute("color");
+  for (let i = 0; i < y.count; i += 1) {
+    const k = y.getY(i) > 0 ? 0.55 : 0;
+    c.setXYZ(
+      i,
+      ...([c.getX(i), c.getY(i), c.getZ(i)].map((v) => v + (1 - v) * k) as [
+        number,
+        number,
+        number,
+      ]),
+    );
+  }
   g.translate(...at);
   return yaw ? g.rotateY(yaw) : g;
 }
@@ -108,10 +135,10 @@ function house(r: () => number, night: boolean): Built {
   const wall = pick(WALLS, r());
   const roof = pick(ROOFS, r());
   const body = [
-    box(w, h, d, wall, { pos: [0, h / 2, 0] }),
-    box(w + 0.06, 0.5, d + 0.06, shade(wall, 0.72), { pos: [0, 0.25, 0] }),
+    flat(w, h, d, wall, { pos: [0, h / 2, 0], surf: "stucco" }),
+    flat(w + 0.06, 0.5, d + 0.06, shade(wall, 0.72), { pos: [0, 0.25, 0] }),
     gable(w + 1, 1.35 + r() * 0.5, d + 1.1, roof).translate(0, h, 0),
-    box(w * 0.55, 0.12, 1.1, roof, { pos: [w * 0.12, 2.5, d / 2 + 0.45], rot: [0.22, 0, 0] }),
+    flat(w * 0.55, 0.12, 1.1, roof, { pos: [w * 0.12, 2.5, d / 2 + 0.45], rot: [0.22, 0, 0] }),
     // げんかん
     pane(0.95, 1.95, "#8a5f48", [w * 0.22, 0.98, d / 2 + 0.02]),
   ];
@@ -119,16 +146,25 @@ function house(r: () => number, night: boolean): Built {
   const glass = night ? "#50628a" : "#a9d6ea";
   const win = (ww: number, hh: number, at: V3, yaw = 0) => {
     body.push(pane(ww + 0.18, hh + 0.18, "#ffffff", [at[0], at[1], at[2] - 0.01], yaw));
-    (night && r() < 0.6 ? lit : body).push(
-      pane(ww, hh, night ? (lit.length % 2 ? "#ffe2a6" : "#ffd488") : glass, at, yaw),
+    const on = night && r() < 0.6;
+    (on ? lit : body).push(
+      (night ? pane : glassPane)(
+        ww,
+        hh,
+        night ? (lit.length % 2 ? "#ffe2a6" : "#ffd488") : glass,
+        at,
+        yaw,
+      ),
     );
+    // まん中の さん
+    body.push(pane(0.07, hh, "#ffffff", [at[0], at[1], at[2] + 0.02], yaw));
   };
   win(1.5, 1.1, [-w * 0.24, 1.55, d / 2 + 0.03]);
   if (h > 4) {
     win(1.5, 1.05, [-w * 0.24, 3.55, d / 2 + 0.03]);
     win(1.2, 1.05, [w * 0.24, 3.55, d / 2 + 0.03]);
     // ベランダと せんたく物
-    body.push(box(2, 0.62, 0.7, shade(wall, 0.9), { pos: [-w * 0.24, 2.95, d / 2 + 0.36] }));
+    body.push(flat(2, 0.62, 0.7, shade(wall, 0.9), { pos: [-w * 0.24, 2.95, d / 2 + 0.36] }));
     if (!night && r() < 0.6)
       for (let i = 0; i < 3; i += 1)
         body.push(
@@ -151,9 +187,9 @@ function tower(r: () => number, night: boolean, tall: boolean, rise: number): Bu
   const wall = pick(TOWERS, r());
   const glass = night ? "#4a5b86" : r() < 0.5 ? "#9fcbe2" : "#b4dbea";
   const body = [
-    box(w, h, d, wall, { pos: [0, h / 2, 0] }),
-    box(w + 0.3, 0.5, d + 0.3, shade(wall, 0.86), { pos: [0, h, 0] }),
-    box(w * 0.32, 1.5, d * 0.36, shade(wall, 0.92), { pos: [w * 0.18, h + 0.9, -d * 0.1] }),
+    flat(w, h, d, wall, { pos: [0, h / 2, 0] }),
+    flat(w + 0.3, 0.5, d + 0.3, shade(wall, 0.86), { pos: [0, h, 0] }),
+    flat(w * 0.32, 1.5, d * 0.36, shade(wall, 0.92), { pos: [w * 0.18, h + 0.9, -d * 0.1] }),
     // 屋上の 水の タンク
     cyl(0.85, 1.5, "#cfe0e6", { pos: [-w * 0.24, h + 1.1, 0] }, 10),
   ];
@@ -166,7 +202,7 @@ function tower(r: () => number, night: boolean, tall: boolean, rise: number): Bu
       const x = -w * 0.43 + pw * (k + 0.5);
       const on = night && r() < 0.5;
       (on ? lit : body).push(
-        pane(
+        (night ? pane : glassPane)(
           pw * (split === 1 ? 1 : 0.8),
           1.35,
           on ? pick(["#ffe2a6", "#fff0cd", "#ffd488"], r()) : glass,
@@ -174,8 +210,8 @@ function tower(r: () => number, night: boolean, tall: boolean, rise: number): Bu
         ),
       );
     }
-    body.push(pane(d * 0.8, 1.35, glass, [0, y, w / 2 + 0.03], Math.PI / 2));
-    body.push(pane(d * 0.8, 1.35, glass, [0, y, w / 2 + 0.03], -Math.PI / 2));
+    for (const yaw of [Math.PI / 2, -Math.PI / 2])
+      body.push((night ? pane : glassPane)(d * 0.8, 1.35, glass, [0, y, w / 2 + 0.03], yaw));
   }
   return { body, lit };
 }
@@ -184,7 +220,7 @@ function tree(r: () => number, season: SceneSeason): THREE.BufferGeometry[] {
   const s = 1.3 + r() * 1.1;
   const leaf = pick(LEAF[season], r());
   const crown = (k: number, at: V3, c: string) =>
-    paint(new THREE.IcosahedronGeometry(s * k, 1), c).translate(...at);
+    paint(new THREE.IcosahedronGeometry(s * k, 1), c, "leaf").translate(...at);
   return [
     cyl(0.18 * s, 1.5 * s, "#8b6a55", { pos: [0, 0.75 * s, 0] }, 6),
     crown(1, [0, 2.1 * s, 0], leaf),
@@ -215,16 +251,16 @@ function landmark(kind: TownLandmark): THREE.BufferGeometry[] {
     const gondola = ["#f7a8b8", "#8fd0ee", "#ffe08a", "#a5d99b"];
     for (let i = 0; i < 16; i += 1) {
       const a = (i / 16) * Math.PI * 2;
-      p.push(box(0.16, R * 2, 0.16, "#ffffff", { pos: [0, R + 4, 0], rot: [0, 0, a] }));
+      p.push(flat(0.16, R * 2, 0.16, "#ffffff", { pos: [0, R + 4, 0], rot: [0, 0, a] }));
       p.push(
-        box(1.7, 1.9, 1.7, gondola[i % 4]!, {
+        flat(1.7, 1.9, 1.7, gondola[i % 4]!, {
           pos: [Math.cos(a) * (R + 0.8), R + 4 + Math.sin(a) * (R + 0.8), 0],
         }),
       );
     }
     for (const s of [-1, 1])
       p.push(
-        box(0.8, R + 7, 0.8, "#f4f7fa", { pos: [s * 4.4, (R + 4) / 2, 0], rot: [0, 0, s * 0.3] }),
+        flat(0.8, R + 7, 0.8, "#f4f7fa", { pos: [s * 4.4, (R + 4) / 2, 0], rot: [0, 0, s * 0.3] }),
       );
     return p;
   }
@@ -241,7 +277,7 @@ function landmark(kind: TownLandmark): THREE.BufferGeometry[] {
   for (let i = 0; i < 5; i += 1) {
     const w = (castle ? 10.5 : 5.6) - i * (castle ? 1.7 : 0.55);
     const h = castle ? 2.9 : 2.5;
-    p.push(box(w, h, w, wall, { pos: [0, y + h / 2, 0] }));
+    p.push(flat(w, h, w, wall, { pos: [0, y + h / 2, 0] }));
     p.push(
       paint(new THREE.CylinderGeometry(w * 0.42, w * 0.98, 1.5, 4, 1), roof)
         .rotateY(Math.PI / 4)
@@ -282,46 +318,6 @@ function haze(
   }
 }
 
-/** 山なみ（まるい かべに、上の 線だけ なみなみ）。 */
-function hills(radius: number, height: number, color: string, seed: number): THREE.BufferGeometry {
-  const n = 96;
-  const pts: number[] = [];
-  const top = (a: number) =>
-    height *
-    (0.62 +
-      0.2 * Math.sin(a * 3 + seed) +
-      0.12 * Math.sin(a * 7 + seed * 2.3) +
-      0.06 * Math.sin(a * 17 + seed * 5.1));
-  for (let i = 0; i < n; i += 1) {
-    const a0 = (i / n) * Math.PI * 2;
-    const a1 = ((i + 1) / n) * Math.PI * 2;
-    const p = (a: number, y: number, k = 1): V3 => [
-      Math.cos(a) * radius * k,
-      y,
-      Math.sin(a) * radius * k,
-    ];
-    // ふもとは 手前へ 出す（光が 当たって、山の 形に 見える）
-    const b0 = p(a0, -2, 0.86);
-    const b1 = p(a1, -2, 0.86);
-    const t0 = p(a0, top(a0));
-    const t1 = p(a1, top(a1));
-    // まん中（自分の いる 所）から 見える 向き
-    pts.push(...b0, ...b1, ...t1, ...b0, ...t1, ...t0);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pts), 3));
-  return paint(g, color);
-}
-
-const HILL: Record<SceneSeason, [string, string]> = {
-  spring: ["#8fbf8b", "#a9cdc0"],
-  hazakura: ["#8cc083", "#a5cdb9"],
-  fresh: ["#86c07c", "#a0ccb4"],
-  summer: ["#74b083", "#93c2b6"],
-  autumn: ["#b7a36c", "#bfb9a0"],
-  winter: ["#93ada8", "#b9cbd2"],
-};
-
 /** 町の 形を 作る（1つは 光の 当たる 物、1つは 夜の 窓の 明かり）。 */
 export function buildTown(
   o: TownOpts,
@@ -356,9 +352,10 @@ export function buildTown(
   // 正面（+z）を まん中へ 向ける 角度
   const inward = (deg: number) => -THREE.MathUtils.degToRad(deg) - Math.PI / 2;
 
-  const rows = kind === "sato" ? 2 : 3;
+  // 3列目からは 絵（TownBackdrop の Panorama）
+  const rows = 2;
   for (let row = 0; row < rows; row += 1) {
-    const dist = near + ((far - near) * row) / Math.max(1, rows - 1) + 3;
+    const dist = near + ((far - near) * row) / (kind === "sato" ? 1 : 2) + 3;
     const stepM = kind === "sato" ? 15 : 9.4 + row * 2.2;
     const count = Math.max(6, Math.floor((Math.PI * 2 * dist) / stepM));
     for (let i = 0; i < count; i += 1) {
@@ -371,7 +368,7 @@ export function buildTown(
           put(tree(r, season), parts, deg + ((k - 1) * 200) / dist, at + r() * 4 - 1, 0);
         continue;
       }
-      const big = kind === "city" ? roll > 0.3 : row === 2 ? roll > 0.55 : row === 1 && roll > 0.86;
+      const big = kind === "city" ? roll > 0.3 : kind === "machi" && row === 1 && roll > 0.72;
       const b = big ? tower(r, night, kind === "city" && row > 0, o.rise ?? 1) : house(r, night);
       const turn = inward(deg) + (r() - 0.5) * 0.3;
       put(b.body, parts, deg, at, turn);
@@ -389,8 +386,8 @@ export function buildTown(
       put(
         [
           cyl(0.13, 8, "#a9a39c", { pos: [0, 4, 0] }, 6),
-          box(1.7, 0.12, 0.12, "#8f8a86", { pos: [0, 7.3, 0] }),
-          box(1.3, 0.12, 0.12, "#8f8a86", { pos: [0, 6.7, 0] }),
+          flat(1.7, 0.12, 0.12, "#8f8a86", { pos: [0, 7.3, 0] }),
+          flat(1.3, 0.12, 0.12, "#8f8a86", { pos: [0, 6.7, 0] }),
           cyl(0.24, 0.7, "#c9cdd0", { pos: [0.36, 5.9, 0] }, 8),
         ],
         parts,
@@ -403,7 +400,7 @@ export function buildTown(
       const span = 2 * pr * Math.sin(Math.PI / n);
       const mid = pr * Math.cos(Math.PI / n);
       put(
-        [-0.6, 0, 0.6].map((dz) => box(span, 0.035, 0.035, "#6f7078", { pos: [0, 7.36, dz] })),
+        [-0.6, 0, 0.6].map((dz) => flat(span, 0.035, 0.035, "#6f7078", { pos: [0, 7.36, dz] })),
         parts,
         deg + 180 / n,
         mid,
@@ -423,12 +420,6 @@ export function buildTown(
     haze(g, hazeColor, near, far * 1.6, 0.42);
     rest.push(g);
   }
-  const [c0, c1] = HILL[season];
-  const h0 = hills(far + 62, kind === "sato" ? 26 : 17, c0, seed);
-  haze(h0, hazeColor, 0, 1, 0.42);
-  const h1 = hills(far + 84, kind === "sato" ? 40 : 28, c1, seed + 3);
-  haze(h1, hazeColor, 0, 1, 0.62);
-  rest.push(h0, h1);
   if (o.ground !== false) {
     const g = paint(
       new THREE.CircleGeometry(far + 80, 40).rotateX(-Math.PI / 2),
@@ -457,6 +448,18 @@ export function TownBackdrop(o: TownOpts) {
     [town, lights],
   );
   const [x, z] = o.center ?? [0, 0];
+  const far = o.far ?? 74;
+  const sato = o.kind === "sato";
+  // 絵の 色を、その 場面の 空の 色に 少し 寄せる（くもり・夕方・季節）
+  const tone = useMemo(() => {
+    const c = new THREE.Color("#ffffff");
+    if (o.haze) c.lerp(new THREE.Color(o.haze), o.night ? 0.2 : 0.5);
+    if (sato && season === "autumn") c.multiply(new THREE.Color("#ffeed4"));
+    return `#${c.getHexString()}`;
+  }, [o.haze, o.night, sato, season]);
+  // 空と 雲（props.tsx の SkyDome）より 内がわに 置く
+  const wide = Math.min(158, far + 46);
+  const tall = ((Math.PI * 2 * wide) / 3 / 4) * (sato ? 1 : 0.55 + 0.45 * Math.min(1, o.rise ?? 1));
   return (
     <group position={[x, o.y ?? 0, z]} userData={{ noShadow: true }}>
       <mesh geometry={town} material={FLAT} raycast={() => null} />
@@ -465,190 +468,32 @@ export function TownBackdrop(o: TownOpts) {
           <meshBasicMaterial vertexColors toneMapped={false} />
         </mesh>
       )}
+      <Panorama
+        name={o.night ? "horizon-night" : sato ? "horizon-satoyama" : "horizon-day"}
+        radius={wide}
+        height={tall}
+        y={-0.09 * tall}
+        repeat={3}
+        tone={o.tone ?? tone}
+      />
     </group>
   );
 }
 
-/** 3階から 見おろす 近所（道・歩道・庭・木・車）。まん中は 自分の 部屋。 */
-function buildYard(night: boolean, rain: boolean, season: SceneSeason): THREE.BufferGeometry {
-  const c = (hex: string) => (night ? shade(hex, 0.62) : rain ? shade(hex, 0.9) : hex);
-  const r = rng(77);
-  const parts: THREE.BufferGeometry[] = [];
-  // 道 2本（部屋の 右と 手前）と 歩道・白い 線
-  const roadC = c("#9aa3b0");
-  const walk = c("#ddd5c6");
-  parts.push(
-    box(6.6, 0.04, 90, walk, { pos: [13, 0, 0] }),
-    box(4.6, 0.06, 90, roadC, { pos: [13, 0.02, 0] }),
-  );
-  parts.push(
-    box(90, 0.04, 6.6, walk, { pos: [0, 0.005, 12] }),
-    box(90, 0.06, 4.6, roadC, { pos: [0, 0.03, 12] }),
-  );
-  for (let i = -14; i <= 14; i += 1) {
-    if (Math.abs(i * 3 - 12) > 3)
-      parts.push(box(0.16, 0.02, 1.5, c("#f7f5ee"), { pos: [13, 0.07, i * 3] }));
-    if (Math.abs(i * 3 - 13) > 3)
-      parts.push(box(1.5, 0.02, 0.16, c("#f7f5ee"), { pos: [i * 3, 0.08, 12] }));
-  }
-  // 横断歩道（しましま）
-  for (let k = 0; k < 6; k += 1)
-    parts.push(box(0.42, 0.02, 2.2, c("#f7f5ee"), { pos: [11.1 + k * 0.76, 0.08, 7.9] }));
-  // 庭と 植えこみと 木
-  const leaf = LEAF[season];
-  for (const [x, z, w, d] of [
-    [4, 5.2, 9, 4.4],
-    [-8, 4.6, 11, 5.4],
-    [-11, -6, 9, 12],
-    [6.4, -7.4, 5.6, 9],
-    [21, 5.6, 7.4, 4.6],
-    [21, 18.6, 7.4, 5],
-    [2, 18.8, 15, 5],
-    [-14, 18.8, 10, 5],
-  ] as const) {
-    parts.push(box(w, 0.1, d, c("#a9cf86"), { pos: [x, 0, z] }));
-    for (let i = 0; i < 4; i += 1) {
-      const tx = x + (r() - 0.5) * (w - 1.6);
-      const tz = z + (r() - 0.5) * (d - 1.4);
-      const s = 0.9 + r() * 0.8;
-      parts.push(cyl(0.12, 1.4, c("#8a6552"), { pos: [tx, 0.7, tz] }, 6));
-      parts.push(
-        paint(new THREE.IcosahedronGeometry(s, 1), c(pick(leaf, r()))).translate(
-          tx,
-          1.4 + s * 0.7,
-          tz,
-        ),
-      );
-    }
-  }
-  // とまって いる 車
-  for (const [x, z, turn, col] of [
-    [14.1, -4, 0, "#e8755f"],
-    [11.9, 2.6, 0, "#f7f5ee"],
-    [-4.5, 13.1, 1, "#5fa8d3"],
-    [5.2, 10.9, 1, "#f2c14e"],
-  ] as const) {
-    const l = turn ? 3.2 : 1.6;
-    const w = turn ? 1.6 : 3.2;
-    parts.push(box(l, 0.7, w, c(col), { pos: [x, 0.55, z] }));
-    parts.push(
-      box(l * (turn ? 0.55 : 0.88), 0.5, w * (turn ? 0.88 : 0.55), c("#cfe6f2"), {
-        pos: [x, 1.1, z],
-      }),
-    );
-  }
-  const g = merge(parts);
-  haze(g, night ? "#4f5f9a" : rain ? "#c3cdd6" : "#dff2fb", 0, 60, 0.6, 0.24);
-  return g;
-}
-
-/**
- * 上から 見る 部屋（自分の 家・部屋さがし）の 外。3階くらいの 高さから、まわりの 屋根が 下に 見える。
- * 部屋より 目立たない ように、かすみを こく する。
- */
-export function HomeOutside({ night = false, rain = false }: { night?: boolean; rain?: boolean }) {
-  const hazeC = night ? "#4f5f9a" : rain ? "#c3cdd6" : "#dff2fb";
-  const season = useSceneSeason();
-  const yard = useMemo(() => buildYard(night, rain, season), [night, rain, season]);
-  useEffect(() => () => yard.dispose(), [yard]);
+/** 窓口の ある 所の 外（空と 町だけ。手前に 道も 見せる 時は shop-street.tsx の ShopOutside）。 */
+export function ShopOutside({ seed = 31 }: { seed?: number }) {
   return (
     <>
-      <mesh
-        geometry={yard}
-        material={FLAT}
-        position={[0, -14.95, 0]}
-        raycast={() => null}
-        userData={{ noShadow: true }}
-      />
-      {night ? (
-        <SkyDome top="#27336a" bottom="#5c6cab" />
-      ) : rain ? (
-        <SkyDome top="#a7b4c2" bottom="#e2e7ec" />
-      ) : (
-        <SkyDome />
-      )}
-      <TownBackdrop
-        y={-15}
-        near={24}
-        far={70}
-        haze={hazeC}
-        mist={0.42}
-        ground={night ? "#5f6a94" : "#cfd8c0"}
-        night={night}
-        seed={21}
-      />
-    </>
-  );
-}
-
-/** 窓の 前の 通り（歩道・点字ブロック・道・街路樹・向かいの 植えこみ）。front は 店の 手前の かべの z。 */
-function buildRoad(front: number, evening: boolean, season: SceneSeason): THREE.BufferGeometry {
-  const k = evening ? 0.62 : 1;
-  const c = (hex: string) => (evening ? shade(hex, k) : hex);
-  const r = rng(front * 100 + 7);
-  const z0 = front + 0.25;
-  const parts = [
-    box(64, 0.06, 4, c("#ded6c8"), { pos: [0, -0.05, z0 + 2] }),
-    box(64, 0.02, 0.3, c("#f2c53d"), { pos: [0, -0.012, z0 + 1.5] }),
-    box(64, 0.16, 0.18, c("#c3c0b8"), { pos: [0, -0.02, z0 + 4.05] }),
-    box(64, 0.05, 5.6, c("#8d97a6"), { pos: [0, -0.07, z0 + 6.9] }),
-    box(64, 0.1, 1.6, c("#ded6c8"), { pos: [0, -0.05, z0 + 10.4] }),
-  ];
-  for (let x = -30; x <= 30; x += 3)
-    parts.push(box(1.5, 0.02, 0.14, c("#f6f5ee"), { pos: [x, -0.035, z0 + 6.9] }));
-  const leaf = LEAF[season];
-  for (let i = 0; i < 9; i += 1) {
-    const x = -26 + i * 6.5;
-    const z = z0 + 3.3;
-    parts.push(cyl(0.11, 2.2, c("#8a6552"), { pos: [x, 1.1, z] }, 6));
-    for (let j = 0; j < 4; j += 1)
-      parts.push(
-        paint(new THREE.IcosahedronGeometry(0.72 + r() * 0.3, 1), c(pick(leaf, r()))).translate(
-          x + (r() - 0.5) * 1.3,
-          2.6 + r() * 0.9,
-          z + (r() - 0.5) * 1.1,
-        ),
-      );
-    parts.push(
-      box(4.2, 0.55, 0.6, c(i % 2 ? "#7fb765" : "#8cc56f"), { pos: [x, 0.27, z0 + 10.6] }),
-    );
-  }
-  return merge(parts);
-}
-
-/**
- * 窓口の ある 店や 役所の 外。窓からも、かべの 横からも、同じ 通りと 町が 見える。
- * front を 書くと、手前の かべの 前に 歩道と 道を 置く（窓に 絵を はらない）。
- */
-export function ShopOutside({
-  front,
-  evening = false,
-  seed = 31,
-}: {
-  front?: number;
-  evening?: boolean;
-  seed?: number;
-}) {
-  const season = useSceneSeason();
-  const road = useMemo(
-    () => (front === undefined ? null : buildRoad(front, evening, season)),
-    [front, evening, season],
-  );
-  useEffect(() => () => road?.dispose(), [road]);
-  return (
-    <>
-      {evening ? <SkyDome top="#4a3f78" bottom="#f0a078" /> : <SkyDome />}
-      {road && <mesh geometry={road} material={FLAT} raycast={() => null} />}
+      <SkyDome />
       <TownBackdrop
         kind="city"
         y={-0.12}
         near={20}
         far={62}
         rise={0.6}
-        haze={evening ? "#a77a8c" : "#dff2fb"}
+        haze="#dff2fb"
         mist={0.1}
-        ground={evening ? "#8d7c8c" : "#d3d8c4"}
-        night={evening}
+        ground="#d3d8c4"
         seed={seed}
       />
     </>

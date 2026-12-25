@@ -8,7 +8,7 @@ import type { SceneSeason } from "@/lib/season";
 /**
  * 季節の小物（src/lib/season.ts の季節で使い分ける）。
  * - PetalFall: 春に、桜の木のまわりで花びらが ひらひら散る。
- * - drawWindowTrees: 家の窓から見える木（2D の絵。季節で色が変わる）。
+ * - drawWindowTrees: 家の窓の 手前の 枝（2D の絵。季節で色が変わる）。
  */
 
 const petalGeo = (() => {
@@ -103,62 +103,111 @@ export const WINDOW_LEAVES: Record<SceneSeason, [string, string, string]> = {
   winter: ["#a58a78", "#b79c89", "#94796a"],
 };
 
-/** 窓の外の木（手前に2本）。季節で葉の色が変わる（冬は枝だけ）。 */
+/**
+ * 窓の 手前の 木の 枝。季節で 葉・花の 色が 変わる（冬は 枝だけ）。
+ * 左の 上から さがる 枝と、右の 下から のびる こずえ。小さい 丸を たくさん 重ねて もこもこに する。
+ */
 export function drawWindowTrees(
   ctx: CanvasRenderingContext2D,
   w: number,
   h: number,
   season: SceneSeason,
+  time: "day" | "night" | "rain" = "day",
 ) {
-  for (const [cx, s] of [
-    [w * 0.2, 1],
-    [w * 0.86, 0.85],
-  ] as const) {
-    const base = h * 1.02;
-    // みき と えだ
-    ctx.strokeStyle = "#6b4a35";
-    ctx.lineCap = "round";
-    ctx.lineWidth = w * 0.022 * s;
-    ctx.beginPath();
-    ctx.moveTo(cx, base);
-    ctx.lineTo(cx, h * 0.58);
-    ctx.stroke();
-    ctx.lineWidth = w * 0.009 * s;
-    for (const [dx, dy] of [
-      [-0.09, -0.2],
-      [0.08, -0.22],
-      [-0.05, -0.33],
-      [0.06, -0.34],
-    ] as const) {
+  const mood = (hex: string) => {
+    if (time === "day") return hex;
+    const c = new THREE.Color(hex);
+    if (time === "rain") c.lerp(new THREE.Color("#a9b8c4"), 0.3);
+    else c.multiply(new THREE.Color("#6b7cc4"));
+    return `#${c.getHexString()}`;
+  };
+  let seed = 7;
+  const r = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  // 枝: 点を つないだ 線（太さ は 先へ 細く）。葉は 枝の 先の まわり
+  const branches: [number, number][][] = [
+    [
+      [-0.02, 0.1],
+      [0.12, 0.1],
+      [0.24, 0.16],
+      [0.34, 0.15],
+    ],
+    [
+      [0.08, 0.1],
+      [0.14, 0.2],
+      [0.17, 0.3],
+    ],
+    [
+      [1.02, 0.98],
+      [0.94, 0.78],
+      [0.88, 0.62],
+    ],
+    [
+      [0.95, 0.8],
+      [0.84, 0.76],
+      [0.78, 0.7],
+    ],
+  ];
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = mood("#8a6248");
+  branches.forEach((b, k) => {
+    for (let i = 1; i < b.length; i += 1) {
+      ctx.lineWidth = w * (k % 2 ? 0.009 : 0.014) * (1.25 - i * 0.28);
       ctx.beginPath();
-      ctx.moveTo(cx, h * 0.66);
-      ctx.lineTo(cx + dx * w * s, h * 0.66 + dy * h * s);
+      ctx.moveTo(b[i - 1]![0] * w, b[i - 1]![1] * h);
+      ctx.lineTo(b[i]![0] * w, b[i]![1] * h);
       ctx.stroke();
     }
-    // 葉・花（まるい かたまり）
-    if (season === "winter") continue;
-    const cols = WINDOW_LEAVES[season];
-    const blobs = [
-      [0, -0.3, 0.12],
-      [-0.09, -0.22, 0.09],
-      [0.09, -0.24, 0.09],
-      [-0.05, -0.4, 0.08],
-      [0.06, -0.39, 0.085],
-      [0, -0.16, 0.08],
-    ] as const;
-    blobs.forEach(([dx, dy, r], i) => {
-      ctx.fillStyle = cols[i % cols.length]!;
-      ctx.beginPath();
-      ctx.ellipse(
-        cx + dx * w * s,
-        h * 0.66 + dy * h * s,
-        r * w * s,
-        r * w * s * 0.85,
-        0,
-        0,
-        Math.PI * 2,
+  });
+  if (season === "winter") return;
+  const [mid, light, deep] = WINDOW_LEAVES[season];
+  const clumps: [number, number, number][] = [
+    [0.02, 0.05, 0.075],
+    [0.12, 0.05, 0.07],
+    [0.22, 0.1, 0.062],
+    [0.32, 0.13, 0.05],
+    [0.06, 0.18, 0.058],
+    [0.165, 0.27, 0.046],
+    [0.98, 0.93, 0.085],
+    [0.9, 0.84, 0.07],
+    [0.88, 0.64, 0.056],
+    [0.97, 0.72, 0.07],
+    [0.79, 0.71, 0.046],
+  ];
+  const ball = (x: number, y: number, s: number, c: string) => {
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.ellipse(x, y, s, s * 0.9, 0, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  for (const [tone, dy, k] of [
+    [deep, 0.012, 1],
+    [mid, 0, 0.88],
+    [light, -0.014, 0.55],
+  ] as const)
+    for (const [x, y, s] of clumps)
+      for (let i = 0; i < 9; i += 1) {
+        const a = (i / 9) * Math.PI * 2 + r();
+        ball(
+          x * w + Math.cos(a) * s * w * 0.62 * k,
+          (y + dy) * h + Math.sin(a) * s * w * 0.5 * k,
+          s * w * (0.3 + r() * 0.14) * k,
+          mood(tone),
+        );
+      }
+  // 花びら・葉の つぶ
+  for (const [x, y, s] of clumps)
+    for (let i = 0; i < 16; i += 1) {
+      const a = r() * Math.PI * 2;
+      const d = Math.sqrt(r()) * s * w * 0.95;
+      ball(
+        x * w + Math.cos(a) * d,
+        y * h + Math.sin(a) * d * 0.82,
+        w * (0.004 + r() * 0.004),
+        mood(i % 3 === 0 ? deep : i % 3 === 1 ? light : "#ffffff"),
       );
-      ctx.fill();
-    });
-  }
+    }
 }

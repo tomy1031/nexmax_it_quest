@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { BASE_URL } from "@/lib/env";
 import type { IncidentDevice, TestFieldId } from "@/content/schema";
 import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
@@ -33,6 +34,7 @@ import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { IssueForm } from "@/ui/hud/IncidentPanel";
 import { RubyText } from "@/ui/RubyText";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 
 const STEP: Record<TestMode, UiKey> = {
   koumoku: "test.stepKoumoku",
@@ -71,16 +73,16 @@ function inputText(row: TestRow, value: string): string {
 export function TestPanel({ mode, onDone }: { mode: TestMode; onDone: () => void }) {
   return (
     <div
-      className="pointer-events-auto fixed inset-0 z-20 flex items-center justify-center bg-[#3b2c23]/45 px-1 pt-[var(--hud-bar)] pb-1 sm:px-2 sm:pb-2"
+      className="veil pointer-events-auto fixed inset-0 z-20 flex items-center justify-center px-1 pt-[var(--hud-bar)] pb-1 sm:px-2 sm:pb-2"
       data-testid="test-panel"
       data-mode={mode}
     >
-      <div className="glass pop text-ink flex h-full w-full flex-col overflow-hidden rounded-[20px] border-[3px] border-[#e6d4b3] bg-[#fffdf7] shadow-2xl">
-        <header className="flex flex-wrap items-center gap-2.5 border-b-2 border-[#efe2c6] bg-[#235d6e] px-4 py-1.5 text-white">
-          <span className="rounded-full bg-[#1f7a55] px-3 pt-2 pb-0.5 text-sm font-extrabold text-white">
-            🧪 <RubyText text={t("test.app")} />
+      <div className="laptop pop text-ink flex h-full w-full flex-col overflow-hidden">
+        <header className="work-head flex flex-wrap items-center gap-2.5 px-5 py-2.5 text-white">
+          <span className="rounded-full bg-[#1f7a55] px-4 pt-3 pb-1 text-lg leading-tight font-extrabold text-white">
+            <EmojiPic ch="🧪" /> <RubyText text={t("test.app")} />
           </span>
-          <span className="rounded-full bg-[#3b2c23]/55 px-3 pt-2 pb-0.5 text-sm font-extrabold text-white">
+          <span className="rounded-full bg-white/20 px-4 pt-3 pb-1 text-lg leading-tight font-extrabold text-white">
             <RubyText text={t(STEP[mode])} />
           </span>
         </header>
@@ -101,11 +103,11 @@ export function TestPanel({ mode, onDone }: { mode: TestMode; onDone: () => void
 function Lead({ text, done }: { text: string; done?: boolean }) {
   return (
     <p
-      className={`lead-band px-4 py-1 text-lg leading-[2] font-extrabold ${done ? "is-done" : ""}`}
+      className={`lead-band px-5 pt-3.5 pb-1.5 text-lg leading-snug font-extrabold ${done ? "is-done" : ""}`}
       role="status"
       data-testid="test-lead"
     >
-      {done ? "🎉" : "👉"} <RubyText text={text} />
+      <EmojiText text={done ? "🎉" : "👉"} /> <RubyText text={text} />
     </p>
   );
 }
@@ -121,7 +123,7 @@ function Verdict({
 }) {
   return (
     <p
-      className={`rounded-xl px-3 py-1 text-lg leading-[2] font-extrabold text-white ${ok ? "bg-[#1f7a55]" : "bg-[#a3352c]"}`}
+      className={`text-lg leading-relaxed ${ok ? "say-ok" : "say-ng"}`}
       role="status"
       data-testid={testId}
       data-ok={String(ok)}
@@ -136,7 +138,7 @@ function NextButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       type="button"
-      className="btn btn-primary min-h-12 self-end px-8 text-xl"
+      className="btn btn-primary min-h-14 self-end px-8 text-xl"
       onClick={onClick}
       data-testid="test-next"
     >
@@ -147,15 +149,19 @@ function NextButton({ onClick }: { onClick: () => void }) {
 
 function Body({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-x-hidden overflow-y-auto p-2 md:grid md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:overflow-hidden">
+    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto px-3 pt-3 pb-4 md:grid md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-4 md:overflow-hidden md:px-5">
       {children}
     </div>
   );
 }
 
+/** 右の 面の いちばん下（ヒントと 決める ボタン）。中身が 長くても、いつも 見える。 */
+const FOOT =
+  "mt-auto flex items-end gap-2 md:sticky md:-bottom-4 md:z-[1] md:-mx-5 md:-mb-4 md:bg-[var(--paper-2)] md:px-5 md:pt-2 md:pb-4";
+
 function Side({ children }: { children: ReactNode }) {
   return (
-    <section className="cream-box flex shrink-0 flex-col gap-2 rounded-2xl p-3 md:min-h-0 md:shrink md:overflow-y-auto">
+    <section className="cream-box flex shrink-0 flex-col gap-2.5 rounded-[1.6rem] px-4 pt-3.5 pb-4 md:min-h-0 md:shrink md:overflow-y-auto md:px-5">
       {children}
     </section>
   );
@@ -164,8 +170,8 @@ function Side({ children }: { children: ReactNode }) {
 /** 作り物の ブラウザ（アドレスの らんと 中身）。 */
 function Browser({ address, children }: { address: ReactNode; children: ReactNode }) {
   return (
-    <section className="flex shrink-0 flex-col overflow-hidden rounded-2xl border-2 border-[#cdbb97] bg-white md:min-h-0 md:shrink">
-      <div className="flex flex-wrap items-center gap-2 bg-[#efe3c8] px-3 py-1">
+    <section className="paper-card flex shrink-0 flex-col overflow-hidden md:min-h-0 md:shrink">
+      <div className="flex flex-wrap items-center gap-2 bg-[#efe3c8] px-4 py-1.5">
         <span aria-hidden className="flex gap-1">
           <i className="h-3 w-3 rounded-full bg-[#e8786e]" />
           <i className="h-3 w-3 rounded-full bg-[#f2c14e]" />
@@ -174,9 +180,14 @@ function Browser({ address, children }: { address: ReactNode; children: ReactNod
         {address}
       </div>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-[#f6fbf3] text-[#23412e]">
-        <p className="bg-[#2f6b45] px-4 py-1.5 text-lg font-extrabold text-white">
-          🍵 <RubyText text={t("test.siteName")} />
+        <p className="bg-[#2f7d4b] px-5 pt-3 pb-1.5 text-xl leading-snug font-extrabold text-white">
+          <EmojiPic ch="🍵" /> <RubyText text={t("test.siteName")} />
         </p>
+        <img
+          src={`${BASE_URL}img/ui/site-aoba.webp`}
+          alt=""
+          className="h-24 w-full shrink-0 object-cover object-[50%_55%]"
+        />
         {children}
       </div>
     </section>
@@ -186,7 +197,7 @@ function Browser({ address, children }: { address: ReactNode; children: ReactNod
 function PlainAddress({ url }: { url: string }) {
   return (
     <span className="min-w-0 flex-1 basis-full truncate rounded-full bg-white px-3 py-0.5 text-sm font-bold text-[#5c463a] lg:basis-0">
-      🔒 {url}
+      <EmojiPic ch="🔒" /> {url}
     </span>
   );
 }
@@ -195,16 +206,16 @@ function PlainAddress({ url }: { url: string }) {
 function TableHead({ result }: { result?: boolean }) {
   return (
     <thead>
-      <tr className="bg-[#235d6e] text-left text-sm text-white">
+      <tr className="bg-[#1f7a86] text-left text-base text-white">
         <th className="w-10 px-2 py-1 font-extrabold">No.</th>
-        <th className="px-2 py-1 font-extrabold">
+        <th className="px-3 pt-2 pb-0.5 leading-snug font-extrabold">
           <RubyText text={t("test.colInput")} />
         </th>
-        <th className="px-2 py-1 font-extrabold">
+        <th className="px-3 pt-2 pb-0.5 leading-snug font-extrabold">
           <RubyText text={t("test.colExpect")} />
         </th>
         {result && (
-          <th className="px-2 py-1 font-extrabold">
+          <th className="px-3 pt-2 pb-0.5 leading-snug font-extrabold">
             <RubyText text={t("test.colResult")} />
           </th>
         )}
@@ -216,7 +227,7 @@ function TableHead({ result }: { result?: boolean }) {
 function Mark({ pass }: { pass: boolean }) {
   return (
     <span
-      className={`ml-1 inline-block rounded-full px-2 pt-0.5 text-sm leading-[1.9] font-extrabold text-white ${pass ? "bg-[#1f7a55]" : "bg-[#b3261e]"}`}
+      className={`ml-1 inline-block rounded-full px-3 pt-3 pb-1 text-sm leading-none font-extrabold text-white ${pass ? "bg-[#1f7a55]" : "bg-[#c14a38]"}`}
       data-testid="test-mark"
       data-pass={String(pass)}
     >
@@ -234,8 +245,8 @@ const expectOf = (row: TestRow, own: OwnInputs) =>
 function RowDevice({ row }: { row: TestRow }) {
   if (!row.device) return null;
   return (
-    <span className="block text-sm text-[#235d6e]" data-testid={`test-row-device-${row.no}`}>
-      {row.device === "sp" ? "📱 " : "💻 "}
+    <span className="block text-sm text-[#17697a]" data-testid={`test-row-device-${row.no}`}>
+      <EmojiPic ch={row.device === "sp" ? "📱" : "💻"} />{" "}
       <RubyText text={t(row.device === "sp" ? "incident.sp" : "incident.pc")} />
     </span>
   );
@@ -255,7 +266,7 @@ function ResultTable({
   const k = TEST.kakunin;
   return (
     <table
-      className="w-full overflow-hidden rounded-xl bg-white text-sm [overflow-wrap:anywhere] md:text-base"
+      className="w-full border-separate border-spacing-0 overflow-hidden rounded-2xl bg-white text-sm [overflow-wrap:anywhere] md:text-base"
       data-hint-target="test-table"
       data-testid="test-table"
     >
@@ -265,7 +276,7 @@ function ResultTable({
           const input = rowInput(row, own);
           const outcome = outcomeOf({ ...DEFAULT_VALUES, [row.field]: input });
           return (
-            <tr key={row.no} className="border-t border-[#efe2c6]">
+            <tr key={row.no} className="odd:bg-[#fbf3e0]">
               <td className="px-2 py-1 font-extrabold">{row.no}</td>
               <td className="px-2 py-1 leading-[2] font-bold">
                 <RubyText text={inputText(row, input)} />
@@ -283,7 +294,7 @@ function ResultTable({
         })}
         {kakunin !== "none" && (
           <tr
-            className={`border-t border-[#efe2c6] ${kakunin === "open" ? "bg-[#fff6d6]" : ""}`}
+            className={`odd:bg-[#fbf3e0] ${kakunin === "open" ? "bg-[#ffefb5]!" : ""}`}
             data-testid={`test-row-${k.row.no}`}
           >
             <td className="px-2 py-1 font-extrabold">{k.row.no}</td>
@@ -366,38 +377,37 @@ function Koumoku({ onDone }: { onDone: () => void }) {
       <Lead text={done ? k.ok : k.ask} done={done} />
       <Body>
         {/* 左: 設計書 2.1 の 表（sekkei と 同じ データ） */}
-        <section className="flex shrink-0 flex-col gap-2 rounded-2xl border-2 border-[#c9d6e3] bg-white p-3 md:min-h-0 md:shrink md:overflow-y-auto">
-          <p className="text-lg font-extrabold text-[#1d3557]">
-            📐 <RubyText text={t("test.docTitle")} />
+        <section className="paper-card flex shrink-0 flex-col gap-2 p-3 md:min-h-0 md:shrink md:overflow-y-auto">
+          <p className="text-lg font-extrabold text-[#17697a]">
+            <EmojiPic ch="📐" /> <RubyText text={t("test.docTitle")} />
           </p>
-          <table className="w-full text-base" data-testid="test-doc">
+          <table
+            className="w-full border-separate border-spacing-0 overflow-hidden rounded-2xl text-lg"
+            data-testid="test-doc"
+          >
             <thead>
-              <tr className="bg-[#1d3557] text-left text-sm text-white">
-                <th className="px-2 py-1 font-extrabold">
+              <tr className="bg-[#1d7a86] text-left text-white">
+                <th className="px-3 pt-2 pb-0.5 leading-snug font-extrabold">
                   <RubyText text={t("test.docItem")} />
                 </th>
-                <th className="px-2 py-1 font-extrabold">
+                <th className="px-3 pt-2 pb-0.5 leading-snug font-extrabold">
                   <RubyText text={t("test.docNeed")} />
                 </th>
-                <th className="px-2 py-1 font-extrabold">
+                <th className="px-3 pt-2 pb-0.5 leading-snug font-extrabold">
                   <RubyText text={t("test.docLimit")} />
                 </th>
               </tr>
             </thead>
             <tbody>
               {sekkeiItems().map((it) => (
-                <tr
-                  key={it.id}
-                  className="border-t border-[#d8dee4]"
-                  data-hint-target={`test-doc-${it.id}`}
-                >
-                  <td className="px-2 py-1 leading-[2] font-extrabold">
+                <tr key={it.id} className="odd:bg-[#fbf3e0]" data-hint-target={`test-doc-${it.id}`}>
+                  <td className="px-3 py-1.5 leading-[2] font-extrabold">
                     <RubyText text={it.label} />
                   </td>
-                  <td className="px-2 py-1 leading-[2] font-bold">
+                  <td className="px-3 py-1.5 leading-[2] font-bold">
                     <RubyText text={it.need ?? t(it.hissu ? "sekkei.hissu" : "sekkei.nini")} />
                   </td>
-                  <td className="px-2 py-1 leading-[2] font-bold">
+                  <td className="px-3 py-1.5 leading-[2] font-bold">
                     <RubyText text={it.limit} />
                   </td>
                 </tr>
@@ -412,10 +422,10 @@ function Koumoku({ onDone }: { onDone: () => void }) {
             className="ask-box rounded-xl px-3 py-1 text-base leading-[2] font-extrabold"
             data-testid="test-point"
           >
-            🎯 <RubyText text={k.point} />
+            <EmojiPic ch="🎯" /> <RubyText text={k.point} />
           </p>
           <table
-            className="w-full overflow-hidden rounded-xl bg-white text-base"
+            className="w-full border-separate border-spacing-0 overflow-hidden rounded-2xl bg-white text-base"
             data-testid="test-table"
           >
             <TableHead />
@@ -424,11 +434,11 @@ function Koumoku({ onDone }: { onDone: () => void }) {
                 row.own ? (
                   <tr
                     key={row.no}
-                    className="border-t border-[#efe2c6] bg-[#fff8e6]"
+                    className="bg-[#fff8e6]"
                     data-testid={`test-row-${row.no}`}
                     data-ok={res ? String(res[row.no]!.ok) : ""}
                   >
-                    <td className="px-2 py-1 font-extrabold">
+                    <td className="px-3 pt-2 pb-0.5 leading-snug font-extrabold">
                       {row.no}
                       {res && (
                         <span
@@ -439,20 +449,22 @@ function Koumoku({ onDone }: { onDone: () => void }) {
                       )}
                     </td>
                     <td className="px-2 py-1">
-                      <span className="text-sm leading-[2] font-extrabold">
-                        <RubyText text={LABEL[row.field]} />
+                      <span className="flex items-center gap-2">
+                        <span className="shrink-0 pt-1.5 leading-snug font-extrabold">
+                          <RubyText text={LABEL[row.field]} />
+                        </span>
+                        <input
+                          type="text"
+                          size={1}
+                          value={vals[row.no]!.input}
+                          maxLength={30}
+                          disabled={done}
+                          onChange={(e) => edit(row.no, "input", e.target.value)}
+                          className="input min-h-11 min-w-0 flex-1 text-base"
+                          data-testid={`test-input-${row.no}`}
+                        />
                       </span>
-                      <input
-                        type="text"
-                        size={1}
-                        value={vals[row.no]!.input}
-                        maxLength={30}
-                        disabled={done}
-                        onChange={(e) => edit(row.no, "input", e.target.value)}
-                        className="min-h-11 w-full rounded-lg border-2 border-[#d9c49d] bg-white px-2 py-0.5 text-base font-bold focus:border-[#1f9b6c] focus:outline-none"
-                        data-testid={`test-input-${row.no}`}
-                      />
-                      <span className="text-cocoa text-xs leading-[2] font-bold">
+                      <span className="text-cocoa text-sm leading-[2] font-bold">
                         <RubyText text={t("mail.frame")} />
                         {"："}
                         <RubyText text={row.own.frame} />
@@ -466,23 +478,19 @@ function Koumoku({ onDone }: { onDone: () => void }) {
                         maxLength={30}
                         disabled={done}
                         onChange={(e) => edit(row.no, "expect", e.target.value)}
-                        className="mt-7 min-h-11 w-full rounded-lg border-2 border-[#d9c49d] bg-white px-2 py-0.5 text-base font-bold focus:border-[#1f9b6c] focus:outline-none"
+                        className="input min-h-11 w-full text-base"
                         data-testid={`test-expect-${row.no}`}
                       />
                     </td>
                   </tr>
                 ) : (
-                  <tr
-                    key={row.no}
-                    className="border-t border-[#efe2c6]"
-                    data-testid={`test-row-${row.no}`}
-                  >
+                  <tr key={row.no} className="odd:bg-[#fbf3e0]" data-testid={`test-row-${row.no}`}>
                     <td className="px-2 py-1 font-extrabold">{row.no}</td>
-                    <td className="px-2 py-1 leading-[2] font-bold">
+                    <td className="px-2 leading-[2] font-bold">
                       <RubyText text={inputText(row, row.input ?? "")} />
                       <RowDevice row={row} />
                     </td>
-                    <td className="px-2 py-1 leading-[2] font-bold">
+                    <td className="px-2 leading-[2] font-bold">
                       <RubyText text={expectOf(row, {})} />
                     </td>
                   </tr>
@@ -493,12 +501,12 @@ function Koumoku({ onDone }: { onDone: () => void }) {
           {res && !done && miss && (
             <Verdict ok={false} text={`${t("test.koumokuNg", { no: miss.no })}${fixText}`} />
           )}
-          <div className="mt-auto flex items-end gap-2">
+          <div className={FOOT}>
             {!done && <HintLadder ladder={k.ladder} className="min-w-0 flex-1" />}
             {!done ? (
               <button
                 type="button"
-                className="btn btn-primary min-h-12 px-6 text-lg"
+                className="btn btn-primary min-h-14 px-8 text-xl"
                 disabled={!filled}
                 onClick={check}
                 data-testid="test-check"
@@ -558,20 +566,20 @@ export function ReserveForm({
     <div
       className={
         sp
-          ? "mx-auto my-1 w-full max-w-[300px] shrink-0 overflow-hidden rounded-[30px] border-[8px] border-[#2b2b2b] bg-white text-[#23412e] shadow-xl"
+          ? "mx-auto my-2 w-full max-w-[300px] shrink-0 overflow-hidden rounded-[34px] border-[9px] border-[#35525e] bg-white text-[#23412e] shadow-[var(--lift-s)]"
           : "w-full text-[#23412e]"
       }
       data-testid="test-form"
       data-width={width}
     >
       {header && (
-        <p className="bg-[#2f6b45] px-4 py-1.5 text-lg font-extrabold text-white [&_rt]:text-white">
-          🍵 <RubyText text={t("test.siteName")} />
+        <p className="bg-[#2f7d4b] px-5 pt-3 pb-1.5 text-xl leading-snug font-extrabold text-white">
+          <EmojiPic ch="🍵" /> <RubyText text={t("test.siteName")} />
         </p>
       )}
-      <div className="flex flex-col gap-1.5 p-3">
+      <div className={`flex flex-col gap-2.5 pt-3 pb-4 ${sp ? "px-4" : "px-4 md:px-6"}`}>
         <p className="text-xl font-extrabold">
-          📅 <RubyText text={f.title} />
+          <EmojiPic ch="📅" /> <RubyText text={f.title} />
         </p>
         {f.fields.map((field) => {
           const isMemo = field.id === "memo";
@@ -586,7 +594,7 @@ export function ReserveForm({
                   <RubyText text={label} />
                 </span>
                 {field.fixed ? (
-                  <span className="rounded-lg bg-[#e8efe4] px-2 py-0.5 text-base font-bold sm:flex-1">
+                  <span className="rounded-xl bg-[#e3eede] px-4 pt-3 pb-1.5 text-lg leading-snug font-bold sm:flex-1">
                     <RubyText text={all[field.id]} />
                   </span>
                 ) : (
@@ -598,7 +606,7 @@ export function ReserveForm({
                     disabled={disabled}
                     readOnly={!onChange}
                     onChange={(e) => onChange?.(field.id, e.target.value)}
-                    className={`w-full min-w-0 rounded-lg border-2 bg-white px-2 py-0.5 text-base font-bold focus:border-[#1f9b6c] focus:outline-none sm:flex-1 ${onChange ? "min-h-11 md:min-h-0" : ""} ${result?.errors.includes(field.id) ? "border-[#d1242f]" : "border-[#b7cdb0]"}`}
+                    className={`w-full min-w-0 rounded-xl border-2 bg-white px-4 py-1.5 text-lg font-bold focus:border-[#1f9b6c] focus:outline-none sm:flex-1 ${onChange ? "min-h-11 md:min-h-0" : ""} ${result?.errors.includes(field.id) ? "border-[#e0705c]" : "border-[#b7cdb0]"}`}
                     data-testid={`test-form-${field.id}`}
                   />
                 )}
@@ -613,7 +621,7 @@ export function ReserveForm({
               )}
               {field.id === "people" && message && (
                 <p
-                  className="rounded-lg bg-[#8f6626] px-3 py-1 text-base leading-[2] font-extrabold text-white [&_rt]:text-white"
+                  className="rounded-xl bg-[#a8620c] px-4 pt-3 pb-1.5 text-base leading-snug font-extrabold text-white"
                   data-testid="test-form-message"
                 >
                   <RubyText text={message} />
@@ -625,7 +633,7 @@ export function ReserveForm({
         {(onSubmit || header) && (
           <button
             type="button"
-            className="min-h-11 self-start rounded-full bg-[#2f6b45] px-8 pt-3 pb-1.5 text-lg font-extrabold text-white shadow-md hover:bg-[#245737] disabled:opacity-50 [&_rt]:text-white"
+            className="min-h-11 self-start rounded-full bg-[#2f7d4b] px-10 pt-3.5 pb-2 text-xl leading-snug font-extrabold text-white shadow-[0_4px_0_#1f5a35] transition-transform hover:scale-[1.03] active:translate-y-0.5 active:shadow-none disabled:opacity-50"
             disabled={disabled}
             onClick={onSubmit}
             data-testid="test-form-submit"
@@ -635,19 +643,19 @@ export function ReserveForm({
         )}
         {result && (
           <div
-            className={`rounded-xl px-3 py-1 text-base leading-[2] font-extrabold text-white [&_rt]:text-white ${result.outcome === "ok" ? "bg-[#2f6b45]" : "bg-[#d1242f]"}`}
+            className={`rounded-xl px-3 py-1 text-base leading-[2] font-extrabold text-white ${result.outcome === "ok" ? "bg-[#2f7d4b]" : "bg-[#c14a38]"}`}
             role="status"
             data-testid="test-form-result"
             data-outcome={result.outcome}
           >
             {result.outcome === "ok" ? (
               <p>
-                ✅ <RubyText text={f.done} />
+                <EmojiPic ch="✅" /> <RubyText text={f.done} />
               </p>
             ) : (
               result.errors.map((e) => (
                 <p key={e}>
-                  ⚠️ <RubyText text={f.errors[e]} />
+                  <EmojiPic ch="⚠️" /> <RubyText text={f.errors[e]} />
                 </p>
               ))
             )}
@@ -731,7 +739,7 @@ function Yaru({ onDone }: { onDone: () => void }) {
                   key={d}
                   type="button"
                   aria-pressed={device === d}
-                  className={`min-h-11 rounded-full px-3 text-sm font-extrabold text-white [&_rt]:text-white ${device === d ? "bg-[#235d6e] ring-2 ring-[#f2c14e]" : "bg-[#7a6a58] hover:bg-[#5c463a]"}`}
+                  className={`min-h-11 rounded-full px-4 pt-3 pb-1 text-base leading-snug font-extrabold text-white ${device === d ? "bg-[#1f7a86] ring-[3px] ring-[#ffcf4a]" : "bg-[#7a6a58] hover:bg-[#5c463a]"}`}
                   onClick={() => {
                     playSfx("click");
                     setDevice(d);
@@ -740,7 +748,7 @@ function Yaru({ onDone }: { onDone: () => void }) {
                   }}
                   data-testid={`test-device-${d}`}
                 >
-                  {d === "pc" ? "💻 " : "📱 "}
+                  <EmojiPic ch={d === "pc" ? "💻" : "📱"} />{" "}
                   <RubyText text={t(d === "pc" ? "incident.pc" : "incident.sp")} />
                 </button>
               ))}
@@ -772,7 +780,7 @@ function Yaru({ onDone }: { onDone: () => void }) {
         </Browser>
         <Side>
           <table
-            className="w-full overflow-hidden rounded-xl bg-white text-sm [overflow-wrap:anywhere] md:text-base"
+            className="w-full border-separate border-spacing-0 overflow-hidden rounded-2xl bg-white text-sm [overflow-wrap:anywhere] md:text-base"
             data-testid="test-table"
           >
             <TableHead result />
@@ -783,7 +791,7 @@ function Yaru({ onDone }: { onDone: () => void }) {
                 return (
                   <tr
                     key={row.no}
-                    className={`border-t border-[#efe2c6] ${isCur ? "bg-[#fff6d6] outline outline-2 -outline-offset-2 outline-[#e0a100]" : ""}`}
+                    className={`odd:bg-[#fbf3e0] ${isCur ? "bg-[#ffefb5]! outline outline-4 -outline-offset-4 outline-[#ffcf4a]" : ""}`}
                     data-hint-target={isCur ? "test-row-current" : undefined}
                     data-testid={`test-row-${row.no}`}
                     data-current={String(isCur)}
@@ -806,7 +814,7 @@ function Yaru({ onDone }: { onDone: () => void }) {
                             <button
                               key={String(p)}
                               type="button"
-                              className={`min-h-11 rounded-full px-3 py-0.5 text-sm font-extrabold text-white [&_rt]:text-white ${p ? "bg-[#1f7a55]" : "bg-[#b3261e]"}`}
+                              className={`btn min-h-11! px-4 text-base text-white ${p ? "bg-[#1f7a55]" : "bg-[#c14a38]"}`}
                               onClick={() => mark(p)}
                               data-testid={`test-mark-${p ? "pass" : "fail"}`}
                             >
@@ -822,7 +830,7 @@ function Yaru({ onDone }: { onDone: () => void }) {
             </tbody>
           </table>
           {msg && <Verdict ok={msg.ok} text={msg.text} />}
-          <div className="mt-auto flex items-end gap-2">
+          <div className={FOOT}>
             {!done && <HintLadder ladder={y.ladder} className="min-w-0 flex-1" />}
             {done && <NextButton onClick={onDone} />}
           </div>
@@ -961,7 +969,7 @@ function Kakunin({ stopped, onDone }: { stopped: boolean; onDone: () => void }) 
               data-hint-target="test-kakunin-address"
               data-testid="test-kakunin-address"
             >
-              🔒 {k.url}
+              <EmojiPic ch="🔒" /> {k.url}
               <input
                 type="text"
                 inputMode="numeric"
@@ -972,12 +980,12 @@ function Kakunin({ stopped, onDone }: { stopped: boolean; onDone: () => void }) 
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && canEdit) openPage();
                 }}
-                className="ml-0.5 min-h-11 w-16 rounded border-2 border-[#f2c14e] bg-[#fffbea] px-1 text-sm font-extrabold text-[#3b2c23] focus:outline-none disabled:border-transparent disabled:bg-transparent"
+                className="input ml-0.5 min-h-11 w-16! px-2! py-1! text-sm text-[#3b2c23] disabled:border-transparent disabled:bg-transparent"
                 data-testid="test-kakunin-no"
               />
               <button
                 type="button"
-                className="ml-auto min-h-11 rounded-full bg-[#235d6e] px-3 text-sm font-extrabold text-white disabled:opacity-50"
+                className="ml-auto min-h-11 rounded-full bg-[#1f7a86] px-4 pt-1 text-sm font-extrabold text-white disabled:opacity-50"
                 disabled={!canEdit}
                 onClick={openPage}
                 data-testid="test-kakunin-open"
@@ -993,7 +1001,7 @@ function Kakunin({ stopped, onDone }: { stopped: boolean; onDone: () => void }) 
               data-testid="test-kakunin-page"
               data-page="closed"
             >
-              🚪 <RubyText text={k.closed} />
+              <EmojiPic ch="🚪" /> <RubyText text={k.closed} />
             </p>
           ) : page === "stopped" ? (
             <p
@@ -1001,21 +1009,21 @@ function Kakunin({ stopped, onDone }: { stopped: boolean; onDone: () => void }) 
               data-testid="test-kakunin-page"
               data-page="stopped"
             >
-              🚫 <RubyText text={k.stopped} />
+              <EmojiPic ch="🚫" /> <RubyText text={k.stopped} />
             </p>
           ) : (
             <div
-              className={`m-3 flex flex-col gap-1 rounded-2xl bg-white p-4 shadow-sm ${page === "other" ? RED : ""}`}
+              className={`m-3 flex flex-col gap-1 rounded-2xl bg-white p-4 shadow-[var(--lift-s)] ${page === "other" ? RED : ""}`}
               data-testid="test-kakunin-page"
               data-page={page}
             >
               {page === "other" && (
-                <p className="rounded-xl bg-[#d1242f] px-3 py-1 text-lg leading-[2] font-extrabold text-white">
-                  ⚠️ <RubyText text={k.alert} />
+                <p className="rounded-xl bg-[#c14a38] px-3 py-1 text-lg leading-[2] font-extrabold text-white">
+                  <EmojiPic ch="⚠️" /> <RubyText text={k.alert} />
                 </p>
               )}
               <p className="text-xl font-extrabold">
-                ✅ <RubyText text={k.title} />
+                <EmojiPic ch="✅" /> <RubyText text={k.title} />
               </p>
               {(["name", "date", "people", "phone"] as const).map((id) => (
                 <p key={id} className="flex gap-3 text-lg leading-[2] font-bold">
@@ -1033,7 +1041,7 @@ function Kakunin({ stopped, onDone }: { stopped: boolean; onDone: () => void }) 
           {/* ほかの 人の 予約が 見えた: どう するか（行動の 判断） */}
           {!stopped && (page === "other" || picked !== null) && (
             <div className="flex flex-col gap-1.5" data-testid="test-choice">
-              <p className="ask-box rounded-xl px-3 py-1 text-lg leading-[2] font-extrabold">
+              <p className="ask-box rounded-[1.6rem] px-5 pt-3.5 pb-2 text-xl leading-snug font-extrabold">
                 <RubyText text={k.choice.ask} />
               </p>
               {k.choice.options.map((o, i) => (
@@ -1041,7 +1049,8 @@ function Kakunin({ stopped, onDone }: { stopped: boolean; onDone: () => void }) 
                   key={i}
                   type="button"
                   disabled={closedOk}
-                  className={`rounded-xl border-2 px-3 py-1 text-left text-lg leading-[2] font-extrabold ${picked === i ? "border-[#235d6e] bg-[#e3f1f4]" : "border-[#d9c49d] bg-white hover:bg-[#fff8ea]"}`}
+                  className="pick-card px-5 pt-3 pb-1.5 text-left text-lg leading-snug font-extrabold"
+                  data-on={picked === i ? "true" : undefined}
                   onClick={() => choose(i)}
                   data-testid={`test-choice-${i}`}
                 >
@@ -1065,7 +1074,7 @@ function Kakunin({ stopped, onDone }: { stopped: boolean; onDone: () => void }) 
                 <button
                   key={String(p)}
                   type="button"
-                  className={`min-h-11 rounded-full px-4 py-1 text-base font-extrabold text-white ${p ? "bg-[#1f7a55]" : "bg-[#b3261e]"}`}
+                  className={`btn min-h-14! px-7 text-xl text-white ${p ? "bg-[#1f7a55]" : "bg-[#c14a38]"}`}
                   onClick={() => mark(p)}
                   data-testid={`test-mark-${p ? "pass" : "fail"}`}
                 >
@@ -1076,7 +1085,7 @@ function Kakunin({ stopped, onDone }: { stopped: boolean; onDone: () => void }) 
           )}
           {msg && <Verdict ok={msg.ok} text={msg.text} />}
           {stopped && page === "stopped" && <Verdict ok text={k.tometaDone} />}
-          <div className="mt-auto flex items-end gap-2">
+          <div className={FOOT}>
             {!finished && page !== "other" && !closedOk && (
               <HintLadder ladder={k.ladder} className="min-w-0 flex-1" />
             )}
@@ -1121,13 +1130,13 @@ function Kekka({ onDone }: { onDone: () => void }) {
     <>
       <Lead text={res?.ok ? k.ok : k.ask} done={res?.ok} />
       <Body>
-        <section className="flex shrink-0 flex-col gap-2 rounded-2xl border-2 border-[#cdbb97] bg-[#fffaf0] p-3 md:min-h-0 md:shrink md:overflow-y-auto">
+        <section className="cream-box flex shrink-0 flex-col gap-2 rounded-[1.6rem] px-4 pt-4 pb-4 md:min-h-0 md:shrink md:overflow-y-auto md:px-5">
           <ResultTable own={own} kakunin="fail" />
         </section>
         <Side>
           <label className="flex flex-col gap-1">
             <span className="text-base font-extrabold">
-              ✏️ <RubyText text={k.ask} />
+              <EmojiPic ch="✏️" /> <RubyText text={k.ask} />
             </span>
             <textarea
               value={text}
@@ -1138,7 +1147,7 @@ function Kekka({ onDone }: { onDone: () => void }) {
                 setText(e.target.value);
                 setRes(null);
               }}
-              className="rounded-xl border-2 border-[#d9c49d] bg-white px-3 py-2 text-lg font-bold focus:border-[#1f9b6c] focus:outline-none"
+              className="input text-lg"
               data-testid="test-kekka-input"
             />
             <span className="text-cocoa text-sm leading-[2] font-bold">
@@ -1148,12 +1157,12 @@ function Kekka({ onDone }: { onDone: () => void }) {
             </span>
           </label>
           {res && <Verdict ok={res.ok} text={res.ok ? k.ok : k[KEKKA_FIX[res.fix!]]} />}
-          <div className="mt-auto flex items-end gap-2">
+          <div className={FOOT}>
             {!res?.ok && <HintLadder ladder={k.ladder} className="min-w-0 flex-1" />}
             {!res?.ok ? (
               <button
                 type="button"
-                className="btn btn-primary min-h-12 px-6 text-lg"
+                className="btn btn-primary min-h-14 px-8 text-xl"
                 disabled={text.trim().length < 3}
                 onClick={check}
                 data-testid="test-check"

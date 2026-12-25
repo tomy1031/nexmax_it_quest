@@ -1,9 +1,12 @@
+import { OfficeGreens, type GreenAt } from "@/factory/office-greens";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { DocBoard } from "@/factory/doc-board";
+import { PartsArt } from "@/factory/art-parts";
 import { FLAT } from "@/factory/kit";
 import { Prop } from "@/factory/props";
+import { ShopOutside } from "@/factory/shop-street";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { stoneFloor, WallPicture } from "@/factory/room-finish";
 import { Surface } from "@/stages/travel-art/surfaces";
@@ -13,9 +16,9 @@ import { onFx } from "@/stages/events";
 import { EmsLabel } from "@/stages/life/EmsHome";
 import { HONNIN_SHOTS, HonninParts } from "@/stages/life/HonninParts";
 import { HangSign } from "@/stages/life/KuyakushoScene";
-import { drawStreet } from "@/stages/life/supermarket-parts";
 import {
   closedBoxGeometry,
+  dividerGeometry,
   HAKARI,
   PO_BACK,
   PO_BLOCKS,
@@ -56,14 +59,20 @@ const CLERK: AvatarConfig = {
   outfit: "suit",
   figure: "f",
   hair: "#3a2a22",
-  hairStyle: "bob",
+  hairStyle: "tucked",
   height: 160,
-  eyes: "smile",
+  eyes: "softRound",
   suit: "#39506e",
   shirt: "#ffffff",
   tie: "#a3352c",
   pants: "#39506e",
   bag: false,
+  eyebrow: "gentle",
+  glasses: true,
+  glassesStyle: "round",
+  glassesColor: "#5a3a2a",
+  suitNeck: "scarf",
+  bagStyle: "none",
 } as AvatarConfig;
 
 const W2 = PO_WINDOWS[1];
@@ -135,6 +144,9 @@ const SIGNS_HONNIN: typeof SIGNS = [
 ];
 const HIKAE: V3 = [W2 - 0.38, PO_COUNTER_Y + 0.004, -2.16];
 
+/** 植木（待つ 所の 横）。 */
+const GREENS: GreenAt[] = [{ p: [-4.1, 0, 3], kind: "leafy" }];
+
 export function YubinkyokuScene() {
   useSceneLayout({
     anchors: {
@@ -173,6 +185,7 @@ export function YubinkyokuScene() {
   );
   const room = useMemo(() => postOfficeGeometry(), []);
   const parcel = useMemo(() => closedBoxGeometry(), []);
+  const divider = useMemo(() => dividerGeometry(), []);
   const glass = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
@@ -188,9 +201,10 @@ export function YubinkyokuScene() {
     () => () => {
       room.dispose();
       parcel.dispose();
+      divider.dispose();
       glass.dispose();
     },
-    [room, parcel, glass],
+    [room, parcel, divider, glass],
   );
   const wait = waiting?.startsWith("click:madoguchi-") ?? false;
 
@@ -200,8 +214,10 @@ export function YubinkyokuScene() {
       <directionalLight position={[2, 8, 4]} intensity={0.9} />
       <ambientLight intensity={0.42} color="#fffaf0" />
       <pointLight position={[-1, 2.6, -0.6]} intensity={5} distance={10} color="#fff6e8" />
-      <color attach="background" args={["#f3efe6"]} />
+      <color attach="background" args={["#a9dcf7"]} />
       <mesh geometry={room} material={FLAT} />
+      <PartsArt geo={room} />
+      <mesh geometry={divider} material={glass} raycast={() => null} />
       <Surface extent={FLOOR} y={0.004} draw={floor} />
       {PO_LAMPS.map(([x, z]) => (
         <mesh key={`${x}${z}`} position={[x, PO_WALL - 0.02, z]} raycast={() => null}>
@@ -218,15 +234,7 @@ export function YubinkyokuScene() {
       />
       <WalkSurface size={[PO_W, PO_FRONT - PO_BACK]} center={[0, (PO_FRONT + PO_BACK) / 2]} />
       {/* 入口の 外（昼の 通り）と ガラスの ドア */}
-      <CanvasPanel
-        width={PO_W}
-        height={2.1}
-        ppm={80}
-        position={[0, 1.48, PO_FRONT + 0.03]}
-        rotation={[0, Math.PI, 0]}
-        emissive
-        draw={(ctx, w, h) => drawStreet(ctx, w, h, false)}
-      />
+      <ShopOutside front={PO_FRONT} far={false} />
       <Interactable
         id="door-out"
         approach={[PO_DOOR_X, 2.9]}
@@ -239,7 +247,7 @@ export function YubinkyokuScene() {
         {[-0.75, 0, 0.75].map((d) => (
           <mesh key={d} position={[PO_DOOR_X + d, 1.1, PO_FRONT - 0.04]}>
             <boxGeometry args={[0.05, 2.2, 0.05]} />
-            <meshStandardMaterial color="#8d97a3" />
+            <meshStandardMaterial color="#e6eaec" />
           </mesh>
         ))}
         <mesh position={[PO_DOOR_X, 2.24, PO_FRONT - 0.05]}>
@@ -386,7 +394,7 @@ export function YubinkyokuScene() {
         yaw={-Math.PI / 2}
         bg="#8a5a24"
       />
-      <Prop url="home/plant" position={[-4.1, 0, 3.0]} />
+      <OfficeGreens at={GREENS} />
       <Prop url="station/wall-clock" position={[1.9, 0.1, PO_BACK + 0.02]} />
       <Ready />
     </>

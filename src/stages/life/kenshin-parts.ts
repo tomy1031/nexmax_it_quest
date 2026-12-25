@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { block, box, cyl, merge } from "@/factory/kit";
+import { block, box, cyl, merge, paint } from "@/factory/kit";
 import { wainscot } from "@/factory/room-finish";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { stool } from "@/stages/life/kuyakusho-parts";
@@ -71,27 +71,53 @@ export const ST_COLOR = ["#1f7a72", "#a8443c", "#3f5f9e", "#7a5a2e"] as const;
 const BASE = {
   ...DEFAULT_AVATAR,
   outfit: "suit",
-  hairStyle: "bob",
+  hairStyle: "lowbuns",
   hair: "#3a2a20",
   height: 158,
-  eyes: "smile",
+  eyes: "softRound",
   figure: "f",
+  suitNeck: "open",
   shirt: "#ffffff",
   tie: "#1f7a72",
   pants: "#3b4350",
   bag: false,
+  bagStyle: "none",
 } as const;
 /** 会場の 人（名前の 無い 人）。0 = 受付、1〜3 = 検査の 人、4 = 先生。 */
 export const CREW: AvatarConfig[] = [
   { ...BASE, suit: "#9fdcd3" } as AvatarConfig,
-  { ...BASE, suit: "#f4c6d4", hair: "#2a211d", hairStyle: "side", figure: "m" } as AvatarConfig,
-  { ...BASE, suit: "#f4c6d4", hair: "#5a3a26" } as AvatarConfig,
-  { ...BASE, suit: "#bcd4f2", hairStyle: "side", figure: "m", height: 171 } as AvatarConfig,
+  {
+    ...BASE,
+    suit: "#f4c6d4",
+    hair: "#2a211d",
+    hairStyle: "twoblock",
+    eyes: "softCool",
+    figure: "m",
+  } as AvatarConfig,
+  {
+    ...BASE,
+    suit: "#f4c6d4",
+    hair: "#5a3a26",
+    hairStyle: "ponytail",
+    eyes: "softSparkle",
+  } as AvatarConfig,
+  {
+    ...BASE,
+    suit: "#bcd4f2",
+    hairStyle: "mash",
+    eyes: "softSmall",
+    figure: "m",
+    height: 171,
+  } as AvatarConfig,
   {
     ...BASE,
     suit: "#ffffff",
     shirt: "#cfe8f6",
-    hair: "#4a4a4a",
+    hair: "#6a6662",
+    hairStyle: "tucked",
+    eyes: "softAlmond",
+    cheek: "oval",
+    wrinkle: true,
     glasses: true,
     glassesStyle: "round",
   } as AvatarConfig,
@@ -110,7 +136,7 @@ export const KENSHIN_SHOTS: Record<string, Shot> = {
   "st-4": boothShot(3, [BOOTH_X[3] - 0.1, 0.85, -2.75]),
 };
 
-const WALL = "#f7fbfa";
+const WALL = "#fffdf6";
 const STEEL = "#c7cfd8";
 const DARK = "#3b4350";
 const WHITE = "#ffffff";
@@ -186,6 +212,60 @@ function doctor(): THREE.BufferGeometry[] {
   ];
 }
 
+/** かべに はる 健康の 絵 3まいの z。 */
+export const POSTER_ZS = [3.1, 3.95, 4.8] as const;
+
+/** 手前の 低い かべ（木の ふちと、上の 緑）。 */
+function lowWall(a: number, b: number): THREE.BufferGeometry[] {
+  const [w, x] = [b - a, (a + b) / 2];
+  const n = Math.round(w / 0.13);
+  return [
+    box(w, 0.31, 0.14, "#f6e3c6", { pos: [x, 0.155, 4], surf: "wood" }),
+    box(w + 0.03, 0.045, 0.2, "#c39a66", { pos: [x, 0.33, 4] }),
+    box(w - 0.12, 0.05, 0.11, "#8a6248", { pos: [x, 0.355, 4], surf: null }),
+    ...Array.from({ length: n }, (_, i) =>
+      paint(
+        new THREE.IcosahedronGeometry(1, 1),
+        ["#9ad08f", "#7fbf83", "#b9dd9a", "#8cc98a"][(i * 3) % 4]!,
+      )
+        .scale(0.1 + ((i * 7) % 5) * 0.012, 0.055 + ((i * 3) % 4) * 0.012, 0.075)
+        .rotateY(i * 1.3)
+        .translate(
+          a + 0.14 + ((i + 0.2) * (w - 0.26)) / n,
+          0.39 + ((i * 5) % 3) * 0.018,
+          4 + ((i % 3) - 1) * 0.015,
+        ),
+    ),
+  ];
+}
+
+/** 受付の うしろの 棚（木の わくに、色の ファイル）。 */
+function cabinet(): THREE.BufferGeometry[] {
+  const [x, z, w, h] = [-5.34, 1.55, 1.8, 1.8];
+  const colors = ["#7fcfc3", "#f3d27a", "#f2a3b3", "#9cc7ef", "#fff3dc"];
+  const out: THREE.BufferGeometry[] = [
+    box(0.03, h, w, "#fbecd2", { pos: [x - 0.12, h / 2, z] }),
+    block(0.3, 0.62, w, "#e6c49a", { pos: [x, 0, z] }),
+    ...[-0.45, 0.45].map((dz) =>
+      box(0.02, 0.5, 0.84, "#f3dcb9", { pos: [x + 0.15, 0.33, z + dz] }),
+    ),
+    ...[-1, 0, 1].map((s) => box(0.3, h, 0.04, "#dcb585", { pos: [x, h / 2, z + s * (w / 2)] })),
+    ...[0.64, 1.02, 1.4, h].map((y) => box(0.32, 0.035, w + 0.04, "#dcb585", { pos: [x, y, z] })),
+  ];
+  for (let r = 0; r < 3; r += 1)
+    for (let i = 0; i < 16; i += 1) {
+      if ((i * 5 + r * 3) % 9 === 4) continue;
+      const hh = 0.24 + ((i + r) % 3) * 0.025;
+      out.push(
+        box(0.2, hh, 0.075, colors[(i + r * 2) % 5]!, {
+          pos: [x + 0.02, 0.66 + r * 0.38 + hh / 2, z - 0.8 + i * 0.106],
+          surf: null,
+        }),
+      );
+    }
+  return out;
+}
+
 /** 会場の 形（床・かべ・ブース・受付・いす。1つに まとめる）。 */
 export function roomGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [
@@ -194,28 +274,45 @@ export function roomGeometry(): THREE.BufferGeometry {
     box(ROOM_W, VIEW_H, 0.2, WALL, { pos: [0, VIEW_H / 2, -4.1] }),
     box(0.2, VIEW_H, VIEW_D, WALL, { pos: [-5.6, VIEW_H / 2, VIEW_Z] }),
     box(0.2, VIEW_H, VIEW_D, WALL, { pos: [5.6, VIEW_H / 2, VIEW_Z] }),
-    box(ROOM_W + 0.4, 0.1, VIEW_D, "#fffdf6", { pos: [0, VIEW_H + 0.05, VIEW_Z] }),
+    box(ROOM_W + 0.4, 0.1, VIEW_D, "#fffdf6", {
+      pos: [0, VIEW_H + 0.05, VIEW_Z],
+      surf: "ceiling",
+    }),
     box(ROOM_W, 0.26, 0.03, "#8fd0c4", { pos: [0, 3.34, -3.98] }),
     box(ROOM_W, 0.05, 0.04, "#d8b98d", { pos: [0, 3.19, -3.975] }),
     ...wainscot("z", 5.5, -1.5, 8, -1, KEN_PANEL),
-    ...wainscot("z", -5.5, 2.7, 8, 1, KEN_PANEL),
+    ...wainscot("z", -5.5, -1.5, 0.6, 1, KEN_PANEL),
+    ...wainscot("z", -5.5, 2.5, 8, 1, KEN_PANEL),
+    // 左の かべの 健康の 絵の わく（絵は KenshinScene で はる）
+    ...POSTER_ZS.map((z) => box(0.03, 0.89, 0.7, "#e0bb8c", { pos: [-5.485, 1.78, z] })),
+    // 受付の 札を 左の かべから 出す うで（横の ぼう・ささえ・かべの 金具）
+    cyl(0.014, 1.86, STEEL, { pos: [-4.57, 2.105, 2.2], rot: [0, 0, Math.PI / 2] }),
+    cyl(0.01, 0.5, STEEL, { pos: [-5.31, 1.93, 2.2], rot: [0, 0, -Math.PI / 4] }),
+    box(0.03, 0.46, 0.1, STEEL, { pos: [-5.485, 1.93, 2.2] }),
     box(ROOM_W, 0.12, 0.02, "#a7c9c3", { pos: [0, 0.06, -3.99] }),
     // 手前の ひくい かべ（入口は あける）
-    box(DOOR_X - 0.8 + 5.5, 0.35, 0.12, WALL, { pos: [(DOOR_X - 0.8 - 5.5) / 2, 0.175, 4] }),
-    box(5.5 - DOOR_X - 0.8, 0.35, 0.12, WALL, { pos: [(DOOR_X + 0.8 + 5.5) / 2, 0.175, 4] }),
+    ...lowWall(-5.5, DOOR_X - 0.8),
+    ...lowWall(DOOR_X + 0.8, 5.5),
     // 受付の カウンター
     block(0.55, COUNTER_Y - 0.03, 2.3, "#d2ab7c", { pos: [COUNTER_X, 0, 1.55] }),
     box(0.65, 0.05, 2.36, "#fbf7ef", { pos: [COUNTER_X + 0.02, COUNTER_Y - 0.02, 1.55] }),
     box(0.02, 0.07, 2.3, "#7fcfc3", { pos: [COUNTER_X + 0.285, COUNTER_Y - 0.2, 1.55] }),
     box(0.03, 0.3, 0.46, "#2a2d33", { pos: [COUNTER_X - 0.12, COUNTER_Y + 0.2, 2.35] }),
     cyl(0.03, 0.08, DARK, { pos: [COUNTER_X - 0.12, COUNTER_Y + 0.04, 2.35] }),
-    block(0.3, 1.8, 1.8, "#eef0f2", { pos: [-5.34, 0, 1.55] }),
+    ...cabinet(),
     // もらった 紙を 入れる 箱
     box(0.3, 0.06, 0.4, "#8fb7c4", { pos: [COUNTER_X + 0.02, COUNTER_Y + 0.035, 0.85] }),
     box(0.22, 0.01, 0.3, WHITE, { pos: [COUNTER_X + 0.02, COUNTER_Y + 0.07, 0.85] }),
     // 待つ いす（3つ つながった いす）
-    box(2.05, 0.07, 0.48, "#8fd0e8", { pos: [WAIT_XS[1], 0.19, WAIT_Z] }),
-    box(2.05, 0.4, 0.06, "#8fd0e8", { pos: [WAIT_XS[1], 0.44, WAIT_Z + 0.27] }),
+    ...WAIT_XS.flatMap((x) => [
+      box(0.62, 0.09, 0.48, "#8fd0e0", { pos: [x, 0.19, WAIT_Z], round: 0.035, surf: "fabric" }),
+      box(0.62, 0.42, 0.08, "#8fd0e0", {
+        pos: [x, 0.45, WAIT_Z + 0.27],
+        round: 0.035,
+        surf: "fabric",
+      }),
+    ]),
+    box(2.0, 0.05, 0.1, "#d3a873", { pos: [WAIT_XS[1], 0.13, WAIT_Z] }),
     ...[-0.8, 0.8].map((d) => block(0.06, 0.16, 0.4, STEEL, { pos: [WAIT_XS[1] + d, 0, WAIT_Z] })),
     ...height(),
     ...blood(),
@@ -225,8 +322,8 @@ export function roomGeometry(): THREE.BufferGeometry {
   // ブースの 間の しきり
   for (const x of EDGES)
     parts.push(
-      box(0.08, 1.75, 2.4, "#e6f1ee", { pos: [x, 0.875, -2.75] }),
-      box(0.11, 0.05, 2.44, "#7fcfc3", { pos: [x, 1.77, -2.75] }),
+      box(0.08, 1.75, 2.4, "#def0ea", { pos: [x, 0.875, -2.75], surf: "fabric" }),
+      box(0.11, 0.05, 2.44, "#dcb585", { pos: [x, 1.77, -2.75] }),
     );
   // 札を 下げる ぼう（横に 1本）と 金具
   parts.push(cyl(0.02, ROOM_W, STEEL, { pos: [0, 2.86, SIGN_Z], rot: [0, 0, Math.PI / 2] }));

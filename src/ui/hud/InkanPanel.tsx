@@ -13,6 +13,7 @@ import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { InkanMark } from "@/ui/InkanMark";
 import { InkanOsu } from "@/ui/InkanOsu";
+import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
 import { SignPanel } from "@/ui/hud/SignPanel";
 
@@ -60,13 +61,13 @@ export function InkanPanel({ mode, onDone }: { mode?: string; onDone: () => void
         }}
         other={yubin ? { key: "inkan.toSign", go: () => setSign(true) } : undefined}
       >
-        <p className="border-b-2 border-[#d8d2c4] pb-1 text-lg font-extrabold">
+        <p className="text-xl leading-snug font-black text-[#8f3b2c]">
           <RubyText text={t(yubin ? "inkan.yubinPaper" : "inkan.osuPaper")} />
         </p>
-        <p className="mt-2 font-bold">
+        <p className="mt-3 text-lg leading-snug font-bold">
           <RubyText text={t(yubin ? "inkan.yubinBody" : "inkan.osuBody")} />
         </p>
-        <p className="mt-2 font-bold break-words">
+        <p className="mt-3 self-start border-b-2 border-dotted border-[#cbb79c] pr-6 text-lg leading-snug font-bold break-words">
           <RubyText text={t("inkan.name")} />
           {`：${profile.name}`}
         </p>
@@ -78,18 +79,11 @@ export function InkanPanel({ mode, onDone }: { mode?: string; onDone: () => void
 function Frame({ title, children }: { title: UiKey; children: ReactNode }) {
   return (
     <div
-      className="pop text-ink flex max-h-[var(--panel-h)] w-full max-w-2xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#e2cdbd] bg-[#fffdf8] shadow-2xl"
+      className="pop text-ink clip-board flex max-h-[var(--panel-h)] w-full max-w-3xl flex-col overflow-hidden"
       data-testid="inkan"
     >
-      <header className="flex shrink-0 items-center gap-3 bg-[#a02c2c] px-4 py-2 text-white">
-        <span aria-hidden className="text-2xl">
-          🔴
-        </span>
-        <span className="text-xl font-extrabold">
-          <RubyText text={t(title)} />
-        </span>
-      </header>
-      <div className="flex min-h-0 flex-col gap-3 overflow-y-auto p-4">{children}</div>
+      <PanelHead icon="🔴" title={t(title)} paper />
+      <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-5 pt-3 pb-5">{children}</div>
     </div>
   );
 }
@@ -118,11 +112,11 @@ function Chumon({ onDone }: { onDone: () => void }) {
     <Frame title="inkan.chumonTitle">
       <div className="flex flex-col items-center gap-4 sm:flex-row">
         <div className="flex w-full min-w-0 flex-1 flex-col gap-3">
-          <label className="flex flex-col gap-1 font-extrabold">
+          <label className="flex flex-col gap-1.5 text-lg leading-snug font-extrabold">
             <RubyText text={t("inkan.nameAsk", { n: INKAN_MAX })} />
             <input
               lang="ja"
-              className="text-ink min-h-12 w-full rounded-2xl border-2 border-[#e2cdbd] bg-white px-4 text-xl font-bold outline-none focus:border-[#a02c2c]"
+              className="input min-h-14 w-full text-2xl"
               value={name}
               onChange={(e) => {
                 setName(e.target.value);
@@ -142,16 +136,16 @@ function Chumon({ onDone }: { onDone: () => void }) {
             {profile.name}
           </p>
           <fieldset className="flex flex-col gap-1">
-            <legend className="font-extrabold">
+            <legend className="mb-1.5 text-lg leading-snug font-extrabold">
               <RubyText text={t("inkan.dirAsk")} />
             </legend>
-            <div className="flex gap-2">
+            <div className="flex gap-3">
               {([true, false] as const).map((v) => (
                 <button
                   key={String(v)}
                   type="button"
                   aria-pressed={tate === v}
-                  className={`min-h-12 flex-1 rounded-xl border-[3px] text-lg font-extrabold ${tate === v ? "border-[#a02c2c] bg-[#a02c2c] text-white" : "border-[#e2cdbd] bg-white"}`}
+                  className="pick-card min-h-14 flex-1 justify-center text-xl font-extrabold"
                   onClick={() => {
                     playSfx("click");
                     setTate(v);
@@ -164,31 +158,30 @@ function Chumon({ onDone }: { onDone: () => void }) {
             </div>
           </fieldset>
         </div>
-        <div className="flex flex-col items-center gap-1 rounded-2xl bg-[#f7f1e6] px-5 py-3">
-          <span className="font-extrabold">
+        <div className="cream-box flex flex-col items-center gap-2 rounded-[1.6rem] px-7 py-4">
+          <span className="text-lg font-extrabold">
             <RubyText text={t("inkan.preview")} />
           </span>
           <InkanMark
             spec={{ text: problem ? "" : clean, tate }}
-            size={150}
+            size={160}
             testid="inkan-preview"
-            className="rounded-full bg-white"
+            className={`rounded-full bg-white ${
+              problem || !clean
+                ? "outline-3 -outline-offset-8 outline-[#e6a79c] outline-dashed"
+                : ""
+            }`}
           />
         </div>
       </div>
       {err && (
-        <p
-          className="rounded-xl bg-[#fdecea] px-3 py-1 font-extrabold text-[#a8362a]"
-          role="status"
-          data-testid="inkan-msg"
-          data-reason={err}
-        >
+        <p className="say-ng text-lg" role="status" data-testid="inkan-msg" data-reason={err}>
           <RubyText text={t(ERR[err], { n: INKAN_MAX })} />
         </p>
       )}
       <button
         type="button"
-        className="btn btn-primary min-h-12 self-end px-8 text-lg"
+        className="btn btn-primary min-h-14 self-end px-8 text-xl"
         onClick={send}
         data-testid="inkan-order"
       >
@@ -208,10 +201,10 @@ function Kakunin({ spec, onDone }: { spec: InkanSpec; onDone: () => void }) {
   const ok = picked === spec.text;
   return (
     <Frame title="inkan.kakuninTitle">
-      <p className="text-lg font-extrabold">
+      <p className="text-xl leading-relaxed font-black">
         <RubyText text={t("inkan.kakuninAsk")} />
       </p>
-      <p className="rounded-xl bg-[#f7f1e6] px-3 py-2 text-lg font-extrabold">
+      <p className="sticky-note self-start px-5 pt-4 pb-2 text-lg font-extrabold">
         <RubyText text={t("inkan.orderNote")} />
         <span className="ml-2 text-2xl tracking-widest" data-testid="inkan-order-name">
           {spec.text}
@@ -222,7 +215,7 @@ function Kakunin({ spec, onDone }: { spec: InkanSpec; onDone: () => void }) {
           <button
             key={x}
             type="button"
-            className={`flex flex-col items-center gap-1 rounded-2xl border-[3px] bg-white p-2 ${picked === x ? (ok ? "border-[#1f7a4d]" : "border-[#c8281f]") : "border-[#e2cdbd]"}`}
+            className={`pick-card flex-col items-center gap-1 p-3 ${picked === x ? (ok ? "border-[#3fb58a]!" : "border-[#e0705c]!") : ""}`}
             onClick={() => {
               if (ok) return;
               playSfx(x === spec.text ? "ok" : "ng");
@@ -231,13 +224,13 @@ function Kakunin({ spec, onDone }: { spec: InkanSpec; onDone: () => void }) {
             data-testid={`inkan-pick-${i}`}
             data-correct={x === spec.text ? "1" : undefined}
           >
-            <span className="font-extrabold">{i + 1}</span>
+            <span className="tag tag-coral">{i + 1}</span>
             <InkanMark spec={{ text: x, tate: spec.tate }} size={92} />
           </button>
         ))}
       </div>
       <p
-        className={`min-h-10 rounded-xl px-3 py-1 text-center text-lg font-extrabold ${ok ? "bg-[#e6f6ec] text-[#1f7a4d]" : picked ? "bg-[#fdecea] text-[#a8362a]" : ""}`}
+        className={`text-center text-lg ${ok ? "say-ok" : picked ? "say-ng" : "sr-only"}`}
         role="status"
         data-testid="inkan-verdict"
         data-ok={picked ? (ok ? "1" : "0") : ""}
@@ -247,7 +240,7 @@ function Kakunin({ spec, onDone }: { spec: InkanSpec; onDone: () => void }) {
       {ok && (
         <button
           type="button"
-          className="btn btn-primary min-h-12 self-end px-8 text-lg"
+          className="btn btn-primary min-h-14 self-end px-8 text-xl"
           onClick={onDone}
           data-testid="inkan-take"
         >

@@ -1,0 +1,1126 @@
+/*
+ * 着がえの 画面（src/ui/hud/AvatarPanel.tsx）。画面 いっぱいの 更衣室の 上に、右（スマホは 下）に 服だなの 紙。
+ * 部屋の 絵の 置き方は src/ui/avatar/stage-view.ts の ROOM と 組。
+ */
+.av-root {
+  --pw: clamp(29rem, 46.5vw, 56rem);
+  --gap: 1rem;
+  /* 左の 辺から 出る 種類の しおりの はば */
+  --rib: 4.5rem;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* 絵の 外まで 広い 画面では、かべと ゆかの 色が つづく */
+  background: linear-gradient(#f4e6c1 0 68%, #fbf3dc 68% 71%, #e2ae70 71%);
+  color: var(--color-ink);
+  outline: none;
+  animation: av-in 0.22s ease-out both;
+}
+/* 小さい 字の ふりがなも、つぶれない 大きさ（8px より 小さく しない） */
+.av-root rt {
+  font-size: max(0.52rem, 0.5em);
+}
+/* 後ろの 画面は 見えない ので、描かない（弱い PC でも 自分が なめらかに 動く） */
+main[data-behind="all"] {
+  content-visibility: hidden;
+}
+main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
+  visibility: hidden;
+}
+@keyframes av-in {
+  from {
+    opacity: 0;
+  }
+}
+.av-root :is(button, label) {
+  cursor: pointer;
+}
+.av-root :is(button, input, label):focus-visible,
+.av-root label:has(input:focus-visible) {
+  outline: 3px solid #154d70;
+  outline-offset: 2px;
+}
+
+/* ── 鏡の 前 ── */
+.av-stage {
+  position: absolute;
+  top: calc(var(--av-up) * -1);
+  bottom: 0;
+  left: 0;
+  width: calc(100% - var(--pw) - var(--rib) - var(--gap));
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.av-stage:active {
+  cursor: grabbing;
+}
+.av-stage-box {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+.av-room {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 57cqh);
+  width: 240cqh;
+  height: 100cqh;
+  transform-origin: 23.75% 50%;
+  pointer-events: none;
+}
+.av-room img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.av-glass {
+  position: absolute;
+  border-radius: 28% / 18%;
+}
+.av-loading {
+  position: absolute;
+  inset: auto 0 34%;
+  display: grid;
+  place-items: center;
+  padding: 0 2rem;
+}
+.av-me {
+  position: absolute;
+  top: calc(var(--av-up) + var(--gap));
+  left: var(--gap);
+  display: flex;
+  gap: 0.55rem;
+  align-items: baseline;
+  padding: 0.3rem 0.95rem;
+  border: 3px solid var(--edge);
+  border-radius: 9999px;
+  background: var(--c-brown);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 800;
+  box-shadow: var(--lift-s);
+  pointer-events: none;
+}
+.av-me span {
+  font-size: 0.8rem;
+}
+.av-drag {
+  position: absolute;
+  bottom: 4.6rem;
+  left: 50%;
+  translate: -50%;
+  padding: 0.55rem 0.95rem 0.25rem;
+  border-radius: 9999px;
+  background: rgb(71 53 43 / 0.72);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* 足もとの 小さい ボタン */
+.av-dock {
+  position: absolute;
+  bottom: var(--gap);
+  left: 50%;
+  translate: -50%;
+  display: flex;
+  gap: 0.45rem;
+  cursor: default;
+}
+.av-foot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.62rem 0.9rem 0.38rem 0.7rem;
+  border: 3px solid var(--edge);
+  border-radius: 9999px;
+  background: var(--c-teal);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 var(--c-teal-deep);
+  transition: transform 0.14s var(--hop);
+}
+.av-foot svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.av-foot[aria-expanded="true"] {
+  background: var(--c-green-deep);
+  box-shadow: 0 3px 0 #125239;
+}
+.av-tray {
+  position: absolute;
+  bottom: 4.8rem;
+  left: 50%;
+  translate: -50%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  width: max-content;
+  max-width: min(92%, 27rem);
+  padding: 0.65rem 0.8rem;
+  border: 4px solid var(--edge);
+  border-radius: 1.6rem;
+  background: var(--paper);
+  box-shadow: var(--lift);
+  cursor: default;
+  animation: av-pop 0.2s var(--hop) both;
+}
+.av-dot {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 3px solid #fff;
+  border-radius: 9999px;
+  box-shadow: var(--lift-s);
+  transition: transform 0.14s var(--hop);
+}
+.av-dot[aria-pressed="true"] {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 4px var(--c-green);
+}
+@keyframes av-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8) translateY(0.5rem);
+  }
+}
+
+/* ── 服だな ── */
+.av-ward {
+  position: absolute;
+  top: var(--gap);
+  right: var(--gap);
+  bottom: var(--gap);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: var(--pw);
+  padding: 0.85rem 1.1rem 0.95rem;
+  border: 5px solid var(--edge);
+  border-radius: 2.4rem;
+  background: var(--paper);
+  box-shadow: 0 16px 40px rgb(96 62 30 / 0.28);
+  animation: av-slide 0.32s cubic-bezier(0.2, 1.1, 0.4, 1) both;
+}
+@keyframes av-slide {
+  from {
+    transform: translateX(2.5rem);
+    opacity: 0;
+  }
+}
+.av-close {
+  position: absolute;
+  top: calc(var(--gap) - 0.55rem);
+  right: calc(var(--gap) - 0.5rem);
+  z-index: 3;
+}
+/* さいごの 1言の 間は、足もとの ボタンの 所に 1言を 出す（顔を かくさない） */
+[data-bye] :is(.av-close, .av-dock, .av-drag, .av-tray) {
+  visibility: hidden;
+}
+.av-tools {
+  display: flex;
+  gap: 0.45rem;
+  margin-right: auto;
+}
+.av-round {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.85rem 0.3rem;
+  border-radius: 9999px;
+  background: var(--c-brown);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 var(--c-brown-deep);
+  transition: transform 0.12s var(--hop);
+}
+.av-round svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.av-round:disabled {
+  background: var(--c-off);
+  box-shadow: 0 3px 0 var(--c-off-deep);
+  cursor: not-allowed;
+}
+.av-dice {
+  background: #c4465b;
+  box-shadow: 0 3px 0 var(--c-coral-deep);
+}
+.av-dice svg {
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: -0.35rem 0;
+}
+.av-roll {
+  animation: av-roll 0.6s cubic-bezier(0.3, 0.7, 0.3, 1.2) both;
+}
+@keyframes av-roll {
+  0% {
+    transform: rotate(0);
+  }
+  45% {
+    transform: translateY(-0.5rem) rotate(260deg) scale(1.2);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+.av-root :is(.av-round, .av-foot, .av-pill):hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+.av-root :is(.av-round, .av-foot, .av-pill):active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+/* 種類: 服だなの 紙の 左の 辺から 出る しおり */
+.av-cats {
+  position: absolute;
+  top: 1.6rem;
+  right: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.av-cats button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  width: var(--rib);
+  padding: 0.4rem 0.35rem 0.25rem;
+  border: 4px solid var(--edge);
+  border-right: 0;
+  border-radius: 1.5rem 0 0 1.5rem;
+  background: var(--c-brown);
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: -4px 6px 12px rgb(96 62 30 / 0.2);
+  transition: background 0.14s;
+}
+.av-cats button > :last-child {
+  padding-top: 0.42rem;
+}
+.av-cats svg {
+  width: 2.7rem;
+  height: 2.7rem;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 3px #fff3d6;
+  transition: transform 0.18s var(--hop);
+}
+.av-cats button:hover svg {
+  transform: translateY(-2px) rotate(-5deg);
+}
+.av-cats button[aria-pressed="true"] {
+  background: var(--c-green-deep);
+}
+.av-cats button[aria-pressed="true"] svg {
+  transform: scale(1.1);
+}
+
+/* 小さい 種類（いま 身に つけて いる 物の 絵 ＋ 名前） */
+.av-kinds {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding-right: 1.4rem;
+}
+.av-kinds button {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.75rem 0.2rem 0.25rem;
+  border-radius: 1.1rem;
+  background: var(--c-brown);
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition: transform 0.14s var(--hop);
+}
+.av-kinds button > span:first-child {
+  display: block;
+  width: 2.25rem;
+  height: 2.25rem;
+  overflow: hidden;
+  border-radius: 0.85rem;
+  background: radial-gradient(circle at 50% 42%, #fffdf2 12%, #d6eef0 88%);
+}
+.av-kinds button > :last-child {
+  padding-top: 0.42rem;
+}
+.av-kinds :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.av-kinds svg {
+  padding: 0.22rem;
+}
+.av-kinds button:hover {
+  transform: translateY(-2px);
+}
+.av-kinds button[aria-pressed="true"] {
+  background: var(--c-green-deep);
+  box-shadow: 0 0 0 3px #a9dfc4;
+}
+
+.av-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+}
+.av-tabs {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.av-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.55rem 0.85rem 0.25rem;
+  border-radius: 9999px;
+  background: var(--c-brown);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1.45;
+  white-space: nowrap;
+  transition: transform 0.12s var(--hop);
+}
+.av-tabs:first-child {
+  padding-right: 1.8rem;
+}
+.av-pill[aria-pressed="true"] {
+  background: var(--c-green-deep);
+  box-shadow: 0 0 0 3px #a9dfc4;
+}
+.av-tabs-small .av-pill {
+  padding: 0.5rem 0.75rem 0.15rem;
+  font-size: 0.82rem;
+}
+/* 分けは、カードを 流しても 上に 残る */
+.av-scroll > .av-tabs {
+  position: sticky;
+  top: -0.6rem;
+  z-index: 3;
+  margin: -0.6rem -0.55rem -0.2rem;
+  padding: 0.35rem 0.55rem 0.45rem;
+  background: linear-gradient(var(--paper) 86%, transparent);
+}
+.av-scroll:has(> .av-tabs) .av-card {
+  scroll-margin-top: 3.2rem;
+}
+.av-tab-pic {
+  margin: -0.35rem 0 -0.05rem -0.3rem;
+  font-size: 1.35rem;
+}
+.av-scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.8rem;
+  min-height: 0;
+  margin: 0 -0.55rem;
+  padding: 0.6rem 0.55rem 1rem;
+  overflow: hidden auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  /* 下に 続きが ある 印（ぼかす） */
+  mask-image: linear-gradient(#000 calc(100% - 1rem), transparent);
+}
+.av-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+.av-block h3 {
+  padding-left: 0.2rem;
+  font-size: 0.95rem;
+  font-weight: 900;
+  line-height: 1.7;
+}
+.av-hint {
+  padding: 0.6rem 0.9rem 0.35rem;
+  border-radius: var(--r-box);
+  background: var(--paper-2);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.9;
+}
+
+/* 絵の カード */
+.av-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(6.6rem, 21%), 1fr));
+  gap: 0.85rem 0.75rem;
+}
+.av-grid-big {
+  grid-template-columns: repeat(auto-fill, minmax(max(7.6rem, 29%), 1fr));
+}
+.av-grid-tall {
+  grid-template-columns: repeat(auto-fill, minmax(max(7.6rem, 21%), 1fr));
+}
+.av-card {
+  position: relative;
+  scroll-margin: 0.8rem 0 1.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 0.35rem 0.35rem 0.4rem;
+  border-radius: 1.6rem;
+  background: #fffefb;
+  box-shadow:
+    0 0 0 1px #f3e3c1,
+    0 5px 12px rgb(120 82 40 / 0.14);
+  transition:
+    transform 0.16s var(--hop),
+    box-shadow 0.16s;
+}
+.av-card:hover {
+  transform: translateY(-0.3rem) rotate(-1deg);
+  box-shadow:
+    0 0 0 3px #ffd675,
+    0 12px 18px rgb(120 82 40 / 0.2);
+}
+.av-card:active {
+  transform: scale(0.96);
+}
+.av-card[aria-pressed="true"] {
+  background: #e3f6ec;
+  box-shadow:
+    0 0 0 4px var(--c-green),
+    0 6px 12px rgb(42 120 84 / 0.22);
+}
+/* はだ・髪の 色: 色ちがいの 自分（名前は 無い） */
+.av-tones .av-card {
+  padding: 0.35rem;
+}
+.av-tones-small {
+  grid-template-columns: repeat(6, 1fr);
+}
+.av-tone-own .av-pic {
+  aspect-ratio: 1;
+}
+.av-tone-own i {
+  position: absolute;
+  inset: 24%;
+  border: 3px solid #fff;
+  border-radius: 9999px;
+  background: conic-gradient(from 45deg, #ff7f8f, #ffd45e, #7fd99a, #62c4f2, #b48be8, #ff7f8f);
+  box-shadow: 0 2px 6px rgb(96 62 30 / 0.3);
+}
+.av-tone-own[data-on] {
+  background: #e3f6ec;
+  box-shadow: 0 0 0 4px var(--c-green);
+}
+.av-tone-own[data-on] i {
+  inset: auto 6% 6% auto;
+  width: 34%;
+  aspect-ratio: 1;
+}
+.av-tone-own input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.av-check {
+  position: absolute;
+  top: -0.55rem;
+  left: -0.45rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 3px solid #fff;
+  border-radius: 9999px;
+  background: var(--c-green);
+  color: #fff;
+  box-shadow: 0 2px 5px rgb(30 90 60 / 0.3);
+  animation: av-pop 0.24s var(--hop) both;
+}
+.av-check svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+.av-pic {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 1.3rem;
+  background: radial-gradient(circle at 50% 42%, #fffdf2 12%, #d6eef0 88%);
+}
+.av-card[aria-pressed="true"] .av-pic {
+  background: radial-gradient(circle at 50% 42%, #fffdf2 12%, #bfe9d2 88%);
+}
+.av-pic img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.av-dye {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  background-blend-mode: multiply;
+  mask-size: 100% 100%;
+}
+.av-crop canvas,
+.av-cloth canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.av-card .av-pic.av-outline {
+  background: none;
+  width: 82%;
+  margin: 0.4rem 0 0.3rem;
+  overflow: visible;
+}
+.av-outline canvas {
+  display: block;
+  width: 100%;
+  mask-size: 100% 100%;
+}
+.av-outline svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.av-name {
+  text-wrap: balance;
+  padding-top: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.45;
+  text-align: center;
+}
+.av-note {
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.8;
+  text-align: center;
+}
+/* おすすめ（その 服を 着た 全身） */
+.av-preset .av-pic,
+.av-preset[aria-pressed="true"] .av-pic {
+  background: linear-gradient(
+    180deg,
+    #fffdf4 0%,
+    color-mix(in srgb, var(--tone) 20%, #fffaf0) 74%,
+    color-mix(in srgb, var(--tone) 42%, #fff3df) 74.5%
+  );
+}
+.av-preset .av-pic img {
+  aspect-ratio: 3 / 4;
+  transition: transform 0.2s var(--hop);
+}
+.av-preset:hover .av-pic img {
+  transform: scale(1.06);
+}
+.av-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+.av-filter fieldset {
+  display: flex;
+  gap: 0.25rem;
+}
+.av-filter fieldset label > span {
+  display: block;
+  padding: 0.52rem 0.7rem 0.16rem;
+  border-radius: 9999px;
+  background: #8a7462;
+  color: #fff;
+  line-height: 1.4;
+}
+.av-filter fieldset input:checked + span {
+  background: var(--c-green-deep);
+}
+.av-only {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.av-only input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--c-green-deep);
+}
+.av-changes {
+  color: var(--c-green-deep);
+}
+
+/* 絵の具の しずく */
+.av-drops {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 0.7rem;
+  padding: 0.5rem 0.4rem 0.3rem;
+}
+.av-drop {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.05rem;
+  height: 3.3rem;
+}
+.av-drop i {
+  display: block;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 3px solid #fff;
+  border-radius: 0.2rem 50% 50% 50%;
+  background:
+    radial-gradient(circle at 34% 66%, rgb(255 255 255 / 0.72) 0 9%, transparent 11%), var(--drop);
+  box-shadow:
+    inset -3px -3px 5px rgb(60 30 10 / 0.16),
+    0 0 0 1px #dcc59b,
+    2px 2px 5px rgb(96 62 30 / 0.26);
+  rotate: 45deg;
+  translate: 0 0.2rem;
+  transition: scale 0.18s var(--hop);
+}
+.av-drop:hover i {
+  scale: 1.12;
+}
+.av-drop[aria-pressed="true"] i,
+.av-drop[data-on] i {
+  scale: 1.25;
+  box-shadow:
+    inset -3px -3px 5px rgb(60 30 10 / 0.16),
+    0 0 0 3px var(--c-green),
+    2px 2px 6px rgb(96 62 30 / 0.3);
+}
+.av-drop-own i {
+  background: conic-gradient(from 45deg, #ff7f8f, #ffd45e, #7fd99a, #62c4f2, #b48be8, #ff7f8f);
+}
+.av-drop-own input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* いまの 部品の 色（カードの すぐ 下） */
+.av-paint {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex-shrink: 0;
+  padding: 0.5rem 0.75rem 0.4rem;
+  border-radius: var(--r-box);
+  background: var(--paper-2);
+}
+.av-paint-for {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+.av-paint-for b {
+  padding-top: 0.35rem;
+  font-weight: 900;
+}
+.av-paint-for button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.75rem 0.12rem 0.55rem;
+  border-radius: 9999px;
+  background: var(--c-brown);
+  color: #fff;
+}
+.av-paint-for button[aria-pressed="true"] {
+  background: var(--c-green-deep);
+  box-shadow: 0 0 0 3px #a9dfc4;
+}
+.av-paint-for button > i {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin-top: -0.3rem;
+  border: 2px solid #fff;
+  border-radius: 9999px;
+}
+.av-paint-drops {
+  display: flex;
+  flex-wrap: wrap;
+}
+.av-paint .av-drop {
+  flex: 1 1 1.85rem;
+  max-width: 2.7rem;
+  height: 2.3rem;
+}
+.av-paint .av-drop i {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-width: 2px;
+}
+.av-height {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.2rem 0.4rem;
+}
+.av-height input {
+  flex: 1;
+  max-width: 22rem;
+  height: 2rem;
+  accent-color: var(--c-green);
+}
+.av-height b {
+  font-size: 1.4rem;
+  font-weight: 900;
+}
+
+/* 下: 案内と 決定 */
+.av-end {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.av-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1.7;
+}
+.av-notes:empty {
+  display: none;
+}
+.av-notes p {
+  padding: 0.5rem 0.9rem 0.25rem;
+  border-radius: var(--r-box);
+}
+.av-today {
+  background: #dff0fb;
+  color: #2c4a66;
+}
+.av-warn {
+  background: #ffefc2;
+  color: #6b4408;
+}
+.av-done {
+  flex-shrink: 0;
+  padding: 0.75rem 2.1rem 0.6rem;
+  font-size: 1.15rem;
+}
+
+/* 決定の あとの 1言 */
+.av-bye {
+  position: absolute;
+  bottom: 1.1rem;
+  left: 50%;
+  translate: -50%;
+  padding: 1.15rem 1.9rem 0.75rem;
+  font-size: 1.3rem;
+  font-weight: 900;
+  white-space: nowrap;
+  animation: av-pop 0.26s var(--hop) both;
+}
+.av-leave {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+}
+
+/* ── スマホ（たて長）: 上に 自分・下に 服だな ── */
+@media (max-width: 767px) {
+  .av-root {
+    --pw: 100%;
+    --gap: 0.6rem;
+    --sheet: 64%;
+    --rib: 0rem;
+  }
+  .av-stage {
+    bottom: calc(var(--sheet) - 1.6rem);
+    width: 100%;
+  }
+  .av-ward {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    height: var(--sheet);
+    gap: 0.35rem;
+    padding: 0.5rem 0.7rem 0.55rem;
+    border-width: 4px 0 0;
+    border-radius: 2rem 2rem 0 0;
+    animation-name: av-rise;
+  }
+  .av-cats {
+    position: static;
+    flex-direction: row;
+    gap: 0.3rem;
+  }
+  .av-cats button {
+    flex: 1 0 auto;
+    flex-direction: row;
+    justify-content: center;
+    gap: 0.25rem;
+    width: auto;
+    height: 2.75rem;
+    padding: 0 0.3rem;
+    border: 0;
+    border-radius: 1.1rem;
+    box-shadow: none;
+    font-size: 0.82rem;
+  }
+  .av-cats svg {
+    width: 1.55rem;
+    height: 1.55rem;
+    box-shadow: 0 0 0 2px #fff3d6;
+  }
+  .av-kinds {
+    flex-wrap: nowrap;
+    gap: 0.3rem;
+    margin: 0 -0.7rem;
+    padding: 0.2rem 0.7rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .av-kinds button {
+    flex-shrink: 0;
+    gap: 0.3rem;
+    height: 2.75rem;
+    padding: 0 0.6rem 0 0.25rem;
+    font-size: 0.82rem;
+  }
+  .av-kinds button > span:first-child {
+    width: 2rem;
+    height: 2rem;
+  }
+  .av-body {
+    gap: 0.35rem;
+  }
+  .av-tools {
+    gap: 0.4rem;
+  }
+  .av-drops {
+    gap: 0.5rem 0.42rem;
+  }
+  .av-round {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.05rem;
+    min-width: 3.1rem;
+    padding: 0.3rem 0.5rem 0.2rem;
+    border-radius: 1.1rem;
+    font-size: 0.76rem;
+    line-height: 1.5;
+  }
+  .av-round svg {
+    height: 1.25rem;
+    margin: 0;
+  }
+  .av-end {
+    gap: 0.4rem;
+  }
+  .av-notes {
+    font-size: 0.78rem;
+  }
+  /* 注意が 出て いる 間は、カードの 場所を 守る */
+  .av-notes:has(.av-warn) .av-today {
+    display: none;
+  }
+  .av-dock {
+    bottom: 2.3rem;
+    gap: 0.3rem;
+  }
+  .av-foot {
+    gap: 0.2rem;
+    padding: 0.55rem 0.55rem 0.3rem 0.4rem;
+    border-width: 2px;
+    font-size: 0.78rem;
+  }
+  .av-foot svg {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+  .av-drag {
+    display: none;
+  }
+  .av-tray {
+    bottom: 5.1rem;
+    max-width: 94%;
+    padding: 0.5rem 0.6rem;
+  }
+  .av-dot {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+  /* 色は 1だんに（どの 色か → 絵の具） */
+  .av-paint {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0 -0.2rem;
+    padding: 0.15rem 0 0.15rem 0.5rem;
+    overflow: hidden;
+  }
+  .av-paint-for {
+    flex: none;
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    font-size: 0.8rem;
+  }
+  .av-paint-for button {
+    padding: 0.42rem 0.5rem 0.12rem 0.4rem;
+  }
+  .av-paint-drops {
+    flex: 1;
+    flex-wrap: nowrap;
+    min-width: 0;
+    padding: 0.1rem 0.5rem 0.1rem 0.2rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .av-paint .av-drop {
+    flex: 0 0 2.6rem;
+    height: 2.6rem;
+  }
+  .av-paint .av-drop i {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+  .av-tabs {
+    flex-wrap: nowrap;
+    margin: 0 -0.7rem;
+    padding: 0.25rem 0.7rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  /* 分けは、カードと いっしょに 流れる（カードを 2だん 見せる） */
+  .av-scroll > .av-tabs {
+    position: static;
+    margin: -0.45rem -0.55rem -0.35rem;
+    padding: 0.2rem 0.55rem;
+    background: none;
+  }
+  .av-scroll:has(> .av-tabs) .av-card {
+    scroll-margin-top: 0.8rem;
+  }
+  .av-pill {
+    flex-shrink: 0;
+    padding: 0.5rem 0.75rem 0.2rem;
+    font-size: 0.8rem;
+  }
+  /* テーマ（絵つき）は 5つが 1だんに 入る 大きさ */
+  .av-tabs:has(.av-tab-pic) {
+    gap: 0.16rem;
+  }
+  .av-tabs:has(.av-tab-pic) .av-pill {
+    gap: 0.12rem;
+    padding: 0.5rem 0.38rem 0.2rem 0.26rem;
+    font-size: 0.78rem;
+  }
+  .av-tab-pic {
+    margin-left: 0;
+    font-size: 1.1rem;
+  }
+  .av-grid {
+    grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr));
+    gap: 0.6rem;
+  }
+  .av-card {
+    padding: 0.3rem 0.3rem 0.25rem;
+    border-radius: 1.3rem;
+  }
+  .av-name {
+    padding-top: 0.35rem;
+  }
+  /* 絵を 少し ひくく（絵は 切らない） */
+  .av-card:not(.av-preset) .av-pic > img {
+    aspect-ratio: 1 / 0.84;
+    object-fit: contain;
+  }
+  .av-dye {
+    inset: 0 8%;
+  }
+  .av-tones {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .av-tones-small {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .av-tones .av-card {
+    padding: 0.25rem;
+  }
+  .av-tone-own .av-pic {
+    aspect-ratio: 1 / 0.84;
+  }
+  .av-grid-big,
+  .av-grid-tall {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .av-done {
+    padding: 0.6rem 1.5rem 0.45rem;
+    font-size: 1rem;
+  }
+  .av-bye {
+    bottom: 2.2rem;
+    font-size: 1.05rem;
+    padding: 0.9rem 1.3rem 0.5rem;
+  }
+}
+@keyframes av-rise {
+  from {
+    transform: translateY(3rem);
+    opacity: 0;
+  }
+}
+
+/* 動きを 止める（画質「かるい」・動きを 減らす 設定） */
+[data-quality="low"] .av-root,
+[data-quality="low"] .av-root * {
+  animation: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .av-root,
+  .av-root * {
+    animation: none;
+    transition: none;
+  }
+}

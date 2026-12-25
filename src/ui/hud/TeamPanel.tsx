@@ -97,13 +97,13 @@ export function TeamPanel({
 
   return (
     <div
-      className="glass-rainbow pop text-ink flex max-h-full w-full max-w-3xl flex-col gap-4 overflow-y-auto rounded-[30px] p-5"
+      className="glass-rainbow pop text-ink flex max-h-full w-full max-w-3xl flex-col gap-4 overflow-y-auto rounded-[2.2rem] px-6 pt-5 pb-6"
       data-testid="team-panel"
       role="dialog"
       aria-labelledby="team-title"
     >
       <div className="flex flex-col gap-1">
-        <h2 id="team-title" className="text-2xl font-extrabold">
+        <h2 id="team-title" className="text-3xl leading-snug font-black text-[#17697a]">
           <RubyText text={t("team.title")} />
         </h2>
         <p className="text-cocoa text-lg leading-[2.1] font-bold">
@@ -117,7 +117,7 @@ export function TeamPanel({
             key={m}
             type="button"
             aria-pressed={mode === m}
-            className={`btn min-h-12 px-6 text-lg ${mode === m ? "btn-primary" : "btn-ghost"}`}
+            className={`btn min-h-14 px-7 text-xl ${mode === m ? "btn-primary" : "btn-ghost"}`}
             onClick={() => setMode(m)}
             data-testid={`team-${m}`}
           >
@@ -154,7 +154,7 @@ export function TeamPanel({
                       data-testid={`team-pick-${c.id}`}
                     >
                       {on && (
-                        <span className="grid h-6 w-6 place-items-center rounded-full bg-white text-sm font-extrabold text-[#1f9b6c]">
+                        <span className="grid h-6 w-6 place-items-center rounded-full bg-white text-sm font-extrabold text-[#1f7a55]">
                           {idx + 2}
                         </span>
                       )}
@@ -196,21 +196,21 @@ export function TeamPanel({
       )}
 
       <div className="flex flex-col gap-2">
-        <span className="text-cocoa text-sm font-extrabold">
+        <span className="text-cocoa text-base font-extrabold">
           <RubyText text={t(order)} />
         </span>
         <ol className="flex flex-wrap gap-2" data-testid="team-chips">
           {team.map((m, i) => (
             <li
               key={m.id}
-              className="inline-flex items-center gap-2 rounded-full border-2 border-[#e6d4b3] bg-white py-1 pr-4 pl-1 font-extrabold"
+              className="paper-card inline-flex items-center gap-2 rounded-full py-1 pr-4 pl-1 font-extrabold"
             >
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-[#d66838] text-sm text-white">
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-[#b5522a] text-sm text-white">
                 {i + 1}
               </span>
               <span>{m.name || t("team.noName")}</span>
               {i === 0 && (
-                <span className="text-cocoa text-sm">
+                <span className="text-cocoa text-base">
                   <RubyText text={t("team.you")} />
                 </span>
               )}
@@ -232,7 +232,7 @@ export function TeamPanel({
         )}
         <button
           type="button"
-          className="btn btn-primary min-h-12 px-7 text-lg"
+          className="btn btn-primary min-h-14 px-8 text-xl"
           disabled={!canDone}
           onClick={done}
           data-testid="team-done"

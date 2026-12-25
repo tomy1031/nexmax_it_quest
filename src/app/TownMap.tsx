@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { Season } from "@/lib/season";
 import { t } from "@/lib/t";
 import { areaProgress, type AreaTheme, type TownArea } from "@/three/town-layout";
+import { EmojiPic } from "@/ui/EmojiPic";
 import { GameIcon } from "@/ui/GameIcon";
 import { RubyText } from "@/ui/RubyText";
 import { StarRating } from "@/ui/StarRating";
@@ -70,7 +71,7 @@ export function TownMap<Id extends string | number>({
         <div className="flex items-center gap-1.5">
           {night && (
             <span aria-hidden className="text-base leading-none" data-testid="town-night">
-              🌙
+              <EmojiPic ch="🌙" />
             </span>
           )}
           {onClose && (
@@ -104,7 +105,7 @@ export function TownMap<Id extends string | number>({
                 onClick={() => onSelectArea(area.id)}
                 className={`flex items-center justify-between gap-1 rounded-xl px-2.5 py-1.5 text-left text-[11px] font-extrabold transition ${
                   isCurrentArea
-                    ? "bg-[#235d6e] text-white shadow-xs"
+                    ? "bg-[var(--c-teal)] text-white"
                     : night
                       ? "bg-[#32427c] text-white hover:bg-[#3d4f92]"
                       : "text-ink bg-[#f3e7d1] hover:bg-[#ead9bc]"
@@ -133,14 +134,14 @@ export function TownMap<Id extends string | number>({
                         s.isNew && !s.cleared ? "next-glow" : ""
                       } ${
                         on
-                          ? "border-[#7cf2c0] bg-[linear-gradient(180deg,#2bb980,#1d8e61)] text-white shadow-sm"
+                          ? "border-white bg-[var(--c-green)] text-white shadow-sm"
                           : s.isNew && !s.cleared
-                            ? "text-ink border-[#38bdf8] bg-[#effaff] hover:-translate-y-0.5"
+                            ? "text-ink border-[#ffcf4a] bg-[#fff3c4] hover:-translate-y-0.5"
                             : night
                               ? "border-[#3c4d87] bg-[#2f3e75] text-white hover:bg-[#3a4b88]"
                               : s.locked
-                                ? "text-cocoa/85 border-[#e8dcc7] bg-[#f7f1e5] hover:bg-[#efe6d6]"
-                                : "text-ink border-[#e7d6b8] bg-[#fffdf8] hover:-translate-y-0.5 hover:border-[#7cd6b0]"
+                                ? "text-cocoa border-transparent bg-[#f4ecdc] hover:bg-[#efe6d6]"
+                                : "text-ink border-transparent bg-white hover:-translate-y-0.5 hover:border-[#ffcf4a]"
                       }`}
                       onClick={() => onSelect(s.id)}
                       data-testid={`list-stage-tab-${s.id}`}

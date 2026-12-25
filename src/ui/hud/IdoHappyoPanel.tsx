@@ -20,6 +20,7 @@ import { useCompe } from "@/stages/stage2/compe-state";
 import { PlanFrame } from "@/ui/hud/IdoPlanPanel";
 import { TalkPanel } from "@/ui/hud/TalkPanel";
 import { WriteOne } from "@/ui/hud/WriteOne";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 
@@ -103,7 +104,7 @@ function Junbi({ onDone }: { onDone: () => void }) {
         </button>
       }
     >
-      <div className="pretty-scroll grid min-h-0 flex-1 gap-4 overflow-y-auto p-4 lg:grid-cols-[1.1fr_1fr]">
+      <div className="pretty-scroll grid min-h-0 flex-1 gap-6 overflow-y-auto px-5 pt-4 pb-4 lg:grid-cols-[1.1fr_1fr]">
         <section className="flex flex-col gap-3">
           {step === "who" && (
             <WriteOne
@@ -149,14 +150,14 @@ function Junbi({ onDone }: { onDone: () => void }) {
               <p className="text-lg font-bold">
                 <RubyText text={t("compe.read.how")} />
               </p>
-              <p className="rounded-2xl bg-[#e5f5ec] px-4 py-3 text-lg font-extrabold text-[#157a4e]">
+              <p className="say-ok text-xl leading-[1.9]">
                 <RubyText text={t("compe.read.point")} />
               </p>
             </div>
           )}
           {sampled && (
             <p
-              className="text-cocoa mt-auto rounded-2xl bg-white/70 px-4 py-2 text-base font-bold"
+              className="cream-box mt-auto rounded-[1.1rem] px-4 pt-2.5 pb-1.5 text-base font-bold"
               data-testid="compe-sampled"
             >
               <RubyText text={t("compe.junbi.sampled")} />
@@ -164,21 +165,22 @@ function Junbi({ onDone }: { onDone: () => void }) {
           )}
         </section>
         <section
-          className="flex flex-col gap-1.5 rounded-2xl border-2 border-[#d9cbb0] bg-white p-4"
+          className="print-sheet flex flex-col gap-1.5 self-start px-5 pt-5 pb-3"
           data-testid="compe-paper"
         >
-          <h3 className="text-center text-xl font-black">
-            📄 <RubyText text={t("compe.paper.title")} />
+          <h3 className="text-center text-2xl leading-relaxed font-black">
+            <EmojiPic ch="📄" /> <RubyText text={t("compe.paper.title")} />
           </h3>
           <ol className="flex flex-col">
             {HAPPYO_STEPS.map((k, i) => (
               <li
                 key={k}
-                className="flex items-start gap-2 border-b border-dashed border-[#d9cbb0] py-1.5"
+                className="flex items-start gap-2 border-b-2 border-dashed border-[#eadcc0] py-1.5 last:border-0"
                 data-testid={`compe-paper-${k}`}
               >
-                <span className="w-32 shrink-0 text-base font-extrabold text-[#1f4f7a]">
-                  {i + 1}. {STEP_ICON[k]} <RubyText text={t(`compe.step.${k}` as UiKey)} />
+                <span className="w-32 shrink-0 text-base font-extrabold text-[#1a6b76]">
+                  {i + 1}. <EmojiText text={STEP_ICON[k]} />{" "}
+                  <RubyText text={t(`compe.step.${k}` as UiKey)} />
                 </span>
                 {lines[k].trim() && !(k === "price" && !plan.priceReason) ? (
                   <>
@@ -195,7 +197,7 @@ function Junbi({ onDone }: { onDone: () => void }) {
                     )}
                   </>
                 ) : (
-                  <span className="flex-1 rounded-lg bg-[#fff4e0] px-2 text-lg font-extrabold text-[#8a4b12]">
+                  <span className="flex-1 rounded-[0.8rem] bg-[#fff0bd] px-3 pt-1 text-lg font-extrabold text-[#6b450a]">
                     <RubyText text={t("compe.paper.blank")} />
                   </span>
                 )}

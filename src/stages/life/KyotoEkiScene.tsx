@@ -143,21 +143,21 @@ export function KyotoEkiScene() {
     () =>
       merge([
         // 掲示板の つり下げ棒
-        box(0.05, 0.3, 0.05, "#5b6270", { pos: [BOARD.x - 1.2, BOARD.top + 0.15, BOARD.z] }),
-        box(0.05, 0.3, 0.05, "#5b6270", { pos: [BOARD.x + 1.2, BOARD.top + 0.15, BOARD.z] }),
+        box(0.05, 0.3, 0.05, "#d9cfbf", { pos: [BOARD.x - 1.2, BOARD.top + 0.15, BOARD.z] }),
+        box(0.05, 0.3, 0.05, "#d9cfbf", { pos: [BOARD.x + 1.2, BOARD.top + 0.15, BOARD.z] }),
         // 掲示板の 黒い わく
-        box(BOARD.w + 0.1, HEAD_H + ROW_H * 3 + 0.1, 0.1, "#17181c", {
+        box(BOARD.w + 0.1, HEAD_H + ROW_H * 3 + 0.1, 0.1, "#343848", {
           pos: [BOARD.x, BOARD.top - (HEAD_H + ROW_H * 3) / 2, BOARD.z - 0.06],
         }),
         // 表の 足
-        block(0.08, 0.7, 0.08, "#8b919c", { pos: [HYO[0] - 0.6, 0, HYO[2]] }),
-        block(0.08, 0.7, 0.08, "#8b919c", { pos: [HYO[0] + 0.6, 0, HYO[2]] }),
-        box(HYO_W + 0.08, HYO_H + 0.08, 0.06, "#8b919c", { pos: [HYO[0], HYO[1], HYO[2] - 0.04] }),
+        block(0.08, 0.7, 0.08, "#cf9f6c", { pos: [HYO[0] - 0.6, 0, HYO[2]] }),
+        block(0.08, 0.7, 0.08, "#cf9f6c", { pos: [HYO[0] + 0.6, 0, HYO[2]] }),
+        box(HYO_W + 0.08, HYO_H + 0.08, 0.06, "#cf9f6c", { pos: [HYO[0], HYO[1], HYO[2] - 0.04] }),
         // のりばの 階段（両がわに 低い かべ）
         ...[STAIRS.kyoto, STAIRS.nara].flatMap((x) => [
-          stairs(8, 2.4, 0.2, 0.26, "#c9c5bc", { pos: [x, 0, STAIRS_Z] }),
-          block(0.12, 1.9, 2.8, "#aab0b8", { pos: [x - 1.26, 0, STAIRS_Z - 1.35] }),
-          block(0.12, 1.9, 2.8, "#aab0b8", { pos: [x + 1.26, 0, STAIRS_Z - 1.35] }),
+          stairs(8, 2.4, 0.2, 0.26, "#e6dac6", { pos: [x, 0, STAIRS_Z] }),
+          block(0.12, 1.9, 2.8, "#f3e3c8", { pos: [x - 1.26, 0, STAIRS_Z - 1.35] }),
+          block(0.12, 1.9, 2.8, "#f3e3c8", { pos: [x + 1.26, 0, STAIRS_Z - 1.35] }),
         ]),
       ]),
     [],
@@ -167,12 +167,13 @@ export function KyotoEkiScene() {
     <>
       <RailSetting kind="kyoto" />
       <Lights preset="underground" />
-      <color attach="background" args={["#dde3ea"]} />
+      <color attach="background" args={["#f3e8d6"]} />
       <Hall
         width={18}
         depth={14}
         floor="#dcd8ce"
-        band="#7a8796"
+        band="#cf9f6c"
+        wall={{ color: "#fff6e4", surf: "plaster" }}
         pillars={[
           [-6.6, 2.4],
           [6.6, 2.4],
@@ -242,7 +243,8 @@ export function KyotoEkiScene() {
 
       {/* のりばの 看板と 階段 */}
       <HangingSign
-        position={[STAIRS.kyoto, 2.75, STAIRS_Z + 0.5]}
+        // 右の 矢印が 発車案内の 板に かくれない 所
+        position={[STAIRS.kyoto - 0.35, 2.75, STAIRS_Z + 0.5]}
         width={2.6}
         height={0.46}
         spec={{ lines: [], text: t("kyoto.sign.kyotoLine"), en: "JR Kyoto Line", arrow: "up" }}

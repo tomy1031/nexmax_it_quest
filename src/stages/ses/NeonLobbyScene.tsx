@@ -1,3 +1,4 @@
+import { OfficeGreens, type GreenAt } from "@/factory/office-greens";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
@@ -105,6 +106,16 @@ const READER: V3 = [LANE_X + 0.475, GATE_H + 0.06, GATE_AT[2] + READER_Z];
 /** ソファに すわる 人（ほかの 会社の 人。「かるい」では 出さない）。 */
 const SOFA_PEOPLE: NpcSpec[] = [
   { pos: [7.35, 0, -1.6], yaw: -HALF, motion: "sitting", casual: false, holding: "phone" },
+];
+
+/** 植木: 受付の かべの 両はし・おくの すみ・エレベーターの 前。 */
+const GREENS: GreenAt[] = [
+  { p: [-2.6, 0, 3.0], r: 0.6, kind: "leafy" },
+  { p: [2.6, 0, 3.0], kind: "palm" },
+  { p: [-8.2, 0, -5.5], kind: "tree" },
+  { p: [8.2, 0, -5.5], kind: "tree" },
+  { p: [-0.9, 0, LIFT_BACK_Z + 0.5], kind: "leafy" },
+  { p: [5.9, 0, LIFT_BACK_Z + 0.5], kind: "leafy", r: 1.5 },
 ];
 
 function useWaiting(id: string): boolean {
@@ -406,7 +417,7 @@ export function NeonLobbyScene() {
         width={1.3}
         height={0.5}
         ppm={400}
-        position={[COUNTER[0], 2.35, RECEPTION_WALL_Z + 0.11]}
+        position={[COUNTER[0], 2.35, RECEPTION_WALL_Z + 0.153]}
         fontText={t("neon.uketsuke")}
         draw={drawUketsukeSign}
       />
@@ -414,7 +425,7 @@ export function NeonLobbyScene() {
         width={1.9}
         height={0.5}
         ppm={260}
-        position={[COUNTER[0], 1.6, RECEPTION_WALL_Z + 0.11]}
+        position={[COUNTER[0], 1.6, RECEPTION_WALL_Z + 0.153]}
         fontText={t("neon.brand")}
         draw={drawRoofName}
       />
@@ -481,21 +492,16 @@ export function NeonLobbyScene() {
         width={2.2}
         height={0.6}
         ppm={240}
-        position={[-2.1, 3.0, LIFT_BACK_Z + 0.02]}
+        position={[-2.1, 3.0, LIFT_BACK_Z + 0.075]}
         fontText={t("neon.brand")}
         draw={drawRoofName}
       />
 
       {/* ソファ・植木（右の かべと すみ） */}
       <JpProp url="neon/sofa3" position={[7.9, 0, -1.0]} rotationY={-HALF} />
-      <Prop url="home/plant" position={[-2.6, 0, 3.0]} rotationY={0.6} />
-      <Prop url="home/plant" position={[2.6, 0, 3.0]} />
-      <Prop url="cafe/olive-tree" position={[-8.2, 0, -5.5]} />
-      <Prop url="cafe/olive-tree" position={[8.2, 0, -5.5]} />
+      <OfficeGreens at={GREENS} />
       {!low && (
         <>
-          <JpProp url="office/plant" position={[-0.9, 0, LIFT_BACK_Z + 0.5]} />
-          <JpProp url="office/plant" position={[5.9, 0, LIFT_BACK_Z + 0.5]} />
           <Crowd people={SOFA_PEOPLE} />
         </>
       )}

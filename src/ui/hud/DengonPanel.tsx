@@ -18,7 +18,9 @@ import { useGame, useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { GlossText } from "@/ui/GlossText";
 import { DenwaCallPanel } from "@/ui/hud/DenwaCallPanel";
+import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
+import { EmojiPic } from "@/ui/EmojiPic";
 
 type Phase = "write" | "checking" | "checked" | "passed";
 
@@ -93,58 +95,50 @@ function DengonMemo({ memoId, onDone }: { memoId: string; onDone: () => void }) 
 
   return (
     <div
-      className="pop flex h-[min(96vh,var(--panel-h),700px)] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#c9d6e3] bg-white text-[#1f2328] shadow-2xl"
+      className="pop clip-board text-ink flex h-[min(96vh,var(--panel-h),700px)] w-full max-w-6xl flex-col overflow-hidden"
       data-testid="dengon"
       data-phase={phase}
     >
-      <header className="work-head flex items-center gap-3 px-4 py-2 text-white">
-        <span aria-hidden className="text-2xl">
-          ☎️
-        </span>
-        <span className="text-lg font-extrabold">
-          <RubyText text={memo.title} />
-        </span>
+      <PanelHead icon="☎️" title={memo.title} paper>
         <span className="font-bold">
           <RubyText text={memo.ask} />
         </span>
-      </header>
+      </PanelHead>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,2fr)_minmax(0,3fr)] max-md:auto-rows-max max-md:grid-cols-1 max-md:overflow-y-auto">
         {/* 左: 電話で 聞いた こと と、山田さんの だめな メモ（上級は 自分の メモだけ） */}
-        <aside className="flex min-h-0 flex-col gap-2 overflow-y-auto border-r border-[#d0d7de] bg-[#f6f8fa] p-3">
+        <aside className="flex min-h-0 flex-col gap-3 overflow-y-auto px-4 pt-3 pb-4">
           {memo.noCrib && (
-            <section
-              className="shrink-0 overflow-hidden rounded-xl border border-[#d0d7de] bg-white"
-              data-testid="dengon-notes"
-            >
-              <p className="flex items-center gap-2 bg-[#5b4a8b] px-3 py-1 font-extrabold text-white">
-                <span aria-hidden>✏️</span>
+            <section className="notebook shrink-0 py-3 pr-3 pl-9" data-testid="dengon-notes">
+              <p className="flex items-center gap-2 text-lg font-extrabold text-[#17697a]">
+                <span aria-hidden>
+                  <EmojiPic ch="✏️" />
+                </span>
                 <RubyText text={t("denwaAdv.myNotes")} />
               </p>
-              <p className="min-h-16 px-3 py-2 font-mono text-lg leading-[1.8] font-bold whitespace-pre-wrap">
+              <p className="min-h-16 py-1 font-mono text-lg leading-[1.8] font-bold whitespace-pre-wrap">
                 {notes.trim() || "—"}
               </p>
-              <p className="border-t border-[#eaeef2] px-3 py-1 text-sm font-extrabold text-[#57606a]">
+              <p className="text-sm font-extrabold text-[#6b5a4a]">
                 <RubyText text={t("denwaAdv.noCrib")} />
               </p>
             </section>
           )}
           {!memo.noCrib && (
-            <section
-              className="shrink-0 overflow-hidden rounded-xl border border-[#d0d7de] bg-white"
-              data-testid="dengon-call"
-            >
-              <p className="flex items-center gap-2 bg-[#2f5d50] px-3 py-1 font-extrabold text-white">
-                <span aria-hidden>📞</span>
+            <section className="cream-box shrink-0 rounded-[1.6rem] p-3" data-testid="dengon-call">
+              <p className="tag tag-green text-base">
+                <span aria-hidden>
+                  <EmojiPic ch="📞" />
+                </span>
                 <RubyText text={t("denwa.callLog")} />
               </p>
-              <ol className="flex flex-col gap-1.5 px-3 py-2">
+              <ol className="flex flex-col gap-2 pt-2">
                 {memo.call.map((line, i) => (
                   <li key={i} className="flex items-start gap-2">
-                    <span className="shrink-0 rounded-full bg-[#2f5d50] px-2 py-0.5 text-xs font-extrabold text-white">
+                    <span className="tag tag-coral mt-1.5 shrink-0">
                       <RubyText text={t(`speaker.${memo.caller ?? "yamamoto"}`)} />
                     </span>
-                    <span className="rounded-2xl rounded-tl-sm bg-[#e6f2ec] px-3 py-0.5 text-lg leading-[2] font-bold">
+                    <span className="rounded-2xl rounded-tl-sm bg-white px-3 pt-1 text-lg leading-[1.9] font-bold">
                       <GlossText text={line} />
                     </span>
                   </li>
@@ -154,18 +148,17 @@ function DengonMemo({ memoId, onDone }: { memoId: string; onDone: () => void }) 
           )}
 
           {memo.draft && (
-            <section
-              className="shrink-0 overflow-hidden rounded-xl border border-[#d0d7de] bg-white"
-              data-testid="dengon-draft"
-            >
-              <p className="flex items-center gap-2 border-b border-[#d0d7de] bg-[#fff4e5] px-3 py-1 font-extrabold">
-                <span aria-hidden>📝</span>
+            <section className="sticky-note shrink-0 px-4 pt-5 pb-3" data-testid="dengon-draft">
+              <p className="flex items-center gap-2 font-extrabold">
+                <span aria-hidden>
+                  <EmojiPic ch="📝" />
+                </span>
                 <RubyText text={t("denwa.draftOf", { who: memo.draft.who })} />
               </p>
-              <p className="px-3 py-2 text-xl leading-[2] font-bold">
+              <p className="py-1 text-xl leading-[1.9] font-bold">
                 <GlossText text={memo.draft.text} />
               </p>
-              <p className="border-t border-[#eaeef2] px-3 py-1 text-sm font-extrabold text-[#b03a2e]">
+              <p className="text-base leading-snug font-extrabold text-[#a33c29]">
                 <RubyText text={memo.draft.note} />
               </p>
             </section>
@@ -173,12 +166,12 @@ function DengonMemo({ memoId, onDone }: { memoId: string; onDone: () => void }) 
         </aside>
 
         {/* 右: ピンクの 伝言メモの 紙 */}
-        <section className="flex min-h-0 flex-col items-center overflow-y-auto bg-[#eef1f4] px-4 py-3">
+        <section className="flex min-h-0 flex-col items-center overflow-y-auto px-4 pt-3 pb-4">
           <div
-            className="w-full max-w-xl rotate-[-0.6deg] rounded-md border-t-[14px] border-[#e8889a] bg-[#fff3f5] px-5 py-3 shadow-lg"
+            className="w-full max-w-xl rotate-[-0.6deg] rounded-xl border-t-[16px] border-[#ee93a4] bg-[#fff1f3] px-5 pt-4 pb-4 shadow-[var(--lift-s)]"
             data-testid="dengon-paper"
           >
-            <div className="flex items-baseline justify-between border-b-2 border-[#e8a7b3] pb-1">
+            <div className="flex items-baseline justify-between">
               <span className="text-2xl font-extrabold text-[#a33a52]">
                 <RubyText text={memo.title} />
               </span>
@@ -186,15 +179,15 @@ function DengonMemo({ memoId, onDone }: { memoId: string; onDone: () => void }) 
                 <RubyText text={t("denwa.memoTo", { who: memo.to })} />
               </span>
             </div>
-            <dl className="grid grid-cols-[auto_1fr_auto_1fr] gap-x-2 py-1 text-sm font-bold text-[#57606a]">
+            <dl className="grid grid-cols-[auto_1fr_auto_1fr] gap-x-2 py-1 text-sm font-bold text-[#6b5a4a]">
               <dt>
                 <RubyText text={t("denwa.memoAt")} />
               </dt>
-              <dd className="text-[#1f2328]">{memo.time}</dd>
+              <dd className="text-ink">{memo.time}</dd>
               <dt>
                 <RubyText text={t("denwa.memoTaken")} />
               </dt>
-              <dd className="text-[#1f2328]" data-testid="dengon-taken">
+              <dd className="text-ink" data-testid="dengon-taken">
                 <RubyText text={name} />
               </dd>
             </dl>
@@ -203,7 +196,7 @@ function DengonMemo({ memoId, onDone }: { memoId: string; onDone: () => void }) 
               return (
                 <div
                   key={f.id}
-                  className="flex items-start gap-2 border-b border-dashed border-[#e8a7b3] py-1"
+                  className="flex items-start gap-2 border-t-2 border-dotted border-[#f3c0ca] pt-2 pb-0.5"
                 >
                   <span className="w-[7.5rem] shrink-0 pt-1.5 font-extrabold text-[#a33a52]">
                     <GlossText text={f.label} />
@@ -218,7 +211,7 @@ function DengonMemo({ memoId, onDone }: { memoId: string; onDone: () => void }) 
                       onChange={(e) => edit(f.id, e.target.value)}
                       data-testid={`dengon-input-${f.id}`}
                     />
-                    <span className="text-sm leading-[1.9] font-bold text-[#57606a]">
+                    <span className="pl-3 text-sm leading-[1.9] font-bold text-[#6b5a4a]">
                       <RubyText text={t("mail.frame")} />
                       {"："}
                       <RubyText text={f.frame} />
@@ -231,7 +224,7 @@ function DengonMemo({ memoId, onDone }: { memoId: string; onDone: () => void }) 
                   >
                     {status && <span className="text-2xl">{MARK[status]}</span>}
                     {status === "partial" && (
-                      <span className="block text-xs">
+                      <span className="block text-sm">
                         <RubyText text={t("mail.itemPartial")} />
                       </span>
                     )}
@@ -243,7 +236,7 @@ function DengonMemo({ memoId, onDone }: { memoId: string; onDone: () => void }) 
         </section>
       </div>
 
-      <footer className="flex min-h-[4.5rem] items-center justify-end gap-3 border-t-2 border-[#d0d7de] bg-[#f6f8fa] px-4 py-1.5">
+      <footer className="flex min-h-16 items-center justify-end gap-3 px-5 pt-2 pb-4">
         <div className="min-w-0 flex-1">
           {busy && (
             <p className="font-extrabold">
@@ -254,7 +247,7 @@ function DengonMemo({ memoId, onDone }: { memoId: string; onDone: () => void }) 
             <div className="flex flex-col">
               <p className="font-extrabold">
                 <span
-                  className={`text-lg ${result.passed ? "text-[#1f7a4d]" : "text-[#b03a2e]"}`}
+                  className={`inline-block text-lg ${result.passed ? "say-ok" : "say-ng"}`}
                   data-testid="dengon-verdict"
                   data-ok={String(result.passed)}
                 >
@@ -275,7 +268,7 @@ function DengonMemo({ memoId, onDone }: { memoId: string; onDone: () => void }) 
         {phase === "passed" ? (
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary min-h-14 px-7 text-xl"
             onClick={onDone}
             data-testid="dengon-next"
           >
@@ -284,12 +277,15 @@ function DengonMemo({ memoId, onDone }: { memoId: string; onDone: () => void }) 
         ) : (
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary min-h-14 px-7 text-xl"
             disabled={!canCheck}
             onClick={() => void check()}
             data-testid="dengon-check"
           >
-            <span aria-hidden>✅</span> <RubyText text={t("denwa.check")} />
+            <span aria-hidden>
+              <EmojiPic ch="✅" />
+            </span>{" "}
+            <RubyText text={t("denwa.check")} />
           </button>
         )}
       </footer>

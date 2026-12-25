@@ -26,7 +26,9 @@ import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { Avatar } from "@/ui/hud/NMChat";
 import { SecurityClickedPractice } from "@/ui/hud/SecurityClickedPractice";
+import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
+import { EmojiPic } from "@/ui/EmojiPic";
 
 /**
  * 情報セキュリティの 研修（台本の panel "security"。docs/design/09_チケットと朝礼.md §14）。
@@ -65,7 +67,6 @@ export function SecurityPanel({ mode, onDone }: { mode: string; onDone: () => vo
   }
 }
 
-const NAVY = "#1d3557";
 const MARK: Record<ShitsumonStatus, string> = { ok: "○", partial: "△", missing: "✕" };
 const MARK_COLOR: Record<ShitsumonStatus, string> = {
   ok: "text-[#1f7a4d]",
@@ -97,7 +98,7 @@ function Frame({
   const attrs = Object.fromEntries(Object.entries(data ?? {}).map(([k, v]) => [`data-${k}`, v]));
   return (
     <div
-      className={`pop flex w-full flex-col overflow-hidden rounded-[24px] border-[3px] border-[#c9d6e3] bg-white text-[#1f2328] shadow-2xl ${
+      className={`pop laptop text-ink flex w-full flex-col overflow-hidden ${
         wide
           ? "h-[min(96vh,var(--panel-h),720px)] max-w-6xl"
           : "max-h-[min(96vh,var(--panel-h))] max-w-3xl"
@@ -105,20 +106,11 @@ function Frame({
       data-testid={testId}
       {...attrs}
     >
-      <header
-        className="flex shrink-0 items-center gap-3 px-4 py-2 text-white"
-        style={{ background: NAVY }}
-      >
-        <span aria-hidden className="text-2xl">
-          {icon}
-        </span>
-        <span className="text-lg font-extrabold">
-          <RubyText text={title} />
-        </span>
+      <PanelHead icon={icon} title={title}>
         {sub && <span className="font-bold text-white">{sub}</span>}
-      </header>
+      </PanelHead>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
-      <footer className="flex min-h-[4.5rem] shrink-0 items-center justify-end gap-3 border-t-2 border-[#d0d7de] bg-[#f6f8fa] px-4 py-1.5">
+      <footer className="flex min-h-16 shrink-0 flex-wrap items-center justify-end gap-3 px-5 pt-2 pb-4">
         {footer}
       </footer>
     </div>
@@ -129,7 +121,7 @@ function Frame({
 function Verdict({ ok, text, testId }: { ok: boolean; text: string; testId: string }) {
   return (
     <p
-      className={`min-w-0 flex-1 text-lg leading-[2] font-extrabold ${ok ? "text-[#1f7a4d]" : "text-[#b03a2e]"}`}
+      className={`min-w-0 flex-1 text-lg leading-relaxed ${ok ? "say-ok" : "say-ng"}`}
       data-testid={testId}
       data-ok={String(ok)}
       aria-live="polite"
@@ -143,7 +135,7 @@ function Verdict({ ok, text, testId }: { ok: boolean; text: string; testId: stri
 function KeyCap({ label, small }: { label: string; small?: boolean }) {
   return (
     <kbd
-      className={`inline-grid min-w-[2.4rem] place-items-center rounded-lg border-2 border-b-4 border-[#8c959f] bg-white px-2 font-mono font-extrabold text-[#1f2328] ${
+      className={`text-ink inline-grid min-w-[2.4rem] place-items-center rounded-lg border-2 border-b-4 border-[#8c959f] bg-white px-2 font-mono font-extrabold ${
         small ? "py-0 text-sm" : "py-0.5 text-lg"
       }`}
     >
@@ -236,13 +228,13 @@ function LockStep({ onDone }: { onDone: () => void }) {
           {result ? (
             <Verdict ok={result.ok} text={t(result.key)} testId="sec-lock-verdict" />
           ) : (
-            <p className="min-w-0 flex-1 font-extrabold text-[#57606a]">
+            <p className="min-w-0 flex-1 font-extrabold text-[#6b5a4a]">
               <RubyText text={t("sec.lock.help")} />
             </p>
           )}
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary min-h-14 px-7 text-xl"
             disabled={!done}
             onClick={onDone}
             data-testid="sec-lock-next"
@@ -252,19 +244,19 @@ function LockStep({ onDone }: { onDone: () => void }) {
         </>
       }
     >
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-4 p-4">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-5 px-5 pt-4 pb-2 max-md:auto-rows-max max-md:grid-cols-1 max-md:overflow-y-auto">
         {/* 自分の パソコンの 画面（ロックの 前は お客さまの リストが 開いて いる） */}
         <section
-          className="relative flex min-h-[260px] flex-col overflow-hidden rounded-2xl border-[6px] border-[#2f3a40] bg-[#2f3a40]"
+          className="relative flex min-h-[260px] flex-col overflow-hidden rounded-[1.6rem] border-[8px] border-[#44525a] bg-[#44525a]"
           data-testid="sec-lock-screen"
           data-locked={String(done)}
         >
           {done ? (
-            <div className="grid flex-1 place-items-center bg-[linear-gradient(160deg,#1d3557,#3a6ea5)] text-white">
+            <div className="grid flex-1 place-items-center bg-[linear-gradient(170deg,#2b8fa3,#7ccbd0_70%,#9ad6b0)] text-white">
               <div className="flex flex-col items-center gap-1">
                 <span className="text-5xl font-extrabold">13:00</span>
                 <span aria-hidden className="text-4xl">
-                  🔒
+                  <EmojiPic ch="🔒" />
                 </span>
                 <span className="text-lg font-extrabold">
                   <RubyText text={t("sec.lock.locked")} />
@@ -273,17 +265,17 @@ function LockStep({ onDone }: { onDone: () => void }) {
             </div>
           ) : (
             <div className="flex flex-1 flex-col bg-white">
-              <p className="bg-[#1f7a4d] px-3 py-1 text-sm font-extrabold text-white">
+              <p className="bg-[#1f7a4d] px-3 pt-2.5 pb-1 text-base leading-snug font-extrabold text-white">
                 <RubyText text={t("sec.lock.file")} />
               </p>
-              <table className="w-full text-left text-sm">
+              <table className="w-full text-left text-base">
                 <tbody>
                   {(["sec.lock.row1", "sec.lock.row2", "sec.lock.row3"] as const).map((k, i) => (
-                    <tr key={k} className={i % 2 ? "bg-[#f6f8fa]" : ""}>
-                      <td className="border-b border-[#d0d7de] px-3 py-1 font-bold">
+                    <tr key={k} className={i % 2 ? "bg-[#fdf6e6]" : ""}>
+                      <td className="px-3 pt-2 pb-0.5 font-bold">
                         <RubyText text={t(k)} />
                       </td>
-                      <td className="border-b border-[#d0d7de] px-3 py-1 font-mono">
+                      <td className="px-3 pt-2 pb-0.5 font-mono">
                         06-0000-00{i}
                         {i + 3}
                       </td>
@@ -300,7 +292,7 @@ function LockStep({ onDone }: { onDone: () => void }) {
 
         <section className="flex min-w-0 flex-col gap-3">
           {/* 机の 札と 同じ 絵 */}
-          <div className="rounded-2xl border-2 border-[#c9d6e3] bg-[#f6f8fa] p-3">
+          <div className="cream-box rounded-[1.4rem] p-3">
             <p className="mb-1 font-extrabold">
               <RubyText text={t("sec.lock.sign")} />
             </p>
@@ -320,11 +312,7 @@ function LockStep({ onDone }: { onDone: () => void }) {
                 type="button"
                 role="tab"
                 aria-selected={os === o}
-                className={`rounded-full border-2 px-4 py-1 font-extrabold ${
-                  os === o
-                    ? "border-[#1d3557] bg-[#1d3557] text-white"
-                    : "border-[#c9d6e3] bg-white"
-                }`}
+                className="pick-card min-h-11 items-center px-5 py-1 font-extrabold"
                 onClick={() => switchOs(o)}
                 data-testid={`sec-os-${o}`}
               >
@@ -334,7 +322,7 @@ function LockStep({ onDone }: { onDone: () => void }) {
           </div>
           {/* 画面の キーボード（左下の キーは 押すと 押したままに なる） */}
           <div
-            className="flex flex-col gap-1.5 rounded-2xl bg-[#2f3a40] p-3"
+            className="flex flex-col gap-2 self-start rounded-[1.6rem] bg-[#d9cdb4] p-4 shadow-[var(--lift-s)]"
             data-testid="sec-keyboard"
           >
             {LETTER_ROWS.map((row, r) => (
@@ -343,7 +331,7 @@ function LockStep({ onDone }: { onDone: () => void }) {
                   <button
                     key={k}
                     type="button"
-                    className="h-9 w-9 rounded-md bg-[#f4f6f7] font-mono font-extrabold text-[#1f2328] shadow active:translate-y-0.5"
+                    className="text-ink h-9 w-9 cursor-pointer rounded-xl bg-[#fffdf6] font-mono font-extrabold shadow-[0_3px_0_#b9a988] hover:bg-[#fff3c4] active:translate-y-0.5 active:shadow-none"
                     onClick={() => pressLetter(k)}
                     data-testid={`sec-key-${k}`}
                   >
@@ -359,7 +347,7 @@ function LockStep({ onDone }: { onDone: () => void }) {
                   type="button"
                   aria-pressed={held.includes(m)}
                   className={`h-9 rounded-md px-3 font-mono font-extrabold shadow ${
-                    held.includes(m) ? "bg-[#ffd23f] text-[#1f2328]" : "bg-[#c9d1d6] text-[#1f2328]"
+                    held.includes(m) ? "text-ink bg-[#ffd23f]" : "text-ink bg-[#c9d1d6]"
                   }`}
                   onClick={() => pressMod(m)}
                   data-testid={`sec-key-${m}`}
@@ -367,10 +355,10 @@ function LockStep({ onDone }: { onDone: () => void }) {
                   {KEY_LABEL[m]}
                 </button>
               ))}
-              <span className="h-9 flex-1 rounded-md bg-[#f4f6f7]" aria-hidden />
+              <span className="h-9 flex-1 rounded-md bg-[#fbf3e0]" aria-hidden />
             </div>
           </div>
-          <p className="text-sm font-bold text-[#57606a]">
+          <p className="text-sm font-bold text-[#6b5a4a]">
             <RubyText text={t("sec.lock.hold")} />
           </p>
         </section>
@@ -522,7 +510,7 @@ function InboxStep({
           {msg ? (
             <Verdict ok={msg.ok} text={msg.text} testId="sec-mail-verdict" />
           ) : (
-            <p className="min-w-0 flex-1 font-extrabold text-[#57606a]">
+            <p className="min-w-48 flex-1 font-extrabold text-[#6b5a4a]">
               <RubyText text={t("sec.mail.help")} />
             </p>
           )}
@@ -546,7 +534,7 @@ function InboxStep({
           </span>
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary min-h-14 px-7 text-xl"
             disabled={!all}
             onClick={onDone}
             data-testid="sec-inbox-next"
@@ -556,18 +544,17 @@ function InboxStep({
         </>
       }
     >
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,15rem)_minmax(0,1fr)_minmax(0,14rem)]">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,15rem)_minmax(0,1fr)_minmax(0,14rem)] max-md:auto-rows-max max-md:grid-cols-1 max-md:overflow-y-auto">
         {/* 受信トレイ */}
-        <ul className="min-h-0 overflow-y-auto border-r-2 border-[#d0d7de] bg-[#f6f8fa]">
+        <ul className="flex min-h-0 flex-col gap-2 overflow-y-auto px-3 pt-3 pb-2">
           {mails.map((m) => {
             const v = done[m.id];
             return (
               <li key={m.id}>
                 <button
                   type="button"
-                  className={`flex w-full flex-col items-start gap-0.5 border-b border-[#d0d7de] px-3 py-2 text-left ${
-                    m.id === openId ? "bg-white shadow-[inset_4px_0_0_#1d3557]" : ""
-                  }`}
+                  className="pick-card w-full flex-col items-start gap-0.5 px-3 pt-2.5 text-left"
+                  data-on={String(m.id === openId)}
                   onClick={() => open(m.id)}
                   data-testid={`sec-mail-item-${m.id}`}
                   data-verdict={v ?? ""}
@@ -576,14 +563,14 @@ function InboxStep({
                     <span className="min-w-0 flex-1 truncate font-extrabold">
                       <RubyText text={m.fromName} />
                     </span>
-                    <span className="font-mono text-xs font-bold text-[#57606a]">{m.time}</span>
+                    <span className="font-mono text-sm font-bold text-[#6b5a4a]">{m.time}</span>
                   </span>
                   <span className="line-clamp-1 text-sm font-bold">
                     <RubyText text={m.subject} />
                   </span>
                   {v && (
                     <span
-                      className={`rounded-full px-2 text-xs font-extrabold text-white ${
+                      className={`rounded-full px-2 text-sm font-extrabold text-white ${
                         v === "fake" ? "bg-[#b03a2e]" : "bg-[#1f7a4d]"
                       }`}
                     >
@@ -603,8 +590,8 @@ function InboxStep({
 
         {/* 読む 所（怪しい 所を 押す） */}
         <article
-          className={`relative flex min-h-0 flex-col overflow-y-auto px-5 pt-3 pb-12 ${
-            isMarking ? "bg-[#fffdf3]" : "bg-white"
+          className={`paper-card relative my-3 flex min-h-0 flex-col overflow-y-auto px-5 pt-4 pb-12 ${
+            isMarking ? "bg-[#fff8dc]!" : ""
           }`}
           data-testid="sec-mail-read"
           data-marking={String(isMarking)}
@@ -618,7 +605,7 @@ function InboxStep({
           </MailPart>
           <MailPart {...pp("from")} hintTarget="sec-from">
             <p className="flex flex-wrap items-baseline gap-x-2 text-base leading-[2]">
-              <span className="font-extrabold text-[#57606a]">
+              <span className="font-extrabold text-[#6b5a4a]">
                 <RubyText text={t("sec.mail.from")} />
               </span>
               <span className="font-extrabold">
@@ -627,10 +614,10 @@ function InboxStep({
               <span className="font-mono font-bold" data-testid="sec-mail-address">
                 &lt;{mail.address}&gt;
               </span>
-              <span className="ml-auto font-mono text-sm text-[#57606a]">{mail.time}</span>
+              <span className="ml-auto font-mono text-sm text-[#6b5a4a]">{mail.time}</span>
             </p>
           </MailPart>
-          <hr className="my-2 border-[#d0d7de]" />
+          <hr className="my-2 border-t-2 border-dotted border-[#e8d9b8]" />
           {mail.body.map((line, i) => (
             <MailPart key={i} {...pp(`body-${i}`)}>
               <p className="text-lg leading-[2.1] font-bold">
@@ -641,7 +628,7 @@ function InboxStep({
           {mail.link && (
             <MailPart {...pp("link")}>
               <span
-                className="inline-block cursor-pointer py-1 font-mono text-base font-bold break-all text-[#0969da] underline"
+                className="inline-block cursor-pointer py-1 font-mono text-base font-bold break-all text-[#1d7a86] underline"
                 onMouseEnter={() => setHoverLink(true)}
                 onMouseLeave={() => setHoverLink(false)}
                 onFocus={() => setHoverLink(true)}
@@ -655,17 +642,19 @@ function InboxStep({
           )}
           {mail.attach && (
             <MailPart {...pp("attach")}>
-              <span className="mt-2 inline-flex items-center gap-2 rounded-xl border-2 border-[#d0d7de] bg-[#f6f8fa] px-3 py-1 font-bold">
-                <span aria-hidden>📎</span>
+              <span className="cream-box mt-2 inline-flex items-center gap-2 rounded-[1.4rem] px-3 py-1 font-bold">
+                <span aria-hidden>
+                  <EmojiPic ch="📎" />
+                </span>
                 <span className="font-mono">{mail.attach.name}</span>
-                <span className="text-sm text-[#57606a]">{mail.attach.size}</span>
+                <span className="text-sm text-[#6b5a4a]">{mail.attach.size}</span>
               </span>
             </MailPart>
           )}
           {/* リンクに マウスを のせると、本当の 行き先が 下に 出る（ブラウザと 同じ） */}
           {mail.link && hoverLink && (
             <p
-              className="absolute bottom-0 left-0 max-w-full truncate rounded-tr-lg border border-[#d0d7de] bg-[#f6f8fa] px-2 py-0.5 font-mono text-sm font-bold"
+              className="absolute bottom-0 left-0 max-w-full truncate rounded-tr-2xl bg-[#5c463a] px-3 pt-2 pb-1 font-mono text-sm leading-snug font-bold text-white"
               data-testid="sec-status"
             >
               <RubyText text={t("sec.mail.goes")} /> {mail.link.href}
@@ -674,34 +663,34 @@ function InboxStep({
         </article>
 
         {/* 見分ける 点と、決める ボタン */}
-        <aside className="flex min-h-0 flex-col gap-1.5 overflow-y-auto border-l-2 border-[#d0d7de] bg-[#f6f8fa] px-3 py-2">
-          <p className="font-extrabold">
+        <aside className="flex min-h-0 flex-col gap-2 px-3 pt-3 pb-1">
+          <p className="text-lg leading-snug font-black">
             <RubyText text={t(later ? "sec2.mail.checks" : "sec.mail.checks")} />
           </p>
-          <ol className="flex flex-col gap-1.5">
+          <ol className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pb-2">
             {checks.map((c, i) => {
               const got = (found[mail.id] ?? []).includes(c.id);
               return (
                 <li
                   key={c.id}
-                  className={`rounded-xl border-2 px-2 py-1 ${got ? "border-[#d1242f] bg-[#fdecea]" : "border-[#d0d7de] bg-white"}`}
+                  className={`paper-card px-3 pt-2.5 pb-1.5 ${got ? "border-[#e0705c]! bg-[#ffe9e4]!" : ""}`}
                   data-testid={`sec-found-${c.id}`}
                   data-found={String(got)}
                 >
                   <p className="text-sm font-extrabold">
                     {i + 1}. <RubyText text={c.title} /> {got && "✔"}
                   </p>
-                  <p className="text-xs leading-[1.9] font-bold text-[#57606a]">
+                  <p className="text-sm leading-[1.9] font-bold text-[#6b5a4a]">
                     <RubyText text={c.text} />
                   </p>
                 </li>
               );
             })}
           </ol>
-          <div className="mt-auto flex flex-col gap-2">
+          <div className="flex shrink-0 flex-col gap-2.5">
             {isMarking ? (
               <p
-                className="rounded-xl bg-[#fff3c4] px-2 py-1 text-sm font-extrabold"
+                className="rounded-2xl bg-[#ffe9a8] px-3 pt-2.5 pb-1.5 text-base leading-snug font-extrabold"
                 data-testid="sec-mark-left"
               >
                 <RubyText text={t("sec.mail.markLeft", { n: left.length })} />
@@ -711,7 +700,7 @@ function InboxStep({
                 <>
                   <button
                     type="button"
-                    className="btn btn-sub"
+                    className="btn btn-primary min-h-12 text-lg"
                     onClick={judgeSafe}
                     data-testid="sec-safe"
                   >
@@ -719,11 +708,11 @@ function InboxStep({
                   </button>
                   <button
                     type="button"
-                    className="btn btn-primary"
+                    className="btn btn-coral min-h-12 text-lg"
                     onClick={judgeFake}
                     data-testid="sec-fake"
                   >
-                    ⚠ <RubyText text={t("sec.mail.fake")} />
+                    <EmojiPic ch="⚠" /> <RubyText text={t("sec.mail.fake")} />
                   </button>
                 </>
               )
@@ -884,7 +873,7 @@ function ReportStep({ onDone }: { onDone: () => void }) {
               <div className="flex flex-col">
                 <p className="font-extrabold">
                   <span
-                    className={`text-lg ${result.passed ? "text-[#1f7a4d]" : "text-[#b03a2e]"}`}
+                    className={`inline-block text-lg ${result.passed ? "say-ok" : "say-ng"}`}
                     data-testid="sec-report-verdict"
                     data-ok={String(result.passed)}
                   >
@@ -905,7 +894,7 @@ function ReportStep({ onDone }: { onDone: () => void }) {
           {phase === "passed" ? (
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary min-h-14 px-7 text-xl"
               disabled={!replyShown}
               onClick={onDone}
               data-testid="sec-report-next"
@@ -915,31 +904,34 @@ function ReportStep({ onDone }: { onDone: () => void }) {
           ) : (
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary min-h-14 px-7 text-xl"
               disabled={phase === "checking" || !Object.values(texts).some((v) => v.trim())}
               onClick={() => void check()}
               data-testid="sec-report-send"
             >
-              <span aria-hidden>📨</span> <RubyText text={t("shitsumon.send")} />
+              <span aria-hidden>
+                <EmojiPic ch="📨" />
+              </span>{" "}
+              <RubyText text={t("shitsumon.send")} />
             </button>
           )}
         </>
       }
     >
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] max-md:auto-rows-max max-md:grid-cols-1 max-md:overflow-y-auto">
         {/* 見つけた 怪しい メール（開かない。アドレスだけ コピー できる） */}
-        <section className="flex min-h-0 flex-col gap-2 overflow-y-auto border-r-2 border-[#d0d7de] bg-[#f6f8fa] p-3">
-          <p className="font-extrabold">
+        <section className="flex min-h-0 flex-col gap-3 overflow-y-auto px-4 pt-3 pb-3">
+          <p className="text-lg leading-snug font-black">
             <RubyText text={t("sec.report.found")} />
           </p>
           {fakes.map((m) => (
             <div
               key={m.id}
-              className="rounded-xl border-2 border-[#d1242f] bg-white px-3 py-2"
+              className="paper-card px-4 pt-3 pb-2"
               data-testid={`sec-report-mail-${m.id}`}
             >
               <p className="text-sm font-extrabold text-[#b03a2e]">
-                ⚠ <RubyText text={m.subject} />
+                <EmojiPic ch="⚠" /> <RubyText text={m.subject} />
               </p>
               <p className="font-mono text-sm font-bold break-all">{m.address}</p>
             </div>
@@ -950,20 +942,21 @@ function ReportStep({ onDone }: { onDone: () => void }) {
             onClick={copy}
             data-testid="sec-copy"
           >
-            📋 <RubyText text={copied ? t("sec.report.copied") : t("sec.report.copy")} />
+            <EmojiPic ch="📋" />{" "}
+            <RubyText text={copied ? t("sec.report.copied") : t("sec.report.copy")} />
           </button>
-          <p className="text-sm leading-[1.9] font-bold text-[#57606a]">
+          <p className="text-sm leading-[1.9] font-bold text-[#6b5a4a]">
             <RubyText text={t("sec.report.hint")} />
           </p>
         </section>
 
         {/* NMChat の チームの チャンネル（ヘンディさんに 報告した あと、メンバーに 知らせる） */}
-        <section className="flex min-h-0 flex-col bg-[#fffdf7]">
-          <header className="flex items-center gap-2 border-b-2 border-[#efe2c6] bg-[#fff9ec] px-4 py-2">
+        <section className="paper-card mt-3 mr-4 mb-1 flex min-h-0 flex-col overflow-hidden bg-[#fbf3e0]!">
+          <header className="flex items-center gap-2 bg-[#1f7a72] px-4 py-2 text-white">
             <span className="font-extrabold" data-testid="sec-report-channel">
               {t("sec.report.channel")}
             </span>
-            <span className="text-cocoa ml-auto text-sm font-bold">NMChat</span>
+            <span className="ml-auto text-sm font-bold">NMChat</span>
           </header>
           <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-3">
             {sent && (
@@ -994,7 +987,7 @@ function ReportStep({ onDone }: { onDone: () => void }) {
             )}
           </div>
           {phase !== "passed" && (
-            <div className="max-h-[70%] shrink-0 overflow-y-auto border-t-2 border-[#efe2c6] bg-white px-3 py-2">
+            <div className="mx-3 mb-3 max-h-[75%] shrink-0 overflow-y-auto rounded-[1.4rem] bg-white px-4 pt-3 pb-2 shadow-[var(--lift-s)]">
               {fields.map((f) => (
                 <WriteRow
                   key={f.id}
@@ -1011,7 +1004,7 @@ function ReportStep({ onDone }: { onDone: () => void }) {
         </section>
       </div>
       {replyShown && (
-        <div className="flex shrink-0 flex-wrap items-center gap-2 border-t-2 border-[#efe2c6] bg-white px-3 py-2">
+        <div className="mx-3 mb-3 flex shrink-0 flex-wrap items-center gap-2 rounded-[1.4rem] bg-white px-4 pt-3 pb-2 shadow-[var(--lift-s)]">
           <button
             type="button"
             className="btn btn-sub"
@@ -1045,7 +1038,7 @@ function ChatMsg({
   return (
     <div className="mb-3 flex gap-3" data-testid={testId}>
       {who === "yamada" ? (
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[#c9d1d6] bg-[#6e7781] text-lg font-extrabold text-white">
+        <span className="paper-card grid h-11 w-11 shrink-0 place-items-center bg-[#7a6656] text-lg font-extrabold text-white">
           <RubyText text={t("sec.yamada.initial")} />
         </span>
       ) : (
@@ -1056,9 +1049,13 @@ function ChatMsg({
           <span className="font-extrabold">
             <RubyText text={name} />
           </span>
-          <span className="text-cocoa/70 text-xs font-bold">{time}</span>
+          <span className="text-cocoa/70 text-sm font-bold">{time}</span>
         </p>
-        {children}
+        <div
+          className={`inline-block max-w-full rounded-2xl rounded-tl-sm px-4 pt-1.5 shadow-[var(--lift-s)] ${who === "me" ? "bg-[#d3f0df]" : "bg-white"}`}
+        >
+          {children}
+        </div>
       </div>
     </div>
   );
@@ -1083,8 +1080,8 @@ function WriteRow({
 }) {
   const Input = multiline ? "textarea" : "input";
   return (
-    <div className="flex items-start gap-2 border-b border-dashed border-[#e6d4b3] py-1">
-      <span className="w-[6.5rem] shrink-0 pt-1.5 text-sm font-extrabold text-[#235d6e]">
+    <div className="flex items-start gap-2 py-1">
+      <span className="w-[6.5rem] shrink-0 pt-1.5 text-sm font-extrabold text-[#17697a]">
         <GlossText text={field.label} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
@@ -1105,11 +1102,11 @@ function WriteRow({
               onClick={paste}
               data-testid={`sec-paste-${field.id}`}
             >
-              📋 <RubyText text={t("shitsumon.paste")} />
+              <EmojiPic ch="📋" /> <RubyText text={t("shitsumon.paste")} />
             </button>
           )}
         </span>
-        <span className="text-sm leading-[1.9] font-bold text-[#57606a]">
+        <span className="text-sm leading-[1.9] font-bold text-[#6b5a4a]">
           <RubyText text={t("mail.frame")} />
           {"："}
           <RubyText text={field.frame} />
@@ -1203,14 +1200,14 @@ function PasswordStep({ onDone }: { onDone: () => void }) {
           {msg ? (
             <Verdict ok={msg.ok} text={msg.text} testId="sec-pw-verdict" />
           ) : (
-            <p className="min-w-0 flex-1 text-sm font-extrabold text-[#57606a]">
+            <p className="min-w-0 flex-1 text-sm font-extrabold text-[#6b5a4a]">
               <RubyText text={t("sec.pw.practice")} />
             </p>
           )}
           {done ? (
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary min-h-14 px-7 text-xl"
               onClick={onDone}
               data-testid="sec-pw-next"
             >
@@ -1219,7 +1216,7 @@ function PasswordStep({ onDone }: { onDone: () => void }) {
           ) : (
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary min-h-14 px-7 text-xl"
               disabled={!pw}
               onClick={submit}
               data-testid="sec-pw-submit"
@@ -1230,12 +1227,12 @@ function PasswordStep({ onDone }: { onDone: () => void }) {
         </>
       }
     >
-      <div className="flex flex-col gap-3 p-4">
+      <div className="flex flex-col gap-3 px-5 pt-4 pb-2">
         <p
-          className="rounded-xl bg-[#fff3c4] px-3 py-1 font-extrabold"
+          className="lead-band rounded-2xl px-4 pt-3 pb-1.5 leading-snug font-extrabold"
           data-testid="sec-pw-practice"
         >
-          ⚠ <RubyText text={t("sec.pw.practice")} />
+          <EmojiPic ch="⚠" /> <RubyText text={t("sec.pw.practice")} />
         </p>
         <label className="flex items-center gap-3">
           <span className="w-36 shrink-0 font-extrabold">
@@ -1283,23 +1280,23 @@ function PasswordStep({ onDone }: { onDone: () => void }) {
                 {[0, 1, 2, 3].map((i) => (
                   <span
                     key={i}
-                    className="h-3 rounded-full"
-                    style={{ background: level && i <= res.level ? level.color : "#d0d7de" }}
+                    className="h-4 rounded-full"
+                    style={{ background: level && i <= res.level ? level.color : "#ecdfc4" }}
                   />
                 ))}
               </span>
               <span
                 className="w-28 shrink-0 font-extrabold"
-                style={{ color: level?.color ?? "#57606a" }}
+                style={{ color: level?.color ?? "#6b5a4a" }}
               >
                 {level && <RubyText text={t(level.key)} />}
               </span>
             </div>
-            <ul className="flex flex-col gap-0.5 rounded-xl border-2 border-[#d0d7de] bg-[#f6f8fa] px-3 py-2">
+            <ul className="cream-box flex flex-col gap-0.5 rounded-[1.4rem] px-3 py-2">
               {rules.map((r) => (
                 <li
                   key={r.key}
-                  className={`font-bold ${r.ok ? "text-[#1f7a4d]" : "text-[#57606a]"}`}
+                  className={`font-bold ${r.ok ? "text-[#1f7a4d]" : "text-[#6b5a4a]"}`}
                   data-testid={`sec-pw-rule-${r.key.split(".").pop()}`}
                   data-ok={String(r.ok)}
                 >
@@ -1327,7 +1324,7 @@ function PasswordStep({ onDone }: { onDone: () => void }) {
             <label className="flex items-center gap-2 font-bold">
               <input
                 type="checkbox"
-                className="h-5 w-5"
+                className="h-6 w-6 accent-[#2aa06a]"
                 checked={unique}
                 onChange={(e) => {
                   setUnique(e.target.checked);
@@ -1340,7 +1337,7 @@ function PasswordStep({ onDone }: { onDone: () => void }) {
           </>
         )}
         {done && (
-          <p className="text-center text-lg font-extrabold text-[#1f7a4d]">
+          <p className="say-ok text-center text-lg">
             <RubyText text={t("sec.pw.sentCode")} />
           </p>
         )}
@@ -1383,14 +1380,14 @@ function CodeStep({ onDone }: { onDone: () => void }) {
           {msg ? (
             <Verdict ok={msg.ok} text={t(msg.key)} testId="sec-code-verdict" />
           ) : (
-            <p className="min-w-0 flex-1 font-extrabold text-[#57606a]">
+            <p className="min-w-0 flex-1 font-extrabold text-[#6b5a4a]">
               <RubyText text={t("sec.code.help")} />
             </p>
           )}
           {done ? (
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary min-h-14 px-7 text-xl"
               onClick={onDone}
               data-testid="sec-code-next"
             >
@@ -1399,7 +1396,7 @@ function CodeStep({ onDone }: { onDone: () => void }) {
           ) : (
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary min-h-14 px-7 text-xl"
               disabled={value.length < 6}
               onClick={submit}
               data-testid="sec-code-submit"
@@ -1416,7 +1413,7 @@ function CodeStep({ onDone }: { onDone: () => void }) {
             <RubyText text={t("sec.code.label")} />
           </p>
           <input
-            className="input w-56 text-center font-mono text-3xl tracking-[0.3em]"
+            className="input w-56! text-center font-mono text-3xl tracking-[0.3em]"
             inputMode="numeric"
             maxLength={6}
             value={value}
@@ -1430,19 +1427,19 @@ function CodeStep({ onDone }: { onDone: () => void }) {
         </div>
         {/* スマホ（机の 上の スマホと 同じ コード） */}
         <div
-          className="flex h-64 w-36 flex-col items-center rounded-[22px] border-[5px] border-[#1f2328] bg-[#eef4fa] px-2 pt-4 shadow-lg"
+          className="phone-body flex h-80 w-48 flex-col items-center gap-1 px-3 pt-10"
           data-testid="sec-code-phone"
         >
-          <p className="rounded-lg bg-white px-2 py-1 text-center text-xs font-extrabold shadow">
+          <p className="rounded-2xl bg-white px-3 pt-3 pb-1.5 text-center text-sm leading-snug font-extrabold shadow-[var(--lift-s)]">
             <RubyText text={t("sec.code.sms", { service: SECURITY.password.service })} />
           </p>
           <p
-            className="mt-3 font-mono text-2xl font-extrabold tracking-widest text-[#1d3557]"
+            className="mt-3 font-mono text-3xl font-extrabold tracking-widest text-[#17697a]"
             data-testid="sec-code-value"
           >
             {code}
           </p>
-          <p className="mt-2 text-center text-[11px] leading-[1.8] font-bold text-[#57606a]">
+          <p className="mt-2 text-center text-sm leading-[1.8] font-bold text-[#4b3a2e]">
             <RubyText text={t("sec.code.never")} />
           </p>
         </div>
@@ -1465,12 +1462,12 @@ function YamadaStep({ onDone }: { onDone: () => void }) {
       wide={false}
       footer={
         <>
-          <p className="min-w-0 flex-1 font-extrabold text-[#1f7a4d]">
+          <p className="say-ok min-w-0 flex-1 text-lg">
             <RubyText text={t("sec.yamada.point")} />
           </p>
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary min-h-14 px-7 text-xl"
             onClick={onDone}
             data-testid="sec-yamada-next"
           >
@@ -1479,11 +1476,11 @@ function YamadaStep({ onDone }: { onDone: () => void }) {
         </>
       }
     >
-      <ol className="flex items-stretch gap-2 border-b-2 border-[#d0d7de] bg-[#f6f8fa] p-3">
+      <ol className="flex items-stretch gap-2 px-5 pt-4 pb-1">
         {steps.map((s, i) => (
           <li key={s.time} className="flex flex-1 items-center gap-2">
             <span
-              className={`flex-1 rounded-xl px-3 py-1 text-center ${i === 1 ? "bg-[#1f7a4d] text-white" : "bg-white"}`}
+              className={`flex-1 rounded-[1.4rem] px-3 pt-2 pb-2 text-center text-lg leading-snug shadow-[var(--lift-s)] ${i === 1 ? "bg-[#1f7a4d] text-white" : "bg-white"}`}
             >
               <span className="block font-mono font-extrabold">{s.time}</span>
               <span className="font-extrabold">
@@ -1498,7 +1495,7 @@ function YamadaStep({ onDone }: { onDone: () => void }) {
           </li>
         ))}
       </ol>
-      <div className="bg-[#fffdf7] px-4 pt-3" data-testid="sec-yamada-log">
+      <div className="px-5 pt-4" data-testid="sec-yamada-log">
         {log.map((l, i) => (
           <ChatMsg key={i} who={l.who} name={name(l.who)} time={l.time}>
             <p className="text-lg leading-[2] font-bold">
@@ -1581,7 +1578,7 @@ function PromiseStep({ later = false, onDone }: { later?: boolean; onDone: () =>
               <>
                 <p className="font-extrabold">
                   <span
-                    className={`text-lg ${passed ? "text-[#1f7a4d]" : "text-[#b03a2e]"}`}
+                    className={`inline-block text-lg ${passed ? "say-ok" : "say-ng"}`}
                     data-testid="sec-promise-verdict"
                     data-ok={String(passed)}
                   >
@@ -1601,7 +1598,7 @@ function PromiseStep({ later = false, onDone }: { later?: boolean; onDone: () =>
           {passed ? (
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary min-h-14 px-7 text-xl"
               onClick={onDone}
               data-testid="sec-promise-next"
             >
@@ -1610,7 +1607,7 @@ function PromiseStep({ later = false, onDone }: { later?: boolean; onDone: () =>
           ) : (
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary min-h-14 px-7 text-xl"
               disabled={phase === "checking" || !text.trim()}
               onClick={() => void check()}
               data-testid="sec-promise-send"
@@ -1621,11 +1618,11 @@ function PromiseStep({ later = false, onDone }: { later?: boolean; onDone: () =>
         </>
       }
     >
-      <div className="flex flex-col gap-3 p-4">
+      <div className="flex flex-col gap-3 px-5 pt-4 pb-2">
         <p className="text-lg leading-[2] font-extrabold">
           <RubyText text={second ? second.help : t("sec.promise.help")} />
         </p>
-        <ul className="grid grid-cols-2 gap-1 rounded-xl border-2 border-[#d0d7de] bg-[#f6f8fa] px-3 py-2 text-sm font-bold">
+        <ul className="cream-box grid grid-cols-2 gap-1 rounded-[1.4rem] px-3 py-2 text-sm font-bold">
           {(second
             ? second.hints
             : (

@@ -51,14 +51,19 @@ export function SecurityGateRow({
     const parts: THREE.BufferGeometry[] = [];
     for (let i = 0; i <= count; i += 1) {
       const x = (i - count / 2) * GATE_PITCH;
-      // 白い 台と、ミントの 帯、上の グレーの 板
-      parts.push(block(CAB_W, GATE_H, GATE_LEN, "#f4f6f4", { pos: [x, 0, 0] }));
+      // 白い 台と、ミントの 帯、上の 木の 色の 板
+      parts.push(
+        block(CAB_W, GATE_H, GATE_LEN, "#fbf7ef", { pos: [x, 0, 0], round: 0.05, surf: "metal" }),
+      );
       parts.push(box(CAB_W + 0.01, 0.06, GATE_LEN + 0.01, "#8fd8c8", { pos: [x, 0.62, 0] }));
       parts.push(
-        box(CAB_W + 0.02, 0.04, GATE_LEN + 0.02, "#c9ced6", { pos: [x, GATE_H + 0.02, 0] }),
+        box(CAB_W + 0.02, 0.04, GATE_LEN + 0.02, "#d9b98d", {
+          pos: [x, GATE_H + 0.02, 0],
+          round: 0.018,
+        }),
       );
       // 出口がわの 小さい 矢印の 窓（暗い 板）
-      parts.push(box(0.16, 0.05, 0.12, "#2a3240", { pos: [x, GATE_H + 0.05, -0.5] }));
+      parts.push(box(0.16, 0.05, 0.12, "#34476a", { pos: [x, GATE_H + 0.05, -0.5] }));
     }
     return merge(parts);
   }, [count]);

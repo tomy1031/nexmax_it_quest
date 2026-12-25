@@ -3,6 +3,7 @@ import { findGloss } from "@/lib/gloss";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
+import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -38,15 +39,15 @@ export function WordHelp() {
   return (
     <div className="pointer-events-none absolute bottom-[16rem] left-1/2 z-[15] -translate-x-1/2 sm:bottom-[14.5rem]">
       <p
-        className="pop relative rounded-2xl border-2 border-[#8f5a10] bg-[#b06d12] px-4 pt-3.5 pb-2 text-lg leading-snug font-extrabold text-white shadow-lg"
+        className="pop relative rounded-3xl bg-[#a8620c] px-5 pt-3.5 pb-2 text-lg leading-snug font-extrabold text-white shadow-lg"
         data-testid="word-help"
       >
         <span className="mr-1.5" aria-hidden>
-          👆
+          <EmojiPic ch="👉" />
         </span>
         <RubyText text={t("word.tapHelp")} />
         <span
-          className="absolute -bottom-2 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rotate-45 border-r-2 border-b-2 border-[#8f5a10] bg-[#b06d12]"
+          className="absolute -bottom-2 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rotate-45 rounded-sm bg-[#a8620c]"
           aria-hidden
         />
       </p>

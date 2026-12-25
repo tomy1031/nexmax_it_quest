@@ -173,6 +173,7 @@ export function BosaiParts() {
               scale={UNDER_SCALE}
             >
               <Chibi
+                detail="far"
                 config={{ ...npcLook(c.i, "suit"), bag: false }}
                 motion="sitting"
                 floor="seiza"
@@ -181,6 +182,7 @@ export function BosaiParts() {
           ) : (
             <group key={c.x} position={[c.x, 0, -1.25]}>
               <Chibi
+                detail="far"
                 config={{ ...npcLook(c.i, "suit"), bag: false }}
                 motion="sitting"
                 phase={c.i * 0.2}

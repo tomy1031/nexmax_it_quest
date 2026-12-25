@@ -33,20 +33,20 @@ export function AdvancedStageCard({
 
   return (
     <section
-      className="glass pop flex min-w-0 flex-col gap-3 rounded-[22px] p-4 text-left"
+      className="game-card pop flex min-w-0 flex-col gap-3 rounded-[var(--r-card)] p-5 text-left"
       aria-labelledby={heading}
       data-testid={`${id}-challenge`}
     >
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h3 id={heading} className="text-ink text-base font-extrabold">
+        <h3 id={heading} className="text-ink text-lg font-black">
           <RubyText text={t("select.challenge.heading")} />
         </h3>
-        <span className="rounded-full bg-[#f5debb] px-2.5 pt-2 pb-1 text-xs leading-snug font-extrabold text-[#603529]">
+        <span className="tag tag-amber text-xs">
           <RubyText text={t("select.challenge.optional")} />
         </span>
       </div>
       <dl className="grid gap-2 sm:grid-cols-2">
-        <div className="cream-box min-w-0 rounded-xl px-3 py-2">
+        <div className="min-w-0 rounded-[var(--r-box)] bg-[var(--paper-2)] px-4 pt-3 pb-2">
           <dt className="text-ink text-sm leading-relaxed font-extrabold">
             <RubyText text={t("select.challenge.basic")} />
           </dt>
@@ -54,7 +54,7 @@ export function AdvancedStageCard({
             <RubyText text={t(basic)} />
           </dd>
         </div>
-        <div className="min-w-0 rounded-xl border border-[#d4ad7b] bg-[#fff2db] px-3 py-2">
+        <div className="min-w-0 rounded-[var(--r-box)] bg-[#ffe9c4] px-4 pt-3 pb-2">
           <dt className="text-ink text-sm leading-relaxed font-extrabold">
             <RubyText text={t("select.challenge.advanced")} />
           </dt>

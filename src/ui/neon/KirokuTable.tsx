@@ -8,15 +8,15 @@ const K = NEON.kiroku;
 export function KirokuTable() {
   return (
     <section
-      className="overflow-hidden rounded-2xl border-2 border-[#2f4a6b] bg-white"
+      className="overflow-hidden rounded-2xl border-2 border-[var(--c-teal)] bg-[#fffdf7]"
       data-testid="kiroku"
     >
-      <h3 className="bg-[#2f4a6b] px-3 pt-1.5 pb-0.5 text-lg font-extrabold text-white">
+      <h3 className="bg-[var(--c-teal)] px-3 pt-1.5 pb-0.5 text-lg font-extrabold text-white">
         <GlossText text={K.title} />
       </h3>
       <table className="w-full text-left text-lg font-bold">
         <thead>
-          <tr className="bg-[#e8eef6]">
+          <tr className="bg-[#f6ecd9]">
             <th className="w-[38%] px-3 pt-1.5 pb-0.5">
               <RubyText text={K.jikan} />
             </th>
@@ -27,7 +27,7 @@ export function KirokuTable() {
         </thead>
         <tbody>
           {K.rows.map((r) => (
-            <tr key={r.jikan} className="border-t border-[#cdd8e6]">
+            <tr key={r.jikan} className="border-t border-[#ead9bd]">
               <td className="px-3 pt-1.5 pb-0.5">
                 <RubyText text={r.jikan} />
               </td>

@@ -829,7 +829,7 @@ function Yonda() {
               <button
                 type="button"
                 aria-expanded={on}
-                className="flex min-h-12 w-full items-center gap-2 px-3 pt-2.5 pb-1 text-left text-lg leading-tight font-extrabold"
+                className="flex min-h-12 w-full items-center gap-2 px-3 pt-2 pb-1.5 text-left text-lg leading-tight font-extrabold"
                 onClick={() => setOpen((s) => (on ? s.filter((id) => id !== x.id) : [...s, x.id]))}
                 data-testid={`sekkeisho-yonda-${x.id}`}
               >

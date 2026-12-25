@@ -90,6 +90,12 @@ const PUDDLES: [number, number, number][] = [
   [39.6, 2.6, 0.55],
   [-4, 12.4, 0.8],
   [31, 6, 1.1],
+  // 車道（空が うつる）
+  [6.2, 4.6, 0.9],
+  [10.6, 7.9, 1.3],
+  [15.4, 5.4, 1.0],
+  [1.2, 6.4, 1.2],
+  [20.4, 8.6, 1.1],
 ];
 
 /**
@@ -242,7 +248,7 @@ export function StreetScene({ rain = false }: { rain?: boolean } = {}) {
         tone="basho"
         position={[7.2, 1.0, 0.1]}
         size={[2.1, 1.8, 0.7]}
-        markerUp={0.25}
+        markerUp={0.8}
       />
       <WhySpot why="gomibako" position={[8.75, 0.45, 0.1]} size={[0.5, 0.8, 0.5]} />
       <WhySpot why="ao-shingo" position={[27.3, 2.85, 0.25]} size={[0.45, 0.7, 0.45]} />

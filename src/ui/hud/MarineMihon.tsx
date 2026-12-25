@@ -5,8 +5,9 @@ import { MARINE, MARINE_STUCK_AFTER } from "@/lib/marine";
 import { logMarine } from "@/lib/marine-log";
 import { t } from "@/lib/t";
 import { HintLadder } from "@/ui/hud/HintLadder";
-import { MarineBtn, MarineLead, MarineVerdict } from "@/ui/hud/MarineParts";
+import { MarineBtn, MarineFoot, MarineLead, MarineVerdict } from "@/ui/hud/MarineParts";
 import { GlossChips } from "@/ui/GlossChips";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -74,12 +75,12 @@ export function MarineMihon({
         ? t("marine.mihonDone")
         : m.mieru;
 
-  const cell = "border border-[#d9dde3] px-2 pt-2 text-base leading-[1.9] font-bold";
+  const cell = "border-b-2 border-[#eee4cd] px-3 pt-2.5 pb-0.5 text-lg leading-[1.8] font-bold";
   const names = has("touroku") ? m.staff : m.staff.slice(0, 2);
   const op = (id: string, label: string) => (
     <button
       type="button"
-      className="btn btn-primary mt-2 min-h-11 self-start px-5"
+      className="btn btn-primary mt-3 self-start px-6 pt-2.5 pb-1.5 text-lg leading-snug"
       onClick={() => act(id)}
       disabled={has(id)}
       data-testid={`marine-op-${id}`}
@@ -93,11 +94,11 @@ export function MarineMihon({
       <MarineLead text={lead} done={wage} />
       <div className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[1.35fr_1fr] lg:overflow-hidden">
         {/* 左: 試作の 画面 */}
-        <section className="flex min-h-0 flex-col p-3 lg:overflow-y-auto">
-          <div className="flex min-h-[21rem] flex-col rounded-2xl border-[3px] border-[#5f7387] bg-white">
-            <div className="flex flex-wrap items-center gap-2 rounded-t-xl bg-[#5f7387] px-3 pt-1 text-white">
+        <section className="pretty-scroll flex min-h-0 flex-col px-4 pt-3 pb-4 lg:overflow-y-auto">
+          <div className="flex min-h-[21rem] flex-col overflow-hidden rounded-[var(--r-box)] bg-[#fffefa] shadow-[var(--lift-s)]">
+            <div className="flex flex-wrap items-center gap-2 bg-[#3f6f7c] px-4 pt-1.5 pb-0.5 text-white">
               <span className="text-base leading-[1.9] font-extrabold">
-                🧪 <RubyText text={t("marine.mihonTitle")} />
+                <EmojiPic ch="🧪" /> <RubyText text={t("marine.mihonTitle")} />
               </span>
               <span className="ml-auto flex items-center gap-1 pb-1">
                 <span className="text-sm leading-[1.9] font-bold">
@@ -107,7 +108,7 @@ export function MarineMihon({
                   <button
                     key={x}
                     type="button"
-                    className={`rounded-lg border-2 px-2 pt-1.5 text-sm leading-[1.8] font-extrabold ${viewer === x ? "border-white bg-white text-[#24426e]" : "border-white/60 bg-transparent text-white"} ${compared && !wage && viewer === "kanri" && x === "staff" ? "animate-pulse" : ""}`}
+                    className={`rounded-full border-2 px-3.5 pt-1.5 text-sm leading-[1.8] font-extrabold ${viewer === x ? "border-[#ffcf4a] bg-[#fff3c4] text-[#47352b]" : "border-white/50 bg-transparent text-white"} ${compared && !wage && viewer === "kanri" && x === "staff" ? "animate-pulse" : ""}`}
                     onClick={() => setViewer(x)}
                     data-testid={`marine-viewer-${x}`}
                   >
@@ -118,24 +119,27 @@ export function MarineMihon({
                 ))}
               </span>
             </div>
-            <div className="flex gap-1 border-b-2 border-[#d9dde3] bg-[#eef2f7] px-2 pt-1.5">
+            <div className="flex gap-1.5 bg-[#d6eef0] px-3 pt-2">
               {m.tabs.map((x, i) => (
                 <button
                   key={x.id}
                   type="button"
-                  className={`rounded-t-lg border-2 border-b-0 px-3 pt-2 text-base leading-[1.9] font-extrabold ${tab === i ? "border-[#5f7387] bg-white" : "border-transparent bg-[#dde5ee]"}`}
+                  className={`rounded-t-[1rem] px-4 pt-2 text-base leading-[1.9] font-extrabold ${tab === i ? "bg-[#fffefa]" : "bg-[#b9dde1] text-[#33565e]"}`}
                   onClick={() => {
                     setTab(i);
                     setV(null);
                   }}
                   data-testid={`marine-tab-${x.id}`}
                 >
-                  {has(x.id) ? "✅ " : ""}
+                  <EmojiText text={has(x.id) ? "✅ " : ""} />
                   <RubyText text={x.label} />
                 </button>
               ))}
             </div>
-            <div className="flex flex-1 flex-col p-3" data-testid={`marine-screen-${cur.id}`}>
+            <div
+              className="flex flex-1 flex-col px-4 pt-2 pb-4"
+              data-testid={`marine-screen-${cur.id}`}
+            >
               {cur.id === "touroku" && (
                 <>
                   <table className="w-full">
@@ -143,14 +147,14 @@ export function MarineMihon({
                       {names.map((n) => (
                         <tr key={n}>
                           <td className={cell}>
-                            👤 <RubyText text={n} />
+                            <EmojiPic ch="👤" className="text-2xl" /> <RubyText text={n} />
                           </td>
                         </tr>
                       ))}
                       {m.shisetsu.map((n) => (
                         <tr key={n}>
                           <td className={cell}>
-                            🏢 <RubyText text={n} />
+                            <EmojiPic ch="🏢" className="text-2xl" /> <RubyText text={n} />
                           </td>
                         </tr>
                       ))}
@@ -162,7 +166,7 @@ export function MarineMihon({
               {cur.id === "shift" && (
                 <table className="w-full text-center">
                   <tbody>
-                    <tr className="bg-[#eef2f7]">
+                    <tr className="bg-[#f7f1e2]">
                       <td className={cell} />
                       {DAYS.map((d) => (
                         <td key={d} className={cell}>
@@ -182,7 +186,7 @@ export function MarineMihon({
                               {empty ? (
                                 <button
                                   type="button"
-                                  className="w-full rounded-lg border-2 border-dashed border-[#e08a1e] bg-[#fff3dc] py-1 font-black"
+                                  className="w-full rounded-[0.9rem] border-[3px] border-dashed border-[#f0ae22] bg-[#fff3c4] py-1 font-black"
                                   onClick={() => act("shift")}
                                   aria-label={cur.todo}
                                   data-testid="marine-op-shift"
@@ -190,7 +194,7 @@ export function MarineMihon({
                                   ＋
                                 </button>
                               ) : (
-                                <span className="rounded-md bg-[#dbe6f4] px-2">
+                                <span className="inline-block rounded-full bg-[#cfe9ec] px-3 pt-1">
                                   <RubyText
                                     text={t((r + c) % 2 ? "marine.shiftNight" : "marine.shiftDay")}
                                   />
@@ -231,7 +235,7 @@ export function MarineMihon({
                 <>
                   <table className="w-full">
                     <tbody>
-                      <tr className="bg-[#eef2f7]">
+                      <tr className="bg-[#f7f1e2]">
                         <td className={cell} />
                         <td className={cell}>
                           <RubyText text={t("marine.mihonWage")} />
@@ -251,7 +255,7 @@ export function MarineMihon({
                           <td className={cell}>
                             <button
                               type="button"
-                              className={`rounded-md px-2 font-extrabold ${wage ? "bg-[#fde8e6] text-[#a3352c]" : ""}`}
+                              className={`rounded-md px-2 font-extrabold ${wage ? "bg-[#ffe0da] text-[#9a2f22]" : ""}`}
                               onClick={seeWage}
                               data-testid={`marine-wage-${i}`}
                             >
@@ -275,32 +279,35 @@ export function MarineMihon({
           </div>
         </section>
         {/* 右: 要件定義書の 行 */}
-        <section className="flex min-h-0 flex-col gap-2 bg-[#fffaf0] p-3 lg:overflow-y-auto">
-          <p className="text-lg leading-[2] font-black">
-            📋 <RubyText text={t("marine.mihonRows")} />
+        <section className="pretty-scroll flex min-h-0 flex-col gap-2.5 px-4 pt-3 pb-4 lg:overflow-y-auto">
+          <p className="text-xl leading-[1.8] font-black">
+            <EmojiPic ch="📋" className="text-2xl" /> <RubyText text={t("marine.mihonRows")} />
           </p>
-          <div className="flex flex-col gap-1.5" data-hint-target="marine-view">
+          <div className="flex flex-col gap-2" data-hint-target="marine-view">
             {m.rows.map((r) => {
               const hit = found.includes(r.id);
               return (
                 <button
                   key={r.id}
                   type="button"
-                  className={`rounded-xl border-2 px-3 pt-2 text-left text-base leading-[2] font-extrabold ${hit ? "border-[#e08a1e] bg-[#fff3c4]" : touched && !compared ? "border-[#1d3a5f] bg-white" : "border-[#d9dde3] bg-white"}`}
+                  data-on={String(hit)}
+                  className="pick-card min-h-0 px-4 pt-2 pb-0.5 text-left text-lg leading-[1.9]"
                   disabled={!touched || compared}
                   onClick={() => row(r)}
                   data-testid={`marine-row-${r.id}`}
                   data-found={String(hit)}
                 >
-                  {hit ? "❓ " : t("marine.dot")}
-                  <RubyText text={r.text} />
+                  <span>
+                    <EmojiText text={hit ? "❓ " : t("marine.dot")} />
+                    <RubyText text={r.text} />
+                  </span>
                 </button>
               );
             })}
           </div>
           <GlossChips texts={m.rows.map((r) => r.text)} />
           {v && <MarineVerdict {...v} />}
-          <div className="mt-auto flex flex-row-reverse flex-wrap items-start justify-end gap-2">
+          <MarineFoot>
             {step.ladder && touched && !compared && <HintLadder ladder={step.ladder} />}
             {touched && !compared && fails >= MARINE_STUCK_AFTER && (
               <MarineBtn
@@ -311,7 +318,7 @@ export function MarineMihon({
               />
             )}
             {wage && <MarineBtn onClick={onNext} testId="marine-next" label="hud.next" />}
-          </div>
+          </MarineFoot>
         </section>
       </div>
     </>

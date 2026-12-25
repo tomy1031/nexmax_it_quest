@@ -54,6 +54,11 @@ import { TAKI_STYLES } from "@/ui/taki/taki-styles";
  * - 番号: 終わると 今日の 番号が 出る。ほかの 人は 自分の 端末で 番号を 入れて 先へ 進む（src/lib/test-code.ts）。
  */
 const DIR = `${BASE_URL}library/quest`;
+/** 滝の 広い 絵（パソコンの 題の 画面と、遊ぶ 画面の うしろの 夜の 景色）。 */
+const WIDE = `${BASE_URL}img/ui/taki-wide.webp`;
+const NIGHT = `linear-gradient(rgba(5, 9, 30, 0.72), rgba(4, 5, 16, 0.9)), url(${WIDE})`;
+/** 終わりの 画面だけは、昼の 明るい 滝。 */
+const DAY = `linear-gradient(rgba(5, 9, 30, 0.12), rgba(4, 5, 16, 0.5) 70%), url(${WIDE})`;
 /** 遊ぶ 人の 絵（案内役の 水色の ネクマックスと まちがえない ように、色の ちがう 4人）。 */
 const TROOP = (["ENFP", "ISTP", "INTP", "ESTJ"] as const).map((type) =>
   playerSprite({ type, gender: "male" }),
@@ -107,7 +112,11 @@ export default function TakiQuest({
     );
   return (
     <InLibrary.Provider value={library}>
-      <div className="quest-shell quest-dot-font" data-testid="taki">
+      <div
+        className="quest-shell quest-dot-font tk-shell"
+        style={{ backgroundImage: game && isEnd(game) ? DAY : NIGHT }}
+        data-testid="taki"
+      >
         {/* ドットの 字（DotGothic16）は この ゲームの 画面だけが 読みこむ */}
         <link rel="stylesheet" href={`${DIR}/fonts/dot.css`} precedence="default" />
         <style>{QUEST_STYLES + TAKI_STYLES}</style>
@@ -140,7 +149,10 @@ function Title({ onDone, onTeam }: { onDone: () => void; onTeam: () => void }) {
   return (
     <div className="px-2 py-3">
       <section className="qx-title tk-title">
-        <img className="qx-px" src={WATERFALL_MAP} alt="" />
+        <picture>
+          <source media="(min-width: 900px)" srcSet={WIDE} />
+          <img className="qx-px" src={WATERFALL_MAP} alt="" />
+        </picture>
         <div className="qx-over">
           <div>
             <h1 className="qx-logo">
@@ -628,8 +640,13 @@ function Ending({ game, onDone }: { game: TakiGame; onDone: () => void }) {
   const solo = game.names.length === 1;
   return (
     <div className="qx-end" data-testid="taki-end">
+      <div className="tk-cheer" aria-hidden>
+        {game.names.map((name, i) => (
+          <img key={`${name}-${i}`} className="qx-px" src={TROOP[i]!} alt="" />
+        ))}
+      </div>
       <h1 className="qx-end-title text-[#ffd84a]">{ruby(t("taki.endTitle"))}</h1>
-      <p className="qx-t text-center">
+      <p className="qx-t tk-band">
         {ruby(plan.late > 0 ? t("taki.endLate", { n: plan.late }) : t("taki.endOnTime"))}
       </p>
       {!solo && (

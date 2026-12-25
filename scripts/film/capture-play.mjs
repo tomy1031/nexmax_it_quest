@@ -119,7 +119,7 @@ async function capture(name) {
     await page.waitForTimeout(350);
   }
   if (clip.bare) await page.evaluate(() => document.body.classList.add("film-bare"));
-  await page.waitForTimeout(probe ? 2500 : 3500);
+  await page.waitForTimeout((probe ? 2500 : 3500) + (clip.settle ?? 0));
   if (clip.mask)
     await page.evaluate(() => {
       const el = document.querySelector("[data-testid=dialogue] .text-2xl");
@@ -130,7 +130,7 @@ async function capture(name) {
   const cdp = await context.newCDPSession(page);
   const frames = Math.round(clip.secs * FPS);
   // ここから 時計を 止めて 1コマずつ
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 2500);
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 6000);
   for (let i = 0; i < 3; i += 1) await page.clock.fastForward(1000 / FPS);
   const emoteAt = clip.emote ? 10 : -1;
   for (let i = 0; i < frames; i += 1) {

@@ -18,12 +18,13 @@ import { hintTargetOf, playActions, usePlay } from "@/stages/play-store";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { IconBulb } from "@/ui/icons";
 
 /** ヒントの 色（こはく色。docs/design/12_1日目の流れ.md §7-1）。 */
-const AMBER = "#c47a14";
+const AMBER = "#b0670d";
 /** 言葉の 色（オレンジ。文の 中の 点線と 同じ）。 */
-const ORANGE = "#e07b00";
+const ORANGE = "#b55c00";
 
 const STEP_LABEL: Record<number, UiKey> = { 1: "hint.step1", 2: "hint.step2", 3: "hint.step3" };
 const STEP_ICON: Record<number, string> = { 1: "📖", 2: "👀", 3: "💡" };
@@ -102,8 +103,8 @@ export function HintLadder({ ladder, className = "" }: { ladder: Ladder; classNa
       <div className="flex items-center gap-2">
         <button
           type="button"
-          className={`relative inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full py-1 pr-3 pl-1.5 text-base font-extrabold whitespace-nowrap text-white shadow-[0_3px_0_#8a520a] transition active:translate-y-[2px] active:shadow-none disabled:cursor-default disabled:shadow-none ${nudge ? "hint-wiggle" : ""}`}
-          style={{ background: AMBER, opacity: done ? 0.55 : ready ? 1 : 0.8 }}
+          className={`relative inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full py-1 pr-3 pl-1.5 text-base font-extrabold whitespace-nowrap text-white shadow-[0_3px_0_#7d4a08] transition active:translate-y-[3px] active:shadow-none disabled:cursor-default disabled:shadow-none ${nudge ? "hint-wiggle" : ""}`}
+          style={{ background: done ? "#8f7a58" : ready ? AMBER : "#a5742f" }}
           disabled={!ready}
           onClick={press}
           aria-label={t(state.level === 0 ? "hud.hint" : "hint.next")}
@@ -135,7 +136,7 @@ export function HintLadder({ ladder, className = "" }: { ladder: Ladder; classNa
         </button>
         {nudge && (
           <span
-            className="hint-step-in relative rounded-2xl border-2 bg-[#fffaf0] px-3 py-1 text-sm font-extrabold"
+            className="hint-step-in relative rounded-full border-3 bg-[#fffaf0] px-3 pt-1.5 pb-0.5 text-sm font-extrabold"
             style={{ borderColor: AMBER, color: "#8a520a" }}
             data-testid="hint-ladder-nudge"
           >
@@ -157,15 +158,13 @@ export function LadderSteps({ ladder, level }: { ladder: Ladder; level: number }
       {steps.map((n) => (
         <li
           key={n}
-          className="hint-step-in flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border-2 bg-white px-3 py-2"
-          style={{ borderColor: n === 1 ? "#ffcf87" : "#f0c77a" }}
+          className="hint-step-in flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[1.1rem] bg-[#fff1cc] px-3 py-2"
           data-testid={`hint-step-${n}`}
         >
-          <span
-            className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 pt-1 pb-0.5 text-xs font-extrabold text-white"
-            style={{ background: n === 1 ? ORANGE : AMBER }}
-          >
-            <span aria-hidden>{STEP_ICON[n]}</span>
+          <span className="tag" style={{ background: n === 1 ? ORANGE : AMBER }}>
+            <span aria-hidden className="text-base leading-none">
+              <EmojiPic ch={STEP_ICON[n]!} />
+            </span>
             <RubyText text={t(STEP_LABEL[n]!)} />
           </span>
           {n === 1 ? (
@@ -212,7 +211,9 @@ function WordChip({ id }: { id: string }) {
       }}
       data-testid={`hint-word-${id}`}
     >
-      <span aria-hidden>{word.icon}</span>
+      <span aria-hidden>
+        <EmojiText text={word.icon} />
+      </span>
       <RubyText text={word.word} />
     </button>
   );

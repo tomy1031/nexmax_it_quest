@@ -5,6 +5,7 @@ import { t, type UiKey } from "@/lib/t";
 import { hasSpeechTranscript } from "@/lib/talk-feedback";
 import type { Voice } from "@/ui/miseru/use-voice";
 import { RubyText } from "@/ui/RubyText";
+import { EmojiPic } from "@/ui/EmojiPic";
 
 const UI = MISERU.ui;
 /** 型の 空いて いる 所（〜）。 */
@@ -42,7 +43,7 @@ export function TalkInput({
   /** 何も 書かないで 送れる（相手が「ゆっくりで、いいですよ。」と 言う 所）。 */
   allowEmpty?: boolean;
 }) {
-  const input = useRef<HTMLInputElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState("");
   const [lastHeard, setLastHeard] = useState(heard);
   if (heard !== lastHeard) {
@@ -86,7 +87,7 @@ export function TalkInput({
       {kata && kata.length > 0 && (
         <div
           // せまい 画面では 横に 1段（入力の 欄が 下へ 行かない ように）
-          className="flex gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible"
+          className="flex gap-2 overflow-x-auto px-0.5 pt-0.5 pb-2 sm:flex-wrap sm:overflow-visible"
           data-testid={`${testid}-kata`}
         >
           {kata.map((k) => (
@@ -94,7 +95,7 @@ export function TalkInput({
               key={k}
               type="button"
               onClick={() => putKata(k)}
-              className="min-h-11 shrink-0 rounded-xl border-2 border-[#c9b896] bg-white px-2 pt-2.5 pb-1 text-base leading-tight font-bold hover:bg-[#fff6df]"
+              className="pick-card min-h-11 shrink-0 items-center px-3 pt-2.5 pb-1 text-base leading-tight"
             >
               <RubyText text={k} />
             </button>
@@ -102,15 +103,15 @@ export function TalkInput({
         </div>
       )}
       <form
-        className="flex items-stretch gap-2"
+        className="flex items-center gap-2"
         onSubmit={(e) => {
           e.preventDefault();
           send();
         }}
       >
-        <input
+        <textarea
           ref={input}
-          type="text"
+          rows={1}
           lang="ja"
           value={text}
           maxLength={SAY_MAX_CHARS}
@@ -120,12 +121,18 @@ export function TalkInput({
             setText(e.target.value);
             onType?.(e.target.value);
           }}
-          className="text-ink min-h-12 min-w-0 flex-1 rounded-2xl border-2 border-[#8a7357] bg-white px-3 text-lg font-bold outline-none placeholder:text-base placeholder:text-[#7a6a58] focus:border-[#2f7d5b]"
+          // Enter で 送る（日本語を 変換して いる 間は 送らない）
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+            e.preventDefault();
+            send();
+          }}
+          className="input [field-sizing:content] max-h-32 min-h-14 min-w-0 flex-1 resize-none pt-3 text-lg leading-relaxed font-bold placeholder:text-base placeholder:text-[#7a6a58]"
           data-testid={`${testid}-input`}
         />
         <button
           type="submit"
-          className="btn btn-primary shrink-0"
+          className="btn btn-primary min-h-14 shrink-0 px-6 text-xl"
           disabled={busy || (!allowEmpty && !hasSpeechTranscript(text))}
           data-testid={`${testid}-send`}
         >
@@ -141,7 +148,7 @@ export function TalkInput({
               onClick={() => void voice.connect()}
               data-testid={`${testid}-voice`}
             >
-              🎤 <RubyText text={UI.mic} />
+              <EmojiPic ch="🎤" /> <RubyText text={UI.mic} />
             </button>
           )}
           {voice.status === "connecting" && (
@@ -152,13 +159,13 @@ export function TalkInput({
           {voice.status === "live" && (
             <button
               type="button"
-              className={`flex min-h-12 items-center gap-2 rounded-full border-2 px-5 text-lg font-extrabold text-white ${mic === "talking" ? "animate-pulse border-[#8f2838] bg-[#c23a4e]" : mic === "judging" ? "border-[#48362c] bg-[#6e5648]" : "border-[#136848] bg-[#177a53]"}`}
+              className={`flex min-h-14 items-center gap-2 rounded-full px-6 text-lg font-extrabold text-white ${mic === "talking" ? "animate-pulse bg-[#c9405a] shadow-[0_4px_0_#8f2838]" : mic === "judging" ? "bg-[#6e5648]" : "bg-[#1f7a55] shadow-[0_4px_0_#13523a]"}`}
               disabled={mic === "judging" || busy}
               onClick={voice.toggle}
               data-testid={`${testid}-mic`}
               data-mic={mic}
             >
-              🎤
+              <EmojiPic ch="🎤" />
               <RubyText
                 text={t(
                   mic === "talking"

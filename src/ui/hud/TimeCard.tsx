@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { t } from "@/lib/t";
 import { dateLabel, fromMinutes, isNight, timeLabel, toMinutes } from "@/lib/time-card";
 import { playActions, usePlay } from "@/stages/play-store";
+import { EmojiPic } from "@/ui/EmojiPic";
+import { IconPlay } from "@/ui/icons";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -121,8 +123,8 @@ function TimeCardView() {
       {/* 下に 日本の 町の 影絵（字の うしろに 来ない ひくい 所だけ） */}
       <div className="time-sky-town" aria-hidden />
       <div className="relative flex flex-col items-center gap-4 text-center text-white">
-        <span className="text-5xl" aria-hidden>
-          {night ? "🌙" : "☀️"}
+        <span className="text-6xl" aria-hidden>
+          <EmojiPic ch={night ? "🌙" : "☀️"} />
         </span>
         <AnalogClock minutes={toMinutes(card.time)} night={night} />
         {card.lead && (
@@ -138,7 +140,7 @@ function TimeCardView() {
         </p>
         {card.note && (
           <p
-            className="rounded-full border-2 border-white/70 px-6 pt-2 pb-1 text-2xl font-extrabold"
+            className="rounded-full bg-white/18 px-7 pt-3.5 pb-1.5 text-2xl font-extrabold"
             data-testid="time-card-note"
           >
             <RubyText text={card.note} />
@@ -146,12 +148,13 @@ function TimeCardView() {
         )}
         <button
           type="button"
-          className={`btn btn-sky mt-2 min-h-12 px-8 text-lg ${ready ? "" : "opacity-0"}`}
+          className={`btn btn-sky mt-2 min-h-12 px-8 text-lg transition-opacity ${ready ? "" : "opacity-0"}`}
           disabled={!ready}
           onClick={() => playActions.advance()}
           data-testid="time-card-next"
         >
-          <RubyText text={t("hud.next")} /> ▶
+          <RubyText text={t("hud.next")} />
+          <IconPlay className="h-4 w-4" />
         </button>
       </div>
     </div>

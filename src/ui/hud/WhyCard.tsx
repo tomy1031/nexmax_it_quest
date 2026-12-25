@@ -23,7 +23,7 @@ export function WhyCard() {
   if (!why) return null;
   return (
     <div
-      className="pointer-events-auto absolute inset-0 z-[60] grid place-items-center bg-[#3b2c23]/45 p-4"
+      className="veil pointer-events-auto absolute inset-0 z-[60] grid place-items-center p-4"
       onClick={(e) => e.stopPropagation()}
     >
       <TipView

@@ -63,7 +63,6 @@ export function MangaKoma({
         className="absolute max-w-none"
         style={{ width: pct(1 / w), height: pct(1 / h), left: pct(-x / w), top: pct(-y / h) }}
       />
-      {koma?.tail && <Tail tip={koma.tail} box={koma.paper[0]!.rect} />}
       {koma?.paper.map((p) => (
         <span
           key={p.rect.join()}
@@ -72,6 +71,7 @@ export function MangaKoma({
           aria-hidden
         />
       ))}
+      {koma?.tail && <Tail tip={koma.tail} box={koma.paper[0]!.rect} aspect={aspect} />}
       {koma && (
         <div
           className="absolute grid place-items-center overflow-hidden text-center"
@@ -96,9 +96,18 @@ export function MangaKoma({
   );
 }
 
-/** 新しい 吹き出しの しっぽ（話す 人の 口へ 向ける）。 */
-function Tail({ tip, box }: { tip: readonly [number, number]; box: readonly number[] }) {
-  const base = box[1]! + 0.02;
+/** 新しい 吹き出しの しっぽ（話す 人の 口へ 向ける）。箱の 線を 消して、箱と 1つの 形に 見せる。 */
+function Tail({
+  tip,
+  box,
+  aspect,
+}: {
+  tip: readonly [number, number];
+  box: readonly number[];
+  aspect: number;
+}) {
+  // 箱の 線（0.5cqw）の すぐ 内がわ から 出す
+  const base = box[1]! + 0.006 * aspect;
   const cx = Math.min(box[0]! + box[2]! - 0.1, Math.max(box[0]! + 0.1, tip[0]));
   const points = [
     [cx - 0.045, base],
@@ -114,11 +123,12 @@ function Tail({ tip, box }: { tip: readonly [number, number]; box: readonly numb
       preserveAspectRatio="none"
       aria-hidden
     >
-      <polygon
+      <polyline
         points={points}
         fill="#ffffff"
         stroke="#1d1a18"
         strokeWidth={3}
+        strokeLinejoin="round"
         vectorEffect="non-scaling-stroke"
       />
     </svg>

@@ -58,22 +58,22 @@ export function Escalator({
     const flat = 0.9;
     const p: THREE.BufferGeometry[] = [];
     // 下と 上の 平らな 所（くし板）
-    p.push(box(width, 0.04, flat, "#b9bec6", { pos: [0, 0.02, flat / 2] }));
-    p.push(box(width, 0.04, flat, "#b9bec6", { pos: [0, rise + 0.02, -run - flat / 2] }));
+    p.push(box(width, 0.04, flat, "#d9d2c5", { pos: [0, 0.02, flat / 2], surf: "metal" }));
+    p.push(box(width, 0.04, flat, "#d9d2c5", { pos: [0, rise + 0.02, -run - flat / 2] }));
     // 段（はしに 黄色い 線）
     const steps = Math.floor(len / 0.4);
     for (let i = 0; i < steps; i += 1) {
       const k = (i + 0.5) / steps;
       const y = k * rise;
       const z = -k * run;
-      p.push(box(width - 0.12, 0.05, 0.36, "#8c929b", { pos: [0, y + 0.03, z] }));
+      p.push(box(width - 0.12, 0.05, 0.36, "#a9a49c", { pos: [0, y + 0.03, z] }));
       p.push(box(width - 0.12, 0.052, 0.04, "#f2c230", { pos: [0, y + 0.035, z + 0.16] }));
       p.push(box(0.04, 0.052, 0.36, "#f2c230", { pos: [-(width - 0.12) / 2, y + 0.035, z] }));
       p.push(box(0.04, 0.052, 0.36, "#f2c230", { pos: [(width - 0.12) / 2, y + 0.035, z] }));
     }
     // 下の 骨組み（段の 下）
     p.push(
-      box(width + 0.16, 0.5, len, "#9aa0a8", {
+      box(width + 0.16, 0.5, len, "#cfc2ae", {
         pos: [0, rise / 2 - 0.3, -run / 2],
         rot: [a, 0, 0],
       }),
@@ -82,19 +82,23 @@ export function Escalator({
       const x = (sx * width) / 2;
       // 横の 板（斜めの 所と、上と 下の 平らな 所）
       p.push(
-        box(0.06, 0.85, len, "#dfe3e8", { pos: [x, rise / 2 + 0.45, -run / 2], rot: [a, 0, 0] }),
+        box(0.06, 0.85, len, "#fbf6ec", {
+          pos: [x, rise / 2 + 0.45, -run / 2],
+          rot: [a, 0, 0],
+          surf: "metal",
+        }),
       );
-      p.push(box(0.06, 0.85, flat, "#dfe3e8", { pos: [x, 0.45, flat / 2] }));
-      p.push(box(0.06, 0.85, flat, "#dfe3e8", { pos: [x, rise + 0.45, -run - flat / 2] }));
+      p.push(box(0.06, 0.85, flat, "#fbf6ec", { pos: [x, 0.45, flat / 2] }));
+      p.push(box(0.06, 0.85, flat, "#fbf6ec", { pos: [x, rise + 0.45, -run - flat / 2] }));
       // 黒い 手すり
       p.push(
-        box(0.1, 0.06, len, "#25272c", { pos: [x, rise / 2 + 0.9, -run / 2], rot: [a, 0, 0] }),
+        box(0.1, 0.06, len, "#4a4550", { pos: [x, rise / 2 + 0.9, -run / 2], rot: [a, 0, 0] }),
       );
-      p.push(box(0.1, 0.06, flat, "#25272c", { pos: [x, 0.9, flat / 2] }));
-      p.push(box(0.1, 0.06, flat, "#25272c", { pos: [x, rise + 0.9, -run - flat / 2] }));
+      p.push(box(0.1, 0.06, flat, "#4a4550", { pos: [x, 0.9, flat / 2] }));
+      p.push(box(0.1, 0.06, flat, "#4a4550", { pos: [x, rise + 0.9, -run - flat / 2] }));
       // 下の はしの 手すりの まるい 所
       p.push(
-        cyl(0.06, 0.1, "#25272c", { pos: [x, 0.75, flat + 0.02], rot: [0, 0, Math.PI / 2] }, 10),
+        cyl(0.06, 0.1, "#4a4550", { pos: [x, 0.75, flat + 0.02], rot: [0, 0, Math.PI / 2] }, 10),
       );
     }
     return merge(p);

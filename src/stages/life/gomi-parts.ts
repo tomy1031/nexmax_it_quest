@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { block, box, cyl, merge, paint, shade } from "@/factory/kit";
 import type { Rect, V3 } from "@/three/layout";
 import type { ItemId } from "@/stages/life/gomi-state";
+import { pool, random, type PaintFloor } from "@/stages/travel-art/drawing";
 
 /**
  * マンション「コーポさくら」の 1階の 前と ごみ置き場の 形（ごみの ステージ。docs/design/08_ランチと飲み会.md §5-4）。
@@ -86,29 +87,79 @@ export const GOMI_BLOCKS: Rect[] = [
   { minX: -7.4, maxX: -6.4, minZ: 5.1, maxZ: 6.3 },
 ];
 
-/** 広場の 地面・道・向かいの 歩道（1回の 描画）。 */
+/** 広場の 地面・道・向かいの 歩道（1回の 描画）。広場の れんがは plazaPaint を 上に 重ねる。 */
 export function groundGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [];
-  // 建物の 前の タイル（明るい ベージュ。少し ちがう 色を 市松に）
-  for (let x = -8; x < 8; x += 1)
-    for (let z = Math.ceil(FRONT_Z); z < ROAD_Z; z += 1) {
-      const c = (x + z) % 2 === 0 ? "#efe6d6" : "#e8dccb";
-      parts.push(block(1, 0.02, 1, c, { pos: [x + 0.5, -0.02, z + 0.5] }));
-    }
+  const d = ROAD_Z - FRONT_Z;
+  parts.push(
+    block(16, 0.02, d, "#eddfc8", { pos: [0, -0.02, FRONT_Z + d / 2], surf: "tile", round: 0 }),
+  );
   // 歩道の ふち（ブロック）と 道路（パステルの 灰色）・白い 線
-  parts.push(block(18, 0.08, 0.25, "#d7d2c8", { pos: [0, -0.02, ROAD_Z + 0.12] }));
-  parts.push(block(40, 0.01, 5, "#b9bcc6", { pos: [0, -0.03, ROAD_Z + 2.75] }));
+  for (let x = -20; x < 20; x += 1)
+    parts.push(
+      block(0.985, 0.08, 0.25, "#d9d2c4", {
+        pos: [x + 0.5, -0.02, ROAD_Z + 0.12],
+        surf: "concrete",
+      }),
+    );
+  parts.push(
+    block(40, 0.01, 5, "#b3b6c0", { pos: [0, -0.03, ROAD_Z + 2.75], surf: "asphalt", round: 0 }),
+  );
   for (let x = -18; x < 18; x += 3)
-    parts.push(block(1.6, 0.012, 0.14, "#ffffff", { pos: [x, -0.03, ROAD_Z + 2.75] }));
-  parts.push(block(40, 0.06, 3, "#ece4d4", { pos: [0, -0.02, ROAD_Z + 6.7] }));
+    parts.push(
+      block(1.6, 0.012, 0.14, "#ffffff", { pos: [x, -0.03, ROAD_Z + 2.75], surf: null, round: 0 }),
+    );
+  parts.push(block(40, 0.06, 3, "#ece0ca", { pos: [0, -0.02, ROAD_Z + 6.7], surf: "tile" }));
   // ごみ置き場の 床（コンクリート）
   parts.push(
-    block(OKIBA.x1 - OKIBA.x0, 0.03, OKIBA.z1 - OKIBA.z0, "#dcdcd6", {
+    block(OKIBA.x1 - OKIBA.x0, 0.03, OKIBA.z1 - OKIBA.z0, "#d6d2c6", {
       pos: [(OKIBA.x0 + OKIBA.x1) / 2, 0, (OKIBA.z0 + OKIBA.z1) / 2],
+      surf: "concrete",
     }),
   );
   return merge(parts);
 }
+
+/** 広場の 小さい 舗装れんが（24cm × 12cm。段ごとに ずらす）・入口へ つづく 色ちがいの 帯・まわりの ふち。 */
+export const PLAZA_EXTENT: [number, number, number, number] = [-8, FRONT_Z, 8, ROAD_Z];
+export const plazaPaint: PaintFloor = (ctx) => {
+  const [x0, z0, x1, z1] = PLAZA_EXTENT;
+  const rnd = random(303);
+  const base = ["#efe0c6", "#eadabd", "#f3e6cf", "#e6d5b8", "#eedcc0"];
+  const warm = ["#dca57f", "#d69c74", "#e2b08b", "#d9a47c"];
+  ctx.fillStyle = "#cdb996";
+  ctx.fillRect(x0, z0, x1 - x0, z1 - z0);
+  for (let r = 0; z0 + r * 0.12 < z1; r += 1)
+    for (let k = -1; x0 + k * 0.24 < x1; k += 1) {
+      const [x, z] = [x0 + k * 0.24 + (r % 2) * 0.12, z0 + r * 0.12];
+      const [cx, cz] = [x + 0.12, z + 0.06];
+      const path = Math.abs(cx - ENTRANCE_X) < 1.16 && cz < 4.9;
+      ctx.fillStyle = shade(base[Math.floor(rnd() * 5)]!, path ? 1.045 : 1);
+      ctx.beginPath();
+      ctx.roundRect(x + 0.006, z + 0.006, 0.228, 0.108, 0.016);
+      ctx.fill();
+    }
+  // 入口から 門の ほうへ のびる 道の ふちと、広場の ふちの 帯（色ちがいの れんがを まっすぐ ならべる）
+  const band = (x: number, z: number, w: number, d: number) => {
+    ctx.fillStyle = "#b98f6c";
+    ctx.fillRect(x, z, w, d);
+    const [bw, bd] = w > d ? [0.12, d] : [w, 0.12];
+    for (let u = x; u < x + w - 0.01; u += bw)
+      for (let v = z; v < z + d - 0.01; v += bd) {
+        ctx.fillStyle = warm[Math.floor(rnd() * 4)]!;
+        ctx.beginPath();
+        ctx.roundRect(u + 0.006, v + 0.006, bw - 0.012, bd - 0.012, 0.016);
+        ctx.fill();
+      }
+  };
+  for (const s of [-1, 1]) band(ENTRANCE_X + s * 1.16 - 0.12, z0, 0.24, 5.04 - z0);
+  band(x0, 5.04, x1 - x0, 0.24);
+  // 建物の きわ・へいの きわの うすい かげと、雨の あと
+  pool(ctx, 0, FRONT_Z, 9, 0.8, "#9a7a5a4a");
+  for (const x of [x0, x1]) pool(ctx, x, 2.2, 0.9, 5, "#8f78603c");
+  for (let i = 0; i < 9; i += 1)
+    pool(ctx, x0 + rnd() * 16, z0 + rnd() * 8.6, 0.5 + rnd(), 0.3 + rnd() * 0.5, "#b89f7a22");
+};
 
 /** ごみ置き場の 屋根・柱・横の ブロック塀・かべの 板（1回の 描画）。 */
 export function okibaGeometry(): THREE.BufferGeometry {
@@ -118,23 +169,66 @@ export function okibaGeometry(): THREE.BufferGeometry {
   const d = OKIBA.z1 - OKIBA.z0 + 0.35;
   // 屋根（うすい 緑の トタン。前に 少し 下がる）
   parts.push(
-    box(w, 0.06, d, "#8fc9a0", {
+    box(w, 0.06, d, "#7fc3a0", {
+      surf: "metal",
       pos: [cx, ROOF_Y, (OKIBA.z0 + OKIBA.z1) / 2 + 0.1],
       rot: [0.06, 0, 0],
     }),
   );
   // 屋根の 前の ふち（札を はる 所）
-  parts.push(box(w, 0.26, 0.05, "#6fae83", { pos: [cx, ROOF_Y - 0.14, OKIBA.z1 + 0.27] }));
+  parts.push(box(w, 0.26, 0.05, "#4f9a78", { pos: [cx, ROOF_Y - 0.14, OKIBA.z1 + 0.27] }));
+  // 屋根の たての すじ
+  for (let x = OKIBA.x0; x <= OKIBA.x1; x += 0.3)
+    parts.push(
+      box(0.05, 0.03, d, "#93d3b2", {
+        pos: [x, ROOF_Y + 0.04, (OKIBA.z0 + OKIBA.z1) / 2 + 0.1],
+        rot: [0.06, 0, 0],
+        round: 0,
+      }),
+    );
   // 柱（前の 2本）
   for (const x of [OKIBA.x0 + 0.05, OKIBA.x1 - 0.05])
     parts.push(cyl(0.05, ROOF_Y, "#9aa3a0", { pos: [x, ROOF_Y / 2, OKIBA.z1 + 0.2] }));
-  // 横の ブロック塀（半分の 高さ）
-  for (const x of [OKIBA.x0, OKIBA.x1])
+  // 横の ブロック塀（半分の 高さ。40cm × 19cm の ブロックを 5段、目地が 見える）
+  const len = OKIBA.z1 - OKIBA.z0;
+  for (const x of [OKIBA.x0, OKIBA.x1]) {
     parts.push(
-      block(0.14, 1.05, OKIBA.z1 - OKIBA.z0, "#d5d3cb", { pos: [x, 0, (OKIBA.z0 + OKIBA.z1) / 2] }),
+      block(0.12, 1.0, len, "#a9a496", {
+        pos: [x, 0, (OKIBA.z0 + OKIBA.z1) / 2],
+        surf: null,
+        round: 0,
+      }),
     );
-  // 奥の かべの 板（札を はる。建物の かべの 前）
-  parts.push(block(w - 0.3, 2.0, 0.04, "#f4efe4", { pos: [cx, 0.02, FRONT_Z + 0.04] }));
+    for (let r = 0; r < 5; r += 1) {
+      const n = Math.round(len / 0.4);
+      const step = len / n;
+      for (let k = 0; k <= n; k += 1) {
+        const a = Math.max(0, (k - (r % 2) * 0.5) * step);
+        const b = Math.min(len, (k + 1 - (r % 2) * 0.5) * step);
+        if (b - a < 0.05) continue;
+        parts.push(
+          block(0.145, 0.186, b - a - 0.014, ["#d8d3c6", "#d0cabc", "#dedacd"][(r + k) % 3]!, {
+            pos: [x, 0.007 + r * 0.2, OKIBA.z0 + (a + b) / 2],
+            surf: "concrete",
+            round: 0,
+          }),
+        );
+      }
+    }
+    // 上の かさ木
+    parts.push(
+      block(0.2, 0.07, len + 0.04, "#e6e1d5", {
+        pos: [x, 1.0, (OKIBA.z0 + OKIBA.z1) / 2],
+        surf: "concrete",
+      }),
+    );
+  }
+  // 奥の かべの 板（札を はる。建物の かべの 前）と、下の ぬれた ところ・上の わく
+  parts.push(
+    block(w - 0.3, 2.0, 0.04, "#f8f0e2", { pos: [cx, 0.02, FRONT_Z + 0.04], surf: "siding" }),
+    block(w - 0.3, 0.3, 0.046, "#cbbd9f", { pos: [cx, 0.02, FRONT_Z + 0.04], surf: "concrete" }),
+    box(w - 0.24, 0.07, 0.07, "#4f9a78", { pos: [cx, 2.04, FRONT_Z + 0.05] }),
+  );
   return merge(parts);
 }
 
@@ -183,19 +277,31 @@ export function daiGeometry(): THREE.BufferGeometry {
   return merge(parts);
 }
 
-/** 郵便受け（集合ポスト）。 */
+const LIE: V3 = [Math.PI / 2, 0, 0];
+
+/** 郵便受け（集合ポスト。1つずつに 口・札・丸い ダイヤル）。 */
 export function mailboxGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [];
-  parts.push(block(1.1, 1.15, 0.36, "#cfd6dc", { pos: [-4.45, 0.75, FRONT_Z + 0.18] }));
+  parts.push(
+    block(1.1, 1.15, 0.36, "#8fa3a8", { pos: [-4.45, 0.75, FRONT_Z + 0.18], surf: "metal" }),
+  );
   for (let r = 0; r < 3; r += 1)
-    for (let c = 0; c < 3; c += 1)
+    for (let c = 0; c < 3; c += 1) {
+      const [x, y, z] = [-4.8 + c * 0.35, 1.0 + r * 0.355, FRONT_Z + 0.37];
       parts.push(
-        box(0.3, 0.3, 0.02, c % 2 === r % 2 ? "#e7ecf0" : "#dfe5ea", {
-          pos: [-4.8 + c * 0.35, 1.08 + r * 0.36, FRONT_Z + 0.37],
-        }),
+        box(0.325, 0.33, 0.02, "#dfe6e4", { pos: [x, y, z], surf: "metal" }),
+        // 入れる 口（ふた つき）
+        box(0.24, 0.045, 0.012, "#5d6d73", { pos: [x, y + 0.095, z + 0.009], round: 0 }),
+        box(0.25, 0.02, 0.022, "#f3f6f4", { pos: [x, y + 0.122, z + 0.012], round: 0 }),
+        // 部屋の 札の わく
+        box(0.13, 0.05, 0.01, "#fffaf0", { pos: [x - 0.045, y - 0.005, z + 0.01], round: 0 }),
+        // 丸い ダイヤル
+        cyl(0.03, 0.022, "#7f8d92", { pos: [x + 0.08, y - 0.085, z + 0.016], rot: LIE }, 14),
+        cyl(0.012, 0.03, "#f2c65a", { pos: [x + 0.08, y - 0.085, z + 0.018], rot: LIE }, 8),
       );
+    }
   // 下の 台
-  parts.push(block(1.1, 0.75, 0.3, "#b7a58e", { pos: [-4.45, 0, FRONT_Z + 0.15] }));
+  parts.push(block(1.1, 0.75, 0.3, "#c2a67e", { pos: [-4.45, 0, FRONT_Z + 0.15], surf: "wood" }));
   return merge(parts);
 }
 

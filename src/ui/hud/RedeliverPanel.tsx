@@ -12,6 +12,7 @@ import {
   type SlotId,
 } from "@/lib/yubin";
 import { RubyText } from "@/ui/RubyText";
+import { HeadIcon } from "@/ui/hud/panel-parts";
 
 const GREEN = "#2f7d5b";
 
@@ -63,39 +64,34 @@ export function RedeliverPanel({ onDone }: { onDone: () => void }) {
   return (
     <div className="pointer-events-auto absolute inset-y-0 right-0 z-20 flex items-center px-3 pt-[var(--hud-bar)] pb-3 sm:pr-8">
       <div
-        className="pop text-ink flex h-[min(94vh,var(--panel-h),680px)] w-[360px] flex-col overflow-hidden rounded-[34px] border-[6px] border-[#2b3440] bg-[#f6faf8] shadow-2xl"
+        className="pop text-ink phone-body flex h-[min(94vh,var(--panel-h),690px)] w-[410px] flex-col overflow-hidden"
         data-testid="redeliver"
         data-step={step}
       >
         <header
-          className="flex items-center gap-2 px-4 pt-3 pb-2 text-white"
+          className="flex items-center gap-3 px-5 pt-3.5 pb-2 text-white"
           style={{ background: GREEN }}
         >
-          <span aria-hidden className="text-xl">
-            📮
-          </span>
-          <span className="text-lg font-extrabold">
+          <HeadIcon icon="📮" />
+          <span className="pt-1.5 text-xl leading-snug font-black">
             <RubyText text={t("rd.site")} />
           </span>
         </header>
 
         {step === "form" && (
-          <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-3">
-            <p className="rounded-xl bg-[#e6f4ec] px-3 py-1 text-sm font-extrabold text-[#1f5c40]">
+          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pt-3 pb-3">
+            <p className="lead-band rounded-full px-4 pt-3 pb-1.5 text-base leading-snug font-extrabold">
               <RubyText text={t("rd.help")} />
             </p>
             {/* 自分の 予定（スマホの カレンダー） */}
-            <div
-              className="rounded-xl border-2 border-dashed border-[#9cc9b0] bg-white px-3 py-1"
-              data-testid="rd-plan"
-            >
-              <p className="text-sm font-extrabold text-[#4d7a62]">
+            <div className="sticky-note mt-1 px-4 pt-4 pb-2" data-testid="rd-plan">
+              <p className="text-base font-extrabold text-[#8a3b22]">
                 <RubyText text={t("rd.plan")} />
               </p>
-              <p className="font-bold">
+              <p className="pt-1.5 text-lg leading-snug font-bold">
                 <RubyText text={t("rd.plan1")} />
               </p>
-              <p className="font-bold">
+              <p className="pt-1.5 text-lg leading-snug font-bold">
                 <RubyText text={t("rd.plan2")} />
               </p>
             </div>
@@ -120,16 +116,13 @@ export function RedeliverPanel({ onDone }: { onDone: () => void }) {
             </Field>
 
             <Field label="rd.date" r={result?.date} id="date">
-              <div className="flex flex-wrap gap-1">
+              <div className="flex flex-wrap gap-2">
                 {REDELIVER_DATES.map((k, i) => (
                   <button
                     key={k}
                     type="button"
-                    className={`rounded-lg border-2 px-2 py-1 text-sm font-extrabold ${
-                      date === i
-                        ? "border-[#2f7d5b] bg-[#2f7d5b] text-white"
-                        : "border-[#cfe0d6] bg-white"
-                    }`}
+                    className="pick-card min-h-12 items-center px-3 text-base font-extrabold"
+                    data-on={date === i ? "true" : undefined}
                     onClick={() => {
                       setDate(i);
                       clear();
@@ -143,16 +136,13 @@ export function RedeliverPanel({ onDone }: { onDone: () => void }) {
             </Field>
 
             <Field label="rd.slot" r={result?.slot} id="slot">
-              <div className="grid grid-cols-2 gap-1">
+              <div className="grid grid-cols-2 gap-2">
                 {SLOTS.map((s) => (
                   <button
                     key={s}
                     type="button"
-                    className={`rounded-lg border-2 px-2 py-1.5 font-extrabold ${
-                      slot === s
-                        ? "border-[#2f7d5b] bg-[#2f7d5b] text-white"
-                        : "border-[#cfe0d6] bg-white"
-                    }`}
+                    className="pick-card min-h-12 items-center px-3 text-base font-extrabold"
+                    data-on={slot === s ? "true" : undefined}
                     onClick={() => {
                       setSlot(s);
                       clear();
@@ -169,10 +159,10 @@ export function RedeliverPanel({ onDone }: { onDone: () => void }) {
 
         {step === "confirm" && (
           <div className="flex flex-1 flex-col gap-3 p-4" data-testid="rd-confirm">
-            <p className="text-lg font-extrabold">
+            <p className="text-xl font-black">
               <RubyText text={t("rd.confirm")} />
             </p>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 rounded-xl bg-white p-3 font-bold">
+            <dl className="paper-card grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 p-5 text-lg font-bold">
               <dt className="text-sm text-[#4d7a62]">
                 <RubyText text={t("rd.number")} />
               </dt>
@@ -200,11 +190,11 @@ export function RedeliverPanel({ onDone }: { onDone: () => void }) {
           >
             <span
               aria-hidden
-              className="grid h-16 w-16 place-items-center rounded-full bg-[#2f7d5b] text-4xl text-white"
+              className="stamp grid h-28 w-28 place-items-center rounded-full bg-[#2f7d5b] text-6xl text-white shadow-[var(--lift)]"
             >
               ✓
             </span>
-            <p className="text-xl font-extrabold text-[#1f7a4d]">
+            <p className="text-2xl font-black text-[#1f7a4d]">
               <RubyText text={t("rd.done")} />
             </p>
             <p className="font-bold">
@@ -213,16 +203,16 @@ export function RedeliverPanel({ onDone }: { onDone: () => void }) {
           </div>
         )}
 
-        <footer className="flex flex-col gap-2 border-t-2 border-[#d9ebe1] bg-white p-3">
+        <footer className="flex flex-col gap-2 px-5 pt-2 pb-4">
           {step === "form" && result && !allPassed(result) && (
-            <p className="text-center font-extrabold text-[#b03a2e]" data-testid="rd-ng">
+            <p className="say-ng text-center" data-testid="rd-ng">
               <RubyText text={t("rd.ng")} />
             </p>
           )}
           {step === "form" && (
             <button
               type="button"
-              className="btn btn-primary min-h-12 text-lg"
+              className="btn btn-primary min-h-14 text-xl"
               onClick={check}
               disabled={!number.trim() && date === null && slot === null}
               data-testid="rd-check"
@@ -234,7 +224,7 @@ export function RedeliverPanel({ onDone }: { onDone: () => void }) {
             <div className="flex gap-2">
               <button
                 type="button"
-                className="btn min-h-12 flex-1"
+                className="btn btn-sub min-h-14 flex-1"
                 onClick={() => setStep("form")}
                 data-testid="rd-back"
               >
@@ -242,7 +232,7 @@ export function RedeliverPanel({ onDone }: { onDone: () => void }) {
               </button>
               <button
                 type="button"
-                className="btn btn-primary min-h-12 flex-[2] text-lg"
+                className="btn btn-primary min-h-14 flex-[2] text-xl"
                 onClick={() => {
                   playSfx("chime");
                   setStep("done");
@@ -256,7 +246,7 @@ export function RedeliverPanel({ onDone }: { onDone: () => void }) {
           {step === "done" && (
             <button
               type="button"
-              className="btn btn-primary min-h-12 text-lg"
+              className="btn btn-primary min-h-14 text-xl"
               onClick={onDone}
               data-testid="rd-close"
             >
@@ -283,16 +273,13 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <section
-      className="rounded-xl border-2 border-[#d9ebe1] bg-white p-2"
-      data-testid={`rd-field-${id}`}
-    >
+    <section className="paper-card px-4 pt-3 pb-3" data-testid={`rd-field-${id}`}>
       <div className="mb-1 flex items-center gap-2">
-        <span className="font-extrabold">
+        <span className="text-lg font-extrabold">
           <RubyText text={t(label)} />
         </span>
         {hint && (
-          <span className="text-xs font-bold text-[#57606a]">
+          <span className="text-sm font-bold text-[#6b5a4a]">
             <RubyText text={t(hint)} />
           </span>
         )}

@@ -36,7 +36,7 @@ export function NeonPanel({ mode, onDone }: { mode: string; onDone: () => void }
   };
   if (LIVE.includes(id)) return screen();
   return (
-    <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#1d2b3f]/45 px-3 pt-[var(--hud-bar)] pb-3">
+    <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3a2a1c]/45 px-3 pt-[var(--hud-bar)] pb-3">
       {screen()}
     </div>
   );

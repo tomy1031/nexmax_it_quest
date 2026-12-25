@@ -1,7 +1,9 @@
 import { LoadingStrip } from "@/ui/LoadingMeter";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { outfitEvent } from "@/lib/outfit";
+import { sceneDate } from "@/lib/season";
+import { dateLabel } from "@/lib/time-card";
 import { useGame } from "@/lib/store";
 import { experienceSkip, AME_DELAY_SECTION } from "@/lib/stage-experiences";
 import { mustStopAt } from "@/stages/lock-gate";
@@ -10,21 +12,8 @@ import { questEvents } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
 import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
-import {
-  IconBulb,
-  IconClose,
-  MenuIconAvatar,
-  MenuIconBag,
-  MenuIconCerts,
-  MenuIconChat,
-  MenuIconExit,
-  MenuIconFoods,
-  MenuIconMap,
-  MenuIconMemo,
-  MenuIconSettings,
-  MenuIconTips,
-  MenuIconWords,
-} from "@/ui/icons";
+import { EmojiPic } from "@/ui/EmojiPic";
+import { IconClose } from "@/ui/icons";
 import { NMChat } from "@/ui/hud/NMChat";
 import { useIssueNotices } from "@/lib/issue-notices";
 import { CommuteGuide } from "@/ui/hud/CommuteGuide";
@@ -54,6 +43,50 @@ type View =
   | "avatar"
   | "certs"
   | "marine";
+
+type App = {
+  id: Exclude<View, "list"> | "settings" | "quit";
+  label: UiKey;
+  /** public/img/ui/ の 絵。無い 物は emoji（絵の 表）で 出す。 */
+  img?: string;
+  emoji?: string;
+  color: string;
+  testid?: string;
+};
+
+/** スマホに ならぶ アプリ（左上から）。色は 4つの 組を くり返す。 */
+const APPS: readonly App[] = [
+  { id: "nmchat", label: "menu.nmchat", img: "menu-chat", color: "#7cc9c4", testid: "menu-nmchat" },
+  {
+    id: "routemap",
+    label: "nav.menu",
+    img: "menu-map",
+    color: "#f6c06a",
+    testid: "menu-navigation",
+  },
+  { id: "memo", label: "menu.memo", img: "menu-memo", color: "#9ccf8e" },
+  { id: "items", label: "menu.items", img: "menu-bag", color: "#f2a08f" },
+  { id: "tips", label: "menu.tips", img: "menu-tip", color: "#f2a08f", testid: "menu-tips" },
+  { id: "words", label: "menu.words", img: "menu-words", color: "#7cc9c4", testid: "menu-words" },
+  { id: "foods", label: "menu.foods", img: "menu-food", color: "#9ccf8e", testid: "menu-foods" },
+  {
+    id: "certs",
+    label: "certShelf.title",
+    img: "menu-cert",
+    color: "#f6c06a",
+    testid: "menu-certs",
+  },
+  { id: "marine", label: "menu.marine", emoji: "📋", color: "#7cc9c4", testid: "menu-marine" },
+  {
+    id: "avatar",
+    label: "menu.avatar",
+    img: "icon-avatar",
+    color: "#f6c06a",
+    testid: "menu-avatar",
+  },
+  { id: "settings", label: "menu.settings", emoji: "⚙️", color: "#b9d3da" },
+  { id: "quit", label: "menu.quit", img: "icon-flag", color: "#f8dccb" },
+];
 
 /** いつでも開けるメニュー（企画メモ「メニューから NMChat・路線図をいつでも確認可能に」）。 */
 export function Menu({
@@ -117,7 +150,7 @@ export function Menu({
   if (view === "routemap") {
     return (
       <div
-        className="pointer-events-auto absolute inset-0 z-30 grid place-items-center bg-[#23434a]/45 p-2"
+        className="veil pointer-events-auto absolute inset-0 z-30 grid place-items-center p-2"
         data-testid="menu"
       >
         <CommuteGuide referenceOnly onDone={initialMap ? onClose : back} />
@@ -125,15 +158,27 @@ export function Menu({
     );
   }
 
+  const open = (app: View | "settings" | "quit") => {
+    if (app === "settings") setSettings(true);
+    else if (app === "quit") navigate("/stages");
+    else setView(app);
+  };
+  const closeButton = (
+    <button
+      type="button"
+      className={`close-round absolute z-10 ${view === "list" ? "-top-3 -right-3 max-sm:top-1 max-sm:right-1" : "-top-4 -right-3 max-sm:right-0"}`}
+      onClick={back}
+      aria-label={t("hud.close")}
+      title={t("hud.close")}
+      data-testid="menu-close"
+    >
+      <IconClose className="h-5 w-5" />
+    </button>
+  );
+
   return (
     <div
-      className="pointer-events-auto absolute inset-0 z-30 grid place-items-center p-3"
-      style={{
-        backgroundColor: "rgba(236, 247, 255, 0.85)",
-        backgroundImage:
-          "linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)",
-        backgroundSize: "22px 22px",
-      }}
+      className="veil pointer-events-auto absolute inset-0 z-30 grid place-items-center overflow-hidden p-3"
       data-testid="menu"
     >
       {skipPending && <LoadingStrip />}
@@ -143,274 +188,218 @@ export function Menu({
           <SettingsScreen onClose={() => setSettings(false)} />
         </div>
       )}
-      {/* 見本準拠：やわらかな二重パステル虹の縁＋コンパクトなクリームカード */}
-      <div
-        className={`pop text-ink relative mt-10 flex max-h-[85vh] w-full flex-col gap-3 overflow-visible rounded-[34px] border-[5px] border-transparent px-5 pt-11 pb-6 shadow-[inset_0_0_0_2px_rgba(230,212,179,0.55),0_18px_42px_rgba(92,118,148,0.18)] ${view === "avatar" ? "max-w-6xl" : view === "list" ? "max-w-[700px]" : "max-w-4xl"}`}
-        style={{
-          background:
-            "linear-gradient(180deg,#fffef9 0%,#fff9ee 100%) padding-box, linear-gradient(135deg,#ffc4de 0%,#ffe5a8 28%,#b2f0d4 58%,#a9dbff 80%,#d9bfff 100%) border-box",
-        }}
-      >
-        {/* 上部中央：ゆったり幅広の虹と左右の雲。雲のあいだのクリーム余白に「メニュー」を落ち着かせて配置 */}
-        <div className="pointer-events-none absolute -top-[62px] left-1/2 flex w-[310px] -translate-x-1/2 flex-col items-center sm:w-[350px]">
-          <img
-            src={`${import.meta.env.BASE_URL}img/ui/menu-rainbow-arch.webp`}
-            alt=""
-            className="h-auto w-full drop-shadow-[0_4px_8px_rgba(74,52,38,0.1)]"
-          />
-          <h2 className="text-ink relative z-10 -mt-[34px] text-[22px] font-black tracking-[0.14em] sm:-mt-[38px] sm:text-2xl">
-            <RubyText text={t("menu.title")} />
-          </h2>
-        </div>
-
-        {/* 右上：見本準拠の まるいコーラルピンク×ボタン */}
-        <button
-          type="button"
-          className="btn absolute -top-4 -right-4 z-10 grid h-11 w-11 place-items-center rounded-full border-[3px] border-[#ffd8de] bg-[linear-gradient(180deg,#ff9ca8,#ef6c7e)] p-0 text-white shadow-[inset_0_2px_4px_rgba(255,255,255,0.6),0_5px_12px_rgba(232,102,122,0.34)] hover:brightness-105"
-          onClick={back}
-          aria-label={t("hud.close")}
-          title={t("hud.close")}
-          data-testid="menu-close"
-        >
-          <IconClose className="h-5 w-5" />
-        </button>
-
-        <div className="pretty-scroll min-h-0 flex-1 overflow-y-auto px-3 pt-3 pb-4">
-          {view === "list" && skip && (
-            <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl bg-white/80 p-2.5">
-              <button
-                type="button"
-                className="btn btn-sub"
-                data-testid="skip-stage-experience"
-                disabled={skipPending}
-                onClick={() => void skipExperience()}
-              >
-                <RubyText text={t(skip === "later" ? "experience.later" : "experience.rainSkip")} />
-              </button>
-              <span className="text-sm font-bold" role="status">
-                <RubyText text={t(skipBlocked ? "experience.locked" : "experience.note")} />
-              </span>
-            </div>
-          )}
-          {view === "list" && (
-            <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
-              <Tile
-                icon={<MenuIconChat className="h-12 w-12" />}
-                label={t("menu.nmchat")}
-                badge={issueNoticeCount > 0 ? t("chat.unread") : undefined}
-                testid="menu-nmchat"
-                tone="bg-[linear-gradient(180deg,#86e5e0_0%,#59ccd0_62%,#46bcc4_100%)] border-[#a8f2ee] shadow-[inset_0_3px_6px_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(32,134,142,0.22),0_6px_14px_rgba(70,188,196,0.28)]"
-                onClick={() => setView("nmchat")}
-              />
-              <Tile
-                icon={<MenuIconMap className="h-12 w-12" />}
-                label={t("nav.menu")}
-                tone="bg-[linear-gradient(180deg,#88d4ff_0%,#5eb6fa_62%,#4da0ef_100%)] border-[#b3e4ff] shadow-[inset_0_3px_6px_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(36,112,188,0.22),0_6px_14px_rgba(77,160,239,0.28)]"
-                testid="menu-navigation"
-                onClick={() => setView("routemap")}
-              />
-              <Tile
-                icon={<MenuIconMemo className="h-12 w-12" />}
-                label={t("menu.memo")}
-                tone="bg-[linear-gradient(180deg,#ffe684_0%,#f8cc58_62%,#f0ba41_100%)] border-[#fff1b5] shadow-[inset_0_3px_6px_rgba(255,255,255,0.72),inset_0_-3px_0_rgba(176,120,22,0.22),0_6px_14px_rgba(240,186,65,0.28)]"
-                onClick={() => setView("memo")}
-              />
-              <Tile
-                icon={<MenuIconBag className="h-12 w-12" />}
-                label={t("menu.items")}
-                tone="bg-[linear-gradient(180deg,#88eab5_0%,#5cd494_62%,#48c484_100%)] border-[#b3f5d0] shadow-[inset_0_3px_6px_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(32,136,80,0.22),0_6px_14px_rgba(72,196,132,0.28)]"
-                onClick={() => setView("items")}
-              />
-              <Tile
-                icon={<MenuIconTips className="h-12 w-12" />}
-                label={t("menu.tips")}
-                tone="bg-[linear-gradient(180deg,#ffafb6_0%,#f78893_62%,#ed7583_100%)] border-[#ffd1d6] shadow-[inset_0_3px_6px_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(176,58,74,0.22),0_6px_14px_rgba(237,117,131,0.28)]"
-                onClick={() => setView("tips")}
-                testid="menu-tips"
-              />
-              <Tile
-                icon={<MenuIconWords className="h-12 w-12" />}
-                label={t("menu.words")}
-                tone="bg-[linear-gradient(180deg,#ffe07d_0%,#f6c352_62%,#ebb03c_100%)] border-[#ffedb0] shadow-[inset_0_3px_6px_rgba(255,255,255,0.72),inset_0_-3px_0_rgba(172,114,20,0.22),0_6px_14px_rgba(235,176,60,0.28)]"
-                onClick={() => setView("words")}
-                testid="menu-words"
-              />
-              <Tile
-                icon={<MenuIconFoods className="h-12 w-12" />}
-                label={t("menu.foods")}
-                tone="bg-[linear-gradient(180deg,#ffbe84_0%,#f89c5d_62%,#ed8749_100%)] border-[#ffd8b5] shadow-[inset_0_3px_6px_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(174,84,28,0.22),0_6px_14px_rgba(237,135,73,0.28)]"
-                onClick={() => setView("foods")}
-                testid="menu-foods"
-              />
-              <Tile
-                icon={<MenuIconCerts className="h-12 w-12" />}
-                label={t("certShelf.title")}
-                tone="bg-[linear-gradient(180deg,#ffe38a_0%,#f6c258_62%,#e8aa3a_100%)] border-[#fff0b8] shadow-[inset_0_3px_6px_rgba(255,255,255,0.72),inset_0_-3px_0_rgba(166,108,20,0.22),0_6px_14px_rgba(232,170,58,0.28)]"
-                onClick={() => setView("certs")}
-                testid="menu-certs"
-              />
-              {/* 受託の 案件の 資料（要求カード・要件定義書 など。作った あとで 出る） */}
-              {marineGot.length > 0 && (
-                <Tile
-                  icon={
-                    <span aria-hidden className="text-4xl">
-                      📋
-                    </span>
-                  }
-                  label={t("menu.marine")}
-                  tone="bg-[linear-gradient(180deg,#a9c4e6_0%,#7fa3d2_62%,#6a90c4_100%)] border-[#cfe0f5] shadow-[inset_0_3px_6px_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(36,72,120,0.22),0_6px_14px_rgba(106,144,196,0.28)]"
-                  onClick={() => setView("marine")}
-                  testid="menu-marine"
-                />
-              )}
-              <Tile
-                icon={<MenuIconAvatar className="h-12 w-12" />}
-                label={t("menu.avatar")}
-                tone="bg-[linear-gradient(180deg,#d6b6ff_0%,#b78ef7_62%,#a276ec_100%)] border-[#e8d6ff] shadow-[inset_0_3px_6px_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(104,66,178,0.22),0_6px_14px_rgba(162,118,236,0.28)]"
-                onClick={() => setView("avatar")}
-                testid="menu-avatar"
-              />
-              <Tile
-                icon={<MenuIconSettings className="h-12 w-12" />}
-                label={t("menu.settings")}
-                tone="bg-[linear-gradient(180deg,#9dd4ff_0%,#72b8f7_62%,#5ca3ec_100%)] border-[#c4e6ff] shadow-[inset_0_3px_6px_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(44,108,180,0.22),0_6px_14px_rgba(92,163,236,0.28)]"
-                onClick={() => setSettings(true)}
-              />
-              <Tile
-                icon={<MenuIconExit className="h-11 w-11" />}
-                label={t("menu.quit")}
-                tone="bg-[linear-gradient(180deg,#ffb4c4_0%,#f58ba3_62%,#e8748f_100%)] border-[#ffd4de] shadow-[inset_0_3px_6px_rgba(255,255,255,0.68),inset_0_-3px_0_rgba(168,56,82,0.22),0_6px_14px_rgba(232,116,143,0.28)]"
-                onClick={() => navigate("/stages")}
-                note={t("menu.quitNote")}
-              />
-            </div>
-          )}
-          {view === "nmchat" && <NMChat mode="view" onDone={() => setView("list")} />}
-          {view === "memo" && <MemoList />}
-          {view === "marine" && <MarineShelf />}
-          {view === "items" && (
-            <div className="flex flex-col gap-3">
-              {inventory.length === 0 && (
-                <p className="text-cocoa font-bold">
-                  <RubyText text={t("menu.empty")} />
-                </p>
-              )}
-              {inventory.includes("icoca-pass") && (
-                <div className="cream-box flex items-center gap-4 rounded-2xl p-4">
-                  <IcocaPassImage className="w-56 shrink-0 rounded-xl shadow-lg sm:w-72" />
-                  <div className="flex flex-col">
-                    <span className="text-lg font-extrabold">
-                      <RubyText text={t("item.icoca-pass")} />
-                    </span>
-                    <span className="text-cocoa font-bold">
-                      <RubyText text={t("item.icoca-pass.detail")} />
-                    </span>
-                    <span className="font-extrabold">
-                      <RubyText text={t("item.balance")} />: {balance.toLocaleString()}
-                      <RubyText text={t("tm.yen")} />
-                    </span>
-                  </div>
+      {view === "list" ? (
+        // 会社の スマホ。上に 時計と 日付、下に アプリの アイコン
+        <div className="slide-up relative flex max-h-full w-full max-w-[31rem] flex-col">
+          <div className="phone-body ui-pattern text-ink relative flex min-h-0 flex-col overflow-hidden">
+            <PhoneClock />
+            <div className="pretty-scroll min-h-0 flex-1 overflow-y-auto px-4 pt-2 pb-5 sm:px-5">
+              {skip && (
+                <div className="glass mb-4 flex flex-wrap items-center gap-2 rounded-3xl p-3">
+                  <button
+                    type="button"
+                    className="btn btn-sub"
+                    data-testid="skip-stage-experience"
+                    disabled={skipPending}
+                    onClick={() => void skipExperience()}
+                  >
+                    <RubyText
+                      text={t(skip === "later" ? "experience.later" : "experience.rainSkip")}
+                    />
+                  </button>
+                  <span className="text-sm font-bold" role="status">
+                    <RubyText text={t(skipBlocked ? "experience.locked" : "experience.note")} />
+                  </span>
                 </div>
               )}
+              <div className="grid grid-cols-3 gap-x-1 gap-y-3 sm:grid-cols-4">
+                {/* 受託の 案件の 資料（要求カード・要件定義書 など。作った あとで 出る） */}
+                {APPS.filter((a) => a.id !== "marine" || marineGot.length > 0).map((a) => (
+                  <AppIcon
+                    key={a.id}
+                    app={a}
+                    badge={a.id === "nmchat" && issueNoticeCount > 0 ? t("chat.unread") : undefined}
+                    onClick={() => open(a.id)}
+                  />
+                ))}
+              </div>
+              <p className="mt-3 rounded-2xl bg-white/65 px-3 pt-2 pb-1 text-center text-xs leading-relaxed font-bold">
+                <RubyText text={t("menu.quitNote")} />
+              </p>
             </div>
-          )}
-          {view === "tips" &&
-            (openWhy && whyById(openWhy) ? (
-              <div className="grid place-items-center">
-                <TipView
-                  tip={whyById(openWhy)!}
-                  label={t(isBasho(openWhy) ? "basho.label" : "why.label")}
-                  testid="why"
-                  onClose={() => setOpenWhy(null)}
-                />
-              </div>
-            ) : openTip && TIPS[openTip] ? (
-              <div className="grid place-items-center">
-                <TipView tip={TIPS[openTip]} onClose={() => setOpenTip(null)} />
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                <WhyShelf onOpen={setOpenWhy} kind="basho" />
-                <WhyShelf onOpen={setOpenWhy} kind="why" />
-                {tipsSeen.length === 0 && (
+            {/* スマホの 下の 線 */}
+            <span
+              aria-hidden
+              className="mx-auto mb-2 h-1.5 w-28 shrink-0 rounded-full bg-[#35525e]/55"
+            />
+          </div>
+          {closeButton}
+        </div>
+      ) : (
+        <div
+          className={`pop glass-rainbow relative flex max-h-[88vh] w-full flex-col rounded-[var(--r-card)] pt-6 pb-4 ${view === "avatar" ? "max-w-6xl" : "max-w-4xl"}`}
+        >
+          <MenuTitle app={APPS.find((a) => a.id === view)!} />
+          {closeButton}
+          <div className="pretty-scroll min-h-0 flex-1 overflow-y-auto px-4 pt-3 pb-4 sm:px-7">
+            {view === "nmchat" && <NMChat mode="view" onDone={() => setView("list")} />}
+            {view === "memo" && <MemoList />}
+            {view === "marine" && <MarineShelf />}
+            {view === "items" && (
+              <div className="flex flex-col gap-3">
+                {inventory.length === 0 && (
                   <p className="text-cocoa font-bold">
                     <RubyText text={t("menu.empty")} />
                   </p>
                 )}
-                {tipsSeen.map((id) =>
-                  TIPS[id] ? (
-                    <button
-                      key={id}
-                      type="button"
-                      className="btn btn-ghost justify-start text-left"
-                      onClick={() => setOpenTip(id)}
-                    >
-                      <IconBulb className="text-sun h-5 w-5 shrink-0" />
-                      <RubyText text={TIPS[id].title} />
-                    </button>
-                  ) : null,
+                {inventory.includes("icoca-pass") && (
+                  <div className="cream-box flex items-center gap-4 rounded-2xl p-4">
+                    <IcocaPassImage className="w-56 shrink-0 rounded-xl shadow-lg sm:w-72" />
+                    <div className="flex flex-col">
+                      <span className="text-lg font-extrabold">
+                        <RubyText text={t("item.icoca-pass")} />
+                      </span>
+                      <span className="text-cocoa font-bold">
+                        <RubyText text={t("item.icoca-pass.detail")} />
+                      </span>
+                      <span className="font-extrabold">
+                        <RubyText text={t("item.balance")} />: {balance.toLocaleString()}
+                        <RubyText text={t("tm.yen")} />
+                      </span>
+                    </div>
+                  </div>
                 )}
               </div>
-            ))}
-          {view === "words" && <WordBook />}
-          {view === "foods" && <FoodBook />}
-          {view === "certs" && <CertShelf />}
-          {view === "avatar" && (
-            <AvatarEditor
-              mode="free"
-              // 会場で 着がえを 待って いる ときは、決定で メニューごと 閉じて ヘンディさんの 話に もどる
-              onDone={() => (waitingOutfit ? onClose() : setView("list"))}
-            />
-          )}
+            )}
+            {view === "tips" &&
+              (openWhy && whyById(openWhy) ? (
+                <div className="grid place-items-center">
+                  <TipView
+                    tip={whyById(openWhy)!}
+                    label={t(isBasho(openWhy) ? "basho.label" : "why.label")}
+                    testid="why"
+                    onClose={() => setOpenWhy(null)}
+                  />
+                </div>
+              ) : openTip && TIPS[openTip] ? (
+                <div className="grid place-items-center">
+                  <TipView tip={TIPS[openTip]} onClose={() => setOpenTip(null)} />
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  <WhyShelf onOpen={setOpenWhy} kind="basho" />
+                  <WhyShelf onOpen={setOpenWhy} kind="why" />
+                  {tipsSeen.length === 0 && (
+                    <p className="text-cocoa font-bold">
+                      <RubyText text={t("menu.empty")} />
+                    </p>
+                  )}
+                  {tipsSeen.map((id) =>
+                    TIPS[id] ? (
+                      <button
+                        key={id}
+                        type="button"
+                        className="pick-card items-center text-left"
+                        onClick={() => setOpenTip(id)}
+                      >
+                        <EmojiPic ch="💡" className="text-xl" />
+                        <RubyText text={TIPS[id].title} />
+                      </button>
+                    ) : null,
+                  )}
+                </div>
+              ))}
+            {view === "words" && <WordBook />}
+            {view === "foods" && <FoodBook />}
+            {view === "certs" && <CertShelf />}
+            {view === "avatar" && (
+              <AvatarEditor
+                mode="free"
+                // 会場で 着がえを 待って いる ときは、決定で メニューごと 閉じて ヘンディさんの 話に もどる
+                onDone={() => (waitingOutfit ? onClose() : setView("list"))}
+              />
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
 
-function Tile({
-  icon,
-  label,
-  tone,
+/** スマホの 上の 段。時刻は この PC の 時計、日付は いま 遊んで いる 場面の 日。 */
+function PhoneClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 10_000);
+    return () => window.clearInterval(id);
+  }, []);
+  return (
+    <div className="flex items-end justify-between gap-3 px-7 pt-4 pb-1 text-[#24434d]">
+      <span className="text-3xl leading-none font-black tabular-nums">
+        {now.getHours()}:{String(now.getMinutes()).padStart(2, "0")}
+      </span>
+      <h2 className="sr-only">{t("menu.title")}</h2>
+      <span className="pr-8 text-sm leading-none font-extrabold">
+        <RubyText text={dateLabel(sceneDate())} />
+      </span>
+    </div>
+  );
+}
+
+function AppPic({ app, className }: { app: App; className: string }) {
+  return app.img ? (
+    <img
+      src={`${import.meta.env.BASE_URL}img/ui/${app.img}.webp`}
+      alt=""
+      className={`${className} object-contain`}
+    />
+  ) : (
+    <span aria-hidden className="text-[2.6rem] leading-none">
+      <EmojiPic ch={app.emoji ?? "⭐"} />
+    </span>
+  );
+}
+
+function AppIcon({
+  app,
   onClick,
-  note,
   badge,
-  testid,
 }: {
-  icon: React.ReactNode;
-  label: string;
-  tone: string;
+  app: App;
   onClick: () => void;
-  note?: string;
   /** 角の 赤い 札（未読の 知らせ）。 */
   badge?: string;
-  testid?: string;
 }) {
   return (
     <button
       type="button"
-      className={`btn relative min-h-[112px] flex-col justify-center gap-1 rounded-[22px] border-[1.5px] px-2 py-2.5 text-center text-[15px] leading-snug text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.2)] hover:-translate-y-0.5 hover:brightness-105 sm:h-[118px] ${tone}`}
+      className="text-ink relative flex cursor-pointer flex-col items-center gap-1.5 rounded-3xl px-0.5 pt-1.5 pb-1 text-center text-sm leading-snug font-extrabold"
       onClick={onClick}
-      data-testid={testid}
+      data-testid={app.testid}
     >
+      <span className="app-tile" style={{ "--app": app.color } as React.CSSProperties}>
+        <AppPic app={app} className="h-12 w-12" />
+      </span>
       {badge && (
-        <span
-          className="absolute top-2 right-2 rounded-full bg-[#a63249] px-2.5 py-0.5 text-xs font-extrabold text-white shadow-xs"
-          data-testid="menu-nmchat-badge"
-        >
+        <span className="tag tag-coral absolute top-0 right-1" data-testid="menu-nmchat-badge">
           <RubyText text={badge} />
         </span>
       )}
-      <span className="drop-shadow-[0_2px_4px_rgba(0,0,0,0.16)]">{icon}</span>
-      <span className="font-extrabold">
-        <RubyText text={label} />
+      <span>
+        <RubyText text={t(app.label)} />
       </span>
-      {note && (
-        <span className="text-[9.5px] leading-[1.2] font-bold text-white/95">
-          <RubyText text={note} />
-        </span>
-      )}
     </button>
+  );
+}
+
+/** 開いた アプリの 名札（カードの 左上）。 */
+function MenuTitle({ app }: { app: App }) {
+  return (
+    <h2 className="absolute -top-5 left-5 z-10">
+      <span className="name-tag bg-[#1f7a86]">
+        <RubyText text={t(app.label)} />
+      </span>
+    </h2>
   );
 }
 
@@ -425,15 +414,13 @@ function WhyShelf({ onOpen, kind }: { onOpen: (id: string) => void; kind: "why" 
   const found = all.filter((w) => isBasho(w) === basho);
   return (
     <div
-      className={`col-span-full flex flex-col gap-2 rounded-2xl border-2 p-3 ${
-        basho ? "border-[#f5bcd8] bg-[#fff0f7]" : "border-[#d9c3f0] bg-[#f6eeff]"
-      }`}
+      className="cream-box col-span-full flex flex-col gap-2 rounded-[var(--r-box)] p-4"
       data-testid={basho ? "basho-shelf" : "why-shelf"}
       data-found={found.length}
     >
       <div className="flex flex-wrap items-baseline gap-x-3">
         <span className="text-lg font-extrabold">
-          {basho && <span aria-hidden="true">📍 </span>}
+          <EmojiPic ch={basho ? "📍" : "❓"} />{" "}
           <RubyText text={t(basho ? "basho.label" : "why.label")} />
         </span>
         <span className="text-cocoa font-extrabold">
@@ -451,19 +438,14 @@ function WhyShelf({ onOpen, kind }: { onOpen: (id: string) => void; kind: "why" 
             <button
               key={w.id}
               type="button"
-              className={`btn justify-start text-left ${basho ? "bg-[#ffd3e8] text-[#5a2340]" : "btn-ghost"}`}
+              className="pick-card items-center text-left"
               onClick={() => onOpen(w.id)}
               data-testid={`why-open-${w.id}`}
             >
               <RubyText text={w.title} />
             </button>
           ) : (
-            <span
-              key={w.id}
-              className={`text-cocoa/60 grid min-h-11 place-items-center rounded-xl border-2 border-dashed font-extrabold ${
-                basho ? "border-[#f5bcd8]" : "border-[#d9c3f0]"
-              }`}
-            >
+            <span key={w.id} className="slot-empty min-h-12">
               {t("why.unknown")}
             </span>
           ),
@@ -564,16 +546,12 @@ export function CertShelf() {
   const shelf = CERT_SHELF.filter((c) => !c.retired || stages[c.id]?.cleared);
   const got = shelf.filter((c) => stages[c.id]?.cleared).length;
   return (
-    <div
-      className="flex flex-col gap-3 rounded-2xl border-2 border-[#e0c47a] bg-[#fff8e2] p-3"
-      data-testid="cert-shelf"
-      data-got={got}
-    >
+    <div className="flex flex-col gap-3" data-testid="cert-shelf" data-got={got}>
       <div className="flex flex-wrap items-baseline gap-x-3">
         <span className="text-lg font-extrabold">
           <RubyText text={t("certShelf.title")} />
         </span>
-        <span className="text-cocoa font-extrabold">
+        <span className="tag tag-green tabular-nums">
           {got} / {shelf.length}
         </span>
       </div>
@@ -592,21 +570,21 @@ export function CertShelf() {
           </p>
         </div>
       )}
-      {/* たなの 板（3つずつ）。クリアした ものは 金の わくの 修了証、まだの ものは「？」 */}
-      <div className="grid grid-cols-2 gap-x-3 gap-y-4 border-b-8 border-[#c89a5a] pb-2 sm:grid-cols-3">
+      {/* クリアした ものは 白い 札、まだの ものは「？」の 空き */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {shelf.map((c) => {
           const p = stages[c.id];
           return p?.cleared ? (
             <button
               key={c.id}
               type="button"
-              className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-xl border-4 border-[#e0b84c] bg-[linear-gradient(135deg,#fffdf6,#eefaf2)] px-2 py-2 text-center shadow transition hover:-translate-y-0.5"
+              className="pick-card min-h-28 flex-col items-center justify-center gap-1 text-center"
               onClick={() => setOpen(c.id)}
               data-testid={`cert-shelf-${c.id}`}
               data-got="true"
             >
-              <span aria-hidden className="text-2xl leading-none">
-                📜
+              <span aria-hidden className="text-3xl leading-none">
+                <EmojiPic ch="📜" />
               </span>
               <span className="text-ink text-sm leading-snug font-extrabold">
                 <RubyText text={t(c.label)} />
@@ -618,7 +596,7 @@ export function CertShelf() {
           ) : (
             <span
               key={c.id}
-              className="text-cocoa/60 grid min-h-24 place-items-center rounded-xl border-2 border-dashed border-[#d9bf86] text-3xl font-black"
+              className="slot-empty min-h-28 text-3xl font-black"
               data-testid={`cert-shelf-${c.id}`}
               data-got="false"
             >

@@ -1,3 +1,4 @@
+import { OfficeGreens, type GreenAt } from "@/factory/office-greens";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Billboard } from "@react-three/drei";
@@ -6,7 +7,7 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { box, FLAT, glowMaterial, merge } from "@/factory/kit";
 import { JpProp } from "@/factory/jp-props";
 import { Clouds, Prop, SkyDome } from "@/factory/props";
-import { HorizonBackdrop } from "@/factory/surface-textures";
+import { HighriseView } from "@/factory/office-design";
 import { LaptopScreen } from "@/factory/small-parts";
 import { playSfx } from "@/lib/audio";
 import { useGame, useSettings, type AvatarConfig } from "@/lib/store";
@@ -248,6 +249,14 @@ function yawTo(from: [number, number], to: [number, number]): number {
 }
 
 type Anim = { kind: "in" | "out"; t0: number } | null;
+
+/** 植木（窓の 両はし・ろうか・手前の かべぎわ）。 */
+const GREENS: GreenAt[] = [
+  { p: [OFFICE.minX + 0.9, 0, OFFICE.minZ + 0.5], kind: "leafy" },
+  { p: [OFFICE.maxX - 0.5, 0, 3.4], kind: "palm" },
+  { p: [HALLWAY.maxX - 0.5, 0, HALLWAY.maxZ - 0.4], kind: "leafy" },
+  { p: [2.6, 0, OFFICE.maxZ - 0.5], kind: "tree" },
+];
 
 export function NeonOfficeScene() {
   // 場面5から（とちゅうから）始めた ときは、もう 部屋の 中に いる
@@ -656,7 +665,7 @@ export function NeonOfficeScene() {
       {!low && <Clouds count={8} y={22} />}
 
       {/* 窓の 下の 町（40m 下。かるい 画質でも 出す） */}
-      <HorizonBackdrop y={-2} z={-74} width={180} height={38} />
+      <HighriseView />
       <mesh geometry={city} material={FLAT} raycast={() => null} />
 
       <mesh geometry={room} material={FLAT} raycast={() => null} />
@@ -901,14 +910,7 @@ export function NeonOfficeScene() {
       />
 
       {/* 植木（窓の 両はし・ろうか） */}
-      <Prop url="home/plant" position={[OFFICE.minX + 0.9, 0, OFFICE.minZ + 0.5]} />
-      <Prop url="home/plant" position={[OFFICE.maxX - 0.5, 0, 3.4]} />
-      {!low && (
-        <>
-          <JpProp url="office/plant" position={[HALLWAY.maxX - 0.5, 0, HALLWAY.maxZ - 0.4]} />
-          <Prop url="cafe/olive-tree" position={[2.6, 0, OFFICE.maxZ - 0.5]} />
-        </>
-      )}
+      <OfficeGreens at={GREENS} />
 
       {/* 人: 奥田さん（ろうか → 窓の 前 → 自分の 席）・木村さん */}
       {okudaSeated ? (
@@ -1037,10 +1039,17 @@ function SlidingDoor({ open, glass }: { open: boolean; glass: THREE.Material }) 
     () =>
       merge([
         ...[-1, 1].map((k) =>
-          box(0.1, DOOR_H, 0.05, "#c9a27a", { pos: [k * (DOOR_W / 2 - 0.05), DOOR_H / 2, 0] }),
+          box(0.08, DOOR_H, 0.05, "#dcb588", { pos: [k * (DOOR_W / 2 - 0.04), DOOR_H / 2, 0] }),
         ),
-        box(DOOR_W, 0.2, 0.05, "#c9a27a", { pos: [0, 0.1, 0] }),
-        box(DOOR_W, 0.12, 0.05, "#c9a27a", { pos: [0, DOOR_H - 0.06, 0] }),
+        box(DOOR_W, 0.22, 0.05, "#dcb588", { pos: [0, 0.11, 0] }),
+        // 下の けとばし板（銀色）・上の わく
+        box(DOOR_W - 0.16, 0.16, 0.012, "#d5dbdf", { pos: [0, 0.12, 0.03], surf: "metal" }),
+        box(DOOR_W, 0.09, 0.05, "#dcb588", { pos: [0, DOOR_H - 0.045, 0] }),
+        // 長い 取っ手（木と 金具）
+        box(0.035, 0.62, 0.03, "#a9713f", { pos: [0.41, 1.05, 0.06] }),
+        ...[-0.24, 0.24].map((y) =>
+          box(0.022, 0.022, 0.04, "#d5dbdf", { pos: [0.41, 1.05 + y, 0.04] }),
+        ),
       ]),
     [],
   );
@@ -1058,10 +1067,6 @@ function SlidingDoor({ open, glass }: { open: boolean; glass: THREE.Material }) 
       <mesh geometry={frame} material={FLAT} raycast={() => null} />
       <mesh position={[0, DOOR_H / 2, 0]} material={glass} raycast={() => null}>
         <planeGeometry args={[DOOR_W - 0.18, DOOR_H - 0.3]} />
-      </mesh>
-      <mesh position={[0.4, 1.0, 0.04]} raycast={() => null}>
-        <boxGeometry args={[0.03, 0.3, 0.03]} />
-        <meshStandardMaterial color="#d8dce2" />
       </mesh>
     </group>
   );

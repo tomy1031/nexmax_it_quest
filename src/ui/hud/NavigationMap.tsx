@@ -112,7 +112,7 @@ export function NavigationMap({
               data-testid="navigation-walk-home"
               d={`M ${home.x} ${home.y} V ${start.y} H ${start.x}`}
               fill="none"
-              stroke="#315b7b"
+              stroke="#5a463a"
               strokeWidth="5"
               strokeDasharray="1 8"
               strokeLinecap="round"
@@ -123,7 +123,7 @@ export function NavigationMap({
               data-testid="navigation-walk"
               d={`M ${end.x} ${end.y} h -35 V ${office.y} H ${office.x}`}
               fill="none"
-              stroke="#315b7b"
+              stroke="#5a463a"
               strokeWidth="5"
               strokeDasharray="1 8"
               strokeLinecap="round"
@@ -132,14 +132,14 @@ export function NavigationMap({
           {labels.map(({ type, x, y }) =>
             type === "current" ? (
               <g key={type}>
-                <circle cx={x} cy={y} r="18" fill="#1a73e8" fillOpacity="0.2" />
-                <circle cx={x} cy={y} r="9" fill="#1a73e8" stroke="#fff" strokeWidth="3.5" />
+                <circle cx={x} cy={y} r="18" fill="#2f7fc4" fillOpacity="0.2" />
+                <circle cx={x} cy={y} r="9" fill="#2f7fc4" stroke="#fff" strokeWidth="3.5" />
               </g>
             ) : type === "office" ? (
               <g key={type} transform={`translate(${x}, ${y})`}>
                 <path
                   d="M0 0 C-7 -9 -11 -14 -11 -20 A11 11 0 1 1 11 -20 C11 -14 7 -9 0 0 Z"
-                  fill="#ea4335"
+                  fill="#d9583b"
                   stroke="#fff"
                   strokeWidth="2.2"
                 />
@@ -152,7 +152,7 @@ export function NavigationMap({
                 cy={y}
                 r="8"
                 fill="#fff"
-                stroke="#1a73e8"
+                stroke="#2f7fc4"
                 strokeWidth="3.5"
               />
             ),

@@ -1,6 +1,7 @@
 import * as THREE from "three";
+import { artPart, mergeArt } from "@/factory/art-parts";
 import { block, box, cyl, merge } from "@/factory/kit";
-import { poster, put, stockRow } from "@/stages/life/konbini-parts";
+import { glint, put, shopPoster, stockRow } from "@/stages/life/konbini-parts";
 import type { Rect, V3 } from "@/three/layout";
 
 /**
@@ -77,39 +78,14 @@ export const DRUG_BLOCKS: Rect[] = [
 
 // ── 色 ──
 const WHITE = "#fbfcfd";
+/** かべ（あたたかい クリーム）。 */
+const WALL = "#f9f9f0";
 const PANEL = "#f1f5f2";
-const STEEL = "#cfd6dd";
+const STEEL = "#e2e6e9";
 const DARK = "#3b4350";
 export const BRAND = "#2f9a5e";
-const FLOOR = "#eef1ec";
-/** 薬の 箱の 色（白と やさしい 色）。 */
-const MED_COLORS = ["#ffffff", "#e8f3fb", "#fdecef", "#eef8ea", "#fff6dc", "#e9e6f7"];
-
+const FLOOR = "#f5f4ec";
 // ── 薬の 箱 ──
-/** たなに ならぶ 小さい 薬の 箱（左から 右へ。手前 +z を 向く）。 */
-function medRow(len: number, seed: number): THREE.BufferGeometry[] {
-  const parts: THREE.BufferGeometry[] = [];
-  let x = 0.02;
-  let i = 0;
-  while (x < len - 0.12) {
-    const w = 0.09 + ((seed + i * 7) % 4) * 0.02;
-    const h = 0.12 + ((seed + i * 3) % 3) * 0.03;
-    const c = MED_COLORS[(seed + i) % MED_COLORS.length]!;
-    const band = ["#3f8fd8", "#e25868", "#2f9a5e", "#f0a020", "#7a5bc7"][(seed * 3 + i) % 5]!;
-    for (let k = 0; k < 2; k += 1) {
-      if (x + w > len) break;
-      parts.push(
-        block(w, h, 0.1, c, { pos: [x + w / 2, 0, -0.06] }),
-        box(w * 0.98, h * 0.26, 0.004, band, { pos: [x + w / 2, h * 0.7, -0.008] }),
-      );
-      x += w + 0.01;
-    }
-    i += 1;
-    x += 0.015;
-  }
-  return parts;
-}
-
 /** 選ぶ 風邪薬の 箱（青い 帯。下の 面が y=0・前は +z）。 */
 export function kazeBoxGeometry(w = 0.17, h = 0.12, d = 0.06): THREE.BufferGeometry {
   return merge([
@@ -161,7 +137,7 @@ function medicineWall(): THREE.BufferGeometry[] {
     for (let x = MED_X0 + 0.25; x < MED_X1; x += 0.5)
       parts.push(box(0.09, 0.035, 0.008, "#ffd23f", { pos: [x, y - 0.01, MED_FRONT_Z + 0.03] }));
     // 選ぶ 箱の 所（まん中の 段の まん中）は あける
-    const row = medRow(len - 0.1, 11 + lv * 5);
+    const row = stockRow(len - 0.1, "med", 2010 + lv * 7, 0.31, 0.16);
     const g = put(row, [MED_X0 + 0.05, y + 0.013, MED_FRONT_Z], 0);
     if (y === KAZE_Y) {
       for (const p of g) {
@@ -185,7 +161,7 @@ function dailyWall(): THREE.BufferGeometry[] {
     block(0.5, 0.1, len, STEEL, { pos: [-4.72, 0, 0] }),
     box(0.5, 0.06, len, BRAND, { pos: [-4.72, 1.84, 0] }),
   ];
-  const kinds = ["bag", "bottle", "box", "small"] as const;
+  const kinds = ["care", "care", "med", "care"] as const;
   [0.12, 0.55, 0.98, 1.4].forEach((y, lv) => {
     parts.push(box(0.46, 0.025, len, WHITE, { pos: [-4.72, y, 0] }));
     parts.push(
@@ -209,8 +185,8 @@ function gondola(): THREE.BufferGeometry[] {
     box(0.9, 0.03, len, WHITE, { pos: [cx, GONDOLA_H, zc] }),
   ];
   const sideKinds = [
-    ["box", "small", "box", "bag"],
-    ["bottle", "box", "small", "cup"],
+    ["care", "med", "care", "med"],
+    ["bag", "box", "care", "cup"],
   ] as const;
   for (const s of [1, -1]) {
     const kinds = sideKinds[s === 1 ? 0 : 1];
@@ -230,13 +206,13 @@ function gondola(): THREE.BufferGeometry[] {
   parts.push(
     box(0.9, GONDOLA_H, 0.03, PANEL, { pos: [cx, GONDOLA_H / 2, GONDOLA_Z1 + 0.015] }),
     block(0.9, 0.1, 0.32, STEEL, { pos: [cx, 0, GONDOLA_Z1 + 0.16] }),
-    ...put(poster(0.6, 0.4, "#ffd23f", BRAND), [cx, GONDOLA_H + 0.25, GONDOLA_Z1 + 0.03], 0),
+    ...put(shopPoster(0.84, 0.42, 5, 5), [cx, GONDOLA_H + 0.25, GONDOLA_Z1 + 0.03], 0),
   );
   [0.1, 0.55, 1.0].forEach((y, lv) => {
     parts.push(box(0.9, 0.025, 0.3, WHITE, { pos: [cx, y, GONDOLA_Z1 + 0.17] }));
     parts.push(
       ...put(
-        stockRow(0.86, lv === 1 ? "bottle" : "box", 2600 + lv, 0.3, 0.24),
+        stockRow(0.86, lv === 1 ? "med" : "care", 2600 + lv, 0.3, 0.24),
         [cx - 0.43, y + 0.013, GONDOLA_Z1 + 0.31],
         0,
       ),
@@ -251,20 +227,56 @@ function maskTable(): THREE.BufferGeometry[] {
   const parts: THREE.BufferGeometry[] = [
     block(0.85, 0.5, 0.6, WHITE, { pos: [x, 0, z] }),
     box(0.85, 0.06, 0.6, BRAND, { pos: [x, 0.5, z] }),
-    cyl(0.015, 0.7, STEEL, { pos: [x, 0.88, z - 0.25] }),
+    cyl(0.015, 0.62, STEEL, { pos: [x, 0.84, z - 0.25] }),
   ];
   for (let i = 0; i < 3; i += 1)
     for (let j = 0; j < 2; j += 1)
       for (let k = 0; k < 2 + ((i + j) % 2); k += 1)
         parts.push(
-          block(0.22, 0.1, 0.2, "#ffffff", {
+          block(0.22, 0.1, 0.2, ["#dcf0fb", "#fde0e2", "#dcf0fb"][i]!, {
             pos: [x - 0.26 + i * 0.26, 0.53 + k * 0.105, z - 0.12 + j * 0.24],
           }),
-          box(0.222, 0.03, 0.202, ["#8fc7ee", "#f4a7b9", "#bfe3c6"][i]!, {
-            pos: [x - 0.26 + i * 0.26, 0.53 + k * 0.105 + 0.06, z - 0.12 + j * 0.24],
-          }),
+          ...(j === 1
+            ? [
+                artPart("mise-medicine", {
+                  at: [x - 0.26 + i * 0.26, 0.58 + k * 0.105, z + 0.222],
+                  size: [0.21, 0.094],
+                  cell: i === 1 ? 22 : 11,
+                }),
+              ]
+            : []),
         );
   return parts;
+}
+
+/** 体に いい ことの 絵（たて長。health-posters）。 */
+function healthPicture(w: number, cell: number): THREE.BufferGeometry[] {
+  const h = (w * 450) / 340;
+  return [
+    box(w + 0.04, h + 0.04, 0.02, "#ffffff", { surf: null }),
+    artPart("health-posters", { at: [0, 0, 0.0125], size: [w, h], cell }),
+  ];
+}
+/** れいぞうこの 横の 飲み物の 絵。 */
+function sidePicture(): THREE.BufferGeometry[] {
+  return [0, 1, 2].map((i) =>
+    artPart("mise-drinks", {
+      at: [0, 0.38 - i * 0.38, 0.002],
+      size: [0.34, 0.34],
+      cell: [3, 4, 0][i]!,
+    }),
+  );
+}
+/** れいぞうこの ガラス（すける 素材で 出す。ななめの 光 つき）。 */
+export function fridgeGlassGeometry(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 4; i += 1) {
+    const z = -0.7 + i * 0.8;
+    parts.push(box(0.01, 1.7, 0.76, "#ffffff", { pos: [4.36, 1.05, z] }));
+    for (const dx of [0.008, 0.012])
+      parts.push(...put(glint(0.72, 1.66), [4.352 - dx, 1.05, z], -Math.PI / 2));
+  }
+  return merge(parts);
 }
 
 /** 飲み物の れいぞうこ（右の かべ。-x を 向く。ガラスの とびら）。 */
@@ -276,7 +288,12 @@ function fridge(): THREE.BufferGeometry[] {
   const parts: THREE.BufferGeometry[] = [
     block(0.6, 0.2, len, "#e9edf1", { pos: [4.7, 0, zc] }),
     block(0.6, 0.14, len, "#e9edf1", { pos: [4.7, 1.9, zc] }),
-    ...[z0, z1].map((z) => box(0.6, 1.7, 0.022, STEEL, { pos: [4.7, 1.05, z] })),
+    // 横の 板（白。緑の 帯と 飲み物の 絵）
+    ...[z0, z1].flatMap((z) => [
+      box(0.6, 1.7, 0.03, "#f6faf7", { pos: [4.7, 1.05, z] }),
+      box(0.602, 0.1, 0.034, BRAND, { pos: [4.7, 0.42, z] }),
+    ]),
+    ...put(sidePicture(), [4.7, 1.25, z1 + 0.017]),
     box(0.02, 1.7, len - 0.1, "#dcecf5", { pos: [4.975, 1.05, zc] }),
     box(0.62, 0.12, len, BRAND, { pos: [4.7, 2.1, zc] }),
   ];
@@ -348,29 +365,47 @@ function front(): THREE.BufferGeometry[] {
   ];
   for (const x of [-4.97, -3.0, -1.0, 0.9, DOOR_X - 0.9, DOOR_X + 0.9, 4.97])
     parts.push(box(0.07, 2.45, 0.08, STEEL, { pos: [x, 1.22, z] }));
-  for (const [x, bg, ac] of [
-    [-2.0, "#ffd23f", BRAND],
-    [-0.1, BRAND, "#ffffff"],
+  for (const [x, cell] of [
+    [-2.0, 5],
+    [-0.1, 3],
   ] as const)
-    parts.push(...put(poster(0.6, 0.45, bg, ac), [x, 2.05, z - 0.05], Math.PI));
+    parts.push(...put(shopPoster(0.8, 0.4, cell), [x, 2.12, z - 0.05], Math.PI));
   return parts;
 }
 
 /** 店の 形（床・かべ・天井・たな・カウンター・入口。1つに まとめる）。 */
 export function roomGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [
-    box(ROOM_W, 0.1, ROOM_D, FLOOR, { pos: [0, -0.05, 0] }),
-    box(ROOM_W, 0.1, ROOM_D, "#ffffff", { pos: [0, WALL_H + 0.05, 0] }),
-    box(ROOM_W, WALL_H, 0.2, WHITE, { pos: [0, WALL_H / 2, -4.1] }),
-    box(0.2, WALL_H, ROOM_D, WHITE, { pos: [-5.1, WALL_H / 2, 0] }),
-    box(0.2, WALL_H, ROOM_D, WHITE, { pos: [5.1, WALL_H / 2, 0] }),
-    box(0.02, 0.12, ROOM_D, BRAND, { pos: [-4.99, 2.35, 0] }),
-    box(0.02, 0.12, ROOM_D, BRAND, { pos: [4.99, 2.35, 0] }),
+    box(ROOM_W, 0.1, ROOM_D, FLOOR, { pos: [0, -0.05, 0], surf: "stone" }),
+    box(ROOM_W, 0.1, ROOM_D, "#ffffff", { pos: [0, WALL_H + 0.05, 0], surf: null }),
+    box(ROOM_W, WALL_H, 0.2, WALL, { pos: [0, WALL_H / 2, -4.1] }),
+    box(0.2, WALL_H, ROOM_D, WALL, { pos: [-5.1, WALL_H / 2, 0] }),
+    box(0.2, WALL_H, ROOM_D, WALL, { pos: [5.1, WALL_H / 2, 0] }),
+    // 店の 色の 帯（れいぞうこの 屋根と 同じ 高さで 1本に つながる）
+    box(0.02, 0.12, ROOM_D, BRAND, { pos: [-4.99, 2.1, 0] }),
+    box(0.02, 0.12, ROOM_D, BRAND, { pos: [4.99, 2.1, 0] }),
+    // 体に いい ことの 絵（右の かべの 上・カウンターの 左右）
+    ...put(healthPicture(0.5, 0), [4.985, 2.56, 0.1], -Math.PI / 2),
+    ...put(healthPicture(0.5, 1), [4.985, 2.56, 0.72], -Math.PI / 2),
+    ...put(healthPicture(0.5, 2), [4.985, 2.56, 1.34], -Math.PI / 2),
+    ...put(healthPicture(0.62, 1), [0.2, 1.75, -3.985]),
+    ...put(healthPicture(0.56, 0), [4.6, 1.7, -3.985]),
   ];
-  for (let x = 0; x < ROOM_W; x += 1)
-    for (let z = 0; z < ROOM_D; z += 1)
-      if ((x + z) % 2 === 0)
-        parts.push(box(1, 0.004, 1, "#f8faf6", { pos: [-4.5 + x, 0.002, -3.5 + z] }));
+  // 天井の 板の つぎ目
+  for (let i = 1; i < 15; i += 1)
+    parts.push(
+      box(0.012, 0.004, ROOM_D, "#dfe7e2", {
+        pos: [-5 + i * 0.667, WALL_H - 0.002, 0],
+        surf: null,
+      }),
+    );
+  for (let i = 1; i < 12; i += 1)
+    parts.push(
+      box(ROOM_W, 0.004, 0.012, "#dfe7e2", {
+        pos: [0, WALL_H - 0.002, -4 + i * 0.667],
+        surf: null,
+      }),
+    );
   // 天井から 下げる 札の 金具（板の 字は 場面の CanvasPanel）
   for (const [x, z, w] of [[2.6, -2.95, 1.5]] as const) {
     parts.push(
@@ -387,7 +422,7 @@ export function roomGeometry(): THREE.BufferGeometry {
     ...counter(),
     ...front(),
   );
-  return merge(parts);
+  return mergeArt(parts);
 }
 
 /** 光る 部品（天井の 明かり）。 */

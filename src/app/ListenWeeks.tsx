@@ -1,18 +1,20 @@
 import { useLocation } from "wouter";
 import { kindOf, stageLabelOf } from "@/app/listen-labels";
+import { Thumb } from "@/app/thumbs";
 import { playSfx } from "@/lib/audio";
 import { useLineSaves } from "@/lib/listening/lines-store";
 import { canPractice, practiceWeeks, wholeBest } from "@/lib/listening/practice";
 import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
+import { GameIcon } from "@/ui/GameIcon";
 import { RubyText } from "@/ui/RubyText";
 
 /** 全体の ％の 小さい 棒（緑 = 100％）。 */
 function BestBar({ best }: { best: number }) {
   return (
-    <span className="h-2.5 w-full overflow-hidden rounded-full bg-[#efe2c8]" aria-hidden>
+    <span className="h-3 w-full overflow-hidden rounded-full bg-[#eadfc8]" aria-hidden>
       <span
-        className={`block h-full rounded-full ${best >= 100 ? "bg-[#1f9b6c]" : "bg-[#2d9ae8]"}`}
+        className={`block h-full rounded-full ${best >= 100 ? "bg-[var(--c-green)]" : "bg-[#4fb3d9]"}`}
         style={{ width: `${best}%` }}
       />
     </span>
@@ -26,13 +28,16 @@ export function ListenWeeks() {
   const progress = useLineSaves((s) => s.progress);
   const whole = useLineSaves((s) => s.whole);
   return (
-    <div className="flex flex-col gap-3" data-testid="listen-weeks">
+    <div
+      className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3"
+      data-testid="listen-weeks"
+    >
       {practiceWeeks().map(({ week, files }) => (
-        <section key={week} className="flex flex-col gap-2 md:flex-row" data-week={week}>
-          <h2 className="h-fit w-fit shrink-0 rounded-full bg-[#2d6fb0] px-3 pt-2.5 pb-1 text-center text-sm leading-tight font-extrabold text-white md:mt-3 md:w-24">
+        <section key={week} className="contents" data-week={week}>
+          <h2 className="sr-only">
             <RubyText text={t("listenList.week", { n: week })} />
           </h2>
-          <ul className="grid min-w-0 flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
+          <ul className="contents">
             {files.map((f) => {
               const open = canPractice(f, stages, progress);
               const best = wholeBest(f, whole[f.id], progress[f.id]);
@@ -41,40 +46,54 @@ export function ListenWeeks() {
                   <button
                     type="button"
                     disabled={!open}
-                    className={`glass flex h-full w-full flex-col items-start gap-1.5 rounded-[24px] border-[3px] px-4 py-3 text-left transition ${open ? "border-[#e6d4b3] hover:-translate-y-0.5" : "border-dashed border-[#d9c29a]"}`}
+                    className="pick-card h-full w-full items-center py-2.5 pr-4 pl-2.5 text-left disabled:bg-[#fffaeb]/85 disabled:opacity-100"
                     onClick={() => {
                       playSfx("click");
                       navigate(`/listen/${f.id}`);
                     }}
                     data-testid={`listen-open-${f.id}`}
                   >
-                    <span className="flex w-full items-center gap-2">
-                      <span aria-hidden className="text-xl">
-                        {open ? "🎧" : "🔒"}
+                    <span className="relative shrink-0">
+                      <Thumb
+                        of="talks"
+                        id={f.id}
+                        className={`h-24 w-24 ${open ? "" : "opacity-75"}`}
+                      />
+                      {!open && (
+                        <span className="absolute inset-0 grid place-items-center">
+                          <GameIcon name="lock" className="h-11 w-11" />
+                        </span>
+                      )}
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
+                      <span className="flex flex-wrap gap-1.5" aria-hidden>
+                        <span className="tag tag-teal px-2.5 text-xs">
+                          <RubyText text={t("listenList.week", { n: week })} />
+                        </span>
+                        <span className="tag px-2.5 text-xs">
+                          <RubyText text={kindOf(f)} />
+                        </span>
                       </span>
-                      <span className="text-ink min-w-0 flex-1 text-lg leading-snug font-black">
+                      <span className="text-ink text-lg leading-[1.75] font-black">
                         <RubyText text={f.title} />
                       </span>
-                      <span className="rounded-full bg-[#6e5648] px-2.5 pt-2 pb-0.5 text-xs leading-tight font-extrabold whitespace-nowrap text-white">
-                        <RubyText text={kindOf(f)} />
-                      </span>
-                    </span>
-                    {open ? (
-                      <>
-                        <BestBar best={best} />
+                      {open ? (
+                        <>
+                          <BestBar best={best} />
+                          <span className="text-cocoa text-sm leading-relaxed font-bold">
+                            <RubyText
+                              text={
+                                best > 0 ? t("listenList.full", { n: best }) : t("listenList.new")
+                              }
+                            />
+                          </span>
+                        </>
+                      ) : (
                         <span className="text-cocoa text-sm leading-relaxed font-bold">
-                          <RubyText
-                            text={
-                              best > 0 ? t("listenList.full", { n: best }) : t("listenList.new")
-                            }
-                          />
+                          <RubyText text={t("listenList.locked", { stage: stageLabelOf(f) })} />
                         </span>
-                      </>
-                    ) : (
-                      <span className="text-cocoa text-sm leading-relaxed font-bold">
-                        <RubyText text={t("listenList.locked", { stage: stageLabelOf(f) })} />
-                      </span>
-                    )}
+                      )}
+                    </span>
                   </button>
                 </li>
               );

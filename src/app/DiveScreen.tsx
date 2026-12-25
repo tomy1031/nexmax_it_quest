@@ -87,24 +87,24 @@ export default function DiveScreen() {
           />
           {/* レンズ中央の 明るいガラス風 HUD（見本と同じ白透明＋ミント〜空色バー） */}
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 pb-6">
-            <div className="flex flex-col items-center gap-2.5 rounded-[26px] border-2 border-white/90 bg-[linear-gradient(180deg,rgba(255,255,255,0.82),rgba(232,251,255,0.74))] px-8 py-4 shadow-[0_10px_28px_rgba(38,142,188,0.18)] backdrop-blur-[3px]">
+            <div className="flex flex-col items-center gap-2.5 rounded-[var(--r-card)] border-4 border-white bg-[var(--paper)] px-9 pt-5 pb-4 shadow-[var(--lift)]">
               <div
-                className="text-ink flex items-center gap-2 text-xl font-extrabold"
+                className="text-ink flex items-center gap-2 text-2xl leading-relaxed font-black"
                 data-testid="dive-status"
               >
-                <span className="inline-block h-3 w-3 rounded-full bg-[#36d498] shadow-[0_0_8px_#36d498]" />
+                <span className="inline-block h-3 w-3 rounded-full bg-[var(--c-green)]" />
                 <RubyText text={t(statusKey)} />
               </div>
-              <div className="relative h-8 w-72 overflow-hidden rounded-full border-2 border-white bg-[#d9f3fa] p-1 shadow-[inset_0_2px_6px_rgba(24,104,142,0.16)]">
+              <div className="relative h-8 w-80 overflow-hidden rounded-full bg-[#4a6d60] p-1">
                 <div
-                  className="h-full rounded-full bg-[linear-gradient(90deg,#3ad99c_0%,#42d6c8_52%,#4ec4ff_100%)] shadow-[inset_0_2px_0_rgba(255,255,255,0.55)] transition-all duration-700"
+                  className="h-full rounded-full bg-[#38b780] transition-all duration-700"
                   style={{ width: `${pct}%` }}
                 />
-                <span className="absolute inset-0 grid place-items-center text-sm font-extrabold tracking-wider text-white [text-shadow:0_1px_2px_rgba(14,88,116,0.55)]">
+                <span className="absolute inset-0 grid place-items-center text-sm font-extrabold tracking-wider text-white">
                   {pct}%
                 </span>
               </div>
-              <span className="text-xs font-extrabold tracking-[0.2em] text-[#1f7d9e]">
+              <span className="text-xs font-extrabold tracking-[0.2em] text-[var(--c-teal)]">
                 VR LINK
               </span>
             </div>
@@ -127,7 +127,7 @@ export default function DiveScreen() {
 
       <button
         type="button"
-        className="btn absolute right-4 bottom-4 rounded-full border-2 border-white/90 bg-[linear-gradient(180deg,#fffef9,#f4ecde)] px-5 py-2 text-sm text-[#47352b] shadow-[0_4px_12px_rgba(36,120,162,0.22)]"
+        className="btn btn-sub absolute right-4 bottom-4 px-5 pt-2.5 pb-1.5 text-base leading-snug"
         onClick={() => navigate("/stages")}
       >
         <RubyText text={t("dive.skip")} />

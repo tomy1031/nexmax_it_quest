@@ -7,6 +7,7 @@ import { speakJa, stopSpeak } from "@/lib/speak";
 import { t, type UiKey } from "@/lib/t";
 import type { IdoData, IdoPlace, IdoStory } from "@/content/schema";
 import { GlossChips } from "@/ui/GlossChips";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 import idoJson from "@content/ido.json";
@@ -53,14 +54,14 @@ function parseMode(mode: string): IdoMode {
 function Phone({ place, children }: { place: IdoPlace; children: React.ReactNode }) {
   return (
     <div
-      className="pop text-ink flex h-[min(88vh,var(--panel-h),700px)] w-full max-w-[400px] flex-col overflow-hidden rounded-[40px] border-[10px] border-[#2d2a33] bg-[#fffdf7] shadow-[0_18px_44px_rgba(40,30,30,0.35)]"
+      className="pop text-ink phone-body flex h-[min(88vh,var(--panel-h),700px)] w-full max-w-[410px] flex-col overflow-hidden bg-[var(--paper)]"
       data-testid="ido-phone"
     >
-      <header className="flex items-center gap-2 bg-[linear-gradient(90deg,#1f4f7a,#2f6f9a)] px-4 pt-3 pb-2.5 text-white">
-        <span className="rounded-lg bg-white/20 px-2 py-0.5 text-lg font-black tracking-widest">
+      <header className="flex shrink-0 items-center gap-2.5 bg-[var(--c-teal)] px-4 pt-3.5 pb-2.5 text-white">
+        <span className="rounded-[0.8rem] bg-[#fff7e2] px-2.5 py-0.5 text-lg font-black tracking-widest text-[#1a6b76]">
           IDO
         </span>
-        <span className="truncate text-lg font-extrabold">
+        <span className="truncate pt-1 text-xl font-black">
           <RubyText text={place.name} />
         </span>
       </header>
@@ -98,7 +99,7 @@ function StartView({ onDone }: { onDone: () => void }) {
   };
   return (
     <div className="flex flex-1 flex-col gap-3 p-4" data-testid="ido-start">
-      <p className="text-center text-xl font-extrabold text-[#1f4f7a]">
+      <p className="text-center text-2xl leading-relaxed font-black text-[#1a6b76]">
         <RubyText text={t("ido.startTitle")} />
       </p>
       {rows.map((r) => (
@@ -113,11 +114,7 @@ function StartView({ onDone }: { onDone: () => void }) {
                 <button
                   key={o.id}
                   type="button"
-                  className={`min-h-11 rounded-full border-2 px-4 text-lg font-bold ${
-                    on
-                      ? "border-[#1f4f7a] bg-[#1f4f7a] text-white"
-                      : "border-[#d9cbb0] bg-white text-[#3b2c23]"
-                  }`}
+                  className="pick-card min-h-0 items-center rounded-full px-4 pt-2 pb-1 text-lg"
                   aria-pressed={on}
                   onClick={() => setPick((p) => ({ ...p, [r.id]: o.id }))}
                   data-testid={`ido-${r.id}-${o.id}`}
@@ -160,7 +157,7 @@ function Frame({ story, index }: { story: IdoStory; index: number }) {
         />
       ) : (
         <span aria-hidden className="text-[96px] drop-shadow-[0_6px_12px_rgba(0,0,0,0.3)]">
-          {f.icon}
+          <EmojiText text={f.icon} />
         </span>
       )}
       <span className="absolute top-2 left-2 rounded-full bg-black/45 px-2.5 py-0.5 text-sm font-bold text-white">
@@ -198,11 +195,7 @@ function StoryView({
       data-frame={i}
     >
       <div className="flex items-center gap-2 px-4 py-2">
-        <span
-          className={`rounded-full px-3 py-0.5 text-sm font-extrabold text-white ${
-            story.free ? "bg-[#2f7d5b]" : "bg-[#9a4a1f]"
-          }`}
-        >
+        <span className={`tag ${story.free ? "tag-green" : "tag-amber"}`}>
           <RubyText text={t(story.free ? "ido.free" : "ido.paid")} />
         </span>
         <span className="text-xl font-extrabold">
@@ -219,7 +212,7 @@ function StoryView({
       <div className="mt-auto flex flex-col gap-2 p-4">
         {last && story.free && !onBack && (
           <p
-            className="rounded-2xl bg-[#fff1d6] px-3 py-2 text-center text-lg font-extrabold text-[#8a4b12]"
+            className="rounded-[1.1rem] bg-[#fff0bd] px-4 pt-3 pb-2 text-center text-lg font-extrabold text-[#6b450a]"
             data-testid="ido-more"
           >
             <RubyText text={t("ido.more")} />
@@ -267,31 +260,31 @@ function TicketView({ place, onDone }: { place: IdoPlace; onDone: () => void }) 
       data-testid="ido-ticket"
       data-state={bought ? "bought" : "buy"}
     >
-      <div className="rounded-3xl border-2 border-dashed border-[#c9a24a] bg-[#fff8e6] p-4 text-center">
+      <div className="rounded-[1.2rem] bg-[linear-gradient(180deg,#d9f1ea,#c4e7de)] px-5 pt-6 pb-4 text-center [mask:radial-gradient(circle_0.75rem_at_0_50%,#0000_97%,#000)_0_0/51%_100%_no-repeat,radial-gradient(circle_0.75rem_at_100%_50%,#0000_97%,#000)_100%_0/51%_100%_no-repeat]">
         <p className="text-2xl font-extrabold">
-          🎟️ <RubyText text={t("ido.ticketTitle")} />
+          <EmojiPic ch="🎟️" /> <RubyText text={t("ido.ticketTitle")} />
         </p>
         <p className="mt-1 text-lg font-bold">
           <RubyText text={t("ido.ticketBody")} />
         </p>
-        <p className="mt-2 text-4xl font-black text-[#9a4a1f]" data-testid="ido-price">
+        <p className="mt-3 text-5xl font-black text-[#1a6b76]" data-testid="ido-price">
           <RubyText text={t("ido.price", { price: place.price.toLocaleString("en-US") })} />
         </p>
       </div>
       <ul className="flex flex-col gap-1.5 text-lg font-bold">
         {place.stories.map((s) => (
           <li key={s.id} className="flex items-center gap-2">
-            <span aria-hidden>{s.free || bought ? "🔓" : "🔒"}</span>
+            <EmojiPic ch={s.free || bought ? "🔓" : "🔒"} className="text-2xl" />
             <RubyText text={s.spot} />
           </li>
         ))}
         <li className="flex items-center gap-2">
-          <span aria-hidden>{bought ? "🔓" : "🔒"}</span>
+          <EmojiPic ch={bought ? "🔓" : "🔒"} className="text-2xl" />
           <RubyText text={t("ido.mapTitle")} />
         </li>
       </ul>
       <p
-        className="rounded-2xl bg-[#eef2f6] px-3 py-2 text-base font-bold text-[#3d4b5c]"
+        className="cream-box rounded-[1.1rem] px-4 pt-2.5 pb-1.5 text-base font-bold"
         data-testid="ido-fake"
       >
         <RubyText text={t("ido.fake")} />
@@ -341,13 +334,13 @@ function MapView({ place, onDone }: { place: IdoPlace; onDone: () => void }) {
     );
   return (
     <div className="flex flex-1 flex-col gap-2 p-3" data-testid="ido-map">
-      <p className="text-center text-xl font-extrabold text-[#1f4f7a]">
-        🗺️ <RubyText text={t("ido.mapTitle")} />
+      <p className="text-center text-2xl leading-relaxed font-black text-[#1a6b76]">
+        <EmojiPic ch="🗺️" /> <RubyText text={t("ido.mapTitle")} />
       </p>
       {/* 作り物の 地図（緑の 公園・水色の 堀・石垣の 四角）。点は データの x・y（%） */}
-      <div className="relative aspect-[10/9] w-full shrink-0 overflow-hidden rounded-3xl border-2 border-[#c7dcb3] bg-[#dff0cf]">
+      <div className="relative aspect-[10/9] w-full shrink-0 overflow-hidden rounded-[var(--r-card)] border-4 border-white shadow-[var(--lift-s)] [background:radial-gradient(#b7dba0_2px,transparent_2.6px)_0_0/22px_22px,linear-gradient(#d6edc4,#c9e6b4)]">
         <div className="absolute inset-[12%] rounded-[28px] border-[10px] border-[#9fd3ee]" />
-        <div className="absolute inset-[24%] rounded-2xl border-4 border-[#b9ab94] bg-[#efe6d4]" />
+        <div className="absolute inset-[24%] rounded-2xl border-4 border-[#c9bda6] bg-[#f5ecd9]" />
         {place.stories.map((s) => (
           <button
             key={s.id}
@@ -358,10 +351,10 @@ function MapView({ place, onDone }: { place: IdoPlace; onDone: () => void }) {
             data-testid={`ido-spot-${s.id}`}
             data-seen={seen.has(s.id) ? "1" : "0"}
           >
-            <span className="grid h-9 w-9 place-items-center rounded-full border-2 border-white bg-[#c4422f] text-lg text-white shadow-md">
-              {seen.has(s.id) ? "✓" : "▶"}
+            <span className="grid h-11 w-11 [transform:rotate(-45deg)] place-items-center rounded-[50%_50%_50%_0.4rem] border-4 border-white bg-[var(--c-coral)] text-lg text-white shadow-[var(--lift-s)] [&>*]:[transform:rotate(45deg)]">
+              <span>{seen.has(s.id) ? "✓" : "▶"}</span>
             </span>
-            <span className="mt-0.5 rounded-full bg-[#2d2a33] px-2 text-sm font-bold whitespace-nowrap text-white">
+            <span className="mt-1.5 rounded-full bg-[#47352b] px-3 pt-1 text-sm font-bold whitespace-nowrap text-white">
               <RubyText text={s.spot} />
             </span>
           </button>
@@ -375,11 +368,11 @@ function MapView({ place, onDone }: { place: IdoPlace; onDone: () => void }) {
           >
             <span
               aria-hidden
-              className="grid h-8 w-8 place-items-center rounded-xl bg-white text-lg shadow"
+              className="grid h-10 w-10 place-items-center rounded-full bg-white text-2xl leading-none shadow-[var(--lift-s)]"
             >
-              {s.icon}
+              <EmojiText text={s.icon} />
             </span>
-            <span className="mt-0.5 rounded-full bg-white/90 px-1.5 text-xs font-bold whitespace-nowrap">
+            <span className="mt-0.5 rounded-full bg-white/90 px-2 pt-0.5 text-xs font-bold whitespace-nowrap">
               <RubyText text={s.name} />
             </span>
           </span>
@@ -390,8 +383,9 @@ function MapView({ place, onDone }: { place: IdoPlace; onDone: () => void }) {
       </p>
       <ul className="flex flex-wrap gap-1.5 text-sm font-bold">
         {(Object.keys(KIND_KEY) as (keyof typeof KIND_KEY)[]).map((k) => (
-          <li key={k} className="rounded-full border border-[#e2d4b8] bg-white px-2.5 py-0.5">
-            {place.shops.find((s) => s.kind === k)?.icon} <RubyText text={t(KIND_KEY[k])} />
+          <li key={k} className="cream-box rounded-full px-3 pt-1">
+            <EmojiText text={place.shops.find((s) => s.kind === k)?.icon ?? ""} />{" "}
+            <RubyText text={t(KIND_KEY[k])} />
           </li>
         ))}
       </ul>
@@ -449,7 +443,7 @@ function MineView({ onDone }: { onDone: () => void }) {
         />
       ) : (
         <div className="flex flex-1 flex-col gap-2.5 p-4" data-testid="ido-mine">
-          <p className="text-center text-xl font-extrabold text-[#1f4f7a]">
+          <p className="text-center text-2xl leading-relaxed font-black text-[#1a6b76]">
             <RubyText text={t("idoKikaku.mineTitle")} />
           </p>
           <ul className="flex flex-col gap-1.5">
@@ -457,16 +451,12 @@ function MineView({ onDone }: { onDone: () => void }) {
               <li key={s.id}>
                 <button
                   type="button"
-                  className="flex min-h-12 w-full items-center gap-2 rounded-2xl border-2 border-[#d9cbb0] bg-white px-3 text-left text-lg font-extrabold"
+                  className="pick-card w-full items-center gap-2 px-3 text-left text-lg"
                   onClick={() => setStory(s.id)}
                   data-testid={`ido-mine-${s.id}`}
                   data-seen={seen.has(s.id) ? "1" : "0"}
                 >
-                  <span
-                    className={`rounded-full px-2.5 pt-1 pb-0.5 text-sm text-white ${
-                      s.free ? "bg-[#2f7d5b]" : "bg-[#9a4a1f]"
-                    }`}
-                  >
+                  <span className={`tag ${s.free ? "tag-green" : "tag-amber"}`}>
                     <RubyText text={t(s.free ? "ido.free" : "ido.paid")} />
                   </span>
                   <RubyText text={s.spot} />
@@ -480,27 +470,26 @@ function MineView({ onDone }: { onDone: () => void }) {
           <GlossChips texts={stories.map((s) => s.spot)} />
           {plan.price > 0 && (
             <p className="text-base font-bold" data-testid="ido-mine-price">
-              🎟️ <RubyText text={t("ido.price", { price: plan.price.toLocaleString("en-US") })} />
+              <EmojiPic ch="🎟️" />{" "}
+              <RubyText text={t("ido.price", { price: plan.price.toLocaleString("en-US") })} />
             </p>
           )}
           {place.shops.length > 0 && (
             <p className="flex flex-wrap gap-1.5 text-sm font-bold">
               {place.shops.map((s) => (
-                <span
-                  key={s.id}
-                  className="rounded-full border border-[#e2d4b8] bg-white px-2.5 py-0.5"
-                >
-                  {s.icon} <RubyText text={s.name} />
+                <span key={s.id} className="cream-box rounded-full px-3 pt-1">
+                  <EmojiText text={s.icon} /> <RubyText text={s.name} />
                 </span>
               ))}
             </p>
           )}
           {plan.reward && (
             <p
-              className="rounded-2xl bg-[#fff1d6] px-3 py-2 text-base font-extrabold text-[#8a4b12]"
+              className="rounded-[1.1rem] bg-[#fff0bd] px-4 pt-2.5 pb-1.5 text-base font-extrabold text-[#6b450a]"
               data-testid="ido-mine-reward"
             >
-              🏅 <RubyText text={t("idoKikaku.mineReward", { reward: plan.reward })} />
+              <EmojiPic ch="🏅" />{" "}
+              <RubyText text={t("idoKikaku.mineReward", { reward: plan.reward })} />
             </p>
           )}
           <button
@@ -546,11 +535,11 @@ function IdoWrite({ onDone }: { onDone: () => void }) {
   const hints: UiKey[] = ["ido.hint1", "ido.hint2", "ido.hint3"];
   return (
     <div
-      className="glass-rainbow pop text-ink flex w-full max-w-2xl flex-col gap-3 rounded-[30px] p-5"
+      className="pop text-ink clip-board flex max-h-[var(--panel-h)] w-full max-w-2xl flex-col gap-3 overflow-y-auto px-6 pt-5 pb-5"
       data-testid="ido-write"
       data-state={ok ? "ok" : "write"}
     >
-      <h3 className="text-2xl font-extrabold">
+      <h3 className="text-3xl leading-relaxed font-black">
         <RubyText text={t("ido.writeTitle")} />
       </h3>
       <p className="text-cocoa text-lg font-bold">
@@ -558,13 +547,10 @@ function IdoWrite({ onDone }: { onDone: () => void }) {
       </p>
       {ok ? (
         <>
-          <p
-            className="rounded-2xl bg-white px-4 py-3 text-xl font-bold"
-            data-testid="ido-write-sent"
-          >
+          <p className="paper-card px-5 pt-4 pb-2.5 text-xl font-bold" data-testid="ido-write-sent">
             <RubyText text={ok} />
           </p>
-          <p className="text-lg font-extrabold text-[#157a4e]" data-testid="ido-write-ok">
+          <p className="say-ok text-lg" data-testid="ido-write-ok">
             <RubyText text={t("ido.writeOk")} />
           </p>
           <button
@@ -589,7 +575,7 @@ function IdoWrite({ onDone }: { onDone: () => void }) {
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.nativeEvent.isComposing && text.trim()) send();
             }}
-            className="text-ink min-h-14 rounded-2xl border-2 border-[#e6d4b3] bg-white px-4 text-xl font-bold outline-none focus:border-[#2f7d5b]"
+            className="input min-h-14 text-xl"
             aria-label={t("ido.writeTitle")}
             data-testid="ido-write-input"
           />
@@ -601,7 +587,7 @@ function IdoWrite({ onDone }: { onDone: () => void }) {
           {unsure && (
             <ul className="flex flex-wrap gap-2 text-lg font-bold" data-testid="ido-write-places">
               {IDO.places[0]!.stories.map((s) => (
-                <li key={s.id} className="rounded-xl border-2 border-[#e2d4b8] bg-white px-3 py-1">
+                <li key={s.id} className="cream-box rounded-full px-4 pt-2 pb-0.5">
                   <RubyText text={s.spot} />
                 </li>
               ))}
@@ -610,7 +596,7 @@ function IdoWrite({ onDone }: { onDone: () => void }) {
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
-              className="btn btn-ghost min-h-10 px-4 text-base"
+              className="btn btn-sub min-h-10 px-4 text-base"
               disabled={hint >= hints.length}
               onClick={() => setHint((h) => Math.min(h + 1, hints.length))}
               data-testid="ido-write-hint"
@@ -631,7 +617,7 @@ function IdoWrite({ onDone }: { onDone: () => void }) {
             <ol className="flex flex-col gap-1 text-lg font-bold" data-testid="ido-write-hints">
               {hints.slice(0, hint).map((k) => (
                 <li key={k}>
-                  💡 <RubyText text={t(k)} />
+                  <EmojiPic ch="💡" /> <RubyText text={t(k)} />
                 </li>
               ))}
             </ol>
