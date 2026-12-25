@@ -81,11 +81,11 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   // 1. 最初は 3D「バーチャル空間 Osaka」球体マップが開く
   await expect(page.getByTestId("osaka-planet-screen")).toBeVisible();
   await expect(page.getByTestId("osaka-planet-canvas")).toBeVisible();
-  await expect(page.getByTestId("select-progress")).toContainText("2 / 66");
+  await expect(page.getByTestId("select-progress")).toContainText("2 / 68");
 
-  // 全 66 ステージが 案件ごとの 14 エリア（仕事 9・町の 生活 5。はじめての チケットと 自社開発を 足した）に 整理されている（docs/design/13_週ごとの並び.md §14）
+  // 全 68 ステージが 案件ごとの 14 エリア（仕事 9・町の 生活 5。はじめての チケットと 自社開発を 足した）に 整理されている（docs/design/13_週ごとの並び.md §14）
   const all = await allSpots(page);
-  expect(all).toHaveLength(66);
+  expect(all).toHaveLength(68);
   expect(all.find((s) => s.id === "life")).toMatchObject({ cleared: true, locked: false });
   expect(all.find((s) => s.id === "konbini")).toMatchObject({ cleared: false, locked: true });
   // 入社の 日: ランチの あとは バグ探し（ステージ2）。セキュリティは 第3週の エリアなので まだ 開かない
@@ -220,9 +220,9 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await expect(page.getByTestId("shop-words-lunch")).toContainText("2 /");
 
   // 3. エリアの切り替えとステージ選択（エリアごとの ステージの 並びは src/app/stage-order.ts）
-  // はじめての チケット（第2週）→ コンビニの 次
+  // はじめての チケット・2つ目の チケット（第2週）→ コンビニの 次
   await page.getByTestId("area-tab-tickets").click();
-  await expect.poll(() => areaSpotIds(page)).toEqual(["ticket"]);
+  await expect.poll(() => areaSpotIds(page)).toEqual(["ticket", "ticket2"]);
 
   // 会社の データを 守る→ ロック中の セキュリティも 押せる
   await page.getByTestId("area-tab-protect").click();
