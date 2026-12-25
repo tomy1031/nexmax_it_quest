@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import {
+  STAGE_TEST_TIMEOUT,
+  STAGE_TIME,
   passListening,
   STEP_TIMEOUT,
   passWordPreview,
@@ -320,7 +322,7 @@ async function runStage(page: Page, voice: boolean) {
     miseru: ["600円です。", "600円で、6ポイントです。"],
     hanashi: ["決まりです。", "200円から、1ポイントです。"],
   };
-  const deadline = Date.now() + 16 * 60 * 1000;
+  const deadline = Date.now() + STAGE_TIME;
   const shot = async (name: string, wait = 1500) => {
     if (seen.has(name)) return;
     seen.add(name);
@@ -467,14 +469,14 @@ async function runStage(page: Page, voice: boolean) {
 }
 
 test("SES 仕様書の とおりに 作る を 声の 会話で 通す", async ({ page }) => {
-  test.setTimeout(18 * 60 * 1000);
+  test.setTimeout(STAGE_TEST_TIMEOUT);
   await runStage(page, true);
 });
 
 test("SES 仕様書の とおりに 作る を キーが 無い 人の 道（書いて 伝える）で 通す", async ({
   page,
 }) => {
-  test.setTimeout(18 * 60 * 1000);
+  test.setTimeout(STAGE_TEST_TIMEOUT);
   await runStage(page, false);
 });
 

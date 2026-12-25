@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from "react";
+import { useFrame } from "@react-three/fiber";
 import * as T from "three";
 import { Craft, earth, frame, rad, type Site, type Point } from "./craft";
 import {
@@ -9,11 +10,29 @@ import {
   terrace,
   keep,
   wheel,
-  tower,
   pagoda,
   station,
   library,
 } from "./facades";
+import {
+  arcade,
+  brickHouse,
+  danjiri,
+  deer,
+  gate,
+  glassTower,
+  goldenHall,
+  greatTemple,
+  octopusShop,
+  rooftopWheel,
+  runnerSign,
+  signShop,
+  skyGarden,
+  tsutenkaku,
+} from "./landmarks";
+import { sunlit, type Clock } from "./light";
+import { poles, pond, Water } from "./poles";
+import { signAtlas, Signs } from "./signs";
 import { river, waterfront, terrain, type Shadow } from "./quays";
 import { orchard } from "./orchard";
 import { AREA_GLOBE_COORDS, LIBRARY_SITE, PLANET_RADIUS } from "./planet-layout";
@@ -39,6 +58,8 @@ export function libraryLabelPoint() {
 export function scenery(night: boolean, low: boolean, season: Season) {
   const shadows: Shadow[] = [];
   const c = new Craft(night, low);
+  const signs = new Signs();
+  const water = new Water(night);
   const buildings = ids.map((id) => {
     const block = new Craft(night, low);
     district(block, id);
@@ -52,14 +73,69 @@ export function scenery(night: boolean, low: boolean, season: Season) {
     draw(c);
     shadows.push([site, s * 16, s * 11, s * 3]);
   };
-  model(2, 42, -24, 0.58, keep);
-  model(4, 16, -14, 0.363, station);
-  model(-51, 18, 55, 0.485, wheel);
-  model(33, 25, -36, 0.55, tower);
+  // 正面 = 大阪。城・通天閣・梅田・道頓堀
+  model(2, 42, -20, 0.62, keep);
+  model(4, 16, -14, 0.363, (b) => {
+    station(b);
+    signs.add(b, "station", 0, 0.83, 0.33, 0.5, 0.22);
+    b.box(0, 0.83, 0.31, 0.53, 0.25, 0.03, "#1b2d57");
+  });
+  model(-51, 18, 50, 0.45, rooftopWheel);
+  model(33, 25, -30, 0.56, (b) => tsutenkaku(b, signs));
+  model(-39, 35, 30, 0.47, skyGarden);
+  model(52, 36, -26, 0.4, glassTower);
+  c.at([-20, -21.5], 10, 0.075, 62, 0.5);
+  runnerSign(c, signs);
+  shadows.push([[-20, -21.5], 9, 6.5, 2]);
+  model(-36, -28, 28, 0.38, (b) => octopusShop(b, signs));
+  model(9, -30, -8, 0.36, (b) => signShop(b, signs, "kushikatsu", "#ff9b28", "#ffe2bb"));
+  model(21, -40, -16, 0.4, (b) => arcade(b, signs));
+  model(-27, -34, 22, 0.24, (b) => signShop(b, signs, "okonomiyaki", "#1c9c93", "#fff4d6"));
+  model(-13, -33, 6, 0.24, (b) => signShop(b, signs, "udon", "#386587", "#ffe2bb"));
+  model(46, 15, -44, 0.25, (b) => signShop(b, signs, "ramen", "#e53e24", "#fff4d6"));
+  model(43, -42, -34, 0.24, (b) => signShop(b, signs, "gyoza", "#386587", "#ffd9a6"));
+  // だんじり（大通りを 走る）
+  c.at([-19, 3.4], 62, 0.03, 66, 0.31);
+  danjiri(c);
+  // 裏 = 京都・奈良・神戸
   model(125, 21, -19, 0.45, (b) => {
     terrace(b);
     pagoda(b, 5);
   });
+  model(157, 51, 8, 0.46, goldenHall);
+  model(97, 47, -4, 0.5, (b) => {
+    terrace(b, 1.42, 0.9);
+    greatTemple(b);
+  });
+  for (const [x, y, a] of [
+    [92, 37, -40],
+    [101, 36.5, 100],
+    [109, 37.5, -70],
+    [118, 43, 30],
+    [121, 39, 60],
+  ].slice(0, low ? 3 : 5) as [number, number, number][]) {
+    c.at([x, y], a, 0.004, 62, 0.13);
+    deer(c);
+  }
+  const gates = low ? 6 : 11;
+  for (let i = 0; i < gates; i++) {
+    const t = i / (gates - 1),
+      x = 157 + 25 * t;
+    c.at([x, -9 + 8 * t * t], 72 - 24 * t, 0.002, 52, 0.19);
+    gate(c);
+  }
+  model(-88, 50, 16, 0.4, brickHouse);
+  // 神戸の 山
+  for (const [x, y, r, h] of [
+    [-108, 61, 0.19, 0.23],
+    [-125, 58, 0.15, 0.17],
+    [-92, 64, 0.16, 0.19],
+  ] as [number, number, number, number][]) {
+    c.at([x, y], 20, -0.02, 66);
+    c.drum(0, 0, 0, r, h * 0.55, "#4f9440", low ? 7 : 11, r * 0.62);
+    c.drum(0, h * 0.55, 0, r * 0.62, h * 0.45, "#7ab84a", low ? 7 : 11, r * 0.12);
+    shadows.push([[x, y], (r * 60) / Math.cos(y * rad), r * 46, 2]);
+  }
   model(-129, 26, 18, 0.49, (b) => {
     terrace(b);
     shop(b, "#407585", "#ffd7ba", "#a33139");
@@ -71,13 +147,9 @@ export function scenery(night: boolean, low: boolean, season: Season) {
   });
   const city: [number, number, number, number, number][] = [
     [-68, 41, 0.352, 34, 4],
-    [-50, 41, 0.35, 24, 3],
-    [-43, 31, 0.28, 23, 2],
-    [51, 34, 0.328, -26, 3],
+    [-57, 45, 0.3, 24, 3],
     [55, 10, 0.26, -52, 2],
     [50, 20, 0.33, -29, 3],
-    [-15, -29, 0.296, 31, 1],
-    [23, -40, 0.325, -51, 2],
     [-104, 44, 0.32, 19, 3],
     [-139, 9, 0.36, 18, 3],
     [76, -7, 0.327, 19, 3],
@@ -85,16 +157,17 @@ export function scenery(night: boolean, low: boolean, season: Season) {
     [150, -10, 0.31, -23, 3],
     [-81, 18, 0.27, 12, 3],
   ];
-  for (const [i, [x, y, s, a, n]] of city.entries())
+  for (const [i, [x, y, s, a, n]] of city.entries()) {
+    // 軽い 画質では、名所で ない ビルを 少し へらす
+    if (low && i % 3 === 2) continue;
     model(x, y, a, s, (b) => {
       terrace(b);
       office(b, n, ["#5783aa", "#9f5635", "#397875"][i % 3]!, 1 + (i % 3));
     });
+  }
   const shops: [number, number, number, number][] = [
-    [-34, -27, 0.34, 42],
-    [-38, 24, 0.23, 19],
-    [9, -41, 0.242, 24],
-    [39, -41, 0.229, -42],
+    [-36, 22, 0.23, 19],
+    [6, -41, 0.23, 14],
     [-112, -11, 0.25, 30],
     [-91, -12, 0.29, -26],
     [-123, 26, 0.26, 25],
@@ -106,9 +179,9 @@ export function scenery(night: boolean, low: boolean, season: Season) {
     [102, 22, 0.28, -20],
     [-49, -15, 0.248, 24],
     [-66, 3, 0.28, 28],
-    [-2, -31, 0.238, 9],
   ];
-  for (const [i, [x, y, s, a]] of shops.entries())
+  for (const [i, [x, y, s, a]] of shops.entries()) {
+    if (low && i % 4 === 3) continue;
     model(x, y, a, s, (b) => {
       terrace(b);
       shop(
@@ -119,33 +192,7 @@ export function scenery(night: boolean, low: boolean, season: Season) {
         i % 2 === 0,
       );
     });
-  // Original running silhouette on a cobalt shop sign, not the photographed advertisement.
-  model(-25, -26, 22, 0.31, (b) => {
-    b.box(0, 0.49, 0, 0.622, 1.01, 0.11, "#fb5032");
-    b.pane(0, 0.498, 0.06, 0.549, 0.946, "#135999");
-    const circle = (x: number, y: number, z: number, r: number, ink: string) => {
-      b.face(
-        ink,
-        1,
-        Array.from({ length: 12 }, (_, i): Point => [
-          x + r * Math.cos((i * Math.PI) / 6),
-          y + r * Math.sin((i * Math.PI) / 6),
-          z,
-        ]),
-      );
-    };
-    circle(0, 0.544, 0.064, 0.214, "#ff8c24");
-    circle(0.022, 0.797, 0.069, 0.072, "#fff4da");
-    b.pane(0, 0.094, 0.068, 0.422, 0.017, "!#72ecfa");
-    const line = (a: Site, d: Site) => b.beam([...a, 0.082], [...d, 0.082], 0.054, "#ffffff");
-    line([0.003, 0.693], [-0.075, 0.426]);
-    line([-0.205, 0.625], [-0.02, 0.676]);
-    line([-0.021, 0.676], [0.178, 0.525]);
-    line([0.178, 0.525], [0.245, 0.663]);
-    line([-0.075, 0.426], [0.138, 0.426]);
-    line([0.138, 0.426], [0.188, 0.219]);
-    line([-0.075, 0.426], [-0.201, 0.147]);
-  });
+  }
   const books = new Craft(night, low);
   books.at(librarySite, LIBRARY.yaw, libraryLift, LIBRARY.tilt, LIBRARY.size);
   terrace(books);
@@ -153,7 +200,7 @@ export function scenery(night: boolean, low: boolean, season: Season) {
   shadows.push([librarySite, 7, 5, 1.6]);
   waterfront(c);
   // One boat on either side of the globe. The bow and wheelhouse follow the river tangent.
-  for (const x of [-15, 109]) {
+  for (const x of [16, 109]) {
     c.at([x, river(x) - 1.3], 0, 0.031, 34);
     c.m.multiply(
       new T.Matrix4().makeRotationY(Math.atan((river(x + 1) - river(x - 1)) * 0.5) + 0.1),
@@ -179,11 +226,10 @@ export function scenery(night: boolean, low: boolean, season: Season) {
     [41, -14],
     [-46, -10],
     [-36, -12],
-    [-32, -19],
-    [-24, -17],
-    [-8, -16],
-    [1, -21],
-    [10, -22],
+    [-30, -14.6],
+    [-9, -13.6],
+    [3, -20.5],
+    [16, -26],
     [35, -20],
     [-4, 27],
     [-31, 29],
@@ -208,7 +254,8 @@ export function scenery(night: boolean, low: boolean, season: Season) {
     [110, 11],
     [141, 9],
   ];
-  for (const site of lamps) {
+  for (const [i, site] of lamps.entries()) {
+    if (low && i % 2) continue;
     c.at(site, 0, 0.002, 50);
     c.box(0, 0.076, 0, 0.013, 0.152, 0.013, "#443442");
     c.box(0, 0.024, 0, 0.027, 0.048, 0.027, "#3a3843");
@@ -222,16 +269,22 @@ export function scenery(night: boolean, low: boolean, season: Season) {
     }
     shadows.push([site, 1.4, 0.91, 0.65]);
   }
-  // A small, warm station canopy supports the observation platform.
-  model(33, 25, -36, 0.55, (base) => {
-    terrace(base, 0.74, 0.55);
-    base.box(0, 0.066, 0, 0.287, 0.134, 0.178, "#b76439");
-    base.pane(0, 0.077, 0.091, 0.16, 0.123, "!#ffd361");
-  });
+  // 大阪城の ほり・金の お寺の 池
+  pond(c, water, [2, 42.6], 0.47, 0.44, [0.83, 0.83]);
+  pond(c, water, [155, 41.5], 0.25, 0.105);
+  poles(c, water, shadows);
   const foliage = orchard(c, season, shadows);
   const surface = terrain(low, night, season, shadows);
   const town = c.build();
-  return { buildings, town, surface, foliage, books: books.build() };
+  return {
+    buildings,
+    town,
+    surface,
+    foliage,
+    books: books.build(),
+    water: water.build(),
+    signs: signs.build(),
+  };
 }
 function outline(id: AreaTheme) {
   const c = new Craft(false, false);
@@ -258,7 +311,10 @@ export function RiverTown({
   onSelect,
   onHover,
   onLibrary,
+  still,
 }: {
+  /** 動きを 止める（画質「軽い」・動きを 減らす 設定）。水の きらめきも 止まる。 */
+  still: boolean;
   night: boolean;
   low: boolean;
   season: Season;
@@ -269,9 +325,44 @@ export function RiverTown({
   onHover: (id: AreaTheme | null) => void;
   onLibrary: () => void;
 }) {
-  const { buildings, surface, town, foliage, books } = useMemo(
+  const { buildings, surface, town, foliage, books, water, signs } = useMemo(
     () => scenery(night, low, season),
     [night, low, season],
+  );
+  const time = useMemo<Clock>(() => ({ value: 0 }), []);
+  useFrame(({ clock }) => {
+    if (!still) time.value = clock.elapsedTime;
+  });
+  const look = useMemo(() => {
+    const side = T.DoubleSide;
+    const atlas = signAtlas();
+    return {
+      atlas,
+      ground: sunlit(night, { map: surface }, 0.36),
+      solid: sunlit(night, { vertexColors: true, side }, 0.13),
+      leaf: sunlit(
+        night,
+        {
+          map: foliage.map,
+          vertexColors: true,
+          side,
+          color: night ? "#909adb" : "#ffffff",
+          alphaTest: 0.33,
+          alphaToCoverage: !low,
+        },
+        0.13,
+      ),
+      water: sunlit(night, { vertexColors: true, side }, 0.36, time),
+      // 看板は 夜も 明るい まま（灯りの かわり）
+      sign: new T.MeshBasicMaterial({ map: atlas, side, toneMapped: false }),
+    };
+  }, [night, low, surface, foliage, time]);
+  useEffect(
+    () => () => {
+      look.atlas.dispose();
+      for (const m of [look.ground, look.solid, look.leaf, look.water, look.sign]) m.dispose();
+    },
+    [look],
   );
   const ring = useMemo(() => outline(focus), [focus]);
   useEffect(() => () => ring.dispose(), [ring]);
@@ -283,50 +374,43 @@ export function RiverTown({
       foliage.geometry.dispose();
       foliage.map.dispose();
       books.dispose();
+      water.dispose();
+      signs.dispose();
     },
-    [buildings, surface, town, foliage, books],
+    [buildings, surface, town, foliage, books, water, signs],
   );
   return (
     <>
-      <mesh onClick={(e) => e.stopPropagation()} onPointerOver={(e) => e.stopPropagation()}>
-        <sphereGeometry args={[PLANET_RADIUS, low ? 56 : 100, low ? 36 : 64]} />
-        <meshBasicMaterial map={surface} toneMapped={false} />
+      <mesh
+        material={look.ground}
+        onClick={(e) => e.stopPropagation()}
+        onPointerOver={(e) => e.stopPropagation()}
+      >
+        <sphereGeometry args={[PLANET_RADIUS, low ? 44 : 100, low ? 26 : 64]} />
       </mesh>
-      <mesh geometry={town} raycast={() => null}>
-        <meshBasicMaterial vertexColors side={T.DoubleSide} toneMapped={false} />
-      </mesh>
-      <mesh geometry={foliage.geometry} raycast={() => null}>
-        <meshBasicMaterial
-          map={foliage.map}
-          vertexColors
-          side={T.DoubleSide}
-          color={night ? "#909adb" : "#ffffff"}
-          alphaTest={0.33}
-          alphaToCoverage={!low}
-          toneMapped={false}
-        />
-      </mesh>
+      <mesh geometry={town} material={look.solid} raycast={() => null} />
+      <mesh geometry={water} material={look.water} raycast={() => null} />
+      <mesh geometry={signs} material={look.sign} raycast={() => null} />
+      <mesh geometry={foliage.geometry} material={look.leaf} raycast={() => null} />
       <mesh geometry={ring} raycast={() => null}>
         <meshBasicMaterial vertexColors side={T.DoubleSide} toneMapped={false} />
       </mesh>
       <mesh
         geometry={books}
+        material={look.solid}
         onClick={(e) => {
           e.stopPropagation();
           onLibrary();
         }}
-      >
-        <meshBasicMaterial vertexColors side={T.DoubleSide} toneMapped={false} />
-      </mesh>
+      />
       {buildings.map(({ id, shape }) =>
         !active.includes(id) ? (
-          <mesh key={id} geometry={shape} raycast={() => null}>
-            <meshBasicMaterial vertexColors side={T.DoubleSide} toneMapped={false} />
-          </mesh>
+          <mesh key={id} geometry={shape} material={look.solid} raycast={() => null} />
         ) : (
           <mesh
             key={id}
             geometry={shape}
+            material={look.solid}
             onPointerOver={(e) => {
               e.stopPropagation();
               onHover(id);
@@ -336,9 +420,7 @@ export function RiverTown({
               e.stopPropagation();
               onSelect(id);
             }}
-          >
-            <meshBasicMaterial vertexColors side={T.DoubleSide} toneMapped={false} />
-          </mesh>
+          />
         ),
       )}
     </>

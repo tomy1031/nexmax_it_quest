@@ -2,6 +2,7 @@ import * as T from "three";
 import { Craft, earth, rad, random, type Point, type Site } from "./craft";
 import type { Season } from "@/lib/season";
 import { AREA_GLOBE_COORDS } from "./planet-layout";
+import { coast } from "./coast";
 
 // Periodic banks keep the opposite side of the globe as carefully composed as the entrance.
 export function river(longitude: number) {
@@ -63,10 +64,10 @@ const routes: Site[][] = [
     [5, 3],
     [5, -4],
     [-1, -10],
-    [-7, -16],
-    [-7, -22],
-    [6, -29],
-    [15, -37],
+    [-6, -16],
+    [-6.5, -23],
+    [-4, -30],
+    [-1, -36.5],
   ],
   [
     [-192, -35],
@@ -86,12 +87,6 @@ const routes: Site[][] = [
     [133, -36],
     [168, -35],
     [190, -35],
-  ],
-  [
-    [-40, -21],
-    [-29, -22],
-    [-18, -19],
-    [-7, -22],
   ],
   [
     [-75, 12],
@@ -165,15 +160,53 @@ export const districtCount = districts.length;
 export const sites: Site[] = [
   ...districts,
   [2, 43],
-  [-49, 19],
-  [32, 25],
-  [-24, -27],
-  [20, -39],
+  [-51, 18],
+  [33, 25],
+  [-20, -22],
+  [21, -40],
   [-129, 26],
   [125, 21],
   [-100, -11],
   [137, 39],
+  [-39, 35],
+  [52, 36],
+  [-34, -28],
+  [9, -30],
+  [97, 47],
+  [-126, -45],
 ];
+/**
+ * 木を 植えない 所（経度・緯度・半径。長さは 地球儀の 単位）。名所の 前は 広く あける。
+ */
+export const clearings: [number, number, number][] = [
+  [-20, -20, 0.33],
+  [-34, -26, 0.27],
+  [9, -28, 0.27],
+  [21, -40, 0.32],
+  [33, 25, 0.3],
+  [-39, 35, 0.33],
+  [52, 36, 0.27],
+  [-51, 18, 0.3],
+  [97, 45, 0.42],
+  [157, 48, 0.42],
+  [-126, -45, 0.26],
+  [168, -6, 0.33],
+  [-88, 50, 0.24],
+];
+/** 店の 看板・門・海ぞいの 建物の 前も、木で かくさない。 */
+const fronts: [number, number, number][] = [
+  [-27, -36, 0.17],
+  [-13, -35, 0.17],
+  [43, -42, 0.16],
+  [46, 13, 0.17],
+  [-179, 24, 0.17],
+  [-166, -44, 0.33],
+  [100, -45, 0.3],
+  [0, 77, 0.56],
+  [172, 71, 0.36],
+];
+export const isClear = ([lon, lat]: Site) =>
+  [...clearings, ...fronts].every(([x, y, r]) => earth([x, y]).distanceTo(earth([lon, lat])) > r);
 const walks: Site[][] = [
   // 町の 生活2・3（2026-12-16 に 足した 場所）から 町の 生活1の 道へ
   [
@@ -245,9 +278,43 @@ const walks: Site[][] = [
     [6, 30],
   ],
   [
-    [-24, -27],
-    [-32, -28],
+    [-34, -28],
+    [-37, -24],
     [-40, -21],
+  ],
+  // 道頓堀の 川ぞいの 遊歩道
+  [
+    [-37, -20],
+    [-28, -15.6],
+    [-19, -14.4],
+    [-11, -15],
+    [-6, -16],
+  ],
+  // 大阪城から 北の 古墳へ
+  [
+    [2, 43],
+    [5, 52],
+    [2, 60],
+    [0, 64],
+  ],
+  // 奈良の お寺・京都の 金の お寺へ
+  [
+    [97, 47],
+    [100, 39],
+    [107, 31],
+  ],
+  [
+    [157, 50],
+    [152, 42],
+    [163, 37],
+  ],
+  // 鳥居の 道
+  [
+    [153, -8],
+    [161, -9],
+    [170, -7],
+    [178, -2],
+    [186, 1],
   ],
   [
     [32, 25],
@@ -255,8 +322,8 @@ const walks: Site[][] = [
     [35, 7],
   ],
   [
-    [20, -39],
-    [17, -36],
+    [21, -40],
+    [18, -37],
     [15, -37],
   ],
   [
@@ -290,8 +357,8 @@ export function terrain(low: boolean, night: boolean, season: Season, shadows: S
     winter ? "#f8ffff" : "#c6df5b",
     winter ? "#c5e9de" : "#a9d636",
     winter ? "#90c7b7" : "#62ae38",
-    winter ? "#437e89" : "#296842",
-    "#134d41",
+    winter ? "#a5d3c6" : "#7cbd40",
+    winter ? "#8fc3b5" : "#5fa83c",
   ].forEach((c, i) => hill.addColorStop(i / 4, c));
   ctx.fillStyle = hill;
   ctx.fillRect(-180, -90, 360, 180);
@@ -355,6 +422,10 @@ export function terrain(low: boolean, night: boolean, season: Season, shadows: S
   ] as [number, string][])
     for (const pts of roads) lane(pts, width, ink);
   for (const pts of roads) lane(pts, 0.26, "#fff2d7", [1.65, 1.5]);
+  // 海の 岸の 砂浜（海の 面は poles.ts）
+  const shore = Array.from({ length: 191 }, (_, i): Site => [i * 2 - 190, coast(i * 2 - 190)]);
+  lane(shore, 7.6, "#a5cf52");
+  lane(shore, 5, "#ffe7b8");
   // Curved Dotonbori. Deep edge lay-ins, broken sky reflections and ripple light.
   const water = Array.from({ length: 381 }, (_, i): Site => [i - 190, river(i - 190)]);
   lane(water, 15.6, "#527043");
@@ -381,7 +452,7 @@ export function terrain(low: boolean, night: boolean, season: Season, shadows: S
     );
   }
   for (const [i, site] of sites.entries()) {
-    const r = i < districtCount ? 10 : i === districtCount ? 12 : 7.5;
+    const r = i < districtCount ? 10 : i === districtCount ? 13.4 : sites[i]![1] < -38 ? 6.8 : 8.6;
     const [x, y] = site,
       stretch = 1 / Math.cos(y * rad);
     ctx.save();
@@ -406,6 +477,14 @@ export function terrain(low: boolean, night: boolean, season: Season, shadows: S
     }
     ctx.restore();
   }
+  // 海ぞいの 線路の 砂利と まくら木（電車は rail.tsx）
+  const bed = Array.from({ length: 191 }, (_, i): Site => {
+    const x = i * 2 - 190;
+    return [x, -48 + 4 * Math.sin(x * rad * 3 - 0.6)];
+  });
+  lane(bed, 4.6, "#8a7a6c");
+  lane(bed, 4, "#b8a994");
+  lane(bed, 3, "#7a5a44", [0.5, 0.8]);
   for (const [point, w, h, offset = 1] of shadows) {
     spot(point, w * 1.4, h * 1.35, "#31572662", "#18274500", offset * 1.8);
     spot(point, w, h, "#42253671", "#29263400", offset * 0.24);
@@ -442,7 +521,7 @@ export function terrain(low: boolean, night: boolean, season: Season, shadows: S
 export function waterfront(c: Craft) {
   c.m.identity();
   const p = (lon: number, lat: number, h: number): Point => earth([lon, lat], h).toArray();
-  const step = c.low ? 5 : 2.5;
+  const step = c.low ? 7.5 : 2.5;
   for (const dir of [-1, 1]) {
     for (let x = -180; x < 180; x += step) {
       const shore = (t: number, off: number, h: number) => {
@@ -489,7 +568,7 @@ export function waterfront(c: Craft) {
       c.m.multiply(new T.Matrix4().set(1, -0.68, 0, 0, 0, 1, 0, 0, 0, -0.15, 1, 0, 0, 0, 0, 1));
     const h = (t: number) => (red ? 0.072 : 0.033) * (1 - t * t);
     if (red) c.m.scale(new T.Vector3(0.78, 1, 1));
-    const n = c.low ? 6 : 10;
+    const n = c.low ? 4 : 10;
     for (let i = 0; i < n; i++) {
       const a = -1 + (2 * i) / n,
         b = a + 2 / n;

@@ -4,7 +4,9 @@ import { AREA_DEFS } from "@/app/stage-order";
 import { Craft, earth, frame, type Site } from "@/three/planet/craft";
 import { district, districtAnchor, districtLookOf } from "@/three/planet/facades";
 import { AREA_GLOBE_COORDS, PLANET_RADIUS } from "@/three/planet/planet-layout";
-import { river, waterfront } from "@/three/planet/quays";
+import { coast } from "@/three/planet/coast";
+import { poles, Water } from "@/three/planet/poles";
+import { clearings, river, waterfront } from "@/three/planet/quays";
 import { loopRailPoint } from "@/three/planet/rail-path";
 import { Vector3 } from "three";
 
@@ -42,6 +44,29 @@ describe("大阪の川辺の模型", () => {
           expect(
             earth(districtAnchor(a).site).distanceTo(earth(districtAnchor(b).site)),
           ).toBeGreaterThan(0.6);
+  });
+  it("名所の 木を 植えない 所は、川の 上や エリアの 建物に かからない", () => {
+    for (const [lon, lat] of clearings) {
+      if (lat > 40) continue;
+      expect(Math.abs(lat - river(lon))).toBeGreaterThan(9);
+      for (const { id } of AREA_DEFS)
+        expect(earth([lon, lat]).distanceTo(earth(districtAnchor(id).site))).toBeGreaterThan(0.4);
+    }
+  });
+  it.each([true, false])("北と 南（軽量=%s）は 数が 有限で、海は 線路の 南に ある", (low) => {
+    const c = new Craft(false, low);
+    const water = new Water(false);
+    poles(c, water, []);
+    for (const shape of [c.build(), water.build()]) {
+      expect(Array.from(shape.getAttribute("position").array).every(Number.isFinite)).toBe(true);
+      expect(shape.index!.count / 3).toBeLessThan(low ? 5000 : 20000);
+      shape.dispose();
+    }
+    const rail = new Vector3();
+    for (let lon = -180; lon < 180; lon += 3) {
+      loopRailPoint((lon * Math.PI) / 180, PLANET_RADIUS, rail);
+      expect((Math.asin(rail.y / PLANET_RADIUS) * 180) / Math.PI).toBeGreaterThan(coast(lon) + 3);
+    }
   });
   it("川は裏側でも連続し、列車の周回路に重ならない", () => {
     const rail = new Vector3();

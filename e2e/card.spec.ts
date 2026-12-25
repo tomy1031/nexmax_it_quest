@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { passManga, passWordPreview } from "./helpers";
+import { STAGE_TEST_TIMEOUT, STAGE_TIME, passManga, passWordPreview } from "./helpers";
 import { passHanasu, passNeon } from "./neon-common";
 
 /**
@@ -131,7 +131,7 @@ async function writeReport(page: Page, shot: (n: string, w?: number) => Promise<
 }
 
 test("SES カードが ない！を キーが 無い 人の 道（書いて 伝える）で 通す", async ({ page }) => {
-  test.setTimeout(12 * 60 * 1000);
+  test.setTimeout(STAGE_TEST_TIMEOUT);
   const tag = "card";
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -144,7 +144,7 @@ test("SES カードが ない！を キーが 無い 人の 道（書いて 伝�
   const said: Record<string, string[]> = {
     doko: ["30階の ドアです。", "食堂の レジの あとです。"],
   };
-  const deadline = Date.now() + 10 * 60 * 1000;
+  const deadline = Date.now() + STAGE_TIME;
   const shot = async (name: string, wait = 1500) => {
     if (seen.has(name)) return;
     seen.add(name);
