@@ -189,9 +189,15 @@ export function DenwaParts({
     t("denwaAdv.boardBack"),
     t("denwaAdv.boardName"),
   ];
-  const memoLines = memoTexts
+  const memoFields = memoTexts
     ? [memoTexts.dare, memoTexts.ken, memoTexts.bango, memoTexts.jikan]
     : [];
+  // 「何が どう 変わるか」が ある メモは、書いて いない 欄を つめる
+  const memoLines = memoTexts?.kawari
+    ? [...memoFields, memoTexts.kawari].filter(Boolean)
+    : memoFields;
+  // 罫線は 4本（5つ 全部 書いた ときだけ 5本）
+  const memoRows = Math.max(4, memoLines.length);
   const memoFont = [memoTitle, memoTo, ...memoLines].join("");
 
   return (
@@ -398,8 +404,8 @@ export function DenwaParts({
             });
             ctx.strokeStyle = "#e8a7b3";
             ctx.lineWidth = 2;
-            for (let i = 0; i < 4; i += 1) {
-              const y = h * (0.47 + i * 0.15);
+            for (let i = 0; i < memoRows; i += 1) {
+              const y = h * (0.47 + i * (0.45 / (memoRows - 1)));
               ctx.beginPath();
               ctx.moveTo(w * 0.05, y);
               ctx.lineTo(w * 0.95, y);

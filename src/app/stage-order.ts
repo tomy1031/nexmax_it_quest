@@ -19,7 +19,6 @@ export type StageTab =
   | "kintai"
   | "horenso"
   | "yukyu"
-  | "toritsugi"
   | "life"
   | "life2"
   | "nomikai"
@@ -61,6 +60,8 @@ export type StageTab =
   | "ido-shiru"
   | "seiri"
   | "miseru"
+  | "uchiawase"
+  | "kokai"
   | "hajimete"
   | "ido-chosa"
   | "sekkei"
@@ -214,13 +215,14 @@ const LINES: readonly Line[] = [
   { tab: "seiri",      save: "aoba-seiri",  area: "aoba",    labelKey: "select.tabSeiri",      icon: "🧮", roof: "#5f9a3e", wall: "#f1f8e6", kind: "flat" },
   { tab: "miseru",     save: "aoba-miseru", area: "aoba",    labelKey: "select.tabMiseru",     icon: "💻", roof: "#2f8a5f", wall: "#eaf8f0", kind: "flat" },
   { tab: "mail",       save: "mail",        area: "aoba",    labelKey: "select.tabMail",       icon: "✉️", roof: "#c2577a", wall: "#fdeef3", kind: "flat" },
-  { tab: "toritsugi",  save: "toritsugi",   area: "aoba",    labelKey: "select.tabToritsugi",  icon: "📞", roof: "#2a9d8f", wall: "#e7f7f4", kind: "flat" },
+  { tab: "uchiawase",  save: "aoba-uchiawase", area: "aoba",  labelKey: "select.tabUchiawase",  icon: "🤝", roof: "#2a9d8f", wall: "#e7f7f4", kind: "flat" },
   { tab: "denwa",      save: "denwa",       area: "aoba",    labelKey: "select.tabDenwa",      icon: "☎️", roof: "#3394a3", wall: "#e6f6f8", kind: "flat", adv: "denwa-adv" },
 
   // ── 仕事 ── 作って とどける（第13〜16週。設計 → レビュー → テスト → 本番の エラー。sekkei は 2026-12-23 に 受託 Aoba から 移した。docs/design/26_ページを見せる.md §6）
   { tab: "sekkei",     save: "sekkei",      area: "deliver", labelKey: "select.tabSekkei",     icon: "📐", roof: "#3f7d8c", wall: "#ecf6f8", kind: "flat" },
   { tab: "review",     save: "review",      area: "deliver", labelKey: "select.tabReview",     icon: "🔍", roof: "#725ec0", wall: "#f1ecfc", kind: "flat" },
   { tab: "test",       save: "test",        area: "deliver", labelKey: "select.tabTest",       icon: "🧪", roof: "#3c8d6e", wall: "#ebf7f1", kind: "flat" },
+  { tab: "kokai",      save: "aoba-kokai",  area: "deliver", labelKey: "select.tabKokai",      icon: "🚀", roof: "#2f7d9c", wall: "#eaf6fb", kind: "flat" },
   { tab: "shogai",     save: "shogai",      area: "deliver", labelKey: "select.tabShogai",     icon: "🚨", roof: "#c74336", wall: "#fdedec", kind: "tall" },
   // 有給は 会社の 手続きなので 仕事の エリア（町の エリアを 6つまでに する ため 移した。docs/design/27_買い物と印鑑.md §2）。次の 仕事を 止めない
   { tab: "yukyu",      save: "yukyu",       area: "deliver", optionalExperience: true,    labelKey: "select.tabYukyu",      icon: "🌴", roof: "#2f6f5e", wall: "#eef8f2", kind: "flat" },
@@ -401,6 +403,13 @@ export const LEGACY_LINE_1213_UNTIL = "2027-01-18T00:00:00.000Z";
  */
 export const LEGACY_SEKKEI: LegacyOrder = [["sekkei", ["aoba-seiri"]]];
 
+/**
+ * 4つ目の 前の 並び: 「電話の 取り次ぎ」の 次が「電話」、「テスト」の 次が「本番の エラー」だった 所だけ
+ * （2026-12-24 に 取り次ぎを 外して「打ち合わせ」と「公開」を 足した）。取り次ぎ・テストまで 終えて いた 学生の 次の 所を 閉じない。
+ */
+const LEGACY_TORITSUGI: LegacyOrder = [["denwa", ["toritsugi"]]];
+const LEGACY_KOKAI: LegacyOrder = [["shogai", ["test"]]];
+
 type LegacyOrder = readonly (readonly [save: string, after: readonly string[] | null])[];
 
 /** 前の 並びたち（古い 順）。どれかで 開いて いた 所は 開く。 */
@@ -411,6 +420,8 @@ const LEGACY_ORDERS: readonly { until: string; order: LegacyOrder }[] = [
     order: LEGACY_LINE_1213.map((save, i) => [save, i === 0 ? null : [LEGACY_LINE_1213[i - 1]!]]),
   },
   { until: LEGACY_LINE_1213_UNTIL, order: LEGACY_SEKKEI },
+  { until: LEGACY_LINE_1213_UNTIL, order: LEGACY_TORITSUGI },
+  { until: LEGACY_LINE_1213_UNTIL, order: LEGACY_KOKAI },
 ];
 
 /** 前の 並びで 開いて いた 保存の id（それぞれの 並びの 開く 条件を、その 並びの 時より 前の クリアだけで 計算する）。 */

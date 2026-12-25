@@ -1,61 +1,76 @@
 {
   "id": "mail",
-  "title": "お客さまへの メール：会議の 日を 決める",
-  "subtitle": "山本社長と 打ち合わせを します。候補日を 3つ 書いて、日を 決めます。",
+  "title": "採用ページの 公開と、会議の メール",
+  "subtitle": "自分の ページを 公開します。それから、次の 会議の 日を 決めます。",
   "day": "06-30",
   "chapters": [
-    {
-      "no": 1,
-      "title": "予定を 見る"
-    },
-    {
-      "no": 2,
-      "title": "メールの 形"
-    },
-    {
-      "no": 3,
-      "title": "メールを 書く"
-    },
-    {
-      "no": 4,
-      "title": "日程が 決まる"
-    }
+    { "no": 1, "title": "ページを 公開する" },
+    { "no": 2, "title": "予定を 見る" },
+    { "no": 3, "title": "メールの 形" },
+    { "no": 4, "title": "メールを 書く" },
+    { "no": 5, "title": "日程が 決まる" }
   ],
   "words": [
-    {
-      "word": "日程",
-      "en": "schedule (the date and time of an event)"
-    },
-    {
-      "word": "都合",
-      "en": "whether a time works for someone (availability)"
-    },
-    {
-      "word": "候補",
-      "en": "candidate / option to choose from"
-    },
-    {
-      "word": "件名",
-      "en": "email subject"
-    },
-    {
-      "word": "承知",
-      "en": "certainly / understood (polite)"
-    }
+    { "word": "公開", "en": "release (making a page open to everyone)" },
+    { "word": "日程", "en": "schedule (the date and time of an event)" },
+    { "word": "都合", "en": "whether a time works for someone (availability)" },
+    { "word": "候補", "en": "candidate / option to choose from" },
+    { "word": "件名", "en": "email subject" },
+    { "word": "承知", "en": "certainly / understood (polite)" }
   ],
   "sections": [
     {
-      "id": "s01-yotei",
+      "id": "s00-miru",
       "chapter": 1,
+      "title": "公開の 前に 見る",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["kokai", "haba", "smaho"],
+      "beats": [
+        { "t": "wear", "outfit": "office" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "朝 9時です。" },
+        {
+          "t": "objective",
+          "text": "自分の 席で ページを 見よう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["右の 島の、光って いる 席を クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:my-desk" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "my-desk" },
+        { "t": "say", "who": "hendy", "text": "今日は、採用ページの 公開です。" },
+        { "t": "say", "who": "hendy", "text": "公開の 前に、最後に 見ましょう。" },
+        { "t": "panel", "id": "kokai", "mode": "saiyo:miru" },
+        { "t": "unfocus" }
+      ]
+    },
+    {
+      "id": "s00-kokai",
+      "chapter": 1,
+      "title": "公開する",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "beats": [
+        { "t": "wear", "outfit": "office" },
+        { "t": "focus", "target": "my-desk" },
+        { "t": "say", "who": "nexmax", "pose": "listen", "text": "山本社長から、チャットです。" },
+        { "t": "panel", "id": "kokai", "mode": "saiyo:kokai" },
+        { "t": "say", "who": "me", "text": "わたしの ページが、出ました！" },
+        { "t": "say", "who": "yamamoto", "text": "ありがとう ございます。" },
+        { "t": "say", "who": "yamamoto", "text": "次は、予約の ページですね。" },
+        { "t": "unfocus" }
+      ]
+    },
+    {
+      "id": "s01-yotei",
+      "chapter": 2,
       "title": "予定を 見る",
       "scene": "office-floor",
       "spawn": "elevator",
       "words": ["nittei", "tsugou", "uchiawase"],
       "beats": [
-        {
-          "t": "wear",
-          "outfit": "office"
-        },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "say",
           "who": "nexmax",
@@ -69,43 +84,15 @@
           "arrow": true,
           "hints": ["左の 島の、ヘンディさんを クリックしましょう。"]
         },
-        {
-          "t": "wait",
-          "event": "click:hendy"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "focus",
-          "target": "hendy"
-        },
-        {
-          "t": "focus",
-          "target": "listen-mtg-uchiawase"
-        },
-        {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "mtg-uchiawase"
-        },
-        {
-          "t": "focus",
-          "target": "hendy"
-        },
-        {
-          "t": "say",
-          "who": "me",
-          "text": "はい、分かりました。"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "予定は、かべの 画面に あります。"
-        },
-        {
-          "t": "unfocus"
-        },
+        { "t": "wait", "event": "click:hendy" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "focus", "target": "listen-mtg-uchiawase" },
+        { "t": "panel", "id": "listening-lines", "mode": "mtg-uchiawase" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "me", "text": "はい、分かりました。" },
+        { "t": "say", "who": "hendy", "text": "予定は、かべの 画面に あります。" },
+        { "t": "unfocus" },
         {
           "t": "objective",
           "text": "かべの 画面で 予定を 見よう",
@@ -113,17 +100,9 @@
           "arrow": true,
           "hints": ["おくの かべの 大きい 画面を クリックしましょう。"]
         },
-        {
-          "t": "wait",
-          "event": "click:cal-screen"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "focus",
-          "target": "cal-screen"
-        },
+        { "t": "wait", "event": "click:cal-screen" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "cal-screen" },
         {
           "t": "say",
           "who": "nexmax",
@@ -136,40 +115,26 @@
           "pose": "guide",
           "text": "青は ヘンディさん、オレンジは 山本社長です。"
         },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "listen",
-          "text": "2人とも 空いて いる 時間は？"
-        },
-        {
-          "t": "panel",
-          "id": "nittei",
-          "mode": "aoba-meeting:find"
-        },
+        { "t": "say", "who": "nexmax", "pose": "listen", "text": "2人とも 空いて いる 時間は？" },
+        { "t": "panel", "id": "nittei", "mode": "aoba-meeting:find" },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "cheer",
           "text": "見つけました！ これが 候補日です。"
         },
-        {
-          "t": "unfocus"
-        }
+        { "t": "unfocus" }
       ]
     },
     {
       "id": "s02-katachi",
-      "chapter": 2,
+      "chapter": 3,
       "title": "メールの 形",
       "scene": "office-floor",
       "spawn": "elevator",
       "words": ["kenmei", "atena", "sama", "kouho"],
       "beats": [
-        {
-          "t": "wear",
-          "outfit": "office"
-        },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "say",
           "who": "nexmax",
@@ -182,11 +147,7 @@
           "pose": "guide",
           "text": "ヘンディさんが 前に 書いた メールです。"
         },
-        {
-          "t": "panel",
-          "id": "nittei",
-          "mode": "aoba-meeting:sample"
-        },
+        { "t": "panel", "id": "nittei", "mode": "aoba-meeting:sample" },
         {
           "t": "choice",
           "prompt": "なぜ 候補日を 3つ 書きますか。",
@@ -241,34 +202,22 @@
             {
               "text": "Aoba株式会社 山本様",
               "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。お客さまには「様」です。"
-                }
-              ]
+              "then": [{ "t": "verdict", "ok": true, "text": "正解です。お客さまには「様」です。" }]
             }
           ]
         },
-        {
-          "t": "tip",
-          "id": "nittei-mail"
-        }
+        { "t": "tip", "id": "nittei-mail" }
       ]
     },
     {
       "id": "s03-kaku",
-      "chapter": 3,
+      "chapter": 4,
       "title": "メールを 書く",
       "scene": "office-floor",
       "spawn": "elevator",
       "words": ["kouho", "kenmei"],
       "beats": [
-        {
-          "t": "wear",
-          "outfit": "office"
-        },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "objective",
           "text": "自分の 席で メールを 書こう",
@@ -276,17 +225,9 @@
           "arrow": true,
           "hints": ["右の 島の、パソコンが 光って いる 席を クリックしましょう。"]
         },
-        {
-          "t": "wait",
-          "event": "click:my-desk"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "focus",
-          "target": "my-desk"
-        },
+        { "t": "wait", "event": "click:my-desk" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "my-desk" },
         {
           "t": "say",
           "who": "nexmax",
@@ -299,31 +240,16 @@
           "pose": "guide",
           "text": "候補日は、日付・曜日・時間の 順です。"
         },
-        {
-          "t": "panel",
-          "id": "mail",
-          "mode": "aoba-nittei"
-        },
-        {
-          "t": "unfocus"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "cheer",
-          "text": "送信しました！"
-        },
+        { "t": "panel", "id": "mail", "mode": "aoba-nittei" },
+        { "t": "unfocus" },
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "送信しました！" },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "listen",
           "text": "山田さんの メールも 見て みましょう。"
         },
-        {
-          "t": "panel",
-          "id": "nittei",
-          "mode": "aoba-meeting:yamada"
-        },
+        { "t": "panel", "id": "nittei", "mode": "aoba-meeting:yamada" },
         {
           "t": "choice",
           "prompt": "山田さんの メールは、何が 足りませんでしたか。",
@@ -365,40 +291,18 @@
     },
     {
       "id": "s04-kimaru",
-      "chapter": 4,
+      "chapter": 5,
       "title": "日程が 決まる",
       "scene": "office-floor",
       "spawn": "elevator",
       "words": ["shochi", "nittei"],
       "beats": [
-        {
-          "t": "wear",
-          "outfit": "office"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "cheer",
-          "text": "山本社長から 返事が 来ました！"
-        },
-        {
-          "t": "panel",
-          "id": "nittei",
-          "mode": "aoba-meeting:reply"
-        },
-        {
-          "t": "focus",
-          "target": "cal-screen"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "かべの 予定にも 入りました。"
-        },
-        {
-          "t": "unfocus"
-        },
+        { "t": "wear", "outfit": "office" },
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "山本社長から 返事が 来ました！" },
+        { "t": "panel", "id": "nittei", "mode": "aoba-meeting:reply" },
+        { "t": "focus", "target": "cal-screen" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "かべの 予定にも 入りました。" },
+        { "t": "unfocus" },
         {
           "t": "objective",
           "text": "ヘンディさんに 伝えよう",
@@ -406,62 +310,24 @@
           "arrow": true,
           "hints": ["左の 島の、ヘンディさんを クリックしましょう。"]
         },
-        {
-          "t": "wait",
-          "event": "click:hendy"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "focus",
-          "target": "hendy"
-        },
-        {
-          "t": "say",
-          "who": "me",
-          "text": "ヘンディさん、日程が 決まりました。"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "メール、読みました。"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "1回の 返事で 決まりましたね！"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "候補日の 書き方も、とても いいです。"
-        },
-        {
-          "t": "unfocus"
-        },
+        { "t": "wait", "event": "click:hendy" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "me", "text": "ヘンディさん、日程が 決まりました。" },
+        { "t": "say", "who": "hendy", "text": "メール、読みました。" },
+        { "t": "say", "who": "hendy", "text": "1回の 返事で 決まりましたね！" },
+        { "t": "say", "who": "hendy", "text": "候補日の 書き方も、とても いいです。" },
+        { "t": "unfocus" },
         {
           "t": "memo-add",
           "id": "nittei-mail",
           "title": "日程を 決める メール",
           "text": "件名（〜の 日程の ご相談）→ 宛名（Aoba株式会社 山本様）→ いつも お世話に なって おります。→ 名乗り → 用件 → 候補日 3つ（〇月〇日（〇）10:00〜11:00）→ 結び（よろしく お願いいたします。）→ 返事には「承知いたしました。」と 日時を もう一度 書く"
         },
-        {
-          "t": "word-check"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "cheer",
-          "text": "「日程の メール」 クリアです！"
-        },
-        {
-          "t": "end"
-        },
-        {
-          "t": "panel",
-          "id": "certificate"
-        }
+        { "t": "word-check" },
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "「日程の メール」 クリアです！" },
+        { "t": "end" },
+        { "t": "panel", "id": "certificate" }
       ]
     }
   ]

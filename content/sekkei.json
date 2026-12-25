@@ -1,11 +1,11 @@
 {
-  "$comment": "設計書を 読む（ステージ sekkei。①の 欄は「2.1」の 点で 文が 切れて です・ます の 判定が できないので polite を 見ない。docs/design/19_案件の構成.md §16）。shiryo は 画面の 設計書（図と 表。種類 zu-hyo。brief 08 の shiryo が できたら 合わせる）。サイトは shogai の 作り物の「Aoba 抹茶カフェ」と 同じ。ticket は チケットの 画面（content/tickets.json の aoba-30）と 同じ 文。shitsumon の 欄は content/shitsumon.json と 同じ 形（判定も 同じ）。pull の コードは 英語の まま（日本語を 入れない）。$キー は 値を 入れる 所。start は 前の 設計書の 値、want は 新しい 設計書の 値。田中さんは 登場人物では ない 架空の 人。",
+  "$comment": "設計書と コードを くらべて 直す（ステージ review の 2章。mode naosu だけ 使う。yomu・awanai・shitsumon は、設計書を 自分で 書く 形（content/sekkeisho.json）に 変えたので、もう 使わない。①の 欄は「2.1」の 点で 文が 切れて です・ます の 判定が できないので polite を 見ない。docs/design/19_案件の構成.md §16）。shiryo は 画面の 設計書（図と 表。種類 zu-hyo。brief 08 の shiryo が できたら 合わせる）。サイトは shogai の 作り物の「Aoba 抹茶カフェ」と 同じ。ticket は チケットの 画面（content/tickets.json の aoba-30）と 同じ 文。shitsumon の 欄は content/shitsumon.json と 同じ 形（判定も 同じ）。pull の コードは 英語の まま（日本語を 入れない）。$キー は 値を 入れる 所。start は 前の 設計書の 値、want は 新しい 設計書の 値。田中さんは 登場人物では ない 架空の 人。",
   "shiryo": {
     "id": "aoba-reserve-2-1",
     "kind": "zu-hyo",
     "no": "2.1",
     "title": "予約の フォーム",
-    "version": "v1.1（7月 2日）",
+    "version": "v1.0（7月 13日）",
     "zu": {
       "site": "Aoba 抹茶カフェ",
       "url": "aoba-matcha.example/reserve",
@@ -16,6 +16,7 @@
     "items": [
       { "id": "name", "label": "名前", "hissu": true, "limit": "20文字まで", "ex": "山田 花子" },
       { "id": "date", "label": "日", "hissu": true, "limit": "—", "ex": "7月 24日" },
+      { "id": "time", "label": "時間", "hissu": true, "limit": "10時〜18時", "ex": "14時" },
       { "id": "people", "label": "人数", "hissu": true, "limit": "1〜8人", "ex": "2人" },
       {
         "id": "phone",
@@ -38,9 +39,9 @@
       "id": "hissu-count",
       "ask": "必須の 項目は いくつですか。",
       "kind": "number",
-      "answer": 4,
+      "answer": 5,
       "unit": "つ",
-      "ok": "正解です。名前・日・人数・電話の 4つです。",
+      "ok": "正解です。名前・日・時間・人数・電話の 5つです。",
       "fix": "不正解です。表の 必須／任意の 列で、「必須」を 数えましょう。",
       "ladder": {
         "words": ["hissu", "komoku"],
@@ -83,7 +84,7 @@
       { "id": "what", "text": "予約の フォームを 作って ください。" },
       { "id": "doc", "text": "設計書 2.1を 見て ください。" },
       { "id": "people", "text": "人数は 1〜10人です。" },
-      { "id": "date", "text": "7月 9日（金）までに お願いします。" }
+      { "id": "date", "text": "7月 15日（木）までに お願いします。" }
     ],
     "fixed": { "id": "people", "text": "人数は 1〜8人です。" }
   },
@@ -136,14 +137,8 @@
             "anyOf": ["人数", "にんずう", "人"],
             "fix": "何の 数字が ちがうか、「人数」を 書きましょう。"
           },
-          {
-            "anyOf": ["10", "１０"],
-            "fix": "チケットの 数字（10人）を 書きましょう。"
-          },
-          {
-            "anyOf": ["8", "８"],
-            "fix": "設計書の 数字（8人）を 書きましょう。"
-          }
+          { "anyOf": ["10", "１０"], "fix": "チケットの 数字（10人）を 書きましょう。" },
+          { "anyOf": ["8", "８"], "fix": "設計書の 数字（8人）を 書きましょう。" }
         ],
         "bind": [
           {
@@ -204,32 +199,46 @@
       {
         "no": 3,
         "field": "date",
-        "code": "  date:   { required: $required },",
+        "code": "  date:   { required: $required, from: \"tomorrow\" },",
         "start": { "required": "true" },
         "want": { "required": "true" }
       },
       {
         "no": 4,
+        "field": "time",
+        "code": "  time:   { required: $required, from: 10, to: 18 },",
+        "start": { "required": "true" },
+        "want": { "required": "true" }
+      },
+      {
+        "no": 5,
         "field": "people",
         "code": "  people: { required: $required, min: $min, max: $max },",
         "start": { "required": "true", "min": "1", "max": "10" },
         "want": { "required": "true", "min": "1", "max": "8" }
       },
       {
-        "no": 5,
+        "no": 6,
         "field": "phone",
         "code": "  phone:  { required: $required, maxLength: $maxLength },",
         "start": { "required": "true", "maxLength": "13" },
         "want": { "required": "true", "maxLength": "13" }
       },
       {
-        "no": 6,
+        "no": 7,
         "field": "memo",
         "code": "  memo:   { required: $required, maxLength: $maxLength },",
         "start": { "required": "true", "maxLength": "100" },
         "want": { "required": "false", "maxLength": "100" }
       },
-      { "no": 7, "code": "};" }
+      { "no": 8, "code": "};" },
+      {
+        "no": 9,
+        "field": "people",
+        "code": "export const peopleText = { from: 1, to: $max };",
+        "start": { "max": "10" },
+        "want": { "max": "8" }
+      }
     ],
     "kinds": [
       {
@@ -248,7 +257,7 @@
         "id": "ninzu",
         "keys": ["min", "max"],
         "label": "人数",
-        "fix": "まだ 合わない 所が あります。表の 人数の 行と、min・max を くらべましょう。"
+        "fix": "まだ 合わない 所が あります。人数の 数は、5行目と 9行目の 2か所です。"
       }
     ],
     "ladder": {
@@ -257,7 +266,7 @@
         "target": "sekkei-doc",
         "text": "右の 表と 左の コードを、1行ずつ くらべましょう。"
       },
-      "near": "name・people・memo の 行を 見ましょう。"
+      "near": "2行目・5行目・7行目・9行目を 見ましょう。"
     },
     "review": {
       "ask": "直した ことを 書いて、レビューを お願いしましょう。",

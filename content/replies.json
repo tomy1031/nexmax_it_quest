@@ -467,7 +467,7 @@
       "id": "mail:shogai-owabi",
       "at": 3,
       "count": 2,
-      "skipFields": ["nanori", "atena"],
+      "skipFields": ["nanori", "atena", "korekara"],
       "noNumbers": true,
       "brief": "You are President Yamamoto of a small matcha cafe company, the client. The reservation button of your website did not work on smartphones, and now it is fixed. Answer the learner's apology email with TWO short polite sentences: the first reacts to their apology, the second reacts to what they say they fixed. You are not angry. Do not ask a question.",
       "facts": ["You tried it on your smartphone (スマホ) and could make a reservation (予約)."],
@@ -541,16 +541,16 @@
       "count": 1,
       "skipFields": ["nanori", "atena", "kouho1", "kouho2", "kouho3"],
       "noNumbers": true,
-      "brief": "You are President Yamamoto of a small matcha cafe company, the client. The learner sent an email with candidate dates for a meeting about the reservation screen. Write ONE short polite sentence that reacts to the subject line and thanks them. NEVER write any date, weekday or time, and never say whether you are free: that is written right after your sentence by the program. Do not ask a question.",
+      "brief": "You are President Yamamoto of a small matcha cafe company, the client. The learner sent an email with candidate dates for a meeting about the reservation page. Write ONE short polite sentence that reacts to the subject line and thanks them. NEVER write any date, weekday or time, and never say whether you are free: that is written right after your sentence by the program. Do not ask a question.",
       "facts": [
-        "The meeting is about the reservation screen (予約の 画面) of the website (サイト)."
+        "The meeting is about the reservation page (予約の ページ) of the website (サイト)."
       ],
       "picks": [
         [
           {
             "id": "yoyaku",
             "when": { "fields": ["subject"], "all": [["予約", "よやく"]] },
-            "lines": ["予約の 画面の 件ですね。ありがとう ございます。"]
+            "lines": ["予約の ページの 件ですね。ありがとう ございます。"]
           },
           {
             "id": "site",

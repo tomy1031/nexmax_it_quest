@@ -1,14 +1,16 @@
 {
   "id": "shogai",
   "title": "本番で エラー：あわてずに 直そう！",
-  "subtitle": "Aobaの サイトで エラーが 起きました。報告して、再現して、直します。",
+  "subtitle": "予約の ページで エラーが 起きました。報告して、原因を 見つけて、直します。",
   "day": "08-03",
   "chapters": [
     { "no": 1, "title": "山本社長から 連絡" },
     { "no": 2, "title": "エラーを 再現する" },
-    { "no": 3, "title": "イシューを 書く" },
-    { "no": 4, "title": "直して、本番で 確かめる" },
-    { "no": 5, "title": "おわびの メール" }
+    { "no": 3, "title": "原因を 見つける" },
+    { "no": 4, "title": "イシューを 書く" },
+    { "no": 5, "title": "直して、本番で 確かめる" },
+    { "no": 6, "title": "次からの こと" },
+    { "no": 7, "title": "お店からの ビデオ" }
   ],
   "words": [
     { "word": "本番", "en": "production (the live site)" },
@@ -16,7 +18,7 @@
     { "word": "再現", "en": "reproduce" },
     { "word": "重要度", "en": "priority" },
     { "word": "おわび", "en": "apology" },
-    { "word": "迷惑", "en": "trouble (to others)" }
+    { "word": "原因", "en": "cause" }
   ],
   "sections": [
     {
@@ -28,7 +30,7 @@
       "words": ["honban", "shogai", "renraku", "hokoku"],
       "beats": [
         { "t": "wear", "outfit": "office" },
-        { "t": "say", "who": "me", "text": "昨日、Aobaの 予約の ページが 公開されました。" },
+        { "t": "say", "who": "me", "text": "昨日、予約の ページを 公開しました。" },
         { "t": "say", "who": "me", "text": "今日も がんばります！" },
         {
           "t": "say",
@@ -60,23 +62,14 @@
           "pose": "listen",
           "text": "山本社長から、留守番電話も 来て います。"
         },
-        {
-          "t": "focus",
-          "target": "listen-shogai-rusuden"
-        },
-        {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "shogai-rusuden"
-        },
-        {
-          "t": "unfocus"
-        },
+        { "t": "focus", "target": "listen-shogai-rusuden" },
+        { "t": "panel", "id": "listening-lines", "mode": "shogai-rusuden" },
+        { "t": "unfocus" },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "カフェの お客さまが 使う サイトを「本番」と 言います。"
+          "text": "お客さまが 使う サイトを「本番」と 言います。"
         },
         { "t": "tip", "id": "shogai" },
         {
@@ -185,8 +178,46 @@
       ]
     },
     {
-      "id": "s03-issue",
+      "id": "s02b-genin",
       "chapter": 3,
+      "title": "原因を 見つける",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["genin", "coupon", "obi"],
+      "beats": [
+        { "t": "wear", "outfit": "office" },
+        {
+          "t": "objective",
+          "text": "ヘンディさんと 話そう",
+          "target": "hendy",
+          "arrow": true,
+          "hints": ["左の 島の、ヘンディさんを クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:hendy" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "me", "text": "PCでは 押せます。スマホでは 押せません。" },
+        { "t": "say", "who": "hendy", "text": "昨日は、スマホで 予約できました。" },
+        { "t": "say", "who": "hendy", "text": "昨日から、何が 変わりましたか。" },
+        { "t": "unfocus" },
+        {
+          "t": "objective",
+          "text": "自分の 席で 原因を さがそう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["右の 島の、光って いる 席を クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:my-desk" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "my-desk" },
+        { "t": "panel", "id": "incident", "mode": "aoba-reserve:genin" },
+        { "t": "say", "who": "me", "text": "クーポンの 帯が、原因です！" },
+        { "t": "unfocus" }
+      ]
+    },
+    {
+      "id": "s03-issue",
+      "chapter": 4,
       "title": "イシューを 書く",
       "scene": "office-floor",
       "spawn": "elevator",
@@ -198,7 +229,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "再現 できたら、イシューに 書きます。"
+          "text": "原因が 分かったら、イシューに 書きます。"
         },
         {
           "t": "say",
@@ -212,14 +243,14 @@
         { "t": "unfocus" },
         { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "hendy", "text": "イシュー、読みました。よく 分かります。" },
-        { "t": "say", "who": "hendy", "text": "スマホの 幅だけ ですね。すぐ 直します。" },
+        { "t": "say", "who": "hendy", "text": "原因も 分かりました。すぐ 直します。" },
         { "t": "say", "who": "hendy", "text": "滝の 地図の 印は、作る 段に もどります。" },
         { "t": "unfocus" }
       ]
     },
     {
       "id": "s04-fix",
-      "chapter": 4,
+      "chapter": 5,
       "title": "直して、本番で 確かめる",
       "scene": "office-floor",
       "spawn": "elevator",
@@ -274,8 +305,27 @@
       ]
     },
     {
+      "id": "s04b-tsugi",
+      "chapter": 6,
+      "title": "次からの こと",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["haba", "tasu"],
+      "beats": [
+        { "t": "wear", "outfit": "office" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "tanaka", "text": "すみません。PCだけで 見ました。" },
+        { "t": "say", "who": "hendy", "text": "だれでも、忘れる ことが あります。" },
+        { "t": "say", "who": "hendy", "text": "だから、表に 書いて おきます。" },
+        { "t": "unfocus" },
+        { "t": "focus", "target": "my-desk" },
+        { "t": "panel", "id": "incident", "mode": "aoba-reserve:hyo-tasu" },
+        { "t": "unfocus" }
+      ]
+    },
+    {
       "id": "s05-owabi",
-      "chapter": 5,
+      "chapter": 6,
       "title": "おわびの メール",
       "scene": "office-floor",
       "spawn": "elevator",
@@ -284,7 +334,8 @@
         { "t": "wear", "outfit": "office" },
         { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "hendy", "text": "最後に、山本社長に メールを 送りましょう。" },
-        { "t": "say", "who": "hendy", "text": "おわびと、直した ことの 報告です。" },
+        { "t": "say", "who": "hendy", "text": "おわびと、直した ことを 書きます。" },
+        { "t": "say", "who": "hendy", "text": "これからの ことも、1行 足しましょう。" },
         { "t": "say", "who": "hendy", "text": "田中さんが 下書きを 書きました。" },
         { "t": "say", "who": "hendy", "text": "でも、これでは 山本社長が 心配します。" },
         { "t": "tip", "id": "owabi-mail" },
@@ -300,8 +351,50 @@
           "t": "memo-add",
           "id": "shogai-flow",
           "title": "障害の ときの 順番",
-          "text": "報告 → 再現 → イシュー（重要度）→ 直す → 本番で 確認 → おわびの メール"
+          "text": "報告 → 再現 → 原因（何が 変わったか）→ イシュー（重要度）→ 直す → 本番で 確認 → 表に 1行 足す → おわびの メール（これからの ことも）"
         },
+        { "t": "unfocus" }
+      ]
+    },
+    {
+      "id": "s07-video",
+      "chapter": 7,
+      "title": "お店からの ビデオ",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "beats": [
+        { "t": "wear", "outfit": "office" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "8月 6日、金曜日です。" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "小川店長から、ビデオが 来ました！"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で ビデオを 見よう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": ["右の 島の、光って いる 席を クリックしましょう。"]
+        },
+        { "t": "wait", "event": "click:my-desk" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "my-desk" },
+        { "t": "panel", "id": "video", "mode": "aoba-mise" },
+        {
+          "t": "by-var",
+          "var": "kiita-naze",
+          "set": [],
+          "unset": [
+            { "t": "say", "who": "hendy", "text": "これが、作った 理由ですね。" },
+            { "t": "panel", "id": "video", "mode": "naze" }
+          ]
+        },
+        { "t": "panel", "id": "video", "mode": "aoba-tsugi" },
+        { "t": "unfocus" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "hendy", "text": "山本社長に、また 聞きに 行きましょう。" },
         { "t": "unfocus" },
         { "t": "word-check" },
         { "t": "say", "who": "nexmax", "pose": "cheer", "text": "「本番で エラー」 クリアです！" },

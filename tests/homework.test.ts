@@ -219,7 +219,7 @@ describe("スキット", () => {
     const s = SKITS.find((x) => x.id === "toritsugi")!;
     expect(s.teacherNote).toContain("背中");
     const text = s.lines.map((l) => l.text).join("");
-    for (const p of ["少々 お待ち ください", "席を 外して おります", "ネクストメイクの"])
+    for (const p of ["ヘンディは、会議中です", "8人までですね", "ネクストメイクの"])
       expect(text).toContain(p);
   });
 

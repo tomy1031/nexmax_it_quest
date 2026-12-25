@@ -1,0 +1,256 @@
+{
+  "$comment": "ページを 公開する（台本の panel \"kokai\"）。mode は「saiyo:miru」「saiyo:kokai」（6月 30日。ステージ mail）、「yoyaku:miseru」（7月 30日の Zoom）、「yoyaku:kokai」（8月 2日。ステージ aoba-kokai）。設計は Duet の 設計_Aoba の 2・8・9。○✕は 無い。saiyo の ページは 学生が 直した 自分の ページ（保存の MiseruPage）を 出す。無い 時は content/miseru.json の okuda の ページ。",
+  "saiyo": {
+    "url": "aoba-saiyo.example",
+    "miru": {
+      "lead": "公開の 前に、2つの 幅で 見ましょう。",
+      "kiku": {
+        "who": "hendy",
+        "lines": ["学生さんは、何を 使って 見ますか。"],
+        "$note": "6月 22日に「どこで 仕事を さがしますか」に 答えた 言葉（保存の send）が あれば、omoidasu を 先に 言う。どんな 答えでも 進む。",
+        "omoidasu": ["「%channel%」と、言って いましたね。"],
+        "kotae": [
+          {
+            "id": "sns",
+            "heard": [
+              "facebook",
+              "フェイスブック",
+              "fb",
+              "telegram",
+              "テレグラム",
+              "tiktok",
+              "ティックトック",
+              "instagram",
+              "インスタ",
+              "linkedin",
+              "sns"
+            ],
+            "lines": ["スマホで 見る 人が、多いですね。"]
+          },
+          {
+            "id": "smaho",
+            "heard": ["スマホ", "すまほ", "スマートフォン", "携帯", "けいたい", "電話"],
+            "lines": ["はい。スマホの 幅も 見ましょう。"]
+          },
+          {
+            "id": "pc",
+            "heard": ["pc", "パソコン", "ぱそこん", "ピーシー", "大学", "学校"],
+            "lines": ["PCも ありますね。スマホも 見ましょう。"]
+          }
+        ],
+        "hoka": ["そうですか。スマホの 幅も 見ましょう。"],
+        "iikata": ["Facebookを、スマホで 見ます。", "スマホです。", "友だちが 送って くれます。"]
+      },
+      "steps": [
+        { "id": "pc", "device": "pc", "text": "PCの 幅で 見る" },
+        { "id": "sp", "device": "sp", "text": "スマホの 幅で 見る" },
+        { "id": "obo", "text": "「応募する」を 押す" }
+      ],
+      "obo": { "done": "応募の 画面が 開きました。", "close": "閉じる" },
+      "ato": [{ "who": "hendy", "face": "happy", "lines": ["スマホでも、読めますね。"] }],
+      "ladder": {
+        "words": ["haba", "smaho"],
+        "look": { "target": "kokai-haba", "text": "ページの 上の、2つの ボタンを 見ましょう。" },
+        "near": "スマホの 幅に して、下まで 見ます。"
+      }
+    },
+    "kokai": {
+      "chat": [
+        {
+          "who": "yamamoto",
+          "time": "9:30",
+          "lines": ["おはよう ございます。", "公開を お願いします。"]
+        }
+      ],
+      "button": "公開する",
+      "busy": "公開して います…",
+      "done": "公開しました。",
+      "e": [
+        {
+          "id": "shacho",
+          "caption": "山本社長が、PCで 見て います。",
+          "art": "Aobaの 本社の 机。山本社長（3D）が PCの 前に いて、画面に 学生の ページ。",
+          "kari": "/img/people/yamamoto.webp"
+        },
+        {
+          "id": "gakusei",
+          "caption": "プノンペンの 学生が、スマホで 見て います。",
+          "art": "プノンペンの 大学の 庭。後ろ姿の 学生が 手に スマホ、画面に 学生の ページ（スマホの 幅）。人物は 名前なし。",
+          "kari": "学生の ページを スマホの わくに 入れて 大きく 出す"
+        },
+        {
+          "id": "kazu",
+          "caption": "見た 人が、増えて います。",
+          "art": "公開の 画面の「見た 人」の 数。",
+          "counter": { "label": "見た 人", "from": 0, "to": 48, "ms": 2400 }
+        }
+      ]
+    }
+  },
+  "yoyaku": {
+    "url": "aoba-matcha.example/reserve",
+    "miseru": {
+      "lead": "どれから 見せますか。",
+      "people": ["yamamoto", "ogawa"],
+      "hajime": [
+        { "who": "yamamoto", "face": "happy", "lines": ["こんにちは。楽しみに して いました。"] }
+      ],
+      "miseruMono": [
+        { "id": "yoyaku", "icon": "📅", "label": "予約を 1つ 入れる" },
+        { "id": "kekka", "icon": "🧪", "label": "テストの 結果を 言う" },
+        { "id": "ok", "icon": "🚀", "label": "公開して いいか 聞く" }
+      ],
+      "$note": "順番は 自由。ok は、ほかの 2つの あとに 聞いた 時だけ はっきりした OKに なる。先に 聞いた 時は mada を 言う（しからない）。",
+      "yoyaku": {
+        "lead": "自分で 予約を 入れて、見せましょう。",
+        "kita": [{ "who": "ogawa", "face": "surprised", "lines": ["あ、来ました！"] }],
+        "gamen": {
+          "var": "kiita-gamen",
+          "kiita": [{ "who": "ogawa", "face": "happy", "lines": ["お店の 画面に、出ました。"] }],
+          "kikanai": []
+        },
+        "memo": "uchiawase.json の iken.kangae の zoom（学生が 決めた 形ごと）を 言う。",
+        "kyunin": {
+          "by": "ogawa",
+          "hajime": [
+            { "who": "ogawa", "face": "normal", "lines": ["わたしの スマホで、9人を 入れます。"] }
+          ],
+          "kiita": {
+            "page": ["9人からは、お店に 電話して ください。"],
+            "lines": [{ "who": "ogawa", "face": "happy", "lines": ["これなら、分かりますね。"] }]
+          },
+          "kikanai": {
+            "page": ["8人までです。"],
+            "lines": [
+              {
+                "who": "ogawa",
+                "face": "thinking",
+                "lines": ["9人の お客さまは、どう しますか。"]
+              }
+            ],
+            "tasu": {
+              "lead": "ページに、言葉を 足しましょう。",
+              "place": "お客さまに 見せる 言葉",
+              "max": 30,
+              "rei": ["9人からは、お店に 電話して ください。", "2つの テーブルで お願いします。"],
+              "fix": "まだ 足りません。お客さまは、次に 何を しますか。"
+            },
+            "ato": [{ "who": "ogawa", "face": "happy", "lines": ["これなら、分かりますね。"] }]
+          }
+        }
+      },
+      "kekka": {
+        "lead": "テストの 結果を、2人に 言いましょう。",
+        "heard": [
+          [
+            ["2つ", "ふたつ", "二つ", "2こ"],
+            ["直し", "なおし", "直り", "なおり", "直って"]
+          ]
+        ],
+        "iikata": [
+          "2つ 見つけて、直しました。",
+          "まちがいが 2つ ありました。直しました。",
+          "7つ テストしました。2つ 直しました。"
+        ],
+        "ok": [{ "who": "yamamoto", "face": "happy", "lines": ["言って くれて、安心しました。"] }],
+        "oksugi": {
+          "$note": "「合格です」「大丈夫です」だけの 時。",
+          "heard": ["合格", "ごうかく", "大丈夫", "全部", "問題ありません", "OK"],
+          "lines": [
+            { "who": "yamamoto", "face": "normal", "lines": ["まちがいは、ありませんでしたか。"] }
+          ]
+        },
+        "model": "2つ 見つけて、直しました。"
+      },
+      "ok": {
+        "lead": "山本社長に、公開の ことを 聞きましょう。",
+        "heard": [
+          [
+            ["公開", "こうかい", "出して", "だして"],
+            ["いい", "よろしい", "大丈夫"]
+          ]
+        ],
+        "iikata": ["公開しても いいですか。", "8月に 公開しても よろしいですか。"],
+        "bonyari": [{ "who": "yamamoto", "face": "happy", "lines": ["はい。いい ページですね。"] }],
+        "mada": [
+          { "who": "yamamoto", "face": "normal", "lines": ["その 前に、ほかも 見せて ください。"] }
+        ],
+        "itsu": {
+          "var": "kiita-itsu",
+          "kiita": [
+            { "who": "yamamoto", "face": "happy", "lines": ["8月の はじめに、できますね。"] }
+          ],
+          "kikanai": []
+        },
+        "ok": [
+          {
+            "who": "yamamoto",
+            "face": "happy",
+            "lines": ["はい。8月 2日に お願いします。"],
+            "nod": true
+          }
+        ],
+        "model": "公開しても いいですか。"
+      },
+      "kata": {
+        "$note": "「ヒント」を 押したら 出す 型の ボタン。",
+        "kekka": ["〜つ 見つけて、直しました。"],
+        "ok": ["〜ても いいですか。"],
+        "kyunin": ["〜は、〜て ください。"]
+      },
+      "ladders": {
+        "kekka": {
+          "words": ["test", "kekka"],
+          "look": {
+            "target": "zoom-hyo",
+            "text": "テストの 表を 見ましょう。いくつ 直しましたか。"
+          },
+          "near": "「〇つ 見つけて、直しました。」と 言えます。"
+        },
+        "ok": {
+          "words": ["kokai", "kakunin"],
+          "look": {
+            "target": "uchiawase-kao",
+            "text": "まだ、はっきりした OKを 聞いて いません。"
+          },
+          "near": "「〇〇ても いいですか。」の 形で 聞けます。"
+        },
+        "kyunin": {
+          "words": ["ninzu", "okyakusama"],
+          "look": { "target": "zoom-page", "text": "9人で 行きたい 人の 気持ちを 考えましょう。" },
+          "near": "次に する ことを 書くと、分かりやすいです。"
+        }
+      }
+    },
+    "kokai": {
+      "button": "公開する",
+      "busy": "公開して います…",
+      "done": "公開しました。",
+      "nagare": [
+        { "time": "10:00", "kind": "kokai", "text": "予約の ページの 公開" },
+        {
+          "time": "10:40",
+          "kind": "chat",
+          "who": "ogawa",
+          "lines": ["はじめての 予約が 来ました！", "スマホからです。"],
+          "face": "happy"
+        },
+        { "time": "13:05", "kind": "chat", "who": "ogawa", "lines": ["お店の 写真も 送ります。"] },
+        {
+          "time": "13:20",
+          "kind": "chat",
+          "who": "hendy",
+          "lines": ["写真を、ページに 入れました。"]
+        },
+        {
+          "time": "17:05",
+          "kind": "chat",
+          "who": "yamamoto",
+          "lines": ["クーポンも、見える 所に 出して ください。"]
+        },
+        { "time": "17:08", "kind": "chat", "who": "tanaka", "lines": ["わたしが 足します！"] }
+      ],
+      "$note": "学生は 1つずつ「つぎへ」で 読む。スマホの 予約と 夕方の クーポンが 次の 日の 手がかりだが、ここでは 何も 言わない。変えた 3つの 物の 名前は content/genin.json の kaeta と 同じ。"
+    }
+  }
+}

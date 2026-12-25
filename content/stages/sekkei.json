@@ -1,67 +1,32 @@
 {
   "id": "sekkei",
-  "title": "設計書を 読む",
-  "subtitle": "チケットと 設計書を くらべて、合わない 所は 聞きます。",
-  "day": "07-05",
+  "title": "設計書を 書く",
+  "subtitle": "打ち合わせで 聞いた ことを、設計書に します。",
+  "day": "07-13",
   "chapters": [
-    {
-      "no": 1,
-      "title": "チケットを 読む"
-    },
-    {
-      "no": 2,
-      "title": "設計書を 読む"
-    },
-    {
-      "no": 3,
-      "title": "合わない 所を 聞く"
-    },
-    {
-      "no": 4,
-      "title": "設計書の とおりに 直す"
-    }
+    { "no": 1, "title": "表を 書く" },
+    { "no": 2, "title": "チケットも 直す" },
+    { "no": 3, "title": "見積もりを 出す" },
+    { "no": 4, "title": "社長に 確かめる" }
   ],
   "words": [
-    {
-      "word": "設計書",
-      "en": "design document"
-    },
-    {
-      "word": "必須",
-      "en": "required"
-    },
-    {
-      "word": "任意",
-      "en": "optional"
-    },
-    {
-      "word": "文字数",
-      "en": "number of characters"
-    },
-    {
-      "word": "合わない",
-      "en": "does not match"
-    }
+    { "word": "設計書", "en": "design document" },
+    { "word": "必須", "en": "required" },
+    { "word": "任意", "en": "optional" },
+    { "word": "人数", "en": "number of people" },
+    { "word": "見積もり", "en": "estimate / quotation" }
   ],
   "sections": [
     {
-      "id": "s01-ticket",
+      "id": "s01-hyo",
       "chapter": 1,
-      "title": "チケットを 読む",
+      "title": "表を 書く",
       "scene": "office-floor",
       "spawn": "elevator",
-      "words": ["ticket", "sekkei", "bango"],
+      "words": ["sekkei", "hissu", "nini", "komoku", "ninzu"],
       "beats": [
-        {
-          "t": "wear",
-          "outfit": "office"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "Aobaの 新しい 仕事が 始まります。"
-        },
+        { "t": "wear", "outfit": "office" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "火曜日の 朝です。" },
         {
           "t": "objective",
           "text": "ヘンディさんと 話そう",
@@ -69,404 +34,123 @@
           "arrow": true,
           "hints": ["左の 島の、ヘンディさんを クリックしましょう。"]
         },
-        {
-          "t": "wait",
-          "event": "click:hendy"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "focus",
-          "target": "hendy"
-        },
-        {
-          "t": "focus",
-          "target": "listen-chorei-sekkei"
-        },
-        {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "chorei-sekkei"
-        },
-        {
-          "t": "focus",
-          "target": "hendy"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "滝の 地図は、設計の 段に 来ました。"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "朝礼は ここまでです。"
-        },
-        {
-          "t": "unfocus"
-        },
+        { "t": "wait", "event": "click:hendy" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "focus", "target": "listen-chorei-sekkei" },
+        { "t": "panel", "id": "listening-lines", "mode": "chorei-sekkei" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "hendy", "text": "聞いた ことを、表に しましょう。" },
+        { "t": "say", "who": "hendy", "text": "この 表を 見て、AIが 作ります。" },
+        { "t": "unfocus" },
         {
           "t": "objective",
-          "text": "自分の 席で チケットを 読もう",
+          "text": "自分の 席で 設計書を 書こう",
           "target": "my-desk",
           "arrow": true,
-          "hints": ["右の 島の、パソコンが 光って いる 席を クリックしましょう。"]
+          "hints": ["右の 島の、光って いる 席を クリックしましょう。"]
         },
-        {
-          "t": "wait",
-          "event": "click:my-desk"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "focus",
-          "target": "my-desk"
-        },
-        {
-          "t": "panel",
-          "id": "tickets",
-          "mode": "aoba-30"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "設計書の 番号は 2.1ですね。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "次は、設計書を 読みます。"
-        },
-        {
-          "t": "unfocus"
-        }
+        { "t": "wait", "event": "click:my-desk" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "my-desk" },
+        { "t": "panel", "id": "sekkeisho", "mode": "hyo" },
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "設計書が できました！" },
+        { "t": "unfocus" }
       ]
     },
     {
-      "id": "s02-yomu",
+      "id": "s02-ticket",
       "chapter": 2,
-      "title": "設計書を 読む",
+      "title": "チケットも 直す",
       "scene": "office-floor",
       "spawn": "elevator",
-      "words": ["komoku", "hissu", "nini", "mojisu", "nyuryoku"],
+      "words": ["ticket", "kakunin"],
       "beats": [
-        {
-          "t": "wear",
-          "outfit": "office"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "設計書の 2.1を 読みます。"
-        },
+        { "t": "wear", "outfit": "office" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "hendy", "text": "設計書を 読みました。" },
+        { "t": "say", "who": "hendy", "text": "チケットも、同じですか。" },
+        { "t": "unfocus" },
         {
           "t": "objective",
-          "text": "かべの 画面で 設計書を 見よう",
-          "target": "doc-screen",
+          "text": "自分の 席で チケットを 見よう",
+          "target": "my-desk",
           "arrow": true,
-          "hints": ["おくの かべの 大きい 画面を クリックしましょう。"]
+          "hints": ["右の 島の、光って いる 席を クリックしましょう。"]
         },
-        {
-          "t": "wait",
-          "event": "click:doc-screen"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "focus",
-          "target": "doc-screen"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "これが 設計書の 2.1です。"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "画面の 図と、項目の 表が あります。"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "「必須」は、必ず 入力する 項目です。"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "「任意」は、入力しなくても いいです。"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "文字数も、表に 書いて あります。"
-        },
-        {
-          "t": "panel",
-          "id": "sekkei",
-          "mode": "yomu"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "表が 読めましたね。"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "作る 前に、チケットとも くらべて ください。"
-        },
-        {
-          "t": "unfocus"
-        }
+        { "t": "wait", "event": "click:my-desk" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "my-desk" },
+        { "t": "panel", "id": "tickets", "mode": "aoba-30" },
+        { "t": "unfocus" }
       ]
     },
     {
-      "id": "s03-awanai",
+      "id": "s03-mitsumori",
       "chapter": 3,
-      "title": "合わない 所を 聞く",
+      "title": "見積もりを 出す",
       "scene": "office-floor",
       "spawn": "elevator",
-      "words": ["awanai", "ninzu", "shitsumon", "tadashii"],
+      "words": ["mitsumori", "kijun", "gokei", "kingaku"],
       "beats": [
-        {
-          "t": "wear",
-          "outfit": "office"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "チケットと 設計書を くらべます。"
-        },
+        { "t": "wear", "outfit": "office" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "hendy", "text": "次は、見積もりです。" },
+        { "t": "say", "who": "hendy", "text": "予約の ページと、確認ページの 2枚です。" },
+        { "t": "unfocus" },
         {
           "t": "objective",
-          "text": "自分の 席で くらべよう",
+          "text": "自分の 席で 見積もりを 出そう",
           "target": "my-desk",
           "arrow": true,
-          "hints": ["右の 島の、パソコンが 光って いる 席を クリックしましょう。"]
+          "hints": ["右の 島の、光って いる 席を クリックしましょう。"]
         },
-        {
-          "t": "wait",
-          "event": "click:my-desk"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "focus",
-          "target": "my-desk"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "2つを 読んで、合わない 所を さがします。"
-        },
-        {
-          "t": "panel",
-          "id": "sekkei",
-          "mode": "awanai"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "listen",
-          "text": "チケットは 10人、設計書は 8人です。"
-        },
-        {
-          "t": "choice",
-          "prompt": "どう しますか。",
-          "options": [
-            {
-              "text": "チケットの 10人で 作る。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。どちらが 正しいか、まだ 分かりません。"
-                }
-              ]
-            },
-            {
-              "text": "設計書の 8人で 作る。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。自分で 決めないで、聞きましょう。"
-                }
-              ]
-            },
-            {
-              "text": "どちらが 正しいか 聞く。",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。合わない ときは、自分で 決めないで 聞きます。"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "ヘンディさんに、チャットで 聞きましょう。"
-        },
-        {
-          "t": "panel",
-          "id": "sekkei",
-          "mode": "shitsumon"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "滝の 地図の 印が、上の 段に もどりました。"
-        },
-        {
-          "t": "unfocus"
-        },
-        {
-          "t": "tip",
-          "id": "sekkei-tanaka"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "cheer",
-          "text": "聞いたので、正しい 数が 分かりました。"
-        }
+        { "t": "wait", "event": "click:my-desk" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "my-desk" },
+        { "t": "panel", "id": "sekkeisho", "mode": "mitsumori" },
+        { "t": "unfocus" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "me", "text": "4日で、200,000円です。" },
+        { "t": "say", "who": "hendy", "text": "1人で 出せましたね。" },
+        { "t": "unfocus" }
       ]
     },
     {
-      "id": "s04-naosu",
+      "id": "s04-kakunin",
       "chapter": 4,
-      "title": "設計書の とおりに 直す",
+      "title": "社長に 確かめる",
       "scene": "office-floor",
       "spawn": "elevator",
-      "words": ["pull-request", "naosu", "hissu", "mojisu"],
+      "words": ["okuru", "kakunin"],
       "beats": [
-        {
-          "t": "wear",
-          "outfit": "office"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "次の 週の 月曜日です。"
-        },
+        { "t": "wear", "outfit": "office" },
         {
           "t": "objective",
-          "text": "ヘンディさんと 話そう",
-          "target": "hendy",
-          "arrow": true,
-          "hints": ["左の 島の、ヘンディさんを クリックしましょう。"]
-        },
-        {
-          "t": "wait",
-          "event": "click:hendy"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "focus",
-          "target": "hendy"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "フォームの コードを 見ました。"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "この コードは、質問の 前に 書きました。"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "コードは、前の 設計書の 形です。"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "新しい 設計書に 合わせて ください。"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "直す 所は 3つです。"
-        },
-        {
-          "t": "unfocus"
-        },
-        {
-          "t": "objective",
-          "text": "自分の 席で プルリクエストを 開こう",
+          "text": "設計書と 見積もりを 送ろう",
           "target": "my-desk",
           "arrow": true,
-          "hints": ["右の 島の、パソコンが 光って いる 席を クリックしましょう。"]
+          "hints": ["右の 島の、光って いる 席を クリックしましょう。"]
         },
-        {
-          "t": "wait",
-          "event": "click:my-desk"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "focus",
-          "target": "my-desk"
-        },
-        {
-          "t": "panel",
-          "id": "sekkei",
-          "mode": "naosu"
-        },
-        {
-          "t": "unfocus"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "次は、レビューの コメントを 読みます。"
-        },
+        { "t": "wait", "event": "click:my-desk" },
+        { "t": "clear-objective" },
+        { "t": "focus", "target": "my-desk" },
+        { "t": "panel", "id": "sekkeisho", "mode": "kakunin" },
+        { "t": "unfocus" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "hendy", "text": "はっきりした OKが、出ましたね。" },
+        { "t": "say", "who": "hendy", "text": "明日、AIと 作りましょう。" },
+        { "t": "unfocus" },
         {
           "t": "memo-add",
-          "id": "sekkei-yomikata",
-          "title": "設計書の 読み方",
-          "text": "表で 項目・必須・任意・文字数を 見る → チケットと 合わない 所は、自分で 決めないで 聞く → 設計書の とおりに 直す → レビューを お願いする"
+          "id": "sekkei-kakikata",
+          "title": "設計書の 書き方",
+          "text": "聞いた ことを 表に する（項目・必須か 任意か・数・理由）→ 足りない 所は 聞く → 数が 変わったら、チケットも 直す → お客さまに 見せて「この 形で、作っても いいですか。」と 聞く →「これで お願いします」が OK"
         },
-        {
-          "t": "word-check"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "cheer",
-          "text": "「設計書を 読む」 クリアです！"
-        },
-        {
-          "t": "end"
-        },
-        {
-          "t": "panel",
-          "id": "certificate"
-        }
+        { "t": "word-check" },
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "「設計書を 書く」 クリアです！" },
+        { "t": "end" },
+        { "t": "panel", "id": "certificate" }
       ]
     }
   ]

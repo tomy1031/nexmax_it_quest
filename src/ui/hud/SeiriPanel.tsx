@@ -478,14 +478,14 @@ function Reason({ done, onPass }: { done: boolean; onPass: () => void }) {
 
 // ── ページを 数えて 金額を 見る ─────────────────────────────
 
-const SIZE_KEY: Record<SeiriSize, UiKey> = {
+export const SIZE_KEY: Record<SeiriSize, UiKey> = {
   big: "seiri.big",
   same: "seiri.same",
   small: "seiri.small",
 };
 
 /** ページの 絵（段の 数で 長さが 分かる）。 */
-function PageThumb({ blocks, accent }: { blocks: number; accent: string }) {
+export function PageThumb({ blocks, accent }: { blocks: number; accent: string }) {
   return (
     <span className="flex w-12 flex-col gap-0.5 rounded-md border border-[#c9d6e3] bg-white p-1">
       <span className="h-1.5 rounded-sm" style={{ background: accent }} />

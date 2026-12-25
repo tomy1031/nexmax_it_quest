@@ -81,11 +81,11 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   // 1. 最初は 3D「バーチャル空間 Osaka」球体マップが開く
   await expect(page.getByTestId("osaka-planet-screen")).toBeVisible();
   await expect(page.getByTestId("osaka-planet-canvas")).toBeVisible();
-  await expect(page.getByTestId("select-progress")).toContainText("2 / 65");
+  await expect(page.getByTestId("select-progress")).toContainText("2 / 66");
 
-  // 全 65 ステージが 案件ごとの 14 エリア（仕事 9・町の 生活 5。はじめての チケットと 自社開発を 足した）に 整理されている（docs/design/13_週ごとの並び.md §14）
+  // 全 66 ステージが 案件ごとの 14 エリア（仕事 9・町の 生活 5。はじめての チケットと 自社開発を 足した）に 整理されている（docs/design/13_週ごとの並び.md §14）
   const all = await allSpots(page);
-  expect(all).toHaveLength(65);
+  expect(all).toHaveLength(66);
   expect(all.find((s) => s.id === "life")).toMatchObject({ cleared: true, locked: false });
   expect(all.find((s) => s.id === "konbini")).toMatchObject({ cleared: false, locked: true });
   // 入社の 日: ランチの あとは バグ探し（ステージ2）。セキュリティは 第3週の エリアなので まだ 開かない
@@ -240,11 +240,11 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
     .poll(() => areaSpotIds(page))
     .toEqual(["skillsheet", "hajimete", "shiyosho", "shokudo", "card", "kisha"]);
 
-  // エリア5（受託 Aoba）→ 配属・メール・取り次ぎ・電話
+  // エリア5（受託 Aoba）→ 配属・メール・打ち合わせ・電話
   await page.getByTestId("area-tab-aoba").click();
   await expect
     .poll(() => areaSpotIds(page))
-    .toEqual(["3", "seiri", "miseru", "mail", "toritsugi", "denwa"]);
+    .toEqual(["3", "seiri", "miseru", "mail", "uchiawase", "denwa"]);
   await page.getByTestId("stage-tab-3").click();
   await expect(page.getByTestId("stage-card-3")).toBeVisible();
   // 炎アイコン（town-adv-3）は廃止され、基本クリア前は上級がロックされる（2026-12-21 #2）
@@ -252,11 +252,11 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e-screens/town3d-area4.png" });
 
-  // エリア6（作って とどける）→ 設計書・レビュー・テスト・本番の エラー
+  // エリア6（作って とどける）→ 設計書・レビュー・テスト・公開・本番の エラー
   await page.getByTestId("area-tab-deliver").click();
   await expect
     .poll(() => areaSpotIds(page))
-    .toEqual(["sekkei", "review", "test", "shogai", "yukyu"]);
+    .toEqual(["sekkei", "review", "test", "kokai", "shogai", "yukyu"]);
 
   // 自社開発 IDO → IDO を 知る・現地調査・物語と 売り方（docs/design/19_案件の構成.md §23〜§25）
   await page.getByTestId("area-tab-ido").click();

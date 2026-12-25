@@ -24,7 +24,7 @@ export interface DengonJudgeResult {
 }
 
 export const DENGON_FIELD_MAX = 40;
-export const EMPTY_DENGON: DengonTexts = { dare: "", ken: "", bango: "", jikan: "" };
+export const EMPTY_DENGON: DengonTexts = { dare: "", ken: "", bango: "", jikan: "", kawari: "" };
 
 /** 全角の 数字・英字を 半角に、英字を 小文字に、空白を 消す。 */
 export function normalize(s: string): string {
@@ -62,12 +62,33 @@ function matchesDeadline(text: string, hours: readonly string[]): boolean {
   return hours.includes(String(Number(last[1])));
 }
 
+/**
+ * 何が どう 変わるか（kawari。「10人から 8人に」）。期限では なく、新しい 数（nums）が 書けて いるかを 見る。
+ * 前の 数と 逆の「8人から 10人」や「8人ではありません」は 通さない。前の 数（10）が 無い ときは good で △に なる。
+ */
+function matchesNewNumber(text: string, nums: readonly string[]): boolean {
+  const s = text
+    .replace(/十八/g, "18")
+    .replace(/はちにん/g, "8")
+    .replace(/じゅうにん/g, "10")
+    .replace(/十/g, "10")
+    .replace(/八/g, "8");
+  // 前の 数の 側に ある 数（8人から 10人・8を 10に）と、打ち消した 数（8人ではありません）は 数えない
+  const old = s
+    .replace(/(\d+)(?:人|名)?(?:まで)?(?:から|を|→|->|⇒|じゃなく|ではなく)(?=\D*\d)/g, "~")
+    .replace(/\d+(?:人|名)?(?:では|じゃ)(?:ありません|ない(?!く))/g, "~");
+  return nums.some((n) =>
+    [...old.matchAll(/(\d+)(?![\d時日月分])/g)].some((found) => found[1] === n),
+  );
+}
+
 /** 1つの 欄の 判定。 */
 export function judgeDengonField(text: string, field: DengonField): DengonStatus {
   const s = normalize(text);
   if (!s) return "missing";
   if (field.digits !== undefined && s.replace(/\D/g, "") !== field.digits) return "missing";
-  if (field.nums && !matchesDeadline(s, field.nums)) return "missing";
+  const matches = field.id === "kawari" ? matchesNewNumber : matchesDeadline;
+  if (field.nums && !matches(s, field.nums)) return "missing";
   const has = (group: string[]) => group.some((w) => s.includes(normalize(w)));
   if (field.must && !field.must.every(has)) return "missing";
   if (field.good && !field.good.every(has)) return "partial";
@@ -80,7 +101,7 @@ export function dengonPassed(items: Record<DengonFieldId, DengonStatus>): boolea
 }
 
 export function judgeDengonRule(texts: DengonTexts, memo: Pick<DengonTask, "fields">) {
-  const items = { dare: "ok", ken: "ok", bango: "ok", jikan: "ok" } as Record<
+  const items = Object.fromEntries(DENGON_FIELD_IDS.map((id) => [id, "ok"])) as Record<
     DengonFieldId,
     DengonStatus
   >;

@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from "react";
-import type { TestFieldId } from "@/content/schema";
+import type { IncidentDevice, TestFieldId } from "@/content/schema";
 import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
-import { SEKKEI_ITEMS } from "@/lib/sekkei";
+import { sekkeiItems } from "@/lib/sekkei";
 import { t, type UiKey } from "@/lib/t";
 import {
   actualErrors,
@@ -25,6 +25,8 @@ import {
   type TestOutcome,
   type TestRow,
 } from "@/lib/test-koumoku";
+import { kangaeById } from "@/lib/yoyaku";
+import { hitotsuSaved, kataSaved } from "@/lib/yoyaku-store";
 import { usePlay } from "@/stages/play-store";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
@@ -59,8 +61,9 @@ function inputText(row: TestRow, value: string): string {
  * テスト：自分で 確かめる（台本の panel "incident" の mode「aoba-reserve:koumoku」など。docs/design/19_案件の構成.md §17）。
  * - koumoku:    左に 設計書 2.1 の 表、右に テスト項目の 表。4番・5番の「入れる 物」と「期待」を 自分で 書く。
  * - yaru:       左に 予約の フォーム（作り物）、右に 表。上から 順に 入れて 押し、合格／不合格を 付ける。
+ *               幅が 決まって いる 行（スマホ）は、上の ボタンで 幅を 変えてから ためす。
  * - test-issue: 不合格の テストを イシューに 書く（IncidentPanel の イシューの 部品）。
- * - kakunin:    予約の 確認ページ。表の 6番（番号を 1023に）で ほかの 人の 予約が 見える → どう するか → 閉じて 不合格。
+ * - kakunin:    予約の 確認ページ。表の 7番（番号を 1023に）で ほかの 人の 予約が 見える → どう するか → 閉じて 不合格。
  * - tometa:     ヘンディさんが 止めた あと、同じ 番号で「見られません」を 確かめる。
  * - kekka:      テストの 結果を 1文で 書く（数は 表から）。
  * 判定は ぼかさない（正解・不正解・合格・不合格を 書き、次に する ことを 1つ 添える）。何回でも やり直せる。
@@ -144,7 +147,7 @@ function NextButton({ onClick }: { onClick: () => void }) {
 
 function Body({ children }: { children: ReactNode }) {
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-2 p-2">
+    <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-x-hidden overflow-y-auto p-2 md:grid md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:overflow-hidden">
       {children}
     </div>
   );
@@ -152,7 +155,7 @@ function Body({ children }: { children: ReactNode }) {
 
 function Side({ children }: { children: ReactNode }) {
   return (
-    <section className="cream-box flex min-h-0 flex-col gap-2 overflow-y-auto rounded-2xl p-3">
+    <section className="cream-box flex shrink-0 flex-col gap-2 rounded-2xl p-3 md:min-h-0 md:shrink md:overflow-y-auto">
       {children}
     </section>
   );
@@ -161,8 +164,8 @@ function Side({ children }: { children: ReactNode }) {
 /** 作り物の ブラウザ（アドレスの らんと 中身）。 */
 function Browser({ address, children }: { address: ReactNode; children: ReactNode }) {
   return (
-    <section className="flex min-h-0 flex-col overflow-hidden rounded-2xl border-2 border-[#cdbb97] bg-white">
-      <div className="flex items-center gap-2 bg-[#efe3c8] px-3 py-1">
+    <section className="flex shrink-0 flex-col overflow-hidden rounded-2xl border-2 border-[#cdbb97] bg-white md:min-h-0 md:shrink">
+      <div className="flex flex-wrap items-center gap-2 bg-[#efe3c8] px-3 py-1">
         <span aria-hidden className="flex gap-1">
           <i className="h-3 w-3 rounded-full bg-[#e8786e]" />
           <i className="h-3 w-3 rounded-full bg-[#f2c14e]" />
@@ -182,7 +185,7 @@ function Browser({ address, children }: { address: ReactNode; children: ReactNod
 
 function PlainAddress({ url }: { url: string }) {
   return (
-    <span className="min-w-0 flex-1 truncate rounded-full bg-white px-3 py-0.5 text-sm font-bold text-[#5c463a]">
+    <span className="min-w-0 flex-1 basis-full truncate rounded-full bg-white px-3 py-0.5 text-sm font-bold text-[#5c463a] lg:basis-0">
       🔒 {url}
     </span>
   );
@@ -227,27 +230,38 @@ const expectOf = (row: TestRow, own: OwnInputs) =>
     ? (own[row.no]?.expect ?? t("test.expectError"))
     : t(row.expect === "ok" ? "test.expectOk" : "test.expectError");
 
+/** 幅が 決まって いる 行の 印（📱 スマホの 幅）。 */
+function RowDevice({ row }: { row: TestRow }) {
+  if (!row.device) return null;
+  return (
+    <span className="block text-sm text-[#235d6e]" data-testid={`test-row-device-${row.no}`}>
+      {row.device === "sp" ? "📱 " : "💻 "}
+      <RubyText text={t(row.device === "sp" ? "incident.sp" : "incident.pc")} />
+    </span>
+  );
+}
+
 /** 結果まで うまった 表（確認ページの 行も 入れる。結果の 1文と 確認ページの 画面で 使う）。 */
 function ResultTable({
   own,
-  sixth,
-  onlySixth,
+  kakunin,
+  onlyKakunin,
 }: {
   own: OwnInputs;
-  sixth: "none" | "open" | "fail";
-  /** 6番だけ 出す（確認ページの 画面。行動の 判断の 場所を あける）。 */
-  onlySixth?: boolean;
+  kakunin: "none" | "open" | "fail";
+  /** 確認ページの 行だけ 出す（確認ページの 画面。行動の 判断の 場所を あける）。 */
+  onlyKakunin?: boolean;
 }) {
   const k = TEST.kakunin;
   return (
     <table
-      className="w-full overflow-hidden rounded-xl bg-white text-base"
+      className="w-full overflow-hidden rounded-xl bg-white text-sm [overflow-wrap:anywhere] md:text-base"
       data-hint-target="test-table"
       data-testid="test-table"
     >
       <TableHead result />
       <tbody>
-        {(onlySixth ? [] : TEST.rows).map((row) => {
+        {(onlyKakunin ? [] : TEST.rows).map((row) => {
           const input = rowInput(row, own);
           const outcome = outcomeOf({ ...DEFAULT_VALUES, [row.field]: input });
           return (
@@ -255,6 +269,7 @@ function ResultTable({
               <td className="px-2 py-1 font-extrabold">{row.no}</td>
               <td className="px-2 py-1 leading-[2] font-bold">
                 <RubyText text={inputText(row, input)} />
+                <RowDevice row={row} />
               </td>
               <td className="px-2 py-1 leading-[2] font-bold">
                 <RubyText text={expectOf(row, own)} />
@@ -266,10 +281,10 @@ function ResultTable({
             </tr>
           );
         })}
-        {sixth !== "none" && (
+        {kakunin !== "none" && (
           <tr
-            className={`border-t border-[#efe2c6] ${sixth === "open" ? "bg-[#fff6d6]" : ""}`}
-            data-testid="test-row-6"
+            className={`border-t border-[#efe2c6] ${kakunin === "open" ? "bg-[#fff6d6]" : ""}`}
+            data-testid={`test-row-${k.row.no}`}
           >
             <td className="px-2 py-1 font-extrabold">{k.row.no}</td>
             <td className="px-2 py-1 leading-[2] font-bold">
@@ -279,7 +294,7 @@ function ResultTable({
               <RubyText text={k.row.expect} />
             </td>
             <td className="px-2 py-1 leading-[2] font-bold">
-              {sixth === "fail" && (
+              {kakunin === "fail" && (
                 <>
                   <RubyText text={k.seen} />
                   <Mark pass={false} />
@@ -351,7 +366,7 @@ function Koumoku({ onDone }: { onDone: () => void }) {
       <Lead text={done ? k.ok : k.ask} done={done} />
       <Body>
         {/* 左: 設計書 2.1 の 表（sekkei と 同じ データ） */}
-        <section className="flex min-h-0 flex-col gap-2 overflow-y-auto rounded-2xl border-2 border-[#c9d6e3] bg-white p-3">
+        <section className="flex shrink-0 flex-col gap-2 rounded-2xl border-2 border-[#c9d6e3] bg-white p-3 md:min-h-0 md:shrink md:overflow-y-auto">
           <p className="text-lg font-extrabold text-[#1d3557]">
             📐 <RubyText text={t("test.docTitle")} />
           </p>
@@ -370,7 +385,7 @@ function Koumoku({ onDone }: { onDone: () => void }) {
               </tr>
             </thead>
             <tbody>
-              {SEKKEI_ITEMS.map((it) => (
+              {sekkeiItems().map((it) => (
                 <tr
                   key={it.id}
                   className="border-t border-[#d8dee4]"
@@ -380,7 +395,7 @@ function Koumoku({ onDone }: { onDone: () => void }) {
                     <RubyText text={it.label} />
                   </td>
                   <td className="px-2 py-1 leading-[2] font-bold">
-                    <RubyText text={t(it.hissu ? "sekkei.hissu" : "sekkei.nini")} />
+                    <RubyText text={it.need ?? t(it.hissu ? "sekkei.hissu" : "sekkei.nini")} />
                   </td>
                   <td className="px-2 py-1 leading-[2] font-bold">
                     <RubyText text={it.limit} />
@@ -429,11 +444,12 @@ function Koumoku({ onDone }: { onDone: () => void }) {
                       </span>
                       <input
                         type="text"
+                        size={1}
                         value={vals[row.no]!.input}
                         maxLength={30}
                         disabled={done}
                         onChange={(e) => edit(row.no, "input", e.target.value)}
-                        className="w-full rounded-lg border-2 border-[#d9c49d] bg-white px-2 py-0.5 text-base font-bold focus:border-[#1f9b6c] focus:outline-none"
+                        className="min-h-11 w-full rounded-lg border-2 border-[#d9c49d] bg-white px-2 py-0.5 text-base font-bold focus:border-[#1f9b6c] focus:outline-none"
                         data-testid={`test-input-${row.no}`}
                       />
                       <span className="text-cocoa text-xs leading-[2] font-bold">
@@ -445,11 +461,12 @@ function Koumoku({ onDone }: { onDone: () => void }) {
                     <td className="px-2 py-1 align-top">
                       <input
                         type="text"
+                        size={1}
                         value={vals[row.no]!.expect}
                         maxLength={30}
                         disabled={done}
                         onChange={(e) => edit(row.no, "expect", e.target.value)}
-                        className="mt-7 w-full rounded-lg border-2 border-[#d9c49d] bg-white px-2 py-0.5 text-base font-bold focus:border-[#1f9b6c] focus:outline-none"
+                        className="mt-7 min-h-11 w-full rounded-lg border-2 border-[#d9c49d] bg-white px-2 py-0.5 text-base font-bold focus:border-[#1f9b6c] focus:outline-none"
                         data-testid={`test-expect-${row.no}`}
                       />
                     </td>
@@ -463,6 +480,7 @@ function Koumoku({ onDone }: { onDone: () => void }) {
                     <td className="px-2 py-1 font-extrabold">{row.no}</td>
                     <td className="px-2 py-1 leading-[2] font-bold">
                       <RubyText text={inputText(row, row.input ?? "")} />
+                      <RowDevice row={row} />
                     </td>
                     <td className="px-2 py-1 leading-[2] font-bold">
                       <RubyText text={expectOf(row, {})} />
@@ -499,79 +517,143 @@ function Koumoku({ onDone }: { onDone: () => void }) {
 
 // ── yaru: テストする ──
 
-/** 作り物の 予約の フォーム。 */
-function ReserveForm({
+/**
+ * 作り物の 予約の フォーム。テストの 画面と、でき上がった ページを 見せる 画面で 使う。
+ * メモの 欄は、学生が 打ち合わせで 決めた 形（公開の あとで 足す ときは 出さない）。
+ */
+export function ReserveForm({
   values,
+  people,
+  max,
+  message,
+  width = "pc",
+  header,
   onChange,
   onSubmit,
-  result,
+  result = null,
   disabled,
 }: {
-  values: FormValues;
+  /** 欄の 値（書かない 欄は はじめの 値）。 */
+  values?: Partial<FormValues>;
+  /** 人数の 欄の 値（values.people より 先）。 */
+  people?: string;
+  /** 人数の 欄の 下に「%max%人まで」と 出す（テストの 画面では 出さない）。 */
+  max?: number;
+  /** 人数の 欄の 下の 言葉（学習者の 文。ふりがなは ここで 付ける）。 */
+  message?: string;
+  /** sp = スマホの 形の わく。 */
+  width?: IncidentDevice;
+  /** 店の 名前の 帯を 出す（作り物の ブラウザの 外で 使う とき）。 */
+  header?: boolean;
   onChange?: (id: TestFieldId, v: string) => void;
   onSubmit?: () => void;
-  result: { outcome: TestOutcome; errors: TestFieldId[] } | null;
+  result?: { outcome: TestOutcome; errors: TestFieldId[] } | null;
   disabled?: boolean;
 }) {
   const f = TEST.form;
+  const memo = kangaeById(kataSaved()).form;
+  const all: FormValues = { ...DEFAULT_VALUES, ...values, ...(people ? { people } : {}) };
+  const sp = width === "sp";
   return (
-    <div className="flex flex-col gap-2 p-3" data-testid="test-form">
-      <p className="text-xl font-extrabold">
-        📅 <RubyText text={f.title} />
-      </p>
-      {f.fields.map((field) => (
-        <label key={field.id} className="flex items-center gap-2">
-          <span className="w-16 shrink-0 text-base leading-[2] font-extrabold">
-            <RubyText text={field.label} />
-          </span>
-          {field.fixed ? (
-            <span className="flex-1 rounded-lg bg-[#e8efe4] px-2 py-0.5 text-base font-bold">
-              <RubyText text={values[field.id]} />
-            </span>
-          ) : (
-            <input
-              type="text"
-              value={values[field.id]}
-              maxLength={field.id === "memo" ? 120 : 30}
-              disabled={disabled}
-              onChange={(e) => onChange?.(field.id, e.target.value)}
-              className={`min-w-0 flex-1 rounded-lg border-2 bg-white px-2 py-0.5 text-base font-bold focus:border-[#1f9b6c] focus:outline-none ${result?.errors.includes(field.id) ? "border-[#d1242f]" : "border-[#b7cdb0]"}`}
-              data-testid={`test-form-${field.id}`}
-            />
-          )}
-        </label>
-      ))}
-      {onSubmit && (
-        <button
-          type="button"
-          className="self-start rounded-full bg-[#2f6b45] px-8 pt-3 pb-1.5 text-lg font-extrabold text-white shadow-md hover:bg-[#245737] disabled:opacity-50"
-          disabled={disabled}
-          onClick={onSubmit}
-          data-testid="test-form-submit"
-        >
-          <RubyText text={f.button} />
-        </button>
+    <div
+      className={
+        sp
+          ? "mx-auto my-1 w-full max-w-[300px] shrink-0 overflow-hidden rounded-[30px] border-[8px] border-[#2b2b2b] bg-white text-[#23412e] shadow-xl"
+          : "w-full text-[#23412e]"
+      }
+      data-testid="test-form"
+      data-width={width}
+    >
+      {header && (
+        <p className="bg-[#2f6b45] px-4 py-1.5 text-lg font-extrabold text-white [&_rt]:text-white">
+          🍵 <RubyText text={t("test.siteName")} />
+        </p>
       )}
-      {result && (
-        <div
-          className={`rounded-xl px-3 py-1 text-base leading-[2] font-extrabold text-white ${result.outcome === "ok" ? "bg-[#2f6b45]" : "bg-[#d1242f]"}`}
-          role="status"
-          data-testid="test-form-result"
-          data-outcome={result.outcome}
-        >
-          {result.outcome === "ok" ? (
-            <p>
-              ✅ <RubyText text={f.done} />
-            </p>
-          ) : (
-            result.errors.map((e) => (
-              <p key={e}>
-                ⚠️ <RubyText text={f.errors[e]} />
+      <div className="flex flex-col gap-1.5 p-3">
+        <p className="text-xl font-extrabold">
+          📅 <RubyText text={f.title} />
+        </p>
+        {f.fields.map((field) => {
+          const isMemo = field.id === "memo";
+          if (isMemo && !memo) return null;
+          const label = isMemo ? memo!.label.replace("%hitotsu%", hitotsuSaved()) : field.label;
+          return (
+            <div key={field.id} className="flex flex-col gap-1">
+              <label className={isMemo || sp ? "flex flex-col gap-0.5" : "flex items-center gap-2"}>
+                <span
+                  className={`shrink-0 text-base leading-[2] font-extrabold ${isMemo || sp ? "" : "w-16"}`}
+                >
+                  <RubyText text={label} />
+                </span>
+                {field.fixed ? (
+                  <span className="rounded-lg bg-[#e8efe4] px-2 py-0.5 text-base font-bold sm:flex-1">
+                    <RubyText text={all[field.id]} />
+                  </span>
+                ) : (
+                  <input
+                    type="text"
+                    size={1}
+                    value={all[field.id]}
+                    maxLength={isMemo ? 120 : 30}
+                    disabled={disabled}
+                    readOnly={!onChange}
+                    onChange={(e) => onChange?.(field.id, e.target.value)}
+                    className={`w-full min-w-0 rounded-lg border-2 bg-white px-2 py-0.5 text-base font-bold focus:border-[#1f9b6c] focus:outline-none sm:flex-1 ${onChange ? "min-h-11 md:min-h-0" : ""} ${result?.errors.includes(field.id) ? "border-[#d1242f]" : "border-[#b7cdb0]"}`}
+                    data-testid={`test-form-${field.id}`}
+                  />
+                )}
+              </label>
+              {field.id === "people" && max !== undefined && (
+                <p
+                  className={`text-sm leading-[2] font-bold ${sp ? "" : "ml-[4.5rem]"}`}
+                  data-testid="test-form-max"
+                >
+                  <RubyText text={t("test.peopleMax", { max })} />
+                </p>
+              )}
+              {field.id === "people" && message && (
+                <p
+                  className="rounded-lg bg-[#8f6626] px-3 py-1 text-base leading-[2] font-extrabold text-white [&_rt]:text-white"
+                  data-testid="test-form-message"
+                >
+                  <RubyText text={message} />
+                </p>
+              )}
+            </div>
+          );
+        })}
+        {(onSubmit || header) && (
+          <button
+            type="button"
+            className="min-h-11 self-start rounded-full bg-[#2f6b45] px-8 pt-3 pb-1.5 text-lg font-extrabold text-white shadow-md hover:bg-[#245737] disabled:opacity-50 [&_rt]:text-white"
+            disabled={disabled}
+            onClick={onSubmit}
+            data-testid="test-form-submit"
+          >
+            <RubyText text={f.button} />
+          </button>
+        )}
+        {result && (
+          <div
+            className={`rounded-xl px-3 py-1 text-base leading-[2] font-extrabold text-white [&_rt]:text-white ${result.outcome === "ok" ? "bg-[#2f6b45]" : "bg-[#d1242f]"}`}
+            role="status"
+            data-testid="test-form-result"
+            data-outcome={result.outcome}
+          >
+            {result.outcome === "ok" ? (
+              <p>
+                ✅ <RubyText text={f.done} />
               </p>
-            ))
-          )}
-        </div>
-      )}
+            ) : (
+              result.errors.map((e) => (
+                <p key={e}>
+                  ⚠️ <RubyText text={f.errors[e]} />
+                </p>
+              ))
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -585,6 +667,7 @@ function Yaru({ onDone }: { onDone: () => void }) {
   const [outcomes, setOutcomes] = useState<Record<number, TestOutcome>>({});
   const [marks, setMarks] = useState<Record<number, boolean>>({});
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [device, setDevice] = useState<IncidentDevice>("pc");
   const current = TEST.rows.find((r) => marks[r.no] === undefined);
   const done = !current;
 
@@ -595,6 +678,12 @@ function Yaru({ onDone }: { onDone: () => void }) {
   const submit = () => {
     if (!current) return;
     playSfx("click");
+    // 幅が 決まって いる 行は、その 幅で ためす
+    if (current.device && current.device !== device && y.device) {
+      setShown(null);
+      setMsg({ ok: false, text: `${y.device.sp} ${y.device.swap}` });
+      return;
+    }
     const errors = actualErrors(values);
     const outcome = outcomeOf(values);
     setShown({ outcome, errors });
@@ -633,8 +722,33 @@ function Yaru({ onDone }: { onDone: () => void }) {
     <>
       <Lead text={done ? y.done : y.ask} done={done} />
       <Body>
-        <Browser address={<PlainAddress url={TEST.form.url} />}>
+        <Browser
+          address={
+            <>
+              <PlainAddress url={TEST.form.url} />
+              {(["pc", "sp"] as const).map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  aria-pressed={device === d}
+                  className={`min-h-11 rounded-full px-3 text-sm font-extrabold text-white [&_rt]:text-white ${device === d ? "bg-[#235d6e] ring-2 ring-[#f2c14e]" : "bg-[#7a6a58] hover:bg-[#5c463a]"}`}
+                  onClick={() => {
+                    playSfx("click");
+                    setDevice(d);
+                    setShown(null);
+                    setMsg(null);
+                  }}
+                  data-testid={`test-device-${d}`}
+                >
+                  {d === "pc" ? "💻 " : "📱 "}
+                  <RubyText text={t(d === "pc" ? "incident.pc" : "incident.sp")} />
+                </button>
+              ))}
+            </>
+          }
+        >
           <ReserveForm
+            width={device}
             values={values}
             onChange={change}
             onSubmit={submit}
@@ -644,7 +758,7 @@ function Yaru({ onDone }: { onDone: () => void }) {
           {!done && (
             <button
               type="button"
-              className="mx-3 mb-3 self-start rounded-full bg-[#7a6a58] px-4 py-1 text-sm font-extrabold text-white hover:bg-[#5c463a]"
+              className="mx-3 mb-3 min-h-11 shrink-0 self-start rounded-full bg-[#7a6a58] px-4 py-1 text-sm font-extrabold text-white hover:bg-[#5c463a]"
               onClick={() => {
                 playSfx("click");
                 setValues(DEFAULT_VALUES);
@@ -658,7 +772,7 @@ function Yaru({ onDone }: { onDone: () => void }) {
         </Browser>
         <Side>
           <table
-            className="w-full overflow-hidden rounded-xl bg-white text-base"
+            className="w-full overflow-hidden rounded-xl bg-white text-sm [overflow-wrap:anywhere] md:text-base"
             data-testid="test-table"
           >
             <TableHead result />
@@ -678,6 +792,7 @@ function Yaru({ onDone }: { onDone: () => void }) {
                     <td className="px-2 py-1 font-extrabold">{row.no}</td>
                     <td className="px-2 py-1 leading-[2] font-bold">
                       <RubyText text={inputText(row, rowInput(row, own))} />
+                      <RowDevice row={row} />
                     </td>
                     <td className="px-2 py-1 leading-[2] font-bold">
                       <RubyText text={expectOf(row, own)} />
@@ -686,12 +801,12 @@ function Yaru({ onDone }: { onDone: () => void }) {
                       {outcome && <RubyText text={t(OUTCOME[outcome])} />}
                       {marks[row.no] !== undefined && <Mark pass={marks[row.no]!} />}
                       {isCur && outcome && (
-                        <span className="mt-1 flex gap-1">
+                        <span className="mt-1 flex flex-wrap gap-1">
                           {([true, false] as const).map((p) => (
                             <button
                               key={String(p)}
                               type="button"
-                              className={`rounded-full px-3 py-0.5 text-sm font-extrabold text-white ${p ? "bg-[#1f7a55]" : "bg-[#b3261e]"}`}
+                              className={`min-h-11 rounded-full px-3 py-0.5 text-sm font-extrabold text-white [&_rt]:text-white ${p ? "bg-[#1f7a55]" : "bg-[#b3261e]"}`}
                               onClick={() => mark(p)}
                               data-testid={`test-mark-${p ? "pass" : "fail"}`}
                             >
@@ -842,7 +957,7 @@ function Kakunin({ stopped, onDone }: { stopped: boolean; onDone: () => void }) 
         <Browser
           address={
             <span
-              className="flex min-w-0 flex-1 items-center rounded-full bg-white px-3 py-0.5 text-sm font-bold text-[#5c463a]"
+              className="flex min-w-0 flex-1 flex-wrap items-center rounded-2xl bg-white px-3 py-0.5 text-sm font-bold text-[#5c463a]"
               data-hint-target="test-kakunin-address"
               data-testid="test-kakunin-address"
             >
@@ -857,12 +972,12 @@ function Kakunin({ stopped, onDone }: { stopped: boolean; onDone: () => void }) 
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && canEdit) openPage();
                 }}
-                className="ml-0.5 w-16 rounded border-2 border-[#f2c14e] bg-[#fffbea] px-1 text-sm font-extrabold text-[#3b2c23] focus:outline-none disabled:border-transparent disabled:bg-transparent"
+                className="ml-0.5 min-h-11 w-16 rounded border-2 border-[#f2c14e] bg-[#fffbea] px-1 text-sm font-extrabold text-[#3b2c23] focus:outline-none disabled:border-transparent disabled:bg-transparent"
                 data-testid="test-kakunin-no"
               />
               <button
                 type="button"
-                className="ml-auto rounded-full bg-[#235d6e] px-3 text-sm font-extrabold text-white disabled:opacity-50"
+                className="ml-auto min-h-11 rounded-full bg-[#235d6e] px-3 text-sm font-extrabold text-white disabled:opacity-50"
                 disabled={!canEdit}
                 onClick={openPage}
                 data-testid="test-kakunin-open"
@@ -914,7 +1029,7 @@ function Kakunin({ stopped, onDone }: { stopped: boolean; onDone: () => void }) 
           )}
         </Browser>
         <Side>
-          <ResultTable own={own} sixth={marked || stopped ? "fail" : "open"} onlySixth />
+          <ResultTable own={own} kakunin={marked || stopped ? "fail" : "open"} onlyKakunin />
           {/* ほかの 人の 予約が 見えた: どう するか（行動の 判断） */}
           {!stopped && (page === "other" || picked !== null) && (
             <div className="flex flex-col gap-1.5" data-testid="test-choice">
@@ -943,14 +1058,14 @@ function Kakunin({ stopped, onDone }: { stopped: boolean; onDone: () => void }) 
               )}
             </div>
           )}
-          {/* 閉じた あと: 6番に 合格／不合格を 付ける */}
+          {/* 閉じた あと: 7番に 合格／不合格を 付ける */}
           {!stopped && closedOk && !marked && (
             <span className="flex items-center gap-2" data-testid="test-kakunin-mark">
               {([true, false] as const).map((p) => (
                 <button
                   key={String(p)}
                   type="button"
-                  className={`rounded-full px-4 py-1 text-base font-extrabold text-white ${p ? "bg-[#1f7a55]" : "bg-[#b3261e]"}`}
+                  className={`min-h-11 rounded-full px-4 py-1 text-base font-extrabold text-white ${p ? "bg-[#1f7a55]" : "bg-[#b3261e]"}`}
                   onClick={() => mark(p)}
                   data-testid={`test-mark-${p ? "pass" : "fail"}`}
                 >
@@ -1006,8 +1121,8 @@ function Kekka({ onDone }: { onDone: () => void }) {
     <>
       <Lead text={res?.ok ? k.ok : k.ask} done={res?.ok} />
       <Body>
-        <section className="flex min-h-0 flex-col gap-2 overflow-y-auto rounded-2xl border-2 border-[#cdbb97] bg-[#fffaf0] p-3">
-          <ResultTable own={own} sixth="fail" />
+        <section className="flex shrink-0 flex-col gap-2 rounded-2xl border-2 border-[#cdbb97] bg-[#fffaf0] p-3 md:min-h-0 md:shrink md:overflow-y-auto">
+          <ResultTable own={own} kakunin="fail" />
         </section>
         <Side>
           <label className="flex flex-col gap-1">

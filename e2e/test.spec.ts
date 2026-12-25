@@ -5,8 +5,10 @@ import { passListening, passManga, passWordPreview } from "./helpers";
 /**
  * 仕事「テスト：自分で 確かめる」（docs/design/19_案件の構成.md §17）を 通す。Gemini の キーは 無い（決まりで 判定する）。
  * ヘンディさん → テスト項目を 書く（1回目は 正しい 人数・2回目は 期待が ちがう・2段目の ヒントで 設計書の 人数が 光る）→
- * フォームで 上から 順に ためす（1回目の 合格／不合格を まちがえる・4番は 名前を もどさずに 押す → もとに もどす）→
- * 5番（電話に 字）が 不合格 → イシュー（1回目は 重要度が 低い）→ 確認ページ（ちがう 番号は 開かない・1023 で
+ * 打ち合わせで 聞いて いないので、何で 予約するかを 書いて 答える（6番は スマホの 幅）→
+ * フォームで 上から 順に ためす（1回目の 合格／不合格を まちがえる・4番は 名前を もどさずに 押す → もとに もどす・
+ * 6番は 1回目 PCの 幅で 押す）→
+ * 5番（電話に 字）が 不合格 → イシュー（1回目は 重要度が 低い）→ 確認ページ（表の 7番。ちがう 番号は 開かない・1023 で
  * ほかの 人の 予約が 見える・1回目は「ほかの 番号も ためす」）→ 閉じて 6番に 不合格 → 山田さんの 豆知識 →
  * ヘンディさんに 報告（声 → キーが 無いので 書く）→ NMチャットで 連絡 → 止めた ページ（見られません）→
  * 結果の 1文（1回目は 合格の 数が ちがう）→ 修了証。答えの 記録も 見る。
@@ -93,6 +95,8 @@ async function koumoku(page: Page) {
   await expect(page.getByTestId("test-verdict")).toHaveAttribute("data-ok", "false");
   await expectText(page, "test-verdict", "正しい人数です");
   await expect(page.getByTestId("test-row-4")).toHaveAttribute("data-ok", "false");
+  // 表は 6番まで。6番は スマホの 幅
+  await expectText(page, "test-row-device-6", "スマホ");
   // 2段目の ヒント: 設計書の 人数の 行が 光る（境目）
   await hint(page, 1);
   await hint(page, 2);
@@ -110,6 +114,19 @@ async function koumoku(page: Page) {
   await expectText(page, "test-lead", "できました");
   await page.screenshot({ path: `${SHOTS}/test-koumoku-3-ok.png` });
   await page.getByTestId("test-next").click();
+}
+
+/** 何で 予約するか（打ち合わせで 聞いて いない 学生）。キーが 無いので 書く。 */
+async function nanide(page: Page) {
+  await expect(page.getByTestId("talk-write")).toBeVisible();
+  await page.getByTestId("talk-write-input").fill("わかりません。");
+  await page.getByTestId("talk-write-check").click();
+  await expect(page.getByTestId("talk-write-retry")).toBeVisible();
+  await page.getByTestId("talk-write-input").fill("スマホで 予約します。");
+  await page.getByTestId("talk-write-check").click();
+  await expect(page.getByTestId("talk-write-ok")).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/test-nanide.png` });
+  await page.getByTestId("talk-write-next").click();
 }
 
 async function submitAndMark(page: Page, outcome: "ok" | "error", pass: boolean) {
@@ -154,6 +171,15 @@ async function yaru(page: Page) {
   await page.screenshot({ path: `${SHOTS}/test-yaru-2-bug.png` });
   await page.getByTestId("test-mark-fail").click();
   await expect(page.getByTestId("test-row-5")).toHaveAttribute("data-marked", "false");
+  // 6番: 1回目は PCの 幅の まま 押す → スマホの 幅で ためす
+  await expect(page.getByTestId("test-row-6")).toHaveAttribute("data-current", "true");
+  await page.getByTestId("test-form-submit").click();
+  await expectText(page, "test-verdict", "6番は、スマホの幅で");
+  await expect(page.getByTestId("test-form-result")).toHaveCount(0);
+  await page.getByTestId("test-device-sp").click();
+  await expect(page.getByTestId("test-form")).toHaveAttribute("data-width", "sp");
+  await page.screenshot({ path: `${SHOTS}/test-yaru-2b-sp.png` });
+  await submitAndMark(page, "ok", true);
   await expectText(page, "test-lead", "5番が不合格");
   await page.screenshot({ path: `${SHOTS}/test-yaru-3-done.png` });
   await page.getByTestId("test-next").click();
@@ -210,11 +236,11 @@ async function kakunin(page: Page) {
   await page.getByTestId("test-choice-2").click();
   await expect(page.getByTestId("test-choice-verdict")).toHaveAttribute("data-ok", "true");
   await expect(page.getByTestId("test-kakunin-page")).toHaveAttribute("data-page", "closed");
-  // 6番の 結果: 1回目は 合格を 押す
+  // 7番の 結果: 1回目は 合格を 押す
   await page.getByTestId("test-mark-pass").click();
   await expect(page.getByTestId("test-verdict")).toHaveAttribute("data-ok", "false");
   await page.getByTestId("test-mark-fail").click();
-  await expectText(page, "test-row-6", "不合格");
+  await expectText(page, "test-row-7", "不合格");
   await page.screenshot({ path: `${SHOTS}/test-kakunin-3-closed.png` });
   await page.getByTestId("test-next").click();
 }
@@ -267,12 +293,12 @@ async function tometa(page: Page) {
 
 async function kekka(page: Page) {
   await panel(page, "kekka");
-  await page.getByTestId("test-kekka-input").fill("6こ テストしました。5こ 合格、1こ 不合格です。");
+  await page.getByTestId("test-kekka-input").fill("7こ テストしました。6こ 合格、1こ 不合格です。");
   await page.getByTestId("test-check").click();
   await expect(page.getByTestId("test-verdict")).toHaveAttribute("data-ok", "false");
   await expectText(page, "test-verdict", "合格の行を数えましょう");
   await page.screenshot({ path: `${SHOTS}/test-kekka-1-ng.png` });
-  await page.getByTestId("test-kekka-input").fill("6こ テストしました。4こ 合格、2こ 不合格です。");
+  await page.getByTestId("test-kekka-input").fill("7こ テストしました。5こ 合格、2こ 不合格です。");
   await page.getByTestId("test-check").click();
   await expect(page.getByTestId("test-verdict")).toHaveAttribute("data-ok", "true");
   await page.screenshot({ path: `${SHOTS}/test-kekka-2-ok.png` });
@@ -322,6 +348,7 @@ test("テストの ステージを 最初から 最後まで 通す（キー な
           await page.screenshot({ path: `${SHOTS}/test-zz-certificate.png` });
           expect(panels).toEqual([
             "incident:aoba-reserve:koumoku",
+            "talk:test-nanide",
             "incident:aoba-reserve:yaru",
             "incident:aoba-reserve:test-issue",
             "incident:aoba-reserve:kakunin",
@@ -359,7 +386,9 @@ test("テストの ステージを 最初から 最後まで 通す（キー な
           expect(of("test:yaru:5")).toEqual(["ok"]);
           expect(of("test:issue:priority")).toEqual(["ng", "ok"]);
           expect(of("test:mieru")).toEqual(["ng", "ok"]);
-          expect(of("test:yaru:6")).toEqual(["ng", "ok"]);
+          expect(of("test:yaru:6")).toEqual(["ok"]);
+          expect(of("test:yaru:7")).toEqual(["ng", "ok"]);
+          expect(of("talkwrite:test-nanide:text")).toEqual(["ng", "ok"]);
           expect(of("tsutaeru:yoyaku-mieru:write")).toEqual(["ng", "ok"]);
           expect(of("nmchat-post:yoyaku-mieru")).toEqual(["ok"]);
           expect(of("test:kekka")).toEqual(["ng", "ok"]);
@@ -368,6 +397,9 @@ test("テストの ステージを 最初から 最後まで 通す（キー な
         }
         case "incident:aoba-reserve:koumoku":
           await koumoku(page);
+          break;
+        case "talk:test-nanide":
+          await nanide(page);
           break;
         case "incident:aoba-reserve:yaru":
           await yaru(page);

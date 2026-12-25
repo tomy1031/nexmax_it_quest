@@ -22,7 +22,7 @@ import { mkdir, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import { kanaToRomaji } from "../e2e/kana-romaji.ts";
-import { fixtureStorageState } from "./playwright_auth_fixture.mjs";
+import { fixtureStorageState, fixtureUser } from "./playwright_auth_fixture.mjs";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const OUT_DIR = join(ROOT, "e2e-screens", "ui-audit");
@@ -880,7 +880,65 @@ async function main() {
       }
       await page.setViewportSize({ width: 1280, height: 720 });
     }
+    /** 予約の ページ（docs/design/28_予約のページ.md）。PCと スマホの 縦の 2つの 大きさで 見る。 */
+    async function auditYoyaku() {
+      await seedStorage(page);
+      // 打ち合わせで いくつか 聞いた 学生（設計書に カードが 出る）
+      await page.evaluate((owner) => {
+        const state = {
+          owner,
+          asked: ["nani", "ninzu", "itsumade", "dare", "nanide", "shashin"],
+          given: ["kakunin"],
+          kangae: "hitotsu",
+          kata: "hitotsu",
+          hitotsu: "アレルギー",
+          riyu: "",
+          kyunin: false,
+          kotoba: "",
+          rule: "",
+          naze: "",
+        };
+        localStorage.setItem("nexmax-it-quest:yoyaku", JSON.stringify({ state, version: 1 }));
+      }, fixtureUser.id);
+      for (const [size, w, h] of [
+        ["pc", 1280, 720],
+        ["sp", 390, 844],
+      ]) {
+        await page.setViewportSize({ width: w, height: h });
+        for (const [name, url, id, mode] of [
+          ["40_01_saiyo_miru", "/stage/mail?fast=1", "kokai", "saiyo:miru"],
+          ["40_02_saiyo_kokai", "/stage/mail?fast=1", "kokai", "saiyo:kokai"],
+          ["40_03_uchiawase_kiku", "/stage/aoba-uchiawase?fast=1", "uchiawase", "kiku"],
+          ["40_04_uchiawase_iken", "/stage/aoba-uchiawase?fast=1", "uchiawase", "iken"],
+          ["40_05_uchiawase_owari", "/stage/aoba-uchiawase?fast=1", "uchiawase", "owari"],
+          ["40_06_sekkeisho_hyo", "/stage/sekkei?fast=1", "sekkeisho", "hyo"],
+          ["40_07_sekkeisho_mitsumori", "/stage/sekkei?fast=1", "sekkeisho", "mitsumori"],
+          ["40_08_sekkeisho_kakunin", "/stage/sekkei?fast=1", "sekkeisho", "kakunin"],
+          ["40_09_ai", "/stage/review?fast=1", "sekkeisho", "ai"],
+          ["40_10_ai_kiku", "/stage/review?fast=1", "sekkeisho", "ai-kiku"],
+          ["40_11_saitest", "/stage/aoba-kokai?fast=1", "incident", "aoba-reserve:saitest"],
+          ["40_12_miseru", "/stage/aoba-kokai?fast=1&from=s02-miseru", "kokai", "yoyaku:miseru"],
+          ["40_13_yoyaku_kokai", "/stage/aoba-kokai?fast=1", "kokai", "yoyaku:kokai"],
+          ["40_14_genin", "/stage/shogai?fast=1", "incident", "aoba-reserve:genin"],
+          ["40_15_hyo_tasu", "/stage/shogai?fast=1", "incident", "aoba-reserve:hyo-tasu"],
+          ["40_16_video", "/stage/shogai?fast=1", "video", "aoba-mise"],
+          ["40_17_video_naze", "/stage/shogai?fast=1", "video", "naze"],
+          ["40_18_video_tsugi", "/stage/shogai?fast=1", "video", "aoba-tsugi"],
+        ]) {
+          await page.goto(`${baseUrl}${url}`, { waitUntil: "domcontentloaded" });
+          await page.waitForFunction(() => Boolean(window.__quest?.play().scene), null, {
+            timeout: 60000,
+          });
+          await closePreview();
+          await page.evaluate(([i, m]) => window.__quest.openPanel(i, m), [id, mode]);
+          await page.waitForFunction((i) => window.__quest.play().panel?.id === i, id);
+          await checkScreen(`${name}_${size}`);
+        }
+      }
+      await page.setViewportSize({ width: 1280, height: 720 });
+    }
     const group = {
+      yoyaku: auditYoyaku,
       taki: auditTaki,
       manga: auditManga,
       komaru: auditKomaru,
@@ -1290,6 +1348,7 @@ async function main() {
     await auditManga();
     await auditKomaru();
     await auditTehon();
+    await auditYoyaku();
 
     // 06. 修了証
     await page.goto(`${baseUrl}/certificate/stage1`, { waitUntil: "load" });

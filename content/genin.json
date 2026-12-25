@@ -1,0 +1,127 @@
+{
+  "$comment": "本番の エラーの 原因を 自分で 見つける（ステージ shogai。台本の panel \"incident\" の mode「aoba-reserve:genin」）と、次からの こと（「aoba-reserve:hyo-tasu」）、もう 一度 テストする（ステージ aoba-kokai。「aoba-reserve:saitest」）。設計は Duet の 設計_Aoba の 8・10。サイトの 字は content/incidents.json の site。押せるか どうかが、そのまま 答えに なる。",
+  "genin": {
+    "lead": "昨日 変えた 物を、1つずつ 消して みましょう。",
+    "kaeta": [
+      {
+        "id": "kokai",
+        "time": "10:00",
+        "icon": "🚀",
+        "label": "予約の ページの 公開",
+        "off": "ボタンが、ページに ありません。"
+      },
+      {
+        "id": "shashin",
+        "time": "13:20",
+        "icon": "📷",
+        "label": "お店の 写真",
+        "off": "写真が 消えました。"
+      },
+      {
+        "id": "coupon",
+        "time": "17:30",
+        "icon": "🎟️",
+        "label": "クーポンの 帯",
+        "off": "クーポンの 帯が 消えました。"
+      }
+    ],
+    "toggle": { "on": "出す", "off": "消す" },
+    "$note": "はじめは 3つとも 出て いる。幅は スマホ。消したり 出したり してから「席を 予約する」を 押す。結果は kekka の 上から 見る（device が あれば その 幅だけ）。",
+    "kekka": [
+      {
+        "when": { "kokai": false },
+        "ok": false,
+        "text": "ボタンが ありません。"
+      },
+      {
+        "when": { "kokai": true, "coupon": true },
+        "device": "sp",
+        "ok": false,
+        "text": "押せません。"
+      },
+      {
+        "when": { "kokai": true },
+        "ok": true,
+        "text": "押せました。"
+      }
+    ],
+    "modosu": "公開を 消すと、だれも 予約できません。もどして、ほかを 消しましょう。",
+    "done": {
+      "when": { "kokai": true, "shashin": true, "coupon": false },
+      "text": "正解です。原因は、クーポンの 帯です。"
+    },
+    "mada": {
+      "when": { "kokai": true, "shashin": false, "coupon": false },
+      "text": "押せました。どちらが 原因ですか。1つだけ 消しましょう。"
+    },
+    "doushite": {
+      "ask": "どうして、押せませんでしたか。",
+      "$note": "クーポンの 帯を さわると、すきとおった 所に 色が 付いて、ボタンの 上に 重なって いるのが 見える。書く 欄は 無くて よい（見れば 分かる）。",
+      "show": "帯が、ボタンの 上に ありました。"
+    },
+    "ladder": {
+      "words": ["genin", "coupon"],
+      "look": {
+        "target": "genin-list",
+        "text": "変えた 時間を 見ましょう。スマホの 予約は、何時でしたか。"
+      },
+      "near": "10時 40分には、スマホで 予約できました。"
+    }
+  },
+  "tasu": {
+    "lead": "チームの テストの 表に、1行 足しましょう。",
+    "table": {
+      "title": "公開の 前に 見る こと",
+      "rows": ["全部の テストが 合格", "お客さまの OKを 聞く"]
+    },
+    "frame": "〜たら、〜。",
+    "heard": [
+      [
+        [
+          "スマホ",
+          "すまほ",
+          "携帯",
+          "2つの 幅",
+          "両方",
+          "りょうほう",
+          "幅",
+          "テスト",
+          "てすと",
+          "見る",
+          "みる",
+          "見ます",
+          "確かめ"
+        ]
+      ]
+    ],
+    "rei": ["何かを 足したら、スマホでも 見る。", "ページを 変えたら、2つの 幅で 見る。"],
+    "max": 30,
+    "fix": "まだ 足りません。いつ、何を 見るかを 書きましょう。",
+    "ok": [
+      { "who": "tanaka", "lines": ["わたしも、必ず 見ます。"] },
+      { "who": "hendy", "lines": ["チームの きまりに しましょう。"] }
+    ],
+    "$note": "書いた 文は、おわびの メールの「これからの こと」の 下書きに 入る（保存の 名前 team-rule）。書かないで 進んだ 時は rei の 1つ目。",
+    "ladder": {
+      "words": ["haba", "tashikameru"],
+      "look": { "target": "tasu-hyo", "text": "昨日は、何を 見て いませんでしたか。" },
+      "near": "「〇〇たら、〇〇も 見る。」の 形で 書けます。"
+    }
+  },
+  "saitest": {
+    "lead": "もう 一度 テストする 行を、選びましょう。",
+    "naoshita": [5, 7],
+    "all": 7,
+    "dake": { "who": "hendy", "lines": ["ほかの 所は、変わって いませんか。"] },
+    "nai": { "who": "hendy", "lines": ["直した 所は、どこですか。"] },
+    "nokori": { "who": "hendy", "lines": ["残りも、すぐ テストできますよ。"] },
+    "run": "テストを 流す",
+    "done": "合格です。7つとも 緑です。",
+    "$note": "行は test.json の rows（1〜6）と kakunin（7）。直した 5と 7が 入って いない → nai。5と 7だけ → dake。入って いるが 全部では ない → nokori。3回 目は「全部 選ぶ」の ボタンを 出す。電話の 欄は「あいう」で エラーが 出る。確認ページは 1023で「見られません」が 出る。",
+    "ladder": {
+      "words": ["test-komoku", "gokaku"],
+      "look": { "target": "test-table", "text": "赤かった 行は、どれですか。" },
+      "near": "ほかの 行も、もう 一度 見ると 安心です。"
+    }
+  }
+}
