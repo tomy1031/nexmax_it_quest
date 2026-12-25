@@ -1,0 +1,406 @@
+{
+  "id": "ticket2",
+  "title": "2つ目の チケット：1人で 進める",
+  "subtitle": "見本は ありません。聞いて、作って、確かめます。途中で 決まりも 変わります。",
+  "day": "04-09",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "足りない 所を 聞く"
+    },
+    {
+      "no": 2,
+      "title": "作って 確かめる"
+    },
+    {
+      "no": 3,
+      "title": "決まりが 変わる"
+    },
+    {
+      "no": 4,
+      "title": "直して 出す"
+    }
+  ],
+  "words": [
+    {
+      "word": "送料",
+      "en": "shipping fee"
+    },
+    {
+      "word": "以上",
+      "en": "or more"
+    },
+    {
+      "word": "無料",
+      "en": "free"
+    },
+    {
+      "word": "変更",
+      "en": "change"
+    },
+    {
+      "word": "間に合う",
+      "en": "to be in time"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-kiku",
+      "chapter": 1,
+      "title": "足りない 所を 聞く",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["soryo", "ijo", "muryo"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "金曜日の 朝です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "2つ目の チケットが 来ました！"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "今日は、1人で 進めて みましょう。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "分からない ことは、聞いて くださいね。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で チケットを 読もう",
+          "target": "my-desk",
+          "arrow": true,
+          "ladder": {
+            "words": ["seki"],
+            "look": {
+              "target": "my-desk",
+              "text": "パソコンが ある 席を 見ましょう。"
+            },
+            "near": "光って いる 机です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "書いて いない ことが、2つ あります。"
+        },
+        {
+          "t": "panel",
+          "id": "code",
+          "mode": "soryo:kiku"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "聞いたので、まちがえずに 作れます。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s02-tsukuru",
+      "chapter": 2,
+      "title": "作って 確かめる",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["soryo", "test", "kitai"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "コードと テストを 書きます。"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で コードを 書こう",
+          "target": "my-desk",
+          "arrow": true,
+          "ladder": {
+            "words": ["seki"],
+            "look": {
+              "target": "my-desk",
+              "text": "パソコンが ある 席を 見ましょう。"
+            },
+            "near": "光って いる 机です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "金額の テストは、自分で 考えます。"
+        },
+        {
+          "t": "panel",
+          "id": "code",
+          "mode": "soryo:tsukuru"
+        },
+        {
+          "t": "panel",
+          "id": "code",
+          "mode": "soryo:dasu"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "境目の 金額も、見て ありますね。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "「以上」は、その 数も 入ります。"
+        },
+        {
+          "t": "memo-add",
+          "id": "ticket2-sakaime",
+          "title": "テストの 数字",
+          "text": "「3,000円以上」の 時は、3,000円と 2,999円を テストします。変わる 所の 数字と、その となりの 数字を 見ます。"
+        }
+      ]
+    },
+    {
+      "id": "s03-kawaru",
+      "chapter": 3,
+      "title": "決まりが 変わる",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["henko", "maniau", "kigen"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "お昼の あとです。14時に なりました。"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんの 所へ 行こう",
+          "target": "hendy",
+          "arrow": true,
+          "ladder": {
+            "words": ["senpai"],
+            "look": {
+              "target": "hendy",
+              "text": "光って いる 人を 見ましょう。"
+            },
+            "near": "席の 横に 立って いる 人です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "お客さまから、電話が ありました。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "送料の 決まりが 変わりました。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "時間は、17時の ままです。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "はい。変わる 所を 確かめます。"
+        },
+        {
+          "t": "panel",
+          "id": "code",
+          "mode": "soryo-henko:kiku"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "変わる 所が 分かってから、直します。"
+        }
+      ]
+    },
+    {
+      "id": "s04-naosu",
+      "chapter": 4,
+      "title": "直して 出す",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["henko", "test", "review"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で コードを 直そう",
+          "target": "my-desk",
+          "arrow": true,
+          "ladder": {
+            "words": ["seki"],
+            "look": {
+              "target": "my-desk",
+              "text": "パソコンが ある 席を 見ましょう。"
+            },
+            "near": "光って いる 机です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "先に、前の テストを 動かしましょう。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "決まりが 変わると、テストも 変わります。"
+        },
+        {
+          "t": "panel",
+          "id": "code",
+          "mode": "soryo-henko:tsukuru"
+        },
+        {
+          "t": "panel",
+          "id": "code",
+          "mode": "soryo-henko:dasu"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "急に 変わったのに、あわてませんでしたね。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "来週も、お願いします。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "memo-add",
+          "id": "ticket2-henko",
+          "title": "急に 変わった とき",
+          "text": "① 変わる 所を 言う → ② 間に 合うかを 言う → ③ 前の テストを 動かす → ④ コードと テストを 直す"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「2つ目の チケット」 クリアです！"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

@@ -75,6 +75,7 @@ import { IraiParts } from "@/stages/stage2/irai-parts";
 import { IRAI_SHOTS } from "@/stages/stage2/irai-shots";
 import { TicketParts } from "@/stages/stage2/ticket-parts";
 import { TICKET_SHOTS } from "@/stages/stage2/ticket-shots";
+import { MITTSU_SHOTS } from "@/stages/stage2/mittsu-shots";
 import {
   HendyAtShigotoMap,
   SHIGOTO_SHOTS,
@@ -450,6 +451,8 @@ export function OfficeFloorScene() {
       ...IRAI_SHOTS,
       // はじめての チケット（自分の 席の モニターの チケット #31）
       ...TICKET_SHOTS,
+      // 仕事が 3つ 来る 日（資料を たのみに 来た りささん）
+      ...MITTSU_SHOTS,
       // 日程の メール（かべの 画面の 来週の 予定）
       ...MAIL_SHOTS,
       // 整理と 見積もり（かべの 画面の 基準の ページと 作る ページ）

@@ -107,7 +107,7 @@ export function normalize(s: string): string {
 }
 
 const POLITE_END =
-  /(です|ます|ました|ません|ください|でした|でしょう|ませんか|ですか|ますか|ましょう|します)[かね]?$/;
+  /(です|ます|ました|ません|ください|下さい|でした|でしょう|ませんか|ですか|ますか|ましょう|します)[かね]?$/;
 
 /** 文に 分ける（「。」「？」「！」と 改行。日本語の 字が 無い 行は 数えない）。 */
 function sentencesOf(text: string): string[] {

@@ -25,6 +25,8 @@ const CHOREI: Readonly<Record<string, readonly Who[]>> = {
   "sekkei:s01-hyo": ["risa"],
   "review:r03-read": ["okuda", "risa"],
   "test:s01-koumoku": ["okuda", "risa"],
+  // 会議が 今日に なって、資料を たのみに 来る
+  "mittsu:s04-kawari": ["risa"],
 };
 const LOOK: Record<Who, () => AvatarConfig> = { risa: risaLook, okuda: () => OKUDA };
 

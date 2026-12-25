@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { passListening, passManga, passWordPreview } from "./helpers";
+import { passAi, passAiTell, passListening, passManga, passWordPreview } from "./helpers";
 
 /**
  * 仕事「テスト：自分で 確かめる」（docs/design/19_案件の構成.md §17）を 通す。Gemini の キーは 無い（決まりで 判定する）。
@@ -341,6 +341,14 @@ test("テストの ステージを 最初から 最後まで 通す（キー な
         continue;
       }
       await page.waitForTimeout(500);
+      if (p.panel.id === "ai") {
+        await passAi(page, p.panel.mode!, `${SHOTS}/test`);
+        continue;
+      }
+      if (key.startsWith("tsutaeru:ai-")) {
+        await passAiTell(page, p.panel.mode!, `${SHOTS}/test`);
+        continue;
+      }
       switch (key) {
         case "certificate:": {
           await expect(page.getByTestId("certificate")).toBeVisible();
@@ -348,6 +356,8 @@ test("テストの ステージを 最初から 最後まで 通す（キー な
           await page.screenshot({ path: `${SHOTS}/test-zz-certificate.png` });
           expect(panels).toEqual([
             "incident:aoba-reserve:koumoku",
+            "ai:test-koumoku",
+            "tsutaeru:ai-test",
             "talk:test-nanide",
             "incident:aoba-reserve:yaru",
             "incident:aoba-reserve:test-issue",

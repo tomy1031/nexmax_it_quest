@@ -300,3 +300,103 @@ export async function passTimeCardIfShown(page: Page): Promise<boolean> {
   await expect(card).toBeHidden();
   return true;
 }
+
+interface AiData {
+  id: string;
+  hide?: { lines: { id?: string; secret?: boolean }[][] };
+  ask: { fields: { id: string }[]; model: string[] };
+  answer: {
+    kurabe?: { lines: { no: number; wrong?: { model: string } }[] };
+  };
+}
+const AI_DATA = (
+  JSON.parse(readFileSync(new URL("../content/ai-shigoto.json", import.meta.url), "utf8")) as {
+    tasks: AiData[];
+  }
+).tasks;
+
+/**
+ * 会社の AIと 働く 画面（台本の panel "ai"。docs/design/31_AIと働く.md）を 通す:
+ * 消す → 頼む → まちがいの 行を 見つけて 直す。まちがえた ときに 進めない ことも 見る。
+ */
+export async function passAi(page: Page, id: string, shots?: string): Promise<void> {
+  const task = AI_DATA.find((x) => x.id === id)!;
+  const shot = async (name: string) => {
+    if (!shots) return;
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${shots}-${name}.png` });
+  };
+  const panel = page.getByTestId("ai");
+  await expect(panel).toHaveAttribute("data-mode", id);
+  if (task.hide) {
+    const parts = task.hide.lines.flat().filter((p) => p.id);
+    await shot("ai-hide-0");
+    await page.getByTestId(`ai-hide-${parts.find((p) => !p.secret)!.id}`).click();
+    await expect(page.getByTestId("ai-note")).toHaveAttribute("data-ok", "0");
+    for (const p of parts.filter((x) => x.secret)) {
+      await expect(page.getByTestId("ai-next")).toHaveCount(0);
+      await page.getByTestId(`ai-hide-${p.id}`).click();
+      await expect(page.getByTestId(`ai-hide-${p.id}`)).toHaveAttribute("data-gone", "1");
+    }
+    await shot("ai-hide-1");
+    await page.getByTestId("ai-next").click();
+  }
+  // 頼む: 足りない 文では 頼めない
+  await expect(panel).toHaveAttribute("data-step", "ask");
+  await page.getByTestId(`tsutaeru-input-${task.ask.fields[0]!.id}`).fill("お願いします。");
+  await page.getByTestId("tsutaeru-send").click();
+  await expect(page.getByTestId("tsutaeru-verdict")).toHaveAttribute("data-ok", "false");
+  for (const [i, f] of task.ask.fields.entries())
+    await page.getByTestId(`tsutaeru-input-${f.id}`).fill(task.ask.model[i]!);
+  await shot("ai-ask");
+  await page.getByTestId("tsutaeru-send").click();
+  await expect(page.getByTestId("ai-say")).toBeVisible();
+  await shot("ai-say");
+  await page.getByTestId("ai-next").click();
+  const lines = task.answer.kurabe?.lines;
+  if (!lines) return;
+  // 全部 見つけるまで 終われない。合って いる 行は 直せない
+  await expect(panel).toHaveAttribute("data-step", "check");
+  await shot("ai-check-0");
+  await page.getByTestId("ai-all").click();
+  await expect(page.getByTestId("ai-note")).toHaveAttribute("data-ok", "0");
+  await page.getByTestId(`ai-line-${lines.find((l) => !l.wrong)!.no}`).click();
+  await expect(page.getByTestId("ai-edit")).toHaveCount(0);
+  for (const l of lines.filter((x) => x.wrong)) {
+    await page.getByTestId(`ai-line-${l.no}`).click();
+    await page.getByTestId("ai-edit-fix").click();
+    await expect(page.getByTestId("ai-note")).toHaveAttribute("data-ok", "0");
+    await shot(`ai-check-${l.no}`);
+    await page.getByTestId("ai-edit-input").fill(l.wrong!.model);
+    await page.getByTestId("ai-edit-fix").click();
+    await expect(page.getByTestId(`ai-line-${l.no}`)).toHaveAttribute("data-fixed", "1");
+  }
+  await page.getByTestId("ai-all").click();
+  await shot("ai-check-done");
+  await page.getByTestId("ai-next").click();
+}
+
+interface TellData {
+  id: string;
+  tell: { model: string[]; fields: { id: string }[] };
+}
+const TELLS = (
+  JSON.parse(readFileSync(new URL("../content/renraku.json", import.meta.url), "utf8")) as {
+    tells: TellData[];
+  }
+).tells;
+
+/** AIと した 仕事を 先輩に 話す（台本の panel "tsutaeru" の ai-*）。書いて 伝える。 */
+export async function passAiTell(page: Page, id: string, shots?: string): Promise<void> {
+  const { tell } = TELLS.find((x) => x.id === id)!;
+  await page.getByTestId("tsutaeru-way-write").click();
+  await page.getByTestId(`tsutaeru-input-${tell.fields[0]!.id}`).fill("できました。");
+  await page.getByTestId("tsutaeru-send").click();
+  await expect(page.getByTestId("tsutaeru-verdict")).toHaveAttribute("data-ok", "false");
+  for (const [i, f] of tell.fields.entries())
+    await page.getByTestId(`tsutaeru-input-${f.id}`).fill(tell.model[i]!);
+  await page.getByTestId("tsutaeru-send").click();
+  await expect(page.getByTestId("tsutaeru-reply")).toBeVisible();
+  if (shots) await page.screenshot({ path: `${shots}-${id}.png` });
+  await page.getByTestId("tsutaeru-next").click();
+}

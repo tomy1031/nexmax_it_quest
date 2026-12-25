@@ -62,8 +62,16 @@
           "pose": "cheer",
           "text": "エラーに なる テストも 大事です。"
         },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "AIにも、テストを 足して もらいましょう。"
+        },
+        { "t": "panel", "id": "ai", "mode": "test-koumoku" },
         { "t": "unfocus" },
         { "t": "focus", "target": "hendy" },
+        { "t": "panel", "id": "tsutaeru", "mode": "ai-test" },
         {
           "t": "by-var",
           "var": "kiita-nanide",

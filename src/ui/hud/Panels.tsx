@@ -68,6 +68,9 @@ import { VideoPanel } from "@/ui/yoyaku/VideoPanel";
 import { MiseruPanel } from "@/ui/hud/MiseruPanel";
 import { SeiriPanel } from "@/ui/hud/SeiriPanel";
 import { SekkeiPanel } from "@/ui/hud/SekkeiPanel";
+import { AiShigotoPanel } from "@/ui/hud/AiShigotoPanel";
+import { CodePanel } from "@/ui/hud/CodePanel";
+import { JunbanPanel } from "@/ui/hud/JunbanPanel";
 import { FurikaeriPanel } from "@/ui/hud/FurikaeriPanel";
 import { YoukenPanel } from "@/ui/hud/YoukenPanel";
 import { postIdOf } from "@/lib/renraku";
@@ -279,6 +282,13 @@ export function Panels() {
         <SecurityPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
       )}
       {panel.id === "irai" && <IraiPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />}
+      {panel.id === "ai" && (
+        <AiShigotoPanel key={panel.mode} id={panel.mode ?? ""} onDone={close} />
+      )}
+      {panel.id === "code" && <CodePanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />}
+      {panel.id === "junban" && (
+        <JunbanPanel key={panel.mode} id={panel.mode ?? ""} onDone={close} />
+      )}
       {panel.id === "ticket" && (
         <TicketPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
       )}

@@ -4,6 +4,8 @@ import {
   STAGE_TEST_TIMEOUT,
   STAGE_TIME,
   STEP_TIMEOUT,
+  passAi,
+  passAiTell,
   passListening,
   passWordPreview,
 } from "./helpers";
@@ -432,6 +434,14 @@ test("受託：要件定義を 最初から 最後まで 通す（キー なし�
     if (p.panel) {
       const key = `${p.panel.id}:${p.panel.mode ?? ""}`;
       if (panels.at(-1) !== key) panels.push(key);
+      if (p.panel.id === "ai") {
+        await passAi(page, p.panel.mode!, `${SHOTS}/youken`);
+        continue;
+      }
+      if (key.startsWith("tsutaeru:ai-")) {
+        await passAiTell(page, p.panel.mode!, `${SHOTS}/youken`);
+        continue;
+      }
       switch (key) {
         case "certificate:": {
           await expect(page.getByTestId("certificate")).toBeVisible();
@@ -451,6 +461,8 @@ test("受託：要件定義を 最初から 最後まで 通す（キー なし�
             "meeting:mg-kickoff",
             "listening-lines:mg-shigoto",
             "marine:nagare",
+            "ai:youken-matome",
+            "tsutaeru:ai-youken",
             "minutes:mg-kickoff",
             "marine:youken",
             "marine:goui",

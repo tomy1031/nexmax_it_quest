@@ -13964,6 +13964,22 @@
       },
       "example": "抹茶は、粉の お茶です。",
       "exampleEn": "Matcha is a powdered tea."
+    },
+    {
+      "id": "soryo",
+      "word": "送料",
+      "icon": "🚚",
+      "easy": "買った 物を 送る 時の お金です。",
+      "en": "shipping fee",
+      "kind": "work",
+      "jlpt": "N2",
+      "used": {
+        "text": "注文の 画面に、送料を 出す。",
+        "where": "2つ目の チケット：1人で 進める",
+        "en": "Show the shipping fee on the order screen."
+      },
+      "example": "送料は 500円です。",
+      "exampleEn": "The shipping fee is 500 yen."
     }
   ]
 }

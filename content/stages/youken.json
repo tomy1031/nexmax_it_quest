@@ -1006,7 +1006,22 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "次は、議事録です。"
+          "text": "話の まとめは、AIに 頼みましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "ai",
+          "mode": "youken-matome"
+        },
+        {
+          "t": "panel",
+          "id": "tsutaeru",
+          "mode": "ai-youken"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "次は、議事録です。自分で 書きます。"
         },
         {
           "t": "say",

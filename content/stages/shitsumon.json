@@ -199,6 +199,30 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
+          "text": "会社の AIにも 聞きました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "「新しい Node.jsを 入れて」と 答えました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "でも、Aobaの バージョンは 分かりません。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "会社の 決まりは、先輩が 知って います。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
           "text": "15分 考えて 分からない ときは、聞きます。"
         },
         {

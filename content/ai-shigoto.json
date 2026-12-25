@@ -1,0 +1,622 @@
+{
+  "$comment": "会社の AIと 働く 画面（panel ai。docs/design/31_AIと働く.md）。本物の AIには つながない。AIの 答えは ここに 書いて ある。大山 みどりは 架空の 人（電話は 000 で 始まる・メールは example.com）。youken-matome の 話は content/listenings/mg-shigoto.json と、test-koumoku の 設計書は content/sekkei.json と 同じ。accept・need は 空白を 取って くらべる。",
+  "tasks": [
+    {
+      "id": "security-kesu",
+      "title": "AIに エラーを 聞く",
+      "hide": {
+        "ask": "お客さまの メールです。AIに 見せては いけない 物を 押して、消しましょう。",
+        "lines": [
+          [
+            {
+              "text": "こんにちは。"
+            },
+            {
+              "id": "namae",
+              "text": "大山 みどり",
+              "secret": true,
+              "mask": "〔名前〕",
+              "why": "正解です。名前で、だれか 分かります。"
+            },
+            {
+              "text": "です。"
+            }
+          ],
+          [
+            {
+              "id": "botan",
+              "text": "「予約する」の ボタン",
+              "why": "これは 消しません。どこの エラーか、AIが 分からなく なります。"
+            },
+            {
+              "text": "を 押すと、"
+            }
+          ],
+          [
+            {
+              "id": "error",
+              "text": "404 Not Found",
+              "why": "これは 消しません。エラーの 文が ないと、原因が 分かりません。"
+            },
+            {
+              "text": "と 出ます。"
+            }
+          ],
+          [
+            {
+              "text": "電話は"
+            },
+            {
+              "id": "denwa",
+              "text": "000-1234-5678",
+              "secret": true,
+              "mask": "〔電話〕",
+              "why": "正解です。電話番号は、個人情報です。"
+            },
+            {
+              "text": "です。"
+            }
+          ],
+          [
+            {
+              "text": "メールは"
+            },
+            {
+              "id": "mail",
+              "text": "midori@example.com",
+              "secret": true,
+              "mask": "〔メール〕",
+              "why": "正解です。メールの アドレスも、個人情報です。"
+            },
+            {
+              "text": "です。"
+            }
+          ],
+          [
+            {
+              "text": "会員の パスワードは"
+            },
+            {
+              "id": "pass",
+              "text": "matcha2027",
+              "secret": true,
+              "mask": "〔パスワード〕",
+              "why": "正解です。パスワードは、だれにも 見せません。"
+            },
+            {
+              "text": "です。"
+            }
+          ]
+        ],
+        "ok": "正解です。お客さまの 情報は、もう ありません。エラーの 文は 残って います。"
+      },
+      "ask": {
+        "lead": "AIに 聞く 文を 書きましょう。",
+        "context": "In a security training, a new employee removed the personal data from a customer email. The customer pressed the reserve button and got \"404 Not Found\". Now they write a short request to the company AI: find the cause of the error.",
+        "fields": [
+          {
+            "id": "tanomu",
+            "label": "聞きたい こと",
+            "frame": "〜の 原因を 教えて ください。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["404", "エラー", "えらー", "予約", "よやく", "ボタン"],
+                "fix": "何の ことかを 書きましょう（404の エラー）。"
+              },
+              {
+                "anyOf": [
+                  "原因",
+                  "げんいん",
+                  "教えて",
+                  "おしえて",
+                  "なぜ",
+                  "どうして",
+                  "理由",
+                  "直し方",
+                  "なおしかた",
+                  "直して",
+                  "なおして",
+                  "なんで",
+                  "何で",
+                  "助けて",
+                  "たすけて",
+                  "調べて",
+                  "しらべて"
+                ],
+                "fix": "何を 知りたいかを 書きましょう（原因など）。"
+              }
+            ],
+            "check": "Does it ask the AI for the cause of (or how to fix) the 404 error?"
+          }
+        ],
+        "model": ["404の エラーの 原因を 教えて ください。"]
+      },
+      "answer": {
+        "say": [
+          "ボタンの アドレスが まちがって いる かもしれません。",
+          "ボタンの リンクを 見て ください。"
+        ]
+      }
+    },
+    {
+      "id": "ticket-naosu",
+      "title": "AIに 直して もらう",
+      "ask": {
+        "lead": "レビューの コメントは 2つです。AIに 頼みましょう。",
+        "context": "A new employee got two review comments on a pull request that fixes the order total (tax was calculated twice): make 1.1 a constant, and add one test. They write a request to the company AI in simple Japanese: (1) what to do, (2) do not change anything else.",
+        "fields": [
+          {
+            "id": "nani",
+            "label": "① する こと",
+            "frame": "〜を 定数に して、〜を 足して ください。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["定数", "ていすう", "1.1", "const"],
+                "fix": "1つ目の コメントを 書きましょう（1.1を 定数に）。"
+              },
+              {
+                "anyOf": ["テスト", "てすと", "test"],
+                "fix": "2つ目の コメントも 書きましょう（テスト）。"
+              }
+            ],
+            "check": "Does it ask for both: making 1.1 a constant and adding a test?"
+          },
+          {
+            "id": "mamoru",
+            "label": "② 変えない 所",
+            "frame": "ほかの 〜は、変えないで ください。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "変えない",
+                  "かえない",
+                  "変えず",
+                  "かえず",
+                  "そのまま",
+                  "さわらない",
+                  "触らない",
+                  "変更しない",
+                  "変更せず",
+                  "へんこうしない",
+                  "修正しない",
+                  "しゅうせいしない",
+                  "直さない",
+                  "なおさない",
+                  "いじらない",
+                  "何もしない",
+                  "なにもしない",
+                  "だけ"
+                ],
+                "fix": "ほかの 所を どう するかを 書きましょう（変えない）。"
+              }
+            ],
+            "check": "Does it tell the AI not to change anything else?"
+          }
+        ],
+        "model": [
+          "1.1を 定数に して、テストを 足して ください。",
+          "ほかの 所は、変えないで ください。"
+        ],
+        "memo": ["1.1 は、定数に して ください。", "テストを 1つ 足して ください。"]
+      },
+      "answer": {
+        "say": ["2つ 直しました。", "テストも 緑です。"],
+        "kurabe": {
+          "kind": "code",
+          "lead": "でも、AIは 1つ まちがえました。前の コードと くらべて、その 行を 押しましょう。",
+          "source": {
+            "title": "前の コード",
+            "lines": [
+              "function total(items) {",
+              "  let sum = subtotal(items);",
+              "  sum = sum * 1.1; // tax",
+              "  return Math.round(sum);",
+              "}"
+            ]
+          },
+          "lines": [
+            {
+              "no": 1,
+              "sign": "+",
+              "text": "const TAX = 1.1;"
+            },
+            {
+              "no": 2,
+              "text": "function total(items) {"
+            },
+            {
+              "no": 3,
+              "text": "  let sum = subtotal(items);"
+            },
+            {
+              "no": 4,
+              "sign": "+",
+              "text": "  sum = sum * TAX;"
+            },
+            {
+              "no": 5,
+              "sign": "+",
+              "text": "  return Math.floor(sum);",
+              "wrong": {
+                "ask": "前の コードと 同じ 計算に もどしましょう。",
+                "accept": ["returnMath.round(sum);", "returnMath.round(sum)"],
+                "model": "  return Math.round(sum);",
+                "miss": "不正解です。前の コードの return の 行を 見ましょう。",
+                "ok": "正解です。floorだと、99円の 物が 109円では なく 108円に なります。"
+              }
+            },
+            {
+              "no": 6,
+              "text": "}"
+            },
+            {
+              "no": 7,
+              "sign": "+",
+              "text": "test(\"total\", () => {"
+            },
+            {
+              "no": 8,
+              "sign": "+",
+              "text": "  expect(total([500, 500])).toBe(1100);"
+            },
+            {
+              "no": 9,
+              "sign": "+",
+              "text": "});"
+            }
+          ],
+          "right": "この 行は 合って います。頼んで いない 所が 変わった 行を さがしましょう。",
+          "rest": "まだ まちがいが あります。",
+          "done": "直りました！ テストが 緑でも、自分で 見ましょう。",
+          "ladder": {
+            "words": ["keisan", "kuraberu"],
+            "look": {
+              "target": "ai-source",
+              "text": "前の コードの、下から 2つ目の 行を 見ましょう。"
+            },
+            "near": "round と floor は、小数の 計算が ちがいます。"
+          }
+        }
+      }
+    },
+    {
+      "id": "test-koumoku",
+      "title": "AIに テストを 足して もらう",
+      "ask": {
+        "lead": "もっと テストを 足します。AIに 頼みましょう。",
+        "context": "A new employee wrote test items for a cafe reservation form. Now they ask the company AI to add more test items, in simple Japanese: (1) make test items for the reservation form, (2) follow the design document 2.1.",
+        "fields": [
+          {
+            "id": "nani",
+            "label": "① する こと",
+            "frame": "〜の テスト項目を 足して ください。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["テスト", "てすと"],
+                "fix": "何を 作って ほしいかを 書きましょう（テスト項目）。"
+              },
+              {
+                "anyOf": [
+                  "作",
+                  "つく",
+                  "足",
+                  "たし",
+                  "書",
+                  "かい",
+                  "考え",
+                  "かんがえ",
+                  "出して",
+                  "ください"
+                ],
+                "fix": "して ほしい ことを 書きましょう。"
+              }
+            ],
+            "check": "Does it ask the AI to make or add test items?"
+          },
+          {
+            "id": "mamoru",
+            "label": "② 見る 物",
+            "frame": "〜を 見て、書いて ください。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "設計書",
+                  "せっけいしょ",
+                  "2.1",
+                  "決まり",
+                  "きまり",
+                  "表",
+                  "仕様",
+                  "しよう"
+                ],
+                "fix": "AIが 見る 物を 書きましょう（設計書）。"
+              }
+            ],
+            "check": "Does it tell the AI to follow the design document?"
+          }
+        ],
+        "model": [
+          "予約の フォームの テスト項目を 足して ください。",
+          "設計書 2.1を 見て、書いて ください。"
+        ]
+      },
+      "answer": {
+        "say": ["テスト項目を 5つ 作りました。", "設計書の とおりです。"],
+        "kurabe": {
+          "kind": "text",
+          "lead": "設計書と ちがう 行を 押して、直しましょう。全部 直したら、下の ボタンを 押します。",
+          "source": {
+            "title": "設計書 2.1",
+            "lines": [
+              "名前： 必須、20文字まで",
+              "時間： 必須、10時〜18時",
+              "人数： 必須、1〜8人",
+              "電話： 必須、13文字まで",
+              "メモ： 任意、100文字まで"
+            ]
+          },
+          "lines": [
+            {
+              "no": 1,
+              "text": "名前に 21文字 入れる → エラーが 出る"
+            },
+            {
+              "no": 2,
+              "text": "名前に 20文字 入れる → エラーが 出る",
+              "wrong": {
+                "ask": "期待を 直しましょう。",
+                "model": "名前に 20文字 入れる → 予約 できる",
+                "miss": "不正解です。「20文字まで」は、20文字も いいです。",
+                "ok": "正解です。20文字は、まだ 大丈夫です。",
+                "has": [
+                  ["20"],
+                  [
+                    "できる",
+                    "できます",
+                    "出来る",
+                    "出来ます",
+                    "出ない",
+                    "出ません",
+                    "可能",
+                    "成功",
+                    "OK",
+                    "ならない",
+                    "なりません",
+                    "なし",
+                    "される",
+                    "されます"
+                  ]
+                ],
+                "hasNot": [
+                  "予約できない",
+                  "予約できません",
+                  "エラーが出る",
+                  "エラーが出ます",
+                  "エラーになる",
+                  "エラーになります",
+                  "不可能"
+                ]
+              }
+            },
+            {
+              "no": 3,
+              "text": "人数に 1を 入れる → 予約 できる"
+            },
+            {
+              "no": 4,
+              "text": "メモを 空に する → エラーが 出る",
+              "wrong": {
+                "ask": "期待を 直しましょう。",
+                "model": "メモを 空に する → 予約 できる",
+                "miss": "不正解です。設計書で、メモは 必須ですか。",
+                "ok": "正解です。メモは 任意です。空でも 予約 できます。",
+                "has": [
+                  ["空", "入れない", "なし", "0文字"],
+                  [
+                    "できる",
+                    "できます",
+                    "出来る",
+                    "出来ます",
+                    "出ない",
+                    "出ません",
+                    "可能",
+                    "成功",
+                    "OK",
+                    "ならない",
+                    "なりません",
+                    "なし",
+                    "される",
+                    "されます"
+                  ]
+                ],
+                "hasNot": [
+                  "予約できない",
+                  "予約できません",
+                  "エラーが出る",
+                  "エラーが出ます",
+                  "エラーになる",
+                  "エラーになります",
+                  "不可能"
+                ]
+              }
+            },
+            {
+              "no": 5,
+              "text": "メモに 101文字 入れる → エラーが 出る"
+            }
+          ],
+          "right": "この 行は、設計書と 合って います。",
+          "rest": "不正解です。まだ ちがう 行が あります。設計書を もう一度 見ましょう。",
+          "done": "直りました！ この 項目も テストに 使えます。",
+          "ladder": {
+            "words": ["hissu", "nini", "kitai"],
+            "look": {
+              "target": "ai-source",
+              "text": "設計書の「まで」と「任意」を 見ましょう。"
+            },
+            "near": "ちょうどの 数と、空に できる 項目を くらべます。"
+          }
+        }
+      }
+    },
+    {
+      "id": "youken-matome",
+      "title": "AIに まとめて もらう",
+      "ask": {
+        "lead": "森本さんの 話を まとめます。AIに 頼みましょう。",
+        "context": "After a meeting with a client, a new employee asks the company AI to summarise what the client said about the current work, in simple Japanese: (1) summarise the talk, (2) do not write things that were not said.",
+        "fields": [
+          {
+            "id": "nani",
+            "label": "① する こと",
+            "frame": "〜を まとめて ください。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "話",
+                  "はなし",
+                  "仕事",
+                  "しごと",
+                  "メモ",
+                  "ミーティング",
+                  "内容",
+                  "言ったこと",
+                  "説明",
+                  "せつめい",
+                  "内容",
+                  "ないよう",
+                  "要約"
+                ],
+                "fix": "何を まとめるかを 書きましょう（森本さんの 話）。"
+              },
+              {
+                "anyOf": [
+                  "まとめ",
+                  "整理",
+                  "せいり",
+                  "短く",
+                  "みじかく",
+                  "表に",
+                  "要約",
+                  "ようやく"
+                ],
+                "fix": "して ほしい ことを 書きましょう（まとめる）。"
+              }
+            ],
+            "check": "Does it ask the AI to summarise the talk?"
+          },
+          {
+            "id": "mamoru",
+            "label": "② 守る こと",
+            "frame": "〜 ことは、書かないで ください。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "ない こと",
+                  "ないこと",
+                  "言っていない",
+                  "いっていない",
+                  "書かない",
+                  "かかない",
+                  "足さない",
+                  "たさない",
+                  "だけ",
+                  "そのまま",
+                  "言わなかった",
+                  "言ってない",
+                  "いってない",
+                  "入れない",
+                  "いれない",
+                  "推測しない",
+                  "すいそくしない",
+                  "作らない",
+                  "つくらない"
+                ],
+                "fix": "話に ない ことを どう するかを 書きましょう。"
+              }
+            ],
+            "check": "Does it tell the AI not to add things that were not said?"
+          }
+        ],
+        "model": ["森本さんの 話を まとめて ください。", "話に ない ことは、書かないで ください。"]
+      },
+      "answer": {
+        "say": ["まとめました。お客さまに 送れます。"],
+        "kurabe": {
+          "kind": "text",
+          "lead": "話の メモと ちがう 行を 押して、直しましょう。全部 直したら、下の ボタンを 押します。",
+          "source": {
+            "title": "森本さんの 話の メモ",
+            "lines": [
+              "はじめに、スタッフが シフトの 希望を 出します。",
+              "管理部が 見て、シフト表を 作ります。",
+              "スタッフは 毎日、出勤簿に 時間を 書きます。",
+              "現場の リーダーが 見て、承認します。",
+              "月末に、管理部が 数字を Excelに 写します。",
+              "写す 仕事を なくして、集計を 速く したいです。"
+            ]
+          },
+          "lines": [
+            {
+              "no": 1,
+              "text": "スタッフが シフトの 希望を 出す。"
+            },
+            {
+              "no": 2,
+              "text": "現場の リーダーが シフト表を 作る。",
+              "wrong": {
+                "ask": "だれが 作りますか。直しましょう。",
+                "model": "管理部が シフト表を 作る。",
+                "miss": "不正解です。話の メモの、2つ目の 文を 見ましょう。",
+                "ok": "正解です。シフト表を 作るのは、管理部です。",
+                "has": [["管理部"], ["作", "つく"]],
+                "hasNot": ["リーダー"]
+              }
+            },
+            {
+              "no": 3,
+              "text": "現場の リーダーが 出勤簿を 承認する。"
+            },
+            {
+              "no": 4,
+              "text": "月末に、管理部が 数字を 写す。"
+            },
+            {
+              "no": 5,
+              "text": "スマホの アプリも 作りたい。",
+              "wrong": {
+                "ask": "この 行が 要らない 時は、下の 字を 全部 消して、「直す」を 押しましょう。",
+                "remove": true,
+                "model": "",
+                "miss": "不正解です。森本さんは、スマホの 話を しましたか。",
+                "ok": "正解です。だれも 言って いません。だから 消します。"
+              }
+            },
+            {
+              "no": 6,
+              "text": "写す 仕事を なくしたい。"
+            }
+          ],
+          "right": "この 行は、話と 合って います。",
+          "rest": "不正解です。まだ ちがう 行が あります。だれが するかと、話に ない ことを 見ましょう。",
+          "done": "直りました！ これなら お客さまに 送れます。",
+          "ladder": {
+            "words": ["shonin", "kuraberu"],
+            "look": {
+              "target": "ai-source",
+              "text": "話の メモと、1行ずつ くらべましょう。"
+            },
+            "near": "人が ちがう 行と、だれも 言って いない 行が あります。"
+          }
+        }
+      }
+    }
+  ]
+}

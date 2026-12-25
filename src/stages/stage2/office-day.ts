@@ -41,6 +41,18 @@ const SKY: Record<string, OfficeSky | Record<string, OfficeSky>> = {
   "stage3-adv": "afternoon",
   "shitsumon-adv": "cloudy",
   ticket: "morning",
+  ticket2: {
+    "s01-kiku": "morning",
+    "s02-tsukuru": "clear",
+    "s03-kawaru": "afternoon",
+    "s04-naosu": "afternoon",
+  },
+  mittsu: {
+    "s01-junban": "morning",
+    "s02-naosu": "clear",
+    "s03-tochu": "afternoon",
+    "s04-kawari": "sunset",
+  },
   // 大雨で 電車が おくれた 日
   ame: "rain",
   kyoto: "morning",
