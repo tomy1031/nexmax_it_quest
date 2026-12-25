@@ -223,7 +223,17 @@ export function NeonShokudoScene() {
         },
       },
       register: { pos: [4.6, 1.55, REGISTER_Z + 1.1], look: [READER[0], 1.0, READER[2]], fov: 46 },
-      neighbor: { pos: [0.1, 1.6, -1.35], look: [0.1, 0.85, ROWS[0].z + 0.4], fov: 62 },
+      // となりの 人の 顔（自分の 方を 向いた ところ。下の 半分に 答える 欄が 出る）
+      neighbor: {
+        pos: [NEIGHBOR_SEAT[0] - 1.35, 1.4, NEIGHBOR_SEAT[2] + 0.6],
+        look: [NEIGHBOR_SEAT[0], 0.5, NEIGHBOR_SEAT[2]],
+        fov: 52,
+        tall: {
+          pos: [NEIGHBOR_SEAT[0] - 1.35, 1.4, NEIGHBOR_SEAT[2] + 0.6],
+          look: [NEIGHBOR_SEAT[0], 0.7, NEIGHBOR_SEAT[2]],
+          fov: 60,
+        },
+      },
       "manga-kashi": mangaShot(MANGA_AT),
       "lost-card": {
         pos: [LOST_CARD[0] - 0.5, 0.62, LOST_CARD[2] + 0.42],

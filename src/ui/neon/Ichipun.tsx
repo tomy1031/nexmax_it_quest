@@ -135,11 +135,11 @@ export function Ichipun({ onDone }: { onDone: () => void }) {
       </div>
 
       {turns.length > 0 && (
-        <ul className="flex flex-col gap-1.5" data-testid="neon-ichipun-log">
+        <ul className="flex flex-wrap justify-end gap-1.5" data-testid="neon-ichipun-log">
           {turns.map((x, i) => (
             <li
               key={i}
-              className="self-end rounded-2xl rounded-br-sm bg-[#d8f0e2] px-3 pt-1.5 pb-0.5 text-lg leading-[1.9] font-bold"
+              className="rounded-2xl rounded-br-sm bg-[#d8f0e2] px-3 pt-2 pb-0.5 text-base leading-[1.8] font-bold"
             >
               <RubyText text={x.you} />
             </li>
@@ -180,17 +180,20 @@ export function Ichipun({ onDone }: { onDone: () => void }) {
             placeholder={I.place}
             onSend={send}
             testid="neon-ichipun"
+            extra={
+              turns.length > 0 &&
+              !asked && (
+                <button
+                  type="button"
+                  className="btn btn-ghost ml-auto min-h-11 px-5"
+                  onClick={end}
+                  data-testid="neon-ichipun-end"
+                >
+                  <RubyText text={I.end} />
+                </button>
+              )
+            }
           />
-          {turns.length > 0 && !asked && (
-            <button
-              type="button"
-              className="btn btn-ghost min-h-11 self-end px-5"
-              onClick={end}
-              data-testid="neon-ichipun-end"
-            >
-              <RubyText text={I.end} />
-            </button>
-          )}
         </>
       )}
     </Sheet>
