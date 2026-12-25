@@ -45,6 +45,8 @@ export function InkanOsu({
   const [mark, setMark] = useState<{ at: [number, number]; result: PressResult } | null>(null);
   const [fails, setFails] = useState(0);
   const start = useRef(0);
+  /** 押した 時の 場所（はなす 時の 場所では なく、ここで 決める）。 */
+  const hit = useRef<[number, number]>([0, 0]);
   const paper = useRef<HTMLDivElement>(null);
   const target = useRef<HTMLDivElement>(null);
   const ok = mark?.result === "ok";
@@ -61,14 +63,16 @@ export function InkanOsu({
     const r = target.current!.getBoundingClientRect();
     return [x - (r.left + r.width / 2), y - (r.top + r.height / 2)];
   };
-  const press = () => {
+  const press = (pos: [number, number]) => {
     if (ok) return;
+    hit.current = pos;
     start.current = performance.now();
     setDown(true);
     setMark(null);
   };
-  const release = (pos: [number, number]) => {
+  const release = () => {
     if (!down) return;
+    const pos = hit.current;
     setDown(false);
     const result = judgePress({
       ink,
@@ -97,8 +101,8 @@ export function InkanOsu({
     e.stopPropagation();
     if (mv) {
       if (isDown && !down) setAt(([x, y]) => [x + mv[0], y + mv[1]]);
-    } else if (!isDown) release(at);
-    else if (!e.repeat) press();
+    } else if (!isDown) release();
+    else if (!e.repeat) press(at);
   };
 
   return (
@@ -136,11 +140,12 @@ export function InkanOsu({
           onPointerDown={(e) => {
             if (e.button !== 0) return;
             e.currentTarget.setPointerCapture(e.pointerId);
-            setAt(place(e.clientX, e.clientY));
-            press();
+            const pos = place(e.clientX, e.clientY);
+            setAt(pos);
+            press(pos);
           }}
           onPointerMove={(e) => !down && setAt(place(e.clientX, e.clientY))}
-          onPointerUp={() => release(at)}
+          onPointerUp={release}
           onPointerCancel={() => setDown(false)}
           onKeyDown={(e) => key(e, true)}
           onKeyUp={(e) => key(e, false)}
@@ -188,14 +193,15 @@ export function InkanOsu({
         </div>
       </div>
       <p
-        className={`text-center text-lg ${ok ? "say-ok" : mark ? "say-ng" : "sr-only"}`}
+        // 文が 無い 間も 場所を 空けて おく（出たり 消えたり すると、押す 時に 紙が 動く）
+        className={`flex min-h-19 items-center justify-center text-center text-lg sm:min-h-13 ${ok ? "say-ok" : mark ? "say-ng" : ""}`}
         role="status"
         data-testid="inkan-result"
         data-result={mark?.result ?? ""}
       >
         {mark && <RubyText text={t(mark.result === "ok" ? "inkan.good" : NG_TEXT[mark.result])} />}
       </p>
-      <div className="flex flex-wrap justify-end gap-2">
+      <div className="flex min-h-14 flex-wrap items-center justify-end gap-2">
         {other && !ok && (
           <button
             type="button"
