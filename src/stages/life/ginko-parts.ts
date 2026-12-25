@@ -1,8 +1,10 @@
 import * as THREE from "three";
+import { artPart, mergeArt } from "@/factory/art-parts";
 import { block, box, cyl, merge } from "@/factory/kit";
-import { poster, put } from "@/stages/life/konbini-parts";
+import { civicPoster, doorMat, put } from "@/stages/life/konbini-parts";
 import {
   bench,
+  CLERK_Y,
   COUNTER_FRONT_Z,
   COUNTER_Y,
   COUNTER_Z,
@@ -12,6 +14,7 @@ import {
   DESK_Z1,
   DOOR_X,
   FRONT_Z,
+  officeShelf,
   ROOM_D,
   ROOM_W,
   stool,
@@ -29,7 +32,18 @@ import type { Rect, V3 } from "@/three/layout";
  *   入口の 左 = 番号札の 機械と 案内の 人／天井 = 呼び出しの 画面／まん中 = 待つ 長いす（緑）／左の かべ = 申込書を 書く 台
  */
 
-export { COUNTER_FRONT_Z, COUNTER_Y, COUNTER_Z, DESK_X, DESK_Y, DOOR_X, ROOM_D, ROOM_W, WALL_H };
+export {
+  CLERK_Y,
+  COUNTER_FRONT_Z,
+  COUNTER_Y,
+  COUNTER_Z,
+  DESK_X,
+  DESK_Y,
+  DOOR_X,
+  ROOM_D,
+  ROOM_W,
+  WALL_H,
+};
 
 /** 窓口の x（1〜4番）。 */
 export const WINDOW_X = [-5.6, -3.6, -1.6, 0.6] as const;
@@ -85,12 +99,11 @@ export const GINKO_BLOCKS: Rect[] = [
 
 // ── 色 ──
 const WALL = "#f8f5ee";
-const FLOOR = "#d9d2c3";
-const FLOOR_TILE = "#e4ddd0";
-const WOOD = "#b98a5e";
-const WOOD_DARK = "#8f6640";
+const FLOOR = "#f1ebde";
+const WOOD = "#c99a68";
+const WOOD_DARK = "#a87a4c";
 const STONE = "#efe9dc";
-const STEEL = "#c7cfd8";
+const STEEL = "#e6eaec";
 const DARK = "#3b4350";
 export const GREEN = "#2f7d5b";
 export const ORANGE = "#c46a2a";
@@ -113,7 +126,7 @@ function counters(): THREE.BufferGeometry[] {
   // 窓口の 間の しきり（すりガラス）
   for (const x of [-6.6, -4.6, -2.6, -0.5, COUNTER_X1 - 0.05])
     parts.push(
-      box(0.04, 0.6, 0.6, "#e3efe8", { pos: [x, COUNTER_Y + 0.3, COUNTER_Z] }),
+      box(0.025, 0.6, 0.6, "#eaf5ef", { pos: [x, COUNTER_Y + 0.3, COUNTER_Z] }),
       box(0.06, 0.03, 0.62, STEEL, { pos: [x, COUNTER_Y + 0.61, COUNTER_Z] }),
     );
   for (const x of WINDOW_X) {
@@ -133,17 +146,13 @@ function counters(): THREE.BufferGeometry[] {
 /** カウンターの おく（金庫の ような とびらの たな・書類の たな）。 */
 function backOffice(): THREE.BufferGeometry[] {
   const parts: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 4; i += 1) {
-    const x = -6 + i * 2.2;
-    parts.push(block(1.8, 1.5, 0.4, "#eef0f2", { pos: [x, 0, -4.75] }));
-    for (let r = 0; r < 2; r += 1)
-      for (let k = 0; k < 10; k += 1)
-        parts.push(
-          box(0.12, 0.34, 0.3, ["#2f7d5b", "#e2e2d6", "#3f8fd8", "#d9b44a"][(i + r + k) % 4]!, {
-            pos: [x - 0.75 + k * 0.165, 0.35 + r * 0.6, -4.68],
-          }),
-        );
-  }
+  for (let i = 0; i < 4; i += 1)
+    parts.push(...put(officeShelf(2.0, 3, i + 1), [-6 + i * 2.2, 0, -4.78]));
+  parts.push(
+    block(COUNTER_X1 + 6.8, CLERK_Y, 0.62, "#dcb588", {
+      pos: [(COUNTER_X1 - 7) / 2 + 0.1, 0, CLERK_Z - 0.02],
+    }),
+  );
   return parts;
 }
 
@@ -163,14 +172,31 @@ function atmCorner(): THREE.BufferGeometry[] {
   for (const x of ATM_XS) {
     parts.push(
       // ATM の 本体（字の 無い 形）
-      block(0.9, 1.05, 0.7, "#e8ecef", { pos: [x, 0, -4.55] }),
-      box(0.9, 0.85, 0.3, "#dfe4e8", { pos: [x, 1.45, -4.75] }),
+      block(0.9, 1.05, 0.7, "#f6f8f7", { pos: [x, 0, -4.55], round: 0.05, surf: null }),
+      box(0.9, 0.85, 0.3, "#eef2f1", { pos: [x, 1.45, -4.75], round: 0.04, surf: null }),
       box(0.92, 0.08, 0.72, GREEN, { pos: [x, 1.86, -4.6] }),
       // 画面と ボタンの 台（ななめ）
       box(0.6, 0.04, 0.4, "#2a2d33", { pos: [x, 1.08, -4.35], rot: [0.35, 0, 0] }),
-      // カードと 通帳の 口
-      box(0.16, 0.02, 0.02, DARK, { pos: [x + 0.25, 1.32, -4.6] }),
-      box(0.22, 0.02, 0.02, DARK, { pos: [x - 0.22, 1.32, -4.6] }),
+      // 画面の 絵（光る 板の すぐ 前）と わく
+      artPart("atm-screen", { at: [x, 1.47, -4.578], size: [0.48, 0.34] }),
+      box(0.56, 0.42, 0.02, "#ffffff", { pos: [x, 1.47, -4.592] }),
+      box(0.92, 0.05, 0.02, GREEN, { pos: [x, 0.84, -4.198] }),
+      // テンキー
+      ...Array.from({ length: 9 }, (_, i) =>
+        box(0.045, 0.012, 0.035, "#f4f7f9", {
+          pos: [
+            x - 0.06 + (i % 3) * 0.06,
+            1.112 - Math.floor(i / 3) * 0.021,
+            -4.4 + Math.floor(i / 3) * 0.056,
+          ],
+          rot: [0.35, 0, 0],
+        }),
+      ),
+      // カードと 通帳の 口（緑の 光）
+      box(0.16, 0.02, 0.02, DARK, { pos: [x + 0.25, 1.2, -4.592] }),
+      box(0.22, 0.02, 0.02, DARK, { pos: [x - 0.22, 1.2, -4.592] }),
+      box(0.16, 0.012, 0.02, "#5fe08c", { pos: [x + 0.25, 1.175, -4.592] }),
+      box(0.22, 0.012, 0.02, "#5fe08c", { pos: [x - 0.22, 1.175, -4.592] }),
       // となりとの しきり
       box(0.04, 1.6, 0.8, "#d6dee4", { pos: [x + 0.63, 0.8, -4.55] }),
     );
@@ -236,7 +262,7 @@ function front(): THREE.BufferGeometry[] {
     box(ROOM_W, 0.08, 0.09, STEEL, { pos: [0, 2.6, z] }),
     box(ROOM_W - 2.2, 0.3, 0.06, "#ece6da", { pos: [-1.1, 0.15, z] }),
     box(1.86, 0.12, 0.12, "#aab3bd", { pos: [DOOR_X, 2.27, z - 0.02] }),
-    box(1.8, 0.012, 1.0, "#5b6f66", { pos: [DOOR_X, 0.006, 4.35] }),
+    ...doorMat(DOOR_X, 4.35, 1.8, 1.0, "#6fa88a"),
   ];
   for (const x of [-6.97, -4.6, -2.2, 0.2, 2.6, DOOR_X - 0.95, DOOR_X + 0.95, 6.97])
     parts.push(box(0.07, 2.6, 0.08, STEEL, { pos: [x, 1.3, z] }));
@@ -246,15 +272,18 @@ function front(): THREE.BufferGeometry[] {
 /** 銀行の 形（床・かべ・天井・カウンター・ATM・台・長いす・入口。1つに まとめる）。 */
 export function roomGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [
-    box(ROOM_W, 0.1, ROOM_D, FLOOR, { pos: [0, -0.05, 0] }),
-    box(ROOM_W, 0.1, ROOM_D, "#ffffff", { pos: [0, WALL_H + 0.05, 0] }),
+    box(ROOM_W, 0.1, ROOM_D, FLOOR, { pos: [0, -0.05, 0], surf: "stone" }),
+    box(ROOM_W, 0.1, ROOM_D, "#ffffff", { pos: [0, WALL_H + 0.05, 0], surf: null }),
     box(ROOM_W, WALL_H, 0.2, WALL, { pos: [0, WALL_H / 2, -5.1] }),
     box(0.2, WALL_H, ROOM_D, WALL, { pos: [-7.1, WALL_H / 2, 0] }),
     box(0.2, WALL_H, ROOM_D, WALL, { pos: [7.1, WALL_H / 2, 0] }),
     // かべの 下の 木の 帯と、おくの かべの 木の 板
     box(0.02, 0.12, ROOM_D, WOOD_DARK, { pos: [-6.99, 0.06, 0] }),
     box(0.02, 0.12, ROOM_D, WOOD_DARK, { pos: [6.99, 0.06, 0] }),
-    box(COUNTER_X1 + 7, 1.1, 0.03, "#d8b98c", { pos: [(COUNTER_X1 - 7) / 2, 2.35, -4.985] }),
+    box(COUNTER_X1 + 7, 1.1, 0.03, "#e0c096", {
+      pos: [(COUNTER_X1 - 7) / 2, 2.35, -4.985],
+      surf: "wood",
+    }),
     // 窓口の 前の 床の 色の 帯（ここで 待つ）
     box(COUNTER_X1 + 6.6, 0.004, 0.5, "#cfe6d8", {
       pos: [(COUNTER_X1 - 7) / 2 + 0.2, 0.003, COUNTER_FRONT_Z + 0.35],
@@ -263,10 +292,6 @@ export function roomGeometry(): THREE.BufferGeometry {
     box(7.4, 0.006, 4.0, "#7fae94", { pos: [-2.0, 0.004, 0.9] }),
     box(7.0, 0.007, 3.6, "#8fbca2", { pos: [-2.0, 0.005, 0.9] }),
   ];
-  for (let x = 0; x < ROOM_W; x += 1)
-    for (let z = 0; z < ROOM_D; z += 1)
-      if ((x + z) % 2 === 0)
-        parts.push(box(1, 0.004, 1, FLOOR_TILE, { pos: [-6.5 + x, 0.002, -4.5 + z] }));
   // 天井から 下げる 札の 金具（呼び出しの 画面・窓口の グループの 札・ATM・番号札）
   for (const [x, z, w] of [
     [CALL_POS[0], CALL_POS[2], 1.6],
@@ -279,17 +304,17 @@ export function roomGeometry(): THREE.BufferGeometry {
       cyl(0.006, 0.5, STEEL, { pos: [x + w / 2 - 0.1, WALL_H - 0.25, z] }),
     );
   // 左の かべの 字の 無い ポスター（台の 上は あける）
-  for (const [z, bg, ac] of [
-    [-1.6, "#eef8ea", GREEN],
-    [-0.6, "#fff2c2", ORANGE],
+  for (const [z, cell] of [
+    [-1.7, 0],
+    [-0.7, 1],
   ] as const)
-    parts.push(...put(poster(0.6, 0.84, bg, ac), [-6.97, 1.6, z], Math.PI / 2));
+    parts.push(...put(civicPoster(0.72, 0.96, cell), [-6.97, 1.65, z], Math.PI / 2));
   // 右の かべ（-x を 向く）
-  for (const [z, bg, ac] of [
-    [0.2, "#e3f0fb", GREEN],
-    [3.6, "#fde3ea", ORANGE],
+  for (const [z, cell] of [
+    [0.2, 2],
+    [3.7, 0],
   ] as const)
-    parts.push(...put(poster(0.6, 0.84, bg, ac), [6.97, 1.55, z], -Math.PI / 2));
+    parts.push(...put(civicPoster(0.72, 0.96, cell), [6.97, 1.6, z], -Math.PI / 2));
   parts.push(
     ...counters(),
     ...backOffice(),
@@ -299,7 +324,7 @@ export function roomGeometry(): THREE.BufferGeometry {
     ...brochureRack(),
     ...front(),
   );
-  return merge(parts);
+  return mergeArt(parts);
 }
 
 /** ATM コーナーの ガラス（すき通る 板。1つに まとめる）。 */
@@ -316,7 +341,6 @@ export function lightGeometry(): THREE.BufferGeometry {
   for (const z of [-2.2, 0.6, 3.2])
     for (const x of [-4.5, 0, 4.5])
       parts.push(box(2.2, 0.03, 0.26, "#ffffff", { pos: [x, WALL_H - 0.015, z] }));
-  for (const x of ATM_XS) parts.push(box(0.4, 0.28, 0.02, "#bfe6ff", { pos: [x, 1.45, -4.59] }));
   return merge(parts);
 }
 

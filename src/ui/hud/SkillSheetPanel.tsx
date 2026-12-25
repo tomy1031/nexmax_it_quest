@@ -37,6 +37,8 @@ import { useWornAvatar } from "@/stages/wear";
 import { Chibi } from "@/three/Chibi";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
+import { EmojiText } from "@/ui/EmojiPic";
+import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
 import { usePhotoUrl } from "@/ui/use-photo";
 
@@ -75,10 +77,10 @@ function AvatarFace({ size = 96 }: { size?: number }) {
   // いま 着て いる 服で 写す（まだ 服を 選んで いない 人が 寝巻きで 写らない）
   const avatar = useWornAvatar();
   const k = avatar.height / 168;
-  const y = (HEAD.y + 0.02) * k * 1.2;
+  const y = (HEAD.y + 0.06) * k;
   return (
     <div
-      className="shrink-0 overflow-hidden rounded-2xl border-2 border-[#d9cbb3] bg-[#e6f4fb]"
+      className="shrink-0 overflow-hidden rounded-[1.1rem] border-[3px] border-white bg-[#cfe9f3] shadow-[var(--lift-s)]"
       style={{ width: size, height: size }}
       data-testid="sheet-face"
     >
@@ -86,13 +88,14 @@ function AvatarFace({ size = 96 }: { size?: number }) {
         frameloop="demand"
         dpr={[1, 1.5]}
         gl={{ toneMapping: THREE.NoToneMapping, alpha: true }}
-        camera={{ fov: 24, position: [0, y, 1.9] }}
+        camera={{ fov: 24, position: [0, y, 2.35] }}
         onCreated={({ camera }) => camera.lookAt(0, y - 0.02, 0)}
       >
         <hemisphereLight args={["#fffdf7", "#ffe4d4", 1.7]} />
         <directionalLight position={[1.5, 3, 3]} intensity={1.3} />
         <Suspense fallback={null}>
           <Chibi
+            detail="close"
             config={{ ...avatar, bag: false, bagStyle: "none" }}
             motion="idle"
             shadow={false}
@@ -138,15 +141,15 @@ export function SkillSheetPaper({
   // 写真や 画面で 途中の 色に ならない ように、色を 変える アニメーションは 付けない
   const cls = (id: SkillFieldId) =>
     light === null
-      ? "border-2 border-[#e6dccb] bg-white"
+      ? "border-transparent bg-[#fdf6e6]"
       : light === id
-        ? "border-[3px] border-[#e08a00] bg-[#fff3c4] opacity-100 shadow-[0_0_0_5px_rgba(245,170,30,0.45)]"
-        : "border-2 border-[#ece6da] bg-white opacity-35";
-  const text = compact ? "text-[13px] leading-[2]" : "text-lg leading-[2.2]";
-  const box = compact ? "rounded-xl px-2.5 py-1" : "rounded-xl px-3 py-1.5";
+        ? "bg-[#fff0bd] opacity-100 outline-4 outline-[#f2b52e]"
+        : "bg-[#fdf6e6] opacity-60";
+  const text = compact ? "text-[13px] leading-[2.3]" : "text-lg leading-[2.2]";
+  const box = compact ? "rounded-[0.9rem] px-3 py-1" : "rounded-[1.1rem] px-4 py-2";
   return (
     <div
-      className={`text-ink relative flex flex-col gap-2 rounded-[18px] border-2 border-[#d9cbb3] bg-[#fffefa] shadow-[0_6px_18px_rgba(74,52,38,0.18)] ${compact ? "p-2.5" : "p-4"}`}
+      className={`text-ink print-sheet relative flex flex-col gap-2 [--band:#2f7a5c] ${compact ? "px-3 pt-4 pb-3" : "px-5 pt-5 pb-4"}`}
       data-testid="sheet-paper"
     >
       <div className="flex items-center gap-3">
@@ -155,13 +158,13 @@ export function SkillSheetPaper({
             <img
               src={photo}
               alt=""
-              className={`shrink-0 rounded-2xl border-2 border-[#d9cbb3] object-cover ${compact ? "h-14 w-14" : "h-24 w-24"}`}
+              className={`shrink-0 rounded-[1.1rem] border-[3px] border-white object-cover shadow-[var(--lift-s)] ${compact ? "h-16 w-16" : "h-28 w-28"}`}
             />
           ) : (
-            <AvatarFace size={compact ? 56 : 96} />
+            <AvatarFace size={compact ? 64 : 112} />
           ))}
         <div className="flex min-w-0 flex-col">
-          <p className={`font-black tracking-wider ${compact ? "text-lg" : "text-2xl"}`}>
+          <p className={`font-black tracking-wider ${compact ? "text-xl" : "text-3xl"}`}>
             <RubyText text={t("sheet.title")} />
           </p>
           <p className="text-cocoa text-sm font-extrabold">
@@ -228,18 +231,16 @@ export function SkillSheetPaper({
         {genba.map((g) => (
           <div
             key={g.id}
-            className={`${text} rounded-lg font-bold ${g.id === fresh ? "-mx-1 bg-[#fff3c4] px-1 shadow-[0_0_0_3px_rgba(245,170,30,0.55)]" : ""}`}
+            className={`${text} rounded-lg font-bold ${g.id === fresh ? "-mx-1 bg-[#fff3c4] px-1 outline-3 outline-[#f2b52e]" : ""}`}
             data-testid={`sheet-genba-${g.id}`}
             data-fresh={g.id === fresh ? "1" : undefined}
           >
             <p className="flex items-baseline gap-1.5">
               {g.id === fresh && (
-                <span className="shrink-0 rounded-full bg-[#d23b3b] px-2 text-xs leading-[1.8] font-black text-white">
-                  {SKILLSHEET.genba.badge}
-                </span>
+                <span className="tag tag-coral shrink-0">{SKILLSHEET.genba.badge}</span>
               )}
               <span aria-hidden className="shrink-0">
-                {g.icon}
+                <EmojiText text={g.icon} />
               </span>
               <span className="min-w-0">
                 <RubyText text={g.text} />
@@ -287,11 +288,11 @@ export function SkillSheetPaper({
 export function SkillSheetPanel({ mode, onDone }: { mode?: string; onDone: () => void }) {
   return (
     <div
-      className="pointer-events-auto fixed inset-0 z-20 flex items-center justify-center bg-[#3b2c23]/45 px-1 pt-[var(--hud-bar)] pb-1 sm:px-3 sm:pb-3"
+      className="veil pointer-events-auto fixed inset-0 z-20 flex items-center justify-center px-1 pt-[var(--hud-bar)] pb-1 sm:px-3 sm:pb-3"
       data-testid="skillsheet"
       data-mode={mode === "write" ? "write" : mode?.startsWith("genba:") ? "genba" : "example"}
     >
-      <div className="pop flex h-full max-h-[100%] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#d9cbb3] bg-[#f7f1e4] shadow-2xl">
+      <div className="pop clip-board text-ink flex h-full max-h-[100%] w-full max-w-6xl flex-col overflow-hidden">
         {mode === "write" ? (
           <WriteSheet onDone={onDone} />
         ) : mode?.startsWith("genba:") ? (
@@ -305,16 +306,7 @@ export function SkillSheetPanel({ mode, onDone }: { mode?: string; onDone: () =>
 }
 
 function Header({ title }: { title: string }) {
-  return (
-    <header className="work-head work-head-green flex items-center gap-3 px-4 py-2 text-white">
-      <span aria-hidden className="text-2xl">
-        📄
-      </span>
-      <span className="text-xl font-extrabold">
-        <RubyText text={title} />
-      </span>
-    </header>
-  );
+  return <PanelHead icon="📄" title={title} paper band="#dff1ea" />;
 }
 
 /** 7-1. 奥田さんの 見本を 読む。「つぎへ」で 欄が 1つずつ 光り、下に 説明が 1文 出る。 */
@@ -351,14 +343,14 @@ function ExampleSheet({ onDone }: { onDone: () => void }) {
           />
         </div>
       </div>
-      <footer className="flex flex-wrap items-center gap-3 border-t-2 border-[#efe2c6] bg-[#fff9ec] p-3">
+      <footer className="flex shrink-0 flex-wrap items-center gap-3 px-5 pt-2 pb-3.5">
         <p
           className="text-ink min-h-[2.4em] flex-1 text-xl font-extrabold"
           data-testid="sheet-explain"
         >
           {field ? (
             <>
-              <span className="mr-2 inline-flex rounded-full bg-[#2f5d50] px-3 py-0.5 text-base text-white">
+              <span className="tag tag-green mr-2 text-base">
                 <RubyText text={field.name} />
               </span>
               <GlossText text={field.explain} />
@@ -518,20 +510,20 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
     <>
       <Header title={t("sheet.writeTitle")} />
       {/* 4つの 欄の 名前（ことばを 押すと 助けが 出る） */}
-      <p className="text-ink bg-[#fff9ec] px-4 pt-2 text-center text-lg font-extrabold">
+      <p className="text-ink px-4 text-center text-lg leading-relaxed font-extrabold">
         <GlossText text={t("sheet.writeLead")} />
       </p>
       {/* 進み具合の 点（数字ではなく 4つの 点） */}
       <div
-        className="flex items-center justify-center gap-2 bg-[#fff9ec] py-2"
+        className="flex items-center justify-center gap-2 pt-0.5 pb-1.5"
         data-testid="sheet-dots"
         data-step={step}
       >
         {FIELD_ORDER.map((f, i) => (
           <span key={f} className="flex items-center gap-2">
-            {i > 0 && <span className="h-1 w-6 rounded-full bg-[#e2cfa9]" />}
+            {i > 0 && <span className="h-1.5 w-8 rounded-full bg-[#eadcc0]" />}
             <span
-              className={`h-4 w-4 rounded-full border-2 ${
+              className={`h-6 w-6 rounded-full border-[3px] ${
                 i < step
                   ? "border-[#188c5b] bg-[#22b073]"
                   : i === step
@@ -544,10 +536,10 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
       </div>
 
       {step < 4 ? (
-        <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto p-3 sm:p-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="grid min-h-0 flex-1 gap-5 overflow-y-auto px-3 pt-1 pb-3 sm:px-5 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <section className="flex flex-col gap-3" data-testid={`sheet-field-${id}`}>
             <h3 className="flex items-center gap-2 text-2xl font-black">
-              <span className="rounded-full bg-[#2f5d50] px-3 py-0.5 text-lg text-white">
+              <span className="name-tag bg-[#2f7a5c] text-2xl">
                 <RubyText text={fieldName(id!)} />
               </span>
             </h3>
@@ -578,7 +570,7 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
             )}
             {verdict && (
               <p
-                className={`rounded-2xl px-4 py-2 text-xl font-extrabold text-white ${verdict.ok ? "bg-[#1f7a4d]" : "bg-[#b03a2e]"}`}
+                className={`text-xl ${verdict.ok ? "say-ok" : "say-ng"}`}
                 data-testid="sheet-verdict"
                 data-ok={verdict.ok ? "1" : "0"}
               >
@@ -595,7 +587,7 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
             )}
             {(id === "tokui" || id === "pr") && !canNext && fails >= TALK_STUCK_AFTER && (
               <div
-                className="flex flex-col gap-2 rounded-2xl border-2 border-[#e0a25a] bg-[#fff4e0] p-3.5"
+                className="flex flex-col gap-2 rounded-[var(--r-box)] bg-[#fff0bd] p-4"
                 data-testid="sheet-stuck"
               >
                 <p className="text-lg font-bold">
@@ -605,7 +597,7 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
                 </p>
                 <button
                   type="button"
-                  className="btn btn-ghost self-start"
+                  className="btn btn-sub self-start"
                   onClick={() => {
                     setPassed((p) => ({ ...p, [id]: true }));
                     go(step + 1);
@@ -635,11 +627,11 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
         </div>
       )}
 
-      <footer className="flex flex-wrap items-center gap-3 border-t-2 border-[#efe2c6] bg-[#fff9ec] p-3">
+      <footer className="flex shrink-0 flex-wrap items-center gap-3 px-5 pt-2 pb-3.5">
         {step > 0 && (
           <button
             type="button"
-            className="btn btn-ghost min-h-12 px-5"
+            className="btn btn-sub min-h-12 px-5"
             onClick={() => go(step - 1)}
             data-testid="sheet-back"
           >
@@ -721,9 +713,9 @@ function GenbaSheet({ id, onDone }: { id: string; onDone: () => void }) {
   return (
     <>
       <Header title={t("sheet.genbaTitle")} />
-      <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto p-3 sm:p-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid min-h-0 flex-1 gap-5 overflow-y-auto px-3 pt-1 pb-3 sm:px-5 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="flex flex-col gap-2" data-testid="sheet-genba-paper">
-          <p className="rounded-2xl bg-[#1f7a4d] px-4 pt-3 pb-2 text-lg font-extrabold text-white">
+          <p className="say-ok text-lg">
             <RubyText text={data.lead} />
           </p>
           <SkillSheetPaper
@@ -739,7 +731,7 @@ function GenbaSheet({ id, onDone }: { id: string; onDone: () => void }) {
         </div>
         <section className="flex flex-col gap-3" data-testid="sheet-genba-write">
           <Lead text={data.noteLead} />
-          <Frames frames={data.frames} roomy />
+          <Frames frames={data.frames} />
           <input
             className="input text-lg"
             value={note}
@@ -753,7 +745,7 @@ function GenbaSheet({ id, onDone }: { id: string; onDone: () => void }) {
           </p>
         </section>
       </div>
-      <footer className="flex flex-wrap items-center gap-3 border-t-2 border-[#efe2c6] bg-[#fff9ec] p-3">
+      <footer className="flex shrink-0 flex-wrap items-center gap-3 px-5 pt-2 pb-3.5">
         <button
           type="button"
           className="btn btn-primary ml-auto min-h-12 px-8 text-lg"
@@ -769,25 +761,22 @@ function GenbaSheet({ id, onDone }: { id: string; onDone: () => void }) {
 
 function Lead({ text }: { text: string }) {
   return (
-    <p className="cream-box rounded-2xl px-4 py-2 text-lg font-extrabold">
+    <p className="cream-box rounded-[1.1rem] px-5 pt-3 pb-1.5 text-xl font-extrabold">
       <RubyText text={text} />
     </p>
   );
 }
 
-/** roomy: ふりがなの 上に 少し 余白を 足す（帰社日の 画面。ほかの 画面は 今の まま）。 */
-function Frames({ frames, roomy = false }: { frames: string[]; roomy?: boolean }) {
+function Frames({ frames }: { frames: string[] }) {
   return (
     <div className="flex flex-wrap items-center gap-2" data-testid="sheet-frames">
-      <span
-        className={`rounded-full bg-[#5c463a] px-3 text-sm font-extrabold text-white ${roomy ? "pt-2 pb-0.5" : "py-0.5"}`}
-      >
+      <span className={`tag text-sm`}>
         <RubyText text={t("sheet.frame")} />
       </span>
       {frames.map((f) => (
         <span
           key={f}
-          className={`rounded-xl border-2 border-dashed border-[#c9a36a] bg-[#fff9e8] px-3 text-lg font-bold ${roomy ? "pt-2.5 pb-1" : "py-1"}`}
+          className={`rounded-[0.9rem] bg-[#d6eef0] px-4 pt-3 pb-1 text-lg font-extrabold text-[#1a5560]`}
         >
           <RubyText text={f} />
         </span>
@@ -802,10 +791,10 @@ const CUSTOM = SKILLSHEET.skills.custom;
 /** 札の 色（★★★ は 緑・★ は オレンジ・無しは こげ茶。どれも 白い 字）。 */
 function chipClass(level: SkillLevel | undefined): string {
   return level === 3
-    ? "border-[#136848] bg-[#1f9b6c]"
+    ? "bg-[#cdeedb] outline-3 outline-[#2f9b6e]"
     : level === 1
-      ? "border-[#8a5a10] bg-[#c47a14]"
-      : "border-[#48362c] bg-[#6e5648]";
+      ? "bg-[#fff0bd] outline-3 outline-[#f2b52e]"
+      : "bg-white hover:bg-[#fff9dc]";
 }
 
 /** スキルの 札 1枚（押す たびに 無し → ★ → ★★★ → 無し）。 */
@@ -823,7 +812,7 @@ function SkillChip({
   return (
     <button
       type="button"
-      className={`flex min-h-[4.75rem] min-w-0 flex-col items-start justify-center rounded-2xl border-2 px-3 py-1 text-left font-extrabold text-white shadow-[0_3px_0_rgba(0,0,0,0.2)] transition ${chipClass(level)}`}
+      className={`flex min-h-[4.75rem] min-w-0 flex-col items-start justify-center rounded-[1.1rem] px-4 pt-1.5 pb-1 text-left font-extrabold shadow-[var(--lift-s)] transition ${chipClass(level)}`}
       onClick={() => {
         playSfx("click");
         onPress();
@@ -879,11 +868,8 @@ function SkillField({
               type="button"
               role="tab"
               aria-selected={on}
-              className={`flex min-h-12 items-center gap-1 rounded-2xl border-2 px-2.5 py-0.5 text-base leading-[2.2] font-extrabold whitespace-nowrap shadow-[0_2px_0_rgba(0,0,0,0.15)] ${
-                on
-                  ? "border-[#1f4a3e] bg-[#2f5d50] text-white"
-                  : "text-ink border-[#d9cbb3] bg-white"
-              }`}
+              data-on={on}
+              className="pick-card items-center gap-1.5 rounded-full px-3.5 pt-1 text-base leading-[2] whitespace-nowrap"
               onClick={() => {
                 playSfx("click");
                 setTab(tb.id);
@@ -891,13 +877,13 @@ function SkillField({
               data-testid={`sheet-tab-${tb.id}`}
               data-count={n}
             >
-              <span aria-hidden className="text-lg">
-                {tb.icon}
+              <span aria-hidden className="text-2xl leading-none">
+                <EmojiText text={tb.icon} />
               </span>
               <RubyText text={tb.name} />
               {n > 0 && (
                 <span
-                  className={`grid h-5 min-w-5 place-items-center rounded-full px-1 text-xs leading-none ${on ? "bg-white text-[#2f5d50]" : "bg-[#2f5d50] text-white"}`}
+                  className={`grid h-5 min-w-5 place-items-center rounded-full bg-[#2f7a5c] px-1 text-xs leading-none text-white`}
                 >
                   {n}
                 </span>
@@ -1007,7 +993,7 @@ function KeikenField({
               key={c.id}
               type="button"
               className={`flex min-h-20 items-center gap-3 rounded-2xl border-2 px-3 py-2 text-left text-lg font-extrabold text-white shadow-[0_3px_0_rgba(0,0,0,0.2)] transition ${
-                on ? "border-[#136848] bg-[#1f9b6c]" : "border-[#48362c] bg-[#6e5648]"
+                on ? "bg-[#cdeedb] outline-3 outline-[#2f9b6e]" : "bg-white hover:bg-[#fff9dc]"
               }`}
               onClick={() => {
                 playSfx("click");
@@ -1017,7 +1003,7 @@ function KeikenField({
               aria-pressed={on}
             >
               <span aria-hidden className="text-4xl">
-                {c.icon}
+                <EmojiText text={c.icon} />
               </span>
               <RubyText text={c.text} />
               {on && <span className="ml-auto text-2xl">✓</span>}
@@ -1045,7 +1031,9 @@ function TokuiField({ text, onChange }: { text: string; onChange: (s: string) =>
             key={h.text}
             className="flex items-center gap-1 rounded-xl border-2 border-[#e6d4b3] bg-white px-3 py-1 text-base font-bold"
           >
-            <span aria-hidden>{h.icon}</span>
+            <span aria-hidden>
+              <EmojiText text={h.icon} />
+            </span>
             <RubyText text={h.text} />
           </span>
         ))}

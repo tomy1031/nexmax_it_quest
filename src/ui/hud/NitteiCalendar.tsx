@@ -27,16 +27,16 @@ export function NitteiCalendar({
   testid?: string;
 }) {
   const days = [1, 2, 3, 4, 5];
-  const cellH = compact ? "min-h-[3.4rem]" : "min-h-[7rem]";
-  const text = compact ? "text-xs" : "text-base";
+  const cellH = compact ? "min-h-[5rem]" : "min-h-[7rem]";
+  const text = compact ? "text-sm" : "text-base";
   return (
     <div className="flex flex-col gap-1" data-testid={testid}>
-      <div className="flex flex-wrap items-center gap-2 text-sm font-extrabold">
+      <div className="flex flex-wrap items-center gap-2 text-base font-extrabold">
         {task.people.map((p) => (
           <span key={p.id} className="flex items-center gap-1">
             <span
               aria-hidden
-              className="inline-block h-3 w-5 rounded-sm"
+              className="inline-block h-4 w-4 rounded-full"
               style={{ background: p.color }}
             />
             <RubyText text={p.name} />
@@ -44,12 +44,12 @@ export function NitteiCalendar({
         ))}
       </div>
       <div
-        className="grid gap-[3px] rounded-xl border-2 border-[#c9d6e3] bg-[#c9d6e3] p-[3px]"
+        className="grid gap-1 rounded-[1.1rem] bg-[#cfe3e2] p-1.5"
         style={{
           gridTemplateColumns: `${compact ? "3.6rem" : "5.2rem"} repeat(5, minmax(0, 1fr))`,
         }}
       >
-        <div className="grid place-items-center rounded-md bg-[#1d3557] text-xs font-extrabold text-white">
+        <div className="grid place-items-center rounded-[0.7rem] bg-[#c4465b] text-xs font-extrabold text-white">
           <RubyText text={t("nittei.time")} />
         </div>
         {days.map((day) => {
@@ -57,7 +57,7 @@ export function NitteiCalendar({
           return (
             <div
               key={day}
-              className={`flex flex-col items-center rounded-md bg-[#1d3557] px-0.5 py-0.5 leading-[1.5] font-extrabold text-white ${compact ? "text-xs" : "text-sm"}`}
+              className={`flex flex-col items-center rounded-[0.7rem] bg-[#c4465b] px-0.5 pt-1 pb-0.5 leading-[1.5] font-extrabold text-white ${compact ? "text-xs" : "text-base"}`}
               data-testid={`nittei-day-${day}`}
             >
               <RubyText text={p.md} />
@@ -68,7 +68,7 @@ export function NitteiCalendar({
         {task.slots.map((slot) => (
           <Row key={slot.id}>
             <div
-              className={`grid place-items-center rounded-md bg-[#eef4fa] text-center font-extrabold text-[#1d3557] ${compact ? "text-[0.7rem]" : "text-sm"}`}
+              className={`grid place-items-center rounded-[0.7rem] bg-[#eef8f7] text-center font-extrabold text-[#1a5560] ${compact ? "text-xs" : "text-sm"}`}
             >
               <span>
                 {slot.start}
@@ -90,7 +90,7 @@ export function NitteiCalendar({
                     return (
                       <span
                         key={person.id}
-                        className={`flex flex-1 items-center justify-center rounded-[4px] px-0.5 leading-[1.6] font-extrabold ${text} ${b ? "text-white" : ""}`}
+                        className={`flex flex-1 items-center justify-center rounded-[0.5rem] px-0.5 leading-[1.6] font-extrabold ${text} ${b ? "text-white" : ""}`}
                         style={b ? { background: person.color } : undefined}
                       >
                         {b && <RubyText text={b.what} />}
@@ -99,20 +99,20 @@ export function NitteiCalendar({
                   })}
                   {(isFound || isAdded) && (
                     <span
-                      className={`absolute inset-0 grid place-items-center rounded-md font-extrabold ${isAdded ? "bg-[#b8336a] text-white" : "border-[3px] border-[#1f9b6c] bg-[#e8f8ef]/85 text-[#1f7a4d]"}`}
+                      className={`absolute inset-0 grid place-items-center rounded-[0.7rem] font-extrabold ${isAdded ? "bg-[#c4465b] text-white" : "border-4 border-[#2f9b6e] bg-[#dff5ea]/90 text-[#1f7a4d]"}`}
                     >
                       {isAdded ? (
                         <span className={`px-0.5 text-center leading-[1.6] ${text}`}>
                           <RubyText text={task.event} />
                         </span>
                       ) : (
-                        <span className={compact ? "text-xl" : "text-5xl"}>○</span>
+                        <span className={compact ? "text-3xl" : "text-5xl"}>○</span>
                       )}
                     </span>
                   )}
                 </>
               );
-              const cls = `relative flex ${cellH} flex-col gap-[2px] rounded-md bg-white p-[2px]`;
+              const cls = `relative flex ${cellH} flex-col gap-[2px] rounded-[0.7rem] bg-[#fffefa] p-[3px]`;
               return onCell ? (
                 <button
                   key={key}

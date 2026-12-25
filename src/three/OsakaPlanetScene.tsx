@@ -156,7 +156,8 @@ export function OsakaPlanetScene<Id extends string | number>({
       <Canvas
         camera={{ position: [0, 0.2, 8.15], fov: 36, near: 0.1, far: 100 }}
         dpr={low ? 1 : [1.22, 1.5]}
-        gl={{ antialias: !low, alpha: true }}
+        // いちばん 見せたい 絵なので、かるい でも ふちを なめらかに する
+        gl={{ antialias: true, alpha: true }}
       >
         <ambientLight intensity={night ? 0.72 : 0.5} color={night ? "#d2dcff" : "#fffcf5"} />
         <hemisphereLight

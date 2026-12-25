@@ -46,7 +46,7 @@ export function KishaOfficeParts({ hendy }: { hendy: readonly [number, number] }
   const risa = useMemo(() => ({ ...risaLook(), bag: false }), []);
   const [douki, setDouki] = useState(false);
   const [shacho, setShacho] = useState<"away" | "here" | "open" | "go">("away");
-  const doukiLook = useMemo(() => ({ ...npcLook(6, "casual"), bag: false }), []);
+  const doukiLook = useMemo(() => ({ ...npcLook(6, "casual", { rookie: true }), bag: false }), []);
   const shachoLook = useMemo(() => matsuiLook(), []);
   useEffect(
     () =>

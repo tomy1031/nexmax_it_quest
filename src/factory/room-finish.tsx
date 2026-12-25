@@ -79,7 +79,7 @@ export function plankFloor(
   ext: Extent,
   o: FloorOpts & { tones: string[]; wide?: number },
 ): PaintFloor {
-  return (ctx) => {
+  const paint: PaintFloor = (ctx) => {
     const [x0, z0, x1, z1] = ext;
     const w = o.wide ?? 0.2;
     const r = random(23);
@@ -104,6 +104,8 @@ export function plankFloor(
     edge(ctx, ext, 0.2);
     o.marks?.(ctx);
   };
+  paint.surf = "wood";
+  return paint;
 }
 
 /** タイルカーペット（日本の 会社の 床）。 */
@@ -111,7 +113,7 @@ export function carpetFloor(
   ext: Extent,
   o: FloorOpts & { a: string; b: string; line?: string },
 ): PaintFloor {
-  return (ctx) => {
+  const paint: PaintFloor = (ctx) => {
     const [x0, z0, x1, z1] = ext;
     const r = random(67);
     const s = 0.5;
@@ -132,6 +134,8 @@ export function carpetFloor(
     edge(ctx, ext, 0.2);
     o.marks?.(ctx);
   };
+  paint.surf = "carpet";
+  return paint;
 }
 
 /** 点字ブロックの 線（黄色。まっすぐ）。 */

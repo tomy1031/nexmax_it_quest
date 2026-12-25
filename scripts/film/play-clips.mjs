@@ -50,6 +50,8 @@ export const PLAY_CLIPS = {
     from: "t01-chorei",
     until: "朝礼を 始めます",
     secs: 1.8,
+    // 手前を 通る 人が 画面から 出るまで 待つ
+    settle: 4000,
   },
   "talk-konbini": {
     who: "f",

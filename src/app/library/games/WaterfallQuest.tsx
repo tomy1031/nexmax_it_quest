@@ -18,7 +18,7 @@ const QuestBody = lazy(() => import("@/app/library/games/waterfall/QuestBody"));
 const CABINET_STYLES = `
 .quest-shell.qx-in-cabinet .qx-play { padding-top: 6px; }
 @container qx-cab (max-height: 640px) {
-  .quest-shell.qx-in-cabinet .qx-play .qx-scene { height: 170px; }
+  .quest-shell.qx-in-cabinet .qx-play .qx-scene { height: 162px; }
   .quest-shell.qx-in-cabinet .qx-play .qx-cmd { min-height: 0; }
 }
 @container qx-cab (max-height: 540px) {

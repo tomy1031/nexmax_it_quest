@@ -1,5 +1,6 @@
-import { Suspense, useEffect, useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import * as THREE from "three";
+import { artPart, mergeArt, PartsArt } from "@/factory/art-parts";
 import { JpMany, JpProp } from "@/factory/jp-props";
 import { block, box, cyl, FLAT, merge, paint } from "@/factory/kit";
 import type { Place } from "@/factory/props";
@@ -28,6 +29,9 @@ const WALL_L = 1.6 * WALL_S;
 const GATE_SX = 1.125;
 const GATE_SY = 0.85;
 const WALL_Z = ROAD_Z - 0.35;
+/** 門柱の 上の 明かり（左右）。高さは 門柱の 上の 面。 */
+const LAMP_X = [GATE_X - 0.87, GATE_X + 0.87];
+const LAMP_Y = 1.326;
 
 /** 広場の 左右の へいの x（広場の はしの 少し 外）。 */
 const SIDE_X0 = -8.1;
@@ -70,7 +74,7 @@ const HOUSES: Place[] = [
  * 木の小口と石の腰壁をつなぎ、表札は二本の脚に載せる。
  * 歩ける敷地には立体物を置かず、すべて地面と同じ非操作メッシュにまとめる。
  */
-function portico() {
+function portico(night: boolean) {
   const x = ENTRANCE_X;
   const z = FRONT_Z;
   const metal = "#58413b";
@@ -94,13 +98,14 @@ function portico() {
     box(1.184, 0.12, 0.296, "#7e604d", { pos: [-4.45, 0.062, z + 0.166] }),
     box(1.31, 0.08, 0.552, oak, { pos: [-4.45, 2.073, z + 0.185] }),
     box(1.33, 0.039, 0.568, metal, { pos: [-4.45, 2.114, z + 0.185] }),
-    // 踏み石の目地。道の高さも通り道の幅も変えない。
-    ...Array.from({ length: 15 }, (_, i) =>
-      box(0.011, 0.001, 8.59, "#cdb99f", { pos: [i - 7, 0.001, 2.3] }),
-    ),
-    ...Array.from({ length: 8 }, (_, i) =>
-      box(15.99, 0.001, 0.011, "#cdb99f", { pos: [0, 0.0015, i - 1] }),
-    ),
+    // 夜（不在票の ステージ）だけ: 掲示板の はり紙（字の 無い 絵）と、郵便受けの 上の 明かり。
+    // ごみの ステージは、同じ 所に 曜日の 表の 掲示板が かかる
+    ...(night
+      ? [
+          artPart("notice-board", { at: [-1.55, 1.45, z + 0.0465], size: [1.52, 1.171] }),
+          box(1.0, 0.035, 0.1, "#ffe9b4", { pos: [-4.45, 2.024, z + 0.36], surf: null }),
+        ]
+      : []),
   ];
   for (const side of [-1, 1]) {
     const post = x + side * 1.154;
@@ -121,23 +126,31 @@ function portico() {
     );
   }
   // 道路側の木格子と、低い石の花台。掲示板・郵便受け・宅配箱にかからない範囲。
-  for (const [cx, w] of [
-    [-5.32, 0.527],
-    [-3.092, 1.355],
-    [2.405, 0.77],
+  for (const [cx, w, y0] of [
+    [-5.32, 0.527, 0.08],
+    // 腰壁の 上から
+    [-3.092, 1.355, 0.69],
+    [2.405, 0.77, 0.08],
   ] as const) {
     p.push(box(w, 2.474, 0.134, metal, { pos: [cx, 1.237, z - 0.104] }));
     const n = Math.round(w / 0.106);
     for (let i = 0; i < n; i++)
       p.push(
-        box(0.061, 2.35, 0.055, i % 4 === 0 ? "#bd8659" : oak, {
-          pos: [cx - w / 2 + (w * (i + 0.5)) / n, 1.258, z - 0.004],
+        box(0.061, 2.43 - y0, 0.055, i % 4 === 0 ? "#bd8659" : oak, {
+          pos: [cx - w / 2 + (w * (i + 0.5)) / n, (2.43 + y0) / 2, z - 0.004],
         }),
       );
   }
   for (let i = 0; i < 4; i++) {
     p.push(box(3.47, 0.009, 0.008, "#c6ad92", { pos: [-2.45, 0.14 + i * 0.137, z + 0.019] }));
   }
+  // 門柱の 上の 明かり（灯は 昼でも 見える。夜の 光は NightWindows）
+  for (const lx of LAMP_X)
+    p.push(
+      box(0.18, 0.03, 0.18, metal, { pos: [lx, LAMP_Y + 0.015, WALL_Z], round: 0 }),
+      box(0.14, 0.19, 0.14, "#fff0cc", { pos: [lx, LAMP_Y + 0.12, WALL_Z], surf: null }),
+      box(0.19, 0.03, 0.19, metal, { pos: [lx, LAMP_Y + 0.23, WALL_Z] }),
+    );
   // 植栽は既存の壁に寄せて、歩ける範囲 (z + 0.3 以降) の手前で収める。
   for (const cx of [-5.328, 2.405]) {
     p.push(
@@ -175,34 +188,34 @@ function portico() {
   return p;
 }
 
-export function ApartmentFront() {
+export function ApartmentFront({ night = false }: { night?: boolean }) {
   // 建物・となりの 家・へいの 外の 地面（広場の タイルの 下と 奥。すきまから 空が 見えないように）
   const ground = useMemo(() => {
     const d = ROAD_Z - (FRONT_Z - 16);
-    return merge([
-      block(44, 0.02, d, "#e3dccf", { pos: [0, -0.035, ROAD_Z - d / 2] }),
-      ...portico(),
+    return mergeArt([
+      // となりの 家の 庭（草）
+      block(44, 0.02, d, "#c3d59c", { pos: [0, -0.035, ROAD_Z - d / 2], surf: "grass" }),
+      ...portico(night),
     ]);
-  }, []);
+  }, [night]);
   useEffect(() => () => ground.dispose(), [ground]);
   return (
     <>
       <mesh geometry={ground} material={FLAT} raycast={() => null} />
-      {/* 建物は、そろってから 幕を 開ける（戸と 郵便受けだけが ういて 見えない ように）。へいと 家は 後から */}
+      <PartsArt geo={ground} tone={night ? "#d9cdd6" : undefined} />
+      {/* 建物・へい・家が そろってから 幕を 開ける（戸や 植えこみの 土だけが ういて 見えない ように） */}
       <JpProp
         url="apartment/apartment-3f"
         position={[ENTRANCE_X, 0, FRONT_Z - (APT_D * APT_S) / 2]}
         scale={APT_S}
       />
-      <Suspense fallback={null}>
-        <JpMany url="apartment/block-wall" at={WALLS} />
-        <JpProp
-          url="apartment/block-gate"
-          position={[GATE_X, 0, WALL_Z]}
-          scale={[GATE_SX, GATE_SY, 1]}
-        />
-        <JpMany url="apartment/house" at={HOUSES} />
-      </Suspense>
+      <JpMany url="apartment/block-wall" at={WALLS} />
+      <JpProp
+        url="apartment/block-gate"
+        position={[GATE_X, 0, WALL_Z]}
+        scale={[GATE_SX, GATE_SY, 1]}
+      />
+      <JpMany url="apartment/house" at={HOUSES} />
     </>
   );
 }
@@ -215,13 +228,13 @@ const LIT_ROOMS: [number, number, number, number][] = [
   [-7.51, -4.99, 6.21, 8.13],
   [3.29, 5.81, 6.21, 8.13],
 ];
-/** 家の 正面の 窓。 */
+/** 家の 正面の 窓（となりの 家は 近いので、どちらも つける）。 */
 const LIT_HOUSE: [number, number, number, number][] = [
   [0.35, 2.35, 1.1, 2.32],
   [-2.58, -1.02, 4.1, 5.17],
 ];
 
-/** 夜の 窓の 明かり（建物の いくつかの 部屋と、まわりの 家）。1つの 形に まとめて、1回で 描く。 */
+/** 夜の 明かり（建物の いくつかの 部屋の 窓・まわりの 家の 窓・門柱の 灯）。1つの 形に まとめて、1回で 描く。 */
 export function NightWindows() {
   const geo = useMemo(() => {
     const pane = (
@@ -231,19 +244,30 @@ export function NightWindows() {
       at: [number, number, number],
       turn = false,
     ) => {
-      const g = paint(new THREE.PlaneGeometry((x1 - x0) * s, (y1 - y0) * s), color);
-      // ガラスの すぐ 前
-      g.translate(((x0 + x1) / 2) * s, ((y0 + y1) / 2) * s, 3.9 * s);
+      const [w, h] = [x1 - x0, y1 - y0];
+      // ガラスの すぐ 前に 明かり、その 前に 左右の カーテンと まん中の わく
+      const part = (pw: number, px: number, z: number, c: string) =>
+        paint(new THREE.PlaneGeometry(pw, h), c).translate((x0 + x1) / 2 + px, (y0 + y1) / 2, z);
+      const g = merge([
+        part(w, 0, 3.9, color),
+        ...[-1, 1].map((k) => part(w * 0.17, k * w * 0.415, 3.915, "#f7d9a4")),
+        part(0.07, 0, 3.93, "#c79a6b"),
+      ]);
+      g.scale(s, s, s);
       if (turn) g.rotateY(Math.PI);
       return g.translate(...at);
     };
-    const colors = ["#ffdf9c", "#ffe9bf", "#ffd488"];
+    const colors = ["#ffefc9", "#fff4de", "#ffe9bb"];
     return merge([
+      // 門柱の 上の 明かり
+      ...LAMP_X.map((x) =>
+        box(0.155, 0.185, 0.155, "#fff0cf", { pos: [x, LAMP_Y + 0.12, WALL_Z], surf: null }),
+      ),
       ...LIT_ROOMS.map((w, i) =>
         pane(w, colors[i % 3]!, APT_S, [ENTRANCE_X, 0, FRONT_Z - (APT_D * APT_S) / 2]),
       ),
       ...HOUSES.flatMap((h, i) =>
-        LIT_HOUSE.filter((_, k) => (i + k) % 3 !== 0).map((w, k) =>
+        LIT_HOUSE.filter((_, k) => i > 2 || (i + k) % 3 !== 0).map((w, k) =>
           pane(w, colors[(i + k) % 3]!, HOUSE_S, h.p as [number, number, number], Boolean(h.r)),
         ),
       ),

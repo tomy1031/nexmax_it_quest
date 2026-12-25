@@ -8,6 +8,7 @@ import { createTeamSync } from "@/lib/team/sync";
 import { ensureTeam } from "@/lib/team/store";
 import { t } from "@/lib/t";
 import { PlanFrame, PlanSheet } from "@/ui/hud/IdoPlanPanel";
+import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
 /** チームの 企画シートの 場所（授業の チーム課題。11 §4-6）。 */
@@ -136,7 +137,7 @@ export default function IdoTeamScreen() {
           sub={t("idoTeam.place")}
           testid="ido-team"
           head={
-            <label className="ml-auto flex items-center gap-2 text-base font-bold">
+            <label className="ml-auto flex items-center gap-2 text-base font-bold whitespace-nowrap">
               <RubyText text={t("idoTeam.teamName")} />
               <input
                 type="text"
@@ -147,7 +148,7 @@ export default function IdoTeamScreen() {
                   const v = e.target.value;
                   setPlan((p) => ({ ...p, teamName: v }));
                 }}
-                className="text-ink min-h-10 w-44 rounded-xl border-2 border-white/60 bg-white px-3 text-lg font-bold outline-none"
+                className="input min-h-11 w-52! text-lg"
                 data-testid="ido-team-name"
               />
             </label>
@@ -156,23 +157,22 @@ export default function IdoTeamScreen() {
             <>
               <button
                 type="button"
-                className="btn btn-sub min-h-11 px-4 text-base"
+                className="btn btn-sub min-h-11 px-3.5 pt-2.5 pb-1.5 text-sm leading-snug"
                 onClick={() => navigate("/stages")}
                 data-testid="ido-team-back"
               >
                 <RubyText text={t("idoTeam.back")} />
               </button>
               <p
-                className="text-cocoa min-w-0 flex-1 text-base font-bold"
+                className="text-cocoa min-w-0 flex-1 text-base leading-relaxed font-bold"
                 data-testid="ido-team-teacher"
               >
-                👩‍🏫 <RubyText text={t("idoKikaku.teacherCheck")} />
+                <EmojiPic ch="🙋" className="text-xl" />{" "}
+                <RubyText text={t("idoKikaku.teacherCheck")} />
               </p>
               {note && (
                 <span
-                  className={`rounded-full px-3 pt-1.5 pb-1 text-base font-extrabold text-white ${
-                    note === "bad" ? "bg-[#b45a0c]" : "bg-[#157a4e]"
-                  }`}
+                  className={`tag px-4 text-base ${note === "bad" ? "tag-amber" : "tag-green"}`}
                   data-testid="ido-team-note"
                   data-note={note}
                 >
@@ -181,7 +181,7 @@ export default function IdoTeamScreen() {
               )}
               <button
                 type="button"
-                className="btn btn-sub min-h-11 px-4 text-base"
+                className="btn btn-sub min-h-11 px-3.5 pt-2.5 pb-1.5 text-sm leading-snug"
                 onClick={() => fileRef.current?.click()}
                 data-testid="ido-team-import"
               >
@@ -201,7 +201,7 @@ export default function IdoTeamScreen() {
               />
               <button
                 type="button"
-                className="btn btn-sub min-h-11 px-4 text-base"
+                className="btn btn-sub min-h-11 px-3.5 pt-2.5 pb-1.5 text-sm leading-snug"
                 onClick={exportFile}
                 data-testid="ido-team-export"
               >
@@ -209,7 +209,7 @@ export default function IdoTeamScreen() {
               </button>
               <button
                 type="button"
-                className="btn btn-sub min-h-11 px-4 text-base"
+                className="btn btn-sub min-h-11 px-3.5 pt-2.5 pb-1.5 text-sm leading-snug"
                 onClick={() => navigate("/ido-happyo")}
                 data-testid="ido-team-happyo"
               >
@@ -217,7 +217,7 @@ export default function IdoTeamScreen() {
               </button>
               <button
                 type="button"
-                className="btn btn-primary min-h-11 px-6 text-base"
+                className="btn btn-primary min-h-12 px-7 pt-2.5 pb-1.5 text-lg leading-snug"
                 onClick={saveNow}
                 data-testid="ido-team-save"
               >

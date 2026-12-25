@@ -19,8 +19,10 @@ import { useGame, useSettings } from "@/lib/store";
 import { savedText } from "@/lib/yoyaku-store";
 import { fill, t } from "@/lib/t";
 import { GlossText } from "@/ui/GlossText";
+import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
 import { NitteiCalendar } from "@/ui/hud/NitteiCalendar";
+import { EmojiPic } from "@/ui/EmojiPic";
 
 type Phase = "write" | "checking" | "checked" | "sent" | "replied";
 
@@ -181,38 +183,31 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
 
   return (
     <div
-      className="pop flex h-[min(96vh,var(--panel-h),700px)] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#c9d6e3] bg-white text-[#1f2328] shadow-2xl"
+      className="pop laptop text-ink flex h-[min(96vh,var(--panel-h),700px)] w-full max-w-6xl flex-col overflow-hidden"
       data-testid="mail"
       data-phase={phase}
     >
-      <header className="work-head flex items-center gap-3 px-4 py-2 text-white">
-        <span aria-hidden className="text-2xl">
-          ✉️
-        </span>
-        <span className="text-lg font-extrabold">
-          <RubyText text={t("mail.app")} />
-        </span>
+      <PanelHead icon="✉️" title={t("mail.app")}>
         <span className="font-bold">
           <RubyText text={mail.title} />
         </span>
         <span className="ml-auto text-sm font-bold">{mail.from}</span>
-      </header>
-      <p className="border-b border-[#d0d7de] bg-[#eef4fa] px-4 py-0.5 text-lg font-extrabold">
+      </PanelHead>
+      <p className="lead-band px-5 pt-3.5 pb-1.5 text-lg leading-snug font-extrabold">
         <GlossText text={mail.ask} />
       </p>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,2fr)_minmax(0,3fr)] max-md:auto-rows-max max-md:grid-cols-1 max-md:overflow-y-auto">
         {/* 左: 山田さんの 下書き と、メールの 形 */}
-        <aside className="flex min-h-0 flex-col gap-2 overflow-y-auto border-r border-[#d0d7de] bg-[#f6f8fa] p-3">
+        <aside className="flex min-h-0 flex-col gap-3 overflow-y-auto px-4 pt-3 pb-4">
           {calendar && (
-            <section
-              className="shrink-0 rounded-xl border border-[#d0d7de] bg-white px-2 py-1"
-              data-testid="mail-calendar"
-            >
-              <p className="flex items-center gap-2 font-extrabold text-[#1d3557]">
-                <span aria-hidden>📅</span>
+            <section className="paper-card shrink-0 px-3 py-2" data-testid="mail-calendar">
+              <p className="flex items-center gap-2 font-extrabold text-[#17697a]">
+                <span aria-hidden>
+                  <EmojiPic ch="📅" />
+                </span>
                 <RubyText text={t("mail.calendar")} />
-                <span className="text-sm text-[#57606a]">
+                <span className="text-sm text-[#6b5a4a]">
                   <RubyText text={calendar.title} />
                 </span>
               </p>
@@ -226,29 +221,28 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
             </section>
           )}
           {mail.draft && (
-            <section
-              className="shrink-0 overflow-hidden rounded-xl border border-[#d0d7de] bg-white"
-              data-testid="mail-draft"
-            >
-              <p className="flex items-center gap-2 border-b border-[#d0d7de] bg-[#fff4e5] px-3 py-1 font-extrabold">
-                <span aria-hidden>📝</span>
+            <section className="sticky-note shrink-0 px-4 pt-5 pb-3" data-testid="mail-draft">
+              <p className="flex items-center gap-2 text-lg font-extrabold">
+                <span aria-hidden>
+                  <EmojiPic ch="📝" />
+                </span>
                 <RubyText text={t("mail.draftOf", { who: mail.draft.who })} />
               </p>
-              <dl className="grid grid-cols-[auto_1fr] gap-x-2 border-b border-[#eaeef2] px-3 py-1 text-sm font-bold">
-                <dt className="text-[#57606a]">
+              <dl className="grid grid-cols-[auto_1fr] gap-x-2 py-1 text-sm leading-[2] font-bold">
+                <dt className="text-[#6b5a4a]">
                   <RubyText text={t("mail.fromLabel")} />
                 </dt>
                 <dd>
                   <RubyText text={mail.draft.who} /> &lt;{mail.draft.address}&gt;
                 </dd>
-                <dt className="text-[#57606a]">
+                <dt className="text-[#6b5a4a]">
                   <RubyText text={t("mail.toLabel")} />
                 </dt>
                 <dd>{mail.to.address}</dd>
-                <dt className="text-[#57606a]">
+                <dt className="text-[#6b5a4a]">
                   <RubyText text={t("mail.subjectLabel")} />
                 </dt>
-                <dd className={mail.draft.subject ? "" : "text-[#8c959f]"}>
+                <dd className={mail.draft.subject ? "" : "text-[#8c7a5e]"}>
                   {mail.draft.subject ? (
                     <RubyText text={mail.draft.subject} />
                   ) : (
@@ -256,32 +250,31 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
                   )}
                 </dd>
               </dl>
-              <div className="px-3 py-1 text-lg leading-[2] font-bold">
+              <div className="py-1 text-lg leading-[2] font-bold">
                 {mail.draft.body.map((line, i) => (
                   <p key={i}>
                     <GlossText text={line} />
                   </p>
                 ))}
               </div>
-              <p className="border-t border-[#eaeef2] px-3 py-1 text-sm font-extrabold text-[#b03a2e]">
+              <p className="text-base leading-snug font-extrabold text-[#9c3524]">
                 <RubyText text={t("mail.draftNote")} />
               </p>
             </section>
           )}
 
           {mail.attach && (
-            <section
-              className="shrink-0 rounded-xl border border-[#d0d7de] bg-white px-3 py-1"
-              data-testid="mail-attach"
-            >
-              <p className="flex items-center gap-2 font-extrabold text-[#1d3557]">
-                <span aria-hidden>📎</span>
+            <section className="paper-card shrink-0 px-4 pt-3 pb-2" data-testid="mail-attach">
+              <p className="flex items-center gap-2 font-extrabold text-[#17697a]">
+                <span aria-hidden>
+                  <EmojiPic ch="📎" />
+                </span>
                 <RubyText text={t("mail.attach")} />
-                <span className="text-sm text-[#57606a]">
+                <span className="text-sm text-[#6b5a4a]">
                   <RubyText text={mail.attach.title} />
                 </span>
               </p>
-              <ul className="text-base leading-[1.9] font-bold">
+              <ul className="mt-1 text-base leading-[2.1] font-bold">
                 {mail.attach.lines.map((l, i) => (
                   <li key={i}>
                     <RubyText text={l} />
@@ -291,32 +284,32 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
             </section>
           )}
           <section
-            className="shrink-0 rounded-xl border-2 border-dashed border-[#9db4cc] bg-white px-3 py-1"
+            className="cream-box shrink-0 rounded-[1.4rem] px-4 pt-3 pb-2"
             data-testid="mail-shape"
           >
-            <p className="text-sm font-extrabold text-[#1d3557]">
+            <p className="tag tag-teal mb-1">
               <RubyText text={t("mail.shape")} />
             </p>
             <ol className="text-base leading-[1.9] font-bold">
               {mail.fields.map((f, i) => (
                 <li key={f.id} className="flex gap-2">
-                  <span className="w-5 shrink-0 text-right text-[#57606a]">{i + 1}.</span>
+                  <span className="w-5 shrink-0 text-right text-[#6b5a4a]">{i + 1}.</span>
                   <span className="w-[5.5rem] shrink-0">
                     <GlossText text={f.label} />
                   </span>
-                  <span className="text-[#57606a]">
+                  <span className="text-[#6b5a4a]">
                     <GlossText text={f.frame} />
                   </span>
                 </li>
               ))}
               <li className="flex gap-2">
-                <span className="w-5 shrink-0 text-right text-[#57606a]">
+                <span className="w-5 shrink-0 text-right text-[#6b5a4a]">
                   {mail.fields.length + 1}.
                 </span>
                 <span className="w-[5.5rem] shrink-0">
                   <GlossText text={t("mail.signature")} />
                 </span>
-                <span className="text-[#57606a]">
+                <span className="text-[#6b5a4a]">
                   <RubyText text={t("mail.signatureAuto")} />
                 </span>
               </li>
@@ -325,26 +318,27 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
         </aside>
 
         {/* 右: 自分で 書く メール（送ったら 受信トレイ） */}
-        <section className="flex min-h-0 flex-col overflow-y-auto px-4 py-2">
+        <section className="paper-card mt-3 mr-4 mb-1 flex min-h-0 flex-col overflow-y-auto px-5 pt-3 pb-4">
           {!done ? (
             <>
-              <p className="mb-1 font-extrabold text-[#1d3557]">
+              <p className="mb-1 text-xl font-black text-[#17697a]">
                 <RubyText text={t("mail.compose")} />
               </p>
               {mail.toChoices ? (
                 <div className="flex items-start gap-2 py-0.5" data-testid="mail-to-choices">
-                  <span className="w-[5.5rem] shrink-0 pt-1.5 text-sm font-extrabold text-[#57606a]">
+                  <span className="w-[5.5rem] shrink-0 pt-1.5 text-sm font-extrabold text-[#6b5a4a]">
                     <RubyText text={t("mail.toLabel")} />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="text-sm font-bold text-[#57606a]">
+                    <span className="text-sm font-bold text-[#6b5a4a]">
                       <RubyText text={t("mail.toPick")} />
                     </span>
                     {mail.toChoices.map((c, i) => (
                       <button
                         key={c.address}
                         type="button"
-                        className={`flex flex-wrap items-center gap-x-3 rounded-xl border-2 px-3 py-0.5 text-left font-bold ${toPick === i ? "border-[#1d3557] bg-[#e7eef7]" : "border-[#d0d7de] bg-white"}`}
+                        className="pick-card min-h-12 flex-wrap items-center gap-x-3 px-4 text-left leading-snug font-bold"
+                        aria-pressed={toPick === i}
                         onClick={() => {
                           setToPick(i);
                           setToNote(null);
@@ -355,10 +349,10 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
                         <span className="text-lg">
                           <RubyText text={c.name} />
                         </span>
-                        <span className="text-[#57606a]">
+                        <span className="text-[#6b5a4a]">
                           <RubyText text={c.company} />
                         </span>
-                        <span className="text-sm text-[#57606a]">&lt;{c.address}&gt;</span>
+                        <span className="text-sm text-[#6b5a4a]">&lt;{c.address}&gt;</span>
                       </button>
                     ))}
                   </span>
@@ -366,7 +360,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
               ) : (
                 <Row label={t("mail.toLabel")}>
                   <span
-                    className="inline-block rounded-full bg-[#e7eef7] px-3 pt-2.5 pb-1 leading-snug font-bold"
+                    className="inline-block rounded-full bg-[#dff3f3] px-3 pt-2.5 pb-1 leading-snug font-bold"
                     data-testid="mail-to"
                   >
                     <RubyText text={mail.to.name} /> &lt;{mail.to.address}&gt;
@@ -381,7 +375,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
                 onChange={(v) => edit("subject", v)}
                 id="subject"
               />
-              <p className="mt-1 border-t border-[#d0d7de] pt-1 text-sm font-extrabold text-[#57606a]">
+              <p className="tag tag-teal mt-2 mb-1 self-start">
                 <RubyText text={t("mail.body")} />
               </p>
               {bodyFields.map((f) => (
@@ -399,7 +393,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
                     .map((p, i) => (
                       <Row key={i} label={p.label}>
                         <span
-                          className="min-w-0 flex-1 rounded-lg bg-[#f6f8fa] px-2 py-0.5 leading-[1.9] font-bold text-[#424a53]"
+                          className="min-w-0 flex-1 rounded-xl bg-[#fbf3e0] px-3 pt-3 pb-1 leading-snug font-bold text-[#5c463a]"
                           data-testid="mail-preset"
                         >
                           <GlossText text={fill(p.text, vars)} />
@@ -409,7 +403,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
                 </Fragment>
               ))}
               <div
-                className="mt-1 border-t border-dashed border-[#d0d7de] pt-1 text-sm leading-[2] font-bold text-[#57606a]"
+                className="mt-2 border-t-2 border-dotted border-[#e8d9b8] pt-1 text-sm leading-[2] font-bold text-[#6b5a4a]"
                 data-testid="mail-signature"
               >
                 <span className="mr-2 font-extrabold">
@@ -448,15 +442,11 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
         </section>
       </div>
 
-      <footer className="flex min-h-[4.5rem] items-center justify-end gap-3 border-t-2 border-[#d0d7de] bg-[#f6f8fa] px-4 py-1.5">
+      <footer className="flex min-h-16 items-center justify-end gap-3 px-5 pt-2 pb-4">
         {/* 判定は いつも 見える 所（下の 帯）に 出す */}
         <div className="min-w-0 flex-1">
           {toNote && !done && (
-            <p
-              className="text-lg font-extrabold text-[#b03a2e]"
-              data-testid="mail-to-verdict"
-              data-ok="false"
-            >
+            <p className="say-ng text-lg" data-testid="mail-to-verdict" data-ok="false">
               <RubyText text={toNote} />
             </p>
           )}
@@ -468,7 +458,11 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
           {phase === "checked" && result && (
             <div className="flex flex-col">
               <p className="font-extrabold">
-                <span className="text-lg text-[#b03a2e]" data-testid="mail-verdict" data-ok="false">
+                <span
+                  className="say-ng inline-block text-lg"
+                  data-testid="mail-verdict"
+                  data-ok="false"
+                >
                   <RubyText text={t("mail.fail")} />
                 </span>{" "}
                 <SourceNote source={result.source} />
@@ -482,7 +476,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
               )}
               {fails >= 3 && mail.model && (
                 <div
-                  className="mt-1 flex flex-col gap-0.5 rounded-xl bg-[#fff8e1] px-3 py-1.5 text-sm font-bold"
+                  className="mt-1 flex flex-col gap-0.5 rounded-[1.4rem] bg-[#fff0c9] px-4 pt-3 pb-2 text-sm font-bold"
                   data-testid="mail-model"
                 >
                   <p className="font-extrabold text-[#8a5a00]">
@@ -499,7 +493,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
                     ))}
                   <button
                     type="button"
-                    className="btn btn-sub mt-1 min-h-9 self-start px-3 py-1 text-sm"
+                    className="btn btn-sub mt-1 min-h-11 self-start px-4 text-base"
                     onClick={skipWithModel}
                     data-testid="mail-skip"
                   >
@@ -513,7 +507,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
         {done ? (
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary min-h-14 px-7 text-xl"
             disabled={mail.reply ? phase !== "replied" : false}
             onClick={onDone}
             data-testid="mail-next"
@@ -523,12 +517,15 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
         ) : (
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary min-h-14 px-7 text-xl"
             disabled={!canSend}
             onClick={() => void send()}
             data-testid="mail-send"
           >
-            <span aria-hidden>📨</span> <RubyText text={t("mail.send")} />
+            <span aria-hidden>
+              <EmojiPic ch="📨" />
+            </span>{" "}
+            <RubyText text={t("mail.send")} />
           </button>
         )}
       </footer>
@@ -539,7 +536,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-2 py-0.5">
-      <span className="w-[5.5rem] shrink-0 text-sm font-extrabold text-[#57606a]">
+      <span className="w-[5.5rem] shrink-0 text-sm font-extrabold text-[#6b5a4a]">
         <RubyText text={label} />
       </span>
       {children}
@@ -576,7 +573,7 @@ function FieldRow({
           onChange={(e) => onChange(e.target.value)}
           data-testid={`mail-input-${id}`}
         />
-        <span className="text-sm leading-[1.9] font-bold text-[#57606a]">
+        <span className="text-sm leading-[1.9] font-bold text-[#6b5a4a]">
           <RubyText text={t("mail.frame")} />
           {"："}
           <RubyText text={frame} />
@@ -589,7 +586,7 @@ function FieldRow({
       >
         {status && <span className="text-2xl">{MARK[status]}</span>}
         {status === "partial" && (
-          <span className="block text-xs">
+          <span className="block text-sm">
             <RubyText text={t("mail.itemPartial")} />
           </span>
         )}
@@ -622,37 +619,33 @@ function Inbox({
   const body = reply ? spliceReply(reply.body, `mail:${mail.id}`, words) : [];
   return (
     <div className="flex flex-col gap-2" data-testid="mail-inbox">
-      <p
-        className="text-lg font-extrabold text-[#1f7a4d]"
-        data-testid="mail-verdict"
-        data-ok="true"
-      >
+      <p className="say-ok text-lg" data-testid="mail-verdict" data-ok="true">
         <RubyText text={t("mail.pass")} /> <RubyText text={t("mail.sent")} />
       </p>
       {result && <SourceNote source={result.source} />}
       {!reply ? (
-        <article
-          className="pop overflow-hidden rounded-xl border-2 border-[#9fd8b8] bg-white"
-          data-testid="mail-sent"
-        >
-          <p className="bg-[#1f7a4d] px-3 py-1 font-extrabold text-white">
-            <span aria-hidden>📤</span> <RubyText text={t("mail.sentMail")} />
+        <article className="pop paper-card overflow-hidden rounded-xl" data-testid="mail-sent">
+          <p className="bg-[#1f7a4d] px-4 pt-2.5 pb-1 leading-snug font-extrabold text-white">
+            <span aria-hidden>
+              <EmojiPic ch="📤" />
+            </span>{" "}
+            <RubyText text={t("mail.sentMail")} />
           </p>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-2 border-b border-[#eaeef2] px-3 py-1 text-sm font-bold">
-            <dt className="text-[#57606a]">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-2 border-b-2 border-dotted border-[#e8d9b8] px-4 pt-2 pb-1 text-sm leading-[2] font-bold">
+            <dt className="text-[#6b5a4a]">
               <RubyText text={t("mail.toLabel")} />
             </dt>
             <dd>
               <RubyText text={mail.to.name} /> &lt;{mail.to.address}&gt;
             </dd>
-            <dt className="text-[#57606a]">
+            <dt className="text-[#6b5a4a]">
               <RubyText text={t("mail.subjectLabel")} />
             </dt>
             <dd>
               <RubyText text={subject} />
             </dd>
           </dl>
-          <div className="px-3 py-1.5 text-lg leading-[2] font-bold">
+          <div className="px-4 py-2 text-lg leading-[2] font-bold">
             {(sent ?? []).map((line, i) => (
               <p key={i}>
                 <RubyText text={line} />
@@ -662,29 +655,29 @@ function Inbox({
         </article>
       ) : (
         <>
-          <p className="font-extrabold text-[#1d3557]">
-            <span aria-hidden>📥</span> <RubyText text={t("mail.inbox")} />
+          <p className="text-lg font-extrabold text-[#17697a]">
+            <span aria-hidden>
+              <EmojiPic ch="📥" />
+            </span>{" "}
+            <RubyText text={t("mail.inbox")} />
           </p>
           {!replied ? (
-            <p className="font-bold text-[#57606a]" data-testid="mail-wait">
+            <p className="font-bold text-[#6b5a4a]" data-testid="mail-wait">
               <RubyText text={t("mail.wait")} />
             </p>
           ) : (
-            <article
-              className="pop overflow-hidden rounded-xl border-2 border-[#9db4cc] bg-white"
-              data-testid="mail-reply"
-            >
-              <p className="bg-[#1d3557] px-3 py-1 font-extrabold text-white">
+            <article className="pop paper-card overflow-hidden rounded-xl" data-testid="mail-reply">
+              <p className="bg-[#1d7a86] px-4 pt-2.5 pb-1 leading-snug font-extrabold text-white">
                 <RubyText text={t("mail.arrived", { who: reply.who.replace(/（.*$/, "") })} />
               </p>
-              <dl className="grid grid-cols-[auto_1fr] gap-x-2 border-b border-[#eaeef2] px-3 py-1 text-sm font-bold">
-                <dt className="text-[#57606a]">
+              <dl className="grid grid-cols-[auto_1fr] gap-x-2 border-b-2 border-dotted border-[#e8d9b8] px-4 pt-2 pb-1 text-sm leading-[2] font-bold">
+                <dt className="text-[#6b5a4a]">
                   <RubyText text={t("mail.fromLabel")} />
                 </dt>
                 <dd>
                   <RubyText text={reply.who} /> &lt;{reply.address}&gt;
                 </dd>
-                <dt className="text-[#57606a]">
+                <dt className="text-[#6b5a4a]">
                   <RubyText text={t("mail.subjectLabel")} />
                 </dt>
                 <dd>
@@ -692,7 +685,7 @@ function Inbox({
                   <RubyText text={subject} />
                 </dd>
               </dl>
-              <div className="px-3 py-1.5 text-lg leading-[2.1] font-bold">
+              <div className="px-4 py-2 text-lg leading-[2.1] font-bold">
                 {body.map((line, i) => (
                   <p key={i} className={i === 2 || i === body.length - 1 ? "mt-1.5" : ""}>
                     <GlossText text={fill(line, vars)} />

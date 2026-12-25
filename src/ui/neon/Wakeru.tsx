@@ -5,6 +5,7 @@ import { NEON } from "@/lib/neon";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { Frame } from "@/ui/neon/Frame";
+import { EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
 const W = NEON.wakeru;
@@ -14,8 +15,8 @@ const BOXES: { id: Box; icon: string; name: string; btn: string; body: string }[
     id: "ok",
     icon: "💬",
     name: W.ok,
-    btn: "border-[#136848] bg-[#1f7a4d]",
-    body: "border-[#1f7a4d] bg-[#eaf7ef]",
+    btn: "border-[var(--c-green-deep)] bg-[var(--c-green-deep)]",
+    body: "border-[var(--c-green-deep)] bg-[#eaf7ef]",
   },
   {
     id: "himitsu",
@@ -74,12 +75,12 @@ export function Wakeru({ onDone }: { onDone: () => void }) {
             <GlossText text={W.lead} />
           </p>
           <div
-            className="flex items-center gap-3 rounded-2xl border-2 border-[#c9d3e0] bg-white p-4"
+            className="flex items-center gap-3 rounded-2xl border-2 border-[#ead9bd] bg-[#fffdf7] p-4"
             data-testid="neon-wakeru-card"
             data-card={card.id}
           >
             <span aria-hidden className="text-4xl">
-              {card.icon}
+              <EmojiText text={card.icon} />
             </span>
             <span className="text-2xl leading-[2.1] font-extrabold">
               <GlossText text={card.text} />
@@ -91,7 +92,7 @@ export function Wakeru({ onDone }: { onDone: () => void }) {
           {miss && (
             <p
               role="status"
-              className="rounded-2xl bg-[#a8620f] px-4 pt-2.5 pb-1.5 text-lg font-extrabold text-white"
+              className="rounded-2xl bg-[var(--c-amber-deep)] px-4 pt-2.5 pb-1.5 text-lg font-extrabold text-white"
               data-testid="neon-wakeru-why"
             >
               <RubyText text={card.why} />
@@ -106,7 +107,9 @@ export function Wakeru({ onDone }: { onDone: () => void }) {
                 onClick={() => put(b.id)}
                 data-testid={`neon-wakeru-${b.id}`}
               >
-                <span aria-hidden>{b.icon}</span>
+                <span aria-hidden>
+                  <EmojiText text={b.icon} />
+                </span>
                 <RubyText text={b.name} />
               </button>
             ))}
@@ -114,7 +117,7 @@ export function Wakeru({ onDone }: { onDone: () => void }) {
         </>
       ) : (
         <p
-          className="rounded-2xl bg-[#1f7a4d] px-4 pt-2.5 pb-1.5 text-xl font-extrabold text-white"
+          className="rounded-2xl bg-[var(--c-green-deep)] px-4 pt-2.5 pb-1.5 text-xl font-extrabold text-white"
           data-testid="neon-wakeru-done"
         >
           <RubyText text={W.done} />
@@ -127,13 +130,17 @@ export function Wakeru({ onDone }: { onDone: () => void }) {
           return (
             <section key={b.id} className={`rounded-2xl border-2 p-2 ${b.body}`}>
               <h4 className="flex items-center gap-1.5 text-base font-extrabold">
-                <span aria-hidden>{b.icon}</span>
+                <span aria-hidden>
+                  <EmojiText text={b.icon} />
+                </span>
                 <RubyText text={b.name} />
               </h4>
               <ul className="flex flex-col gap-1">
                 {mine.map((c) => (
                   <li key={c.id} className="text-base leading-[2] font-bold">
-                    <span aria-hidden>{c.icon} </span>
+                    <span aria-hidden>
+                      <EmojiText text={c.icon} />{" "}
+                    </span>
                     <RubyText text={c.text} />
                   </li>
                 ))}

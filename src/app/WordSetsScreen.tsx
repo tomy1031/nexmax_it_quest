@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Redirect, useLocation } from "wouter";
+import { GuideSay, ScreenHead } from "@/app/screen-parts";
+import { Thumb } from "@/app/thumbs";
 import { useSetupComplete } from "@/app/use-setup";
 import type { WordEntry, WordSet } from "@/content/schema";
 import { logAnswer } from "@/lib/answers";
@@ -38,11 +40,12 @@ import {
 } from "@/lib/word-sets";
 import { useWordTests } from "@/lib/word-test-store";
 import { wordById } from "@/lib/words";
+import { EmojiPic } from "@/ui/EmojiPic";
 import { GameIcon } from "@/ui/GameIcon";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 import { WordPicture } from "@/ui/hud/WordCard";
-import { IconCheck, IconClose } from "@/ui/icons";
+import { IconCheck, IconClose, IconPlay } from "@/ui/icons";
 import { ReadingInput } from "@/ui/ReadingInput";
 
 const BASE = import.meta.env.BASE_URL;
@@ -97,36 +100,9 @@ const summarySpec = (m: Summary): TestSpec => ({
   build: () => buildSummaryTest(m),
 });
 
-/** 上の 所（もどる・虹の リボンの 題）。 */
+/** 上の 所（もどる・題の 札）。 */
 function Header({ onBack, title }: { onBack: () => void; title: string }) {
-  return (
-    <header className="relative flex min-h-[76px] flex-wrap items-center justify-between gap-3 print:hidden">
-      <button
-        type="button"
-        className="btn btn-ghost z-10 shrink-0 self-start px-4 py-2 text-sm md:self-center"
-        onClick={() => {
-          playSfx("click");
-          onBack();
-        }}
-        data-testid="wset-back"
-      >
-        ← <RubyText text={t("wset.back")} />
-      </button>
-      <div className="pointer-events-none order-last flex w-full justify-center md:absolute md:inset-x-0 md:top-0 md:order-none md:w-auto">
-        <div className="relative flex h-[76px] min-w-[300px] items-start justify-center px-12 sm:px-[72px]">
-          <img
-            src={`${BASE}img/ui/ribbon-rainbow.webp`}
-            alt=""
-            className="absolute inset-0 h-full w-full drop-shadow-[0_4px_8px_rgba(74,52,38,0.16)]"
-          />
-          <h1 className="text-ink relative mt-[13px] text-[17px] leading-tight font-black whitespace-nowrap sm:text-[20px]">
-            📒 <RubyText text={title} />
-          </h1>
-        </div>
-      </div>
-      <span className="hidden w-24 md:block" aria-hidden />
-    </header>
-  );
+  return <ScreenHead onBack={onBack} testid="wset-back" icon="📒" title={title} />;
 }
 
 // ── 20語の 一覧 ─────────────────────────────────────
@@ -139,14 +115,19 @@ function ListPage({ set }: { set: WordSet }) {
   const last = useWordTests((s) => s.last[set.id]);
   const [hideEn, setHideEn] = useState(false);
   const [shown, setShown] = useState<Record<string, true>>({});
+  // 左の 週の 一覧で、開いた 週が 見える 所まで 送る
+  const tab = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    tab.current?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, []);
 
   return (
     <main
-      className="bg-pastel-page pretty-scroll h-full overflow-y-auto print:h-auto print:overflow-visible print:bg-white print:bg-none"
+      className="bg-pastel-page pretty-scroll h-full overflow-y-auto lg:overflow-hidden print:h-auto print:overflow-visible print:bg-white print:bg-none"
       data-testid="wset-list"
       data-set={set.id}
     >
-      <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-4 px-4 pt-3 pb-10 md:px-6 print:max-w-none print:gap-2 print:p-0">
+      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-3 px-4 pt-3 pb-10 md:px-6 lg:h-full lg:pb-5 print:h-auto print:max-w-none print:gap-2 print:p-0">
         <Header onBack={() => navigate(setupOk ? "/stages" : "/")} title={t("wset.title")} />
 
         {/* 印刷の ときだけ: 題と 名前の 欄 */}
@@ -163,168 +144,182 @@ function ListPage({ set }: { set: WordSet }) {
           <RubyText text={t("wset.printHow")} />
         </p>
 
-        {/* ネクマックスの ひとこと */}
-        <div className="flex items-end gap-2 print:hidden">
-          <img
-            src={`${BASE}img/nexmax/book.webp`}
-            alt=""
-            className="bob h-20 w-20 shrink-0 drop-shadow-[0_6px_10px_rgba(74,52,38,0.2)]"
-          />
-          <p className="glass-rainbow text-ink mb-2 rounded-[22px] rounded-bl-md px-4 py-2.5 text-sm leading-relaxed font-extrabold sm:text-base">
-            <RubyText text={t("wset.lead")} />
-          </p>
-        </div>
+        <GuideSay text={t("wset.lead")} />
 
-        {/* 週の タブ */}
-        <div
-          className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 print:hidden"
-          role="tablist"
-        >
-          {WORD_SETS.map((s) => {
-            const on = s.id === set.id;
-            return (
+        <div className="grid grid-cols-1 gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-[19.5rem_1fr] print:block">
+          {/* 週の タブ */}
+          <div
+            className="pretty-scroll -mx-1 flex gap-2.5 overflow-x-auto p-1.5 lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto print:hidden"
+            role="tablist"
+          >
+            {WORD_SETS.map((s) => {
+              const on = s.id === set.id;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  ref={on ? tab : undefined}
+                  className={WEEK_CARD}
+                  onClick={() => {
+                    playSfx("click");
+                    navigate(`/words/${s.id}`);
+                  }}
+                  data-testid={`wset-tab-${s.id}`}
+                >
+                  <Thumb of="weeks" id={s.id} />
+                  <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
+                    <span className="tag tag-teal px-2.5 text-xs">
+                      <RubyText text={s.label} />
+                    </span>
+                    <span className="text-base leading-[1.75] font-black">
+                      <RubyText text={s.title} />
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+            {/* まとめの テスト（4週に 1回。§13） */}
+            {SUMMARIES.map((m) => (
               <button
-                key={s.id}
+                key={m.id}
                 type="button"
-                role="tab"
-                aria-selected={on}
-                className={`flex flex-col items-start gap-0.5 rounded-[22px] border-[3px] px-4 pt-2 pb-1.5 text-left transition ${on ? "border-[#e25884] bg-white shadow-[0_4px_0_#e9b3c8]" : "border-[#e6d4b3] bg-[#fffbf0]/90 hover:-translate-y-0.5"}`}
+                className={WEEK_CARD}
                 onClick={() => {
                   playSfx("click");
-                  navigate(`/words/${s.id}`);
+                  navigate(`/words/${m.id}/test`);
                 }}
-                data-testid={`wset-tab-${s.id}`}
+                data-testid={`wset-summary-${m.id}`}
               >
-                <span className="text-ink text-lg leading-snug font-black">
-                  <RubyText text={t("wset.setName", { label: s.label, title: s.title })} />
-                </span>
-                <span className="text-cocoa text-xs leading-snug font-bold">
-                  <RubyText text={t("wset.case", { case: s.case, n: s.words.length })} />
+                <Thumb of="weeks" id="summary" />
+                <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
+                  <span className="tag tag-amber px-2.5 text-xs">
+                    <RubyText text={m.label} />
+                  </span>
+                  <span className="text-base leading-[1.75] font-black">
+                    <RubyText text={t("wset.summaryTest", { n: m.test })} />
+                  </span>
+                  <span className="text-cocoa text-xs leading-[1.7] font-bold">
+                    <RubyText
+                      text={t("wset.summaryCase", {
+                        from: m.sets.length,
+                        n: m.sets.length * 20,
+                        q: m.words * 2,
+                      })}
+                    />
+                  </span>
                 </span>
               </button>
-            );
-          })}
-          {/* まとめの テスト（4週に 1回。§13） */}
-          {SUMMARIES.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              className="flex flex-col items-start gap-0.5 rounded-[22px] border-[3px] border-[#f2b632] bg-[#fff6dc]/95 px-4 pt-2 pb-1.5 text-left transition hover:-translate-y-0.5"
-              onClick={() => {
-                playSfx("click");
-                navigate(`/words/${m.id}/test`);
-              }}
-              data-testid={`wset-summary-${m.id}`}
+            ))}
+          </div>
+
+          {/* 開いた 週の ことば帳 */}
+          <section className="glass-rainbow flex min-w-0 flex-col overflow-hidden rounded-[var(--r-card)] lg:min-h-0 print:block print:rounded-none print:border-0 print:bg-white print:shadow-none">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 pt-4 pb-1 print:hidden">
+              <p className="text-ink text-2xl leading-[1.7] font-black">
+                <RubyText text={set.title} />
+              </p>
+              <p className="text-cocoa text-sm leading-[1.8] font-bold">
+                <RubyText text={t("wset.case", { case: set.case, n: set.words.length })} />
+              </p>
+              {last && (
+                <span className="tag tag-amber ml-auto text-sm" data-testid="wset-last">
+                  <RubyText text={t("wset.last", { n: last.score })} />
+                </span>
+              )}
+            </div>
+
+            {/* 20語（広い 画面と 印刷は 2列） */}
+            <ol
+              className="pretty-scroll fade-bottom grid grid-cols-1 gap-2.5 px-4 pt-2 pb-8 sm:grid-cols-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto print:grid-cols-2 print:gap-x-4 print:gap-y-1 print:mask-none print:p-0"
+              data-testid="wset-words"
             >
-              <span className="text-ink text-lg leading-snug font-black">
-                🏆 <RubyText text={t("wset.summaryName", { label: m.label, n: m.test })} />
-              </span>
-              <span className="text-cocoa text-xs leading-snug font-bold">
-                <RubyText
-                  text={t("wset.summaryCase", {
-                    from: m.sets.length,
-                    n: m.sets.length * 20,
-                    q: m.words * 2,
-                  })}
+              {words.map((w, i) => (
+                <WordRow
+                  key={w.id}
+                  n={i + 1}
+                  word={w}
+                  star={Boolean(stars[w.id]?.ok)}
+                  hideEn={hideEn && !shown[w.id]}
+                  onReveal={() => setShown((m) => ({ ...m, [w.id]: true }))}
                 />
-              </span>
-            </button>
-          ))}
-        </div>
+              ))}
+            </ol>
 
-        {/* 道具: 英語を かくす・印刷・スキット・テスト */}
-        <div className="glass flex flex-wrap items-center gap-3 rounded-[24px] px-4 py-3 print:hidden">
-          <button
-            type="button"
-            className={`btn ${hideEn ? "btn-sky" : "btn-ghost"} px-4 py-2 text-base`}
-            aria-pressed={hideEn}
-            onClick={() => {
-              playSfx("click");
-              setHideEn((v) => !v);
-              setShown({});
-            }}
-            data-testid="wset-hide-en"
-          >
-            <span aria-hidden>{hideEn ? "🙈" : "👀"}</span>
-            <RubyText text={t(hideEn ? "wset.showEn" : "wset.hideEn")} />
-          </button>
-          <button
-            type="button"
-            className="btn btn-ghost px-4 py-2 text-base"
-            onClick={() => {
-              playSfx("click");
-              window.print();
-            }}
-            data-testid="wset-print"
-          >
-            <span aria-hidden>🖨️</span>
-            <RubyText text={t("wset.print")} />
-          </button>
-          <button
-            type="button"
-            className="btn btn-ghost px-4 py-2 text-base"
-            onClick={() => {
-              playSfx("click");
-              navigate("/skits");
-            }}
-            data-testid="wset-skits"
-          >
-            <span aria-hidden>🎭</span>
-            <RubyText text={t("skit.open")} />
-          </button>
-          <span className="flex-1" />
-          {last && (
-            <span
-              className="text-ink rounded-full border-2 border-[#e6d4b3] bg-white px-3 pt-1.5 pb-1 text-sm font-extrabold"
-              data-testid="wset-last"
-            >
-              <RubyText text={t("wset.last", { n: last.score })} />
-            </span>
-          )}
-          <button
-            type="button"
-            className="btn btn-primary px-5 py-2.5 text-lg"
-            onClick={() => {
-              playSfx("click");
-              navigate(`/words/${set.id}/test`);
-            }}
-            data-testid="wset-test-open"
-          >
-            <GameIcon name="trophy" className="h-5 w-5" />
-            <span className="flex flex-col items-start leading-tight">
-              <RubyText text={t("wset.test", { n: set.test })} />
-              <span className="text-xs font-bold opacity-90">
-                <RubyText text={t("wset.testLead")} />
-              </span>
-            </span>
-          </button>
+            {/* 道具: 英語を かくす・印刷・スキット・テスト（いちばん する ことは 右下） */}
+            <div className="flex flex-wrap items-center gap-2.5 bg-[var(--paper-2)] px-4 py-3 print:hidden">
+              <button
+                type="button"
+                className={`btn ${hideEn ? "btn-gold" : "btn-sub"} px-4 pt-2.5 pb-1.5 text-base leading-snug`}
+                aria-pressed={hideEn}
+                onClick={() => {
+                  playSfx("click");
+                  setHideEn((v) => !v);
+                  setShown({});
+                }}
+                data-testid="wset-hide-en"
+              >
+                <EmojiPic ch="👀" className="text-lg" />
+                <RubyText text={t(hideEn ? "wset.showEn" : "wset.hideEn")} />
+              </button>
+              <button
+                type="button"
+                className="btn btn-sub px-4 pt-2.5 pb-1.5 text-base leading-snug"
+                onClick={() => {
+                  playSfx("click");
+                  window.print();
+                }}
+                data-testid="wset-print"
+              >
+                <EmojiPic ch="🖨️" className="text-lg" />
+                <RubyText text={t("wset.print")} />
+              </button>
+              <button
+                type="button"
+                className="btn btn-sub px-4 pt-2.5 pb-1.5 text-base leading-snug"
+                onClick={() => {
+                  playSfx("click");
+                  navigate("/skits");
+                }}
+                data-testid="wset-skits"
+              >
+                <EmojiPic ch="🎭" className="text-lg" />
+                <RubyText text={t("skit.open")} />
+              </button>
+              {hideEn && (
+                <p className="text-cocoa text-sm font-bold">
+                  <RubyText text={t("wset.tapEn")} />
+                </p>
+              )}
+              <button
+                type="button"
+                className="btn btn-primary ml-auto px-6 pt-3 pb-2 text-lg"
+                onClick={() => {
+                  playSfx("click");
+                  navigate(`/words/${set.id}/test`);
+                }}
+                data-testid="wset-test-open"
+              >
+                <GameIcon name="trophy" className="h-7 w-7" />
+                <span className="flex flex-col items-start leading-snug">
+                  <RubyText text={t("wset.test", { n: set.test })} />
+                  <span className="pt-1 text-xs font-bold">
+                    <RubyText text={t("wset.testLead")} />
+                  </span>
+                </span>
+              </button>
+            </div>
+          </section>
         </div>
-        {hideEn && (
-          <p className="text-cocoa -mt-2 text-sm font-bold print:hidden">
-            <RubyText text={t("wset.tapEn")} />
-          </p>
-        )}
-
-        {/* 20語（広い 画面と 印刷は 2列） */}
-        <ol
-          className="grid grid-cols-1 gap-2.5 lg:grid-cols-2 print:grid-cols-2 print:gap-x-4 print:gap-y-1"
-          data-testid="wset-words"
-        >
-          {words.map((w, i) => (
-            <WordRow
-              key={w.id}
-              n={i + 1}
-              word={w}
-              star={Boolean(stars[w.id]?.ok)}
-              hideEn={hideEn && !shown[w.id]}
-              onReveal={() => setShown((m) => ({ ...m, [w.id]: true }))}
-            />
-          ))}
-        </ol>
       </div>
     </main>
   );
 }
+
+/** 左の 週の 札。 */
+const WEEK_CARD =
+  "pick-card w-[16.5rem] shrink-0 items-center py-2 pr-2 pl-2 text-left lg:w-full lg:scale-100";
 
 function WordRow({
   n,
@@ -342,17 +337,20 @@ function WordRow({
   const kana = kanaOf(word.word, FURIGANA);
   return (
     <li
-      className="flex items-center gap-3 rounded-[20px] border-2 border-[#e6d4b3] bg-[#fffdf7] px-3 py-2 shadow-[0_3px_0_#ead9bb] print:break-inside-avoid print:gap-2 print:rounded-lg print:border print:bg-white print:px-2 print:py-1 print:shadow-none"
+      className="grid grid-cols-[4rem_1fr_auto] items-center gap-x-3 rounded-[var(--r-box)] bg-[#fffefa] py-2 pr-3 pl-2 shadow-[var(--lift-s)] print:flex print:break-inside-avoid print:gap-2 print:rounded-lg print:border print:border-[#e6d4b3] print:bg-white print:px-2 print:py-1 print:shadow-none"
       data-testid={`wset-word-${word.id}`}
     >
-      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#5c463a] text-sm font-black text-white print:h-6 print:w-6 print:border print:border-[#4a3426] print:bg-transparent print:text-xs print:text-[#4a3426]">
+      <span className="hidden h-6 w-6 shrink-0 place-items-center rounded-full border border-[#4a3426] text-xs font-black text-[#4a3426] print:grid">
         {n}
       </span>
-      <span className="print:hidden">
+      <span className="relative row-span-2 grid h-16 place-items-center print:hidden">
         <WordPicture word={word} size="sm" />
+        <span className="absolute -top-1.5 -left-1.5 grid h-6 w-6 place-items-center rounded-full border-2 border-white bg-[var(--c-brown)] text-xs font-black text-white">
+          {n}
+        </span>
       </span>
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-ink flex items-center gap-1.5 text-2xl leading-[1.9] font-extrabold print:text-base print:leading-[1.8]">
+      <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 print:flex-col print:items-start">
+        <span className="text-ink flex items-center gap-1.5 text-2xl leading-[1.75] font-extrabold print:text-base print:leading-[1.8]">
           {/* 分かち書きの 空白の 所だけで 折る（「お願い／します」の ように 言葉の 途中で 折らない） */}
           <span className="flex flex-wrap gap-x-[0.3em]">
             {word.word.split(" ").map((part, i) => (
@@ -368,16 +366,16 @@ function WordRow({
           )}
         </span>
         {kana && HAS_KANJI.test(word.word) && (
-          <span className="text-cocoa text-sm leading-snug font-bold print:text-[10px] print:whitespace-nowrap">
+          <span className="text-cocoa text-xs leading-snug font-bold print:text-[10px] print:whitespace-nowrap">
             {kana}
           </span>
         )}
       </span>
-      <span className="flex w-[38%] shrink-0 justify-end text-right print:w-[36%]">
+      <span className="col-start-2 row-start-2 flex min-h-7 items-center print:w-[36%] print:shrink-0 print:justify-end print:text-right">
         {hideEn ? (
           <button
             type="button"
-            className="rounded-full border-2 border-dashed border-[#c9b08a] bg-white px-4 py-1 text-lg font-black text-[#8a6a48] hover:bg-[#fff6e2] print:invisible"
+            className="slot-empty h-8 w-full max-w-40 rounded-full border-2 bg-white text-lg leading-none hover:bg-[#fff6e2] print:invisible"
             onClick={() => {
               playSfx("click");
               onReveal();
@@ -389,14 +387,14 @@ function WordRow({
         ) : (
           <span
             lang="en"
-            className="text-ink text-sm leading-snug font-bold print:text-[11px]"
+            className="text-sm leading-snug font-bold text-[var(--c-teal)] print:text-[11px] print:text-[#4a3426]"
             data-testid={`wset-en-${word.id}`}
           >
             {word.en}
           </span>
         )}
       </span>
-      <span className="print:hidden">
+      <span className="col-start-3 row-span-2 row-start-1 print:hidden">
         <SpeakButton text={kana ?? word.word} variant="icon" testid={`wset-speak-${word.id}`} />
       </span>
       {/* 印刷の ときだけ: 覚えたら ✓ を 入れる 四角 */}
@@ -494,9 +492,9 @@ function TestGate({ spec, onOpen }: { spec: TestSpec; onOpen: () => void }) {
     <main className="bg-pastel-page pretty-scroll h-full overflow-y-auto" data-testid="wtest-gate">
       <div className="mx-auto flex w-full max-w-[860px] flex-col gap-3 px-4 pt-3 pb-10">
         <Header onBack={() => navigate(spec.listPath)} title={spec.title} />
-        <div className="glass-rainbow flex flex-col items-center gap-3 rounded-[30px] p-5 text-center">
-          <img src={`${BASE}img/nexmax/guide.webp`} alt="" className="bob h-24 w-24" />
-          <p className="text-ink text-xl leading-loose font-extrabold">
+        <div className="glass-rainbow flex flex-col items-center gap-3 rounded-[var(--r-card)] px-5 pt-6 pb-7 text-center">
+          <img src={`${BASE}img/nexmax/guide.webp`} alt="" className="bob h-36 w-36" />
+          <p className="text-ink text-2xl leading-loose font-extrabold">
             <RubyText text={t("wtest.gateLead")} />
           </p>
           <p className="text-cocoa text-base leading-loose font-bold">
@@ -517,13 +515,13 @@ function TestGate({ spec, onOpen }: { spec: TestSpec; onOpen: () => void }) {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               aria-label={t("wtest.gateLabel")}
-              className="w-44 rounded-2xl border-[3px] border-[#e3d1b2] bg-white px-4 py-2 text-center text-4xl font-black tracking-[0.3em] text-[#4a3426] outline-none focus:border-[#2d6fb0]"
+              className="input w-52 rounded-[1.4rem] border-4 px-4 py-2 text-center text-4xl font-black tracking-[0.3em]"
               data-testid="wtest-gate-input"
               autoFocus
             />
             <button
               type="submit"
-              className="btn btn-primary min-w-36 py-3 text-xl"
+              className="btn btn-primary min-w-36 pt-4 pb-2.5 text-xl"
               data-testid="wtest-gate-go"
             >
               <RubyText text={t("wtest.gateGo")} />
@@ -531,7 +529,7 @@ function TestGate({ spec, onOpen }: { spec: TestSpec; onOpen: () => void }) {
           </form>
           {miss > 0 && (
             <p
-              className="rounded-2xl border-2 border-[#f3c2c8] bg-[#fff6f6] px-4 py-1.5 text-base leading-loose font-bold text-[#7a1e28]"
+              className="rounded-[var(--r-box)] bg-[#ffe3e3] px-5 py-1.5 text-base leading-loose font-bold text-[#8a2433]"
               data-testid="wtest-gate-miss"
             >
               <RubyText text={t("wtest.gateMiss")} />
@@ -539,7 +537,7 @@ function TestGate({ spec, onOpen }: { spec: TestSpec; onOpen: () => void }) {
           )}
           <button
             type="button"
-            className="btn btn-sub py-2 text-base"
+            className="btn btn-sub pt-2.5 pb-1.5 text-base"
             onClick={() => {
               playSfx("click");
               navigate(spec.listPath);
@@ -652,28 +650,27 @@ function TestRound({ spec, onAgain }: { spec: TestSpec; onAgain: () => void }) {
       <div className="mx-auto flex w-full max-w-[860px] flex-col gap-3 px-4 pt-3 pb-10">
         <Header onBack={toList} title={spec.title} />
         <div
-          className="glass-rainbow flex flex-col gap-3 rounded-[30px] p-5"
+          className="glass-rainbow flex flex-col gap-4 rounded-[var(--r-card)] px-6 pt-5 pb-6"
           data-testid="wtest-q"
           data-phase={phase.kind}
           data-word={q.id}
           data-reading={q.reading}
         >
           <div className="flex items-center justify-between gap-2">
-            <span
-              className={`rounded-full px-3.5 pt-3 pb-1 text-sm leading-tight font-extrabold text-white ${isRead ? "bg-[#2d6fb0]" : "bg-[#b0487a]"}`}
-            >
+            <span className={`tag px-4 text-base ${isRead ? "tag-teal" : "tag-coral"}`}>
               <RubyText text={t(isRead ? "wtest.readTag" : "wtest.meanTag")} />
             </span>
             <span
-              className="text-ink rounded-full border border-[#e3d1b2] bg-[#fff6e2] px-3 py-0.5 text-sm font-extrabold"
+              className="text-cocoa flex items-center gap-1.5 text-lg font-black tabular-nums"
               data-testid="wtest-count"
             >
-              ✨ {t("check.count", { n: step, total: total * 2 })}
+              <EmojiPic ch="✨" className="text-base" />{" "}
+              {t("check.count", { n: step, total: total * 2 })}
             </span>
           </div>
 
           <p
-            className="text-ink text-center text-5xl leading-[1.8] font-extrabold"
+            className="text-ink text-center text-6xl leading-[1.8] font-black"
             data-testid="wtest-word"
           >
             {/* 読みの 段は ふりがなを 出さない（読みを 聞く 問題なので。academy の テストと 同じ） */}
@@ -682,7 +679,7 @@ function TestRound({ spec, onAgain }: { spec: TestSpec; onAgain: () => void }) {
 
           {phase.kind === "reading" && (
             <>
-              <p className="text-center text-lg font-extrabold">
+              <p className="text-center text-xl leading-relaxed font-extrabold">
                 <RubyText text={t("wtest.readAsk")} />
               </p>
               <TimerBar
@@ -702,11 +699,7 @@ function TestRound({ spec, onAgain }: { spec: TestSpec; onAgain: () => void }) {
                 data-issue={phase.issue ?? ""}
                 data-miss={phase.last ? "1" : "0"}
               >
-                {phase.last && !phase.issue && (
-                  <span className="mr-1 text-[#d94f61]" aria-hidden>
-                    ❌
-                  </span>
-                )}
+                {phase.last && !phase.issue && <EmojiPic ch="❌" className="mr-1" />}
                 <RubyText
                   text={
                     phase.issue === "kanji"
@@ -722,14 +715,14 @@ function TestRound({ spec, onAgain }: { spec: TestSpec; onAgain: () => void }) {
 
           {phase.kind !== "reading" && (
             <p
-              className={`flex items-center justify-center gap-2 rounded-2xl border-2 px-3 py-1.5 text-center text-base leading-loose font-bold ${phase.readOk ? "border-[#bfe8d2] bg-[#f3fcf7] text-[#115235]" : "border-[#f3c2c8] bg-[#fff6f6] text-[#7a1e28]"}`}
+              className={`flex items-center justify-center gap-2 rounded-[var(--r-box)] px-3 pt-2 pb-1 text-center text-base leading-loose font-bold ${phase.readOk ? "bg-[#d9f3e4] text-[#14523a]" : "bg-[#ffe3e3] text-[#8a2433]"}`}
               data-testid="wtest-read-result"
               data-ok={phase.readOk}
             >
               {phase.readOk ? (
                 <IconCheck className="h-5 w-5 shrink-0" />
               ) : (
-                <span aria-hidden>⏰</span>
+                <EmojiPic ch="⏰" className="text-xl" />
               )}
               <RubyText
                 text={phase.readOk ? t("wtest.readOk") : t("wtest.readTimeup", { a: q.reading })}
@@ -739,7 +732,7 @@ function TestRound({ spec, onAgain }: { spec: TestSpec; onAgain: () => void }) {
 
           {phase.kind !== "reading" && (
             <>
-              <p className="text-center text-lg font-extrabold">
+              <p className="text-center text-xl leading-relaxed font-extrabold">
                 <RubyText text={t("wtest.meanAsk")} />
               </p>
               {phase.kind === "meaning" && (
@@ -755,19 +748,18 @@ function TestRound({ spec, onAgain }: { spec: TestSpec; onAgain: () => void }) {
                         : v === phase.picked
                           ? "wrong"
                           : "rest";
+                  // まだ: 白い 札。答えた あと: 正しい 物は 緑・まちがえて 選んだ 物は 赤（どちらも 白い 字）
                   const color =
                     state === "answer"
-                      ? "border-[#18825a] bg-[#1f9b6c] text-white shadow-[0_4px_0_#136848]"
+                      ? "btn btn-primary"
                       : state === "wrong"
-                        ? "border-[#b83a4b] bg-[#d94f61] text-white shadow-[0_4px_0_#9c2f3e]"
-                        : state === "rest"
-                          ? "btn-ghost opacity-80"
-                          : "btn-ghost";
+                        ? "btn btn-coral"
+                        : `pick-card ${state === "rest" ? "opacity-60" : ""}`;
                   return (
                     <button
                       key={v}
                       type="button"
-                      className={`btn ${color} justify-between px-4 pt-3 pb-2 text-lg`}
+                      className={`${color} min-h-16 items-center justify-between rounded-[1.6rem] px-5 py-2 text-lg`}
                       onClick={() => choose(v)}
                       aria-disabled={phase.kind === "explain"}
                       data-testid={`wtest-option-${v}`}
@@ -787,17 +779,17 @@ function TestRound({ spec, onAgain }: { spec: TestSpec; onAgain: () => void }) {
 
           {phase.kind === "explain" && (
             <div
-              className={`pop flex items-center gap-3 rounded-[22px] border-4 px-4 py-2 ${meanOk ? "border-[#23a86b] bg-[#ecfdf3] text-[#115235]" : "border-[#e25868] bg-[#fff2f2] text-[#7a1e28]"}`}
+              className={`pop flex flex-wrap items-center gap-3 rounded-[var(--r-card)] px-5 py-3 ${meanOk ? "bg-[#d9f3e4] text-[#14523a]" : "bg-[#ffe3e3] text-[#8a2433]"}`}
               data-testid="wtest-verdict"
               data-ok={meanOk}
             >
               <span
-                className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-white ${meanOk ? "bg-[#1f9b6c]" : "bg-[#d94f61]"}`}
+                className={`grid h-14 w-14 shrink-0 place-items-center rounded-full border-4 border-white text-white ${meanOk ? "bg-[var(--c-green)]" : "bg-[var(--c-coral)]"}`}
               >
                 {meanOk ? <IconCheck className="h-7 w-7" /> : <IconClose className="h-6 w-6" />}
               </span>
               <span className="flex flex-1 flex-col">
-                <span className="text-lg font-extrabold">
+                <span className="text-xl font-black">
                   <RubyText text={t(meanOk ? "hud.correct" : "hud.wrong")} />
                 </span>
                 <span className="text-base leading-loose font-bold">
@@ -814,11 +806,11 @@ function TestRound({ spec, onAgain }: { spec: TestSpec; onAgain: () => void }) {
               </span>
               <button
                 type="button"
-                className="btn btn-primary min-w-32 py-2 text-xl"
+                className="btn btn-primary min-w-32 pt-3 pb-2 text-xl"
                 onClick={next}
                 data-testid="wtest-next"
               >
-                <RubyText text={t("hud.next")} /> ▶
+                <RubyText text={t("hud.next")} /> <IconPlay className="h-4 w-4" />
               </button>
             </div>
           )}
@@ -852,48 +844,57 @@ function TestResult({
       <div className="mx-auto flex w-full max-w-[860px] flex-col gap-3 px-4 pt-3 pb-10">
         <Header onBack={onList} title={spec.title} />
         <div
-          className="glass-rainbow flex flex-col items-center gap-3 rounded-[30px] p-5 text-center"
+          className="glass-rainbow relative isolate flex flex-col items-center gap-3 overflow-hidden rounded-[var(--r-card)] px-5 pt-6 pb-7 text-center"
           data-score={score}
           data-read={ok.read}
           data-mean={ok.mean}
           data-retry={retry ? "1" : "0"}
         >
+          {!retry && (
+            <img
+              src={`${BASE}img/ui/celebrate.webp`}
+              alt=""
+              className="pointer-events-none absolute inset-x-0 top-0 -z-10 mx-auto w-full max-w-[52rem]"
+            />
+          )}
           {/* 合格・不合格を はっきり 出す（必ず守るルール1。academy の 結果と 同じ） */}
           <p
-            className={`rounded-full px-6 pt-4 pb-1.5 text-2xl font-black text-white ${retry ? "bg-[#d94f61]" : "bg-[#1f9b6c]"}`}
+            className={`pop flex items-center gap-2 rounded-full border-4 border-white px-8 pt-4 pb-2 text-3xl leading-snug font-black text-white shadow-[var(--lift-s)] ${retry ? "bg-[var(--c-coral)]" : "bg-[var(--c-green)]"}`}
             data-testid="wtest-pass"
           >
-            {retry ? "❌ " : "⭕ "}
+            <span className="-mt-1 grid h-10 w-10 place-items-center rounded-full bg-white">
+              <EmojiPic ch={retry ? "❌" : "⭕"} className="text-xl" />
+            </span>
             <RubyText text={t(retry ? "wtest.fail" : "wtest.pass")} />
           </p>
           <div className="flex items-center gap-4">
             <img
               src={`${BASE}img/nexmax/${retry ? "guide" : "cheer"}.webp`}
               alt=""
-              className="bob h-24 w-24"
+              className="bob h-36 w-36"
             />
             {/* 先生の 赤ペンの 点（100点は はなまる） */}
             <span
-              className="pop relative grid h-32 w-32 rotate-[-8deg] place-items-center rounded-full border-[5px] border-[#d94f61] bg-white text-[#d94f61] shadow-[0_6px_14px_rgba(217,79,97,0.25)]"
+              className="pop relative grid h-40 w-40 rotate-[-6deg] place-items-center rounded-full border-[7px] border-[#e0697a] bg-white text-[#cf4a5e] shadow-[var(--lift)] outline-4 -outline-offset-[15px] outline-[#f6c9cf] outline-dotted"
               data-testid="wtest-score"
             >
-              <span className="text-4xl leading-none font-black">
+              <span className="text-5xl leading-none font-black">
                 <RubyText text={t("wtest.score", { n: score })} />
               </span>
               {all && (
                 <span className="absolute -top-3 -right-3 text-5xl" aria-hidden>
-                  💮
+                  <EmojiPic ch="💮" />
                 </span>
               )}
             </span>
           </div>
-          <p className="text-cocoa flex flex-wrap justify-center gap-x-4 text-lg font-extrabold">
+          <p className="flex flex-wrap justify-center gap-2 [&>span]:rounded-full [&>span]:bg-[var(--paper-2)] [&>span]:px-4 [&>span]:pt-3.5 [&>span]:pb-1 [&>span]:text-lg [&>span]:leading-snug [&>span]:font-extrabold">
             <RubyText text={t("wtest.line", { n: PASS_SCORE })} />
             <RubyText text={t("wtest.readCount", { ok: ok.read, total })} />
             <RubyText text={t("wtest.meanCount", { ok: ok.mean, total })} />
           </p>
           <div
-            className={`flex flex-col gap-1 rounded-[22px] border-4 px-5 py-2.5 ${retry ? "border-[#e25868] bg-[#fff2f2] text-[#7a1e28]" : "border-[#23a86b] bg-[#ecfdf3] text-[#115235]"}`}
+            className={`flex flex-col rounded-[var(--r-box)] px-7 pt-3 pb-2 ${retry ? "bg-[#ffe3e3] text-[#8a2433]" : "bg-[#d9f3e4] text-[#14523a]"}`}
             data-testid="wtest-message"
           >
             <p className="text-xl leading-loose font-extrabold">
@@ -916,7 +917,7 @@ function TestResult({
           <div className="flex flex-wrap justify-center gap-3">
             <button
               type="button"
-              className={`btn ${retry ? "btn-primary" : "btn-sub"} min-w-44 py-3 text-xl`}
+              className={`btn ${retry ? "btn-primary" : "btn-sub"} min-w-44 pt-4 pb-2.5 text-xl leading-snug`}
               onClick={() => {
                 playSfx("click");
                 onList();
@@ -927,7 +928,7 @@ function TestResult({
             </button>
             <button
               type="button"
-              className={`btn ${retry ? "btn-sub" : "btn-primary"} min-w-44 py-3 text-xl`}
+              className={`btn ${retry ? "btn-sub" : "btn-primary"} min-w-44 pt-4 pb-2.5 text-xl leading-snug`}
               onClick={() => {
                 playSfx("click");
                 onAgain();
@@ -940,8 +941,11 @@ function TestResult({
         </div>
 
         {/* 答え合わせ（1語ごとに 読み・意味の ○×） */}
-        <section className="glass flex flex-col gap-2 rounded-[26px] p-4" data-testid="wtest-check">
-          <h2 className="text-ink text-lg font-black">
+        <section
+          className="glass flex flex-col gap-3 rounded-[var(--r-card)] p-5"
+          data-testid="wtest-check"
+        >
+          <h2 className="text-ink text-xl font-black">
             <RubyText text={t("wtest.check")} />
           </h2>
           <ol className="flex flex-col gap-2">
@@ -951,12 +955,13 @@ function TestResult({
               return (
                 <li
                   key={a.id}
-                  className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border-2 border-[#ead9bd] bg-white/80 px-3 py-1.5"
+                  className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[var(--r-box)] bg-[#fffefa] px-3 py-2 shadow-[var(--lift-s)]"
                   data-testid={`wtest-row-${i}`}
                   data-read-ok={a.readOk}
                   data-mean-ok={meanRight}
                 >
-                  <span className="text-ink min-w-28 text-xl leading-[1.9] font-extrabold">
+                  {w && <WordPicture word={w} size="sm" />}
+                  <span className="text-ink min-w-32 text-2xl leading-[1.9] font-extrabold">
                     <RubyText text={w?.word ?? a.id} />
                   </span>
                   <span className="flex flex-1 flex-col gap-1">
@@ -1002,14 +1007,12 @@ function CheckLine({
   return (
     <span className="flex flex-wrap items-center gap-x-2 text-sm font-bold">
       <span
-        className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-base font-black text-white ${right ? "bg-[#1f9b6c]" : "bg-[#d94f61]"}`}
+        className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-base font-black text-white ${right ? "bg-[var(--c-green)]" : "bg-[var(--c-coral)]"}`}
         aria-label={right ? t("hud.correct") : t("hud.wrong")}
       >
         {right ? "○" : "×"}
       </span>
-      <span
-        className={`rounded-full px-2 pt-2 pb-0.5 text-[11px] leading-tight font-extrabold text-white ${tag === "wtest.readTag" ? "bg-[#2d6fb0]" : "bg-[#b0487a]"}`}
-      >
+      <span className={`tag px-2.5 text-xs ${tag === "wtest.readTag" ? "tag-teal" : ""}`}>
         <RubyText text={t(tag)} />
       </span>
       {yours !== null && (

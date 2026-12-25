@@ -4,8 +4,10 @@ import { OpeningMovie } from "@/app/story/OpeningMovie";
 import { OPENING_MOVIE, STORY_PAGES, type StoryPage } from "@/app/story/story-data";
 import { stopSpeak } from "@/lib/speak";
 import { t } from "@/lib/t";
+import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
+import { IconPlay } from "@/ui/icons";
 
 const BASE = import.meta.env.BASE_URL;
 const url = (p: string) => `${BASE}${p.replace(/^\//, "")}`;
@@ -70,16 +72,16 @@ export function StoryScreen() {
       {movie && <OpeningMovie movie={OPENING_MOVIE} onDone={endMovie} />}
 
       {!movie && (
-        <div className="glass-rainbow relative flex max-h-full w-full max-w-5xl flex-col gap-3 rounded-[32px] px-5 pt-4 pb-4 sm:px-7">
+        <div className="glass-rainbow relative flex max-h-full w-full max-w-[920px] flex-col gap-2.5 rounded-[var(--r-card)] px-5 pt-3.5 pb-4 sm:px-7">
           <img
             src={`${BASE}img/ui/cloud-sakura.webp`}
             alt=""
-            className="pointer-events-none absolute -top-8 -right-5 h-16 w-auto drop-shadow-[0_6px_12px_rgba(74,52,38,0.16)]"
+            className="pointer-events-none absolute -top-9 -left-7 h-16 w-auto drop-shadow-[0_6px_12px_rgba(74,52,38,0.16)]"
           />
 
           {/* 上: ストーリーの 札・何枚目か・ムービーを もう一度 */}
           <div className="flex items-center justify-between gap-3">
-            <span className="rounded-full bg-[linear-gradient(180deg,#3aa5f0,#1979c8)] px-4 pt-1 pb-0.5 text-sm leading-snug font-extrabold text-white shadow-xs">
+            <span className="tag tag-teal ml-14 px-4 text-base">
               <RubyText text={t("story.title")} />
             </span>
             <span className="text-ink/70 text-lg font-black tabular-nums" data-testid="story-count">
@@ -87,13 +89,11 @@ export function StoryScreen() {
             </span>
             <button
               type="button"
-              className="flex items-center gap-1.5 rounded-full border-2 border-[#e6d4b3] bg-white/85 px-3.5 pt-1.5 pb-1 text-sm font-extrabold text-[#5c463a] shadow-xs hover:border-[#39a8f0]"
+              className="btn btn-sub px-4 pt-2 pb-1.5 text-sm leading-snug"
               onClick={() => setMovie(true)}
               data-testid="story-replay"
             >
-              <span aria-hidden className="text-xs text-[#1979c8]">
-                ▶
-              </span>
+              <IconPlay className="h-3.5 w-3.5" />
               <RubyText text={t("story.movie")} />
             </button>
           </div>
@@ -101,7 +101,7 @@ export function StoryScreen() {
           {/* 中: 絵（毎回 少し はずんで 出る） */}
           <div
             key={page}
-            className="pop relative flex h-[min(50vh,430px)] min-h-[200px] items-center justify-center overflow-hidden rounded-[24px] border-4 border-white bg-[#fff8ea] shadow-[inset_0_2px_10px_rgba(74,52,38,0.08)]"
+            className={`pop relative mx-auto flex h-[min(56vh,430px)] min-h-[200px] max-w-full items-center justify-center overflow-hidden rounded-[var(--r-box)] ${p?.kind === "picture" ? "aspect-video border-[6px] border-white shadow-[var(--lift-s)]" : "w-full bg-[linear-gradient(180deg,#e2f4f8,#fdf3dc)]"}`}
             data-testid="story-picture"
           >
             {isToday ? <TodayPicture /> : <PageBody p={p!} />}
@@ -124,9 +124,9 @@ export function StoryScreen() {
                   onClick={() => setPage(i)}
                   className={`h-3 rounded-full transition-all ${
                     i === page
-                      ? "w-8 bg-[linear-gradient(90deg,#30c286,#39a8f0)]"
+                      ? "w-8 bg-[var(--c-green)]"
                       : i < page
-                        ? "w-3 bg-[#30c286]"
+                        ? "w-3 bg-[#7ccda6]"
                         : "w-3 bg-[#dfd0b8]"
                   }`}
                 />
@@ -136,7 +136,7 @@ export function StoryScreen() {
               {page > 0 && (
                 <button
                   type="button"
-                  className="btn btn-sub rounded-full px-5 text-lg"
+                  className="btn btn-sub px-5 text-lg"
                   onClick={back}
                   data-testid="story-back"
                 >
@@ -146,7 +146,7 @@ export function StoryScreen() {
               <SpeakButton text={text} who="nexmax" testid="story-speak" />
               <button
                 type="button"
-                className="btn btn-primary min-w-40 rounded-full px-7 text-lg"
+                className="btn btn-primary min-w-40 px-7 text-lg"
                 onClick={next}
                 data-testid="story-next"
               >
@@ -166,11 +166,7 @@ function PageBody({ p }: { p: StoryPage }) {
       <div className="flex items-center justify-center gap-3 px-4 sm:gap-6">
         {p.icons.map((ic, i) => (
           <div key={ic.label} className="flex items-center gap-3 sm:gap-6">
-            {p.flow && i > 0 && (
-              <span aria-hidden className="text-4xl font-black text-[#39a8f0]">
-                ➜
-              </span>
-            )}
+            {p.flow && i > 0 && <EmojiPic ch="➡" className="-mt-12 text-5xl" />}
             <div
               className="flex flex-col items-center gap-2"
               style={{ animation: `pop 0.5s ${0.15 + i * 0.18}s both` }}
@@ -184,7 +180,7 @@ function PageBody({ p }: { p: StoryPage }) {
                   }
                 />
               </div>
-              <span className="text-ink rounded-full bg-white/90 px-4 pt-3 pb-1 text-xl font-black shadow-xs">
+              <span className="text-ink rounded-full bg-white/90 px-5 pt-3 pb-1 text-xl font-black">
                 <RubyText text={t(ic.label)} />
               </span>
             </div>
@@ -197,7 +193,7 @@ function PageBody({ p }: { p: StoryPage }) {
     <>
       <StoryPicture image={p.image} draft={p.draft} />
       {p.work && (
-        <div className="absolute top-3 left-3 flex items-center gap-2 rounded-full border-[3px] border-white bg-[linear-gradient(180deg,#3aa5f0,#1979c8)] py-1 pr-5 pl-1 text-white shadow-[0_6px_14px_rgba(16,108,186,0.3)]">
+        <div className="absolute top-3 left-3 flex items-center gap-2 rounded-full border-[3px] border-white bg-[var(--c-teal)] py-1 pr-5 pl-1 text-white shadow-[var(--lift-s)]">
           <span className="grid h-12 w-12 place-items-center rounded-full bg-white">
             <img src={url(p.work.icon)} alt="" className="h-9 w-9 object-contain" />
           </span>

@@ -12,6 +12,7 @@ import { kashiItem } from "@/lib/manga-kashi";
 import { t } from "@/lib/t";
 import { LoadingScreen } from "@/ui/LoadingMeter";
 import { MangaKashi } from "@/ui/manga/MangaKashi";
+import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
 const BASE = import.meta.env.BASE_URL;
@@ -227,17 +228,17 @@ function Reader({
       <header className="flex shrink-0 items-center gap-2.5 px-3 pt-2.5 pb-2 md:px-5">
         <button
           type="button"
-          className="btn btn-ghost shrink-0 px-3.5 py-1.5 text-sm"
+          className="btn btn-sub shrink-0 px-3.5 py-1.5 text-sm"
           onClick={() => navigate("/library")}
           data-testid="manga-back"
         >
           ← <RubyText text={t("library.toShelf")} />
         </button>
-        <h1 className="text-ink min-w-0 flex-1 truncate pt-1 text-base font-black md:text-lg">
-          📖 <R text={manga.title} />
+        <h1 className="text-ink min-w-0 flex-1 truncate pt-2 text-lg leading-snug font-black md:text-2xl">
+          <EmojiPic ch="📖" /> <R text={manga.title} />
         </h1>
         <span
-          className="glass shrink-0 rounded-full px-3 py-1 text-xs font-extrabold"
+          className="shrink-0 rounded-full bg-[var(--paper)] px-4 py-1.5 text-sm font-extrabold shadow-[var(--lift-s)]"
           data-testid="manga-count"
         >
           {t("library.count", { i: index + 1, n: slides.length })}
@@ -248,37 +249,37 @@ function Reader({
           onClick={onAnime}
           data-testid="manga-mode-anime"
         >
-          🎬 <RubyText text={t("library.anime.animeView")} />
+          <EmojiPic ch="🎬" /> <RubyText text={t("library.anime.animeView")} />
         </button>
       </header>
 
-      {/* 進み具合の 虹の バー */}
-      <div className="mx-3 h-2 shrink-0 overflow-hidden rounded-full border border-[#e3d1b2] bg-[#f7efe0] md:mx-5">
+      {/* 進み具合の バー */}
+      <div className="mx-3 h-3 shrink-0 overflow-hidden rounded-full bg-[#fffaf0] p-[2px] md:mx-5">
         <div
-          className="h-full rounded-full bg-[linear-gradient(90deg,#ff9ec4,#39a8f0,#5ce0a8)] transition-all duration-300"
+          className="h-full rounded-full bg-[#2f9b6e] transition-all duration-300"
           style={{ width: `${((index + 1) / slides.length) * 100}%` }}
         />
       </div>
 
       {/* 開いた 本の わく（見開きの 紙・ページの 厚み・中央の しおりひも） */}
       <div className="flex min-h-0 flex-1 overflow-y-auto px-3 pt-2 pb-3 md:px-5 lg:overflow-hidden">
-        <div className="relative mx-auto flex min-h-0 w-full max-w-[1220px] flex-1 flex-col rounded-[24px] border-[4px] border-[#e4b9b0] bg-[linear-gradient(180deg,#f5dcd4,#ecd0c7)] p-2 shadow-[0_8px_0_#c6978d,0_18px_34px_rgba(74,52,38,0.2)] lg:flex-row lg:p-2.5">
+        <div className="relative mx-auto flex min-h-0 w-full max-w-[1220px] flex-1 flex-col rounded-[1.4rem] bg-[#4c8f86] p-2.5 shadow-[0_6px_0_#397068,var(--lift)] lg:flex-row lg:p-3">
           {/* 見開きの 紙（左右 50/50 の 2ページ・ページの 厚みの すじ） */}
-          <div className="relative flex min-h-0 flex-1 flex-col gap-3 rounded-[18px] border-2 border-[#e5d5bc] bg-[linear-gradient(90deg,#f3e8d2_0px,#fffdf7_14px,#fffdf7_calc(50%_-_18px),#efe2c8_50%,#fffdf7_calc(50%_+_18px),#fffdf7_calc(100%_-_14px),#f3e8d2_100%)] p-2.5 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.8)] lg:grid lg:grid-cols-2 lg:gap-8 lg:px-6 lg:py-3.5">
-            {/* 中央の しおりの ひも（PC の 見開きで 背の すきまに たれる） */}
+          <div className="relative flex min-h-0 flex-1 flex-col gap-3 rounded-[0.9rem] bg-[#fffdf7] p-2.5 shadow-[-3px_0_0_#efe2c8,-6px_0_0_#fffaf0,3px_0_0_#efe2c8,6px_0_0_#fffaf0] lg:grid lg:grid-cols-2 lg:gap-12 lg:bg-[linear-gradient(90deg,#fffdf7_calc(50%_-_46px),#ecdfc4_calc(50%_-_3px),#c9b48c_50%,#ecdfc4_calc(50%_+_3px),#fffdf7_calc(50%_+_46px))] lg:px-6 lg:py-4">
+            {/* しおりの リボン（とじ目の 下から 少しだけ 出る） */}
             <div
               aria-hidden
-              className="pointer-events-none absolute top-[-10px] bottom-[-14px] left-1/2 z-20 hidden w-4 -translate-x-1/2 flex-col items-center lg:flex"
+              className="pointer-events-none absolute -bottom-6 left-1/2 z-20 hidden h-24 w-5 -translate-x-1/2 lg:block"
             >
               <div
-                className="h-full w-3 rounded-t-sm bg-[linear-gradient(90deg,#e48a94,#ffafb8_45%,#d97582)] shadow-[2px_3px_6px_rgba(74,52,38,0.22)]"
-                style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 96%, 0 100%)" }}
+                className="h-full w-full bg-[linear-gradient(180deg,rgb(214_92_110/0)_0%,#dd6f80_30%,#d65c6e)]"
+                style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%)" }}
               />
             </div>
 
             {/* 左ページ: まんがの 絵（たて長 2:3 の 絵が おさまる 枠） */}
             <div
-              className="relative flex min-h-[46vh] min-w-0 items-center justify-center overflow-hidden rounded-[16px] border-[3px] border-[#e8dac2] bg-[#2d2622] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12),0_4px_12px_rgba(74,52,38,0.16)] lg:min-h-0"
+              className="relative flex min-h-[46vh] min-w-0 items-center justify-center overflow-hidden rounded-[0.7rem] bg-[#f3e6cd] lg:min-h-0"
               onTouchStart={(e) => {
                 touch.current = e.touches[0]?.clientX ?? null;
               }}
@@ -291,10 +292,19 @@ function Reader({
                 if (end - start > 50) go(index - 1);
               }}
             >
+              {/* 絵の まわりの あき: 同じ 絵を ぼかして しく */}
+              {slide.panel.image && (
+                <img
+                  src={libraryImg(slide.panel.image)}
+                  alt=""
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-60 blur-2xl saturate-150"
+                />
+              )}
               {slide.panel.image ? (
                 <button
                   type="button"
-                  className="flex h-full w-full cursor-zoom-in items-center justify-center p-1"
+                  className="relative flex h-full w-full cursor-zoom-in items-center justify-center p-1"
                   onClick={() => setZoom(true)}
                   aria-label={t("library.zoom")}
                   data-testid="manga-image"
@@ -310,15 +320,15 @@ function Reader({
               ) : (
                 <img src={`${BASE}img/nexmax/book.webp`} alt="" className="h-32 w-32 opacity-80" />
               )}
-              <span className="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-black/60 px-3 pt-2 pb-1 text-xs font-extrabold text-white [&_rt]:text-white">
-                🔍 <RubyText text={t("library.zoom")} />
+              <span className="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-[#47352b]/85 px-4 pt-2 pb-1 text-sm font-extrabold text-white [&_rt]:text-white">
+                <EmojiPic ch="🔍" /> <RubyText text={t("library.zoom")} />
               </span>
               {/* 絵の 左右の めくり */}
               {index > 0 && (
                 <button
                   type="button"
                   aria-label={t("library.prev")}
-                  className="absolute top-1/2 left-2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-white/85 text-2xl font-black text-[#5c463a] shadow transition hover:bg-white"
+                  className="absolute top-1/2 left-2 grid h-14 w-14 -translate-y-1/2 place-items-center rounded-full border-4 border-white bg-[var(--c-brown)] text-3xl font-black text-white shadow-[var(--lift-s)] transition hover:brightness-110"
                   onClick={() => go(index - 1)}
                 >
                   ‹
@@ -328,7 +338,7 @@ function Reader({
                 <button
                   type="button"
                   aria-label={t("library.next")}
-                  className="absolute top-1/2 right-2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-[#f472a8]/92 text-2xl font-black text-white shadow transition hover:bg-[#f472a8]"
+                  className="absolute top-1/2 right-2 grid h-14 w-14 -translate-y-1/2 place-items-center rounded-full border-4 border-white bg-[var(--c-green)] text-3xl font-black text-white shadow-[var(--lift-s)] transition hover:brightness-110"
                   onClick={() => go(index + 1)}
                 >
                   ›
@@ -340,12 +350,12 @@ function Reader({
             <aside className="flex min-h-0 min-w-0 flex-col gap-2.5">
               <div
                 ref={textRef}
-                className="pretty-scroll flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto rounded-[16px] border-2 border-[#efe2c8] bg-[#fffef9] px-4 py-3.5 shadow-[inset_0_2px_6px_rgba(160,130,90,0.08)]"
+                className="pretty-scroll flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-2 py-2"
                 data-testid="manga-lines"
               >
                 {slide.firstOfPage && page.title && (
-                  <p className="inline-flex items-center gap-1 self-start rounded-2xl border-2 border-[#f5bf3b] bg-[#fff8de] px-3.5 pt-2.5 pb-1 text-sm font-extrabold">
-                    🎬 <R text={page.title} />
+                  <p className="inline-flex items-center gap-1.5 self-start rounded-[1.1rem] bg-[#fff0bd] px-5 pt-3 pb-1.5 text-lg font-extrabold">
+                    <EmojiPic ch="🎬" /> <R text={page.title} />
                   </p>
                 )}
                 {slide.panel.caption && (
@@ -364,19 +374,19 @@ function Reader({
                   />
                 ))}
                 {slide.firstOfPage && page.note && (
-                  <p className="cream-box rounded-2xl px-3.5 py-2 text-sm leading-relaxed font-bold">
-                    💡 <R text={page.note} />
+                  <p className="cream-box rounded-[1.1rem] px-4 pt-3 pb-2 text-base leading-relaxed font-bold">
+                    <EmojiPic ch="💡" /> <R text={page.note} />
                   </p>
                 )}
                 {panelWords.length > 0 && (
-                  <dl className="flex flex-col gap-1 rounded-2xl border-2 border-dashed border-[#c8e3f5] bg-[#f2f9ff] px-3 py-2">
+                  <dl className="flex flex-col gap-1 rounded-[1.1rem] bg-[#e2f2f3] px-4 pt-3 pb-2">
                     {panelWords.map((w) => (
                       <div key={w.term} className="flex flex-wrap items-baseline gap-x-2">
-                        <dt className="text-base font-black text-[#1c66a6]">
+                        <dt className="text-xl font-black text-[#1a5560]">
                           <R text={w.term} />
                         </dt>
-                        <dd className="text-cocoa min-w-0 flex-1 text-sm font-bold">
-                          {w.en && <span className="text-[#1c66a6]">{w.en} — </span>}
+                        <dd className="text-cocoa min-w-0 flex-1 text-base font-bold">
+                          {w.en && <span className="text-[#1a6b76]">{w.en} — </span>}
                           <R text={w.meaning} />
                         </dd>
                       </div>
@@ -385,7 +395,7 @@ function Reader({
                 )}
                 {finished && (
                   <section
-                    className="pop flex flex-col items-center gap-2 rounded-2xl bg-[linear-gradient(180deg,#fff7df,#ffeec4)] px-3 py-3 text-center"
+                    className="pop flex flex-col items-center gap-2 rounded-[var(--r-box)] bg-[#fff0bd] px-4 py-4 text-center"
                     data-testid="manga-finish"
                   >
                     <img src={`${BASE}img/nexmax/cheer.webp`} alt="" className="bob h-16 w-16" />
@@ -401,7 +411,7 @@ function Reader({
                           {manga.vocab.map((w) => (
                             <li
                               key={w.term}
-                              className="rounded-full border border-[#e3d1b2] bg-white px-2.5 pt-2 pb-1 text-sm font-extrabold"
+                              className="rounded-full bg-[#fffefa] px-3 pt-2 pb-1 text-base font-extrabold"
                               title={w.en}
                             >
                               <R text={w.term} />
@@ -422,7 +432,7 @@ function Reader({
               </div>
 
               {/* めくる ボタン */}
-              <nav className="flex shrink-0 items-center justify-between gap-2 rounded-[16px] border-2 border-[#efe2c8] bg-[#fff9ec] px-3 py-2">
+              <nav className="flex shrink-0 items-center justify-between gap-2 px-1">
                 <button
                   type="button"
                   className="btn btn-sub px-4 py-2 text-sm"
@@ -435,7 +445,7 @@ function Reader({
                 {finished ? (
                   <DoneMark label={t("library.read")} testId="manga-read-mark" />
                 ) : (
-                  <span className="text-cocoa hidden text-[11px] font-bold sm:inline">
+                  <span className="text-cocoa hidden text-sm font-bold sm:inline">
                     <RubyText text={t("library.keys")} />
                   </span>
                 )}
@@ -451,7 +461,7 @@ function Reader({
                 ) : (
                   <button
                     type="button"
-                    className="btn btn-coral px-5 py-2 text-sm"
+                    className="btn btn-primary px-7 py-2 text-lg"
                     onClick={() => go(index + 1)}
                     data-testid="manga-next"
                   >
@@ -484,7 +494,7 @@ function Line({
   return (
     <div className="flex flex-col items-start gap-1">
       <span
-        className="inline-flex items-center gap-1.5 rounded-full px-2.5 pt-2 pb-1 text-xs font-black text-white [&_rt]:text-white"
+        className="inline-flex items-center gap-1.5 rounded-full px-4 pt-2.5 pb-1 text-base font-black text-white [&_rt]:text-white"
         style={{ background: speaker?.color ?? NARRATION }}
       >
         <R text={speaker?.name ?? fallback} />
@@ -494,7 +504,7 @@ function Line({
           </span>
         )}
       </span>
-      <p className="text-ink pl-1 text-lg leading-loose font-bold break-words whitespace-pre-line">
+      <p className="text-ink pl-1 text-xl leading-loose font-bold break-words whitespace-pre-line">
         <R text={text} />
       </p>
     </div>

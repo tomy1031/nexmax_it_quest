@@ -55,7 +55,7 @@ function LockCard({ lock }: { lock: NonNullable<PlayState["lock"]> }) {
 
   return (
     <div
-      className="pointer-events-auto absolute inset-0 z-20 grid place-items-center bg-[#3b2c23]/55 px-4 pt-[var(--hud-bar)] pb-4"
+      className="veil pointer-events-auto absolute inset-0 z-20 grid place-items-center px-4 pt-[var(--hud-bar)] pb-4"
       data-testid="lock"
     >
       {checking && <LoadingStrip />}

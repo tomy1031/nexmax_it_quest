@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { block, box, cyl, merge, paint, ring } from "@/factory/kit";
+import { artBand, artPart, mergeArt } from "@/factory/art-parts";
+import { block, box, cyl, merge, paint, ring, shade } from "@/factory/kit";
 import type { Rect, V3 } from "@/three/layout";
 
 /**
@@ -97,8 +98,10 @@ export const KONBINI_BLOCKS: Rect[] = [
 
 // ── 色 ──
 const WHITE = "#fbfcfd";
+/** かべ（あたたかい クリーム）。 */
+const WALL = "#fbf9f3";
 const PANEL = "#f1f4f7";
-const STEEL = "#cfd6dd";
+const STEEL = "#e2e6e9";
 const DARK = "#3b4350";
 /** 店の 色（看板・制服・線）。KonbiniScene の 看板と 札も これを 使う。 */
 export const BRAND = "#2f8fd6";
@@ -106,33 +109,44 @@ export const BRAND = "#2f8fd6";
 export const BRAND_SUB = "#6cc04a";
 /** 看板の 地の 色（白い 字が 読める こい 青）。 */
 export const BRAND_DARK = "#1f6fb4";
-const PRODUCT = [
-  "#e8453c",
-  "#ff8a3d",
-  "#ffd23f",
-  "#59b35a",
-  "#2f9c8f",
-  "#3f8fd8",
-  "#5b6bd6",
-  "#a35bd0",
-  "#f06aa2",
-  "#8a5a3a",
-  "#f4efe4",
-  "#2f7d5b",
+/** 包みの 絵（mise-goods）の ますごとの 地の 色。箱の 横と 上は この 色に なる。 */
+const GOODS_COLOR = [
+  ...["#ffc83d", "#f58a3c", "#f7a5b4", "#7cc268", "#b9a0e6", "#8fd0ee", "#a8704d", "#f3dfb4"],
+  ...["#6fb1e6", "#e65a4f", "#f9bccb", "#a9d487", "#9adbe3", "#f6b14a", "#f4877a", "#ffe08c"],
+  ...["#d8453c", "#3f86c6", "#3f8a5a", "#c98a2e", "#ffffff", "#e9d3ae", "#cfe5a6", "#c9a27c"],
+  ...["#6cb8ec", "#bfe07a", "#fbc9d8", "#a7e0dc", "#cfe9f7", "#cdb8ea", "#ffd59a", "#ffd98f"],
 ];
-const LABEL = ["#ffffff", "#fff3b8", "#ffe1e1", "#dff3ff", "#2a2d33", "#ffd23f", "#e8453c"];
-const DRINK = [
-  "#7fb24a",
-  "#b9772f",
-  "#5a2d1c",
-  "#cfeaf7",
-  "#ff9d2e",
-  "#ffe14d",
-  "#f4e7d0",
-  "#e8453c",
-  "#8ad1e8",
-  "#c79bd6",
+/** 飲み物の 絵（mise-drinks）の ますごとの 中身の 色と、ふたの 色。 */
+const DRINK_COLOR: [string, string][] = [
+  ["#a9cf62", "#3f8a4a"],
+  ["#d29a4a", "#ffffff"],
+  ["#6b4330", "#5f3a28"],
+  ["#dff1fa", "#2f86c8"],
+  ["#ffb04a", "#ef8a2c"],
+  ["#a57cd0", "#ffffff"],
+  ["#ffe873", "#e3b51f"],
+  ["#f58f9c", "#ffffff"],
+  ["#f9bccd", "#ea7a9c"],
+  ["#fbf6ea", "#3f8fd8"],
+  ["#8f82cf", "#7464bd"],
+  ["#a6e6c0", "#2fa56a"],
+  ["#d6ecf9", "#2f78c8"],
+  ["#f7a48c", "#d8452f"],
+  ["#f6d989", "#e0982c"],
+  ["#b9604a", "#ffffff"],
 ];
+/** 商品の 種類ごとに 使う ます。 */
+const CELLS = {
+  bag: [0, 1, 2, 3, 4, 5, 6, 7, 30],
+  box: [8, 9, 10, 11, 12, 13, 14, 15, 20, 21, 22, 23],
+  small: [4, 6, 9, 10, 11, 15],
+  cup: [16, 17, 18, 19],
+  care: [24, 25, 26, 27, 28, 29, 31],
+  bottle: [0, 1, 2, 3, 4, 5, 6, 8, 12, 14],
+  can: [2, 7, 10, 11, 13, 15, 4, 6],
+  carton: [9, 9, 13, 6, 9, 8],
+  yogurt: [8, 9, 10, 4, 6, 13],
+} as const;
 
 // ── 道具（スーパーの 場面 supermarket-parts.ts も 使う） ──
 /** 決まった 乱数（種が 同じなら、いつも 同じ ならび）。 */
@@ -202,11 +216,14 @@ export function put(geos: THREE.BufferGeometry[], pos: V3, rotY = 0): THREE.Buff
 }
 
 // ── たなの 商品 ──
-export type Kind = "box" | "bag" | "cup" | "bottle" | "can" | "small" | "carton" | "mag";
+/** care は 日用品（洗剤・ティッシュ）、med は 薬の 箱、yogurt は ヨーグルトや ゼリーの 小さい カップ。 */
+export type Kind =
+  "box" | "bag" | "cup" | "bottle" | "can" | "small" | "carton" | "mag" | "care" | "med" | "yogurt";
 
 /**
  * たなの 1段ぶんの 商品。ここでは「左から 右へ x 0〜len に ならび、手前（+z）を 向く」形で 作る。
- * 同じ 商品を 2〜3こ ならべて（本物の 店の ならべ方）、すき間なく つめる。
+ * 同じ 商品を 2〜3こ ならべて（本物の 店の ならべ方）、すき間なく つめる。前の 面は 包みの 絵（art-parts.tsx）
+ * なので、まとめる ときは mergeArt を 使い、場面に PartsArt を 置く。
  */
 export function stockRow(
   len: number,
@@ -218,82 +235,90 @@ export function stockRow(
   const r = rng(seed);
   const out: THREE.BufferGeometry[] = [];
   let x = 0.015;
-  let guard = 0;
-  while (x < len - 0.05 && guard < 200) {
-    guard += 1;
-    const c = pick(r, kind === "bottle" || kind === "can" ? DRINK : PRODUCT);
-    let l = pick(r, LABEL);
-    if (l === c) l = "#ffffff";
-    const n = 2 + Math.floor(r() * 2);
-    const hk = 0.7 + r() * 0.3;
+  let last = -1;
+  for (let guard = 0; x < len - 0.05 && guard < 200; guard += 1) {
+    const cells: readonly number[] =
+      kind === "mag" ? [0, 1, 2, 3, 4, 5, 7] : kind === "med" ? ALL_MED : CELLS[kind];
+    let cell = pick(r, cells);
+    if (cell === last) cell = cells[(cells.indexOf(cell) + 1) % cells.length]!;
+    last = cell;
+    const n = kind === "mag" ? 1 : 2 + Math.floor(r() * 2);
+    const hk = 0.72 + r() * 0.28;
     const wk = r();
     for (let i = 0; i < n; i += 1) {
-      const made = item(kind, x, c, l, hk, wk, maxH, depth, out);
+      const before = out.length;
+      const made = item(kind, x, cell, hk, wk, maxH, depth, out);
       if (x + made > len) {
         // はみ出した 分は 取りのぞく
-        out.length -= itemParts(kind);
+        out.length = before;
         x = len;
         break;
       }
-      x += made + 0.008;
+      x += made + 0.006;
     }
-    x += 0.012;
+    x += 0.008;
   }
   return out;
 }
-
-function itemParts(kind: Kind): number {
-  switch (kind) {
-    case "bottle":
-      return 4;
-    case "cup":
-      return 6;
-    case "can":
-      return 4;
-    case "carton":
-      return 3;
-    default:
-      return 2;
-  }
-}
+const ALL_MED = Array.from({ length: 24 }, (_, i) => i);
 
 /** 商品を 1こ 足す。もどす 値は 使った 幅。 */
 function item(
   kind: Kind,
   x: number,
-  c: string,
-  l: string,
+  cell: number,
   hk: number,
   wk: number,
   maxH: number,
   depth: number,
   out: THREE.BufferGeometry[],
 ): number {
+  const pack = (w: number, h: number, sheet: "mise-goods" | "mise-medicine", c: string, y = 0) => {
+    out.push(
+      block(w, h, depth, c, { pos: [x + w / 2, y, -depth / 2], round: 0.01, surf: null }),
+      artPart(sheet, { at: [x + w / 2, y + h / 2, 0.002], size: [w - 0.008, h - 0.01], cell }),
+    );
+    return w;
+  };
+  const color = GOODS_COLOR[cell] ?? "#ffffff";
   switch (kind) {
-    case "box": {
-      const w = 0.1 + wk * 0.07;
-      const h = maxH * hk;
+    case "box":
+      return pack(0.12 + wk * 0.06, maxH * hk, "mise-goods", color);
+    case "care":
+      return pack(0.13 + wk * 0.05, maxH * (0.8 + hk * 0.2), "mise-goods", color);
+    case "small":
+      return pack(0.075 + wk * 0.03, Math.min(maxH, 0.085 + hk * 0.045), "mise-goods", color);
+    case "med": {
+      // 小さい 箱は 2だんに 重ねる
+      const w = 0.125 + wk * 0.05;
+      const h = Math.min(maxH / 2, w * 0.98);
+      pack(w, h, "mise-medicine", "#f6f8fa", h);
+      return pack(w, h, "mise-medicine", "#f6f8fa");
+    }
+    case "yogurt": {
+      const rr = 0.044;
+      const cx = x + rr;
+      const [, lid] = DRINK_COLOR[cell]!;
       out.push(
-        block(w, h, depth, c, { pos: [x + w / 2, 0, -depth / 2] }),
-        box(w * 0.72, h * 0.34, 0.006, l, { pos: [x + w / 2, h * 0.6, 0.002] }),
+        cup(rr, rr * 0.8, 0.078, "#fffdf6", [cx, 0, -rr], 10),
+        cup(rr, rr * 0.8, 0.078, "#fffdf6", [cx, 0, -rr - 0.1], 6),
+        cup(rr * 1.06, rr * 1.06, 0.007, lid, [cx, 0.078, -rr], 10),
+        cup(rr * 1.06, rr * 1.06, 0.007, lid, [cx, 0.078, -rr - 0.1], 6),
+        artBand("mise-drinks", cell, rr * 0.82, 0.076, [cx, 0.001, -rr + 0.0005], rr * 1.01),
       );
-      return w;
+      return rr * 2;
     }
     case "bag": {
-      const w = 0.15 + wk * 0.04;
-      const h = maxH * (0.85 + hk * 0.15);
+      // ふくろ（上と 下の とじた 所だけ うすい）
+      const w = 0.16 + wk * 0.03;
+      const h = maxH * (0.82 + hk * 0.18);
       out.push(
-        block(w, h, depth, c, { pos: [x + w / 2, 0, -depth / 2] }),
-        box(w * 0.6, h * 0.42, 0.006, l, { pos: [x + w / 2, h * 0.5, 0.002] }),
-      );
-      return w;
-    }
-    case "small": {
-      const w = 0.07 + wk * 0.04;
-      const h = Math.min(maxH, 0.06 + hk * 0.05);
-      out.push(
-        block(w, h, depth, c, { pos: [x + w / 2, 0, -depth / 2] }),
-        box(w * 0.7, h * 0.4, 0.006, l, { pos: [x + w / 2, h * 0.55, 0.002] }),
+        block(w * 0.94, h * 0.86, depth, color, {
+          pos: [x + w / 2, h * 0.05, -depth / 2],
+          round: 0.02,
+          surf: null,
+        }),
+        artPart("mise-goods", { at: [x + w / 2, h / 2, 0.003], size: [w, h], cell }),
       );
       return w;
     }
@@ -301,55 +326,81 @@ function item(
       const w = 0.2;
       const h = 0.27;
       out.push(
-        box(w, h, 0.016, c, { pos: [x + w / 2, h / 2, -0.04], rot: [-0.28, 0, 0] }),
-        box(w * 0.8, h * 0.22, 0.004, l, {
-          pos: [x + w / 2, h * 0.78, 0.0],
-          rot: [-0.28, 0, 0],
+        box(w, h, 0.012, "#fffdf6", { pos: [x + w / 2, h / 2, -0.04], rot: [-0.28, 0, 0] }),
+        artPart("mise-civic", {
+          at: [x + w / 2, h / 2 + 0.002, -0.033],
+          size: [w, h],
+          pitch: -0.28,
+          cell,
         }),
       );
       return w;
     }
     case "carton": {
-      const w = 0.075;
+      // 屋根の 形の 紙パック（牛乳・ジュース）
+      const w = 0.078;
       const h = Math.min(maxH, 0.2);
+      const roof = new THREE.CylinderGeometry(w, w, w, 3).rotateZ(Math.PI / 2);
+      roof.rotateX(-Math.PI / 2).computeBoundingBox();
+      const b = roof.boundingBox!;
+      roof.scale(1, (h * 0.2) / (b.max.y - b.min.y), (w * 0.98) / (b.max.z - b.min.z));
+      roof.computeBoundingBox();
+      roof.translate(x + w / 2, h * 0.78 - roof.boundingBox!.min.y, -w / 2);
       out.push(
-        block(w, h * 0.86, w, "#fdfdfd", { pos: [x + w / 2, 0, -w / 2] }),
-        block(w * 0.7, h * 0.14, w * 0.3, "#fdfdfd", { pos: [x + w / 2, h * 0.86, -w / 2] }),
-        box(w * 1.02, h * 0.34, w * 1.02, c, { pos: [x + w / 2, h * 0.36, -w / 2] }),
+        block(w, h * 0.78, w, "#fdfdfd", { pos: [x + w / 2, 0, -w / 2], round: 0 }),
+        paint(roof, "#eef3f6"),
+        artPart("mise-drinks", {
+          at: [x + w / 2, h * 0.39, 0.002],
+          size: [w, h * 0.76],
+          cell,
+          crop: [0.24, 0, 0.76, 1],
+        }),
       );
       return w;
     }
     case "cup": {
-      const rr = 0.05;
-      const w = rr * 2;
-      for (const z of [-rr, -rr - 0.125]) {
-        out.push(
-          cup(rr, rr * 0.74, 0.1, "#fdfdfd", [x + rr, 0, z]),
-          band(rr * 0.93, 0.045, c, [x + rr, 0.035, z], 8),
-          cyl(rr * 1.02, 0.008, l, { pos: [x + rr, 0.104, z] }, 8),
-        );
-      }
-      return w;
+      const rr = 0.058;
+      const h = 0.118;
+      const cx = x + rr;
+      out.push(
+        cup(rr, rr * 0.78, h, "#fffaf0", [cx, 0, -rr - 0.12], 8),
+        cup(rr, rr * 0.78, h, "#fffaf0", [cx, 0, -rr], 10),
+        cup(rr * 1.05, rr * 1.05, 0.01, color, [cx, h, -rr], 10),
+        cup(rr * 1.05, rr * 1.05, 0.01, color, [cx, h, -rr - 0.12], 8),
+        artBand("mise-goods", cell, rr * 0.79, h, [cx, 0, -rr + 0.001], rr * 1.01),
+      );
+      return rr * 2;
     }
     case "can": {
-      const rr = 0.031;
-      for (const z of [-rr, -rr - 0.07]) {
-        out.push(
-          cyl(rr, 0.115, c, { pos: [x + rr, 0.0575, z] }, 6),
-          band(rr * 1.03, 0.04, l, [x + rr, 0.04, z]),
-        );
-      }
+      const rr = 0.033;
+      const [liquid] = DRINK_COLOR[cell]!;
+      const h = 0.122;
+      out.push(
+        cyl(rr, h, liquid, { pos: [x + rr, h / 2, -rr - 0.07] }, 6),
+        cyl(rr, h, liquid, { pos: [x + rr, h / 2, -rr] }, 8),
+        cyl(rr * 0.9, 0.006, "#dfe6ec", { pos: [x + rr, h + 0.002, -rr] }, 8),
+        artBand("mise-drinks", cell, rr * 1.02, h * 0.94, [x + rr, h * 0.03, -rr]),
+      );
       return rr * 2;
     }
     case "bottle": {
-      const rr = 0.036;
+      const rr = 0.037;
       const h = Math.min(maxH, 0.23);
       const cx = x + rr;
+      const [liquid, cap] = DRINK_COLOR[cell]!;
+      const body = new THREE.LatheGeometry(
+        [
+          [rr * 0.94, 0],
+          [rr, h * 0.05],
+          [rr, h * 0.62],
+          [rr * 0.42, h * 0.86],
+        ].map(([a, b]) => new THREE.Vector2(a, b)),
+        8,
+      );
       out.push(
-        cyl(rr, h * 0.72, c, { pos: [cx, h * 0.36, -rr] }, 6),
-        cup(rr * 0.42, rr, h * 0.16, c, [cx, h * 0.72, -rr], 6),
-        cyl(rr * 0.46, h * 0.12, hk > 0.85 ? "#ffffff" : l, { pos: [cx, h * 0.94, -rr] }, 6),
-        band(rr * 1.04, h * 0.3, l, [cx, h * 0.24, -rr]),
+        paint(body, liquid).translate(cx, 0, -rr),
+        cup(rr * 0.45, rr * 0.45, h * 0.12, cap, [cx, h * 0.85, -rr], 6),
+        artBand("mise-drinks", cell, rr * 1.03, h * 0.36, [cx, h * 0.18, -rr]),
       );
       return rr * 2;
     }
@@ -508,13 +559,50 @@ export function bagGeometry(): THREE.BufferGeometry {
   ]);
 }
 
-// ── ポスター（字の 無い 色の 板） ──
+// ── ポスター（poster は 病院の 場面 clinic-parts.ts が 使う） ──
 export function poster(w: number, h: number, bg: string, accent: string): THREE.BufferGeometry[] {
   return [
     box(w, h, 0.012, bg),
     box(w * 0.86, h * 0.2, 0.006, "#ffffff", { pos: [0, h * 0.26, 0.008] }),
     box(w * 0.5, h * 0.34, 0.006, accent, { pos: [-w * 0.16, -h * 0.14, 0.008] }),
     box(w * 0.22, h * 0.22, 0.006, "#ffffff", { pos: [w * 0.28, -h * 0.18, 0.008] }),
+  ];
+}
+
+/** 入口の 足ふきマット（床の 絵 LifeFinish より 少し 上。ふちの ゴムと、毛の ある 面）。 */
+export function doorMat(
+  x: number,
+  z: number,
+  w: number,
+  d: number,
+  color: string,
+): THREE.BufferGeometry[] {
+  return [
+    box(w, 0.02, d, shade(color, 0.72), { pos: [x, 0.01, z], surf: null }),
+    box(w - 0.12, 0.024, d - 0.12, color, { pos: [x, 0.012, z], surf: "carpet" }),
+  ];
+}
+
+/** 売り場の 絵（mise-posters）を 白い ふちの 板に はる。back を 書くと うらにも はる（たなの 上に 立つ 板）。 */
+export function shopPoster(
+  w: number,
+  h: number,
+  cell: number,
+  back?: number,
+): THREE.BufferGeometry[] {
+  return [
+    box(w + 0.03, h + 0.03, 0.016, "#fffaf0", { surf: null }),
+    artPart("mise-posters", { at: [0, 0, 0.011], size: [w, h], cell }),
+    ...(back === undefined
+      ? []
+      : [artPart("mise-posters", { at: [0, 0, -0.011], size: [w, h], yaw: Math.PI, cell: back })]),
+  ];
+}
+/** 役所・銀行の かべの たて長の 絵（mise-civic）を 木の がくに 入れる。 */
+export function civicPoster(w: number, h: number, cell: number): THREE.BufferGeometry[] {
+  return [
+    box(w + 0.05, h + 0.05, 0.024, "#d9ab74", { surf: null }),
+    artPart("mise-civic", { at: [0, 0, 0.0145], size: [w, h], cell }),
   ];
 }
 
@@ -560,10 +648,8 @@ function gondola(cx: number, index: number): THREE.BufferGeometry[] {
   parts.push(
     box(0.9, 1.4, 0.03, PANEL, { pos: [cx, 0.7, ez + 0.015] }),
     block(0.9, 0.1, 0.32, STEEL, { pos: [cx, 0, ez + 0.16] }),
-    // 上の 色の 板（字は 無い）
-    box(0.9, 0.3, 0.03, index === 0 ? "#e8453c" : "#ff8a3d", { pos: [cx, 1.58, ez + 0.04] }),
-    box(0.7, 0.08, 0.01, "#ffffff", { pos: [cx, 1.62, ez + 0.06] }),
-    box(0.4, 0.06, 0.01, BRAND_SUB, { pos: [cx, 1.5, ez + 0.06] }),
+    // 上の 売り場の 絵（字は 無い）
+    ...put(shopPoster(0.86, 0.36, index === 0 ? 4 : 2, index === 0 ? 0 : 3), [cx, 1.62, ez + 0.04]),
   );
   [0.1, 0.5, 0.9].forEach((y, lv) => {
     parts.push(box(0.9, 0.025, 0.3, WHITE, { pos: [cx, y, ez + 0.17] }));
@@ -615,14 +701,43 @@ function fridges(): THREE.BufferGeometry[] {
     );
   }
   // 上の かべの ポスター（看板の 左右）
-  const posters: [number, string, string][] = [
-    [-3.55, "#3f8fd8", "#ffd23f"],
-    [-2.55, "#e8453c", "#ffd23f"],
-    [1.4, "#59b35a", "#ffffff"],
-    [2.4, "#ff8a3d", "#fff3b8"],
+  const posters: [number, number][] = [
+    [-3.6, 3],
+    [-2.55, 4],
+    [1.4, 1],
+    [2.45, 0],
   ];
-  for (const [x, bg, ac] of posters) parts.push(...put(poster(0.8, 0.5, bg, ac), [x, 2.62, -3.34]));
+  for (const [x, cell] of posters)
+    parts.push(...put(shopPoster(0.96, 0.48, cell), [x, 2.64, -3.34]));
   return parts;
+}
+
+/** ガラスの ななめの 光（すける ガラスの 上に 重ねると、そこだけ 白く 見える）。まん中が 原点、+z を 向く。 */
+export function glint(w: number, h: number): THREE.BufferGeometry[] {
+  const lean = h * 0.32;
+  return [
+    [-0.18, 0.16],
+    [0.1, 0.05],
+  ].map(([at, wide]) => {
+    const x = w * at!;
+    const d = w * wide!;
+    const g = new THREE.BufferGeometry();
+    const quad = [
+      [x - lean / 2, -h / 2],
+      [x - lean / 2 + d, -h / 2],
+      [x + lean / 2 + d, h / 2],
+      [x + lean / 2, h / 2],
+    ].map(([px, py]) => [Math.max(-w / 2, Math.min(w / 2, px!)), py!, 0]);
+    g.setAttribute(
+      "position",
+      new THREE.Float32BufferAttribute(
+        [0, 1, 2, 0, 2, 3].flatMap((i) => quad[i]!),
+        3,
+      ),
+    );
+    g.computeVertexNormals();
+    return paint(g, "#ffffff");
+  });
 }
 
 /** 冷蔵庫の ガラスの ドア（すける 素材で 出す）。 */
@@ -631,11 +746,15 @@ export function fridgeGlassGeometry(): THREE.BufferGeometry {
   for (let d = 0; d < FRIDGE_DOORS; d += 1) {
     const cx = FRIDGE_X0 + d * FRIDGE_DOOR_W + FRIDGE_DOOR_W / 2;
     parts.push(box(0.99, 1.7, 0.012, "#ffffff", { pos: [cx, 1.1, FRIDGE_FRONT_Z] }));
+    for (const dz of [0.012, 0.016])
+      parts.push(...put(glint(0.93, 1.66), [cx, 1.1, FRIDGE_FRONT_Z + dz]));
   }
   // 温かい 食べ物の ケースの ガラス（客の 側と 入口の 側）
   parts.push(
     box(0.49, 0.5, 0.012, "#fffbe5", { pos: [COUNTER_X, COUNTER_Y + 0.31, HOT_CASE_Z + 0.31] }),
     box(0.012, 0.5, 0.6, "#ffffff", { pos: [COUNTER_X - 0.25, COUNTER_Y + 0.31, HOT_CASE_Z] }),
+    ...put(glint(0.46, 0.48), [COUNTER_X, COUNTER_Y + 0.31, HOT_CASE_Z + 0.32]),
+    ...put(glint(0.58, 0.48), [COUNTER_X - 0.26, COUNTER_Y + 0.31, HOT_CASE_Z], -Math.PI / 2),
   );
   return merge(parts);
 }
@@ -667,11 +786,11 @@ function chilledCase(): THREE.BufferGeometry[] {
     ...put(stockRow(1.95, "bottle", 702, 0.24), [-4.3, 0.4, CASE_Z1 - 1.8], Math.PI / 2),
     ...put(stockRow(1.7, "bottle", 703, 0.22), [-4.42, 0.4, CASE_Z1 - 0.06], Math.PI / 2),
     ...put(stockRow(1.95, "carton", 704, 0.2), [-4.42, 0.4, CASE_Z1 - 1.8], Math.PI / 2),
-    ...put(stockRow(3.7, "cup", 705, 0.2), [-4.56, 0.4, CASE_Z1 - 0.06], Math.PI / 2),
+    ...put(stockRow(3.7, "yogurt", 705, 0.2), [-4.56, 0.4, CASE_Z1 - 0.06], Math.PI / 2),
   );
   // 選べる 商品の 列の おく（z -3.25〜-2.45）: デザートと 小さい 商品
   parts.push(
-    ...put(stockRow(0.82, "cup", 711), [-4.42, CASE_SHELF_Y[1], -2.43], Math.PI / 2),
+    ...put(stockRow(0.82, "yogurt", 711), [-4.42, CASE_SHELF_Y[1], -2.43], Math.PI / 2),
     ...put(stockRow(0.82, "small", 712, 0.12, 0.2), [-4.42, CASE_SHELF_Y[0], -2.43], Math.PI / 2),
     ...put(stockRow(0.82, "box", 713, 0.2, 0.18), [-4.66, CASE_SHELF_Y[0], -2.43], Math.PI / 2),
   );
@@ -684,20 +803,34 @@ function hotCase(): THREE.BufferGeometry[] {
   const y = COUNTER_Y;
   const z = HOT_CASE_Z;
   const parts: THREE.BufferGeometry[] = [
-    box(0.5, 0.06, 0.64, DARK, { pos: [x, y + 0.03, z] }),
-    box(0.5, 0.06, 0.64, DARK, { pos: [x, y + 0.59, z] }),
+    box(0.52, 0.06, 0.66, "#f4f6f8", { pos: [x, y + 0.03, z] }),
+    // 屋根（明るい 金属。店の 色の 線）
+    box(0.54, 0.075, 0.68, "#f6f8fa", { pos: [x, y + 0.6, z], round: 0.03 }),
+    box(0.56, 0.018, 0.7, BRAND, { pos: [x, y + 0.575, z] }),
     box(0.02, 0.5, 0.64, "#fff1d6", { pos: [x + 0.24, y + 0.31, z] }),
-    box(0.5, 0.5, 0.02, DARK, { pos: [x, y + 0.31, z - 0.31] }),
-    box(0.44, 0.012, 0.58, "#e9c07a", { pos: [x, y + 0.2, z] }),
-    box(0.44, 0.012, 0.58, "#e9c07a", { pos: [x, y + 0.39, z] }),
+    box(0.5, 0.5, 0.02, "#f3e4c8", { pos: [x, y + 0.31, z - 0.31], surf: null }),
+    ...[-0.31, 0.31].map((dz) =>
+      box(0.022, 0.5, 0.022, STEEL, { pos: [x - 0.24, y + 0.31, z + dz] }),
+    ),
+    box(0.44, 0.014, 0.58, "#dfe5ea", { pos: [x, y + 0.2, z] }),
+    box(0.44, 0.014, 0.58, "#dfe5ea", { pos: [x, y + 0.39, z] }),
   ];
   // 下: からあげ（日本の 素材。HOT_KARAAGE を KonbiniScene が 置く）／中: フライドチキン／上: 肉まん
   // （札は KonbiniScene の HotCaseSign。上から 順に 同じ ならび）
   for (let i = 0; i < 4; i += 1) {
-    const zz = z - 0.2 + i * 0.13;
-    parts.push(blob(0.05, 0.022, 0.04, "#d89a3c", [x - 0.08, y + 0.228, zz]));
-    parts.push(blob(0.05, 0.022, 0.04, "#c88a30", [x + 0.06, y + 0.228, zz]));
-    parts.push(blob(0.05, 0.04, 0.05, "#fffaf0", [x - 0.06, y + 0.43, zz]));
+    const zz = z - 0.21 + i * 0.14;
+    for (const [dx, k] of [
+      [-0.13, 0],
+      [0.03, 1],
+    ] as const) {
+      const dz = k * 0.02;
+      parts.push(
+        blob(0.062, 0.03, 0.05, i % 2 === k ? "#dda04a" : "#cf8f36", [x + dx, y + 0.236, zz + dz]),
+        blob(0.028, 0.02, 0.026, "#e8b45f", [x + dx - 0.02, y + 0.25, zz + dz + 0.02]),
+        blob(0.062, 0.05, 0.062, "#fff8ec", [x + dx, y + 0.44, zz + dz]),
+        blob(0.016, 0.012, 0.016, "#f3e2c8", [x + dx, y + 0.49, zz + dz]),
+      );
+    }
   }
   return parts;
 }
@@ -781,20 +914,19 @@ function front(): THREE.BufferGeometry[] {
     box(1.86, 0.12, 0.12, "#aab3bd", { pos: [DOOR_X, DOOR_H + 0.07, z - 0.02] }),
     box(0.16, 0.05, 0.08, "#2a2d33", { pos: [DOOR_X, DOOR_H + 0.03, z - 0.1] }),
     // 足ふきマット
-    box(1.7, 0.012, 0.9, "#4f7d6c", { pos: [DOOR_X, 0.006, 3.35] }),
-    box(1.5, 0.014, 0.7, "#3f6b5b", { pos: [DOOR_X, 0.007, 3.35] }),
+    ...doorMat(DOOR_X, 3.35, 1.7, 0.9, "#5f9682"),
   ];
   for (const x of [-4.97, -3.35, -1.7, -0.05, DOOR_X - 0.9, DOOR_X + 0.9, 4.97])
     parts.push(box(0.07, 2.6, 0.08, STEEL, { pos: [x, 1.3, z] }));
   // 窓の ポスター（店の 中を 向く）
-  const posters: [number, string, string][] = [
-    [-4.15, "#e8453c", "#ffd23f"],
-    [-2.5, "#3f8fd8", "#ffffff"],
-    [-0.9, "#59b35a", "#ffd23f"],
-    [4.2, "#ff8a3d", "#fff3b8"],
+  const posters: [number, number][] = [
+    [-4.15, 1],
+    [-2.5, 3],
+    [-0.9, 2],
+    [4.2, 0],
   ];
-  for (const [x, bg, ac] of posters)
-    parts.push(...put(poster(0.75, 0.55, bg, ac), [x, 2.15, z - 0.05], Math.PI));
+  for (const [x, cell] of posters)
+    parts.push(...put(shopPoster(0.94, 0.47, cell), [x, 2.2, z - 0.05], Math.PI));
 
   // 雑誌の たな（窓の 下。3段）
   const rx0 = -4.4;
@@ -852,12 +984,12 @@ function front(): THREE.BufferGeometry[] {
 /** 店の 形（床・かべ・天井・たな・冷蔵庫・ケース・レジの 台・入口。1つに まとめる）。 */
 export function roomGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [
-    // 床（白い タイル。うすい 市松もよう）・天井・かべ
-    box(ROOM_W, 0.1, ROOM_D, "#f4f6f8", { pos: [0, -0.05, 0] }),
-    box(ROOM_W, 0.1, ROOM_D, "#ffffff", { pos: [0, WALL_H + 0.05, 0] }),
-    box(ROOM_W, WALL_H, 0.2, WHITE, { pos: [0, WALL_H / 2, -4.1] }),
-    box(0.2, WALL_H, ROOM_D, WHITE, { pos: [-5.1, WALL_H / 2, 0] }),
-    box(0.2, WALL_H, ROOM_D, WHITE, { pos: [5.1, WALL_H / 2, 0] }),
+    // 床（タイルの 目は shop-floor.ts）・天井・かべ
+    box(ROOM_W, 0.1, ROOM_D, "#f7f5f0", { pos: [0, -0.05, 0], surf: "stone" }),
+    box(ROOM_W, 0.1, ROOM_D, "#ffffff", { pos: [0, WALL_H + 0.05, 0], surf: null }),
+    box(ROOM_W, WALL_H, 0.2, WALL, { pos: [0, WALL_H / 2, -4.1] }),
+    box(0.2, WALL_H, ROOM_D, WALL, { pos: [-5.1, WALL_H / 2, 0] }),
+    box(0.2, WALL_H, ROOM_D, WALL, { pos: [5.1, WALL_H / 2, 0] }),
     // 左右の かべの 店の 色の 線
     box(0.02, 0.12, ROOM_D, BRAND, { pos: [-4.99, 2.36, 0] }),
     box(0.02, 0.035, ROOM_D, BRAND_SUB, { pos: [-4.99, 2.45, 0] }),
@@ -868,29 +1000,35 @@ export function roomGeometry(): THREE.BufferGeometry {
     box(0.3, 0.3, 0.02, "#b9d6e6", { pos: [4.1, 1.5, -3.955] }),
     box(0.04, 0.12, 0.04, "#8f99a5", { pos: [3.8, 1.0, -3.95] }),
     // 天井の 防犯カメラ
-    blob(0.07, 0.05, 0.07, "#2a2d33", [2.9, 2.97, 1.7]),
-    blob(0.07, 0.05, 0.07, "#2a2d33", [-3.2, 2.97, -2.6]),
+    ...[
+      [2.4, 2.1],
+      [-2.4, -1.65],
+    ].flatMap(([x, z]) => [
+      cyl(0.075, 0.03, "#ffffff", { pos: [x!, WALL_H - 0.015, z!] }, 14),
+      paint(new THREE.SphereGeometry(0.055, 14, 7), "#7d879a").translate(x!, WALL_H - 0.035, z!),
+    ]),
+    // 天井の 板の つぎ目（60cm）
+    ...Array.from({ length: 15 }, (_, i) =>
+      box(0.012, 0.004, ROOM_D, "#dfe5ea", { pos: [-4.2 + i * 0.6, WALL_H - 0.002, 0] }),
+    ),
+    ...Array.from({ length: 12 }, (_, i) =>
+      box(ROOM_W, 0.004, 0.012, "#dfe5ea", { pos: [0, WALL_H - 0.002, -3.3 + i * 0.6] }),
+    ),
   ];
-  for (let x = 0; x < ROOM_W; x += 1)
-    for (let z = 0; z < ROOM_D; z += 1)
-      if ((x + z) % 2 === 0)
-        parts.push(box(1, 0.004, 1, "#ffffff", { pos: [-4.5 + x, 0.002, -3.5 + z] }));
   // かべの ポスター（左: ケースの 上／右: たなの 上）
-  const left: [number, string, string][] = [
-    [-2.6, "#ff8a3d", "#ffffff"],
-    [-1.4, "#59b35a", "#fff3b8"],
-    [-0.2, "#e8453c", "#ffd23f"],
-    [1.5, "#3f8fd8", "#ffd23f"],
-  ];
-  for (const [z, bg, ac] of left)
-    parts.push(...put(poster(0.9, 0.4, bg, ac), [-4.98, 2.72, z], Math.PI / 2));
-  const right: [number, string, string][] = [
-    [-1.8, "#a35bd0", "#ffd23f"],
-    [-0.5, "#2f9c8f", "#ffffff"],
-    [0.8, "#f06aa2", "#fff3b8"],
-  ];
-  for (const [z, bg, ac] of right)
-    parts.push(...put(poster(0.9, 0.36, bg, ac), [4.975, 2.76, z], -Math.PI / 2));
+  for (const [z, cell] of [
+    [-2.6, 7],
+    [-1.4, 0],
+    [-0.2, 2],
+    [1.5, 5],
+  ] as const)
+    parts.push(...put(shopPoster(0.92, 0.42, cell), [-4.98, 2.73, z], Math.PI / 2));
+  for (const [z, cell] of [
+    [-1.8, 3],
+    [-0.5, 1],
+    [0.8, 4],
+  ] as const)
+    parts.push(...put(shopPoster(0.88, 0.4, cell), [4.975, 2.77, z], -Math.PI / 2));
   // 天井から 下げる 板は 置かない（入口から 見て、おくの かべの 店の 名前の 札を かくす）
   parts.push(
     ...GONDOLA_X.flatMap((x, i) => gondola(x, i)),
@@ -899,7 +1037,7 @@ export function roomGeometry(): THREE.BufferGeometry {
     ...checkout(),
     ...front(),
   );
-  return merge(parts);
+  return mergeArt(parts);
 }
 
 /** 光る 部品（天井の 明かり・冷蔵庫と ケースの 中の 明かり）。 */

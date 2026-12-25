@@ -45,6 +45,7 @@ import {
   WorkImage,
   type VoiceErr,
 } from "@/ui/hud/ListeningPanel";
+import { EmojiPic } from "@/ui/EmojiPic";
 
 /** 先生の パスワード（言葉）。この ページを 開いて いる 間だけ 覚える（保存は しない）。 */
 let rememberedKey = "";
@@ -397,13 +398,15 @@ function LinesRun({
     return (
       <Dock>
         <div
-          className="glass-rainbow pop text-ink mx-auto flex w-full max-w-3xl flex-col gap-3 rounded-[28px] p-5"
+          className="glass-rainbow pop text-ink mx-auto flex w-full max-w-3xl flex-col gap-3 rounded-[2.2rem] px-7 pt-6 pb-6"
           data-testid="lines-intro"
         >
           <Title file={file} />
           <div className="cream-box rounded-2xl px-4 py-3">
-            <p className="mb-1 inline-flex items-center gap-1 rounded-full bg-[#c47a14] px-3 py-0.5 text-sm font-extrabold text-white">
-              <span aria-hidden>👂</span>
+            <p className="mb-1 inline-flex items-center gap-1 rounded-full bg-[#a8620c] px-4 pt-3 pb-2.5 text-base leading-tight font-extrabold text-white">
+              <span aria-hidden>
+                <EmojiPic ch="👂" />
+              </span>
               <RubyText text={t("listen.focus")} />
             </p>
             <p className="text-xl leading-[2.2] font-extrabold">
@@ -442,7 +445,7 @@ function LinesRun({
     return (
       <Dock>
         <section
-          className="glass-rainbow pop text-ink flex h-[46vh] max-h-[340px] min-h-[300px] w-full max-w-5xl flex-col gap-2 rounded-[26px] px-5 py-3"
+          className="glass-rainbow pop text-ink flex h-[46vh] max-h-[340px] min-h-[300px] w-full max-w-5xl flex-col gap-2 rounded-[2rem] px-5 py-3"
           data-testid="lines-finish"
         >
           <div className="flex flex-wrap items-center gap-2">
@@ -483,7 +486,7 @@ function LinesRun({
             </span>
             <button
               type="button"
-              className="btn btn-primary ml-auto min-h-12 shrink-0 px-6 text-lg whitespace-nowrap"
+              className="btn btn-primary ml-auto min-h-14 shrink-0 px-8 text-xl whitespace-nowrap"
               onClick={finish}
               data-testid="lines-finish-close"
             >
@@ -508,7 +511,7 @@ function LinesRun({
           className={`flex w-full gap-3 max-md:h-auto max-md:max-h-[64dvh] max-md:flex-col-reverse max-md:justify-end max-md:overflow-y-auto ${voiceError ? "min-h-[300px]" : "h-[46vh] max-h-[340px] min-h-[300px]"}`}
         >
           <section
-            className="glass-rainbow pop text-ink relative flex w-[42%] min-w-0 flex-col gap-1.5 overflow-visible rounded-[26px] px-4 py-2.5 max-md:w-full max-md:shrink-0"
+            className="glass-rainbow pop text-ink relative flex w-[42%] min-w-0 flex-col gap-1.5 overflow-visible rounded-[2rem] px-4 py-2.5 max-md:w-full max-md:shrink-0"
             data-testid="lines-memo"
           >
             <div className="flex items-center gap-2">
@@ -528,10 +531,11 @@ function LinesRun({
               onPick={(i) => enterHear(i)}
             />
             {voiceError ?? (
-              <div className="flex items-center gap-1.5">
+              // せまい 画面では、速さの 札を 次の 段に 出す（右に はみ出さない ように）
+              <div className="flex items-center gap-1.5 max-sm:flex-wrap">
                 <button
                   type="button"
-                  className="btn btn-primary min-h-10 px-3 py-1 text-sm"
+                  className="btn btn-primary min-h-11 shrink-0 px-4 text-base whitespace-nowrap"
                   onClick={() => (playing ? stop() : void play(cur))}
                   data-testid="lines-play"
                 >
@@ -539,11 +543,11 @@ function LinesRun({
                   <RubyText text={t(playing ? "listen.stop" : "lines.play")} />
                 </button>
                 <div
-                  className="ml-auto flex flex-col items-end gap-0.5"
+                  className="ml-auto flex flex-col items-end gap-0.5 max-sm:ml-0 max-sm:flex-row max-sm:items-center max-sm:gap-1.5"
                   role="group"
                   aria-label={t("listen.speed")}
                 >
-                  <span className="text-cocoa pt-1 text-[11px] leading-tight font-extrabold">
+                  <span className="text-cocoa pt-1 text-sm leading-tight font-extrabold">
                     <RubyText text={t("listen.speed")} />
                   </span>
                   <div className="flex gap-1">
@@ -551,7 +555,7 @@ function LinesRun({
                       <button
                         key={s.rate}
                         type="button"
-                        className={`rounded-full border-2 px-2 pt-1.5 pb-0.5 text-[11px] font-extrabold whitespace-nowrap text-white ${rate === s.rate ? "border-[#18825a] bg-[#1f9b6c]" : "border-[#48362c] bg-[#6e5648] opacity-75"}`}
+                        className={`rounded-full px-3 pt-2 pb-0.5 text-sm font-extrabold whitespace-nowrap text-white max-sm:px-2 ${rate === s.rate ? "bg-[#1f7a55]" : "bg-[#8a7462]"}`}
                         aria-pressed={rate === s.rate}
                         onClick={() => setRate(s.rate)}
                       >
@@ -588,7 +592,7 @@ function LinesRun({
             )}
           </section>
           <section
-            className="glass-rainbow pop text-ink flex min-w-0 flex-1 flex-col gap-1.5 rounded-[26px] px-4 py-2.5 max-md:min-h-[190px] max-md:flex-none"
+            className="glass-rainbow pop text-ink flex min-w-0 flex-1 flex-col gap-1.5 rounded-[2rem] px-4 py-2.5 max-md:min-h-[190px] max-md:flex-none"
             data-testid={`lines-stage-${phase}`}
           >
             <StageTabs phase={phase} hasAction={Boolean(work.action)} />
@@ -596,7 +600,7 @@ function LinesRun({
               <>
                 <div className="cream-box flex min-h-0 flex-1 flex-col justify-center rounded-2xl px-4 py-2">
                   <p
-                    className="text-cocoa text-[1.6rem] leading-[2.3] font-extrabold whitespace-pre-wrap max-md:text-xl"
+                    className={`text-cocoa text-[1.6rem] leading-[2.1] font-extrabold [overflow-wrap:anywhere] break-keep whitespace-pre-wrap max-md:text-xl ${clozeSize(texts[cur]!)}`}
                     data-testid="lines-cloze"
                   >
                     <ClozeLine
@@ -609,7 +613,7 @@ function LinesRun({
                   <Challenge text={texts[cur]!} lines={lines} />
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-cocoa min-w-0 flex-1 text-xs leading-[2] font-bold">
+                  <span className="text-cocoa min-w-0 flex-1 text-sm leading-[2] font-bold">
                     <RubyText
                       text={
                         done
@@ -638,7 +642,7 @@ function LinesRun({
                       onClick={toPicture}
                       data-testid="lines-to-picture"
                     >
-                      🖼 <RubyText text={t("lines.toPicture")} /> ▶
+                      <EmojiPic ch="🖼" /> <RubyText text={t("lines.toPicture")} /> ▶
                     </button>
                   )}
                 </div>
@@ -699,7 +703,7 @@ function LinesRun({
                   <p className="text-cocoa text-sm leading-[2] font-bold">
                     {lineFull(state) ? (
                       <span className="font-extrabold text-[#157a4e]" data-testid="lines-full">
-                        ★ 100%
+                        <EmojiPic ch="★" /> 100%
                       </span>
                     ) : (
                       <RubyText text={t(aimKey)} />
@@ -714,7 +718,7 @@ function LinesRun({
                       onClick={() => enterHear(cur)}
                       data-testid="lines-aim"
                     >
-                      ★ <RubyText text={t("lines.aim100")} />
+                      <EmojiPic ch="★" /> <RubyText text={t("lines.aim100")} />
                     </button>
                   )}
                   <button
@@ -739,8 +743,11 @@ function LinesRun({
 function Title({ file }: { file: ListeningFile }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="rounded-full bg-[#d66838] px-3 py-0.5 text-sm font-extrabold whitespace-nowrap text-white">
-        <span aria-hidden>🎧</span> <RubyText text={t("listen.memo")} />
+      <span className="rounded-full bg-[#c2562a] px-4 pt-2.5 pb-1 text-base leading-tight font-extrabold whitespace-nowrap text-white">
+        <span aria-hidden>
+          <EmojiPic ch="🎧" />
+        </span>{" "}
+        <RubyText text={t("listen.memo")} />
       </span>
       <h3 className="text-xl font-extrabold whitespace-nowrap">
         <RubyText text={file.title} />
@@ -773,12 +780,12 @@ function StageTabs({ phase, hasAction }: { phase: Phase; hasAction: boolean }) {
       {tabs.map((x, k) => (
         <span key={x.n} className="flex items-center gap-1.5">
           {k > 0 && (
-            <span className="text-cocoa text-xs" aria-hidden>
+            <span className="text-cocoa text-sm" aria-hidden>
               ▶
             </span>
           )}
           <span
-            className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-xs leading-[2] font-extrabold ${at === x.n ? "bg-[#47352b] text-white" : at > x.n ? "bg-[#dff3e6] text-[#157a4e]" : "bg-[#f3e7cf] text-[#8a7462]"}`}
+            className={`flex items-center gap-1 rounded-full px-3 pt-2 pb-0.5 text-sm leading-snug font-extrabold ${at === x.n ? "bg-[#1f7a86] text-white" : at > x.n ? "bg-[#dff3e6] text-[#157a4e]" : "bg-[#f3e7cf] text-[#8a7462]"}`}
             data-active={at === x.n ? "true" : undefined}
           >
             {at > x.n ? "✓" : x.n} <RubyText text={t(x.key)} />
@@ -809,7 +816,7 @@ function Dots({
   const reach = nextLine(lines, progress);
   return (
     <div className="flex flex-wrap items-center gap-1" data-testid="lines-dots">
-      <span className="text-cocoa mr-1 text-xs font-extrabold">
+      <span className="text-cocoa mr-1 text-sm font-extrabold">
         {t("lines.step", { n: cur + 1, total })}
       </span>
       {Array.from({ length: total }, (_, i) => {
@@ -928,20 +935,20 @@ function HearBox({
         ) : latest ? (
           <p className="flex flex-wrap items-center gap-x-2">
             <span
-              className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold text-white ${BADGE_COLOR[latest.kind]}`}
+              className={`rounded-full px-2.5 py-0.5 text-sm font-extrabold text-white ${BADGE_COLOR[latest.kind]}`}
               data-kind={latest.kind}
             >
               <RubyText text={t(`listen.badge.${latest.kind}` as UiKey)} />
             </span>
             <span className="text-ink">{latest.input}</span>
             {latest.kind === "tooShort" && (
-              <span className="text-cocoa w-full text-xs">
+              <span className="text-cocoa w-full text-sm">
                 <RubyText text={t("listen.why.tooShort", { n: minLength })} />
               </span>
             )}
           </p>
         ) : (
-          <p className="text-cocoa text-xs leading-[2]">
+          <p className="text-cocoa text-sm leading-[2]">
             <RubyText text={t("lines.inputHelp")} />
           </p>
         )}
@@ -954,7 +961,7 @@ function HearBox({
           </span>
         </span>
         <div
-          className="relative h-3.5 flex-1 overflow-visible rounded-full border-2 border-[#e6d4b3] bg-[#f3e7cf]"
+          className="relative h-4 flex-1 overflow-visible rounded-full bg-[#ecdfc4]"
           role="progressbar"
           aria-valuenow={percent}
           aria-valuemin={0}
@@ -969,21 +976,21 @@ function HearBox({
             style={{ left: `calc(${unlockRate}% - 0.4rem)` }}
             aria-hidden
           >
-            🖼
+            <EmojiPic ch="🖼" />
           </span>
           <span className="absolute -top-3 -right-1.5 text-sm" aria-hidden>
-            ★
+            <EmojiPic ch="★" />
           </span>
         </div>
       </div>
       <div className="mt-auto flex flex-wrap items-center gap-2">
         <button
           type="button"
-          className="btn btn-sub min-h-9 px-3 py-1 text-sm"
+          className="btn btn-sub min-h-11 px-4 text-base"
           onClick={pressHint}
           data-testid="lines-hint"
         >
-          💡 <RubyText text={t("listen.hint")} />
+          <EmojiPic ch="💡" /> <RubyText text={t("listen.hint")} />
         </button>
         {hintText ? (
           <span className="text-ink min-w-0 flex-1 text-base font-extrabold">{hintText}</span>
@@ -993,12 +1000,12 @@ function HearBox({
         {!unlocked && (
           <button
             type="button"
-            className="btn btn-ghost min-h-9 px-3 py-1 text-sm"
+            className="btn btn-ghost min-h-11 px-4 text-base"
             onClick={() => setKeyOpen((v) => !v)}
             aria-expanded={keyOpen}
             data-testid="lines-key-open"
           >
-            🔑 <RubyText text={t("lines.key")} />
+            <EmojiPic ch="🔑" /> <RubyText text={t("lines.key")} />
           </button>
         )}
       </div>
@@ -1033,7 +1040,7 @@ function KeyBox({ onOk }: { onOk: () => void }) {
   };
   return (
     <form
-      className="pop absolute right-3 bottom-14 left-3 z-10 flex flex-col gap-1 rounded-2xl border-2 border-[#e6d4b3] bg-[#fffbf0] p-2 shadow-lg"
+      className="pop cream-box absolute right-3 bottom-14 left-3 z-10 flex flex-col gap-1 rounded-[1.6rem] p-3 shadow-[var(--lift-s)]"
       onSubmit={(e) => {
         e.preventDefault();
         void check();
@@ -1065,13 +1072,21 @@ function KeyBox({ onOk }: { onOk: () => void }) {
         </button>
       </div>
       {msg && (
-        <p className="text-xs font-extrabold text-[#b03a48]" data-testid="lines-key-msg">
+        <p className="text-sm font-extrabold text-[#b03a48]" data-testid="lines-key-msg">
           <RubyText text={t(msg === "wrong" ? "lines.keyWrong" : "lines.keyNone")} />
         </p>
       )}
     </form>
   );
 }
+
+/** 虫食いの 文の 字の 大きさ（PC。短い 文は 大きく、長い 文も 箱の 中に 2行で 入る 大きさ）。 */
+const clozeSize = (text: string) =>
+  text.length <= 14
+    ? "lg:text-[2.8rem] lg:leading-[1.9]"
+    : text.length <= 17
+      ? "lg:text-[2.4rem] lg:leading-[1.9]"
+      : "lg:text-[2.1rem] lg:leading-[2]";
 
 /** チャレンジの 言葉（N5 を こえる。「信頼」）。押すと 英語と コップの 絵。 */
 function Challenge({ text, lines }: { text: string; lines: ListeningLines }) {
@@ -1084,11 +1099,11 @@ function Challenge({ text, lines }: { text: string; lines: ListeningLines }) {
         <button
           type="button"
           key={c.word}
-          className="flex items-center gap-1 rounded-full border-2 border-[#f0b429] bg-[#fff6da] px-2.5 py-0.5 text-sm font-extrabold text-[#7a4e0a]"
+          className="flex items-center gap-1 rounded-full bg-[#ffe08a] px-4 pt-2 pb-1 text-sm leading-snug font-extrabold text-[#6a430a]"
           onClick={() => setOpenWord((w) => (w === c.word ? null : c.word))}
           data-testid="lines-challenge"
         >
-          💡 <RubyText text={t("lines.challenge")} />
+          <EmojiPic ch="💡" /> <RubyText text={t("lines.challenge")} />
           {openWord === c.word && (
             <span className="flex items-center gap-1" data-testid="lines-challenge-open">
               ：<RubyText text={c.word} /> = {c.en}
@@ -1134,7 +1149,7 @@ function PictureStep({
                 setPick(o.id);
                 onAnswer(o.id === answer, o);
               }}
-              className={`relative flex min-h-0 items-center justify-center overflow-hidden rounded-2xl border-4 bg-white p-1 transition ${pick === null ? "border-[#e6d4b3] hover:-translate-y-0.5 hover:border-[#2d9ae8]" : right ? "border-[#23a86b]" : chosen ? "border-[#e25868] opacity-80" : "border-[#e6d4b3] opacity-50"}`}
+              className={`pick-card relative min-h-0! items-center justify-center overflow-hidden p-1 ${pick === null ? "" : right ? "bg-[#cdeedb]!" : chosen ? "bg-[#ffdcd5]!" : "opacity-50"}`}
               aria-label={o.label}
               data-testid={`lines-picture-${o.id}`}
               data-correct={right ? "true" : undefined}
@@ -1264,7 +1279,7 @@ function ActionStep({
                 setPick(k);
                 onAnswer(right, o.text);
               }}
-              className={`rounded-2xl border-[3px] px-4 py-1 text-left text-lg leading-[2.1] font-extrabold transition ${pick === null ? "border-[#e6d4b3] bg-white hover:border-[#2d9ae8]" : right ? "border-[#23a86b] bg-[#ecfdf3]" : pick === k ? "border-[#e25868] bg-[#fff2f2]" : "border-[#e6d4b3] bg-white opacity-50"}`}
+              className={`pick-card px-5 pt-3 pb-1.5 text-left text-lg leading-snug font-extrabold ${pick === null ? "" : right ? "bg-[#cdeedb]!" : pick === k ? "bg-[#ffdcd5]!" : "opacity-50"}`}
               data-testid={`lines-action-${k}`}
               data-correct={right ? "true" : undefined}
             >

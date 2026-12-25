@@ -274,7 +274,7 @@ export function Player() {
           chest={
             wearPass ? (
               passLost ? (
-                <NyukanshoBroken />
+                <NyukanshoBroken config={avatar} />
               ) : (
                 <NyukanshoNeck config={avatar} name={passName} />
               )

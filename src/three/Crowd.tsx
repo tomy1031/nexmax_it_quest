@@ -1,12 +1,15 @@
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
+import { useSettings, type AvatarConfig } from "@/lib/store";
 import { OpenUmbrella } from "@/factory/rain-parts";
 import { Chibi, type ChibiHolding, type ChibiMotion } from "@/three/Chibi";
+import { npcLook, streetLook } from "@/three/npc-looks";
+
+export { npcLook };
 
 /**
- * まわりの人（ちびキャラ。色・髪型・身長をばらけさせる）。
+ * まわりの人（ちびキャラ。見た目の 表は npc-looks.ts）。
  * 「かるい」設定では人数を半分にする。stare が true のとき、こちら（カメラ）へ顔を向ける。
  */
 export interface NpcSpec {
@@ -26,67 +29,6 @@ export function npcHolding(i: number, outfit: AvatarConfig["outfit"]): ChibiHold
   return i % 2 === 0 ? "phone" : i % 5 === 3 ? "coffee" : undefined;
 }
 
-// 日本の街・駅を歩く人（大阪の通行人）に合わせた、自然で明るい肌色
-const SKINS = ["#fce6d4", "#f7dac2", "#f3cfb2", "#ecc2a0", "#f9e0cb", "#e6b894"];
-const HAIRS = ["#2e211b", "#4a3326", "#5e4030", "#6b4a36", "#6a6a6a", "#3a2820"];
-const SUITS = ["#1c1e24", "#232f52", "#3a3d45", "#4b505a"];
-const COATS = ["#8a8f98", "#3b6ea5", "#9c3b3b", "#4e7d4e", "#d8c3a5", "#2b2b2b"];
-
-const STYLES: AvatarConfig["hairStyle"][] = [
-  "model",
-  "bob",
-  "wavy",
-  "spiky",
-  "long",
-  "side",
-  "ponytail",
-  "curly",
-  "bun",
-  "twin",
-  "buzz",
-  "halfup",
-  "center",
-  "braid",
-  "twinbun",
-  "shichisan",
-  "allback",
-  "twoblock",
-  "mohawk",
-  "afro",
-  "sidetail",
-  "lowpony",
-  "hime",
-  "longwave",
-  "osage",
-  "mash",
-  "lob",
-  "perm",
-  "tucked",
-  "lowpuff",
-];
-const EYES: AvatarConfig["eyes"][] = ["round", "smile", "calm", "sparkle", "small"];
-
-export function npcLook(i: number, outfit: "suit" | "casual"): AvatarConfig {
-  return {
-    ...DEFAULT_AVATAR,
-    outfit,
-    figure: i % 3 === 1 ? "f" : "m",
-    hairStyle: STYLES[(i * 5) % STYLES.length]!,
-    eyes: EYES[(i * 3) % EYES.length]!,
-    height: 156 + ((i * 7) % 26),
-    glasses: i % 5 === 2,
-    skin: SKINS[i % SKINS.length]!,
-    hair: HAIRS[(i * 7) % HAIRS.length]!,
-    suit: SUITS[(i * 3) % SUITS.length]!,
-    tie: ["#7a1c2b", "#1f3f7a", "#2d5e3a", "#444"][i % 4]!,
-    coat: COATS[(i * 5) % COATS.length]!,
-    accessory: i % 3 === 1 ? (["none", "flower", "ribbon"] as const)[(i * 7) % 3]! : "none",
-    bag: i % 4 !== 2,
-    // 女性の3人に1人は ズボン
-    bottom: i % 9 === 4 ? "pants" : undefined,
-  };
-}
-
 export function Crowd({ people, stare = false }: { people: NpcSpec[]; stare?: boolean }) {
   const low = useSettings((s) => s.quality) === "low";
   const list = low ? people.filter((_, i) => i % 2 === 0) : people;
@@ -102,7 +44,7 @@ export function Crowd({ people, stare = false }: { people: NpcSpec[]; stare?: bo
 function Npc({ spec, index, stare }: { spec: NpcSpec; index: number; stare: boolean }) {
   const group = useRef<THREE.Group>(null);
   const cfg = useMemo<AvatarConfig>(() => {
-    const base = npcLook(index, spec.casual || index % 4 === 3 ? "casual" : "suit");
+    const base = streetLook(index, spec.casual || index % 4 === 3 ? "casual" : "suit");
     return { ...base, ...spec.look };
   }, [index, spec.casual, spec.look]);
   const holding =
@@ -130,6 +72,7 @@ function Npc({ spec, index, stare }: { spec: NpcSpec; index: number; stare: bool
     <group ref={group} position={spec.pos} rotation={[0, baseYaw, 0]}>
       <Suspense fallback={null}>
         <Chibi
+          detail="far"
           config={cfg}
           motion={stare ? "surprised" : still}
           phase={(index * 0.37) % 1}
@@ -206,15 +149,18 @@ export function Walkers({ people, seed = 0 }: { people: WalkerSpec[]; seed?: num
   );
 }
 
+/** カメラに これより 近い 歩く 人は 出さない（頭が 画面を ふさがない ように。m）。 */
+const TOO_CLOSE = 2.2;
+
 function Walker({ spec, index }: { spec: WalkerSpec; index: number }) {
   const group = useRef<THREE.Group>(null);
   const cfg = useMemo<AvatarConfig>(() => {
-    const base = npcLook(index, (spec.casual ?? index % 3 === 0) ? "casual" : "suit");
+    const base = streetLook(index, (spec.casual ?? index % 3 === 0) ? "casual" : "suit");
     return { ...base, ...spec.look };
   }, [index, spec.casual, spec.look]);
   const st = useRef({ u: spec.at ?? 0, dir: 1 });
   const len = Math.hypot(spec.to[0] - spec.from[0], spec.to[1] - spec.from[1]) || 1;
-  useFrame((_, rawDt) => {
+  useFrame(({ camera }, rawDt) => {
     const g = group.current;
     if (!g) return;
     const dt = Math.min(rawDt, 0.05);
@@ -234,6 +180,10 @@ function Walker({ spec, index }: { spec: WalkerSpec; index: number }) {
       0,
       spec.from[1] + (spec.to[1] - spec.from[1]) * s.u,
     );
+    const e = camera.matrixWorld.elements;
+    const near = Math.hypot(e[12]! - g.position.x, e[13]! - 1.1, e[14]! - g.position.z);
+    // 出たり 消えたり しない ように、もどる のは 少し 離れてから
+    g.visible = near > (g.visible ? TOO_CLOSE : TOO_CLOSE + 0.3);
     const want = Math.atan2(dx, dz);
     let diff = want - g.rotation.y;
     while (diff > Math.PI) diff -= Math.PI * 2;
@@ -244,6 +194,7 @@ function Walker({ spec, index }: { spec: WalkerSpec; index: number }) {
     <group ref={group} position={[spec.from[0], 0, spec.from[1]]}>
       <Suspense fallback={null}>
         <Chibi
+          detail="far"
           config={cfg}
           motion="walk"
           phase={(index * 0.29) % 1}

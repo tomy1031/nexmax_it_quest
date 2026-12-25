@@ -21,8 +21,10 @@ import {
 } from "@/lib/youken";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
+import { MateAsk, PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
 import { HintLadder } from "@/ui/hud/HintLadder";
+import { EmojiPic, EmojiText, OptHand } from "@/ui/EmojiPic";
 
 const TITLE: Record<YoukenMode, UiKey> = {
   mail: "youken.titleMail",
@@ -52,18 +54,14 @@ export function YoukenPanel({ mode, onDone }: { mode: string; onDone: () => void
   const m = youkenModeOf(mode);
   return (
     <div
-      className="pop text-ink flex max-h-full w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#e6d4b3] bg-[#fffdf8] shadow-2xl"
+      className="pop text-ink laptop flex max-h-full w-full max-w-6xl flex-col overflow-hidden"
       data-testid="youken"
       data-mode={m}
     >
-      <header className="work-head flex flex-wrap items-center gap-3 px-4 py-2 text-white">
-        <span aria-hidden className="text-2xl">
-          {m === "mail" ? "✉️" : m === "rule" ? "📘" : m === "keisan" ? "⏱️" : "📝"}
-        </span>
-        <span className="text-lg font-extrabold">
-          <RubyText text={t(TITLE[m])} />
-        </span>
-      </header>
+      <PanelHead
+        icon={m === "mail" ? "✉️" : m === "rule" ? "📘" : m === "keisan" ? "⏱️" : "📝"}
+        title={t(TITLE[m])}
+      />
       {m === "mail" && <Mail onDone={onDone} />}
       {m === "rule" && <Rule onDone={onDone} />}
       {m === "keisan" && <Keisan onDone={onDone} />}
@@ -77,11 +75,11 @@ export function YoukenPanel({ mode, onDone }: { mode: string; onDone: () => void
 function Lead({ text, done }: { text: string; done?: boolean }) {
   return (
     <p
-      className={`lead-band px-4 py-1.5 text-lg leading-[2.1] font-extrabold ${done ? "is-done" : ""}`}
+      className={`lead-band px-5 pt-3.5 pb-1.5 text-lg leading-snug font-extrabold ${done ? "is-done" : ""}`}
       role="status"
       data-testid="youken-lead"
     >
-      {done ? "🎉" : "👉"} <RubyText text={text} />
+      <EmojiText text={done ? "🎉" : "👉"} /> <RubyText text={text} />
     </p>
   );
 }
@@ -89,7 +87,7 @@ function Lead({ text, done }: { text: string; done?: boolean }) {
 function Verdict({ ok, text }: { ok: boolean; text: string }) {
   return (
     <p
-      className={`rounded-xl px-3 py-1.5 text-lg leading-[2] font-extrabold text-white ${ok ? "bg-[#1f7a55]" : "bg-[#a3352c]"}`}
+      className={`text-lg leading-relaxed ${ok ? "say-ok" : "say-ng"}`}
       role="status"
       data-testid="youken-verdict"
       data-ok={String(ok)}
@@ -116,7 +114,7 @@ function Btn({
   return (
     <button
       type="button"
-      className={`btn ${sub ? "btn-sub" : "btn-primary"} min-h-12 px-6 text-lg`}
+      className={`btn ${sub ? "btn-sub" : "btn-primary"} min-h-14 px-7 text-xl`}
       onClick={onClick}
       disabled={disabled}
       data-testid={testId}
@@ -127,7 +125,7 @@ function Btn({
 }
 
 const Box = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
-  <section className={`flex min-h-0 flex-col gap-2 overflow-y-auto p-3 ${className}`}>
+  <section className={`flex min-h-0 flex-col gap-3 overflow-y-auto px-4 pt-4 pb-4 ${className}`}>
     {children}
   </section>
 );
@@ -138,20 +136,20 @@ function MailView({ compact = false }: { compact?: boolean }) {
   const mail = YOUKEN.mail;
   return (
     <div
-      className="rounded-2xl border-2 border-[#c9d6e3] bg-[#f7fafd] p-3"
+      className="paper-card px-5 pt-4 pb-3"
       data-hint-target="youken-mail"
       data-testid="youken-mail"
     >
-      <p className="text-sm font-bold text-[#57606a]">
+      <p className="text-sm font-bold text-[#6b5a4a]">
         <RubyText text={`${t("youken.mailFrom")} ${mail.from}`} /> &lt;{mail.address}&gt;
       </p>
-      <p className="text-sm font-bold text-[#57606a]">
+      <p className="text-sm font-bold text-[#6b5a4a]">
         <RubyText text={`${t("youken.mailTo")} ${mail.to}`} />
       </p>
-      <p className="text-sm font-bold text-[#57606a]">
+      <p className="text-sm font-bold text-[#6b5a4a]">
         <RubyText text={mail.date} />
       </p>
-      <p className="mt-1 border-b-2 border-[#1d3a5f] pb-1 text-xl font-black">
+      <p className="mt-2 rounded-xl bg-[#fbeed0] px-3 pt-3 pb-1 text-xl leading-snug font-black">
         <RubyText text={mail.subject} />
       </p>
       <div
@@ -222,7 +220,7 @@ function Mail({ onDone }: { onDone: () => void }) {
         <Box>
           <MailView />
         </Box>
-        <Box className="bg-[#fffaf0]">
+        <Box>
           <p className="text-base font-extrabold">
             <RubyText text={t("youken.kotobaPickLead")} />
           </p>
@@ -231,7 +229,8 @@ function Mail({ onDone }: { onDone: () => void }) {
               <button
                 key={i.id}
                 type="button"
-                className={`rounded-full border-2 px-3 pt-2.5 pb-1 text-lg font-extrabold ${done[i.id] ? "border-[#1f7a55] bg-[#e5f5ec] text-[#1f7a55]" : pick === i.id ? "border-[#1d3a5f] bg-[#1d3a5f] text-white" : "border-[#c9d6e3] bg-white"}`}
+                className={`pick-card min-h-12 rounded-full! px-5 pt-3 pb-1.5 text-xl leading-snug font-extrabold ${done[i.id] ? "bg-[#cdeedb]! text-[#14523a]!" : ""}`}
+                data-on={pick === i.id ? "true" : undefined}
                 onClick={() => {
                   setPick(i.id);
                   setVerdict(null);
@@ -239,16 +238,16 @@ function Mail({ onDone }: { onDone: () => void }) {
                 disabled={Boolean(done[i.id]) || finished}
                 data-testid={`youken-word-${i.id}`}
               >
-                {done[i.id] ? "✅ " : ""}
+                <EmojiText text={done[i.id] ? "✅ " : ""} />
                 <RubyText text={i.word} />
               </button>
             ))}
           </div>
-          <p className="rounded-xl bg-white px-3 pt-2.5 pb-1 text-lg font-extrabold">
+          <p className="sticky-note px-4 pt-5 pb-2 text-lg font-extrabold">
             <RubyText text={`${t("youken.frame")} ${k.frame}`} />
           </p>
           <textarea
-            className="min-h-20 rounded-xl border-2 border-[#c9d6e3] bg-white p-2 text-lg font-bold"
+            className="input min-h-24 text-xl"
             value={text}
             onChange={(e) => setText(e.target.value)}
             disabled={finished}
@@ -262,7 +261,7 @@ function Mail({ onDone }: { onDone: () => void }) {
                 key={id}
                 className="rounded-xl bg-white px-3 py-1 text-base leading-[2] font-bold"
               >
-                ✅ <RubyText text={s} />
+                <EmojiPic ch="✅" /> <RubyText text={s} />
               </li>
             ))}
           </ul>
@@ -305,20 +304,17 @@ function Rule({ onDone }: { onDone: () => void }) {
       <Lead text={q ? t("youken.ruleLead") : t("youken.ruleDone")} done={!q} />
       <div className="grid min-h-0 flex-1 gap-0 overflow-y-auto lg:grid-cols-[1.2fr_1fr]">
         <Box>
-          <div
-            className="rounded-2xl border-2 border-[#c9d6e3] bg-[#f7fafd] p-3"
-            data-testid="youken-rule-doc"
-          >
-            <p className="border-b-2 border-[#1d3a5f] pb-1 text-xl font-black">
+          <div className="cream-box rounded-[1.6rem] px-4 pt-4 pb-3" data-testid="youken-rule-doc">
+            <p className="text-2xl leading-snug font-black text-[#17697a]">
               <RubyText text={r.title} />
             </p>
             {r.rows.map((row) => (
               <div
                 key={row.id}
-                className="mt-2 flex gap-3 rounded-xl bg-white p-2"
+                className="paper-card mt-2 flex items-center gap-3 px-3 py-1.5"
                 data-hint-target={`youken-rule-${row.id}`}
               >
-                <p className="w-28 shrink-0 rounded-lg bg-[#1d3a5f] px-2 py-1 text-center text-base leading-[2] font-extrabold text-white">
+                <p className="w-28 shrink-0 rounded-full bg-[#1d7a86] px-2 pt-2.5 pb-1 text-center text-base leading-snug font-extrabold text-white">
                   <RubyText text={row.head} />
                 </p>
                 <div className="flex flex-col text-lg leading-[2.1] font-bold">
@@ -332,25 +328,26 @@ function Rule({ onDone }: { onDone: () => void }) {
             ))}
           </div>
         </Box>
-        <Box className="bg-[#fffaf0]">
+        <Box>
           {q ? (
             <>
-              <div className="ask-box rounded-2xl px-3 py-2">
-                <p className="text-sm font-extrabold">
+              <MateAsk>
+                <p className="text-sm font-extrabold text-[#17697a]">
                   <RubyText text={t("research.q")} /> {step + 1} / {r.questions.length}
                 </p>
-                <p className="text-xl leading-[2.1] font-extrabold" data-testid="youken-ask">
+                <p className="text-xl leading-[1.9] font-extrabold" data-testid="youken-ask">
                   <RubyText text={q.ask} />
                 </p>
-              </div>
+              </MateAsk>
               {q.options.map((o, i) => (
                 <button
                   key={o}
                   type="button"
-                  className="rounded-2xl border-2 border-[#c9d6e3] bg-white px-4 py-2 text-left text-lg leading-[2] font-extrabold hover:border-[#1d3a5f]"
+                  className="opt text-xl"
                   onClick={() => answer(i)}
                   data-testid={`youken-option-${i}`}
                 >
+                  <OptHand />
                   <RubyText text={o} />
                 </button>
               ))}
@@ -390,40 +387,40 @@ const yenText = (n: number) => t("youken.yen", { n: n.toLocaleString("en-US") })
 function TimeCard({ p }: { p: YoukenPerson }) {
   return (
     <div
-      className="rounded-2xl border-2 border-[#d9a441] bg-[#fff8e6] p-3"
+      className="paper-card px-5 pt-4 pb-3"
       data-hint-target="youken-card"
       data-testid="youken-card"
     >
       <p className="text-xl font-black">
-        🗂️ <RubyText text={`${t("youken.card")} — ${p.who}`} />
+        <EmojiPic ch="🗂️" /> <RubyText text={`${t("youken.card")} — ${p.who}`} />
       </p>
       <p className="text-base font-bold">
         <RubyText text={p.lead} />
       </p>
-      <table className="mt-1 w-full text-left text-lg font-bold">
+      <table className="mt-2 w-full border-separate border-spacing-0 text-left text-xl font-bold">
         <thead>
           <tr className="text-sm text-[#7a5a1f]">
-            <th className="px-1">
+            <th className="px-3">
               <RubyText text={t("youken.cardDay")} />
             </th>
-            <th className="px-1">
+            <th className="px-3">
               <RubyText text={t("youken.cardWork")} />
             </th>
-            <th className="px-1">
+            <th className="px-3">
               <RubyText text={t("youken.cardBreak")} />
             </th>
           </tr>
         </thead>
         <tbody>
           {p.days.map((d, i) => (
-            <tr key={i} className="border-t border-[#ecd9a8]">
-              <td className="px-1">
+            <tr key={i} className="odd:bg-[#fbf3e0]">
+              <td className="px-3 pt-2 pb-1">
                 <RubyText text={d.label} />
               </td>
-              <td className="px-1 tabular-nums">
+              <td className="px-3 pt-2 pb-1 tabular-nums">
                 {d.shifts.map(([a, b]) => `${a} - ${b}`).join(" / ")}
               </td>
-              <td className="px-1 tabular-nums">
+              <td className="px-3 pt-2 pb-1 tabular-nums">
                 {d.breaks.length ? d.breaks.map(([a, b]) => `${a} - ${b}`).join(" / ") : "—"}
               </td>
             </tr>
@@ -531,10 +528,7 @@ function Keisan({ onDone }: { onDone: () => void }) {
         data-testid="youken-keisan"
       >
         <Box>
-          <div
-            className="rounded-2xl border-2 border-[#9cc3a8] bg-[#f2faf4] p-3"
-            data-hint-target="youken-zentei"
-          >
+          <div className="sticky-note px-5 pt-5 pb-3" data-hint-target="youken-zentei">
             <p className="text-lg font-black text-[#2f6f5b]">
               <RubyText text={t("youken.zentei")} />
             </p>
@@ -553,17 +547,17 @@ function Keisan({ onDone }: { onDone: () => void }) {
           </div>
           {person && <TimeCard p={person} />}
         </Box>
-        <Box className="bg-[#fffaf0]">
+        <Box>
           {person && (
             <>
               {person.fields.map((f) => (
                 <div
                   key={f.id}
-                  className="flex flex-wrap items-center gap-2 rounded-xl bg-white p-2"
+                  className="paper-card flex flex-wrap items-center gap-3 px-4 py-3"
                   data-testid={`youken-field-${f.id}`}
                   data-ok={marks[f.id] === undefined ? "" : String(marks[f.id])}
                 >
-                  <p className="w-40 text-lg font-extrabold">
+                  <p className="w-40 text-xl font-extrabold">
                     {marks[f.id] === undefined ? "" : marks[f.id] ? "○ " : "✕ "}
                     <RubyText text={f.label} />
                   </p>
@@ -627,12 +621,12 @@ function Keisan({ onDone }: { onDone: () => void }) {
                 data-testid="youken-matome"
               >
                 <thead>
-                  <tr className="text-sm text-[#57606a]">
+                  <tr className="text-sm text-[#6b5a4a]">
                     <th />
-                    <th className="px-1">
+                    <th className="px-3">
                       <RubyText text={t("youken.matomeNone")} />
                     </th>
-                    <th className="px-1">
+                    <th className="px-3">
                       <RubyText text={t("youken.matome15")} />
                     </th>
                   </tr>
@@ -643,11 +637,11 @@ function Keisan({ onDone }: { onDone: () => void }) {
                     const a = payOf(p, K.jikyu);
                     const b = payOf(p, K.jikyu, "15");
                     return (
-                      <tr key={id} className="border-t border-[#e5e0d4]">
-                        <td className="px-1">
+                      <tr key={id} className="odd:bg-[#fbf3e0]">
+                        <td className="px-3 pt-2 pb-1">
                           <RubyText text={p.who} />
                         </td>
-                        <td className="px-1">
+                        <td className="px-3 pt-2 pb-1">
                           <RubyText text={`${hmText(a.work)} / ${yenText(a.yen)}`} />
                         </td>
                         <td className="px-1 text-[#a3352c]">
@@ -659,7 +653,7 @@ function Keisan({ onDone }: { onDone: () => void }) {
                 </tbody>
               </table>
               <p className="rounded-xl bg-[#fde8e6] px-3 py-1 text-lg leading-[2] font-extrabold">
-                💡 <RubyText text={K.matome.note} />
+                <EmojiPic ch="💡" /> <RubyText text={K.matome.note} />
               </p>
               <div className="mt-auto">
                 <Btn onClick={() => go({ kind: "ask" })} testId="youken-next" label="hud.next" />
@@ -668,11 +662,11 @@ function Keisan({ onDone }: { onDone: () => void }) {
           )}
           {stage.kind === "ask" && (
             <>
-              <p className="rounded-xl bg-white px-3 pt-2.5 pb-1 text-lg font-extrabold">
+              <p className="sticky-note px-4 pt-5 pb-2 text-lg font-extrabold">
                 <RubyText text={`${t("youken.frame")} ${K.shitsumon.frame}`} />
               </p>
               <textarea
-                className="min-h-20 rounded-xl border-2 border-[#c9d6e3] bg-white p-2 text-lg font-bold"
+                className="input min-h-24 text-xl"
                 value={ask}
                 onChange={(e) => setAsk(e.target.value)}
                 maxLength={80}
@@ -724,7 +718,7 @@ function NumInput({
   return (
     <input
       inputMode="numeric"
-      className={`${wide ? "w-32" : "w-16"} rounded-lg border-2 border-[#c9d6e3] bg-white px-2 py-1 text-right text-xl font-extrabold tabular-nums`}
+      className={`input min-h-14 ${wide ? "w-40!" : "w-24!"} text-right text-2xl font-extrabold tabular-nums`}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       maxLength={8}
@@ -804,13 +798,13 @@ function Memo({ onDone }: { onDone: () => void }) {
           {r ? `${MARK[r.status]} ` : ""}
           <RubyText text={label} />
           {help && (
-            <span className="ml-2 text-sm font-bold text-[#57606a]">
+            <span className="ml-2 text-sm font-bold text-[#6b5a4a]">
               <RubyText text={help} />
             </span>
           )}
         </p>
         <input
-          className="rounded-lg border-2 border-[#c9d6e3] px-2 py-1 text-lg font-bold"
+          className="input text-lg"
           value={value}
           onChange={(e) => set(e.target.value)}
           maxLength={80}
@@ -836,12 +830,9 @@ function Memo({ onDone }: { onDone: () => void }) {
       />
       <div className="grid min-h-0 flex-1 gap-0 overflow-y-auto lg:grid-cols-[1fr_1.3fr]">
         <Box>
-          <div
-            className="rounded-2xl border-2 border-[#c9d6e3] bg-[#f7fafd] p-3"
-            data-hint-target="youken-research"
-          >
+          <div className="cream-box rounded-[1.4rem] p-3" data-hint-target="youken-research">
             <p className="text-lg font-black">
-              📝 <RubyText text={MG_SITE?.memoTitle ?? ""} />
+              <EmojiPic ch="📝" /> <RubyText text={MG_SITE?.memoTitle ?? ""} />
             </p>
             <ul className="flex flex-col text-base leading-[2] font-bold">
               {(MG_SITE?.questions ?? []).map((q) => (
@@ -858,7 +849,7 @@ function Memo({ onDone }: { onDone: () => void }) {
           </div>
           <MailView compact />
         </Box>
-        <Box className="bg-[#fffaf0]">
+        <Box>
           <p className="text-lg font-black">
             <RubyText text={t("youken.kizuki")} />
           </p>

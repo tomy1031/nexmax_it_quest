@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { block, box, cyl, merge, paint } from "@/factory/kit";
+import { innerWall } from "@/factory/office-design";
 import { wainscot } from "@/factory/room-finish";
 import { drawRuby, measureRuby } from "@/factory/text-canvas";
 import { t } from "@/lib/t";
@@ -99,12 +100,15 @@ export function chairSpots(): { p: V3; r: number }[] {
   return out;
 }
 
-const WALL = "#f7f1e6";
-const WOOD = "#d9b98c";
-const WOOD_DARK = "#a9875e";
+const WALL = "#fffaf0";
+const WOOD = "#dcb585";
+const METAL = "#d5dbdf";
 
 /** 部屋（床・天井・かべ・窓の 枠）と、長い テーブル・見本の ケース・タッチの 機械・レジの 台・返す 棚・調味料の 台。 */
 const PANEL = { h: 0.95, face: "#e6c79d", rib: "#d8b083", cap: "#b98450", gap: 0.26 };
+
+/** 料理の 絵（右の かべ・カウンターの 上）の z。 */
+export const DISH_ZS = [0.1, -0.75, -1.6] as const;
 
 export function shokudoGeometry(): THREE.BufferGeometry {
   const { minX, maxX, minZ, maxZ } = ROOM;
@@ -114,7 +118,7 @@ export function shokudoGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [
     // 床（明るい 木）・天井
     box(W, 0.1, D, "#e8dcc6", { pos: [0, -0.05, 0] }),
-    box(W, 0.1, D, "#fdfaf4", { pos: [0, H + 0.05, 0] }),
+    box(W, 0.1, D, "#fffdf7", { pos: [0, H + 0.05, 0], surf: "ceiling" }),
     // こしの 板（左・手前の かべ）と、天井の 木の はり
     ...wainscot("z", minX, minZ + 0.2, maxZ, 1, PANEL),
     ...wainscot("x", maxZ, minX, RETURN[0] - 0.7, -1, PANEL),
@@ -122,30 +126,38 @@ export function shokudoGeometry(): THREE.BufferGeometry {
     // 左右の かべ
     box(0.2, H, D, WALL, { pos: [minX - 0.1, H / 2, 0] }),
     box(0.2, H, D, WALL, { pos: [maxX + 0.1, H / 2, 0] }),
-    // 右の かべの ミントの 帯（料理を もらう 列）
-    box(0.04, 0.7, 8.6, "#d3efe8", { pos: [maxX - 0.02, 2.3, -0.4] }),
-    // 手前の かべ（右に 入口）
-    box(ENTRY.minX - minX, H, 0.2, WALL, {
-      pos: [(minX + ENTRY.minX) / 2, H / 2, maxZ + 0.1],
-    }),
-    box(maxX - ENTRY.maxX, H, 0.2, WALL, { pos: [(maxX + ENTRY.maxX) / 2, H / 2, maxZ + 0.1] }),
-    box(ENTRY.maxX - ENTRY.minX, H - 2.4, 0.2, WALL, {
-      pos: [(ENTRY.minX + ENTRY.maxX) / 2, 2.4 + (H - 2.4) / 2, maxZ + 0.1],
-    }),
+    // 右の かべ: 料理を もらう 列は 明るい タイル・上に 木の 線
+    box(0.04, 1.5, 8.6, "#dff0ea", { pos: [maxX - 0.02, 0.75, -0.4], surf: "tile" }),
+    box(0.07, 0.05, 8.6, WOOD, { pos: [maxX - 0.035, 1.52, -0.4] }),
+    // 料理の 絵の わく（絵は 場面で はる）
+    ...DISH_ZS.map((z) => box(0.03, 0.72, 0.72, WOOD, { pos: [maxX - 0.015, 2.3, z] })),
+    // 手前の かべ（右に 入口）。入った 時の カメラは かべの 外に いるので、内がわの 面だけ
+    innerWall(ENTRY.minX - minX, H, WALL, [(minX + ENTRY.minX) / 2, H / 2, maxZ]),
+    innerWall(maxX - ENTRY.maxX, H, WALL, [(maxX + ENTRY.maxX) / 2, H / 2, maxZ]),
+    innerWall(ENTRY.maxX - ENTRY.minX, H - 2.4, WALL, [
+      (ENTRY.minX + ENTRY.maxX) / 2,
+      2.4 + (H - 2.4) / 2,
+      maxZ,
+    ]),
+    ...[ENTRY.minX - 0.04, ENTRY.maxX + 0.04].map((x) =>
+      innerWall(0.08, 2.44, WOOD, [x, 1.22, maxZ - 0.01]),
+    ),
     // 入口の 外（エレベーターの ホール。少し 暗い）
     box(ENTRY.maxX - ENTRY.minX + 0.6, 0.1, 1.6, "#d9d3c8", {
       pos: [(ENTRY.minX + ENTRY.maxX) / 2, -0.05, maxZ + 0.9],
     }),
-    box(ENTRY.maxX - ENTRY.minX + 0.6, H, 0.2, "#e4ddd0", {
-      pos: [(ENTRY.minX + ENTRY.maxX) / 2, H / 2, maxZ + 1.7],
-    }),
+    innerWall(ENTRY.maxX - ENTRY.minX + 0.6, H, "#efe6d6", [
+      (ENTRY.minX + ENTRY.maxX) / 2,
+      H / 2,
+      maxZ + 1.6,
+    ]),
     // 窓の かべ: 低い 台・上の かべ・たての 枠（2m ごと）
     box(W, 0.14, 0.35, "#efe7da", { pos: [0, 0.07, minZ - 0.05] }),
     box(W, 0.28, 0.25, WALL, { pos: [0, H - 0.14, minZ - 0.08] }),
     ...Array.from({ length: 8 }, (_, i) =>
-      box(0.07, H, 0.12, "#d6dbe1", { pos: [minX + i * 2, H / 2, minZ - 0.04] }),
+      box(0.07, H, 0.12, METAL, { pos: [minX + i * 2, H / 2, minZ - 0.04] }),
     ),
-    box(0.07, H, 0.12, "#d6dbe1", { pos: [maxX, H / 2, minZ - 0.04] }),
+    box(0.07, H, 0.12, METAL, { pos: [maxX, H / 2, minZ - 0.04] }),
   ];
 
   // 長い テーブル（白い 天板・木の ふち・2本の 足の 板）
@@ -164,19 +176,26 @@ export function shokudoGeometry(): THREE.BufferGeometry {
 
   // トレーの 台（台車の 形）と 重ねた トレーの 下の 段
   parts.push(
-    block(0.55, 0.85, 0.6, "#c9ced6", { pos: [LINE_X, 0, TRAYS_Z] }),
-    block(0.6, 0.04, 0.65, "#aab1ba", { pos: [LINE_X, 0.85, TRAYS_Z] }),
+    block(0.55, 0.85, 0.6, "#e6c49a", { pos: [LINE_X, 0, TRAYS_Z] }),
+    block(0.6, 0.04, 0.65, "#fbf6ea", { pos: [LINE_X, 0.85, TRAYS_Z] }),
   );
 
   // 見本の ケース（下の 台・ガラスの 箱の 枠。ガラスは 別の 材料）
   parts.push(
-    block(0.6, 0.9, 1.7, WOOD_DARK, { pos: [LINE_X, 0, CASE_Z] }),
-    block(0.62, 0.03, 1.72, "#f4efe6", { pos: [LINE_X, 0.9, CASE_Z] }),
-    block(0.62, 0.04, 1.72, "#c9ced6", { pos: [LINE_X, 1.42, CASE_Z] }),
-    ...[-0.85, 0.85].map((dz) =>
-      block(0.62, 0.52, 0.03, "#c9ced6", { pos: [LINE_X, 0.9, CASE_Z + dz] }),
+    block(0.6, 0.9, 1.7, "#e6c49a", { pos: [LINE_X, 0, CASE_Z] }),
+    block(0.62, 0.03, 1.72, "#fbf6ea", { pos: [LINE_X, 0.9, CASE_Z] }),
+    // ガラスの 箱の 細い 銀色の わく（上の 4辺と 4すみの 柱。中が よく 見える）
+    ...[-0.295, 0.295].map((dx) =>
+      box(0.022, 0.022, 1.7, METAL, { pos: [LINE_X + dx, 1.42, CASE_Z] }),
     ),
-    block(0.03, 0.52, 1.7, "#f0ebe2", { pos: [LINE_X + 0.29, 0.9, CASE_Z] }),
+    ...[-0.845, 0.845].flatMap((dz) => [
+      box(0.6, 0.022, 0.022, METAL, { pos: [LINE_X, 1.42, CASE_Z + dz] }),
+      ...[-0.295, 0.295].map((dx) =>
+        box(0.022, 0.5, 0.022, METAL, { pos: [LINE_X + dx, 1.17, CASE_Z + dz] }),
+      ),
+    ]),
+    // ケースの おくの 明るい 板
+    box(0.02, 0.48, 1.66, "#fff3dc", { pos: [LINE_X + 0.28, 1.17, CASE_Z], surf: null }),
   );
 
   // タッチの 機械（細い 台と 画面の 箱。画面は 絵）
@@ -204,9 +223,9 @@ export function shokudoGeometry(): THREE.BufferGeometry {
   // トレーを 返す 棚（3段。段の 板と 横の 板）
   const [rx, , rz] = RETURN;
   parts.push(
-    block(1.3, 1.4, 0.04, "#c9ced6", { pos: [rx, 0, rz + 0.22] }),
-    block(0.04, 1.4, 0.5, "#c9ced6", { pos: [rx - 0.64, 0, rz] }),
-    block(0.04, 1.4, 0.5, "#c9ced6", { pos: [rx + 0.64, 0, rz] }),
+    block(1.3, 1.4, 0.04, METAL, { pos: [rx, 0, rz + 0.22] }),
+    block(0.04, 1.4, 0.5, METAL, { pos: [rx - 0.64, 0, rz] }),
+    block(0.04, 1.4, 0.5, METAL, { pos: [rx + 0.64, 0, rz] }),
     ...[0.25, 0.65, 1.05, 1.38].map((y) =>
       block(1.26, 0.03, 0.46, "#dfe3e8", { pos: [rx, y, rz] }),
     ),
@@ -243,7 +262,7 @@ export function trayStackGeometry(n: number): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [];
   for (let i = 0; i < n; i += 1)
     parts.push(
-      block(0.44, 0.025, 0.34, i % 2 ? "#8d5a3b" : "#93603f", {
+      block(0.44, 0.025, 0.34, i % 2 ? "#c98d5c" : "#d79c69", {
         pos: [LINE_X, 0.89 + i * 0.03, TRAYS_Z],
       }),
     );
@@ -253,11 +272,11 @@ export function trayStackGeometry(n: number): THREE.BufferGeometry {
 /** 1枚の トレー（茶色の 木の 色。原点は 下の 面の まん中。長い 辺は x）。 */
 export function trayGeometry(): THREE.BufferGeometry {
   return merge([
-    block(0.44, 0.02, 0.34, "#8d5a3b", { pos: [0, 0, 0] }),
-    block(0.44, 0.02, 0.015, "#6e4128", { pos: [0, 0.02, 0.165] }),
-    block(0.44, 0.02, 0.015, "#6e4128", { pos: [0, 0.02, -0.165] }),
-    block(0.015, 0.02, 0.34, "#6e4128", { pos: [0.215, 0.02, 0] }),
-    block(0.015, 0.02, 0.34, "#6e4128", { pos: [-0.215, 0.02, 0] }),
+    block(0.44, 0.02, 0.34, "#c98d5c", { pos: [0, 0, 0] }),
+    block(0.44, 0.02, 0.015, "#a9713f", { pos: [0, 0.02, 0.165] }),
+    block(0.44, 0.02, 0.015, "#a9713f", { pos: [0, 0.02, -0.165] }),
+    block(0.015, 0.02, 0.34, "#a9713f", { pos: [0.215, 0.02, 0] }),
+    block(0.015, 0.02, 0.34, "#a9713f", { pos: [-0.215, 0.02, 0] }),
   ]);
 }
 

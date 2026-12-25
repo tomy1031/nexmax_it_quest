@@ -27,6 +27,8 @@ import { dateKey } from "@/lib/word-quiz";
 import { wordById } from "@/lib/words";
 import { usePlay } from "@/stages/play-store";
 import { GlossChips } from "@/ui/GlossChips";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
+import { HeadIcon } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
 import { IconBulb, IconCheck, IconClose, IconExit, IconMemo, IconPlay } from "@/ui/icons";
 
@@ -47,9 +49,9 @@ const ROW_FORMS: Record<NippoRow, UiKey[]> = {
   next: ["nippoDay.form.next"],
 };
 const ROW_TONE: Record<NippoRow, string> = {
-  did: "border-[#9fdcc0] bg-[#effbf5]",
-  learned: "border-[#ffe08a] bg-[#fffbea]",
-  next: "border-[#a9dbff] bg-[#f0f8ff]",
+  did: "bg-[#d9f1e4]",
+  learned: "bg-[#fff0bd]",
+  next: "bg-[#d8ebf7]",
 };
 
 const STATUS_KEY = {
@@ -63,7 +65,7 @@ export function NippoButton() {
   return (
     <button
       type="button"
-      className="btn btn-ghost pointer-events-auto h-11 shrink-0 gap-1 px-2.5 py-0 text-[15px] max-[359px]:px-2 max-[359px]:text-sm"
+      className="btn btn-sub pointer-events-auto h-11 shrink-0 gap-1 px-2.5 py-0 text-[15px] max-[359px]:px-2 max-[359px]:text-sm"
       onClick={() => {
         playSfx("click");
         openNippo("hud");
@@ -192,20 +194,22 @@ function NippoNote({
 
   return (
     <div
-      className="pointer-events-auto absolute inset-0 z-[28] grid place-items-center overflow-y-auto bg-[#3b2c23]/45 p-3"
+      className="veil pointer-events-auto absolute inset-0 z-[28] grid place-items-center overflow-y-auto p-3"
       data-testid="nippo-day"
       data-state={sent ? "sent" : "write"}
     >
-      <div className="glass-rainbow pop text-ink flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-[30px]">
-        <header className="flex items-center gap-3 bg-gradient-to-r from-[#22859c] via-[#1f758e] to-[#235d6e] px-4 py-2.5 text-white shadow-sm">
-          <IconMemo className="h-7 w-7 shrink-0" />
-          <h2 className="flex-1 text-xl font-extrabold">
+      <div className="notebook pop text-ink flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-[1rem_var(--r-card)_var(--r-card)_1rem]! shadow-[var(--lift)]!">
+        <header className="flex shrink-0 items-center gap-3 px-6 pt-3.5 pb-1">
+          <span className="[--band:#d9f1e4]">
+            <HeadIcon icon="📝" />
+          </span>
+          <h2 className="flex-1 pt-1.5 text-3xl leading-snug font-black">
             <RubyText text={t("nippoDay.title")} />
           </h2>
           {!sent && (
             <button
               type="button"
-              className="grid h-10 w-10 place-items-center rounded-full bg-white/20 text-white hover:bg-white/30"
+              className="close-round"
               onClick={closeNippo}
               aria-label={t("nippoDay.later")}
               title={t("nippoDay.later")}
@@ -216,20 +220,20 @@ function NippoNote({
           )}
         </header>
 
-        <div className="pretty-scroll flex-1 overflow-y-auto px-4 py-3">
+        <div className="pretty-scroll flex-1 overflow-y-auto px-6 pt-1.5 pb-3">
           {/* 次は ここから（いまの 場面。次の 授業は この 場面の はじめから） */}
           <div
-            className="cream-box mb-2 flex items-center gap-3 rounded-2xl px-3.5 py-1.5"
+            className="cream-box mb-2 flex items-center gap-3 rounded-[var(--r-box)] px-4 py-1.5"
             data-testid="nippo-day-here"
           >
-            <span aria-hidden className="text-2xl">
-              🚩
+            <span aria-hidden className="text-4xl leading-none">
+              <EmojiPic ch="🚩" />
             </span>
             <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
               <span className="text-cocoa text-xs font-extrabold">
                 <RubyText text={t("nippoDay.here")} />
               </span>
-              <span className="text-base font-extrabold">
+              <span className="text-xl font-black">
                 <RubyText text={hereTitle} />
               </span>
               <span className="text-cocoa text-xs font-bold">
@@ -247,36 +251,36 @@ function NippoNote({
             <>
               {byTeacher && (
                 <p
-                  className="mb-2 rounded-2xl bg-[#d9772b] px-3.5 py-2 font-extrabold text-white"
+                  className="mb-2 rounded-[1.1rem] bg-[#c65a2b] px-4 pt-3 pb-2 font-extrabold text-white"
                   data-testid="nippo-day-teacher"
                 >
                   <RubyText text={t("nippoDay.teacher")} />
                 </p>
               )}
-              <p className="mb-2 font-bold">
+              <p className="mb-1.5 text-lg leading-relaxed font-bold">
                 <RubyText text={before ? t("nippoDay.rewrite") : t("nippoDay.lead")} />
               </p>
-              <div className="flex flex-col gap-2.5">
+              <div className="flex flex-col gap-3">
                 {NIPPO_ROWS.map((row) => {
                   const st = check?.status[row];
                   const bad = needsFix(row);
                   return (
                     <section
                       key={row}
-                      className={`rounded-2xl border-2 px-3 py-2 ${ROW_TONE[row]} ${bad ? "ring-4 ring-[#f3a7a0]" : ""}`}
+                      className={`paper-card overflow-hidden px-4 pt-1.5 pb-2.5 ${bad ? "outline-4 outline-[#f3a7a0]" : ""}`}
                       data-testid={`nippo-row-${row}`}
                       data-status={st ?? ""}
                     >
-                      <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                        <span aria-hidden className="text-xl">
-                          {ROW_ICON[row]}
+                      <div
+                        className={`-mx-4 -mt-1.5 mb-1 flex flex-wrap items-center gap-2 px-4 pt-1.5 pb-1 ${ROW_TONE[row]}`}
+                      >
+                        <span aria-hidden className="text-3xl leading-none">
+                          <EmojiText text={ROW_ICON[row]} />
                         </span>
-                        <span className="text-lg font-extrabold">
+                        <span className="text-xl font-black">
                           <RubyText text={t(`nippoDay.row.${row}`)} />
                         </span>
-                        <span
-                          className={`rounded-full px-2.5 pt-2 pb-0.5 text-xs leading-snug font-extrabold ${row === "did" ? "bg-[#1f7a4d] text-white" : "bg-white text-[#6b5344]"}`}
-                        >
+                        <span className={`tag ${row === "did" ? "tag-green" : ""}`}>
                           <RubyText
                             text={t(row === "did" ? "nippoDay.must" : "nippoDay.optional")}
                           />
@@ -289,7 +293,7 @@ function NippoNote({
                           <button
                             key={key}
                             type="button"
-                            className="rounded-xl border-2 border-dashed border-[#c9a978] bg-white px-2.5 pt-2.5 pb-1 text-sm leading-snug font-extrabold hover:-translate-y-0.5 hover:bg-[#fffaf0]"
+                            className="pick-card min-h-0 rounded-[0.9rem] px-2.5 pt-2.5 pb-1 text-sm leading-snug"
                             onClick={() => putForm(row, key)}
                             title={t("nippoDay.formTap")}
                             data-testid={`nippo-form-${row}-${i}`}
@@ -299,7 +303,7 @@ function NippoNote({
                         ))}
                         <button
                           type="button"
-                          className="ml-auto flex items-center gap-1 rounded-full border-2 border-[#ffd36b] bg-white px-2.5 py-1 text-sm font-extrabold text-[#7a5410] hover:bg-[#fff6d6]"
+                          className="btn btn-gold ml-auto min-h-9 gap-1 rounded-full px-3.5 py-1 text-sm"
                           onClick={() => setHint((h) => ({ ...h, [row]: !h[row] }))}
                           aria-expanded={hint[row]}
                           data-testid={`nippo-hint-${row}`}
@@ -312,7 +316,7 @@ function NippoNote({
                         ref={(el) => {
                           inputs.current[row] = el;
                         }}
-                        className="input w-full py-2 text-lg"
+                        className="paper-lined block h-[2.4rem] w-full border-0 px-2 text-xl font-bold outline-none focus:bg-[#fff9dc]"
                         value={lines[row]}
                         onChange={(e) => set(row, e.target.value)}
                         onKeyDown={(e) => e.stopPropagation()}
@@ -337,7 +341,7 @@ function NippoNote({
                             <button
                               key={w}
                               type="button"
-                              className="rounded-full border-2 border-[#ffe08a] bg-[#fff6d6] px-2.5 pt-2.5 pb-1 text-sm leading-snug font-extrabold hover:bg-white"
+                              className="pick-card min-h-0 rounded-full bg-[#fff0bd] px-3.5 pt-2.5 pb-1 text-sm leading-snug"
                               onClick={() => {
                                 playSfx("click");
                                 set(row, fillBlank(lines[row], w));
@@ -357,7 +361,7 @@ function NippoNote({
           )}
         </div>
 
-        <footer className="flex flex-wrap items-center justify-end gap-2 border-t-2 border-[#efe2c8] bg-[#fffdf8] px-4 py-3">
+        <footer className="flex flex-wrap items-center justify-end gap-2 px-6 pt-1.5 pb-4">
           {sent ? (
             <>
               <button
@@ -411,7 +415,7 @@ function NippoNote({
               </button>
               <button
                 type="button"
-                className="btn btn-gold"
+                className="btn btn-primary px-8 text-xl"
                 onClick={send}
                 data-testid="nippo-day-send"
               >
@@ -432,7 +436,7 @@ function Sent({ entry }: { entry: NippoEntry }) {
   return (
     <div className="flex flex-col items-center gap-3 text-center" data-testid="nippo-day-sent">
       <div className="relative">
-        <img src={`${BASE}img/nexmax/guide.webp`} alt="" className="bob h-24 w-24" />
+        <img src={`${BASE}img/nexmax/guide.webp`} alt="" className="bob h-32 w-32" />
         <span
           aria-hidden
           className="pop absolute -top-2 -right-8 grid h-14 w-14 rotate-12 place-items-center rounded-full border-4 border-[#e2574c] text-2xl font-black text-[#e2574c]"
@@ -440,21 +444,23 @@ function Sent({ entry }: { entry: NippoEntry }) {
           ◎
         </span>
       </div>
-      <p className="text-2xl font-extrabold text-[#1f7a4d]">
+      <p className="text-3xl leading-relaxed font-black text-[#1f7a4d]">
         <RubyText text={t("nippoDay.ok")} />
       </p>
-      <p className="font-extrabold" data-testid="nippo-day-count">
+      <p className="text-xl font-extrabold" data-testid="nippo-day-count">
         <RubyText text={n >= 3 ? t("nippoDay.written3") : t("nippoDay.written", { n })} />
       </p>
-      <ul className="cream-box flex w-full flex-col gap-1 rounded-2xl p-3 text-left">
+      <ul className="paper-lined flex w-full flex-col rounded-[1rem] px-4 text-left shadow-[var(--lift-s)]">
         {NIPPO_ROWS.filter((r) => entry.lines[r]).map((r) => (
-          <li key={r} className="leading-[2.1] font-bold">
-            <span aria-hidden>{ROW_ICON[r]} </span>
+          <li key={r} className="text-lg leading-[2.25rem] font-bold">
+            <span aria-hidden>
+              <EmojiText text={ROW_ICON[r]} />{" "}
+            </span>
             <RubyText text={entry.lines[r]} />
           </li>
         ))}
       </ul>
-      <p className="font-extrabold text-[#235d6e]">
+      <p className="text-lg font-extrabold text-[#1a6b76]">
         <RubyText text={t("nippoDay.nextTime")} />
       </p>
     </div>
@@ -478,15 +484,15 @@ export function NippoResume() {
       data-testid="nippo-resume"
       data-stage={r.stageId}
       data-section={r.sectionId}
-      className="pointer-events-auto flex items-center gap-2 rounded-2xl border-2 border-white bg-[#dff7ea] px-3 py-2 text-sm font-black text-[#183f50] shadow-md hover:bg-white focus-visible:outline-4 focus-visible:outline-[#184985]"
+      className="pick-card! pointer-events-auto flex items-center gap-2 gap-2.5 px-4 pt-2 pb-1.5 text-lg font-black"
       onClick={() => {
         playSfx("click");
         navigate(`/stage/${r.stageId}?from=${r.sectionId}`);
       }}
     >
-      <IconMemo className="size-5" />
+      <EmojiPic ch="📝" className="text-3xl" />
       <span className="flex flex-col items-start gap-0.5">
-        <span className="text-[11px] text-[#1f6a48]">
+        <span className="text-xs text-[#1f6a48]">
           <RubyText text={t("nippoDay.resumeTitle")} />
         </span>
         <RubyText text={title} />

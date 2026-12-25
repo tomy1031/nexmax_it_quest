@@ -4,6 +4,7 @@ import { comma, isHangaku, kaimonoFor, NEON, pointOf, rejiVars } from "@/lib/neo
 import { questEvents } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
 import { Sheet } from "@/ui/neon/Frame";
+import { EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
 const M = NEON.miseru;
@@ -34,7 +35,7 @@ export function Toosu({ slot, onDone }: { slot: string; onDone: () => void }) {
     <Sheet testid="neon-toosu">
       <div className="flex flex-wrap items-center gap-3">
         <span aria-hidden className="text-5xl">
-          {k.icon}
+          <EmojiText text={k.icon} />
         </span>
         <div className="min-w-0">
           <p className="text-2xl leading-[2] font-extrabold" data-testid="neon-toosu-name">
@@ -48,7 +49,7 @@ export function Toosu({ slot, onDone }: { slot: string; onDone: () => void }) {
         </div>
         {done ? (
           <p
-            className="ml-auto rounded-2xl bg-[#1d2b3f] px-4 pt-2 pb-1 text-2xl font-extrabold text-white"
+            className="ml-auto rounded-2xl bg-[var(--c-teal-deep)] px-4 pt-2 pb-1 text-2xl font-extrabold text-white"
             data-testid="neon-toosu-pt"
             role="status"
           >

@@ -1,6 +1,8 @@
 import { Detail, Surface } from "./surfaces";
-import { crown, shade } from "./garden";
-import { b, bud, post, random, pool, terrazzo, type Parts, type PaintFloor } from "./drawing";
+import { Foliage, grassTufts, type TreeAt } from "@/factory/foliage";
+import { Panorama } from "@/factory/art";
+import { shade } from "./garden";
+import { b, post, random, pool, terrazzo, toro, type Parts, type PaintFloor } from "./drawing";
 
 const gold = "#f9bd52",
   bronze = "#424054",
@@ -81,107 +83,87 @@ function ridge(p: Parts) {
   }
 }
 
-function garden(low: boolean) {
-  const p: Parts = [],
-    rnd = random(183);
-  ridge(p);
-  // 遠くは明るい稜線、近くは常緑樹。千本鳥居の歩道と撮影地点は空ける。
-  for (let i = -5; i <= 5; i++) {
-    const h = 5.6 + 2.4 * Math.cos(i * 1.36 + 1.47);
-    p.push(bud(i * 7, 1, -45, 9.8, h + 5, 8, "#779e96", i * 0.34 + 0.86));
-  }
-  for (let i = -16; i <= 16; i++) {
-    const h = 8.7 + Math.sin(i * 0.42) * 0.74 + Math.cos(i * 0.78) * 0.75;
-    p.push(
-      bud(
-        i * 1.5,
-        h,
-        -38,
-        1.62,
-        1.6 + 0.57 * Math.cos(i * 2.73),
-        1.7,
-        i % 2 ? "#70946e" : "#699377",
-        i,
-      ),
-    );
-  }
-  for (let i = -12; i <= 12; i++) {
-    const x = i * 2.8,
-      z = -35 - rnd() * 4,
-      h = 4 + rnd() * 4;
-    p.push(bud(x, 1, z, 4.7, h, 5.4, i % 2 ? "#528266" : "#628971", i));
-    for (let j = 0; j < (low ? 2 : 5); j++)
-      p.push(
-        bud(
-          x + rnd() * 3,
-          h - 0.4 + rnd() * 0.85,
-          z + 2.3,
-          1.3,
-          1.5 + rnd() * 1.6,
-          1.4,
-          ["#538564", "#4c7769", "#689351"][j % 3]!,
-          j,
-        ),
-      );
-  }
+/** 参道の 森（杉・いつも 緑の 木・もみじ）。千本鳥居の 歩道と 写真を 撮る 所は あける。 */
+const WOODS: readonly TreeAt[] = (() => {
+  const t: TreeAt[] = [
+    // 広場の まわり
+    { kind: "round", p: [-9.7, 0, 5.6], s: 1.25, evergreen: true },
+    { kind: "cedar", p: [-10.4, 0, 0.6], s: 0.95 },
+    { kind: "maple", p: [-9.8, 0, -8.4], s: 1.12 },
+    { kind: "cedar", p: [11.9, 0, 5.4], s: 1.0 },
+    { kind: "maple", p: [11.8, 0, -0.4], s: 1.15 },
+    { kind: "round", p: [11.9, 0, -7.2], s: 1.3, evergreen: true },
+    // 本殿の うしろ（左右で 高さも 間も ちがえる）
+    { kind: "cedar", p: [-8.4, 0, -21.4], s: 1.3, far: true },
+    { kind: "cedar", p: [-5.6, 0, -23.6], s: 1.05, far: true },
+    { kind: "round", p: [-2.6, 0, -23.2], s: 1.7, evergreen: true, far: true },
+    { kind: "round", p: [1.6, 0, -24.6], s: 1.85, evergreen: true, far: true },
+    { kind: "cedar", p: [4.2, 0, -21.2], s: 1.12, far: true },
+  ];
+  const rnd = random(183);
+  for (const side of [-1, 1])
+    for (let i = 0; i < 8; i += 1) {
+      const roll = rnd();
+      t.push({
+        kind: roll < 0.45 ? "cedar" : roll < 0.8 ? "round" : "maple",
+        evergreen: true,
+        far: true,
+        p: [side * (13.6 + rnd() * 3.4) + 1, 0, 9 - i * 4.6 - rnd() * 1.5],
+        s: 1.05 + rnd() * 0.55,
+      });
+    }
+  for (let i = 0; i < 9; i += 1)
+    t.push({
+      kind: i % 3 === 1 ? "round" : "cedar",
+      evergreen: true,
+      far: true,
+      p: [-19 + i * 4.9 + rnd() * 1.6, 0, -31 - rnd() * 5],
+      s: 1.3 + rnd() * 0.5,
+    });
+  // 参道と 千本鳥居の わきの 植えこみ
   for (const side of [-1, 1]) {
-    const edge = side === 1 ? 11.6 : -9.55;
-    for (let j = 0; j < 12; j++) {
-      p.push(
-        bud(
-          edge + side * 3,
-          0.25,
-          9 - j * 3.5,
-          4.6,
-          3 + rnd() * 2,
-          4.55,
-          j % 2 ? "#447a51" : "#568756",
-          j,
-        ),
-      );
-      p.push(bud(edge + side * 5, 2, 10 - j * 3.5, 3.2, 4 + rnd() * 5, 4.1, "#4f826e", j));
-    }
-    for (const z of [6, -1, -8, -15, -23])
-      crown(
-        p,
-        edge,
-        3.9 + rnd(),
-        z,
-        1.37 + rnd() * 0.65,
-        low,
-        true,
-        z === -1 || z === -15 || z === -23,
-      );
-    for (let i = 0; i < (low ? 16 : 30); i++) {
-      const z = 8 - i * (low ? 1.73 : 0.94);
-      p.push(
-        bud(
-          edge - side * (1 + rnd() * 0.65),
-          0.16,
-          z,
-          0.78,
-          0.55 + rnd() * 0.82,
-          1.25,
-          i % 2 ? "#809a48" : "#517850",
-          i,
-        ),
-      );
-    }
-    for (let i = 0; i < 14; i++)
-      p.push(
-        bud(
-          7.2 + side * 2.23,
-          0.56,
-          -12.9 - 1.45 * i,
-          1.1,
-          0.4 + rnd() * 0.36,
-          1.13,
-          i % 3 ? "#548450" : "#8bae52",
-          i,
-        ),
-      );
+    for (let i = 0; i < 6; i += 1)
+      t.push({
+        kind: "shrub",
+        p: [side === 1 ? 10.75 : -8.7, 0, 7.4 - i * 3.3],
+        size: [0.95, 0.6 + rnd() * 0.3, 1.9 + rnd() * 0.9],
+        r: 0,
+        bloom: i % 3 === 1 ? "#ff9fbd" : undefined,
+      });
+    for (let i = 0; i < 6; i += 1)
+      t.push({
+        kind: "shrub",
+        far: true,
+        p: [7.2 + side * 1.95, i ? 0.9 : 0, -13.4 - i * 3.0],
+        size: [1.0, 0.75 + rnd() * 0.35, 2.4],
+        r: 0,
+      });
   }
-  for (const x of [-7, -2, 2, 4]) crown(p, x, 5.96, -22.4, 1.65, low, true, x !== -7);
+  return t;
+})();
+
+function garden(low: boolean) {
+  const p: Parts = [];
+  ridge(p);
+  for (const z of [7, 0.2, -6.5]) for (const s of [-1, 1]) p.push(...toro(s * 3.3, z, 1, z * s));
+  // 草の 束（灯ろうの 根もとと 広場の はし）
+  const rnd = random(77);
+  const spots: { x: number; z: number; s: number }[] = [];
+  for (const z of [7, 0.2, -6.5])
+    for (const s of [-1, 1])
+      for (let k = 0; k < (low ? 5 : 12); k += 1) {
+        const a = rnd() * 6.3;
+        spots.push({
+          x: s * 3.3 + Math.cos(a) * 0.42,
+          z: z + Math.sin(a) * 0.42,
+          s: 0.5 + rnd() * 0.4,
+        });
+      }
+  for (let i = 0; i < (low ? 40 : 110); i += 1) {
+    const s = i % 2 ? 1 : -1;
+    spots.push({ x: s * (9 + rnd() * 0.7) + 1.1, z: 9 - rnd() * 21, s: 0.6 + rnd() * 0.6 });
+  }
+  p.push(grassTufts(spots));
   return p;
 }
 
@@ -197,7 +179,7 @@ const stones: PaintFloor = (ctx) => {
       ctx.fillRect(s * 1.73 - 0.05, z, 0.1, 0.852);
     }
   }
-  ctx.fillStyle = "#988d81";
+  ctx.fillStyle = "#a39f82";
   ctx.fillRect(-1.6, -12.8, 3.2, 22.1);
   for (let i = 0; i < 27; i++) {
     const z = 9.2 - i * 0.84;
@@ -209,20 +191,26 @@ const stones: PaintFloor = (ctx) => {
       ctx.fillRect(x + 0.01, z + 0.012, w - 0.022, 0.81);
       ctx.fillStyle = "#fff2de";
       ctx.fillRect(x + 0.017, z + 0.012, w - 0.025, 0.023);
+      // 1まいの 中の むらと、角の こけ
+      pool(ctx, x + rnd() * w, z + rnd() * 0.8, 0.5, 0.34, i % 2 ? "#fff8ea70" : "#b9ae9a50");
+      if (rnd() < 0.5)
+        pool(ctx, x + (rnd() < 0.5 ? 0.04 : w - 0.04), z + 0.8, 0.3, 0.12, "#9db07a90");
     }
   }
   for (const side of [-1, 1]) {
     for (const z of [7.1, 2, -3.2, -9]) shade(ctx, side * 6.4, z, 4.56, true);
-    pool(ctx, side * 2.5, 3.2, 0.85, 0.65, "#463345aa");
+    pool(ctx, side * 2.5, 3.2, 0.85, 0.65, "#6b523066");
     shade(ctx, side * 2.5, 3.36, 2.2, true);
   }
-  pool(ctx, 0, -12.67, 9.79, 2.3, "#49363ab9");
-  pool(ctx, -5.62, -4.2, 3.1, 2.14, "#523c4cba");
-  pool(ctx, 0, 5.3, 4.9, 0.47, "#523c4c35");
+  pool(ctx, 0, -12.67, 9.79, 2.3, "#6b523070");
+  pool(ctx, -5.62, -4.2, 3.1, 2.14, "#6b523080");
+  pool(ctx, 0, 5.3, 4.9, 0.47, "#6b523030");
 };
 export function InariGarden() {
   return (
     <>
+      <Panorama name="horizon-satoyama" radius={92} height={46} y={-3} repeat={3} />
+      <Foliage trees={WOODS} />
       <Detail make={garden} />
       <Surface draw={stones} extent={[-8.3, -12.67, 10.3, 9.26]} y={0.014} />
     </>

@@ -1,14 +1,15 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
+import { ArtQuads, type ArtItem } from "@/factory/art";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { JpProp } from "@/factory/jp-props";
 import { Prop } from "@/factory/props";
-import { HomeOutside } from "@/factory/town-backdrop";
-import { addWorldBoxUv, texturedFlatMaterial } from "@/factory/surface-textures";
 import { SunbeamPatch, WallAoStrip, WoodFloor } from "@/factory/wood-texture";
 import { onFx } from "@/stages/events";
 import { FUDOSAN_LOOK } from "@/stages/life/fudosan-parts";
 import { usePlay } from "@/stages/play-store";
+import { frontDoor, shoes } from "@/stages/stage1/home-finishes";
+import { HomeOutside } from "@/stages/stage1/home-outside";
 import { WindowView } from "@/stages/stage1/HomeScene";
 import { Chibi } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
@@ -28,7 +29,12 @@ import type { Rect, V3 } from "@/three/layout";
  */
 const WALL = 2.5;
 const LOW = 1.15;
-const STAFF: V3 = [0.05, 0, 0.9];
+/** 店の 人の 立つ 所（台所の かべに 体が 入らない ように、当たりの 四角より 少し 左）。 */
+const STAFF: V3 = [-0.12, 0, 0.9];
+const STAFF_BLOCK: Rect = { minX: -0.25, maxX: 0.35, minZ: 0.6, maxZ: 1.2 };
+const MIRROR: ArtItem[] = [
+  { at: [3.162, 1.3, -1.25], size: [0.36, 0.5], yaw: -Math.PI / 2, crop: [0.1, 0.05, 0.9, 0.6] },
+];
 const OUTLET: V3 = [0.36, 0.28, -2.785];
 
 const WALK: Rect[] = [
@@ -47,75 +53,81 @@ const BLOCKS: Rect[] = [
   { minX: 1.95, maxX: 3.2, minZ: -2.8, maxZ: -2.05 }, // おふろ
   { minX: 2.6, maxX: 3.2, minZ: -0.5, maxZ: 0.1 }, // トイレ
   { minX: 2.1, maxX: 3.0, minZ: 0.5, maxZ: 0.85 }, // くつばこ
-  { minX: STAFF[0] - 0.3, maxX: STAFF[0] + 0.3, minZ: STAFF[2] - 0.3, maxZ: STAFF[2] + 0.3 },
+  STAFF_BLOCK,
 ];
 
 function shell() {
-  return addWorldBoxUv(
-    merge([
-      box(5.1, 0.1, 5.0, "#e2b270", { pos: [-0.65, -0.052, -0.3] }),
-      box(1.3, 0.1, 1.9, "#e6f2f7", { pos: [2.55, -0.05, -1.85] }),
-      box(1.3, 0.1, 1.4, "#f4f6f0", { pos: [2.55, -0.05, -0.2] }),
-      box(1.45, 0.1, 1.75, "#bdb8ae", { pos: [2.6, -0.11, 1.35] }),
-      box(1.3, 0.04, 0.06, "#9f998e", { pos: [2.55, 0.0, 0.52] }),
-      // かべ（家と 同じ。おくの かべの 色だけ 白い。住んで から 自分の 部屋に なる）
-      box(3.875, WALL, 0.15, "#f7f1e6", { pos: [-1.3375, WALL / 2, -2.875] }),
-      box(2.675, WALL, 0.15, "#f7f1e6", { pos: [1.9375, WALL / 2, -2.875] }),
-      box(0.15, WALL, 5.15, "#f6eee0", { pos: [-3.275, WALL / 2, -0.3] }),
-      box(0.15, WALL, 5.15, "#f6eee0", { pos: [3.275, WALL / 2, -0.3] }),
-      box(6.55, 0.32, 0.15, "#faefdb", { pos: [0, 0.16, 2.275] }),
-      box(5.1, 0.07, 0.025, "#d9c6a4", { pos: [-0.65, 0.035, -2.79] }),
-      box(0.025, 0.07, 5.0, "#d9c6a4", { pos: [-3.19, 0.035, -0.3] }),
-      box(0.12, LOW, 1.3, "#fcf4e6", { pos: [0.6, LOW / 2, -2.15] }),
-      box(0.12, LOW, 3.55, "#fcf4e6", { pos: [0.6, LOW / 2, 0.475] }),
-      box(0.12, LOW, 0.75, "#f3f7f9", { pos: [1.9, LOW / 2, -2.42] }),
-      box(0.12, LOW, 1.15, "#f3f7f9", { pos: [1.9, LOW / 2, -1.02] }),
-      box(0.12, LOW, 0.4, "#f3f7f9", { pos: [1.9, LOW / 2, 0.3] }),
-      box(1.3, LOW, 0.12, "#f3f7f9", { pos: [2.55, LOW / 2, -0.9] }),
-      box(1.3, LOW, 0.12, "#f3f7f9", { pos: [2.55, LOW / 2, 0.5] }),
-      // 窓の わくと カーテンレール（カーテンは まだ ない）
-      box(1.7, 0.08, 0.1, "#ffffff", { pos: [-0.3, 2.12, -2.78] }),
-      box(1.7, 0.08, 0.1, "#ffffff", { pos: [-0.3, 0.98, -2.78] }),
-      box(0.06, 1.1, 0.08, "#ffffff", { pos: [-1.12, 1.55, -2.76] }),
-      box(0.06, 1.1, 0.08, "#ffffff", { pos: [0.52, 1.55, -2.76] }),
-      box(0.05, 1.1, 0.06, "#ffffff", { pos: [-0.3, 1.55, -2.77] }),
-      cyl(0.02, 1.8, "#c9cfd4", { pos: [-0.3, 2.22, -2.7], rot: [0, 0, Math.PI / 2] }),
-      // クローゼット（はじめから ある 物入れ。左の かべ）
-      block(0.5, 1.9, 1.0, "#f3ead9", { pos: [-2.93, 0, 1.35] }),
-      box(0.02, 1.8, 0.015, "#c7b795", { pos: [-2.675, 0.95, 1.35] }),
-      box(0.03, 0.12, 0.02, "#9aa4ad", { pos: [-2.665, 0.95, 1.28] }),
-      box(0.03, 0.12, 0.02, "#9aa4ad", { pos: [-2.665, 0.95, 1.42] }),
-      // エアコン（おくの かべの 左）
-      box(0.85, 0.27, 0.2, "#ffffff", { pos: [-2.35, 2.12, -2.69] }),
-      box(0.75, 0.02, 0.05, "#c9d1d8", { pos: [-2.35, 2.01, -2.6] }),
-      // 洗濯機を 置く 所（白い 受け皿）
-      box(0.64, 0.05, 0.6, "#ffffff", { pos: [1.57, 0.026, -2.47] }),
-      box(0.54, 0.02, 0.5, "#dfe6ea", { pos: [1.57, 0.05, -2.47] }),
-      // おふろ・せんめん台・かがみ・トイレの 紙
-      block(1.2, 0.55, 0.72, "#ffffff", { pos: [2.57, 0, -2.42] }),
-      box(1.04, 0.02, 0.56, "#d8e8ee", { pos: [2.57, 0.552, -2.42] }),
-      block(0.4, 0.75, 0.3, "#ffffff", { pos: [3.0, 0, -1.25] }),
-      box(0.03, 0.5, 0.36, "#d8eef8", { pos: [3.18, 1.3, -1.25] }),
-      cyl(0.06, 0.1, "#ffffff", { pos: [3.15, 0.7, 0.15], rot: [Math.PI / 2, 0, 0] }),
-      // くつばこ・自分の くつ・店の 人の くつ・玄関の ドア
-      block(0.9, 0.85, 0.32, "#e4bc8a", { pos: [2.55, -0.05, 0.68] }),
-      ...(
-        [
-          [2.45, 1.75, "#fbf5e9"],
-          [2.6, 1.75, "#fbf5e9"],
-          [2.85, 1.75, "#2d3a48"],
-          [2.98, 1.75, "#2d3a48"],
-        ] as const
-      ).flatMap(([x, z, color]) => [
-        block(0.115, 0.027, 0.265, "#2c3142", { pos: [x, -0.05, z] }),
-        block(0.11, 0.044, 0.255, color, { pos: [x, -0.023, z] }),
-        block(0.108, 0.04, 0.146, color, { pos: [x, 0.021, z - 0.045] }),
-      ]),
-      box(0.07, 2.05, 0.95, "#b58b62", { pos: [3.17, 1.0, 1.4] }),
-      box(0.05, 0.05, 0.14, "#e6c45c", { pos: [3.12, 1.0, 1.08] }),
+  return merge([
+    box(5.1, 0.1, 5.0, "#e2b270", { pos: [-0.65, -0.052, -0.3] }),
+    box(1.3, 0.1, 1.9, "#d8ecec", { pos: [2.55, -0.05, -1.85], surf: "tile" }),
+    box(1.3, 0.1, 1.4, "#f4efe4", { pos: [2.55, -0.05, -0.2], surf: "tile" }),
+    box(1.45, 0.1, 1.75, "#bdb8ae", { pos: [2.6, -0.11, 1.35] }),
+    box(1.3, 0.04, 0.06, "#9f998e", { pos: [2.55, 0.0, 0.52] }),
+    // かべ（家と 同じ。おくの かべの 色だけ 白い。住んで から 自分の 部屋に なる）
+    box(3.875, WALL, 0.15, "#fffaf0", { pos: [-1.3375, WALL / 2, -2.875] }),
+    box(2.675, WALL, 0.15, "#fffaf0", { pos: [1.9375, WALL / 2, -2.875] }),
+    box(0.15, WALL, 5.15, "#fdf6ea", { pos: [-3.275, WALL / 2, -0.3] }),
+    box(0.15, WALL, 5.15, "#fdf6ea", { pos: [3.275, WALL / 2, -0.3] }),
+    box(6.55, 0.32, 0.15, "#faefdb", { pos: [0, 0.16, 2.275] }),
+    box(5.1, 0.07, 0.025, "#d9c6a4", { pos: [-0.65, 0.035, -2.79] }),
+    box(0.025, 0.07, 5.0, "#d9c6a4", { pos: [-3.19, 0.035, -0.3] }),
+    box(0.12, LOW, 1.3, "#fcf4e6", { pos: [0.6, LOW / 2, -2.15] }),
+    box(0.12, LOW, 3.55, "#fcf4e6", { pos: [0.6, LOW / 2, 0.475] }),
+    box(0.12, LOW, 0.75, "#fbf9f3", { pos: [1.9, LOW / 2, -2.42] }),
+    box(0.12, LOW, 1.15, "#fbf9f3", { pos: [1.9, LOW / 2, -1.02] }),
+    box(0.12, LOW, 0.4, "#fbf9f3", { pos: [1.9, LOW / 2, 0.3] }),
+    box(1.3, LOW, 0.12, "#fbf9f3", { pos: [2.55, LOW / 2, -0.9] }),
+    box(1.3, LOW, 0.12, "#fbf9f3", { pos: [2.55, LOW / 2, 0.5] }),
+    // 窓の わくと カーテンレール（カーテンは まだ ない）
+    box(1.7, 0.08, 0.1, "#ffffff", { pos: [-0.3, 2.12, -2.78] }),
+    box(1.7, 0.08, 0.1, "#ffffff", { pos: [-0.3, 0.98, -2.78] }),
+    box(0.06, 1.1, 0.08, "#ffffff", { pos: [-1.12, 1.55, -2.76] }),
+    box(0.06, 1.1, 0.08, "#ffffff", { pos: [0.52, 1.55, -2.76] }),
+    box(0.05, 1.1, 0.06, "#ffffff", { pos: [-0.3, 1.55, -2.77] }),
+    cyl(0.02, 1.8, "#c9cfd4", { pos: [-0.3, 2.22, -2.7], rot: [0, 0, Math.PI / 2] }),
+    // クローゼット（はじめから ある 物入れ。左の かべ）
+    block(0.5, 1.9, 1.0, "#f0d9b6", { pos: [-2.93, 0, 1.35], surf: "wood" }),
+    box(0.02, 1.8, 0.015, "#c7b795", { pos: [-2.675, 0.95, 1.35] }),
+    box(0.03, 0.12, 0.02, "#9aa4ad", { pos: [-2.665, 0.95, 1.28] }),
+    box(0.03, 0.12, 0.02, "#9aa4ad", { pos: [-2.665, 0.95, 1.42] }),
+    // エアコン（おくの かべの 左）
+    box(0.85, 0.27, 0.2, "#ffffff", { pos: [-2.35, 2.12, -2.69] }),
+    box(0.75, 0.02, 0.05, "#c9d1d8", { pos: [-2.35, 2.01, -2.6] }),
+    // 洗濯機を 置く 所（白い 受け皿）
+    box(0.64, 0.05, 0.6, "#ffffff", { pos: [1.57, 0.026, -2.47] }),
+    box(0.54, 0.02, 0.5, "#dfe6ea", { pos: [1.57, 0.05, -2.47] }),
+    // おふろ・せんめん台・かがみ・トイレの 紙
+    block(1.2, 0.55, 0.72, "#ffffff", { pos: [2.57, 0, -2.42] }),
+    box(1.04, 0.02, 0.56, "#d8e8ee", { pos: [2.57, 0.552, -2.42] }),
+    block(0.4, 0.75, 0.3, "#ffffff", { pos: [3.0, 0, -1.25] }),
+    box(0.03, 0.58, 0.44, "#fffaf0", { pos: [3.18, 1.3, -1.25] }),
+    // おふろの かべの タイルと 銀の シャワー
+    box(1.245, 1.81, 0.023, "#cfe8e4", { pos: [2.575, 1.455, -2.785], surf: "tile" }),
+    box(0.023, 1.81, 1.774, "#d3eae6", { pos: [3.185, 1.455, -1.9], surf: "tile" }),
+    cyl(0.012, 0.9, "#c5ced4", { pos: [2.2, 1.35, -2.74] }),
+    cyl(0.05, 0.03, "#dfe5e8", { pos: [2.2, 1.8, -2.68], rot: [1.0, 0, 0] }, 14),
+    cyl(0.06, 0.1, "#ffffff", { pos: [3.15, 0.7, 0.15], rot: [Math.PI / 2, 0, 0] }),
+    // くつばこ（とびら 2まいと 引き手）・自分の くつ・店の 人の くつ・玄関の ドア
+    block(0.9, 0.85, 0.32, "#f0d3a8", { pos: [2.55, -0.05, 0.68] }),
+    box(0.94, 0.035, 0.36, "#dbb184", { pos: [2.55, 0.815, 0.68] }),
+    ...[2.335, 2.765].flatMap((x, i) => [
+      box(0.415, 0.722, 0.028, "#e6c08e", { pos: [x, 0.392, 0.85] }),
+      box(0.027, 0.155, 0.03, "#c6914a", { pos: [x + (i ? -0.16 : 0.16), 0.54, 0.875] }),
     ]),
-    1.5,
-  );
+    ...shoes([
+      [2.45, 1.75, "#fbf5e9"],
+      [2.6, 1.75, "#fbf5e9"],
+      [2.85, 1.75, "#4d5d74"],
+      [2.98, 1.75, "#4d5d74"],
+    ]),
+    ...frontDoor(),
+    // 天井の ふち
+    box(6.4, 0.065, 0.04, "#ecd5ae", { pos: [0, 2.44, -2.78] }),
+    box(0.05, 0.065, 5, "#ecd5ae", { pos: [-3.18, 2.44, -0.3] }),
+    box(0.05, 0.065, 5, "#ecd5ae", { pos: [3.18, 2.44, -0.3] }),
+    // 窓だい（木）
+    box(1.8, 0.05, 0.16, "#dbb184", { pos: [-0.3, 0.945, -2.72] }),
+  ]);
 }
 
 /** コンセント（かべの 下。穴が 2つ）。 */
@@ -157,7 +169,6 @@ export function HeyaRoomScene() {
   );
   const room = useMemo(() => shell(), []);
   const outlet = useMemo(() => outletGeometry(), []);
-  const mat = useMemo(() => texturedFlatMaterial("wallpaper.webp", { roughness: 0.85 }), []);
   useEffect(
     () => () => {
       room.dispose();
@@ -169,7 +180,7 @@ export function HeyaRoomScene() {
     <>
       <Lights preset="room" />
       <HomeOutside />
-      <mesh geometry={room} material={mat} />
+      <mesh geometry={room} material={FLAT} />
       <mesh geometry={outlet} material={FLAT} raycast={() => null} />
       <WoodFloor
         variant="maple"
@@ -202,11 +213,12 @@ export function HeyaRoomScene() {
         position={[-0.45, -1.15]}
         size={[2.65, 3.1]}
         rotationY={-0.18}
-        color="#ffedb7"
-        opacity={0.42}
+        color="#fff3da"
+        opacity={0.24}
       />
       <WalkSurface size={[6.4, 5.0]} center={[0, -0.3]} />
       <WindowView rain={false} />
+      <ArtQuads name="home-mirror" items={MIRROR} />
       <Prop url="home/kitchen" position={[0.86, 0, 1.0]} rotationY={Math.PI / 2} scale={0.85} />
       <Prop url="home/toilet" position={[2.95, 0, -0.2]} rotationY={-Math.PI / 2} />
       <JpProp

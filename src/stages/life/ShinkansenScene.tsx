@@ -1,6 +1,7 @@
-import { Suspense, useEffect, useState } from "react";
+import { useFrame } from "@react-three/fiber";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
-import { CanvasPanel } from "@/factory/CanvasPanel";
+import { ArtQuads, artTexture } from "@/factory/art";
 import { DocBoard } from "@/factory/doc-board";
 import { JpProp } from "@/factory/jp-props";
 import { FLAT } from "@/factory/kit";
@@ -12,7 +13,10 @@ import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
 import {
   AISLE_X,
+  boardFrame,
+  DECK_ART,
   DOORS,
+  flapGeometry,
   HO_BLOCKS,
   HO_LEN,
   HO_W,
@@ -29,6 +33,7 @@ import {
   kaisatsuGeometry,
   MY_SEAT,
   NORIBA,
+  NORIBA_ART,
   SEAT_ROWS,
   SEAT_X,
   seatZ,
@@ -38,6 +43,7 @@ import {
   SH_RIGHT,
   SH_WALK,
   shanaiGeometry,
+  shanaiLamps,
   TAKEN,
   ticketGeometry,
   TRAIN_X,
@@ -135,7 +141,7 @@ function Person({
 function Light({ sky }: { sky: string }) {
   return (
     <>
-      <hemisphereLight args={["#ffffff", "#e8d8c6", 1.85]} />
+      <hemisphereLight args={["#ffffff", "#fff6ea", 2.25]} />
       <directionalLight position={[3, 8, 4]} intensity={1.05} color="#fff4e0" />
       <ambientLight intensity={0.42} color="#fffaf2" />
       <color attach="background" args={[sky]} />
@@ -151,6 +157,34 @@ function useGeo(make: () => THREE.BufferGeometry): THREE.BufferGeometry {
 }
 
 const hit = <meshBasicMaterial transparent opacity={0} depthWrite={false} />;
+
+/** 改札機の とびら（まん中は 切符を 入れる までは 閉じて いる）。 */
+function GateFlaps({ open }: { open: boolean }) {
+  const flap = useGeo(flapGeometry);
+  const mat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: "#f59d92",
+        roughness: 0.4,
+        transparent: true,
+        opacity: 0.86,
+      }),
+    [],
+  );
+  useEffect(() => () => mat.dispose(), [mat]);
+  return KA_GATES.slice(0, 3).map((x, i) =>
+    [0.36, 0.94].map((d, k) => (
+      <mesh
+        key={`${x}-${k}`}
+        geometry={flap}
+        material={mat}
+        // 開く ときは 改札機の 中へ 入る
+        position={[x + d + (open && i === 1 ? (k ? 0.31 : -0.31) : 0), 0.62, -0.5]}
+        raycast={noHit}
+      />
+    )),
+  );
+}
 
 /** 新幹線の 改札。 */
 export function ShinKaisatsuScene() {
@@ -191,12 +225,13 @@ export function ShinKaisatsuScene() {
           <meshBasicMaterial color="#fffdf4" toneMapped={false} />
         </mesh>
       ))}
+      <ArtQuads name="shin-noriba" items={NORIBA_ART} />
       {/* 旅の 絵（日本の 景色） */}
       <WallPicture
-        src="ui/bg-area-ido.webp"
+        src="jiko/place-fuji.webp"
         w={2.5}
         h={1.3}
-        crop={[0.05, 0, 0.9]}
+        crop={[0, 0.2, 1]}
         position={[3.15, 1.85, KA_BACK + 0.04]}
       />
       <WallPicture
@@ -214,9 +249,10 @@ export function ShinKaisatsuScene() {
         yaw={Math.PI / 2}
       />
       <WallPicture
-        src="ui/bg-area-town3.webp"
-        w={1.9}
+        src="jiko/place-kyoto.webp"
+        w={1.3}
         h={1.05}
+        crop={[0.04, 0.08, 0.92]}
         position={[4.94, 1.9, 3.0]}
         yaw={-Math.PI / 2}
       />
@@ -238,20 +274,7 @@ export function ShinKaisatsuScene() {
         position={[-3.3, 1.9, KA_BACK + 0.03]}
         emissive
       />
-      {/* 改札機の とびら（切符を 入れる までは 閉じて いる） */}
-      {KA_GATES.slice(0, 3).map((x, i) => {
-        const open = i === 1 && step !== "none";
-        return [0.17, 1.13].map((d, k) => (
-          <mesh
-            key={`${x}-${k}`}
-            position={[x + d + (open ? (k ? 0.04 : -0.04) : k ? -0.2 : 0.2), 0.62, -0.5]}
-            raycast={noHit}
-          >
-            <boxGeometry args={[open ? 0.04 : 0.4, 0.42, 0.05]} />
-            <meshStandardMaterial color="#e0564a" />
-          </mesh>
-        ));
-      })}
+      <GateFlaps open={step !== "none"} />
       <Interactable
         id="kaisatsu"
         approach={[0.1, 1.5]}
@@ -347,6 +370,7 @@ export function ShinHomeScene() {
   const who = usePlay((s) => s.line?.who);
   const waiting = usePlay((s) => s.waitingFor);
   const geo = useGeo(homeGeometry);
+  const board = useGeo(boardFrame);
   const doorOn = waiting?.startsWith("click:door-") ?? false;
   return (
     <>
@@ -364,6 +388,7 @@ export function ShinHomeScene() {
         seed={tokyo ? 14 : 8}
       />
       <mesh geometry={geo} material={FLAT} />
+      <ArtQuads name="shin-deck" items={DECK_ART} />
       <Surface extent={HO_FLOOR} y={0.003} draw={hoFloor} />
       {[-11, -7, -1, 5, 11].map((z) => (
         <mesh key={z} position={[0.1, 3.48, z]} raycast={noHit}>
@@ -376,7 +401,7 @@ export function ShinHomeScene() {
         text={t(tokyo ? "shucho.eki.tokyo" : "shucho.eki.osaka")}
         w={2.0}
         h={0.62}
-        pos={[3.18, 1.75, tokyo ? 0.4 : 5]}
+        pos={[3.18, 1.75, tokyo ? 0.4 : -0.6]}
         yaw={-Math.PI / 2}
         bg={NAVY}
       />
@@ -390,6 +415,7 @@ export function ShinHomeScene() {
           doubleSide
         />
       )}
+      {!tokyo && <mesh geometry={board} material={FLAT} raycast={noHit} />}
       {!tokyo && (
         <DocBoard
           id="shucho-hassha"
@@ -481,6 +507,46 @@ const PASSENGERS = TAKEN.map((s, i) => ({
   look: npcLook(i * 3 + 2, i % 2 ? "casual" : "suit"),
 }));
 
+/** 窓の 外。里と 海は ゆっくり 流れる。富士山は 自分の 席の 窓で 止まる（絵の 横 64% の 所）。 */
+const OUT_Y = 1.0;
+const OUT_SIZE: [number, number] = [9, 1.125];
+const OUT_LEFT = [
+  {
+    at: [SH_LEFT - 0.35, OUT_Y, (SH_BACK + SH_FRONT) / 2] as V3,
+    size: OUT_SIZE,
+    yaw: Math.PI / 2,
+  },
+];
+const OUT_RIGHT = [
+  {
+    at: [SH_RIGHT + 0.35, OUT_Y, (SH_BACK + SH_FRONT) / 2] as V3,
+    size: OUT_SIZE,
+    yaw: -Math.PI / 2,
+  },
+];
+function OutsideView({ fuji }: { fuji: boolean }) {
+  const still = useMemo(() => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches, []);
+  const [sato, umi] = useMemo(() => {
+    const list = [artTexture("shin-view-sato"), artTexture("shin-view-coast")] as const;
+    list.forEach((m) => (m.wrapS = THREE.RepeatWrapping));
+    // 富士山の 絵は、はじめから 読んで おく（出る ときに 待たない）
+    artTexture("shin-view-fuji");
+    return list;
+  }, []);
+  useFrame((_, dt) => {
+    if (still) return;
+    const d = Math.min(dt, 0.1) * 0.022;
+    sato.offset.x = (sato.offset.x + d) % 1;
+    umi.offset.x = (umi.offset.x - d) % 1;
+  });
+  return (
+    <>
+      <ArtQuads name={fuji ? "shin-view-fuji" : "shin-view-sato"} items={OUT_LEFT} />
+      <ArtQuads name="shin-view-coast" items={OUT_RIGHT} />
+    </>
+  );
+}
+
 /** 新幹線の 車内（12号車。左が D・E 席、右が A・B・C 席）。 */
 export function ShinShanaiScene() {
   const myX = SEAT_X[MY_SEAT[1]!]!;
@@ -500,12 +566,15 @@ export function ShinShanaiScene() {
     camera: { mode: "follow", distance: 2.3, height: 1.95 },
     bounds: { minX: -1.2, maxX: 1.1, minZ: SH_FRONT + 0.3, maxZ: SH_BACK - 0.25, maxY: 2.2 },
     showPlayer: true,
+    // 席が すぐ 横なので、通路の 少し 前・席の 背より 上に 浮かぶ
+    companionAt: [0.1, 1.12, 0.85],
   });
   const [fuji, setFuji] = useState(false);
   useEffect(() => onFx((id) => id === "fuji" && setFuji(true)), []);
   const waiting = usePlay((s) => s.waitingFor);
   const talking = usePlay((s) => s.line?.who === "hendy");
   const geo = useGeo(shanaiGeometry);
+  const lamps = useGeo(shanaiLamps);
   const seatOn = waiting?.startsWith("click:seat-") ?? false;
   const mid = (SH_BACK + SH_FRONT) / 2;
   return (
@@ -514,50 +583,29 @@ export function ShinShanaiScene() {
       <mesh geometry={geo} material={FLAT} />
       <Surface extent={SH_FLOOR} y={0.003} draw={shFloor} />
       {/* 天井の 明かり */}
-      {[-0.7, 0.54].map((x) => (
-        <mesh key={x} position={[x, 2.362, mid]} raycast={noHit}>
-          <boxGeometry args={[0.17, 0.01, SH_BACK - SH_FRONT - 0.4]} />
-          <meshBasicMaterial color="#fffaf0" toneMapped={false} />
-        </mesh>
-      ))}
+      <mesh geometry={lamps} raycast={noHit}>
+        <meshBasicMaterial color="#fffaf0" toneMapped={false} />
+      </mesh>
       <WalkSurface size={[0.5, SH_BACK - SH_FRONT]} center={[AISLE_X, mid]} />
-      {/* 窓の 外（左は 山、右は 海） */}
-      <CanvasPanel
-        key={fuji ? "fuji" : "hatake"}
-        width={9}
-        height={1.5}
-        ppm={150}
-        position={[SH_LEFT - 0.35, 1.15, mid]}
-        rotation={[0, Math.PI / 2, 0]}
-        emissive
-        draw={(ctx, w, h) => drawOutside(ctx, w, h, fuji ? "fuji" : "yama")}
-      />
-      <CanvasPanel
-        width={9}
-        height={1.5}
-        ppm={110}
-        position={[SH_RIGHT + 0.35, 1.15, mid]}
-        rotation={[0, -Math.PI / 2, 0]}
-        emissive
-        draw={(ctx, w, h) => drawOutside(ctx, w, h, "umi")}
-      />
+      {/* 窓の 外（左は 里の 山、右は 海） */}
+      <OutsideView fuji={fuji} />
       {/* 席の 札（列の 数字と 字）。通路から 読める 向き */}
       {SEAT_ROWS.map((r) => (
         <group key={r}>
           <Plate
             text={`${r}  ${t("shucho.de")}`}
-            w={0.42}
-            h={0.15}
-            pos={[-1.22, 1.52, seatZ(r) + 0.1]}
+            w={0.36}
+            h={0.13}
+            pos={[-1.2, 1.535, seatZ(r) + 0.1]}
             yaw={0.35}
             bg={NAVY}
             ppm={700}
           />
           <Plate
             text={`${r}  ${t("shucho.abc")}`}
-            w={0.5}
-            h={0.15}
-            pos={[1.0, 1.52, seatZ(r) + 0.1]}
+            w={0.4}
+            h={0.13}
+            pos={[1.03, 1.535, seatZ(r) + 0.1]}
             yaw={-0.35}
             bg={NAVY}
             ppm={700}
@@ -599,7 +647,7 @@ export function ShinShanaiScene() {
           {hit}
         </mesh>
       </Interactable>
-      {[SH_FRONT + 0.07, SH_BACK - 0.07].map((z, i) => (
+      {[SH_FRONT + 0.11, SH_BACK - 0.11].map((z, i) => (
         <Plate
           key={z}
           text={t("shucho.deck")}
@@ -631,151 +679,4 @@ export function ShinShanaiScene() {
       <Ready />
     </>
   );
-}
-
-/** 窓の 外（空・山か 海・畑）。fuji = 富士山が 見える。 */
-function drawOutside(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  kind: "yama" | "fuji" | "umi",
-) {
-  const g = ctx.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, "#5ab4f2");
-  g.addColorStop(0.55, "#bfe6fb");
-  g.addColorStop(0.78, "#fdf3e3");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, w, h);
-  const blob = (x: number, y: number, rx: number, ry: number, c: string) => {
-    ctx.fillStyle = c;
-    ctx.beginPath();
-    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-    ctx.fill();
-  };
-  // 雲（富士山の 上は あける）
-  for (const [x, y, k] of [
-    [0.08, 0.24, 1],
-    [0.3, 0.16, 0.8],
-    [0.47, 0.3, 0.9],
-    [0.82, 0.2, 1.1],
-    [0.95, 0.34, 0.8],
-  ] as const) {
-    const s = h * 0.13 * k;
-    blob(w * x, h * y + s * 0.25, s * 2.1, s * 0.42, "#dff0fa");
-    for (const [dx, r] of [
-      [-1.1, 0.6],
-      [-0.2, 0.95],
-      [0.8, 0.7],
-    ] as const)
-      blob(w * x + s * dx, h * y, s * r, s * r * 0.72, "#ffffff");
-  }
-  if (kind === "umi") {
-    const sea = ctx.createLinearGradient(0, h * 0.62, 0, h * 0.88);
-    sea.addColorStop(0, "#4aa3dc");
-    sea.addColorStop(1, "#7fd0e6");
-    ctx.fillStyle = sea;
-    ctx.fillRect(0, h * 0.62, w, h * 0.38);
-    // 島・波の 光・船・浜と 松
-    blob(w * 0.22, h * 0.63, h * 0.3, h * 0.06, "#7fb0a0");
-    blob(w * 0.7, h * 0.63, h * 0.2, h * 0.045, "#8fbcae");
-    ctx.fillStyle = "#ffffff99";
-    for (let i = 0; i < 46; i += 1)
-      ctx.fillRect(
-        ((i * 97) % 100) * 0.01 * w,
-        h * (0.65 + ((i * 37) % 20) * 0.01),
-        h * 0.1,
-        h * 0.008,
-      );
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(w * 0.44, h * 0.655, h * 0.16, h * 0.03);
-    ctx.fillRect(w * 0.447, h * 0.62, h * 0.07, h * 0.036);
-    ctx.fillStyle = "#f4e3bf";
-    ctx.fillRect(0, h * 0.86, w, h * 0.14);
-    for (let i = 0; i < 26; i += 1) {
-      const x = (i / 25) * w + ((i * 53) % 30);
-      ctx.fillStyle = "#8a6a4c";
-      ctx.fillRect(x - h * 0.008, h * 0.84, h * 0.016, h * 0.12);
-      blob(x, h * 0.84, h * 0.09, h * 0.035, i % 2 ? "#4f9a68" : "#62ab74");
-      blob(x + h * 0.03, h * 0.8, h * 0.06, h * 0.028, "#6fb57e");
-    }
-    return;
-  }
-  // 遠い 山なみ
-  for (const [y, k, c] of [
-    [0.7, 0.13, "#a9c9df"],
-    [0.75, 0.1, "#8fbcc4"],
-  ] as const) {
-    ctx.fillStyle = c;
-    ctx.beginPath();
-    ctx.moveTo(0, h);
-    for (let x = 0; x <= w; x += w / 80)
-      ctx.lineTo(
-        x,
-        h *
-          (y - k * (0.5 + 0.35 * Math.sin((x / w) * 19 + y * 40) + 0.15 * Math.sin((x / w) * 47))),
-      );
-    ctx.lineTo(w, h);
-    ctx.fill();
-  }
-  // 富士山（自分の 席の 窓の 所）
-  if (kind === "fuji") {
-    // 大きさの もと（窓 1つに 山 1つが 入る）
-    const s = h * 0.56;
-    const cx = w * 0.638;
-    const base = h * 0.77;
-    const top = base - s * 0.62;
-    const half = s * 1.05;
-    ctx.fillStyle = "#5f7fae";
-    ctx.beginPath();
-    ctx.moveTo(cx - half, base);
-    ctx.quadraticCurveTo(cx - half * 0.35, base - s * 0.14, cx - s * 0.1, top);
-    ctx.lineTo(cx + s * 0.1, top);
-    ctx.quadraticCurveTo(cx + half * 0.35, base - s * 0.14, cx + half, base);
-    ctx.fill();
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.moveTo(cx - s * 0.1, top);
-    ctx.lineTo(cx + s * 0.1, top);
-    ctx.lineTo(cx + s * 0.245, top + s * 0.2);
-    ctx.lineTo(cx + s * 0.13, top + s * 0.14);
-    ctx.lineTo(cx + s * 0.03, top + s * 0.21);
-    ctx.lineTo(cx - s * 0.08, top + s * 0.13);
-    ctx.lineTo(cx - s * 0.245, top + s * 0.2);
-    ctx.fill();
-  }
-  // 林・町の 屋根・お茶の 畑（緑の すじ）
-  for (let i = 0; i < 40; i += 1)
-    blob(
-      (i / 39) * w,
-      h * 0.81,
-      w * 0.022,
-      h * (0.035 + (i % 4) * 0.012),
-      i % 2 ? "#6fae7a" : "#86bf87",
-    );
-  for (let i = 0; i < 22; i += 1) {
-    const x = ((i * 0.0467 + 0.01) % 1) * w;
-    const s = h * (0.07 + (i % 3) * 0.012);
-    ctx.fillStyle = ["#fff6e6", "#f7e6cf", "#eef1ee"][i % 3]!;
-    ctx.fillRect(x - s * 0.6, h * 0.82 - s * 0.5, s * 1.2, s * 0.6);
-    ctx.fillStyle = ["#5f7f9e", "#a7644f", "#6a7f86"][i % 3]!;
-    ctx.beginPath();
-    ctx.moveTo(x - s * 0.8, h * 0.82 - s * 0.45);
-    ctx.lineTo(x - s * 0.45, h * 0.82 - s * 0.95);
-    ctx.lineTo(x + s * 0.45, h * 0.82 - s * 0.95);
-    ctx.lineTo(x + s * 0.8, h * 0.82 - s * 0.45);
-    ctx.fill();
-  }
-  ctx.fillStyle = "#a3d07e";
-  ctx.fillRect(0, h * 0.83, w, h * 0.17);
-  for (let i = 0; i < 5; i += 1) {
-    ctx.fillStyle = i % 2 ? "#8cc169" : "#74ae5a";
-    ctx.fillRect(0, h * (0.85 + i * 0.031), w, h * (0.012 + i * 0.002));
-  }
-  for (let i = 0; i < 9; i += 1) {
-    const x = ((i + 0.3) / 9) * w;
-    ctx.fillStyle = "#8a6a4c";
-    ctx.fillRect(x - h * 0.008, h * 0.8, h * 0.016, h * 0.1);
-    blob(x, h * 0.79, h * 0.07, h * 0.055, "#f9c3d5");
-    blob(x + h * 0.04, h * 0.765, h * 0.05, h * 0.042, "#fcd7e2");
-  }
 }

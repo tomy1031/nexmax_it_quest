@@ -4,8 +4,10 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { JpProp } from "@/factory/jp-props";
-import { FLAT } from "@/factory/kit";
-import { Prop, SkyDome } from "@/factory/props";
+import { Panorama } from "@/factory/art";
+import { Foliage } from "@/factory/foliage";
+import { FLAT, merge } from "@/factory/kit";
+import { SkyDome } from "@/factory/props";
 import { drawRuby, measureRuby } from "@/factory/text-canvas";
 import { playSfx } from "@/lib/audio";
 import { useMarine } from "@/lib/marine";
@@ -20,7 +22,7 @@ import {
   emaGeo,
   emakakeGeo,
   furuiBoxGeo,
-  groveGeometry,
+  fenceGeo,
   juyoshoGeo,
   kadomatsuGeo,
   keidai,
@@ -33,9 +35,11 @@ import {
   speakerGeo,
   yasumiGeo,
   zenzaiGeo,
+  WOODS,
 } from "@/stages/life/jinja-parts";
 import { HitBox, PanelRows, TextPanel } from "@/stages/life/weekend-parts";
 import { usePlay } from "@/stages/play-store";
+import { torii } from "@/stages/travel-art/drawing";
 import { Surface } from "@/stages/travel-art/surfaces";
 import { Chibi, type ChibiMotion } from "@/three/Chibi";
 import { npcLook, Walkers } from "@/three/Crowd";
@@ -59,8 +63,7 @@ import type { Rect, V3 } from "@/three/layout";
  */
 const LOOKS = charactersJson.characters as unknown as { id: string; look: AvatarConfig }[];
 const winter = (i: number, coat: string): AvatarConfig => ({
-  ...npcLook(i, "casual"),
-  casualStyle: "jacket",
+  ...npcLook(i, "casual", { season: "winter" }),
   coat,
   bag: false,
 });
@@ -68,22 +71,31 @@ const HENDY: AvatarConfig = {
   ...DEFAULT_AVATAR,
   ...LOOKS.find((c) => c.id === "hendy")!.look,
   outfit: "casual",
-  casualStyle: "jacket",
+  casualStyle: "duffle",
   coat: "#3b5b8c",
   bag: false,
+  coat2: "#f0dcb6",
+  neckwear: "scarf",
+  neckColor: "#c98a4a",
+  bagStyle: "none",
 } as AvatarConfig;
 const MATE = winter(4, "#c96f8a");
 /** 窓口の 人（白い 服）。 */
 const STAFF: AvatarConfig = {
-  ...npcLook(7, "casual"),
+  ...npcLook(1, "casual"),
   figure: "f",
-  hairStyle: "ponytail",
+  hairStyle: "lowpony",
   hair: "#241c1a",
-  casualStyle: "cardigan",
+  casualStyle: "blouse",
   coat: "#ffffff",
   pants: "#c8392f",
   bag: false,
   hat: "none",
+  eyes: "softAlmond",
+  mouth: "soft",
+  coat2: "#ffffff",
+  accessory: "none",
+  bottomStyle: "long",
 } as AvatarConfig;
 
 const JUYO: V3 = [6.4, 0, -1.2];
@@ -268,10 +280,11 @@ export function JinjaScene() {
 
   const geo = useMemo(
     () => ({
-      grove: groveGeometry(low),
+      fence: fenceGeo(),
+      torii: merge(torii(3.5, 4.25, 0.19, true)),
       kadomatsu: kadomatsuGeo(),
-      shimenawa: shimenawaGeo(3.0),
-      shimenawaBig: shimenawaGeo(4.4),
+      shimenawa: shimenawaGeo(3.0, low),
+      shimenawaBig: shimenawaGeo(4.4, low),
       juyosho: juyoshoGeo(),
       drawers: drawersGeo(),
       musubi: musubiGeo(low),
@@ -294,14 +307,16 @@ export function JinjaScene() {
   return (
     <>
       <Lights preset="day" />
-      <SkyDome top="#8fc6f0" bottom="#fff4ea" />
-      <mesh geometry={geo.grove} material={FLAT} raycast={() => null} />
-      <Surface draw={keidai} extent={[-11, -14, 11, 16]} y={0.012} />
+      <SkyDome />
+      <Panorama name="horizon-satoyama" radius={92} height={46} y={-3} repeat={3} />
+      <Foliage trees={WOODS} />
+      <mesh geometry={geo.fence} material={FLAT} raycast={() => null} />
+      <Surface surf="asphalt" draw={keidai} extent={[-11, -14, 11, 16]} y={0.012} />
       <WalkSurface size={[20, 26]} center={[0, 1.5]} />
 
       {/* 鳥居（門松つき）・こま犬・灯ろう・お参りの 建物 */}
       {/* 鳥居と お参りの 建物は、そろってから 幕を 開ける（しめ縄だけが ういて 見えない ように） */}
-      <JpProp url="shrine/torii" position={[0, 0, 7.9]} scale={1.12} />
+      <mesh geometry={geo.torii} material={FLAT} position={[0, 0, 7.9]} raycast={() => null} />
       <JpProp url="shrine/hall" position={[0, 0, HALL_Z]} scale={[1.15, 1.05, 1.05]} />
       <Suspense fallback={null}>
         <JpProp url="shrine/komainu" position={[0, 0, 4.4]} scale={[1.7, 1, 1]} />
@@ -310,21 +325,11 @@ export function JinjaScene() {
         ))}
         <JpProp url="shrine/lantern" position={[-3.1, 0, 2.2]} />
         <JpProp url="shrine/chozubachi" position={[-3.4, 0, 9.6]} scale={1.1} />
-        {(
-          [
-            [-9.6, -9.5],
-            [9.8, -9.8],
-            [-9.8, 2.8],
-            [9.9, 6.8],
-          ] as const
-        ).map(([x, z]) => (
-          <Prop key={`${x}${z}`} url="kyoto/tall-pine" position={[x, 0, z]} />
-        ))}
       </Suspense>
       <mesh
         geometry={geo.shimenawa}
         material={FLAT}
-        position={[0, 3.42, 7.98]}
+        position={[0, 3.28, 8.14]}
         raycast={() => null}
       />
       {[-1, 1].map((s) => (
@@ -757,7 +762,12 @@ function Queue({ low }: { low: boolean }) {
     <Suspense fallback={null}>
       {list.map((q, i) => (
         <group key={i} position={q.p} rotation={[0, Math.PI, 0]}>
-          <Chibi config={q.look} motion={i % 4 === 3 ? "talking" : "idle"} phase={i * 0.17} />
+          <Chibi
+            detail="far"
+            config={q.look}
+            motion={i % 4 === 3 ? "talking" : "idle"}
+            phase={i * 0.17}
+          />
         </group>
       ))}
       <Walkers

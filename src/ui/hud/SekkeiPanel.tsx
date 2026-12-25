@@ -35,7 +35,9 @@ import { GlossText } from "@/ui/GlossText";
 import { GhBranches, GhComment, GhTopBar } from "@/ui/hud/GitHubParts";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { Avatar } from "@/ui/hud/NMChat";
+import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 
 const TITLE: Record<SekkeiMode, UiKey> = {
   yomu: "sekkei.titleYomu",
@@ -50,7 +52,7 @@ const MARK_COLOR: Record<ShitsumonStatus, string> = {
   missing: "text-[#b03a2e]",
 };
 /** 光らせる わく（3段目の ヒント・見つけた 所）。 */
-const GLOW = "outline outline-[3px] -outline-offset-[3px] outline-[#d9480f] bg-[#fff1e6]";
+const GLOW = "outline outline-4 -outline-offset-4 outline-[#ffb52e] bg-[#fff3c4]!";
 
 /**
  * 設計書を 読む（台本の panel "sekkei"。docs/design/19_案件の構成.md §16）。
@@ -65,21 +67,15 @@ export function SekkeiPanel({ mode, onDone }: { mode: string; onDone: () => void
   if (m === "naosu") return <Naosu onDone={onDone} />;
   return (
     <div
-      className="pop flex max-h-full w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#c9d6e3] bg-white text-[#1f2328] shadow-2xl"
+      className="pop laptop text-ink flex max-h-full w-full max-w-6xl flex-col overflow-hidden"
       data-testid="sekkei"
       data-mode={m}
     >
-      <header className="work-head flex flex-wrap items-center gap-3 px-4 py-2 text-white">
-        <span aria-hidden className="text-2xl">
-          📐
-        </span>
-        <span className="text-lg font-extrabold">
-          <RubyText text={t(TITLE[m])} />
-        </span>
+      <PanelHead icon="📐" title={t(TITLE[m])}>
         <span className="text-sm font-bold text-white">
           <RubyText text={SEKKEI.shiryo.version} />
         </span>
-      </header>
+      </PanelHead>
       {m === "yomu" && <Yomu onDone={onDone} />}
       {m === "awanai" && <Awanai onDone={onDone} />}
       {m === "shitsumon" && <Shitsumon onDone={onDone} />}
@@ -92,11 +88,11 @@ export function SekkeiPanel({ mode, onDone }: { mode: string; onDone: () => void
 function Lead({ text, done }: { text: string; done?: boolean }) {
   return (
     <p
-      className={`lead-band px-4 py-1.5 text-lg leading-[2.1] font-extrabold ${done ? "is-done" : ""}`}
+      className={`lead-band px-5 pt-3.5 pb-1.5 text-lg leading-snug font-extrabold ${done ? "is-done" : ""}`}
       role="status"
       data-testid="sekkei-lead"
     >
-      {done ? "🎉" : "👉"} <RubyText text={text} />
+      <EmojiText text={done ? "🎉" : "👉"} /> <RubyText text={text} />
     </p>
   );
 }
@@ -104,7 +100,7 @@ function Lead({ text, done }: { text: string; done?: boolean }) {
 function Verdict({ ok, text, testId }: { ok: boolean; text: string; testId: string }) {
   return (
     <p
-      className={`rounded-xl px-3 py-1.5 text-lg leading-[2] font-extrabold text-white ${ok ? "bg-[#1f7a55]" : "bg-[#a3352c]"}`}
+      className={`text-lg leading-relaxed ${ok ? "say-ok" : "say-ng"}`}
       role="status"
       data-testid={testId}
       data-ok={String(ok)}
@@ -119,7 +115,7 @@ function NextButton({ onClick, disabled }: { onClick: () => void; disabled?: boo
   return (
     <button
       type="button"
-      className="btn btn-primary min-h-12 px-8 text-xl"
+      className="btn btn-primary min-h-14 px-8 text-xl"
       disabled={disabled}
       onClick={onClick}
       data-testid="sekkei-next"
@@ -132,13 +128,13 @@ function NextButton({ onClick, disabled }: { onClick: () => void; disabled?: boo
 function NeedBadge({ hissu, need }: { hissu: boolean; need?: string }) {
   if (need)
     return (
-      <span className="inline-block rounded-full bg-[#57606a] px-2.5 pt-1 text-base leading-[1.9] font-extrabold text-white [&_rt]:text-white">
+      <span className="inline-block rounded-full bg-[#7a6656] px-2 pt-2.5 pb-1 text-sm leading-tight font-extrabold text-white md:px-2.5 md:text-base">
         <RubyText text={need} />
       </span>
     );
   return (
     <span
-      className={`inline-block rounded-full px-2 pt-1 text-sm leading-[1.9] font-extrabold text-white md:px-2.5 md:text-base ${hissu ? "bg-[#b3261e]" : "bg-[#57606a]"}`}
+      className={`inline-block rounded-full px-2 pt-2.5 pb-1 text-sm leading-tight font-extrabold text-white md:px-2.5 md:text-base md:whitespace-nowrap ${hissu ? "bg-[#c14a38]" : "bg-[#7a6656]"}`}
     >
       <RubyText text={t(hissu ? "sekkei.hissu" : "sekkei.nini")} />{" "}
       <span className="text-sm">{hissu ? "required" : "optional"}</span>
@@ -152,18 +148,20 @@ function Zu() {
   const items = sekkeiItems();
   return (
     <section className="flex min-w-0 flex-col gap-1" data-testid="sekkei-zu">
-      <p className="text-base font-extrabold text-[#1d3557]">
+      <p className="text-lg leading-snug font-black text-[#17697a]">
         <RubyText text={t("sekkei.zu")} />
       </p>
-      <div className="overflow-hidden rounded-xl border-2 border-[#c9d6e3] bg-white">
-        <p className="flex items-center gap-2 bg-[#eef2f6] px-2 py-1 font-mono text-sm text-[#424a53]">
-          <span aria-hidden>🔒</span>
+      <div className="paper-card overflow-hidden rounded-xl">
+        <p className="flex items-center gap-2 bg-[#f5ead2] px-3 py-1 font-mono text-sm text-[#5c463a]">
+          <span aria-hidden>
+            <EmojiPic ch="🔒" />
+          </span>
           {zu.url}
         </p>
-        <p className="bg-[#2f6b3f] px-3 py-1 text-base font-extrabold text-white">
-          🍵 <RubyText text={zu.site} />
+        <p className="bg-[#2f7d4b] px-3 pt-2.5 pb-1 text-lg leading-snug font-extrabold text-white">
+          <EmojiPic ch="🍵" /> <RubyText text={zu.site} />
         </p>
-        <div className="flex flex-col gap-0.5 px-3 py-1">
+        <div className="flex flex-col gap-1 px-4 pt-2 pb-3">
           <p className="text-lg font-extrabold">
             <RubyText text={zu.title} />
           </p>
@@ -173,11 +171,11 @@ function Zu() {
                 <RubyText text={it.label} />
               </span>
               <span
-                className={`flex-1 rounded-md border-2 border-[#c9d6e3] bg-[#fbfcfd] ${it.id === "memo" ? "h-10" : "h-6"}`}
+                className={`flex-1 rounded-xl border-2 border-[#ead8b4] bg-[#fffefa] ${it.id === "memo" ? "h-10" : "h-6"}`}
               />
             </div>
           ))}
-          <span className="mt-1 self-center rounded-full bg-[#2f6b3f] px-6 py-1 text-base font-extrabold text-white">
+          <span className="mt-1 self-center rounded-full bg-[#2f7d4b] px-7 pt-2.5 pb-1 text-base leading-snug font-extrabold text-white">
             <RubyText text={zu.button} />
           </span>
         </div>
@@ -202,33 +200,36 @@ function Hyo({
   only?: readonly string[];
 }) {
   const h = SEKKEI.shiryo.head;
-  const cell = compact ? "px-1.5 py-0.5 text-base" : "px-2 py-1 text-lg";
+  const cell = compact ? "px-2 pt-1 pb-0.5 text-base" : "px-3 pt-1.5 pb-1 text-lg";
   return (
     <section
       className="flex min-w-0 flex-col gap-1"
       data-testid="sekkei-hyo"
       data-hint-target="sekkei-doc"
     >
-      <p className="text-base font-extrabold text-[#1d3557]">
+      <p className="text-lg leading-snug font-black text-[#17697a]">
         <RubyText
           text={t("sekkei.docTitle", { no: SEKKEI.shiryo.no, title: SEKKEI.shiryo.title })}
         />
         {" · "}
         <RubyText text={t("sekkei.hyo")} />
       </p>
-      <table className="w-full table-fixed border-collapse overflow-hidden rounded-xl border-2 border-[#c9d6e3] leading-[2]">
+      <table className="paper-card w-full table-fixed border-separate border-spacing-0 overflow-hidden leading-[2]">
         <thead>
-          <tr className="bg-[#1d3557] text-left text-base text-white">
-            <th className="w-[18%] px-2 py-1 font-extrabold">
+          <tr className="bg-[#1d7a86] text-left text-base text-white">
+            <th className="w-[17%] px-2 pt-2 pb-0.5 leading-snug font-extrabold">
               <RubyText text={h.item} />
             </th>
-            <th className="w-[30%] px-2 py-1 font-extrabold" data-hint-target="sekkei-col-need">
+            <th
+              className="w-[34%] px-2 pt-2 pb-0.5 leading-snug font-extrabold"
+              data-hint-target="sekkei-col-need"
+            >
               <RubyText text={h.need} />
             </th>
-            <th className="w-[22%] px-2 py-1 font-extrabold">
+            <th className="w-[22%] px-2 pt-2 pb-0.5 leading-snug font-extrabold">
               <RubyText text={h.limit} />
             </th>
-            <th className="px-2 py-1 font-extrabold">
+            <th className="px-2 pt-2 pb-0.5 leading-snug font-extrabold">
               <RubyText text={h.ex} />
             </th>
           </tr>
@@ -242,7 +243,7 @@ function Hyo({
               return (
                 <tr
                   key={it.id}
-                  className={`border-t border-[#d0d7de] font-bold ${onPick ? "cursor-pointer hover:bg-[#f0f6ff]" : ""} ${lit ? GLOW : ""} ${mark === "ng" ? "bg-[#ffebe9]" : ""}`}
+                  className={`font-bold odd:bg-[#fbf3e0] ${onPick ? "cursor-pointer hover:bg-[#fff3c4]!" : ""} ${lit ? GLOW : ""} ${mark === "ng" ? "bg-[#ffdcd5]!" : ""}`}
                   onClick={onPick ? () => onPick(it.id) : undefined}
                   data-pressable={onPick ? "" : undefined}
                   data-testid={`sekkei-row-${it.id}`}
@@ -258,7 +259,7 @@ function Hyo({
                   <td className={`${cell} break-words`}>
                     <RubyText text={it.limit} />
                   </td>
-                  <td className={`${cell} break-words text-[#424a53]`}>
+                  <td className={`${cell} break-words text-[#5c463a]`}>
                     <RubyText text={it.ex} />
                   </td>
                 </tr>
@@ -285,19 +286,19 @@ function TicketCard({
   const tk = SEKKEI.ticket;
   return (
     <section
-      className="flex min-w-0 flex-col overflow-hidden rounded-xl border-2 border-[#d0d7de]"
+      className="paper-card flex min-w-0 flex-col overflow-hidden"
       data-testid="sekkei-ticket"
       data-hint-target="sekkei-ticket"
     >
-      <p className="flex flex-wrap items-center gap-2 bg-[#f6f8fa] px-3 py-1 text-base font-extrabold">
-        <span className="rounded-full bg-[#1f883d] px-2.5 text-sm text-white">● Open</span>
+      <p className="flex flex-wrap items-center gap-2 bg-[#f7ebd0] px-4 pt-2.5 pb-1 text-base leading-snug font-extrabold">
+        <span className="rounded-full bg-[#1f8258] px-2.5 text-sm text-white">● Open</span>
         <RubyText text={t("sekkei.ticket", { no: tk.no })} />
         <RubyText text={tk.title} />
       </p>
       <div className="flex items-start gap-2 px-3 py-2">
         <Avatar who="hendy" />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <p className="text-sm font-extrabold text-[#57606a]">
+          <p className="text-sm font-extrabold text-[#6b5a4a]">
             <RubyText text={t("sekkei.ticketBy")} />
           </p>
           {tk.lines.map((l) => {
@@ -309,14 +310,14 @@ function TicketCard({
               <Tag
                 key={l.id}
                 type={onPick ? "button" : undefined}
-                className={`rounded-lg px-2 py-0.5 text-left text-lg leading-[2] font-bold ${onPick ? "border-2 border-[#d0d7de] hover:bg-[#f0f6ff]" : ""} ${lit ? GLOW : ""} ${mark === "ng" ? "bg-[#ffebe9]" : ""}`}
+                className={`text-left text-lg font-bold ${onPick ? "pick-card min-h-0 pt-3 pb-1 leading-snug" : "rounded-lg px-2 pt-0.5 leading-[2]"} ${lit ? GLOW : ""} ${mark === "ng" ? "bg-[#ffdcd5]!" : ""}`}
                 onClick={onPick ? () => onPick(l.id) : undefined}
                 data-testid={`sekkei-ticket-line-${l.id}`}
                 data-lit={lit ? "1" : "0"}
               >
                 {fixed ? (
                   <>
-                    <span className="text-[#8c959f] line-through">
+                    <span className="text-[#8c7a5e] line-through">
                       <RubyText text={l.text} />
                     </span>{" "}
                     <span className="text-[#1f7a55]" data-testid="sekkei-ticket-fixed">
@@ -371,23 +372,21 @@ function Yomu({ onDone }: { onDone: () => void }) {
   return (
     <>
       <Lead text={done ? t("sekkei.leadDone") : t("sekkei.leadYomu")} done={done} />
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 overflow-y-auto p-3">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 overflow-y-auto px-5 pt-3 pb-2 max-md:auto-rows-max max-md:grid-cols-1 max-md:overflow-y-auto">
         <Zu />
         <Hyo compact />
       </div>
-      <footer className="flex flex-col gap-2 border-t-2 border-[#d0d7de] bg-[#f6f8fa] px-4 py-2">
+      <footer className="flex flex-col gap-2 px-5 pt-2 pb-4">
         {!done && (
           <div className="flex flex-wrap items-center gap-3" data-testid={`sekkei-q-${q.id}`}>
-            <span className="rounded-full bg-[#1d3557] px-3 py-0.5 text-sm font-extrabold text-white">
-              {t("sekkei.qNo", { n: at + 1, all: qs.length })}
-            </span>
-            <span className="text-xl leading-[2.1] font-extrabold" data-testid="sekkei-q-ask">
+            <span className="tag tag-teal">{t("sekkei.qNo", { n: at + 1, all: qs.length })}</span>
+            <span className="text-2xl leading-[1.9] font-black" data-testid="sekkei-q-ask">
               <GlossText text={q.ask} />
             </span>
             {q.kind === "number" ? (
               <span className="flex items-center gap-2">
                 <input
-                  className="input w-24 !bg-white text-center text-xl"
+                  className="input min-h-14 w-28! text-center text-2xl"
                   inputMode="numeric"
                   maxLength={6}
                   value={text}
@@ -405,7 +404,7 @@ function Yomu({ onDone }: { onDone: () => void }) {
                 )}
                 <button
                   type="button"
-                  className="btn btn-primary whitespace-nowrap"
+                  className="btn btn-primary min-h-14 px-7 text-xl whitespace-nowrap"
                   disabled={!text.trim() || verdict === true}
                   onClick={() => answer(text)}
                   data-testid="sekkei-q-check"
@@ -419,7 +418,7 @@ function Yomu({ onDone }: { onDone: () => void }) {
                   <button
                     key={v}
                     type="button"
-                    className="btn btn-sub min-h-12"
+                    className="pick-card min-h-14 items-center px-4"
                     disabled={verdict === true}
                     onClick={() => answer(v)}
                     data-testid={`sekkei-q-pick-${v}`}
@@ -490,7 +489,7 @@ function Awanai({ onDone }: { onDone: () => void }) {
     <>
       <Lead text={found ? t("sekkei.leadDone") : t("sekkei.leadAwanai")} done={found} />
       <div
-        className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3 overflow-y-auto p-3"
+        className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-4 overflow-y-auto px-5 pt-3 pb-2 max-md:auto-rows-max max-md:grid-cols-1 max-md:overflow-y-auto"
         data-lit={lit ? "1" : "0"}
         data-testid="sekkei-awanai"
       >
@@ -510,7 +509,7 @@ function Awanai({ onDone }: { onDone: () => void }) {
           texts={[...SEKKEI.ticket.lines.map((l) => l.text), ...sekkeiItems().map((i) => i.label)]}
         />
       </div>
-      <footer className="flex flex-wrap items-center gap-3 border-t-2 border-[#d0d7de] bg-[#f6f8fa] px-4 py-2">
+      <footer className="flex flex-wrap items-center gap-3 px-5 pt-2 pb-4">
         {!found && <HintLadder ladder={a.ladder} />}
         <div className="min-w-0 flex-1">
           {verdict && (
@@ -586,7 +585,7 @@ function Shitsumon({ onDone }: { onDone: () => void }) {
         text={replyShown ? t("sekkei.leadDone") : t("sekkei.leadShitsumon")}
         done={replyShown}
       />
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3 overflow-y-auto p-3">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-4 overflow-y-auto px-5 pt-3 pb-2 max-md:auto-rows-max max-md:grid-cols-1 max-md:overflow-y-auto">
         <div className="flex min-w-0 flex-col gap-2">
           <TicketCard
             glow={answered ? undefined : new Set([SEKKEI.awanai.ticketLine])}
@@ -595,15 +594,15 @@ function Shitsumon({ onDone }: { onDone: () => void }) {
           <Hyo glow={new Set([SEKKEI.awanai.docItem])} only={[SEKKEI.awanai.docItem]} compact />
         </div>
         <section
-          className="flex min-h-[20rem] min-w-0 flex-col overflow-hidden rounded-xl border-2 border-[#efe2c6] bg-[#fffdf7]"
+          className="paper-card flex min-h-[20rem] min-w-0 flex-col overflow-hidden bg-[#fbf3e0]!"
           data-testid="sekkei-chat"
         >
-          <header className="flex items-center gap-2 border-b-2 border-[#efe2c6] bg-[#fff9ec] px-3 py-1.5">
+          <header className="flex items-center gap-2 bg-[#1f7a72] px-4 py-2 text-white">
             <span className="font-extrabold">
               @ <RubyText text={hendy} />
             </span>
-            <span className="h-2.5 w-2.5 rounded-full bg-[#1f9b6c]" aria-hidden />
-            <span className="text-cocoa ml-auto text-sm font-bold">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#9ff0c0]" aria-hidden />
+            <span className="ml-auto text-sm font-bold">
               NMChat · <RubyText text={t("shitsumon.dm")} />
             </span>
           </header>
@@ -634,15 +633,12 @@ function Shitsumon({ onDone }: { onDone: () => void }) {
             )}
           </div>
           {phase !== "passed" && (
-            <div className="shrink-0 border-t-2 border-[#efe2c6] bg-white px-3 py-1.5">
+            <div className="mx-3 mb-3 shrink-0 rounded-[1.4rem] bg-white px-4 pt-3 pb-2 shadow-[var(--lift-s)]">
               {fields.map((f) => {
                 const status = shown ? result?.items[f.id]?.status : undefined;
                 return (
-                  <div
-                    key={f.id}
-                    className="flex items-start gap-2 border-b border-dashed border-[#e6d4b3] py-1"
-                  >
-                    <span className="w-[6.5rem] shrink-0 pt-1.5 text-sm font-extrabold text-[#235d6e]">
+                  <div key={f.id} className="flex items-start gap-2 py-1">
+                    <span className="w-[6.5rem] shrink-0 pt-1.5 text-sm font-extrabold text-[#17697a]">
                       <GlossText text={f.label} />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
@@ -656,7 +652,7 @@ function Shitsumon({ onDone }: { onDone: () => void }) {
                         }}
                         data-testid={`sekkei-input-${f.id}`}
                       />
-                      <span className="text-sm leading-[1.9] font-bold text-[#57606a]">
+                      <span className="text-sm leading-[1.9] font-bold text-[#6b5a4a]">
                         <RubyText text={t("mail.frame")} />
                         {"："}
                         <RubyText text={f.frame} />
@@ -676,7 +672,7 @@ function Shitsumon({ onDone }: { onDone: () => void }) {
           )}
         </section>
       </div>
-      <footer className="flex min-h-[4.5rem] flex-wrap items-center gap-3 border-t-2 border-[#d0d7de] bg-[#f6f8fa] px-4 py-1.5">
+      <footer className="flex min-h-16 flex-wrap items-center gap-3 px-5 pt-2 pb-4">
         <div className="min-w-0 flex-1">
           {phase === "checking" && (
             <p className="font-extrabold">
@@ -686,7 +682,7 @@ function Shitsumon({ onDone }: { onDone: () => void }) {
           {shown && result && (
             <p className="font-extrabold">
               <span
-                className={`text-lg ${result.passed ? "text-[#1f7a4d]" : "text-[#b03a2e]"}`}
+                className={`inline-block text-lg ${result.passed ? "say-ok" : "say-ng"}`}
                 data-testid="sekkei-ask-verdict"
                 data-ok={String(result.passed)}
               >
@@ -707,12 +703,15 @@ function Shitsumon({ onDone }: { onDone: () => void }) {
         ) : (
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary min-h-14 px-7 text-xl"
             disabled={!canCheck}
             onClick={() => void check()}
             data-testid="sekkei-send"
           >
-            <span aria-hidden>📨</span> <RubyText text={t("shitsumon.send")} />
+            <span aria-hidden>
+              <EmojiPic ch="📨" />
+            </span>{" "}
+            <RubyText text={t("shitsumon.send")} />
           </button>
         )}
       </footer>
@@ -741,7 +740,10 @@ function ChatMsg({
           <RubyText text={name} /> <span className="text-cocoa font-bold">{time}</span>
         </p>
         {lines.map((l, i) => (
-          <p key={i} className="text-lg leading-[2] font-bold break-words">
+          <p
+            key={i}
+            className={`mt-1 w-fit rounded-2xl rounded-tl-sm px-4 pt-1.5 text-lg leading-[1.9] font-bold break-words shadow-[var(--lift-s)] ${who === "me" ? "bg-[#d3f0df]" : "bg-white"}`}
+          >
             <GlossText text={l} />
           </p>
         ))}
@@ -819,38 +821,35 @@ function Naosu({ onDone }: { onDone: () => void }) {
 
   return (
     <div
-      className="pop flex max-h-full w-full max-w-6xl flex-col overflow-x-hidden overflow-y-auto rounded-[24px] border-[3px] border-[#e6d4b3] bg-white text-[#1f2328] shadow-2xl md:overflow-hidden max-md:[&>*]:shrink-0"
+      className="pop laptop text-ink flex max-h-full w-full max-w-6xl flex-col overflow-x-hidden overflow-y-auto md:overflow-hidden max-md:[&>*]:shrink-0"
       data-testid="sekkei"
       data-mode="naosu"
       data-phase={phase}
     >
       <GhTopBar repo={pr.repo} prCount={1} />
-      <div className="flex flex-wrap items-center gap-2 border-b border-[#d0d7de] px-4 py-1.5">
+      <div className="flex flex-wrap items-center gap-2 px-5 pt-2">
         <span className="text-xl leading-[2.1] font-extrabold">
-          <RubyText text={pr.title} /> <span className="text-[#57606a]">#{pr.no}</span>
+          <RubyText text={pr.title} /> <span className="text-[#6b5a4a]">#{pr.no}</span>
         </span>
-        <span className="rounded-full bg-[#1f883d] px-3 py-0.5 text-sm font-extrabold text-white">
+        <span className="rounded-full bg-[#1f8258] px-3 py-0.5 text-sm font-extrabold text-white">
           Open
         </span>
         <span className="rounded-full bg-[#8f6626] px-2.5 pt-1 text-sm leading-[2] font-extrabold text-white">
-          👤 <RubyText text={nickname} /> · <RubyText text={t("sekkei.mine")} />
+          <EmojiPic ch="👤" /> <RubyText text={nickname} /> · <RubyText text={t("sekkei.mine")} />
         </span>
         <span className="flex items-center gap-1 text-sm">
           <GhBranches base={pr.base} branch={pr.branch} />
         </span>
       </div>
       <Lead text={lead} done={phase === "done"} />
-      <div
-        className="flex flex-wrap items-center gap-2 bg-[#f6f8fa] px-4 py-1"
-        data-testid="sekkei-kinds"
-      >
+      <div className="flex flex-wrap items-center gap-2 px-5 pt-2" data-testid="sekkei-kinds">
         <span className="text-base font-extrabold">
           <RubyText text={t("sekkei.toDo")} />
         </span>
         {kinds.map((k) => (
           <span
             key={k.id}
-            className={`rounded-full border-2 px-3 pt-0.5 text-base leading-[2] font-extrabold ${kindsDone[k.id] ? "border-[#1f7a55] bg-[#1f7a55] text-white" : "border-[#d0d7de] bg-white"}`}
+            className={`rounded-full px-4 pt-3 pb-1.5 text-base leading-snug font-extrabold ${kindsDone[k.id] ? "bg-[#1f7a55] text-white" : "bg-[#ffe9a8]"}`}
             data-testid={`sekkei-kind-${k.id}`}
             data-done={kindsDone[k.id] ? "true" : "false"}
           >
@@ -859,13 +858,13 @@ function Naosu({ onDone }: { onDone: () => void }) {
           </span>
         ))}
       </div>
-      <div className="flex flex-col gap-3 p-3 md:grid md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:overflow-y-auto">
-        <section className="flex min-w-0 shrink-0 flex-col overflow-hidden rounded-xl border border-[#d0d7de]">
-          <p className="flex flex-wrap items-center gap-3 border-b border-[#d0d7de] bg-[#f6f8fa] px-3 py-1.5 text-base font-extrabold">
+      <div className="flex flex-col gap-4 px-3 pt-3 pb-2 md:grid md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:overflow-y-auto md:px-5">
+        <section className="paper-card flex min-w-0 shrink-0 flex-col overflow-hidden">
+          <p className="flex flex-wrap items-center gap-3 bg-[#fdf6e6] px-3 py-1.5 text-base font-extrabold">
             <span>Files changed</span>
             <code className="font-mono">{pr.file}</code>
             {phase === "fix" && (
-              <span className="ml-auto text-sm text-[#57606a]">
+              <span className="ml-auto text-sm text-[#6b5a4a]">
                 <RubyText
                   text={editing ? t("sekkei.editing", { no: editing }) : t("sekkei.pickLine")}
                 />
@@ -887,7 +886,7 @@ function Naosu({ onDone }: { onDone: () => void }) {
         </section>
         <Hyo compact />
       </div>
-      <footer className="flex flex-col gap-2 border-t-2 border-[#d0d7de] bg-[#f6f8fa] px-4 py-2">
+      <footer className="flex flex-col gap-2 px-5 pt-2 pb-4">
         {phase === "fix" && (
           <div className="flex flex-wrap items-center gap-3">
             <HintLadder ladder={pr.ladder} />
@@ -902,7 +901,7 @@ function Naosu({ onDone }: { onDone: () => void }) {
             </div>
             <button
               type="button"
-              className="min-h-12 rounded-xl bg-[#1f883d] px-6 text-lg font-extrabold text-white hover:bg-[#1a7f37]"
+              className="btn btn-primary min-h-12 px-6 text-lg"
               onClick={doCommit}
               data-testid="sekkei-commit"
             >
@@ -914,9 +913,9 @@ function Naosu({ onDone }: { onDone: () => void }) {
           <Verdict ok text={t("sekkei.commitOk")} testId="sekkei-commit-verdict" />
         )}
         {phase === "review" && (
-          <div className="flex flex-col gap-1 rounded-xl border-2 border-[#8f6626] bg-white p-2">
-            <p className="text-base font-bold text-[#57606a]">
-              ✏️ <RubyText text={pr.review.frame} />
+          <div className="paper-card flex flex-col gap-1 rounded-xl p-2">
+            <p className="text-base font-bold text-[#6b5a4a]">
+              <EmojiPic ch="✏️" /> <RubyText text={pr.review.frame} />
             </p>
             <div className="flex items-start gap-2">
               <textarea
@@ -928,12 +927,12 @@ function Naosu({ onDone }: { onDone: () => void }) {
                 rows={2}
                 maxLength={120}
                 aria-label={t("ticket.write")}
-                className="min-w-0 flex-1 rounded-xl border-2 border-[#d0d7de] bg-white px-3 py-1 text-lg font-bold focus:border-[#1f883d] focus:outline-none"
+                className="input min-w-0 flex-1 text-lg"
                 data-testid="sekkei-review-input"
               />
               <button
                 type="button"
-                className="min-h-12 rounded-xl bg-[#1f883d] px-5 text-lg font-extrabold text-white hover:bg-[#1a7f37] disabled:opacity-50"
+                className="btn btn-primary min-h-12 px-5 text-lg"
                 disabled={!text.trim()}
                 onClick={sendReview}
                 data-testid="sekkei-review-send"
@@ -978,11 +977,11 @@ function CodeRow({
     line.start && Object.entries(line.start).some(([k, v]) => (values[line.no]?.[k] ?? "") !== v);
   return (
     <div
-      className={`flex items-stretch ${editing ? "outline outline-[3px] -outline-offset-[3px] outline-[#0969da]" : ""} ${changed ? "bg-[#dafbe1]" : "bg-white"}`}
+      className={`flex items-stretch ${editing ? "outline outline-4 -outline-offset-4 outline-[#ffcf4a]" : ""} ${changed ? "bg-[#d3f0df]" : "bg-white"}`}
       data-testid={`sekkei-line-${line.no}`}
       data-editing={editing ? "true" : "false"}
     >
-      <span className="w-8 shrink-0 bg-[#f6f8fa] px-1 py-1 text-right text-[#57606a] select-none sm:w-10 sm:px-2">
+      <span className="w-8 shrink-0 bg-[#fbf3e0] px-1 py-1 text-right text-[#6b5a4a] select-none sm:w-10 sm:px-2">
         {line.no}
       </span>
       {editing ? (
@@ -1003,7 +1002,7 @@ function CodeRow({
       ) : (
         <button
           type="button"
-          className={`min-w-0 flex-1 px-2 py-1 text-left break-words whitespace-pre-wrap ${onPick ? "min-h-11 cursor-pointer hover:bg-[#f0f6ff] md:min-h-0" : "cursor-default"}`}
+          className={`min-w-0 flex-1 px-2 py-1 text-left break-words whitespace-pre-wrap ${onPick ? "min-h-11 cursor-pointer hover:bg-[#fff3c4] md:min-h-0" : "cursor-default"}`}
           disabled={!onPick}
           onClick={onPick}
           data-testid={`sekkei-line-btn-${line.no}`}
@@ -1012,7 +1011,7 @@ function CodeRow({
             "text" in part ? (
               <span key={i}>{part.text}</span>
             ) : (
-              <span key={i} className="font-bold text-[#0550ae]">
+              <span key={i} className="font-bold text-[#0b5f86]">
                 {values[line.no]?.[part.key] ?? ""}
               </span>
             ),
@@ -1037,7 +1036,7 @@ function ValueBox({
     return (
       <button
         type="button"
-        className="mx-0.5 rounded-md border-2 border-[#0969da] bg-[#ddf4ff] px-2 font-bold text-[#0550ae]"
+        className="mx-0.5 rounded-lg bg-[#d6eef7] px-2 font-bold text-[#0b5f86] shadow-[0_2px_0_#8fc3d6]"
         onClick={() => onChange(value === "true" ? "false" : "true")}
         data-testid={testId}
         data-value={value}
@@ -1047,7 +1046,7 @@ function ValueBox({
     );
   return (
     <input
-      className="mx-0.5 w-16 rounded-md border-2 border-[#0969da] bg-white px-1 text-center font-bold text-[#0550ae]"
+      className="input mx-0.5 w-16! text-center text-[#0b5f86]"
       inputMode="numeric"
       maxLength={4}
       value={value}

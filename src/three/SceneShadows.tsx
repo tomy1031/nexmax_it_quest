@@ -14,6 +14,7 @@ import { player } from "@/three/player";
  * - 動く 物（電車・車・ドア）は、動いた と 分かったら かげから 外す（止まった かげが 残らない）。
  * - 人と ネクマックスは 入れない（足もとの かげは foot-shadow.ts。動くたびに 描き直さない ため）。
  * - 天井が ある 場面は、天井より 上を かげに 入れない（部屋の 中が 全部 暗く ならない）。
+ *   天井を さがし終わるまでは かげを 出さず、分かったら ふわっと 出す（はじめに 床が 全部 暗く ならない）。
  *
  * かげの こさは STRENGTH_* の とおり（色は うすい むらさき）。黒い かげは 出さない（docs/決まり/画面と3D.md）。
  */
@@ -40,6 +41,8 @@ const HALF_OUT = 21;
 const HALF_IN = 11;
 const STRENGTH_OUT = 0.6;
 const STRENGTH_IN = 0.45;
+/** かげが 出て くる 速さ（1秒に 進む 割合）。 */
+const FADE = 3;
 
 interface Tracked {
   mesh: THREE.Mesh;
@@ -134,7 +137,7 @@ function attach(scene: THREE.Object3D, light: THREE.DirectionalLight): void {
   light.shadow.bias = -0.0006;
   light.shadow.normalBias = 0.03;
   light.shadow.radius = 2.4;
-  light.shadow.intensity = STRENGTH_OUT;
+  light.shadow.intensity = 0;
   scene.add(light.target);
 }
 
@@ -160,6 +163,8 @@ export function SceneShadows() {
     depth: null as THREE.MeshDepthMaterial | null,
     /** 天井を まだ さがして いない（場面の 形が そろってから 1回）。 */
     looked: 0,
+    /** 天井を 1回は さがし終わった（ここまで かげは 出さない）。 */
+    ready: false,
     redraw: 0,
   });
 
@@ -183,15 +188,24 @@ export function SceneShadows() {
       tracked.clear();
       s.light = null;
       s.looked = 0;
+      s.ready = false;
       s.cx = 1e9;
     };
   }, [on, scene, gl]);
 
   useEffect(() => () => st.current.depth?.dispose(), []);
 
-  useFrame((state) => {
+  useFrame((state, dt) => {
     const s = st.current;
     if (!on || !s.depth) return;
+    // こさは 数字 1つ なので、毎こま 変えても 描き直しは いらない
+    if (s.light && s.ready) {
+      const goal = s.top.value < 100 ? STRENGTH_IN : STRENGTH_OUT;
+      const now = s.light.shadow.intensity;
+      const step = goal * FADE * Math.min(dt, 0.1);
+      s.light.shadow.intensity =
+        now < goal ? Math.min(goal, now + step) : Math.max(goal, now - step);
+    }
     const now = state.clock.elapsedTime;
     if (now < s.next) return;
     s.next = now + SCAN_S;
@@ -254,6 +268,7 @@ export function SceneShadows() {
     else if (s.looked < 2) {
       s.looked += 1;
       if (s.looked === 2) {
+        s.ready = true;
         let top = 1e6;
         let hits = 0;
         for (const [dx, dz] of [
@@ -273,7 +288,8 @@ export function SceneShadows() {
               ? THREE.InstancedMesh.prototype
               : THREE.Mesh.prototype;
             proto.raycast.call(t.mesh, ray, list);
-            for (const h of list) near = Math.min(near, h.point.y);
+            // 数で ない 場所（回転の まちがいなど）は 数えない（天井が 見つからず、床が 全部 暗く なる）
+            for (const h of list) if (Number.isFinite(h.point.y)) near = Math.min(near, h.point.y);
           }
           if (near < 1e6) hits += 1;
           top = Math.min(top, near);
@@ -308,7 +324,6 @@ export function SceneShadows() {
     cam.near = 1;
     cam.far = 110;
     cam.updateProjectionMatrix();
-    light.shadow.intensity = indoor ? STRENGTH_IN : STRENGTH_OUT;
     // 光の 向きは そのままで、場所だけ 動かす。絵の 1ますに そろえる（かげの ふちが ちらつかない）
     const home = light.userData.home as THREE.Vector3;
     dir.copy(home).normalize();

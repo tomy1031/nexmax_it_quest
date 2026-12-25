@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
+import { ScreenHead } from "@/app/screen-parts";
 import { useSetupComplete } from "@/app/use-setup";
 import { checkGeminiKey } from "@/lib/ai/key-check";
 import { signOut, useAuth } from "@/lib/auth";
@@ -12,6 +13,7 @@ import { COHORTS, UNIVERSITIES } from "@/lib/school";
 import { t, type UiKey } from "@/lib/t";
 import { usePhotoUrl } from "@/ui/use-photo";
 import { GlossOff } from "@/ui/GlossOff";
+import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 import { DialogueAudioSetting } from "@/ui/DialogueAudioControls";
@@ -42,58 +44,29 @@ function SettingsBody({ onClose, finishSetup }: SettingsProps) {
   const setProfile = useGame((s) => s.setProfile);
   const nameOk = profile.name.length === 0 || isKatakanaName(profile.name);
 
-  const BASE = import.meta.env.BASE_URL;
-
   return (
-    <main
-      className="bg-pastel-page h-full overflow-y-auto px-4 py-6"
-      style={{
-        backgroundImage: `url(${BASE}img/ui/bg-settings-sky.webp)`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundAttachment: "fixed",
-      }}
-    >
-      <div className="mx-auto flex max-w-[620px] flex-col gap-4">
-        <div className="flex items-center justify-start">
-          <button
-            type="button"
-            className="btn btn-sub rounded-full px-4 py-1.5 text-sm"
-            onClick={() => (onClose ? onClose() : navigate("/"))}
-            data-testid="settings-back"
-          >
-            <RubyText text={onClose ? t("settings.back") : t("settings.toTitle")} />
-          </button>
+    <main className="bg-pastel-page pretty-scroll h-full overflow-y-auto px-4 pt-3 pb-8 md:px-6">
+      <div
+        className={`mx-auto grid grid-cols-1 items-start gap-4 ${finishSetup ? "max-w-[620px]" : "max-w-[1180px] lg:grid-cols-2"}`}
+      >
+        <div className="lg:col-span-full">
+          <ScreenHead
+            onBack={() => (onClose ? onClose() : navigate("/"))}
+            back={onClose ? "settings.back" : "settings.toTitle"}
+            testid="settings-back"
+            icon="⚙"
+            title={t(finishSetup ? "settings.firstProfile" : "settings.title")}
+          />
         </div>
 
-        {/* メインカード：見本準拠の 5px パステル虹枠＋鮮やかな青いリボンに直接白文字＋右肩に公式ネクマックス */}
-        <section
-          className="text-ink relative mt-3 rounded-[30px] border-[5px] border-transparent px-6 pt-12 pb-6 shadow-[0_16px_38px_rgba(68,116,164,0.18)] sm:px-7"
-          style={{
-            background:
-              "linear-gradient(180deg,#fffef9 0%,#fff8ec 100%) padding-box, linear-gradient(135deg,#ffc4de 0%,#ffe5a8 28%,#b2f0d4 58%,#a9dbff 80%,#d9bfff 100%) border-box",
-          }}
-        >
-          <div className="pointer-events-none absolute -top-11 left-1/2 flex -translate-x-1/2 items-center justify-center">
-            <img
-              src={`${BASE}img/ui/ribbon-blue.webp`}
-              alt=""
-              className="h-22 w-auto max-w-[360px] drop-shadow-[0_6px_12px_rgba(32,118,200,0.28)]"
-            />
-            <h1 className="absolute top-[14px] flex items-center gap-1.5 text-[20px] leading-tight font-black tracking-wide text-white [text-shadow:0_2px_4px_rgba(16,74,136,0.55)]">
-              <span aria-hidden className="mt-1 text-lg">
-                ⚙
-              </span>
-              <RubyText text={t(finishSetup ? "settings.firstProfile" : "settings.title")} />
-            </h1>
-          </div>
+        <section className="glass-rainbow text-ink relative rounded-[var(--r-card)] px-6 pt-5 pb-6">
           <img
-            src={`${BASE}img/nexmax/guide.webp`}
+            src={`${import.meta.env.BASE_URL}img/nexmax/guide.webp`}
             alt=""
-            className="bob pointer-events-none absolute -top-12 right-4 h-19 w-19 drop-shadow-[0_6px_10px_rgba(44,104,158,0.22)]"
+            className="bob pointer-events-none absolute -top-6 right-5 h-24 w-24 drop-shadow-[0_6px_10px_rgba(84,66,130,0.2)]"
           />
-          <h2 className="mb-2.5 flex items-center gap-2 text-lg font-extrabold text-[#5c463a]">
-            <span aria-hidden>👤</span>
+          <h2 className="mb-2.5 flex items-center gap-2 text-2xl leading-relaxed font-black">
+            <EmojiPic ch="👤" className="text-2xl" />
             <RubyText text={t("settings.profile")} />
           </h2>
           {finishSetup && (
@@ -151,16 +124,14 @@ function SettingsBody({ onClose, finishSetup }: SettingsProps) {
             <RubyText text={t("title.resumeOriginal")} />
           </button>
         ) : (
-          <>
+          <div className="flex flex-col gap-4">
             <AccountSection />
             <GeminiSection />
             <ViewSection />
 
             <div
-              className={`rounded-[24px] border-2 p-4 text-center text-lg font-extrabold shadow-md ${
-                ready
-                  ? "border-[#23a86b] bg-[#e9fbf1] text-[#146e48]"
-                  : "border-[#e2b238] bg-[#fff7dc] text-[#7a4f0a]"
+              className={`rounded-[var(--r-card)] border-4 border-white p-5 text-center text-lg font-extrabold shadow-[var(--lift-s)] ${
+                ready ? "bg-[#d9f3e4] text-[#14523a]" : "bg-[#fff0bd] text-[#6b450a]"
               }`}
               data-testid="settings-status"
             >
@@ -191,7 +162,7 @@ function SettingsBody({ onClose, finishSetup }: SettingsProps) {
             >
               <RubyText text={t("title.credits")} />
             </a>
-          </>
+          </div>
         )}
       </div>
     </main>
@@ -200,9 +171,8 @@ function SettingsBody({ onClose, finishSetup }: SettingsProps) {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="glass-rainbow text-ink rounded-[28px] p-5">
-      <h2 className="mb-3 flex items-center gap-2 text-xl font-extrabold">
-        <span className="inline-block h-3 w-3 rounded-full bg-[#24a878]" aria-hidden />
+    <section className="glass-rainbow text-ink rounded-[var(--r-card)] px-6 pt-5 pb-6">
+      <h2 className="mb-3 flex items-center gap-2 text-2xl leading-relaxed font-black">
         <RubyText text={title} />
       </h2>
       <div className="flex flex-col gap-4">{children}</div>
@@ -226,9 +196,7 @@ function Field({
       <span className="flex items-center gap-2 font-extrabold">
         <RubyText text={label} />
         {badge && (
-          <span
-            className={`inline-block rounded-full px-2.5 pt-2 pb-0.5 text-xs leading-snug font-extrabold text-white ${badge === "required" ? "bg-[#d94f61]" : "bg-[#6e5648]"}`}
-          >
+          <span className={`tag text-xs ${badge === "required" ? "tag-coral" : ""}`}>
             <RubyText text={t(badge === "required" ? "settings.required" : "settings.optional")} />
           </span>
         )}
@@ -290,14 +258,11 @@ function PhotoField() {
     <div className="flex flex-col gap-2">
       <span className="flex items-center gap-2 font-extrabold">
         <RubyText text={t("settings.photo")} />
-        <span className="inline-block rounded-full bg-[#6e5648] px-2.5 pt-2 pb-0.5 text-xs leading-snug font-extrabold text-white">
+        <span className="tag text-xs">
           <RubyText text={t("settings.optional")} />
         </span>
-        <span
-          className="inline-flex items-center gap-1 rounded-full bg-[#1f7a6c] px-2.5 pt-2 pb-0.5 text-xs leading-snug font-extrabold text-white"
-          data-testid="settings-photo-teacher"
-        >
-          <span aria-hidden>👀</span>
+        <span className="tag tag-teal text-xs" data-testid="settings-photo-teacher">
+          <EmojiPic ch="👀" />
           <RubyText text={t("settings.photoTeacher")} />
         </span>
       </span>
@@ -305,7 +270,7 @@ function PhotoField() {
         <RubyText text={t("settings.photoHelp")} />
       </span>
       <div className="flex flex-wrap items-center gap-4">
-        <div className="cream-box grid h-28 w-28 place-items-center overflow-hidden rounded-2xl">
+        <div className="slot-empty h-28 w-28 overflow-hidden rounded-[var(--r-box)]">
           {url ? (
             <img src={url} alt="" className="h-full w-full object-cover" />
           ) : (
@@ -315,7 +280,7 @@ function PhotoField() {
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            className="btn btn-sub rounded-full px-4 py-2 text-sm"
+            className="btn btn-sub px-4 pt-2.5 pb-1.5 text-sm leading-snug"
             onClick={() => setCamera(true)}
           >
             <IconCamera className="h-4 w-4" />
@@ -323,7 +288,7 @@ function PhotoField() {
           </button>
           <button
             type="button"
-            className="btn btn-sub rounded-full px-4 py-2 text-sm"
+            className="btn btn-sub px-4 pt-2.5 pb-1.5 text-sm leading-snug"
             onClick={() => fileRef.current?.click()}
           >
             <RubyText text={t("settings.photoUpload")} />
@@ -331,7 +296,7 @@ function PhotoField() {
           {(url || send === "deleteFailed") && (
             <button
               type="button"
-              className="btn btn-sub rounded-full px-4 py-2 text-sm"
+              className="btn btn-sub px-4 pt-2.5 pb-1.5 text-sm leading-snug"
               data-testid="settings-photo-delete"
               onClick={() => void remove()}
             >
@@ -399,8 +364,8 @@ function CameraModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-[#3b2c23]/55 p-4">
-      <div className="glass-rainbow pop flex w-full max-w-md flex-col items-center gap-4 rounded-[30px] p-5">
+    <div className="veil fixed inset-0 z-50 grid place-items-center p-4">
+      <div className="glass-rainbow pop flex w-full max-w-md flex-col items-center gap-4 rounded-[var(--r-card)] p-5">
         {error ? (
           <p className="font-extrabold text-[#c43a4b]">
             <RubyText text={t("settings.cameraError")} />
@@ -443,7 +408,7 @@ function SchoolField() {
     // ボタンを ならべるので label で つつまない（文字を おすと 1つめの ボタンが 押されてしまう）
     <div className="flex flex-col gap-1.5">
       <span className="flex items-center gap-1.5 font-extrabold">
-        <span aria-hidden>🏫</span>
+        <EmojiPic ch="🏫" className="text-xl" />
         <RubyText text={t("settings.school")} />
       </span>
       <span className="text-cocoa text-sm font-bold">
@@ -456,7 +421,7 @@ function SchoolField() {
               key={u}
               type="button"
               aria-pressed={profile.university === u}
-              className={`btn rounded-full px-5 py-1.5 text-sm ${profile.university === u ? "btn-primary" : "btn-sub"}`}
+              className="pick-card min-w-24 justify-center rounded-full px-5 pt-2 pb-1.5 text-base font-extrabold"
               onClick={() => setProfile({ university: u })}
               data-testid={`settings-school-${u}`}
             >
@@ -470,7 +435,7 @@ function SchoolField() {
               key={c}
               type="button"
               aria-pressed={profile.cohort === c}
-              className={`btn rounded-full px-4 py-1.5 text-sm ${profile.cohort === c ? "btn-primary" : "btn-sub"}`}
+              className="pick-card justify-center rounded-full px-4 pt-2.5 pb-1 text-base leading-snug font-extrabold"
               onClick={() => setProfile({ cohort: c })}
               data-testid={`settings-cohort-${c}`}
             >
@@ -509,7 +474,7 @@ function AccountSection() {
         <span className="text-cocoa text-sm font-bold">{email}</span>
         <button
           type="button"
-          className="btn btn-ghost"
+          className="btn btn-sub"
           onClick={() => void doLogout()}
           disabled={logout === "pending"}
           data-testid="settings-logout"
@@ -572,7 +537,7 @@ function GeminiSection() {
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
-          className="btn btn-ghost"
+          className="btn btn-sub"
           disabled={!geminiKey || state === "checking"}
           onClick={() => void check()}
         >
@@ -651,10 +616,7 @@ function ViewSection() {
           <RubyText text={t("settings.voiceGender")} />
         </span>
         <div className="flex flex-wrap items-center gap-2">
-          <div
-            className="cream-box flex gap-1.5 rounded-2xl p-1"
-            data-testid="settings-voice-gender"
-          >
+          <div className="flex gap-2" data-testid="settings-voice-gender">
             {(
               [
                 ["m", t("settings.voiceMale")],
@@ -664,9 +626,8 @@ function ViewSection() {
               <button
                 key={v}
                 type="button"
-                className={`rounded-xl px-3.5 pt-2.5 pb-1.5 leading-snug font-extrabold text-white transition ${
-                  v === voiceGender ? "bg-[#1f9b6c] shadow-sm" : "bg-[#6e5648] hover:bg-[#7d6253]"
-                }`}
+                aria-pressed={v === voiceGender}
+                className={CHOICE}
                 onClick={() => setAvatar({ voiceGender: v })}
                 data-testid={`settings-voice-${v}`}
               >
@@ -687,6 +648,10 @@ function ViewSection() {
   );
 }
 
+/** 1つを 選ぶ 札（白い 札。選んだ 物は 黄色）。 */
+const CHOICE =
+  "pick-card min-w-16 justify-center rounded-full px-4 pt-2.5 pb-1.5 text-base leading-snug font-extrabold";
+
 function Toggle<V extends string | number | boolean>({
   label,
   options,
@@ -703,14 +668,13 @@ function Toggle<V extends string | number | boolean>({
       <span className="font-extrabold">
         <RubyText text={label} />
       </span>
-      <div className="cream-box flex gap-1.5 rounded-2xl p-1">
+      <div className="flex gap-2">
         {options.map(([v, l]) => (
           <button
             key={String(v)}
             type="button"
-            className={`rounded-xl px-3.5 pt-2.5 pb-1.5 leading-snug font-extrabold text-white transition ${
-              v === value ? "bg-[#1f9b6c] shadow-sm" : "bg-[#6e5648] hover:bg-[#7d6253]"
-            }`}
+            aria-pressed={v === value}
+            className={CHOICE}
             onClick={() => onChange(v)}
           >
             <RubyText text={l} />

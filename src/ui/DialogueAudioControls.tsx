@@ -85,7 +85,7 @@ export function DialogueAudioButton() {
         data-dialogue-audio-control=""
         data-testid="hud-dialogue-audio"
         onClick={() => setEnabled(!enabled)}
-        className={`inline-flex h-11 shrink-0 items-center gap-1 rounded-full border px-2 py-0 font-extrabold whitespace-nowrap shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e5f9b] max-[359px]:px-1.5 sm:gap-1.5 sm:px-2.5 ${enabled ? "border-[#abe0c6] bg-[#e5f8ee] text-[#075338]" : "border-[#ded0bb] bg-[#fffbef] text-[#523b2f]"}`}
+        className={`inline-flex h-11 shrink-0 items-center gap-1 rounded-full border-2 border-white px-2 py-0 font-extrabold whitespace-nowrap shadow-[var(--lift-s)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e5f9b] max-[359px]:px-1.5 sm:gap-1.5 sm:px-2.5 ${enabled ? "bg-[#d8f3e3] text-[#075338]" : "bg-[#fffaeb] text-[#523b2f]"}`}
       >
         <svg
           aria-hidden="true"

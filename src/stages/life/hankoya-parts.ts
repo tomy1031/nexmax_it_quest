@@ -1,5 +1,7 @@
 import * as THREE from "three";
+import { artPart, mergeArt } from "@/factory/art-parts";
 import { block, box, cyl, merge } from "@/factory/kit";
+import { glint, put } from "@/stages/life/konbini-parts";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import type { Rect, V3 } from "@/three/layout";
 
@@ -34,27 +36,38 @@ export const TENSHU_LOOK = {
   outfit: "suit",
   figure: "f",
   hair: "#9a9590",
-  hairStyle: "bob",
-  eyes: "smile",
+  hairStyle: "perm",
+  eyes: "softDroopy",
   height: 156,
   suit: "#6d4a33",
   shirt: "#fff8ea",
   tie: "#a02c2c",
   pants: "#3a2f28",
   bag: false,
+  eyebrow: "gentle",
+  glasses: true,
+  glassesStyle: "oval",
+  cheek: "oval",
+  wrinkle: true,
+  suitStyle: "noCollar",
+  suitNeck: "scarf",
+  bagStyle: "none",
 } as AvatarConfig;
 
 const WALL = "#fbf3e6";
-const WOOD = "#cf9f6c";
-const DARK = "#a9774a";
+const WOOD = "#e8c492";
+const DARK = "#c2925a";
+const RED = "#c8453a";
+/** 店の 前の ガラスの はし。入口の 左の 柱を ここに 寄せる（店の 人と 店の 名前が かくれない ように）。 */
+const GLASS_R = 0.3;
 
 export function hankoyaGeometry(): THREE.BufferGeometry {
-  const l = DOOR_X - DOOR_W / 2;
+  const l = GLASS_R;
   const r = DOOR_X + DOOR_W / 2;
   const parts: THREE.BufferGeometry[] = [
-    box(ROOM_W, 0.1, ROOM_D, "#d8b98e", { pos: [0, -0.05, 0] }),
+    box(ROOM_W, 0.1, ROOM_D, "#ecd6b2", { pos: [0, -0.05, 0] }),
     ...Array.from({ length: 12 }, (_, i) =>
-      box(0.015, 0.004, ROOM_D, "#c5a377", { pos: [-3 + i * 0.55, 0.002, 0] }),
+      box(0.015, 0.004, ROOM_D, "#d3b88f", { pos: [-3 + i * 0.55, 0.002, 0] }),
     ),
     box(ROOM_W + 8, 0.1, 4.5, "#cfd3d6", { pos: [0, -0.06, 5] }),
     box(ROOM_W, WALL_H, 0.15, WALL, { pos: [0, WALL_H / 2, -2.825] }),
@@ -80,48 +93,101 @@ export function hankoyaGeometry(): THREE.BufferGeometry {
       }),
     ),
     // 手前の かべ（ガラスの わく）と 看板の 台
-    box(ROOM_W + 0.3, 0.7, 0.3, "#c4463c", { pos: [0, 2.6, FRONT_Z + 0.1] }),
+    box(ROOM_W + 0.3, 0.7, 0.3, RED, { pos: [0, 2.6, FRONT_Z + 0.1] }),
     box(l + 3.25, 0.7, 0.12, WOOD, { pos: [(l - 3.25) / 2, 0.35, FRONT_Z] }),
     box(3.25 - r, 0.7, 0.12, WOOD, { pos: [(r + 3.25) / 2, 0.35, FRONT_Z] }),
-    ...[-3.2, -1.1, l, r, 3.2].map((x) => box(0.08, 2.3, 0.1, DARK, { pos: [x, 1.15, FRONT_Z] })),
+    ...[-3.2, -1.45, l, r, 3.2].map((x) =>
+      box(x === -1.45 ? 0.05 : 0.08, 2.3, 0.1, DARK, { pos: [x, 1.15, FRONT_Z] }),
+    ),
+    // 窓の 上の 短い のれん（赤い 布 5まい）
+    ...Array.from({ length: 5 }, (_, i) =>
+      box(0.66, 0.26, 0.014, i % 2 ? "#d9594c" : RED, {
+        pos: [-2.86 + i * 0.7, 2.08, FRONT_Z + 0.075],
+        rot: [i % 2 ? 0.05 : -0.03, 0, 0],
+        surf: "fabric",
+      }),
+    ),
+    cyl(0.014, 3.55, DARK, { pos: [-1.45, 2.215, FRONT_Z + 0.075], rot: [0, 0, Math.PI / 2] }),
+    // 入口の 左の 植木（丸い 鉢と 葉の 玉）
+    cyl(0.14, 0.26, "#fff6e6", { pos: [0.62, 0.13, FRONT_Z + 0.12] }, 16),
+    cyl(0.15, 0.04, "#f0d9b6", { pos: [0.62, 0.25, FRONT_Z + 0.12] }, 16),
+    ...put(
+      [
+        artPart("flower-bunch", { at: [0, 0.46, 0], size: [0.46, 0.46], yaw: 0.4, cell: 2 }),
+        artPart("flower-bunch", { at: [0, 0.46, 0], size: [0.46, 0.46], yaw: 1.97, cell: 2 }),
+      ],
+      [0.62, 0, FRONT_Z + 0.12],
+    ),
+    ...sealPicture([-0.36, 1.66, -2.735]),
     box(DOOR_W, 0.012, 0.8, "#8b7a68", { pos: [DOOR_X, 0.005, 2.2] }),
   ];
-  // おくの たな（小さい 引き出しと、立てて ならべた はんこ）
-  for (const [k, cx] of [-1.95, 1.95].entries()) {
-    parts.push(block(2.1, 2.0, 0.34, "#c08d5a", { pos: [cx, 0, -2.58] }));
+  // おくの たな（下は 小さい 引き出し、上は はんこが びっしり 立つ しきり）
+  for (const cx of [-1.95, 1.95]) {
+    parts.push(block(2.1, 2.0, 0.34, "#d9ae7a", { pos: [cx, 0, -2.58] }));
     for (let row = 0; row < 3; row += 1)
       for (let c = 0; c < 6; c += 1) {
         const x = cx - 0.85 + c * 0.34;
         const y = 0.12 + row * 0.27;
         parts.push(
-          box(0.31, 0.23, 0.02, "#d2ab7c", { pos: [x, y + 0.11, -2.4] }),
+          box(0.31, 0.23, 0.02, "#ebcb9c", { pos: [x, y + 0.11, -2.4] }),
           cyl(0.016, 0.02, "#5d3f28", { pos: [x, y + 0.11, -2.385], rot: [Math.PI / 2, 0, 0] }, 10),
         );
       }
-    for (const y of [1.1, 1.5]) {
-      parts.push(
-        box(1.98, 0.36, 0.02, "#c79a69", { pos: [cx, y + 0.17, -2.405] }),
-        box(1.98, 0.03, 0.16, "#d2ab7c", { pos: [cx, y, -2.34] }),
-      );
-      for (let c = 0; c < 13; c += 1)
-        parts.push(
-          cyl(
-            0.034,
-            0.17,
-            ["#f3e8cf", "#2b2b2f", "#a3683c", "#e7d3a5"][(c + k + (y > 1.3 ? 2 : 0)) % 4]!,
-            { pos: [cx - 0.87 + c * 0.145, y + 0.1, -2.33] },
-            12,
-          ),
-        );
-    }
+    parts.push(
+      box(2.06, 1.03, 0.03, DARK, { pos: [cx, 1.46, -2.415] }),
+      artPart("hanko-shelf", { at: [cx, 1.46, -2.398], size: [1.96, 0.98] }),
+      // 手前に 出た 台と、見本の はんこ（木・赤・白）
+      box(2.0, 0.03, 0.2, "#e9c795", { pos: [cx, 0.945, -2.32] }),
+      ...Array.from({ length: 9 }, (_, i) =>
+        cyl(
+          0.026,
+          0.12,
+          ["#d8a56a", "#b83a34", "#fbf1dc"][i % 3]!,
+          { pos: [cx - 0.72 + i * 0.18, 1.02, -2.29] },
+          12,
+        ),
+      ),
+      // たなの 上の 箱
+      ...[-0.7, -0.35, 0.6].map((dx, i) =>
+        block(0.28, 0.16 + (i % 2) * 0.06, 0.24, ["#d9594c", "#fff3dc", "#8fbf9f"][i]!, {
+          pos: [cx + dx, 2.0, -2.58],
+        }),
+      ),
+    );
   }
-  return merge(parts);
+  return mergeArt(parts);
+}
+
+/** 朱色の 丸い はんこの 絵（字の 無い 花の もよう）を、木の わくに 入れた 物。 */
+function sealPicture(at: V3): THREE.BufferGeometry[] {
+  const face = [Math.PI / 2, 0, 0] as V3;
+  return put(
+    [
+      box(0.76, 0.76, 0.03, WOOD),
+      box(0.68, 0.68, 0.012, "#fffaf0", { pos: [0, 0, 0.018], surf: null }),
+      cyl(0.27, 0.008, RED, { pos: [0, 0, 0.026], rot: face }, 32),
+      cyl(0.235, 0.008, "#fffaf0", { pos: [0, 0, 0.029], rot: face }, 32),
+      ...Array.from({ length: 5 }, (_, i) => {
+        const a = (i / 5) * Math.PI * 2 + Math.PI / 2;
+        return cyl(
+          0.078,
+          0.008,
+          RED,
+          { pos: [Math.cos(a) * 0.105, Math.sin(a) * 0.105, 0.032], rot: face },
+          18,
+        );
+      }),
+      cyl(0.045, 0.01, "#fffaf0", { pos: [0, 0, 0.035], rot: face }, 16),
+    ],
+    at,
+  );
 }
 
 export function hankoyaGlass(): THREE.BufferGeometry {
-  const l = DOOR_X - DOOR_W / 2;
+  const l = GLASS_R;
   const r = DOOR_X + DOOR_W / 2;
   return merge([
+    ...[-2.7, -2.1, -0.55].flatMap((x) => put(glint(0.8, 1.5), [x, 1.475, FRONT_Z + 0.014])),
     box(l + 3.25, 1.55, 0.02, "#ffffff", { pos: [(l - 3.25) / 2, 1.475, FRONT_Z] }),
     box(3.25 - r, 1.55, 0.02, "#ffffff", { pos: [(r + 3.25) / 2, 1.475, FRONT_Z] }),
   ]);

@@ -13,9 +13,12 @@ import {
   type HappyoSlide,
 } from "@/lib/happyo";
 import { t, type UiKey } from "@/lib/t";
+import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
 const WHERE = { stageId: "ido-team", sectionId: "phnom-penh" };
+
+const WORDS = `${import.meta.env.BASE_URL}img/words/`;
 
 /**
  * チームの 発表の 画面（授業の チーム課題。docs/design/19_案件の構成.md §26-5）。/ido-happyo。プロジェクターに 映す。
@@ -71,13 +74,18 @@ export default function IdoHappyoScreen() {
       className="bg-pastel-page flex h-full flex-col items-center overflow-y-auto p-4"
       data-testid="team-happyo"
     >
-      <div className="text-ink my-auto flex w-full max-w-3xl flex-col gap-4 rounded-[28px] border-[3px] border-[#d9cbb3] bg-[#fffaf0] p-6 shadow-xl">
-        <h1 className="text-center text-3xl font-black">
-          🎤 <RubyText text={t("teamHappyo.title")} />
+      <div className="glass-rainbow relative my-auto flex w-full max-w-4xl flex-col gap-4 rounded-[var(--r-card)] px-8 pt-6 pb-7">
+        <img
+          src={`${WORDS}kanko.webp`}
+          alt=""
+          className="absolute -top-8 -right-6 hidden h-40 w-40 rotate-3 rounded-[var(--r-box)] border-[6px] border-white object-cover shadow-[var(--lift-s)] lg:block"
+        />
+        <h1 className="text-4xl leading-relaxed font-black">
+          <EmojiPic ch="🎤" /> <RubyText text={t("teamHappyo.title")} />
         </h1>
         {plan ? (
           <>
-            <p className="text-lg font-bold">
+            <p className="text-lg leading-relaxed font-bold lg:pr-36">
               <RubyText text={t("teamHappyo.lead")} />
             </p>
             {(
@@ -87,7 +95,7 @@ export default function IdoHappyoScreen() {
               ] as const
             ).map(([key, label, form]) => (
               <label key={key} className="flex flex-col gap-1">
-                <span className="text-lg font-extrabold text-[#1f4f7a]">
+                <span className="text-xl font-black text-[#1a6b76]">
                   <RubyText text={t(label)} />{" "}
                   <span className="text-cocoa text-base">
                     （<RubyText text={t(form)} />）
@@ -102,7 +110,7 @@ export default function IdoHappyoScreen() {
                     const v = e.target.value;
                     setPlan((p) => (p ? { ...p, [key]: v } : p));
                   }}
-                  className="min-h-13 rounded-2xl border-2 border-[#e6d4b3] bg-white px-4 text-xl font-bold outline-none focus:border-[#2f7d5b]"
+                  className="input min-h-13 text-xl"
                   data-testid={`team-happyo-${key}`}
                 />
               </label>
@@ -124,7 +132,7 @@ export default function IdoHappyoScreen() {
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
-            className="btn btn-ghost"
+            className="btn btn-sub"
             onClick={() => navigate("/stages")}
             data-testid="team-happyo-back"
           >
@@ -132,7 +140,7 @@ export default function IdoHappyoScreen() {
           </button>
           <button
             type="button"
-            className="btn btn-ghost"
+            className="btn btn-sub"
             onClick={() => navigate("/ido-team")}
             data-testid="team-happyo-sheet"
           >
@@ -140,7 +148,7 @@ export default function IdoHappyoScreen() {
           </button>
           <button
             type="button"
-            className="btn btn-ghost"
+            className="btn btn-sub"
             onClick={() => file.current?.click()}
             data-testid="team-happyo-load"
           >
@@ -223,35 +231,32 @@ function Slides({ plan, onEnd }: { plan: HappyoPlan; onEnd: () => void }) {
       data-slide={s?.id ?? "question"}
     >
       <header className="work-head flex min-h-16 items-center gap-4 px-6 pt-3 pb-2 text-white">
-        <span className="rounded-lg bg-white/20 px-2 text-xl font-black tracking-widest">IDO</span>
-        <span className="text-2xl font-extrabold">
+        <span className="rounded-[0.8rem] bg-[#fff7e2] px-2.5 text-2xl font-black tracking-widest text-[#1a6b76]">
+          IDO
+        </span>
+        <span className="text-3xl font-black">
           <RubyText text={s?.title ?? t("teamHappyo.qTitle")} />
         </span>
         <span className="ml-auto text-xl font-bold">
           <RubyText text={plan.teamName} />
         </span>
         <span
-          className={`rounded-xl px-3 text-3xl font-black tabular-nums ${low ? "bg-[#c0302b]" : "bg-white/15"}`}
+          className={`flex items-center gap-2 rounded-full px-4 text-3xl font-black tabular-nums ${low ? "bg-[#c4465b]" : "bg-black/20"}`}
           data-testid="team-clock"
         >
-          ⏱ {clockText(left)}
+          <EmojiPic ch="⏱" className="text-2xl" /> {clockText(left)}
         </span>
       </header>
-      <section className="pretty-scroll flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-10 py-4">
+      <section className="pretty-scroll flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-8 py-5">
         {s ? <SlideBody s={s} text={text} /> : <Questions />}
       </section>
-      <footer className="flex flex-wrap items-center gap-3 border-t-2 border-[#e6d8bd] bg-white px-4 py-2.5">
-        <button
-          type="button"
-          className="btn btn-ghost"
-          onClick={onEnd}
-          data-testid="team-slides-end"
-        >
+      <footer className="flex flex-wrap items-center gap-3 bg-[var(--paper)] px-6 py-3 shadow-[0_-4px_14px_rgba(84,66,130,0.12)]">
+        <button type="button" className="btn btn-sub" onClick={onEnd} data-testid="team-slides-end">
           <RubyText text={t("teamHappyo.end")} />
         </button>
         <button
           type="button"
-          className="btn btn-ghost"
+          className="btn btn-sub"
           disabled={left === 0}
           onClick={() => setRun((r) => !r)}
           data-testid="team-clock-toggle"
@@ -269,7 +274,7 @@ function Slides({ plan, onEnd }: { plan: HappyoPlan; onEnd: () => void }) {
         {s && (
           <button
             type="button"
-            className="btn btn-ghost"
+            className="btn btn-sub"
             aria-pressed={text}
             onClick={() => setText((v) => !v)}
             data-testid="team-text-toggle"
@@ -282,7 +287,7 @@ function Slides({ plan, onEnd }: { plan: HappyoPlan; onEnd: () => void }) {
         </span>
         <button
           type="button"
-          className="btn btn-ghost px-6"
+          className="btn btn-sub px-6"
           disabled={at === 0}
           onClick={() => move(-1)}
           data-testid="team-slide-prev"
@@ -303,58 +308,81 @@ function Slides({ plan, onEnd }: { plan: HappyoPlan; onEnd: () => void }) {
   );
 }
 
+/** スライドの 大きい 絵（ことばの 絵から）。 */
+const SLIDE_PIC: Record<string, string> = {
+  open: "kanko",
+  who: "kankokyaku",
+  spot: "monogatari",
+  map: "chizu",
+  free: "muryo",
+  price: "nedan",
+  shop: "omiyage",
+  reward: "tokubetsu",
+  close: "ojigi",
+};
+
 function SlideBody({ s, text }: { s: HappyoSlide; text: boolean }) {
+  const pic = SLIDE_PIC[s.id.split(":")[0]!] ?? "kikaku";
+  // 出す 物が 無い スライド（ごほうび・おわり）は、文を かくして いる 間だけ 題を 大きく 出す
+  const big = Boolean(s.big) || (!text && !s.pins);
   return (
-    <div className="flex w-full max-w-6xl flex-col items-center gap-5 text-center">
-      <span className="text-[96px] leading-none" aria-hidden>
-        {s.icon}
-      </span>
-      {/* 出す 物が 無い スライド（ごほうび・おわり）は、文を かくして いる 間だけ 題を 大きく 出す */}
-      {(s.big || (!text && !s.pins)) && (
-        <p className="text-6xl leading-[1.7] font-black" data-testid="team-slide-big">
-          <RubyText text={s.big || s.title} />
-        </p>
-      )}
-      {s.pins && (
-        <ol
-          className="relative flex w-full flex-wrap items-start justify-center gap-x-10 gap-y-6 rounded-[32px] border-4 border-[#b9d8a8] bg-[#eaf6e0] px-6 py-8"
-          data-testid="team-slide-map"
+    <div className="glass-rainbow flex w-full max-w-6xl flex-col items-center gap-x-9 gap-y-5 rounded-[2.4rem] px-9 py-8 lg:flex-row">
+      <img
+        src={`${WORDS}${pic}.webp`}
+        alt=""
+        className={`aspect-square shrink-0 rounded-[2rem] object-cover ${s.pins ? "w-48 lg:w-64" : "w-60 lg:w-[23rem]"}`}
+      />
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-4 self-stretch text-center lg:text-left">
+        {big && (
+          <p className="text-6xl leading-[1.6] font-black" data-testid="team-slide-big">
+            <RubyText text={s.big || s.title} />
+          </p>
+        )}
+        {s.pins && (
+          <ol
+            className="flex w-full flex-wrap items-start justify-center gap-x-7 gap-y-3 rounded-[var(--r-card)] px-6 py-6 [background:radial-gradient(#b7dba0_2px,transparent_2.6px)_0_0/24px_24px,linear-gradient(#e0f1d2,#cfe8bb)]"
+            data-testid="team-slide-map"
+          >
+            {s.pins.map((p, i) => (
+              <li
+                key={p}
+                className={`flex max-w-48 flex-col items-center gap-2 ${i % 2 ? "mt-10" : ""}`}
+              >
+                <span className="grid h-16 w-16 [transform:rotate(-45deg)] place-items-center rounded-[50%_50%_50%_0.6rem] border-[5px] border-white bg-[var(--c-coral)] text-3xl font-black text-white shadow-[var(--lift-s)]">
+                  <span className="[transform:rotate(45deg)]">{i + 1}</span>
+                </span>
+                <span className="rounded-full bg-[var(--paper)] px-4 pt-2 text-2xl leading-[1.7] font-extrabold">
+                  <RubyText text={p} />
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
+        <div
+          className="min-h-32 w-full"
+          data-testid="team-slide-text"
+          data-shown={text ? "1" : "0"}
         >
-          {s.pins.map((p, i) => (
-            <li
-              key={p}
-              className={`flex max-w-56 flex-col items-center gap-2 ${i % 2 ? "mt-14" : ""}`}
-            >
-              <span className="grid h-16 w-16 place-items-center rounded-full border-4 border-white bg-[#c4553a] text-3xl font-black text-white shadow-lg">
-                {i + 1}
-              </span>
-              <span className="text-2xl leading-[1.8] font-extrabold">
-                <RubyText text={p} />
-              </span>
-            </li>
-          ))}
-        </ol>
-      )}
-      <div className="min-h-32 w-full" data-testid="team-slide-text" data-shown={text ? "1" : "0"}>
-        {text &&
-          s.lines.map((l, i) => (
-            <p key={i} className="text-3xl leading-[2] font-bold text-[#5a3a22]">
-              <RubyText text={l} />
-            </p>
-          ))}
+          {text &&
+            s.lines.map((l, i) => (
+              <p key={i} className="text-3xl leading-[2] font-bold text-[#5a3a22]">
+                <RubyText text={l} />
+              </p>
+            ))}
+        </div>
       </div>
     </div>
   );
 }
 
-const ROLES: readonly { icon: string; title: UiKey; asks: readonly UiKey[] }[] = [
+const ROLES: readonly { pic: string; title: UiKey; asks: readonly UiKey[] }[] = [
   {
-    icon: "🧳",
+    pic: "kankokyaku",
     title: "teamHappyo.qTourist",
     asks: ["teamHappyo.qT1", "teamHappyo.qT2", "teamHappyo.qT3"],
   },
   {
-    icon: "👔",
+    pic: "shacho",
     title: "teamHappyo.qBoss",
     asks: ["teamHappyo.qB1", "teamHappyo.qB2", "teamHappyo.qB3"],
   },
@@ -363,14 +391,24 @@ const ROLES: readonly { icon: string; title: UiKey; asks: readonly UiKey[] }[] =
 function Questions() {
   return (
     <div className="flex w-full max-w-6xl flex-col gap-5" data-testid="team-questions">
-      <p className="text-center text-3xl leading-[1.9] font-extrabold">
+      <p className="mx-auto rounded-full bg-[var(--paper)] px-9 pt-3 pb-1 text-center text-3xl leading-[1.8] font-black shadow-[var(--lift-s)]">
         <RubyText text={t("teamHappyo.qHow")} />
       </p>
       <div className="grid gap-5 md:grid-cols-2">
         {ROLES.map((r) => (
-          <section key={r.title} className="rounded-[28px] border-4 border-[#e6d4b3] bg-white p-6">
-            <h2 className="mb-2 text-3xl font-black text-[#1f4f7a]">
-              {r.icon} <RubyText text={t(r.title)} />
+          <section
+            key={r.title}
+            className="glass-rainbow relative overflow-hidden rounded-[var(--r-card)] px-8 pt-6 pb-7"
+          >
+            <h2 className="mb-2 flex items-center gap-4 text-4xl leading-relaxed font-black text-[#1a6b76]">
+              <img
+                src={`${WORDS}${r.pic}.webp`}
+                alt=""
+                className="h-32 w-32 rounded-[var(--r-box)] object-cover"
+              />
+              <span className="pt-3">
+                <RubyText text={t(r.title)} />
+              </span>
             </h2>
             <ul className="flex flex-col gap-1">
               {r.asks.map((k) => (
@@ -382,7 +420,7 @@ function Questions() {
           </section>
         ))}
       </div>
-      <p className="text-cocoa text-center text-2xl font-bold">
+      <p className="text-ink text-center text-2xl font-extrabold">
         <RubyText text={t("teamHappyo.qOwn")} />
       </p>
     </div>

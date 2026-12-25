@@ -103,7 +103,7 @@ export function drawStationName(
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = line.color;
-  ctx.fillRect(0, H * 0.72, W, H * 0.1);
+  ctx.fillRect(0, H * 0.74, W, H * 0.26);
   const number = st.numbers.find((n) => n.startsWith(line.letter)) ?? "";
   drawLineBadge(ctx, H * 0.36, H * 0.38, H * 0.22, line.letter, line.color);
   ctx.fillStyle = line.color;
@@ -122,7 +122,8 @@ export function drawStationName(
   ctx.textAlign = "center";
   ctx.fillText(st.en, W / 2, H * 0.66);
   ctx.textAlign = "left";
-  const small = { size: H * 0.1, color: "#fff", rubyColor: "#fff" };
+  // 前と つぎの 駅は、下の 線の 色の 帯の 上に 白い 字で
+  const small = { size: H * 0.11, color: "#fff", rubyColor: "#fff" };
   if (prev && STATION[prev]) drawRuby(ctx, `← ${STATION[prev]!.name}`, W * 0.03, H * 0.95, small);
   if (next && STATION[next])
     drawRuby(ctx, `${STATION[next]!.name} →`, W * 0.97, H * 0.95, { ...small, align: "right" });

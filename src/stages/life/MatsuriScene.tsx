@@ -3,6 +3,8 @@ import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
+import { artMaterial, Panorama } from "@/factory/art";
+import { Foliage } from "@/factory/foliage";
 import { FLAT } from "@/factory/kit";
 import { SkyDome } from "@/factory/props";
 import { FONT_FAMILY } from "@/factory/text-canvas";
@@ -16,20 +18,27 @@ import { boatGeo } from "@/stages/life/hanami-parts";
 import { Board } from "@/stages/life/InariScene";
 import {
   farShore,
+  GRASS_AREA,
   hookGeo,
   lanternLines,
+  lawn,
+  nightLawn,
+  nightPlaza,
   nightRiver,
   plaza,
   RIVER_Z,
   snackGeo,
+  stallArt,
   stallGeo,
   STALLS,
+  WOODS,
   YAGURA,
   yaguraGeo,
   yoyoGeo,
 } from "@/stages/life/matsuri-parts";
 import { HitBox, InHands, TextPanel } from "@/stages/life/weekend-parts";
 import { usePlay } from "@/stages/play-store";
+import { softArt } from "@/stages/travel-art/drawing";
 import { Surface } from "@/stages/travel-art/surfaces";
 import { Chibi, type ChibiMotion } from "@/three/Chibi";
 import { npcLook, Walkers } from "@/three/Crowd";
@@ -70,10 +79,11 @@ const MATE = yukataLook(npcLook(4, "casual"), "murasaki");
 const YUKATAS = ["kon", "shiro", "murasaki"] as const;
 /** 屋台の 人（はっぴの 色の 服）。 */
 const keeper = (i: number): AvatarConfig => ({
-  ...npcLook(i * 3 + 2, "casual"),
-  casualStyle: "tshirt",
+  ...npcLook(i * 3 + 2, "casual", { season: "summer" }),
+  casualStyle: "happi",
+  coat2: "#fff6ea",
   coat: ["#2f4a86", "#d9483b", "#2f9a86"][i % 3]!,
-  hat: i % 2 ? "none" : "cap",
+  hat: i % 2 ? "towel" : "hachimaki",
   hatColor: "#fff6ea",
   bag: false,
   bagStyle: "none",
@@ -148,6 +158,8 @@ export function MatsuriScene() {
     camera: { mode: "follow", distance: 4.2, height: 2.0 },
     bounds: { minX: -7.4, maxX: 7.4, minZ: -17, maxZ: 11, maxY: 12 },
     showPlayer: true,
+    // 入口で 待つ ヘンディさんの 前に 重ならない ように、少し 外がわ
+    companionAt: [1.2, 0.72, 0.1],
   });
 
   const low = useSettings((s) => s.quality) === "low";
@@ -216,7 +228,7 @@ export function MatsuriScene() {
 
   const geo = useMemo(
     () => ({
-      far: farShore(low),
+      art: stallArt(),
       lanterns: lanternLines(low),
       stalls: STALLS.map((s) => stallGeo(s.kind, s.cloth)),
       yagura: yaguraGeo(),
@@ -228,8 +240,9 @@ export function MatsuriScene() {
   useEffect(
     () => () => {
       for (const g of [
-        geo.far.solid,
-        geo.far.light,
+        geo.art.cloth,
+        geo.art.steam,
+        geo.lanterns.halo,
         geo.lanterns.glow,
         geo.lanterns.rope,
         geo.yagura,
@@ -241,12 +254,20 @@ export function MatsuriScene() {
     },
     [geo],
   );
+  const night = sky === "night";
+  const far = useMemo(() => farShore(night), [night]);
+  useEffect(
+    () => () => {
+      far.solid.dispose();
+      far.stars.dispose();
+    },
+    [far],
+  );
 
   const talking = line?.who === "hendy";
   const friends = friendSpots(section, talking);
   const picking = on("mise-2");
   const dancing = section === "s04-bon";
-  const night = sky === "night";
   // 8月の 夕方 5時は まだ 明るい。ヨーヨーの ころに 夕焼けに なる
   const early = section === "s02-yatai";
 
@@ -269,15 +290,61 @@ export function MatsuriScene() {
       <pointLight position={[YX, 3.6, YZ + 3.4]} intensity={20} distance={13} color="#ffcf8a" />
       <SkyDome
         key={early ? "early" : sky}
-        top={night ? "#26305f" : early ? "#6fa9e2" : "#6b76bd"}
-        bottom={night ? "#6a62a0" : early ? "#ffe3b4" : "#ffbf9a"}
+        top={night ? "#5f74ac" : early ? "#a8dafc" : "#a3b0e4"}
+        bottom={night ? "#96a3d8" : early ? "#fff5e0" : "#ffd6b0"}
+        sun={night ? "#a9acd8" : early ? "#fff6e2" : "#ffe0ae"}
+        clouds={night ? 0.2 : early ? 0.9 : 0.75}
+        cloudColor={night ? "#9c9bdc" : early ? "#fff8e8" : "#ffd0b4"}
       />
-      <mesh geometry={geo.far.solid} material={FLAT} raycast={() => null} />
-      <mesh geometry={geo.far.light} material={GLOW} raycast={() => null} />
+      <mesh geometry={far.solid} material={FLAT} raycast={() => null} />
+      {!early && (
+        <mesh geometry={far.stars} material={GLOW} raycast={() => null} renderOrder={91} />
+      )}
+      {/* 川の むこうの 町と、まわりの 木 */}
+      <Panorama
+        name={early ? "horizon-day" : "horizon-night"}
+        radius={112}
+        height={56}
+        y={-6}
+        at={[0, -8]}
+        repeat={3}
+        tone={early ? "#ffe2bd" : night ? "#c3c6ee" : "#f0c3c4"}
+      />
+      <Foliage trees={WOODS} tone={early ? "#ffe9cc" : night ? "#b4bbe8" : "#f0cdc2"} />
       <mesh geometry={geo.lanterns.rope} material={FLAT} raycast={() => null} />
       <mesh geometry={geo.lanterns.glow} material={GLOW} raycast={() => null} />
-      <Surface draw={nightRiver} extent={[-70, -90, 70, RIVER_Z]} y={-0.25} shadow={false} />
-      <Surface draw={plaza} extent={[-11, RIVER_Z, 11, 11]} y={0.012} />
+      <mesh
+        geometry={geo.lanterns.halo}
+        material={softArt(true, early ? 0.22 : 0.6)}
+        raycast={() => null}
+        renderOrder={95}
+      />
+      <mesh
+        geometry={geo.art.cloth}
+        material={artMaterial("matsuri-art", { cutout: true, tone: early ? "#fff3e2" : "#f3dfe0" })}
+        raycast={() => null}
+      />
+      <mesh
+        geometry={geo.art.steam}
+        material={softArt(false, 0.6)}
+        raycast={() => null}
+        renderOrder={96}
+      />
+      <Surface
+        draw={nightRiver}
+        extent={[-70, -90, 70, RIVER_Z]}
+        y={-0.25}
+        shadow={false}
+        surf={null}
+      />
+      <Surface surf="grass" draw={night ? nightLawn : lawn} extent={[...GRASS_AREA]} y={0.01} />
+      <Surface
+        surf="stucco"
+        draw={night ? nightPlaza : plaza}
+        extent={[...GRASS_AREA]}
+        y={0.014}
+        shadow={false}
+      />
       <WalkSurface size={[16, 28]} center={[0, -3.5]} />
       <Boats />
       <Fireworks bursts={bursts} />
@@ -293,8 +360,13 @@ export function MatsuriScene() {
         >
           <group position={s.p} rotation={[0, s.yaw, 0]}>
             <mesh geometry={geo.stalls[i]!} material={FLAT} />
-            <group position={[i % 2 ? 0.25 : -0.2, 0, -0.75]}>
-              <Chibi config={keeper(i)} motion={i % 2 ? "idle" : "wave"} phase={i * 0.23} />
+            <group position={[i % 2 ? 0.25 : -0.2, 0.18, -0.75]}>
+              <Chibi
+                detail="far"
+                config={keeper(i)}
+                motion={i % 2 ? "idle" : "wave"}
+                phase={i * 0.23}
+              />
             </group>
           </group>
           <TextPanel
@@ -344,6 +416,7 @@ export function MatsuriScene() {
       <mesh geometry={geo.yagura} material={FLAT} position={[YX, 0, YZ]} raycast={() => null} />
       <group position={[YX + 0.75, 2.23, YZ + 0.55]} rotation={[0, -0.5, 0]}>
         <Chibi
+          detail="far"
           config={yukataLook(npcLook(8, "casual"), "kon")}
           motion={night ? "clap" : "idle"}
           phase={0.4}
@@ -432,9 +505,10 @@ export function MatsuriScene() {
           {[-5.4, -4.3, -2.9, 3.2, 4.3, 5.6].map((x, i) => (
             <group key={x} position={[x, 0, -16.5 + (i % 2) * 0.3]} rotation={[0, Math.PI, 0]}>
               <Chibi
+                detail="far"
                 config={
                   i % 3 === 2
-                    ? { ...npcLook(20 + i, "casual"), bag: false }
+                    ? { ...npcLook(20 + i, "casual", { season: "summer" }), bag: false }
                     : yukataLook(npcLook(20 + i, "casual"), YUKATAS[i % 3]!)
                 }
                 motion="idle"
@@ -544,7 +618,7 @@ function Dancers({
     () =>
       Array.from({ length: count }, (_, i) =>
         i % 5 === 4
-          ? { ...npcLook(i + 30, "casual"), bag: false }
+          ? { ...npcLook(i + 30, "casual", { season: "summer" }), bag: false }
           : yukataLook(npcLook(i + 30, "casual"), YUKATAS[i % 3]!),
       ),
     [count],

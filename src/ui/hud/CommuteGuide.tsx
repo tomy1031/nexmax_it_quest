@@ -23,6 +23,7 @@ import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
 import { NavigationMap } from "@/ui/hud/NavigationMap";
 import "./CommuteGuide.css";
+import { EmojiPic } from "@/ui/EmojiPic";
 
 type TravelMode = "train" | "car" | "walk" | "bike";
 
@@ -194,7 +195,7 @@ export function CommuteGuide({
               <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none">
                 <path
                   d="M12 2.5C8.4 2.5 5.5 5.4 5.5 9c0 4.9 6.5 12.5 6.5 12.5S18.5 13.9 18.5 9c0-3.6-2.9-6.5-6.5-6.5z"
-                  fill="#ea4335"
+                  fill="#d9583b"
                 />
                 <circle cx="12" cy="9" r="2.7" fill="#ffffff" />
               </svg>
@@ -209,7 +210,9 @@ export function CommuteGuide({
               aria-expanded={hintOpen}
               data-testid="nav-hint-toggle"
             >
-              <span aria-hidden="true">💡</span>
+              <span aria-hidden="true">
+                <EmojiPic ch="💡" />
+              </span>
               <RubyText text={t(hintOpen ? "nav.hintHide" : "nav.hintToggle")} />
             </button>
             <span className="nav-training">
@@ -235,7 +238,7 @@ export function CommuteGuide({
                 onClick={() => chooseMode("train")}
               >
                 <span className="nav-mode-icon" aria-hidden="true">
-                  🚆
+                  <EmojiPic ch="🚆" />
                 </span>
                 <span className="nav-mode-label">
                   <RubyText text={t("nav.train")} />
@@ -253,7 +256,7 @@ export function CommuteGuide({
                 onClick={() => chooseMode("car")}
               >
                 <span className="nav-mode-icon" aria-hidden="true">
-                  🚗
+                  <EmojiPic ch="🚗" />
                 </span>
                 <span className="nav-mode-label">
                   <RubyText text={t("nav.car")} />
@@ -268,7 +271,7 @@ export function CommuteGuide({
                 onClick={() => chooseMode("walk")}
               >
                 <span className="nav-mode-icon" aria-hidden="true">
-                  🚶
+                  <EmojiPic ch="🚶" />
                 </span>
                 <span className="nav-mode-label">
                   <RubyText text={t("nav.walk")} />
@@ -283,7 +286,7 @@ export function CommuteGuide({
                 onClick={() => chooseMode("bike")}
               >
                 <span className="nav-mode-icon" aria-hidden="true">
-                  🚲
+                  <EmojiPic ch="🚲" />
                 </span>
                 <span className="nav-mode-label">
                   <RubyText text={t("nav.bike")} />
@@ -388,7 +391,9 @@ export function CommuteGuide({
                   }}
                   data-testid="nav-switch-train"
                 >
-                  <span aria-hidden="true">🚆 </span>
+                  <span aria-hidden="true">
+                    <EmojiPic ch="🚆" />{" "}
+                  </span>
                   <RubyText text={t("nav.switchToTrain")} />
                 </button>
               </div>
@@ -405,7 +410,7 @@ export function CommuteGuide({
                     onClick={pick}
                   >
                     <span aria-hidden="true" className="nav-place-pin">
-                      📍
+                      <EmojiPic ch="📍" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <strong>
@@ -530,7 +535,9 @@ function DestinationSuggestions({ query, onPick }: { query: string; onPick: () =
     <ul className="nav-suggest" data-testid="nav-suggest" aria-label={t("nav.destination")}>
       <li>
         <button type="button" className="nav-suggest-item" data-testid="nav-place" onClick={onPick}>
-          <span aria-hidden="true">📍</span>
+          <span aria-hidden="true">
+            <EmojiPic ch="📍" />
+          </span>
           <span className="min-w-0 flex-1">
             <strong>
               {hit > 0 ? (
@@ -556,7 +563,9 @@ function DestinationSuggestions({ query, onPick }: { query: string; onPick: () =
             data-testid="nav-suggest-station"
             onClick={onPick}
           >
-            <span aria-hidden="true">🚇</span>
+            <span aria-hidden="true">
+              <EmojiPic ch="🚇" />
+            </span>
             <span className="min-w-0 flex-1">
               <strong>
                 <RubyText text={t("nav.stationNamed", { station: station.name })} />

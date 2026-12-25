@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { block, box, cyl, merge, paint, shade } from "@/factory/kit";
-import { WALL_PASTELS } from "@/factory/props";
+import type { ArtItem } from "@/factory/art";
+import { meetingTable } from "@/factory/office-parts";
 import { drawRuby, FONT_FAMILY, measureRuby, roundRect } from "@/factory/text-canvas";
 import { t } from "@/lib/t";
 import type { Rect } from "@/three/layout";
@@ -19,6 +20,11 @@ const CREAM = "#fff5e4";
 const WHITE = "#fbfbf8";
 const GLASS = "#a8d6ee";
 const INK = "#3b2c23";
+/** まわりの ビルの かべ（白・クリーム・うすい 灰色の 明るい 町）。 */
+const TOWN_WALLS = ["#fffaf0", "#f6ead8", "#eceff0", "#fbe6d2", "#e6eef0", "#f5f0e4"];
+/** 戸の 銀色・わくの 銀色。 */
+const SILVER = "#dfe4e7";
+const SILVER_FRAME = "#c3cbd0";
 
 // ── ビル（梅田の 30階の ビル） ─────────────────────────────
 
@@ -83,7 +89,13 @@ export function towerGeometry(): THREE.BufferGeometry {
     );
   parts.push(box(W, 0.04, 8, "#efe3cf", { pos: [0, 0.02, -14] }));
   parts.push(box(W - 0.6, 0.1, 8, "#fdfbf6", { pos: [0, LOBBY_H - 0.1, -14] }));
-  // ロビーの おくの かべの ミントの 板（ロゴの うしろ）
+  // ロビーの おくの かべ: 木の 板と、ミントの 板（ロゴの うしろ）・あたたかい 明かりの 線
+  for (const s of [-1, 1]) {
+    parts.push(
+      box(7.4, 3.6, 0.05, "#dcb088", { pos: [s * 7.3, 2.2, -17.975], surf: "plank" }),
+      box(7.4, 0.08, 0.1, "#fff1cc", { pos: [s * 7.3, 4.05, -17.95], surf: null }),
+    );
+  }
   parts.push(box(6, 2.6, 0.06, MINT, { pos: [0, 2.6, -17.97] }));
   // 1階の 正面の 白い 枠（ガラスは 別の 透明な 板）
   parts.push(box(W, 0.4, 0.3, WHITE, { pos: [0, LOBBY_H - 0.2, FACADE_Z] }));
@@ -111,6 +123,12 @@ export function towerGeometry(): THREE.BufferGeometry {
   parts.push(box(3.2, 0.02, 1.6, "#c9b9a3", { pos: [0, 0.011, FACADE_Z + 0.9] }));
   return merge(parts);
 }
+
+/** 2階から 上の 正面の ガラスに うつる 空（絵 1まいを 4だんに くり返す）。 */
+export const TOWER_GLASS_ART: ArtItem[] = Array.from({ length: 4 }, (_, i) => {
+  const h = (TOWER_TOP - LOBBY_H) / 4;
+  return { at: [0, LOBBY_H + h * (i + 0.5), FACADE_Z + 0.03], size: [TOWER_HALF_W * 2, h] };
+});
 
 /** 1階の ガラス（ドアの 所は あける）。[中心, 大きさ] の ならび。 */
 export const LOBBY_GLASS: { pos: [number, number, number]; size: [number, number, number] }[] = [
@@ -161,7 +179,7 @@ export function plazaGeometry(): THREE.BufferGeometry {
   }
   // 歩道の ふち・車道・白い 線・向こうの 歩道
   parts.push(box(160, 0.15, 0.3, "#f6f2ea", { pos: [0, 0.075, 13.85] }));
-  parts.push(box(160, 0.02, 8, "#c8c6d4", { pos: [0, 0.01, 18] }));
+  parts.push(box(160, 0.02, 8, "#c4c7ca", { pos: [0, 0.01, 18] }));
   for (let x = -60; x <= 60; x += 6)
     parts.push(box(3, 0.025, 0.15, "#ffffff", { pos: [x, 0.02, 18] }));
   parts.push(box(160, 0.15, 0.3, "#f6f2ea", { pos: [0, 0.075, 22.15] }));
@@ -199,11 +217,32 @@ export function neighborsGeometry(): THREE.BufferGeometry {
   ];
   const parts: THREE.BufferGeometry[] = [];
   list.forEach(([x, z, w, d, h], i) => {
-    const c = WALL_PASTELS[(i * 5) % WALL_PASTELS.length]!;
-    parts.push(block(w, h, d, c, { pos: [x, 0, z] }));
+    const c = TOWN_WALLS[(i * 5) % TOWN_WALLS.length]!;
+    parts.push(block(w, h, d, c, { pos: [x, 0, z], surf: "tile" }));
     for (let y = 3; y < h - 1.5; y += 3.2)
-      parts.push(box(w + 0.12, 1.1, d + 0.12, shade(GLASS, 0.98), { pos: [x, y + 0.9, z] }));
+      parts.push(
+        box(w + 0.12, 1.5, d + 0.12, shade(GLASS, 0.98), { pos: [x, y + 0.9, z], surf: null }),
+        box(w + 0.3, 0.12, d + 0.3, "#fffaf0", { pos: [x, y + 0.08, z], surf: null }),
+      );
     parts.push(block(w * 0.35, 2.2, d * 0.35, shade(c, 0.9), { pos: [x + w * 0.15, h, z] }));
+    // うしろの ビルは ほとんど 見えないので、窓の 帯だけ
+    if (i > 4) return;
+    // たての 柱（窓を 分ける。建物を つきぬけて、向かいの 面にも 出る）と かどの 柱
+    const nx = Math.round(w / 2);
+    const nz = Math.round(d / 2);
+    for (let k = 1; k < nx; k += 1)
+      parts.push(
+        box(0.4, h, d + 0.36, c, { pos: [x - w / 2 + (w * k) / nx, h / 2, z], surf: null }),
+      );
+    for (let k = 1; k < nz; k += 1)
+      parts.push(
+        box(w + 0.36, h, 0.4, c, { pos: [x, h / 2, z - d / 2 + (d * k) / nz], surf: null }),
+      );
+    for (const s of [-1, 1])
+      for (const e of [-1, 1])
+        parts.push(
+          box(0.7, h, 0.7, c, { pos: [x + (s * w) / 2, h / 2, z + (e * d) / 2], surf: null }),
+        );
   });
   return merge(parts);
 }
@@ -224,8 +263,8 @@ export function skylineGeometry(): THREE.BufferGeometry {
     const w = 9 + rnd() * 12;
     const d = 9 + rnd() * 10;
     const h = 16 + rnd() * rnd() * 52;
-    const c = WALL_PASTELS[Math.floor(rnd() * WALL_PASTELS.length)]!;
-    parts.push(block(w, h, d, shade(c, 0.95), { pos: [cx, 0, cz] }));
+    const c = TOWN_WALLS[Math.floor(rnd() * TOWN_WALLS.length)]!;
+    parts.push(block(w, h, d, shade(c, 0.97), { pos: [cx, 0, cz] }));
     for (let y = 3; y < h - 1.5; y += 3.2)
       parts.push(box(w + 0.12, 1.1, d + 0.12, shade(GLASS, 0.95), { pos: [cx, y + 0.9, cz] }));
   }
@@ -249,7 +288,7 @@ export const NEAR_STAND_Z = 1.25;
 export const FAR_STAND_Z = -2.25;
 export const SEAT_XS = [-1.2, 0, 1.2] as const;
 
-const ROOM_WALL = "#f6efe3";
+const ROOM_WALL = "#fffaf0";
 
 export function meetingRoomGeometry(): THREE.BufferGeometry {
   const { minX, maxX, minZ, maxZ } = ROOM;
@@ -257,15 +296,26 @@ export function meetingRoomGeometry(): THREE.BufferGeometry {
   const D = maxZ - minZ;
   const cz = (minZ + maxZ) / 2;
   const parts: THREE.BufferGeometry[] = [
+    // 長い テーブル（木の 天板）
+    ...meetingTable({
+      at: [0, (TABLE.minZ + TABLE.maxZ) / 2],
+      long: TABLE.maxX - TABLE.minX,
+      wide: TABLE.maxZ - TABLE.minZ,
+      top: TABLE_Y,
+      along: "x",
+    }),
     // 床・じゅうたん・天井
     box(W, 0.1, D, "#d9cdb9", { pos: [0, -0.05, cz] }),
     box(5.6, 0.01, 4.4, "#cde3de", { pos: [0, 0.006, -0.5] }),
-    box(W, 0.1, D, "#fcf9f3", { pos: [0, ROOM_H + 0.05, cz] }),
+    box(W, 0.1, D, "#fffdf7", { pos: [0, ROOM_H + 0.05, cz], surf: "ceiling" }),
     // 左右の かべ
     box(0.2, ROOM_H, D, ROOM_WALL, { pos: [minX - 0.1, ROOM_H / 2, cz] }),
     box(0.2, ROOM_H, D, ROOM_WALL, { pos: [maxX + 0.1, ROOM_H / 2, cz] }),
     // モニターの うしろの ミントの 板（右の かべ）
-    box(0.04, 1.9, 3.0, "#d3efe8", { pos: [maxX - 0.02, 1.35, -0.5] }),
+    box(0.04, 1.9, 3.0, "#cfeae2", { pos: [maxX - 0.02, 1.35, -0.5], surf: "fabric" }),
+    // うすい モニター（画面の 絵は 場面で はる）と、かべに とめる 台
+    box(0.03, 1.12, 1.67, "#2b2f38", { pos: [maxX - 0.126, 1.265, -0.5] }),
+    box(0.08, 0.5, 0.7, "#5b6270", { pos: [maxX - 0.08, 1.265, -0.5] }),
     // 手前の かべ（右に 戸）
     box(ROOM_DOOR_X - 0.5 - minX, ROOM_H, 0.2, ROOM_WALL, {
       pos: [(minX + ROOM_DOOR_X - 0.5) / 2, ROOM_H / 2, maxZ + 0.1],
@@ -330,11 +380,11 @@ export function hallGeometry(): THREE.BufferGeometry {
   const D = maxZ - minZ;
   const cx = (minX + maxX) / 2;
   const cz = (minZ + maxZ) / 2;
-  const wall = "#eef3ef";
+  const wall = "#fffaf0";
   const parts: THREE.BufferGeometry[] = [
     box(W, 0.1, D, "#e6ded0", { pos: [cx, -0.05, cz] }),
     box(W, 0.01, 1.2, "#d9e9e4", { pos: [cx, 0.006, cz] }),
-    box(W, 0.1, D, "#fcf9f3", { pos: [cx, ROOM_H + 0.05, cz] }),
+    box(W, 0.1, D, "#fffdf7", { pos: [cx, ROOM_H + 0.05, cz], surf: "ceiling" }),
     box(W, ROOM_H, 0.2, wall, { pos: [cx, ROOM_H / 2, minZ - 0.1] }),
     box(W, ROOM_H, 0.2, wall, { pos: [cx, ROOM_H / 2, maxZ + 0.1] }),
     box(0.2, ROOM_H, D, wall, { pos: [minX - 0.1, ROOM_H / 2, cz] }),
@@ -342,9 +392,13 @@ export function hallGeometry(): THREE.BufferGeometry {
   ];
   for (const z of LIFT_ZS) {
     // 戸の 枠と 2まいの 戸
-    parts.push(box(0.1, 2.45, 1.35, "#c9ced6", { pos: [maxX - 0.03, 1.225, z] }));
-    parts.push(box(0.06, 2.25, 0.54, "#dfe3e8", { pos: [maxX - 0.08, 1.125, z - 0.275] }));
-    parts.push(box(0.06, 2.25, 0.54, "#dfe3e8", { pos: [maxX - 0.08, 1.125, z + 0.275] }));
+    parts.push(box(0.1, 2.45, 1.35, SILVER_FRAME, { pos: [maxX - 0.03, 1.225, z] }));
+    parts.push(
+      box(0.06, 2.25, 0.54, SILVER, { pos: [maxX - 0.08, 1.125, z - 0.275], surf: "metal" }),
+    );
+    parts.push(
+      box(0.06, 2.25, 0.54, SILVER, { pos: [maxX - 0.08, 1.125, z + 0.275], surf: "metal" }),
+    );
   }
   // よぶ ボタンの 板（戸の 間）
   parts.push(box(0.05, 0.32, 0.16, "#c9ced6", { pos: [maxX - 0.03, 1.15, 1.0] }));
@@ -377,9 +431,9 @@ export function cityGeometry(): THREE.BufferGeometry {
   parts.push(box(360, 0.2, 230, "#e9e3d5", { pos: [0, Y - 0.1, -95] }));
   // 川（ななめに 横切る）と 大通り
   parts.push(box(380, 0.12, 9, "#9fd3ea", { pos: [0, Y + 0.02, -112], rot: [0, 0.12, 0] }));
-  parts.push(box(6, 0.1, 220, "#d4d0dc", { pos: [2, Y + 0.02, -100] }));
-  parts.push(box(340, 0.1, 5, "#d4d0dc", { pos: [0, Y + 0.02, -48] }));
-  parts.push(box(340, 0.1, 5, "#d4d0dc", { pos: [0, Y + 0.02, -150] }));
+  parts.push(box(6, 0.1, 220, "#d3d3d0", { pos: [2, Y + 0.02, -100] }));
+  parts.push(box(340, 0.1, 5, "#d3d3d0", { pos: [0, Y + 0.02, -48] }));
+  parts.push(box(340, 0.1, 5, "#d3d3d0", { pos: [0, Y + 0.02, -150] }));
   const CELL = 8;
   for (let gx = -20; gx <= 20; gx += 1) {
     for (let gz = 1; gz <= 21; gz += 1) {
@@ -404,18 +458,23 @@ export function cityGeometry(): THREE.BufferGeometry {
       const d = 3 + rnd() * 3.5;
       const tall = rnd() < 0.12;
       const h = tall ? 10 + rnd() * 12 : 1.5 + rnd() * 6;
-      const c = WALL_PASTELS[Math.floor(rnd() * WALL_PASTELS.length)]!;
-      parts.push(block(w, h, d, c, { pos: [x + (rnd() - 0.5) * 1.5, Y, z + (rnd() - 0.5) * 1.5] }));
+      const c = TOWN_WALLS[Math.floor(rnd() * TOWN_WALLS.length)]!;
+      parts.push(
+        block(w, h, d, c, {
+          pos: [x + (rnd() - 0.5) * 1.5, Y, z + (rnd() - 0.5) * 1.5],
+          surf: "facade",
+        }),
+      );
       if (tall) parts.push(block(w * 0.5, 1.2, d * 0.5, shade(c, 0.85), { pos: [x, Y + h, z] }));
     }
   }
-  // 遠くの 山（うすい 青むらさき）
+  // 遠くの 山（うすい 青緑）
   for (let i = 0; i < 14; i += 1) {
     const x = -170 + i * 26 + rnd() * 10;
     const h = 10 + rnd() * 14;
     const g = new THREE.ConeGeometry(22 + rnd() * 12, h, 7);
     g.scale(1, 1, 0.45);
-    parts.push(placed(g, "#c3cbe8", [x, Y + h / 2, -168 - rnd() * 6]));
+    parts.push(placed(g, "#b7d2cf", [x, Y + h / 2, -168 - rnd() * 6]));
   }
   return merge(parts);
 }

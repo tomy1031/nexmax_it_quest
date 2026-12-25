@@ -26,7 +26,7 @@ export function SceneList({
 
   return (
     <div
-      className="cream-box flex max-h-72 flex-col gap-2 overflow-y-auto rounded-2xl p-3"
+      className="pretty-scroll flex max-h-72 flex-col gap-2.5 overflow-y-auto rounded-[var(--r-box)] bg-[var(--paper-2)] p-3"
       data-testid="scene-list"
     >
       <p className="text-cocoa text-xs font-extrabold">
@@ -39,7 +39,7 @@ export function SceneList({
           <div key={c.no} className="flex flex-col gap-1">
             <button
               type="button"
-              className="btn btn-ghost min-h-10 justify-start py-1.5 disabled:opacity-60"
+              className="btn btn-sky min-h-11 justify-start pt-2.5 pb-1.5 text-base leading-snug"
               onClick={() => first && go(first.id)}
               disabled={!first}
               data-testid={`chapter-${c.no}`}
@@ -60,14 +60,14 @@ export function SceneList({
                 <button
                   key={section.id}
                   type="button"
-                  className="ml-3 flex items-center gap-2 rounded-xl bg-[#6b5345] px-3 py-1 text-left text-sm font-extrabold text-white shadow-sm transition hover:bg-[#7d6353] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#235d6e]"
+                  className="pick-card ml-3 items-center gap-2 rounded-[1.1rem] px-3 pt-1.5 pb-0.5 text-left text-sm font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#235d6e]"
                   onClick={() => go(section.id)}
                   data-testid={`scene-${section.id}`}
                   data-done={isDone ? "true" : undefined}
                 >
                   <span
                     className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${
-                      isDone ? "bg-[#1f9b6c]" : "border-2 border-white/50"
+                      isDone ? "bg-[var(--c-green)] text-white" : "border-2 border-[#d9c39d]"
                     }`}
                   >
                     {isDone && <IconCheck className="h-3.5 w-3.5" />}
@@ -83,7 +83,7 @@ export function SceneList({
                   {all > 0 && (
                     <span
                       className={`shrink-0 rounded-full px-2 py-0.5 text-xs whitespace-nowrap ${
-                        ok === all ? "bg-[#1f9b6c]" : "bg-white/20"
+                        ok === all ? "bg-[var(--c-green)] text-white" : "bg-[var(--paper-2)]"
                       }`}
                     >
                       <RubyText text={t("select.sceneWords", { ok, all })} />

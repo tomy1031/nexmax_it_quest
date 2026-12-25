@@ -3,7 +3,9 @@ import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { t, type UiKey } from "@/lib/t";
 import { useSettings } from "@/lib/store";
-import { block, box, FLAT, glowMaterial, merge } from "@/factory/kit";
+import { artGeometry, ArtQuads, type ArtItem } from "@/factory/art";
+import { block, box, FLAT, glowMaterial, merge, PASTEL, pastelize } from "@/factory/kit";
+import { surfaced, type SurfaceName } from "@/factory/surface-atlas";
 import { player } from "@/three/player";
 import {
   drawRuby,
@@ -23,39 +25,47 @@ import {
 
 const tileCache = new Map<string, THREE.CanvasTexture>();
 
+/** つやの ある 白い タイル 4×4 まい。かどが 丸く、上の ふちに 光、まわりに へこんだ 目地。 */
 function tileTexture(color: string, grout: string): THREE.CanvasTexture {
   const key = `${color}|${grout}`;
   const hit = tileCache.get(key);
   if (hit) return hit;
-  const [canvas, ctx] = makeCanvas(256, 256);
+  const size = 512;
+  const [canvas, ctx] = makeCanvas(size, size);
   ctx.fillStyle = grout;
-  ctx.fillRect(0, 0, 256, 256);
-  const n = 4;
-  const s = 256 / n;
-  for (let i = 0; i < n; i += 1) {
-    for (let j = 0; j < n; j += 1) {
-      // タイルごとに、ほんの少し明るさを変える（のっぺりさせない）
-      const k = 0.97 + (((i * 7 + j * 13) % 5) / 5) * 0.05;
-      const c = new THREE.Color(color);
-      ctx.fillStyle = `rgb(${Math.min(255, c.r * 255 * k)},${Math.min(255, c.g * 255 * k)},${Math.min(255, c.b * 255 * k)})`;
-      ctx.fillRect(i * s + 2, j * s + 2, s - 4, s - 4);
-      ctx.fillStyle = "rgba(255,255,255,0.35)";
-      ctx.fillRect(i * s + 3, j * s + 3, s - 8, 3);
+  ctx.fillRect(0, 0, size, size);
+  const s = size / 4;
+  const base = new THREE.Color(color);
+  for (let i = 0; i < 4; i += 1)
+    for (let j = 0; j < 4; j += 1) {
+      const [x, y] = [i * s, j * s];
+      // タイルごとに、ほんの 少し 明るさを 変える
+      const k = 0.985 + (((i * 7 + j * 13) % 5) / 5) * 0.03;
+      const tone = (m: number) =>
+        `#${base
+          .clone()
+          .multiplyScalar(k * m)
+          .getHexString()}`;
+      const face = ctx.createLinearGradient(x, y, x + s * 0.4, y + s);
+      face.addColorStop(0, tone(1.03));
+      face.addColorStop(0.55, tone(1));
+      face.addColorStop(1, tone(0.955));
+      ctx.fillStyle = "rgba(120,96,72,0.16)";
+      roundRect(ctx, x + 4, y + 5, s - 6, s - 6, 9);
+      ctx.fill();
+      ctx.fillStyle = face;
+      roundRect(ctx, x + 3, y + 3, s - 7, s - 7, 9);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.75)";
+      roundRect(ctx, x + 11, y + 9, s - 24, 5, 2.5);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.4)";
+      roundRect(ctx, x + 9, y + 12, 4, s * 0.4, 2);
+      ctx.fill();
     }
-  }
   const tex = toTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  const img = new Image();
-  img.onload = () => {
-    ctx.save();
-    ctx.globalCompositeOperation = "multiply";
-    ctx.globalAlpha = 0.28;
-    ctx.drawImage(img, 0, 0, 256, 256);
-    ctx.restore();
-    tex.needsUpdate = true;
-  };
-  img.src = `${import.meta.env.BASE_URL}img/tex/subway-tile.webp`;
   tileCache.set(key, tex);
   return tex;
 }
@@ -63,16 +73,18 @@ function tileTexture(color: string, grout: string): THREE.CanvasTexture {
 /**
  * タイルのかべ（板1枚）。size は [横, たて]（m）。板の正面（+z）が見える側。
  * tile はタイル1枚の大きさ（m）。band を渡すと、線の色の帯を腰の高さに引く。
+ * surf を 渡すと タイルでは なく、その 模様の かべ（しっくい など）に する。
  */
 export function TileWall({
   size,
   position,
   rotationY = 0,
   tile = 0.2,
-  color = "#f3f3ee",
-  grout = "#c9ccc8",
+  color = "#fffdf8",
+  grout = "#ddd7cd",
   band,
   bandY = 1.0,
+  surf,
 }: {
   size: [number, number];
   position: [number, number, number];
@@ -83,6 +95,7 @@ export function TileWall({
   band?: string;
   /** 帯の高さ（板の下のはしから）。 */
   bandY?: number;
+  surf?: SurfaceName;
 }) {
   const [w, h] = size;
   const map = useMemo(() => {
@@ -92,11 +105,20 @@ export function TileWall({
     return tex;
   }, [color, grout, w, h, tile]);
   useEffect(() => () => map.dispose(), [map]);
+  const mat = useMemo(() => {
+    const m = new THREE.MeshStandardMaterial({
+      map: surf ? null : map,
+      color: surf ? color : "#ffffff",
+      roughness: surf ? 0.85 : 0.35,
+      metalness: 0.02,
+    });
+    return surf ? surfaced(m, surf) : m;
+  }, [map, surf, color]);
+  useEffect(() => () => mat.dispose(), [mat]);
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
-      <mesh raycast={() => null}>
+      <mesh raycast={() => null} material={mat}>
         <planeGeometry args={[w, h]} />
-        <meshStandardMaterial map={map} roughness={0.35} metalness={0.02} />
       </mesh>
       {band && (
         <mesh position={[0, -h / 2 + bandY, 0.01]} raycast={() => null}>
@@ -138,10 +160,10 @@ export function LightStrips({
     if (xs.length === 0) return null;
     const p: THREE.BufferGeometry[] = [];
     for (const x of xs)
-      p.push(box(0.3, 0.06, to - from, "#c9ccd0", { pos: [x, y + 0.05, (from + to) / 2] }));
+      p.push(box(0.3, 0.06, to - from, "#e6dfd2", { pos: [x, y + 0.05, (from + to) / 2] }));
     return merge(p);
   }, [xs, y, from, to]);
-  const glow = useMemo(() => glowMaterial("#f4fbff", 1.4), []);
+  const glow = useMemo(() => glowMaterial("#fff8e8", 1.35), []);
   if (!geo || !housing) return null;
   return (
     <group rotation={[0, rotationY, 0]}>
@@ -155,6 +177,11 @@ export function LightStrips({
 
 export type PosterKind = "manner" | "osaka" | "cafe" | "rush" | "nexmax" | "ginkgo";
 export const POSTER_KINDS: PosterKind[] = ["manner", "osaka", "cafe", "rush", "nexmax", "ginkgo"];
+
+/** ポスターの 列に 入れる 物: 案内の ポスターか、日本の 景色（posters-japan の ます目 0〜7）。 */
+export type PosterItem = PosterKind | number;
+/** 日本の 景色の ポスター（横4×たて2）: 城と 桜・赤い 鳥居・富士山・奈良／いちょう・お茶・神戸の 港・夕方の まち。 */
+export const JAPAN_GRID: [number, number] = [4, 2];
 
 const PW = 0.73;
 const PH = 1.03;
@@ -342,6 +369,16 @@ const DRAW: Record<PosterKind, (ctx: CanvasRenderingContext2D, w: number, h: num
   },
 };
 
+/** 字の 帯の 色（絵に 合う こい 色）。 */
+const POSTER_BAND: Record<PosterKind, string> = {
+  manner: "#22588f",
+  osaka: "#a34a3a",
+  cafe: "#5a3a28",
+  rush: "#a03540",
+  nexmax: "#1c3170",
+  ginkgo: "#8a5a14",
+};
+
 const POSTER_FONT_TEXT = POSTER_KINDS.map((k) => t(`poster.${k}.title` as UiKey)).join("");
 
 function drawIllustratedPoster(
@@ -370,8 +407,8 @@ function drawIllustratedPoster(
   }
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, artH);
 
-  // 下 32% は濃い帯（#1c263b）で、文字・ふりがなとも必ず白
-  ctx.fillStyle = "#1c263b";
+  // 下 30% は 濃い帯（ポスターごとの 色）で、文字・ふりがなとも必ず白
+  ctx.fillStyle = POSTER_BAND[kind];
   ctx.fillRect(0, artH, w, h - artH);
   ctx.fillStyle = "rgba(255,255,255,0.22)";
   ctx.fillRect(w * 0.08, artH, w * 0.84, Math.max(2, Math.round(h * 0.005)));
@@ -434,7 +471,7 @@ export function Poster({
 }) {
   const furigana = useSettings((s) => s.furigana);
   const map = useMemo(() => posterTexture(kind, furigana), [kind, furigana]);
-  const frame = useMemo(() => box(PW + 0.06, PH + 0.06, 0.03, "#b8bdc4"), []);
+  const frame = useMemo(() => box(PW + 0.06, PH + 0.06, 0.03, "#c9a77f", { surf: null }), []);
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       <mesh geometry={frame} material={FLAT} raycast={() => null} />
@@ -446,7 +483,25 @@ export function Poster({
   );
 }
 
-/** 同じポスターを等間隔にならべる（「8番出口」の通路のように）。 */
+/** 日本の 景色の ポスターの 大きさ（光る 箱）。 */
+const JW = 0.84;
+const JH = 1.12;
+
+/** 同じ 絵の ポスターを まとめて 1回で はる。 */
+function PosterFaces({ kind, geo }: { kind: PosterKind; geo: THREE.BufferGeometry }) {
+  const furigana = useSettings((s) => s.furigana);
+  const map = useMemo(() => posterTexture(kind, furigana), [kind, furigana]);
+  return (
+    <mesh geometry={geo} raycast={() => null}>
+      <meshStandardMaterial map={map} roughness={0.5} />
+    </mesh>
+  );
+}
+
+/**
+ * ポスターを等間隔にならべる（「8番出口」の通路のように）。わくは 1つ、同じ 絵は 1回で 描く。
+ * kinds に 数字を 入れると、日本の 景色の ポスター（光る 箱）に なる。
+ */
 export function PosterRow({
   kinds,
   x,
@@ -454,22 +509,54 @@ export function PosterRow({
   zs,
   rotationY,
 }: {
-  kinds: PosterKind[];
+  kinds: PosterItem[];
   x: number;
   y?: number;
   zs: number[];
   rotationY: number;
 }) {
+  const key = JSON.stringify([kinds, x, y, zs, rotationY]);
+  const { frames, faces, japan } = useMemo(() => {
+    const out = Math.sin(rotationY);
+    const rot: [number, number, number] = [0, rotationY, 0];
+    const frame: THREE.BufferGeometry[] = [];
+    const byKind = new Map<PosterKind, ArtItem[]>();
+    const art: ArtItem[] = [];
+    zs.forEach((z, i) => {
+      const kind = kinds[i % kinds.length]!;
+      const big = typeof kind === "number";
+      const [w, h] = big ? [JW, JH] : [PW, PH];
+      frame.push(box(w + 0.08, h + 0.08, 0.05, "#c9a77f", { pos: [x, y, z], rot, surf: null }));
+      const item: ArtItem = {
+        at: [x + out * 0.028, y, z],
+        size: [w, h],
+        yaw: rotationY,
+        cell: big ? kind : 0,
+      };
+      if (big) art.push(item);
+      else byKind.set(kind, [...(byKind.get(kind) ?? []), item]);
+    });
+    return {
+      frames: merge(frame),
+      faces: [...byKind].map(([kind, items]) => ({ kind, geo: artGeometry(items) })),
+      japan: art,
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  useEffect(
+    () => () => {
+      frames.dispose();
+      faces.forEach((f) => f.geo.dispose());
+    },
+    [frames, faces],
+  );
   return (
     <>
-      {zs.map((z, i) => (
-        <Poster
-          key={z}
-          kind={kinds[i % kinds.length]!}
-          position={[x, y, z]}
-          rotationY={rotationY}
-        />
+      <mesh geometry={frames} material={FLAT} raycast={() => null} />
+      {faces.map((f) => (
+        <PosterFaces key={f.kind} kind={f.kind} geo={f.geo} />
       ))}
+      {japan.length > 0 && <ArtQuads name="posters-japan" grid={JAPAN_GRID} items={japan} />}
     </>
   );
 }
@@ -491,7 +578,7 @@ export function BoardingMarks({ x, zs, color }: { x: number; zs: number[]; color
 // ---------- 柱（カメラと自分の間に入ると、うすく透ける） ----------
 
 /**
- * 駅の柱。タイル色の角柱・腰の高さに線の色の帯・下に幅木。
+ * 駅の柱。かどの 丸い 白い タイルの 角柱・腰の高さに線の色の帯・かどの 金属の あて・下に幅木。
  * カメラと自分（プレイヤー）の間に入った柱は、うすく透けて、前が見えるようにする。
  */
 export function Pillars({
@@ -508,25 +595,42 @@ export function Pillars({
   const geo = useMemo(
     () =>
       merge([
-        block(size, height, size, "#eeeeea"),
-        block(size + 0.02, 0.18, size + 0.02, band, { pos: [0, 1.0, 0] }),
-        block(size + 0.04, 0.12, size + 0.04, "#9aa0a8"),
+        block(size, height, size, "#ffffff", { round: 0, surf: "tile" }),
+        // かどの 金属の あて（タイルの はしを かくす）
+        ...[-1, 1].flatMap((sx) =>
+          [-1, 1].map((sz) =>
+            block(0.07, height, 0.07, "#efe8dc", {
+              pos: [sx * (size / 2 - 0.028), 0, sz * (size / 2 - 0.028)],
+              round: 0.03,
+              surf: null,
+            }),
+          ),
+        ),
+        block(size + 0.02, 0.2, size + 0.02, band, { pos: [0, 1.02, 0], round: 0.03 }),
+        ...[1.0, 1.22].map((y) =>
+          block(size + 0.034, 0.022, size + 0.034, "#e9dfcd", { pos: [0, y, 0], round: 0.01 }),
+        ),
+        // 足もとの 石と、天井の 受け
+        block(size + 0.06, 0.2, size + 0.06, "#b9a58d", { round: 0.05, surf: "stone" }),
+        block(size + 0.1, 0.1, size + 0.1, "#e9dfcd", { pos: [0, height - 0.16, 0], round: 0.04 }),
       ]),
     [size, height, band],
   );
   const key = JSON.stringify(list);
   const mats = useMemo(
     () =>
-      list.map(
-        () =>
+      list.map(() =>
+        pastelize(
           new THREE.MeshStandardMaterial({
             vertexColors: true,
             flatShading: true,
-            roughness: 0.82,
+            roughness: 0.7,
             metalness: 0.02,
             transparent: true,
             opacity: 1,
           }),
+          { ...PASTEL, surf: true },
+        ),
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [key],
@@ -550,7 +654,7 @@ export function Pillars({
         block = qx * qx + qz * qz < (size * 0.5 + 0.35) ** 2;
       }
       const m = mats[i]!;
-      const want = block ? 0.18 : 1;
+      const want = block ? 0.05 : 1;
       m.opacity += (want - m.opacity) * Math.min(1, dt * 10);
       m.depthWrite = m.opacity > 0.95;
     });

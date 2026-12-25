@@ -176,10 +176,10 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
 
   return (
     <div
-      className="glass-rainbow pop text-ink flex h-[min(84vh,var(--panel-h),700px)] w-full max-w-2xl flex-col overflow-hidden rounded-[30px]"
+      className="laptop pop text-ink flex max-h-[min(90vh,var(--panel-h),700px)] w-full max-w-3xl flex-col overflow-hidden"
       data-testid="wrap-report"
     >
-      <header className="flex items-center gap-3 bg-gradient-to-r from-[#22859c] via-[#1f758e] to-[#235d6e] px-4 py-3 text-white shadow-sm">
+      <header className="work-head flex items-center gap-3 px-4 py-3 text-white">
         <Avatar who={report.who} />
         <span className="flex flex-col">
           <span className="text-lg font-extrabold">
@@ -191,8 +191,8 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
         </span>
       </header>
 
-      <div className="flex-1 overflow-y-auto px-4 py-3">
-        <div className="cream-box mb-3 rounded-2xl p-3.5">
+      <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-4 pb-6">
+        <div className="ask-box mb-4 rounded-[1.6rem] px-5 pt-4 pb-3">
           <p className="text-lg font-extrabold">
             <GlossText text={report.ask} />
           </p>
@@ -204,7 +204,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
         </div>
 
         {memo && (
-          <div className="mb-3 rounded-2xl border-2 border-dashed border-[#d9c49a] bg-[#fffaf0] p-3.5">
+          <div className="sticky-note mb-4 px-5 pt-5 pb-3">
             <p className="text-cocoa mb-1 text-sm font-extrabold">
               <RubyText text={t("wrap.memo")} />
             </p>
@@ -232,7 +232,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
             </p>
             <button
               type="button"
-              className="btn btn-primary flex-col !items-start text-left"
+              className="opt w-full flex-col !items-start text-left"
               onClick={() => choose("one")}
               data-testid="wrap-choose-one"
             >
@@ -245,7 +245,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
             </button>
             <button
               type="button"
-              className="btn btn-primary flex-col !items-start text-left"
+              className="opt w-full flex-col !items-start text-left"
               onClick={() => choose("three")}
               data-testid="wrap-choose-three"
             >
@@ -349,11 +349,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
 
         {phase === "checked" && (
           <div ref={verdictRef} className="mt-3 flex flex-col gap-1">
-            <p
-              className="text-lg font-extrabold text-[#b03a2e]"
-              data-testid="wrap-verdict"
-              data-ok="false"
-            >
+            <p className="say-ng text-lg" data-testid="wrap-verdict" data-ok="false">
               <RubyText text={mode === "one" && report.one ? report.one.miss : t("wrap.fail")} />
             </p>
             {mode === "three" && result && <SourceNote source={result.source} />}
@@ -365,12 +361,12 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
 
         {passed && (
           <>
-            <p className="text-sm font-extrabold text-[#235d6e]">
+            <p className="text-sm font-extrabold text-[#17697a]">
               <RubyText text={t("wrap.sent")} />
             </p>
             <div className="mb-3 flex justify-end">
               {/* 自分が 書いた 文にも、読みが 分かる 漢字には ふりがなを 付ける（読み直す 助け） */}
-              <p className="text-ink max-w-[85%] rounded-2xl rounded-br-sm border border-[#a8e2c4] bg-[#dff7ea] px-4 py-2 text-lg leading-[2.2] font-bold">
+              <p className="text-ink max-w-[85%] rounded-2xl rounded-br-sm bg-[#c9efd6] px-4 py-2 text-lg leading-[2.2] font-bold">
                 {sent.lines.map((line, i) => (
                   <span key={i} className="block">
                     <RubyText text={line} />
@@ -378,7 +374,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
                 ))}
               </p>
             </div>
-            <p className="mb-2 text-lg font-extrabold text-[#1f7a4d]">
+            <p className="say-ok mb-3 text-lg">
               <span data-testid="wrap-verdict" data-ok="true">
                 <RubyText text={t("wrap.pass")} />
               </span>
@@ -386,7 +382,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
             {sent.mode === "three" && result && <SourceNote source={result.source} />}
             <div className="pop mt-2 mb-3 flex gap-2" data-testid="wrap-reply">
               <Avatar who={report.who} />
-              <div className="cream-box rounded-2xl rounded-bl-sm px-4 py-2 text-lg leading-[2.2] font-bold">
+              <div className="rounded-[1.4rem] rounded-bl-sm bg-white px-5 py-2 text-lg leading-[2.1] font-bold shadow-[var(--lift-s)]">
                 {(
                   (sent.mode === "one" && report.reply.one) ||
                   spliceReply(report.reply.three, `wrap:${report.id}`, words)
@@ -414,7 +410,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
                   />
                   <button
                     type="button"
-                    className="btn shrink-0"
+                    className="btn btn-sub shrink-0"
                     disabled={!answer.trim()}
                     onClick={sendAnswer}
                     data-testid="wrap-answer-send"
@@ -430,7 +426,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
             {answered && (
               <>
                 <div className="mb-3 flex justify-end">
-                  <p className="text-ink max-w-[85%] rounded-2xl rounded-br-sm border border-[#a8e2c4] bg-[#dff7ea] px-4 py-2 text-lg leading-[2.2] font-bold">
+                  <p className="text-ink max-w-[85%] rounded-2xl rounded-br-sm bg-[#c9efd6] px-4 py-2 text-lg leading-[2.2] font-bold">
                     <RubyText text={answered.text} />
                   </p>
                 </div>
@@ -440,7 +436,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
                   data-testid="wrap-answer-reply"
                 >
                   <Avatar who={report.who} />
-                  <div className="cream-box rounded-2xl rounded-bl-sm px-4 py-2 text-lg leading-[2.2] font-bold">
+                  <div className="rounded-[1.4rem] rounded-bl-sm bg-white px-5 py-2 text-lg leading-[2.1] font-bold shadow-[var(--lift-s)]">
                     {answered.lines.map((line, i) => (
                       <span key={i} className="block">
                         <GlossText text={line} />
@@ -454,7 +450,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
         )}
       </div>
 
-      <footer className="flex flex-wrap items-center justify-end gap-2 border-t-2 border-[#efe2c6] bg-[#fff9ec] p-3">
+      <footer className="flex flex-wrap items-center justify-end gap-2 px-5 pt-2 pb-4">
         {passed ? (
           <>
             {sent.mode === "one" && (
@@ -464,7 +460,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
             )}
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary min-h-14 px-7 text-xl"
               onClick={onDone}
               data-testid="wrap-next"
             >
@@ -486,7 +482,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
               )}
               <button
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-primary min-h-14 px-7 text-xl"
                 disabled={mode === "one" ? !canSendOne : !canSendThree}
                 onClick={() => (mode === "one" ? sendOne() : void sendThree())}
                 data-testid="wrap-send"

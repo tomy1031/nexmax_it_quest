@@ -45,21 +45,21 @@ export function AnpiPanel({ onDone }: { onDone: () => void }) {
 
   return (
     <div
-      className="pop text-ink flex h-[min(84vh,var(--panel-h),640px)] w-full max-w-4xl overflow-hidden rounded-[28px] border-[3px] border-[#e6d2ae] bg-[#fffef8] shadow-[0_18px_44px_rgba(74,52,38,0.2)]"
+      className="laptop pop text-ink flex h-[min(88vh,var(--panel-h),640px)] w-full max-w-4xl overflow-hidden"
       data-testid="anpi"
       data-state={sent ? "sent" : "write"}
     >
       {/* NMChat と 同じ ティールの 横の 帯 */}
-      <aside className="hidden w-52 shrink-0 flex-col gap-1.5 bg-[linear-gradient(180deg,#70c1c9_0%,#58acb6_100%)] p-3.5 text-white sm:flex">
-        <p className="mb-1 flex items-center gap-2 border-b border-white/25 pb-2.5 text-lg font-black tracking-wide">
+      <aside className="hidden w-52 shrink-0 flex-col gap-1.5 bg-[linear-gradient(180deg,#2f8f9b_0%,#1f7a86_100%)] p-3.5 text-white sm:flex">
+        <p className="mb-1 flex items-center gap-2 pb-2.5 text-lg font-black tracking-wide">
           <img
             src={`${BASE}img/ui/menu-chat.webp`}
             alt=""
-            className="h-7 w-7 object-contain drop-shadow-xs"
+            className="h-7 w-7 object-contain drop-shadow-[var(--lift-s)]"
           />
           <RubyText text={t("chat.title")} />
         </p>
-        <p className="px-2 pt-1 text-xs font-extrabold tracking-wider text-white/90">
+        <p className="px-2 pt-1 text-sm font-extrabold tracking-wider text-white/90">
           <RubyText text={t("chat.channels")} />
         </p>
         <p className="flex items-center justify-between rounded-2xl bg-white/30 px-3 py-2.5 text-base font-extrabold shadow-[inset_0_2px_0_rgba(255,255,255,0.45)] ring-1 ring-white/55">
@@ -71,10 +71,10 @@ export function AnpiPanel({ onDone }: { onDone: () => void }) {
       </aside>
 
       <section className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center gap-3 border-b-2 border-[#f0e3ca] bg-[linear-gradient(90deg,#e6f6ee,#fffaf0)] px-5 py-3">
+        <header className="flex items-center gap-3 bg-[#dcefe4] px-5 pt-3 pb-2">
           <span
             aria-hidden
-            className="grid h-9 w-9 place-items-center rounded-xl bg-[#2f7d5b] text-lg text-white"
+            className="grid h-10 w-10 place-items-center rounded-2xl bg-[#2f7d5b] text-xl text-white"
           >
             ✓
           </span>
@@ -109,15 +109,15 @@ export function AnpiPanel({ onDone }: { onDone: () => void }) {
           )}
         </div>
 
-        <footer className="flex flex-col gap-2 border-t-2 border-[#f0e3ca] bg-[#fcf6e8] px-5 py-3">
+        <footer className="flex flex-col gap-2 px-5 pt-2 pb-4">
           {sent ? (
             <div className="flex flex-wrap items-center gap-3">
-              <p className="text-lg font-extrabold text-[#157a4e]" data-testid="anpi-ok">
+              <p className="say-ok text-lg" data-testid="anpi-ok">
                 <RubyText text={t("anpi.ok")} />
               </p>
               <button
                 type="button"
-                className="btn btn-primary ml-auto rounded-full px-6"
+                className="btn btn-primary ml-auto rounded-full px-8 text-xl"
                 onClick={onDone}
                 data-testid="anpi-close"
               >
@@ -127,12 +127,12 @@ export function AnpiPanel({ onDone }: { onDone: () => void }) {
           ) : (
             <>
               <div className="flex flex-wrap items-center gap-3">
-                <span className="text-cocoa text-sm font-extrabold">
+                <span className="text-cocoa text-base font-extrabold">
                   <RubyText text={t("anpi.help")} />
                 </span>
                 <button
                   type="button"
-                  className="btn btn-ghost min-h-9 px-3 py-1 text-sm"
+                  className="btn btn-ghost min-h-11 px-4 text-base"
                   onClick={() => setHint((h) => !h)}
                   data-testid="anpi-hint"
                 >
@@ -156,13 +156,13 @@ export function AnpiPanel({ onDone }: { onDone: () => void }) {
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.nativeEvent.isComposing && text.trim()) send();
                   }}
-                  className="text-ink min-h-12 min-w-0 flex-1 rounded-2xl border-2 border-[#e6d4b3] bg-white px-4 text-xl font-bold outline-none focus:border-[#2f7d5b]"
+                  className="input min-h-14 min-w-0 flex-1 text-xl"
                   aria-label={t("anpi.title")}
                   data-testid="anpi-input"
                 />
                 <button
                   type="button"
-                  className="btn btn-primary rounded-full px-6"
+                  className="btn btn-primary min-h-14 rounded-full px-8 text-xl"
                   disabled={!text.trim()}
                   onClick={send}
                   data-testid="anpi-send"
@@ -171,11 +171,7 @@ export function AnpiPanel({ onDone }: { onDone: () => void }) {
                 </button>
               </div>
               {miss && (
-                <p
-                  role="status"
-                  className="text-lg font-extrabold text-[#b45a0c]"
-                  data-testid="anpi-miss"
-                >
+                <p role="status" className="say-ng text-lg" data-testid="anpi-miss">
                   <RubyText text={t(ANPI_MISS_KEY[miss])} />
                 </p>
               )}
@@ -207,23 +203,21 @@ function Bubble({
       ) : (
         <span
           aria-hidden
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[#bfe0cf] bg-[#2f7d5b] text-xl font-black text-white"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#2f7d5b] text-xl font-black text-white"
         >
           ✓
         </span>
       )}
       <div
-        className={`max-w-[84%] min-w-0 rounded-[22px] border px-4 py-2.5 text-lg leading-[2.05] font-medium shadow-[0_2px_8px_rgba(74,52,38,0.06)] ${
-          mine
-            ? "rounded-tr-md border-[#bce9e4] bg-[#dcf7f3]"
-            : "rounded-tl-md border-[#ecdcc0] bg-[#f7efe0]"
+        className={`max-w-[84%] min-w-0 rounded-[1.5rem] px-5 py-2.5 text-xl leading-[2] font-bold shadow-[var(--lift-s)] ${
+          mine ? "rounded-tr-md bg-[#d3f0df]" : "rounded-tl-md bg-white"
         }`}
       >
         <p className="mb-0.5 flex items-baseline gap-2">
           <span className="text-sm font-extrabold text-[#2e6c78]">
             <RubyText text={name} />
           </span>
-          <span className="text-cocoa/65 text-xs font-bold">{time}</span>
+          <span className="text-cocoa/65 text-sm font-bold">{time}</span>
         </p>
         {children}
       </div>

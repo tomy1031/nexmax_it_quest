@@ -28,25 +28,12 @@ export interface OfficeTone {
   sun: { pos: V3; color: string; power: number };
   /** 床の 日だまり。null = 日が 差さない。 */
   beam: { color: string; opacity: number } | null;
-  /** 遠くの ビルの 色と、明かりの ついた 窓の わりあい。 */
-  city: { towers: [string, string, string]; glass: string; lit: string; litEvery: number };
+  /** 窓の 外の 町の 絵に かける 色。 */
+  town: string;
   /** 天井の 明かりの 色と、かべ・机の 光の 線の 色。 */
   lamp: string;
   accent: string;
 }
-
-const DAY_CITY: OfficeTone["city"] = {
-  towers: ["#9bbfd3", "#c2dce3", "#85a7c3"],
-  glass: "#d6edf4",
-  lit: "#ffe099",
-  litEvery: 0,
-};
-const GREY_CITY: OfficeTone["city"] = {
-  towers: ["#98a5b0", "#b3bdc6", "#8593a2"],
-  glass: "#c8d2da",
-  lit: "#ffe2a2",
-  litEvery: 4,
-};
 
 export const OFFICE_TONES: Record<OfficeSky, OfficeTone> = {
   clear: {
@@ -55,7 +42,7 @@ export const OFFICE_TONES: Record<OfficeSky, OfficeTone> = {
     hemi: ["#f3faff", "#ffdfc9", 1.92],
     sun: { pos: [-6, 5, 2], color: "#fff1d9", power: 1.85 },
     beam: { color: "#fff2c2", opacity: 0.2 },
-    city: DAY_CITY,
+    town: "#ffffff",
     lamp: "#fff8e9",
     accent: "#8dd5ca",
   },
@@ -66,7 +53,7 @@ export const OFFICE_TONES: Record<OfficeSky, OfficeTone> = {
     hemi: ["#fdf6ec", "#ffe0c0", 1.78],
     sun: { pos: [-8, 3.4, -1.5], color: "#ffe6b4", power: 2.3 },
     beam: { color: "#ffe9ae", opacity: 0.34 },
-    city: { ...DAY_CITY, towers: ["#b3c6d2", "#dcdcd4", "#a0b3c6"] },
+    town: "#fff4de",
     lamp: "#fff8e9",
     accent: "#8dd5ca",
   },
@@ -77,7 +64,7 @@ export const OFFICE_TONES: Record<OfficeSky, OfficeTone> = {
     hemi: ["#fff4e4", "#ffdcbc", 1.8],
     sun: { pos: [-7, 3.8, 3.5], color: "#ffdf9f", power: 2.0 },
     beam: { color: "#ffdf9c", opacity: 0.28 },
-    city: { ...DAY_CITY, towers: ["#b5bcc6", "#dcd2c4", "#9ba6ba"] },
+    town: "#ffedd0",
     lamp: "#fff4dc",
     accent: "#8dd5ca",
   },
@@ -87,7 +74,7 @@ export const OFFICE_TONES: Record<OfficeSky, OfficeTone> = {
     hemi: ["#edf2f7", "#e9dccf", 1.84],
     sun: { pos: [-5, 6, 1], color: "#eef3f8", power: 1.05 },
     beam: null,
-    city: GREY_CITY,
+    town: "#dde4ea",
     lamp: "#fffaf0",
     accent: "#8dd5ca",
   },
@@ -97,7 +84,7 @@ export const OFFICE_TONES: Record<OfficeSky, OfficeTone> = {
     hemi: ["#dfe6ee", "#f0d9c0", 1.62],
     sun: { pos: [-5, 6, 1], color: "#d3deea", power: 0.72 },
     beam: null,
-    city: { ...GREY_CITY, towers: ["#7f8d9b", "#97a4b0", "#6f7f90"], litEvery: 3 },
+    town: "#bcc8d4",
     lamp: "#ffedc6",
     accent: "#8dd5ca",
   },
@@ -107,12 +94,7 @@ export const OFFICE_TONES: Record<OfficeSky, OfficeTone> = {
     hemi: ["#ffe3d9", "#ffdfc9", 1.57],
     sun: { pos: [-6, 2.8, 2], color: "#ffb770", power: 1.46 },
     beam: { color: "#ffd094", opacity: 0.28 },
-    city: {
-      towers: ["#997b9c", "#bf9093", "#72769b"],
-      glass: "#d6edf4",
-      lit: "#ffe099",
-      litEvery: 3,
-    },
+    town: "#ffc6a0",
     lamp: "#ffe2ab",
     accent: "#ffc281",
   },
@@ -639,6 +621,7 @@ export function OfficeCrew({ crew }: { crew: number }) {
             <ContactShadow position={[0, 0]} size={[0.82, 0.54]} opacity={0.52} />
           )}
           <Chibi
+            detail="far"
             config={{ ...npcLook(m.look, "suit"), bag: false }}
             motion={m.motion}
             holding={m.holding}

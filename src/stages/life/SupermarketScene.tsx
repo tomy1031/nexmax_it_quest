@@ -3,10 +3,11 @@ import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
+import { PartsArt } from "@/factory/art-parts";
 import { FLAT, glowMaterial } from "@/factory/kit";
 import { Prop } from "@/factory/props";
 import { drawRuby } from "@/factory/text-canvas";
-import { ShopOutside } from "@/factory/town-backdrop";
+import { ShopOutside } from "@/factory/shop-street";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { onFx } from "@/stages/events";
@@ -93,27 +94,32 @@ const DONE_AT: Record<string, string[]> = {
 const TOTAL = "1,415";
 
 /** 店員さん（名前の 無い 人）。赤い エプロンの 色の 制服。 */
-const STAFF = (
-  hair: string,
-  figure: "m" | "f",
-  hairStyle: AvatarConfig["hairStyle"],
-): AvatarConfig =>
+const STAFF = (hair: string, figure: "m" | "f", own: Partial<AvatarConfig>): AvatarConfig =>
   ({
     ...DEFAULT_AVATAR,
-    outfit: "suit",
+    outfit: "casual",
+    casualStyle: "apron",
     figure,
     hair,
-    hairStyle,
     height: figure === "f" ? 158 : 170,
-    eyes: "smile",
+    coat: "#d9534f",
+    coat2: "#fff6e8",
     suit: "#d9534f",
     shirt: "#ffffff",
     tie: "#ffffff",
     pants: "#2c2f36",
     bag: false,
+    bagStyle: "none",
+    ...own,
   }) as AvatarConfig;
-const CASHIER = STAFF("#2b2019", "f", "ponytail");
-const STOCKER = STAFF("#3a2a1f", "m", "side");
+const CASHIER = STAFF("#2b2019", "f", { hairStyle: "ponytail", eyes: "softRound", mouth: "open" });
+const STOCKER = STAFF("#3a2a1f", "m", {
+  hairStyle: "side",
+  eyes: "softSmall",
+  eyebrow: "thick",
+  glasses: true,
+  glassesStyle: "square",
+});
 /** 品出しを して いる 店員さんの 場所（右の 通路）。 */
 const STOCKER_POS: V3 = [1.45, 0, -1.3];
 
@@ -279,7 +285,7 @@ export function SupermarketScene() {
   return (
     <>
       {/* 白くて 明るい 店の 明かり（夕方は 外が 暗く なり、窓の 外が オレンジ） */}
-      <hemisphereLight args={["#ffffff", "#c9d1d9", 1.85]} />
+      <hemisphereLight args={["#ffffff", "#e2dbd0", 1.85]} />
       <directionalLight
         position={[2, 8, 4]}
         intensity={0.95}
@@ -291,6 +297,7 @@ export function SupermarketScene() {
       <color attach="background" args={[evening ? "#3a2f55" : "#b8e8ff"]} />
       <ShopOutside front={FRONT_Z} evening={evening} seed={41} />
       <mesh geometry={room} material={FLAT} />
+      <PartsArt geo={room} />
       <LifeFinish kind="market" />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />
       <WalkSurface size={[ROOM_W, ROOM_D]} center={[0, 0]} />
@@ -656,14 +663,14 @@ export function SupermarketScene() {
       </Interactable>
       <mesh position={[1.02, 0.17, -1.55]} raycast={() => null}>
         <boxGeometry args={[0.34, 0.34, 0.38]} />
-        <meshStandardMaterial color="#c9a36a" />
+        <meshStandardMaterial color="#dbb27f" />
       </mesh>
 
       {/* ほかの 客 */}
       {CUSTOMERS.map((c, i) => (
         <group key={i} position={c.pos} rotation={[0, c.yaw, 0]}>
           <Suspense fallback={null}>
-            <Chibi config={c.look} motion="idle" phase={i * 1.3} />
+            <Chibi detail="far" config={c.look} motion="idle" phase={i * 1.3} />
           </Suspense>
         </group>
       ))}

@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import stage1 from "../content/stages/stage1.json";
 import { isFunnyOutfit, outfitBranch, outfitEvent } from "../src/lib/outfit";
 import type { Outfit } from "../src/lib/store";
-import { COORDS, pickCoord } from "../src/three/avatar-presets";
+import { idsOf } from "../src/three/avatar/catalog";
+import { COORDS, KIG_FOR, pickCoord } from "../src/three/avatar-presets";
 
 /** 1日目の 服（docs/design/12_1日目の流れ.md §1-1-1・§1-1-2）。 */
 describe("服の 分けと 台本の 分かれ方", () => {
@@ -107,7 +108,11 @@ describe("おまかせの コーデ（男女で ちがう・変な服も 出る�
         const { patch } = pickCoord(fig, "model");
         if (patch.outfit === "kigurumi") kinds[fig].add(patch.kigurumi!);
       }
-    expect([...kinds.m].every((k) => ["bear", "shiba", "frog"].includes(k))).toBe(true);
-    expect([...kinds.f].every((k) => ["cat", "rabbit", "panda"].includes(k))).toBe(true);
+    for (const k of ["bear", "shiba", "frog"]) expect(KIG_FOR.m).toContain(k);
+    for (const k of ["cat", "rabbit", "panda"]) expect(KIG_FOR.f).toContain(k);
+    expect([...kinds.m].every((k) => (KIG_FOR.m as readonly string[]).includes(k))).toBe(true);
+    expect([...kinds.f].every((k) => (KIG_FOR.f as readonly string[]).includes(k))).toBe(true);
+    // どの 動物も、男女 どちらか 1つにだけ 出る
+    expect([...KIG_FOR.m, ...KIG_FOR.f].sort()).toEqual([...idsOf("kigurumi")].sort());
   });
 });

@@ -7,6 +7,7 @@ import { t } from "@/lib/t";
 import { TALK_STUCK_AFTER } from "@/lib/talk-feedback";
 import { StuckModel } from "@/ui/hud/StuckModel";
 import { RubyText } from "@/ui/RubyText";
+import { EmojiPic } from "@/ui/EmojiPic";
 
 /**
  * コードを 自分で 打って 直す 所（プルリクエストの「直す」の 場面。docs/design/09_チケットと朝礼.md §10-6）。
@@ -48,17 +49,17 @@ export function CodeFix({ pull, onPush }: { pull: MyPull; onPush: (source: strin
 
   return (
     <section
-      className="flex flex-col self-start overflow-hidden rounded-xl border-2 border-[#8f6626] lg:max-h-full lg:w-full"
+      className="paper-card flex flex-col self-start overflow-hidden lg:max-h-full lg:w-full"
       data-testid="mypr-code"
     >
-      <p className="shrink-0 border-b border-[#d0d7de] bg-[#fff8e6] px-3 text-lg leading-[2.1] font-extrabold">
-        ✏️ <code className="mr-2 font-mono">{pull.file}</code>
+      <p className="shrink-0 bg-[#fff8e6] px-3 text-lg leading-[2.1] font-extrabold">
+        <EmojiPic ch="✏️" /> <code className="mr-2 font-mono">{pull.file}</code>
         <RubyText text={pull.fix.ask} />
       </p>
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto py-2 [&>*]:shrink-0">
         {miss && (
           <p
-            className="mx-2 rounded-xl bg-[#a3352c] px-3 py-1.5 text-lg leading-[2] font-extrabold text-white"
+            className="say-ng mx-2 text-lg leading-relaxed"
             role="status"
             data-testid="mypr-fix-miss"
             data-miss={miss.miss}
@@ -82,16 +83,16 @@ export function CodeFix({ pull, onPush }: { pull: MyPull; onPush: (source: strin
         {pull.fix.tips.slice(0, tips).map((x, i) => (
           <p
             key={i}
-            className="mx-2 rounded-lg bg-[#fff8e6] px-3 text-base leading-[2.1] font-bold"
+            className="sticky-note mx-3 px-4 text-lg leading-[2.1] font-bold"
             data-testid={`mypr-code-tip-${i}`}
           >
-            💡 <RubyText text={x} />
+            <EmojiPic ch="💡" /> <RubyText text={x} />
           </p>
         ))}
-        <div className="mx-2 flex shrink-0 overflow-hidden rounded-lg border border-[#30363d] bg-[#0d1117] font-mono text-base leading-6 font-bold text-white focus-within:outline-3 focus-within:outline-[#0969da]">
+        <div className="mx-3 flex shrink-0 overflow-hidden rounded-[1.2rem] bg-[#1b2a31] font-mono text-base leading-6 font-bold text-white focus-within:outline-3 focus-within:outline-[#1d7a86]">
           <div
             aria-hidden
-            className="w-14 shrink-0 overflow-hidden bg-[#161b22] py-2 pr-2 text-right select-none"
+            className="w-14 shrink-0 overflow-hidden bg-[#24363e] py-2 pr-2 text-right select-none"
           >
             {rows.map((row, i) => (
               <span
@@ -99,7 +100,7 @@ export function CodeFix({ pull, onPush }: { pull: MyPull; onPush: (source: strin
                 className={`block ${miss?.line === i + 1 ? "bg-[#a3352c]" : ""}`}
                 data-testid={`mypr-code-no-${i + 1}`}
               >
-                {row.includes(pull.fix.mark) && "💬"}
+                {row.includes(pull.fix.mark) && <EmojiPic ch="💬" />}
                 {i + 1}
               </span>
             ))}
@@ -121,20 +122,20 @@ export function CodeFix({ pull, onPush }: { pull: MyPull; onPush: (source: strin
           />
         </div>
       </div>
-      <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-[#d0d7de] bg-[#f6f8fa] p-2">
+      <div className="flex shrink-0 flex-wrap items-center gap-2 bg-[#fdf6e6] px-3 pt-2.5 pb-3.5">
         {tips < pull.fix.tips.length && (
           <button
             type="button"
-            className="min-h-11 rounded-xl bg-[#8f6626] px-4 text-base font-extrabold text-white hover:bg-[#735019]"
+            className="btn btn-gold px-4"
             onClick={() => setTips((n) => n + 1)}
             data-testid="mypr-code-tip"
           >
-            💡 <RubyText text={t("shitsumon.tip")} />
+            <EmojiPic ch="💡" /> <RubyText text={t("shitsumon.tip")} />
           </button>
         )}
         <button
           type="button"
-          className="min-h-11 rounded-xl bg-[#57606a] px-4 text-base font-extrabold text-white hover:bg-[#424a53] disabled:opacity-60"
+          className="btn btn-sub px-4"
           disabled={code === original}
           onClick={() => {
             setCode(original);
@@ -146,7 +147,7 @@ export function CodeFix({ pull, onPush }: { pull: MyPull; onPush: (source: strin
         </button>
         <button
           type="button"
-          className="ml-auto min-h-11 rounded-xl bg-[#1f883d] px-5 text-base font-extrabold text-white hover:bg-[#1a7f37]"
+          className="btn btn-primary ml-auto min-h-14 px-5 text-lg"
           onClick={push}
           data-testid="mypr-code-push"
         >

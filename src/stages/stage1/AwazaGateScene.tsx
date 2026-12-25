@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { t } from "@/lib/t";
 import { playSfx } from "@/lib/audio";
 import { onFx } from "@/stages/events";
+import { ArtQuads, type ArtItem } from "@/factory/art";
 import { block, box, FLAT, merge } from "@/factory/kit";
 import { GateRow, Hall, HangingSign } from "@/factory/station-parts";
 import { LINE, STATION } from "@/factory/signs";
@@ -34,6 +35,8 @@ const PAID: Rect = { minX: -7.3, maxX: 7.3, minZ: 0.9, maxZ: 7.2 };
 /** 改札の まん中の 通り道（改札を 通る ときだけ 歩ける）。 */
 const GATE_LANE: Rect = { minX: 0.15, maxX: 0.8, minZ: -1.2, maxZ: 1.2 };
 const UNPAID: Rect = { minX: -7.3, maxX: 7.3, minZ: -7.2, maxZ: -0.9 };
+/** 出口の 階段の 上に 見える 地上。 */
+const EXIT_LIGHT: ArtItem[] = [{ at: [-4.5, 2.12, -7.9], size: [3.24, 2.16] }];
 const POSTER: [number, number, number] = [3.5, 1.5, 0.15];
 const PHONE: [number, number, number] = [2.45, 1.5, 0.45];
 /** スマホの 画面に 出す 日（雨の 朝の 日。月/日）。 */
@@ -98,14 +101,24 @@ export function AwazaGateScene() {
           ),
         ),
         // 改札の 線の かべ（左は ひくい。右は 駅の 事務室の 高い かべ。ポスターを はる）
-        block(5.9, 1.1, 0.25, "#c8ced6", { pos: [-4.95, 0, 0] }),
-        block(5.9, 3.4, 0.25, "#e3e6ea", { pos: [4.95, 0, 0] }),
+        block(5.9, 1.1, 0.25, "#efe6d6", { pos: [-4.95, 0, 0] }),
+        block(5.9, 3.4, 0.25, "#fffbf4", { pos: [4.95, 0, 0], surf: "plaster" }),
         // 出口への 階段（おくの かべの 前。見た目だけ）
         ...Array.from({ length: 6 }, (_, i) =>
-          block(3.2, 0.18 * (i + 1), 0.34, i % 2 ? "#c3c7cd" : "#cfd3d9", {
+          block(3.2, 0.18 * (i + 1), 0.34, i % 2 ? "#ddd0ba" : "#e6dac6", {
             pos: [-4.5, 0, -5.6 - i * 0.34],
           }),
         ),
+        // 地上の 光が 見える 出口の わくと 手すり
+        ...[-1, 1].flatMap((s) => [
+          box(0.14, 3.3, 0.2, "#cf9f6c", { pos: [-4.5 + s * 1.67, 1.65, -7.82] }),
+          box(0.06, 0.06, 2.3, "#cf9f6c", {
+            pos: [-4.5 + s * 1.55, 1.42, -6.55],
+            rot: [Math.atan2(1.08, 2.04), 0, 0],
+          }),
+          box(0.06, 0.95, 0.06, "#e9e2d6", { pos: [-4.5 + s * 1.55, 0.5, -5.5] }),
+        ]),
+        box(3.48, 0.16, 0.2, "#cf9f6c", { pos: [-4.5, 3.22, -7.82] }),
       ]),
     [],
   );
@@ -116,7 +129,7 @@ export function AwazaGateScene() {
     <>
       <RailSetting kind="awaza" />
       <Lights preset="underground" />
-      <color attach="background" args={["#d7dde5"]} />
+      <color attach="background" args={["#f3ebdd"]} />
       <Hall
         width={16}
         depth={16}
@@ -128,17 +141,18 @@ export function AwazaGateScene() {
         ]}
       />
       <mesh geometry={walls} material={FLAT} />
+      <ArtQuads name="exit-daylight" items={EXIT_LIGHT} />
       <WalkSurface size={[16, 10]} />
       {/* 外から 入って くる 人の ぬれた 傘で、出口の 方の 床が ぬれて いる */}
       <WetGround size={[15, 6.6]} center={[0, -4.4]} puddles={[[-1.6, -4.6, 0.35]]} />
 
       <PosterRow
-        kinds={["manner", "rush"]}
+        kinds={["manner", 0, "rush"]}
         x={-7.97}
         zs={[1.6, 3.4, 5.2]}
         rotationY={Math.PI / 2}
       />
-      <PosterRow kinds={["osaka", "cafe"]} x={7.97} zs={[1.8, 3.6, 5.4]} rotationY={-Math.PI / 2} />
+      <PosterRow kinds={[2, "cafe", 5]} x={7.97} zs={[1.8, 3.6, 5.4]} rotationY={-Math.PI / 2} />
       <Prop url="station/extinguisher" position={[-7.5, 0, 6.6]} />
       {/* 改札の 外（出口の 方）の かべに、町の 案内の 地図板（日本の 3D 素材。画質「軽い」では 置かない） */}
       {!low && <JpProp url="station/map-board" position={[4.6, 0, -7.75]} />}
@@ -151,8 +165,8 @@ export function AwazaGateScene() {
         spec={{ lines: ["C"], text: station, en: "Awaza Station", tone: "navy" }}
       />
       <HangingSign
-        position={[-2.4, 2.85, -3.4]}
-        width={2.4}
+        position={[-2.88, 2.85, -3.4]}
+        width={1.5}
         height={0.42}
         spec={{ lines: [], text: t("sign.exit"), en: "Exit", arrow: "left", tone: "yellow" }}
       />

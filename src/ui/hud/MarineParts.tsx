@@ -4,6 +4,7 @@ import { playSfx } from "@/lib/audio";
 import { judgeMarineWrite, MARINE_STUCK_AFTER, useMarine } from "@/lib/marine";
 import { logMarine } from "@/lib/marine-log";
 import { t, type UiKey } from "@/lib/t";
+import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
 /** 作業の 画面（MarinePanel・MarineMihon・MarinePoker）の 共通の 部品（docs/design/19_案件の構成.md §19・§20）。 */
@@ -16,11 +17,11 @@ export interface MarineV {
 export function MarineLead({ text, done }: { text: string; done?: boolean }) {
   return (
     <p
-      className={`lead-band px-4 pt-1.5 text-lg leading-[2] font-extrabold ${done ? "is-done" : ""}`}
+      className={`lead-band px-5 pt-1.5 text-xl leading-[2] font-extrabold ${done ? "is-done" : ""}`}
       role="status"
       data-testid="marine-lead"
     >
-      {done ? "🎉" : "👉"} <RubyText text={text} />
+      <EmojiPic ch={done ? "🎉" : "👉"} /> <RubyText text={text} />
     </p>
   );
 }
@@ -28,7 +29,7 @@ export function MarineLead({ text, done }: { text: string; done?: boolean }) {
 export function MarineVerdict({ ok, text }: MarineV) {
   return (
     <p
-      className={`rounded-xl px-3 pt-1.5 pb-0.5 text-lg leading-[2] font-extrabold text-white ${ok ? "bg-[#1f7a55]" : "bg-[#a3352c]"}`}
+      className={`text-lg leading-[1.9] ${ok ? "say-ok" : "say-ng"}`}
       role="status"
       data-testid="marine-verdict"
       data-ok={String(ok)}
@@ -55,7 +56,7 @@ export function MarineBtn({
   return (
     <button
       type="button"
-      className={`btn ${sub ? "btn-sub" : "btn-primary"} min-h-12 px-6 text-lg`}
+      className={`btn ${sub ? "btn-sub" : "btn-primary"} min-h-13 px-7 pt-3 pb-2 text-xl leading-snug`}
       onClick={onClick}
       disabled={disabled}
       data-testid={testId}
@@ -69,10 +70,10 @@ export function MarineBtn({
 export function MarineModel({ text }: { text: string }) {
   return (
     <div
-      className="rounded-xl border-2 border-[#e08a1e] bg-[#fff3dc] px-3 py-1 text-lg leading-[2.1] font-bold"
+      className="rounded-[var(--r-box)] bg-[#fff0bd] px-4 pt-1.5 pb-1 text-lg leading-[2.1] font-bold"
       data-testid="marine-model"
     >
-      <span className="mr-2 rounded-md bg-[#8f6626] px-2 pt-0.5 text-base font-extrabold text-white">
+      <span className="tag tag-amber mr-2 text-base">
         <RubyText text={t("marine.model")} />
       </span>
       <RubyText text={text} />
@@ -83,7 +84,7 @@ export function MarineModel({ text }: { text: string }) {
 export function MarineAsk({ text }: { text: string }) {
   return (
     <p
-      className="ask-box rounded-2xl px-3 pt-2 pb-1 text-xl leading-[2] font-extrabold"
+      className="ask-box rounded-[var(--r-box)] px-4 pt-2 pb-1 text-xl leading-[2] font-black"
       data-testid="marine-ask"
     >
       <RubyText text={text} />
@@ -91,8 +92,9 @@ export function MarineAsk({ text }: { text: string }) {
   );
 }
 
+/** いちばん 下の ボタンの 段（中身が 長くても、いつも 見える 所に 残る）。 */
 export const MarineFoot = ({ children }: { children: React.ReactNode }) => (
-  <div className="mt-auto flex flex-row-reverse flex-wrap items-start justify-end gap-2 pt-1">
+  <div className="sticky bottom-0 z-10 -mx-4 mt-auto -mb-4 flex flex-wrap items-end justify-end gap-3 bg-[linear-gradient(transparent,var(--paper)_0.9rem)] px-4 pt-3 pb-3.5 [&>[data-testid=hint-ladder]]:mr-auto">
     {children}
   </div>
 );
@@ -137,7 +139,7 @@ export function WriteBox({
     <>
       <MarineAsk text={ask} />
       {frame && (
-        <p className="rounded-xl bg-white px-3 pt-2 text-lg leading-[2] font-extrabold">
+        <p className="px-1 text-lg leading-[2] font-extrabold">
           <RubyText text={`${t("youken.frame")} ${frame}`} />
         </p>
       )}
@@ -147,7 +149,7 @@ export function WriteBox({
           {hints.map((h) => (
             <span
               key={h}
-              className="rounded-full border-2 border-[#d9c49a] bg-white px-2.5 pt-2.5 pb-1 leading-tight"
+              className="rounded-full bg-[#fff0bd] px-3 pt-2.5 pb-1 leading-tight font-extrabold"
             >
               <RubyText text={h} />
             </span>
@@ -155,7 +157,7 @@ export function WriteBox({
         </p>
       )}
       <textarea
-        className="min-h-20 rounded-xl border-2 border-[#c9d6e3] bg-white p-2 text-lg font-bold"
+        className="paper-lined min-h-28 rounded-[0.6rem_0.6rem_1.4rem_0.6rem] border-4 border-white bg-local px-4 pt-1 text-xl leading-9 font-bold shadow-[var(--lift-s)] outline-none focus:border-[#ffcf4a]"
         value={text}
         onChange={(e) => {
           setText(e.target.value);

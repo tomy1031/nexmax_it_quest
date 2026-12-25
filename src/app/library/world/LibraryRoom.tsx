@@ -3,7 +3,8 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { FLAT } from "@/factory/kit";
 import { Prop } from "@/factory/props";
-import { ContactShadow, SunbeamPatch, WallAoStrip, WoodFloor } from "@/factory/wood-texture";
+import { plankFloor } from "@/factory/room-finish";
+import { ContactShadow, SunbeamPatch, WallAoStrip } from "@/factory/wood-texture";
 import { BASE_URL } from "@/lib/env";
 import { useLibrary } from "@/lib/library";
 import { useKuukiDone } from "@/lib/library-kuuki";
@@ -125,12 +126,8 @@ export function LibraryRoom({
       <pointLight position={[3.8, 2.4, -2.6]} intensity={4.2} distance={5.5} color="#ffd6f4" />
       <pointLight position={[3.8, 1.2, -1.8]} intensity={1.6} distance={3.5} color="#a9f2ff" />
 
-      {/* 床（はちみつ色の 木目）・ゲームコーナーの じゅうたん */}
-      <WoodFloor
-        variant="maple"
-        size={[ROOM.maxX - ROOM.minX, ROOM.maxZ - ROOM.minZ]}
-        position={[0, 0, (ROOM.minZ + ROOM.maxZ) / 2]}
-      />
+      {/* 床（細い はちみつ色の 板）・ゲームコーナーの じゅうたん */}
+      <PlankFloor low={low} />
       <CornerCarpet />
       <WalkSurface size={[12, 10]} center={[0, -0.25]} />
       <mesh geometry={room} material={FLAT} raycast={() => null} />
@@ -259,6 +256,41 @@ function NeonSign() {
   );
 }
 
+/** 床の 板（1まいの 絵。天井の 明かりが やわらかく うつる）。 */
+const paintFloor = plankFloor([ROOM.minX, ROOM.minZ, ROOM.maxX, ROOM.maxZ], {
+  tones: ["#ecc48e", "#e9bf88", "#eec996", "#e6bb84"],
+  wide: 0.17,
+  lamps: [
+    [-3.6, -2.4],
+    [0.4, -1.6],
+    [3.6, 1.4],
+    [-0.6, 2.2],
+  ],
+});
+
+function PlankFloor({ low }: { low: boolean }) {
+  const W = ROOM.maxX - ROOM.minX;
+  const D = ROOM.maxZ - ROOM.minZ;
+  const k = low ? 84 : 140;
+  const tex = useDrawnTexture(W * k, D * k, (ctx) => {
+    ctx.save();
+    ctx.scale(k, k);
+    ctx.translate(-ROOM.minX, -ROOM.minZ);
+    paintFloor(ctx);
+    ctx.restore();
+  });
+  return (
+    <mesh
+      rotation={[-Math.PI / 2, 0, 0]}
+      position={[0, 0, (ROOM.minZ + ROOM.maxZ) / 2]}
+      raycast={() => null}
+    >
+      <planeGeometry args={[W, D]} />
+      <meshStandardMaterial map={tex} roughness={0.7} />
+    </mesh>
+  );
+}
+
 /** ゲームコーナーの じゅうたん（紺に 星と 四角の もよう）。 */
 function CornerCarpet() {
   const tex = useDrawnTexture(512, 512, (ctx, w, h) => {
@@ -293,33 +325,18 @@ function CornerCarpet() {
   );
 }
 
-/** 窓の 外（春の 空と 木。左の かべの 窓の 向こう）。 */
+/** 窓の 外（町の 昼。左の かべの 窓の 向こう）。 */
 function WindowView() {
-  const tex = useDrawnTexture(512, 400, (ctx, w, h) => {
-    const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "#9fdcff");
-    g.addColorStop(1, "#e5f7ff");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = "#ffffff";
-    for (const [x, y, r] of [
-      [120, 90, 40],
-      [170, 80, 50],
-      [220, 95, 36],
-      [380, 150, 34],
-      [420, 140, 42],
-    ] as const) {
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.fillStyle = "#ffc9dc";
-    for (let i = 0; i < 9; i += 1) {
-      ctx.beginPath();
-      ctx.arc(40 + i * 60, h - 40 - (i % 3) * 18, 60, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  });
+  const tex = useDrawnTexture(
+    640,
+    506,
+    (ctx, w, h, [art]) => {
+      ctx.fillStyle = "#bfe6fb";
+      ctx.fillRect(0, 0, w, h);
+      if (art) ctx.drawImage(art, 60, 0, 890, 704, 0, 0, w, h);
+    },
+    { images: [`${BASE_URL}img/tex/art/home-window-day.webp`] },
+  );
   return (
     <mesh
       position={[ROOM.minX - 0.05, 1.7, -1.4]}

@@ -1,4 +1,5 @@
-import { OfficeDesign } from "@/factory/office-design";
+import { OfficeGreens, type GreenAt } from "@/factory/office-greens";
+import { CityView, innerWall, LIFT_FACE, OfficeDesign, PLAIN } from "@/factory/office-design";
 import { wainscot, WallPicture } from "@/factory/room-finish";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
@@ -11,7 +12,7 @@ import { block, box, FLAT, merge } from "@/factory/kit";
 import { mergeAt, podiumMicGeo, Projector } from "@/factory/office-parts";
 import { Many, Prop, type Place } from "@/factory/props";
 import { JpMany, JpProp } from "@/factory/jp-props";
-import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
+import { drawRuby, FONT_FAMILY, measureRuby } from "@/factory/text-canvas";
 import { playSfx } from "@/lib/audio";
 import { useListeningStage } from "@/lib/listening/stage-store";
 import { assignSeats, classmateLook, fetchClassmates, type Classmate } from "@/lib/classmates";
@@ -48,13 +49,18 @@ const RECEPTIONIST: AvatarConfig = {
   hairStyle: "bun",
   hair: "#3a2618",
   skin: "#f1c9a5",
-  eyes: "smile",
+  eyes: "lashes",
   suit: "#5b7bb0",
   shirt: "#ffffff",
   tie: "#e9a0b4",
   pants: "#3a4660",
   height: 160,
   bag: false,
+  suitStyle: "noCollar",
+  suitNeck: "scarf",
+  cheek: "round",
+  shoeType: "pumps",
+  bagStyle: "none",
 };
 
 /** だれかが 台本を 待っているか（光の玉を その時だけ 出す）。 */
@@ -77,22 +83,22 @@ const UMBRELLA_STAND: [number, number, number] = [1.25, 0, 4.55];
 /** 待つ 所の 低い テーブルの 上の 名刺入れ。 */
 const CARD_HOLDER: [number, number, number] = [4.25, 0.4, 2.02];
 const HALF = Math.PI / 2;
+/** 1階と 7階の 会場の かべ（あたたかい 白）。 */
+const WALL = "#fffaf0";
 /**
  * 受付の カウンター（日本の 3D 素材の 1.8m の 部品を 2つ。はば 1.4m・高さ 0.84m に ちぢめて、受付の 人が 見える ように）。
  * 素材の 正面（+z）は 閉じた 板、うしろ（-z）は 受付の 人の がわの たな。
  */
 const COUNTER_SCALE: [number, number, number] = [0.78, 0.8, 0.9];
 /** 観葉植物（日本の 3D 素材。高さ 1.32m を 1.15 倍）。 */
-const LOBBY_PLANTS: Place[] = [
-  { p: [-5.4, 0, -4.4], s: 1.15 },
-  { p: [2.6, 0, 4.4], s: 1.15 },
-  { p: [-2.6, 0, 4.4], s: 1.15 },
-  { p: [5.35, 0, 0.55], s: 1.15 },
-  { p: [5.4, 0, -4.4], s: 1.0 },
-];
-const LOBBY_PLANTERS: Place[] = [
-  { p: [-5.68, 0, 2.0], r: HALF },
-  { p: [-5.68, 0, 3.7], r: HALF },
+const LOBBY_PLANTS: GreenAt[] = [
+  { p: [-5.4, 0, -4.4], kind: "tree" },
+  { p: [2.6, 0, 4.4] },
+  { p: [-2.6, 0, 4.4], r: 1.2 },
+  { p: [5.35, 0, 0.55], kind: "leafy" },
+  { p: [5.35, 0, -4.35], kind: "palm", s: 0.95 },
+  { p: [-5.68, 0, 2.0], r: HALF, kind: "planter" },
+  { p: [-5.68, 0, 3.7], r: HALF, kind: "planter" },
 ];
 const LOBBY_ART: Place[] = [
   { p: [5.87, 0, 1.5], r: -HALF },
@@ -109,13 +115,14 @@ function oakSlats(x: number, z: number, width: number, height: number, low: bool
   const count = Math.ceil(width / (low ? 0.16 : 0.105));
   const step = width / count;
   return [
-    box(width, height, 0.038, "#745343", { pos: [x, height / 2, z] }),
+    box(width, height, 0.038, "#8a6248", { pos: [x, height / 2, z] }),
     ...Array.from({ length: count }, (_, i) =>
-      box(step * 0.71, height, 0.038, i % 3 === 0 ? "#c69266" : "#d2a277", {
+      box(step * 0.71, height, 0.038, i % 3 === 0 ? "#dcae80" : "#e6bd90", {
         pos: [x - width / 2 + step * (i + 0.5), height / 2, z + 0.037],
+        surf: null,
       }),
     ),
-    box(width, 0.07, 0.07, "#284659", { pos: [x, 0.04, z + 0.04] }),
+    box(width, 0.07, 0.07, "#4a7a80", { pos: [x, 0.04, z + 0.04] }),
     box(width, 0.017, 0.072, "#ffd896", { pos: [x, 0.09, z + 0.04] }),
   ];
 }
@@ -184,9 +191,9 @@ export function OfficeLobbyScene() {
       merge([
         ...[-4.46, -1.94].flatMap((x) => oakSlats(x, -2.406, 0.86, 2.6, low)),
         // 受付の笠木と足元の間接光。入口からは真鍮の細い象眼を追って進める。
-        box(3.45, 0.08, 0.2, "#304a55", { pos: [-3.2, 2.62, -2.47] }),
+        box(3.45, 0.08, 0.2, "#3f7078", { pos: [-3.2, 2.62, -2.47] }),
         box(1.54, 0.026, 0.042, "#ffda9b", { pos: [-3.2, 1.68, -2.41] }),
-        box(2.79, 0.58, 0.036, "#335863", { pos: [-3.2, 0.395, -0.186] }),
+        box(2.79, 0.58, 0.036, "#3f7078", { pos: [-3.2, 0.395, -0.186] }),
         box(2.8, 0.043, 0.05, "#ffd89d", { pos: [-3.2, 0.104, -0.176] }),
         box(2.86, 0.056, 0.13, "#d2a379", { pos: [-3.2, 0.714, -0.215] }),
         ...[-1, 1].flatMap((side) => [
@@ -197,54 +204,52 @@ export function OfficeLobbyScene() {
         ]),
         // 片側だけが開くエレベーター。呼び出し板を避けて枠を縁取る。
         ...[DOOR_X, 4.4].flatMap((x) => [
-          box(1.34, 0.09, 0.08, "#354e5c", { pos: [x, 2.24, -4.83] }),
+          box(1.34, 0.09, 0.08, "#4a6b74", { pos: [x, 2.24, -4.83] }),
           ...[-1, 1].map((side) =>
             box(0.062, 2.2, 0.08, "#53717a", { pos: [x + side * 0.61, 1.1, -4.83] }),
           ),
         ]),
         ...[-3.2, 0, 3.2].flatMap((x) => [
-          box(2.62, 0.075, 0.52, "#335561", { pos: [x, 3.29, 0.29] }),
-          box(2.51, 0.041, 0.43, "#ffefd4", { pos: [x, 3.24, 0.29] }),
+          box(2.62, 0.075, 0.52, "#c99a6c", { pos: [x, 3.29, 0.29] }),
+          box(2.51, 0.041, 0.43, "#fff6e2", { pos: [x, 3.24, 0.29] }),
         ]),
         // 床・天井・かべ
         box(12, 0.1, 10, "#e8e2d6", { pos: [0, -0.05, 0] }),
-        box(12, 0.1, 10, "#f7f4ee", { pos: [0, 3.4, 0] }),
-        box(0.2, 3.4, 10, "#efe9df", { pos: [-6, 1.7, 0] }),
-        box(0.2, 3.4, 10, "#efe9df", { pos: [6, 1.7, 0] }),
-        // おくの かべ（エレベーターの 所は あける）
-        box(3.6, 3.4, 0.2, "#e9e3d8", { pos: [-4.2, 1.7, -5] }),
-        box(1.8, 3.4, 0.2, "#e9e3d8", { pos: [-1.3, 1.7, -5] }),
-        box(0.5, 3.4, 0.2, "#d8d2c6", { pos: [0.85, 1.7, -5] }),
-        box(1.1, 1.2, 0.2, "#d8d2c6", { pos: [DOOR_X, 2.8, -5] }),
-        box(2.5, 3.4, 0.2, "#d8d2c6", { pos: [4.65, 1.7, -5] }),
+        box(12, 0.1, 10, "#fffdf7", { pos: [0, 3.4, 0], surf: "ceiling" }),
+        box(0.2, 3.4, 10, WALL, { pos: [-6, 1.7, 0] }),
+        box(0.2, 3.4, 10, WALL, { pos: [6, 1.7, 0] }),
+        // おくの かべ（エレベーターの 所だけ あける）
+        box(7.65, 3.4, 0.2, WALL, { pos: [-2.175, 1.7, -5] }),
+        box(1.1, 1.2, 0.2, WALL, { pos: [DOOR_X, 2.8, -5] }),
+        box(3.25, 3.4, 0.2, WALL, { pos: [4.375, 1.7, -5] }),
+        // エレベーターの まわりは 明るい 石の タイル
+        box(3.1, 2.62, 0.02, "#e6dccb", { pos: [4.31, 1.31, -4.892], surf: "tile" }),
+        box(1.1, 0.42, 0.02, "#e6dccb", { pos: [DOOR_X + 0.01, 2.41, -4.892], surf: "tile" }),
         // 入口の 側（ガラスの 入口の 左右）
-        box(4.5, 3.4, 0.2, "#efe9df", { pos: [-3.75, 1.7, 5] }),
-        box(4.5, 3.4, 0.2, "#efe9df", { pos: [3.75, 1.7, 5] }),
-        box(3, 0.6, 0.2, "#efe9df", { pos: [0, 3.1, 5] }),
+        box(4.5, 3.4, 0.2, WALL, { pos: [-3.75, 1.7, 5] }),
+        box(4.5, 3.4, 0.2, WALL, { pos: [3.75, 1.7, 5] }),
+        box(3, 0.6, 0.2, WALL, { pos: [0, 3.1, 5] }),
         // 床の 帯（入口から 受付へ）
         box(1.6, 0.012, 8, "#567a78", { pos: [0, 0.006, 0.6] }),
         // 受付の うしろの 板
-        block(3.4, 2.6, 0.12, "#214459", { pos: [-3.2, 0, -2.5] }),
+        block(3.4, 2.6, 0.12, "#4d8a8c", { pos: [-3.2, 0, -2.5], surf: "fabric" }),
         // エレベーターの かご（中）
         box(1.6, 0.05, 1.8, "#cfc8bb", { pos: [DOOR_X, 0.02, -5.95] }),
         box(0.08, 2.4, 1.8, "#c8ccd3", { pos: [DOOR_X - 0.8, 1.2, -5.95] }),
         box(0.08, 2.4, 1.8, "#c8ccd3", { pos: [DOOR_X + 0.8, 1.2, -5.95] }),
         box(1.6, 2.4, 0.08, "#c8ccd3", { pos: [DOOR_X, 1.2, -6.85] }),
         box(1.6, 0.06, 1.8, "#f3f5f8", { pos: [DOOR_X, 2.4, -5.95] }),
-        // もう1台の エレベーター（しまっている）
-        box(1.0, 2.2, 0.06, "#b9bec6", { pos: [4.4, 1.1, -4.88] }),
-        box(0.02, 2.2, 0.065, "#8d939c", { pos: [4.4, 1.1, -4.86] }),
         // ソファの 横の 台（上に ランプ）
         block(0.5, 0.5, 0.5, "#c9a77c", { pos: [5.2, 0, 3.4] }),
       ]),
     [low],
   );
 
-  const doorGeo = useMemo(() => new THREE.BoxGeometry(0.55, 2.2, 0.06), []);
-  const doorMat = useMemo(
-    () => new THREE.MeshStandardMaterial({ color: "#b9bec6", metalness: 0.3, roughness: 0.45 }),
+  const doorGeo = useMemo(
+    () => merge([box(0.546, 2.2, 0.05, LIFT_FACE, { surf: "metal", round: 0 })]),
     [],
   );
+  useEffect(() => () => doorGeo.dispose(), [doorGeo]);
 
   const showReception = useWaiting("reception");
   const showElevator = useWaiting("elevator");
@@ -273,7 +278,7 @@ export function OfficeLobbyScene() {
         position={[-3.2, 2.05, -2.43]}
         fontText={t("office.reception")}
         draw={(ctx, w, h) => {
-          ctx.fillStyle = "#214459";
+          ctx.fillStyle = "#1f5a62";
           ctx.fillRect(0, 0, w, h);
           drawRuby(ctx, t("office.reception"), w / 2, h * 0.66, {
             size: h * 0.42,
@@ -303,7 +308,7 @@ export function OfficeLobbyScene() {
         </mesh>
       </Interactable>
       {/* 観葉植物・受付の カウンター・ソファは 日本の 3D 素材（docs/design/12_日本の3D素材.md §6 の 4） */}
-      <JpMany url="office/plant" at={LOBBY_PLANTS} />
+      <OfficeGreens at={LOBBY_PLANTS} />
       {/* 受付の カウンター */}
       <JpProp url="office/reception-counter" position={[-3.9, 0, -0.6]} scale={COUNTER_SCALE} />
       <JpProp url="office/reception-counter" position={[-2.5, 0, -0.6]} scale={COUNTER_SCALE} />
@@ -328,22 +333,34 @@ export function OfficeLobbyScene() {
         size={[0.25, 0.1, 0.25]}
         markerUp={0.2}
       />
-      <Many url="office/planter-divider" at={LOBBY_PLANTERS} />
       <Many url="home/wall-art" at={LOBBY_ART} />
+      <WallPicture
+        src="tex/art/lobby-art.webp"
+        w={2.6}
+        h={1.3}
+        position={[5.87, 1.75, -1.7]}
+        yaw={-HALF}
+      />
       {/* 時計の 模型は 高さ 1.9〜2.2m を 持って いる（y は その 上に 足す 分） */}
-      <Prop url="station/wall-clock" position={[-1.3, 0.55, -4.88]} />
+      <Prop url="station/wall-clock" position={[-1.02, 0.55, -4.88]} />
 
       {/* フロアの 案内 */}
       <CanvasPanel
         width={1.3}
         height={0.5}
-        position={[-1.3, 1.7, -4.88]}
+        position={[-1.02, 1.7, -4.87]}
         fontText={t("office.floorGuide")}
         draw={(ctx, w, h) => {
-          ctx.fillStyle = "#2f3a5e";
+          ctx.fillStyle = "#1f5a62";
           ctx.fillRect(0, 0, w, h);
-          drawRuby(ctx, t("office.floorGuide"), w / 2, h * 0.7, {
-            size: h * 0.34,
+          const guide = t("office.floorGuide");
+          // 板の はばに おさまる 大きさ
+          const size = Math.min(
+            h * 0.34,
+            (h * 0.34 * w * 0.88) / measureRuby(ctx, guide, { size: h * 0.34, color: "#ffffff" }),
+          );
+          drawRuby(ctx, guide, w / 2, h * 0.68, {
+            size,
             color: "#ffffff",
             align: "center",
           });
@@ -353,13 +370,13 @@ export function OfficeLobbyScene() {
       {/* エレベーター（手前の 1台が 開く） */}
       <mesh
         geometry={doorGeo}
-        material={doorMat}
-        position={[DOOR_X - 0.275 - doorOpen * 0.5, 1.1, -4.9]}
+        material={PLAIN}
+        position={[DOOR_X - 0.275 - doorOpen * 0.5, 1.1, -4.93]}
       />
       <mesh
         geometry={doorGeo}
-        material={doorMat}
-        position={[DOOR_X + 0.275 + doorOpen * 0.5, 1.1, -4.9]}
+        material={PLAIN}
+        position={[DOOR_X + 0.275 + doorOpen * 0.5, 1.1, -4.93]}
       />
       <FloorLamp position={[DOOR_X, 2.45, -4.88]} floor={floor} />
       <FloorLamp position={[4.4, 2.45, -4.88]} floor={1} />
@@ -516,10 +533,6 @@ const HALL_BLOCKS: Rect[] = ROWS.flatMap((z) => [
   // 右の かべの 植木の 仕切り
   { minX: 4.4, maxX: 4.6, minZ: -2.9, maxZ: 1.1 },
 ]);
-const HALL_PLANTERS: Place[] = [
-  { p: [4.68, 0, -2.0], r: -HALF },
-  { p: [4.68, 0, 0.2], r: -HALF },
-];
 const HALL_MUGS: Place[] = [
   { p: [-1.9, 0.9, 5.95], r: 0.4 },
   { p: [-2.05, 0.9, 6.06], r: 2.2 },
@@ -527,15 +540,17 @@ const HALL_MUGS: Place[] = [
 ];
 const HALL_RACKS: Place[] = [{ p: [-4.4, 0, 5.9] }, { p: [-3.85, 0, 5.9], r: 0.6 }];
 /** 観葉植物（前の 台の 上に 2つ、すみに 2つ）。 */
-const HALL_PLANTS: Place[] = [
-  { p: [-2.1, 0.25, -5.4], s: 1.15 },
-  { p: [2.1, 0.25, -5.4], s: 1.15 },
-  { p: [-4.4, 0, -5.5], s: 1.15 },
-  { p: [4.4, 0, -5.5], s: 1.15 },
+const HALL_PLANTS: GreenAt[] = [
+  { p: [-2.1, 0.25, -5.4], kind: "leafy", s: 0.9 },
+  { p: [2.1, 0.25, -5.4], kind: "leafy", s: 0.9, r: 1.4 },
+  { p: [-4.4, 0, -5.5], kind: "palm" },
+  { p: [4.4, 0, -5.5], kind: "palm", r: 2 },
+  { p: [4.68, 0, -2.0], r: -HALF, kind: "planter" },
+  { p: [4.68, 0, 0.2], r: -HALF, kind: "planter" },
 ];
 const HALL_ART: Place[] = [
   { p: [-0.75, 0.1, 6.27], r: Math.PI },
-  { p: [1.95, 0.1, 6.27], r: Math.PI },
+  { p: [-3.4, 0.1, 6.27], r: Math.PI },
   { p: [4.87, 0.5, -0.9], r: -HALF },
 ];
 /** いすの 向き（モデルは +z が 前。π まわして、座る 面が 前の 台＝-z を 向くように）。 */
@@ -567,38 +582,32 @@ const HENDY_ASIDE: [number, number, number] = [1.55, 0.25, -4.6];
 /** 社長の 話の あと、社長が 立つ 所（台の 左の はし。マイクの 台の 後ろ）。 */
 const MATSUI_ASIDE: [number, number, number] = [-1.75, 0.25, -5.1];
 
-/** 7階の 窓の 外。景色だけを 1まいに 描き、部屋の 光や 当たり判定は 変えない。 */
-function drawHallCityscape(ctx: CanvasRenderingContext2D, w: number, h: number) {
+/** 7階の 窓の 外の 空（町は CityView の 絵）。 */
+function drawHallSky(ctx: CanvasRenderingContext2D, w: number, h: number) {
   const sky = ctx.createLinearGradient(0, 0, 0, h);
-  sky.addColorStop(0, "#a8d5f1");
-  sky.addColorStop(1, "#eef7f9");
+  sky.addColorStop(0, "#9ed3f3");
+  sky.addColorStop(0.6, "#e6f5fa");
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, w, h);
-
-  ctx.fillStyle = "#f6fbfd";
-  for (const x of [0.12, 0.35, 0.61, 0.86]) {
-    ctx.beginPath();
-    ctx.ellipse(x * w, (0.2 + (x % 0.18)) * h, w * 0.048, h * 0.065, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  const colors = ["#8eb0bf", "#a0bcc7", "#b5bec7", "#c0bdc9"];
-  const heights = [0.22, 0.33, 0.41, 0.28, 0.49, 0.3, 0.38, 0.25, 0.43, 0.34];
-  for (let i = 0; i < 22; i += 1) {
-    const step = w / 22;
-    const left = (i - 0.23) * step;
-    const width = step * (0.75 + (i % 4) * 0.13);
-    const height = h * heights[i % heights.length]!;
-    const top = h - height;
-    ctx.fillStyle = colors[i % colors.length]!;
-    ctx.fillRect(left, top, width, height);
-    ctx.fillStyle = "#dcecf1";
-    for (let row = 1; row <= 3; row += 1) {
-      for (let col = 1; col <= 3; col += 1) {
-        ctx.fillRect(left + (col * width) / 4, top + (row * height) / 4, width * 0.08, h * 0.032);
-      }
+  // もこもこの 雲（下が 平ら）
+  ctx.fillStyle = "#ffffff";
+  for (const [x, y, s] of [
+    [0.09, 0.2, 1],
+    [0.3, 0.12, 0.7],
+    [0.47, 0.22, 1.1],
+    [0.69, 0.1, 0.8],
+    [0.9, 0.2, 1],
+  ] as const)
+    for (const [dx, dy, r] of [
+      [-1.1, 0.1, 0.55],
+      [-0.35, -0.2, 0.8],
+      [0.45, -0.05, 0.7],
+      [1.15, 0.15, 0.48],
+    ] as const) {
+      ctx.beginPath();
+      ctx.arc(x * w + dx * h * 0.1 * s, y * h + dy * h * 0.1 * s, r * h * 0.1 * s, 0, Math.PI * 2);
+      ctx.fill();
     }
-  }
 }
 
 export function OfficeHallScene() {
@@ -629,6 +638,7 @@ export function OfficeHallScene() {
       },
     },
     camera: { mode: "follow", distance: 4.0, height: 2.7 },
+    companionSide: -1,
     bounds: { minX: -4.8, maxX: 4.8, minZ: -5.8, maxZ: 7.5, maxY: 3.6 },
     showPlayer: true,
   });
@@ -696,39 +706,45 @@ export function OfficeHallScene() {
         // 中央はスクリーンと人に譲り、左右の格子と段鼻だけを暖かく照らす。
         ...[-1, 1].flatMap((side) => [
           ...oakSlats(side * 3.26, -5.964, 1.95, 3.32, low),
-          box(0.052, 3.3, 0.074, "#305360", { pos: [side * 2.205, 1.65, -5.954] }),
+          box(0.052, 3.3, 0.074, "#8a6248", { pos: [side * 2.205, 1.65, -5.954] }),
           box(0.02, 3.3, 0.055, "#ffdfa6", { pos: [side * 2.153, 1.65, -5.964] }),
           ...[-3.8, -0.5, 2.8].flatMap((z) => [
-            box(2.18, 0.055, 0.42, "#335360", { pos: [side * 2.35, 3.3, z] }),
+            box(2.18, 0.055, 0.42, "#c99a6c", { pos: [side * 2.35, 3.3, z] }),
             box(2.12, 0.025, 0.38, "#fff3db", { pos: [side * 2.35, 3.265, z] }),
           ]),
         ]),
-        box(4.25, 1.37, 0.011, "#28495a", { pos: [0, 0.95, -5.985] }),
-        box(4.6, 0.184, 0.028, "#2a4f5c", { pos: [0, 0.109, -3.99] }),
+        box(4.25, 1.37, 0.011, "#4d8a8c", { pos: [0, 0.95, -5.985] }),
+        box(4.6, 0.184, 0.028, "#a9764c", { pos: [0, 0.109, -3.99] }),
         box(4.59, 0.029, 0.039, "#ffda95", { pos: [0, 0.187, -3.986] }),
-        box(0.68, 0.64, 0.025, "#24545e", { pos: [-1.3, 0.79, -4.268] }),
+        box(0.68, 0.64, 0.025, "#3f7f82", { pos: [-1.3, 0.79, -4.268] }),
         box(0.77, 0.042, 0.52, "#edc896", { pos: [-1.3, 1.18, -4.5] }),
         box(10, 0.1, 13, "#d9cbb4", { pos: [0, -0.05, 0] }),
-        box(10, 0.1, 13, "#f7f4ee", { pos: [0, 3.4, 0] }),
-        box(0.2, 3.4, 13, "#f1ece3", { pos: [5, 1.7, 0] }),
+        box(10, 0.1, 13, "#fffdf7", { pos: [0, 3.4, 0], surf: "ceiling" }),
+        box(0.2, 3.4, 13, WALL, { pos: [5, 1.7, 0] }),
         ...wainscot("z", 4.9, -5.9, 6.3, -1, {
           h: 1.0,
           face: "#dfb98d",
           rib: "#cfa273",
-          cap: "#9d6b45",
+          cap: "#b98050",
         }),
-        box(10, 3.4, 0.2, "#f1ece3", { pos: [0, 1.7, -6.1] }),
+        box(10, 3.4, 0.2, WALL, { pos: [0, 1.7, -6.1] }),
         // 左の かべ（窓）
-        box(0.2, 0.9, 13, "#f1ece3", { pos: [-5, 0.45, 0] }),
-        box(0.2, 0.7, 13, "#f1ece3", { pos: [-5, 3.05, 0] }),
-        ...[-4, -1.5, 1, 3.5].map((z) => box(0.22, 1.8, 0.2, "#e2dccf", { pos: [-5, 1.8, z] })),
-        // 入口の かべ（右の おくに ドア）
-        box(7.6, 3.4, 0.2, "#f1ece3", { pos: [-1.2, 1.7, 6.4] }),
-        box(1.2, 1.1, 0.2, "#f1ece3", { pos: [4.4, 2.85, 6.4] }),
+        box(0.2, 0.9, 13, WALL, { pos: [-5, 0.45, 0] }),
+        box(0.2, 0.7, 13, WALL, { pos: [-5, 3.05, 0] }),
+        ...[-4, -1.5, 1, 3.5].map((z) => box(0.22, 1.8, 0.14, "#fffdf6", { pos: [-5, 1.8, z] })),
+        // 窓台（木）と、上の わく
+        box(0.36, 0.05, 12.8, "#d3a06c", { pos: [-4.9, 0.92, 0], surf: "wood" }),
+        box(0.26, 0.06, 12.8, "#fffdf6", { pos: [-4.95, 2.68, 0] }),
+        // 入口の かべ（右の おくに ドア）。会場に 入った 時の カメラは かべの 外に いるので、内がわの 面だけ
+        innerWall(7.6, 3.4, WALL, [-1.2, 1.7, 6.3]),
+        innerWall(1.2, 3.4, WALL, [4.4, 1.7, 6.3]),
+        innerWall(1.2, 1.15, WALL, [3.2, 2.825, 6.3]),
+        ...[-1, 1].map((s) => innerWall(0.07, 2.25, "#c08a58", [3.2 + s * 0.6, 1.125, 6.29])),
+        innerWall(1.27, 0.07, "#c08a58", [3.2, 2.28, 6.29]),
         // 前の 台
         block(4.6, 0.25, 2.0, "#b8865a", { pos: [0, 0, -5.0] }),
         // 話す 台（ヘンディさんが かくれないように 横に）
-        block(0.7, 0.95, 0.45, "#8c5d3b", { pos: [-1.3, 0.25, -4.5] }),
+        block(0.7, 0.95, 0.45, "#c08a58", { pos: [-1.3, 0.25, -4.5] }),
       ]),
     [low],
   );
@@ -801,12 +817,13 @@ export function OfficeHallScene() {
         {low ? (
           <mesh>
             <planeGeometry args={[13, 1.8]} />
-            <meshBasicMaterial color="#bfe3fb" />
+            <meshBasicMaterial color="#cfe9f8" />
           </mesh>
         ) : (
-          <CanvasPanel width={13} height={1.8} ppm={60} emissive draw={drawHallCityscape} />
+          <CanvasPanel width={13} height={1.8} ppm={60} emissive draw={drawHallSky} />
         )}
       </group>
+      <CityView x={-5.12} w={13} top={2.7} bottom={0.9} />
 
       {/* 前の 画面（リスニングの 間は、いま 読んでいる 文を 虫食いで 出す。授業の 受け方の 間は 5つの 丸） */}
       {listening ? (
@@ -842,7 +859,7 @@ export function OfficeHallScene() {
       <Projector position={[0, 2.95, -1.2]} ceiling={3.35} />
       <Prop url="home/laptop" position={[-1.38, 1.2, -4.52]} rotationY={Math.PI} />
       <mesh geometry={PODIUM_MIC} material={FLAT} />
-      <JpMany url="office/plant" at={HALL_PLANTS} />
+      <OfficeGreens at={HALL_PLANTS} />
 
       {/* 後ろの かべ: お茶の 台（コーヒーの 機械）・ソファ・コートかけ。右の かべ: 植木の 仕切りと 時計 */}
       <Prop url="office/tea-counter" position={[-2.4, 0, 6.0]} rotationY={Math.PI} />
@@ -851,7 +868,6 @@ export function OfficeHallScene() {
       <JpProp url="office/bin" position={[-1.35, 0, 6.05]} />
       <JpProp url="office/sofa" position={[0.6, 0, 5.85]} rotationY={Math.PI} />
       <JpMany url="office/coat-rack" at={HALL_RACKS} />
-      <Many url="office/planter-divider" at={HALL_PLANTERS} />
       <Many url="home/wall-art" at={HALL_ART} />
       <WallPicture
         src="ui/bg-area-aoba.webp"
@@ -1127,10 +1143,15 @@ function KigaeMirror() {
  */
 function anonymousLook(i: number): AvatarConfig {
   if (i === 9)
-    return { ...npcLook(i + 3, "casual"), outfit: "kigurumi", kigurumi: "shiba", bag: false };
+    return {
+      ...npcLook(i + 3, "casual", { rookie: true }),
+      outfit: "kigurumi",
+      kigurumi: "shiba",
+      bag: false,
+    };
   if (i === 4)
     return {
-      ...npcLook(i + 3, "casual"),
+      ...npcLook(i + 3, "casual", { rookie: true }),
       outfit: "aloha",
       coat: "#2f6fb5",
       pants: "#c9b79c",
@@ -1138,7 +1159,7 @@ function anonymousLook(i: number): AvatarConfig {
       bag: false,
       bagStyle: "none",
     };
-  return { ...npcLook(i + 3, i % 5 === 2 ? "casual" : "suit"), bag: false };
+  return { ...npcLook(i + 3, i % 5 === 2 ? "casual" : "suit", { rookie: true }), bag: false };
 }
 
 // ── 授業の 受け方の 画面（s16-jugyo。docs/design/12_1日目の流れ.md §1-3） ──

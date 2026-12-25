@@ -1,13 +1,16 @@
+import { OfficeGreens, type GreenAt } from "@/factory/office-greens";
 import { LifeFinish } from "./LifeFinish";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type * as THREE from "three";
 import charactersJson from "@content/characters.json";
+import { ArtQuads, type ArtItem } from "@/factory/art";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { sampleGeometry } from "@/factory/food-samples";
 import { JpDish, type DishId } from "@/factory/jp-food";
 import { JpMany, JpProp } from "@/factory/jp-props";
 import { sampleMaterial } from "@/factory/noodles";
+import { SoftDiscs } from "@/factory/art-parts";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { Many, Prop } from "@/factory/props";
 import { drawRuby } from "@/factory/text-canvas";
@@ -52,6 +55,8 @@ const WAITER: AvatarConfig = {
 
 const TABLE: Rect = { minX: -0.5, maxX: 0.5, minZ: -1.1, maxZ: -0.1 };
 const TABLE_Z = -0.6;
+/** おくの かべの 窓の 外の 町。 */
+const WINDOW: ArtItem[] = [{ at: [-0.4, 1.75, -3.462], size: [1.94, 1], crop: [0, 0.17, 1, 0.92] }];
 const HENDY_SEAT = { pos: [-1.0, 0, TABLE_Z] as V3, yaw: Math.PI / 2 };
 const MY_SEAT = { pos: [1.0, 0, TABLE_Z] as V3, yaw: -Math.PI / 2 };
 const WAITER_DOOR: V3 = [0.35, 0, 1.35];
@@ -87,6 +92,16 @@ const JP_SAMPLES: Partial<Record<string, { dish: DishId; scale: number }>> = {
 function samplePos(i: number): V3 {
   return [CASE_X - 0.05, SHELF_Y[Math.floor(i / 3)]!, CASE_Z + ((i % 3) - 1) * 0.82];
 }
+/** 日よけの たれの、まるい 下の はし（たてに つぶした 円）。 */
+function scallop(x: number, y: number, z: number, c: string): THREE.BufferGeometry[] {
+  const g = cyl(0.17, 0.02, c, { rot: [0, 0, Math.PI / 2] }, 16);
+  return [g.scale(1, 0.42, 1).translate(x, y, z)];
+}
+/** 皿の 下の やわらかい かげ。 */
+const DISH_SHADOWS = SAMPLES.slice(0, 6).map((_, i) => {
+  const [x, y, z] = samplePos(i);
+  return { p: [x, y + 0.004, z] as const, r: 0.36, sy: 0.8 };
+});
 /** 空中に 浮く フォークの 見本（ナポリタン）の 場所。日本の なぜ？の 印を そばに 置く。 */
 const FORK_AT = samplePos(
   Math.max(
@@ -109,7 +124,7 @@ const CAKES = [0.52, 0.735, 0.955].flatMap((ly, lv) =>
     const z = CAKE_CASE[2] - CAKE_CASE_SCALE * lx;
     const top = CAKE_TOPS[(i + lv) % CAKE_TOPS.length]!;
     return [
-      cyl(0.07, 0.06, top === "#7a4a2e" ? "#5e3622" : "#fff3d6", { pos: [x, y + 0.03, z] }, 10),
+      cyl(0.07, 0.06, top === "#7a4a2e" ? "#5e3622" : "#fdf3e2", { pos: [x, y + 0.03, z] }, 10),
       cyl(0.072, 0.014, top, { pos: [x, y + 0.067, z] }, 10),
       cyl(0.014, 0.016, "#e8453c", { pos: [x, y + 0.082, z] }, 6),
     ];
@@ -140,6 +155,9 @@ const LAMPS: [number, number][] = [
 function useWaiting(id: string): boolean {
   return usePlay((s) => s.waitingFor === `click:${id}`);
 }
+
+/** 植木（ソファの 横）。 */
+const GREENS: GreenAt[] = [{ p: [3.45, 0, -1.25], kind: "leafy" }];
 
 export function SampleShopScene() {
   useSceneLayout({
@@ -200,27 +218,30 @@ export function SampleShopScene() {
   const geo = useMemo(
     () =>
       merge([
-        // 床（クリーム色と みどりの 市松もよう）・天井・かべ
-        box(8, 0.1, 7, "#fbf1dc", { pos: [0, -0.05, 0] }),
-        ...Array.from({ length: 56 }, (_, i) => ({ x: i % 8, z: Math.floor(i / 8) }))
-          .filter(({ x, z }) => (x + z) % 2 === 0)
-          .map(({ x, z }) => box(1, 0.004, 1, "#bfe3cf", { pos: [-3.5 + x, 0.002, -3 + z] })),
+        // 床（市松もようは LifeFinish の 絵）・天井・かべ
+        box(8, 0.1, 7, "#fbf1dc", { pos: [0, -0.05, 0], surf: "stone" }),
         box(8, 0.1, 7, "#fffaf0", { pos: [0, 3.0, 0] }),
-        box(8, 3.0, 0.2, "#fff3d6", { pos: [0, 1.5, -3.6] }),
-        box(0.2, 3.0, 7, "#fff3d6", { pos: [4.1, 1.5, 0] }),
-        box(0.2, 3.0, 7, "#fff3d6", { pos: [-4.1, 1.5, 0] }),
-        box(8, 3.0, 0.2, "#fff3d6", { pos: [0, 1.5, 3.6] }),
+        box(8, 3.0, 0.2, "#fdf3e2", { pos: [0, 1.5, -3.6] }),
+        box(0.2, 3.0, 7, "#fdf3e2", { pos: [4.1, 1.5, 0] }),
+        box(0.2, 3.0, 7, "#fdf3e2", { pos: [-4.1, 1.5, 0] }),
+        box(8, 3.0, 0.2, "#fdf3e2", { pos: [0, 1.5, 3.6] }),
         // かべの 下の みどりの 板（4つの かべ）と 白い 線
-        box(8, 1.0, 0.05, "#7fc4a0", { pos: [0, 0.5, -3.47] }),
-        box(8, 1.0, 0.05, "#7fc4a0", { pos: [0, 0.5, 3.47] }),
-        box(0.05, 1.0, 7, "#7fc4a0", { pos: [3.97, 0.5, 0] }),
-        box(0.05, 1.0, 7, "#7fc4a0", { pos: [-3.97, 0.5, 0] }),
+        box(8, 1.0, 0.05, "#a6dabd", { pos: [0, 0.5, -3.47] }),
+        box(8, 1.0, 0.05, "#a6dabd", { pos: [0, 0.5, 3.47] }),
+        box(0.05, 1.0, 7, "#a6dabd", { pos: [3.97, 0.5, 0] }),
+        box(0.05, 1.0, 7, "#a6dabd", { pos: [-3.97, 0.5, 0] }),
         box(8, 0.06, 0.07, "#fffaf0", { pos: [0, 1.03, -3.46] }),
         box(8, 0.06, 0.07, "#fffaf0", { pos: [0, 1.03, 3.46] }),
         box(0.07, 0.06, 7, "#fffaf0", { pos: [3.96, 1.03, 0] }),
         box(0.07, 0.06, 7, "#fffaf0", { pos: [-3.96, 1.03, 0] }),
-        // おくの かべの 窓（まん中）と 白い わく
-        box(1.9, 1.0, 0.04, "#d9f0fa", { pos: [-0.4, 1.75, -3.48] }),
+        // 緑の 板の たての 線
+        ...Array.from({ length: 28 }, (_, i) =>
+          box(0.014, 0.94, 0.012, "#86c4a2", { pos: [-3.85 + i * 0.285, 0.52, -3.442] }),
+        ),
+        ...Array.from({ length: 24 }, (_, i) => -3.3 + i * 0.285).flatMap((z) =>
+          [-1, 1].map((k) => box(0.012, 0.94, 0.014, "#86c4a2", { pos: [k * 3.942, 0.52, z] })),
+        ),
+        // おくの かべの 窓（まん中。外の 町は CanvasPanel）の 白い わく
         box(2.04, 0.07, 0.06, "#fffaf0", { pos: [-0.4, 2.28, -3.46] }),
         box(2.04, 0.07, 0.06, "#fffaf0", { pos: [-0.4, 1.22, -3.46] }),
         ...[-1.4, -0.4, 0.6].map((x) => box(0.06, 1.0, 0.06, "#fffaf0", { pos: [x, 1.75, -3.46] })),
@@ -229,22 +250,25 @@ export function SampleShopScene() {
         block(1.04, 0.012, 1.04, "#f6b8b0", { pos: [0, 0.672, TABLE_Z] }),
         ...[-0.42, 0.42].flatMap((x) =>
           [-0.42, 0.42].map((z) =>
-            block(0.07, 0.68, 0.07, "#a8794c", { pos: [x, 0, TABLE_Z + z] }),
+            block(0.07, 0.68, 0.07, "#c08a56", { pos: [x, 0, TABLE_Z + z] }),
           ),
         ),
         // お水（2つ）と、写真つきの メニュー（とじた 本）
-        block(0.07, 0.11, 0.07, "#cfeaf7", { pos: [-0.3, 0.74, TABLE_Z + 0.3] }),
-        block(0.07, 0.11, 0.07, "#cfeaf7", { pos: [0.3, 0.74, TABLE_Z + 0.3] }),
+        ...[-0.3, 0.3].flatMap((x) => [
+          cyl(0.036, 0.085, "#bfe6f7", { pos: [x, 0.7825, TABLE_Z + 0.3] }, 14),
+          cyl(0.038, 0.03, "#e9f7fd", { pos: [x, 0.84, TABLE_Z + 0.3] }, 14),
+          cyl(0.033, 0.002, "#a6d9ef", { pos: [x, 0.856, TABLE_Z + 0.3] }, 14),
+        ]),
         block(0.22, 0.015, 0.3, "#c8382e", { pos: [0, 0.74, TABLE_Z - 0.3] }),
         // ヘンディさんの 料理（鉄の 皿の ハンバーグ）
-        block(0.34, 0.02, 0.44, "#a8794c", { pos: [-0.26, 0.74, TABLE_Z] }),
+        block(0.34, 0.02, 0.44, "#c08a56", { pos: [-0.26, 0.74, TABLE_Z] }),
         block(0.24, 0.02, 0.3, "#2c2f36", { pos: [-0.26, 0.76, TABLE_Z] }),
         cyl(0.07, 0.04, "#7a4a2e", { pos: [-0.26, 0.8, TABLE_Z - 0.03] }, 10),
         block(0.05, 0.03, 0.08, "#f2a23a", { pos: [-0.2, 0.78, TABLE_Z + 0.09] }),
         block(0.05, 0.03, 0.05, "#4aa35a", { pos: [-0.31, 0.78, TABLE_Z + 0.1] }),
         // 天井から 下げる まるい 明かり
         ...LAMPS.flatMap(([x, z]) => [
-          cyl(0.008, 0.4, "#8f6626", { pos: [x, 2.75, z] }),
+          cyl(0.008, 0.4, "#b07a42", { pos: [x, 2.75, z] }),
           cyl(0.16, 0.16, "#ffd95a", { pos: [x, 2.47, z] }, 10),
           cyl(0.12, 0.05, "#fff6dc", { pos: [x, 2.37, z] }, 10),
         ]),
@@ -253,20 +277,41 @@ export function SampleShopScene() {
         ...[1.35, 2.65].map((x) => box(0.08, 2.2, 0.07, "#fffaf0", { pos: [x, 1.1, 3.46] })),
         box(1.38, 0.08, 0.07, "#fffaf0", { pos: [2.0, 2.2, 3.46] }),
         // サンプルの ケース（木の 台・うしろの 板・2まいの たな・わく）
-        block(0.7, 0.8, 2.7, "#a8794c", { pos: [CASE_X + 0.1, 0, CASE_Z] }),
-        box(0.04, 1.35, 2.7, "#fffaf0", { pos: [CASE_X + 0.42, 1.48, CASE_Z] }),
+        block(0.7, 0.8, 2.7, "#c08a56", { pos: [CASE_X + 0.1, 0, CASE_Z] }),
+        // うしろの 板は あずき色（料理が うき上がって 見える）。上に 光の 帯
+        box(0.04, 1.35, 2.7, "#a65f52", { pos: [CASE_X + 0.42, 1.48, CASE_Z], surf: null }),
+        box(0.05, 0.05, 2.6, "#fff6d8", { pos: [CASE_X + 0.38, 2.11, CASE_Z], surf: null }),
+        box(0.012, 0.1, 2.6, "#c98474", { pos: [CASE_X + 0.396, 2.04, CASE_Z], surf: null }),
+        box(0.05, 0.03, 2.6, "#fff6d8", { pos: [CASE_X + 0.38, 1.55, CASE_Z], surf: null }),
         box(0.7, 0.04, 2.7, "#fffaf0", { pos: [CASE_X + 0.1, 0.82, CASE_Z] }),
         box(0.6, 0.03, 2.7, "#fffaf0", { pos: [CASE_X + 0.15, 1.58, CASE_Z] }),
-        box(0.7, 0.05, 2.74, "#8f6626", { pos: [CASE_X + 0.1, 2.16, CASE_Z] }),
+        box(0.7, 0.05, 2.74, "#b07a42", { pos: [CASE_X + 0.1, 2.16, CASE_Z] }),
         ...[-1.35, 1.35].map((dz) =>
-          box(0.05, 1.36, 0.05, "#8f6626", { pos: [CASE_X - 0.22, 1.48, CASE_Z + dz] }),
+          box(0.05, 1.36, 0.05, "#b07a42", { pos: [CASE_X - 0.22, 1.48, CASE_Z + dz] }),
         ),
         // ケーキの ケース（日本の 素材 shop/cake-showcase）の 中の ケーキ
         ...CAKES,
         // ケースの 上の 日よけ（赤と 白の しま）
         ...Array.from({ length: 8 }, (_, i) =>
-          box(0.75, 0.03, 0.34, i % 2 === 0 ? "#e8453c" : "#fffaf0", {
-            pos: [CASE_X - 0.15, 2.42, CASE_Z - 1.19 + i * 0.34],
+          box(0.8, 0.03, 0.342, i % 2 === 0 ? "#e2574a" : "#fffaf0", {
+            pos: [CASE_X - 0.02, 2.42, CASE_Z - 1.19 + i * 0.34],
+            rot: [0, 0, 0.35],
+            surf: "fabric",
+          }),
+        ),
+        // 日よけの 前の たれ（下が まるい）と、うしろの 板（ケースの 屋根に 付く）
+        ...Array.from({ length: 8 }, (_, i) => {
+          const c = i % 2 === 0 ? "#e2574a" : "#fffaf0";
+          const z = CASE_Z - 1.19 + i * 0.34;
+          return [
+            box(0.02, 0.06, 0.34, c, { pos: [CASE_X - 0.4, 2.262, z] }),
+            ...scallop(CASE_X - 0.4, 2.235, z, c),
+          ];
+        }).flat(),
+        box(0.03, 0.4, 2.72, "#fffaf0", { pos: [CASE_X + 0.35, 2.37, CASE_Z] }),
+        ...[-1, 1].map((k) =>
+          box(0.7, 0.03, 0.03, "#b07a42", {
+            pos: [CASE_X - 0.02, 2.39, CASE_Z + k * 1.35],
             rot: [0, 0, 0.35],
           }),
         ),
@@ -286,6 +331,8 @@ export function SampleShopScene() {
       <color attach="background" args={["#fff3d6"]} />
       <mesh geometry={geo} material={FLAT} />
       <LifeFinish kind="sample" />
+      <SoftDiscs at={DISH_SHADOWS} color="#6b3a2a" opacity={0.42} />
+      <ArtQuads name="home-window-day" items={WINDOW} />
       <WalkSurface size={[8, 7]} center={[0, 0]} />
 
       {/* 店の 名前（おくの かべ）と、ケースの 上の「食品サンプル」の 札 */}
@@ -377,7 +424,7 @@ export function SampleShopScene() {
               draw={(ctx, w, h) => {
                 ctx.fillStyle = "#fffaf0";
                 ctx.fillRect(0, 0, w, h);
-                ctx.strokeStyle = "#8f6626";
+                ctx.strokeStyle = "#b07a42";
                 ctx.lineWidth = h * 0.06;
                 ctx.strokeRect(0, 0, w, h);
                 // 長い 名前（クリームソーダ）は、値段と 重ならない ように 字を 小さく する
@@ -398,7 +445,7 @@ export function SampleShopScene() {
       })}
 
       {/* 植物・時計・かべの 明かり・ケーキの ケース・レジ */}
-      <Prop url="cafe/olive-tree" position={[3.4, 0, -1.2]} scale={0.8} />
+      <OfficeGreens at={GREENS} />
       <Prop url="station/wall-clock" position={[-3.98, 0, 1.6]} rotationY={Math.PI / 2} />
       <Prop url="cafe/menu-board" position={[-3.95, 0, -2.3]} rotationY={Math.PI / 2} />
       {/* 日本の 素材: 観葉植物（入口の 横・ケーキの ケースの 横）・ケーキの ケース（左の かべ。当たりの 四角の 中）・
@@ -524,7 +571,7 @@ export function SampleShopScene() {
         <group position={[0.26, 0.74, TABLE_Z]}>
           <mesh position={[0, 0.01, 0]}>
             <boxGeometry args={[0.36, 0.02, 0.46]} />
-            <meshStandardMaterial color="#a8794c" />
+            <meshStandardMaterial color="#c08a56" />
           </mesh>
           {servedGeo && (
             <mesh geometry={servedGeo} material={sampleMaterial()} position={[0, 0.02, 0]} />
@@ -604,6 +651,10 @@ function Sign({
       draw={(ctx, w, h) => {
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, w, h);
+        // 細い 白い ふち（はしだけ 見えても 札と 分かる）
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = h * 0.03;
+        ctx.strokeRect(h * 0.06, h * 0.06, w - h * 0.12, h * 0.88);
         drawRuby(ctx, text, w / 2, h * 0.66, { size: h * 0.4, color: "#ffffff", align: "center" });
       }}
     />

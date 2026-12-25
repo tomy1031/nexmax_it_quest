@@ -27,6 +27,43 @@
 }
 
 /*
+ * 画面の 色・丸み・かげ・動き（2026-12-24。docs/design/29_見た目と操作の手本.md §3・§4）。
+ * 新しい 部品は、ここの 変数と 下の 部品の クラスで 作る（同じ 色や かげを その場で 書かない）。
+ */
+:root {
+  /* 面 */
+  --paper: #fffaeb;
+  --paper-2: #fdf0d3;
+  --paper-line: #f0dfba;
+  --edge: #ffffff;
+  --note: #fff0a6;
+  /* ボタンと 札（上に のせる 字は いつも 白） */
+  --c-green: #2a9f70;
+  --c-green-deep: #1d7a55;
+  --c-teal: #1f7a86;
+  --c-teal-deep: #155b65;
+  --c-brown: #7a5b46;
+  --c-brown-deep: #5a4132;
+  --c-coral: #d9566b;
+  --c-coral-deep: #ab3b50;
+  --c-amber: #c2730f;
+  --c-amber-deep: #93540a;
+  --c-off: #7b9188;
+  --c-off-deep: #6a8077;
+  /* 丸み */
+  --r-card: 1.75rem;
+  --r-box: 1.25rem;
+  /* かげ（うすい むらさき。下に だけ） */
+  --lift: 0 10px 22px rgb(84 66 130 / 0.17);
+  --lift-s: 0 4px 10px rgb(84 66 130 / 0.14);
+  /* 動き */
+  --hop: cubic-bezier(0.3, 1.55, 0.5, 1);
+  --t-in: 0.24s;
+  /* 地の 模様（付箋・クリップ・ノートパソコン・ふきだし・マグ） */
+  --ui-office: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg fill='%23fff' fill-opacity='.62'%3E%3Cpath d='M22 30h38a5 5 0 0 1 5 5v26l-13 13H22a5 5 0 0 1-5-5V35a5 5 0 0 1 5-5z' transform='rotate(-8 40 50)'/%3E%3Crect x='136' y='26' width='52' height='36' rx='6'/%3E%3Cpath d='M128 66h68l5 8a3 3 0 0 1-3 4h-72a3 3 0 0 1-3-4z'/%3E%3Cpath d='M34 150h42a12 12 0 0 1 12 12v14a12 12 0 0 1-12 12H56l-13 11v-11h-9a12 12 0 0 1-12-12v-14a12 12 0 0 1 12-12z'/%3E%3Cpath d='M150 144h40v34a13 13 0 0 1-13 13h-14a13 13 0 0 1-13-13z'/%3E%3Ccircle cx='98' cy='104' r='6'/%3E%3Ccircle cx='218' cy='110' r='6'/%3E%3Ccircle cx='108' cy='222' r='6'/%3E%3Ccircle cx='228' cy='222' r='5'/%3E%3C/g%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.62' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M191 152h6a8 8 0 0 1 0 18h-6'/%3E%3Cpath d='M100 26v26a8 8 0 0 1-16 0V22a12 12 0 0 1 24 0v32' transform='rotate(24 96 36)'/%3E%3C/g%3E%3Cg fill='none' stroke='%23cfe6de' stroke-width='4' stroke-linecap='round' stroke-opacity='.8'%3E%3Cpath d='M27 47l24-3M28 58l16-2M40 164h30M40 174h18M150 40h22M150 49h14'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/*
  * ステージの 右上の ボタン（読み上げ・日報・メニュー）が 使う 上の 帯の 高さ（--hud-bar）と、その 下に 入る パネルの いちばん 大きい 高さ（--panel-h）。
  * --hud-bar は Hud が ボタンの 本当の 高さを 測って 入れる（文字を 大きく しても・ボタンが 2段に なっても 重ならない）。
  * ステージの 外（先生の 画面・ライブラリ）では、すき間だけ。
@@ -70,6 +107,55 @@ ruby {
 rt {
   letter-spacing: -0.04em;
   ruby-align: center;
+}
+/* 長い ふりがなは、字の 間を つめずに 字を 横に 細く する（幅と 細さは RubyText が 計算する） */
+.rt-thin {
+  display: inline-block;
+  line-height: 1;
+  vertical-align: top;
+  letter-spacing: 0;
+  transform-origin: 0 50%;
+  white-space: nowrap;
+}
+
+/*
+ * 絵文字の 代わりの 絵（src/ui/EmojiPic.tsx）。字は 透明で 残す。表が 読みこめる までは もとの 絵文字。
+ */
+.emo {
+  display: inline-block;
+  width: 1.32em;
+  height: 1.32em;
+  flex-shrink: 0;
+  overflow: hidden;
+  line-height: 1.32;
+  text-align: center;
+  text-indent: 0;
+  text-shadow: none;
+  letter-spacing: 0;
+  vertical-align: -0.3em;
+  white-space: nowrap;
+  background: no-repeat 0 0 / 800% 500%;
+  print-color-adjust: exact;
+}
+[data-emoji1] .emo-1 {
+  color: transparent;
+  background-image: var(--ui-emoji-1);
+}
+[data-emoji2] .emo-2 {
+  color: transparent;
+  background-image: var(--ui-emoji-2);
+}
+[data-emoji3] .emo-3 {
+  color: transparent;
+  background-image: var(--ui-emoji-3);
+}
+[data-emoji4] .emo-4 {
+  color: transparent;
+  background-image: var(--ui-emoji-4);
+}
+[data-emoji5] .emo-5 {
+  color: transparent;
+  background-image: var(--ui-emoji-5);
 }
 
 /*
@@ -124,9 +210,9 @@ rt {
   font-weight: 800;
 }
 .gloss-chip {
-  border: 2px dotted #c47a14;
+  border: 2px dotted #d99a3d;
   border-radius: 999px;
-  background: #fffaf0;
+  background: #fffdf6;
   color: #4a3426;
   padding: 0.6875rem 0.625rem 0.1875rem;
   font-size: 0.875rem;
@@ -138,43 +224,52 @@ rt {
   background: #ffedc2;
 }
 
-/* 明るくやさしい パステル虹＆春空背景（ステージ選択・設定・ストーリー・管理者・修了証） */
+/*
+ * ページの 地（ステージ選択・設定・ストーリー・単語・ライブラリ・修了証）。明るい 色に、仕事の 小物の うすい 模様。
+ * 模様は 画面に はりついて、ゆっくり ななめに 動く（transform だけ。「かるい」・動きを 減らす 設定では 止まる）。
+ */
 .bg-pastel-page {
-  background-color: #e4f6ff;
-  /* 上から: 下の 景色（日本の 町の うすい 影絵）・花びら・空（docs/design/28_画面の見た目の底上げ.md §6） */
-  background-image:
-    var(--ui-nihon, none), var(--ui-fuji, none), var(--ui-petals, none),
-    linear-gradient(180deg, #c9ebff 0%, #e6f6fb 38%, #fff6ea 78%, #eaf6dc 100%);
-  background-repeat: repeat-x, no-repeat, repeat, no-repeat;
-  background-position:
-    50% 100%,
-    76% 100%,
-    0 0,
-    0 0;
-  background-size:
-    auto min(40vh, 24rem),
-    auto min(40vh, 24rem),
-    400px 400px,
-    100% 100%;
+  isolation: isolate;
+  background: linear-gradient(180deg, #cdebf0 0%, #ddf1e6 48%, #fbefd2 100%) fixed;
 }
-
-/* 発表の スライドは、字の じゃまに ならない ように 景色を 低く */
-.bg-slide {
-  background-size:
-    auto min(15vh, 8rem),
-    auto min(15vh, 8rem),
-    400px 400px,
-    100% 100%;
-  background-position:
-    50% calc(100% - 4.2rem),
-    76% calc(100% - 4.2rem),
-    0 0,
-    0 0;
+.bg-pastel-page::before,
+.ui-pattern::before {
+  content: "";
+  position: fixed;
+  inset: 0 -240px -240px 0;
+  z-index: -1;
+  background: var(--ui-office) 0 0 / 240px 240px;
+  pointer-events: none;
+  animation: office-drift 48s linear infinite;
+}
+/* 部品の 中だけに 模様を しく（スマホの 壁紙など）。親に relative と overflow-hidden を 付ける */
+.ui-pattern {
+  isolation: isolate;
+}
+.ui-pattern::before {
+  position: absolute;
+}
+@keyframes office-drift {
+  to {
+    transform: translate(-240px, -240px);
+  }
+}
+/* 発表の スライドは、字の じゃまに ならない ように 模様を うすく */
+.bg-slide::before {
+  opacity: 0.45;
 }
 @media print {
   .bg-pastel-page {
     background: #ffffff;
   }
+  .bg-pastel-page::before {
+    display: none;
+  }
+}
+
+/* 後ろを しずめる 幕（パネル・カード・メニューの うしろ。どの 画面でも これ 1つ） */
+.veil {
+  background-color: rgb(47 72 92 / 0.44);
 }
 
 /* 日付と 時間の 札の 空（夜は 星、昼は 朝やけ）。字は 白 */
@@ -192,7 +287,16 @@ rt {
     linear-gradient(180deg, #151d47 0%, #26346f 58%, #4b5794 100%);
 }
 .time-sky-day {
-  background: linear-gradient(180deg, #245a9f 0%, #2f73b8 62%, #4b8bc6 80%, #f3b98f 100%);
+  /* 字の 無い 左右に 雲。まん中は 白い 字が 読める 青 */
+  --puff: rgb(255 255 255 / 0.82) 98%, transparent;
+  background:
+    radial-gradient(circle 46px at 13% 31%, var(--puff)),
+    radial-gradient(circle 34px at calc(13% - 50px) calc(31% + 14px), var(--puff)),
+    radial-gradient(circle 30px at calc(13% + 52px) calc(31% + 16px), var(--puff)),
+    radial-gradient(circle 38px at 87% 21%, var(--puff)),
+    radial-gradient(circle 28px at calc(87% + 42px) calc(21% + 10px), var(--puff)),
+    radial-gradient(circle 24px at calc(87% - 42px) calc(21% + 14px), var(--puff)),
+    linear-gradient(180deg, #1f6fa3 0%, #2f86b8 55%, #8fcbdd 80%, #fbe3bd 100%);
 }
 .time-sky-town {
   position: absolute;
@@ -201,7 +305,7 @@ rt {
   background:
     var(--ui-machi, none) 50% 100% / auto 100% repeat-x,
     var(--ui-fuji, none) 76% 100% / auto 100% no-repeat;
-  opacity: 0.55;
+  opacity: 0.92;
   pointer-events: none;
 }
 .time-sky-night .time-sky-town {
@@ -209,110 +313,453 @@ rt {
   opacity: 0.8;
 }
 
-/* 仕事の 画面の 見出し（青い 海の 波の もよう。字は 白） */
+/* 仕事の 画面の 見出し（青緑に うすい 水玉。字は 白） */
 .work-head {
-  background-color: #235d82;
-  background-image:
-    radial-gradient(
-      circle at 50% 100%,
-      transparent 0 5px,
-      rgb(255 255 255 / 0.09) 5px 6.5px,
-      transparent 6.5px 10px,
-      rgb(255 255 255 / 0.09) 10px 11.5px,
-      transparent 11.5px
-    ),
-    linear-gradient(96deg, #1f4f7a 0%, #23698a 62%, #217382 100%);
-  background-size:
-    24px 12px,
-    100% 100%;
-  box-shadow: inset 0 -3px 0 rgb(245 191 59 / 0.85);
+  background-color: var(--c-teal);
+  background-image: radial-gradient(circle, rgb(255 255 255 / 0.1) 0 3px, transparent 3.6px);
+  background-size: 22px 22px;
 }
 .work-head-green {
-  background-color: #2b6353;
-  background-image:
-    radial-gradient(
-      circle at 50% 100%,
-      transparent 0 5px,
-      rgb(255 255 255 / 0.09) 5px 6.5px,
-      transparent 6.5px 10px,
-      rgb(255 255 255 / 0.09) 10px 11.5px,
-      transparent 11.5px
-    ),
-    linear-gradient(96deg, #285647 0%, #2b6b58 62%, #2a7461 100%);
+  background-color: #2b8562;
 }
 
 /* いま する ことの 帯（見出しの すぐ 下）。できたら 緑 */
 .lead-band {
   color: #4c3417;
-  background: linear-gradient(180deg, #fff9e8, #ffefc9);
-  border-bottom: 2px solid #f1d592;
+  background: #ffeeb8;
 }
 .lead-band.is-done {
   color: #14523a;
-  background: linear-gradient(180deg, #effbf3, #d6f2e1);
-  border-bottom-color: #a5dcbd;
+  background: #cdeedb;
 }
 
-/* 問いの 箱（白い 紙に オレンジの 線） */
+/* 問いの 箱（白い 紙に、うすい 黄色の ふとい ふち） */
 .ask-box {
   color: var(--color-ink);
-  background: linear-gradient(180deg, #ffffff, #fff8e9);
-  border: 2px solid #f1d592;
-  border-left: 9px solid #e58a2c;
-  box-shadow: 0 3px 0 rgb(216 195 160 / 0.45);
+  background: #fffefa;
+  border: 4px solid #ffdf94;
+  box-shadow: var(--lift-s);
 }
 
-/* クリーム色の丸いカード（3D の上でも ページの上でも やさしく読みやすい） */
-.glass {
-  background: linear-gradient(180deg, rgb(255 254 248 / 0.96), rgb(255 248 234 / 0.96));
-  color: var(--color-ink);
-  border: 2.5px solid #e6d4b3;
-  box-shadow:
-    0 2px 0 rgb(255 255 255 / 0.92) inset,
-    0 12px 30px rgb(74 52 38 / 0.16),
-    0 3px 0 rgb(216 195 160 / 0.65);
-}
-
-/* パステル虹の やさしい 枠線つき カード（ステージ選択・モーダル・セリフなど） */
-.glass-rainbow {
-  background:
-    linear-gradient(180deg, rgb(255 254 249 / 0.97), rgb(255 248 236 / 0.97)) padding-box,
-    linear-gradient(135deg, #a4e8cf 0%, #9cd9ff 36%, #e7c2ff 70%, #ffc2dc 100%) border-box;
-  color: var(--color-ink);
-  border: 3px solid transparent;
-  box-shadow:
-    0 2px 0 rgb(255 255 255 / 0.95) inset,
-    0 14px 34px rgb(74 52 38 / 0.16),
-    0 3px 0 rgb(212 195 172 / 0.55);
-}
-
-.glass-light {
-  background: linear-gradient(180deg, rgb(255 254 250 / 0.98), rgb(255 249 239 / 0.98));
-  color: var(--color-ink);
-  border: 2.5px solid #e6d4b3;
-  box-shadow:
-    0 2px 0 rgb(255 255 255 / 0.95) inset,
-    0 14px 36px rgb(74 52 38 / 0.2),
-    0 3px 0 rgb(216 195 160 / 0.7);
-}
-
-/* nanobanana の 9-slice クリーム木枠ゲームカード（ステージ詳細カード等） */
+/*
+ * ふっくらした クリームの 面。glass = 小さい 札・箱、glass-rainbow と glass-light = 画面の 上に 出る カード。
+ * わく線は 引かず、白い ふちと やわらかい かげで うかせる。
+ */
+.glass,
+.glass-rainbow,
+.glass-light,
 .game-card {
-  background: linear-gradient(180deg, rgb(255 254 249 / 0.98), rgb(255 248 236 / 0.98));
+  background: var(--paper);
   color: var(--color-ink);
-  border: 2px solid #d4b07e;
-  border-image-source: var(--ui-panel-frame);
-  border-image-slice: 44 44 44 44 fill;
-  border-image-width: 24px;
-  border-image-repeat: stretch;
-  box-shadow: 0 14px 34px rgb(74 52 38 / 0.22);
+  border: 4px solid var(--edge);
+  box-shadow: var(--lift);
+}
+.glass {
+  border-width: 3px;
+  box-shadow: var(--lift-s);
 }
 
-/* クリームカードの中の やさしい区切り箱 */
+/* クリームの カードの 中の 区切り（線では なく 色の 差で 分ける） */
 .cream-box {
-  background: linear-gradient(180deg, #faf2e2, #f5e9d3);
-  border: 1.5px solid #e6d4b3;
+  background: var(--paper-2);
+  border: 2px solid transparent;
   color: var(--color-ink);
+}
+
+/* ここからの 部品は、その場の クラス（bg-… や px-…）で 上書き できる */
+@layer components {
+  /* けい線の ある 紙（日報・メモの 書く 欄）。行の 高さ 2.25rem */
+  .paper-lined {
+    background: repeating-linear-gradient(#fffefa 0 calc(2.25rem - 2px), #dbe9ee 0 2.25rem);
+  }
+
+  /* 付箋（やること・短い メモ）。上に 半透明の テープ */
+  .sticky-note {
+    position: relative;
+    color: var(--color-ink);
+    background: linear-gradient(180deg, #fff3b4, var(--note) 70%, #ffe88c);
+    border-radius: 0.5rem 0.5rem 1.4rem 0.5rem;
+    box-shadow: var(--lift-s);
+  }
+  .sticky-note::before {
+    content: "";
+    position: absolute;
+    top: -0.4rem;
+    left: 50%;
+    width: 4.5rem;
+    height: 1rem;
+    background: rgb(126 200 184 / 0.72);
+    border-radius: 2px;
+    transform: translateX(-50%) rotate(-2deg);
+  }
+
+  /* 手帳（メモ）。左に とじた 輪 */
+  .notebook {
+    color: var(--color-ink);
+    border: solid #3f8f86;
+    border-width: 3px 3px 3px 0.95rem;
+    border-radius: 0.7rem 1.4rem 1.4rem 0.7rem;
+    background:
+      radial-gradient(circle at 50% 50%, #ffffff 0 3px, transparent 3.6px) -0.8rem 0.35rem / 0.7rem
+        1.1rem repeat-y border-box,
+      var(--paper);
+    box-shadow: var(--lift-s);
+  }
+
+  /* 小さい 札（しるし・分類）。色は tag-*。字は いつも 白 */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    padding: 0.4rem 0.8rem 0.15rem;
+    background: var(--c-brown);
+    color: #ffffff;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  .tag-green {
+    background: #23875f;
+  }
+  .tag-teal {
+    background: var(--c-teal);
+  }
+  .tag-amber {
+    background: #a8620c;
+  }
+  .tag-coral {
+    background: #c4465b;
+  }
+
+  /* 話す 人の 名札（ふきだしの 左上に、少し かたむけて 重ねる） */
+  .name-tag {
+    display: inline-block;
+    border-radius: 9999px;
+    padding: 0.55rem 1.4rem 0.25rem;
+    color: #ffffff;
+    font-size: 1.125rem;
+    font-weight: 900;
+    line-height: 1.4;
+    white-space: nowrap;
+    box-shadow: 0 3px 0 rgb(71 53 43 / 0.22);
+    transform: rotate(-3deg);
+  }
+
+  /* ふきだし（セリフ）。かどが とても 丸い */
+  .bubble {
+    position: relative;
+    color: var(--color-ink);
+    background: var(--paper);
+    border: 4px solid var(--edge);
+    border-radius: 3.6rem / 3.2rem;
+    box-shadow: var(--lift);
+  }
+  /* 「進める」の 印（ふきだしの 下で はずむ 三角） */
+  .next-mark {
+    display: block;
+    width: 1.5rem;
+    height: 1.05rem;
+    color: #f2a63a;
+    animation: next-mark 0.9s ease-in-out infinite;
+  }
+  @keyframes next-mark {
+    50% {
+      transform: translateY(0.3rem);
+    }
+  }
+
+  /*
+ * えらぶ 札（選択肢）。丸い はし・青緑に 白い 字。のせると 黄色い 輪と 指の 印。
+ * 中の はじめに <span className="opt-hand"><EmojiPic ch="👉" /></span> を 置く。選んだ 物は aria-pressed か data-on。
+ */
+  .opt {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.25rem;
+    padding: 0.6rem 2.4rem 0.35rem;
+    border-radius: 1.7rem;
+    background: var(--c-teal);
+    color: #ffffff;
+    font-weight: 800;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--c-teal-deep);
+    transition:
+      transform 0.12s var(--hop),
+      background-color 0.12s;
+  }
+  .opt:hover:not(:disabled),
+  .opt:focus-visible,
+  .opt[aria-pressed="true"],
+  .opt[data-on="true"] {
+    background: #17697a;
+    outline: 4px solid #ffcf4a;
+    outline-offset: 2px;
+  }
+  .opt:hover:not(:disabled) {
+    transform: scale(1.015);
+  }
+  .opt:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 var(--c-teal-deep);
+  }
+  .opt:disabled {
+    cursor: not-allowed;
+    background: var(--c-off);
+    box-shadow: 0 3px 0 var(--c-off-deep);
+  }
+  .opt-hand {
+    position: absolute;
+    left: 0.5rem;
+    top: calc(50% + 0.25rem);
+    font-size: 1.5rem;
+    line-height: 1;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-0.6rem, -50%);
+    transition:
+      transform 0.16s var(--hop),
+      opacity 0.1s;
+  }
+  .opt:hover:not(:disabled) .opt-hand,
+  .opt:focus-visible .opt-hand,
+  .opt[aria-pressed="true"] .opt-hand,
+  .opt[data-on="true"] .opt-hand {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+
+  /*
+ * 白い 紙の「えらぶ 札」（一覧の 1つ・設定の 1つ・まだ 決めて いない 答え）。のせると 黄色い 輪。
+ * 選んだ 物は aria-pressed="true" か data-on="true"。空いて いる 所は slot-empty。
+ */
+  .pick-card {
+    display: flex;
+    gap: 0.6rem;
+    min-height: 3rem;
+    padding: 0.65rem 0.95rem 0.45rem;
+    border: 3px solid transparent;
+    border-radius: var(--r-box);
+    background: #fffefa;
+    color: var(--color-ink);
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: var(--lift-s);
+    transition: transform 0.12s var(--hop);
+  }
+  .pick-card:hover:not(:disabled) {
+    border-color: #ffcf4a;
+    transform: scale(1.015);
+  }
+  .pick-card:active:not(:disabled) {
+    transform: translateY(2px);
+  }
+  .pick-card[aria-pressed="true"],
+  .pick-card[aria-selected="true"],
+  .pick-card[aria-checked="true"],
+  .pick-card[data-on="true"] {
+    border-color: #f0ae22;
+    background: #fff3c4;
+  }
+  .pick-card:disabled {
+    cursor: not-allowed;
+    background: #f1ecdf;
+    box-shadow: none;
+  }
+  .slot-empty {
+    display: grid;
+    place-items: center;
+    border: 3px dashed #dfcba0;
+    border-radius: var(--r-box);
+    color: #8a7462;
+    font-weight: 800;
+  }
+
+  /* やめる・とじるの 丸い ×（いつも 右上） */
+  .close-round {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 3px solid var(--edge);
+    border-radius: 9999px;
+    background: var(--c-coral);
+    color: #ffffff;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--c-coral-deep);
+    transition: transform 0.12s var(--hop);
+  }
+  .close-round:hover {
+    transform: scale(1.06);
+  }
+  .close-round:active {
+    transform: translateY(3px);
+    box-shadow: none;
+  }
+
+  /* 会社の スマホ（メニュー）。こい 紺の 本体と、うすい 模様の 壁紙 */
+  .phone-body {
+    border: 0.7rem solid #35525e;
+    border-radius: 3rem;
+    background: linear-gradient(180deg, #bfe6ec 0%, #d9f0e2 55%, #fdf0cf 100%);
+    box-shadow:
+      inset 0 0 0 3px #ffffff,
+      0 18px 36px rgb(50 44 92 / 0.3);
+  }
+  /*
+ * 仕事の 画面の 入れもの。laptop = 会社の ノートパソコン（システム・メール・コード）、clip-board = 書類を はさむ 板（用紙・明細・お知らせ）。
+ * 大きさ・overflow-hidden は 使う 所で 書く。わくの 絵（カメラ・クリップ）は border の 上に かく。
+ */
+  .laptop {
+    border: 0.65rem solid transparent;
+    border-radius: 1.8rem;
+    background:
+      radial-gradient(circle at 50% 0.33rem, #a9c6cf 0 0.13rem, transparent 0.17rem) border-box,
+      linear-gradient(var(--paper), var(--paper)) padding-box,
+      linear-gradient(#5b7a86, #3f5c68) border-box;
+    box-shadow:
+      0 0.42rem 0 -0.06rem #b7c9cd,
+      0 1.1rem 1.6rem rgb(60 50 100 / 0.26);
+  }
+  .clip-board {
+    border: solid transparent;
+    border-width: 1.35rem 0.7rem 0.7rem;
+    border-radius: 1.8rem;
+    background:
+      var(--clip) 50% 0.18rem / 9.5rem 1.9rem no-repeat border-box,
+      linear-gradient(#fffdf5, #fffaeb) padding-box,
+      repeating-linear-gradient(91deg, rgb(120 72 30 / 0.07) 0 2px, transparent 2px 13px) border-box,
+      linear-gradient(100deg, #dcb078, #cd9c62 45%, #d9ab72 70%, #c9965c) border-box;
+    box-shadow:
+      0 0.28rem 0 #a77842,
+      0 1.1rem 1.6rem rgb(60 50 100 / 0.22);
+    --clip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 152 30'%3E%3Cpath d='M60 11a16 11 0 0 1 32 0z' fill='%2393a7ae'/%3E%3Crect x='8' y='7' width='136' height='21' rx='9' fill='%23b7c7cc'/%3E%3Crect x='8' y='7' width='136' height='14' rx='7' fill='%23dbe6e8'/%3E%3Ccircle cx='24' cy='16' r='3' fill='%2393a7ae'/%3E%3Ccircle cx='128' cy='16' r='3' fill='%2393a7ae'/%3E%3C/svg%3E");
+  }
+  /* クリップボードの 紙の 見出し（帯では なく、紙に 印刷した 大きい 題） */
+  .paper-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+    padding: 0.7rem 1.1rem 0.35rem;
+    color: var(--color-ink);
+  }
+  /* 見出しの 左の 絵（丸い 四角の 地。--band で 色） */
+  .head-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 0.95rem;
+    background: #fff7e2;
+    color: #6b4a33;
+    font-size: 1.45rem;
+    line-height: 1;
+    box-shadow: 0 2px 0 rgb(40 30 60 / 0.16);
+  }
+  .paper-head .head-icon {
+    background: color-mix(in srgb, var(--band, var(--c-teal)) 26%, #fff6e0);
+  }
+  /* 板や 画面の 中の 白い 紙・札（線では なく かげで 分ける） */
+  .paper-card {
+    background: #fffefa;
+    border: 2px solid transparent;
+    border-radius: var(--r-box);
+    box-shadow: var(--lift-s);
+  }
+  /* 印刷した 紙（明細・お知らせ・レシート）。上に 色の 帯、下は 切り取りの ぎざぎざ */
+  .print-sheet {
+    position: relative;
+    background: #fffefa;
+    border-radius: 0.5rem 0.5rem 0 0;
+    box-shadow: 0 5px 12px rgb(84 66 130 / 0.16);
+  }
+  .print-sheet::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 0.5rem;
+    border-radius: 0.5rem 0.5rem 0 0;
+    background: var(--band, var(--c-teal));
+  }
+  .print-sheet::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 0.5rem;
+    background: conic-gradient(from 135deg at 50% 0, #fffefa 90deg, transparent 0) 0 0 / 0.9rem
+      0.5rem;
+  }
+  /* ネクマックスの 問い（左の 絵から しっぽが 出る 白い ふきだし） */
+  .mate-ask {
+    position: relative;
+    background: #fffefa;
+    border-radius: 1.6rem;
+    box-shadow: var(--lift-s);
+    color: var(--color-ink);
+  }
+  .mate-ask::before {
+    content: "";
+    position: absolute;
+    left: -0.8rem;
+    bottom: 1.5rem;
+    border: solid transparent;
+    border-width: 0.45rem 0.9rem 0.45rem 0;
+    border-right-color: #fffefa;
+  }
+  /* 正解・まちがいの 一言。地の 色で 分ける（字は こい 色） */
+  .say-ok,
+  .say-ng {
+    border-radius: 1.2rem;
+    padding: 0.6rem 1rem 0.35rem;
+    font-weight: 800;
+  }
+  .say-ok {
+    background: #d3f0df;
+    color: #14583c;
+  }
+  .say-ng {
+    background: #ffe0da;
+    color: #9a2f22;
+  }
+  /* アプリの アイコン（丸い 四角） */
+  .app-tile {
+    display: grid;
+    place-items: center;
+    width: 4.6rem;
+    height: 4.6rem;
+    border: 3px solid var(--edge);
+    border-radius: 1.5rem;
+    background: var(--app, #8fcfc6);
+    box-shadow: var(--lift-s);
+    transition: transform 0.16s var(--hop);
+  }
+  button:hover > .app-tile,
+  button:focus-visible > .app-tile {
+    transform: scale(1.07) rotate(-3deg);
+  }
+  button:active > .app-tile {
+    transform: scale(0.95);
+  }
+}
+@keyframes slide-up {
+  from {
+    transform: translateY(70%);
+    opacity: 0;
+  }
+}
+.slide-up {
+  animation: slide-up 0.34s cubic-bezier(0.2, 1.15, 0.4, 1) both;
+}
+
+/* 下に 続きが ある 所の、下の はしの ぼかし（pretty-scroll と いっしょに） */
+.fade-bottom {
+  mask-image: linear-gradient(#000 calc(100% - 2rem), transparent);
 }
 
 /* やさしい スクロールバー（縦型ステージ一覧・横エリアタブ） */
@@ -332,129 +779,123 @@ rt {
   background: transparent;
 }
 
+/*
+ * ボタン。1色（上が ほんの 少し 明るい）＋ 下に 3px の こい 段。押すと 段の 分だけ しずむ。字は いつも 白。
+ * btn-primary＝主（いま 押す 1つ）・btn-sky＝進む/開く・btn-sub＝ふつう・btn-coral＝やめる・btn-gold＝注目。
+ */
 @layer components {
   .btn {
+    --face: var(--c-brown);
+    --step: var(--c-brown-deep);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.48rem;
     border-radius: 9999px;
+    border: 2px solid transparent;
     padding: 0.62rem 1.3rem;
     font-weight: 800;
-    border: 2px solid transparent;
-    border-image-slice: 20 44 20 44 fill;
-    border-image-width: 14px 22px 14px 22px;
-    border-image-repeat: stretch;
     transition:
-      transform 0.09s ease,
-      box-shadow 0.16s ease,
-      filter 0.16s ease;
+      transform 0.12s var(--hop),
+      box-shadow 0.12s;
     cursor: pointer;
     user-select: none;
   }
-  .btn:hover:not(:disabled) {
-    transform: translateY(-1px);
-    filter: brightness(1.06) saturate(1.04);
-  }
-  .btn:active:not(:disabled) {
-    transform: translateY(2px);
-    filter: brightness(0.97);
-  }
-  .btn:disabled {
-    cursor: not-allowed;
-    opacity: 0.5;
-  }
-  /* nanobanana 9-slice リーフグリーン 立体ゲームボタン（濃い地＋白文字・白ふりがな） */
   .btn-primary,
   .btn-ok {
-    background: linear-gradient(180deg, #4fd99e 0%, #2ab87c 50%, #1d9663 100%);
-    border-image-source: var(--ui-btn-primary);
-    color: #ffffff;
-    text-shadow: 0 1px 2px rgb(10 72 46 / 0.52);
-    box-shadow:
-      0 3px 0 rgb(18 102 68 / 0.85),
-      0 7px 16px rgb(28 148 98 / 0.28);
+    --face: var(--c-green);
+    --step: var(--c-green-deep);
   }
-  .btn-primary:active:not(:disabled),
-  .btn-ok:active:not(:disabled) {
-    box-shadow: 0 1px 0 rgb(18 102 68 / 0.85);
-  }
-  /* nanobanana 9-slice ココアウッド サブゲームボタン（濃い地＋白文字・白ふりがな） */
-  .btn-sub,
-  .btn-ghost {
-    background: linear-gradient(180deg, #8b6953 0%, #6f5240 52%, #594031 100%);
-    border-image-source: var(--ui-btn-sub);
-    color: #ffffff;
-    text-shadow: 0 1px 2px rgb(34 20 12 / 0.52);
-    box-shadow:
-      0 3px 0 rgb(58 40 28 / 0.85),
-      0 6px 14px rgb(64 45 34 / 0.24);
-  }
-  .btn-sub:active:not(:disabled),
-  .btn-ghost:active:not(:disabled) {
-    box-shadow: 0 1px 0 rgb(58 40 28 / 0.85);
-  }
-  /* nanobanana 9-slice スカイブルー ゲームボタン（濃い地＋白文字・白ふりがな） */
   .btn-sky {
-    background: linear-gradient(180deg, #5cc2ff 0%, #3498e8 50%, #2078cc 100%);
-    border-image-source: var(--ui-btn-sky);
-    color: #ffffff;
-    text-shadow: 0 1px 2px rgb(12 58 108 / 0.52);
-    box-shadow:
-      0 3px 0 rgb(20 82 146 / 0.85),
-      0 7px 16px rgb(36 128 212 / 0.28);
+    --face: var(--c-teal);
+    --step: var(--c-teal-deep);
   }
-  .btn-sky:active:not(:disabled) {
-    box-shadow: 0 1px 0 rgb(20 82 146 / 0.85);
-  }
-  /* nanobanana 9-slice コーラルローズ ゲームボタン（濃い地＋白文字・白ふりがな） */
   .btn-coral {
-    background: linear-gradient(180deg, #f57a8e 0%, #e0526a 50%, #c73c54 100%);
-    border-image-source: var(--ui-btn-coral);
-    color: #ffffff;
-    text-shadow: 0 1px 2px rgb(108 20 38 / 0.52);
-    box-shadow:
-      0 3px 0 rgb(146 38 58 / 0.85),
-      0 7px 16px rgb(212 68 92 / 0.28);
+    --face: var(--c-coral);
+    --step: var(--c-coral-deep);
   }
-  .btn-coral:active:not(:disabled) {
-    box-shadow: 0 1px 0 rgb(146 38 58 / 0.85);
-  }
-  /* nanobanana 9-slice ハニーゴールド ゲームボタン（濃いオレンジ金地＋白文字・白ふりがな） */
   .btn-gold {
-    background: linear-gradient(180deg, #f5b93b 0%, #e08f1b 50%, #c2720c 100%);
-    border-image-source: var(--ui-btn-gold);
-    color: #ffffff;
-    text-shadow: 0 1px 2px rgb(104 54 6 / 0.56);
-    box-shadow:
-      0 3px 0 rgb(144 82 10 / 0.85),
-      0 7px 16px rgb(212 138 22 / 0.3);
+    --face: var(--c-amber);
+    --step: var(--c-amber-deep);
   }
-  .btn-gold:active:not(:disabled) {
-    box-shadow: 0 1px 0 rgb(144 82 10 / 0.85);
+  .btn-primary,
+  .btn-ok,
+  .btn-sub,
+  .btn-ghost,
+  .btn-sky,
+  .btn-coral,
+  .btn-gold {
+    background: linear-gradient(rgb(255 255 255 / 0.13), rgb(255 255 255 / 0) 70%) border-box
+      var(--face);
+    color: #ffffff;
+    box-shadow: 0 3px 0 var(--step);
+  }
+  .btn:hover:not(:disabled) {
+    transform: scale(1.02);
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 var(--step);
+  }
+  /* 押せない ときも、白ぼけに しないで 字を 読める ように（うすい 緑灰に 白い 字） */
+  .btn:disabled {
+    --face: var(--c-off);
+    --step: var(--c-off-deep);
+    cursor: not-allowed;
   }
 }
 
 .focus-ring:focus-visible,
 .btn:focus-visible,
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+textarea:focus-visible {
   outline: 3px solid var(--color-sun);
   outline-offset: 2px;
 }
 
+/* 出る とき（少し 大きく なってから もどる） */
 @keyframes pop {
-  0% {
-    transform: scale(0.92);
+  from {
+    transform: scale(0.86);
     opacity: 0;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
   }
 }
 .pop {
-  animation: pop 0.22s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  animation: pop var(--t-in) var(--hop) both;
+}
+
+/*
+ * 場面が 変わる ときの 丸い 窓（src/ui/Iris.tsx）。まん中が あいた 大きい 輪を 広げる・ちぢめる だけ（transform だけ）。
+ * 押す ことは 止めない（pointer-events: none）。
+ */
+.iris {
+  position: fixed;
+  inset: 0;
+  z-index: 101;
+  overflow: hidden;
+  pointer-events: none;
+}
+.iris::before {
+  box-sizing: border-box;
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 130vmax;
+  height: 130vmax;
+  margin: -65vmax;
+  border: 53vmax solid #d3ecec;
+  border-radius: 50%;
+  animation: iris-open 0.5s cubic-bezier(0.5, 0, 0.8, 0.7) both;
+}
+@keyframes iris-open {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(5.2);
+  }
 }
 
 @keyframes bob {
@@ -531,17 +972,16 @@ input:focus-visible {
 
 .input {
   width: 100%;
-  border-radius: 16px;
-  border: 2px solid #dcc8a4;
-  background: #ffffff;
+  border-radius: 18px;
+  border: 3px solid #ead8b4;
+  background: #fffefa;
   color: var(--color-ink);
   padding: 0.7rem 0.95rem;
   font-size: 1.05rem;
   font-weight: 700;
-  box-shadow: 0 2px 6px rgb(74 52 38 / 0.06) inset;
 }
 .input:focus {
-  border-color: #24a878;
+  border-color: #3fb58a;
 }
 .input::placeholder {
   color: rgb(71 53 43 / 0.45);
@@ -817,22 +1257,26 @@ input:focus-visible {
 .cheer-why {
   animation: cheer-why 1.45s ease-out both;
 }
-@keyframes cheer-confetti {
+/* 葉と 星が はずんで 出て、少し 落ちて 消える */
+@keyframes leaf-hop {
   0% {
-    transform: translate(0, 0) rotate(0);
+    transform: translate(0, 0) scale(0.2) rotate(0deg);
+    opacity: 0;
+  }
+  35% {
+    transform: translate(var(--cx), var(--cy)) scale(1.15) rotate(var(--rot));
     opacity: 1;
   }
-  45% {
-    transform: translate(var(--cx), var(--cy)) rotate(calc(var(--rot) * 0.5));
+  75% {
     opacity: 1;
   }
   100% {
-    transform: translate(var(--cx), calc(var(--cy) + 60px)) rotate(var(--rot));
+    transform: translate(var(--cx), calc(var(--cy) + 34px)) scale(0.8) rotate(var(--rot));
     opacity: 0;
   }
 }
-.cheer-confetti {
-  animation: cheer-confetti 1.3s cubic-bezier(0.2, 0.7, 0.4, 1) both;
+.leaf-hop {
+  animation: leaf-hop 1.3s cubic-bezier(0.2, 0.7, 0.4, 1) both;
 }
 @keyframes cheer-card {
   0% {
@@ -856,7 +1300,6 @@ input:focus-visible {
   .cheer-star,
   .cheer-plus,
   .cheer-why,
-  .cheer-confetti,
   .cheer-card {
     animation: none !important;
   }
@@ -1156,5 +1599,31 @@ input:focus-visible {
     width: 100%;
     animation: none;
     background: repeating-linear-gradient(120deg, #1686c2 0 9px, #e5eeeb 9px 15px);
+  }
+}
+
+/* 画質「かるい」では、ずっと 動く 物と はずむ 動きを 止める（src/ui/ui-skin.ts が 印を 付ける）。動きを 減らす 設定も 同じ */
+[data-quality="low"] :is(.bg-pastel-page, .ui-pattern)::before,
+[data-quality="low"] :is(.pop, .slide-up, .next-mark, .bob, .leaf-hop) {
+  animation: none;
+}
+[data-quality="low"] .iris {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.bg-pastel-page, .ui-pattern)::before,
+  :is(.slide-up, .next-mark, .leaf-hop) {
+    animation: none;
+  }
+  .iris {
+    display: none;
+  }
+  .btn,
+  .opt,
+  .opt-hand,
+  .pick-card,
+  .app-tile,
+  .close-round {
+    transition: none;
   }
 }

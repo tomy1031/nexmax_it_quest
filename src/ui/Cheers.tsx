@@ -3,6 +3,7 @@ import { playSfx } from "@/lib/audio";
 import { BASE_URL } from "@/lib/env";
 import { dropCheer, useCheers, watchCheers, type CheerEvent } from "@/lib/cheer";
 import { t } from "@/lib/t";
+import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -111,7 +112,7 @@ function StarFly({ id, reduce, delay }: { id: number; reduce: boolean; delay: nu
       data-motion="full"
     >
       <span
-        className="cheer-star absolute -translate-x-1/2 -translate-y-1/2 text-6xl text-[#f2b53a]"
+        className="cheer-star absolute -translate-x-1/2 -translate-y-1/2 text-6xl"
         style={
           {
             "--dx": `${pos.dx}px`,
@@ -121,7 +122,7 @@ function StarFly({ id, reduce, delay }: { id: number; reduce: boolean; delay: nu
         }
         aria-hidden
       >
-        ★
+        <EmojiPic ch="⭐" />
       </span>
       <span
         className="cheer-plus absolute top-6 -translate-x-1/2 rounded-full bg-[#b06d12] px-3 py-0.5 text-lg font-extrabold whitespace-nowrap text-white shadow"
@@ -133,34 +134,51 @@ function StarFly({ id, reduce, delay }: { id: number; reduce: boolean; delay: nu
   );
 }
 
-/** むらさきの 紙ふぶき（すこし）。 */
-const CONFETTI = ["#8e5bd0", "#a56ee8", "#6b3fa0", "#c58cf0", "#f2b53a", "#7a4bc0"];
+/** はずむ 小さい 葉と 星（6こ だけ）。場所は 決まって いる。 */
+const LEAVES = [
+  { x: 18, y: -74, r: -40, star: false },
+  { x: 62, y: -96, r: 20, star: true },
+  { x: 108, y: -84, r: 60, star: false },
+  { x: 150, y: -62, r: 10, star: true },
+  { x: 188, y: -78, r: 110, star: false },
+  { x: 222, y: -44, r: 40, star: false },
+] as const;
 
-/** 紙ふぶきの 1まいずつ（id から 決まる ばらつき。描くたびに 変わらない）。 */
-function confetti(seed: number) {
-  let x = (seed * 9301 + 49297) % 233280;
-  const rnd = () => {
-    x = (x * 9301 + 49297) % 233280;
-    return x / 233280;
-  };
-  return Array.from({ length: 18 }, (_, i) => {
-    const a = (-165 + (i / 17) * 150 + (rnd() * 10 - 5)) * (Math.PI / 180);
-    const d = 90 + rnd() * 90;
-    return {
-      cx: Math.cos(a) * d + 40,
-      cy: Math.sin(a) * d,
-      rot: Math.round(rnd() * 540 - 270),
-      color: CONFETTI[i % CONFETTI.length],
-      w: 6 + (i % 3) * 2,
-    };
-  });
+function Leaves() {
+  return LEAVES.map((p, i) => (
+    <svg
+      key={i}
+      viewBox="0 0 24 24"
+      className="leaf-hop absolute top-8 left-8 h-6 w-6"
+      style={
+        {
+          "--cx": `${p.x}px`,
+          "--cy": `${p.y}px`,
+          "--rot": `${p.r}deg`,
+          animationDelay: `${i * 40}ms`,
+        } as React.CSSProperties
+      }
+      aria-hidden
+    >
+      <path
+        d={
+          p.star
+            ? "M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"
+            : "M12 21C5.5 17 4.5 9 12 3c7.5 6 6.5 14 0 18z"
+        }
+        fill={p.star ? "#ffc93f" : i % 4 === 0 ? "#57b98a" : "#8fce7e"}
+        stroke={p.star ? "#ffc93f" : "none"}
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ));
 }
 
-/** はじめて 見つけた「日本の なぜ？」: 左の まん中に ネクマックスが ぴょこっと 出て、むらさきの 紙ふぶき。 */
+/** はじめて 見つけた「日本の なぜ？」: 左の まん中に ネクマックスが ぴょこっと 出て、葉と 星が はずむ。 */
 function WhyFound({ id, reduce }: { id: number; reduce: boolean }) {
   useDropAfter(id, reduce ? 1300 : 1500);
   useEffect(() => playSfx("found"), []);
-  const pieces = useMemo(() => confetti(id), [id]);
   return (
     <div
       className={`absolute top-[36%] left-4 flex items-end gap-2 ${reduce ? "" : "cheer-why"}`}
@@ -168,27 +186,10 @@ function WhyFound({ id, reduce }: { id: number; reduce: boolean }) {
       data-motion={reduce ? "reduce" : "full"}
     >
       <img src={`${BASE_URL}img/nexmax/cheer.webp`} alt="" className="h-20 w-20 object-contain" />
-      <span className="mb-3 rounded-full bg-[#6b3fa0] px-3 py-1 text-base font-extrabold whitespace-nowrap text-white shadow">
+      <span className="name-tag mb-4 bg-[#7a57a8] text-base">
         <RubyText text={t("cheer.why")} />
       </span>
-      {!reduce &&
-        pieces.map((p, i) => (
-          <span
-            key={i}
-            className="cheer-confetti absolute top-6 left-10 block rounded-[2px]"
-            style={
-              {
-                width: p.w,
-                height: p.w * 1.6,
-                background: p.color,
-                "--cx": `${p.cx}px`,
-                "--cy": `${p.cy}px`,
-                "--rot": `${p.rot}deg`,
-              } as React.CSSProperties
-            }
-            aria-hidden
-          />
-        ))}
+      {!reduce && <Leaves />}
     </div>
   );
 }
@@ -230,7 +231,7 @@ function Milestone({
   return (
     <div className="absolute inset-x-0 top-3 flex justify-center px-4">
       <div
-        className={`cream-box text-ink flex max-w-md items-center gap-3 rounded-[24px] border-4 bg-[#fffbf0] py-2 pr-5 pl-2 shadow-lg ${ev.what === "star" ? "border-[#f2b53a]" : "border-[#b38ae6]"} ${reduce ? "" : "cheer-card"}`}
+        className={`glass-rainbow flex max-w-md items-center gap-3 rounded-[var(--r-card)] py-2 pr-6 pl-2 ${reduce ? "" : "cheer-card"}`}
         data-testid="cheer-milestone"
         data-what={ev.what}
         data-n={ev.all ? "all" : ev.n}
@@ -243,8 +244,7 @@ function Milestone({
         />
         <div className="flex flex-col">
           <p className="text-xl leading-loose font-extrabold">
-            {ev.what === "star" ? "★ " : "🔎 "}
-            <RubyText text={main} />
+            <EmojiPic ch={ev.what === "star" ? "⭐" : "🔎"} /> <RubyText text={main} />
           </p>
           <p className="text-cocoa text-sm leading-loose font-bold">
             <RubyText text={sub} />

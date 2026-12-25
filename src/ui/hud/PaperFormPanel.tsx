@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { t } from "@/lib/t";
 import { formOf } from "@/lib/forms";
 import { allPassed, checkFields, type FieldResult } from "@/lib/paper-form";
+import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
 
 /** 本人の ことを 書く 欄。先生の 画面へ 文字を 送らない。 */
@@ -43,35 +44,23 @@ export function PaperFormPanel({ mode, onDone }: { mode?: string; onDone: () => 
 
   return (
     <div
-      className="pop text-ink flex max-h-[min(96vh,var(--panel-h))] w-full max-w-5xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#d9cbb3] bg-[#fffdf7] shadow-2xl"
+      className="pop text-ink clip-board flex max-h-[min(96vh,var(--panel-h))] w-full max-w-5xl flex-col overflow-hidden"
       data-testid="yform"
       data-mode={mode ?? "tennyu"}
       data-passed={passed ? "1" : "0"}
     >
-      <header
-        className="flex items-center gap-3 px-4 py-2 text-white"
-        style={{ background: spec.color }}
-      >
-        <span aria-hidden className="text-2xl">
-          {spec.icon}
-        </span>
-        <span className="text-xl font-extrabold">
-          <RubyText text={t(spec.title)} />
-        </span>
-        <span className="ml-auto font-bold">
+      <PanelHead icon={spec.icon} title={t(spec.title)} paper band={spec.color}>
+        <span className="tag ml-auto" style={{ background: spec.color }}>
           <RubyText text={t(spec.office)} />
         </span>
-      </header>
-      <p className="border-b border-[#e6d4b3] bg-[#fff4dc] px-4 py-1 text-lg font-extrabold">
+      </PanelHead>
+      <p className="lead-band mx-4 rounded-2xl px-5 pt-3.5 pb-1.5 text-lg leading-snug font-extrabold">
         <RubyText text={t(spec.help)} />
       </p>
 
-      <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto p-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,5fr)]">
+      <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto px-4 pt-4 pb-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,5fr)]">
         {/* 左: 見て 書く メモ（転入届は 家の 住所を 小さい 所から 書いて ある） */}
-        <aside
-          className="self-start rounded-2xl border-2 border-dashed border-[#c9a36a] bg-[#fff9e8] p-3"
-          data-testid="yform-memo"
-        >
+        <aside className="sticky-note self-start px-4 pt-5 pb-4" data-testid="yform-memo">
           <p className="mb-1 font-extrabold text-[#7a5418]">
             <RubyText text={t(spec.memoTitle)} />
           </p>
@@ -94,27 +83,30 @@ export function PaperFormPanel({ mode, onDone }: { mode?: string; onDone: () => 
             ))}
           </dl>
           {spec.memoNote && (
-            <p className="mt-2 rounded-xl bg-white px-2 py-1 text-sm font-extrabold text-[#2f5d8a]">
+            <p className="mt-2 rounded-xl bg-white/80 px-3 pt-2.5 pb-1 text-sm leading-snug font-extrabold text-[#17697a]">
               <RubyText text={t(spec.memoNote)} />
             </p>
           )}
         </aside>
 
         {/* 右: 申込書（紙の 形） */}
-        <section className="rounded-2xl border-2 bg-white" style={{ borderColor: spec.color }}>
+        <section
+          className="print-sheet px-2 pt-3 pb-4"
+          style={{ "--band": spec.color } as CSSProperties}
+        >
           {spec.fields.map((l) => {
             const id = l.id;
             const r = result?.[id];
             return (
               <div
                 key={id}
-                className="grid grid-cols-[8.5rem_1fr_2rem] items-center gap-2 border-b border-[#cfdcea] px-3 py-2 last:border-b-0"
+                className="grid grid-cols-[8.5rem_1fr_2rem] items-center gap-2 rounded-xl px-3 py-2 odd:bg-[#fbf3e0]"
               >
                 <div className="flex flex-col">
                   <span className="font-extrabold">
                     <RubyText text={t(l.label)} />
                   </span>
-                  <span className="text-sm font-bold text-[#57606a]">
+                  <span className="text-sm font-bold text-[#6b5a4a]">
                     <RubyText text={t(l.hint)} />
                   </span>
                 </div>
@@ -131,7 +123,7 @@ export function PaperFormPanel({ mode, onDone }: { mode?: string; onDone: () => 
                   />
                   {r && !r.ok && (
                     <span
-                      className="text-base font-extrabold text-[#b03a2e]"
+                      className="text-base leading-snug font-extrabold text-[#a33c29]"
                       data-testid={`yform-fix-${id}`}
                     >
                       <RubyText text={t(r.fix)} />
@@ -152,19 +144,16 @@ export function PaperFormPanel({ mode, onDone }: { mode?: string; onDone: () => 
         </section>
       </div>
 
-      <footer className="flex flex-wrap items-center gap-3 border-t-2 border-[#efe2c6] bg-[#fff9ec] p-3">
+      <footer className="flex flex-wrap items-center gap-3 px-5 pt-2 pb-4">
         {result && (
-          <p
-            className={`text-lg font-extrabold ${passed ? "text-[#1f7a4d]" : "text-[#b03a2e]"}`}
-            data-testid="yform-verdict"
-          >
+          <p className={`text-lg ${passed ? "say-ok" : "say-ng"}`} data-testid="yform-verdict">
             <RubyText text={t(passed ? spec.ok : "yform.ng")} />
           </p>
         )}
         {passed ? (
           <button
             type="button"
-            className="btn btn-primary ml-auto min-h-12 px-6 text-lg"
+            className="btn btn-primary ml-auto min-h-14 px-8 text-xl"
             onClick={() => {
               spec.onPass?.(texts);
               onDone();
@@ -176,7 +165,7 @@ export function PaperFormPanel({ mode, onDone }: { mode?: string; onDone: () => 
         ) : (
           <button
             type="button"
-            className="btn btn-primary ml-auto min-h-12 px-6 text-lg"
+            className="btn btn-primary ml-auto min-h-14 px-8 text-xl"
             onClick={check}
             disabled={spec.fields.every(
               (f) => !(texts[f.id] ?? "").trim() || (texts[f.id] ?? "") === (initial[f.id] ?? ""),

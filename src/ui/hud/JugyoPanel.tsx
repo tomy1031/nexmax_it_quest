@@ -9,6 +9,7 @@ import { IconBulb } from "@/ui/icons";
 import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
+import { EmojiPic } from "@/ui/EmojiPic";
 
 const QUIZ = (dressJson as DressCode).hintQuiz;
 
@@ -37,28 +38,30 @@ function HintPractice({ onDone }: { onDone: () => void }) {
 
   return (
     <div
-      className="pop text-ink flex w-full max-w-xl flex-col gap-3 rounded-[28px] border-[3px] border-[#f2d29a] bg-[#fffdf6] p-5 shadow-2xl"
+      className="glass-rainbow pop text-ink flex w-full max-w-2xl flex-col gap-3.5 rounded-[2.2rem] px-6 pt-5 pb-6"
       data-testid="jugyo-hint"
       data-ok={ok}
     >
       <div className="flex items-center gap-2">
-        <span className="grid h-10 w-10 place-items-center rounded-full bg-[#c47a14] text-white">
-          <IconBulb className="h-6 w-6" />
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#a8620c] text-white">
+          <IconBulb className="h-7 w-7" />
         </span>
-        <p className="flex-1 text-xl font-extrabold">
+        <p className="flex-1 text-2xl leading-relaxed font-black">
           <RubyText text={QUIZ.question} />
         </p>
         <SpeakButton text={QUIZ.question} who="teacher" variant="icon" testid="jugyo-speak" />
       </div>
 
       {/* 見る 物: お知らせの 小さな カード */}
-      <div className="flex flex-col gap-1 rounded-2xl border-2 border-[#d9e5f2] bg-[#f4f8fd] p-3">
-        <p className="text-sm font-extrabold text-[#5b7bb0]">📩 #onboarding</p>
+      <div className="rounded-[1.6rem] rounded-tl-sm bg-white px-5 pt-3 pb-3 shadow-[var(--lift-s)]">
+        <p className="text-base font-extrabold text-[#17697a]">
+          <EmojiPic ch="📩" /> #onboarding
+        </p>
         {QUIZ.card.map((c) => (
           <p
             key={c.id}
             data-hint-target={c.id}
-            className={`rounded-lg px-2 py-0.5 text-base font-bold`}
+            className="rounded-xl px-2 pt-1 text-lg leading-relaxed font-bold"
           >
             <RubyText text={c.text} />
           </p>
@@ -66,13 +69,13 @@ function HintPractice({ onDone }: { onDone: () => void }) {
       </div>
 
       <div
-        className={`rounded-2xl p-1 ${used ? "" : "ring-4 ring-[#f6c56b]"}`}
+        className={`rounded-[2rem] p-1.5 ${used ? "" : "bg-[#ffeeb8]"}`}
         data-testid="jugyo-hint-wrap"
       >
         <HintLadder ladder={QUIZ.ladder} />
       </div>
       {!used && (
-        <p className="text-center text-base font-bold text-[#8a5a12]">
+        <p className="text-center text-lg font-bold text-[#7a3f10]">
           <RubyText text={t("jugyo.hint.locked")} />
         </p>
       )}
@@ -82,7 +85,7 @@ function HintPractice({ onDone }: { onDone: () => void }) {
           <button
             key={o}
             type="button"
-            className={`btn min-h-12 min-w-24 text-xl ${pick === i ? (ok ? "btn-primary" : "border-[#c9826f] bg-[#fdf1ed]") : "btn-ghost"}`}
+            className={`btn min-h-16 min-w-32 text-2xl ${pick === i ? (ok ? "btn-primary" : "btn-coral") : "btn-ghost"}`}
             onClick={() => choose(i)}
             disabled={!used || ok}
             data-testid={`jugyo-option-${i}`}
@@ -95,7 +98,7 @@ function HintPractice({ onDone }: { onDone: () => void }) {
 
       {pick !== null && (
         <p
-          className={`text-center text-lg font-extrabold ${ok ? "stamp text-[#1f7a4d]" : "text-[#8a3a26]"}`}
+          className={`text-center text-xl font-extrabold ${ok ? "say-ok pop" : "say-ng"}`}
           data-testid="jugyo-verdict"
           data-ok={ok}
         >
@@ -106,7 +109,7 @@ function HintPractice({ onDone }: { onDone: () => void }) {
         <div className="flex justify-end">
           <button
             type="button"
-            className="btn btn-primary min-h-12 px-8 text-lg"
+            className="btn btn-primary min-h-14 px-10 text-xl"
             onClick={onDone}
             data-testid="jugyo-next"
           >
@@ -121,29 +124,35 @@ function HintPractice({ onDone }: { onDone: () => void }) {
 function StopCard({ onDone }: { onDone: () => void }) {
   return (
     <div
-      className="pop text-ink flex w-full max-w-2xl flex-col items-center gap-3 rounded-[28px] border-[3px] border-[#a9dcc0] bg-[#f6fffa] p-6 text-center shadow-2xl"
+      className="glass-rainbow pop text-ink flex w-full max-w-2xl flex-col items-center gap-4 rounded-[2.2rem] px-6 pt-6 pb-7 text-center"
       data-testid="jugyo-stop"
     >
       <span aria-hidden className="bob text-6xl">
-        ✋
+        <EmojiPic ch="✋" />
       </span>
-      <p className="text-2xl font-extrabold text-[#1f6b4a]">
+      <p className="text-3xl leading-relaxed font-black text-[#1f6b4a]">
         <RubyText text={t("jugyo.stop.title")} />
       </p>
       <div className="flex items-center gap-2 text-4xl" aria-hidden>
-        <span>🧑</span>
-        <span className="text-2xl">💬</span>
-        <span>🧑</span>
+        <span>
+          <EmojiPic ch="🧑" />
+        </span>
+        <span className="text-2xl">
+          <EmojiPic ch="💬" />
+        </span>
+        <span>
+          <EmojiPic ch="🧑" />
+        </span>
       </div>
-      <p className="text-lg font-extrabold">
+      <p className="text-2xl leading-relaxed font-extrabold">
         <RubyText text={t("jugyo.stop.say")} />
       </p>
-      <p className="rounded-xl bg-white px-3 py-1 text-base font-bold text-[#57606a]">
-        🎓 <RubyText text={t("jugyo.stop.senpai")} />
+      <p className="rounded-full bg-[#ffeeb8] px-6 pt-3.5 pb-2 text-lg leading-snug font-bold text-[#7a3f10]">
+        <EmojiPic ch="🎓" /> <RubyText text={t("jugyo.stop.senpai")} />
       </p>
       <button
         type="button"
-        className="btn btn-primary min-h-12 px-8 text-lg"
+        className="btn btn-primary min-h-14 px-10 text-xl"
         onClick={() => {
           playSfx("ok");
           onDone();

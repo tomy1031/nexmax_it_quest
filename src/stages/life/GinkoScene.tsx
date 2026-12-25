@@ -1,12 +1,14 @@
+import { OfficeGreens, type GreenAt } from "@/factory/office-greens";
 import { LifeFinish } from "./LifeFinish";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
+import { PartsArt } from "@/factory/art-parts";
 import { FLAT, glowMaterial } from "@/factory/kit";
 import { Prop } from "@/factory/props";
 import { drawRuby, measureRuby } from "@/factory/text-canvas";
-import { ShopOutside } from "@/factory/town-backdrop";
+import { ShopOutside } from "@/factory/shop-street";
 import { getWrittenName } from "@/lib/paper-form";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
@@ -18,6 +20,7 @@ import {
   atmGlassGeometry,
   BENCH_ROWS,
   CALL_POS,
+  CLERK_Y,
   CLERK_Z,
   COUNTER_Y,
   COUNTER_Z,
@@ -90,14 +93,17 @@ const CLERK: AvatarConfig = {
   outfit: "suit",
   figure: "m",
   hair: "#2a2a2a",
-  hairStyle: "side",
+  hairStyle: "center",
   height: 168,
-  eyes: "smile",
+  eyes: "softRound",
   suit: "#2f6a50",
   shirt: "#ffffff",
   tie: "#c9a54a",
   pants: "#2f3a3c",
   bag: false,
+  mouth: "open",
+  suitStyle: "three",
+  bagStyle: "none",
 } as AvatarConfig;
 
 /** ほかの 窓口の 人。 */
@@ -168,6 +174,13 @@ function useWaiting(id: string): boolean {
 
 const INK = "#3b2c23";
 const LED = "#ffb347";
+
+/** 植木（入口の 両がわ・窓口の 横）。 */
+const GREENS: GreenAt[] = [
+  { p: [-6.5, 0, 4.4], kind: "leafy" },
+  { p: [1.6, 0, 4.4], kind: "palm" },
+  { p: [2.05, 0, -2.85], s: 0.95, kind: "leafy" },
+];
 
 export function GinkoScene() {
   const hakkenFace: V3 = [HAKKEN_POS[0], 1.22, HAKKEN_POS[2] + 0.1];
@@ -315,6 +328,7 @@ export function GinkoScene() {
       <color attach="background" args={["#b8e8ff"]} />
       <ShopOutside front={FRONT_Z} seed={31} />
       <mesh geometry={room} material={FLAT} />
+      <PartsArt geo={room} />
       <LifeFinish kind="bank" />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />
       <mesh geometry={atmGlass} material={glassMat} raycast={() => null} />
@@ -502,7 +516,7 @@ export function GinkoScene() {
         disabled={!showW3}
       >
         <group position={[W3, 0, CLERK_Z]}>
-          <group rotation={[0, away ? Math.PI : 0, 0]}>
+          <group position={[0, CLERK_Y, 0]} rotation={[0, away ? Math.PI : 0, 0]}>
             <Suspense fallback={null}>
               <Chibi
                 config={CLERK}
@@ -518,7 +532,7 @@ export function GinkoScene() {
         </group>
       </Interactable>
       {STAFF.map((s, i) => (
-        <group key={i} position={[s.x, 0, CLERK_Z]}>
+        <group key={i} position={[s.x, CLERK_Y, CLERK_Z]}>
           <Suspense fallback={null}>
             <Chibi config={s.look} motion={i % 2 ? "talking" : "idle"} phase={i * 1.3} />
           </Suspense>
@@ -527,7 +541,7 @@ export function GinkoScene() {
       {VISITORS.map((v, i) => (
         <group key={i} position={v.pos} rotation={[0, v.yaw, 0]}>
           <Suspense fallback={null}>
-            <Chibi config={v.look} motion={v.motion} phase={i * 1.1} />
+            <Chibi detail="far" config={v.look} motion={v.motion} phase={i * 1.1} />
           </Suspense>
         </group>
       ))}
@@ -615,9 +629,7 @@ export function GinkoScene() {
       )}
 
       {/* 植木・時計・ソファ */}
-      <Prop url="home/plant" position={[-6.5, 0, 4.4]} />
-      <Prop url="home/plant" position={[1.6, 0, 4.4]} />
-      <Prop url="home/plant" position={[2.05, 0, -2.85]} />
+      <OfficeGreens at={GREENS} />
       <Prop url="station/wall-clock" position={[-6.98, 0, -2.4]} rotationY={Math.PI / 2} />
       <Prop url="office/recycling" position={[-6.5, 0, -2.7]} rotationY={Math.PI / 2} />
       <Prop url="station/extinguisher" position={[6.85, 0, -0.4]} rotationY={-Math.PI / 2} />

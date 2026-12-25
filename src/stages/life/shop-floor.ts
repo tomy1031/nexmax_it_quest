@@ -76,7 +76,7 @@ export function floorFinish(kind: Interior) {
   const [width, depth] = rooms[kind],
     z = kind === "clinic" ? 1.9 : 0;
   const canvas = document.createElement("canvas");
-  const ppm = 64;
+  const ppm = 80;
   canvas.width = Math.round(width * ppm);
   canvas.height = Math.round(depth * ppm);
   const ctx = canvas.getContext("2d")!;
@@ -97,46 +97,76 @@ export function floorFinish(kind: Interior) {
     ctx.fillRect(-1, -1, 2, 2);
     ctx.restore();
   };
+  // うすい 四角の 光（天井の 明かりの うつりこみ・窓の 日だまり）。ふちを ぼかす
+  const sheen = (x: number, y: number, w: number, d: number, alpha: number) => {
+    for (let i = 0; i < 6; i++) {
+      const g = i * 0.05;
+      ctx.fillStyle = `rgba(255,252,240,${alpha / 6})`;
+      ctx.beginPath();
+      ctx.roundRect(x - w / 2 + g, y - d / 2 + g, w - g * 2, d - g * 2, 0.08);
+      ctx.fill();
+    }
+  };
   const woody = kind === "izakaya";
   const civic = kind === "ward" || kind === "bank";
   const top = -depth / 2 + z;
-  if (kind !== "lunch") {
-    fill(-width / 2, top, width, depth, woody ? "#3c222188" : "#b9916044");
-    const step = woody ? 0.21 : 1;
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  if (woody) {
+    fill(-width / 2, top, width, depth, "#3c222188");
+    const step = 0.21;
     for (let row = 0; row < depth / step; row++) {
       const y = top + step * row;
       for (let k = -1; k < width; k++) {
-        const x = k - width / 2 + (woody ? (row * 0.337) % 1 : 0);
-        if (woody) {
-          fill(
-            x + 0.006,
-            y + 0.006,
-            0.99,
-            0.197,
-            ["#9e583dbb", "#884125a8", "#8f5036cc", "#bf7042b5"][(row * 7 + k + 4) % 4]!,
-          );
-          for (let i = 0; i < 5; i++)
-            fill(x + 0.075 * i, y + 0.035 * i + 0.012, 0.6, 0.009, "#f3ab7739");
-        } else {
-          fill(x + 0.006, y + 0.006, 0.99, 0.99, kind === "sample" ? "#fff2dd20" : "#ffeed252");
-          fill(x, y, 1, 0.012, "#73553844");
-          fill(x, y, 0.012, 1, "#73553844");
-          if (kind === "sample") {
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.rotate(Math.PI / 4);
-            fill(-0.035, -0.035, 0.07, 0.07, "#704737");
-            ctx.restore();
-          }
-        }
+        const x = k - width / 2 + ((row * 0.337) % 1);
+        fill(
+          x + 0.006,
+          y + 0.006,
+          0.99,
+          0.197,
+          ["#b57043c8", "#a36238b8", "#ab6a40cc", "#c98350b8"][(row * 7 + k + 4) % 4]!,
+        );
+        for (let i = 0; i < 5; i++)
+          fill(x + 0.075 * i, y + 0.035 * i + 0.012, 0.6, 0.009, "#f3ab7739");
       }
     }
+  } else if (kind !== "lunch") {
+    // みがいた 石の タイル。1まいは 足 2つ分くらい（大きいと 体育館に 見える）
+    const sample = kind === "sample";
+    const step = sample ? 0.4 : civic ? 0.6 : 0.5;
+    const cols = Math.ceil(width / step);
+    const tones = ["#fffaf03a", "#ead9bd26", "#f7ecd630", "#efe0c824"];
+    for (let row = 0; row < depth / step; row++)
+      for (let k = 0; k < cols; k++) {
+        const x = -width / 2 + k * step;
+        const y = top + row * step;
+        const tone = sample
+          ? (row + k) % 2
+            ? "#a9d9bcb4"
+            : "#fff6e6b0"
+          : tones[Math.floor(rnd() * 4)]!;
+        fill(x, y, step, step, tone);
+        fill(x, y, step, 0.01, "#a58c6c42");
+        fill(x, y, 0.01, step, "#a58c6c42");
+        fill(x + 0.012, y + 0.012, step - 0.02, 0.012, "#fffdf55c");
+        // 石の つぶ
+        for (let i = 0; i < 7; i++)
+          fill(
+            x + 0.03 + rnd() * (step - 0.07),
+            y + 0.03 + rnd() * (step - 0.07),
+            0.016 + rnd() * 0.02,
+            0.016 + rnd() * 0.016,
+            ["#c7a98a50", "#ffffff80", "#a9a29a42", "#d9b48a50"][i % 4]!,
+          );
+      }
   }
   // カーペットに石目の継ぎ目が乗らないようにする。
   if (civic) {
     const w = kind === "bank" ? 7.35 : 7.65;
     const x = kind === "bank" ? -2 : -1.5;
     ctx.clearRect(x - w / 2, -0.99, w, 3.78);
+    // 入口の マットも 同じ
+    ctx.clearRect(3.7, 3.85, 1.8, 1.0);
   }
   if (civic || kind === "clinic" || kind === "lunch") {
     ctx.save();
@@ -150,17 +180,24 @@ export function floorFinish(kind: Interior) {
       ctx.translate(-2.4, 5);
       ctx.transform(1, 0, 0.57, 1, 0, 0);
     }
-    for (let i = 0; i < 6; i++)
-      for (let j = 0; j < 3; j++) fill(i * 1.29, j * 0.77, 1.21, 0.718, "#ffdf984a");
+    // 窓 2つ分の 日だまり（わくの 十字の かげが 入る）
+    for (const i of [0, 1])
+      for (const k of [0, 1])
+        for (const j of [0, 1]) sheen(0.7 + i * 2.7 + k * 0.84, 0.5 + j * 0.86, 0.78, 0.8, 0.26);
     ctx.restore();
   }
   if (woody) {
-    for (const x of [1.3, 2.45, 3.6, 4.5]) spot(x, -1.86, 0.85, 1.55, "#ffaf476e");
-    spot(0.28, 2.3, 2.35, 2.65, "#ffa62655");
+    for (const x of [1.3, 2.45, 3.6, 4.5]) spot(x, -1.86, 0.85, 1.55, "#ffe3a04c");
+    spot(0.28, 2.3, 2.35, 2.65, "#ffb95c40");
   }
-  if (kind === "market" || kind === "pharmacy" || kind === "konbini") {
-    for (const x of [-3.2, -0.35, 2.6])
-      for (const y of [-2.6, 0.1, 2.6]) spot(x, y, 1.4, 1.1, "#fff9d591");
+  // 天井の 明かりの うつりこみ（場面の 明かりと 同じ 列）
+  if (kind === "market") {
+    for (const y of [-1, 1, 3]) for (const x of [-4.2, -1.4, 1.4, 4.2]) sheen(x, y, 1.7, 0.4, 0.3);
+  } else if (kind === "konbini") {
+    for (const y of [-2.6, -0.7, 1.2, 3])
+      for (const x of [-3.6, -1.2, 1.2]) sheen(x, y, 1.5, 0.4, 0.3);
+  } else if (kind === "pharmacy") {
+    for (const y of [-2.2, 0, 2.5]) for (const x of [-3, 0, 3]) sheen(x, y, 1.6, 0.4, 0.3);
   }
   const shade = ([x, y, w, d]: Footprint) => {
     ctx.save();

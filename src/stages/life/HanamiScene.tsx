@@ -1,12 +1,13 @@
 import charactersJson from "@content/characters.json";
 import { useFrame } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import { Panorama } from "@/factory/art";
+import { Foliage } from "@/factory/foliage";
 import { FLAT, merge, paint } from "@/factory/kit";
-import { cherryRecolor, Many, SkyDome } from "@/factory/props";
+import { SkyDome } from "@/factory/props";
 import { PetalFall } from "@/factory/season-parts";
 import { playSfx } from "@/lib/audio";
-import { useSceneSeason } from "@/lib/season";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
@@ -18,12 +19,14 @@ import {
   cupGeo,
   dangoGeometry,
   drinksGeometry,
-  EDGE_TREES,
-  FAR_TREES,
   farGeometry,
   foldedGeo,
   ground,
+  GROVE,
   lanternGeometry,
+  LAWN_AREA,
+  path,
+  PATH_AREA,
   river,
   ROOT,
   rootsGeometry,
@@ -88,7 +91,7 @@ const HENDY = {
 } as AvatarConfig;
 const MATES = [
   { ...npcLook(4, "casual"), bag: false, coat: "#e7b04a" },
-  { ...npcLook(9, "casual"), bag: false, coat: "#5aa07a" },
+  { ...npcLook(9, "casual", { rookie: true }), bag: false, coat: "#5aa07a" },
 ] as AvatarConfig[];
 
 /** シートの 上の 席（まん中からの ずれ・向き）。 */
@@ -160,7 +163,6 @@ export function HanamiScene() {
     showPlayer: true,
   });
 
-  const season = useSceneSeason();
   const low = useSettings((s) => s.quality) === "low";
   const waiting = usePlay((s) => s.waitingFor);
   const section = usePlay((s) => s.sectionId);
@@ -255,22 +257,18 @@ export function HanamiScene() {
       <SkyDome />
       <mesh geometry={geo.far} material={FLAT} raycast={() => null} />
       <mesh geometry={geo.lanterns} material={FLAT} raycast={() => null} />
-      <Surface draw={river} extent={[-18, -40, -6, 22]} y={-0.12} shadow={false} />
-      <Surface draw={ground} extent={[-6.4, -18, 11.6, 11]} y={0.012} />
+      <Surface draw={river} extent={[-18, -40, -6, 22]} y={-0.12} shadow={false} surf={null} />
+      <Surface surf="grass" draw={ground} extent={[...LAWN_AREA]} y={0.012} />
+      <Surface surf="stucco" draw={path} extent={[...PATH_AREA]} y={0.014} shadow={false} />
       <WalkSurface size={[18, 26]} center={[2, -3]} />
       <Boat />
-      <Suspense fallback={null}>
-        <Many
-          url="street/cherry"
-          at={[...TREES, ...EDGE_TREES, ...FAR_TREES]}
-          recolor={cherryRecolor(season)}
-        />
-      </Suspense>
+      <Panorama name="horizon-day" radius={78} height={38} y={-3.4} at={[4, -8]} repeat={3} />
+      <Foliage trees={GROVE} />
       <PetalFall trees={petalTrees} />
       <PetalStorm since={storm} />
 
       <Board
-        position={[2.7, 1.2, 4.0]}
+        position={[2.8, 0.8, 6.3]}
         rotationY={-0.25}
         size={[1.7, 0.5]}
         text={t("hanami.sign.park")}
@@ -542,15 +540,18 @@ export function HanamiScene() {
 const STALL_LOOK = {
   ...DEFAULT_AVATAR,
   outfit: "casual",
-  casualStyle: "tshirt",
+  casualStyle: "apron",
   figure: "f",
   hair: "#4a3326",
-  hairStyle: "bun",
+  hairStyle: "twinbun",
   height: 158,
-  eyes: "smile",
+  eyes: "softSparkle",
   coat: "#e8799b",
   pants: "#4a4d55",
   bag: false,
+  coat2: "#fff4ec",
+  mouth: "happy",
+  bagStyle: "none",
 } as AvatarConfig;
 
 /** 広がる シート（しいた ときだけ、まん中から 広がる）。 */
@@ -599,6 +600,7 @@ function OtherGroup({
       ).map(([x, z, r], i) => (
         <group key={i} position={[x, TOP, z]} rotation={[0, r, 0]}>
           <Chibi
+            detail="far"
             config={{ ...npcLook(seed + i, "casual"), bag: false }}
             motion={i === 0 ? "talking" : "sitting"}
             seated

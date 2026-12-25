@@ -7,6 +7,7 @@ import { t } from "@/lib/t";
 import { buildOptions } from "@/lib/word-check";
 import { WORDS, wordById } from "@/lib/words";
 import { playActions, usePlay } from "@/stages/play-store";
+import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 import { WordPicture } from "@/ui/hud/WordCard";
 import { IconCheck, IconClose } from "@/ui/icons";
@@ -24,7 +25,7 @@ export function WordCheck() {
   const sectionId = usePlay((s) => s.sectionId);
   if (!ids || ids.length === 0) return null;
   return (
-    <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-[#3b2c23]/45 px-2 pt-[var(--hud-bar)] pb-2 sm:px-4 sm:pb-4">
+    <div className="veil pointer-events-auto absolute inset-0 grid place-items-center px-2 pt-[var(--hud-bar)] pb-2 sm:px-4 sm:pb-4">
       <CheckCard key={`${sectionId}:${ids.join(",")}`} ids={ids} />
     </div>
   );
@@ -47,7 +48,7 @@ function CheckCard({ ids }: { ids: string[] }) {
     const allOk = okCount === total;
     return (
       <div
-        className="glass-rainbow pop text-ink flex w-full max-w-xl flex-col items-center gap-4 rounded-[30px] p-6 text-center"
+        className="glass-rainbow pop text-ink flex w-full max-w-xl flex-col items-center gap-4 rounded-[var(--r-card)] p-7 text-center"
         data-testid="word-check-result"
       >
         <h3 className="text-xl font-extrabold">
@@ -117,12 +118,12 @@ function CheckCard({ ids }: { ids: string[] }) {
 
   return (
     <div
-      className="glass-rainbow pop text-ink flex max-h-full w-full max-w-xl flex-col gap-3 overflow-y-auto rounded-[30px] px-3 py-4 sm:px-6 sm:py-5"
+      className="glass-rainbow pop text-ink flex max-h-full w-full max-w-2xl flex-col gap-3 overflow-y-auto rounded-[var(--r-card)] px-3 py-4 sm:px-7 sm:py-5"
       data-testid="word-check"
     >
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="rounded-full bg-[linear-gradient(180deg,#30c286,#1c9565)] px-3.5 py-1 text-sm font-extrabold text-white shadow-xs">
+          <span className="name-tag bg-[var(--c-green)] text-lg">
             <RubyText text={t("check.title")} />
           </span>
           <div className="flex items-center gap-2">
@@ -134,24 +135,23 @@ function CheckCard({ ids }: { ids: string[] }) {
                 aria-expanded={showEnHint}
                 data-testid="word-check-en-hint"
               >
-                <span aria-hidden="true">💡 </span>
+                <span aria-hidden="true">
+                  <EmojiPic ch="💡" />{" "}
+                </span>
                 <RubyText text={t(showEnHint ? "check.enHintHide" : "check.enHint")} />
               </button>
             )}
             <span
-              className="text-ink rounded-full bg-[#f4e8d2] px-3 py-0.5 text-sm font-extrabold"
+              className="text-ink rounded-full bg-[#fff0bd] px-4 py-1 text-lg font-extrabold"
               data-testid="word-check-count"
             >
               {t("check.count", { n: index + 1, total })}
             </span>
           </div>
         </div>
-        <div
-          className="h-2.5 w-full overflow-hidden rounded-full border border-[#e3d1b2] bg-[#f7efe0]"
-          aria-hidden
-        >
+        <div className="h-4 w-full overflow-hidden rounded-full bg-[#f3e8d0] p-[3px]" aria-hidden>
           <div
-            className="h-full rounded-full bg-[linear-gradient(90deg,#36c78d,#39a8f0,#c88cf5)] transition-all duration-300"
+            className="h-full rounded-full bg-[#2f9b6e] transition-all duration-300"
             style={{
               width: `${Math.round(((index + (answered ? 1 : 0)) / Math.max(1, total)) * 100)}%`,
             }}
@@ -161,16 +161,19 @@ function CheckCard({ ids }: { ids: string[] }) {
       <p className="text-center text-lg font-extrabold">
         <RubyText text={t("check.ask")} />
       </p>
-      <div className="cream-box flex items-center gap-4 rounded-3xl px-4 py-3">
+      <div className="cream-box flex items-center gap-3 rounded-[var(--r-box)] px-3 py-3 sm:gap-5 sm:px-4 [&>img]:size-24 sm:[&>img]:size-36">
         {word && <WordPicture word={word} size="md" />}
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <p className="text-xl leading-loose font-extrabold" data-testid="word-check-easy">
+          <p
+            className="text-xl leading-loose font-extrabold sm:text-2xl"
+            data-testid="word-check-easy"
+          >
             <RubyText text={word?.easy ?? ""} />
           </p>
           {showEnHint && word?.en && (
             <p
               lang="en"
-              className="w-fit rounded-full bg-[#5c463a] px-3 py-0.5 text-sm font-extrabold text-white"
+              className="w-fit text-xl font-extrabold text-[#8a5a34]"
               data-testid="word-check-en-text"
             >
               {word.en}
@@ -185,17 +188,17 @@ function CheckCard({ ids }: { ids: string[] }) {
           const isPicked = id === picked;
           // 答えたあと: 正しい ものは 緑、まちがえて 選んだ ものは 赤（どちらも 白い 字）
           const color = !answered
-            ? "btn-ghost"
+            ? "opt"
             : isAnswer
-              ? "border-[#18825a] bg-[#1f9b6c] text-white shadow-[0_4px_0_#136848]"
+              ? "btn border-[#18825a] bg-[#1f9b6c] text-white shadow-[0_4px_0_#136848]"
               : isPicked
-                ? "border-[#b83a4b] bg-[#d94f61] text-white shadow-[0_4px_0_#9c2f3e]"
-                : "btn-ghost opacity-80";
+                ? "btn border-[#b83a4b] bg-[#d94f61] text-white shadow-[0_4px_0_#9c2f3e]"
+                : "opt opacity-70";
           return (
             <button
               key={id}
               type="button"
-              className={`btn ${color} justify-between py-1.5 text-2xl`}
+              className={`${color} w-full justify-between py-1.5 text-2xl`}
               onClick={() => choose(id)}
               aria-disabled={answered}
               data-testid={`word-check-option-${id}`}
@@ -212,7 +215,7 @@ function CheckCard({ ids }: { ids: string[] }) {
       </div>
       {answered && (
         <div
-          className={`pop flex items-center gap-3 rounded-[22px] border-4 px-4 py-2 ${ok ? "border-[#23a86b] bg-[#ecfdf3] text-[#115235]" : "border-[#e25868] bg-[#fff2f2] text-[#7a1e28]"}`}
+          className={`pop flex items-center gap-3 px-5 py-2.5 ${ok ? "say-ok" : "say-ng"}`}
           role="status"
           data-testid="word-check-verdict"
           data-ok={ok}
@@ -240,7 +243,7 @@ function CheckCard({ ids }: { ids: string[] }) {
             <RubyText text={t("check.compare")} />
           </summary>
           <dl className="mt-2 grid gap-2 sm:grid-cols-2" data-testid="word-check-comparison">
-            <div className="min-w-0 rounded-xl bg-[#fff2f2] p-2">
+            <div className="min-w-0 rounded-[1.1rem] bg-[#fde3e6] px-4 py-2">
               <dt className="flex flex-wrap items-baseline gap-x-1">
                 <RubyText text={t("check.selectedWord")} className="whitespace-nowrap" />
                 <RubyText text={"「" + selectedWord.word + "」"} className="font-extrabold" />
@@ -249,7 +252,7 @@ function CheckCard({ ids }: { ids: string[] }) {
                 <RubyText text={selectedWord.easy} />
               </dd>
             </div>
-            <div className="min-w-0 rounded-xl bg-[#ecfdf3] p-2">
+            <div className="min-w-0 rounded-[1.1rem] bg-[#d6f0e3] px-4 py-2">
               <dt className="flex flex-wrap items-baseline gap-x-1">
                 <RubyText text={t("check.correctWord")} className="whitespace-nowrap" />
                 <RubyText text={"「" + word.word + "」"} className="font-extrabold" />

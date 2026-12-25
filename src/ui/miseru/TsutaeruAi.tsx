@@ -14,6 +14,7 @@ import { usePageEdit } from "@/ui/miseru/use-page-edit";
 import { usePageImages } from "@/ui/miseru/use-page-images";
 import { useVoice } from "@/ui/miseru/use-voice";
 import { RubyText } from "@/ui/RubyText";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 
 const { ui: UI, ai: AI } = MISERU;
 
@@ -29,7 +30,7 @@ export function OwnTop({ onSet }: { onSet: (text: string) => void }) {
         onClick={() => setOpen(true)}
         data-testid="miseru-own-open"
       >
-        ✍️ <RubyText text={UI.ownTopOpen} />
+        <EmojiPic ch="✍️" /> <RubyText text={UI.ownTopOpen} />
       </button>
     );
   return (
@@ -50,12 +51,12 @@ export function OwnTop({ onSet }: { onSet: (text: string) => void }) {
         placeholder={UI.ownTopPlace}
         aria-label={UI.ownTopPlace}
         onChange={(e) => setText(e.target.value)}
-        className="text-ink min-h-12 min-w-48 flex-1 rounded-2xl border-2 border-[#8a7357] bg-white px-3 text-lg font-bold outline-none placeholder:text-base placeholder:text-[#7a6a58] focus:border-[#2f7d5b]"
+        className="input min-h-14 min-w-48 flex-1 text-lg font-bold placeholder:text-base placeholder:text-[#7a6a58]"
         data-testid="miseru-own-input"
       />
       <button
         type="submit"
-        className="btn btn-primary"
+        className="btn btn-primary min-h-14 px-6 text-xl"
         disabled={!text.trim()}
         data-testid="miseru-own-set"
       >
@@ -71,10 +72,12 @@ export function AiLine({ lines }: { lines: readonly string[] }) {
   return (
     <p
       role="status"
-      className="flex items-start gap-2 rounded-2xl border-2 border-[#9dbbe0] bg-[#eef5ff] px-3 pt-2 pb-1 text-lg leading-[1.9] font-bold"
+      className="flex items-start gap-2 rounded-[1.4rem] rounded-tl-sm bg-[#d6eef7] px-4 pt-2.5 pb-1 text-lg leading-[1.9] font-bold"
       data-testid="miseru-ai"
     >
-      <span aria-hidden>🤖</span>
+      <span aria-hidden>
+        <EmojiPic ch="🤖" />
+      </span>
       <span>
         <GlossText text={lines.join(" ")} />
       </span>
@@ -136,16 +139,16 @@ export function TsutaeruAi({ onDone }: { onDone: () => void }) {
   if (!ready) return null;
   const memos = heard.map((id) => zairyoById(id)).filter((z) => z !== undefined);
   return (
-    <div className="pointer-events-auto fixed inset-0 z-20 flex items-center justify-center bg-[#3b2c23]/45 px-1 pt-[var(--hud-bar)] pb-1 sm:px-3 sm:pb-3">
+    <div className="veil pointer-events-auto fixed inset-0 z-20 flex items-center justify-center px-1 pt-[var(--hud-bar)] pb-1 sm:px-3 sm:pb-3">
       <div
-        className="pop text-ink flex h-full w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#d9cbb3] bg-[#fffdf7] shadow-2xl sm:flex-row"
+        className="laptop pop text-ink flex h-full w-full max-w-6xl flex-col overflow-hidden sm:flex-row"
         data-testid="miseru"
         data-mode="tsutaeru"
       >
-        <div className="flex max-h-[52%] shrink-0 flex-col gap-2.5 overflow-y-auto p-3 sm:max-h-none sm:w-[42%] sm:max-w-[430px] [&>*]:shrink-0">
+        <div className="flex max-h-[52%] shrink-0 flex-col gap-2.5 overflow-y-auto px-5 pt-3 pb-3 sm:max-h-none sm:w-[42%] sm:max-w-[430px] [&>*]:shrink-0">
           <div>
-            <h3 className="text-xl leading-[1.9] font-extrabold">
-              📒 <RubyText text={UI.memoTitle} />
+            <h3 className="text-2xl leading-[1.8] font-black text-[#17697a]">
+              <EmojiPic ch="📒" /> <RubyText text={UI.memoTitle} />
             </h3>
             <p className="text-base leading-[1.9] font-bold">
               <RubyText text={memos.length > 1 ? UI.memoLead : UI.memoNone} />
@@ -160,11 +163,13 @@ export function TsutaeruAi({ onDone }: { onDone: () => void }) {
                     type="button"
                     disabled={given}
                     onClick={() => edit.give(z.id)}
-                    className={`flex items-center gap-2 rounded-2xl border-2 px-3 pt-2.5 pb-1.5 text-left text-base leading-tight font-extrabold ${given ? "border-[#1f7a52] bg-[#e3f4ea]" : "border-[#c9a35a] bg-[#fff6d8] hover:bg-[#ffefbe]"}`}
+                    className={`pick-card min-h-12 items-center gap-2 px-4 pt-2.5 pb-1.5 text-left text-lg leading-tight font-extrabold ${given ? "bg-[#cdeedb]!" : "bg-[#ffeeb8]!"}`}
                     data-testid={`miseru-memo-${z.id}`}
                     data-given={given}
                   >
-                    <span aria-hidden>{given ? "✅" : z.icon}</span>
+                    <span aria-hidden>
+                      <EmojiText text={given ? "✅" : z.icon} />
+                    </span>
                     <RubyText text={z.label} />
                   </button>
                 </li>
@@ -172,9 +177,9 @@ export function TsutaeruAi({ onDone }: { onDone: () => void }) {
             })}
           </ul>
           <AiLine lines={edit.lines} />
-          <div className="flex flex-col gap-2 rounded-2xl border-2 border-[#e6d4b3] bg-white p-2.5">
+          <div className="paper-card flex flex-col gap-2 px-4 pt-3 pb-4">
             <p className="text-base leading-[1.8] font-extrabold">
-              💬 <RubyText text={UI.askAi} />
+              <EmojiPic ch="💬" /> <RubyText text={UI.askAi} />
             </p>
             <TalkInput
               voice={voice}
@@ -200,14 +205,14 @@ export function TsutaeruAi({ onDone }: { onDone: () => void }) {
           <HintLadder className={HINT_ROW} ladder={MISERU.ladders.tsutaeru} />
           <GlossChips texts={[...memos.map((z) => z.label), ...edit.lines]} />
         </div>
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 border-t-2 border-[#e6d4b3] bg-[#efe9dc] p-3 sm:border-t-0 sm:border-l-2">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 bg-[#f3e6cc] p-4">
           <div className="flex items-center justify-between gap-2">
             <p className="text-lg leading-[1.8] font-extrabold">
-              🖥️ <RubyText text={UI.pageTitle} />
+              <EmojiPic ch="🖥️" /> <RubyText text={UI.pageTitle} />
             </p>
             <button
               type="button"
-              className="btn btn-primary shrink-0"
+              className="btn btn-primary min-h-14 shrink-0 px-7 text-xl"
               onClick={() => {
                 voice.stop();
                 onDone();
@@ -218,7 +223,7 @@ export function TsutaeruAi({ onDone }: { onDone: () => void }) {
             </button>
           </div>
           <div
-            className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-xl border-4 border-[#2c2f36] bg-white"
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-[1.4rem] border-[6px] border-[#44525a] bg-white"
             style={{ backgroundColor: colorOf(page.color).soft }}
             data-testid="miseru-page"
             data-hint-target="miseru-page"

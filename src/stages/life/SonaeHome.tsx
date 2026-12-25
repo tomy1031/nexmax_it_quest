@@ -21,6 +21,7 @@ import {
   type SonaeState,
 } from "@/stages/life/sonae-state";
 import { usePlay } from "@/stages/play-store";
+import { tansuDoors } from "@/stages/stage1/home-finishes";
 import { Interactable } from "@/three/Interactable";
 import type { Layout, V3 } from "@/three/layout";
 import { cameraShake, player } from "@/three/player";
@@ -212,11 +213,19 @@ function Tansu({ st, calm }: { st: SonaeState; calm: boolean }) {
       ]),
     [],
   );
-  useEffect(() => () => poles.dispose(), [poles]);
+  const doors = useMemo(() => merge(tansuDoors(0.012)), []);
+  useEffect(
+    () => () => {
+      poles.dispose();
+      doors.dispose();
+    },
+    [poles, doors],
+  );
   return (
     <>
       <group ref={ref} position={[TANSU_X, 0, 0]}>
         <Prop url="home/wardrobe" position={[-0.3, 0, 0]} rotationY={Math.PI / 2} />
+        <mesh geometry={doors} material={FLAT} raycast={() => null} />
       </group>
       {st.bou === "done" && (
         <>

@@ -1,13 +1,15 @@
+import { OfficeGreens, type GreenAt } from "@/factory/office-greens";
 import { LifeFinish } from "./LifeFinish";
 import yakushoJson from "@content/stages/yakusho.json";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
+import { PartsArt } from "@/factory/art-parts";
 import { FLAT, glowMaterial } from "@/factory/kit";
 import { Prop } from "@/factory/props";
 import { drawRuby, measureRuby } from "@/factory/text-canvas";
-import { ShopOutside } from "@/factory/town-backdrop";
+import { ShopOutside } from "@/factory/shop-street";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { gameDate } from "@/lib/season";
 import { t, type UiKey } from "@/lib/t";
@@ -18,6 +20,7 @@ import {
   BENCH_ROWS,
   CALL_POS,
   cardStandGeometry,
+  CLERK_Y,
   CLERK_Z,
   COUNTER_Y,
   COUNTER_Z,
@@ -89,14 +92,19 @@ const CLERK: AvatarConfig = {
   outfit: "suit",
   figure: "f",
   hair: "#3a2a20",
-  hairStyle: "ponytail",
+  hairStyle: "lowpony",
   height: 158,
-  eyes: "smile",
+  eyes: "softAlmond",
   suit: "#34507a",
   shirt: "#ffffff",
   tie: "#c46a2a",
   pants: "#2f3a4c",
   bag: false,
+  eyebrow: "gentle",
+  neckwear: "lanyard",
+  neckColor: "#c46a2a",
+  suitNeck: "open",
+  bagStyle: "none",
 } as AvatarConfig;
 
 /** ほかの 窓口の 人。 */
@@ -169,6 +177,13 @@ function useWaiting(id: string): boolean {
 
 const INK = "#3b2c23";
 const LED = "#ffb347";
+
+/** 植木（入口の 両がわ・窓口の 間）。 */
+const GREENS: GreenAt[] = [
+  { p: [-6.5, 0, 4.4], kind: "leafy" },
+  { p: [6.5, 0, 4.4], kind: "palm" },
+  { p: [-0.6, 0, -2.75], s: 0.95, kind: "leafy" },
+];
 
 export function KuyakushoScene() {
   const annaiFace: V3 = [ANNAI_POS[0], 1.32, ANNAI_POS[2]];
@@ -320,6 +335,7 @@ export function KuyakushoScene() {
       <color attach="background" args={["#b8e8ff"]} />
       <ShopOutside front={FRONT_Z} seed={37} />
       <mesh geometry={room} material={FLAT} />
+      <PartsArt geo={room} />
       <LifeFinish kind="ward" />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />
       <WalkSurface size={[ROOM_W, ROOM_D]} center={[0, 0]} />
@@ -490,13 +506,15 @@ export function KuyakushoScene() {
         disabled={!showW2}
       >
         <group position={[W2, 0, CLERK_Z]}>
-          <Suspense fallback={null}>
-            <Chibi
-              config={CLERK}
-              motion={line?.who === "clerk" ? "talking" : "idle"}
-              expression="happy"
-            />
-          </Suspense>
+          <group position={[0, CLERK_Y, 0]}>
+            <Suspense fallback={null}>
+              <Chibi
+                config={CLERK}
+                motion={line?.who === "clerk" ? "talking" : "idle"}
+                expression="happy"
+              />
+            </Suspense>
+          </group>
           <mesh position={[0, 0.8, 0.3]}>
             <boxGeometry args={[1.2, 1.6, 1.0]} />
             <meshBasicMaterial transparent opacity={0} depthWrite={false} />
@@ -504,7 +522,7 @@ export function KuyakushoScene() {
         </group>
       </Interactable>
       {STAFF.map((s, i) => (
-        <group key={i} position={[s.x, 0, CLERK_Z]}>
+        <group key={i} position={[s.x, CLERK_Y, CLERK_Z]}>
           <Suspense fallback={null}>
             <Chibi config={s.look} motion={i % 2 ? "talking" : "idle"} phase={i * 1.3} />
           </Suspense>
@@ -515,14 +533,19 @@ export function KuyakushoScene() {
       {VISITORS.map((v, i) => (
         <group key={i} position={v.pos} rotation={[0, v.yaw, 0]}>
           <Suspense fallback={null}>
-            <Chibi config={v.look} motion={v.motion} phase={i * 1.1} />
+            <Chibi detail="far" config={v.look} motion={v.motion} phase={i * 1.1} />
           </Suspense>
         </group>
       ))}
       {/* 受付の 人（入口の 右） */}
       <group position={[6.45, 0, 2.5]} rotation={[0, -Math.PI / 2, 0]}>
         <Suspense fallback={null}>
-          <Chibi config={{ ...npcLook(5, "suit"), bag: false }} motion="idle" phase={0.4} />
+          <Chibi
+            detail="far"
+            config={{ ...npcLook(5, "suit"), bag: false }}
+            motion="idle"
+            phase={0.4}
+          />
         </Suspense>
       </group>
       {/* 受付の 札（部屋の 側だけに 字。うらから 見ると 字が 左右 逆に なるので、うらは 紺の 板） */}
@@ -582,9 +605,7 @@ export function KuyakushoScene() {
       )}
 
       {/* 植木・時計・ごみ箱 */}
-      <Prop url="home/plant" position={[-6.5, 0, 4.4]} />
-      <Prop url="home/plant" position={[6.5, 0, 4.4]} />
-      <Prop url="home/plant" position={[-0.6, 0, -2.75]} />
+      <OfficeGreens at={GREENS} />
       <Prop url="station/wall-clock" position={[6.98, 0, -1.9]} rotationY={-Math.PI / 2} />
       <Prop url="office/recycling" position={[-6.5, 0, -2.7]} rotationY={Math.PI / 2} />
       <Prop url="office/printer" position={[4.4, 0, -4.6]} />

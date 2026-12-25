@@ -3,6 +3,8 @@ import { t } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
 import { Avatar } from "@/ui/hud/NMChat";
 import { ROW_COLOR, SIGN_COLOR, type DiffLine, type DiffSign } from "@/ui/hud/github-style";
+import { EmojiText } from "@/ui/EmojiPic";
+import { HeadIcon } from "@/ui/hud/panel-parts";
 
 /**
  * アプリの 中の GitHub の 形の 画面で 使い回す 部品（プルリクエストを 見る 画面・自分の プルリクエストの 画面）。
@@ -13,25 +15,23 @@ import { ROW_COLOR, SIGN_COLOR, type DiffLine, type DiffSign } from "@/ui/hud/gi
 export function GhTopBar({ repo, prCount }: { repo: string; prCount: number }) {
   return (
     <>
-      <header className="flex flex-wrap items-center gap-3 bg-[#24292f] px-4 py-2.5 text-white">
-        <span aria-hidden className="text-2xl">
-          🐙
-        </span>
+      <header className="flex flex-wrap items-center gap-3 bg-[#33454f] px-4 py-2.5 text-white">
+        <HeadIcon icon="🐙" />
         <p className="text-lg font-extrabold" data-testid="pr-repo">
           {repo}
         </p>
-        <span className="rounded-full border border-white/50 px-2 text-xs font-bold text-white">
+        <span className="rounded-full border border-white/50 px-2 text-sm font-bold text-white">
           Private
         </span>
         <span className="ml-auto text-sm font-bold text-white">
           <RubyText text={t("ticket.title")} />
         </span>
       </header>
-      <nav className="flex gap-1 border-b border-[#d0d7de] bg-[#f6f8fa] px-4 text-base font-bold">
-        <span className="px-3 py-2 text-[#57606a]">Code</span>
-        <span className="px-3 py-2 text-[#57606a]">Issues</span>
-        <span className="border-b-[3px] border-[#fd8c73] px-3 py-2 font-extrabold">
-          Pull requests <span className="rounded-full bg-[#d0d7de] px-2 text-sm">{prCount}</span>
+      <nav className="flex gap-1 bg-[#f7ebd0] px-4 text-base font-bold">
+        <span className="px-3 py-2 text-[#6b5a4a]">Code</span>
+        <span className="px-3 py-2 text-[#6b5a4a]">Issues</span>
+        <span className="border-b-[3px] border-[#f2a24b] px-3 py-2 font-extrabold">
+          Pull requests <span className="rounded-full bg-[#e6d9bd] px-2 text-sm">{prCount}</span>
         </span>
       </nav>
     </>
@@ -42,9 +42,9 @@ export function GhTopBar({ repo, prCount }: { repo: string; prCount: number }) {
 export function GhBranches({ base, branch }: { base: string; branch: string }) {
   return (
     <>
-      <code className="rounded-md bg-[#ddf4ff] px-2 py-0.5 font-mono text-[#0550ae]">{base}</code>
+      <code className="rounded-md bg-[#d6eef7] px-2 py-0.5 font-mono text-[#0b5f86]">{base}</code>
       <span aria-hidden>←</span>
-      <code className="rounded-md bg-[#ddf4ff] px-2 py-0.5 font-mono text-[#0550ae]">{branch}</code>
+      <code className="rounded-md bg-[#d6eef7] px-2 py-0.5 font-mono text-[#0b5f86]">{branch}</code>
     </>
   );
 }
@@ -72,21 +72,21 @@ export function GhComment({
       {icon ? (
         <span
           aria-hidden
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[#d0d7de] bg-[#eaeef2] text-2xl"
+          className="paper-card grid h-11 w-11 shrink-0 place-items-center bg-[#f5ead2] text-2xl"
         >
-          {icon}
+          <EmojiText text={icon} />
         </span>
       ) : (
         <Avatar who={who} />
       )}
       <div
-        className={`min-w-0 flex-1 overflow-hidden rounded-xl border ${tone === "bad" ? "border-dashed border-[#8c959f]" : "border-[#d0d7de]"}`}
+        className={`min-w-0 flex-1 rounded-[1.4rem] rounded-tl-sm shadow-[var(--lift-s)] ${tone === "bad" ? "bg-[#efe6d6]" : "bg-white"}`}
       >
-        <p className="flex flex-wrap items-center gap-2 border-b border-[#d0d7de] bg-[#f6f8fa] px-3 py-1 text-base font-extrabold">
+        <p className="flex flex-wrap items-center gap-2 px-4 pt-2.5 text-base leading-snug font-extrabold text-[#6b5a4a]">
           <RubyText text={name} />
           {tag}
         </p>
-        <p className="px-3 py-2 text-xl leading-[2.1] font-bold break-words">
+        <p className="px-4 pb-1.5 text-xl leading-[2] font-bold break-words">
           <RubyText text={text} />
         </p>
       </div>
@@ -118,7 +118,7 @@ export function GhDiffRow({
       data-sign={line.sign}
     >
       <span
-        className={`w-12 shrink-0 px-2 text-right text-[#57606a] select-none ${SIGN_COLOR[line.sign]}`}
+        className={`w-12 shrink-0 px-2 text-right text-[#6b5a4a] select-none ${SIGN_COLOR[line.sign]}`}
       >
         {line.no}
       </span>
@@ -136,9 +136,9 @@ export function GhDiffRow({
 export function GhFilesHead({ file, diff }: { file: string; diff: readonly DiffLine[] }) {
   const count = (sign: DiffSign) => diff.filter((l) => l.sign === sign).length;
   return (
-    <p className="flex flex-wrap items-center gap-3 border-b border-[#d0d7de] bg-[#f6f8fa] px-3 py-1.5 text-base font-extrabold">
+    <p className="flex flex-wrap items-center gap-3 bg-[#f7ebd0] px-4 py-2 text-base font-extrabold">
       <span>Files changed</span>
-      <span className="rounded-full bg-[#d0d7de] px-2 text-sm">1</span>
+      <span className="rounded-full bg-[#e6d9bd] px-2 text-sm">1</span>
       <code className="font-mono">{file}</code>
       <span className="ml-auto font-mono">
         <span className="text-[#1a7f37]">+{count("+")}</span>{" "}

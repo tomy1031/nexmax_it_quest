@@ -71,7 +71,7 @@ export function Interactable({
   children: React.ReactNode;
   disabled?: boolean;
   /**
-   * 印の 色。act = 進むのに 押す 物（水色）／word = 押すと ことばの カードが 出る 字（オレンジ色。WordSpot）／
+   * 印の 色。act = 進むのに 押す 物（青緑）／word = 押すと ことばの カードが 出る 字（オレンジ色。WordSpot）／
    * why = 日本の なぜ？（むらさき）／basho = 町の 場所（桃色の ピン。遠くからも 見えるように 大きい）。
    */
   tone?: MarkerTone;
@@ -135,36 +135,50 @@ export function Interactable({
   );
 }
 
-const sparkleGeo = new THREE.OctahedronGeometry(0.07, 0);
-const sparkleMat = new THREE.MeshBasicMaterial({
-  color: "#7ff6ff",
-  toneMapped: false,
-  transparent: true,
-  opacity: 0.95,
-});
+/** 形の 上を 明るく、下を すこし こく（光を 当てない 素材でも ふっくら 見える）。頂点の 色で 入れる。 */
+function puffy(geo: THREE.BufferGeometry): THREE.BufferGeometry {
+  geo.computeBoundingBox();
+  const { min, max } = geo.boundingBox!;
+  const pos = geo.getAttribute("position");
+  const col = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i += 1) {
+    const k = 0.72 + 0.62 * ((pos.getY(i) - min.y) / (max.y - min.y));
+    col.fill(k, i * 3, i * 3 + 3);
+  }
+  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  return geo;
+}
 
+/** 印の 形: かどの 丸い しずく（先が 下の 物を さす）。 */
+const sparkleGeo = puffy(
+  new THREE.LatheGeometry(
+    [
+      [0, -0.095],
+      [0.02, -0.084],
+      [0.042, -0.04],
+      [0.063, 0.004],
+      [0.065, 0.034],
+      [0.047, 0.062],
+      [0, 0.073],
+    ].map(([x, y]) => new THREE.Vector2(x, y)),
+    10,
+  ),
+);
+const markMat = (color: string) =>
+  new THREE.MeshBasicMaterial({
+    color,
+    vertexColors: true,
+    toneMapped: false,
+    transparent: true,
+    opacity: 0.96,
+  });
+const sparkleMat = markMat("#4fd3cf");
 /** ことばの 印（文の 中の 点線と 同じ オレンジ色）。 */
-const wordSparkleMat = new THREE.MeshBasicMaterial({
-  color: "#ffb02e",
-  toneMapped: false,
-  transparent: true,
-  opacity: 0.95,
-});
-
+const wordSparkleMat = markMat("#ffb02e");
 /** 「日本の なぜ？」の 印（むらさき。ことばの 印と 見分ける）。 */
-const whySparkleMat = new THREE.MeshBasicMaterial({
-  color: "#d58cff",
-  toneMapped: false,
-  transparent: true,
-  opacity: 0.95,
-});
+const whySparkleMat = markMat("#c58cf2");
 /** 「町の 場所」の 印（桃色の ピン。docs/design/12_日本の3D素材.md §8）。 */
-const bashoSparkleMat = new THREE.MeshBasicMaterial({
-  color: "#ff7fbf",
-  toneMapped: false,
-  transparent: true,
-  opacity: 0.95,
-});
+const bashoSparkleMat = markMat("#ff86b4");
 const TONE_MAT = {
   act: sparkleMat,
   word: wordSparkleMat,
@@ -181,7 +195,7 @@ const pinGeo = (() => {
   tip.rotateX(Math.PI);
   tip.translate(0, -0.2, 0);
   const merged = mergeGeometries([head.toNonIndexed(), tip.toNonIndexed()]);
-  return merged ?? head;
+  return puffy(merged ?? head);
 })();
 const pinDotMat = new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false });
 const pinDotGeo = new THREE.SphereGeometry(0.06, 10, 8);

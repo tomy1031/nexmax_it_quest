@@ -210,16 +210,17 @@ export function Companion() {
   const ref = useRef<THREE.Group>(null);
   const pos = useRef(new THREE.Vector3());
   const showPlayer = useLayout((s) => s.showPlayer);
+  const sideSign = useLayout((s) => s.companionSide ?? 1);
+  const at = useLayout((s) => s.companionAt);
   const walking = useRef(false);
   const [moving, setMoving] = useState(false);
 
   useFrame((s, dt) => {
     const g = ref.current;
     if (!g) return;
-    const side = new THREE.Vector3(0.7, 0.72, 0.2).applyAxisAngle(
-      new THREE.Vector3(0, 1, 0),
-      player.yaw,
-    );
+    const side = (
+      at ? new THREE.Vector3(...at) : new THREE.Vector3(0.7 * sideSign, 0.72, 0.2)
+    ).applyAxisAngle(new THREE.Vector3(0, 1, 0), player.yaw);
     const want = player.pos.clone().add(side);
     if (!showPlayer) {
       const cam = s.camera;
@@ -297,35 +298,35 @@ export function Lights({ preset }: { preset: LightPreset }) {
     case "underground":
       return (
         <>
-          <hemisphereLight args={["#f4faff", "#c4d4ec", 2.15]} />
-          <directionalLight position={[2, 8, 4]} intensity={1.55} color="#ffffff" />
-          <ambientLight intensity={0.62} color="#f5f8ff" />
+          <hemisphereLight args={["#fffbf5", "#f0e8dd", 2.15]} />
+          <directionalLight position={[2, 8, 4]} intensity={1.55} color="#fffaf0" />
+          <ambientLight intensity={0.62} color="#fff8ee" />
         </>
       );
     case "train":
       return (
         <>
-          <hemisphereLight args={["#ffffff", "#cad4ec", 2.15]} />
-          <directionalLight position={[0, 6, 2]} intensity={1.35} color="#fffdf8" />
-          <ambientLight intensity={0.68} color="#f6f9ff" />
+          <hemisphereLight args={["#fffdf8", "#ece5da", 2.15]} />
+          <directionalLight position={[0, 6, 2]} intensity={1.35} color="#fffaf0" />
+          <ambientLight intensity={0.68} color="#fff9f0" />
         </>
       );
     case "night":
-      // 夜の 駅と 電車（帰りの 電車）。黒く しない（パステルの 色合い）。あたたかい 街灯と ラベンダーの 夜気
+      // 夜の 駅と 電車（帰りの 電車）。黒く しない（パステルの 色合い）。あたたかい 街灯と やわらかい 電球色の 照り返し
       return (
         <>
-          <hemisphereLight args={["#ffebd2", "#8594c2", 1.7]} />
+          <hemisphereLight args={["#ffe6bf", "#aaa0b0", 1.75]} />
           <directionalLight position={[2, 8, 4]} intensity={1.0} color="#ffe6be" />
-          <ambientLight intensity={0.5} color="#cfd7fa" />
+          <ambientLight intensity={0.5} color="#ebe3ee" />
         </>
       );
     case "rain":
       // 雨の 朝の 外。くもって やわらかい パステル水色・あじさい色の 光
       return (
         <>
-          <hemisphereLight args={["#dcebf8", "#b8c8df", 2.25]} />
-          <directionalLight position={[6, 14, 8]} intensity={1.18} color="#f2f7ff" />
-          <ambientLight intensity={0.64} color="#e5eef8" />
+          <hemisphereLight args={["#e2eef7", "#c6cdd6", 2.25]} />
+          <directionalLight position={[6, 14, 8]} intensity={1.18} color="#f8f8fb" />
+          <ambientLight intensity={0.64} color="#eef0f3" />
         </>
       );
   }

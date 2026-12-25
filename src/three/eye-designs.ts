@@ -5,7 +5,7 @@ import type { AvatarLook, EyeMotif } from "@/three/face-parts";
 type EyeStyle = AvatarConfig["eyes"];
 
 /**
- * 目の 選択肢の 表。目を 足す ときは ここに 1行 足す（絵の 場所は face-parts.ts の EYE_SLOTS・MOTIFS）。
+ * 目の 選択肢の 表。目を 足す ときは ここに 1行 足す（形は avatar/face/eyes.ts の EYES・MOTIF_EYES）。
  * - id: 着がえの ボタンの 名前（テストの data-testid も これ）。保存するのは eyes と motif だけ。
  * - group: 並べる 見出し。null は 着がえの 画面に 出さない（ほかの 目と 見分けが 付かないもの。
  *   保存した 人の 目は そのまま 描け、着がえでは その 人にだけ 先頭に 出す。tomy さん 2026-11-25・2026-12-22）。
@@ -35,21 +35,21 @@ const d = (
 ): EyeDesign => ({ id, eyes, motif, label, group });
 
 export const EYE_DESIGNS: readonly EyeDesign[] = [
-  // 同じ 絵柄で そろえた 8種類（2026-12-22 の 新しい 絵）
+  // つやの ある 8種類（似た 形が となりに ならない 順）
   d("soft", "softRound", "avatar.eyes.softRound"),
+  d("soft", "softSmall", "avatar.eyes.softSmall"),
   d("soft", "softSparkle", "avatar.eyes.softSparkle"),
-  d("soft", "softDroopy", "avatar.eyes.softDroopy"),
   d("soft", "softAlmond", "avatar.eyes.softAlmond"),
+  d("soft", "softDroopy", "avatar.eyes.softDroopy"),
+  d("soft", "softShine", "avatar.eyes.softShine"),
   d("soft", "softCat", "avatar.eyes.softCat"),
   d("soft", "softCool", "avatar.eyes.softCool"),
-  d("soft", "softSmall", "avatar.eyes.softSmall"),
-  d("soft", "softShine", "avatar.eyes.softShine"),
   d("cute", "round", "avatar.eyes.round"),
+  d("cute", "dot", "avatar.eyes.dot"),
   d("cute", "bright", "avatar.eyes.bright"),
   d("cute", "droopy", "avatar.eyes.droopy"),
-  d("cute", "sparkle", "avatar.eyes.lashes"),
   d("cute", "gloss", "avatar.eyes.gloss"),
-  d("cute", "dot", "avatar.eyes.dot"),
+  d("cute", "sparkle", "avatar.eyes.lashes"),
   d("kira", "twinkle", "avatar.eyes.twinkle"),
   d("kira", "jewel", "avatar.eyes.jewel"),
   d("kira", "heart", "avatar.eyes.heart"),
@@ -100,41 +100,3 @@ export function eyeDesignOf(cfg: Pick<AvatarLook, "eyes" | "eyeMotif">): EyeDesi
     EYE_DESIGNS[0]!
   );
 }
-
-/**
- * 顔に 描く ときの 大きさと 位置の 直し。絵の 表ごとに 余白・まつげの 長さが ちがうので、
- * ひとみ（黒目）の 高さが そろう ように する（tomy さん 2026-12-22「目が 不自然」）。
- * zoom は 倍率、dx は 外へ ずらす 量（顔の 絵の 高さに 対する わりあい。まつげの 分）、dy は 下へ。
- */
-export const EYE_FIT: Partial<Record<string, { zoom?: number; dx?: number; dy?: number }>> = {
-  sparkle: { zoom: 1.06, dx: 0.006 },
-  lashes: { zoom: 1.04, dx: 0.006 },
-  gloss: { zoom: 0.97 },
-  twinkle: { zoom: 0.97 },
-  egg: { zoom: 0.92 },
-  dot: { zoom: 0.97 },
-  small: { zoom: 0.86 },
-  calm: { zoom: 0.94 },
-  sleepy: { zoom: 1.04 },
-  jewel: { zoom: 1.2, dx: 0.008 },
-  heart: { zoom: 1.2, dx: 0.008 },
-  wing: { zoom: 1.2, dx: 0.01 },
-  cat: { zoom: 1.12, dx: 0.004 },
-  cool: { zoom: 1.12 },
-  star: { zoom: 1.06 },
-  starry: { zoom: 0.9 },
-  jito: { zoom: 0.95 },
-  wide: { zoom: 0.93 },
-  wink: { zoom: 1.12 },
-  laugh: { zoom: 0.92 },
-  "classic-droopy": { zoom: 1.2, dx: 0.008 },
-  "classic-bright": { zoom: 1.04 },
-  blossom: { zoom: 1.12, dx: 0.006 },
-  bolt: { zoom: 1.12, dx: 0.006 },
-  honey: { zoom: 1.12, dx: 0.006 },
-  spiral: { zoom: 1.12, dx: 0.006 },
-  moon: { zoom: 1.1 },
-  pixel: { zoom: 1 },
-  fox: { zoom: 1.04 },
-  crescent: { zoom: 1.08 },
-};

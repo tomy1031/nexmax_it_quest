@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { block, box, cyl, merge, paint, shade } from "@/factory/kit";
+import { wainscot } from "@/factory/room-finish";
 import {
   BACK_Z,
   CABINET,
@@ -20,7 +21,9 @@ import {
 const WOOD = "#c99a6b";
 const WOOD_DARK = "#a77a52";
 const WALL = "#fff1df";
-const WAINSCOT = "#cfe7d6";
+const WALL_LINE = "#ffe9cf";
+/** こしの 板（うすい 緑の 羽目板）。 */
+const PANEL = { h: 1, face: "#c3e0cd", rib: "#d6ecdd", cap: "#f8e2c4", gap: 0.3 };
 const TRIM = "#f8e2c4";
 
 /** 本の 背の 色（パステルと すこし こい 色）。 */
@@ -43,20 +46,31 @@ export function roomGeometry(): THREE.BufferGeometry {
   const W = ROOM.maxX - ROOM.minX;
   const D = ROOM.maxZ - ROOM.minZ;
   const t = 0.2;
-  // おくの かべ
-  parts.push(block(W + t * 2, ROOM.h, t, WALL, { pos: [0, 0, BACK_Z - t / 2] }));
-  parts.push(block(W, 1.0, 0.03, WAINSCOT, { pos: [0, 0, BACK_Z + 0.015] }));
-  parts.push(block(W, 0.06, 0.05, TRIM, { pos: [0, 1.0, BACK_Z + 0.025] }));
+  // おくの かべ（しっくい・うすい たて縞の かべ紙・こしの 板）
+  parts.push(
+    block(W + t * 2, ROOM.h, t, WALL, { pos: [0, 0, BACK_Z - t / 2], surf: "plaster" }),
+    ...wainscot("x", BACK_Z, ROOM.minX, ROOM.maxX, 1, PANEL),
+  );
+  for (let x = ROOM.minX + 0.3; x < ROOM.maxX; x += 0.6)
+    parts.push(block(0.3, 2.1, 0.012, WALL_LINE, { pos: [x, 1.02, BACK_Z], surf: "plaster" }));
   // 右の かべ
   const rx = ROOM.maxX - 0.1;
-  parts.push(block(t, ROOM.h, D, WALL, { pos: [rx + t / 2, 0, (ROOM.minZ + ROOM.maxZ) / 2] }));
-  parts.push(block(0.03, 1.0, D, WAINSCOT, { pos: [rx - 0.015, 0, (ROOM.minZ + ROOM.maxZ) / 2] }));
-  parts.push(block(0.05, 0.06, D, TRIM, { pos: [rx - 0.025, 1.0, (ROOM.minZ + ROOM.maxZ) / 2] }));
+  parts.push(
+    block(t, ROOM.h, D, WALL, {
+      pos: [rx + t / 2, 0, (ROOM.minZ + ROOM.maxZ) / 2],
+      surf: "plaster",
+    }),
+    ...wainscot("z", rx, ROOM.minZ, ROOM.maxZ, -1, PANEL),
+  );
+  for (let z = ROOM.minZ + 0.4; z < ROOM.maxZ; z += 0.6)
+    parts.push(block(0.012, 2.1, 0.3, WALL_LINE, { pos: [rx, 1.02, z], surf: "plaster" }));
   // 左の かべ（窓: z -2.3〜-0.5・y 1.0〜2.4／ドア: DOOR）
   const lx = ROOM.minX + 0.1;
   const seg = (z0: number, z1: number, y0: number, y1: number) => {
     if (z1 <= z0 || y1 <= y0) return;
-    parts.push(block(t, y1 - y0, z1 - z0, WALL, { pos: [lx - t / 2, y0, (z0 + z1) / 2] }));
+    parts.push(
+      block(t, y1 - y0, z1 - z0, WALL, { pos: [lx - t / 2, y0, (z0 + z1) / 2], surf: "plaster" }),
+    );
   };
   const win = { z0: -2.3, z1: -0.5, y0: 1.0, y1: 2.4 };
   const door = { z0: DOOR.z - DOOR.w / 2, z1: DOOR.z + DOOR.w / 2 };
@@ -67,8 +81,7 @@ export function roomGeometry(): THREE.BufferGeometry {
   seg(door.z0, door.z1, DOOR.h, ROOM.h);
   seg(door.z1, ROOM.maxZ, 0, ROOM.h);
   // 左の こしかべ（窓の 下と、ドアの 両がわ）
-  const wains = (z0: number, z1: number) =>
-    parts.push(block(0.03, 1.0, z1 - z0, WAINSCOT, { pos: [lx + 0.015, 0, (z0 + z1) / 2] }));
+  const wains = (z0: number, z1: number) => parts.push(...wainscot("z", lx, z0, z1, 1, PANEL));
   wains(ROOM.minZ, door.z0);
   wains(door.z1, ROOM.maxZ);
   // 窓わく と 窓の 下の 台
@@ -97,6 +110,14 @@ export function roomGeometry(): THREE.BufferGeometry {
   parts.push(block(0.16, 0.1, DOOR.w + 0.2, WOOD_DARK, { pos: [lx + 0.03, DOOR.h, DOOR.z] }));
   // 天井の まわりの ふち
   parts.push(block(W, 0.12, 0.08, TRIM, { pos: [0, ROOM.h - 0.12, BACK_Z + 0.04] }));
+  parts.push(
+    block(0.08, 0.12, D, TRIM, { pos: [rx - 0.04, ROOM.h - 0.12, (ROOM.minZ + ROOM.maxZ) / 2] }),
+  );
+  // 低い 本だな（たなと ゲームの 間・右の かべぎわ。どちらも 歩ける 所の 外）
+  const low = (g: THREE.BufferGeometry, x: number, z: number, yaw: number) =>
+    parts.push(g.rotateY(yaw).translate(x, 0, z));
+  low(lowShelfGeometry(0.98, 53), 1.13, BACK_Z + 0.04, 0);
+  low(lowShelfGeometry(1.9, 71), rx - 0.04, 3.2, -Math.PI / 2);
   return merge(parts);
 }
 
@@ -136,40 +157,110 @@ export function shelfGeometry(seed: number, accent: string): THREE.BufferGeometr
   // 表紙の 段の まえの 色の ふち（たなの 色の しるし）
   parts.push(box(w - side * 2, 0.05, 0.02, accent, { pos: [0, COVER_SHELF_Y - 0.01, d + 0.005] }));
   // 背の 本（下の 2段と 上の 1段）
+  const rnd = dice(seed);
+  parts.push(
+    ...bookRow(rnd, w, d, levels[0]!, levels[1]! - 0.035),
+    ...bookRow(rnd, w, d, levels[1]!, COVER_SHELF_Y - 0.035),
+    ...bookRow(rnd, w, d, 1.5, h - 0.08),
+  );
+  return merge(parts);
+}
+
+/** 種から 決まる 乱数（0〜1）。 */
+function dice(seed: number): () => number {
   let k = seed;
-  const rnd = () => {
+  return () => {
     k = (k * 9301 + 49297) % 233280;
     return k / 233280;
   };
-  const row = (y0: number, y1: number) => {
-    let x = -w / 2 + side + 0.02;
-    while (x < w / 2 - side - 0.05) {
-      const bw = 0.035 + rnd() * 0.035;
-      const bh = (y1 - y0) * (0.62 + rnd() * 0.3);
-      const color = SPINES[Math.floor(rnd() * SPINES.length)]!;
-      const lean = rnd() < 0.06;
-      if (x + bw > w / 2 - side - 0.02) break;
-      parts.push(
-        block(bw, bh, d * 0.72, color, {
-          pos: [x + bw / 2, y0, d * 0.42],
-          rot: lean ? [0, 0, -0.18] : [0, 0, 0],
-        }),
-        box(bw * 1.02, 0.018, d * 0.73, shade(color, 0.78), {
-          pos: [x + bw / 2, y0 + bh * 0.82, d * 0.42],
-        }),
-      );
-      x += bw + (lean ? 0.05 : 0.004);
-      // ときどき すきまに 小物（小さい 植木・ブックエンド）
-      if (rnd() < 0.05 && x < w / 2 - 0.3) {
-        parts.push(cyl(0.05, 0.08, "#e9d6c3", { pos: [x + 0.07, y0 + 0.04, d * 0.45] }, 10));
-        parts.push(cyl(0.055, 0.07, "#8fcf86", { pos: [x + 0.07, y0 + 0.12, d * 0.45] }, 8));
-        x += 0.16;
-      }
+}
+
+/** たなの 1段に 背を ならべた 本。 */
+function bookRow(
+  rnd: () => number,
+  w: number,
+  d: number,
+  y0: number,
+  y1: number,
+): THREE.BufferGeometry[] {
+  const parts: THREE.BufferGeometry[] = [];
+  const side = 0.06;
+  let x = -w / 2 + side + 0.02;
+  while (x < w / 2 - side - 0.05) {
+    const bw = 0.035 + rnd() * 0.035;
+    const bh = (y1 - y0) * (0.62 + rnd() * 0.3);
+    const color = SPINES[Math.floor(rnd() * SPINES.length)]!;
+    const lean = rnd() < 0.06;
+    if (x + bw > w / 2 - side - 0.02) break;
+    parts.push(
+      block(bw, bh, d * 0.72, color, {
+        pos: [x + bw / 2, y0, d * 0.42],
+        rot: lean ? [0, 0, -0.18] : [0, 0, 0],
+        round: 0, // 数が 多いので かどは 丸めない
+      }),
+      box(bw * 1.02, 0.018, d * 0.73, shade(color, 0.78), {
+        pos: [x + bw / 2, y0 + bh * 0.82, d * 0.42],
+      }),
+    );
+    x += bw + (lean ? 0.05 : 0.004);
+    // ときどき すきまに 小物（小さい 植木・ブックエンド）
+    if (rnd() < 0.05 && x < w / 2 - 0.3) {
+      parts.push(cyl(0.05, 0.08, "#e9d6c3", { pos: [x + 0.07, y0 + 0.04, d * 0.45] }, 10));
+      parts.push(cyl(0.055, 0.07, "#8fcf86", { pos: [x + 0.07, y0 + 0.12, d * 0.45] }, 8));
+      x += 0.16;
     }
-  };
-  row(levels[0]!, levels[1]! - 0.035);
-  row(levels[1]!, COVER_SHELF_Y - 0.035);
-  row(1.5, h - 0.08);
+  }
+  return parts;
+}
+
+/** 腰の 高さの 本だな（+z を 向く）。上に 植木・地球儀・つんだ 本。 */
+function lowShelfGeometry(w: number, seed: number): THREE.BufferGeometry {
+  const rnd = dice(seed);
+  const d = 0.27;
+  const h = 0.82;
+  const parts = [
+    block(w, h, 0.02, shade(WOOD, 0.9), { pos: [0, 0, 0.01] }),
+    block(0.05, h, d, WOOD, { pos: [-w / 2 + 0.025, 0, d / 2] }),
+    block(0.05, h, d, WOOD, { pos: [w / 2 - 0.025, 0, d / 2] }),
+    block(w, 0.08, d, WOOD_DARK, { pos: [0, 0, d / 2] }),
+    block(w - 0.1, 0.03, d, WOOD, { pos: [0, 0.42, d / 2] }),
+    block(w + 0.06, 0.05, d + 0.04, WOOD_DARK, { pos: [0, h, d / 2] }),
+    ...bookRow(rnd, w, d, 0.08, 0.4),
+    ...bookRow(rnd, w, d, 0.45, 0.8),
+  ];
+  const top = h + 0.05;
+  const z = d / 2;
+  // 植木（丸い 葉の かたまり）
+  const px = -w / 2 + 0.2;
+  parts.push(cyl(0.09, 0.14, "#f0c8a8", { pos: [px, top + 0.07, z] }, 12));
+  for (const [dx, dy, dz, r] of [
+    [0, 0.26, 0, 0.12],
+    [-0.09, 0.2, 0.03, 0.08],
+    [0.09, 0.21, -0.02, 0.085],
+  ] as const)
+    parts.push(
+      paint(new THREE.SphereGeometry(r, 10, 8), "#7fc088", "leaf").translate(
+        px + dx,
+        top + dy,
+        z + dz,
+      ),
+    );
+  // 地球儀
+  const gx = w / 2 - 0.2;
+  parts.push(
+    cyl(0.07, 0.02, WOOD_DARK, { pos: [gx, top + 0.01, z] }, 12),
+    cyl(0.012, 0.08, "#e8c66a", { pos: [gx, top + 0.05, z] }, 6),
+    paint(new THREE.SphereGeometry(0.115, 14, 10), "#8fcbe6").translate(gx, top + 0.19, z),
+    paint(new THREE.SphereGeometry(0.075, 10, 8), "#9fd49a").translate(
+      gx - 0.035,
+      top + 0.21,
+      z + 0.052,
+    ),
+  );
+  // つんだ 本
+  ["#e88f8f", "#ffd98a", "#7fa8d9"].forEach((c, i) =>
+    parts.push(box(0.22 - i * 0.02, 0.035, 0.16, c, { pos: [0, top + 0.018 + i * 0.036, z] })),
+  );
   return merge(parts);
 }
 
@@ -254,18 +345,23 @@ export function readingTableGeometry(): THREE.BufferGeometry {
   parts.push(box(0.2, 0.045, 0.28, "#ffd98a", { pos: [0.27, 0.818, -0.11], rot: [0, 0.15, 0] }));
   // マグ
   parts.push(cyl(0.045, 0.1, "#ffffff", { pos: [0.1, 0.8, 0.3] }, 12));
-  // いす（左右）
-  for (const s of [-1, 1]) {
-    const x = s * 0.95;
-    parts.push(block(0.42, 0.05, 0.42, "#f2b8c6", { pos: [x, 0.44, 0] }));
+  // いす（左と 右おく。立つ 所の まっすぐ 先には 置かない）
+  for (const [x, z, yaw] of [
+    [-0.95, 0, 0],
+    [0.42, -0.66, -2.05],
+  ] as const) {
+    const chair: THREE.BufferGeometry[] = [
+      block(0.42, 0.06, 0.42, "#f2b8c6", { pos: [0, 0.44, 0], surf: "fabric" }),
+      block(0.05, 0.45, 0.4, WOOD, { pos: [-0.2, 0.49, 0] }),
+    ];
     for (const [dx, dz] of [
       [-0.17, -0.17],
       [0.17, -0.17],
       [-0.17, 0.17],
       [0.17, 0.17],
     ] as const)
-      parts.push(block(0.04, 0.44, 0.04, WOOD_DARK, { pos: [x + dx, 0, dz] }));
-    parts.push(block(0.05, 0.45, 0.4, WOOD, { pos: [x + s * 0.2, 0.49, 0] }));
+      chair.push(block(0.04, 0.44, 0.04, WOOD_DARK, { pos: [dx, 0, dz] }));
+    parts.push(merge(chair).rotateY(yaw).translate(x, 0, z));
   }
   return merge(parts);
 }

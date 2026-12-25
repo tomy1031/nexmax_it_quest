@@ -5,6 +5,7 @@ import { t } from "@/lib/t";
 import { questEvents } from "@/stages/events";
 import { FOOD_CHOSEN, useSamplePick } from "@/stages/life/sample-store";
 import { usePlay } from "@/stages/play-store";
+import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -37,10 +38,10 @@ export function SamplePick() {
   if (!food) {
     return (
       <div
-        className="glass pop text-ink pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 rounded-[22px] px-5 py-3 text-lg font-extrabold"
+        className="glass pop text-ink pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 rounded-[var(--r-box)] px-6 pt-4 pb-2.5 text-xl font-extrabold"
         data-testid="sample-lead"
       >
-        👆 <RubyText text={t("food.sampleLead")} />
+        <EmojiPic ch="👆" /> <RubyText text={t("food.sampleLead")} />
       </div>
     );
   }
@@ -59,20 +60,20 @@ export function SamplePick() {
   };
   return (
     <div
-      className="glass-light pop text-ink pointer-events-auto absolute bottom-4 left-4 flex w-[min(92vw,420px)] flex-col gap-2 rounded-[26px] p-4"
+      className="glass-light pop text-ink pointer-events-auto absolute bottom-4 left-4 flex w-[min(92vw,460px)] flex-col gap-3 rounded-[var(--r-card)] px-5 pt-4 pb-5"
       data-testid="sample-card"
       data-food={food.id}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-3xl leading-[1.8] font-extrabold" data-testid="sample-name">
+        <p className="text-4xl leading-[1.7] font-black" data-testid="sample-name">
           <RubyText text={food.name} />
         </p>
-        <span className="rounded-full bg-[#8f6626] px-3 py-1 text-lg font-extrabold text-white">
+        <span className="tag tag-amber px-4 text-xl">
           {food.price.toLocaleString()}
           <RubyText text={t("tm.yen")} />
         </span>
       </div>
-      <section className="cream-box flex flex-col gap-0.5 rounded-2xl px-3 py-2">
+      <section className="cream-box flex flex-col gap-0.5 rounded-[var(--r-box)] px-5 pt-2.5 pb-2.5">
         <p className="text-lg leading-[2.1] font-bold" data-testid="sample-easy">
           <RubyText text={food.easy} />
         </p>
@@ -83,7 +84,7 @@ export function SamplePick() {
       <div className="flex flex-wrap justify-end gap-2">
         {canSpeak && (
           <button type="button" className="btn btn-sky px-4" onClick={() => speakJa(food.name)}>
-            🔊 <RubyText text={t("hud.speak")} />
+            <EmojiPic ch="🔊" /> <RubyText text={t("hud.speak")} />
           </button>
         )}
         <button

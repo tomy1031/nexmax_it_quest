@@ -252,8 +252,8 @@ export default function LibraryWorld({
       {walking && (
         <>
           <div className="pointer-events-none absolute top-3 left-3 z-10 max-w-[min(30rem,60vw)]">
-            <div className="glass-rainbow rounded-[24px] px-5 pt-3 pb-2.5">
-              <h1 className="text-ink text-lg font-black sm:text-xl">
+            <div className="glass-rainbow rounded-[var(--r-box)] px-5 pt-3 pb-2">
+              <h1 className="text-ink text-xl leading-relaxed font-black sm:text-2xl">
                 <RubyText text={t("library.title")} />
               </h1>
               <p className="text-ink/80 mt-0.5 text-sm font-bold">
@@ -264,7 +264,7 @@ export default function LibraryWorld({
           <div className="absolute top-3 right-3 z-10 flex flex-wrap justify-end gap-2">
             <button
               type="button"
-              className="btn btn-ghost px-4 py-2 text-sm"
+              className="btn btn-sub px-4 py-2 text-base"
               onClick={() => go(LIBRARY_SHELVES_PATH)}
               data-testid="library-world-list"
             >
@@ -273,7 +273,7 @@ export default function LibraryWorld({
             </button>
             <button
               type="button"
-              className="btn btn-primary px-4 py-2 text-sm"
+              className="btn btn-primary px-4 py-2 text-base"
               onClick={() => go(libraryBack())}
               data-testid="library-world-exit"
             >

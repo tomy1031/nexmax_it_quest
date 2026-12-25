@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import type { MadoriPlan } from "@/content/schema";
+import { artPart, binders, mergeArt } from "@/factory/art-parts";
 import { block, box, cyl, merge } from "@/factory/kit";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
-import { put } from "@/stages/life/konbini-parts";
+import { glint, put } from "@/stages/life/konbini-parts";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import type { Rect, V3 } from "@/three/layout";
 
@@ -27,6 +28,8 @@ export const COUNTER_Y = 0.74;
 /** 不動産屋の 人（カウンターの おく。+z を 向く）と、自分の いす。 */
 export const STAFF_POS: V3 = [0.7, 0, -1.4];
 export const SEAT: V3 = [0.7, 0, 0.35];
+/** 店の 人が 立つ 台の 高さ（カウンターの 上に 顔が 出る ように）。 */
+export const STAFF_Y = 0.27;
 /** となりの 席（ほかの 客）。 */
 export const STAFF2_POS: V3 = [-1.9, 0, -1.4];
 export const SEAT2: V3 = [-1.9, 0, 0.35];
@@ -50,21 +53,24 @@ export const FUDOSAN_LOOK: AvatarConfig = {
   outfit: "suit",
   figure: "f",
   hair: "#4a3426",
-  hairStyle: "bob",
+  hairStyle: "lob",
   height: 160,
-  eyes: "smile",
+  eyes: "lashes",
   suit: "#2f5f7d",
   shirt: "#ffffff",
   tie: "#e8b04a",
   pants: "#2d3a48",
   bag: false,
+  mouth: "open",
+  suitNeck: "scarf",
+  bagStyle: "none",
 } as AvatarConfig;
 
 export const BLUE = "#2f6e8f";
 const WALL = "#fbf6ec";
 const WOOD = "#d9b283";
-const WOOD_DARK = "#a77f55";
-const STEEL = "#c7cfd8";
+const WOOD_DARK = "#c69c6a";
+const STEEL = "#e6eaec";
 const SEAT_C = "#7fb6cf";
 
 /** 客の いす（せもたれつき。-z を 向く）。 */
@@ -110,14 +116,29 @@ export function roomGeometry(): THREE.BufferGeometry {
     ...chair(SEAT2),
     // カウンターの 上の パソコン
     // （自分の 席の ほうは、店の 人の 顔が かくれないように 左に 置く）
-    ...[STAFF_POS[0] - 0.72, STAFF2_POS[0] + 0.62].flatMap((x, i) => [
+    ...[STAFF_POS[0] - 0.72, STAFF2_POS[0] - 0.72].flatMap((x) => [
       box(0.42, 0.28, 0.025, "#2a2d33", {
         pos: [x, COUNTER_Y + 0.26, -0.75],
-        rot: [0, i === 0 ? -0.35 : 0.35, 0],
+        rot: [0, -0.35, 0],
       }),
       cyl(0.015, 0.14, STEEL, { pos: [x, COUNTER_Y + 0.07, -0.77] }),
       block(0.2, 0.012, 0.14, STEEL, { pos: [x, COUNTER_Y, -0.77] }),
     ]),
+    // 店の 人の 足もとの 台
+    ...[STAFF_POS, STAFF2_POS].map(([x, , z]) =>
+      block(1.3, STAFF_Y, 0.8, "#e3c398", { pos: [x, 0, z] }),
+    ),
+    // おくの かべの 絵（明るい 部屋 3まい）
+    ...[0, 1, 2].flatMap((i) =>
+      put(
+        [
+          box(0.74, 0.58, 0.03, "#fffaf0", { surf: null }),
+          box(0.78, 0.62, 0.018, WOOD, { pos: [0, 0, -0.008] }),
+          artPart("mise-rooms", { at: [0, 0, 0.0165], size: [0.66, 0.497], cell: i }),
+        ],
+        [-1.0 + i * 0.85, 1.52, -2.98],
+      ),
+    ),
     // 左: 待つ いす（長い いすと 本の 台）
     block(0.6, 0.4, 1.5, "#cfe0e8", { pos: [-4.1, 0, 1.9] }),
     box(0.14, 0.5, 1.5, "#b6cfda", { pos: [-4.38, 0.6, 1.9] }),
@@ -134,23 +155,41 @@ export function roomGeometry(): THREE.BufferGeometry {
   for (const x of [-3.2, 2.9]) {
     parts.push(block(2.2, 2.0, 0.36, "#efe3cd", { pos: [x, 0, -2.8] }));
     for (let r = 0; r < 4; r += 1) {
-      parts.push(box(2.2, 0.03, 0.4, WOOD_DARK, { pos: [x, 0.08 + r * 0.48, -2.79] }));
-      for (let k = 0; k < 15; k += 1)
-        parts.push(
-          box(
-            0.1,
-            0.34 - ((k * 3 + r) % 3) * 0.02,
-            0.24,
-            ["#2f6e8f", "#e8b04a", "#f4f1e6", "#7fae8d"][(k + r * 3) % 4]!,
-            {
-              pos: [x - 0.98 + k * 0.14, 0.27 + r * 0.48, -2.7],
-            },
-          ),
-        );
+      const y = 0.095 + r * 0.48;
+      const k = r + (x > 0 ? 5 : 0);
+      parts.push(box(2.2, 0.03, 0.4, WOOD_DARK, { pos: [x, y - 0.015, -2.79] }));
+      // 1だんは 半分だけ ファイルに して、家の 模型と 箱を おく
+      const model = r === (x > 0 ? 1 : 2);
+      parts.push(
+        ...put(
+          [binders(model ? 1.0 : 2.1, 0.42, k)],
+          [x + (model ? (x > 0 ? 0.55 : -0.55) : 0), y, -2.615],
+        ),
+      );
+      if (model) parts.push(...put(houseModel(), [x + (x > 0 ? -0.62 : 0.62), y, -2.62]));
     }
+    for (const s of [-1, 1])
+      parts.push(box(0.05, 2.0, 0.42, WOOD, { pos: [x + s * 1.09, 1.0, -2.79] }));
+    parts.push(box(2.24, 0.05, 0.44, WOOD, { pos: [x, 2.02, -2.79] }));
   }
   parts.push(...frontWall());
-  return merge(parts);
+  return mergeArt(parts);
+}
+
+/** 家の 模型（白い かべ・赤い 屋根・木 2本。たなの 上）。 */
+function houseModel(): THREE.BufferGeometry[] {
+  return [
+    block(0.62, 0.02, 0.2, "#a9d38c", { surf: null }),
+    block(0.24, 0.15, 0.14, "#fffaf0", { pos: [-0.12, 0.02, 0], surf: null }),
+    box(0.17, 0.02, 0.18, "#e2705c", { pos: [-0.195, 0.2, 0], rot: [0, 0, 0.6] }),
+    box(0.17, 0.02, 0.18, "#e2705c", { pos: [-0.045, 0.2, 0], rot: [0, 0, -0.6] }),
+    box(0.05, 0.08, 0.01, "#b9793f", { pos: [-0.15, 0.06, 0.072] }),
+    box(0.05, 0.05, 0.01, "#9fd3ec", { pos: [-0.06, 0.1, 0.072] }),
+    ...[0.12, 0.24].flatMap((x, i) => [
+      cyl(0.01, 0.07, "#a0673a", { pos: [x, 0.05, 0] }, 6),
+      cyl(0.055, 0.11 + i * 0.03, i ? "#6cb85a" : "#86cc72", { pos: [x, 0.13 + i * 0.015, 0] }, 10),
+    ]),
+  ];
 }
 
 /** 手前の ガラスの かべの わく と、開いた 自動ドア、外の 看板の 台。 */
@@ -174,6 +213,7 @@ export function glassGeometry(): THREE.BufferGeometry {
   return merge([
     box(l + 4.5, 2.1, 0.02, "#ffffff", { pos: [(l - 4.5) / 2, 1.35, FRONT_Z] }),
     box(0.7, 2.3, 0.02, "#ffffff", { pos: [l - 0.35, 1.2, FRONT_Z - 0.07] }),
+    ...[-3.7, -2.2, -0.2, 1.2].flatMap((x) => put(glint(1.2, 2.06), [x, 1.35, FRONT_Z + 0.014])),
   ]);
 }
 

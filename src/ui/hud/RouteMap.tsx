@@ -153,7 +153,7 @@ export function RouteMap({
           {drawn.map((line) => (
             <span key={line.id} className="inline-flex shrink-0 items-center gap-1 font-bold">
               <span
-                className="grid h-5 w-5 place-items-center rounded-full border-2 bg-white text-xs font-black"
+                className="grid h-6 w-6 place-items-center rounded-full border-2 bg-white text-sm font-black"
                 style={{ borderColor: line.color, color: line.color }}
               >
                 {line.letter}

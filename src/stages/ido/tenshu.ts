@@ -1,6 +1,9 @@
 import * as THREE from "three";
-import { block, box, cyl, merge, paint } from "@/factory/kit";
+import { block, box as softBox, cyl, merge, paint } from "@/factory/kit";
 import { TENSHU_FRONT, TENSHU_Z } from "@/stages/ido/castle-layout";
+
+/** 遠くから 見る 城なので、かどを 丸めない 箱で 軽く する。 */
+const box: typeof softBox = (w, h, d, color, o) => softBox(w, h, d, color, { ...o, round: 0 });
 
 /**
  * 天守閣の 形（ゲームの 中の 作り物。写真は 使わない）。遠く（入口の 広場）からも 天守閣だと 分かる ように、
@@ -11,8 +14,9 @@ import { TENSHU_FRONT, TENSHU_Z } from "@/stages/ido/castle-layout";
 const WHITE = "#fffdf6";
 const EAVE = "#f1ead9";
 const WINDOW = "#3b4646";
-const ROOF = "#4fae95";
-const ROOF_DARK = "#3a8f7b";
+const ROOF = "#5cbd9f";
+const ROOF_SIDE = "#419a83";
+const ROOF_DARK = "#2f7f6d";
 const GOLD = "#e9bd45";
 const BLACK = "#2c2a30";
 
@@ -28,6 +32,8 @@ const TIERS = [
 /** 屋根の 上への 高さと、かべから 出る 長さ。 */
 const ROOF_H = 0.75;
 const ROOF_OUT = 0.85;
+/** かわらの 1列の はば（遠くから 見るので 太めに して、形を 軽く する）。 */
+const TILE_W = 0.6;
 
 type P3 = [number, number, number];
 
@@ -44,10 +50,18 @@ function around(make: () => THREE.BufferGeometry[], sides = [0, 1, 2, 3]): THREE
 
 /**
  * そった 屋根（四角い すそ）。中の 四角（はば wi・高さ y1）から 外の 四角（はば wo・高さ y0）へ 下がり、
- * 四すみが 上に そる。底の 面（のき）は 白く する。
+ * 四すみが 上に そる。底の 面（のき）は 白く する。tile は かわらの 1列の はば（m）。
  */
-function skirt(wi: number, wo: number, y1: number, y0: number): THREE.BufferGeometry[] {
-  const N = 10;
+export function skirt(
+  wi: number,
+  wo: number,
+  y1: number,
+  y0: number,
+  [roof, side, dark]: readonly [string, string, string] = [ROOF, ROOF_SIDE, ROOF_DARK],
+  tile = 0.36,
+): THREE.BufferGeometry[] {
+  // かわらの たての 列（山と 谷を こうたいに）
+  const N = Math.round(wo / tile) * 2;
   const M = 4;
   const at = (i: number, j: number, drop = 0): P3 => {
     const u = (i / N) * 2 - 1;
@@ -58,21 +72,24 @@ function skirt(wi: number, wo: number, y1: number, y0: number): THREE.BufferGeom
     return [u * half, y - drop, half];
   };
   return around(() => {
-    const top: P3[] = [];
+    const top: [P3[], P3[]] = [[], []];
     const under: P3[] = [];
     const rim: P3[] = [];
+    const rib = (i: number) => (i % 2 ? -0.045 : 0.02);
     for (let i = 0; i < N; i += 1) {
       for (let j = 0; j < M; j += 1) {
-        const [a, b, c, d] = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
-        top.push(a, d, c, a, c, b);
+        const [u, v] = [rib(i), rib(i + 1)];
+        const [a, b, c, d] = [at(i, j, u), at(i + 1, j, v), at(i + 1, j + 1, v), at(i, j + 1, u)];
+        top[i % 2]!.push(a, d, c, a, c, b);
       }
-      const [a, b] = [at(i, 1, 0.16), at(i + 1, 1, 0.16)];
-      const [c, d] = [at(i + 1, M, 0.13), at(i, M, 0.13)];
+      // のきの 裏（屋根の 上に 出ない ように、十分 下げる）
+      const [a, b] = [at(i, 1, 0.26), at(i + 1, 1, 0.26)];
+      const [c, d] = [at(i + 1, M, 0.2), at(i, M, 0.2)];
       under.push(a, c, d, a, b, c);
-      const [e, f] = [at(i, M), at(i + 1, M)];
+      const [e, f] = [at(i, M, rib(i)), at(i + 1, M, rib(i + 1))];
       rim.push(e, d, c, e, c, f);
     }
-    return [tris(top, ROOF), tris(under, EAVE), tris(rim, ROOF_DARK)];
+    return [tris(top[0], roof), tris(top[1], side), tris(under, EAVE), tris(rim, dark)];
   });
 }
 
@@ -147,38 +164,55 @@ function shachi(x: number, y: number, s: number): THREE.BufferGeometry[] {
   );
 }
 
-/** 天守台（下が 広い 石の 台）。 */
+/** 天守台（下が ひろがる そりの ある 石垣。1つの なめらかな 面と、角の 長い 石）。 */
 function baseGeometry(): THREE.BufferGeometry {
-  const bottom = Math.abs(TENSHU_Z - TENSHU_FRONT) * 2;
-  const rows = 6;
-  const stone = ["#b9b1a3", "#a9a194", "#c4bcae", "#b1a99b"];
-  const parts: THREE.BufferGeometry[] = [];
-  for (let r = 0; r < rows; r += 1) {
-    // 下は ゆるく、上は まっすぐ（石垣の そり）
-    const half = bottom / 2 - 0.75 * Math.sin(((r / (rows - 1)) * Math.PI) / 2);
-    const h = BASE_H / rows;
-    parts.push(block(half * 2 - 0.1, h, half * 2 - 0.1, "#8f887c", { pos: [0, r * h, 0] }));
-    const n = 8;
-    const sw = (half * 2) / n;
-    parts.push(
-      ...around(() =>
-        Array.from({ length: n + (r % 2) }, (_, i) => {
-          const cut = r % 2 && (i === 0 || i === n);
-          const x =
-            r % 2
-              ? cut
-                ? i
-                  ? half - sw / 4
-                  : -half + sw / 4
-                : -half + sw * i
-              : -half + sw * (i + 0.5);
-          return box((cut ? sw / 2 : sw) - 0.05, h - 0.04, 0.12, stone[(r * 3 + i) % 4]!, {
-            pos: [x, (r + 0.5) * h, half - 0.06],
-          });
+  const half = Math.abs(TENSHU_Z - TENSHU_FRONT);
+  const rows = 8;
+  // 下は ゆるく、上は まっすぐ（石垣の そり）
+  const at = (k: number): [number, number] => [
+    half - 0.78 * Math.sin((k * Math.PI) / 2) ** 0.9,
+    k * BASE_H,
+  ];
+  const parts = around(() => {
+    const face: P3[] = [];
+    for (let r = 0; r < rows; r += 1) {
+      const [h0, y0] = at(r / rows);
+      const [h1, y1] = at((r + 1) / rows);
+      const [a, b, c, d]: P3[] = [
+        [-h0, y0, h0],
+        [h0, y0, h0],
+        [h1, y1, h1],
+        [-h1, y1, h1],
+      ];
+      face.push(a!, b!, c!, a!, c!, d!);
+    }
+    return [tris(face, "#cfc6b6")];
+  });
+  // 角の 石（長い 面を 1段おきに 左右へ）
+  const n = 7;
+  for (let r = 0; r < n; r += 1) {
+    const [h0, y0] = at((r + 0.5) / n);
+    const lean = Math.atan2(at(r / n)[0] - at((r + 1) / n)[0], BASE_H / n);
+    const long = r % 2 === 0;
+    for (const [sx, sz] of [
+      [1, 1],
+      [1, -1],
+      [-1, 1],
+      [-1, -1],
+    ] as const) {
+      const w = long ? 1.15 : 0.6;
+      const d = long ? 0.6 : 1.15;
+      parts.push(
+        box(w, BASE_H / n - 0.03, d, r % 2 ? "#d8cfbf" : "#c9c0af", {
+          pos: [sx * (h0 + 0.05 - w / 2), y0, sz * (h0 + 0.05 - d / 2)],
+          rot: [-sz * lean, 0, sx * lean],
+          surf: null,
         }),
-      ),
-    );
+      );
+    }
   }
+  const top = at(1)[0];
+  parts.push(block(top * 2, 0.1, top * 2, "#d8cfbf", { pos: [0, BASE_H - 0.09, 0] }));
   return merge(parts);
 }
 
@@ -211,7 +245,7 @@ export function tenshuGeometry(): {
       const y1 = y + h + ROOF_H;
       const y0 = y + h - 0.05;
       const wo = w + ROOF_OUT * 2;
-      roofs.push(...skirt(nextW - 0.1, wo, y1, y0));
+      roofs.push(...skirt(nextW - 0.1, wo, y1, y0, undefined, TILE_W));
       // 破風: 正面と うしろは 1・3 階、左右は 2階に 大きい 三角
       const g = [
         { w: 3.4, h: 1.5, sides: [0, 2] },
@@ -243,7 +277,7 @@ export function tenshuGeometry(): {
     );
     const y0 = y + h;
     const wo = w + 1.7;
-    roofs.push(...skirt(1.9, wo, y0 + 0.72, y0));
+    roofs.push(...skirt(1.9, wo, y0 + 0.72, y0, undefined, TILE_W));
     // 上の 切妻（むねは 左右の 向き。三角が 左右に 見える）と 正面の 小さい 破風
     const ridge = y0 + 1.55;
     const len = 2.5;

@@ -3,7 +3,7 @@ import { Suspense, useEffect } from "react";
 import * as THREE from "three";
 import type { AvatarConfig } from "@/lib/store";
 import { Chibi } from "@/three/Chibi";
-import { faceAtlasReady, loadFaceAtlas } from "@/three/face-parts";
+import { HEAD } from "@/three/chibi";
 
 /**
  * アバターの 顔の 絵（2D の アイコン用。チャットの 自分の アイコン・修了証・自己紹介タイム）。
@@ -33,7 +33,6 @@ export function avatarPortrait(cfg: AvatarConfig): Promise<string> {
 }
 
 async function shoot(cfg: AvatarConfig): Promise<string> {
-  await loadFaceAtlas().catch(() => undefined);
   const canvas = document.createElement("canvas");
   canvas.width = SIZE;
   canvas.height = SIZE;
@@ -45,7 +44,7 @@ async function shoot(cfg: AvatarConfig): Promise<string> {
       frameloop: "never",
       dpr: 1,
       size: { width: SIZE, height: SIZE, top: 0, left: 0 },
-      camera: { fov: 30, position: [0, 0.98, 1.42], near: 0.05, far: 10 },
+      camera: { fov: 30, position: [0, HEAD.y + 0.102, 1.42], near: 0.05, far: 10 },
     });
     return await new Promise<string>((resolve, reject) => {
       const timer = window.setTimeout(() => reject(new Error("portrait timeout")), 20000);
@@ -55,7 +54,7 @@ async function shoot(cfg: AvatarConfig): Promise<string> {
           <directionalLight position={[1.6, 3, 3.4]} intensity={1.35} color="#fffcf5" />
           <directionalLight position={[-2.4, 2.2, -1.8]} intensity={0.5} color="#ffd6e6" />
           <Suspense fallback={null}>
-            <Chibi config={cfg} shadow={false} />
+            <Chibi detail="close" config={cfg} shadow={false} />
             <Snap
               onShot={(url) => {
                 window.clearTimeout(timer);
@@ -76,14 +75,14 @@ function Snap({ onShot }: { onShot: (url: string) => void }) {
   const { gl, scene, camera } = useThree();
   useEffect(() => {
     let alive = true;
-    // 顔の パーツの 絵が そろってから（そろうと 顔の 絵が かき直される）
     const go = () => {
       if (!alive) return;
-      if (!faceAtlasReady()) {
-        window.setTimeout(go, 50);
-        return;
-      }
-      camera.lookAt(new THREE.Vector3(0, 0.9, 0));
+      // 高い ぼうしや 耳が ある ときだけ、上まで 入る ように 引く（あごの 下の 位置は 同じ）
+      const low = HEAD.y + 0.022 - 1.42 * Math.tan(Math.PI / 12);
+      const top = Math.max(low + 0.761, new THREE.Box3().setFromObject(scene).max.y + 0.03);
+      const half = (top - low) / 2;
+      camera.position.set(0, low + half + 0.08, half / Math.tan(Math.PI / 12));
+      camera.lookAt(new THREE.Vector3(0, low + half, 0));
       camera.updateMatrixWorld();
       gl.render(scene, camera);
       onShot(gl.domElement.toDataURL("image/png"));

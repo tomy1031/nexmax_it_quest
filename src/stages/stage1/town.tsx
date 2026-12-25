@@ -1,23 +1,16 @@
-import { useMemo } from "react";
-import { box, FLAT, merge, shade } from "@/factory/kit";
-import {
-  AUTUMN_GINKGO,
-  cherryRecolor,
-  Many,
-  Prop,
-  avenueTree,
-  SPRING_PETALS,
-  type Place,
-} from "@/factory/props";
+import { useEffect, useMemo } from "react";
+import * as THREE from "three";
+import { Foliage, type TreeAt } from "@/factory/foliage";
+import { box, cyl, FLAT, merge, paint, shade } from "@/factory/kit";
+import { AUTUMN_GINKGO, Many, Prop, type Place } from "@/factory/props";
 import { JpMany, JpProp } from "@/factory/jp-props";
 import { PetalFall } from "@/factory/season-parts";
-import { useSceneSeason } from "@/lib/season";
+import { useSceneSeason, type SceneSeason } from "@/lib/season";
 import { useSettings } from "@/lib/store";
 import { Noren, VSign } from "@/factory/town-parts";
 import { ContactShadow, WallAoStrip } from "@/factory/wood-texture";
 import { WhySpot } from "@/three/WhySpot";
 import { CanvasPanel } from "@/factory/CanvasPanel";
-import { addWorldBoxUv, texturedFlatMaterial } from "@/factory/surface-textures";
 import { AR_RUBY, FONT_FAMILY, drawRuby } from "@/factory/text-canvas";
 import { t } from "@/lib/t";
 
@@ -137,17 +130,16 @@ const SHRINE_X = 2;
 
 /** 地面（あたたかいクリーム歩道・やわらかラベンダースレート車道・点字ブロック・タイルの目地）。 */
 function Ground() {
-  const { geo, roadGeo } = useMemo(() => {
-    const walk = "#f2ead8";
-    const curb = "#cdc7bc";
-    const road = "#767b90";
-    const roadParts = [
-      // 車道（やわらかなパステルスレート＋ほんのり明るい中央ハイライト）
-      box(48, 0.04, 7.4, road, { pos: [3.7, -0.02, 7.0] }),
-      box(8.6, 0.04, 92, "#6f7489", { pos: [32, -0.02, 0] }),
-    ];
+  const geo = useMemo(() => {
+    const walk = "#f4e6cf";
+    const curb = "#ded6c6";
+    const road = "#c9c6c5";
+    const paved = { surf: "tile" } as const;
     const parts = [
-      box(260, 0.1, 200, "#dbd5c8", { pos: [20, -0.06, 0] }),
+      // 車道（明るい はい色の アスファルト）
+      box(48, 0.04, 7.4, road, { pos: [3.7, -0.02, 7.0], surf: "asphalt" }),
+      box(8.6, 0.04, 92, road, { pos: [32, -0.021, 0], surf: "asphalt" }),
+      box(260, 0.1, 200, "#eadfc8", { pos: [20, -0.06, 0], surf: null }),
       box(44, 0.05, 0.12, "#fafcff", { pos: [3.7, 0.0, 7.0] }),
       box(0.12, 0.05, 34, "#fafcff", { pos: [32, 0.0, 28] }),
       box(0.12, 0.05, 40, "#fafcff", { pos: [32, 0.0, -24] }),
@@ -155,29 +147,20 @@ function Ground() {
       box(4, 0.05, 0.3, "#fafcff", { pos: [30, 0.0, 4.6] }),
       box(4, 0.05, 0.3, "#fafcff", { pos: [34, 0.0, -1.2] }),
       // 歩道
-      box(48, 0.14, 3.6, walk, { pos: [3.7, 0.0, 1.4] }),
-      box(48, 0.14, 3.0, walk, { pos: [3.7, 0.0, 12.2] }),
-      box(2.5, 0.14, 46, walk, { pos: [26.45, 0.0, -23.4] }),
-      box(2.5, 0.14, 32, walk, { pos: [26.45, 0.0, 29.7] }),
-      box(2.5, 0.14, 46, walk, { pos: [37.55, 0.0, -23.4] }),
-      box(2.5, 0.14, 42, walk, { pos: [37.55, 0.0, 24.6] }),
-      box(26, 0.14, 4.0, walk, { pos: [49.3, 0.0, 1.6] }),
+      box(48, 0.14, 3.6, walk, { pos: [3.7, 0.0, 1.4], ...paved }),
+      box(48, 0.14, 3.0, walk, { pos: [3.7, 0.0, 12.2], ...paved }),
+      box(2.5, 0.14, 46, walk, { pos: [26.45, 0.0, -23.4], ...paved }),
+      box(2.5, 0.14, 32, walk, { pos: [26.45, 0.0, 29.7], ...paved }),
+      box(2.5, 0.14, 46, walk, { pos: [37.55, 0.0, -23.4], ...paved }),
+      box(2.5, 0.14, 42, walk, { pos: [37.55, 0.0, 24.6], ...paved }),
+      box(26, 0.14, 4.0, walk, { pos: [49.3, 0.0, 1.6], ...paved }),
       // 神社の 境内（白っぽい 砂利）と 参道の 石だたみ
-      box(13.5, 0.04, 17.5, "#ece6d8", { pos: [SHRINE_X, 0.0, 22.5] }),
-      box(1.5, 0.06, 5.6, "#c9c3b8", { pos: [SHRINE_X, 0.01, 16.6] }),
+      box(13.5, 0.04, 17.5, "#f3ecdb", { pos: [SHRINE_X, 0.0, 22.5], surf: "ballast" }),
+      box(1.5, 0.06, 5.6, "#d8d2c4", { pos: [SHRINE_X, 0.01, 16.6], surf: "stone" }),
       // 縁石
       box(48, 0.18, 0.15, curb, { pos: [3.7, 0.02, 3.22] }),
       box(48, 0.18, 0.15, curb, { pos: [3.7, 0.02, 10.72] }),
     ];
-    // 歩道のタイルの目地（手前の歩道とメトロ前。やわらかいベージュの線）
-    for (let x = -20; x <= 27; x += 1.2) {
-      parts.push(box(0.04, 0.02, 3.5, shade(walk, 0.87), { pos: [x, 0.075, 1.4] }));
-    }
-    for (let x = 38; x <= 56; x += 1.2) {
-      parts.push(box(0.04, 0.02, 3.8, shade(walk, 0.87), { pos: [x, 0.075, 1.6] }));
-    }
-    parts.push(box(48, 0.02, 0.04, shade(walk, 0.87), { pos: [3.7, 0.075, 0.2] }));
-    parts.push(box(48, 0.02, 0.04, shade(walk, 0.87), { pos: [3.7, 0.075, 2.6] }));
     // 点字ブロック（あたたかい黄色い線）: 手前の歩道 → 横断歩道 → 向こう → メトロの入口へ
     const yellow = "#f7cb3d";
     const strip = (x0: number, x1: number, z: number) => {
@@ -207,47 +190,30 @@ function Ground() {
     dots(37.6, 1.2);
     strip(37.9, 41.9, 1.2);
     dots(42.2, 1.2);
-    return {
-      geo: merge(parts),
-      roadGeo: addWorldBoxUv(merge(roadParts), 2.2),
-    };
+    return merge(parts);
   }, []);
-  const roadMat = useMemo(() => texturedFlatMaterial("asphalt.webp", { roughness: 0.88 }), []);
-  return (
-    <>
-      <mesh geometry={geo} material={FLAT} raycast={() => null} />
-      <mesh geometry={roadGeo} material={roadMat} raycast={() => null} />
-    </>
-  );
+  useEffect(() => () => geo.dispose(), [geo]);
+  return <mesh geometry={geo} material={FLAT} raycast={() => null} />;
 }
 
-/** 建物・縁石・駐車車両・桜並木の足元に落ちる やわらかい軽量コンタクト影。 */
+/** 建物・縁石・止まって いる 車の 足元の、うすい あたたかい かげ（木の 下は Boulevard の 木もれ日）。 */
 function StreetContactShadows() {
   return (
     <group>
-      {/* 手前の建物の足元影 */}
-      <WallAoStrip position={[3.7, -0.35]} length={48} depth={0.75} y={0.082} opacity={0.34} />
-      {/* 車道がわ縁石の影 */}
-      <WallAoStrip position={[3.7, 3.25]} length={48} depth={0.95} y={0.008} opacity={0.38} />
-      {/* 向かいの縁石の影 */}
+      <WallAoStrip position={[3.7, -0.35]} length={48} depth={0.6} y={0.082} opacity={0.24} />
+      <WallAoStrip position={[3.7, 3.25]} length={48} depth={0.6} y={0.008} opacity={0.24} />
       <WallAoStrip
         position={[3.7, 10.7]}
         length={48}
-        depth={0.95}
+        depth={0.6}
         rotationY={Math.PI}
         y={0.008}
-        opacity={0.34}
+        opacity={0.22}
       />
-      {/* 駐車中の軽バン・タクシーの下のやわらかい影 */}
-      <ContactShadow position={[8, 5.2]} size={[3.6, 1.9]} y={0.015} opacity={0.34} />
-      <ContactShadow position={[-9, 8.8]} size={[4.0, 2.0]} y={0.015} opacity={0.34} />
-      {/* 家の前の植木・桜の木の足元影 */}
-      <ContactShadow position={[-2.2, 0.1]} size={[1.1, 1.1]} y={0.085} opacity={0.28} />
-      <ContactShadow position={[2.2, 0.1]} size={[1.1, 1.1]} y={0.085} opacity={0.28} />
-      <ContactShadow position={[10, 2.95]} size={[2.2, 2.0]} y={0.085} opacity={0.28} />
-      <ContactShadow position={[20, 2.95]} size={[2.2, 2.0]} y={0.085} opacity={0.28} />
-      {[-10, -2, 6, 14, 22].map((x) => (
-        <ContactShadow key={x} position={[x, 11.6]} size={[2.6, 2.4]} y={0.085} opacity={0.26} />
+      <ContactShadow position={[8, 5.2]} size={[3.6, 1.9]} y={0.015} opacity={0.24} />
+      <ContactShadow position={[-9, 8.8]} size={[4.0, 2.0]} y={0.015} opacity={0.24} />
+      {[-10, -2, 6, 14].map((x) => (
+        <ContactShadow key={x} position={[x, 11.6]} size={[3.6, 1.7]} y={0.085} opacity={0.16} />
       ))}
     </group>
   );
@@ -316,42 +282,107 @@ const CHERRY: Place[] = [
   { p: [-7.2, 0, 12.6], s: 0.7, r: 0 },
 ];
 
-/** 季節の木。並木（GINKGO の場所）と 2本の桜と、木の下の地面。 */
+/** 歩く 所から はなれた 木（かたまりを あらく する）。 */
+const isFar = ([x, , z]: Place["p"]) => z > 13 || z < -6 || x > 26;
+
+/** 木の 植えこみ（根もとの 花・店先の 鉢）。[x, y, z, はば, 高さ, おくゆき, 花の 色]。 */
+const BEDS: [number, number, number, number, number, number, string][] = [
+  [10, 0.07, 2.92, 1.5, 0.34, 0.34, "#ffc2d4"],
+  [20, 0.07, 2.92, 1.5, 0.34, 0.34, "#ffe08a"],
+  ...[-18, -10, -2, 6, 14].map((x, i): (typeof BEDS)[number] => [
+    x,
+    0.07,
+    11.5,
+    1.7,
+    0.36,
+    0.5,
+    ["#ffc2d4", "#fff1c9", "#c9c4ff"][i % 3]!,
+  ]),
+];
+const POTS: [number, number, number, string][] = [
+  [-2.2, 0.1, 0.62, "#ffc2d4"],
+  [2.2, 0.1, 0.62, "#ffc2d4"],
+  [2.72, 0.02, 0.44, "#ffe08a"],
+  [-2.72, 0.02, 0.44, "#ffe08a"],
+];
+
+/** 季節の木（並木・2本の 桜・植えこみ・店先の 鉢）。形は foliage.tsx で、何本でも 2回で 描く。 */
+function seasonTrees(season: SceneSeason): TreeAt[] {
+  const pink = season === "spring" || season === "hazakura";
+  // 桜は イチョウより 低いので、大きめに 置く。冬は 葉の 落ちた 枝
+  const row = pink || season === "winter" ? "sakura" : "ginkgo";
+  return [
+    ...GINKGO.map((g): TreeAt => ({
+      kind: row,
+      p: g.p,
+      r: g.r,
+      s: (g.s ?? 1) * (row === "sakura" ? 1.7 : 1),
+      far: isFar(g.p),
+    })),
+    ...CHERRY.map((c): TreeAt => ({ kind: "sakura", p: c.p, r: c.r, s: (c.s ?? 1) * 1.3 })),
+    ...BEDS.map(([x, y, z, w, h, d, bloom]): TreeAt => ({
+      kind: "shrub",
+      p: [x, y, z],
+      r: 0,
+      size: [w, h, d],
+      bloom,
+    })),
+    ...POTS.map(([x, z, h, bloom]): TreeAt => ({
+      kind: "shrub",
+      p: [x, 0.07 + h * 0.62, z],
+      r: 0,
+      size: [h * 1.15, h * 1.05, h * 1.15],
+      bloom,
+    })),
+  ];
+}
+
 function SeasonTrees() {
   const season = useSceneSeason();
-  if (season === "spring" || season === "hazakura") {
-    // パステル桜並木（桜の模型はイチョウより小さいので、大きめに置く）
-    const rows = [
-      ...GINKGO.map((g) => ({ ...g, s: (g.s ?? 1) * 1.75 })),
-      ...CHERRY.map((c) => ({ ...c, s: (c.s ?? 1) * 1.3 })),
-    ];
-    return (
-      <>
-        <Many url="street/cherry" at={rows} recolor={cherryRecolor(season)} />
-        <Many url="street/ginkgo-litter" at={LITTER} recolor={SPRING_PETALS} />
-        {season === "spring" && <PetalFall trees={rows.map((r) => r.p)} />}
-      </>
-    );
-  }
-  if (season === "winter") {
-    return (
-      <Many
-        url="street/bare-tree"
-        at={[
-          ...GINKGO.map((g) => ({ ...g, s: (g.s ?? 1) * 1.5 })),
-          ...CHERRY.map((c) => ({ ...c, s: 1 })),
-        ]}
-      />
-    );
-  }
+  const low = useSettings((st) => st.quality) === "low";
+  const pink = season === "spring" || season === "hazakura";
+  const trees = useMemo(() => seasonTrees(season), [season]);
+  // 店先の 鉢と、地面に つもった 花びら（1まいの 小さい 四角。いっしょに 1回で 描く）
+  const extra = useMemo(
+    () =>
+      merge([
+        ...POTS.flatMap(([x, z, h]) => [
+          cyl(h * 0.42, h * 0.62, "#e79a78", { pos: [x, 0.07 + h * 0.31, z], surf: null }, 16),
+          cyl(h * 0.46, h * 0.13, "#f0ab8a", { pos: [x, 0.07 + h * 0.6, z], surf: null }, 16),
+        ]),
+        ...(pink ? petals(low ? 14 : 44) : []),
+      ]),
+    [pink, low],
+  );
+  useEffect(() => () => extra.dispose(), [extra]);
+  const fall = useMemo(() => [...GINKGO, ...CHERRY].map((r) => r.p), []);
   return (
     <>
-      <Many {...avenueTree(season)} at={GINKGO} />
+      <Foliage trees={trees} extra={extra} />
       {season === "autumn" && (
         <Many url="street/ginkgo-litter" at={LITTER} recolor={AUTUMN_GINKGO} />
       )}
-      <Many url="street/cherry" at={CHERRY} recolor={cherryRecolor(season)} />
+      {season === "spring" && <PetalFall trees={fall} />}
     </>
+  );
+}
+
+/** 地面に 散った 花びら（木の 下に 多く、車道の はしにも 少し）。 */
+function petals(perTree: number) {
+  const colors = ["#ffd3e0", "#ffe6ee", "#fbbfd1"];
+  return GINKGO.filter((g) => !isFar(g.p) || g.p[0] > 26).flatMap((g, i) =>
+    Array.from({ length: perTree }, (_, k) => {
+      const a = k * 2.39996 + i;
+      const r = 0.5 + ((k * 37 + i * 11) % 29) / 9;
+      const x = g.p[0] + Math.cos(a) * r * 1.35;
+      const z = g.p[2] + Math.sin(a) * r * 0.75;
+      // 車道は 歩道より 低い
+      const y = z > 3.3 && z < 10.65 && x < 27.5 ? 0.004 : 0.096;
+      return paint(new THREE.PlaneGeometry(0.075, 0.05), colors[k % 3]!)
+        .rotateX(-Math.PI / 2)
+        .rotateY(k * 1.7)
+        .translate(x, y, z);
+    }),
   );
 }
 
@@ -368,14 +399,13 @@ export function Town() {
         <JpMany key={url} url={url} at={at} />
       ))}
 
-      {/* 木（季節で入れかわる） */}
       <SeasonTrees />
 
-      {/* 電柱（8m おき。電線の 向きに 腕が 直角） */}
+      {/* 電柱（7m くらい おき。家の 前は あけて、通りが よく 見える ように する。電線の 向きに 腕が 直角） */}
       <JpMany
         url="town/pole"
         at={[
-          ...[-18, -10, -2, 6, 14, 22].map((x) => ({
+          ...[-18, -11, -5, 13.2, 22].map((x) => ({
             p: [x, 0, 3.45] as [number, number, number],
             r: Math.PI / 2,
             s: 0.82,
@@ -405,7 +435,7 @@ export function Town() {
       <JpMany
         url="town/streetlight"
         at={[
-          { p: [2, 0, 3.3], r: Math.PI },
+          { p: [-7.6, 0, 3.3], r: Math.PI },
           { p: [16, 0, 3.3], r: Math.PI },
           { p: [-6, 0, 10.9], r: 0 },
           { p: [8, 0, 10.9], r: 0 },
@@ -634,7 +664,7 @@ function StoreFronts({ low }: { low: boolean }) {
 
       {/* のれんと たての 看板（字は かなの 看板。town-parts） */}
       <Noren position={[9.0, 2.05, -0.3]} text="town.soba" />
-      <VSign position={[6.35, 3.9, 0.05]} text="town.soba" />
+      <VSign position={[9.95, 5.0, 0.05]} text="town.soba" />
       <VSign position={[14.35, 3.9, 0.05]} text="town.cafe" bg="#2f5d3a" fg="#ffffff" />
       <VSign
         position={[27.42, 3.9, -1.2]}
@@ -668,8 +698,6 @@ function StoreFronts({ low }: { low: boolean }) {
       {!low && (
         <>
           {/* 家（アパート）の前 */}
-          <Prop url="street/shrub" position={[-2.2, 0.07, 0.1]} />
-          <Prop url="street/shrub" position={[2.2, 0.07, 0.1]} />
           <Prop url="street/meter" position={[-4.5, 1.0, -0.38]} />
           {/* 家とならびの路地（-8〜-6） */}
           <Prop url="street/block-wall" position={[-7, 0, -4.2]} />

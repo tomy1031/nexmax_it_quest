@@ -1,6 +1,8 @@
+import { OfficeGreens, type GreenAt } from "@/factory/office-greens";
 import { LifeFinish } from "./LifeFinish";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
+import { ArtQuads } from "@/factory/art";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { FLAT, glowMaterial } from "@/factory/kit";
 import { Prop } from "@/factory/props";
@@ -15,6 +17,7 @@ import {
   BENCH_ROWS,
   CALL_POS,
   CLINIC_BLOCKS,
+  CLINIC_POSTERS,
   CLINIC_WALK,
   CLIP_POS,
   COUNTER_FRONT_Z,
@@ -88,14 +91,17 @@ const RECEPTION: AvatarConfig = {
   outfit: "suit",
   figure: "f",
   hair: "#3a2a20",
-  hairStyle: "bob",
+  hairStyle: "lowbuns",
   height: 158,
-  eyes: "smile",
+  eyes: "softRound",
   suit: "#9fdcd3",
   shirt: "#ffffff",
   tie: "#2f8f9a",
   pants: "#3b4350",
   bag: false,
+  suitStyle: "noCollar",
+  suitNeck: "scarf",
+  bagStyle: "none",
 } as AvatarConfig;
 
 /** 医者（名前の 無い 人。白衣と めがね）。 */
@@ -103,10 +109,10 @@ const DOCTOR: AvatarConfig = {
   ...DEFAULT_AVATAR,
   outfit: "suit",
   figure: "m",
-  hair: "#4a4a4a",
-  hairStyle: "side",
+  hair: "#55524f",
+  hairStyle: "shichisan",
   height: 170,
-  eyes: "calm",
+  eyes: "softAlmond",
   suit: "#ffffff",
   shirt: "#cfe8f6",
   tie: "#2f8f9a",
@@ -114,6 +120,11 @@ const DOCTOR: AvatarConfig = {
   glasses: true,
   glassesStyle: "round",
   bag: false,
+  eyebrow: "straight",
+  mouth: "soft",
+  cheek: "oval",
+  faceShape: "oval",
+  bagStyle: "none",
 } as AvatarConfig;
 
 /** 待合室の 人・会計の 人（名前の 無い 人）。 */
@@ -156,6 +167,12 @@ function useWaiting(id: string): boolean {
 
 const INK = "#24343a";
 const LED = "#ffb347";
+
+/** 植木（入口の 右・待合の すみ）。 */
+const GREENS: GreenAt[] = [
+  { p: [3.1, 0, 4.45], kind: "leafy", s: 0.9 },
+  { p: [-6.5, 0, 4.4], kind: "palm" },
+];
 
 export function ClinicScene() {
   const kanbanFace: V3 = [KANBAN_POS[0], 1.75, KANBAN_POS[2] + 0.03];
@@ -452,7 +469,7 @@ export function ClinicScene() {
       {VISITORS.map((v, i) => (
         <group key={i} position={v.pos} rotation={[0, v.yaw, 0]}>
           <Suspense fallback={null}>
-            <Chibi config={v.look} motion={v.motion} phase={i * 1.1} />
+            <Chibi detail="far" config={v.look} motion={v.motion} phase={i * 1.1} />
           </Suspense>
         </group>
       ))}
@@ -537,9 +554,9 @@ export function ClinicScene() {
         </>
       )}
 
+      <ArtQuads name="health-posters" items={CLINIC_POSTERS} grid={[3, 1]} />
       {/* 植木・時計・本 */}
-      <Prop url="home/plant" position={[3.1, 0.38, 4.45]} />
-      <Prop url="home/plant" position={[-6.5, 0, 4.4]} />
+      <OfficeGreens at={GREENS} />
       <Prop url="station/wall-clock" position={[-6.98, 0, 0.6]} rotationY={Math.PI / 2} />
 
       {/* 出口（自動ドア） */}

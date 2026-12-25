@@ -23,6 +23,9 @@
  * ## スマホと パソコン
  * 幅は **画面ではなく ゲームの 箱**で 見る（`@container`）。ステージの 中に 埋めこむと
  * 画面が 広くても 箱は せまい ことが ある。
+ *
+ * ## 「ことば」の 札（.gloss-chip）
+ * 札の 地は 明るいので、字は 濃い 色に する（ボタンの 字の 色を そのまま もらうと、白い 字に なって 見えない）。
  */
 export const QUEST_STYLES = `
 .quest-shell {
@@ -57,6 +60,7 @@ export const QUEST_STYLES = `
 .quest-shell .qx-t { font-family: var(--font-rounded), sans-serif; font-weight: 700; }
 .quest-shell img.qx-px, .quest-shell .qx-px { image-rendering: pixelated; }
 .quest-shell button { font-family: inherit; color: inherit; }
+.quest-shell .gloss-chip { color: #4a3426; font-family: var(--font-rounded), sans-serif; }
 
 .quest-shell .qx-win {
   position: relative;

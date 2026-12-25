@@ -9,17 +9,24 @@
         "figure": "m",
         "skin": "#c68e64",
         "hair": "#241b17",
-        "hairStyle": "side",
+        "hairStyle": "spiky",
         "glasses": false,
         "height": 174,
         "suit": "#232f52",
         "shirt": "#f4f6f8",
-        "tie": "#1f3f7a",
+        "tie": "#27437c",
         "coat": "#8a8f98",
         "pants": "#3a3d44",
-        "eyes": "calm",
+        "eyes": "softAlmond",
         "blush": true,
-        "accessory": "none"
+        "accessory": "none",
+        "eyebrow": "thick",
+        "mouth": "smile",
+        "eyeColor": "#5a3520",
+        "faceShape": "oval",
+        "cheek": "oval",
+        "nose": "dot",
+        "bagStyle": "none"
       }
     },
     {
@@ -31,10 +38,11 @@
         "bottom": "skirt",
         "skin": "#f1c9a5",
         "hair": "#3b2a20",
-        "hairStyle": "bob",
+        "hairStyle": "microbob",
         "glasses": false,
         "height": 162,
-        "eyes": "lashes",
+        "eyeColor": "#8f4522",
+        "eyes": "softSparkle",
         "mouth": "smile",
         "blush": true,
         "suit": "#2f5d50",
@@ -43,7 +51,15 @@
         "coat": "#2f5d50",
         "pants": "#2f5d50",
         "bag": false,
-        "accessory": "none"
+        "accessory": "none",
+        "eyebrow": "thin",
+        "cheek": "round",
+        "suitStyle": "noCollar",
+        "suitNeck": "scarf",
+        "bottomStyle": "tight",
+        "shoeType": "pumps",
+        "shoes": "#2b2526",
+        "bagStyle": "none"
       }
     },
     {
@@ -87,7 +103,7 @@
         "height": 172,
         "eyes": "calm",
         "eyebrow": "thick",
-        "mouth": "smile",
+        "mouth": "soft",
         "blush": true,
         "accessory": "none",
         "bag": false,
@@ -97,7 +113,10 @@
         "tie": "#2E4034",
         "coat": "#2E4034",
         "pants": "#3b3f4a",
-        "shoeType": "sneaker"
+        "shoeType": "running",
+        "eyeColor": "#5a3520",
+        "faceShape": "classic",
+        "shoes": "#8f949c"
       }
     },
     {
@@ -116,7 +135,7 @@
         "height": 172,
         "eyes": "calm",
         "eyebrow": "thick",
-        "mouth": "smile",
+        "mouth": "soft",
         "blush": true,
         "accessory": "none",
         "bag": false,
@@ -126,7 +145,10 @@
         "tie": "#2E4034",
         "coat": "#2E4034",
         "pants": "#3b3f4a",
-        "shoeType": "leather"
+        "shoeType": "loafer",
+        "eyeColor": "#5a3520",
+        "faceShape": "classic",
+        "shoes": "#3a2a20"
       }
     },
     {
@@ -144,7 +166,7 @@
         "height": 172,
         "eyes": "calm",
         "eyebrow": "thick",
-        "mouth": "smile",
+        "mouth": "soft",
         "blush": true,
         "accessory": "none",
         "bag": false,
@@ -154,7 +176,9 @@
         "tie": "#3d5a8a",
         "coat": "#25304f",
         "pants": "#25304f",
-        "shoeType": "leather"
+        "shoeType": "leather",
+        "eyeColor": "#5a3520",
+        "faceShape": "classic"
       }
     },
     {
@@ -169,8 +193,8 @@
         "hairStyle": "lowpony",
         "glasses": false,
         "height": 160,
-        "eyes": "lashes",
-        "mouth": "smile",
+        "eyes": "bright",
+        "mouth": "happy",
         "blush": true,
         "suit": "#26314f",
         "shirt": "#ffffff",
@@ -179,7 +203,13 @@
         "pants": "#26314f",
         "bag": false,
         "bagStyle": "none",
-        "accessory": "none"
+        "accessory": "none",
+        "eyebrow": "soft",
+        "cheek": "round",
+        "faceShape": "softTaper",
+        "shoeType": "pumps",
+        "shoes": "#241f22",
+        "suitNeck": "open"
       }
     },
     {
@@ -192,12 +222,12 @@
         "hair": "#3a3330",
         "hairStyle": "side",
         "glasses": true,
-        "glassesStyle": "square",
-        "glassesColor": "#5a5a5a",
+        "glassesStyle": "halfrim",
+        "glassesColor": "#3a3d46",
         "height": 175,
-        "eyes": "calm",
+        "eyes": "softCool",
         "eyebrow": "straight",
-        "mouth": "smile",
+        "mouth": "soft",
         "blush": false,
         "suit": "#7d8088",
         "shirt": "#ffffff",
@@ -206,7 +236,11 @@
         "pants": "#7d8088",
         "bag": false,
         "bagStyle": "none",
-        "accessory": "none"
+        "accessory": "none",
+        "faceShape": "oval",
+        "neckwear": "lanyard",
+        "neckColor": "#2f6fb5",
+        "cheek": "oval"
       }
     },
     {
@@ -217,13 +251,13 @@
         "figure": "m",
         "skin": "#eac3a0",
         "hair": "#77767c",
-        "hairStyle": "side",
+        "hairStyle": "allback",
         "glasses": false,
         "glassesStyle": "none",
         "height": 170,
-        "eyes": "calm",
-        "eyebrow": "straight",
-        "mouth": "smile",
+        "eyes": "droopy",
+        "eyebrow": "thick",
+        "mouth": "soft",
         "blush": false,
         "suit": "#2f3a4d",
         "shirt": "#ffffff",
@@ -232,7 +266,10 @@
         "pants": "#2f3a4d",
         "bag": false,
         "bagStyle": "none",
-        "accessory": "none"
+        "accessory": "none",
+        "suitStyle": "three",
+        "wrinkle": true,
+        "cheek": "oval"
       }
     },
     {
@@ -243,19 +280,24 @@
         "figure": "m",
         "skin": "#f0c9a3",
         "hair": "#55504b",
-        "hairStyle": "side",
+        "hairStyle": "shichisan",
         "glasses": true,
         "height": 172,
-        "eyes": "calm",
-        "mouth": "smile",
+        "eyes": "softSmall",
+        "mouth": "happy",
         "blush": true,
         "suit": "#26365e",
         "shirt": "#ffffff",
-        "tie": "#3d5a8c",
+        "tie": "#2f6aa8",
         "coat": "#26365e",
         "pants": "#26365e",
         "bag": false,
-        "accessory": "none"
+        "accessory": "none",
+        "glassesStyle": "thin",
+        "glassesColor": "#8d8780",
+        "eyebrow": "thick",
+        "cheek": "round",
+        "wrinkle": true
       }
     },
     {
@@ -276,7 +318,15 @@
         "tie": "#ffab96",
         "pants": "#5fb3a5",
         "coat": "#5fb3a5",
-        "accessory": "none"
+        "accessory": "none",
+        "mouth": "smile",
+        "eyebrow": "soft",
+        "cheek": "round",
+        "suitStyle": "noCollar",
+        "suitNeck": "scarf",
+        "shoeType": "pumps",
+        "shoes": "#fff4e8",
+        "bagStyle": "none"
       }
     },
     {
@@ -287,16 +337,20 @@
         "figure": "m",
         "skin": "#eec7a3",
         "hair": "#3a2c24",
-        "hairStyle": "side",
+        "hairStyle": "center",
         "glasses": false,
         "height": 170,
-        "eyes": "calm",
+        "eyes": "sleepy",
         "suit": "#4a5568",
         "shirt": "#f4f6f8",
         "tie": "#b5653f",
         "pants": "#4a5568",
         "coat": "#4a5568",
-        "accessory": "none"
+        "accessory": "none",
+        "eyebrow": "soft",
+        "mouth": "tiny",
+        "faceShape": "softTaper",
+        "bagStyle": "none"
       }
     },
     {
@@ -309,18 +363,26 @@
         "bottom": "skirt",
         "skin": "#f3d0b2",
         "hair": "#3b2a22",
-        "hairStyle": "bob",
+        "hairStyle": "lob",
         "glasses": false,
         "height": 158,
-        "eyes": "lashes",
+        "eyes": "round",
         "mouth": "smile",
         "blush": true,
-        "suit": "#8a8f99",
+        "suit": "#a3a8b3",
         "shirt": "#ffffff",
         "tie": "#8a8f99",
-        "coat": "#8a8f99",
-        "pants": "#3f4450",
-        "accessory": "none"
+        "coat": "#a3a8b3",
+        "pants": "#54607e",
+        "accessory": "hairpins",
+        "eyebrow": "short",
+        "bottomStyle": "pleat",
+        "neckwear": "lanyard",
+        "neckColor": "#e8895c",
+        "shoeType": "loafer",
+        "shoes": "#6b3f28",
+        "bagStyle": "none",
+        "faceShape": "classic"
       }
     },
     {
@@ -332,11 +394,11 @@
         "bottom": "pants",
         "skin": "#f3cfae",
         "hair": "#4a3426",
-        "hairStyle": "bun",
+        "hairStyle": "tucked",
         "glasses": true,
         "height": 160,
-        "eyes": "calm",
-        "mouth": "smile",
+        "eyes": "softRound",
+        "mouth": "soft",
         "blush": false,
         "suit": "#3b4a6b",
         "shirt": "#ffffff",
@@ -344,7 +406,15 @@
         "coat": "#3b4a6b",
         "pants": "#3b4a6b",
         "bag": false,
-        "accessory": "none"
+        "accessory": "none",
+        "glassesStyle": "oval",
+        "glassesColor": "#8a4a3e",
+        "eyebrow": "soft",
+        "cheek": "oval",
+        "suitNeck": "scarf",
+        "shoeType": "pumps",
+        "faceShape": "oval",
+        "bagStyle": "none"
       }
     },
     {
@@ -356,10 +426,10 @@
         "bottom": "pants",
         "skin": "#eac3a0",
         "hair": "#6b6b70",
-        "hairStyle": "side",
+        "hairStyle": "shichisan",
         "glasses": false,
         "height": 172,
-        "eyes": "calm",
+        "eyes": "small",
         "mouth": "smile",
         "blush": false,
         "suit": "#4a4f5a",
@@ -368,7 +438,13 @@
         "coat": "#4a4f5a",
         "pants": "#4a4f5a",
         "bag": false,
-        "accessory": "none"
+        "accessory": "none",
+        "eyebrow": "soft",
+        "beard": "mustache",
+        "suitStyle": "double",
+        "wrinkle": true,
+        "bagStyle": "none",
+        "cheek": "oval"
       }
     }
   ]

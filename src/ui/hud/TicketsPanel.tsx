@@ -21,6 +21,8 @@ import { RubyParts, RubyText } from "@/ui/RubyText";
 import { useRubySegments } from "@/ui/use-ruby-segments";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { Avatar } from "@/ui/hud/NMChat";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
+import { HeadIcon } from "@/ui/hud/panel-parts";
 
 type Phase = "open" | "edit" | "comment" | "estimate" | "close" | "done";
 type Comment = TicketBoard["reply"];
@@ -47,7 +49,7 @@ const BODY_ROWS = [
 
 const LABEL_COLOR: Record<string, string> = {
   bug: "bg-[#b3261e]",
-  task: "bg-[#1f5fbf]",
+  task: "bg-[#2b6fae]",
   design: "bg-[#7a3fb5]",
 };
 
@@ -237,58 +239,53 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
 
   return (
     <div
-      className="pop flex h-full max-h-[900px] w-full max-w-5xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#e6d4b3] bg-white text-[#1f2328] shadow-2xl"
+      className="pop laptop text-ink flex max-h-[min(100%,900px)] w-full max-w-5xl flex-col overflow-hidden"
       data-testid="tickets"
       data-phase={phase}
     >
       {/* 上の 帯（リポジトリの 名前） */}
-      <header className="flex flex-wrap items-center gap-3 bg-[#24292f] px-4 py-2.5 text-white">
-        <span aria-hidden className="text-2xl">
-          🐙
-        </span>
+      <header className="flex flex-wrap items-center gap-3 bg-[#33454f] px-4 py-2.5 text-white">
+        <HeadIcon icon="🐙" />
         <p className="text-lg font-extrabold" data-testid="ticket-repo">
           {board.repo}
         </p>
-        <span className="rounded-full border border-white/50 px-2 text-xs font-bold text-white">
+        <span className="rounded-full border border-white/50 px-2 text-sm font-bold text-white">
           Private
         </span>
         <span className="ml-auto text-sm font-bold text-white">
           <RubyText text={t("ticket.title")} />
         </span>
       </header>
-      <nav className="flex gap-1 border-b border-[#d0d7de] bg-[#f6f8fa] px-4 text-base font-bold">
-        <span className="px-3 py-2 text-[#57606a]">Code</span>
-        <span className="border-b-[3px] border-[#fd8c73] px-3 py-2 font-extrabold">
+      <nav className="flex gap-1 bg-[#f7ebd0] px-4 text-base font-bold">
+        <span className="px-3 py-2 text-[#6b5a4a]">Code</span>
+        <span className="border-b-[3px] border-[#f2a24b] px-3 py-2 font-extrabold">
           Issues{" "}
-          <span className="rounded-full bg-[#d0d7de] px-2 text-sm">
+          <span className="rounded-full bg-[#e6d9bd] px-2 text-sm">
             {issues.filter((i) => stateOf(i.no, i.state) === "open").length}
           </span>
         </span>
-        <span className="px-3 py-2 text-[#57606a]">Pull requests</span>
+        <span className="px-3 py-2 text-[#6b5a4a]">Pull requests</span>
       </nav>
 
       {/* 今 する こと */}
       <p
-        className={`lead-band px-4 py-2 text-xl leading-[2.1] font-extrabold ${phase === "done" ? "is-done" : ""}`}
+        className={`lead-band px-5 pt-3.5 pb-1.5 text-xl leading-snug font-extrabold ${phase === "done" ? "is-done" : ""}`}
         role="status"
         data-testid="ticket-lead"
       >
-        {phase === "done" ? "🎉" : "👉"} <RubyText text={lead} />
+        <EmojiText text={phase === "done" ? "🎉" : "👉"} /> <RubyText text={lead} />
       </p>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-4 sm:px-6">
         {!issue ? (
-          <ul
-            className="overflow-hidden rounded-xl border border-[#d0d7de]"
-            data-testid="ticket-list"
-          >
+          <ul className="flex flex-col gap-3" data-testid="ticket-list">
             {issues.map((i) => {
               const st = stateOf(i.no, i.state);
               return (
-                <li key={i.no} className="border-b border-[#d0d7de] last:border-b-0">
+                <li key={i.no}>
                   <button
                     type="button"
-                    className={`flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-left transition hover:bg-[#f6f8fa] ${i.no === goal && phase === "open" ? "bg-[#fff8dc]" : ""}`}
+                    className={`pick-card min-h-16 w-full flex-wrap items-center gap-x-3 gap-y-1 px-5 text-left ${i.no === goal && phase === "open" ? "bg-[#fff0b8]!" : ""}`}
                     onClick={() => open(i.no)}
                     data-testid={`ticket-row-${i.no}`}
                     data-state={st}
@@ -299,18 +296,19 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                       <RubyText text={i.title} />
                     </span>
                     <span
-                      className={`rounded-full px-2.5 py-0.5 text-sm font-extrabold text-white ${LABEL_COLOR[i.label] ?? "bg-[#57606a]"}`}
+                      className={`rounded-full px-2.5 py-0.5 text-sm font-extrabold text-white ${LABEL_COLOR[i.label] ?? "bg-[#7a6656]"}`}
                     >
                       {i.label}
                     </span>
                     {i.priority && <PriorityChip priority={i.priority} />}
                     {i.mine && (
                       <span className="rounded-full bg-[#8f6626] px-2.5 py-0.5 text-sm font-extrabold text-white">
-                        👤 {vars.nickname}
+                        <EmojiPic ch="👤" /> {vars.nickname}
                       </span>
                     )}
-                    <span className="ml-auto text-base font-bold text-[#57606a]">
-                      #{i.no} 💬 {i.comments.length + (i.no === goal ? added.length : 0)}
+                    <span className="ml-auto text-base font-bold text-[#6b5a4a]">
+                      #{i.no} <EmojiPic ch="💬" />{" "}
+                      {i.comments.length + (i.no === goal ? added.length : 0)}
                     </span>
                   </button>
                 </li>
@@ -324,34 +322,34 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
           <div className="flex flex-col gap-3" data-testid="ticket-detail" data-no={issue.no}>
             <button
               type="button"
-              className="self-start rounded-full border border-[#d0d7de] bg-[#f6f8fa] px-4 py-1.5 text-base font-extrabold hover:bg-[#eaeef2]"
+              className="btn btn-ghost self-start text-base"
               onClick={() => setOpenNo(null)}
               data-testid="ticket-back"
             >
               ← <RubyText text={t("ticket.back")} />
             </button>
-            <h3 className="text-2xl leading-[2.1] font-extrabold">
+            <h3 className="text-2xl leading-[1.9] font-black">
               <RubyText text={issue.title} />{" "}
-              <span className="font-bold text-[#57606a]">#{issue.no}</span>
+              <span className="font-bold text-[#6b5a4a]">#{issue.no}</span>
             </h3>
-            <p className="flex items-center gap-2 border-b border-[#d0d7de] pb-3">
+            <p className="flex items-center gap-2">
               <StateBadge state={stateOf(issue.no, issue.state)} />
               {issue.priority && <PriorityChip priority={issue.priority} />}
             </p>
             {issue.body && (
               <div className="flex items-start gap-3" data-testid="ticket-body">
                 <Avatar who="me" />
-                <div className="min-w-0 flex-1 overflow-hidden rounded-xl border border-[#d0d7de]">
-                  <p className="border-b border-[#d0d7de] bg-[#f6f8fa] px-3 py-1 text-base leading-[2.2] font-extrabold">
+                <div className="paper-card min-w-0 flex-1 overflow-hidden">
+                  <p className="bg-[#f7ebd0] px-4 py-1 text-base leading-[2.2] font-extrabold">
                     <RubyText text={vars.nickname} />{" "}
                     <span className="inline-block rounded-full bg-[#8f6626] px-2.5 pt-1 text-sm leading-[2] text-white">
                       <RubyText text={t("issue.mine")} />
                     </span>
                   </p>
-                  <dl className="flex flex-col gap-1 px-3 py-2">
+                  <dl className="flex flex-col gap-1 px-5 py-3">
                     {BODY_ROWS.map(([key, field]) => (
                       <div key={field}>
-                        <dt className="text-base font-extrabold text-[#57606a]">
+                        <dt className="text-base font-extrabold text-[#6b5a4a]">
                           ### <RubyText text={t(key)} />
                         </dt>
                         <dd className="text-xl leading-[2.1] font-bold break-words">
@@ -376,7 +374,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                   ) : (
                     <span
                       aria-hidden
-                      className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#57606a] text-xl font-extrabold text-white"
+                      className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#7a6656] text-xl font-extrabold text-white"
                     >
                       T
                     </span>
@@ -388,7 +386,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                     const press = editing && !open;
                     return (
                       <div
-                        className={`min-w-0 flex-1 overflow-hidden rounded-xl border border-[#d0d7de] ${press ? "cursor-pointer hover:border-[#0969da] hover:bg-[#f6f8fa]" : ""}`}
+                        className={`paper-card min-w-0 flex-1 overflow-hidden ${press ? "cursor-pointer hover:border-[#ffcf4a] hover:bg-[#fff8e0]" : ""}`}
                         {...(press
                           ? {
                               role: "button",
@@ -404,10 +402,10 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                         data-testid={editing ? `ticket-edit-row-${n}` : undefined}
                         data-hint-target={c.edit ? `ticket-comment-${c.edit.id}` : undefined}
                       >
-                        <p className="border-b border-[#d0d7de] bg-[#f6f8fa] px-3 py-1 text-base font-extrabold">
+                        <p className="px-4 pt-2.5 text-base leading-snug font-extrabold text-[#6b5a4a]">
                           <RubyText text={name(c.who)} />
                         </p>
-                        <p className="px-3 py-2 text-xl leading-[2.1] font-bold break-words">
+                        <p className="px-4 pb-1.5 text-xl leading-[2] font-bold break-words">
                           {c.edit && (open || fixed) ? (
                             <EditedLine
                               text={fill(c.text, vars)}
@@ -427,7 +425,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                                 inputMode="numeric"
                                 maxLength={c.edit.max.length}
                                 aria-label={t("ticket.write")}
-                                className="mx-1 w-16 rounded-lg border-2 border-[#0969da] bg-white text-center"
+                                className="input mx-1 w-20! px-2! py-1! text-center text-xl!"
                                 data-testid="ticket-edit-input"
                               />
                             </EditedLine>
@@ -438,7 +436,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                         {open && (
                           <button
                             type="button"
-                            className="mx-3 mb-2 min-h-11 rounded-xl bg-[#1f883d] px-6 text-lg font-extrabold text-white hover:bg-[#1a7f37] disabled:opacity-50"
+                            className="btn btn-primary mx-4 mb-3 min-h-12 px-8 text-lg"
                             disabled={(editValue ?? "").trim().length === 0}
                             onClick={() => sendEdit(c.edit!)}
                             data-testid="ticket-edit-ok"
@@ -448,7 +446,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                         )}
                         {c.edit && editResult && (
                           <p
-                            className={`px-3 py-2 text-lg leading-[2] font-extrabold text-white ${editResult === "ok" ? "bg-[#1f7a55]" : "bg-[#a3352c]"}`}
+                            className={`mx-3 mb-3 text-lg leading-relaxed ${editResult === "ok" ? "say-ok" : "say-ng"}`}
                             role="status"
                             data-testid="ticket-edit-verdict"
                             data-ok={editResult === "ok"}
@@ -465,7 +463,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
 
             {!isGoal && (
               <p
-                className="rounded-xl bg-[#f6f8fa] px-3 py-2 text-lg leading-[2] font-bold"
+                className="cream-box rounded-[1.6rem] px-4 pt-2.5 pb-1.5 text-lg leading-[2] font-bold"
                 data-testid="ticket-not-goal"
               >
                 <RubyText text={t(issue.body ? "issue.later" : "ticket.notMine")} />
@@ -476,7 +474,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
               <>
                 {editMiss && (
                   <p
-                    className="rounded-xl bg-[#a3352c] px-3 py-2 text-lg leading-[2] font-extrabold text-white"
+                    className="say-ng text-lg leading-relaxed"
                     role="status"
                     data-testid="ticket-edit-verdict"
                     data-ok="false"
@@ -489,9 +487,9 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
             )}
 
             {isGoal && phase === "comment" && (
-              <div className="flex flex-col gap-2 rounded-xl border-2 border-[#8f6626] p-3">
-                <p className="text-base font-bold text-[#57606a]">
-                  ✏️ <RubyText text={board.comment.frame} />
+              <div className="cream-box flex flex-col gap-3 rounded-[1.6rem] px-5 pt-4 pb-4">
+                <p className="text-base font-bold text-[#6b5a4a]">
+                  <EmojiPic ch="✏️" /> <RubyText text={board.comment.frame} />
                 </p>
                 <textarea
                   value={text}
@@ -499,12 +497,12 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                   rows={2}
                   maxLength={80}
                   aria-label={t("ticket.write")}
-                  className="rounded-xl border-2 border-[#d0d7de] bg-white px-3 py-2 text-xl font-bold focus:border-[#1f883d] focus:outline-none"
+                  className="input text-xl"
                   data-testid="ticket-input"
                 />
                 {miss && (
                   <p
-                    className="rounded-xl bg-[#a3352c] px-3 py-2 text-lg leading-[2] font-extrabold text-white"
+                    className="say-ng text-lg leading-relaxed"
                     role="status"
                     data-testid="ticket-miss"
                   >
@@ -519,7 +517,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                 )}
                 {fails >= TALK_STUCK_AFTER && board.comment.model && (
                   <p
-                    className="rounded-xl border-2 border-[#e0a25a] bg-[#fff4e0] px-3 py-2 text-lg leading-[2] font-bold"
+                    className="rounded-2xl bg-[#ffeeb8] px-4 pt-2.5 pb-1.5 text-lg leading-[1.9] font-bold"
                     data-testid="ticket-model"
                   >
                     <RubyText text={`${t("talk.stuck.model")} ${board.comment.model}`} />
@@ -527,7 +525,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                 )}
                 <button
                   type="button"
-                  className="min-h-12 self-end rounded-xl bg-[#1f883d] px-6 text-lg font-extrabold text-white hover:bg-[#1a7f37] disabled:opacity-50"
+                  className="btn btn-primary min-h-14 self-end px-8 text-xl"
                   disabled={text.trim().length === 0}
                   onClick={send}
                   data-testid="ticket-send"
@@ -538,11 +536,11 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
             )}
             {isGoal && phase === "estimate" && board.estimate && (
               <div
-                className="flex flex-col gap-2 rounded-xl border-2 border-[#8f6626] p-3"
+                className="cream-box flex flex-col gap-3 rounded-[1.6rem] px-5 pt-4 pb-4"
                 data-testid="ticket-estimate"
               >
                 <p className="text-lg font-extrabold">
-                  ⏱️ <RubyText text={t("ticket.estimateHours")} />
+                  <EmojiPic ch="⏱️" /> <RubyText text={t("ticket.estimateHours")} />
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {board.estimate.hours.map((h) => (
@@ -550,7 +548,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                       key={h}
                       type="button"
                       aria-pressed={hours === h}
-                      className={`min-h-12 min-w-24 rounded-xl border-2 px-4 text-xl font-extrabold ${hours === h ? "border-[#0969da] bg-[#0969da] text-white" : "border-[#d0d7de] bg-white hover:bg-[#f6f8fa]"}`}
+                      className="pick-card min-h-14 min-w-24 items-center justify-center px-5 text-xl font-extrabold"
                       onClick={() => {
                         playSfx("click");
                         setHours(h);
@@ -563,9 +561,9 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                   ))}
                 </div>
                 <p className="mt-1 text-lg font-extrabold">
-                  ✏️ <RubyText text={t("ticket.estimateWhy")} />
+                  <EmojiPic ch="✏️" /> <RubyText text={t("ticket.estimateWhy")} />
                 </p>
-                <p className="text-base font-bold text-[#57606a]">
+                <p className="text-base font-bold text-[#6b5a4a]">
                   <RubyText text={board.estimate.frame} />
                 </p>
                 <textarea
@@ -574,12 +572,12 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                   rows={2}
                   maxLength={80}
                   aria-label={t("ticket.write")}
-                  className="rounded-xl border-2 border-[#d0d7de] bg-white px-3 py-2 text-xl font-bold focus:border-[#1f883d] focus:outline-none"
+                  className="input text-xl"
                   data-testid="ticket-estimate-input"
                 />
                 {estMiss && (
                   <p
-                    className="rounded-xl bg-[#a3352c] px-3 py-2 text-lg leading-[2] font-extrabold text-white"
+                    className="say-ng text-lg leading-relaxed"
                     role="status"
                     data-testid="ticket-estimate-miss"
                     data-miss={estMiss}
@@ -591,7 +589,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                 )}
                 <button
                   type="button"
-                  className="min-h-12 self-end rounded-xl bg-[#1f883d] px-6 text-lg font-extrabold text-white hover:bg-[#1a7f37] disabled:opacity-50"
+                  className="btn btn-primary min-h-14 self-end px-8 text-xl"
                   disabled={hours === null || text.trim().length === 0}
                   onClick={sendEstimate}
                   data-testid="ticket-estimate-send"
@@ -603,7 +601,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
             {isGoal && phase === "close" && (
               <button
                 type="button"
-                className="min-h-12 self-end rounded-xl bg-[#8250df] px-6 text-lg font-extrabold text-white hover:bg-[#6e40c9]"
+                className="btn btn-primary min-h-14 self-end px-8 text-xl"
                 onClick={close}
                 data-testid="ticket-close"
               >
@@ -615,7 +613,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
       </div>
 
       {phase === "done" && (
-        <footer className="flex justify-end border-t border-[#d0d7de] bg-[#f6f8fa] p-3">
+        <footer className="flex justify-end px-5 pt-2 pb-4">
           <button
             type="button"
             className="btn btn-primary min-h-14 px-8 text-xl"
@@ -656,7 +654,7 @@ function EditedLine({
         children
       ) : (
         <>
-          <s className="text-[#8c959f]">{number}</s> <span className="text-[#1f7a4d]">{after}</span>
+          <s className="text-[#9a8a7a]">{number}</s> <span className="text-[#1f7a55]">{after}</span>
         </>
       )}
       <RubyParts parts={[{ text: tail.join(number) }, ...parts.slice(at + 1)]} />
@@ -667,7 +665,7 @@ function EditedLine({
 /** 重要度の ラベル（GitHub の ラベルと 同じ 英語。high は 赤）。 */
 export function PriorityChip({ priority }: { priority: string }) {
   const color =
-    priority === "high" ? "bg-[#b3261e]" : priority === "middle" ? "bg-[#9a6700]" : "bg-[#57606a]";
+    priority === "high" ? "bg-[#b3261e]" : priority === "middle" ? "bg-[#9a6700]" : "bg-[#7a6656]";
   return (
     <span
       className={`rounded-full px-2.5 py-0.5 text-sm font-extrabold text-white ${color}`}
@@ -683,7 +681,7 @@ function StateDot({ state }: { state: string }) {
   return (
     <span
       aria-hidden
-      className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-sm font-extrabold text-white ${state === "open" ? "bg-[#1f883d]" : "bg-[#8250df]"}`}
+      className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-sm font-extrabold text-white ${state === "open" ? "bg-[#1f8258]" : "bg-[#7a56c4]"}`}
     >
       {state === "open" ? "●" : "✔"}
     </span>
@@ -693,7 +691,7 @@ function StateDot({ state }: { state: string }) {
 function StateBadge({ state }: { state: string }) {
   return (
     <span
-      className={`rounded-full px-3.5 py-1 text-base font-extrabold text-white ${state === "open" ? "bg-[#1f883d]" : "bg-[#8250df]"}`}
+      className={`rounded-full px-3.5 py-1 text-base font-extrabold text-white ${state === "open" ? "bg-[#1f8258]" : "bg-[#7a56c4]"}`}
       data-testid="ticket-state"
       data-state={state}
     >

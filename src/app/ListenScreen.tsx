@@ -2,7 +2,8 @@ import { useEffect } from "react";
 import { Redirect, useLocation } from "wouter";
 import { ListenWeeks } from "@/app/ListenWeeks";
 import { stageLabelOf } from "@/app/listen-labels";
-import { playSfx } from "@/lib/audio";
+import { GuideSay, ScreenHead } from "@/app/screen-parts";
+import { Thumb } from "@/app/thumbs";
 import { canPractice, lineBests, practiceById, type PracticeFile } from "@/lib/listening/practice";
 import { useLineSaves } from "@/lib/listening/lines-store";
 import { useGame } from "@/lib/store";
@@ -10,10 +11,9 @@ import { t, type UiKey } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
 import { LineListeningPanel } from "@/ui/hud/LineListeningPanel";
 import { WordCard } from "@/ui/hud/WordCard";
+import { EmojiPic } from "@/ui/EmojiPic";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
-
-const BASE = import.meta.env.BASE_URL;
 
 /**
  * 「聞く 練習」（docs/design/16_社長の話.md §11）。ステージで 聞いた 話を、いつでも もう 一度 聞いて 打つ。
@@ -30,52 +30,16 @@ export default function ListenScreen({ listeningId }: { listeningId?: string }) 
 }
 
 function Header({ onBack, back, title }: { onBack: () => void; back: UiKey; title: string }) {
-  return (
-    <header className="relative flex min-h-[76px] flex-wrap items-center justify-between gap-3">
-      <button
-        type="button"
-        className="btn btn-ghost z-10 shrink-0 self-start px-4 py-2 text-sm md:self-center"
-        onClick={() => {
-          playSfx("click");
-          onBack();
-        }}
-        data-testid="listen-back"
-      >
-        ← <RubyText text={t(back)} />
-      </button>
-      <div className="pointer-events-none order-last flex w-full justify-center md:absolute md:inset-x-0 md:top-0 md:order-none md:w-auto">
-        <div className="relative flex h-[76px] min-w-[300px] items-start justify-center px-12 sm:px-[72px]">
-          <img
-            src={`${BASE}img/ui/ribbon-rainbow.webp`}
-            alt=""
-            className="absolute inset-0 h-full w-full drop-shadow-[0_4px_8px_rgba(74,52,38,0.16)]"
-          />
-          <h1 className="text-ink relative mt-[13px] text-[17px] leading-tight font-black whitespace-nowrap sm:text-[20px]">
-            🎧 <RubyText text={title} />
-          </h1>
-        </div>
-      </div>
-      <span className="hidden w-24 md:block" aria-hidden />
-    </header>
-  );
+  return <ScreenHead onBack={onBack} back={back} testid="listen-back" icon="🎧" title={title} />;
 }
 
 function ListenList() {
   const [, navigate] = useLocation();
   return (
     <main className="bg-pastel-page pretty-scroll h-full overflow-y-auto" data-testid="listen-list">
-      <div className="mx-auto flex w-full max-w-[980px] flex-col gap-4 px-4 pt-3 pb-10 md:px-6">
+      <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-4 px-4 pt-3 pb-10 md:px-6">
         <Header onBack={() => navigate("/stages")} back="wset.back" title={t("listenList.title")} />
-        <div className="flex items-end gap-2">
-          <img
-            src={`${BASE}img/nexmax/listen.webp`}
-            alt=""
-            className="bob h-20 w-20 shrink-0 object-contain drop-shadow-[0_6px_10px_rgba(74,52,38,0.2)]"
-          />
-          <p className="glass-rainbow text-ink mb-2 rounded-[22px] rounded-bl-md px-4 py-2.5 text-sm leading-relaxed font-extrabold sm:text-base">
-            <RubyText text={t("listenList.lead")} />
-          </p>
-        </div>
+        <GuideSay pose="listen" text={t("listenList.lead")} />
         <ListenWeeks />
       </div>
     </main>
@@ -96,32 +60,41 @@ function PracticePage({ file }: { file: PracticeFile }) {
     >
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-2 px-4 pt-3 md:px-6">
         <Header onBack={() => navigate("/listen")} back="listenList.back" title={file.title} />
-        <div className="glass-rainbow flex flex-col gap-1.5 rounded-[24px] px-5 py-3">
-          <p className="text-ink text-lg leading-[2.1] font-extrabold">
-            👂 <GlossText text={file.focus} />
-          </p>
-          <p className="text-cocoa text-sm leading-[2] font-bold max-md:hidden">
-            <RubyText text={t("listenList.fromStage", { stage: stageLabelOf(file) })} />{" "}
-            <RubyText text={t("listenList.how")} />
-          </p>
-          <ul
-            className="flex flex-wrap items-center gap-1.5 max-md:hidden"
-            aria-label={t("listenList.lines")}
-            data-testid="listen-bests"
-          >
-            {bests.map((b, i) => (
-              <li
-                key={i}
-                className={`rounded-full px-3 pt-2 pb-0.5 text-sm leading-tight font-extrabold text-white ${b >= 100 ? "bg-[#17704a]" : b > 0 ? "bg-[#2468a8]" : "bg-[#6e5648]"}`}
-                data-testid={`listen-best-${i}`}
-                data-value={b}
-              >
-                <RubyText text={t("listenList.lineNo", { n: i + 1 })} /> {b}%
-              </li>
-            ))}
-          </ul>
+        <div className="glass-rainbow flex items-center gap-4 rounded-[var(--r-card)] px-5 py-3">
+          <Thumb of="talks" id={file.id} className="h-28 w-28 max-md:hidden" />
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <p className="text-ink text-xl leading-[2] font-extrabold">
+              <EmojiPic ch="👂" className="text-2xl" /> <GlossText text={file.focus} />
+            </p>
+            <p className="text-cocoa text-sm leading-[2] font-bold max-md:hidden">
+              <RubyText text={t("listenList.fromStage", { stage: stageLabelOf(file) })} />{" "}
+              <RubyText text={t("listenList.how")} />
+            </p>
+            <ul
+              className="flex flex-wrap items-center gap-1.5 max-md:hidden"
+              aria-label={t("listenList.lines")}
+              data-testid="listen-bests"
+            >
+              {bests.map((b, i) => (
+                <li
+                  key={i}
+                  className={`rounded-full px-3 pt-2 pb-0.5 text-sm leading-snug font-extrabold ${b >= 100 ? "bg-[#1f7a55] text-white" : b > 0 ? "bg-[#1f7a86] text-white" : "text-cocoa bg-[#f3e7cf]"}`}
+                  data-testid={`listen-best-${i}`}
+                  data-value={b}
+                >
+                  <RubyText text={t("listenList.lineNo", { n: i + 1 })} /> {b}%
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
+      {/* 聞いて いる 間、下の 札の うしろから 出る ネクマックス（はじめる 前は 札に かくれる） */}
+      <img
+        src={`${import.meta.env.BASE_URL}img/nexmax/listen.webp`}
+        alt=""
+        className="absolute bottom-[calc(clamp(300px,46vh,340px)+0.4rem)] left-1/2 h-24 w-24 -translate-x-1/2 object-contain max-md:hidden"
+      />
       <LineListeningPanel listeningId={file.id} practice onDone={() => navigate("/listen")} />
       <WordCard />
     </main>

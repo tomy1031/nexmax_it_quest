@@ -1,10 +1,13 @@
+import { OfficeGreens, type GreenAt } from "@/factory/office-greens";
 import { OfficeDesign } from "@/factory/office-design";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
-import { FLAT } from "@/factory/kit";
-import { cherryRecolor, Clouds, Many, Prop, SkyDome, type Place } from "@/factory/props";
+import { ArtQuads } from "@/factory/art";
+import { Foliage, type TreeAt } from "@/factory/foliage";
+import { box, cyl, FLAT, merge, paint } from "@/factory/kit";
+import { Clouds, Many, Prop, SkyDome, type Place } from "@/factory/props";
 import { Ajisai, PetalFall } from "@/factory/season-parts";
 import { useSceneSeason } from "@/lib/season";
 import type { AvatarConfig } from "@/lib/store";
@@ -17,7 +20,6 @@ import { ElevatorOverlay } from "@/stages/ses/ElevatorOverlay";
 import {
   DOOR_H,
   MINT,
-  MINT_DEEP,
   DOOR_HALF,
   drawRoofName,
   drawTowerSign,
@@ -29,6 +31,7 @@ import {
   plazaGeometry,
   SIGN,
   skylineGeometry,
+  TOWER_GLASS_ART,
   TOWER_TOP,
   towerGeometry,
 } from "@/stages/ses/neon-parts";
@@ -99,6 +102,11 @@ const BENCHES: Place[] = [
   { p: [-5.2, 0, 7.5], r: Math.PI / 2 },
   { p: [5.2, 0, 0.5], r: -Math.PI / 2 },
   { p: [5.2, 0, 7.5], r: -Math.PI / 2 },
+];
+/** ロビーの 中の 植木（ガラスの 向こう）。 */
+const GREENS: GreenAt[] = [
+  { p: [-3.4, 0, -11], kind: "tree", far: true },
+  { p: [3.4, 0, -11], kind: "tree", r: 2, far: true },
 ];
 const LAMPS: Place[] = [
   { p: [-6.8, 0, -6.8] },
@@ -246,7 +254,7 @@ export function NeonTowerScene() {
       new THREE.MeshStandardMaterial({
         color: "#d6eefa",
         transparent: true,
-        opacity: 0.3,
+        opacity: 0.16,
         roughness: 0.15,
         depthWrite: false,
       }),
@@ -277,6 +285,7 @@ export function NeonTowerScene() {
       <mesh geometry={plaza} material={FLAT} raycast={() => null} />
       <OfficeDesign room="tower" />
       <mesh geometry={tower} material={FLAT} raycast={() => null} />
+      <ArtQuads name="tower-glass" items={TOWER_GLASS_ART} />
       <mesh geometry={neighbors} material={FLAT} raycast={() => null} />
       <mesh geometry={skyline} material={FLAT} raycast={() => null} />
       <WalkSurface size={[34, 30]} center={[0, 2]} />
@@ -321,15 +330,17 @@ export function NeonTowerScene() {
       <Prop url="office/reception-counter" position={[0.8, 0, -16.4]} />
       <group position={[0.4, 0, -17.1]}>
         <Suspense fallback={null}>
-          <Chibi config={{ ...npcLook(5, "suit"), bag: false }} motion="idle" phase={0.3} />
+          <Chibi
+            detail="far"
+            config={{ ...npcLook(7, "suit"), bag: false }}
+            motion="idle"
+            phase={0.3}
+          />
         </Suspense>
       </group>
-      <Prop url="home/plant" position={[-10.8, 0, -16.8]} />
-      <Prop url="home/plant" position={[10.8, 0, -16.8]} />
+      <OfficeGreens at={GREENS} />
       <Prop url="office/sofa" position={[-6.5, 0, -13]} />
       <Prop url="office/sofa" position={[6.5, 0, -13]} />
-      <Prop url="cafe/olive-tree" position={[-3.4, 0, -11]} />
-      <Prop url="cafe/olive-tree" position={[3.4, 0, -11]} />
 
       {/* 広場: 季節の 木・ベンチ・街灯・車止め・自転車・車 */}
       <PlazaTrees />
@@ -382,6 +393,22 @@ export function NeonTowerScene() {
   );
 }
 
+/** 時計の 形: 花の 台・細い 柱・丸い かどの 箱・小さい 屋根。 */
+const CLOCK_GEO = merge([
+  cyl(0.3, 0.16, "#f1e4cc", { pos: [0, 0.08, 0] }, 20),
+  cyl(0.27, 0.05, "#8a6248", { pos: [0, 0.15, 0] }, 20),
+  ...Array.from({ length: 9 }, (_, i) => {
+    const a = (i / 9) * Math.PI * 2;
+    return paint(
+      new THREE.IcosahedronGeometry(i % 3 ? 0.075 : 0.05, 0),
+      ["#ffb3c1", "#6fae58", "#94c46a"][i % 3]!,
+    ).translate(Math.cos(a) * 0.19, 0.21 + (i % 3 ? 0 : 0.06), Math.sin(a) * 0.19);
+  }),
+  cyl(0.055, CLOCK_Y - 0.3, MINT, { pos: [0, (CLOCK_Y - 0.3) / 2, 0] }, 14),
+  box(1.02, 0.56, 0.15, "#fff6e6", { pos: [0, CLOCK_Y, 0], round: 0.05 }),
+  box(1.16, 0.05, 0.3, MINT, { pos: [0, CLOCK_Y + 0.31, 0] }),
+]);
+
 /** V14: 広場の 柱の 時計。黒い 画面に 白い 数字（字は text-canvas を 通す）。表と うらの 両方に 出す。 */
 function PlazaClock({ time }: { time: string }) {
   const face = (rotY: number, z: number) => (
@@ -407,20 +434,7 @@ function PlazaClock({ time }: { time: string }) {
   );
   return (
     <group position={CLOCK_POS}>
-      {/* 柱と 台 */}
-      <mesh position={[0, 0.06, 0]} raycast={() => null}>
-        <cylinderGeometry args={[0.3, 0.34, 0.12, 20]} />
-        <meshStandardMaterial color="#d8d2c6" />
-      </mesh>
-      <mesh position={[0, (CLOCK_Y - 0.3) / 2, 0]} raycast={() => null}>
-        <cylinderGeometry args={[0.08, 0.1, CLOCK_Y - 0.3, 14]} />
-        <meshStandardMaterial color={MINT_DEEP} />
-      </mesh>
-      {/* 時計の 箱（ミントの ふち） */}
-      <mesh position={[0, CLOCK_Y, 0]} raycast={() => null}>
-        <boxGeometry args={[1.1, 0.62, 0.16]} />
-        <meshStandardMaterial color={MINT} />
-      </mesh>
+      <mesh geometry={CLOCK_GEO} material={FLAT} raycast={() => null} />
       {face(0, 0.085)}
       {face(Math.PI, -0.085)}
     </group>
@@ -436,14 +450,19 @@ const AJISAI_BEDS = [-1, 1].map((s) => ({
 }));
 
 /** 季節の 木（春は 桜と 散る 花びら・5月は 若葉・夏は 緑・秋は 紅葉・冬は 葉の 無い 木）。 */
+const TREES: TreeAt[] = PLAZA_TREES.map(([x, , z], i) => ({
+  kind: "sakura",
+  p: [x, 0.45, z],
+  r: i * 1.3,
+  s: 1.4,
+  // 広場の 外がわと おくの 木は、あらい 形で よい（近くへ 行くのは まん中の 道だけ）
+  far: Math.abs(x) > 12 || z < 0,
+}));
 function PlazaTrees() {
   const season = useSceneSeason();
-  const at: Place[] = PLAZA_TREES.map(([x, , z], i) => ({ p: [x, 0.45, z], r: i * 1.3, s: 1.5 }));
-  if (season === "winter")
-    return <Many url="street/bare-tree" at={at.map((a) => ({ ...a, s: 1.15 }))} />;
   return (
     <>
-      <Many url="street/cherry" at={at} recolor={cherryRecolor(season)} />
+      <Foliage trees={TREES} />
       {season === "spring" && <PetalFall trees={PLAZA_TREES} />}
       {season === "summer" && <Ajisai beds={AJISAI_BEDS} />}
     </>

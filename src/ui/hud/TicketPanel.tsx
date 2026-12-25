@@ -19,14 +19,15 @@ import {
 import { usePlay } from "@/stages/play-store";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
+import { MateAsk, PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
 import { GhBranches, GhComment, GhDiffRow, GhFilesHead, GhTopBar } from "@/ui/hud/GitHubParts";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { Avatar } from "@/ui/hud/NMChat";
 import { LINE_MARK, type DiffLine } from "@/ui/hud/github-style";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 
 /** 見出しの 帯（こい 青。字は 白）。先輩の 依頼の 画面と 同じ 色。 */
-const BAND = "#2f5f8f";
 const RED = "#b03a2e";
 const GREEN = "#1f7a4d";
 const AMBER = "#8a5a00";
@@ -89,30 +90,21 @@ export function TicketPanel({ mode, onDone }: { mode: string; onDone: () => void
                   : t("tkt.help.kekka");
   return (
     <div
-      className="pop text-ink flex max-h-[min(96vh,var(--panel-h))] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#cddcf0] bg-[#fffdf7] shadow-2xl"
+      className="pop text-ink laptop flex max-h-[min(96vh,var(--panel-h))] w-full max-w-6xl flex-col overflow-hidden"
       data-testid="tkt"
       data-mode={mode}
     >
-      <header
-        className="flex items-center gap-3 px-4 py-2 text-white"
-        style={{ background: m === "kekka" ? "#5b4a7a" : BAND }}
-      >
-        <span aria-hidden className="text-2xl">
-          {ICON[m]}
-        </span>
-        <span className="text-xl font-extrabold">
-          <RubyText text={t(TITLE[m])} />
-        </span>
-        <span className="mr-28 ml-auto rounded-full border border-white/60 px-2.5 text-sm font-bold text-white">
+      <PanelHead icon={ICON[m]} title={t(TITLE[m])}>
+        <span className="ml-auto rounded-full bg-black/20 px-3 py-0.5 text-sm font-bold text-white">
           {TICKET.repo} #{TICKET.issue.no}
         </span>
-      </header>
+      </PanelHead>
       {help && (
-        <p className="border-b border-[#d6e2f0] bg-[#eef4fb] px-4 py-1 text-lg font-extrabold">
+        <p className="lead-band px-5 pt-3.5 pb-1.5 text-lg leading-snug font-extrabold">
           <RubyText text={help} />
         </p>
       )}
-      <div className="min-h-0 flex-1 overflow-y-auto p-3">
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-3 pb-5">
         {m === "yomu" && <Yomu onDone={onDone} />}
         {m === "genin" && <Genin onDone={onDone} />}
         {m === "betsu" && <Betsu onDone={onDone} />}
@@ -132,7 +124,7 @@ function NextButton({ onDone, label = "tkt.next" }: { onDone: () => void; label?
   return (
     <button
       type="button"
-      className="btn btn-primary pop min-h-12 self-end px-6 text-lg"
+      className="btn btn-primary pop min-h-14 self-end px-8 text-xl"
       onClick={onDone}
       data-testid="tkt-next"
     >
@@ -153,7 +145,7 @@ function CheckButton({
   return (
     <button
       type="button"
-      className="btn btn-primary min-h-12 self-end px-6 text-lg"
+      className="btn btn-primary min-h-14 self-end px-8 text-xl"
       disabled={disabled}
       onClick={onClick}
       data-testid="tkt-check"
@@ -166,18 +158,17 @@ function CheckButton({
 function Feedback({ ok, text, lines = [] }: { ok: boolean; text: string; lines?: string[] }) {
   return (
     <div
-      className="pop rounded-xl border-2 bg-white px-3 py-2"
-      style={{ borderColor: ok ? GREEN : RED }}
+      className={`pop ${ok ? "say-ok" : "say-ng"}`}
       role="status"
       data-testid="tkt-fb"
       data-ok={ok ? "1" : "0"}
     >
-      <p className="text-lg leading-[2.1] font-extrabold" style={{ color: ok ? GREEN : RED }}>
+      <p className="text-lg leading-relaxed">
         {ok ? "✓ " : "✕ "}
         <RubyText text={text} />
       </p>
       {lines.map((x) => (
-        <p key={x} className="text-base leading-[2.1] font-bold" style={{ color: RED }}>
+        <p key={x} className="text-base leading-relaxed font-bold">
           <RubyText text={x} />
         </p>
       ))}
@@ -227,18 +218,15 @@ function IssueCard() {
   const nickname = usePlay((s) => s.vars.nickname);
   const i = TICKET.issue;
   return (
-    <div
-      className="overflow-hidden rounded-xl border border-[#d0d7de] bg-white shadow-sm"
-      data-testid="tkt-issue"
-    >
-      <div className="flex flex-wrap items-center gap-2 border-b border-[#d0d7de] bg-[#f6f8fa] px-3 py-1.5">
-        <span className="rounded-full bg-[#1f883d] px-2.5 py-0.5 text-sm font-extrabold text-white">
+    <div className="paper-card overflow-hidden" data-testid="tkt-issue">
+      <div className="flex flex-wrap items-center gap-2 bg-[#fdf6e6] px-3 py-1.5">
+        <span className="rounded-full bg-[#1f8258] px-2.5 py-0.5 text-sm font-extrabold text-white">
           ⊙ Open
         </span>
         <span className="rounded-full bg-[#b3261e] px-2.5 py-0.5 text-sm font-extrabold text-white">
           {i.label}
         </span>
-        <span className="ml-auto text-base font-bold text-[#57606a]">#{i.no}</span>
+        <span className="ml-auto text-base font-bold text-[#6b5a4a]">#{i.no}</span>
       </div>
       <p className="px-3 pt-2 text-xl leading-[2.2] font-extrabold">
         <RubyText text={i.title} />
@@ -246,7 +234,7 @@ function IssueCard() {
       <div className="flex items-start gap-2 px-3 pb-2">
         <Avatar who="hendy" />
         <div
-          className="min-w-0 flex-1 rounded-xl border border-[#d0d7de] px-3 py-1"
+          className="paper-card min-w-0 flex-1 px-3 py-1"
           data-hint-target="ticket-issue-body"
           data-testid="tkt-issue-body"
         >
@@ -257,10 +245,10 @@ function IssueCard() {
           ))}
         </div>
       </div>
-      <p className="flex flex-wrap items-center gap-2 border-t border-[#d0d7de] bg-[#f6f8fa] px-3 py-1 text-sm font-bold text-[#57606a]">
+      <p className="flex flex-wrap items-center gap-2 bg-[#fdf6e6] px-3 py-1 text-sm font-bold text-[#6b5a4a]">
         Assignees
         <span className="rounded-full bg-[#8f6626] px-2.5 py-0.5 font-extrabold text-white">
-          👤 {nickname}
+          <EmojiPic ch="👤" /> {nickname}
         </span>
       </p>
     </div>
@@ -290,9 +278,9 @@ function ShopScreen({
   const s = TICKET.shop;
   const ring = (id: string) =>
     marks[id] === "ok"
-      ? "outline outline-[3px] outline-[#1f7a4d]"
+      ? "outline outline-4 outline-[#3fb58a]"
       : marks[id] === "ng"
-        ? "outline outline-[3px] outline-[#b03a2e]"
+        ? "outline outline-4 outline-[#e0705c]"
         : "";
   const hover = onSpot || onRow ? "cursor-pointer transition hover:bg-[#fff6d8]" : "";
   /** 押せる 所（betsu では 全部、genin では 金額の 行だけ）。 */
@@ -320,51 +308,52 @@ function ShopScreen({
   };
   const text = small ? "text-base" : "text-lg";
   return (
-    <div
-      className="overflow-hidden rounded-xl border-2 border-[#c9d3df] bg-white shadow-sm"
-      data-testid="tkt-shop"
-    >
-      <div className="flex items-center gap-1.5 bg-[#e6e9ee] px-2 py-1">
+    <div className="paper-card overflow-hidden rounded-xl" data-testid="tkt-shop">
+      <div className="flex items-center gap-1.5 bg-[#f0e6d2] px-2 py-1">
         {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
           <span key={c} className="h-2.5 w-2.5 rounded-full" style={{ background: c }} />
         ))}
-        <span className="ml-2 rounded bg-white px-2 text-xs font-bold text-[#57606a]">
+        <span className="ml-2 rounded bg-white px-2 text-sm font-bold text-[#6b5a4a]">
           mug-shop.local/order
         </span>
       </div>
-      <div className="flex items-center gap-2 bg-[#1f4e5f] px-3 py-1.5 text-white">
+      <div className="flex items-center gap-2 bg-[#7a4a2e] px-3 py-2 text-white">
         <span aria-hidden className="text-xl">
-          ☕
+          <EmojiPic ch="☕" />
         </span>
         <span className="text-base font-extrabold tracking-wider">{s.name}</span>
         <span aria-hidden className="ml-auto text-lg">
-          🛒
+          <EmojiPic ch="🛒" />
         </span>
       </div>
       <div className={`flex flex-col gap-1.5 p-3 ${text}`}>
         {spot(
           "title",
-          "self-start rounded-lg px-1 text-xl font-extrabold",
+          "self-start rounded-xl px-2 pt-3 pb-1.5 text-xl leading-snug font-extrabold",
           <RubyText text={s.page} />,
         )}
-        <div className="flex items-center gap-2 rounded-lg bg-[#f6f8fa] px-2 py-1 font-bold">
+        <div className="flex items-center gap-2 rounded-lg bg-[#fdf6e6] px-2 py-1 font-bold">
           <span
             aria-hidden
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#cfe6f5] text-2xl"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#ffe7c4] text-2xl"
           >
-            ☕
+            <EmojiPic ch="☕" />
           </span>
-          {spot("item", "min-w-0 flex-1 rounded-lg px-1", <RubyText text={s.item} />)}
+          {spot(
+            "item",
+            "min-w-0 flex-1 rounded-xl px-2 pt-3 pb-1.5 leading-snug",
+            <RubyText text={s.item} />,
+          )}
           {spot(
             "qty",
-            "shrink-0 rounded-lg px-1 text-right",
+            "shrink-0 rounded-xl px-2 pt-3 pb-1.5 text-right leading-snug",
             <>
               <RubyText text={t("tkt.yen", { n: yen(s.price) })} /> ×{" "}
               <RubyText text={t("tkt.qty", { n: s.qty })} />
             </>,
           )}
         </div>
-        <div className="flex flex-col border-t-2 border-[#e6e9ee] pt-1">
+        <div className="flex flex-col border-t-2 border-dotted border-[#e0cfa8] pt-1">
           {s.rows.map((r) => {
             const n = fixed ? r.right : r.shown;
             const total = r.id === "gokei";
@@ -372,7 +361,7 @@ function ShopScreen({
               <span key={r.id} className="contents">
                 {spot(
                   r.id,
-                  `flex w-full items-center justify-between rounded-lg px-2 ${total ? "text-xl font-extrabold" : "font-bold"}`,
+                  `flex w-full items-center justify-between rounded-xl px-2 pt-2 pb-0.5 leading-snug ${total ? "text-xl font-extrabold" : "font-bold"}`,
                   <>
                     <span>
                       <RubyText text={r.label} />
@@ -392,12 +381,12 @@ function ShopScreen({
         <div className="flex items-center justify-end gap-2 pt-1">
           {spot(
             "back",
-            "rounded-lg border-2 border-[#c9d3df] px-3 py-1 text-base font-bold text-[#57606a]",
+            "rounded-xl bg-[#f5ead2] px-3 pt-2 pb-1 text-base leading-snug font-bold text-[#5c463a]",
             <RubyText text={s.back} />,
           )}
           {spot(
             "order",
-            "rounded-lg bg-[#d9772b] px-4 py-1 text-base font-extrabold text-white",
+            "rounded-xl bg-[#b8571c] px-4 pt-2.5 pb-1 text-base leading-snug font-extrabold text-white",
             <RubyText text={s.order} />,
           )}
         </div>
@@ -409,12 +398,9 @@ function ShopScreen({
 /** 「正しい 結果」の 表（仕様の メモ。画面と くらべる）。 */
 function Expected() {
   return (
-    <div
-      className="rounded-xl border-2 border-dashed border-[#1f7a4d] bg-[#f1fbf5] p-3"
-      data-testid="tkt-expected"
-    >
+    <div className="cream-box rounded-[1.4rem] p-3" data-testid="tkt-expected">
       <p className="mb-1 text-lg font-extrabold text-[#1f7a4d]">
-        ✅ <RubyText text={t("tkt.expected")} />
+        <EmojiPic ch="✅" /> <RubyText text={t("tkt.expected")} />
       </p>
       {TICKET.shop.rows.map((r) => (
         <p
@@ -459,17 +445,14 @@ function Yomu({ onDone }: { onDone: () => void }) {
       <div className="flex flex-col gap-2">
         <IssueCard />
         <p className="text-base font-bold" style={{ color: AMBER }}>
-          📖 <RubyText text={t("tkt.glossTip")} />
+          <EmojiPic ch="📖" /> <RubyText text={t("tkt.glossTip")} />
         </p>
         {!ok && <Ladder ladder={TICKET.yomu.ladder} />}
       </div>
       <div className="relative flex flex-col gap-3">
-        <div
-          className="relative rounded-2xl border-2 border-[#c9a36a] bg-[#fffaf0] p-3 shadow-sm"
-          data-testid="tkt-memo"
-        >
+        <div className="cream-box relative rounded-[1.4rem] p-3" data-testid="tkt-memo">
           <p className="mb-2 flex items-center gap-2 text-lg font-extrabold text-[#7a5418]">
-            📋 <RubyText text={t("tkt.memoTitle")} />
+            <EmojiPic ch="📋" /> <RubyText text={t("tkt.memoTitle")} />
             <span className="text-sm font-bold text-[#8c7a5e]">#{TICKET.issue.no}</span>
           </p>
           <ul className="flex flex-col gap-2">
@@ -479,15 +462,12 @@ function Yomu({ onDone }: { onDone: () => void }) {
               return (
                 <li
                   key={f.id}
-                  className="rounded-xl border-2 bg-white px-2 py-1"
-                  style={{
-                    borderColor: mark === "ok" ? GREEN : mark === "ng" ? RED : "#ead9bb",
-                  }}
+                  className={`paper-card px-3 pt-2 pb-2.5 ${mark === "ok" ? "border-[#3fb58a]!" : mark === "ng" ? "border-[#e0705c]!" : ""}`}
                 >
                   <label className="flex flex-col gap-0.5">
                     <span className="flex flex-wrap items-center gap-2 text-base font-extrabold text-[#7a5418]">
                       <span aria-hidden className="text-2xl">
-                        {FIELD_ICON[f.id]}
+                        <EmojiText text={FIELD_ICON[f.id]} />
                       </span>
                       <RubyText text={f.label} />
                       <span className="text-sm font-bold text-[#8c7a5e]">
@@ -505,7 +485,7 @@ function Yomu({ onDone }: { onDone: () => void }) {
                     </span>
                     <input
                       type="text"
-                      className="min-h-11 w-full rounded-lg border-2 border-[#d9c7a6] bg-[#fffdf7] px-2 text-lg font-bold disabled:opacity-80"
+                      className="input min-h-11 w-full text-lg disabled:opacity-80"
                       value={values[f.id] ?? ""}
                       disabled={ok}
                       maxLength={40}
@@ -527,8 +507,8 @@ function Yomu({ onDone }: { onDone: () => void }) {
           </ul>
           {ok && (
             <span
-              className="pop absolute top-2 right-3 rotate-[-10deg] rounded-lg border-[3px] px-2 py-0.5 text-lg font-extrabold"
-              style={{ borderColor: GREEN, color: GREEN, background: "rgb(255 255 255 / 0.85)" }}
+              className="pop absolute top-2 right-3 rotate-[-8deg] rounded-full px-4 pt-3 pb-1.5 text-xl leading-snug font-black text-white shadow-[var(--lift-s)]"
+              style={{ background: GREEN }}
               data-testid="tkt-ready"
             >
               <RubyText text={t("tkt.ready")} />
@@ -618,13 +598,13 @@ function Genin({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="rounded-xl bg-[#eef4fb] px-3 py-1 text-lg font-extrabold" data-testid="tkt-ask">
-        👉 <RubyText text={step === "row" ? G.rowAsk : G.calcAsk} />
+      <p className="rounded-xl bg-[#e6f5f2] px-3 py-1 text-lg font-extrabold" data-testid="tkt-ask">
+        <EmojiPic ch="👉" /> <RubyText text={step === "row" ? G.rowAsk : G.calcAsk} />
       </p>
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="relative flex flex-col gap-2">
-          <p className="text-base font-extrabold text-[#57606a]">
-            🖥️ <RubyText text={t("tkt.screen")} />
+          <p className="text-base font-extrabold text-[#6b5a4a]">
+            <EmojiPic ch="🖥️" /> <RubyText text={t("tkt.screen")} />
           </p>
           <ShopScreen onRow={step === "row" ? pickRow : undefined} marks={marks} />
           {step === "calc" && <Ladder ladder={G.ladder} />}
@@ -645,12 +625,12 @@ function Genin({ onDone }: { onDone: () => void }) {
             <>
               {calc === null && <Feedback ok text={G.rowOk} />}
               <div
-                className="rounded-2xl border-2 border-[#3a3f47] bg-[#2a2e35] p-3 shadow-md"
+                className="rounded-[1.6rem] bg-[#4b5560] p-4 shadow-[var(--lift-s)]"
                 data-testid="tkt-calc"
                 data-hint-target="ticket-calc"
               >
                 <p className="mb-1 flex items-center gap-2 text-base font-extrabold text-white">
-                  🧮 <RubyText text={t("tkt.calc")} />
+                  <EmojiPic ch="🧮" /> <RubyText text={t("tkt.calc")} />
                   <span className="ml-auto text-sm font-bold text-white">
                     <RubyText text={t("tkt.calcTry")} />
                   </span>
@@ -668,7 +648,7 @@ function Genin({ onDone }: { onDone: () => void }) {
                     <button
                       key={c.id}
                       type="button"
-                      className={`min-h-11 rounded-lg px-3 text-left font-mono text-xl font-extrabold transition enabled:hover:brightness-110 ${tried === c.id ? "bg-[#f5bf3b] text-[#2a2e35]" : "bg-[#4a505a] text-white"}`}
+                      className={`min-h-12 rounded-2xl px-4 text-left font-mono text-xl font-extrabold transition enabled:hover:brightness-110 ${tried === c.id ? "bg-[#f5bf3b] text-[#2a2e35]" : "bg-[#6b7580] text-white shadow-[0_3px_0_#39424b]"}`}
                       disabled={step === "done"}
                       onClick={() => tryCalc(c.id)}
                       data-testid={`tkt-calc-${c.id}`}
@@ -678,7 +658,7 @@ function Genin({ onDone }: { onDone: () => void }) {
                   ))}
                 </div>
                 <p className="mt-2 text-base font-extrabold text-white">
-                  🖥️ <RubyText text={`${t("tkt.screen")}: ${target.label}`} />{" "}
+                  <EmojiPic ch="🖥️" /> <RubyText text={`${t("tkt.screen")}: ${target.label}`} />{" "}
                   <RubyText text={t("tkt.yen", { n: yen(target.shown) })} />
                 </p>
               </div>
@@ -719,33 +699,39 @@ function Betsu({ onDone }: { onDone: () => void }) {
     <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="flex flex-col gap-2">
         <ShopScreen onSpot={found ? undefined : pick} marks={marks} />
-        {!found && <Ladder ladder={B.ladder} />}
       </div>
-      <div className="relative flex flex-col gap-3">
+      <div className="relative flex flex-col justify-center gap-3">
+        {!found && (
+          <div className="max-sm:[&_[data-testid=hint-ladder]>div:first-child]:flex-wrap">
+            <MateAsk>
+              <Ladder ladder={B.ladder} />
+            </MateAsk>
+          </div>
+        )}
         {!found && miss && <Feedback ok={false} text={B.miss} />}
         {found && (
           <>
             <Feedback ok text={B.ok} />
             <div
-              className="pop flex flex-wrap items-center justify-center gap-3 rounded-2xl border-2 border-[#ead9bb] bg-white p-3"
+              className="pop paper-card flex flex-wrap items-center justify-center gap-3 p-3"
               data-testid="tkt-betsu-found"
             >
-              <span className="rounded-lg bg-[#d9772b] px-4 py-1 text-lg font-extrabold text-white line-through decoration-[#7a1f14] decoration-[3px]">
+              <span className="rounded-xl bg-[#b8571c] px-4 pt-3 pb-1.5 text-lg font-extrabold text-white line-through decoration-[#7a1f14] decoration-[3px]">
                 <RubyText text={TICKET.shop.order} />
               </span>
               <span aria-hidden className="text-2xl">
                 →
               </span>
-              <span className="rounded-lg bg-[#1f7a4d] px-4 py-1 text-lg font-extrabold text-white">
+              <span className="rounded-xl bg-[#1f7a4d] px-4 pt-3 pb-1.5 text-lg font-extrabold text-white">
                 <RubyText text={TICKET.shop.orderRight} />
               </span>
             </div>
             <p
-              className="rounded-xl border-2 border-dashed border-[#e0a21c] bg-[#fff6d8] px-3 py-1 text-lg leading-[2.1] font-extrabold"
+              className="cream-box rounded-[1.4rem] px-3 py-1 text-lg leading-[2.1] font-extrabold"
               style={{ color: AMBER }}
               data-testid="tkt-betsu-note"
             >
-              ❗ <RubyText text={B.note} />
+              <EmojiPic ch="❗" /> <RubyText text={B.note} />
             </p>
             <Confetti />
             <NextButton onDone={onDone} />
@@ -760,23 +746,20 @@ function Betsu({ onDone }: { onDone: () => void }) {
 
 function MiniScreen({ title, tag, bad }: { title: string; tag: string; bad: boolean }) {
   return (
-    <div
-      className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border-2 bg-white"
-      style={{ borderColor: bad ? RED : "#e0a21c" }}
-    >
-      <p className="bg-[#1f4e5f] px-2 py-1 text-base font-extrabold text-white">
+    <div className="paper-card flex min-w-0 flex-1 flex-col overflow-hidden">
+      <p className="bg-[#7a4a2e] px-3 pt-2.5 pb-1 text-base leading-snug font-extrabold text-white">
         <RubyText text={title} />
       </p>
       <div className="flex flex-col gap-1.5 p-2">
-        <span className="h-3 w-4/5 rounded bg-[#e6e9ee]" />
-        <span className="h-3 w-3/5 rounded bg-[#e6e9ee]" />
-        <span className="h-3 w-2/3 rounded bg-[#e6e9ee]" />
+        <span className="h-3 w-4/5 rounded bg-[#f0e6d2]" />
+        <span className="h-3 w-3/5 rounded bg-[#f0e6d2]" />
+        <span className="h-3 w-2/3 rounded bg-[#f0e6d2]" />
       </div>
       <p
-        className="px-2 py-1 text-base font-extrabold"
+        className="px-3 pt-2.5 pb-1 text-base leading-snug font-extrabold"
         style={{ color: bad ? RED : AMBER, background: bad ? "#fdecea" : "#fff6d8" }}
       >
-        {bad ? "🔧 ✕ " : "🎫 "}
+        <EmojiText text={bad ? "🔧 ✕ " : "🎫 "} />
         <RubyText text={tag} />
       </p>
     </div>
@@ -785,18 +768,18 @@ function MiniScreen({ title, tag, bad }: { title: string; tag: string; bad: bool
 
 function PrRow({ no, name }: { no: number; name: string }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-[#d0d7de] bg-white">
-      <p className="flex flex-wrap items-center gap-2 bg-[#f6f8fa] px-3 py-1 text-base font-extrabold">
-        <span className="text-[#57606a]">#{no}</span>
+    <div className="paper-card overflow-hidden">
+      <p className="flex flex-wrap items-center gap-2 bg-[#fdf6e6] px-3 py-1 text-base font-extrabold">
+        <span className="text-[#6b5a4a]">#{no}</span>
         <RubyText text={name} />
         <span className="ml-auto rounded-full bg-[#b3261e] px-2.5 py-0.5 text-sm font-extrabold text-white">
           Conflict
         </span>
       </p>
-      <p className="bg-[#ffebe9] px-3 font-mono text-base leading-[2.1] font-bold">
+      <p className="bg-[#ffdcd5] px-3 font-mono text-base leading-[2.1] font-bold">
         − <RubyText text={TICKET.shop.order} />
       </p>
-      <p className="bg-[#dafbe1] px-3 font-mono text-base leading-[2.1] font-bold">
+      <p className="bg-[#d3f0df] px-3 font-mono text-base leading-[2.1] font-bold">
         + <RubyText text={TICKET.shop.orderRight} />
       </p>
     </div>
@@ -809,9 +792,9 @@ function Kekka({ id, onDone }: { id: TicketResultId; onDone: () => void }) {
     playSfx("card");
   }, []);
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-3" data-testid={`tkt-kekka-${id}`}>
-      <p className="pop self-center rounded-full bg-[#5b4a7a] px-5 py-1 text-xl font-extrabold text-white">
-        ⏩ <RubyText text={r.when} />
+    <div className="mx-auto flex max-w-4xl flex-col gap-3" data-testid={`tkt-kekka-${id}`}>
+      <p className="pop self-center rounded-full bg-[#5b4a7a] px-6 pt-3 pb-1.5 text-xl leading-snug font-extrabold text-white">
+        <EmojiPic ch="⏩" /> <RubyText text={r.when} />
       </p>
       {id === "machigai" && (
         <div className="flex gap-3">
@@ -831,13 +814,13 @@ function Kekka({ id, onDone }: { id: TicketResultId; onDone: () => void }) {
         ) : (
           <span
             aria-hidden
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[#d0d7de] bg-[#eaeef2] text-2xl"
+            className="paper-card grid h-11 w-11 shrink-0 place-items-center bg-[#f5ead2] text-2xl"
           >
-            ✉️
+            <EmojiPic ch="✉️" />
           </span>
         )}
-        <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border-2 border-[#cddcf0] bg-white p-3">
-          <p className="text-sm font-extrabold text-[#2f5f8f]">
+        <div className="paper-card min-w-0 flex-1 rounded-tl-sm p-3">
+          <p className="text-sm font-extrabold text-[#17697a]">
             <RubyText text={r.who === "hendy" ? t("speaker.hendy") : t("tkt.mailTitle")} />
           </p>
           {r.said.map((line) => (
@@ -847,20 +830,21 @@ function Kekka({ id, onDone }: { id: TicketResultId; onDone: () => void }) {
           ))}
         </div>
       </div>
-      <div
-        className="rounded-xl border-2 bg-white px-3 py-2"
-        style={{ borderColor: RED }}
-        role="status"
-        data-testid="tkt-kekka-result"
-      >
-        <p className="text-xl leading-[2.1] font-extrabold" style={{ color: RED }}>
-          ✕ <RubyText text={r.result} />
-        </p>
-        <p className="text-lg leading-[2.1] font-bold">
-          👉 <RubyText text={r.next} />
-        </p>
+      <div className="flex items-end gap-3 max-sm:flex-col">
+        <div
+          className="say-ng min-w-0 flex-1 max-sm:w-full"
+          role="status"
+          data-testid="tkt-kekka-result"
+        >
+          <p className="text-xl leading-relaxed">
+            ✕ <RubyText text={r.result} />
+          </p>
+          <p className="text-lg leading-[2.1] font-bold">
+            <EmojiPic ch="👉" /> <RubyText text={r.next} />
+          </p>
+        </div>
+        <NextButton onDone={onDone} label="tkt.again" />
       </div>
-      <NextButton onDone={onDone} label="tkt.again" />
     </div>
   );
 }
@@ -911,12 +895,12 @@ function Wakeru({ onDone }: { onDone: () => void }) {
   return (
     <div className="relative flex flex-col gap-3">
       <div
-        className="flex min-h-16 items-center justify-center rounded-2xl border-2 border-dashed border-[#c9a36a] bg-[#fffaf0] px-3 py-2"
+        className="cream-box flex min-h-20 items-center justify-center rounded-[1.4rem] px-3 py-2"
         data-testid="tkt-chip-now"
       >
         {current ? (
-          <p className="pop text-xl leading-[2.2] font-extrabold" key={current.id}>
-            🏷️ <RubyText text={current.text} />
+          <p className="pop text-2xl leading-[2] font-black" key={current.id}>
+            <EmojiPic ch="🏷️" /> <RubyText text={current.text} />
           </p>
         ) : (
           <span aria-hidden className="text-2xl">
@@ -928,18 +912,18 @@ function Wakeru({ onDone }: { onDone: () => void }) {
         {(["mita", "kangaeta"] as const).map((kind) => (
           <div
             key={kind}
-            className="flex flex-col gap-2 rounded-2xl border-[3px] bg-white p-2"
-            style={{ borderColor: KIND_COLOR[kind] }}
+            className="flex flex-col gap-2 rounded-[1.6rem] p-3"
+            style={{ background: `${KIND_COLOR[kind]}24` }}
           >
             <button
               type="button"
-              className={`min-h-12 rounded-xl px-3 text-xl font-extrabold text-white transition enabled:hover:brightness-110 disabled:opacity-70 ${current && !ok ? "animate-pulse" : ""}`}
+              className={`min-h-14 rounded-full px-4 pt-2 text-xl font-extrabold text-white transition enabled:hover:brightness-110 disabled:opacity-70 ${current && !ok ? "animate-pulse" : ""}`}
               style={{ background: KIND_COLOR[kind] }}
               disabled={!current || ok}
               onClick={() => put(kind)}
               data-testid={`tkt-box-${kind}`}
             >
-              {KIND_ICON[kind]} <RubyText text={t(KIND_LABEL[kind])} />
+              <EmojiText text={KIND_ICON[kind]} /> <RubyText text={t(KIND_LABEL[kind])} />
             </button>
             <ul className="flex min-h-24 flex-col gap-1.5">
               {W.chips
@@ -950,8 +934,7 @@ function Wakeru({ onDone }: { onDone: () => void }) {
                     <li key={c.id}>
                       <button
                         type="button"
-                        className="w-full rounded-lg border-2 bg-[#f6f8fa] px-2 py-0.5 text-left text-lg leading-[2.1] font-bold"
-                        style={{ borderColor: fb ? (miss ? RED : GREEN) : "#d0d7de" }}
+                        className={`pick-card w-full text-left text-lg leading-snug font-bold ${fb ? (miss ? "border-[#e0705c]!" : "border-[#3fb58a]! bg-white!") : ""}`}
                         disabled={ok}
                         onClick={() => takeBack(c.id)}
                         data-testid={`tkt-placed-${c.id}`}
@@ -1025,8 +1008,8 @@ function Tsutaeru({ onDone }: { onDone: () => void }) {
     miss: string | null | undefined,
   ) => (
     <div
-      className="rounded-2xl border-[3px] bg-white p-2"
-      style={{ borderColor: fb ? (miss ? RED : GREEN) : KIND_COLOR[kind] }}
+      className="rounded-[1.6rem] p-4"
+      style={{ background: fb && miss ? "#ffe0da" : `${KIND_COLOR[kind]}24` }}
     >
       <label className="flex flex-col gap-1">
         <span
@@ -1034,7 +1017,7 @@ function Tsutaeru({ onDone }: { onDone: () => void }) {
           style={{ color: KIND_COLOR[kind] }}
         >
           <span aria-hidden className="text-2xl">
-            {KIND_ICON[kind]}
+            <EmojiText text={KIND_ICON[kind]} />
           </span>
           <RubyText text={label} />
           {fb && (
@@ -1047,11 +1030,11 @@ function Tsutaeru({ onDone }: { onDone: () => void }) {
             </span>
           )}
         </span>
-        <span className="text-base font-bold text-[#57606a]">
+        <span className="text-base font-bold text-[#6b5a4a]">
           <RubyText text={frame} />
         </span>
         <textarea
-          className="min-h-16 w-full rounded-lg border-2 border-[#d0d7de] bg-[#fffdf7] px-2 py-1 text-lg font-bold disabled:opacity-80"
+          className="input min-h-16 w-full text-lg disabled:opacity-80"
           rows={2}
           maxLength={80}
           value={value}
@@ -1092,7 +1075,7 @@ function Tsutaeru({ onDone }: { onDone: () => void }) {
           <>
             <div className="pop flex items-start gap-2" data-testid="tkt-reply">
               <Avatar who="hendy" />
-              <p className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border-2 border-[#cddcf0] bg-white px-3 py-1 text-lg leading-[2.2] font-extrabold">
+              <p className="paper-card min-w-0 flex-1 rounded-tl-sm px-3 py-1 text-lg leading-[2.2] font-extrabold">
                 <RubyText text={T.reply} />
               </p>
             </div>
@@ -1110,12 +1093,7 @@ function Tsutaeru({ onDone }: { onDone: () => void }) {
 function TestLine({ pass }: { pass: boolean }) {
   return (
     <p
-      className="flex flex-wrap items-center gap-2 rounded-xl border-2 px-3 py-1 font-mono text-base font-bold"
-      style={{
-        borderColor: pass ? GREEN : RED,
-        background: pass ? "#f1fbf5" : "#fdecea",
-        color: pass ? GREEN : RED,
-      }}
+      className={`flex flex-wrap items-center gap-2 font-mono text-base ${pass ? "say-ok" : "say-ng"}`}
       data-testid="tkt-test"
       data-pass={pass ? "1" : "0"}
     >
@@ -1158,7 +1136,7 @@ function Naosu({ onDone }: { onDone: () => void }) {
   return (
     <div className="grid gap-3 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
       <div className="flex flex-col gap-2">
-        <div className="overflow-hidden rounded-xl border border-[#d0d7de] bg-white">
+        <div className="paper-card overflow-hidden">
           <GhFilesHead file={N.file} diff={diff} />
           <div className="overflow-x-auto">
             {diff.map((l) => (
@@ -1213,18 +1191,18 @@ function Review({ onDone }: { onDone: () => void }) {
     setSeen((s) => (s.includes(id) ? s : [...s, id]));
   };
   return (
-    <div className="-m-3 flex flex-col" data-testid="tkt-review">
+    <div className="-mx-4 -mt-3 -mb-5 flex flex-col" data-testid="tkt-review">
       <GhTopBar repo={TICKET.repo} prCount={1} />
       <div className="flex flex-col gap-3 p-3">
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-xl leading-[2.1] font-extrabold">
-            <RubyText text={R.title} /> <span className="text-[#57606a]">#{R.pr}</span>
+            <RubyText text={R.title} /> <span className="text-[#6b5a4a]">#{R.pr}</span>
           </p>
           <span className="rounded-full bg-[#b3261e] px-2.5 py-0.5 text-sm font-extrabold text-white">
             Changes requested
           </span>
           <span className="flex flex-wrap items-center gap-1 text-sm font-bold">
-            👤 {nickname} <GhBranches base="main" branch={R.branch} />
+            <EmojiPic ch="👤" /> {nickname} <GhBranches base="main" branch={R.branch} />
           </span>
         </div>
         <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -1233,7 +1211,7 @@ function Review({ onDone }: { onDone: () => void }) {
               <li key={c.id}>
                 <button
                   type="button"
-                  className={`w-full rounded-2xl p-1 text-left transition hover:bg-[#eef4fb] ${sel === c.id ? "bg-[#ddf4ff]" : !seen.includes(c.id) && seen.length === i ? "animate-pulse bg-[#fff6d8]" : ""}`}
+                  className={`w-full rounded-2xl p-1 text-left transition hover:bg-[#e6f5f2] ${sel === c.id ? "bg-[#d6eef7]" : !seen.includes(c.id) && seen.length === i ? "animate-pulse bg-[#fff6d8]" : ""}`}
                   onClick={() => open(c.id)}
                   data-testid={`tkt-comment-${c.id}`}
                   data-seen={seen.includes(c.id) ? "1" : "0"}
@@ -1243,7 +1221,7 @@ function Review({ onDone }: { onDone: () => void }) {
                     name={t("speaker.hendy")}
                     text={c.text}
                     tag={
-                      <span className="rounded-full border border-[#d0d7de] px-2 text-xs font-bold text-[#57606a]">
+                      <span className="rounded-full bg-[#f5ead2] px-2 text-sm font-bold text-[#6b5a4a]">
                         L{c.line} {seen.includes(c.id) ? "✓" : ""}
                       </span>
                     }
@@ -1252,7 +1230,7 @@ function Review({ onDone }: { onDone: () => void }) {
               </li>
             ))}
           </ul>
-          <div className="overflow-hidden rounded-xl border border-[#d0d7de] bg-white">
+          <div className="paper-card overflow-hidden">
             <GhFilesHead file={TICKET.naosu.file} diff={diff} />
             <div className="overflow-x-auto">
               {diff.map((l) => (

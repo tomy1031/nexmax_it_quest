@@ -1,5 +1,5 @@
-import type * as THREE from "three";
-import { box, merge } from "@/factory/kit";
+import * as THREE from "three";
+import { box, cyl, merge, paint } from "@/factory/kit";
 import { wainscot } from "@/factory/room-finish";
 import { drawRuby, FONT_FAMILY, roundRect } from "@/factory/text-canvas";
 import { t } from "@/lib/t";
@@ -69,8 +69,8 @@ export const SHELF = { x: OFFICE.minX + 0.22, minZ: -3.7, maxZ: 2.6, h: 2.05, d:
 export const CLOCK: V3 = [1.6, 2.2, OFFICE.maxZ - 0.02];
 
 const WOOD_PANEL = { h: 0.94, face: "#e6c79d", rib: "#d8b083", cap: "#b98450", gap: 0.24 };
-const WALL = "#fdf5e6";
-const WALL_OUT = "#eef3ef";
+const WALL = "#fffaf0";
+const FRAME = "#d5dbdf";
 
 export function officeGeometry(): THREE.BufferGeometry {
   const { minX, maxX, minZ, maxZ } = OFFICE;
@@ -91,17 +91,17 @@ export function officeGeometry(): THREE.BufferGeometry {
     ...wainscot("z", maxX, minZ + 0.3, maxZ, -1, WOOD_PANEL),
     ...wainscot("x", maxZ, LOCKER.x0 + LOCKER.colW * LOCKER.cols + 0.1, maxX, -1, WOOD_PANEL),
     // 天井の ふちの 木の 線
-    box(W, 0.08, 0.05, "#d9ab78", { pos: [0, H - 0.08, maxZ - 0.03] }),
-    box(0.05, 0.08, D, "#d9ab78", { pos: [maxX - 0.03, H - 0.08, cz] }),
-    box(hw.maxX - hw.minX, 0.08, 0.05, "#d9ab78", {
-      pos: [(hw.minX + hw.maxX) / 2, H - 0.08, maxZ + 0.23],
+    box(W, 0.045, 0.03, "#e6c49a", { pos: [0, H - 0.025, maxZ - 0.03] }),
+    box(0.03, 0.045, D, "#e6c49a", { pos: [maxX - 0.03, H - 0.025, cz] }),
+    box(hw.maxX - hw.minX, 0.045, 0.03, "#e6c49a", {
+      pos: [(hw.minX + hw.maxX) / 2, H - 0.025, maxZ + 0.23],
     }),
     ...[hw.minX + 0.03, hw.maxX - 0.03].map((x) =>
-      box(0.05, 0.08, hw.maxZ - maxZ - 0.2, "#d9ab78", {
-        pos: [x, H - 0.08, (hw.maxZ + maxZ + 0.2) / 2],
+      box(0.03, 0.045, hw.maxZ - maxZ - 0.2, "#e6c49a", {
+        pos: [x, H - 0.025, (hw.maxZ + maxZ + 0.2) / 2],
       }),
     ),
-    box(W, 0.1, D, "#fcf9f3", { pos: [0, H + 0.05, cz] }),
+    box(W, 0.1, D, "#fffdf7", { pos: [0, H + 0.05, cz], surf: "ceiling" }),
     // 左右の かべ
     box(0.2, H, D, WALL, { pos: [minX - 0.1, H / 2, cz] }),
     box(0.2, H, D, WALL, { pos: [maxX + 0.1, H / 2, cz] }),
@@ -120,17 +120,17 @@ export function officeGeometry(): THREE.BufferGeometry {
       pos: [(SIDE_GLASS.x0 + SIDE_GLASS.x1) / 2, SIDE_GLASS.y0 / 2, maxZ + 0.1],
     }),
     ...[SIDE_GLASS.x0, SIDE_GLASS.x1].map((x) =>
-      box(0.05, DOOR_H, 0.24, "#c9ced6", { pos: [x, DOOR_H / 2, maxZ + 0.1] }),
+      box(0.05, DOOR_H, 0.24, FRAME, { pos: [x, DOOR_H / 2, maxZ + 0.1] }),
     ),
-    box(SIDE_GLASS.x1 - SIDE_GLASS.x0, 0.05, 0.24, "#c9ced6", {
+    box(SIDE_GLASS.x1 - SIDE_GLASS.x0, 0.05, 0.24, FRAME, {
       pos: [(SIDE_GLASS.x0 + SIDE_GLASS.x1) / 2, DOOR_H, maxZ + 0.1],
     }),
     box(maxX - dr, H, 0.2, WALL, { pos: [(maxX + dr) / 2, H / 2, maxZ + 0.1] }),
     box(DOOR_W, H - DOOR_H, 0.2, WALL, { pos: [DOOR_X, DOOR_H + (H - DOOR_H) / 2, maxZ + 0.1] }),
     // ドアの 枠
-    box(DOOR_W + 0.12, 0.06, 0.24, "#c9ced6", { pos: [DOOR_X, DOOR_H + 0.03, maxZ + 0.1] }),
-    box(0.06, DOOR_H, 0.24, "#c9ced6", { pos: [dl - 0.03, DOOR_H / 2, maxZ + 0.1] }),
-    box(0.06, DOOR_H, 0.24, "#c9ced6", { pos: [dr + 0.03, DOOR_H / 2, maxZ + 0.1] }),
+    box(DOOR_W + 0.12, 0.06, 0.24, FRAME, { pos: [DOOR_X, DOOR_H + 0.03, maxZ + 0.1] }),
+    box(0.06, DOOR_H, 0.24, FRAME, { pos: [dl - 0.03, DOOR_H / 2, maxZ + 0.1] }),
+    box(0.06, DOOR_H, 0.24, FRAME, { pos: [dr + 0.03, DOOR_H / 2, maxZ + 0.1] }),
     // 窓の かべ: 低い 台・上の かべ・上に 巻いた ブラインド・窓ぎわの 白い 台
     box(W, 0.12, 0.4, "#f1eadf", { pos: [0, 0.06, minZ - 0.05] }),
     box(W, 0.3, 0.25, WALL, { pos: [0, H - 0.15, minZ - 0.08] }),
@@ -140,20 +140,27 @@ export function officeGeometry(): THREE.BufferGeometry {
     box(hw.maxX - hw.minX, 0.1, hw.maxZ - hw.minZ, "#e6ded0", {
       pos: [(hw.minX + hw.maxX) / 2, -0.05, (hw.minZ + hw.maxZ) / 2],
     }),
-    box(hw.maxX - hw.minX, 0.1, hw.maxZ - hw.minZ, "#fcf9f3", {
+    box(hw.maxX - hw.minX, 0.1, hw.maxZ - hw.minZ, "#fffdf7", {
       pos: [(hw.minX + hw.maxX) / 2, H + 0.05, (hw.minZ + hw.maxZ) / 2],
+      surf: "ceiling",
     }),
-    box(hw.maxX - hw.minX, H, 0.2, WALL_OUT, {
+    ...ranma(),
+    box(hw.maxX - hw.minX, H, 0.2, WALL, {
       pos: [(hw.minX + hw.maxX) / 2, H / 2, hw.maxZ + 0.1],
     }),
-    box(0.2, H, hw.maxZ - hw.minZ, WALL_OUT, {
+    box(0.2, H, hw.maxZ - hw.minZ, WALL, {
       pos: [hw.minX - 0.1, H / 2, (hw.minZ + hw.maxZ) / 2],
     }),
-    box(0.2, H, hw.maxZ - hw.minZ, WALL_OUT, {
+    box(0.2, H, hw.maxZ - hw.minZ, WALL, {
       pos: [hw.maxX + 0.1, H / 2, (hw.minZ + hw.maxZ) / 2],
     }),
     // カードを 読む 機械の 台（ろうかの がわ）
-    box(0.12, 0.18, 0.04, "#3b4250", { pos: [READER[0], READER[1], READER[2] - 0.01] }),
+    box(0.15, 0.24, 0.03, "#f2f4f3", {
+      pos: [READER[0], READER[1], READER[2] - 0.015],
+      round: 0.014,
+    }),
+    box(0.105, 0.105, 0.012, "#3b4250", { pos: [READER[0], READER[1] + 0.02, READER[2] + 0.002] }),
+    box(0.06, 0.008, 0.008, "#8fd8c8", { pos: [READER[0], READER[1] - 0.085, READER[2]] }),
   ];
   // 窓の たての 枠
   for (let i = 0; i <= 8; i += 1) {
@@ -182,6 +189,8 @@ export function officeGeometry(): THREE.BufferGeometry {
   parts.push(box(1.12, 0.7, 0.06, "#2b2f38", { pos: [mx, 1.4, mz] }));
   // ロッカー（4列 × 2段。自分の 3番の 上の 戸は 別に 動かす）
   parts.push(...lockerParts());
+  // 左の かべの はし（ろうかの ガラスから 見える）: こしの 板と、本と 小さい 緑の かざり棚
+  parts.push(...wainscot("z", minX, SHELF.maxZ + 0.05, maxZ, 1, WOOD_PANEL), ...wallShelf());
   // 資料の 棚（うしろの 板・たての 板・横の 板。ファイルの 背は 別の 絵）
   parts.push(...shelfParts());
   // ルールの モニターの 枠
@@ -191,6 +200,28 @@ export function officeGeometry(): THREE.BufferGeometry {
     }),
   );
   return merge(parts);
+}
+
+/** ろうかの ドアと ガラスの 上の らんま（細い 木の たて格子と、うしろの 明るい 板）。 */
+function ranma(): THREE.BufferGeometry[] {
+  const z = OFFICE.maxZ + 0.2;
+  const x0 = HALLWAY.minX + 0.08;
+  const x1 = HALLWAY.maxX - 0.08;
+  const y0 = DOOR_H + 0.14;
+  const y1 = OFFICE_H - 0.1;
+  const [w, h, cx, cy] = [x1 - x0, y1 - y0, (x0 + x1) / 2, (y0 + y1) / 2];
+  const n = 34;
+  return [
+    box(w, h, 0.012, "#fff3d6", { pos: [cx, cy, z + 0.006], surf: null }),
+    ...[y0, y1].map((y) => box(w, 0.05, 0.05, "#cf9c68", { pos: [cx, y, z + 0.03] })),
+    ...Array.from({ length: n }, (_, i) =>
+      box(0.03, h, 0.03, i % 3 ? "#dcb080" : "#e6c094", {
+        pos: [x0 + (w * (i + 0.5)) / n, cy, z + 0.03],
+        surf: null,
+        round: 0,
+      }),
+    ),
+  ];
 }
 
 function lockerParts(): THREE.BufferGeometry[] {
@@ -222,6 +253,43 @@ function lockerParts(): THREE.BufferGeometry[] {
     }
   }
   return parts;
+}
+
+/** かべの かざり棚 2だん（本・小さい 緑・箱）。 */
+function wallShelf(): THREE.BufferGeometry[] {
+  const x = OFFICE.minX + 0.11;
+  const z0 = 2.86;
+  const colors = ["#f2a58c", "#7fcfc3", "#f3d27a", "#9cc7ef", "#fff3dc"];
+  const out: THREE.BufferGeometry[] = [];
+  [1.24, 1.68].forEach((y, r) => {
+    out.push(box(0.22, 0.035, 1.12, "#cf9c68", { pos: [x, y, z0 + 0.56] }));
+    for (const dz of [0.14, 0.98])
+      out.push(box(0.16, 0.09, 0.03, "#a9713f", { pos: [x - 0.02, y - 0.06, z0 + dz] }));
+    for (let i = 0; i < 6; i += 1) {
+      const h = 0.19 + ((i * 2 + r) % 3) * 0.022;
+      out.push(
+        box(0.14, h, 0.045, colors[(i + r * 2) % 5]!, {
+          pos: [x, y + 0.018 + h / 2, z0 + (r ? 0.62 : 0.1) + i * 0.052],
+          surf: null,
+        }),
+      );
+    }
+    const pz = z0 + (r ? 0.26 : 0.82);
+    out.push(cyl(0.055, 0.09, "#fff6e6", { pos: [x, y + 0.063, pz] }, 14));
+    for (let i = 0; i < 5; i += 1)
+      out.push(
+        paint(
+          new THREE.IcosahedronGeometry(0.062, 1),
+          ["#67a87a", "#8cc98a", "#5a9d5c"][i % 3]!,
+          "leaf",
+        ).translate(
+          x + Math.cos(i * 1.9) * 0.045,
+          y + 0.14 + (i % 2) * 0.05,
+          pz + Math.sin(i * 1.9) * 0.06,
+        ),
+      );
+  });
+  return out;
 }
 
 function shelfParts(): THREE.BufferGeometry[] {

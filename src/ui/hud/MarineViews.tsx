@@ -19,6 +19,7 @@ import {
 import { t, type UiKey } from "@/lib/t";
 import { useYoukenMemo } from "@/lib/youken";
 import { GlossText } from "@/ui/GlossText";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -37,17 +38,21 @@ const Sheet = ({
   children: React.ReactNode;
   testId: string;
 }) => (
-  <div
-    className="rounded-2xl border-2 border-[#c9d6e3] bg-[#f7fafd] p-3"
-    data-testid={testId}
-    data-hint-target="marine-view"
-  >
-    <p className="mb-2 border-b-2 border-[#1d3a5f] pb-1 text-xl font-black">
-      <span aria-hidden>{icon}</span> <RubyText text={title} />
+  <div className="print-sheet px-4 pt-4 pb-3" data-testid={testId} data-hint-target="marine-view">
+    <p className="mb-1.5 flex items-center gap-2 text-2xl leading-snug font-black text-[#1a6b76]">
+      <span aria-hidden className="shrink-0 leading-none">
+        <EmojiText text={icon} />
+      </span>
+      <span className="pt-1.5">
+        <RubyText text={title} />
+      </span>
     </p>
     {children}
   </div>
 );
+
+/** 紙の 中の 1かたまり（線では なく、うすい 地で 分ける）。 */
+const BLOCK = "rounded-[1rem] bg-[#f7f1e2] px-3 pt-2 pb-1.5";
 
 /** 教材の 資料（スライド・話の メモ・返事など）。 */
 export function MarineDoc({ id }: { id: string }) {
@@ -55,10 +60,10 @@ export function MarineDoc({ id }: { id: string }) {
   if (!doc) return null;
   return (
     <Sheet icon={doc.icon} title={doc.title} testId={`marine-doc-${id}`}>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2.5">
         {doc.rows.map((r) => (
-          <div key={r.head} className="rounded-xl bg-white p-2">
-            <p className="inline-block rounded-lg bg-[#1d3a5f] px-3 pt-2 text-base leading-[2] font-extrabold text-white">
+          <div key={r.head} className={BLOCK}>
+            <p className="tag tag-teal text-base">
               <RubyText text={r.head} />
             </p>
             {r.lines.map((l) => (
@@ -81,10 +86,10 @@ export function YoukyuCards() {
         {MARINE.youkyu.map((y, i) => (
           <div
             key={y.id}
-            className="flex items-center gap-3 rounded-xl border-2 border-[#e6c35c] bg-[#fff6d8] px-3 py-1"
+            className="flex items-center gap-3 rounded-[0.4rem_0.4rem_1.2rem_0.4rem] bg-[#fff0a8] px-3 py-1.5 shadow-[var(--lift-s)]"
           >
             <span className="text-3xl" aria-hidden>
-              {y.icon}
+              <EmojiText text={y.icon} />
             </span>
             <span className="text-lg leading-[2.1] font-extrabold">
               {i + 1}. <GlossText text={`「${y.text}」`} />
@@ -104,9 +109,13 @@ export function NagareZu() {
     <Sheet icon="🗺️" title={t("marine.nagare")} testId="marine-nagare">
       <div className="grid grid-cols-3 gap-2">
         {step.columns.map((c) => (
-          <div key={c.id} className="flex flex-col gap-1.5 rounded-xl bg-white p-1.5">
+          <div
+            key={c.id}
+            className="flex flex-col gap-1.5 rounded-[1rem] p-1.5"
+            style={{ background: `color-mix(in srgb, ${c.color} 13%, #fffaf0)` }}
+          >
             <p
-              className="rounded-lg px-1 pt-2 text-center text-sm leading-[2] font-extrabold text-white"
+              className="rounded-full px-1 pt-2 text-center text-sm leading-[1.8] font-extrabold text-white"
               style={{ background: c.color }}
             >
               <RubyText text={c.label} />
@@ -117,9 +126,9 @@ export function NagareZu() {
               .map(({ x, i }) => (
                 <p
                   key={x.id}
-                  className="rounded-lg border-2 border-[#d9dde3] bg-[#fffdf6] px-2 text-base leading-[2.1] font-bold"
+                  className="rounded-[0.8rem] bg-[#fffefa] px-2 pt-1 text-base leading-[1.9] font-bold shadow-[0_2px_4px_rgba(84,66,130,0.12)]"
                 >
-                  {i + 1}. {x.icon} <RubyText text={x.text} />
+                  {i + 1}. <EmojiText text={x.icon} /> <RubyText text={x.text} />
                 </p>
               ))}
           </div>
@@ -158,20 +167,19 @@ export function YokenSheet({ agreed = false }: { agreed?: boolean }) {
   const save = useMarine();
   const doc = useMemo(() => yokenDoc(save), [save]);
   const y = MARINE.yoken;
-  const head =
-    "mb-1 inline-block rounded-lg px-3 pt-2 text-base leading-[2] font-extrabold text-white";
+  const head = "tag mb-1 text-base";
   return (
     <Sheet icon="📋" title={y.title} testId="marine-yoken">
       <div className="relative flex flex-col gap-2 text-base leading-[2] font-bold">
         {(doc.agreed || agreed) && (
           <span
-            className="absolute -top-12 right-0 rotate-[-6deg] rounded-xl border-[3px] border-[#c0392b] bg-white px-2 pt-1 text-base font-black text-[#c0392b]"
+            className="absolute -top-12 right-0 rotate-[-6deg] rounded-xl border-4 border-[#d2453a] bg-[#fffefa] px-3 pt-1.5 text-lg font-black text-[#d2453a]"
             data-testid="marine-stamp"
           >
             <RubyText text={t("marine.stamp")} />
           </span>
         )}
-        <div className="rounded-xl bg-white p-2">
+        <div className={BLOCK}>
           <p className={`${head} bg-[#b5403a]`}>
             <RubyText text={y.mokutekiLabel} />
           </p>
@@ -179,22 +187,22 @@ export function YokenSheet({ agreed = false }: { agreed?: boolean }) {
             <RubyText text={doc.mokuteki} />
           </p>
         </div>
-        <div className="rounded-xl bg-white p-2">
+        <div className={BLOCK}>
           <p className={`${head} bg-[#2f7a52]`}>
             <RubyText text={y.suruLabel} />
           </p>
           {doc.suru.map((x) => (
             <p key={x}>
-              ⭕ <RubyText text={x} />
+              <EmojiPic ch="⭕" /> <RubyText text={x} />
             </p>
           ))}
           {doc.shinai.map((x) => (
             <p key={x}>
-              ❌ <RubyText text={x} />
+              <EmojiPic ch="❌" /> <RubyText text={x} />
             </p>
           ))}
         </div>
-        <div className="rounded-xl bg-white p-2">
+        <div className={BLOCK}>
           <p className={`${head} bg-[#3a64a0]`}>
             <RubyText text={y.kinouLabel} />
           </p>
@@ -202,7 +210,7 @@ export function YokenSheet({ agreed = false }: { agreed?: boolean }) {
             .filter((c) => c.items.length > 0)
             .map((c) => (
               <div key={c.col} className="mb-1">
-                <span className="mr-1 rounded-md border-2 border-[#3a64a0] bg-white px-1.5 text-sm font-extrabold text-[#24426e]">
+                <span className="tag mt-1 bg-[#4f79b3] text-sm">
                   <RubyText text={c.label} />
                 </span>
                 {c.items.map((x) => (
@@ -214,7 +222,7 @@ export function YokenSheet({ agreed = false }: { agreed?: boolean }) {
               </div>
             ))}
         </div>
-        <div className="rounded-xl bg-white p-2">
+        <div className={BLOCK}>
           <p className={`${head} bg-[#7a4a9c]`}>
             <RubyText text={y.kimariLabel} />
           </p>
@@ -225,8 +233,8 @@ export function YokenSheet({ agreed = false }: { agreed?: boolean }) {
             </p>
           ))}
           <div data-testid="marine-mamoru">
-            <span className="mr-1 rounded-md border-2 border-[#7a4a9c] bg-white px-1.5 text-sm font-extrabold text-[#5a3378]">
-              🛡️ <RubyText text={y.mamoruLabel} />
+            <span className="tag mt-1 bg-[#8d61ad] text-sm">
+              <EmojiPic ch="🛡️" /> <RubyText text={y.mamoruLabel} />
             </span>
             {doc.mamoru.map((x) => (
               <p key={x} className="pl-2">
@@ -241,86 +249,102 @@ export function YokenSheet({ agreed = false }: { agreed?: boolean }) {
   );
 }
 
-/** 画面の 小さい 絵（線と 箱だけ。字は 入れない）。 */
+/** 画面の 小さい 絵（線と 箱だけ。字は 入れない）。右下の 印で、どの 画面か 分かる。 */
 export function GamenThumb({ g, size = 56 }: { g: MarineGamen; size?: number }) {
-  const line = "#9db0c6";
-  const c = "#2f5f9e";
+  const line = "#a9b9bd";
+  const c = "#1f8593";
   const w = 64;
   const h = 44;
   return (
-    <svg
-      viewBox={`0 0 ${w} ${h}`}
-      width={size}
-      height={(size * h) / w}
-      className="shrink-0"
-      aria-hidden
-    >
-      {g.shape === "phone" ? (
-        <>
-          <rect x="20" y="1" width="24" height="42" rx="4" fill="#fff" stroke={c} strokeWidth="2" />
-          <rect x="23" y="7" width="18" height="6" rx="1" fill="#dbe6f4" />
-          <rect x="23" y="16" width="18" height="6" rx="1" fill="#dbe6f4" />
-          <rect x="23" y="28" width="18" height="8" rx="3" fill="#2f7a52" />
-        </>
-      ) : (
-        <>
-          <rect
-            x="1"
-            y="1"
-            width={w - 2}
-            height={h - 2}
-            rx="4"
-            fill="#fff"
-            stroke={c}
-            strokeWidth="2"
-          />
-          <rect x="1" y="1" width={w - 2} height="8" rx="3" fill={c} />
-          {g.shape === "table" &&
-            [0, 1, 2].map((r) =>
-              [0, 1, 2, 3, 4].map((k) => (
-                <rect
-                  key={`${r}-${k}`}
-                  x={6 + k * 11}
-                  y={13 + r * 9.5}
-                  width="9"
-                  height="7.5"
-                  rx="1"
-                  fill={k === 0 ? "#dbe6f4" : (r + k) % 3 === 0 ? "#f3c969" : "#eef2f7"}
-                />
-              )),
-            )}
-          {g.shape === "list" &&
-            [0, 1, 2].map((r) => (
-              <g key={r}>
-                <circle cx="10" cy={17 + r * 9} r="3" fill={line} />
-                <rect x="17" y={14 + r * 9} width="38" height="5" rx="1.5" fill="#dbe6f4" />
-              </g>
-            ))}
-          {g.shape === "form" && (
-            <>
-              <rect x="8" y="14" width="48" height="6" rx="1.5" fill="none" stroke={line} />
-              <rect x="8" y="23" width="48" height="6" rx="1.5" fill="none" stroke={line} />
-              <rect x="38" y="33" width="18" height="6" rx="2" fill="#2f7a52" />
-            </>
-          )}
-          {g.shape === "sheet" && (
-            <>
-              {[0, 1, 2].map((r) => (
-                <rect key={r} x="8" y={14 + r * 7} width="30" height="4" rx="1" fill="#dbe6f4" />
+    <span className="relative shrink-0" aria-hidden>
+      <svg
+        viewBox={`0 0 ${w} ${h}`}
+        width={size}
+        height={(size * h) / w}
+        className="rounded-md shadow-[0_2px_5px_rgba(84,66,130,0.16)]"
+      >
+        {g.shape === "phone" ? (
+          <>
+            <rect
+              x="20"
+              y="1"
+              width="24"
+              height="42"
+              rx="4"
+              fill="#fff"
+              stroke={c}
+              strokeWidth="2"
+            />
+            <rect x="23" y="7" width="18" height="6" rx="1" fill="#cfe9ec" />
+            <rect x="23" y="16" width="18" height="6" rx="1" fill="#cfe9ec" />
+            <rect x="23" y="28" width="18" height="8" rx="3" fill="#2f7a52" />
+          </>
+        ) : (
+          <>
+            <rect
+              x="1"
+              y="1"
+              width={w - 2}
+              height={h - 2}
+              rx="4"
+              fill="#fff"
+              stroke={c}
+              strokeWidth="2"
+            />
+            <rect x="1" y="1" width={w - 2} height="8" rx="3" fill={c} />
+            {g.shape === "table" &&
+              [0, 1, 2].map((r) =>
+                [0, 1, 2, 3, 4].map((k) => (
+                  <rect
+                    key={`${r}-${k}`}
+                    x={6 + k * 11}
+                    y={13 + r * 9.5}
+                    width="9"
+                    height="7.5"
+                    rx="1"
+                    fill={k === 0 ? "#cfe9ec" : (r + k) % 3 === 0 ? "#f3c969" : "#f3ecdc"}
+                  />
+                )),
+              )}
+            {g.shape === "list" &&
+              [0, 1, 2].map((r) => (
+                <g key={r}>
+                  <circle cx="10" cy={17 + r * 9} r="3" fill={line} />
+                  <rect x="17" y={14 + r * 9} width="38" height="5" rx="1.5" fill="#cfe9ec" />
+                </g>
               ))}
-              <rect x="42" y="14" width="14" height="18" rx="2" fill="#f3c969" />
-            </>
-          )}
-          {g.shape === "login" && (
-            <>
-              <circle cx="32" cy="18" r="5" fill={line} />
-              <rect x="16" y="26" width="32" height="5" rx="1.5" fill="none" stroke={line} />
-              <rect x="16" y="34" width="32" height="5" rx="2" fill={c} />
-            </>
-          )}
-        </>
-      )}
-    </svg>
+            {g.shape === "form" && (
+              <>
+                <rect x="8" y="14" width="48" height="6" rx="1.5" fill="none" stroke={line} />
+                <rect x="8" y="23" width="48" height="6" rx="1.5" fill="none" stroke={line} />
+                <rect x="38" y="33" width="18" height="6" rx="2" fill="#2f7a52" />
+              </>
+            )}
+            {g.shape === "sheet" && (
+              <>
+                {[0, 1, 2].map((r) => (
+                  <rect key={r} x="8" y={14 + r * 7} width="30" height="4" rx="1" fill="#cfe9ec" />
+                ))}
+                <rect x="42" y="14" width="14" height="18" rx="2" fill="#f3c969" />
+              </>
+            )}
+            {g.shape === "login" && (
+              <>
+                <circle cx="32" cy="18" r="5" fill={line} />
+                <rect x="16" y="26" width="32" height="5" rx="1.5" fill="none" stroke={line} />
+                <rect x="16" y="34" width="32" height="5" rx="2" fill={c} />
+              </>
+            )}
+          </>
+        )}
+      </svg>
+      <span
+        className={`absolute -right-1.5 grid place-items-center rounded-full bg-white leading-none shadow-[0_2px_4px_rgba(84,66,130,0.22)] ${size < 50 ? "top-1/2 -translate-y-1/2" : "-bottom-1.5"}`}
+        style={{ width: size * 0.48, height: size * 0.48, fontSize: size * 0.34 }}
+      >
+        <EmojiText text={g.icon} />
+      </span>
+    </span>
   );
 }
 
@@ -334,7 +358,7 @@ export function GamenIchiran() {
         {list.map((g, i) => (
           <div
             key={g.id}
-            className={`flex items-center gap-2 rounded-xl border-2 px-2 py-0.5 ${g.from ? "border-[#e08a1e] bg-[#fff3dc]" : "border-[#d9dde3] bg-white"}`}
+            className={`flex items-center gap-2.5 rounded-[1rem] px-2.5 py-1.5 ${g.from ? "bg-[#ffe9b8]" : "bg-[#f7f1e2]"}`}
           >
             <GamenThumb g={g} size={48} />
             <span className="text-base leading-[2] font-extrabold">
@@ -365,7 +389,7 @@ export function TsunagariZu({
   const at = (id: string) => slots.find((s) => s.id === id);
   return (
     <div
-      className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border-2 border-[#c9d6e3] bg-[#fdfdfb]"
+      className="relative aspect-[16/10] w-full overflow-hidden rounded-[var(--r-box)] bg-[#fffefa] bg-[radial-gradient(#e8dfc8_1.2px,transparent_1.6px)] bg-[length:18px_18px] shadow-[var(--lift-s)]"
       data-testid="marine-tsunagari"
       data-hint-target="marine-view"
     >
@@ -382,7 +406,7 @@ export function TsunagariZu({
               markerHeight="4"
               orient="auto"
             >
-              <path d="M0,0 L6,3 L0,6 Z" fill={k === "on" ? "#e08a1e" : "#b6c2cf"} />
+              <path d="M0,0 L6,3 L0,6 Z" fill={k === "on" ? "#e08a1e" : "#cdbf9f"} />
             </marker>
           ))}
         </defs>
@@ -406,8 +430,9 @@ export function TsunagariZu({
               y1={y1 + dy * k}
               x2={x2 - dx * k}
               y2={y2 - dy * k}
-              stroke={on ? "#e08a1e" : "#b6c2cf"}
-              strokeWidth={on ? 1.3 : 0.8}
+              stroke={on ? "#e08a1e" : "#cdbf9f"}
+              strokeWidth={on ? 1.3 : 0.9}
+              strokeLinecap="round"
               markerEnd={`url(#mg-arrow-${on ? "on" : "off"})`}
             />
           );
@@ -421,7 +446,7 @@ export function TsunagariZu({
           <Tag
             key={s.id}
             {...(Tag === "button" ? { type: "button" as const } : {})}
-            className={`absolute flex h-[19%] w-[20%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-xl border-2 px-0.5 text-center ${mark === "ng" ? "border-[#b03a2e] bg-[#fde8e6]" : g ? "border-[#2f5f9e] bg-white" : "border-dashed border-[#8fa3b8] bg-[#eef3f8]"}`}
+            className={`absolute flex h-[19%] w-[20%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-[1.1rem] border-[3px] px-0.5 text-center ${mark === "ng" ? "border-[#e0705c] bg-[#ffe9e4]" : g ? "border-white bg-[#d6eef0] shadow-[var(--lift-s)]" : "border-dashed border-[#d3bd8c] bg-[#fbf3df]"}`}
             style={{ left: `${s.x}%`, top: `${s.y}%` }}
             onClick={onSlot && !s.fixed ? () => onSlot(s.id) : undefined}
             data-testid={`marine-slot-${s.id}`}
@@ -429,13 +454,13 @@ export function TsunagariZu({
           >
             {g ? (
               <span className="text-[0.82rem] leading-[1.9] font-extrabold">
-                {g.icon} <RubyText text={g.label} />
+                <EmojiText text={g.icon} /> <RubyText text={g.label} />
               </span>
             ) : (
-              <span className="text-2xl font-black text-[#5f7387]">？</span>
+              <span className="text-2xl font-black text-[#8a7462]">？</span>
             )}
             {s.note && !g && (
-              <span className="text-[0.7rem] leading-[1.7] font-bold text-[#4d5f72]">
+              <span className="text-[0.78rem] leading-[1.7] font-bold text-[#6b5a4a]">
                 <RubyText text={s.note} />
               </span>
             )}
@@ -466,38 +491,41 @@ export function HyoSheet({
       <table className="w-full text-base leading-[2] font-bold">
         <tbody>
           {items.map((g) => (
-            <tr key={g.id} className="border-b border-[#dfe6ee]">
-              <td className="px-1">
-                {g.icon} <RubyText text={g.label} />
+            <tr key={g.id} className="odd:bg-[#fbf3e0]">
+              <td className="rounded-l-[0.8rem] px-2.5">
+                <EmojiText text={g.icon} /> <RubyText text={g.label} />
               </td>
-              <td className="px-1 text-right text-lg font-black whitespace-nowrap">
+              <td className="rounded-r-[0.8rem] px-2.5 text-right text-lg font-black whitespace-nowrap">
                 <RubyText text={t("marine.days", { n: g[plan] })} />
               </td>
             </tr>
           ))}
-          <tr className="bg-[#fff3dc]">
-            <td className="px-1 font-extrabold">
+          <tr className="bg-[#ffe9a8]">
+            <td className="rounded-l-[0.8rem] px-2.5 font-extrabold">
               <RubyText text={t("marine.makeTotal")} />
             </td>
-            <td className="px-1 text-right text-lg font-black" data-testid="marine-hyo-total">
+            <td
+              className="rounded-r-[0.8rem] px-2.5 text-right text-lg font-black"
+              data-testid="marine-hyo-total"
+            >
               {hideTotal ? "？" : <RubyText text={t("marine.days", { n: m.make })} />}
             </td>
           </tr>
           {all && (
             <>
               <tr>
-                <td className="px-1">
+                <td className="px-2.5">
                   <RubyText text={t("marine.igai")} />
                 </td>
-                <td className="px-1 text-right text-lg font-black">
+                <td className="rounded-r-[0.8rem] px-2.5 text-right text-lg font-black">
                   <RubyText text={t("marine.days", { n: m.all - m.make })} />
                 </td>
               </tr>
-              <tr className="bg-[#fff3dc]">
-                <td className="px-1 font-extrabold">
+              <tr className="bg-[#ffe9a8]">
+                <td className="rounded-l-[0.8rem] px-2.5 font-extrabold">
                   <RubyText text={t("marine.zenbu")} />
                 </td>
-                <td className="px-1 text-right text-lg font-black">
+                <td className="rounded-r-[0.8rem] px-2.5 text-right text-lg font-black">
                   <RubyText text={t("marine.days", { n: m.all })} />
                 </td>
               </tr>
@@ -531,12 +559,12 @@ export function Bou({ plan = "a", bars }: { plan?: PlanId; bars?: readonly strin
   return (
     <Sheet icon="📈" title={t("marine.bou")} testId="marine-bou">
       <div className="flex gap-4" data-over={String(over)}>
-        <div className="relative h-72 w-32 shrink-0 rounded-xl border-2 border-[#d9dde3] bg-white">
+        <div className="relative h-72 w-32 shrink-0 rounded-[1rem] bg-[#f7f1e2]">
           <div className="absolute inset-x-3 bottom-0 flex flex-col-reverse">
             {parts.map((x) => (
               <div
                 key={x.id}
-                className="grid place-items-center overflow-hidden border-t border-white text-sm font-extrabold text-white transition-all duration-700"
+                className="grid place-items-center overflow-hidden border-t-2 border-white text-sm font-extrabold text-white transition-all duration-700 first:rounded-b-md last:rounded-t-xl"
                 style={{
                   height: `${(x.days / max) * 17.8}rem`,
                   background: barColor(x.id, over),
@@ -547,7 +575,7 @@ export function Bou({ plan = "a", bars }: { plan?: PlanId; bars?: readonly strin
             ))}
           </div>
           <div
-            className="absolute inset-x-0 border-t-4 border-dashed border-[#c0392b]"
+            className="absolute inset-x-0 border-t-4 border-dashed border-[#e0705c]"
             style={{ bottom: `${(yosanDays / max) * 17.8}rem` }}
           />
         </div>
@@ -558,7 +586,7 @@ export function Bou({ plan = "a", bars }: { plan?: PlanId; bars?: readonly strin
           {[...parts].reverse().map((x) => (
             <p key={x.id} className="flex items-center gap-2">
               <span
-                className="inline-block h-4 w-4 rounded"
+                className="inline-block h-4 w-4 rounded-full"
                 style={{ background: barColor(x.id, over) }}
               />
               <RubyText text={`${x.label} ${t("marine.days", { n: x.days })}`} />
@@ -568,7 +596,7 @@ export function Bou({ plan = "a", bars }: { plan?: PlanId; bars?: readonly strin
       </div>
       {rates.map((r) => (
         <p key={r.id} className="mt-1 text-base leading-[2] font-bold">
-          {r.icon} <RubyText text={`${r.label}（${r.pct}%）：${r.what}`} />
+          <EmojiText text={r.icon} /> <RubyText text={`${r.label}（${r.pct}%）：${r.what}`} />
         </p>
       ))}
     </Sheet>
@@ -592,7 +620,7 @@ export function AnSheet() {
           return (
             <div
               key={p.id}
-              className={`rounded-xl border-2 bg-white p-2 ${show && m.over === 0 ? "border-[#2f7a52]" : "border-[#d9dde3]"}`}
+              className={`rounded-[1rem] px-3 pt-1.5 pb-2 ${show && m.over === 0 ? "bg-[#dcf2e4]" : "bg-[#f7f1e2]"}`}
               data-testid={`marine-an-${p.id}`}
             >
               <p className="flex flex-wrap items-center gap-x-3 text-lg leading-[2] font-black">
@@ -611,7 +639,7 @@ export function AnSheet() {
                 <RubyText text={p.text} />
               </p>
               {p.not && (
-                <p className="text-sm leading-[2] font-bold text-[#57606a]">
+                <p className="text-sm leading-[2] font-bold text-[#6b5a4a]">
                   <RubyText text={p.not} />
                 </p>
               )}
@@ -684,11 +712,12 @@ export function MarineShelf() {
           <button
             key={x.id}
             type="button"
-            className={`rounded-full border-2 px-4 pt-2 text-base leading-[2] font-extrabold ${id === x.id ? "border-[#1d3a5f] bg-[#1d3a5f] text-white" : "border-[#c9d6e3] bg-white"}`}
+            aria-pressed={id === x.id}
+            className="pick-card items-center gap-1.5 rounded-full px-4 pt-2.5 pb-1.5 text-base leading-snug"
             onClick={() => setId(x.id)}
             data-testid={`marine-shelf-${x.id}`}
           >
-            {x.icon} <RubyText text={t(x.key)} />
+            <EmojiText text={x.icon} /> <RubyText text={t(x.key)} />
           </button>
         ))}
       </div>
