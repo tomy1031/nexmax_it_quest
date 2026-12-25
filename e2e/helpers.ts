@@ -8,6 +8,14 @@ import { readFileSync } from "node:fs";
 export const STEP_TIMEOUT = 60_000;
 
 /**
+ * ステージを 最初から 最後まで 通す テストの、進める 時間。テストごとに ぎりぎりの 数を 決めない。
+ * GitHub の 機械は 日に よって 1.25倍ほど 遅い。16分で 通る 見積もりの テストが、19分で 切れて 2回 落ちた（2026-12-24）。
+ */
+export const STAGE_TIME = 30 * 60 * 1000;
+/** 上の テスト 全体の 持ち時間（進めた あとの 確かめの 分を 足す）。test.setTimeout に 渡す。 */
+export const STAGE_TEST_TIMEOUT = STAGE_TIME + 2 * 60 * 1000;
+
+/**
  * 声の 会話の マイクが 押せるか（見えて いて、押せる 状態）。
  * isVisible の すぐ あとに マイクが 消える（会話が おわる）と、isEnabled は テストの 持ち時間いっぱい 待って しまう。
  * 重い 機械で 9分 止まった ので、待つのは 少しだけに する（消えたら false）。
