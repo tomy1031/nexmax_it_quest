@@ -12,6 +12,20 @@ const shot = (page: Page, name: string) => page.screenshot({ path: `${SHOTS}/han
 
 /** まるの まん中から dx, dy の 所を ms の 間 押す（本当の マウス）。 */
 async function press(page: Page, dx: number, dy: number, ms: number): Promise<void> {
+  // 画面が 開く 動き（0.86倍から 広がる）の 間は、まるの 場所が 38px ずれて いる。おそい 機械では 長く つづくので、終わるまで 待つ
+  await page.waitForFunction(() => {
+    const target = document.querySelector('[data-testid="inkan-target"]');
+    return (
+      target !== null &&
+      document
+        .getAnimations()
+        .every(
+          (a) =>
+            a.playState === "finished" ||
+            !(a.effect as KeyframeEffect | null)?.target?.contains(target),
+        )
+    );
+  });
   const b = (await page.getByTestId("inkan-target").boundingBox())!;
   await page.mouse.move(b.x + b.width / 2 + dx, b.y + b.height / 2 + dy);
   await page.mouse.down();
