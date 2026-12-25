@@ -17,6 +17,9 @@ import {
 import { t, type UiKey } from "@/lib/t";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { GlossChips } from "@/ui/GlossChips";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
+import { PanelHead } from "@/ui/hud/panel-parts";
+import { IconPlay } from "@/ui/icons";
 import { RubyText } from "@/ui/RubyText";
 
 const SHIRYO = shiryoJson as ShiryoFile;
@@ -135,43 +138,39 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
 
   return (
     <div
-      className="pointer-events-auto fixed inset-0 z-20 flex items-center justify-center bg-[#3b2c23]/45 px-1 pt-[var(--hud-bar)] pb-1 sm:px-3 sm:pb-3"
+      className="veil pointer-events-auto fixed inset-0 z-20 flex items-center justify-center px-1 pt-[var(--hud-bar)] pb-1 sm:px-3 sm:pb-3"
       data-testid="kumitate"
       data-mode={mode}
       data-done={done ? "1" : undefined}
     >
-      <div className="pop text-ink flex h-full max-h-full w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#c9d1d9] bg-[#f6f8fa] shadow-2xl">
+      <div className="pop text-ink laptop flex max-h-full w-full max-w-6xl flex-col overflow-hidden">
         {/* 上の 帯（こい 色の 上は 白い 字） */}
-        <header className="work-head flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-white">
-          <span aria-hidden className="text-2xl">
-            🧩
+        <PanelHead icon="🧩" title={t("kumitate.title")}>
+          <span className="rounded-full bg-black/20 px-3 py-0.5 font-mono text-sm font-bold">
+            neonmall / point-app · points.js
           </span>
-          <span className="text-lg font-extrabold">
-            <RubyText text={t("kumitate.title")} />
-          </span>
-          <span className="font-mono text-sm font-bold">neonmall / point-app · points.js</span>
-        </header>
+        </PanelHead>
 
         {/* 今 する こと と ヒント */}
-        <div className="flex flex-wrap items-center gap-3 border-b-2 border-[#d0d7de] bg-white px-4 py-2">
+        <div className="lead-band flex shrink-0 flex-wrap items-center gap-3 px-5 pt-1.5 pb-1">
           <p className="text-xl leading-[2.1] font-extrabold" data-testid="kumitate-lead">
-            👉 <RubyText text={step.lead} />
+            <EmojiPic ch="👉" /> <RubyText text={step.lead} />
           </p>
           {!done && <HintLadder key={mode} ladder={step.ladder} className="ml-auto" />}
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto p-3">
-          <div className="grid gap-3 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <div className="pretty-scroll min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-3">
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
             {/* 左: ブロックと 並べる 所・仕様書 */}
             <div className="flex min-w-0 flex-col gap-3">
               {editable && (
-                <section className="flex flex-col gap-2 rounded-2xl border-2 border-[#d0d7de] bg-white p-3">
-                  <h3 className="text-lg font-extrabold text-[#57606a]">
+                <section className="cream-box flex flex-col gap-2 rounded-[var(--r-box)] px-4 pt-2.5 pb-3">
+                  <h3 className="text-lg font-extrabold text-[#6b5a4a]">
                     <RubyText text={t("kumitate.palette")} />
                   </h3>
                   <div className="flex flex-wrap gap-2" data-testid="kumitate-palette">
                     {palette.length === 0 && (
-                      <p className="text-base font-bold text-[#57606a]">
+                      <p className="text-base font-bold text-[#6b5a4a]">
                         <RubyText text={t("kumitate.paletteEmpty")} />
                       </p>
                     )}
@@ -181,12 +180,14 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
                         <button
                           key={id}
                           type="button"
-                          className={`flex min-h-12 items-center gap-2 rounded-xl border-2 px-3 text-lg font-extrabold shadow-sm transition hover:-translate-y-0.5 disabled:opacity-50 ${b.chapter2 ? "border-[#bf8700] bg-[#fff8c5]" : "border-[#0969da] bg-[#ddf4ff]"}`}
+                          className="pick-card items-center gap-2 px-3.5 text-lg"
                           onClick={() => add(id)}
                           disabled={done || running}
                           data-testid={`kumitate-block-${id}`}
                         >
-                          <span aria-hidden>{b.icon}</span>
+                          <span aria-hidden className="text-3xl leading-none">
+                            <EmojiText text={b.icon} />
+                          </span>
                           <RubyText text={b.text} />
                         </button>
                       );
@@ -196,31 +197,32 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
                 </section>
               )}
 
-              <section className="flex flex-col gap-1.5 rounded-2xl border-2 border-[#d0d7de] bg-white p-3">
-                <h3 className="text-lg font-extrabold text-[#57606a]">
+              <section className="flex flex-col gap-1">
+                <h3 className="text-lg font-extrabold text-[#6b5a4a]">
                   <RubyText text={t("kumitate.order")} />
                 </h3>
-                <p className="rounded-xl bg-[#eaeef2] px-3 pt-2 pb-1 text-lg leading-[2.1] font-extrabold">
-                  🧾 <RubyText text={t("kumitate.startValue")} />
+                <p className="rounded-[1.1rem] bg-[#f3e8d0] px-4 pt-2 pb-0.5 text-lg leading-[2] font-extrabold">
+                  <EmojiPic ch="🧾" className="text-2xl" />{" "}
+                  <RubyText text={t("kumitate.startValue")} />
                 </p>
-                <ol className="flex flex-col gap-1.5" data-testid="kumitate-slots">
+                <ol className="flex flex-col gap-1" data-testid="kumitate-slots">
                   {Array.from({ length: start.available.length || placed.length }, (_, k) => {
                     const id = placed[k];
                     const b = id ? blockOf(id) : undefined;
                     return (
                       <li
                         key={k}
-                        className={`flex min-h-12 items-center gap-2 rounded-xl border-2 px-2 ${b ? (b.chapter2 ? "border-[#bf8700] bg-[#fff8c5]" : "border-[#0969da] bg-[#ddf4ff]") : "border-dashed border-[#afb8c1] bg-[#f6f8fa]"}`}
+                        className={`relative flex min-h-14 items-center gap-2 rounded-[1.1rem] px-3 before:absolute before:-top-1.5 before:left-8 before:h-2.5 before:w-8 before:rounded-b-lg before:bg-inherit ${b ? (b.chapter2 ? "bg-[#ffe08a] shadow-[0_3px_0_#d9ab3a]" : "bg-[#bfe6ea] shadow-[0_3px_0_#7fbcc4]") : "border-[3px] border-dashed border-[#dfcba0] bg-white/50 before:hidden"}`}
                         data-testid={`kumitate-slot-${k}`}
                         data-block={id ?? ""}
                       >
-                        <span className="w-7 shrink-0 text-center font-mono text-lg font-extrabold text-[#57606a]">
+                        <span className="w-7 shrink-0 text-center text-xl font-extrabold text-[#6b5a4a] tabular-nums">
                           {k + 1}
                         </span>
                         {b ? (
                           <>
-                            <span aria-hidden className="text-xl">
-                              {b.icon}
+                            <span aria-hidden className="text-3xl leading-none">
+                              <EmojiText text={b.icon} />
                             </span>
                             <span className="min-w-0 flex-1 text-lg leading-[2] font-extrabold">
                               <RubyText text={b.text} />
@@ -229,7 +231,7 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
                               <>
                                 <button
                                   type="button"
-                                  className="grid h-10 w-10 place-items-center rounded-lg border-2 border-[#d0d7de] bg-white text-lg font-extrabold disabled:opacity-40"
+                                  className="grid h-11 w-11 place-items-center rounded-full bg-white text-lg font-extrabold text-[#6b4a33] shadow-[0_2px_0_rgb(71_53_43/0.2)] hover:bg-[#fff3c4] disabled:opacity-40"
                                   onClick={() => up(k)}
                                   disabled={k === 0 || running}
                                   aria-label={t("kumitate.up")}
@@ -239,7 +241,7 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
                                 </button>
                                 <button
                                   type="button"
-                                  className="grid h-10 w-10 place-items-center rounded-lg border-2 border-[#d0d7de] bg-white text-lg font-extrabold disabled:opacity-40"
+                                  className="grid h-11 w-11 place-items-center rounded-full bg-white text-lg font-extrabold text-[#6b4a33] shadow-[0_2px_0_rgb(71_53_43/0.2)] hover:bg-[#fff3c4] disabled:opacity-40"
                                   onClick={() => remove(k)}
                                   disabled={running}
                                   aria-label={t("kumitate.remove")}
@@ -251,7 +253,7 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
                             )}
                           </>
                         ) : (
-                          <span className="text-base font-bold text-[#57606a]">
+                          <span className="text-base font-bold text-[#6b5a4a]">
                             <RubyText text={t("kumitate.slotEmpty")} />
                           </span>
                         )}
@@ -259,19 +261,17 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
                     );
                   })}
                 </ol>
-                <p className="rounded-xl bg-[#dafbe1] px-3 pt-2 pb-1 text-lg leading-[2.1] font-extrabold">
-                  ⭐ <RubyText text={t("kumitate.endValue")} />
+                <p className="rounded-[1.1rem] bg-[#cdeedb] px-4 pt-2 pb-0.5 text-lg leading-[2] font-extrabold">
+                  <EmojiPic ch="⭐" className="text-2xl" />{" "}
+                  <RubyText text={t("kumitate.endValue")} />
                 </p>
               </section>
 
               {/* 仕様書 3-2（押すと 開く。fix では 1.4 で 増えた 1行も） */}
-              <section
-                className="flex flex-col gap-2 rounded-2xl border-2 border-[#d0d7de] bg-white p-3"
-                data-hint-target="kumitate-spec"
-              >
+              <section className="flex flex-col gap-2" data-hint-target="kumitate-spec">
                 <button
                   type="button"
-                  className="btn btn-ghost min-h-12 self-start px-4 text-lg"
+                  className="btn btn-sub self-start px-5 pt-2.5 pb-1.5 text-lg leading-snug"
                   onClick={() => {
                     playSfx("page");
                     setSpecOpen((o) => !o);
@@ -279,13 +279,16 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
                   aria-expanded={specOpen}
                   data-testid="kumitate-spec-toggle"
                 >
-                  📄{" "}
+                  <EmojiPic ch="📄" className="text-2xl" />{" "}
                   <RubyText
                     text={t(mode === "fix" ? "kumitate.specOpen14" : "kumitate.specOpen")}
                   />
                 </button>
                 {specOpen && SPEC && (
-                  <div className="flex items-start gap-3" data-testid="kumitate-spec">
+                  <div
+                    className="print-sheet flex items-start gap-3 px-4 pt-4 pb-2"
+                    data-testid="kumitate-spec"
+                  >
                     <img
                       src={`${BASE}img/words/reji.webp`}
                       alt=""
@@ -299,9 +302,7 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
                       ))}
                       {mode === "fix" && SHIRYO.update && (
                         <li className="text-lg leading-[2.1] font-extrabold text-[#7a4b00]">
-                          <span className="mr-1 rounded-full bg-[#bf8700] px-2 py-0.5 text-sm text-white">
-                            {SHIRYO.update.file.version}
-                          </span>
+                          <span className="tag tag-amber mr-1.5">{SHIRYO.update.file.version}</span>
                           <RubyText text={SHIRYO.update.line} />
                         </li>
                       )}
@@ -312,29 +313,29 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
             </div>
 
             {/* 右: テストの 表 */}
-            <section className="flex min-w-0 flex-col overflow-hidden rounded-2xl border-2 border-[#d0d7de] bg-white">
-              <div className="flex flex-wrap items-center gap-2 border-b-2 border-[#d0d7de] bg-[#f6f8fa] px-3 py-1.5">
-                <h3 className="text-lg font-extrabold">
-                  🧪 <RubyText text={t("kumitate.table")} />
+            <section className="paper-card flex min-w-0 flex-col self-start overflow-hidden pb-2">
+              <div className="flex flex-wrap items-center gap-2 bg-[#d6eef0] px-4 py-2">
+                <h3 className="pt-1 text-xl font-black">
+                  <EmojiPic ch="🧪" className="text-2xl" /> <RubyText text={t("kumitate.table")} />
                 </h3>
                 <button
                   type="button"
-                  className="ml-auto min-h-12 rounded-xl bg-[#1f883d] px-5 text-lg font-extrabold text-white hover:bg-[#1a7f37] disabled:opacity-50"
+                  className="btn btn-primary ml-auto px-6 pt-2.5 pb-1.5 text-lg leading-snug"
                   onClick={run}
                   disabled={!full || running || done}
                   data-testid="kumitate-run"
                 >
-                  ▶ <RubyText text={t("kumitate.run")} />
+                  <IconPlay className="h-4 w-4" /> <RubyText text={t("kumitate.run")} />
                 </button>
               </div>
               {!full && (
-                <p className="px-3 pt-2 text-base font-bold text-[#57606a]">
+                <p className="px-3 pt-2 text-base font-bold text-[#6b5a4a]">
                   <RubyText text={t("kumitate.needAll")} />
                 </p>
               )}
               <table className="w-full border-collapse text-left" data-testid="kumitate-table">
                 <thead>
-                  <tr className="border-b-2 border-[#d0d7de] text-base font-extrabold text-[#57606a]">
+                  <tr className="border-b-2 border-[#eee4cd] text-base font-extrabold text-[#6b5a4a]">
                     <th className="px-3 py-1">
                       <RubyText text={t("kumitate.colYen")} />
                     </th>
@@ -356,7 +357,7 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
                     return (
                       <tr
                         key={row.id}
-                        className={`border-b border-[#eaeef2] ${r?.kind === "ok" ? "bg-[#dafbe1]" : r?.kind === "ng" ? "bg-[#ffebe9]" : r?.kind === "unknown" ? "bg-[#fff8c5]" : ""}`}
+                        className={`border-b-2 border-[#f3ecdc] ${r?.kind === "ok" ? "bg-[#d3f0df]" : r?.kind === "ng" ? "bg-[#ffe0da]" : r?.kind === "unknown" ? "bg-[#fff0bd]" : ""}`}
                         data-testid={`kumitate-row-${row.id}`}
                         data-result={r?.kind ?? ""}
                         data-hint-target={isNew ? "kumitate-new" : undefined}
@@ -370,7 +371,7 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
                                 className="h-10 w-10 shrink-0 rounded-lg object-cover"
                               />
                               <span className="flex flex-col leading-tight">
-                                <span className="text-base text-[#57606a] line-through">
+                                <span className="text-base text-[#6b5a4a] line-through">
                                   <RubyText text={t("kumitate.yen", { n: yen(row.price) })} />
                                 </span>
                                 <RubyText text={t("kumitate.yen", { n: yen(row.yen) })} />
@@ -383,7 +384,7 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
                         <td className="px-2 py-1.5 text-lg font-extrabold">
                           <RubyText text={t(dayKey(row.day))} />
                         </td>
-                        <td className="px-2 py-1.5 font-mono text-xl font-extrabold">
+                        <td className="px-2 py-1.5 text-xl font-extrabold tabular-nums">
                           {row.expected === null ? "？" : row.expected}
                         </td>
                         <td className="px-2 py-1.5 text-lg font-extrabold">
@@ -408,8 +409,8 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
                 </tbody>
               </table>
               {rows.some((r) => r.id === KUMITATE.newRow.id) && KUMITATE.newRow.note && (
-                <p className="px-3 py-2 text-base leading-[2] font-bold text-[#57606a]">
-                  🏷️ <RubyText text={KUMITATE.newRow.note} />
+                <p className="px-3 py-2 text-base leading-[2] font-bold text-[#6b5a4a]">
+                  <EmojiPic ch="🏷️" className="text-xl" /> <RubyText text={KUMITATE.newRow.note} />
                 </p>
               )}
             </section>
@@ -417,10 +418,10 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
         </div>
 
         {/* 判定（ぼかさない）・次へ */}
-        <footer className="flex min-h-[4.5rem] flex-wrap items-center gap-3 border-t-2 border-[#d0d7de] bg-white px-4 py-2">
+        <footer className="flex min-h-[4.25rem] shrink-0 flex-wrap items-center gap-3 px-5 pt-1 pb-3">
           {verdict && (
             <p
-              className={`rounded-2xl px-3 py-1.5 text-lg leading-[2] font-extrabold text-white ${verdict.ok ? "bg-[#1f7a55]" : "bg-[#a3352c]"}`}
+              className={`text-lg leading-[1.9] ${verdict.ok ? "say-ok" : "say-ng"}`}
               role="status"
               data-testid="kumitate-verdict"
               data-ok={verdict.ok}
@@ -430,7 +431,7 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
           )}
           {unknownShown && (
             <p
-              className="rounded-2xl bg-[#7a4b00] px-3 py-1.5 text-lg leading-[2] font-extrabold text-white"
+              className="rounded-[1.2rem] bg-[#fff0bd] px-4 pt-2 pb-1 text-lg leading-[1.9] font-extrabold text-[#6b450a]"
               data-testid="kumitate-unknown"
             >
               <RubyText text={KUMITATE.kizuku.unknown} />
@@ -439,7 +440,7 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
           {done && (
             <button
               type="button"
-              className="btn btn-primary ml-auto min-h-14 px-6 text-xl"
+              className="btn btn-primary ml-auto min-h-13 px-8 pt-3 pb-2 text-xl leading-snug"
               onClick={onDone}
               data-testid="kumitate-next"
             >

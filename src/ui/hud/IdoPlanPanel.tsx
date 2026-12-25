@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { IdoData, IdoPlace, IdoPlan } from "@/content/schema";
 import { judgeIdoStory } from "@/lib/ai/decisions";
 import { logAnswer, logInput } from "@/lib/answers";
@@ -31,6 +32,7 @@ import {
 import { useSettings } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { GlossChips } from "@/ui/GlossChips";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 import idoJson from "@content/ido.json";
 
@@ -51,6 +53,13 @@ const KIND_ICON: Record<(typeof SHOP_KINDS)[number], string> = {
   stay: "🏨",
   buy: "🎁",
   do: "👘",
+};
+/** 店の 種類ごとの 地の 色（地図の 色分けと 同じ 並び）。 */
+const KIND_BG: Record<(typeof SHOP_KINDS)[number], string> = {
+  eat: "#ffe7cf",
+  stay: "#dcebf7",
+  buy: "#fbe0e4",
+  do: "#e0f1df",
 };
 const TAB_KEY: Record<IdoTab, UiKey> = {
   story: "idoKikaku.tab.story",
@@ -122,6 +131,9 @@ export function IdoPlanPanel({ mode, onDone }: { mode?: string; onDone: () => vo
   );
 }
 
+/** 下の 段の 中の、いまの 作業の ボタン（ヒント・確かめる）を 置く 所。すべらせなくても いつも 見える。 */
+const PlanFoot = createContext<HTMLElement | null>(null);
+
 /** 画面 いっぱいの わく（作業の 画面。2026-12-08 の 指示）。 */
 export function PlanFrame({
   title,
@@ -143,17 +155,25 @@ export function PlanFrame({
   /** ステージの 外の 画面（チームの モード）では 重ねずに 置く。 */
   inline?: boolean;
 }) {
+  const [foot, setFoot] = useState<HTMLDivElement | null>(null);
+  const slot = (
+    <div
+      ref={setFoot}
+      className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 empty:hidden ${inline ? "shrink-0 px-5 pt-1.5" : "min-w-0 grow basis-full sm:basis-0"}`}
+    />
+  );
   const box = (
     <div
-      className="pop text-ink flex h-full max-h-full w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#d9cbb3] bg-[#f7f1e4] shadow-2xl"
+      // せまい 画面の チームの モードは、下の ボタンが 多いので、まるごと 下に 動かせる ように する
+      className={`pop text-ink laptop flex max-h-full w-full max-w-6xl flex-col overflow-hidden ${inline ? "max-sm:overflow-y-auto" : ""}`}
       data-testid={testid}
       data-mode={dataMode}
     >
-      <header className="work-head flex min-h-14 flex-wrap items-center gap-3 px-4 pt-3 pb-2 text-white">
-        <span className="rounded-lg bg-white/20 px-2 py-0.5 text-lg font-black tracking-widest">
+      <header className="work-head flex min-h-14 shrink-0 flex-wrap items-center gap-3 px-5 pt-2 pb-1.5 text-white">
+        <span className="rounded-[0.8rem] bg-[#fff7e2] px-2.5 py-0.5 text-xl font-black tracking-widest text-[#1a6b76] shadow-[0_2px_0_rgb(40_30_60/0.16)]">
           IDO
         </span>
-        <span className="text-xl font-extrabold">
+        <span className="text-2xl font-black">
           <RubyText text={title} />
         </span>
         <span className="rounded-full bg-white/15 px-3 pt-2.5 pb-0.5 text-base font-bold">
@@ -161,15 +181,23 @@ export function PlanFrame({
         </span>
         {head}
       </header>
-      <div className="flex min-h-0 flex-1 flex-col">{children}</div>
-      <footer className="flex flex-wrap items-center gap-3 border-t-2 border-[#e6d8bd] bg-white/70 px-4 py-2.5">
+      <PlanFoot.Provider value={foot}>
+        <div className={`flex min-h-0 flex-1 flex-col ${inline ? "max-sm:flex-none" : ""}`}>
+          {children}
+        </div>
+      </PlanFoot.Provider>
+      {inline && slot}
+      <footer
+        className={`flex shrink-0 flex-wrap items-end gap-3 px-5 pt-1.5 pb-3.5 ${inline ? "max-sm:[&>p]:order-first max-sm:[&>p]:basis-full" : ""}`}
+      >
+        {!inline && slot}
         {footer}
       </footer>
     </div>
   );
   if (inline) return box;
   return (
-    <div className="pointer-events-auto fixed inset-0 z-20 flex items-center justify-center bg-[#3b2c23]/45 px-1 pt-[var(--hud-bar,0.75rem)] pb-1 sm:px-3 sm:pb-3">
+    <div className="veil pointer-events-auto fixed inset-0 z-20 flex items-center justify-center px-1 pt-[var(--hud-bar,0.75rem)] pb-1 sm:px-3 sm:pb-3">
       {box}
     </div>
   );
@@ -203,7 +231,7 @@ export function PlanSheet({
   return (
     <>
       <nav
-        className="flex shrink-0 flex-wrap gap-1.5 border-b-2 border-[#e6d8bd] bg-[#fbf6ea] px-3 pt-2.5 pb-2"
+        className="flex shrink-0 flex-wrap gap-2 bg-[#d6eef0] px-5 py-2"
         aria-label={t("idoKikaku.title")}
       >
         {IDO_TABS.map((k, i) => {
@@ -213,25 +241,23 @@ export function PlanSheet({
             <button
               key={k}
               type="button"
-              className={`flex min-h-11 items-center gap-1.5 rounded-full border-2 px-4 pt-1.5 pb-1 text-base font-extrabold ${
-                on
-                  ? "border-[#1f4f7a] bg-[#1f4f7a] text-white"
-                  : "border-[#d9cbb0] bg-white text-[#3b2c23] disabled:opacity-70"
-              }`}
+              className="pick-card items-center gap-2 rounded-full px-4 pt-2 pb-1 text-lg disabled:bg-[#e6efe9]"
               aria-pressed={on}
               disabled={!onTab && !on}
               onClick={() => onTab?.(k)}
               data-testid={`plan-tab-${k}`}
               data-done={ok ? "1" : "0"}
             >
-              <span aria-hidden>{ok ? "✅" : TAB_ICON[k]}</span>
+              <span aria-hidden className="text-2xl leading-none">
+                <EmojiText text={ok ? "✅" : TAB_ICON[k]} />
+              </span>
               <span className="tabular-nums">{i + 1}.</span>
               <RubyText text={t(TAB_KEY[k])} />
             </button>
           );
         })}
       </nav>
-      <div className="pretty-scroll flex min-h-0 flex-1 flex-col overflow-y-auto p-3 sm:p-4">
+      <div className="pretty-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-4 pb-3">
         {tab === "story" && (
           <StoryTab
             plan={plan}
@@ -260,25 +286,41 @@ function Help({ k, testid }: { k: UiKey; testid?: string }) {
   );
 }
 
-/** 押した 時だけ 1段ずつ 出る ヒント（言葉の 意味 → 見る 所 → 答えに 近い ヒント）。 */
-function Hints({ keys, testid }: { keys: readonly UiKey[]; testid: string }) {
+/** 押した 時だけ 1段ずつ 出る ヒント（言葉の 意味 → 見る 所 → 答えに 近い ヒント）。bar = 下の 段（文は ボタンの 上に 出る）。 */
+function Hints({
+  keys,
+  testid,
+  bar = false,
+  onMore,
+}: {
+  keys: readonly UiKey[];
+  testid: string;
+  bar?: boolean;
+  onMore?: (n: number) => void;
+}) {
   const [n, setN] = useState(0);
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className={bar ? "contents" : "flex flex-col gap-1.5"}>
       <button
         type="button"
-        className="btn btn-ghost min-h-10 self-start px-4 text-base"
+        className="btn btn-sub min-h-10 self-start px-4 text-base"
         disabled={n >= keys.length}
-        onClick={() => setN((x) => Math.min(x + 1, keys.length))}
+        onClick={() => {
+          setN(n + 1);
+          onMore?.(n + 1);
+        }}
         data-testid={`${testid}-hint`}
       >
         <RubyText text={t("ido.hint")} />
       </button>
       {n > 0 && (
-        <ol className="flex flex-col gap-1 text-lg font-bold" data-testid={`${testid}-hints`}>
+        <ol
+          className={`flex flex-col gap-1 text-lg font-bold ${bar ? "order-first basis-full" : ""}`}
+          data-testid={`${testid}-hints`}
+        >
           {keys.slice(0, n).map((k) => (
             <li key={k}>
-              💡 <RubyText text={t(k)} />
+              <EmojiPic ch="💡" /> <RubyText text={t(k)} />
             </li>
           ))}
         </ol>
@@ -328,7 +370,7 @@ function StoryTab({
     });
   };
   return (
-    <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[220px_minmax(0,1fr)_280px]">
+    <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[200px_minmax(0,1fr)_240px]">
       <aside className="flex flex-col gap-2" data-testid="plan-spots">
         <p className="text-cocoa text-base font-extrabold">
           <RubyText text={t("idoKikaku.spots", { n: plan.spots.length, all: IDO_SPOT_MAX })} />
@@ -341,23 +383,19 @@ function StoryTab({
               <li key={s.id} className="flex items-center gap-1">
                 <button
                   type="button"
-                  className={`flex min-h-11 flex-1 items-center gap-2 rounded-2xl border-2 px-3 pt-1.5 pb-1 text-left text-lg font-extrabold ${
-                    on
-                      ? "border-[#1f4f7a] bg-[#1f4f7a] text-white"
-                      : "border-[#d9cbb0] bg-white text-[#3b2c23]"
-                  }`}
+                  className="pick-card flex-1 items-center gap-2 px-3 pt-2 pb-1 text-left text-lg"
                   aria-pressed={on}
                   onClick={() => setPick(s.id)}
                   data-testid={`plan-spot-${s.id}`}
                   data-ok={ok ? "1" : "0"}
                 >
-                  <span aria-hidden>{ok ? "✅" : "✏️"}</span>
+                  <EmojiPic ch={ok ? "✅" : "✏️"} className="text-2xl" />
                   <RubyText text={s.name} />
                 </button>
                 {team && (
                   <button
                     type="button"
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#6b5344] text-lg font-black text-white"
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--c-brown)] text-lg font-black text-white shadow-[0_2px_0_rgb(71_53_43/0.3)]"
                     aria-label={t("idoKikaku.removeSpot")}
                     onClick={() => setPlan((p) => withoutSpot(p, s.id))}
                     data-testid={`plan-remove-${s.id}`}
@@ -371,7 +409,7 @@ function StoryTab({
         </ul>
         <GlossChips texts={spots.map((s) => s.name)} />
         {team && plan.spots.length < IDO_SPOT_MAX && (
-          <div className="flex flex-col gap-1.5 rounded-2xl border-2 border-dashed border-[#c9b48a] bg-white/70 p-2">
+          <div className="cream-box flex flex-col gap-2 rounded-[var(--r-box)] p-3">
             <label className="text-cocoa text-base font-extrabold" htmlFor="plan-add-input">
               <RubyText text={t("idoKikaku.addSpot")} />
             </label>
@@ -385,7 +423,7 @@ function StoryTab({
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.nativeEvent.isComposing) add();
               }}
-              className="text-ink min-h-11 rounded-xl border-2 border-[#e6d4b3] bg-white px-3 text-lg font-bold outline-none focus:border-[#2f7d5b]"
+              className="input min-h-11 text-lg"
               data-testid="plan-add-input"
             />
             <button
@@ -458,6 +496,13 @@ function StoryEditor({
   );
   const [verdict, setVerdict] = useState<IdoStoryJudge | null>(null);
   const [busy, setBusy] = useState(false);
+  const foot = useContext(PlanFoot);
+  const [hints, setHints] = useState(0);
+  // 下の 段に ヒントや 結果が 出て、書く 欄が かくれたら、見える 所まで 動かす
+  const list = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    if (hints || verdict) list.current?.scrollIntoView({ block: "nearest" });
+  }, [hints, verdict]);
   const write = (i: number, v: string) => {
     const next = lines.map((l, j) => (j === i ? v : l));
     setLines(next);
@@ -492,14 +537,14 @@ function StoryEditor({
   const s = KIKAKU.sample;
   return (
     <section className="flex min-w-0 flex-col gap-3" data-testid="plan-editor" data-spot={spot.id}>
-      <h3 className="text-2xl font-extrabold">
-        📍 <RubyText text={spot.name} />
+      <h3 className="text-3xl leading-relaxed font-black">
+        <EmojiPic ch="📍" /> <RubyText text={spot.name} />
       </h3>
       <div
-        className="flex flex-col gap-1.5 rounded-2xl border-2 border-[#c9dcef] bg-[#eef5fb] p-3"
+        className="flex flex-col gap-1 rounded-[var(--r-box)] bg-[#e2f2f3] px-4 pt-2.5 pb-3"
         data-testid="plan-form"
       >
-        <p className="text-lg font-extrabold text-[#1f4f7a]">
+        <p className="text-lg font-extrabold text-[#1a6b76]">
           <RubyText text={t("idoKikaku.form")} />
         </p>
         <p className="flex flex-wrap items-end gap-1.5 text-lg font-bold">
@@ -519,14 +564,14 @@ function StoryEditor({
               >
                 <RubyText text={t(k)} />
               </span>
-              <span className="rounded-lg bg-white px-2 py-0.5">
+              <span className="rounded-[0.8rem] bg-[#fffefa] px-3 pt-3 pb-1 shadow-[var(--lift-s)]">
                 <RubyText text={text} />
               </span>
             </span>
           ))}
         </p>
       </div>
-      <ol className="flex flex-col gap-2">
+      <ol ref={list} className="flex flex-col gap-2">
         {lines.map((l, i) => {
           const n = idoLineLength(l);
           const over = n > IDO_STORY_MAX;
@@ -540,9 +585,7 @@ function StoryEditor({
                 lang="ja"
                 value={l}
                 onChange={(e) => write(i, e.target.value)}
-                className={`text-ink min-h-12 min-w-0 flex-1 rounded-2xl border-2 bg-white px-3 text-xl font-bold outline-none focus:border-[#2f7d5b] ${
-                  over ? "border-[#b45a0c]" : "border-[#e6d4b3]"
-                }`}
+                className={`input min-h-13 min-w-0 flex-1 text-xl ${over ? "border-[#b45a0c]!" : ""}`}
                 aria-label={t("idoKikaku.line", { n: i + 1 })}
                 data-testid={`plan-line-${i}`}
               />
@@ -558,38 +601,44 @@ function StoryEditor({
           );
         })}
       </ol>
-      <div className="flex flex-wrap items-start gap-3">
-        <Hints
-          keys={["idoKikaku.hint1", "idoKikaku.hint2", "idoKikaku.hint3"]}
-          testid="plan-story"
-        />
-        <button
-          type="button"
-          className="btn btn-primary ml-auto min-h-12 px-8 text-lg"
-          disabled={busy || !lines.some((l) => l.trim())}
-          onClick={() => void check()}
-          data-testid="plan-check"
-        >
-          <RubyText text={t(busy ? "idoKikaku.checking" : "idoKikaku.check")} />
-        </button>
-      </div>
-      {verdict?.miss && (
-        <p
-          className="rounded-2xl bg-[#fff1d6] px-4 pt-3.5 pb-2 text-lg font-extrabold text-[#8a4b12]"
-          data-testid="plan-verdict"
-          data-miss={verdict.miss}
-        >
-          <RubyText text={t(MISS_KEY[verdict.miss], { n: (verdict.line ?? 0) + 1 })} />
-        </p>
-      )}
-      {(ok || verdict?.miss === null) && (
-        <p
-          className="rounded-2xl bg-[#e3f4ea] px-4 pt-3.5 pb-2 text-lg font-extrabold text-[#157a4e]"
-          data-testid="plan-story-ok"
-        >
-          <RubyText text={t("idoKikaku.storyOk")} />
-        </p>
-      )}
+      {foot &&
+        createPortal(
+          <>
+            {verdict?.miss && (
+              <p
+                className="say-ng order-first basis-full text-lg leading-[1.9]"
+                data-testid="plan-verdict"
+                data-miss={verdict.miss}
+              >
+                <RubyText text={t(MISS_KEY[verdict.miss], { n: (verdict.line ?? 0) + 1 })} />
+              </p>
+            )}
+            {(ok || verdict?.miss === null) && (
+              <p
+                className="say-ok order-first basis-full text-lg leading-[1.9]"
+                data-testid="plan-story-ok"
+              >
+                <RubyText text={t("idoKikaku.storyOk")} />
+              </p>
+            )}
+            <Hints
+              keys={["idoKikaku.hint1", "idoKikaku.hint2", "idoKikaku.hint3"]}
+              testid="plan-story"
+              bar
+              onMore={setHints}
+            />
+            <button
+              type="button"
+              className={`btn ml-auto min-h-12 px-8 text-lg ${ok ? "btn-sub" : "btn-primary"}`}
+              disabled={busy || !lines.some((l) => l.trim())}
+              onClick={() => void check()}
+              data-testid="plan-check"
+            >
+              <RubyText text={t(busy ? "idoKikaku.checking" : "idoKikaku.check")} />
+            </button>
+          </>,
+          foot,
+        )}
     </section>
   );
 }
@@ -599,16 +648,16 @@ function FactCard({ spotId }: { spotId: string }) {
   const f = (CASTLE.spots ?? []).find((s) => s.id === spotId);
   return (
     <aside
-      className="flex flex-col gap-2 self-start rounded-2xl border-2 border-[#e2cfa6] bg-[#fffaf0] p-3"
+      className="sticky-note mt-1.5 flex flex-col gap-1.5 self-start px-4 pt-5 pb-4 [--note:#fff0a8]"
       data-testid="plan-facts"
     >
-      <p className="text-base font-extrabold text-[#8a4b12]">
-        📜 <RubyText text={t("idoKikaku.facts")} />
+      <p className="text-lg leading-[1.8] font-black">
+        <EmojiPic ch="📜" /> <RubyText text={t("idoKikaku.facts")} />
       </p>
       {f ? (
         <ul className="flex flex-col gap-1.5 text-lg leading-[2] font-bold">
           <li className="text-xl font-extrabold">
-            {f.icon} <RubyText text={f.name} />
+            <EmojiText text={f.icon} /> <RubyText text={f.name} />
           </li>
           {[f.text, f.more, f.fact].filter(Boolean).map((x) => (
             <li key={x} className="list-inside list-disc">
@@ -627,11 +676,11 @@ function FactCard({ spotId }: { spotId: string }) {
 function TeamNote() {
   return (
     <aside
-      className="flex flex-col gap-2 self-start rounded-2xl border-2 border-[#e2cfa6] bg-[#fffaf0] p-3"
+      className="sticky-note mt-1.5 flex flex-col gap-1.5 self-start px-4 pt-5 pb-4 [--note:#fff0a8]"
       data-testid="plan-team-note"
     >
-      <p className="text-base font-extrabold text-[#8a4b12]">
-        ✅ <RubyText text={t("idoKikaku.teacherCheck")} />
+      <p className="text-lg leading-[1.8] font-black">
+        <EmojiPic ch="✅" /> <RubyText text={t("idoKikaku.teacherCheck")} />
       </p>
       <Help k="idoKikaku.noAi" />
     </aside>
@@ -661,7 +710,7 @@ function FreeTab({
   };
   return (
     <section className="flex flex-col gap-3" data-testid="plan-free">
-      <h3 className="text-2xl font-extrabold">
+      <h3 className="text-3xl leading-relaxed font-black">
         <RubyText text={t("idoKikaku.freeTitle")} />
       </h3>
       <Help k="idoKikaku.freeHelp" />
@@ -672,19 +721,13 @@ function FreeTab({
             <li key={s.id}>
               <button
                 type="button"
-                className={`flex h-full w-full flex-col items-start gap-1 rounded-2xl border-2 p-3 text-left ${
-                  on ? "border-[#2f7d5b] bg-[#e3f4ea]" : "border-[#d9cbb0] bg-white"
-                }`}
+                className="pick-card h-full w-full flex-col items-start gap-1.5 px-4 pt-3 pb-3 text-left"
                 aria-pressed={on}
                 onClick={() => pick(s.id, s.name)}
                 data-testid={`plan-free-${s.id}`}
               >
                 <span className="flex items-center gap-2 text-xl font-extrabold">
-                  <span
-                    className={`rounded-full px-2.5 pt-1 pb-0.5 text-sm text-white ${
-                      on ? "bg-[#2f7d5b]" : "bg-[#9a4a1f]"
-                    }`}
-                  >
+                  <span className={`tag ${on ? "tag-green" : ""}`}>
                     <RubyText text={t(on ? "ido.free" : "ido.paid")} />
                   </span>
                   <RubyText text={s.name} />
@@ -705,6 +748,40 @@ function FreeTab({
 }
 
 // ── 3. 値段 ──
+
+/** 見こみの 人（丸い 頭の 人。髪と 服の 色を 順に 替える。買わない 人は ベージュ 1色）。 */
+const HAIR = ["#4a342a", "#7a5232", "#2f2a33", "#b98046", "#5b4a3f"];
+const WEAR = ["#f0846f", "#5fb7ad", "#f2b94b", "#7fa5dc", "#8cc07a", "#c78fc4"];
+function Person({ i, on }: { i: number; on: boolean }) {
+  const hair = on ? HAIR[i % 5]! : "#dccdb0";
+  return (
+    <svg viewBox="0 0 24 28" className="h-full w-full">
+      <path d="M4 28c0-6 3.4-9 8-9s8 3 8 9z" fill={on ? WEAR[(i * 5) % 6]! : "#e6dac0"} />
+      <circle cx="12" cy="11" r="7.6" fill={on ? "#ffdcbf" : "#efe4cb"} />
+      <path
+        d={
+          i % 3 === 1
+            ? "M3.6 17C2 6 6 2.4 12 2.4S22 6 20.4 17c-1.4-1-1.6-4-2-6.5C15 11 9 10.6 6.8 8.6 5.6 11 5.4 15 3.6 17z"
+            : "M4.2 12C3 5 7 2.4 12 2.4S21 5 19.8 12c-1-1.6-1.4-2.4-1.8-3.8-3.4.8-7.6.6-10.6-1C6.4 8.6 5.6 10 4.2 12z"
+        }
+        fill={hair}
+      />
+      {on && (
+        <g fill="#4a342a">
+          <ellipse cx="9.2" cy="12.4" rx=".95" ry="1.35" />
+          <ellipse cx="14.8" cy="12.4" rx=".95" ry="1.35" />
+          <path
+            d="M10 15.2q2 1.7 4 0"
+            fill="none"
+            stroke="#b5604a"
+            strokeWidth=".9"
+            strokeLinecap="round"
+          />
+        </g>
+      )}
+    </svg>
+  );
+}
 
 function PriceTab({
   plan,
@@ -729,33 +806,30 @@ function PriceTab({
   };
   return (
     <section className="flex flex-col gap-3" data-testid="plan-price">
-      <h3 className="text-2xl font-extrabold">
+      <h3 className="text-3xl leading-relaxed font-black">
         <RubyText text={t("idoKikaku.priceTitle")} />
       </h3>
       <Help k="idoKikaku.priceHelp" />
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-3">
         {KIKAKU.prices.map((r) => {
           const on = plan.price === r.price;
           return (
             <button
               key={r.price}
               type="button"
-              className={`min-h-14 min-w-36 rounded-2xl border-2 px-5 text-2xl font-black ${
-                on
-                  ? "border-[#9a4a1f] bg-[#9a4a1f] text-white"
-                  : "border-[#d9cbb0] bg-white text-[#3b2c23]"
-              }`}
+              className="pick-card min-w-48 items-center justify-center px-6 pt-4 pb-2.5 text-3xl font-black"
               aria-pressed={on}
               onClick={() => pick(r.price)}
               data-testid={`plan-price-${r.price}`}
             >
-              🎟️ <RubyText text={t("ido.price", { price: r.price.toLocaleString("en-US") })} />
+              <EmojiPic ch="🎟️" />{" "}
+              <RubyText text={t("ido.price", { price: r.price.toLocaleString("en-US") })} />
             </button>
           );
         })}
       </div>
       <div
-        className="flex flex-col gap-2 rounded-2xl border-2 border-dashed border-[#c9a24a] bg-[#fff8e6] p-3"
+        className="cream-box flex flex-col gap-1.5 rounded-[var(--r-box)] px-5 pt-3 pb-4"
         data-testid="plan-forecast"
         data-buyers={sales?.buyers ?? 0}
       >
@@ -766,23 +840,32 @@ function PriceTab({
           <RubyText text={t("idoKikaku.forecastBase")} />
         </p>
         {/* 1つの 人の 印が 5人。買う 人は 色が 付く */}
-        <div className="flex flex-wrap gap-1 text-2xl" aria-hidden>
+        <div
+          className="grid w-full max-w-[640px] grid-cols-10 justify-items-center gap-y-2 py-2"
+          aria-hidden
+        >
           {Array.from({ length: 20 }, (_, i) => (
             <span
               key={i}
-              className={sales && i < sales.buyers / 5 ? "" : "opacity-25 grayscale"}
+              className={`h-14 w-12 ${sales && i < sales.buyers / 5 ? "" : "opacity-55"}`}
               data-buy={sales && i < sales.buyers / 5 ? "1" : "0"}
             >
-              🧑
+              <Person i={i} on={Boolean(sales && i < sales.buyers / 5)} />
             </span>
           ))}
         </div>
         {sales ? (
           <>
-            <p className="text-xl font-extrabold text-[#9a4a1f]" data-testid="plan-buyers">
+            <p
+              className="text-2xl leading-relaxed font-black text-[#a8620c]"
+              data-testid="plan-buyers"
+            >
               <RubyText text={t("idoKikaku.buyers", { n: sales.buyers })} />
             </p>
-            <p className="text-xl font-extrabold text-[#1f4f7a]" data-testid="plan-yen">
+            <p
+              className="text-2xl leading-relaxed font-black text-[#1a6b76]"
+              data-testid="plan-yen"
+            >
               <RubyText
                 text={t("idoKikaku.yen", {
                   price: plan.price.toLocaleString("en-US"),
@@ -795,10 +878,7 @@ function PriceTab({
         ) : (
           <Help k="idoKikaku.forecastPick" />
         )}
-        <p
-          className="rounded-xl bg-[#eef2f6] px-3 pt-3 pb-1.5 text-base font-bold text-[#3d4b5c]"
-          data-testid="plan-fake"
-        >
+        <p className="text-base leading-relaxed font-bold text-[#6b5a4a]" data-testid="plan-fake">
           <RubyText text={t("idoKikaku.fake")} />
         </p>
       </div>
@@ -842,11 +922,11 @@ function ShopTab({
   };
   return (
     <section className="flex flex-col gap-3" data-testid="plan-shop">
-      <h3 className="text-2xl font-extrabold">
+      <h3 className="text-3xl leading-relaxed font-black">
         <RubyText text={t("idoKikaku.shopTitle")} />
       </h3>
       <Help k={team ? "idoKikaku.shopHelpTeam" : "idoKikaku.shopHelp"} />
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         {SHOP_KINDS.map((kind) => {
           const mine = team
             ? plan.shops.filter((k) => splitTeamShop(k).kind === kind)
@@ -854,11 +934,12 @@ function ShopTab({
           return (
             <div
               key={kind}
-              className="flex flex-col gap-2 rounded-2xl border-2 border-[#e2d4b8] bg-white p-3"
+              className="flex flex-col gap-2.5 rounded-[var(--r-box)] px-4 pt-3 pb-4"
+              style={{ background: KIND_BG[kind] }}
               data-testid={`plan-kind-${kind}`}
             >
-              <p className="text-lg font-extrabold">
-                {KIND_ICON[kind]} <RubyText text={t(KIND_KEY[kind])} />
+              <p className="flex items-center gap-2 text-2xl leading-snug font-black [&>:last-child]:pt-1.5">
+                <EmojiText text={KIND_ICON[kind]} /> <RubyText text={t(KIND_KEY[kind])} />
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {mine.map((key) => {
@@ -869,16 +950,12 @@ function ShopTab({
                     <button
                       key={key}
                       type="button"
-                      className={`min-h-11 rounded-full border-2 px-4 pt-1.5 pb-1 text-lg font-bold ${
-                        on
-                          ? "border-[#1f4f7a] bg-[#1f4f7a] text-white"
-                          : "border-[#d9cbb0] bg-white text-[#3b2c23]"
-                      }`}
+                      className="pick-card items-center gap-1.5 rounded-full px-4 pt-2 pb-1 text-lg"
                       aria-pressed={on}
                       onClick={() => toggle(key, label)}
                       data-testid={team ? "plan-shop-chip" : `plan-shop-${key}`}
                     >
-                      {shop?.icon ?? (on ? "📍" : "")} <RubyText text={label} />
+                      <EmojiText text={shop?.icon ?? (on ? "📍" : "")} /> <RubyText text={label} />
                       {team && on && <span aria-hidden> ×</span>}
                     </button>
                   );
@@ -895,7 +972,7 @@ function ShopTab({
                     onKeyDown={(e) => {
                       if (e.key === "Enter" && !e.nativeEvent.isComposing) addTeam(kind);
                     }}
-                    className="text-ink min-h-11 min-w-0 flex-1 rounded-xl border-2 border-[#e6d4b3] bg-white px-3 text-lg font-bold outline-none focus:border-[#2f7d5b]"
+                    className="input min-h-11 min-w-0 flex-1 text-lg"
                     aria-label={t(KIND_KEY[kind])}
                     data-testid={`plan-shop-input-${kind}`}
                   />
@@ -947,12 +1024,12 @@ function RewardTab({
     setPlan((p) => ({ ...p, reward: text.trim() }));
   };
   return (
-    <section className="flex max-w-3xl flex-col gap-3" data-testid="plan-reward">
-      <h3 className="text-2xl font-extrabold">
+    <section className="mx-auto flex w-full max-w-3xl flex-col gap-3" data-testid="plan-reward">
+      <h3 className="text-3xl leading-relaxed font-black">
         <RubyText text={t("idoKikaku.rewardTitle")} />
       </h3>
       <Help k="idoKikaku.rewardHelp" />
-      <p className="text-lg font-extrabold text-[#1f4f7a]">
+      <p className="text-lg font-extrabold text-[#1a6b76]">
         <RubyText text={t("idoKikaku.rewardForm")} />
       </p>
       <input
@@ -967,7 +1044,7 @@ function RewardTab({
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.nativeEvent.isComposing && text.trim()) send();
         }}
-        className="text-ink min-h-14 rounded-2xl border-2 border-[#e6d4b3] bg-white px-4 text-xl font-bold outline-none focus:border-[#2f7d5b]"
+        className="input min-h-14 text-xl"
         aria-label={t("idoKikaku.rewardTitle")}
         data-testid="plan-reward-input"
       />
@@ -992,11 +1069,8 @@ function RewardTab({
         </button>
       </div>
       {saved && (
-        <p
-          className="rounded-2xl bg-[#e3f4ea] px-4 pt-3.5 pb-2 text-lg font-extrabold text-[#157a4e]"
-          data-testid="plan-reward-ok"
-        >
-          🏅 <RubyText text={saved} />
+        <p className="say-ok text-lg leading-[1.9]" data-testid="plan-reward-ok">
+          <EmojiPic ch="🏅" /> <RubyText text={saved} />
         </p>
       )}
     </section>

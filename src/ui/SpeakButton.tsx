@@ -2,11 +2,12 @@ import { useEffect, useRef } from "react";
 import { speakJa, speakKeyOf, stopSpeak, useCanSpeak, useSpeakState } from "@/lib/speak";
 import type { Figure } from "@/lib/store";
 import { t } from "@/lib/t";
+import { IconSpeaker, IconStop } from "@/ui/icons";
 import { RubyText } from "@/ui/RubyText";
 
 /**
  * セリフ・案内を 声で 聞く スピーカーボタン（tomy さん 2026-12-10）。
- * 濃い 地の 色に 白文字・白ふりがな（AGENTS.md ルール2）。
+ * 形と 色は どの 画面でも 同じ（茶の 丸い ボタン。鳴って いる 間だけ 黄色）。濃い 地に 白文字・白ふりがな。
  * 鳴って いる ときに もう 一度 押すと 止まる。
  */
 export function SpeakButton({
@@ -64,31 +65,37 @@ export function SpeakButton({
         title={t(isMe ? "hud.speakStop" : "hud.speak")}
         onClick={onClick}
         data-testid={testid}
-        className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-[#3b2c23] text-sm font-extrabold text-white shadow-xs transition active:translate-y-0.5 ${
-          isMe ? "bg-[#8a5a0c] ring-2 ring-[#e0a020]" : "bg-[#4a382c] hover:bg-[#5e4738]"
-        } ${loading ? "animate-pulse" : ""} ${className}`}
+        className={`btn ${isMe ? "btn-gold ring-2 ring-[#ffcf4a]" : "btn-sub"} h-9 w-9 shrink-0 p-0 text-base ${
+          loading ? "animate-pulse" : ""
+        } ${className}`}
       >
-        <span aria-hidden>{loading ? "…" : playing ? "⏹" : "🔊"}</span>
+        {playing ? <IconStop className="h-4 w-4" /> : <IconSpeaker className="h-5 w-5" />}
       </button>
     );
   }
 
+  const word = loading
+    ? t("hud.speakLoading")
+    : playing
+      ? t("hud.speakStop")
+      : (label ?? t("hud.speak"));
   return (
     <button
       type="button"
+      aria-label={word}
       aria-pressed={isMe}
       onClick={onClick}
       data-testid={testid}
-      className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-2xl border-2 border-[#3b2c23] px-3.5 pt-2.5 pb-1.5 text-base leading-snug font-extrabold text-white shadow-[0_3px_0_#3b2c23] transition active:translate-y-0.5 ${
-        isMe ? "bg-[#8a5a0c] ring-2 ring-[#e0a020]" : "bg-[#4a382c] hover:bg-[#5e4738]"
-      } ${loading ? "animate-pulse" : ""} ${className}`}
+      className={`btn ${isMe ? "btn-gold ring-2 ring-[#ffcf4a]" : "btn-sub"} min-h-11 shrink-0 gap-1.5 px-3.5 pt-2.5 pb-1.5 text-base leading-snug ${
+        loading ? "animate-pulse" : ""
+      } ${className}`}
     >
-      <span aria-hidden>{loading ? "⏳" : playing ? "⏹" : "🔊"}</span>
-      <RubyText
-        text={
-          loading ? t("hud.speakLoading") : playing ? t("hud.speakStop") : (label ?? t("hud.speak"))
-        }
-      />
+      {playing ? (
+        <IconStop className="h-4 w-4 shrink-0" />
+      ) : (
+        <IconSpeaker className="h-5 w-5 shrink-0" />
+      )}
+      <RubyText text={word} />
     </button>
   );
 }

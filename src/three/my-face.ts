@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Expression } from "@/three/chibi";
+import { HEAD, type Expression } from "@/three/chibi";
 import { useLayout } from "@/three/layout";
 import { player } from "@/three/player";
 import { usePlay } from "@/stages/play-store";
@@ -112,7 +112,7 @@ export function findFaceShot(
   // 席では 少し 上から（机の 上の 物で 顔が かくれない）
   const rise = player.pose ? 0.42 : 0.04;
   const drop = player.pose && player.floor ? 0.16 : 0;
-  const head = new THREE.Vector3(at[0], at[1] + (0.86 * height) / 168 - drop, at[2]);
+  const head = new THREE.Vector3(at[0], at[1] + ((HEAD.y - 0.018) * height) / 168 - drop, at[2]);
   const bounds = useLayout.getState().bounds;
   ray.camera = camera;
   for (const side of [0.35, -0.35, 0.75, -0.75, 1.1, -1.1]) {

@@ -4,6 +4,7 @@ import { playSfx } from "@/lib/audio";
 import { pinProblem } from "@/lib/ginko-form";
 import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
+import { HeadIcon } from "@/ui/hud/panel-parts";
 
 const GREEN = "#2f7d5b";
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "del", "0", "enter"] as const;
@@ -88,28 +89,26 @@ export function PinPanel({ onDone }: { onDone: () => void }) {
 
   return (
     <div
-      className="pop text-ink flex w-full max-w-md flex-col overflow-hidden rounded-[24px] border-[3px] border-[#cfe3d7] bg-[#fbfffc] shadow-2xl"
+      className="pop text-ink flex w-full max-w-md flex-col overflow-hidden rounded-[2.4rem] bg-[linear-gradient(#e6eee9,#c5d8cf)] p-2.5 shadow-[inset_0_0_0_4px_#ffffff,var(--lift)]"
       data-testid="pin"
       data-step={done ? "done" : first === null ? "1" : "2"}
     >
       <header
-        className="flex items-center gap-3 px-4 py-2 text-white"
+        className="flex items-center gap-3 rounded-t-[2rem] px-5 py-2 text-white"
         style={{ background: GREEN }}
       >
-        <span aria-hidden className="text-2xl">
-          🔢
-        </span>
-        <span className="text-xl font-extrabold">
+        <HeadIcon icon="🔢" />
+        <span className="pt-1.5 text-2xl leading-snug font-black">
           <RubyText text={t("pin.title")} />
         </span>
       </header>
-      <p className="border-b border-[#d7eadf] bg-[#effaf3] px-4 py-1 font-extrabold">
+      <p className="lead-band px-5 pt-3 pb-1.5 text-base leading-snug font-extrabold">
         <RubyText text={t("pin.help")} />
       </p>
 
-      <div className="flex flex-col items-center gap-3 p-4">
+      <div className="flex flex-col items-center gap-3 rounded-b-[2rem] bg-[#fffdf6] px-4 pt-4 pb-5">
         {!done && (
-          <p className="text-lg font-extrabold" data-testid="pin-step">
+          <p className="text-xl font-black" data-testid="pin-step">
             <RubyText text={t(first === null ? "pin.first" : "pin.second")} />
           </p>
         )}
@@ -118,32 +117,29 @@ export function PinPanel({ onDone }: { onDone: () => void }) {
           {[0, 1, 2, 3].map((i) => (
             <span
               key={i}
-              className="grid h-14 w-12 place-items-center rounded-xl border-2 bg-white text-3xl font-extrabold"
-              style={{ borderColor: i < code.length ? GREEN : "#cfd8dc" }}
+              className="grid h-16 w-14 place-items-center rounded-2xl border-4 bg-white text-4xl font-extrabold"
+              style={{ borderColor: i < code.length ? GREEN : "#e6d9bd" }}
             >
               {i < code.length ? "●" : ""}
             </span>
           ))}
         </div>
-        <p className="text-sm font-bold text-[#57606a]">
+        <p className="text-sm font-bold text-[#6b5a4a]">
           <RubyText text={t("pin.hidden")} />
         </p>
         {msg && (
-          <p
-            className="rounded-xl bg-[#fdecea] px-3 py-1 text-center font-extrabold text-[#b03a2e]"
-            data-testid="pin-msg"
-          >
+          <p className="say-ng text-center" data-testid="pin-msg">
             <RubyText text={t(msg)} />
           </p>
         )}
         {done ? (
           <>
-            <p className="text-center text-lg font-extrabold text-[#1f7a4d]" data-testid="pin-ok">
+            <p className="say-ok text-center text-lg" data-testid="pin-ok">
               <RubyText text={t("pin.okText")} />
             </p>
             <button
               type="button"
-              className="btn btn-primary min-h-12 px-6 text-lg"
+              className="btn btn-primary min-h-14 px-10 text-xl"
               onClick={onDone}
               data-testid="pin-go"
             >
@@ -151,17 +147,17 @@ export function PinPanel({ onDone }: { onDone: () => void }) {
             </button>
           </>
         ) : (
-          <div className="grid grid-cols-3 gap-2 rounded-2xl bg-[#2f3a40] p-3">
+          <div className="grid grid-cols-3 gap-2.5 rounded-[1.8rem] bg-[#6f8a80] p-3.5 shadow-[inset_0_4px_0_rgb(0_0_0/0.14)]">
             {KEYS.map((k) => (
               <button
                 key={k}
                 type="button"
-                className={`min-h-14 w-20 rounded-xl text-2xl font-extrabold shadow ${
+                className={`min-h-13 w-22 cursor-pointer rounded-2xl text-2xl font-extrabold shadow-[0_4px_0_rgb(0_0_0/0.22)] transition-transform hover:scale-[1.04] active:translate-y-0.5 active:shadow-none ${
                   k === "enter"
                     ? "bg-[#2f7d5b] text-white"
                     : k === "del"
-                      ? "bg-[#c46a2a] text-white"
-                      : "text-ink bg-[#f4f6f7]"
+                      ? "bg-[#b85f22] text-white"
+                      : "text-ink bg-[#fffdf6] hover:bg-[#fff3c4]"
                 }`}
                 onClick={() => press(k)}
                 disabled={k === "enter" && code.length < 4}

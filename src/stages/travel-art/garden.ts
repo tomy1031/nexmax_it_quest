@@ -1,5 +1,6 @@
+import { buildFoliage } from "@/factory/foliage";
 import { sceneSeason, type SceneSeason } from "@/lib/season";
-import { b, bud, post, random, pool, type Parts } from "./drawing";
+import { b, bud, random, pool, type Parts } from "./drawing";
 
 const leaf = ["#366b64", "#56865e", "#76a966", "#b1c778"];
 /** 葉のかたまりの色（季節ごと）。 */
@@ -12,8 +13,10 @@ export const shades: Record<SceneSeason, string[]> = {
   winter: ["#507664", "#749581", "#a3b594", "#d7e4d8"],
 };
 
-// 幹と枝を1本ずつ置かず、花のかたまりと小さな縁の色までまとめて1メッシュにする。
-// 町の並木には既設の幹があるので樹冠だけ。稲荷山の自生木には幹を足す。
+/**
+ * 木の 葉の かたまり（foliage.tsx と 同じ 形と 色。切りぬきの 板は 付かない ので、1つの 形に まとめる 遠めの 木に 使う）。
+ * y は 葉の まん中の 高さ。町の 並木には もう 幹が あるので 葉だけ。trunk で 幹を 足す。
+ */
 export function crown(
   parts: Parts,
   x: number,
@@ -24,51 +27,24 @@ export function crown(
   trunk = false,
   evergreen = false,
 ) {
-  const season = sceneSeason();
-  const rnd = random(Math.round((x + 100) * 71 + (z + 100) * 135));
-  const c = evergreen ? leaf : shades[season];
-  if (trunk) parts.push(post(x, y * 0.5, z, 0.16 * scale, y, "#744736"));
-  if (season === "winter" && !trunk && !evergreen) return;
-  const count = low ? 6 : 11;
-  for (let i = 0; i < count; i++) {
-    const a = i * 2.4,
-      r = scale * (0.56 + 0.65 * rnd());
-    const u = Math.sin(a),
-      v = Math.cos(a);
-    const dx = x + r * u,
-      dz = z + r * v,
-      dy = y + scale * (rnd() - 0.4);
-    if (trunk && i < 5)
-      parts.push(
-        post(0, 0, 0, 0.09 * scale, 2.04 * scale, "#674231", 5)
-          .rotateZ(-0.64)
-          .rotateY(a - Math.PI / 2)
-          .translate(x + 0.61 * scale * u, dy - 0.59 * scale, z + 0.61 * scale * v),
-      );
-    const w = scale * (0.62 + rnd() * 0.37);
-    parts.push(bud(dx, dy, dz, w, 0.66 * w, 0.87 * w, c[i % 2]!, a));
-    parts.push(
-      bud(dx + u * 0.21 * w, dy + 0.3 * w, dz + v * 0.2 * w, w * 0.89, w * 0.55, w * 0.8, c[2]!, a),
-    );
-    if (!low)
-      for (let j = 0; j < 4; j++) {
-        const t = a + 0.8 * (rnd() - 0.5),
-          k = w * (0.11 + 0.17 * rnd());
-        parts.push(
-          bud(
-            dx + Math.sin(t) * w * 0.81,
-            dy + (0.77 * rnd() - 0.13) * w,
-            dz + Math.cos(t) * w * 0.75,
-            k,
-            0.77 * k,
-            k,
-            c[2 + (j % 2)]!,
-            t,
-          ),
-        );
-      }
-  }
-  if (trunk) parts.push(bud(x, y + 0.45 * scale, z, scale, scale * 0.83, scale, c[2]!));
+  const bare = sceneSeason() === "winter" && !evergreen;
+  if (bare && !trunk) return;
+  const s = scale * 0.84;
+  const { solid, cards } = buildFoliage(
+    [
+      {
+        kind: evergreen ? "round" : "sakura",
+        p: [x, trunk ? 0 : y - 3 * s, z],
+        s: trunk ? y / 3 : s,
+        evergreen,
+        far: true,
+        crownOnly: !trunk,
+      },
+    ],
+    { low },
+  );
+  cards?.dispose();
+  parts.push(solid);
 }
 
 export function flowers(parts: Parts, x: number, y: number, z: number, low: boolean) {
@@ -94,6 +70,10 @@ export function flowers(parts: Parts, x: number, y: number, z: number, low: bool
   }
 }
 
+/**
+ * 木の 下の 木もれ日。うすい あたたかい かげの 中に、明るい 丸が こぼれる（むらさきの しみに しない）。
+ * petals は 落ちた 花びら・落ち葉も かく。
+ */
 export function shade(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -102,18 +82,24 @@ export function shade(
   petals = false,
 ) {
   const rnd = random(Math.floor(711 * x + 943 * z));
-  pool(ctx, x, z, r, r * 0.82, "#53476b68");
-  for (let i = 0; i < 65; i++) {
+  pool(ctx, x, z, r * 1.15, r * 0.95, "#7a5f4e42");
+  for (let i = 0; i < 26; i++) {
     const a = i * 2.4,
-      m = r * rnd();
+      m = r * Math.sqrt((i + 0.5) / 26);
     pool(
       ctx,
       x + m * Math.sin(a),
-      z + m * 0.75 * Math.cos(a),
-      0.22 + rnd() * 0.6,
-      0.18 + rnd() * 0.34,
-      "#51466531",
+      z + m * 0.78 * Math.cos(a),
+      0.32 + rnd() * 0.5,
+      0.24 + rnd() * 0.32,
+      "#75604a26",
     );
+  }
+  for (let i = 0; i < 34; i++) {
+    const a = i * 2.4 + 1.1,
+      m = r * 0.95 * Math.sqrt(rnd()),
+      s = 0.07 + rnd() * 0.17;
+    pool(ctx, x + m * Math.sin(a), z + m * 0.78 * Math.cos(a), s * 1.25, s, "#fff3cf8c");
   }
   const season = sceneSeason();
   // 地面に落ちた花びら・落ち葉

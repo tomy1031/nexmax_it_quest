@@ -6,6 +6,7 @@ import type { LibraryArticle, LibraryBlock } from "@/content/schema";
 import { libraryImg, loadArticle, useLibrary, useLibraryContent } from "@/lib/library";
 import { t } from "@/lib/t";
 import { LoadingScreen } from "@/ui/LoadingMeter";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
 const BASE = import.meta.env.BASE_URL;
@@ -52,18 +53,18 @@ function Article({ article }: { article: LibraryArticle }) {
       data-testid="article-view"
       data-article={article.id}
     >
-      <header className="sticky top-0 z-20 border-b-2 border-[#e6d4b3] bg-[#fffbf0]/95 backdrop-blur">
+      <header className="sticky top-0 z-20 bg-[var(--paper)] shadow-[0_4px_14px_rgb(84_66_130/0.12)]">
         <div className="mx-auto flex max-w-[960px] items-center gap-2.5 px-3 py-2 md:px-5">
           <button
             type="button"
-            className="btn btn-ghost shrink-0 px-3.5 py-1.5 text-sm"
+            className="btn btn-sub shrink-0 px-3.5 py-1.5 text-sm"
             onClick={() => navigate("/library")}
             data-testid="article-back"
           >
             ← <RubyText text={t("library.toShelf")} />
           </button>
-          <p className="text-ink min-w-0 flex-1 truncate pt-1 text-sm font-black md:text-base">
-            📰 <R text={article.title} />
+          <p className="text-ink min-w-0 flex-1 truncate pt-1.5 text-base leading-snug font-black md:text-lg">
+            <EmojiPic ch="📰" /> <R text={article.title} />
           </p>
           {read && <DoneMark label={t("library.read")} />}
         </div>
@@ -71,14 +72,14 @@ function Article({ article }: { article: LibraryArticle }) {
 
       <article className="mx-auto flex max-w-[960px] flex-col gap-4 px-3 pt-4 pb-12 md:px-5">
         {/* 読みものの 見出しの 飾り（新聞・ノートの 切れはし＋マスキングテープ） */}
-        <div className="relative mx-auto flex w-full max-w-[780px] items-center justify-center">
+        <div className="relative mx-auto flex h-28 w-full max-w-[780px] items-center justify-center">
           <img
             src={`${BASE}img/ui/lib-article-header.webp`}
             alt=""
-            className="h-auto w-full drop-shadow-[0_4px_10px_rgba(74,52,38,0.14)]"
+            className="h-full w-full object-fill drop-shadow-[0_4px_8px_rgba(84,66,130,0.14)]"
           />
           <div className="absolute inset-0 flex flex-col items-center justify-center px-10 py-3 text-center sm:px-16">
-            <h1 className="text-ink text-lg leading-snug font-black sm:text-2xl">
+            <h1 className="text-ink pt-1 text-xl leading-snug font-black sm:text-[2rem]">
               <R text={article.title} />
             </h1>
             {!hasHero && (
@@ -93,7 +94,7 @@ function Article({ article }: { article: LibraryArticle }) {
             className="pointer-events-none absolute -right-2 -bottom-4 hidden h-14 w-auto drop-shadow-[0_3px_5px_rgba(74,52,38,0.16)] md:block"
           />
         </div>
-        <div className="glass flex flex-col gap-4 rounded-[26px] border-2 border-[#e9dbc4] px-4 py-5 md:px-7">
+        <div className="glass-rainbow flex flex-col gap-5 rounded-[var(--r-card)] px-4 py-6 md:px-9">
           {article.blocks.map((b, i) => (
             <Block key={i} block={b} onZoom={setZoom} />
           ))}
@@ -103,13 +104,13 @@ function Article({ article }: { article: LibraryArticle }) {
           className="flex flex-col items-center gap-2 pt-2 text-center"
           data-testid="article-end"
         >
-          <img src={`${BASE}img/nexmax/cheer.webp`} alt="" className="bob h-16 w-16" />
+          <img src={`${BASE}img/nexmax/cheer.webp`} alt="" className="bob h-28 w-28" />
           <p className="text-ink font-black">
             <RubyText text={t("library.articleEnd")} />
           </p>
           <button
             type="button"
-            className="btn btn-primary px-5 py-2 text-sm"
+            className="btn btn-primary px-8 py-2 text-xl"
             onClick={() => navigate("/library")}
           >
             <RubyText text={t("library.toShelf")} />
@@ -135,7 +136,7 @@ function Pic({
   return (
     <button
       type="button"
-      className={`block cursor-zoom-in overflow-hidden rounded-2xl border-2 border-white bg-[#f6eedd] shadow-[0_4px_12px_rgba(74,52,38,0.14)] ${className ?? ""}`}
+      className={`block cursor-zoom-in overflow-hidden rounded-[var(--r-box)] border-4 border-white bg-[#f6eedd] shadow-[var(--lift-s)] ${className ?? ""}`}
       onClick={() => onZoom(url)}
       aria-label={t("library.zoom")}
     >
@@ -145,14 +146,14 @@ function Pic({
 }
 
 const CALLOUT = {
-  point: { icon: "💡", cls: "border-[#9fd3f5] bg-[#eef8ff]" },
-  care: { icon: "⚠️", cls: "border-[#f5b3bd] bg-[#fff1f3]" },
+  point: { icon: "💡", cls: "bg-[#e2f2f3]" },
+  care: { icon: "⚠️", cls: "bg-[#fde3e6]" },
 } as const;
 
 const BANNER = {
-  goal: { cls: "border-[#f5cf6b] bg-[linear-gradient(180deg,#fff8dc,#ffefc0)]", icon: "🎯" },
-  message: { cls: "border-[#a4dcf7] bg-[linear-gradient(180deg,#f1faff,#e2f3ff)]", icon: "💬" },
-  quote: { cls: "border-l-8 border-[#c9a173] bg-[#fdf6ea]", icon: "📋" },
+  goal: { cls: "bg-[#fff0bd]", icon: "🎯" },
+  message: { cls: "bg-[#dcedf5]", icon: "💬" },
+  quote: { cls: "border-l-8 border-[#c9a173] bg-[#fdf3dc]", icon: "📋" },
 } as const;
 
 const GRID: Record<number, string> = {
@@ -166,14 +167,14 @@ function Block({ block, onZoom }: { block: LibraryBlock; onZoom: (src: string) =
   switch (block.kind) {
     case "hero":
       return (
-        <section className="flex flex-col gap-4 rounded-[22px] bg-[linear-gradient(135deg,#fff3f8,#eef8ff_55%,#ecfbf3)] p-4 md:flex-row md:items-center md:p-5">
+        <section className="flex flex-col gap-4 rounded-[var(--r-card)] bg-[#e4f3ec] p-4 md:flex-row md:items-center md:p-5">
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             {block.eyebrow && (
-              <span className="inline-flex items-center self-start rounded-full bg-[linear-gradient(180deg,#3aa5f0,#1979c8)] px-3.5 pt-2 pb-1 text-sm font-extrabold text-white">
+              <span className="name-tag self-start bg-[var(--c-teal)] text-base">
                 <R text={block.eyebrow} />
               </span>
             )}
-            <h1 className="text-ink text-2xl leading-snug font-black md:text-3xl">
+            <h1 className="text-ink pt-2 text-3xl leading-snug font-black md:text-4xl">
               <R text={block.title} />
             </h1>
             {block.lead && (
@@ -194,16 +195,13 @@ function Block({ block, onZoom }: { block: LibraryBlock; onZoom: (src: string) =
       );
     case "heading":
       return block.level === 2 ? (
-        <h2 className="text-ink mt-3 flex items-center gap-2 text-xl font-black md:text-2xl">
-          <span
-            aria-hidden
-            className="inline-block h-7 w-2.5 shrink-0 rounded-full bg-[linear-gradient(180deg,#ff9ec4,#39a8f0)]"
-          />
+        <h2 className="text-ink mt-4 flex items-center gap-3 text-2xl leading-relaxed font-black md:text-3xl">
+          <span aria-hidden className="inline-block h-9 w-3 shrink-0 rounded-full bg-[#f2b94b]" />
           <R text={block.text} />
         </h2>
       ) : (
-        <h3 className="text-ink mt-1 text-lg font-black">
-          <span aria-hidden className="mr-1.5 text-[#39a8f0]">
+        <h3 className="text-ink mt-1 text-xl leading-relaxed font-black">
+          <span aria-hidden className="mr-1.5 text-[#3a9ba8]">
             ◆
           </span>
           <R text={block.text} />
@@ -211,7 +209,7 @@ function Block({ block, onZoom }: { block: LibraryBlock; onZoom: (src: string) =
       );
     case "paragraph":
       return (
-        <p className="text-ink text-[17px] leading-loose font-bold whitespace-pre-line">
+        <p className="text-ink text-lg leading-loose font-bold whitespace-pre-line">
           <R text={block.text} />
         </p>
       );
@@ -222,7 +220,7 @@ function Block({ block, onZoom }: { block: LibraryBlock; onZoom: (src: string) =
         >
           <Pic src={block.src} onZoom={onZoom} />
           {block.caption && (
-            <figcaption className="text-cocoa text-sm leading-relaxed font-bold">
+            <figcaption className="text-cocoa text-base leading-relaxed font-bold">
               <R text={block.caption} />
             </figcaption>
           )}
@@ -232,9 +230,11 @@ function Block({ block, onZoom }: { block: LibraryBlock; onZoom: (src: string) =
       const c = CALLOUT[block.tone];
       return (
         <p
-          className={`text-ink flex gap-2 rounded-2xl border-2 px-4 py-3 leading-loose font-bold ${c.cls}`}
+          className={`text-ink flex gap-3 rounded-[var(--r-box)] px-5 pt-4 pb-3 text-lg leading-loose font-bold ${c.cls}`}
         >
-          <span aria-hidden>{c.icon}</span>
+          <span aria-hidden className="text-3xl leading-tight">
+            <EmojiText text={c.icon} />
+          </span>
           <span className="min-w-0 whitespace-pre-line">
             <R text={block.text} />
           </span>
@@ -245,8 +245,8 @@ function Block({ block, onZoom }: { block: LibraryBlock; onZoom: (src: string) =
       return (
         <ul className="flex flex-col gap-2">
           {block.items.map((item, i) => (
-            <li key={i} className="text-ink flex gap-2 leading-loose font-bold">
-              <span aria-hidden className="pt-0.5 text-[#39a8f0]">
+            <li key={i} className="text-ink flex gap-2 text-lg leading-loose font-bold">
+              <span aria-hidden className="pt-0.5 text-[#3a9ba8]">
                 ●
               </span>
               <span className="min-w-0">
@@ -265,12 +265,12 @@ function Block({ block, onZoom }: { block: LibraryBlock; onZoom: (src: string) =
               <li key={i} className="flex items-center gap-3">
                 <span
                   aria-hidden
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[linear-gradient(180deg,#6ecbff,#2687dc)] font-black text-white shadow-[0_3px_0_#175c9c]"
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--c-teal)] text-xl font-black text-white"
                 >
                   {i + 1}
                 </span>
                 {img && <Pic src={img.src} onZoom={onZoom} className="w-24 shrink-0" />}
-                <span className="text-ink min-w-0 leading-loose font-bold">
+                <span className="text-ink min-w-0 text-lg leading-loose font-bold">
                   <R text={item} />
                 </span>
               </li>
@@ -280,17 +280,14 @@ function Block({ block, onZoom }: { block: LibraryBlock; onZoom: (src: string) =
       );
     case "vocab":
       return (
-        <section className="flex flex-wrap gap-2 rounded-2xl border-2 border-dashed border-[#c8e3f5] bg-[#f2f9ff] p-3">
+        <section className="flex flex-wrap gap-2.5 rounded-[var(--r-box)] bg-[#e2f2f3] p-4">
           {block.items.map((w) => (
-            <span
-              key={w.term}
-              className="flex flex-col rounded-2xl border-2 border-white bg-white px-3 py-1.5 shadow-xs"
-            >
-              <span className="text-base font-black text-[#1c66a6]">
+            <span key={w.term} className="paper-card flex flex-col px-4 pt-2.5 pb-2">
+              <span className="text-xl font-black text-[#1a5560]">
                 <R text={w.term} />
               </span>
               <span className="text-cocoa text-xs font-bold">
-                {w.en && <span className="text-[#1c66a6]">{w.en} — </span>}
+                {w.en && <span className="text-[#1a6b76]">{w.en} — </span>}
                 <R text={w.meaning} />
               </span>
             </span>
@@ -305,10 +302,10 @@ function Block({ block, onZoom }: { block: LibraryBlock; onZoom: (src: string) =
           href={block.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-3 rounded-2xl border-2 border-[#e6d4b3] bg-white px-4 py-3 shadow-xs transition hover:-translate-y-0.5"
+          className="pick-card items-center gap-3 px-5 py-3"
         >
           <span aria-hidden className="text-2xl">
-            🌐
+            <EmojiPic ch="🌐" />
           </span>
           <span className="flex min-w-0 flex-col">
             <span className="text-cocoa text-xs font-extrabold">
@@ -323,7 +320,7 @@ function Block({ block, onZoom }: { block: LibraryBlock; onZoom: (src: string) =
               </span>
             )}
           </span>
-          <span aria-hidden className="ml-auto text-xl font-black text-[#39a8f0]">
+          <span aria-hidden className="ml-auto text-xl font-black text-[#3a9ba8]">
             ↗
           </span>
         </a>
@@ -332,10 +329,7 @@ function Block({ block, onZoom }: { block: LibraryBlock; onZoom: (src: string) =
       return (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {block.items.map((c) => (
-            <div
-              key={c.name}
-              className="flex gap-3 rounded-2xl border-2 border-white bg-[#fff9ef] p-3 shadow-xs"
-            >
+            <div key={c.name} className="paper-card flex gap-3 p-3">
               {c.image && (
                 <img
                   src={libraryImg(c.image)}
@@ -348,10 +342,10 @@ function Block({ block, onZoom }: { block: LibraryBlock; onZoom: (src: string) =
                 <span className="text-ink font-black">
                   <R text={c.name} />
                 </span>
-                <span className="self-start rounded-full bg-[#5c463a] px-2.5 pt-1 pb-0.5 text-xs font-extrabold text-white">
+                <span className="tag self-start">
                   <R text={c.role} />
                 </span>
-                <span className="text-cocoa text-sm leading-relaxed font-bold">
+                <span className="text-cocoa text-base leading-relaxed font-bold">
                   <R text={c.note} />
                 </span>
               </div>
@@ -376,7 +370,7 @@ function Block({ block, onZoom }: { block: LibraryBlock; onZoom: (src: string) =
             side ? (
               <div
                 key={i}
-                className={`rounded-2xl border-2 px-4 py-3 ${i === 0 ? "border-[#e2d6c6] bg-[#f8f3ec]" : "border-[#9fdcbf] bg-[#ecfbf3]"}`}
+                className={`rounded-[var(--r-box)] px-5 pt-4 pb-3 ${i === 0 ? "bg-[#f3ebdd]" : "bg-[#d9f1e4]"}`}
               >
                 <p className="text-ink font-black">
                   <R text={side.title} />
@@ -393,7 +387,7 @@ function Block({ block, onZoom }: { block: LibraryBlock; onZoom: (src: string) =
               <span
                 key={i}
                 aria-hidden
-                className="grid place-items-center text-2xl font-black text-[#22a36d]"
+                className="grid place-items-center text-4xl font-black text-[#22a36d]"
               >
                 ➜
               </span>
@@ -404,7 +398,7 @@ function Block({ block, onZoom }: { block: LibraryBlock; onZoom: (src: string) =
     case "banner": {
       const b = BANNER[block.tone];
       return (
-        <section className={`flex flex-col gap-1.5 rounded-2xl border-2 px-4 py-3 ${b.cls}`}>
+        <section className={`flex flex-col gap-1.5 rounded-[var(--r-box)] px-5 pt-4 pb-3 ${b.cls}`}>
           {block.title && (
             <p className="text-ink flex items-center gap-1.5 text-lg font-black">
               <span aria-hidden>{block.icon ?? b.icon}</span>
@@ -419,7 +413,7 @@ function Block({ block, onZoom }: { block: LibraryBlock; onZoom: (src: string) =
               {block.badges.map((x) => (
                 <span
                   key={x}
-                  className="rounded-full border border-[#e3d1b2] bg-white px-2.5 pt-1 pb-0.5 text-xs font-extrabold"
+                  className="rounded-full bg-[#fffefa] px-3 pt-2 pb-0.5 text-sm font-extrabold"
                 >
                   <R text={x} />
                 </span>
@@ -444,34 +438,38 @@ function Cards({
   const cols = GRID[block.columns ?? Math.min(3, block.items.length)] ?? GRID[3];
   return (
     <div
-      className={`flex flex-col gap-2 ${dark ? "rounded-[22px] bg-[linear-gradient(180deg,#2f6f86,#235d6e)] p-3" : ""}`}
+      className={`flex flex-col gap-2 ${dark ? "rounded-[var(--r-card)] bg-[#2c7c88] p-4" : ""}`}
     >
       <div className={`grid grid-cols-1 gap-3 ${cols}`}>
         {block.items.map((c, i) => (
           <div
             key={i}
-            className={`flex flex-col gap-2 rounded-2xl border-2 p-3 ${dark ? "border-white/70 bg-white" : "border-[#eadbc0] bg-white shadow-xs"}`}
+            className={`flex flex-col gap-2 rounded-[var(--r-box)] p-4 ${dark ? "bg-[#fffefa]" : "paper-card"}`}
           >
             {(block.tone === "step" || c.label) && (
-              <span className="self-start rounded-full bg-[linear-gradient(180deg,#ff9fae,#df5268)] px-2.5 pt-1 pb-0.5 text-xs font-black text-white">
+              <span className="tag tag-coral self-start">
                 {c.label ? <R text={c.label} /> : `STEP ${i + 1}`}
               </span>
             )}
             {c.image && <Pic src={c.image.src} onZoom={onZoom} />}
             <p className="text-ink flex items-start gap-1.5 font-black">
-              {c.icon && open && <span aria-hidden>{c.icon}</span>}
+              {c.icon && open && (
+                <span aria-hidden>
+                  <EmojiText text={c.icon} />
+                </span>
+              )}
               <R text={c.title} />
             </p>
             {c.text && open && (
-              <p className="text-cocoa text-sm leading-relaxed font-bold whitespace-pre-line">
+              <p className="text-cocoa text-base leading-relaxed font-bold whitespace-pre-line">
                 <R text={c.text} />
               </p>
             )}
             {c.items && (
               <ul className="flex flex-col gap-0.5">
                 {c.items.map((x, k) => (
-                  <li key={k} className="text-ink text-sm leading-relaxed font-bold">
-                    <span aria-hidden className="mr-1 text-[#39a8f0]">
+                  <li key={k} className="text-ink text-base leading-relaxed font-bold">
+                    <span aria-hidden className="mr-1 text-[#3a9ba8]">
                       •
                     </span>
                     <R text={x} />
@@ -506,12 +504,10 @@ function Mission({
 }) {
   const [hint, setHint] = useState(false);
   return (
-    <li
-      className={`flex gap-3 rounded-2xl border-2 p-3 ${m.focus ? "border-[#f5bf3b] bg-[#fffaf0]" : "border-[#eadbc0] bg-white"}`}
-    >
+    <li className={`paper-card flex gap-3 p-4 ${m.focus ? "outline-4 outline-[#f2c14e]" : ""}`}>
       <span
         aria-hidden
-        className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[linear-gradient(180deg,#5ce0a8,#22a36d)] font-black text-white"
+        className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#23875f] text-xl font-black text-white"
       >
         {n}
       </span>
@@ -521,13 +517,13 @@ function Mission({
         </p>
         {m.where && (
           <p className="text-cocoa text-sm font-bold">
-            👀 <RubyText text={t("library.where")} />: <R text={m.where} />
+            <EmojiPic ch="👀" /> <RubyText text={t("library.where")} />: <R text={m.where} />
           </p>
         )}
         <ul className="flex flex-col gap-0.5">
           {m.points.map((p, k) => (
-            <li key={k} className="text-ink text-sm leading-relaxed font-bold">
-              <span aria-hidden className="mr-1 text-[#39a8f0]">
+            <li key={k} className="text-ink text-base leading-relaxed font-bold">
+              <span aria-hidden className="mr-1 text-[#3a9ba8]">
                 •
               </span>
               <R text={p} />
@@ -536,8 +532,8 @@ function Mission({
         </ul>
         {m.hint &&
           (hint ? (
-            <p className="rounded-xl bg-[#eef8ff] px-3 py-2 text-sm leading-relaxed font-bold">
-              💡 <R text={m.hint} />
+            <p className="rounded-[1.1rem] bg-[#e2f2f3] px-4 pt-3 pb-2 text-base leading-relaxed font-bold">
+              <EmojiPic ch="💡" /> <R text={m.hint} />
             </p>
           ) : (
             <button
@@ -568,12 +564,12 @@ function LinkCard({ to, label }: { to: string; label: string }) {
   return (
     <button
       type="button"
-      className="flex items-center gap-3 rounded-2xl border-2 border-[#a4dcf7] bg-[linear-gradient(180deg,#f1faff,#e2f3ff)] px-4 py-3 text-left transition hover:-translate-y-0.5"
+      className="pick-card items-center gap-3 px-5 py-3 text-left"
       onClick={() => navigate(`/library/${to}`)}
       data-testid="article-link"
     >
       <span aria-hidden className="text-2xl">
-        {manga ? "📖" : "📰"}
+        <EmojiPic ch={manga ? "📖" : "📰"} className="text-4xl" />
       </span>
       <span className="flex min-w-0 flex-col">
         <span className="text-cocoa text-xs font-extrabold">
@@ -583,7 +579,7 @@ function LinkCard({ to, label }: { to: string; label: string }) {
           <R text={label} />
         </span>
       </span>
-      <span aria-hidden className="ml-auto text-xl font-black text-[#39a8f0]">
+      <span aria-hidden className="ml-auto text-xl font-black text-[#3a9ba8]">
         →
       </span>
     </button>

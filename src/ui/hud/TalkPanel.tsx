@@ -41,6 +41,7 @@ import { RubyText } from "@/ui/RubyText";
 import { TalkWrite } from "@/ui/hud/TalkWrite";
 import { TalkPolitePractice } from "@/ui/hud/TalkPolitePractice";
 import { SpeakButton } from "@/ui/SpeakButton";
+import { EmojiPic } from "@/ui/EmojiPic";
 
 const TALKS = (talksJson as unknown as { talks: Talk[] }).talks;
 const BASE = import.meta.env.BASE_URL;
@@ -770,12 +771,12 @@ export function TalkPanel({
       {/* 面接の 練習と 面接: 会話の 横に 自分の スキルシート（docs/design/12 §6） */}
       {talk.sheet && <TalkSheet />}
       <div
-        className={`glass-rainbow pop text-ink relative flex w-full max-w-4xl flex-col gap-3 rounded-[30px] p-4 sm:p-5 ${status === "done" && practiceModel ? "pretty-scroll max-h-[var(--panel-h)] overflow-y-auto overscroll-contain [&>*]:shrink-0" : "overflow-visible"}`}
+        className={`glass-rainbow pop text-ink relative flex w-full max-w-4xl flex-col gap-3 rounded-[2.2rem] px-5 pt-5 pb-5 sm:px-7 ${status === "done" && practiceModel ? "pretty-scroll max-h-[var(--panel-h)] overflow-y-auto overscroll-contain [&>*]:shrink-0" : "overflow-visible"}`}
       >
         <img
           src={`${BASE}img/ui/cloud-sakura.webp`}
           alt=""
-          className="pointer-events-none absolute -top-7 -right-3 h-14 w-auto drop-shadow-xs"
+          className="pointer-events-none absolute -top-7 -right-3 h-14 w-auto drop-shadow-[var(--lift-s)]"
         />
         {/* 相手 */}
         <div className="flex items-start gap-3">
@@ -783,12 +784,12 @@ export function TalkPanel({
             <img
               src={face}
               alt=""
-              className="h-16 w-16 shrink-0 rounded-2xl border-2 border-[#e6d4b3] bg-[#f8efdc] object-cover shadow-xs"
+              className="h-24 w-24 shrink-0 rounded-[1.8rem] border-4 border-white bg-[#fdebc4] object-cover object-top shadow-[var(--lift-s)]"
             />
           ) : null}
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-2 text-sm font-extrabold">
-              <span className="inline-flex items-center rounded-full bg-gradient-to-b from-[#ea7a48] to-[#cb5827] px-3.5 py-0.5 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.32),0_2px_0_#9b3f19]">
+              <span className="name-tag bg-[#c65a2b] pt-3 pb-1">
                 <RubyText text={t(`speaker.${talk.partner}` as UiKey)} />
               </span>
               {speaking && (
@@ -799,7 +800,7 @@ export function TalkPanel({
             </p>
             <div className="flex items-start justify-between gap-2">
               <div
-                className="flex min-h-[2.4em] min-w-0 flex-1 flex-col"
+                className={`flex min-w-0 flex-1 flex-col ${partnerLines.length > 0 ? "mt-1 rounded-[1.6rem] rounded-tl-sm bg-white px-5 pt-2 shadow-[var(--lift-s)]" : "min-h-2"}`}
                 data-testid="talk-partner"
               >
                 {partnerLines.map((line, i) => (
@@ -807,7 +808,7 @@ export function TalkPanel({
                     key={`${partnerLines.length}-${i}`}
                     className={
                       i === partnerLines.length - 1
-                        ? "text-ink text-xl leading-[2.3] font-extrabold sm:text-2xl"
+                        ? "text-ink text-xl leading-[2.1] font-extrabold sm:text-2xl"
                         : "text-cocoa text-base leading-[2.1] font-bold"
                     }
                   >
@@ -829,10 +830,12 @@ export function TalkPanel({
 
         {/* すること（見本なし） */}
         {status === "live" && deep && d && (
-          <div className="cream-box rounded-2xl p-3.5" data-testid="talk-deep">
+          <div className="cream-box rounded-[1.6rem] px-5 pt-4 pb-4" data-testid="talk-deep">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="inline-flex items-center gap-2 rounded-full bg-[#b8452c] px-3 py-0.5 text-sm font-extrabold text-white">
-                <span aria-hidden>🔥</span>
+              <p className="inline-flex items-center gap-2 rounded-full bg-[#b8452c] px-3.5 pt-2.5 pb-1 text-base leading-tight font-extrabold text-white">
+                <span aria-hidden>
+                  <EmojiPic ch="🔥" />
+                </span>
                 <RubyText text={t("talk.deepBadge")} />
                 <span data-testid="talk-deep-round">
                   {Math.min(deepRound + 1, d.more + 1)}/{d.more + 1}
@@ -853,7 +856,7 @@ export function TalkPanel({
                 {d.points.map((pt) => (
                   <span
                     key={pt}
-                    className="rounded-full border-2 border-[#e6d4b3] bg-white px-3 py-0.5 text-base font-bold"
+                    className="paper-card rounded-full px-3 py-0.5 text-base font-bold"
                   >
                     <RubyText text={pt} />
                   </span>
@@ -865,11 +868,11 @@ export function TalkPanel({
 
         {/* すること */}
         {status === "live" && !deep && step && (
-          <div className="cream-box rounded-2xl p-3.5">
+          <div className="cream-box rounded-[1.6rem] px-5 pt-4 pb-4">
             {step.kind === "repeat" ? (
               <>
                 <div className="mb-1 flex items-center justify-between gap-2">
-                  <p className="inline-flex rounded-full bg-[#c47a14] px-2.5 py-0.5 text-xs font-extrabold text-white">
+                  <p className="inline-flex rounded-full bg-[#a8620c] px-4 pt-2.5 pb-1 text-base leading-tight font-extrabold text-white">
                     <RubyText text={typed ? t("talk.typed.say") : t("talk.say")} />
                   </p>
                   <SpeakButton
@@ -880,7 +883,7 @@ export function TalkPanel({
                   />
                 </div>
                 <p
-                  className="text-ink text-2xl leading-[2.3] font-extrabold"
+                  className="text-ink text-2xl leading-[2.1] font-black"
                   data-testid="talk-line"
                   data-own={own ? "true" : "false"}
                 >
@@ -894,7 +897,7 @@ export function TalkPanel({
               </>
             ) : (
               <div className="flex flex-wrap items-center gap-3">
-                <p className="inline-flex items-center gap-2 rounded-full bg-[#c47a14] px-3 py-0.5 text-sm font-extrabold text-white">
+                <p className="inline-flex items-center gap-2 rounded-full bg-[#a8620c] px-4 pt-2.5 pb-1 text-base leading-tight font-extrabold text-white">
                   <RubyText
                     text={
                       typed
@@ -914,7 +917,7 @@ export function TalkPanel({
                 ) : (
                   <button
                     type="button"
-                    className="btn btn-ghost min-h-9 px-3 py-1 text-sm"
+                    className="btn btn-ghost min-h-11 px-4 text-base"
                     onClick={() => setHint((h) => !h)}
                     data-testid="talk-hint"
                     aria-expanded={hint}
@@ -943,7 +946,7 @@ export function TalkPanel({
           <div className="flex flex-col gap-1" data-testid="talk-heard">
             {heard && !typed && (
               <p className="text-ink text-lg font-bold">
-                <span className="mr-2 inline-flex rounded-full bg-[#6e5648] px-2.5 py-0.5 text-xs font-extrabold text-white">
+                <span className="mr-2 inline-flex rounded-full bg-[#6e5648] px-3.5 pt-2.5 pb-1 text-base leading-tight font-extrabold text-white">
                   <RubyText text={t("talk.heard")} />
                 </span>
                 <RubyText text={heard} />
@@ -955,7 +958,7 @@ export function TalkPanel({
               </p>
             )}
             {result === "ok" && phase !== "judging" && (
-              <p className="text-lg font-extrabold text-[#157a4e]" data-testid="talk-ok">
+              <p className="say-ok text-lg" data-testid="talk-ok">
                 <RubyText text={t("talk.ok")} />
               </p>
             )}
@@ -963,7 +966,7 @@ export function TalkPanel({
               <p
                 id="talk-feedback"
                 role="status"
-                className="text-lg font-extrabold text-[#b45a0c]"
+                className="rounded-2xl bg-[#ffeeb8] px-4 pt-3 pb-1.5 text-lg leading-snug font-extrabold text-[#7a3f10]"
                 data-testid={result === "replay" ? "talk-replay" : "talk-retry"}
               >
                 <RubyText
@@ -981,7 +984,7 @@ export function TalkPanel({
               <p
                 id="talk-feedback"
                 role="status"
-                className="text-lg font-extrabold text-[#b45a0c]"
+                className="rounded-2xl bg-[#ffeeb8] px-4 pt-3 pb-1.5 text-lg leading-snug font-extrabold text-[#7a3f10]"
                 data-testid="talk-retry"
               >
                 <RubyText
@@ -995,7 +998,7 @@ export function TalkPanel({
               <div className="flex flex-wrap items-center gap-2">
                 <p
                   role="status"
-                  className="text-lg font-extrabold text-[#b45a0c]"
+                  className="rounded-2xl bg-[#ffeeb8] px-4 pt-3 pb-1.5 text-lg leading-snug font-extrabold text-[#7a3f10]"
                   data-testid="talk-recognition"
                 >
                   <RubyText text={t("talk.feedback.recognition")} />
@@ -1016,7 +1019,7 @@ export function TalkPanel({
               <p
                 id="talk-feedback"
                 role="status"
-                className="text-lg font-extrabold text-[#b45a0c]"
+                className="rounded-2xl bg-[#ffeeb8] px-4 pt-3 pb-1.5 text-lg leading-snug font-extrabold text-[#7a3f10]"
                 data-testid="talk-retry"
               >
                 <RubyText text={typed ? t("talk.typed.unclear") : t("talk.unclear")} />
@@ -1028,10 +1031,10 @@ export function TalkPanel({
         {/* 3回 うまく いかなかった: 結果を はっきり 書き、お手本と 次に する こと（書く）を 出す。行き止まりに しない */}
         {(stuck || recordingStuck) && (
           <div
-            className="flex flex-col gap-2 rounded-2xl border-2 border-[#e0a25a] bg-[#fff4e0] p-3.5"
+            className="cream-box flex flex-col gap-2 rounded-[1.6rem] px-5 pt-4 pb-4"
             data-testid="talk-stuck"
           >
-            <p className="text-lg font-extrabold text-[#b45a0c]">
+            <p className="rounded-2xl bg-[#ffeeb8] px-4 pt-3 pb-1.5 text-lg leading-snug font-extrabold text-[#7a3f10]">
               <RubyText
                 text={
                   recordingStuck && !stuck
@@ -1049,7 +1052,7 @@ export function TalkPanel({
               {!typed && (
                 <button
                   type="button"
-                  className="btn btn-primary"
+                  className="btn btn-primary min-h-14 px-7 text-xl"
                   onClick={startTyped}
                   data-testid="talk-stuck-write"
                 >
@@ -1084,7 +1087,7 @@ export function TalkPanel({
               {hasLive && talk.either && (
                 <button
                   type="button"
-                  className="btn btn-primary"
+                  className="btn btn-primary min-h-14 px-7 text-xl"
                   onClick={() => void connect(false)}
                   data-testid="talk-start"
                 >
@@ -1094,7 +1097,7 @@ export function TalkPanel({
               {(!hasLive || talk.either) && (
                 <button
                   type="button"
-                  className="btn btn-primary"
+                  className="btn btn-primary min-h-14 px-7 text-xl"
                   onClick={startTyped}
                   data-testid="talk-typed-start"
                 >
@@ -1116,11 +1119,14 @@ export function TalkPanel({
               {canDeep && !deep && !fellBack && (
                 <button
                   type="button"
-                  className="btn min-h-11 border-2 border-[#8f3320] bg-[linear-gradient(180deg,#d9643f,#b8452c)] px-4 text-white shadow-[0_3px_0_#7a2a1a]"
+                  className="btn btn-coral min-h-14 px-6 text-lg"
                   onClick={() => void connect(true)}
                   data-testid="talk-deep-start"
                 >
-                  <span aria-hidden>🔥</span> <RubyText text={t("talk.deepStart")} />
+                  <span aria-hidden>
+                    <EmojiPic ch="🔥" />
+                  </span>{" "}
+                  <RubyText text={t("talk.deepStart")} />
                 </button>
               )}
               <span className="text-cocoa text-sm font-bold">
@@ -1172,13 +1178,13 @@ export function TalkPanel({
                     if (e.key === "Enter" && !e.nativeEvent.isComposing && typedText.trim())
                       submitTyped();
                   }}
-                  className="text-ink min-h-12 min-w-0 flex-1 rounded-2xl border-2 border-[#e6d4b3] bg-white px-4 text-xl font-bold outline-none focus:border-[#c47a14]"
+                  className="input min-h-14 min-w-0 flex-1 basis-full text-xl sm:basis-0"
                   data-testid="talk-typed-input"
                   aria-label={t(asking ? "talk.write.askBadge" : "talk.typed.start")}
                 />
                 <button
                   type="button"
-                  className="btn btn-primary"
+                  className="btn btn-primary min-h-14 px-7 text-xl"
                   disabled={!typedText.trim()}
                   onClick={submitTyped}
                   data-testid="talk-typed-check"
@@ -1192,12 +1198,12 @@ export function TalkPanel({
             <>
               <button
                 type="button"
-                className={`flex min-h-16 min-w-44 items-center justify-center gap-2 rounded-full border-2 px-6 text-xl font-extrabold text-white shadow-lg ${
+                className={`flex min-h-18 min-w-56 cursor-pointer items-center justify-center gap-3 rounded-full px-8 text-2xl font-black text-white transition-transform hover:scale-[1.03] ${
                   phase === "talking"
-                    ? "animate-pulse border-[#a83245] bg-[#d94f61] shadow-[0_4px_0_#8f2838]"
+                    ? "animate-pulse bg-[#c9405a] shadow-[0_5px_0_#8f2838]"
                     : phase === "judging"
-                      ? "border-[#48362c] bg-[#6e5648]"
-                      : "border-[#18825a] bg-[linear-gradient(180deg,#32bd86,#1f9b6c)] shadow-[0_4px_0_#136848]"
+                      ? "bg-[#6e5648]"
+                      : "bg-[#1f7a55] shadow-[0_5px_0_#13523a]"
                 }`}
                 disabled={phase === "judging" || choosingNow || closing}
                 onClick={() => (phase === "talking" ? talkEnd() : talkStart())}
@@ -1221,14 +1227,14 @@ export function TalkPanel({
           )}
           {status === "error" && errKey && (
             <div className="flex w-full flex-col gap-2" data-testid="talk-error">
-              <p className="text-lg font-extrabold text-[#c43a4b]">
+              <p className="say-ng text-lg">
                 <RubyText text={t(errKey)} />
               </p>
               <div className="flex flex-wrap gap-2">
                 {/* 声が 使えない ときも 止まらない: 同じ 会話を 書いて 答える */}
                 <button
                   type="button"
-                  className="btn btn-primary"
+                  className="btn btn-primary min-h-14 px-7 text-xl"
                   onClick={startTyped}
                   data-testid="talk-error-write"
                 >
@@ -1259,13 +1265,13 @@ export function TalkPanel({
           )}
           {status === "done" && (
             <>
-              <p className="font-extrabold text-[#157a4e]" data-testid="talk-done" role="status">
+              <p className="say-ok text-lg" data-testid="talk-done" role="status">
                 <RubyText text={t(practiceModel ? "talk.write.ok" : "talk.done")} />
                 {result === "practice" && <RubyText text={t("talk.feedback.practice")} />}
               </p>
               <button
                 type="button"
-                className="btn btn-primary ml-auto"
+                className="btn btn-primary ml-auto min-h-14 px-8 text-xl"
                 // 相手が まだ 話している 間は 待つ（とちゅうで 声を 切らない）
                 disabled={speaking}
                 onClick={() => {

@@ -1,6 +1,7 @@
 import { supabaseClient, useAuth } from "@/lib/auth";
 import { isDevTools } from "@/lib/env";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
+import { npcLook } from "@/three/npc-looks";
 
 /**
  * 同じ 学校・期生の メンバー（入社式の 会場の 席に 座らせる。tomy さん 2026-11-23）。
@@ -43,12 +44,6 @@ export async function fetchClassmates(): Promise<Classmate[]> {
   }
 }
 
-const SKINS = ["#fde5d0", "#f5d5b8", "#f0c9a6", "#e8bc96", "#ddb086", "#d19e72"];
-const HAIRS = ["#2e211b", "#4a3326", "#3a2820", "#5e4030"];
-const SUITS = ["#1c1e24", "#232f52", "#3a3d45", "#2f3a5e"];
-const M_STYLES: AvatarConfig["hairStyle"][] = ["model", "side", "spiky", "twoblock", "center"];
-const F_STYLES: AvatarConfig["hairStyle"][] = ["bob", "long", "ponytail", "bun", "halfup", "lob"];
-
 function hash(s: string): number {
   let h = 2166136261;
   for (let i = 0; i < s.length; i += 1) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
@@ -59,7 +54,7 @@ function hash(s: string): number {
  * 席に 座る ときの 見た目。アバターを 保存している 人は それを 使い、スーツに する（チームの 仕事の 場面）。
  * keepOutfit のときは、その人が 選んだ 服の まま（入社式の 会場。服は どれでも 選べる。
  * みんなが 何を 選んだかを 見るのが 楽しい。tomy さん 2026-12-11）。
- * 保存していない 人は、id から 決まった 見た目（せいべつに 合わせる。スーツ）。
+ * 保存していない 人は、id から 決まった 見た目（せいべつに 合わせる。若手の スーツ）。
  */
 export function classmateLook(c: Classmate, opts: { keepOutfit?: boolean } = {}): AvatarConfig {
   if (c.avatar)
@@ -72,21 +67,15 @@ export function classmateLook(c: Classmate, opts: { keepOutfit?: boolean } = {})
       hat: "none",
       neckwear: "none",
     };
+  // 会場の ほかの 人と 同じ 表（src/three/npc-looks.ts）から、せいべつの 合う 番号を えらぶ
   const h = hash(c.id);
   const female = c.gender === "female";
-  const styles = female ? F_STYLES : M_STYLES;
+  const k = h % 60;
   return {
-    ...DEFAULT_AVATAR,
-    outfit: "suit",
+    ...npcLook(female ? k * 3 + 1 : k + Math.floor((k + 1) / 2), "suit", { rookie: true }),
     bag: false,
-    figure: female ? "f" : "m",
-    hairStyle: styles[h % styles.length]!,
-    skin: SKINS[(h >>> 3) % SKINS.length]!,
-    hair: HAIRS[(h >>> 6) % HAIRS.length]!,
-    suit: SUITS[(h >>> 9) % SUITS.length]!,
+    neckwear: "none",
     height: female ? 156 + ((h >>> 12) % 10) : 164 + ((h >>> 12) % 14),
-    eyes: (["round", "smile", "calm", "sparkle"] as const)[(h >>> 15) % 4]!,
-    glasses: (h >>> 18) % 6 === 0,
   };
 }
 

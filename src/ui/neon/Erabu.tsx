@@ -5,6 +5,7 @@ import { comma, isHangaku, MISE_SLOTS, miseVars, NEON, pickMise, type Kaimono } 
 import { usePlay } from "@/stages/play-store";
 import { Frame } from "@/ui/neon/Frame";
 import { GlossText } from "@/ui/GlossText";
+import { EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
 const M = NEON.miseru;
@@ -64,7 +65,7 @@ export function Erabu({ onDone }: { onDone: () => void }) {
                 type="button"
                 aria-pressed={on}
                 disabled={!on && full}
-                className={`relative flex h-full min-h-28 w-full flex-col items-center justify-center gap-0.5 rounded-2xl border-[3px] p-2 text-center transition ${on ? "border-[#136848] bg-[#eaf7ef]" : "border-[#c9d3e0] bg-white disabled:opacity-55"}`}
+                className={`relative flex h-full min-h-28 w-full flex-col items-center justify-center gap-0.5 rounded-2xl border-[3px] p-2 text-center transition ${on ? "border-[var(--c-green-deep)] bg-[#eaf7ef]" : "border-[#ead9bd] bg-[#fffdf7] disabled:opacity-55"}`}
                 onClick={() => {
                   playSfx("click");
                   setPicked((p) => pickMise(p, k.id));
@@ -73,14 +74,14 @@ export function Erabu({ onDone }: { onDone: () => void }) {
               >
                 {on && (
                   <span
-                    className="absolute top-1.5 left-1.5 grid h-9 w-9 place-items-center rounded-full bg-[#177a53] text-xl font-extrabold text-white"
+                    className="absolute top-1.5 left-1.5 grid h-9 w-9 place-items-center rounded-full bg-[var(--c-green-deep)] text-xl font-extrabold text-white"
                     data-testid={`neon-mise-${k.id}-no`}
                   >
                     {at + 1}
                   </span>
                 )}
                 <span aria-hidden className="text-4xl">
-                  {k.icon}
+                  <EmojiText text={k.icon} />
                 </span>
                 <span className="text-xl leading-[2] font-extrabold">
                   <RubyText text={nameOf(k)} />

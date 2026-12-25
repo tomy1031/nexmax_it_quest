@@ -35,7 +35,7 @@ export function QualityCard() {
   if (!slow || chosen || !normal || hidden) return null;
   return (
     <div
-      className="glass-rainbow pop pointer-events-auto absolute right-4 bottom-8 z-20 flex w-[min(340px,calc(100%-2rem))] flex-col items-center gap-2 rounded-[26px] px-5 pt-3 pb-4 text-center"
+      className="glass-rainbow pop pointer-events-auto absolute right-4 bottom-8 z-20 flex w-[min(340px,calc(100%-2rem))] flex-col items-center gap-2 rounded-[var(--r-card)] px-5 pt-3 pb-4 text-center"
       role="dialog"
       aria-labelledby="quality-ask-title"
       data-testid="quality-ask"
@@ -55,7 +55,7 @@ export function QualityCard() {
       <div className="flex gap-2.5 pt-1">
         <button
           type="button"
-          className="btn btn-primary rounded-full px-5 pt-2.5 pb-1.5 text-sm"
+          className="btn btn-primary px-5 pt-2.5 pb-1.5 text-sm"
           onClick={() => answerQualityAsk(true)}
           data-testid="quality-ask-yes"
         >
@@ -63,7 +63,7 @@ export function QualityCard() {
         </button>
         <button
           type="button"
-          className="btn btn-sub rounded-full px-5 pt-2.5 pb-1.5 text-sm"
+          className="btn btn-sub px-5 pt-2.5 pb-1.5 text-sm"
           onClick={() => answerQualityAsk(false)}
           data-testid="quality-ask-no"
         >

@@ -3,10 +3,11 @@ import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
+import { PartsArt } from "@/factory/art-parts";
 import { FLAT, glowMaterial } from "@/factory/kit";
 import { Prop } from "@/factory/props";
 import { drawRuby } from "@/factory/text-canvas";
-import { ShopOutside } from "@/factory/town-backdrop";
+import { ShopOutside } from "@/factory/shop-street";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { onFx } from "@/stages/events";
@@ -17,6 +18,7 @@ import {
   DOOR_Z,
   DRUG_BLOCKS,
   DRUG_WALK,
+  fridgeGlassGeometry,
   FRONT_Z,
   KAZE_X,
   KAZE_Y,
@@ -70,16 +72,22 @@ const PHARMACIST: AvatarConfig = {
   outfit: "suit",
   figure: "f",
   hair: "#2b2019",
-  hairStyle: "bob",
+  hairStyle: "tucked",
   height: 160,
-  eyes: "smile",
+  eyes: "softAlmond",
   suit: "#ffffff",
   shirt: "#d6ecf7",
   tie: "#2f9a5e",
   pants: "#3b4350",
   glasses: true,
-  glassesStyle: "round",
+  glassesStyle: "oval",
   bag: false,
+  glassesColor: "#7a4a3e",
+  faceShape: "oval",
+  suitNeck: "open",
+  neckwear: "lanyard",
+  neckColor: "#2f9a5e",
+  bagStyle: "none",
 } as AvatarConfig;
 
 /** ほかの 客（名前の 無い 人）。日用品を 見る 人・飲み物を 選ぶ 人。 */
@@ -174,6 +182,7 @@ export function DrugstoreScene() {
 
   const room = useMemo(() => roomGeometry(), []);
   const lights = useMemo(() => lightGeometry(), []);
+  const glass = useMemo(() => fridgeGlassGeometry(), []);
   const shelfBoxes = useMemo(() => kazeShelfGeometry(), []);
   const shelfLeft = useMemo(() => kazeShelfGeometry(3), []);
   const bigBox = useMemo(() => kazeBoxGeometry(BOX_W, BOX_H, BOX_D), []);
@@ -191,11 +200,11 @@ export function DrugstoreScene() {
   );
   useEffect(
     () => () => {
-      for (const g of [room, lights, shelfBoxes, shelfLeft, bigBox]) g.dispose();
+      for (const g of [room, lights, glass, shelfBoxes, shelfLeft, bigBox]) g.dispose();
       lightMat.dispose();
       glassMat.dispose();
     },
-    [room, lights, shelfBoxes, shelfLeft, bigBox, lightMat, glassMat],
+    [room, lights, glass, shelfBoxes, shelfLeft, bigBox, lightMat, glassMat],
   );
 
   const sign = t("kusuri.sign");
@@ -203,7 +212,7 @@ export function DrugstoreScene() {
 
   return (
     <>
-      <hemisphereLight args={["#ffffff", "#c9d6cf", 1.85]} />
+      <hemisphereLight args={["#ffffff", "#dcdcd0", 1.85]} />
       <directionalLight position={[2, 8, 4]} intensity={0.95} color="#ffffff" />
       <ambientLight intensity={0.42} color="#f6fff8" />
       <pointLight position={[-2, 2.7, 0]} intensity={4.5} distance={10} color="#ffffff" />
@@ -211,6 +220,8 @@ export function DrugstoreScene() {
       <color attach="background" args={["#b8e8ff"]} />
       <ShopOutside front={FRONT_Z} seed={43} />
       <mesh geometry={room} material={FLAT} />
+      <PartsArt geo={room} />
+      <mesh geometry={glass} material={glassMat} raycast={() => null} />
       <LifeFinish kind="pharmacy" />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />
       <WalkSurface size={[ROOM_W, ROOM_D]} center={[0, 0]} />
@@ -282,7 +293,7 @@ export function DrugstoreScene() {
       <CanvasPanel
         width={0.5}
         height={0.2}
-        position={[MASK_POS[0], 1.32, MASK_POS[2] - 0.24]}
+        position={[MASK_POS[0], 1.12, MASK_POS[2] - 0.24]}
         doubleSide
         fontText={t("kusuri.area.mask")}
         draw={(ctx, w, h) => {
@@ -392,7 +403,7 @@ export function DrugstoreScene() {
       {CUSTOMERS.map((c, i) => (
         <group key={i} position={c.pos} rotation={[0, c.yaw, 0]}>
           <Suspense fallback={null}>
-            <Chibi config={c.look} motion="idle" phase={i * 1.7} />
+            <Chibi detail="far" config={c.look} motion="idle" phase={i * 1.7} />
           </Suspense>
         </group>
       ))}

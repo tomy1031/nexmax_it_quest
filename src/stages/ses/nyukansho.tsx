@@ -1,3 +1,4 @@
+import { hangCard } from "@/three/avatar/build";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { create } from "zustand";
@@ -134,9 +135,11 @@ function useCardTexture(config: AvatarConfig, name: string): THREE.CanvasTexture
   return texture;
 }
 
-const strapMat = new THREE.MeshToonMaterial({ color: "#2f7f86" });
+/** 首ひもの 色と、カードの まん中の 高さ（ちびキャラの 体の 中）。 */
+const STRAP = "#2f7f86";
+const CARD_Y = 0.395;
+const strapMat = new THREE.MeshToonMaterial({ color: STRAP, side: THREE.DoubleSide });
 const holderMat = new THREE.MeshToonMaterial({ color: "#f4f6f8" });
-const strapGeo = new THREE.BoxGeometry(0.012, 0.16, 0.006);
 const holderGeo = new THREE.BoxGeometry(CARD_W + 0.008, CARD_H + 0.008, 0.005);
 const cardGeo = new THREE.PlaneGeometry(CARD_W, CARD_H);
 
@@ -155,26 +158,34 @@ export function NyukanshoCard({ config, name }: { config: AvatarConfig; name: st
 
 /**
  * 首に かけた 入館証（ちびキャラの 胸の 前。Chibi の chest に 渡す。座標は ちびキャラの 体の 中の 位置）。
- * 首もとの かざりの「社員証」（avatar-extras の lanyard）と 同じ 高さに、少し 大きい カードを 下げる。
+ * 首もとの かざりの「社員証」と 同じ 高さに、少し 大きい カードを 下げる。ひもと 奥行きは、着て いる 服に 合わせる。
  */
 export function NyukanshoNeck({ config, name }: { config: AvatarConfig; name: string }) {
+  const { straps, z } = useHang(config);
   return (
     <group>
-      {([-1, 1] as const).map((sx) => (
-        <mesh
-          key={sx}
-          geometry={strapGeo}
-          material={strapMat}
-          position={[sx * 0.034, 0.53, 0.12]}
-          rotation={[0.08, 0, sx * 0.3]}
-          raycast={() => null}
-        />
-      ))}
-      <group position={[0, 0.395, 0.136]} rotation={[-0.06, 0, 0]}>
+      <mesh geometry={straps} material={strapMat} raycast={() => null} />
+      <group position={[0, CARD_Y, z]}>
         <NyukanshoCard config={config} name={name} />
       </group>
     </group>
   );
+}
+
+/** 服の 上を 通る 首ひもと、服に うまらない カードの 奥行き（着て いる 服で かわる）。 */
+function useHang(config: AvatarConfig) {
+  const key = JSON.stringify(config);
+  const hang = useMemo(
+    () =>
+      hangCard(JSON.parse(key) as AvatarConfig, {
+        y: CARD_Y,
+        half: [CARD_W / 2 + 0.004, CARD_H / 2 + 0.004],
+        color: STRAP,
+      }),
+    [key],
+  );
+  useEffect(() => () => hang.straps.dispose(), [hang]);
+  return hang;
 }
 
 const claspMat = new THREE.MeshToonMaterial({ color: "#c9ced6" });
@@ -184,24 +195,16 @@ const claspGeo = new THREE.TorusGeometry(0.011, 0.0035, 6, 12, Math.PI * 1.5);
  * カードの 無い ひも（入館証を なくした 時。docs/design/19_案件の構成.md §13）。
  * ひもの 先の 金具が 開いて いて、カードが 付いて いない（金具が 外れた。学生の 不注意に しない。必ず守るルール8）。
  */
-export function NyukanshoBroken() {
+export function NyukanshoBroken({ config }: { config: AvatarConfig }) {
+  const { straps, z } = useHang(config);
   return (
     <group>
-      {([-1, 1] as const).map((sx) => (
-        <mesh
-          key={sx}
-          geometry={strapGeo}
-          material={strapMat}
-          position={[sx * 0.034, 0.53, 0.12]}
-          rotation={[0.08, 0, sx * 0.3]}
-          raycast={() => null}
-        />
-      ))}
+      <mesh geometry={straps} material={strapMat} raycast={() => null} />
       {/* 開いた 金具（輪が 4分の1 欠けて いる） */}
       <mesh
         geometry={claspGeo}
         material={claspMat}
-        position={[0, 0.455, 0.134]}
+        position={[0, CARD_Y + CARD_H / 2, z]}
         rotation={[0, 0, 0.6]}
         raycast={() => null}
       />

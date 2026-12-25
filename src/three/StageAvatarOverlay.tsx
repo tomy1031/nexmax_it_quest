@@ -28,8 +28,9 @@ export function StageAvatarOverlay({
   return (
     <Canvas
       camera={{ position: [0.05, 1.15, 3.8], fov: 31, near: 0.1, far: 30 }}
+      // 小さい 1まいの 絵なので、かるい でも ふちを なめらかに する
       dpr={low ? 1 : [1, 1.5]}
-      gl={{ antialias: !low, alpha: true }}
+      gl={{ antialias: true, alpha: true }}
       style={{ background: "transparent" }}
     >
       <ambientLight intensity={1.15} color="#fffdf8" />
@@ -53,7 +54,13 @@ export function StageAvatarOverlay({
         }}
       >
         <Suspense fallback={null}>
-          <Chibi config={plazaLook(avatar)} motion={motion} expression={expression} probe />
+          <Chibi
+            detail="close"
+            config={plazaLook(avatar)}
+            motion={motion}
+            expression={expression}
+            probe
+          />
         </Suspense>
       </group>
 

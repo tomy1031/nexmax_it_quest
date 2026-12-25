@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import type { Payslip } from "@/content/schema";
 import { playSfx } from "@/lib/audio";
 import {
@@ -16,13 +16,14 @@ import {
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { GlossChips } from "@/ui/GlossChips";
+import { MateAsk, PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
 import { HintLadder } from "@/ui/hud/HintLadder";
+import { EmojiText, OptHand } from "@/ui/EmojiPic";
 
 /** 見出しの 帯（こい 緑。字は 白）。 */
 const BAND = "#2f6f5b";
 const RED = "#b03a2e";
-const GREEN = "#1f7a4d";
 
 /**
  * 給料明細（台本の panel "meisai"。docs/design/08_ランチと飲み会.md §5-8）。明細は content/kyuryo.json の データで 作る。
@@ -49,22 +50,16 @@ export function KyuryoPanel({ mode, onDone }: { mode: string; onDone: () => void
           : "kyuryo.read.help";
   return (
     <div
-      className="pop text-ink flex max-h-[min(96vh,var(--panel-h))] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#cfe0d2] bg-[#fffdf7] shadow-2xl"
+      className="pop text-ink clip-board flex max-h-[min(96vh,var(--panel-h))] w-full max-w-6xl flex-col overflow-hidden"
       data-testid="meisai"
       data-mode={mode}
     >
-      <header className="flex items-center gap-3 px-4 py-2 text-white" style={{ background: BAND }}>
-        <span aria-hidden className="text-2xl">
-          {mode === "kakei" ? "🧮" : "🧾"}
-        </span>
-        <span className="text-xl font-extrabold">
-          <RubyText text={t(title)} />
-        </span>
-        <span className="ml-auto text-sm font-bold">
+      <PanelHead icon={mode === "kakei" ? "🧮" : "🧾"} title={t(title)} paper band={BAND}>
+        <span className="tag tag-green ml-auto">
           <RubyText text={t("kyuryo.sample")} />
         </span>
-      </header>
-      <p className="border-b border-[#d8e6da] bg-[#eef7ef] px-4 py-1 text-lg font-extrabold">
+      </PanelHead>
+      <p className="lead-band mx-4 rounded-2xl px-5 pt-3.5 pb-1.5 text-lg leading-snug font-extrabold">
         <RubyText text={t(help)} />
       </p>
       {mode === "kakei" ? (
@@ -97,24 +92,25 @@ export function SlipView({
   const name = slip.name ?? (myName || t("kyuryo.you"));
   return (
     <div
-      className="rounded-2xl border-2 border-[#9cc3a8] bg-white p-3 shadow-sm"
+      className="print-sheet px-4 pt-4 pb-3"
+      style={{ "--band": BAND } as CSSProperties}
       data-testid="slip"
     >
-      <div className="mb-2 flex flex-wrap items-end gap-x-4 gap-y-1 border-b-2 border-[#2f6f5b] pb-1">
-        <p className="text-xl font-black text-[#2f6f5b]">
+      <div className="mb-1 flex flex-wrap items-end gap-x-4 gap-y-1">
+        <p className="text-2xl font-black text-[#2f6f5b]">
           <RubyText text={`${t("kyuryo.slipTitle")} ${slip.month}`} />
         </p>
-        <p className="text-sm font-bold text-[#57606a]">
+        <p className="text-sm font-bold text-[#6b5a4a]">
           <RubyText text={slip.payday} />
         </p>
         <p className="ml-auto text-base font-extrabold">
           <RubyText text={`${name} ${t("kyuryo.sama")}`} />
         </p>
       </div>
-      <p className="mt-1 text-sm font-extrabold text-[#2f6f5b]">
+      <p className="tag tag-teal mt-1 mb-1">
         <RubyText text={t("kyuryo.kintai")} />
       </p>
-      <div className="grid grid-cols-3 gap-x-2 text-base">
+      <div className="grid grid-cols-3 gap-x-2 text-base max-sm:grid-cols-2">
         {slip.kintai.map((r) => (
           <SlipRow
             onPick={onPick}
@@ -126,9 +122,9 @@ export function SlipView({
           />
         ))}
       </div>
-      <div className="mt-2 grid grid-cols-2 gap-3 text-base">
+      <div className="mt-2 grid grid-cols-2 gap-4 text-base max-sm:gap-1.5 max-sm:text-sm">
         <div>
-          <p className="text-sm font-extrabold text-[#2f6f5b]">
+          <p className="tag tag-green mb-1">
             <RubyText text={t("kyuryo.shikyu")} />
           </p>
           {slip.shikyu.map((r) => (
@@ -141,7 +137,7 @@ export function SlipView({
               right={yen(r.yen)}
             />
           ))}
-          <div className="mt-1 rounded-lg bg-[#eef7ef]" data-hint-target="kyuryo-totals">
+          <div className="mt-1 rounded-xl bg-[#dff3e2]" data-hint-target="kyuryo-totals">
             <SlipRow
               onPick={onPick}
               marks={marks}
@@ -152,7 +148,7 @@ export function SlipView({
           </div>
         </div>
         <div>
-          <p className="text-sm font-extrabold text-[#9a4a2a]">
+          <p className="tag tag-coral mb-1">
             <RubyText text={t("kyuryo.kojo")} />
           </p>
           {slip.kojo.map((r) => (
@@ -165,7 +161,7 @@ export function SlipView({
               right={yen(r.yen)}
             />
           ))}
-          <div className="mt-1 rounded-lg bg-[#fbefe6]" data-hint-target="kyuryo-totals">
+          <div className="mt-1 rounded-xl bg-[#ffe7da]" data-hint-target="kyuryo-totals">
             <SlipRow
               onPick={onPick}
               marks={marks}
@@ -177,14 +173,17 @@ export function SlipView({
         </div>
       </div>
       <div
-        className="mt-2 flex items-center justify-between rounded-xl px-3 py-1.5 text-white"
+        className="mt-2 flex items-center justify-between rounded-2xl px-4 pt-2 pb-1 text-white"
         style={{ background: BAND }}
         data-testid="slip-row-tedori"
       >
         <span className="text-lg font-extrabold">
           <RubyText text={t("kyuryo.tedori")} />
         </span>
-        <span className="text-2xl font-black tabular-nums" data-testid="slip-tedori">
+        <span
+          className="text-3xl leading-tight font-black whitespace-nowrap tabular-nums max-sm:text-xl"
+          data-testid="slip-tedori"
+        >
           {hideTedori ? t("kyuryo.hidden") : yen(tt.tedori)}
         </span>
       </div>
@@ -206,13 +205,13 @@ function SlipRow({
   marks: Record<string, "ok" | "ng">;
 }) {
   const mark = marks[id];
-  const cls = `flex w-full items-center justify-between gap-2 border-b border-[#e3ebe4] px-2 py-0.5 text-left ${
+  const cls = `flex w-full items-center justify-between gap-2 rounded-xl px-2.5 pt-2 pb-1 text-left leading-snug max-sm:gap-0.5 max-sm:px-1 ${
     mark === "ok"
-      ? "bg-[#dff3e6]"
+      ? "bg-[#cdeedb]"
       : mark === "ng"
-        ? "bg-[#fbe3df]"
+        ? "bg-[#ffdcd5]"
         : onPick
-          ? "hover:bg-[#fff4cf]"
+          ? "hover:outline-4 hover:-outline-offset-2 hover:outline-[#ffcf4a]"
           : ""
   }`;
   const inner = (
@@ -220,7 +219,7 @@ function SlipRow({
       <span className="font-bold">
         <RubyText text={label} />
       </span>
-      <span className="font-extrabold tabular-nums">{right}</span>
+      <span className="shrink-0 font-extrabold whitespace-nowrap tabular-nums">{right}</span>
     </>
   );
   return onPick ? (
@@ -237,8 +236,7 @@ function SlipRow({
 function Feedback({ ok, text }: { ok: boolean; text: string }) {
   return (
     <p
-      className="rounded-xl bg-white px-3 py-2 text-lg font-extrabold"
-      style={{ color: ok ? GREEN : RED }}
+      className={`text-lg ${ok ? "say-ok" : "say-ng"}`}
       data-testid="meisai-fb"
       data-ok={ok ? "1" : "0"}
     >
@@ -251,7 +249,7 @@ function DoneButton({ onDone, label = "kyuryo.next" }: { onDone: () => void; lab
   return (
     <button
       type="button"
-      className="btn btn-primary min-h-12 self-end px-6 text-lg"
+      className="btn btn-primary min-h-14 self-end px-8 text-xl"
       onClick={onDone}
       data-testid="meisai-done"
     >
@@ -263,9 +261,9 @@ function DoneButton({ onDone, label = "kyuryo.next" }: { onDone: () => void; lab
 /** 2つの 列（左に 明細・右に すること）。 */
 function Columns({ left, right }: { left: React.ReactNode; right: React.ReactNode }) {
   return (
-    <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto p-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <div className="grid min-h-0 flex-1 gap-x-5 gap-y-3 overflow-y-auto px-4 pt-3 pb-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       <div className="min-w-0">{left}</div>
-      <div className="flex min-w-0 flex-col gap-3">{right}</div>
+      <div className="flex min-w-0 flex-col justify-center gap-3">{right}</div>
     </div>
   );
 }
@@ -283,13 +281,19 @@ function Read({ onDone }: { onDone: () => void }) {
       right={
         q ? (
           <>
-            <p className="text-sm font-extrabold text-[#57606a]" data-testid="meisai-count">
-              {`${i + 1} / ${KYURYO.quiz.length}`}
-            </p>
-            <p className="text-xl font-extrabold" data-testid="meisai-q" data-q={q.id}>
-              <RubyText text={q.ask} />
-            </p>
-            <div className="flex flex-col gap-2">
+            <MateAsk>
+              <span className="tag tag-green mb-1" data-testid="meisai-count">
+                {`${i + 1} / ${KYURYO.quiz.length}`}
+              </span>
+              <p
+                className="text-2xl leading-relaxed font-black"
+                data-testid="meisai-q"
+                data-q={q.id}
+              >
+                <RubyText text={q.ask} />
+              </p>
+            </MateAsk>
+            <div className="flex flex-col gap-3">
               {q.options.map((o, k) => {
                 const row = rowOf(slip, o.row);
                 const text = q.show === "yen" ? yen(row?.yen ?? 0) : (row?.label ?? o.row);
@@ -297,7 +301,7 @@ function Read({ onDone }: { onDone: () => void }) {
                   <button
                     key={o.row}
                     type="button"
-                    className="btn btn-ghost min-h-12 justify-start px-4 text-lg"
+                    className="opt text-xl"
                     disabled={answered}
                     onClick={() => {
                       const ok = Boolean(o.correct);
@@ -307,7 +311,10 @@ function Read({ onDone }: { onDone: () => void }) {
                     data-testid={`meisai-opt-${k}`}
                     data-correct={o.correct ? "1" : undefined}
                   >
-                    <RubyText text={text} />
+                    <OptHand />
+                    <span className="min-w-0">
+                      <RubyText text={text} />
+                    </span>
                   </button>
                 );
               })}
@@ -322,7 +329,7 @@ function Read({ onDone }: { onDone: () => void }) {
               ) : (
                 <button
                   type="button"
-                  className="btn btn-primary min-h-12 self-end px-6 text-lg"
+                  className="btn btn-primary min-h-14 self-end px-8 text-xl"
                   onClick={() => {
                     setI(i + 1);
                     setFb(null);
@@ -355,9 +362,11 @@ function Keisan({ onDone }: { onDone: () => void }) {
       left={<SlipView slip={slip} hideTedori={!fb?.ok} />}
       right={
         <>
-          <p className="text-xl font-extrabold">
-            <RubyText text={t("kyuryo.keisan.ask")} />
-          </p>
+          <MateAsk pose="build">
+            <p className="text-2xl leading-relaxed font-black">
+              <RubyText text={t("kyuryo.keisan.ask")} />
+            </p>
+          </MateAsk>
           {/* 3段の ヒント（docs/design/12_1日目の流れ.md §3-3: 1 総支給額・控除 → 2 合計の 行が 光る → 3 式） */}
           {!fb?.ok && <HintLadder ladder={KYURYO.keisan.ladder} />}
           <div className="flex items-center gap-2">
@@ -383,7 +392,7 @@ function Keisan({ onDone }: { onDone: () => void }) {
           {!fb?.ok && (
             <button
               type="button"
-              className="btn btn-primary min-h-12 self-end px-6 text-lg"
+              className="btn btn-primary min-h-14 self-end px-8 text-xl"
               disabled={!text.trim()}
               onClick={check}
               data-testid="meisai-keisan-check"
@@ -416,10 +425,7 @@ function Machigai({ onDone }: { onDone: () => void }) {
       left={<SlipView slip={slip} onPick={pick} marks={marks} />}
       right={
         <>
-          <div
-            className="rotate-[-1deg] rounded-xl border-2 border-dashed border-[#c9a36a] bg-[#fff9e0] p-3 shadow-sm"
-            data-testid="meisai-memo"
-          >
+          <div className="sticky-note px-5 pt-5 pb-4" data-testid="meisai-memo">
             <p className="mb-1 font-extrabold text-[#7a5418]">
               <RubyText text={t("kyuryo.machigai.memo")} />
             </p>
@@ -429,9 +435,11 @@ function Machigai({ onDone }: { onDone: () => void }) {
               </p>
             ))}
           </div>
-          <p className="text-xl font-extrabold">
-            <RubyText text={t("kyuryo.machigai.ask")} />
-          </p>
+          <MateAsk pose="listen">
+            <p className="text-2xl leading-relaxed font-black">
+              <RubyText text={t("kyuryo.machigai.ask")} />
+            </p>
+          </MateAsk>
           {fb && <Feedback ok={fb.ok} text={fb.text} />}
           {fb?.ok && <DoneButton onDone={onDone} />}
         </>
@@ -459,8 +467,8 @@ function Kakei({ onDone }: { onDone: () => void }) {
     playSfx(m ? "ng" : "ok");
   };
   return (
-    <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto p-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <section className="flex flex-col gap-1.5 rounded-2xl border-2 border-[#9cc3a8] bg-white p-3">
+    <div className="grid min-h-0 flex-1 gap-x-5 gap-y-3 overflow-y-auto px-4 pt-3 pb-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <section className="print-sheet flex flex-col gap-1.5 px-4 pt-4 pb-3">
         <p className="flex items-center justify-between text-lg font-extrabold">
           <RubyText text={t("kyuryo.tedoriShort")} />
           <span className="text-2xl font-black tabular-nums">{yen(tedori)}</span>
@@ -471,7 +479,7 @@ function Kakei({ onDone }: { onDone: () => void }) {
             className="grid grid-cols-[1.6rem_8.5rem_1fr_6.5rem] items-center gap-2"
           >
             <span aria-hidden className="text-xl">
-              {x.icon}
+              <EmojiText text={x.icon} />
             </span>
             <span className="text-base font-bold">
               <RubyText text={x.label} />
@@ -483,7 +491,7 @@ function Kakei({ onDone }: { onDone: () => void }) {
               step={b.step}
               value={vals[x.id] ?? 0}
               onChange={(e) => setVals((p) => ({ ...p, [x.id]: Number(e.target.value) }))}
-              className="accent-[#2f6f5b]"
+              className="h-6 w-full cursor-pointer accent-[#2aa06a]"
               aria-label={x.label}
               data-testid={`meisai-slider-${x.id}`}
             />
@@ -491,7 +499,7 @@ function Kakei({ onDone }: { onDone: () => void }) {
           </label>
         ))}
         <p
-          className="mt-1 rounded-xl px-3 py-2 text-lg font-extrabold text-white"
+          className="mt-1 rounded-2xl px-4 pt-3 pb-1.5 text-xl leading-snug font-extrabold text-white"
           style={{ background: over ? RED : BAND }}
           data-testid="meisai-left"
           data-over={over ? "1" : "0"}
@@ -505,13 +513,15 @@ function Kakei({ onDone }: { onDone: () => void }) {
           />
         </p>
       </section>
-      <section className="flex flex-col gap-2">
-        <p className="text-xl font-extrabold">
-          <RubyText text={t("kyuryo.yosan.ask")} />
-        </p>
+      <section className="flex flex-col justify-center gap-3">
+        <MateAsk>
+          <p className="text-2xl leading-relaxed font-black">
+            <RubyText text={t("kyuryo.yosan.ask")} />
+          </p>
+        </MateAsk>
         <button
           type="button"
-          className="btn btn-ghost min-h-9 self-start px-3 py-1 text-sm"
+          className="btn btn-sub min-h-11 self-start px-4 text-base"
           onClick={() => setHint((h) => !h)}
           data-testid="meisai-hint"
         >
@@ -525,7 +535,7 @@ function Kakei({ onDone }: { onDone: () => void }) {
         <input
           type="text"
           lang="ja"
-          className="text-ink min-h-12 rounded-2xl border-2 border-[#d8e6da] bg-white px-4 text-xl font-bold outline-none focus:border-[#2f6f5b]"
+          className="input text-xl"
           value={text}
           disabled={sent}
           onChange={(e) => {
@@ -541,7 +551,7 @@ function Kakei({ onDone }: { onDone: () => void }) {
         {!sent && (
           <button
             type="button"
-            className="btn btn-primary min-h-12 self-end px-6 text-lg"
+            className="btn btn-primary min-h-14 self-end px-8 text-xl"
             disabled={!text.trim()}
             onClick={send}
             data-testid="meisai-yosan-send"
@@ -550,25 +560,17 @@ function Kakei({ onDone }: { onDone: () => void }) {
           </button>
         )}
         {miss && (
-          <p className="text-lg font-extrabold text-[#b45a0c]" data-testid="meisai-yosan-miss">
+          <p className="say-ng text-lg" data-testid="meisai-yosan-miss">
             <RubyText text={t(YOSAN_MISS_KEY[miss])} />
           </p>
         )}
         {sent && (
-          <p
-            className="text-lg font-extrabold"
-            style={{ color: GREEN }}
-            data-testid="meisai-yosan-ok"
-          >
+          <p className="say-ok text-lg" data-testid="meisai-yosan-ok">
             <RubyText text={t("kyuryo.yosan.ok")} />
           </p>
         )}
         {sent && over && (
-          <p
-            className="text-lg font-extrabold"
-            style={{ color: RED }}
-            data-testid="meisai-over-note"
-          >
+          <p className="say-ng text-lg" data-testid="meisai-over-note">
             <RubyText text={t("kyuryo.kakei.fix")} />
           </p>
         )}

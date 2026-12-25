@@ -40,6 +40,7 @@ import { usePageEdit } from "@/ui/miseru/use-page-edit";
 import { useVoice } from "@/ui/miseru/use-voice";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 
 const { ui: UI } = MISERU;
 
@@ -364,12 +365,12 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
               disabled={away || next !== null}
               aria-pressed={view === id}
               onClick={() => void show(id)}
-              className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-0 pt-1 text-center text-[11px] leading-tight font-extrabold tracking-tighter sm:text-xs ${view === id ? "border-[#136848] bg-[#177a53] text-white [&_rt]:text-white" : shown.includes(id) ? "border-[#1f7a52] bg-[#e3f4ea]" : "border-[#c9b896] bg-white"}`}
+              className={`pick-card min-h-16! flex-col items-center justify-center gap-0 px-0.5! pt-1 pb-0.5 text-center text-sm leading-tight font-extrabold tracking-tighter ${shown.includes(id) ? "bg-[#cdeedb]!" : ""}`}
               data-testid={`miseru-tab-${id}`}
               data-shown={shown.includes(id)}
             >
-              <span className="text-lg leading-none" aria-hidden>
-                {s.icon}
+              <span className="text-2xl leading-none" aria-hidden>
+                <EmojiText text={s.icon} />
               </span>
               <span>
                 <RubyText text={s.label} />
@@ -381,14 +382,14 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
 
       {/* いまの 話 */}
       <div
-        className="cream-box flex min-h-24 flex-col gap-1 rounded-2xl px-3 py-2"
+        className="flex min-h-24 flex-col gap-1 rounded-[1.6rem] bg-white px-4 pt-3 pb-2 shadow-[var(--lift-s)]"
         data-testid="miseru-talk"
         data-who={talk.who}
         data-playing={playing}
       >
         {talk.you && (
           <p className="text-base leading-[1.9] font-bold" data-testid="miseru-you">
-            <span className="mr-1.5 rounded-full bg-[#6e5648] px-2 pt-1 pb-0.5 text-xs font-extrabold text-white [&_rt]:text-white">
+            <span className="mr-1.5 rounded-full bg-[#6e5648] px-3 pt-2 pb-0.5 text-sm font-extrabold text-white [&_rt]:text-white">
               <RubyText text={UI.you} />
             </span>
             <RubyText text={talk.you} />
@@ -398,7 +399,7 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
           <div className="flex flex-col gap-0.5">
             <div className="flex min-h-8 items-center justify-between gap-2">
               <span
-                className={`rounded-full px-2.5 pt-3 pb-1.5 text-sm leading-none font-extrabold text-white [&_rt]:text-white ${talk.who === "hendy" ? "bg-[#b5482a]" : "bg-[#2f6b4f]"}`}
+                className={`rounded-full px-4 pt-3 pb-1.5 text-base leading-none font-extrabold text-white [&_rt]:text-white ${talk.who === "hendy" ? "bg-[#b5482a]" : "bg-[#2f6b4f]"}`}
               >
                 <RubyText text={t(`speaker.${talk.who}` as UiKey)} />
               </span>
@@ -417,10 +418,12 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
         )}
         {kao && (
           <p
-            className="flex items-center gap-2 rounded-xl bg-[#fff1c9] px-2.5 pt-2 pb-1 text-lg leading-[1.8] font-extrabold"
+            className="flex items-center gap-2 rounded-[1.2rem] bg-[#ffeeb8] px-3 pt-2 pb-1 text-lg leading-[1.8] font-extrabold"
             data-testid="miseru-kao"
           >
-            <span aria-hidden>👀</span>
+            <span aria-hidden>
+              <EmojiPic ch="👀" />
+            </span>
             <span>
               <GlossText text={fill(UI.kao.replace("%name%", "%nickname%"), vars)} />
             </span>
@@ -433,7 +436,7 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
           type="button"
           // 小さい 画面でも「つぎへ」が 見える 所まで 動かす
           ref={(el) => el?.scrollIntoView({ block: "nearest" })}
-          className="btn btn-primary self-end"
+          className="btn btn-primary min-h-14 self-end px-8 text-xl"
           onClick={() => {
             if (next === "modoru") void modoru();
             else {
@@ -452,7 +455,7 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
           {memos.length > 0 && (
             <div className="flex flex-col gap-1.5" data-testid="miseru-new-memos">
               <p className="text-base leading-[1.8] font-extrabold">
-                📒 <RubyText text={UI.newMemo} />
+                <EmojiPic ch="📒" /> <RubyText text={UI.newMemo} />
                 <span className="ml-1.5 text-sm font-bold">
                   <RubyText text={UI.newMemoLead} />
                 </span>
@@ -464,10 +467,12 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
                     type="button"
                     disabled={playing}
                     onClick={() => edit.give(z.id)}
-                    className="flex items-center gap-1.5 rounded-2xl border-2 border-[#c9a35a] bg-[#fff6d8] px-2.5 pt-2 pb-1 text-base leading-tight font-extrabold hover:bg-[#ffefbe]"
+                    className="pick-card flex min-h-0! items-center gap-1.5 bg-[#ffeeb8]! px-3 pt-2.5 pb-1.5 text-base leading-tight font-extrabold"
                     data-testid={`miseru-memo-${z.id}`}
                   >
-                    <span aria-hidden>{z.icon}</span>
+                    <span aria-hidden>
+                      <EmojiText text={z.icon} />
+                    </span>
                     <RubyText text={z.label} />
                   </button>
                 ))}
@@ -482,10 +487,12 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
                 role="tab"
                 aria-selected={tab === id}
                 onClick={() => setTab(id)}
-                className={`rounded-xl border-2 px-2 pt-3 pb-1 text-base leading-tight font-extrabold ${tab === id ? "border-[#4a382c] bg-[#4a382c] text-white [&_rt]:text-white" : "border-[#c9b896] bg-white"}`}
+                className={`rounded-full px-2 pt-3.5 pb-2 text-base leading-tight font-extrabold ${tab === id ? "bg-[#1d7a86] text-white [&_rt]:text-white" : "cursor-pointer bg-[#f7ebd0] hover:bg-[#ffe9a8]"}`}
                 data-testid={`miseru-mode-${id}`}
               >
-                <span aria-hidden>{id === "shacho" ? "🗣️" : "🤖"}</span>{" "}
+                <span aria-hidden>
+                  <EmojiText text={id === "shacho" ? "🗣️" : "🤖"} />
+                </span>{" "}
                 <RubyText text={id === "shacho" ? UI.talkShacho : UI.askAi} />
               </button>
             ))}
@@ -506,7 +513,7 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
                 onClick={() => void close(`${UI.close}。`)}
                 data-testid="miseru-close"
               >
-                🙇 <RubyText text={UI.close} />
+                <EmojiPic ch="🙇" /> <RubyText text={UI.close} />
               </button>
             </>
           ) : (

@@ -25,6 +25,7 @@ import { RubyText } from "@/ui/RubyText";
 import { PriorityChip } from "@/ui/hud/TicketsPanel";
 import { TestPanel } from "@/ui/hud/TestPanel";
 import { testModeOf } from "@/lib/test-koumoku";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { GeninPanel } from "@/ui/yoyaku/GeninPanel";
 import { ProdSite } from "@/ui/yoyaku/GeninSite";
 import { HyoTasu } from "@/ui/yoyaku/HyoTasu";
@@ -90,64 +91,64 @@ function IncidentMain({ mode: rawMode, onDone }: { mode: string; onDone: () => v
 
   return (
     <div
-      className="pointer-events-auto fixed inset-0 z-20 flex items-center justify-center bg-[#3b2c23]/45 px-1 pt-[var(--hud-bar)] pb-1 sm:px-2 sm:pb-2"
+      className="veil pointer-events-auto fixed inset-0 z-20 flex items-center justify-center px-1 pt-[var(--hud-bar)] pb-1 sm:px-2 sm:pb-2"
       data-testid="incident"
       data-mode={mode}
       data-done={done}
     >
-      <div className="glass pop text-ink flex h-full w-full flex-col overflow-hidden rounded-[20px] border-[3px] border-[#e6d4b3] bg-[#fffdf7] shadow-2xl">
+      <div className="laptop pop text-ink flex h-full w-full flex-col overflow-hidden">
         {/* パソコンの 上バー */}
-        <header className="flex flex-wrap items-center gap-2.5 border-b-2 border-[#efe2c6] bg-[#235d6e] px-4 py-1.5 text-white">
-          <span className="rounded-full bg-[#b3261e] px-3 py-0.5 text-sm font-extrabold text-white">
-            {fixed ? "🟢" : "🚨"} <RubyText text={t("incident.app")} />
+        <header className="work-head flex flex-wrap items-center gap-2.5 px-5 py-2.5 text-white">
+          <span className="rounded-full bg-[#c14a38] px-4 pt-3 pb-1 text-lg leading-tight font-extrabold text-white">
+            <EmojiText text={fixed ? "🟢" : "🚨"} /> <RubyText text={t("incident.app")} />
           </span>
-          <span className="rounded-full bg-[#3b2c23]/55 px-3 py-0.5 text-sm font-extrabold text-white">
+          <span className="rounded-full bg-white/20 px-4 pt-3 pb-1 text-lg leading-tight font-extrabold text-white">
             <RubyText text={t(`incident.step.${mode}` as UiKey)} />
           </span>
         </header>
         <p
-          className="lead-band px-4 py-1 text-lg leading-[2] font-extrabold"
+          className="lead-band px-5 pt-3.5 pb-1.5 text-lg leading-snug font-extrabold"
           role="status"
           data-testid="incident-lead"
         >
-          👉 <RubyText text={ask} />
+          <EmojiPic ch="👉" /> <RubyText text={ask} />
         </p>
 
-        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-2 p-2">
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-4 px-5 pt-3 pb-4 max-md:auto-rows-max max-md:grid-cols-1 max-md:overflow-y-auto">
           {/* 左: 本番の サイト（幅を 切りかえる） */}
-          <section className="flex min-h-0 flex-col overflow-hidden rounded-2xl border-2 border-[#cdbb97] bg-white">
-            <div className="flex items-center gap-2 bg-[#efe3c8] px-3 py-1">
+          <section className="paper-card flex min-h-0 flex-col overflow-hidden">
+            <div className="flex items-center gap-2 bg-[#efe3c8] px-4 py-1.5">
               <span aria-hidden className="flex gap-1">
                 <i className="h-3 w-3 rounded-full bg-[#e8786e]" />
                 <i className="h-3 w-3 rounded-full bg-[#f2c14e]" />
                 <i className="h-3 w-3 rounded-full bg-[#7fc48a]" />
               </span>
               <span className="min-w-0 flex-1 truncate rounded-full bg-white px-3 py-0.5 text-sm font-bold text-[#5c463a]">
-                🔒 {incident.site.url}
+                <EmojiPic ch="🔒" /> {incident.site.url}
               </span>
               {(["pc", "sp"] as const).map((d) => (
                 <button
                   key={d}
                   type="button"
                   aria-pressed={device === d}
-                  className={`rounded-full px-3 py-0.5 text-sm font-extrabold text-white ${device === d ? "bg-[#235d6e] ring-2 ring-[#f2c14e]" : "bg-[#7a6a58] hover:bg-[#5c463a]"}`}
+                  className={`rounded-full px-4 pt-3 pb-1 text-base leading-snug font-extrabold text-white ${device === d ? "bg-[#1f7a86] ring-[3px] ring-[#ffcf4a]" : "bg-[#7a6a58] hover:bg-[#5c463a]"}`}
                   onClick={() => {
                     playSfx("click");
                     setDevice(d);
                   }}
                   data-testid={`incident-device-${d}`}
                 >
-                  {DEVICE_ICON[d]} <RubyText text={t(DEVICE_LABEL[d])} />
+                  <EmojiText text={DEVICE_ICON[d]} /> <RubyText text={t(DEVICE_LABEL[d])} />
                 </button>
               ))}
             </div>
             <div
-              className={`min-h-0 flex-1 overflow-hidden ${device === "sp" ? "grid place-items-center bg-[#d9d2c3] p-2" : ""}`}
+              className={`min-h-0 flex-1 overflow-hidden ${device === "sp" ? "grid place-items-center bg-[#f3e6cc] p-2" : ""}`}
             >
               <div
                 className={
                   device === "sp"
-                    ? "relative h-full max-h-[560px] w-[300px] overflow-hidden rounded-[30px] border-[8px] border-[#2b2b2b] bg-white shadow-xl"
+                    ? "relative h-full max-h-[560px] w-[300px] overflow-hidden rounded-[34px] border-[9px] border-[#35525e] bg-white shadow-[var(--lift-s)]"
                     : "relative h-full w-full overflow-hidden"
                 }
                 data-testid="incident-viewport"
@@ -165,7 +166,7 @@ function IncidentMain({ mode: rawMode, onDone }: { mode: string; onDone: () => v
           </section>
 
           {/* 右: する こと */}
-          <section className="cream-box flex min-h-0 flex-col gap-2 overflow-y-auto rounded-2xl p-3">
+          <section className="cream-box flex min-h-0 flex-col gap-3 overflow-y-auto rounded-[1.6rem] px-5 pt-4 pb-4">
             {mode === "issue" ? (
               <IssueForm
                 logId={`incident:${incident.id}`}
@@ -225,7 +226,8 @@ function CheckSteps({
   return (
     <>
       <h3 className="text-lg font-extrabold">
-        🔁 <RubyText text={t(mode === "repro" ? "incident.reproTitle" : "incident.verifyTitle")} />
+        <EmojiPic ch="🔁" />{" "}
+        <RubyText text={t(mode === "repro" ? "incident.reproTitle" : "incident.verifyTitle")} />
       </h3>
       <p className="text-cocoa text-base font-bold">
         <RubyText text={spec.hint} />
@@ -236,18 +238,18 @@ function CheckSteps({
           return (
             <li
               key={i}
-              className="flex items-center gap-2 rounded-xl bg-white px-3 py-1.5"
+              className="paper-card flex items-center gap-3 px-4 pt-2 pb-1.5"
               data-testid={`incident-step-${i}`}
               data-result={r === null ? "" : r ? "ok" : "ng"}
             >
               <span className="text-2xl" aria-hidden>
-                {DEVICE_ICON[s.device]}
+                <EmojiText text={DEVICE_ICON[s.device]} />
               </span>
               <span className="min-w-0 flex-1 text-base leading-[2] font-extrabold">
                 <RubyText text={s.text} />
               </span>
               <span
-                className={`shrink-0 rounded-full px-2.5 py-0.5 text-sm font-extrabold text-white ${r === null ? "bg-[#8c7a66]" : r ? "bg-[#1f7a55]" : "bg-[#b3261e]"}`}
+                className={`shrink-0 rounded-full px-3 pt-2.5 pb-1 text-sm leading-tight font-extrabold text-white ${r === null ? "bg-[#8c7a66]" : r ? "bg-[#1f7a55]" : "bg-[#c14a38]"}`}
               >
                 <RubyText
                   text={t(
@@ -268,7 +270,7 @@ function CheckSteps({
       {/* 再現: どんな ときに 起きるか（読む 確認。選択式で よい） */}
       {mode === "repro" && tried && (
         <div className="flex flex-col gap-1.5" data-testid="incident-question">
-          <p className="ask-box rounded-xl px-3 py-1 text-lg leading-[2] font-extrabold">
+          <p className="ask-box rounded-[1.6rem] px-5 pt-3.5 pb-2 text-xl leading-snug font-extrabold">
             <RubyText text={q.ask} />
           </p>
           <div className="flex flex-col gap-1.5">
@@ -277,7 +279,8 @@ function CheckSteps({
                 key={i}
                 type="button"
                 disabled={answered}
-                className={`rounded-xl border-2 px-3 py-1 text-left text-lg leading-[2] font-extrabold ${picked === i ? "border-[#235d6e] bg-[#e3f1f4]" : "border-[#d9c49d] bg-white hover:bg-[#fff8ea]"}`}
+                className="pick-card px-5 pt-3 pb-1.5 text-left text-lg leading-snug font-extrabold"
+                data-on={picked === i ? "true" : undefined}
                 onClick={() => {
                   playSfx(o.correct ? "ok" : "ng");
                   logAnswer({
@@ -298,7 +301,7 @@ function CheckSteps({
           <GlossChips texts={q.options.map((o) => o.text)} ask={q.ask} />
           {picked !== null && (
             <p
-              className={`rounded-xl px-3 py-1 text-lg leading-[2] font-extrabold text-white ${answered ? "bg-[#1f7a55]" : "bg-[#a3352c]"}`}
+              className={`text-lg leading-relaxed ${answered ? "say-ok" : "say-ng"}`}
               role="status"
               data-testid="incident-verdict"
               data-ok={answered}
@@ -311,18 +314,18 @@ function CheckSteps({
 
       {mode === "verify" && solved && (
         <p
-          className="rounded-xl bg-[#1f7a55] px-3 py-1 text-lg leading-[2] font-extrabold text-white"
+          className="say-ok text-lg leading-relaxed"
           role="status"
           data-testid="incident-verdict"
           data-ok="true"
         >
-          🎉 <RubyText text={incident.verify.done} />
+          <EmojiPic ch="🎉" /> <RubyText text={incident.verify.done} />
         </p>
       )}
       {solved && (
         <button
           type="button"
-          className="btn btn-primary mt-auto min-h-12 self-end px-8 text-lg"
+          className="btn btn-primary mt-auto min-h-14 self-end px-8 text-xl"
           onClick={onDone}
           data-testid="incident-next"
         >
@@ -431,30 +434,32 @@ export function IssueForm({
   if (made !== null)
     return (
       <div className="flex flex-col gap-2" data-testid="incident-made" data-no={made}>
-        <p className="rounded-xl bg-[#1f7a55] px-3 py-1 text-lg leading-[2] font-extrabold text-white">
-          🎉 <RubyText text={t("issue.made", { no: made })} />
+        <p className="say-ok text-lg leading-relaxed">
+          <EmojiPic ch="🎉" /> <RubyText text={t("issue.made", { no: made })} />
         </p>
-        <div className="overflow-hidden rounded-xl border border-[#d0d7de] bg-white text-[#1f2328]">
-          <p className="flex flex-wrap items-center gap-x-2 bg-[#24292f] px-3 py-0.5 text-sm leading-[2.2] font-extrabold text-white">
-            <span aria-hidden>🐙</span>
+        <div className="paper-card text-ink overflow-hidden">
+          <p className="flex flex-wrap items-center gap-x-2 bg-[#33454f] px-3 py-0.5 text-sm leading-[2.2] font-extrabold text-white">
+            <span aria-hidden>
+              <EmojiPic ch="🐙" />
+            </span>
             <span>{repo}</span>
             <span>· Issues</span>
           </p>
           <p className="flex flex-wrap items-center gap-2 px-3 py-1 text-lg leading-[2.2] font-extrabold">
             <RubyText text={texts.title.trim()} />
-            <span className="font-bold text-[#57606a]">#{made}</span>
-            <span className="rounded-full bg-[#b3261e] px-2 text-xs leading-[1.6] font-extrabold text-white">
+            <span className="font-bold text-[#6b5a4a]">#{made}</span>
+            <span className="rounded-full bg-[#c14a38] px-2 text-sm leading-[1.6] font-extrabold text-white">
               bug
             </span>
             {priority && <PriorityChip priority={priority} />}
           </p>
-          <p className="px-3 pb-1 text-sm font-bold text-[#57606a]">
-            👤 <RubyText text={nickname || t("ticket.you")} />
+          <p className="px-3 pb-1 text-sm font-bold text-[#6b5a4a]">
+            <EmojiPic ch="👤" /> <RubyText text={nickname || t("ticket.you")} />
           </p>
         </div>
         <button
           type="button"
-          className="btn btn-primary min-h-12 self-end px-8 text-lg"
+          className="btn btn-primary min-h-14 self-end px-8 text-xl"
           onClick={onDone}
           data-testid="incident-next"
         >
@@ -476,16 +481,18 @@ export function IssueForm({
 
   return (
     <div className="flex flex-col gap-1.5" data-testid="incident-issue">
-      <p className="flex flex-wrap items-center gap-x-2 rounded-xl bg-[#24292f] px-3 py-0.5 text-sm leading-[2.2] font-extrabold text-white">
-        <span aria-hidden>🐙</span>
+      <p className="flex flex-wrap items-center gap-x-2 rounded-2xl bg-[#33454f] px-4 py-1 text-sm leading-[2.2] font-extrabold text-white">
+        <span aria-hidden>
+          <EmojiPic ch="🐙" />
+        </span>
         <span>{repo}</span>
         <span>· New issue</span>
       </p>
       <p
-        className="ask-box rounded-xl px-3 py-1 text-base leading-[2] font-extrabold"
+        className="ask-box rounded-[1.6rem] px-4 pt-3 pb-1.5 text-base leading-snug font-extrabold"
         data-testid="incident-point"
       >
-        🎯 <RubyText text={spec.point} />
+        <EmojiPic ch="🎯" /> <RubyText text={spec.point} />
       </p>
       {(["title", "where", "action", "actual", "expected"] as const).map((id) => (
         <label key={id} className="flex flex-col">
@@ -502,14 +509,14 @@ export function IssueForm({
               value={texts[id]}
               maxLength={60}
               onChange={(e) => edit(id, e.target.value)}
-              className="min-w-0 flex-1 rounded-xl border-2 border-[#d9c49d] bg-white px-3 py-1 text-base font-bold text-[#3b2c23] focus:border-[#1f9b6c] focus:outline-none"
+              className="input min-w-0 flex-1 text-base text-[#3b2c23]"
               data-testid={`incident-input-${id}`}
             />
             <span data-testid={`incident-item-${id}`} data-ok={res ? res.items[id] : ""}>
               {mark(res?.items[id])}
             </span>
           </span>
-          <span className="text-cocoa text-xs leading-[2] font-bold">
+          <span className="text-cocoa text-sm leading-[2] font-bold">
             <RubyText text={t("mail.frame")} />
             {"："}
             <RubyText text={spec[id].frame} />
@@ -518,7 +525,7 @@ export function IssueForm({
       ))}
 
       {/* 重要度（選ぶ）と 理由（書く） */}
-      <div className="flex flex-col gap-1 rounded-xl border-2 border-dashed border-[#d9c49d] bg-white/70 p-2">
+      <div className="paper-card flex flex-col gap-1 px-4 pt-3 pb-3">
         <p className="text-sm font-extrabold">
           <RubyText text={spec.priority.ask} />
         </p>
@@ -528,7 +535,7 @@ export function IssueForm({
               key={p}
               type="button"
               aria-pressed={priority === p}
-              className={`rounded-full px-3 py-0.5 text-base font-extrabold text-white ${priority === p ? "bg-[#235d6e] ring-2 ring-[#f2c14e]" : "bg-[#7a6a58] hover:bg-[#5c463a]"}`}
+              className={`rounded-full px-4 py-1.5 text-base font-extrabold text-white ${priority === p ? "bg-[#1f7a86] ring-[3px] ring-[#ffcf4a]" : "bg-[#7a6a58] hover:bg-[#5c463a]"}`}
               onClick={() => {
                 playSfx("click");
                 setPriority(p);
@@ -552,25 +559,25 @@ export function IssueForm({
             value={texts.why}
             maxLength={60}
             onChange={(e) => edit("why", e.target.value)}
-            className="min-w-0 flex-1 rounded-xl border-2 border-[#d9c49d] bg-white px-3 py-1 text-base font-bold text-[#3b2c23] focus:border-[#1f9b6c] focus:outline-none"
+            className="input min-w-0 flex-1 text-base text-[#3b2c23]"
             data-testid="incident-input-why"
           />
           <span data-testid="incident-item-why" data-ok={res ? res.why : ""}>
             {mark(res?.why)}
           </span>
         </span>
-        <span className="text-cocoa text-xs leading-[2] font-bold">
+        <span className="text-cocoa text-sm leading-[2] font-bold">
           <RubyText text={t("mail.frame")} />
           {"："}
           <RubyText text={spec.priority.why.frame} />
         </span>
       </div>
 
-      <div className="sticky -bottom-3 -mx-3 -mb-3 flex flex-col bg-[#f8efdc]/95 px-3 pt-1.5 pb-3 backdrop-blur-sm">
+      <div className="sticky -bottom-4 -mx-5 -mb-4 flex flex-col bg-[#fdf3dc] px-5 pt-2 pb-4">
         {/* 不合格の 知らせは、送る ボタンの すぐ 上（下に 固定した 所）に 出す。下の 方に 置くと 見えない */}
         {res && !res.passed && (
           <div
-            className="mb-1.5 rounded-xl bg-[#a3352c] px-3 py-1 text-base leading-[2] font-extrabold text-white"
+            className="say-ng mb-1.5 text-base leading-relaxed"
             role="status"
             data-testid="incident-verdict"
             data-ok="false"
@@ -588,7 +595,7 @@ export function IssueForm({
         )}
         <button
           type="button"
-          className="min-h-11 w-full rounded-xl bg-[#1f883d] px-6 text-lg font-extrabold text-white hover:bg-[#1a7f37] disabled:opacity-50"
+          className="btn btn-primary min-h-14 w-full px-6 text-xl"
           disabled={!filled}
           onClick={submit}
           data-testid="incident-submit"
@@ -596,7 +603,7 @@ export function IssueForm({
           Submit new issue
         </button>
         {!filled && (
-          <p className="text-cocoa text-center text-xs font-bold">
+          <p className="text-cocoa text-center text-sm font-bold">
             <RubyText text={t("incident.fillAll")} />
           </p>
         )}

@@ -2,6 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
+import { SoftDiscs } from "@/factory/art-parts";
 import { FLAT } from "@/factory/kit";
 import { JpProp } from "@/factory/jp-props";
 import { Prop, seasonTree, SkyDome } from "@/factory/props";
@@ -19,10 +20,13 @@ import {
   entranceGeometry,
   FRONT_Z,
   gateGeometry,
+  GATE_X,
   groundGeometry,
   OKIBA,
   okibaGeometry,
   PLAZA,
+  PLAZA_EXTENT,
+  plazaPaint,
   ROAD_Z,
   ROOF_Y,
 } from "@/stages/life/gomi-parts";
@@ -59,6 +63,8 @@ import {
   type YubinState,
 } from "@/stages/life/yubin-state";
 import { usePlay } from "@/stages/play-store";
+import { type PaintFloor, pool } from "@/stages/travel-art/drawing";
+import { Surface } from "@/stages/travel-art/surfaces";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
@@ -87,6 +93,23 @@ function sideShot(tag: V3, d: number, angle: number, fov = 46): Shot {
   const side = d * Math.tan(angle);
   return { pos: [tag[0], tag[1], tag[2] + d], look: [tag[0] - side, tag[1], tag[2]], fov };
 }
+
+/** 明かりが 地面と かべに 落ちた 丸い 光。 */
+const POOLS = [
+  { p: [ENTRANCE_X, 0.012, FRONT_Z + 1.5], r: 2.6 },
+  { p: [-0.6, 0.012, ROAD_Z - 0.9], r: 2.8 },
+  { p: [-4.1, 0.012, FRONT_Z + 1.2], r: 2.1 },
+  { p: [-5.7, 0.012, 5.7], r: 1.3 },
+] as const;
+
+/** 夜の 広場（れんがを 青く しずめて、入口・街灯・郵便受けの 明かりの 所だけ 明るく する）。 */
+const nightPlaza: PaintFloor = (ctx) => {
+  plazaPaint(ctx);
+  const [x0, z0, x1, z1] = PLAZA_EXTENT;
+  ctx.fillStyle = "#3a427c80";
+  ctx.fillRect(x0, z0, x1 - x0, z1 - z0);
+  for (const { p, r } of POOLS) pool(ctx, p[0], p[2], r * 1.25, r * 1.1, "#ffd592b0");
+};
 
 export function YubinScene() {
   const door = doorPos(MY_ROOM);
@@ -172,7 +195,7 @@ export function YubinScene() {
   return (
     <>
       {/* 夜の 外: 青い 月の 光と、入口・街灯の あたたかい 光。共通の「night」（駅と 電車）は 地面と 建物が 昼の ように 明るいので 使わない */}
-      <hemisphereLight args={["#9fb0ea", "#55588c", 1.02]} />
+      <hemisphereLight args={["#9db0f4", "#6a6fa8", 1.12]} />
       <directionalLight position={[-5, 9, 6]} intensity={0.72} color="#b4c4ff" />
       <ambientLight intensity={0.3} color="#c3caf5" />
       <SkyDome top="#1d2857" bottom="#6b78bd" clouds={0.3} cloudColor="#8f9be0" />
@@ -187,26 +210,34 @@ export function YubinScene() {
         seed={6}
         night
       />
-      {/* 入口の あかりと 門の 街灯（あたたかい 色） */}
-      <pointLight position={LAMP_POS} intensity={11} distance={8.5} color="#ffd794" />
+      {/* 郵便受けと 入口の 間の あかり（番号が 読める 明るさ）・門柱の 灯 */}
       <pointLight
-        position={[-4.0, 2.4, FRONT_Z + 1.4]}
-        intensity={9}
-        distance={7.5}
-        color="#fff1cf"
+        position={[-3, 2.45, FRONT_Z + 1.6]}
+        intensity={24}
+        distance={9.5}
+        color="#ffdfa6"
+      />
+      <pointLight
+        position={[GATE_X, 1.75, ROAD_Z + 0.5]}
+        intensity={7}
+        distance={7}
+        color="#ffd08a"
       />
       <mesh position={LAMP_POS} raycast={() => null}>
         <cylinderGeometry args={[0.13, 0.13, 0.05, 16]} />
         <meshBasicMaterial color="#fff3c4" />
       </mesh>
       <mesh geometry={ground} material={FLAT} raycast={() => null} />
+      {/* 広場の 小さい 舗装れんが（ごみの ステージと 同じ 絵）と、入口・街灯・郵便受けの 明かりが 落ちた 所 */}
+      <Surface extent={PLAZA_EXTENT} y={0.004} draw={nightPlaza} />
+      <SoftDiscs at={POOLS} color="#ffc877" opacity={0.5} />
       <WalkSurface
         size={[PLAZA.maxX - PLAZA.minX + 2, PLAZA.maxZ - PLAZA.minZ + 2]}
         center={[0, (PLAZA.minZ + PLAZA.maxZ) / 2]}
       />
 
       {/* 建物（コーポさくら）と 入口 */}
-      <ApartmentFront />
+      <ApartmentFront night />
       <NightWindows />
       <mesh geometry={entrance} material={FLAT} raycast={() => null} />
       <Interactable

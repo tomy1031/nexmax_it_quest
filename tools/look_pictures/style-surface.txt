@@ -1,0 +1,6 @@
+Style: a hand-painted material texture for a cozy, bright, soft 3D life-simulation style learning app (fully original design). Gentle gouache-like brushwork, rounded chubby shapes, clean and friendly. NOT a photo, NOT realistic grime.
+Purpose: it will be repeated over 3D walls, floors and furniture and multiplied with a color, so only light and dark matter.
+Color: GRAYSCALE ONLY. The average brightness is middle gray (about 50%). Low contrast: the darkest parts about 25%, the lightest about 75%, most of the image between 42% and 58%.
+View: perfectly flat, straight from the front, no perspective, no vignette, evenly lit, no cast shadows from outside.
+Tiling: it must repeat seamlessly: the left edge continues into the right edge, the top edge into the bottom edge. The pattern fills the whole square edge to edge. No single eye-catching spot that would look repeated.
+Never: text, letters, numbers, logos, borders, frames, people, objects, dirt, stains, scratches.

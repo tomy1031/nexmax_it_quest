@@ -167,7 +167,7 @@ export function drawWoodSign(
     ctx.fillStyle = accent;
     ctx.fill();
   }
-  const size = fitSize(ctx, text, w - h * 1.6, h * 0.44);
+  const size = fitSize(ctx, text, w - h * 1.6, h * 0.5);
   drawRuby(ctx, text, w / 2, h * 0.5 + size * 0.5, {
     size,
     color: "#ffffff",
@@ -202,16 +202,16 @@ export function drawNeonSign(
     ctx.strokeStyle = "#7ff6ff";
     ctx.stroke();
   }
-  const size = fitSize(ctx, text, w * 0.72, h * 0.31);
-  drawRuby(ctx, text, w / 2, h * 0.54, {
+  const size = fitSize(ctx, text, w * 0.72, h * 0.3);
+  drawRuby(ctx, text, w / 2, h * 0.48, {
     size,
     color: "#ffffff",
     rubyColor: "#ffffff",
     align: "center",
     shadow: "#ff7ad9",
   });
-  const s2 = fitSize(ctx, sub, w * 0.72, h * 0.12);
-  drawRuby(ctx, sub, w / 2, h * 0.78, {
+  const s2 = fitSize(ctx, sub, w * 0.78, h * 0.15);
+  drawRuby(ctx, sub, w / 2, h * 0.76, {
     size: s2,
     color: "#ffffff",
     rubyColor: "#ffffff",

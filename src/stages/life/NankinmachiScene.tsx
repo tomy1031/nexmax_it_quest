@@ -1,18 +1,31 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
-import type * as THREE from "three";
+import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
-import { block, box, cyl, FLAT, merge } from "@/factory/kit";
-import { Many, Prop, SkyDome } from "@/factory/props";
+import { artGeometry, ArtQuads, type ArtItem } from "@/factory/art";
+import { Foliage, type TreeAt } from "@/factory/foliage";
+import { block, box, cyl, FLAT, merge, paint, shade } from "@/factory/kit";
+import { Prop, SkyDome, type Recolor } from "@/factory/props";
+import type { SurfaceName } from "@/factory/surface-atlas";
 import { AR_RUBY } from "@/factory/text-canvas";
 import { playSfx } from "@/lib/audio";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
+import type { AvatarLook } from "@/three/face-parts";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
 import { Board } from "@/stages/life/InariScene";
 import { fitRuby } from "@/stages/life/weekend-draw";
 import { HitBox, InHands, TextPanel } from "@/stages/life/weekend-parts";
 import { usePlay } from "@/stages/play-store";
-import { bud, pool, random, type PaintFloor, type Parts } from "@/stages/travel-art/drawing";
+import {
+  bud,
+  chochin,
+  pool,
+  random,
+  softArt,
+  STEAM,
+  type PaintFloor,
+  type Parts,
+} from "@/stages/travel-art/drawing";
 import { Detail, Surface } from "@/stages/travel-art/surfaces";
 import { Chibi } from "@/three/Chibi";
 import { Crowd, Walkers } from "@/three/Crowd";
@@ -52,31 +65,45 @@ const YAMADA_LOOK = {
   casualStyle: "hoodie",
   figure: "m",
   hair: "#5e4030",
-  hairStyle: "spiky",
+  hairStyle: "curly",
   height: 169,
   coat: "#7a8f4a",
   pants: "#4b5a78",
   bag: false,
+  eyes: "softDroopy",
+  eyebrow: "short",
+  cheek: "oval",
+  mouth: "tiny",
+  bagStyle: "none",
 } as AvatarConfig;
 
-const clerk = (coat: string, figure: "m" | "f", hairStyle: AvatarConfig["hairStyle"]) =>
+const clerk = (coat: string, figure: "m" | "f", own: Partial<AvatarLook>) =>
   ({
     ...DEFAULT_AVATAR,
     outfit: "casual",
-    casualStyle: "jacket",
+    casualStyle: "apron",
     figure,
     hair: "#2e211b",
-    hairStyle,
     height: figure === "m" ? 170 : 158,
-    eyes: "smile",
     coat,
+    coat2: "#fff6e8",
     pants: "#33363d",
     bag: false,
+    bagStyle: "none",
+    ...own,
   }) as AvatarConfig;
 const CLERKS = {
-  minato: clerk("#c33b30", "f", "bun"),
-  hana: clerk("#c98f1c", "m", "shichisan"),
-  hoshi: clerk("#23589c", "f", "ponytail"),
+  minato: clerk("#c33b30", "f", { hairStyle: "twinbun", eyes: "softCat", mouth: "open" }),
+  hana: clerk("#c98f1c", "m", {
+    hairStyle: "buzz",
+    hair: "#8a8a86",
+    eyes: "small",
+    eyebrow: "thick",
+    beard: "mustache",
+    cheek: "oval",
+    wrinkle: true,
+  }),
+  hoshi: clerk("#23589c", "f", { hairStyle: "highpony", eyes: "softRound", cheek: "freckles" }),
 } as const;
 
 export function NankinmachiScene() {
@@ -135,6 +162,7 @@ export function NankinmachiScene() {
   );
 
   const street = useMemo(() => streetGeometry(), []);
+  const steam = useMemo(() => artGeometry(STEAM_ART, [4, 2]), []);
   const boxGeo = useMemo(() => boxGeometry(), []);
   const signGeo = useMemo(
     () =>
@@ -146,10 +174,6 @@ export function NankinmachiScene() {
     [],
   );
   const floor = useCallback<PaintFloor>((ctx) => paintFloor(ctx), []);
-  const lanterns = useMemo(
-    () => [2.2, -3.0, -9.6].map((z) => ({ p: [0, 0.5, z] as V3, r: 0, s: 1.28 })),
-    [],
-  );
 
   return (
     <>
@@ -157,12 +181,16 @@ export function NankinmachiScene() {
       <SkyDome />
       <mesh geometry={street} material={FLAT} raycast={() => null} />
       <Detail make={foods} />
+      <Detail make={lanternRows} />
+      <Foliage trees={GREEN} />
+      <ArtQuads name="chinatown-shops" items={SHOP_ART} grid={[2, 2]} />
+      <mesh geometry={steam} material={softArt(false, 0.7)} raycast={() => null} renderOrder={96} />
       <Surface draw={floor} extent={[-6, -14, 6, 13]} y={0.012} />
       <WalkSurface size={[7.2, 24]} center={[0, -1]} />
 
       <Suspense fallback={null}>
-        <Prop url="kobe/paifang" position={[0, 0, 5]} />
-        <Many url="kobe/lanterns" at={lanterns} />
+        <Prop url="kobe/paifang" position={[0, 0, 5]} recolor={GATE_COLORS} />
+        <ArtQuads name="paifang-paint" items={GATE_ART} tone="#e8e4dc" />
         {SHOPS.map((s) => (
           <Prop
             key={s.id}
@@ -383,41 +411,242 @@ function boxGeometry(): THREE.BufferGeometry {
   ]);
 }
 
+/** 店の 建物: 道の どちら側・z・はば・高さ・かべの 色・帯の 色・かべの 模様。 */
+const FACADES: readonly [number, number, number, number, string, string, SurfaceName][] = [
+  [-1, -0.8, 6.2, 8.2, "#ffe9cc", "#c33b30", "stucco"],
+  [1, -0.8, 6.2, 10.0, "#d98c62", "#b8860f", "brick"],
+  [1, -7.2, 6.2, 8.2, "#d8ecf0", "#2f6fae", "tile"],
+  [-1, -7.2, 6.2, 9.4, "#cc7a5c", "#a3322a", "brick"],
+  [-1, 6.4, 7.8, 7.6, "#d5e8dc", "#2f7f6a", "tile"],
+  [1, 6.4, 7.8, 8.6, "#ffe2c4", "#a3322a", "stucco"],
+];
+/** 道の おくと、駅の 方の つき当たりの 店: x・はば・高さ・かべの 色・帯の 色・かべの 模様。 */
+const END_SHOPS: readonly [number, number, number, string, string, SurfaceName][] = [
+  [-8.4, 7.4, 8.0, "#d8ecf0", "#2f6fae", "tile"],
+  [-0.6, 7.8, 9.2, "#ffe2c4", "#c33b30", "stucco"],
+  [7.4, 7.8, 8.4, "#d98c62", "#2f7f6a", "brick"],
+];
+/** つき当たりの 店の かべ（おく・駅の 方）の z。 */
+const END_Z = [-22, 20] as const;
+/** 店の 中の 絵（chinatown-shops。ます目 2×2）。1けんに 2まい。 */
+const SHOP_ART: ArtItem[] = [
+  ...FACADES.flatMap(([side, z, d], i) =>
+    [-1, 1].map((e) => ({
+      at: [side * 5.345, 1.56, z + e * d * 0.2] as V3,
+      size: [d * 0.4, 2.02] as [number, number],
+      yaw: (-side * Math.PI) / 2,
+      cell: (i * 2 + (e > 0 ? 1 : 0) + (i > 1 ? 1 : 0)) % 4,
+    })),
+  ),
+  ...[-1, 1].flatMap((end) =>
+    END_SHOPS.flatMap(([x, d], i) =>
+      [-1, 1].map((e) => ({
+        at: [x + e * d * 0.2, 1.56, END_Z[end === 1 ? 1 : 0] - end * 0.035] as V3,
+        size: [d * 0.4, 2.02] as [number, number],
+        yaw: end > 0 ? Math.PI : 0,
+        cell: (i + (e > 0 ? 1 : 0)) % 4,
+      })),
+    ),
+  ),
+];
+
+/** 道の 上を わたす 赤と 金の ちょうちんの 列。 */
+function lanternRows(low: boolean): Parts {
+  const p: Parts = [];
+  for (const [row, z] of [9.2, 7.0, 0.9, -5.4].entries()) {
+    const n = low ? 6 : 9;
+    const at = (t: number): [number, number] => [
+      -4.6 + 9.2 * t,
+      4.75 - Math.sin(t * Math.PI) * 0.62,
+    ];
+    for (let i = 0; i < n; i += 1) {
+      const [x, y] = at((i + 0.5) / n);
+      const big = (i + row) % 2 === 0;
+      p.push(
+        ...chochin(
+          x,
+          y - 0.3,
+          z,
+          big ? 0.24 : 0.19,
+          big ? 0.38 : 0.44,
+          big ? "#f0432c" : "#ffb72e",
+          "#f2c65a",
+        ),
+      );
+      p.push(cyl(0.025, 0.2, "#f2c65a", { pos: [x, y - 0.62, z], surf: null }, 7));
+    }
+    for (let i = 0; i < 12; i += 1) {
+      const [[xa, ya], [xb, yb]] = [at(i / 12), at((i + 1) / 12)];
+      p.push(
+        box(Math.hypot(xb - xa, yb - ya) + 0.01, 0.018, 0.018, "#7a4a38", {
+          pos: [(xa + xb) / 2, (ya + yb) / 2, z],
+          rot: [0, 0, Math.atan2(yb - ya, xb - xa)],
+          surf: null,
+          round: 0,
+        }),
+      );
+    }
+  }
+  return p;
+}
+
+/** 店の 前の せいろの 山（台つき）。湯気は その 上。 */
+const STEAMERS: readonly [number, number, number][] = [
+  [-4.55, 7.3, 5],
+  [4.55, 5.9, 4],
+  [4.6, 8.4, 5],
+  [-4.6, 3.6, 4],
+];
+const STEAM_ART: ArtItem[] = [
+  ...STEAMERS.map(([x, z, n], i) => ({
+    at: [x, 0.78 + n * 0.17 + 0.62, z] as V3,
+    size: [0.95, 1.2] as [number, number],
+    yaw: i % 2 ? -0.4 : 0.4,
+    cell: STEAM,
+  })),
+  ...SHOPS.map((s) => ({
+    at: [s.side * (STALL_X + 0.1), 1.78, s.z] as V3,
+    size: [1.1, 0.95] as [number, number],
+    yaw: (-s.side * Math.PI) / 2,
+    cell: STEAM,
+  })),
+];
+
+/** 門の 左右の はりの 花と 雲の もよう。 */
+const GATE_ART: ArtItem[] = [-1, 1].flatMap((side): ArtItem[] => [
+  { at: [side * 2.16, 2.83, 5.23], size: [1.5, 0.26], crop: [0.14, 0, 0.86, 1] },
+  { at: [side * 2.16, 2.35, 5.22], size: [1.2, 0.2], crop: [0.125, 0, 0.875, 1] },
+]);
+/** 門の 色: 朱色・こい 青緑・金を はっきり させる。 */
+const GATE_COLORS: Recolor = (r, g, b) => {
+  const v = Math.max(r, g, b);
+  if (r > g * 1.35 && r > b * 1.35) return [0.92 * Math.min(1, v * 1.08), 0.25 * v, 0.13 * v];
+  if (b > r * 1.15 && g > r * 1.1) return [0.1, 0.56 * Math.max(0.8, v), 0.52 * Math.max(0.8, v)];
+  if (r > b * 1.5 && g > b * 1.3) return [1, 0.78, 0.26];
+  return null;
+};
+
 /** 道の 両がわの 店の 建物と、おくの 広場の 赤い あずまや。 */
 function streetGeometry(): THREE.BufferGeometry {
-  const p: Parts = [block(60, 0.04, 70, "#cbbfae", { pos: [0, -0.06, -4] })];
-  const facade = (side: number, z: number, d: number, h: number, wall: string, band: string) => {
+  const street: Parts = [block(60, 0.04, 70, "#e4d9c8", { pos: [0, -0.06, -4], surf: "tile" })];
+  const facade = (
+    side: number,
+    z: number,
+    d: number,
+    h: number,
+    wall: string,
+    band: string,
+    skin: SurfaceName,
+    p = street,
+  ) => {
     const x = side * 8.2;
     const f = side * 5.38;
-    p.push(block(5.6, h, d, wall, { pos: [x, 0, z] }));
+    const out = (k: number) => f - side * k;
+    p.push(block(5.6, h, d, wall, { pos: [x, 0, z], surf: skin }));
     p.push(box(6.2, 0.3, d + 0.2, band, { pos: [x, h + 0.1, z] }));
-    // 1かいの 明るい 店の 中
-    p.push(box(0.06, 2.3, d * 0.8, "#ffe9b8", { pos: [f, 1.2, z] }));
-    // 下の かべ・ガラスの わく・のれん
-    p.push(box(0.12, 0.55, d * 0.8, "#8a5a3a", { pos: [f, 0.28, z] }));
+    p.push(box(5.9, 0.16, d + 0.05, "#f2c65a", { pos: [x, h - 0.12, z], surf: null, round: 0 }));
+    // 下の かべ・ガラスの わく・のれん（店の 中は 絵。SHOP_ART）
+    p.push(box(0.16, 0.5, d * 0.82, "#9c4632", { pos: [f, 0.25, z], surf: "plank" }));
+    p.push(box(0.2, 0.08, d * 0.84, "#f2c65a", { pos: [f, 0.52, z], surf: null, round: 0 }));
     for (let k = -2; k <= 2; k += 1)
-      p.push(box(0.1, 1.8, 0.07, "#8a5a3a", { pos: [f, 1.45, z + k * d * 0.16] }));
+      p.push(box(0.12, 2.0, 0.07, "#9c4632", { pos: [out(0.02), 1.5, z + k * d * 0.2] }));
     for (let k = -4; k <= 4; k += 1)
-      p.push(box(0.05, 0.42, d * 0.08, band, { pos: [f - side * 0.09, 2.12, z + k * d * 0.088] }));
-    p.push(box(0.1, 2.4, 0.16, band, { pos: [f, 1.2, z - d * 0.41] }));
-    p.push(box(0.1, 2.4, 0.16, band, { pos: [f, 1.2, z + d * 0.41] }));
-    // 2かい・3がいの まど（赤い わく）
-    for (let y = 4.4; y < h - 0.8; y += 2.3)
+      p.push(
+        box(0.05, 0.42, d * 0.08, k % 2 ? band : shade(band, 1.18), {
+          pos: [out(0.11), 2.2, z + k * d * 0.088],
+          surf: "fabric",
+          round: 0,
+        }),
+      );
+    for (const e of [-1, 1])
+      p.push(box(0.2, 3.2, 0.24, band, { pos: [f, 1.6, z + e * d * 0.43], surf: "wood" }));
+    // 2かい・3がいの まど（赤い わくと 格子）
+    for (let y = 4.75; y < h - 0.8; y += 2.3)
       for (let k = -1; k <= 1; k += 1) {
-        p.push(box(0.08, 1.35, d * 0.24, band, { pos: [f, y, z + k * d * 0.3] }));
-        p.push(box(0.1, 1.15, d * 0.2, "#9fc4d6", { pos: [f - side * 0.01, y, z + k * d * 0.3] }));
-        p.push(box(0.12, 1.15, 0.05, band, { pos: [f - side * 0.02, y, z + k * d * 0.3] }));
+        const wz = z + k * d * 0.3;
+        p.push(box(0.08, 1.45, d * 0.25, "#c2452f", { pos: [f, y, wz], surf: null, round: 0 }));
+        p.push(
+          box(0.1, 1.2, d * 0.2, k ? "#a9d6e6" : "#ffe3a3", { pos: [out(0.01), y, wz], round: 0 }),
+        );
+        for (let i = -2; i <= 2; i += 1)
+          p.push(
+            box(0.12, 1.2, 0.035, "#c2452f", {
+              pos: [out(0.02), y, wz + i * d * 0.036],
+              surf: null,
+              round: 0,
+            }),
+          );
+        for (const e of [-0.32, 0.32])
+          p.push(
+            box(0.12, 0.035, d * 0.2, "#c2452f", {
+              pos: [out(0.02), y + e, wz],
+              surf: null,
+              round: 0,
+            }),
+          );
+        p.push(
+          box(0.34, 0.09, d * 0.27, "#f2c65a", {
+            pos: [out(0.1), y - 0.78, wz],
+            surf: null,
+            round: 0,
+          }),
+        );
       }
-    // 小さい かわらの ひさし
+    // 緑の かわらの ひさし（丸い かわらの 列・そった 先）
     p.push(
-      box(0.9, 0.12, d * 0.96, "#3f7a62", { pos: [side * 5.1, 3.55, z], rot: [0, 0, side * 0.32] }),
+      box(1.0, 0.1, d * 0.98, "#3f8f72", {
+        pos: [side * 5.02, 3.5, z],
+        rot: [0, 0, side * 0.32],
+      }),
     );
+    const n = Math.round(d / 0.36);
+    for (let i = 0; i <= n; i += 1) {
+      const wz = z - d * 0.48 + (i / n) * d * 0.96;
+      p.push(
+        box(1.0, 0.08, 0.13, i % 2 ? "#57ac8b" : "#4c9f80", {
+          pos: [side * 5.02, 3.57, wz],
+          rot: [0, 0, side * 0.32],
+          surf: null,
+          round: 0,
+        }),
+        box(0.05, 0.14, 0.15, "#f2c65a", { pos: [side * 4.53, 3.4, wz], surf: null, round: 0 }),
+      );
+    }
+    // 道へ つき出る たての かざり看板（字は 入れない。金の 丸と 雲の 線）
+    const sz = z + d * 0.36;
+    p.push(
+      box(0.9, 2.3, 0.14, band, { pos: [side * 4.85, 5.3, sz] }),
+      box(0.98, 0.1, 0.18, "#f2c65a", { pos: [side * 4.85, 6.46, sz], surf: null, round: 0 }),
+      box(0.98, 0.1, 0.18, "#f2c65a", { pos: [side * 4.85, 4.14, sz], surf: null, round: 0 }),
+    );
+    for (const [i, y] of [5.95, 5.3, 4.65].entries()) {
+      p.push(
+        cyl(
+          0.27,
+          0.18,
+          "#f7d57c",
+          { pos: [side * 4.85, y, sz], rot: [1.571, 0, 0], surf: null },
+          20,
+        ),
+        cyl(
+          0.2,
+          0.2,
+          ["#e0452f", "#2f8f82", "#e0452f"][i]!,
+          { pos: [side * 4.85, y, sz], rot: [1.571, 0, 0], surf: null },
+          20,
+        ),
+        cyl(
+          0.08,
+          0.22,
+          "#f7d57c",
+          { pos: [side * 4.85, y, sz], rot: [1.571, 0, 0], surf: null },
+          14,
+        ),
+      );
+    }
   };
-  for (const s of SHOPS)
-    facade(s.side, s.z, 6.2, 8.2 + (s.id === "hana" ? 1.8 : 0), s.wall, s.color);
-  facade(-1, -7.2, 6.2, 9.4, "#efe6da", "#8f2a22");
-  facade(-1, 6.4, 7.8, 7.6, "#f1e6d8", "#7a5a3a");
-  facade(1, 6.4, 7.8, 8.6, "#efe0d0", "#8f2a22");
+  const p = street;
+  for (const [s, z, d, h, wall, band, skin] of FACADES) facade(s, z, d, h, wall, band, skin);
   // おくの 広場: 八角の あずまや
   const z = -17;
   p.push(cyl(3.0, 0.4, "#d9cfbf", { pos: [0, 0.2, z] }, 8));
@@ -436,22 +665,65 @@ function streetGeometry(): THREE.BufferGeometry {
   };
   p.push(roof(3.5, 1.7, 0.9, 3.8, "#d79a2e"), roof(1.5, 1.4, 0.7, 4.5, "#c33b30"));
   p.push(roof(2.1, 0.1, 1.5, 5.5, "#d79a2e"), bud(0, 6.4, z, 0.18, 0.24, 0.18, "#c33b30"));
-  // 広場の うしろの 建物
-  p.push(block(24, 9, 4, "#e9ddcd", { pos: [0, 0, -24] }));
-  for (let x = -10; x <= 10; x += 2.5)
-    for (const y of [2.4, 5.0, 7.4])
-      p.push(box(1.4, 1.4, 0.08, "#9fc4d6", { pos: [x, y, -21.95] }));
-  // 駅の 方の 建物（うしろ）
-  p.push(block(24, 10, 4, "#dfe3e6", { pos: [0, 0, 22] }));
-  for (let x = -10; x <= 10; x += 2.5)
-    for (const y of [2.4, 5.2, 8.0]) p.push(box(1.4, 1.5, 0.08, "#9fc4d6", { pos: [x, y, 19.95] }));
+  // つき当たりの 店（+x を 向く 形を 作って、手前・おくへ 向ける）
+  for (const [i, end] of END_Z.entries())
+    for (const [x, d, h, wall, band, skin] of END_SHOPS) {
+      const shop: Parts = [];
+      const s = i ? 1 : -1;
+      facade(-1, s * x, d, h, wall, band, skin, shop);
+      for (const g of shop) p.push(g.rotateY((s * Math.PI) / 2).translate(0, 0, end - s * 5.38));
+    }
   return merge(p);
 }
 
+/** 店の 前の 赤い 花の 鉢（鉢は foods、花は Foliage）。 */
+const POTS: TreeAt[] = [
+  [-4.6, -5.0],
+  [4.7, 2.6],
+  [-4.6, 2.9],
+  [4.7, -10.0],
+].map(([x, z], i) => ({
+  kind: "shrub",
+  p: [x!, 0.44, z!],
+  size: [0.72, 0.62, 0.72],
+  bloom: i % 2 ? "#ff7a62" : "#ffb8cc",
+}));
+/** 鉢の 花と、店の すき間から 見える おくの 木。 */
+const GREEN: TreeAt[] = [
+  ...POTS,
+  ...[-1, 1].flatMap((side) =>
+    [-18, -14.5, 14.5, 18].map((z, i): TreeAt => ({
+      kind: i % 2 ? "round" : "sakura",
+      p: [side * (i % 3 ? 11.6 : 13.6), 0, z],
+      s: 1.25,
+      far: true,
+    })),
+  ),
+];
+
+/** 肉まん（白くて 丸い。上に ひだと 小さい つまみ。上から 見える 所だけ）。 */
+function bun(x: number, y: number, z: number, r: number) {
+  const g = paint(
+    new THREE.SphereGeometry(r, 20, 7, 0, Math.PI * 2, 0, 1.75),
+    "#fffaf0",
+    null,
+  ).scale(1, 0.8, 1);
+  const at = g.getAttribute("position");
+  const col = g.getAttribute("color");
+  for (let i = 0; i < at.count; i += 1) {
+    const [px, py, pz] = [at.getX(i), at.getY(i) / r, at.getZ(i)];
+    const top = THREE.MathUtils.clamp((py - 0.3) / 0.45, 0, 1);
+    const fold = Math.sin(Math.atan2(pz, px) * 10) * top;
+    at.setY(i, (py + (py > 0.79 ? 0.12 : -0.05 * top * (1 - fold))) * r);
+    const k = 1 - 0.16 * top * (0.5 - fold * 0.5) - (py > 0.79 ? 0.05 : 0);
+    col.setXYZ(i, col.getX(i) * k, col.getY(i) * k ** 1.5, col.getZ(i) * k ** 2.2);
+  }
+  return g.translate(x, y, z);
+}
+
 /** 台の 上の せいろと 肉まん・店の 前の 小さい 物。 */
-function foods(low: boolean): Parts {
+function foods(): Parts {
   const p: Parts = [];
-  const rnd = random(8);
   for (const s of SHOPS)
     for (let i = 0; i < 2; i += 1) {
       const x = s.side * (STALL_X + 0.1);
@@ -463,58 +735,99 @@ function foods(low: boolean): Parts {
       }
       const top = 1.02 + (1 + i) * 0.125 + 0.07;
       for (let m = 0; m < 4; m += 1)
-        p.push(
-          bud(
-            x + (m % 2 ? 0.09 : -0.09),
-            top,
-            z + (m < 2 ? 0.09 : -0.09),
-            0.075,
-            0.055,
-            0.075,
-            "#fffaf0",
-          ),
-        );
+        p.push(bun(x + (m % 2 ? 0.09 : -0.09), top, z + (m < 2 ? 0.09 : -0.09), 0.075));
     }
-  if (!low)
-    for (const [x, z] of [
-      [-4.6, -5.0],
-      [4.7, 2.6],
-      [-4.6, 2.9],
-      [4.7, -10.0],
-    ] as const) {
-      p.push(cyl(0.28, 0.5, "#b5563f", { pos: [x, 0.25, z] }, 14));
-      for (let i = 0; i < 7; i += 1)
-        p.push(
-          bud(
-            x + (rnd() - 0.5) * 0.5,
-            0.65 + rnd() * 0.4,
-            z + (rnd() - 0.5) * 0.5,
-            0.2,
-            0.18,
-            0.2,
-            rnd() > 0.4 ? "#6fa65c" : "#e8604c",
-          ),
-        );
+  for (const [x, z, n] of STEAMERS) {
+    p.push(block(0.9, 0.74, 0.9, "#b5502f", { pos: [x, 0, z], surf: "plank" }));
+    p.push(box(1.0, 0.06, 1.0, "#f2c65a", { pos: [x, 0.76, z], surf: null }));
+    for (let k = 0; k < n; k += 1) {
+      const y = 0.79 + k * 0.17;
+      p.push(cyl(0.38, 0.15, k % 2 ? "#e4bd82" : "#d9ae70", { pos: [x, y + 0.08, z] }, 24));
+      p.push(cyl(0.388, 0.03, "#a9763f", { pos: [x, y + 0.04, z], surf: null }, 24));
     }
+    for (let m = 0; m < 5; m += 1) {
+      const a = m * 1.257;
+      p.push(bun(x + Math.cos(a) * 0.2, 0.83 + n * 0.17, z + Math.sin(a) * 0.2, 0.12));
+    }
+  }
+  for (const { p: at } of POTS) p.push(cyl(0.3, 0.5, "#b5563f", { pos: [at[0], 0.25, at[2]] }, 14));
   return p;
 }
 
-/** 石だたみ（まん中に 赤い 帯）。 */
+/** 石だたみ（赤い 石を ならべた 帯・門の 下の 丸い もよう）。 */
 function paintFloor(ctx: CanvasRenderingContext2D) {
-  ctx.fillStyle = "#c9bba8";
+  ctx.fillStyle = "#b3a48f";
   ctx.fillRect(-6, -14, 12, 27);
   const rnd = random(21);
-  const tones = ["#ded2c0", "#e7dccb", "#d6c8b4"];
-  for (let r = 0; r < 54; r += 1)
-    for (let c = 0; c < 18; c += 1) {
-      ctx.fillStyle = tones[Math.floor(rnd() * 3)]!;
-      ctx.fillRect(-6 + c * 0.67 + 0.02, -14 + r * 0.5 + 0.02, 0.63, 0.46);
+  const tones = ["#e9dfcf", "#f0e7d8", "#dfd3c0", "#e5d8c8"];
+  const reds = ["#cf5f45", "#c25540", "#d86d50"];
+  const stone = (x: number, z: number, w: number, d: number, c: string) => {
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.roundRect(x + 0.014, z + 0.014, w - 0.028, d - 0.028, 0.03);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff40";
+    ctx.fillRect(x + 0.03, z + 0.02, w - 0.06, 0.018);
+  };
+  for (let r = 0; r < 68; r += 1) {
+    const z = -14 + r * 0.4;
+    for (const [from, to] of [
+      [-6, -2.12],
+      [-1.72, 1.72],
+      [2.12, 6],
+    ] as const) {
+      let x = from - (r % 2) * 0.28;
+      while (x < to) {
+        const w = 0.5 + Math.floor(rnd() * 3) * 0.12;
+        const [a, b] = [Math.max(from, x), Math.min(to, x + w)];
+        if (b - a > 0.08) stone(a, z, b - a, 0.4, tones[Math.floor(rnd() * 4)]!);
+        x += w;
+      }
     }
-  ctx.fillStyle = "#b4513f";
-  for (const x of [-2.0, 1.82]) ctx.fillRect(x, -14, 0.18, 27);
-  pool(ctx, ONEGAI[0], ONEGAI[2], 1.1, 0.5, "#4a3a2c80");
-  for (const s of SHOPS) {
-    pool(ctx, s.side * STALL_X, s.z, 1.1, 1.5, "#4a3a2c80");
-    pool(ctx, s.side * 3.55, s.z + 1.75, 0.5, 0.55, "#4a3a2c80");
+    // 赤い 石の 帯（1こずつ）と、両がわの 細い 金色の 石
+    for (const s of [-1, 1]) stone(s * 1.92 - 0.2, z, 0.4, 0.4, reds[Math.floor(rnd() * 3)]!);
   }
+  for (let i = 0; i < 70; i += 1)
+    pool(
+      ctx,
+      -6 + rnd() * 12,
+      -14 + rnd() * 27,
+      1 + rnd(),
+      0.6 + rnd(),
+      i % 2 ? "#fff8ea50" : "#a08c7430",
+    );
+  // 門の 下の 丸い もよう
+  const ring = (r: number, c: string) => {
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.arc(0, 5, r, 0, 7);
+    ctx.fill();
+  };
+  ring(1.62, "#a8432f");
+  ring(1.54, "#f0c86c");
+  ring(1.44, "#cf5f45");
+  ctx.fillStyle = "#f6dc9a";
+  for (let i = 0; i < 16; i += 1) {
+    const a = (i / 16) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.ellipse(Math.cos(a) * 1.18, 5 + Math.sin(a) * 1.18, 0.19, 0.09, a, 0, 7);
+    ctx.fill();
+  }
+  ring(0.92, "#f0c86c");
+  ring(0.85, "#2f8f82");
+  ctx.fillStyle = "#f6dc9a";
+  for (let i = 0; i < 6; i += 1) {
+    const a = (i / 6) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.arc(Math.cos(a) * 0.42, 5 + Math.sin(a) * 0.42, 0.26, 0, 7);
+    ctx.fill();
+  }
+  ring(0.3, "#cf5f45");
+  pool(ctx, ONEGAI[0], ONEGAI[2], 1.1, 0.5, "#4a3a2c70");
+  for (const s of SHOPS) {
+    pool(ctx, s.side * STALL_X, s.z, 1.1, 1.5, "#4a3a2c70");
+    pool(ctx, s.side * 3.55, s.z + 1.75, 0.5, 0.55, "#4a3a2c70");
+  }
+  // 店の 明かりが 道に もれる
+  for (const [side, z] of FACADES) pool(ctx, side * 5, z, 1.5, 3, "#ffcf8050");
 }

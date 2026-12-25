@@ -2,15 +2,18 @@ import { Suspense, useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { JpProp } from "@/factory/jp-props";
-import { block, box, FLAT, merge, paint, stairs } from "@/factory/kit";
-import { cherryRecolor, Many, Prop, SkyDome } from "@/factory/props";
+import { Foliage, type TreeAt } from "@/factory/foliage";
+import { block, box, FLAT, merge, stairs } from "@/factory/kit";
+import { Prop, SkyDome } from "@/factory/props";
 import { TownBackdrop } from "@/factory/town-backdrop";
 import { addWorldBoxUv, surfaceTexture, texturedFlatMaterial } from "@/factory/surface-textures";
-import { broadSeason, useSceneSeason, type Season } from "@/lib/season";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { Board } from "@/stages/life/InariScene";
 import { usePlay } from "@/stages/play-store";
+import { pool, random, tiledRoof, type PaintFloor } from "@/stages/travel-art/drawing";
+import { shade } from "@/stages/travel-art/garden";
+import { Surface } from "@/stages/travel-art/surfaces";
 import { bindChosa } from "@/stages/ido/chosa-store";
 import { ChosaLayer, Footprints } from "@/stages/ido/ChosaLayer";
 import { QR_SIGN_Y, QrSign } from "@/stages/ido/QrSign";
@@ -41,7 +44,7 @@ import type { Rect, V3 } from "@/three/layout";
 /**
  * ゲームの 中の 大阪城（自社開発 IDO）。入口の 広場（ido-shiru）と、門の 中（現地調査 ido-chosa。docs/design/19_案件の構成.md §24）。
  * 地図の データ（道・堀・階段・スポット）は castle-layout.ts。本物の 城の 写真・ロゴは 使わない。形は 工場の 箱で 軽く 作る
- * （石垣・建物・地面は それぞれ 1つの 形に まとめる）。社殿と 鳥居は 日本の 3D 素材（CC0）、松と 灯ろうと 桜は 前から 使って いる 物。
+ * （石垣・建物・地面は それぞれ 1つの 形に まとめる）。社殿と 鳥居は 日本の 3D 素材（CC0）、松と 桜と 森は foliage.tsx、灯ろうは 前から 使って いる 物。
  * 進むのに 要る 字（大阪城・QR の 立て札・スポットの 名前・通る 人の 数）は 3D の 中に 書く（必ず守るルール10）。
  *
  * 台本との 約束:
@@ -53,6 +56,8 @@ import type { Rect, V3 } from "@/three/layout";
  */
 
 const WALL_H = 3.4;
+/** 門と 櫓の かわらの 色。 */
+const TILE = "#5f7384";
 /** ido-shiru の 立て札（QR）。広場の 右、門の 手前。+z（来る 人の 方）を 向く。 */
 const SIGN: V3 = [2.7, 0, -1.2];
 const SIGN_Y = QR_SIGN_Y;
@@ -157,33 +162,27 @@ export function OsakaCastleScene() {
 
   useEffect(() => (chosa ? bindChosa() : undefined), [chosa]);
 
-  const season = useSceneSeason();
   const waiting = usePlay((s) => s.waitingFor);
   const line = usePlay((s) => s.line);
   const low = useSettings((st) => st.quality) === "low";
-  const ground = useMemo(() => addWorldBoxUv(groundGeometry(), 2.4), []);
   const walls = useMemo(() => {
     const g = wallGeometry();
-    addWorldBoxUv(g.stone, 2.2);
+    addWorldBoxUv(g.stone, 4.2);
     return g;
   }, []);
-  const backdrop = useMemo(() => backdropGeometry(broadSeason(season)), [season]);
-  const gate = useMemo(() => addWorldBoxUv(gateGeometry(), 1.6), []);
-  const inner = useMemo(() => addWorldBoxUv(innerGeometry(), 2.2), []);
+  const gate = useMemo(() => gateGeometry(), []);
+  const inner = useMemo(() => addWorldBoxUv(innerGeometry(), 4.2), []);
   const tower = useMemo(() => {
     const g = tenshuGeometry();
-    addWorldBoxUv(g.base, 2.2);
-    addWorldBoxUv(g.roofs, 1.6);
+    addWorldBoxUv(g.base, 4.6);
     return g;
   }, []);
   const water = useMemo(() => addWorldBoxUv(waterGeometry(), 3.2), []);
 
-  const gravelMat = useMemo(() => texturedFlatMaterial("gravel.webp", { roughness: 0.9 }), []);
   const stoneMat = useMemo(
-    () => texturedFlatMaterial("castle-stone.webp", { roughness: 0.88 }),
+    () => texturedFlatMaterial("art/ishigaki.webp", { roughness: 0.88 }),
     [],
   );
-  const kawaraMat = useMemo(() => texturedFlatMaterial("kawara.webp", { roughness: 0.8 }), []);
   const waterMatRef = useRef<THREE.MeshStandardMaterial>(null);
   const waterMap = useMemo(() => {
     const tex = surfaceTexture("water-ripple.webp").clone();
@@ -204,24 +203,24 @@ export function OsakaCastleScene() {
     map.offset.set((t0 * 0.03) % 1, Math.sin(t0 * 0.4) * 0.04);
   });
 
-  const pines = TREES.filter((tr) => tr.kind === "pine");
-  const cherries = TREES.filter((tr) => tr.kind === "cherry");
-
   return (
     <>
       <Lights preset="day" />
       <SkyDome />
       {/* 公園の 木の 向こうに、大阪の 町と 山なみ */}
       <TownBackdrop
-        kind="city"
+        kind="machi"
         center={[0, -10]}
         near={74}
-        far={138}
-        rise={0.62}
-        ground="#bfdc9f"
+        far={118}
+        open={HIDDEN}
+        rise={0.6}
+        mist={0.22}
+        ground="#b4da8d"
         seed={3}
       />
-      <mesh geometry={ground} material={gravelMat} raycast={() => null} />
+      <mesh geometry={grassGeo} material={FLAT} raycast={() => null} />
+      <Surface draw={gravelGround} extent={[...GRAVEL]} y={0.004} surf="asphalt" />
       <WalkSurface size={[26, 31]} center={[0, -4.5]} />
       <mesh geometry={water} raycast={() => null}>
         <meshStandardMaterial
@@ -234,13 +233,13 @@ export function OsakaCastleScene() {
       </mesh>
       <mesh geometry={walls.stone} material={stoneMat} raycast={() => null} />
       <mesh geometry={walls.plaster} material={FLAT} raycast={() => null} />
-      <mesh geometry={backdrop} material={FLAT} raycast={() => null} />
-      <mesh geometry={gate} material={kawaraMat} raycast={() => null} />
+      <Foliage trees={GROVE} />
+      <mesh geometry={gate} material={FLAT} raycast={() => null} />
       <mesh geometry={inner} material={stoneMat} raycast={() => null} />
       {/* 天守閣（石の 台・かべ・屋根） */}
       <mesh geometry={tower.base} material={stoneMat} raycast={() => null} />
       <mesh geometry={tower.walls} material={FLAT} raycast={() => null} />
-      <mesh geometry={tower.roofs} material={kawaraMat} raycast={() => null} />
+      <mesh geometry={tower.roofs} material={FLAT} raycast={() => null} />
 
       {/* 門の 上の 名前の 札（大阪城） */}
       <Board
@@ -267,25 +266,10 @@ export function OsakaCastleScene() {
       )}
 
       <Suspense fallback={null}>
-        {/* 松（立て札が 木の うしろに なるかを 決める 木なので、画質「軽い」でも 全部 出す） */}
-        {pines.map((tr) => (
-          <Prop
-            key={`p${tr.at[0]}`}
-            url="kyoto/tall-pine"
-            position={[tr.at[0], 0, tr.at[1]]}
-            scale={0.8}
-          />
-        ))}
         {!low &&
           [-3.2, 3.2].map((x) => (
             <Prop key={`l${x}`} url="kyoto/stone-lantern" position={[x * 1.6, 0, 3.5]} />
           ))}
-        {/* 公園の 桜（花が 咲くのは 4月の 中ごろまで。5月は 若葉。src/lib/season.ts） */}
-        <Many
-          url="street/cherry"
-          at={cherries.map((tr, i) => ({ p: [tr.at[0], 0, tr.at[1]] as V3, r: i * 1.3, s: 0.75 }))}
-          recolor={cherryRecolor(season)}
-        />
         {/* 豊国神社（社殿と 鳥居。+x の 道の 方を 向く） */}
         <JpProp
           url="shrine/hall"
@@ -327,40 +311,85 @@ export function OsakaCastleScene() {
   );
 }
 
-/** 道の 帯（まっすぐな 線を 幅の ある 板に する）。 */
-function roadStrip(
-  from: readonly [number, number],
-  to: readonly [number, number],
-  half: number,
-  color: string,
-  y: number,
-) {
-  const dx = to[0] - from[0];
-  const dz = to[1] - from[1];
-  const len = Math.hypot(dx, dz);
-  return box(half * 2, 0.02, len, color, {
-    pos: [(from[0] + to[0]) / 2, y, (from[1] + to[1]) / 2],
-    rot: [0, Math.atan2(dx, dz), 0],
-  });
-}
+/** 芝生（町の 地面の 上。砂利と 道は gravelGround の 絵）。 */
+const grassGeo = block(96, 0.04, 96, "#b4da8d", { pos: [0, -0.06, -8], surf: "grass" });
 
-/** 地面（草・入口の 広場・門の 中の 砂利・道）。 */
-function groundGeometry(): THREE.BufferGeometry {
-  return merge([
-    block(96, 0.04, 96, "#bfdc9f", { pos: [0, -0.06, -8] }),
-    block(18.4, 0.03, 12, "#efe5d0", { pos: [0, -0.03, 4.6] }),
-    // 門の 中の 広い 所（砂利）
-    block(24, 0.03, 15.4, "#ebe2cf", { pos: [0, -0.03, -12.6] }),
-    // 天守閣の まわり
-    block(14, 0.03, 12, "#e8dfcb", { pos: [0, -0.025, -24] }),
-    // 道（観光客が 歩く 所）
-    ...ROADS.map((r) => roadStrip(r.from, r.to, r.half, "#e2d9c6", -0.004)),
-    // 門へ 向かう 石の 道（京都の ステージと 同じ 作り）
-    ...Array.from({ length: 13 }, (_, i) =>
-      block(3.2, 0.02, 0.88, i % 2 ? "#e3dccd" : "#ddd5c4", { pos: [0, -0.0, 9.6 - i * 0.92] }),
-    ),
-  ]);
-}
+/** 砂利の 広場と 道（ふちは 草に かかって くずれる）。 */
+const GRAVEL = [-14, -32, 14, 12] as const;
+const gravelGround: PaintFloor = (ctx) => {
+  const [x0, z0, x1, z1] = GRAVEL;
+  ctx.clearRect(x0, z0, x1 - x0, z1 - z0);
+  const rnd = random(53);
+  // 角の 丸い、ふちが ゆれる 形
+  const patch = (cx: number, cz: number, w: number, d: number, grow: number) => {
+    ctx.beginPath();
+    for (let i = 0; i <= 120; i += 1) {
+      const a = (i / 120) * Math.PI * 2;
+      const [c, s] = [Math.cos(a), Math.sin(a)];
+      const k = 1 / (Math.abs(c) ** 5 + Math.abs(s) ** 5) ** 0.2;
+      const e = grow + 0.13 * Math.sin(a * 17 + cx) + 0.08 * Math.sin(a * 41 + cz);
+      ctx.lineTo(cx + c * k * (w / 2 + e), cz + s * k * (d / 2 + e));
+    }
+    ctx.closePath();
+    ctx.fill();
+  };
+  const road = (r: (typeof ROADS)[number], grow: number) => {
+    ctx.lineWidth = (r.half + grow) * 2;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(...r.from);
+    ctx.lineTo(...r.to);
+    ctx.stroke();
+  };
+  for (const [grow, c] of [
+    [0.1, "#cdbf9e"],
+    [-0.14, "#efe4cc"],
+  ] as const) {
+    ctx.fillStyle = ctx.strokeStyle = c;
+    patch(0, 4.6, 18.4, 12, grow);
+    patch(0, -12.6, 24, 15.4, grow);
+    patch(0, -24, 14, 12, grow);
+    ROADS.forEach((r) => road(r, grow));
+  }
+  // 人が よく 通る 所は 明るい
+  ctx.strokeStyle = "#f8efdc";
+  ROADS.forEach((r) => road(r, -0.4));
+  ctx.globalCompositeOperation = "source-atop";
+  for (let i = 0; i < 130; i += 1)
+    pool(
+      ctx,
+      x0 + rnd() * (x1 - x0),
+      z0 + rnd() * (z1 - z0),
+      0.8 + rnd() * 1.8,
+      0.6 + rnd(),
+      i % 2 ? "#fff8e860" : "#d8c9a850",
+    );
+  for (const tr of TREES) shade(ctx, tr.at[0], tr.at[1], tr.r * 1.5, true);
+  // 小石
+  for (let i = 0; i < 5200; i += 1) {
+    ctx.fillStyle = ["#fffaf0", "#cbbd9f", "#e2d6bd"][i % 3]!;
+    ctx.beginPath();
+    ctx.arc(x0 + rnd() * (x1 - x0), z0 + rnd() * (z1 - z0), 0.025 + rnd() * 0.03, 0, 7);
+    ctx.fill();
+  }
+  // 門へ 向かう 石の 道（大きさの ちがう 平たい 石）
+  for (let i = 0; i < 13; i += 1) {
+    const z = 9.2 - i * 0.92;
+    const cut = i % 2 ? [-1.6, -0.5, 0.75, 1.6] : [-1.6, 0.2, 1.6];
+    for (let k = 0; k + 1 < cut.length; k += 1) {
+      const [a, b] = [cut[k]!, cut[k + 1]!];
+      ctx.fillStyle = "#a99d86";
+      ctx.beginPath();
+      ctx.roundRect(a + 0.02, z, b - a - 0.04, 0.88, 0.09);
+      ctx.fill();
+      ctx.fillStyle = ["#e9e2d2", "#dfd6c4", "#e3dccd"][(i + k) % 3]!;
+      ctx.beginPath();
+      ctx.roundRect(a + 0.035, z + 0.01, b - a - 0.075, 0.84, 0.08);
+      ctx.fill();
+    }
+  }
+  ctx.globalCompositeOperation = "source-over";
+};
 
 /** 堀の 水（石垣の 前。水の 下の 石の ふち）。 */
 function waterGeometry(): THREE.BufferGeometry {
@@ -373,30 +402,17 @@ function waterGeometry(): THREE.BufferGeometry {
   );
 }
 
-/** 石垣（同じ 大きさの 石の くり返し。段ごとに 半分 ずらす）。 */
-function stoneWall(
-  x0: number,
-  x1: number,
-  zFace: number,
-  h: number,
-  rows: number,
-  parts: THREE.BufferGeometry[],
-) {
-  const stone = ["#b9b1a3", "#a9a194", "#c4bcae", "#b1a99b"];
-  const sh = h / rows;
-  const sw = 1.1;
-  const dir = Math.sign(x1 - x0);
-  const len = Math.abs(x1 - x0);
-  for (let r = 0; r < rows; r += 1) {
-    const off = r % 2 ? sw / 2 : 0;
-    for (let k = 0; k < Math.ceil(len / sw) + 1; k += 1) {
-      const a = off + sw * k;
-      const b = Math.min(len, a + sw);
-      if (a >= len || b - a < 0.2) continue;
-      const cx = x0 + (dir * (a + b)) / 2;
-      const c = stone[(r * 3 + k) % stone.length]!;
-      parts.push(box(b - a - 0.06, sh - 0.05, 0.12, c, { pos: [cx, sh * (r + 0.5), zFace] }));
-    }
+/** 角の 石（長い 面を 1段おきに。石垣の はしに 積む）。 */
+function cornerStones(x: number, s: number, zf: number, h: number, parts: THREE.BufferGeometry[]) {
+  const n = Math.round(h / 0.52);
+  for (let r = 0; r < n; r += 1) {
+    const w = r % 2 ? 0.95 : 0.55;
+    parts.push(
+      box(w, h / n - 0.03, 0.16, r % 2 ? "#ded5c5" : "#cfc6b5", {
+        pos: [x + s * (w / 2 - 0.03), (r + 0.5) * (h / n), zf],
+        surf: null,
+      }),
+    );
   }
 }
 
@@ -408,56 +424,63 @@ function wallGeometry(): { stone: THREE.BufferGeometry; plaster: THREE.BufferGeo
   for (const side of [-1, 1]) {
     const x0 = side * GATE_HALF;
     const x1 = side * 13;
-    // 中の 土台（すきまから 見えない 濃い 色）
+    // 組んだ 石は 絵（ishigaki）で 見せる
     parts.push(
-      block(Math.abs(x1 - x0), WALL_H, WALL_D - 0.1, "#8f887c", {
-        pos: [(x0 + x1) / 2, 0, GATE_Z],
-      }),
+      block(Math.abs(x1 - x0), WALL_H, WALL_D, "#cfc6b6", { pos: [(x0 + x1) / 2, 0, GATE_Z] }),
     );
-    stoneWall(x0, x1, WALL_FRONT, WALL_H, 6, parts);
+    cornerStones(x0, side, WALL_FRONT, WALL_H, parts);
     // 上の 白い 土塀（かわら屋根）
     plaster.push(
       block(Math.abs(x1 - x0), 0.7, 0.4, "#f7f2e6", { pos: [(x0 + x1) / 2, WALL_H, GATE_Z + 0.6] }),
-      box(Math.abs(x1 - x0), 0.12, 0.7, "#4c5a5e", {
-        pos: [(x0 + x1) / 2, WALL_H + 0.76, GATE_Z + 0.6],
-      }),
+      ...tiledRoof(
+        (x0 + x1) / 2,
+        WALL_H + 0.7,
+        GATE_Z + 0.6,
+        Math.abs(x1 - x0),
+        0.8,
+        0.26,
+        TILE,
+        0.6,
+      ),
     );
   }
   // 櫓（白い かべ・2段の 屋根）。石垣の 上の 右
   const tx = 7.6;
   plaster.push(
     block(4.6, 1.9, 2.2, "#fffaf0", { pos: [tx, WALL_H, GATE_Z] }),
-    box(5.4, 0.22, 3.0, "#4c5a5e", { pos: [tx, WALL_H + 2.0, GATE_Z] }),
+    ...tiledRoof(tx, WALL_H + 1.85, GATE_Z, 5.4, 3.2, 0.62, TILE, 0.6),
     block(3.0, 1.4, 1.6, "#fffaf0", { pos: [tx, WALL_H + 2.1, GATE_Z] }),
-    box(3.8, 0.22, 2.4, "#4c5a5e", { pos: [tx, WALL_H + 3.6, GATE_Z] }),
-    box(2.2, 0.3, 1.2, "#5d6b70", { pos: [tx, WALL_H + 3.85, GATE_Z] }),
+    ...tiledRoof(tx, WALL_H + 3.42, GATE_Z, 3.9, 2.5, 0.8, TILE, 0.56),
     // 窓
     ...[-1.4, 0, 1.4].map((dx) =>
       box(0.5, 0.45, 0.04, "#3e3530", { pos: [tx + dx, WALL_H + 1.0, GATE_Z + 1.12] }),
     ),
     // 長い 多聞櫓（土塀の 代わりに 白い 長い 建物）
     block(5.6, 1.3, 1.6, "#fffaf0", { pos: [tx - 4.2, WALL_H, GATE_Z - 0.1] }),
-    box(6.2, 0.2, 2.2, "#4c5a5e", { pos: [tx - 4.2, WALL_H + 1.4, GATE_Z - 0.1] }),
+    ...tiledRoof(tx - 4.2, WALL_H + 1.26, GATE_Z - 0.1, 6.1, 2.3, 0.6, TILE, 0.6),
   );
   return { stone: merge(parts), plaster: merge(plaster) };
 }
 
-/** 大手門（2本の 太い 柱・横の はり・かわら屋根・とびら）。 */
+/** 大手門（2本の 太い 柱・横の はり・かわら屋根・とびら）と、中の 桜門（柱・はり・屋根）。 */
 function gateGeometry(): THREE.BufferGeometry {
-  const wood = "#3e3530";
+  const wood = "#6b4a38";
   const z = WALL_FRONT - 0.25;
+  const zs = SAKURAMON_Z + SAKURAMON_D - 0.2;
   return merge([
     ...[-1, 1].map((s) => block(0.42, 3.6, 0.42, wood, { pos: [s * (GATE_HALF - 0.2), 0, z] })),
     box(GATE_HALF * 2 + 0.4, 0.34, 0.5, wood, { pos: [0, 3.35, z] }),
-    box(GATE_HALF * 2 + 1.4, 0.18, 1.5, "#4c5a5e", { pos: [0, 3.86, z] }),
-    box(GATE_HALF * 2 + 0.8, 0.22, 1.0, "#5d6b70", { pos: [0, 4.04, z] }),
+    ...tiledRoof(0, 3.6, z, GATE_HALF * 2 + 1.5, 1.7, 0.42, TILE, 0.4),
     ...[-1, 1].map((s) =>
-      block(0.12, 3.0, 1.3, "#5a4636", { pos: [s * (GATE_HALF - 0.1), 0, z - 0.95] }),
+      block(0.12, 3.0, 1.3, "#8a6046", { pos: [s * (GATE_HALF - 0.1), 0, z - 0.95] }),
     ),
+    ...[-1, 1].map((s) => block(0.36, 3.2, 0.36, wood, { pos: [s * (GATE_HALF - 0.2), 0, zs] })),
+    box(GATE_HALF * 2 + 0.3, 0.3, 0.44, wood, { pos: [0, 3.0, zs] }),
+    ...tiledRoof(0, 3.2, zs, GATE_HALF * 2 + 1.3, 1.5, 0.4, TILE, 0.4),
   ]);
 }
 
-/** 門の 中: 桜門（左右の 石垣と 蛸石）・天守閣の 入口の 階段。 */
+/** 門の 中の 石の 物: 桜門の 左右の 石垣と 蛸石・天守閣の 入口の 階段。 */
 function innerGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [];
   const h = 3.0;
@@ -466,30 +489,22 @@ function innerGeometry(): THREE.BufferGeometry {
     const x0 = side * GATE_HALF;
     const x1 = side * 7;
     parts.push(
-      block(Math.abs(x1 - x0), h, SAKURAMON_D * 2 - 0.1, "#8f887c", {
+      block(Math.abs(x1 - x0), h, SAKURAMON_D * 2, "#cfc6b6", {
         pos: [(x0 + x1) / 2, 0, SAKURAMON_Z],
       }),
     );
-    stoneWall(x0, x1, zf, h, 5, parts);
+    cornerStones(x0, side, zf, h, parts);
+    cornerStones(x1, -side, zf, h, parts);
     parts.push(
-      box(Math.abs(x1 - x0) + 0.2, 0.14, SAKURAMON_D * 2 + 0.3, "#4c5a5e", {
+      box(Math.abs(x1 - x0) + 0.2, 0.14, SAKURAMON_D * 2 + 0.3, "#e2dac9", {
         pos: [(x0 + x1) / 2, h + 0.07, SAKURAMON_Z],
       }),
     );
   }
   // 蛸石（右の 石垣の 大きい 石。まわりより 前に 出す）
   parts.push(
-    box(3.3, 2.5, 0.18, "#8d8577", { pos: [4.0, 1.35, zf + 0.1] }),
-    box(3.0, 2.2, 0.06, "#a59c8c", { pos: [4.0, 1.35, zf + 0.2] }),
-  );
-  // 桜門（柱・はり・屋根）
-  const wood = "#3e3530";
-  parts.push(
-    ...[-1, 1].map((s) =>
-      block(0.36, 3.2, 0.36, wood, { pos: [s * (GATE_HALF - 0.2), 0, zf - 0.2] }),
-    ),
-    box(GATE_HALF * 2 + 0.3, 0.3, 0.44, wood, { pos: [0, 3.0, zf - 0.2] }),
-    box(GATE_HALF * 2 + 1.2, 0.16, 1.3, "#4c5a5e", { pos: [0, 3.45, zf - 0.2] }),
+    box(3.3, 2.5, 0.18, "#a79d8c", { pos: [4.0, 1.35, zf + 0.1] }),
+    box(3.0, 2.2, 0.06, "#d6ccba", { pos: [4.0, 1.35, zf + 0.2] }),
   );
   // 天守閣の 入口の 階段（天守台へ 上る）
   const st = STAIRS[0]!;
@@ -501,29 +516,42 @@ function innerGeometry(): THREE.BufferGeometry {
   return merge(parts);
 }
 
-/** 城の まわりの 森と、その むこうの 大阪の ビル（遠くの 景色。入れない）。いつも 同じ 形に なる。 */
-function backdropGeometry(season: Season): THREE.BufferGeometry {
-  const green = {
-    spring: ["#8fcf7a", "#a5d98a", "#f3c1d2"],
-    summer: ["#5fae5c", "#72bd68", "#4f9d58"],
-    autumn: ["#d98a4a", "#e2b04f", "#8fae5c"],
-    winter: ["#8a9c74", "#a39a80", "#7c8f6c"],
-  }[season];
-  const rnd = (n: number) => {
-    const v = Math.sin(n * 91.7) * 43758.5453;
-    return v - Math.floor(v);
-  };
-  const parts: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 46; i += 1) {
-    // 天守閣の うしろと 左右を まるく かこむ
-    const a = Math.PI * (-0.16 + (1.32 * i) / 45);
-    const d = 19 + rnd(i) * 6;
-    const r = 1.7 + rnd(i + 50) * 1.5;
-    parts.push(
-      paint(new THREE.IcosahedronGeometry(r, 1), green[i % green.length]!)
-        .scale(1, 0.95, 1)
-        .translate(Math.cos(a) * d, r * 0.75, -17 - Math.sin(a) * d * 0.95),
-    );
-  }
-  return merge(parts);
-}
+/** 町の 家を 建てない 向き（度）。天守閣と 林の うしろで、どこからも 見えない。 */
+const HIDDEN: [number, number][] = [[188, 352]];
+
+/** 木（場面の 松と 桜・お城の うしろと 左右を かこむ 森）。 */
+const GROVE: readonly TreeAt[] = [
+  ...TREES.map((tr, i): TreeAt => ({
+    kind: tr.kind === "pine" ? "pine" : "sakura",
+    p: [tr.at[0], 0, tr.at[1]],
+    s: tr.kind === "pine" ? 1.15 : 0.75,
+    r: i * 1.3,
+  })),
+  ...Array.from({ length: 27 }, (_, i): TreeAt => {
+    const rnd = (n: number) => {
+      const v = Math.sin(n * 91.7) * 43758.5453;
+      return v - Math.floor(v);
+    };
+    // 天守閣の うしろと 左右を まるく かこむ。3本に 1本は、うしろに 立つ 高い 杉（形が 軽い）
+    const a = Math.PI * (-0.16 + (1.32 * i) / 26);
+    const tall = i % 3 === 1;
+    const d = tall ? 27 + rnd(i) * 4 : 20 + rnd(i) * 7;
+    const roll = rnd(i + 80);
+    return {
+      kind: tall ? "cedar" : roll < 0.28 ? "sakura" : roll < 0.55 ? "pine" : "round",
+      far: true,
+      p: [Math.cos(a) * d, 0, -17 - Math.sin(a) * d * 0.95],
+      s: tall ? 0.95 + rnd(i + 50) * 0.3 : 1.4 + rnd(i + 50) * 0.7,
+    };
+  }),
+  // 門の 中の 道の わきの 低い 植えこみ
+  ...[-1, 1].flatMap((s) =>
+    [-20.6, -22.8, -25, -27.2].map((z): TreeAt => ({
+      kind: "shrub",
+      p: [s * 6.6, 0, z],
+      size: [0.95, 0.8, 1.9],
+      r: 0,
+      far: true,
+    })),
+  ),
+];

@@ -1,4 +1,5 @@
-import { OfficeDesign } from "@/factory/office-design";
+import { OfficeGreens, type GreenAt } from "@/factory/office-greens";
+import { OfficeDesign, OfficePictures, type OfficePicture } from "@/factory/office-design";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
@@ -9,6 +10,7 @@ import {
   mergeAt,
   Projector,
   rolledScreenGeo,
+  meetingTable,
   ScreenBank,
   teaBottleGeo,
   type ScreenSpec,
@@ -18,7 +20,8 @@ import { Many, Prop, SkyDome, type Place } from "@/factory/props";
 import { ContactShadow, SunbeamPatch, WallAoStrip } from "@/factory/wood-texture";
 import { LAPTOP_SCREEN } from "@/factory/small-parts";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
-import { TownBackdrop } from "@/factory/town-backdrop";
+import { Panorama } from "@/factory/art";
+import { wainscot } from "@/factory/room-finish";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
@@ -102,17 +105,11 @@ const BLOCKS: Rect[] = [
 ];
 
 const HALF = Math.PI / 2;
-/**
- * 会議の 机（日本の 素材 neon/meeting-table。舟の 形 3.0m × 1.2m・天板の 上の 面 0.722m）を 1つ、
- * TABLE の 大きさ（長さ 3.8m・はば 1.1m）に のばす。天板は 前の 机と 同じ 0.73m（上の 紙・お茶・パソコンが 浮かない）。
- */
+/** かべの 色（あたたかい 白）。 */
+const WALL = "#fffaf0";
+/** 会議の 机（TABLE の 大きさ。天板の 上の 面は 0.73m。上の 紙・お茶・パソコンが 浮かない）。 */
 const TABLE_TOP = 0.73;
-const TABLE_AT: [number, number, number] = [0, 0, (TABLE.minZ + TABLE.maxZ) / 2];
-const TABLE_SCALE: [number, number, number] = [
-  (TABLE.maxZ - TABLE.minZ) / 3.0,
-  TABLE_TOP / 0.722,
-  (TABLE.maxX - TABLE.minX) / 1.2,
-];
+const TABLE_Z = (TABLE.minZ + TABLE.maxZ) / 2;
 /**
  * いす（キャスターの 無い 会議の いす。入社式の 会場と 同じ 素材）。素材の 座面 約0.56m を、
  * 前の いすの 座面 0.46m に そろえて 0.83 倍（座る 人の 位置は SEATS の まま）。素材は +z が 前。
@@ -122,15 +119,13 @@ const AT_CHAIR: Place[] = ROWS.flatMap((z) => [
   { p: [LEFT_X, 0, z] as [number, number, number], r: HALF, s: CHAIR_SCALE },
   { p: [RIGHT_X, 0, z] as [number, number, number], r: -HALF, s: CHAIR_SCALE },
 ]);
-/** 窓ぎわの 観葉植物（前の 植木の 仕切りの 所に 3つ）。 */
-const AT_WINDOW_PLANT: Place[] = [-1.5, -0.9, -0.3].map((z, i) => ({
-  p: [-3.74, 0, z] as [number, number, number],
-  r: i * 1.7,
-}));
-/** すみの 観葉植物（画質「軽い」では 置かない）。 */
-const AT_CORNER_PLANT: Place[] = [
-  { p: [3.6, 0, -3.1], s: 1.15 },
-  { p: [-3.6, 0, -3.1], r: 2.2, s: 0.95 },
+/** 窓ぎわ（前の 植木の 仕切りの 所に 3つ）と、すみの 観葉植物。 */
+const AT_PLANT: GreenAt[] = [
+  { p: [-3.7, 0, -1.55], s: 0.8 },
+  { p: [-3.7, 0, -0.9], r: 1.7, s: 0.72 },
+  { p: [-3.7, 0, -0.25], r: 3.4, s: 0.78 },
+  { p: [-3.55, 0, -3.05], r: 2.2, s: 0.95 },
+  { p: [3.55, 0, -3.05], s: 0.95 },
 ];
 const AT_MUG: Place[] = [
   { p: [-0.1, 0.73, -1.25], r: 0.5 },
@@ -140,9 +135,10 @@ const AT_MUG: Place[] = [
   { p: [3.66, 0.9, -2.4], r: -HALF },
   { p: [3.72, 0.9, -2.22], r: 2.0 },
 ];
-const AT_ART: Place[] = [
-  { p: [0.6, 0, 3.47], r: Math.PI },
-  { p: [1.5, 0, 3.47], r: Math.PI },
+const ART: OfficePicture[] = [
+  { at: [-0.7, 1.72, 3.465], yaw: Math.PI, cell: 0 },
+  { at: [0.4, 1.72, 3.465], yaw: Math.PI, cell: 1 },
+  { at: [1.5, 1.72, 3.465], yaw: Math.PI, cell: 2 },
 ];
 
 /** 席ごとの ペットボトルの お茶（テーブルの はし、紙の 右）。 */
@@ -281,39 +277,66 @@ export function MeetingRoomScene() {
     () =>
       merge([
         // 資料は壁から3cmの位置。額縁と下の木格子はその奥に収める。
-        box(7.98, 1.26, 0.026, "#394e59", { pos: [0, 0.63, -3.485] }),
+        ...meetingTable({
+          at: [0, TABLE_Z],
+          long: TABLE.maxZ - TABLE.minZ,
+          wide: TABLE.maxX - TABLE.minX,
+          top: TABLE_TOP,
+          along: "z",
+        }),
+        box(7.98, 1.26, 0.026, "#b9ddd2", { pos: [0, 0.63, -3.485], surf: "fabric" }),
         ...Array.from({ length: low ? 38 : 76 }, (_, i) =>
-          box(low ? 0.134 : 0.068, 0.69, 0.022, i % 3 ? "#b8805d" : "#ce9e75", {
+          box(low ? 0.134 : 0.068, 0.69, 0.022, i % 3 ? "#d8a672" : "#e6bd8c", {
             pos: [-3.94 + i * (low ? 0.21 : 0.105), 0.35, -3.46],
+            surf: null,
           }),
         ),
         box(7.94, 0.036, 0.046, "#efcf99", { pos: [0, 0.704, -3.455] }),
         ...[-2.55, -1.41, -0.27, 0.87, 2.01].map((z, i) =>
-          box(0.052, 1.12, 1.06, i % 2 ? "#568286" : "#3d6771", { pos: [3.965, 1.76, z] }),
+          box(0.052, 1.12, 1.06, ["#cfe8de", "#f7e2c6", "#b9ddd2"][i % 3]!, {
+            pos: [3.965, 1.76, z],
+            surf: "fabric",
+          }),
         ),
         ...[-1, 1].flatMap((side) => [
-          box(0.32, 0.046, 4.3, "#365361", { pos: [side * 1.24, 2.92, -0.12] }),
+          box(0.32, 0.046, 4.3, "#c99a6c", { pos: [side * 1.24, 2.92, -0.12] }),
           box(0.22, 0.024, 4.21, "#fff2d7", { pos: [side * 1.24, 2.886, -0.12] }),
           box(0.024, 0.003, 5.13, "#bf9c6d", { pos: [side * 1.63, 0.012, -0.2] }),
         ]),
         box(0.14, 0.085, 7, "#c19265", { pos: [-3.965, 0.819, 0] }),
         box(8, 0.1, 7, "#d9cbb4", { pos: [0, -0.05, 0] }),
-        box(8, 0.1, 7, "#f7f4ee", { pos: [0, 3.0, 0] }),
-        box(8, 3.0, 0.2, "#eef1ec", { pos: [0, 1.5, -3.6] }),
-        box(0.2, 3.0, 7, "#eef1ec", { pos: [4.1, 1.5, 0] }),
+        box(8, 0.1, 7, "#fffdf7", { pos: [0, 3.0, 0], surf: "ceiling" }),
+        box(8, 3.0, 0.2, WALL, { pos: [0, 1.5, -3.6] }),
+        box(0.2, 3.0, 7, WALL, { pos: [4.1, 1.5, 0] }),
         // 左の かべ（窓）
-        box(0.2, 0.85, 7, "#eef1ec", { pos: [-4.1, 0.42, 0] }),
-        box(0.2, 0.55, 7, "#eef1ec", { pos: [-4.1, 2.72, 0] }),
-        ...[-2.4, 0, 2.4].map((z) => box(0.22, 1.6, 0.18, "#dfe3dc", { pos: [-4.1, 1.65, z] })),
+        box(0.2, 0.85, 7, WALL, { pos: [-4.1, 0.42, 0] }),
+        box(0.2, 0.55, 7, WALL, { pos: [-4.1, 2.72, 0] }),
+        ...[-2.4, 0, 2.4].map((z) => box(0.22, 1.6, 0.12, "#fffdf6", { pos: [-4.1, 1.65, z] })),
         // 戸の ある かべ（左の 手前に 戸）
-        box(6.5, 3.0, 0.2, "#eef1ec", { pos: [0.75, 1.5, 3.6] }),
-        box(0.5, 3.0, 0.2, "#eef1ec", { pos: [-3.85, 1.5, 3.6] }),
-        box(1.1, 0.8, 0.2, "#eef1ec", { pos: [-3.05, 2.6, 3.6] }),
+        box(6.5, 3.0, 0.2, WALL, { pos: [0.75, 1.5, 3.6] }),
+        box(0.5, 3.0, 0.2, WALL, { pos: [-3.85, 1.5, 3.6] }),
+        box(1.1, 0.8, 0.2, WALL, { pos: [-3.05, 2.6, 3.6] }),
+        // 戸（木の 板・細い ガラスの 窓・取っ手）と わく・かべの 下の 木の 板
+        box(1.1, 2.2, 0.06, "#dcb183", { pos: [-3.05, 1.1, 3.6] }),
+        box(1.1, 0.03, 0.24, "#b98350", { pos: [-3.05, 0, 3.58] }),
+        box(0.16, 1.3, 0.02, "#d9eff2", { pos: [-2.78, 1.3, 3.56] }),
+        box(0.21, 1.35, 0.014, "#b98350", { pos: [-2.78, 1.3, 3.565] }),
+        box(0.03, 0.4, 0.03, "#8a5a36", { pos: [-3.43, 1.05, 3.53] }),
+        ...[-3.62, -2.48].map((x) => box(0.08, 2.28, 0.1, "#b98350", { pos: [x, 1.12, 3.49] })),
+        box(1.22, 0.08, 0.1, "#b98350", { pos: [-3.05, 2.24, 3.49] }),
+        ...wainscot("x", 3.5, -2.42, 4, -1, { h: 0.86 }),
         // 床の じゅうたん
         box(3.4, 0.01, 5.2, "#839d99", { pos: [0, 0.005, -0.2] }),
-        // テーブルの 上の 紙
-        ...[...ROWS.map((z) => [-0.3, z] as const), ...ROWS.map((z) => [0.3, z] as const)].map(
-          ([x, z]) => box(0.24, 0.006, 0.32, "#ffffff", { pos: [x, 0.735, z] }),
+        // テーブルの 上の 紙（うすい 文の 線つき）
+        ...ROWS.flatMap((z) =>
+          [-0.3, 0.3].flatMap((x) => [
+            box(0.24, 0.006, 0.32, "#ffffff", { pos: [x, 0.735, z] }),
+            ...(low ? [] : [-0.11, -0.05, -0.01, 0.03, 0.07]).map((dz, i) =>
+              box(i ? 0.17 : 0.1, 0.001, i ? 0.007 : 0.018, i ? "#c3ccd2" : "#7cbcb2", {
+                pos: [x - (i ? 0 : 0.035), 0.7386, z + dz],
+              }),
+            ),
+          ]),
         ),
       ]),
     [low],
@@ -368,7 +391,7 @@ export function MeetingRoomScene() {
       <mesh geometry={geo} material={FLAT} />
       <OfficeDesign room="meeting" />
       <WallAoStrip position={[0, -3.44]} length={7.9} />
-      <ContactShadow position={[0, TABLE_AT[2]]} y={0.014} size={[3.2, 5.1]} opacity={0.52} />
+      <ContactShadow position={[0, TABLE_Z]} y={0.014} size={[3.2, 5.1]} opacity={0.52} />
       {!low && <SunbeamPatch position={[-2.92, 0.9]} size={[2, 3.3]} opacity={0.23} />}
       {!low &&
         AT_CHAIR.map(({ p }, i) => (
@@ -388,25 +411,7 @@ export function MeetingRoomScene() {
 
       {/* 窓の 外（空と、上から 見る 大阪の 町。窓の ある 左がわだけ 建てる） */}
       <SkyDome />
-      <TownBackdrop
-        kind="city"
-        y={-17}
-        near={24}
-        far={96}
-        open={[
-          [0, 100],
-          [260, 360],
-        ]}
-        haze="#dff2fb"
-        mist={0.3}
-        ground="#cfd8c0"
-        seed={53}
-      />
-      {/* 戸 */}
-      <mesh position={[-3.05, 1.1, 3.62]}>
-        <boxGeometry args={[1.0, 2.2, 0.06]} />
-        <meshStandardMaterial color="#b88b5e" />
-      </mesh>
+      <Panorama name="city-7f" radius={40} height={31} y={-15} from={-178} to={-2} repeat={1} />
 
       {juta && listenActive ? (
         // 受託: 聞く 練習の 間は、ホワイトボードの 所に 大きい 画面を 出す（いまの 文の 虫食い）
@@ -480,11 +485,9 @@ export function MeetingRoomScene() {
         )}
       </group>
 
-      {!low && <JpMany url="office/plant" at={AT_CORNER_PLANT} />}
       <Prop url="station/wall-clock" position={[3.98, 0, 0.5]} rotationY={-Math.PI / 2} />
 
-      {/* 長い 会議の 机（舟の 形）と、上の スピーカーフォン・マグカップ */}
-      <JpProp url="neon/meeting-table" position={TABLE_AT} rotationY={HALF} scale={TABLE_SCALE} />
+      {/* 机の 上の スピーカーフォン・マグカップ */}
       <Prop url="office/speakerphone" position={[0, 0.73, -0.15]} />
       <group position={HENDY_LAPTOP} rotation={[0, HALF, 0]}>
         <Prop url="home/laptop" position={[0, 0, 0]} />
@@ -503,9 +506,9 @@ export function MeetingRoomScene() {
       </group>
 
       {/* 窓ぎわの 観葉植物と、戸の 横の コートかけ・かべの 絵 */}
-      <JpMany url="office/plant" at={AT_WINDOW_PLANT} />
+      <OfficeGreens at={AT_PLANT} />
       {!low && <JpProp url="office/coat-rack" position={[-3.5, 0, 2.65]} />}
-      <Many url="home/wall-art" at={AT_ART} />
+      <OfficePictures list={ART} />
 
       {/* いす（キャスターの 無い いす。入社式と 同じ） */}
       <JpMany url="office/meeting-chair" at={AT_CHAIR} />

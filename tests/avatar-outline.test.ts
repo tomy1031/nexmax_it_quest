@@ -1,15 +1,24 @@
-import { BufferGeometry, Float32BufferAttribute, Vector3 } from "three";
+import { Vector3, type BufferGeometry } from "three";
 import { describe, expect, it } from "vitest";
-import { faceShapeOf } from "../src/lib/store";
+import { faceShapeOf, type FaceShape } from "../src/lib/store";
 import {
-  AVATAR_HEAD_RADIUS,
+  FACE,
+  HEAD_RAW,
   avatarHeadGeometry,
-  drapeHair,
   earScale,
-  shapeHeadPoint,
   wornFaceShape,
-} from "../src/three/avatar-head";
+} from "../src/three/avatar/head";
+import { HAIRS } from "../src/three/avatar/hair/index";
 import { recommendationsFor } from "../src/three/avatar-presets";
+
+const pointsOf = (g: BufferGeometry, k = 1) => {
+  const p = g.getAttribute("position");
+  return Array.from({ length: p.count }, (_, i) =>
+    new Vector3().fromBufferAttribute(p, i).multiplyScalar(k),
+  );
+};
+/** 頭の 点（m。頭の まん中が 原点）。 */
+const headOf = (shape: FaceShape) => pointsOf(avatarHeadGeometry(shape), 1 / HEAD_RAW);
 
 describe("顔の形と髪の収まり", () => {
   it("元の保存と未対応の値は今までの形を使い、形ごとにだけジオメトリを共有する", () => {
@@ -25,25 +34,33 @@ describe("顔の形と髪の収まり", () => {
     );
   });
 
-  it("目の外の幅とあごを変え、髪がかかる額・後頭部と目の中心は動かさない", () => {
-    const temple = [0.81, -0.08, 0.58] as const;
-    const cheek = [0.61, -0.63, 0.48] as const;
-    for (const shape of ["oval", "softTaper"] as const) {
-      expect(shapeHeadPoint(...temple, shape)[0]).toBeLessThan(
-        shapeHeadPoint(...temple, "classic")[0],
+  it("ほおとあごの細さは形ごとに変わり、髪がかかる額・後頭部は外へ出ず、目の中心は動かない", () => {
+    const wide = (shape: FaceShape, y: number) =>
+      Math.max(
+        ...headOf(shape)
+          .filter((p) => Math.abs(p.y - y) < 0.015)
+          .map((p) => p.x),
       );
-      for (const fixed of [
-        [0.4, 0.7, 0.5],
-        [0.7, -0.2, -0.6],
-        [0.24, -0.07, 0.96],
-      ] as const) {
-        const [x, y, z] = fixed;
-        expect(shapeHeadPoint(x, y, z, shape)).toEqual(shapeHeadPoint(x, y, z, "classic"));
-      }
+    for (const shape of ["oval", "softTaper"] as const) {
+      expect(wide(shape, -0.13)).toBeLessThan(wide("classic", -0.13) - 0.01);
+      expect(wide(shape, -0.16)).toBeLessThan(wide("classic", -0.16) - 0.01);
+      const classic = headOf("classic");
+      headOf(shape).forEach((p, i) => {
+        // どの 髪型も ふっくらの 頭に 合わせて ある
+        if (p.y > FACE.eyeY) expect(p.length()).toBeLessThan(classic[i]!.length() + 0.001);
+        if (Math.hypot(p.x - FACE.eyeX, p.y - FACE.eyeY) < 0.02 && p.z > 0)
+          expect(Math.abs(p.z - classic[i]!.z)).toBeLessThan(0.004);
+      });
     }
-    expect(shapeHeadPoint(...cheek, "softTaper")[0]).toBeLessThan(
-      shapeHeadPoint(...cheek, "oval")[0],
-    );
+    expect(wide("softTaper", -0.16)).toBeLessThan(wide("oval", -0.16));
+  });
+  it("どの髪型も、横の髪が左右の目にかからない", () => {
+    for (const [id, hair] of Object.entries(HAIRS)) {
+      const near = pointsOf(hair!.make("none").hair)
+        .filter((p) => p.z > 0.05 && Math.abs(p.y - FACE.eyeY) < 0.015)
+        .map((p) => Math.abs(p.x));
+      expect(Math.min(9, ...near), id).toBeGreaterThan(FACE.eyeX + 0.05);
+    }
   });
 });
 
@@ -55,33 +72,6 @@ describe("ゲーム内の着用状態", () => {
       expect(wornFaceShape({ outfit: "suit", faceShape })).toBe(faceShape);
       expect(earScale(faceShape)).toBeLessThan(earScale("classic"));
     }
-  });
-
-  it("髪は元データを変えず、左右のこめかみだけを同じ角度で目の方へ寄せる", () => {
-    const g = new BufferGeometry();
-    const pos = new Float32BufferAttribute(
-      [-0.27, -0.02, 0.16, 0.27, -0.02, 0.16, 0, 0.33, 0, -0.2, -0.05, -0.23, 0.2, -0.05, -0.23],
-      3,
-    );
-    g.setAttribute("position", pos);
-    g.setIndex([0, 1, 2, 2, 3, 4]);
-    const original = pos.array.slice();
-    const offset = new Vector3();
-    expect(drapeHair(g, offset, "longwave", "classic")).toBe(g);
-    expect(drapeHair(g, offset, "buzz", "oval")).toBe(g);
-    const next = drapeHair(g, offset, "longwave", "oval");
-    expect(drapeHair(g, offset, "longwave", "softTaper")).toBe(next);
-    expect(next.index?.count).toBe(g.index?.count);
-    const p = next.getAttribute("position");
-    expect(p.count).toBe(pos.count);
-    expect(p.getX(1)).toBeLessThan(pos.getX(1));
-    expect(p.getX(1)).toBeGreaterThan(0.19);
-    expect(p.getZ(1)).toBeGreaterThan(pos.getZ(1));
-    expect(p.getX(0)).toBeCloseTo(-p.getX(1));
-    expect(p.getZ(0)).toBeCloseTo(p.getZ(1));
-    expect(Array.from(p.array).slice(6)).toEqual(Array.from(original).slice(6));
-    expect(pos.array).toEqual(original);
-    expect(drapeHair(g, offset, "longwave", "classic")).toBe(g);
   });
 });
 
@@ -118,36 +108,5 @@ describe("生成した正面・斜めの輪郭をゲームの顔に合わせる"
       expect(tint.getY(mid!)).toBe(1);
       expect(tint.getZ(mid!)).toBe(1);
     }
-  });
-  it("ロングウェーブの横髪は目尻にかからず、頬の外へ左右同じだけ流れる", () => {
-    const g = new BufferGeometry();
-    g.setAttribute("position", new Float32BufferAttribute([0, 0, 0, 0, 0.1, 0, 0.1, 0, 0], 3));
-    g.setAttribute("color", new Float32BufferAttribute(new Float32Array(12).fill(1), 4));
-    g.setIndex([0, 1, 2]);
-    const offset = new Vector3(0, -0.86, 0);
-    const next = drapeHair(g, offset, "longwave", "oval");
-    expect(drapeHair(g, offset, "longwave", "softTaper")).toBe(next);
-    expect(drapeHair(g, offset, "longwave", "classic")).toBe(g);
-    const p = next.getAttribute("position");
-    expect(next.getAttribute("color").count).toBe(p.count);
-    expect(next.getAttribute("normal").count).toBe(p.count);
-    expect(next.index!.count - g.index!.count).toBeLessThan(3000 * 3);
-    expect(Array.from(next.index!.array).every((i) => i < p.count)).toBe(true);
-    const edge = (side: number, y: number) => {
-      let x = Infinity;
-      for (let i = 3; i < p.count; i++) {
-        const u = (p.getX(i) * side) / AVATAR_HEAD_RADIUS;
-        if (u > 0 && Math.abs((p.getY(i) + offset.y) / AVATAR_HEAD_RADIUS - y) < 0.037)
-          x = Math.min(x, u);
-      }
-      return x;
-    };
-    const temple = edge(1, -0.195);
-    expect(temple).toBeGreaterThan(0.74);
-    expect(temple).toBeLessThan(0.8);
-    expect(edge(-1, -0.195)).toBeCloseTo(temple, 5);
-    expect(edge(1, -0.44)).toBeGreaterThan(temple + 0.03);
-    expect(edge(1, 0.08)).toBeGreaterThan(temple + 0.02);
-    expect(g.getAttribute("position").count).toBe(3);
   });
 });

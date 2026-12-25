@@ -40,12 +40,12 @@ function LoginNeeded({ gate }: { gate: "login" | "unavailable" | "unconfigured" 
       className="bg-pastel-page grid h-full place-items-center overflow-y-auto p-4"
       data-testid="library-login-gate"
     >
-      <div className="glass-rainbow pop flex max-w-[34rem] flex-col items-center gap-4 rounded-[34px] px-8 py-7 text-center">
-        <img src={`${BASE_URL}img/nexmax/hello.webp`} alt="" className="bob h-24 w-24" />
-        <h2 className="text-ink text-2xl font-black">
+      <div className="glass-rainbow pop flex max-w-[38rem] flex-col items-center gap-4 rounded-[var(--r-card)] px-8 py-7 text-center">
+        <img src={`${BASE_URL}img/nexmax/hello.webp`} alt="" className="bob h-32 w-32" />
+        <h2 className="text-ink text-3xl leading-relaxed font-black">
           <RubyText text={t("library.gate.title")} />
         </h2>
-        <p className="text-ink/85 text-base leading-relaxed font-bold">
+        <p className="text-ink/85 text-lg leading-relaxed font-bold">
           <RubyText
             text={t(
               gate === "unconfigured"
@@ -70,7 +70,7 @@ function LoginNeeded({ gate }: { gate: "login" | "unavailable" | "unconfigured" 
           </button>
           <button
             type="button"
-            className="btn btn-ghost"
+            className="btn btn-sub"
             onClick={exit}
             data-testid="library-gate-back"
           >

@@ -38,6 +38,8 @@ import { MarineLeft } from "@/ui/hud/marine-left";
 import { MarinePoker } from "@/ui/hud/MarinePoker";
 import { GamenThumb, MarineDoc, MarineView, TsunagariZu } from "@/ui/hud/MarineViews";
 import { GlossChips } from "@/ui/GlossChips";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
+import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -67,22 +69,16 @@ export function MarinePanel({ mode, onDone }: { mode: string; onDone: () => void
   };
   return (
     <div
-      className="pop text-ink flex max-h-[var(--panel-h)] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#e6d4b3] bg-[#fffdf8] shadow-2xl"
+      className="pop text-ink laptop flex max-h-[var(--panel-h)] w-full max-w-6xl flex-col overflow-hidden"
       data-testid="marine"
       data-mode={work.id}
       data-step={step.id}
     >
-      <header className="work-head flex items-center gap-3 px-4 py-1.5 text-white">
-        <span aria-hidden className="text-2xl">
-          {work.icon}
-        </span>
-        <span className="text-lg font-extrabold">
-          <RubyText text={work.title} />
-        </span>
-        <span className="ml-auto shrink-0 rounded-full bg-white/20 px-3 text-base font-extrabold whitespace-nowrap">
+      <PanelHead icon={work.icon} title={work.title}>
+        <span className="ml-auto shrink-0 rounded-full bg-white/20 px-3.5 py-0.5 text-lg font-extrabold whitespace-nowrap">
           {i + 1} / {work.steps.length}
         </span>
-      </header>
+      </PanelHead>
       <Step key={`${work.id}:${step.id}`} work={work.id} step={step} onNext={next} />
     </div>
   );
@@ -127,6 +123,12 @@ interface P<K extends MarineStep["kind"]> {
   onNext: () => void;
 }
 
+/** 箱が 4つ ある 分け方か（はじめの 箱を 低くして、PC で 4つとも 見える ように する）。 */
+const hasFour = (step: Of<"sort">) => step.columns.filter((c) => !c.later).length >= 4;
+/** 右を 広く する 分け方か（カードを 横に 2まい 並べて、置く 箱が 下の 帯に かくれない ように する）。 */
+const isWide = (step: MarineStep) =>
+  step.kind === "sort" && (hasFour(step) || (Boolean(step.doc) && step.cards.length >= 5));
+
 /** 左に 資料、右に する こと。資料が 無い 手順は 1つの 列。 */
 function Frame({ step, children }: { step: MarineStep; children: React.ReactNode }) {
   const other = useContext(MarineLeft);
@@ -141,10 +143,14 @@ function Frame({ step, children }: { step: MarineStep; children: React.ReactNode
   ) : null;
   return (
     <div
-      className={`grid min-h-0 flex-1 grid-cols-1 overflow-y-auto ${left ? "lg:grid-cols-2 lg:overflow-hidden" : ""}`}
+      className={`grid min-h-0 flex-1 grid-cols-1 overflow-y-auto ${left ? `lg:overflow-hidden ${isWide(step) ? "lg:grid-cols-[minmax(0,2fr)_minmax(0,3.1fr)]" : "lg:grid-cols-2"}` : ""}`}
     >
-      {left && <section className="p-3 lg:min-h-0 lg:overflow-y-auto">{left}</section>}
-      <section className="flex flex-col gap-2 bg-[#fffaf0] p-3 lg:min-h-0 lg:overflow-y-auto">
+      {left && (
+        <section className="pretty-scroll px-4 pt-3 pb-5 lg:min-h-0 lg:overflow-y-auto">
+          {left}
+        </section>
+      )}
+      <section className="pretty-scroll flex flex-col gap-2.5 px-4 pt-3 pb-4 lg:min-h-0 lg:overflow-y-auto">
         {children}
       </section>
     </div>
@@ -177,7 +183,7 @@ function Quiz({ work, step, onNext }: P<"quiz">) {
           <button
             key={o.text}
             type="button"
-            className={`rounded-2xl border-2 px-4 pt-1.5 pb-0.5 text-left text-lg leading-[2] font-extrabold ${picked === i && v ? (v.ok ? "border-[#1f7a55] bg-[#e5f5ec]" : "border-[#a3352c] bg-[#fde8e6]") : "border-[#c9d6e3] bg-white hover:border-[#1d3a5f]"}`}
+            className={`pick-card px-5 text-left text-lg leading-[1.9] ${picked === i && v ? (v.ok ? "border-[#3fb58a] bg-[#e2f6ea]" : "border-[#e0705c] bg-[#ffe9e4]") : ""}`}
             onClick={() => pick(i)}
             data-testid={`marine-option-${i}`}
           >
@@ -272,11 +278,14 @@ function Sort({ work, step: raw, onNext }: P<"sort">) {
     setV({ ok: true, text: t("marine.sortModel") });
   };
   const pool = step.cards.filter((c) => !placed[c.id]);
+  // 箱が 4つ 横に ならぶ 時（PC）は 1つが 細いので、置いた カードは 絵と 字を 同じ 行に する
+  const slim = (id: string) => hasFour(step) && Boolean(placed[id]);
   const card = (c: (typeof step.cards)[number]) => (
     <button
       key={c.id}
       type="button"
-      className={`rounded-xl border-2 px-2 pt-2 text-left text-base leading-[1.9] font-extrabold ${marks?.[c.id] === "ng" ? "border-[#b03a2e] bg-[#fde8e6]" : marks?.[c.id] === "ok" ? "border-[#1f7a4d] bg-[#e6f6ec]" : sel === c.id ? "border-[#e08a1e] bg-[#fff3c4]" : "border-[#e2cfae] bg-white"}`}
+      aria-pressed={sel === c.id}
+      className={`pick-card items-center gap-2 px-2.5 pt-1.5 pb-1 text-left text-base leading-[1.7] ${placed[c.id] ? "max-sm:flex-col max-sm:items-start max-sm:gap-0" : ""} ${slim(c.id) ? "lg:block lg:px-2 lg:leading-[1.6]" : ""} ${marks?.[c.id] === "ng" ? "border-[#e0705c] bg-[#ffe9e4]" : marks?.[c.id] === "ok" ? "border-[#3fb58a] bg-[#e2f6ea]" : ""}`}
       onClick={(e) => {
         e.stopPropagation();
         if (!done) setSel(sel === c.id ? null : c.id);
@@ -284,8 +293,16 @@ function Sort({ work, step: raw, onNext }: P<"sort">) {
       data-testid={`marine-card-${c.id}`}
       data-mark={marks?.[c.id] ?? ""}
     >
-      {marks?.[c.id] === "ng" ? "✕ " : marks?.[c.id] === "ok" ? "○ " : ""}
-      {c.icon} <RubyText text={c.text} />
+      <span
+        aria-hidden
+        className={`shrink-0 text-[1.7rem] leading-none ${slim(c.id) ? "lg:mr-1 lg:text-xl" : ""}`}
+      >
+        <EmojiText text={c.icon} />
+      </span>
+      <span className="pt-1">
+        {marks?.[c.id] === "ng" ? "✕ " : marks?.[c.id] === "ok" ? "○ " : ""}
+        <RubyText text={c.text} />
+      </span>
     </button>
   );
   return (
@@ -294,10 +311,10 @@ function Sort({ work, step: raw, onNext }: P<"sort">) {
       <Frame step={step}>
         {!done && pool.length > 0 && (
           <div
-            className="flex flex-wrap gap-1.5 rounded-2xl border-2 border-dashed border-[#d9c49a] bg-white p-2"
+            className="cream-box flex flex-wrap gap-2 rounded-[var(--r-box)] p-2.5"
             data-testid="marine-pool"
           >
-            <p className="w-full text-sm leading-[1.8] font-bold text-[#6e5648]">
+            <p className="w-full px-1 text-base leading-[1.8] font-extrabold text-[#5c463a]">
               <RubyText text={t(sel ? "marine.pickCol" : "marine.pickCard")} />
             </p>
             {pool.map(card)}
@@ -306,25 +323,23 @@ function Sort({ work, step: raw, onNext }: P<"sort">) {
         {later && !opened && !done && (
           <button
             type="button"
-            className="btn min-h-11 self-start border-[#7a4a9c] px-4 text-base font-extrabold"
+            className="btn btn-sub self-start px-5 pt-2.5 pb-1.5 text-base leading-snug"
             onClick={openLater}
             data-testid="marine-later"
           >
-            🤔 <RubyText text={later.button} />
+            <EmojiPic ch="🤔" className="text-xl" /> <RubyText text={later.button} />
           </button>
         )}
         <div
-          className="grid gap-1.5"
-          style={{
-            gridTemplateColumns: `repeat(${columns.length === 3 ? 3 : 2}, minmax(0, 1fr))`,
-          }}
+          className={`grid gap-2.5 ${columns.length === 3 ? "grid-cols-3" : hasFour(step) ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-2"}`}
         >
           {columns.map((col) => (
             <div
               key={col.id}
               role="button"
               tabIndex={0}
-              className={`flex min-h-24 cursor-pointer flex-col gap-1.5 rounded-2xl border-[3px] bg-white p-1.5 text-left ${sel ? "border-[#f0b44c]" : "border-[#d9dde3]"}`}
+              className={`relative flex cursor-pointer ${hasFour(step) ? "min-h-28 lg:min-h-18" : "min-h-28"} flex-col gap-2 rounded-[var(--r-box)] border-[3px] p-2 pb-2.5 text-left ${sel ? "border-dashed border-[#f0ae22]" : "border-transparent"}`}
+              style={{ background: `color-mix(in srgb, ${col.color} 13%, #fffaf0)` }}
               onClick={() => drop(col.id)}
               onKeyDown={(e) => {
                 if (e.key === "Enter") drop(col.id);
@@ -332,12 +347,20 @@ function Sort({ work, step: raw, onNext }: P<"sort">) {
               data-testid={`marine-col-${col.id}`}
             >
               <span
-                className="rounded-lg px-2 pt-2 text-center text-base leading-[1.9] font-extrabold text-white"
+                className="rounded-full px-3 pt-2 text-center text-base leading-[1.8] font-extrabold text-white"
                 style={{ background: col.color }}
               >
-                {col.icon} <RubyText text={col.label} />
+                <EmojiText text={col.icon} /> <RubyText text={col.label} />
               </span>
               {step.cards.filter((c) => placed[c.id] === col.id).map(card)}
+              {!Object.values(placed).includes(col.id) && (
+                <span
+                  aria-hidden
+                  className={`pointer-events-none grid flex-1 place-items-center text-4xl leading-none opacity-30 ${hasFour(step) ? "lg:hidden" : ""}`}
+                >
+                  <EmojiText text={col.icon} />
+                </span>
+              )}
             </div>
           ))}
         </div>
@@ -416,9 +439,9 @@ function NumberIn({ work, step, onNext }: P<"number">) {
       <MarineLead text={step.lead} done={v?.ok} />
       <Frame step={step}>
         <MarineAsk text={step.ask} />
-        <label className="flex items-center gap-3 rounded-xl bg-white p-2 text-xl font-extrabold">
+        <label className="flex items-center gap-3 px-1 py-1 text-2xl font-black">
           <input
-            className="w-56 rounded-xl border-2 border-[#c9d6e3] bg-white px-3 py-2 text-right text-2xl font-black"
+            className="input w-64 text-right text-3xl font-black tabular-nums"
             inputMode="decimal"
             value={text}
             onChange={(e) => {
@@ -480,13 +503,13 @@ function Show({ step, onNext }: { step: Of<"show">; onNext: () => void }) {
       <Frame step={step}>
         {step.stamp && (
           <p
-            className="pop mx-auto my-4 rotate-[-8deg] rounded-3xl border-[6px] border-[#c0392b] bg-white px-8 pt-4 pb-1 text-4xl leading-[1.9] font-black text-[#c0392b]"
+            className="pop mx-auto my-4 rotate-[-8deg] rounded-[1.6rem] border-[6px] border-[#d2453a] px-8 pt-4 pb-1 text-4xl leading-[1.9] font-black text-[#d2453a]"
             data-testid="marine-goui"
           >
             <RubyText text={step.stamp} />
           </p>
         )}
-        <p className="rounded-2xl bg-white px-3 py-2 text-xl leading-[2.2] font-extrabold">
+        <p className="paper-card px-4 pt-2.5 pb-1.5 text-xl leading-[2.2] font-extrabold">
           <GlossText text={step.text} />
         </p>
         <MarineFoot>
@@ -540,14 +563,14 @@ function Araidashi({ work, step, onNext }: P<"araidashi">) {
     <>
       <MarineLead text={row ? step.lead : step.ok} done={!row} />
       <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[1.5fr_1fr] lg:overflow-hidden">
-        <section className="flex flex-col gap-2 p-3 lg:min-h-0 lg:overflow-y-auto">
+        <section className="pretty-scroll flex flex-col gap-2.5 px-4 pt-3 pb-4 lg:min-h-0 lg:overflow-y-auto">
           {row ? (
             <>
-              <p className="rounded-xl border-l-8 border-[#3a64a0] bg-[#eef4fb] px-3 pt-2 text-lg leading-[2] font-extrabold">
-                📋 <RubyText text={`「${row.line}」`} />
+              <p className="cream-box rounded-[var(--r-box)] px-4 pt-2 text-lg leading-[2] font-extrabold">
+                <EmojiPic ch="📋" className="text-2xl" /> <RubyText text={`「${row.line}」`} />
               </p>
               <MarineAsk text={row.ask} />
-              <div className="grid grid-cols-2 gap-1.5" data-hint-target="marine-view">
+              <div className="grid grid-cols-2 gap-2" data-hint-target="marine-view">
                 {pool.map((g) => {
                   const on = pick.includes(g.id);
                   const has = got.includes(g.id);
@@ -556,16 +579,17 @@ function Araidashi({ work, step, onNext }: P<"araidashi">) {
                       key={g.id}
                       type="button"
                       disabled={has || v?.ok}
-                      className={`flex items-center gap-2 rounded-xl border-[3px] px-2 py-0.5 text-left ${on ? "border-[#e08a1e] bg-[#fff3c4]" : has ? "border-[#bfe0cc] bg-[#eef8f1] opacity-70" : "border-[#c9d6e3] bg-white"}`}
+                      aria-pressed={on}
+                      className="pick-card items-center gap-3 px-3 pt-1.5 pb-1.5 text-left"
                       onClick={() => {
                         setPick((p) => (on ? p.filter((x) => x !== g.id) : [...p, g.id]));
                         setV(null);
                       }}
                       data-testid={`marine-gamen-${g.id}`}
                     >
-                      <GamenThumb g={g} />
-                      <span className="text-base leading-[2] font-extrabold">
-                        {has ? "✅ " : ""}
+                      <GamenThumb g={g} size={54} />
+                      <span className="pt-2 pb-1 text-lg leading-[1.8] font-extrabold">
+                        <EmojiText text={has ? "✅ " : ""} />
                         <RubyText text={g.label} />
                       </span>
                     </button>
@@ -600,20 +624,22 @@ function Araidashi({ work, step, onNext }: P<"araidashi">) {
             </MarineFoot>
           )}
         </section>
-        <aside className="flex flex-col gap-1.5 bg-[#fffaf0] p-3 lg:min-h-0 lg:overflow-y-auto">
+        <aside className="pretty-scroll cream-box m-3 ml-0 flex flex-col gap-2 rounded-[var(--r-box)] p-3 max-lg:ml-3 lg:min-h-0 lg:overflow-y-auto">
           <p className="text-lg leading-[2] font-black" data-testid="marine-gamen-count">
-            🖼️ <RubyText text={t("marine.gamen", { n: got.length })} />
+            <EmojiPic ch="🖼️" className="text-2xl" />{" "}
+            <RubyText text={t("marine.gamen", { n: got.length })} />
           </p>
           {got.map((id, k) => (
-            <div
-              key={id}
-              className="pop flex items-center gap-2 rounded-xl border-2 border-[#1f7a55] bg-white px-2"
-            >
-              <GamenThumb g={pool.find((g) => g.id === id)!} size={44} />
-              <span className="text-base leading-[2] font-extrabold">
+            <div key={id} className="pop paper-card flex items-center gap-2.5 px-3 py-1">
+              <GamenThumb g={pool.find((g) => g.id === id)!} size={52} />
+              <span className="pt-1 text-base leading-[1.8] font-extrabold">
                 {k + 1}. <RubyText text={labelOf(id)} />
               </span>
             </div>
+          ))}
+          {/* まだ 出て いない 分の 置き場所 */}
+          {pool.slice(got.length).map((g) => (
+            <div key={g.id} aria-hidden className="slot-empty min-h-11 flex-1 bg-white/40" />
           ))}
         </aside>
       </div>
@@ -692,7 +718,7 @@ function Tsunagu({ work, step, onNext }: P<"map">) {
   return (
     <>
       <MarineLead text={step.lead} done={done} />
-      <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto p-3 lg:grid-cols-[2.1fr_1fr]">
+      <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto px-4 pt-3 pb-4 lg:grid-cols-[1.75fr_1fr]">
         <TsunagariZu placed={placed} onSlot={done ? undefined : put} marks={marks} />
         <div className="flex flex-col gap-2">
           {!done && (
@@ -704,12 +730,13 @@ function Tsunagu({ work, step, onNext }: P<"map">) {
             <button
               key={g.id}
               type="button"
-              className={`flex items-center gap-2 rounded-xl border-[3px] px-2 pt-2 text-left ${sel === g.id ? "border-[#e08a1e] bg-[#fff3c4]" : "border-[#c9d6e3] bg-white"}`}
+              aria-pressed={sel === g.id}
+              className="pick-card min-h-0 items-center gap-3 px-3 py-1.5 text-left"
               onClick={() => setSel(sel === g.id ? null : g.id)}
               data-testid={`marine-card-${g.id}`}
             >
-              <GamenThumb g={g} size={40} />
-              <span className="text-base leading-[2] font-extrabold">
+              <GamenThumb g={g} size={44} />
+              <span className="text-base leading-[1.9] font-extrabold">
                 <RubyText text={g.label} />
               </span>
             </button>

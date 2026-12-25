@@ -10,6 +10,7 @@ import { HintLadder } from "@/ui/hud/HintLadder";
 import { RenrakuRow, RenrakuVerdict } from "@/ui/hud/TsutaeruPanel";
 import { StuckModel } from "@/ui/hud/StuckModel";
 import { RubyText } from "@/ui/RubyText";
+import { EmojiPic } from "@/ui/EmojiPic";
 
 /**
  * NMChat の 下に 出る、みんなに 知らせる 文を 書く 欄（台本の panel "nmchat" の mode「post:<id>」。
@@ -62,16 +63,18 @@ export function RenrakuPostBox({
 
   return (
     <div
-      className="flex shrink-0 flex-col gap-0.5 border-t-2 border-[#f0e3ca] bg-white px-4 pt-1.5 pb-1"
+      className="flex shrink-0 flex-col gap-1 bg-[#fffdf6] px-4 pt-2 pb-1.5"
       data-testid="renraku-post"
       data-hint-target="renraku-post-fields"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <p className="inline-flex items-center gap-2 rounded-full bg-[#58acb6] px-3 py-0.5 text-sm font-extrabold text-white">
-          <span aria-hidden>📣</span>
+        <p className="inline-flex items-center gap-2 rounded-full bg-[#1d7a86] px-4 pt-2 pb-0.5 text-base leading-snug font-extrabold text-white [&_rt]:text-white">
+          <span aria-hidden>
+            <EmojiPic ch="📣" />
+          </span>
           <RubyText text={title} />
         </p>
-        <span className="text-cocoa text-sm font-bold">
+        <span className="text-cocoa text-base font-bold">
           <RubyText text={t("renraku.post.compose", { channel: channelName })} />
         </span>
         {post.ladder && <HintLadder ladder={post.ladder} className="ml-auto" />}
@@ -113,12 +116,15 @@ export function RenrakuPostBox({
         )}
         <button
           type="button"
-          className="btn btn-primary ml-auto"
+          className="btn btn-primary ml-auto text-xl"
           disabled={checking || !filled}
           onClick={() => void send()}
           data-testid="renraku-post-send"
         >
-          <span aria-hidden>📨</span> <RubyText text={t("renraku.post.send")} />
+          <span aria-hidden>
+            <EmojiPic ch="📨" />
+          </span>{" "}
+          <RubyText text={t("renraku.post.send")} />
         </button>
       </div>
     </div>

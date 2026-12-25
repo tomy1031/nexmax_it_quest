@@ -12,7 +12,7 @@ export function TakiPanel({ mode, onDone }: { mode: string; onDone: () => void }
   const [inside, setInside] = useState(prefersReducedMotion);
   if (mode === "map")
     return (
-      <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/45 px-3 pt-[var(--hud-bar)] pb-3">
+      <div className="veil pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto px-3 pt-[var(--hud-bar)] pb-3">
         <TakiMapView onClose={onDone} />
       </div>
     );

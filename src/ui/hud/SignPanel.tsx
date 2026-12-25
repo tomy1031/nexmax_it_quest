@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { playSfx } from "@/lib/audio";
 import { t } from "@/lib/t";
 import { signOk, type Stroke } from "@/lib/yubin";
+import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
 
 const W = 520;
@@ -49,38 +50,31 @@ export function SignPanel({ mode, onDone }: { mode?: string; onDone: () => void 
 
   return (
     <div
-      className="pop text-ink flex w-full max-w-2xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#cfd8e6] bg-[#fdfdfb] shadow-2xl"
+      className="pop text-ink clip-board flex w-full max-w-2xl flex-col overflow-hidden"
       data-testid="sign"
       data-done={done ? "1" : "0"}
     >
-      <header className="flex items-center gap-3 bg-[#2f4f7f] px-4 py-2 text-white">
-        <span aria-hidden className="text-2xl">
-          ✍️
-        </span>
-        <span className="text-xl font-extrabold">
-          <RubyText text={t("sign.title")} />
-        </span>
-      </header>
-      <div className="flex flex-col gap-2 p-4">
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-xl bg-[#f2f5fa] px-3 py-2 font-bold">
-          <dt className="text-[#4a5b78]">
+      <PanelHead icon="✍️" title={t("sign.title")} paper />
+      <div className="flex flex-col gap-3 px-5 pt-3 pb-5">
+        <dl className="cream-box grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-[1.4rem] px-4 pt-3 pb-2 text-lg font-bold">
+          <dt className="text-[#6b5a4a]">
             <RubyText text={t("yubin.slip.kind")} />
           </dt>
           <dd>
             <RubyText text={t(honnin ? "honnin.kind" : "yubin.slip.kindValue")} />
           </dd>
-          <dt className="text-[#4a5b78]">
+          <dt className="text-[#6b5a4a]">
             <RubyText text={t("yubin.slip.from")} />
           </dt>
           <dd>
             <RubyText text={t(honnin ? "honnin.from" : "yubin.slip.fromValue")} />
           </dd>
         </dl>
-        <p className="text-lg font-extrabold">
+        <p className="text-xl leading-relaxed font-black">
           <RubyText text={t("sign.help")} />
         </p>
-        <div className="relative rounded-xl border-2 border-dashed border-[#9aaed0] bg-white">
-          <span className="pointer-events-none absolute top-1 left-3 text-sm font-bold text-[#9aaed0]">
+        <div className="paper-card relative overflow-hidden rounded-[1.4rem]">
+          <span className="pointer-events-none absolute top-2 left-4 text-base font-bold text-[#8c7a5e]">
             <RubyText text={t("sign.here")} />
           </span>
           <canvas
@@ -108,26 +102,23 @@ export function SignPanel({ mode, onDone }: { mode?: string; onDone: () => void 
             }}
             data-testid="sign-pad"
           />
-          <span className="pointer-events-none absolute right-6 bottom-6 left-6 border-b-2 border-[#c7d2e3]" />
+          <span className="pointer-events-none absolute right-6 bottom-6 left-6 border-b-3 border-dotted border-[#d8c4a4]" />
         </div>
         {msg && (
-          <p
-            className="rounded-xl bg-[#fdecea] px-3 py-1 text-center font-extrabold text-[#b03a2e]"
-            data-testid="sign-msg"
-          >
+          <p className="say-ng text-center" data-testid="sign-msg">
             <RubyText text={t("sign.e.short")} />
           </p>
         )}
         {done && (
-          <p className="text-center text-lg font-extrabold text-[#1f7a4d]" data-testid="sign-ok">
+          <p className="say-ok text-center text-lg" data-testid="sign-ok">
             <RubyText text={t("sign.okText")} />
           </p>
         )}
-        <div className="flex gap-2">
+        <div className="flex gap-3">
           {!done && (
             <button
               type="button"
-              className="btn min-h-12 flex-1"
+              className="btn btn-sub min-h-12 flex-1"
               onClick={() => {
                 strokes.current = [];
                 setMsg(false);
@@ -142,7 +133,7 @@ export function SignPanel({ mode, onDone }: { mode?: string; onDone: () => void 
           {done ? (
             <button
               type="button"
-              className="btn btn-primary min-h-12 flex-1 text-lg"
+              className="btn btn-primary min-h-14 flex-1 text-xl"
               onClick={onDone}
               data-testid="sign-go"
             >
@@ -151,7 +142,7 @@ export function SignPanel({ mode, onDone }: { mode?: string; onDone: () => void 
           ) : (
             <button
               type="button"
-              className="btn btn-primary min-h-12 flex-[2] text-lg"
+              className="btn btn-primary min-h-14 flex-[2] text-xl"
               disabled={strokes.current.length === 0}
               onClick={() => {
                 if (signOk(strokes.current as Stroke[], W)) {

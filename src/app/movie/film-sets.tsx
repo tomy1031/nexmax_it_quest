@@ -14,6 +14,7 @@ import {
 } from "@/factory/text-canvas";
 import { Craft } from "@/three/planet/craft";
 import { keep, office, shop, tower, wheel } from "@/three/planet/facades";
+import { tableLamp } from "@/stages/stage1/bedside";
 import { t } from "@/lib/t";
 import { pop } from "@/app/movie/film-time";
 
@@ -71,6 +72,11 @@ export function LivePanel({
     <mesh ref={ref} position={position} rotation={rotation}>
       <planeGeometry args={[w, h]} />
       <meshBasicMaterial map={tex} transparent toneMapped={false} depthWrite={false} />
+      {/* 色は ぬらずに、深さだけ 書く（レンズが 字を 後ろの 景色と いっしょに ぼかさない ように） */}
+      <mesh>
+        <planeGeometry args={[w, h]} />
+        <meshBasicMaterial map={tex} alphaTest={0.5} colorWrite={false} />
+      </mesh>
     </mesh>
   );
 }
@@ -316,6 +322,7 @@ export function StudentRoom({ accent, wall }: { accent: string; wall: string }) 
       ]),
     [accent, wall],
   );
+  const lamp = useMemo(() => tableLamp(), []);
   return (
     <>
       <mesh geometry={geo} material={FLAT} />
@@ -363,7 +370,7 @@ export function StudentRoom({ accent, wall }: { accent: string; wall: string }) 
           }
         }}
       />
-      <Prop url="home/table-lamp" position={[0.66, 0.585, 0.18]} />
+      <mesh geometry={lamp} material={FLAT} position={[0.66, 0.585, 0.18]} />
       <Prop url="home/plant" position={[-1.35, 0, -1.05]} />
     </>
   );

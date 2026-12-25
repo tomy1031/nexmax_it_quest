@@ -4,6 +4,7 @@ import { playSfx } from "@/lib/audio";
 import { idoLacksReason, idoWriteMiss } from "@/lib/ido";
 import { useIdoPlan } from "@/lib/ido-plan";
 import { t, type UiKey } from "@/lib/t";
+import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -41,15 +42,15 @@ export function IdoChosaPanel({ onDone }: { onDone: () => void }) {
   const hints: UiKey[] = ["idoChosa.hint1", "idoChosa.hint2", "idoChosa.hint3"];
   return (
     <div
-      className="glass-rainbow pop text-ink flex w-full max-w-2xl flex-col gap-3 rounded-[30px] p-5"
+      className="pop text-ink clip-board flex max-h-[var(--panel-h)] w-full max-w-2xl flex-col gap-3 overflow-y-auto px-6 pt-5 pb-5"
       data-testid="chosa-why"
       data-state={ok ? "ok" : "write"}
     >
-      <h3 className="text-2xl font-extrabold">
+      <h3 className="text-3xl leading-relaxed font-black">
         <RubyText text={t("idoChosa.whyTitle")} />
       </h3>
       <p
-        className="rounded-2xl bg-white/80 px-4 py-2 text-lg font-bold"
+        className="cream-box rounded-[1.1rem] px-4 pt-2.5 pb-1.5 text-lg font-bold"
         data-testid="chosa-why-picked"
       >
         <RubyText text={t("idoChosa.whyPicked", { names })} />
@@ -57,18 +58,15 @@ export function IdoChosaPanel({ onDone }: { onDone: () => void }) {
       <p className="text-cocoa text-lg font-bold">
         <RubyText text={t("idoChosa.whyHelp")} />
       </p>
-      <p className="text-lg font-extrabold text-[#1f4f7a]">
+      <p className="text-lg font-extrabold text-[#1a6b76]">
         <RubyText text={t("idoChosa.whyForm")} />
       </p>
       {ok ? (
         <>
-          <p
-            className="rounded-2xl bg-white px-4 py-3 text-xl font-bold"
-            data-testid="chosa-why-sent"
-          >
+          <p className="paper-card px-5 pt-4 pb-2.5 text-xl font-bold" data-testid="chosa-why-sent">
             <RubyText text={ok} />
           </p>
-          <p className="text-lg font-extrabold text-[#157a4e]" data-testid="chosa-why-ok">
+          <p className="say-ok text-lg" data-testid="chosa-why-ok">
             <RubyText text={t("idoChosa.whyOk")} />
           </p>
           <button
@@ -93,7 +91,7 @@ export function IdoChosaPanel({ onDone }: { onDone: () => void }) {
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.nativeEvent.isComposing && text.trim()) send();
             }}
-            className="text-ink min-h-14 rounded-2xl border-2 border-[#e6d4b3] bg-white px-4 text-xl font-bold outline-none focus:border-[#2f7d5b]"
+            className="input min-h-14 text-xl"
             aria-label={t("idoChosa.whyTitle")}
             data-testid="chosa-why-input"
           />
@@ -105,7 +103,7 @@ export function IdoChosaPanel({ onDone }: { onDone: () => void }) {
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
-              className="btn btn-ghost min-h-10 px-4 text-base"
+              className="btn btn-sub min-h-10 px-4 text-base"
               disabled={hint >= hints.length}
               onClick={() => setHint((h) => Math.min(h + 1, hints.length))}
               data-testid="chosa-why-hint"
@@ -126,7 +124,7 @@ export function IdoChosaPanel({ onDone }: { onDone: () => void }) {
             <ol className="flex flex-col gap-1 text-lg font-bold" data-testid="chosa-why-hints">
               {hints.slice(0, hint).map((k) => (
                 <li key={k}>
-                  💡 <RubyText text={t(k)} />
+                  <EmojiPic ch="💡" /> <RubyText text={t(k)} />
                 </li>
               ))}
             </ol>

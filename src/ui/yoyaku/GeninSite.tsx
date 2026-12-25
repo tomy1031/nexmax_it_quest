@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { Incident } from "@/content/schema";
+import { BASE_URL } from "@/lib/env";
 import type { KaetaState } from "@/lib/yoyaku";
+import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -30,14 +32,14 @@ export function ProdSite({
   const reserve = button && (
     <button
       type="button"
-      className={`min-h-11 rounded-full bg-[#2f6b45] font-extrabold text-white shadow-md hover:bg-[#245737] ${narrow ? "w-full py-2.5 text-lg" : "px-8 py-3 text-xl"}`}
+      className={`min-h-11 rounded-full bg-[#2f7d4b] font-extrabold text-white shadow-[0_4px_0_#1f5a35] transition-transform hover:scale-[1.03] ${narrow ? "w-full py-2.5 text-lg" : "px-8 py-3 text-xl"}`}
       onClick={() => {
         if (!kaeta) setOpen(true);
         onPress(true);
       }}
       data-testid="prod-reserve"
     >
-      📅 <RubyText text={site.button} />
+      <EmojiPic ch="📅" /> <RubyText text={site.button} />
     </button>
   );
   return (
@@ -46,13 +48,13 @@ export function ProdSite({
       data-testid="prod-site"
       data-fixed={fixed}
     >
-      <div className="flex items-center justify-between gap-2 bg-[#2f6b45] px-4 py-2 text-white">
+      <div className="flex items-center justify-between gap-2 bg-[#2f7d4b] px-4 py-2 text-white">
         <p className="text-lg font-extrabold">
-          🍵 <RubyText text={site.name} />
+          <EmojiPic ch="🍵" /> <RubyText text={site.name} />
         </p>
         {narrow ? (
           <span aria-hidden className="text-2xl">
-            ☰
+            <EmojiPic ch="☰" />
           </span>
         ) : (
           <nav className="flex gap-3 text-base font-bold">
@@ -66,41 +68,36 @@ export function ProdSite({
       </div>
       {!narrow && kaeta?.coupon && (
         <p
-          className="bg-[#e25868] px-4 py-1 text-center text-sm font-extrabold text-white [&_rt]:text-white"
+          className="bg-[#c9405a] px-4 pt-2 pb-0.5 text-center text-sm leading-snug font-extrabold text-white"
           data-testid="genin-coupon-top"
         >
-          🎟️ <RubyText text={site.coupon} />
+          <EmojiPic ch="🎟️" /> <RubyText text={site.coupon} />
         </p>
       )}
       <div
         className={`flex min-h-0 flex-1 flex-col gap-3 overflow-hidden p-4 ${narrow ? "pb-28" : ""}`}
       >
-        <div className="rounded-2xl bg-gradient-to-br from-[#cfe8c4] to-[#9ccf9a] p-4 text-center">
-          {!kaeta && (
-            <p className="text-5xl" aria-hidden>
-              🍵
-            </p>
+        <div className="overflow-hidden rounded-[1.6rem] bg-[#dcefd2] pb-3 text-center">
+          {/* 上の 写真。原因さがしでは、昨日 変えた「お店の 写真」なので、出したり 消したり できる */}
+          {(kaeta?.shashin ?? true) && (
+            <img
+              src={`${BASE_URL}img/ui/site-aoba.webp`}
+              alt=""
+              className={`w-full object-cover ${narrow ? `h-28 ${kaeta ? "object-[30%_60%]" : "object-[86%_60%]"}` : "h-40 object-[50%_55%]"}`}
+              data-testid={kaeta ? "genin-photo" : undefined}
+            />
           )}
-          {kaeta?.shashin && (
-            <p
-              className="mx-auto grid h-20 w-full max-w-[220px] place-items-center rounded-xl border-4 border-white bg-gradient-to-b from-[#bfe3f2] to-[#8dbb72] text-4xl shadow"
-              aria-hidden
-              data-testid="genin-photo"
-            >
-              🏡🌳
-            </p>
-          )}
-          <p className="mt-1 text-xl leading-[2] font-extrabold">
+          <p className={`px-3 pt-2 leading-[1.9] font-black ${narrow ? "text-lg" : "text-2xl"}`}>
             <RubyText text={site.hero} />
           </p>
-          <p className="text-base leading-[2] font-bold">
+          <p className="px-3 text-base leading-[1.9] font-bold">
             <RubyText text={site.lead} />
           </p>
           {!narrow && button && <div className="mt-2">{reserve}</div>}
         </div>
-        <div className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm">
+        <div className="flex items-center gap-3 rounded-[1.4rem] bg-white px-5 py-2.5 shadow-[var(--lift-s)]">
           <span className="text-3xl" aria-hidden>
-            📍
+            <EmojiPic ch="📍" />
           </span>
           <p className="text-base leading-[2] font-bold">
             <RubyText text={site.shop} />
@@ -108,7 +105,7 @@ export function ProdSite({
             <RubyText text={site.hours} />
           </p>
         </div>
-        <p className="mt-auto text-right text-xs font-bold text-[#5c7a64]">
+        <p className="mt-auto text-right text-sm font-bold text-[#5c7a64]">
           © Aoba · {fixed ? site.version.after : site.version.before}
         </p>
       </div>
@@ -123,7 +120,7 @@ export function ProdSite({
           )}
           {coupon && (
             <div
-              className={`absolute inset-x-0 z-20 flex h-28 flex-col items-center ${fixed ? "pointer-events-none bottom-[72px] h-auto" : "bottom-0"} ${!kaeta ? "" : strong ? "border-4 border-dashed border-[#b3261e] bg-[#e25868]/50" : "border-2 border-dashed border-[#e25868] bg-[#e25868]/20"}`}
+              className={`absolute inset-x-0 z-20 flex h-28 flex-col items-center ${fixed ? "pointer-events-none bottom-[72px] h-auto" : "bottom-0"} ${!kaeta ? "" : strong ? "border-4 border-dashed border-[#c14a38] bg-[#d9566b]/50" : "border-2 border-dashed border-[#d9566b] bg-[#d9566b]/20"}`}
               onClick={(e) => {
                 // すきとおった 所を 押した とき（ボタンを 押した つもり）だけ。クーポンの 字は 押しても 何も しない
                 // 原因さがしでは、帯の どこを 押しても 同じ
@@ -131,8 +128,8 @@ export function ProdSite({
               }}
               data-testid="prod-coupon"
             >
-              <span className="pointer-events-auto mt-1 rounded-full bg-[#e25868] px-4 py-1 text-sm font-extrabold text-white shadow">
-                🎟️ <RubyText text={site.coupon} />
+              <span className="pointer-events-auto mt-1 rounded-full bg-[#c9405a] px-4 pt-2 pb-0.5 text-sm leading-snug font-extrabold text-white shadow">
+                <EmojiPic ch="🎟️" /> <RubyText text={site.coupon} />
               </span>
             </div>
           )}
@@ -141,12 +138,12 @@ export function ProdSite({
 
       {open && (
         <div
-          className="absolute inset-0 z-30 grid place-items-center bg-black/35 p-3"
+          className="absolute inset-0 z-30 grid place-items-center bg-[#47352b]/45 p-3"
           data-testid="prod-form"
         >
-          <div className="pop w-full max-w-xs rounded-2xl bg-white p-4 shadow-xl">
+          <div className="pop w-full max-w-xs rounded-2xl bg-white p-4 shadow-[var(--lift-s)]">
             <p className="text-xl font-extrabold">
-              📅 <RubyText text={site.form.title} />
+              <EmojiPic ch="📅" /> <RubyText text={site.form.title} />
             </p>
             <ul className="mt-1 text-base leading-[2] font-bold">
               {site.form.lines.map((l, i) => (
@@ -157,7 +154,7 @@ export function ProdSite({
             </ul>
             <button
               type="button"
-              className="mt-2 w-full rounded-full bg-[#2f6b45] py-2 font-extrabold text-white"
+              className="mt-2 min-h-11 w-full rounded-full bg-[#2f7d4b] pt-3 pb-1.5 text-lg leading-snug font-extrabold text-white"
               onClick={() => setOpen(false)}
               data-testid="prod-form-close"
             >

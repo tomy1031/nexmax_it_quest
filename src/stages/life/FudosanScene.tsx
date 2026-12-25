@@ -1,7 +1,9 @@
+import { OfficeGreens, type GreenAt } from "@/factory/office-greens";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import type { MadoriPlan, SeikatsuSheet } from "@/content/schema";
 import { CanvasPanel } from "@/factory/CanvasPanel";
+import { PartsArt } from "@/factory/art-parts";
 import { FLAT } from "@/factory/kit";
 import { ShopStreet } from "@/factory/shop-street";
 import { Prop } from "@/factory/props";
@@ -29,6 +31,7 @@ import {
   SEAT2,
   STAFF2_POS,
   STAFF_POS,
+  STAFF_Y,
   WALL_H,
 } from "@/stages/life/fudosan-parts";
 import { usePlay } from "@/stages/play-store";
@@ -61,6 +64,12 @@ const PAPER_Z = -0.38;
 const PAPER_Y = COUNTER_Y + 0.012;
 /** 紙の かたむき（手前へ ねかせる）。 */
 const LIE: V3 = [-Math.PI / 2 + 0.3, 0, 0];
+
+/** 植木（窓口の 横・入口の 横）。 */
+const GREENS: GreenAt[] = [
+  { p: [-4.1, 0, 0.55], kind: "leafy" },
+  { p: [4.05, 0, 2.55], s: 0.8, kind: "palm" },
+];
 
 export function FudosanScene() {
   useSceneLayout({
@@ -97,7 +106,7 @@ export function FudosanScene() {
       new THREE.MeshStandardMaterial({
         color: "#d6eefa",
         transparent: true,
-        opacity: 0.16,
+        opacity: 0.08,
         roughness: 0.15,
         depthWrite: false,
       }),
@@ -122,6 +131,7 @@ export function FudosanScene() {
       <color attach="background" args={["#bfe6fb"]} />
       <ShopStreet w={ROOM_W} h={WALL_H} front={FRONT_Z} back={-ROOM_D / 2} accent={BLUE} />
       <mesh geometry={room} material={FLAT} />
+      <PartsArt geo={room} />
       <mesh geometry={glass} material={glassMat} raycast={() => null} />
       <WoodFloor variant="maple" size={[ROOM_W, ROOM_D]} position={[0, 0.002, 0]} repeat={[4, 3]} />
       <WallAoStrip position={[0, -2.98]} length={ROOM_W} depth={0.4} rotationY={0} opacity={0.35} />
@@ -149,8 +159,11 @@ export function FudosanScene() {
         rotation={[0, -Math.PI / 2, 0]}
         fontText={t("heya.flyers")}
         draw={(ctx, w, h) => {
-          ctx.fillStyle = "#cfa873";
+          // 白い わくの コルクの 板
+          ctx.fillStyle = "#fffaf0";
           ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = "#e3bf8c";
+          ctx.fillRect(w * 0.012, h * 0.018, w * 0.976, h * 0.964);
           ctx.fillStyle = BLUE;
           ctx.fillRect(0, 0, w, h * 0.17);
           drawRuby(ctx, t("heya.flyers"), w / 2, h * 0.145, {
@@ -176,13 +189,15 @@ export function FudosanScene() {
         disabled={waiting !== "click:fudosan-staff"}
       >
         <group position={STAFF_POS}>
-          <Suspense fallback={null}>
-            <Chibi
-              config={FUDOSAN_LOOK}
-              motion={line?.who === "fudosan" ? "talking" : "idle"}
-              expression="happy"
-            />
-          </Suspense>
+          <group position={[0, STAFF_Y, 0]}>
+            <Suspense fallback={null}>
+              <Chibi
+                config={FUDOSAN_LOOK}
+                motion={line?.who === "fudosan" ? "talking" : "idle"}
+                expression="happy"
+              />
+            </Suspense>
+          </group>
           <mesh position={[0, 0.9, 0.5]}>
             <boxGeometry args={[1.0, 1.8, 1.0]} />
             <meshBasicMaterial transparent opacity={0} depthWrite={false} />
@@ -190,14 +205,14 @@ export function FudosanScene() {
         </group>
       </Interactable>
       {/* となりの 席（ほかの 客と 店の 人。名前の 無い 人） */}
-      <group position={STAFF2_POS}>
+      <group position={[STAFF2_POS[0], STAFF_Y, STAFF2_POS[2]]}>
         <Suspense fallback={null}>
-          <Chibi config={npcLook(12, "suit")} motion="idle" phase={0.8} />
+          <Chibi detail="far" config={npcLook(12, "suit")} motion="idle" phase={0.8} />
         </Suspense>
       </group>
       <group position={SEAT2} rotation={[0, Math.PI, 0]}>
         <Suspense fallback={null}>
-          <Chibi config={npcLook(6, "casual")} motion="sitting" phase={1.7} />
+          <Chibi detail="far" config={npcLook(6, "casual")} motion="sitting" phase={1.7} />
         </Suspense>
       </group>
 
@@ -266,8 +281,7 @@ export function FudosanScene() {
         }}
       />
 
-      <Prop url="home/plant" position={[-4.1, 0, 0.55]} />
-      <Prop url="home/plant" position={[4.05, 0, 2.55]} scale={0.8} />
+      <OfficeGreens at={GREENS} />
       <Prop url="station/wall-clock" position={[-4.48, 0, -0.6]} rotationY={Math.PI / 2} />
       <Ready />
     </>

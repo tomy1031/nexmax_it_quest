@@ -8,6 +8,8 @@ import { t, type UiKey } from "@/lib/t";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { MarineAsk, MarineBtn, MarineLead, MarineVerdict, WriteBox } from "@/ui/hud/MarineParts";
 import { GamenThumb } from "@/ui/hud/MarineViews";
+import { EmojiPic } from "@/ui/EmojiPic";
+import { seigaiha } from "@/ui/wagara";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -40,6 +42,14 @@ export function MarinePoker({
     />
   );
 }
+
+/** ふせた カードの 裏（青海波）と、木の つくえ。 */
+const CARD_BACK = {
+  backgroundImage: seigaiha("rgba(255,255,255,.38)", 1.8),
+  backgroundSize: "37px 18.5px",
+};
+const TABLE =
+  "repeating-linear-gradient(91deg, rgb(120 72 30 / 0.07) 0 2px, transparent 2px 13px), linear-gradient(100deg, #dcb078, #cd9c62 45%, #d9ab72 70%, #c9965c)";
 
 type Phase = "pick" | "down" | "open" | "think" | "write" | "final";
 
@@ -101,13 +111,20 @@ function Round({
   const face = (who: string, days: number | null, key: string) => (
     <div key={key} className="flex flex-col items-center gap-1">
       <div
-        className={`grid h-24 w-[4.4rem] place-items-center rounded-xl border-4 text-4xl font-black transition-transform duration-500 ${opened ? "[transform:rotateY(0deg)] border-[#1d3a5f] bg-white text-[#1d3a5f]" : days === null ? "border-dashed border-[#c9b896] bg-transparent text-transparent" : "[transform:rotateY(180deg)] border-[#1d3a5f] bg-[repeating-linear-gradient(45deg,#2f5f9e_0_8px,#3f72b4_8px_16px)] text-transparent"}`}
+        className={`relative grid h-32 w-[5.8rem] place-items-center rounded-[1rem] text-5xl font-black transition-transform duration-500 ${opened ? "[transform:rotateY(0deg)] border-4 border-white bg-[#fffefa] text-[#1a6b76] shadow-[var(--lift-s)]" : days === null ? "border-4 border-dashed border-white/70 bg-white/15 text-transparent" : "[transform:rotateY(180deg)] border-4 border-white bg-[#1f8593] text-transparent shadow-[var(--lift-s)]"}`}
+        style={!opened && days !== null ? CARD_BACK : undefined}
         data-testid={`marine-face-${key}`}
         data-open={String(opened)}
       >
         {opened ? days : ""}
+        {!opened && days !== null && (
+          <EmojiPic
+            ch="🌸"
+            className="absolute inset-0 m-auto grid h-12 w-12 place-items-center rounded-full bg-white text-4xl"
+          />
+        )}
       </div>
-      <span className="text-base leading-[1.9] font-extrabold">
+      <span className="mt-1 rounded-full bg-[#fffefa] px-3.5 pt-2 pb-0.5 text-base leading-[1.8] font-extrabold">
         <RubyText text={who} />
       </span>
     </div>
@@ -123,13 +140,13 @@ function Round({
         data-phase={phase}
       >
         <section
-          className="flex min-h-0 flex-col gap-2 p-3 lg:overflow-y-auto"
+          className="pretty-scroll flex min-h-0 flex-col gap-3 px-4 pt-3 pb-4 lg:overflow-y-auto"
           data-hint-target="marine-view"
         >
-          <div className="flex items-center gap-3 rounded-2xl border-[3px] border-[#e08a1e] bg-[#fff6e3] p-2">
+          <div className="ask-box flex items-center gap-4 rounded-[var(--r-box)] px-4 py-3">
             <GamenThumb g={g} size={104} />
             <div>
-              <p className="text-sm leading-[1.8] font-extrabold text-[#7a5a1f]">
+              <p className="text-sm leading-[1.8] font-extrabold text-[#8a520a]">
                 <RubyText text={t("marine.pokerThis")} />
               </p>
               <p className="text-2xl leading-[1.9] font-black">
@@ -137,13 +154,14 @@ function Round({
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-3 rounded-2xl border-2 border-[#c9d6e3] bg-[#f7fafd] p-2">
+          <div className="paper-card flex items-center gap-4 px-4 py-2">
             <GamenThumb g={kijun} size={64} />
             <p className="text-lg leading-[2] font-extrabold">
-              📏 <RubyText text={t("marine.pokerKijun", { name: kijun.label, n: p.kijunDays })} />
+              <EmojiPic ch="📏" className="text-2xl" />{" "}
+              <RubyText text={t("marine.pokerKijun", { name: kijun.label, n: p.kijunDays })} />
             </p>
           </div>
-          <ol className="rounded-2xl bg-[#f3f1ea] p-2 text-base leading-[2] font-bold">
+          <ol className="cream-box rounded-[var(--r-box)] px-4 pt-2 pb-1 text-base leading-[2] font-bold">
             {p.rule.map((r, k) => (
               <li key={r}>
                 {k + 1}. <RubyText text={r} />
@@ -151,9 +169,12 @@ function Round({
             ))}
           </ol>
         </section>
-        <section className="flex min-h-0 flex-col gap-2 bg-[#fffaf0] p-3 lg:overflow-y-auto">
+        <section className="pretty-scroll flex min-h-0 flex-col gap-3 px-4 pt-3 pb-4 lg:overflow-y-auto">
           {/* テーブルの カード */}
-          <div className="relative flex justify-center gap-6 rounded-3xl bg-[#d8b98a] px-4 pt-3 pb-1">
+          <div
+            className="relative flex justify-center gap-7 rounded-[var(--r-card)] border-b-8 border-[#a77842] px-4 pt-5 pb-3"
+            style={{ background: TABLE }}
+          >
             {round.seniors.map((s) => face(t(`speaker.${s.who}` as UiKey), s.days, s.who))}
             {!round.mihon && face(nickname, mine, "me")}
             {same && (
@@ -162,17 +183,17 @@ function Round({
                 aria-hidden
                 data-testid="marine-hanabi"
               >
-                🎆
+                <EmojiPic ch="🎆" />
               </span>
             )}
           </div>
           {phase === "pick" && (
-            <div className="flex flex-wrap justify-center gap-2" data-testid="marine-hand">
+            <div className="flex flex-wrap justify-center gap-2.5 pt-2" data-testid="marine-hand">
               {p.cards.map((n) => (
                 <button
                   key={n}
                   type="button"
-                  className="grid h-20 w-14 place-items-center rounded-xl border-4 border-[#1d3a5f] bg-white text-3xl font-black text-[#1d3a5f] hover:-translate-y-1"
+                  className="pick-card relative h-24 w-[4.25rem] items-center justify-center rounded-[1rem] p-0 text-4xl font-black text-[#1a6b76] hover:-translate-y-1"
                   onClick={() => {
                     setMine(n);
                     setPhase("down");
@@ -180,6 +201,14 @@ function Round({
                   }}
                   data-testid={`marine-poker-${n}`}
                 >
+                  <span
+                    aria-hidden
+                    className="absolute top-1.5 left-2 h-2 w-2 rounded-full bg-[#7ec8b8]"
+                  />
+                  <span
+                    aria-hidden
+                    className="absolute right-2 bottom-1.5 h-2 w-2 rounded-full bg-[#7ec8b8]"
+                  />
                   {n}
                 </button>
               ))}
@@ -203,7 +232,7 @@ function Round({
           )}
           {opened && mine !== null && (
             <p className="text-lg leading-[2] font-extrabold" data-testid="marine-poker-word">
-              💬 <RubyText text={pokerWord(mine)} />
+              <EmojiPic ch="💬" className="text-2xl" /> <RubyText text={pokerWord(mine)} />
             </p>
           )}
           {phase === "open" && (
@@ -224,7 +253,7 @@ function Round({
               <MarineAsk text={t("marine.pokerThink")} />
               <button
                 type="button"
-                className="rounded-2xl border-2 border-[#c9d6e3] bg-white px-4 pt-1.5 text-left text-lg leading-[2] font-extrabold"
+                className="pick-card px-5 text-left text-lg leading-[1.9]"
                 onClick={() => {
                   setNg(true);
                   playSfx("ng");
@@ -242,7 +271,7 @@ function Round({
               </button>
               <button
                 type="button"
-                className="rounded-2xl border-2 border-[#c9d6e3] bg-white px-4 pt-1.5 text-left text-lg leading-[2] font-extrabold"
+                className="pick-card px-5 text-left text-lg leading-[1.9]"
                 onClick={() => {
                   logMarine(
                     "choice",
@@ -279,20 +308,18 @@ function Round({
               {round.seniors.map((s) => (
                 <p
                   key={s.who}
-                  className="rounded-2xl border-2 border-[#c9d6e3] bg-white px-3 pt-2 text-lg leading-[2] font-bold"
+                  className="paper-card px-4 pt-2 pb-1 text-lg leading-[2] font-bold"
                   data-testid={`marine-why-${s.who}`}
                 >
-                  <span className="mr-2 rounded-lg bg-[#1d3a5f] px-2 pt-0.5 text-base font-extrabold text-white">
+                  <span className="tag tag-teal mr-2 text-base">
                     <RubyText text={`${t(`speaker.${s.who}` as UiKey)} ${s.days}`} />
                   </span>
                   <RubyText text={`「${s.why}」`} />
                 </p>
               ))}
-              <p
-                className="rounded-2xl bg-[#1f7a55] px-3 pt-1.5 pb-0.5 text-lg leading-[2] font-extrabold text-white"
-                data-testid="marine-final"
-              >
-                🧑‍💼 <RubyText text={`${t("speaker.hendy")}：${round.finalText}`} />
+              <p className="say-ok text-lg leading-[2]" data-testid="marine-final">
+                <EmojiPic ch="👤" className="text-2xl" />{" "}
+                <RubyText text={`${t("speaker.hendy")}：${round.finalText}`} />
               </p>
               <div className="mt-auto">
                 <MarineBtn onClick={onNext} testId="marine-next" label="hud.next" />

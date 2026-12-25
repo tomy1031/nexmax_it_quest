@@ -112,7 +112,10 @@ import { ListenShortcut } from "@/ui/ListenShortcut";
 import { WordSetShortcut } from "@/ui/WordSetShortcut";
 import { CertShelf } from "@/ui/hud/Menu";
 import { WHYS } from "@/lib/whys";
+import { EmojiPic } from "@/ui/EmojiPic";
+import { OwnFace } from "@/ui/avatar/OwnFace";
 import { GameIcon } from "@/ui/GameIcon";
+import { IconPlay } from "@/ui/icons";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 import { StarRating } from "@/ui/StarRating";
@@ -322,14 +325,14 @@ function DailyQuizShortcut({
     <div className="flex max-w-full min-w-0 flex-col items-start gap-1">
       <button
         type="button"
-        className={`glass flex max-w-full items-center rounded-full bg-[#fffaf0] bg-none pt-2 pb-1.5 text-left transition enabled:hover:-translate-y-0.5 disabled:bg-none ${wide ? "gap-2 px-3.5" : "gap-1.5 px-3"}`}
+        className={`${CHIP} text-left transition enabled:hover:-translate-y-0.5`}
         disabled={!ready}
         onClick={onOpen}
         aria-describedby={status ? statusId : undefined}
         data-testid="daily-quiz-open"
         data-done={done ? "1" : "0"}
       >
-        <GameIcon name="quiz" className={wide ? "size-5 shrink-0" : "size-4 shrink-0"} />
+        <GameIcon name="quiz" className="size-6 shrink-0" />
         {/* まだ 押せない ときは 字を うすく する（ボタンごと 透かすと、うしろの 地球儀と 重なって 読めない） */}
         <span
           className={`text-xs font-extrabold ${ready ? "text-ink" : "text-[#75685c]"} ${wide ? "sm:text-sm" : ""}`}
@@ -337,7 +340,7 @@ function DailyQuizShortcut({
           <RubyText text={t("daily.title")} />
         </span>
         {retry && !done && (
-          <span className="rounded-full bg-[#0a84c6] px-2 pt-1 pb-0.5 text-[10px] leading-snug font-extrabold text-white">
+          <span className="tag tag-teal px-2 text-[10px]">
             <RubyText text={t("daily.retry")} />
           </span>
         )}
@@ -346,7 +349,7 @@ function DailyQuizShortcut({
       {status && (
         <span
           id={statusId}
-          className="text-ink max-w-full rounded-lg bg-white/95 px-2 py-0.5 text-[11px] leading-relaxed font-bold"
+          className="text-ink max-w-full rounded-full bg-[#fffaeb]/95 px-3 pt-1.5 pb-0.5 text-xs leading-relaxed font-bold"
           data-testid="daily-quiz-status"
         >
           <RubyText text={status} />
@@ -724,18 +727,13 @@ function StageSelectView() {
   // data-pin-avoid: 地球儀の 札が この 下に 入らない ように、よける 所の 印
   const topMenuButtons = (
     <div data-pin-avoid className="flex flex-wrap items-center gap-2">
-      <button
-        type="button"
-        className="rounded-full border-2 border-white/90 bg-white/95 px-3.5 py-2 text-sm font-bold text-sky-950 shadow-md transition hover:-translate-y-0.5 hover:bg-amber-50 active:translate-y-0"
-        onClick={openLibrary}
-        data-testid="select-library"
-      >
+      <button type="button" className={TOP_MENU} onClick={openLibrary} data-testid="select-library">
         <GameIcon name="library" className="h-5 w-5 translate-y-[1px]" />
         <RubyText text={t("library.entry")} />
       </button>
       <button
         type="button"
-        className="rounded-full border-2 border-white/90 bg-white/95 px-3.5 py-2 text-sm font-bold text-sky-950 shadow-md transition hover:-translate-y-0.5 hover:bg-amber-50 active:translate-y-0"
+        className={TOP_MENU}
         onClick={() => {
           playSfx("click");
           setCertsOpen(true);
@@ -747,18 +745,14 @@ function StageSelectView() {
       </button>
       <button
         type="button"
-        className="rounded-full border-2 border-white/90 bg-teal-700 px-3.5 py-2 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-teal-800 active:translate-y-0"
+        className="btn btn-sky px-4 pt-2.5 pb-1.5 text-sm leading-snug"
         onClick={() => setAvatarOpen(true)}
         data-testid="select-avatar"
       >
-        <GameIcon name="avatar" className="h-5 w-5 translate-y-[1px]" />
+        <OwnFace />
         <RubyText text={t("select.avatar")} />
       </button>
-      <button
-        type="button"
-        className="rounded-full border-2 border-white/90 bg-white/95 px-3.5 py-2 text-sm font-bold text-sky-950 shadow-md transition hover:-translate-y-0.5 hover:bg-amber-50 active:translate-y-0"
-        onClick={() => navigate("/")}
-      >
+      <button type="button" className={TOP_MENU} onClick={() => navigate("/")}>
         <GameIcon name="home" className="h-5 w-5 translate-y-[1px]" />
         <RubyText text={t("select.back")} />
       </button>
@@ -784,10 +778,10 @@ function StageSelectView() {
       {/* ═══ STEP 1: エリア選択（ぐるぐる回せる 3D「バーチャル空間 Osaka」球体マップ） ═══ */}
       {view === "planet" && (
         <>
-          {/* 14 エリアが 720px の 高さに 入る ように、数字（0/4）と 同じ ことを 言う 棒（route-bar）は 出さない */}
+          {/* 14 エリアが 720px の 高さに 入る ように、数字（0/4）と 同じ ことを 言う 棒（route-bar）は 出さない。つぎに 進む エリア（data-next）だけ ほかの 行の 2つ分 */}
           <style>{`
-            .osaka-route { border: 1px solid #ffffffcc; border-radius: 26px; padding: 8px;
-              background: #f6fcffeb; box-shadow: 0 8px 30px #12364c30, inset 0 0 0 3px #ffffff85; }
+            .osaka-route { border: 4px solid #fff; border-radius: 28px; padding: 8px;
+              background: #fffaebf2; box-shadow: 0 8px 26px #12364c2e; }
             .osaka-route { overscroll-behavior:contain; scrollbar-width:thin; }
             .osaka-route [data-current="true"], .osaka-pins [data-current="true"] {
               box-shadow: 0 0 0 2px #fff,0 0 0 4px #0b6771,0 6px 10px #12364c28;
@@ -797,11 +791,15 @@ function StageSelectView() {
             @media (min-width: 1120px) and (min-height: 650px) {
               .osaka-globe { right: 318px; }
               .osaka-route { position:absolute; right:20px; top:70px; bottom:6px;
-                width:300px; grid-template-columns:1fr; grid-auto-rows:minmax(44px,1fr); overflow-y:auto;
-                padding:6px 12px; gap:1px; }
-              .osaka-route button { padding: 1px 10px; gap: 12px; }
+                width:300px; grid-template-columns:1fr; grid-auto-rows:minmax(39px,1fr); overflow-y:auto;
+                padding:6px 8px; gap:2px; }
+              .osaka-route button { padding: 0 10px; gap: 10px; }
               .osaka-route .route-bar { display:none; }
-              .osaka-route button > img { width: min(5.8vh,52px); height: min(5.8vh,52px); }
+              .osaka-route button > img { width: min(5.2vh,46px); height: min(5.2vh,46px); }
+              .osaka-route button[data-next="true"] { grid-row: span 2; }
+              .osaka-route button[data-next="true"] > img { width: min(11vh,92px); height: min(11vh,92px); }
+              .osaka-route button[data-next="true"] .route-title { font-size: 18px; }
+              .osaka-route button[data-next="true"] .route-description { font-size: 14px; }
               .osaka-route .route-title { font-size: 14px; }
               .osaka-route .route-description { font-size: 12px; }
               .osaka-guide { padding-right: 318px; }
@@ -852,18 +850,21 @@ function StageSelectView() {
               .osaka-globe { position:relative; inset:auto; grid-row:3;grid-column:1; min-width:0;
                 margin-inline:-5px; align-self:stretch; }
               .osaka-footer { grid-row:4;grid-column:1;z-index:20;margin-top:0;gap:5px; }
-              .osaka-guide > div { width:100%;column-gap:5px;row-gap:3px; }
-              .osaka-guide .glass-rainbow { padding:2px 4px;gap:3px; }
-              .osaka-guide .glass-rainbow > span { position:absolute;width:1px;height:1px;padding:0;
+              .osaka-guide > div { width:100%;column-gap:4px;row-gap:3px; }
+              .osaka-guide .osaka-welcome { height:44px;padding:0 4px;gap:3px;border-width:2px; }
+              .osaka-guide .osaka-welcome > span { position:absolute;width:1px;height:1px;padding:0;
                 overflow:hidden; clip:rect(0,0,0,0);white-space:nowrap; }
-              .osaka-guide .glass-rainbow > img { width:21px;height:21px; }
-              .osaka-guide [data-testid="select-whys"] { padding:3px 5px; gap:3px; }
+              .osaka-guide .osaka-welcome > img { width:36px;height:36px;margin-top:-6px; }
+              .osaka-guide [data-testid="select-whys"] { padding:3px 6px; gap:2px; }
               .osaka-guide [data-testid="select-whys"] span { font-size:10px; }
               /* Keep the three shortcuts on one row so the globe keeps its height. */
               .osaka-guide [data-testid="wset-open"], .osaka-guide [data-testid="listen-open"] {
                 padding:4px 7px;gap:2px;min-height:36px; }
               .osaka-guide [data-testid="wset-open"] span, .osaka-guide [data-testid="listen-open"] span {
                 font-size:11px; }
+              .osaka-guide [data-testid="wset-open"] img, .osaka-guide [data-testid="listen-open"] img {
+                width:16px;height:16px; }
+              .osaka-guide [data-testid="select-whys"] img { display:none; }
               .osaka-guide [data-testid="daily-quiz-status"] { padding:1px 4px;font-size:10px; }
               .osaka-route { max-height:25dvh; gap:3px; border-radius:18px; }
               .osaka-route button { border-radius:13px;min-height:47px;gap:3px; }
@@ -1006,22 +1007,21 @@ function StageSelectView() {
             {/* 上部ヘッダー（1280px で 1 行にすっきり収まるレイアウト） */}
             <header className="osaka-heading pointer-events-auto mx-auto flex w-full max-w-[1260px] flex-wrap items-center justify-between gap-2">
               <div data-pin-avoid className="flex flex-wrap items-center gap-1.5">
-                <div className="glass flex items-center gap-1.5 rounded-full px-3 pt-2 pb-1.5">
-                  <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#24b878]" />
-                  <h1 className="text-ink text-sm font-black">
+                <div className="flex h-11 items-center gap-1.5 rounded-full border-[3px] border-white bg-[var(--c-teal)] px-4 pt-1.5 text-white shadow-[var(--lift-s)]">
+                  <h1 className="text-base leading-snug font-black">
                     <RubyText text={t("select.osakaWorld")} />
                   </h1>
                 </div>
                 {profile.nickname && (
                   <span
                     title={profile.nickname}
-                    className="max-w-[11ch] truncate rounded-full border-2 border-[#fff8e6] bg-[#5c463a] px-2.5 pt-1.5 pb-1 text-xs font-extrabold text-white shadow"
+                    className="text-ink flex h-11 max-w-[13ch] items-center truncate rounded-full bg-[#fffaeb]/95 px-3.5 pt-0.5 text-sm font-extrabold shadow-[var(--lift-s)]"
                   >
                     <RubyText text={t("select.player", { name: profile.nickname })} />
                   </span>
                 )}
                 <div
-                  className="glass flex items-center gap-1.5 rounded-full px-3 pt-2 pb-1.5"
+                  className="flex h-11 items-center gap-1.5 rounded-full bg-[#fffaeb]/95 px-3.5 pt-1 shadow-[var(--lift-s)]"
                   data-testid="select-progress"
                 >
                   <GameIcon name="flag" className="h-4 w-4 translate-y-[1px]" />
@@ -1054,15 +1054,15 @@ function StageSelectView() {
                   data-pin-avoid
                   data-stage={nextTask.stageId}
                   data-section={nextTask.sectionId}
-                  className="osaka-next-task pointer-events-auto flex min-h-12 min-w-0 items-center gap-2 rounded-2xl border-2 border-white bg-[#fff2c4] px-3 py-2 text-left text-sm font-black text-[#183f50] shadow-md hover:bg-white focus-visible:outline-4 focus-visible:outline-[#184985]"
+                  className="osaka-next-task sticky-note text-ink pointer-events-auto flex min-h-14 min-w-0 items-center gap-3 px-4 pt-3 pb-2.5 text-left text-lg font-black transition hover:scale-[1.02] focus-visible:outline-4 focus-visible:outline-[#184985]"
                   onClick={() => {
                     playSfx("click");
                     navigate(nextTask.href);
                   }}
                 >
-                  <GameIcon name="star" className="size-5 shrink-0" />
+                  <GameIcon name="star" className="size-9 shrink-0" />
                   <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5 leading-relaxed">
-                    <span className="text-[11px] text-[#72501d]">
+                    <span className="text-xs text-[#72501d]">
                       <RubyText text={t("select.nextItTask")} />
                     </span>
                     <RubyText text={t(nextTask.titleKey)} />
@@ -1072,9 +1072,9 @@ function StageSelectView() {
                       </span>
                     )}
                   </span>
-                  <span className="rounded-full bg-[#235d6e] px-2.5 py-1 text-center text-xs leading-relaxed text-white">
+                  <span className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--c-green)] px-4 pt-2.5 pb-1.5 text-base leading-snug text-white shadow-[0_3px_0_var(--c-green-deep)]">
                     <RubyText text={t(nextTask.sectionId ? "select.continue" : "select.start")} />
-                    <span aria-hidden="true"> →</span>
+                    <IconPlay className="h-3.5 w-3.5" />
                   </span>
                 </button>
               )}
@@ -1093,8 +1093,8 @@ function StageSelectView() {
                     <RubyText text={t("select.chapters")} />
                   </button>
                 )}
-                <div className="osaka-drag-hint pointer-events-auto flex items-center gap-2 rounded-full border-2 border-white bg-[#235d6e] px-3 pt-2 pb-1.5 text-xs font-extrabold text-white shadow-md">
-                  <span aria-hidden>🌏</span>
+                <div className="osaka-drag-hint text-ink pointer-events-auto flex items-center gap-2 rounded-full bg-[#fffaeb]/95 px-3.5 pt-2.5 pb-1.5 text-xs leading-snug font-extrabold shadow-[var(--lift-s)]">
+                  <EmojiPic ch="🌏" className="-mt-0.5 text-lg" />
                   <RubyText text={t("select.planetDrag")} />
                 </div>
               </div>
@@ -1108,13 +1108,13 @@ function StageSelectView() {
                   data-pin-avoid
                   className="pointer-events-auto flex flex-wrap items-center gap-2"
                 >
-                  <div className="glass-rainbow flex items-center gap-2 rounded-full px-3.5 py-1.5">
+                  <div className="osaka-welcome flex h-14 items-center gap-2 rounded-full border-4 border-white bg-[#fffaeb] px-3 shadow-[var(--lift-s)]">
                     <img
                       src={`${BASE}img/nexmax/guide.webp`}
                       alt=""
-                      className="h-9 w-9 shrink-0 drop-shadow"
+                      className="-mt-5 h-14 w-14 shrink-0 drop-shadow"
                     />
-                    <span className="text-ink text-xs font-extrabold sm:text-sm">
+                    <span className="text-ink pt-1.5 text-sm leading-snug font-extrabold sm:text-base">
                       <RubyText text={t("select.planetSub")} />
                     </span>
                     <SpeakButton
@@ -1140,7 +1140,7 @@ function StageSelectView() {
                   {weeklyShow && (
                     <button
                       type="button"
-                      className="btn btn-gold px-3.5 pt-2 pb-1.5 text-xs sm:text-sm"
+                      className="btn btn-gold px-4 pt-2.5 pb-1.5 text-sm leading-snug"
                       onClick={() => {
                         playSfx("click");
                         setQuizOpen("weekly");
@@ -1158,11 +1158,7 @@ function StageSelectView() {
                       </span>
                     </button>
                   )}
-                  <div
-                    className="flex items-center gap-2 rounded-full border-2 border-[#d9c3f0] bg-[#f8f1ff] px-3.5 pt-2 pb-1.5 shadow"
-                    data-testid="select-whys"
-                    data-found={whysFound}
-                  >
+                  <div className={`${CHIP} pr-4`} data-testid="select-whys" data-found={whysFound}>
                     <GameIcon name="why" className="h-4 w-4 translate-y-[1px]" />
                     <span className="text-ink text-xs font-extrabold">
                       <RubyText text={t("why.label")} />
@@ -1200,12 +1196,12 @@ function StageSelectView() {
                       aria-current={active ? "location" : undefined}
                       data-next={hasNext}
                       data-testid={`area-tab-${area.id}`}
-                      className={`relative flex items-center gap-2.5 rounded-[22px] border-2 px-3 py-2 text-left transition ${
+                      className={`relative flex items-center gap-2.5 px-3 py-2 text-left transition ${
                         active
-                          ? "border-[#067c80] bg-[#07696e] text-white shadow-md"
+                          ? "bg-[var(--c-teal)] text-white"
                           : hasNext
-                            ? "text-ink border-[#eda930] bg-[#fff2c9] shadow-sm"
-                            : "text-ink border-transparent bg-white/80 hover:bg-[#daf6f3]"
+                            ? "text-ink bg-[#fff0bd]"
+                            : "text-ink bg-white/85 hover:bg-[#dff5f1]"
                       }`}
                     >
                       <img
@@ -1218,13 +1214,13 @@ function StageSelectView() {
                         <span className="route-title flex items-center gap-1.5 text-xs font-black">
                           <RubyText text={t(area.badgeKey)} />
                           <span
-                            className={`ml-auto rounded-full px-2 py-0.5 text-[11px] font-black tabular-nums ${active ? "bg-white/20 text-white" : "bg-[#e3f2f4] text-[#175765]"}`}
+                            className={`ml-auto rounded-full px-2 py-0.5 text-[11px] font-black tabular-nums ${active ? "bg-white/20 text-white" : "bg-[var(--paper-2)] text-[#5b4335]"}`}
                           >
                             {prog.done}/{prog.total}
                           </span>
                         </span>
                         <span
-                          className={`route-description text-[11px] leading-[1.6] font-bold ${active ? "text-white" : "text-[#405a66]"}`}
+                          className={`route-description text-[11px] leading-[1.6] font-bold ${active ? "text-white" : "text-cocoa"}`}
                         >
                           <RubyText text={t(area.subKey)} />
                         </span>
@@ -1248,7 +1244,6 @@ function StageSelectView() {
 
       <style>{`
       [data-testid="stage-select-screen"] button:focus-visible {outline:3px solid #123b6c; outline-offset:2px;box-shadow:0 0 0 6px #fff;}
-      .stage-board .game-card { background:#fffcf5; box-shadow:0 0 0 2px #fff,0 12px 30px #172f4540; }
       @media(min-width:930px) and (max-width:1199px), (min-width:930px) and (max-height:690px) {
         .stage-board { grid-template-columns:minmax(0,1fr) minmax(350px,38%); }
         .stage-board .stage-route { min-height:355px; }
@@ -1290,7 +1285,7 @@ function StageSelectView() {
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    className="btn btn-sub px-3.5 pt-2 pb-1.5 text-sm"
+                    className="btn btn-sub px-4 pt-2.5 pb-1.5 text-sm leading-snug"
                     onClick={() => {
                       playSfx("click");
                       setListOpen(false);
@@ -1305,7 +1300,7 @@ function StageSelectView() {
                   {/* 全ステージ一覧ドロワー開閉 */}
                   <button
                     type="button"
-                    className="btn btn-sub px-3 pt-2 pb-1.5 text-xs sm:text-sm"
+                    className="btn btn-sub px-4 pt-2.5 pb-1.5 text-sm leading-snug"
                     onClick={() => {
                       playSfx("click");
                       setListOpen((v) => !v);
@@ -1317,7 +1312,7 @@ function StageSelectView() {
                   </button>
 
                   <div
-                    className="glass flex shrink-0 items-center gap-2 rounded-full px-3 pt-1.5 pb-1"
+                    className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-[#fffaeb]/95 px-3.5 pt-1 shadow-[var(--lift-s)]"
                     data-testid="select-progress"
                   >
                     <GameIcon name="flag" className="h-4 w-4 translate-y-[1px]" />
@@ -1358,12 +1353,14 @@ function StageSelectView() {
                       data-testid={`area-tab-${area.id}`}
                       data-next={hasNext}
                       title={t(area.subKey)}
-                      className={`relative flex items-center justify-center rounded-full border-2 pt-1.5 pb-1 text-left text-xs font-extrabold transition ${
+                      className={`relative flex min-h-11 items-center justify-center rounded-full pt-1.5 pb-1 text-left text-xs font-extrabold shadow-[var(--lift-s)] transition ${
                         on ? "shrink-0 gap-1.5 px-3" : "@container min-w-[4.25rem] flex-1 px-1"
                       } ${
                         on
-                          ? "border-white bg-[#11666b] text-white shadow"
-                          : `border-white bg-[#f6fcff] text-[#174e5b] hover:-translate-y-0.5`
+                          ? "border-[3px] border-white bg-[var(--c-teal)] text-white"
+                          : hasNext
+                            ? "text-ink bg-[#ffeeb0] hover:-translate-y-0.5"
+                            : "text-ink bg-[#fffaeb]/95 hover:-translate-y-0.5"
                       }`}
                     >
                       <img
@@ -1387,7 +1384,7 @@ function StageSelectView() {
                         )}
                         <span
                           className={`rounded-full px-1.5 py-0.5 text-[10px] leading-none font-black ${
-                            on ? "bg-white/25 text-white" : "bg-[#5c463a] text-white"
+                            on ? "bg-white/25 text-white" : "text-cocoa bg-[#f3e4c5]"
                           }`}
                         >
                           {prog.done}/{prog.total}
@@ -1417,10 +1414,14 @@ function StageSelectView() {
             {/* メイン：左〜中央「ステージ道マップ＋3D アバター」、右「ステージ詳細カード（＋一覧）」 */}
             <div className="stage-board mx-auto grid w-full max-w-[1260px] flex-1 items-end gap-3 pt-1 lg:grid-cols-[1fr_minmax(380px,430px)]">
               {/* 左〜中央：イラスト背景上の ステージ道 ＋ 3D アバター ＋ 下部進み具合 */}
-              <div className="stage-route relative flex h-full min-h-[430px] flex-col justify-end">
+              <div
+                className="stage-route relative flex h-full min-h-[430px] flex-col justify-end lg:sticky lg:top-0 lg:self-start"
+                // 右の カードが 長くて 画面が 動く ときも、道と アバターは 見える 高さに おさめる
+                style={{ maxHeight: `calc(100dvh - ${activeDay ? 13.5 : 8.75}rem)` }}
+              >
                 {/* 曲がり道 SVG（点線パス）＋ ステージノード */}
                 <div
-                  className="pointer-events-none absolute inset-0 bottom-16"
+                  className="pointer-events-none absolute inset-0 bottom-20"
                   role="tablist"
                   aria-label={t("select.townMap")}
                   data-testid="stage-path-map"
@@ -1433,24 +1434,25 @@ function StageSelectView() {
                   >
                     {pathPoints.length > 1 && (
                       <>
-                        <polyline
-                          points={pathPoints.map((p) => `${p.x},${p.y}`).join(" ")}
-                          fill="none"
-                          stroke="rgba(92,70,58,0.28)"
-                          strokeWidth="2.2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeDasharray="1.6 2.8"
-                        />
-                        <polyline
-                          points={pathPoints.map((p) => `${p.x},${p.y}`).join(" ")}
-                          fill="none"
-                          stroke="#fffdf5"
-                          strokeWidth="1.35"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeDasharray="1.6 2.8"
-                        />
+                        {/* 小道（ふち・砂の 色・まん中の 点線） */}
+                        {(
+                          [
+                            ["rgba(255,255,255,0.92)", 34, undefined],
+                            ["#f6dfb2", 24, undefined],
+                            ["#ffffff", 4, "1 14"],
+                          ] as const
+                        ).map(([stroke, width, dash]) => (
+                          <path
+                            key={width}
+                            d={smoothPath(pathPoints)}
+                            fill="none"
+                            stroke={stroke}
+                            strokeWidth={width}
+                            strokeDasharray={dash}
+                            strokeLinecap="round"
+                            vectorEffect="non-scaling-stroke"
+                          />
+                        ))}
                       </>
                     )}
                   </svg>
@@ -1501,54 +1503,52 @@ function StageSelectView() {
                         {on && (
                           <span
                             aria-hidden
-                            className="pointer-events-none absolute -top-2 h-20 w-20 rounded-[26px] bg-[#ffe46b]/45 blur-[4px]"
+                            className="pointer-events-none absolute -top-2.5 h-24 w-24 rounded-full bg-[#ffe46b]/55 blur-[5px]"
                           />
                         )}
 
                         {/* 丸いステージアイコンバッジ */}
                         <span
-                          className={`stage-node relative grid h-16 w-16 place-items-center rounded-[22px] border-[3px] shadow-lg transition ${
+                          className={`stage-node relative grid h-[4.75rem] w-[4.75rem] place-items-center rounded-full border-[5px] shadow-[0_5px_0_rgba(110,84,58,0.28),0_12px_18px_rgba(74,52,38,0.22)] transition ${
                             on
-                              ? "border-[#ffe46b] bg-[linear-gradient(180deg,#ffffff,#fff6d6)] shadow-[0_0_0_4px_rgba(255,228,107,0.55),0_8px_18px_rgba(74,52,38,0.28)]"
+                              ? "border-[#ffcf4a] bg-[#fff6d2]"
                               : s.cleared
-                                ? "border-[#54d69c] bg-[linear-gradient(180deg,#ffffff,#e8fbf1)]"
+                                ? "border-[#58c997] bg-[#e9faf1]"
                                 : s.locked
-                                  ? "border-[#cfc4b6] bg-[#f4efe7]/95 opacity-90"
-                                  : "border-white bg-[linear-gradient(180deg,#ffffff,#fff6e8)]"
+                                  ? "border-white bg-[#efe6d6]"
+                                  : "border-white bg-[#fffaeb]"
                           }`}
                         >
                           <img
                             src={`${BASE}img/ui/flow/${flowImg}.webp`}
                             alt=""
-                            className={`h-11 w-11 object-contain ${s.locked ? "opacity-55 grayscale-[35%]" : ""}`}
+                            className={`h-12 w-12 object-contain ${s.locked ? "opacity-80" : ""}`}
                           />
                           {/* 状態バッジ（クリア✓・ロック🔒・NEW★） */}
                           {s.cleared && (
                             <GameIcon
                               name="check"
-                              className="pointer-events-none absolute -top-2.5 -right-2.5 h-7 w-7"
+                              className="pointer-events-none absolute -top-1.5 -right-2 h-8 w-8"
                             />
                           )}
                           {!s.cleared && s.locked && (
                             <GameIcon
                               name="lock"
-                              className="pointer-events-none absolute -top-2.5 -right-2.5 h-6 w-6"
+                              className="pointer-events-none absolute -top-1 -right-1.5 h-7 w-7"
                             />
                           )}
                           {s.isNew && !s.cleared && (
                             <GameIcon
                               name="star"
-                              className="pointer-events-none absolute -top-2.5 -right-2.5 h-7 w-7"
+                              className="pointer-events-none absolute -top-1.5 -right-2 h-8 w-8"
                             />
                           )}
                         </span>
 
                         {/* ステージ名ピル（ふりがなつき） */}
                         <span
-                          className={`stage-label relative mt-1 flex items-center gap-1 rounded-full border-2 px-2.5 pt-1.5 pb-0.5 text-xs leading-snug font-extrabold whitespace-nowrap shadow ${
-                            on
-                              ? "border-[#ffe36e] bg-[#235d6e] text-white"
-                              : "text-ink border-[#e6d4b3] bg-[#fffdf7]/96"
+                          className={`stage-label relative mt-1.5 flex items-center gap-1 rounded-full px-3.5 pt-2.5 pb-1 text-sm leading-snug font-extrabold whitespace-nowrap shadow-[var(--lift-s)] ${
+                            on ? "bg-[var(--c-teal)] text-white" : "text-ink bg-[#fffaeb]"
                           }`}
                         >
                           <RubyText text={s.label} />
@@ -1556,7 +1556,7 @@ function StageSelectView() {
 
                         {/* クリア時の 星評価（1〜5） */}
                         {s.cleared && (
-                          <span className="mt-0.5 rounded-full border border-[#e6d4b3] bg-[#fffdf7]/95 px-1.5 py-0.5 shadow-xs">
+                          <span className="mt-1 rounded-full bg-[#fffaeb] px-2 py-0.5 shadow-[var(--lift-s)]">
                             <StarRating
                               stars={s.stars ?? 5}
                               size="xs"
@@ -1571,7 +1571,7 @@ function StageSelectView() {
 
                 {/* 左下前景の 3D アバター ＋ ネクマックス（透過 3D キャンバス ＋ 金の台座） */}
                 {!avatarOpen && (
-                  <div className="stage-player pointer-events-none absolute bottom-16 left-1 z-20 flex flex-col items-center">
+                  <div className="stage-player pointer-events-none absolute bottom-[7.25rem] left-1 z-20 flex flex-col items-center">
                     <div className="relative h-[205px] w-[196px]">
                       <img
                         src={`${BASE}img/ui/stage-pad.webp`}
@@ -1590,7 +1590,7 @@ function StageSelectView() {
                     </div>
                     <button
                       type="button"
-                      className="btn btn-sub pointer-events-auto -mt-2 px-3 pt-1.5 pb-1 text-[11px]"
+                      className="btn btn-sub pointer-events-auto -mt-1 px-3 pt-2 pb-1 text-xs leading-snug"
                       onClick={triggerReaction}
                       data-testid="select-avatar-action"
                     >
@@ -1602,7 +1602,7 @@ function StageSelectView() {
                 {/* 左下ボトムバー：エリアの進み具合（参考画像どおり）＋ 今日の5問・なぜ？ */}
                 <div className="pointer-events-auto relative z-20 flex flex-wrap items-center gap-2 pt-2">
                   <div
-                    className="glass flex items-center gap-2.5 rounded-full px-3.5 pt-2 pb-1.5"
+                    className="flex h-11 items-center gap-2.5 rounded-full bg-[#fffaeb]/95 px-4 pt-1 shadow-[var(--lift-s)]"
                     data-testid="area-progress"
                   >
                     <span className="text-ink text-xs font-extrabold">
@@ -1610,12 +1610,9 @@ function StageSelectView() {
                         text={t("select.areaProgress", { area: t(currentAreaObj.badgeKey) })}
                       />
                     </span>
-                    <div
-                      className="h-3 w-20 overflow-hidden rounded-full border border-[#d4be96] bg-[#fffaf0]"
-                      aria-hidden
-                    >
+                    <div className="h-3 w-20 overflow-hidden rounded-full bg-[#eadfc8]" aria-hidden>
                       <div
-                        className="h-full rounded-full bg-[linear-gradient(90deg,#3cd48c,#20a66c)] transition-[width]"
+                        className="h-full rounded-full bg-[var(--c-green)] transition-[width]"
                         style={{
                           width: `${currentAreaProg.total ? (currentAreaProg.done / currentAreaProg.total) * 100 : 0}%`,
                         }}
@@ -1648,7 +1645,7 @@ function StageSelectView() {
                   {weeklyShow && (
                     <button
                       type="button"
-                      className="btn btn-gold px-3 pt-2 pb-1.5 text-xs"
+                      className="btn btn-gold px-4 pt-2.5 pb-1.5 text-sm leading-snug"
                       onClick={() => {
                         playSfx("click");
                         setQuizOpen("weekly");
@@ -1667,11 +1664,7 @@ function StageSelectView() {
                     </button>
                   )}
 
-                  <div
-                    className="flex items-center gap-1.5 rounded-full border-2 border-[#d9c3f0] bg-[#f8f1ff]/95 px-3 pt-2 pb-1.5 shadow"
-                    data-testid="select-whys"
-                    data-found={whysFound}
-                  >
+                  <div className={`${CHIP} pr-4`} data-testid="select-whys" data-found={whysFound}>
                     <GameIcon name="why" className="h-4 w-4 translate-y-[1px]" />
                     <span className="text-ink text-xs font-extrabold">
                       <RubyText text={t("why.label")} />
@@ -1710,13 +1703,13 @@ function StageSelectView() {
                 <div className="flex min-w-0 flex-1 flex-col gap-2.5">
                   {tab === 1 && (
                     <article
-                      className="game-card pop flex flex-col overflow-hidden rounded-[28px]"
+                      className="game-card pop flex flex-col overflow-hidden rounded-[var(--r-card)]"
                       data-testid="stage-card-1"
                     >
                       {/* チケットヘッダー帯 */}
-                      <div className="relative flex items-center justify-between overflow-hidden bg-[linear-gradient(115deg,#d3f6e9,#d6effb)] px-5 py-2">
+                      <div className="relative flex min-h-24 items-center justify-between gap-1 overflow-hidden bg-[linear-gradient(115deg,#d3f6e9,#d6effb)] py-2 pr-3 pl-5">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-full bg-[#11666b] px-3.5 pt-2 pb-1 text-sm leading-snug font-extrabold text-white shadow">
+                          <span className="rounded-[1.4rem] bg-[#11666b] px-4 pt-2.5 pb-1.5 text-sm leading-snug font-extrabold text-white">
                             <RubyText text={t("cert.stage")} />
                           </span>
                           {cleared && (
@@ -1726,16 +1719,12 @@ function StageSelectView() {
                             </span>
                           )}
                         </div>
-                        <img
-                          src={`${import.meta.env.BASE_URL}img/nexmax/guide.webp`}
-                          alt=""
-                          className="h-14 w-14 shrink-0 drop-shadow-[0_4px_8px_rgba(74,52,38,0.18)]"
-                        />
+                        <StagePhotos sections={stage1.sections} mascot="guide.webp" />
                       </div>
 
-                      <div className="text-ink flex flex-1 flex-col gap-3 p-5">
+                      <div className="text-ink flex flex-1 flex-col gap-2 px-5 pt-3 pb-3">
                         <div>
-                          <h2 className="text-lg leading-relaxed font-extrabold text-balance">
+                          <h2 className="text-xl leading-relaxed font-black text-balance">
                             <RubyText text={stage1.title} />
                           </h2>
                           <p className="text-ink/85 text-sm font-bold">
@@ -1765,8 +1754,8 @@ function StageSelectView() {
                         </StagePlayControls>
 
                         {/* ミニ路線バー（家 → 天王寺 → 本町 → 阿波座） */}
-                        <div className="cream-box rounded-2xl px-3.5 py-2.5">
-                          <p className="text-cocoa mb-1.5 text-xs font-extrabold">
+                        <div className="rounded-[var(--r-box)] bg-[var(--paper-2)] px-4 pt-3 pb-2">
+                          <p className="text-cocoa mb-2 text-sm font-extrabold">
                             <RubyText text={t("select.routeLabel")} />
                           </p>
                           <div className="flex items-center justify-between gap-1 text-xs font-extrabold">
@@ -3139,24 +3128,24 @@ function StageSelectView() {
 
       {quizOpen && (
         <div
-          className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-[#3b2c23]/45 p-3"
+          className="veil fixed inset-0 z-30 grid place-items-center overflow-y-auto p-3"
           data-testid={quizOpen === "weekly" ? "weekly-quiz" : "daily-quiz"}
         >
-          <div className="glass-rainbow pop w-full max-w-3xl rounded-[30px] p-5">
+          <div className="glass-rainbow pop w-full max-w-3xl rounded-[var(--r-card)] p-5">
             <WordQuiz mode={quizOpen} onClose={() => setQuizOpen(null)} />
           </div>
         </div>
       )}
       {certsOpen && (
         <div
-          className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-[#3b2c23]/45 p-3"
+          className="veil fixed inset-0 z-30 grid place-items-center overflow-y-auto p-3"
           data-testid="select-certs-panel"
         >
-          <div className="glass-rainbow pop text-ink flex max-h-full w-full max-w-4xl flex-col gap-3 overflow-y-auto rounded-[30px] p-5">
+          <div className="glass-rainbow pop text-ink flex max-h-full w-full max-w-4xl flex-col gap-3 overflow-y-auto rounded-[var(--r-card)] p-5">
             <div className="flex justify-end">
               <button
                 type="button"
-                className="btn btn-ghost px-3"
+                className="btn btn-sub px-4 pt-2.5 pb-1.5 leading-snug"
                 onClick={() => setCertsOpen(false)}
                 data-testid="select-certs-close"
               >
@@ -3168,12 +3157,62 @@ function StageSelectView() {
         </div>
       )}
       {avatarOpen && (
-        <div className="fixed inset-0 z-30 grid place-items-center overflow-y-auto bg-[#3b2c23]/45 p-3">
+        <div className="veil fixed inset-0 z-30 grid place-items-center overflow-y-auto p-3">
           <AvatarEditor mode="free" onDone={() => setAvatarOpen(false)} />
         </div>
       )}
     </main>
   );
+}
+
+/** 右上の 白い 丸い ボタン（ライブラリ・修了証・タイトルへ）。 */
+const TOP_MENU =
+  "flex h-11 items-center gap-1.5 rounded-full bg-[#fffaeb]/95 px-4 pt-1 text-sm leading-snug font-bold text-ink shadow-[var(--lift-s)] transition hover:-translate-y-0.5 hover:bg-white";
+/** 下に ならぶ 丸い 札（今日の ことば・なぜ？）。 */
+const CHIP =
+  "flex h-11 max-w-full items-center gap-2 rounded-full bg-[#fffaeb]/95 px-3 pt-1 shadow-[var(--lift-s)]";
+
+/** ステージの カードの 上の 写真（その ステージで 会う ことばの 絵 2まい）と ネクマックス。 */
+function StagePhotos({
+  sections,
+  mascot,
+}: {
+  sections: readonly { words?: string[] }[];
+  mascot: string;
+}) {
+  const photos = [...new Set(sections.flatMap((s) => s.words ?? []))]
+    .map((id) => wordById(id))
+    .filter((w) => w?.img)
+    .slice(0, 2);
+  return (
+    <span aria-hidden className="relative flex h-20 shrink-0 items-center pr-10">
+      {photos.map((w, i) => (
+        <img
+          key={w!.id}
+          src={`${BASE}img/words/${w!.img}`}
+          alt=""
+          className={`h-[4.6rem] w-[4.6rem] rounded-xl border-4 border-white object-cover shadow-[var(--lift-s)] ${i ? "-ml-5 rotate-6" : "-rotate-6"}`}
+        />
+      ))}
+      <img
+        src={`${BASE}img/nexmax/${mascot}`}
+        alt=""
+        className="absolute -right-1 -bottom-1 h-[3.9rem] w-[3.9rem] object-contain drop-shadow-[0_4px_6px_rgba(74,52,38,0.22)]"
+      />
+    </span>
+  );
+}
+
+/** 札の 間を なめらかに つなぐ 小道の 線（0〜100 の 座標）。 */
+function smoothPath(points: readonly { x: number; y: number }[]): string {
+  return points
+    .map((p, i) => {
+      const prev = points[i - 1];
+      if (!prev) return `M${p.x},${p.y}`;
+      const mid = (prev.x + p.x) / 2;
+      return `C${mid},${prev.y} ${mid},${p.y} ${p.x},${p.y}`;
+    })
+    .join(" ");
 }
 
 function RouteStop({ label, color, ring }: { label: string; color: string; ring?: string }) {
@@ -3635,16 +3674,16 @@ function StageTicketCard({
   const shopWords = shopWordCount(stageId, notes, (id) => Boolean(wordById(id)));
   return (
     <article
-      className={`game-card pop flex flex-col overflow-hidden rounded-[28px] ${unlocked ? "" : "opacity-95"}`}
+      className="game-card pop flex flex-col overflow-hidden rounded-[var(--r-card)]"
       data-testid={`stage-card-${stageNo}`}
       data-locked={!unlocked}
     >
       <div
-        className={`relative flex items-center justify-between overflow-hidden px-5 py-3 ${headerBg}`}
+        className={`relative flex min-h-24 items-center justify-between gap-1 overflow-hidden py-2 pr-3 pl-5 ${headerBg}`}
       >
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`rounded-full px-3.5 pt-2 pb-1 text-sm leading-snug font-extrabold text-white shadow ${badgeBg}`}
+            className={`rounded-[1.4rem] px-4 pt-2.5 pb-1.5 text-sm leading-snug font-extrabold text-white ${badgeBg}`}
           >
             {badgeKey ? (
               <RubyText text={t(badgeKey)} />
@@ -3673,53 +3712,43 @@ function StageTicketCard({
               <StarRating stars={progress?.stars ?? 5} size="sm" testid={`${stageId}-stars`} />
             </span>
           )}
-          {!unlocked && (
-            <span className="flex items-center gap-1 rounded-full bg-[#6b5344] px-3 pt-2 pb-1 text-sm leading-snug font-extrabold text-white shadow">
-              <GameIcon name="lock" className="h-4 w-4 translate-y-[1px]" />
-              <RubyText text={lockedTextOf(stageNo as StageTab) ?? ""} />
-            </span>
-          )}
         </div>
-        <img
-          src={`${import.meta.env.BASE_URL}img/nexmax/${mascot}`}
-          alt=""
-          className="h-12 w-12 shrink-0 drop-shadow-[0_4px_8px_rgba(74,52,38,0.18)]"
-        />
+        <StagePhotos sections={stage.sections} mascot={mascot} />
       </div>
-      <div className="text-ink flex flex-1 flex-col gap-2.5 p-5">
+      <div className="text-ink flex flex-1 flex-col gap-2.5 px-5 pt-3.5 pb-4">
         <div>
-          <h2 className="text-xl leading-relaxed font-extrabold">
+          <h2 className="text-2xl leading-relaxed font-black">
             <RubyText text={stage.title} />
           </h2>
           <p className="text-ink/85 text-sm font-bold">
             <RubyText text={stage.subtitle} />
           </p>
         </div>
-        <div className="flex items-center gap-2 rounded-[22px] border-[1.5px] border-[#e8d5b0] bg-[linear-gradient(180deg,#fbf3e1,#f5e7ca)] px-2.5 py-2 shadow-2xs">
-          <span className="text-cocoa flex h-13 w-13 shrink-0 flex-col items-center justify-center rounded-full bg-[#eddcba] px-1 pt-1 text-center text-[10px] leading-[1.65] font-extrabold">
+        <div className="flex flex-col gap-1 rounded-[var(--r-box)] bg-[var(--paper-2)] px-3 pt-2.5 pb-1.5">
+          <span className="text-cocoa text-xs leading-[1.7] font-extrabold">
             <RubyText text={t("s2.flowLabel")} />
           </span>
-          <div className="flex min-w-0 flex-1 items-stretch justify-between gap-1 text-xs font-extrabold">
+          <div className="flex min-w-0 items-start justify-between gap-1 text-xs font-extrabold">
             {stops.map((stop, i) => (
               <span key={stop.key} className="contents">
                 {i > 0 && (
                   <svg
                     viewBox="0 0 12 14"
-                    className="h-3.5 w-2.5 shrink-0 self-center text-[#f0b838]"
+                    className="mt-5 h-4 w-3 shrink-0 text-[#f0b838]"
                     aria-hidden
                   >
                     <path d="M2 1.5 L10.5 7 L2 12.5 Z" fill="currentColor" />
                   </svg>
                 )}
-                <span className="flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl border border-[#efe2c6] bg-white/95 px-1 py-1.5 shadow-2xs">
+                <span className="flex min-w-0 flex-1 flex-col items-center gap-0.5">
                   <img
                     src={`${import.meta.env.BASE_URL}img/ui/flow/${stop.img}.webp`}
                     alt=""
-                    className="h-9 w-9 object-contain"
+                    className="h-14 w-14 object-contain"
                   />
                   {/* 長い ときは 言葉の 間で 折る（となりの 字に 重ならない） */}
                   <span
-                    className="text-ink text-center text-[11px] leading-[1.7] break-keep"
+                    className="text-ink text-center text-xs leading-[1.75] break-keep"
                     data-testid="flow-stop"
                   >
                     <RubyText text={t(stop.key)} />
@@ -3729,6 +3758,12 @@ function StageTicketCard({
             ))}
           </div>
         </div>
+        {!unlocked && (
+          <p className="text-ink flex items-center gap-2 text-base leading-relaxed font-extrabold">
+            <GameIcon name="lock" className="h-7 w-7 shrink-0" />
+            <RubyText text={lockedTextOf(stageNo as StageTab) ?? ""} />
+          </p>
+        )}
         <StagePlayControls stageId={stageId} unlocked={unlocked} onPlay={go} onHover={onHover}>
           {unlocked && (
             <button

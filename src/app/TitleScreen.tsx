@@ -8,6 +8,7 @@ import { clearLoginDestination, getLoginDestination } from "@/lib/login-return";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { KANJI } from "@/lib/text/furigana";
+import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 import { LoadingStrip } from "@/ui/LoadingMeter";
 import { IconBookOpen, IconGearSolid, IconPlay } from "@/ui/icons";
@@ -139,8 +140,17 @@ export function TitleScreen() {
         {/* スタート（ダイブする）— どう森ふうの クリーム＋みどり文字ピル（帯の中心 x=828.5 にそろえる） */}
         <button
           type="button"
-          className="title-btn title-btn-start absolute flex items-center justify-center font-extrabold text-[#2d7a4c]"
-          style={{ left: px(653.5), top: py(492), width: px(350), height: px(66), gap: px(8) }}
+          className="title-btn title-btn-start absolute flex items-center justify-center font-extrabold text-white"
+          style={{
+            left: px(653.5),
+            top: py(492),
+            width: px(350),
+            height: px(66),
+            gap: px(8),
+            // いちばん する こと なので、緑の 地に 白い 字（下の 2つは クリームの まま）
+            background: "linear-gradient(180deg, #3bbd7f 0%, #1f9565 100%)",
+            borderColor: "#d9f7e6",
+          }}
           disabled={
             needsLogin
               ? checking || opening || unconfigured
@@ -162,7 +172,7 @@ export function TitleScreen() {
           aria-busy={needsLogin && (checking || opening)}
         >
           <IconPlay
-            className="shrink-0 text-[#338a55]"
+            className="shrink-0"
             style={{
               width: px(30),
               height: px(30),
@@ -195,7 +205,7 @@ export function TitleScreen() {
             />
           </span>
           {!needsLogin && ready && !retryTeacher && (
-            <span style={{ fontSize: px(16), marginLeft: px(-6) }}>
+            <span style={{ fontSize: px(17), marginLeft: px(2) }}>
               <RubyText text={t("title.startNote")} />
             </span>
           )}
@@ -268,11 +278,11 @@ export function TitleScreen() {
       {!needsLogin && (
         <button
           type="button"
-          className="btn btn-sky absolute top-3 right-3 z-10 px-4 py-2 text-sm"
+          className="btn btn-sky absolute top-3 right-3 z-10 px-4 pt-2.5 pb-1.5 text-sm leading-snug"
           onClick={() => navigate("/library?from=/")}
           data-testid="title-library"
         >
-          <span aria-hidden>📚</span>
+          <EmojiPic ch="📚" className="text-lg" />
           <RubyText text={t("library.entry")} />
         </button>
       )}
@@ -341,25 +351,12 @@ function TitleButton({
         <RubyText text={label} />
       </span>
       {leafAccent && (
-        <svg
-          viewBox="0 0 36 28"
-          aria-hidden
-          className="pointer-events-none absolute"
-          style={{ right: px(12), bottom: px(4), width: px(32), height: px(24) }}
-        >
-          <path
-            d="M15 24 C10 18 4 14 2 10 C8 9 14 11 17 17 Z"
-            fill="#88cf59"
-            stroke="#5a9e38"
-            strokeWidth="1.2"
-          />
-          <path
-            d="M17 23 C18 14 24 6 33 4 C32 13 27 20 18 24 Z"
-            fill="#6fc048"
-            stroke="#4c8c30"
-            strokeWidth="1.2"
-          />
-        </svg>
+        <img
+          src={`${import.meta.env.BASE_URL}img/ui/icon-check.webp`}
+          alt=""
+          className="pointer-events-none absolute top-1/2 -translate-y-1/2"
+          style={{ right: px(12), width: px(30), height: px(30) }}
+        />
       )}
     </button>
   );

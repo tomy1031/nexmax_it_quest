@@ -19,59 +19,80 @@ export function TakiMapView({ onClose }: { onClose: () => void }) {
   const [open, setOpen] = useState(mark.at);
   return (
     <div
-      className="glass-rainbow pop text-ink flex max-h-full w-full max-w-3xl flex-col gap-2 overflow-y-auto rounded-[30px] p-4"
+      className="glass-rainbow pop text-ink flex max-h-full w-full max-w-4xl flex-col gap-2.5 overflow-y-auto rounded-[2.2rem] px-4 pt-3.5 pb-4 sm:px-6"
       role="dialog"
       aria-labelledby="taki-map-title"
       data-testid="taki-map"
       data-at={TAKI.steps[mark.at]!.id}
     >
-      <h2 id="taki-map-title" className="text-center text-2xl font-extrabold">
+      <h2
+        id="taki-map-title"
+        className="work-head w-fit self-center rounded-full! px-10 pt-3 pb-1 text-xl leading-snug font-extrabold text-white! [&_rt]:text-white"
+      >
         <RubyText text={t("taki.mapTitle")} />
       </h2>
       {/* どの 仕事の 地図か（2つ目の 仕事で、印は はじめに もどる） */}
       {mark.page && (
-        <p
-          className="self-center rounded-full bg-[#1f6e94] px-3 pt-2.5 pb-1 text-base font-extrabold text-white"
-          data-testid="taki-map-page"
-        >
+        <p className="tag tag-teal self-center text-base" data-testid="taki-map-page">
           <RubyText text={mark.page} />
         </p>
       )}
-      <div className="flex gap-3 sm:gap-4">
-        <img
-          src={WATERFALL_MAP}
-          alt=""
-          className="hidden w-36 self-start rounded-xl border-2 border-[#2f6e8f] [image-rendering:pixelated] sm:block"
-        />
-        <ol className="flex min-w-0 flex-1 flex-col gap-1.5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:gap-5">
+        {/* 滝の 絵。段の 番号は 上から 1〜5（いまの 段だけ 大きく 光る） */}
+        <div className="relative h-44 shrink-0 overflow-hidden rounded-[1.6rem] shadow-[var(--lift)] sm:h-auto sm:w-64">
+          <img
+            src={WATERFALL_MAP}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover [image-rendering:pixelated]"
+          />
+          {TAKI.steps.map((s, i) => (
+            <span
+              key={s.id}
+              aria-hidden
+              className={`absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full font-black text-white ${i === mark.at ? "h-11 w-11 border-4 border-white bg-[#c14a38] text-xl" : "h-8 w-8 border-2 border-white bg-[#17697a] text-base"}`}
+              style={{ left: `${i % 2 ? 72 : 28}%`, top: `${14 + i * 18}%` }}
+            >
+              {i + 1}
+            </span>
+          ))}
+        </div>
+        <ol className="flex min-w-0 flex-1 flex-col gap-2">
           {TAKI.steps.map((s, i) => {
             const here = i === mark.at;
             const was = i === mark.from;
             return (
-              <li key={s.id} className="cream-box rounded-2xl p-1">
+              <li
+                key={s.id}
+                className={`rounded-[1.4rem] ${open === i ? "bg-white shadow-[var(--lift-s)]" : ""}`}
+              >
                 <button
                   type="button"
-                  className={`flex min-h-11 w-full flex-wrap items-center gap-x-3 rounded-xl px-3 py-1 text-left text-lg font-extrabold ${here ? "bg-[#1f6e94] text-white" : "text-ink"}`}
+                  className={`pick-card w-full flex-wrap items-center gap-x-3 px-3 pt-2 pb-1 text-left text-xl leading-snug font-extrabold ${here ? "bg-[#1d7a86]! text-white! [&_rt]:text-white" : ""}`}
                   aria-expanded={open === i}
                   onClick={() => setOpen(i)}
                   data-testid={`taki-step-${s.id}`}
                 >
-                  <span aria-hidden>{i + 1}</span>
+                  <span
+                    aria-hidden
+                    className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-lg ${here ? "bg-white text-[#17697a]" : "bg-[#17697a] text-white"}`}
+                  >
+                    {i + 1}
+                  </span>
                   <RubyText text={s.name} />
                   {here && (
-                    <span className="rounded-full bg-white px-3 text-base text-[#1f5d7d]">
+                    <span className="rounded-full bg-[#ffeeb8] px-3 pt-1 text-base text-[#7a3f10] [&_rt]:text-[#7a3f10]">
                       <RubyText text={t(mark.from === null ? "taki.mapHere" : "taki.mapBack")} />
                     </span>
                   )}
                   {was && (
-                    <span className="rounded-full border-2 border-dashed border-[#1f6e94] px-3 text-base">
+                    <span className="rounded-full border-2 border-dashed border-[#17697a] px-3 pt-1 text-base">
                       <RubyText text={t("taki.mapWas")} />
                     </span>
                   )}
                 </button>
                 {open === i && (
-                  <div className="px-3 pt-1 pb-2 text-lg leading-[2.25] font-bold">
-                    <p className="text-cocoa text-base">
+                  <div className="px-5 pt-2 pb-3 text-lg leading-[1.95] font-bold">
+                    <p className="text-base text-[#17697a]">
                       <RubyText text={`${s.term}（${s.en}）`} />
                     </p>
                     {s.text.map((x) => (
@@ -94,7 +115,7 @@ export function TakiMapView({ onClose }: { onClose: () => void }) {
       )}
       <button
         type="button"
-        className="btn btn-primary min-h-12 self-center px-8 text-lg"
+        className="btn btn-primary min-h-14 self-center px-12 text-xl"
         onClick={onClose}
         data-testid="taki-map-close"
       >
@@ -109,7 +130,7 @@ export function TakiMapCard() {
   const open = usePlay((s) => s.takiMap);
   if (!open) return null;
   return (
-    <div className="pointer-events-auto absolute inset-0 z-[60] grid place-items-center overflow-y-auto bg-[#3b2c23]/45 p-3">
+    <div className="veil pointer-events-auto absolute inset-0 z-[60] grid place-items-center overflow-y-auto p-3">
       <TakiMapView onClose={() => playActions.closeTakiMap()} />
     </div>
   );

@@ -15,7 +15,8 @@ import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 import { DialogueAudioButton } from "@/ui/DialogueAudioControls";
-import { IconBulb, IconCheck, IconClose, IconMenu } from "@/ui/icons";
+import { EmojiPic, EmojiText, OptHand } from "@/ui/EmojiPic";
+import { IconBulb, IconCheck, IconClose, IconMenu, IconPlay } from "@/ui/icons";
 import { Menu } from "@/ui/hud/Menu";
 import { LineMark } from "@/ui/LineMark";
 import { Panels } from "@/ui/hud/Panels";
@@ -113,13 +114,13 @@ export function Hud() {
         <div
           ref={toolbar}
           data-stage-toolbar
-          className="relative z-[25] col-span-2 flex max-w-full flex-wrap items-center justify-end gap-1.5 justify-self-end max-[359px]:gap-1 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:max-w-[62vw]"
+          className="relative z-[25] col-span-2 flex max-w-full flex-wrap items-center justify-end gap-1.5 justify-self-end max-[359px]:gap-1 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:max-w-[66vw]"
         >
           <DialogueAudioButton />
           <NippoButton />
           <button
             type="button"
-            className="btn btn-ghost pointer-events-auto h-11 shrink-0 gap-1 px-2.5 py-0 text-[15px] max-[359px]:px-2 max-[359px]:text-sm"
+            className="btn btn-sub pointer-events-auto h-11 shrink-0 gap-1 px-2.5 py-0 text-[15px] max-[359px]:px-2 max-[359px]:text-sm"
             onClick={() => {
               setStartOnMap(false);
               setMenu(true);
@@ -144,7 +145,7 @@ export function Hud() {
       <HintBubble />
       <HintGlow />
       <ChapterBanner />
-      <Dialogue autoReadPaused={menu || wordCard || nippo} />
+      <Dialogue autoReadPaused={menu || wordCard || nippo} covered={menu || nippo} />
       <EmoteButton />
       <SamplePick />
       <IdoChosaHud />
@@ -208,7 +209,7 @@ function EmoteButton() {
         data-testid={`emote-${kind}`}
         data-hint-target={`emote-${kind}`}
       >
-        {kind === "bow" ? "🙇" : kind === "clap" ? "👏" : "✋"}{" "}
+        <EmojiPic ch={kind === "bow" ? "🙇" : kind === "clap" ? "👏" : "🙋"} className="text-3xl" />
         <RubyText
           text={t(kind === "bow" ? "emote.bow" : kind === "clap" ? "emote.clap" : "emote.raise")}
         />
@@ -238,22 +239,21 @@ function ObjectiveBar() {
   const toggleHint = () => setHintFor(hintOpen ? null : objective);
   const summary = (
     <>
-      <span className="shrink-0 rounded-full bg-[linear-gradient(180deg,#30c286,#1c9565)] px-3 py-0.5 text-xs font-extrabold text-white shadow-xs">
+      <span className="tag tag-green">
         <RubyText text={t("hud.objective")} />
       </span>
       {objective.lines.map((id) => (
         <LineMark key={id} id={id} />
       ))}
-      <span className="text-xl font-extrabold">
+      <span className="text-lg leading-[1.9] font-extrabold">
         <RubyText text={objective.text} />
       </span>
     </>
   );
-  const summaryClass =
-    "flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[24px] px-4 py-2.5 text-left";
+  const summaryClass = "flex flex-wrap items-center gap-x-3 gap-y-1 px-4 pt-2 pb-1.5 text-left";
   return (
     <div
-      className="glass-rainbow pop text-ink max-w-[min(100%,560px)] rounded-[24px]"
+      className="glass pop text-ink max-w-[min(100%,540px)] rounded-[1.6rem]"
       data-testid="objective"
     >
       {hint ? (
@@ -271,9 +271,10 @@ function ObjectiveBar() {
               e.stopPropagation();
               toggleHint();
             }}
-            className="rounded-full bg-[#6e5648] px-2.5 pt-2.5 pb-1 text-xs font-extrabold text-white"
+            className="btn btn-gold gap-1 px-3 pt-2 pb-1 text-[13px] leading-snug"
             data-testid="objective-hint-toggle"
           >
+            <IconBulb className="h-4 w-4" />
             <RubyText text={t(hintOpen ? "hud.objectiveHideHint" : "hud.objectiveTap")} />
           </button>
         </div>
@@ -299,7 +300,7 @@ function ObjectiveBar() {
           hidden={!hintOpen}
           className="text-ink not-hidden:block px-4 pb-2.5 text-[17px] font-bold"
         >
-          <span className="mr-2 inline-flex items-center gap-1 rounded-full bg-[#c47a14] px-2.5 py-0.5 text-xs font-extrabold text-white">
+          <span className="tag tag-amber mr-2">
             <IconBulb className="h-3.5 w-3.5" />
             <RubyText text={t("hud.hint")} />
           </span>
@@ -340,29 +341,26 @@ function TodoList() {
   const doneCount = todos.filter((x) => x.done).length;
   return (
     <div
-      className="glass text-ink pointer-events-auto relative w-[min(60vw,310px)] max-w-full overflow-visible rounded-[24px] border-[3px] border-[#82ccf5]"
+      className="sticky-note pointer-events-auto mt-1 w-[min(60vw,290px)] max-w-full"
       data-testid="todo-list"
     >
-      <img
-        src={`${import.meta.env.BASE_URL}img/ui/bow-pink.webp`}
-        alt=""
-        // 画面の はしで 切れない 所に 置く（枠の 上の 段は はしから 12px・8px）
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-1 -left-2.5 h-8 w-auto drop-shadow-xs"
-      />
-      <div
-        className={`flex flex-wrap items-center justify-between gap-x-2 gap-y-1 bg-[linear-gradient(90deg,#d2eeff,#e8f7ff)] py-1.5 pr-3 pl-9 ${shown.length > 0 ? "mb-1.5 rounded-t-[20px]" : "rounded-[20px]"}`}
-      >
-        <span className="flex items-center gap-1.5 text-sm font-extrabold whitespace-nowrap">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-3 pr-3 pb-1.5 pl-3.5">
+        <span className="flex items-center gap-1.5 text-[15px] font-extrabold whitespace-nowrap">
+          <img
+            src={`${BASE}img/ui/icon-check.webp`}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none h-6 w-6"
+          />
           <RubyText text={t("hud.todo")} />
-          <span className="text-cocoa ml-0.5 text-xs">
-            ({doneCount}/{todos.length})
+          <span className="text-sm tabular-nums">
+            {doneCount}/{todos.length}
           </span>
         </span>
         {doneCount > 0 && (
           <button
             type="button"
-            className="rounded-full bg-[#2f78ac] px-2.5 pt-2 pb-0.5 text-[11px] leading-snug font-extrabold text-white shadow-2xs hover:bg-[#2c77ad]"
+            className="tag cursor-pointer"
             onClick={() => setSettings({ hideDoneTodos: !hide })}
             aria-expanded={!hide}
             data-testid="todo-toggle"
@@ -371,21 +369,21 @@ function TodoList() {
           </button>
         )}
       </div>
-      <ul className={`flex flex-col gap-1.5 px-3.5 ${shown.length > 0 ? "pb-3" : ""}`}>
+      <ul className={`flex flex-col gap-1.5 px-3.5 ${shown.length > 0 ? "pb-3.5" : ""}`}>
         {shown.map((x) => (
           <li
             key={x.id}
-            className={`pop flex items-center gap-2 text-[15px] font-bold ${x.done ? "text-cocoa/65" : "text-ink"}`}
+            className={`pop flex items-center gap-2 text-[15px] font-bold ${x.done ? "text-[#7c6a45]" : "text-ink"}`}
             data-testid={`todo-${x.id}`}
             data-done={x.done}
           >
             <span
-              className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border-2 ${x.done ? "border-[#1f9b6c] bg-[#1f9b6c]" : "border-[#bfa786] bg-white"}`}
+              className={`grid h-6 w-6 shrink-0 place-items-center rounded-lg border-2 ${x.done ? "border-[#23875f] bg-[#23875f]" : "border-[#c9ab62] bg-[#fffefa]"}`}
               aria-label={x.done ? t("hud.todoDone") : undefined}
             >
               {x.done && <IconCheck className="h-3.5 w-3.5 text-white" />}
             </span>
-            <span className={x.done ? "line-through decoration-2" : ""}>
+            <span className={x.done ? "line-through decoration-[#23875f] decoration-2" : ""}>
               <GlossText text={x.text} />
             </span>
           </li>
@@ -435,14 +433,14 @@ function HintBubble() {
         data-level={visibleLevel}
       >
         <img src={`${BASE}img/nexmax/guide.webp`} alt="" className="bob h-24 w-24" />
-        <div className="glass-light text-ink w-[24rem] max-w-[calc(100vw-8rem)] rounded-[24px] rounded-bl-sm p-2">
+        <div className="glass-light text-ink w-[24rem] max-w-[calc(100vw-8rem)] rounded-[var(--r-card)] rounded-bl-md p-3">
           <div id={ladderId}>
             <LadderSteps ladder={objective.ladder} level={visibleLevel} />
           </div>
           {manualNear && (
             <button
               type="button"
-              className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-[#d4ab68] bg-[#fff5dd] px-3 py-1 text-sm font-extrabold text-[#68430e] hover:bg-[#ffedc2]"
+              className="btn btn-gold mt-2 min-h-11 px-4 pt-2 pb-1 text-sm"
               onClick={toggleNear}
               aria-expanded={openNear}
               aria-controls={ladderId}
@@ -461,9 +459,9 @@ function HintBubble() {
   return (
     <div className={`pop absolute ${bottom} left-4 flex items-end gap-2`} key={level}>
       <img src={`${BASE}img/nexmax/guide.webp`} alt="" className="bob h-24 w-24" />
-      <div className="glass-light text-ink pointer-events-auto flex max-w-sm items-start gap-2 rounded-[24px] rounded-bl-sm px-4 py-3 text-lg font-bold">
+      <div className="glass-light text-ink pointer-events-auto flex max-w-sm items-start gap-2 rounded-[var(--r-card)] rounded-bl-md px-4 py-3 text-lg font-bold">
         <div className="min-w-0 flex-1">
-          <span className="mr-2 inline-flex items-center gap-1 rounded-full bg-[#c47a14] px-2.5 py-0.5 text-xs font-extrabold text-white">
+          <span className="tag tag-amber mr-2">
             <IconBulb className="h-3.5 w-3.5" />
             <RubyText text={t("hud.hint")} />
           </span>
@@ -480,25 +478,15 @@ function ChapterBanner() {
   const stageId = usePlay((s) => s.stageId);
   if (!no) return null;
   return (
-    <div className="absolute inset-0 grid place-items-center bg-[#fffdf8]/16">
+    <div className="absolute inset-0 grid place-items-center">
       <div
-        className="pop glass-rainbow text-ink relative rounded-[34px] px-14 py-7 text-center"
+        className="pop bubble bg-[#1f7a86] px-16 pt-7 pb-5 text-center text-white"
         data-testid="chapter-banner"
       >
-        <img
-          src={`${import.meta.env.BASE_URL}img/ui/cloud-sakura.webp`}
-          alt=""
-          className="pointer-events-none absolute -top-9 -left-12 w-28 -rotate-6"
-        />
-        <img
-          src={`${import.meta.env.BASE_URL}img/ui/cloud-sakura.webp`}
-          alt=""
-          className="pointer-events-none absolute -right-12 -bottom-8 w-24 rotate-6"
-        />
-        <p className="text-sm font-extrabold tracking-widest text-[#1f9b6c]">
+        <p className="text-sm leading-none font-extrabold tracking-widest text-[#d8f3ee]">
           {stageId.toUpperCase()}
         </p>
-        <p className="text-4xl font-extrabold">
+        <p className="text-4xl leading-[1.9] font-black">
           <RubyText text={t("hud.chapter", { no })} />
         </p>
       </div>
@@ -527,7 +515,7 @@ function Choice() {
   return (
     <div className="absolute inset-x-0 bottom-0 flex justify-center p-2 sm:p-3">
       <div
-        className="glass-rainbow pop text-ink pretty-scroll pointer-events-auto flex max-h-[var(--panel-h)] w-full max-w-6xl flex-col gap-2 overflow-y-auto rounded-[26px] px-3 pt-2 pb-3.5 sm:px-5"
+        className="glass-rainbow pop text-ink pretty-scroll pointer-events-auto flex max-h-[var(--panel-h)] w-full max-w-5xl flex-col gap-2 overflow-y-auto rounded-[2.2rem] px-4 pt-2.5 pb-4 sm:px-7"
         role="group"
         aria-label={choice.prompt}
         data-testid="choice"
@@ -540,22 +528,23 @@ function Choice() {
           <SpeakButton
             text={choice.prompt}
             who="nexmax"
-            className="max-sm:px-2.5 max-sm:[&>span:last-child]:sr-only"
+            className="max-sm:px-2.5 max-sm:[&>span:last-child]:hidden"
             testid="choice-speak"
           />
         </div>
-        <div className={`grid gap-x-3 gap-y-2.5 ${choiceColumns(choice.options)}`}>
+        <div className={`grid gap-x-4 gap-y-3 px-1 pb-1.5 ${choiceColumns(choice.options)}`}>
           {choice.options.map((o, i) => (
             <button
               key={o}
               type="button"
-              className="btn btn-ghost min-h-13 px-4 pt-2.5 pb-1.5 text-lg leading-[1.8]"
+              className="opt text-lg leading-[1.8]"
               onClick={() => {
                 stopSpeak();
                 playActions.choose(i);
               }}
               data-testid={`choice-${i}`}
             >
+              <OptHand />
               <RubyText text={o} />
             </button>
           ))}
@@ -573,42 +562,44 @@ function Verdict() {
   useEffect(() => () => stopSpeak(), [verdict?.text]);
   if (!verdict) return null;
   return (
-    <div className="pointer-events-auto absolute inset-x-0 top-[18%] flex justify-center p-4">
+    <div className="pointer-events-auto absolute inset-x-0 top-[20%] flex justify-center p-4">
       <div
         role="group"
         // せまい 幅（スマホ）では、ボタンを 文の 下の 段に 回す（文が 1字ずつ 縦に ならばない）
-        className={`pop flex max-w-2xl cursor-pointer flex-wrap items-center gap-3 rounded-[28px] border-4 px-4 py-4 text-left shadow-2xl sm:flex-nowrap sm:gap-4 sm:px-6 sm:py-5 ${verdict.ok ? "border-[#23a86b] bg-[#ecfdf3] text-[#115235]" : "border-[#e25868] bg-[#fff2f2] text-[#7a1e28]"}`}
+        className="pop glass-rainbow relative flex max-w-2xl cursor-pointer flex-wrap items-center gap-3 rounded-[2.4rem] px-5 pt-7 pb-4 text-left sm:flex-nowrap sm:gap-5 sm:px-8 sm:pt-8 sm:pb-5"
         onClick={() => {
           stopSpeak();
           playActions.advance();
         }}
         data-testid="verdict"
       >
+        {/* 正解・不正解を はっきり 書いた 名札 */}
         <span
-          className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-3xl font-black text-white sm:h-16 sm:w-16 ${verdict.ok ? "bg-[#1f9b6c]" : "bg-[#d94f61]"}`}
+          className={`name-tag absolute -top-5 left-7 ${verdict.ok ? "bg-[#23875f]" : "bg-[#c4465b]"}`}
+        >
+          <RubyText text={t(verdict.ok ? "hud.correct" : "hud.wrong")} />
+        </span>
+        <span
+          className={`grid h-13 w-13 shrink-0 place-items-center rounded-full text-white sm:h-16 sm:w-16 ${verdict.ok ? "bg-[#2a9f70]" : "bg-[#d9566b]"}`}
         >
           {verdict.ok ? <IconCheck className="h-9 w-9" /> : <IconClose className="h-8 w-8" />}
         </span>
-        <span className="flex min-w-[60%] flex-1 flex-col sm:min-w-0">
-          <span className="text-sm font-extrabold">
-            <RubyText text={t(verdict.ok ? "hud.correct" : "hud.wrong")} />
-          </span>
-          <span className="text-2xl leading-loose font-extrabold">
-            <RubyText text={verdict.text} />
-          </span>
+        <span className="min-w-[60%] flex-1 text-2xl leading-loose font-extrabold sm:min-w-0">
+          <RubyText text={verdict.text} />
         </span>
         <span className="ml-auto flex shrink-0 items-center gap-2">
           <SpeakButton text={verdict.text} who="nexmax" stopPropagation testid="verdict-speak" />
           <button
             type="button"
-            className={`shrink-0 rounded-full px-3.5 pt-2 pb-1 text-sm leading-snug font-extrabold text-white ${verdict.ok ? "bg-[#1f9b6c]" : "bg-[#d94f61]"}`}
+            className="btn btn-primary min-h-11 shrink-0 px-5 pt-2.5 pb-1.5 text-base leading-snug"
             onClick={(e) => {
               e.stopPropagation();
               stopSpeak();
               playActions.advance();
             }}
           >
-            <RubyText text={t("hud.next")} /> ▶
+            <RubyText text={t("hud.next")} />
+            <IconPlay className="h-4 w-4" />
           </button>
         </span>
       </div>
@@ -633,7 +624,7 @@ function Dream() {
   const placed = showImg ? dream.filter((d) => d.x !== undefined && d.y !== undefined) : [];
   const rest = dream.filter((d) => !placed.includes(d));
   return (
-    <div className="pointer-events-auto absolute inset-0 grid place-items-center bg-[radial-gradient(circle,rgba(255,214,231,0.5),rgba(74,52,38,0.45))] p-4">
+    <div className="veil pointer-events-auto absolute inset-0 grid place-items-center p-4">
       {/* 中の ことば（買い物 など）は 押すと ことばの カード。それ 以外の 所を 押すと 進む */}
       <div
         className="pop glass-light text-ink flex cursor-pointer flex-col items-center gap-5 rounded-[3rem] px-10 py-8 shadow-2xl"
@@ -656,7 +647,7 @@ function Dream() {
             {placed.map((d) => (
               <span
                 key={d.text}
-                className="text-ink absolute -translate-x-1/2 rounded-full border-2 border-[#e6d4b3] bg-[#fffbf0] px-[1.6cqw] py-[0.6cqw] text-[clamp(0.7rem,2.1cqw,1rem)] leading-tight font-extrabold whitespace-nowrap shadow-md"
+                className="text-ink absolute -translate-x-1/2 rounded-full border-2 border-white bg-[#fffaeb] px-[1.6cqw] py-[0.6cqw] text-[clamp(0.7rem,2.1cqw,1rem)] leading-tight font-extrabold whitespace-nowrap shadow-md"
                 style={{ left: `${d.x}%`, top: `${d.y}%` }}
                 data-testid="dream-label"
               >
@@ -671,7 +662,9 @@ function Dream() {
               key={d.text}
               className="cream-box flex w-40 flex-col items-center gap-2 rounded-3xl p-4"
             >
-              <span className="text-6xl">{d.icon}</span>
+              <span className="text-6xl">
+                <EmojiText text={d.icon ?? ""} />
+              </span>
               <span className="text-center text-lg font-extrabold">
                 <GlossText text={d.text} />
               </span>
@@ -680,10 +673,11 @@ function Dream() {
         </div>
         <button
           type="button"
-          className="rounded-full bg-[#1f9b6c] px-5 py-1.5 font-extrabold text-white shadow-[0_3px_0_#136848]"
+          className="btn btn-primary min-h-11 px-6 pt-2.5 pb-1.5 text-base"
           data-testid="dream-next"
         >
-          <RubyText text={t("hud.next")} /> ▶
+          <RubyText text={t("hud.next")} />
+          <IconPlay className="h-4 w-4" />
         </button>
       </div>
     </div>

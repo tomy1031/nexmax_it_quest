@@ -57,6 +57,10 @@ export interface Layout {
   blocks?: Rect[];
   /** 自分の姿を出すか（電車の中など、決まったカメラの場面）。 */
   showPlayer: boolean;
+  /** ネクマックスが つく 側（書かなければ 右）。右だと 話す 人の 前に 重なる 場面だけ -1（左）に する。 */
+  companionSide?: 1 | -1;
+  /** ネクマックスが 浮かぶ 所（自分から 見た 横・高さ・前）。席が 近くて 人の 頭に 重なる 場面だけ 書く。 */
+  companionAt?: V3;
   /** カメラが出てはいけない範囲の内がわ（かべの外に出ない）。 */
   bounds?: { minX: number; maxX: number; minZ: number; maxZ: number; maxY: number };
 }

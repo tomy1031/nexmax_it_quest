@@ -359,6 +359,51 @@ export function headphonesGeo(color = "#2f3440", pad = "#8a93a6"): THREE.BufferG
   return merge([band, ...side(1), ...side(-1)]);
 }
 
+/**
+ * 会議の 長い 机（木の 天板は 舟の 形に ふくらむ。足は 2つの T 字）。長い 向きは along。
+ * wide は まん中の はば、top は 天板の 上の 面の 高さ。
+ */
+export function meetingTable(o: {
+  at: [number, number];
+  long: number;
+  wide: number;
+  top: number;
+  along: "x" | "z";
+  color?: string;
+}): THREE.BufferGeometry[] {
+  const { long: L, wide: W, top } = o;
+  const color = o.color ?? "#e8c79c";
+  const shape = new THREE.Shape();
+  const n = 8;
+  const edge = (s: number) =>
+    Array.from({ length: n + 1 }, (_, i) => {
+      const k = ((i / n) * 2 - 1) * s;
+      const end = 0.07 * Math.max(0, Math.abs(k) - 0.93) * 14;
+      return [(k * L) / 2, (s * W * (1 - 0.13 * k * k) - s * end) / 2] as const;
+    });
+  [...edge(1), ...edge(-1)].forEach(([x, y], i) => (i ? shape.lineTo(x, y) : shape.moveTo(x, y)));
+  const board = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.028,
+    bevelSize: 0.01,
+    bevelThickness: 0.006,
+    bevelSegments: 1,
+  });
+  board.computeVertexNormals();
+  const parts = [
+    paint(board.rotateX(-Math.PI / 2).translate(0, top - 0.034, 0), color, "wood", o.along),
+    // 天板の 下の はり・足
+    box(L * 0.66, 0.05, 0.12, "#cda074", { pos: [0, top - 0.07, 0], surf: null }),
+    ...[-1, 1].flatMap((s) => [
+      box(0.07, top - 0.1, W * 0.5, "#fff6e6", { pos: [s * L * 0.32, (top - 0.02) / 2, 0] }),
+      box(0.12, 0.04, W * 0.72, "#cda074", { pos: [s * L * 0.32, 0.02, 0], surf: null }),
+    ]),
+    // まん中の 電源の ふた
+    box(0.3, 0.006, 0.1, "#8d959c", { pos: [L * 0.2, top + 0.002, 0], round: 0 }),
+  ];
+  const turn = o.along === "z" ? Math.PI / 2 : 0;
+  return parts.map((g) => g.rotateY(turn).translate(o.at[0], 0, o.at[1]));
+}
+
 /** ペットボトルの お茶（緑茶。うすい 緑の ボトル・ラベル・白い ふた）。 */
 export function teaBottleGeo(): THREE.BufferGeometry {
   return merge([
@@ -370,6 +415,67 @@ export function teaBottleGeo(): THREE.BufferGeometry {
 }
 
 /** モニターの ふちに はった 付せん（3まい）。前の 面の 右上・左下。at は モニターを 置いた 所。 */
+export type DeskLife = "photo" | "pens" | "notes" | "plant";
+
+/** 机の 上の くらしの 小物。1つずつ 作って mergeAt で 机へ 置く。原点は 天板・正面は +z。 */
+export function deskLifeGeo(kind: DeskLife): THREE.BufferGeometry {
+  if (kind === "photo") {
+    // 木の わくの 写真立て（空と 草の 前の 2人の 写真）
+    const lean = -0.2;
+    const flat = (w: number, h: number, d: number, c: string, x: number, y: number, z: number) =>
+      box(w, h, d, c, { pos: [x, y, z], round: 0, surf: null });
+    const dot = (r: number, c: string, x: number, y: number) =>
+      paint(new THREE.CircleGeometry(r, 10), c).translate(x, y, 0.0085);
+    return merge([
+      flat(0.17, 0.13, 0.012, "#d29a62", 0, 0.065, 0),
+      flat(0.146, 0.106, 0.002, "#fffaf0", 0, 0.065, 0.0065),
+      flat(0.122, 0.05, 0.002, "#a9dcf0", 0, 0.084, 0.0072),
+      flat(0.122, 0.034, 0.002, "#a5d17e", 0, 0.042, 0.0072),
+      dot(0.015, "#f3c7a0", -0.022, 0.072),
+      dot(0.015, "#e2ab80", 0.02, 0.07),
+      flat(0.03, 0.03, 0.001, "#ff9f87", -0.022, 0.045, 0.0085),
+      flat(0.03, 0.03, 0.001, "#6fb3c9", 0.02, 0.043, 0.0085),
+    ]).rotateX(lean);
+  }
+  if (kind === "pens")
+    return merge([
+      cyl(0.034, 0.085, "#f2c879", { pos: [0, 0.043, 0] }, 12),
+      cyl(0.0345, 0.014, "#fffaf0", { pos: [0, 0.03, 0] }, 12),
+      ...(
+        [
+          ["#4f9d96", -0.012, 0.16],
+          ["#e9786a", 0.012, -0.14],
+          ["#5b7bb0", 0.002, 0.04],
+        ] as const
+      ).map(([c, x, a]) =>
+        cyl(0.0055, 0.13, c, { pos: [x, 0.1, x * 0.8], rot: [a * 0.6, 0, a] }, 6),
+      ),
+    ]);
+  if (kind === "notes")
+    return merge(
+      ["#ffe27a", "#ffb9c6", "#a9e0c8"].map((c, i) =>
+        box(0.066, 0.012, 0.066, c, {
+          pos: [i * 0.074 - 0.074, 0.006, (i % 2) * 0.012],
+          rot: [0, i * 0.12, 0],
+          round: 0,
+          surf: null,
+        }),
+      ),
+    );
+  // 小さな 植木（丸い 葉の かたまり）
+  return merge([
+    cyl(0.045, 0.06, "#f6e7d2", { pos: [0, 0.03, 0] }, 12),
+    ...(
+      [
+        [0, 0.105, 0, 0.05, "#7dbb62"],
+        [-0.035, 0.085, 0.015, 0.034, "#5fa35c"],
+        [0.034, 0.088, -0.01, 0.034, "#5fa35c"],
+        [0.008, 0.128, 0.022, 0.028, "#a9d878"],
+      ] as const
+    ).map(([x, y, z, r, c]) => paint(new THREE.IcosahedronGeometry(r, 1), c).translate(x, y, z)),
+  ]);
+}
+
 export function monitorStickiesGeo(): THREE.BufferGeometry {
   const [, oy, oz] = MONITOR_SCREEN.offset;
   const z = oz - 0.06;

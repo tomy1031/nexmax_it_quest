@@ -22,6 +22,7 @@ import { komaAspect, MangaKoma, type KomaImage } from "@/ui/manga/MangaKoma";
 import { TalkInput } from "@/ui/miseru/TalkInput";
 import { useVoice } from "@/ui/miseru/use-voice";
 import { RubyText } from "@/ui/RubyText";
+import { EmojiPic } from "@/ui/EmojiPic";
 
 type Step = "read" | "write" | "compare" | "after";
 
@@ -159,11 +160,11 @@ function Page({
   return (
     <main className="bg-pastel-page flex h-full flex-col overflow-y-auto">
       <header className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 px-3 pt-2.5 pb-1.5 md:px-5">
-        <h1 className="text-ink min-w-0 flex-1 pt-1 text-lg font-black md:text-xl">
+        <h1 className="text-ink min-w-0 flex-1 pt-1.5 text-xl font-black md:text-2xl">
           <RubyText text={title} />
         </h1>
-        <p className="text-cocoa hidden min-w-0 truncate pt-1 text-sm font-extrabold sm:block">
-          📖 <R text={manga.title} />
+        <p className="text-cocoa hidden min-w-0 truncate pt-1 text-base font-extrabold sm:block">
+          <EmojiPic ch="📖" /> <R text={manga.title} />
         </p>
         {side}
       </header>
@@ -232,15 +233,15 @@ function Write({
       side={
         <button
           type="button"
-          className="btn btn-sub shrink-0 px-3 py-1.5 text-sm"
+          className="btn btn-sub shrink-0 px-5 text-base"
           onClick={onReread}
           data-testid="koma-reread"
         >
-          📖 <RubyText text={t("manga.reread")} />
+          <EmojiPic ch="📖" /> <RubyText text={t("manga.reread")} />
         </button>
       }
     >
-      <div className="mx-auto grid w-full max-w-[1240px] flex-1 content-start gap-3 px-3 pb-4 md:px-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-5">
+      <div className="mx-auto grid w-full max-w-[1240px] flex-1 content-start gap-3 px-3 pb-4 md:px-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:content-center lg:items-center lg:gap-5">
         {/* たて長の コマでも、画面の 下に はみ出さない 大きさ */}
         <div className="mx-auto w-full" style={{ maxWidth: `${66 * komaAspect(pic)}vh` }}>
           <MangaKoma
@@ -250,10 +251,14 @@ function Write({
             testid="koma-write"
           />
         </div>
-        <section className="flex min-w-0 flex-col gap-3 rounded-[22px] border-[3px] border-white bg-[#fffaf0] p-3.5 shadow-[0_6px_18px_rgba(74,52,38,0.14)] md:p-4">
+        <section className="glass-rainbow flex min-w-0 flex-col gap-3 rounded-[2rem] px-4 pt-4 pb-5 md:px-6">
           <div className="flex items-start gap-2">
-            <img src={`${BASE_URL}img/nexmax/guide.webp`} alt="" className="h-14 w-14 shrink-0" />
-            <p className="text-ink min-w-0 flex-1 pt-2 text-lg leading-relaxed font-black [word-break:keep-all] md:text-xl">
+            <img
+              src={`${BASE_URL}img/nexmax/guide.webp`}
+              alt=""
+              className="h-20 w-20 shrink-0 object-contain"
+            />
+            <p className="text-ink min-w-0 flex-1 rounded-[1.6rem] rounded-tl-sm bg-white px-5 pt-4 pb-2 text-xl leading-relaxed font-black [word-break:keep-all] shadow-[var(--lift-s)] md:text-2xl md:leading-relaxed">
               <RubyText text={item.ask} />
             </p>
           </div>
@@ -274,13 +279,8 @@ function Write({
             </p>
           )}
           {!checking && result && (
-            <div
-              className="rounded-2xl border-2 border-[#e58a94] bg-[#fff0f1] px-3 py-2"
-              role="status"
-              data-testid="koma-fb"
-              data-ok="0"
-            >
-              <p className="text-lg font-black text-[#b3283a]">
+            <div className="say-ng" role="status" data-testid="koma-fb" data-ok="0">
+              <p className="text-xl font-black text-[#a5302a]">
                 <RubyText text={t("manga.write.fail")} />
               </p>
               <p className="text-ink text-lg leading-relaxed font-bold">
@@ -336,7 +336,7 @@ function Compare({
       side={
         <button
           type="button"
-          className="btn btn-primary shrink-0 px-5 py-2"
+          className="btn btn-primary min-h-14 shrink-0 px-7 text-xl"
           onClick={onNext}
           data-testid="koma-next"
         >
@@ -345,12 +345,12 @@ function Compare({
       }
     >
       <div
-        className={`mx-auto grid w-full flex-1 content-start gap-3 px-3 pb-4 md:px-5 lg:gap-5 ${own ? "max-w-[1240px] md:grid-cols-2" : "max-w-[720px]"}`}
+        className={`mx-auto grid w-full flex-1 content-start items-start gap-3 px-3 pb-6 md:px-5 lg:gap-6 ${own ? "max-w-[1240px] md:grid-cols-2" : "max-w-[720px]"}`}
         data-testid="koma-compare"
         data-own={own ? "1" : "0"}
       >
         {own && (
-          <p className="text-ink text-lg font-black [word-break:keep-all] md:col-span-2">
+          <p className="text-ink text-lg leading-[2] font-black [word-break:keep-all] md:col-span-2 md:text-center">
             <RubyText text={t("manga.compare.note")} />
           </p>
         )}
@@ -359,17 +359,17 @@ function Compare({
             <MangaKoma pic={koma} koma={item.koma} value={own} testid="koma-mine" />
             {mine.tip && (
               <p
-                className="rounded-2xl border-2 border-[#f5bf3b] bg-[#fff8de] px-3 py-2 text-base font-bold"
+                className="sticky-note px-4 pt-3 pb-1.5 text-lg leading-relaxed font-bold"
                 data-testid="koma-tip"
               >
-                💡 <RubyText text={mine.tip} />
+                <EmojiPic ch="💡" /> <RubyText text={mine.tip} />
               </p>
             )}
           </Side>
         )}
         <Side label={t("manga.compare.manga")} color="#1c66a6" pic={moto}>
           <MangaKoma pic={moto} testid="koma-moto" />
-          <p className="text-ink rounded-2xl border-2 border-[#c8e3f5] bg-white px-3 py-2 text-base leading-loose font-bold whitespace-pre-line">
+          <p className="text-ink paper-card px-5 pt-3 pb-2 text-lg leading-[2] font-bold whitespace-pre-line">
             <R text={item.moto.text} />
           </p>
         </Side>
@@ -393,10 +393,10 @@ function Side({
     <section
       className="mx-auto flex w-full min-w-0 flex-col gap-2"
       // 絵と 言葉が、いっしょに 見える 大きさ
-      style={{ maxWidth: `max(300px, ${52 * komaAspect(pic)}vh)` }}
+      style={{ maxWidth: `max(320px, ${47 * komaAspect(pic)}vh)` }}
     >
       <h2
-        className="self-start rounded-full px-4 pt-1.5 pb-1 text-base font-black text-white [&_rt]:text-white"
+        className="self-start rounded-full px-6 pt-3 pb-1 text-lg leading-snug font-black text-white shadow-[var(--lift-s)] [&_rt]:text-white"
         style={{ background: color }}
       >
         <RubyText text={label} />

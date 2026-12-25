@@ -1,6 +1,8 @@
 import { Fragment, useState } from "react";
 import { Redirect, useLocation, useSearch } from "wouter";
 import { ListenWeeks } from "@/app/ListenWeeks";
+import { GuideSay, ScreenHead } from "@/app/screen-parts";
+import { Thumb } from "@/app/thumbs";
 import { useSetupComplete } from "@/app/use-setup";
 import type { Skit } from "@/content/schema";
 import { playSfx } from "@/lib/audio";
@@ -8,11 +10,10 @@ import { partLabels, shiftWeek, skitById, SKITS, skitText, type SkitPart } from 
 import { loadHoliday } from "@/lib/homework-records";
 import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
+import { EmojiPic } from "@/ui/EmojiPic";
 import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
-
-const BASE = import.meta.env.BASE_URL;
 
 /**
  * スキット（宿題。docs/design/04_ことばと読む補助.md §13）。
@@ -30,34 +31,7 @@ export default function SkitScreen({ skitId }: { skitId?: string }) {
 }
 
 function Header({ onBack, title }: { onBack: () => void; title: string }) {
-  return (
-    <header className="relative flex min-h-[76px] flex-wrap items-center justify-between gap-3 print:hidden">
-      <button
-        type="button"
-        className="btn btn-ghost z-10 shrink-0 self-start px-4 py-2 text-sm md:self-center"
-        onClick={() => {
-          playSfx("click");
-          onBack();
-        }}
-        data-testid="skit-back"
-      >
-        ← <RubyText text={t("wset.back")} />
-      </button>
-      <div className="pointer-events-none order-last flex w-full justify-center md:absolute md:inset-x-0 md:top-0 md:order-none md:w-auto">
-        <div className="relative flex h-[76px] min-w-[300px] items-start justify-center px-12 sm:px-[72px]">
-          <img
-            src={`${BASE}img/ui/ribbon-rainbow.webp`}
-            alt=""
-            className="absolute inset-0 h-full w-full drop-shadow-[0_4px_8px_rgba(74,52,38,0.16)]"
-          />
-          <h1 className="text-ink relative mt-[13px] text-[17px] leading-tight font-black whitespace-nowrap sm:text-[20px]">
-            🎭 <RubyText text={title} />
-          </h1>
-        </div>
-      </div>
-      <span className="hidden w-24 md:block" aria-hidden />
-    </header>
-  );
+  return <ScreenHead onBack={onBack} testid="skit-back" icon="🎭" title={title} />;
 }
 
 function SkitList() {
@@ -66,40 +40,34 @@ function SkitList() {
   const { query, weekOf } = useClassWeeks();
   return (
     <main className="bg-pastel-page pretty-scroll h-full overflow-y-auto" data-testid="skit-list">
-      <div className="mx-auto flex w-full max-w-[980px] flex-col gap-4 px-4 pt-3 pb-10 md:px-6">
+      <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-4 px-4 pt-3 pb-12 md:px-6">
         <Header onBack={() => navigate(setupOk ? "/words" : "/")} title={t("skit.title")} />
-        <div className="flex items-end gap-2">
-          <img
-            src={`${BASE}img/nexmax/book.webp`}
-            alt=""
-            className="bob h-20 w-20 shrink-0 drop-shadow-[0_6px_10px_rgba(74,52,38,0.2)]"
-          />
-          <p className="glass-rainbow text-ink mb-2 rounded-[22px] rounded-bl-md px-4 py-2.5 text-sm leading-relaxed font-extrabold sm:text-base">
-            <RubyText text={t("skit.lead")} />
-          </p>
-        </div>
-        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <GuideSay text={t("skit.lead")} />
+        <ul className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
           {SKITS.map((s) => (
             <li key={s.id}>
               <button
                 type="button"
-                className="glass flex h-full w-full flex-col items-start gap-1.5 rounded-[24px] border-[3px] border-[#e6d4b3] px-5 py-4 text-left transition hover:-translate-y-0.5"
+                className="pick-card h-full w-full items-center py-3 pr-4 pl-3 text-left"
                 onClick={() => {
                   playSfx("click");
                   navigate(`/skits/${s.id}${query}`);
                 }}
                 data-testid={`skit-open-${s.id}`}
               >
-                <span className="text-ink text-xl leading-snug font-black">
-                  <RubyText text={t("skit.name", { title: s.title })} />
-                </span>
-                <span className="rounded-full bg-[#2d6fb0] px-3 pt-2.5 pb-0.5 text-xs leading-tight font-extrabold text-white">
-                  <RubyText
-                    text={t("skit.when", { week: weekOf(s.week), present: weekOf(s.present) })}
-                  />
-                </span>
-                <span className="text-cocoa text-sm leading-relaxed font-bold">
-                  <RubyText text={s.scene} />
+                <Thumb of="talks" id={s.id} className="h-28 w-28" />
+                <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
+                  <span className="text-ink text-xl leading-relaxed font-black">
+                    <RubyText text={t("skit.name", { title: s.title })} />
+                  </span>
+                  <span className="tag tag-teal">
+                    <RubyText
+                      text={t("skit.when", { week: weekOf(s.week), present: weekOf(s.present) })}
+                    />
+                  </span>
+                  <span className="text-cocoa text-sm leading-[1.9] font-bold">
+                    <RubyText text={s.scene} />
+                  </span>
                 </span>
               </button>
             </li>
@@ -107,21 +75,21 @@ function SkitList() {
         </ul>
         <GlossChips texts={SKITS.map((s) => s.scene)} />
         {/* 週ごとの 聞く 練習（docs/design/16_社長の話.md §11） */}
-        <h2 className="text-ink mt-2 text-xl leading-relaxed font-black">
-          🎧 <RubyText text={t("listenList.hwTitle")} />
+        <h2 className="text-ink mt-3 flex items-center gap-2 text-2xl leading-relaxed font-black">
+          <EmojiPic ch="🎧" /> <RubyText text={t("listenList.hwTitle")} />
         </h2>
         <ListenWeeks />
         {/* 第22週の 宿題: チームの 発表で 自分が 言う 文（§15） */}
         <button
           type="button"
-          className="btn btn-ghost self-start px-5 py-2.5 text-base"
+          className="btn btn-sub self-start px-6 pt-3 pb-2 text-lg"
           onClick={() => {
             playSfx("click");
             navigate("/happyo");
           }}
           data-testid="skit-happyo"
         >
-          <span aria-hidden>🎤</span>
+          <EmojiPic ch="🎤" className="text-xl" />
           <RubyText text={t("happyo.open")} />
         </button>
       </div>
@@ -192,36 +160,41 @@ function SkitPage({ skit }: { skit: Skit }) {
           </p>
         </div>
 
-        <section className="glass-rainbow flex flex-col gap-2 rounded-[26px] px-5 py-4 print:border print:border-[#4a3426] print:bg-white print:shadow-none">
-          <p className="text-ink text-base leading-relaxed font-extrabold">
-            <RubyText text={skit.scene} />
-          </p>
-          <p className="text-cocoa text-sm leading-relaxed font-bold" data-testid="skit-how">
-            <RubyText text={t("skit.how", { present })} />
-          </p>
-          <p className="flex flex-wrap gap-2 text-sm font-bold">
-            {(["a", "b"] as const).map((p) => (
-              <span
-                key={p}
-                className={`rounded-full px-3 pt-2.5 pb-0.5 leading-tight font-extrabold text-white ${p === "a" ? "bg-[#2d6fb0]" : "bg-[#b0487a]"} print:border print:border-[#4a3426] print:bg-white print:text-[#4a3426]`}
-              >
-                <RubyText
-                  text={t(p === "a" ? "skit.partA" : "skit.partB", {
-                    who: partLabels(skit, p).join(t("skit.sep")),
-                  })}
-                />
-              </span>
-            ))}
-          </p>
+        <section className="glass-rainbow flex items-center gap-4 rounded-[var(--r-card)] px-5 py-4 print:block print:border print:border-[#4a3426] print:bg-white print:shadow-none">
+          <span className="max-sm:hidden print:hidden">
+            <Thumb of="talks" id={skit.id} className="h-32 w-32" />
+          </span>
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <p className="text-ink text-lg leading-relaxed font-extrabold">
+              <RubyText text={skit.scene} />
+            </p>
+            <p className="text-cocoa text-sm leading-relaxed font-bold" data-testid="skit-how">
+              <RubyText text={t("skit.how", { present })} />
+            </p>
+            <p className="flex flex-wrap gap-2 text-sm font-bold">
+              {(["a", "b"] as const).map((p) => (
+                <span
+                  key={p}
+                  className={`tag text-sm ${p === "a" ? "tag-teal" : "tag-coral"} print:border print:border-[#4a3426] print:bg-white print:text-[#4a3426]`}
+                >
+                  <RubyText
+                    text={t(p === "a" ? "skit.partA" : "skit.partB", {
+                      who: partLabels(skit, p).join(t("skit.sep")),
+                    })}
+                  />
+                </span>
+              ))}
+            </p>
+          </div>
         </section>
 
         {/* 練習の 道具: 片方の 役を かくす・印刷 */}
-        <div className="glass flex flex-wrap items-center gap-3 rounded-[24px] px-4 py-3 print:hidden">
+        <div className="flex flex-wrap items-center gap-2.5 px-1 print:hidden">
           {(["a", "b"] as const).map((p) => (
             <button
               key={p}
               type="button"
-              className={`btn ${hide === p ? "btn-sky" : "btn-ghost"} px-4 py-2 text-base`}
+              className={`btn ${hide === p ? "btn-gold" : "btn-sub"} px-4 pt-2.5 pb-1.5 text-base leading-snug`}
               aria-pressed={hide === p}
               onClick={() => {
                 playSfx("click");
@@ -230,20 +203,20 @@ function SkitPage({ skit }: { skit: Skit }) {
               }}
               data-testid={`skit-hide-${p}`}
             >
-              <span aria-hidden>🙈</span>
+              <EmojiPic ch="🙈" className="text-xl" />
               <RubyText text={t(p === "a" ? "skit.hideA" : "skit.hideB")} />
             </button>
           ))}
           <button
             type="button"
-            className="btn btn-ghost px-4 py-2 text-base"
+            className="btn btn-sub px-4 pt-2.5 pb-1.5 text-base leading-snug sm:ml-auto"
             onClick={() => {
               playSfx("click");
               window.print();
             }}
             data-testid="skit-print"
           >
-            <span aria-hidden>🖨️</span>
+            <EmojiPic ch="🖨️" className="text-xl" />
             <RubyText text={t("wset.print")} />
           </button>
         </div>
@@ -253,7 +226,7 @@ function SkitPage({ skit }: { skit: Skit }) {
           </p>
         )}
 
-        <ol className="flex flex-col gap-2 print:gap-1" data-testid="skit-lines">
+        <ol className="flex flex-col gap-4 pt-1 print:gap-1" data-testid="skit-lines">
           {skit.lines.map((l, i) => {
             const role = roleOf(l.role);
             const part = role?.part ?? "a";
@@ -262,31 +235,32 @@ function SkitPage({ skit }: { skit: Skit }) {
             return (
               <li
                 key={i}
-                className={`flex items-start gap-3 rounded-2xl border-2 bg-white/85 px-3 py-2 print:break-inside-avoid print:border-[#4a3426] print:bg-white print:py-1 ${part === "a" ? "border-[#bcd6ef]" : "border-[#efc6da]"}`}
+                className={`relative flex w-full max-w-[46rem] items-end gap-2.5 rounded-[1.6rem] border-4 border-white px-5 pt-4 pb-2 shadow-[var(--lift-s)] print:max-w-none print:break-inside-avoid print:items-start print:rounded-2xl print:border-2 print:border-[#4a3426] print:bg-white print:py-1 print:shadow-none ${part === "a" ? "self-start rounded-bl-md bg-[#e6f5f3]" : "self-end rounded-br-md bg-[#ffece6]"}`}
                 data-testid="skit-line"
                 data-part={part}
                 data-hidden={hidden ? "1" : "0"}
               >
-                <span className="text-cocoa w-6 shrink-0 pt-2 text-right text-sm font-black tabular-nums">
-                  {i + 1}
-                </span>
                 <span
-                  className={`w-28 shrink-0 pt-1.5 text-sm leading-snug font-extrabold ${part === "a" ? "text-[#1f5c96]" : "text-[#8f2f60]"} print:text-[#4a3426]`}
+                  className={`tag absolute -top-4 left-4 text-sm print:static print:w-32 print:shrink-0 print:justify-start print:bg-white print:px-0 print:text-[#4a3426] ${part === "a" ? "tag-teal" : "tag-coral"}`}
                 >
+                  <span className="mr-1.5 tabular-nums">{i + 1}</span>
                   {role && <SkitLineText text={role.name} name={nickname} />}
                 </span>
                 <span className="flex flex-1 flex-col gap-0.5">
                   {hidden ? (
                     <button
                       type="button"
-                      className="w-full rounded-xl border-2 border-dashed border-[#d9c39d] bg-[#fffbf0] px-3 py-1.5 text-left text-lg font-extrabold text-[#8b6953]"
+                      className="slot-empty w-full rounded-2xl border-[3px] px-4 pt-2.5 pb-1.5 text-left text-lg font-extrabold hover:bg-white"
                       onClick={() => setShown((m) => ({ ...m, [i]: true }))}
                       data-testid="skit-reveal"
                     >
                       <RubyText text={t("skit.hidden")} />
                     </button>
                   ) : (
-                    <span className="text-ink text-lg leading-[2] font-extrabold" lang="ja">
+                    <span
+                      className="text-ink text-xl leading-[1.95] font-extrabold print:text-lg"
+                      lang="ja"
+                    >
                       <SkitLineText text={l.text} name={nickname} />
                     </span>
                   )}
@@ -297,7 +271,7 @@ function SkitPage({ skit }: { skit: Skit }) {
                   )}
                 </span>
                 {!hidden && (
-                  <span className="shrink-0 pt-1 print:hidden">
+                  <span className="shrink-0 pb-1 print:hidden">
                     <SpeakButton text={spoken} who={l.role} variant="icon" />
                   </span>
                 )}

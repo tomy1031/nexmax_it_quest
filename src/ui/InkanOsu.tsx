@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { BASE_URL } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
 import { judgePress, PRESS_MS, type InkanSpec, type PressResult } from "@/lib/inkan";
 import { t, type UiKey } from "@/lib/t";
@@ -6,6 +7,11 @@ import { InkanMark } from "@/ui/InkanMark";
 import { RubyText } from "@/ui/RubyText";
 
 const SIZE = 104;
+/** 朱肉と 印鑑の 絵（横2 ます。tools/textures/art_u2-gamen.py）。 */
+const SET = `url("${BASE_URL}img/ui/inkan-set.webp")`;
+/** 手に 持つ 印鑑の 大きさと、絵の 中の 先（紙に つく 所）の 場所。 */
+const HANKO = 150;
+const TIP = [0.39, 0.77] as const;
 /** 3回 うまく いかない ときは、きれいに 押せた ことに して 進める。 */
 const HELP_AFTER = 3;
 const NG_TEXT: Record<Exclude<PressResult, "ok">, UiKey> = {
@@ -97,13 +103,13 @@ export function InkanOsu({
 
   return (
     <div className="flex flex-col gap-3" data-testid="inkan-osu" data-ink={ink ? "1" : "0"}>
-      <p className="text-lg font-extrabold">
+      <p className="text-xl leading-relaxed font-black">
         <RubyText text={t(ink ? "inkan.step2" : "inkan.step1")} />
       </p>
       <div className="flex items-stretch gap-3">
         <button
           type="button"
-          className={`flex w-28 shrink-0 flex-col items-center justify-center gap-2 rounded-2xl border-[3px] px-2 py-3 font-extrabold sm:w-36 ${ink ? "border-[#d9cdbb] bg-[#f7f1e6]" : "border-[#c8281f] bg-[#fff1ee]"}`}
+          className={`flex w-28 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-[1.6rem] px-1 py-3 font-extrabold transition-transform hover:scale-[1.03] sm:w-40 ${ink ? "bg-[#f5e9d0]" : "bg-[#ffe9e4] outline-4 -outline-offset-4 outline-[#ffcf4a]"}`}
           onClick={() => {
             playSfx("click");
             setInk(true);
@@ -114,10 +120,9 @@ export function InkanOsu({
         >
           <span
             aria-hidden
-            className="grid h-16 w-16 place-items-center rounded-full bg-[#2b2b2f] shadow-md sm:h-20 sm:w-20"
-          >
-            <span className="h-11 w-11 rounded-full bg-[radial-gradient(circle_at_35%_30%,#ee5a4c,#c8281f_70%)] sm:h-14 sm:w-14" />
-          </span>
+            className="h-24 w-24 bg-[length:200%_100%] bg-left sm:h-36 sm:w-36"
+            style={{ backgroundImage: SET }}
+          />
           <RubyText text={t("inkan.shuniku")} />
         </button>
         <div
@@ -125,7 +130,7 @@ export function InkanOsu({
           role="button"
           tabIndex={0}
           aria-label={t("inkan.paperLabel")}
-          className="relative flex min-h-60 min-w-0 flex-1 touch-none flex-col overflow-hidden rounded-xl border-2 border-[#d8d2c4] bg-white p-3 select-none focus-visible:outline-4 focus-visible:outline-[#2a869e]"
+          className="print-sheet relative flex min-h-64 min-w-0 flex-1 touch-none flex-col overflow-hidden px-4 pt-5 pb-4 select-none [--band:#c65a4a] focus-visible:outline-4 focus-visible:outline-[#2a869e]"
           style={{ cursor: ok ? "default" : "none" }}
           onContextMenu={(e) => e.preventDefault()}
           onPointerDown={(e) => {
@@ -145,7 +150,7 @@ export function InkanOsu({
           <div className="pointer-events-none pb-2">{children}</div>
           <div
             ref={target}
-            className="pointer-events-none relative mt-auto mr-1 grid shrink-0 place-items-center self-end rounded-full border-2 border-dashed border-[#c9a0a0] text-sm font-bold text-[#8f5c5c] sm:mr-3"
+            className="pointer-events-none relative mt-auto mr-1 grid shrink-0 place-items-center self-end rounded-full border-3 border-dashed border-[#dd9d90] bg-[#fff6f1] text-sm font-bold text-[#8f5c5c] sm:mr-3"
             style={{ width: SIZE, height: SIZE }}
             data-testid="inkan-target"
           >
@@ -165,15 +170,17 @@ export function InkanOsu({
                 />
               </span>
             )}
-            {/* 手に 持って いる 印鑑（上から 見た 形）。押すと 小さく 沈む */}
+            {/* 手に 持って いる 印鑑（先が 指の 所）。押すと すこし 沈む */}
             {!ok && ink && (
               <span
                 aria-hidden
-                className={`absolute top-1/2 left-1/2 rounded-full border-4 border-[#17181b] bg-[radial-gradient(circle_at_35%_30%,#5d6068,#26282d_75%)] transition-[opacity,scale] duration-150 ${down ? "scale-90 opacity-95 ring-4 ring-[#c8281f]/40" : "opacity-55"}`}
+                className="absolute top-1/2 left-1/2 bg-[length:200%_100%] bg-right"
                 style={{
-                  width: SIZE * 0.72,
-                  height: SIZE * 0.72,
-                  transform: `translate(calc(-50% + ${at[0]}px), calc(-50% + ${at[1]}px))`,
+                  width: HANKO,
+                  height: HANKO,
+                  backgroundImage: SET,
+                  transformOrigin: `${TIP[0] * 100}% ${TIP[1] * 100}%`,
+                  transform: `translate(${at[0] - HANKO * TIP[0]}px, ${at[1] - HANKO * TIP[1]}px) scale(${down ? 0.9 : 1})`,
                 }}
               />
             )}
@@ -181,7 +188,7 @@ export function InkanOsu({
         </div>
       </div>
       <p
-        className={`min-h-10 rounded-xl px-3 py-1 text-center text-lg font-extrabold ${ok ? "bg-[#e6f6ec] text-[#1f7a4d]" : mark ? "bg-[#fdecea] text-[#a8362a]" : ""}`}
+        className={`text-center text-lg ${ok ? "say-ok" : mark ? "say-ng" : "sr-only"}`}
         role="status"
         data-testid="inkan-result"
         data-result={mark?.result ?? ""}
@@ -192,7 +199,7 @@ export function InkanOsu({
         {other && !ok && (
           <button
             type="button"
-            className="btn min-h-12 px-5"
+            className="btn btn-sub min-h-12 px-5"
             onClick={other.go}
             data-testid="inkan-other"
           >
@@ -202,7 +209,7 @@ export function InkanOsu({
         {!ok && fails >= HELP_AFTER && (
           <button
             type="button"
-            className="btn min-h-12 px-5"
+            className="btn btn-sub min-h-12 px-5"
             onClick={force}
             data-testid="inkan-help"
           >
@@ -212,7 +219,7 @@ export function InkanOsu({
         {ok && (
           <button
             type="button"
-            className="btn btn-primary min-h-12 px-8 text-lg"
+            className="btn btn-primary min-h-14 px-8 text-xl"
             onClick={onDone}
             data-testid="inkan-done"
           >

@@ -29,6 +29,7 @@ import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 
 /**
  * 整理と 見積もり（台本の panel "seiri"。docs/design/19_案件の構成.md §15）。
@@ -43,7 +44,7 @@ export function SeiriPanel({ mode, onDone }: { mode: string; onDone: () => void 
       data-testid="seiri"
       data-mode={mode}
     >
-      <div className="glass-rainbow pop text-ink relative flex max-h-[64vh] w-full max-w-5xl flex-col gap-2 overflow-y-auto rounded-[28px] p-3 sm:p-4 [&>*]:shrink-0">
+      <div className="glass-rainbow pop text-ink relative flex max-h-[66vh] w-full max-w-6xl flex-col gap-1.5 overflow-y-auto rounded-[2.2rem] px-4 pt-2 pb-4 sm:px-6 [&>*]:shrink-0">
         {mode === "kazoeru" ? <Kazoeru onDone={onDone} /> : <Board onDone={onDone} />}
       </div>
     </div>
@@ -51,14 +52,14 @@ export function SeiriPanel({ mode, onDone }: { mode: string; onDone: () => void 
 }
 
 const COL_STYLE: Record<SeiriColumn, string> = {
-  must: "border-[#e0a3a3] bg-[#fff1f1]",
-  nice: "border-[#ecd18a] bg-[#fff9e6]",
-  later: "border-[#a9c3e6] bg-[#eef5fd]",
+  must: "bg-[#ffdcd5]",
+  nice: "bg-[#ffeeb8]",
+  later: "bg-[#d6eef7]",
 };
 const COL_HEAD: Record<SeiriColumn, string> = {
-  must: "bg-[#b5403a]",
-  nice: "bg-[#9a6a00]",
-  later: "bg-[#3a64a0]",
+  must: "bg-[#c14a38]",
+  nice: "bg-[#8d6100]",
+  later: "bg-[#17697a]",
 };
 
 function Board({ onDone }: { onDone: () => void }) {
@@ -125,19 +126,21 @@ function Board({ onDone }: { onDone: () => void }) {
     <>
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <p className="text-lg leading-[2.1] font-extrabold sm:text-xl">
-            <span aria-hidden>🗂️ </span>
+          <p className="text-lg leading-[2] font-extrabold sm:text-2xl">
+            <span aria-hidden>
+              <EmojiPic ch="🗂️" />{" "}
+            </span>
             <GlossText text={phase === "sort" ? t("seiri.boardAsk") : SEIRI.board.reason.ask} />
           </p>
           {phase === "sort" && (
             <div className="flex flex-wrap items-center gap-2" data-testid="seiri-replay">
-              <span className="text-cocoa text-sm font-bold">
+              <span className="text-cocoa text-base font-bold">
                 <RubyText text={t("seiri.replay")} />
               </span>
               {SEIRI.board.replay.map((r, i) => (
                 <span
                   key={i}
-                  className="inline-flex items-center gap-1 rounded-full border border-[#ecdcc0] bg-[#f7efe0] py-0.5 pr-1 pl-3 font-bold"
+                  className="inline-flex items-center gap-2 rounded-full rounded-tl-sm bg-white pt-1 pr-1 pb-0.5 pl-4 text-lg font-bold shadow-[var(--lift-s)]"
                 >
                   <GlossText text={r.text} />
                   <SpeakButton
@@ -159,7 +162,7 @@ function Board({ onDone }: { onDone: () => void }) {
         <>
           {/* まだ 置いて いない カード */}
           <div
-            className="cream-box flex min-h-14 flex-wrap items-center gap-1.5 rounded-2xl p-2"
+            className="cream-box flex min-h-14 flex-wrap items-center gap-1.5 rounded-[1.4rem] p-2"
             data-testid="seiri-pool"
           >
             {pool.length === 0 ? (
@@ -185,20 +188,22 @@ function Board({ onDone }: { onDone: () => void }) {
             {SEIRI.board.columns.map((col) => (
               <div
                 key={col.id}
-                className={`flex min-h-28 flex-col gap-1 rounded-2xl border-2 p-1.5 ${COL_STYLE[col.id]}`}
+                className={`flex min-h-28 flex-col gap-1.5 rounded-[1.4rem] p-2 ${COL_STYLE[col.id]}`}
                 data-testid={`seiri-colbox-${col.id}`}
               >
                 <button
                   type="button"
-                  className={`flex items-center justify-between rounded-xl px-2.5 py-1 text-white transition ${COL_HEAD[col.id]} ${selected ? "ring-4 ring-[#f0b44c] hover:-translate-y-0.5" : ""}`}
+                  className={`flex min-h-12 items-center justify-between rounded-full px-4 pt-2.5 pb-1 text-white transition ${COL_HEAD[col.id]} ${selected ? "ring-4 ring-[#f0b44c] hover:-translate-y-0.5" : ""}`}
                   onClick={() => dropSeiriCard(col.id)}
                   data-testid={`seiri-col-${col.id}`}
                 >
-                  <span className="text-lg font-extrabold">
-                    <span aria-hidden>{col.icon} </span>
+                  <span className="text-xl leading-snug font-extrabold">
+                    <span aria-hidden>
+                      <EmojiText text={col.icon} />{" "}
+                    </span>
                     <RubyText text={col.label} />
                   </span>
-                  <span className="text-xs font-bold">
+                  <span className="text-sm leading-snug font-bold">
                     <RubyText text={selected ? t("seiri.putHere") : col.sub} />
                   </span>
                 </button>
@@ -240,7 +245,7 @@ function Board({ onDone }: { onDone: () => void }) {
             </div>
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary min-h-14 px-7 text-xl"
               disabled={pool.length > 0}
               onClick={decide}
               data-testid="seiri-decide"
@@ -259,7 +264,7 @@ function Board({ onDone }: { onDone: () => void }) {
         <div className="flex justify-end">
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary min-h-14 px-7 text-xl"
             onClick={onDone}
             data-testid="seiri-next"
           >
@@ -275,7 +280,7 @@ function Board({ onDone }: { onDone: () => void }) {
 function HendyLine({ text, testid }: { text: string; testid: string }) {
   return (
     <p className="flex flex-wrap items-center gap-2 font-bold" data-testid={testid}>
-      <span className="rounded-full bg-[#b5482a] px-2.5 pt-1 pb-0.5 text-sm font-extrabold text-white [&_rt]:text-white">
+      <span className="rounded-full bg-[#b5482a] px-4 pt-2 pb-0.5 text-base font-extrabold text-white [&_rt]:text-white">
         <RubyText text={t("speaker.hendy")} />
       </span>
       <span className="text-lg">
@@ -302,32 +307,26 @@ function CardChip({
   inColumn?: boolean;
 }) {
   const c = SEIRI_CARDS.find((x) => x.id === id)!;
-  const ring =
-    mark === "ng"
-      ? "border-[#b03a2e] bg-[#fde8e6]"
-      : mark === "ok"
-        ? "border-[#1f7a4d] bg-[#e6f6ec]"
-        : selected
-          ? "border-[#e08a1e] bg-[#fff3c4]"
-          : "border-[#e2cfae] bg-white";
+  const ring = mark === "ng" ? "bg-[#ffdcd5]!" : mark === "ok" ? "bg-[#cdeedb]!" : "";
   return (
     <button
       type="button"
-      className={`flex items-center gap-1.5 rounded-xl border-2 px-2 py-0.5 text-left ${ring} ${inColumn ? "w-full" : ""}`}
+      className={`pick-card min-h-0! items-center gap-1.5 px-2.5 pt-1.5 pb-0.5 text-left ${ring} ${inColumn ? "w-full" : ""}`}
       onClick={() => pickSeiriCard(id)}
       data-testid={`seiri-card-${id}`}
       data-selected={String(selected)}
+      data-on={selected}
       data-mark={mark ?? ""}
     >
-      <span aria-hidden className="text-xl">
-        {c.icon}
+      <span aria-hidden className="text-2xl">
+        <EmojiText text={c.icon} />
       </span>
       <span className="flex min-w-0 flex-col leading-tight">
-        <span className="font-extrabold">
+        <span className="text-base leading-tight font-extrabold">
           <RubyText text={c.label} />
         </span>
         <span
-          className={`text-xs font-bold ${mine ? "text-[#1f7a4d]" : "text-[#6e5648]"}`}
+          className={`text-sm font-bold ${mine ? "text-[#1f7a4d]" : "text-[#6e5648]"}`}
           data-testid={`seiri-heard-${id}`}
           data-mine={String(mine)}
         >
@@ -389,18 +388,21 @@ function Reason({ done, onPass }: { done: boolean; onPass: () => void }) {
     }
   };
   return (
-    <div className="cream-box flex flex-col gap-2 rounded-2xl p-3" data-testid="seiri-reason">
+    <div className="cream-box flex flex-col gap-2 rounded-[1.6rem] p-4" data-testid="seiri-reason">
       <div className="flex flex-wrap gap-1.5">
         {musts.map((c) => (
           <button
             key={c.id}
             type="button"
-            className={`rounded-xl border-2 px-3 py-1 font-extrabold ${card === c.id ? "border-[#e08a1e] bg-[#fff3c4]" : "border-[#e2cfae] bg-white"}`}
+            className="pick-card px-4 pt-2.5 pb-1.5 text-lg leading-snug"
+            aria-pressed={card === c.id}
             disabled={done}
             onClick={() => setCard(c.id)}
             data-testid={`seiri-reason-card-${c.id}`}
           >
-            <span aria-hidden>{c.icon} </span>
+            <span aria-hidden>
+              <EmojiText text={c.icon} />{" "}
+            </span>
             <RubyText text={c.label} />
           </button>
         ))}
@@ -420,7 +422,7 @@ function Reason({ done, onPass }: { done: boolean; onPass: () => void }) {
         />
         <button
           type="button"
-          className="btn btn-primary"
+          className="btn btn-primary min-h-14 px-7 text-xl"
           disabled={!card || done || !text.trim()}
           onClick={send}
           data-testid="seiri-reason-send"
@@ -428,7 +430,7 @@ function Reason({ done, onPass }: { done: boolean; onPass: () => void }) {
           <RubyText text={t("seiri.write")} />
         </button>
       </div>
-      <p className="text-cocoa text-sm font-bold">
+      <p className="text-cocoa text-base font-bold">
         <RubyText text={t("mail.frame")} />
         {"："}
         <RubyText text={SEIRI.board.reason.frame} />
@@ -444,10 +446,10 @@ function Reason({ done, onPass }: { done: boolean; onPass: () => void }) {
       )}
       {ng && fails >= 3 && model && (
         <div
-          className="flex flex-col gap-1 rounded-xl bg-white/80 px-3 py-1.5"
+          className="flex flex-col gap-1 rounded-[1.4rem] rounded-tl-sm bg-white px-4 pt-3 pb-2 shadow-[var(--lift-s)]"
           data-testid="seiri-reason-model"
         >
-          <p className="text-sm font-extrabold text-[#8a5a00]">
+          <p className="text-base font-extrabold text-[#7a3f10]">
             <RubyText text={t("seiri.modelHead")} />
           </p>
           <p className="text-lg font-bold">
@@ -455,7 +457,7 @@ function Reason({ done, onPass }: { done: boolean; onPass: () => void }) {
           </p>
           <button
             type="button"
-            className="btn btn-sub min-h-9 self-start px-3 py-1 text-sm"
+            className="btn btn-sub self-start px-5"
             onClick={skip}
             data-testid="seiri-reason-skip"
           >
@@ -487,7 +489,7 @@ export const SIZE_KEY: Record<SeiriSize, UiKey> = {
 /** ページの 絵（段の 数で 長さが 分かる）。 */
 export function PageThumb({ blocks, accent }: { blocks: number; accent: string }) {
   return (
-    <span className="flex w-12 flex-col gap-0.5 rounded-md border border-[#c9d6e3] bg-white p-1">
+    <span className="paper-card flex w-12 flex-col gap-0.5 rounded-md p-1">
       <span className="h-1.5 rounded-sm" style={{ background: accent }} />
       {Array.from({ length: blocks }, (_, i) => (
         <span key={i} className="h-2 rounded-sm bg-[#dfe7ef]" />
@@ -604,8 +606,10 @@ function Kazoeru({ onDone }: { onDone: () => void }) {
   return (
     <>
       <div className="flex items-start gap-2">
-        <p className="min-w-0 flex-1 text-lg leading-[2.1] font-extrabold sm:text-xl">
-          <span aria-hidden>🧮 </span>
+        <p className="min-w-0 flex-1 text-lg leading-[2] font-extrabold sm:text-2xl">
+          <span aria-hidden>
+            <EmojiPic ch="🧮" />{" "}
+          </span>
           <GlossText text={ask} />
         </p>
       </div>
@@ -614,24 +618,24 @@ function Kazoeru({ onDone }: { onDone: () => void }) {
       <div className="grid grid-cols-[auto_1fr] gap-3">
         {/* 左: 基準の ページ */}
         <div
-          className="flex w-32 flex-col items-center gap-1 rounded-2xl border-2 border-dashed border-[#9db4cc] bg-white p-2"
+          className="cream-box flex w-36 flex-col items-center gap-1.5 rounded-[1.4rem] p-2"
           data-hint-target="seiri-base"
           data-testid="seiri-base"
         >
-          <span className="text-center text-xs font-extrabold text-[#1d3557]">
+          <span className="text-center text-sm font-extrabold text-[#17697a]">
             <RubyText text={t("seiri.base")} />
           </span>
           <PageThumb blocks={est.base.blocks} accent="#8c959f" />
-          <span className="text-center text-xs leading-tight font-bold">
+          <span className="text-center text-sm leading-snug font-bold">
             <RubyText text={est.base.label} />
           </span>
-          <span className="rounded-full bg-[#1d3557] px-3 py-0.5 text-lg font-extrabold text-white">
+          <span className="rounded-full bg-[#1d7a86] px-4 pt-3 pb-1 text-xl leading-snug font-extrabold text-white">
             <RubyText text={t("seiri.daysN", { n: est.base.days })} />
           </span>
         </div>
         {/* 右: 作る ページの 表 */}
         <div className="flex min-w-0 flex-col gap-1" data-hint-target="seiri-table">
-          <p className="text-sm font-extrabold text-[#1d3557]" data-testid="seiri-count">
+          <p className="text-base font-extrabold text-[#17697a]" data-testid="seiri-count">
             <RubyText text={t("seiri.counted", { n: counted.length })} />
           </p>
           {SEIRI_PAGES.map((p) => {
@@ -640,7 +644,7 @@ function Kazoeru({ onDone }: { onDone: () => void }) {
             return (
               <div
                 key={p.id}
-                className={`flex flex-wrap items-center gap-2 rounded-xl border-2 px-2 py-1 ${sizeNg === p.id ? "border-[#b03a2e] bg-[#fde8e6]" : isCounted ? "border-[#9fd8b8] bg-white" : "border-[#d0d7de] bg-[#f6f8fa]"}`}
+                className={`flex flex-wrap items-center gap-2 rounded-[1.2rem] px-3 pt-1.5 pb-1 ${sizeNg === p.id ? "bg-[#ffdcd5]" : isCounted ? "bg-[#d3f0df]" : "bg-white shadow-[var(--lift-s)]"}`}
                 data-testid={`seiri-page-${p.id}`}
                 data-counted={String(isCounted)}
                 data-size={sz ?? ""}
@@ -654,11 +658,13 @@ function Kazoeru({ onDone }: { onDone: () => void }) {
                 >
                   <PageThumb blocks={p.blocks} accent="#2f7a52" />
                   <span className="font-extrabold">
-                    <span aria-hidden>{p.icon} </span>
+                    <span aria-hidden>
+                      <EmojiText text={p.icon} />{" "}
+                    </span>
                     <RubyText text={p.label} />
                   </span>
                   {isCounted && (
-                    <span className="rounded-full bg-[#1f7a4d] px-2 text-sm font-extrabold text-white">
+                    <span className="rounded-full bg-[#1f7a4d] px-3 pt-0.5 text-base font-extrabold text-white">
                       {counted.indexOf(p.id) + 1}
                     </span>
                   )}
@@ -670,7 +676,7 @@ function Kazoeru({ onDone }: { onDone: () => void }) {
                       <button
                         key={s}
                         type="button"
-                        className="btn btn-sub min-h-9 px-3 py-1 text-sm"
+                        className="btn btn-sub min-h-11 px-4 text-base"
                         onClick={() => chooseSize(p.id, s)}
                         data-testid={`seiri-size-${p.id}-${s}`}
                       >
@@ -695,14 +701,14 @@ function Kazoeru({ onDone }: { onDone: () => void }) {
           )}
           {(step === "total" || step === "done") && (
             <div
-              className="flex flex-wrap items-center gap-2 rounded-xl bg-[#eef4fa] px-2 py-1"
+              className="flex flex-wrap items-center gap-2 rounded-[1.2rem] bg-[#d6eef7] px-3 pt-1.5 pb-1"
               data-testid="seiri-total"
             >
               <span className="font-extrabold">
                 <RubyText text={t("seiri.daysLabel")} />
               </span>
               <input
-                className="input !w-24 !py-1"
+                className="input w-24! !py-1"
                 inputMode="numeric"
                 value={days}
                 disabled={daysOk}
@@ -719,7 +725,7 @@ function Kazoeru({ onDone }: { onDone: () => void }) {
                     {" ＝ "}
                   </span>
                   <input
-                    className="input !w-36 !py-1"
+                    className="input w-36! !py-1"
                     inputMode="numeric"
                     value={yen}
                     disabled={step === "done"}
@@ -759,7 +765,7 @@ function Kazoeru({ onDone }: { onDone: () => void }) {
         {step === "total" && (
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary min-h-14 px-7 text-xl"
             disabled={daysOk ? !yen.trim() : !days.trim()}
             onClick={checkTotal}
             data-testid="seiri-total-check"
@@ -770,7 +776,7 @@ function Kazoeru({ onDone }: { onDone: () => void }) {
         {step === "done" && (
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary min-h-14 px-7 text-xl"
             onClick={onDone}
             data-testid="seiri-next"
           >

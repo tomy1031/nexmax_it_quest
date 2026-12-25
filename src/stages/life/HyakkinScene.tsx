@@ -1,9 +1,11 @@
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { OfficeGreens, type GreenAt } from "@/factory/office-greens";
+import { useFrame } from "@react-three/fiber";
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
+import { PartsArt } from "@/factory/art-parts";
 import { FLAT } from "@/factory/kit";
 import { ShopStreet } from "@/factory/shop-street";
-import { Prop } from "@/factory/props";
 import { drawRuby } from "@/factory/text-canvas";
 import { ContactShadow } from "@/factory/wood-texture";
 import { loadRate, usdToYen, type Rate } from "@/lib/rate";
@@ -71,6 +73,9 @@ const KASA = ["#c8382e", "#2f6fb0", "#2f7d55", "#e2a13a", "#7a4aa0"];
 const KURABERU: V3 = [-1.4, 1.95, 5.0];
 /** カンボジアの 同じ 店の 値段（tomy さん 2026-12-23）。 */
 const KH_USD = 1.9;
+
+/** 植木（入口の 右）。 */
+const GREENS: GreenAt[] = [{ p: [4.05, 0, 3.3], s: 0.9, kind: "leafy" }];
 
 export function HyakkinScene() {
   useSceneLayout({
@@ -147,7 +152,7 @@ export function HyakkinScene() {
       new THREE.MeshStandardMaterial({
         color: "#d6eefa",
         transparent: true,
-        opacity: 0.16,
+        opacity: 0.07,
         roughness: 0.15,
         depthWrite: false,
       }),
@@ -182,6 +187,7 @@ export function HyakkinScene() {
         seed={1}
       />
       <mesh geometry={geo.room} material={FLAT} />
+      <PartsArt geo={geo.room} />
       <mesh geometry={geo.glass} material={glassMat} raycast={() => null} />
       <ContactShadow position={[REGI_X, REGI_Z]} size={[1.1, 2.3]} opacity={0.3} />
       <ContactShadow position={[HANKO_X, HANKO_Z]} size={[0.8, 2.1]} opacity={0.3} />
@@ -189,7 +195,9 @@ export function HyakkinScene() {
 
       {/* 店の 名前（外の 看板と、おくの かべ。こい ピンクに 白い 字） */}
       <Plate k="hyakkin.sign" w={5} h={0.62} pos={[0, 2.75, FRONT_Z + 0.27]} bg={PINK} />
-      <Plate k="hyakkin.sign" w={3.4} h={0.5} pos={[0, 2.62, -3.985]} bg={PINK} />
+      <InsideOnly>
+        <Plate k="hyakkin.sign" w={3.4} h={0.5} pos={[0, 2.62, -3.985]} bg={PINK} />
+      </InsideOnly>
       <WordSpot
         word="hyakkin"
         position={[0, 2.62, -3.95]}
@@ -377,7 +385,7 @@ export function HyakkinScene() {
       </Interactable>
       <group position={[3.7, 0, -2.75]} rotation={[0, Math.PI, 0]}>
         <Suspense fallback={null}>
-          <Chibi config={npcLook(9, "casual")} motion="idle" phase={1.4} />
+          <Chibi detail="far" config={npcLook(9, "casual")} motion="idle" phase={1.4} />
         </Suspense>
       </group>
 
@@ -426,10 +434,19 @@ export function HyakkinScene() {
       )}
 
       {kuraberu && <Kuraberu rate={rate} />}
-      <Prop url="home/plant" position={[4.05, 0, 3.3]} scale={0.9} />
+      <OfficeGreens at={GREENS} />
       <Ready />
     </>
   );
+}
+
+/** 店の 中に 入ったら 見せる 物（外からは、外の 看板の 下に 半分だけ のぞいて しまう）。 */
+function InsideOnly({ children }: { children: ReactNode }) {
+  const ref = useRef<THREE.Group>(null);
+  useFrame(({ camera }) => {
+    if (ref.current) ref.current.visible = camera.position.z < FRONT_Z;
+  });
+  return <group ref={ref}>{children}</group>;
 }
 
 /** こい 色の 板に 白い 字。 */
@@ -482,6 +499,34 @@ function Nefuda({ k, yen, pos }: { k: UiKey; yen: string; pos: V3 }) {
   );
 }
 
+/** 立てた はんこ 1本（丸い 頭・つやの ある 体・赤い しるし）。y は 上の はし。 */
+function drawHanko(ctx: CanvasRenderingContext2D, x: number, y: number, h: number, i: number) {
+  const [c, hi] = [
+    ["#4a4350", "#8d8496"],
+    ["#c98f55", "#f0c48e"],
+    ["#c4483f", "#f09a8c"],
+    ["#f3e4c4", "#ffffff"],
+  ][(i + Math.floor(i / 4)) % 4]!;
+  const r = h * 0.2;
+  // 足もとの やわらかい かげ
+  ctx.fillStyle = "#b08a5c55";
+  ctx.beginPath();
+  ctx.ellipse(x + r * 0.35, y + h * 0.97, r * 1.5, h * 0.07, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = c!;
+  ctx.beginPath();
+  ctx.roundRect(x - r, y, r * 2, h * 0.98, [r, r, r * 0.35, r * 0.35]);
+  ctx.fill();
+  ctx.fillStyle = hi!;
+  ctx.beginPath();
+  ctx.roundRect(x - r * 0.62, y + h * 0.2, r * 0.36, h * 0.6, r * 0.18);
+  ctx.fill();
+  ctx.fillStyle = "#e2574a";
+  ctx.beginPath();
+  ctx.arc(x + r * 0.3, y + h * 0.3, r * 0.26, 0, Math.PI * 2);
+  ctx.fill();
+}
+
 /** 名字の はんこが ならぶ たな（+x を 向く）。 */
 function HankoTana() {
   return (
@@ -507,13 +552,14 @@ function HankoTana() {
         MYOJI.forEach((name, i) => {
           const x = (i % 4) * cw + cw / 2;
           const y = h * 0.2 + Math.floor(i / 4) * ch;
-          ctx.fillStyle = "#ead9bd";
-          ctx.fillRect(x - cw * 0.44, y, cw * 0.88, ch * 0.92);
-          // はんこの 頭（黒い 丸）と 名字
-          ctx.fillStyle = "#2b2b2f";
-          ctx.beginPath();
-          ctx.arc(x, y + ch * 0.24, ch * 0.14, 0, Math.PI * 2);
-          ctx.fill();
+          // しきりの 箱（おくが 少し こい）
+          ctx.fillStyle = "#d9b382";
+          ctx.fillRect(x - cw * 0.46, y, cw * 0.92, ch * 0.94);
+          ctx.fillStyle = "#f0dab6";
+          ctx.fillRect(x - cw * 0.43, y + ch * 0.05, cw * 0.86, ch * 0.45);
+          ctx.fillStyle = "#fffaf0";
+          ctx.fillRect(x - cw * 0.43, y + ch * 0.5, cw * 0.86, ch * 0.41);
+          drawHanko(ctx, x, y + ch * 0.05, ch * 0.42, i);
           drawRuby(ctx, name, x, y + ch * 0.8, {
             size: ch * 0.26,
             color: INK,

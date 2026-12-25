@@ -59,7 +59,7 @@ export const LISTEN_SPOTS: Record<string, ListenSpot> = {
     base: "talk-view",
     up: 0.35,
     board: { ...BOARD, x: 0.12 },
-    face: { image: "img/people/matsui-3d.webp" },
+    face: { image: "img/people/matsui.webp" },
   },
   "aoba-kibou": {
     base: "talk-view",
@@ -86,7 +86,7 @@ export const LISTEN_SPOTS: Record<string, ListenSpot> = {
     up: 0.35,
     left: 0.5,
     board: { ...BOARD, x: 0.2 },
-    face: { image: "img/people/matsui-3d.webp" },
+    face: { image: "img/people/matsui.webp" },
   },
   // 会社の かべの 仕事の 地図の 前に 立つ ヘンディさん（shigoto-parts.tsx の HENDY_AT）
   "ses-shigoto": { base: "shigoto-hendy", up: 0.35, left: 0.5, board: BOARD },

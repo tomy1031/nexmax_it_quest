@@ -27,6 +27,7 @@ import { TalkInput } from "@/ui/miseru/TalkInput";
 import { useVoice } from "@/ui/miseru/use-voice";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
+import { EmojiText } from "@/ui/EmojiPic";
 
 const { ui: UI, okuda: O } = MISERU;
 const set = useMiseruStage.setState;
@@ -165,11 +166,11 @@ export function Kurabe({ onDone }: { onDone: () => void }) {
               aria-pressed={picked === id}
               disabled={step === "riyu"}
               onClick={() => pick(id)}
-              className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl border-2 px-0 pt-1 text-center text-[11px] leading-tight font-extrabold tracking-tighter sm:text-xs ${picked === id ? "border-[#136848] bg-[#177a53] text-white [&_rt]:text-white" : "border-[#c9b896] bg-white"}`}
+              className="pick-card min-h-16! flex-col items-center justify-center gap-0 px-0.5! pt-1 pb-0.5 text-center text-sm leading-tight font-extrabold tracking-tighter"
               data-testid={`miseru-tab-${id}`}
             >
-              <span className="text-lg leading-none" aria-hidden>
-                {MISERU.sections.find((s) => s.id === id)!.icon}
+              <span className="text-2xl leading-none" aria-hidden>
+                <EmojiText text={MISERU.sections.find((s) => s.id === id)!.icon} />
               </span>
               <span>
                 <RubyText text={sectionLabel(id)} />
@@ -180,13 +181,13 @@ export function Kurabe({ onDone }: { onDone: () => void }) {
       )}
       {(you || lines.length > 0) && (
         <div
-          className="cream-box flex flex-col gap-1 rounded-2xl px-3 py-2"
+          className="flex flex-col gap-1 rounded-[1.6rem] bg-white px-4 pt-3 pb-2 shadow-[var(--lift-s)]"
           data-testid="miseru-talk"
           data-playing={playing}
         >
           {you && (
             <p className="text-base leading-[1.9] font-bold" data-testid="miseru-you">
-              <span className="mr-1.5 rounded-full bg-[#6e5648] px-2 pt-1 pb-0.5 text-xs font-extrabold text-white [&_rt]:text-white">
+              <span className="mr-1.5 rounded-full bg-[#6e5648] px-3 pt-2 pb-0.5 text-sm font-extrabold text-white [&_rt]:text-white">
                 <RubyText text={UI.you} />
               </span>
               <RubyText text={you} />
@@ -195,7 +196,7 @@ export function Kurabe({ onDone }: { onDone: () => void }) {
           {lines.length > 0 && (
             <div className="flex flex-col gap-0.5">
               <div className="flex min-h-8 items-center justify-between gap-2">
-                <span className="rounded-full bg-[#3a64a0] px-2.5 pt-1.5 pb-0.5 text-sm leading-none font-extrabold text-white [&_rt]:text-white">
+                <span className="rounded-full bg-[#3a64a0] px-4 pt-3 pb-1.5 text-base leading-none font-extrabold text-white [&_rt]:text-white">
                   <RubyText text={t("speaker.okuda")} />
                 </span>
                 {!playing && <SpeakButton text={lines.join(" ")} who="okuda" variant="icon" />}
@@ -238,7 +239,7 @@ export function Kurabe({ onDone }: { onDone: () => void }) {
           ))}
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary min-h-14 px-7 text-xl"
             onClick={finish}
             disabled={playing}
             data-testid="miseru-mane-nashi"
@@ -263,7 +264,7 @@ export function Kurabe({ onDone }: { onDone: () => void }) {
               type="button"
               // 小さい 画面でも「つぎへ」が 見える 所まで 動かす
               ref={(el) => el?.scrollIntoView({ block: "nearest" })}
-              className="btn btn-primary self-end"
+              className="btn btn-primary min-h-14 self-end px-8 text-xl"
               onClick={step === "kiku" ? toRiyu : toMane}
               data-testid={`miseru-next-${step}`}
             >

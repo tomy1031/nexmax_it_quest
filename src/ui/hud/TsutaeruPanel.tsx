@@ -24,6 +24,7 @@ import { HintLadder } from "@/ui/hud/HintLadder";
 import { StuckModel } from "@/ui/hud/StuckModel";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 
 /**
  * 先輩に 伝える（台本の panel "tsutaeru"、mode は content/renraku.json の id。docs/design/19_案件の構成.md §3）。
@@ -81,22 +82,27 @@ export function TsutaeruPanel({ id, onDone }: { id: string; onDone: () => void }
       data-way={way ?? ""}
       data-passed={String(passed)}
     >
-      <div className="glass-rainbow pop text-ink relative flex max-h-[72vh] w-full max-w-4xl flex-col gap-3 overflow-y-auto rounded-[30px] p-4 sm:p-5">
+      <div className="glass-rainbow pop text-ink relative flex max-h-[72vh] w-full max-w-4xl flex-col gap-3 overflow-y-auto rounded-[2.2rem] px-5 pt-5 pb-5 sm:px-7">
         {/* 相手と、何が あったか */}
-        <div className="flex items-start gap-3">
+        <div className="flex flex-col items-start gap-3 sm:flex-row">
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-2 text-sm font-extrabold">
-              <span className="inline-flex items-center rounded-full bg-gradient-to-b from-[#ea7a48] to-[#cb5827] px-3.5 py-0.5 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.32),0_2px_0_#9b3f19]">
-                <span aria-hidden>🗣️</span>&nbsp;
+              <span className="name-tag bg-[#c65a2b] pt-3 pb-1">
+                <span aria-hidden>
+                  <EmojiPic ch="🗣️" />
+                </span>
+                &nbsp;
                 <RubyText text={title} />
               </span>
             </p>
             <p
-              className="text-ink text-xl leading-[2.3] font-extrabold sm:text-2xl"
+              className="text-ink mt-1 rounded-[1.6rem] rounded-tl-sm bg-white px-5 pt-2 text-xl leading-[2.1] font-extrabold shadow-[var(--lift-s)] sm:text-2xl"
               data-hint-target="renraku-situation"
               data-testid="tsutaeru-situation"
             >
-              <span aria-hidden>{item.persona ? "💬" : "⚠️"} </span>
+              <span aria-hidden>
+                <EmojiText text={item.persona ? "💬" : "⚠️"} />{" "}
+              </span>
               <GlossText text={tell.situation} />
             </p>
           </div>
@@ -141,7 +147,7 @@ export function TsutaeruPanel({ id, onDone }: { id: string; onDone: () => void }
             <div className="min-w-0 flex-1">
               {replyShown ? (
                 <div
-                  className="rounded-[22px] rounded-tl-md border border-[#ecdcc0] bg-[#f7efe0] px-4 py-2"
+                  className="rounded-[1.5rem] rounded-tl-md bg-white px-5 py-2 shadow-[var(--lift-s)]"
                   data-testid="tsutaeru-reply"
                 >
                   <p className="flex items-center justify-between gap-2 text-sm font-extrabold text-[#2e6c78]">
@@ -162,7 +168,7 @@ export function TsutaeruPanel({ id, onDone }: { id: string; onDone: () => void }
             </div>
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary min-h-14 px-7 text-xl"
               disabled={!replyShown}
               onClick={onDone}
               data-testid="tsutaeru-next"
@@ -181,7 +187,10 @@ const WAY_ICON: Record<RenrakuWay, string> = { voice: "🎤", kata: "📋", writ
 /** 伝え方を 選ぶ（3つは 同じ 大きさ・同じ 色。上下の 印を 付けない）。 */
 function WayPick({ ways, onPick }: { ways: RenrakuWay[]; onPick: (w: RenrakuWay) => void }) {
   return (
-    <div className="cream-box flex flex-col gap-2 rounded-2xl p-3.5" data-testid="tsutaeru-pick">
+    <div
+      className="cream-box flex flex-col gap-2 rounded-[1.6rem] px-5 pt-4 pb-4"
+      data-testid="tsutaeru-pick"
+    >
       <p className="text-lg font-extrabold">
         <RubyText text={t("renraku.pick")} />
       </p>
@@ -190,12 +199,14 @@ function WayPick({ ways, onPick }: { ways: RenrakuWay[]; onPick: (w: RenrakuWay)
           <button
             key={w}
             type="button"
-            className="btn btn-sub flex min-h-20 flex-col items-center justify-center gap-0.5 !rounded-2xl"
+            className="pick-card min-h-24 flex-col items-center justify-center gap-0.5 px-4"
             onClick={() => onPick(w)}
             data-testid={`tsutaeru-way-${w}`}
           >
             <span className="text-lg font-extrabold">
-              <span aria-hidden>{WAY_ICON[w]}</span>{" "}
+              <span aria-hidden>
+                <EmojiText text={WAY_ICON[w]} />
+              </span>{" "}
               <RubyText text={t(`renraku.way.${w}` as UiKey)} />
             </span>
             <span className="text-sm font-bold opacity-80">
@@ -233,7 +244,7 @@ export function RenrakuVerdict({
     <div className="min-w-0 flex-1" aria-live="polite">
       <p className="font-extrabold">
         <span
-          className={`text-lg ${result.passed ? "text-[#1f7a4d]" : "text-[#b03a2e]"}`}
+          className={`inline-block text-lg ${result.passed ? "say-ok" : "say-ng"}`}
           data-testid={`${testId}-verdict`}
           data-ok={String(result.passed)}
         >
@@ -242,7 +253,10 @@ export function RenrakuVerdict({
         <span hidden data-testid={`${testId}-source`} data-source={result.source} />
       </p>
       {!result.passed && fixText && (
-        <p className="text-lg font-extrabold text-[#b45a0c]" data-testid={`${testId}-fix`}>
+        <p
+          className="rounded-2xl bg-[#ffeeb8] px-4 pt-3 pb-1.5 text-lg leading-snug font-extrabold text-[#7a3f10]"
+          data-testid={`${testId}-fix`}
+        >
           <RubyText text={t("renraku.fixLead")} /> <GlossText text={fixText} />
         </p>
       )}
@@ -269,13 +283,13 @@ export function RenrakuRow({
   onEnter?: () => void;
 }) {
   return (
-    <div className="flex items-center gap-2 border-b border-dashed border-[#e6d4b3] py-1 last:border-b-0">
+    <div className="flex items-center gap-2 py-1">
       {/* 左: 部分の 名前と 型（型は 入れる 所の 横に いつも 見える） */}
       <span className="flex w-[12.5rem] shrink-0 flex-col leading-tight">
-        <span className="text-sm font-extrabold text-[#235d6e]">
+        <span className="text-sm font-extrabold text-[#17697a]">
           <GlossText text={field.label} />
         </span>
-        <span className="text-sm leading-[1.9] font-bold text-[#57606a]">
+        <span className="text-sm leading-[1.9] font-bold text-[#6b5a4a]">
           <RubyText text={t("renraku.kata")} />
           {"："}
           <RubyText text={field.frame} />
@@ -364,10 +378,15 @@ function TellWrite({
   };
 
   return (
-    <div className="cream-box flex flex-col gap-1 rounded-2xl p-3.5" data-testid="tsutaeru-write">
+    <div
+      className="cream-box flex flex-col gap-1 rounded-[1.6rem] px-5 pt-4 pb-4"
+      data-testid="tsutaeru-write"
+    >
       <div className="flex flex-wrap items-center gap-3">
-        <p className="inline-flex items-center gap-2 rounded-full bg-[#c47a14] px-3 py-0.5 text-sm font-extrabold text-white">
-          <span aria-hidden>✏️</span>
+        <p className="inline-flex items-center gap-2 rounded-full bg-[#a8620c] px-4 pt-2.5 pb-1 text-base leading-tight font-extrabold text-white">
+          <span aria-hidden>
+            <EmojiPic ch="✏️" />
+          </span>
           <RubyText text={t("renraku.way.write")} />
         </p>
         {autoNote && (
@@ -378,7 +397,7 @@ function TellWrite({
         {onBack && (
           <button
             type="button"
-            className="btn btn-ghost ml-auto min-h-9 px-3 py-1 text-sm"
+            className="btn btn-ghost ml-auto min-h-11 px-4 text-base"
             onClick={onBack}
             data-testid="tsutaeru-back"
           >
@@ -416,7 +435,7 @@ function TellWrite({
         {!done && (
           <button
             type="button"
-            className="btn btn-primary ml-auto"
+            className="btn btn-primary ml-auto min-h-14 px-8 text-xl"
             disabled={checking || !filled}
             onClick={() => void check()}
             data-testid="tsutaeru-send"
@@ -667,10 +686,15 @@ function TellVoice({
 
   const showKata = way === "kata" && !together;
   return (
-    <div className="cream-box flex flex-col gap-2 rounded-2xl p-3.5" data-testid="tsutaeru-voice">
+    <div
+      className="cream-box flex flex-col gap-2 rounded-[1.6rem] px-5 pt-4 pb-4"
+      data-testid="tsutaeru-voice"
+    >
       <div className="flex flex-wrap items-center gap-3">
-        <p className="inline-flex items-center gap-2 rounded-full bg-[#c47a14] px-3 py-0.5 text-sm font-extrabold text-white">
-          <span aria-hidden>{WAY_ICON[way]}</span>
+        <p className="inline-flex items-center gap-2 rounded-full bg-[#a8620c] px-4 pt-2.5 pb-1 text-base leading-tight font-extrabold text-white">
+          <span aria-hidden>
+            <EmojiText text={WAY_ICON[way]} />
+          </span>
           <RubyText text={t(`renraku.way.${way}` as UiKey)} />
         </p>
         {!done && (
@@ -678,7 +702,7 @@ function TellVoice({
             {onBack && (
               <button
                 type="button"
-                className="btn btn-ghost min-h-9 px-3 py-1 text-sm"
+                className="btn btn-ghost min-h-11 px-4 text-base"
                 onClick={onBack}
                 data-testid="tsutaeru-back"
               >
@@ -687,11 +711,14 @@ function TellVoice({
             )}
             <button
               type="button"
-              className="btn btn-ghost min-h-9 px-3 py-1 text-sm"
+              className="btn btn-ghost min-h-11 px-4 text-base"
               onClick={onFallback}
               data-testid="tsutaeru-to-write"
             >
-              <span aria-hidden>✏️</span> <RubyText text={t("renraku.toWrite")} />
+              <span aria-hidden>
+                <EmojiPic ch="✏️" />
+              </span>{" "}
+              <RubyText text={t("renraku.toWrite")} />
             </button>
           </span>
         )}
@@ -700,12 +727,12 @@ function TellVoice({
       {/* 型（型を 見て 言う ときだけ） */}
       {showKata && (
         <ol
-          className="flex flex-col gap-0.5 rounded-xl bg-white/80 px-3 py-1.5"
+          className="paper-card flex flex-col gap-0.5 px-4 pt-3 pb-1.5"
           data-testid="tsutaeru-kata"
         >
           {fields.map((f) => (
             <li key={f.id} className="flex flex-wrap items-baseline gap-x-3 text-lg font-bold">
-              <span className="text-sm font-extrabold text-[#235d6e]">
+              <span className="text-sm font-extrabold text-[#17697a]">
                 <GlossText text={f.label} />
               </span>
               <RubyText text={f.frame} />
@@ -717,10 +744,10 @@ function TellVoice({
       {/* 3回 言えなかった とき: 見本を いっしょに 読む */}
       {together && !done && (
         <div
-          className="flex flex-col gap-1 rounded-xl bg-white/80 px-3 py-1.5"
+          className="paper-card flex flex-col gap-1 px-4 pt-3 pb-1.5"
           data-testid="tsutaeru-together"
         >
-          <p className="text-sm font-extrabold text-[#235d6e]">
+          <p className="text-sm font-extrabold text-[#17697a]">
             <RubyText text={t("renraku.together")} />
           </p>
           {model.map((l, i) => (
@@ -742,7 +769,9 @@ function TellVoice({
             data-testid="tsutaeru-mic"
             data-phase={phase}
           >
-            <span aria-hidden>🎤</span>{" "}
+            <span aria-hidden>
+              <EmojiPic ch="🎤" />
+            </span>{" "}
             <RubyText
               text={
                 status === "connecting"
@@ -761,7 +790,7 @@ function TellVoice({
 
       {heard && (
         <p className="text-lg font-bold" data-testid="tsutaeru-heard">
-          <span className="text-sm font-extrabold text-[#57606a]">
+          <span className="text-sm font-extrabold text-[#6b5a4a]">
             <RubyText text={t("renraku.heard")} />
             {"："}
           </span>
@@ -774,7 +803,10 @@ function TellVoice({
         </p>
       )}
       {unclear && phase === "listen" && (
-        <p className="text-lg font-extrabold text-[#b45a0c]" data-testid="tsutaeru-unclear">
+        <p
+          className="rounded-2xl bg-[#ffeeb8] px-4 pt-3 pb-1.5 text-lg leading-snug font-extrabold text-[#7a3f10]"
+          data-testid="tsutaeru-unclear"
+        >
           <RubyText text={t("renraku.unclear")} />
         </p>
       )}

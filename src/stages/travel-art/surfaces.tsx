@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { merge, FLAT } from "@/factory/kit";
+import { floorMaterial, type SurfaceName } from "@/factory/surface-atlas";
 import { useSceneSeason } from "@/lib/season";
 import { useSettings } from "@/lib/store";
 import { FloorShadow } from "@/three/FloorShadow";
@@ -24,12 +25,15 @@ export function Surface({
   y,
   draw,
   shadow = true,
+  surf,
 }: {
   extent: [number, number, number, number];
   y: number;
   draw: PaintFloor;
   /** 物の かげを 落とす（川など、床では ない 絵は false）。 */
   shadow?: boolean;
+  /** 重ねる 模様（書かなければ 床の 絵が 決めた 物。null は なし）。 */
+  surf?: SurfaceName | null;
 }) {
   const [x0, z0, x1, z1] = extent;
   const low = useSettings((s) => s.quality === "low");
@@ -53,15 +57,18 @@ export function Surface({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [x0, z0, x1, z1, low, draw, season]);
   useEffect(() => () => texture.dispose(), [texture]);
+  const detail = surf === undefined ? (draw.surf === undefined ? "stone" : draw.surf) : surf;
+  const material = useMemo(() => floorMaterial(texture, detail), [texture, detail]);
+  useEffect(() => () => material.dispose(), [material]);
   return (
     <>
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
         position={[(x0 + x1) / 2, y, (z0 + z1) / 2]}
+        material={material}
         raycast={() => null}
       >
         <planeGeometry args={[x1 - x0, z1 - z0]} />
-        <meshBasicMaterial map={texture} alphaTest={0.5} toneMapped={false} />
       </mesh>
       {shadow && (
         <FloorShadow

@@ -4,6 +4,7 @@ import { playSfx } from "@/lib/audio";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { isEvening, type ClockStep, type DayClockDef, type StepMark } from "@/app/day-clock";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -127,7 +128,7 @@ export function DayClock({
         </span>
         {!big && (
           <span
-            className="mt-0.5 rounded-full bg-[#5c463a] px-1.5 text-[10px] font-extrabold text-white"
+            className="mt-0.5 rounded-full bg-[#7a5b46] px-1.5 text-[11px] font-extrabold text-white"
             data-testid={`${testid}-count`}
           >
             {doneCount}/{n}
@@ -173,13 +174,15 @@ export function DayClock({
                 {/* 今 / 次の 印（太陽。夕方から 月）。水色の 地に 白い 字 */}
                 {isNow && (
                   <span
-                    className={`absolute z-10 flex items-center gap-0.5 rounded-full border-2 border-white bg-[#0ea5e9] font-black whitespace-nowrap text-white shadow ${
+                    className={`absolute z-10 flex items-center gap-0.5 rounded-full border-2 border-white bg-[#1f7a86] font-black whitespace-nowrap text-white shadow ${
                       big ? "-top-9 px-2 py-0.5 text-sm" : "-top-4 px-1 text-[9px] leading-tight"
                     } ${reduce ? "" : "bob"}`}
                     data-testid={`${testid}-now`}
                     data-stage={s.node.save}
                   >
-                    <span aria-hidden>{isEvening(s.time) ? "🌙" : "☀️"}</span>
+                    <span aria-hidden>
+                      <EmojiPic ch={isEvening(s.time) ? "🌙" : "☀️"} />
+                    </span>
                     <RubyText text={t(nowKey)} />
                   </span>
                 )}
@@ -187,10 +190,10 @@ export function DayClock({
                   type="button"
                   className={`relative grid ${dot} place-items-center rounded-full border-[3px] transition ${
                     isNow
-                      ? `border-[#38bdf8] bg-white ${reduce ? "" : "next-glow"}`
+                      ? `border-[#3aa7b5] bg-white ${reduce ? "" : "next-glow"}`
                       : isDone
                         ? "border-[#22b073] bg-[#f1fbf5]"
-                        : "border-[#e6d4b3] bg-[#fffaf0]"
+                        : "border-white bg-[#fbeecf]"
                   } ${isSel ? "ring-4 ring-[#ffd65c]" : ""} hover:-translate-y-0.5`}
                   onClick={() => {
                     playSfx("click");
@@ -212,7 +215,7 @@ export function DayClock({
                       className={`${big ? "text-4xl" : "text-xl"} ${mark === "later" ? "opacity-55" : ""}`}
                       aria-hidden
                     >
-                      {s.node.icon}
+                      <EmojiText text={s.node.icon} />
                     </span>
                   )}
                   {/* クリアの スタンプ（みどりの 丸に ✓） */}
@@ -246,7 +249,7 @@ export function DayClock({
                 {/* 押した ときの 題（小さい 帯） */}
                 {!big && tip === i && (
                   <span
-                    className="pop text-ink absolute top-full z-20 mt-1 rounded-full border-2 border-[#e6d4b3] bg-[#fffbf0] px-2.5 py-0.5 text-xs font-extrabold whitespace-nowrap shadow-md"
+                    className="pop text-ink absolute top-full z-20 mt-1 rounded-full border-2 border-white bg-[#fffaeb] px-3 pt-1.5 pb-0.5 text-sm font-extrabold whitespace-nowrap shadow-[var(--lift-s)]"
                     data-testid={`${testid}-tip`}
                   >
                     <RubyText text={t(s.labelKey)} />

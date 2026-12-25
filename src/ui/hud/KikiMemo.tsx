@@ -6,6 +6,7 @@ import { createLineVoice, type LineVoice } from "@/lib/listening/voice";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { ClozeLine } from "@/ui/hud/ListeningPanel";
+import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
 const NONE: ReadonlySet<number> = new Set();
@@ -62,22 +63,22 @@ export function KikiMemo({ id }: { id: string }) {
 
   return (
     <div
-      className="rounded-2xl border-2 border-[#c9d6e3] bg-[#f7fafd] p-3"
+      className="notebook py-3 pr-4 pl-5"
       data-testid="marine-kiki"
       data-hint-target="marine-view"
     >
-      <p className="border-b-2 border-[#1d3a5f] pb-1 text-xl font-black">
-        <span aria-hidden>👂</span> <RubyText text={t("marine.kikiMemo")} />
+      <p className="text-2xl leading-relaxed font-black">
+        <EmojiPic ch="👂" /> <RubyText text={t("marine.kikiMemo")} />
       </p>
       <p className="text-cocoa text-sm leading-[2] font-bold">
         <RubyText text={t(err ? "marine.kikiErr" : "marine.kikiHelp")} />
       </p>
       <ol className="flex flex-col gap-1">
         {file.script.map((l, i) => (
-          <li key={i} className="flex items-start gap-2 rounded-xl bg-white px-2 py-0.5">
+          <li key={i} className="flex items-start gap-2.5 border-b-2 border-[#dbe9ee] py-0.5">
             <button
               type="button"
-              className={`mt-1.5 grid h-8 w-12 shrink-0 place-items-center rounded-full text-sm font-extrabold text-white ${playing === i ? "bg-[#c2571a]" : "bg-[#1d3a5f]"}`}
+              className={`mt-1.5 grid h-9 w-13 shrink-0 place-items-center rounded-full text-sm font-extrabold text-white shadow-[0_2px_0_rgb(71_53_43/0.25)] ${playing === i ? "bg-[#c2571a]" : "bg-[var(--c-teal)]"}`}
               onClick={() => void play(i)}
               aria-label={`${t("lines.play")} ${i + 1}`}
               data-testid={`marine-kiki-play-${i}`}

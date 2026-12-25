@@ -8,6 +8,7 @@ import { dateJa, fill, t, type UiKey } from "@/lib/t";
 import { gameDate } from "@/lib/season";
 import { questEvents } from "@/stages/events";
 import { GlossText } from "@/ui/GlossText";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 import { useAvatarPortrait } from "@/ui/use-photo";
@@ -135,13 +136,14 @@ export function NMChat({
 
   return (
     <div
-      className="text-ink flex h-[min(84dvh,var(--panel-h),700px)] w-full flex-col overflow-hidden rounded-[28px] border-[3px] border-[#e6d2ae] bg-[#fffef8] shadow-[0_18px_44px_rgba(74,52,38,0.2)] sm:flex-row"
+      // メニューの 中では、外の わくが もう あるので、ふちと かげを 付けない
+      className={`text-ink flex w-full max-w-full min-w-0 flex-col overflow-hidden rounded-[var(--r-card)] sm:flex-row ${mode === "view" ? "h-[min(calc(84dvh-4.5rem),640px)] bg-[#fffef9]" : "h-[min(84dvh,var(--panel-h),700px)] border-4 border-white bg-[var(--paper)] shadow-[var(--lift)]"}`}
       data-testid="nmchat"
     >
-      {/* 見本準拠の パステルティール左サイドバー */}
-      <aside className="flex min-h-0 shrink-0 flex-col gap-1 bg-[linear-gradient(180deg,#427d86_0%,#30636f_100%)] p-2 text-white shadow-[inset_-1px_0_0_rgba(255,255,255,0.28)] sm:w-60 sm:gap-1.5 sm:p-3.5">
-        <div className="flex items-center justify-between sm:mb-1 sm:border-b sm:border-white/25 sm:pb-2.5">
-          <p className="flex items-center gap-2 text-lg font-black tracking-wide [text-shadow:0_1px_2px_rgba(20,76,84,0.28)]">
+      {/* 左の 部屋の 列（明るい ミント。いまの 部屋だけ 濃い 札） */}
+      <aside className="flex min-h-0 min-w-0 shrink-0 flex-col gap-1 p-2 text-[#17545f] [background:radial-gradient(rgb(255_255_255/0.55)_2px,transparent_2.6px)_0_0/22px_22px,#cfeae4] sm:w-60 sm:gap-1.5 sm:p-3.5">
+        <div className="flex items-center justify-between sm:mb-1 sm:pb-2.5">
+          <p className="flex items-center gap-2 text-lg font-black tracking-wide">
             <img
               src={`${BASE}img/ui/menu-chat.webp`}
               alt=""
@@ -151,16 +153,17 @@ export function NMChat({
           </p>
           <span
             aria-hidden
-            className="grid h-7 w-7 place-items-center rounded-lg bg-white/20 text-sm font-bold"
+            className="grid h-8 w-8 place-items-center rounded-full bg-white/80 text-lg"
           >
-            ✎
+            <EmojiPic ch="✏️" />
           </span>
         </div>
-        <p className="hidden px-2 pt-1 text-xs font-extrabold tracking-wider text-white/90 sm:block">
+        <p className="hidden px-2 pt-1 text-xs font-extrabold tracking-wider text-[#17545f] sm:block">
           <RubyText text={t("chat.channels")} />
         </p>
+        {/* せまい 画面: 部屋が 少ない 間は 折って 全部 見せる。多い ときは 横に 動かす */}
         <nav
-          className="pretty-scroll flex gap-2 overflow-x-auto px-1 py-1 sm:min-h-0 sm:flex-col sm:gap-1.5 sm:overflow-x-hidden sm:overflow-y-auto"
+          className={`pretty-scroll flex gap-1.5 px-1 py-1 sm:min-h-0 sm:flex-col sm:flex-nowrap sm:gap-1.5 sm:overflow-x-hidden sm:overflow-y-auto ${channels.length <= 4 ? "flex-wrap" : "overflow-x-auto"}`}
           aria-label={t("chat.channels")}
         >
           {channels.map((c) => {
@@ -172,18 +175,16 @@ export function NMChat({
                 type="button"
                 onClick={() => open(c.id)}
                 aria-current={active ? "true" : undefined}
-                className={`flex min-h-11 shrink-0 items-center justify-between gap-1.5 rounded-2xl px-3 py-2 text-left text-sm font-extrabold text-white transition sm:text-base ${
+                className={`flex min-h-11 shrink-0 items-center justify-between gap-1.5 rounded-full px-3 py-2 text-left text-sm font-extrabold transition sm:px-3.5 sm:text-[1.0625rem] ${
                   active
-                    ? "bg-white/30 shadow-[inset_0_2px_0_rgba(255,255,255,0.45)] ring-1 ring-white/55"
-                    : "hover:bg-white/16"
-                } ${unread ? "ring-2 ring-[#ffe37a]" : ""}`}
+                    ? "bg-[var(--c-teal)] text-white shadow-[0_3px_0_rgb(20_84_94/0.35)]"
+                    : "bg-white/55 hover:bg-white"
+                } ${unread ? "outline-3 outline-[#f2c14e]" : ""}`}
                 data-testid={`channel-${c.id}`}
               >
-                <span className="truncate [text-shadow:0_1px_1px_rgba(18,74,82,0.25)]">
-                  # {c.name}
-                </span>
+                <span className="truncate"># {c.name}</span>
                 {unread && (
-                  <span className="shrink-0 rounded-full bg-[#a63249] px-2.5 py-0.5 text-xs font-extrabold text-white shadow-xs">
+                  <span className="tag tag-coral shrink-0">
                     <RubyText text={t("chat.unread")} />
                   </span>
                 )}
@@ -192,10 +193,10 @@ export function NMChat({
           })}
         </nav>
       </aside>
-      <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-[#fffef9]">
+      <section className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-[#fffef9]">
         {mode === "view" && issueNotices.length > 0 && (
           <ul
-            className="flex shrink-0 flex-col gap-1 border-b-2 border-[#efdba1] bg-[#fff7db] px-3 py-2 sm:px-5"
+            className="flex shrink-0 flex-col gap-1 bg-[#fff0bd] px-3 py-2 sm:px-5"
             data-testid="nmchat-issue-notice"
           >
             {issueNotices.map((n) => (
@@ -203,7 +204,9 @@ export function NMChat({
                 key={n.id}
                 className="flex flex-wrap items-center gap-2 font-extrabold text-[#61431c]"
               >
-                <span aria-hidden>🔔</span>
+                <span aria-hidden>
+                  <EmojiPic ch="🔔" />
+                </span>
                 <span className="min-w-0 break-words" role="status">
                   <RubyText
                     text={t("chat.issueNotice", {
@@ -217,7 +220,7 @@ export function NMChat({
             <button
               type="button"
               onClick={() => useIssueNotices.getState().clear()}
-              className="min-h-11 self-start rounded-xl bg-[#285c66] px-4 py-2 text-sm text-white hover:bg-[#1f4750]"
+              className="btn btn-sky min-h-11 self-start px-5 pt-2 pb-1.5 text-sm"
               data-testid="nmchat-issue-notice-read"
             >
               <RubyText text={t("chat.issueNoticeRead")} />
@@ -225,20 +228,31 @@ export function NMChat({
           </ul>
         )}
         {showReadHint && (
+          // 部屋を まだ 開いて いない ときは、右の 面の まん中に、ネクマックスの 案内を 大きく 出す
           <div
-            className={`flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-[#fff7db] px-3 py-2 text-center font-extrabold text-[#61431c] sm:px-5 ${current ? "border-b-2 border-[#efdba1]" : "flex-1 content-center"}`}
+            className={
+              current
+                ? "flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-[#fff0bd] px-3 py-2 text-center text-lg font-extrabold text-[#61431c] sm:px-5"
+                : `flex min-h-0 flex-1 flex-col items-center justify-center gap-5 p-4 text-xl font-extrabold sm:text-2xl ${ROOM_BG}`
+            }
             data-testid="nmchat-read-hint"
           >
-            <p className="min-w-0 break-words" role="status">
-              <GlossText text={t("chat.readHint", { channel: mustName })} />
-            </p>
+            {current ? (
+              <p className="min-w-0 break-words" role="status">
+                <GlossText text={t("chat.readHint", { channel: mustName })} />
+              </p>
+            ) : (
+              <NexmaxSays role="status">
+                <GlossText text={t("chat.readHint", { channel: mustName })} />
+              </NexmaxSays>
+            )}
             <button
               type="button"
               onClick={() => {
                 focusMessage.current = true;
                 open(must);
               }}
-              className="min-h-11 rounded-xl bg-[#285c66] px-4 py-2 text-sm text-white hover:bg-[#1f4750]"
+              className={`btn btn-sky ${current ? "min-h-11 px-5 pt-2 pb-1.5 text-base" : "min-h-14 px-8 pt-3 pb-2 text-xl"}`}
               data-testid="nmchat-open-required"
             >
               <RubyText text={t("chat.openRequired")} />
@@ -247,15 +261,15 @@ export function NMChat({
         )}
         {current ? (
           <>
-            <header className="flex items-center justify-between gap-3 border-b-2 border-[#f0e3ca] bg-[linear-gradient(90deg,#f5fcfd,#fffaf0)] px-3 py-2 sm:px-5 sm:py-3.5">
+            <header className="flex items-center justify-between gap-3 bg-[var(--paper)] px-3 py-2 shadow-[0_3px_10px_rgb(84_66_130/0.08)] sm:px-5 sm:py-2.5">
               <div className="min-w-0">
                 <h3
                   ref={heading}
                   tabIndex={-1}
-                  className="flex items-center gap-2 text-base font-extrabold text-[#2e6c78] sm:text-lg"
+                  className="flex items-center gap-2 text-lg font-black text-[#1a6b76] sm:text-2xl"
                 >
-                  <span aria-hidden className="text-xl">
-                    💬
+                  <span aria-hidden className="text-3xl leading-none">
+                    <EmojiPic ch="💬" />
                   </span>
                   <span>
                     <RubyText text={t("chat.title")} /> — #{current.name}
@@ -269,7 +283,7 @@ export function NMChat({
             {/* 文が多いときは、この中だけが動く。下につづきがあるときは「▼」を出す */}
             <div
               key={current.id}
-              className="pretty-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#fffef9] px-3 pt-3 pb-6 sm:px-5 sm:pt-4"
+              className="pretty-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#fffef9] px-3 pt-3 pb-14 sm:px-5 sm:pt-4"
               onScroll={(e) => {
                 const el = e.currentTarget;
                 setMoreBelow(el.scrollTop + el.clientHeight < el.scrollHeight - 8);
@@ -279,6 +293,14 @@ export function NMChat({
                 if (el && moreBelow === null) setMoreBelow(el.scrollHeight > el.clientHeight + 8);
               }}
             >
+              {/* まだ 話が 無い 部屋は、まん中に ネクマックスの 案内を 出す（空の 面に しない） */}
+              {current.messages.length === 0 && !postItem && (
+                <div className="grid h-full place-items-center text-lg font-extrabold">
+                  <NexmaxSays>
+                    <RubyText text={t("chat.empty")} />
+                  </NexmaxSays>
+                </div>
+              )}
               {current.messages.map((m, i) => {
                 const isMe = m.from === "me";
                 const filledLines = m.lines.map((l) => fill(l, vars));
@@ -296,17 +318,17 @@ export function NMChat({
                   >
                     <Avatar who={m.from} />
                     <div
-                      className={`max-w-[84%] min-w-0 rounded-[22px] px-4 py-2.5 shadow-[0_2px_8px_rgba(74,52,38,0.06)] ${
+                      className={`max-w-[84%] min-w-0 rounded-[1.4rem] px-5 py-3 ${
                         isMe
-                          ? "rounded-tr-md border border-[#bce9e4] bg-[#dcf7f3]"
+                          ? "rounded-tr-md bg-[#d3f0e4]"
                           : focused
-                            ? "rounded-tl-md border-2 border-[#235d6e] bg-[#fffdf7] shadow-[0_4px_14px_rgba(35,93,110,0.16)]"
-                            : "rounded-tl-md border border-[#ecdcc0] bg-[#f7efe0]"
+                            ? "rounded-tl-md bg-[#fff6d3] outline-3 outline-[#f2c14e]"
+                            : "rounded-tl-md bg-[#f7eedb]"
                       }`}
                     >
                       <div className="mb-0.5 flex items-center justify-between gap-2">
                         <p className="flex items-baseline gap-2">
-                          <span className="text-sm font-extrabold text-[#2e6c78]">
+                          <span className="text-base font-extrabold text-[#1a6b76]">
                             <RubyText text={chatName(m.from)} />
                           </span>
                           <span className="text-cocoa/65 text-xs font-bold">{m.time}</span>
@@ -336,11 +358,11 @@ export function NMChat({
                             }
                             className={`leading-[2.05] break-words ${
                               is15MinLine
-                                ? "my-1.5 rounded-xl border-2 border-[#d9534f] bg-[#fff1ee] px-3 py-1 text-lg font-black text-[#9b1c1c] sm:text-xl"
+                                ? "my-1.5 rounded-xl bg-[#fde3e6] px-4 pt-1.5 text-lg font-black text-[#9b1c1c] sm:text-xl"
                                 : isNoticeHeading
                                   ? "my-1 inline-block rounded-lg bg-[#e6f4f7] px-2.5 py-0.5 text-lg font-black text-[#174b57] sm:text-xl"
                                   : isKeyPoint
-                                    ? "my-1 rounded-lg border-l-4 border-[#e0892b] bg-[#fff1d6] px-2.5 text-base font-extrabold text-[#8a3b0c] sm:text-lg"
+                                    ? "my-1 rounded-[0.8rem] bg-[#fff0bd] px-3 pt-2 text-base font-extrabold text-[#8a3b0c] sm:text-lg"
                                     : mutedInFocusedNight
                                       ? "text-cocoa/75 text-base font-medium sm:text-lg"
                                       : "text-base font-medium sm:text-lg"
@@ -370,8 +392,10 @@ export function NMChat({
               )}
             </div>
             {moreBelow && (
-              <div className="pointer-events-none relative -mt-10 h-10 bg-gradient-to-t from-[#fffef9] to-transparent text-center text-xl leading-10 text-[#39b59a]">
-                ▼
+              <div className="pointer-events-none relative -mt-12 flex h-12 shrink-0 items-end justify-end bg-gradient-to-t from-[#fffef9] from-30% to-transparent pr-4">
+                <span className="bob grid h-10 w-10 place-items-center rounded-full bg-[var(--c-green)] text-base text-white shadow-[var(--lift-s)]">
+                  ▼
+                </span>
               </div>
             )}
           </>
@@ -387,8 +411,8 @@ export function NMChat({
           />
         )}
         {read && (
-          <footer className="flex shrink-0 items-center justify-between gap-3 border-t-2 border-[#f0e3ca] bg-[#fcf6e8] px-3 py-2 sm:px-5 sm:py-3">
-            <span className="text-sm font-extrabold text-[#176348]">
+          <footer className="flex shrink-0 items-center justify-between gap-3 bg-[var(--paper)] px-3 py-2 shadow-[0_-4px_12px_rgb(84_66_130/0.08)] sm:px-5 sm:py-3">
+            <span className="text-lg font-extrabold text-[#176348]">
               {postItem ? (
                 <span data-testid="renraku-post-done">
                   <RubyText text={t("renraku.post.sent")} />
@@ -408,6 +432,29 @@ export function NMChat({
           </footer>
         )}
       </section>
+    </div>
+  );
+}
+
+/** 話が 無い ときの 右の 面の 地（明るい 紙に、うすい 点の 模様）。 */
+const ROOM_BG =
+  "bg-[#fff8e6] bg-[radial-gradient(#fbe9bf_2.5px,transparent_3.1px)] bg-[length:24px_24px]";
+
+/** 右の 面の まん中の 案内: ネクマックスと ふきだし。 */
+function NexmaxSays({ role, children }: { role?: "status"; children: React.ReactNode }) {
+  return (
+    <div className="flex max-w-full items-end justify-center">
+      <img
+        src={`${BASE}img/nexmax/guide.webp`}
+        alt=""
+        className="h-28 w-28 shrink-0 object-contain sm:h-44 sm:w-44"
+      />
+      <p
+        role={role}
+        className="mb-8 min-w-0 rounded-[1.6rem] rounded-bl-md bg-white px-5 pt-5 pb-3 leading-relaxed break-words shadow-[var(--lift-s)] sm:mb-16 sm:px-7"
+      >
+        {children}
+      </p>
     </div>
   );
 }
@@ -438,19 +485,19 @@ const INITIAL: Record<string, { key: UiKey; bg: string }> = {
 const PORTRAIT: Record<string, string> = {
   hendy: "hendy.webp",
   yamamoto: "yamamoto.webp",
-  matsui: "matsui-3d.webp",
+  matsui: "matsui.webp",
 };
 
 export function Avatar({ who, small = false }: { who: string; small?: boolean }) {
   // 自分の アイコンは アバターの 顔の 絵（写真は 使わない。tomy さん 2026-12-15）
   const face = useAvatarPortrait();
   const me = who === "me";
-  const size = small ? "h-6 w-6 rounded-md text-xs" : "h-11 w-11 rounded-xl text-lg";
+  const size = small ? "h-7 w-7 text-xs" : "h-14 w-14 text-2xl";
   const initial = INITIAL[who];
   if (initial)
     return (
       <span
-        className={`${size} grid shrink-0 place-items-center border border-[#e6d4b3] font-extrabold text-white`}
+        className={`${size} grid shrink-0 place-items-center rounded-full border-[3px] border-white font-extrabold text-white shadow-[var(--lift-s)]`}
         style={{ background: initial.bg }}
         aria-hidden
       >
@@ -466,7 +513,7 @@ export function Avatar({ who, small = false }: { who: string; small?: boolean })
     <img
       src={src}
       alt=""
-      className={`${size} shrink-0 border border-[#e6d4b3] object-cover ${
+      className={`${size} shrink-0 rounded-full border-[3px] border-white object-cover object-top shadow-[var(--lift-s)] ${
         me ? "bg-[#fde8f0]" : "bg-[#e9f7ef]"
       }`}
     />
@@ -494,9 +541,9 @@ function PostedThread({
       <div className="mb-4 flex flex-row-reverse items-start gap-3" data-testid="renraku-post-mine">
         <Avatar who="me" />
         <div className="flex max-w-[84%] min-w-0 flex-col items-end">
-          <div className="w-full rounded-[22px] rounded-tr-md border border-[#bce9e4] bg-[#dcf7f3] px-4 py-2.5 shadow-[0_2px_8px_rgba(74,52,38,0.06)]">
+          <div className="w-full rounded-[1.4rem] rounded-tr-md bg-[#d3f0e4] px-5 py-3">
             <p className="mb-0.5 flex items-baseline gap-2">
-              <span className="text-sm font-extrabold text-[#2e6c78]">
+              <span className="text-base font-extrabold text-[#1a6b76]">
                 <RubyText text={name} />
               </span>
               <span className="text-cocoa/65 text-xs font-bold">{time}</span>
@@ -515,11 +562,9 @@ function PostedThread({
               {reactions.map((r) => (
                 <span
                   key={r.emoji}
-                  className="inline-flex items-center gap-1 rounded-full border border-[#bce9e4] bg-white px-2 py-0.5 text-sm font-extrabold text-[#2e6c78] shadow-xs"
+                  className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-base font-extrabold text-[#1a6b76] shadow-[var(--lift-s)]"
                 >
-                  <span aria-hidden className="text-base">
-                    {r.emoji}
-                  </span>
+                  <EmojiText text={r.emoji} />
                   {r.who.length}
                   <span className="flex -space-x-1.5">
                     {r.who.map((w) => (
@@ -535,10 +580,10 @@ function PostedThread({
       {replies.map((m, i) => (
         <div key={i} className="pop mb-4 flex items-start gap-3" data-testid="renraku-post-reply">
           <Avatar who={m.who} />
-          <div className="max-w-[84%] min-w-0 rounded-[22px] rounded-tl-md border border-[#ecdcc0] bg-[#f7efe0] px-4 py-2.5 shadow-[0_2px_8px_rgba(74,52,38,0.06)]">
+          <div className="max-w-[84%] min-w-0 rounded-[1.4rem] rounded-tl-md bg-[#f7eedb] px-5 py-3">
             <div className="mb-0.5 flex items-center justify-between gap-2">
               <p className="flex items-baseline gap-2">
-                <span className="text-sm font-extrabold text-[#2e6c78]">
+                <span className="text-base font-extrabold text-[#1a6b76]">
                   <RubyText text={chatName(m.who)} />
                 </span>
                 <span className="text-cocoa/65 text-xs font-bold">{m.time}</span>

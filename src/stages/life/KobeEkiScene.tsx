@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo } from "react";
 import { CanvasPanel } from "@/factory/CanvasPanel";
+import { ArtQuads, type ArtItem } from "@/factory/art";
 import { block, box, cyl, FLAT, merge, ring } from "@/factory/kit";
 import { Prop, SkyDome } from "@/factory/props";
+import { tactile } from "@/factory/room-finish";
 import { TownBackdrop } from "@/factory/town-backdrop";
 import { AR_RUBY } from "@/factory/text-canvas";
 import { playSfx } from "@/lib/audio";
@@ -44,6 +46,18 @@ const LINES = [
   { id: "hankyu", x: 0, color: "#6b2438", from: "umeda", to: "kobesannomiya" },
   { id: "jr", x: 6, color: "#1c6fb8", from: "osaka", to: "sannomiya" },
 ] as const;
+/** 入口の 中の 明るい 駅（同じ 絵を、左右を 返したり 切りとる 所を 変えたり して 3つに 使う）。 */
+const INSIDE: ArtItem[] = LINES.map((l, i) => ({
+  at: [l.x, 1.47, GATE_Z - 1.27],
+  size: [3.5, 2.92],
+  crop: (
+    [
+      [0, 0, 1, 1],
+      [0.06, 0.04, 0.94, 0.92],
+      [1, 0, 0, 1],
+    ] as const
+  )[i]!.slice() as [number, number, number, number],
+}));
 /** 表の 行の 順番。 */
 const ROWS = ["hankyu", "hanshin", "jr"] as const;
 
@@ -96,6 +110,7 @@ export function KobeEkiScene() {
         seed={9}
       />
       <mesh geometry={station} material={FLAT} raycast={() => null} />
+      <ArtQuads name="station-inside" items={INSIDE} />
       <Detail make={trees} />
       <Surface draw={floor} extent={[-14, -7, 14, 12]} y={0.012} />
       <WalkSurface size={[20, 16]} center={[0, 1]} />
@@ -219,28 +234,62 @@ function drawTable(ctx: CanvasRenderingContext2D, w: number, h: number) {
 /** 3つの 入口の 建物（色の ちがう 門）と、うしろの 町。 */
 function stationGeometry() {
   const p: Parts = [
-    block(56, 0.04, 56, "#d8d3ca", { pos: [0, -0.06, 0] }),
+    block(56, 0.04, 56, "#e6dac6", { pos: [0, -0.06, 0] }),
     // うしろの 長い 建物
-    block(23, 7.6, 4, "#eee9df", { pos: [0, 0, GATE_Z - 3.4] }),
-    box(23.4, 0.4, 4.6, "#c9c1b3", { pos: [0, 7.7, GATE_Z - 3.4] }),
+    block(23, 7.6, 4, "#fffaf1", { pos: [0, 0, GATE_Z - 3.4], surf: "stucco" }),
+    box(23.4, 0.4, 4.6, "#d9b98d", { pos: [0, 7.7, GATE_Z - 3.4] }),
   ];
-  for (let i = 0; i < 12; i += 1)
-    p.push(box(1.3, 1.5, 0.08, "#a9cbe0", { pos: [-10.2 + i * 1.86, 5.8, GATE_Z - 1.36] }));
+  // 2階の 窓: わく・ガラス・カーテン・まどの 台の 花（1つずつ 少し ちがう）
+  for (let i = 0; i < 12; i += 1) {
+    const x = -10.2 + i * 1.86;
+    const z = GATE_Z - 1.36;
+    p.push(
+      box(1.42, 1.62, 0.1, "#fffaf0", { pos: [x, 5.8, z - 0.01], round: 0.03 }),
+      box(1.22, 1.42, 0.04, i % 3 ? "#9fd3ea" : "#ffe3a6", { pos: [x, 5.8, z + 0.045] }),
+      box(1.22, 0.42, 0.03, i % 3 ? "#d3eef7" : "#fff1cd", { pos: [x, 6.3, z + 0.06] }),
+      box(0.06, 1.42, 0.05, "#fffaf0", { pos: [x, 5.8, z + 0.07] }),
+      box(1.22, 0.05, 0.05, "#fffaf0", { pos: [x, 5.7, z + 0.07] }),
+      box(1.56, 0.1, 0.24, "#d9b98d", { pos: [x, 4.98, z + 0.08], round: 0.03 }),
+    );
+    if (i % 2)
+      for (const s of [-1, 1])
+        p.push(box(0.2, 1.3, 0.03, "#fff6e6", { pos: [x + s * 0.5, 5.82, z + 0.075] }));
+    else
+      for (let k = -2; k <= 2; k += 1)
+        p.push(bud(x + k * 0.24, 5.12, z + 0.12, 0.17, 0.13, 0.12, k % 2 ? "#f58ca5" : "#7fb868"));
+  }
   for (const l of LINES) {
     // 門の はしら・上の はり・中の 明るい 通路と 改札
     for (const s of [-1, 1])
       p.push(block(0.5, 4.2, 1.6, l.color, { pos: [l.x + s * 1.95, 0, GATE_Z - 0.5] }));
     p.push(block(4.4, 1.3, 1.7, l.color, { pos: [l.x, 2.95, GATE_Z - 0.45] }));
     p.push(box(4.8, 0.12, 2.2, "#f5f1e8", { pos: [l.x, 4.32, GATE_Z - 0.3] }));
-    p.push(box(3.5, 2.95, 0.06, "#fdf1cf", { pos: [l.x, 1.48, GATE_Z - 1.3] }));
+    // 門の うちがわの 木の わくと 天井の 明かり（中の 絵は INSIDE）
+    for (const s of [-1, 1])
+      p.push(box(0.1, 2.95, 1.0, "#cf9f6c", { pos: [l.x + s * 1.66, 1.48, GATE_Z - 0.8] }));
+    p.push(box(3.3, 0.06, 1.0, "#fffaf0", { pos: [l.x, 2.92, GATE_Z - 0.8] }));
+    for (const s of [-1, 1])
+      p.push(box(0.54, 0.34, 1.64, "#fff3df", { pos: [l.x + s * 1.95, 0.17, GATE_Z - 0.5] }));
     for (let k = -1; k <= 1; k += 1) {
-      p.push(block(0.24, 0.95, 0.9, "#8b95a5", { pos: [l.x + k * 1.05, 0, GATE_Z - 0.7] }));
-      p.push(box(0.2, 0.04, 0.3, "#3f8fd0", { pos: [l.x + k * 1.05, 0.98, GATE_Z - 0.4] }));
+      const x = l.x + k * 1.05;
+      p.push(
+        block(0.24, 0.94, 0.9, "#f3efe6", {
+          pos: [x, 0, GATE_Z - 0.7],
+          round: 0.05,
+          surf: "metal",
+        }),
+        block(0.27, 0.09, 0.94, "#b9a58d", { pos: [x, 0, GATE_Z - 0.7], round: 0.03 }),
+        box(0.27, 0.06, 0.94, l.color, { pos: [x, 0.95, GATE_Z - 0.7], round: 0.028 }),
+        box(0.17, 0.03, 0.24, "#8fd8ff", { pos: [x, 0.99, GATE_Z - 0.42], round: 0.012 }),
+        // 前の 面の 通れる しるし（みどりの 光）
+        box(0.15, 0.2, 0.02, "#2f4a68", { pos: [x, 0.62, GATE_Z - 0.246] }),
+        box(0.1, 0.13, 0.02, "#7be0b4", { pos: [x, 0.62, GATE_Z - 0.238] }),
+      );
     }
   }
   // 駅の 建物の かざり（れんがの こし・はしら・ガラスの ひさし・旗・花だん）
   const face = GATE_Z - 1.38;
-  p.push(box(23.1, 0.9, 0.1, "#b9765c", { pos: [0, 0.45, face] }));
+  p.push(box(23.1, 0.9, 0.1, "#cf8a6c", { pos: [0, 0.45, face], surf: "brick" }));
   p.push(box(23.2, 0.12, 0.2, "#e2c9a8", { pos: [0, 0.95, face] }));
   for (let i = 0; i < 7; i += 1) {
     const x = -11.2 + i * 3.73;
@@ -297,14 +346,47 @@ function trees(low: boolean): Parts {
 }
 
 function paintFloor(ctx: CanvasRenderingContext2D) {
-  terrazzo(ctx, 14, 12, "#e4ddd2", 1.1);
+  terrazzo(ctx, 14, 12, "#ecdfcc", 0);
+  paving(ctx);
   for (const l of LINES) {
     // 入口の 前の 色の 帯と 点字の 板
     ctx.fillStyle = `${l.color}38`;
     ctx.fillRect(l.x - 1.7, GATE_Z + 0.4, 3.4, 1.5);
-    ctx.fillStyle = "#f2c94c";
-    ctx.fillRect(l.x - 0.16, GATE_Z + 0.4, 0.32, 5);
+    tactile(ctx, l.x, GATE_Z + 0.4, GATE_Z + 5.4, 0.4);
   }
   pool(ctx, 0, HYO[2] - 0.1, 2.1, 0.6, "#4a443c70");
   for (const x of [-8.6, 8.6]) shade(ctx, x, 6.2, 2);
+}
+
+/** 広場の 石だたみ（大小の 四角い 石を 組んだ 形と、レンガ色の 細い 帯）。 */
+function paving(ctx: CanvasRenderingContext2D) {
+  // 2m の 組: 大きい 石 1つ・横長 1つ・たて長 1つ・小さい 石 1つ
+  const set = [
+    [0, 0, 1.2, 1.2],
+    [1.2, 0, 0.8, 1.2],
+    [0, 1.2, 1.2, 0.8],
+    [1.2, 1.2, 0.8, 0.8],
+  ] as const;
+  const tones = ["#f1e6d6", "#ebdecb", "#eee2d0", "#f4eadc", "#e9dbc6"];
+  for (let i = -7; i < 7; i += 1)
+    for (let j = -4; j < 6; j += 1)
+      set.forEach(([x, z, w, d], k) => {
+        const c = tones[(((i * 7 + j * 11 + k * 3) % 5) + 5) % 5]!;
+        const [px, pz] = [i * 2 + x, j * 2 + z];
+        ctx.fillStyle = "#d3c0a4";
+        ctx.fillRect(px, pz, w, d);
+        ctx.fillStyle = c;
+        ctx.fillRect(px + 0.02, pz + 0.02, w - 0.04, d - 0.04);
+        ctx.fillStyle = "#ffffff55";
+        ctx.fillRect(px + 0.02, pz + 0.02, w - 0.04, 0.03);
+      });
+  // レンガの 帯（たてと 横。広場を 大きく 区切る）
+  const brick = (x: number, z: number, along: boolean) => {
+    ctx.fillStyle = "#cfa58b";
+    ctx.fillRect(x, z, along ? 0.4 : 0.36, along ? 0.36 : 0.4);
+    ctx.fillStyle = (Math.round((x + z) * 5) & 1) === 0 ? "#e0b397" : "#d8a88c";
+    ctx.fillRect(x + 0.012, z + 0.012, (along ? 0.4 : 0.36) - 0.024, (along ? 0.36 : 0.4) - 0.024);
+  };
+  for (const z of [-4.4, 2.2, 7.8]) for (let x = -14; x < 14; x += 0.4) brick(x, z, true);
+  for (const x of [-9.4, -3.2, 2.84, 9.04]) for (let z = -7; z < 12; z += 0.4) brick(x, z, false);
 }

@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useState, type CSSProperties } from "react";
 import type { KurashiDoc, KurashiField, KurashiStep, KurashiStepOf } from "@/content/schema";
 import { playSfx } from "@/lib/audio";
 import {
@@ -26,7 +26,9 @@ import {
   MarineVerdict,
   type MarineV,
 } from "@/ui/hud/MarineParts";
+import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 
 /**
  * 生活の ステージ（国際郵便・台風・出張・年末調整）の 作業の 画面（台本の panel "kurashi"、mode は content/kurashi.json の
@@ -46,25 +48,19 @@ export function KurashiPanel({ mode, onDone }: { mode: string; onDone: () => voi
   }, []);
   return (
     <div
-      className="pop text-ink flex max-h-[var(--panel-h)] w-full max-w-6xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#e6d4b3] bg-[#fffdf8] shadow-2xl"
+      className="pop text-ink clip-board flex max-h-[var(--panel-h)] w-full max-w-6xl flex-col overflow-hidden"
       data-testid="kurashi"
       data-mode={work.id}
       data-step={step.id}
       data-kind={step.kind}
     >
-      <header className="work-head flex items-center gap-3 px-4 py-1.5 text-white">
-        <span aria-hidden className="text-2xl">
-          {work.icon}
-        </span>
-        <span className="text-lg font-extrabold">
-          <RubyText text={work.title} />
-        </span>
+      <PanelHead icon={work.icon} title={work.title} paper>
         {work.steps.length > 1 && (
-          <span className="ml-auto rounded-full bg-white/20 px-3 text-base font-extrabold">
+          <span className="tag tag-teal ml-auto text-base">
             {i + 1} / {work.steps.length}
           </span>
         )}
-      </header>
+      </PanelHead>
       <MarineLeft.Provider value={left}>
         <Body key={`${work.id}:${step.id}`} work={work.id} step={step} onNext={next} />
       </MarineLeft.Provider>
@@ -106,24 +102,30 @@ function DocTable({
   const template = (doc.widths ?? Array.from({ length: cols }, () => 1))
     .map((w) => `minmax(0, ${w}fr)`)
     .join(" ");
-  const line = "grid w-full items-center gap-2 px-2 pt-1 text-left";
+  const line =
+    "grid w-full items-center gap-x-3 gap-y-1 rounded-xl px-2.5 pt-2 pb-0.5 text-left max-sm:gap-x-1.5 max-sm:px-1.5";
   return (
     <div
-      className="overflow-hidden rounded-2xl border-2 bg-white"
-      style={{ borderColor: doc.color }}
+      className="print-sheet px-3 pt-4 pb-3"
+      style={{ "--band": doc.color } as CSSProperties}
       data-testid={`kurashi-doc-${doc.id}`}
       data-hint-target="kurashi-doc"
     >
       <p
-        className="px-3 pt-1.5 text-xl leading-[1.9] font-black text-white"
-        style={{ background: doc.color }}
+        className="flex items-center gap-2 px-1.5 pb-1 text-2xl leading-snug font-black"
+        style={{ color: doc.color }}
       >
-        <span aria-hidden>{doc.icon}</span> <RubyText text={doc.title} />
+        <span aria-hidden className="shrink-0 leading-none">
+          <EmojiText text={doc.icon} />
+        </span>
+        <span className="min-w-0 pt-1.5">
+          <RubyText text={doc.title} />
+        </span>
       </p>
       {doc.head && (
         <div
-          className={`${line} border-b-2 bg-[#f1f4f8] text-base leading-[1.9] font-extrabold`}
-          style={{ gridTemplateColumns: template, borderColor: doc.color }}
+          className={`${line} text-base leading-snug font-extrabold text-[#6b5a4a]`}
+          style={{ gridTemplateColumns: template }}
         >
           {doc.head.map((h) => (
             <span key={h}>
@@ -132,9 +134,9 @@ function DocTable({
           ))}
         </div>
       )}
-      {doc.rows.map((r) => {
+      {doc.rows.map((r, n) => {
         const mark = marks?.[r.id];
-        const cls = `${line} border-b border-[#d9dfe7] leading-[2] font-bold ${r.big ? "text-xl" : "text-lg"} ${mark === "ok" ? "bg-[#e5f5ec]" : mark === "ng" ? "bg-[#fde8e6]" : ""}`;
+        const cls = `${line} leading-relaxed font-bold ${r.big ? "text-xl max-sm:text-base" : "text-lg max-sm:text-base"} ${mark === "ok" ? "bg-[#cdeedb]" : mark === "ng" ? "bg-[#ffdcd5]" : n % 2 ? "" : "bg-[#fbf3e0]"}`;
         const style = {
           gridTemplateColumns:
             r.cells.length === 1
@@ -153,7 +155,7 @@ function DocTable({
           <button
             key={r.id}
             type="button"
-            className={`${cls} min-h-11 cursor-pointer hover:bg-[#fff3c4]`}
+            className={`${cls} min-h-12 cursor-pointer hover:outline-4 hover:-outline-offset-2 hover:outline-[#ffcf4a]`}
             style={style}
             onClick={() => onPick(r.id)}
             data-testid={`kurashi-row-${r.id}`}
@@ -167,7 +169,7 @@ function DocTable({
         );
       })}
       {doc.note && (
-        <p className="px-3 pt-1 text-base leading-[1.9] font-bold text-[#4a5563]">
+        <p className="px-2 pt-2 text-base leading-snug font-bold text-[#5c463a]">
           <GlossText text={doc.note} />
         </p>
       )}
@@ -179,8 +181,8 @@ const Split = ({ left, children }: { left?: React.ReactNode; children: React.Rea
   <div
     className={`grid min-h-0 flex-1 overflow-y-auto ${left ? "lg:grid-cols-2 lg:overflow-hidden" : ""}`}
   >
-    {left && <section className="min-h-0 p-3 lg:overflow-y-auto">{left}</section>}
-    <section className="flex min-h-0 flex-col gap-2 bg-[#fffaf0] p-3 lg:overflow-y-auto">
+    {left && <section className="px-4 pt-3 pb-5 lg:min-h-0 lg:overflow-y-auto">{left}</section>}
+    <section className="flex flex-col gap-3 px-4 pt-3 pb-4 lg:min-h-0 lg:overflow-y-auto">
       {children}
     </section>
   </div>
@@ -207,14 +209,14 @@ function Form({ work, step, onNext }: P<"form">) {
   const row = (f: KurashiField) => {
     const m = marks[f.id];
     return (
-      <div key={f.id} className="rounded-xl bg-white px-2 pt-1 pb-1.5">
+      <div key={f.id} className="paper-card px-3 pt-2 pb-2">
         <label className="flex flex-wrap items-center gap-2 text-lg leading-[1.9] font-extrabold">
           <span className="min-w-36">
             {m ? (m.ok ? "○ " : "✕ ") : ""}
             <RubyText text={f.label} />
           </span>
           <input
-            className={`min-h-11 min-w-0 flex-1 rounded-xl border-2 px-3 text-lg font-bold ${m ? (m.ok ? "border-[#1f7a4d] bg-[#e6f6ec]" : "border-[#b03a2e] bg-[#fde8e6]") : "border-[#c9d6e3] bg-white"}`}
+            className={`input min-h-12 min-w-0 flex-1 text-lg ${m ? (m.ok ? "border-[#3fb58a]! bg-[#e2f6ea]!" : "border-[#e0705c]! bg-[#ffe9e4]!") : ""}`}
             value={vals[f.id] ?? ""}
             onChange={(e) => {
               setVals((v) => ({ ...v, [f.id]: e.target.value }));
@@ -231,7 +233,7 @@ function Form({ work, step, onNext }: P<"form">) {
           />
         </label>
         {f.frame && !m && (
-          <p className="text-base leading-[1.9] font-bold text-[#4a5563]">
+          <p className="text-base leading-[1.9] font-bold text-[#6b5a4a]">
             <RubyText text={f.frame} />
           </p>
         )}
@@ -305,7 +307,7 @@ function Pick({ work, step, onNext }: P<"pick">) {
       <MarineLead text={step.lead} done={v?.ok} />
       <Split left={doc && <DocTable doc={doc} marks={marks} onPick={pick} />}>
         <MarineAsk text={target.ask} />
-        <p className="text-base leading-[1.9] font-bold text-[#6e5648]">
+        <p className="text-base leading-[1.9] font-bold text-[#6b5a4a]">
           <RubyText text={t("kurashi.pickRow")} />
         </p>
         {v && <MarineVerdict {...v} />}
@@ -343,16 +345,16 @@ function Seat({ work, step, onNext }: P<"seat">) {
       <Split left={doc && <DocTable doc={doc} />}>
         <MarineAsk text={step.ask} />
         <div
-          className="mx-auto grid w-full max-w-md gap-1 rounded-2xl border-2 border-[#c9d6e3] bg-white p-2"
+          className="paper-card mx-auto grid w-full max-w-md gap-1 p-2"
           data-testid="kurashi-seats"
           data-hint-target="kurashi-seats"
         >
           <div className="flex justify-between text-base leading-[1.9] font-extrabold">
             <span>
-              🪟 <RubyText text={t("kurashi.seaSide")} />
+              <EmojiPic ch="🪟" /> <RubyText text={t("kurashi.seaSide")} />
             </span>
             <span>
-              🗻 <RubyText text={t("kurashi.fujiSide")} />
+              <EmojiPic ch="🗻" /> <RubyText text={t("kurashi.fujiSide")} />
             </span>
           </div>
           {step.rows.map((row) => (
@@ -369,7 +371,7 @@ function Seat({ work, step, onNext }: P<"seat">) {
                     <button
                       type="button"
                       disabled={taken}
-                      className={`min-h-11 rounded-t-xl rounded-b-md border-2 text-lg font-black ${taken ? "border-[#c3c9d1] bg-[#d6dbe1] text-[#5f6873]" : on && v ? (v.ok ? "border-[#1f7a4d] bg-[#d6f2e1]" : "border-[#b03a2e] bg-[#fde8e6]") : "border-[#3a64a0] bg-[#eaf2fc] hover:bg-[#fff3c4]"}`}
+                      className={`min-h-12 rounded-t-2xl rounded-b-lg border-3 text-lg font-black ${taken ? "border-transparent bg-[#e3ddd0] text-[#7a6c5e]" : on && v ? (v.ok ? "border-[#1f7a4d] bg-[#d6f2e1]" : "border-[#b03a2e] bg-[#fde8e6]") : "border-[#79b8c4] bg-[#dff3f3] hover:border-[#ffcf4a] hover:bg-[#fff3c4]"}`}
                       onClick={() => pick(row, col)}
                       aria-label={id}
                       data-testid={`kurashi-seat-${id}`}

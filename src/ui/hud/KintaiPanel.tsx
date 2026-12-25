@@ -27,6 +27,8 @@ import {
 } from "@/ui/hud/kintai-ui";
 import { isYukyuMode, yukyuHelp } from "@/lib/yukyu";
 import { YukyuBody } from "@/ui/hud/YukyuPanel";
+import { EmojiPic, EmojiText, OptHand } from "@/ui/EmojiPic";
+import { MateAsk, PanelHead } from "@/ui/hud/panel-parts";
 
 /**
  * 勤怠の 画面（台本の panel "kintai"。docs/design/12_1日目の流れ.md §5-4）。作り物の 勤怠の システム（content/kintai.json）。
@@ -47,24 +49,19 @@ export function KintaiPanel({ mode, onDone }: { mode: string; onDone: () => void
         : "kintai.yomu.help";
   return (
     <div
-      className="pop text-ink flex max-h-[min(96vh,var(--panel-h))] w-full max-w-5xl flex-col overflow-hidden rounded-[24px] border-[3px] border-[#c9d4e6] bg-[#fffdf7] shadow-2xl"
+      className="pop text-ink laptop flex max-h-[min(96vh,var(--panel-h))] w-full max-w-5xl flex-col overflow-hidden"
       data-testid="kintai"
       data-mode={mode}
     >
-      <header className="flex items-center gap-3 px-4 py-2 text-white" style={{ background: NAVY }}>
-        <span aria-hidden className="text-2xl">
-          {yukyu ? "🌴" : mode === "dakoku" ? "🪪" : "🕐"}
-        </span>
-        <span className="text-xl font-extrabold">
-          <RubyText
-            text={t(
-              yukyu ? "yukyu.title" : mode === "dakoku" ? "kintai.dakoku.title" : "kintai.title",
-            )}
-          />
-        </span>
-        <span className="ml-auto text-sm font-bold sm:mr-32">{KINTAI.system}</span>
-      </header>
-      <p className="border-b border-[#d6deea] bg-[#eef3fa] px-4 py-1 text-lg font-extrabold">
+      <PanelHead
+        icon={yukyu ? "🌴" : mode === "dakoku" ? "🪪" : "🕐"}
+        title={t(
+          yukyu ? "yukyu.title" : mode === "dakoku" ? "kintai.dakoku.title" : "kintai.title",
+        )}
+      >
+        <span className="ml-auto text-sm font-bold text-white sm:mr-32">{KINTAI.system}</span>
+      </PanelHead>
+      <p className="lead-band px-5 pt-3.5 pb-1.5 text-lg leading-snug font-extrabold">
         <RubyText text={t(help)} />
       </p>
       {yukyu ? (
@@ -86,20 +83,16 @@ function YamadaTable() {
   const rows = yamadaRows();
   const head = ["kintai.day", "kintai.in", "kintai.out", "kintai.worked"] as const;
   return (
-    <div
-      className="rounded-2xl border-2 border-[#b9c7dc] bg-white p-3 shadow-sm"
-      data-testid="kintai-table"
-    >
-      <p
-        className="mb-2 flex items-center gap-2 border-b-2 pb-1 text-lg font-black"
-        style={{ borderColor: NAVY, color: NAVY }}
-      >
-        <span aria-hidden>👤</span>
+    <div className="paper-card p-3" data-testid="kintai-table">
+      <p className="mb-2 flex items-center gap-2 text-xl font-black" style={{ color: NAVY }}>
+        <span aria-hidden>
+          <EmojiPic ch="👤" />
+        </span>
         <RubyText text={t("kintai.yamada")} />
       </p>
-      <table className="w-full table-fixed border-collapse text-center text-lg font-bold">
+      <table className="w-full table-fixed border-separate border-spacing-0 text-center text-xl font-bold">
         <thead>
-          <tr className="text-sm text-[#57606a]">
+          <tr className="text-base text-[#6b5a4a]">
             {head.map((k) => (
               <th key={k} className="py-1">
                 <RubyText text={t(k)} />
@@ -111,10 +104,10 @@ function YamadaTable() {
           {rows.map((r) => (
             <tr
               key={r.day}
-              className="border-t border-[#e3e8f0]"
+              className="odd:bg-[#fbf3e0] [&>td]:first:rounded-l-xl [&>td]:last:rounded-r-xl"
               data-testid={`kintai-row-${r.day}`}
             >
-              <td className="py-1.5">
+              <td className="pt-2.5 pb-1">
                 <RubyText text={r.day} />
               </td>
               <td className="tabular-nums" style={{ color: IN_COLOR }}>
@@ -123,7 +116,7 @@ function YamadaTable() {
               {r.missing ? (
                 <td className="py-1" data-hint-target="kintai-red">
                   <span
-                    className="inline-block rounded-lg px-2 py-0.5 text-sm font-black text-white"
+                    className="inline-block rounded-full px-3 pt-2 pb-0.5 text-sm leading-snug font-black text-white"
                     style={{ background: RED }}
                     data-testid="kintai-missing"
                   >
@@ -142,7 +135,7 @@ function YamadaTable() {
           ))}
         </tbody>
       </table>
-      <p className="mt-2 text-sm font-bold text-[#57606a]">
+      <p className="mt-2 text-sm font-bold text-[#6b5a4a]">
         <RubyText
           text={t("kintai.teijiLine", {
             s: showTime(KINTAI.teiji.start),
@@ -164,7 +157,7 @@ function Yomu({ onDone }: { onDone: () => void }) {
   const answered = fb?.ok === true;
   const allDone = answered && last;
   return (
-    <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto p-3 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto px-5 pt-4 pb-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       {/* ヒントは 表の 下に 出す（右に 出すと、3つ 開いた とき 答えの ボタンが 画面の 外に 出る） */}
       <div className="flex min-w-0 flex-col gap-3">
         <YamadaTable />
@@ -173,26 +166,29 @@ function Yomu({ onDone }: { onDone: () => void }) {
       <div className="flex min-w-0 flex-col gap-3">
         {q && (
           <>
-            <p
-              className="flex items-center gap-2 text-sm font-extrabold text-[#57606a]"
-              data-testid="kintai-count"
-            >
+            <p className="flex items-center gap-2" data-testid="kintai-count">
               {qs.map((x, k) => (
                 <span
                   key={x.id}
-                  className={`h-2.5 w-2.5 rounded-full ${k < i || (k === i && answered) ? "bg-[#1f7a4d]" : "bg-[#cdd6e3]"}`}
+                  className={`h-3 w-3 rounded-full ${k < i || (k === i && answered) ? "bg-[#1f7a4d]" : "bg-[#e6d9bd]"}`}
                 />
               ))}
             </p>
-            <p className="text-xl font-extrabold" data-testid="kintai-q" data-q={q.id}>
-              <RubyText text={q.ask} />
-            </p>
-            <div className="flex flex-col gap-2">
+            <MateAsk>
+              <p
+                className="text-xl leading-snug font-extrabold"
+                data-testid="kintai-q"
+                data-q={q.id}
+              >
+                <RubyText text={q.ask} />
+              </p>
+            </MateAsk>
+            <div className="flex flex-col gap-3">
               {q.options.map((o, k) => (
                 <button
                   key={o.text}
                   type="button"
-                  className="btn btn-ghost min-h-12 justify-start px-4 text-lg"
+                  className="opt text-xl"
                   disabled={answered}
                   onClick={() => {
                     const ok = Boolean(o.correct);
@@ -202,6 +198,7 @@ function Yomu({ onDone }: { onDone: () => void }) {
                   data-testid={`kintai-opt-${k}`}
                   data-correct={o.correct ? "1" : undefined}
                 >
+                  <OptHand />
                   <RubyText text={o.text} />
                 </button>
               ))}
@@ -214,7 +211,7 @@ function Yomu({ onDone }: { onDone: () => void }) {
               ) : (
                 <button
                   type="button"
-                  className="btn btn-primary min-h-12 self-end px-6 text-lg"
+                  className="btn btn-primary min-h-14 self-end px-8 text-xl"
                   onClick={() => {
                     setI(i + 1);
                     setFb(null);
@@ -247,19 +244,21 @@ function DayLine({ out = false }: { out?: boolean }) {
   }));
   return (
     <div
-      className="rounded-2xl border-2 border-[#b9c7dc] bg-white px-4 pt-3 pb-3"
+      className="paper-card px-4 pt-3 pb-3"
       data-testid="kintai-line"
       data-hint-target="kintai-line"
     >
-      <p className="mb-2 flex items-center gap-2 font-black" style={{ color: NAVY }}>
-        <span aria-hidden>🕐</span>
+      <p className="mb-2 flex items-center gap-2 text-lg font-black" style={{ color: NAVY }}>
+        <span aria-hidden>
+          <EmojiPic ch="🕐" />
+        </span>
         <RubyText text={`${t("kintai.line")} ${todayLabel()}`} />
       </p>
       <div className="relative">
         {/* 出勤から 退勤までの 働いた 間（退勤の あと だけ 緑の 帯） */}
         {out && (
           <div
-            className="absolute top-[22px] right-[5%] left-[5%] h-2 rounded-full bg-[#9fd8bd]"
+            className="absolute top-[24px] right-[5%] left-[5%] h-2.5 rounded-full bg-[#9fd8bd]"
             data-testid="kintai-line-worked"
           />
         )}
@@ -268,19 +267,19 @@ function DayLine({ out = false }: { out?: boolean }) {
             <li key={it.key} className="flex min-w-0 flex-1 flex-col items-center text-center">
               <span
                 aria-hidden
-                className="grid h-11 w-11 place-items-center rounded-full border-2 text-2xl leading-none"
+                className="grid h-14 w-14 place-items-center rounded-full border-4 text-3xl leading-none shadow-[var(--lift-s)]"
                 style={{ borderColor: it.color, background: it.bg }}
               >
-                {it.icon}
+                <EmojiText text={it.icon} />
               </span>
               <span
-                className="mt-1 text-sm font-black whitespace-nowrap tabular-nums"
+                className="mt-1.5 text-base font-black whitespace-nowrap tabular-nums max-md:w-min max-md:text-sm max-md:leading-tight max-md:whitespace-normal"
                 style={{ color: it.color }}
                 data-testid={`kintai-ev-${it.kind}`}
               >
                 {it.time}
               </span>
-              <span className="text-xs font-extrabold text-[#57606a]">
+              <span className="text-sm font-extrabold text-[#6b5a4a]">
                 <RubyText text={it.label} />
               </span>
             </li>
@@ -289,18 +288,18 @@ function DayLine({ out = false }: { out?: boolean }) {
             <li className="flex min-w-0 flex-1 flex-col items-center text-center">
               <span
                 aria-hidden
-                className="grid h-11 w-11 place-items-center rounded-full border-2 text-2xl leading-none"
+                className="grid h-14 w-14 place-items-center rounded-full border-4 text-3xl leading-none shadow-[var(--lift-s)]"
                 style={{ borderColor: OUT_COLOR, background: "#fdebdc" }}
               >
-                🌙
+                <EmojiPic ch="🌙" />
               </span>
               <span
-                className="mt-1 text-sm font-black whitespace-nowrap tabular-nums"
+                className="mt-1.5 text-base font-black whitespace-nowrap tabular-nums max-md:w-min max-md:text-sm max-md:leading-tight max-md:whitespace-normal"
                 style={{ color: OUT_COLOR }}
               >
                 {showTime(KINTAI.today.out)}
               </span>
-              <span className="text-xs font-extrabold text-[#57606a]">
+              <span className="text-sm font-extrabold text-[#6b5a4a]">
                 <RubyText text={t("kintai.out")} />
               </span>
             </li>
@@ -323,30 +322,28 @@ function Nyuryoku({ onDone }: { onDone: () => void }) {
     playSfx(allPassed(r) ? "ok" : "ng");
   };
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pt-4 pb-4">
       <DayLine />
-      <section
-        className="rounded-2xl border-2 bg-white"
-        style={{ borderColor: NAVY }}
-        data-testid="kintai-today"
-      >
-        <p className="flex items-center gap-2 px-3 pt-2 text-lg font-black" style={{ color: NAVY }}>
-          <span aria-hidden>👤</span>
+      <section className="cream-box rounded-[1.6rem] p-1" data-testid="kintai-today">
+        <p className="flex items-center gap-2 px-4 pt-3 text-xl font-black" style={{ color: NAVY }}>
+          <span aria-hidden>
+            <EmojiPic ch="👤" />
+          </span>
           <RubyText text={t("kintai.todayRow")} />
         </p>
-        <div className="grid gap-2 p-3 sm:grid-cols-3">
+        <div className="grid gap-4 px-4 pt-1 pb-4 sm:grid-cols-3">
           {KINTAI_FIELDS.map((f) => {
             const r = result?.[f.id];
             return (
               <label key={f.id} className="flex flex-col gap-1">
                 <span className="flex items-center gap-2 font-extrabold">
                   <span
-                    className="h-3 w-3 rounded-full"
+                    className="h-4 w-4 rounded-full"
                     style={{ background: f.id === "in" ? IN_COLOR : "#d99a1e" }}
                     aria-hidden
                   />
                   <RubyText text={t(f.label)} />
-                  <span className="text-sm font-bold text-[#57606a]">
+                  <span className="text-sm font-bold text-[#6b5a4a]">
                     <RubyText text={t(f.hint)} />
                   </span>
                   <span
@@ -358,7 +355,7 @@ function Nyuryoku({ onDone }: { onDone: () => void }) {
                   </span>
                 </span>
                 <input
-                  className="input min-h-12 w-full text-center text-2xl font-extrabold tabular-nums"
+                  className="input min-h-14 w-full text-center text-3xl font-extrabold tabular-nums"
                   value={texts[f.id] ?? ""}
                   disabled={passed}
                   onChange={(e) => {
@@ -387,27 +384,23 @@ function Nyuryoku({ onDone }: { onDone: () => void }) {
           <div className="flex flex-col gap-1 opacity-70">
             <span className="flex items-center gap-2 font-extrabold">
               <span
-                className="h-3 w-3 rounded-full"
+                className="h-4 w-4 rounded-full"
                 style={{ background: OUT_COLOR }}
                 aria-hidden
               />
               <RubyText text={t("kintai.out")} />
             </span>
-            <div className="grid min-h-12 place-items-center rounded-xl border-2 border-dashed border-[#e0b48c] bg-[#fff6ee] text-base font-extrabold text-[#8a4b16]">
-              <RubyText text={`🚪 ${t("kintai.outLater")}`} />
+            <div className="grid min-h-14 place-items-center rounded-[1.1rem] bg-[#fde3cc] px-3 text-lg font-extrabold text-[#8a4b16]">
+              <RubyText text={t("kintai.outLater")} />
             </div>
           </div>
         </div>
       </section>
       {!passed && <HintLadder ladder={KINTAI.nyuryoku.ladder} />}
       {/* ヒントを 開いても「確かめる」が 画面の 下に のこる */}
-      <footer className="sticky -bottom-3 -mx-3 -mb-3 flex flex-wrap items-center gap-3 bg-[#fffdf7] px-3 py-2">
+      <footer className="sticky -bottom-4 -mx-5 -mb-4 flex flex-wrap items-center gap-3 bg-[#fffdf7] px-5 pt-2 pb-4">
         {result && (
-          <p
-            className="text-lg font-extrabold"
-            style={{ color: passed ? GREEN : RED }}
-            data-testid="kintai-verdict"
-          >
+          <p className={`text-lg ${passed ? "say-ok" : "say-ng"}`} data-testid="kintai-verdict">
             <RubyText text={t(passed ? "kintai.inputOk" : "yform.ng")} />
           </p>
         )}
@@ -415,7 +408,7 @@ function Nyuryoku({ onDone }: { onDone: () => void }) {
         {passed ? (
           <button
             type="button"
-            className="btn btn-primary ml-auto min-h-12 px-6 text-lg"
+            className="btn btn-primary ml-auto min-h-14 px-8 text-xl"
             onClick={onDone}
             data-testid="kintai-done"
           >
@@ -424,7 +417,7 @@ function Nyuryoku({ onDone }: { onDone: () => void }) {
         ) : (
           <button
             type="button"
-            className="btn btn-primary ml-auto min-h-12 px-6 text-lg"
+            className="btn btn-primary ml-auto min-h-14 px-8 text-xl"
             onClick={check}
             disabled={KINTAI_FIELDS.every((f) => !(texts[f.id] ?? "").trim())}
             data-testid="kintai-check"
@@ -453,42 +446,45 @@ function Dakoku({ onDone }: { onDone: () => void }) {
   const btn = (b: RecorderButton, color: string, label: UiKey) => (
     <button
       type="button"
-      className="flex min-h-24 flex-1 flex-col items-center justify-center gap-1 rounded-2xl text-2xl font-black text-white shadow-[0_5px_0_rgb(0_0_0/0.25)] transition active:translate-y-1 active:shadow-none disabled:opacity-35"
+      className="flex min-h-28 flex-1 cursor-pointer flex-col items-center justify-center gap-1 rounded-[1.8rem] text-2xl font-black text-white shadow-[0_6px_0_rgb(0_0_0/0.22)] transition-transform hover:scale-[1.03] active:translate-y-1 active:shadow-none disabled:scale-100 disabled:cursor-default disabled:opacity-35"
       style={{ background: color }}
       disabled={step !== "button"}
       onClick={() => press(b)}
       data-testid={`kintai-btn-${b}`}
     >
       <span aria-hidden className="text-3xl">
-        {b === "in" ? "☀️" : "🌙"}
+        <EmojiText text={b === "in" ? "☀️" : "🌙"} />
       </span>
       <RubyText text={t(label)} />
     </button>
   );
   return (
-    <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto p-3 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto px-5 pt-4 pb-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       {/* 機械の 画面（3D の 機械と 同じ 形） */}
       <div
-        className="flex flex-col gap-3 rounded-3xl p-4 text-white"
-        style={{ background: NAVY }}
+        className="flex flex-col gap-4 rounded-[2rem] bg-[linear-gradient(#dfe9ea,#b9cdd0)] p-4 shadow-[inset_0_0_0_4px_#ffffff,var(--lift)]"
         data-testid="kintai-recorder"
       >
-        <p className="text-center text-lg font-extrabold">
-          <RubyText text={todayLabel()} />
-        </p>
-        <p className="text-center text-5xl font-black tabular-nums">{showTime(KINTAI.today.out)}</p>
+        <div className="rounded-[1.4rem] bg-[#173f49] px-4 pt-3 pb-2 text-center text-[#d8fff0] shadow-[inset_0_4px_0_rgb(0_0_0/0.25)]">
+          <p className="text-lg font-extrabold">
+            <RubyText text={todayLabel()} />
+          </p>
+          <p className="text-6xl leading-tight font-black tabular-nums">
+            {showTime(KINTAI.today.out)}
+          </p>
+        </div>
         <div className="flex gap-3">
           {btn("in", IN_COLOR, "kintai.in")}
           {btn("out", OUT_COLOR, "kintai.out")}
         </div>
         <button
           type="button"
-          className={`grid min-h-24 place-items-center rounded-2xl border-4 border-dashed border-white/80 text-xl font-black ${
+          className={`grid min-h-28 place-items-center rounded-[1.6rem] text-xl font-black text-white shadow-[inset_0_0_0_4px_rgb(255_255_255/0.65)] ${
             step === "card"
-              ? "animate-pulse bg-white/15 ring-4 ring-[#7ee3ff]"
+              ? "animate-pulse bg-[#1d7a86] ring-4 ring-[#ffcf4a]"
               : step === "done"
                 ? "bg-[#1f7a4d]"
-                : "opacity-40"
+                : "bg-[#1d7a86] opacity-45"
           }`}
           disabled={step !== "card"}
           onClick={() => {
@@ -502,7 +498,7 @@ function Dakoku({ onDone }: { onDone: () => void }) {
           ) : (
             <span className="flex items-center gap-2">
               <span aria-hidden className="text-3xl">
-                🪪
+                <EmojiPic ch="🪪" />
               </span>
               <RubyText text={t("kintai.card")} />
             </span>
@@ -510,23 +506,25 @@ function Dakoku({ onDone }: { onDone: () => void }) {
         </button>
       </div>
       <div className="flex min-w-0 flex-col gap-3">
-        <p className="text-xl font-extrabold" data-testid="kintai-dakoku-ask">
-          <RubyText
-            text={t(
-              step === "button"
-                ? "kintai.dakoku.ask"
-                : step === "card"
-                  ? "kintai.dakoku.cardAsk"
-                  : "kintai.dakoku.done",
-            )}
-          />
-        </p>
+        <MateAsk pose={step === "done" ? "cheer" : "guide"}>
+          <p className="text-2xl leading-snug font-extrabold" data-testid="kintai-dakoku-ask">
+            <RubyText
+              text={t(
+                step === "button"
+                  ? "kintai.dakoku.ask"
+                  : step === "card"
+                    ? "kintai.dakoku.cardAsk"
+                    : "kintai.dakoku.done",
+              )}
+            />
+          </p>
+        </MateAsk>
         {fb && <Feedback ok={fb.ok} text={fb.text} />}
         {step === "done" && (
           <>
             <DayLine out />
             <div
-              className="flex items-center gap-4 rounded-2xl bg-[#e6f5ee] px-4 py-3"
+              className="flex items-center gap-4 rounded-[1.4rem] bg-[#cdeedb] px-4 py-3"
               data-testid="kintai-worked"
             >
               <Stamp text={t("kintai.stampOut")} />

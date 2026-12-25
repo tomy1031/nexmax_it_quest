@@ -14,6 +14,8 @@ import { t } from "@/lib/t";
 import { looksJapanese } from "@/lib/voice-check";
 import { JikoCardImage } from "@/ui/jiko/JikoCardImage";
 import { GlossChips } from "@/ui/GlossChips";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
+import { HeadIcon } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 
@@ -76,16 +78,14 @@ export function JikoPrepForm({
 
   return (
     <div
-      className="pop text-ink flex max-h-[min(92vh,var(--panel-h))] w-full max-w-4xl flex-col overflow-hidden rounded-[28px] border-[3px] border-[#e6d4b3] bg-[#fffdf8] shadow-2xl"
+      className="pop text-ink clip-board flex max-h-[min(92vh,var(--panel-h))] w-full max-w-4xl flex-col overflow-hidden"
       data-testid="jiko-prep"
       data-step={String(step)}
       data-mode={prep.mode}
     >
-      <header className="flex items-center gap-3 bg-[#d9772b] px-5 py-2.5 text-white">
-        <span aria-hidden className="text-2xl">
-          🎤
-        </span>
-        <span className="text-xl font-extrabold">
+      <header className="paper-head [--band:#fde3cf]">
+        <HeadIcon icon="🎤" />
+        <span className="min-w-0 pt-1.5 text-2xl leading-snug font-black">
           <RubyText text={t("jiko.prepTitle")} />
         </span>
         {typeof step === "number" && (
@@ -93,7 +93,7 @@ export function JikoPrepForm({
             {qs.map((q, i) => (
               <span
                 key={q.id}
-                className={`h-3 w-3 rounded-full border-2 border-white ${i <= step ? "bg-white" : "bg-transparent"}`}
+                className={`h-4 w-4 rounded-full ${i <= step ? "bg-[#c65a2b]" : "bg-[#eadcc0]"}`}
               />
             ))}
           </span>
@@ -120,7 +120,7 @@ export function JikoPrepForm({
         {step === "done" && <IntroLines prep={prep} />}
       </div>
 
-      <footer className="flex flex-wrap items-center gap-2 border-t-2 border-[#f0e2c8] bg-[#fff8ec] px-4 py-3">
+      <footer className="flex flex-wrap items-center gap-2 px-5 pt-2 pb-3.5">
         {step !== 0 && (
           <button
             type="button"
@@ -172,11 +172,13 @@ function ModeSwitch({ mode, onPick }: { mode: JikoMode; onPick: (m: JikoMode) =>
       <button
         type="button"
         aria-pressed={on}
-        className={`flex items-center gap-1.5 rounded-full border-[3px] px-4 py-1.5 text-base font-extrabold transition ${on ? "border-[#d9772b] bg-[#d9772b] text-white shadow-[0_3px_0_#9c5214]" : "border-[#e6d4b3] bg-white text-[#7a5a3a] hover:border-[#f0b77a]"}`}
+        className="pick-card items-center gap-2 rounded-full px-5 pt-2 pb-1 text-lg"
         onClick={() => onPick(m)}
         data-testid={`jiko-mode-${m}`}
       >
-        <span aria-hidden>{icon}</span>
+        <span aria-hidden>
+          <EmojiText text={icon} />
+        </span>
         <RubyText text={t(label)} />
       </button>
     );
@@ -228,13 +230,13 @@ function QuestionStep({
         <img
           src={`${BASE}img/people/hendy.webp`}
           alt=""
-          className="h-14 w-14 shrink-0 rounded-full border-[3px] border-white bg-[#cfe6f7] object-cover shadow"
+          className="h-16 w-16 shrink-0 rounded-full border-[3px] border-white bg-[#cfe6f7] object-cover shadow-[var(--lift-s)]"
         />
-        <div className="flex min-w-0 flex-1 flex-col gap-1 rounded-2xl rounded-tl-sm bg-white px-4 py-2 shadow-sm">
+        <div className="flex min-w-0 flex-1 flex-col gap-1 rounded-[1.4rem] rounded-tl-md bg-[#f7eedb] px-5 pt-3 pb-2">
           <span className="text-cocoa text-xs font-extrabold">
             <RubyText text={t("jiko.qNo", { n: no + 1, total: JIKO.questions.length })} />
           </span>
-          <span className="flex flex-wrap items-center gap-2 text-xl font-extrabold">
+          <span className="flex flex-wrap items-center gap-2 text-2xl font-black">
             <RubyText text={q.ask} />
             <SpeakButton text={q.ask} who="hendy" variant="icon" />
           </span>
@@ -257,7 +259,7 @@ function QuestionStep({
         >
           {/* 電球だけ ゆっくり 動かして 目に 入る ように する（ボタンは 動かさない） */}
           <span aria-hidden className={`mr-1 inline-block text-2xl ${hint ? "" : "bob"}`}>
-            💡
+            <EmojiPic ch="💡" />
           </span>
           <RubyText text={t(hint ? "jiko.hintClose" : "jiko.hintOpen")} />
         </button>
@@ -305,7 +307,7 @@ function QuestionStep({
             />
           )}
           <div
-            className={`rounded-2xl border-2 px-4 py-2 ${ready ? "border-[#2f9e6e] bg-[#eefaf3]" : "border-dashed border-[#e6d4b3] bg-white"}`}
+            className={`rounded-[1.1rem] px-5 pt-3 pb-1.5 ${ready ? "bg-[#d6f0e3]" : "bg-[#fdf3dc]"}`}
             data-testid="jiko-line"
           >
             <span className="text-cocoa text-xs font-extrabold">
@@ -318,7 +320,7 @@ function QuestionStep({
         </>
       )}
       {warn && (
-        <p className="text-lg font-extrabold text-[#b03a2e]" data-testid="jiko-warn">
+        <p className="say-ng text-lg" data-testid="jiko-warn">
           <RubyText text={t(prep.mode === "free" ? "jiko.warnFree" : "jiko.warnTemplate")} />
         </p>
       )}
@@ -346,11 +348,11 @@ function FreeHint({
   ];
   return (
     <div
-      className="pop flex flex-col gap-2 rounded-2xl border-[3px] border-[#f0b77a] bg-[#fff8ec] p-3"
+      className="pop flex flex-col gap-2 rounded-[var(--r-box)] bg-[#fff0bd] px-5 pt-4 pb-3"
       data-testid="jiko-hint"
     >
       <p className="flex flex-wrap items-baseline gap-2">
-        <span className="rounded-full bg-[#d9772b] px-2.5 py-0.5 text-xs font-extrabold text-white">
+        <span className="tag tag-amber">
           <RubyText text={t("jiko.hintForm")} />
         </span>
         <span className="text-lg font-extrabold" data-testid="jiko-hint-form">
@@ -358,7 +360,7 @@ function FreeHint({
         </span>
       </p>
       <p className="flex flex-wrap items-baseline gap-2">
-        <span className="rounded-full bg-[#5b7bb0] px-2.5 py-0.5 text-xs font-extrabold text-white">
+        <span className="tag tag-teal">
           <RubyText text={t("jiko.hintExample")} />
         </span>
         <span className="text-base font-bold">
@@ -457,7 +459,7 @@ function WordHelp({
             <button
               key={c}
               type="button"
-              className="rounded-full border-2 border-[#e6d4b3] bg-white px-3 py-1 text-sm font-bold"
+              className="pick-card min-h-10 items-center rounded-full px-4 pt-2 pb-1 text-base"
               onClick={() => onPick(c)}
               data-testid={`${testid}-chip`}
             >
@@ -480,7 +482,7 @@ function WordHelp({
                   key={c.id}
                   type="button"
                   aria-pressed={on}
-                  className={`flex flex-col items-center gap-1 rounded-2xl border-[3px] bg-white p-1.5 transition ${on ? "border-[#d9772b] shadow-[0_4px_0_#b45a0c]" : "border-[#efe3cc] hover:border-[#f0b77a]"}`}
+                  className="pick-card flex-col items-center gap-1 rounded-[1.1rem] p-2"
                   onClick={() => {
                     playSfx("card");
                     onPick(c.word, c.id);
@@ -510,7 +512,7 @@ export function IntroLines({ prep }: { prep: JikoPrep }) {
       <p className="text-center text-xl font-extrabold">
         <RubyText text={t("jiko.introTitle")} />
       </p>
-      <ol className="flex flex-col gap-1.5 rounded-3xl border-[3px] border-[#f0b77a] bg-white p-4 shadow-sm">
+      <ol className="print-sheet flex flex-col gap-1.5 px-5 pt-5 pb-3 [--band:#c65a2b]">
         {lines.map((l, i) => (
           <li
             key={i}

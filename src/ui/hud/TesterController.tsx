@@ -21,6 +21,7 @@ import {
 import { RubyText } from "@/ui/RubyText";
 import { BugDeskPanel } from "@/ui/hud/BugDeskPanel";
 import { TesterReportPanel } from "@/ui/hud/TesterReportPanel";
+import { EmojiPic } from "@/ui/EmojiPic";
 
 const BUG_DATA = bugTasksJson as unknown as BugTasksFile;
 const TIMING_TIP = (tipsJson.tips as Tip[]).find((x) => x.id === "report-timing");
@@ -219,7 +220,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
         >
           <div className="glass-rainbow pop text-ink flex w-full max-w-3xl flex-wrap items-center justify-between gap-3 rounded-[24px] px-4 py-3">
             <div className="flex items-center gap-2.5">
-              <span className="rounded-full bg-[#1f9b6c] px-3 py-0.5 text-xs font-extrabold text-white">
+              <span className="rounded-full bg-[#1f9b6c] px-3 py-0.5 text-sm font-extrabold text-white">
                 <RubyText
                   text={t("tester.progress", {
                     done: completedCount,
@@ -248,7 +249,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
                 onClick={() => setPhase("desk")}
                 data-testid="tester-open-pc"
               >
-                💻 <RubyText text={t("tester.openPc")} />
+                <EmojiPic ch="💻" /> <RubyText text={t("tester.openPc")} />
               </button>
             </div>
           </div>
@@ -276,22 +277,22 @@ export function TesterController({ onDone }: { onDone: () => void }) {
       {/* 3. タイミングについての 豆知識（最初の 1回だけ） */}
       {phase === "timing-tip" && TIMING_TIP && (
         <div
-          className="pointer-events-auto fixed inset-0 z-30 grid place-items-center bg-[#3b2c23]/45 p-4"
+          className="veil pointer-events-auto fixed inset-0 z-30 grid place-items-center p-4"
           data-testid="tester-timing-tip"
         >
           <div className="glass-rainbow pop text-ink flex w-full max-w-xl flex-col gap-4 rounded-[30px] p-6">
             <div className="flex items-center justify-between">
-              <span className="rounded-full bg-[#c97a16] px-3.5 py-1 text-sm font-extrabold text-white shadow-xs">
-                💡 <RubyText text={t("hud.tip")} />
+              <span className="rounded-full bg-[#c97a16] px-3.5 py-1 text-sm font-extrabold text-white shadow-[var(--lift-s)]">
+                <EmojiPic ch="💡" /> <RubyText text={t("hud.tip")} />
               </span>
-              <span className="text-cocoa text-xs font-extrabold">
+              <span className="text-cocoa text-sm font-extrabold">
                 <RubyText text={t("tester.firstTimeOnly")} />
               </span>
             </div>
             <img
               src={`${BASE}${TIMING_TIP.image.replace(/^\//, "")}`}
               alt=""
-              className="mx-auto max-h-44 rounded-2xl border-2 border-[#e6d4b3] bg-[#f8efdc] object-contain p-2"
+              className="cream-box mx-auto max-h-44 rounded-[1.4rem] object-contain p-2"
             />
             <h2 className="text-center text-2xl font-extrabold">
               <RubyText text={TIMING_TIP.title} />
@@ -381,7 +382,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
                     onClick={() => void runFadeWait(t("tester.waitedShort"))}
                     data-testid="tester-wait-btn"
                   >
-                    ⏳ <RubyText text={t("tester.waitBtn")} />
+                    <EmojiPic ch="⏳" /> <RubyText text={t("tester.waitBtn")} />
                   </button>
                 )}
                 {(hendyState === "busy" || hendyState === "free") && (
@@ -394,7 +395,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
                     }}
                     data-testid="tester-talk-btn"
                   >
-                    🗣️ <RubyText text={t("tester.talkBtn")} />
+                    <EmojiPic ch="🗣️" /> <RubyText text={t("tester.talkBtn")} />
                   </button>
                 )}
                 <button
@@ -410,7 +411,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
 
             {madeNo !== null && (
               <p
-                className="self-start rounded-full bg-[#1f883d] px-3.5 py-1 text-sm font-extrabold text-white"
+                className="self-start rounded-full bg-[#1f8258] px-3.5 py-1 text-sm font-extrabold text-white"
                 data-testid="tester-issue-made"
                 data-no={madeNo}
               >
@@ -454,7 +455,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
           data-testid="tester-fade"
         >
           <p className="text-center text-2xl font-extrabold text-white sm:text-3xl">
-            ⏳ <RubyText text={fadeText} />
+            <EmojiPic ch="⏳" /> <RubyText text={fadeText} />
           </p>
         </div>
       )}

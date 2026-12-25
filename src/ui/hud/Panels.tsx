@@ -14,6 +14,7 @@ import { DressCodePanel } from "@/ui/hud/DressCodePanel";
 import { JugyoPanel } from "@/ui/hud/JugyoPanel";
 import { CommuteGuide } from "@/ui/hud/CommuteGuide";
 import { MemoList } from "@/ui/hud/MemoPanel";
+import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 import { t, type UiKey } from "@/lib/t";
 import { ReportPanel } from "@/ui/hud/ReportPanel";
@@ -188,7 +189,7 @@ export function Panels() {
     return (
       <Suspense
         fallback={
-          <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center bg-[#3b2c23]/40">
+          <div className="veil pointer-events-auto absolute inset-0 z-20 grid place-items-center">
             <LoadingMeter />
           </div>
         }
@@ -199,7 +200,7 @@ export function Panels() {
   return (
     <div
       // 上は 右上の ボタン（読み上げ・日報・メニュー）の 1段ぶん あける。パネルの 中身に ボタンが 重ならない
-      className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[#3b2c23]/40 px-3 pt-[var(--hud-bar)] pb-3 [&>[data-testid=avatar-editor]]:max-h-[var(--panel-h)]"
+      className="veil pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto px-3 pt-[var(--hud-bar)] pb-3 [&>[data-testid=avatar-editor]]:max-h-[var(--panel-h)]"
       data-route-quiz-overlay={isNavigation ? "" : undefined}
     >
       {panel.id === "nmchat" && (
@@ -315,7 +316,7 @@ export function Panels() {
       )}
       {panel.id === "food-book" && (
         <div
-          className="glass-rainbow pop text-ink flex max-h-full w-full max-w-3xl flex-col gap-3 overflow-y-auto rounded-[30px] p-4 sm:p-5"
+          className="glass-rainbow pop text-ink flex max-h-full w-full max-w-3xl flex-col gap-3 overflow-y-auto rounded-[var(--r-card)] p-4 sm:p-5"
           data-testid="food-book-panel"
         >
           <h3 className="text-center text-2xl font-extrabold">
@@ -336,7 +337,7 @@ export function Panels() {
         </div>
       )}
       {panel.id === "memo" && (
-        <div className="glass-rainbow pop flex w-full max-w-xl flex-col gap-3 rounded-[30px] p-5">
+        <div className="glass-rainbow pop flex w-full max-w-xl flex-col gap-3 rounded-[var(--r-card)] p-5">
           <MemoList />
           <button type="button" className="btn btn-primary self-end" onClick={close}>
             <RubyText text={t("hud.close")} />
@@ -432,8 +433,10 @@ function PhoneOverlay() {
   if (!ringing) return null;
   return (
     <div className="absolute right-6 bottom-40 sm:right-12">
-      <div className="shake grid h-40 w-24 place-items-center rounded-[1.4rem] border-4 border-slate-700 bg-gradient-to-b from-slate-800 to-slate-900 shadow-2xl">
-        <span className="text-4xl">📳</span>
+      <div className="shake phone-body grid h-40 w-24 place-items-center rounded-[1.6rem] border-[0.4rem]">
+        <span className="text-5xl">
+          <EmojiPic ch="📞" />
+        </span>
       </div>
     </div>
   );

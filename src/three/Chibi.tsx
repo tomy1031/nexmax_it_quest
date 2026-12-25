@@ -1,11 +1,12 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import type { AvatarConfig } from "@/lib/store";
-import { useGLTF } from "@react-three/drei";
 import { faceTexture, type Expression } from "@/three/chibi";
-import { AVATAR_URL, DRACO_URL, pickParts, socksColorOf, softMaterial } from "@/three/avatar-parts";
-import { AvatarBodyExtras, AvatarHeadExtras } from "@/three/avatar-extras";
+import { buildAvatar, type Layer } from "@/three/avatar/build";
+import { SEIZA_HIP } from "@/three/avatar/body";
+import { ARM_OUT, ARM_SIZE, HEAD_SIZE, JOINT, TORSO_SIZE, type Detail } from "@/three/avatar/form";
+import { HEAD_RAW, avatarHeadGeometry, wornFaceShape } from "@/three/avatar/head";
+import { gradientOf, keepHue } from "@/three/avatar/materials";
 import {
   FOOT_SHADOW_Y,
   footShadowGeo,
@@ -13,8 +14,7 @@ import {
   footShadowSize,
 } from "@/three/foot-shadow";
 import { isDevTools } from "@/lib/env";
-import { YukataSleeve } from "@/three/yukata";
-import { avatarHeadGeometry, wornFaceShape } from "@/three/avatar-head";
+import { useSettings, type AvatarConfig } from "@/lib/store";
 
 export type ChibiMotion =
   | "idle"
@@ -56,10 +56,17 @@ export interface ChibiBuild {
   arm: number;
   wide: number;
 }
-/** 頭を 小さく した とき、首が あかない ように 下げる 長さ（頭の 半径）。 */
 /** 場面の かげ（SceneShadows）に 入れない。動くたびに 描き直さない ため、足もとの かげ だけに する。 */
 const NO_SHADOW = { noShadow: true };
+/** 頭を 小さく した とき、首が あかない ように 下げる 長さ（頭の 半径）。 */
 const HEAD_DROP = 0.24;
+const J = {
+  head: new THREE.Vector3(...JOINT.head),
+  shoulderL: new THREE.Vector3(...JOINT.shoulder),
+  shoulderR: new THREE.Vector3(-JOINT.shoulder[0], JOINT.shoulder[1], JOINT.shoulder[2]),
+  hipL: new THREE.Vector3(...JOINT.hip),
+  hipR: new THREE.Vector3(-JOINT.hip[0], JOINT.hip[1], JOINT.hip[2]),
+};
 const NORMAL_BUILD: ChibiBuild = { head: 1, leg: 1, arm: 1, wide: 1 };
 
 /** 足の 見た目（毎フレーム 読む。自分は Player が 書きかえる）。 */
@@ -70,15 +77,12 @@ export interface ChibiFeet {
 }
 
 /** 床に 座った ときの 股の 高さ（座る 面から。体の 大きさ 1 の とき）。 */
-const FLOOR_HIP: Record<FloorSit, number> = { seiza: 0.15, kuzusu: 0.06 };
-/** 正座の すね（座る 面に のせる。ひざは 股から 0.25 前）。 */
-const SHIN_Y = 0.052;
-const KNEE_Z = 0.25;
-/** 足首（足の 部品の 回す 中心。股からの 長さ）。 */
-const ANKLE = 0.25;
-
+const FLOOR_HIP: Record<FloorSit, number> = { seiza: SEIZA_HIP, kuzusu: 0.06 };
 /** 手に持つ物（まわりの人の くらしの様子）。notebook は左手に小さいノート・右手にペン（writing の動きと使う）。 */
 export type ChibiHolding = "phone" | "briefcase" | "coffee" | "notebook";
+
+/** 立って いる ときの 腕の 開き（体に くっつけず、少し「ハ」の字）。 */
+const REST = 0.2;
 
 /** 動きの中で、腕を止めておく角度（持つ物の向きを、この角度から逆に計算する）。 */
 const POSE = {
@@ -92,26 +96,13 @@ const POSE = {
  * ちびキャラ（自分・主要キャラ・まわりの人）。骨を使わず、体・頭・腕・足の部品を回して動かす。
  * motionRef を渡すと、毎フレームそこから動きを読む（歩く・止まるを React を通さずに切りかえる）。
  */
-export function Chibi({
-  config,
-  motion = "idle",
-  motionRef,
-  phase = 0,
-  holding,
-  expression = "normal",
-  hopTrigger = 0,
-  seated = false,
-  floor = null,
-  socks = false,
-  feetRef,
-  probe = false,
-  chest,
-  build = NORMAL_BUILD,
-  shadow = true,
-  gaze,
-  noBlink = false,
-}: {
+interface ChibiProps {
   config: AvatarConfig;
+  /**
+   * 形の くわしさ。close = 着がえの 画面・会話の 顔の 大写し・顔写真、far = 通行人・小さく 写る 人。
+   * 書かなければ normal（場面の 中の 人）。
+   */
+  detail?: Detail;
   motion?: ChibiMotion;
   motionRef?: React.RefObject<ChibiMotion>;
   phase?: number;
@@ -140,34 +131,58 @@ export function Chibi({
   gaze?: { yaw: number; pitch: number; roll?: number };
   /** まばたきを 止める（顔の 写真を 撮る 間）。 */
   noBlink?: boolean;
-}) {
+}
+/** 画質「かるい」では 1段 下げる。 */
+const LOWER: Record<Detail, Detail> = { close: "normal", normal: "far", far: "far" };
+
+export function Chibi({
+  config,
+  detail: wanted = "normal",
+  motion = "idle",
+  motionRef,
+  phase = 0,
+  holding,
+  expression = "normal",
+  hopTrigger = 0,
+  seated = false,
+  floor = null,
+  socks = false,
+  feetRef,
+  probe = false,
+  chest,
+  build = NORMAL_BUILD,
+  shadow = true,
+  gaze,
+  noBlink = false,
+}: ChibiProps) {
+  const low = useSettings((s) => s.quality === "low");
+  const detail = low ? LOWER[wanted] : wanted;
   const key = JSON.stringify(config);
-  // ブレンダーで作った部品（public/models/avatar/avatar.glb）から、設定に合うものを選ぶ
-  const gltf = useGLTF(AVATAR_URL, DRACO_URL);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const parts = useMemo(() => pickParts(gltf.scene, config), [gltf, key]);
-  const J = parts.joints;
+  const built = useMemo(
+    () => buildAvatar(config, detail, build.leg),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [key, detail, build.leg],
+  );
+  const at = (joint: Layer["on"]) => built.layers.filter((l) => l.on === joint);
+  // 座った とき・くつを ぬいだ ときに 形を 入れかえる mesh（key = 関節|材質）
+  const swap = useRef(new Map<string, THREE.Mesh>());
   const yukata = config.outfit === "yukata";
   const shape = wornFaceShape(config);
-  const headGeo = avatarHeadGeometry(shape);
-  // くつしたの 足・正座の すね（座敷で だけ 見せる。形は 今の 足と サンダルの 足の 部品を 使い回す）
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const feet = useMemo(() => makeFeet(gltf.scene, parts, config), [gltf, parts, key]);
+  const headGeo = avatarHeadGeometry(shape, detail);
 
   const faceOpen = useMemo(() => faceTexture(config, true, expression), [config, expression]);
-  const faceClosed = useMemo(
-    () => faceTexture(config, false, expression === "happy" ? "happy" : "normal"),
-    [config, expression],
-  );
-  const faceMat = useMemo(
-    () =>
-      new THREE.MeshToonMaterial({
-        map: faceOpen,
-        vertexColors: shape !== "classic",
-        gradientMap: (softMaterial("#ffffff") as THREE.MeshToonMaterial).gradientMap,
-      }),
-    [faceOpen, shape],
-  );
+  const faceClosed = useMemo(() => faceTexture(config, false, expression), [config, expression]);
+  /** 話す ときの 口を 開けた 絵（はじめて 話す ときに 1回だけ 作る。of = どの 顔の 分か）。 */
+  const faceTalk = useRef<{ of: THREE.Texture; tex: THREE.Texture } | null>(null);
+  const faceMat = useMemo(() => {
+    const m = new THREE.MeshToonMaterial({
+      map: faceOpen,
+      vertexColors: headGeo.hasAttribute("color"),
+      gradientMap: gradientOf("skin"),
+    });
+    keepHue(m);
+    return m;
+  }, [faceOpen, headGeo]);
   useEffect(() => () => faceMat.dispose(), [faceMat]);
   // テストの 道具: 自分の 3D の 顔は いつも アバターの 顔（写真は 貼らない。tomy さん 2026-12-15。e2e/face-mode.spec.ts）
   useEffect(() => {
@@ -183,7 +198,6 @@ export function Chibi({
   const armR = useRef<THREE.Group>(null);
   const legL = useRef<THREE.Group>(null);
   const legR = useRef<THREE.Group>(null);
-  const shins = useRef<THREE.Group>(null);
   const still = useMemo(
     () =>
       typeof window !== "undefined" &&
@@ -195,6 +209,7 @@ export function Chibi({
   /** 前の こまの 足もとの 高さと、階段を 上り下り して いる 度合い（0〜1）。 */
   const climb = useRef({ y: Number.NaN, k: 0 });
   const blink = useRef({ next: 2 + phase * 3, until: -Infinity });
+  const lips = useRef({ next: 0, open: false });
   const t0 = useRef(phase * 10);
   const hop = useRef({ last: hopTrigger, t: 1 });
 
@@ -224,13 +239,16 @@ export function Chibi({
     let bodyPitch = 0;
     let headPitch = 0;
     let headRoll = Math.sin(tt * 1.3) * 0.03;
-    let aL = 0.08;
-    let aR = -0.08;
+    let aL = REST;
+    let aR = -REST;
     let aLx = 0;
     let aRx = 0;
     let lLx = 0;
     let lRx = 0;
     let rootSpin = 0;
+    /** 体の 左右の かたむきと、のびちぢみ（＋で たてに のびる）。 */
+    let bodyRoll = 0;
+    let stretch = 0;
     switch (m) {
       case "walk":
       case "run": {
@@ -238,7 +256,7 @@ export function Chibi({
         // 歩く→走るの切り替えでも踏み出した足の位相を保つ。
         stride.current = (stride.current + Math.min(dt, 0.1) * f) % (Math.PI * 2);
         const sw = Math.sin(stride.current);
-        const amp = m === "run" ? 0.9 : 0.6;
+        const amp = m === "run" ? 0.95 : 0.68;
         // 浴衣は 下の 布が せまいので、足は 小さく 出す
         const step = yukata ? 0.24 : amp;
         lLx = sw * step;
@@ -246,12 +264,17 @@ export function Chibi({
         aLx = -sw * amp * 1.1;
         aRx = sw * amp * 1.1;
         const lift = Math.cos(stride.current);
-        rootY = lift * lift * (m === "run" ? 0.042 : 0.019);
+        // 足が そろう ときに ぴょこんと 上がり、つく ときに 少し しずむ
+        rootY = lift * lift * (m === "run" ? 0.05 : 0.03);
+        stretch = (lift * lift - 0.5) * (m === "run" ? 0.05 : 0.034);
+        bodyRoll = lift * (m === "run" ? 0.03 : 0.045);
+        aL = 0.3 + 0.08 * lift * lift;
+        aR = -aL;
         bodyPitch = m === "run" ? 0.15 : 0.045;
         bodyYaw = sw * (m === "run" ? 0.15 : 0.1);
         headYaw = -bodyYaw * 0.74;
         headPitch = -bodyPitch * 0.72;
-        headRoll = lift * 0.028;
+        headRoll = -bodyRoll * 0.35;
         break;
       }
       case "sitting":
@@ -282,11 +305,14 @@ export function Chibi({
         headYaw = Math.sin(tt * 1.7) * 0.065;
         aRx = -0.43 - 0.47 * Math.max(0, Math.sin(tt * 3.2));
         aLx = -0.14 - 0.27 * Math.max(0, -Math.sin(tt * 3.2));
-        aR = -0.3;
+        aR = -0.36;
         bodyY = Math.sin(tt * 2) * 0.008;
+        stretch = Math.sin(tt * 5.6) * 0.012;
+        bodyRoll = Math.sin(tt * 1.7) * 0.018;
         break;
       case "agree":
         headPitch = Math.max(0, Math.sin(tt * 5)) * 0.25;
+        stretch = -Math.max(0, Math.sin(tt * 5)) * 0.022;
         break;
       case "bow":
         bodyPitch = 0.55;
@@ -319,17 +345,20 @@ export function Chibi({
         break;
       case "wave":
         // 元気に 手をふる
-        aR = -2.25 + Math.sin(tt * 8.5) * 0.35;
+        aR = -1.98 + Math.sin(tt * 8.5) * 0.3;
         aRx = -0.35;
         aL = 0.15;
         headRoll = -0.08 + Math.sin(tt * 4.2) * 0.04;
-        rootY = Math.abs(Math.sin(tt * 4.2)) * 0.015;
+        rootY = Math.abs(Math.sin(tt * 4.2)) * 0.022;
+        stretch = (Math.abs(Math.sin(tt * 4.2)) - 0.5) * 0.03;
+        bodyRoll = Math.sin(tt * 4.2) * 0.03;
         break;
       case "cheer":
         // うれしくて ぴょんぴょん ばんざい（全身で 跳ねて 胴と足が 離れないようにする）
-        rootY = Math.abs(Math.sin(tt * 6.5)) * 0.075;
-        aL = 2.35 + Math.sin(tt * 6.5) * 0.2;
-        aR = -2.35 - Math.sin(tt * 6.5) * 0.2;
+        rootY = Math.abs(Math.sin(tt * 6.5)) * 0.085;
+        stretch = (Math.abs(Math.sin(tt * 6.5)) - 0.45) * 0.08;
+        aL = 2.02 + Math.sin(tt * 6.5) * 0.2;
+        aR = -2.02 - Math.sin(tt * 6.5) * 0.2;
         headPitch = -0.08;
         headRoll = Math.sin(tt * 6.5) * 0.09;
         lLx = Math.sin(tt * 6.5) * 0.2;
@@ -386,8 +415,8 @@ export function Chibi({
         break;
       default:
         bodyY = Math.sin(tt * 2.2) * 0.006;
-        aL = 0.08 + Math.sin(tt * 2.2) * 0.03;
-        aR = -0.08 - Math.sin(tt * 2.2) * 0.03;
+        aL = REST + Math.sin(tt * 2.2) * 0.03;
+        aR = -REST - Math.sin(tt * 2.2) * 0.03;
     }
 
     if (m === "idle" && !still && !holding && !seated) {
@@ -395,13 +424,16 @@ export function Chibi({
       const glance = Math.pow(Math.max(0, Math.sin(tt * 0.98)), 3);
       headYaw = 0.16 * glance * Math.sin(tt * 0.48);
       bodyYaw = 0.036 * Math.sin(tt * 1.1);
+      // 息を する・体の 重さを 左右に うつす
+      stretch = 0.011 * breath;
+      bodyRoll = 0.014 * Math.sin(tt * 0.9);
       headPitch = 0.021 * breath - 0.048 * glance;
       headRoll += glance * 0.032;
     }
     if (still && m === "idle") {
       bodyY = headRoll = 0;
-      aL = 0.08;
-      aR = -0.08;
+      aL = REST;
+      aR = -REST;
     }
     if (seated) {
       lLx = -1.45;
@@ -412,9 +444,11 @@ export function Chibi({
     let lLz = 0;
     let lRz = 0;
     let hipDrop = 0;
-    if (fs.floor === "seiza") {
-      lLx = -Math.PI / 2;
-      lRx = -Math.PI / 2;
+    const seiza = fs.floor === "seiza";
+    if (seiza) {
+      // 足は 折った 形に 入れかえる（回さない）
+      lLx = 0;
+      lRx = 0;
       hipDrop = FLOOR_HIP.seiza - J.hipL.y;
     } else if (fs.floor === "kuzusu") {
       // 足を 前に のばして 少し 開く（足の 先は 座布団の 前の たたみに つく）
@@ -424,16 +458,14 @@ export function Chibi({
       lRz = -0.2;
       hipDrop = FLOOR_HIP.kuzusu - J.hipL.y;
     }
-    const seiza = fs.floor === "seiza";
-    for (const m of feet.shoes) m.visible = !fs.socks && !seiza;
-    for (const m of feet.socks) m.visible = fs.socks && !seiza;
-    if (shins.current) shins.current.visible = seiza;
 
     if (hopArc > 0) {
       rootY += hopArc * 0.09;
-      aL += hopArc * 0.45;
-      aR -= hopArc * 0.45;
+      aL += hopArc * 0.6;
+      aR -= hopArc * 0.6;
+      stretch += Math.sin(hop.current.t * Math.PI * 3) * 0.07 * (1.1 - hop.current.t);
     }
+    if (still) stretch = bodyRoll = 0;
 
     if (root.current) {
       // root の 位置は 親の 座標（大きさを かける 前）なので、体の 大きさを かける
@@ -463,6 +495,9 @@ export function Chibi({
     b.position.y += (baseY + bodyY - b.position.y) * k;
     lerp(b, "x", bodyPitch);
     lerp(b, "y", bodyYaw);
+    lerp(b, "z", bodyRoll);
+    const tall = b.scale.y + (1 + stretch - b.scale.y) * k;
+    b.scale.set(2 - tall, tall, 2 - tall);
     lerp(h, "y", headYaw + (gaze?.yaw ?? 0));
     lerp(h, "x", headPitch + (gaze?.pitch ?? 0));
     lerp(h, "z", headRoll + (gaze?.roll ?? 0));
@@ -474,6 +509,14 @@ export function Chibi({
     lerp(legR.current, "x", lRx);
     lerp(legL.current, "z", lLz);
     lerp(legR.current, "z", lRz);
+    for (const l of built.layers) {
+      const mesh = swap.current.get(l.key);
+      if (!mesh) continue;
+      // 足が 前へ 上がったら、スカートも ひざの 上へ 折る
+      const sat = l.sit && lLx < -1 && lRx < -1 ? l.sit : l.geo;
+      const want = seiza ? (l.seiza?.() ?? l.geo) : fs.socks && l.socks ? l.socks() : sat;
+      if (mesh.geometry !== want) mesh.geometry = want;
+    }
 
     // まばたき
     const bl = blink.current;
@@ -481,28 +524,52 @@ export function Chibi({
       bl.until = tt + 0.12;
       bl.next = tt + 2.5 + ((tt * 7.3) % 3);
     }
-    const want =
-      m === "sleep" || m === "sit-sleep" || (tt < bl.until && !noBlink) ? faceClosed : faceOpen;
-    if (faceMat.map !== want) {
-      faceMat.map = want;
-      // 両方とも同じ種類のテクスチャなので、材質の再コンパイルは不要。
+    // おじぎで 前に かたむいて いる 間は 目を とじる（下から 見上げて にらむ 顔に しない）
+    const bowed = m === "bow" && b.rotation.x > 0.3;
+    const shut = m === "sleep" || m === "sit-sleep" || bowed;
+    // 話して いる 間は、口を 開けた 絵と ふつうの 絵を 0.12〜0.18秒ごとに 入れかえる（ときどき 息つぎ）
+    const lip = lips.current;
+    if (m !== "talking" || low || still) lip.open = false;
+    else {
+      if (faceTalk.current?.of !== faceOpen)
+        faceTalk.current = { of: faceOpen, tex: faceTexture(config, true, expression, true) };
+      if (tt > lip.next) {
+        const roll = (tt * 7.3) % 1;
+        lip.open = !lip.open;
+        lip.next = tt + 0.12 + 0.06 * roll + (!lip.open && roll > 0.86 ? 0.35 : 0);
+      }
     }
+    const awake = lip.open ? faceTalk.current!.tex : faceOpen;
+    // どれも 同じ 種類の 絵なので、材質は 作り直さない
+    const want = shut || (tt < bl.until && !noBlink) ? faceClosed : awake;
+    if (faceMat.map !== want) faceMat.map = want;
   });
 
   const scale = (config.height ?? 168) / 168;
   const hipY = J.hipL.y;
-  // 肩を 少し 内がわへ寄せて、胴と腕の すきまを 無くす（やわらかい どう森ふうの ライン）
+  const onTorsoY = (y: number) => hipY + (y - hipY) * TORSO_SIZE;
   const shoulderL: [number, number, number] = [
-    J.shoulderL.x * 0.84 * build.wide,
-    J.shoulderL.y,
+    J.shoulderL.x * build.wide,
+    onTorsoY(J.shoulderL.y),
     J.shoulderL.z,
   ];
   const shoulderR: [number, number, number] = [
-    J.shoulderR.x * 0.84 * build.wide,
-    J.shoulderR.y,
+    J.shoulderR.x * build.wide,
+    onTorsoY(J.shoulderR.y),
     J.shoulderR.z,
   ];
-  const meshes = (list: THREE.Mesh[]) => list.map((m) => <primitive key={m.name} object={m} />);
+  const meshes = (joint: Layer["on"]) =>
+    at(joint).map((l) => (
+      <mesh
+        key={l.key}
+        ref={(m) => {
+          if (m && (l.sit || l.seiza)) swap.current.set(l.key, m);
+          else swap.current.delete(l.key);
+        }}
+        geometry={l.geo}
+        material={l.mat}
+      />
+    ));
 
   return (
     <>
@@ -521,39 +588,38 @@ export function Chibi({
         {/* 腰を中心に曲げる（おじぎ）ため、体は腰の高さに置き、中身を下げる */}
         <group ref={body} position={[0, hipY * build.leg, 0]}>
           <group position={[0, -hipY, 0]}>
-            <group scale={[build.wide, 1, build.wide]}>
-              {meshes(parts.body)}
-              <AvatarBodyExtras config={config} />
+            <group
+              position={[0, hipY * (1 - TORSO_SIZE), 0]}
+              scale={[build.wide, TORSO_SIZE, build.wide]}
+            >
+              {meshes("body")}
               {chest}
             </group>
             <group
               ref={head}
-              position={[
-                J.head.x,
-                J.head.y +
-                  (config.outfit === "kigurumi" ? 0 : -0.009) -
-                  (1 - build.head) * HEAD_DROP,
-                J.head.z,
-              ]}
-              scale={
-                (config.outfit === "kigurumi" ? [0.915, 1, 0.965] : [0.85, 0.9, 0.84]).map(
-                  (v) => v * build.head,
-                ) as [number, number, number]
-              }
+              position={[J.head.x, J.head.y - (1 - build.head) * HEAD_DROP, J.head.z]}
+              scale={build.head * HEAD_SIZE}
             >
-              <mesh geometry={headGeo} material={faceMat} />
-              {meshes(parts.head)}
-              <AvatarHeadExtras config={config} />
+              <mesh geometry={headGeo} material={faceMat} scale={1 / HEAD_RAW} />
+              {meshes("head")}
             </group>
-            <group ref={armL} position={shoulderL} scale={[build.wide, build.arm, build.wide]}>
-              {meshes(parts.armL)}
-              {yukata && <YukataSleeve config={config} sx={1} />}
-              {holding === "notebook" && <Notebook />}
+            <group
+              ref={armL}
+              position={shoulderL}
+              scale={[build.wide, build.arm * ARM_SIZE, build.wide]}
+            >
+              {meshes("armL")}
+              <group rotation={[0, 0, ARM_OUT]}>{holding === "notebook" && <Notebook />}</group>
             </group>
-            <group ref={armR} position={shoulderR} scale={[build.wide, build.arm, build.wide]}>
-              {meshes(parts.armR)}
-              {yukata && <YukataSleeve config={config} sx={-1} />}
-              {holding && <Held kind={holding} calling={motion === "calling"} />}
+            <group
+              ref={armR}
+              position={shoulderR}
+              scale={[build.wide, build.arm * ARM_SIZE, build.wide]}
+            >
+              {meshes("armR")}
+              <group rotation={[0, 0, -ARM_OUT]}>
+                {holding && <Held kind={holding} calling={motion === "calling"} />}
+              </group>
             </group>
           </group>
         </group>
@@ -562,83 +628,18 @@ export function Chibi({
           position={[J.hipL.x * build.wide, hipY * build.leg, J.hipL.z]}
           scale={[1, build.leg, 1]}
         >
-          {meshes(parts.legL.filter((m) => build.leg === 1 || !SHOE_PART.test(m.name)))}
-          {build.leg !== 1 && (
-            <group position={[0, -hipY * (1 - 1 / build.leg), 0]} scale={[1, 1 / build.leg, 1]}>
-              {meshes(parts.legL.filter((m) => SHOE_PART.test(m.name)))}
-            </group>
-          )}
-          <primitive object={feet.socks[0]} />
+          {meshes("legL")}
         </group>
         <group
           ref={legR}
           position={[J.hipR.x * build.wide, J.hipR.y * build.leg, J.hipR.z]}
           scale={[1, build.leg, 1]}
         >
-          {meshes(parts.legR.filter((m) => build.leg === 1 || !SHOE_PART.test(m.name)))}
-          {build.leg !== 1 && (
-            <group position={[0, -hipY * (1 - 1 / build.leg), 0]} scale={[1, 1 / build.leg, 1]}>
-              {meshes(parts.legR.filter((m) => SHOE_PART.test(m.name)))}
-            </group>
-          )}
-          <primitive object={feet.socks[1]} />
-        </group>
-        {/* 正座の すね（股の 下に 折る）。座る 面が 原点に なる ように、体を 下げた 分を もどす */}
-        <group ref={shins} visible={false} position={[0, J.hipL.y - FLOOR_HIP.seiza, 0]}>
-          {feet.shins.map((sh, i) => (
-            <group
-              key={i}
-              position={[i === 0 ? J.hipL.x : J.hipR.x, SHIN_Y, KNEE_Z]}
-              rotation={[Math.PI / 2, 0, 0]}
-            >
-              <primitive object={sh.leg} />
-              {/* 足の 甲を 下に、足の うらを 上に して、つま先を 後ろへ */}
-              <group position={[0, -ANKLE, 0]} rotation={[Math.PI / 2, 0, 0]}>
-                <group position={[0, ANKLE, 0]}>
-                  <primitive object={sh.foot} />
-                </group>
-              </group>
-            </group>
-          ))}
+          {meshes("legR")}
         </group>
       </group>
     </>
   );
-}
-
-/** くつ・くつ底・サンダルの 足（くつを ぬいだら かくす 部品）。 */
-const SHOE_PART = /^(shoe|white_sneakerSole|dark_sandalSole|skin_foot)/;
-
-/**
- * くつを ぬいだ 足と、正座の すねの 部品を 作る（形は 共有。メッシュだけ 新しく 作る）。
- * くつしたは、サンダルの 下の 足（skin_foot）の 形を 少し 大きく して、くつしたの 色で ぬる。
- */
-function makeFeet(
-  scene: THREE.Object3D,
-  parts: ReturnType<typeof pickParts>,
-  cfg: AvatarConfig,
-): {
-  shoes: THREE.Mesh[];
-  socks: [THREE.Mesh, THREE.Mesh];
-  shins: { leg: THREE.Object3D; foot: THREE.Mesh }[];
-} {
-  const sockMat = softMaterial(socksColorOf(cfg), false, undefined, "cloth");
-  const sideOf = (side: "L" | "R") => {
-    const geo = (scene.getObjectByName(`skin_foot_${side}`) as THREE.Mesh | undefined)?.geometry;
-    const sock = new THREE.Mesh(geo ?? new THREE.BufferGeometry(), sockMat);
-    sock.scale.set(1.12, 1.1, 1.06);
-    sock.visible = false;
-    const list = side === "L" ? parts.legL : parts.legR;
-    const legMesh = list.find((m) => m.name === `leg_${side}`);
-    const leg = legMesh ? new THREE.Mesh(legMesh.geometry, legMesh.material) : new THREE.Group();
-    // 正座で 見える 足の うら（正座は くつを ぬいだ 座敷だけなので、くつしたの 色）
-    const foot = new THREE.Mesh(sock.geometry, sockMat);
-    foot.scale.copy(sock.scale);
-    return { sock, shin: { leg, foot }, shoes: list.filter((m) => SHOE_PART.test(m.name)) };
-  };
-  const l = sideOf("L");
-  const r = sideOf("R");
-  return { shoes: [...l.shoes, ...r.shoes], socks: [l.sock, r.sock], shins: [l.shin, r.shin] };
 }
 
 const heldGeo = {
@@ -674,7 +675,7 @@ const noteGeo = {
  */
 function Upright({ arm, children }: { arm: { z: number; x: number }; children: React.ReactNode }) {
   return (
-    <group position={[0, -0.2, 0]}>
+    <group position={[0, -0.21, 0]}>
       <group rotation={[-arm.x, 0, -arm.z, "ZYX"]}>{children}</group>
     </group>
   );
@@ -757,5 +758,3 @@ function Held({ kind, calling }: { kind: ChibiHolding; calling: boolean }) {
     </group>
   );
 }
-
-useGLTF.preload(AVATAR_URL, DRACO_URL);

@@ -1,4 +1,11 @@
-import { OfficeDesign } from "@/factory/office-design";
+import { OfficeGreens, type GreenAt } from "@/factory/office-greens";
+import {
+  CityView,
+  LIFT_DOOR,
+  OfficeDesign,
+  OfficePictures,
+  type OfficePicture,
+} from "@/factory/office-design";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Billboard, useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
@@ -8,12 +15,14 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { box, FLAT, merge } from "@/factory/kit";
 import {
   BookRow,
+  deskLifeGeo,
   headphonesGeo,
   mergeAt,
   MONITOR_SCREEN,
   monitorStickiesGeo,
   ScreenBank,
   ServerRack,
+  type DeskLife,
   type ScreenSpec,
 } from "@/factory/office-parts";
 import { OfficeWelfareCorner } from "@/factory/office-perks";
@@ -89,7 +98,6 @@ import {
   START_AT,
   TABLE_BLOCK,
   WindowRain,
-  type OfficeTone,
 } from "@/stages/stage2/office-day-parts";
 import { CiBoard, KanbanBoard, WallCalendar } from "@/stages/stage2/office-wall";
 import { useTester } from "@/stages/stage2/tester-store";
@@ -223,19 +231,16 @@ const AT_LOCKER: JpPlace[] = [-3.2, -2.8, -2.4, -2.0].map((z) => ({
   r: -HALF,
   s: [0.4 / 0.3, 1, 1] as [number, number, number],
 }));
-/** 観葉植物（office/plant）: 窓ぎわ（前の 植木の 仕切りの 所に 2つずつ）・ソファの 横・へやの すみ。 */
-const AT_PLANT: Place[] = [
-  { p: [-6.62, 0, -2.6], r: 0.4 },
-  { p: [-6.62, 0, -1.8], r: 2.1, s: 0.9 },
-  { p: [-6.62, 0, 1.0], r: 1.2, s: 0.9 },
-  { p: [-6.62, 0, 1.8], r: 3.0 },
-  { p: [-2.9, 0, 4.62], r: 0.8, s: 1.05 },
-];
-/** へやの すみの 大きい 観葉植物（画質「軽い」では 置かない）。 */
-const AT_CORNER_PLANT: Place[] = [
-  { p: [-6.4, 0, -4.4], s: 1.15 },
-  { p: [6.5, 0, -4.45], r: 1.4 },
-  { p: [-6.4, 0, 4.4], r: 2.6, s: 0.95 },
+/** 観葉植物: 窓ぎわ（前の 植木の 仕切りの 所に 2つずつ）・ソファの 横・へやの すみ。 */
+const AT_PLANT: GreenAt[] = [
+  { p: [-6.6, 0, -2.6], r: 0.4, s: 0.85 },
+  { p: [-6.6, 0, -1.8], r: 2.1, s: 0.78 },
+  { p: [-6.6, 0, 1.0], r: 1.2, s: 0.78 },
+  { p: [-6.6, 0, 1.8], r: 3.0, s: 0.85 },
+  { p: [-2.9, 0, 4.55], r: 0.8, kind: "leafy", s: 0.95 },
+  { p: [-6.35, 0, -4.35], kind: "tree", s: 0.95 },
+  { p: [6.45, 0, -4.4], r: 1.4, kind: "palm", s: 0.95 },
+  { p: [-6.35, 0, 4.35], r: 2.6, kind: "palm", s: 0.9 },
 ];
 /** 分別の ごみ箱（station/recycle-box。駅と 同じ 1つの 箱を 3つ ならべて、前の 分別の ごみ箱と 同じ はば 1.2m）。 */
 const AT_RECYCLE: Place[] = [-1.32, -0.9, -0.48].map((z) => ({
@@ -245,11 +250,15 @@ const AT_RECYCLE: Place[] = [-1.32, -0.9, -0.48].map((z) => ({
 }));
 const AT_BIN: Place[] = [{ p: [3.3, 0, -4.65] }, { p: [6.6, 0, 1.95] }];
 const AT_ART: Place[] = [
-  { p: [0.35, 0.25, 4.87], r: Math.PI },
-  { p: [1.15, 0.25, 4.87], r: Math.PI },
   { p: [3.3, 0, -4.87] },
   { p: [6.87, 0.15, -1.25], r: -HALF },
   { p: [6.87, 0.15, -0.55], r: -HALF },
+];
+
+/** 手前の かべの 町の 絵。 */
+const TOWN_ART: OfficePicture[] = [
+  { at: [0.2, 1.72, 4.86], yaw: Math.PI, cell: 0 },
+  { at: [1.1, 1.72, 4.86], yaw: Math.PI, cell: 3 },
 ];
 
 /** 机の 画面（おくの 列は モニター、手前の 列は ノートパソコン。自分の 席は 別）。 */
@@ -287,33 +296,25 @@ const AT_HERB: Place[] = [
   { p: [MY_DESK[0] - 0.5, 0.72, 0.22], r: 0.6 },
 ];
 const STICKY_MONITORS = [0, 2, 3];
+/** 机ごとに ちがう くらしの 小物（おくの 列は -z 側に、手前の 列は +z 側に 座る）。 */
+const DESK_LIFE: { kind: DeskLife; p: [number, number, number]; r: number }[] = [
+  { kind: "photo", p: [BENCH_X[0]! - 0.6, 0.722, 0.18], r: 0.3 },
+  { kind: "pens", p: [BENCH_X[0]! + 0.44, 0.722, 0.14], r: 0 },
+  { kind: "photo", p: [BENCH_X[1]! + 0.6, 0.722, 0.17], r: -0.35 },
+  { kind: "plant", p: [BENCH_X[1]! - 0.62, 0.722, 0.16], r: 1 },
+  { kind: "notes", p: [BENCH_X[1]! + 0.38, 0.722, 0.32], r: 0.2 },
+  { kind: "pens", p: [BENCH_X[2]! + 0.6, 0.722, 0.15], r: 1.4 },
+  { kind: "photo", p: [BENCH_X[2]! - 0.62, 0.722, 0.18], r: 0.35 },
+  { kind: "photo", p: [BENCH_X[0]! - 0.58, 0.722, -0.3], r: Math.PI - 0.3 },
+  { kind: "plant", p: [BENCH_X[1]! - 0.6, 0.722, -0.26], r: 0 },
+  { kind: "pens", p: [BENCH_X[1]! + 0.62, 0.722, -0.24], r: 2 },
+  { kind: "photo", p: [BENCH_X[2]! + 0.6, 0.722, -0.28], r: Math.PI + 0.3 },
+  { kind: "notes", p: [BENCH_X[2]! - 0.52, 0.722, -0.42], r: 0.3 },
+  { kind: "plant", p: [BENCH_X[3]! + 0.66, 0.722, -0.22], r: 2 },
+];
 
 function useWaiting(id: string): boolean {
   return usePlay((s) => s.waitingFor === `click:${id}`);
-}
-
-/** 窓と空の板の間に収め、室内と同じ1回の描画にまとめる。 */
-function skyline(low: boolean, city: OfficeTone["city"]) {
-  const heights = [
-    0.38, 0.68, 0.5, 0.4, 0.83, 0.53, 0.34, 0.56, 0.47, 0.74, 0.52, 0.39, 0.64, 0.43,
-  ];
-  const colors = city.towers;
-  const lights = city.litEvery > 0;
-  return heights.flatMap((h, i) => {
-    const z = (i - 6.5) * 0.72;
-    const tower = box(0.06, h, 0.69, colors[i % 3]!, { pos: [-7.07, 0.9 + h / 2, z] });
-    if (low && (!lights || i % 2)) return [tower];
-    const floors = Array.from({ length: Math.floor(h / 0.12) }, (_, j) =>
-      box(0.012, 0.045, 0.53, lights && (i + j) % city.litEvery === 0 ? city.lit : city.glass, {
-        pos: [-7.034, 0.9 + h - 0.08 - j * 0.12, z],
-      }),
-    );
-    return [
-      tower,
-      ...floors,
-      box(0.04, 0.055, 0.28, colors[i % 3]!, { pos: [-7.07, 0.927 + h, z + 0.11] }),
-    ];
-  });
 }
 
 /** 動かない家具と窓枠の陰は床1枚にまとめる。床のクリックには反応させない。 */
@@ -590,16 +591,18 @@ export function OfficeFloorScene() {
   const geo = useMemo(
     () =>
       merge([
-        ...skyline(low, tone.city),
         ...officeTrim(low),
         // 仕事の掲示板は青緑、お茶のコーナーは木の色でひとまとまりにする。
-        box(4.1, 3.24, 0.012, "#457c7c", { pos: [-1.34, 1.62, -4.891] }),
+        box(4.1, 3.24, 0.012, "#79bdb1", { pos: [-1.34, 1.62, -4.891], surf: "fabric" }),
+        ...[-2.24, -1.34, -0.44].map((x) =>
+          box(0.012, 3.24, 0.016, "#5b9d93", { pos: [x, 1.62, -4.89] }),
+        ),
         box(3.15, 3.24, 0.004, "#eed1a5", { pos: [2.29, 1.62, -4.897] }),
         box(14, 0.15, 0.19, "#b6835c", { pos: [0, 3.16, -4.8] }),
         box(0.33, 0.14, 10, "#bc8e69", { pos: [-6.75, 2.78, 0] }),
         // 床の下地（表面は OfficeDesign の寄せ木）
         box(14, 0.1, 10, "#e2b87c", { pos: [0, -0.052, 0] }),
-        box(14, 0.1, 10, "#fffdf7", { pos: [0, 3.3, 0] }),
+        box(14, 0.1, 10, "#fffdf7", { pos: [0, 3.3, 0], surf: "ceiling" }),
         // おくの かべ（会議室A の 戸の 所は あける）
         box(DOOR_A_X - 0.55 + 7, 3.3, 0.2, "#fffaf0", {
           pos: [(-7 + DOOR_A_X - 0.55) / 2, 1.65, -5],
@@ -622,7 +625,7 @@ export function OfficeFloorScene() {
         box(0.03, 0.09, 10, "#f2ebe0", { pos: [-6.89, 0.045, 0] }),
         box(0.03, 0.09, 10, "#f2ebe0", { pos: [6.89, 0.045, 0] }),
       ]),
-    [low, tone],
+    [low],
   );
 
   // 光のラインと机の上の照明は、光源や反射処理を足さず1回で描く。
@@ -639,7 +642,7 @@ export function OfficeFloorScene() {
       ...ISLANDS.flatMap((x) => [
         box(3.15, 0.018, 0.018, "#50606b", { pos: [x, 0.7, 0.775] }),
         ...[-2.4, 0, 2.4].flatMap((z) => [
-          box(2.88, 0.065, 0.31, "#537580", { pos: [x, 3.21, z] }),
+          box(2.88, 0.065, 0.31, "#c99a6c", { pos: [x, 3.21, z] }),
           box(2.82, 0.021, 0.26, white, { pos: [x, 3.17, z] }),
           box(2.86, 0.013, 0.32, "#ba9679", { pos: [x, 3.2, z] }),
         ]),
@@ -655,6 +658,8 @@ export function OfficeFloorScene() {
           monitorStickiesGeo(),
           STICKY_MONITORS.map((i) => ({ p: AT_MONITOR[i]!.p, r: AT_MONITOR[i]!.r })),
         ),
+        // みんなの 机の くらし（写真立て・ペン立て・付せんの たば・小さな 植木）
+        ...DESK_LIFE.map(({ kind, p, r }) => mergeAt(deskLifeGeo(kind), [{ p, r }])),
       ]),
     [],
   );
@@ -737,6 +742,7 @@ export function OfficeFloorScene() {
       ) : (
         <GreySky rain={skyKind === "rain"} />
       )}
+      <CityView x={-7.12} w={10.4} top={2.72} bottom={0.9} tone={tone.town} />
       {skyKind === "rain" && <WindowRain />}
       {/* 季節の かざり・みんなの 台（おみやげ）・自分の 机に ふえて いく 物 */}
       <OfficeDayProps decor={day.decor} sweets={day.sweets} desk={day.desk} myDeskX={MY_DESK[0]} />
@@ -795,9 +801,10 @@ export function OfficeFloorScene() {
       <JpProp url="office/sofa" position={[-4.6, 0, 4.48]} rotationY={Math.PI} />
       <Prop url="home/rug" position={[-4.6, 0, 3.55]} />
       {!low && <JpProp url="office/coat-rack" position={[4.6, 0, 4.6]} />}
-      <JpMany url="office/plant" at={AT_PLANT} />
+      <OfficeGreens at={AT_PLANT} />
       {/* 情報セキュリティの 研修では、右の かべの 額の 絵を 外す（研修の ポスターと 同じ 所に なるため） */}
-      <Many url="home/wall-art" at={security ? AT_ART.slice(0, 3) : AT_ART} />
+      <OfficePictures list={TOWN_ART} />
+      <Many url="home/wall-art" at={security ? AT_ART.slice(0, 1) : AT_ART} />
 
       {/* 名前の 無い 社員（日によって いる 所が ちがう。office-day-parts.tsx の CREW）。地震の そなえでは bosai-parts.tsx */}
       {!bosai && (
@@ -814,12 +821,10 @@ export function OfficeFloorScene() {
         </Suspense>
       )}
 
-      {!low && <JpMany url="office/plant" at={AT_CORNER_PLANT} />}
-
       {/* エレベーターの 戸（はじめに 立つ 所の うしろ） */}
       <mesh position={[3.2, 1.1, 4.88]}>
         <boxGeometry args={[1.2, 2.2, 0.06]} />
-        <meshStandardMaterial color="#b9bec6" metalness={0.3} roughness={0.45} />
+        <meshStandardMaterial color={LIFT_DOOR} />
       </mesh>
       <CanvasPanel
         width={1.6}

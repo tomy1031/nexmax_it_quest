@@ -77,6 +77,8 @@ import { drawInkan } from "@/factory/inkan";
 import type { InkanSpec } from "@/lib/inkan";
 import { InkanMark } from "@/ui/InkanMark";
 import { InkanOsu } from "@/ui/InkanOsu";
+import { GlossOff } from "@/ui/GlossOff";
+import { seigaiha } from "@/ui/wagara";
 import { RubyText } from "@/ui/RubyText";
 import { StarRating } from "@/ui/StarRating";
 import { useAvatarPortrait } from "@/ui/use-photo";
@@ -235,6 +237,9 @@ function certOf(stageId: string) {
   return CERT[stageId] ?? CERT.stage1!;
 }
 
+/** 賞状の 紙の すかし（青海波。とても うすい 金色）。 */
+const SEIGAIHA = seigaiha("rgba(233,201,122,.28)");
+
 function dateText(iso?: string): string {
   const d = iso ? new Date(iso) : new Date();
   return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
@@ -301,148 +306,166 @@ export function Certificate({
 
   return (
     <div
-      className="pop text-ink relative w-full max-w-[820px] overflow-hidden rounded-[26px] bg-[linear-gradient(180deg,#fffef9_0%,#fdf8ec_65%,#f8fbf9_100%)] shadow-[0_20px_50px_rgba(74,52,38,0.22)] sm:aspect-[1018/734]"
+      className="pop text-ink flex w-full max-w-[810px] flex-col gap-3"
       data-testid="certificate"
     >
-      {/* nanobanana 3 の金と桜と紙ふぶきの飾り枠（比率 1018:734 を保ち縦横に引き伸ばさない） */}
-      <img
-        src={`${BASE}img/ui/cert-frame.webp`}
-        alt=""
-        className="pointer-events-none absolute inset-0 z-10 h-full w-full object-fill"
-      />
-      <div className="relative z-20 flex h-full flex-col justify-between px-10 pt-[12.2%] pb-[11.2%] sm:px-[9.5%]">
-        {/* 見本準拠の ヘッダー（NEXMAX IT QUEST ＋ ✦ 修了証 ✦） */}
-        <div className="flex flex-col items-center gap-0 text-center">
-          <p className="text-[11px] font-black tracking-[0.34em] text-[#b4831a]">NEXMAX IT QUEST</p>
-          <h2 className="text-ink flex items-center gap-3 text-3xl font-black tracking-[0.18em] sm:text-[36px]">
-            <span aria-hidden className="text-xl text-[#f0ba3c]">
-              ✦
-            </span>
-            <RubyText text={t("cert.title")} />
-            <span aria-hidden className="text-xl text-[#f0ba3c]">
-              ✦
-            </span>
-          </h2>
-        </div>
-
-        {/* 見本準拠の 2カラム構成（左：公式ネクマックス丸メダル＋金メダル＋日付 / 右：氏名・ステージ・ことば・3Dボタン） */}
-        <div className="grid w-full flex-1 grid-cols-1 items-center gap-5 sm:grid-cols-[185px_1fr]">
-          {/* 左列：二重金リングの丸メダル＋金リボンメダル＋日付 */}
-          <div className="flex flex-col items-center gap-1.5">
-            <div className="grid h-34 w-34 place-items-center overflow-hidden rounded-full border-[4px] border-[#e8c362] bg-[radial-gradient(circle_at_35%_30%,#ffffff_0%,#dff5ff_55%,#dcf7ea_100%)] shadow-[0_8px_18px_rgba(180,132,32,0.2)] ring-[5px] ring-[#fdf5df]">
-              {photo ? (
-                <img
-                  src={photo}
-                  alt=""
-                  data-testid="cert-face"
-                  className="h-full w-full scale-110 object-contain pt-1"
-                />
-              ) : (
-                <img
-                  src={`${BASE}img/nexmax/hello.webp`}
-                  alt=""
-                  className="h-26 w-26 object-contain drop-shadow"
-                />
-              )}
-            </div>
-            <img
-              src={`${BASE}img/ui/cert-medal.webp`}
-              alt=""
-              className="h-14 w-auto drop-shadow-[0_4px_6px_rgba(166,116,20,0.26)]"
-            />
-            <p className="text-cocoa/80 text-xs font-extrabold tracking-widest">{date}</p>
-            {progress?.cleared && <StarRating stars={progress.stars ?? 5} testid="cert-stars" />}
+      <div
+        className="relative w-full overflow-hidden rounded-[var(--r-card)] bg-[#fffdf4] shadow-[var(--lift)] sm:aspect-[1018/734]"
+        style={{ backgroundImage: SEIGAIHA, backgroundSize: "56px 28px" }}
+      >
+        {/* nanobanana 3 の金と桜と紙ふぶきの飾り枠（比率 1018:734 を保ち縦横に引き伸ばさない） */}
+        <img
+          src={`${BASE}img/ui/cert-frame.webp`}
+          alt=""
+          className="pointer-events-none absolute inset-0 z-10 h-full w-full object-fill"
+        />
+        <div className="relative z-20 flex h-full flex-col gap-2 px-10 pt-[12%] pb-[9.5%] sm:px-[9.5%]">
+          {/* 見本準拠の ヘッダー（NEXMAX IT QUEST ＋ ✦ 修了証 ✦） */}
+          <div className="flex flex-col items-center gap-0 text-center">
+            <p className="text-[11px] font-black tracking-[0.34em] text-[#b4831a]">
+              NEXMAX IT QUEST
+            </p>
+            <h2 className="text-ink flex items-center gap-3 text-4xl font-black tracking-[0.18em] sm:text-[44px]">
+              <span aria-hidden className="text-xl text-[#f0ba3c]">
+                ✦
+              </span>
+              <GlossOff>
+                <RubyText text={t("cert.title")} />
+              </GlossOff>
+              <span aria-hidden className="text-xl text-[#f0ba3c]">
+                ✦
+              </span>
+            </h2>
           </div>
 
-          {/* 右列：氏名・ステージ・本文・きょうのことば（枠なしやわらかパステルタグ）・3Dボタン */}
-          <div className="flex min-w-0 flex-col gap-2 text-center sm:text-left">
-            <div className="flex flex-col gap-0.5">
-              <p className="text-cocoa text-xs font-extrabold sm:text-sm">
-                <RubyText text={t("cert.company")} />
-              </p>
-              <div className="flex items-center justify-center gap-3 sm:justify-start">
-                <p className="min-w-0 text-2xl leading-tight font-black tracking-wide sm:text-[28px]">
-                  {profile.name}
+          {/* 見本準拠の 2カラム構成（左：公式ネクマックス丸メダル＋金メダル＋日付 / 右：氏名・ステージ・ことば・3Dボタン） */}
+          <div className="grid w-full flex-1 grid-cols-1 items-center gap-x-4 gap-y-2 sm:grid-cols-[9.5rem_1fr_7.5rem]">
+            {/* 左列：二重金リングの丸メダル＋金リボンメダル＋日付 */}
+            <div className="flex flex-col items-center gap-1.5">
+              <div className="grid h-34 w-34 place-items-center overflow-hidden rounded-full border-[4px] border-[#e8c362] bg-[radial-gradient(circle_at_35%_30%,#ffffff_0%,#dff5ff_55%,#dcf7ea_100%)] shadow-[0_8px_18px_rgba(180,132,32,0.2)] ring-[5px] ring-[#fdf5df]">
+                {photo ? (
+                  <img
+                    src={photo}
+                    alt=""
+                    data-testid="cert-face"
+                    className="h-full w-full scale-110 object-contain pt-1"
+                  />
+                ) : (
+                  <img
+                    src={`${BASE}img/nexmax/hello.webp`}
+                    alt=""
+                    className="h-26 w-26 object-contain drop-shadow"
+                  />
+                )}
+              </div>
+            </div>
+
+            {/* 右の 列（画面では 3つ目）: 金の メダル・日付・星 */}
+            <div className="order-last flex flex-col items-center gap-1.5 sm:col-start-3 sm:row-start-1">
+              <img
+                src={`${BASE}img/ui/cert-medal.webp`}
+                alt=""
+                className="h-20 w-auto drop-shadow-[0_4px_6px_rgba(166,116,20,0.26)]"
+              />
+              <p className="text-cocoa text-sm font-extrabold tracking-widest">{date}</p>
+              {progress?.cleared && <StarRating stars={progress.stars ?? 5} testid="cert-stars" />}
+            </div>
+
+            {/* 右列：氏名・ステージ・本文・きょうのことば（枠なしやわらかパステルタグ）・3Dボタン */}
+            <div className="contents">
+              <div className="flex min-w-0 flex-col gap-1 text-center sm:col-start-2 sm:row-start-1">
+                <p className="text-cocoa text-sm leading-relaxed font-extrabold">
+                  <GlossOff>
+                    <RubyText text={t("cert.company")} />
+                  </GlossOff>
                 </p>
-                {stamped && <InkanMark spec={stamped} size={50} testid="cert-inkan-mark" />}
+                <div className="flex items-center justify-center gap-3">
+                  <p className="min-w-0 border-b-2 border-[#e8c362] px-4 text-3xl leading-snug font-black tracking-wide sm:text-[34px]">
+                    {profile.name}
+                  </p>
+                  {stamped && <InkanMark spec={stamped} size={50} testid="cert-inkan-mark" />}
+                </div>
+                <p className="pt-1 text-lg leading-relaxed font-black text-[var(--c-teal)]">
+                  <GlossOff>
+                    <RubyText text={t(cert.stage)} />
+                  </GlossOff>
+                </p>
+                <p className="text-cocoa text-sm leading-[1.8] font-bold">
+                  <RubyText text={t(cert.body)} />
+                </p>
               </div>
-              <p className="text-sm font-extrabold text-[#2a869e] sm:text-base">
-                <RubyText text={t(cert.stage)} />
-              </p>
-              <p className="text-cocoa/90 text-xs leading-[1.7] font-bold sm:text-[13px]">
-                <RubyText text={t(cert.body)} />
-              </p>
-            </div>
 
-            <div className="rounded-[18px] bg-[#f7efe0] px-3.5 py-2">
-              <p className="mb-1 text-[11px] font-extrabold tracking-wider text-[#9c6f18]">
-                <RubyText text={t("cert.words")} />
-              </p>
-              <div className="flex flex-wrap justify-center gap-1.5 sm:justify-start">
-                {cert.words.map((w, idx) => (
-                  <span
-                    key={w.word}
-                    className={`inline-flex items-baseline gap-1 rounded-full px-2.5 py-0.5 text-xs font-extrabold sm:text-[12.5px] ${chipTones[idx % chipTones.length]}`}
-                  >
-                    <RubyText text={w.word} />
-                    <span className="text-[11px] font-bold opacity-75">({w.en})</span>
-                  </span>
-                ))}
+              <div className="rounded-[var(--r-box)] bg-[#f7efe0]/85 px-4 pt-2.5 pb-2 text-center sm:col-span-3">
+                <p className="mb-1 text-xs font-extrabold tracking-wider text-[#8a5f10]">
+                  <RubyText text={t("cert.words")} />
+                </p>
+                <div className="flex flex-wrap justify-center gap-1.5">
+                  {cert.words.map((w, idx) => (
+                    <span
+                      key={w.word}
+                      className={`inline-flex items-baseline gap-1 rounded-full px-2.5 py-0.5 text-xs font-extrabold sm:text-[12.5px] ${chipTones[idx % chipTones.length]}`}
+                    >
+                      <RubyText text={w.word} />
+                      <span className="text-[11px] font-bold opacity-75">({w.en})</span>
+                    </span>
+                  ))}
+                </div>
               </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-0.5 sm:justify-end">
-              {inkan && !stamped && (
-                <button
-                  type="button"
-                  className="btn btn-sub rounded-full px-5 py-1.5 text-sm"
-                  onClick={() => setStamping(true)}
-                  data-testid="cert-inkan"
-                >
-                  <RubyText text={t("inkan.certButton")} />
-                </button>
-              )}
-              <button
-                type="button"
-                className="btn btn-sub rounded-full px-5 py-1.5 text-sm"
-                onClick={() => void save()}
-                disabled={saving}
-              >
-                <RubyText text={t("cert.save")} />
-              </button>
-              <button
-                type="button"
-                className={`${next ? "btn btn-sub" : "btn btn-primary"} rounded-full px-5 py-1.5 text-sm`}
-                onClick={onClose}
-                data-testid="cert-close"
-              >
-                <RubyText text={t(backKey)} />
-              </button>
-              {next && (
-                <button
-                  type="button"
-                  className="btn btn-primary rounded-full px-5 py-1.5 text-sm"
-                  onClick={next.go}
-                  disabled={next.disabled}
-                  data-testid="cert-next"
-                >
-                  <RubyText text={next.label} />
-                </button>
-              )}
             </div>
           </div>
         </div>
+      </div>
+
+      {/* ボタンは 賞状の 外（下）に 置く */}
+      <div className="flex flex-wrap items-center justify-center gap-2.5">
+        {inkan && !stamped && (
+          <button
+            type="button"
+            className="btn btn-sub px-5 pt-2.5 pb-1.5 text-base leading-snug"
+            onClick={() => setStamping(true)}
+            data-testid="cert-inkan"
+          >
+            <RubyText text={t("inkan.certButton")} />
+          </button>
+        )}
+        <button
+          type="button"
+          className="btn btn-sub px-5 pt-2.5 pb-1.5 text-base leading-snug"
+          onClick={() => void save()}
+          disabled={saving}
+        >
+          <RubyText text={t("cert.save")} />
+        </button>
+        <button
+          type="button"
+          className={`btn ${next ? "btn-sub" : "btn-primary"} px-5 pt-2.5 pb-1.5 text-base leading-snug`}
+          onClick={onClose}
+          data-testid="cert-close"
+        >
+          <RubyText text={t(backKey)} />
+        </button>
+        {next && (
+          <button
+            type="button"
+            className="btn btn-primary px-5 pt-2.5 pb-1.5 text-base leading-snug"
+            onClick={next.go}
+            disabled={next.disabled}
+            data-testid="cert-next"
+          >
+            <RubyText text={next.label} />
+          </button>
+        )}
       </div>
       {stamping &&
         inkan &&
         createPortal(
           <div
-            className="fixed inset-0 z-[90] grid place-items-center overflow-y-auto bg-[#2b2019]/60 p-3"
+            className="veil fixed inset-0 z-[90] grid place-items-center overflow-y-auto p-3"
             role="dialog"
             aria-modal="true"
             data-testid="cert-inkan-dialog"
           >
-            <div className="text-ink w-full max-w-2xl rounded-[24px] bg-[#fffdf8] p-4 shadow-2xl">
+            <div className="text-ink w-full max-w-2xl rounded-[var(--r-card)] border-4 border-white bg-[var(--paper)] p-5 shadow-[var(--lift)]">
               <InkanOsu
                 spec={inkan}
                 onDone={() => {

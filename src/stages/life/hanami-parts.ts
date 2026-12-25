@@ -3,13 +3,18 @@ import { block, box, cyl, merge, paint } from "@/factory/kit";
 import {
   b,
   bud,
+  chochin,
+  lawnPaint,
+  petalDrift,
   pool,
   post,
   random,
+  soilPath,
   type PaintFloor,
   type Parts,
 } from "@/stages/travel-art/drawing";
 import { shade } from "@/stages/travel-art/garden";
+import type { TreeAt } from "@/factory/foliage";
 import type { V3 } from "@/three/layout";
 
 /** 花見の 公園（HanamiScene）の 形と 地面の 絵。箱と 円柱で 作る。 */
@@ -47,6 +52,18 @@ export const EDGE_TREES = Array.from({ length: 14 }, (_, i) => ({
   s: 1.4 + (i % 3) * 0.14,
   r: i * 2.3,
 }));
+/** ぜんぶの 木（花見の 桜・川の むこう・奥の 林）。 */
+export const GROVE: readonly TreeAt[] = [
+  ...TREES.map((t): TreeAt => ({ kind: "sakura", ...t })),
+  ...EDGE_TREES.map((t): TreeAt => ({ kind: "sakura", far: true, ...t })),
+  ...FAR_TREES.map((t): TreeAt => ({ kind: "sakura", far: true, ...t })),
+  ...Array.from({ length: 16 }, (_, i): TreeAt => ({
+    kind: "round",
+    far: true,
+    p: i < 10 ? [-9 + i * 4.2, 0, -28 - (i % 2) * 3] : [22 + (i % 2) * 2.4, 0, -22 + (i - 10) * 6],
+    s: 1.5 + (i % 3) * 0.25,
+  })),
+];
 /** 大きい 木の 根もと（えらんでは いけない 場所）。 */
 export const ROOT: [number, number] = [5.6, -5.75];
 
@@ -274,33 +291,42 @@ export function stallGeometry(): THREE.BufferGeometry {
   return merge(p);
 }
 
-/** ちょうちんの 列（柱と 柱の 間の ひもに 下げる）。 */
+/** ちょうちんの 列（柱と 柱の 間の ひもに 下げる。いちばん 手前の 柱は 道から はなす）。 */
 export function lanternGeometry(low: boolean): THREE.BufferGeometry {
   const p: Parts = [];
-  for (const x of [-1.95, 1.95]) {
-    for (let k = 0; k < 6; k += 1) p.push(post(x, 1.5, 8.6 - k * 4.6, 0.045, 3.0, "#8a5a44", 7));
+  const gap = 4.6;
+  const row = (k: number) => (k === 0 ? 3.05 : 1.95);
+  for (const s of [-1, 1]) {
+    for (let k = 0; k < 6; k += 1) {
+      const [x, z] = [s * row(k), 8.6 - k * gap];
+      p.push(post(x, 1.52, z, 0.045, 3.04, "#b98a63", 8));
+      p.push(bud(x, 3.08, z, 0.07, 0.07, 0.07, "#e9c98f", 0, null));
+    }
     for (let k = 0; k < 5; k += 1) {
-      const z0 = 8.6 - k * 4.6;
+      const z0 = 8.6 - k * gap;
+      const x = (t: number) => s * THREE.MathUtils.lerp(row(k), row(k + 1), t);
+      const y = (t: number) => 3.02 - Math.sin(t * Math.PI) * 0.36;
       const n = low ? 3 : 4;
       for (let i = 0; i < n; i += 1) {
         const t = (i + 0.5) / n;
-        const y = 2.86 - Math.sin(t * Math.PI) * 0.34;
-        const z = z0 - t * 4.6;
-        const c = (i + k) % 2 ? "#fff2e2" : "#f27d9d";
-        p.push(bud(x, y, z, 0.15, 0.19, 0.15, c));
-        p.push(cyl(0.075, 0.035, "#4a3630", { pos: [x, y + 0.18, z] }, 8));
-        p.push(cyl(0.065, 0.035, "#4a3630", { pos: [x, y - 0.18, z] }, 8));
+        const c = (i + k) % 2 ? "#fff4e4" : "#ff8fae";
+        p.push(...chochin(x(t), y(t) - 0.24, z0 - t * gap, 0.15, 0.36, c));
       }
       for (let i = 0; i < 6; i += 1) {
-        const y = (t: number) => 2.98 - Math.sin(t * Math.PI) * 0.34 + 0.06;
         const [a, c] = [i / 6, (i + 1) / 6];
-        const l = Math.hypot(4.6 / 6, y(c) - y(a));
+        const from = new THREE.Vector3(x(a), y(a), z0 - a * gap);
+        const to = new THREE.Vector3(x(c), y(c), z0 - c * gap);
+        const d = to.clone().sub(from);
+        const l = d.length();
         p.push(
-          b(x, (y(a) + y(c)) / 2, z0 - ((a + c) / 2) * 4.6, 0.015, 0.015, l, "#6b4a3c", [
-            Math.atan2(y(c) - y(a), 4.6 / 6),
-            0,
-            0,
-          ]),
+          box(0.014, 0.014, l, "#8a6a55", { surf: null })
+            .applyQuaternion(
+              new THREE.Quaternion().setFromUnitVectors(
+                new THREE.Vector3(0, 0, 1),
+                d.divideScalar(l),
+              ),
+            )
+            .translate((from.x + to.x) / 2, (from.y + to.y) / 2, (from.z + to.z) / 2),
         );
       }
     }
@@ -335,16 +361,6 @@ export function farGeometry(low: boolean): THREE.BufferGeometry {
     for (let f = 0; f < floors; f += 1)
       p.push(b(x + 2.52, 1.7 + (f * (h - 1.6)) / floors, z, 0.05, 0.7, w * 0.78, "#8fb8d6"));
   }
-  // 公園の むこうの 林と 山
-  for (let i = 0; i < 22; i += 1) {
-    const back = i < 13;
-    const x = back ? -8 + i * 3.4 : 24 + (i % 2) * 2;
-    const z = back ? -30 - (i % 2) * 2 : -24 + (i - 13) * 4.4;
-    const s = 2.3 + (i % 3) * 0.6;
-    p.push(bud(x, s * 0.7, z, s * 1.15, s, s, ["#7fb87a", "#93c785", "#6fab74"][i % 3]!));
-  }
-  for (let i = 0; i < 6; i += 1)
-    p.push(bud(-14 + i * 12, -2, -62, 13, 13 + (i % 3) * 3, 6, i % 2 ? "#a9cfc4" : "#9cc6bd"));
   // 白い 橋
   p.push(b(-12.3, 2.0, -31, 14, 0.5, 3, "#f6efe4"));
   for (let i = 0; i < 4; i += 1)
@@ -390,33 +406,46 @@ export const boatGeo = merge([
   ),
 ]);
 
-/** 芝生と 道・花びらの じゅうたん。 */
+/** 芝生と、道の ふち・木の 根もとに たまった 花びら。 */
+export const LAWN_AREA = [-6.4, -18, 11.6, 11] as const;
 export const ground: PaintFloor = (ctx) => {
-  ctx.fillStyle = "#b9dc95";
-  ctx.fillRect(-6.4, -18, 18, 29);
+  lawnPaint(ctx, LAWN_AREA, 29, 160);
+  for (const t of TREES) {
+    shade(ctx, t.p[0], t.p[2], 2 * t.s);
+    petalDrift(ctx, t.p[0], t.p[2], 1.7 * t.s, 1.3 * t.s, 330, Math.round(t.p[2] * 9 + 200));
+  }
+  for (let z = -17; z < 11; z += 1.3)
+    for (const s of [-1, 1])
+      petalDrift(
+        ctx,
+        s * (1.98 + 0.12 * Math.sin(z * 2)),
+        z,
+        0.42,
+        1.1,
+        84,
+        Math.round(z * 31 + s),
+      );
   const rnd = random(29);
-  for (let i = 0; i < 80; i += 1)
-    pool(
-      ctx,
-      -6 + rnd() * 17.5,
-      -18 + rnd() * 29,
-      0.8 + rnd() * 1.6,
-      0.6 + rnd(),
-      rnd() > 0.5 ? "#a2ce7c70" : "#d3ebac80",
-    );
-  // 道
-  ctx.fillStyle = "#e6d6bb";
-  ctx.fillRect(-1.75, -18, 3.5, 29);
-  ctx.fillStyle = "#f3e8d3";
-  ctx.fillRect(-1.6, -18, 3.2, 29);
-  for (let i = 0; i < 90; i += 1)
-    pool(ctx, (rnd() - 0.5) * 3, -18 + rnd() * 29, 0.14, 0.1, "#cdbb9a80");
-  for (const t of TREES) shade(ctx, t.p[0], t.p[2], 1.9 * t.s, true);
-  // 散った 花びら（道の 上も）
-  for (let i = 0; i < 1500; i += 1) {
+  for (let i = 0; i < 700; i += 1) {
     ctx.fillStyle = ["#ffd0de", "#fff2f6", "#f8b3c8"][i % 3]!;
     ctx.beginPath();
-    ctx.ellipse(-6 + rnd() * 17, -18 + rnd() * 29, 0.045, 0.026, rnd() * 3, 0, Math.PI * 2);
+    ctx.ellipse(-6 + rnd() * 17, -18 + rnd() * 29, 0.04, 0.026, rnd() * 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+};
+/** 土の 道。 */
+export const PATH_AREA = [-2.1, -18, 2.1, 11] as const;
+export const path: PaintFloor = (ctx) => {
+  soilPath(ctx, PATH_AREA, 1.72);
+  for (let i = 0; i < 26; i += 1) {
+    const s = i % 2 ? 1 : -1;
+    petalDrift(ctx, s * (1.42 - (i % 5) * 0.09), -17 + i * 1.1, 0.26, 0.9, 60, i * 7 + 3);
+  }
+  const rnd = random(77);
+  for (let i = 0; i < 240; i += 1) {
+    ctx.fillStyle = ["#ffc7d8", "#fff2f6", "#f8b3c8"][i % 3]!;
+    ctx.beginPath();
+    ctx.ellipse((rnd() - 0.5) * 3.2, -18 + rnd() * 29, 0.036, 0.024, rnd() * 3, 0, 7);
     ctx.fill();
   }
 };

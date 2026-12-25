@@ -108,35 +108,35 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
 
   return (
     <div
-      className="glass-rainbow pop text-ink flex h-[min(72vh,var(--panel-h),560px)] w-full max-w-2xl flex-col overflow-hidden rounded-[30px]"
+      className="phone-body pop text-ink flex h-[min(94vh,var(--panel-h),660px)] w-full max-w-lg flex-col overflow-hidden"
       data-testid="report"
     >
-      <header className="flex items-center gap-3 bg-gradient-to-r from-[#22859c] via-[#1f758e] to-[#235d6e] px-4 py-3 text-white shadow-sm">
+      <header className="work-head flex items-center gap-3 px-6 pt-4 pb-3 text-white">
         <Avatar who="hendy" />
-        <span className="text-lg font-extrabold">
+        <span className="pt-1.5 text-xl font-black">
           <RubyText text={t("speaker.hendy")} />
         </span>
       </header>
       <div className="flex-1 overflow-y-auto px-4 py-3">
-        <div className="cream-box mb-3 rounded-2xl p-3.5">
-          <p className="text-lg font-extrabold">
+        <div className="sticky-note mb-4 px-5 pt-5 pb-3">
+          <p className="text-xl leading-snug font-black">
             <RubyText text={t("report.title")} />
           </p>
-          <p className="font-bold">
+          <p className="text-lg font-bold">
             <RubyText text={t(tx.help)} />
           </p>
           {!sent &&
             (!hint ? (
               <button
                 type="button"
-                className="btn btn-sub mt-1 text-sm"
+                className="btn btn-sub mt-2 min-h-11 text-base"
                 onClick={() => setHint(true)}
                 data-testid="report-hint"
               >
                 <RubyText text={t("report.delayHint")} />
               </button>
             ) : (
-              <p className="text-cocoa font-bold" data-testid="report-example">
+              <p className="text-lg font-extrabold text-[#8a3b22]" data-testid="report-example">
                 <RubyText text={t(tx.example)} />
               </p>
             ))}
@@ -144,13 +144,13 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
         {sent && (
           <>
             <div className="mb-3 flex justify-end">
-              <p className="text-ink max-w-[80%] rounded-2xl rounded-br-sm border border-[#a8e2c4] bg-[#dff7ea] px-4 py-2 text-lg font-bold">
+              <p className="text-ink max-w-[80%] rounded-2xl rounded-br-sm bg-[#c9efd6] px-4 pt-3 pb-1.5 text-lg font-bold">
                 {sent}
               </p>
             </div>
             <div className="pop mb-3 flex gap-2">
               <Avatar who="hendy" />
-              <div className="cream-box rounded-2xl rounded-bl-sm px-4 py-2 text-lg leading-[2.2] font-bold">
+              <div className="rounded-[1.4rem] rounded-bl-sm bg-white px-4 py-2 text-lg leading-[2.1] font-bold shadow-[var(--lift-s)]">
                 <RubyText text={t(delay ? "report.delayHendy1" : "report.hendy1", { nickname })} />
                 <br />
                 <RubyText text={t(tx.reply)} />
@@ -167,16 +167,16 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
           </>
         )}
       </div>
-      <footer className="flex flex-col gap-2 border-t-2 border-[#efe2c6] bg-[#fff9ec] p-3">
+      <footer className="flex flex-col gap-2 px-5 pt-2 pb-4">
         {error && (
-          <p className="font-extrabold text-[#c43a4b]" role="alert" data-testid="report-error">
+          <p className="say-ng text-lg" role="alert" data-testid="report-error">
             <RubyText text={t(error)} />
           </p>
         )}
         {sent ? (
           <button
             type="button"
-            className="btn btn-primary self-end"
+            className="btn btn-primary min-h-14 self-end px-8 text-xl"
             onClick={onDone}
             data-testid="report-close"
           >
@@ -185,7 +185,7 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
         ) : (
           <div className="flex gap-2">
             <input
-              className="input flex-1"
+              className="input min-h-14 min-w-0 flex-1 text-xl"
               value={text}
               placeholder={t("chat.inputPlaceholder")}
               onChange={(e) => {
@@ -197,7 +197,7 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
             />
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-primary min-h-14 px-6 text-xl"
               onClick={send}
               data-testid="report-send"
             >

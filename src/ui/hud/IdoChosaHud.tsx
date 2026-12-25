@@ -12,6 +12,7 @@ import {
 } from "@/stages/ido/chosa-store";
 import { MAP_BOX, ROADS, SOLIDS, SPOTS, WATER } from "@/stages/ido/castle-layout";
 import { usePlay } from "@/stages/play-store";
+import { EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 import { TipView } from "@/ui/hud/TipCard";
 
@@ -42,7 +43,7 @@ export function IdoChosaHud() {
   );
 }
 
-const BOX = "glass-light text-ink pop rounded-[22px] p-3";
+const BOX = "glass-light text-ink pop rounded-[var(--r-box)] px-4 pt-3 pb-3.5";
 
 function SpotCard({ id }: { id: string }) {
   const spot = chosaSpot(id);
@@ -50,7 +51,7 @@ function SpotCard({ id }: { id: string }) {
   if (!spot) return null;
   return (
     <div
-      className="pointer-events-auto absolute inset-0 z-[40] grid place-items-center bg-[#3b2c23]/35 p-4"
+      className="veil pointer-events-auto absolute inset-0 z-[40] grid place-items-center p-4"
       onClick={(e) => e.stopPropagation()}
     >
       <TipView
@@ -83,15 +84,15 @@ function WalkBar() {
       <p className="text-lg font-extrabold">
         <RubyText text={t("idoChosa.seen", { n: seen.length, all: CHOSA_SPOTS.length })} />
       </p>
-      <ul className="mt-1 flex flex-wrap gap-1">
+      <ul className="mt-1.5 flex flex-wrap gap-2">
         {CHOSA_SPOTS.map((s) => (
           <li
             key={s.id}
-            className={`rounded-full px-2 py-0.5 text-sm font-bold ${seen.includes(s.id) ? "bg-[#1f9b6c] text-white" : "bg-[#efe5d0] text-[#6e5648]"}`}
+            className={`grid h-10 w-10 place-items-center rounded-full text-2xl leading-none ${seen.includes(s.id) ? "bg-[#cdeedb] outline-3 outline-[#23875f]" : "bg-[#efe5d0] opacity-60"}`}
             data-testid={`chosa-seen-${s.id}`}
             data-seen={seen.includes(s.id) ? "1" : "0"}
           >
-            {s.icon}
+            <EmojiText text={s.icon} />
           </li>
         ))}
       </ul>
@@ -127,10 +128,7 @@ function PickBar() {
         <RubyText text={t("idoChosa.pickHelp")} />
       </p>
       {warn && (
-        <p
-          className="rounded-xl bg-[#fff2f2] px-3 py-1.5 text-base font-extrabold text-[#9b2430]"
-          data-testid="chosa-pick-warn"
-        >
+        <p className="say-ng text-base" data-testid="chosa-pick-warn">
           <RubyText text={t("idoChosa.pickWarn")} />
         </p>
       )}
@@ -162,17 +160,19 @@ function PlaceBar() {
   return (
     <div className={`${BOX} flex flex-col gap-2`} data-testid="chosa-place" data-spot={spot.id}>
       <p className="flex items-center gap-2 text-lg font-extrabold">
-        <span className="rounded-full bg-[#a8432c] px-2.5 py-0.5 text-sm text-white">
-          {t("idoChosa.placeStep", { n: cur + 1, all })}
-        </span>
+        <span className="tag tag-coral">{t("idoChosa.placeStep", { n: cur + 1, all })}</span>
         <RubyText text={spot.name} />
       </p>
       <p className="text-cocoa text-base font-bold">
         <RubyText text={t(spot.qr ? "idoChosa.placeAgain" : "idoChosa.placeHelp")} />
       </p>
       {n !== null && (
-        <div className="rounded-xl bg-[#e8f4ff] px-3 py-1.5" data-testid="chosa-passers" data-n={n}>
-          <p className="text-xl font-extrabold text-[#1f4f7a]">
+        <div
+          className="rounded-[1.1rem] bg-[#d6eef0] px-4 pt-2.5 pb-1.5"
+          data-testid="chosa-passers"
+          data-n={n}
+        >
+          <p className="text-xl font-extrabold text-[#1a6b76]">
             <RubyText text={t("idoChosa.passers", { n })} />
           </p>
           <p className="text-cocoa text-sm font-bold">
@@ -187,13 +187,9 @@ function PlaceBar() {
         </p>
       )}
       {warn && (
-        <p
-          className="rounded-xl border-2 border-[#e25868] bg-[#fff2f2] px-3 py-1.5 text-base font-extrabold text-[#7a1e28]"
-          data-testid="chosa-block"
-          data-block={warn}
-        >
+        <p className="say-ng text-base" data-testid="chosa-block" data-block={warn}>
           {warn !== "far" && (
-            <span className="mr-2 rounded-full bg-[#d94f61] px-2 py-0.5 text-xs text-white">
+            <span className="tag tag-coral mr-2">
               <RubyText text={t("idoChosa.blockLabel")} />
             </span>
           )}
@@ -203,7 +199,7 @@ function PlaceBar() {
       <div className="flex items-center gap-2">
         <button
           type="button"
-          className="btn btn-ghost min-h-10 px-3 text-base"
+          className="btn btn-sub min-h-10 px-3 text-base"
           disabled={cur === 0}
           onClick={() => chosaActions.prev()}
           data-testid="chosa-prev"
@@ -263,20 +259,20 @@ function ReviewBar() {
             <div className="min-w-0 flex-1">
               <p className="flex items-end justify-between gap-2">
                 <RubyText text={r.name} />
-                <span className="text-base font-extrabold whitespace-nowrap text-[#1f4f7a]">
+                <span className="text-base font-extrabold whitespace-nowrap text-[#1a6b76]">
                   <RubyText text={t("idoChosa.reviewN", { n: r.n })} />
                 </span>
               </p>
-              <span className="block h-2 rounded-full bg-[#dbe6ef]">
+              <span className="block h-3 rounded-full bg-[#efe5d0]">
                 <span
-                  className="block h-2 rounded-full bg-[#2f7db0]"
+                  className="block h-3 rounded-full bg-[#3a9ba8]"
                   style={{ width: `${(r.n / max) * 100}%` }}
                 />
               </span>
             </div>
             <button
               type="button"
-              className="btn btn-ghost min-h-9 px-2 text-sm"
+              className="btn btn-sub min-h-9 px-2 text-sm"
               onClick={() => chosaActions.redo(i)}
               data-testid={`chosa-redo-${r.id}`}
             >
@@ -317,7 +313,7 @@ function HandMap() {
         width={W * 0.85}
         height={H * 0.85}
         viewBox={`0 0 ${W} ${H}`}
-        className="shrink-0 rounded-xl bg-[#d7ecc2]"
+        className="shrink-0 rounded-[1.1rem] bg-[#d7ecc2]"
         role="img"
         aria-label={t("idoChosa.mapTitle")}
       >
@@ -419,7 +415,7 @@ function HandMap() {
             return (
               <li key={id} className={current === id ? "text-[#a8432c]" : ""}>
                 {i + 1}. <RubyText text={chosaSpot(id)?.name ?? id} />
-                {n !== null && <span className="ml-1 text-[#1f4f7a]">（{n}）</span>}
+                {n !== null && <span className="ml-1 text-[#1a6b76]">（{n}）</span>}
               </li>
             );
           })}

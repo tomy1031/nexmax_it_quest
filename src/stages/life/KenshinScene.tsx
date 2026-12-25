@@ -1,7 +1,8 @@
+import { OfficeGreens, type GreenAt } from "@/factory/office-greens";
 import { Suspense, useEffect, useMemo, useState } from "react";
+import { ArtQuads, type ArtItem } from "@/factory/art";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { FLAT } from "@/factory/kit";
-import { Prop } from "@/factory/props";
 import { drawRuby, measureRuby } from "@/factory/text-canvas";
 import { ContactShadow, WallAoStrip } from "@/factory/wood-texture";
 import { stoneFloor, WallPicture } from "@/factory/room-finish";
@@ -18,6 +19,7 @@ import {
   KENSHIN_SHOTS,
   KENSHIN_WALK,
   NAME_POS,
+  POSTER_ZS,
   RECEPTION_POS,
   roomGeometry,
   ROOM_D,
@@ -56,6 +58,13 @@ import { placePlayer } from "@/three/player";
  *   演出（fx）: st-1〜st-4（その ブースの 中に 立つ）
  */
 const STATIONS = [1, 2, 3, 4] as const;
+/** 左の かべの 健康の 絵（体を うごかす・野菜・よく ねる）。 */
+const POSTERS: ArtItem[] = POSTER_ZS.map((z, cell) => ({
+  at: [-5.466, 1.78, z],
+  size: [0.62, 0.81],
+  yaw: Math.PI / 2,
+  cell,
+}));
 /** 明るい 市松の 床と、入口の マット。 */
 const FLOOR: [number, number, number, number] = [
   -ROOM_W / 2,
@@ -80,6 +89,12 @@ const floor = stoneFloor(FLOOR, {
     for (let k = 0; k < 8; k += 1) ctx.fillRect(DOOR_X - 0.66 + k * 0.17, 3.27, 0.09, 0.56);
   },
 });
+
+/** 植木（右の かべぎわ）。 */
+const GREENS: GreenAt[] = [
+  { p: [5.0, 0, 3.4], kind: "leafy" },
+  { p: [5.1, 0, -0.9], kind: "palm" },
+];
 
 export function KenshinScene() {
   useSceneLayout({
@@ -150,6 +165,7 @@ export function KenshinScene() {
         position={[5.46, 1.85, 2.9]}
         yaw={-Math.PI / 2}
       />
+      <ArtQuads name="health-posters" items={POSTERS} grid={[3, 1]} />
       <WalkSurface size={[ROOM_W, ROOM_D]} center={[0, 0]} />
 
       {/* 会場の 名前（受付の うしろの かべ）と 受付の 札 */}
@@ -186,7 +202,7 @@ export function KenshinScene() {
           });
         }}
       />
-      {/* 天井から 下がる 受付の 札（入口から 読める） */}
+      {/* 左の かべから 出した 受付の 札（入口から 読める） */}
       <CanvasPanel
         width={1.1}
         height={0.38}
@@ -269,6 +285,7 @@ export function KenshinScene() {
         <group key={x} position={[x, 0, WAIT_Z]} rotation={[0, Math.PI, 0]}>
           <Suspense fallback={null}>
             <Chibi
+              detail="far"
               config={npcLook([4, 12, 6][i]!, i === 1 ? "suit" : "casual")}
               motion={i === 2 ? "phone" : "sitting"}
               phase={i * 1.1}
@@ -276,8 +293,7 @@ export function KenshinScene() {
           </Suspense>
         </group>
       ))}
-      <Prop url="home/plant" position={[5.0, 0, 3.4]} />
-      <Prop url="home/plant" position={[0.5, 0, 0.6]} />
+      <OfficeGreens at={GREENS} />
       <Ready />
     </>
   );

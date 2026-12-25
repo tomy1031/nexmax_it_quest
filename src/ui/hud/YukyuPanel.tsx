@@ -23,6 +23,8 @@ import type { FieldResult } from "@/lib/paper-form";
 import { RubyText } from "@/ui/RubyText";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { DoneButton, Feedback, GREEN, NAVY, RED, Stamp } from "@/ui/hud/kintai-ui";
+import { MateAsk } from "@/ui/hud/panel-parts";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 
 /**
  * 有給休暇（ステージ yukyu。docs/design/12_1日目の流れ.md §6 の 11）の 勤怠の 画面の 中身。KintaiPanel の 見出しの 下に 出す。
@@ -48,12 +50,12 @@ export function YukyuBody({ mode, onDone }: { mode: string; onDone: () => void }
 function Balance({ days }: { days: number }) {
   return (
     <div
-      className="flex items-center gap-3 rounded-2xl border-2 border-[#b9c7dc] bg-white px-4 py-3"
+      className="paper-card flex items-center gap-3 px-4 py-3"
       data-testid="yukyu-balance"
       data-days={days}
     >
       <span aria-hidden className="text-4xl">
-        🌴
+        <EmojiPic ch="🌴" />
       </span>
       <span className="font-extrabold" style={{ color: NAVY }}>
         <RubyText text={t("yukyu.left")} />
@@ -83,11 +85,13 @@ function Morau({ onDone }: { onDone: () => void }) {
     playSfx(r === "ok" ? "ok" : "ng");
   };
   return (
-    <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto p-3 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto px-5 pt-4 pb-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div className="flex flex-col gap-3">
         <Balance days={0} />
-        <p className="flex items-center gap-2 rounded-2xl bg-[#eef3fa] px-4 py-2 text-lg font-extrabold">
-          <span aria-hidden>🏢</span>
+        <p className="flex items-center gap-2 rounded-[1.4rem] bg-[#fbeed0] px-4 pt-3 pb-1.5 text-lg leading-snug font-extrabold">
+          <span aria-hidden>
+            <EmojiPic ch="🏢" />
+          </span>
           <RubyText text={t("yukyu.hire")} />
           <span className="ml-auto tabular-nums">
             <RubyText text={md(new Date(year, HIRE_MONTH - 1, 1))} />
@@ -95,13 +99,12 @@ function Morau({ onDone }: { onDone: () => void }) {
         </p>
         {/* 決まりの 札（2段目で 光る） */}
         <div
-          className="flex flex-col items-center gap-1 rounded-2xl border-2 border-dashed px-4 py-3 text-center"
-          style={{ borderColor: PALM, background: "#effaf5" }}
+          className="sticky-note flex flex-col items-center gap-1 px-4 pt-6 pb-3 text-center"
           data-hint-target="yukyu-rule"
           data-testid="yukyu-rule"
         >
           <span className="text-3xl" aria-hidden>
-            🗓️ ➜ 🌴
+            <EmojiPic ch="🗓️" /> ➜ <EmojiPic ch="🌴" />
           </span>
           <span className="text-xl font-black" style={{ color: PALM }}>
             <RubyText text={YUKYU.morau.rule} />
@@ -109,12 +112,14 @@ function Morau({ onDone }: { onDone: () => void }) {
         </div>
       </div>
       <div className="flex min-w-0 flex-col gap-3">
-        <p className="text-xl font-extrabold" data-testid="yukyu-ask">
-          <RubyText text={YUKYU.morau.ask} />
-        </p>
+        <MateAsk pose={done ? "cheer" : "guide"}>
+          <p className="text-xl leading-snug font-extrabold" data-testid="yukyu-ask">
+            <RubyText text={YUKYU.morau.ask} />
+          </p>
+        </MateAsk>
         {!done && <HintLadder ladder={YUKYU.morau.ladder} />}
         {/* 月の 帯（4月から 12月）。正解の あとは 入社から 芽が 育って ヤシの木に なる */}
-        <ol className="grid grid-cols-5 gap-2 sm:grid-cols-9" data-testid="yukyu-months">
+        <ol className="grid grid-cols-5 gap-2.5 sm:grid-cols-5" data-testid="yukyu-months">
           {MONTHS.map((m) => {
             const grown = done && m >= HIRE_MONTH && m <= g;
             const wrong = picked === m && fb && !fb.ok;
@@ -122,23 +127,21 @@ function Morau({ onDone }: { onDone: () => void }) {
               <li key={m}>
                 <button
                   type="button"
-                  className={`flex min-h-20 w-full flex-col items-center justify-center gap-0.5 rounded-2xl border-2 text-lg font-black transition ${
-                    grown
-                      ? "border-[#2f6f5e] bg-[#dff3ea]"
-                      : wrong
-                        ? "border-[#b03a2e] bg-[#fdecea]"
-                        : "border-[#c9d4e6] bg-white hover:bg-[#f2f6fc]"
+                  className={`pick-card min-h-24 w-full flex-col items-center justify-center gap-0.5 px-0! text-xl font-black ${
+                    grown ? "bg-[#cdeedb]!" : wrong ? "bg-[#ffdcd5]!" : ""
                   }`}
                   disabled={done}
                   onClick={() => pick(m)}
                   data-testid={`yukyu-month-${m}`}
                 >
-                  <span aria-hidden className="text-xl leading-none">
-                    {m === HIRE_MONTH ? "🏢" : grown ? (m === g ? "🌴" : "🌱") : " "}
+                  <span aria-hidden className="text-2xl leading-none">
+                    <EmojiText
+                      text={m === HIRE_MONTH ? "🏢" : grown ? (m === g ? "🌴" : "🌱") : " "}
+                    />
                   </span>
                   <RubyText text={t("yukyu.month", { m })} />
                   {m === HIRE_MONTH && (
-                    <span className="text-xs font-extrabold text-[#57606a]">
+                    <span className="text-xs font-extrabold text-[#6b5a4a]">
                       <RubyText text={t("yukyu.hire")} />
                     </span>
                   )}
@@ -149,7 +152,7 @@ function Morau({ onDone }: { onDone: () => void }) {
         </ol>
         {fb && <Feedback ok={fb.ok} text={fb.text} />}
         {done && (
-          <div className="flex items-center gap-4 rounded-2xl bg-[#e6f5ee] px-4 py-3">
+          <div className="flex items-center gap-4 rounded-[1.4rem] bg-[#cdeedb] px-4 py-3">
             <Stamp text={t("yukyu.stampGet")} />
             <p className="text-lg font-extrabold" style={{ color: GREEN }}>
               <RubyText text={`${t("yukyu.grantDay")} ${md(grantDate(year))}`} />
@@ -177,27 +180,26 @@ function WeekTable({
   const year = yukyuYear();
   const days = [1, 2, 3, 4, 5];
   return (
-    <div
-      className="rounded-2xl border-2 border-[#b9c7dc] bg-white p-3 shadow-sm"
-      data-testid="yukyu-week"
-    >
+    <div className="paper-card shrink-0 overflow-x-auto p-3 max-sm:p-1.5" data-testid="yukyu-week">
       <p
-        className="mb-2 flex items-center gap-2 rounded-xl px-3 py-1 text-base font-black text-white"
+        className="mb-2 flex items-center gap-2 rounded-full px-4 pt-2.5 pb-2 text-base leading-tight font-black text-white"
         style={{ background: FAMILY }}
       >
-        <span aria-hidden>👪</span>
+        <span aria-hidden>
+          <EmojiPic ch="👪" />
+        </span>
         <RubyText text={t("yukyu.week")} />
       </p>
-      <table className="w-full table-fixed border-separate border-spacing-1 text-center font-bold">
+      <table className="w-full min-w-[30rem] table-fixed border-separate border-spacing-1 text-center font-bold max-sm:min-w-0 max-sm:border-spacing-0.5">
         <thead>
           <tr>
-            <th className="w-[7.5rem]" />
+            <th className="w-[8.5rem] max-sm:w-[3.9rem]" />
             {days.map((d) => {
               const date = yoteiDate(year, d);
               return (
                 <th
                   key={d}
-                  className="rounded-lg py-1 text-sm text-white"
+                  className="rounded-2xl pt-1.5 pb-1 text-base text-white max-sm:rounded-xl max-sm:text-xs"
                   style={{ background: NAVY }}
                 >
                   <span className="block tabular-nums">
@@ -214,9 +216,12 @@ function WeekTable({
         <tbody>
           {YUKYU.yotei.rows.map((r) => (
             <tr key={r.id} data-testid={`yukyu-row-${r.id}`}>
-              <td className="text-left text-sm font-extrabold" style={{ color: r.color }}>
+              <td
+                className="text-left text-base font-extrabold max-sm:text-xs"
+                style={{ color: r.color }}
+              >
                 <span aria-hidden className="mr-1">
-                  {r.icon}
+                  <EmojiText text={r.icon} />
                 </span>
                 <RubyText text={r.name} />
               </td>
@@ -225,11 +230,11 @@ function WeekTable({
                 return (
                   <td
                     key={d}
-                    className="h-12 rounded-lg px-0.5 text-xs leading-tight font-extrabold"
+                    className="h-12 rounded-2xl px-1 pt-1.5 text-sm leading-tight font-extrabold max-sm:rounded-xl max-sm:px-0 max-sm:text-[11px] max-sm:tracking-tighter"
                     style={
                       b
                         ? { background: r.color, color: "#ffffff" }
-                        : { background: "#f3f5f9", color: "#8c959f" }
+                        : { background: "#fbf3e0", color: "#a8977a" }
                     }
                     data-hint-target={b?.why ? "yukyu-busy" : undefined}
                   >
@@ -240,9 +245,12 @@ function WeekTable({
             </tr>
           ))}
           <tr>
-            <td className="text-left text-sm font-extrabold" style={{ color: PALM }}>
+            <td
+              className="text-left text-base font-extrabold max-sm:text-xs"
+              style={{ color: PALM }}
+            >
               <span aria-hidden className="mr-1">
-                🙋
+                <EmojiPic ch="🙋" />
               </span>
               <RubyText text={t("yukyu.me")} />
             </td>
@@ -252,17 +260,19 @@ function WeekTable({
                 <td key={d} className="p-0">
                   <button
                     type="button"
-                    className={`grid h-14 w-full place-items-center rounded-lg border-2 text-2xl ${
+                    className={`grid h-14 w-full place-items-center rounded-2xl text-3xl transition-transform ${
                       on
-                        ? "pop border-[#2f6f5e] bg-[#dff3ea]"
-                        : "border-dashed border-[#7cc4a6] bg-white hover:bg-[#effaf5]"
+                        ? "pop bg-[#bfe8d0]"
+                        : "cursor-pointer bg-[#ffe9a8] text-[#8a5a10] shadow-[0_3px_0_#e3bf5e] hover:scale-[1.04] hover:bg-[#ffdf84]"
                     }`}
                     disabled={disabled || !onPick}
                     onClick={() => onPick?.(d)}
                     data-testid={`yukyu-day-${d}`}
                     data-on={on ? "1" : "0"}
                   >
-                    <span aria-hidden>{on ? "🌴" : "＋"}</span>
+                    <span aria-hidden>
+                      <EmojiText text={on ? "🌴" : "＋"} />
+                    </span>
                   </button>
                 </td>
               );
@@ -296,7 +306,7 @@ function Yotei({ onDone }: { onDone: () => void }) {
     playSfx("ok");
   };
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pt-4 pb-4">
       <div className="flex flex-wrap items-center gap-3">
         <p className="text-xl font-extrabold" data-testid="yukyu-ask">
           <RubyText text={YUKYU.yotei.ask} />
@@ -305,21 +315,21 @@ function Yotei({ onDone }: { onDone: () => void }) {
           {Array.from({ length: need }, (_, k) => (
             <span
               key={k}
-              className={`grid h-7 w-7 place-items-center rounded-full text-base ${
-                k < picked.length ? "bg-[#dff3ea]" : "bg-[#e3e8f0]"
+              className={`grid h-10 w-10 place-items-center rounded-full text-2xl ${
+                k < picked.length ? "bg-[#bfe8d0]" : "bg-[#efe3c8]"
               }`}
               aria-hidden
             >
-              {k < picked.length ? "🌴" : ""}
+              {k < picked.length ? <EmojiPic ch="🌴" /> : ""}
             </span>
           ))}
         </p>
+        {!done && <HintLadder ladder={YUKYU.yotei.ladder} className="min-w-0 md:ml-auto" />}
       </div>
-      {!done && <HintLadder ladder={YUKYU.yotei.ladder} />}
       <WeekTable picked={picked} onPick={pick} disabled={done} />
       {fb && <Feedback ok={fb.ok} text={fb.text} />}
       {done && (
-        <div className="flex items-center gap-4 rounded-2xl bg-[#e6f5ee] px-4 py-3">
+        <div className="flex items-center gap-4 rounded-[1.4rem] bg-[#cdeedb] px-4 py-3">
           <Stamp text={t("kintai.stampOk")} />
           <p className="text-lg font-extrabold" style={{ color: GREEN }} data-testid="yukyu-done">
             <RubyText text={`${YUKYU.yotei.done} ${leaveDaysText(yukyuYear())}`} />
@@ -353,10 +363,7 @@ function MonthCal({
   ];
   const heads = [0, 1, 2, 3, 4, 5, 6].map((w) => wOf(new Date(2023, 0, 1 + w)));
   return (
-    <div
-      className="rounded-2xl border-2 border-[#b9c7dc] bg-white p-2"
-      data-testid={`yukyu-cal-${month}`}
-    >
+    <div className="paper-card px-3 pt-3 pb-3" data-testid={`yukyu-cal-${month}`}>
       <p className="mb-1 text-center text-lg font-black" style={{ color: NAVY }}>
         <RubyText text={t("yukyu.month", { m: month })} />
       </p>
@@ -364,8 +371,8 @@ function MonthCal({
         {heads.map((h, i) => (
           <span
             key={h}
-            className="text-[11px] tracking-tighter whitespace-nowrap"
-            style={{ color: i === 0 ? "#e25868" : i === 6 ? "#3b7bd6" : "#57606a" }}
+            className="text-xs tracking-tighter whitespace-nowrap"
+            style={{ color: i === 0 ? "#cf4256" : i === 6 ? "#2f6fc0" : "#6b5a4a" }}
           >
             <RubyText text={t("nittei.wParen", { w: h })} />
           </span>
@@ -380,18 +387,18 @@ function MonthCal({
               return (
                 <span
                   key={n}
-                  className="relative grid h-8 place-items-center rounded-md"
+                  className="relative grid h-9 place-items-center rounded-full"
                   style={{
                     background: m?.bg,
                     color:
-                      m?.color ?? (i % 7 === 0 ? "#e25868" : i % 7 === 6 ? "#3b7bd6" : "#3a332c"),
+                      m?.color ?? (i % 7 === 0 ? "#cf4256" : i % 7 === 6 ? "#2f6fc0" : "#3a332c"),
                   }}
                   data-hint-target={m?.target}
                   data-testid={`yukyu-d-${month}-${n}`}
                 >
                   {m?.icon ? (
                     <span aria-hidden className="absolute -top-1.5 -right-1 text-xs">
-                      {m.icon}
+                      <EmojiText text={m.icon} />
                     </span>
                   ) : null}
                   {n}
@@ -436,20 +443,24 @@ function Shimekiri({ onDone }: { onDone: () => void }) {
     return null;
   };
   return (
-    <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto p-3 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto px-5 pt-4 pb-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <div className="flex flex-col gap-2">
         <div className="grid grid-cols-2 gap-2">
           <MonthCal year={year} month={10} mark={mark} />
           <MonthCal year={year} month={11} mark={mark} />
         </div>
         {/* 印の 見方（字は 少なく） */}
-        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-extrabold text-[#57606a]">
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-extrabold text-[#6b5a4a]">
           <span>
-            <span aria-hidden>🌱 </span>
+            <span aria-hidden>
+              <EmojiPic ch="🌱" />{" "}
+            </span>
             <RubyText text={t("yukyu.grantDay")} />
           </span>
           <span>
-            <span aria-hidden>🌴 </span>
+            <span aria-hidden>
+              <EmojiPic ch="🌴" />{" "}
+            </span>
             <RubyText text={t("yukyu.title")} />
           </span>
           <span>
@@ -462,7 +473,9 @@ function Shimekiri({ onDone }: { onDone: () => void }) {
           </span>
           {passed && (
             <span style={{ color: RED }}>
-              <span aria-hidden>⏰ </span>
+              <span aria-hidden>
+                <EmojiPic ch="⏰" />{" "}
+              </span>
               <RubyText text={t("yukyu.deadline")} />
             </span>
           )}
@@ -470,23 +483,25 @@ function Shimekiri({ onDone }: { onDone: () => void }) {
       </div>
       <div className="flex min-w-0 flex-col gap-3">
         <div
-          className="flex items-center gap-2 rounded-2xl border-2 border-dashed px-3 py-2 text-lg font-black"
-          style={{ borderColor: RED, color: RED, background: "#fff6f4" }}
+          className="sticky-note flex items-center gap-2 px-4 pt-6 pb-3 text-lg font-black"
+          style={{ color: RED }}
           data-testid="yukyu-rule"
         >
           <span aria-hidden className="text-2xl">
-            ⏳
+            <EmojiPic ch="⏳" />
           </span>
           <RubyText text={YUKYU.shimekiri.rule} />
         </div>
-        <p className="text-xl font-extrabold" data-testid="yukyu-ask">
+        <p className="text-xl leading-snug font-black" data-testid="yukyu-ask">
           <RubyText text={YUKYU.shimekiri.ask} />
         </p>
         <label className="flex flex-col gap-1">
           <span className="flex items-center gap-2 font-extrabold">
-            <span aria-hidden>⏰</span>
+            <span aria-hidden>
+              <EmojiPic ch="⏰" />
+            </span>
             <RubyText text={t("yukyu.deadline")} />
-            <span className="text-sm font-bold text-[#57606a]">
+            <span className="text-sm font-bold text-[#6b5a4a]">
               <RubyText text={t("yukyu.dateHint")} />
             </span>
             <span
@@ -498,7 +513,7 @@ function Shimekiri({ onDone }: { onDone: () => void }) {
             </span>
           </span>
           <input
-            className="input min-h-12 w-full text-center text-2xl font-extrabold tabular-nums"
+            className="input min-h-14 w-full text-center text-3xl font-extrabold tabular-nums"
             value={text}
             disabled={passed}
             onChange={(e) => {
@@ -524,7 +539,7 @@ function Shimekiri({ onDone }: { onDone: () => void }) {
         {passed ? (
           <>
             <div
-              className="flex items-center gap-4 rounded-2xl bg-[#e6f5ee] px-4 py-3"
+              className="flex items-center gap-4 rounded-[1.4rem] bg-[#cdeedb] px-4 py-3"
               data-testid="yukyu-window"
             >
               <Stamp text={t("kintai.stampOk")} />
@@ -541,7 +556,7 @@ function Shimekiri({ onDone }: { onDone: () => void }) {
         ) : (
           <button
             type="button"
-            className="btn btn-primary min-h-12 self-end px-6 text-lg"
+            className="btn btn-primary min-h-14 self-end px-8 text-xl"
             onClick={check}
             disabled={!text.trim()}
             data-testid="yukyu-check"
@@ -560,27 +575,25 @@ function Shonin({ onDone }: { onDone: () => void }) {
   const total = YUKYU.grant.days;
   const used = YUKYU.yotei.need;
   return (
-    <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto p-3 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <div
-        className="flex flex-col gap-2 rounded-2xl border-2 bg-white p-4"
-        style={{ borderColor: PALM }}
-        data-testid="yukyu-shonin"
-      >
+    <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto px-5 pt-4 pb-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="paper-card flex flex-col gap-2 p-5" data-testid="yukyu-shonin">
         <p className="flex items-center gap-2 text-lg font-black" style={{ color: PALM }}>
           <span aria-hidden className="text-2xl">
-            🔔
+            <EmojiPic ch="🔔" />
           </span>
           <RubyText text={YUKYU.shonin.title} />
         </p>
-        <p className="text-xl font-extrabold">
+        <p className="text-2xl font-extrabold">
           <RubyText text={YUKYU.shonin.body} />
         </p>
         <p className="text-lg font-bold tabular-nums">
-          <span aria-hidden>🌴 </span>
+          <span aria-hidden>
+            <EmojiPic ch="🌴" />{" "}
+          </span>
           <RubyText text={leaveDaysText(yukyuYear())} />
         </p>
         <div className="flex items-center gap-3">
-          <p className="text-base font-bold text-[#57606a]">
+          <p className="text-base font-bold text-[#6b5a4a]">
             <RubyText text={YUKYU.shonin.by} />
           </p>
           <span className="ml-auto">
@@ -595,20 +608,22 @@ function Shonin({ onDone }: { onDone: () => void }) {
           {Array.from({ length: total }, (_, k) => (
             <li
               key={k}
-              className={`grid h-12 place-items-center rounded-xl text-2xl ${
+              className={`grid h-14 place-items-center rounded-2xl text-3xl ${
                 k < used ? "pop bg-[#fde3cc]" : "bg-[#dff3ea]"
               }`}
               aria-hidden
             >
-              {k < used ? "🧳" : "🌴"}
+              <EmojiPic ch={k < used ? "🧳" : "🌴"} />
             </li>
           ))}
         </ol>
-        <p className="text-sm font-extrabold text-[#57606a]">
-          <span aria-hidden>🧳 </span>
+        <p className="text-sm font-extrabold text-[#6b5a4a]">
+          <span aria-hidden>
+            <EmojiPic ch="🧳" />{" "}
+          </span>
           <RubyText text={t("yukyu.used")} />
           <span aria-hidden className="ml-3">
-            🌴{" "}
+            <EmojiPic ch="🌴" />{" "}
           </span>
           <RubyText text={t("yukyu.left")} />
         </p>

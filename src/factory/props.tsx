@@ -35,25 +35,6 @@ export const AUTUMN_MAPLE: Recolor = (r, g, b) => {
   return null;
 };
 
-/** 春の色: イチョウの葉を、明るい若葉の緑に。 */
-export const SPRING_GINKGO: Recolor = (r, g, b) => {
-  if (g > r * 1.08 && g > b * 1.15) {
-    const v = (r + g + b) / 3;
-    const k = 0.7 + v * 0.9;
-    return [Math.min(1, 0.55 * k), Math.min(1, 0.85 * k), 0.32 * k];
-  }
-  return null;
-};
-
-/** 春の色: 落ち葉（緑）を、散った桜の花びら（うすいピンク）に。 */
-export const SPRING_PETALS: Recolor = (r, g, b) => {
-  if (g > r * 1.08 && g > b * 1.15) {
-    const v = (r + g + b) / 3;
-    return v > 0.4 ? [1.0, 0.84, 0.9] : [0.98, 0.74, 0.84];
-  }
-  return null;
-};
-
 /** 春の桜並木: 濃いピンクをやさしいパステル桜色に（tomy さん好みの明るい春色）。 */
 export const PASTEL_SAKURA: Recolor = (r, g, b) => {
   if (r > g * 1.08 && r > 0.35 && b > 0.25) {
@@ -90,17 +71,6 @@ export const FRESH_CHERRY: Recolor = (r, g, b) => {
   return null;
 };
 
-/** 並木の部品と色。桜の季節は桜の木、ほかはイチョウ（場所と大きさは、呼ぶ側で部品に合わせる）。 */
-export function avenueTree(season: SceneSeason): { url: string; recolor?: Recolor } {
-  if (season === "winter") return { url: "street/bare-tree" };
-  if (season === "spring" || season === "hazakura")
-    return { url: "street/cherry", recolor: cherryRecolor(season) };
-  return {
-    url: "street/ginkgo",
-    recolor: season === "fresh" ? SPRING_GINKGO : season === "autumn" ? AUTUMN_GINKGO : undefined,
-  };
-}
-
 /**
  * 公園やマンションの前の桜の木（部品と色）。季節で葉の色だけを変え、木の大きさは変えない
  * （イチョウの部品は葉が低く大きいので、道の上で前をふさぐ）。
@@ -125,28 +95,6 @@ export function cherryRecolor(season: SceneSeason): Recolor {
     default:
       return PASTEL_SAKURA;
   }
-}
-
-/**
- * 建物の かべを パステルの色に（どう森の色彩感。tomy さん 2026-11-23）。
- * 色の うすい（灰色・白っぽい）明るめの面だけを、明るさを残したまま その色に寄せる。窓・屋根・看板の こい色は そのまま。
- */
-const pastelWalls = new Map<string, Recolor>();
-export const WALL_PASTELS = ["#ffdfc2", "#ccf3da", "#ffd6e6", "#cceaff", "#e8d8ff", "#fff3b8"];
-export function pastelWall(hex: string): Recolor {
-  const hit = pastelWalls.get(hex);
-  if (hit) return hit;
-  const t = new THREE.Color(hex);
-  const f: Recolor = (r, g, b) => {
-    const mx = Math.max(r, g, b);
-    const mn = Math.min(r, g, b);
-    const l = (r + g + b) / 3;
-    if (mx - mn > 0.14 || l < 0.38) return null;
-    const k = Math.min(1, 0.35 + l * 0.75);
-    return [t.r * k, t.g * k, t.b * k];
-  };
-  pastelWalls.set(hex, f);
-  return f;
 }
 
 function applyRecolor(obj: THREE.Object3D, recolor: Recolor): void {
@@ -263,7 +211,8 @@ export function SkyDome({
   bottom = "#eefaff",
   clouds = top === "#52b7f7" ? 0.92 : 0,
   cloudColor = "#ffffff",
-  sun = top === "#52b7f7" ? "#fff3cf" : bottom,
+  // 黄色に すると 青と まざって 灰色に 見えるので、ほとんど 白
+  sun = top === "#52b7f7" ? "#fffdf6" : bottom,
 }: {
   top?: string;
   bottom?: string;

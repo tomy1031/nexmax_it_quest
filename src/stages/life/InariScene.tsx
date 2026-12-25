@@ -1,10 +1,11 @@
+import { tiledRoof, torii } from "@/stages/travel-art/drawing";
 import { InariGarden } from "@/stages/travel-art/inari";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
-import { Prop, SkyDome } from "@/factory/props";
+import { SkyDome } from "@/factory/props";
 import { AR_RUBY, drawRuby } from "@/factory/text-canvas";
 import { playSfx } from "@/lib/audio";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
@@ -32,9 +33,8 @@ import { cameraAim, player, walkTo } from "@/three/player";
  *   演出（fx）: wash-left・wash-right・wash-mouth・wash-done・coin・bell・photo・buy
  */
 
-const VERMILION = "#e0532f";
-const VERMILION_DARK = "#b9401f";
-const BLACK = "#2a2523";
+const VERMILION = "#f0581a";
+const VERMILION_DARK = "#cf4715";
 
 /** 歩ける 所（参道の ひろば）。本殿の 段と 千本鳥居の 中へは 入らない。 */
 const PLAZA: Rect = { minX: -7.4, maxX: 9.6, minZ: -12.0, maxZ: 10.6 };
@@ -68,27 +68,35 @@ const TANAKA_LOOK: AvatarConfig = {
   casualStyle: "hoodie",
   figure: "m",
   hair: "#3a2a22",
-  hairStyle: "spiky",
+  hairStyle: "messy",
   height: 168,
   coat: "#e8b04a",
   pants: "#4a5568",
   hat: "cap",
   hatColor: "#2f6fb0",
   bag: true,
+  eyes: "softRound",
+  eyebrow: "short",
+  cheek: "freckles",
+  mouth: "open",
+  bagStyle: "backpack",
+  bagColor: "#3f6f8f",
 } as AvatarConfig;
 
 const STAFF_LOOK: AvatarConfig = {
   ...DEFAULT_AVATAR,
   outfit: "casual",
-  casualStyle: "cardigan",
+  casualStyle: "apron",
   figure: "f",
   hair: "#2c211c",
-  hairStyle: "bun",
+  hairStyle: "osage",
   height: 156,
-  eyes: "smile",
+  eyes: "softDroopy",
   coat: "#c2452f",
   pants: "#3d3a3a",
   bag: false,
+  coat2: "#fff4e6",
+  bagStyle: "none",
 } as AvatarConfig;
 
 export function InariScene() {
@@ -172,7 +180,7 @@ export function InariScene() {
   }, [waiting]);
 
   const ground = useMemo(() => groundGeometry(), []);
-  const bigTorii = useMemo(() => toriiGeometry(TORII_HALF * 2, 6.2, 0.3, true), []);
+  const bigTorii = useMemo(() => merge(torii(TORII_HALF * 2, 6.2, 0.3, true)), []);
   const senbon = useMemo(() => senbonGeometry(), []);
   const station = useMemo(() => stationGeometry(), []);
   const chozuya = useMemo(() => chozuyaGeometry(), []);
@@ -216,37 +224,6 @@ export function InariScene() {
         fg="#ffffff"
         vertical
       />
-
-      {/* 参道の 石の 灯ろうと 松 */}
-      <Suspense fallback={null}>
-        {[7, 0.2, -6.5].flatMap((z) =>
-          [-3.3, 3.3].map((x) => (
-            <Prop key={`l${x}${z}`} url="kyoto/stone-lantern" position={[x, 0, z]} />
-          )),
-        )}
-        {(
-          [
-            [-8.6, 2.5],
-            [-8.8, -9],
-            [10.6, 4],
-            [10.8, -6],
-            [-4.5, -16.5],
-            [5, -17.5],
-          ] as const
-        ).map(([x, z]) => (
-          <Prop key={`p${x}${z}`} url="kyoto/tall-pine" position={[x, 0, z]} />
-        ))}
-        {(
-          [
-            [-7.8, 4.6],
-            [9.9, 0.5],
-            [-8.0, -6.8],
-            [4.2, -6.2],
-          ] as const
-        ).map(([x, z]) => (
-          <Prop key={`y${x}${z}`} url="kyoto/young-pine" position={[x, 0, z]} scale={0.8} />
-        ))}
-      </Suspense>
 
       {/* 手水舎 */}
       <Interactable
@@ -709,34 +686,9 @@ export function Flash() {
 
 // ── 形（箱と 円柱で 作る） ─────────────────────────────
 
-/** 鳥居 1つ（原点は 柱の 間の まん中の 地面。w = 柱の 外の はば、h = 高さ、r = 柱の 太さ）。 */
-function toriiGeometry(w: number, h: number, r: number, big = false): THREE.BufferGeometry {
-  const half = w / 2;
-  const p: THREE.BufferGeometry[] = [];
-  for (const x of [-half, half]) {
-    p.push(cyl(r, h, VERMILION, { pos: [x, h / 2, 0] }, big ? 14 : 7));
-    // 柱の 下の 黒い 根まき
-    p.push(cyl(r * 1.12, h * 0.1, BLACK, { pos: [x, h * 0.05, 0] }, big ? 14 : 7));
-  }
-  // 貫（下の 横木）と 島木・笠木（上の 黒い 横木）
-  p.push(box(w + r * 2.4, r * 0.9, r * 0.9, VERMILION, { pos: [0, h * 0.8, 0] }));
-  p.push(box(w + r * 5, r * 1.0, r * 1.5, VERMILION, { pos: [0, h - r * 0.3, 0] }));
-  p.push(box(w + r * 6, r * 0.6, r * 1.8, BLACK, { pos: [0, h + r * 0.45, 0] }));
-  // 笠木の はしを 少し 上げる（反り）
-  for (const s of [-1, 1])
-    p.push(
-      box(r * 2.4, r * 0.6, r * 1.8, BLACK, {
-        pos: [s * (half + r * 3.2), h + r * 0.7, 0],
-        rot: [0, 0, s * 0.18],
-      }),
-    );
-  if (big) p.push(box(0.16, h * 0.17, 0.16, VERMILION, { pos: [0, h * 0.9, 0] }));
-  return merge(p);
-}
-
 /** 千本鳥居（小さい 鳥居を おくへ ならべる。地面と 両がわの 木の かげも）。 */
 function senbonGeometry(): THREE.BufferGeometry {
-  const one = toriiGeometry(1.9, 2.55, 0.085);
+  const one = merge(torii(1.9, 2.55, 0.085));
   const p: THREE.BufferGeometry[] = [];
   for (let i = 0; i < 46; i += 1) {
     const g = one.clone();
@@ -744,16 +696,22 @@ function senbonGeometry(): THREE.BufferGeometry {
     p.push(g);
   }
   // 石の 道と 両がわの 森の 土手
-  p.push(block(1.7, 0.02, 20, "#e9e0cd", { pos: [SENBON_X, -0.01, SENBON_Z0 - 9.6] }));
-  p.push(block(2.2, 1.4, 20, "#7fae6c", { pos: [SENBON_X - 2.3, 0, SENBON_Z0 - 10.4] }));
-  p.push(block(2.2, 1.4, 20, "#79a866", { pos: [SENBON_X + 2.3, 0, SENBON_Z0 - 10.4] }));
+  p.push(
+    block(1.7, 0.02, 20, "#e0d6c3", { surf: "stone", pos: [SENBON_X, -0.01, SENBON_Z0 - 9.6] }),
+  );
+  p.push(
+    block(2.2, 1.0, 20, "#8fc068", { surf: "grass", pos: [SENBON_X - 2.3, 0, SENBON_Z0 - 10.4] }),
+  );
+  p.push(
+    block(2.2, 1.0, 20, "#8fc068", { surf: "grass", pos: [SENBON_X + 2.3, 0, SENBON_Z0 - 10.4] }),
+  );
   return merge(p);
 }
 
 /** 地面（白っぽい 参道・土の ひろば・草）。 */
 function groundGeometry(): THREE.BufferGeometry {
   return merge([
-    block(60, 0.04, 60, "#cfe6b6", { pos: [0, -0.06, -4] }),
+    block(110, 0.04, 90, "#a6d47c", { pos: [0, -0.06, -14], surf: "grass" }),
     block(18.6, 0.03, 25, "#efe5d0", { pos: [1, -0.03, -1.0] }),
     // 参道（石だたみ）
     ...Array.from({ length: 24 }, (_, i) =>
@@ -781,15 +739,12 @@ function chozuyaGeometry(): THREE.BufferGeometry {
   const p: THREE.BufferGeometry[] = [];
   for (const x of [-1.25, 1.25])
     for (const z of [-1.05, 1.05]) p.push(cyl(0.1, 2.6, VERMILION, { pos: [x, 1.3, z] }, 8));
-  // 屋根（2枚を かたむけて 山の 形）
-  for (const s of [-1, 1])
-    p.push(box(3.4, 0.14, 1.65, "#4d6a5c", { pos: [0, 2.85, s * 0.7], rot: [s * 0.42, 0, 0] }));
-  p.push(box(3.5, 0.16, 0.18, "#3e5649", { pos: [0, 3.15, 0] }));
+  p.push(...tiledRoof(0, 2.62, 0, 3.5, 3.0, 0.62, "#5f8571", 0.24));
   p.push(box(2.8, 0.18, 0.18, VERMILION_DARK, { pos: [0, 2.55, 1.05] }));
   p.push(box(2.8, 0.18, 0.18, VERMILION_DARK, { pos: [0, 2.55, -1.05] }));
   // 石の 水ばち
-  p.push(block(1.8, 0.76, 0.95, "#a7a49d", { pos: [0, 0, 0] }));
-  p.push(block(1.95, 0.08, 1.1, "#bab6ae", { pos: [0, 0.7, 0] }));
+  p.push(block(1.8, 0.76, 0.95, "#b3aea2", { pos: [0, 0, 0], surf: "stone" }));
+  p.push(block(1.95, 0.08, 1.1, "#c6c0b2", { pos: [0, 0.7, 0], surf: "stone" }));
   // 竹の たな（ひしゃくを 置く）
   p.push(box(0.05, 0.05, 1.2, "#b7a368", { pos: [0.35, 0.92, 0.2] }));
   p.push(box(0.05, 0.05, 1.2, "#b7a368", { pos: [0.5, 0.92, 0.2] }));

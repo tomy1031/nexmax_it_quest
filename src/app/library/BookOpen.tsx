@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { BookFrom } from "@/app/library/book-open";
 import { playSfx } from "@/lib/audio";
 import { libraryImg } from "@/lib/library";
+import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 import type { FuriganaEntry } from "@/lib/text/furigana";
 import "./manga-anime.css";
@@ -148,7 +149,7 @@ export function BookOpen({
                 : { background: from?.cover ?? DEFAULT_COVER }
             }
           >
-            <span className="absolute inset-y-0 left-0 z-20 w-3 bg-[linear-gradient(180deg,#ff9ec4,#c88cf5)]" />
+            <span className="absolute inset-y-0 left-0 z-20 w-3 bg-[linear-gradient(90deg,rgb(71_53_43/0.28),rgb(255_255_255/0.35)_55%,rgb(71_53_43/0.18))]" />
             {coverImage || from?.cover?.includes("/") ? (
               <>
                 <img
@@ -165,7 +166,9 @@ export function BookOpen({
               </>
             ) : (
               <>
-                <span className="text-4xl">📖</span>
+                <span className="text-4xl">
+                  <EmojiPic ch="📖" />
+                </span>
                 <span className="text-ink px-6 text-xl leading-relaxed font-black [overflow-wrap:anywhere] [word-break:keep-all]">
                   <RubyText text={title} own={own} />
                 </span>

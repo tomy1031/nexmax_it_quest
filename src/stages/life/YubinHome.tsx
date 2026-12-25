@@ -39,14 +39,18 @@ const CARRIER_LOOK: AvatarConfig = {
   casualStyle: "jacket",
   figure: "m",
   hair: "#3b2a24",
-  hairStyle: "side",
+  hairStyle: "twoblock",
   height: 172,
-  eyes: "smile",
+  eyes: "softRound",
   coat: "#2f4f7f",
   pants: "#39424e",
   hat: "cap",
   hatColor: "#2f4f7f",
   bag: true,
+  eyebrow: "strong",
+  mouth: "open",
+  bagStyle: "messenger",
+  bagColor: "#6b4a30",
 } as AvatarConfig;
 
 const WHITE = "#ffffff";

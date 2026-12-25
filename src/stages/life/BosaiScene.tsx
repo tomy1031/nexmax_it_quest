@@ -1,16 +1,16 @@
-import { ParkStreet } from "@/stages/travel-art/boulevard";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import charactersJson from "@content/characters.json";
+import { PartsArt } from "@/factory/art-parts";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { drawHinanBasho, drawHinanjo, drawTsunamiBldg, SIGN_GREEN } from "@/factory/bosai-signs";
+import { Foliage } from "@/factory/foliage";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { JpProp } from "@/factory/jp-props";
-import { Many, Prop, seasonTree, type Place, SkyDome } from "@/factory/props";
+import { Prop, SkyDome } from "@/factory/props";
 import { TownBackdrop } from "@/factory/town-backdrop";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
-import { useSceneSeason } from "@/lib/season";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { onFx } from "@/stages/events";
@@ -20,7 +20,23 @@ import {
   initialBosai,
   type BosaiState,
 } from "@/stages/life/bosai-state";
+import {
+  CURB_Z,
+  DOOR_X,
+  FRONT_Z,
+  GATE_X,
+  PARK,
+  PARK_EXTENT,
+  parkLawn,
+  sandPaint,
+  SIDEWALK,
+  sidewalkPaint,
+  townGeometry,
+  TREES,
+  TREES_FULL,
+} from "@/stages/life/bosai-town";
 import { usePlay } from "@/stages/play-store";
+import { Surface } from "@/stages/travel-art/surfaces";
 import { PhoneScreenPanel, SoundRings } from "@/stages/stage2/bosai-parts";
 import { Chibi } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
@@ -49,18 +65,8 @@ const HENDY = { ...DEFAULT_AVATAR, ...LOOKS.find((c) => c.id === "hendy")!.look,
 const WHITE = "#ffffff";
 const INK = "#3b2c23";
 
-/** ビルの 正面の かべ。 */
-const FRONT_Z = -3;
-/** 歩道の 手前の はし（ここから 道路）。 */
-const CURB_Z = 2.6;
-/** 公園（ビルの 右）。 */
-const PARK = { x0: 3.4, x1: 11.2, z0: -7.2, z1: 0.9 };
-/** 公園の 入口（歩道の 側）。 */
-const GATE_X = 6.4;
 /** 案内板（公園の 入口の 左。+z を 向く）。 */
 const BOARD = { x: 4.35, y: 1.32, z: 1.55, w: 2.3, h: 1.35 };
-/** ビルの 入口。 */
-const DOOR_X = -3.2;
 
 const BIRU_STAND: V3 = [DOOR_X, 0, FRONT_Z + 1.2];
 const KOEN_STAND: V3 = [GATE_X, 0, -1.6];
@@ -127,6 +133,12 @@ function rowY(i: number): number {
 /** 行の 字の まん中の x（板の 右 6割）。 */
 const ROW_X = BOARD.x + BOARD.w * 0.18;
 
+/** 会社の ビルと 小学校の うしろ（見えないので、遠くの 町を 建てない）。 */
+const HIDDEN: [number, number][] = [
+  [70, 95],
+  [232, 258],
+];
+
 export function BosaiScene() {
   const boardFace: V3 = [BOARD.x, BOARD.y, BOARD.z + 0.05];
   useSceneLayout({
@@ -172,25 +184,8 @@ export function BosaiScene() {
   const inPark = sectionId === "s04-anpi";
   const low = useSettings((v) => v.quality) === "low";
 
-  const ground = useMemo(() => groundGeometry(), []);
-  const building = useMemo(() => buildingGeometry(), []);
-  const park = useMemo(() => parkGeometry(), []);
-  const across = useMemo(() => acrossGeometry(), []);
-  useEffect(
-    () => () => {
-      for (const g of [ground, building, park, across]) g.dispose();
-    },
-    [ground, building, park, across],
-  );
-
-  const tree = seasonTree(useSceneSeason());
-  const trees: Place[] = [
-    { p: [PARK.x0 + 0.8, 0, PARK.z0 + 0.8] },
-    { p: [PARK.x1 - 0.8, 0, PARK.z0 + 0.9] },
-    { p: [PARK.x1 - 0.7, 0, -2.2] },
-    { p: [PARK.x0 + 0.7, 0, -2.6] },
-    { p: [(PARK.x0 + PARK.x1) / 2 + 1, 0, PARK.z0 + 0.6] },
-  ];
+  const town = useMemo(() => townGeometry(), []);
+  useEffect(() => () => town.dispose(), [town]);
 
   return (
     <>
@@ -198,18 +193,19 @@ export function BosaiScene() {
       <directionalLight position={[6, 12, 8]} intensity={2.2} color="#fff6e6" />
       <ambientLight intensity={0.55} color="#fff9ff" />
       <SkyDome />
-      <TownBackdrop center={[1, 0]} near={27} far={72} ground="#dcdcc9" seed={4} />
-      <mesh geometry={ground} material={FLAT} raycast={() => null} />
-      <ParkStreet />
-      <mesh geometry={building} material={FLAT} raycast={() => null} />
-      <mesh geometry={park} material={FLAT} raycast={() => null} />
-      <mesh geometry={across} material={FLAT} raycast={() => null} />
+      <TownBackdrop center={[1, 0]} near={27} far={72} open={HIDDEN} ground="#dcdcc9" seed={4} />
+      <mesh geometry={town} material={FLAT} raycast={() => null} />
+      <PartsArt geo={town} />
+      <Surface draw={sidewalkPaint} extent={SIDEWALK} y={0.003} />
+      <Surface draw={sandPaint} extent={PARK_EXTENT} y={0.008} surf="stucco" />
+      <Surface draw={parkLawn} extent={PARK_EXTENT} y={0.013} surf="grass" shadow={false} />
+      <Foliage trees={low ? TREES : TREES_FULL} />
       <WalkSurface size={[24, 12]} center={[1, -2]} />
 
-      {/* 会社の ビル（ガラスの 入口） */}
-      <mesh position={[DOOR_X, 1.2, FRONT_Z + 0.03]} raycast={() => null}>
-        <boxGeometry args={[2.2, 2.4, 0.04]} />
-        <meshStandardMaterial color="#cfeaf7" transparent opacity={0.6} roughness={0.1} />
+      {/* 会社の ビルの 入口の ガラス（わくと 中の ロビーは bosai-town.ts） */}
+      <mesh position={[DOOR_X, 1.2, FRONT_Z + 0.05]} raycast={() => null}>
+        <planeGeometry args={[2.2, 2.4]} />
+        <meshStandardMaterial color="#dff3fb" transparent opacity={0.16} roughness={0.1} />
       </mesh>
       <BuildingSign />
 
@@ -260,7 +256,6 @@ export function BosaiScene() {
 
       {/* 公園の 中: 木・ベンチ・防災倉庫 */}
       <Suspense fallback={null}>
-        <Many {...tree} at={trees} />
         {/* 日本の 公園の 物（docs/design/12_日本の3D素材.md §6 の 順 2）。ベンチは 今の 当たりの 四角の 中 */}
         <JpProp url="bosai/bench" position={[9.5, 0, -5.2]} />
         <JpProp url="bosai/slide" position={[6.6, 0, -6.55]} scale={0.75} />
@@ -270,8 +265,6 @@ export function BosaiScene() {
             <JpProp url="bosai/notice-board" position={[8.4, 0, PARK.z1 - 0.3]} scale={0.8} />
           </>
         )}
-        <Prop url="street/shrub" position={[PARK.x0 + 0.4, 0, PARK.z1]} />
-        <Prop url="street/shrub" position={[PARK.x1 - 0.4, 0, PARK.z1]} />
         <Prop url="street/lamp" position={[PARK.x1 - 1.5, 0, PARK.z1 - 0.4]} />
       </Suspense>
       <Shed />
@@ -303,6 +296,7 @@ export function BosaiScene() {
           {STAFF.map((s) => (
             <group key={s.i} position={s.p} rotation={[0, s.r, 0]}>
               <Chibi
+                detail="far"
                 config={{ ...npcLook(s.i, "suit"), bag: false }}
                 motion="phone"
                 holding="phone"
@@ -340,107 +334,10 @@ export function BosaiScene() {
             <Prop url="street/planter" position={[-5.2, 0, FRONT_Z + 0.35]} />
           </>
         )}
-        <Prop {...tree} position={[-6, 0, 11.2]} />
-        <Prop {...tree} position={[9, 0, 11.2]} />
       </Suspense>
       <Ready />
     </>
   );
-}
-
-/** 地面: 歩道（タイル）・道路・向かいの 歩道・公園の 土。 */
-function groundGeometry(): THREE.BufferGeometry {
-  const parts: THREE.BufferGeometry[] = [];
-  for (let x = -12; x < 13; x += 1)
-    for (let z = FRONT_Z; z < CURB_Z; z += 1) {
-      if (x >= PARK.x0 && x < PARK.x1 && z < PARK.z1) continue;
-      const c = (x + z) % 2 === 0 ? "#efe6d6" : "#e6dccb";
-      parts.push(block(1, 0.02, 1, c, { pos: [x + 0.5, -0.02, z + 0.5] }));
-    }
-  parts.push(block(40, 0.1, 0.25, "#d7d2c8", { pos: [0, -0.02, CURB_Z + 0.12] }));
-  parts.push(block(40, 0.01, 6, "#b9bcc6", { pos: [0, -0.03, CURB_Z + 3.2] }));
-  for (let x = -18; x < 18; x += 3)
-    parts.push(block(1.6, 0.012, 0.14, "#ffffff", { pos: [x, -0.03, CURB_Z + 3.2] }));
-  parts.push(block(40, 0.06, 3, "#ece4d4", { pos: [0, -0.02, CURB_Z + 7.7] }));
-  // 公園の 土と 芝
-  parts.push(
-    block(PARK.x1 - PARK.x0, 0.02, PARK.z1 - PARK.z0, "#e9dcc0", {
-      pos: [(PARK.x0 + PARK.x1) / 2, -0.015, (PARK.z0 + PARK.z1) / 2],
-    }),
-  );
-  parts.push(block(3.2, 0.03, 2.6, "#b9dfa6", { pos: [9.2, -0.01, -3.0] }));
-  parts.push(block(2.4, 0.03, 2.0, "#b9dfa6", { pos: [5.2, -0.01, -3.6] }));
-  return merge(parts);
-}
-
-/** 会社の ビル（白い 正面に 窓の 列。7階の 上まで）。 */
-function buildingGeometry(): THREE.BufferGeometry {
-  const parts: THREE.BufferGeometry[] = [];
-  const x0 = -10;
-  const x1 = 2.6;
-  const w = x1 - x0;
-  const cx = (x0 + x1) / 2;
-  parts.push(box(w, 24, 6, "#f3efe6", { pos: [cx, 12, FRONT_Z - 3] }));
-  // 1階の ひさし
-  parts.push(box(w, 0.18, 1.0, "#c8bfae", { pos: [cx, 2.9, FRONT_Z + 0.4] }));
-  // 窓（2階から 上）
-  for (let f = 1; f < 8; f += 1)
-    for (let x = x0 + 0.8; x < x1 - 0.6; x += 1.6)
-      parts.push(box(1.1, 1.6, 0.05, "#a9d6ee", { pos: [x + 0.4, 3.3 * f + 1.6, FRONT_Z + 0.02] }));
-  // 1階の 柱
-  for (const x of [x0 + 0.3, DOOR_X - 1.3, DOOR_X + 1.3, x1 - 0.3])
-    parts.push(box(0.4, 2.8, 0.3, "#d8d1c4", { pos: [x, 1.4, FRONT_Z + 0.12] }));
-  return merge(parts);
-}
-
-/** 公園の 入口の 門柱と 低い さく。 */
-function parkGeometry(): THREE.BufferGeometry {
-  const parts: THREE.BufferGeometry[] = [];
-  // 前の さく（入口は あける）
-  for (const [a, b] of [
-    [PARK.x0, GATE_X - 0.8],
-    [GATE_X + 0.8, PARK.x1],
-  ] as const) {
-    parts.push(box(b - a, 0.06, 0.06, "#7f9c84", { pos: [(a + b) / 2, 0.55, PARK.z1] }));
-    parts.push(box(b - a, 0.06, 0.06, "#7f9c84", { pos: [(a + b) / 2, 0.25, PARK.z1] }));
-    for (let x = a + 0.1; x < b; x += 1.0)
-      parts.push(box(0.08, 0.65, 0.08, "#6b8a71", { pos: [x, 0.32, PARK.z1] }));
-  }
-  // 横と おくの さく
-  for (const x of [PARK.x0, PARK.x1])
-    parts.push(
-      box(0.06, 0.06, PARK.z1 - PARK.z0, "#7f9c84", { pos: [x, 0.55, (PARK.z0 + PARK.z1) / 2] }),
-    );
-  parts.push(
-    box(PARK.x1 - PARK.x0, 0.06, 0.06, "#7f9c84", {
-      pos: [(PARK.x0 + PARK.x1) / 2, 0.55, PARK.z0],
-    }),
-  );
-  // 門柱（石）
-  for (const x of [GATE_X - 0.85, GATE_X + 0.85])
-    parts.push(block(0.35, 1.1, 0.35, "#cfc8bb", { pos: [x, 0, PARK.z1] }));
-  return merge(parts);
-}
-
-/** 通りの 向かい: 小学校の 校舎と 門・高い ビル。 */
-function acrossGeometry(): THREE.BufferGeometry {
-  const parts: THREE.BufferGeometry[] = [];
-  const z = CURB_Z + 10.5;
-  // 小学校（3階。うすい クリーム色。まん中に 時計の 台）
-  parts.push(box(12, 9, 5, "#fbf3df", { pos: [5.5, 4.5, z + 2.5] }));
-  for (let f = 0; f < 3; f += 1)
-    for (let x = 0.3; x < 11; x += 1.5)
-      parts.push(box(1.0, 1.3, 0.05, "#a9d6ee", { pos: [x, 1.4 + f * 2.8, z - 0.02] }));
-  parts.push(box(1.6, 1.6, 0.3, "#e6d7b8", { pos: [5.5, 9.6, z] }));
-  parts.push(cyl(0.6, 0.06, "#ffffff", { pos: [5.5, 9.6, z - 0.18], rot: [Math.PI / 2, 0, 0] }));
-  // 学校の 門と へい
-  parts.push(box(12, 1.3, 0.2, "#d9d0bd", { pos: [5.5, 0.65, z - 2.2] }));
-  // 高い ビル（津波避難ビル。左の 向かい）
-  parts.push(box(6, 18, 5, "#e7ecf2", { pos: [-6.5, 9, z + 2.5] }));
-  for (let f = 1; f < 6; f += 1)
-    for (let x = -9; x < -4; x += 1.5)
-      parts.push(box(1.0, 1.8, 0.05, "#9cc9e2", { pos: [x + 0.5, f * 3, z - 0.02] }));
-  return merge(parts);
 }
 
 /** ビルの 入口の 上の 名前の 板。 */
@@ -472,14 +369,33 @@ function AnnaiBoard() {
   const legs = useMemo(
     () =>
       merge([
-        box(0.08, BOARD.y, 0.08, "#8a8f99", {
-          pos: [BOARD.x - BOARD.w / 2 + 0.15, BOARD.y / 2, BOARD.z - 0.06],
+        ...[-1, 1].flatMap((side) => {
+          const x = BOARD.x + side * (BOARD.w / 2 + 0.02);
+          return [
+            cyl(0.055, 2.16, "#a9754a", { pos: [x, 1.08, BOARD.z - 0.07], surf: null }, 12),
+            cyl(0.13, 0.12, "#cfc7b6", { pos: [x, 0.06, BOARD.z - 0.07], surf: "stone" }, 14),
+          ];
         }),
-        box(0.08, BOARD.y, 0.08, "#8a8f99", {
-          pos: [BOARD.x + BOARD.w / 2 - 0.15, BOARD.y / 2, BOARD.z - 0.06],
+        // 裏の 木の 板と、緑の ふち
+        box(BOARD.w + 0.02, BOARD.h + 0.02, 0.05, "#cf9d68", {
+          pos: [BOARD.x, BOARD.y, BOARD.z - 0.045],
+          surf: "plank",
         }),
-        box(BOARD.w + 0.08, BOARD.h + 0.08, 0.05, "#5d6b62", {
-          pos: [BOARD.x, BOARD.y, BOARD.z - 0.03],
+        ...[-1, 1].map((side) =>
+          box(BOARD.w + 0.1, 0.06, 0.08, "#2f8f5b", {
+            pos: [BOARD.x, BOARD.y + side * (BOARD.h / 2 + 0.03), BOARD.z - 0.04],
+          }),
+        ),
+        // 小さい 緑の 屋根
+        ...[-1, 1].map((side) =>
+          box(BOARD.w + 0.5, 0.05, 0.36, "#3f9d68", {
+            pos: [BOARD.x, BOARD.y + BOARD.h / 2 + 0.2, BOARD.z - 0.07 + side * 0.15],
+            rot: [side * 0.42, 0, 0],
+            surf: "metal",
+          }),
+        ),
+        box(BOARD.w + 0.54, 0.06, 0.07, "#2f8055", {
+          pos: [BOARD.x, BOARD.y + BOARD.h / 2 + 0.28, BOARD.z - 0.07],
         }),
       ]),
     [],

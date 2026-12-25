@@ -3,8 +3,8 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { PLANET_RADIUS } from "@/three/planet/planet-layout";
 import { LIGHT } from "@/three/planet/light";
-import { signAtlas } from "@/three/planet/signs";
 import { scenery } from "@/three/planet/RiverTown";
+import { signAtlas } from "@/three/planet/signs";
 
 /**
  * 動画の 町（ステージ選択の 地球儀と 同じ 形）。頂点を「経度・緯度・高さ」に 直して おき、
@@ -51,10 +51,10 @@ function unroll(src: THREE.BufferGeometry): THREE.BufferGeometry {
 const VERT_HEAD = `
 attribute vec3 aGeo;
 uniform float uBend; uniform float uGrow;
-varying vec2 vLL; varying float vFar; varying vec3 vBall; varying vec3 vView;
+varying vec2 vLL; varying float vFar; varying float vTall; varying vec3 vBall; varying vec3 vView;
 vec3 bent(vec3 g){
   float far = length(vec2(g.x, g.y*1.6))/3.6;
-  vFar = far; vLL = g.xy;
+  vFar = far; vLL = g.xy; vTall = g.z;
   float k = clamp((uGrow*1.7 - far)/0.55, 0.0, 1.0);
   float y = k-1.0; float up = k<=0.0 ? 0.0 : 1.0 + 2.6*y*y*y + 1.6*y*y;
   float h = g.z>0.0 ? g.z*up : g.z;
@@ -66,7 +66,7 @@ vec3 bent(vec3 g){
 `;
 const FRAG_HEAD = `
 uniform float uBend; uniform float uInk; uniform float uLight; uniform float uNight; uniform float uTime; uniform float uHaze;
-varying vec2 vLL; varying float vFar; varying vec3 vBall; varying vec3 vView;
+varying vec2 vLL; varying float vFar; varying float vTall; varying vec3 vBall; varying vec3 vView;
 float hash2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
 `;
 /**
@@ -83,7 +83,8 @@ if(vLL.y < mix(-0.62, -1.6, smoothstep(0.03, 0.6, uBend))) discard;
     float glow = smoothstep(0.42, 0.62, c.r) ;
     vec2 cell = floor(vLL*vec2(6.5,7.5));
     float at = 0.04 + 0.9*hash2(cell);
-    float on = smoothstep(at, at+0.02, uLight);
+    float pool = 1.0-smoothstep(0.1, 0.5, length(fract(vLL*vec2(6.5,7.5))-0.5));
+    float on = smoothstep(at, at+0.02, uLight)*mix(pool, 1.0, smoothstep(0.02, 0.06, vTall));
     float flash = on*(1.0-smoothstep(at+0.02, at+0.10, uLight));
     vec3 off = c*vec3(0.12,0.17,0.32);
     c = mix(c*mix(0.62,1.0,on), mix(off, c*(1.05+flash*0.9), on), glow);
@@ -156,7 +157,6 @@ export function FilmPlanet({
     }));
     const ground = unroll(new THREE.SphereGeometry(PLANET_RADIUS, 100, 64));
     list.push({ geo: ground, mat: filmMaterial(u, night, { map: s.surface }, 0.36) });
-    list.push({ geo: unroll(s.signs), mat: filmMaterial(u, night, { map: signAtlas() }) });
     list.push({
       geo: unroll(s.foliage.geometry),
       mat: filmMaterial(u, night, {
@@ -165,6 +165,11 @@ export function FilmPlanet({
         alphaTest: 0.33,
         color: night ? "#909adb" : "#ffffff",
       }),
+    });
+    // 看板の 絵（走る 人・たこ焼きの のれんなど）
+    list.push({
+      geo: unroll(s.signs),
+      mat: filmMaterial(u, night, { map: signAtlas(), color: night ? "#c9cdf0" : "#ffffff" }),
     });
     return list;
   }, [night, u]);

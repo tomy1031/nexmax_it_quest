@@ -94,7 +94,7 @@ export function playerSprite(player: Pick<QuestPlayer, "type" | "gender">): stri
 /** 顔だけを 四角く 切りぬいて 見せる（名簿・PARTY・会話）。 */
 export function SpriteFace({
   src,
-  focus = "55% 36%",
+  focus = "55% 26%",
   size,
   className = "",
 }: {
@@ -118,7 +118,7 @@ export function SpriteFace({
 
 /** 相手役の 顔の 切りぬき位置。 */
 export function enemyFocus(art: QuestPhase["enemy"]["art"]): string {
-  return art === "angel" ? "50% 40%" : "50% 8%";
+  return art === "angel" ? "50% 16%" : "50% 0%";
 }
 
 /** 話し手の 顔の 切りぬき位置。 */

@@ -100,7 +100,7 @@ export const visibleBashoTags = new Set<string>();
  */
 function BashoTag({ why, position }: { why: string; position: V3 }) {
   const name = t(`basho.pin.${why}` as UiKey) ?? t("why.unknown");
-  const width = 0.55 + [...name].length * 0.34;
+  const width = 0.62 + [...name].length * 0.34;
   return (
     <Billboard position={position}>
       <CanvasPanel
@@ -112,11 +112,11 @@ function BashoTag({ why, position }: { why: string; position: V3 }) {
         fontText={name}
         deps={[name]}
         draw={(ctx, w, h) => {
-          ctx.fillStyle = "#c22f72";
+          ctx.fillStyle = "#c4467e";
           ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = h * 0.06;
+          ctx.lineWidth = h * 0.08;
           ctx.beginPath();
-          ctx.roundRect(h * 0.05, h * 0.05, w - h * 0.1, h * 0.9, h * 0.3);
+          ctx.roundRect(h * 0.05, h * 0.05, w - h * 0.1, h * 0.9, h * 0.45);
           ctx.fill();
           ctx.stroke();
           drawRuby(ctx, name, w / 2, h * 0.8, {

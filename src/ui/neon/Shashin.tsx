@@ -69,7 +69,7 @@ export function Shashin({ onDone }: { onDone: () => void }) {
       <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-start">
         {/* スマホの 画面（たて） */}
         <div
-          className="relative aspect-[3/4] w-[min(78vw,46dvh)] shrink-0 overflow-hidden rounded-[22px] border-[6px] border-[#20242c] bg-[#bfe3f7] shadow-xl"
+          className="relative aspect-[3/4] w-[min(78vw,46dvh)] shrink-0 overflow-hidden rounded-[22px] border-[6px] border-[#20242c] bg-[#bfe3f7] shadow-[var(--lift-s)]"
           data-testid="neon-photo"
           data-hint-target="shashin"
           onClick={() => {
@@ -119,7 +119,7 @@ export function Shashin({ onDone }: { onDone: () => void }) {
               return (
                 <li
                   key={i}
-                  className={`flex min-h-12 items-center gap-2 rounded-xl border-2 px-3 pt-1.5 pb-0.5 text-lg font-bold ${spot ? "border-[#e0533f] bg-white" : "border-dashed border-[#c9d3e0]"}`}
+                  className={`flex min-h-12 items-center gap-2 rounded-xl border-2 px-3 pt-1.5 pb-0.5 text-lg font-bold ${spot ? "border-[#e0533f] bg-[#fffdf7]" : "border-dashed border-[#ead9bd]"}`}
                   data-testid={spot ? `neon-found-${spot.id}` : undefined}
                 >
                   <span aria-hidden className="font-extrabold">
@@ -133,7 +133,7 @@ export function Shashin({ onDone }: { onDone: () => void }) {
           {note && (
             <p
               role="status"
-              className={`rounded-2xl px-4 pt-2.5 pb-1.5 text-lg font-extrabold text-white ${note.ok ? "bg-[#1f7a4d]" : "bg-[#5f6b7a]"}`}
+              className={`rounded-2xl px-4 pt-2.5 pb-1.5 text-lg font-extrabold text-white ${note.ok ? "bg-[var(--c-green-deep)]" : "bg-[var(--c-brown)]"}`}
               data-testid="neon-shashin-note"
               data-ok={note.ok ? "1" : "0"}
             >

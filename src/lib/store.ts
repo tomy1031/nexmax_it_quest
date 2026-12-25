@@ -3,6 +3,7 @@ import type { InkanSpec } from "@/lib/inkan";
 import { isOptionalStageExperience } from "@/lib/stage-experiences";
 import type { StageStars } from "@/lib/stage-stars";
 import { currentPlace } from "@/lib/word-places";
+import type { PartId } from "@/three/avatar/catalog";
 import {
   dateKey,
   daysBetween,
@@ -23,81 +24,30 @@ import { createJSONStorage, persist } from "zustand/middleware";
  * 「変な服の人がいたほうが面白い」）。yukata（浴衣）は 夏祭りの 間だけで、着がえの 画面には 出さない。変な服の 分けは src/lib/outfit.ts。
  */
 export type Outfit = "suit" | "casual" | "kigurumi" | "pajama" | "aloha" | "santa" | "yukata";
+// 部品の id は 全部 src/three/avatar/catalog.ts の 表から（一覧を 2か所に 書かない）
 /** 着ぐるみの どうぶつ（tomy さん 2026-11-23「服の中に着ぐるみをつくって」＋パンダ・かえる・しば犬）。 */
-export type Kigurumi = "bear" | "cat" | "rabbit" | "panda" | "frog" | "shiba";
-export type EyebrowStyle =
-  | "soft"
-  | "thick"
-  | "straight"
-  | "gentle"
-  | "arch"
-  | "sharp"
-  // おもしろい まゆ（src/three/brows.ts）
-  | "tsunagari"
-  | "gokubuto"
-  | "maro"
-  | "hachi"
-  | "inazuma"
-  | "kirekomi";
-export type NoseStyle = "dot" | "curve" | "triangle" | "button" | "dots" | "side";
-export type MouthStyle = "smile" | "open" | "happy" | "cat" | "flat" | "pout" | "grin" | "soft";
-export type CheekStyle = "none" | "round" | "oval" | "lines" | "freckles" | "gloss" | "heart";
-export type FaceMark = "none" | "bandaid" | "star" | "mole";
-export type HatStyle =
-  | "none"
-  | "cap"
-  | "beanie"
-  | "beret"
-  | "bucket"
-  | "headphones"
-  | "catears"
-  | "crown"
-  | "flowerCrown";
-export type GlassesStyle = "none" | "round" | "square" | "sunglasses" | "star" | "visor";
-export type AccessoryStyle = "none" | "flower" | "ribbon" | "starClip" | "earrings" | "sprout";
-export type NeckwearStyle = "none" | "krama" | "scarf" | "bowtie" | "lanyard";
-export type BagStyle = "none" | "backpack" | "bearBag" | "wings" | "laptopBag";
-export type CasualStyle = "hoodie" | "cardigan" | "tshirt" | "jacket";
-export type HairStyle =
-  | "model"
-  | "spiky"
-  | "side"
-  | "wavy"
-  | "curly"
-  | "buzz"
-  | "center"
-  | "bob"
-  | "long"
-  | "ponytail"
-  | "twin"
-  | "bun"
-  | "halfup"
-  | "braid"
-  | "twinbun"
-  | "shichisan"
-  | "allback"
-  | "twoblock"
-  | "mohawk"
-  | "afro"
-  | "sidetail"
-  | "lowpony"
-  | "hime"
-  | "longwave"
-  | "osage"
-  | "swirl"
-  | "messy"
-  | "topknot"
-  | "mash"
-  | "wolf"
-  | "tucked"
-  | "pixie"
-  | "lob"
-  | "budtail"
-  | "crown"
-  | "perm"
-  | "lowpuff"
-  | "clipbob"
-  | "headband";
+export type Kigurumi = PartId<"kigurumi">;
+export type EyebrowStyle = PartId<"eyebrow">;
+export type NoseStyle = PartId<"nose">;
+export type MouthStyle = PartId<"mouth">;
+export type CheekStyle = PartId<"cheek">;
+export type FaceMark = PartId<"faceMark">;
+export type BeardStyle = PartId<"beard">;
+export type HatStyle = PartId<"hat">;
+export type GlassesStyle = PartId<"glassesStyle">;
+export type AccessoryStyle = PartId<"accessory">;
+export type NeckwearStyle = PartId<"neckwear">;
+export type BagStyle = PartId<"bagStyle">;
+export type CasualStyle = PartId<"casualStyle">;
+export type TopPattern = PartId<"topPattern">;
+export type TopMark = PartId<"topMark">;
+export type SuitStyle = PartId<"suitStyle">;
+export type SuitNeck = PartId<"suitNeck">;
+export type BottomStyle = PartId<"bottomStyle">;
+export type ShoeType = PartId<"shoeType">;
+export type SocksStyle = PartId<"socks">;
+export type HairStyle = PartId<"hairStyle">;
+export type HairTip = PartId<"hairTip">;
 export type Figure = "m" | "f";
 export type FaceShape = "classic" | "oval" | "softTaper";
 
@@ -201,7 +151,7 @@ export interface AvatarConfig {
   /** ふだんの服の 上着の形（パーカー・カーディガン・Tシャツ・ジャケット）。 */
   casualStyle?: CasualStyle;
   /** くつの形（無ければ、スーツは革ぐつ・ふだんの服はスニーカー）。 */
-  shoeType?: "leather" | "sneaker" | "sandal";
+  shoeType?: ShoeType;
   /** くつの色（無ければ、スーツは黒・ふだんの服は白）。 */
   shoes?: string;
   /** 寝巻きの色（tomy さん 2026-11-23「デフォルトは寝巻きにしてください」）。 */
@@ -210,6 +160,24 @@ export interface AvatarConfig {
   kigurumi?: Kigurumi;
   /** 下の服（女性だけ選べる。無ければ、女性のスーツはスカート・ふだんの服はズボン。男性はいつもズボン）。 */
   bottom?: "pants" | "skirt";
+  /** 下の 服の 形（無ければ bottom の とおり: ズボンは slim・ふだんの スカートは flare・スーツの スカートは tight）。 */
+  bottomStyle?: BottomStyle;
+  /** 上着の 2つ目の 色（そで・線・もよう。無ければ 服ごとの 決まった 色）。 */
+  coat2?: string;
+  /** 上着の もよう・むねの しるし（無ければ なし）。 */
+  topPattern?: TopPattern;
+  topMark?: TopMark;
+  /** スーツの 形（無ければ ボタン 2つ）と 首もと（無ければ 前と 同じ 決め方。src/three/avatar/wear.ts）。 */
+  suitStyle?: SuitStyle;
+  suitNeck?: SuitNeck;
+  /** くつした（無ければ ふつう）と その 色。 */
+  socks?: SocksStyle;
+  socksColor?: string;
+  /** ひげ（無ければ なし。色は 髪と 同じ）。 */
+  beard?: BeardStyle;
+  /** 髪の 色あそび（無ければ 1色）と 2つ目の 色。 */
+  hairTip?: HairTip;
+  hair2?: string;
   suit: string;
   shirt: string;
   tie: string;
@@ -417,6 +385,12 @@ export function migrateGame(persisted: unknown, version: number): PersistedState
   const s = persisted as PersistedState;
   // 版2 → 3: ちびキャラの目とほっぺが増えた
   if (version < 3 && s?.avatar) s.avatar = { ...DEFAULT_AVATAR, ...s.avatar };
+  // 色や 目が 抜けて いる 保存は、決まった 物で うめる（服や 小物は うめない。前と 同じ 見た目の まま）
+  if (s?.avatar) {
+    const { skin, hair, hairStyle, height, eyes, suit, shirt, tie, coat, pants } = DEFAULT_AVATAR;
+    const base = { skin, hair, hairStyle, height, eyes, suit, shirt, tie, coat, pants };
+    s.avatar = { ...base, ...s.avatar };
+  }
   // 版3 → 4: ことばノートが 増えた
   if (s && !s.words) s.words = {};
   if (s && !s.foods) s.foods = [];

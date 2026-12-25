@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
-import { block, box, cyl, FLAT, merge, paint, ring } from "@/factory/kit";
+import { artGeometry } from "@/factory/art";
+import { block, box, cyl, FLAT, merge, paint, ring, shade } from "@/factory/kit";
+import type { SurfaceName } from "@/factory/surface-atlas";
 import { AR_RUBY } from "@/factory/text-canvas";
 import { playSfx } from "@/lib/audio";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
@@ -11,7 +13,7 @@ import { Board, Flash } from "@/stages/life/InariScene";
 import { fitRuby } from "@/stages/life/weekend-draw";
 import { PanelRows, TextPanel } from "@/stages/life/weekend-parts";
 import { usePlay } from "@/stages/play-store";
-import { pool, type PaintFloor, type Parts } from "@/stages/travel-art/drawing";
+import { HALO, pool, random, softArt, type Parts } from "@/stages/travel-art/drawing";
 import { Surface } from "@/stages/travel-art/surfaces";
 import { Chibi } from "@/three/Chibi";
 import { Crowd } from "@/three/Crowd";
@@ -61,13 +63,19 @@ const DESK_LOOK = {
   outfit: "casual",
   casualStyle: "jacket",
   figure: "m",
-  hair: "#3a2f2a",
+  hair: "#6f6c69",
   hairStyle: "shichisan",
   height: 168,
-  eyes: "calm",
+  eyes: "softDroopy",
   coat: "#4a5a78",
   pants: "#33363d",
   bag: false,
+  eyebrow: "gentle",
+  glassesStyle: "thin",
+  glasses: true,
+  cheek: "oval",
+  wrinkle: true,
+  bagStyle: "none",
 } as AvatarConfig;
 
 export function DaibutsuScene() {
@@ -122,7 +130,14 @@ export function DaibutsuScene() {
   const halo = useMemo(() => haloGeometry(), []);
   const desk = useMemo(() => deskGeometry(), []);
   const people = useMemo(() => peopleGeometry(), []);
-  const floor = useCallback<PaintFloor>((ctx) => paintFloor(ctx), []);
+  const shafts = useMemo(() => shaftGeometry(), []);
+  const glow = useMemo(() => glowGeometry(), []);
+  useEffect(
+    () => () => {
+      for (const g of [hall, statue, halo, desk, people, shafts, glow]) g.dispose();
+    },
+    [hall, statue, halo, desk, people, shafts, glow],
+  );
 
   return (
     <>
@@ -132,8 +147,11 @@ export function DaibutsuScene() {
       <pointLight position={[-7, 13, -8]} intensity={110} distance={26} color="#ffe6bd" />
       <color attach="background" args={["#4a3a30"]} />
       <mesh geometry={hall} material={FLAT} raycast={() => null} />
-      <Surface draw={floor} extent={[-14, -10, 14, 10.5]} y={0.01} />
+      <Surface draw={paintFloor} extent={[-14, -10, 14, 10.5]} y={0.01} />
       <WalkSurface size={[15, 15]} center={[0, 2.2]} />
+      {/* 高い まどから さす 光と、ろうそく・灯ろうの 丸い 明かり */}
+      <mesh geometry={shafts} material={SHAFT} raycast={() => null} renderOrder={95} />
+      <mesh geometry={glow} material={softArt(true, 0.75)} raycast={() => null} renderOrder={96} />
 
       {/* 大仏 */}
       <mesh geometry={halo} material={FLAT} position={[0, BASE_H, BUDDHA_Z]} raycast={() => null} />
@@ -337,12 +355,20 @@ function PayCard({
 
 // ── 形 ─────────────────────────────
 
-const WOOD = "#7a5638";
-const WOOD_DARK = "#5e412c";
-const BRONZE = "#8d8168";
-const BRONZE_LIGHT = "#a0937a";
-const HAIR = "#5c6468";
-const GOLD = "#dcb85e";
+const WOOD = "#8a5836";
+const WOOD_DARK = "#66402a";
+/** 青銅（少し 緑。古い 銅の 色）。 */
+const BRONZE = "#84896c";
+const BRONZE_LIGHT = "#9ca183";
+const BRONZE_DARK = "#69705a";
+const HAIR = "#4f6063";
+const GOLD = "#e8bf5a";
+/** 色ごとの 模様（青銅と 金は 金属の むら）。 */
+const SKIN: Record<string, SurfaceName> = {
+  [BRONZE]: "metal",
+  [BRONZE_LIGHT]: "metal",
+  [GOLD]: "metal",
+};
 
 /** まるい かたまり（なめらかな だ円）。 */
 function ball(
@@ -352,7 +378,7 @@ function ball(
   rot: V3 = [0, 0, 0],
   seg: [number, number] = [28, 18],
 ): THREE.BufferGeometry {
-  return paint(new THREE.SphereGeometry(1, seg[0], seg[1]), color)
+  return paint(new THREE.SphereGeometry(1, seg[0], seg[1]), color, SKIN[color], "y")
     .scale(...size)
     .rotateX(rot[0])
     .rotateY(rot[1])
@@ -365,7 +391,7 @@ function limb(a: V3, z: V3, r0: number, r1: number, color: string): THREE.Buffer
   const from = new THREE.Vector3(...a);
   const to = new THREE.Vector3(...z);
   const dir = to.clone().sub(from);
-  const g = paint(new THREE.CylinderGeometry(r1, r0, dir.length(), 18), color);
+  const g = paint(new THREE.CylinderGeometry(r1, r0, dir.length(), 18), color, SKIN[color], "y");
   const q = new THREE.Quaternion().setFromUnitVectors(
     new THREE.Vector3(0, 1, 0),
     dir.clone().normalize(),
@@ -374,25 +400,45 @@ function limb(a: V3, z: V3, r0: number, r1: number, color: string): THREE.Buffer
   return g.applyMatrix4(new THREE.Matrix4().compose(mid, q, new THREE.Vector3(1, 1, 1)));
 }
 
+/** はすの 花びら（下は 丸く、上は とがる。先は 少し 外へ そる）。大きさは 1。 */
+function petal(color: string): THREE.BufferGeometry {
+  const g = new THREE.SphereGeometry(1, 12, 10);
+  const at = g.getAttribute("position");
+  for (let i = 0; i < at.count; i += 1) {
+    const y = at.getY(i);
+    if (y <= 0) continue;
+    const k = Math.sqrt(1 - Math.min(1, y) * 0.999);
+    at.setXYZ(i, at.getX(i) * k, y * 1.12, at.getZ(i) * k + y * y * 0.5);
+  }
+  g.computeVertexNormals();
+  return paint(g, color, "metal", "y");
+}
+
 /** 大仏（すわった 形。高さ 14.98m。原点は 台の 上の まん中）と 台（下へ 3.05m）。 */
 function buddhaGeometry(): THREE.BufferGeometry {
   const p: Parts = [
     // 台: 石の 段と、はすの 花びら（2だん）
-    block(18.4, 0.7, 14.4, "#a49c8d", { pos: [0, -BASE_H, 0.4] }),
-    cyl(7.5, 1.0, "#6e6552", { pos: [0, -BASE_H + 1.2, 0] }, 36),
-    cyl(6.4, 1.4, "#776d58", { pos: [0, -0.7, 0] }, 36),
+    block(18.4, 0.7, 14.4, "#b3aa9a", { pos: [0, -BASE_H, 0.4], surf: "stone" }),
+    cyl(7.5, 1.0, "#5d6751", { pos: [0, -BASE_H + 1.2, 0] }, 36),
+    cyl(6.4, 1.4, "#6a755d", { pos: [0, -0.7, 0] }, 36),
   ];
   for (let row = 0; row < 2; row += 1)
     for (let i = 0; i < 20; i += 1) {
       const a = ((i + row * 0.5) / 20) * Math.PI * 2;
       const r = row ? 6.5 : 7.1;
-      p.push(
-        paint(new THREE.SphereGeometry(1, 10, 8), row ? "#8c8168" : "#7c725c")
-          .scale(0.98, 0.86, 0.34)
-          .rotateX(row ? 0.35 : 0.6)
-          .rotateY(a)
-          .translate(Math.sin(a) * r, row ? -0.62 : -1.55, Math.cos(a) * r),
-      );
+      // 外がわの 花びらと、その 上に かさねる 小さい もり上がり（ふちが 線に 見える）
+      for (const k of [1, 0.76])
+        p.push(
+          petal(k === 1 ? (row ? "#747b60" : "#676c54") : row ? BRONZE_LIGHT : BRONZE)
+            .scale(1.12 * k, 1.02 * k, 0.34)
+            .rotateX(row ? 0.35 : 0.6)
+            .rotateY(a)
+            .translate(
+              Math.sin(a) * (r + (1 - k) * 0.55),
+              row ? -0.62 : -1.55,
+              Math.cos(a) * (r + (1 - k) * 0.55),
+            ),
+        );
     }
   // 足（組んだ ひざ）と 衣の ひだ
   p.push(ball([-3.5, 1.35, 1.3], [3.0, 1.3, 2.7], BRONZE, [0, 0.35, 0.06]));
@@ -404,7 +450,7 @@ function buddhaGeometry(): THREE.BufferGeometry {
       ring(
         2.0 + i * 0.36,
         0.09,
-        "#786d57",
+        BRONZE_DARK,
         { pos: [0, 2.5 - i * 0.28, 2.0 + i * 0.44], rot: [1.15, 0, 0] },
         36,
       ),
@@ -419,7 +465,7 @@ function buddhaGeometry(): THREE.BufferGeometry {
       ring(
         2.75 + i * 0.3,
         0.12,
-        "#786d57",
+        BRONZE_DARK,
         { pos: [0.55 + i * 0.13, 6.15 - i * 0.34, 0.62], rot: [-0.18, 0, -0.42] },
         40,
       ),
@@ -459,27 +505,27 @@ function buddhaGeometry(): THREE.BufferGeometry {
   p.push(cyl(1.22, 1.7, BRONZE_LIGHT, { pos: [0, 9.6, 0] }, 24));
   for (let i = 0; i < 3; i += 1)
     p.push(
-      ring(1.24, 0.06, "#786d57", { pos: [0, 9.2 + i * 0.32, 0], rot: [Math.PI / 2, 0, 0] }, 28),
+      ring(1.24, 0.06, BRONZE_DARK, { pos: [0, 9.2 + i * 0.32, 0], rot: [Math.PI / 2, 0, 0] }, 28),
     );
   // 顔・耳
   p.push(ball([0, 11.75, 0.12], [1.92, 2.1, 1.92], BRONZE_LIGHT, [0, 0, 0], [36, 26]));
   for (const s of [-1, 1]) {
     p.push(ball([s * 1.98, 11.45, -0.05], [0.24, 1.05, 0.48], BRONZE));
     // 半分 とじた 目・まゆ
-    p.push(ball([s * 0.74, 11.86, 1.76], [0.5, 0.2, 0.26], "#ada087", [0, s * 0.36, 0]));
+    p.push(ball([s * 0.74, 11.86, 1.76], [0.5, 0.2, 0.26], "#a5b092", [0, s * 0.36, 0]));
     p.push(ball([s * 0.74, 11.73, 1.93], [0.45, 0.045, 0.12], "#3f3a31", [0, s * 0.36, s * 0.05]));
-    p.push(ball([s * 0.76, 12.3, 1.77], [0.58, 0.05, 0.14], "#6f6551", [0, s * 0.38, s * -0.16]));
+    p.push(ball([s * 0.76, 12.3, 1.77], [0.58, 0.05, 0.14], "#5c6650", [0, s * 0.38, s * -0.16]));
   }
   p.push(ball([0, 11.45, 2.02], [0.22, 0.52, 0.24], BRONZE_LIGHT));
   p.push(ball([0, 11.08, 2.06], [0.33, 0.16, 0.2], BRONZE_LIGHT));
-  p.push(ball([0, 10.62, 1.86], [0.47, 0.08, 0.16], "#7a6a58"));
-  p.push(ball([0, 10.48, 1.82], [0.38, 0.09, 0.16], "#8f7d68"));
+  p.push(ball([0, 10.62, 1.86], [0.47, 0.08, 0.16], "#6d6f58"));
+  p.push(ball([0, 10.48, 1.82], [0.38, 0.09, 0.16], "#828b6e"));
   p.push(ball([0, 12.52, 2.0], [0.13, 0.13, 0.1], GOLD));
   // 頭の 小さい まるい かみ（らほつ）
   p.push(ball([0, 12.65, -0.3], [2.08, 1.62, 1.98], HAIR, [-0.12, 0, 0]));
   p.push(ball([0, 14.1, -0.35], [1.1, 0.86, 1.1], HAIR));
   const curl = (x: number, y: number, z: number, r: number) =>
-    p.push(paint(new THREE.IcosahedronGeometry(r, 0), "#6b7478").translate(x, y, z));
+    p.push(paint(new THREE.IcosahedronGeometry(r, 0), "#5e7174").translate(x, y, z));
   for (let row = 0; row < 8; row += 1) {
     const phi = 0.42 + row * 0.155;
     const n = Math.round(9 + row * 3.4);
@@ -509,7 +555,7 @@ function buddhaGeometry(): THREE.BufferGeometry {
 /** うしろの 金色の 光の 輪（小さい 仏の 形は まるい かざりに した）。 */
 function haloGeometry(): THREE.BufferGeometry {
   const p: Parts = [
-    paint(new THREE.CylinderGeometry(7.6, 7.6, 0.3, 48), "#b8914a")
+    paint(new THREE.CylinderGeometry(7.6, 7.6, 0.3, 48), "#bd8f3e", "metal")
       .rotateX(Math.PI / 2)
       .translate(0, 8.4, -3.4),
     ring(7.6, 0.42, GOLD, { pos: [0, 8.4, -3.2] }, 56),
@@ -539,33 +585,166 @@ function haloGeometry(): THREE.BufferGeometry {
   return merge(p);
 }
 
+/** 格子の まどの まん中（z）・ろうそくの x・つり灯ろうの 場所。 */
+const WINDOWS = [-15.2, -6.6, 1.9];
+const CANDLES = [-1.3, -0.95, 0.95, 1.3];
+const LANTERNS: V3[] = [
+  [-7.4, 6.4, -6.2],
+  [7.4, 6.4, -6.2],
+];
+
+/** 五つの 色の 布（たてに 5本。すそは 少し ゆれた 形）。 */
+function banner(x: number, y: number, z: number): Parts {
+  const p: Parts = [cyl(0.05, 2.2, GOLD, { pos: [x, y, z], rot: [0, 0, Math.PI / 2] }, 8)];
+  ["#3f9a6b", "#f2c04a", "#d94f3d", "#fff8ea", "#7a62ac"].forEach((c, i) => {
+    const g = new THREE.PlaneGeometry(0.4, 5.6, 2, 14);
+    const at = g.getAttribute("position");
+    for (let k = 0; k < at.count; k += 1) {
+      const [u, v] = [at.getX(k), at.getY(k)];
+      at.setZ(k, 0.05 * Math.sin(v * 1.6 + i * 0.7) + 0.04 * Math.sin((u + i * 0.4) * 7));
+    }
+    g.computeVertexNormals();
+    p.push(paint(g, c, "fabric").translate(x + (i - 2) * 0.4, y - 2.8, z));
+  });
+  return p;
+}
+
+/** 右の 高い まどから ななめに さす 光の 帯（上が 明るく、下へ 消える）。重ねて 明るく する。 */
+const SHAFT = new THREE.MeshBasicMaterial({
+  vertexColors: true,
+  transparent: true,
+  depthWrite: false,
+  fog: false,
+  toneMapped: false,
+  side: THREE.DoubleSide,
+  blending: THREE.AdditiveBlending,
+});
+function shaftGeometry(): THREE.BufferGeometry {
+  const pos: number[] = [];
+  const col: number[] = [];
+  const lit = [0.075, 0.056, 0.028];
+  // 数字の 板と 受付の 前には かけない
+  for (const z of WINDOWS.slice(0, 2))
+    for (const dz of [-1.1, 0, 1.1]) {
+      // 1本の 帯は まん中が 明るく、両はしが 消える
+      const cols = [
+        [-0.5, 0],
+        [0, 1],
+        [0.5, 0],
+      ] as const;
+      const at = (o: number, low: boolean): V3 =>
+        low ? [5 + o * 2, 0.2, z - 1.2 + dz * 1.5 + o * 2] : [14.6, 11.6 + o * 3, z + dz + o * 0.6];
+      for (let i = 0; i < 2; i += 1) {
+        const [a, ka] = cols[i]!;
+        const [b, kb] = cols[i + 1]!;
+        for (const [o, k, low] of [
+          [a, ka, false],
+          [b, kb, false],
+          [b, 0, true],
+          [a, ka, false],
+          [b, 0, true],
+          [a, 0, true],
+        ] as const) {
+          pos.push(...at(o, low));
+          for (const c of lit) col.push(low ? 0 : c * k);
+        }
+      }
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  return g;
+}
+
+/** ろうそくと つり灯ろうの まわりの 丸い 明かり。 */
+function glowGeometry(): THREE.BufferGeometry {
+  return artGeometry(
+    [
+      ...CANDLES.map((x) => ({
+        at: [x, 1.44, -6.9] as V3,
+        size: [0.8, 0.8] as [number, number],
+        cell: HALO,
+      })),
+      ...LANTERNS.map(([x, y, z]) => ({
+        at: [x, y + 0.05, z + 0.5] as V3,
+        size: [3, 3] as [number, number],
+        cell: HALO,
+      })),
+    ],
+    [4, 2],
+  );
+}
+
 /** 大仏殿の 中（木の 床・太い 柱・はり・かべ・入口の 明るい 戸）。 */
 function hallGeometry(): THREE.BufferGeometry {
+  const wall = "#eaddc3";
   const p: Parts = [
-    box(30, 0.1, 40, "#8a6a4c", { pos: [0, -0.06, -8] }),
-    // おくと 横の かべ（白い かべと 木の 線）
-    box(30, 24, 0.2, "#d9ccb4", { pos: [0, 12, -27] }),
-    box(0.2, 24, 40, "#d9ccb4", { pos: [-15, 12, -8] }),
-    box(0.2, 24, 40, "#d9ccb4", { pos: [15, 12, -8] }),
-    box(30, 24, 0.2, "#d9ccb4", { pos: [0, 12, 11.4] }),
-    box(30, 0.3, 40, "#6b4c35", { pos: [0, 23.6, -8] }),
+    box(30, 0.1, 40, "#8a6040", { pos: [0, -0.06, -8] }),
+    // おくと 横の かべ（しっくいと 木の 線）
+    box(30, 24, 0.2, wall, { pos: [0, 12, -27] }),
+    box(0.2, 24, 40, wall, { pos: [-15, 12, -8] }),
+    box(0.2, 24, 40, wall, { pos: [15, 12, -8] }),
+    box(30, 24, 0.2, wall, { pos: [0, 12, 11.4] }),
+    box(30, 0.3, 40, "#7a4e34", { pos: [0, 23.6, -8] }),
   ];
   for (const x of [-12, -6, 0, 6, 12])
     p.push(box(0.5, 24, 0.3, WOOD_DARK, { pos: [x, 12, -26.8] }));
-  for (const y of [4.4, 9, 14, 19]) {
+  for (const y of [0.3, 4.4, 9, 14, 19]) {
     p.push(box(30, 0.6, 0.3, WOOD_DARK, { pos: [0, y, -26.75] }));
     for (const s of [-1, 1]) p.push(box(0.3, 0.5, 40, WOOD_DARK, { pos: [s * 14.8, y, -8] }));
   }
-  // 太い 柱（鉄の 輪が ある）
+  // 横の かべの たての 木と、木の 格子の まど（むこうは 明るい）
+  for (const s of [-1, 1]) {
+    for (const z of [-22, -17.5, -13, -8.7, -4.5, -0.2, 4, 8])
+      p.push(box(0.3, 23, 0.42, WOOD_DARK, { pos: [s * 14.8, 11.5, z] }));
+    for (const z of WINDOWS)
+      for (const [y, h] of [
+        [6.7, 3.3],
+        [11.5, 3.5],
+      ] as const) {
+        p.push(
+          box(0.06, h, 3.3, "#fff3cf", { pos: [s * 14.86, y, z], round: 0, surf: null }),
+          box(0.2, 0.2, 3.7, WOOD, { pos: [s * 14.75, y + h / 2, z], round: 0 }),
+          box(0.2, 0.2, 3.7, WOOD, { pos: [s * 14.75, y - h / 2, z], round: 0 }),
+        );
+        for (let k = -5; k <= 5; k += 1)
+          p.push(box(0.12, h, 0.13, WOOD, { pos: [s * 14.76, y, z + k * 0.32], round: 0 }));
+      }
+  }
+  // 太い 柱（細い 木を よせて、鉄の 輪で しめて ある）と、上の 組み木
   for (const x of [-11.4, 11.4])
     for (const z of [-22, -13, -4.5, 4]) {
-      p.push(cyl(0.85, 23.6, WOOD, { pos: [x, 11.8, z] }, 20));
-      p.push(cyl(1.15, 0.5, "#a49c8d", { pos: [x, 0.25, z] }, 20));
-      for (const y of [2.2, 5.6, 9]) p.push(cyl(0.88, 0.16, "#4a4644", { pos: [x, y, z] }, 20));
+      p.push(paint(new THREE.CylinderGeometry(0.82, 0.88, 23.6, 24), WOOD).translate(x, 11.8, z));
+      for (let k = 0; k < 14; k += 1) {
+        const a = (k / 14) * Math.PI * 2;
+        p.push(
+          paint(new THREE.PlaneGeometry(0.035, 21), shade(WOOD, 0.72))
+            .rotateY(a)
+            .translate(x + Math.sin(a) * 0.885, 10.5, z + Math.cos(a) * 0.885),
+        );
+      }
+      p.push(cyl(1.2, 0.36, "#b3aa9a", { pos: [x, 0.18, z], surf: "stone" }, 20));
+      p.push(cyl(1.05, 0.2, "#c2b9a9", { pos: [x, 0.44, z], surf: "stone" }, 20));
+      for (const y of [2.2, 5.6, 9, 12.4])
+        p.push(cyl(0.92, 0.2, "#5a5450", { pos: [x, y, z], surf: "metal" }, 20));
+      for (let k = 0; k < 3; k += 1) {
+        const [y, l] = [18.9 + k * 1.15, 2.6 + k * 1.3];
+        p.push(
+          box(l, 0.5, 0.5, WOOD, { pos: [x, y, z] }),
+          box(0.5, 0.5, l, WOOD, { pos: [x, y, z] }),
+        );
+        for (const e of [-1, 1])
+          p.push(
+            box(0.72, 0.46, 0.72, "#a87046", { pos: [x + (e * (l - 0.6)) / 2, y + 0.5, z] }),
+            box(0.72, 0.46, 0.72, "#a87046", { pos: [x, y + 0.5, z + (e * (l - 0.6)) / 2] }),
+          );
+      }
     }
   // はり と 格子の 天井
   for (let z = -25; z <= 11; z += 3) p.push(box(30, 0.5, 0.45, WOOD_DARK, { pos: [0, 23.1, z] }));
   for (let x = -12; x <= 12; x += 3) p.push(box(0.4, 0.4, 40, WOOD_DARK, { pos: [x, 23.0, -8] }));
+  // 柱の 前に さがる 五つの 色の 布
+  for (const s of [-1, 1]) for (const z of [-4.5, -13]) p.push(...banner(s * 11.4, 10.4, z + 1.12));
   // 前の 低い さく（大仏の 前へ 入らない）
   for (let x = -9.5; x <= 9.5; x += 1.9)
     p.push(cyl(0.09, 1.0, WOOD_DARK, { pos: [x, 0.5, -5.6] }, 10));
@@ -573,7 +752,7 @@ function hallGeometry(): THREE.BufferGeometry {
   p.push(box(19.2, 0.08, 0.1, WOOD, { pos: [0, 0.5, -5.6] }));
   // 花と あかり（台の 前）
   for (const s of [-1, 1]) {
-    p.push(cyl(0.5, 1.5, "#8f7b4a", { pos: [s * 4.2, 0.75, -7.3] }, 14));
+    p.push(cyl(0.5, 1.5, "#a8863f", { pos: [s * 4.2, 0.75, -7.3] }, 14));
     // 金色の はすの 花（花びら 2だん）
     for (let i = 0; i < 14; i += 1) {
       const a = (i / 7) * Math.PI * 2 + (i > 6 ? 0.45 : 0);
@@ -586,8 +765,39 @@ function hallGeometry(): THREE.BufferGeometry {
       );
     }
   }
-  p.push(block(3.2, 0.95, 0.9, "#8a5a3a", { pos: [0, 0, -7.2] }));
-  p.push(cyl(0.48, 0.6, "#8f7b4a", { pos: [0, 1.25, -7.2] }, 18));
+  p.push(block(3.2, 0.95, 0.9, "#7d2f24", { pos: [0, 0, -7.2] }));
+  p.push(block(3.36, 0.09, 1.02, GOLD, { pos: [0, 0.93, -7.2], surf: "metal" }));
+  // 台の 前に かける 布の 金の もよう
+  for (let i = -3; i <= 3; i += 1)
+    p.push(
+      cyl(0.13, 0.03, GOLD, { pos: [i * 0.44, 0.5, -6.74], rot: [Math.PI / 2, 0, 0] }, 14),
+      cyl(0.06, 0.04, "#7d2f24", { pos: [i * 0.44, 0.5, -6.735], rot: [Math.PI / 2, 0, 0] }, 10),
+    );
+  // ろうそく
+  for (const x of CANDLES) {
+    p.push(cyl(0.13, 0.05, GOLD, { pos: [x, 1.05, -6.98] }, 14));
+    p.push(cyl(0.05, 0.3, "#fff6e4", { pos: [x, 1.22, -6.98] }, 10));
+    p.push(ball([x, 1.44, -6.98], [0.035, 0.075, 0.035], "#ffb648", [0, 0, 0], [8, 6]));
+  }
+  // つり灯ろう（金色の 六角の 形・中が 明るい）
+  for (const [x, y, z] of LANTERNS) {
+    p.push(cyl(0.025, 23 - y, "#5a5450", { pos: [x, (23 + y) / 2, z] }, 6));
+    p.push(
+      paint(new THREE.CylinderGeometry(0.1, 0.62, 0.36, 6), GOLD, "metal").translate(x, y + 0.6, z),
+    );
+    p.push(cyl(0.36, 0.72, "#ffe6a6", { pos: [x, y + 0.06, z] }, 6));
+    p.push(cyl(0.46, 0.1, GOLD, { pos: [x, y - 0.34, z] }, 6));
+    for (let k = 0; k < 6; k += 1) {
+      const a = (k / 6) * Math.PI * 2;
+      p.push(
+        box(0.05, 0.78, 0.05, "#b98a34", {
+          pos: [x + Math.sin(a) * 0.38, y + 0.06, z + Math.cos(a) * 0.38],
+          round: 0,
+        }),
+      );
+    }
+  }
+  p.push(cyl(0.48, 0.6, "#a8863f", { pos: [0, 1.25, -7.2] }, 18));
   // 入口（うしろ。外の 光）
   p.push(box(6.4, 5.4, 0.1, "#fff6da", { pos: [0, 2.7, 11.25] }));
   for (const x of [-3.4, 3.4]) p.push(cyl(0.5, 7, WOOD, { pos: [x, 3.5, 11.1] }, 16));
@@ -644,18 +854,37 @@ function peopleGeometry(): THREE.BufferGeometry {
   return merge(p);
 }
 
-/** 木の 床の 板・柱と 台の かげ・入口からの 光。 */
+/** 木の 床の 板（はば 30cm・継ぎ目は ずらす）・柱と 台の かげ・まどと 入口からの 光。 */
 function paintFloor(ctx: CanvasRenderingContext2D) {
-  ctx.fillStyle = "#a07d5a";
+  const rnd = random(752);
+  const tones = ["#b07c50", "#a87449", "#b98657", "#a06d44", "#ae7d54"];
+  ctx.fillStyle = "#7c5234";
   ctx.fillRect(-14, -10, 28, 20.5);
-  for (let i = 0; i < 40; i += 1) {
-    ctx.fillStyle = i % 3 ? "#a9855f" : "#966f4c";
-    ctx.fillRect(-14 + i * 0.7, -10, 0.68, 20.5);
-  }
+  for (let x = -14, i = 0; x < 14; x += 0.32, i += 1)
+    for (let z = -10 - rnd() * 3; z < 10.5;) {
+      const l = 2.6 + rnd() * 1.8;
+      ctx.fillStyle = tones[Math.floor(rnd() * 5)]!;
+      ctx.fillRect(x + 0.012, z + 0.012, 0.296, l - 0.024);
+      // 木目
+      ctx.strokeStyle = "#8c5d3a50";
+      ctx.lineWidth = 0.014;
+      for (let k = 0; k < 3; k += 1) {
+        const u = x + 0.05 + rnd() * 0.22;
+        ctx.beginPath();
+        ctx.moveTo(u, z + 0.1);
+        ctx.quadraticCurveTo(u + (rnd() - 0.5) * 0.07, z + l / 2, u, z + l - 0.1);
+        ctx.stroke();
+      }
+      z += l;
+    }
+  // 人が 歩いて つやが 出た 所と、まどからの 光
+  pool(ctx, 0, 2, 3.4, 9, "#ffdca030");
+  pool(ctx, 5, -7.8, 2.6, 1.6, "#ffe9b85a");
   pool(ctx, 0, 9.5, 6, 6, "#fff2cc90");
-  pool(ctx, 0, -8.5, 11, 3.4, "#3a261a90");
-  for (const x of [-11.4, 11.4]) for (const z of [-4.5, 4]) pool(ctx, x, z, 1.9, 1.7, "#3a261a90");
-  pool(ctx, DESK[0], DESK[2], 1.6, 0.9, "#3a261a80");
-  pool(ctx, PRICE[0], PRICE[2], 1.2, 0.5, "#3a261a80");
-  pool(ctx, ITA[0], ITA[2], 1.5, 0.8, "#3a261a80");
+  pool(ctx, 0, -8.5, 11, 3.4, "#2e1a1080");
+  for (const x of [-11.4, 11.4]) for (const z of [-4.5, 4]) pool(ctx, x, z, 1.9, 1.7, "#2e1a1080");
+  pool(ctx, DESK[0], DESK[2], 1.6, 0.9, "#2e1a1070");
+  pool(ctx, PRICE[0], PRICE[2], 1.2, 0.5, "#2e1a1070");
+  pool(ctx, ITA[0], ITA[2], 1.5, 0.8, "#2e1a1070");
 }
+paintFloor.surf = null;

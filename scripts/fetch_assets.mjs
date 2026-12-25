@@ -116,7 +116,7 @@ const lines = [
   "## polyfork（https://polyfork.dev/）",
   "",
   "メッシュのファイル（GLB）は CC BY 4.0。下のクレジットを付けて置いている。",
-  "人（自分・まわりの人）の体・服・髪型は、このリポジトリのブレンダーのスクリプトで作る（下の「そのほか」）。",
+  "人（自分・まわりの人）の体・服・髪型は、このリポジトリのプログラムの式で作る（下の「そのほか」）。",
   "",
   ...[...credits.values()]
     .sort((a, b) => a.title.localeCompare(b.title))
@@ -127,6 +127,8 @@ const lines = [
   ...(manifest.others ?? []).map(
     (o) => `- ${o.title}（public/models/${o.file}）: ${o.source} — ${o.note}`,
   ),
+  // モデルの ほか（絵・動画・書体・プログラムで 作る 形）
+  ...(manifest.credits ?? []).map((line) => `- ${line}`),
   "",
   "## 音",
   "",

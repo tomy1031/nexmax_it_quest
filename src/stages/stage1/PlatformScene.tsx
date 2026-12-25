@@ -7,7 +7,7 @@ import type { PlacesFile } from "@/content/schema";
 import { t } from "@/lib/t";
 import { playSfx } from "@/lib/audio";
 import { onFx, questEvents } from "@/stages/events";
-import { block, box, FLAT, merge, stairs } from "@/factory/kit";
+import { block, box, cyl, FLAT, merge, stairs } from "@/factory/kit";
 import {
   HangingSign,
   LedBoard,
@@ -21,6 +21,7 @@ import { JpMany, JpProp } from "@/factory/jp-props";
 import { useSettings } from "@/lib/store";
 import { LINE } from "@/factory/signs";
 import { Escalator, WomenOnlyFloor, WomenOnlySign } from "@/factory/why-parts";
+import { ArtQuads, type ArtItem } from "@/factory/art";
 import { DelayTicker } from "@/factory/rain-parts";
 import { NeonMallAd } from "@/factory/neon-mall";
 import { Chibi } from "@/three/Chibi";
@@ -39,8 +40,19 @@ const BENCHES = [
   { p: [1.5, 0, -14] as [number, number, number], r: -Math.PI / 2 },
   { p: [-1.5, 0, -14] as [number, number, number], r: Math.PI / 2 },
 ];
+/** 分別の ごみ箱と、前の 面の 絵の 札（びんと かん・ペットボトル）。 */
+const RECYCLE: [number, number, number][] = [
+  [0.9, 0, 9.6],
+  [-1.6, 0, -16.1],
+];
+const RECYCLE_LABELS: ArtItem[] = RECYCLE.map(([x, , z]) => ({
+  at: [x, 0.4, z + 0.2],
+  size: [0.28, 0.42],
+}));
 /** ガラスの 待合室（ホームの おくの はし。柱 x=±2.55 の あいだ）。 */
 const WAITING_ROOM: [number, number, number] = [0, 0, -18.6];
+/** 方面の 看板の 高さ（うしろの 電光掲示板に かぶらない）。 */
+const SIGN_Y = 3.13;
 const WIDTH = 8;
 const LENGTH = 44;
 const TRACK_X = WIDTH / 2 + 1.6;
@@ -84,6 +96,26 @@ const DELAY_PEOPLE: NpcSpec[] = [
   { pos: [2.4, 0, 0.2], yaw: Math.PI / 2 },
   { pos: [1.1, 0, -3.4], yaw: 2.6, casual: true },
 ];
+
+/** 雨の 朝の 人が 持つ、たたんだ 傘（人の 横に 立てる。まとめて 1つの 形）。 */
+function foldedUmbrellas(): THREE.BufferGeometry {
+  const colors = ["#e8755f", "#4f9fc4", "#f2c14e", "#5fae8c", "#8f7fd0"];
+  return merge(
+    DELAY_PEOPLE.flatMap(({ pos: [x, , z], yaw = 0 }, i) => {
+      const at = (y: number): [number, number, number] => [
+        x + Math.cos(yaw) * 0.36,
+        y,
+        z - Math.sin(yaw) * 0.36,
+      ];
+      return [
+        cyl(0.055, 0.44, colors[i % colors.length]!, { pos: at(0.34) }, 8),
+        cyl(0.062, 0.03, "#fffaf0", { pos: at(0.46) }, 8),
+        cyl(0.012, 0.7, "#fffaf0", { pos: at(0.4) }, 6),
+        box(0.035, 0.12, 0.035, "#a9764b", { pos: at(0.74), round: 0.014 }),
+      ];
+    }),
+  );
+}
 
 /**
  * 島式のホーム（左右に線路）。看板と電光掲示板の中身は content/places.json。
@@ -189,9 +221,15 @@ export function PlatformScene({ placeId }: { placeId: string }) {
 
   return (
     <>
-      <RailSetting kind="platform" night={night} arrival={arrival} />
+      <RailSetting
+        kind="platform"
+        wet={Boolean(delay)}
+        night={night}
+        arrival={arrival}
+        station={place.station}
+      />
       <Lights preset={night ? "night" : "underground"} />
-      <color attach="background" args={[night ? "#8f98aa" : "#cfd6df"]} />
+      <color attach="background" args={[night ? "#d8c4a8" : "#f3ebdd"]} />
       <PlatformSlab
         width={WIDTH}
         length={LENGTH}
@@ -214,7 +252,7 @@ export function PlatformScene({ placeId }: { placeId: string }) {
         return (
           <group key={tr.side}>
             <HangingSign
-              position={[sx * 2.1, 2.85, 6]}
+              position={[sx * 1.98, SIGN_Y, 6]}
               width={3.8}
               height={0.5}
               spec={{
@@ -240,6 +278,7 @@ export function PlatformScene({ placeId }: { placeId: string }) {
               trainsIn={trainsIn}
               departing={leaving || boarded === tr.side || (boarded !== null && !arrival)}
               id={`train-${tr.track}`}
+              night={night}
             />
           </group>
         );
@@ -266,16 +305,17 @@ export function PlatformScene({ placeId }: { placeId: string }) {
       )}
       {delay && (
         <>
-          <DelayTicker position={[0, 1.97, 4.04]} width={4.6} text={delay} />
-          <WordSpot word="chien" position={[0, 1.97, 4.1]} size={[4.6, 0.3]} />
+          <DelayTicker position={[0, 1.97, 4.04]} width={3.4} text={delay} />
+          <WordSpot word="chien" position={[0, 1.97, 4.1]} size={[3.4, 0.3]} />
           <Crowd people={DELAY_PEOPLE} />
+          <Umbrellas />
         </>
       )}
       {/* 看板・電光掲示板の 字を 押すと、ことばの カードが 出る（docs/design/04_ことばと読む補助.md §3） */}
       {place.tracks[0] && (
         <WordSpot
           word="bansen"
-          position={[(place.tracks[0].side === "left" ? -1 : 1) * 2.1, 2.85, 6.05]}
+          position={[(place.tracks[0].side === "left" ? -1 : 1) * 1.98, SIGN_Y, 6.05]}
           size={[3.8, 0.5]}
         />
       )}
@@ -331,9 +371,11 @@ export function PlatformScene({ placeId }: { placeId: string }) {
       <Prop url="station/clock" position={[0, 0, -10]} />
       <Prop url="station/extinguisher" position={[-2.55, 0, -1.55]} rotationY={0} />
       <Prop url="station/extinguisher" position={[2.55, 0, 10.45]} rotationY={0} />
-      <Prop url="station/wall-clock" position={[2.55, 0.6, -1.68]} />
+      {/* 着いた ホームでは、はじめの カメラの すぐ 前に 来るので 置かない */}
+      {!arrival && <Prop url="station/wall-clock" position={[2.55, 0.6, -1.68]} />}
       <Prop url="station/wall-clock" position={[-2.55, 0.6, 9.68]} rotationY={Math.PI} />
-      <JpMany url="station/recycle-box" at={[{ p: [0.9, 0, 9.6] }, { p: [-1.6, 0, -16.1] }]} />
+      <JpMany url="station/recycle-box" at={RECYCLE.map((p) => ({ p }))} />
+      <ArtQuads name="recycle-label" items={RECYCLE_LABELS} cutout lit />
       {night && <Crowd people={NIGHT_PEOPLE} />}
       {!arrival && !night && (
         <Crowd
@@ -387,11 +429,15 @@ function PlatformEnd({ lineId, arrival }: { lineId: string; arrival: boolean }) 
             ]),
           ),
         ),
-        stairs(12, 2.6, 0.3, 0.34, "#c9cdd3", { pos: [0, 0, 18.8], rot: [0, Math.PI, 0] }),
-        block(0.22, 3.6, 4.2, "#eeeeea", { pos: [-1.42, 0, 20.9] }),
-        block(0.22, 3.6, 4.2, "#eeeeea", { pos: [1.42, 0, 20.9] }),
-        box(0.06, 0.06, 4.2, "#b9bec6", { pos: [-1.25, 0.95, 20.9] }),
-        box(0.06, 0.06, 4.2, "#b9bec6", { pos: [1.25, 0.95, 20.9] }),
+        stairs(12, 2.6, 0.3, 0.34, "#e6dac6", { pos: [0, 0, 18.8], rot: [0, Math.PI, 0] }),
+        ...Array.from({ length: 12 }, (_, i) =>
+          box(2.6, 0.012, 0.05, "#ffcf4a", { pos: [0, 0.3 * (i + 1) + 0.004, 18.83 + i * 0.34] }),
+        ),
+        block(0.22, 3.6, 4.2, "#fff6e6", { pos: [-1.42, 0, 20.9], surf: "tile" }),
+        block(0.22, 3.6, 4.2, "#fff6e6", { pos: [1.42, 0, 20.9], surf: "tile" }),
+        box(0.06, 0.06, 4.2, "#cf9f6c", { pos: [-1.25, 0.95, 20.9] }),
+        box(0.06, 0.06, 4.2, "#cf9f6c", { pos: [1.25, 0.95, 20.9] }),
+        ...waitingRoomFrame(),
       ]),
     [lineId, arrival],
   );
@@ -412,8 +458,8 @@ function PlatformEnd({ lineId, arrival }: { lineId: string; arrival: boolean }) 
         }}
       />
       <HangingSign
-        position={[0, 2.9, -12]}
-        width={2.2}
+        position={[1.25, 2.9, -12]}
+        width={1.9}
         height={0.44}
         spec={{ lines: [], text: t("sign.exit"), en: "Exit", tone: "yellow", number: 8 }}
       />
@@ -422,18 +468,54 @@ function PlatformEnd({ lineId, arrival }: { lineId: string; arrival: boolean }) 
   );
 }
 
+/** 雨の 朝だけの、たたんだ 傘。 */
+function Umbrellas() {
+  const geo = useMemo(() => foldedUmbrellas(), []);
+  useEffect(() => () => geo.dispose(), [geo]);
+  return <mesh geometry={geo} material={FLAT} raycast={() => null} />;
+}
+
+/** 待合室の わく（木の 柱と 屋根・足もとの 板・中の 明かり）。ガラスだけだと 浮いて 見える ので 足す。 */
+function waitingRoomFrame(): THREE.BufferGeometry[] {
+  const [cx, , cz] = WAITING_ROOM;
+  const [w, d] = [2.9, 4.04];
+  const wood = "#cf9f6c";
+  const p: THREE.BufferGeometry[] = [
+    box(w + 0.24, 0.1, d + 0.24, "#fff6e6", { pos: [cx, 2.86, cz], round: 0.04 }),
+    box(w + 0.02, 0.09, d + 0.02, wood, { pos: [cx, 2.78, cz] }),
+    box(0.5, 0.03, d - 0.8, "#fffdf4", { pos: [cx, 2.72, cz] }),
+  ];
+  for (const sx of [-1, 1]) {
+    p.push(
+      box(0.09, 0.22, d, "#e6dac6", { pos: [cx + (sx * w) / 2, 0.11, cz] }),
+      box(0.06, 0.05, d, wood, { pos: [cx + (sx * w) / 2, 0.98, cz] }),
+    );
+    for (const z of [-1, 0, 1])
+      p.push(box(0.09, 2.76, 0.09, wood, { pos: [cx + (sx * w) / 2, 1.38, cz + (z * d) / 2] }));
+  }
+  for (const sz of [-1, 1])
+    for (const sx of [-1, 1])
+      p.push(
+        box(0.9, 0.22, 0.09, "#e6dac6", { pos: [cx + sx * 1.0, 0.11, cz + (sz * d) / 2] }),
+        box(0.06, 2.76, 0.06, wood, { pos: [cx + sx * 0.55, 1.38, cz + (sz * d) / 2] }),
+      );
+  return p;
+}
+
 function Train({
   side,
   lineId,
   trainsIn,
   departing,
   id,
+  night,
 }: {
   side: "left" | "right";
   lineId: string;
   trainsIn: boolean;
   departing: boolean;
   id: string;
+  night: boolean;
 }) {
   const group = useRef<THREE.Group>(null);
   const sx = side === "left" ? -1 : 1;
@@ -463,7 +545,7 @@ function Train({
   return (
     <>
       <group ref={group}>
-        <TrainExterior lineId={lineId} cars={3} doorsOpen={doorsOpen} />
+        <TrainExterior lineId={lineId} cars={3} doorsOpen={doorsOpen} night={night} />
       </group>
       {ready && (
         <Interactable id={id} approach={[sx * 2.9, 2]} marker={[sx * (TRACK_X - 1.2), 2.4, 2]}>

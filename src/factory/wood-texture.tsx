@@ -20,10 +20,10 @@ interface WoodPalette {
 const WOOD_PALETTES: Record<WoodVariant, WoodPalette> = {
   // 自宅（ハニーメープル）: あたたかく立体感のあるはちみつ色の木目
   maple: {
-    base: ["#e8b46e", "#dfaa62", "#eec07e", "#d9a058", "#e4ae68", "#ebb975"],
-    grain: "rgba(150, 88, 30, 0.22)",
+    base: ["#ecc38c", "#e6ba80", "#f1cd9a", "#e1b276", "#e9be86", "#efc793"],
+    grain: "rgba(160, 104, 52, 0.2)",
     highlight: "rgba(255, 242, 214, 0.22)",
-    seam: "rgba(138, 82, 34, 0.48)",
+    seam: "rgba(150, 98, 52, 0.4)",
   },
   // オフィス（ゴールデンバーチ）: 明るく上品な黄金色の木目
   birch: {
@@ -202,7 +202,7 @@ function getSunbeamTexture(): THREE.CanvasTexture {
   ctx.fillRect(18, 12, size - 36, size - 28);
 
   // 窓の桟（さん）の淡い影の筋
-  ctx.filter = "blur(5px)";
+  ctx.filter = "blur(2px)";
   ctx.globalCompositeOperation = "destination-out";
   ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
   ctx.fillRect(size * 0.475, 0, size * 0.05, size);
