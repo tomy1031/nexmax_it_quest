@@ -1,3 +1,4 @@
+import { yoyakuVar } from "@/lib/yoyaku-store";
 import type { Beat, Section, StageFile } from "@/content/schema";
 import { logAnswer, logInput } from "@/lib/answers";
 import { hashText } from "@/lib/answers-rules";
@@ -514,7 +515,10 @@ export class StageRunner {
         await this.runBeats(outfitBranch(beat, wornNow().outfit));
         return;
       case "by-var":
-        await this.runBeats(usePlay.getState().vars[beat.var] ? beat.set : beat.unset);
+        // 打ち合わせで 聞いた こと（kiita-…）は、ステージを こえて 端末に 残る（lib/yoyaku-store.ts）
+        await this.runBeats(
+          usePlay.getState().vars[beat.var] || yoyakuVar(beat.var) ? beat.set : beat.unset,
+        );
         return;
       case "by-arrival": {
         // 家を 出る 時間を まだ 決めて いない（夜の 場面より 後から 始めた）ときは、どちらも 流さない

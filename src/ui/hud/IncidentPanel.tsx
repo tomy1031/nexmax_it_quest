@@ -25,6 +25,10 @@ import { RubyText } from "@/ui/RubyText";
 import { PriorityChip } from "@/ui/hud/TicketsPanel";
 import { TestPanel } from "@/ui/hud/TestPanel";
 import { testModeOf } from "@/lib/test-koumoku";
+import { GeninPanel } from "@/ui/yoyaku/GeninPanel";
+import { ProdSite } from "@/ui/yoyaku/GeninSite";
+import { HyoTasu } from "@/ui/yoyaku/HyoTasu";
+import { Saitest } from "@/ui/yoyaku/Saitest";
 
 const DEVICE_LABEL: Record<IncidentDevice, UiKey> = { pc: "incident.pc", sp: "incident.sp" };
 const DEVICE_ICON: Record<IncidentDevice, string> = { pc: "💻", sp: "📱" };
@@ -47,6 +51,7 @@ const FIELD_LABEL: Record<Exclude<IssueFieldId, "title">, UiKey> = {
  * - repro: 両方の 幅で「席を 予約する」を 押し、どんな ときに 起きるかを 答える（読む 確認なので 選択式）。
  * - issue: 題・4つの 欄・重要度の 理由を 自分で 書く（選択式に しない）。重要度は 選ぶ（決める だけ）。
  * - verify: 直った サイトで、両方の 幅で 押せる ことを 確かめる（直した 所の ほかも 見る）。
+ * - genin・hyo-tasu・saitest: 原因を さがす・表に 1行 足す・もう 一度 テストする（src/ui/yoyaku/）。
  * - koumoku・yaru・test-issue・kakunin・tometa・kekka: 本番に 出す 前の テスト（TestPanel。content/test.json）。
  * 判定は ぼかさない（不正解・不合格と 書き、直す ことを 1つ 添える）。何回でも やり直せる。
  */
@@ -54,6 +59,12 @@ export function IncidentPanel({ mode, onDone }: { mode: string; onDone: () => vo
   // テスト（テスト項目の 表・テストする・確認ページ・結果の 1文。docs/design/19_案件の構成.md §17）
   const test = testModeOf(mode);
   if (test) return <TestPanel mode={test} onDone={onDone} />;
+  // 原因を 見つける・表に 1行 足す・もう 一度 テストする（content/genin.json）
+  const sub = mode.split(":")[1];
+  if (sub === "genin")
+    return <GeninPanel incident={parseIncidentMode(mode).incident} onDone={onDone} />;
+  if (sub === "hyo-tasu") return <HyoTasu onDone={onDone} />;
+  if (sub === "saitest") return <Saitest onDone={onDone} />;
   return <IncidentMain mode={mode} onDone={onDone} />;
 }
 
@@ -177,139 +188,6 @@ function IncidentMain({ mode: rawMode, onDone }: { mode: string; onDone: () => v
           </section>
         </div>
       </div>
-    </div>
-  );
-}
-
-/** 作り物の 本番の サイト。narrow（スマホの 幅）で 直す 前は、クーポンの 帯の すきとおった 所が ボタンに 重なる。 */
-function ProdSite({
-  incident,
-  narrow,
-  fixed,
-  onPress,
-}: {
-  incident: Incident;
-  narrow: boolean;
-  fixed: boolean;
-  onPress: (ok: boolean) => void;
-}) {
-  const site = incident.site;
-  const [open, setOpen] = useState(false);
-  const reserve = (
-    <button
-      type="button"
-      className={`rounded-full bg-[#2f6b45] font-extrabold text-white shadow-md hover:bg-[#245737] ${narrow ? "w-full py-2.5 text-lg" : "px-8 py-3 text-xl"}`}
-      onClick={() => {
-        setOpen(true);
-        onPress(true);
-      }}
-      data-testid="prod-reserve"
-    >
-      📅 <RubyText text={site.button} />
-    </button>
-  );
-  return (
-    <div
-      className="relative flex h-full flex-col overflow-hidden bg-[#f6fbf3] text-[#23412e]"
-      data-testid="prod-site"
-      data-fixed={fixed}
-    >
-      <div className="flex items-center justify-between gap-2 bg-[#2f6b45] px-4 py-2 text-white">
-        <p className="text-lg font-extrabold">
-          🍵 <RubyText text={site.name} />
-        </p>
-        {narrow ? (
-          <span aria-hidden className="text-2xl">
-            ☰
-          </span>
-        ) : (
-          <nav className="flex gap-3 text-base font-bold">
-            {site.nav.map((n, i) => (
-              <span key={i} className={i === site.nav.length - 1 ? "underline" : ""}>
-                <RubyText text={n} />
-              </span>
-            ))}
-          </nav>
-        )}
-      </div>
-      <div
-        className={`flex min-h-0 flex-1 flex-col gap-3 overflow-hidden p-4 ${narrow ? "pb-28" : ""}`}
-      >
-        <div className="rounded-2xl bg-gradient-to-br from-[#cfe8c4] to-[#9ccf9a] p-4 text-center">
-          <p className="text-5xl" aria-hidden>
-            🍵
-          </p>
-          <p className="mt-1 text-xl leading-[2] font-extrabold">
-            <RubyText text={site.hero} />
-          </p>
-          <p className="text-base leading-[2] font-bold">
-            <RubyText text={site.lead} />
-          </p>
-          {!narrow && <div className="mt-2">{reserve}</div>}
-        </div>
-        <div className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm">
-          <span className="text-3xl" aria-hidden>
-            📍
-          </span>
-          <p className="text-base leading-[2] font-bold">
-            <RubyText text={site.shop} />
-            <br />
-            <RubyText text={site.hours} />
-          </p>
-        </div>
-        <p className="mt-auto text-right text-xs font-bold text-[#5c7a64]">
-          © Aoba · {fixed ? site.version.after : site.version.before}
-        </p>
-      </div>
-
-      {/* スマホの 幅: 下に はりつく 予約の 帯と、クーポンの 帯 */}
-      {narrow && (
-        <>
-          <div className="absolute inset-x-0 bottom-0 z-10 bg-white/95 p-3 shadow-[0_-4px_12px_rgba(0,0,0,0.08)]">
-            {reserve}
-          </div>
-          <div
-            className={`absolute inset-x-0 z-20 flex h-28 flex-col items-center ${fixed ? "pointer-events-none bottom-[72px] h-auto" : "bottom-0"}`}
-            onClick={(e) => {
-              // すきとおった 所を 押した とき（ボタンを 押した つもり）だけ。クーポンの 字は 押しても 何も しない
-              if (!fixed && e.target === e.currentTarget) onPress(false);
-            }}
-            data-testid="prod-coupon"
-          >
-            <span className="pointer-events-auto mt-1 rounded-full bg-[#e25868] px-4 py-1 text-sm font-extrabold text-white shadow">
-              🎟️ <RubyText text={site.coupon} />
-            </span>
-          </div>
-        </>
-      )}
-
-      {open && (
-        <div
-          className="absolute inset-0 z-30 grid place-items-center bg-black/35 p-3"
-          data-testid="prod-form"
-        >
-          <div className="pop w-full max-w-xs rounded-2xl bg-white p-4 shadow-xl">
-            <p className="text-xl font-extrabold">
-              📅 <RubyText text={site.form.title} />
-            </p>
-            <ul className="mt-1 text-base leading-[2] font-bold">
-              {site.form.lines.map((l, i) => (
-                <li key={i}>
-                  <RubyText text={l} />
-                </li>
-              ))}
-            </ul>
-            <button
-              type="button"
-              className="mt-2 w-full rounded-full bg-[#2f6b45] py-2 font-extrabold text-white"
-              onClick={() => setOpen(false)}
-              data-testid="prod-form-close"
-            >
-              <RubyText text={site.form.close} />
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

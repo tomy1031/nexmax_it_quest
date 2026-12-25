@@ -506,6 +506,8 @@ export function OfficeFloorScene() {
   // 有給休暇: パソコンの 画面と かべの 画面は yukyu-parts.tsx が 出す
   const yukyu = stageId === "yukyu";
   // ページを 見せる（第3章）: かべに 自分と 奥田さんの ページを 出す
+  // 6月 30日（採用ページの 公開）の 朝
+  const saiyo = stageId === "mail" && sectionId.startsWith("s00-");
   const miseruWall = stageId === "aoba-miseru" && sectionId === "s04-kurabe";
   const kintaiOut = useKintaiScene((s) => s.out);
   const skyKind = kintai && kintaiOut ? "sunset" : day.sky;
@@ -897,7 +899,11 @@ export function OfficeFloorScene() {
         {/* 勤怠と 退勤では、勤怠の 画面と ロックの 画面を kintai-parts.tsx が 出す */}
         {!kintai && !yukyu && (
           <LaptopScreen
-            key={security || security2 ? `${stageId}-${String(secLocked)}-${sectionId}` : stageId}
+            key={
+              security || security2
+                ? `${stageId}-${String(secLocked)}-${sectionId}`
+                : `${stageId}-${String(saiyo)}`
+            }
             position={[MY_DESK[0], 0.72, MY_DESK[1] - 0.05]}
             fontText={
               security || security2 ? `${t("sec.3d.locked")}${t("sec.lock.file")}` : undefined
@@ -914,7 +920,7 @@ export function OfficeFloorScene() {
                 ctx.fillRect(0, 0, w, h * 0.2);
                 ctx.fillStyle = "#ffffff";
                 ctx.font = `800 ${h * 0.11}px ${FONT_FAMILY}`;
-                ctx.fillText("PR #15", w * 0.05, h * 0.14);
+                ctx.fillText("PR #33", w * 0.05, h * 0.14);
                 ctx.fillStyle = "#cf222e";
                 ctx.fillRect(w * 0.05, h * 0.27, w * 0.6, h * 0.13);
                 ctx.fillStyle = "#ffffff";
@@ -953,6 +959,29 @@ export function OfficeFloorScene() {
                 ctx.beginPath();
                 ctx.arc(w * 0.9, h * 0.1, h * 0.06, 0, Math.PI * 2);
                 ctx.fill();
+              } else if (stageId === "aoba-kokai" || (stageId === "mail" && saiyo)) {
+                // できた ページ（mail の 6月 30日 = 採用ページ ／ aoba-kokai = 予約の フォーム）
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, w, h);
+                ctx.fillStyle = "#2f6b45";
+                ctx.fillRect(0, 0, w, h * (saiyo ? 0.46 : 0.2));
+                ctx.fillStyle = "#ffffff";
+                ctx.font = `800 ${h * (saiyo ? 0.16 : 0.12)}px ${FONT_FAMILY}`;
+                ctx.fillText("Aoba", w * 0.07, h * (saiyo ? 0.28 : 0.15));
+                if (saiyo) {
+                  ctx.fillStyle = "#dfeee3";
+                  for (const x of [0.07, 0.38, 0.69])
+                    ctx.fillRect(w * x, h * 0.56, w * 0.25, h * 0.34);
+                } else {
+                  for (const y of [0.29, 0.43, 0.57]) {
+                    ctx.fillStyle = "#8c959f";
+                    ctx.fillRect(w * 0.08, h * (y + 0.03), w * 0.16, h * 0.04);
+                    ctx.fillStyle = "#e8efe4";
+                    ctx.fillRect(w * 0.32, h * y, w * 0.58, h * 0.1);
+                  }
+                  ctx.fillStyle = "#2f6b45";
+                  ctx.fillRect(w * 0.32, h * 0.76, w * 0.36, h * 0.13);
+                }
               } else if (stageId === "mail") {
                 // 新しい メール（紺の 帯・宛先・件名・本文の 行・送信の 青い ボタン）
                 ctx.fillStyle = "#ffffff";
@@ -1089,7 +1118,7 @@ export function OfficeFloorScene() {
       {/* 配属の 日の 朝礼: りささんも ヘンディさんの となりで 話す */}
       {stageId === "stage3" && sectionId === "s01-haizoku" && <DeskRisa at={CHOREI_HOUKOKU_RISA} />}
       {stageId === "ido-release" && <ReleaseScreen />}
-      {stageId === "sekkei" && <SekkeiScreen />}
+      {stageId === "sekkei" && sectionId !== "s01-hyo" && <SekkeiScreen />}
       {marineBoard && <MarineScreen kind={marineBoard} />}
       {security && <SecurityParts />}
       {security2 && <Security2Parts />}

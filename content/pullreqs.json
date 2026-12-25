@@ -163,13 +163,13 @@
     {
       "id": "shogai-fix",
       "repo": "nextmake / aoba-site",
-      "no": 32,
-      "issue": 31,
+      "no": 40,
+      "issue": 39,
       "title": "スマホで 予約の ボタンを 押せる ように する",
       "author": "hendy",
       "branch": "fix/reserve-button-mobile",
       "base": "main",
-      "body": "スマホの 幅では、クーポンの 帯が ボタンの 上に 重なって いました。帯を 上に 動かしました。",
+      "body": "スマホで、クーポンの 帯が ボタンの 上に ありました。帯を 動かしました。確認 お願いします。",
       "file": "css/reserve.css",
       "diff": [
         { "no": 1, "sign": " ", "code": "@media (max-width: 600px) {" },

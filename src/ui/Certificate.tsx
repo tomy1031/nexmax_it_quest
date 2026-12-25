@@ -63,6 +63,8 @@ import shitsumonAdv from "@content/stages/shitsumon-adv.json";
 import stage3Adv from "@content/stages/stage3-adv.json";
 import aobaSeiri from "@content/stages/aoba-seiri.json";
 import aobaMiseru from "@content/stages/aoba-miseru.json";
+import aobaUchiawase from "@content/stages/aoba-uchiawase.json";
+import aobaKokai from "@content/stages/aoba-kokai.json";
 import sekkei from "@content/stages/sekkei.json";
 import testStage from "@content/stages/test.json";
 import mitsumori from "@content/stages/mitsumori.json";
@@ -93,6 +95,12 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   },
   "aoba-seiri": { stage: "seiri.certStage", body: "seiri.certBody", words: aobaSeiri.words },
   "aoba-miseru": { stage: "miseru.certStage", body: "miseru.certBody", words: aobaMiseru.words },
+  "aoba-uchiawase": {
+    stage: "uchiawase.certStage",
+    body: "uchiawase.certBody",
+    words: aobaUchiawase.words,
+  },
+  "aoba-kokai": { stage: "kokai.certStage", body: "kokai.certBody", words: aobaKokai.words },
   sekkei: { stage: "sekkei.certStage", body: "sekkei.certBody", words: sekkei.words },
   test: { stage: "test.certStage", body: "test.certBody", words: testStage.words },
   youken: { stage: "youken.certStage", body: "youken.certBody", words: youken.words },

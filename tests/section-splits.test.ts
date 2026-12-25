@@ -1,12 +1,22 @@
 import { describe, expect, it } from "vitest";
 import bosai from "@content/stages/bosai.json";
+import denwa from "@content/stages/denwa.json";
+import mail from "@content/stages/mail.json";
+import review from "@content/stages/review.json";
+import sekkei from "@content/stages/sekkei.json";
+import shogai from "@content/stages/shogai.json";
 import idoKikaku from "@content/stages/ido-kikaku.json";
 import stage1 from "@content/stages/stage1.json";
 import yubin from "@content/stages/yubin.json";
 import { stageFile } from "@/content/schema";
 import { clearedStageIds } from "@/lib/class-answers";
 import { buildClassTable, isLocked, type ClassRow } from "@/lib/progress-rules";
-import { ADDED_LATER, clearSections, withSplitSections } from "@/lib/section-splits";
+import {
+  ADDED_LATER,
+  clearSections,
+  renamedSection,
+  withSplitSections,
+} from "@/lib/section-splits";
 
 const stage = stageFile.parse(stage1);
 const ids = stage.sections.map((s) => s.id);
@@ -105,4 +115,26 @@ describe("最後の 後ろに あとから 足した 場面（地震の そな�
       expect(cleared(before.slice(0, -1))).toEqual([]);
     },
   );
+});
+
+describe("台本を 作り直して 場面が 変わった ステージ（電話・設計書・レビュー・メール・エラー）", () => {
+  it.each([
+    [denwa, ["s01-denwa", "s02-memo", "s03-modoru"]],
+    [sekkei, ["s01-ticket", "s02-yomu", "s03-awanai", "s04-naosu"]],
+    [review, ["r01-read", "r02-fix", "r03-reply", "r04-merge"]],
+    [mail, ["s01-yotei", "s02-katachi", "s03-kaku", "s04-kimaru"]],
+    [shogai, ["s01-renraku", "s02-saigen", "s03-issue", "s04-fix", "s05-owabi"]],
+  ] as const)("$0.id: 前の 台本を 終えた 人は、クリアの まま", (raw, old) => {
+    const st = stageFile.parse(raw);
+    const cleared = (done: readonly string[]) =>
+      clearedStageIds(
+        done.map((x) => ({ ...row(x), stage_id: st.id })),
+        [{ id: st.id, sections: st.sections }],
+      );
+    expect(cleared(old)).toEqual([st.id]);
+    expect(cleared(old.slice(0, -1))).toEqual([]);
+    // 「つづきから」の 場所は、今の 台本に ある
+    const ids = st.sections.map((s) => s.id);
+    for (const id of old) expect(ids).toContain(renamedSection(st.id, id));
+  });
 });

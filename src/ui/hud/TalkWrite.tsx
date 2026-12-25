@@ -13,7 +13,8 @@ import {
 import { usePlay } from "@/stages/play-store";
 import { looksJapanese, repeatOk } from "@/lib/voice-check";
 import { firstKeiken, useSkillSheet } from "@/lib/skillsheet";
-import { sesReplyCue, talkReply } from "@/lib/ses-replies";
+import { matchedReply, sesReplyCue, talkReply } from "@/lib/ses-replies";
+import { setYoyakuVar } from "@/lib/yoyaku-store";
 import { judgeWorkplaceReply, politePracticeModel } from "@/lib/workplace-replies";
 import { RubyText } from "@/ui/RubyText";
 import { TalkPolitePractice } from "@/ui/hud/TalkPolitePractice";
@@ -78,6 +79,9 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
     if (!free) logAnswer({ ...answer, result: ok ? "ok" : "ng" });
     else logInput(answer);
     if (!ok) setFails((n) => n + 1);
+    // この 返事に なった ことを、あとの 台本の ために 覚える
+    const set = ok ? matchedReply(talk, text)?.set : undefined;
+    if (set) setYoyakuVar(set);
     setResult(ok ? "ok" : "retry");
   };
 

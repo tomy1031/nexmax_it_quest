@@ -10,16 +10,20 @@ describe("伝言メモ（aoba-yamamoto）", () => {
     ken: "予約の 画面の 件",
     bango: "06-1357-2468",
     jikan: "4時までに",
+    kawari: "",
   };
 
   it("4つ 書けて いれば 合格", () => {
     const r = judgeDengonRule(good, memo);
-    expect(r.items).toEqual({ dare: "ok", ken: "ok", bango: "ok", jikan: "ok" });
+    expect(r.items).toEqual({ dare: "ok", ken: "ok", bango: "ok", jikan: "ok", kawari: "ok" });
     expect(r.passed).toBe(true);
   });
 
   it("山田さんの「電話が ありました。」だけは 不合格", () => {
-    const r = judgeDengonRule({ dare: "電話が ありました。", ken: "", bango: "", jikan: "" }, memo);
+    const r = judgeDengonRule(
+      { dare: "電話が ありました。", ken: "", bango: "", jikan: "", kawari: "" },
+      memo,
+    );
     expect(r.passed).toBe(false);
     expect(r.items.dare).toBe("missing");
     expect(dengonFixOne(r, memo)?.id).toBe("dare");
@@ -71,6 +75,50 @@ describe("伝言メモ（aoba-yamamoto）", () => {
   });
 });
 
+describe("伝言メモ（aoba-ogawa。何が どう 変わるか）", () => {
+  const memo = DENGON_MEMOS.find((m) => m.id === "aoba-ogawa")!;
+  const good: DengonTexts = {
+    dare: "Aobaの 小川さん",
+    ken: "予約の 人数の 件",
+    bango: "",
+    jikan: "",
+    kawari: "10人から 8人に",
+  };
+  const kawari = (text: string) => judgeDengonRule({ ...good, kawari: text }, memo).items.kawari;
+
+  it("番号と 時間が 無い メモ。3つ 書けて いれば 合格", () => {
+    expect(memo.fields.map((f) => f.id)).toEqual(["dare", "ken", "kawari"]);
+    expect(judgeDengonRule(good, memo).passed).toBe(true);
+  });
+
+  it.each([
+    "10人から8人に",
+    "10人→8人",
+    "10→8",
+    "10人を 8人に します",
+    "１０人から ８人に",
+    "十人から 八人に",
+    "10人までを 8人までに",
+    "8人に（10人から）",
+  ])("前の 数と 新しい 数: %s", (text) => expect(kawari(text)).toBe("ok"));
+
+  it.each(["８人に 変わります", "8人まで", "八人"])("新しい 数だけは △: %s", (text) => {
+    expect(kawari(text)).toBe("partial");
+  });
+
+  it.each([
+    "8人から10人",
+    "8→10",
+    "8を 10に",
+    "10人",
+    "18人",
+    "十八人",
+    "8時",
+    "8人では ありません",
+    "",
+  ])("新しい 数が 8で ない: %s", (text) => expect(kawari(text)).toBe("missing"));
+});
+
 describe("電話の折り返し期限。分を時と混同しない", () => {
   for (const [id, correct, wrong] of [
     [
@@ -87,7 +135,7 @@ describe("電話の折り返し期限。分を時と混同しない", () => {
     it(id + ": 午後の正時だけを認める", () => {
       const memo = DENGON_MEMOS.find((m) => m.id === id)!;
       const check = (jikan: string) =>
-        judgeDengonRule({ dare: "", ken: "", bango: "", jikan }, memo).items.jikan;
+        judgeDengonRule({ dare: "", ken: "", bango: "", jikan, kawari: "" }, memo).items.jikan;
       for (const s of correct) expect(check(s), s).toBe("ok");
       for (const s of wrong) expect(check(s), s).toBe("missing");
       expect(check(correct[0].replace("まで", ""))).toBe("partial");
@@ -102,6 +150,7 @@ it("電話番号の欄はAIに渡さず、壊れた判定は端末内で再判�
     ken: "予約の 画面の 件",
     bango: "非送信の練習番号",
     jikan: "4時までに",
+    kawari: "",
   };
   for (const choice of ["unknown", "toString", null]) {
     let body = "";

@@ -22,7 +22,8 @@ import {
   TALK_STUCK_AFTER,
 } from "@/lib/talk-feedback";
 import { looksJapanese, repeatOk, writtenGroups, writtenOk } from "@/lib/voice-check";
-import { sesReplyCue, talkReply } from "@/lib/ses-replies";
+import { matchedReply, sesReplyCue, talkReply } from "@/lib/ses-replies";
+import { setYoyakuVar } from "@/lib/yoyaku-store";
 import { judgeWorkplaceReply, politePracticeModel } from "@/lib/workplace-replies";
 import { pickTalk, talkQuestionPicker } from "@/lib/talk-pick";
 import { followPrompt, matchFollow, rankFollows } from "@/lib/talk-deep";
@@ -282,6 +283,9 @@ export function TalkPanel({
       heardRef.current = "";
       if (i >= talk.steps.length) {
         const last = talkReply(talk, passedRef.current);
+        // この 返事に なった ことを、あとの 台本の ために 覚える
+        const set = matchedReply(talk, passedRef.current)?.set;
+        if (set) setYoyakuVar(set);
         if (last) {
           closingRef.current = true;
           setClosing(true);
@@ -468,6 +472,8 @@ export function TalkPanel({
     const japanese = looksJapanese(said);
     record(`${stepRef.current}`, fill(step.ask, varsRef.current), japanese);
     if (japanese) {
+      // 判定しない 質問の 答えも、返事（talk.replies）を えらぶ ために 覚える
+      passedRef.current = said;
       setResult("practice");
       goStep(stepRef.current + 1);
     } else if (typedRef.current) {

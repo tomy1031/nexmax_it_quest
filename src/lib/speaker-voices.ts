@@ -30,6 +30,8 @@ export interface SpeakerVoiceProfile {
 export const SPEAKER_VOICES: Record<string, SpeakerVoiceProfile> = {
   hendy: { geminiVoice: "Puck", gender: "m", pitch: 0.96, rate: 0.85 },
   yamamoto: { geminiVoice: "Kore", gender: "m", pitch: 0.9, rate: 0.85 },
+  // Aoba 青山の 店の 小川店長（落ち着いた 女性の 声）
+  ogawa: { geminiVoice: "Leda", gender: "f", pitch: 1.02, rate: 0.85 },
   reception: { geminiVoice: "Leda", gender: "f", pitch: 1.06, rate: 0.85 },
   waiter: { geminiVoice: "Leda", gender: "f", pitch: 1.04, rate: 0.85 },
   boss: { geminiVoice: "Charon", gender: "m", pitch: 0.82, rate: 0.84 },

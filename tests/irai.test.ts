@@ -93,11 +93,11 @@ describe("依頼とコードレビューの学習順", () => {
     expect(IRAI.ai.done).not.toContain("送れ");
   });
   it("先に返事の問題を考え、あとで豆知識を見る", () => {
-    const beats = review.sections.find((section) => section.id === "r03-reply")!.beats;
+    const beats = review.sections.find((section) => section.id === "r05-reply")!.beats;
     const question = beats.findIndex((beat) => beat.t === "choice");
     const explanation = beats.findIndex((beat) => beat.t === "tip" && beat.id === "review-reply");
     const exercise = beats.findIndex(
-      (beat) => beat.t === "panel" && beat.mode === "contact-fix:reply",
+      (beat) => beat.t === "panel" && beat.mode === "yoyaku-form:reply",
     );
     expect(question).toBeGreaterThanOrEqual(0);
     expect(explanation).toBeGreaterThan(question);

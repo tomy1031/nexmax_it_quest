@@ -8,6 +8,7 @@
 import { create } from "zustand";
 import testJson from "@content/test.json";
 import type { TestData, TestFieldId } from "@/content/schema";
+import { t } from "@/lib/t";
 
 export const TEST = testJson as unknown as TestData;
 export type TestRow = TestData["rows"][number];
@@ -158,4 +159,34 @@ export const useTestRun = create<{ own: OwnInputs }>(() => ({ own: {} }));
 
 export function saveOwnRow(no: number, input: string, expect: string): void {
   useTestRun.setState((s) => ({ own: { ...s.own, [no]: { input, expect } } }));
+}
+
+// ── もう 一度 テストする（content/genin.json の saitest） ──
+
+/** 表の 行（6番までの テストと、確認ページの 行）。前の 結果と、直した あとの 結果。 */
+export function saitestRows(own: OwnInputs) {
+  const label = (id: TestFieldId) => TEST.form.fields.find((f) => f.id === id)!.label;
+  const input = (row: TestRow) => {
+    const value = rowInput(row, own);
+    return value
+      ? t("test.inputOf", { field: label(row.field), value })
+      : t("test.inputEmpty", { field: label(row.field) });
+  };
+  return [
+    ...TEST.rows.map((row) => ({
+      no: row.no,
+      input: input(row),
+      device: row.device,
+      beforePass: passOf(row, outcomeOf({ ...DEFAULT_VALUES, [row.field]: rowInput(row, own) })),
+      // 直した あとは、どの 行も 期待の とおり
+      after: t(row.expect === "ok" ? "test.outcomeOk" : "test.outcomeError"),
+    })),
+    {
+      no: TEST.kakunin.row.no,
+      input: TEST.kakunin.row.input,
+      device: undefined,
+      beforePass: false,
+      after: t("saitest.blocked"),
+    },
+  ];
 }

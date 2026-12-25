@@ -86,6 +86,7 @@ describe("上級の 伝言メモ（umeda-tencho。左に 見本を 出さない�
     ken: "新しい メニューの 写真の 件",
     bango: "携帯 090-0246-1375",
     jikan: "6時までに",
+    kawari: "",
   };
 
   it("見本を 出さない 形で、失敗の 例も 無い", () => {
@@ -95,7 +96,7 @@ describe("上級の 伝言メモ（umeda-tencho。左に 見本を 出さない�
 
   it("最後の 形（直った 番号・変わった 時間）で 書けば 合格", () => {
     const r = judgeDengonRule(good, memo);
-    expect(r.items).toEqual({ dare: "ok", ken: "ok", bango: "ok", jikan: "ok" });
+    expect(r.items).toEqual({ dare: "ok", ken: "ok", bango: "ok", jikan: "ok", kawari: "ok" });
     expect(r.passed).toBe(true);
   });
 

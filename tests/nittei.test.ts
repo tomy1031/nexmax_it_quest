@@ -170,7 +170,9 @@ describe("山本社長の 返事と 1行の 返信", () => {
     { day: 5, slot: "pm1" },
   ];
   it("山本社長は 候補日の 2つ目を えらぶ（無い ときは 空いて いる 2つ目）", () => {
-    expect(pickedCell(task, kouho)).toEqual({ day: 4, slot: "am" });
+    // この 3つ（水・金を ふくむ）では、2つ目は 金曜日（content/nittei.json の changes の kinyo）
+    expect(nitteiOutcome(task, kouho).change?.id).toBe("kinyo");
+    expect(pickedCell(task, kouho)).toEqual({ day: 5, slot: "pm1" });
     expect(pickedCell(task, [])).toEqual({ day: 2, slot: "pm2" });
   });
   it("火曜日を 2つ 書くと、火曜日は 断られて のこりの 候補日に 決まる", () => {
@@ -236,6 +238,8 @@ describe("台本（content/stages/mail.json）", () => {
       ),
     );
     expect(panels).toEqual([
+      "kokai:saiyo:miru",
+      "kokai:saiyo:kokai",
       "listening-lines:mtg-uchiawase",
       "nittei:aoba-meeting:find",
       "nittei:aoba-meeting:sample",

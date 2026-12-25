@@ -1029,9 +1029,9 @@
       "jlpt": "N4",
       "minna": 42,
       "used": {
-        "text": "かしこまりました。ヘンディに 伝えます。",
+        "text": "ヘンディに 伝えます。",
         "where": "会社の 電話",
-        "en": "Certainly. I will let Hendy know."
+        "en": "I will let Hendy know."
       },
       "example": "電話の 伝言を 正しく 伝えます。",
       "exampleEn": "Pass on the phone message accurately."
@@ -1405,9 +1405,9 @@
       "kind": "it",
       "jlpt": "N2",
       "used": {
-        "text": "再現 できたら、イシューに 書きます。",
+        "text": "はじめに、エラーを 再現しましょう。",
         "where": "本番で エラー",
-        "en": "Once you reproduce it, write it in the issue."
+        "en": "First, let's reproduce the error."
       },
       "example": "同じ 手順で バグを 再現しました。",
       "exampleEn": "I reproduced the bug using the same steps."
@@ -1439,9 +1439,9 @@
       "kind": "work",
       "jlpt": "N3",
       "used": {
-        "text": "おわびと、直した ことの 報告です。",
+        "text": "おわびと、直した ことを 書きます。",
         "where": "本番で エラー",
-        "en": "It is an apology and a report that we fixed it."
+        "en": "We write an apology and what we fixed."
       },
       "example": "お客さまに おわびの メールを 送ります。",
       "exampleEn": "Send an apology email to the client."
@@ -1473,9 +1473,9 @@
       "kind": "it",
       "jlpt": "N3",
       "used": {
-        "text": "スマホの 幅だけ ですね。すぐ 直します。",
-        "where": "本番で エラー",
-        "en": "It's only at smartphone width, right? I'll fix it right away."
+        "text": "スマホの 幅でも、テストしましょう。",
+        "where": "テスト",
+        "en": "Let's test at smartphone width, too."
       },
       "example": "スマホの 画面の 幅に 合わせます。",
       "exampleEn": "Adjust it to fit the smartphone screen width."
@@ -1676,9 +1676,9 @@
       "jlpt": "N4",
       "minna": 21,
       "used": {
-        "text": "あいにく ヘンディは 会議中で ございます。",
+        "text": "10時から 会議です。",
         "where": "会社の 電話",
-        "en": "I'm afraid Hendy is in a meeting right now."
+        "en": "I have a meeting from 10:00."
       },
       "example": "会議は 2時30分まで つづきます。",
       "exampleEn": "The meeting continues until 2:30."
@@ -1832,9 +1832,9 @@
       "jlpt": "N4",
       "minna": 30,
       "used": {
-        "text": "昨日、Aobaの 予約の ページが 公開されました。",
+        "text": "昨日、予約の ページを 公開しました。",
         "where": "本番で エラー",
-        "en": "Yesterday, Aoba's reservation page went live."
+        "en": "Yesterday we released the reservation page."
       },
       "example": "レストランの 席を 電話で 予約しました。",
       "exampleEn": "I reserved a table at the restaurant by phone."
@@ -2370,9 +2370,9 @@
       "kind": "it",
       "jlpt": "N3",
       "used": {
-        "text": "お問い合わせ画面の バグを 直しました。",
+        "text": "前の お問い合わせの フォーム",
         "where": "レビュー",
-        "en": "I fixed the bug on the inquiry screen."
+        "en": "The earlier inquiry form"
       },
       "example": "お客さまからの 問い合わせを 確認します。",
       "exampleEn": "Check inquiries from customers."
@@ -2738,9 +2738,9 @@
       "kind": "work",
       "jlpt": "N2",
       "used": {
-        "text": "まず、1つ目の 指摘を 修正しましょう。",
+        "text": "レビューの 指摘も 読んで、返事を 書きました。",
         "where": "レビュー",
-        "en": "First, let's fix the first point that was flagged."
+        "en": "You also read the review comments and wrote replies."
       },
       "example": "レビューの 指摘を 読んで コードを 直します。",
       "exampleEn": "I read the review comments and fix my code."
@@ -2755,9 +2755,9 @@
       "kind": "work",
       "jlpt": "N3",
       "used": {
-        "text": "まず、1つ目の 指摘を 修正しましょう。",
+        "text": "修正しました。ご確認 お願いします。",
         "where": "レビュー",
-        "en": "First, let's fix the first point that was flagged."
+        "en": "I fixed it. Please check it."
       },
       "example": "エラーの 原因を 見つけて 修正しました。",
       "exampleEn": "I found the cause of the error and fixed it."
@@ -2772,9 +2772,9 @@
       "kind": "it",
       "jlpt": "N2",
       "used": {
-        "text": "ここの 数字は、定数に した ほうが いいと 思います。",
+        "text": "ファイルの いちばん 上に、定数を 1つ 作ります。",
         "where": "レビュー",
-        "en": "I think it is better to make this number a constant."
+        "en": "Make one constant at the very top of the file."
       },
       "example": "変わらない 数字は 定数に まとめます。",
       "exampleEn": "Numbers that do not change are grouped into constants."
@@ -3328,9 +3328,9 @@
       "jlpt": "N5",
       "minna": 4,
       "used": {
-        "text": "会社の 電話は、3コールの 間に 出ます。",
+        "text": "電話を お願いします。",
         "where": "会社の 電話",
-        "en": "Answer the company phone within three rings."
+        "en": "Please take care of the phone."
       },
       "example": "会社の 電話は 3コール 以内に 出ます。",
       "exampleEn": "Answer the company phone within three rings."
@@ -3345,9 +3345,9 @@
       "kind": "work",
       "jlpt": "N3",
       "used": {
-        "text": "机に 伝言メモを 置きました。",
+        "text": "では、伝言を お願いします。",
         "where": "会社の 電話",
-        "en": "I left a message note on the desk."
+        "en": "Then, please take a message."
       },
       "example": "会議中の 先輩に 伝言メモを 書きます。",
       "exampleEn": "I write a message note for my senior coworker who is in a meeting."
@@ -3363,9 +3363,9 @@
       "kind": "work",
       "jlpt": "N2",
       "used": {
-        "text": "すぐ 折り返します。",
-        "where": "会社の 電話",
-        "en": "I will call back right away."
+        "text": "折り返し、お電話を お願いします。",
+        "where": "会社の 電話（上級）",
+        "en": "Please call them back."
       },
       "example": "会議が 終わったら 折り返し 電話します。",
       "exampleEn": "I will call back after the meeting ends."
@@ -3380,9 +3380,9 @@
       "kind": "work",
       "jlpt": "N3",
       "used": {
-        "text": "あいにく ヘンディは 会議中で ございます。",
+        "text": "まだ、会議中です。",
         "where": "会社の 電話",
-        "en": "I am sorry, but Hendy is in a meeting right now."
+        "en": "He is still in a meeting."
       },
       "example": "ヘンディさんは 今 会議中です。",
       "exampleEn": "Hendy-san is in a meeting right now."
@@ -5630,9 +5630,9 @@
       "kind": "it",
       "jlpt": "N3",
       "used": {
-        "text": "昨日、Aobaの 予約の ページが 公開されました。",
+        "text": "昨日、予約の ページを 公開しました。",
         "where": "本番で エラー",
-        "en": "Yesterday, Aoba's reservation page was published."
+        "en": "Yesterday we released the reservation page."
       },
       "example": "テストが 終わったら サイトを 公開します。",
       "exampleEn": "After testing is finished, we publish the site."
@@ -7468,7 +7468,7 @@
       "jlpt": "N3",
       "used": {
         "text": "少々 お待ち ください。",
-        "where": "電話の 取り次ぎ",
+        "where": "会社の 電話",
         "en": "One moment, please."
       },
       "example": "電話で「少々 お待ち ください」と 言います。",
@@ -7484,9 +7484,9 @@
       "kind": "work",
       "jlpt": "N1",
       "used": {
-        "text": "保留ボタンを 押しましょう。",
-        "where": "電話の 取り次ぎ",
-        "en": "Let's press the hold button."
+        "text": "相手に 聞こえない ように、保留を 押します。",
+        "where": "会社の 電話",
+        "en": "Press hold so that the caller cannot hear you."
       },
       "example": "席を 見に 行く 前に、保留ボタンを 押します。",
       "img": "horyu.webp",
@@ -7524,11 +7524,6 @@
       "en": "to step away (seki o hazusu = be away from one's desk)",
       "kind": "work",
       "jlpt": "N3",
-      "used": {
-        "text": "ヘンディは ただいま 席を 外して おります。",
-        "where": "電話の 取り次ぎ",
-        "en": "Hendy is away from his desk right now."
-      },
       "example": "先輩は 今 席を 外して います。",
       "img": "hazusu.webp",
       "exampleEn": "My senior coworker is away from their desk right now."
@@ -8307,9 +8302,9 @@
       "kind": "work",
       "jlpt": "N3",
       "used": {
-        "text": "申し訳 ございません。ヘンディは ただいま 席を 外して おります。",
-        "where": "電話の 取り次ぎ",
-        "en": "I am very sorry. Hendy is away from his desk right now."
+        "text": "申し訳 ございません。ヘンディは、会議中です。",
+        "where": "会社の 電話",
+        "en": "I am very sorry. Hendy is in a meeting."
       },
       "example": "おそく なって、申し訳 ございません。",
       "img": "moushiwake.webp",
@@ -8325,7 +8320,7 @@
       "jlpt": "N3",
       "used": {
         "text": "かしこまりました。ヘンディに 伝えます。",
-        "where": "電話の 取り次ぎ",
+        "where": "会社の 電話（上級）",
         "en": "Certainly. I will let Hendy know."
       },
       "example": "「コーヒーを 1つ。」「かしこまりました。」",
@@ -8341,11 +8336,6 @@
       "en": "is away from his/her desk now",
       "kind": "work",
       "jlpt": "N2",
-      "used": {
-        "text": "ヘンディは ただいま 席を 外して おります。",
-        "where": "電話の 取り次ぎ",
-        "en": "Hendy is away from his desk right now."
-      },
       "example": "田中は 今、席を 外して おります。",
       "img": "seki-o-hazusu.webp",
       "exampleEn": "Tanaka is away from their desk right now."
@@ -8359,9 +8349,9 @@
       "kind": "work",
       "jlpt": "N3",
       "used": {
-        "text": "新しい メニューの 写真の 件です。",
-        "where": "電話の 取り次ぎ",
-        "en": "It is about the photos for the new menu."
+        "text": "予約の 人数の 件です。",
+        "where": "会社の 電話",
+        "en": "It is about the number of people for a reservation."
       },
       "example": "あしたの 会議の 件で 電話しました。",
       "img": "ken.webp",
@@ -8377,9 +8367,9 @@
       "kind": "life",
       "jlpt": "N4",
       "used": {
-        "text": "「〇〇の 件です」の 所を 思い出しましょう。",
-        "where": "電話の 取り次ぎ",
-        "en": "Let's recall the part where they said, \"It is about ...\""
+        "text": "昨日の 電話も、思い出して ください。",
+        "where": "設計書を 書く",
+        "en": "Please also remember yesterday's phone call."
       },
       "example": "国の 家族を 思い出します。",
       "img": "omoidasu.webp",
@@ -9733,9 +9723,9 @@
       "kind": "it",
       "jlpt": "N2",
       "used": {
-        "text": "これが 設計書の 2.1です。",
-        "where": "設計書を 読む",
-        "en": "This is section 2.1 of the design document."
+        "text": "聞いた ことが、設計書に なります。",
+        "where": "お客さまとの 打ち合わせ",
+        "en": "What you hear becomes the design document."
       },
       "example": "設計書を 読んでから 作ります。",
       "exampleEn": "I read the design document before building.",
@@ -9750,9 +9740,9 @@
       "kind": "it",
       "jlpt": "N1",
       "used": {
-        "text": "「必須」は、必ず 入力する 項目です。",
-        "where": "設計書を 読む",
-        "en": "\"Required\" means a field you must fill in."
+        "text": "表の「必須／任意」と、required を くらべましょう。",
+        "where": "レビュー",
+        "en": "Compare \"required/optional\" in the table with `required`."
       },
       "example": "名前は 必須の 項目です。",
       "exampleEn": "Name is a required field.",
@@ -9767,9 +9757,9 @@
       "kind": "it",
       "jlpt": "N1",
       "used": {
-        "text": "「任意」は、入力しなくても いいです。",
-        "where": "設計書を 読む",
-        "en": "\"Optional\" means you do not have to fill it in."
+        "text": "メモは、どうして 任意ですか。",
+        "where": "レビュー",
+        "en": "Why is the memo optional?"
       },
       "example": "メモは 任意の 項目です。",
       "exampleEn": "Memo is an optional field.",
@@ -9784,9 +9774,9 @@
       "kind": "it",
       "jlpt": "N3",
       "used": {
-        "text": "文字数も、表に 書いて あります。",
-        "where": "設計書を 読む",
-        "en": "The number of characters is also written in the table."
+        "text": "表の「文字数・数」と、maxLength を くらべましょう。",
+        "where": "レビュー",
+        "en": "Compare the number of characters in the table with `maxLength`."
       },
       "example": "名前は 20文字までです。",
       "exampleEn": "The name can be up to 20 characters.",
@@ -9802,9 +9792,9 @@
       "kind": "work",
       "jlpt": "N4",
       "used": {
-        "text": "2つを 読んで、合わない 所を さがします。",
-        "where": "設計書を 読む",
-        "en": "Read both and look for parts that do not match."
+        "text": "まだ 合わない 所が あります。",
+        "where": "レビュー",
+        "en": "There are still parts that do not match."
       },
       "example": "チケットと 設計書が 合いません。",
       "exampleEn": "The ticket and the design document do not match.",

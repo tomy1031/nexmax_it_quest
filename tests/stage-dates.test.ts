@@ -71,14 +71,14 @@ describe("台本の日付と遊ぶ順番", () => {
 
   it("文の中の曜日と、日付の曜日が合う", () => {
     const [sun, mon, tue, wed, fri, sat] = [0, 1, 2, 3, 5, 6];
-    for (const id of ["ticket", "sekkei", "kusuri", "youken", "ido-shiru", "ido-kikaku", "shucho"])
+    for (const id of ["ticket", "kusuri", "youken", "ido-shiru", "ido-kikaku", "shucho"])
       expect(week(id), id).toBe(mon);
     for (const id of ["kyoto", "nara", "kobe", "heya", "hanami", "hyakkin", "hanko"])
       expect(week(id), id).toBe(sat);
     for (const id of ["supermarket", "ems", "taifu"]) expect(week(id), id).toBe(sun);
     for (const id of ["horenso", "nomikai", "kaerimichi", "nomikai-adv"])
       expect(week(id), id).toBe(fri);
-    for (const id of ["gomi", "yubin"]) expect(week(id), id).toBe(tue);
+    for (const id of ["sekkei", "gomi", "yubin"]) expect(week(id), id).toBe(tue);
     // 夏祭りは 木曜日に さそわれて 土曜日に 行く。忘年会は 次の 週の 金曜日（12月24日）
     expect(week("matsuri", 2)).toBe(sat);
     expect(week("bonenkai", 8)).toBe(fri);

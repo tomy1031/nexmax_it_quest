@@ -60,31 +60,82 @@
       ]
     },
     {
+      "id": "aoba-ogawa",
+      "caller": "ogawa",
+      "title": "伝言メモ",
+      "ask": "ヘンディさんへの 伝言メモを 書きましょう。",
+      "to": "ヘンディさん",
+      "time": "10:25",
+      "call": [
+        "Aobaの 小川です。",
+        "ヘンディさんは、いらっしゃいますか。",
+        "では、伝言を お願いします。",
+        "予約の 人数の 件です。",
+        "10人の テーブルは、ありませんでした。",
+        "8人までに して ください。"
+      ],
+      "draft": {
+        "who": "山田さん",
+        "text": "人数の 電話が ありました。",
+        "note": "これでは、何人に なるか 分かりません。"
+      },
+      "context": "A new employee at ネクストメイク (an IT company) answered the office phone while their senior Hendy was in a meeting. The caller was 小川 (Ogawa), the store manager of the Aoyama branch of the client company Aoba, a matcha cafe. She said: it is about the number of people for a reservation (予約の 人数の 件); there is no table for 10 people, so please change the limit from 10 people to 8 people. No call back is needed. The employee now writes a short message memo for Hendy. Short notes without full sentences are fine.",
+      "fields": [
+        {
+          "id": "dare",
+          "label": "だれから",
+          "frame": "会社の 名前 ＋ 人の 名前",
+          "must": [["小川", "おがわ", "ogawa"]],
+          "good": [["aoba", "アオバ", "あおば"]],
+          "fix": "会社の 名前と、電話を くれた 人の 名前を 書きましょう。",
+          "check": "Does it say who called: Ogawa from Aoba? (Missing the company name is partial.)"
+        },
+        {
+          "id": "ken",
+          "label": "何の 件",
+          "frame": "〇〇の 件",
+          "must": [["人数", "にんずう", "人", "にん"]],
+          "good": [["予約", "よやく"]],
+          "fix": "何の 話か、電話で 聞いた ことばを 書きましょう。",
+          "check": "Does it say what the call was about: the number of people for a reservation?"
+        },
+        {
+          "id": "kawari",
+          "label": "何が どう 変わるか",
+          "frame": "何人から 何人に",
+          "nums": ["8"],
+          "good": [["10", "１０", "十"]],
+          "fix": "何人から 何人に なるか、数字を 書きましょう。",
+          "check": "Does it say that the limit changes to 8 people (from 10)? (Only the new number 8 is partial.)"
+        }
+      ]
+    },
+    {
       "id": "umeda-tencho",
       "title": "伝言メモ",
       "ask": "ヘンディさんへの 伝言メモを 書きましょう。",
       "to": "ヘンディさん",
       "time": "15:05",
       "call": [
-        "Aoba 青山店の 店長です。",
+        "Aoba 青山店の 小川です。",
         "新しい メニューの 写真の 件です。",
         "6時までに、携帯に お電話 ください。",
         "番号は 090-0246-1375です。"
       ],
       "noCrib": true,
-      "context": "A new employee at ネクストメイク (an IT company) answered the office phone while their senior Hendy was out of the office (back at 17:00). The caller was the store manager (店長) of the Aoyama branch (青山店) of the client company Aoba, a matcha cafe. She said: it is about the photos for the new menu (新しい メニューの 写真の 件); please call back on her mobile phone (携帯). She first said the number 090-0246-1357, then corrected it to 090-0246-1375. She first asked for a call back by 5 o'clock, then changed it: 6 o'clock (18:00) is fine. The memo must have the final versions. Short notes without full sentences are fine.",
+      "context": "A new employee at ネクストメイク (an IT company) answered the office phone while their senior Hendy was out of the office (back at 17:00). The caller was 小川 (Ogawa), the store manager (店長) of the Aoyama branch (青山店) of the client company Aoba, a matcha cafe. She said: it is about the photos for the new menu (新しい メニューの 写真の 件); please call back on her mobile phone (携帯). She first said the number 090-0246-1357, then corrected it to 090-0246-1375. She first asked for a call back by 5 o'clock, then changed it: 6 o'clock (18:00) is fine. The memo must have the final versions. Short notes without full sentences are fine.",
       "fields": [
         {
           "id": "dare",
           "label": "だれから",
-          "frame": "会社の 名前 ＋ 店 ＋ だれか",
+          "frame": "会社の 名前 ＋ 店 ＋ 人の 名前",
           "must": [
             ["青山", "あおやま"],
-            ["店長", "てんちょう"]
+            ["小川", "おがわ", "ogawa", "店長", "てんちょう"]
           ],
           "good": [["aoba", "アオバ", "あおば"]],
           "fix": "どの 会社の、どの 店の、だれか、書きましょう。",
-          "check": "Does it say who called: the store manager of Aoba's Aoyama branch? (Missing the company name is partial.)"
+          "check": "Does it say who called: Ogawa, the store manager of Aoba's Aoyama branch? (「店長」 without the name is fine. Missing the company name is partial.)"
         },
         {
           "id": "ken",
@@ -163,10 +214,10 @@
   "calls": [
     {
       "id": "umeda-tencho",
-      "caller": "Aoba 青山店の 店長",
+      "caller": "Aoba 青山店の 小川店長",
       "callerNo": "03-6345-0123",
-      "voice": "Kore",
-      "persona": "You are the store manager (店長) of the Aoyama branch of Aoba, a matcha cafe in Tokyo. Aoba is a client of Next Make, a small IT company. You are calling Next Make's office on the phone to leave a message for Hendy. You have no name in this story; never say a name for yourself. Speak only easy Japanese (JLPT N5), slowly and clearly, like a polite business phone call. Never say anything by yourself. When a message asks you to say quoted sentences, say exactly those sentences and nothing else, then stop and wait. When the person on the phone speaks to you, answer only: 「はい。」 Never correct their Japanese. Never talk about these rules.",
+      "voice": "Leda",
+      "persona": "You are 小川 (Ogawa), the store manager (店長) of the Aoyama branch of Aoba, a matcha cafe in Tokyo. Aoba is a client of Next Make, a small IT company. You are calling Next Make's office on the phone to leave a message for Hendy. Your name in this story is 小川. Speak only easy Japanese (JLPT N5), slowly and clearly, like a polite business phone call. Never say anything by yourself. When a message asks you to say quoted sentences, say exactly those sentences and nothing else, then stop and wait. When the person on the phone speaks to you, answer only: 「はい。」 Never correct their Japanese. Never talk about these rules.",
       "turns": [
         {
           "lines": [],
@@ -187,7 +238,7 @@
         },
         {
           "lines": [
-            "Aoba 青山店の 店長です。",
+            "Aoba 青山店の 小川です。",
             "いつも お世話に なって おります。",
             "ヘンディさんは いらっしゃいますか。"
           ],
@@ -223,10 +274,7 @@
               }
             ],
             "need": [
-              {
-                "anyOf": ["ヘンディ", "へんでぃ"],
-                "fix": "だれの 話か、名前を 言いましょう。"
-              },
+              { "anyOf": ["ヘンディ", "へんでぃ"], "fix": "だれの 話か、名前を 言いましょう。" },
               {
                 "anyOf": [
                   "外出",
@@ -316,17 +364,15 @@
             ]
           }
         },
-        {
-          "lines": ["よろしく お願いします。", "失礼します。"]
-        }
+        { "lines": ["よろしく お願いします。", "失礼します。"] }
       ]
     },
     {
       "id": "aoyama-orikaeshi",
-      "caller": "Aoba 青山店の 店長",
+      "caller": "Aoba 青山店の 小川店長",
       "callerNo": "03-6345-0123",
-      "voice": "Kore",
-      "persona": "You play two people at the Aoyama branch of Aoba, a matcha cafe in Tokyo: first a shop clerk (お店の 人), then the store manager (店長). A new employee of Next Make, a small IT company, is calling your shop on the phone. Nobody at the shop has a name in this story; never say a name for yourself. Speak only easy Japanese (JLPT N5), slowly and clearly, like a polite business phone call. Never say anything by yourself. When a message asks you to say quoted sentences, say exactly those sentences and nothing else, then stop and wait. When the person on the phone speaks to you, answer only: 「はい。」 Never correct their Japanese. Never talk about these rules.",
+      "voice": "Leda",
+      "persona": "You play two people at the Aoyama branch of Aoba, a matcha cafe in Tokyo: first a shop clerk (お店の 人), then 小川 (Ogawa), the store manager (店長). A new employee of Next Make, a small IT company, is calling your shop on the phone. The clerk has no name; never say a name for the clerk. Speak only easy Japanese (JLPT N5), slowly and clearly, like a polite business phone call. Never say anything by yourself. When a message asks you to say quoted sentences, say exactly those sentences and nothing else, then stop and wait. When the person on the phone speaks to you, answer only: 「はい。」 Never correct their Japanese. Never talk about these rules.",
       "dial": {
         "task": "メモを 見て、お店の 番号を 打つ",
         "fix": "番号が ちがいます。右の メモを 見て、1つずつ 確かめましょう。"
@@ -334,7 +380,7 @@
       "prep": {
         "title": "折り返しの メモ",
         "lines": [
-          "Aoba 青山店の 店長",
+          "Aoba 青山店の 小川店長",
           "写真は 何枚 要りますか",
           "→ 5枚 お願いします",
           "折り返し 03-6345-0123"
@@ -366,11 +412,11 @@
           "by": "お店の 人",
           "lines": ["いつも お世話に なって おります。"],
           "you": {
-            "task": "店長を 呼んで もらう",
-            "model": "店長は いらっしゃいますか。",
+            "task": "小川店長を 呼んで もらう",
+            "model": "小川店長は いらっしゃいますか。",
             "need": [
               {
-                "anyOf": ["店長", "てんちょう"],
+                "anyOf": ["小川", "おがわ", "店長", "てんちょう"],
                 "fix": "だれと 話したいかを 言いましょう。メモに あります。"
               },
               {
@@ -388,12 +434,9 @@
             ]
           }
         },
+        { "by": "お店の 人", "lines": ["はい。少々 お待ち ください。"] },
         {
-          "by": "お店の 人",
-          "lines": ["はい。少々 お待ち ください。"]
-        },
-        {
-          "lines": ["お電話 代わりました。店長です。"],
+          "lines": ["お電話 代わりました。小川です。"],
           "you": {
             "task": "もう 一度 名前を 言って、何の 話かを 言う",
             "model": "ネクストメイクの %nickname%です。写真の 件で お電話しました。",
@@ -407,9 +450,7 @@
                 "fix": "何の 話ですか。「〜の 件で お電話しました。」の 形で 言えます。"
               }
             ],
-            "intro": {
-              "fix": "人が 代わりました。会社の あとに、自分の 名前も 言いましょう。"
-            }
+            "intro": { "fix": "人が 代わりました。会社の あとに、自分の 名前も 言いましょう。" }
           }
         },
         {
@@ -444,10 +485,7 @@
             "task": "お礼を 言って、電話を 終える",
             "model": "ありがとう ございます。よろしく お願いします。失礼します。",
             "need": [
-              {
-                "anyOf": ["ありがとう"],
-                "fix": "はじめに、お礼を 言いましょう。"
-              },
+              { "anyOf": ["ありがとう"], "fix": "はじめに、お礼を 言いましょう。" },
               {
                 "anyOf": ["失礼", "しつれい"],
                 "fix": "電話を 切る 前に「失礼します。」と 言います。"
@@ -455,9 +493,7 @@
             ]
           }
         },
-        {
-          "lines": ["よろしく お願いします。", "失礼します。"]
-        }
+        { "lines": ["よろしく お願いします。", "失礼します。"] }
       ]
     }
   ]

@@ -6,9 +6,11 @@ import {
   judgeCode,
   judgeYomu,
   parseCount,
+  pullKinds,
   renderLine,
   SEKKEI,
-  SEKKEI_LINES,
+  sekkeiItems,
+  sekkeiLines,
   splitLine,
   type CodeValues,
 } from "@/lib/sekkei";
@@ -22,16 +24,16 @@ const q = (id: string) => SEKKEI.yomu.find((x) => x.id === id)!;
 /** 正しい 値（新しい 設計書）。 */
 function fixedCode(): CodeValues {
   const v: CodeValues = {};
-  for (const l of SEKKEI_LINES) if (l.want) v[l.no] = { ...l.want };
+  for (const l of sekkeiLines("nini")) if (l.want) v[l.no] = { ...l.want };
   return v;
 }
 
 describe("設計書の データ", () => {
-  it("必須の 項目は 4つ・名前は 20文字・メモは 任意・人数は 1〜8人", () => {
+  it("必須の 項目は 5つ・名前は 20文字・メモは 任意・人数は 1〜8人", () => {
     const items = SEKKEI.shiryo.items;
-    expect(items.filter((i) => i.hissu)).toHaveLength(4);
+    expect(items.filter((i) => i.hissu)).toHaveLength(5);
     expect(items.find((i) => i.id === "memo")?.hissu).toBe(false);
-    expect(q("hissu-count").answer).toBe(4);
+    expect(q("hissu-count").answer).toBe(5);
     expect(q("name-max").answer).toBe(20);
     expect(q("memo").answer).toBe("nini");
   });
@@ -40,15 +42,17 @@ describe("設計書の データ", () => {
     const board = TICKET_BOARDS.find((b) => b.id === "aoba-30")!;
     expect(board.goal).toBe(SEKKEI.ticket.no);
     const texts = board.issues.find((i) => i.no === board.goal)!.comments.map((c) => c.text);
-    for (const l of SEKKEI.ticket.lines) expect(texts).toContain(l.text);
+    // 人数（直す 前の 10人）と しめきりの 文は、チケットの 板と 同じ
+    for (const id of ["people", "date"])
+      expect(texts).toContain(SEKKEI.ticket.lines.find((l) => l.id === id)!.text);
   });
 });
 
 describe("読む 確認", () => {
   it("数字は 全角・単位つきでも ○", () => {
     expect(parseCount("４つ")).toBe(4);
-    expect(judgeYomu(q("hissu-count"), "4")).toBe(true);
-    expect(judgeYomu(q("hissu-count"), "５")).toBe(false);
+    expect(judgeYomu(q("hissu-count"), "5")).toBe(true);
+    expect(judgeYomu(q("hissu-count"), "４")).toBe(false);
     expect(judgeYomu(q("name-max"), "２０文字")).toBe(true);
     expect(judgeYomu(q("name-max"), "30")).toBe(false);
     expect(judgeYomu(q("name-max"), "")).toBe(false);
@@ -105,21 +109,21 @@ describe("コード", () => {
   it("3か所を 直すと ○。1つ 残ると その 種類だけ ✕", () => {
     expect(judgeCode(fixedCode()).ok).toBe(true);
     const v = fixedCode();
-    v[4] = { ...v[4], max: "10" };
+    v[5] = { ...v[5], max: "10" };
     expect(judgeCode(v)).toMatchObject({ ok: false, wrongKinds: ["ninzu"] });
   });
   it("直さなくて いい 所を 変えると ✕（電話の 文字数）", () => {
     const v = fixedCode();
-    v[5] = { ...v[5], maxLength: "20" };
+    v[6] = { ...v[6], maxLength: "20" };
     expect(judgeCode(v)).toMatchObject({ ok: false, wrongKinds: ["mojisu"] });
   });
   it("大文字・全角・空白は そろえて 見る", () => {
     const v = fixedCode();
-    v[6] = { required: " False ", maxLength: "１００" };
+    v[7] = { required: " False ", maxLength: "１００" };
     expect(judgeCode(v).ok).toBe(true);
   });
   it("行の 字と 値を 分けて、値を 入れて 作る", () => {
-    const line = SEKKEI_LINES.find((l) => l.field === "people")!;
+    const line = sekkeiLines("nini").find((l) => l.field === "people")!;
     expect(splitLine(line.code).filter((p) => "key" in p)).toEqual([
       { key: "required" },
       { key: "min" },
@@ -134,12 +138,9 @@ describe("チケットの コメントと レビューの お願い", () => {
   it("チケットの 3つの こと", () => {
     const board = TICKET_BOARDS.find((b) => b.id === "aoba-30")!;
     const kw = board.comment.keywords;
-    expect(
-      judgeTicketComment(
-        "予約の フォームを 作ります。設計書 2.1を 見ます。7月 9日までに 作ります。",
-        kw,
-      ),
-    ).toBe(true);
+    expect(judgeTicketComment(board.comment.model!, kw)).toBe(true);
+    expect(judgeTicketComment("人数を 8人に しました。", kw)).toBe(true);
+    expect(judgeTicketComment("人数を 直します。", kw)).toBe(false);
     expect(judgeTicketComment("予約の フォームを 作ります。", kw)).toBe(false);
   });
   it("直した ことと お願い", () => {
@@ -221,28 +222,52 @@ describe("質問の 判定（数字の 向き・番号）", () => {
     expect(SEKKEI.awanai.missDoc).not.toContain("合って います");
   });
 
-  it("しめきりは 7月 9日（金）で、チケットの コメントの 日にちも 合う", () => {
+  it("しめきりは 7月 15日（木）で、チケットの 板と 同じ 文", () => {
     const board = TICKET_BOARDS.find((b) => b.id === "aoba-30")!;
-    const kw = board.comment.keywords;
-    for (const t of [
-      "予約の フォームを 作ります。設計書 2.1を 見ます。7月 9日までに 作ります。",
-      "予約の フォームを 作ります。設計書 2.1を 見ます。7/9までに 作ります。",
-      "予約フォームを 作ります。設計書の 2.1を 見ます。7月9日の 金曜日までに 作ります。",
-      "予約の フォームを 作ります。設計書 2.1を 見ます。金曜日までに 作ります。",
-    ])
-      expect(judgeTicketComment(t, kw), t).toBe(true);
-    // 前の しめきり（4月 10日）では 合わない
-    expect(
-      judgeTicketComment(
-        "予約の フォームを 作ります。設計書 2.1を 見ます。4月 10日までに 作ります。",
-        kw,
-      ),
-    ).toBe(false);
+    const date = SEKKEI.ticket.lines.find((l) => l.id === "date")!.text;
+    expect(date).toContain("7月 15日（木）");
     const texts = board.issues.find((i) => i.no === board.goal)!.comments.map((c) => c.text);
-    expect(texts).toContain("7月 9日（金）までに お願いします。");
-    // 採用ページは まだ 作って いる 途中（公開しました では ない）
-    const prev = board.issues.find((i) => i.no === 29)!;
-    expect(prev.state).toBe("open");
-    expect(prev.comments.map((c) => c.text).join()).not.toContain("公開しました");
+    expect(texts).toContain(date);
+  });
+});
+
+/** 打ち合わせで 決めた「希望の 欄」の 形で、コードの 1行と 表の メモの 行が 変わる。 */
+describe("決めた 形ごとの コードと 表", () => {
+  const fixed = (kata: "nini" | "hitotsu" | "ato") => {
+    const v = initialCode(sekkeiLines(kata));
+    for (const l of sekkeiLines(kata)) if (l.want) v[l.no] = { ...l.want };
+    return v;
+  };
+
+  it("表の メモの 行は、決めた 形", () => {
+    const memo = (kata: "nini" | "hitotsu" | "ato") =>
+      sekkeiItems(kata, "アレルギー").find((i) => i.id === "memo")!;
+    expect(memo("nini")).toMatchObject({ label: "メモ", hissu: false, limit: "100文字まで" });
+    expect(memo("hitotsu")).toMatchObject({ label: "アレルギー", limit: "20文字まで" });
+    expect(memo("ato")).toMatchObject({ label: "希望の 欄", need: "作らない" });
+    expect(sekkeiItems("nini", "")).toHaveLength(SEKKEI.shiryo.items.length);
+  });
+
+  it("どの 形も、はじめは 合わず、表の とおりに 直すと ○", () => {
+    for (const kata of ["nini", "hitotsu", "ato"] as const) {
+      const lines = sekkeiLines(kata);
+      expect(judgeCode(initialCode(lines), lines).ok, kata).toBe(false);
+      expect(judgeCode(fixed(kata), lines).ok, kata).toBe(true);
+    }
+  });
+
+  it("「作らない」は show を false に しないと ✕（出す 印）", () => {
+    const lines = sekkeiLines("ato");
+    expect(pullKinds(lines).map((k) => k.id)).toContain("show");
+    expect(pullKinds(sekkeiLines("nini")).map((k) => k.id)).not.toContain("show");
+    const v = fixed("ato");
+    v[7] = { ...v[7]!, show: "true" };
+    expect(judgeCode(v, lines)).toMatchObject({ ok: false, wrongKinds: ["show"] });
+    expect(
+      renderLine(
+        lines.find((l) => l.no === 7)!,
+        fixed("ato"),
+      ),
+    ).toContain("show: false");
   });
 });

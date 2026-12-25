@@ -1,0 +1,1132 @@
+{
+  "$comment": "予約の ページの 打ち合わせ（ステージ aoba-uchiawase。台本の panel \"uchiawase\" の mode kiku・iken・owari）。設計は Duet の 設計_Aoba の 3。山本社長と 小川店長が Zoomの 画面に いて、学生が 自分で 聞く。○✕と 点は 無い。heard は 外側が「どれか」、中が「全部」、いちばん 中が「どれか 1つ」。not が 入って いたら 当てない。上から 順に 見る（order）。空白・句読点・大文字と 小文字の ちがいは 見ない。answer が 言う 文の 全部（声の AI も この 事実だけ）。naze は、その 答えの すぐ あとに「どうしてですか」と 聞いた 時の 答え。sets は 覚える 印。ato は あとの 場面で 変わる 言葉（作る 人への メモ。学生は この 欄を 読まない）。memo は 設計書の カードに なる。",
+  "people": [
+    { "id": "yamamoto", "where": "本社" },
+    { "id": "ogawa", "where": "青山の 店" }
+  ],
+  "page": {
+    "site": "Aoba 抹茶カフェ",
+    "url": "aoba-matcha.example/reserve",
+    "title": "席の 予約",
+    "button": "予約する",
+    "aki": "まだ 空いて います",
+    "spots": [
+      { "id": "form", "chip": "書く こと" },
+      { "id": "date", "chip": "日" },
+      { "id": "people", "chip": "人数" },
+      { "id": "kokai", "chip": "公開の 日" }
+    ],
+    "fields": [
+      { "id": "name", "label": "名前" },
+      { "id": "date", "label": "日" },
+      { "id": "time", "label": "時間" },
+      { "id": "people", "label": "人数" },
+      { "id": "phone", "label": "電話番号" }
+    ]
+  },
+  "order": [
+    "mise-jikan",
+    "nanjikan",
+    "denwa-kazu",
+    "yameru",
+    "kibou",
+    "ato-page",
+    "hitori",
+    "itsu",
+    "ippai",
+    "seki",
+    "gamen",
+    "okane",
+    "yasumi",
+    "mail",
+    "shashin",
+    "eigo",
+    "mise",
+    "iro",
+    "dare",
+    "naze",
+    "kyaku",
+    "nanide",
+    "itsumade",
+    "jikan",
+    "ninzu",
+    "nani",
+    "donna"
+  ],
+  "asks": [
+    {
+      "id": "nani",
+      "icon": "✏️",
+      "spot": "form",
+      "chip": "書く こと",
+      "memo": "名前・日・人数・電話番号",
+      "heard": [
+        [
+          ["何を", "なにを", "何が", "なにが", "何の", "どんな", "どの"],
+          [
+            "書",
+            "かき",
+            "かく",
+            "入れ",
+            "いれ",
+            "入力",
+            "情報",
+            "じょうほう",
+            "項目",
+            "要り",
+            "いり",
+            "聞き",
+            "聞け",
+            "必要"
+          ]
+        ],
+        [["書くこと", "書く こと", "かくこと"]],
+        [
+          ["名前", "電話番号", "番号"],
+          ["電話", "要り", "いり", "書", "必要"]
+        ]
+      ],
+      "iikata": [
+        "書く ことは？",
+        "何を 書きますか。",
+        "何を 書いて もらいますか。",
+        "どんな 情報が 要りますか。",
+        "お客さまは、何を 入れますか。"
+      ],
+      "answer": [
+        {
+          "who": "ogawa",
+          "face": "normal",
+          "lines": ["名前と、日と、人数です。", "電話番号も お願いします。"]
+        }
+      ],
+      "again": [
+        { "who": "ogawa", "face": "normal", "lines": ["名前と、日と、人数と、電話です。"] }
+      ],
+      "naze": [
+        {
+          "who": "ogawa",
+          "face": "normal",
+          "lines": ["席が ない 時に、電話を します。", "だから、番号も 要ります。"]
+        }
+      ],
+      "page": [
+        { "op": "add", "field": "name" },
+        { "op": "add", "field": "date" },
+        { "op": "add", "field": "people" },
+        { "op": "add", "field": "phone" }
+      ],
+      "sekkei": ["name", "date", "people", "phone"]
+    },
+    {
+      "id": "ninzu",
+      "icon": "👥",
+      "spot": "people",
+      "chip": "人数",
+      "memo": "10人まで",
+      "heard": [
+        [["人数", "にんずう", "何人", "なんにん"]],
+        [["10人", "8人", "12人", "大きい グループ", "たくさんの 人", "多い 時"]]
+      ],
+      "not": ["1人でも", "ひとりでも", "一人でも", "1人は"],
+      "iikata": [
+        "人数は？",
+        "何人までですか。",
+        "人数は、何人までですか。",
+        "1回に 何人 予約できますか。"
+      ],
+      "answer": [{ "who": "ogawa", "face": "normal", "lines": ["10人までです。"] }],
+      "again": [{ "who": "ogawa", "face": "normal", "lines": ["はい。10人までです。"] }],
+      "naze": [
+        {
+          "who": "ogawa",
+          "face": "thinking",
+          "lines": ["10人の テーブルが、あると 思います。", "お店で、確かめますね。"],
+          "sets": "table"
+        }
+      ],
+      "page": [{ "op": "limit", "field": "people", "value": "10" }],
+      "sekkei": ["people"],
+      "ato": [
+        {
+          "stage": "denwa",
+          "section": "s02-denwa",
+          "var": "kiita-table",
+          "kiita": ["テーブルの こと、聞いて くれましたね。", "お店で、確かめました。"],
+          "kikanai": []
+        },
+        {
+          "stage": "sekkei",
+          "section": "s01-hyo",
+          "var": "kiita-ninzu",
+          "kiita": ["人数の 行に、10人の カードを 置けます。"],
+          "kikanai": ["おわりに 小川店長が 言うので、だれでも 10人の カードを 持って います。"]
+        }
+      ]
+    },
+    {
+      "id": "hitori",
+      "icon": "🧍",
+      "memo": "1人から",
+      "heard": [
+        [
+          ["1人", "ひとり", "一人"],
+          ["でも", "大丈夫", "いい", "できます"]
+        ]
+      ],
+      "iikata": ["1人でも いいですか。", "1人でも 予約できますか。"],
+      "answer": [{ "who": "ogawa", "face": "happy", "lines": ["はい。1人でも、来て ください。"] }],
+      "again": [{ "who": "ogawa", "face": "normal", "lines": ["はい。1人から できます。"] }]
+    },
+    {
+      "id": "jikan",
+      "icon": "🕙",
+      "memo": "時間：10時〜18時",
+      "heard": [[["何時", "なんじ", "時間", "じかん"]]],
+      "not": [
+        "お店は 何時",
+        "店は 何時",
+        "何時に 閉",
+        "何時に しま",
+        "何時間",
+        "開いて",
+        "あいて",
+        "1日に",
+        "何時に 公開"
+      ],
+      "iikata": [
+        "何時ですか。",
+        "時間は？",
+        "何時に 来ますか。",
+        "時間も 書きますか。",
+        "何時から 何時までですか。"
+      ],
+      "answer": [
+        {
+          "who": "ogawa",
+          "face": "surprised",
+          "lines": ["あ、時間も 要りますね。", "10時から 18時までです。"]
+        }
+      ],
+      "again": [{ "who": "ogawa", "face": "normal", "lines": ["10時から 18時までです。"] }],
+      "naze": [
+        {
+          "who": "ogawa",
+          "face": "normal",
+          "lines": ["店は、夜 7時までです。", "18時なら、ゆっくり できます。"]
+        }
+      ],
+      "page": [
+        { "op": "add", "field": "time" },
+        { "op": "limit", "field": "time", "value": "10時〜18時" }
+      ],
+      "sekkei": ["time"],
+      "ato": [
+        {
+          "stage": "sekkei",
+          "section": "s01-hyo",
+          "var": "kiita-jikan",
+          "kiita": ["時間の 行に、カードを 置けます。"],
+          "kikanai": ["ヘンディ「お客さまは、何時に 来ますか。」→ 小川店長に チャットで 聞く。"]
+        }
+      ]
+    },
+    {
+      "id": "itsumade",
+      "icon": "📅",
+      "spot": "date",
+      "chip": "日",
+      "memo": "予約は 前の 日まで",
+      "heard": [
+        [
+          ["いつまで", "何日前", "なんにちまえ", "どのくらい 前", "前の 日", "締め切り", "しめきり"]
+        ],
+        [
+          ["今日", "きょう", "明日", "あした", "その日", "その 日", "当日", "とうじつ"],
+          ["予約", "できます", "いい", "大丈夫", "来"]
+        ],
+        [["いつから"], ["予約", "できます"]],
+        [["日は", "ひは", "どの 日", "何日", "なんにち"]]
+      ],
+      "not": ["公開", "休み", "やすみ", "忘れ", "お客さまが 使える"],
+      "iikata": [
+        "日は？",
+        "いつまで 予約できますか。",
+        "いつから 予約できますか。",
+        "今日の 予約も できますか。",
+        "何日前までですか。"
+      ],
+      "answer": [
+        {
+          "who": "ogawa",
+          "face": "normal",
+          "lines": ["前の 日までです。", "その 日の 予約は、電話でします。"]
+        }
+      ],
+      "again": [{ "who": "ogawa", "face": "normal", "lines": ["はい。前の 日までです。"] }],
+      "naze": [{ "who": "ogawa", "face": "normal", "lines": ["お菓子を、朝 作りますから。"] }],
+      "page": [{ "op": "limit", "field": "date", "value": "明日から" }],
+      "sekkei": ["date"]
+    },
+    {
+      "id": "naze",
+      "icon": "💡",
+      "memo": "電話が 多い。抹茶を 作る 手が 止まる。",
+      "heard": [
+        [
+          ["どうして", "なぜ", "なんで", "理由", "りゆう"],
+          ["予約", "ページ", "作", "つく", "要", "いり", "ほしい", "始め", "はじめ", "電話"]
+        ],
+        [["困って", "こまって", "困る", "こまる", "困り", "困った", "こまった"]],
+        [["作る 理由", "作りたい 理由", "目的", "もくてき"]]
+      ],
+      "iikata": [
+        "どうして 作りますか。",
+        "なぜ 予約の ページが 要りますか。",
+        "今、何に 困って いますか。",
+        "どうして 電話では だめですか。"
+      ],
+      "answer": [
+        { "who": "yamamoto", "face": "troubled", "lines": ["お店の 電話が、とても 多いです。"] },
+        { "who": "ogawa", "face": "troubled", "lines": ["抹茶を 作る 手が、止まります。"] }
+      ],
+      "again": [{ "who": "ogawa", "face": "normal", "lines": ["電話のたびに、手が 止まります。"] }],
+      "page": [{ "op": "note", "field": "naze" }],
+      "sekkei": ["naze"],
+      "ato": [
+        {
+          "stage": "sekkei",
+          "section": "s01-hyo",
+          "var": "kiita-naze",
+          "kiita": ["いちばん 上の「作る 理由」に、カードを 置けます。"],
+          "kikanai": ["「作る 理由」は 空いた まま。8月 6日の ビデオの あとに 自分で 書く。"]
+        },
+        {
+          "stage": "shogai",
+          "section": "s07-video",
+          "var": "kiita-naze",
+          "kiita": ["「どうして」と、聞いて くれましたね。", "だから、いい ページに なりました。"],
+          "kikanai": ["前は、電話のたびに 手が 止まりました。"]
+        }
+      ]
+    },
+    {
+      "id": "dare",
+      "icon": "🔒",
+      "memo": "予約を 見る 人：店の 人だけ",
+      "heard": [
+        [
+          ["だれが", "誰が", "だれに", "誰に"],
+          ["見", "み", "読"]
+        ],
+        [
+          ["お客さまの 情報", "個人情報", "名前と 電話"],
+          ["見", "だれ", "誰", "安全", "大丈夫"]
+        ]
+      ],
+      "iikata": [
+        "だれが 見ますか。",
+        "だれが 予約を 見ますか。",
+        "名前と 電話は、だれが 見られますか。",
+        "お客さまの 情報は、だれが 見ますか。"
+      ],
+      "answer": [
+        {
+          "who": "ogawa",
+          "face": "normal",
+          "lines": ["店の 人だけです。", "お客さまの 名前と 電話ですから。"]
+        }
+      ],
+      "again": [{ "who": "ogawa", "face": "normal", "lines": ["はい。店の 人だけです。"] }],
+      "naze": [{ "who": "ogawa", "face": "normal", "lines": ["名前や 電話は、大事ですから。"] }],
+      "page": [{ "op": "note", "field": "dare" }],
+      "sekkei": ["dare"],
+      "ato": [
+        {
+          "stage": "test",
+          "section": "s03-mieru",
+          "var": "kiita-dare",
+          "kiita": ["「店の 人だけです。」の カードが 光る。", "店の 人だけ、と 聞きました。"],
+          "kikanai": ["ヘンディ「見て いいのは、店の 人だけです。」"]
+        }
+      ]
+    },
+    {
+      "id": "nanide",
+      "icon": "📱",
+      "memo": "スマホで 予約する 人が 多い",
+      "heard": [
+        [
+          ["何で", "なにで", "なんで", "何を 使", "どうやって"],
+          ["予約し", "見ます", "見る", "使い", "使う", "予約を し"]
+        ],
+        [["スマホ", "すまほ", "携帯", "けいたい", "PC", "パソコン", "ピーシー"]]
+      ],
+      "not": ["どうして 予約の", "なんで 作", "なんで 予約の ページ", "なんで 要"],
+      "iikata": [
+        "何を 使って 予約しますか。",
+        "スマホですか、PCですか。",
+        "スマホで 見ますか。",
+        "お客さまは、何を 使いますか。"
+      ],
+      "answer": [{ "who": "ogawa", "face": "normal", "lines": ["ほとんどの 人が、スマホです。"] }],
+      "again": [{ "who": "ogawa", "face": "normal", "lines": ["はい。スマホが 多いです。"] }],
+      "naze": [{ "who": "ogawa", "face": "normal", "lines": ["電車の 中で、予約しますから。"] }],
+      "page": [{ "op": "device", "field": "sp" }],
+      "sekkei": ["nanide"],
+      "ato": [
+        {
+          "stage": "test",
+          "section": "s01-koumoku",
+          "var": "kiita-nanide",
+          "kiita": ["6番は、打ち合わせで 聞いた ことです。"],
+          "kikanai": ["お客さまは、何を 使って 予約しますか。"]
+        }
+      ]
+    },
+    {
+      "id": "itsu",
+      "icon": "🚀",
+      "spot": "kokai",
+      "chip": "公開の 日",
+      "memo": "公開：8月の はじめ",
+      "heard": [
+        [
+          ["いつ", "何月", "なんがつ", "何日までに"],
+          [
+            "公開",
+            "こうかい",
+            "出し",
+            "使いたい",
+            "使え",
+            "使い",
+            "始め",
+            "はじめ",
+            "要り",
+            "いり",
+            "ほしい",
+            "できあが",
+            "作り"
+          ]
+        ],
+        [["いつまでに"]],
+        [["公開"], ["日", "いつ"]]
+      ],
+      "iikata": [
+        "公開は いつですか。",
+        "いつ 公開しますか。",
+        "いつまでに 要りますか。",
+        "いつから 使いたいですか。"
+      ],
+      "answer": [{ "who": "yamamoto", "face": "normal", "lines": ["8月の はじめが いいです。"] }],
+      "again": [
+        { "who": "yamamoto", "face": "normal", "lines": ["8月の はじめに お願いします。"] }
+      ],
+      "naze": [{ "who": "yamamoto", "face": "happy", "lines": ["夏は、お客さまが 多いです。"] }],
+      "sekkei": ["itsu"],
+      "ato": [
+        {
+          "stage": "aoba-kokai",
+          "section": "s02-miseru",
+          "var": "kiita-itsu",
+          "kiita": ["8月の はじめに、できますね。"],
+          "kikanai": []
+        }
+      ]
+    },
+    {
+      "id": "denwa-kazu",
+      "icon": "📞",
+      "memo": "予約の 電話：1日に 20回ぐらい",
+      "heard": [[["電話"], ["何回", "なんかい", "どのくらい", "どれくらい", "いくつ", "何本"]]],
+      "iikata": ["電話は、何回 ありますか。", "1日に、電話は どのくらい ありますか。"],
+      "answer": [{ "who": "ogawa", "face": "troubled", "lines": ["1日に、20回ぐらいです。"] }],
+      "again": [{ "who": "ogawa", "face": "normal", "lines": ["20回ぐらいです。"] }],
+      "ato": [
+        {
+          "stage": "shogai",
+          "section": "s07-video",
+          "var": "kiita-denwa-kazu",
+          "kiita": ["20回が、10回に なりました。"],
+          "kikanai": []
+        }
+      ]
+    },
+    {
+      "id": "gamen",
+      "icon": "🖥️",
+      "memo": "予約は お店の 画面で 見る",
+      "heard": [
+        [
+          ["予約が 来", "予約が 入", "予約は"],
+          ["どう 分か", "どうやって", "どこ", "分かり"]
+        ],
+        [
+          ["お店", "店の 人", "小川"],
+          ["どこで 見", "どう 分か"]
+        ]
+      ],
+      "iikata": ["予約が 来たら、どう 分かりますか。", "予約は、どこで 見ますか。"],
+      "answer": [{ "who": "ogawa", "face": "normal", "lines": ["お店の 画面で 見ます。"] }],
+      "again": [{ "who": "ogawa", "face": "normal", "lines": ["はい。お店の 画面です。"] }],
+      "ato": [
+        {
+          "stage": "aoba-kokai",
+          "section": "s02-miseru",
+          "var": "kiita-gamen",
+          "kiita": ["お店の 画面に、出ました。"],
+          "kikanai": []
+        }
+      ]
+    },
+    {
+      "id": "ippai",
+      "icon": "🪑",
+      "memo": "席が ない 時は、小川店長が 電話を する",
+      "heard": [[["席が ない", "席が なかったら", "いっぱい", "満席", "多かったら"]]],
+      "iikata": ["席が ない 時は、どう しますか。"],
+      "answer": [
+        { "who": "ogawa", "face": "normal", "lines": ["その 時は、わたしが 電話を します。"] }
+      ],
+      "again": [{ "who": "ogawa", "face": "normal", "lines": ["はい。電話を します。"] }]
+    },
+    {
+      "id": "mise",
+      "icon": "🏪",
+      "memo": "はじめは 青山の 店だけ",
+      "heard": [
+        [["どの 店", "どこの 店", "全部の 店", "ほかの 店", "代官山", "静岡"]],
+        [["店"], ["どこ", "いくつ"]]
+      ],
+      "iikata": ["どの 店の 予約ですか。", "ほかの 店も 作りますか。"],
+      "answer": [
+        { "who": "yamamoto", "face": "normal", "lines": ["はじめは、青山の 店だけです。"] }
+      ],
+      "again": [{ "who": "yamamoto", "face": "normal", "lines": ["はい。青山の 店だけです。"] }]
+    },
+    {
+      "id": "mise-jikan",
+      "icon": "🕖",
+      "memo": "店は 夜 7時まで・予約は 18時まで",
+      "heard": [
+        [
+          ["店", "みせ"],
+          ["何時まで", "何時から", "何時に 閉", "何時に しま", "開いて", "あいて"]
+        ]
+      ],
+      "iikata": ["お店は、何時までですか。", "店は 何時に 閉まりますか。"],
+      "answer": [
+        {
+          "who": "ogawa",
+          "face": "normal",
+          "lines": ["店は、夜 7時までです。", "予約は、18時までに します。"],
+          "sets": "jikan"
+        }
+      ],
+      "again": [{ "who": "ogawa", "face": "normal", "lines": ["はい。夜 7時までです。"] }],
+      "page": [
+        { "op": "add", "field": "time" },
+        { "op": "limit", "field": "time", "value": "10時〜18時" }
+      ],
+      "sekkei": ["time"]
+    },
+    {
+      "id": "yasumi",
+      "icon": "🗓️",
+      "memo": "店は 休みが ない",
+      "heard": [[["休み", "やすみ", "定休日"]]],
+      "iikata": ["お店の 休みは いつですか。", "休みの 日は ありますか。"],
+      "answer": [
+        {
+          "who": "ogawa",
+          "face": "normal",
+          "lines": ["休みは ありません。", "毎日、10時からです。"]
+        }
+      ],
+      "again": [{ "who": "ogawa", "face": "normal", "lines": ["はい。休みは ありません。"] }]
+    },
+    {
+      "id": "iro",
+      "icon": "🎨",
+      "memo": "採用ページと 同じ 色",
+      "heard": [[["色", "いろ", "デザイン", "カラー"]]],
+      "iikata": ["何色が いいですか。", "色は どう しますか。"],
+      "answer": [
+        { "who": "yamamoto", "face": "happy", "lines": ["採用ページと、同じ 色が いいです。"] }
+      ],
+      "again": [
+        { "who": "yamamoto", "face": "normal", "lines": ["はい。同じ 色で お願いします。"] }
+      ],
+      "page": [{ "op": "color", "field": "midori" }]
+    },
+    {
+      "id": "okane",
+      "icon": "💴",
+      "memo": "お金は 店で もらう",
+      "heard": [[["お金", "おかね", "払", "はら", "いくら", "カード"]]],
+      "iikata": ["お金は、いつ もらいますか。", "ページで お金を 払いますか。"],
+      "answer": [{ "who": "ogawa", "face": "normal", "lines": ["お金は、お店で もらいます。"] }],
+      "again": [{ "who": "ogawa", "face": "normal", "lines": ["はい。お店で もらいます。"] }]
+    },
+    {
+      "id": "ato-page",
+      "icon": "🔎",
+      "memo": "予約の 確認ページも 作る",
+      "heard": [
+        [["予約の あと", "予約した あと", "送った あと", "予約が 終わ"]],
+        [["ページ"], ["何枚", "いくつ", "何ページ"]],
+        [["予約を 忘れ", "日を 忘れ", "確かめる ページ", "確認の ページ", "確認ページ"]]
+      ],
+      "iikata": ["予約の あとは、何が 出ますか。", "お客さまが、日を 忘れたら？"],
+      "answer": [
+        {
+          "who": "yamamoto",
+          "face": "happy",
+          "lines": ["予約の 確認ページが ほしいです。", "番号を 入れると、見られます。"],
+          "sets": "kakunin"
+        }
+      ],
+      "again": [
+        { "who": "yamamoto", "face": "normal", "lines": ["はい。確認ページも お願いします。"] }
+      ],
+      "page": [{ "op": "add-page", "field": "kakunin" }],
+      "sekkei": ["kakunin"]
+    },
+    {
+      "id": "kibou",
+      "icon": "💬",
+      "memo": "希望の 欄を どう するか",
+      "heard": [
+        [
+          [
+            "希望",
+            "きぼう",
+            "リクエスト",
+            "アレルギー",
+            "ほしい 席",
+            "好きな 席",
+            "メモ",
+            "コメント",
+            "メッセージ"
+          ]
+        ]
+      ],
+      "iikata": ["お客さまの 希望も 聞きますか。", "アレルギーは 聞きますか。"],
+      "answer": [
+        {
+          "who": "yamamoto",
+          "face": "happy",
+          "lines": ["いい 質問です。", "ちょうど、話したかった ことです。"]
+        }
+      ],
+      "again": [
+        { "who": "yamamoto", "face": "normal", "lines": ["さっき 決めた 形で お願いします。"] }
+      ],
+      "goto": "iken"
+    },
+    {
+      "id": "seki",
+      "icon": "🍵",
+      "memo": "席は 24・大きい テーブルは 確かめる",
+      "heard": [
+        [
+          ["テーブル", "席", "せき"],
+          ["いくつ", "何人", "なんにん", "どのくらい", "何席", "大き"]
+        ],
+        [
+          ["10人", "大きい"],
+          ["テーブル", "席", "せき"]
+        ]
+      ],
+      "iikata": [
+        "10人の テーブルは、ありますか。",
+        "席は、いくつ ありますか。",
+        "テーブルは、何人までですか。"
+      ],
+      "answer": [
+        {
+          "who": "ogawa",
+          "face": "thinking",
+          "lines": ["席は、24です。", "大きい テーブルは、確かめますね。"],
+          "sets": "table"
+        }
+      ],
+      "again": [{ "who": "ogawa", "face": "normal", "lines": ["お店で、確かめますね。"] }]
+    },
+    {
+      "id": "kyaku",
+      "icon": "🧑‍💼",
+      "memo": "お客さま：近くで 働く 人が 多い",
+      "heard": [
+        [
+          ["だれが", "誰が", "どんな 人"],
+          ["来", "予約し", "使", "つか"]
+        ],
+        [
+          ["お客さま", "お客さん", "使う 人"],
+          ["だれ", "誰", "どんな"]
+        ]
+      ],
+      "iikata": ["お客さまは、どんな 人ですか。", "だれが 予約しますか。", "だれが 使いますか。"],
+      "answer": [
+        {
+          "who": "ogawa",
+          "face": "normal",
+          "lines": ["近くで 働く 人が、多いです。", "昼休みに 来ます。"]
+        }
+      ],
+      "again": [{ "who": "ogawa", "face": "normal", "lines": ["近くで 働く 人が、多いです。"] }]
+    },
+    {
+      "id": "donna",
+      "icon": "✨",
+      "memo": "すぐ 予約できる ページ",
+      "heard": [
+        [
+          ["どんな", "どういう"],
+          ["ページ", "サイト"]
+        ]
+      ],
+      "iikata": ["どんな ページが いいですか。"],
+      "answer": [
+        { "who": "yamamoto", "face": "happy", "lines": ["すぐ 予約できる ページが いいです。"] }
+      ],
+      "again": [{ "who": "yamamoto", "face": "normal", "lines": ["すぐ 予約できる ページです。"] }],
+      "naze": [
+        { "who": "yamamoto", "face": "normal", "lines": ["長いと、お客さまが 帰りますから。"] }
+      ]
+    },
+    {
+      "id": "mail",
+      "icon": "✉️",
+      "memo": "メールは 聞かない",
+      "heard": [[["メール", "アドレス", "住所"]]],
+      "iikata": ["メールは 要りますか。"],
+      "answer": [
+        {
+          "who": "ogawa",
+          "face": "normal",
+          "lines": ["メールは 要りません。", "電話番号だけで 大丈夫です。"]
+        }
+      ],
+      "again": [{ "who": "ogawa", "face": "normal", "lines": ["はい。電話番号だけです。"] }]
+    },
+    {
+      "id": "shashin",
+      "icon": "📷",
+      "memo": "写真：まだ",
+      "heard": [[["写真", "しゃしん"]]],
+      "iikata": ["写真は 出しますか。"],
+      "answer": [
+        { "who": "yamamoto", "face": "thinking", "lines": ["それは、まだ 決めて いません。"] }
+      ],
+      "again": [{ "who": "yamamoto", "face": "normal", "lines": ["まだ 決めて いません。"] }],
+      "mitei": true
+    },
+    {
+      "id": "yameru",
+      "icon": "✖️",
+      "memo": "予約を やめる 時：まだ（今は 電話）",
+      "heard": [[["キャンセル", "きゃんせる", "やめる", "やめたい", "変えたい", "変更"]]],
+      "iikata": ["予約を やめる 時は、どう しますか。", "キャンセルは できますか。"],
+      "answer": [
+        {
+          "who": "ogawa",
+          "face": "thinking",
+          "lines": ["それは、まだ 決めて いません。", "今は、電話で お願いします。"]
+        }
+      ],
+      "again": [{ "who": "ogawa", "face": "normal", "lines": ["今は、電話で お願いします。"] }],
+      "mitei": true
+    },
+    {
+      "id": "eigo",
+      "icon": "🌐",
+      "memo": "英語の ページ：まだ",
+      "heard": [[["英語", "えいご", "外国", "がいこく", "クメール"]]],
+      "iikata": ["英語の ページも 作りますか。"],
+      "answer": [
+        { "who": "yamamoto", "face": "thinking", "lines": ["それは、まだ 決めて いません。"] }
+      ],
+      "again": [{ "who": "yamamoto", "face": "normal", "lines": ["まだ 決めて いません。"] }],
+      "mitei": true
+    },
+    {
+      "id": "nanjikan",
+      "icon": "⏳",
+      "memo": "何時間 いられるか：まだ",
+      "heard": [[["何時間", "なんじかん"]]],
+      "iikata": ["何時間 いられますか。"],
+      "answer": [
+        { "who": "ogawa", "face": "thinking", "lines": ["それは、まだ 決めて いません。"] }
+      ],
+      "again": [{ "who": "ogawa", "face": "normal", "lines": ["まだ 決めて いません。"] }],
+      "mitei": true
+    }
+  ],
+  "tsuzuki": {
+    "heard": ["どうして", "なぜ", "なんで", "理由", "りゆう"],
+    "nashi": [{ "who": "ogawa", "face": "normal", "lines": ["そうですね。お店の きまりです。"] }]
+  },
+  "hoka": {
+    "$note": "asks に 当たらない 時だけ 見る。順は heardMouichido → heardAisatsu → heardOrei → heardBonyari。もう 一度 と 言われたら、すぐ 前の 答えを もう 一度 言う。",
+    "heardMouichido": ["もう 一度", "もう一回", "もういちど", "ゆっくり"],
+    "mitei": [
+      { "who": "yamamoto", "face": "thinking", "lines": ["それは、まだ 決めて いません。"] }
+    ],
+    "kikoenai": [
+      { "who": "ogawa", "face": "normal", "lines": ["すみません。もう 一度 お願いします。"] }
+    ],
+    "kikoenai2": [{ "who": "ogawa", "face": "normal", "lines": ["どの 所の ことですか。"] }],
+    "bonyari": [{ "who": "yamamoto", "face": "normal", "lines": ["はい。いいと 思います。"] }],
+    "aisatsu": [{ "who": "yamamoto", "face": "happy", "lines": ["はい。お願いします。"] }],
+    "orei": [{ "who": "ogawa", "face": "happy", "lines": ["いいえ。"] }],
+    "heardBonyari": [
+      "どうですか",
+      "いいですか",
+      "大丈夫ですか",
+      "ほしい ものは",
+      "何か ありますか"
+    ],
+    "heardAisatsu": ["こんにちは", "はじめまして", "お願いします", "おはよう"],
+    "heardOrei": ["ありがとう", "分かりました", "わかりました"]
+  },
+  "iken": {
+    "$note": "出す 時: 4つの 欄が 出て 3つ 以上 聞いた あと・「もう 聞きました」を 押した 時・kibou を 聞いた 時の、いちばん 早い 時。全員が 1回だけ 通る。",
+    "hajime": [
+      {
+        "who": "yamamoto",
+        "face": "normal",
+        "lines": ["お客さまの 希望も、たくさん 聞きたいです。"]
+      },
+      { "who": "ogawa", "face": "troubled", "lines": ["長いと、お客さまが 途中で やめます。"] },
+      { "who": "yamamoto", "face": "thinking", "lines": ["どう したら、いいでしょうか。"] }
+    ],
+    "lead": "2人の 意見が ちがいます。どう しますか。",
+    "kangae": [
+      {
+        "id": "nini",
+        "icon": "✋",
+        "label": "書いても、書かなくても いい 欄",
+        "heard": [
+          [
+            [
+              "任意",
+              "にんい",
+              "書かなくても",
+              "かかなくても",
+              "書いても",
+              "なくても",
+              "書きたい 人",
+              "自由"
+            ]
+          ]
+        ],
+        "iikata": [
+          "書かなくても いい 欄に します。",
+          "書きたい 人だけ、書きます。",
+          "任意が いいです。"
+        ],
+        "say": [{ "who": "ogawa", "face": "happy", "lines": ["それなら、長く ないですね。"] }],
+        "dousite": [{ "who": "yamamoto", "face": "thinking", "lines": ["どうしてですか。"] }],
+        "riyuRei": ["長いと、お客さまが やめるからです。", "書きたい 人だけ、書けるからです。"],
+        "owari": [
+          { "who": "yamamoto", "face": "happy", "lines": ["よく 分かりました。"], "nod": true },
+          { "who": "ogawa", "face": "happy", "lines": ["はい。それが いいです。"], "nod": true }
+        ],
+        "riyu": "長いと、お客さまが やめるから。",
+        "sekkei": {
+          "item": "メモ",
+          "need": "任意",
+          "limit": "100文字まで",
+          "ex": "まどの 近くが いいです。"
+        },
+        "form": { "label": "メモ（書かなくても いいです）", "kind": "text" },
+        "pullLine": {
+          "no": 7,
+          "field": "memo",
+          "code": "  memo:   { required: $required, maxLength: $maxLength },",
+          "start": { "required": "true", "maxLength": "100" },
+          "want": { "required": "false", "maxLength": "100" }
+        },
+        "review": {
+          "text": "メモは、どうして 任意ですか。",
+          "frame": "〜からです。",
+          "model": "長いと、お客さまが 途中で やめるからです。"
+        },
+        "zoom": [{ "who": "ogawa", "face": "happy", "lines": ["書かなくても、予約できますね。"] }]
+      },
+      {
+        "id": "hitotsu",
+        "icon": "☝️",
+        "label": "1つだけ 聞く",
+        "heard": [[["1つだけ", "ひとつだけ", "一つだけ", "1つ", "ひとつ", "一つ"]]],
+        "iikata": ["1つだけ 聞きます。", "聞く ことを 1つに します。"],
+        "say": [
+          {
+            "who": "yamamoto",
+            "face": "normal",
+            "lines": ["何を 聞きますか。"],
+            "answer": "hitotsuLabel"
+          }
+        ],
+        "hitotsuLabel": {
+          "rei": ["席の 希望", "アレルギー", "だれと 来るか"],
+          "max": 10,
+          "nashi": "席の 希望"
+        },
+        "dousite": [
+          { "who": "ogawa", "face": "thinking", "lines": ["どうして、それを 聞きますか。"] }
+        ],
+        "riyuRei": ["1つなら、すぐ 書けるからです。", "お店が、先に 用意できるからです。"],
+        "owari": [
+          {
+            "who": "ogawa",
+            "face": "happy",
+            "lines": ["それは、先に 知りたいです。"],
+            "nod": true
+          },
+          {
+            "who": "yamamoto",
+            "face": "happy",
+            "lines": ["1つだけなら、いいですね。"],
+            "nod": true
+          }
+        ],
+        "riyu": "1つなら、すぐ 書けるから。",
+        "sekkei": {
+          "item": "%hitotsu%",
+          "need": "任意",
+          "limit": "20文字まで",
+          "ex": "まどの 近く"
+        },
+        "form": { "label": "%hitotsu%", "kind": "text" },
+        "pullLine": {
+          "no": 7,
+          "field": "memo",
+          "code": "  memo:   { required: $required, maxLength: $maxLength },",
+          "start": { "required": "true", "maxLength": "20" },
+          "want": { "required": "false", "maxLength": "20" }
+        },
+        "review": {
+          "text": "聞く ことは、どうして 1つですか。",
+          "frame": "〜からです。",
+          "model": "1つなら、お客さまが すぐ 書けるからです。"
+        },
+        "zoom": [{ "who": "ogawa", "face": "happy", "lines": ["1つだけなので、早いですね。"] }]
+      },
+      {
+        "id": "ato",
+        "icon": "⏭️",
+        "label": "公開の あとで 足す",
+        "heard": [
+          [["あとで", "後で", "公開の あと", "次に", "今は 作ら", "今は 入れ", "はじめは"]]
+        ],
+        "iikata": ["公開の あとで 足します。", "はじめは、入れません。"],
+        "say": [
+          { "who": "ogawa", "face": "happy", "lines": ["はじめは、短いほうが いいですね。"] }
+        ],
+        "dousite": [{ "who": "yamamoto", "face": "thinking", "lines": ["どうして、あとですか。"] }],
+        "riyuRei": ["はじめに、使う 人を 見たいからです。", "8月に 間に 合わせたいからです。"],
+        "owari": [
+          {
+            "who": "yamamoto",
+            "face": "happy",
+            "lines": ["分かりました。待ちます。"],
+            "nod": true
+          },
+          {
+            "who": "ogawa",
+            "face": "happy",
+            "lines": ["わたしも、それで いいです。"],
+            "nod": true
+          }
+        ],
+        "riyu": "使う 人を 見てから、決めたいから。",
+        "sekkei": {
+          "item": "希望の 欄",
+          "need": "作らない",
+          "limit": "—",
+          "ex": "公開の あとで 足す"
+        },
+        "form": null,
+        "pullLine": {
+          "no": 7,
+          "field": "memo",
+          "code": "  memo:   { show: $show, maxLength: $maxLength },",
+          "start": { "show": "true", "maxLength": "100" },
+          "want": { "show": "false", "maxLength": "100" }
+        },
+        "review": {
+          "text": "希望の 欄は、どうして ありませんか。",
+          "frame": "〜からです。",
+          "model": "使う 人を 見てから、決めたいからです。"
+        },
+        "zoom": [
+          { "who": "yamamoto", "face": "normal", "lines": ["希望の 欄は、公開の あとですね。"] }
+        ]
+      },
+      {
+        "id": "jibun",
+        "icon": "💭",
+        "label": "自分の 考え",
+        "heard": [],
+        "iikata": ["写真を 見て、席を 選びます。", "アンケートを、店で わたします。"],
+        "say": [
+          { "who": "yamamoto", "face": "surprised", "lines": ["おもしろい 考えですね。"] },
+          {
+            "who": "ogawa",
+            "face": "normal",
+            "lines": ["書かなくても、予約できますか。"],
+            "answer": "hai-iie"
+          }
+        ],
+        "wakeru": { "hai": "nini", "iie": "hitotsu", "nashi": "nini" },
+        "dousite": [{ "who": "yamamoto", "face": "thinking", "lines": ["どうしてですか。"] }],
+        "riyuRei": ["お客さまが、楽しいからです。"],
+        "owari": [
+          { "who": "yamamoto", "face": "happy", "lines": ["よく 分かりました。"], "nod": true },
+          { "who": "ogawa", "face": "happy", "lines": ["やって みましょう。"], "nod": true }
+        ],
+        "riyu": "お客さまが、楽しいから。"
+      }
+    ],
+    "mijikai": [{ "who": "ogawa", "face": "normal", "lines": ["もう 少し、教えて ください。"] }],
+    "damatte": [{ "who": "yamamoto", "face": "normal", "lines": ["ゆっくりで、いいですよ。"] }],
+    "matome": [
+      {
+        "who": "yamamoto",
+        "face": "happy",
+        "lines": ["では、その 形で お願いします。"],
+        "nod": true
+      }
+    ]
+  },
+  "owari": {
+    "tarinai": [
+      {
+        "unless": "nani",
+        "lines": [
+          {
+            "who": "ogawa",
+            "face": "normal",
+            "lines": ["書く ことは、4つです。", "名前と、日と、人数と、電話です。"]
+          }
+        ],
+        "gives": "nani"
+      },
+      {
+        "unless": "ninzu",
+        "lines": [{ "who": "ogawa", "face": "normal", "lines": ["人数は、10人までです。"] }],
+        "gives": "ninzu"
+      }
+    ],
+    "kakunin": {
+      "unless": "kakunin",
+      "lines": [
+        {
+          "who": "yamamoto",
+          "face": "normal",
+          "lines": [
+            "もう 1つ、お願いします。",
+            "予約の 確認ページも ほしいです。",
+            "お客さまが、日を 忘れますから。"
+          ]
+        }
+      ],
+      "gives": "kakunin"
+    },
+    "yomu": {
+      "lead": "ページを 見て、聞いた ことを 言いましょう。",
+      "rei": ["名前、日、人数、電話ですね。", "名前と 日と 人数と 電話番号と 時間ですね。"],
+      "heard": [
+        ["名前", "なまえ"],
+        ["日", "ひ"],
+        ["人数", "にんずう", "何人", "10人"],
+        ["電話", "でんわ", "番号"],
+        ["時間", "じかん"]
+      ],
+      "need": 2,
+      "ok": [{ "who": "ogawa", "face": "happy", "lines": ["はい。そうです。"], "nod": true }],
+      "mijikai": [
+        { "who": "ogawa", "face": "normal", "lines": ["はい。ほかの 所も、お願いします。"] }
+      ]
+    },
+    "hoka": {
+      "lines": [
+        { "who": "hendy", "face": "normal", "lines": ["ほかに、聞く ことは ありますか。"] }
+      ],
+      "$note": "質問が あれば 聞く 画面に もどる。この 言葉は 1回だけ。",
+      "button": "もう 聞きました"
+    },
+    "shime": [
+      { "who": "yamamoto", "face": "happy", "lines": ["設計書を、待って います。"] },
+      { "who": "ogawa", "face": "happy", "lines": ["よろしく お願いします。"] }
+    ]
+  },
+  "kata": {
+    "$note": "入力の 欄の 上に 出す 型の ボタン。押すと 欄に 入り、〜の 所に カーソルが 行く。キーが 無くても、これと 文字で 最後まで 進める。kiku と iken は はじめから 出す。riyu と yomu は「ヒント」を 押したら 出す。",
+    "kiku": [
+      "〜は、何人までですか。",
+      "〜は、いつですか。",
+      "だれが 〜ますか。",
+      "〜は 要りますか。",
+      "〜も できますか。",
+      "どうして 〜ますか。"
+    ],
+    "iken": ["〜に します。", "〜が いいです。"],
+    "riyu": ["〜からです。"],
+    "yomu": ["〜と 〜ですね。"]
+  },
+  "ladders": {
+    "kiku": {
+      "words": ["yoyaku", "ninzu"],
+      "look": { "target": "uchiawase-page", "text": "空いて いる 所を 押しましょう。" },
+      "near": "「〇〇は、いつまでですか。」の 形で 聞けます。"
+    },
+    "fukaku": {
+      "words": ["okyakusama", "riyu"],
+      "look": { "target": "uchiawase-kao", "text": "お客さまが 予約する 時を、考えましょう。" },
+      "near": "「だれが」「いつ」「何を」「どうして」で 聞けます。"
+    },
+    "iken": {
+      "words": ["iken", "kibou"],
+      "look": { "target": "uchiawase-kao", "text": "2人の 言った ことを、もう 一度 見ましょう。" },
+      "near": "「〇〇に します。」と 言えます。"
+    },
+    "riyu": {
+      "words": ["riyu", "tochu"],
+      "look": { "target": "uchiawase-kao", "text": "だれが、うれしく なりますか。" },
+      "near": "「〇〇からです。」と 言えます。"
+    },
+    "yomu": {
+      "words": ["ninzu", "denwa-bangou"],
+      "look": { "target": "uchiawase-page", "text": "ページの 上から、順に 見ましょう。" },
+      "near": "「〇〇と 〇〇ですね。」と 言えます。"
+    }
+  },
+  "ui": {
+    "memoTitle": "聞いた こと",
+    "kiku": "聞く",
+    "mic": "声で 話す",
+    "place": "聞きたい ことを 書きましょう",
+    "hint": "ヒント",
+    "owaru": "もう 聞きました",
+    "kangaeTitle": "考えの 例",
+    "kangaePlace": "自分の 考えを 書きましょう",
+    "riyuPlace": "理由を 書きましょう",
+    "mitei": "まだ 決まって いない こと",
+    "next": "つぎへ"
+  },
+  "persona": [
+    "You play two people in one online meeting: Yamamoto, the president of Aoba (a Japanese matcha cafe company), and Ogawa, the manager of its Aoyama shop, who answers the reservation phone. A new employee of Next Make, an IT company, asks you questions about a reservation web page. The learner is a beginner in Japanese (JLPT N5).",
+    "Speak only easy Japanese. One or two short sentences, each up to 30 characters. Be warm and calm.",
+    "You may use only the facts below. Each fact says who tells it. Never add numbers, names, places or episodes.",
+    "%facts%",
+    "Short questions such as 「人数は？」 are fine. Answer them as normal questions. Never correct the Japanese.",
+    "If the learner asks 「どうしてですか」 right after an answer, tell the reason of that answer.",
+    "Anything that is not in the facts: Yamamoto says 「それは、まだ 決めて いません。」",
+    "Never tell the learner what to ask, never list what is missing, and never say that a question is right or wrong.",
+    "Call told() with the fact id each time you tell a fact, and face() when a feeling changes."
+  ]
+}
