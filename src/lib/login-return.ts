@@ -1,4 +1,5 @@
 import homework from "@content/homework.json";
+import library from "@content/library/index.json";
 import sets from "@content/word-sets.json";
 
 type LocationParts = Pick<Location, "pathname" | "search" | "hash">;
@@ -30,13 +31,20 @@ const stageSections = new Map(
   stages.map(({ id, sections }) => [id, new Set(sections.map((s) => s.id))]),
 );
 const wordSets = new Set([...sets.sets, ...homework.summaries].map(({ id }) => id));
-const gamePaths = new Set(["/library/game/kuuki-yomi", "/library/game/waterfall-quest"]);
+const libraryPaths = new Set([
+  "/library",
+  "/library/shelf",
+  "/library/game/kuuki-yomi",
+  "/library/game/waterfall-quest",
+  ...library.manga.map(({ id }) => `/library/manga/${id}`),
+  ...library.articles.map(({ id }) => `/library/article/${id}`),
+]);
 
 export type LoginDestination = { path: string; kind: "student" | "teacher" };
 
 /** Build a new route from known values; never send the input directly to the router. */
 export function safeLoginDestination(path: string, search = ""): LoginDestination | null {
-  if (/[^a-z0-9/-]/.test(path)) return null;
+  if (/[^a-z0-9/_-]/.test(path)) return null;
   if (path === "/admin" || path === "/admin/jiko" || path === "/admin/live-review") {
     return { path, kind: "teacher" };
   }
@@ -46,7 +54,7 @@ export function safeLoginDestination(path: string, search = ""): LoginDestinatio
   const from = params.get("from");
   const query = (allowed: boolean) =>
     allowed && from !== null ? `?${new URLSearchParams({ from })}` : "";
-  if (gamePaths.has(path)) {
+  if (libraryPaths.has(path)) {
     return { kind: "student", path: path + query(from === "/" || from === "/stages") };
   }
   const stage = /^\/stage\/([a-z0-9-]+)$/.exec(path);
