@@ -116,6 +116,12 @@ export function Saitest({ onDone }: { onDone: () => void }) {
                   </td>
                   <td className="px-2 py-1 leading-[2] font-bold">
                     <RubyText text={row.input} />
+                    {row.device && (
+                      <span className="block text-sm text-[#235d6e]">
+                        {row.device === "sp" ? "📱 " : "💻 "}
+                        <RubyText text={t(row.device === "sp" ? "incident.sp" : "incident.pc")} />
+                      </span>
+                    )}
                   </td>
                   <td className="px-1 py-1">
                     <Mark pass={row.beforePass} />

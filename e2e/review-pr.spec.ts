@@ -3,10 +3,12 @@ import { passListening, passManga, passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
- * 仕事「レビューの コメント」（docs/design/09_チケットと朝礼.md §10）を 最初から 最後まで 通す。
- * 自分の プルリクエストに ヘンディさんの コメントが 2つ → どの 行の 話か 押す → コードを 直す（CI が もう一度 走る）
- * → 山田さんの よく ない 返事を 見る → 2つの 返事を 自分で 書く → Approve → Merge → 修了証。
- * 行・直し方・返事は 1回目に わざと まちがえる。選ぶ 問題も 1回目に まちがえる。
+ * 仕事「AIと 作って、レビューを もらう」（docs/design/09_チケットと朝礼.md §10）を 最初から 最後まで 通す。
+ * AIに 設計書を わたす → できた コードを 設計書と くらべて 直す（プルリクエスト。人数は 2か所）→
+ * ヘンディさんの「AIは、どうして 10人に しましたか。」に 答える → ヘンディさんの コメントが 2つ →
+ * どの 行の 話か 押す → コードを 直して 定数に する（CI が もう一度 走る）→ 山田さんの よく ない 返事を 見る →
+ * 2つの 返事を 自分で 書く → Approve → Merge → 修了証。
+ * 直す 値・行・直し方・返事は 1回目に わざと まちがえる。選ぶ 問題も 1回目に まちがえる。
  */
 
 const SHOTS = "e2e-screens";
@@ -43,6 +45,102 @@ const targets = (page: Page) =>
     ),
   );
 
+/** ふりがな（rt）を のぞいた 字。 */
+const plain = (page: Page, testid: string) =>
+  page
+    .getByTestId(testid)
+    .first()
+    .evaluate((el) => {
+      const c = el.cloneNode(true) as HTMLElement;
+      c.querySelectorAll("rt, rp").forEach((x) => x.remove());
+      return (c.textContent ?? "").replace(/\s+/g, "");
+    });
+const expectText = (page: Page, testid: string, text: string) =>
+  expect.poll(() => plain(page, testid), { timeout: 20_000 }).toContain(text.replace(/\s+/g, ""));
+
+/** AIに 設計書を わたす → AIが ページを 作る → AIが 読んだ 物が 見える。 */
+async function aiWatasu(page: Page) {
+  await expect(page.getByTestId("sekkeisho")).toHaveAttribute("data-mode", "ai");
+  await expect(page.getByTestId("sekkeisho-next")).toHaveCount(0);
+  await page.getByTestId("sekkeisho-watasu").click();
+  await expect(page.getByTestId("sekkeisho-ai")).toHaveAttribute("data-step", "done");
+  await expect(page.getByTestId("sekkeisho-yonda")).toBeVisible();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${SHOTS}/review-ai.png` });
+  await page.getByTestId("sekkeisho-next").click();
+}
+
+/** AIが 作った コードを 設計書と くらべて 直し、レビューを お願いする。 */
+async function naosu(page: Page) {
+  await expect(page.getByTestId("sekkei")).toHaveAttribute("data-mode", "naosu");
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/review-naosu-1.png` });
+  const verdict = page.getByTestId("sekkei-commit-verdict");
+  const done = (id: string, v: string) =>
+    expect(page.getByTestId(`sekkei-kind-${id}`)).toHaveAttribute("data-done", v);
+  // 1回目: 何も 直さないで Commit
+  await page.getByTestId("sekkei-commit").click();
+  await expect(verdict).toHaveAttribute("data-ok", "false");
+  await expectText(page, "sekkei-commit-verdict", "required");
+  // 文字数（name）と 人数（people の 5行目だけ）を 直す
+  await page.getByTestId("sekkei-line-btn-2").click();
+  await expect(page.getByTestId("sekkei-line-2")).toHaveAttribute("data-editing", "true");
+  await page.getByTestId("sekkei-val-2-maxLength").fill("20");
+  await page.getByTestId("sekkei-line-btn-5").click();
+  await page.getByTestId("sekkei-val-5-max").fill("8");
+  await page.screenshot({ path: `${SHOTS}/review-naosu-2-edit.png` });
+  await page.getByTestId("sekkei-commit").click();
+  await expect(verdict).toHaveAttribute("data-ok", "false");
+  await done("mojisu", "true");
+  await done("ninzu", "false");
+  await done("hissu", "false");
+  // メモの required を false に → のこりは 9行目の 人数だけ
+  await page.getByTestId("sekkei-line-btn-7").click();
+  await page.getByTestId("sekkei-val-7-required").click();
+  await expect(page.getByTestId("sekkei-val-7-required")).toHaveAttribute("data-value", "false");
+  await page.getByTestId("sekkei-commit").click();
+  await done("hissu", "true");
+  await done("ninzu", "false");
+  await expectText(page, "sekkei-commit-verdict", "5行目と9行目の2か所");
+  await page.screenshot({ path: `${SHOTS}/review-naosu-3-ng.png` });
+  await page.getByTestId("sekkei-line-btn-9").click();
+  await page.getByTestId("sekkei-val-9-max").fill("8");
+  await page.getByTestId("sekkei-commit").click();
+  await expect(page.getByTestId("sekkei")).toHaveAttribute("data-phase", "review");
+  await done("ninzu", "true");
+  // レビューの お願い: 1回目は 足りない
+  await page.getByTestId("sekkei-review-input").fill("お願いします。");
+  await page.getByTestId("sekkei-review-send").click();
+  await expect(page.getByTestId("sekkei-review-verdict")).toHaveAttribute("data-ok", "false");
+  await page
+    .getByTestId("sekkei-review-input")
+    .fill("設計書の とおりに 4か所を 直しました。レビューを お願いします。");
+  await page.getByTestId("sekkei-review-send").click();
+  await expect(page.getByTestId("sekkei")).toHaveAttribute("data-phase", "done");
+  await expect(page.getByTestId("sekkei-review-done")).toBeVisible();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/review-naosu-4-done.png` });
+  await page.getByTestId("sekkei-next").click();
+}
+
+/** AIは、どうして 10人に しましたか（1回目は 分からない → 読んだ 物を 見る → 答える）。 */
+async function aiKiku(page: Page) {
+  await expect(page.getByTestId("sekkeisho")).toHaveAttribute("data-mode", "ai-kiku");
+  const say = async (text: string) => {
+    await page.getByTestId("sekkeisho-say-input").fill(text);
+    await page.getByTestId("sekkeisho-say-send").click();
+  };
+  await say("分かりません。");
+  await expectText(page, "sekkeisho-thread", "読んだ物を、押してみましょう");
+  await page.getByTestId("sekkeisho-yonda-ticket").click();
+  await expectText(page, "sekkeisho-yonda", "人数は1〜10人です。");
+  await say("直す 前の チケットを 読んだからです。");
+  await expectText(page, "sekkeisho-thread", "古い物も読みました");
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${SHOTS}/review-ai-kiku.png` });
+  await page.getByTestId("sekkeisho-next").click();
+}
+
 async function doPanel(page: Page, mode: string) {
   const panel = page.getByTestId("mypull");
   await expect(panel).toBeVisible();
@@ -52,35 +150,42 @@ async function doPanel(page: Page, mode: string) {
   await page.screenshot({ path: `${SHOTS}/review-${step}-1.png` });
 
   if (step === "read") {
-    // 1つ目（数字の 話）: まちがえて 5行目 → 不正解 → 7行目
-    await page.getByTestId("mypr-line-5").click();
+    // 1つ目（数字の 話）: まちがえて 6行目 → 不正解 → 5行目
+    await page.getByTestId("mypr-line-6").click();
     await expect(page.getByTestId("mypr-verdict")).toHaveAttribute("data-ok", "false");
     await expect(page.getByTestId("mypr-verdict")).toContainText("不正解");
     await page.screenshot({ path: `${SHOTS}/review-read-2-miss.png` });
-    await page.getByTestId("mypr-line-7").click();
+    await page.getByTestId("mypr-line-5").click();
     await expect(page.getByTestId("mypr-verdict")).toHaveAttribute("data-ok", "true");
     await expect(page.getByTestId("mypr-thread-const")).toBeVisible();
-    // 2つ目（空白の 話）: 2行目
+    // 2つ目（メモの 話）: 7行目
     await expect(page.getByTestId("mypr-verdict")).toHaveCount(0);
-    await page.getByTestId("mypr-line-2").click();
+    await page.getByTestId("mypr-line-7").click();
     await expect(page.getByTestId("mypr-verdict")).toHaveAttribute("data-ok", "true");
     await expect(page.getByTestId("mypr-thread-why")).toBeVisible();
   }
   if (step === "fix") {
     await expect(page.getByTestId("mypr-mergebox")).toContainText("Changes requested");
     await expect(page.getByTestId("mypr-mergebox")).toContainText("Merging is blocked");
-    // 直すのは 自分で 打つ（選ぶ ボタンは 無い）。1回目は 定数を 作っただけ、2回目は 使う 所も 直す
+    // 直すのは 自分で 打つ（選ぶ ボタンは 無い）。1回目は 定数を 作っただけ、2回目は 8が 1つ 残る、3回目は 2つとも
     const code = page.getByTestId("mypr-code-input");
     const original = await code.inputValue();
-    expect(original).toContain("message.length > 500");
-    await code.fill(`const MAX_LENGTH = 500;\n${original}`);
-    await page.getByTestId("mypr-code-push").click();
-    await expect(page.getByTestId("mypr-fix-miss")).toContainText("不正解");
-    await expect(page.getByTestId("mypr-fix-miss")).toHaveAttribute("data-miss", "unused");
+    expect(original).toContain("max: 8");
+    expect(original).toContain("to: 8");
+    const miss = page.getByTestId("mypr-fix-miss");
+    for (const [text, kind] of [
+      [`const MAX_PEOPLE = 8;\n${original}`, "unused"],
+      [`const MAX_PEOPLE = 8;\n${original.replace("max: 8", "max: MAX_PEOPLE")}`, "rest"],
+    ] as const) {
+      await code.fill(text);
+      await page.getByTestId("mypr-code-push").click();
+      await expect(miss).toContainText("不正解");
+      await expect(miss).toHaveAttribute("data-miss", kind);
+    }
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${SHOTS}/review-fix-2-miss.png` });
     await code.fill(
-      `const MAX_LENGTH = 500\n${original.replace("message.length > 500", "message.length>MAX_LENGTH")}`,
+      `const MAX_PEOPLE = 8\n${original.replace("max: 8", "max:MAX_PEOPLE").replace("to: 8", "to: MAX_PEOPLE")}`,
     );
     await page.getByTestId("mypr-code-push").click();
     await expect(page.getByTestId("mypr-diff")).toHaveAttribute("data-fixed", "true");
@@ -90,7 +195,7 @@ async function doPanel(page: Page, mode: string) {
     await expect(page.getByTestId("mypr-check-build")).toContainText("Successful");
     await expect(page.getByTestId("mypr-thread-const")).toContainText("Outdated");
     // 変わった 所には、自分で 打った コードが 出る
-    await expect(page.getByTestId("mypr-diff")).toContainText("message.length>MAX_LENGTH");
+    await expect(page.getByTestId("mypr-diff")).toContainText("max:MAX_PEOPLE");
   }
   if (step === "reply") {
     await expect(page.getByTestId("mypr-bad")).toContainText("OK");
@@ -102,14 +207,14 @@ async function doPanel(page: Page, mode: string) {
     await page.getByTestId("mypr-reply-send-const").click();
     await expect(page.getByTestId("mypr-reply-ok-const")).toBeVisible();
     // 2つ目: 理由の 形が 無い → 不合格
-    await page.getByTestId("mypr-reply-input-why").fill("空白を 消しました。");
+    await page.getByTestId("mypr-reply-input-why").fill("メモは 任意に しました。");
     await page.getByTestId("mypr-reply-send-why").click();
     await expect(page.getByTestId("mypr-reply-miss")).toHaveAttribute("data-first", "reason");
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${SHOTS}/review-reply-2-miss.png` });
     await page
       .getByTestId("mypr-reply-input-why")
-      .fill("スペース だけでも 送信 できて しまう からです。");
+      .fill("長いと、お客さまが 途中で やめるからです。");
     await page.getByTestId("mypr-reply-send-why").click();
     await expect(page.getByTestId("mypr-reply-ok-why")).toBeVisible();
     await expect(page.getByTestId("mypr-thread-why")).toContainText("からです");
@@ -150,6 +255,10 @@ test("レビューの コメントを 最初から 最後まで 通す", async (
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
+  // にせの DB（答えの 記録が ここに 入る）
+  await page.addInitScript(() => {
+    window.__fakeProgress = { rows: [] } as never;
+  });
   await profile(page);
 
   await page.goto("/stage/review?fast=1");
@@ -199,23 +308,53 @@ test("レビューの コメントを 最初から 最後まで 通す", async (
         await expect(page.getByTestId("certificate")).toContainText("reason");
         await page.screenshot({ path: `${SHOTS}/review-zz-certificate.png` });
         expect(panels).toEqual([
-          "mypull:contact-fix:read",
-          "mypull:contact-fix:fix",
-          "mypull:contact-fix:reply",
-          "mypull:contact-fix:merge",
+          "sekkeisho:ai",
+          "sekkei:naosu",
+          "sekkeisho:ai-kiku",
+          "mypull:yoyaku-form:read",
+          "mypull:yoyaku-form:fix",
+          "mypull:yoyaku-form:reply",
+          "mypull:yoyaku-form:merge",
           "manga:conflict",
           "certificate:",
         ]);
         expect(tips).toEqual(["shiteki", "review-reply"]);
         expect(choices).toBe(1);
-        expect([...new Set(sections)]).toEqual(["r01-read", "r02-fix", "r03-reply", "r04-merge"]);
+        expect([...new Set(sections)]).toEqual([
+          "r01-ai",
+          "r02-naosu",
+          "r03-read",
+          "r04-fix",
+          "r05-reply",
+          "r06-merge",
+        ]);
+        // 先生の 画面へ 送る 答えの 記録（10秒に 1回 まとめて 送る）
+        await page.waitForTimeout(11000);
+        {
+          const rows = (await page.evaluate(() => window.__fakeProgress?.answers ?? [])) as {
+            item_id: string;
+            answer: string;
+            result: string;
+          }[];
+          const of = (id: string) => rows.filter((r) => r.item_id === id).map((r) => r.result);
+          expect(of("sekkei:code")).toEqual(["ng", "ng", "ng", "ok"]);
+          expect(
+            rows.find((r) => r.item_id === "sekkei:code" && r.result === "ok")?.answer,
+          ).toContain("people: required=true, min=1, max=8");
+          expect(of("sekkei:review")).toEqual(["ng", "ok"]);
+          expect(rows.filter((r) => r.item_id === "free:sekkeisho:ai-kiku:hoka")).toHaveLength(1);
+          expect(rows.filter((r) => r.item_id === "free:sekkeisho:ai-kiku:ok")).toHaveLength(1);
+        }
         expect(errors).toEqual([]);
         await page.getByTestId("cert-close").click();
         await expect(page).toHaveURL(/\/stages$/);
         return;
       }
-      if (p.panel.id !== "mypull") throw new Error(`知らない 画面: ${key}`);
-      await doPanel(page, p.panel.mode ?? "");
+      if (key === "sekkeisho:ai") await aiWatasu(page);
+      else if (key === "sekkei:naosu") await naosu(page);
+      else if (key === "sekkeisho:ai-kiku") await aiKiku(page);
+      else if (p.panel.id === "mypull") await doPanel(page, p.panel.mode ?? "");
+      else throw new Error(`知らない 画面: ${key}`);
       continue;
     }
     if (p.tip) {
@@ -237,7 +376,8 @@ test("レビューの コメントを 最初から 最後まで 通す", async (
         await page.waitForTimeout(500);
         expect((await play(page)).verdict).toBeTruthy();
       } else {
-        await page.getByTestId(`choice-${p.choice.options.length - 1}`).click();
+        // 正しいのは 2つ目（直したか どうか、分からない）
+        await page.getByTestId("choice-1").click();
         await page.waitForTimeout(300);
       }
       continue;
@@ -285,7 +425,7 @@ test("コードを 自分で 直す: 全角・ヒント・3回 だめなら 見�
   await profile(page);
   await page.goto("/stage/review?fast=1");
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
-  await quest(page, "openPanel", "mypull", "contact-fix:fix");
+  await quest(page, "openPanel", "mypull", "yoyaku-form:fix");
   const code = page.getByTestId("mypr-code-input");
   await expect(code).toBeVisible();
   await page.getByTestId("mypr-code-tip").click();
@@ -294,15 +434,15 @@ test("コードを 自分で 直す: 全角・ヒント・3回 だめなら 見�
   const original = await code.inputValue();
   const miss = page.getByTestId("mypr-fix-miss");
   for (const [text, kind] of [
-    [`const MAX_MESSAGE ＝ 500;\n${original}`, "zenkaku"],
-    [original.replace("500", "MAX_MESSAGE"), "undefined"],
+    [`const MAX_PEOPLE ＝ 8;\n${original}`, "zenkaku"],
+    [original.replace("max: 8", "max: MAX_PEOPLE"), "undefined"],
     [original, "same"],
   ] as const) {
     await code.fill(text);
     await page.getByTestId("mypr-code-push").click();
     await expect(miss).toHaveAttribute("data-miss", kind);
   }
-  await expect(page.getByTestId("mypr-code-stuck")).toContainText("const MAX_MESSAGE = 500;");
+  await expect(page.getByTestId("mypr-code-stuck")).toContainText("const MAX_PEOPLE = 8;");
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/review-code-2-stuck.png` });
   await page.getByTestId("mypr-code-skip").click();

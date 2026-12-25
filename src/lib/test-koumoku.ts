@@ -176,6 +176,7 @@ export function saitestRows(own: OwnInputs) {
     ...TEST.rows.map((row) => ({
       no: row.no,
       input: input(row),
+      device: row.device,
       beforePass: passOf(row, outcomeOf({ ...DEFAULT_VALUES, [row.field]: rowInput(row, own) })),
       // 直した あとは、どの 行も 期待の とおり
       after: t(row.expect === "ok" ? "test.outcomeOk" : "test.outcomeError"),
@@ -183,6 +184,7 @@ export function saitestRows(own: OwnInputs) {
     {
       no: TEST.kakunin.row.no,
       input: TEST.kakunin.row.input,
+      device: undefined,
       beforePass: false,
       after: t("saitest.blocked"),
     },

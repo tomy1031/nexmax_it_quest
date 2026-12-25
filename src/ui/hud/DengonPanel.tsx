@@ -142,7 +142,7 @@ function DengonMemo({ memoId, onDone }: { memoId: string; onDone: () => void }) 
                 {memo.call.map((line, i) => (
                   <li key={i} className="flex items-start gap-2">
                     <span className="shrink-0 rounded-full bg-[#2f5d50] px-2 py-0.5 text-xs font-extrabold text-white">
-                      <RubyText text={t("speaker.yamamoto")} />
+                      <RubyText text={t(`speaker.${memo.caller ?? "yamamoto"}`)} />
                     </span>
                     <span className="rounded-2xl rounded-tl-sm bg-[#e6f2ec] px-3 py-0.5 text-lg leading-[2] font-bold">
                       <GlossText text={line} />
