@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import marine from "../content/marine.json" with { type: "json" };
 import stage from "../content/stages/mitsumori.json" with { type: "json" };
-import { STEP_TIMEOUT, passWordPreview } from "./helpers";
+import { STAGE_TEST_TIMEOUT, STAGE_TIME, STEP_TIMEOUT, passWordPreview } from "./helpers";
 import { playLines } from "./lines-common";
 import { atStep, next, number, quiz, show, sort, stepsOf, verdict, write } from "./marine-common";
 
@@ -299,7 +299,7 @@ async function run(page: Page, stop: (key: string) => Promise<boolean>) {
   const seen = new Set<string>();
   const out = { panels: [] as string[], waits: [] as string[], tips: [] as string[] };
   const wrongChoice = new Set<string>();
-  const deadline = Date.now() + 19 * 60 * 1000;
+  const deadline = Date.now() + STAGE_TIME;
   while (Date.now() < deadline) {
     const p = await play(page);
     if (p.wordPreview) {
@@ -415,7 +415,7 @@ async function run(page: Page, stop: (key: string) => Promise<boolean>) {
 test("受託：見積もりを 最初から 最後まで 通す（キー なし・要件定義の 保存 なし）", async ({
   page,
 }) => {
-  test.setTimeout(20 * 60 * 1000);
+  test.setTimeout(STAGE_TEST_TIMEOUT);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await open(page, "fast=1");
