@@ -2716,6 +2716,281 @@
           "near": "お客さまが 言った ことと、AIが 書いた ことを くらべて 言います。"
         }
       }
+    },
+    {
+      "id": "mittsu-tochu",
+      "persona": "You are Hendy, a kind senior engineer at a small IT company in Osaka.",
+      "tell": {
+        "title": "途中で 知らせる",
+        "to": "hendy",
+        "situation": "今は 14時。5つの うち、2つ 見ました。1つに 30分 かかります。約束は 15時です。",
+        "skip": true,
+        "context": "It is 14:00. The programmer promised to finish reviewing 5 files by 15:00. Two are done; each takes 30 minutes, so the other three finish at 15:30. The programmer tells Hendy now, before the deadline: where the work stands and the new time.",
+        "fields": [
+          {
+            "id": "ima",
+            "label": "① 今 どこまで",
+            "frame": "今、〜ました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "2つ",
+                  "二つ",
+                  "ふたつ",
+                  "2個",
+                  "2こ",
+                  "2ファイル",
+                  "あと3",
+                  "残り3",
+                  "のこり3",
+                  "3つ残",
+                  "三つ残",
+                  "みっつ残"
+                ],
+                "fix": "いくつ 見たか、あと いくつかを 言いましょう。"
+              }
+            ],
+            "check": "Does it say how far the work is (2 of 5 done, or 3 left)?",
+            "ng": [
+              {
+                "anyOf": ["3つ見ました", "3つ終わりました", "三つ見ました"],
+                "fix": "見た 物は 2つです。あと 3つ 残って います。"
+              }
+            ]
+          },
+          {
+            "id": "itsu",
+            "label": "② 何時に 終わるか",
+            "frame": "〜時に 終わります。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "15時半",
+                  "15時30",
+                  "15:30",
+                  "3時半",
+                  "3時30",
+                  "三時半",
+                  "十五時半",
+                  "30分ほど",
+                  "30分くらい",
+                  "30分ぐらい",
+                  "30分おくれ",
+                  "30分遅れ"
+                ],
+                "fix": "あと 3つ × 30分です。何時に 終わりますか。"
+              }
+            ],
+            "check": "Does it give the correct new time, 15:30 (or 30 minutes late)?",
+            "ng": [
+              {
+                "anyOf": ["13時半", "15時半には終わりません", "15時半に終わりません", "13時30"],
+                "fix": "あと 3つ × 30分です。14時から 考えましょう。"
+              }
+            ]
+          }
+        ],
+        "model": ["5つの うち、2つ 見ました。", "15時半に 終わります。"],
+        "reply": ["早く 教えて くれて、よかったです。", "わたしの 予定を、15時半に 変えますね。"],
+        "ladder": {
+          "words": ["tochu", "kigen"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "数字を 使って 計算しましょう。"
+          },
+          "near": "14時に、あと 3つ 始めます。1つは 30分です。"
+        }
+      }
+    },
+    {
+      "id": "mittsu-kawari",
+      "persona": "You are Risa, a kind sales staff member at a small IT company in Osaka.",
+      "tell": {
+        "title": "代わりの 案を 言う",
+        "to": "risa",
+        "situation": "今は 15時半。りささんは、17時までに 資料 3ページが ほしいです。1ページは 1時間 かかります。",
+        "skip": true,
+        "context": "It is 15:30. Risa suddenly needs 3 pages of material by 17:00, but one page takes one hour. The programmer cannot finish all three. The programmer says so honestly and offers what is possible (one page today, the rest tomorrow, or asks which page is most important).",
+        "fields": [
+          {
+            "id": "muri",
+            "label": "① できない こと",
+            "frame": "〜は、〜。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "できません",
+                  "出来ません",
+                  "できない",
+                  "出来ない",
+                  "無理",
+                  "むり",
+                  "難しい",
+                  "むずかしい",
+                  "間に合いません",
+                  "まにあいません",
+                  "間に合わない",
+                  "足りません",
+                  "たりません",
+                  "作れません",
+                  "つくれません"
+                ],
+                "fix": "全部は できない ことを、先に 言いましょう（できません）。"
+              }
+            ],
+            "check": "Does it say clearly that all 3 pages cannot be finished by 17:00?"
+          },
+          {
+            "id": "dekiru",
+            "label": "② できる こと",
+            "frame": "でも、〜。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "1ページ",
+                  "一ページ",
+                  "１ページ",
+                  "1枚",
+                  "明日",
+                  "あした",
+                  "どの",
+                  "どれ",
+                  "大事",
+                  "だいじ",
+                  "最初",
+                  "一枚",
+                  "1つ",
+                  "一つ"
+                ],
+                "fix": "今日 できる 分か、いつ できるかを 言いましょう。"
+              }
+            ],
+            "check": "Does it offer something possible: one page today, the rest tomorrow, or asking which page matters most?",
+            "ng": [
+              {
+                "anyOf": [
+                  "明日はできません",
+                  "明日もできません",
+                  "どれもできません",
+                  "1ページもできません"
+                ],
+                "fix": "できる ことを 1つ 言いましょう。"
+              }
+            ]
+          }
+        ],
+        "model": [
+          "17時までに 3ページは できません。",
+          "1ページは できます。あとは 明日 作ります。"
+        ],
+        "reply": [
+          "分かりました。会議では、1ページ目を 使います。",
+          "あとの 2ページは、明日 お願いします。"
+        ],
+        "ladder": {
+          "words": ["maniau", "shiryo"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "今の 時間と、1ページの 時間を 見ましょう。"
+          },
+          "near": "1時間で 1ページです。17時までに 何ページ できますか。"
+        }
+      }
+    },
+    {
+      "id": "mittsu-owari",
+      "persona": "You are Hendy, a kind senior engineer at a small IT company in Osaka.",
+      "tell": {
+        "title": "1日の おわりに 知らせる",
+        "to": "hendy",
+        "situation": "今は 17時。予約の ページと レビューは 終わりました。資料は 1ページ できました。あとの 2ページは 明日です。",
+        "skip": true,
+        "context": "It is 17:00. The programmer reports the day to Hendy: the booking page fix and the review are done; the meeting material has 1 page done and 2 pages will be made tomorrow.",
+        "fields": [
+          {
+            "id": "owatta",
+            "label": "① 終わった こと",
+            "frame": "〜は、終わりました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["予約", "よやく", "ページ", "レビュー", "れびゅー"],
+                "fix": "終わった 仕事の 名前を 言いましょう。"
+              },
+              {
+                "anyOf": [
+                  "終わりました",
+                  "おわりました",
+                  "直しました",
+                  "なおしました",
+                  "できました",
+                  "出しました",
+                  "しました",
+                  "済みました",
+                  "すみました",
+                  "済み",
+                  "完了",
+                  "かんりょう"
+                ],
+                "fix": "「終わりました」と 言いましょう。"
+              }
+            ],
+            "check": "Does it say that the booking page and/or the review are finished?",
+            "ng": [
+              {
+                "anyOf": ["終わっていません", "終わりません", "おわっていません"],
+                "fix": "この 2つは、もう 終わりました。"
+              }
+            ]
+          },
+          {
+            "id": "nokori",
+            "label": "② 残って いる こと",
+            "frame": "〜は、〜 します。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "資料",
+                  "しりょう",
+                  "2ページ",
+                  "二ページ",
+                  "2枚",
+                  "二枚",
+                  "残り",
+                  "のこり"
+                ],
+                "fix": "残って いる 仕事を 言いましょう。"
+              },
+              {
+                "anyOf": ["明日", "あした", "あす", "翌日", "翌朝"],
+                "fix": "いつ するかも 言いましょう。"
+              }
+            ],
+            "check": "Does it say that the material (2 pages) is left and will be done tomorrow?",
+            "ng": [
+              {
+                "anyOf": ["全部終わりました", "ぜんぶ終わりました", "明日は休み"],
+                "fix": "資料は、まだ 2ページ 残って います。"
+              }
+            ]
+          }
+        ],
+        "model": ["予約の ページと レビューは 終わりました。", "資料の 2ページは、明日 作ります。"],
+        "reply": ["3つの 仕事が、全部 分かりました。", "今日は、ありがとう ございました。"],
+        "ladder": {
+          "words": ["shiryo"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "終わった 物は 2つです。"
+          },
+          "near": "終わった 物と、明日 する 物に 分けます。"
+        }
+      }
     }
   ]
 }

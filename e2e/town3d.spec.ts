@@ -263,7 +263,7 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await page.getByTestId("area-tab-deliver").click();
   await expect
     .poll(() => areaSpotIds(page))
-    .toEqual(["sekkei", "review", "test", "kokai", "shogai", "yukyu"]);
+    .toEqual(["sekkei", "review", "test", "kokai", "shogai", "mittsu"]);
 
   // 自社開発 IDO → IDO を 知る・現地調査・物語と 売り方（docs/design/19_案件の構成.md §23〜§25）
   await page.getByTestId("area-tab-ido").click();

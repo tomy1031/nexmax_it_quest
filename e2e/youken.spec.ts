@@ -434,6 +434,14 @@ test("受託：要件定義を 最初から 最後まで 通す（キー なし�
     if (p.panel) {
       const key = `${p.panel.id}:${p.panel.mode ?? ""}`;
       if (panels.at(-1) !== key) panels.push(key);
+      if (p.panel.id === "ai") {
+        await passAi(page, p.panel.mode!, `${SHOTS}/youken`);
+        continue;
+      }
+      if (key.startsWith("tsutaeru:ai-")) {
+        await passAiTell(page, p.panel.mode!, `${SHOTS}/youken`);
+        continue;
+      }
       switch (key) {
         case "certificate:": {
           await expect(page.getByTestId("certificate")).toBeVisible();
@@ -483,14 +491,6 @@ test("受託：要件定義を 最初から 最後まで 通す（キー なし�
           expect(wrongChoice.size).toBe(2);
           // 先生の 画面へ 送る 答えの 記録（10秒に 1回 まとめて 送る）
           await page.waitForTimeout(11000);
-          if (p.panel.id === "ai") {
-            await passAi(page, p.panel.mode!, `${SHOTS}/youken`);
-            continue;
-          }
-          if (key.startsWith("tsutaeru:ai-")) {
-            await passAiTell(page, p.panel.mode!, `${SHOTS}/youken`);
-            continue;
-          }
           const rows = (await page.evaluate(() => window.__fakeProgress?.answers ?? [])) as {
             kind: string;
             item_id: string;

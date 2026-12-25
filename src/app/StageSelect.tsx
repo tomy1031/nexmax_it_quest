@@ -79,6 +79,8 @@ import aobaSeiri from "@content/stages/aoba-seiri.json";
 import aobaMiseru from "@content/stages/aoba-miseru.json";
 import aobaUchiawase from "@content/stages/aoba-uchiawase.json";
 import aobaKokai from "@content/stages/aoba-kokai.json";
+import ticket2 from "@content/stages/ticket2.json";
+import mittsu from "@content/stages/mittsu.json";
 import sekkei from "@content/stages/sekkei.json";
 import testStage from "@content/stages/test.json";
 import mitsumoriStage from "@content/stages/mitsumori.json";
@@ -167,6 +169,8 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   miseru: "chat",
   uchiawase: "speak",
   kokai: "laptop",
+  ticket2: "ticket",
+  mittsu: "hourglass",
   sekkei: "laptop",
   test: "memo",
   youken: "mail",
@@ -442,6 +446,8 @@ function StageSelectView() {
   const security2Open = isOpen("security2");
   const iraiOpen = isOpen("irai");
   const ticketOpen = isOpen("ticket");
+  const ticket2Open = isOpen("ticket2");
+  const mittsuOpen = isOpen("mittsu");
   const kintaiOpen = isOpen("kintai");
   const horensoOpen = isOpen("horenso");
   const yukyuOpen = isOpen("yukyu");
@@ -2066,6 +2072,42 @@ function StageSelectView() {
                     />
                   )}
 
+                  {/* 2つ目の チケット（docs/design/32_1人で進める仕事.md） */}
+                  {tab === "ticket2" && (
+                    <StageTicketCard
+                      stageNo="ticket2"
+                      badgeKey="select.ticket2"
+                      stageId="ticket2"
+                      stage={ticket2}
+                      stops={TICKET2_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#fde8cc_0%,#fff6e8_55%,#fff3e3_100%)]"
+                      badgeBg="bg-[#9a5a14]"
+                      unlocked={ticket2Open}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/ticket2?from=${section}` : "/stage/ticket2")
+                      }
+                    />
+                  )}
+                  {/* 仕事が 3つ 来る 日（docs/design/32_1人で進める仕事.md §3） */}
+                  {tab === "mittsu" && (
+                    <StageTicketCard
+                      stageNo="mittsu"
+                      badgeKey="select.mittsu"
+                      stageId="mittsu"
+                      stage={mittsu}
+                      stops={MITTSU_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#f3e3cf_0%,#fdf6ec_55%,#fff3e3_100%)]"
+                      badgeBg="bg-[#7a4c1e]"
+                      unlocked={mittsuOpen}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/mittsu?from=${section}` : "/stage/mittsu")
+                      }
+                    />
+                  )}
                   {/* テスト：自分で 確かめる（Aoba の 予約の ページ。docs/design/19_案件の構成.md §17） */}
                   {tab === "test" && (
                     <StageTicketCard
@@ -3475,6 +3517,20 @@ const UCHIAWASE_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "speak", key: "uchiawase.stop1" },
   { img: "chat", key: "uchiawase.stop2" },
   { img: "memo", key: "uchiawase.stop3" },
+];
+
+const TICKET2_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "speak", key: "tkt2.stop1" },
+  { img: "laptop", key: "tkt2.stop2" },
+  { img: "stop", key: "tkt2.stop3" },
+  { img: "wrench", key: "tkt2.stop4" },
+];
+
+const MITTSU_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "memo", key: "mittsu.stop1" },
+  { img: "wrench", key: "mittsu.stop2" },
+  { img: "clock", key: "mittsu.stop3" },
+  { img: "speak", key: "mittsu.stop4" },
 ];
 
 const KOKAI_STOPS: readonly { img: string; key: UiKey }[] = [

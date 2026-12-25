@@ -1022,6 +1022,8 @@
       "step": "tsukau",
       "page": "予約の ページ"
     },
+    { "stage": "ticket2", "step": "tsukuru" },
+    { "stage": "mittsu", "step": "tsukau" },
     { "stage": "yukyu", "step": "tsukau" },
     { "stage": "youken", "step": "tsukau" },
     { "stage": "mitsumori", "step": "tsukau" },

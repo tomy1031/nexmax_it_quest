@@ -379,6 +379,8 @@ async function checkTownGrows(page: Page) {
       "byoin",
       "ame",
       "ticket",
+      "ticket2",
+      "mittsu",
       "shogai",
       "nippo",
       "yakusho",

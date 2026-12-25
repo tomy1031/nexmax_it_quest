@@ -1,0 +1,407 @@
+{
+  "id": "mittsu",
+  "title": "仕事が 3つ 来る 日：順番と 途中の 連絡",
+  "subtitle": "順番を 決めて、途中で 知らせます。できない 時は、代わりの 案を 言います。",
+  "day": "08-05",
+  "chapters": [
+    {
+      "no": 1,
+      "title": "順番を 決める"
+    },
+    {
+      "no": 2,
+      "title": "お店の ページを 直す"
+    },
+    {
+      "no": 3,
+      "title": "途中で 知らせる"
+    },
+    {
+      "no": 4,
+      "title": "代わりの 案を 言う"
+    }
+  ],
+  "words": [
+    {
+      "word": "優先",
+      "en": "priority"
+    },
+    {
+      "word": "期限",
+      "en": "deadline"
+    },
+    {
+      "word": "途中",
+      "en": "on the way / in progress"
+    },
+    {
+      "word": "代わりの 案",
+      "en": "alternative plan"
+    },
+    {
+      "word": "残り",
+      "en": "the rest / what is left"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s01-junban",
+      "chapter": 1,
+      "title": "順番を 決める",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["yusen", "kigen", "junban"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "木曜日の 10時です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "仕事が、3つ いっしょに 来ました！"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で 仕事を 見よう",
+          "target": "my-desk",
+          "arrow": true,
+          "ladder": {
+            "words": ["seki"],
+            "look": {
+              "target": "my-desk",
+              "text": "パソコンが ある 席を 見ましょう。"
+            },
+            "near": "光って いる 机です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "全部、大事な 仕事です。"
+        },
+        {
+          "t": "panel",
+          "id": "junban",
+          "mode": "mittsu"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
+      "id": "s02-naosu",
+      "chapter": 2,
+      "title": "お店の ページを 直す",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["yoyaku", "honban", "kakunin"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "まず、予約の ページです。"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で 直そう",
+          "target": "my-desk",
+          "arrow": true,
+          "ladder": {
+            "words": ["seki"],
+            "look": {
+              "target": "my-desk",
+              "text": "パソコンが ある 席を 見ましょう。"
+            },
+            "near": "光って いる 机です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
+        {
+          "t": "panel",
+          "id": "code",
+          "mode": "yasumi:tsukuru"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "ヘンディさんが 見て、本番に 出しました。"
+        },
+        {
+          "t": "panel",
+          "id": "code",
+          "mode": "yasumi:dasu"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "直したら、すぐ お客さまに 知らせます。"
+        }
+      ]
+    },
+    {
+      "id": "s03-tochu",
+      "chapter": 3,
+      "title": "途中で 知らせる",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["tochu", "review", "yakusoku"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "13時です。次は、レビューです。"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で レビューを しよう",
+          "target": "my-desk",
+          "arrow": true,
+          "ladder": {
+            "words": ["seki"],
+            "look": {
+              "target": "my-desk",
+              "text": "パソコンが ある 席を 見ましょう。"
+            },
+            "near": "光って いる 机です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "コードは 5つ。まず、田中さんのです。"
+        },
+        {
+          "t": "panel",
+          "id": "code",
+          "mode": "ninzu-review:kiku"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "あれ？ もう 14時です。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "思ったより、1つに 時間が かかります。"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんに 知らせよう",
+          "target": "hendy",
+          "arrow": true,
+          "ladder": {
+            "words": ["senpai"],
+            "look": {
+              "target": "hendy",
+              "text": "光って いる 人を 見ましょう。"
+            },
+            "near": "席の 横に 立って いる 人です。"
+          }
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "ヘンディさん、今 いいですか。"
+        },
+        {
+          "t": "panel",
+          "id": "tsutaeru",
+          "mode": "mittsu-tochu"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "おくれる 前に 言うと、みんなが 助かります。"
+        }
+      ]
+    },
+    {
+      "id": "s04-kawari",
+      "chapter": 4,
+      "title": "代わりの 案を 言う",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": ["maniau", "shiryo", "ashita"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "15時半です。レビューが 終わりました。"
+        },
+        {
+          "t": "focus",
+          "target": "mittsu-risa"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "すみません！ 会議が 今日に なりました。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "17時までに、資料を 3ページ ほしいです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "「できません」だけでは、りささんが 困ります。"
+        },
+        {
+          "t": "panel",
+          "id": "tsutaeru",
+          "mode": "mittsu-kawari"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "1ページ できました。17時です。"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんに 知らせよう",
+          "target": "hendy",
+          "arrow": true,
+          "ladder": {
+            "words": ["senpai"],
+            "look": {
+              "target": "hendy",
+              "text": "光って いる 人を 見ましょう。"
+            },
+            "near": "席の 横に 立って いる 人です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "panel",
+          "id": "tsutaeru",
+          "mode": "mittsu-owari"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "memo-add",
+          "id": "mittsu-kasanaru",
+          "title": "仕事が 重なった とき",
+          "text": "① 今 困って いる 人の 仕事が 先 → ② 次は、期限が 早い 物 → ③ 順番と わけを 先輩に 言う → ④ おくれる 前に 知らせる → ⑤ できない 時は、代わりの 案を 言う"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "「仕事が 3つ 来る 日」 クリアです！"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  ]
+}

@@ -313,6 +313,10 @@ export const panelId = z.enum([
   "furikaeri",
   /** 会社の AIと 働く（消す → 頼む → まちがいを 見つけて 直す。mode は content/ai-shigoto.json の id。docs/design/31_AIと働く.md）。 */
   "ai",
+  /** チケットを 1人で 進める（mode は「<id>:kiku|tsukuru|dasu」。聞く → コードと テストを 書いて 動かす → した ことを 書く。content/code-shigoto.json。docs/design/32_1人で進める仕事.md）。 */
+  "code",
+  /** 重なった 仕事の 順番を 決めて、わけを 伝える（mode は content/junban.json の id。docs/design/32_1人で進める仕事.md）。 */
+  "junban",
   /** 企画シート（ido-kikaku。mode: story1 = 最初の スポットの 物語だけ ／ story ／ free ／ price ／ shop ／ reward。docs/design/19_案件の構成.md §25）。 */
   "ido-plan",
   /** 社内コンペ（ido-compe。mode: junbi = 発表の 紙を 作る ／ happyo = 発表する ／ shitsumon = 社長の 質問に 答える。docs/design/19_案件の構成.md §26）。 */
@@ -7077,3 +7081,116 @@ export const videoFile = z.object({
   }),
 });
 export type VideoData = z.infer<typeof videoFile>;
+
+// ── content/code-shigoto.json・content/junban.json（docs/design/32_1人で進める仕事.md） ──
+/** 見本の 無い 所で 自分の 言葉で 書く 欄（聞く・した ことを 書く・わけを 伝える）。 */
+const jibunWrite = z.object({
+  lead: learnerText,
+  /** AI に 渡す 場面の 説明（英語。学生は 読まない）。 */
+  context: z.string().min(1),
+  fields: z.array(shitsumonField).min(1),
+  /** 3回 伝わらなかった ときの 見本。 */
+  model: z.array(learnerText).min(1),
+  /** 伝わった ときの 返事。 */
+  who: speakerId,
+  reply: z.array(learnerText).min(1),
+});
+export type JibunWrite = z.infer<typeof jibunWrite>;
+const codeValue = z.union([z.number(), z.string()]);
+export const codeParam = z.object({
+  id: z.string().regex(/^[a-z]+$/),
+  label: learnerText,
+  /** あれば 選ぶ 欄（曜日・場所など）。無ければ 数を 打つ。 */
+  options: z.array(z.string().min(1)).min(2).optional(),
+});
+export type CodeParam = z.infer<typeof codeParam>;
+export const codeCase = z.object({ args: z.array(codeValue).min(1), want: codeValue });
+export type CodeCase = z.infer<typeof codeCase>;
+export const codeTask = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  title: learnerText,
+  no: z.number().int().positive(),
+  /** チケットの 文（足りない 所が ある ことも ある）。 */
+  body: z.array(learnerText).min(1),
+  /** レビューする 仕事だけ: ほかの 人の コード（行の 番号を 付けて 出す）。 */
+  code: z.array(z.string()).optional(),
+  kiku: jibunWrite.optional(),
+  /** 聞いて 分かった こと（コードを 書く 時に、チケットの 下に 出す）。 */
+  notes: z.array(learnerText).optional(),
+  tsukuru: z
+    .object({
+      lead: learnerText,
+      file: z.string().min(1),
+      /** 作る 関数の 名前。 */
+      fn: z.string().regex(/^[A-Za-z]+$/),
+      params: z.array(codeParam).min(1).max(2),
+      /** 答えの 名前（「送料」など）。outOptions が あれば 選ぶ 欄（"open" など、コードの 値の まま）。 */
+      out: learnerText,
+      outOptions: z.array(z.string().min(1)).min(2).optional(),
+      start: z.array(z.string()).min(1),
+      /** 前の 仕事の、自分の コードと テストから 始める（その id。無い 時は 前の 見本から）。 */
+      carry: z.string().optional(),
+      startCases: z.array(codeCase),
+      /** 自分の テストに 要る 物（when は 引数の 順。値が 同じか、min〜max の 中か）。 */
+      must: z.array(
+        z.object({
+          when: z.array(
+            z.object({
+              is: z.array(codeValue).optional(),
+              min: z.number().optional(),
+              max: z.number().optional(),
+            }),
+          ),
+          miss: learnerText,
+        }),
+      ),
+      /** 画面が 確かめる 物（学生の テストに 無い 所も 見る）。 */
+      checks: z.array(codeCase.extend({ miss: learnerText })).min(1),
+      model: z.array(z.string()).min(1),
+      modelCases: z.array(codeCase).min(1),
+      ok: learnerText,
+      ladder: hintLadder,
+    })
+    .optional(),
+  dasu: jibunWrite.optional(),
+});
+export type CodeTask = z.infer<typeof codeTask>;
+/** コードを 書く 仕事（tsukuru の ある 物）。 */
+export type MakeTask = CodeTask & { tsukuru: NonNullable<CodeTask["tsukuru"]> };
+export const codeShigotoFile = z.object({
+  $comment: z.string().optional(),
+  tasks: z.array(codeTask).min(1),
+});
+export const junbanTask = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  title: learnerText,
+  lead: learnerText,
+  /** 今の 時間。 */
+  now: learnerText,
+  cards: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z]+$/),
+        icon: z.string().min(1),
+        from: speakerId,
+        what: learnerText,
+        until: learnerText,
+        time: learnerText,
+        /** 今、だれが 困って いるか。 */
+        now: learnerText,
+        /** この カードが 正しい 順番に 無い とき（上から 見て 最初の 1つ だけ 出す）。 */
+        miss: learnerText,
+      }),
+    )
+    .min(3)
+    .max(5),
+  order: z.array(z.string()).min(3),
+  ok: learnerText,
+  ladder: hintLadder,
+  why: jibunWrite,
+});
+export type JunbanTask = z.infer<typeof junbanTask>;
+export const junbanFile = z.object({
+  $comment: z.string().optional(),
+  tasks: z.array(junbanTask).min(1),
+});

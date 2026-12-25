@@ -88,6 +88,9 @@ export interface RenrakuJudgeOptions {
   spoken?: boolean;
 }
 
+/** 「〜ますので。」「〜ですから。」の わけの 文は、「〜ます。」「〜です。」と 同じに 見る。 */
+const withoutReason = (text: string) => text.replace(/(ので|から)(?=[。\s]*$)/, "");
+
 /** 1つの 部分の 判定（決まり）。 */
 export function judgeRenrakuField(
   text: string,
@@ -99,7 +102,7 @@ export function judgeRenrakuField(
   if (against) return { status: "missing", fix: against.fix };
   const lack = field.need.find((n) => !hasAny(text, n.anyOf));
   if (lack) return { status: "missing", fix: lack.fix };
-  if (field.polite && !opts.spoken && !endsPolite(text))
+  if (field.polite && !opts.spoken && !endsPolite(withoutReason(text)))
     return { status: "missing", fix: null, impolite: true };
   const soft = field.good?.find((n) => !hasAny(text, n.anyOf));
   if (soft) return { status: "partial", fix: soft.fix };

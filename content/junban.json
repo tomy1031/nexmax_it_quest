@@ -1,0 +1,155 @@
+{
+  "$comment": "重なった 仕事の 順番を 決める（docs/design/32_1人で進める仕事.md §3）。miss は、上から 見て 最初に ちがう カードの 文。why は、順番と わけを 先輩に 伝える 文。",
+  "tasks": [
+    {
+      "id": "mittsu",
+      "title": "仕事が 3つ 来ました",
+      "now": "10時",
+      "lead": "どの 仕事から しますか。する 順に カードを 押しましょう。",
+      "cards": [
+        {
+          "id": "shiryo",
+          "icon": "📊",
+          "from": "risa",
+          "what": "会議の 資料を 3ページ 作る",
+          "until": "明日の 10時まで",
+          "time": "3時間",
+          "now": "今は、だれも 困って いません。",
+          "miss": "資料は 明日までです。もっと 早い 物が あります。"
+        },
+        {
+          "id": "review",
+          "icon": "🔍",
+          "from": "hendy",
+          "what": "コードの レビューを する",
+          "until": "今日の 15時まで",
+          "time": "2時間",
+          "now": "15時から、ヘンディさんが その コードを 使います。",
+          "miss": "レビューは 15時までです。でも、今 困って いる お客さまが います。"
+        },
+        {
+          "id": "yoyaku",
+          "icon": "🍵",
+          "from": "yamamoto",
+          "what": "予約の ページを 直す",
+          "until": "できるだけ 早く",
+          "time": "1時間",
+          "now": "お客さまが、休みの 日を 予約して います。",
+          "miss": "お客さまが 今 困って います。順番を もう 一度 考えましょう。"
+        }
+      ],
+      "order": ["yoyaku", "review", "shiryo"],
+      "ok": "はい。今 困って いる 人の 仕事が 先です。次は、期限が 早い 物です。",
+      "ladder": {
+        "words": ["yusen", "kigen"],
+        "look": {
+          "target": "junban-cards",
+          "text": "🙋 の 行を くらべましょう。"
+        },
+        "near": "今 困って いる 人が いるのは、どれですか。次に、期限を 見ます。"
+      },
+      "why": {
+        "lead": "順番と、その わけを ヘンディさんに 言いましょう。",
+        "context": "At 10:00 the programmer has three jobs: fix the live booking page of the client Aoba (customers are booking closed days right now, 1 hour), a code review for Hendy due 15:00 (2 hours), and 3 pages of meeting material for Risa due tomorrow 10:00 (3 hours). The programmer tells the senior Hendy the order and the reason for the first one.",
+        "fields": [
+          {
+            "id": "jun",
+            "label": "① する 順番",
+            "frame": "自分の 言葉で、です・ますで 書きます。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "予約",
+                  "よやく",
+                  "ページ",
+                  "お店",
+                  "山本",
+                  "Aoba",
+                  "アオバ",
+                  "お茶",
+                  "店",
+                  "みせ",
+                  "不具合",
+                  "バグ",
+                  "本番"
+                ],
+                "fix": "最初に する 仕事を 言いましょう。"
+              },
+              {
+                "anyOf": ["レビュー", "れびゅー", "コード"],
+                "fix": "2番目の 仕事も 言いましょう。"
+              },
+              {
+                "anyOf": ["資料", "しりょう"],
+                "fix": "最後の 仕事も 言いましょう。"
+              }
+            ],
+            "check": "Does it give the order: booking page first, then the review, then the material?",
+            "ng": [
+              {
+                "anyOf": [
+                  "まず資料",
+                  "まず、資料",
+                  "最初に資料",
+                  "最初は資料",
+                  "最初に、資料",
+                  "まずレビュー",
+                  "まず、レビュー",
+                  "最初にレビュー",
+                  "最初はレビュー",
+                  "最後に予約",
+                  "最後は予約",
+                  "最後に、予約",
+                  "最後にレビュー",
+                  "最後はレビュー",
+                  "最後に、レビュー"
+                ],
+                "fix": "カードの 番号の 順に 言いましょう。"
+              }
+            ]
+          },
+          {
+            "id": "wake",
+            "label": "② 最初に する わけ",
+            "frame": "自分の 言葉で、です・ますで 書きます。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["ので", "から", "ため"],
+                "fix": "わけを「〜ので」で 言いましょう。"
+              },
+              {
+                "anyOf": [
+                  "お客",
+                  "おきゃく",
+                  "困",
+                  "こま",
+                  "休み",
+                  "やすみ",
+                  "予約",
+                  "よやく",
+                  "本番",
+                  "緊急",
+                  "きんきゅう",
+                  "急ぎ",
+                  "いそぎ",
+                  "すぐ",
+                  "今"
+                ],
+                "fix": "だれが 困って いるかを 言いましょう。"
+              }
+            ],
+            "check": "Does it give the reason: customers have trouble right now / it is live?"
+          }
+        ],
+        "model": [
+          "まず 予約の ページ、次に レビュー、最後に 資料です。",
+          "お客さまが 困って いるので、先に 直します。"
+        ],
+        "who": "hendy",
+        "reply": ["はい、その 順番で お願いします。", "わけも 分かって、安心しました。"]
+      }
+    }
+  ]
+}

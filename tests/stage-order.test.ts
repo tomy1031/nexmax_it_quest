@@ -106,12 +106,12 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
 
   it("エリアごとの 並び（入社の 日は 第1週の 授業の 資料の 順。動かさない）", () => {
     expect(tabs("join")).toEqual([1, "life", 2, "konbini"]);
-    expect(tabs("tickets")).toEqual(["ticket"]);
+    expect(tabs("tickets")).toEqual(["ticket", "ticket2"]);
     expect(tabs("protect")).toEqual(["security", "security2"]);
     expect(tabs("request")).toEqual(["irai", "ame", "shitsumon", "nippo", "kintai", "horenso"]);
     expect(tabs("ses")).toEqual(["skillsheet", "hajimete", "shiyosho", "shokudo", "card", "kisha"]);
     expect(tabs("aoba")).toEqual([3, "seiri", "miseru", "mail", "uchiawase", "denwa"]);
-    expect(tabs("deliver")).toEqual(["sekkei", "review", "test", "kokai", "shogai", "yukyu"]);
+    expect(tabs("deliver")).toEqual(["sekkei", "review", "test", "kokai", "shogai", "mittsu"]);
     expect(tabs("ido")).toEqual([
       "ido-shiru",
       "ido-chosa",
@@ -119,7 +119,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
       "ido-compe",
       "ido-release",
     ]);
-    expect(tabs("marine")).toEqual(["youken", "shucho", "mitsumori"]);
+    expect(tabs("marine")).toEqual(["yukyu", "youken", "shucho", "mitsumori"]);
     expect(tabs("town1")).toEqual(["hanami", "life2", "nomikai", "kaerimichi", "heya", "yakusho"]);
     expect(tabs("town2")).toEqual(["supermarket", "ginko", "hyakkin", "hanko", "gomi", "kyoto"]);
     expect(tabs("town3")).toEqual(["kusuri", "keihi", "byoin", "yubin", "nara", "kenshin"]);
@@ -171,6 +171,8 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
         "aoba-seiri",
         "aoba-miseru",
         "ticket",
+        "ticket2",
+        "mittsu",
         "hajimete",
         "ido-shiru",
         "security2",
@@ -204,7 +206,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
         "hatsumode",
       ].sort(),
     );
-    expect(saves).toHaveLength(66);
+    expect(saves).toHaveLength(68);
   });
 
   it("after は 並びに ある ステージで、自分より 前", () => {
@@ -237,7 +239,7 @@ describe("開く 条件", () => {
     expect([...open].filter(([, o]) => o).map(([t]) => t)).toEqual([1]);
   });
 
-  it("ランチ・コンビニは道に残るが、次のITの仕事を止めない（ステージ1 → ステージ2 → チケット → セキュリティ → 伝えて 知らせる → 依頼）", () => {
+  it("ランチ・コンビニは道に残るが、次のITの仕事を止めない（ステージ1 → ステージ2 → チケット → 2つ目の チケット → セキュリティ → 伝えて 知らせる → 依頼）", () => {
     expect(openOf({ stage1: done }).get("life")).toBe(true);
     expect(openOf({ stage1: done }).get(2)).toBe(true);
     expect(openOf({ stage1: done, lunch: done }).get(2)).toBe(true);
@@ -247,8 +249,10 @@ describe("開く 条件", () => {
     expect(openOf({ stage1: done, stage2: done }).get("security")).toBe(false);
     expect(openOf(workUntil("konbini")).get("ticket")).toBe(true);
     expect(openOf(workUntil("konbini")).get("security")).toBe(false);
-    expect(openOf(workUntil("ticket")).get("security")).toBe(true);
-    expect(openOf(workUntil("ticket")).get("irai")).toBe(false);
+    expect(openOf(workUntil("ticket")).get("ticket2")).toBe(true);
+    expect(openOf(workUntil("ticket")).get("security")).toBe(false);
+    expect(openOf(workUntil("ticket2")).get("security")).toBe(true);
+    expect(openOf(workUntil("ticket2")).get("irai")).toBe(false);
     expect(openOf(workUntil("security")).get("security2")).toBe(true);
     expect(openOf(workUntil("security")).get("irai")).toBe(false);
     expect(openOf(workUntil("security2")).get("irai")).toBe(true);
@@ -422,6 +426,9 @@ describe("前の 並びで 進んで いた 人の 所は 閉じない", () => {
   it("取り次ぎ・テストまで 終えた 人の 次の ステージは、間に 足した・入れかえた あとも 開いた まま", () => {
     expect(openOf({ toritsugi: oldDone }).get("denwa")).toBe(true);
     expect(openOf({ test: jan }).get("shogai")).toBe(true);
+    // 2つ目の チケットを 足す 前に「はじめての チケット」、3つの 仕事の 日を 足す 前に「本番で エラー」を 終えた 人
+    expect(openOf({ ticket: jan }).get("security")).toBe(true);
+    expect(openOf({ shogai: jan }).get("youken")).toBe(true);
     // 新しい 並びに した あとの クリアは、1本道の とおり
     expect(openOf({ test: done }).get("kokai")).toBe(true);
     expect(openOf({ test: done }).get("shogai")).toBe(false);
@@ -541,7 +548,8 @@ describe("はじめに 開く エリアと ステージ", () => {
   });
   it("その エリアを 全部 クリアして いれば、次に 遊ぶ ステージの エリア", () => {
     expect(first(workUntil("konbini"))).toEqual(["tickets", "ticket"]);
-    expect(first(workUntil("ticket"))).toEqual(["protect", "security"]);
+    expect(first(workUntil("ticket"))).toEqual(["tickets", "ticket2"]);
+    expect(first(workUntil("ticket2"))).toEqual(["protect", "security"]);
   });
 });
 

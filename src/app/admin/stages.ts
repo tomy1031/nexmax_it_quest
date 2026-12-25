@@ -55,6 +55,8 @@ import aobaSeiriJson from "@content/stages/aoba-seiri.json";
 import aobaMiseruJson from "@content/stages/aoba-miseru.json";
 import aobaUchiawaseJson from "@content/stages/aoba-uchiawase.json";
 import aobaKokaiJson from "@content/stages/aoba-kokai.json";
+import ticket2Json from "@content/stages/ticket2.json";
+import mittsuJson from "@content/stages/mittsu.json";
 import sekkeiJson from "@content/stages/sekkei.json";
 import testJson from "@content/stages/test.json";
 import mitsumoriJson from "@content/stages/mitsumori.json";
@@ -94,6 +96,8 @@ const FILES: Record<string, unknown> = {
   "aoba-miseru": aobaMiseruJson,
   "aoba-uchiawase": aobaUchiawaseJson,
   "aoba-kokai": aobaKokaiJson,
+  ticket2: ticket2Json,
+  mittsu: mittsuJson,
   sekkei: sekkeiJson,
   test: testJson,
   youken: youkenJson,

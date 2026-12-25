@@ -21311,6 +21311,28 @@
       "jlpt": "N4",
       "example": "今、ちょうど 10時です。",
       "exampleEn": "It is exactly ten o'clock now."
+    },
+    {
+      "id": "kansu",
+      "word": "関数",
+      "icon": "🧩",
+      "easy": "プログラムの 部品。数や 言葉を 入れると、答えが 出ます。",
+      "en": "function (in a program)",
+      "kind": "work",
+      "jlpt": "N1",
+      "example": "送料を 計算する 関数を 作ります。",
+      "exampleEn": "I write a function that calculates the shipping fee."
+    },
+    {
+      "id": "okinawa",
+      "word": "沖縄",
+      "icon": "🏝️",
+      "easy": "日本の 南に ある 島。",
+      "en": "Okinawa (islands in the south of Japan)",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "沖縄まで 飛行機で 行きます。",
+      "exampleEn": "I go to Okinawa by plane."
     }
   ]
 }

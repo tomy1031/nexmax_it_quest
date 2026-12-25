@@ -16,6 +16,8 @@ export type StageTab =
   | "security2"
   | "irai"
   | "ticket"
+  | "ticket2"
+  | "mittsu"
   | "kintai"
   | "horenso"
   | "yukyu"
@@ -189,6 +191,8 @@ const LINES: readonly Line[] = [
 
   // ── 仕事 ── はじめての チケット（第2週。朝礼 → チケット → バグを 直す → レビュー。第2週の チケット・単語テストの 担当が ここに 1行ずつ 足す）
   { tab: "ticket",     save: "ticket",      area: "tickets", labelKey: "select.tabTicket",     icon: "🎫", roof: "#2f5f8f", wall: "#eef4fb", kind: "tall" },
+  // 見本なしで 1人で 進める 2つ目の チケット（途中で 決まりが 変わる。docs/design/32_1人で進める仕事.md）
+  { tab: "ticket2",    save: "ticket2",     area: "tickets", labelKey: "select.tabTicket2",    icon: "🎟️", roof: "#d9822b", wall: "#fff6e8", kind: "flat" },
 
   // ── 仕事 ── 会社の データを 守る（第3週）
   { tab: "security",   save: "security",    area: "protect", labelKey: "select.tabSecurity",   icon: "🔒", roof: "#3d5a80", wall: "#eaf0f7", kind: "flat" },
@@ -224,8 +228,10 @@ const LINES: readonly Line[] = [
   { tab: "test",       save: "test",        area: "deliver", labelKey: "select.tabTest",       icon: "🧪", roof: "#3c8d6e", wall: "#ebf7f1", kind: "flat" },
   { tab: "kokai",      save: "aoba-kokai",  area: "deliver", labelKey: "select.tabKokai",      icon: "🚀", roof: "#2f7d9c", wall: "#eaf6fb", kind: "flat" },
   { tab: "shogai",     save: "shogai",      area: "deliver", labelKey: "select.tabShogai",     icon: "🚨", roof: "#c74336", wall: "#fdedec", kind: "tall" },
+  // 仕事が 3つ いっしょに 来る 日（順番・途中の 連絡・代わりの 案。docs/design/32_1人で進める仕事.md §3）
+  { tab: "mittsu",     save: "mittsu",      area: "deliver", labelKey: "select.tabMittsu",     icon: "🗂️", roof: "#8a5a2b", wall: "#fdf4e8", kind: "flat" },
   // 有給は 会社の 手続きなので 仕事の エリア（町の エリアを 6つまでに する ため 移した。docs/design/27_買い物と印鑑.md §2）。次の 仕事を 止めない
-  { tab: "yukyu",      save: "yukyu",       area: "deliver", optionalExperience: true,    labelKey: "select.tabYukyu",      icon: "🌴", roof: "#2f6f5e", wall: "#eef8f2", kind: "flat" },
+  { tab: "yukyu",      save: "yukyu",       area: "marine",  optionalExperience: true,    labelKey: "select.tabYukyu",      icon: "🌴", roof: "#2f6f5e", wall: "#eef8f2", kind: "flat" },
 
   // ── 仕事 ── 自社開発 IDO（第21〜24週。IDO を 知る → あとで ido-chosa・ido-kikaku・ido-compe・ido-release）
   { tab: "ido-shiru",  save: "ido-shiru",   area: "ido",     labelKey: "select.tabIdoShiru",   icon: "🏯", roof: "#c4553a", wall: "#fff3ee", kind: "shop" },
@@ -410,6 +416,15 @@ export const LEGACY_SEKKEI: LegacyOrder = [["sekkei", ["aoba-seiri"]]];
 const LEGACY_TORITSUGI: LegacyOrder = [["denwa", ["toritsugi"]]];
 const LEGACY_KOKAI: LegacyOrder = [["shogai", ["test"]]];
 
+/**
+ * 5つ目の 前の 並び: 「はじめての チケット」の 次が「セキュリティ」、「本番の エラー」の 次が「要件定義」だった 所だけ
+ * （2026-12-25 に「2つ目の チケット」と「3つの 仕事」を 足した。docs/design/32_1人で進める仕事.md）。
+ */
+const LEGACY_HITORI: readonly LegacyOrder[] = [
+  [["security", ["ticket"]]],
+  [["youken", ["shogai"]]],
+];
+
 type LegacyOrder = readonly (readonly [save: string, after: readonly string[] | null])[];
 
 /** 前の 並びたち（古い 順）。どれかで 開いて いた 所は 開く。 */
@@ -422,6 +437,7 @@ const LEGACY_ORDERS: readonly { until: string; order: LegacyOrder }[] = [
   { until: LEGACY_LINE_1213_UNTIL, order: LEGACY_SEKKEI },
   { until: LEGACY_LINE_1213_UNTIL, order: LEGACY_TORITSUGI },
   { until: LEGACY_LINE_1213_UNTIL, order: LEGACY_KOKAI },
+  ...LEGACY_HITORI.map((order) => ({ until: LEGACY_LINE_1213_UNTIL, order })),
 ];
 
 /** 前の 並びで 開いて いた 保存の id（それぞれの 並びの 開く 条件を、その 並びの 時より 前の クリアだけで 計算する）。 */

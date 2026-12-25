@@ -76,6 +76,8 @@ import {
   securityFile,
   kumitateFile,
   aiShigotoFile,
+  codeShigotoFile,
+  junbanFile,
   furikaeriFile,
   renrakuFile,
   seiriFile,
@@ -262,6 +264,9 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/furikaeri.json", furikaeriFile],
   // 会社の AIと 働く（docs/design/31_AIと働く.md）
   ["content/ai-shigoto.json", aiShigotoFile],
+  // 1人で 進める 仕事（docs/design/32_1人で進める仕事.md）
+  ["content/code-shigoto.json", codeShigotoFile],
+  ["content/junban.json", junbanFile],
   // ウォーターフォールの 時間（docs/design/24_レクチャーの時間.md）
   ["content/taki.json", takiFile],
   ["content/shigoto-chizu.json", shigotoChizuFile],
@@ -287,7 +292,15 @@ const MANGA_KASHI_SKIP = new Set(
 const AI_SKIP = new Set(
   "$comment id context check anyOf accept has hasNot kind sign words target".split(" "),
 );
+/** 1人で 進める 仕事: コード（code・start・model）と 値・判定の ことばは 学生が 教材の 文として 読まない。 */
+const CODE_SKIP = new Set(
+  "$comment id context check anyOf file fn code start carry args want is options outOptions words target from who icon order".split(
+    " ",
+  ),
+);
 const FILE_SKIP: Record<string, Set<string>> = {
+  "content/code-shigoto.json": CODE_SKIP,
+  "content/junban.json": CODE_SKIP,
   "content/ai-shigoto.json": AI_SKIP,
   "content/taki.json": TAKI_SKIP,
   "content/shigoto-chizu.json": new Set(["$comment", "id", "icon", "color", "type", "stages"]),
@@ -1784,6 +1797,17 @@ const aiTaskIds = new Set(
     (x) => x.id,
   ) ?? [],
 );
+/** 台本の panel "code"（<id>:<手順>）と "junban"（id）で 使える mode。 */
+const hitoriModes = new Set<string>([
+  ...((
+    parsed.get("content/code-shigoto.json") as z.infer<typeof codeShigotoFile> | undefined
+  )?.tasks.flatMap((x) =>
+    (["kiku", "tsukuru", "dasu"] as const).filter((s) => x[s]).map((s) => `code:${x.id}:${s}`),
+  ) ?? []),
+  ...((parsed.get("content/junban.json") as z.infer<typeof junbanFile> | undefined)?.tasks.map(
+    (x) => `junban:${x.id}`,
+  ) ?? []),
+]);
 // ── ふりかえり（content/furikaeri.json）と 現場の 行（content/skillsheet.json の genba）。docs/design/19_案件の構成.md §14 ──
 const furikaeriData = parsed.get("content/furikaeri.json") as
   z.infer<typeof furikaeriFile> | undefined;
@@ -2011,6 +2035,12 @@ for (const [path, data] of parsed) {
         for (const e of shiryoModeErrors(b.mode ?? "")) errors.push(`${w}: ${e}`);
       if (b.t === "panel" && b.id === "ai" && !aiTaskIds.has(b.mode ?? ""))
         errors.push(`${w}: AIの 仕事「${b.mode}」が content/ai-shigoto.json に 無い`);
+      if (
+        b.t === "panel" &&
+        (b.id === "code" || b.id === "junban") &&
+        !hitoriModes.has(`${b.id}:${b.mode}`)
+      )
+        errors.push(`${w}: ${b.id}「${b.mode}」が content/code-shigoto.json・junban.json に 無い`);
       if (b.t === "panel" && b.id === "furikaeri" && !furikaeriIds.has(b.mode ?? ""))
         errors.push(`${w}: ふりかえり「${b.mode}」が content/furikaeri.json に 無い`);
       if (

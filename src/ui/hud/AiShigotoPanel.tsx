@@ -150,7 +150,7 @@ function Hide({ task, onDone }: { task: AiTask; onDone: () => void }) {
                   key={k}
                   type="button"
                   disabled={done}
-                  className="rounded-lg border-2 border-dashed border-[#1d7a86] bg-white px-3 leading-[2] transition enabled:hover:bg-[#d6eef7]"
+                  className="rounded-lg border-2 border-dashed border-[#1d7a86] bg-white px-3 pt-1.5 leading-[2.1] transition enabled:hover:bg-[#d6eef7]"
                   onClick={() => press(p)}
                   data-testid={`ai-hide-${p.id}`}
                 >
@@ -329,8 +329,8 @@ function Kurabe({ task, onDone }: { task: AiTask; onDone: () => void }) {
   }, [open, note, fails]);
   const stuck = K.lines.find((l) => l.no === left[0]);
   const font = code
-    ? "font-mono whitespace-pre text-base leading-7 sm:text-lg"
-    : "text-lg leading-[2.1] pt-1";
+    ? "font-mono whitespace-pre-wrap [overflow-wrap:anywhere] text-base leading-7 sm:whitespace-pre sm:text-lg"
+    : "text-lg leading-[2.2] pt-1.5";
 
   return (
     <div className="flex flex-col gap-3">
@@ -363,7 +363,7 @@ function Kurabe({ task, onDone }: { task: AiTask; onDone: () => void }) {
                   type="button"
                   disabled={done || isFixed}
                   onClick={() => pick(l)}
-                  className={`flex w-full items-center gap-2 px-3 text-left font-bold transition ${code ? "min-w-max" : "min-w-0"} ${isFixed ? "bg-[#cdeedb]" : open === l.no ? "bg-[#ffeeb8]" : l.sign === "+" ? "bg-[#e9f7ee] enabled:hover:bg-[#d6eef7]" : "enabled:hover:bg-[#d6eef7]"}`}
+                  className={`flex w-full items-center gap-2 px-3 text-left font-bold transition ${code ? "min-w-0 sm:min-w-max" : "min-w-0"} ${isFixed ? "bg-[#cdeedb]" : open === l.no ? "bg-[#ffeeb8]" : l.sign === "+" ? "bg-[#e9f7ee] enabled:hover:bg-[#d6eef7]" : "enabled:hover:bg-[#d6eef7]"}`}
                   data-testid={`ai-line-${l.no}`}
                   data-fixed={isFixed ? "1" : "0"}
                 >
@@ -398,7 +398,7 @@ function Kurabe({ task, onDone }: { task: AiTask; onDone: () => void }) {
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-3">
             <textarea
-              rows={code ? 1 : 2}
+              rows={2}
               lang={code ? "en" : "ja"}
               spellCheck={false}
               autoComplete="off"

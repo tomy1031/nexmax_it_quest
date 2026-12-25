@@ -1,0 +1,846 @@
+{
+  "$comment": "チケットを 1人で 進める 仕事（docs/design/32_1人で進める仕事.md）。kiku = 足りない 所を 聞く／レビューを 書く、tsukuru = コードと テストを 書いて 動かす、dasu = した ことと 確かめた ことを 書いて 出す。台本の panel \"code\" の mode は「<id>:<手順>」。",
+  "tasks": [
+    {
+      "id": "soryo",
+      "title": "チケット：送料を 計算する",
+      "no": 36,
+      "body": [
+        "注文の 画面に、送料を 出す。",
+        "3,000円以上の 注文は、送料が 無料。",
+        "ほかの 注文は、500円。",
+        "関数は shippingFee(total)。"
+      ],
+      "kiku": {
+        "lead": "作る 前に、チケットに 書いて いない ことを ヘンディさんに 聞きましょう。",
+        "context": "A new programmer got a ticket: orders of 3,000 yen or more ship free, others cost 500 yen, function shippingFee(total). The ticket does not say whether the total includes tax, and it has no deadline. The programmer asks the senior Hendy before starting.",
+        "fields": [
+          {
+            "id": "kingaku",
+            "label": "① 金額に ついて 聞く",
+            "frame": "自分の 言葉で、です・ますで 書きます。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["税", "ぜい", "込み", "こみ"],
+                "fix": "カートには、税込みと 税抜きの 金額が あります。どちらか 聞きましょう。"
+              },
+              {
+                "anyOf": ["か", "？", "?", "教えて", "おしえて"],
+                "fix": "質問の 文に しましょう（〜ですか）。"
+              }
+            ],
+            "check": "Does it ask whether the 3,000 yen (or the total) includes tax?"
+          },
+          {
+            "id": "itsu",
+            "label": "② いつまでかを 聞く",
+            "frame": "自分の 言葉で、です・ますで 書きます。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "いつ",
+                  "何時",
+                  "なんじ",
+                  "何曜日",
+                  "なんようび",
+                  "何日",
+                  "期限",
+                  "きげん",
+                  "締め切り",
+                  "しめきり",
+                  "納期",
+                  "のうき",
+                  "今日中",
+                  "きょうじゅう",
+                  "明日まで",
+                  "あしたまで"
+                ],
+                "fix": "いつまでに 出すかを 聞きましょう。"
+              }
+            ],
+            "check": "Does it ask when the work is due?",
+            "ng": [
+              {
+                "anyOf": ["いつも"],
+                "fix": "「いつまでに」と 聞きましょう。"
+              }
+            ]
+          }
+        ],
+        "model": ["3,000円は、税込みの 金額ですか。", "いつまでに 出しますか。"],
+        "who": "hendy",
+        "reply": ["いい 質問です。税込みの 金額です。", "今日の 17時までに お願いします。"]
+      },
+      "notes": ["total は、税込みの 金額です。", "今日の 17時までです。"],
+      "tsukuru": {
+        "lead": "コードと テストを 自分で 書きましょう。「動かす」で 確かめてから、出します。",
+        "file": "shipping.js",
+        "fn": "shippingFee",
+        "params": [
+          {
+            "id": "total",
+            "label": "金額"
+          }
+        ],
+        "out": "送料",
+        "start": ["function shippingFee(total) {", "  // TODO", "}"],
+        "startCases": [],
+        "must": [
+          {
+            "when": [
+              {
+                "is": [3000]
+              }
+            ],
+            "miss": "金額が 3,000円の 時の テストも 書きましょう。"
+          },
+          {
+            "when": [
+              {
+                "is": [2999]
+              }
+            ],
+            "miss": "3,000円より 1円 少ない 時の テストも 書きましょう。"
+          }
+        ],
+        "checks": [
+          {
+            "args": [3000],
+            "want": 0,
+            "miss": "金額が 3,000円の 時、送料が ちがいます。「以上」を よく 見ましょう。"
+          },
+          {
+            "args": [2999],
+            "want": 500,
+            "miss": "金額が 2,999円の 時、送料が ちがいます。"
+          },
+          {
+            "args": [8000],
+            "want": 0,
+            "miss": "金額が 8,000円の 時、送料が ちがいます。"
+          },
+          {
+            "args": [1000],
+            "want": 500,
+            "miss": "金額が 1,000円の 時、送料が ちがいます。"
+          }
+        ],
+        "model": [
+          "function shippingFee(total) {",
+          "  if (total >= 3000) return 0;",
+          "  return 500;",
+          "}"
+        ],
+        "modelCases": [
+          {
+            "args": [3000],
+            "want": 0
+          },
+          {
+            "args": [2999],
+            "want": 500
+          }
+        ],
+        "ok": "チケットの とおりに 動きます。テストも 十分です。",
+        "ladder": {
+          "words": ["ijo", "muryo"],
+          "look": {
+            "target": "code-ticket",
+            "text": "チケットの「3,000円以上」を 見ましょう。"
+          },
+          "near": "3,000円の 時と、1円 少ない 時を くらべます。"
+        }
+      },
+      "dasu": {
+        "lead": "レビューを お願いします。した ことと、確かめた ことを 書きましょう。",
+        "context": "The programmer finished shippingFee(total) and writes a pull request description for the senior Hendy: what was done, and how it was checked with numbers (3,000 yen gives 0, 2,999 yen gives 500).",
+        "fields": [
+          {
+            "id": "shita",
+            "label": "① した こと",
+            "frame": "自分の 言葉で、です・ますで 書きます。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["送料", "そうりょう", "shippingFee"],
+                "fix": "何を 作ったかを 書きましょう（送料）。"
+              },
+              {
+                "anyOf": [
+                  "作り",
+                  "つくり",
+                  "作っ",
+                  "書き",
+                  "かき",
+                  "足し",
+                  "たし",
+                  "直し",
+                  "なおし",
+                  "変え",
+                  "かえ",
+                  "計算",
+                  "出し",
+                  "出る",
+                  "出す",
+                  "しました"
+                ],
+                "fix": "した ことを「〜ました」で 書きましょう。"
+              }
+            ],
+            "check": "Does it say that they made or added the shipping fee calculation?"
+          },
+          {
+            "id": "tashikameta",
+            "label": "② 確かめた こと",
+            "frame": "自分の 言葉で、です・ますで 書きます。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["3000", "3,000", "2999", "2,999"],
+                "fix": "テストに 使った 金額を 書きましょう。"
+              },
+              {
+                "anyOf": [
+                  "無料",
+                  "むりょう",
+                  "は0円",
+                  "が0円",
+                  "→0",
+                  "=0",
+                  "0円に",
+                  "0円です",
+                  "は500円",
+                  "が500円",
+                  "500円に",
+                  "500円です",
+                  "→500",
+                  "=500",
+                  "合格",
+                  "ごうかく",
+                  "緑",
+                  "正しい",
+                  "ただしい",
+                  "OK",
+                  "確かめ",
+                  "たしかめ",
+                  "確認",
+                  "かくにん",
+                  "テスト"
+                ],
+                "fix": "どう なったかも 書きましょう。"
+              }
+            ],
+            "check": "Does it say what they checked, with at least one concrete amount?",
+            "ng": [
+              {
+                "anyOf": [
+                  "3000円は500",
+                  "3,000円は500",
+                  "3000円は、500",
+                  "2999円は無料",
+                  "2,999円は無料",
+                  "2999円は0円",
+                  "2,999円は0円"
+                ],
+                "fix": "金額と 送料が 反対です。チケットを 見ましょう。"
+              }
+            ]
+          }
+        ],
+        "model": ["送料の 計算を 作りました。", "3,000円は 無料、2,999円は 500円に なりました。"],
+        "who": "hendy",
+        "reply": ["数字が あるので、すぐ 分かりました。", "コードも 正しいです。ありがとう。"]
+      }
+    },
+    {
+      "id": "soryo-henko",
+      "title": "チケット：送料の 決まりが 変わった",
+      "no": 36,
+      "body": [
+        "決まりが 変わりました（14時）。",
+        "5,000円以上の 注文は、送料が 無料。",
+        "沖縄は、いくらでも 1,000円。",
+        "ほかの 注文は、500円。",
+        "関数は shippingFee(total, area)。"
+      ],
+      "kiku": {
+        "lead": "今は 14時です。変わる 所と、17時に 間に 合うかを ヘンディさんに 言いましょう。",
+        "context": "At 14:00 the rules changed: free shipping is now from 5,000 yen (was 3,000), and Okinawa always costs 1,000 yen. The deadline is still 17:00. The first version took one hour. The programmer repeats what changes and says whether they can make it by 17:00 (or how much time they need).",
+        "fields": [
+          {
+            "id": "kawaru",
+            "label": "① 変わる 所",
+            "frame": "自分の 言葉で、です・ますで 書きます。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["5000", "5,000", "五千", "5千"],
+                "fix": "無料に なる 金額が 変わりました。いくらですか。"
+              },
+              {
+                "anyOf": ["沖縄", "おきなわ"],
+                "fix": "もう 1つ、変わる 場所が あります。"
+              }
+            ],
+            "check": "Does it mention both changes: 5,000 yen and Okinawa?"
+          },
+          {
+            "id": "maniau",
+            "label": "② 間に 合うか",
+            "frame": "自分の 言葉で、です・ますで 書きます。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "間に合",
+                  "間に 合",
+                  "まにあ",
+                  "できます",
+                  "出来ます",
+                  "できる",
+                  "終わ",
+                  "おわ",
+                  "ください",
+                  "時間",
+                  "大丈夫",
+                  "だいじょうぶ",
+                  "問題ありません",
+                  "もんだいありません",
+                  "できません",
+                  "出来ません",
+                  "難しい",
+                  "むずかしい",
+                  "完成",
+                  "かんせい",
+                  "仕上げ",
+                  "しあげ",
+                  "延ば",
+                  "のば"
+                ],
+                "fix": "17時までに できるかを 言いましょう。"
+              }
+            ],
+            "check": "Does it say whether it will be done by 17:00, or ask for a specific new time?"
+          }
+        ],
+        "model": [
+          "無料は 5,000円からです。沖縄は 1,000円です。",
+          "1時間で できます。17時に 間に 合います。"
+        ],
+        "who": "hendy",
+        "reply": ["はい、その 2つです。", "時間も 言って くれて、助かります。"]
+      },
+      "tsukuru": {
+        "lead": "さっきの 自分の コードと テストです。新しい 決まりに 直しましょう。",
+        "file": "shipping.js",
+        "fn": "shippingFee",
+        "params": [
+          {
+            "id": "total",
+            "label": "金額"
+          },
+          {
+            "id": "area",
+            "label": "場所",
+            "options": ["大阪", "沖縄"]
+          }
+        ],
+        "out": "送料",
+        "start": ["function shippingFee(total, area) {", "  // TODO", "}"],
+        "carry": "soryo",
+        "startCases": [],
+        "must": [
+          {
+            "when": [
+              {
+                "is": [5000]
+              },
+              {
+                "is": ["大阪"]
+              }
+            ],
+            "miss": "大阪で 5,000円の 時の テストも 書きましょう。"
+          },
+          {
+            "when": [
+              {
+                "is": [4999]
+              },
+              {
+                "is": ["大阪"]
+              }
+            ],
+            "miss": "大阪で、5,000円より 1円 少ない 時の テストも 書きましょう。"
+          },
+          {
+            "when": [
+              {
+                "min": 5000
+              },
+              {
+                "is": ["沖縄"]
+              }
+            ],
+            "miss": "沖縄で 5,000円以上の 時の テストも 書きましょう。"
+          }
+        ],
+        "checks": [
+          {
+            "args": [5000, "大阪"],
+            "want": 0,
+            "miss": "大阪で 5,000円の 時、送料が ちがいます。"
+          },
+          {
+            "args": [4999, "大阪"],
+            "want": 500,
+            "miss": "大阪で 4,999円の 時、送料が ちがいます。"
+          },
+          {
+            "args": [3000, "大阪"],
+            "want": 500,
+            "miss": "大阪で 3,000円の 時、前の 決まりの ままです。"
+          },
+          {
+            "args": [1000, "沖縄"],
+            "want": 1000,
+            "miss": "沖縄で 1,000円の 時、送料が ちがいます。"
+          },
+          {
+            "args": [8000, "沖縄"],
+            "want": 1000,
+            "miss": "沖縄で 8,000円の 時、送料が ちがいます。「いくらでも」を 見ましょう。"
+          }
+        ],
+        "model": [
+          "function shippingFee(total, area) {",
+          "  if (area === \"沖縄\") return 1000;",
+          "  if (total >= 5000) return 0;",
+          "  return 500;",
+          "}"
+        ],
+        "modelCases": [
+          {
+            "args": [5000, "大阪"],
+            "want": 0
+          },
+          {
+            "args": [4999, "大阪"],
+            "want": 500
+          },
+          {
+            "args": [8000, "沖縄"],
+            "want": 1000
+          }
+        ],
+        "ok": "新しい 決まりの とおりに 動きます。前の テストも 直しました。",
+        "ladder": {
+          "words": ["henko", "ijo"],
+          "look": {
+            "target": "code-ticket",
+            "text": "新しい 決まりを、1行ずつ 見ましょう。"
+          },
+          "near": "沖縄は、金額を 見ません。沖縄か どうかを 先に 調べます。"
+        }
+      },
+      "dasu": {
+        "lead": "もう 1回 レビューを お願いします。何を 変えて、何を 確かめましたか。",
+        "context": "The programmer changed shippingFee after the rules changed (free from 5,000 yen, Okinawa always 1,000 yen), fixed the old tests, and reports to the senior Hendy what was changed and what was checked.",
+        "fields": [
+          {
+            "id": "shita",
+            "label": "① 変えた こと",
+            "frame": "自分の 言葉で、です・ますで 書きます。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["5000", "5,000", "沖縄", "おきなわ", "五千", "5千", "テスト"],
+                "fix": "変わった 決まりを 書きましょう（金額・場所）。"
+              },
+              {
+                "anyOf": [
+                  "作り",
+                  "つくり",
+                  "作っ",
+                  "書き",
+                  "かき",
+                  "足し",
+                  "たし",
+                  "直し",
+                  "なおし",
+                  "変え",
+                  "かえ",
+                  "計算",
+                  "出し",
+                  "出る",
+                  "出す",
+                  "しました"
+                ],
+                "fix": "した ことを「〜ました」で 書きましょう。"
+              }
+            ],
+            "check": "Does it say what they changed (5,000 yen and/or Okinawa)?"
+          },
+          {
+            "id": "tashikameta",
+            "label": "② 確かめた こと",
+            "frame": "自分の 言葉で、です・ますで 書きます。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "5000",
+                  "5,000",
+                  "4999",
+                  "4,999",
+                  "沖縄",
+                  "おきなわ",
+                  "前の",
+                  "まえの",
+                  "五千",
+                  "5千",
+                  "古い",
+                  "ふるい",
+                  "全部",
+                  "ぜんぶ"
+                ],
+                "fix": "どの 時を 確かめたかを 書きましょう。"
+              },
+              {
+                "anyOf": [
+                  "無料",
+                  "むりょう",
+                  "は0円",
+                  "が0円",
+                  "→0",
+                  "=0",
+                  "0円に",
+                  "0円です",
+                  "は500円",
+                  "が500円",
+                  "500円に",
+                  "500円です",
+                  "→500",
+                  "=500",
+                  "合格",
+                  "ごうかく",
+                  "緑",
+                  "正しい",
+                  "ただしい",
+                  "OK",
+                  "確かめ",
+                  "たしかめ",
+                  "確認",
+                  "かくにん",
+                  "テスト",
+                  "は1000円",
+                  "1000円に",
+                  "は1,000円",
+                  "1,000円に",
+                  "1,000円です"
+                ],
+                "fix": "どう なったかも 書きましょう。"
+              }
+            ],
+            "check": "Does it say what they checked, with a concrete case?",
+            "ng": [
+              {
+                "anyOf": ["沖縄は無料", "沖縄は500円", "沖縄は0円"],
+                "fix": "沖縄の 送料を もう 一度 見ましょう。"
+              }
+            ]
+          }
+        ],
+        "model": [
+          "無料を 5,000円に 変えて、沖縄を 足しました。",
+          "5,000円と 4,999円と 沖縄を 確かめました。"
+        ],
+        "who": "hendy",
+        "reply": ["変えた 所が、よく 分かります。", "間に 合いましたね。ありがとう！"]
+      }
+    },
+    {
+      "id": "yasumi",
+      "title": "お店の 休みの 日",
+      "no": 52,
+      "body": [
+        "お店は、8月 13日から 15日まで 休みです。",
+        "でも、休みの 日も 予約 できます。",
+        "関数は status(day)。day は 8月の 日です。",
+        "休みは \"closed\"、ほかは \"open\" です。"
+      ],
+      "tsukuru": {
+        "lead": "休みの 日は 予約 できない ように 直しましょう。テストも 書きます。",
+        "file": "calendar.js",
+        "fn": "status",
+        "params": [
+          {
+            "id": "day",
+            "label": "8月の 何日"
+          }
+        ],
+        "out": "結果",
+        "outOptions": ["open", "closed"],
+        "start": ["function status(day) {", "  return \"open\";", "}"],
+        "startCases": [
+          {
+            "args": [1],
+            "want": "open"
+          }
+        ],
+        "must": [
+          {
+            "when": [
+              {
+                "is": [13]
+              }
+            ],
+            "miss": "休みの 最初の 日（13日）の テストも 書きましょう。"
+          },
+          {
+            "when": [
+              {
+                "is": [15]
+              }
+            ],
+            "miss": "休みの 最後の 日（15日）の テストも 書きましょう。"
+          },
+          {
+            "when": [
+              {
+                "is": [12, 16]
+              }
+            ],
+            "miss": "休みの 前の 日か、次の 日の テストも 書きましょう。"
+          }
+        ],
+        "checks": [
+          {
+            "args": [13],
+            "want": "closed",
+            "miss": "13日が まだ 予約 できます。"
+          },
+          {
+            "args": [14],
+            "want": "closed",
+            "miss": "14日が まだ 予約 できます。"
+          },
+          {
+            "args": [15],
+            "want": "closed",
+            "miss": "15日が まだ 予約 できます。"
+          },
+          {
+            "args": [12],
+            "want": "open",
+            "miss": "12日は 休みでは ありません。"
+          },
+          {
+            "args": [16],
+            "want": "open",
+            "miss": "16日は 休みでは ありません。"
+          }
+        ],
+        "model": [
+          "function status(day) {",
+          "  if (day >= 13 && day <= 15) return \"closed\";",
+          "  return \"open\";",
+          "}"
+        ],
+        "modelCases": [
+          {
+            "args": [13],
+            "want": "closed"
+          },
+          {
+            "args": [15],
+            "want": "closed"
+          },
+          {
+            "args": [12],
+            "want": "open"
+          },
+          {
+            "args": [16],
+            "want": "open"
+          }
+        ],
+        "ok": "休みの 日は、予約 できません。ほかの 日は、前と 同じです。",
+        "ladder": {
+          "words": ["yoyaku"],
+          "look": {
+            "target": "code-ticket",
+            "text": "休みの 最初の 日と 最後の 日を 見ましょう。"
+          },
+          "near": "13日より 前と、15日より あとは 休みでは ありません。"
+        }
+      },
+      "dasu": {
+        "lead": "本番に 出しました。山本社長への メールを 書きましょう。ヘンディさんが 見てから 送ります。",
+        "context": "On the booking page of the tea shop Aoba, customers could book on days the shop is closed (Aug 13-15). The programmer fixed it and it is now live. The programmer writes to the client, president Yamamoto (not an engineer): what was fixed and what customers see now, politely.",
+        "fields": [
+          {
+            "id": "naoshita",
+            "label": "① 直した こと",
+            "frame": "自分の 言葉で、です・ますで 書きます。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["休み", "やすみ", "13", "15", "お盆", "おぼん"],
+                "fix": "どの 日の ことかを 書きましょう（休みの 日）。"
+              },
+              {
+                "anyOf": [
+                  "直",
+                  "なお",
+                  "できない",
+                  "できません",
+                  "出来ない",
+                  "不可",
+                  "停止",
+                  "止め",
+                  "とめ",
+                  "ないように",
+                  "変え",
+                  "かえ",
+                  "修正",
+                  "しゅうせい"
+                ],
+                "fix": "どう なったかを 書きましょう。"
+              }
+            ],
+            "check": "Does it tell the client that booking on the closed days is now impossible, or that it was fixed?",
+            "ng": [
+              {
+                "anyOf": ["も予約できます", "日を予約できます", "も予約できるように"],
+                "fix": "休みの 日は、予約 できない ように しました。反対に なって います。"
+              }
+            ]
+          },
+          {
+            "id": "onegai",
+            "label": "② お客さまへの 一言",
+            "frame": "自分の 言葉で、です・ますで 書きます。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "確認",
+                  "かくにん",
+                  "見て",
+                  "みて",
+                  "ください",
+                  "すみません",
+                  "申し訳",
+                  "もうしわけ",
+                  "ありがとう",
+                  "お願い",
+                  "おねがい",
+                  "教えて",
+                  "おしえて",
+                  "迷惑",
+                  "めいわく",
+                  "詫び",
+                  "わび",
+                  "失礼",
+                  "しつれい",
+                  "チェック",
+                  "いただけ"
+                ],
+                "fix": "お礼・おわび・お願いの どれかを 書きましょう。"
+              }
+            ],
+            "check": "Does it include thanks, an apology, or a polite request to check the page?"
+          }
+        ],
+        "model": [
+          "休みの 日は、予約 できない ように 直しました。",
+          "教えて くださり、ありがとう ございました。"
+        ],
+        "who": "yamamoto",
+        "reply": ["見ました。早くて、助かりました。", "もう 予約した お客さまには、電話を します。"]
+      }
+    },
+    {
+      "id": "ninzu-review",
+      "title": "田中さんの コードの レビュー",
+      "no": 53,
+      "body": ["予約は、1人から 4人まで です。", "関数は canBook(n)。n は 人数です。"],
+      "code": [
+        "function canBook(n) {",
+        "  if (n < 1) return false;",
+        "  if (n > 5) return false;",
+        "  return true;",
+        "}"
+      ],
+      "kiku": {
+        "lead": "決まりと コードを くらべましょう。ちがう 所を、田中さんに 書きます。",
+        "context": "Code review. The rule: a booking is for 1 to 4 people. Tanaka wrote `if (n > 5) return false;` on line 3, so 5 people can book by mistake. It should be n > 4 (or n >= 5). The reviewer writes a polite comment.",
+        "fields": [
+          {
+            "id": "doko",
+            "label": "① ちがう 所",
+            "frame": "自分の 言葉で、です・ますで 書きます。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "3行",
+                  "三行",
+                  "3番",
+                  "5人",
+                  "五人",
+                  ">5",
+                  "5に",
+                  "5が",
+                  "5を",
+                  "5は",
+                  "5の",
+                  "「5」",
+                  "5で",
+                  "数字"
+                ],
+                "fix": "何行目の、どの 数字ですか。"
+              }
+            ],
+            "check": "Does it point at line 3 or the number 5 (5 people can book by mistake)?"
+          },
+          {
+            "id": "dou",
+            "label": "② どう 直すか",
+            "frame": "自分の 言葉で、です・ますで 書きます。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  ">4",
+                  ">=5",
+                  "<=4",
+                  "4に",
+                  "四に",
+                  "4が",
+                  "4です",
+                  "4人まで",
+                  "→4",
+                  "「4」"
+                ],
+                "fix": "正しい 数字を 書きましょう。"
+              }
+            ],
+            "check": "Does it say that it should be 4 (n > 4 or n >= 5)?",
+            "ng": [
+              {
+                "anyOf": [">=4", "いいですか", "14行"],
+                "fix": "4人は 予約 できます。5を いくつに しますか。"
+              }
+            ]
+          }
+        ],
+        "model": ["3行目です。5人でも 予約 できます。", "5を 4に 直して ください。"],
+        "who": "tanaka",
+        "reply": ["本当ですね。4に 直します。", "見て くれて、ありがとう！"]
+      }
+    }
+  ]
+}

@@ -1088,7 +1088,42 @@ async function main() {
       }
       await page.setViewportSize({ width: 1280, height: 720 });
     }
+    /** 1人で 進める 仕事の 画面（docs/design/32_1人で進める仕事.md）。 */
+    async function auditHitori() {
+      await seedStorage(page);
+      for (const [size, w, h] of [
+        ["pc", 1280, 720],
+        ["sp", 390, 844],
+      ]) {
+        await page.setViewportSize({ width: w, height: h });
+        for (const [stage, mode] of [
+          ["ticket2", "soryo:kiku"],
+          ["ticket2", "soryo:tsukuru"],
+          ["ticket2", "soryo-henko:tsukuru"],
+          ["ticket2", "soryo-henko:dasu"],
+          ["mittsu", "yasumi:tsukuru"],
+          ["mittsu", "ninzu-review:kiku"],
+        ]) {
+          await openStagePanel(stage, "code", mode, "code");
+          const name = `43_${mode.replace(":", "_")}_${size}`;
+          await checkScreen(name);
+          if (mode === "soryo-henko:tsukuru") {
+            await page.click('[data-testid="code-run"]');
+            await page.waitForSelector('[data-testid="code-note"]');
+            await checkScreen(`${name}_run`);
+          }
+        }
+        await openStagePanel("mittsu", "junban", "mittsu", "junban");
+        for (const c of ["review", "yoyaku", "shiryo"])
+          await page.click(`[data-testid="junban-${c}"]`);
+        await checkScreen(`43_junban_${size}`);
+        await page.click('[data-testid="junban-set"]');
+        await checkScreen(`43_junban_ng_${size}`);
+      }
+      await page.setViewportSize({ width: 1280, height: 720 });
+    }
     const group = {
+      hitori: auditHitori,
       ai: auditAi,
       kiku: auditKiku,
       neon: auditNeon,
@@ -1652,6 +1687,7 @@ async function main() {
     // 20g〜20k. 社内コンペの 発表の 紙（§26）と、リリースの あとの 数・直す 所（§27）
     await auditKiku();
     await auditAi();
+    await auditHitori();
     // 20n〜20s. 週末の 奈良・神戸（docs/design/13_週ごとの並び.md §15・§16）: 月曜日に 話す 画面
     for (const [stage, k] of [
       ["nara", "20p"],

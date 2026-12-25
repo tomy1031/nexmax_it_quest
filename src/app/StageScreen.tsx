@@ -65,6 +65,8 @@ import aobaSeiriJson from "@content/stages/aoba-seiri.json";
 import aobaMiseruJson from "@content/stages/aoba-miseru.json";
 import aobaUchiawaseJson from "@content/stages/aoba-uchiawase.json";
 import aobaKokaiJson from "@content/stages/aoba-kokai.json";
+import ticket2Json from "@content/stages/ticket2.json";
+import mittsuJson from "@content/stages/mittsu.json";
 import idoChosaJson from "@content/stages/ido-chosa.json";
 import sekkeiJson from "@content/stages/sekkei.json";
 import testJson from "@content/stages/test.json";
@@ -160,6 +162,8 @@ const STAGES: Record<string, StageFile> = {
   "aoba-miseru": aobaMiseruJson as StageFile,
   "aoba-uchiawase": aobaUchiawaseJson as StageFile,
   "aoba-kokai": aobaKokaiJson as StageFile,
+  ticket2: ticket2Json as StageFile,
+  mittsu: mittsuJson as StageFile,
   sekkei: sekkeiJson as StageFile,
   test: testJson as StageFile,
   youken: youkenJson as StageFile,
