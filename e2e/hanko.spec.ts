@@ -1,7 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { playLines } from "./kiku-common";
 import { play, quest, runLife, SHOTS, startStage, voiceTalk, writeTalk } from "./life-common";
-import { openStage, passWordPreview } from "./helpers";
+import { openStage, passListening, passWordPreview } from "./helpers";
 
 /**
  * 日本の 生活「印鑑を 作る」（docs/design/27_買い物と印鑑.md）。
@@ -93,10 +92,7 @@ test("印鑑を 作る ステージを 最後まで 通し、修了証と 郵便
     },
     panel: async (id, mode) => {
       if (id === "listening-lines") {
-        await playLines(page, mode, (n) => shot(page, `kiku-${n}`));
-        await page.evaluate(() => {
-          delete (window as unknown as { __fakeLive?: unknown }).__fakeLive;
-        });
+        await passListening(page, mode);
         return true;
       }
       if (id === "talk") {

@@ -3,8 +3,8 @@ import { mkdirSync } from "node:fs";
 import { listeningData, openStage, passListening, passWordPreview } from "./helpers";
 
 /**
- * 各所の 聞く 練習（docs/design/16_社長の話.md §11）。代表の 3本（朝礼・説明・留守番電話）を 最初から 最後まで 打つ。
- * どの 文も 打つ 前は 絵へ 進めない（選ぶだけで 進める 形に しない）こと、記録・メモ・「聞く 練習」の 一覧も 見る。
+ * 各所の 聞く 練習（docs/design/16_社長の話.md §12）。代表の 4本（朝礼・説明・ポイント・留守番電話）を 最初から 最後まで 打つ。
+ * 打つ 前は 問題へ 進めない（選ぶだけで 進める 形に しない）こと、記録・メモ・「聞く 練習」の 一覧も 見る。
  */
 const SHOTS = "e2e-screens";
 mkdirSync(SHOTS, { recursive: true });
@@ -98,11 +98,12 @@ async function walkTo(page: Page, id: string): Promise<void> {
 const CASES = [
   { stage: "sekkei", from: "s01-hyo", id: "chorei-sekkei", wrong: 1 },
   { stage: "security", from: "s01-seki", id: "security-yakusoku" },
+  { stage: "horenso", from: "s04-kotoba", id: "horenso-point" },
   { stage: "shogai", from: "s01-renraku", id: "shogai-rusuden" },
 ] as const;
 
 for (const c of CASES) {
-  test(`${c.stage}: ${c.id} を 全部の 文で 打って 終わる`, async ({ page }) => {
+  test(`${c.stage}: ${c.id} を 全体で 聞いて 打って 終わる`, async ({ page }) => {
     test.setTimeout(10 * 60_000);
     await setup(page);
     await openStage(page, `/stage/${c.stage}?fast=1&from=${c.from}`);
@@ -114,7 +115,7 @@ for (const c of CASES) {
       ...("wrong" in c ? { wrong: c.wrong } : {}),
     });
     await expect.poll(async () => (await play(page)).panel?.mode ?? null).not.toBe(c.id);
-    const lines = listeningData(c.id).script.length;
+    const { questions, actions } = listeningData(c.id).lines;
     const memo = await page.evaluate(
       (id) =>
         (window as unknown as { __quest: { play(): { memos: { id: string }[] } } }).__quest
@@ -122,7 +123,7 @@ for (const c of CASES) {
           .memos.some((m) => m.id === `kiku-${id}`),
       c.id,
     );
-    // 分かった ことが メモに 入り、先生の 画面に 出る 記録も 残る（打つ・絵）
+    // 分かった ことが メモに 入り、先生の 画面に 出る 記録も 残る（打つ・問題・行動）
     expect(memo).toBe(true);
     await expect
       .poll(
@@ -136,7 +137,7 @@ for (const c of CASES) {
           ),
         { timeout: 30_000 },
       )
-      .toBeGreaterThanOrEqual(lines * 2);
+      .toBeGreaterThanOrEqual(1 + questions.length + actions.length);
   });
 }
 
@@ -161,9 +162,9 @@ test("「聞く 練習」の 一覧: ステージ選択から 入り、終えた
   await expect(page.getByTestId("listen-list")).toBeVisible();
   // もう 一度 入ると、はじめから 打つ（答えが 見えた まま に しない）
   await page.goto("/listen/chorei-sekkei");
-  await expect(page.getByTestId("listen-best-0")).toHaveAttribute("data-value", "100");
+  await expect(page.getByTestId("listen-best")).toHaveAttribute("data-value", "100");
   await page.getByTestId("lines-start").click();
-  // はじめから 開いて いる「ます」の 分だけ（50％より 下）。絵へは まだ 進めない
+  // はじめから 開いて いる「ます」の 分だけ（50％より 下）。問題へは まだ 進めない
   await expect(page.getByTestId("lines-percent")).not.toHaveAttribute("data-value", "100");
-  await expect(page.getByTestId("lines-to-picture")).toBeDisabled();
+  await expect(page.getByTestId("lines-to-questions")).toBeDisabled();
 });

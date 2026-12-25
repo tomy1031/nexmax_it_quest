@@ -1,7 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { playLines } from "./kiku-common";
 import { mkdirSync, readFileSync } from "node:fs";
-import { passWordPreview } from "./helpers";
+import { passListening, passWordPreview } from "./helpers";
 
 /**
  * 自社開発：リリースの あと（docs/design/19_案件の構成.md §27）。
@@ -288,8 +287,10 @@ async function runStage(page: Page, stuck: boolean) {
         else if (key === "tsutaeru:qr-seal") await tsutaeru(page, stuck);
         else if (key === "nmchat:post:qr-seal") await post(page, stuck);
         else if (key === "listening-lines:shacho-owari")
-          await playLines(page, "shacho-owari", (n) =>
-            stuck ? Promise.resolve() : shot(page, `kiku-${n}`),
+          await passListening(
+            page,
+            "shacho-owari",
+            stuck ? {} : { shots: `${SHOTS}/release-kiku` },
           );
         else if (key === "furikaeri:owari") await furikaeri(page, stuck);
         else if (key === "wrap-report:hatarakikata") await hataraki(page, stuck);

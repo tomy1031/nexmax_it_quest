@@ -25,6 +25,7 @@ import { SunbeamPatch, WallAoStrip } from "@/factory/wood-texture";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { sceneDay } from "@/lib/season";
 import { t } from "@/lib/t";
+import { useListenTalk } from "@/lib/listening/stage-store";
 import { usePlay } from "@/stages/play-store";
 import { BosaiParts } from "@/stages/stage2/bosai-parts";
 import { BOSAI_ANCHORS, BOSAI_SHOTS } from "@/stages/stage2/bosai-shots";
@@ -66,14 +67,14 @@ import { IRAI_SHOTS } from "@/stages/stage2/irai-shots";
 import { TicketParts } from "@/stages/stage2/ticket-parts";
 import { TICKET_SHOTS } from "@/stages/stage2/ticket-shots";
 import {
-  CHOREI_HOUKOKU_RISA,
   HendyAtShigotoMap,
   SHIGOTO_SHOTS,
   ShigotoWallMap,
   useHendyAtShigotoMap,
   useShigotoMapView,
 } from "@/stages/stage2/shigoto-parts";
-import { DeskRisa, KeihiParts } from "@/stages/stage2/keihi-parts";
+import { ChoreiPeople } from "@/stages/stage2/chorei-people";
+import { KeihiParts } from "@/stages/stage2/keihi-parts";
 import { OfficeManga } from "@/stages/stage2/manga-parts";
 import { MANGA_SHOTS } from "@/stages/stage2/manga-shots";
 import { KEIHI_SHOTS } from "@/stages/stage2/keihi-shots";
@@ -545,6 +546,7 @@ export function OfficeFloorScene() {
   const low = useSettings((s) => s.quality) === "low";
   const coworkerLook = useMemo(() => ({ ...npcLook(2, "suit"), bag: false }), []);
 
+  const hendyHeard = useListenTalk("hendy");
   const hendyMotion: ChibiMotion =
     hendyCalling || (testerActive && hendyState === "phone")
       ? "calling"
@@ -552,7 +554,7 @@ export function OfficeFloorScene() {
         ? "talking"
         : testerActive && hendyState === "busy"
           ? "writing"
-          : line?.who === "hendy"
+          : line?.who === "hendy" || hendyHeard
             ? "talking"
             : hendyTyping
               ? "writing"
@@ -1115,8 +1117,8 @@ export function OfficeFloorScene() {
       {hendyAtMap && <HendyAtMap />}
       <ShigotoWallMap />
       {hendyAtShigoto && <HendyAtShigotoMap />}
-      {/* 配属の 日の 朝礼: りささんも ヘンディさんの となりで 話す */}
-      {stageId === "stage3" && sectionId === "s01-haizoku" && <DeskRisa at={CHOREI_HOUKOKU_RISA} />}
+      {/* 朝礼: りささん・奥田さんも ヘンディさんの となりで 話す */}
+      <ChoreiPeople />
       {stageId === "ido-release" && <ReleaseScreen />}
       {stageId === "sekkei" && sectionId !== "s01-hyo" && <SekkeiScreen />}
       {marineBoard && <MarineScreen kind={marineBoard} />}

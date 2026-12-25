@@ -1,5 +1,5 @@
 {
-  "$comment": "1文ずつ 聞いて 打つ 練習（docs/design/16_社長の話.md §11）。壁の「仕事の 地図」の 前で、ヘンディさんに 聞く（docs/design/24_レクチャーの時間.md §12-2）。すぐ あとの 会話で「今度の 仕事は どの タイプか」を 答える。事実は 教材「会社の 就業形態」と 同じ。",
+  "$comment": "全体を 聞いて うめる 練習（docs/design/16_社長の話.md §11）。壁の「仕事の 地図」の 前で、ヘンディさんに 聞く（docs/design/24_レクチャーの時間.md §12-2）。すぐ あとの 会話で「今度の 仕事は どの タイプか」を 答える。事実は 教材「会社の 就業形態」と 同じ。",
   "id": "ses-shigoto",
   "title": "3つの 仕事の タイプ",
   "focus": "どうして、ほかの 会社に 行きますか。",
@@ -87,133 +87,97 @@
         "en": "in-house product development"
       }
     ],
-    "works": [
+    "questions": [
       {
+        "question": "SESは、どれですか。",
+        "line": 1,
         "picture": {
           "options": [
             {
-              "id": "hitotsu",
-              "label": "1つ",
-              "icons": ["1️⃣"]
-            },
-            {
-              "id": "mittsu",
-              "label": "3つ",
-              "icons": ["1️⃣", "2️⃣", "3️⃣"]
-            },
-            {
-              "id": "futatsu",
-              "label": "2つ",
-              "icons": ["1️⃣", "2️⃣"]
-            }
-          ],
-          "answer": "mittsu"
-        }
-      },
-      {
-        "picture": {
-          "options": [
-            {
-              "id": "ie",
-              "label": "自分の 家",
-              "icons": ["🏠", "🧑‍💻"]
-            },
-            {
-              "id": "gakko",
-              "label": "学校",
-              "icons": ["🏫", "🧑‍💻"]
-            },
-            {
-              "id": "okyaku",
-              "label": "お客さまの 会社",
-              "icons": ["🏬", "🧑‍💻"]
-            }
-          ],
-          "answer": "okyaku"
-        }
-      },
-      {
-        "picture": {
-          "options": [
-            {
-              "id": "tanomareta",
+              "id": "jutaku",
               "label": "たのまれた 物を 作る",
-              "icons": ["🙋", "📝", "📦"]
+              "image": "/img/words/jutakukaihatsu.webp"
             },
             {
-              "id": "ryori",
-              "label": "料理を 作る",
-              "icons": ["🍳", "🍚"]
-            },
-            {
-              "id": "kau",
-              "label": "物を 買う",
-              "icons": ["🛒", "💴"]
-            }
-          ],
-          "answer": "tanomareta"
-        }
-      },
-      {
-        "picture": {
-          "options": [
-            {
-              "id": "naosu",
-              "label": "車を 直す",
-              "icons": ["🚗", "🔧"]
-            },
-            {
-              "id": "jibun",
+              "id": "jisha",
               "label": "自分の 会社の 物を 作る",
-              "icons": ["🏢", "💡", "📱"]
+              "image": "/img/words/jishakaihatsu.webp"
             },
             {
-              "id": "okuru",
-              "label": "荷物を 送る",
-              "icons": ["📦", "✉️"]
+              "id": "ses",
+              "label": "お客さまの 会社で 働く",
+              "image": "/img/words/ses.webp"
             }
           ],
-          "answer": "jibun"
+          "answer": "ses"
         }
       },
       {
+        "question": "受託開発は、どれですか。",
+        "line": 2,
         "picture": {
           "options": [
             {
-              "id": "yasumi",
-              "label": "家で 休む",
-              "icons": ["🏠", "🛌"]
+              "id": "jutaku",
+              "label": "たのまれた 物を 作る",
+              "image": "/img/words/jutakukaihatsu.webp"
             },
             {
-              "id": "tabemono",
-              "label": "いろいろな 食べ物",
-              "icons": ["🍜", "🍱", "🍞"]
+              "id": "ses",
+              "label": "お客さまの 会社で 働く",
+              "image": "/img/words/ses.webp"
             },
             {
-              "id": "iroiro",
-              "label": "いろいろな 会社",
-              "icons": ["🏬", "🏦", "🏥"]
+              "id": "jisha",
+              "label": "自分の 会社の 物を 作る",
+              "image": "/img/words/jishakaihatsu.webp"
             }
           ],
-          "answer": "iroiro"
-        },
-        "action": {
-          "question": "どうして、ほかの 会社に 行きますか。",
+          "answer": "jutaku"
+        }
+      },
+      {
+        "question": "自社開発は、どれですか。",
+        "line": 3,
+        "picture": {
           "options": [
             {
-              "text": "会社を やめるから"
+              "id": "ses",
+              "label": "お客さまの 会社で 働く",
+              "image": "/img/words/ses.webp"
             },
             {
-              "text": "お客さまの 会社で 働く 仕事だから",
-              "correct": true
+              "id": "jisha",
+              "label": "自分の 会社の 物を 作る",
+              "image": "/img/words/jishakaihatsu.webp"
             },
             {
-              "text": "会社が 遠いから"
+              "id": "jutaku",
+              "label": "たのまれた 物を 作る",
+              "image": "/img/words/jutakukaihatsu.webp"
             }
           ],
-          "ok": "正解です。SESは、お客さまの 会社で 働きます。",
-          "ng": "不正解です。SESは、お客さまの 会社で 働く 仕事です。"
+          "answer": "jisha"
         }
+      }
+    ],
+    "actions": [
+      {
+        "question": "どうして、ほかの 会社に 行きますか。",
+        "options": [
+          {
+            "text": "会社を やめるから"
+          },
+          {
+            "text": "お客さまの 会社で 働く 仕事だから",
+            "correct": true
+          },
+          {
+            "text": "会社が 遠いから"
+          }
+        ],
+        "ok": "正解です。SESは、お客さまの 会社で 働きます。",
+        "ng": "不正解です。SESは、お客さまの 会社で 働く 仕事です。"
       }
     ]
   },

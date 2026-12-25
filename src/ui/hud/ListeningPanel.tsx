@@ -1144,7 +1144,7 @@ export function WorkImage({ src, className }: { src: string; className?: string 
 export function Feedback({ ok, text }: { ok: boolean; text: string }) {
   return (
     <p
-      className={`pop rounded-2xl border-2 px-3 py-1 text-base font-extrabold ${ok ? "border-[#23a86b] bg-[#ecfdf3] text-[#115235]" : "border-[#e25868] bg-[#fff2f2] text-[#7a1e28]"}`}
+      className={`pop rounded-2xl border-2 px-3 pt-1.5 pb-0.5 text-base leading-[1.75] font-extrabold ${ok ? "border-[#23a86b] bg-[#ecfdf3] text-[#115235]" : "border-[#e25868] bg-[#fff2f2] text-[#7a1e28]"}`}
       data-testid={ok ? "work-ok" : "work-ng"}
     >
       {ok ? "✓ " : "× "}

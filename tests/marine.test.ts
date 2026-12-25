@@ -1,6 +1,6 @@
 import { FURIGANA } from "@/lib/furigana-index";
 import { LISTENINGS } from "@/lib/listening/content";
-import { canOpenPicture, linePercent, startLine, submitHeard } from "@/lib/listening/lines";
+import { canOpenQuestions, linePercent, startLine } from "@/lib/listening/lines";
 import { annotateRuby } from "@/lib/text/furigana";
 import { describe, expect, it } from "vitest";
 import { initMeeting, judgeQuestion, meetingContent } from "../src/lib/meeting";
@@ -22,6 +22,7 @@ import {
   yokenDoc,
 } from "../src/lib/marine";
 import type { MarineRule } from "../src/content/schema";
+import { submitHeard } from "./listening-one";
 
 /** 受託：要件定義の 後半（docs/design/19_案件の構成.md §19）。 */
 
@@ -203,7 +204,7 @@ describe("数字を 読む", () => {
   );
 });
 
-// ── 聞く 練習（1文ずつ。聞いて 書く → 絵で 確かめる） ──
+// ── 聞く 練習（全体を 聞いて 書く → 中身の 問題） ──
 describe("受託の 聞く 練習", () => {
   const files = Object.values(LISTENINGS).filter((f) => f.id.startsWith("mg-"));
   it("6〜8文で、行動の 問いは 2つまで", () => {
@@ -211,22 +212,23 @@ describe("受託の 聞く 練習", () => {
     for (const f of files) {
       expect(f.script.length).toBeGreaterThanOrEqual(6);
       expect(f.script.length).toBeLessThanOrEqual(8);
-      expect(f.lines!.works.filter((w) => w.action).length).toBeLessThanOrEqual(2);
+      expect(f.lines!.actions.length).toBeLessThanOrEqual(2);
     }
   });
-  it("書かないと 絵は 開かない。文を 書けば 100% に なる（ひらがなでも よい）", () => {
+  it("書かないと 問題は 開かない。文を 書けば 100% に なる（ひらがなでも よい）", () => {
     for (const f of files)
       f.script.forEach((l, i) => {
         const start = startLine(f, i);
         const rate = f.lines!.unlockRate;
-        expect(canOpenPicture(linePercent(start), rate, false), l.text).toBe(false);
+        expect(canOpenQuestions(linePercent(start), rate, false), l.text).toBe(false);
         expect(linePercent(submitHeard(start, l.text).state), l.text).toBe(100);
         const kana = annotateRuby(l.text, FURIGANA)
           .map((x) => x.reading ?? x.text)
           .join("");
-        expect(canOpenPicture(linePercent(submitHeard(start, kana).state), rate, false), kana).toBe(
-          true,
-        );
+        expect(
+          canOpenQuestions(linePercent(submitHeard(start, kana).state), rate, false),
+          kana,
+        ).toBe(true);
       });
   });
   it("図・案の 作業の 資料が、聞いた メモに なって いる", () => {

@@ -1,5 +1,5 @@
 {
-  "$comment": "1文ずつ 聞いて 打つ 練習（docs/design/16_社長の話.md §11）。ミーティングの 録音を もう 一度 聞く。聞いた「必ず」「できれば」「相談中」で、すぐ あとの 白板の カードを 分ける。",
+  "$comment": "全体を 聞いて うめる 練習（docs/design/16_社長の話.md §11）。ミーティングの 録音を もう 一度 聞く。聞いた「必ず」「できれば」「相談中」で、すぐ あとの 白板の カードを 分ける。",
   "id": "aoba-kibou",
   "title": "山本社長の 希望",
   "focus": "必ず いる 物は 何ですか。あとでも いい 物は 何ですか。",
@@ -94,52 +94,10 @@
         "en": "requirements"
       }
     ],
-    "works": [
+    "questions": [
       {
-        "picture": {
-          "options": [
-            {
-              "id": "yubin",
-              "label": "手紙",
-              "image": "/img/words/yubin.webp"
-            },
-            {
-              "id": "form",
-              "label": "フォーム",
-              "image": "/img/words/form.webp"
-            },
-            {
-              "id": "denwa",
-              "label": "電話",
-              "image": "/img/words/denwa.webp"
-            }
-          ],
-          "answer": "form"
-        }
-      },
-      {
-        "picture": {
-          "options": [
-            {
-              "id": "hitotsu",
-              "label": "1つの 仕事",
-              "icons": ["🍵"]
-            },
-            {
-              "id": "mittsu",
-              "label": "3つの 仕事",
-              "icons": ["🍵", "🏪", "🚚"]
-            },
-            {
-              "id": "futatsu",
-              "label": "2つの 仕事",
-              "icons": ["🍵", "➕", "🏪"]
-            }
-          ],
-          "answer": "futatsu"
-        }
-      },
-      {
+        "question": "必ず 書く ことは、何ですか。",
+        "line": 2,
         "picture": {
           "options": [
             {
@@ -159,26 +117,11 @@
             }
           ],
           "answer": "kyuryo"
-        },
-        "action": {
-          "question": "「給料」の カードは、どこに 置きますか。",
-          "options": [
-            {
-              "text": "必ず",
-              "correct": true
-            },
-            {
-              "text": "できれば"
-            },
-            {
-              "text": "あとで"
-            }
-          ],
-          "ok": "正解です。社長は「必ず」と 言いました。",
-          "ng": "不正解です。社長は「必ず」と 言いました。"
         }
       },
       {
+        "question": "できれば、どの 色が いいですか。",
+        "line": 3,
         "picture": {
           "options": [
             {
@@ -201,28 +144,8 @@
         }
       },
       {
-        "picture": {
-          "options": [
-            {
-              "id": "mise",
-              "label": "プノンペンの 店",
-              "icons": ["🇰🇭", "🏪", "💬"]
-            },
-            {
-              "id": "osaka",
-              "label": "大阪の 駅",
-              "icons": ["🚉", "💬"]
-            },
-            {
-              "id": "yama",
-              "label": "山の 話",
-              "icons": ["⛰️", "💬"]
-            }
-          ],
-          "answer": "mise"
-        }
-      },
-      {
+        "question": "英語の ページは、どう なりましたか。",
+        "line": 5,
         "picture": {
           "options": [
             {
@@ -243,6 +166,25 @@
           ],
           "answer": "sodan"
         }
+      }
+    ],
+    "actions": [
+      {
+        "question": "「給料」の カードは、どこに 置きますか。",
+        "options": [
+          {
+            "text": "必ず",
+            "correct": true
+          },
+          {
+            "text": "できれば"
+          },
+          {
+            "text": "あとで"
+          }
+        ],
+        "ok": "正解です。社長は「必ず」と 言いました。",
+        "ng": "不正解です。社長は「必ず」と 言いました。"
       }
     ]
   },

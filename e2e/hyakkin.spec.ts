@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { playLines } from "./kiku-common";
+import { passListening } from "./helpers";
 import {
   fakeRate,
   play,
@@ -55,12 +55,7 @@ test("100円ショップの ステージを 最初から 最後まで 通す（�
       if (id === "listening-lines") {
         // 値段を くらべる 画面の 前は、レートを 読まない
         expect(rate.count).toBe(0);
-        await playLines(page, mode, (n) =>
-          page.screenshot({ path: `${SHOTS}/hyakkin-kiku-${n}.png` }),
-        );
-        await page.evaluate(() => {
-          delete (window as unknown as { __fakeLive?: unknown }).__fakeLive;
-        });
+        await passListening(page, mode);
         return true;
       }
       if (id !== "talk") return false;

@@ -116,7 +116,7 @@ export async function enterPlanetArea(page: Page, areaId: string): Promise<void>
 
 interface ListeningData {
   script: { text: string }[];
-  lines: { works: { action?: unknown }[] };
+  lines: { questions: { line: number }[]; actions: unknown[] };
 }
 
 /** 聞く 練習の 教材（content/listenings/<id>.json）。 */
@@ -125,21 +125,29 @@ export const listeningData = (id: string): ListeningData =>
     readFileSync(new URL(`../content/listenings/${id}.json`, import.meta.url), "utf8"),
   ) as ListeningData;
 
+export interface ListeningOptions {
+  /** 写真の 置き場所と 名前の 頭。 */
+  shots?: string;
+  /** 50％を こえた ところで 問題へ 進む（無ければ 100％まで 打つ）。 */
+  half?: boolean;
+  /** わざと まちがえる 問題・行動（0 から）。 */
+  wrong?: number;
+  wrongAction?: number;
+}
+
 /**
- * 1文ずつ 聞いて 打つ 練習（panel「listening-lines」。docs/design/16_社長の話.md §11）を 最初から 最後まで 通す。
- * 声は にせ（window.__fakeLive）。どの 文も 打って 100％に してから、正しい 絵（と 行動）を 選んで 閉じる。
- * shots を 渡すと、はじめ・打つ 画面・絵・行動・まとめの 写真を 撮る。wrong の 文では、絵を 1回 まちがえる。
+ * 全体を 聞いて うめる 練習（panel「listening-lines」。docs/design/16_社長の話.md §12）を 最初から 最後まで 通す。
+ * 声は にせ（window.__fakeLive）。打つ 前は 問題へ 進めない ことも 見る（選ぶだけで 進める 練習に しない）。
  */
 export async function passListening(
   page: Page,
   id: string,
-  o: { shots?: string; wrong?: number } = {},
+  o: ListeningOptions = {},
 ): Promise<void> {
   const data = listeningData(id);
-  const last = data.script.length - 1;
   const shot = async (name: string) => {
     if (!o.shots) return;
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(500);
     await page.screenshot({ path: `${o.shots}-${name}.png` });
   };
   // 声の にせは この 練習の 間だけ（「キーが 無い 人」の テストの 道を 変えない ように、おわったら 外す）
@@ -152,38 +160,60 @@ export async function passListening(
   await page.getByTestId("lines-intro").waitFor();
   await shot("listen-0-intro");
   await page.getByTestId("lines-start").click();
-  for (let i = 0; i <= last; i += 1) {
-    await page.getByTestId("lines-stage-hear").waitFor();
-    // 打つ 前は 絵へ 進めない（選ぶだけで 進める 練習に しない）
-    if (await page.getByTestId("lines-to-picture").isEnabled())
-      throw new Error(`${id} の ${i + 1}文目: 打つ 前に 絵へ 進める`);
-    if (i === 0) await shot("listen-1-hear");
-    await page.getByTestId("lines-input").fill(data.script[i]!.text);
+  await page.getByTestId("lines-stage-hear").waitFor();
+  const toQuestions = page.getByTestId("lines-to-questions");
+  if (await toQuestions.isEnabled()) throw new Error(`${id}: 打つ 前に 問題へ 進める`);
+  if ((await page.getByTestId("lines-line-0").count()) > 0)
+    throw new Error(`${id}: 全体を 聞く 前に 文ごとに 聞ける`);
+  const send = async (text: string) => {
+    await page.getByTestId("lines-input").fill(text);
     await page.getByTestId("lines-submit").click();
+    await page.waitForTimeout(80);
+  };
+  await send("ぬぬぬ");
+  await page.locator('[data-testid=lines-result] [data-kind="miss"]').waitFor();
+  await shot("listen-1-hear");
+  for (const { text } of data.script) {
+    if (o.half && (await toQuestions.isEnabled())) break;
+    await send(text);
+  }
+  if (!o.half)
     await page
       .locator('[data-testid=lines-percent][data-value="100"]')
       .waitFor({ timeout: 10_000 });
-    await page.getByTestId("lines-to-picture").click();
-    await page.getByTestId("lines-stage-picture").waitFor();
-    await shot(`listen-2-picture-${i}`);
-    if (o.wrong === i) {
-      await page.locator("[data-testid^=lines-picture-]:not([data-correct])").first().click();
-      await page.getByTestId("lines-answer-text").waitFor();
-      await shot("listen-2-picture-ng");
-    } else await page.locator("[data-testid^=lines-picture-][data-correct]").click();
+  await page.getByTestId("lines-line-0").waitFor();
+  await shot("listen-2-open");
+  await toQuestions.click();
+  for (let i = 0; i < data.lines.questions.length; i += 1) {
+    await page.locator(`[data-testid=lines-stage-question][data-at="${i}"]`).waitFor();
+    if (i === 0) await shot("listen-3-question");
+    const right = o.wrong !== i;
+    await page
+      .locator(`[data-testid^=lines-picture-]${right ? "[data-correct]" : ":not([data-correct])"}`)
+      .first()
+      .click();
+    await page.getByTestId(right ? "work-ok" : "work-ng").waitFor();
+    // 答えの ある 文を 見せて、もう 一度 聞ける
+    await page.getByTestId("lines-answer-text").waitFor();
+    if (i === 0) await page.getByTestId("lines-hear-answer").click();
+    await shot(`listen-4-answer-${i}`);
     await page.getByTestId("lines-next").click();
-    if (data.lines.works[i]!.action) {
-      await page.getByTestId("lines-stage-action").waitFor();
-      await shot("listen-3-action");
-      await page.locator("button[data-testid^=lines-action-][data-correct]").click();
-      await page.getByTestId("lines-next").click();
-    }
-    await page.getByTestId("lines-done").waitFor();
-    if (i === 1) await shot("listen-4-done");
-    await page.getByTestId("lines-next-line").click();
+  }
+  for (let i = 0; i < data.lines.actions.length; i += 1) {
+    await page.locator(`[data-testid=lines-stage-action][data-at="${i}"]`).waitFor();
+    const right = o.wrongAction !== i;
+    await page
+      .locator(
+        `button[data-testid^=lines-action-]${right ? "[data-correct]" : ":not([data-correct])"}`,
+      )
+      .first()
+      .click();
+    await page.getByTestId(right ? "work-ok" : "work-ng").waitFor();
+    await shot(`listen-5-action-${i}`);
+    await page.getByTestId("lines-next").click();
   }
   await page.getByTestId("lines-finish").waitFor();
-  await shot("listen-5-finish");
+  await shot("listen-6-finish");
   if (added)
     await page.evaluate(() => {
       delete (window as unknown as { __fakeLive?: unknown }).__fakeLive;

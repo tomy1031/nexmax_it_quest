@@ -41,6 +41,124 @@
   ],
   "sections": [
     {
+      "id": "s00-panya",
+      "chapter": 1,
+      "title": "パン屋の 悩みを 聞く",
+      "scene": "panya",
+      "spawn": "door",
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "会社へ 行く 前に、パンを 買います。"
+        },
+        {
+          "t": "objective",
+          "text": "パン屋の 店長と 話そう",
+          "target": "tenshu",
+          "arrow": true,
+          "hints": ["おくに いる、白い 服の 人を クリックしましょう。"],
+          "ladder": {
+            "words": ["shitsumon"],
+            "look": {
+              "target": "tenshu",
+              "text": "店の おくを 見ましょう。"
+            },
+            "near": "カウンターの むこうに いる 人です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:tenshu"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "tenshu"
+        },
+        {
+          "t": "say",
+          "who": "panya",
+          "text": "おはよう ございます。いつもの パンですね。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "はい、お願いします。今日も お元気ですか。"
+        },
+        {
+          "t": "say",
+          "who": "panya",
+          "text": "ええ。でも、仕事で 困って います。"
+        },
+        {
+          "t": "say",
+          "who": "panya",
+          "text": "ITの 会社の 人ですよね。聞いて くれますか。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "はい、聞かせて ください。"
+        },
+        {
+          "t": "focus",
+          "target": "listen-panya-nayami"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "panya-nayami"
+        },
+        {
+          "t": "focus",
+          "target": "tenshu"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "聞いた ことを、自分の 言葉で 確かめましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "panya-kakunin"
+        },
+        {
+          "t": "say",
+          "who": "panya",
+          "text": "聞いて くれて、ありがとう。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "困って いる ことと、したい ことを 聞きましたね。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "これが、要件定義の はじめです。"
+        },
+        {
+          "t": "say",
+          "who": "panya",
+          "text": "はい、パンです。行ってらっしゃい！"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    },
+    {
       "id": "s01-mail",
       "chapter": 1,
       "title": "メールを 読む",
@@ -504,6 +622,12 @@
           "t": "panel",
           "id": "research",
           "mode": "mg"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "パン屋の ときと 同じです。困って いる ことを 聞きます。"
         },
         {
           "t": "say",

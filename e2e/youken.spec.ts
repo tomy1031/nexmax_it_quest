@@ -1,13 +1,18 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { STAGE_TEST_TIMEOUT, STAGE_TIME, STEP_TIMEOUT, passWordPreview } from "./helpers";
+import {
+  STAGE_TEST_TIMEOUT,
+  STAGE_TIME,
+  STEP_TIMEOUT,
+  passListening,
+  passWordPreview,
+} from "./helpers";
 import { atStep, quiz, rescue, show, sort, write } from "./marine-common";
 import { komaruSort, komaruTyped } from "./komaru-common";
-import { playLines } from "./lines-common";
 
 /**
  * 仕事「受託：要件定義」の 前半（docs/design/19_案件の構成.md §18）と 後半（§19）を 1本で 通す。Gemini の キーは 無い（決まりで 判定する）。
- * ヘンディさん → メールを 読む → 言葉の 説明（1回目は 形が ちがう・2段目の ヒントで メールが 光る・意味が ちがう）→
+ * パン屋の 悩みを 聞く（書いて 確かめる。1回目は 足りない）→ ヘンディさん → メールを 読む → 言葉の 説明（1回目は 形が ちがう・2段目の ヒントで メールが 光る・意味が ちがう）→
  * NMチャット → ルールの 読む 確認 5問（1問目は まちがえる）→ 3D の 事務所で 計算（A は 1回目 まちがえる・B は 夜・C・D）→
  * 15分ごとの 表 → 確かめる 質問（1回目は 質問の 形で ない）→ 上級（E・F）→ 夜の 入口の スタッフ → Excel の 画面 →
  * 会社サイトを 調べる → 気づいた こと と 質問（1回目は 短い・質問の 形で ない）→
@@ -432,6 +437,8 @@ test("受託：要件定義を 最初から 最後まで 通す（キー なし�
           await expect(page.getByTestId("certificate")).toBeVisible();
           await page.screenshot({ path: `${SHOTS}/youken-zz-certificate.png` });
           expect(panels).toEqual([
+            "listening-lines:panya-nayami",
+            "talk:panya-kakunin",
             "youken:mail",
             "nmchat:mg-project",
             "youken:rule",
@@ -453,6 +460,7 @@ test("受託：要件定義を 最初から 最後まで 通す（キー なし�
             "certificate:",
           ]);
           expect(waits).toEqual([
+            "click:tenshu",
             "click:hendy",
             "click:my-desk",
             "click:my-desk",
@@ -491,8 +499,10 @@ test("受託：要件定義を 最初から 最後まで 通す（キー なし�
           expect(
             rows.find((r) => r.item_id === "youken:keisan:shitsumon" && r.result === "ok")?.answer,
           ).toBe("働いた 分は、1分ずつ 数えますか。");
-          expect(of("listen:mg-shigoto:line:0")).toEqual(["ok"]);
-          expect(of("listen:mg-shigoto:picture:1")).toEqual(["ng"]);
+          expect(of("listen:panya-nayami:all")).toEqual(["ok"]);
+          expect(of("listen:mg-shigoto:all")).toEqual(["part"]);
+          expect(of("listen:mg-shigoto:question:1")).toEqual(["ng"]);
+          expect(of("listen:mg-shigoto:action:0")).toEqual(["ng"]);
           expect(of("marine:nagare:nagare")).toEqual(["ng", "ok"]);
           expect(of("marine:dare:dare")).toEqual(["ng", "ok"]);
           expect(of("marine:youken:shukei")).toEqual(["ng", "ng", "ng"]);
@@ -538,6 +548,19 @@ test("受託：要件定義を 最初から 最後まで 通す（キー なし�
         case "youken:memo":
           await memo(page);
           break;
+        case "talk:panya-kakunin":
+          // 1回目は、何に 困って いるかも 知りたい ことも 無い
+          await page.getByTestId("talk-write-input").fill("パンを たくさん 作ります。");
+          await page.getByTestId("talk-write-check").click();
+          await expect(page.getByTestId("talk-write-retry")).toBeVisible();
+          await page
+            .getByTestId("talk-write-input")
+            .fill("何個 売れるか 分からなくて 困って いて、作る 数が 知りたいんですね。");
+          await page.getByTestId("talk-write-check").click();
+          await expect(page.getByTestId("talk-write-ok")).toBeVisible();
+          await page.screenshot({ path: S("panya-kakunin") });
+          await page.getByTestId("talk-write-next").click();
+          break;
         case "talk:mtg-renshu":
         case "talk:mtg-renshu-mou":
           await komaruTyped(page, p.panel.mode!, (n) => page.screenshot({ path: S(n) }));
@@ -560,11 +583,17 @@ test("受託：要件定義を 最初から 最後まで 通す（キー なし�
           await report(page);
           break;
         case "listening-lines:mg-shigoto":
-          await playLines(page, "mg-shigoto", {
+          await passListening(page, "mg-shigoto", {
             shots: S("kiku").replace(".png", ""),
-            partial: [2],
-            wrongPicture: [1],
-            wrongAction: [7],
+            half: true,
+            wrong: 1,
+            wrongAction: 0,
+          });
+          break;
+        case "listening-lines:panya-nayami":
+          await passListening(page, "panya-nayami", {
+            shots: S("panya").replace(".png", ""),
+            wrong: 0,
           });
           break;
         case "marine:nagare":

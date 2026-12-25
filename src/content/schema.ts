@@ -82,6 +82,8 @@ export const speakerId = z.enum([
   "guide",
   /** 不動産屋の 人（名前の 無い 人。部屋を 借りる ステージ。docs/design/25_生活のステージ2.md）。 */
   "fudosan",
+  /** よく 行く パン屋の 店長（名前の 無い 人。受託の 要件定義の はじめ。docs/design/16_社長の話.md §12）。 */
+  "panya",
   /** 健康診断の 検査の 人（名前の 無い 人。docs/design/25_生活のステージ2.md）。 */
   "kensa",
   /** 同期の 田中さん（架空の ネクストメイクの 社員。帰社日。docs/design/19_案件の構成.md §14）。 */
@@ -149,6 +151,8 @@ export const sceneId = z.enum([
   "hyakkin",
   /** はんこの 店（docs/design/27_買い物と印鑑.md）。 */
   "hankoya",
+  /** よく 行く パン屋（受託の 要件定義の はじめ。docs/design/16_社長の話.md §12）。 */
+  "panya",
   /** 見に 行く 空の 部屋（1K。ステージ1の 家と 同じ 間取り。同上）。 */
   "heya-room",
   /** 健康診断の 会場（受付と 1番〜4番の ブース。同上）。 */
@@ -3808,9 +3812,9 @@ export const listeningWork = z.discriminatedUnion("kind", [
 export type ListeningWork = z.infer<typeof listeningWork>;
 
 /**
- * 1文ずつ 3段階で 聞く（docs/design/16_社長の話.md）。絵の 問題の 1まい。
+ * 全体を 聞いて うめる（docs/design/16_社長の話.md §12）。絵の 問題の 1まい。
  * 絵は image（public からの 道）・cup（信頼の コップの 水の 量を 左から 順に）・clock（時計と 小さな 印）・icons（絵文字を ならべる）の どれか 1つ。
- * label は 学生には 出さない（訳を 見せない）。先生の 画面の 答えと、読み上げの 代わりの 文（alt）に 使う。
+ * label は 先生の 画面の 答えと、読み上げの 代わりの 文（alt）に 使う。学生には、絵文字の 絵の ときと（絵だけでは 仕事の ちがいが 分かりにくい）、答えた あとに 出す。
  */
 export const linePictureOption = z
   .object({
@@ -3836,45 +3840,41 @@ export const linePictureOption = z
   );
 export type LinePictureOption = z.infer<typeof linePictureOption>;
 
-export const lineWork = z.object({
-  /** 意味に 合う 絵を 3まいから えらぶ（同じ 文を 聞いて）。 */
+/** 話の 中身の 問題（全体を 聞いた あと。だれが 何を したか など）。答えの 絵は 3まいから えらぶ。 */
+export const listenQuestion = z.object({
+  question: learnerText,
+  /** 答えが ある 文（0 から。答えた あとに、その 文を 見せて もう 一度 聞ける）。 */
+  line: z.number().int().min(0),
   picture: z.object({
     options: z.array(linePictureOption).length(3),
     answer: z.string(),
   }),
-  /** 行動で 答える（意味の ある 文だけ）。 */
-  action: z
-    .object({
-      question: learnerText,
-      options: z.array(z.object({ text: learnerText, correct: z.boolean().optional() })).min(2),
-      ok: learnerText,
-      ng: learnerText,
-    })
-    .optional(),
 });
-export type LineWork = z.infer<typeof lineWork>;
+export type ListenQuestion = z.infer<typeof listenQuestion>;
+
+/** 行動で 答える（聞いた ことを 仕事で どう 使うか）。 */
+export const listenAction = z.object({
+  question: learnerText,
+  options: z.array(z.object({ text: learnerText, correct: z.boolean().optional() })).min(2),
+  ok: learnerText,
+  ng: learnerText,
+});
+export type ListenAction = z.infer<typeof listenAction>;
 
 export const listeningLines = z.object({
-  /** 絵の 問題が 開く 割合（%。これを こえたら）。先生の パスワードでも 開く。 */
+  /** 話の 中身の 問題が 開く 割合（全体の %。これを こえたら）。先生の パスワードでも 開く。 */
   unlockRate: z.number().int().min(1).max(99),
   /** 信頼の コップを 出す 文（0 から）。 */
   cupAt: z.number().int().min(0).optional(),
-  /** チャレンジの 言葉（N5 を こえる。文に 出て きたら ヒントの 札を 出す）。 */
+  /** チャレンジの 言葉（N5 を こえる。ヒントの 札を 出す）。 */
   challenge: z.array(z.object({ word: learnerText, en: z.string() })).default([]),
-  /** 台本と 同じ 数・同じ 順。 */
-  works: z.array(lineWork).min(1),
+  questions: z.array(listenQuestion).min(2).max(4),
+  actions: z.array(listenAction).default([]),
 });
 export type ListeningLines = z.infer<typeof listeningLines>;
 
 /** 聞く 練習の 種類（一覧の 札。docs/design/16_社長の話.md §11）。 */
-export const LISTENING_KINDS = [
-  "aisatsu",
-  "setsumei",
-  "irai",
-  "yotei",
-  "rusuban",
-  "kaigi",
-] as const;
+export const LISTENING_KINDS = ["aisatsu", "setsumei", "irai", "rusuban", "kaigi"] as const;
 export type ListeningKind = (typeof LISTENING_KINDS)[number];
 
 export const listeningFile = z.object({
@@ -3902,7 +3902,7 @@ export const listeningFile = z.object({
   check: z.object({ minLength: z.number().int().min(1), maxMiss: z.number().int().min(1) }),
   glossary: z.array(z.object({ word: learnerText, en: z.string() })).default([]),
   works: z.array(listeningWork).default([]),
-  /** 1文ずつ 3段階で 聞く（あれば panel「listening-lines」で 使う）。 */
+  /** 全体を 聞いて うめる 練習（あれば panel「listening-lines」で 使う）。 */
   lines: listeningLines.optional(),
   memo: z.object({ id: z.string(), title: learnerText, text: learnerText }),
 });

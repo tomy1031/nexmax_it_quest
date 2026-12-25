@@ -1,7 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
-import { passWordPreview } from "./helpers";
-import { playLines } from "./lines-common";
+import { passListening, passWordPreview } from "./helpers";
 import { clickTarget } from "./weekend-common";
 
 /**
@@ -270,12 +269,7 @@ export async function runKurashi(page: Page, run: KurashiRun): Promise<KurashiRe
         for (const step of works.find((w) => w.id === mode)!.steps)
           await kurashiStep(page, mode, step, run);
       else if (p.panel.id === "listening-lines") {
-        await playLines(page, mode, {
-          shots: `${SHOTS}/${run.id}-kiku`,
-          partial: [1],
-          wrongPicture: [2],
-          wrongAction: [2],
-        });
+        await passListening(page, mode);
         if (run.voice)
           await page.evaluate((v) => {
             (window as unknown as { __fakeLive: unknown }).__fakeLive = v;

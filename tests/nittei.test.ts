@@ -240,7 +240,7 @@ describe("台本（content/stages/mail.json）", () => {
     expect(panels).toEqual([
       "kokai:saiyo:miru",
       "kokai:saiyo:kokai",
-      "listening-lines:mtg-uchiawase",
+      "listening-lines:aoba-yoyaku",
       "nittei:aoba-meeting:find",
       "nittei:aoba-meeting:sample",
       "mail:aoba-nittei",

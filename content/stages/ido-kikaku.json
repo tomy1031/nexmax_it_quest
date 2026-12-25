@@ -107,17 +107,14 @@
           "text": "現地調査で、5つ 選びましたね。"
         },
         {
-          "t": "focus",
-          "target": "listen-mtg-kikaku"
+          "t": "say",
+          "who": "hendy",
+          "text": "今日は、スポットの 物語を 書きます。"
         },
         {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "mtg-kikaku"
-        },
-        {
-          "t": "focus",
-          "target": "hendy"
+          "t": "say",
+          "who": "hendy",
+          "text": "3文までです。AIは 使わないで ください。"
         },
         {
           "t": "say",
@@ -145,7 +142,7 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "1文は 30字までです。"
+          "text": "1文は 30字まで。自分の 言葉で 書きます。"
         },
         {
           "t": "say",

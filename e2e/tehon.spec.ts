@@ -232,7 +232,7 @@ const PARTS: Part[] = [
     "会う 人の 紙",
     async (page, tag, voice) => {
       await start(page, "/stage/hajimete?fast=1", voice);
-      await run(page, `${tag}-3kami`, voice, (p) => p.panel?.mode === "nyukan-rule");
+      await run(page, `${tag}-3kami`, voice, (p) => p.waitingFor === "click:entrance");
     },
   ],
   [

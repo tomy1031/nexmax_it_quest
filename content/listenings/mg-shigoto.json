@@ -3,7 +3,11 @@
   "id": "mg-shigoto",
   "title": "今の 仕事の 話",
   "focus": "だれが、いつ、何を しますか。大変な 仕事は、何ですか。",
-  "place": { "stage": "youken", "week": 18, "kind": "setsumei" },
+  "place": {
+    "stage": "youken",
+    "week": 18,
+    "kind": "setsumei"
+  },
   "participants": [
     {
       "id": "morimoto",
@@ -132,30 +136,10 @@
         "en": "adding up the numbers"
       }
     ],
-    "works": [
+    "questions": [
       {
-        "picture": {
-          "options": [
-            {
-              "id": "a",
-              "label": "シフトの 希望を 出す",
-              "image": "/img/words/negai.webp"
-            },
-            {
-              "id": "b",
-              "label": "会社から 帰る",
-              "image": "/img/words/taikin.webp"
-            },
-            {
-              "id": "c",
-              "label": "お金を はらう",
-              "image": "/img/words/shiharai.webp"
-            }
-          ],
-          "answer": "a"
-        }
-      },
-      {
+        "question": "管理部は、はじめに 何を 作りますか。",
+        "line": 1,
         "picture": {
           "options": [
             {
@@ -178,28 +162,8 @@
         }
       },
       {
-        "picture": {
-          "options": [
-            {
-              "id": "b",
-              "label": "機械で 時間を 入れる",
-              "image": "/img/words/dakoku.webp"
-            },
-            {
-              "id": "c",
-              "label": "電話を する",
-              "image": "/img/words/denwa.webp"
-            },
-            {
-              "id": "a",
-              "label": "ノートに 時間を 書く",
-              "image": "/img/words/kiroku.webp"
-            }
-          ],
-          "answer": "a"
-        }
-      },
-      {
+        "question": "現場の リーダーは、何を しますか。",
+        "line": 3,
         "picture": {
           "options": [
             {
@@ -222,6 +186,8 @@
         }
       },
       {
+        "question": "管理部は、月末に 何を しますか。",
+        "line": 4,
         "picture": {
           "options": [
             {
@@ -244,50 +210,8 @@
         }
       },
       {
-        "picture": {
-          "options": [
-            {
-              "id": "c",
-              "label": "全部 正しい",
-              "image": "/img/words/tadashii.webp"
-            },
-            {
-              "id": "b",
-              "label": "完成した",
-              "image": "/img/words/kansei.webp"
-            },
-            {
-              "id": "a",
-              "label": "まちがいが 見つかる",
-              "image": "/img/words/machigai.webp"
-            }
-          ],
-          "answer": "a"
-        }
-      },
-      {
-        "picture": {
-          "options": [
-            {
-              "id": "b",
-              "label": "早く 帰る",
-              "image": "/img/words/osakini.webp"
-            },
-            {
-              "id": "a",
-              "label": "とても いそがしい",
-              "image": "/img/words/isogashii.webp"
-            },
-            {
-              "id": "c",
-              "label": "お茶を 飲む",
-              "image": "/img/words/matcha.webp"
-            }
-          ],
-          "answer": "a"
-        }
-      },
-      {
+        "question": "森本さんは、どう したいですか。",
+        "line": 7,
         "picture": {
           "options": [
             {
@@ -307,24 +231,26 @@
             }
           ],
           "answer": "a"
-        },
-        "action": {
-          "question": "新しい システムで、なくす 仕事は どれですか。",
-          "options": [
-            {
-              "text": "シフトの 希望を 出す 仕事"
-            },
-            {
-              "text": "リーダーが 承認する 仕事"
-            },
-            {
-              "text": "数字を 手で 写す 仕事",
-              "correct": true
-            }
-          ],
-          "ok": "正解！ この 仕事を なくすのが、システムの 目的です。",
-          "ng": "不正解。なくしたいのは、数字を 手で 写す 仕事です。"
         }
+      }
+    ],
+    "actions": [
+      {
+        "question": "新しい システムで、なくす 仕事は どれですか。",
+        "options": [
+          {
+            "text": "シフトの 希望を 出す 仕事"
+          },
+          {
+            "text": "リーダーが 承認する 仕事"
+          },
+          {
+            "text": "数字を 手で 写す 仕事",
+            "correct": true
+          }
+        ],
+        "ok": "正解！ この 仕事を なくすのが、システムの 目的です。",
+        "ng": "不正解。なくしたいのは、数字を 手で 写す 仕事です。"
       }
     ]
   },

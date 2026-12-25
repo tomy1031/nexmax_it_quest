@@ -1,32 +1,35 @@
-/** 社長の 話（1文ずつ 3段階で 聞く）の 計算（docs/design/16_社長の話.md）。 */
+/** 社長の 話（全体を 聞いて うめる）の 計算（docs/design/16_社長の話.md）。 */
 import { describe, expect, it } from "vitest";
 import shachoJson from "../content/listenings/shacho-speech.json";
 import { listeningFile } from "../src/content/schema";
 import {
-  canOpenPicture,
+  canOpenQuestions,
   hearResult,
-  lineDone,
   lineFull,
   linePercent,
-  nextLine,
+  nextStep,
   splitHeard,
   startLine,
-  submitHeard,
+  submitWhole,
   toGlobal,
+  wholePercent,
 } from "../src/lib/listening/lines";
+import { wholeBest } from "../src/lib/listening/practice";
+import { submitHeard } from "./listening-one";
 
 const file = listeningFile.parse(shachoJson);
 const lines = file.lines!;
 
 describe("社長の 話の 教材", () => {
-  it("12文で、どの 文にも 絵の 問題が あり、正解は 1つ", () => {
+  it("12文で、中身の 問題は 3つ・「どうする？」は 5つ・正解は 1つずつ", () => {
     expect(file.script).toHaveLength(12);
-    expect(lines.works).toHaveLength(12);
-    for (const w of lines.works) {
-      expect(w.picture.options).toHaveLength(3);
-      expect(w.picture.options.map((o) => o.id)).toContain(w.picture.answer);
-      if (w.action) expect(w.action.options.filter((o) => o.correct)).toHaveLength(1);
+    expect(lines.questions).toHaveLength(3);
+    for (const q of lines.questions) {
+      expect(q.picture.options).toHaveLength(3);
+      expect(q.picture.options.map((o) => o.id)).toContain(q.picture.answer);
     }
+    expect(lines.actions).toHaveLength(5);
+    for (const a of lines.actions) expect(a.options.filter((o) => o.correct)).toHaveLength(1);
   });
   it("「信頼 ゼロから」の 文で コップが 出る・信頼は チャレンジの 言葉", () => {
     expect(file.script[lines.cupAt!]!.text).toContain("信頼 ゼロから");
@@ -64,13 +67,48 @@ describe("① 聞いて 書く（％）", () => {
   });
 });
 
-describe("② 絵を 開く 条件（50％を こえる か パスワード）", () => {
+describe("① 話の 全部の 文に 入れる", () => {
+  const fresh = () => file.script.map((_, i) => startLine(file, i));
+  it("1つの 入れる 所で、どの 文の 言葉でも 当たる（当たった 文だけ 変わる）", () => {
+    const s0 = fresh();
+    const r = submitWhole(s0, "おめでとうございます、時間");
+    expect(r.pieces.every((p) => p.kind !== "miss")).toBe(true);
+    expect(r.accepted[0]).toEqual(["おめでとうございます"]);
+    expect(r.accepted[4]).toEqual(["時間"]);
+    expect(r.states[11]).toBe(s0[11]);
+    expect(wholePercent(r.states)).toBeGreaterThan(wholePercent(s0));
+  });
+  it("同じ 言葉が ある 文は、いっしょに 開く", () => {
+    const at = file.script.flatMap((l, i) => (l.text.includes("信頼") ? [i] : []));
+    expect(at.length).toBeGreaterThan(1);
+    expect(Object.keys(submitWhole(fresh(), "信頼").accepted).map(Number)).toEqual(at);
+  });
+  it("話に 無い 言葉は はずれで、何も 変わらない", () => {
+    const s0 = fresh();
+    const r = submitWhole(s0, "ぬぬぬ");
+    expect(r.pieces).toEqual([{ text: "ぬぬぬ", kind: "miss" }]);
+    expect(r.accepted).toEqual({});
+    expect(r.states).toEqual(s0);
+  });
+  it("もう 書いた 言葉は「もう 見つけた」", () => {
+    const { states } = submitWhole(fresh(), "信頼");
+    expect(submitWhole(states, "信頼").pieces[0]!.kind).toBe("repeat");
+  });
+  it("全部の 文を 書くと 100％・はじめは 50％より 下", () => {
+    let s = fresh();
+    expect(wholePercent(s)).toBeLessThanOrEqual(50);
+    for (const l of file.script) s = submitWhole(s, l.text).states;
+    expect(wholePercent(s)).toBe(100);
+  });
+});
+
+describe("② 問題を 開く 条件（50％を こえる か パスワード）", () => {
   it("50％ ちょうどでは 開かない・51％で 開く", () => {
-    expect(canOpenPicture(50, 50, false)).toBe(false);
-    expect(canOpenPicture(51, 50, false)).toBe(true);
+    expect(canOpenQuestions(50, 50, false)).toBe(false);
+    expect(canOpenQuestions(51, 50, false)).toBe(true);
   });
   it("パスワードで 開けたら ％に よらず 開く", () => {
-    expect(canOpenPicture(0, 50, true)).toBe(true);
+    expect(canOpenQuestions(0, 50, true)).toBe(true);
   });
   it("先生の 画面の 判定: 100＝正解・50を こえた＝おしい・ほか＝不正解", () => {
     expect(hearResult(100, 50)).toBe("ok");
@@ -79,17 +117,21 @@ describe("② 絵を 開く 条件（50％を こえる か パスワード）",
   });
 });
 
-describe("文の 終わりと 次の 文", () => {
-  it("絵だけの 文は 絵に 答えれば 終わり・行動の ある 文は 行動にも 答える", () => {
-    expect(lines.works[0]!.action).toBeUndefined();
-    expect(lineDone(lines, 0, { picture: "ng" })).toBe(true);
-    expect(lines.works[2]!.action).toBeDefined();
-    expect(lineDone(lines, 2, { picture: "ok" })).toBe(false);
-    expect(lineDone(lines, 2, { picture: "ok", action: "ok" })).toBe(true);
+describe("つぎの 問題", () => {
+  it("中身の 問題 → 行動 → まとめ。答えた ものは とばす", () => {
+    expect(nextStep(lines, {})).toEqual({ phase: "question", at: 0 });
+    expect(nextStep(lines, { questions: { 0: "ng" } })).toEqual({ phase: "question", at: 1 });
+    const questions = { 0: "ok", 1: "ok", 2: "ng" } as const;
+    expect(nextStep(lines, { questions })).toEqual({ phase: "action", at: 0 });
+    const actions = { 0: "ok", 1: "ok", 2: "ok", 3: "ok", 4: "ok" } as const;
+    expect(nextStep(lines, { questions, actions })).toEqual({ phase: "finish" });
   });
-  it("次の 文は、まだ 終わって いない いちばん 前の 文", () => {
-    expect(nextLine(lines, {})).toBe(0);
-    expect(nextLine(lines, { 0: { picture: "ok" }, 1: { picture: "ok" } })).toBe(2);
+  it("前の 形（1文ずつ）の 記録だけの 人は、文の ％の 平均から 始まる", () => {
+    const f = file as Parameters<typeof wholeBest>[0];
+    const mine = Object.fromEntries(file.script.map((_, i) => [i, { best: i < 6 ? 100 : 50 }]));
+    expect(wholeBest(f, undefined, mine)).toBe(75);
+    expect(wholeBest(f, { best: 90 }, mine)).toBe(90);
+    expect(wholeBest(f, undefined, undefined)).toBe(0);
   });
   it("文の 中の 位置を 全体の 位置に 直す", () => {
     expect([...toGlobal([new Set([0, 1]), new Set([2])], [0, 10])].sort((a, b) => a - b)).toEqual([

@@ -2,8 +2,13 @@ import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import marine from "../content/marine.json" with { type: "json" };
 import stage from "../content/stages/mitsumori.json" with { type: "json" };
-import { STAGE_TEST_TIMEOUT, STAGE_TIME, STEP_TIMEOUT, passWordPreview } from "./helpers";
-import { playLines } from "./lines-common";
+import {
+  STAGE_TEST_TIMEOUT,
+  STAGE_TIME,
+  STEP_TIMEOUT,
+  passListening,
+  passWordPreview,
+} from "./helpers";
 import { atStep, next, number, quiz, show, sort, stepsOf, verdict, write } from "./marine-common";
 
 /**
@@ -359,9 +364,9 @@ async function run(page: Page, stop: (key: string) => Promise<boolean>) {
       else if (key === "wrap-report:mitsumori-day")
         await report(page, "day", "お客さまは 案Cを 選びました。");
       else if (key === "listening-lines:mg-henji")
-        await playLines(page, "mg-henji", {
+        await passListening(page, "mg-henji", {
           shots: S("henji").replace(".png", ""),
-          wrongPicture: [3],
+          wrong: 1,
         });
       else throw new Error(`知らない 画面: ${key}`);
       await page.waitForTimeout(300);

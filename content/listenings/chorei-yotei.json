@@ -1,70 +1,85 @@
 {
-  "$comment": "1文ずつ 聞いて 打つ 練習（docs/design/16_社長の話.md §11）。朝礼で、今日の 仕事を 聞く。聞いた ことを、すぐ あとの 朝礼の 発言と チケットで 使う。",
+  "$comment": "全体を 最初から 最後まで 聞いて、話の 言葉を うめる 練習（docs/design/16_社長の話.md §12）。朝礼で、だれが 何を するかを 聞く。自分の 仕事を、すぐ あとの 朝礼の 発言と チケットで 使う。",
   "id": "chorei-yotei",
-  "title": "朝礼の 話",
-  "focus": "あなたの 仕事は、どの 画面ですか。いつまでですか。",
+  "title": "朝礼：今日の 仕事",
+  "focus": "だれが、何を しますか。あなたの 仕事は 何ですか。",
   "place": {
     "stage": "ticket",
     "week": 2,
-    "kind": "yotei"
+    "kind": "kaigi"
   },
   "participants": [
-    {
-      "id": "hendy",
-      "name": "ヘンディさん",
-      "voice": "Puck"
-    },
     {
       "id": "okuda",
       "name": "奥田さん",
       "voice": "Orus"
+    },
+    {
+      "id": "hendy",
+      "name": "ヘンディさん",
+      "voice": "Puck"
     }
   ],
   "script": [
     {
-      "speaker": "hendy",
-      "text": "朝礼では、今日の 仕事を 話します。"
+      "speaker": "okuda",
+      "text": "先週、カートの 画面を 作りました。"
+    },
+    {
+      "speaker": "okuda",
+      "text": "今日は、ボタンの テストを 書きます。"
     },
     {
       "speaker": "hendy",
       "text": "わたしは、カートの コードを 見ます。"
     },
     {
-      "speaker": "okuda",
-      "text": "わたしは、ボタンの テストを 書きます。"
+      "speaker": "hendy",
+      "text": "今朝、お客さまから 連絡が ありました。"
     },
     {
       "speaker": "hendy",
-      "text": "あなたの 仕事は、注文の 画面です。"
+      "text": "注文の 画面で、合計の 金額が ちがいます。"
     },
     {
       "speaker": "hendy",
-      "text": "合計の 金額が ちがいます。"
+      "text": "この 合計の 仕事は、新人さんに お願いします。"
     },
     {
       "speaker": "hendy",
-      "text": "金曜日までに 直して ください。"
+      "text": "金曜日までに 直しましょう。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "困った ときは、わたしに 言って ください。"
     }
   ],
   "keywords": [
-    "朝礼",
-    "今日",
-    "仕事",
-    "話します",
+    "先週",
     "カート",
-    "コード",
-    "見ます",
+    "画面",
+    "作りました",
+    "今日",
     "ボタン",
     "テスト",
     "書きます",
-    "あなた",
+    "コード",
+    "見ます",
+    "今朝",
+    "お客さま",
+    "連絡",
+    "ありました",
     "注文",
-    "画面",
     "合計",
     "金額",
-    "ちがい",
+    "ちがいます",
+    "仕事",
+    "お願いします",
     "金曜日まで",
-    "直して"
+    "直しましょう",
+    "困った",
+    "言って",
+    "新人さん"
   ],
   "preOpen": ["ください", "ます", "です"],
   "sounds": [],
@@ -95,155 +110,97 @@
         "en": "amount of money"
       }
     ],
-    "works": [
+    "questions": [
       {
+        "question": "奥田さんは、今日 何を しますか。",
+        "line": 1,
         "picture": {
           "options": [
-            {
-              "id": "nomikai",
-              "label": "飲み会",
-              "image": "/img/words/nomikai.webp"
-            },
-            {
-              "id": "chorei",
-              "label": "朝礼",
-              "image": "/img/words/chorei.webp"
-            },
-            {
-              "id": "bento",
-              "label": "お弁当を 食べる",
-              "image": "/img/words/bento.webp"
-            }
-          ],
-          "answer": "chorei"
-        }
-      },
-      {
-        "picture": {
-          "options": [
-            {
-              "id": "densha",
-              "label": "電車",
-              "image": "/img/words/densha.webp"
-            },
-            {
-              "id": "kasa",
-              "label": "傘",
-              "image": "/img/words/kasa.webp"
-            },
             {
               "id": "cart",
-              "label": "カート",
-              "image": "/img/words/cart.webp"
-            }
-          ],
-          "answer": "cart"
-        }
-      },
-      {
-        "picture": {
-          "options": [
+              "label": "カートの コードを 見る",
+              "icons": ["🛒", "👀"]
+            },
             {
-              "id": "test",
-              "label": "ボタンの テスト",
+              "id": "button",
+              "label": "ボタンの テストを 書く",
               "icons": ["🔘", "🧪"]
             },
             {
-              "id": "denwa",
-              "label": "電話",
-              "image": "/img/words/denwa.webp"
-            },
-            {
-              "id": "soji",
-              "label": "そうじ",
-              "icons": ["🧹", "🪣"]
+              "id": "goukei",
+              "label": "合計の 金額を 直す",
+              "icons": ["🧾", "🔧"]
             }
           ],
-          "answer": "test"
+          "answer": "button"
         }
       },
       {
+        "question": "あなたの 仕事は、どれですか。",
+        "line": 5,
         "picture": {
           "options": [
             {
-              "id": "chizu",
-              "label": "地図の 画面",
-              "icons": ["🗺️", "🖥️"]
+              "id": "goukei",
+              "label": "合計の 金額を 直す",
+              "icons": ["🧾", "🔧"]
             },
             {
-              "id": "login",
-              "label": "ログインの 画面",
-              "icons": ["🔑", "🖥️"]
+              "id": "cart",
+              "label": "カートの コードを 見る",
+              "icons": ["🛒", "👀"]
             },
             {
-              "id": "chumon",
-              "label": "注文の 画面",
-              "icons": ["🛒", "🖥️"]
+              "id": "button",
+              "label": "ボタンの テストを 書く",
+              "icons": ["🔘", "🧪"]
             }
           ],
-          "answer": "chumon"
+          "answer": "goukei"
         }
       },
       {
-        "picture": {
-          "options": [
-            {
-              "id": "gokei",
-              "label": "合計の 金額",
-              "icons": ["🧾", "💴", "❌"]
-            },
-            {
-              "id": "shashin",
-              "label": "写真が ちがう",
-              "icons": ["📷", "❌"]
-            },
-            {
-              "id": "namae",
-              "label": "名前が ちがう",
-              "icons": ["📛", "❌"]
-            }
-          ],
-          "answer": "gokei"
-        }
-      },
-      {
+        "question": "いつまでに 直しますか。",
+        "line": 6,
         "picture": {
           "options": [
             {
               "id": "getsu",
               "label": "月曜日",
-              "icons": ["📅", "⬜", "月"]
-            },
-            {
-              "id": "kin",
-              "label": "金曜日",
-              "icons": ["📅", "🟨", "金"]
+              "icons": ["📅", "月"]
             },
             {
               "id": "sui",
               "label": "水曜日",
-              "icons": ["📅", "🟦", "水"]
+              "icons": ["📅", "水"]
+            },
+            {
+              "id": "kin",
+              "label": "金曜日",
+              "icons": ["📅", "金"]
             }
           ],
           "answer": "kin"
-        },
-        "action": {
-          "question": "朝礼で、今日の 仕事を どう 言いますか。",
-          "options": [
-            {
-              "text": "カートの コードを 見ます。"
-            },
-            {
-              "text": "ボタンの テストを 書きます。"
-            },
-            {
-              "text": "注文の 画面を 直します。",
-              "correct": true
-            }
-          ],
-          "ok": "正解です。聞いた ことを、朝礼で 言いましょう。",
-          "ng": "不正解です。あなたの 仕事は、注文の 画面です。"
         }
+      }
+    ],
+    "actions": [
+      {
+        "question": "仕事の とちゅうで、困りました。どう しますか。",
+        "options": [
+          {
+            "text": "一人で 金曜日まで 考えます。"
+          },
+          {
+            "text": "ヘンディさんに 言います。",
+            "correct": true
+          },
+          {
+            "text": "何も 言わないで、帰ります。"
+          }
+        ],
+        "ok": "正解です。困った ときは、すぐ 言いましょう。",
+        "ng": "不正解です。困った ときは、ヘンディさんに 言います。"
       }
     ]
   },

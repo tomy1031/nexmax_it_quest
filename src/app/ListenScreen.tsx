@@ -3,7 +3,7 @@ import { Redirect, useLocation } from "wouter";
 import { ListenWeeks } from "@/app/ListenWeeks";
 import { stageLabelOf } from "@/app/listen-labels";
 import { playSfx } from "@/lib/audio";
-import { canPractice, lineBests, practiceById, type PracticeFile } from "@/lib/listening/practice";
+import { canPractice, practiceById, wholeBest, type PracticeFile } from "@/lib/listening/practice";
 import { useLineSaves } from "@/lib/listening/lines-store";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
@@ -17,7 +17,7 @@ const BASE = import.meta.env.BASE_URL;
 
 /**
  * 「聞く 練習」（docs/design/16_社長の話.md §11）。ステージで 聞いた 話を、いつでも もう 一度 聞いて 打つ。
- * - /listen … 週ごとの 一覧（文ごとの いちばん 高い ％。まだの ものは「どの ステージで 聞けるか」）。
+ * - /listen … 週ごとの 一覧（いちばん 高い ％。まだの ものは「どの ステージで 聞けるか」）。
  * - /listen/:id … くり返す 画面（毎回 はじめから 打つ。速さは ふつう → 速い）。
  */
 export default function ListenScreen({ listeningId }: { listeningId?: string }) {
@@ -85,7 +85,8 @@ function ListenList() {
 function PracticePage({ file }: { file: PracticeFile }) {
   const [, navigate] = useLocation();
   const mine = useLineSaves((s) => s.progress[file.id]);
-  const bests = lineBests(file, mine);
+  const whole = useLineSaves((s) => s.whole[file.id]);
+  const best = wholeBest(file, whole, mine);
   // ことばの カードを 開いた まま はなれても、つぎの 画面に 残さない
   useEffect(() => () => usePlay.setState({ wordCard: null }), []);
   return (
@@ -104,22 +105,13 @@ function PracticePage({ file }: { file: PracticeFile }) {
             <RubyText text={t("listenList.fromStage", { stage: stageLabelOf(file) })} />{" "}
             <RubyText text={t("listenList.how")} />
           </p>
-          <ul
-            className="flex flex-wrap items-center gap-1.5 max-md:hidden"
-            aria-label={t("listenList.lines")}
-            data-testid="listen-bests"
+          <p
+            className="text-ink text-sm leading-[2] font-extrabold max-md:hidden"
+            data-testid="listen-best"
+            data-value={best}
           >
-            {bests.map((b, i) => (
-              <li
-                key={i}
-                className={`rounded-full px-3 pt-2 pb-0.5 text-sm leading-tight font-extrabold text-white ${b >= 100 ? "bg-[#17704a]" : b > 0 ? "bg-[#2468a8]" : "bg-[#6e5648]"}`}
-                data-testid={`listen-best-${i}`}
-                data-value={b}
-              >
-                <RubyText text={t("listenList.lineNo", { n: i + 1 })} /> {b}%
-              </li>
-            ))}
-          </ul>
+            ★ <RubyText text={t("listenList.best")} /> {best}%
+          </p>
         </div>
       </div>
       <LineListeningPanel listeningId={file.id} practice onDone={() => navigate("/listen")} />

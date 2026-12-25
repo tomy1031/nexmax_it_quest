@@ -223,8 +223,11 @@ describe("前に 進んだ 学生の つづき", () => {
       "s04b-renshu",
     ]);
     expect(withSplitSections("youken", ["s04-research"])).toEqual(["s04-research"]);
+    // はじめに 足した パン屋: 前に メールの 場面まで 終えた 人は、もう 一度 出ない
+    expect(withSplitSections("youken", ["s01-mail", "s02-rule"])).toContain("s00-panya");
+    expect(withSplitSections("youken", ["s00-panya"])).toEqual(["s00-panya"]);
     const ids = stageFile.parse(youken).sections.map((s) => s.id);
-    expect(ids.slice(3, 6)).toEqual(["s04-research", "s04b-renshu", "s05-meeting"]);
+    expect(ids.slice(4, 7)).toEqual(["s04-research", "s04b-renshu", "s05-meeting"]);
   });
   it("物語と 売り方: 足す 前に 終えた 人は、クリアの まま", () => {
     const st = stageFile.parse(idoKikaku);

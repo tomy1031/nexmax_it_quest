@@ -13,6 +13,7 @@ import { useGame, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
 import { MangaBook, mangaShot, useMangaFx } from "@/stages/manga-book";
+import { useListenTalk } from "@/lib/listening/stage-store";
 import { usePlay } from "@/stages/play-store";
 import { cineShot, useCinematic, writeShot, type CineKey } from "@/stages/ses/cinematic";
 import { ElevatorOverlay } from "@/stages/ses/ElevatorOverlay";
@@ -161,6 +162,9 @@ const KIMURA_GREET: [number, number] = [1.7, -2.3];
 /** 原田部長: 木村さんと 2人で あいさつに 来て（どちらに 先に あいさつするかを 学生が 選ぶ）、会議へ 行く（docs/design/24 §12-3）。 */
 const HARADA_FROM: [number, number] = [4.6, -1.3];
 const HARADA_GREET: [number, number] = [0.85, -0.95];
+/** 朝の ミーティング（shiyosho）: 奥田さんと 自分の いすの 後ろに 来て 話す。 */
+const KIMURA_ASA_FROM: [number, number] = [-0.35, 1.6];
+const KIMURA_ASA: [number, number] = [(OKUDA_X + MY_X) / 2, SEAT_STAND_Z + 0.05];
 const KIMURA_FUTARI: [number, number] = [1.65, -1.25];
 const HARADA_OUT: [number, number][] = [
   [0.35, 0.4],
@@ -344,6 +348,8 @@ export function NeonOfficeScene() {
   const manga = useMangaFx();
   const playCine = useCinematic(shots);
   const line = usePlay((s) => s.line);
+  const okudaHeard = useListenTalk("okuda");
+  const kimuraHeard = useListenTalk("kimura");
   const waiting = usePlay((s) => s.waitingFor);
   const low = useSettings((s) => s.quality) === "low";
   const name = useGame((s) => s.profile.name.trim() || s.profile.nickname.trim());
@@ -404,6 +410,7 @@ export function NeonOfficeScene() {
     () =>
       onFx((id) => {
         if (id === "door-open" && shiyosho) {
+          setKimuraRoute((r) => ({ key: r.key + 1, pts: [KIMURA_ASA], face: Math.PI }));
           // 2日目の 朝: 奥田さんは もう 席。ドアが 開くと、自分の 席の うしろへ 入る
           playSfx("pi");
           setDoorOpen(true);
@@ -512,6 +519,12 @@ export function NeonOfficeScene() {
         if (id === "my-unlock") {
           setMyLocked(false);
           playSfx("click");
+          if (shiyosho)
+            setKimuraRoute((r) => ({
+              key: r.key + 1,
+              pts: [KIMURA_ASA_FROM, [3.2, 1.2], KIMURA_RULE],
+              face: -HALF,
+            }));
         }
         if (id === "clock-12") {
           setClock([12, 0]);
@@ -902,7 +915,7 @@ export function NeonOfficeScene() {
         <Seated
           look={okuda}
           pos={[OKUDA_X, 0, CHAIR_Z]}
-          talking={speaking(line, "okuda")}
+          talking={speaking(line, "okuda") || okudaHeard}
           chest={okudaChest}
         />
       ) : okudaAway ? null : (
@@ -911,7 +924,7 @@ export function NeonOfficeScene() {
           start={inside ? OKUDA_WINDOW : OKUDA_OUT}
           startYaw={Math.PI}
           route={okudaRoute}
-          talking={speaking(line, "okuda")}
+          talking={speaking(line, "okuda") || okudaHeard}
           chest={okudaChest}
         />
       )}
@@ -922,11 +935,13 @@ export function NeonOfficeScene() {
             ? startSection === "s03-kiroku"
               ? KIMURA_HALL
               : KIMURA_DOOR_IN
-            : late
-              ? KIMURA_RULE
-              : inside
-                ? KIMURA_GREET
-                : KIMURA_BOARD
+            : shiyosho && startSection === "s01-ticket"
+              ? KIMURA_ASA_FROM
+              : late
+                ? KIMURA_RULE
+                : inside
+                  ? KIMURA_GREET
+                  : KIMURA_BOARD
         }
         startYaw={
           lost
@@ -938,7 +953,7 @@ export function NeonOfficeScene() {
                 : HALF
         }
         route={kimuraRoute}
-        talking={speaking(line, "kimura")}
+        talking={speaking(line, "kimura") || kimuraHeard}
       />
       {haradaRoute && (
         <Walker

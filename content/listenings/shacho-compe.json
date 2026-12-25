@@ -3,7 +3,11 @@
   "id": "shacho-compe",
   "title": "社長が 見る こと",
   "focus": "社長は、発表の 何を 見ますか。3つ あります。",
-  "place": { "stage": "ido-compe", "week": 23, "kind": "aisatsu" },
+  "place": {
+    "stage": "ido-compe",
+    "week": 23,
+    "kind": "aisatsu"
+  },
   "participants": [
     {
       "id": "matsui",
@@ -116,30 +120,10 @@
         "en": "reason"
       }
     ],
-    "works": [
+    "questions": [
       {
-        "picture": {
-          "options": [
-            {
-              "id": "minna",
-              "label": "みんなで いっしょに 話す",
-              "icons": ["🧍", "🧍", "🧍", "🎤"]
-            },
-            {
-              "id": "hitori",
-              "label": "1人で 話す",
-              "icons": ["🧍", "🎤"]
-            },
-            {
-              "id": "kaku",
-              "label": "紙に 書いて 出す",
-              "icons": ["📄", "✍️"]
-            }
-          ],
-          "answer": "hitori"
-        }
-      },
-      {
+        "question": "社長は、いくつの ことを 見ますか。",
+        "line": 1,
         "picture": {
           "options": [
             {
@@ -162,6 +146,8 @@
         }
       },
       {
+        "question": "1つ目は、何ですか。",
+        "line": 2,
         "picture": {
           "options": [
             {
@@ -184,67 +170,8 @@
         }
       },
       {
-        "picture": {
-          "options": [
-            {
-              "id": "nedan",
-              "label": "値段と 理由",
-              "icons": ["🎟️", "💴", "❓"]
-            },
-            {
-              "id": "hito",
-              "label": "お客さん",
-              "icons": ["👪"]
-            },
-            {
-              "id": "hobi",
-              "label": "ごほうび",
-              "icons": ["🏅"]
-            }
-          ],
-          "answer": "nedan"
-        },
-        "action": {
-          "question": "「値段は 1000円です。」と 言いました。次に 何を 言いますか。",
-          "options": [
-            {
-              "text": "自分の 名前"
-            },
-            {
-              "text": "おわりの 言葉"
-            },
-            {
-              "text": "その 値段の 理由",
-              "correct": true
-            }
-          ],
-          "ok": "正解！ 値段の あとに、理由を 言います。",
-          "ng": "不正解。値段の あとに、理由を 言います。"
-        }
-      },
-      {
-        "picture": {
-          "options": [
-            {
-              "id": "yomu",
-              "label": "紙を 読む",
-              "icons": ["📄", "👀"]
-            },
-            {
-              "id": "jibun",
-              "label": "自分で 話す",
-              "icons": ["🧑", "💬"]
-            },
-            {
-              "id": "robot",
-              "label": "ロボットが 話す",
-              "icons": ["🤖", "💬"]
-            }
-          ],
-          "answer": "jibun"
-        }
-      },
-      {
+        "question": "発表の とき、紙は どう しますか。",
+        "line": 5,
         "picture": {
           "options": [
             {
@@ -265,67 +192,42 @@
           ],
           "answer": "minai"
         }
+      }
+    ],
+    "actions": [
+      {
+        "question": "「値段は 1000円です。」と 言いました。次に 何を 言いますか。",
+        "options": [
+          {
+            "text": "自分の 名前"
+          },
+          {
+            "text": "おわりの 言葉"
+          },
+          {
+            "text": "その 値段の 理由",
+            "correct": true
+          }
+        ],
+        "ok": "正解！ 値段の あとに、理由を 言います。",
+        "ng": "不正解。値段の あとに、理由を 言います。"
       },
       {
-        "picture": {
-          "options": [
-            {
-              "id": "damaru",
-              "label": "何も 言わない",
-              "icons": ["🤐"]
-            },
-            {
-              "id": "kotae",
-              "label": "すぐ 答える",
-              "icons": ["🙋", "💬"]
-            },
-            {
-              "id": "kaeru",
-              "label": "帰る",
-              "icons": ["🚪", "🚶"]
-            }
-          ],
-          "answer": "kotae"
-        },
-        "action": {
-          "question": "「だれが 買いますか。」と 聞かれました。はじめに 何と 言いますか。",
-          "options": [
-            {
-              "text": "「いろいろ 考えました。」"
-            },
-            {
-              "text": "「きれいだからです。」"
-            },
-            {
-              "text": "「家族です。」",
-              "correct": true
-            }
-          ],
-          "ok": "正解！ 先に 短く 答えて、次に 理由を 言います。",
-          "ng": "不正解。先に「家族です。」と 答えます。"
-        }
-      },
-      {
-        "picture": {
-          "options": [
-            {
-              "id": "komaru",
-              "label": "こまる",
-              "image": "/img/words/komaru.webp"
-            },
-            {
-              "id": "abunai",
-              "label": "あぶない",
-              "image": "/img/words/abunai.webp"
-            },
-            {
-              "id": "ok",
-              "label": "大丈夫",
-              "image": "/img/words/daijobu.webp"
-            }
-          ],
-          "answer": "ok"
-        }
+        "question": "「だれが 買いますか。」と 聞かれました。はじめに 何と 言いますか。",
+        "options": [
+          {
+            "text": "「いろいろ 考えました。」"
+          },
+          {
+            "text": "「きれいだからです。」"
+          },
+          {
+            "text": "「家族です。」",
+            "correct": true
+          }
+        ],
+        "ok": "正解！ 先に 短く 答えて、次に 理由を 言います。",
+        "ng": "不正解。先に「家族です。」と 答えます。"
       }
     ]
   },

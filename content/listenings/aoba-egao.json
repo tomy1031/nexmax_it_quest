@@ -1,5 +1,5 @@
 {
-  "$comment": "1文ずつ 聞いて 打つ 練習（docs/design/26_ページを見せる.md §3・docs/design/16_社長の話.md §11）。山本社長が、ページを 見ながら 思い出した 話。打ち終わると、この 話を ページに 入れられる。どこに 置くかは 学生が 決めるので、「どう しますか」の 問いは 置かない。",
+  "$comment": "全体を 聞いて うめる 練習（docs/design/26_ページを見せる.md §3・docs/design/16_社長の話.md §11）。山本社長が、ページを 見ながら 思い出した 話。打ち終わると、この 話を ページに 入れられる。どこに 置くかは 学生が 決めるので、「どう しますか」の 問いは 置かない。",
   "id": "aoba-egao",
   "title": "その 日の こと",
   "focus": "だれが、何と 言いましたか。",
@@ -97,30 +97,10 @@
         "en": "matcha"
       }
     ],
-    "works": [
+    "questions": [
       {
-        "picture": {
-          "options": [
-            {
-              "id": "cha",
-              "label": "抹茶を 出す",
-              "icons": ["🙋", "🍵"]
-            },
-            {
-              "id": "coffee",
-              "label": "コーヒーを 出す",
-              "icons": ["🙋", "☕"]
-            },
-            {
-              "id": "gohan",
-              "label": "ごはんを 出す",
-              "icons": ["🙋", "🍚"]
-            }
-          ],
-          "answer": "cha"
-        }
-      },
-      {
+        "question": "学生さんは、どんな 顔で 飲みましたか。",
+        "line": 1,
         "picture": {
           "options": [
             {
@@ -143,6 +123,8 @@
         }
       },
       {
+        "question": "学生さんは、何と 言いましたか。",
+        "line": 2,
         "picture": {
           "options": [
             {
@@ -165,50 +147,8 @@
         }
       },
       {
-        "picture": {
-          "options": [
-            {
-              "id": "kane",
-              "label": "お金を 思い出す",
-              "icons": ["💭", "💴"]
-            },
-            {
-              "id": "ie",
-              "label": "家を 思い出す",
-              "icons": ["💭", "🏠"]
-            },
-            {
-              "id": "egao",
-              "label": "笑顔を 思い出す",
-              "icons": ["💭", "😊"]
-            }
-          ],
-          "answer": "egao"
-        }
-      },
-      {
-        "picture": {
-          "options": [
-            {
-              "id": "mise",
-              "label": "店を 作る",
-              "icons": ["🏪", "✨"]
-            },
-            {
-              "id": "gakko",
-              "label": "学校を 作る",
-              "icons": ["🏫", "✨"]
-            },
-            {
-              "id": "hotel",
-              "label": "ホテルを 作る",
-              "icons": ["🏨", "✨"]
-            }
-          ],
-          "answer": "mise"
-        }
-      },
-      {
+        "question": "この 話を、どこで 伝えたいですか。",
+        "line": 5,
         "picture": {
           "options": [
             {
@@ -230,7 +170,8 @@
           "answer": "page"
         }
       }
-    ]
+    ],
+    "actions": []
   },
   "memo": {
     "id": "aoba-egao",
