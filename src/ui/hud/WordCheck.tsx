@@ -161,10 +161,13 @@ function CheckCard({ ids }: { ids: string[] }) {
       <p className="text-center text-lg font-extrabold">
         <RubyText text={t("check.ask")} />
       </p>
-      <div className="cream-box flex items-center gap-5 rounded-[var(--r-box)] px-4 py-3 [&>img]:size-36">
+      <div className="cream-box flex items-center gap-3 rounded-[var(--r-box)] px-3 py-3 sm:gap-5 sm:px-4 [&>img]:size-24 sm:[&>img]:size-36">
         {word && <WordPicture word={word} size="md" />}
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <p className="text-2xl leading-loose font-extrabold" data-testid="word-check-easy">
+          <p
+            className="text-xl leading-loose font-extrabold sm:text-2xl"
+            data-testid="word-check-easy"
+          >
             <RubyText text={word?.easy ?? ""} />
           </p>
           {showEnHint && word?.en && (
