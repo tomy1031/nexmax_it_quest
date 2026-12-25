@@ -1,0 +1,173 @@
+{
+  "$comment": "ネオンモールの 仕事（SES「ポイントの 計算」）の 画面（panel neon・hanasu。docs/design/29_ネオンモールの仕事.md）。ポイントの 数は 書かない（src/lib/kumitate.ts の pointsBySpec が 仕様書 1.4 の 決まりで 計算する）。文は 1つ 30字まで。",
+  "ui": {
+    "place": "自分の ことばで 答えましょう",
+    "frames": "文の 型を 見る",
+    "tsugi": "つぎへ",
+    "heard": "字を 見て、直してから 送りましょう。"
+  },
+  "persona": {
+    "hanasu": "You are listening to a JLPT N5 Japanese learner from Cambodia in a workplace lesson. After each learner response say only はい。 and wait. Never add anything, never correct, never translate and never answer for the learner.",
+    "ichipun": "You are Mr. Matsui, a company president in an elevator. A JLPT N5 Japanese learner from Cambodia is telling you about work. After each learner response say only はい。 and wait. Never add anything, never correct, never translate and never answer for the learner."
+  },
+  "shashin": {
+    "title": "スマホの カメラ",
+    "lead": "景色の ほかに、3つ 写って います。",
+    "sub": "見つけて、押しましょう。",
+    "ng": "これは、写っても 大丈夫です。",
+    "done": "3つ、見つけました。",
+    "paper": "山田 花子 さま",
+    "board": "5月の 予定",
+    "spots": [
+      {
+        "id": "code",
+        "name": "パソコンの コード",
+        "why": "作って いる アプリの 中身が 見えます。"
+      },
+      {
+        "id": "namae",
+        "name": "お客さまの 名前の 紙",
+        "why": "だれと 仕事を して いるか 見えます。"
+      },
+      {
+        "id": "yotei",
+        "name": "予定の ホワイトボード",
+        "why": "いつ 何を 出すか 見えます。"
+      }
+    ],
+    "ladder": {
+      "words": ["keshiki"],
+      "look": { "target": "shashin", "text": "窓の 手前に ある 物を 見ましょう。" },
+      "near": "机の 上に 2つ、左に 1つ あります。"
+    }
+  },
+  "wakeru": {
+    "title": "外で 話して いい こと",
+    "lead": "友だちに 話しても いいですか。",
+    "ok": "話して いい",
+    "himitsu": "秘密",
+    "done": "全部が 秘密では ありません。",
+    "cards": [
+      {
+        "id": "it",
+        "icon": "🏢",
+        "text": "ITの 会社で 働いて います",
+        "box": "ok",
+        "why": "仕事の 種類だけなら、大丈夫です。"
+      },
+      {
+        "id": "kino",
+        "icon": "📱",
+        "text": "アプリの 新しい 機能",
+        "box": "himitsu",
+        "why": "まだ、外の 人は 知りません。"
+      },
+      {
+        "id": "machi",
+        "icon": "🌆",
+        "text": "30階から 町が 見えます",
+        "box": "ok",
+        "why": "景色の 話は、仕事の 中身では ありません。"
+      },
+      {
+        "id": "kaimono",
+        "icon": "🧾",
+        "text": "お客さんの 買い物の 情報",
+        "box": "himitsu",
+        "why": "お客さんの 大事な 情報です。"
+      },
+      {
+        "id": "jikan",
+        "icon": "🕘",
+        "text": "仕事は 9時からです",
+        "box": "ok",
+        "why": "時間だけなら、中身は 分かりません。"
+      },
+      {
+        "id": "shiyosho",
+        "icon": "📄",
+        "text": "仕様書に 書いて ある こと",
+        "box": "himitsu",
+        "why": "作る 物の 決まりは、会社の 秘密です。"
+      }
+    ]
+  },
+  "miseru": {
+    "title": "見せる 買い物",
+    "lead": "木村さんに 見せる 買い物を、3つ 選びます。",
+    "sub": "見せる 順番に 押しましょう。",
+    "go": "この 順番で 見せる",
+    "pass": "レジに 通す",
+    "hanasu": "木村さんに 話す",
+    "yen": "%n%円",
+    "pt": "%n%ポイント",
+    "kinds": [
+      { "id": "a", "yen": 600, "icon": "👕" },
+      { "id": "b", "yen": 450, "icon": "📒" },
+      { "id": "c", "yen": 200, "icon": "🥤" },
+      { "id": "d", "yen": 180, "icon": "🍙" },
+      { "id": "e", "yen": 1000, "icon": "🎁" },
+      { "id": "han", "yen": 200, "price": 400, "icon": "🍞" }
+    ],
+    "hanName": "半額の パン",
+    "hanNote": "もとは 400円、はらうのは 200円"
+  },
+  "point": {
+    "title": "昼ごはんの ポイント",
+    "lead": "%food%は、何ポイントに なりますか。",
+    "rule": "200円で、1ポイントです。",
+    "unit": "ポイント",
+    "check": "この 数で 通す",
+    "ng": "200円が、いくつ ありますか。",
+    "model": "%n%ポイント"
+  },
+  "tokei": {
+    "title": "入館証が ありません",
+    "lead": "何から しますか。",
+    "iu": "奥田さんに 言う",
+    "uketsuke": "受付へ 行く",
+    "sagasu": "さがす",
+    "sagashita": ["ろうかを さがしました。ありません。", "エレベーターの 前にも、ありません。"],
+    "clock": "%h%時%m%分"
+  },
+  "tomatta": {
+    "title": "カードが 使えた 時間",
+    "kizuku": "気づいた",
+    "tomaru": "止まった",
+    "lead": "気づいてから 止まるまで",
+    "minutes": "%n%分"
+  },
+  "kiroku": {
+    "title": "カードを 使った 記録",
+    "jikan": "時間",
+    "place": "所",
+    "rows": [
+      { "jikan": "8時47分", "place": "1階の ゲート" },
+      { "jikan": "8時50分", "place": "30階の ドア" },
+      { "jikan": "12時5分", "place": "30階の ドア（出る）" },
+      { "jikan": "12時20分", "place": "食堂の レジ" }
+    ]
+  },
+  "ichipun": {
+    "title": "エレベーター",
+    "lead": "下まで、1分です。",
+    "place": "松井社長に 話しましょう",
+    "end": "話しおわりました",
+    "left": "あと %n%秒",
+    "floors": 7,
+    "seconds": 60,
+    "secondsPerChar": 0.35,
+    "replies": {
+      "kazu": "12,000回ですか。すごいですね。",
+      "zero": "まちがいが 0ですか。いいですね。",
+      "card": "すぐ 言ったのが、よかったですね。",
+      "komatta": "すぐ 聞いたのが、よかったですね。",
+      "tsukau": "お店で 使って いるんですね。",
+      "dekita": "ポイントの 計算ですね。いいですね。",
+      "hai": "そうですか。",
+      "wakaranai": "すみません。もう 一度 いいですか。"
+    },
+    "mijikai": "いちばん 大事な ことは、何でしたか。",
+    "owari": "よく 分かりました。ありがとう。"
+  }
+}

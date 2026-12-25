@@ -196,6 +196,7 @@ function collectAllTasks(): AudioTask[] {
     hints?: string[];
     options?: { text: string; then?: Beat[] }[];
     else?: Record<string, Beat[]>;
+    replies?: Record<string, { then: Beat[] }>;
   };
   const walkBeats = (beats: Beat[] | undefined, prio: number) => {
     for (const b of beats ?? []) {
@@ -217,6 +218,8 @@ function collectAllTasks(): AudioTask[] {
         for (const [k, arr] of Object.entries(b))
           if (k !== "t" && Array.isArray(arr)) walkBeats(arr as Beat[], prio);
       }
+      // 自分の ことばで 答える 所の、相手の 返事（docs/design/29_ネオンモールの仕事.md §2）
+      if (b.t === "hanasu") for (const r of Object.values(b.replies ?? {})) walkBeats(r.then, prio);
     }
   };
   const coreStages = new Set(["stage1.json", "stage2.json", "stage3.json", "stage3-adv.json"]);

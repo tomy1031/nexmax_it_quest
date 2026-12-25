@@ -81,14 +81,42 @@
           "text": "田中さんから チャットが 来ました。",
           "pose": "guide"
         },
-        { "t": "say", "who": "tanaka", "text": "設計書に 書いて いません。どう しよう。" },
-        { "t": "fx", "id": "manga-sekkeisho" },
-        { "t": "focus", "target": "manga-kashi" },
-        { "t": "say", "who": "okuda", "text": "この まんがに、同じ 話が あります。" },
-        { "t": "say", "who": "okuda", "text": "読んで、田中さんに 教えましょう。" },
-        { "t": "panel", "id": "manga", "mode": "sekkeisho" },
-        { "t": "say", "who": "tanaka", "text": "ありがとう！ 先輩に そう 言います。" },
-        { "t": "unfocus" },
+        {
+          "t": "say",
+          "who": "tanaka",
+          "text": "設計書に 書いて いません。どう しよう。"
+        },
+        {
+          "t": "fx",
+          "id": "manga-sekkeisho"
+        },
+        {
+          "t": "focus",
+          "target": "manga-kashi"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "この まんがに、同じ 話が あります。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "読んで、田中さんに 教えましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "manga",
+          "mode": "sekkeisho"
+        },
+        {
+          "t": "say",
+          "who": "tanaka",
+          "text": "ありがとう！ 先輩に そう 言います。"
+        },
+        {
+          "t": "unfocus"
+        },
         {
           "t": "say",
           "who": "okuda",
@@ -379,12 +407,25 @@
           "text": "次は レジです。"
         },
         {
-          "t": "fx",
-          "id": "customer-pay"
+          "t": "say",
+          "who": "okuda",
+          "text": "前の 人は、森さんです。"
         },
         {
           "t": "focus",
-          "target": "app-phone"
+          "target": "register"
+        },
+        {
+          "t": "pause",
+          "ms": 900
+        },
+        {
+          "t": "fx",
+          "id": "mori-pay"
+        },
+        {
+          "t": "focus",
+          "target": "register-screen"
         },
         {
           "t": "pause",
@@ -393,30 +434,19 @@
         {
           "t": "say",
           "who": "me",
-          "text": "あ、ネオンモールの アプリです。"
+          "text": "あ、わたしの 計算です！"
         },
         {
           "t": "say",
           "who": "okuda",
-          "text": "ポイントの アプリですね。"
-        },
-        {
-          "t": "say",
-          "who": "okuda",
-          "text": "私たちが 作って いる 物です。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "作った 物を、毎日 使う 人が います。",
-          "pose": "guide"
+          "text": "きのうから、みんなが 使って います。"
         },
         {
           "t": "unfocus"
         },
         {
           "t": "fx",
-          "id": "customer-go"
+          "id": "mori-go"
         },
         {
           "t": "objective",
@@ -440,16 +470,26 @@
           "t": "clear-objective"
         },
         {
+          "t": "panel",
+          "id": "neon",
+          "mode": "point"
+        },
+        {
           "t": "fx",
           "id": "card-pay"
         },
         {
           "t": "focus",
-          "target": "register"
+          "target": "register-screen"
         },
         {
           "t": "pause",
           "ms": 1600
+        },
+        {
+          "t": "say",
+          "who": "waiter",
+          "text": "はい。%foodpt%ポイントです。"
         },
         {
           "t": "say",
@@ -547,7 +587,7 @@
         },
         {
           "t": "pause",
-          "ms": 2400
+          "ms": 3200
         },
         {
           "t": "say",
@@ -584,14 +624,65 @@
         {
           "t": "say",
           "who": "people",
-          "text": "すみません。今、何を 作って いますか。"
+          "text": "すみません。森さんの チームの 人ですか。"
         },
         {
-          "t": "choice",
-          "prompt": "となりの テーブルの 人に 聞かれました。どう しますか。",
-          "options": [
-            {
-              "text": "『ポイントの 計算です』と、くわしく 話す",
+          "t": "say",
+          "who": "okuda",
+          "text": "はい、そうです。"
+        },
+        {
+          "t": "say",
+          "who": "people",
+          "text": "新しい ポイント、分かりやすいです。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "ありがとう ございます。"
+        },
+        {
+          "t": "say",
+          "who": "people",
+          "text": "次は、どんな 機能が 出ますか。"
+        },
+        {
+          "t": "hanasu",
+          "id": "tonari",
+          "frames": ["すみません。〇〇。", "〇〇は、好きですか。"],
+          "model": "すみません。まだ 話せません。",
+          "skip": "kotowaru",
+          "replies": {
+            "kotowaru": {
+              "then": [
+                {
+                  "t": "say",
+                  "who": "people",
+                  "text": "あ、そうですね。すみません。"
+                },
+                {
+                  "t": "say",
+                  "who": "okuda",
+                  "text": "食べ物の 話を しましょう。"
+                }
+              ]
+            },
+            "wadai": {
+              "then": [
+                {
+                  "t": "say",
+                  "who": "people",
+                  "text": "わたしは 天ぷらうどんです。"
+                },
+                {
+                  "t": "say",
+                  "who": "people",
+                  "text": "ここの うどんは、おいしいですよ。"
+                }
+              ]
+            },
+            "moreta": {
+              "again": true,
               "then": [
                 {
                   "t": "fx",
@@ -599,39 +690,38 @@
                 },
                 {
                   "t": "pause",
-                  "ms": 1800
+                  "ms": 1600
                 },
                 {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。ここには、ほかの 会社の 人も います。"
-                }
-              ]
-            },
-            {
-              "text": "『すみません。仕事の 話は ここでは できません』と 言う",
-              "correct": true,
-              "then": [
+                  "t": "say",
+                  "who": "okuda",
+                  "text": "その 話は、まだ 秘密です。"
+                },
                 {
                   "t": "fx",
                   "id": "hush"
                 },
                 {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解。仕事の 中身は、ここで 話しません。"
+                  "t": "say",
+                  "who": "people",
+                  "text": "次の 機能は、まだ 秘密ですか。"
+                }
+              ]
+            },
+            "other": {
+              "again": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "people",
+                  "text": "次の 機能の 話です。何が 出ますか。"
                 }
               ]
             }
-          ]
+          }
         },
         {
           "t": "unfocus"
-        },
-        {
-          "t": "say",
-          "who": "okuda",
-          "text": "食べ物の 話を しましょう。"
         },
         {
           "t": "panel",

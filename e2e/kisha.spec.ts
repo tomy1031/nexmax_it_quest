@@ -1,13 +1,22 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { sort } from "./marine-common";
-import { STEP_TIMEOUT, passListening, passWordPreview } from "./helpers";
+import {
+  STAGE_TEST_TIMEOUT,
+  STAGE_TIME,
+  STEP_TIMEOUT,
+  passListening,
+  passWordPreview,
+  passTimeCardIfShown,
+} from "./helpers";
+import { passHanasu, passNeon } from "./neon-common";
 
 /**
  * SES「帰社日」（docs/design/19_案件の構成.md §14）を 最初から 最後まで 通す。キーが 無い 人の 道（書いて 答える）。
- * 事務所に 戻る → エレベーターの 前で 松井社長に 短く 言えない → ヘンディさんに あいさつ → 同期の 田中さんの 質問（1回目は わざと「くわしく 全部 話す」）→
+ * 事務所に 戻る → エレベーターの 前で 松井社長に 短く 言えない → ヘンディさんに あいさつ → 同期の 田中さんの 質問に 自分の ことばで 答える（1回目は わざと 話して しまう）→
  * 会議室Aで ヘンディさんの 手本を 聞いて 順番の カードに 分ける → 報告（1文）→ りささんの 2つの 質問に 書いて 答える（1回目は 足りない）→
- * スキルシートに 行が 1つ 増える（一言を 書く）→ ふりかえり（7まいを 分ける → 理由の 1文。1回目は から・ので が 無い）→ 修了証。
+ * スキルシートに 行が 1つ 増える（一言を 書く）→ ふりかえり（7まいを 分ける → 理由の 1文。1回目は から・ので が 無い）→
+ * 夕方の エレベーターで 松井社長に 1分で 話す → 修了証。
  * 答えの 記録（先生の 画面）と、保存された 増えた 行も 確かめる。
  */
 
@@ -36,9 +45,6 @@ const quest = (page: Page, fn: string, arg?: string) =>
     [fn, arg] as const,
   );
 
-const PROMPT = "田中さんに、どう 答えますか。";
-const WRONG = "くわしく 全部 話す";
-const RIGHT = "「お客さまの 仕事なので、話せません。」";
 const CARDS = ["keshiki", "shokudo", "shiyosho", "shiryo", "nyukansho", "shashin", "kiku"];
 
 type Ans = { item_id: string; answer: string; result: string };
@@ -142,7 +148,7 @@ async function sortCards(page: Page, shot: (n: string, w?: number) => Promise<vo
 }
 
 test("SES 帰社日を キーが 無い 人の 道（書いて 答える）で 通す", async ({ page }) => {
-  test.setTimeout(12 * 60 * 1000);
+  test.setTimeout(STAGE_TEST_TIMEOUT);
   const tag = "kisha";
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -151,8 +157,10 @@ test("SES 帰社日を キーが 無い 人の 道（書いて 答える）で �
   const seen = new Set<string>();
   const panels: string[] = [];
   const verdicts: string[] = [];
-  let wrongChoice = false;
-  const deadline = Date.now() + 10 * 60 * 1000;
+  const said: Record<string, string[]> = {
+    tanaka: ["ポイントの 計算の 機能を 作って います。", "お客さまの 仕事なので、話せません。"],
+  };
+  const deadline = Date.now() + STAGE_TIME;
   const shot = async (name: string, wait = 1500) => {
     if (seen.has(name)) return;
     seen.add(name);
@@ -161,6 +169,7 @@ test("SES 帰社日を キーが 無い 人の 道（書いて 答える）で �
   };
 
   while (Date.now() < deadline) {
+    if (await passTimeCardIfShown(page)) continue;
     const p = await play(page);
     if (p.wordPreview) {
       await shot(`preview-${p.sectionId}`, 300);
@@ -189,6 +198,7 @@ test("SES 帰社日を キーが 無い 人の 道（書いて 答える）で �
         await page.screenshot({ path: `${SHOTS}/${tag}-zz-certificate.png` });
         expect(panels).toEqual([
           "talk:kisha-ev",
+          "hanasu:tanaka",
           "listening-lines:houkoku-tehon",
           "marine:houkoku-junban",
           "wrap-report:kisha-day",
@@ -197,12 +207,10 @@ test("SES 帰社日を キーが 無い 人の 道（書いて 答える）で �
           "skillsheet:genba:neon-point",
           "listening-lines:kisha-shacho",
           "furikaeri:ses",
+          "neon:ichipun",
           "certificate:",
         ]);
-        expect(verdicts).toEqual([
-          "ng:不正解。お客さまの 仕事は、会社の 中でも 秘密です。",
-          "ok:正解。お客さまの 秘密は、会社の 中でも 話しません。",
-        ]);
+        expect(verdicts).toEqual([]);
         const game = await page.evaluate(() =>
           JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}"),
         );
@@ -213,12 +221,8 @@ test("SES 帰社日を キーが 無い 人の 道（書いて 答える）で �
         expect(sheet.state.sheet.genba).toEqual([
           { id: "neon-point", note: "仕様書を よく 読みました" },
         ]);
-        // 先生の 画面へ: 秘密の 判断・報告・りささんへの 答え・一言・分け方・理由
+        // 先生の 画面へ: 報告・りささんへの 答え・一言・分け方・理由
         const sent = (await page.evaluate(() => window.__fakeProgress?.answers ?? [])) as Ans[];
-        expect(sent.filter((r) => r.item_id.startsWith("choice:")).map((r) => r.result)).toEqual([
-          "ng",
-          "ok",
-        ]);
         const ids = sent.map((r) => `${r.item_id}:${r.result}`);
         expect(ids).toContain("wrap:kisha-day:one:ok");
         for (const id of ["kisha-komatta", "kisha-sodan"]) {
@@ -233,6 +237,14 @@ test("SES 帰社日を キーが 無い 人の 道（書いて 答える）で �
         ]);
         expect(errors).toEqual([]);
         return;
+      }
+      if (p.panel.id === "hanasu") {
+        await passHanasu(page, p.panel.mode ?? "", said, shot);
+        continue;
+      }
+      if (p.panel.id === "neon") {
+        await passNeon(page, p.panel.mode ?? "", shot);
+        continue;
       }
       if (p.panel.id === "talk" && p.panel.mode === "kisha-ev") {
         // エレベーターの 前の 松井社長（判定なし。何を 書いても 進む）
@@ -265,22 +277,6 @@ test("SES 帰社日を キーが 無い 人の 道（書いて 答える）で �
       await page.getByTestId("tip-close").click();
       continue;
     }
-    if (p.choice) {
-      expect(p.choice.prompt).toBe(PROMPT);
-      const right = p.choice.options.indexOf(RIGHT);
-      const wrong = p.choice.options.indexOf(WRONG);
-      expect(right).toBeGreaterThanOrEqual(0);
-      expect(wrong).toBeGreaterThanOrEqual(0);
-      if (!wrongChoice) {
-        wrongChoice = true;
-        await shot("choice", 1200);
-        await page.getByTestId(`choice-${wrong}`).click();
-      } else {
-        await page.getByTestId(`choice-${right}`).click();
-      }
-      await page.waitForTimeout(300);
-      continue;
-    }
     if (p.verdict) {
       const v = `${p.verdict.ok ? "ok" : "ng"}:${p.verdict.text}`;
       if (verdicts.at(-1) !== v) verdicts.push(v);
@@ -296,7 +292,10 @@ test("SES 帰社日を キーが 無い 人の 道（書いて 答える）で �
         ["エレベーターが 来ました", "ev-open"],
         ["いちばん 大事な", "ev-after"],
         ["おかえりなさい", "okaeri"],
-        ["どんな 物？", "douki"],
+        ["何を 作って いるの", "douki"],
+        ["お客さまの 秘密です", "douki-himitsu"],
+        ["12,000回", "mail-kazu"],
+        ["下まで、1分です", "ev-yugata"],
         ["1つ 増えましたね", "risa-fueta"],
         ["ビデオが 来て", "risa-next"],
       ] as const)

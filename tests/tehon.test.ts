@@ -72,7 +72,7 @@ describe("会社の ポジション（第6週）", () => {
     const wait = mado.findIndex((b) => b.event === "click:harada");
     expect(wait).toBeGreaterThan(0);
     expect(Object.keys((mado[wait] as unknown as { else: object }).else)).toEqual(["click:kimura"]);
-    expect(flow(mado)).toEqual(["talk:harada-aisatsu", "talk:neon-aisatsu"]);
+    expect(flow(mado)).toEqual(["neon:shashin", "talk:harada-aisatsu", "talk:neon-aisatsu"]);
     expect(charactersJson.characters.some((c) => c.id === "harada")).toBe(true);
   });
 

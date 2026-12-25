@@ -8743,9 +8743,9 @@
       "example": "会社の 中で 写真を 撮りません。",
       "img": "toru.webp",
       "used": {
-        "text": "窓の 景色を、スマホで 撮りますか。",
-        "where": "SES：はじめての 日",
-        "en": "Will you take a photo of the view from the window with your smartphone?"
+        "text": "海を うしろに、写真を 撮ろう",
+        "where": "神戸の 週末",
+        "en": "Let's take a photo with the sea behind us."
       },
       "exampleEn": "Do not take photos inside the company."
     },

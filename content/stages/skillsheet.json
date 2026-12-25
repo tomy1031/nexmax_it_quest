@@ -621,6 +621,11 @@
           "mode": "mensetsu-renshu-keiken"
         },
         {
+          "t": "say",
+          "who": "risa",
+          "text": "お客さまは、スキルシートを 見て 聞きます。"
+        },
+        {
           "t": "fx",
           "id": "board-card-3"
         },
@@ -1259,6 +1264,280 @@
           "mode": "mensetsu-honban"
         },
         {
+          "t": "vars",
+          "from": "skill"
+        },
+        {
+          "t": "focus",
+          "target": "sheets"
+        },
+        {
+          "t": "by-var",
+          "var": "wazacan",
+          "set": [
+            {
+              "t": "say",
+              "who": "kimura",
+              "text": "%waza%が、できますね。"
+            }
+          ],
+          "unset": [
+            {
+              "t": "say",
+              "who": "kimura",
+              "text": "%waza%は、勉強して いますね。"
+            }
+          ]
+        },
+        { "t": "focus", "target": "kimura" },
+        {
+          "t": "by-var",
+          "var": "wazacan",
+          "set": [
+            {
+              "t": "by-var",
+              "var": "wazatool",
+              "set": [
+                {
+                  "t": "say",
+                  "who": "kimura",
+                  "text": "何に 使いましたか。"
+                }
+              ],
+              "unset": [
+                {
+                  "t": "say",
+                  "who": "kimura",
+                  "text": "何を 作りましたか。"
+                }
+              ]
+            },
+            {
+              "t": "hanasu",
+              "id": "tsukutta",
+              "frames": ["〇〇を 作りました。", "〇〇に 使いました。"],
+              "model": "ゲームを 作りました。",
+              "skip": "tsukuru",
+              "replies": {
+                "nai": {
+                  "then": [
+                    {
+                      "t": "say",
+                      "who": "kimura",
+                      "text": "まだですか。これからが 楽しみですね。"
+                    }
+                  ]
+                },
+                "game": {
+                  "then": [
+                    {
+                      "t": "say",
+                      "who": "kimura",
+                      "text": "ゲームですか。とても いいですね。"
+                    }
+                  ]
+                },
+                "site": {
+                  "then": [
+                    {
+                      "t": "say",
+                      "who": "kimura",
+                      "text": "サイトですか。今度、見たいです。"
+                    }
+                  ]
+                },
+                "app": {
+                  "then": [
+                    {
+                      "t": "say",
+                      "who": "kimura",
+                      "text": "アプリですか。うちの 仕事に 近いですね。"
+                    }
+                  ]
+                },
+                "tsukuru": {
+                  "then": [
+                    {
+                      "t": "say",
+                      "who": "kimura",
+                      "text": "そうですか。いいですね。"
+                    }
+                  ]
+                },
+                "other": {
+                  "again": true,
+                  "then": [
+                    {
+                      "t": "say",
+                      "who": "kimura",
+                      "text": "すみません。もう 一度 いいですか。"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "t": "say",
+              "who": "kimura",
+              "text": "どこが 難しかったですか。"
+            },
+            {
+              "t": "hanasu",
+              "id": "muzukashi",
+              "frames": ["〇〇が 難しかったです。", "〇〇の エラーです。"],
+              "model": "エラーを 直すのが 難しかったです。",
+              "skip": "aru",
+              "replies": {
+                "nai": {
+                  "then": [
+                    {
+                      "t": "say",
+                      "who": "kimura",
+                      "text": "早く 覚えましたね。すごいです。"
+                    }
+                  ]
+                },
+                "error": {
+                  "then": [
+                    {
+                      "t": "say",
+                      "who": "kimura",
+                      "text": "エラーは、みんな 困ります。"
+                    },
+                    {
+                      "t": "say",
+                      "who": "kimura",
+                      "text": "直した ことは、いい 経験です。"
+                    }
+                  ]
+                },
+                "kotoba": {
+                  "then": [
+                    {
+                      "t": "say",
+                      "who": "kimura",
+                      "text": "言葉は、仕事でも 使います。"
+                    },
+                    {
+                      "t": "say",
+                      "who": "kimura",
+                      "text": "分からない ときは、聞いて くださいね。"
+                    }
+                  ]
+                },
+                "aru": {
+                  "then": [
+                    {
+                      "t": "say",
+                      "who": "kimura",
+                      "text": "そうですか。よく 考えましたね。"
+                    }
+                  ]
+                },
+                "other": {
+                  "again": true,
+                  "then": [
+                    {
+                      "t": "say",
+                      "who": "kimura",
+                      "text": "すみません。もう 一度 いいですか。"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "unset": [
+            {
+              "t": "by-var",
+              "var": "wazasheet",
+              "set": [
+                {
+                  "t": "say",
+                  "who": "kimura",
+                  "text": "正直に 書いて くれて、いいですね。"
+                }
+              ],
+              "unset": []
+            },
+            {
+              "t": "say",
+              "who": "kimura",
+              "text": "今、何を 作って いますか。"
+            },
+            {
+              "t": "hanasu",
+              "id": "tsukuru",
+              "frames": ["今、〇〇を 作って います。", "まだ 作って いません。"],
+              "model": "今、ゲームを 作って います。",
+              "skip": "tsukuru",
+              "replies": {
+                "nai": {
+                  "then": [
+                    {
+                      "t": "say",
+                      "who": "kimura",
+                      "text": "これからですね。ゆっくり 作りましょう。"
+                    }
+                  ]
+                },
+                "game": {
+                  "then": [
+                    {
+                      "t": "say",
+                      "who": "kimura",
+                      "text": "ゲームですか。できたら、見せて ください。"
+                    }
+                  ]
+                },
+                "site": {
+                  "then": [
+                    {
+                      "t": "say",
+                      "who": "kimura",
+                      "text": "サイトですか。できたら、見せて ください。"
+                    }
+                  ]
+                },
+                "app": {
+                  "then": [
+                    {
+                      "t": "say",
+                      "who": "kimura",
+                      "text": "アプリですか。うちの 仕事に 近いですね。"
+                    }
+                  ]
+                },
+                "tsukuru": {
+                  "then": [
+                    {
+                      "t": "say",
+                      "who": "kimura",
+                      "text": "いいですね。できたら、見せて ください。"
+                    }
+                  ]
+                },
+                "other": {
+                  "again": true,
+                  "then": [
+                    {
+                      "t": "say",
+                      "who": "kimura",
+                      "text": "すみません。もう 一度 いいですか。"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        { "t": "unfocus" },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "mensetsu-komatta"
+        },
+        {
           "t": "panel",
           "id": "talk",
           "mode": "mensetsu-kaisha"
@@ -1424,7 +1703,7 @@
         {
           "t": "say",
           "who": "nexmax",
-          "text": "次は、Aobaの 仕事を 体験します。",
+          "text": "次は、ネオンモールへ 行きます。",
           "pose": "cheer"
         },
         {

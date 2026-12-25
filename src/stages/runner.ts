@@ -16,6 +16,8 @@ import { isOptionalStageExperience } from "@/lib/stage-experiences";
 import { finishStageStars, resetStageScore } from "@/lib/stage-stars";
 import { fill } from "@/lib/t";
 import { cardDate } from "@/lib/time-card";
+import { replyKey, skillVars, type HanasuAnswer } from "@/lib/hanasu";
+import { TALK_STUCK_AFTER } from "@/lib/talk-feedback";
 import { earlierWordsOf, pickCheckWords } from "@/lib/word-check";
 import { WORDS } from "@/lib/words";
 import { questEvents } from "@/stages/events";
@@ -355,6 +357,52 @@ export class StageRunner {
     }
   }
 
+  /** 学生が 自分の ことばで 答える。答えの 中身で、つづきの 台本が 変わる（src/lib/hanasu.ts）。 */
+  private async hanasu(beat: Beat & { t: "hanasu" }): Promise<void> {
+    for (let tries = 0; ; tries += 1) {
+      // さいごに 聞いた 文（相手の セリフ）を、答える 欄の 上に もう 一度 出す
+      const ask = [...usePlay.getState().log].reverse().find((l) => l.who !== "me") ?? null;
+      usePlay.setState({
+        hanasu: {
+          id: beat.id,
+          ask,
+          show: beat.show ?? null,
+          frames: beat.frames ?? [],
+          ladder: beat.ladder ?? null,
+          model: beat.model,
+          stuck: tries >= TALK_STUCK_AFTER,
+        },
+        panel: { id: "hanasu", mode: beat.id },
+      });
+      const said = (await this.waitFor("panel")) as HanasuAnswer | undefined;
+      this.check();
+      usePlay.setState({ panel: null, hanasu: null });
+      const { vars } = usePlay.getState();
+      const key = said ? replyKey(beat, said.text, vars) : beat.skip;
+      if (said) {
+        logInput({
+          kind: said.voice ? "speak" : "write",
+          itemId: `hanasu:${beat.id}`,
+          label: ask ? fill(ask.text, vars) : "",
+          answer: said.text,
+        });
+        usePlay.setState((s) => ({
+          vars: { ...s.vars, [beat.id]: key, [`${beat.id}text`]: said.text },
+        }));
+      } else {
+        usePlay.setState((s) => ({ vars: { ...s.vars, [beat.id]: key } }));
+      }
+      const reply = beat.replies[key]!;
+      this.inChoice += 1;
+      try {
+        await this.runBeats(reply.then);
+      } finally {
+        this.inChoice -= 1;
+      }
+      if (!reply.again || !said) return;
+    }
+  }
+
   private async runBeat(beat: Beat): Promise<void> {
     switch (beat.t) {
       case "say": {
@@ -515,10 +563,19 @@ export class StageRunner {
         await this.runBeats(outfitBranch(beat, wornNow().outfit));
         return;
       case "by-var":
-        // 打ち合わせで 聞いた こと（kiita-…）は、ステージを こえて 端末に 残る（lib/yoyaku-store.ts）
-        await this.runBeats(
-          usePlay.getState().vars[beat.var] || yoyakuVar(beat.var) ? beat.set : beat.unset,
-        );
+        {
+          // 打ち合わせで 聞いた こと（kiita-…）は、ステージを こえて 端末に 残る（lib/yoyaku-store.ts）
+          const v = usePlay.getState().vars[beat.var] || yoyakuVar(beat.var);
+          await this.runBeats((beat.is === undefined ? v : v === beat.is) ? beat.set : beat.unset);
+        }
+        return;
+      case "vars":
+        usePlay.setState((s) => ({
+          vars: { ...s.vars, ...(beat.from === "skill" ? skillVars() : {}), ...beat.set },
+        }));
+        return;
+      case "hanasu":
+        await this.hanasu(beat);
         return;
       case "by-arrival": {
         // 家を 出る 時間を まだ 決めて いない（夜の 場面より 後から 始めた）ときは、どちらも 流さない

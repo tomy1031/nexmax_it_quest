@@ -61,6 +61,10 @@ describe("質問の 判定（aoba-dev:ask）", () => {
     expect(endsPolite("npm install を 試しました")).toBe(true);
     expect(endsPolite("お願いします！")).toBe(true);
     expect(endsPolite("教えて")).toBe(false);
+    // 理由の 文（質問の 欄だけ。「だから」は ていねいでは ない）
+    expect(endsPolite("レシートと 同じですから。", true)).toBe(true);
+    expect(endsPolite("レシートと 同じだから。", true)).toBe(false);
+    expect(endsPolite("レシートと 同じですから。")).toBe(false);
     expect(endsPolite("Node 20で 動いた。ありがとう ございました。")).toBe(false);
   });
 

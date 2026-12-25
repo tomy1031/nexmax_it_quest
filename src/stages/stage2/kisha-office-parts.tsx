@@ -14,8 +14,22 @@ import type { Shot, V3 } from "@/three/layout";
 const EV_X = 3.2;
 const SHACHO_AT: V3 = [2.4, 0, 3.4];
 
+/** 同期の 田中さんが 立つ 所（ヘンディさんの 席 HENDY_DESK = [1.8, 0.4] の 右 うしろ）。 */
+const DOUKI_AT: [number, number] = [3.0, 2.7];
+
 export const KISHA_SHOTS: Record<string, Shot> = {
   "shacho-ev": { pos: [1.5, 1.45, 0.5], look: [2.65, 0.35, 3.8], fov: 50 },
+  // 同期の 田中さんの 顔（自分の 方から。下の 半分に 答える 欄が 出る）
+  douki: {
+    pos: [DOUKI_AT[0] - 1.75, 1.4, DOUKI_AT[1] - 0.9],
+    look: [DOUKI_AT[0], 0.45, DOUKI_AT[1]],
+    fov: 50,
+    tall: {
+      pos: [DOUKI_AT[0] - 1.55, 1.45, DOUKI_AT[1] - 0.5],
+      look: [DOUKI_AT[0], 0.7, DOUKI_AT[1]],
+      fov: 60,
+    },
+  },
 };
 
 /**
@@ -76,7 +90,7 @@ export function KishaOfficeParts({ hendy }: { hendy: readonly [number, number] }
           look={doukiLook}
           yaw={-1.9}
           from={[1.6, 0, 3.4]}
-          to={[hendy[0] + 1.2, 0, 2.7]}
+          to={[DOUKI_AT[0], 0, DOUKI_AT[1]]}
           talking={line?.who === "tanaka"}
         />
       )}

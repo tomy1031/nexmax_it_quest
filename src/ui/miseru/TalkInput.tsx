@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { SettingsScreen } from "@/app/SettingsScreen";
 import { MISERU, SAY_MAX_CHARS } from "@/lib/miseru";
 import { t, type UiKey } from "@/lib/t";
@@ -17,6 +17,8 @@ export function TalkInput({
   busy = false,
   onSend,
   onType,
+  heard,
+  extra,
   testid,
   kata,
   insert,
@@ -28,6 +30,10 @@ export function TalkInput({
   onSend: (text: string) => void;
   /** 打って いる 間の 文（まんがの 吹き出しに そのまま 出す）。 */
   onType?: (text: string) => void;
+  /** 声で 聞きとった 文。欄に 入れて、自分で 見て 直してから 送る。 */
+  heard?: string;
+  /** 「声で 話す」の 横に ならべる ボタン。 */
+  extra?: ReactNode;
   testid: string;
   /** 言い方の 型（「〜は、何人までですか。」）。押すと 欄に 入り、〜の 所に カーソルが 行く。 */
   kata?: readonly string[];
@@ -38,6 +44,11 @@ export function TalkInput({
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [text, setText] = useState("");
+  const [lastHeard, setLastHeard] = useState(heard);
+  if (heard !== lastHeard) {
+    setLastHeard(heard);
+    if (heard) setText([...heard].slice(0, SAY_MAX_CHARS).join(""));
+  }
   const [settings, setSettings] = useState(false);
   const send = () => {
     if (busy || (!allowEmpty && !hasSpeechTranscript(text))) return;
@@ -176,6 +187,7 @@ export function TalkInput({
               </div>
             </div>
           )}
+          {extra}
         </div>
       )}
       {settings && (

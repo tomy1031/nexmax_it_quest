@@ -37,8 +37,8 @@ describe("困る → 手がかり 1枚 → もう 1回 → 本番 の 順", () =
     ]);
     expect(panels(skillsheet, "s06-mensetsu").slice(0, 3)).toEqual([
       "talk:mensetsu-honban",
+      "talk:mensetsu-komatta",
       "talk:mensetsu-kaisha",
-      "talk:mensetsu-jikan",
     ]);
     const ask = (id: string) => (talks.get(id)!.steps[0] as { ask: string }).ask;
     expect(ask("mensetsu-renshu-mou")).toBe(ask("mensetsu-renshu-kaisha"));

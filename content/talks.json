@@ -2852,72 +2852,11 @@
       "sheet": true,
       "persona": "You are Mr. Kimura, the person in charge of the system at Neon Mall, a large shopping mall company. You are interviewing the learner, a new programmer who will work at your company through SES. You are kind and speak clearly. Ask only the fixed interview questions you are given, one at a time. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner. Accept honest learning in progress. Never imply they did paid work or built an app. After each learner response say only はい。 and wait for the app.",
       "write": {
-        "ask": "ITで 何を しましたか。今の 勉強でも いいです。",
-        "hint": "今、ITを 勉強して います。",
-        "check": [
-          [
-            "IT",
-            "アプリ",
-            "テスト",
-            "バグ",
-            "コード",
-            "画面",
-            "がめん",
-            "デザイン",
-            "データ",
-            "プログラム",
-            "サイト",
-            "システム",
-            "開発",
-            "かいはつ",
-            "設計",
-            "プログラミング",
-            "ゲーム",
-            "ツール",
-            "サーバー",
-            "API",
-            "Web",
-            "Git",
-            "Python",
-            "Java",
-            "SQL",
-            "HTML",
-            "CSS",
-            "React",
-            "PHP",
-            "AI",
-            "お客さま",
-            "お客様",
-            "ロボット",
-            "ネットワーク",
-            "セキュリティ",
-            "クラウド",
-            "C++",
-            "Linux",
-            "C#",
-            "Ruby",
-            "ホームページ",
-            "ソフト",
-            "プロジェクト",
-            "パソコン",
-            "勉強",
-            "べんきょう"
-          ],
-          [
-            "ました",
-            "ています",
-            "てます",
-            "中です",
-            "ちゅうです",
-            "ことがあります",
-            "ことあります",
-            "経験があります",
-            "けいけんがあります"
-          ]
-        ],
+        "ask": "自己紹介を お願いします。",
+        "hint": "「%name%と 申します。よろしく お願いします。」",
+        "check": [["申します", "もうします", "です"], ["よろしく"]],
         "need": 2,
-        "retry": "何を 作ったか、何を 勉強して いるか 書きましょう。",
-        "step": 1
+        "retry": "自分の 名前と「よろしく お願いします」を 書きましょう。"
       },
       "steps": [
         {
@@ -2927,76 +2866,20 @@
           "check": [["申します", "もうします", "です"], ["よろしく"]],
           "need": 2,
           "retry": "名前と『よろしく お願いします』を 言います。"
-        },
-        {
-          "kind": "answer",
-          "ask": "ITで 何を しましたか。今の 勉強でも いいです。",
-          "hint": "「今、ITを 勉強して います。」",
-          "hintFrom": "skillsheet-exp",
-          "check": [
-            [
-              "IT",
-              "アプリ",
-              "テスト",
-              "バグ",
-              "コード",
-              "画面",
-              "がめん",
-              "デザイン",
-              "データ",
-              "プログラム",
-              "サイト",
-              "システム",
-              "開発",
-              "かいはつ",
-              "設計",
-              "プログラミング",
-              "ゲーム",
-              "ツール",
-              "サーバー",
-              "API",
-              "Web",
-              "Git",
-              "Python",
-              "Java",
-              "SQL",
-              "HTML",
-              "CSS",
-              "React",
-              "PHP",
-              "AI",
-              "お客さま",
-              "お客様",
-              "ロボット",
-              "ネットワーク",
-              "セキュリティ",
-              "クラウド",
-              "C++",
-              "Linux",
-              "C#",
-              "Ruby",
-              "ホームページ",
-              "ソフト",
-              "プロジェクト",
-              "パソコン",
-              "勉強",
-              "べんきょう"
-            ],
-            [
-              "ました",
-              "ています",
-              "てます",
-              "中です",
-              "ちゅうです",
-              "ことがあります",
-              "ことあります",
-              "経験があります",
-              "けいけんがあります"
-            ]
-          ],
-          "need": 2,
-          "retry": "自分が した ことか、今の 勉強を 言いましょう。"
-        },
+        }
+      ],
+      "closing": "はい。ありがとう ございます。",
+      "cues": {
+        "name": "名前も 入れましょう。『〜と 申します』です。"
+      }
+    },
+    {
+      "id": "mensetsu-komatta",
+      "partner": "kimura",
+      "voice": "Charon",
+      "optional": true,
+      "persona": "You are Mr. Kimura, the person in charge of the system at Neon Mall, a large shopping mall company. You are interviewing the learner, a new programmer who will work at your company through SES. You are kind and speak clearly. Ask only the fixed interview questions you are given, one at a time. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner. Accept honest learning in progress. Never imply they did paid work or built an app. After each learner response say only はい。 and wait for the app.",
+      "steps": [
         {
           "kind": "answer",
           "ask": "困った ときは、どう しますか。",
@@ -3020,10 +2903,7 @@
           "retry": "困った とき、だれに 聞きますか。"
         }
       ],
-      "closing": "よく 分かりました。ありがとう ございます。",
-      "cues": {
-        "name": "名前も 入れましょう。『〜と 申します』です。"
-      }
+      "closing": "よく 分かりました。ありがとう ございます。"
     },
     {
       "id": "mensetsu-kaisha",
@@ -4565,35 +4445,6 @@
       }
     },
     {
-      "id": "gate-kotowaru",
-      "partner": "people",
-      "voice": "Fenrir",
-      "optional": true,
-      "persona": "You are an ordinary office worker from another company in the lobby of an office building in Osaka. You forgot your security card and asked a stranger to let you through the gate together. You are not a bad person. The stranger will politely refuse and tell you to ask at the reception desk. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese, in short sentences. Say exactly the Japanese sentences you are asked to say, without adding anything. Never translate. Never answer for the learner.",
-      "steps": [
-        {
-          "kind": "repeat",
-          "say": "すみません。受付で 聞いて ください。",
-          "check": [
-            ["受付", "うけつけ"],
-            ["ください", "下さい"]
-          ],
-          "need": 2,
-          "retry": "『受付で 聞いて ください』と 言いましょう。"
-        }
-      ],
-      "write": {
-        "ask": "一緒に 入っても いいですか。",
-        "hint": "すみません。受付で 聞いて ください。",
-        "check": [
-          ["受付", "うけつけ"],
-          ["ください", "下さい"]
-        ],
-        "need": 2,
-        "retry": "『受付で 聞いて ください』と 書きましょう。"
-      }
-    },
-    {
       "id": "harada-aisatsu",
       "partner": "harada",
       "voice": "Orus",
@@ -4848,7 +4699,7 @@
           "retry": "『仕様書に 書いて いません。割引の 時、どう しますか』と 言いましょう。"
         }
       ],
-      "closing": "いい 相談です。木村さんに 質問しましょう。",
+      "closing": "いい 相談です。一緒に 考えましょう。",
       "write": {
         "ask": "奥田さんに 相談します。何が 書いて いないか、書きましょう。",
         "hint": "仕様書に 書いて いません。〜の 時、どう しますか。",

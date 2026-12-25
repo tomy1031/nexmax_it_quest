@@ -155,7 +155,6 @@ export function conflictsWithTask(id: string, index: number, text: string): bool
     return /(?:待ち|まち)(?:ます|ました|ません)$|(?:待って|まって)(?:い)?(?:ます|ません)$|(?:へんでぃ|へんりー|へんり|へんで)(?:さん|様|さま)/.test(
       s,
     );
-  if (id === "gate-kotowaru") return /(?:聞か|きか|行か|いか)ないで/.test(s);
   if (id === "shogai-renraku")
     return (
       /(?:押せ|おせ)(?:ます|ました|る)(?:と|よ|$)/.test(s) &&
@@ -198,7 +197,7 @@ export function conflictsWithTask(id: string, index: number, text: string): bool
       s,
     );
   }
-  if (id === "mensetsu-renshu-komatta" || (id === "mensetsu-honban" && index === 2)) {
+  if (id === "mensetsu-renshu-komatta" || id === "mensetsu-komatta") {
     if (
       /(?:質問|しつもん|相談|そうだん)(?:は|を|も)?(?:しません|しない|せず)|(?:聞き|きき|調べ|しらべ)ません|(?:聞か|きか|調べ|しらべ)ない/.test(
         s,

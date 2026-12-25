@@ -35,8 +35,8 @@
       "en": "view"
     },
     {
-      "word": "撮る",
-      "en": "to take a photo"
+      "word": "スマホ",
+      "en": "smartphone"
     },
     {
       "word": "秘密",
@@ -349,6 +349,7 @@
           "t": "pause",
           "ms": 3000
         },
+        { "t": "focus", "target": "stranger" },
         {
           "t": "say",
           "who": "people",
@@ -360,11 +361,73 @@
           "text": "一緒に 入っても いいですか。"
         },
         {
-          "t": "choice",
-          "prompt": "どう しますか。",
-          "options": [
-            {
-              "text": "一緒に 入る",
+          "t": "hanasu",
+          "id": "gate",
+          "frames": ["すみません。〇〇です。", "〇〇は、あちらです。"],
+          "model": "すみません。受付は、あちらです。",
+          "skip": "annai",
+          "replies": {
+            "annai": {
+              "then": [
+                {
+                  "t": "say",
+                  "who": "people",
+                  "text": "ありがとう ございます。聞いて みます。"
+                },
+                {
+                  "t": "fx",
+                  "id": "stranger-leave"
+                }
+              ]
+            },
+            "kotowaru": {
+              "then": [
+                {
+                  "t": "say",
+                  "who": "people",
+                  "text": "……そうですか。"
+                },
+                {
+                  "t": "say",
+                  "who": "okuda",
+                  "text": "どこへ 行けば いいか、教えましょう。"
+                },
+                {
+                  "t": "hanasu",
+                  "id": "uketsuke",
+                  "frames": ["〇〇は、あちらです。", "〇〇で 聞いて ください。"],
+                  "model": "受付は、あちらです。",
+                  "skip": "annai",
+                  "replies": {
+                    "annai": {
+                      "then": [
+                        {
+                          "t": "say",
+                          "who": "people",
+                          "text": "ありがとう ございます。聞いて みます。"
+                        },
+                        {
+                          "t": "fx",
+                          "id": "stranger-leave"
+                        }
+                      ]
+                    },
+                    "other": {
+                      "again": true,
+                      "then": [
+                        {
+                          "t": "say",
+                          "who": "okuda",
+                          "text": "カードが ない 人は、受付へ 行きます。"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "ok": {
+              "again": true,
               "then": [
                 {
                   "t": "fx",
@@ -375,39 +438,35 @@
                   "ms": 1800
                 },
                 {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。ゲートは 1人ずつ 通ります。"
+                  "t": "say",
+                  "who": "okuda",
+                  "text": "あ、ゲートは 1人ずつです。"
+                },
+                {
+                  "t": "say",
+                  "who": "okuda",
+                  "text": "カードが ない 人は、受付へ 行きます。"
+                },
+                {
+                  "t": "say",
+                  "who": "people",
+                  "text": "すみません。どう すれば いいですか。"
                 }
               ]
             },
-            {
-              "text": "『受付で 聞いて ください』と 言う",
-              "correct": true,
+            "other": {
+              "again": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解。知らない 人を 入れません。"
+                  "t": "say",
+                  "who": "people",
+                  "text": "すみません。入っても いいですか。"
                 }
               ]
             }
-          ]
+          }
         },
-        {
-          "t": "panel",
-          "id": "talk",
-          "mode": "gate-kotowaru"
-        },
-        {
-          "t": "say",
-          "who": "people",
-          "text": "そうですね。受付へ 行きます。"
-        },
-        {
-          "t": "fx",
-          "id": "stranger-leave"
-        },
+        { "t": "unfocus" },
         {
           "t": "say",
           "who": "okuda",
@@ -486,7 +545,7 @@
       "scene": "neon-office",
       "spawn": "door-out",
       "requires": ["nyukansho"],
-      "words": ["keshiki", "toru"],
+      "words": ["keshiki", "smaho"],
       "beats": [
         {
           "t": "wear",
@@ -564,50 +623,22 @@
         {
           "t": "say",
           "who": "okuda",
-          "text": "画面が たくさん あります。"
+          "text": "スマホの 画面を、よく 見て ください。"
         },
         {
-          "t": "choice",
-          "prompt": "窓の 景色を、スマホで 撮りますか。",
-          "options": [
-            {
-              "text": "撮る",
-              "then": [
-                {
-                  "t": "fx",
-                  "id": "photo"
-                },
-                {
-                  "t": "pause",
-                  "ms": 1800
-                },
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。会社の 画面が 写りました。写真を 消しましょう。"
-                },
-                {
-                  "t": "fx",
-                  "id": "photo-delete"
-                },
-                {
-                  "t": "pause",
-                  "ms": 1400
-                }
-              ]
-            },
-            {
-              "text": "撮らない",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解。オフィスの 中では 撮りません。"
-                }
-              ]
-            }
-          ]
+          "t": "panel",
+          "id": "neon",
+          "mode": "shashin"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "この 写真を、送れますか。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "送れません。"
         },
         {
           "t": "unfocus"
@@ -749,31 +780,14 @@
           "text": "お客さんの 買い物の 情報が あるからです。"
         },
         {
-          "t": "choice",
-          "prompt": "友だちが『何を 作って いますか』と 聞きました。どう 答えますか。",
-          "options": [
-            {
-              "text": "『新しい 機能です』と くわしく 話す",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。仕事の 中身は 秘密です。"
-                }
-              ]
-            },
-            {
-              "text": "『ごめんなさい。話せません』と 言う",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解。『話せません』と 言います。"
-                }
-              ]
-            }
-          ]
+          "t": "panel",
+          "id": "neon",
+          "mode": "wakeru"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "友だちとも、安心して 話せますね。"
         },
         {
           "t": "focus",

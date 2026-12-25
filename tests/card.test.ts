@@ -20,7 +20,6 @@ describe("奥田さんに 報告する（伝える 部品の card）", () => {
   const good = {
     yobikake: "奥田さん、すみません。",
     nani: "入館証が ありません。",
-    saigo: "最後に 食堂の レジで 使いました。",
     itsu: "12時55分に 気づきました。",
   };
 
@@ -31,31 +30,28 @@ describe("奥田さんに 報告する（伝える 部品の card）", () => {
     expect(judgeRenrakuRule(model, item.tell.fields).passed).toBe(true);
   });
 
-  it("4つ 書けば 合格（かな書きでも よい）", () => {
+  it("3つ 書けば 合格（かな書きでも よい）", () => {
     expect(judgeRenrakuRule(good, item.tell.fields).passed).toBe(true);
     const kana = {
       ...good,
       nani: "にゅうかんしょうを なくしました。",
-      saigo: "さいごに しょくどうで 使いました。",
     };
     expect(judgeRenrakuRule(kana, item.tell.fields).passed).toBe(true);
   });
 
-  it("最後に 使った 所が 無いと 不合格で、直す ことは それ 1つ", () => {
-    const r = judgeRenrakuRule({ ...good, saigo: "" }, item.tell.fields);
+  it("気づいた 時間が 無いと 不合格で、直す ことは それ 1つ", () => {
+    const r = judgeRenrakuRule({ ...good, itsu: "気づきました。" }, item.tell.fields);
     expect(r.passed).toBe(false);
-    expect(r.items.saigo!.status).toBe("missing");
-    expect(renrakuFixOne(r, item.tell.fields)?.item.fix).toContain("レジ");
+    expect(r.items.itsu!.status).toBe("missing");
+    expect(renrakuFixOne(r, item.tell.fields)?.item.fix).toContain("12時55分");
   });
 
-  it("気づいた 時間が 無いと 不合格", () => {
-    const r = judgeRenrakuRule({ ...good, itsu: "気づきました。" }, item.tell.fields);
-    expect(r.items.itsu!.status).toBe("missing");
+  it("最後に 使った 所は 聞かない（あとで、記録を 見て 自分で 考える）", () => {
+    expect(item.tell.fields.map((f) => f.id)).toEqual(["yobikake", "nani", "itsu"]);
   });
 
   it("声で 言った 1つの 文でも 見られる", () => {
-    const heard =
-      "奥田さん すみません 入館証が ありません 最後に 食堂の レジで 使いました 12時55分に 気づきました";
+    const heard = "奥田さん すみません 入館証が ありません 12時55分に 気づきました";
     expect(judgeSpokenRule(heard, item.tell.fields).passed).toBe(true);
     expect(judgeSpokenRule("奥田さん 入館証が ありません", item.tell.fields).passed).toBe(false);
   });
@@ -128,7 +124,11 @@ describe("報告書（申込書の 画面の card-report）", () => {
     // した こと・次から 気を つける ことは「です・ます」で
     expect(checkShita("すぐ 奥田さんに 言った")).toEqual({ ok: false, fix: "card.form.e.polite" });
     expect(checkTsugi("がんばります。")).toEqual({ ok: false, fix: "card.form.e.tsugi" });
-    expect(checkTsugi("金具を 見る")).toEqual({ ok: false, fix: "card.form.e.polite" });
+    expect(checkTsugi("これから 気を つけます。")).toEqual({ ok: false, fix: "card.form.e.tsugi" });
+    expect(checkTsugi("毎朝 金具を 見る")).toEqual({ ok: false, fix: "card.form.e.polite" });
+    // 自分の 案なら、金具の ことで なくても よい
+    expect(checkTsugi("カードに 鈴を 付けます。")).toEqual({ ok: true });
+    expect(checkTsugi("席を 立つ 前に、首を 見ます。")).toEqual({ ok: true });
   });
 });
 
@@ -143,21 +143,16 @@ describe("台本", () => {
   };
   const beats = (cardJson.sections as { id: string; beats: B[] }[]).flatMap((s) => s.beats);
 
-  it("行動の 判断: 正解は「すぐ 奥田さんに 言う」だけで、不正解は はっきり 書く", () => {
-    const choice = beats.find((b) => b.t === "choice")!;
-    const right = choice.options!.filter((o) => o.correct);
-    expect(right.map((o) => o.text)).toEqual(["すぐ 奥田さんに 言う"]);
-    for (const o of choice.options!.filter((x) => !x.correct)) {
-      const v = o.then!.find((b) => b.t === "verdict")!;
-      expect(v.ok).toBe(false);
-      expect(v.text).toMatch(/^不正解。/);
-    }
+  it("何から するかは 自分で 決める（○✕は 付けない。選ぶ 問題は 無い）", () => {
+    expect(beats.some((b) => b.t === "choice")).toBe(false);
   });
 
   it("言う 順番: 奥田さん（伝える）→ りささん（チャット）→ 報告書", () => {
     const panels = beats.filter((b) => b.t === "panel").map((b) => `${b.id}:${b.mode ?? ""}`);
     expect(panels).toEqual([
+      "neon:tokei",
       "tsutaeru:card",
+      "neon:tomatta",
       "nmchat:post:card",
       "form:card-report",
       "manga:renraku",

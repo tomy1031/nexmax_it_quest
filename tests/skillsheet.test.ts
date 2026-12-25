@@ -354,6 +354,7 @@ describe("台本の 流れ（遅刻を しない を 足した 形）", () => {
       "mensetsu-renshu-mou",
       "jikan-kakunin",
       "mensetsu-honban",
+      "mensetsu-komatta",
       "mensetsu-kaisha",
       "mensetsu-jikan",
       "mensetsu-shitsumon",
@@ -420,10 +421,14 @@ describe("時間の 声の 確認（jikan-kakunin・mensetsu-jikan）", () => {
 });
 
 describe("音声サービスなしの面接", () => {
-  it("練習は自己紹介、本番は経験または今の勉強を筆記できる", () => {
+  it("練習は自己紹介と、経験または今の勉強を筆記できる。本番は自己紹介（経験は自分のスキルシートから聞かれる）", () => {
     const talks = new Map(talksFile.parse(talksJson).talks.map((x) => [x.id, x] as const));
     const intro = talks.get("mensetsu-renshu")!.write!;
-    const exp = talks.get("mensetsu-honban")!.write!;
+    const exp = talks.get("mensetsu-renshu-keiken")!.write!;
+    const honban = talks.get("mensetsu-honban")!.write!;
+    expect(repeatOk("アキと 申します。よろしく お願いします。", honban.check, honban.need)).toBe(
+      true,
+    );
     expect(repeatOk("アキと 申します。よろしく お願いします。", intro.check, intro.need)).toBe(
       true,
     );
@@ -439,7 +444,7 @@ describe("音声サービスなしの面接", () => {
     const raw = JSON.stringify(skillsheetStage);
     expect(raw).not.toContain("全部 言えました");
     expect(raw).not.toContain("大きい 声で、はっきり 言えました");
-    expect(raw).toContain("次は、Aoba");
+    expect(raw).toContain("次は、ネオンモールへ");
     expect(raw).toContain("まだ すわりません");
   });
 });

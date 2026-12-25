@@ -11,6 +11,10 @@
     {
       "no": 2,
       "title": "書いて いない ことを 聞く"
+    },
+    {
+      "no": 3,
+      "title": "木村さんに 見せる"
     }
   ],
   "words": [
@@ -312,7 +316,7 @@
     {
       "id": "s05-kimenai",
       "chapter": 2,
-      "title": "自分で 決めない",
+      "title": "自分の 案を 作る",
       "scene": "neon-office",
       "spawn": "door-out",
       "requires": ["nyukansho"],
@@ -326,97 +330,6 @@
           "t": "pose",
           "pose": "sit",
           "anchor": "my-seat"
-        },
-        {
-          "t": "choice",
-          "prompt": "割引の 時の 計算、どう しますか。",
-          "options": [
-            {
-              "text": "400円で 数えて 作る",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。自分で 決めた からです。奥田さんに 聞きましょう。"
-                },
-                {
-                  "t": "fx",
-                  "id": "shops-mismatch"
-                },
-                {
-                  "t": "focus",
-                  "target": "design-monitor"
-                },
-                {
-                  "t": "pause",
-                  "ms": 1400
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "text": "ほかの 人は、200円で 作るかも しれません。",
-                  "pose": "guide"
-                },
-                {
-                  "t": "unfocus"
-                },
-                {
-                  "t": "fx",
-                  "id": "shops-off"
-                }
-              ]
-            },
-            {
-              "text": "200円で 数えて 作る",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。自分で 決めた からです。奥田さんに 聞きましょう。"
-                },
-                {
-                  "t": "fx",
-                  "id": "shops-mismatch"
-                },
-                {
-                  "t": "focus",
-                  "target": "design-monitor"
-                },
-                {
-                  "t": "pause",
-                  "ms": 1400
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "text": "ほかの 人は、400円で 作るかも しれません。",
-                  "pose": "guide"
-                },
-                {
-                  "t": "unfocus"
-                },
-                {
-                  "t": "fx",
-                  "id": "shops-off"
-                }
-              ]
-            },
-            {
-              "text": "自分で 決めないで、聞く",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解。書いて いない ことは、自分で 決めません。"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "t": "tip",
-          "id": "kimenai"
         },
         {
           "t": "say",
@@ -442,8 +355,139 @@
           "t": "panel",
           "id": "talk",
           "mode": "waribiki-sodan"
+        },
+        {
+          "t": "fx",
+          "id": "shops-an"
+        },
+        {
+          "t": "focus",
+          "target": "design-monitor"
+        },
+        {
+          "t": "pause",
+          "ms": 1400
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "火曜日の、半額の 買い物です。"
+        },
+        {
+          "t": "choice",
+          "prompt": "どちらが いいと 思いますか。",
+          "options": [
+            {
+              "text": "400円で 数えて、4ポイント",
+              "correct": true,
+              "then": [
+                {
+                  "t": "vars",
+                  "set": {
+                    "an": "400",
+                    "anname": "もとの 値段"
+                  }
+                }
+              ]
+            },
+            {
+              "text": "200円で 数えて、2ポイント",
+              "correct": true,
+              "then": [
+                {
+                  "t": "vars",
+                  "set": {
+                    "an": "200",
+                    "anname": "はらった 金額"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "unfocus"
+        },
+        { "t": "focus", "target": "okuda-kao" },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "どうして、そう 思いますか。"
+        },
+        {
+          "t": "hanasu",
+          "id": "riyuu",
+          "frames": ["〇〇ですから。", "〇〇と 同じですから。", "お客さんが 〇〇ですから。"],
+          "model": "レシートと 同じですから。",
+          "skip": "nashi",
+          "replies": {
+            "ari": {
+              "then": [
+                {
+                  "t": "say",
+                  "who": "okuda",
+                  "text": "いい 案です。"
+                }
+              ]
+            },
+            "nashi": {
+              "then": [
+                {
+                  "t": "say",
+                  "who": "okuda",
+                  "text": "案が できましたね。"
+                }
+              ]
+            },
+            "other": {
+              "again": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "okuda",
+                  "text": "日本語で、短く 話して ください。"
+                }
+              ]
+            }
+          }
+        },
+        { "t": "unfocus" },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "でも、決める 人は 木村さんです。"
+        },
+        {
+          "t": "fx",
+          "id": "shops-mismatch"
+        },
+        {
+          "t": "focus",
+          "target": "design-monitor"
+        },
+        {
+          "t": "pause",
+          "ms": 1400
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "店で ポイントが ちがうと、お客さんが 困ります。",
+          "pose": "guide"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "fx",
+          "id": "shops-off"
+        },
+        {
+          "t": "tip",
+          "id": "kimenai"
         }
-      ]
+      ],
+      "words": ["an", "riyu"]
     },
     {
       "id": "s06-shitsumon",
@@ -480,9 +524,87 @@
           "mode": "neon-waribiki"
         },
         {
+          "t": "by-var",
+          "var": "riyuu",
+          "is": "ari",
+          "set": [
+            {
+              "t": "say",
+              "who": "kimura",
+              "text": "その 理由も、よく 分かります。"
+            }
+          ],
+          "unset": [
+            {
+              "t": "say",
+              "who": "kimura",
+              "text": "どうして、そう 思いましたか。"
+            },
+            {
+              "t": "hanasu",
+              "id": "riyuu",
+              "frames": ["〇〇ですから。", "〇〇と 同じですから。", "お客さんが 〇〇ですから。"],
+              "model": "レシートと 同じですから。",
+              "skip": "nashi",
+              "replies": {
+                "ari": {
+                  "then": [
+                    {
+                      "t": "say",
+                      "who": "kimura",
+                      "text": "その 理由も、よく 分かります。"
+                    }
+                  ]
+                },
+                "nashi": {
+                  "then": [
+                    {
+                      "t": "say",
+                      "who": "kimura",
+                      "text": "そうですか。分かりました。"
+                    }
+                  ]
+                },
+                "other": {
+                  "then": [
+                    {
+                      "t": "say",
+                      "who": "kimura",
+                      "text": "そうですか。分かりました。"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
           "t": "say",
           "who": "kimura",
-          "text": "いい 質問でした。仕様書を 直しました。"
+          "text": "はらった 金額で 数えます。"
+        },
+        {
+          "t": "by-var",
+          "var": "an",
+          "is": "400",
+          "set": [
+            {
+              "t": "say",
+              "who": "okuda",
+              "text": "ちがう 案でも、大丈夫です。"
+            },
+            {
+              "t": "say",
+              "who": "okuda",
+              "text": "聞いたから、分かりましたね。"
+            }
+          ],
+          "unset": []
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "仕様書も 直しました。"
         },
         {
           "t": "say",
@@ -492,7 +614,17 @@
         {
           "t": "panel",
           "id": "shiryo",
-          "mode": "ver:1.4,pick,find:3-2,read:3-2"
+          "mode": "ver:1.4,pick,find:3-2,read:3-2,see:7"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "わたしの 名前が あります！"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "質問が、仕様書に なりましたね。"
         },
         {
           "t": "say",
@@ -531,9 +663,6 @@
           "text": "聞いて くれて、助かりました。"
         },
         {
-          "t": "word-check"
-        },
-        {
           "t": "panel",
           "id": "wrap-report",
           "mode": "shiyosho-day"
@@ -542,6 +671,545 @@
           "t": "say",
           "who": "nexmax",
           "text": "仕様書の とおりに 作れました。",
+          "pose": "cheer"
+        }
+      ]
+    },
+    {
+      "id": "s07-miseru",
+      "chapter": 3,
+      "title": "木村さんに 見せる",
+      "scene": "neon-meeting",
+      "spawn": "chair-me-seat",
+      "requires": ["nyukansho"],
+      "words": ["anshin", "bai"],
+      "beats": [
+        {
+          "t": "time-card",
+          "day": 7,
+          "time": "10:00",
+          "lead": "1週間 あとです。",
+          "note": "木村さんに 見せる 日"
+        },
+        {
+          "t": "wear",
+          "outfit": "casual",
+          "style": "jacket"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "chair-me-seat"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "今日は、火曜日です。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "ポイントが 2倍の 日ですね。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "木村さんに 見せるのに、いい 日です。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "木村さんは、どれを 見たら 安心しますか。"
+        },
+        {
+          "t": "panel",
+          "id": "neon",
+          "mode": "erabu"
+        },
+        {
+          "t": "fx",
+          "id": "kimura-come"
+        },
+        {
+          "t": "pause",
+          "ms": 2600
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "お待たせしました。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "よろしく お願いします。"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "計算が できましたね。"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "見せて ください。"
+        },
+        {
+          "t": "focus",
+          "target": "reji"
+        },
+        {
+          "t": "panel",
+          "id": "neon",
+          "mode": "toosu:a"
+        },
+        {
+          "t": "hanasu",
+          "id": "miseru",
+          "frames": ["〇〇円で、〇〇ポイントです。"],
+          "model": "%rejien%円で、%rejipt%ポイントです。",
+          "skip": "ok",
+          "replies": {
+            "ok": {
+              "then": [
+                {
+                  "t": "focus",
+                  "target": "kimura"
+                },
+                {
+                  "t": "by-var",
+                  "var": "rejiid",
+                  "is": "a",
+                  "set": [
+                    {
+                      "t": "say",
+                      "who": "kimura",
+                      "text": "はい。いつもの 2倍ですね。"
+                    }
+                  ],
+                  "unset": [
+                    {
+                      "t": "by-var",
+                      "var": "rejiid",
+                      "is": "b",
+                      "set": [
+                        {
+                          "t": "say",
+                          "who": "kimura",
+                          "text": "残りの 50円は、数えませんね。"
+                        }
+                      ],
+                      "unset": [
+                        {
+                          "t": "by-var",
+                          "var": "rejiid",
+                          "is": "c",
+                          "set": [
+                            {
+                              "t": "say",
+                              "who": "kimura",
+                              "text": "200円から、ポイントが つきますね。"
+                            }
+                          ],
+                          "unset": [
+                            {
+                              "t": "by-var",
+                              "var": "rejiid",
+                              "is": "d",
+                              "set": [
+                                {
+                                  "t": "say",
+                                  "who": "kimura",
+                                  "text": "0ポイントの 時も、大事ですね。"
+                                }
+                              ],
+                              "unset": [
+                                {
+                                  "t": "by-var",
+                                  "var": "rejiid",
+                                  "is": "e",
+                                  "set": [
+                                    {
+                                      "t": "say",
+                                      "who": "kimura",
+                                      "text": "大きい 買い物も、大丈夫ですね。"
+                                    }
+                                  ],
+                                  "unset": [
+                                    {
+                                      "t": "say",
+                                      "who": "kimura",
+                                      "text": "割引の 時も、見たかったです。"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "kin": {
+              "again": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "kimura",
+                  "text": "ポイントは、いくつですか。"
+                }
+              ]
+            },
+            "chigau": {
+              "again": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "kimura",
+                  "text": "画面の 数と ちがいますね。"
+                }
+              ]
+            },
+            "other": {
+              "again": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "kimura",
+                  "text": "レジの 画面を 読んで ください。"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "t": "focus",
+          "target": "reji"
+        },
+        {
+          "t": "panel",
+          "id": "neon",
+          "mode": "toosu:b"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "%rejien%円で、%rejipt%ポイントです。"
+        },
+        {
+          "t": "focus",
+          "target": "kimura"
+        },
+        {
+          "t": "by-var",
+          "var": "rejiid",
+          "is": "a",
+          "set": [
+            {
+              "t": "say",
+              "who": "kimura",
+              "text": "はい。いつもの 2倍ですね。"
+            }
+          ],
+          "unset": [
+            {
+              "t": "by-var",
+              "var": "rejiid",
+              "is": "b",
+              "set": [
+                {
+                  "t": "say",
+                  "who": "kimura",
+                  "text": "残りの 50円は、数えませんね。"
+                }
+              ],
+              "unset": [
+                {
+                  "t": "by-var",
+                  "var": "rejiid",
+                  "is": "c",
+                  "set": [
+                    {
+                      "t": "say",
+                      "who": "kimura",
+                      "text": "200円から、ポイントが つきますね。"
+                    }
+                  ],
+                  "unset": [
+                    {
+                      "t": "by-var",
+                      "var": "rejiid",
+                      "is": "d",
+                      "set": [
+                        {
+                          "t": "say",
+                          "who": "kimura",
+                          "text": "0ポイントの 時も、大事ですね。"
+                        }
+                      ],
+                      "unset": [
+                        {
+                          "t": "by-var",
+                          "var": "rejiid",
+                          "is": "e",
+                          "set": [
+                            {
+                              "t": "say",
+                              "who": "kimura",
+                              "text": "大きい 買い物も、大丈夫ですね。"
+                            }
+                          ],
+                          "unset": [
+                            {
+                              "t": "say",
+                              "who": "kimura",
+                              "text": "割引の 時も、見たかったです。"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "focus",
+          "target": "reji"
+        },
+        {
+          "t": "panel",
+          "id": "neon",
+          "mode": "toosu:c"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "%rejien%円で、%rejipt%ポイントです。"
+        },
+        {
+          "t": "focus",
+          "target": "kimura"
+        },
+        {
+          "t": "by-var",
+          "var": "rejiid",
+          "is": "a",
+          "set": [
+            {
+              "t": "say",
+              "who": "kimura",
+              "text": "はい。いつもの 2倍ですね。"
+            }
+          ],
+          "unset": [
+            {
+              "t": "by-var",
+              "var": "rejiid",
+              "is": "b",
+              "set": [
+                {
+                  "t": "say",
+                  "who": "kimura",
+                  "text": "残りの 50円は、数えませんね。"
+                }
+              ],
+              "unset": [
+                {
+                  "t": "by-var",
+                  "var": "rejiid",
+                  "is": "c",
+                  "set": [
+                    {
+                      "t": "say",
+                      "who": "kimura",
+                      "text": "200円から、ポイントが つきますね。"
+                    }
+                  ],
+                  "unset": [
+                    {
+                      "t": "by-var",
+                      "var": "rejiid",
+                      "is": "d",
+                      "set": [
+                        {
+                          "t": "say",
+                          "who": "kimura",
+                          "text": "0ポイントの 時も、大事ですね。"
+                        }
+                      ],
+                      "unset": [
+                        {
+                          "t": "by-var",
+                          "var": "rejiid",
+                          "is": "e",
+                          "set": [
+                            {
+                              "t": "say",
+                              "who": "kimura",
+                              "text": "大きい 買い物も、大丈夫ですね。"
+                            }
+                          ],
+                          "unset": [
+                            {
+                              "t": "say",
+                              "who": "kimura",
+                              "text": "割引の 時も、見たかったです。"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "by-var",
+          "var": "misehan",
+          "is": "1",
+          "set": [],
+          "unset": [
+            {
+              "t": "say",
+              "who": "kimura",
+              "text": "割引の 時は、どうですか。"
+            },
+            {
+              "t": "focus",
+              "target": "reji"
+            },
+            {
+              "t": "panel",
+              "id": "neon",
+              "mode": "toosu:han"
+            },
+            {
+              "t": "say",
+              "who": "me",
+              "text": "%rejien%円で、%rejipt%ポイントです。"
+            },
+            {
+              "t": "focus",
+              "target": "kimura"
+            },
+            {
+              "t": "say",
+              "who": "kimura",
+              "text": "はい。はらった 金額ですね。"
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "180円の 買い物は、0ポイントですね。"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "お客さんに、どう 話しますか。"
+        },
+        {
+          "t": "hanasu",
+          "id": "hanashi",
+          "frames": ["〇〇円から、〇〇ポイントです。", "あと 〇〇円で、〇〇ポイントです。"],
+          "model": "200円から、1ポイントです。",
+          "skip": "kara",
+          "replies": {
+            "ato": {
+              "then": [
+                {
+                  "t": "say",
+                  "who": "kimura",
+                  "text": "いいですね。もう 1つ 買いたいです。"
+                }
+              ]
+            },
+            "kara": {
+              "then": [
+                {
+                  "t": "say",
+                  "who": "kimura",
+                  "text": "はい。分かりやすいです。"
+                }
+              ]
+            },
+            "ayamaru": {
+              "again": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "kimura",
+                  "text": "『どうしてですか』と 聞かれますよ。"
+                }
+              ]
+            },
+            "kimari": {
+              "again": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "kimura",
+                  "text": "どんな 決まりですか。"
+                }
+              ]
+            },
+            "other": {
+              "again": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "kimura",
+                  "text": "お店の お客さんに 話して ください。"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "これで お願いします。"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "明日から、お店で 使います。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "明日ですか！"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "お店の 人も、お客さんも 使いますよ。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "『これで お願いします』は、OKの 言葉です。",
+          "pose": "guide"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "自分の 仕事が、お店に 出ます。",
           "pose": "cheer"
         },
         {

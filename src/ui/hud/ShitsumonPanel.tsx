@@ -11,6 +11,7 @@ import { judgeShitsumon, judgeShitsumonFollow } from "@/lib/ai/shitsumon-decisio
 import { logAnswer } from "@/lib/answers";
 import { FREE_PREFIX } from "@/lib/answers-rules";
 import { playSfx } from "@/lib/audio";
+import { hasRiyuu, prefillOf } from "@/lib/hanasu";
 import { runTyped, tidyCommand } from "@/lib/shell";
 import {
   freeFixOne,
@@ -35,6 +36,7 @@ import {
 import { spliceReply } from "@/lib/smart-reply";
 import { useGame, useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
+import { usePlay } from "@/stages/play-store";
 import { GlossText } from "@/ui/GlossText";
 import { Avatar } from "@/ui/hud/NMChat";
 import { StuckModel } from "@/ui/hud/StuckModel";
@@ -1476,7 +1478,8 @@ const SHIRYO = shiryoJson as ShiryoFile;
 function SpecAskStep({ task, onDone }: { task: ShitsumonSpecTask; onDone: () => void }) {
   const fields = task.fields;
   const [texts, setTexts] = useState<Record<string, string>>(() =>
-    Object.fromEntries(fields.map((f) => [f.id, ""])),
+    // 前の 場面で 考えた 自分の 案は、はじめから 入れて おく（直して よい）
+    Object.fromEntries(fields.map((f) => [f.id, prefillOf(f.prefill, usePlay.getState().vars)])),
   );
   const [phase, setPhase] = useState<WritePhase>("write");
   const [result, setResult] = useState<ShitsumonJudgeResult | null>(null);
@@ -1509,6 +1512,12 @@ function SpecAskStep({ task, onDone }: { task: ShitsumonSpecTask; onDone: () => 
       });
     }
     if (res.passed) {
+      // 案に 理由を 書いたか（木村さんの 次の ことばが かわる）
+      const an = fields.find((f) => f.prefill);
+      if (an)
+        usePlay.setState((s) => ({
+          vars: { ...s.vars, riyuu: hasRiyuu(texts[an.id] ?? "") ? "ari" : "nashi" },
+        }));
       setPhase("passed");
       playSfx("ok");
       timer.current = window.setTimeout(() => setReplyShown(true), 1100);

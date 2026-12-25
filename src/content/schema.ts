@@ -112,6 +112,8 @@ export const sceneId = z.enum([
   "office-hall",
   "office-floor",
   "meeting-room",
+  /** 会社の エレベーターの 中（帰社日の 夕方。docs/design/29_ネオンモールの仕事.md）。 */
+  "shanai-ev",
   "restaurant",
   "sample-shop",
   "izakaya",
@@ -279,6 +281,10 @@ export const panelId = z.enum([
   "seiri",
   /** ページを 見せる（mode: tsutaeru = 自分の メモを AI に 伝えて ページを 作る・miseru = 山本社長に 見せながら 聞く・naosu = 聞いた 話で 直して OK を もらう・kurabe = 奥田さんの ページと 見くらべる。content/miseru.json。docs/design/26_ページを見せる.md）。 */
   "miseru",
+  /** 学生が 自分の ことばで 答える 欄（台本の hanasu が 出す。mode は hanasu の id。docs/design/29_ネオンモールの仕事.md §2）。 */
+  "hanasu",
+  /** ネオンモールの 仕事の 画面（mode: shashin = 写真の 中を 見る・wakeru = 話して いい ことと 秘密・erabu = 見せる 買い物を 3つ 選ぶ・toosu:<a・b・c・han> = テスト用の レジに 通す・point = 昼ごはんの ポイント・tokei = カードが 無い 時に する こと・tomatta = 止まるまでの 時間・ichipun = エレベーターの 1分。content/neon.json。docs/design/29_ネオンモールの仕事.md）。 */
+  "neon",
   /** 予約の ページの 打ち合わせ（mode: kiku = 自分で 聞く・iken = 2人の 意見・owari = 聞いた ことを 確かめる。content/uchiawase.json）。 */
   "uchiawase",
   /** 設計書を 自分で 書く（mode: hyo = 表・mitsumori = 見積もり・kakunin = 社長に 確かめる・ai = AIに わたす・ai-kiku。content/sekkeisho.json）。 */
@@ -392,7 +398,18 @@ type BeatShape =
       santa?: BeatShape[];
     }
   | { t: "by-arrival"; ontime: BeatShape[]; late: BeatShape[] }
-  | { t: "by-var"; var: string; set: BeatShape[]; unset: BeatShape[] }
+  | { t: "by-var"; var: string; is?: string; set: BeatShape[]; unset: BeatShape[] }
+  | { t: "vars"; from?: "skill"; set?: Record<string, string> }
+  | {
+      t: "hanasu";
+      id: string;
+      show?: "kiroku";
+      frames?: string[];
+      ladder?: HintLadder;
+      model: string;
+      skip: string;
+      replies: Record<string, { again?: true; then: BeatShape[] }>;
+    }
   | { t: "pose"; pose: "bow" | "sit" | "stand"; anchor?: string }
   | {
       t: "dream";
@@ -556,8 +573,41 @@ export const beat: z.ZodType<BeatShape> = z.lazy(() =>
     z.object({
       t: z.literal("by-var"),
       var: z.string(),
+      /** あれば、変数が この 値の ときだけ set を 流す（無ければ、変数が 有るか どうか）。 */
+      is: z.string().optional(),
       set: z.array(beat),
       unset: z.array(beat),
+    }),
+    /**
+     * 台本の 変数を そろえる。from: skill = 自分の スキルシートから 聞く スキル 1つ（src/lib/hanasu.ts の skillVars）。
+     * set = 決まった 文（選んだ 案の 名前など。%名前% で 出る。名前は 小文字の 英字だけ）。
+     */
+    z.object({
+      t: z.literal("vars"),
+      from: z.enum(["skill"]).optional(),
+      set: z.record(z.string().regex(/^[a-z]+$/), learnerText).optional(),
+    }),
+    /**
+     * 学生が 自分の ことばで 答える（書く・声）。答えの 中身で、相手の 次の ことばが 変わる（docs/design/29_ネオンモールの仕事.md §2）。
+     * 選ぶ 問題では ない。○✕も 出さない（○✕が いる 所だけ、返事の 中に verdict を 書く）。
+     * どの 返事に なるかは src/lib/hanasu.ts が 決める（id ごと）。書いて いない 返事に なったら other。
+     * again の 返事の あとは、もう 一度 聞く。3回 つづいたら 見本（model）と「つぎへ 進む」を 出し、skip の 返事で 進む。
+     * 返事の 名前は 変数 %id% に、学生の 文は 変数 %idtext% に 残る（id は 小文字の 英字だけ）。
+     */
+    z.object({
+      t: z.literal("hanasu"),
+      id: z.string().regex(/^[a-z]+$/),
+      /** 答える ときに 見る 物（kiroku = カードを 使った 記録の 表。content/neon.json）。 */
+      show: z.enum(["kiroku"]).optional(),
+      /** 文の 型。ボタンを 押した 時だけ 出る。無ければ ボタンも 出ない。 */
+      frames: z.array(learnerText).min(1).max(4).optional(),
+      ladder: hintLadder.optional(),
+      model: learnerText,
+      skip: z.string(),
+      replies: z.record(
+        z.string(),
+        z.object({ again: z.literal(true).optional(), then: z.array(beat) }),
+      ),
     }),
     /** 自分の しせい（おじぎ・席に すわる・立つ）。sit は anchor の 場所に すわる。 */
     z.object({
@@ -1951,8 +2001,12 @@ export const shiryoFile = z.object({
       }),
       no: shiryoNo,
       line: shiryoLine,
+      /** 「変えた 所」の 番号（mode の see:<番号>）に 増える 行。質問した 学生の 名前（%nickname%）が 出る。 */
+      changed: z.object({ no: shiryoNo, lines: z.array(shiryoLine).min(1).max(3) }),
     })
     .optional(),
+  /** 「変えた 所」を 見る（mode の see:<番号>）ときの 案内。 */
+  see: z.object({ ask: learnerText }),
 });
 export type ShiryoFile = z.infer<typeof shiryoFile>;
 
@@ -2239,6 +2293,8 @@ const shitsumonField = z.object({
   label: learnerText,
   /** 書く 形（答えの 文は 置かない）。 */
   frame: learnerText,
+  /** はじめから 入って いる 文（前に 考えた 自分の 案。%変数% が 全部 決まって いる ときだけ。src/lib/hanasu.ts の prefillOf）。 */
+  prefill: learnerText.optional(),
   multiline: z.boolean().optional(),
   /** 文の おわりが です・ます か（エラーを 貼る 欄は 見ない）。 */
   polite: z.boolean(),
@@ -5949,6 +6005,143 @@ export const seikatsuFile = z.object({
   panels: z.array(seikatsuPanel).min(1),
 });
 export type SeikatsuFile = z.infer<typeof seikatsuFile>;
+
+// ── ネオンモールの 仕事（content/neon.json。docs/design/29_ネオンモールの仕事.md） ──
+
+export const neonFile = z.object({
+  $comment: z.string().optional(),
+  ui: z.object({
+    place: learnerText,
+    frames: learnerText,
+    tsugi: learnerText,
+    heard: learnerText,
+  }),
+  /** 声（Gemini Live）への 指示。返事の 文は 画面が 決めるので、聞く だけ。 */
+  persona: z.object({ hanasu: z.string(), ichipun: z.string() }),
+  /** スマホの カメラの 中で、写っては いけない 物を 見つける（はじめての 日）。 */
+  shashin: z.object({
+    title: learnerText,
+    lead: learnerText,
+    sub: learnerText,
+    ng: learnerText,
+    done: learnerText,
+    /** 紙に 書いて ある 名前（架空の 会社）。 */
+    paper: learnerText,
+    board: learnerText,
+    spots: z
+      .array(
+        z.object({
+          id: z.enum(["code", "namae", "yotei"]),
+          name: learnerText,
+          why: learnerText,
+        }),
+      )
+      .length(3),
+    ladder: hintLadder,
+  }),
+  /** 話して いい ことと 秘密を 分ける（はじめての 日）。 */
+  wakeru: z.object({
+    title: learnerText,
+    lead: learnerText,
+    ok: learnerText,
+    himitsu: learnerText,
+    done: learnerText,
+    cards: z
+      .array(
+        z.object({
+          id: z.string(),
+          icon: z.string(),
+          text: learnerText,
+          box: z.enum(["ok", "himitsu"]),
+          why: learnerText,
+        }),
+      )
+      .min(4),
+  }),
+  /** 木村さんに 見せる 買い物（6つから 3つ）。 */
+  miseru: z.object({
+    title: learnerText,
+    lead: learnerText,
+    sub: learnerText,
+    go: learnerText,
+    pass: learnerText,
+    hanasu: learnerText,
+    yen: learnerText,
+    pt: learnerText,
+    kinds: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z]+$/),
+          /** はらう 金額。 */
+          yen: z.number().int().positive(),
+          /** もとの 値段（割引の 時だけ）。 */
+          price: z.number().int().positive().optional(),
+          icon: z.string(),
+        }),
+      )
+      .length(6),
+    hanName: learnerText,
+    hanNote: learnerText,
+  }),
+  /** 自分の 昼ごはんの ポイント（社員食堂）。 */
+  point: z.object({
+    title: learnerText,
+    lead: learnerText,
+    rule: learnerText,
+    unit: learnerText,
+    check: learnerText,
+    ng: learnerText,
+    model: learnerText,
+  }),
+  /** カードが 無い 時に する こと（時計が 進む）。 */
+  tokei: z.object({
+    title: learnerText,
+    lead: learnerText,
+    iu: learnerText,
+    uketsuke: learnerText,
+    sagasu: learnerText,
+    sagashita: z.array(learnerText).length(2),
+    clock: learnerText,
+  }),
+  tomatta: z.object({
+    title: learnerText,
+    kizuku: learnerText,
+    tomaru: learnerText,
+    lead: learnerText,
+    minutes: learnerText,
+  }),
+  kiroku: z.object({
+    title: learnerText,
+    jikan: learnerText,
+    place: learnerText,
+    rows: z.array(z.object({ jikan: learnerText, place: learnerText })).min(3),
+  }),
+  /** 夕方の エレベーターの 1分（帰社日）。 */
+  ichipun: z.object({
+    title: learnerText,
+    lead: learnerText,
+    place: learnerText,
+    end: learnerText,
+    left: learnerText,
+    floors: z.number().int().min(2),
+    seconds: z.number().int().positive(),
+    /** 書いた 1字を 何秒と 数えるか（声で 話す 人と 同じ くらいに する）。 */
+    secondsPerChar: z.number().positive(),
+    replies: z.object({
+      kazu: learnerText,
+      zero: learnerText,
+      card: learnerText,
+      komatta: learnerText,
+      tsukau: learnerText,
+      dekita: learnerText,
+      hai: learnerText,
+      wakaranai: learnerText,
+    }),
+    mijikai: learnerText,
+    owari: learnerText,
+  }),
+});
+export type NeonFile = z.infer<typeof neonFile>;
 
 /**
  * 新しい 5つの データの 形の 案（zod）。src/content/schema.ts の おわりに 足して 使う。

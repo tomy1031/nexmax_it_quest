@@ -29,21 +29,16 @@ import {
   DOOR_X,
   drawBoardScribble,
   drawDesignDiagram,
-  drawImagine,
   drawPassStopped,
   drawLockerNo,
   drawNda,
   drawOfficeLaptop,
-  drawPhoto,
   drawRules,
   drawShelfSpines,
   drawShops,
   drawWallClock,
   HALL_WALK,
   HALLWAY,
-  IMAGINE,
-  IMAGINE_H,
-  IMAGINE_W,
   laptopAt,
   LOCKER,
   LOCKER_Z,
@@ -59,7 +54,6 @@ import {
   officeGeometry,
   officeLightsGeometry,
   OKUDA_X,
-  PHOTO_ALERT,
   READER,
   ROOM_WALK,
   RULE_H,
@@ -90,9 +84,9 @@ import { placePlayer } from "@/three/player";
  * 台本との 約束（§11 の 名前の まま）:
  *   始まる 所: door-out（ドアの 外の ろうか）。場面5から 始めた ときは、ドアは 開いて いて、窓の 前に 立つ（同じ 名前の まま 置く 所を 変える）
  *   押せる 物: door（ドアの 横の カードを 読む 機械）・nda（約束の 紙）・locker（自分の ロッカー 3番）・my-pc（自分の パソコン）・shelf（資料の 棚）
- *   アップ: door・window（動く）・photo（撮った 写真）・rule-monitor・nda・locker・okuda-pc・clock・shelf（動く）
+ *   アップ: door・window（動く）・rule-monitor・nda・locker・okuda-pc・clock・shelf（動く）
  *   すわる 所: my-seat（立つ ときは my-seat-stand）
- *   演出（fx）: door-open（V7）・window-view（V8）・photo（V9）・photo-delete・kimura-come・rule-1〜3（V10）・sign（V11）・
+ *   演出（fx）: door-open（V7）・window-view（V8）・kimura-come・rule-1〜3（V10）・sign（V11）・
  *              phone-in・phone-out（V12）・okuda-lock（V13）・my-lock・
  *              shelf-pan（V14。棚の 前に 立ち、カメラが 棚を 左から 右へ）・my-unlock（資料を 読む 前に 自分の 画面を 開く）・
  *              clock-18（V16。壁の 時計が 18:00）・kimura-bye（木村さんが ロッカーの 近くへ 来る）・elevator-down（30 から 1 へ）
@@ -108,11 +102,11 @@ import { placePlayer } from "@/three/player";
  * 次の ステージ「仕様書の とおりに 作る」（shiyosho。docs/design/19_案件の構成.md §9・§10）も この 部屋を 使う:
  *   場面1（s01-ticket）は ドアの 外から（画面は きのうの まま ロック）。ドアが 開くと、自分の 席の うしろへ 入る。場面2からは 部屋の 中。
  *   奥田さんは はじめから 自分の 席、木村さんは ルールの モニターの 横。
- *   演出（fx）: shops-mismatch・shops-match（窓の 横の モニターに 2つの 店の レシート）・shops-off。アップ: design-monitor。
+ *   演出（fx）: shops-an（窓の 横の モニターに 2つの 数え方）・shops-mismatch・shops-match（同じ 所に 2つの 店の レシート）・shops-off。アップ: design-monitor。
  * 「SES：カードが ない！」（card。docs/design/19_案件の構成.md §13）の 場面1〜3も この 部屋の ろうか:
  *   始まりは ろうか（door-out）。奥田さんも ろうか、木村さんは ドアの 内がわ。ドアは 開かない。首の 入館証は 無い（usePassLost）。
- *   アップ: my-chest（自分の 胸）・imagine（もしもの 絵）・pass-screen（停止の 画面）。
- *   演出（fx）: door-ng・pass-check・imagine-1h・imagine-tomorrow・imagine-off・okuda-phone・kimura-out・card-stop・elevator-up。
+ *   アップ: my-chest（自分の 胸）・pass-screen（停止の 画面）。
+ *   演出（fx）: door-ng・pass-check・okuda-away（飲み物を 買いに 行く）・okuda-come（もどって 来る）・okuda-phone・kimura-out・card-stop・elevator-up。
  */
 
 const HALF = Math.PI / 2;
@@ -177,16 +171,13 @@ const HARADA_OUT: [number, number][] = [
 const KIMURA_RULE: [number, number] = [5.15, 1.55];
 /** カードが ない！: 木村さんは ドアの 内がわで 待ち、ドアが 開くと ろうかへ 出る。 */
 const KIMURA_DOOR_IN: [number, number] = [DOOR_X + 0.6, 2.9];
+/** カードが ない！: 奥田さんが 飲み物を 買いに 行く 方（ろうかの 右の はし。ここで 見えなく なる）。 */
+const OKUDA_AWAY: [number, number] = [DOOR_X + 1.55, 5.95];
 const KIMURA_HALL: [number, number] = [DOOR_X + 1.0, 5.35];
 /** カードが ない！: ドアの 前で 自分の 胸を 見る 所。 */
 const CHEST_AT: [number, number] = [DOOR_X + 0.7, 5.25];
 /** 停止の 画面（カードを 読む 機械の 上）。 */
 const PASS_SCREEN: V3 = [READER[0], READER[1] + 0.47, READER[2] + 0.015];
-
-/** 撮った 写真を 出す 所（窓の 前。アップ photo の 正面）。 */
-const PHOTO_AT: V3 = [1.6, 1.45, -2.95];
-const PHOTO_W = 0.66;
-const PHOTO_H = 0.37;
 
 /** 奥田さんが 貸して くれる まんが（自分の パソコンの 横）。 */
 const MANGA_AT: V3 = [MY_X + 0.38, laptopAt(MY_X)[1] + 0.002, DESK_Z + 0.16];
@@ -280,12 +271,6 @@ export function NeonOfficeScene() {
         fov: 50,
         tall: { pos: [1.25, 1.6, -3.75], look: [1.25, 0.75, -1.1], fov: 66 },
       },
-      photo: {
-        // 写真が 画面の 下の 方に 来る（上の 判定の 札と 赤い 枠が 重ならない）
-        pos: [PHOTO_AT[0], PHOTO_AT[1] + 0.16, PHOTO_AT[2] + 0.95],
-        look: [PHOTO_AT[0], PHOTO_AT[1] + 0.16, PHOTO_AT[2]],
-        fov: 42,
-      },
       "rule-monitor": {
         pos: [2.5, 1.65, RULE_Z + 0.25],
         look: [OFFICE.maxX, 1.5, RULE_Z],
@@ -298,6 +283,17 @@ export function NeonOfficeScene() {
         fov: 52,
       },
       "okuda-pc": { pos: [-1.6, 1.95, 2.05], look: [-1.7, 0.78, DESK_Z - 0.1], fov: 44 },
+      // 奥田さんの 顔（机の 向こうから。下の 半分に 答える 欄が 出る）
+      "okuda-kao": {
+        pos: [OKUDA_X + 0.25, 1.45, DESK_Z - 1.0],
+        look: [OKUDA_X + 0.1, 0.5, CHAIR_Z],
+        fov: 52,
+        tall: {
+          pos: [OKUDA_X + 0.25, 1.45, DESK_Z - 1.0],
+          look: [OKUDA_X, 0.68, CHAIR_Z],
+          fov: 62,
+        },
+      },
       clock: { pos: [CLOCK[0] - 0.3, 1.6, 1.6], look: CLOCK, fov: 40 },
       shelf: cineShot(SHELF_PAN),
       "design-monitor": {
@@ -309,12 +305,6 @@ export function NeonOfficeScene() {
         pos: [CHEST_AT[0] + 0.1, 0.62, CHEST_AT[1] - 0.88],
         look: [CHEST_AT[0], 0.45, CHEST_AT[1]],
         fov: 44,
-      },
-      imagine: {
-        // 判定の 札（画面の 上）に 題が かくれない ように、絵を 画面の 下の 方に
-        pos: [IMAGINE[0] + 0.1, IMAGINE[1] + 0.32, IMAGINE[2] + 1.45],
-        look: [IMAGINE[0], IMAGINE[1] + 0.32, IMAGINE[2]],
-        fov: 52,
       },
       "manga-kashi": mangaShot(MANGA_AT),
       "pass-screen": {
@@ -359,7 +349,6 @@ export function NeonOfficeScene() {
   const name = useGame((s) => s.profile.name.trim() || s.profile.nickname.trim());
 
   const [doorOpen, setDoorOpen] = useState(inside);
-  const [photo, setPhoto] = useState<"none" | "shown" | "gone">("none");
   const [lit, setLit] = useState(0);
   const [sign, setSign] = useState(0);
   const signT0 = useRef<number | null>(null);
@@ -367,13 +356,15 @@ export function NeonOfficeScene() {
     lost || (shiyosho ? startSection === "s01-ticket" : startSection === "s06-shiryo"),
   );
   // 窓の 横の モニター（ふだんは 設計の 図。shiyosho の 場面5・6で 2つの 店の レシート）
-  const [shops, setShops] = useState<"off" | "mismatch" | "match">("off");
+  const [shops, setShops] = useState<"off" | "mismatch" | "match" | "an">("off");
   const [okudaLocked, setOkudaLocked] = useState(false);
   const [okudaSeated, setOkudaSeated] = useState(late && !lost);
-  // カードが ない！: 機械の 光（ng = ドアが 開かない・stopped = 停止）と「もしも」の 絵
-  const [reader, setReader] = useState<"idle" | "ng" | "stopped">("idle");
-  const [imagine, setImagine] = useState<"1h" | "tomorrow" | null>(null);
-  const [imagineClock, setImagineClock] = useState<[number, number]>([12, 55]);
+  // カードが ない！: 気づいた ときは 1人（奥田さんは 飲み物を 買いに 行って いる）
+  const [okudaAway, setOkudaAway] = useState(lost && startSection === "s02-dou");
+  // カードが ない！: 機械の 光（ng = ドアが 開かない・stopped = 停止）
+  const [reader, setReader] = useState<"idle" | "ng" | "stopped">(
+    lost && startSection === "s03-kiroku" ? "stopped" : "idle",
+  );
   // エレベーター（帰りは 30 から 1 へ。社員食堂へは 30 から 32 へ）
   const [lift, setLift] = useState<{ from: number; to: number } | null>(null);
   const [okudaRoute, setOkudaRoute] = useState<Route>({ key: 0, pts: [], face: Math.PI });
@@ -409,21 +400,6 @@ export function NeonOfficeScene() {
     if (lost) usePassLost.setState({ lost: true });
   }, [lost]);
 
-  /** 「もしも」の 絵の 時計を、12:55 から 少しずつ 進める（1時間 あと = 13:55・次の 日 = 9:00）。 */
-  const runImagine = (kind: "1h" | "tomorrow") => {
-    setImagine(kind);
-    setImagineClock([12, 55]);
-    playSfx("page");
-    const steps = 12;
-    for (let i = 1; i <= steps; i += 1)
-      later(i * 180, () => {
-        // 1時間 あと: 13:55 まで。次の 日: 次の 朝 9:00（20時間5分 あと）まで
-        const span = kind === "1h" ? 60 : 20 * 60 + 5;
-        const total = 12 * 60 + 55 + Math.round((i / steps) * span);
-        setImagineClock([Math.floor(total / 60) % 24, total % 60]);
-      });
-  };
-
   useEffect(
     () =>
       onFx((id) => {
@@ -441,6 +417,7 @@ export function NeonOfficeScene() {
           setShops(id === "shops-match" ? "match" : "mismatch");
           playSfx(id === "shops-match" ? "ok" : "click");
         }
+        if (id === "shops-an") setShops("an");
         if (id === "shops-off") setShops("off");
         if (id === "door-open") {
           playSfx("pi");
@@ -461,18 +438,6 @@ export function NeonOfficeScene() {
           // カメラが 窓へ 動く 間に、奥田さんも 窓の 前へ（歩く 間を 省く）
           setOkudaRoute((r) => ({ key: r.key + 1, start: OKUDA_WINDOW, pts: [], face: Math.PI }));
           playCine("window", WINDOW_VIEW);
-        }
-        if (id === "photo") {
-          playSfx("shutter");
-          setPhoto("shown");
-          usePlay.setState({ focus: "photo" });
-        }
-        if (id === "photo-delete") {
-          setPhoto("gone");
-          later(900, () => {
-            setPhoto("none");
-            if (usePlay.getState().focus === "photo") usePlay.setState({ focus: "window" });
-          });
         }
         if (id === "harada-go")
           setHaradaRoute((r) => ({
@@ -573,9 +538,23 @@ export function NeonOfficeScene() {
           later(1600, () => setReader((r) => (r === "ng" ? "idle" : r)));
         }
         if (id === "pass-check") placePlayer(CHEST_AT[0], CHEST_AT[1], Math.PI);
-        if (id === "imagine-1h" || id === "imagine-tomorrow")
-          runImagine(id === "imagine-1h" ? "1h" : "tomorrow");
-        if (id === "imagine-off") setImagine(null);
+        if (id === "okuda-away")
+          setOkudaRoute((r) => ({
+            key: r.key + 1,
+            pts: [[DOOR_X, 6.05], OKUDA_AWAY],
+            face: HALF,
+            onEnd: () => setOkudaAway(true),
+          }));
+        if (id === "okuda-come") {
+          setOkudaAway(false);
+          setOkudaRoute((r) => ({
+            key: r.key + 1,
+            start: OKUDA_AWAY,
+            pts: [[DOOR_X, 6.05], OKUDA_OUT],
+            face: yawTo(OKUDA_OUT, CHEST_AT),
+            fast: true,
+          }));
+        }
         if (id === "okuda-phone") playSfx("pi");
         if (id === "kimura-out") {
           // 木村さんが 中から ドアを 開けて ろうかへ。出たら しまる
@@ -684,7 +663,7 @@ export function NeonOfficeScene() {
         w={0.86}
         h={0.62}
         crop={[0.12, 0.05, 0.75]}
-        position={[DOOR_X + 1.42, 1.72, OFFICE.maxZ + 0.23]}
+        position={[DOOR_X + 1.78, 1.72, OFFICE.maxZ + 0.23]}
       />
       <WallPicture
         src="ui/bg-area-deliver.webp"
@@ -727,18 +706,6 @@ export function NeonOfficeScene() {
           deps={[name]}
           fontText={`${t("card.passTitle")}${t("card.stopped")}${name}`}
           draw={(ctx, w, h) => drawPassStopped(ctx, w, h, name)}
-        />
-      )}
-      {imagine && (
-        <CanvasPanel
-          width={IMAGINE_W}
-          height={IMAGINE_H}
-          ppm={420}
-          position={IMAGINE}
-          transparent
-          deps={[imagine, imagineClock[0], imagineClock[1]]}
-          fontText={`${t("card.imagine1h")}${t("card.imagineTomorrow")}`}
-          draw={(ctx, w, h) => drawImagine(ctx, w, h, imagine, imagineClock[0], imagineClock[1])}
         />
       )}
       <Interactable
@@ -790,7 +757,6 @@ export function NeonOfficeScene() {
       </group>
 
       {/* 撮った 写真（V9） */}
-      {photo !== "none" && <Photo gone={photo === "gone"} />}
 
       {/* 机 2つ（左が 奥田さん・右が 自分）と いすと ノートパソコン */}
       {[OKUDA_X, MY_X].map((x) => (
@@ -939,7 +905,7 @@ export function NeonOfficeScene() {
           talking={speaking(line, "okuda")}
           chest={okudaChest}
         />
-      ) : (
+      ) : okudaAway ? null : (
         <Walker
           look={okuda}
           start={inside ? OKUDA_WINDOW : OKUDA_OUT}
@@ -951,7 +917,17 @@ export function NeonOfficeScene() {
       )}
       <Walker
         look={kimura}
-        start={lost ? KIMURA_DOOR_IN : late ? KIMURA_RULE : inside ? KIMURA_GREET : KIMURA_BOARD}
+        start={
+          lost
+            ? startSection === "s03-kiroku"
+              ? KIMURA_HALL
+              : KIMURA_DOOR_IN
+            : late
+              ? KIMURA_RULE
+              : inside
+                ? KIMURA_GREET
+                : KIMURA_BOARD
+        }
         startYaw={
           lost
             ? 0
@@ -1072,64 +1048,6 @@ function SlidingDoor({ open, glass }: { open: boolean; glass: THREE.Material }) 
         <boxGeometry args={[0.03, 0.3, 0.03]} />
         <meshStandardMaterial color="#d8dce2" />
       </mesh>
-    </group>
-  );
-}
-
-/** 撮った 写真（スマホの 形の 板。右はしの モニターの 所が 赤い 枠で 光る）。gone で 小さく なって 消える。 */
-function Photo({ gone }: { gone: boolean }) {
-  const ref = useRef<THREE.Group>(null);
-  const frameMat = useMemo(
-    () => new THREE.MeshBasicMaterial({ color: "#ff3b30", toneMapped: false, transparent: true }),
-    [],
-  );
-  useEffect(() => () => frameMat.dispose(), [frameMat]);
-  const born = useRef<number | null>(null);
-  const goneAt = useRef<number | null>(null);
-  useFrame(() => {
-    const g = ref.current;
-    if (!g) return;
-    const now = performance.now();
-    born.current ??= now;
-    const k = Math.min(1, (now - born.current) / 300);
-    let s = 0.6 + 0.4 * k;
-    if (gone) {
-      goneAt.current ??= now;
-      const q = Math.min(1, (now - goneAt.current) / 700);
-      s *= 1 - q;
-      g.position.y = PHOTO_AT[1] - q * 0.25;
-    }
-    g.scale.setScalar(Math.max(0.001, s));
-    frameMat.opacity = 0.55 + 0.45 * Math.abs(Math.sin(now / 260));
-  });
-  const fx = (PHOTO_ALERT.x + PHOTO_ALERT.w / 2 - 0.5) * PHOTO_W;
-  const fy = (0.5 - PHOTO_ALERT.y - PHOTO_ALERT.h / 2) * PHOTO_H;
-  const fw = PHOTO_ALERT.w * PHOTO_W;
-  const fh = PHOTO_ALERT.h * PHOTO_H;
-  const th = 0.008;
-  return (
-    <group ref={ref} position={PHOTO_AT}>
-      <mesh position={[0, 0, -0.012]} raycast={() => null}>
-        <boxGeometry args={[PHOTO_W + 0.05, PHOTO_H + 0.04, 0.015]} />
-        <meshStandardMaterial color="#22252c" />
-      </mesh>
-      <CanvasPanel
-        width={PHOTO_W}
-        height={PHOTO_H}
-        ppm={1400}
-        position={[0, 0, 0]}
-        draw={drawPhoto}
-      />
-      {[
-        [fx, fy + fh / 2, fw + th, th],
-        [fx, fy - fh / 2, fw + th, th],
-        [fx - fw / 2, fy, th, fh],
-        [fx + fw / 2, fy, th, fh],
-      ].map(([x, y, w, h], i) => (
-        <mesh key={i} position={[x!, y!, 0.004]} material={frameMat} raycast={() => null}>
-          <planeGeometry args={[w!, h!]} />
-        </mesh>
-      ))}
     </group>
   );
 }

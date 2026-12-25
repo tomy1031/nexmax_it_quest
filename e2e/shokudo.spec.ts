@@ -1,13 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { passListening, passManga, passWordPreview, tapMic } from "./helpers";
+import { passHanasu, passNeon } from "./neon-common";
 
 /**
  * SES「社員食堂」（docs/design/19_案件の構成.md §2）を 最初から 最後まで 通す。
  * 30階の 自分の 席（12:00。1回目は わざと ロックしないで ドア → 自分で ロック → ドア → エレベーターで 32階へ）→
- * 社員食堂（大きな 窓 → 豆知識 → トレー → 見本 → タッチの 機械で 日替わり定食 → 料理を もらう → 前の 人の アプリ →
- * レジで 入館証を タッチ → 窓の 前の 席）→ いただきます → 森さんと 声の 会話（どこから）→
- * となりの テーブルの 人の 質問（1回目は わざと くわしく 話す）→ 声の 会話（食べ物）→ ごちそうさまでした → トレーを 返す → 修了証。
+ * 社員食堂（大きな 窓 → 豆知識 → トレー → 見本 → タッチの 機械で 日替わり定食 → 料理を もらう → 前の 森さんの ポイント →
+ * 自分の 昼ごはんの ポイントを 考える → レジで 入館証を タッチ → 窓の 前の 席）→ いただきます → 森さんと 声の 会話（どこから）→
+ * となりの テーブルの 人の 質問に 自分の ことばで 答える（1回目は わざと 話して しまう）→ 声の 会話（食べ物）→ ごちそうさまでした → トレーを 返す → 修了証。
  * 1本目は 声の 会話（__fakeLive の にせの 相手）・画質 ふつう。2本目は キーが 無い 人の 道（書いて 伝える）・画質「軽い」。
  * 食堂の 全体と、レジの タッチの 写真を 残す。
  */
@@ -45,8 +46,6 @@ const WRITE: Record<string, { miss: string; ok: string }> = {
   "shokudo-doko": { miss: "ソクです。", ok: "カンボジアから 来ました。" },
   "shokudo-tabemono": { miss: "はい。", ok: "おいしいです。からあげが 好きです。" },
 };
-const PROMPT = "となりの テーブルの 人に 聞かれました。どう しますか。";
-const RIGHT = "『すみません。仕事の 話は ここでは できません』と 言う";
 
 async function setup(
   page: Page,
@@ -89,7 +88,10 @@ async function runStage(page: Page, voice: boolean) {
   const panels: string[] = [];
   const tips: string[] = [];
   const verdicts: string[] = [];
-  let wrongChoice = false;
+  // となりの 人への 答え（1回目は わざと 話して しまう）
+  const said: Record<string, string[]> = {
+    tonari: ["新しい クーポンの 機能を 作って います。", "すみません。まだ 話せません。"],
+  };
   // CI は 手元より 2〜3倍 おそい（画質 ふつうで 10分を こえた ことが ある）
   const deadline = Date.now() + 20 * 60 * 1000;
 
@@ -134,7 +136,9 @@ async function runStage(page: Page, voice: boolean) {
           "manga:sekkeisho",
           "food-menu:shokudo",
           "food-serve:",
+          "neon:point",
           "talk:shokudo-doko",
+          "hanasu:tonari",
           "talk:shokudo-tabemono",
           "certificate:",
         ]);
@@ -142,8 +146,6 @@ async function runStage(page: Page, voice: boolean) {
         expect(verdicts).toEqual([
           "ng:不正解。画面が 開いた ままです。先に ロックしましょう。",
           "ok:正解。自分で ロックできました。",
-          "ng:不正解。ここには、ほかの 会社の 人も います。",
-          "ok:正解。仕事の 中身は、ここで 話しません。",
         ]);
         const game = await page.evaluate(() =>
           JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}"),
@@ -152,13 +154,13 @@ async function runStage(page: Page, voice: boolean) {
         expect(game.state.foods).toContain("higawari");
         expect(game.state.inventory).toContain("nyukansho");
         expect(game.state.stages.shokudo.cleared).toBe(true);
-        // 先生の 画面へ: 行動の 判断（くわしく 話す → 話さない）と、書いた 文
+        // 先生の 画面へ: 昼ごはんの ポイント（1回目は ちがう 数）と、書いた 文
         const sent = (await page.evaluate(() => window.__fakeProgress?.answers ?? [])) as {
           item_id: string;
           answer: string;
           result: string;
         }[];
-        expect(sent.filter((r) => r.item_id.startsWith("choice:")).map((r) => r.result)).toEqual([
+        expect(sent.filter((r) => r.item_id === "neon:point").map((r) => r.result)).toEqual([
           "ng",
           "ok",
         ]);
@@ -197,6 +199,14 @@ async function runStage(page: Page, voice: boolean) {
         await page.screenshot({ path: `${SHOTS}/${tag}-food-serve.png` });
         await page.getByTestId("food-serve-next").click();
         await page.waitForTimeout(300);
+        continue;
+      }
+      if (p.panel.id === "hanasu") {
+        await passHanasu(page, p.panel.mode ?? "", said, shot);
+        continue;
+      }
+      if (p.panel.id === "neon") {
+        await passNeon(page, p.panel.mode ?? "", shot);
         continue;
       }
       if (p.panel.id !== "talk") throw new Error(`知らない 画面: ${key}`);
@@ -243,27 +253,9 @@ async function runStage(page: Page, voice: boolean) {
       await page.getByTestId("tip-close").click();
       continue;
     }
-    if (p.choice) {
-      expect(p.choice.prompt).toBe(PROMPT);
-      const right = p.choice.options.indexOf(RIGHT);
-      expect(right).toBeGreaterThanOrEqual(0);
-      if (!wrongChoice) {
-        wrongChoice = true;
-        await shot("choice-neighbor", 2500);
-        await page.getByTestId(`choice-${right === 0 ? 1 : 0}`).click();
-        // 判定の 前の 間（1.8秒）に、自分の ふきだしと まわりの「！」を 撮る
-        await shot("overhear-bubble", 1000);
-      } else {
-        await page.getByTestId(`choice-${right}`).click();
-      }
-      await page.waitForTimeout(300);
-      continue;
-    }
     if (p.verdict) {
       const v = `${p.verdict.ok ? "ok" : "ng"}:${p.verdict.text}`;
       if (verdicts.at(-1) !== v) verdicts.push(v);
-      // 言いすぎた とき: まわりの 人が こちらを 見る
-      if (v.includes("ほかの 会社の 人")) await shot("overhear", 400);
       if (v.includes("ロックできました")) await shot("my-lock", 300);
       await quest(page, "advance");
       await page.waitForTimeout(150);
@@ -280,11 +272,13 @@ async function runStage(page: Page, voice: boolean) {
         ["ほかの 会社の 人も 使います", "shokudo-all"],
         ["見本を 見て", "sample-case"],
         ["はい、どうぞ", "counter"],
-        ["私たちが 作って", "app-phone"],
+        ["わたしの 計算です", "mori-pay"],
+        ["2ポイントです", "register-point"],
         ["給料から", "register-touch"],
         ["窓の 近くの 席", "to-seat"],
         ["ここ、いいですか", "mori"],
-        ["何を 作って いますか", "neighbor"],
+        ["どんな 機能が 出ますか", "neighbor"],
+        ["まだ 秘密です", "overhear"],
         ["日本の 食堂の 決まり", "tray-back"],
       ] as const)
         if (text.includes(mark)) await shot(name, name === "window" ? 3500 : 1500);

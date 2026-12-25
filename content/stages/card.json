@@ -10,11 +10,11 @@
     },
     {
       "no": 2,
-      "title": "どう する？"
+      "title": "何から する？"
     },
     {
       "no": 3,
-      "title": "すぐ 言う"
+      "title": "どこで なくした？"
     },
     {
       "no": 4,
@@ -61,7 +61,30 @@
         {
           "t": "say",
           "who": "okuda",
-          "text": "もうすぐ 1時です。戻りましょう。"
+          "text": "1時から、木村さんと 会議です。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "次の 機能の 話を します。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "飲み物を 買ってから 行きます。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "先に 戻って ください。"
+        },
+        {
+          "t": "fx",
+          "id": "okuda-away"
+        },
+        {
+          "t": "pause",
+          "ms": 1600
         },
         {
           "t": "objective",
@@ -118,7 +141,7 @@
         {
           "t": "say",
           "who": "me",
-          "text": "食堂の 前は、ありました。"
+          "text": "朝は、ありました。"
         },
         {
           "t": "unfocus"
@@ -140,11 +163,11 @@
     {
       "id": "s02-dou",
       "chapter": 2,
-      "title": "どう する？",
+      "title": "何から する？",
       "scene": "neon-office",
       "spawn": "door-out",
       "requires": ["nyukansho"],
-      "words": ["sugu", "sagasu", "hirou"],
+      "words": ["sagasu", "tomeru", "teishi", "hirou"],
       "beats": [
         {
           "t": "wear",
@@ -157,125 +180,91 @@
           "text": "どう しよう……。"
         },
         {
-          "t": "choice",
-          "prompt": "入館証を なくしました。どう しますか。",
-          "options": [
+          "t": "panel",
+          "id": "neon",
+          "mode": "tokei"
+        },
+        {
+          "t": "by-var",
+          "var": "michi",
+          "is": "uketsuke",
+          "set": [
             {
-              "text": "1時間 さがしてから 言う",
-              "then": [
+              "t": "say",
+              "who": "reception",
+              "text": "奥田さんに 電話しますね。"
+            },
+            {
+              "t": "fx",
+              "id": "okuda-come"
+            },
+            {
+              "t": "pause",
+              "ms": 2200
+            },
+            {
+              "t": "say",
+              "who": "okuda",
+              "text": "受付から 電話が 来ました。"
+            },
+            {
+              "t": "say",
+              "who": "okuda",
+              "text": "どう しましたか。"
+            }
+          ],
+          "unset": [
+            {
+              "t": "by-var",
+              "var": "michi",
+              "is": "osoi",
+              "set": [
                 {
                   "t": "fx",
-                  "id": "imagine-1h"
-                },
-                {
-                  "t": "focus",
-                  "target": "imagine"
+                  "id": "okuda-come"
                 },
                 {
                   "t": "pause",
-                  "ms": 3200
-                },
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。その 間に、だれかが 使うかも しれません。"
-                },
-                {
-                  "t": "unfocus"
-                },
-                {
-                  "t": "fx",
-                  "id": "imagine-off"
+                  "ms": 2200
                 },
                 {
                   "t": "say",
-                  "who": "nexmax",
-                  "text": "なくしたら、すぐ 言いましょう。",
-                  "pose": "guide"
-                }
-              ]
-            },
-            {
-              "text": "だれにも 言わないで、明日 さがす",
-              "then": [
-                {
-                  "t": "fx",
-                  "id": "imagine-tomorrow"
+                  "who": "okuda",
+                  "text": "もう 1時5分です。"
                 },
                 {
-                  "t": "focus",
-                  "target": "imagine"
+                  "t": "say",
+                  "who": "okuda",
+                  "text": "木村さんが 待って います。"
+                },
+                {
+                  "t": "say",
+                  "who": "okuda",
+                  "text": "どう しましたか。"
+                }
+              ],
+              "unset": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "奥田さん！"
+                },
+                {
+                  "t": "fx",
+                  "id": "okuda-come"
                 },
                 {
                   "t": "pause",
-                  "ms": 3200
-                },
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。明日まで、だれかが 使えます。"
-                },
-                {
-                  "t": "unfocus"
-                },
-                {
-                  "t": "fx",
-                  "id": "imagine-off"
+                  "ms": 2200
                 },
                 {
                   "t": "say",
-                  "who": "nexmax",
-                  "text": "なくしたら、すぐ 言いましょう。",
-                  "pose": "guide"
-                }
-              ]
-            },
-            {
-              "text": "すぐ 奥田さんに 言う",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解。すぐ 言う ことが、いちばん 大事です。"
+                  "who": "okuda",
+                  "text": "はい。どう しましたか。"
                 }
               ]
             }
           ]
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "カードは、拾った 人も 使えます。",
-          "pose": "guide"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "だから、探す 前に 言います。",
-          "pose": "guide"
-        }
-      ]
-    },
-    {
-      "id": "s03-iu",
-      "chapter": 3,
-      "title": "すぐ 言う",
-      "scene": "neon-office",
-      "spawn": "door-out",
-      "requires": ["nyukansho"],
-      "words": ["saigoni", "tomeru", "teishi"],
-      "beats": [
-        {
-          "t": "wear",
-          "outfit": "casual",
-          "style": "jacket"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "奥田さんに 伝えましょう。",
-          "pose": "guide"
         },
         {
           "t": "panel",
@@ -342,7 +331,155 @@
         {
           "t": "say",
           "who": "kimura",
-          "text": "最後は 食堂の レジですね。"
+          "text": "会議は、あとに しましょう。"
+        },
+        {
+          "t": "panel",
+          "id": "neon",
+          "mode": "tomatta"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "この 間、だれでも 使えました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "カードは、拾った 人も 使えます。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "だから、探す 前に 言います。",
+          "pose": "guide"
+        },
+        {
+          "t": "by-var",
+          "var": "michi",
+          "is": "uketsuke",
+          "set": [
+            {
+              "t": "say",
+              "who": "okuda",
+              "text": "受付に 言ったのは、いいですね。"
+            }
+          ],
+          "unset": [
+            {
+              "t": "by-var",
+              "var": "michi",
+              "is": "osoi",
+              "set": [
+                {
+                  "t": "say",
+                  "who": "okuda",
+                  "text": "次は、先に 言って くださいね。"
+                }
+              ],
+              "unset": [
+                {
+                  "t": "by-var",
+                  "var": "nagasa",
+                  "is": "1",
+                  "set": [
+                    {
+                      "t": "say",
+                      "who": "okuda",
+                      "text": "すぐ 言って くれて、助かりました。"
+                    }
+                  ],
+                  "unset": [
+                    {
+                      "t": "say",
+                      "who": "okuda",
+                      "text": "言って くれて、助かりました。"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s03-kiroku",
+      "chapter": 3,
+      "title": "どこで なくした？",
+      "scene": "neon-office",
+      "spawn": "door-out",
+      "requires": ["nyukansho"],
+      "words": ["kiroku", "saigoni"],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual",
+          "style": "jacket"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "カードを 使った 記録が あります。"
+        },
+        {
+          "t": "say",
+          "who": "kimura",
+          "text": "どこで なくしたと 思いますか。"
+        },
+        {
+          "t": "hanasu",
+          "id": "doko",
+          "show": "kiroku",
+          "frames": ["〇〇の あとです。", "〇〇時〇〇分から 〇〇時〇〇分の 間です。"],
+          "model": "食堂の レジの あとです。",
+          "skip": "shokudo",
+          "replies": {
+            "jikan": {
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。12時20分の あとです。"
+                },
+                {
+                  "t": "say",
+                  "who": "kimura",
+                  "text": "時間も 分かりますね。"
+                }
+              ]
+            },
+            "shokudo": {
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。最後は 食堂の レジです。"
+                }
+              ]
+            },
+            "hoka": {
+              "again": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。いちばん 下の 時間を 見ましょう。"
+                }
+              ]
+            },
+            "other": {
+              "again": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "kimura",
+                  "text": "記録の 時間を 見て ください。"
+                }
+              ]
+            }
+          }
         },
         {
           "t": "say",
@@ -459,16 +596,36 @@
           "t": "tip",
           "id": "okureta-tanaka"
         },
-        { "t": "fx", "id": "manga-renraku" },
-        { "t": "focus", "target": "manga-kashi" },
-        { "t": "say", "who": "okuda", "text": "この まんがの 人も、連絡で 困りました。" },
-        { "t": "say", "who": "okuda", "text": "貸しますね。読んで みて ください。" },
-        { "t": "panel", "id": "manga", "mode": "renraku" },
-        { "t": "unfocus" },
+        {
+          "t": "fx",
+          "id": "manga-renraku"
+        },
+        {
+          "t": "focus",
+          "target": "manga-kashi"
+        },
         {
           "t": "say",
           "who": "okuda",
-          "text": "これで 大丈夫です。仕事に 戻りましょう。"
+          "text": "この まんがの 人も、連絡で 困りました。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "貸しますね。読んで みて ください。"
+        },
+        {
+          "t": "panel",
+          "id": "manga",
+          "mode": "renraku"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "これで 大丈夫です。会議へ 行きましょう。"
         },
         {
           "t": "word-check"

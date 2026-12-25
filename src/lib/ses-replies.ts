@@ -165,10 +165,8 @@ export function judgeSesReply(
     const r = introduction(text);
     return r.greets && r.named(names);
   }
-  if (id === "mensetsu-renshu-keiken" || (id === "mensetsu-honban" && step === 1))
-    return experience(text);
-  if (id === "mensetsu-renshu-komatta" || (id === "mensetsu-honban" && step === 2))
-    return whenTrouble(text);
+  if (id === "mensetsu-renshu-keiken") return experience(text);
+  if (id === "mensetsu-renshu-komatta" || id === "mensetsu-komatta") return whenTrouble(text);
   if (id === "mensetsu-jikan" && step === 0) return everyMorning(text);
   if (id === "nyukan-uketsuke" && step === 0) {
     const r = neonReception(text, names, writing);

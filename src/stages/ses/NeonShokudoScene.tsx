@@ -11,6 +11,7 @@ import { plankFloor, WallPicture } from "@/factory/room-finish";
 import { Surface } from "@/stages/travel-art/surfaces";
 import { foodById, shokudoMenu } from "@/lib/foods";
 import { playSfx } from "@/lib/audio";
+import { pointOf } from "@/lib/neon";
 import { DEFAULT_AVATAR, useGame, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
@@ -35,7 +36,6 @@ import {
   drawBubble,
   drawKiosk,
   drawLabel,
-  drawPhone,
   drawReader,
   drawSampleTag,
   drawShokudoSign,
@@ -63,6 +63,7 @@ import {
   trayStackGeometry,
   TRAYS_Z,
   WALK,
+  type Paid,
 } from "@/stages/ses/shokudo-parts";
 import { Walker, type Route } from "@/stages/ses/walker";
 import { Chibi } from "@/three/Chibi";
@@ -78,10 +79,10 @@ import { placePlayer } from "@/three/player";
  * 台本との 約束（§2-3 の 名前の まま）:
  *   始まる 所: lift（入口）・my-seat-stand（自分の 席の 横）。すわる 所: my-seat
  *   押せる 物: trays・kiosk・register・my-seat・tray-return
- *   アップ: window（動く）・trays・sample-case・counter・app-phone・register・neighbor
- *   演出（fx）: window-view・tray-take・food-on-tray・customer-pay・customer-go・card-pay・tray-on-table・
+ *   アップ: window（動く）・trays・sample-case・counter・register・register-screen・neighbor
+ *   演出（fx）: window-view・tray-take・food-on-tray・mori-pay（森さんが 払う。レジの 画面に 金額と ポイント）・mori-go・card-pay・tray-on-table・
  *              mori-come・neighbor-ask・overhear・hush・tray-empty・tray-back
- *   居る 人（6人まで）: 奥田さん・森さん・前の 人（アプリ）・となりの テーブルの 人・カウンターの 店員さん・食べて いる 人（画質「軽い」では 出さない）
+ *   居る 人（6人まで）: 奥田さん・森さん（はじめは レジの 前に 並んで いる）・となりの テーブルの 人・カウンターの 店員さん・食べて いる 人（画質「軽い」では 出さない）
  * 場面3から 始めた ときは、自分も 奥田さんも 席に すわって いて、テーブルに 料理が ある（決めて いなければ 日替わり定食）。
  * 「SES：カードが ない！」（card の 場面4。docs/design/19_案件の構成.md §13）でも 使う。昼休みの あとで、前の 人は 席。
  *   レジの 下の 床に 自分の 入館証が 落ちて いる。押せる 物 lost-card・アップ lost-card・演出 card-pick（拾うと 首に もどる）。
@@ -114,6 +115,8 @@ const LIFT: V3 = [5.0, 0, ROOM.maxZ - 0.5];
 /** カードが ない！: レジの 下の 床に 落ちた 入館証。 */
 const LOST_CARD: V3 = [5.8, 0.012, REGISTER_Z + 0.2];
 const TRAY_STACK = 8;
+/** 前に 並んで いる 森さんの 買い物（定食と コーヒー）。 */
+const MORI_YEN = 600;
 
 /** 窓へ 近づき、下の 町を 見下ろして から、遠くへ 上げる（V: 大きな 窓）。 */
 const WINDOW_VIEW: CineKey[] = [
@@ -208,13 +211,29 @@ export function NeonShokudoScene() {
       trays: { pos: [4.6, 1.65, TRAYS_Z - 1.0], look: [LINE_X, 0.95, TRAYS_Z], fov: 50 },
       "sample-case": { pos: [4.7, 1.45, CASE_Z], look: [LINE_X, 1.08, CASE_Z], fov: 52 },
       counter: { pos: [4.7, 1.6, COUNTER_Z + 1.3], look: [LINE_X - 0.2, 1.0, COUNTER_Z], fov: 52 },
-      "app-phone": {
-        pos: [4.85, 1.35, REGISTER_Z + 0.75],
-        look: [5.55, 1.18, REGISTER_Z + 0.1],
-        fov: 40,
+      // レジの 画面（金額と ポイント）
+      "register-screen": {
+        pos: [5.15, 1.27, READER[2] + 0.34],
+        look: [READER[0], READER[1] + 0.09, READER[2]],
+        fov: 36,
+        tall: {
+          pos: [5.0, 1.27, READER[2] + 0.4],
+          look: [READER[0], READER[1] + 0.09, READER[2]],
+          fov: 48,
+        },
       },
       register: { pos: [4.6, 1.55, REGISTER_Z + 1.1], look: [READER[0], 1.0, READER[2]], fov: 46 },
-      neighbor: { pos: [0.1, 1.6, -1.35], look: [0.1, 0.85, ROWS[0].z + 0.4], fov: 62 },
+      // となりの 人の 顔（自分の 方を 向いた ところ。下の 半分に 答える 欄が 出る）
+      neighbor: {
+        pos: [NEIGHBOR_SEAT[0] - 1.35, 1.4, NEIGHBOR_SEAT[2] + 0.6],
+        look: [NEIGHBOR_SEAT[0], 0.5, NEIGHBOR_SEAT[2]],
+        fov: 52,
+        tall: {
+          pos: [NEIGHBOR_SEAT[0] - 1.35, 1.4, NEIGHBOR_SEAT[2] + 0.6],
+          look: [NEIGHBOR_SEAT[0], 0.7, NEIGHBOR_SEAT[2]],
+          fov: 60,
+        },
+      },
       "manga-kashi": mangaShot(MANGA_AT),
       "lost-card": {
         pos: [LOST_CARD[0] - 0.5, 0.62, LOST_CARD[2] + 0.42],
@@ -260,16 +279,17 @@ export function NeonShokudoScene() {
   const [trayAt, setTrayAt] = useState<TrayAt>(late ? "table" : "none");
   const [served, setServed] = useState(late);
   const [eaten, setEaten] = useState(false);
-  const [phone, setPhone] = useState(false);
-  const [paid, setPaid] = useState<number | null>(null);
+  const [paid, setPaid] = useState<Paid | null>(null);
+  // レジの 人（料理を わたした あと、レジへ 行く）
+  const [staffZ, setStaffZ] = useState(COUNTER_Z);
   const [okudaSeated, setOkudaSeated] = useState(late);
   const [moriSeated, setMoriSeated] = useState(false);
-  const [customerSeated, setCustomerSeated] = useState(late || lostStage);
   const [neighborTurn, setNeighborTurn] = useState(false);
   const [overhear, setOverhear] = useState(false);
   const [okudaRoute, setOkudaRoute] = useState<Route>({ key: 0, pts: [], face: Math.PI });
-  const [moriRoute, setMoriRoute] = useState<Route | null>(null);
-  const [customerRoute, setCustomerRoute] = useState<Route>({ key: 0, pts: [], face: HALF });
+  const [moriRoute, setMoriRoute] = useState<Route | null>(
+    late || lostStage ? null : { key: 0, start: [5.35, REGISTER_Z], pts: [], face: HALF },
+  );
 
   // カードが ない！: 拾う までは 首に 入館証が 無い。場面を 出る ときに もどす
   useEffect(() => {
@@ -311,26 +331,28 @@ export function NeonShokudoScene() {
             face: HALF,
           }));
         }
-        if (id === "customer-pay") {
-          setPhone(true);
+        if (id === "mori-pay") {
           playSfx("pi");
+          setStaffZ(REGISTER_Z);
+          setPaid({ yen: MORI_YEN, pt: pointOf(MORI_YEN, "thu"), items: t("shokudo.moriFood") });
         }
-        if (id === "customer-go") {
-          setPhone(false);
-          setCustomerRoute((r) => ({
-            key: r.key + 1,
+        // 森さんは 調味料の 台へ（あとで 席に 来る）
+        if (id === "mori-go") {
+          setPaid(null);
+          setMoriRoute({
+            key: 1,
             pts: [
-              [4.95, REGISTER_Z],
-              [4.95, CUSTOMER_SEAT[2] + 0.5],
-              [CUSTOMER_SEAT[0], CUSTOMER_SEAT[2] + 0.5],
+              [4.95, REGISTER_Z - 0.5],
+              [5.65, CONDIMENT[2] + 0.1],
             ],
-            face: Math.PI,
-            onEnd: () => setCustomerSeated(true),
-          }));
+            face: HALF,
+          });
         }
         if (id === "card-pay") {
           playSfx("pi");
-          setPaid(Number(usePlay.getState().vars.foodprice ?? "500") || 500);
+          const yen = Number(usePlay.getState().vars.foodprice) || 500;
+          setStaffZ(REGISTER_Z);
+          setPaid({ yen, pt: pointOf(yen, "thu") });
           setTrayAt("carry");
           // 奥田さんは 先に 席へ（すわって 待つ）
           setOkudaRoute((r) => ({
@@ -348,16 +370,18 @@ export function NeonShokudoScene() {
           setOkudaSeated(true);
         }
         if (id === "mori-come") {
-          setMoriRoute({
-            key: 1,
-            start: [5.0, COUNTER_Z + 0.4],
+          setMoriRoute((r) => ({
+            key: 2,
+            start: r ? undefined : [5.0, COUNTER_Z + 0.4],
             pts: [
+              ...(r ? ([[4.95, -3.5]] as [number, number][]) : []),
               [4.95, -2.05],
               [MORI_SEAT[0], -2.05],
             ],
             face: Math.PI,
+            fast: true,
             onEnd: () => setMoriSeated(true),
-          });
+          }));
         }
         if (id === "neighbor-ask") setNeighborTurn(true);
         // 言いすぎた とき: まわりの 人が こちらを 見る（叱る 音は 出さない）
@@ -577,7 +601,7 @@ export function NeonShokudoScene() {
       <Prop url="cafe/carafe" position={[LINE_X + 0.1, 0.95, COUNTER_Z - 0.7]} />
       <Person
         look={STAFF}
-        at={[LINE_X + 0.55, COUNTER_Z]}
+        at={[LINE_X + 0.55, staffZ]}
         yaw={-HALF}
         talking={line?.who === "waiter"}
       />
@@ -614,21 +638,21 @@ export function NeonShokudoScene() {
       {moriSeated && (
         <group position={[MORI_SEAT[0], TABLE_Y, ROWS[0].z + 0.18]}>
           <mesh geometry={tray} material={FLAT} raycast={() => null} />
-          <mesh geometry={curry} material={FLAT} position={[0, 0.03, 0]} raycast={() => null} />
+          <ServedFood foodId="higawari" position={[0, 0.03, 0]} />
         </group>
       )}
 
       {/* レジ（カードを 読む 機械と 画面） */}
       <Prop url="cafe/pos" position={[LINE_X + 0.1, 0.95, REGISTER_Z - 0.3]} rotationY={-HALF} />
       <CanvasPanel
-        key={`reader-${paid ?? "no"}`}
+        key={`reader-${paid?.yen ?? "no"}-${paid?.items ?? ""}`}
         width={0.3}
         height={0.2}
         ppm={700}
         position={[READER[0] - 0.02, READER[1] + 0.12, READER[2]]}
         rotation={[0, -HALF, 0]}
         emissive
-        fontText={`${t("shokudo.cardHere")}${t("shokudo.paid")}${t("shokudo.yen", { n: paid ?? 0 })}`}
+        fontText={`${t("shokudo.cardHere")}${t("shokudo.paid")}${t("shokudo.moriFood")}${t("shokudo.yen", { n: paid?.yen ?? 0 })}${t("neon.pointsN", { n: paid?.pt ?? 0 })}`}
         draw={(ctx, w, h) => drawReader(ctx, w, h, paid)}
       />
       <CanvasPanel
@@ -780,37 +804,16 @@ export function NeonShokudoScene() {
           />
         )
       )}
-      {customerSeated ? (
-        <Seated
-          look={CUSTOMER}
-          pos={CUSTOMER_SEAT}
-          yaw={overhear ? -HALF : Math.PI}
-          talking={false}
-        />
-      ) : (
-        <group>
-          <Walker
-            look={CUSTOMER}
-            start={[5.35, REGISTER_Z]}
-            startYaw={HALF}
-            route={customerRoute}
-            talking={false}
-          />
-          {phone && (
-            <CanvasPanel
-              width={0.16}
-              height={0.28}
-              ppm={1400}
-              position={[5.55, 1.18, REGISTER_Z + 0.1]}
-              rotation={[0, -0.98, 0]}
-              emissive
-              transparent
-              fontText={`${t("neon.appName")}${t("neon.appPoints")}`}
-              draw={drawPhone}
-            />
-          )}
-        </group>
-      )}
+      <Seated
+        look={CUSTOMER}
+        pos={CUSTOMER_SEAT}
+        yaw={overhear ? -HALF : Math.PI}
+        talking={false}
+      />
+      <group position={[CUSTOMER_SEAT[0], TABLE_Y, ROWS[0].z + 0.18]}>
+        <mesh geometry={tray} material={FLAT} raycast={() => null} />
+        <mesh geometry={curry} material={FLAT} position={[0, 0.03, 0]} raycast={() => null} />
+      </group>
       <Seated
         look={NEIGHBOR}
         pos={NEIGHBOR_SEAT}
