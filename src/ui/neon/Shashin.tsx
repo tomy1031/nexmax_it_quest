@@ -84,7 +84,7 @@ export function Shashin({ onDone }: { onDone: () => void }) {
           <span className="pointer-events-none absolute top-[26%] left-[5%] w-[25%] text-center text-[clamp(8px,1.5dvh,13px)] leading-[1.9] font-extrabold text-[#2b3a55]">
             <RubyText text={S.board} />
           </span>
-          <span className="pointer-events-none absolute top-[79%] left-[12%] w-[28%] -rotate-3 text-center text-[clamp(9px,1.7dvh,14px)] leading-[1.9] font-extrabold text-[#2b3a55]">
+          <span className="pointer-events-none absolute top-[79%] left-[26%] -translate-x-1/2 -rotate-3 text-center text-[clamp(9px,1.7dvh,14px)] leading-[1.9] font-extrabold whitespace-nowrap text-[#2b3a55]">
             <RubyText text={S.paper} />
           </span>
           {S.spots.map((spot) => {

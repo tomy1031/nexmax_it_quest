@@ -86,7 +86,7 @@ export function Erabu({ onDone }: { onDone: () => void }) {
                   <RubyText text={nameOf(k)} />
                 </span>
                 {isHangaku(k) && (
-                  <span className="text-sm leading-[2] font-bold">
+                  <span className="text-sm leading-[2] font-bold text-balance">
                     <RubyText text={M.hanNote} />
                   </span>
                 )}
