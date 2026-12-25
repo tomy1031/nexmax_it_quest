@@ -75,6 +75,7 @@ import {
   SLIP_TOTALS,
   securityFile,
   kumitateFile,
+  aiShigotoFile,
   furikaeriFile,
   renrakuFile,
   seiriFile,
@@ -259,6 +260,8 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/kumitate.json", kumitateFile],
   // ふりかえり（体験の カードを 2つの 箱に 分ける。docs/design/19_案件の構成.md §14）
   ["content/furikaeri.json", furikaeriFile],
+  // 会社の AIと 働く（docs/design/31_AIと働く.md）
+  ["content/ai-shigoto.json", aiShigotoFile],
   // ウォーターフォールの 時間（docs/design/24_レクチャーの時間.md）
   ["content/taki.json", takiFile],
   ["content/shigoto-chizu.json", shigotoChizuFile],
@@ -280,7 +283,12 @@ const TAKI_SKIP = new Set(
 const MANGA_KASHI_SKIP = new Set(
   "$comment id manga context check anyOf label frame target words moto".split(" "),
 );
+/** 会社の AIと 働く: 判定の ことばと、AI に 渡す 英語は 学生が 読まない。 */
+const AI_SKIP = new Set(
+  "$comment id context check anyOf accept has hasNot kind sign words target".split(" "),
+);
 const FILE_SKIP: Record<string, Set<string>> = {
+  "content/ai-shigoto.json": AI_SKIP,
   "content/taki.json": TAKI_SKIP,
   "content/shigoto-chizu.json": new Set(["$comment", "id", "icon", "color", "type", "stages"]),
   "content/manga-kashi.json": MANGA_KASHI_SKIP,
@@ -1771,6 +1779,11 @@ if (shiryoData) {
     if (!shiryoData.toc.some((r) => r.no === x.no))
       errors.push(`${path}: 本文「${x.no}」が 目次に 無い`);
 }
+const aiTaskIds = new Set(
+  (parsed.get("content/ai-shigoto.json") as z.infer<typeof aiShigotoFile> | undefined)?.tasks.map(
+    (x) => x.id,
+  ) ?? [],
+);
 // ── ふりかえり（content/furikaeri.json）と 現場の 行（content/skillsheet.json の genba）。docs/design/19_案件の構成.md §14 ──
 const furikaeriData = parsed.get("content/furikaeri.json") as
   z.infer<typeof furikaeriFile> | undefined;
@@ -1996,6 +2009,8 @@ for (const [path, data] of parsed) {
         errors.push(`${w}: 設計書の 画面「${b.mode}」が 無い（yomu・awanai・shitsumon・naosu）`);
       if (b.t === "panel" && b.id === "shiryo")
         for (const e of shiryoModeErrors(b.mode ?? "")) errors.push(`${w}: ${e}`);
+      if (b.t === "panel" && b.id === "ai" && !aiTaskIds.has(b.mode ?? ""))
+        errors.push(`${w}: AIの 仕事「${b.mode}」が content/ai-shigoto.json に 無い`);
       if (b.t === "panel" && b.id === "furikaeri" && !furikaeriIds.has(b.mode ?? ""))
         errors.push(`${w}: ふりかえり「${b.mode}」が content/furikaeri.json に 無い`);
       if (

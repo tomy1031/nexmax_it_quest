@@ -2305,6 +2305,417 @@
           "near": "「どうして・どこに・いっぱいの ときは」の 順に 書きます。"
         }
       }
+    },
+    {
+      "id": "ai-ticket",
+      "persona": "You are Hendy, a kind senior engineer at a small IT company in Osaka.",
+      "tell": {
+        "title": "ヘンディさんに 話す",
+        "to": "hendy",
+        "situation": "AIの コードを 直しました。何を、なぜ 直したかを 話しましょう。",
+        "skip": true,
+        "context": "A new employee asked the company AI to make 1.1 a constant and add a test. The AI also changed Math.round to Math.floor without being asked. The tests were still green, but a 99 yen item would become 108 yen instead of 109. The employee changed it back and now explains it to the senior Hendy.",
+        "fields": [
+          {
+            "id": "nani",
+            "label": "① AIの まちがい",
+            "frame": "AIが 〜を 〜に 変えました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "round",
+                  "ラウンド",
+                  "floor",
+                  "フロア",
+                  "四捨五入",
+                  "ししゃごにゅう",
+                  "切り捨て",
+                  "きりすて",
+                  "計算",
+                  "けいさん",
+                  "小数",
+                  "return"
+                ],
+                "fix": "AIが 何を 変えたかを 言いましょう（round など）。"
+              },
+              {
+                "anyOf": [
+                  "変",
+                  "かえ",
+                  "かわ",
+                  "ちが",
+                  "違",
+                  "まちが",
+                  "間違",
+                  "にし",
+                  "なって",
+                  "なりました"
+                ],
+                "fix": "どう なって いたかを 言いましょう（変えました）。"
+              }
+            ],
+            "check": "Does it say what the AI changed or got wrong (Math.round became Math.floor, or the calculation changed)?"
+          },
+          {
+            "id": "wake",
+            "label": "② 直した わけ",
+            "frame": "〜ので、〜ました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["ので", "から", "ため"],
+                "fix": "わけを「〜ので」で 言いましょう。"
+              },
+              {
+                "anyOf": [
+                  "直",
+                  "なお",
+                  "もど",
+                  "戻",
+                  "修正",
+                  "しゅうせい",
+                  "しました",
+                  "書きました"
+                ],
+                "fix": "自分が した ことも 言いましょう（直しました）。"
+              }
+            ],
+            "check": "Does it give a reason (the amount becomes wrong, it was not asked for, and so on) and say that they fixed it?"
+          }
+        ],
+        "model": ["AIが round を floor に 変えました。", "金額が ちがうので、直しました。"],
+        "reply": ["自分で 見つけたんですね。", "わけも、よく 分かりました。"],
+        "ladder": {
+          "words": ["riyu", "naosu"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "AIは、頼んで いない 所も 変えました。"
+          },
+          "near": "AIが 変えた 物と、金額が どう なるかを 言います。"
+        }
+      }
+    },
+    {
+      "id": "ai-irai",
+      "persona": "You are Hendy, a kind senior engineer at a small IT company in Osaka.",
+      "tell": {
+        "title": "ヘンディさんに 話す",
+        "to": "hendy",
+        "situation": "AIが ボタンを 作りました。どう 確かめましたか。",
+        "skip": true,
+        "context": "A new employee gave the company AI a clear memo and the AI made a button at the top right of the notice list. The employee pressed it and the writing screen opened. The senior Hendy asks how they checked it.",
+        "fields": [
+          {
+            "id": "shita",
+            "label": "① した こと",
+            "frame": "〜を 押しました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["ボタン", "ぼたん", "右上", "みぎうえ"],
+                "fix": "何を 確かめたかを 言いましょう（ボタン）。"
+              },
+              {
+                "anyOf": [
+                  "押し",
+                  "おし",
+                  "見ました",
+                  "みました",
+                  "確かめ",
+                  "たしかめ",
+                  "試し",
+                  "ためし",
+                  "クリック"
+                ],
+                "fix": "自分が した ことを 言いましょう（押しました）。"
+              }
+            ],
+            "check": "Does it say that they pressed or tried the button?"
+          },
+          {
+            "id": "kekka",
+            "label": "② どう なったか",
+            "frame": "〜が 開きました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "開",
+                  "ひらき",
+                  "出ました",
+                  "でました",
+                  "出て",
+                  "動き",
+                  "うごき",
+                  "表示",
+                  "ひょうじ",
+                  "なりました"
+                ],
+                "fix": "どう なったかを 言いましょう（開きました）。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": ["画面", "がめん", "書く", "かく", "お知らせ"],
+                "fix": "何が 開いたかも 言うと いいです。"
+              }
+            ],
+            "check": "Does it say what happened: the writing screen opened?"
+          }
+        ],
+        "model": ["右上の ボタンを 押しました。", "お知らせを 書く 画面が 開きました。"],
+        "reply": ["自分で 押したんですね。いいですね。", "AIが 作っても、確かめるのは 人です。"],
+        "ladder": {
+          "words": ["tashikameru", "gamen"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "右上の ボタンを 押したら、何が 出ましたか。"
+          },
+          "near": "押した 物と、出た 画面を 言います。"
+        }
+      }
+    },
+    {
+      "id": "ai-neon",
+      "persona": "You are Okuda, a calm senior engineer who works with the learner at a client site in Osaka.",
+      "tell": {
+        "title": "奥田さんに 聞く",
+        "to": "okuda",
+        "situation": "AIに 仕様書を 見せる 前に、奥田さんに 聞きましょう。",
+        "skip": true,
+        "context": "A new employee works at a client site. Before showing the client specification to an AI tool, they ask the senior Okuda if it is allowed. A short polite question is enough.",
+        "fields": [
+          {
+            "id": "kiku",
+            "label": "聞きたい こと",
+            "frame": "〜を 使っても いいですか。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["AI", "エーアイ", "ai", "ChatGPT", "チャットGPT", "Claude", "Gemini"],
+                "fix": "何を 使いたいかを 言いましょう（AI）。"
+              },
+              {
+                "anyOf": [
+                  "いいですか",
+                  "よろしいですか",
+                  "いいでしょうか",
+                  "大丈夫ですか",
+                  "だいじょうぶですか",
+                  "できますか",
+                  "ますか",
+                  "よろしいでしょうか",
+                  "ですか",
+                  "でしょうか",
+                  "かまいませんか"
+                ],
+                "fix": "「〜ても いいですか」の 形で 聞きましょう。"
+              }
+            ],
+            "good": [
+              {
+                "anyOf": [
+                  "仕様書",
+                  "しようしょ",
+                  "資料",
+                  "しりょう",
+                  "仕事",
+                  "しごと",
+                  "ここ",
+                  "現場",
+                  "げんば",
+                  "この"
+                ],
+                "fix": "何に 使うかも 言うと、分かりやすいです。"
+              }
+            ],
+            "check": "Does it ask politely whether they may use the AI (or show it the specification)?"
+          }
+        ],
+        "model": ["この 仕事で、AIを 使っても いいですか。"],
+        "reply": [
+          "先に 聞いて くれて、ありがとう。",
+          "この 現場では、AIを 使いません。",
+          "仕様書は、お客さまの 秘密の 資料です。"
+        ],
+        "ladder": {
+          "words": ["shiyosho", "himitsu"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "はじめに、使っても いいかを 聞きます。"
+          },
+          "near": "「〜ても いいですか」で 聞きます。"
+        }
+      }
+    },
+    {
+      "id": "ai-test",
+      "persona": "You are Hendy, a kind senior engineer at a small IT company in Osaka.",
+      "tell": {
+        "title": "ヘンディさんに 話す",
+        "to": "hendy",
+        "situation": "AIの テスト項目を 直しました。何を、なぜ 直したかを 話しましょう。",
+        "skip": true,
+        "context": "A new employee asked the company AI to add test items for a reservation form. Two expected results were wrong: a 20 character name is allowed (the limit is up to 20), and the memo is optional so it can be empty. They fixed them and now explain at least one of them to the senior Hendy.",
+        "fields": [
+          {
+            "id": "nani",
+            "label": "① AIの まちがい",
+            "frame": "〜の 期待が ちがいました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["名前", "なまえ", "20", "メモ", "めも"],
+                "fix": "どの 項目かを 言いましょう（名前か メモ）。"
+              },
+              {
+                "anyOf": ["ちが", "違", "まちが", "間違", "エラー", "ではなく", "じゃなく"],
+                "fix": "どう だったかを 言いましょう（ちがいました）。"
+              }
+            ],
+            "check": "Does it say which expected result was wrong (the 20 character name or the empty memo)?"
+          },
+          {
+            "id": "wake",
+            "label": "② 直した わけ",
+            "frame": "〜ので、〜ました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["ので", "から", "ため"],
+                "fix": "わけを「〜ので」で 言いましょう。"
+              },
+              {
+                "anyOf": [
+                  "直",
+                  "なお",
+                  "変",
+                  "かえ",
+                  "もど",
+                  "修正",
+                  "しゅうせい",
+                  "しました",
+                  "書きました"
+                ],
+                "fix": "自分が した ことも 言いましょう（直しました）。"
+              }
+            ],
+            "check": "Does it give a reason based on the design document and say that they fixed it?"
+          }
+        ],
+        "model": ["メモの 期待が ちがいました。", "メモは 任意なので、直しました。"],
+        "reply": ["はい、設計書の とおりですね。", "AIは「まで」を よく まちがえます。"],
+        "ladder": {
+          "words": ["riyu", "kitai"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "設計書と ちがう 項目が 2つ ありました。1つ 話せば いいです。"
+          },
+          "near": "どの 項目か、設計書に どう 書いて あるかを 言います。"
+        }
+      }
+    },
+    {
+      "id": "ai-youken",
+      "persona": "You are Hendy, a kind senior engineer at a small IT company in Osaka.",
+      "tell": {
+        "title": "ヘンディさんに 話す",
+        "to": "hendy",
+        "situation": "AIの まとめを 直しました。何を、なぜ 直したかを 話しましょう。",
+        "skip": true,
+        "context": "A new employee asked the company AI to summarise a client talk. The AI wrote that the site leader makes the shift table (it is the administration department) and added a smartphone app that nobody mentioned. They fixed both and now explain at least one of them to the senior Hendy.",
+        "fields": [
+          {
+            "id": "nani",
+            "label": "① AIの まちがい",
+            "frame": "〜が ちがいました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": [
+                  "シフト",
+                  "リーダー",
+                  "管理部",
+                  "かんりぶ",
+                  "スマホ",
+                  "アプリ",
+                  "人",
+                  "言って",
+                  "いって",
+                  "話",
+                  "はなし"
+                ],
+                "fix": "何が ちがったかを 言いましょう（シフト表か スマホ）。"
+              },
+              {
+                "anyOf": [
+                  "ちが",
+                  "違",
+                  "まちが",
+                  "間違",
+                  "書いて",
+                  "かいて",
+                  "ありました",
+                  "ありません",
+                  "ではなく",
+                  "じゃなく",
+                  "言って",
+                  "いって",
+                  "書きました"
+                ],
+                "fix": "どう だったかを 言いましょう（ちがいました）。"
+              }
+            ],
+            "check": "Does it say what the AI got wrong (who makes the shift table, or the smartphone app)?"
+          },
+          {
+            "id": "wake",
+            "label": "② 直した わけ",
+            "frame": "〜ので、〜ました。",
+            "polite": true,
+            "need": [
+              {
+                "anyOf": ["ので", "から", "ため"],
+                "fix": "わけを「〜ので」で 言いましょう。"
+              },
+              {
+                "anyOf": [
+                  "直",
+                  "なお",
+                  "消",
+                  "けし",
+                  "変",
+                  "かえ",
+                  "修正",
+                  "しゅうせい",
+                  "しました",
+                  "書きました",
+                  "削除",
+                  "さくじょ",
+                  "取り",
+                  "とり"
+                ],
+                "fix": "自分が した ことも 言いましょう（直しました・消しました）。"
+              }
+            ],
+            "check": "Does it give a reason based on what the client said and say that they fixed or removed it?"
+          }
+        ],
+        "model": [
+          "スマホの アプリの 行が ちがいました。",
+          "だれも 言って いないので、消しました。"
+        ],
+        "reply": ["大事な ことに 気が つきましたね。", "お客さまに 送る 前に、いつも 見ましょう。"],
+        "ladder": {
+          "words": ["riyu", "youkyu"],
+          "look": {
+            "target": "renraku-situation",
+            "text": "話の メモと ちがう 行が 2つ ありました。1つ 話せば いいです。"
+          },
+          "near": "お客さまが 言った ことと、AIが 書いた ことを くらべて 言います。"
+        }
+      }
     }
   ]
 }

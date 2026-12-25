@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { passListening, passWordPreview } from "./helpers";
+import { passAi, passAiTell, passListening, passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -406,6 +406,14 @@ async function runStage(page: Page, run: Run) {
       const key = `${p.panel.id}:${p.panel.mode ?? ""}`;
       if (panels.at(-1) !== key) panels.push(key);
       await page.waitForTimeout(500);
+      if (p.panel.id === "ai") {
+        await passAi(page, p.panel.mode!, `${SHOTS}/security`);
+        continue;
+      }
+      if (key.startsWith("tsutaeru:ai-")) {
+        await passAiTell(page, p.panel.mode!, `${SHOTS}/security`);
+        continue;
+      }
       switch (key) {
         case "certificate:": {
           await expect(page.getByTestId("certificate")).toBeVisible();
@@ -540,6 +548,7 @@ const ALL_PANELS = [
   "security:report",
   "security:password",
   "security:code",
+  "ai:security-kesu",
   "security:yamada",
   "security:promise",
   "certificate:",

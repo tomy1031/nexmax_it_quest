@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { micReady, passListening, passWordPreview, tapMic } from "./helpers";
+import { micReady, passAi, passAiTell, passListening, passWordPreview, tapMic } from "./helpers";
 
 /**
  * 第2週の ケース「はじめての チケット」（docs/design/20_はじめてのチケット.md）を 最初から 最後まで 通す。
@@ -355,6 +355,14 @@ async function run(page: Page, voice: boolean, from?: string) {
       const key = `${p.panel.id}:${p.panel.mode ?? ""}`;
       if (panels.at(-1) !== key) panels.push(key);
       await page.waitForTimeout(400);
+      if (p.panel.id === "ai") {
+        await passAi(page, p.panel.mode!, `${SHOTS}/ticket-${prefix}`);
+        continue;
+      }
+      if (key.startsWith("tsutaeru:ai-")) {
+        await passAiTell(page, p.panel.mode!, `${SHOTS}/ticket-${prefix}`);
+        continue;
+      }
       if (p.panel.id === "certificate") {
         await expect(page.getByTestId("certificate")).toBeVisible();
         await shot(page, `${prefix}-zz-certificate`);
@@ -465,6 +473,8 @@ test("はじめての チケットを 最初から 最後まで 通す（キー�
     "ticket:naosu",
     "ticket:review",
     "talk:ticket-rei",
+    "ai:ticket-naosu",
+    "tsutaeru:ai-ticket",
     "certificate:",
   ]);
   expect(r.tips).toEqual(["chorei", "ticket-tashikameru", "ticket-sugu", "shiteki"]);

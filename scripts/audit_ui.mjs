@@ -1034,7 +1034,62 @@ async function main() {
       await openStagePanel("youken", "talk", "panya-kakunin", "talk-write");
       await checkScreen("20m8_panya_kakunin");
     }
+    /** 会社の AIと 働く 画面（docs/design/31_AIと働く.md）。消す・頼む・見つける・話すを、PCと スマホの 縦で 見る。 */
+    async function auditAi() {
+      await seedStorage(page);
+      const file = (name) => JSON.parse(readFileSync(join(ROOT, `content/${name}.json`), "utf8"));
+      const { tasks } = file("ai-shigoto");
+      const { tells } = file("renraku");
+      for (const [size, w, h] of [
+        ["pc", 1280, 720],
+        ["sp", 390, 844],
+      ]) {
+        await page.setViewportSize({ width: w, height: h });
+        for (const [stage, id, tell] of [
+          ["ticket", "ticket-naosu", "ai-ticket"],
+          ["security", "security-kesu", null],
+          ["test", "test-koumoku", "ai-test"],
+          ["youken", "youken-matome", "ai-youken"],
+          ["irai", null, "ai-irai"],
+          ["shiyosho", null, "ai-neon"],
+        ]) {
+          const task = tasks.find((x) => x.id === id);
+          if (task) {
+            await openStagePanel(stage, "ai", id, "ai");
+            if (task.hide) {
+              await checkScreen(`42_${id}_hide_${size}`);
+              for (const p of task.hide.lines.flat().filter((x) => x.secret))
+                await page.click(`[data-testid="ai-hide-${p.id}"]`);
+              await checkScreen(`42_${id}_hidden_${size}`);
+              await page.click('[data-testid="ai-next"]');
+            }
+            for (const [i, f] of task.ask.fields.entries())
+              await page.fill(`[data-testid="tsutaeru-input-${f.id}"]`, task.ask.model[i]);
+            await page.click('[data-testid="tsutaeru-send"]');
+            await page.waitForSelector('[data-testid="ai-next"]');
+            await checkScreen(`42_${id}_ask_${size}`);
+            const wrong = task.answer.kurabe?.lines.find((l) => l.wrong);
+            if (wrong) {
+              await page.click('[data-testid="ai-next"]');
+              await page.click(`[data-testid="ai-line-${wrong.no}"]`);
+              await page.click('[data-testid="ai-edit-fix"]');
+              await checkScreen(`42_${id}_check_${size}`);
+            }
+          }
+          if (tell) {
+            await openStagePanel(stage, "tsutaeru", tell, "tsutaeru");
+            await page.click('[data-testid="tsutaeru-way-write"]');
+            const { fields, model } = tells.find((x) => x.id === tell).tell;
+            for (const [i, f] of fields.entries())
+              await page.fill(`[data-testid="tsutaeru-input-${f.id}"]`, model[i]);
+            await checkScreen(`42_${tell}_${size}`);
+          }
+        }
+      }
+      await page.setViewportSize({ width: 1280, height: 720 });
+    }
     const group = {
+      ai: auditAi,
       kiku: auditKiku,
       neon: auditNeon,
       yoyaku: auditYoyaku,
@@ -1596,6 +1651,7 @@ async function main() {
     await checkScreen("20f_ido_happyo_questions");
     // 20g〜20k. 社内コンペの 発表の 紙（§26）と、リリースの あとの 数・直す 所（§27）
     await auditKiku();
+    await auditAi();
     // 20n〜20s. 週末の 奈良・神戸（docs/design/13_週ごとの並び.md §15・§16）: 月曜日に 話す 画面
     for (const [stage, k] of [
       ["nara", "20p"],

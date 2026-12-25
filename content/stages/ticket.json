@@ -926,18 +926,85 @@
         },
         {
           "t": "say",
-          "who": "me",
-          "text": "2つ 直して、もう 一度 出しました。"
+          "who": "hendy",
+          "text": "会社の AIを 使っても いいですよ。"
         },
         {
           "t": "say",
           "who": "hendy",
-          "text": "見ました。いいですね。Approve します。"
+          "text": "でも、自分で 全部 見て くださいね。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "ticket-screen"
+        },
+        {
+          "t": "panel",
+          "id": "ai",
+          "mode": "ticket-naosu"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "わけを 自分の 言葉で 話しましょう。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんに AIの ことを 話そう",
+          "target": "hendy",
+          "arrow": true,
+          "ladder": {
+            "words": ["riyu"],
+            "look": {
+              "target": "hendy",
+              "text": "光って いる 人を 見ましょう。"
+            },
+            "near": "レビューを くれた 人に、直した ことを 話します。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "irai-hendy"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "AIと いっしょに、2つ 直しました。"
+        },
+        {
+          "t": "panel",
+          "id": "tsutaeru",
+          "mode": "ai-ticket"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "いいですね。Approve します。"
         },
         {
           "t": "say",
           "who": "hendy",
           "text": "はじめての チケット、おつかれさまでした。"
+        },
+        {
+          "t": "memo-add",
+          "id": "ai-kata",
+          "title": "AIに 頼む とき",
+          "text": "① する ことを 書く → ② 変えない 所を 書く → ③ AIの 答えを、自分で 全部 見る → ④ まちがいを 直して、わけを 話す。お客さまの 名前・電話・パスワードは、AIに 見せない。"
         },
         {
           "t": "unfocus"

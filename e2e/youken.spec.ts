@@ -4,6 +4,8 @@ import {
   STAGE_TEST_TIMEOUT,
   STAGE_TIME,
   STEP_TIMEOUT,
+  passAi,
+  passAiTell,
   passListening,
   passWordPreview,
 } from "./helpers";
@@ -451,6 +453,8 @@ test("受託：要件定義を 最初から 最後まで 通す（キー なし�
             "meeting:mg-kickoff",
             "listening-lines:mg-shigoto",
             "marine:nagare",
+            "ai:youken-matome",
+            "tsutaeru:ai-youken",
             "minutes:mg-kickoff",
             "marine:youken",
             "marine:goui",
@@ -479,6 +483,14 @@ test("受託：要件定義を 最初から 最後まで 通す（キー なし�
           expect(wrongChoice.size).toBe(2);
           // 先生の 画面へ 送る 答えの 記録（10秒に 1回 まとめて 送る）
           await page.waitForTimeout(11000);
+          if (p.panel.id === "ai") {
+            await passAi(page, p.panel.mode!, `${SHOTS}/youken`);
+            continue;
+          }
+          if (key.startsWith("tsutaeru:ai-")) {
+            await passAiTell(page, p.panel.mode!, `${SHOTS}/youken`);
+            continue;
+          }
           const rows = (await page.evaluate(() => window.__fakeProgress?.answers ?? [])) as {
             kind: string;
             item_id: string;

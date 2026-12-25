@@ -534,6 +534,10 @@
           "id": "irai",
           "mode": "ai"
         },
+        { "t": "unfocus" },
+        { "t": "focus", "target": "irai-hendy" },
+        { "t": "say", "who": "hendy", "text": "ボタンが できましたね。" },
+        { "t": "panel", "id": "tsutaeru", "mode": "ai-irai" },
         {
           "t": "unfocus"
         },

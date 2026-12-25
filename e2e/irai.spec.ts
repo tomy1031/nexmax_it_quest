@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { passManga, passWordPreview } from "./helpers";
+import { passAi, passAiTell, passManga, passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -274,6 +274,14 @@ async function run(page: Page, voice: boolean, from?: string) {
       const key = `${p.panel.id}:${p.panel.mode ?? ""}`;
       if (panels.at(-1) !== key) panels.push(key);
       await page.waitForTimeout(400);
+      if (p.panel.id === "ai") {
+        await passAi(page, p.panel.mode!, `${SHOTS}/irai-${prefix}`);
+        continue;
+      }
+      if (key.startsWith("tsutaeru:ai-")) {
+        await passAiTell(page, p.panel.mode!, `${SHOTS}/irai-${prefix}`);
+        continue;
+      }
       if (p.panel.id === "certificate") {
         await expect(page.getByTestId("certificate")).toBeVisible();
         await shot(page, `${prefix}-zz-certificate`);
@@ -384,6 +392,7 @@ test("先輩の 依頼を 最初から 最後まで 通す（キーが ある �
     "tickets:irai",
     "irai:tanaka",
     "irai:ai",
+    "tsutaeru:ai-irai",
     "manga:kuuki",
     "certificate:",
   ]);
@@ -403,6 +412,7 @@ test("キーが 無い 人は、質問を 書いて 伝える（質問の 場面
     "tickets:irai",
     "irai:tanaka",
     "irai:ai",
+    "tsutaeru:ai-irai",
     "manga:kuuki",
     "certificate:",
   ]);

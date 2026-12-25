@@ -311,6 +311,8 @@ export const panelId = z.enum([
   "tsutaeru",
   /** ふりかえり（体験の カードを 2つの 箱に 分ける → 1枚の 理由を 書く。mode は content/furikaeri.json の id。docs/design/19_案件の構成.md §14）。 */
   "furikaeri",
+  /** 会社の AIと 働く（消す → 頼む → まちがいを 見つけて 直す。mode は content/ai-shigoto.json の id。docs/design/31_AIと働く.md）。 */
+  "ai",
   /** 企画シート（ido-kikaku。mode: story1 = 最初の スポットの 物語だけ ／ story ／ free ／ price ／ shop ／ reward。docs/design/19_案件の構成.md §25）。 */
   "ido-plan",
   /** 社内コンペ（ido-compe。mode: junbi = 発表の 紙を 作る ／ happyo = 発表する ／ shitsumon = 社長の 質問に 答える。docs/design/19_案件の構成.md §26）。 */
@@ -4868,6 +4870,92 @@ export const furikaeriFile = z.object({
   $comment: z.string().optional(),
   sorts: z.array(furikaeriSort).min(1),
 });
+
+// ── AIと 働く（content/ai-shigoto.json。docs/design/31_AIと働く.md） ──
+
+/** お客さまの 情報を 消す（secret の 字を 全部 押すと 合格。why は 押した ときの 説明）。 */
+export const aiHide = z.object({
+  ask: learnerText,
+  lines: z
+    .array(
+      z.array(
+        z.object({
+          text: learnerText,
+          /** 押せる 字だけに 付ける。 */
+          id: z
+            .string()
+            .regex(/^[a-z0-9-]+$/)
+            .optional(),
+          secret: z.boolean().optional(),
+          /** 消した あとに 出る 字（例: 〔名前〕）。 */
+          mask: learnerText.optional(),
+          why: learnerText.optional(),
+        }),
+      ),
+    )
+    .min(1),
+  ok: learnerText,
+});
+export const aiAnswerLine = z.object({
+  no: z.number().int().min(1),
+  text: z.string(),
+  /** ＋（足した 行）・−（消した 行）。コードの とき だけ。 */
+  sign: z.enum(["+", "-"]).optional(),
+  /** まちがいの 行。空白を 取った 文が accept の どれかと 同じなら 直った。remove なら、空に すると 直った。 */
+  wrong: z
+    .object({
+      ask: learnerText,
+      accept: z.array(z.string().min(1)).optional(),
+      /** 文の とき: 組ごとに どれか 1つ 要る。hasNot は 入って いたら ✕。 */
+      has: z.array(z.array(z.string().min(1)).min(1)).optional(),
+      hasNot: z.array(z.string().min(1)).optional(),
+      remove: z.boolean().optional(),
+      model: z.string(),
+      miss: learnerText,
+      ok: learnerText,
+    })
+    .optional(),
+});
+export const aiTask = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  title: learnerText,
+  hide: aiHide.optional(),
+  ask: z.object({
+    lead: learnerText,
+    /** 頼む 物の もと（レビューの コメントなど）。書く 欄の 上に 出す。 */
+    memo: z.array(learnerText).min(1).optional(),
+    /** AI に 渡す 場面の 説明（英語。学生は 読まない）。 */
+    context: z.string().min(1),
+    fields: z.array(shitsumonField).min(1),
+    model: z.array(learnerText).min(1),
+  }),
+  answer: z.object({
+    /** AI の 返事。 */
+    say: z.array(learnerText).min(1),
+    /** くらべる 物（無ければ 返事だけで おわり）。 */
+    kurabe: z
+      .object({
+        kind: z.enum(["code", "text"]),
+        lead: learnerText,
+        source: z.object({ title: learnerText, lines: z.array(z.string()).min(1) }),
+        lines: z.array(aiAnswerLine).min(2),
+        /** 合って いる 行を 押した とき。 */
+        right: learnerText,
+        /** まだ 残って いるのに「全部 見た」を 押した とき。 */
+        rest: learnerText,
+        done: learnerText,
+        ladder: hintLadder,
+      })
+      .optional(),
+  }),
+});
+export type AiTask = z.infer<typeof aiTask>;
+export type AiAnswerLine = z.infer<typeof aiAnswerLine>;
+export const aiShigotoFile = z.object({
+  $comment: z.string().optional(),
+  tasks: z.array(aiTask).min(1),
+});
+export type AiShigotoFile = z.infer<typeof aiShigotoFile>;
 
 // ── 服装の きまりの 謎解き（content/dress-code.json。docs/design/12_1日目の流れ.md §1-2） ──
 

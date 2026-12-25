@@ -223,6 +223,20 @@
         },
         {
           "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "AIに 仕様書を 見せたら、早いですね。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "でも、ここは お客さまの 会社です。"
+        },
+        { "t": "panel", "id": "tsutaeru", "mode": "ai-neon" },
+        { "t": "say", "who": "me", "text": "分かりました。自分で 作ります。" },
+        {
+          "t": "say",
           "who": "okuda",
           "text": "コードは 書きません。今日は ブロックで 作ります。"
         },

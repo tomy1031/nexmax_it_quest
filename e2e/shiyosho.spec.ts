@@ -3,6 +3,8 @@ import { mkdirSync } from "node:fs";
 import {
   STAGE_TEST_TIMEOUT,
   STAGE_TIME,
+  passAi,
+  passAiTell,
   passListening,
   STEP_TIMEOUT,
   passWordPreview,
@@ -352,6 +354,14 @@ async function runStage(page: Page, voice: boolean) {
       const key = `${p.panel.id}:${p.panel.mode ?? ""}`;
       if (panels.at(-1) !== key) panels.push(key);
       await page.waitForTimeout(500);
+      if (p.panel.id === "ai") {
+        await passAi(page, p.panel.mode!, `${SHOTS}/shiyosho`);
+        continue;
+      }
+      if (key.startsWith("tsutaeru:ai-")) {
+        await passAiTell(page, p.panel.mode!, `${SHOTS}/shiyosho`);
+        continue;
+      }
       const mode = p.panel.mode ?? "";
       if (p.panel.id === "certificate") {
         await expect(page.getByTestId("certificate")).toBeVisible();
@@ -359,6 +369,7 @@ async function runStage(page: Page, voice: boolean) {
         expect(panels).toEqual([
           "tickets:neon-12",
           "shiryo:pick,find:3-2,count:3-2",
+          "tsutaeru:ai-neon",
           "kumitate:build",
           "pullreq:neon-point",
           "kumitate:kizuku",

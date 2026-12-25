@@ -241,7 +241,7 @@ export function RenrakuVerdict({
   const fix = renrakuFixOne(result, fields);
   const fixText = fix ? (fix.item.impolite ? t("shitsumon.politeFix") : fix.item.fix) : null;
   return (
-    <div className="min-w-0 flex-1" aria-live="polite">
+    <div className="min-w-0 flex-1 basis-56" aria-live="polite">
       <p className="font-extrabold">
         <span
           className={`inline-block text-lg ${result.passed ? "say-ok" : "say-ng"}`}
@@ -283,9 +283,9 @@ export function RenrakuRow({
   onEnter?: () => void;
 }) {
   return (
-    <div className="flex items-center gap-2 py-1">
+    <div className="flex flex-wrap items-center gap-2 py-1 sm:flex-nowrap">
       {/* 左: 部分の 名前と 型（型は 入れる 所の 横に いつも 見える） */}
-      <span className="flex w-[12.5rem] shrink-0 flex-col leading-tight">
+      <span className="flex w-full shrink-0 flex-col leading-tight sm:w-[12.5rem]">
         <span className="text-sm font-extrabold text-[#17697a]">
           <GlossText text={field.label} />
         </span>
@@ -322,8 +322,10 @@ export function RenrakuRow({
 
 // ── 書く ──
 
-function TellWrite({
+export function TellWrite({
   id,
+  itemId = `tsutaeru:${id}:write`,
+  heading = t("renraku.way.write"),
   title,
   context,
   fields,
@@ -334,6 +336,9 @@ function TellWrite({
   onBack,
 }: {
   id: string;
+  /** 答えの 記録の 名前（AIに 頼む 文など、先輩に 伝える 画面の 外で 使う とき）。 */
+  itemId?: string;
+  heading?: string;
   title: string;
   context: string;
   fields: readonly ShitsumonField[];
@@ -364,7 +369,7 @@ function TellWrite({
       .join(" ");
     logAnswer({
       kind: "write",
-      itemId: `tsutaeru:${id}:write`,
+      itemId,
       label: title,
       answer: text,
       result: res.passed ? "ok" : "ng",
@@ -387,7 +392,7 @@ function TellWrite({
           <span aria-hidden>
             <EmojiPic ch="✏️" />
           </span>
-          <RubyText text={t("renraku.way.write")} />
+          <RubyText text={heading} />
         </p>
         {autoNote && (
           <span className="text-cocoa text-sm font-bold" data-testid="tsutaeru-auto-write">
