@@ -95,6 +95,7 @@ export class Craft {
     c: string,
     shadeBase = 0.78,
     bevel = 0,
+    cap = true,
   ) {
     const ring = (a: number, b: number, l: number): Point[] => {
       const L = x - a / 2,
@@ -133,7 +134,7 @@ export class Craft {
         shadeBase,
       );
     }
-    this.face(c, 1.14, top);
+    if (cap) this.face(c, 1.14, top);
     if (!this.low) this.face(c, 0.35, bottom);
   }
   // Raised mullions, window reveals or illuminated signs: front and end elevations.
@@ -167,10 +168,13 @@ export class Craft {
           new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), dir.clone().normalize()),
         ),
       );
-    this.box(0, 0, 0, width, dir.length() + width * 0.32, width, c);
+    // 細い 棒の 先の ふたは、軽い 画質では 描かない
+    const long = dir.length() + width * 0.32;
+    this.frustum(0, -long / 2, 0, width, width, width, width, long, c, 0.84, 0, !this.low);
     this.m = before;
   }
   drum(x: number, y: number, z: number, r: number, h: number, c: string, n = 12, rt = r) {
+    if (this.low) n = Math.min(n, 8);
     const pts: Point[] = [];
     const p = (t: number, a: number, v: number): Point => [
       x + a * Math.sin(t),
@@ -189,5 +193,27 @@ export class Craft {
       );
     }
     this.face(c, 1.16, pts);
+  }
+  /** 丸い 物（たこの 頭・提灯・木の 山）。sy で たてに つぶす。 */
+  ball(x: number, y: number, z: number, r: number, c: string, sy = 1, n = this.low ? 6 : 10) {
+    const rows = this.low ? 3 : 6;
+    const p = (i: number, j: number): Point => {
+      const a = (i / n) * Math.PI * 2,
+        b = (j / rows) * Math.PI;
+      return [
+        x + r * Math.sin(b) * Math.sin(a),
+        y + r * Math.cos(b) * sy,
+        z + r * Math.sin(b) * Math.cos(a),
+      ];
+    };
+    for (let j = 0; j < rows; j++)
+      for (let i = 0; i < n; i++) {
+        const a = ((i + 0.5) / n) * Math.PI * 2,
+          b = ((j + 0.5) / rows) * Math.PI;
+        // 左上から 日が 当たる
+        const light =
+          0.8 + 0.28 * Math.cos(b) + 0.12 * Math.sin(b) * (Math.cos(a) - 0.6 * Math.sin(a));
+        this.face(c, light, [p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j)]);
+      }
   }
 }

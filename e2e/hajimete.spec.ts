@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { quiz } from "./marine-common";
-import { passListening, passWordPreview } from "./helpers";
+import { STAGE_TEST_TIMEOUT, STAGE_TIME, passListening, passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -161,8 +161,7 @@ async function runStage(page: Page, voice: boolean) {
   const tips: string[] = [];
   const verdicts: string[] = [];
   const wrongChoice = new Set<string>();
-  // GitHub の 機械が 遅い 日は 14分を こえる（最後の せりふの 前で 切れた。2026-12-25）
-  const deadline = Date.now() + 26 * 60 * 1000;
+  const deadline = Date.now() + STAGE_TIME;
 
   const shot = async (name: string, wait = 1500) => {
     if (seen.has(name)) return;
@@ -473,14 +472,14 @@ async function runStage(page: Page, voice: boolean) {
 }
 
 test("SES はじめての 日（ロビー・30階・資料・帰り）を 声の 会話で 通す", async ({ page }) => {
-  test.setTimeout(28 * 60 * 1000);
+  test.setTimeout(STAGE_TEST_TIMEOUT);
   await runStage(page, true);
 });
 
 test("SES はじめての 日（ロビー・30階・資料・帰り）を キーが 無い 人の 道（書いて 伝える）で 通す", async ({
   page,
 }) => {
-  test.setTimeout(28 * 60 * 1000);
+  test.setTimeout(STAGE_TEST_TIMEOUT);
   await runStage(page, false);
 });
 

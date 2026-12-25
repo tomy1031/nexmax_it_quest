@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { STEP_TIMEOUT, passWordPreview } from "./helpers";
+import { STAGE_TEST_TIMEOUT, STAGE_TIME, STEP_TIMEOUT, passWordPreview } from "./helpers";
 import { atStep, quiz, rescue, show, sort, write } from "./marine-common";
 import { komaruSort, komaruTyped } from "./komaru-common";
 import { playLines } from "./lines-common";
@@ -400,7 +400,7 @@ async function report(page: Page) {
 }
 
 test("受託：要件定義を 最初から 最後まで 通す（キー なし）", async ({ page }) => {
-  test.setTimeout(20 * 60 * 1000);
+  test.setTimeout(STAGE_TEST_TIMEOUT);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await open(page);
@@ -410,7 +410,7 @@ test("受託：要件定義を 最初から 最後まで 通す（キー なし�
   const waits: string[] = [];
   const tips: string[] = [];
   const wrongChoice = new Set<string>();
-  const deadline = Date.now() + 19 * 60 * 1000;
+  const deadline = Date.now() + STAGE_TIME;
 
   while (Date.now() < deadline) {
     const p = await play(page);
