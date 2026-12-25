@@ -9,6 +9,7 @@ import {
   tapMic,
 } from "./helpers";
 import { quiz, sort, write } from "./marine-common";
+import { passNeon } from "./neon-common";
 
 /**
  * 手本と、仕事の 物の 中に 入れた 物（docs/design/24_レクチャーの時間.md §12）を、はじめから 順に 通す。
@@ -148,6 +149,7 @@ async function run(page: Page, name: string, voice: boolean, until: (p: Play) =>
       if (id === "talk") await talk(page, mode, voice, shot);
       else if (id === "listening-lines")
         await passListening(page, mode, { shots: `${SHOTS}/${name}-${mode}` });
+      else if (id === "neon") await passNeon(page, mode, shot);
       else if (id === "marine" && mode === "neon-hito")
         await quiz(page, mode, "saki", 0, `${SHOTS}/${name}-${mode}.png`);
       else if (id === "marine" && mode === "houkoku-junban")
@@ -179,10 +181,8 @@ async function run(page: Page, name: string, voice: boolean, until: (p: Play) =>
         await page.getByTestId("wrap-next").click();
       } else throw new Error(`知らない 画面: ${id}:${mode}`);
     } else if (p.tip) await page.getByTestId("tip-close").click();
-    else if (p.choice) {
-      // 窓の 景色（新しい 所では ない）: 撮らない
-      await page.getByTestId(`choice-${p.choice.options.indexOf("撮らない")}`).click();
-    } else if (p.verdict) {
+    else if (p.choice) throw new Error(`知らない 問い: ${p.choice.prompt}`);
+    else if (p.verdict) {
       if (p.verdict.text !== last) {
         last = p.verdict.text;
         await shot(`verdict-${p.verdict.ok ? "ok" : "ng"}`);
