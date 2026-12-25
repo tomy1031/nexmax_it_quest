@@ -12,7 +12,7 @@ export function WordSetShortcut({ wide }: { wide?: boolean }) {
   return (
     <button
       type="button"
-      className={`flex max-w-full items-center rounded-full border-2 border-[#f3c98e] bg-[#fff4df]/95 pt-2 pb-1.5 shadow transition hover:-translate-y-0.5 ${wide ? "gap-2 px-3.5" : "gap-1.5 px-3"}`}
+      className={`flex max-w-full items-center rounded-full border-2 border-[#f3c98e] bg-[#fff4df] pt-2 pb-1.5 shadow transition hover:-translate-y-0.5 ${wide ? "gap-2 px-3.5" : "gap-1.5 px-3"}`}
       onClick={() => {
         playSfx("click");
         navigate("/words/w1");

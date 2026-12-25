@@ -15,7 +15,8 @@ const BODY_V = `
 }
 `;
 const HEAD_F = `varying vec3 vBall; varying vec3 vView; varying vec3 vLocal; uniform float uTime; uniform float uNight; uniform float uHaze;\n`;
-const LIGHT = `
+/** 日なた・日かげ・ふちの 空の 色（vBall・vView・uNight・uHaze を 使う）。動画の 地球儀も 同じ 光に する。 */
+export const LIGHT = `
 {
   vec3 n = normalize(vBall);
   float sun = smoothstep(-0.45, 0.8, dot(n, normalize(vec3(-0.5, 0.62, 0.62))));

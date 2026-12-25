@@ -31,6 +31,7 @@ import {
   tsutenkaku,
 } from "./landmarks";
 import { sunlit, type Clock } from "./light";
+import { modelFrame } from "./marks";
 import { poles, pond, Water } from "./poles";
 import { signAtlas, Signs } from "./signs";
 import { river, waterfront, terrain, type Shadow } from "./quays";
@@ -68,8 +69,8 @@ export function scenery(night: boolean, low: boolean, season: Season) {
   });
   const model = (x: number, y: number, angle: number, s: number, draw: (c: Craft) => void) => {
     const site: Site = [x, y];
-    const tilt = Math.max(49, Math.min(68, 62 + y * 0.4));
-    c.at(site, angle, Math.max(0.02, Math.sin((tilt - y) * rad) * s * 0.098), tilt, s);
+    const { tilt, lift } = modelFrame(site, angle, s);
+    c.at(site, angle, lift, tilt, s);
     draw(c);
     shadows.push([site, s * 16, s * 11, s * 3]);
   };
