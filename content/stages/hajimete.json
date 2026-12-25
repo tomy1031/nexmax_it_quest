@@ -152,19 +152,7 @@
         {
           "t": "say",
           "who": "okuda",
-          "text": "今日は 私と 一緒です。ルールを 話しますね。"
-        },
-        {
-          "t": "focus",
-          "target": "listen-nyukan-rule"
-        },
-        {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "nyukan-rule"
-        },
-        {
-          "t": "unfocus"
+          "text": "今日は 私と 一緒です。受付へ 行きましょう。"
         },
         {
           "t": "objective",
@@ -349,7 +337,10 @@
           "t": "pause",
           "ms": 3000
         },
-        { "t": "focus", "target": "stranger" },
+        {
+          "t": "focus",
+          "target": "stranger"
+        },
         {
           "t": "say",
           "who": "people",
@@ -466,7 +457,9 @@
             }
           }
         },
-        { "t": "unfocus" },
+        {
+          "t": "unfocus"
+        },
         {
           "t": "say",
           "who": "okuda",

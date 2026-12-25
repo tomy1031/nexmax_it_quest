@@ -1,7 +1,7 @@
 import type { Shot, V3 } from "@/three/layout";
 
 /**
- * 聞く 練習（panel "listening-lines"）の 3D の 中の 見せ方（docs/design/16_社長の話.md §11）。
+ * 聞く 練習（panel "listening-lines"）の 3D の 中の 見せ方（docs/design/16_社長の話.md §11・§12）。
  * 台本は panel の 前に focus「listen-<聞く 練習の id>」を 書く。CameraRig が ここの カメラへ 寄り、
  * ListeningStand が 文の 虫食いの 板を その カメラの 前に 立てる（場面の 中に 固定。VR でも 読める）。
  *
@@ -22,37 +22,62 @@ export interface ListenSpot {
 
 const BOARD = { d: 1.5, x: 0.34, y: 0.42, h: 0.64 };
 
-/** 会社の フロアで、ヘンディさんの 話を 聞く。 */
-const HENDY: ListenSpot = { base: "hendy", up: 0.35, left: 0.5, board: BOARD };
+/** 朝礼: ヘンディさんと、右の りささん。 */
+const CHOREI: ListenSpot = {
+  base: { pos: [-1.5, 1.55, 4.5], look: [-2.15, 0.95, 1.7], fov: 46 },
+  up: 0.45,
+  left: 0.5,
+  board: BOARD,
+};
+/** 朝礼: ヘンディさんと、左の 奥田さん。 */
+const CHOREI_LEFT: ListenSpot = {
+  ...CHOREI,
+  base: { pos: [-2.2, 1.55, 4.6], look: [-3.0, 0.95, 1.7], fov: 46 },
+};
+/** 朝礼: 3人とも 入る。 */
+const CHOREI_ALL: ListenSpot = {
+  ...CHOREI,
+  base: { pos: [-2.15, 1.6, 5.0], look: [-2.8, 0.95, 1.7], fov: 55 },
+  left: 0.54,
+};
 
 export const LISTEN_SPOTS: Record<string, ListenSpot> = {
-  "chorei-yotei": { base: "irai-hendy", up: 0.35, left: 0.5, board: BOARD },
-  "chorei-kankyo": HENDY,
-  "chorei-sekkei": HENDY,
-  "chorei-review": HENDY,
-  "mtg-test": HENDY,
-  "mtg-kikaku": HENDY,
-  "mtg-uchiawase": HENDY,
+  // 朝礼: ヘンディさんの となりに りささん・奥田さんが 立つ（stage2/chorei-people.tsx）
+  "chorei-yotei": CHOREI_LEFT,
+  "chorei-houkoku": CHOREI,
+  "chorei-kankyo": CHOREI,
+  "chorei-sekkei": CHOREI,
+  "chorei-review": CHOREI_ALL,
+  "chorei-test": CHOREI_ALL,
+  // お客さまの 伝言（その 場に いないので、板の 左に 顔の 絵を 出す）
+  "aoba-yoyaku": {
+    base: "hendy",
+    up: 0.35,
+    left: 0.5,
+    board: { ...BOARD, x: 0.2 },
+    face: { image: "img/people/yamamoto.webp" },
+  },
   // 会議室: 机の むこうから、いすに 座った ヘンディさんの 顔を 見る（meeting の SEATS.hendy）
-  "mtg-furikaeri": {
+  "horenso-point": {
     base: { pos: [-0.7, 1.4, -0.7], look: [1.0, 1.05, -1.5], fov: 50 },
     up: 0.66,
-    left: 0.45,
+    left: 0.3,
     // 自分の 頭より 手前に 立てる
-    board: { ...BOARD, d: 0.8 },
+    board: { ...BOARD, d: 0.8, x: 0.4 },
   },
-  "security-yakusoku": { base: "hendy", up: 0.35, left: 0.5, board: BOARD },
-  "nyukan-rule": {
-    base: { pos: [-0.3, 1.7, -2.2], look: [-1.7, 1.2, -6], fov: 50 },
-    up: 0.3,
-    left: 0.4,
+  // パン屋の カウンターの むこうの 店長（life/PanyaScene.tsx）
+  "panya-nayami": {
+    base: { pos: [1.0, 1.5, 1.75], look: [0.51, 0.98, -1.4], fov: 52 },
+    up: 0.42,
+    left: 0.45,
     board: BOARD,
   },
-  // 机の むこうから、いすに 座った 奥田さんの 顔を 見る（office30-parts の OKUDA_X・CHAIR_Z）
+  "security-yakusoku": { base: "hendy", up: 0.35, left: 0.5, board: BOARD },
+  // 机の むこうから、いすに 座った 奥田さんと、後ろに 立つ 木村さんを 見る（NeonOfficeScene の KIMURA_ASA）
   "chorei-neon": {
-    base: { pos: [-3.0, 1.5, -1.0], look: [-2.25, 1.0, 0.78], fov: 48 },
-    up: 0.6,
-    left: 0.45,
+    base: { pos: [-2.35, 1.55, -1.75], look: [-1.95, 1.05, 0.9], fov: 48 },
+    up: 0.52,
+    left: 0.48,
     board: BOARD,
   },
   "kisha-shacho": {
@@ -95,13 +120,6 @@ export const LISTEN_SPOTS: Record<string, ListenSpot> = {
     up: 0.5,
     left: 0.45,
     board: { ...BOARD, d: 0.8 },
-  },
-  // となりに ならぶ ヘンディさんと りささん（shigoto-parts.tsx の CHOREI_HOUKOKU_RISA）
-  "chorei-houkoku": {
-    base: { pos: [-1.5, 1.55, 4.5], look: [-2.15, 0.95, 1.7], fov: 46 },
-    up: 0.35,
-    left: 0.5,
-    board: BOARD,
   },
   // 会議室の スクリーンに 出る（カメラも もとの アップの まま）
   "mg-shigoto": { base: "board" },

@@ -1,7 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
-import { micReady, openStage, passWordPreview, tapMic } from "./helpers";
-import { playLines } from "./lines-common";
+import { micReady, openStage, passListening, passWordPreview, tapMic } from "./helpers";
 
 /**
  * 週末の 奈良・神戸（docs/design/13_週ごとの並び.md §15・§16）を 最初から 最後まで 通す 手順。
@@ -208,12 +207,7 @@ export async function runWeekend(page: Page, o: WeekendOptions): Promise<Weekend
         return r;
       }
       if (p.panel.id === "listening-lines") {
-        // 全部の 文を 打って から 絵を 選ぶ。1文だけ 半分で 進み、1つだけ 絵を まちがえる
-        await playLines(page, p.panel.mode!, {
-          shots: `${tag}-kiku`,
-          partial: [2],
-          wrongPicture: [1],
-        });
+        await passListening(page, p.panel.mode!);
         if (o.voice) await setVoice();
       } else if (p.panel.id === "talk") await talk(page, o);
       else throw new Error(`知らない 画面: ${p.panel.id}`);

@@ -180,6 +180,13 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
         [y, x],
       );
     await look();
+    // おそい 機械では、900ms の 間に 1枚も 描けない ことが ある。新しい 向きが 描かれるまで 待ってから 札を 読む
+    const drawn = () =>
+      page.evaluate(() =>
+        (window as unknown as { __planet: { drawn: () => number } }).__planet.drawn(),
+      );
+    const from = await drawn();
+    await expect.poll(drawn, { timeout: 30_000 }).toBeGreaterThan(from + 3);
     await page.waitForTimeout(900);
     await expect.poll(async () => (await look()).under).toEqual([]);
     for (const id of (await look()).shown) names.add(id);

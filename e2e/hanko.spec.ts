@@ -1,7 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { playLines } from "./kiku-common";
 import { play, quest, runLife, SHOTS, startStage, voiceTalk, writeTalk } from "./life-common";
-import { openStage, passWordPreview } from "./helpers";
+import { openStage, passListening, passWordPreview } from "./helpers";
 
 /**
  * 日本の 生活「印鑑を 作る」（docs/design/27_買い物と印鑑.md）。
@@ -13,6 +12,20 @@ const shot = (page: Page, name: string) => page.screenshot({ path: `${SHOTS}/han
 
 /** まるの まん中から dx, dy の 所を ms の 間 押す（本当の マウス）。 */
 async function press(page: Page, dx: number, dy: number, ms: number): Promise<void> {
+  // 画面が 開く 動き（0.86倍から 広がる）の 間は、まるの 場所が 38px ずれて いる。おそい 機械では 長く つづくので、終わるまで 待つ
+  await page.waitForFunction(() => {
+    const target = document.querySelector('[data-testid="inkan-target"]');
+    return (
+      target !== null &&
+      document
+        .getAnimations()
+        .every(
+          (a) =>
+            a.playState === "finished" ||
+            !(a.effect as KeyframeEffect | null)?.target?.contains(target),
+        )
+    );
+  });
   const b = (await page.getByTestId("inkan-target").boundingBox())!;
   await page.mouse.move(b.x + b.width / 2 + dx, b.y + b.height / 2 + dy);
   await page.mouse.down();
@@ -93,10 +106,7 @@ test("印鑑を 作る ステージを 最後まで 通し、修了証と 郵便
     },
     panel: async (id, mode) => {
       if (id === "listening-lines") {
-        await playLines(page, mode, (n) => shot(page, `kiku-${n}`));
-        await page.evaluate(() => {
-          delete (window as unknown as { __fakeLive?: unknown }).__fakeLive;
-        });
+        await passListening(page, mode);
         return true;
       }
       if (id === "talk") {

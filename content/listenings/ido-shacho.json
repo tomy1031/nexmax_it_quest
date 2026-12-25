@@ -1,5 +1,5 @@
 {
-  "$comment": "1文ずつ 聞いて 打つ 練習（docs/design/16_社長の話.md §11）。松井社長が 自分たちの サービス IDO を 紹介する。作った ときの 細かい いきさつは 確かめて いないので 書かない（働きと ねがいだけ）。このあと、無料の 物語 → チケット → 地図 の 順に 使う。",
+  "$comment": "全体を 聞いて うめる 練習（docs/design/16_社長の話.md §11）。松井社長が 自分たちの サービス IDO を 紹介する。作った ときの 細かい いきさつは 確かめて いないので 書かない（働きと ねがいだけ）。このあと、無料の 物語 → チケット → 地図 の 順に 使う。",
   "id": "ido-shacho",
   "title": "IDOの 話",
   "focus": "IDOで、旅の 人は 何が できますか。",
@@ -93,30 +93,10 @@
         "en": "story"
       }
     ],
-    "works": [
+    "questions": [
       {
-        "picture": {
-          "options": [
-            {
-              "id": "juta",
-              "label": "たのまれた 仕事",
-              "image": "/img/words/jutakukaihatsu.webp"
-            },
-            {
-              "id": "jisha",
-              "label": "自分たちの サービス",
-              "image": "/img/words/jishakaihatsu.webp"
-            },
-            {
-              "id": "ses",
-              "label": "お客さまの 会社で 働く",
-              "image": "/img/words/ses.webp"
-            }
-          ],
-          "answer": "jisha"
-        }
-      },
-      {
+        "question": "IDOは、何の アプリですか。",
+        "line": 1,
         "picture": {
           "options": [
             {
@@ -139,28 +119,8 @@
         }
       },
       {
-        "picture": {
-          "options": [
-            {
-              "id": "monogatari",
-              "label": "町の 物語を 伝える",
-              "image": "/img/words/monogatari.webp"
-            },
-            {
-              "id": "kau",
-              "label": "おみやげを 売る",
-              "image": "/img/words/omiyage.webp"
-            },
-            {
-              "id": "shashin",
-              "label": "写真を 撮る",
-              "image": "/img/words/shashin.webp"
-            }
-          ],
-          "answer": "monogatari"
-        }
-      },
-      {
+        "question": "1つ目の 物語は、いくらですか。",
+        "line": 3,
         "picture": {
           "options": [
             {
@@ -183,6 +143,8 @@
         }
       },
       {
+        "question": "チケットを 買うと、どう なりますか。",
+        "line": 4,
         "picture": {
           "options": [
             {
@@ -203,30 +165,9 @@
           ],
           "answer": "chizu"
         }
-      },
-      {
-        "picture": {
-          "options": [
-            {
-              "id": "tsukuru",
-              "label": "プログラムを 書く",
-              "image": "/img/words/code.webp"
-            },
-            {
-              "id": "tsukau",
-              "label": "お客さんに なる",
-              "image": "/img/words/kankokyaku.webp"
-            },
-            {
-              "id": "uru",
-              "label": "店で 売る",
-              "image": "/img/words/tenin.webp"
-            }
-          ],
-          "answer": "tsukau"
-        }
       }
-    ]
+    ],
+    "actions": []
   },
   "memo": {
     "id": "kiku-ido-shacho",

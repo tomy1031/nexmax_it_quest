@@ -1,12 +1,12 @@
 {
-  "$comment": "1文ずつ 聞いて 打つ 練習（docs/design/16_社長の話.md §11）。朝礼で 先輩 2人の 報告を 聞く（docs/design/24_レクチャーの時間.md §12-5）。話の 形（昨日・今日・困って いる こと）を 見つけて、すぐ あとで 自分の 報告を 書いて 話す。",
+  "$comment": "全体を 聞いて うめる 練習（docs/design/16_社長の話.md §11）。朝礼で 先輩 2人の 報告を 聞く（docs/design/24_レクチャーの時間.md §12-5）。話の 形（昨日・今日・困って いる こと）を 見つけて、すぐ あとで 自分の 報告を 書いて 話す。",
   "id": "chorei-houkoku",
   "title": "朝礼の 報告",
   "focus": "2人は、どんな 順番で 話しますか。",
   "place": {
     "stage": "stage3",
     "week": 10,
-    "kind": "setsumei"
+    "kind": "kaigi"
   },
   "participants": [
     {
@@ -98,118 +98,58 @@
         "en": "meeting"
       }
     ],
-    "works": [
+    "questions": [
       {
+        "question": "ヘンディさんは、今日 何を しますか。",
+        "line": 1,
         "picture": {
           "options": [
             {
-              "id": "soji",
-              "label": "そうじ",
-              "icons": ["🧹", "🪣"]
+              "id": "test",
+              "label": "テストを する",
+              "icons": ["🧪", "✅"]
+            },
+            {
+              "id": "mitsumori",
+              "label": "見積もりを 作る",
+              "icons": ["🧮", "💴"]
+            },
+            {
+              "id": "aoba",
+              "label": "Aobaの 準備を する",
+              "icons": ["🍵", "📋"]
+            }
+          ],
+          "answer": "aoba"
+        }
+      },
+      {
+        "question": "りささんは、昨日 何を しましたか。",
+        "line": 3,
+        "picture": {
+          "options": [
+            {
+              "id": "kyaku",
+              "label": "お客さまに 会う",
+              "icons": ["🤝", "👔"]
             },
             {
               "id": "test",
-              "label": "テスト",
-              "icons": ["🧪", "🖥️"]
+              "label": "テストを する",
+              "icons": ["🧪", "✅"]
             },
-            {
-              "id": "denwa",
-              "label": "電話",
-              "icons": ["📞", "💬"]
-            }
-          ],
-          "answer": "test"
-        }
-      },
-      {
-        "picture": {
-          "options": [
-            {
-              "id": "junbi",
-              "label": "Aobaの 準備",
-              "icons": ["🍵", "📋"]
-            },
-            {
-              "id": "kaimono",
-              "label": "買い物",
-              "icons": ["🛍️", "👕"]
-            },
-            {
-              "id": "ryoko",
-              "label": "旅行",
-              "icons": ["🧳", "✈️"]
-            }
-          ],
-          "answer": "junbi"
-        }
-      },
-      {
-        "picture": {
-          "options": [
-            {
-              "id": "takusan",
-              "label": "困って いる",
-              "icons": ["😟", "❗"]
-            },
-            {
-              "id": "netsu",
-              "label": "熱が ある",
-              "icons": ["🤒", "🌡️"]
-            },
-            {
-              "id": "nai",
-              "label": "困って いない",
-              "icons": ["🙂", "👌"]
-            }
-          ],
-          "answer": "nai"
-        }
-      },
-      {
-        "picture": {
-          "options": [
-            {
-              "id": "tomodachi",
-              "label": "友達と 遊んだ",
-              "icons": ["🧑‍🤝‍🧑", "🎮"]
-            },
-            {
-              "id": "okyaku",
-              "label": "お客さまに 会った",
-              "icons": ["🤝", "🏢"]
-            },
-            {
-              "id": "neta",
-              "label": "家で 寝た",
-              "icons": ["🏠", "🛌"]
-            }
-          ],
-          "answer": "okyaku"
-        }
-      },
-      {
-        "picture": {
-          "options": [
             {
               "id": "mitsumori",
-              "label": "いくらかを 書く",
-              "icons": ["📄", "💴"]
-            },
-            {
-              "id": "tegami",
-              "label": "手紙を 書く",
-              "icons": ["✉️", "🖊️"]
-            },
-            {
-              "id": "e",
-              "label": "絵を かく",
-              "icons": ["🎨", "🖼️"]
+              "label": "見積もりを 作る",
+              "icons": ["🧮", "💴"]
             }
           ],
-          "answer": "mitsumori"
+          "answer": "kyaku"
         }
       },
       {
+        "question": "りささんは、何に 困って いますか。",
+        "line": 5,
         "picture": {
           "options": [
             {
@@ -229,24 +169,26 @@
             }
           ],
           "answer": "heya"
-        },
-        "action": {
-          "question": "2人は、どんな 順番で 話しましたか。",
-          "options": [
-            {
-              "text": "今日 → 昨日 → 困って いる こと"
-            },
-            {
-              "text": "困って いる こと → 今日 → 昨日"
-            },
-            {
-              "text": "昨日 → 今日 → 困って いる こと",
-              "correct": true
-            }
-          ],
-          "ok": "正解です。同じ 順番で、短く 話します。",
-          "ng": "不正解です。昨日、今日、困って いる ことの 順番でした。"
         }
+      }
+    ],
+    "actions": [
+      {
+        "question": "2人は、どんな 順番で 話しましたか。",
+        "options": [
+          {
+            "text": "今日 → 昨日 → 困って いる こと"
+          },
+          {
+            "text": "困って いる こと → 今日 → 昨日"
+          },
+          {
+            "text": "昨日 → 今日 → 困って いる こと",
+            "correct": true
+          }
+        ],
+        "ok": "正解です。同じ 順番で、短く 話します。",
+        "ng": "不正解です。昨日、今日、困って いる ことの 順番でした。"
       }
     ]
   },

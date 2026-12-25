@@ -967,7 +967,75 @@ async function main() {
       }
       await page.setViewportSize({ width: 1280, height: 720 });
     }
+    /** ステージを 開いて、画面を 1つ 出す。 */
+    const openStagePanel = async (stage, panel, mode, testid) => {
+      await page.goto(`${baseUrl}/stage/${stage}?fast=1`, { waitUntil: "load" });
+      await page.waitForFunction(() => Boolean(window.__quest));
+      await page.waitForFunction(() => {
+        const p = window.__quest.play();
+        return p.line !== null || p.wordPreview !== null;
+      });
+      if (await page.evaluate(() => window.__quest.play().wordPreview !== null)) {
+        await passWords(page);
+        await page.waitForFunction(() => window.__quest.play().line !== null);
+      }
+      await page.waitForTimeout(800);
+      await page.evaluate(([p, m]) => window.__quest.openPanel(p, m), [panel, mode]);
+      await page.waitForSelector(`[data-testid="${testid}"]`);
+      await page.waitForTimeout(300);
+    };
+    /** 聞く 練習: 全体を 聞いて うめる 流れ（docs/design/16_社長の話.md §12）。 */
+    async function auditKiku() {
+      await seedStorage(page);
+      await openStagePanel("ido-compe", "listening-lines", "shacho-compe", "lines-intro");
+      await checkScreen("20l_compe_kiku_intro");
+      await page.click('[data-testid="lines-start"]');
+      await page.waitForSelector('[data-testid="lines-stage-hear"]');
+      await checkScreen("20m_compe_kiku_hear");
+      // 全部の 文を 打って、中身の 問題・答えた あと・行動・まとめ
+      const compe = JSON.parse(readFileSync("content/listenings/shacho-compe.json", "utf8"));
+      for (const l of compe.script) {
+        await page.fill('[data-testid="lines-input"]', l.text);
+        await page.click('[data-testid="lines-submit"]');
+      }
+      await page.waitForSelector('[data-testid="lines-line-0"]');
+      await checkScreen("20m2_compe_kiku_full");
+      await page.click('[data-testid="lines-to-questions"]');
+      for (let i = 0; i < compe.lines.questions.length; i += 1) {
+        await page.waitForSelector(`[data-testid="lines-stage-question"][data-at="${i}"]`);
+        if (i === 0) await checkScreen("20m3_compe_kiku_question");
+        await page.click('[data-testid^="lines-picture-"][data-correct]');
+        await page.waitForSelector('[data-testid="lines-answer-text"]');
+        if (i === 0) await checkScreen("20m4_compe_kiku_answer");
+        await page.click('[data-testid="lines-next"]');
+      }
+      for (let i = 0; i < compe.lines.actions.length; i += 1) {
+        await page.waitForSelector(`[data-testid="lines-stage-action"][data-at="${i}"]`);
+        await page.click('button[data-testid^="lines-action-"][data-correct]');
+        await page.waitForSelector('[data-testid="work-ok"]');
+        if (i === 0) await checkScreen("20m5_compe_kiku_action");
+        await page.click('[data-testid="lines-next"]');
+      }
+      await page.waitForSelector('[data-testid="lines-finish"]');
+      await checkScreen("20m6_compe_kiku_finish");
+      // パン屋の 悩み（聞く・確かめる）と、3人が 話す 朝礼（docs/design/16_社長の話.md §12）
+      for (const [stage, mode, k] of [
+        ["youken", "panya-nayami", "20m7_panya_kiku"],
+        ["test", "chorei-test", "20m9_chorei_kiku"],
+      ]) {
+        await openStagePanel(stage, "listening-lines", mode, "lines-intro");
+        await page.click('[data-testid="lines-start"]');
+        await page.waitForSelector('[data-testid="lines-stage-hear"]');
+        await checkScreen(k);
+        await page.setViewportSize({ width: 390, height: 844 });
+        await checkScreen(`${k}_sp`);
+        await page.setViewportSize({ width: 1280, height: 720 });
+      }
+      await openStagePanel("youken", "talk", "panya-kakunin", "talk-write");
+      await checkScreen("20m8_panya_kakunin");
+    }
     const group = {
+      kiku: auditKiku,
       neon: auditNeon,
       yoyaku: auditYoyaku,
       taki: auditTaki,
@@ -1527,27 +1595,7 @@ async function main() {
     await page.waitForSelector('[data-testid="team-questions"]');
     await checkScreen("20f_ido_happyo_questions");
     // 20g〜20k. 社内コンペの 発表の 紙（§26）と、リリースの あとの 数・直す 所（§27）
-    const openStagePanel = async (stage, panel, mode, testid) => {
-      await page.goto(`${baseUrl}/stage/${stage}?fast=1`, { waitUntil: "load" });
-      await page.waitForFunction(() => Boolean(window.__quest));
-      await page.waitForFunction(() => {
-        const p = window.__quest.play();
-        return p.line !== null || p.wordPreview !== null;
-      });
-      if (await page.evaluate(() => window.__quest.play().wordPreview !== null)) {
-        await passWords(page);
-        await page.waitForFunction(() => window.__quest.play().line !== null);
-      }
-      await page.waitForTimeout(800);
-      await page.evaluate(([p, m]) => window.__quest.openPanel(p, m), [panel, mode]);
-      await page.waitForSelector(`[data-testid="${testid}"]`);
-      await page.waitForTimeout(300);
-    };
-    await openStagePanel("ido-compe", "listening-lines", "shacho-compe", "lines-intro");
-    await checkScreen("20l_compe_kiku_intro");
-    await page.click('[data-testid="lines-start"]');
-    await page.waitForSelector('[data-testid="lines-stage-hear"]');
-    await checkScreen("20m_compe_kiku_hear");
+    await auditKiku();
     // 20n〜20s. 週末の 奈良・神戸（docs/design/13_週ごとの並び.md §15・§16）: 月曜日に 話す 画面
     for (const [stage, k] of [
       ["nara", "20p"],

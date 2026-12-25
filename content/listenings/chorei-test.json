@@ -1,0 +1,218 @@
+{
+  "$comment": "全体を 最初から 最後まで 聞いて、話の 言葉を うめる 練習（docs/design/16_社長の話.md §12）。朝礼で、公開の 前の 1週間に だれが 何を するかを 聞く。自分の 仕事（テストの 表）を、すぐ あとで する。",
+  "id": "chorei-test",
+  "title": "朝礼：テストを 始める",
+  "focus": "だれが、何を しますか。あなたの 仕事は、いくつ ありますか。",
+  "place": {
+    "stage": "test",
+    "week": 15,
+    "kind": "kaigi"
+  },
+  "participants": [
+    {
+      "id": "hendy",
+      "name": "ヘンディさん",
+      "voice": "Puck"
+    },
+    {
+      "id": "risa",
+      "name": "りささん",
+      "voice": "Aoede"
+    },
+    {
+      "id": "okuda",
+      "name": "奥田さん",
+      "voice": "Orus"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "hendy",
+      "text": "先週、予約の ページが できました。"
+    },
+    {
+      "speaker": "risa",
+      "text": "山本社長も、楽しみに して います。"
+    },
+    {
+      "speaker": "risa",
+      "text": "8月の はじめに、公開したい そうです。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "だから 今週は、みんなで テストを します。"
+    },
+    {
+      "speaker": "okuda",
+      "text": "わたしは、パソコンで 確かめます。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "新人さんは、テストの 表を 書いて ください。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "見本は 3つ あります。あと 2つ 考えましょう。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "どう なれば 正しいかも、書いて ください。"
+    }
+  ],
+  "keywords": [
+    "予約",
+    "ページ",
+    "できました",
+    "山本社長",
+    "楽しみ",
+    "8月",
+    "はじめ",
+    "公開したい",
+    "今週",
+    "みんな",
+    "テスト",
+    "パソコン",
+    "確かめます",
+    "表",
+    "書いて",
+    "見本",
+    "3つ",
+    "2つ",
+    "考えましょう",
+    "正しい",
+    "先週",
+    "新人さん"
+  ],
+  "preOpen": ["ください", "ます", "です"],
+  "sounds": [
+    ["8月", "はちがつ"],
+    ["3つ", "みっつ"],
+    ["2つ", "ふたつ"]
+  ],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "公開",
+      "en": "release (open to everyone)"
+    },
+    {
+      "word": "見本",
+      "en": "sample"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "公開",
+        "en": "release (open to everyone)"
+      },
+      {
+        "word": "見本",
+        "en": "sample"
+      }
+    ],
+    "questions": [
+      {
+        "question": "いつ 公開したいですか。",
+        "line": 2,
+        "picture": {
+          "options": [
+            {
+              "id": "shichi",
+              "label": "7月",
+              "icons": ["📅", "7"]
+            },
+            {
+              "id": "hachi",
+              "label": "8月",
+              "icons": ["📅", "8"]
+            },
+            {
+              "id": "ku",
+              "label": "9月",
+              "icons": ["📅", "9"]
+            }
+          ],
+          "answer": "hachi"
+        }
+      },
+      {
+        "question": "奥田さんは、何を しますか。",
+        "line": 4,
+        "picture": {
+          "options": [
+            {
+              "id": "hyo",
+              "label": "テストの 表を 書く",
+              "icons": ["📋", "✍️"]
+            },
+            {
+              "id": "yoyaku",
+              "label": "予約の ページを 作る",
+              "icons": ["📅", "🔨"]
+            },
+            {
+              "id": "pc",
+              "label": "パソコンで 確かめる",
+              "icons": ["💻", "🧪"]
+            }
+          ],
+          "answer": "pc"
+        }
+      },
+      {
+        "question": "あなたは、何を しますか。",
+        "line": 5,
+        "picture": {
+          "options": [
+            {
+              "id": "hyo",
+              "label": "テストの 表を 書く",
+              "icons": ["📋", "✍️"]
+            },
+            {
+              "id": "pc",
+              "label": "パソコンで 確かめる",
+              "icons": ["💻", "🧪"]
+            },
+            {
+              "id": "yoyaku",
+              "label": "予約の ページを 作る",
+              "icons": ["📅", "🔨"]
+            }
+          ],
+          "answer": "hyo"
+        }
+      }
+    ],
+    "actions": [
+      {
+        "question": "見本は 3つ あります。あなたは、いくつ 考えますか。",
+        "options": [
+          {
+            "text": "2つ",
+            "correct": true
+          },
+          {
+            "text": "3つ"
+          },
+          {
+            "text": "5つ"
+          }
+        ],
+        "ok": "正解です。見本と 合わせて、5つに なります。",
+        "ng": "不正解です。「あと 2つ 考えましょう」と 言いました。"
+      }
+    ]
+  },
+  "memo": {
+    "id": "kiku-chorei-test",
+    "title": "朝礼：テストを 始める",
+    "text": "8月の はじめに 公開する。今週は テスト。わたしは テストの 表を 書く。あと 2つ 考える。どう なれば 正しいかも 書く。"
+  }
+}

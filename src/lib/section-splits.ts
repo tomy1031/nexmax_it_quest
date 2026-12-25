@@ -12,7 +12,11 @@ const SPLITS: Readonly<Record<string, Split | readonly Split[]>> = {
     next: "s02-team",
   },
   // 会う 前の 準備の あとに、金曜の「ミーティングの 練習」を 足した（2026-12-23。§11）
-  youken: { from: "s04-research", added: ["s04b-renshu"], next: "s05-meeting" },
+  // はじめに「パン屋の 悩みを 聞く」を 足した（2026-12-25。docs/design/16_社長の話.md §12）
+  youken: [
+    { from: "s01-mail", added: ["s00-panya"], next: "s02-rule" },
+    { from: "s04-research", added: ["s04b-renshu"], next: "s05-meeting" },
+  ],
   stage1: { from: "s15-hall", added: ["s15-shacho", "s15-jiko"], next: "s16-jugyo" },
   // 「公開する」2場面を はじめに 足した（2026-12-24）。前の 最後の 場面まで 終えた 人だけ
   mail: { from: "s04-kimaru", added: ["s00-miru", "s00-kokai"], next: "s04-kimaru" },

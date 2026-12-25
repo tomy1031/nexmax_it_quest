@@ -1,0 +1,210 @@
+{
+  "$comment": "全体を 最初から 最後まで 聞いて、話の 言葉を うめる 練習（docs/design/16_社長の話.md §12）。お客さまの「作りたい もの」を 聞く。聞いた ことが、予定の 表・メール・打ち合わせに つながる。",
+  "id": "aoba-yoyaku",
+  "title": "山本社長の 伝言",
+  "focus": "山本社長は、次に 何を 作りたいですか。今、何を する 必要が ありますか。",
+  "place": {
+    "stage": "mail",
+    "week": 12,
+    "kind": "irai"
+  },
+  "participants": [
+    {
+      "id": "yamamoto",
+      "name": "山本社長",
+      "voice": "Kore"
+    }
+  ],
+  "script": [
+    {
+      "speaker": "yamamoto",
+      "text": "こんにちは。Aobaの 山本です。"
+    },
+    {
+      "speaker": "yamamoto",
+      "text": "採用ページ、ありがとう ございました。"
+    },
+    {
+      "speaker": "yamamoto",
+      "text": "次は、お店の 予約の ページを 作りたいです。"
+    },
+    {
+      "speaker": "yamamoto",
+      "text": "今、予約は 電話で 受けて います。"
+    },
+    {
+      "speaker": "yamamoto",
+      "text": "それを、ページで できる ように したいです。"
+    },
+    {
+      "speaker": "yamamoto",
+      "text": "来週、1時間 話しませんか。"
+    },
+    {
+      "speaker": "yamamoto",
+      "text": "青山の 店の 小川店長も、いっしょです。"
+    },
+    {
+      "speaker": "yamamoto",
+      "text": "いい 時間を、メールで 教えて ください。"
+    }
+  ],
+  "keywords": [
+    "こんにちは",
+    "Aoba",
+    "山本",
+    "採用ページ",
+    "ありがとう",
+    "次は",
+    "お店",
+    "予約",
+    "ページ",
+    "作りたい",
+    "今",
+    "電話",
+    "受けて",
+    "できる",
+    "来週",
+    "1時間",
+    "話しませんか",
+    "青山",
+    "店",
+    "小川店長",
+    "いっしょ",
+    "いい",
+    "時間",
+    "メール",
+    "教えて"
+  ],
+  "preOpen": ["ください", "ます", "です"],
+  "sounds": [
+    ["1時間", "いちじかん"],
+    ["Aoba", "あおば"]
+  ],
+  "revealGoal": 50,
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
+  "glossary": [
+    {
+      "word": "予約",
+      "en": "reservation"
+    },
+    {
+      "word": "採用",
+      "en": "hiring"
+    }
+  ],
+  "lines": {
+    "unlockRate": 50,
+    "challenge": [
+      {
+        "word": "予約",
+        "en": "reservation"
+      },
+      {
+        "word": "採用",
+        "en": "hiring"
+      }
+    ],
+    "questions": [
+      {
+        "question": "次は、何の ページを 作りたいですか。",
+        "line": 2,
+        "picture": {
+          "options": [
+            {
+              "id": "saiyo",
+              "label": "採用の ページ",
+              "icons": ["🧑‍💼", "🖥️"]
+            },
+            {
+              "id": "yoyaku",
+              "label": "予約の ページ",
+              "icons": ["📅", "🖥️"]
+            },
+            {
+              "id": "eigo",
+              "label": "英語の ページ",
+              "icons": ["🔤", "🖥️"]
+            }
+          ],
+          "answer": "yoyaku"
+        }
+      },
+      {
+        "question": "今、予約は 何で 受けて いますか。",
+        "line": 3,
+        "picture": {
+          "options": [
+            {
+              "id": "denwa",
+              "label": "電話",
+              "icons": ["☎️"]
+            },
+            {
+              "id": "mail",
+              "label": "メール",
+              "icons": ["✉️"]
+            },
+            {
+              "id": "kami",
+              "label": "紙",
+              "icons": ["📝"]
+            }
+          ],
+          "answer": "denwa"
+        }
+      },
+      {
+        "question": "来週、どのくらい 話しますか。",
+        "line": 5,
+        "picture": {
+          "options": [
+            {
+              "id": "m10",
+              "label": "10分",
+              "icons": ["🔟", "分"]
+            },
+            {
+              "id": "h3",
+              "label": "3時間",
+              "icons": ["3️⃣", "時間"]
+            },
+            {
+              "id": "h1",
+              "label": "1時間",
+              "icons": ["1️⃣", "時間"]
+            }
+          ],
+          "answer": "h1"
+        }
+      }
+    ],
+    "actions": [
+      {
+        "question": "山本社長に、何を 送りますか。",
+        "options": [
+          {
+            "text": "空いて いる 時間を 書いた メール",
+            "correct": true
+          },
+          {
+            "text": "採用ページの 写真"
+          },
+          {
+            "text": "予約の ページの 見積もり"
+          }
+        ],
+        "ok": "正解です。はじめに、会議の 時間を 決めます。",
+        "ng": "不正解です。社長は、いい 時間を 教えて ほしいと 言いました。"
+      }
+    ]
+  },
+  "memo": {
+    "id": "kiku-aoba-yoyaku",
+    "title": "山本社長の したい こと",
+    "text": "お店の 予約を、電話では なく ページで できる ように したい。来週、1時間 話す。小川店長も いっしょ。"
+  }
+}

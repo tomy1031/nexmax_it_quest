@@ -1,116 +1,207 @@
 {
-  "$comment": "朝礼で、設計書の 書き方を 聞く。すぐ あとの 表で 使う（docs/design/16_社長の話.md §11）。声は 作り直す（文が 新しい）。",
+  "$comment": "全体を 最初から 最後まで 聞いて、話の 言葉を うめる 練習（docs/design/16_社長の話.md §12）。朝礼で、チームの 昨日と 今日を 聞く。自分の 仕事（設計書）を、すぐ あとで する。",
   "id": "chorei-sekkei",
   "title": "朝礼：設計書を 書く",
-  "focus": "今日は、何を 書きますか。足りない 所は、どう しますか。",
-  "place": { "stage": "sekkei", "week": 13, "kind": "kaigi" },
-  "participants": [{ "id": "hendy", "name": "ヘンディさん", "voice": "Puck" }],
+  "focus": "だれが、何を しましたか。あなたは 今日、何を しますか。",
+  "place": {
+    "stage": "sekkei",
+    "week": 13,
+    "kind": "kaigi"
+  },
+  "participants": [
+    {
+      "id": "risa",
+      "name": "りささん",
+      "voice": "Aoede"
+    },
+    {
+      "id": "hendy",
+      "name": "ヘンディさん",
+      "voice": "Puck"
+    }
+  ],
   "script": [
-    { "speaker": "hendy", "text": "おはよう ございます。朝礼を 始めます。" },
-    { "speaker": "hendy", "text": "今日は、設計書を 書きます。" },
-    { "speaker": "hendy", "text": "打ち合わせの カードを 使います。" },
-    { "speaker": "hendy", "text": "昨日の 電話も、思い出して ください。" },
-    { "speaker": "hendy", "text": "足りない 所は、小川店長に 聞きましょう。" }
+    {
+      "speaker": "risa",
+      "text": "昨日、Aobaの 店の 写真を 選びました。"
+    },
+    {
+      "speaker": "risa",
+      "text": "今日は、山本社長に 写真を 見せます。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "わたしは 金曜日に、予約の チケットを 作りました。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "新人さんは 今日、設計書を 書いて ください。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "打ち合わせの カードを 使います。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "昨日の 電話も、思い出して ください。"
+    },
+    {
+      "speaker": "hendy",
+      "text": "足りない 所は、小川店長に 聞きましょう。"
+    }
   ],
   "keywords": [
-    "おはよう",
-    "ございます",
-    "朝礼",
-    "始めます",
+    "昨日",
     "今日",
+    "予約",
+    "チケット",
+    "作りました",
     "設計書",
-    "書きます",
+    "書いて",
     "打ち合わせ",
     "カード",
     "使います",
-    "昨日",
     "電話",
     "思い出して",
     "足りない",
     "所",
     "小川店長",
-    "聞きましょう"
+    "聞きましょう",
+    "Aoba",
+    "店",
+    "写真",
+    "選びました",
+    "山本社長",
+    "見せます",
+    "金曜日",
+    "新人さん"
   ],
-  "preOpen": ["ください", "ます"],
+  "preOpen": ["ください", "ます", "です"],
   "sounds": [],
   "revealGoal": 50,
-  "check": { "minLength": 2, "maxMiss": 5 },
+  "check": {
+    "minLength": 2,
+    "maxMiss": 5
+  },
   "glossary": [
-    { "word": "設計書", "en": "design document" },
-    { "word": "足りない", "en": "not enough, missing" }
+    {
+      "word": "設計書",
+      "en": "design document"
+    },
+    {
+      "word": "打ち合わせ",
+      "en": "(business) meeting"
+    }
   ],
   "lines": {
     "unlockRate": 50,
     "challenge": [
-      { "word": "設計書", "en": "design document" },
-      { "word": "足りない", "en": "not enough, missing" }
+      {
+        "word": "設計書",
+        "en": "design document"
+      },
+      {
+        "word": "打ち合わせ",
+        "en": "(business) meeting"
+      }
     ],
-    "works": [
+    "questions": [
       {
+        "question": "ヘンディさんは、金曜日に 何を しましたか。",
+        "line": 2,
         "picture": {
           "options": [
-            { "id": "b", "label": "家に 帰る", "icons": ["🌙", "🏠"] },
-            { "id": "a", "label": "朝礼を 始める", "icons": ["🌅", "👥"] },
-            { "id": "c", "label": "昼ごはん", "icons": ["☀️", "🍱"] }
+            {
+              "id": "sekkei",
+              "label": "設計書を 書く",
+              "icons": ["📐", "📝"]
+            },
+            {
+              "id": "miseru",
+              "label": "写真を 見せる",
+              "icons": ["🖼️", "🤝"]
+            },
+            {
+              "id": "ticket",
+              "label": "予約の チケットを 作る",
+              "icons": ["🎫", "✍️"]
+            }
           ],
-          "answer": "a"
+          "answer": "ticket"
         }
       },
       {
+        "question": "あなたは、今日 何を しますか。",
+        "line": 3,
         "picture": {
           "options": [
-            { "id": "a", "label": "設計書を 書く", "icons": ["📐", "✏️"] },
-            { "id": "b", "label": "新聞を 読む", "icons": ["📰", "👀"] },
-            { "id": "c", "label": "本を 買う", "icons": ["📚", "💴"] }
+            {
+              "id": "sekkei",
+              "label": "設計書を 書く",
+              "icons": ["📐", "📝"]
+            },
+            {
+              "id": "ticket",
+              "label": "予約の チケットを 作る",
+              "icons": ["🎫", "✍️"]
+            },
+            {
+              "id": "miseru",
+              "label": "写真を 見せる",
+              "icons": ["🖼️", "🤝"]
+            }
           ],
-          "answer": "a"
+          "answer": "sekkei"
         }
       },
       {
+        "question": "何を 使って 書きますか。",
+        "line": 4,
         "picture": {
           "options": [
-            { "id": "b", "label": "写真を とる", "icons": ["📷", "🙂"] },
-            { "id": "a", "label": "カードを 使う", "icons": ["🗂️", "👉"] },
-            { "id": "c", "label": "カードを 買う", "icons": ["🗂️", "💴"] }
+            {
+              "id": "shashin",
+              "label": "写真",
+              "icons": ["📷"]
+            },
+            {
+              "id": "card",
+              "label": "打ち合わせの カード",
+              "icons": ["🗂️"]
+            },
+            {
+              "id": "ongaku",
+              "label": "音楽",
+              "icons": ["🎵"]
+            }
           ],
-          "answer": "a"
+          "answer": "card"
         }
-      },
+      }
+    ],
+    "actions": [
       {
-        "picture": {
-          "options": [
-            { "id": "b", "label": "メールを 消す", "icons": ["✉️", "🗑️"] },
-            { "id": "c", "label": "電話を 買う", "icons": ["📞", "💴"] },
-            { "id": "a", "label": "電話の 話を 使う", "icons": ["📞", "💭"] }
-          ],
-          "answer": "a"
-        }
-      },
-      {
-        "picture": {
-          "options": [
-            { "id": "b", "label": "自分で 決める", "icons": ["🙋", "✅"] },
-            { "id": "a", "label": "小川店長に 聞く", "icons": ["🏪", "❓"] },
-            { "id": "c", "label": "何も しない", "icons": ["😶", "❌"] }
-          ],
-          "answer": "a"
-        },
-        "action": {
-          "question": "表に、時間が ありません。どう しますか。",
-          "options": [
-            { "text": "好きな 時間を 書く。" },
-            { "text": "小川店長に 聞く。", "correct": true },
-            { "text": "何も 言わないで 作る。" }
-          ],
-          "ok": "正解です。足りない 所は、聞きましょう。",
-          "ng": "不正解です。足りない 所は、小川店長に 聞きます。"
-        }
+        "question": "表に、時間が ありません。どう しますか。",
+        "options": [
+          {
+            "text": "好きな 時間を 書く。"
+          },
+          {
+            "text": "小川店長に 聞く。",
+            "correct": true
+          },
+          {
+            "text": "何も 言わないで 作る。"
+          }
+        ],
+        "ok": "正解です。足りない 所は、聞いて 決めます。",
+        "ng": "不正解です。足りない 所は、小川店長に 聞きます。"
       }
     ]
   },
   "memo": {
     "id": "kiku-chorei-sekkei",
-    "title": "朝礼（設計書を 書く）",
-    "text": "聞いた カードと 昨日の 電話を 使って、設計書を 書く。足りない 所は、小川店長に 聞く。"
+    "title": "朝礼：設計書を 書く",
+    "text": "今日は、設計書を 書く。打ち合わせの カードと、昨日の 電話を 使う。足りない 所は、小川店長に 聞く。"
   }
 }

@@ -1,5 +1,5 @@
 {
-  "$comment": "1文ずつ 聞いて 打つ 練習（docs/design/16_社長の話.md §11）。研修の はじめに ヘンディさんが 言う 約束。このあとの 作業（ロック・紙・メール・パスワード）を 自分で する ときに 使う。",
+  "$comment": "全体を 聞いて うめる 練習（docs/design/16_社長の話.md §11）。研修の はじめに ヘンディさんが 言う 約束。このあとの 作業（ロック・紙・メール・パスワード）を 自分で する ときに 使う。",
   "id": "security-yakusoku",
   "title": "会社の 約束",
   "focus": "会社の 約束は 5つ です。何と 何ですか。",
@@ -94,30 +94,10 @@
         "en": "drawer"
       }
     ],
-    "works": [
+    "questions": [
       {
-        "picture": {
-          "options": [
-            {
-              "id": "nomikai",
-              "label": "飲み会",
-              "image": "/img/words/nomikai.webp"
-            },
-            {
-              "id": "yakusoku",
-              "label": "約束",
-              "image": "/img/words/yakusoku.webp"
-            },
-            {
-              "id": "kippu",
-              "label": "切符",
-              "image": "/img/words/kippu.webp"
-            }
-          ],
-          "answer": "yakusoku"
-        }
-      },
-      {
+        "question": "席を 立つ とき、何を しますか。",
+        "line": 1,
         "picture": {
           "options": [
             {
@@ -140,6 +120,8 @@
         }
       },
       {
+        "question": "紙は、どこに 入れますか。",
+        "line": 2,
         "picture": {
           "options": [
             {
@@ -162,6 +144,8 @@
         }
       },
       {
+        "question": "怪しい メールは、どう しますか。",
+        "line": 3,
         "picture": {
           "options": [
             {
@@ -184,28 +168,8 @@
         }
       },
       {
-        "picture": {
-          "options": [
-            {
-              "id": "himitsu",
-              "label": "パスワードを 教えない",
-              "icons": ["🔑", "🤫"]
-            },
-            {
-              "id": "miseru",
-              "label": "パスワードを 見せる",
-              "icons": ["🔑", "👥"]
-            },
-            {
-              "id": "haru",
-              "label": "パスワードを 貼る",
-              "image": "/img/words/fusen.webp"
-            }
-          ],
-          "answer": "himitsu"
-        }
-      },
-      {
+        "question": "お客さまの データは、どう しますか。",
+        "line": 5,
         "picture": {
           "options": [
             {
@@ -227,7 +191,8 @@
           "answer": "dasanai"
         }
       }
-    ]
+    ],
+    "actions": []
   },
   "memo": {
     "id": "kiku-security-yakusoku",

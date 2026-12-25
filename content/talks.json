@@ -6119,6 +6119,106 @@
         "need": 2,
         "retry": "作った 印鑑を 使います。「はんこを 押します。」"
       }
+    },
+    {
+      "id": "panya-kakunin",
+      "partner": "panya",
+      "voice": "Leda",
+      "optional": true,
+      "persona": "You are the owner of a small neighborhood bakery in Osaka. It is morning. %nickname% is a regular customer who works at a small IT company. You have just told %nickname% your troubles: every day you bake bread from 5 a.m. but you do not know how many will sell; yesterday 30 were left; popular bread is gone by 10 a.m.; you write reservations on paper and sometimes forget them; you want to know the number to bake one day before. Now %nickname% says back what they heard, to check it. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never explain your troubles again and never answer by yourself. When %nickname% says something, react only with one very short kind sentence such as 「はい。」. Ask a question only when a message tells you to, and then say exactly the quoted sentence and nothing else. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "わたしは、何に 困って いますか。",
+          "hint": "「（なに）が 分からなくて、困って いるんですね。」",
+          "check": [
+            [
+              "残り",
+              "残っ",
+              "のこ",
+              "売れ",
+              "うれ",
+              "何個",
+              "なんこ",
+              "なくな",
+              "忘れ",
+              "買えな",
+              "かえな",
+              "予約",
+              "よやく",
+              "紙",
+              "わすれ"
+            ],
+            [
+              "困って",
+              "こまって",
+              "分からな",
+              "わからな",
+              "残り",
+              "のこり",
+              "残って",
+              "のこって",
+              "なくなり",
+              "大変",
+              "たいへん"
+            ]
+          ],
+          "need": 2,
+          "retry": "何に 困って いるか、まだ 分かりません。パンの 話を 入れて、「困って いるんですね」と 言いましょう。"
+        },
+        {
+          "kind": "answer",
+          "ask": "わたしは、何が 知りたいですか。",
+          "hint": "「前の 日に、（なに）が 知りたいんですね。」",
+          "check": [
+            ["数", "かず", "何個", "なんこ", "いくつ"],
+            ["知り", "しり", "分か", "わか", "決め", "きめ"]
+          ],
+          "need": 2,
+          "retry": "何が 知りたいか、まだ 分かりません。店長は、前の 日に 何を 知りたいですか。"
+        }
+      ],
+      "write": {
+        "ask": "わたしは、何に 困って いて、何が 知りたいですか。",
+        "hint": "「（なに）に 困って いて、（なに）が 知りたいんですね。」",
+        "check": [
+          [
+            "残り",
+            "残っ",
+            "のこ",
+            "売れ",
+            "うれ",
+            "何個",
+            "なんこ",
+            "なくな",
+            "忘れ",
+            "買えな",
+            "かえな",
+            "予約",
+            "よやく",
+            "紙",
+            "わすれ"
+          ],
+          [
+            "困って",
+            "こまって",
+            "分からな",
+            "わからな",
+            "残り",
+            "のこり",
+            "残って",
+            "のこって",
+            "なくなり",
+            "大変",
+            "たいへん"
+          ],
+          ["数", "かず", "何個", "なんこ", "いくつ"],
+          ["知り", "しり", "分か", "わか", "決め", "きめ"]
+        ],
+        "need": 4,
+        "retry": "困って いる ことと、知りたい ことを、2つとも 書きましょう。"
+      },
+      "closing": "そうなんです。よく 聞いて くれましたね。"
     }
   ]
 }

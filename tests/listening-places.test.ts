@@ -1,18 +1,13 @@
-/** 各所の 聞く 練習（docs/design/16_社長の話.md §11）の 教材と 置き場。中心は「聞こえた 言葉を 打つ」こと。 */
+/** 各所の 聞く 練習（docs/design/16_社長の話.md §11・§12）の 教材と 置き場。中心は「聞こえた 言葉を 打つ」こと。 */
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { STAGE_ORDER } from "../src/app/stage-order";
 import { LISTENINGS } from "../src/lib/listening/content";
-import {
-  canOpenPicture,
-  lineFull,
-  linePercent,
-  startLine,
-  submitHeard,
-} from "../src/lib/listening/lines";
+import { canOpenQuestions, lineFull, linePercent, startLine } from "../src/lib/listening/lines";
 import { canPractice, lineBests, PRACTICES, practiceWeeks } from "../src/lib/listening/practice";
 import { voiceProfileFor } from "../src/lib/speaker-voices";
 import { LISTEN_SPOTS, listenBoard, listenIdOf, listenShot } from "../src/stages/listen-spots";
+import { submitHeard } from "./listening-one";
 
 type Beat = { t: string; id?: string; mode?: string; target?: string };
 const stageOf = (id: string) =>
@@ -21,8 +16,8 @@ const stageOf = (id: string) =>
   };
 
 describe("各所の 聞く 練習の 教材", () => {
-  it("一覧に 社長の 話と 23本が ある", () => {
-    expect(PRACTICES).toHaveLength(24);
+  it("一覧に 社長の 話と 22本が ある", () => {
+    expect(PRACTICES).toHaveLength(23);
   });
 
   it.each(PRACTICES.map((f) => [f.id, f] as const))(
@@ -30,8 +25,8 @@ describe("各所の 聞く 練習の 教材", () => {
     (_, f) => {
       f.script.forEach((l, i) => {
         const fresh = startLine(f, i);
-        // 打つ 前は 絵が 開かない（選ぶだけで 進めない）
-        expect(canOpenPicture(linePercent(fresh), f.lines.unlockRate, false)).toBe(false);
+        // 打つ 前は 半分より 下（選ぶだけで 進めない）
+        expect(canOpenQuestions(linePercent(fresh), f.lines.unlockRate, false)).toBe(false);
         const { state } = submitHeard(fresh, l.text);
         expect(lineFull(state), l.text).toBe(true);
       });
@@ -39,22 +34,23 @@ describe("各所の 聞く 練習の 教材", () => {
   );
 
   it.each(PRACTICES.filter((f) => f.id !== "shacho-speech").map((f) => [f.id, f] as const))(
-    "%s: 5〜8文・30字まで・「どうする？」は 2問まで",
+    "%s: 5〜8文・30字まで・中身の 問題は 3つ から・「どうする？」は 2問まで",
     (_, f) => {
       expect(f.script.length).toBeGreaterThanOrEqual(5);
       expect(f.script.length).toBeLessThanOrEqual(8);
       for (const l of f.script) expect([...l.text].length, l.text).toBeLessThanOrEqual(30);
-      expect(f.lines.works.filter((w) => w.action).length).toBeLessThanOrEqual(2);
+      expect(f.lines.actions.length).toBeLessThanOrEqual(2);
+      expect(f.lines.questions.length).toBeGreaterThanOrEqual(3);
     },
   );
 
   it("正解の 絵だけ 見た目の 種類（本物の 絵・絵文字）が ちがう ことは 無い（聞かないで 当てられない）", () => {
     for (const f of PRACTICES.filter((x) => x.id !== "shacho-speech"))
-      f.lines.works.forEach((w, i) => {
+      f.lines.questions.forEach((w, i) => {
         const kind = (o: { image?: string }) => (o.image ? "image" : "icon");
         const answer = w.picture.options.find((o) => o.id === w.picture.answer)!;
         const same = w.picture.options.filter((o) => kind(o) === kind(answer));
-        expect(same.length, `${f.id} の ${i + 1}文目`).toBeGreaterThan(1);
+        expect(same.length, `${f.id} の ${i + 1}問目`).toBeGreaterThan(1);
       });
   });
 
@@ -98,6 +94,25 @@ describe("聞く 練習は ITの 仕事の 話だけ（tomy さん 2026-12-23）
     const count = (k: string) => PRACTICES.filter((f) => f.place.kind === k).length;
     for (const k of new Set(PRACTICES.map((f) => f.place.kind)))
       if (k !== "kaigi") expect(count("kaigi"), k).toBeGreaterThan(count(k));
+  });
+});
+
+describe("朝礼は 本物の 朝礼（だれが 何を した・自分の 仕事。tomy さん 2026-12-25）", () => {
+  const chorei = PRACTICES.filter((f) => f.id.startsWith("chorei-"));
+  it("2人 以上が 話し、昨日・今日などの 言葉と、「だれが」の 問題が ある", () => {
+    expect(chorei.length).toBeGreaterThanOrEqual(7);
+    for (const f of chorei) {
+      expect(new Set(f.script.map((l) => l.speaker)).size, f.id).toBeGreaterThan(1);
+      const text = f.script.map((l) => l.text).join("");
+      expect(text, f.id).toMatch(/昨日|先週/);
+      expect(text, f.id).toMatch(/今日|今週/);
+      const asks = f.lines.questions.map((q) => q.question).join("");
+      expect(asks, f.id).toMatch(/さんは、/);
+    }
+  });
+  it("配属の 日の 手本の ほかは、自分（あなた）の 仕事が 出る", () => {
+    for (const f of chorei.filter((x) => x.id !== "chorei-houkoku"))
+      expect(f.script.map((l) => l.text).join(""), f.id).toMatch(/新人さん/);
   });
 });
 

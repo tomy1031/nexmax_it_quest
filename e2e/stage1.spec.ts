@@ -1,7 +1,6 @@
 import { searchCommute } from "./navigation-helpers";
 import { expect, test, type Page } from "@playwright/test";
-import { enterPlanetArea, micReady, passWordPreview, tapMic } from "./helpers";
-import { playShachoLines } from "./shacho-common";
+import { enterPlanetArea, micReady, passListening, passWordPreview, tapMic } from "./helpers";
 import { fillJikoPrep } from "./jiko-common";
 import { mkdirSync, readFileSync } from "node:fs";
 // ことばの データ（テストは リポジトリの 一番上で 動く）
@@ -390,12 +389,12 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
           await page.getByTestId("report-close").click();
           break;
         case "listening-lines": {
-          // 社長の 話（1文ずつ 3段階。docs/design/16_社長の話.md）。くわしい 確かめは shacho.spec.ts
+          // 社長の 話（全体を 聞いて うめる。docs/design/16_社長の話.md）。くわしい 確かめは shacho.spec.ts
           expect(p.panel.mode).toBe("shacho-speech");
-          await playShachoLines(page, {
-            shots: `${SHOTS}/listen`,
-            partial: [2],
-            wrongPicture: [0],
+          await passListening(page, "shacho-speech", {
+            shots: `${SHOTS}/shacho-1`,
+            half: true,
+            wrong: 0,
           });
           await expect(page.getByTestId("listening-panel")).toHaveCount(0);
           await expect(page.getByTestId("memo-shacho")).toBeVisible();

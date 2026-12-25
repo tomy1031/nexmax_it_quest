@@ -55,3 +55,7 @@ export const useListeningSaves = create<{
     },
   ),
 );
+
+/** 聞く 練習で、いま この 人が 話して いるか（3D の 人の 口と 手を 動かす）。 */
+export const useListenTalk = (who: string): boolean =>
+  useListeningStage((s) => s.speaking && s.speaker === who);

@@ -33,7 +33,8 @@ const COMPLETED_WORK =
 const PLANNED_WORK = /(?:します|する|やります|やる|行います|行う|予定|よてい)/;
 /** 明日の 予定の 書き方: 「始めます」「見ます」「#43です」も 予定。「〜ません」「終わりました」は 予定では ない。 */
 const PLAN_VERB = /(?:ます|ましょう|です|だ|予定|よてい|する|やる)(?:[ねよ])?$/;
-const NOT_PLAN = /(?:ません|ない(?:です)?$|なかった|終わりました|おわりました|しました|やりました|でした)/;
+const NOT_PLAN =
+  /(?:ません|ない(?:です)?$|なかった|終わりました|おわりました|しました|やりました|でした)/;
 
 /** この 日報は カンバンの 状態を 伝える。番号だけや 逆の 意味の 文は 正解に しない。 */
 function nippoFacts(texts: WrapTexts): Record<WrapItemId, WrapStatus> {
@@ -44,7 +45,8 @@ function nippoFacts(texts: WrapTexts): Record<WrapItemId, WrapStatus> {
       .filter(Boolean);
   const doneTask =
     /(?:(?<!\d)#?(?:41|42)(?!\d)|(?:メール|めーる).*(?:テスト|てすと)|(?:テスト|てすと).*(?:メール|めーる)|(?:バグ|ばぐ).*(?:イシュー|いしゅー)|(?:イシュー|いしゅー).*(?:バグ|ばぐ))/;
-  const nextTask = /(?:(?<!\d)#?43(?!\d)|(?:予約|よやく).*(?:テスト|てすと)|(?:テスト|てすと).*(?:予約|よやく)|(?:予約|よやく)(?:の)?(?:画面|がめん))/;
+  const nextTask =
+    /(?:(?<!\d)#?43(?!\d)|(?:予約|よやく).*(?:テスト|てすと)|(?:テスト|てすと).*(?:予約|よやく)|(?:予約|よやく)(?:の)?(?:画面|がめん))/;
   const todayLines = clauses(today);
   // Done が一つ合っても、To Do の作業まで完了と書けば、引き継ぐ人が困る。
   const falseDone = todayLines.some(

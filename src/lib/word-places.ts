@@ -145,6 +145,7 @@ const SCENE_PLACE: Record<SceneId, PlaceId> = {
   ginko: "ginko",
   hyakkin: "hyakkin",
   hankoya: "hanko",
+  panya: "town",
   gomi: "gomi",
   "bosai-machi": "bosai",
   yubin: "yubin",

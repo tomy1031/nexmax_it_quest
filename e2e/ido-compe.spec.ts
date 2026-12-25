@@ -1,7 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
-import { passWordPreview } from "./helpers";
-import { playLines } from "./kiku-common";
+import { passListening, passWordPreview } from "./helpers";
 
 /**
  * 自社開発：社内コンペ（docs/design/19_案件の構成.md §26）。
@@ -217,9 +216,7 @@ async function runStage(page: Page, own: boolean) {
           await shot(page, "3-start");
         }
         if (key === "listening-lines:shacho-compe")
-          await playLines(page, "shacho-compe", (n) =>
-            own ? shot(page, `kiku-${n}`) : Promise.resolve(),
-          );
+          await passListening(page, "shacho-compe", own ? { shots: `${SHOTS}/compe-kiku` } : {});
         else if (key === "ido-happyo:junbi") await junbi(page, own);
         else if (key === "ido-happyo:happyo") await happyo(page, own);
         else if (key === "ido-happyo:shitsumon") await shitsumon(page, own);

@@ -1,5 +1,5 @@
 {
-  "$comment": "1文ずつ 聞いて 打つ 練習（docs/design/16_社長の話.md §11）。帰社日の 社長の あいさつ（ビデオ）。このあとの ふりかえりで、良かった ことを 1つ 選んで 理由を 書く。次の 仕事（ステージ3）の 予告も する。",
+  "$comment": "全体を 聞いて うめる 練習（docs/design/16_社長の話.md §11）。帰社日の 社長の あいさつ（ビデオ）。このあとの ふりかえりで、良かった ことを 1つ 選んで 理由を 書く。次の 仕事（ステージ3）の 予告も する。",
   "id": "kisha-shacho",
   "title": "社長の ビデオ",
   "focus": "社長は、何が 良かったと 言いますか。",
@@ -93,30 +93,10 @@
         "en": "secret"
       }
     ],
-    "works": [
+    "questions": [
       {
-        "picture": {
-          "options": [
-            {
-              "id": "ichinichi",
-              "label": "1日",
-              "icons": ["☀️", "1️⃣"]
-            },
-            {
-              "id": "ikkagetsu",
-              "label": "1か月",
-              "icons": ["📅", "1️⃣", "🌙"]
-            },
-            {
-              "id": "ichinen",
-              "label": "1年",
-              "icons": ["🌸", "🌻", "🍁", "⛄"]
-            }
-          ],
-          "answer": "ikkagetsu"
-        }
-      },
-      {
+        "question": "お客さまは、どう 思って いますか。",
+        "line": 1,
         "picture": {
           "options": [
             {
@@ -139,6 +119,8 @@
         }
       },
       {
+        "question": "分からない ことを、どう しましたか。",
+        "line": 2,
         "picture": {
           "options": [
             {
@@ -161,28 +143,8 @@
         }
       },
       {
-        "picture": {
-          "options": [
-            {
-              "id": "sns",
-              "label": "SNS に 書く",
-              "icons": ["📱", "🌍", "💬"]
-            },
-            {
-              "id": "jikan",
-              "label": "時間を 守る",
-              "image": "/img/words/jikan.webp"
-            },
-            {
-              "id": "himitsu",
-              "label": "秘密を 守る",
-              "image": "/img/words/himitsu.webp"
-            }
-          ],
-          "answer": "himitsu"
-        }
-      },
-      {
+        "question": "次は、どんな 仕事ですか。",
+        "line": 4,
         "picture": {
           "options": [
             {
@@ -203,30 +165,9 @@
           ],
           "answer": "kiku2"
         }
-      },
-      {
-        "picture": {
-          "options": [
-            {
-              "id": "warui",
-              "label": "失敗を 書く",
-              "icons": ["😣", "✏️"]
-            },
-            {
-              "id": "yoi",
-              "label": "良かった ことを 書く",
-              "icons": ["😊", "✏️"]
-            },
-            {
-              "id": "iu",
-              "label": "良かった ことを 歌う",
-              "icons": ["😊", "🎤"]
-            }
-          ],
-          "answer": "yoi"
-        }
       }
-    ]
+    ],
+    "actions": []
   },
   "memo": {
     "id": "kiku-kisha-shacho",

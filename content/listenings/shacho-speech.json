@@ -3,7 +3,11 @@
   "id": "shacho-speech",
   "title": "社長の 話",
   "focus": "社長は、大事な ことを 3つ 話します。何と 何と 何ですか。",
-  "place": { "stage": "stage1", "week": 1, "kind": "aisatsu" },
+  "place": {
+    "stage": "stage1",
+    "week": 1,
+    "kind": "aisatsu"
+  },
   "participants": [
     {
       "id": "matsui",
@@ -137,30 +141,10 @@
         "en": "trust"
       }
     ],
-    "works": [
+    "questions": [
       {
-        "picture": {
-          "options": [
-            {
-              "id": "shiki",
-              "label": "入社式で みんなが よろこぶ",
-              "image": "/img/words/nyushashiki.webp"
-            },
-            {
-              "id": "owabi",
-              "label": "あやまる",
-              "image": "/img/words/owabi.webp"
-            },
-            {
-              "id": "kaeru",
-              "label": "会社から 帰る",
-              "image": "/img/words/osakini.webp"
-            }
-          ],
-          "answer": "shiki"
-        }
-      },
-      {
+        "question": "入社の 日、信頼は どれですか。",
+        "line": 1,
         "picture": {
           "options": [
             {
@@ -183,45 +167,8 @@
         }
       },
       {
-        "picture": {
-          "options": [
-            {
-              "id": "down",
-              "label": "少しずつ へる",
-              "cup": [70, 40, 10]
-            },
-            {
-              "id": "once",
-              "label": "1回で いっぱいに なる",
-              "cup": [0, 0, 100]
-            },
-            {
-              "id": "up",
-              "label": "少しずつ ふえる",
-              "cup": [10, 40, 70]
-            }
-          ],
-          "answer": "up"
-        },
-        "action": {
-          "question": "信頼を ふやしたいです。どう しますか。",
-          "options": [
-            {
-              "text": "今日だけ、たくさん がんばる"
-            },
-            {
-              "text": "毎日、よい 行動を する",
-              "correct": true
-            },
-            {
-              "text": "何も しない"
-            }
-          ],
-          "ok": "正解！ 毎日の 行動で、少しずつ ふえます。",
-          "ng": "不正解。信頼は、毎日の 行動で ふえます。"
-        }
-      },
-      {
+        "question": "大事な ことは、いくつですか。",
+        "line": 3,
         "picture": {
           "options": [
             {
@@ -247,118 +194,8 @@
         }
       },
       {
-        "picture": {
-          "options": [
-            {
-              "id": "neru",
-              "label": "家で 寝て いる",
-              "image": "/img/listening/shacho/neru.webp",
-              "draft": "/img/listening/shacho-neru.webp"
-            },
-            {
-              "id": "seki",
-              "label": "8時50分に 席に いる",
-              "image": "/img/listening/shacho/seki-0850.webp",
-              "draft": "/img/listening/shacho-seki.webp"
-            },
-            {
-              "id": "hashiru",
-              "label": "9時5分に 走って いる",
-              "image": "/img/listening/shacho/hashiru-0905.webp",
-              "draft": "/img/listening/shacho-hashiru.webp"
-            }
-          ],
-          "answer": "seki"
-        }
-      },
-      {
-        "picture": {
-          "options": [
-            {
-              "id": "900",
-              "label": "9時に 会社に 着く",
-              "image": "/img/listening/shacho/tsuku-0900.webp",
-              "clock": "9:00",
-              "icons": ["🚪"]
-            },
-            {
-              "id": "910",
-              "label": "9時10分に 会社に 着く",
-              "image": "/img/listening/shacho/tsuku-0910.webp",
-              "clock": "9:10",
-              "icons": ["🚪"]
-            },
-            {
-              "id": "850",
-              "label": "8時50分に 席に いる",
-              "image": "/img/listening/shacho/seki-0850.webp",
-              "draft": "/img/listening/shacho-seki.webp",
-              "clock": "8:50",
-              "icons": ["🪑"]
-            }
-          ],
-          "answer": "850"
-        },
-        "action": {
-          "question": "あしたも 仕事は 9時からです。何時に 席に いますか。",
-          "options": [
-            {
-              "text": "9時5分"
-            },
-            {
-              "text": "9時"
-            },
-            {
-              "text": "8時50分",
-              "correct": true
-            }
-          ],
-          "ok": "正解！ 9時の 前に、席に います。",
-          "ng": "不正解。8時50分には 席に います。"
-        }
-      },
-      {
-        "picture": {
-          "options": [
-            {
-              "id": "denwa",
-              "label": "すぐ 会社に 電話する",
-              "image": "/img/listening/shacho/renraku.webp",
-              "draft": "/img/listening/renraku.webp"
-            },
-            {
-              "id": "matsu",
-              "label": "何も 言わないで 待つ",
-              "image": "/img/words/chien.webp"
-            },
-            {
-              "id": "hashiru",
-              "label": "何も 言わないで 走る",
-              "image": "/img/listening/shacho/hashiru-0905.webp",
-              "draft": "/img/listening/shacho-hashiru.webp"
-            }
-          ],
-          "answer": "denwa"
-        },
-        "action": {
-          "question": "電車が 止まりました。9時に 間に合いません。どう しますか。",
-          "options": [
-            {
-              "text": "会社に 着いてから 話す"
-            },
-            {
-              "text": "すぐ 会社に 連絡する",
-              "correct": true
-            },
-            {
-              "text": "何も 言わない"
-            }
-          ],
-          "ok": "正解！ わかった ときに、すぐ 連絡します。",
-          "ng": "不正解。おくれる ときは、すぐ 連絡します。"
-        }
-      },
-      {
+        "question": "1分 おくれると、信頼は どう なりますか。",
+        "line": 7,
         "picture": {
           "options": [
             {
@@ -379,130 +216,93 @@
           ],
           "answer": "down"
         }
+      }
+    ],
+    "actions": [
+      {
+        "question": "信頼を ふやしたいです。どう しますか。",
+        "options": [
+          {
+            "text": "今日だけ、たくさん がんばる"
+          },
+          {
+            "text": "毎日、よい 行動を する",
+            "correct": true
+          },
+          {
+            "text": "何も しない"
+          }
+        ],
+        "ok": "正解！ 毎日の 行動で、少しずつ ふえます。",
+        "ng": "不正解。信頼は、毎日の 行動で ふえます。"
       },
       {
-        "picture": {
-          "options": [
-            {
-              "id": "kiku",
-              "label": "先輩に 聞く",
-              "image": "/img/words/shitsumon.webp"
-            },
-            {
-              "id": "komaru",
-              "label": "一人で こまる",
-              "image": "/img/words/komaru.webp"
-            },
-            {
-              "id": "jikan",
-              "label": "時間を 守る",
-              "image": "/img/listening/shacho/seki-0850.webp",
-              "draft": "/img/listening/shacho-seki.webp"
-            }
-          ],
-          "answer": "kiku"
-        },
-        "action": {
-          "question": "仕事の やり方が わかりません。どう しますか。",
-          "options": [
-            {
-              "text": "一人で ずっと 考える"
-            },
-            {
-              "text": "わかった ふりを する"
-            },
-            {
-              "text": "先輩に 聞く",
-              "correct": true
-            }
-          ],
-          "ok": "正解！ わからない ときは、聞きます。",
-          "ng": "不正解。わからない ときは、先輩に 聞きます。"
-        }
+        "question": "あしたも 仕事は 9時からです。何時に 席に いますか。",
+        "options": [
+          {
+            "text": "9時5分"
+          },
+          {
+            "text": "9時"
+          },
+          {
+            "text": "8時50分",
+            "correct": true
+          }
+        ],
+        "ok": "正解！ 9時の 前に、席に います。",
+        "ng": "不正解。8時50分には 席に います。"
       },
       {
-        "picture": {
-          "options": [
-            {
-              "id": "miseru",
-              "label": "みんなに 見せる",
-              "image": "/img/words/kokai.webp"
-            },
-            {
-              "id": "kagi",
-              "label": "かぎを かけて 守る",
-              "image": "/img/listening/shacho/joho-mamoru.webp",
-              "draft": "/img/words/password.webp"
-            },
-            {
-              "id": "kiku",
-              "label": "先輩に 聞く",
-              "image": "/img/words/shitsumon.webp"
-            }
-          ],
-          "answer": "kagi"
-        },
-        "action": {
-          "question": "会社の 画面の 写真を とりました。SNSに 出しますか。",
-          "options": [
-            {
-              "text": "出しません",
-              "correct": true
-            },
-            {
-              "text": "出します"
-            },
-            {
-              "text": "友だちに だけ 送ります"
-            }
-          ],
-          "ok": "正解！ 会社の 情報は、外に 出しません。",
-          "ng": "不正解。会社の 情報は、外に 出しません。"
-        }
+        "question": "電車が 止まりました。9時に 間に合いません。どう しますか。",
+        "options": [
+          {
+            "text": "会社に 着いてから 話す"
+          },
+          {
+            "text": "すぐ 会社に 連絡する",
+            "correct": true
+          },
+          {
+            "text": "何も 言わない"
+          }
+        ],
+        "ok": "正解！ わかった ときに、すぐ 連絡します。",
+        "ng": "不正解。おくれる ときは、すぐ 連絡します。"
       },
       {
-        "picture": {
-          "options": [
-            {
-              "id": "up",
-              "label": "少しずつ いっぱいに なる",
-              "cup": [20, 60, 100]
-            },
-            {
-              "id": "down",
-              "label": "少しずつ 空に なる",
-              "cup": [100, 60, 20]
-            },
-            {
-              "id": "same",
-              "label": "かわらない",
-              "cup": [20, 20, 20]
-            }
-          ],
-          "answer": "up"
-        }
+        "question": "仕事の やり方が わかりません。どう しますか。",
+        "options": [
+          {
+            "text": "一人で ずっと 考える"
+          },
+          {
+            "text": "わかった ふりを する"
+          },
+          {
+            "text": "先輩に 聞く",
+            "correct": true
+          }
+        ],
+        "ok": "正解！ わからない ときは、聞きます。",
+        "ng": "不正解。わからない ときは、先輩に 聞きます。"
       },
       {
-        "picture": {
-          "options": [
-            {
-              "id": "hitori",
-              "label": "一人で 帰る",
-              "image": "/img/words/osakini.webp"
-            },
-            {
-              "id": "shinpai",
-              "label": "しんぱいな 顔",
-              "image": "/img/words/shinpai.webp"
-            },
-            {
-              "id": "issho",
-              "label": "いっしょに 歩く",
-              "image": "/img/words/issho.webp"
-            }
-          ],
-          "answer": "issho"
-        }
+        "question": "会社の 画面の 写真を とりました。SNSに 出しますか。",
+        "options": [
+          {
+            "text": "出しません",
+            "correct": true
+          },
+          {
+            "text": "出します"
+          },
+          {
+            "text": "友だちに だけ 送ります"
+          }
+        ],
+        "ok": "正解！ 会社の 情報は、外に 出しません。",
+        "ng": "不正解。会社の 情報は、外に 出しません。"
       }
     ]
   },

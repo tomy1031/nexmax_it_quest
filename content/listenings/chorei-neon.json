@@ -1,14 +1,19 @@
 {
-  "$comment": "SES の 現場の 朝の ミーティングで、仕事の 順番を 聞く。すぐ あとの チケットと 仕様書で 使う（docs/design/16_社長の話.md §11）。",
+  "$comment": "全体を 最初から 最後まで 聞いて、話の 言葉を うめる 練習（docs/design/16_社長の話.md §12）。お客さまの 会社の 朝の ミーティング。木村さんと 奥田さんの 仕事と、自分の 仕事を 聞く。すぐ あとの チケットで 使う。",
   "id": "chorei-neon",
-  "title": "朝の ミーティング：ポイントの 計算",
-  "focus": "今日は 何を 作りますか。はじめに 何を しますか。",
+  "title": "朝の ミーティング",
+  "focus": "だれが、何を しますか。あなたの 仕事は、いつまでですか。",
   "place": {
     "stage": "shiyosho",
     "week": 6,
     "kind": "kaigi"
   },
   "participants": [
+    {
+      "id": "kimura",
+      "name": "木村さん",
+      "voice": "Charon"
+    },
     {
       "id": "okuda",
       "name": "奥田さん",
@@ -17,54 +22,58 @@
   ],
   "script": [
     {
-      "speaker": "okuda",
-      "text": "おはよう ございます。ミーティングを 始めます。"
+      "speaker": "kimura",
+      "text": "昨日、商品の 画面が できました。"
+    },
+    {
+      "speaker": "kimura",
+      "text": "今日は、原田部長に 見せます。"
     },
     {
       "speaker": "okuda",
-      "text": "今日から、ポイントの 計算を 作ります。"
+      "text": "わたしは、ポイントの 画面を 作ります。"
     },
     {
       "speaker": "okuda",
-      "text": "はじめに、チケットを 読んで ください。"
+      "text": "でも、ポイントの 計算が まだ ありません。"
     },
     {
       "speaker": "okuda",
-      "text": "次に、仕様書の 決まりを 読みます。"
+      "text": "計算は、新人さんに お願いします。"
     },
     {
       "speaker": "okuda",
-      "text": "プログラムは、決まりの とおりに 作ります。"
+      "text": "はじめに、仕様書の 決まりを 読みます。"
     },
     {
       "speaker": "okuda",
-      "text": "できたら、テストを 動かして ください。"
+      "text": "今日の 17時までに 作って ください。"
     }
   ],
   "keywords": [
-    "おはよう",
-    "ございます",
-    "ミーティング",
-    "始めます",
-    "今日から",
+    "昨日",
+    "商品",
+    "画面",
+    "できました",
+    "今日",
+    "原田部長",
+    "見せます",
     "ポイント",
-    "計算",
     "作ります",
+    "計算",
+    "まだ",
+    "ありません",
+    "お願いします",
     "はじめに",
-    "チケット",
-    "読んで",
-    "次に",
     "仕様書",
     "決まり",
     "読みます",
-    "プログラム",
-    "とおりに",
-    "できたら",
-    "テスト",
-    "動かして"
+    "17時まで",
+    "作って",
+    "新人さん"
   ],
-  "preOpen": ["ください", "ます"],
-  "sounds": [],
+  "preOpen": ["ください", "ます", "です"],
+  "sounds": [["17時", "じゅうしちじ"]],
   "revealGoal": 50,
   "check": {
     "minLength": 2,
@@ -72,164 +81,123 @@
   },
   "glossary": [
     {
-      "word": "計算",
-      "en": "calculation"
+      "word": "仕様書",
+      "en": "specification (document of rules to build)"
     },
     {
-      "word": "仕様書",
-      "en": "specification"
+      "word": "計算",
+      "en": "calculation"
     }
   ],
   "lines": {
     "unlockRate": 50,
     "challenge": [
       {
-        "word": "計算",
-        "en": "calculation"
+        "word": "仕様書",
+        "en": "specification (document of rules to build)"
       },
       {
-        "word": "仕様書",
-        "en": "specification"
+        "word": "計算",
+        "en": "calculation"
       }
     ],
-    "works": [
+    "questions": [
       {
+        "question": "木村さんは、今日 何を しますか。",
+        "line": 1,
         "picture": {
           "options": [
             {
-              "id": "b",
-              "label": "電車に 乗る",
-              "icons": ["🚃", "👜"]
+              "id": "gamen",
+              "label": "ポイントの 画面を 作る",
+              "icons": ["⭐", "🖥️"]
             },
             {
-              "id": "a",
-              "label": "ミーティング",
-              "icons": ["👥", "💬"]
+              "id": "shohin",
+              "label": "商品の 画面を 見せる",
+              "icons": ["🛍️", "🖥️"]
             },
             {
-              "id": "c",
-              "label": "昼ごはん",
-              "icons": ["🍱", "🥢"]
+              "id": "keisan",
+              "label": "ポイントの 計算を 作る",
+              "icons": ["⭐", "🧮"]
             }
           ],
-          "answer": "a"
+          "answer": "shohin"
         }
       },
       {
+        "question": "あなたは、何を 作りますか。",
+        "line": 4,
         "picture": {
           "options": [
             {
-              "id": "a",
-              "label": "ポイントの 計算",
+              "id": "keisan",
+              "label": "ポイントの 計算を 作る",
               "icons": ["⭐", "🧮"]
             },
             {
-              "id": "b",
-              "label": "写真の 画面",
-              "icons": ["📷", "🖥️"]
+              "id": "shohin",
+              "label": "商品の 画面を 見せる",
+              "icons": ["🛍️", "🖥️"]
             },
             {
-              "id": "c",
-              "label": "地図の 画面",
-              "icons": ["🗺️", "🖥️"]
+              "id": "gamen",
+              "label": "ポイントの 画面を 作る",
+              "icons": ["⭐", "🖥️"]
             }
           ],
-          "answer": "a"
+          "answer": "keisan"
         }
       },
       {
+        "question": "いつまでに 作りますか。",
+        "line": 6,
         "picture": {
           "options": [
             {
-              "id": "b",
-              "label": "電話を する",
-              "icons": ["📞", "🙂"]
+              "id": "t12",
+              "label": "12時",
+              "clock": "12:00"
             },
             {
-              "id": "c",
-              "label": "メールを 書く",
-              "icons": ["✉️", "✏️"]
+              "id": "t15",
+              "label": "15時",
+              "clock": "15:00"
             },
             {
-              "id": "a",
-              "label": "チケットを 読む",
-              "icons": ["🎫", "👀"]
+              "id": "t17",
+              "label": "17時",
+              "clock": "17:00"
             }
           ],
-          "answer": "a"
+          "answer": "t17"
         }
-      },
+      }
+    ],
+    "actions": [
       {
-        "picture": {
-          "options": [
-            {
-              "id": "a",
-              "label": "仕様書を 読む",
-              "icons": ["📘", "👀"]
-            },
-            {
-              "id": "b",
-              "label": "新聞を 読む",
-              "icons": ["📰", "👀"]
-            },
-            {
-              "id": "c",
-              "label": "音楽を 聞く",
-              "icons": ["🎵", "🎧"]
-            }
-          ],
-          "answer": "a"
-        }
-      },
-      {
-        "picture": {
-          "options": [
-            {
-              "id": "b",
-              "label": "決まりと ちがう",
-              "icons": ["📘", "❌", "💻"]
-            },
-            {
-              "id": "c",
-              "label": "決まりを 見ない",
-              "icons": ["🙈", "💻"]
-            },
-            {
-              "id": "a",
-              "label": "決まりと 同じ",
-              "icons": ["📘", "🟰", "💻"]
-            }
-          ],
-          "answer": "a"
-        }
-      },
-      {
-        "picture": {
-          "options": [
-            {
-              "id": "b",
-              "label": "すぐ 帰る",
-              "icons": ["🏠", "🚶"]
-            },
-            {
-              "id": "a",
-              "label": "テストを 動かす",
-              "icons": ["🧪", "▶️"]
-            },
-            {
-              "id": "c",
-              "label": "コードを 消す",
-              "icons": ["💻", "🗑️"]
-            }
-          ],
-          "answer": "a"
-        }
+        "question": "はじめに、何を しますか。",
+        "options": [
+          {
+            "text": "すぐ プログラムを 作ります。"
+          },
+          {
+            "text": "仕様書の 決まりを 読みます。",
+            "correct": true
+          },
+          {
+            "text": "原田部長に 画面を 見せます。"
+          }
+        ],
+        "ok": "正解です。作る 前に、決まりを 読みます。",
+        "ng": "不正解です。はじめに、仕様書の 決まりを 読みます。"
       }
     ]
   },
   "memo": {
     "id": "kiku-chorei-neon",
-    "title": "朝の ミーティング",
-    "text": "今日から ポイントの 計算を 作る。チケット → 仕様書 → 作る → テスト。"
+    "title": "今日の 仕事（ポイントの 計算）",
+    "text": "ポイントの 計算を 作る。はじめに 仕様書の 決まりを 読む。今日の 17時まで。"
   }
 }

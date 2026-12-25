@@ -17,6 +17,14 @@ const SHEETS = {
 } as const;
 const COLS = 6;
 
+/** あとから 足した 話の 絵（場面の 合う 絵を 借りる。2026-12-25 に 外した 話の ますも 使う）。 */
+const BORROWED: Readonly<Record<string, string>> = {
+  "horenso-point": "mtg-furikaeri",
+  "chorei-test": "mtg-test",
+  "aoba-yoyaku": "mtg-uchiawase",
+  "panya-nayami": "kiku-genba",
+};
+
 /** 週・スキット・聞く 練習の 札の 絵。表に 無い id は 何も 出さない。大きさは className で 決める。 */
 export function Thumb({
   of,
@@ -28,7 +36,7 @@ export function Thumb({
   className?: string;
 }) {
   const { rows, ids } = SHEETS[of];
-  const at = ids.split(" ").indexOf(id);
+  const at = ids.split(" ").indexOf(BORROWED[id] ?? id);
   if (at < 0) return null;
   return (
     <span

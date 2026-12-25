@@ -69,12 +69,17 @@
         },
         {
           "t": "focus",
-          "target": "listen-mtg-furikaeri"
+          "target": "hendy-face"
         },
         {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "mtg-furikaeri"
+          "t": "say",
+          "who": "hendy",
+          "text": "3週間、おつかれさまでした。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "良かった ことが、3つ あります。"
         },
         {
           "t": "unfocus"
@@ -107,7 +112,7 @@
         {
           "t": "say",
           "who": "nexmax",
-          "text": "ミーティングで 聞いた、3つの ことです。",
+          "text": "みなさんが した、3つの ことです。",
           "pose": "guide"
         },
         {
@@ -294,6 +299,24 @@
         {
           "t": "say",
           "who": "hendy",
+          "text": "3つには、大切な ポイントが あります。"
+        },
+        {
+          "t": "focus",
+          "target": "listen-horenso-point"
+        },
+        {
+          "t": "panel",
+          "id": "listening-lines",
+          "mode": "horenso-point"
+        },
+        {
+          "t": "focus",
+          "target": "hendy-face"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
           "text": "次は、4つの 場面です。"
         },
         {
@@ -313,7 +336,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "はじめに 名前を 言うと、分かりやすいです。"
+          "text": "はじめに「報告です」と 言うと、分かりやすいです。"
         },
         {
           "t": "panel",

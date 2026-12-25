@@ -1,8 +1,8 @@
 import type { ListeningFile } from "@/content/schema";
 import { LISTENINGS } from "@/lib/listening/content";
-import type { LineProgress } from "@/lib/listening/lines";
+import type { LineProgress, WholeProgress } from "@/lib/listening/lines";
 
-/** 「聞く 練習」の 一覧に 出る もの（1文ずつ 打つ 練習で、どの ステージの 物か 分かる もの）。 */
+/** 「聞く 練習」の 一覧に 出る もの（全体を 聞いて うめる 練習で、どの ステージの 物か 分かる もの）。 */
 export type PracticeFile = ListeningFile & {
   place: NonNullable<ListeningFile["place"]>;
   lines: NonNullable<ListeningFile["lines"]>;
@@ -43,4 +43,15 @@ export function canPractice(
 /** 文ごとの いちばん 高い ％（まだは 0）。 */
 export function lineBests(f: PracticeFile, mine: Record<number, LineProgress> = {}): number[] {
   return f.script.map((_, i) => mine[i]?.best ?? 0);
+}
+
+/** 話 全体の いちばん 高い ％。前の 形（1文ずつ）の 記録だけの ときは、文の ％を 平均する。 */
+export function wholeBest(
+  f: PracticeFile,
+  whole: WholeProgress | undefined,
+  mine: Record<number, LineProgress> | undefined,
+): number {
+  if (whole?.best !== undefined) return whole.best;
+  const bests = lineBests(f, mine);
+  return Math.floor(bests.reduce((a, b) => a + b, 0) / bests.length);
 }

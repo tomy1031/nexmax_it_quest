@@ -21,9 +21,6 @@ const MAP_H = 1.44;
 const HENDY_AT: V3 = [-3.15, 0, 3.6];
 const FIRST = { stage: "skillsheet", section: "s01-ticket" };
 
-/** 配属の 日の 朝礼で、りささんが 立つ 所（ヘンディさんの となり）。 */
-export const CHOREI_HOUKOKU_RISA: { pos: V3; yaw: number } = { pos: [-1.7, 0, 1.75], yaw: 0.1 };
-
 export const SHIGOTO_SHOTS: Record<string, Shot> = {
   "shigoto-map": {
     pos: [-4.55, 1.6, 1.9],

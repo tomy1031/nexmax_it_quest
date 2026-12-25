@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
-import type { LinePictureOption, ListeningFile, ListeningLines } from "@/content/schema";
+import type {
+  LinePictureOption,
+  ListenAction,
+  ListeningFile,
+  ListeningLines,
+  ListenQuestion,
+} from "@/content/schema";
 import { SettingsScreen } from "@/app/SettingsScreen";
 import { logAnswer, logInput } from "@/lib/answers";
 import type { AnswerInput } from "@/lib/answers-rules";
@@ -9,17 +15,19 @@ import { playSfx } from "@/lib/audio";
 import { hiddenKeywords, keywordHint, lineStarts, newlyRevealed } from "@/lib/listening/checks";
 import { LISTENINGS } from "@/lib/listening/content";
 import {
-  canOpenPicture,
+  canOpenQuestions,
   HIT_KINDS,
   hearResult,
-  lineDone,
   lineFull,
   linePercent,
-  nextLine,
+  nextStep,
   startLine,
-  submitHeard,
+  submitWhole,
   toGlobal,
-  type LineProgress,
+  wholePercent,
+  type HeardPiece,
+  type ListenStep,
+  type WholeProgress,
 } from "@/lib/listening/lines";
 import { useLineSaves } from "@/lib/listening/lines-store";
 import { initialListeningStage, useListeningStage } from "@/lib/listening/stage-store";
@@ -40,6 +48,7 @@ import {
   ClozeLine,
   Dock,
   Feedback,
+  IconBtn,
   SPEEDS,
   VoiceError,
   WorkImage,
@@ -58,13 +67,32 @@ const PRACTICE_SPEEDS = [
 ] as const;
 /** 一覧の くり返しの 答えの 置き場（先生の 画面の「聞く 練習の 一覧」）。 */
 const PRACTICE_WHERE = { stageId: "listen", sectionId: "practice" };
+/** 話す 人の 札の 色。 */
+const SPEAKER_COLORS: Record<string, string> = {
+  hendy: "#2d6fb0",
+  risa: "#a8437a",
+  okuda: "#1f7a55",
+  kimura: "#8a5a1a",
+};
+/** 新しく 開いた 字が 光る 時間（ms）。 */
+const GLOW_MS = 1100;
 
-type Phase = "intro" | "hear" | "picture" | "action" | "done" | "finish";
+type Step = { phase: "intro" } | { phase: "hear" } | ListenStep;
+/** 段ごとの「いま する こと」。 */
+const OBJECTIVES = {
+  intro: "lines.objective",
+  hear: "lines.objective",
+  question: "lines.objectiveQuestion",
+  action: "lines.objectiveAction",
+  finish: "lines.objectiveFinish",
+} as const satisfies Record<Step["phase"], string>;
 
 /**
- * 1文ずつ 3段階で 聞く（docs/design/16_社長の話.md。入社式の 社長の 話）。
- * ① 聞こえた 言葉を 書く（％）→ ② 50％を こえたら（または 先生の パスワード）同じ 文を 聞いて 絵を えらぶ
- * → ③ 意味の ある 文だけ 行動を えらぶ → 次の 文へ（同じ 文で 100％を めざしても よい）。
+ * 全体を 聞いて うめる（docs/design/16_社長の話.md §12）。
+ * ① 話を 最初から 最後まで 聞いて、聞こえた 言葉を 書く（全部の 文が 1まいに ならぶ。入れる 所は 1つ）
+ * → ② 全体の 50％を こえたら（または 先生の パスワード）、話の 中身の 問題（だれが 何を したか など）
+ * → ③ あなたなら どうするか → まとめ。
+ * 文ごとに 聞けるのは、50％を こえた あと（100％を めざす とき）と まとめ だけ。
  * 3D の 大きな 画面と 話す 人の 動きは useListeningStage を 読む（ListeningBoard3D）。
  *
  * practice: 「聞く 練習」の 一覧（/listen）で くり返す とき。毎回 はじめから 打つ（前に 打った 言葉は 出さない）。
@@ -82,11 +110,11 @@ export function LineListeningPanel({
   const file = LISTENINGS[listeningId];
   if (!file?.lines) return null;
   return (
-    <LinesRun key={file.id} file={file} lines={file.lines} onDone={onDone} practice={practice} />
+    <WholeRun key={file.id} file={file} lines={file.lines} onDone={onDone} practice={practice} />
   );
 }
 
-function LinesRun({
+function WholeRun({
   file,
   lines,
   onDone,
@@ -102,19 +130,22 @@ function LinesRun({
   const texts = useMemo(() => file.script.map((l) => l.text), [file]);
   const starts = useMemo(() => lineStarts(texts), [texts]);
   const saves = useLineSaves.getState();
-  const [progress, setProgress] = useState<Record<number, LineProgress>>(() =>
-    practice ? {} : (saves.progress[file.id] ?? {}),
+  const [whole, setWhole] = useState<WholeProgress>(() =>
+    practice ? {} : (saves.whole[file.id] ?? {}),
   );
   const [inputs, setInputs] = useState<string[][]>(() =>
     texts.map((_, i) => (practice ? [] : (saves.inputs[`${file.id}#${i}`] ?? []))),
   );
   const [states, setStates] = useState<ListeningState[]>(() =>
-    texts.map((_, i) =>
-      startLine(file, i, practice ? [] : (saves.inputs[`${file.id}#${i}`] ?? [])),
-    ),
+    texts.map((_, i) => startLine(file, i, inputs[i])),
   );
-  const [cur, setCur] = useState(() => Math.min(nextLine(lines, progress), total - 1));
-  const [phase, setPhase] = useState<Phase>("intro");
+  const [pieces, setPieces] = useState<HeardPiece[]>([]);
+  const [glow, setGlow] = useState<ReadonlySet<number>>(new Set());
+  const [step, setStep] = useState<Step>({ phase: "intro" });
+  /** いま 読んで いる（つぎに 読む）文。 */
+  const [cur, setCur] = useState(0);
+  /** 答えたあとに 見せる、答えの ある 文。 */
+  const [evidence, setEvidence] = useState<number | null>(null);
   const speeds = practice ? PRACTICE_SPEEDS : SPEEDS;
   const [rate, setRate] = useState<number>(practice ? 1 : 0.85);
   const [playing, setPlaying] = useState(false);
@@ -124,22 +155,22 @@ function LinesRun({
   const [voiceKey, setVoiceKey] = useState(0);
   const voiceRef = useRef<LineVoice | null>(null);
   const runRef = useRef(0);
+  const last = useRef({ from: 0, continuous: true });
 
-  const state = states[cur]!;
-  const percent = linePercent(state);
-  const work = lines.works[cur]!;
-  const prog = progress[cur];
+  const phase = step.phase;
+  const percent = wholePercent(states);
+  const open = canOpenQuestions(percent, lines.unlockRate, Boolean(whole.unlocked));
 
-  const patch = useCallback(
-    (i: number, p: Partial<LineProgress>) => {
-      setProgress((all) => ({ ...all, [i]: { ...all[i], ...p } }));
+  const patchWhole = useCallback(
+    (p: Partial<WholeProgress>) => {
+      setWhole((w) => ({ ...w, ...p }));
       if (!practice) {
-        useLineSaves.getState().patch(file.id, i, p);
+        useLineSaves.getState().patchWhole(file.id, p);
         return;
       }
       // 一覧の くり返し: いちばん 高い ％だけ 残す（ステージの つづきの 場所は 変えない）
-      const saved = useLineSaves.getState().progress[file.id]?.[i]?.best ?? 0;
-      if ((p.best ?? 0) > saved) useLineSaves.getState().patch(file.id, i, { best: p.best });
+      if ((p.best ?? 0) > (useLineSaves.getState().whole[file.id]?.best ?? 0))
+        useLineSaves.getState().patchWhole(file.id, { best: p.best });
     },
     [file.id, practice],
   );
@@ -149,25 +180,31 @@ function LinesRun({
     [practice],
   );
   /** コップ（入社式の 信頼）が ある 練習だけ、水を 入れる。 */
+  const cup = lines.cupAt !== undefined && !practice;
   const trust = useCallback(
     (key: string, amount: number) => {
-      if (lines.cupAt !== undefined && !practice) addTrust(key, amount);
+      if (!cup) return;
+      beginTrust();
+      addTrust(key, amount);
     },
-    [lines.cupAt, practice],
+    [cup],
   );
 
   // ── 3D と 分ける 様子 ──
   const setStage = useListeningStage.setState;
   useEffect(() => {
     setStage({ ...initialListeningStage, id: file.id, phase: "intro" });
-    usePlay.setState({
-      objective: { text: t("lines.objective"), arrow: false, hints: [], lines: [] },
-    });
     return () => {
       setStage(initialListeningStage);
       usePlay.setState({ objective: null });
     };
   }, [file.id, setStage]);
+  // 「いま する こと」は、段が 変わる たびに 書きかえる
+  useEffect(() => {
+    usePlay.setState({
+      objective: { text: t(OBJECTIVES[phase]), arrow: false, hints: [], lines: [] },
+    });
+  }, [phase]);
   useEffect(
     () =>
       setStage({
@@ -178,17 +215,16 @@ function LinesRun({
       }),
     [states, starts, setStage],
   );
-  useEffect(
-    () =>
-      setStage({
-        phase: phase === "intro" ? "intro" : "listen",
-        line: cur,
-        speaker: file.script[cur]?.speaker ?? null,
-        // 絵か 行動に 答えたら、その 文を 全部 見せる（答えあわせ）
-        showAll: phase === "action" || phase === "done" || phase === "finish",
-      }),
-    [phase, cur, file, setStage],
-  );
+  useEffect(() => {
+    const at = evidence ?? cur;
+    setStage({
+      phase: phase === "intro" ? "intro" : "listen",
+      line: at,
+      speaker: file.script[at]?.speaker ?? null,
+      // 問題に 答えたら その 文を、まとめでは どの 文も 全部 見せる
+      showAll: evidence !== null || phase === "finish",
+    });
+  }, [phase, cur, evidence, file, setStage]);
 
   // ── 声 ──
   useEffect(() => {
@@ -226,17 +262,27 @@ function LinesRun({
     setStage({ speaking: false });
   }, [setStage]);
 
+  /** from の 文から 鳴らす（continuous なら 最後まで つづけて。1文だけの ときは、つぎの 場所を 動かさない）。 */
   const play = useCallback(
-    async (i: number) => {
+    async (from: number, continuous = true) => {
       const v = voiceRef.current;
       if (!v) return;
       stop();
       const run = runRef.current;
+      last.current = { from, continuous };
       setVoiceErr(null);
       setPlaying(true);
-      if (i + 1 < total) v.prefetch(i + 1);
       try {
-        await v.play(i, rate);
+        for (let i = from; i < total; i += 1) {
+          setCur(i);
+          // 「信頼 ゼロから スタート」の 文で、空の コップを 出す
+          if (cup && i >= lines.cupAt!) beginTrust();
+          if (i + 1 < total) v.prefetch(i + 1);
+          await v.play(i, rate);
+          if (run !== runRef.current) return;
+          if (!continuous) break;
+          if (i === total - 1) setCur(0);
+        }
       } catch (e) {
         if (run !== runRef.current) return;
         const reason = (e as { reason?: VoiceErr }).reason;
@@ -247,115 +293,139 @@ function LinesRun({
         setStage({ speaking: false });
       }
     },
-    [rate, stop, total, setStage],
+    [rate, stop, total, setStage, cup, lines.cupAt],
   );
 
-  /** その 文の ①から 始める（はじめて なら 声を 1回 流す）。 */
-  const enterHear = useCallback(
-    (i: number) => {
-      setCur(i);
-      setPhase("hear");
-      // 「信頼 ゼロから スタート」の 文で、空の コップを 出す
-      if (!practice && lines.cupAt !== undefined && i >= lines.cupAt) beginTrust();
-      void play(i);
-    },
-    [lines.cupAt, play, practice],
-  );
-
-  // ── ① 書いた 文を 入れる ──
-  /** この 回に 書いた 文（はずれも そのまま。先生の 画面に 送る。保存は しない）。 */
-  const written = useRef<Map<number, string[]>>(new Map());
-  const writtenOf = useCallback(
-    (i: number, extra: string[] = []) => {
-      const list = written.current.get(i);
-      return (list?.length ? list : [...inputs[i]!, ...extra]).join(" / ");
-    },
-    [inputs],
+  // ── ① 書いた 言葉を 入れる ──
+  /** この 回に 書いた 言葉（はずれも そのまま。先生の 画面に 送る。保存は しない）。 */
+  const written = useRef<string[]>([]);
+  /** 先生の 画面に 送る 答え: 全体の ％ | 文ごとの ％ | 書いた 言葉。 */
+  const report = useCallback(
+    (list: readonly ListeningState[], saved: readonly string[][]) =>
+      `${wholePercent(list)}% | ${list.map(linePercent).join(" ")} | ${(written.current.length ? written.current : saved.flat()).join(" / ")}`,
+    [],
   );
   const submit = useCallback(
-    (value: string) => {
+    (value: string): boolean => {
       const raw = value.trim();
-      if (raw) written.current.set(cur, [...(written.current.get(cur) ?? []), raw].slice(-40));
-      const before = states[cur]!;
-      const { state: next, entries, accepted } = submitHeard(before, value);
-      if (next === before) return { hit: false, entries };
-      const opened = newlyRevealed(before, next);
-      setStates((all) => all.map((s, i) => (i === cur ? next : s)));
-      if (accepted.length) {
-        const list = [...inputs[cur]!, ...accepted];
-        setInputs((all) => all.map((x, i) => (i === cur ? list : x)));
-        if (!practice) useLineSaves.getState().setInputs(file.id, cur, list);
-      }
+      if (!raw) return false;
+      written.current = [...written.current, raw].slice(-60);
+      const r = submitWhole(states, raw);
+      setPieces(r.pieces);
+      const hits = Object.keys(r.accepted).map(Number);
+      if (hits.length === 0) return false;
+      setStates(r.states);
+      const list = inputs.map((x, i) => (r.accepted[i] ? [...x, ...r.accepted[i]!] : x));
+      setInputs(list);
+      const opened = hits.flatMap((i) =>
+        newlyRevealed(states[i]!, r.states[i]!).map((p) => starts[i]! + p),
+      );
+      if (!practice) for (const i of hits) useLineSaves.getState().setInputs(file.id, i, list[i]!);
       if (opened.length) {
-        setStage({
-          flash: { positions: opened.map((p) => starts[cur]! + p), at: performance.now() },
-        });
+        setStage({ flash: { positions: opened, at: performance.now() } });
+        setGlow(new Set(opened));
       }
-      const pct = linePercent(next);
-      if (pct > (progress[cur]?.best ?? 0)) patch(cur, { best: pct });
-      // 100％に なった: コップに 少し 多く 入る
-      if (lineFull(next) && !lineFull(before)) {
-        playSfx("cheer");
-        trust(`lines:${file.id}:${cur}:full`, TRUST_GAIN.full);
+      let filled = false;
+      for (const i of hits) {
+        const pct = linePercent(r.states[i]!);
+        if (pct > (useLineSaves.getState().progress[file.id]?.[i]?.best ?? 0))
+          useLineSaves.getState().patch(file.id, i, { best: pct });
+        // 1文が 100％に なった: コップに 少し 多く 入る
+        if (lineFull(r.states[i]!) && !lineFull(states[i]!)) {
+          filled = true;
+          trust(`lines:${file.id}:${i}:full`, TRUST_GAIN.full);
+        }
+      }
+      const pct = wholePercent(r.states);
+      if (pct > (whole.best ?? 0)) patchWhole({ best: pct });
+      if (pct === 100 && percent < 100)
         log({
           kind: "listen",
-          itemId: `listen:${file.id}:line:${cur}`,
-          label: texts[cur]!,
-          answer: `100% | ${writtenOf(cur, accepted)}`,
+          itemId: `listen:${file.id}:all`,
+          label: file.title,
+          answer: report(r.states, list),
           result: "ok",
         });
-      } else if (opened.length) playSfx("ok");
-      const hit = entries.some((e) => HIT_KINDS.has(e.kind));
-      return { hit, entries };
+      if (filled) playSfx("cheer");
+      else if (opened.length) playSfx("ok");
+      return true;
     },
     [
       states,
-      cur,
       inputs,
-      file.id,
       starts,
-      progress,
-      patch,
-      texts,
-      setStage,
-      writtenOf,
+      file,
       practice,
-      log,
+      whole.best,
+      percent,
+      patchWhole,
       trust,
+      log,
+      report,
+      setStage,
     ],
   );
+  useEffect(() => {
+    if (glow.size === 0) return;
+    const id = window.setTimeout(() => setGlow(new Set()), GLOW_MS);
+    return () => window.clearTimeout(id);
+  }, [glow]);
 
-  /** ①から ②へ（％を 先生の 画面に 送る）。 */
-  const toPicture = useCallback(() => {
-    if (!lineFull(state)) {
+  /** ①から 問題へ（％を 先生の 画面に 送る）。 */
+  const toQuestions = () => {
+    stop();
+    if (percent < 100)
       log({
         kind: "listen",
-        itemId: `listen:${file.id}:line:${cur}`,
-        label: texts[cur]!,
-        answer: `${percent}% | ${writtenOf(cur)}`,
+        itemId: `listen:${file.id}:all`,
+        label: file.title,
+        answer: report(states, inputs),
         result: hearResult(percent, lines.unlockRate),
       });
-    }
-    setPhase("picture");
-    void play(cur);
-  }, [state, file.id, cur, texts, percent, writtenOf, lines.unlockRate, play, log]);
+    setStep(nextStep(lines, whole));
+  };
 
   const unlock = useCallback(() => {
-    patch(cur, { unlocked: true });
+    patchWhole({ unlocked: true });
     logInput({
       kind: "task",
-      itemId: `listen:${file.id}:unlock:${cur}`,
+      itemId: `listen:${file.id}:unlock`,
       label: t("lines.unlockLabel"),
-      answer: texts[cur]!,
+      answer: file.title,
       ...(practice ? { where: PRACTICE_WHERE } : {}),
     });
-  }, [patch, cur, file.id, texts, practice]);
+  }, [patchWhole, file, practice]);
 
-  const afterPicture = () => (work.action ? setPhase("action") : setPhase("done"));
+  const answered = (
+    kind: "question" | "action",
+    at: number,
+    label: string,
+    text: string,
+    ok: boolean,
+  ) => {
+    const key = kind === "question" ? "questions" : "actions";
+    log({
+      kind: "choice",
+      itemId: `listen:${file.id}:${kind}:${at}`,
+      label,
+      answer: text,
+      result: ok ? "ok" : "ng",
+    });
+    if (whole[key]?.[at] === undefined) {
+      patchWhole({ [key]: { ...whole[key], [at]: ok ? "ok" : "ng" } });
+      if (ok)
+        trust(
+          `lines:${file.id}:${kind}:${at}`,
+          kind === "question" ? TRUST_GAIN.picture : TRUST_GAIN.action,
+        );
+    }
+    playSfx(ok ? "ok" : "pi");
+  };
   const goNext = () => {
     stop();
-    if (cur + 1 >= total) setPhase("finish");
-    else enterHear(cur + 1);
+    setEvidence(null);
+    setCur(0);
+    setStep(nextStep(lines, whole));
   };
 
   const finish = useCallback(() => {
@@ -372,10 +442,10 @@ function LinesRun({
       reason={voiceErr}
       browserVoice={voiceRef.current?.hasBrowserVoice() ?? false}
       onSettings={() => setSettingsOpen(true)}
-      onRetry={() => void play(cur)}
+      onRetry={() => void play(last.current.from, last.current.continuous)}
       onBrowser={() => {
         voiceRef.current?.useBrowserVoice(true);
-        void play(cur);
+        void play(last.current.from, last.current.continuous);
       }}
       onLeave={() => navigate("/stages")}
     />
@@ -393,8 +463,8 @@ function LinesRun({
     </div>
   );
 
-  if (phase === "intro") {
-    const resume = Object.keys(progress).length > 0;
+  if (step.phase === "intro") {
+    const resume = inputs.some((x) => x.length > 0);
     return (
       <Dock>
         <div
@@ -410,7 +480,7 @@ function LinesRun({
               <RubyText text={t("listen.focus")} />
             </p>
             <p className="text-xl leading-[2.2] font-extrabold">
-              <RubyText text={file.focus} />
+              <GlossText text={file.focus} />
             </p>
           </div>
           <ol className="text-cocoa flex flex-col gap-0.5 text-lg leading-[2.1] font-bold">
@@ -420,7 +490,7 @@ function LinesRun({
             <li>
               <StepChip n={2} /> <RubyText text={t("lines.introStep2", { n: lines.unlockRate })} />
             </li>
-            {lines.works.some((w) => w.action) && (
+            {lines.actions.length > 0 && (
               <li>
                 <StepChip n={3} /> <RubyText text={t("lines.introStep3")} />
               </li>
@@ -430,7 +500,13 @@ function LinesRun({
             <button
               type="button"
               className="btn btn-primary min-h-14 px-8 text-xl"
-              onClick={() => enterHear(Math.min(nextLine(lines, progress), total - 1))}
+              onClick={() => {
+                const next = nextStep(lines, whole);
+                // 問題の とちゅうで やめた 人は、その 問題から（まだなら 聞く 所から）
+                const started = Object.keys(whole.questions ?? {}).length > 0;
+                setStep(started && next.phase !== "finish" ? next : { phase: "hear" });
+                if (!started || next.phase === "finish") void play(0);
+              }}
               data-testid="lines-start"
             >
               ▶ <RubyText text={t(resume ? "listen.resume" : "listen.start")} />
@@ -441,80 +517,166 @@ function LinesRun({
     );
   }
 
-  if (phase === "finish") {
+  if (step.phase === "finish") {
     return (
-      <Dock>
-        <section
-          className="glass-rainbow pop text-ink flex h-[46vh] max-h-[340px] min-h-[300px] w-full max-w-5xl flex-col gap-2 rounded-[2rem] px-5 py-3"
-          data-testid="lines-finish"
-        >
-          <div className="flex flex-wrap items-center gap-2">
-            <Title file={file} />
-            <span className="text-xl font-extrabold whitespace-nowrap text-[#157a4e]">
-              <RubyText text={t("lines.finishTitle")} />
-            </span>
-          </div>
-          <div className="cream-box grid min-h-14 flex-1 grid-cols-1 gap-x-4 gap-y-0.5 overflow-y-auto rounded-2xl px-3 py-2 text-sm font-extrabold sm:grid-cols-2">
-            {texts.map((text, i) => {
-              const p = progress[i];
-              const pct = linePercent(states[i]!);
-              return (
+      <>
+        <Dock>
+          <section
+            className="glass-rainbow pop text-ink flex h-[50vh] max-h-[380px] min-h-[310px] w-full max-w-5xl flex-col gap-2 rounded-[2rem] px-5 py-3"
+            data-testid="lines-finish"
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <Title file={file} />
+              <span className="text-xl font-extrabold whitespace-nowrap text-[#157a4e]">
+                <RubyText text={t("lines.finishTitle")} /> {percent}%
+              </span>
+              <span className="ml-auto flex items-center gap-1 text-lg">
+                {lines.questions.map((_, i) => (
+                  <Mark key={`q${i}`} v={whole.questions?.[i]} />
+                ))}
+                {lines.actions.map((_, i) => (
+                  <Mark key={`a${i}`} v={whole.actions?.[i]} />
+                ))}
+              </span>
+            </div>
+            {voiceError}
+            <ol className="cream-box flex min-h-14 flex-1 flex-col overflow-y-auto rounded-2xl px-2 py-1">
+              {file.script.map((l, i) => {
+                const pct = linePercent(states[i]!);
+                return (
+                  <li key={i}>
+                    <div
+                      className={`flex items-center gap-2 rounded-xl px-1 ${playing && cur === i ? "bg-[#dff3e6]" : ""}`}
+                    >
+                      <button
+                        type="button"
+                        className="grid h-8 w-12 shrink-0 place-items-center rounded-full bg-[#2d6fb0] text-sm font-extrabold text-white"
+                        onClick={() => void play(i, false)}
+                        aria-label={t("lines.hearLine", { n: i + 1 })}
+                        data-testid={`lines-sum-${i}`}
+                      >
+                        {i + 1} ▶
+                      </button>
+                      <Speaker file={file} id={l.speaker} />
+                      <span className="text-ink min-w-0 flex-1 text-base leading-[2.2] font-extrabold">
+                        <GlossText text={l.text} />
+                      </span>
+                      <span
+                        className={`w-12 shrink-0 text-right text-sm font-extrabold ${pct >= 100 ? "text-[#157a4e]" : "text-cocoa"}`}
+                      >
+                        {pct}%
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-cocoa text-sm font-bold max-md:hidden">
+                <RubyText text={t("lines.finishHelp")} />
+              </span>
+              {percent < 100 && (
                 <button
                   type="button"
-                  key={i}
-                  className="flex items-center gap-2 rounded-xl px-1 text-left hover:bg-[#f6ebd5]"
-                  onClick={() => enterHear(i)}
-                  data-testid={`lines-sum-${i}`}
+                  className="btn btn-sky ml-auto min-h-12 px-4"
+                  onClick={() => {
+                    setStep({ phase: "hear" });
+                    void play(0);
+                  }}
+                  data-testid="lines-aim"
                 >
-                  <span className="text-cocoa w-5 shrink-0">{i + 1}</span>
-                  <span className={`w-12 shrink-0 ${pct >= 100 ? "text-[#157a4e]" : ""}`}>
-                    {pct}%
-                  </span>
-                  <Mark v={p?.picture} />
-                  {lines.works[i]?.action && <Mark v={p?.action} />}
-                  <span className="text-cocoa min-w-0 flex-1 truncate leading-[2.1]">
-                    <RubyText text={text} />
-                  </span>
+                  <EmojiPic ch="★" /> <RubyText text={t("lines.aim100")} />
                 </button>
-              );
-            })}
-          </div>
-          <GlossChips texts={texts} />
-          <div className="flex items-center gap-3">
-            <span className="text-cocoa text-sm font-bold">
-              <RubyText text={t("lines.finishHelp")} />
-            </span>
-            <button
-              type="button"
-              className="btn btn-primary ml-auto min-h-14 shrink-0 px-8 text-xl whitespace-nowrap"
-              onClick={finish}
-              data-testid="lines-finish-close"
-            >
-              <RubyText text={t("lines.finish")} /> ▶
-            </button>
-          </div>
-        </section>
-      </Dock>
+              )}
+              <button
+                type="button"
+                className={`btn btn-primary min-h-12 shrink-0 px-6 text-lg whitespace-nowrap ${percent < 100 ? "" : "ml-auto"}`}
+                onClick={finish}
+                data-testid="lines-finish-close"
+              >
+                <RubyText text={t("lines.finish")} /> ▶
+              </button>
+            </div>
+          </section>
+        </Dock>
+        {settings}
+      </>
     );
   }
 
-  const open = canOpenPicture(percent, lines.unlockRate, Boolean(prog?.unlocked));
-  const done = lineDone(lines, cur, prog);
-  const aimKey: UiKey =
-    lines.cupAt === undefined || practice ? "lines.aimHelpPlain" : "lines.aimHelp";
+  if (step.phase !== "hear") {
+    return (
+      <>
+        <Dock>
+          <section
+            className="glass-rainbow pop text-ink flex h-[50vh] max-h-[390px] min-h-[320px] w-full max-w-5xl flex-col gap-1.5 rounded-[2rem] px-5 py-3 max-md:h-auto max-md:max-h-[70dvh] max-md:overflow-y-auto"
+            data-testid={`lines-stage-${step.phase}`}
+            data-at={step.at}
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <StageTabs phase={step.phase} hasAction={lines.actions.length > 0} />
+              <span className="text-cocoa text-sm font-extrabold" data-testid="lines-question-no">
+                {t("lines.step", {
+                  n: step.at + 1,
+                  total: (step.phase === "question" ? lines.questions : lines.actions).length,
+                })}
+              </span>
+              <button
+                type="button"
+                className="btn btn-ghost ml-auto min-h-10 px-3 py-1 text-sm"
+                onClick={() => (playing ? stop() : void play(0))}
+                data-testid="lines-hear-all"
+              >
+                {playing ? "■" : "▶"}{" "}
+                <RubyText text={t(playing ? "listen.stop" : "lines.hearAll")} />
+              </button>
+            </div>
+            {voiceError}
+            {step.phase === "question" ? (
+              <QuestionStep
+                key={step.at}
+                question={lines.questions[step.at]!}
+                text={texts[lines.questions[step.at]!.line]!}
+                onHear={() => void play(lines.questions[step.at]!.line, false)}
+                onAnswer={(ok, pick) => {
+                  const q = lines.questions[step.at]!;
+                  answered("question", step.at, q.question, pick.label, ok);
+                  stop();
+                  setEvidence(q.line);
+                }}
+                onNext={goNext}
+              />
+            ) : (
+              <ActionStep
+                key={step.at}
+                action={lines.actions[step.at]!}
+                onAnswer={(ok, text) =>
+                  answered("action", step.at, lines.actions[step.at]!.question, text, ok)
+                }
+                onNext={goNext}
+              />
+            )}
+          </section>
+        </Dock>
+        {settings}
+      </>
+    );
+  }
+
+  const done = nextStep(lines, whole).phase === "finish";
   return (
     <>
       <Dock>
-        {/* せまい 画面では たてに 積む（上に 虫食いの 文、下に 打つ 所） */}
+        {/* せまい 画面では たてに 積む（上に 聞く・打つ 所、下に 話の 文） */}
         {/* 声が 作れない ときは エラーの 箱の 分だけ 高くする（下の ボタンが 外に 出ないように） */}
         <div
-          className={`flex w-full gap-3 max-md:h-auto max-md:max-h-[64dvh] max-md:flex-col-reverse max-md:justify-end max-md:overflow-y-auto ${voiceError ? "min-h-[300px]" : "h-[46vh] max-h-[340px] min-h-[300px]"}`}
+          className={`flex w-full gap-3 max-md:h-auto max-md:max-h-[72dvh] max-md:flex-col max-md:overflow-y-auto ${voiceError ? "h-[56vh] min-h-[330px]" : "h-[50vh] max-h-[390px] min-h-[310px]"}`}
         >
           <section
-            className="glass-rainbow pop text-ink relative flex w-[42%] min-w-0 flex-col gap-1.5 overflow-visible rounded-[2rem] px-4 py-2.5 max-md:w-full max-md:shrink-0"
+            className="glass-rainbow pop text-ink relative flex w-[38%] min-w-0 flex-col gap-1.5 overflow-visible rounded-[2rem] px-4 py-2.5 max-md:w-full max-md:shrink-0"
             data-testid="lines-memo"
           >
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Title file={file} />
               {preparing && (
                 <span className="text-cocoa ml-auto animate-pulse text-sm font-extrabold">
@@ -522,216 +684,103 @@ function LinesRun({
                 </span>
               )}
             </div>
-            <Dots
-              total={total}
-              cur={cur}
-              progress={progress}
-              lines={lines}
-              free={practice}
-              onPick={(i) => enterHear(i)}
-            />
             {voiceError ?? (
-              // せまい 画面では、速さの 札を 次の 段に 出す（右に はみ出さない ように）
-              <div className="flex items-center gap-1.5 max-sm:flex-wrap">
-                <button
-                  type="button"
-                  className="btn btn-primary min-h-11 shrink-0 px-4 text-base whitespace-nowrap"
-                  onClick={() => (playing ? stop() : void play(cur))}
-                  data-testid="lines-play"
-                >
-                  {playing ? "■" : "▶"}{" "}
-                  <RubyText text={t(playing ? "listen.stop" : "lines.play")} />
-                </button>
+              <>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    className="btn btn-primary min-h-11 flex-1 px-3 py-1"
+                    onClick={() => (playing ? stop() : void play(cur))}
+                    data-testid="lines-play"
+                  >
+                    {playing ? "■" : "▶"}{" "}
+                    <RubyText
+                      text={t(
+                        playing ? "listen.stop" : cur > 0 ? "lines.resumePlay" : "lines.play",
+                      )}
+                    />
+                  </button>
+                  <IconBtn
+                    label={t("lines.back")}
+                    onClick={() => void play(Math.max(0, cur - 1))}
+                    testId="lines-back"
+                  >
+                    ⏪
+                  </IconBtn>
+                  <IconBtn
+                    label={t("listen.restart")}
+                    onClick={() => void play(0)}
+                    testId="lines-restart"
+                  >
+                    ⏮
+                  </IconBtn>
+                </div>
                 <div
-                  className="ml-auto flex flex-col items-end gap-0.5 max-sm:ml-0 max-sm:flex-row max-sm:items-center max-sm:gap-1.5"
+                  className="flex items-center gap-1"
                   role="group"
                   aria-label={t("listen.speed")}
                 >
-                  <span className="text-cocoa pt-1 text-sm leading-tight font-extrabold">
+                  <span className="text-cocoa pt-1.5 text-sm leading-tight font-extrabold">
                     <RubyText text={t("listen.speed")} />
                   </span>
-                  <div className="flex gap-1">
-                    {speeds.map((s) => (
-                      <button
-                        key={s.rate}
-                        type="button"
-                        className={`rounded-full px-3 pt-2 pb-0.5 text-sm font-extrabold whitespace-nowrap text-white max-sm:px-2 ${rate === s.rate ? "bg-[#1f7a55]" : "bg-[#8a7462]"}`}
-                        aria-pressed={rate === s.rate}
-                        onClick={() => setRate(s.rate)}
-                      >
-                        <RubyText text={t(s.key)} />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-            {phase === "hear" ? (
-              <HearBox
-                key={cur}
-                state={state}
-                percent={percent}
-                unlockRate={lines.unlockRate}
-                unlocked={Boolean(prog?.unlocked)}
-                minLength={file.check.minLength}
-                submit={submit}
-                onUnlock={unlock}
-              />
-            ) : (
-              <p className="text-cocoa mt-1 text-base leading-[2.1] font-bold">
-                <RubyText
-                  text={t(
-                    phase === "picture"
-                      ? "lines.pictureLead"
-                      : phase === "action"
-                        ? "lines.actionLead"
-                        : "lines.doneLead",
-                  )}
-                />
-              </p>
-            )}
-          </section>
-          <section
-            className="glass-rainbow pop text-ink flex min-w-0 flex-1 flex-col gap-1.5 rounded-[2rem] px-4 py-2.5 max-md:min-h-[190px] max-md:flex-none"
-            data-testid={`lines-stage-${phase}`}
-          >
-            <StageTabs phase={phase} hasAction={Boolean(work.action)} />
-            {phase === "hear" && (
-              <>
-                <div className="cream-box flex min-h-0 flex-1 flex-col justify-center rounded-2xl px-4 py-2">
-                  <p
-                    className={`text-cocoa text-[1.6rem] leading-[2.1] font-extrabold [overflow-wrap:anywhere] break-keep whitespace-pre-wrap max-md:text-xl ${clozeSize(texts[cur]!)}`}
-                    data-testid="lines-cloze"
-                  >
-                    <ClozeLine
-                      text={texts[cur]!}
-                      start={0}
-                      revealed={state.revealed}
-                      glow={new Set()}
-                    />
-                  </p>
-                  <Challenge text={texts[cur]!} lines={lines} />
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-cocoa min-w-0 flex-1 text-sm leading-[2] font-bold">
-                    <RubyText
-                      text={
-                        done
-                          ? t(aimKey)
-                          : open
-                            ? t("lines.openHelp")
-                            : t("lines.lockedHelp", { n: lines.unlockRate })
-                      }
-                    />
-                  </span>
-                  {done ? (
+                  {speeds.map((s) => (
                     <button
+                      key={s.rate}
                       type="button"
-                      className="btn btn-primary min-h-11 px-4 py-1"
-                      onClick={goNext}
-                      data-testid="lines-next-line"
+                      className={`rounded-full px-2 pt-2 pb-0.5 text-sm font-extrabold whitespace-nowrap text-white ${rate === s.rate ? "bg-[#1f7a55]" : "bg-[#8a7462]"}`}
+                      aria-pressed={rate === s.rate}
+                      onClick={() => setRate(s.rate)}
                     >
-                      <RubyText text={t(cur + 1 >= total ? "lines.toFinish" : "lines.nextLine")} />{" "}
-                      ▶
+                      <RubyText text={t(s.key)} />
                     </button>
-                  ) : (
-                    <button
-                      type="button"
-                      className={`btn btn-primary min-h-11 px-4 py-1 ${open ? "shine" : ""}`}
-                      disabled={!open}
-                      onClick={toPicture}
-                      data-testid="lines-to-picture"
-                    >
-                      <EmojiPic ch="🖼" /> <RubyText text={t("lines.toPicture")} /> ▶
-                    </button>
-                  )}
+                  ))}
                 </div>
               </>
             )}
-            {phase === "picture" && (
-              <PictureStep
-                key={cur}
-                text={texts[cur]!}
-                work={work}
-                onAnswer={(ok, pick) => {
-                  log({
-                    kind: "choice",
-                    itemId: `listen:${file.id}:picture:${cur}`,
-                    label: t("lines.pictureLabel", { text: texts[cur]! }),
-                    answer: pick.label,
-                    result: ok ? "ok" : "ng",
-                  });
-                  if (prog?.picture === undefined) {
-                    patch(cur, { picture: ok ? "ok" : "ng" });
-                    if (ok) trust(`lines:${file.id}:${cur}:picture`, TRUST_GAIN.picture);
-                  }
-                  playSfx(ok ? "ok" : "pi");
-                }}
-                onNext={afterPicture}
-              />
-            )}
-            {phase === "action" && work.action && (
-              <ActionStep
-                key={cur}
-                action={work.action}
-                onAnswer={(ok, text) => {
-                  log({
-                    kind: "choice",
-                    itemId: `listen:${file.id}:action:${cur}`,
-                    label: work.action!.question,
-                    answer: text,
-                    result: ok ? "ok" : "ng",
-                  });
-                  if (prog?.action === undefined) {
-                    patch(cur, { action: ok ? "ok" : "ng" });
-                    if (ok) trust(`lines:${file.id}:${cur}:action`, TRUST_GAIN.action);
-                  }
-                  playSfx(ok ? "ok" : "pi");
-                }}
-                onNext={() => setPhase("done")}
-              />
-            )}
-            {phase === "done" && (
-              <div className="flex min-h-0 flex-1 flex-col gap-2" data-testid="lines-done">
-                <div className="cream-box flex flex-1 flex-col justify-center rounded-2xl px-4 py-2">
-                  <p className="text-xl font-extrabold text-[#157a4e]">
-                    ✓ <RubyText text={t("lines.doneTitle")} />
-                  </p>
-                  <p className="text-ink text-xl leading-[2.3] font-extrabold">
-                    <GlossText text={texts[cur]!} />
-                  </p>
-                  <p className="text-cocoa text-sm leading-[2] font-bold">
-                    {lineFull(state) ? (
-                      <span className="font-extrabold text-[#157a4e]" data-testid="lines-full">
-                        <EmojiPic ch="★" /> 100%
-                      </span>
-                    ) : (
-                      <RubyText text={t(aimKey)} />
-                    )}
-                  </p>
-                </div>
-                <div className="flex items-center justify-end gap-2">
-                  {!lineFull(state) && (
-                    <button
-                      type="button"
-                      className="btn btn-sky min-h-11 px-4 py-1"
-                      onClick={() => enterHear(cur)}
-                      data-testid="lines-aim"
-                    >
-                      <EmojiPic ch="★" /> <RubyText text={t("lines.aim100")} />
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className="btn btn-primary min-h-11 px-5 py-1"
-                    onClick={goNext}
-                    data-testid="lines-next-line"
-                  >
-                    <RubyText text={t(cur + 1 >= total ? "lines.toFinish" : "lines.nextLine")} /> ▶
-                  </button>
-                </div>
-              </div>
-            )}
+            <HearBox
+              states={states}
+              pieces={pieces}
+              percent={percent}
+              unlockRate={lines.unlockRate}
+              unlocked={open}
+              minLength={file.check.minLength}
+              submit={submit}
+              onUnlock={unlock}
+            />
+          </section>
+          <section
+            className="glass-rainbow pop text-ink flex min-w-0 flex-1 flex-col gap-1.5 rounded-[2rem] px-4 py-2.5 max-md:h-[36dvh] max-md:min-h-[220px] max-md:flex-none"
+            data-testid="lines-stage-hear"
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <StageTabs phase="hear" hasAction={lines.actions.length > 0} />
+              <Challenge lines={lines} />
+            </div>
+            <Script
+              file={file}
+              states={states}
+              starts={starts}
+              glow={glow}
+              cur={cur}
+              playing={playing}
+              onPick={open ? (i) => void play(i, false) : undefined}
+            />
+            <div className="flex items-center gap-2">
+              <span className="text-cocoa min-w-0 flex-1 text-sm leading-[2] font-bold">
+                <RubyText
+                  text={open ? t("lines.openHelp") : t("lines.lockedHelp", { n: lines.unlockRate })}
+                />
+              </span>
+              <button
+                type="button"
+                className={`btn btn-primary min-h-11 px-4 py-1 ${open ? "shine" : ""}`}
+                disabled={!open}
+                onClick={toQuestions}
+                data-testid="lines-to-questions"
+              >
+                <RubyText text={t(done ? "lines.toFinish" : "lines.toQuestions")} /> ▶
+              </button>
+            </div>
           </section>
         </div>
       </Dock>
@@ -742,22 +791,112 @@ function LinesRun({
 
 function Title({ file }: { file: ListeningFile }) {
   return (
-    <div className="flex items-center gap-2">
-      <span className="rounded-full bg-[#c2562a] px-4 pt-2.5 pb-1 text-base leading-tight font-extrabold whitespace-nowrap text-white">
-        <span aria-hidden>
-          <EmojiPic ch="🎧" />
-        </span>{" "}
-        <RubyText text={t("listen.memo")} />
+    <div className="flex min-w-0 items-center gap-2">
+      <span aria-hidden className="text-xl">
+        <EmojiPic ch="🎧" />
       </span>
-      <h3 className="text-xl font-extrabold whitespace-nowrap">
+      <h3 className="min-w-0 text-lg leading-snug font-extrabold">
         <RubyText text={file.title} />
       </h3>
     </div>
   );
 }
 
+/** 話す 人の 札（1人で 話す ときは 出さない）。 */
+function Speaker({ file, id }: { file: ListeningFile; id: string }) {
+  if (file.participants.length < 2) return null;
+  return (
+    <span
+      className="w-[6.2rem] shrink-0 rounded-full px-1 pt-2.5 pb-1 text-center text-sm leading-tight font-extrabold whitespace-nowrap text-white"
+      style={{ background: SPEAKER_COLORS[id] ?? "#6e5648" }}
+    >
+      <RubyText text={file.participants.find((p) => p.id === id)?.name ?? id} />
+    </span>
+  );
+}
+
+/** 話の 全部の 文（虫食い）。読んで いる 文に 色が 付き、見える 所へ 動く。 */
+function Script({
+  file,
+  states,
+  starts,
+  glow,
+  cur,
+  playing,
+  onPick,
+}: {
+  file: ListeningFile;
+  states: readonly ListeningState[];
+  starts: readonly number[];
+  glow: ReadonlySet<number>;
+  cur: number;
+  playing: boolean;
+  /** 文ごとに 聞ける とき（50％を こえた あと）。 */
+  onPick?: (i: number) => void;
+}) {
+  const listRef = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    if (!playing) return;
+    const list = listRef.current;
+    const row = list?.children[cur] as HTMLElement | undefined;
+    if (!list || !row) return;
+    // 読んで いる 文が、いつも まん中に 近い 所に 見える ように する（ページの ほかの 所は 動かさない）
+    list.scrollTo({
+      top: row.offsetTop - list.offsetTop - (list.clientHeight - row.clientHeight) / 2,
+      behavior: "smooth",
+    });
+  }, [cur, playing]);
+  return (
+    <ol
+      ref={listRef}
+      className="cream-box relative flex min-h-0 flex-1 flex-col overflow-y-auto rounded-2xl px-1 py-1"
+      data-testid="lines-script"
+    >
+      {file.script.map((l, i) => {
+        const s = states[i]!;
+        const now = playing && i === cur;
+        const local = new Set([...glow].map((p) => p - starts[i]!));
+        return (
+          <li
+            key={i}
+            className={`flex items-center gap-2 rounded-xl px-1.5 ${now ? "bg-[#dff3e6]" : ""}`}
+            data-testid={`lines-row-${i}`}
+            data-percent={linePercent(s)}
+            data-now={now ? "true" : undefined}
+          >
+            {onPick ? (
+              <button
+                type="button"
+                className="grid h-7 w-11 shrink-0 place-items-center rounded-full bg-[#2d6fb0] text-sm font-extrabold text-white"
+                onClick={() => onPick(i)}
+                aria-label={t("lines.hearLine", { n: i + 1 })}
+                data-testid={`lines-line-${i}`}
+              >
+                {i + 1} ▶
+              </button>
+            ) : (
+              <span className="text-cocoa w-5 shrink-0 text-center text-sm font-extrabold">
+                {i + 1}
+              </span>
+            )}
+            <Speaker file={file} id={l.speaker} />
+            <span className="text-cocoa min-w-0 flex-1 text-[1.15rem] leading-[2.2] font-extrabold whitespace-pre-wrap max-md:text-base">
+              <ClozeLine text={l.text} start={0} revealed={s.revealed} glow={local} />
+            </span>
+            {lineFull(s) && (
+              <span className="shrink-0 text-sm" aria-hidden>
+                ✨
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 function StepChip({ n }: { n: 1 | 2 | 3 }) {
-  const color = n === 1 ? "bg-[#2d9ae8]" : n === 2 ? "bg-[#7b5bc9]" : "bg-[#1f9b6c]";
+  const color = n === 1 ? "bg-[#2468a8]" : n === 2 ? "bg-[#7b5bc9]" : "bg-[#17704a]";
   return (
     <span
       className={`inline-grid h-7 w-7 place-items-center rounded-full text-base font-extrabold text-white ${color}`}
@@ -768,8 +907,14 @@ function StepChip({ n }: { n: 1 | 2 | 3 }) {
 }
 
 /** ①②③ の どこに いるか（いまの 段だけ 色を こく）。 */
-function StageTabs({ phase, hasAction }: { phase: Phase; hasAction: boolean }) {
-  const at = phase === "hear" ? 1 : phase === "picture" ? 2 : phase === "action" ? 3 : 4;
+function StageTabs({
+  phase,
+  hasAction,
+}: {
+  phase: "hear" | "question" | "action";
+  hasAction: boolean;
+}) {
+  const at = phase === "hear" ? 1 : phase === "question" ? 2 : 3;
   const tabs: { n: 1 | 2 | 3; key: UiKey }[] = [
     { n: 1, key: "lines.stage1" },
     { n: 2, key: "lines.stage2" },
@@ -785,7 +930,7 @@ function StageTabs({ phase, hasAction }: { phase: Phase; hasAction: boolean }) {
             </span>
           )}
           <span
-            className={`flex items-center gap-1 rounded-full px-3 pt-2 pb-0.5 text-sm leading-snug font-extrabold ${at === x.n ? "bg-[#1f7a86] text-white" : at > x.n ? "bg-[#dff3e6] text-[#157a4e]" : "bg-[#f3e7cf] text-[#8a7462]"}`}
+            className={`flex items-center gap-1 rounded-full px-3 pt-1.5 pb-1 text-sm leading-snug font-extrabold whitespace-nowrap max-sm:px-2 ${at === x.n ? "bg-[#1f7a86] text-white" : at > x.n ? "bg-[#dff3e6] text-[#157a4e]" : "bg-[#f3e7cf] text-[#76614f]"}`}
             data-active={at === x.n ? "true" : undefined}
           >
             {at > x.n ? "✓" : x.n} <RubyText text={t(x.key)} />
@@ -796,52 +941,10 @@ function StageTabs({ phase, hasAction }: { phase: Phase; hasAction: boolean }) {
   );
 }
 
-/** 12の 文の 丸（終わった 文は 押すと もどれる）。 */
-function Dots({
-  total,
-  cur,
-  progress,
-  lines,
-  free,
-  onPick,
-}: {
-  total: number;
-  cur: number;
-  progress: Record<number, LineProgress>;
-  lines: ListeningLines;
-  /** 一覧の くり返し: どの 文からでも 始められる。 */
-  free: boolean;
-  onPick: (i: number) => void;
-}) {
-  const reach = nextLine(lines, progress);
-  return (
-    <div className="flex flex-wrap items-center gap-1" data-testid="lines-dots">
-      <span className="text-cocoa mr-1 text-sm font-extrabold">
-        {t("lines.step", { n: cur + 1, total })}
-      </span>
-      {Array.from({ length: total }, (_, i) => {
-        const done = lineDone(lines, i, progress[i]);
-        const can = free || done || i <= reach;
-        return (
-          <button
-            type="button"
-            key={i}
-            disabled={!can || i === cur}
-            onClick={() => onPick(i)}
-            className={`h-4 w-4 rounded-full border-2 ${i === cur ? "border-[#47352b] bg-[#f5bf3b]" : done ? "border-[#18825a] bg-[#1f9b6c]" : "border-[#d9c29a] bg-[#fff3dc]"}`}
-            aria-label={t("lines.step", { n: i + 1, total })}
-            aria-current={i === cur ? "step" : undefined}
-            data-testid={`lines-dot-${i}`}
-          />
-        );
-      })}
-    </div>
-  );
-}
-
-/** ① 聞いて 書く 所（入れる 所・結果・％の 棒・ヒント・先生の パスワード）。 */
+/** ① 聞いて 書く 所（入れる 所・結果・全体の ％の 棒・ヒント・先生の パスワード）。 */
 function HearBox({
-  state,
+  states,
+  pieces,
   percent,
   unlockRate,
   unlocked,
@@ -849,44 +952,52 @@ function HearBox({
   submit,
   onUnlock,
 }: {
-  state: ListeningState;
+  states: readonly ListeningState[];
+  pieces: readonly HeardPiece[];
   percent: number;
   unlockRate: number;
+  /** もう 問題に 進める（パスワードは 要らない）。 */
   unlocked: boolean;
   minLength: number;
-  submit: (v: string) => { hit: boolean; entries: { kind: string }[] };
+  submit: (v: string) => boolean;
   onUnlock: () => void;
 }) {
   const [value, setValue] = useState("");
   const [shake, setShake] = useState(0);
   const [paste, setPaste] = useState(false);
-  const [hint, setHint] = useState<{ word: string; level: 1 | 2 } | null>(null);
+  const [hint, setHint] = useState<{ line: number; word: string; level: 1 | 2 } | null>(null);
   const [keyOpen, setKeyOpen] = useState(false);
-  const latest = state.log[0];
+  const input = useRef<HTMLInputElement>(null);
 
   const send = () => {
-    const v = value.trim();
-    if (!v) return;
-    const r = submit(v);
-    if (!r.hit && r.entries.length) setShake((n) => n + 1);
+    if (!value.trim()) return;
+    if (!submit(value)) setShake((n) => n + 1);
     setValue("");
   };
+  // 外れて ゆれた あとも、すぐ つづけて 打てる ように する（key が 変わって 作り直される ため）
+  useEffect(() => {
+    if (shake) input.current?.focus();
+  }, [shake]);
+
+  const hiddenIn = (i: number) => hiddenKeywords(states[i]!);
   const pressHint = () => {
-    const hidden = hiddenKeywords(state);
-    if (hint && hint.level === 1 && hidden.includes(hint.word)) {
-      setHint({ word: hint.word, level: 2 });
+    if (hint && hint.level === 1 && hiddenIn(hint.line).includes(hint.word)) {
+      setHint({ ...hint, level: 2 });
       return;
     }
-    const word = hidden[0];
-    setHint(word ? { word, level: 1 } : null);
+    const line = states.findIndex((_, i) => hiddenIn(i).length > 0);
+    setHint(line < 0 ? null : { line, word: hiddenIn(line)[0]!, level: 1 });
   };
   const hintText = (() => {
-    if (!hint || !hiddenKeywords(state).includes(hint.word)) return null;
-    const h = keywordHint(state, hint.word, hint.level);
-    return hint.level === 1
-      ? t("listen.hint1", { masked: h.masked, n: h.count })
-      : t("listen.hint2", { reading: h.reading });
+    if (!hint || !hiddenIn(hint.line).includes(hint.word)) return null;
+    const h = keywordHint(states[hint.line]!, hint.word, hint.level);
+    return `${hint.line + 1}. ${
+      hint.level === 1
+        ? t("listen.hint1", { masked: h.masked, n: h.count })
+        : t("listen.hint2", { reading: h.reading })
+    }`;
   })();
+  const one = pieces.length === 1 ? pieces[0]! : null;
 
   return (
     <>
@@ -899,6 +1010,7 @@ function HearBox({
       >
         <input
           key={shake}
+          ref={input}
           className={`input min-w-0 flex-1 py-2 ${shake ? "nudge" : ""}`}
           value={value}
           onChange={(e) => {
@@ -924,7 +1036,7 @@ function HearBox({
         </button>
       </form>
       <div
-        className="min-h-[1.9rem] text-sm font-bold"
+        className="max-h-[4.4rem] min-h-[1.9rem] overflow-y-auto text-sm font-bold"
         data-testid="lines-result"
         aria-live="polite"
       >
@@ -932,20 +1044,35 @@ function HearBox({
           <p className="text-[#b03a48]">
             <RubyText text={t("listen.paste")} />
           </p>
-        ) : latest ? (
+        ) : one ? (
           <p className="flex flex-wrap items-center gap-x-2">
             <span
-              className={`rounded-full px-2.5 py-0.5 text-sm font-extrabold text-white ${BADGE_COLOR[latest.kind]}`}
-              data-kind={latest.kind}
+              className={`rounded-full px-2.5 py-0.5 text-sm font-extrabold text-white ${BADGE_COLOR[one.kind]}`}
+              data-kind={one.kind}
             >
-              <RubyText text={t(`listen.badge.${latest.kind}` as UiKey)} />
+              <RubyText text={t(`listen.badge.${one.kind}` as UiKey)} />
             </span>
-            <span className="text-ink">{latest.input}</span>
-            {latest.kind === "tooShort" && (
+            <span className="text-ink">{one.text}</span>
+            {one.kind === "tooShort" && (
               <span className="text-cocoa w-full text-sm">
                 <RubyText text={t("listen.why.tooShort", { n: minLength })} />
               </span>
             )}
+          </p>
+        ) : pieces.length > 1 ? (
+          <p className="flex flex-wrap items-center gap-1">
+            {pieces.map((p, i) => {
+              const ok = HIT_KINDS.has(p.kind) || p.kind === "repeat";
+              return (
+                <span
+                  key={i}
+                  className={`rounded-full px-2 py-0.5 text-sm font-extrabold text-white ${ok ? "bg-[#17704a]" : "bg-[#6e5648]"}`}
+                  data-kind={p.kind}
+                >
+                  {ok ? "✓" : "×"} {p.text}
+                </span>
+              );
+            })}
           </p>
         ) : (
           <p className="text-cocoa text-sm leading-[2]">
@@ -953,7 +1080,7 @@ function HearBox({
           </p>
         )}
       </div>
-      <div className="flex items-center gap-2 text-sm font-extrabold">
+      <div className="mt-1.5 flex items-center gap-2 text-sm font-extrabold">
         <span className="whitespace-nowrap">
           <RubyText text={t("lines.percent")} />{" "}
           <span data-testid="lines-percent" data-value={percent}>
@@ -976,7 +1103,7 @@ function HearBox({
             style={{ left: `calc(${unlockRate}% - 0.4rem)` }}
             aria-hidden
           >
-            <EmojiPic ch="🖼" />
+            <EmojiPic ch="🚩" />
           </span>
           <span className="absolute -top-3 -right-1.5 text-sm" aria-hidden>
             <EmojiPic ch="★" />
@@ -986,7 +1113,7 @@ function HearBox({
       <div className="mt-auto flex flex-wrap items-center gap-2">
         <button
           type="button"
-          className="btn btn-sub min-h-11 px-4 text-base"
+          className="btn btn-sub min-h-11 px-4 text-base max-sm:px-3 max-sm:text-sm"
           onClick={pressHint}
           data-testid="lines-hint"
         >
@@ -1000,7 +1127,7 @@ function HearBox({
         {!unlocked && (
           <button
             type="button"
-            className="btn btn-ghost min-h-11 px-4 text-base"
+            className="btn btn-ghost min-h-11 px-4 text-base max-sm:px-3 max-sm:text-sm"
             onClick={() => setKeyOpen((v) => !v)}
             aria-expanded={keyOpen}
             data-testid="lines-key-open"
@@ -1080,35 +1207,32 @@ function KeyBox({ onOk }: { onOk: () => void }) {
   );
 }
 
-/** 虫食いの 文の 字の 大きさ（PC。短い 文は 大きく、長い 文も 箱の 中に 2行で 入る 大きさ）。 */
-const clozeSize = (text: string) =>
-  text.length <= 14
-    ? "lg:text-[2.8rem] lg:leading-[1.9]"
-    : text.length <= 17
-      ? "lg:text-[2.4rem] lg:leading-[1.9]"
-      : "lg:text-[2.1rem] lg:leading-[2]";
-
 /** チャレンジの 言葉（N5 を こえる。「信頼」）。押すと 英語と コップの 絵。 */
-function Challenge({ text, lines }: { text: string; lines: ListeningLines }) {
+function Challenge({ lines }: { lines: ListeningLines }) {
   const [openWord, setOpenWord] = useState<string | null>(null);
-  const words = lines.challenge.filter((c) => text.includes(c.word));
-  if (words.length === 0) return null;
+  if (lines.challenge.length === 0) return null;
   return (
-    <div className="mt-1 flex flex-wrap items-center gap-2">
-      {words.map((c) => (
+    <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1.5">
+      <span className="text-cocoa text-sm font-extrabold max-xl:hidden">
+        <RubyText text={t("lines.challenge")} />
+      </span>
+      {lines.challenge.map((c) => (
         <button
           type="button"
           key={c.word}
-          className="flex items-center gap-1 rounded-full bg-[#ffe08a] px-4 pt-2 pb-1 text-sm leading-snug font-extrabold text-[#6a430a]"
+          className="flex items-center gap-1 rounded-full bg-[#ffe08a] px-3 pt-2 pb-1 text-sm leading-snug font-extrabold text-[#6a430a]"
           onClick={() => setOpenWord((w) => (w === c.word ? null : c.word))}
+          aria-expanded={openWord === c.word}
           data-testid="lines-challenge"
         >
-          <EmojiPic ch="💡" /> <RubyText text={t("lines.challenge")} />
-          {openWord === c.word && (
+          <EmojiPic ch="💡" />
+          {openWord === c.word ? (
             <span className="flex items-center gap-1" data-testid="lines-challenge-open">
-              ：<RubyText text={c.word} /> = {c.en}
-              {lines.cupAt !== undefined && <TrustCup level={0} size={26} />}
+              <RubyText text={c.word} /> = {c.en}
+              {lines.cupAt !== undefined && <TrustCup level={0} size={22} />}
             </span>
+          ) : (
+            <span>{c.en}</span>
           )}
         </button>
       ))}
@@ -1116,28 +1240,33 @@ function Challenge({ text, lines }: { text: string; lines: ListeningLines }) {
   );
 }
 
-/** ② 絵で 意味を 選ぶ。まちがえたら「不正解」と、正しい 絵と 文を 見せる。 */
-function PictureStep({
+/** ② 話の 中身の 問題。3まいの 絵から えらぶ。答えたら、答えの ある 文を 見せて もう 一度 聞ける。 */
+function QuestionStep({
+  question,
   text,
-  work,
+  onHear,
   onAnswer,
   onNext,
 }: {
+  question: ListenQuestion;
+  /** 答えの ある 文。 */
   text: string;
-  work: ListeningLines["works"][number];
+  onHear: () => void;
   onAnswer: (ok: boolean, pick: LinePictureOption) => void;
   onNext: () => void;
 }) {
   const [pick, setPick] = useState<string | null>(null);
-  const answer = work.picture.answer;
+  const answer = question.picture.answer;
   const ok = pick === answer;
+  // 絵文字の 絵は、下に 言葉も 出す（絵だけでは 仕事の ちがいが 分かりにくい）
+  const emoji = question.picture.options.some((o) => o.icons);
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-1.5">
-      <h4 className="text-lg font-extrabold">
-        <RubyText text={t("lines.pictureTitle")} />
+      <h4 className="text-xl leading-[2.1] font-extrabold" data-testid="lines-question">
+        <GlossText text={question.question} />
       </h4>
-      <div className="grid min-h-0 flex-1 grid-cols-3 gap-2">
-        {work.picture.options.map((o) => {
+      <div className="grid min-h-[104px] flex-1 grid-cols-3 gap-2">
+        {question.picture.options.map((o) => {
           const right = o.id === answer;
           const chosen = pick === o.id;
           return (
@@ -1147,16 +1276,23 @@ function PictureStep({
               disabled={pick !== null}
               onClick={() => {
                 setPick(o.id);
-                onAnswer(o.id === answer, o);
+                onAnswer(right, o);
               }}
-              className={`pick-card relative min-h-0! items-center justify-center overflow-hidden p-1 ${pick === null ? "" : right ? "bg-[#cdeedb]!" : chosen ? "bg-[#ffdcd5]!" : "opacity-50"}`}
+              className={`pick-card relative flex! min-h-0! flex-col items-center justify-center overflow-hidden p-1 ${pick === null ? "" : right ? "bg-[#cdeedb]!" : chosen ? "bg-[#ffdcd5]!" : "opacity-50"}`}
               aria-label={o.label}
               data-testid={`lines-picture-${o.id}`}
               data-correct={right ? "true" : undefined}
             >
-              <Picture option={o} />
+              <span className="flex min-h-0 flex-1 items-center justify-center">
+                <Picture option={o} />
+              </span>
+              {(emoji || pick !== null) && (
+                <span className="text-ink text-sm leading-[1.9] font-extrabold">
+                  <RubyText text={o.label} />
+                </span>
+              )}
               {pick !== null && right && (
-                <span className="absolute top-1 right-1 rounded-full bg-[#23a86b] px-2 text-sm font-extrabold text-white">
+                <span className="absolute top-1 right-1 rounded-full bg-[#17704a] px-2 text-sm font-extrabold text-white">
                   ✓
                 </span>
               )}
@@ -1165,33 +1301,43 @@ function PictureStep({
         })}
       </div>
       {pick !== null && (
-        <div className="flex items-center gap-2">
-          <div className="min-w-0 flex-1">
-            <Feedback ok={ok} text={ok ? t("lines.pictureOk") : t("lines.pictureNg")} />
-          </div>
-          <button
-            type="button"
-            className="btn btn-primary min-h-11 px-4 py-1"
-            onClick={onNext}
-            data-testid="lines-next"
+        <>
+          <div
+            className="cream-box flex items-center gap-2 rounded-xl px-3 pt-1"
+            data-testid="lines-answer-text"
           >
-            <RubyText text={t("lines.next")} /> ▶
-          </button>
-        </div>
-      )}
-      {pick !== null && !ok && (
-        <p
-          className="cream-box text-ink rounded-xl px-3 text-lg leading-[2.2] font-extrabold"
-          data-testid="lines-answer-text"
-        >
-          <GlossText text={text} />
-        </p>
+            <button
+              type="button"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#2d6fb0] text-sm font-extrabold text-white"
+              onClick={onHear}
+              aria-label={t("lines.hearThis")}
+              data-testid="lines-hear-answer"
+            >
+              ▶
+            </button>
+            <p className="text-ink text-lg leading-[2.1] font-extrabold">
+              <GlossText text={text} />
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="min-w-0 flex-1">
+              <Feedback ok={ok} text={ok ? t("lines.pictureOk") : t("lines.pictureNg")} />
+            </div>
+            <button
+              type="button"
+              className="btn btn-primary min-h-11 px-4 py-1"
+              onClick={onNext}
+              data-testid="lines-next"
+            >
+              <RubyText text={t("lines.next")} /> ▶
+            </button>
+          </div>
+        </>
       )}
     </div>
   );
 }
 
-/** 絵の 1まい（絵・コップ・時計・絵文字）。 */
 /**
  * 絵の 1まい。本物の 絵（image）→ 仮の 絵（draft）→ 画面で 描く 絵（cup・clock・icons）の 順に 出す。
  * 本物の 絵の ファイルを 置けば、そのまま 替わる（docs/codex/社長の話の絵.md）。
@@ -1256,7 +1402,7 @@ function ActionStep({
   onAnswer,
   onNext,
 }: {
-  action: NonNullable<ListeningLines["works"][number]["action"]>;
+  action: ListenAction;
   onAnswer: (ok: boolean, text: string) => void;
   onNext: () => void;
 }) {
@@ -1279,7 +1425,7 @@ function ActionStep({
                 setPick(k);
                 onAnswer(right, o.text);
               }}
-              className={`pick-card px-5 pt-3 pb-1.5 text-left text-lg leading-snug font-extrabold ${pick === null ? "" : right ? "bg-[#cdeedb]!" : pick === k ? "bg-[#ffdcd5]!" : "opacity-50"}`}
+              className={`pick-card min-h-0! shrink-0 items-center px-5 pt-2.5 pb-1 text-left text-lg leading-snug font-extrabold ${pick === null ? "" : right ? "bg-[#cdeedb]!" : pick === k ? "bg-[#ffdcd5]!" : "opacity-50"}`}
               data-testid={`lines-action-${k}`}
               data-correct={right ? "true" : undefined}
             >

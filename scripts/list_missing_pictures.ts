@@ -165,34 +165,34 @@ out.push("| ファイル | 絵に 入れる 物 |");
 out.push("| --- | --- |");
 for (const a of areaLeft) out.push(`| ${a.file} | ${cell(a.what)} |`);
 out.push("");
-// 聞く 練習の 絵（docs/design/16_社長の話.md §11）。今は 絵文字の 組み合わせで 出して いる もの。
+// 聞く 練習の 絵（docs/design/16_社長の話.md §12）。今は 絵文字の 組み合わせで 出して いる もの。
 type Pic = { id: string; label?: string; icons?: string[] };
 type Listen = {
   id: string;
   place?: unknown;
   script: { text: string }[];
-  lines?: { works: { picture: { options: Pic[] } }[] };
+  lines?: { questions: { question: string; picture: { options: Pic[] } }[] };
 };
 const listens = readdirSync("content/listenings")
   .filter((n) => n.endsWith(".json"))
   .map((n) => JSON.parse(readFileSync(`content/listenings/${n}`, "utf8")) as Listen)
   .filter((f) => f.place && f.lines);
 const listenLeft = listens.flatMap((f) =>
-  f.lines!.works.flatMap((w, i) =>
-    w.picture.options
-      .filter((o) => o.icons?.length)
-      .map((o) => ({ f: f.id, line: f.script[i]!.text, o })),
+  f.lines!.questions.flatMap((q) =>
+    q.picture.options.filter((o) => o.icons?.length).map((o) => ({ f: f.id, line: q.question, o })),
   ),
 );
-out.push(`## 聞く 練習の 絵（${listenLeft.length}）— public/img/listening/`);
+// 同じ 話の 中の 同じ 絵は 1枚（2つの 問題で 使う ことが ある）
+const listenFiles = [...new Map(listenLeft.map((x) => [`${x.f}-${x.o.id}`, x])).values()];
+out.push(`## 聞く 練習の 絵（${listenFiles.length}）— public/img/listening/`);
 out.push("");
 out.push(
   "今は 絵文字の 組み合わせで 出て いる（無くても 遊べる）。1枚に 1つの 場面。字は 入れない。3つの 絵を 見くらべて ちがいが 分かる ように かく。",
 );
 out.push("");
-out.push("| ファイル | 絵に かく 物 | 聞く 文 |");
+out.push("| ファイル | 絵に かく 物 | 問題 |");
 out.push("| --- | --- | --- |");
-for (const { f, line, o } of listenLeft)
+for (const { f, line, o } of listenFiles)
   out.push(`| ${f}-${o.id}.webp | ${cell(o.label ?? o.id)} | ${cell(line)} |`);
 out.push("");
 process.stdout.write(out.join("\n"));

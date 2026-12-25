@@ -25,7 +25,8 @@ import type { V3 } from "@/three/layout";
 import { drawSection, pageFontText, SECTION_W } from "@/ui/miseru/page-draw";
 import { usePageImages } from "@/ui/miseru/use-page-images";
 
-const OKUDA: AvatarConfig = {
+/** 会社の ふだんの 奥田さん。 */
+export const OKUDA: AvatarConfig = {
   ...DEFAULT_AVATAR,
   ...(charactersJson.characters as unknown as { id: string; look: AvatarConfig }[]).find(
     (c) => c.id === "okuda",

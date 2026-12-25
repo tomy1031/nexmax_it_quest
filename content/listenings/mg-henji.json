@@ -3,7 +3,11 @@
   "id": "mg-henji",
   "title": "森本さんの 留守番電話",
   "focus": "何を 先に 作りますか。何を 次に しますか。",
-  "place": { "stage": "mitsumori", "week": 20, "kind": "rusuban" },
+  "place": {
+    "stage": "mitsumori",
+    "week": 20,
+    "kind": "rusuban"
+  },
   "participants": [
     {
       "id": "morimoto",
@@ -113,30 +117,10 @@
         "en": "paid leave"
       }
     ],
-    "works": [
+    "questions": [
       {
-        "picture": {
-          "options": [
-            {
-              "id": "b",
-              "label": "お金を はらう",
-              "image": "/img/words/shiharai.webp"
-            },
-            {
-              "id": "a",
-              "label": "電話で 話す",
-              "image": "/img/words/denwa.webp"
-            },
-            {
-              "id": "c",
-              "label": "ごみを すてる",
-              "image": "/img/words/suteru.webp"
-            }
-          ],
-          "answer": "a"
-        }
-      },
-      {
+        "question": "予算は、どう なりますか。",
+        "line": 1,
         "picture": {
           "options": [
             {
@@ -159,28 +143,8 @@
         }
       },
       {
-        "picture": {
-          "options": [
-            {
-              "id": "c",
-              "label": "電話の 仕事",
-              "icons": ["☎️", "➡️", "❌"]
-            },
-            {
-              "id": "b",
-              "label": "テストの 仕事",
-              "icons": ["🧪", "➡️", "❌"]
-            },
-            {
-              "id": "a",
-              "label": "手で 写す 仕事",
-              "icons": ["✍️", "💻", "➡️", "❌"]
-            }
-          ],
-          "answer": "a"
-        }
-      },
-      {
+        "question": "何を 先に 作りますか。",
+        "line": 3,
         "picture": {
           "options": [
             {
@@ -203,6 +167,8 @@
         }
       },
       {
+        "question": "給与の 計算は、今年 どう しますか。",
+        "line": 4,
         "picture": {
           "options": [
             {
@@ -225,6 +191,8 @@
         }
       },
       {
+        "question": "有給の 管理は、いつ 作りますか。",
+        "line": 5,
         "picture": {
           "options": [
             {
@@ -245,45 +213,25 @@
           ],
           "answer": "a"
         }
-      },
+      }
+    ],
+    "actions": [
       {
-        "picture": {
-          "options": [
-            {
-              "id": "b",
-              "label": "すてる",
-              "image": "/img/words/suteru.webp"
-            },
-            {
-              "id": "a",
-              "label": "よく 確かめる",
-              "image": "/img/words/test.webp"
-            },
-            {
-              "id": "c",
-              "label": "早く 帰る",
-              "image": "/img/words/osakini.webp"
-            }
-          ],
-          "answer": "a"
-        },
-        "action": {
-          "question": "安い 案を 作ります。テストの 日数は、どう しますか。",
-          "options": [
-            {
-              "text": "なくします"
-            },
-            {
-              "text": "半分に します"
-            },
-            {
-              "text": "今と 同じ 20%に します",
-              "correct": true
-            }
-          ],
-          "ok": "正解！ テストは、同じ 20%で 計算します。",
-          "ng": "不正解。テストは 減らしません。同じ 20%に します。"
-        }
+        "question": "安い 案を 作ります。テストの 日数は、どう しますか。",
+        "options": [
+          {
+            "text": "なくします"
+          },
+          {
+            "text": "半分に します"
+          },
+          {
+            "text": "今と 同じ 20%に します",
+            "correct": true
+          }
+        ],
+        "ok": "正解！ テストは、同じ 20%で 計算します。",
+        "ng": "不正解。テストは 減らしません。同じ 20%に します。"
       }
     ]
   },

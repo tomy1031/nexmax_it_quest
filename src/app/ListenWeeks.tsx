@@ -3,24 +3,20 @@ import { kindOf, stageLabelOf } from "@/app/listen-labels";
 import { Thumb } from "@/app/thumbs";
 import { playSfx } from "@/lib/audio";
 import { useLineSaves } from "@/lib/listening/lines-store";
-import { canPractice, lineBests, practiceWeeks } from "@/lib/listening/practice";
+import { canPractice, practiceWeeks, wholeBest } from "@/lib/listening/practice";
 import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
 import { GameIcon } from "@/ui/GameIcon";
 import { RubyText } from "@/ui/RubyText";
 
-/** 文ごとの ％の 小さい 棒（緑 = 100％）。 */
-function Bests({ bests }: { bests: number[] }) {
+/** 全体の ％の 小さい 棒（緑 = 100％）。 */
+function BestBar({ best }: { best: number }) {
   return (
-    <span className="flex w-full items-end gap-1" aria-hidden>
-      {bests.map((b, i) => (
-        <span key={i} className="h-3 flex-1 overflow-hidden rounded-full bg-[#eadfc8]">
-          <span
-            className={`block h-full rounded-full ${b >= 100 ? "bg-[var(--c-green)]" : "bg-[#4fb3d9]"}`}
-            style={{ width: `${b}%` }}
-          />
-        </span>
-      ))}
+    <span className="h-3 w-full overflow-hidden rounded-full bg-[#eadfc8]" aria-hidden>
+      <span
+        className={`block h-full rounded-full ${best >= 100 ? "bg-[var(--c-green)]" : "bg-[#4fb3d9]"}`}
+        style={{ width: `${best}%` }}
+      />
     </span>
   );
 }
@@ -30,6 +26,7 @@ export function ListenWeeks() {
   const [, navigate] = useLocation();
   const stages = useGame((s) => s.stages);
   const progress = useLineSaves((s) => s.progress);
+  const whole = useLineSaves((s) => s.whole);
   return (
     <div
       className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3"
@@ -43,8 +40,7 @@ export function ListenWeeks() {
           <ul className="contents">
             {files.map((f) => {
               const open = canPractice(f, stages, progress);
-              const bests = lineBests(f, progress[f.id]);
-              const full = bests.filter((b) => b >= 100).length;
+              const best = wholeBest(f, whole[f.id], progress[f.id]);
               return (
                 <li key={f.id}>
                   <button
@@ -83,13 +79,11 @@ export function ListenWeeks() {
                       </span>
                       {open ? (
                         <>
-                          <Bests bests={bests} />
+                          <BestBar best={best} />
                           <span className="text-cocoa text-sm leading-relaxed font-bold">
                             <RubyText
                               text={
-                                bests.some(Boolean)
-                                  ? t("listenList.full", { n: full, total: bests.length })
-                                  : t("listenList.new")
+                                best > 0 ? t("listenList.full", { n: best }) : t("listenList.new")
                               }
                             />
                           </span>

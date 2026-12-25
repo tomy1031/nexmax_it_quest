@@ -361,7 +361,8 @@ rt {
 
 /* クリームの カードの 中の 区切り（線では なく 色の 差で 分ける） */
 .cream-box {
-  background: var(--paper-2);
+  /* 少しだけ すける 色に する。まったく すけない 色だと、巻ける 箱（overflow-y-auto）の 後ろの 3D が 四角く 消える（Chrome） */
+  background: color-mix(in srgb, var(--paper-2) 98%, transparent);
   border: 2px solid transparent;
   color: var(--color-ink);
 }

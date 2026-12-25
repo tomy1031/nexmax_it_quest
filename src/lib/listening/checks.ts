@@ -787,17 +787,27 @@ function needleForms(needle: string, ...kanas: readonly string[]): readonly stri
  * それを数に入れると何も当てていないのに 11% から始まる。
  */
 export function revealRate(state: ListeningState): number {
-  if (state.hideableCount === 0) return 100;
+  return rateOf(shownCount(state), state.hideableCount);
+}
+
+/** 開いた 字の 数（かくして いない 記号は 数えない）。 */
+export function shownCount(state: ListeningState): number {
   let shown = 0;
   for (const index of state.revealed) {
     if (isHideable(state.transcript[index])) shown += 1;
   }
-  const percent = Math.round((shown / state.hideableCount) * 100);
+  return shown;
+}
+
+/** 開いた 割合（%）。 */
+export function rateOf(shown: number, total: number): number {
+  if (total === 0) return 100;
+  const percent = Math.round((shown / total) * 100);
   /*
    * **1字でも 残って いれば 100 と 言わない**（2026-10-06）。四捨五入で 100 に なると、
    * 学習者は 終わったと 思って こたえあわせへ 進み、修了証の 100%（`isFullyRevealed`）を 取りのがす。
    */
-  return percent === 100 && shown < state.hideableCount ? 99 : percent;
+  return percent === 100 && shown < total ? 99 : percent;
 }
 
 /**
@@ -807,11 +817,7 @@ export function revealRate(state: ListeningState): number {
  * 修了証は「100% 達成」の 証明なので、ここでは 丸めずに 数える（2026-10-06・願い #562）。
  */
 export function isFullyRevealed(state: ListeningState): boolean {
-  let shown = 0;
-  for (const index of state.revealed) {
-    if (isHideable(state.transcript[index])) shown += 1;
-  }
-  return shown >= state.hideableCount;
+  return shownCount(state) >= state.hideableCount;
 }
 
 /** 隠す対象の文字か（かな・漢字・数字）。 */

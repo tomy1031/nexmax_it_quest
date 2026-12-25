@@ -1,7 +1,7 @@
 import { test } from "./auth-fixture-page";
 import { expect, type Page } from "@playwright/test";
+import { passListening } from "./helpers";
 import { mkdirSync } from "node:fs";
-import { playShachoLines, SHACHO_TEXTS } from "./shacho-common";
 
 /**
  * 入社式の 社長の 話（docs/design/16_社長の話.md）。
@@ -114,7 +114,7 @@ async function untilShacho(page: Page, said: string[]) {
   throw new Error("社長の 話の 画面が 出ない");
 }
 
-test("社長の 話: 50％を こえて 絵と 行動へ。コップに 水が 入り、先生の 画面に 答えが 出る", async ({
+test("社長の 話: 全体の 50％を こえて 問題と 行動へ。コップに 水が 入り、先生の 画面に 答えが 出る", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -129,13 +129,13 @@ test("社長の 話: 50％を こえて 絵と 行動へ。コップに 水が �
   // コップは まだ 出ない（「信頼 ゼロから」の 文で 出る）
   await expect(page.getByTestId("trust-cup")).toHaveCount(0);
 
-  await playShachoLines(page, {
+  await passListening(page, "shacho-speech", {
     shots: `${SHOTS}/shacho`,
-    partial: [2, 4],
-    wrongPicture: [0],
-    wrongAction: [5],
+    half: true,
+    wrong: 0,
+    wrongAction: 1,
   });
-  // 水が 入って いる（絵・行動・100％）
+  // 水が 入って いる（問題・行動・100％に なった 文）
   const level = Number(await page.getByTestId("trust-cup").getAttribute("data-level"));
   expect(level).toBeGreaterThan(0);
 
@@ -161,18 +161,18 @@ test("社長の 話: 50％を こえて 絵と 行動へ。コップに 水が �
     () => (window as unknown as { __fakeProgress: { answers?: unknown[] } }).__fakeProgress.answers,
   )) as AnswerRow[];
   const mine = rows.filter((r) => r.item_id.startsWith("listen:shacho-speech:"));
-  // ① 書いた 文と ％（50％を こえた だけの 文は「おしい」）
-  const hear0 = mine.find((r) => r.item_id === "listen:shacho-speech:line:2")!;
-  expect(hear0.kind).toBe("listen");
-  expect(hear0.result).toBe("part");
-  expect(hear0.answer).toMatch(/^\d+% \| /);
-  expect(hear0.label).toBe(SHACHO_TEXTS[2]);
-  expect(mine.find((r) => r.item_id === "listen:shacho-speech:line:1")!.result).toBe("ok");
-  // ② 絵（1文目は 不正解）③ 行動（6文目は 不正解）
-  expect(mine.find((r) => r.item_id === "listen:shacho-speech:picture:0")!.result).toBe("ng");
-  expect(mine.find((r) => r.item_id === "listen:shacho-speech:picture:1")!.result).toBe("ok");
-  expect(mine.find((r) => r.item_id === "listen:shacho-speech:action:5")!.result).toBe("ng");
-  expect(mine.find((r) => r.item_id === "listen:shacho-speech:action:2")!.result).toBe("ok");
+  // ① 全体の ％と 書いた 言葉（50％を こえた だけは「おしい」）
+  const all = mine.find((r) => r.item_id === "listen:shacho-speech:all")!;
+  expect(all.kind).toBe("listen");
+  expect(all.result).toBe("part");
+  expect(all.answer).toMatch(/^\d+% \| [\d ]+ \| ぬぬぬ/);
+  // ② 中身の 問題（1問目は 不正解）③ 行動（2つ目は 不正解）
+  const resultOf = (k: string) =>
+    mine.find((r) => r.item_id === `listen:shacho-speech:${k}`)!.result;
+  expect(resultOf("question:0")).toBe("ng");
+  expect(resultOf("question:1")).toBe("ok");
+  expect(resultOf("action:0")).toBe("ok");
+  expect(resultOf("action:1")).toBe("ng");
   expect(mine.every((r) => r.stage_id === "stage1" && r.section_id === "s15-shacho")).toBe(true);
 
   // 先生の 画面（にせの DB の クラスの 答えに 入れて 読む）
@@ -201,14 +201,14 @@ test("社長の 話: 50％を こえて 絵と 行動へ。コップに 水が �
     .click();
   const detail = page.getByTestId("admin-student-answers");
   await expect(detail).toBeVisible();
-  await expect(detail).toContainText("みなさん、入社");
+  await expect(detail).toContainText("社長");
   await expect(detail).toContainText("%");
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/shacho-10-teacher.png`, fullPage: true });
   expect(errors).toEqual([]);
 });
 
-test("社長の 話: 先生の パスワードで 絵を 開ける（ちがう 言葉では 開かない）", async ({
+test("社長の 話: 先生の パスワードで 問題を 開ける（ちがう 言葉では 開かない）", async ({
   page,
   openSecondPage,
 }) => {
@@ -249,21 +249,21 @@ test("社長の 話: 先生の パスワードで 絵を 開ける（ちがう �
     (window as unknown as { __fakeLive?: unknown }).__fakeLive = { answers: [] };
   });
   await page2.getByTestId("lines-start").click();
-  await expect(page2.getByTestId("lines-to-picture")).toBeDisabled();
+  await expect(page2.getByTestId("lines-to-questions")).toBeDisabled();
   await page2.getByTestId("lines-key-open").click();
   await page2.getByTestId("lines-key-input").fill("もも");
   await page2.getByTestId("lines-key-submit").click();
   await expect(page2.getByTestId("lines-key-msg")).toBeVisible();
-  await expect(page2.getByTestId("lines-to-picture")).toBeDisabled();
+  await expect(page2.getByTestId("lines-to-questions")).toBeDisabled();
   await page2.screenshot({ path: `${SHOTS}/shacho-12-key-wrong.png` });
   // ひらがなでも 同じ（カタカナと ひらがなの ちがいは 見ない）
   await page2.getByTestId("lines-key-input").fill("さくら");
   await page2.getByTestId("lines-key-submit").click();
-  await expect(page2.getByTestId("lines-to-picture")).toBeEnabled();
+  await expect(page2.getByTestId("lines-to-questions")).toBeEnabled();
   await expect(page2.getByTestId("lines-key-open")).toHaveCount(0);
   await page2.screenshot({ path: `${SHOTS}/shacho-13-key-ok.png` });
-  await page2.getByTestId("lines-to-picture").click();
-  await expect(page2.getByTestId("lines-stage-picture")).toBeVisible();
+  await page2.getByTestId("lines-to-questions").click();
+  await expect(page2.getByTestId("lines-stage-question")).toBeVisible();
   await page2.locator("[data-testid^=lines-picture-][data-correct]").click();
   await expect(page2.getByTestId("work-ok")).toBeVisible();
   expect(errors).toEqual([]);

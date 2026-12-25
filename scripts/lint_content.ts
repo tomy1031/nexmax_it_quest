@@ -1512,30 +1512,31 @@ for (const f of readdirSync(join(ROOT, "content/listenings"))) {
       }
     }
   }
-  // 1文ずつ 聞く 練習（社長の 話。docs/design/16_社長の話.md）
+  // 全体を 聞いて うめる 練習（docs/design/16_社長の話.md §12）
   if (data.lines) {
     const ln = data.lines;
-    if (ln.works.length !== data.script.length)
-      errors.push(`${path}: lines.works の 数（${ln.works.length}）と 台本の 文の 数が ちがう`);
     if (ln.cupAt !== undefined && ln.cupAt >= data.script.length)
       errors.push(`${path}: lines.cupAt が 台本の 外`);
     ln.challenge.forEach((c) => inScript(c.word, "lines.challenge"));
-    ln.works.forEach((w, i) => {
-      const ids = w.picture.options.map((o) => o.id);
-      if (new Set(ids).size !== ids.length)
-        errors.push(`${path}: lines.works[${i}] の 絵の id が 重なる`);
-      if (!ids.includes(w.picture.answer))
-        errors.push(`${path}: lines.works[${i}] の answer「${w.picture.answer}」が 絵に 無い`);
-      for (const o of w.picture.options) {
+    ln.questions.forEach((q, i) => {
+      const at = `${path}: lines.questions[${i}]`;
+      if (q.line >= data.script.length) errors.push(`${at} の line ${q.line} が 台本の 外`);
+      const ids = q.picture.options.map((o) => o.id);
+      if (new Set(ids).size !== ids.length) errors.push(`${at} の 絵の id が 重なる`);
+      if (!ids.includes(q.picture.answer))
+        errors.push(`${at} の answer「${q.picture.answer}」が 絵に 無い`);
+      for (const o of q.picture.options) {
         // 本物の 絵（image）は まだ 無くて よい（仮の 絵 draft か、画面で 描く 絵が 出る）。仮の 絵は 必ず ある こと
         if (o.draft && !existsSync(join(ROOT, "public", o.draft)))
-          errors.push(`${path}: lines.works[${i}] の 仮の 絵（draft）${o.draft} が 無い`);
+          errors.push(`${at} の 仮の 絵（draft）${o.draft} が 無い`);
         const fallback = Boolean(o.draft || o.cup || o.clock || o.icons);
         if (o.image && !fallback && !existsSync(join(ROOT, "public", o.image)))
           warnings.push(`${path}: 絵が まだ 無い ${o.image}（無い 間は ネクマックスの 絵が 出る）`);
       }
-      if (w.action && w.action.options.filter((o) => o.correct).length !== 1)
-        errors.push(`${path}: lines.works[${i}] の action の 正解（correct）は 1つに する`);
+    });
+    ln.actions.forEach((a, i) => {
+      if (a.options.filter((o) => o.correct).length !== 1)
+        errors.push(`${path}: lines.actions[${i}] の 正解（correct）は 1つに する`);
     });
   }
   listeningIds.add(data.id);

@@ -1,5 +1,5 @@
 {
-  "$comment": "1文ずつ 聞いて 打つ 練習（docs/design/16_社長の話.md §11）。留守番電話。聞いた「スマホで」が、エラーを 再現する ときの 画面の 幅の 手がかりに なる。用件が 短いので 5文に した。",
+  "$comment": "全体を 聞いて うめる 練習（docs/design/16_社長の話.md §11）。留守番電話。聞いた「スマホで」が、エラーを 再現する ときの 画面の 幅の 手がかりに なる。用件が 短いので 5文に した。",
   "id": "shogai-rusuden",
   "title": "留守番電話",
   "focus": "だれが、何で 困って いますか。どの 画面ですか。",
@@ -87,30 +87,10 @@
         "en": "to check"
       }
     ],
-    "works": [
+    "questions": [
       {
-        "picture": {
-          "options": [
-            {
-              "id": "yoru",
-              "label": "夜の 電話",
-              "icons": ["🌙", "📞"]
-            },
-            {
-              "id": "asa",
-              "label": "朝の 電話",
-              "icons": ["🌅", "📞"]
-            },
-            {
-              "id": "tegami",
-              "label": "手紙",
-              "image": "/img/words/yubin.webp"
-            }
-          ],
-          "answer": "asa"
-        }
-      },
-      {
+        "question": "何が できませんか。",
+        "line": 1,
         "picture": {
           "options": [
             {
@@ -133,6 +113,8 @@
         }
       },
       {
+        "question": "押せない ボタンは、どれですか。",
+        "line": 2,
         "picture": {
           "options": [
             {
@@ -152,26 +134,11 @@
             }
           ],
           "answer": "smaho"
-        },
-        "action": {
-          "question": "エラーを 確かめます。どの 画面を 見ますか。",
-          "options": [
-            {
-              "text": "パソコンの 大きい 画面だけ"
-            },
-            {
-              "text": "スマホの 幅の 画面",
-              "correct": true
-            },
-            {
-              "text": "テレビの 画面"
-            }
-          ],
-          "ok": "正解です。聞いた とおりの 画面で 確かめます。",
-          "ng": "不正解です。社長は「スマホで」と 言いました。"
         }
       },
       {
+        "question": "お客さまから、何が ありましたか。",
+        "line": 3,
         "picture": {
           "options": [
             {
@@ -192,28 +159,25 @@
           ],
           "answer": "nikai"
         }
-      },
+      }
+    ],
+    "actions": [
       {
-        "picture": {
-          "options": [
-            {
-              "id": "isogu",
-              "label": "急いで 確認する",
-              "icons": ["⏰", "🔍"]
-            },
-            {
-              "id": "raishu",
-              "label": "来週 確認する",
-              "icons": ["📅", "🔍"]
-            },
-            {
-              "id": "yasumu",
-              "label": "休む",
-              "icons": ["🛌"]
-            }
-          ],
-          "answer": "isogu"
-        }
+        "question": "エラーを 確かめます。どの 画面を 見ますか。",
+        "options": [
+          {
+            "text": "パソコンの 大きい 画面だけ"
+          },
+          {
+            "text": "スマホの 幅の 画面",
+            "correct": true
+          },
+          {
+            "text": "テレビの 画面"
+          }
+        ],
+        "ok": "正解です。聞いた とおりの 画面で 確かめます。",
+        "ng": "不正解です。社長は「スマホで」と 言いました。"
       }
     ]
   },

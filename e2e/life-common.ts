@@ -1,7 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
-import { micReady, openStage, passWordPreview, tapMic } from "./helpers";
-import { playLines } from "./kiku-common";
+import { micReady, openStage, passListening, passWordPreview, tapMic } from "./helpers";
 
 /**
  * 生活の ステージ2（docs/design/25_生活のステージ2.md。部屋・経費・健康診断）を 最初から 最後まで 通す 手順。
@@ -246,7 +245,7 @@ export async function runLife(
       if (await o.panel?.(id, mode)) {
         // 呼んだ 側で 通した
       } else if (id === "seikatsu") await playSeikatsu(page, mode, o.forms ?? {}, shot);
-      else if (id === "listening-lines") await playLines(page, mode, (n) => shot(`kiku-${n}`));
+      else if (id === "listening-lines") await passListening(page, mode);
       else if (id === "tsutaeru") await writeTell(page, o.tell!, shot);
       else throw new Error(`知らない 画面: ${id}`);
       await expect.poll(async () => (await play(page)).panel).toBeNull();

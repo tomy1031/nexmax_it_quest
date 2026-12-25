@@ -29,6 +29,7 @@ import { NankinmachiScene } from "@/stages/life/NankinmachiScene";
 import { MerikenScene } from "@/stages/life/MerikenScene";
 import { HyakkinScene } from "@/stages/life/HyakkinScene";
 import { HankoyaScene } from "@/stages/life/HankoyaScene";
+import { PanyaScene } from "@/stages/life/PanyaScene";
 import { FudosanScene } from "@/stages/life/FudosanScene";
 import { KenshinScene } from "@/stages/life/KenshinScene";
 import { HeyaRoomScene } from "@/stages/life/HeyaRoomScene";
@@ -112,6 +113,8 @@ export function LifeScene({ id }: { id: SceneId }) {
       return <HyakkinScene />;
     case "hankoya":
       return <HankoyaScene />;
+    case "panya":
+      return <PanyaScene />;
     case "heya-room":
       return <HeyaRoomScene />;
     case "kenshin-kaijo":

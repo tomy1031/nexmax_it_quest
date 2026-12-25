@@ -44,6 +44,8 @@ export const SPEAKER_VOICES: Record<string, SpeakerVoiceProfile> = {
   haitatsu: { geminiVoice: "Puck", gender: "m", pitch: 1.0, rate: 0.85 },
   // 不動産屋の 人（部屋を 借りる。docs/design/25_生活のステージ2.md）: 明るい 女性の 声
   fudosan: { geminiVoice: "Kore", gender: "f", pitch: 1.02, rate: 0.85 },
+  // よく 行く パン屋の 店長: 落ち着いた 女性の 声
+  panya: { geminiVoice: "Leda", gender: "f", pitch: 1.0, rate: 0.85 },
   // 健康診断の 検査の 人: はっきりした 声
   kensa: { geminiVoice: "Kore", gender: "m", pitch: 0.98, rate: 0.85 },
   // りさ先生: 女性の 少しだけ 高めの 可愛らしい 声

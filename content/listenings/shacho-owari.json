@@ -3,7 +3,11 @@
   "id": "shacho-owari",
   "title": "社長の おわりの 話",
   "focus": "信頼は、はじめは ゼロでした。どうして ふえましたか。",
-  "place": { "stage": "ido-release", "week": 24, "kind": "aisatsu" },
+  "place": {
+    "stage": "ido-release",
+    "week": 24,
+    "kind": "aisatsu"
+  },
   "participants": [
     {
       "id": "matsui",
@@ -113,30 +117,10 @@
         "en": "to grow, to raise"
       }
     ],
-    "works": [
+    "questions": [
       {
-        "picture": {
-          "options": [
-            {
-              "id": "hajime",
-              "label": "入社式",
-              "image": "/img/words/nyushashiki.webp"
-            },
-            {
-              "id": "otsukare",
-              "label": "仕事が おわって あいさつする",
-              "image": "/img/words/otsukaresama.webp"
-            },
-            {
-              "id": "owabi",
-              "label": "あやまる",
-              "image": "/img/words/owabi.webp"
-            }
-          ],
-          "answer": "otsukare"
-        }
-      },
-      {
+        "question": "入社の 日、信頼は どれでしたか。",
+        "line": 1,
         "picture": {
           "options": [
             {
@@ -159,28 +143,8 @@
         }
       },
       {
-        "picture": {
-          "options": [
-            {
-              "id": "up",
-              "label": "少しずつ ふえる",
-              "cup": [10, 40, 70]
-            },
-            {
-              "id": "down",
-              "label": "少しずつ へる",
-              "cup": [70, 40, 10]
-            },
-            {
-              "id": "once",
-              "label": "1回で いっぱいに なる",
-              "cup": [0, 0, 100]
-            }
-          ],
-          "answer": "up"
-        }
-      },
-      {
+        "question": "SESでは、どう しましたか。",
+        "line": 3,
         "picture": {
           "options": [
             {
@@ -203,45 +167,8 @@
         }
       },
       {
-        "picture": {
-          "options": [
-            {
-              "id": "kiku",
-              "label": "質問する",
-              "image": "/img/words/shitsumon.webp"
-            },
-            {
-              "id": "kaeru",
-              "label": "先に 帰る",
-              "image": "/img/words/osakini.webp"
-            },
-            {
-              "id": "neru",
-              "label": "家で 寝て いる",
-              "image": "/img/words/okiru.webp"
-            }
-          ],
-          "answer": "kiku"
-        },
-        "action": {
-          "question": "お客さまの 話が よく 分かりません。どう しますか。",
-          "options": [
-            {
-              "text": "分かった ふりを する"
-            },
-            {
-              "text": "自分で 決めて 作る"
-            },
-            {
-              "text": "もう 一度 聞く",
-              "correct": true
-            }
-          ],
-          "ok": "正解！ 分かるまで、お客さまに 聞きます。",
-          "ng": "不正解。分からない ときは、お客さまに 聞きます。"
-        }
-      },
-      {
+        "question": "自社開発では、どう しましたか。",
+        "line": 5,
         "picture": {
           "options": [
             {
@@ -264,6 +191,8 @@
         }
       },
       {
+        "question": "どの 働き方が いいですか。",
+        "line": 6,
         "picture": {
           "options": [
             {
@@ -284,28 +213,25 @@
           ],
           "answer": "three"
         }
-      },
+      }
+    ],
+    "actions": [
       {
-        "picture": {
-          "options": [
-            {
-              "id": "sodateru",
-              "label": "少しずつ 大きく なる",
-              "icons": ["🌱", "🌿", "🌳"]
-            },
-            {
-              "id": "onaji",
-              "label": "かわらない",
-              "icons": ["🌱", "🌱", "🌱"]
-            },
-            {
-              "id": "kareru",
-              "label": "葉が おちる",
-              "icons": ["🌳", "🍂"]
-            }
-          ],
-          "answer": "sodateru"
-        }
+        "question": "お客さまの 話が よく 分かりません。どう しますか。",
+        "options": [
+          {
+            "text": "分かった ふりを する"
+          },
+          {
+            "text": "自分で 決めて 作る"
+          },
+          {
+            "text": "もう 一度 聞く",
+            "correct": true
+          }
+        ],
+        "ok": "正解！ 分かるまで、お客さまに 聞きます。",
+        "ng": "不正解。分からない ときは、お客さまに 聞きます。"
       }
     ]
   },
