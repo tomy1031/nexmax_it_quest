@@ -261,6 +261,7 @@ function OsakaPlanetRig<Id extends string | number>({
     [],
   );
 
+  const drawnRef = useRef(0);
   // テスト用ハンドル（ぐるぐる回転とエリア選択の確認用）
   useEffect(() => {
     const w = window as unknown as Record<string, unknown>;
@@ -268,10 +269,15 @@ function OsakaPlanetRig<Id extends string | number>({
       spin: (rotY: number, rotX = 0.16) => {
         dragRef.current.rotY = rotY;
         dragRef.current.rotX = rotX;
+        // ドラッグの 勢いも 止める（残ると、おそい PC ほど 置いた 向きから ずれる）
+        dragRef.current.velY = 0;
+        dragRef.current.velX = 0;
         dragRef.current.targetRotY = null;
         dragRef.current.targetRotX = null;
       },
       rotation: () => ({ rotY: dragRef.current.rotY, rotX: dragRef.current.rotX }),
+      // 何枚 描いたか（向きを 変えた あと、新しい 向きの 札が 出るまで 待つ ため）
+      drawn: () => drawnRef.current,
     };
     return () => {
       delete w.__planet;
@@ -467,6 +473,7 @@ function OsakaPlanetRig<Id extends string | number>({
       el.style.opacity = on ? "1" : "0";
       el.dataset.on = String(on);
     }
+    drawnRef.current += 1;
   });
 
   return (
