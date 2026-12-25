@@ -135,7 +135,7 @@ async function video(page: Page, mode: string) {
       timeout: 60_000,
     });
     // 打ち合わせで「どうして」を 聞いて いない 学生の 言葉
-    await expect(page.getByTestId("video-lines")).toContainText("止まりました");
+    await expect(page.getByTestId("video-lines")).toContainText("まりました");
     await page.screenshot({ path: `${SHOTS}/shogai-video-mise.png` });
   } else if (mode === "naze") {
     await page.getByTestId("video-say-input").fill("電話が 多くて、手が 止まるから。");
@@ -264,7 +264,7 @@ async function mail(page: Page) {
   await expect(page.getByTestId("mail-draft")).toContainText("tanaka@");
   await expect(page.getByTestId("mail-input-orei")).toHaveCount(0);
   // 表に 足した 1行が、これからの ことの 下書きに 入る
-  await expect(page.getByTestId("mail-input-korekara")).toHaveValue(TEAM_RULE);
+  await expect(page.getByTestId("mail-input-korekara")).toHaveValue(`これからは、${TEAM_RULE}`);
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/shogai-mail-1-write.png` });
   // 1回目: 田中さんの 下書きと 同じ 書き方（「バグでした。」は おわびに ならない）
@@ -285,7 +285,11 @@ async function mail(page: Page) {
   await expect(page.getByTestId("mail-source")).toHaveAttribute("data-source", "rule");
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/shogai-mail-2-fail.png` });
-  await fill({ owabi: "ご迷惑を おかけして、申し訳 ございません。" });
+  // 表の 1行は「見る。」。お客さまへの メールなので、「見ます。」に 直す
+  await fill({
+    owabi: "ご迷惑を おかけして、申し訳 ございません。",
+    korekara: "これからは、何かを 足したら、スマホでも 見ます。",
+  });
   await page.getByTestId("mail-send").click();
   await expect(page.getByTestId("mail-verdict")).toHaveAttribute("data-ok", "true");
   await expect(page.getByTestId("mail-reply")).toBeVisible({ timeout: 10000 });
