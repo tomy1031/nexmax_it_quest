@@ -1,4 +1,4 @@
-import { Craft, type Point, type Site, rad } from "./craft";
+import { Craft, random, type Point, type Site, rad } from "./craft";
 import type { AreaTheme } from "@/three/town-layout";
 import { Vector3, Quaternion, Matrix4 } from "three";
 import { AREA_GLOBE_COORDS, PLANET_RADIUS } from "./planet-layout";
@@ -9,6 +9,8 @@ const ivory = "#fff1d5",
   gold = "!#ffbf43",
   lamp = "!#ffe18a",
   dark = "#24334c";
+const stones = ["#c9b198", "#b89e87", "#a78f7d", "#d6c1a6", "#b3a395", "#c4a58a"];
+const minus = (p: Point, q: Point): Point => [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
 /** Cut stone / basalt retaining wall. The back of the footing is buried. */
 export function terrace(c: Craft, w = 1.035, d = 0.78) {
   // Cast each footing corner onto the planet. The step follows the actual
@@ -43,47 +45,95 @@ export function terrace(c: Craft, w = 1.035, d = 0.78) {
     [-a, -b + r],
     [-a, b - r],
   ];
+  const mix = (p: Point, q: Point, t: number): Point => [
+    p[0] * (1 - t) + q[0] * t,
+    p[1] * (1 - t) + q[1] * t,
+    p[2] * (1 - t) + q[2] * t,
+  ];
+  // 石の 色と 目地は、置いた 所ごとに 少し ちがう
+  const pick = random(Math.round(center.x * 7919 + center.y * 6101 + center.z * 4447) + 99991);
   for (const [i, [x, z]] of corners.entries()) {
     const [u, v] = corners[(i + 1) % 8]!;
     const f = base(x, z),
       g = base(u, v);
+    // 地面の ほうが 高い 角は、石がきが 上へ つき出ない ように 土に うめる
+    f[1] = Math.min(f[1], -0.05);
+    g[1] = Math.min(g[1], -0.05);
     const l: Point = [x, -0.023, z],
       r: Point = [u, -0.023, v];
-    c.face(i % 2 ? "#c19876" : "#c6a88a", 0.89, [f, g, r, l], 0.54);
-    if (!c.low && i % 2 === 0) {
-      const mix = (a: Point, b: Point, t: number): Point => [
-        a[0] * (1 - t) + b[0] * t,
-        a[1] * (1 - t) + b[1] * t,
-        a[2] * (1 - t) + b[2] * t,
-      ];
-      for (let j = 0; j < 2; j++) {
-        const n = i === 0 ? 8 : 5;
-        const left = mix(f, l, j * 0.5),
-          right = mix(g, r, j * 0.5);
-        const left2 = mix(f, l, j * 0.5 + 0.46),
-          right2 = mix(g, r, j * 0.5 + 0.46);
-        for (let k = 0; k < n; k++) {
-          const a = k / n,
-            b = (k + 0.95) / n;
-          const tile = [
-            mix(left, right, a),
-            mix(left, right, b),
-            mix(left2, right2, b),
-            mix(left2, right2, a),
-          ];
-          for (const p of tile) {
-            p[0] *= 1.009;
-            p[2] *= 1.009;
-            p[1] += 0.004;
-          }
-          c.face((j + k) % 3 ? "#e4cbb0" : "#cda989", 0.93, tile, 0.85);
+    // 角の 面 ごとの 明るさ（前・右前・右・うしろ・左・左前）
+    const sun = [0.98, 0.84, 0.72, 0.6, 0.6, 0.7, 0.88, 1.02][i]!;
+    if (c.low) {
+      if (i > 2 && i < 6) {
+        c.face("#a98f7c", sun, [f, g, r, l], 0.62);
+        continue;
+      }
+      // 下の 半分は 暗い 石、上の 半分は 明るい 石
+      const p = mix(f, l, 0.5),
+        q = mix(g, r, 0.5);
+      c.face("#8f7a6d", sun, [f, g, q, p], 0.62);
+      c.face("#c3a78d", sun, [p, q, r, l], 0.86);
+      continue;
+    }
+    // 目地。横の 面は 少し ねじれて いるので、石より 前に 出ない ように 内がわへ 下げる
+    const inner = ([X, Y, Z]: Point): Point => [X * 0.9, Y, Z * 0.9];
+    c.face("#75645b", sun, [inner(f), inner(g), inner(r), inner(l)], 0.6);
+    // うしろは 斜面に うまって 見えない
+    if (i === 3 || i === 4 || i === 5) continue;
+    const len = Math.hypot(u - x, v - z);
+    const high = Math.max(Math.hypot(...minus(f, l)), Math.hypot(...minus(g, r)));
+    const rows = Math.max(1, Math.min(4, Math.round(high / 0.085)));
+    const n = Math.max(1, Math.round(len / 0.15));
+    for (let j = 0; j < rows; j++) {
+      const lo = (j + 0.05) / rows,
+        hi = (j + 0.94) / rows;
+      const shift = n > 1 && j % 2 ? 0.5 : 0;
+      for (let k = 0; k < n + (shift ? 1 : 0); k++) {
+        const s = Math.max(0, (k - shift + 0.035) / n),
+          e = Math.min(1, (k - shift + 0.965) / n);
+        const tile = [
+          mix(mix(f, l, lo), mix(g, r, lo), s),
+          mix(mix(f, l, lo), mix(g, r, lo), e),
+          mix(mix(f, l, hi), mix(g, r, hi), e),
+          mix(mix(f, l, hi), mix(g, r, hi), s),
+        ];
+        for (const p of tile) {
+          p[0] *= 1.011;
+          p[2] *= 1.011;
+          p[1] += 0.004;
         }
+        // 下の 段ほど 暗い（地面の 近くは 日が 当たらない）
+        const deep = 0.8 + (0.24 * (j + 0.5)) / rows;
+        c.face(stones[Math.floor(pick() * stones.length)]!, sun * deep, tile, 0.86);
       }
     }
+    // 上から たれる つた。前の まん中は 階段が あるので 両はしだけ
+    if (high < 0.1 || len < 0.2) continue;
+    const vines = i === 0 ? [0.03, 0.1, 0.17, 0.83, 0.9, 0.97] : [0.1, 0.2, 0.3, 0.62, 0.72];
+    for (const at of vines) {
+      if (pick() < 0.25) continue;
+      const wide = (0.045 + pick() * 0.03) / len;
+      const drop = 1 - 0.3 - pick() * 0.4;
+      const leaf = [
+        mix(mix(f, l, drop), mix(g, r, drop), at),
+        mix(mix(f, l, drop + 0.16), mix(g, r, drop + 0.16), Math.min(1, at + wide)),
+        mix(l, r, Math.min(1, at + wide * 0.8)),
+        mix(l, r, Math.max(0, at - wide * 0.8)),
+        mix(mix(f, l, drop + 0.2), mix(g, r, drop + 0.2), Math.max(0, at - wide)),
+      ];
+      for (const p of leaf) {
+        p[0] *= 1.026;
+        p[2] *= 1.026;
+        p[1] += 0.006;
+      }
+      c.face(pick() < 0.5 ? "#4f8f3a" : "#6aaa45", sun, leaf, 0.8);
+    }
   }
-  c.box(0, -0.016, 0, 2 * a, 0.041, 2 * b, "#ffe2bc", 0.71, 0.077);
+  // 石がきの 上の ふち。少し 前へ 出して、下に 細い かげを 落とす
+  if (!c.low) c.box(0, -0.041, 0, 2 * a + 0.004, 0.016, 2 * b + 0.004, "#5f5049", 0.8, 0.077);
+  c.box(0, -0.016, 0, 2 * a + 0.018, 0.041, 2 * b + 0.018, "#ffe6c4", 0.8, 0.077);
   if (!c.low)
-    for (let i = -3; i <= 3; i++) c.pane(i * w * 0.108, -0.016, b + 0.002, 0.007, 0.038, "#af856e");
+    for (let i = -3; i <= 3; i++) c.pane(i * w * 0.108, -0.016, b + 0.011, 0.007, 0.038, "#af856e");
 }
 export function steps(c: Craft, z = 0.3, w = 0.48) {
   for (let i = 0; i < 3; i++)

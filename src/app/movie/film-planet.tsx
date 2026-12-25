@@ -2,6 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { PLANET_RADIUS } from "@/three/planet/planet-layout";
+import { LIGHT } from "@/three/planet/light";
 import { signAtlas } from "@/three/planet/signs";
 import { scenery } from "@/three/planet/RiverTown";
 
@@ -50,7 +51,7 @@ function unroll(src: THREE.BufferGeometry): THREE.BufferGeometry {
 const VERT_HEAD = `
 attribute vec3 aGeo;
 uniform float uBend; uniform float uGrow;
-varying vec2 vLL; varying float vFar;
+varying vec2 vLL; varying float vFar; varying vec3 vBall; varying vec3 vView;
 vec3 bent(vec3 g){
   float far = length(vec2(g.x, g.y*1.6))/3.6;
   vFar = far; vLL = g.xy;
@@ -64,12 +65,17 @@ vec3 bent(vec3 g){
 }
 `;
 const FRAG_HEAD = `
-uniform float uBend; uniform float uInk; uniform float uLight; uniform float uNight; uniform float uTime;
-varying vec2 vLL; varying float vFar;
+uniform float uBend; uniform float uInk; uniform float uLight; uniform float uNight; uniform float uTime; uniform float uHaze;
+varying vec2 vLL; varying float vFar; varying vec3 vBall; varying vec3 vView;
 float hash2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
 `;
+/**
+ * 南の 海は、紙の 上では 出さず、町が 丸く なるに つれて 出す。
+ * 昼の 町は、丸く なるに つれて 日なたと 日かげが つく（ステージ選択の 地球儀と 同じ 光）。
+ */
 const FRAG_BODY = `
 if(uBend<0.98 && abs(vLL.y)>1.5) discard;
+if(vLL.y < mix(-0.62, -1.6, smoothstep(0.03, 0.6, uBend))) discard;
 #include <opaque_fragment>
 {
   vec3 c = gl_FragColor.rgb;
@@ -84,6 +90,11 @@ if(uBend<0.98 && abs(vLL.y)>1.5) discard;
     c += vec3(1.0,0.72,0.3)*flash*0.10;
     c = mix(c, c*vec3(1.35,1.18,0.95)+vec3(0.05,0.03,0.0), on*0.8);
   }
+  if(uNight<0.5 && uBend>0.0){
+    gl_FragColor.rgb = c;
+    ${LIGHT}
+    c = mix(c, gl_FragColor.rgb, uBend);
+  }
   float ik = clamp((uInk*1.8 - vFar)/0.5, 0.0, 1.0);
   float lum = dot(c, vec3(0.3,0.59,0.11));
   vec3 pencil = mix(vec3(0.20,0.17,0.24), vec3(0.93,0.87,0.74), smoothstep(0.02,0.62,lum));
@@ -95,16 +106,22 @@ function filmMaterial(
   u: Uniforms,
   night: boolean,
   o: THREE.MeshBasicMaterialParameters,
+  haze = 0.13,
 ): THREE.MeshBasicMaterial {
   const m = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false, ...o });
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, u, { uNight: { value: night ? 1 : 0 } });
+    Object.assign(s.uniforms, u, { uNight: { value: night ? 1 : 0 }, uHaze: { value: haze } });
     s.vertexShader = s.vertexShader
       .replace(
         "void main() {",
         `const float R=${PLANET_RADIUS.toFixed(4)};${VERT_HEAD}void main() {`,
       )
-      .replace("#include <begin_vertex>", "vec3 transformed = bent(aGeo);");
+      .replace("#include <begin_vertex>", "vec3 transformed = bent(aGeo);")
+      .replace(
+        "#include <project_vertex>",
+        `#include <project_vertex>
+{ vec4 wp = modelMatrix * vec4(transformed, 1.0); vBall = wp.xyz - modelMatrix[3].xyz; vView = cameraPosition - wp.xyz; }`,
+      );
     s.fragmentShader = s.fragmentShader
       .replace("void main() {", `${FRAG_HEAD}void main() {`)
       .replace("#include <opaque_fragment>", FRAG_BODY);
@@ -138,7 +155,7 @@ export function FilmPlanet({
       mat: colored,
     }));
     const ground = unroll(new THREE.SphereGeometry(PLANET_RADIUS, 100, 64));
-    list.push({ geo: ground, mat: filmMaterial(u, night, { map: s.surface }) });
+    list.push({ geo: ground, mat: filmMaterial(u, night, { map: s.surface }, 0.36) });
     list.push({ geo: unroll(s.signs), mat: filmMaterial(u, night, { map: signAtlas() }) });
     list.push({
       geo: unroll(s.foliage.geometry),

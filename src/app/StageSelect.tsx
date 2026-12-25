@@ -100,6 +100,7 @@ import type { ChibiMotion } from "@/three/Chibi";
 import type { Expression } from "@/three/chibi";
 import { useProgress } from "@react-three/drei";
 import { LoadingStrip } from "@/ui/LoadingMeter";
+import { MARKS } from "@/three/planet/marks";
 import { OsakaPlanetScene } from "@/three/OsakaPlanetScene";
 import { StageAvatarOverlay } from "@/three/StageAvatarOverlay";
 import { SceneList } from "@/app/SceneList";
@@ -318,7 +319,7 @@ function DailyQuizShortcut({
     <div className="flex max-w-full min-w-0 flex-col items-start gap-1">
       <button
         type="button"
-        className={`glass flex max-w-full items-center rounded-full pt-2 pb-1.5 text-left transition hover:-translate-y-0.5 disabled:opacity-75 ${wide ? "gap-2 px-3.5" : "gap-1.5 px-3"}`}
+        className={`glass flex max-w-full items-center rounded-full bg-[#fffaf0] bg-none pt-2 pb-1.5 text-left transition enabled:hover:-translate-y-0.5 disabled:bg-none ${wide ? "gap-2 px-3.5" : "gap-1.5 px-3"}`}
         disabled={!ready}
         onClick={onOpen}
         aria-describedby={status ? statusId : undefined}
@@ -326,7 +327,10 @@ function DailyQuizShortcut({
         data-done={done ? "1" : "0"}
       >
         <GameIcon name="quiz" className={wide ? "size-5 shrink-0" : "size-4 shrink-0"} />
-        <span className={`text-ink text-xs font-extrabold ${wide ? "sm:text-sm" : ""}`}>
+        {/* まだ 押せない ときは 字を うすく する（ボタンごと 透かすと、うしろの 地球儀と 重なって 読めない） */}
+        <span
+          className={`text-xs font-extrabold ${ready ? "text-ink" : "text-[#75685c]"} ${wide ? "sm:text-sm" : ""}`}
+        >
           <RubyText text={t("daily.title")} />
         </span>
         {retry && !done && (
@@ -514,6 +518,7 @@ function StageSelectView() {
   const [enteringArea, setEnteringArea] = useState<AreaTheme | null>(null);
   const pinElsRef = useRef<Partial<Record<AreaTheme, HTMLButtonElement | null>>>({});
   const libraryPinRef = useRef<HTMLButtonElement | null>(null);
+  const markElsRef = useRef<Partial<Record<string, HTMLElement | null>>>({});
   const zoomTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -704,8 +709,9 @@ function StageSelectView() {
     navigate("/library?from=/stages");
   };
   /** 右上共通のトップメニュー（ライブラリ・修了証・アバターづくり・タイトルへ） */
+  // data-pin-avoid: 地球儀の 札が この 下に 入らない ように、よける 所の 印
   const topMenuButtons = (
-    <div className="flex flex-wrap items-center gap-2">
+    <div data-pin-avoid className="flex flex-wrap items-center gap-2">
       <button
         type="button"
         className="rounded-full border-2 border-white/90 bg-white/95 px-3.5 py-2 text-sm font-bold text-sky-950 shadow-md transition hover:-translate-y-0.5 hover:bg-amber-50 active:translate-y-0"
@@ -874,9 +880,34 @@ function StageSelectView() {
                 onHoverArea={() => undefined}
                 pinElsRef={pinElsRef}
                 libraryPinRef={libraryPinRef}
+                markElsRef={markElsRef}
                 onSelectLibrary={openLibrary}
               >
                 <div className="osaka-pins pointer-events-none absolute inset-0 z-10 overflow-hidden">
+                  {/* 名所の 名前（正面に 来た 物だけ。知らない 物の 名前と 意味が わかる ように、英語を 添える） */}
+                  {MARKS.map(({ id }) => (
+                    <span
+                      key={id}
+                      ref={(el) => {
+                        markElsRef.current[id] = el;
+                      }}
+                      data-testid={`planet-mark-${id}`}
+                      aria-hidden="true"
+                      style={{ opacity: 0 }}
+                      className="osaka-mark pointer-events-none absolute top-0 left-0 z-[5] flex flex-col items-center rounded-xl bg-[#143c4c] px-2 pt-1.5 pb-1 whitespace-nowrap text-white shadow-[0_3px_8px_#10385866] transition-opacity duration-200"
+                    >
+                      <span className="text-[11px] leading-snug font-extrabold">
+                        <RubyText text={t(`planet.mark.${id}`)} />
+                      </span>
+                      <span className="text-[10px] leading-tight font-bold">
+                        {t(`planet.markEn.${id}`)}
+                      </span>
+                      <span
+                        aria-hidden
+                        className="absolute -bottom-1 left-1/2 size-2 -translate-x-1/2 rotate-45 bg-[#143c4c]"
+                      />
+                    </span>
+                  ))}
                   {/* 図書館の 建物の 札（押すと ライブラリ。キーボードでは 上の「ライブラリ」） */}
                   <button
                     ref={libraryPinRef}
@@ -962,7 +993,7 @@ function StageSelectView() {
           <div className="osaka-hud pointer-events-none relative z-20 flex h-full flex-col justify-between px-4 py-3.5 md:px-6">
             {/* 上部ヘッダー（1280px で 1 行にすっきり収まるレイアウト） */}
             <header className="osaka-heading pointer-events-auto mx-auto flex w-full max-w-[1260px] flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div data-pin-avoid className="flex flex-wrap items-center gap-1.5">
                 <div className="glass flex items-center gap-1.5 rounded-full px-3 pt-2 pb-1.5">
                   <span className="inline-block h-2.5 w-2.5 rounded-full bg-[#24b878]" />
                   <h1 className="text-ink text-sm font-black">
@@ -1008,6 +1039,7 @@ function StageSelectView() {
                 <button
                   type="button"
                   data-testid="next-stage-shortcut"
+                  data-pin-avoid
                   data-stage={nextTask.stageId}
                   data-section={nextTask.sectionId}
                   className="osaka-next-task pointer-events-auto flex min-h-12 min-w-0 items-center gap-2 rounded-2xl border-2 border-white bg-[#fff2c4] px-3 py-2 text-left text-sm font-black text-[#183f50] shadow-md hover:bg-white focus-visible:outline-4 focus-visible:outline-[#184985]"
@@ -1034,7 +1066,10 @@ function StageSelectView() {
                   </span>
                 </button>
               )}
-              <div className="osaka-task-extras flex min-w-0 flex-wrap items-center gap-2">
+              <div
+                data-pin-avoid
+                className="osaka-task-extras flex min-w-0 flex-wrap items-center gap-2"
+              >
                 <NippoResume />
                 {reviewTask && (
                   <button
@@ -1046,7 +1081,7 @@ function StageSelectView() {
                     <RubyText text={t("select.chapters")} />
                   </button>
                 )}
-                <div className="osaka-drag-hint pointer-events-auto flex items-center gap-2 rounded-full border-2 border-white/90 bg-[#235d6e]/90 px-3 pt-2 pb-1.5 text-xs font-extrabold text-white shadow-md">
+                <div className="osaka-drag-hint pointer-events-auto flex items-center gap-2 rounded-full border-2 border-white bg-[#235d6e] px-3 pt-2 pb-1.5 text-xs font-extrabold text-white shadow-md">
                   <span aria-hidden>🌏</span>
                   <RubyText text={t("select.planetDrag")} />
                 </div>
@@ -1057,7 +1092,10 @@ function StageSelectView() {
             <div className="osaka-footer mx-auto mt-auto flex w-full max-w-[1260px] flex-col gap-2">
               <div className="osaka-guide flex flex-wrap items-end justify-between gap-2">
                 {/* 左下：ネクマックスの案内 ＋ 今日の5問・なぜ？ */}
-                <div className="pointer-events-auto flex flex-wrap items-center gap-2">
+                <div
+                  data-pin-avoid
+                  className="pointer-events-auto flex flex-wrap items-center gap-2"
+                >
                   <div className="glass-rainbow flex items-center gap-2 rounded-full px-3.5 py-1.5">
                     <img
                       src={`${BASE}img/nexmax/guide.webp`}
@@ -1109,7 +1147,7 @@ function StageSelectView() {
                     </button>
                   )}
                   <div
-                    className="flex items-center gap-2 rounded-full border-2 border-[#d9c3f0] bg-[#f8f1ff]/95 px-3.5 pt-2 pb-1.5 shadow"
+                    className="flex items-center gap-2 rounded-full border-2 border-[#d9c3f0] bg-[#f8f1ff] px-3.5 pt-2 pb-1.5 shadow"
                     data-testid="select-whys"
                     data-found={whysFound}
                   >
@@ -1131,6 +1169,7 @@ function StageSelectView() {
               {/* エリアのクイック選択バー（広い画面は右側、狭い画面は下。1回目クリックで地球が回転＆吹き出し表示、再度クリックでズームイン） */}
               <nav
                 aria-label={t("select.areaNav")}
+                data-pin-avoid
                 className="osaka-route pointer-events-auto grid grid-cols-2 gap-2 sm:grid-cols-4"
               >
                 {townAreas.map((area) => {

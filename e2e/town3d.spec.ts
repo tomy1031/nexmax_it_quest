@@ -144,6 +144,50 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await page.waitForTimeout(400);
   await page.screenshot({ path: "e2e-screens/town3d-planet.png" });
 
+  // どの 向きに 回しても、エリアと 名所の 札が 画面の ボタンの 下に 入らない。名所の 名前も 出る
+  const names = new Set<string>();
+  for (const [y, x] of [
+    [-0.02, 0.05],
+    [0.9, 0.1],
+    [2.5, 0.1],
+    [-2.8, 0.15],
+    [0, 0.6],
+    [0, -0.6],
+  ] as const) {
+    const look = () =>
+      page.evaluate(
+        ([ry, rx]) => {
+          (
+            window as unknown as { __planet: { spin: (y: number, x: number) => void } }
+          ).__planet.spin(ry!, rx!);
+          const on = (el: Element) => Number(getComputedStyle(el).opacity) > 0.9;
+          const labels = Array.from(document.querySelectorAll(".osaka-pins > *")).filter(on);
+          const under = labels.filter((el) => {
+            const r = el.getBoundingClientRect();
+            return Array.from(document.querySelectorAll("[data-pin-avoid]")).some((o) => {
+              const b = o.getBoundingClientRect();
+              return (
+                r.left < b.right - 1 &&
+                b.left < r.right - 1 &&
+                r.top < b.bottom - 1 &&
+                b.top < r.bottom - 1
+              );
+            });
+          });
+          const id = (el: Element) => el.getAttribute("data-testid") ?? "";
+          return { shown: labels.map(id), under: under.map(id) };
+        },
+        [y, x],
+      );
+    await look();
+    await page.waitForTimeout(900);
+    await expect.poll(async () => (await look()).under).toEqual([]);
+    for (const id of (await look()).shown) names.add(id);
+  }
+  expect([...names]).toEqual(
+    expect.arrayContaining(["planet-mark-castle", "planet-mark-kofun", "planet-area-join"]),
+  );
+
   // 2. エリア1 を 1回目クリックすると地球儀が回転して説明が広がり、2回目クリックでステージ選択画面へ移る
   await page.getByTestId("area-tab-join").click();
   await expect(page.getByTestId("osaka-planet-screen")).toBeVisible();
