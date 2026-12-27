@@ -638,7 +638,8 @@
       "more": "骨や こしが 痛い ときは 整形外科です。どこへ 行くか 分からない ときも、まず 内科で 聞けます。",
       "en": "Clinics are divided by department. For a cold or fever, go to naika (internal medicine). Teeth: shika (dentist). Eyes: ganka. Bones or back pain: seikei-geka (orthopedics). If you are not sure where to go, you can start at naika.",
       "image": "/img/tips/shinryoka.webp",
-      "pose": "guide"
+      "pose": "guide",
+      "shelf": "komatta"
     },
     {
       "id": "hokensho",
@@ -647,7 +648,8 @@
       "more": "保険が あると、多くの 人は 全部の お金の 3割を 払います。初めての 病院では「初めてです」と 言います。",
       "en": "At the clinic reception, show your My Number card registered as a health insurance card (or a 'shikaku kakuninsho' certificate). With insurance, most people pay 30% of the cost. At a clinic you visit for the first time, say 'hajimete desu'.",
       "image": "/img/tips/hokensho.webp",
-      "pose": "guide"
+      "pose": "guide",
+      "shelf": "komatta"
     },
     {
       "id": "shohosen",
@@ -656,7 +658,8 @@
       "more": "もらった 今日が 1日目です。土曜日と 日曜日も 数えます。薬局にも、マイナ保険証を 持って 行きます。",
       "en": "A prescription can be used within 4 days, counting the day you got it. Weekends and holidays count too. Take it to a pharmacy with your insurance card.",
       "image": "/img/tips/shohosen.webp",
-      "pose": "guide"
+      "pose": "guide",
+      "shelf": "komatta"
     },
     {
       "id": "waribiki",
@@ -737,7 +740,8 @@
       "more": "外国から 来た 人は、在留カードを 持って 行きます。お金は かかりません。",
       "en": "When you move into a new home, report your address at the ward office within 14 days. If you came from abroad, bring your residence card. There is no fee. Filing the moving-in notification with your card also counts as reporting your new address to immigration.",
       "image": "/img/tips/kuyakusho.webp",
-      "pose": "guide"
+      "pose": "guide",
+      "shelf": "komatta"
     },
     {
       "id": "zairyu-card",
@@ -746,7 +750,8 @@
       "more": "在留カードは、いつも 持って いる 決まりです。",
       "en": "When your address changes, the new address and the date are written in the address column on the back of your residence card. People aged 16 and over must always carry their residence card.",
       "image": "/img/tips/zairyu-card.webp",
-      "pose": "guide"
+      "pose": "guide",
+      "shelf": "komatta"
     },
     {
       "id": "my-number",
@@ -755,7 +760,8 @@
       "more": "はじめて 住民登録を すると、紙で 知らせが 来ます。大事に しまいましょう。",
       "en": "My Number is a 12-digit number given to each resident of Japan, including foreign residents. When you register as a resident for the first time, you get a paper notice with your number. It is used for tax and social security, so keep it safe.",
       "image": "/img/tips/my-number.webp",
-      "pose": "guide"
+      "pose": "guide",
+      "shelf": "komatta"
     },
     {
       "id": "juminhyo",
@@ -764,7 +770,8 @@
       "more": "区役所の 窓口で たのむと、もらえます。お金が かかります。",
       "en": "A copy of your resident record (juminhyo) shows where you live. Companies and banks often ask for one, for example when you join a company or open an account. You can get a copy at the ward office window for a small fee. It shows both the date you moved in and the date you reported it.",
       "image": "/img/tips/juminhyo.webp",
-      "pose": "guide"
+      "pose": "guide",
+      "shelf": "komatta"
     },
     {
       "id": "ginko",
@@ -773,7 +780,8 @@
       "more": "要る 物は 銀行に よって ちがいます。",
       "en": "To open a bank account, bring your residence card and have a phone number. You sign with a personal seal (inkan) or, at many banks, with your signature. What you need is different at each bank, so check before you go.",
       "image": "/img/tips/ginko.webp",
-      "pose": "guide"
+      "pose": "guide",
+      "shelf": "komatta"
     },
     {
       "id": "ansho",
@@ -791,7 +799,8 @@
       "more": "通帳か キャッシュカードで、入った お金を 見られます。",
       "en": "Japanese companies usually pay salaries by bank transfer (furikomi). Tell your company your bank name, branch number and account number. You can check the payment in your bankbook or at an ATM with your cash card.",
       "image": "/img/tips/furikomi.webp",
-      "pose": "guide"
+      "pose": "guide",
+      "shelf": "komatta"
     },
     {
       "id": "gomi",
@@ -809,7 +818,8 @@
       "more": "電池は、スーパーや 区役所の 回収ボックスに 入れます。",
       "en": "Osaka City sorts household garbage into ordinary garbage (kitchen waste etc.), plastics (including PET bottle caps and labels), cans/bottles/PET bottles, and paper/clothes. Rinse containers and open milk cartons. Dry-cell batteries go into the collection boxes at ward offices and supermarkets, not into the garbage.",
       "image": "/img/tips/bunbetsu.webp",
-      "pose": "guide"
+      "pose": "guide",
+      "shelf": "komatta"
     },
     {
       "id": "nittei-mail",
@@ -845,7 +855,8 @@
       "more": "毎月 2回、練習で 使えます。",
       "en": "After a big disaster, phone lines get very busy. Call 171 to record a voice message (up to 30 seconds) for your family's phone number, and they can play it back. You can try it for practice on the 1st and 15th of every month.",
       "image": "/img/tips/dengon171.webp",
-      "pose": "guide"
+      "pose": "guide",
+      "shelf": "komatta"
     },
     {
       "id": "sonae",
@@ -854,7 +865,8 @@
       "more": "食べ物・ライト・モバイルバッテリーも 用意します。",
       "en": "Keep drinking water at home: about 3 liters per person per day is the guide. Also keep food you can store, a flashlight and a phone charger or mobile battery. Osaka City suggests preparing to live on your own supplies until help arrives.",
       "image": "/img/tips/sonae.webp",
-      "pose": "guide"
+      "pose": "guide",
+      "shelf": "komatta"
     },
     {
       "id": "sonae-kagu",
@@ -872,7 +884,8 @@
       "more": "郵便局に ある のは 1週間です。過ぎると、送った 人に もどります。",
       "en": "When nobody is home, the carrier takes the item back and leaves a missed-delivery notice (fuzai-hyo) in your mailbox. Japan Post keeps it for 7 days from the first delivery. If you do not ask for redelivery or pick it up by then, it goes back to the sender. Bank cash cards are often sent as registered mail that cannot be forwarded, so do not ignore the notice.",
       "image": "/img/tips/fuzaihyo.webp",
-      "pose": "guide"
+      "pose": "guide",
+      "shelf": "komatta"
     },
     {
       "id": "ayashii-mail",
@@ -908,7 +921,8 @@
       "more": "受け取る とき、在留カード などを 見せます。",
       "en": "Some mail, such as some credit cards, comes as 'honnin-gentei uketori' (restricted delivery). Only the person whose name is on it can receive it, and you must show an official ID such as your residence card (zairyu card). The name and address on the ID must match.",
       "image": "/img/tips/honnin.webp",
-      "pose": "guide"
+      "pose": "guide",
+      "shelf": "komatta"
     },
     {
       "id": "skillsheet-honest",
@@ -1456,7 +1470,8 @@
       "more": "家族 一人ずつの 記録が 要ります。お母さんと お父さんに 送る ときは、別べつに 送ると 分かりやすいです。",
       "en": "To claim family living abroad as dependents, your company needs papers proving the relationship, records of money sent to each person that year, and Japanese translations. For family aged 30 to 69 the total must be 380,000 yen or more per person per year, unless they study abroad or have a disability. (Checked December 2026, rules for 2026)",
       "image": "/img/nexmax/guide.webp",
-      "pose": "guide"
+      "pose": "guide",
+      "shelf": "komatta"
     },
     {
       "id": "nenmatsu-juminzei",
@@ -1483,7 +1498,8 @@
       "more": "14の 言葉が あります。インターネットで 読めます。日本語の 本には、ふりがなが あります。",
       "en": "Japan's Ministry of Land, Infrastructure, Transport and Tourism publishes an 'Apartment Search Guidebook' for foreigners in 14 languages, including Khmer. You can read it on the ministry's website. The Japanese version has furigana.",
       "image": "/img/tips/heya-hon.webp",
-      "pose": "cheer"
+      "pose": "cheer",
+      "shelf": "komatta"
     },
     {
       "id": "shikikin",
@@ -1510,7 +1526,8 @@
       "more": "0570-090911（平日 9時から 17時）。英語など、10の 言葉で 話せます。",
       "en": "If you are refused a room because you are a foreigner, you can consult the Legal Affairs Bureau: Foreign Language Human Rights Hotline 0570-090911 (weekdays 9:00-17:00, ten languages including English). Khmer is not included, so use English or ask someone who can help.",
       "image": "/img/tips/heya-sodan.webp",
-      "pose": "guide"
+      "pose": "guide",
+      "shelf": "komatta"
     },
     {
       "id": "keihi",

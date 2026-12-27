@@ -728,6 +728,8 @@ export const tip = z.object({
   /** 絵: 3D の部品を撮った絵か、ネクマックスの絵。 */
   image: z.string(),
   pose: nexmaxPose.optional(),
+  /** 「困った ときに 見る」の 棚に 置く（ステージで 見て いなくても、豆知識ずかんで 読める）。 */
+  shelf: z.literal("komatta").optional(),
 });
 export const tipsFile = z.object({ $comment: z.string().optional(), tips: z.array(tip) });
 export type Tip = z.infer<typeof tip>;

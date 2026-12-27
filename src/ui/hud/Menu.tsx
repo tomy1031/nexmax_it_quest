@@ -24,6 +24,7 @@ import { MemoList } from "@/ui/hud/MemoPanel";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
 import { wornNow } from "@/stages/wear";
 import { TIPS, TipView } from "@/ui/hud/TipCard";
+import { TipShelf } from "@/ui/hud/TipShelf";
 import { useMarine } from "@/lib/marine";
 import { BASHO, isBasho, NAZE, whyById } from "@/lib/whys";
 import { WordBook } from "@/ui/hud/WordBook";
@@ -291,13 +292,14 @@ export function Menu({
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   <WhyShelf onOpen={setOpenWhy} kind="basho" />
                   <WhyShelf onOpen={setOpenWhy} kind="why" />
+                  <TipShelf onOpen={setOpenTip} />
                   {tipsSeen.length === 0 && (
                     <p className="text-cocoa font-bold">
                       <RubyText text={t("menu.empty")} />
                     </p>
                   )}
                   {tipsSeen.map((id) =>
-                    TIPS[id] ? (
+                    TIPS[id] && !TIPS[id].shelf ? (
                       <button
                         key={id}
                         type="button"
