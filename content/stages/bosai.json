@@ -502,13 +502,7 @@
         },
         {
           "t": "focus",
-          "target": "annai-tsunami"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "波の マークは、津波避難ビルです。",
-          "pose": "guide"
+          "target": "annai-basho"
         },
         {
           "t": "choice",
@@ -551,6 +545,16 @@
               ]
             }
           ]
+        },
+        {
+          "t": "focus",
+          "target": "annai-tsunami"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "波の マークは、津波避難ビルです。",
+          "pose": "guide"
         },
         {
           "t": "say",
