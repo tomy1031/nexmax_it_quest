@@ -104,7 +104,7 @@ import {
 import { CiBoard, KanbanBoard, WallCalendar } from "@/stages/stage2/office-wall";
 import { useTester } from "@/stages/stage2/tester-store";
 import { Chibi, type ChibiHolding, type ChibiMotion } from "@/three/Chibi";
-import { npcLook } from "@/three/Crowd";
+import { hideNearCamera, npcLook } from "@/three/Crowd";
 import { MarineScreen, useMarineBoard } from "@/stages/juta/MarineBoard";
 import { Interactable } from "@/three/Interactable";
 import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
@@ -1157,6 +1157,7 @@ function Strolling() {
     const forward = tt < span;
     g.position.x = path[0][0] + (forward ? tt : span * 2 - tt);
     g.rotation.y = forward ? Math.PI / 2 : -Math.PI / 2;
+    hideNearCamera(g, s.camera);
   });
   return (
     <group ref={ref} position={path[0]}>

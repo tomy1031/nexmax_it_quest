@@ -152,6 +152,13 @@ export function Walkers({ people, seed = 0 }: { people: WalkerSpec[]; seed?: num
 /** カメラに これより 近い 歩く 人は 出さない（頭が 画面を ふさがない ように。m）。 */
 const TOO_CLOSE = 2.2;
 
+/** 歩く 人が カメラに 近すぎる 間だけ 隠す。出たり 消えたり しない ように、もどる のは 少し 離れてから。 */
+export function hideNearCamera(g: THREE.Object3D, camera: THREE.Camera): void {
+  const e = camera.matrixWorld.elements;
+  const near = Math.hypot(e[12]! - g.position.x, e[13]! - 1.1, e[14]! - g.position.z);
+  g.visible = near > (g.visible ? TOO_CLOSE : TOO_CLOSE + 0.3);
+}
+
 function Walker({ spec, index }: { spec: WalkerSpec; index: number }) {
   const group = useRef<THREE.Group>(null);
   const cfg = useMemo<AvatarConfig>(() => {
@@ -180,10 +187,7 @@ function Walker({ spec, index }: { spec: WalkerSpec; index: number }) {
       0,
       spec.from[1] + (spec.to[1] - spec.from[1]) * s.u,
     );
-    const e = camera.matrixWorld.elements;
-    const near = Math.hypot(e[12]! - g.position.x, e[13]! - 1.1, e[14]! - g.position.z);
-    // 出たり 消えたり しない ように、もどる のは 少し 離れてから
-    g.visible = near > (g.visible ? TOO_CLOSE : TOO_CLOSE + 0.3);
+    hideNearCamera(g, camera);
     const want = Math.atan2(dx, dz);
     let diff = want - g.rotation.y;
     while (diff > Math.PI) diff -= Math.PI * 2;
