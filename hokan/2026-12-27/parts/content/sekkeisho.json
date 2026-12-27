@@ -1,0 +1,85 @@
+[
+  {
+    "path": "/hyo/rows[id=name]/needFix",
+    "value": "不正解です。名前が ないと、だれの 予約か 分かりません。"
+  },
+  {
+    "path": "/hyo/rows[id=date]/needFix",
+    "value": "不正解です。日が ないと、席を 用意できません。"
+  },
+  {
+    "path": "/hyo/rows[id=time]/needFix",
+    "value": "不正解です。時間が ないと、いつ 来るか 分かりません。"
+  },
+  {
+    "path": "/hyo/rows[id=people]/needFix",
+    "value": "不正解です。人数が ないと、席を 決められません。"
+  },
+  {
+    "path": "/hyo/rows[id=phone]/needFix",
+    "value": "不正解です。電話が ないと、店から 連絡できません。"
+  },
+  {
+    "path": "/mitsumori",
+    "value": {
+      "$comment": "形は content/seiri.json の estimate と 同じ（前と 同じ 表）。2枚で 3日 ＋ 1日 ＝ 4日、4 × 50,000円 ＝ 200,000円。",
+      "lead": "前と 同じ 表です。自分で 出しましょう。",
+      "base": {
+        "label": "前に 作った 会社の 紹介の ページ",
+        "days": 2,
+        "blocks": 4
+      },
+      "perDay": 50000,
+      "sizes": {
+        "big": 3,
+        "same": 2,
+        "small": 1
+      },
+      "pages": [
+        {
+          "id": "yoyaku",
+          "icon": "📅",
+          "label": "予約の ページ",
+          "size": "big",
+          "blocks": 6
+        },
+        {
+          "id": "kakunin",
+          "icon": "🔎",
+          "label": "予約の 確認ページ",
+          "size": "small",
+          "blocks": 2
+        }
+      ],
+      "answer": {
+        "days": 4,
+        "yen": 200000
+      },
+      "ok": "正解です。4日で、200,000円です。",
+      "fixDays": "不正解です。2枚の 日数を 足しましょう。",
+      "fixYen": "不正解です。日数に、1日の 値段を かけましょう。",
+      "ladder": {
+        "words": [
+          "kijun",
+          "nissu"
+        ],
+        "look": {
+          "target": "seiri-base",
+          "text": "左の 基準の ページと、長さを くらべましょう。"
+        },
+        "near": "大きい ページは 3日、小さい ページは 1日です。"
+      },
+      "ladderTotal": {
+        "words": [
+          "gokei",
+          "kingaku"
+        ],
+        "look": {
+          "target": "seiri-table",
+          "text": "表の 日数を、全部 足しましょう。"
+        },
+        "near": "合計の 日数に、1日の 値段を かけます。"
+      }
+    }
+  }
+]

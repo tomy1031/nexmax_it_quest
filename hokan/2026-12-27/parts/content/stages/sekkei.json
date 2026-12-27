@@ -1,0 +1,165 @@
+[
+  {
+    "path": "/chapters[no=3]",
+    "value": {
+      "no": 3,
+      "title": "見積もりを 出す"
+    }
+  },
+  {
+    "path": "/chapters[no=4]",
+    "value": {
+      "no": 4,
+      "title": "社長に 確かめる"
+    }
+  },
+  {
+    "path": "/sections[id=s02-ticket]",
+    "value": {
+      "id": "s02-ticket",
+      "chapter": 2,
+      "title": "チケットも 直す",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": [
+        "ticket",
+        "kakunin"
+      ],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "設計書を 読みました。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "チケットも、同じですか。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で チケットを 見よう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": [
+            "右の 島の、光って いる 席を クリックしましょう。"
+          ]
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
+        {
+          "t": "panel",
+          "id": "tickets",
+          "mode": "aoba-30"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    }
+  },
+  {
+    "path": "/sections[id=s03-mitsumori]",
+    "value": {
+      "id": "s03-mitsumori",
+      "chapter": 3,
+      "title": "見積もりを 出す",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": [
+        "mitsumori",
+        "kijun",
+        "gokei",
+        "kingaku"
+      ],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "次は、見積もりです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "予約の ページと、確認ページの 2枚です。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で 見積もりを 出そう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": [
+            "右の 島の、光って いる 席を クリックしましょう。"
+          ]
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
+        {
+          "t": "panel",
+          "id": "sekkeisho",
+          "mode": "mitsumori"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "4日で、200,000円です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "1人で 出せましたね。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    }
+  }
+]

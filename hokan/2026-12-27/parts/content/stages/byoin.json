@@ -1,0 +1,301 @@
+[
+  {
+    "path": "/chapters[no=4]",
+    "value": {
+      "no": 4,
+      "title": "会計と 処方せん"
+    }
+  },
+  {
+    "path": "/sections[id=s03-uketsuke]",
+    "value": {
+      "id": "s03-uketsuke",
+      "chapter": 2,
+      "title": "受付で 保険証を 出す",
+      "scene": "clinic",
+      "spawn": "uketsuke-stand",
+      "words": [
+        "uketsuke",
+        "hokensho"
+      ],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "focus",
+          "target": "reception"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "こんにちは。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "初めての 病院では「初めてです」と 言います。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "byoin-uketsuke"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "では、マイナ保険証を お願いします。"
+        },
+        {
+          "t": "tip",
+          "id": "hokensho"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "受付の カードリーダーに カードを 置こう",
+          "target": "card-reader",
+          "arrow": true,
+          "hints": [
+            "受付の 台の 上の 小さい 機械です。"
+          ]
+        },
+        {
+          "t": "wait",
+          "event": "click:card-reader"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "card-read"
+        },
+        {
+          "t": "focus",
+          "target": "reader"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "カメラに 顔を 向けます。",
+          "pose": "guide"
+        },
+        {
+          "t": "sfx",
+          "id": "ok"
+        },
+        {
+          "t": "fx",
+          "id": "card-ok"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "「確認 できました」と 出ました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "田中さんは、保険証を 家に 忘れました。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "その ときは、お金を 全部 払いました。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "保険証は、いつも 持って 行きましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "focus",
+          "target": "reception"
+        },
+        {
+          "t": "fx",
+          "id": "clipboard"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "初めての 方は、問診票を お願いします。"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "いすで 書いて、受付に 出して ください。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    }
+  },
+  {
+    "path": "/sections[id=s04-monshin]",
+    "value": {
+      "id": "s04-monshin",
+      "chapter": 2,
+      "title": "問診票を 書く",
+      "scene": "clinic",
+      "spawn": "uketsuke-stand",
+      "words": [
+        "monshinhyo",
+        "shojo"
+      ],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "fx",
+          "id": "clipboard"
+        },
+        {
+          "t": "objective",
+          "text": "待合室の いすに すわろう",
+          "target": "bench",
+          "arrow": true,
+          "hints": [
+            "左の 水色の いすです。"
+          ]
+        },
+        {
+          "t": "wait",
+          "event": "click:bench"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "bench-seat"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "自分の 症状を、自分で 書きます。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "けさの メモを 見て 書きましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "panel",
+          "id": "form",
+          "mode": "monshin"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "薬の ことも 書けましたね。",
+          "pose": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "受付の 台の「？」も 見て みましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "pose",
+          "pose": "stand",
+          "anchor": "bench"
+        },
+        {
+          "t": "objective",
+          "text": "受付に 問診票を 出そう",
+          "target": "uketsuke",
+          "arrow": true,
+          "hints": [
+            "上に「受付」の 札が あります。"
+          ]
+        },
+        {
+          "t": "wait",
+          "event": "click:uketsuke"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "hand-in"
+        },
+        {
+          "t": "focus",
+          "target": "reception"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "ありがとうございます。12番の 札です。"
+        },
+        {
+          "t": "say",
+          "who": "reception",
+          "text": "お呼びしますので、お待ち ください。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "いすに すわって 待とう",
+          "target": "bench",
+          "arrow": true,
+          "hints": [
+            "左の 水色の いすです。"
+          ]
+        },
+        {
+          "t": "wait",
+          "event": "click:bench"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "bench-seat"
+        },
+        {
+          "t": "fx",
+          "id": "calling"
+        },
+        {
+          "t": "focus",
+          "target": "call-board"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "画面と 声で 呼ばれます。よく 聞きましょう。",
+          "pose": "listen"
+        },
+        {
+          "t": "pause",
+          "ms": 2000
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    }
+  }
+]

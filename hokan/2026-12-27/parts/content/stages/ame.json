@@ -1,0 +1,51 @@
+[
+  {
+    "path": "/sections[id=a02-street]",
+    "value": {
+      "id": "a02-street",
+      "chapter": 1,
+      "title": "雨の 道",
+      "scene": "street-rain",
+      "spawn": "home-door",
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "すごい 雨……。くつが ぬれる。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "みんな 傘を さして 歩いて います。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "今日は 信号が 青です。そのまま 行きましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "メトロの 入口まで 行こう",
+          "target": "metro-entrance",
+          "hints": [
+            "道を まっすぐ 行きましょう。",
+            "信号を わたった 先の 入口です。"
+          ]
+        },
+        {
+          "t": "wait",
+          "event": "click:metro-entrance"
+        },
+        {
+          "t": "clear-objective"
+        }
+      ]
+    }
+  }
+]

@@ -17,3 +17,23 @@ export function isBasho(id: string): boolean {
 export const NAZE = WHYS.filter((w) => !isBasho(w.id));
 /** 町の 場所だけ。 */
 export const BASHO = WHYS.filter((w) => isBasho(w.id));
+
+/** 1つの ステージの 中だけに ある「なぜ？」。先生が その ステージを 隠すと 見つけられないので、数に 入れない。 */
+const ONLY_IN: Readonly<Record<string, string>> = {
+  "kyuryo-koza": "kyuryo",
+  hikareru: "kyuryo",
+  juminzei: "kyuryo",
+};
+
+/**
+ * 「見つけた 数 / 全部」。今 ある 物だけ 数える（外した「なぜ？」は、前に 見つけて いても 数えない）。
+ * 隠した ステージの 物は、もう 見つけた 人だけ 数に 入れる。
+ */
+export function whyCount(
+  found: readonly string[],
+  isHidden: (stage: string) => boolean = () => false,
+): { found: number; all: number } {
+  const seen = new Set(found);
+  const list = WHYS.filter((w) => seen.has(w.id) || !ONLY_IN[w.id] || !isHidden(ONLY_IN[w.id]!));
+  return { found: list.filter((w) => seen.has(w.id)).length, all: list.length };
+}
