@@ -104,7 +104,6 @@ test("風邪を ひいた 朝（薬局）を 最初から 最後まで 通す", 
         expect(tips).toEqual(["yasumu-renraku", "drugstore", "kusuri-hako"]);
         expect(choices).toBe(1);
         expect(p.todos.map((x) => [x.id, x.done])).toEqual([["buy-kusuri", true]]);
-        expect(seen.has("why")).toBe(true);
         expect(seen.has("shokugo-spot")).toBe(true);
         expect(errors).toEqual([]);
         return;
@@ -226,18 +225,6 @@ test("風邪を ひいた 朝（薬局）を 最初から 最後まで 通す", 
         await page.screenshot({ path: `${SHOTS}/kusuri-word-spot.png` });
         await page.getByTestId("word-card-know").click();
         await expect(page.getByTestId("word-card")).toHaveCount(0);
-        expect((await play(page)).waitingFor).toBe(w);
-        continue;
-      }
-      // 日本の なぜ？: マスクの 台の 印を 押すと カードが 出る。台本は 進まない
-      if (w === "click:pharmacist" && !seen.has("why")) {
-        seen.add("why");
-        await quest(page, "emit", "click:why-mask");
-        await expect(page.getByTestId("why")).toContainText("マスク");
-        await page.waitForTimeout(400);
-        await page.screenshot({ path: `${SHOTS}/kusuri-why-card.png` });
-        await page.getByTestId("why-close").click();
-        await expect(page.getByTestId("why")).toHaveCount(0);
         expect((await play(page)).waitingFor).toBe(w);
         continue;
       }

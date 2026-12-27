@@ -187,7 +187,7 @@ async function runToEnd(page: Page, tag: string, live: boolean): Promise<Run> {
         ["まだ 熱が", "thermo"],
         ["4つ あります", "kanban"],
         ["顔で 分かる", "reader"],
-        ["わたしの 名前", "call-me"],
+        ["わたしの 番です", "call-me"],
         ["あーーん", "doctor"],
         ["3割", "kaikei"],
       ] as const)
@@ -223,7 +223,7 @@ async function runToEnd(page: Page, tag: string, live: boolean): Promise<Run> {
         await expect(page.getByTestId("word-card")).toHaveCount(0);
         expect((await play(page)).waitingFor).toBe(w);
       }
-      // 日本の なぜ？: 問診票の 台・医者の 机・会計の トレー。台本は 進まない
+      // 日本の なぜ？: 医者の 机・会計の トレー。台本は 進まない
       for (const [when, why] of [
         ["click:shinsatsu-out", "why-odaijini"],
         ["click:door-out", "why-yakkyoku"],

@@ -8,7 +8,6 @@ import { FLAT, glowMaterial } from "@/factory/kit";
 import { Prop } from "@/factory/props";
 import { drawRuby, measureRuby } from "@/factory/text-canvas";
 import { ShopOutside } from "@/factory/town-backdrop";
-import { getWrittenName } from "@/lib/paper-form";
 import { speakJa } from "@/lib/speak";
 import { DEFAULT_AVATAR, useGame, type AvatarConfig } from "@/lib/store";
 import { fill, t, type UiKey } from "@/lib/t";
@@ -192,7 +191,12 @@ export function ClinicScene() {
         look: [kanbanFace[0], 1.7, kanbanFace[2]],
         fov: 46,
       },
-      "kanban-side": sideShot(kanbanFace, [0, 1], 2.3, 0.15, 0.55),
+      // どこへ 行くか 選ぶ 間（選ぶ 窓の 上に、板の ぜんぶの 行と 体の 所の 字が 見える）
+      "kanban-side": {
+        pos: [kanbanFace[0], 1.55, kanbanFace[2] + 2.95],
+        look: [kanbanFace[0], 1.47, kanbanFace[2]],
+        fov: 50,
+      },
       // 受付（自分と 受付の 人が ならんで 見える）
       reception: {
         pos: [RECEPTION_POS[0] - 1.6, 1.75, 3.3],
@@ -758,14 +762,14 @@ function CallBoard({ calls }: { calls: number }) {
   );
 }
 
-/** 処方せん（作り物の 形）。名前は 学生が 問診票に 書いた フリガナ。薬の 名前は 字に しない（線だけ）。 */
+/** 処方せん（作り物の 形）。名前は 学生が はじめに 書いた 名前。薬の 名前は 字に しない（線だけ）。 */
 function Prescription() {
   const title = t("byoin.rx.title");
   const sign = t("byoin.sign");
   const patient = t("byoin.rx.patient");
   const drug = t("byoin.rx.drug");
   const limit = t("byoin.rx.limit");
-  const name = getWrittenName();
+  const name = useGame((s) => s.profile.name);
   return (
     <CanvasPanel
       width={RX_W}

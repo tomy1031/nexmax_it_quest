@@ -12,9 +12,12 @@ describe("病院の 診察の 答え（キーが 無い 人）", () => {
   });
 
   it("いつから・何度", () => {
-    // 薬局の 朝（12日）から 始まって いるので、今日（14日）から 見て「おととい」
+    // 薬局の 朝（5日）から 始まって いるので、今日（7日）から 見て「おととい」
     expect(checkSince("おとといの朝から").ok).toBe(true);
-    expect(checkSince("7月12日から").ok).toBe(true);
+    expect(checkSince("7月5日から").ok).toBe(true);
+    expect(checkSince("7月５日の朝").ok).toBe(true);
+    for (const s of ["7月15日から", "25日です", "十五日から", "12日前から", "いつからですか"])
+      expect(checkSince(s), s).toEqual({ ok: false, fix: "mform.e.since" });
     expect(checkSince("昨日の夜から")).toEqual({ ok: false, fix: "mform.e.since" });
     expect(checkSince("今日から")).toEqual({ ok: false, fix: "mform.e.since" });
     expect(checkDegree("37.8度です").ok).toBe(true);
