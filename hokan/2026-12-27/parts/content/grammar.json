@@ -1,0 +1,60 @@
+[
+  {
+    "path": "/items[id=add-te-itadakemasenka]",
+    "value": {
+      "id": "add-te-itadakemasenka",
+      "pattern": "〜て いただけませんか",
+      "category": "polite",
+      "easy": "とても ていねいに お願いします。",
+      "en": "could you please ...? (negative question)",
+      "used": {
+        "text": "教えて いただけませんか。",
+        "where": "読み物・相談"
+      },
+      "example": "資料を 送って いただけませんか。",
+      "minna": 26
+    }
+  },
+  {
+    "path": "/items[id=add-usability]",
+    "value": {
+      "id": "add-usability",
+      "pattern": "〜やすい（使う とき）",
+      "category": "work",
+      "easy": "かんたんに できると 伝えます。",
+      "en": "easy to ...",
+      "used": {
+        "text": "とても 使いやすいです。",
+        "where": "セキュリティ"
+      },
+      "example": "大きい ボタンは 押しやすいです。",
+      "minna": 44
+    }
+  },
+  {
+    "path": "/items[id=add-o-machi]",
+    "value": {
+      "id": "add-o-machi",
+      "pattern": "お〜ください",
+      "category": "polite",
+      "easy": "ていねいに 待つ ように お願いします。",
+      "en": "please ... (honorific)",
+      "used": {
+        "text": "少々 お待ち ください。",
+        "where": "会話のヒント"
+      },
+      "example": "こちらで 少し お待ち ください。",
+      "minna": 49
+    }
+  },
+  {
+    "path": "/items[id=te-itadakemasuka]/reference",
+    "value": {
+      "kind": "related",
+      "lessons": [
+        26
+      ],
+      "note": "「ますか」と「ませんか」を 比べます。"
+    }
+  }
+]

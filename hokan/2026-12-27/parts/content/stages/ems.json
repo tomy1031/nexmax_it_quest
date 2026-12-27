@@ -1,0 +1,142 @@
+[
+  {
+    "path": "/chapters[no=4]",
+    "value": {
+      "no": 4,
+      "title": "番号で 調べる"
+    }
+  },
+  {
+    "path": "/words[word=税関]",
+    "value": {
+      "word": "税関",
+      "en": "customs"
+    }
+  },
+  {
+    "path": "/sections[id=s02-kaku]",
+    "value": {
+      "id": "s02-kaku",
+      "chapter": 2,
+      "title": "中身を 書く",
+      "scene": "home",
+      "spawn": "ems-living",
+      "words": [
+        "zeikan",
+        "kuwashii"
+      ],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "casual"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "次は、箱に はる 紙を 作ります。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "手で 書くのでは ありません。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "ネットの「国際郵便マイページ」で 作ります。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "パソコンを 開こう",
+          "target": "pc",
+          "arrow": true,
+          "hints": [
+            "窓の 前の 机です。",
+            "机の 上の パソコンを クリックします。"
+          ]
+        },
+        {
+          "t": "wait",
+          "event": "click:pc"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "pc"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "山田さんは「Gift」と だけ 書きました。",
+          "pose": "listen"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "箱は、山田さんの 家に もどって きました。",
+          "pose": "listen"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "panel",
+          "id": "kurashi",
+          "mode": "ems-naiyo"
+        },
+        {
+          "t": "fx",
+          "id": "label"
+        },
+        {
+          "t": "sfx",
+          "id": "ok"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "なぜ、こんなに くわしく 書きますか。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "着く 国の「税関」の 人が 読むからです。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "税関は、国に 入る 物を 調べる 所です。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "知らせを 先に 送らないと、出せません。",
+          "pose": "guide"
+        },
+        {
+          "t": "tip",
+          "id": "ems-data"
+        },
+        {
+          "t": "focus",
+          "target": "ems-table"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "箱に 紙を はりました！"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,91 @@
+[
+  {
+    "path": "/lines/questions[1]",
+    "value": {
+      "question": "予約は、どこに 書いて いますか。",
+      "line": 6,
+      "picture": {
+        "options": [
+          {
+            "id": "pc",
+            "label": "パソコン",
+            "icons": [
+              "💻"
+            ]
+          },
+          {
+            "id": "smaho",
+            "label": "スマホ",
+            "icons": [
+              "📱"
+            ]
+          },
+          {
+            "id": "kami",
+            "label": "紙",
+            "icons": [
+              "📝"
+            ]
+          }
+        ],
+        "answer": "kami"
+      }
+    }
+  },
+  {
+    "path": "/lines/questions[2]",
+    "value": {
+      "question": "店長は、何が 分かると うれしいですか。",
+      "line": 7,
+      "picture": {
+        "options": [
+          {
+            "id": "kazu",
+            "label": "作る 数",
+            "icons": [
+              "🥐",
+              "🔢"
+            ]
+          },
+          {
+            "id": "nedan",
+            "label": "パンの 値段",
+            "icons": [
+              "🥐",
+              "💴"
+            ]
+          },
+          {
+            "id": "michi",
+            "label": "店までの 道",
+            "icons": [
+              "🥐",
+              "🗺️"
+            ]
+          }
+        ],
+        "answer": "kazu"
+      }
+    }
+  },
+  {
+    "path": "/lines/actions[0]",
+    "value": {
+      "question": "店長を 助けたいです。どの 画面が いいですか。",
+      "options": [
+        {
+          "text": "パンの 写真が きれいな 画面"
+        },
+        {
+          "text": "明日 作る 数が 出る 画面",
+          "correct": true
+        },
+        {
+          "text": "店の 歌が 流れる 画面"
+        }
+      ],
+      "ok": "正解です。困って いる ことから、作る 物が 決まります。",
+      "ng": "不正解です。店長が ほしいのは、前の 日に 分かる「作る 数」です。"
+    }
+  }
+]

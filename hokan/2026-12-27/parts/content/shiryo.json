@@ -1,0 +1,33 @@
+[
+  {
+    "path": "/read/questions[id=yen600]",
+    "value": {
+      "id": "yen600",
+      "section": "3-2",
+      "q": "600円の 買い物です。何ポイントですか。",
+      "options": [
+        {
+          "text": "2ポイント"
+        },
+        {
+          "text": "3ポイント",
+          "correct": true
+        },
+        {
+          "text": "6ポイント"
+        }
+      ],
+      "ok": "正解。600円は、200円が 3つです。",
+      "ladder": {
+        "words": [
+          "keisan"
+        ],
+        "look": {
+          "target": "shiryo-body",
+          "text": "本文の 1行目を 見ましょう。"
+        },
+        "near": "600円の 中に、200円は いくつ ありますか。"
+      }
+    }
+  }
+]

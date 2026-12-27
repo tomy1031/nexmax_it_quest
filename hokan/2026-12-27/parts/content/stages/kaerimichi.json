@@ -1,0 +1,521 @@
+[
+  {
+    "path": "/chapters[no=3]",
+    "value": {
+      "no": 3,
+      "title": "天王寺へ"
+    }
+  },
+  {
+    "path": "/words[word=乗りかえ]",
+    "value": {
+      "word": "乗りかえ",
+      "en": "transfer"
+    }
+  },
+  {
+    "path": "/sections[id=k01-plan]",
+    "value": {
+      "id": "k01-plan",
+      "chapter": 1,
+      "title": "帰り方を 考える",
+      "scene": "awaza-night",
+      "spawn": "stairs",
+      "words": [
+        "shuden",
+        "ikisaki",
+        "denkokeijiban",
+        "noriokureru"
+      ],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "飲み会、楽しかった。もう 夜だ。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "家は 天王寺の 近くです。電車で 帰りましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "todo-add",
+          "id": "home",
+          "text": "天王寺駅まで 帰る"
+        },
+        {
+          "t": "todo-add",
+          "id": "renraku-home",
+          "text": "天王寺駅に 着いたら、ヘンディさんに 連絡する"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "朝と 反対の 道です。自分で 考えましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "choice",
+          "prompt": "阿波座駅で、まず 何線に 乗りますか？",
+          "options": [
+            {
+              "text": "御堂筋線",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。阿波座駅に 御堂筋線は ありません。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "メニューの 路線図を 見ましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "中央線",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "choice",
+          "prompt": "どこで 御堂筋線に 乗りかえますか？",
+          "options": [
+            {
+              "text": "天王寺",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。天王寺は 家の 駅です。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "朝、乗りかえた 駅を 思い出しましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "本町",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "memo-add",
+          "id": "kaeri",
+          "title": "帰りの 行き方",
+          "text": "阿波座（中央線）→ 本町で 乗りかえ → 御堂筋線 → 天王寺。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "そうです。朝と 反対の 順番です。",
+          "pose": "cheer"
+        },
+        {
+          "t": "focus",
+          "target": "led-boards"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "夜の 電光掲示板を 見よう。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "右上の 数字は、今の 時刻です。",
+          "pose": "guide"
+        },
+        {
+          "t": "choice",
+          "prompt": "本町へ 行く 次の 電車は、何時ですか？",
+          "options": [
+            {
+              "text": "23:44",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。23:44は、コスモスクエア 行きです。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "本町・長田 方面の 1番線を 見ましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "23:55",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。23:55は、その 次の 電車です。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "いちばん 上の 時刻を 見ましょう。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "23:43",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解。1番線の 長田 行きは、23:43です。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "夜は、電車の 時刻に 気を つけます。",
+          "pose": "guide"
+        },
+        {
+          "t": "tip",
+          "id": "shuden"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "前に、山田さんが 終電に 乗りおくれました。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "タクシーで 帰って、とても 高かったです。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "終電に 気を つけよう……。"
+        },
+        {
+          "t": "choice",
+          "prompt": "1番線は「長田 行き」です。本町に 止まりますか？",
+          "options": [
+            {
+              "text": "止まらない。長田は 本町では ないから。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解。看板に「本町・長田 方面」と あります。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "長田は、本町より 先の 駅です。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "止まる。長田は 本町の 先です。",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "「行き先」は、電車が 最後に 着く 駅です。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "降りる 駅と、行き先は ちがう ことが あります。",
+          "pose": "guide"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    }
+  },
+  {
+    "path": "/sections[id=k02-board]",
+    "value": {
+      "id": "k02-board",
+      "chapter": 1,
+      "title": "本町へ 行く 電車",
+      "scene": "awaza-night",
+      "spawn": "stairs",
+      "words": [
+        "homen",
+        "hantai"
+      ],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "sfx",
+          "id": "arrival-c"
+        },
+        {
+          "t": "pause",
+          "ms": 2400
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "まもなく、1番線に 長田 行きが 参ります。"
+        },
+        {
+          "t": "objective",
+          "text": "本町へ 行く 電車に 乗ろう",
+          "arrow": false,
+          "hints": [
+            "看板の「本町・長田 方面」を 探しましょう。",
+            "電光掲示板の 行き先は「長田」です。",
+            "1番線の 電車です。"
+          ],
+          "ladder": {
+            "words": [
+              "homen",
+              "hantai",
+              "bansen"
+            ],
+            "look": {
+              "target": "led-boards",
+              "text": "電光掲示板の 行き先を 見ましょう。"
+            },
+            "near": "朝 乗った 電車と、反対の 方面です。",
+            "nearOnRequest": true
+          }
+        },
+        {
+          "t": "fx",
+          "id": "trains-arrive"
+        },
+        {
+          "t": "wait",
+          "event": "click:train-1",
+          "else": {
+            "click:train-2": [
+              {
+                "t": "fx",
+                "id": "board-wrong"
+              },
+              {
+                "t": "say",
+                "who": "me",
+                "text": "コスモスクエア 行き…… 反対だ！"
+              },
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。反対の 方向の 電車でした。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "ホームの 看板を もう一度 見ましょう。",
+                "pose": "guide"
+              },
+              {
+                "t": "jump",
+                "to": "k02-board"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "fx",
+          "id": "board"
+        }
+      ]
+    }
+  },
+  {
+    "path": "/sections[id=k03-train-chuo]",
+    "value": {
+      "id": "k03-train-chuo",
+      "chapter": 1,
+      "title": "夜の 中央線",
+      "scene": "train-chuo-night",
+      "spawn": "inside",
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "夜の 電車は、すいて いる。"
+        },
+        {
+          "t": "fx",
+          "id": "ride"
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "次は 本町、本町です。"
+        },
+        {
+          "t": "say",
+          "who": "announce",
+          "text": "御堂筋線と 四つ橋線は、お乗りかえです。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "本町だ！ ここで 降りよう。"
+        },
+        {
+          "t": "objective",
+          "text": "本町で 降りよう",
+          "target": "door",
+          "hints": [
+            "開いて いる ドアを クリックしましょう。"
+          ],
+          "ladder": {
+            "words": [
+              "norikae"
+            ],
+            "look": {
+              "target": "door",
+              "text": "開いて いる ドアを 見ましょう。"
+            },
+            "near": "本町で 乗りかえます。開いて いる ドアから 出ます。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:door"
+        },
+        {
+          "t": "clear-objective"
+        }
+      ]
+    }
+  },
+  {
+    "path": "/sections[id=k04-hommachi]",
+    "value": {
+      "id": "k04-hommachi",
+      "chapter": 2,
+      "title": "御堂筋線へ 乗りかえ",
+      "scene": "hommachi-night",
+      "spawn": "train-door",
+      "words": [
+        "norikae",
+        "kanban"
+      ],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "ここで 御堂筋線に 乗りかえます。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "ホームの「のりかえ」の 看板を 探しましょう。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "御堂筋線の のりかえ口を 探そう",
+          "arrow": false,
+          "lines": [
+            "M"
+          ],
+          "hints": [
+            "上の 看板を 見ましょう。",
+            "御堂筋線は 赤い「M」の マークです。",
+            "赤い「M」の 看板の 階段です。"
+          ],
+          "ladder": {
+            "words": [
+              "norikae",
+              "kanban"
+            ],
+            "look": {
+              "target": "signs",
+              "text": "ホームの 上の 看板を 見ましょう。"
+            },
+            "near": "朝 乗った 御堂筋線の 色と マークを 思い出しましょう。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:stairs-M",
+          "else": {
+            "click:stairs-Y": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ここは 四つ橋線の のりかえ口です。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "御堂筋線の マークを 探しましょう。",
+                "pose": "guide"
+              }
+            ],
+            "click:exit": [
+              {
+                "t": "verdict",
+                "ok": false,
+                "text": "不正解。ここは 出口です。"
+              },
+              {
+                "t": "say",
+                "who": "nexmax",
+                "text": "家の 駅は、まだ 先です。",
+                "pose": "guide"
+              }
+            ]
+          }
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "御堂筋線の ホームへ 急ごう！"
+        }
+      ]
+    }
+  }
+]

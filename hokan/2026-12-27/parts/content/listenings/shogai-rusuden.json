@@ -1,0 +1,94 @@
+[
+  {
+    "path": "/lines/questions[1]",
+    "value": {
+      "question": "押せない ボタンは、どれですか。",
+      "line": 2,
+      "picture": {
+        "options": [
+          {
+            "id": "smaho",
+            "label": "スマホの ボタン",
+            "icons": [
+              "📱",
+              "👆",
+              "❌"
+            ]
+          },
+          {
+            "id": "pc",
+            "label": "パソコンの ボタン",
+            "icons": [
+              "💻",
+              "👆",
+              "❌"
+            ]
+          },
+          {
+            "id": "elevator",
+            "label": "エレベーターの ボタン",
+            "image": "/img/words/elevator.webp"
+          }
+        ],
+        "answer": "smaho"
+      }
+    }
+  },
+  {
+    "path": "/lines/questions[2]",
+    "value": {
+      "question": "お客さまから、何が ありましたか。",
+      "line": 3,
+      "picture": {
+        "options": [
+          {
+            "id": "sankai",
+            "label": "電話が 3回",
+            "icons": [
+              "📞",
+              "📞",
+              "📞"
+            ]
+          },
+          {
+            "id": "mail",
+            "label": "メールが 2回",
+            "icons": [
+              "📧",
+              "📧"
+            ]
+          },
+          {
+            "id": "nikai",
+            "label": "電話が 2回",
+            "icons": [
+              "📞",
+              "📞"
+            ]
+          }
+        ],
+        "answer": "nikai"
+      }
+    }
+  },
+  {
+    "path": "/lines/actions[0]",
+    "value": {
+      "question": "エラーを 確かめます。どの 画面を 見ますか。",
+      "options": [
+        {
+          "text": "パソコンの 大きい 画面だけ"
+        },
+        {
+          "text": "スマホの 幅の 画面",
+          "correct": true
+        },
+        {
+          "text": "テレビの 画面"
+        }
+      ],
+      "ok": "正解です。聞いた とおりの 画面で 確かめます。",
+      "ng": "不正解です。社長は「スマホで」と 言いました。"
+    }
+  }
+]
