@@ -44,29 +44,10 @@ describe("content/kurashi.json", () => {
     }
   });
   it("使って いない 資料が 無い", () => {
-    // 3D の 中だけで 読む 資料（駅の 案内の 板）
-    const used = new Set([...steps.map(([, s]) => s.doc), "shucho-hassha"]);
+    // 3D の 中だけで 読む 資料（郵便局の ねだんの 表と 番号の 紙・駅の 案内の 板）
+    const only3d = ["ems-nedan", "ems-hikae", "shucho-hassha"];
+    const used = new Set([...steps.map(([, s]) => s.doc), ...only3d]);
     expect(KURASHI.docs.map((d) => d.id).filter((id) => !used.has(id))).toEqual([]);
-  });
-});
-
-describe("中身を 英語で 書く（国際郵便）", () => {
-  const work = KURASHI.works.find((w) => w.id === "ems-naiyo")!;
-  const form = work.steps.find((s) => s.kind === "form")!;
-  const field = (id: string) => form.fields.find((f) => f.id === id)!;
-  it.each([
-    ["doll", "Toy", false],
-    ["doll", "gift", false],
-    ["doll", "stuffed toy", true],
-    ["doll", "Ｓｔｕｆｆｅｄ Doll", true],
-    ["doll", "ぬいぐるみ", false],
-    ["shirt", "T-shirts", true],
-    ["shirt", "clothes", false],
-    ["kazu", "２", true],
-    ["kazu", "3", false],
-    ["yen", "4,100円", true],
-  ])("%s「%s」→ %s", (id, text, ok) => {
-    expect(judgeField(field(id), text).ok).toBe(ok);
   });
 });
 

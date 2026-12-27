@@ -49,7 +49,7 @@ import { placePlayer } from "@/three/player";
 
 /**
  * 健康診断の 会場（作り物の「わたぐも健診センター」）。docs/design/25_生活のステージ2.md。形は kenshin-parts.ts。
- * 案内を 聞いて、番号の 札を 自分で 読んで 回る。行く 番号は 画面にも 3D にも 光らせない（4つとも 同じ ように 押せる）。
+ * 1番から 4番まで、番号の 札の 順に 回る（今 行く 所だけ 押せる）。
  *
  * 台本との 約束:
  *   地点: door・uketsuke-stand・seat-2 と seat-4（すわる）
@@ -129,7 +129,6 @@ export function KenshinScene() {
   );
   const room = useMemo(() => roomGeometry(), []);
   useEffect(() => () => room.dispose(), [room]);
-  const goRound = waiting?.startsWith("click:st-") ?? false;
 
   return (
     <>
@@ -259,7 +258,7 @@ export function KenshinScene() {
           key={n}
           n={n}
           talking={at === n && line?.who === (n === 4 ? "doctor" : "kensa")}
-          active={goRound}
+          active={waiting === `click:st-${n}`}
         />
       ))}
       <WordSpot

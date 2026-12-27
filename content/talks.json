@@ -1857,32 +1857,6 @@
       "closing": "分かりました。では、風邪薬を 見ましょう。"
     },
     {
-      "id": "byoin-uketsuke",
-      "partner": "reception",
-      "voice": "Kore",
-      "optional": true,
-      "persona": "You are a kind receptionist at a small internal medicine clinic in Osaka. The patient is %nickname%, a young foreign resident with a cold who is visiting this clinic for the first time. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When the patient answers, react in one very short kind sentence. Never give medical advice and never talk about prices. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
-      "steps": [
-        {
-          "kind": "answer",
-          "lead": "こんにちは。",
-          "ask": "こちらは 初めてですか。",
-          "hint": "「はい、初めてです。」",
-          "check": [["初めて", "はじめて", "初診", "しょしん", "first"]],
-          "need": 1,
-          "retry": "初めて 来た ことを 言います。「初めてです。」"
-        }
-      ],
-      "closing": "初めてですね。分かりました。",
-      "write": {
-        "ask": "こちらは 初めてですか。",
-        "hint": "「はい、初めてです。」",
-        "check": [["初めて", "はじめて", "初診", "しょしん"]],
-        "need": 1,
-        "retry": "初めて 来た ことを 書きます。「はい、初めてです。」"
-      }
-    },
-    {
       "id": "byoin-shinsatsu",
       "partner": "doctor",
       "voice": "Charon",
@@ -1919,7 +1893,7 @@
           "kind": "answer",
           "ask": "いつからですか。",
           "hint": "「おとといからです。」",
-          "check": [["おととい", "13日", "じゅうさんにち", "2日前", "ふつかまえ"]],
+          "check": [["おととい", "12日", "じゅうににち", "2日前", "ふつかまえ"]],
           "need": 1,
           "retry": "いつ 始まったかを 言います。「おとといからです。」"
         },
@@ -2232,65 +2206,6 @@
         ],
         "need": 2,
         "retry": "「電池」と「どこ」か「出し方」を 入れて、聞きましょう。"
-      }
-    },
-    {
-      "id": "yubin-intercom",
-      "partner": "haitatsu",
-      "voice": "Puck",
-      "optional": true,
-      "persona": "You are a kind mail carrier in Osaka. It is 7:30 in the evening and you are at the door of apartment 203, speaking through the intercom. You bring registered mail for %nickname%, a young foreign resident who works at a company. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
-      "steps": [
-        {
-          "kind": "answer",
-          "lead": "こんばんは。郵便局です。",
-          "ask": "書留の お届けです。",
-          "hint": "「はい、今 行きます。」",
-          "check": [
-            [
-              "行き",
-              "いき",
-              "行く",
-              "いく",
-              "開け",
-              "あけ",
-              "待って",
-              "まって",
-              "お待ち",
-              "おまち",
-              "どうぞ",
-              "出ます",
-              "でます",
-              "向かい"
-            ]
-          ],
-          "need": 1,
-          "retry": "今から ドアへ 行くと 伝えます。「はい、今 行きます。」"
-        }
-      ],
-      "write": {
-        "ask": "書留の お届けです。",
-        "hint": "「はい、今 行きます。」",
-        "check": [
-          [
-            "行き",
-            "いき",
-            "行く",
-            "いく",
-            "開け",
-            "あけ",
-            "待って",
-            "まって",
-            "お待ち",
-            "おまち",
-            "どうぞ",
-            "出ます",
-            "でます",
-            "向かい"
-          ]
-        ],
-        "need": 1,
-        "retry": "「行きます」か「待って ください」で、ドアへ 行くと 伝えましょう。"
       }
     },
     {

@@ -6,18 +6,16 @@ import { KYURYO_SLIP, KYURYO_SLIP_SIZE } from "@/stages/stage2/kyuryo-shots";
 
 /**
  * 自分の 机の 上に ねかせた 紙（生活の ステージ2。表の 行の 2つ目までを そのまま 書く。docs/design/25_生活のステージ2.md）。
- * 場所は 給与明細と 同じ（アップは kyuryo-slip）。red は 赤い 字の 一言。
+ * 場所は 給与明細と 同じ（アップは kyuryo-slip）。
  */
 export function DeskSheet({
   title,
   sheet,
   band,
-  red,
 }: {
   title: string;
   sheet: SeikatsuSheet;
   band: string;
-  red?: string;
 }) {
   const [w0, h0] = KYURYO_SLIP_SIZE;
   return (
@@ -27,7 +25,7 @@ export function DeskSheet({
       ppm={3000}
       position={[KYURYO_SLIP[0], KYURYO_SLIP[1] + 0.004, KYURYO_SLIP[2]]}
       rotation={[-Math.PI / 2, 0, 0]}
-      fontText={title + sheet.rows.map((r) => r.cells.join("")).join("") + (red ?? "")}
+      fontText={title + sheet.rows.map((r) => r.cells.join("")).join("")}
       draw={(ctx, w, h) => {
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, w, h);
@@ -56,13 +54,6 @@ export function DeskSheet({
           ctx.fillStyle = "#e2e6e9";
           ctx.fillRect(w * 0.03, y + h * 0.022, w * 0.94, h * 0.005);
         });
-        if (red)
-          drawRuby(ctx, red, w / 2, h * 0.93, {
-            size: h * 0.075,
-            color: "#c0392b",
-            rubyColor: "#c0392b",
-            align: "center",
-          });
       }}
     />
   );

@@ -124,8 +124,8 @@ export function withSplitSections(
 export const ADDED_LATER: Readonly<Record<string, readonly string[]>> = {
   // 家での そなえ（2026-12-23。docs/design/08_ランチと飲み会.md §5-6）
   bosai: ["s05-ie"],
-  // 本人限定受取・置き配（2026-12-23。§5-7）
-  yubin: ["s05-honnin", "s06-okihai"],
+  // 置き配（2026-12-23。§5-7）
+  yubin: ["s06-okihai"],
   // 社内コンペの 練習（2026-12-23。docs/design/24_レクチャーの時間.md §11）
   "ido-kikaku": ["s04-renshu"],
   // お店からの ビデオ（2026-12-24）

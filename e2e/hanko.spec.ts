@@ -164,8 +164,6 @@ test("印鑑を 作る ステージを 最後まで 通し、修了証と 郵便
     const p = await play(page);
     if (p.panel?.id === "inkan") break;
     if (p.wordPreview) await passWordPreview(page);
-    else if (p.panel?.mode === "yubin-intercom")
-      await writeTalk(page, { ng: "はい", ok: "今 行きます。" }, async () => undefined);
     else if (p.panel?.mode === "yubin-genkan-inkan")
       await writeTalk(page, { ng: "はい", ok: "はんこを 押します。" }, (n) =>
         shot(page, `yubin-write-${n}`),
