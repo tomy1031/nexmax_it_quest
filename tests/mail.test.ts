@@ -167,20 +167,19 @@ describe("おわびの メール", () => {
   });
 });
 
-it("予定表で判定する候補日はAIへ渡さない", async () => {
+it("候補日だけを 書く メールは、予定の 表の 決まりで 見る（AI には 聞かない）", async () => {
   const task = MAILS.find((m) => m.fields.some((f) => f.kind === "slot"))!;
-  let payload = "";
+  let asked = 0;
   const res = await judgeMail(
     "k",
     task,
     { ...GOOD, kouho1: "候補日・非送信1", kouho2: "候補日・非送信2", kouho3: "候補日・非送信3" },
-    async (_, init) => {
-      payload = String(init?.body);
+    async () => {
+      asked += 1;
       return Response.json({ answers: {} });
     },
   );
-  expect(payload).toContain(GOOD.atena);
-  expect(payload).not.toContain("候補日・非送信");
+  expect(asked).toBe(0);
   expect(res.source).toBe("rule");
 });
 

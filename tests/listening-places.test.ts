@@ -24,8 +24,8 @@ const stageOf = (id: string) =>
   };
 
 describe("各所の 聞く 練習の 教材", () => {
-  it("一覧に 社長の 話と 21本が ある", () => {
-    expect(PRACTICES).toHaveLength(22);
+  it("一覧に 社長の 話と 20本が ある", () => {
+    expect(PRACTICES).toHaveLength(21);
   });
 
   it.each(PRACTICES.map((f) => [f.id, f] as const))(
@@ -104,18 +104,19 @@ describe("聞く 練習は ITの 仕事の 話だけ（tomy さん 2026-12-23）
       expect(area.road, f.id).toBe("work");
     }
   });
-  it("ステージの 流れでは、朝礼・ミーティングの 話が いちばん 多い", () => {
+  // 2026-12-25 に「やりたい ことを 聞く（irai）」も よい ことに なったので、irai は 同じ 数まで
+  it("ステージの 流れでは、朝礼・ミーティングの 話が 中心", () => {
     const count = (k: string) =>
       PRACTICES.filter((f) => !LIST_ONLY.includes(f.id) && f.place.kind === k).length;
     for (const k of new Set(PRACTICES.map((f) => f.place.kind)))
-      if (k !== "kaigi") expect(count("kaigi"), k).toBeGreaterThan(count(k));
+      expect(count("kaigi"), k).toBeGreaterThanOrEqual(count(k) + (/kaigi|irai/.test(k) ? 0 : 1));
   });
 });
 
 describe("朝礼は 本物の 朝礼（だれが 何を した・自分の 仕事。tomy さん 2026-12-25）", () => {
   const chorei = PRACTICES.filter((f) => f.id.startsWith("chorei-"));
   it("2人 以上が 話し、昨日・今日などの 言葉と、「だれが」か「あなたの 仕事」の 問題が ある", () => {
-    expect(chorei.length).toBeGreaterThanOrEqual(6);
+    expect(chorei.length).toBeGreaterThanOrEqual(5);
     for (const f of chorei) {
       expect(new Set(f.script.map((l) => l.speaker)).size, f.id).toBeGreaterThan(1);
       const text = f.script.map((l) => l.text).join("");

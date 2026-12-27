@@ -655,6 +655,8 @@ export async function judgeMail(
 
   // 候補日の 欄（kind slot）は 予定の 表で 決まりだけで 見る。はじめから 入って いる 欄（given）は 学生が 書いて いない（AI には 聞かない）
   const asked = mail.fields.filter((f) => f.kind !== "slot" && !f.given);
+  // 学生の 書いた 文が 無い（候補日だけの メール）なら、AI には 聞かない
+  if (asked.length === 0) return rule;
   const input = [
     `Situation: ${mail.context}`,
     "The learner wrote each part of the email in Japanese:",
