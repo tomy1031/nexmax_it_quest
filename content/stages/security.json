@@ -459,7 +459,7 @@
       "title": "すぐ 報告",
       "scene": "office-floor",
       "spawn": "elevator",
-      "words": ["mochidasu", "hokoku", "okyakusama"],
+      "words": ["soumu", "hokoku", "okyakusama"],
       "beats": [
         {
           "t": "wear",
