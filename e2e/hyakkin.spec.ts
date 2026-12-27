@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { passListening } from "./helpers";
 import {
   fakeRate,
   play,
@@ -14,7 +13,7 @@ import {
 
 /**
  * 日本の 生活「100円ショップ」（docs/design/27_買い物と印鑑.md）。
- * 1. キーが 無い 道: 100円の 札 → 放送を 聞いて 打つ → 3つ さがす → はんこの たな → 合計を 打つ →
+ * 1. キーが 無い 道: 100円の 札（いくら 払うか 予想） → 3つ さがす → はんこの たな → 払う お金を 計算 →
  *    日本と カンボジアの 値段を くらべて 書く → 修了証。
  * 2. 声の 道（にせの 相手）と、レートの サービスに つながらない とき。
  */
@@ -52,13 +51,9 @@ test("100円ショップの ステージを 最初から 最後まで 通す（�
       "わたしも 行きたい": "tomo",
     },
     panel: async (id, mode) => {
-      if (id === "listening-lines") {
-        // 値段を くらべる 画面の 前は、レートを 読まない
-        expect(rate.count).toBe(0);
-        await passListening(page, mode);
-        return true;
-      }
       if (id !== "talk") return false;
+      // 値段を くらべる 画面の 前は、レートを 読まない
+      if (mode !== "hyakkin-tomo") expect(rate.count).toBe(0);
       await writeTalk(page, SAID[mode]!, (n) =>
         page.screenshot({ path: `${SHOTS}/hyakkin-write-${mode}-${n}.png` }),
       );
@@ -72,7 +67,7 @@ test("100円ショップの ステージを 最初から 最後まで 通す（�
     "talk:hyakkin-tomo",
     "certificate",
   ]);
-  expect(r.choices).toBe(3);
+  expect(r.choices).toBe(2);
   expect(rate.count).toBe(1);
   expect(
     await page.evaluate(() => JSON.parse(localStorage.getItem("nexmax-it-quest:rate")!) as object),
