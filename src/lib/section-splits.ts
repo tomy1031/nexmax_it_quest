@@ -46,8 +46,8 @@ const RENAMES: Readonly<
 > = {
   denwa: {
     done: { "s01-denwa": "s02-denwa", "s02-memo": "s03-memo", "s03-modoru": "s04-modoru" },
-    before: { "s01-denwa": ["s01-orei"] },
-    resume: { "s01-denwa": "s01-orei", "s02-memo": "s03-memo", "s03-modoru": "s04-modoru" },
+    before: {},
+    resume: { "s01-denwa": "s02-denwa", "s02-memo": "s03-memo", "s03-modoru": "s04-modoru" },
   },
   // 「読む」から「書く」に 中身が 全部 変わった。途中の 人は はじめから
   sekkei: {

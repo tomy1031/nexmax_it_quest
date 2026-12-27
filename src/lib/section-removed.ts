@@ -12,7 +12,7 @@ export const REMOVED_SECTIONS: Readonly<Record<string, Readonly<Record<string, s
   bosai: {},
   byoin: {},
   card: {},
-  denwa: {},
+  denwa: { "s01-orei": "s02-denwa" },
   "denwa-adv": {},
   ems: {},
   ginko: {},

@@ -416,7 +416,7 @@ const SECTION_DAY: Record<string, string> = {
   "ticket/t06-tsutaeru": "04-07",
   "ticket/t07-review": "04-07",
   "sekkei/s04-naosu": "07-12",
-  "denwa-adv/s04-orikaeshi": "07-09",
+  "denwa-adv/s04-orikaeshi": "07-13",
   "test/s03-mieru": "07-28",
   "test/s04-shiraseru": "07-28",
   "kenshin/n04-kekka": "08-17",

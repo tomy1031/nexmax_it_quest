@@ -142,74 +142,21 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "書く 前に、見本の メールを 読みます。"
+          "text": "書く 前に、山田さんの メールを 見ます。"
+        },
+        {
+          "t": "panel",
+          "id": "nittei",
+          "mode": "aoba-meeting:yamada"
         },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "ヘンディさんが 前に 書いた メールです。"
+          "text": "次は、ヘンディさんの メールです。"
         },
         { "t": "panel", "id": "nittei", "mode": "aoba-meeting:sample" },
-        {
-          "t": "choice",
-          "prompt": "なぜ 候補日を 3つ 書きますか。",
-          "options": [
-            {
-              "text": "3つ 書くと、メールが 長く なるから。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。長さの ためでは ありません。だめな ときを 考えましょう。"
-                }
-              ]
-            },
-            {
-              "text": "日本では、3が いい 数だから。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。数の 意味では ありません。返事の 回数を 考えましょう。"
-                }
-              ]
-            },
-            {
-              "text": "1つが だめな とき、もう 1回 メールを 書くから。",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。3つ あれば、1回の 返事で 決まります。"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "t": "choice",
-          "prompt": "山本社長への メールの 宛名は どれですか。",
-          "options": [
-            {
-              "text": "Aoba株式会社 山本さん",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。お客さまには「さん」より ていねいな 言い方を 使います。"
-                }
-              ]
-            },
-            {
-              "text": "Aoba株式会社 山本様",
-              "correct": true,
-              "then": [{ "t": "verdict", "ok": true, "text": "正解です。お客さまには「様」です。" }]
-            }
-          ]
-        },
-        { "t": "tip", "id": "nittei-mail" }
+        { "t": "say", "who": "nexmax", "text": "件名と 候補日が、はじめから あります。" }
       ]
     },
     {
@@ -235,7 +182,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "件名・宛名・候補日・結びを 書きます。"
+          "text": "件名と 宛名は、もう 入って います。"
         },
         {
           "t": "say",
@@ -245,51 +192,7 @@
         },
         { "t": "panel", "id": "mail", "mode": "aoba-nittei" },
         { "t": "unfocus" },
-        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "送信しました！" },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "listen",
-          "text": "山田さんの メールも 見て みましょう。"
-        },
-        { "t": "panel", "id": "nittei", "mode": "aoba-meeting:yamada" },
-        {
-          "t": "choice",
-          "prompt": "山田さんの メールは、何が 足りませんでしたか。",
-          "options": [
-            {
-              "text": "絵と 写真",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。絵は 要りません。山本社長の 返事を 読みましょう。"
-                }
-              ]
-            },
-            {
-              "text": "英語の 文",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。日本語で いいです。山本社長の 返事を 読みましょう。"
-                }
-              ]
-            },
-            {
-              "text": "件名と 候補日",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。だから、山本社長は 2回 書きました。"
-                }
-              ]
-            }
-          ]
-        }
+        { "t": "say", "who": "nexmax", "pose": "cheer", "text": "送信しました！" }
       ]
     },
     {
@@ -318,8 +221,8 @@
         { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "me", "text": "ヘンディさん、日程が 決まりました。" },
         { "t": "say", "who": "hendy", "text": "メール、読みました。" },
-        { "t": "say", "who": "hendy", "text": "1回の 返事で 決まりましたね！" },
-        { "t": "say", "who": "hendy", "text": "候補日の 書き方も、とても いいです。" },
+        { "t": "say", "who": "hendy", "text": "候補日の 書き方が、とても いいです。" },
+        { "t": "say", "who": "hendy", "text": "次は、会議の 準備ですね。" },
         { "t": "unfocus" },
         {
           "t": "memo-add",

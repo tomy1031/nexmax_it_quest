@@ -25,11 +25,7 @@
       "words": ["kanarazu", "dekireba", "atode", "yusen", "riyu"],
       "beats": [
         { "t": "wear", "outfit": "office" },
-        { "t": "say", "who": "hendy", "text": "山本社長の 話を、もう 一度 聞きましょう。" },
-        { "t": "focus", "target": "listen-aoba-kibou" },
-        { "t": "panel", "id": "listening-lines", "mode": "aoba-kibou" },
-        { "t": "unfocus" },
-        { "t": "say", "who": "hendy", "text": "聞いた ことを、3つに 分けます。" },
+        { "t": "say", "who": "hendy", "text": "山本社長から 聞いた ことを、分けます。" },
         {
           "t": "objective",
           "text": "ホワイトボードを 見よう",
@@ -57,7 +53,9 @@
         { "t": "panel", "id": "seiri", "mode": "board" },
         { "t": "say", "who": "hendy", "text": "いいですね。優先が 分かりました。" },
         { "t": "say", "who": "hendy", "text": "「必ず」から 作ります。" },
-        { "t": "tip", "id": "seiri-yusen" },
+        { "t": "say", "who": "hendy", "text": "山本社長の 話でも、確かめましょう。" },
+        { "t": "focus", "target": "listen-aoba-kibou" },
+        { "t": "panel", "id": "listening-lines", "mode": "aoba-kibou" },
         { "t": "unfocus" }
       ]
     },
@@ -111,43 +109,6 @@
         },
         { "t": "panel", "id": "seiri", "mode": "kazoeru" },
         { "t": "unfocus" },
-        {
-          "t": "choice",
-          "prompt": "ページが 1枚 増えると、どう なりますか。",
-          "options": [
-            {
-              "text": "日数は 同じで、金額が 減ります。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。表に ページを 足すと、どう なるか 考えましょう。"
-                }
-              ]
-            },
-            {
-              "text": "日数も 金額も 同じです。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。1枚に 日数が かかります。表を 見ましょう。"
-                }
-              ]
-            },
-            {
-              "text": "日数も 金額も 増えます。",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。ページの 数と 大きさで、金額が 決まります。"
-                }
-              ]
-            }
-          ]
-        },
         { "t": "say", "who": "hendy", "text": "4枚で 8日、400,000円ですね。" }
       ]
     },
@@ -176,33 +137,11 @@
         { "t": "wait", "event": "click:my-desk" },
         { "t": "clear-objective" },
         { "t": "focus", "target": "my-desk" },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "宛先は、名前と 会社を よく 見ます。"
-        },
         { "t": "panel", "id": "mail", "mode": "aoba-mitsumori" },
         { "t": "unfocus" },
+        { "t": "say", "who": "nexmax", "text": "山元さんと 山本さん。読み方は 同じです。" },
         { "t": "tip", "id": "atesaki-yamada" },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "似た 名前の ことを、報告しましょう。"
-        },
-        {
-          "t": "objective",
-          "text": "ヘンディさんに 報告しよう",
-          "target": "hendy",
-          "arrow": true,
-          "hints": ["左の 島の、ヘンディさんを クリックしましょう。"]
-        },
-        { "t": "wait", "event": "click:hendy" },
-        { "t": "clear-objective" },
         { "t": "focus", "target": "hendy" },
-        { "t": "panel", "id": "tsutaeru", "mode": "atesaki" },
-        { "t": "panel", "id": "nmchat", "mode": "post:atesaki" },
         { "t": "say", "who": "hendy", "text": "山本社長の 返事も、読みました。" },
         {
           "t": "say",

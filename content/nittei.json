@@ -54,19 +54,17 @@
         "who": "ヘンディ",
         "address": "hendy@nextmake.example",
         "weekAfter": "03-19",
-        "ask": "ヘンディさんが 前に 書いた メールです。形を 見ましょう。",
+        "ask": "ヘンディさんが 前に 書いた メールです。山田さんの メールと、どこが ちがいますか。",
         "parts": [
           {
             "part": "kenmei",
             "label": "件名",
-            "lines": ["サイトの 打ち合わせの 日程の ご相談"],
-            "why": "mail-kenmei"
+            "lines": ["サイトの 打ち合わせの 日程の ご相談"]
           },
           {
             "part": "atena",
             "label": "宛名",
-            "lines": ["Aoba株式会社 山本様"],
-            "why": "mail-sama"
+            "lines": ["Aoba株式会社 山本様"]
           },
           {
             "part": "aisatsu",
@@ -129,7 +127,7 @@
           }
         ],
         "count": "メールは 4回・2日。なぜ 決まらないか、考えましょう。",
-        "mine": "あなたの メールは、1回の 返事で 決まります。"
+        "mine": "どう 書けば、早く 決まりますか。"
       },
       "reply": {
         "who": "山本社長（Aoba）",

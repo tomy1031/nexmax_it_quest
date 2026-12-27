@@ -994,38 +994,6 @@
       "closing": "はい、そうです。"
     },
     {
-      "id": "denwa-orei",
-      "partner": "hendy",
-      "voice": "Puck",
-      "optional": true,
-      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. It is Monday morning. Last week you and the new employee %nickname% had an online meeting with 山本社長 and 小川店長 of the client Aoba. Now %nickname% says good morning and thanks you for last week. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask questions by yourself. When the new employee thanks you, answer only: 「いいえ。質問、よかったですよ。」 If you could not understand, say only: 「すみません、もう 一度 お願いします。」 When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
-      "steps": [
-        {
-          "kind": "repeat",
-          "say": "おはよう ございます。先週は、ありがとう ございました。",
-          "check": [
-            ["おはよう"],
-            ["ありがとう"],
-            ["先週", "せんしゅう", "打ち合わせ", "うちあわせ", "会議", "かいぎ"]
-          ],
-          "need": 2,
-          "retry": "朝の あいさつと、先週の お礼を 言います。"
-        }
-      ],
-      "write": {
-        "ask": "おはよう ございます。",
-        "hint": "「おはよう ございます。先週は、〜。」",
-        "check": [
-          ["おはよう"],
-          ["ありがとう"],
-          ["先週", "せんしゅう", "打ち合わせ", "うちあわせ", "会議", "かいぎ"]
-        ],
-        "need": 2,
-        "retry": "朝の あいさつと、先週の お礼を 言います。"
-      },
-      "closing": "いいえ。質問、よかったですよ。"
-    },
-    {
       "id": "denwa-nanori",
       "partner": "ogawa",
       "voice": "Leda",
@@ -1128,13 +1096,13 @@
         {
           "kind": "answer",
           "ask": "ほかに、何か ありますか。",
-          "hint": "「9人の 時は、どう しますか。」",
+          "hint": "「〜人の 時は、どう しますか。」",
           "moreHints": ["「いいえ、ありません。」"]
         }
       ],
       "write": {
         "ask": "ほかに、何か ありますか。",
-        "hint": "「9人の 時は、どう しますか。」「いいえ、ありません。」",
+        "hint": "「〜人の 時は、どう しますか。」「いいえ、ありません。」",
         "check": [],
         "need": 0
       },

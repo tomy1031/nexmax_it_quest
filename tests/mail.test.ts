@@ -298,3 +298,17 @@ describe("3回 続けて 合格できない ときの 見本", () => {
     }
   });
 });
+
+describe("Aobaへの メール（はじめから 入って いる 欄）", () => {
+  it.each([
+    ["aoba-nittei", ["kouho1", "kouho2", "kouho3"]],
+    ["aoba-mitsumori", ["atena"]],
+  ])("%s: 学生が 書くのは、その 日に 考える 欄だけ。ほかは そのままで ○", (id, own) => {
+    const m = MAILS.find((x) => x.id === id)!;
+    expect(m.fields.filter((f) => !f.given).map((f) => f.id)).toEqual(own);
+    const first = initialMailTexts(m, () => "", "ソク");
+    const { items } = judgeMailRule(first, m);
+    for (const f of m.fields.filter((x) => x.given)) expect(items[f.id], f.id).toBe("ok");
+    for (const x of own) expect(items[x as keyof typeof items], x).toBe("missing");
+  });
+});

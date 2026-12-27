@@ -503,10 +503,8 @@ function Kazoeru({ onDone }: { onDone: () => void }) {
   const sizes = useSeiri((s) => s.sizes);
   const [step, setStep] = useState<"count" | "size" | "total" | "done">("count");
   const [sizeNg, setSizeNg] = useState<string | null>(null);
-  const [days, setDays] = useState("");
   const [yen, setYen] = useState("");
   const [totalNote, setTotalNote] = useState<string | null>(null);
-  const [daysOk, setDaysOk] = useState(false);
   const est = SEIRI.estimate;
   const total = useMemo(() => totalDays(), []);
   const amount = amountOf(total);
@@ -553,26 +551,6 @@ function Kazoeru({ onDone }: { onDone: () => void }) {
     if (SEIRI_PAGES.every((p) => next[p.id])) setStep("total");
   };
   const checkTotal = () => {
-    if (!daysOk) {
-      const n = parseNumber(days);
-      const ok = n === total;
-      logAnswer({
-        kind: "write",
-        itemId: "seiri:days",
-        label: t("seiri.daysLabel"),
-        answer: days,
-        result: ok ? "ok" : "ng",
-      });
-      if (!ok) {
-        setTotalNote(t("seiri.daysNg"));
-        playSfx("ng");
-        return;
-      }
-      setDaysOk(true);
-      setTotalNote(null);
-      playSfx("ok");
-      return;
-    }
     const n = parseNumber(yen);
     const ok = n === amount;
     logAnswer({
@@ -598,9 +576,7 @@ function Kazoeru({ onDone }: { onDone: () => void }) {
       : step === "size"
         ? t("seiri.sizeAsk")
         : step === "total"
-          ? daysOk
-            ? t("seiri.amountAsk", { yen: formatYen(est.perDay) })
-            : t("seiri.daysAsk")
+          ? t("seiri.amountAsk", { yen: formatYen(est.perDay) })
           : t("seiri.doneLead");
 
   return (
@@ -707,34 +683,25 @@ function Kazoeru({ onDone }: { onDone: () => void }) {
               <span className="font-extrabold">
                 <RubyText text={t("seiri.daysLabel")} />
               </span>
-              <input
-                className="input w-24! !py-1"
-                inputMode="numeric"
-                value={days}
-                disabled={daysOk}
-                onChange={(e) => setDays(e.target.value)}
-                data-testid="seiri-days-input"
-              />
+              <span className="text-xl font-extrabold" data-testid="seiri-days">
+                {total}
+              </span>
               <RubyText text={t("seiri.dayUnit")} />
-              {daysOk && (
-                <>
-                  <span className="font-extrabold">
-                    {"× "}
-                    {formatYen(est.perDay)}
-                    <RubyText text={t("seiri.yen")} />
-                    {" ＝ "}
-                  </span>
-                  <input
-                    className="input w-36! !py-1"
-                    inputMode="numeric"
-                    value={yen}
-                    disabled={step === "done"}
-                    onChange={(e) => setYen(e.target.value)}
-                    data-testid="seiri-amount-input"
-                  />
-                  <RubyText text={t("seiri.yen")} />
-                </>
-              )}
+              <span className="font-extrabold">
+                {"× "}
+                {formatYen(est.perDay)}
+                <RubyText text={t("seiri.yen")} />
+                {" ＝ "}
+              </span>
+              <input
+                className="input w-36! !py-1"
+                inputMode="numeric"
+                value={yen}
+                disabled={step === "done"}
+                onChange={(e) => setYen(e.target.value)}
+                data-testid="seiri-amount-input"
+              />
+              <RubyText text={t("seiri.yen")} />
             </div>
           )}
         </div>
@@ -766,7 +733,7 @@ function Kazoeru({ onDone }: { onDone: () => void }) {
           <button
             type="button"
             className="btn btn-primary min-h-14 px-7 text-xl"
-            disabled={daysOk ? !yen.trim() : !days.trim()}
+            disabled={!yen.trim()}
             onClick={checkTotal}
             data-testid="seiri-total-check"
           >

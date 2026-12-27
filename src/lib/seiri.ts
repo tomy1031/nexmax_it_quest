@@ -114,7 +114,6 @@ export interface SeiriMember {
  * - known（はじめから 分かって いる）: ヘンディさんが 聞いた。
  * - card・bonus: stage3 の opened に あれば その 人（チームの ほかの 人が 本当に 聞いた 物は その 人の 名前）。
  * - undecided: stage3 で「相談中」と 言われて いれば 自分（だれが 聞いたかは 残って いない）。
- * - practice: はじめの「聞く 練習」で 全員が 聞いた 話なので 自分。
  * - どれでも なければ null（まだ 聞いて いません）。
  */
 export function heardByOf(
@@ -138,14 +137,11 @@ export function heardByOf(
       continue;
     }
     if (c.from.kind === "undecided") {
-      out[c.id] =
-        c.from.practice || c.from.ids.some((id) => saved?.undecided.includes(id))
-          ? nameOf(meId)
-          : null;
+      out[c.id] = c.from.ids.some((id) => saved?.undecided.includes(id)) ? nameOf(meId) : null;
       continue;
     }
     const hit = c.from.ids.map((id) => saved?.opened[id]).find(Boolean);
-    out[c.id] = hit ? nameOf(hit.by) : c.from.practice ? nameOf(meId) : null;
+    out[c.id] = hit ? nameOf(hit.by) : null;
   }
   return out;
 }
