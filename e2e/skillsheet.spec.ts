@@ -305,7 +305,17 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
         await expect(page.getByTestId("sheet-card-test-bug")).toBeVisible();
         await expect(page.getByTestId("sheet-card-school-app")).toBeVisible();
         await expect(page.getByTestId("sheet-card-code-fix")).toHaveCount(0);
+        // 白い カードに 白い 字に なって いない（えらぶ 前も、えらんだ 後も 読める）
+        for (const id of ["test-bug", "school-app"])
+          await expect(page.getByTestId(`sheet-card-${id}`)).not.toHaveCSS(
+            "color",
+            "rgb(255, 255, 255)",
+          );
         await page.getByTestId("sheet-card-test-bug").click();
+        await expect(page.getByTestId("sheet-card-test-bug")).not.toHaveCSS(
+          "color",
+          "rgb(255, 255, 255)",
+        );
         await page.screenshot({ path: `${SHOTS}/skillsheet-write-2-keiken.png` });
         await page.getByTestId("sheet-next").click();
 
