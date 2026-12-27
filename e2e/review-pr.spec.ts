@@ -114,7 +114,7 @@ async function naosu(page: Page) {
   await expect(page.getByTestId("sekkei-review-verdict")).toHaveAttribute("data-ok", "false");
   await page
     .getByTestId("sekkei-review-input")
-    .fill("設計書の とおりに 4か所を 直しました。レビューを お願いします。");
+    .fill("設計書の とおりに 3か所を 直しました。レビューを お願いします。");
   await page.getByTestId("sekkei-review-send").click();
   await expect(page.getByTestId("sekkei")).toHaveAttribute("data-phase", "done");
   await expect(page.getByTestId("sekkei-review-done")).toBeVisible();
