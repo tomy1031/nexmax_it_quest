@@ -908,7 +908,7 @@
     "admin.enHintPeople": "英語ヒント %n%人",
     "wset.title": "単語 セット",
     "wset.open": "単語 セット",
-    "wset.lead": "先生が 配る 20の 単語です。読んで、覚えて、テストを しましょう。",
+    "wset.lead": "先生が 配る 12の 単語です。読んで、覚えて、テストを しましょう。",
     "wset.case": "「%case%」の ことば・%n%語",
     "wset.setName": "%label%　%title%",
     "wset.printTitle": "%label% 単語 セット「%title%」",

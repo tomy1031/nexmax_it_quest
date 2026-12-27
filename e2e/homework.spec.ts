@@ -52,17 +52,17 @@ test("学生: 第3〜6週の 単語・まとめの テスト・スキットの �
   await seed(page);
   await page.goto("/");
 
-  // 第3週〜第6週の 単語 セット（20語ずつ）
+  // 第3週〜第6週の 単語 セット（12語ずつ）
   await page.goto("/words/w3");
   const list = page.getByTestId("wset-list");
   await expect(list).toHaveAttribute("data-set", "w3");
-  await expect(page.getByTestId("wset-words").locator("li")).toHaveCount(20);
+  await expect(page.getByTestId("wset-words").locator("li")).toHaveCount(12);
   await expect(page.getByTestId("wset-word-shiraseru")).toContainText("let someone know");
   await page.screenshot({ path: `${SHOTS}/homework-01-w3.png` });
   for (const id of ["w4", "w5", "w6"]) {
     await page.getByTestId(`wset-tab-${id}`).click();
     await expect(list).toHaveAttribute("data-set", id);
-    await expect(page.getByTestId("wset-words").locator("li")).toHaveCount(20);
+    await expect(page.getByTestId("wset-words").locator("li")).toHaveCount(12);
   }
   await expect(page.getByTestId("wset-word-nyukansho").locator("ruby rt").first()).toHaveText(
     /にゅうかんしょう/,
@@ -71,7 +71,7 @@ test("学生: 第3〜6週の 単語・まとめの テスト・スキットの �
   for (const id of ["w10", "w11", "w14", "w16"]) {
     await page.getByTestId(`wset-tab-${id}`).click();
     await expect(list).toHaveAttribute("data-set", id);
-    await expect(page.getByTestId("wset-words").locator("li")).toHaveCount(20);
+    await expect(page.getByTestId("wset-words").locator("li")).toHaveCount(12);
   }
   await expect(page.getByTestId("wset-word-honban")).toContainText("production");
   await page.screenshot({ path: `${SHOTS}/homework-01b-w16.png` });

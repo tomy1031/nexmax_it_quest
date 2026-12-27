@@ -1545,7 +1545,7 @@ async function main() {
     await page.waitForTimeout(500);
     await checkScreen("06_certificate");
 
-    // 19. 単語 セット（20語の 一覧・単語 テスト・点。docs/design/04_ことばと読む補助.md §12）
+    // 19. 単語 セット（12語の 一覧・単語 テスト・点。docs/design/04_ことばと読む補助.md §12）
     await page.goto(`${baseUrl}/words/w1`, { waitUntil: "load" });
     await page.waitForSelector('[data-testid="wset-list"]');
     await checkScreen("19_word_set");

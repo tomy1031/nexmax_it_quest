@@ -5300,7 +5300,7 @@ export const wordSet = z.object({
   case: learnerText,
   /** 単語 テストの 番号。 */
   test: z.number().int().min(1),
-  words: z.array(wordSetEntry).length(20),
+  words: z.array(wordSetEntry).length(12),
   /** 意味の 問題で いっしょに ならべない 組（英語が 近い）。 */
   apart: z.array(z.array(z.string()).min(2)).optional(),
 });

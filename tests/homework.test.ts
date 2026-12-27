@@ -26,7 +26,7 @@ import { wordById } from "@/lib/words";
 /** 宿題の 材料（docs/design/04_ことばと読む補助.md §13）。 */
 
 describe("単語 セット 第3週〜第16週", () => {
-  it("今ある 週が そろって いて、どの 週も 20語・週を またいで ことばが 重ならない", () => {
+  it("今ある 週が そろって いて、どの 週も 12語・週を またいで ことばが 重ならない", () => {
     expect(WORD_SETS.map((s) => s.id)).toEqual(
       expect.arrayContaining([
         "w1",
@@ -46,7 +46,7 @@ describe("単語 セット 第3週〜第16週", () => {
     );
     const all = WORD_SETS.flatMap((s) => s.words.map((w) => w.id));
     expect(new Set(all).size).toBe(all.length);
-    for (const s of WORD_SETS) expect(s.words).toHaveLength(20);
+    for (const s of WORD_SETS) expect(s.words).toHaveLength(12);
   });
 
   it("「報告・連絡・相談」は 第4週の 単語にだけ ある", () => {
@@ -98,9 +98,9 @@ describe("テストの 番号（先生が 開いた 時だけ）", () => {
 describe("まとめの テスト", () => {
   const m1 = SUMMARIES.find((m) => m.id === "m1")!;
 
-  it("第4週の まとめは 第1〜3週の 60語から 10語（20問）", () => {
+  it("第4週の まとめは 第1〜3週の 36語から 10語（20問）", () => {
     expect(m1.week).toBe(4);
-    expect(summarySet(m1).words).toHaveLength(60);
+    expect(summarySet(m1).words).toHaveLength(36);
     const q = buildSummaryTest(m1, readingOf, seeded("x"));
     expect(q).toHaveLength(10);
     expect(new Set(q.map((x) => x.id)).size).toBe(10);
