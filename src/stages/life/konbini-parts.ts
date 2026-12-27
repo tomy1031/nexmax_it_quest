@@ -49,7 +49,8 @@ export const COUNTER_Z0 = -2.6;
 export const COUNTER_Z1 = 1.3;
 export const COUNTER_Y = 0.97;
 export const REGISTER_Z = -1.05;
-export const CLERK_POS: V3 = [4.15, 0, -0.3];
+/** 店員は 台の 中の 高い 床に 立つ（0 だと、レジの 台に かくれて 顔が 見えない）。 */
+export const CLERK_POS: V3 = [4.15, 0.2, -0.3];
 export const MICROWAVE_POS: V3 = [4.72, 0.97, -1.9];
 export const HOT_CASE_Z = 0.8;
 /** ATM（右の 手前の すみ。-x を 向く。日本の 素材 konbini/atm）。当たりは KONBINI_BLOCKS の ATM。 */
