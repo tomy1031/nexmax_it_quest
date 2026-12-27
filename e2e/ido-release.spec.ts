@@ -1,12 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { passListening, passWordPreview } from "./helpers";
 
 /**
  * 自社開発：リリースの あと（docs/design/19_案件の構成.md §27）。
  * 1本目: キーが 無い 人の 道で 最初から 最後まで。
  *   数字の 画面（立て札・国・何歳）→ 直す 所を 選ぶ（反対の 理由で 止まる → 直す → ほかの 直し方も ためす）
- *   → 大阪城の 立て札の シール → ヘンディさんに 伝える（書く）→ チームに 知らせる → シールが 取れる
+ *   → 大阪城の 立て札の シール（はじめに 何を するか 選ぶ）→ ヘンディさんに 伝える（書く）→ チームに 知らせる → シールが 取れる
  *   → ふりかえり → 好きな 働き方の 3文 → 修了証。
  * 2本目: 書く 所で 3回 うまく いかない 人も、見本と「つぎへ 進む」で 最後まで 進める。
  */
@@ -26,18 +26,6 @@ type Play = {
   wordCheck: string[] | null;
   dream: unknown[] | null;
 };
-type StageJson = {
-  sections: { beats: { t: string; prompt?: string; options?: { correct?: boolean }[] }[] }[];
-};
-const stage = JSON.parse(
-  readFileSync(new URL("../content/stages/ido-release.json", import.meta.url), "utf8"),
-) as StageJson;
-const correctOf = (prompt: string) =>
-  stage.sections
-    .flatMap((s) => s.beats)
-    .find((b) => b.t === "choice" && b.prompt === prompt)!
-    .options!.findIndex((o) => o.correct);
-
 const play = (page: Page) =>
   page.evaluate(() => (window as unknown as { __quest: { play: () => Play } }).__quest.play());
 const quest = (page: Page, fn: string, arg?: string) =>
@@ -137,7 +125,6 @@ async function naosu(page: Page, stuck: boolean) {
 }
 
 const TELL = {
-  yobikake: "ヘンディさん、今 いいですか。",
   nani: "立て札の QRに、知らない シールが あります。",
   shita: "まだ 読んで いません。",
 };
@@ -175,8 +162,8 @@ async function tsutaeru(page: Page, stuck: boolean) {
 async function post(page: Page, stuck: boolean) {
   const send = page.getByTestId("renraku-post-send");
   const put = (k: string, v: string) => page.getByTestId(`renraku-post-input-${k}`).fill(v);
-  await put("dare", "みなさん、");
-  await put("nani", "立て札の QRに、知らない シールが あります。");
+  // 何が あったかは はじめから 入って いる
+  await expect(page.getByTestId("renraku-post-given")).toContainText("シール");
   await put("onegai", "QRを 読んで ください。");
   if (stuck) {
     for (let i = 0; i < 3; i += 1) {
@@ -262,7 +249,6 @@ async function runStage(page: Page, stuck: boolean) {
   const seen = new Set<string>();
   const panels: string[] = [];
   const waits: string[] = [];
-  const wrong = new Set<string>();
   let tips = 0;
   const deadline = Date.now() + 9 * 60 * 1000;
   while (Date.now() < deadline) {
@@ -312,17 +298,10 @@ async function runStage(page: Page, stuck: boolean) {
       continue;
     }
     if (p.choice) {
-      const key = p.choice.prompt;
-      if (!wrong.has(key)) {
-        wrong.add(key);
-        await shot(page, "0-choice");
-        await page.getByTestId(`choice-${correctOf(key) === 0 ? 1 : 0}`).click();
-        await page.waitForTimeout(400);
-        expect((await play(page)).verdict?.ok).toBe(false);
-      } else {
-        await page.getByTestId(`choice-${correctOf(key)}`).click();
-        await page.waitForTimeout(300);
-      }
+      // 正解の ない 問い。どれを 選んでも 進む
+      await shot(page, "3-choice");
+      await page.getByTestId(`choice-${stuck ? 2 : 0}`).click();
+      await page.waitForTimeout(300);
       continue;
     }
     if (p.dream) {

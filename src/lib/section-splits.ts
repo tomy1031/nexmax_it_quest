@@ -124,8 +124,6 @@ export const ADDED_LATER: Readonly<Record<string, readonly string[]>> = {
   bosai: ["s05-ie"],
   // 置き配（2026-12-23。§5-7）
   yubin: ["s06-okihai"],
-  // 社内コンペの 練習（2026-12-23。docs/design/24_レクチャーの時間.md §11）
-  "ido-kikaku": ["s04-renshu"],
   // お店からの ビデオ（2026-12-24）
   shogai: ["s07-video"],
 };

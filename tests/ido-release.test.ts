@@ -131,11 +131,9 @@ describe("なぜ そこを 直しますか（理由の 1文）", () => {
 
 describe("知らない シールを 伝える・知らせる", () => {
   const item = renrakuItem("qr-seal");
-  const tell = (a: string, b: string, c: string) =>
-    judgeRenrakuRule({ yobikake: a, nani: b, shita: c }, item.tell.fields).passed;
-  const post = (a: string, b: string, c: string) =>
-    judgeRenrakuRule({ dare: a, nani: b, onegai: c }, item.post.fields).passed;
-  const yobi = "ヘンディさん、今 いいですか。";
+  const tell = (b: string, c: string) =>
+    judgeRenrakuRule({ nani: b, shita: c }, item.tell.fields).passed;
+  const post = (c: string) => judgeRenrakuRule({ onegai: c }, item.post.fields).passed;
   it.each([
     ["立て札の QRに、知らない シールが あります。", "まだ 読んで いません。"],
     ["入口の 立て札に シールが はって あります。", "まだ QRを 読んで いません。"],
@@ -147,12 +145,12 @@ describe("知らない シールを 伝える・知らせる", () => {
     ["大阪城の 立て札に、シールが 貼られて います。", "まだ 開いて いません。"],
     ["QRの シールが おかしいです。", "まだ 使って いません。"],
     ["QRコードの 上に、べつの シールが あります。", "QRは まだ 読んで いません。"],
-  ])("伝える「%s」「%s」は よい", (b, c) => expect(tell(yobi, b, c)).toBe(true));
+  ])("伝える「%s」「%s」は よい", (b, c) => expect(tell(b, c)).toBe(true));
   it.each([
     ["シールは ありません。", "まだ 読んで いません。"],
     ["立て札が きれいです。", "まだ 読んで いません。"],
     ["立て札の QRに、シールが あります。", "もう 読みました。"],
-  ])("伝える「%s」「%s」は 止める", (b, c) => expect(tell(yobi, b, c)).toBe(false));
+  ])("伝える「%s」「%s」は 止める", (b, c) => expect(tell(b, c)).toBe(false));
   it("声で 1つの 文に して 言っても よい", () =>
     expect(
       judgeSpokenRule(
@@ -161,21 +159,23 @@ describe("知らない シールを 伝える・知らせる", () => {
       ).passed,
     ).toBe(true));
   it.each([
-    ["みなさん、", "立て札の QRに、知らない シールが あります。", "QRを 読まないで ください。"],
-    ["みなさん、", "入口の QRの 上に シールが あります。", "使わないで ください。"],
-    ["みんな、", "立て札に 怪しい シールが あります。", "QRを 開かないで ください。"],
-    ["みなさん、", "QRの シールを 見つけました。", "さわらないで ください。"],
-    ["みなさん、", "大阪城の 立て札に シールが はって あります。", "気を つけて ください。"],
-  ])("知らせる「%s%s%s」は よい", (a, b, c) => expect(post(a, b, c)).toBe(true));
-  it.each([
-    ["みなさん、", "立て札の QRに、シールが あります。", "QRを 読んで ください。"],
-    ["ヘンディさん、", "立て札の QRに、シールが あります。", "QRを 読まないで ください。"],
-  ])("知らせる「%s%s%s」は 止める", (a, b, c) => expect(post(a, b, c)).toBe(false));
+    "QRを 読まないで ください。",
+    "使わないで ください。",
+    "QRを 開かないで ください。",
+    "さわらないで ください。",
+    "気を つけて ください。",
+  ])("知らせる「%s」は よい", (c) => expect(post(c)).toBe(true));
+  it.each(["QRを 読んで ください。", "よろしく お願いします。"])("知らせる「%s」は 止める", (c) =>
+    expect(post(c)).toBe(false),
+  );
+  it("何が あったかは、はじめから 書いて ある。学生は して ほしい ことだけを 書く", () => {
+    expect(item.post.given!.join("")).toContain("シール");
+    expect(item.post.fields.map((f) => f.id)).toEqual(["onegai"]);
+  });
   it("見本の 文は 合格する", () => {
-    const [a, b, c] = item.tell.model;
-    expect(tell(a!, b!, c!)).toBe(true);
-    const [d, e, f] = item.post.model!;
-    expect(post(d!, e!, f!)).toBe(true);
+    const [b, c] = item.tell.model;
+    expect(tell(b!, c!)).toBe(true);
+    expect(post(item.post.model![0]!)).toBe(true);
   });
 });
 

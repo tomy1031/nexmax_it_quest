@@ -817,16 +817,7 @@ async function main() {
           ["03_mou", "skillsheet", "s04-renshu", "talk", "mensetsu-renshu-mou", "talk-write"],
           ["04_mtg", "youken", "s04b-renshu", "talk", "mtg-renshu", "talk-typed-start"],
           ["06_mtg_mou", "youken", "s04b-renshu", "talk", "mtg-renshu-mou", "talk-typed-start"],
-          ["07_compe", "ido-kikaku", "s04-renshu", "talk", "compe-renshu", "talk-typed-start"],
-          ["08_shirabeta", "ido-kikaku", "s04-renshu", "marine", "shirabeta", "marine"],
-          [
-            "09_compe_mou",
-            "ido-kikaku",
-            "s04-renshu",
-            "talk",
-            "compe-renshu-mou",
-            "talk-typed-start",
-          ],
+          ["07_yamada", "ido-compe", "s02-junbi", "marine", "yamada", "marine"],
         ]) {
           await page.goto(`${baseUrl}/stage/${stage}?fast=1&from=${from}`, {
             waitUntil: "domcontentloaded",

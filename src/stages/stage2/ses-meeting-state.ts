@@ -101,15 +101,15 @@ export function useSesState(): SesState {
   return s;
 }
 
-/** 練習で 先輩が する 役（台本の fx yaku-morimoto・yaku-sawada・yaku-shacho・yaku-off。札を 出す）。 */
-export type Yaku = "morimoto" | "sawada" | "shacho";
+/** 練習で 先輩が する 役（台本の fx yaku-morimoto・yaku-sawada・yaku-off。札を 出す）。 */
+export type Yaku = "morimoto" | "sawada";
 
 export function useYaku(): Yaku | null {
   const [yaku, setYaku] = useState<Yaku | null>(null);
   useEffect(
     () =>
       onFx((id) => {
-        const who = /^yaku-(morimoto|sawada|shacho|off)$/.exec(id)?.[1];
+        const who = /^yaku-(morimoto|sawada|off)$/.exec(id)?.[1];
         if (who) setYaku(who === "off" ? null : (who as Yaku));
       }),
     [],

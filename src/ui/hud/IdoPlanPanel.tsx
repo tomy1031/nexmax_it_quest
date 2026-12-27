@@ -14,6 +14,7 @@ import {
 } from "@/lib/ido";
 import {
   IDO_SPOT_MAX,
+  IDO_STORY_NEED,
   IDO_TABS,
   parsePlanMode,
   splitTeamShop,
@@ -24,6 +25,7 @@ import {
   toggleShop,
   useIdoPlan,
   withDefaultSpots,
+  withFactStories,
   withoutSpot,
   withStory,
   withTeamSpot,
@@ -82,21 +84,24 @@ export type LogWhere = { stageId: string; sectionId: string } | undefined;
 /**
  * 企画シート（台本の panel "ido-plan"。docs/design/19_案件の構成.md §25）。ステージの 中の 大阪城の 企画。
  * mode ごとに 1つの タブだけ 開く（1つの 画面に 1つの こと）。終わると「次へ」が 押せる。
+ * 物語は 2つ 書けば よい。売り方の タブを 開く ときに、残りの スポットへ 事実の カードの 文を 入れる。
  * 書いた 物は、変える たびに 端末の 企画シート（useIdoPlan）に 残る（場面の 途中で 止めても 続きから）。
  */
 export function IdoPlanPanel({ mode, onDone }: { mode?: string; onDone: () => void }) {
   const m = parsePlanMode(mode);
   const tab = tabOfMode(m);
   const save = useIdoPlan((s) => s.save);
-  const [plan, setPlan] = useState<IdoPlan>(() =>
-    withDefaultSpots(useIdoPlan.getState().plan, CASTLE.id, CASTLE.spots ?? []),
-  );
+  const [plan, setPlan] = useState<IdoPlan>(() => {
+    const spots = CASTLE.spots ?? [];
+    const now = withDefaultSpots(useIdoPlan.getState().plan, CASTLE.id, spots);
+    return tab === "story" ? now : withFactStories(now, spots);
+  });
   useEffect(() => save(plan), [plan, save]);
   const [okIds, setOkIds] = useState<Set<string>>(
     () => new Set(plan.spots.filter((s) => storyOk(s.story)).map((s) => s.id)),
   );
   const first = plan.spots[0]?.id ?? "";
-  const done = m === "story1" ? okIds.has(first) : tabDone(plan, tab, okIds);
+  const done = m === "story1" ? okIds.has(first) : tabDone(plan, tab, okIds, IDO_STORY_NEED);
   return (
     <PlanFrame
       title={t("idoKikaku.title")}
@@ -236,7 +241,7 @@ export function PlanSheet({
       >
         {IDO_TABS.map((k, i) => {
           const on = k === tab;
-          const ok = tabDone(plan, k, okIds);
+          const ok = tabDone(plan, k, okIds, team ? undefined : IDO_STORY_NEED);
           return (
             <button
               key={k}

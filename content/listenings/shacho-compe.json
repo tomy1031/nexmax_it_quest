@@ -122,54 +122,6 @@
     ],
     "questions": [
       {
-        "question": "社長は、いくつの ことを 見ますか。",
-        "line": 1,
-        "picture": {
-          "options": [
-            {
-              "id": "three",
-              "label": "3つ",
-              "icons": ["⭐", "⭐", "⭐"]
-            },
-            {
-              "id": "five",
-              "label": "5つ",
-              "icons": ["⭐", "⭐", "⭐", "⭐", "⭐"]
-            },
-            {
-              "id": "one",
-              "label": "1つ",
-              "icons": ["⭐"]
-            }
-          ],
-          "answer": "three"
-        }
-      },
-      {
-        "question": "1つ目は、何ですか。",
-        "line": 2,
-        "picture": {
-          "options": [
-            {
-              "id": "nedan",
-              "label": "値段",
-              "icons": ["🎟️", "💴"]
-            },
-            {
-              "id": "chizu",
-              "label": "場所",
-              "icons": ["🗺️", "📍"]
-            },
-            {
-              "id": "dare",
-              "label": "来て ほしい 人",
-              "icons": ["👪", "❓"]
-            }
-          ],
-          "answer": "dare"
-        }
-      },
-      {
         "question": "発表の とき、紙は どう しますか。",
         "line": 5,
         "picture": {
@@ -195,23 +147,6 @@
       }
     ],
     "actions": [
-      {
-        "question": "「値段は 1000円です。」と 言いました。次に 何を 言いますか。",
-        "options": [
-          {
-            "text": "自分の 名前"
-          },
-          {
-            "text": "おわりの 言葉"
-          },
-          {
-            "text": "その 値段の 理由",
-            "correct": true
-          }
-        ],
-        "ok": "正解！ 値段の あとに、理由を 言います。",
-        "ng": "不正解。値段の あとに、理由を 言います。"
-      },
       {
         "question": "「だれが 買いますか。」と 聞かれました。はじめに 何と 言いますか。",
         "options": [

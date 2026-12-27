@@ -1,5 +1,4 @@
 import { expect, type Page } from "@playwright/test";
-import { sort } from "./marine-common";
 
 /**
  * 練習の 相手が 困らせる 所（docs/design/24_レクチャーの時間.md §11）を 通す 共通の 手順。
@@ -13,11 +12,6 @@ export const KOMARU_ANSWERS: Record<string, string[][]> = {
   ],
   "mtg-renshu": [["シフトは、だれが 作りますか。"], ["予算は 高いです。", "予算は いくらですか。"]],
   "mtg-renshu-mou": [["予算は いくらですか。", "沢田部長に お聞きします。予算は いくらですか。"]],
-  "compe-renshu": [["1583年、豊臣秀吉が 城を 作り始めました。"], ["えっと、分かりません。"]],
-  "compe-renshu-mou": [
-    ["はい、本当です。", "事実の カードで 調べました。"],
-    ["分かりません。", "歴史が 好きな 人は、楽しいと 思います。"],
-  ],
 };
 
 type Shot = (name: string) => Promise<unknown>;
@@ -63,10 +57,6 @@ export async function komaruVoice(page: Page, mode: string, shot: Shot) {
   await shot(`${mode}-voice-end`);
   await page.getByTestId("talk-next").click();
 }
-
-/** カードを 2つに 分ける（1回 まちがえる）。 */
-export const komaruSort = (page: Page, shotPath?: string) =>
-  sort(page, "shirabeta", "wakeru", { kirei: "shirabeta" }, shotPath);
 
 /** 会社の サイトを 見て、3つの 答えの 文を 押す（はじめに 1回 まちがえる）。 */
 export async function komaruResearch(page: Page, shot: Shot) {

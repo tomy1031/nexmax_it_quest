@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import marineJson from "@content/marine.json";
 import researchJson from "@content/research.json";
 import idoCompe from "@content/stages/ido-compe.json";
 import idoKikaku from "@content/stages/ido-kikaku.json";
@@ -9,13 +8,13 @@ import talksJson from "@content/talks.json";
 import { researchFile, stageFile, talksFile } from "@/content/schema";
 import { clearedStageIds } from "@/lib/class-answers";
 import { judgeShitsumon } from "@/lib/ido-happyo";
-import { judgeSort, marineWork, sortModel, type SortStep } from "@/lib/marine";
+import { judgeMarineWrite, marineWork } from "@/lib/marine";
 import { meetingContent, replyLines } from "@/lib/meeting";
 import { withSplitSections } from "@/lib/section-splits";
 import { conflictsWithTask } from "@/lib/talk-feedback";
 import { judgeWorkplaceReply } from "@/lib/workplace-replies";
 
-/** 練習の 相手が 困らせる 3つ（docs/design/24_レクチャーの時間.md §11）。 */
+/** 練習の 相手が 困らせる 所（docs/design/24_レクチャーの時間.md §11）。 */
 const talks = new Map(talksFile.parse(talksJson).talks.map((x) => [x.id, x] as const));
 const judge = (id: string, step: number, text: string) =>
   !conflictsWithTask(id, step, text) &&
@@ -45,10 +44,10 @@ describe("困る → 手がかり 1枚 → もう 1回 → 本番 の 順", () =
   });
   it("ミーティング・社内コンペ", () => {
     expect(panels(youken, "s04b-renshu")).toEqual(["talk:mtg-renshu", "talk:mtg-renshu-mou"]);
-    expect(panels(idoKikaku, "s04-renshu")).toEqual([
-      "talk:compe-renshu",
-      "marine:shirabeta",
-      "talk:compe-renshu-mou",
+    // 社内コンペは 練習を しない（2026-12-27）。「どこで 調べましたか」は 本番で はじめて 聞かれる
+    expect(panels(idoKikaku, "s03-gohoubi")).toEqual([
+      "ido-plan:reward",
+      "ido:mine",
       "certificate:",
     ]);
     const last = talks.get("ido-compe-shitsumon")!.steps;
@@ -60,20 +59,10 @@ describe("困る → 手がかり 1枚 → もう 1回 → 本番 の 順", () =
   });
   it("はじめに 困る 所は 判定しない（どんな 答えでも 進む）", () => {
     expect(talks.get("mensetsu-renshu-kaisha")!.write!.check).toEqual([]);
-    for (const s of [
-      ...talks.get("mensetsu-renshu-kaisha")!.steps,
-      ...talks.get("compe-renshu")!.steps,
-    ])
-      expect(s.check).toBeUndefined();
+    for (const s of talks.get("mensetsu-renshu-kaisha")!.steps) expect(s.check).toBeUndefined();
   });
   it("見本は、どれも 自分の 判定に 通る", () => {
-    for (const id of [
-      "mensetsu-renshu-mou",
-      "mensetsu-kaisha",
-      "mtg-renshu",
-      "mtg-renshu-mou",
-      "compe-renshu-mou",
-    ])
+    for (const id of ["mensetsu-renshu-mou", "mensetsu-kaisha", "mtg-renshu", "mtg-renshu-mou"])
       talks.get(id)!.steps.forEach((s, i) => {
         if (s.kind !== "answer") throw new Error(id);
         for (const h of [s.hint, ...(s.moreHints ?? [])]) expect(judge(id, i, h), h).toBe(true);
@@ -142,22 +131,7 @@ describe("答えの 見かた", () => {
     ["サイトは 見て いません。", false],
     ["自分で 考えました。", false],
   ])("どこで 調べましたか: %s → %s", (text, ok) => {
-    expect(judge("compe-renshu-mou", 0, text)).toBe(ok);
     expect(judgeShitsumon(3, text)).toBe(ok);
-  });
-  it.each([
-    ["とても おもしろいと 思います。", true],
-    ["わたしは 天守閣が 好きです。", true],
-    ["たくさんの 人に 見て ほしいです。", true],
-    ["高いとは 思いません。", true],
-    ["すごい 城だと おもいました。", true],
-    ["分かりません。", false],
-    ["何も 思いません。", false],
-    ["思います。", false],
-    ["どう 思いますか。", false],
-    ["1583年です。", false],
-  ])("あなたは どう 思いますか: %s → %s", (text, ok) => {
-    expect(judge("compe-renshu-mou", 1, text)).toBe(ok);
   });
 });
 
@@ -169,16 +143,22 @@ describe("手がかりの 1枚", () => {
       expect(q.ask).toContain(`「${page.label}」`);
     }
   });
-  it.each(["shirabeta"])("%s: 見本の 置き方は 正しい。直す ことが 出る", (id) => {
-    const step = marineWork(id).steps[0] as SortStep;
-    expect(marineWork(id).id).toBe(id);
-    expect(judgeSort(step, sortModel(step)).ok).toBe(true);
-    expect(new Set(step.cards.flatMap((c) => c.to)).size).toBe(2);
-    expect(marineJson.docs.some((d) => d.id === step.doc)).toBe(true);
-    const wrong = Object.fromEntries(
-      step.cards.map((c) => [c.id, step.columns.find((x) => !c.to.includes(x.id))!.id]),
-    );
-    expect(judgeSort(step, wrong).fix).toBe(step.cards[0]!.fix);
+  it("山田さんの 発表に 質問する: いろいろな 聞き方が 通る。言った ことは もう 聞かない", () => {
+    const step = marineWork("yamada").steps[0]!;
+    if (step.kind !== "write") throw new Error("write");
+    const ok = (text: string) => judgeMarineWrite(step.rule, text).ok;
+    for (const x of [
+      step.model,
+      "いくらですか。",
+      "だれが 買いますか。",
+      "チケットは いくらですか？",
+      "なぜ 楽しいですか。",
+      "どんな 物語ですか。",
+      "値段を 教えて ください。",
+    ])
+      expect(ok(x), x).toBe(true);
+    for (const x of ["だれに 来て ほしいです。", "とても いいですね。", "どこの IDOですか。"])
+      expect(ok(x), x).toBe(false);
   });
 });
 
@@ -215,7 +195,7 @@ describe("前に 進んだ 学生の つづき", () => {
     const ids = stageFile.parse(youken).sections.map((s) => s.id);
     expect(ids.slice(3, 6)).toEqual(["s04-research", "s04b-renshu", "s05-meeting"]);
   });
-  it("物語と 売り方: 足す 前に 終えた 人は、クリアの まま", () => {
+  it("物語と 売り方: 練習の 場面が 無くても、終えた 人は クリアの まま", () => {
     const st = stageFile.parse(idoKikaku);
     const row = (section_id: string) => ({
       profile_id: "u1",
@@ -232,7 +212,7 @@ describe("前に 進んだ 学生の つづき", () => {
       updated_at: "2026-12-01T01:10:00Z",
     });
     const old = ["s01-monogatari", "s02-urikata", "s03-gohoubi"];
-    expect(st.sections.map((s) => s.id)).toEqual([...old, "s04-renshu"]);
+    expect(st.sections.map((s) => s.id)).toEqual(old);
     expect(clearedStageIds(old.map(row), [{ id: "ido-kikaku", sections: st.sections }])).toEqual([
       "ido-kikaku",
     ]);
