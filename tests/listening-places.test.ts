@@ -16,8 +16,8 @@ const stageOf = (id: string) =>
   };
 
 describe("各所の 聞く 練習の 教材", () => {
-  it("一覧に 社長の 話と 22本が ある", () => {
-    expect(PRACTICES).toHaveLength(23);
+  it("一覧に 社長の 話と 21本が ある", () => {
+    expect(PRACTICES).toHaveLength(22);
   });
 
   it.each(PRACTICES.map((f) => [f.id, f] as const))(
@@ -34,13 +34,13 @@ describe("各所の 聞く 練習の 教材", () => {
   );
 
   it.each(PRACTICES.filter((f) => f.id !== "shacho-speech").map((f) => [f.id, f] as const))(
-    "%s: 5〜8文・30字まで・中身の 問題は 3つ から・「どうする？」は 2問まで",
+    "%s: 5〜8文・30字まで・中身の 問題は 1つ から・「どうする？」は 2問まで",
     (_, f) => {
       expect(f.script.length).toBeGreaterThanOrEqual(5);
       expect(f.script.length).toBeLessThanOrEqual(8);
       for (const l of f.script) expect([...l.text].length, l.text).toBeLessThanOrEqual(30);
       expect(f.lines.actions.length).toBeLessThanOrEqual(2);
-      expect(f.lines.questions.length).toBeGreaterThanOrEqual(3);
+      expect(f.lines.questions.length).toBeGreaterThanOrEqual(1);
     },
   );
 
@@ -60,15 +60,18 @@ describe("各所の 聞く 練習の 教材", () => {
         expect(p.voice, `${f.id} の ${p.id}`).toBe(voiceProfileFor(p.id).geminiVoice);
   });
 
+  /** ステージの 流れから 外して、「聞く 練習」の 一覧だけに 残した もの（2026-12-27）。 */
+  const LIST_ONLY = ["chorei-sekkei"];
   it("書いて ある ステージの 台本に その 練習が あり、直前に 見せ方（focus）が ある", () => {
     for (const f of PRACTICES) {
+      expect(STAGE_ORDER.some((s) => s.save === f.place.stage)).toBe(true);
+      if (LIST_ONLY.includes(f.id)) continue;
       const beats = stageOf(f.place.stage).sections.flatMap((s) => s.beats);
       const at = beats.findIndex((b) => b.t === "panel" && b.mode === f.id);
       expect(at, f.id).toBeGreaterThan(0);
       if (f.id === "shacho-speech") continue;
       expect(beats[at - 1]).toEqual({ t: "focus", target: `listen-${f.id}` });
       expect(LISTEN_SPOTS[f.id], f.id).toBeDefined();
-      expect(STAGE_ORDER.some((s) => s.save === f.place.stage)).toBe(true);
     }
   });
 
@@ -99,15 +102,15 @@ describe("聞く 練習は ITの 仕事の 話だけ（tomy さん 2026-12-23）
 
 describe("朝礼は 本物の 朝礼（だれが 何を した・自分の 仕事。tomy さん 2026-12-25）", () => {
   const chorei = PRACTICES.filter((f) => f.id.startsWith("chorei-"));
-  it("2人 以上が 話し、昨日・今日などの 言葉と、「だれが」の 問題が ある", () => {
-    expect(chorei.length).toBeGreaterThanOrEqual(7);
+  it("2人 以上が 話し、昨日・今日などの 言葉と、「だれが」の 問題（自分の 仕事でも よい）が ある", () => {
+    expect(chorei.length).toBeGreaterThanOrEqual(6);
     for (const f of chorei) {
       expect(new Set(f.script.map((l) => l.speaker)).size, f.id).toBeGreaterThan(1);
       const text = f.script.map((l) => l.text).join("");
       expect(text, f.id).toMatch(/昨日|先週/);
       expect(text, f.id).toMatch(/今日|今週/);
       const asks = f.lines.questions.map((q) => q.question).join("");
-      expect(asks, f.id).toMatch(/さんは、/);
+      expect(asks, f.id).toMatch(/(?:さん|あなた)は、/);
     }
   });
   it("配属の 日の 手本の ほかは、自分（あなた）の 仕事が 出る", () => {

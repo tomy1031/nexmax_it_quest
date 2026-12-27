@@ -47,7 +47,6 @@ export const LISTEN_SPOTS: Record<string, ListenSpot> = {
   "chorei-houkoku": CHOREI,
   "chorei-kankyo": CHOREI,
   "chorei-sekkei": CHOREI,
-  "chorei-review": CHOREI_ALL,
   "chorei-test": CHOREI_ALL,
   // お客さまの 伝言（その 場に いないので、板の 左に 顔の 絵を 出す）
   "aoba-yoyaku": {

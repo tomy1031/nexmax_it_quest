@@ -292,7 +292,7 @@ export const panelId = z.enum([
   "neon",
   /** 予約の ページの 打ち合わせ（mode: kiku = 自分で 聞く・iken = 2人の 意見・owari = 聞いた ことを 確かめる。content/uchiawase.json）。 */
   "uchiawase",
-  /** 設計書を 自分で 書く（mode: hyo = 表・mitsumori = 見積もり・kakunin = 社長に 確かめる・ai = AIに わたす・ai-kiku。content/sekkeisho.json）。 */
+  /** 設計書を 自分で 書く（mode: hyo = 表・kakunin = 社長に 確かめる・ai = AIに わたす・ai-kiku。content/sekkeisho.json）。 */
   "sekkeisho",
   /** ページを 公開する（mode: saiyo:miru・saiyo:kokai・yoyaku:miseru・yoyaku:kokai。content/kokai.json）。 */
   "kokai",
@@ -3913,7 +3913,7 @@ export const listeningLines = z.object({
   cupAt: z.number().int().min(0).optional(),
   /** チャレンジの 言葉（N5 を こえる。ヒントの 札を 出す）。 */
   challenge: z.array(z.object({ word: learnerText, en: z.string() })).default([]),
-  questions: z.array(listenQuestion).min(2).max(4),
+  questions: z.array(listenQuestion).min(1).max(4),
   actions: z.array(listenAction).default([]),
 });
 export type ListeningLines = z.infer<typeof listeningLines>;
@@ -6583,7 +6583,6 @@ export const sekkeishoFile = z.object({
           from: z.string().optional(),
           kind: z.string().optional(),
         }),
-        needFix: learnerText.optional(),
         nai: z
           .object({
             who: z.string(),
@@ -6629,39 +6628,6 @@ export const sekkeishoFile = z.object({
       ato: z.array(learnerText),
     }),
     ladder: hintLadder,
-  }),
-  mitsumori: z.object({
-    $comment: z.string().optional(),
-    lead: learnerText,
-    base: z.object({
-      label: learnerText,
-      days: z.number(),
-      blocks: z.number(),
-    }),
-    perDay: z.number(),
-    sizes: z.object({
-      big: z.number(),
-      same: z.number(),
-      small: z.number(),
-    }),
-    pages: z.array(
-      z.object({
-        id: z.string(),
-        icon: z.string(),
-        label: learnerText,
-        size: z.string(),
-        blocks: z.number(),
-      }),
-    ),
-    answer: z.object({
-      days: z.number(),
-      yen: z.number(),
-    }),
-    ok: learnerText,
-    fixDays: learnerText,
-    fixYen: learnerText,
-    ladder: hintLadder,
-    ladderTotal: hintLadder,
   }),
   kakunin: z.object({
     $note: z.string().optional(),

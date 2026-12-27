@@ -75,6 +75,13 @@
         },
         { "t": "panel", "id": "sekkei", "mode": "naosu" },
         { "t": "panel", "id": "sekkeisho", "mode": "ai-kiku" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "チケットの 人数も、直しましょう。"
+        },
+        { "t": "panel", "id": "tickets", "mode": "aoba-30" },
         { "t": "unfocus" },
         { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "me", "text": "レビューを お願いします。" },
@@ -91,9 +98,10 @@
       "words": ["review", "shiteki", "pull-request"],
       "beats": [
         { "t": "wear", "outfit": "office" },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "木曜日の 朝礼です。" },
-        { "t": "focus", "target": "listen-chorei-review" },
-        { "t": "panel", "id": "listening-lines", "mode": "chorei-review" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "木曜日の 朝です。" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "hendy", "text": "今朝、コードを 読みました。" },
+        { "t": "say", "who": "hendy", "text": "コメントが、2つ あります。" },
         { "t": "unfocus" },
         {
           "t": "objective",
@@ -165,44 +173,6 @@
           "pose": "guide",
           "text": "直したら、コメントに 返事を 書きます。"
         },
-        {
-          "t": "choice",
-          "prompt": "山田さんの 返事「OK」の、何が よく ないですか。",
-          "options": [
-            {
-              "text": "英語で 書いた",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。英語でも 大丈夫です。もう一度 考えましょう。"
-                }
-              ]
-            },
-            {
-              "text": "直したか どうか、分からない",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。直した ことと、見て ほしい ことを 書きます。"
-                }
-              ]
-            },
-            {
-              "text": "短い",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。短くても いいです。何が 分からないか、考えましょう。"
-                }
-              ]
-            }
-          ]
-        },
-        { "t": "tip", "id": "review-reply" },
         {
           "t": "say",
           "who": "nexmax",

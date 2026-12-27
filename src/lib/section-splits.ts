@@ -53,8 +53,6 @@ const RENAMES: Readonly<
   sekkei: {
     done: {
       "s01-ticket": "s01-hyo",
-      "s02-yomu": "s02-ticket",
-      "s03-awanai": "s03-mitsumori",
       "s04-naosu": "s04-kakunin",
     },
     before: {},

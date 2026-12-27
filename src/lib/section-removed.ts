@@ -55,7 +55,7 @@ export const REMOVED_SECTIONS: Readonly<Record<string, Readonly<Record<string, s
   review: {},
   security: {},
   security2: {},
-  sekkei: {},
+  sekkei: { "s02-ticket": "s04-kakunin", "s03-mitsumori": "s04-kakunin" },
   shitsumon: {},
   "shitsumon-adv": {},
   shiyosho: {},

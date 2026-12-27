@@ -275,11 +275,7 @@
     {
       "id": "conflict",
       "manga": "soudan_manga",
-      "read": [
-        { "page": 22 },
-        { "page": 25 },
-        { "page": 32, "talk": "あなたなら、どう しますか。となりの 人と 話しましょう。" }
-      ],
+      "read": [{ "page": 32, "talk": "あなたなら、どう しますか。となりの 人と 話しましょう。" }],
       "koma": {
         "page": 35,
         "frame": 0,

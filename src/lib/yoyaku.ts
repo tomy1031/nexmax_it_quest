@@ -306,12 +306,6 @@ export function chatAnswer(text: string): { id: string; lines: readonly string[]
   return { id: ask.id, lines: ask.again.flatMap((s) => s.lines) };
 }
 
-export function judgeMitsumori(days: string, yen: string): "ok" | "days" | "yen" {
-  const num = (s: string) => Number(s.normalize("NFKC").replace(/[^\d]/g, "") || NaN);
-  if (num(days) !== SEKKEISHO.mitsumori.answer.days) return "days";
-  return num(yen) === SEKKEISHO.mitsumori.answer.yen ? "ok" : "yen";
-}
-
 /** 送る 文の 足りない 所（1つ）。よければ null。 */
 export function okuruFix(text: string): string | null {
   return SEKKEISHO.kakunin.okuru.need.find((n) => !hitsAny(text, n.anyOf))?.fix ?? null;
