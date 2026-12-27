@@ -17,6 +17,7 @@ type Play = {
   choice: { options: string[] } | null;
   panel: { id: string } | null;
   tip: string | null;
+  timeCard: unknown;
   waitingFor: string | null;
   wordPreview: string[] | null;
   wordCheck: string[] | null;
@@ -62,7 +63,10 @@ async function advanceUntil(page: Page, stop: (p: Play) => boolean) {
     if (p.wordPreview) await passWordPreview(page);
     else if (p.wordCheck) await quest(page, "closeWords");
     else if (p.tip) await page.getByTestId("tip-close").click();
-    else if (p.verdict || p.line) await quest(page, "advance");
+    else if (p.panel?.id === "nmchat") {
+      await page.getByTestId("channel-onboarding").click();
+      await page.getByTestId("nmchat-close").click();
+    } else if (p.timeCard || p.verdict || p.line) await quest(page, "advance");
     else if (p.waitingFor) await quest(page, "emit", p.waitingFor);
     await page.waitForTimeout(120);
   }
@@ -81,8 +85,8 @@ for (const size of [
   }) => {
     test.setTimeout(110_000);
     await page.setViewportSize(size);
-    await open(page, "/stage/stage1?fast=1&from=s05-routemap");
-    await advanceUntil(page, (p) => p.panel?.id === "commute-guide");
+    await open(page, "/stage/stage1?fast=1&from=s00-yoru");
+    await advanceUntil(page, (p) => p.panel?.id === "route-search");
     await page.getByTestId("nav-reference").click();
     const panel = page.getByTestId("nav-reference-panel");
     const close = page.getByTestId("nav-reference-close");

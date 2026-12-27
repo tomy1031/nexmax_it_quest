@@ -284,7 +284,7 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
   const wrongDone = new Set<string>();
   let lastSection = "";
   // 遅い 機械（CPU 4つ）でも 最後まで 通るように（2026-11-26 に 7分、2026-12-08 に 13分では 足りなかった。CI の 遅い 機械で 15分）
-  // 2026-12-11 に 入社式の あと（授業の 受け方・服の きまり）を 足して、さらに のばした
+  // 2026-12-11 に 入社式の あと（服の きまり）を 足して、さらに のばした
   // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-13。オフィスなどが 日本の 3D 素材に なって のびた。確かめる 中身は 同じ）
   const deadline = Date.now() + 46 * 60 * 1000;
 
@@ -346,15 +346,6 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
           await page.screenshot({ path: `${SHOTS}/panel-avatar-suit.png` });
           await page.getByTestId("avatar-done").click();
           break;
-        case "jugyo":
-          if (p.panel.mode === "stop") {
-            await page.getByTestId("jugyo-stop-done").click();
-          } else {
-            await page.getByTestId("hint-ladder-btn").click();
-            await page.getByTestId("jugyo-option-1").click();
-            await page.getByTestId("jugyo-next").click();
-          }
-          break;
         case "dress-code": {
           const put = async (card: string, day: string) => {
             await page.getByTestId(`dress-card-${card}`).click();
@@ -364,20 +355,14 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
           await put("jacket", "day-come");
           await put("suit", "day-visit");
           await page.getByTestId("dress-check").click();
-          await page.getByTestId("dress-input").fill("お客さまの 会社へ 行くから です。");
-          await page.getByTestId("dress-send").click();
           await page.getByTestId("dress-done").click();
           break;
         }
         case "route-search":
-          await page.getByTestId("nav-close").click();
-          break;
-        case "commute-guide":
           await searchCommute(page);
-          await page.getByTestId("nav-result").click();
           await expect(page.getByTestId("nav-details")).toContainText("本町");
-          await page.screenshot({ path: `${SHOTS}/panel-commute-guide.png` });
-          await page.getByTestId("commute-to-ticket").click();
+          await page.screenshot({ path: `${SHOTS}/panel-route-search.png` });
+          await page.getByTestId("nav-close").click();
           break;
         case "report":
           await page
@@ -413,13 +398,7 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
                       "よろしくお願いします",
                       "わたくし、本日入社するソクピセットと申します。よろしくお願いいたします。",
                     ]
-                  : [
-                      "こんにちは",
-                      "おはようございます",
-                      "ソクピセットです",
-                      "カンボジアのプノンペンから来ました",
-                      "サッカーです",
-                    ];
+                  : ["こんにちは", "おはようございます"];
           await page.evaluate((a) => {
             (window as unknown as { __fakeLive: unknown }).__fakeLive = {
               answers: a,
@@ -476,7 +455,7 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
       await page.waitForTimeout(300);
       continue;
     }
-    // 授業の 受け方（s16-jugyo）で 押した ことばの カードと「日本の なぜ？」の カードを 閉じる
+    // 押した ことばの カードと「日本の なぜ？」の カードを 閉じる
     if (p.wordCard) {
       await page.getByTestId("word-card-know").click();
       continue;
@@ -496,10 +475,10 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
     }
     if (p.choice) {
       await page.screenshot({ path: `${SHOTS}/choice-${p.sectionId}.png` });
-      const pickWrong = !wrongDone.has("phone");
-      wrongDone.add("phone");
-      await page.getByTestId(`choice-${pickWrong ? 0 : 1}`).click();
-      if (pickWrong) {
+      // 電車の 中の 電話: 出て みる（どれを 選んでも 進む。まわりの 人が 見る）
+      const answerPhone = p.sectionId === "s09-train";
+      await page.getByTestId(`choice-${answerPhone ? 0 : 1}`).click();
+      if (answerPhone) {
         await page.waitForTimeout(900);
         await page.screenshot({ path: `${SHOTS}/stare.png` });
       }

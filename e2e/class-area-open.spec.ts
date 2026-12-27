@@ -47,7 +47,7 @@ test("管理者の 画面で 授業の エリアを 開いて 保存できる", 
     document.cookie = "fixture-instructor=1; path=/";
     (window as unknown as { __fakeProgress: unknown }).__fakeProgress = {
       rows: [],
-      openUntil: { stage1: "s12-train-chuo" },
+      openUntil: { stage1: "s10-hommachi" },
       classRows: [],
     };
   });
@@ -68,7 +68,7 @@ test("管理者の 画面で 授業の エリアを 開いて 保存できる", 
       (window as unknown as { __fakeProgress: { openUntil: unknown } }).__fakeProgress.openUntil,
   );
   // 「今日は ここまで」の 設定は そのまま 残る
-  expect(saved).toEqual({ stage1: "s12-train-chuo", "area-request": "open" });
+  expect(saved).toEqual({ stage1: "s10-hommachi", "area-request": "open" });
   await box.scrollIntoViewIfNeeded();
   await page.waitForTimeout(300);
   await page.getByTestId("admin-lock").screenshot({ path: `${SHOTS}/class-area-open-admin.png` });

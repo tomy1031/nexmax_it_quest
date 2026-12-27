@@ -1485,7 +1485,7 @@ async function main() {
     // 33. ステージの 大きい パネル（上の 段の ボタンと 重ならない）
     for (const [name, url, id, mode] of [
       ["33_panel_mail", "/stage/mail?fast=1", "mail", "kouho"],
-      ["33b_panel_nmchat", "/stage/stage1?fast=1&from=s02-nmchat", "nmchat", undefined],
+      ["33b_panel_nmchat", "/stage/stage1?fast=1&from=s00-yoru", "nmchat", undefined],
       ["33c_panel_test", "/stage/test?fast=1", "incident", "aoba-reserve:yaru"],
       ["33d_panel_test_koumoku", "/stage/test?fast=1", "incident", "aoba-reserve:koumoku"],
       ["33e_panel_kikaku", "/stage/ido-kikaku?fast=1", "ido-plan", "story"],

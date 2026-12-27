@@ -153,7 +153,7 @@ export function Menu({
         className="veil pointer-events-auto absolute inset-0 z-30 grid place-items-center p-2"
         data-testid="menu"
       >
-        <CommuteGuide referenceOnly onDone={initialMap ? onClose : back} />
+        <CommuteGuide onDone={initialMap ? onClose : back} />
       </div>
     );
   }
@@ -262,10 +262,12 @@ export function Menu({
                       <span className="text-cocoa font-bold">
                         <RubyText text={t("item.icoca-pass.detail")} />
                       </span>
-                      <span className="font-extrabold">
-                        <RubyText text={t("item.balance")} />: {balance.toLocaleString()}
-                        <RubyText text={t("tm.yen")} />
-                      </span>
+                      {balance > 0 && (
+                        <span className="font-extrabold">
+                          <RubyText text={t("item.balance")} />: {balance.toLocaleString()}
+                          <RubyText text={t("tm.yen")} />
+                        </span>
+                      )}
                     </div>
                   </div>
                 )}

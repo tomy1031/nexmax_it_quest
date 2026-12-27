@@ -30,13 +30,15 @@ test("スマホの『はじめる』は隠れず、ことばカードとNMChat�
 }, info) => {
   await prepare(page);
   await page.setViewportSize({ width: 360, height: 565 });
-  await page.goto("/stage/stage1?from=s02-nmchat&fast=1");
+  await page.goto("/stage/stage1?from=s00-yoru&fast=1");
+  // 日付と 時間の 札（前の 日の 夜）
+  await page.getByTestId("time-card-next").click({ timeout: 60_000 });
   const preview = page.getByTestId("word-preview");
   const start = page.getByTestId("word-preview-go");
   await expect(start).toBeInViewport({ ratio: 1, timeout: 60_000 });
   await expect(start).toBeDisabled();
   await expect(page.getByTestId("hud-menu")).toBeInViewport({ ratio: 1 });
-  const card = preview.getByTestId("word-preview-card-teikiken");
+  const card = preview.getByTestId("word-preview-card-nyushashiki");
   // ことばの 一覧を スクロールしても、はじめる ボタンは 下に 残る
   await card.scrollIntoViewIfNeeded();
   await expect(start).toBeInViewport({ ratio: 1 });
@@ -62,8 +64,13 @@ test("スマホの『はじめる』は隠れず、ことばカードとNMChat�
   await expect(start).toBeFocused();
   await page.keyboard.press("Space");
   await expect(preview).toHaveCount(0);
-  // 2026-12-21 #20 で s02-nmchat の重複説明セリフを削除したため、予告を閉じるとすぐ NMChat が開く
+  // 夜の 部屋の セリフを 進めると、NMChat が 開く
   const hint = page.getByTestId("nmchat-read-hint");
+  await expect(async () => {
+    const next = page.getByTestId("dialogue-next");
+    if (await next.isVisible()) await next.click({ timeout: 1000 });
+    await expect(page.getByTestId("nmchat")).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 60_000 });
   const close = page.getByTestId("nmchat-close");
   await expect(hint).toContainText("#onboarding");
   await expect(close).toHaveCount(0);

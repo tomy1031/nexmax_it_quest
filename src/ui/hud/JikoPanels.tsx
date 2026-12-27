@@ -14,6 +14,7 @@ import {
 import {
   buildIntro,
   emptyPrep,
+  isClassRunning,
   isReleased,
   listenQuiz,
   questionLines,
@@ -136,6 +137,8 @@ function JikoListen({ onDone, onOpenTime }: { onDone: () => void; onOpenTime?: (
   const [live, setLive] = useState<JikoLive | null>(null);
   const [state, setState] = useState<"wait" | "ok" | "missing" | "offline">("wait");
   const [released, setReleased] = useState(false);
+  /** 今、教室で 先生が 自己紹介タイムを 進めて いる。 */
+  const [running, setRunning] = useState(false);
   const done = useRef(false);
   const finish = () => {
     if (done.current) return;
@@ -155,6 +158,7 @@ function JikoListen({ onDone, onOpenTime }: { onDone: () => void; onOpenTime?: (
       }
       setState("ok");
       setLive(got.live);
+      setRunning(isClassRunning(got.live, Date.now()));
       if (isReleased(got.live, Date.now())) {
         setReleased(true);
         playSfx("ok");
@@ -177,8 +181,11 @@ function JikoListen({ onDone, onOpenTime }: { onDone: () => void; onOpenTime?: (
   }, []);
 
   const me = myId();
+  // 先生が まだ 始めて いない・1人で 遊んで いる: 待たずに 先へ 進める ことを はっきり 出す
+  const alone = !released && state !== "wait" && !running;
   // 見本（先生）の ときは id が 無く、名前だけ 来る
-  const speaking = live?.speakerName ? (live.speakerId ?? `sample:${live.speakerName}`) : null;
+  const speaking =
+    running && live?.speakerName ? (live.speakerId ?? `sample:${live.speakerName}`) : null;
 
   return (
     <div className="veil pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto px-3 pt-[var(--hud-bar)] pb-3">
@@ -234,18 +241,23 @@ function JikoListen({ onDone, onOpenTime }: { onDone: () => void; onOpenTime?: (
                 <EmojiPic ch="👀" />
               </span>
               <p className="text-xl font-extrabold">
-                <RubyText text={t(state === "ok" ? "jiko.listenWait" : "jiko.listenLook")} />
+                <RubyText text={t(running ? "jiko.listenWait" : "jiko.listenLook")} />
               </p>
+              {alone && (
+                <p className="text-xl font-extrabold" data-testid="jiko-listen-alone">
+                  <RubyText text={t("jiko.listenAlone")} />
+                </p>
+              )}
             </div>
           )}
         </div>
         <footer className="flex flex-wrap items-center gap-2 px-5 pt-2 pb-4">
           <span className="text-cocoa flex-1 text-sm font-bold">
-            <RubyText text={t("jiko.listenSkipHelp")} />
+            {!alone && <RubyText text={t("jiko.listenSkipHelp")} />}
           </span>
           <button
             type="button"
-            className="btn btn-sub px-5 py-2"
+            className={`btn ${alone ? "btn-primary" : "btn-sub"} px-5 py-2`}
             onClick={finish}
             data-testid="jiko-listen-skip"
           >

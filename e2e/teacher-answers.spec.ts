@@ -38,7 +38,7 @@ async function installFake(page: Page, withAnswers: boolean) {
     const qs: Q[] = [
       {
         stage: "stage1",
-        section: "s02-nmchat",
+        section: "s00-yoru",
         kind: "word",
         item: "word:teikiken",
         label: "定期券",
@@ -69,7 +69,7 @@ async function installFake(page: Page, withAnswers: boolean) {
       },
       {
         stage: "stage1",
-        section: "s05-routemap",
+        section: "s06-ticket",
         kind: "choice",
         item: "choice:route",
         label: "阿波座へ 行く 電車は どれですか。",
@@ -268,7 +268,7 @@ async function installFake(page: Page, withAnswers: boolean) {
     );
     for (const [pid, sec] of [
       ["p2", "s06-ticket"],
-      ["p3", "s05-routemap"],
+      ["p3", "s06-ticket"],
       ["p4", "s07-gate"],
       ["p5", "s07-gate"],
       ["p6", "s06-ticket"],

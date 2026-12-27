@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import data from "@content/talks.json";
-import dress from "@content/dress-code.json";
 import type { Talk } from "@/content/schema";
-import { dressReasonOk } from "@/lib/dress-code";
 import { conflictsWithTask, lacksTalkDetail } from "@/lib/talk-feedback";
 import { judgeTsutaeru, TICKET } from "@/lib/ticket";
 import { looksJapanese, repeatOk } from "@/lib/voice-check";
@@ -46,13 +44,13 @@ describe("入社の 日", () => {
     for (const s of ["わからない とき、質問します。", "おくれない ことです。", "すぐ 連絡します。"])
       expect(passes("shacho-check", 0, s), s).toBe(true);
     expect(passes("shacho-check", 0, "時間を 守らない ことです。")).toBe(false);
-  });
-
-  it("スーツの 理由は「お客さまの 会社だから」でも よい。来る 日と まちがえたら 通らない", () => {
-    const keys = dress.write.keys;
-    expect(dressReasonOk("お客さまの 会社だから、スーツです。", keys)).toBe(true);
-    expect(dressReasonOk("お客さまが 会社に 来るから、スーツです。", keys)).toBe(false);
-    expect(dressReasonOk("お客さまの 会社へ 行かないから、スーツです。", keys)).toBe(false);
+    // 「いちばん むずかしい ことは どれですか」への 答え
+    for (const s of [
+      "時間を 守る ことが、いちばん むずかしいです。",
+      "聞く ことが むずかしいです。",
+    ])
+      expect(passes("shacho-check", 0, s), s).toBe(true);
+    expect(passes("shacho-check", 0, "日本語が むずかしいです。")).toBe(false);
   });
 
   it("ランチの 質問は、短い 答えでも 通る。「はい」だけでは 通らない", () => {

@@ -11,7 +11,6 @@ import { playActions, usePlay } from "@/stages/play-store";
 import { NMChat } from "@/ui/hud/NMChat";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
 import { DressCodePanel } from "@/ui/hud/DressCodePanel";
-import { JugyoPanel } from "@/ui/hud/JugyoPanel";
 import { CommuteGuide } from "@/ui/hud/CommuteGuide";
 import { MemoList } from "@/ui/hud/MemoPanel";
 import { EmojiPic } from "@/ui/EmojiPic";
@@ -101,8 +100,7 @@ export function Panels() {
   const [, navigate] = useLocation();
   if (!panel) return <PhoneOverlay />;
   const close = () => playActions.closePanel();
-  const isNavigation =
-    panel.id === "commute-guide" || panel.id === "routemap-quiz" || panel.id === "route-search";
+  const isNavigation = panel.id === "routemap-quiz" || panel.id === "route-search";
   // 声で 話す 練習は、3D の 相手が 見えるように 下に 出す（画面を 暗くしない）
   if (panel.id === "talk")
     return <TalkPanel key={panel.mode} talkId={panel.mode ?? ""} onDone={close} />;
@@ -232,18 +230,10 @@ export function Panels() {
         />
       )}
       {isNavigation && (
-        <CommuteGuide
-          key={panel.id}
-          onDone={close}
-          referenceOnly={panel.id !== "commute-guide"}
-          evening={panel.id === "route-search"}
-        />
+        <CommuteGuide key={panel.id} onDone={close} evening={panel.id === "route-search"} />
       )}
       {panel.id === "dress-code" && <DressCodePanel onDone={close} />}
       {panel.id === "jiko-prep" && <JikoPrepPanel onDone={close} />}
-      {panel.id === "jugyo" && (
-        <JugyoPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
-      )}
       {panel.id === "food-menu" && (
         <FoodMenuPanel
           level={
