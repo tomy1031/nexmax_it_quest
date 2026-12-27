@@ -1,0 +1,17 @@
+[
+  {
+    "path": "/stages[1]",
+    "value": {
+      "stage": "stage3-adv",
+      "step": "kimeru",
+      "page": "採用ページ"
+    }
+  },
+  {
+    "path": "/stages[34]",
+    "value": {
+      "stage": "nenmatsu",
+      "step": "tsukau"
+    }
+  }
+]

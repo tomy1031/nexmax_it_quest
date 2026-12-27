@@ -1,0 +1,32 @@
+[
+  {
+    "path": "/fields[id=itsu]",
+    "value": {
+      "id": "itsu",
+      "label": "いつまでですか",
+      "frame": "＿＿まで です。",
+      "keywords": [
+        "金曜",
+        "きんよう",
+        "金よう"
+      ],
+      "miss": "「〜までに」を さがしましょう。"
+    }
+  },
+  {
+    "path": "/wakeru/chips[id=c3]",
+    "value": {
+      "id": "c3",
+      "text": "赤い 字で「エラー」と 出ました。",
+      "kind": "mita"
+    }
+  },
+  {
+    "path": "/wakeru/chips[id=c4]",
+    "value": {
+      "id": "c4",
+      "text": "サーバーの 問題かも しれません。",
+      "kind": "kangaeta"
+    }
+  }
+]

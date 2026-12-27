@@ -1,0 +1,10 @@
+[
+  {
+    "path": "/board/cards[id=design]/from/practice",
+    "value": true
+  },
+  {
+    "path": "/board/cards[id=english]/from/practice",
+    "value": true
+  }
+]

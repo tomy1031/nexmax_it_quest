@@ -1,0 +1,830 @@
+[
+  {
+    "path": "/docs[id=ems-warui]",
+    "value": {
+      "id": "ems-warui",
+      "icon": "📄",
+      "title": "山田さんの 紙",
+      "color": "#7d3b33",
+      "head": [
+        "中身",
+        "数",
+        "ねだん"
+      ],
+      "widths": [
+        2,
+        1,
+        1
+      ],
+      "rows": [
+        {
+          "id": "gift",
+          "cells": [
+            "Gift",
+            "-",
+            "-"
+          ],
+          "big": true
+        }
+      ],
+      "note": "山田さんが 書いた 紙です。"
+    }
+  },
+  {
+    "path": "/docs[id=ems-nakami]",
+    "value": {
+      "id": "ems-nakami",
+      "icon": "📦",
+      "title": "箱の 中身",
+      "color": "#2f5f93",
+      "head": [
+        "中身",
+        "数",
+        "ねだん（全部）"
+      ],
+      "widths": [
+        2,
+        1,
+        1.3
+      ],
+      "rows": [
+        {
+          "id": "shirt",
+          "cells": [
+            "👕 Tシャツ",
+            "2まい",
+            "2,000円"
+          ]
+        },
+        {
+          "id": "doll",
+          "cells": [
+            "🧸 ぬいぐるみ",
+            "1つ",
+            "1,500円"
+          ]
+        },
+        {
+          "id": "note",
+          "cells": [
+            "📓 ノート",
+            "3さつ",
+            "600円"
+          ]
+        }
+      ],
+      "note": "ねだんは、買った ときの ねだんです。"
+    }
+  },
+  {
+    "path": "/docs[id=shucho-kippu]",
+    "value": {
+      "id": "shucho-kippu",
+      "icon": "🎫",
+      "title": "2枚の 切符（例）",
+      "color": "#1f7a4d",
+      "head": [
+        "名前",
+        "書いて ある こと"
+      ],
+      "widths": [
+        1,
+        2.2
+      ],
+      "rows": [
+        {
+          "id": "josha",
+          "cells": [
+            "乗車券",
+            "新大阪 → 東京"
+          ]
+        },
+        {
+          "id": "tokkyu",
+          "cells": [
+            "特急券（指定席）",
+            "のぞみ ②　12号車 5番E席"
+          ]
+        }
+      ],
+      "note": "2枚で 14,720円です。（2026年12月の 例）"
+    }
+  },
+  {
+    "path": "/docs[id=matsuri-memo]",
+    "value": {
+      "id": "matsuri-memo",
+      "icon": "📝",
+      "title": "ヘンディさんの 話の メモ",
+      "color": "#1f7a4d",
+      "rows": [
+        {
+          "id": "au",
+          "cells": [
+            "土曜日の 夕方 5時に、駅の 改札で 会う"
+          ]
+        },
+        {
+          "id": "okane",
+          "cells": [
+            "屋台は、現金だけの 店が 多い"
+          ]
+        },
+        {
+          "id": "hanabi",
+          "cells": [
+            "花火は、夜 7時半から"
+          ]
+        },
+        {
+          "id": "ame",
+          "cells": [
+            "雨が 降ったら、花火は ない"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "path": "/docs[id=bonenkai-memo]",
+    "value": {
+      "id": "bonenkai-memo",
+      "icon": "📝",
+      "title": "ヘンディさんの 話の メモ",
+      "color": "#1f7a4d",
+      "rows": [
+        {
+          "id": "itsu",
+          "cells": [
+            "来週の 金曜日、夜 7時"
+          ]
+        },
+        {
+          "id": "mise",
+          "cells": [
+            "駅の 前の 店"
+          ]
+        },
+        {
+          "id": "kaihi",
+          "cells": [
+            "会費は、1人 4,000円"
+          ]
+        },
+        {
+          "id": "aisatsu",
+          "cells": [
+            "1人ずつ、短い あいさつを する"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "path": "/works[id=ems-naiyo]",
+    "value": {
+      "id": "ems-naiyo",
+      "icon": "💻",
+      "title": "国際郵便マイページ",
+      "steps": [
+        {
+          "kind": "quiz",
+          "id": "warui",
+          "lead": "山田さんの 紙を 読みましょう。",
+          "doc": "ems-warui",
+          "ask": "山田さんの 紙は、何が 足りませんか。",
+          "options": [
+            {
+              "text": "きれいな 字",
+              "fix": "不正解。字では なくて、中身の 説明を 見ましょう。"
+            },
+            {
+              "text": "何が・いくつ・いくら"
+            },
+            {
+              "text": "家族の 写真",
+              "fix": "不正解。写真は 要りません。表の「-」を 見ましょう。"
+            }
+          ],
+          "answer": 1,
+          "ok": "正解です！「Gift」だけでは、何か 分かりません。",
+          "fix": "不正解。表の「-」の 所を 見ましょう。"
+        },
+        {
+          "kind": "form",
+          "id": "eigo",
+          "lead": "箱の 中身を、英語で くわしく 書きましょう。",
+          "doc": "ems-nakami",
+          "title": "中身を 自分で 入れましょう。",
+          "fields": [
+            {
+              "id": "shirt",
+              "label": "👕 Tシャツ（英語）",
+              "kind": "latin",
+              "frame": "英語の 名前を 書きます。",
+              "need": [
+                {
+                  "anyOf": [
+                    "shirt"
+                  ],
+                  "fix": "「シャツ」の 英語を 入れましょう。"
+                }
+              ],
+              "fix": "英語（ABC）で 書きましょう。",
+              "model": "T-shirt"
+            },
+            {
+              "id": "kazu",
+              "label": "👕 Tシャツの 数",
+              "kind": "num",
+              "answer": 2,
+              "fix": "左の 表の「数」を 見ましょう。",
+              "model": "2"
+            },
+            {
+              "id": "doll",
+              "label": "🧸 ぬいぐるみ（英語）",
+              "kind": "latin",
+              "frame": "「Toy」だけでは 足りません。",
+              "tooShort": {
+                "anyOf": [
+                  "toy",
+                  "toys",
+                  "a toy",
+                  "gift",
+                  "present",
+                  "doll",
+                  "dolls"
+                ],
+                "fix": "それだけでは 足りません。どんな 物か 書きましょう。"
+              },
+              "need": [
+                {
+                  "anyOf": [
+                    "stuffed",
+                    "plush",
+                    "teddy",
+                    "soft",
+                    "fluffy",
+                    "cotton"
+                  ],
+                  "fix": "やわらかい 人形だと 分かる 言葉を 入れましょう。"
+                }
+              ],
+              "fix": "英語（ABC）で 書きましょう。",
+              "model": "Stuffed Doll"
+            },
+            {
+              "id": "note",
+              "label": "📓 ノート（英語）",
+              "kind": "latin",
+              "need": [
+                {
+                  "anyOf": [
+                    "notebook",
+                    "note book",
+                    "exercise book",
+                    "writing pad"
+                  ],
+                  "fix": "字を 書く 本です。英語の 名前を 入れましょう。"
+                }
+              ],
+              "fix": "英語（ABC）で 書きましょう。",
+              "model": "Notebook"
+            },
+            {
+              "id": "yen",
+              "label": "💴 全部の ねだん（円）",
+              "kind": "num",
+              "answer": 4100,
+              "fix": "3つの ねだんを たしましょう。",
+              "model": "4,100"
+            }
+          ],
+          "ok": "できました！ 中身の 知らせを 送りました。",
+          "ladder": {
+            "words": [
+              "nakami",
+              "zeikan"
+            ],
+            "look": {
+              "target": "kurashi-doc",
+              "text": "左の 表を 見ましょう。何が いくつ ありますか。"
+            },
+            "near": "ぬいぐるみは、「何で できて いるか」か「どんな 人形か」を 足します。"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "path": "/works[id=ems-nedan]",
+    "value": {
+      "id": "ems-nedan",
+      "icon": "⚖️",
+      "title": "ねだんの 表を 読む",
+      "steps": [
+        {
+          "kind": "pick",
+          "id": "gyo",
+          "lead": "箱の 重さは 1,800グラムです。",
+          "doc": "ems-nedan",
+          "targets": [
+            {
+              "ask": "表の どの 行を 見ますか。",
+              "row": "k2",
+              "ok": "正解です！ 1,800グラムは、2キロまでの 行です。",
+              "fix": "不正解。1キロは 1,000グラムです。1,800グラムは もっと 重いです。"
+            }
+          ],
+          "ladder": {
+            "words": [
+              "omosa"
+            ],
+            "look": {
+              "target": "kurashi-doc",
+              "text": "表の 左の「重さ」を 見ましょう。"
+            },
+            "near": "1キロは 1,000グラム、2キロは 2,000グラムです。"
+          }
+        },
+        {
+          "kind": "number",
+          "id": "ems",
+          "lead": "はやい 送り方の ねだんを 読みましょう。",
+          "doc": "ems-nedan",
+          "ask": "EMSは、いくらですか。",
+          "unit": "円",
+          "answer": 5450,
+          "fix": "不正解。「2キロまで」の 行と、「EMS」の 列を 見ましょう。",
+          "shiki": "「2キロまで」の 行の「EMS」",
+          "ok": "正解です！ EMSは 5,450円です。"
+        },
+        {
+          "kind": "quiz",
+          "id": "yasui",
+          "lead": "3つの 送り方を くらべましょう。",
+          "doc": "ems-nedan",
+          "ask": "いちばん 安い 送り方は どれですか。",
+          "options": [
+            {
+              "text": "航空便",
+              "fix": "不正解。航空便は 4,910円です。もっと 安い 送り方が あります。"
+            },
+            {
+              "text": "EMS",
+              "fix": "不正解。EMSは いちばん 高いです。"
+            },
+            {
+              "text": "船便"
+            }
+          ],
+          "answer": 2,
+          "ok": "正解です！ 船便は 安いです。でも、時間が かかります。",
+          "fix": "不正解。3つの ねだんを くらべましょう。"
+        }
+      ]
+    }
+  },
+  {
+    "path": "/works[id=ems-oikake]/steps[id=bango]",
+    "value": {
+      "kind": "form",
+      "id": "bango",
+      "lead": "郵便局の 紙の 番号を 入れましょう。",
+      "doc": "ems-hikae",
+      "title": "お問い合わせ番号を 入れましょう。",
+      "fields": [
+        {
+          "id": "no",
+          "label": "🔢 番号",
+          "kind": "num",
+          "answer": 274108639521,
+          "fix": "左の 紙の 大きい 数字を 全部 入れましょう。",
+          "model": "2741 0863 9521"
+        }
+      ],
+      "ok": "箱の 知らせが 出ました！",
+      "ladder": {
+        "words": [
+          "toiawase-bango"
+        ],
+        "look": {
+          "target": "kurashi-doc",
+          "text": "左の 紙の いちばん 大きい 字を 見ましょう。"
+        },
+        "near": "数字は 12こです。"
+      }
+    }
+  },
+  {
+    "path": "/works[id=taifu-level]/steps[id=level]/targets[1]",
+    "value": {
+      "ask": "いちばん あぶない レベルは どれですか。",
+      "row": "l5",
+      "ok": "正解です！ レベル5を 待っては いけません。",
+      "fix": "不正解。数が 大きい ほど、あぶないです。"
+    }
+  },
+  {
+    "path": "/works[id=taifu-junbi]",
+    "value": {
+      "id": "taifu-junbi",
+      "icon": "🔦",
+      "title": "台風の 準備",
+      "steps": [
+        {
+          "kind": "sort",
+          "id": "junbi",
+          "lead": "今日 する ことと、しては いけない ことに 分けましょう。",
+          "columns": [
+            {
+              "id": "yaru",
+              "label": "今日 する",
+              "icon": "✅",
+              "color": "#1f7a4d"
+            },
+            {
+              "id": "dame",
+              "label": "しては いけない",
+              "icon": "🚫",
+              "color": "#a3352c"
+            }
+          ],
+          "cards": [
+            {
+              "id": "juden",
+              "icon": "🔋",
+              "text": "モバイルバッテリーを 充電する",
+              "to": [
+                "yaru"
+              ],
+              "fix": "電気が 止まる かもしれません。今日 充電しましょう。"
+            },
+            {
+              "id": "kawa",
+              "icon": "🌊",
+              "text": "川を 見に 行く",
+              "to": [
+                "dame"
+              ],
+              "fix": "川の 水が 急に 高く なります。あぶないです。"
+            },
+            {
+              "id": "kaichu",
+              "icon": "🔦",
+              "text": "懐中電灯を 出す",
+              "to": [
+                "yaru"
+              ],
+              "fix": "夜に 電気が 止まる かもしれません。出して おきましょう。"
+            },
+            {
+              "id": "mizu",
+              "icon": "🚰",
+              "text": "水と 食べ物を 買う",
+              "to": [
+                "yaru"
+              ],
+              "fix": "台風の 日は 外に 出られません。今日 買いましょう。"
+            },
+            {
+              "id": "soto",
+              "icon": "☂️",
+              "text": "台風の 間に 外へ 出る",
+              "to": [
+                "dame"
+              ],
+              "fix": "強い 風で、物が 飛んで きます。外は あぶないです。"
+            },
+            {
+              "id": "mado",
+              "icon": "🪟",
+              "text": "窓に テープを はって、カーテンを 閉める",
+              "to": [
+                "yaru"
+              ],
+              "fix": "窓が われた とき、ガラスが 飛ばない ように します。"
+            }
+          ],
+          "ok": "正解です！ 準備が できました。",
+          "ladder": {
+            "words": [
+              "teiden",
+              "kaichu-dento"
+            ],
+            "look": {
+              "target": "marine-pool",
+              "text": "カードの 絵を 見ましょう。家で する ことは どれですか。"
+            },
+            "near": "外へ 行く ことは、台風の 間 あぶないです。"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "path": "/works[id=taifu-kanosei]/steps[id=kanosei]/targets[1]",
+    "value": {
+      "ask": "次の お知らせは、いつ 来ますか。",
+      "row": "tsugi",
+      "ok": "正解です！ 17時ごろ、もう 一度 見ます。",
+      "fix": "不正解。「次の」と 書いて ある 行を 見ましょう。"
+    }
+  },
+  {
+    "path": "/works[id=taifu-kettei]/steps[id=kettei]/targets[1]",
+    "value": {
+      "ask": "電車は、いつ 動きますか。",
+      "row": "ugoku",
+      "ok": "正解です！ 線路を 調べた あとです。すぐでは ありません。",
+      "fix": "不正解。「動きます」と 書いて ある 行を 見ましょう。"
+    }
+  },
+  {
+    "path": "/works[id=shucho-densha]/steps[id=gyaku]",
+    "value": {
+      "kind": "quiz",
+      "id": "gyaku",
+      "lead": "着く 時間から 考えましょう。",
+      "doc": "shucho-yotei",
+      "ask": "何時までに 東京駅に 着きますか。",
+      "options": [
+        {
+          "text": "13:00",
+          "fix": "不正解。駅から 会社まで 30分 かかります。"
+        },
+        {
+          "text": "12:15"
+        },
+        {
+          "text": "12:45",
+          "fix": "不正解。会社に 着くのは 会議の 15分前です。"
+        }
+      ],
+      "answer": 1,
+      "ok": "正解です！ 13:00 − 15分 − 30分 ＝ 12:15 です。",
+      "fix": "不正解。会議の 時間から、前へ 数えましょう。",
+      "ladder": {
+        "words": [
+          "shutcho"
+        ],
+        "look": {
+          "target": "marine-doc",
+          "text": "左の「30分」と「15分前」を 見ましょう。"
+        },
+        "near": "会社には 12:45に 着きたいです。その 30分前は？"
+      }
+    }
+  },
+  {
+    "path": "/works[id=shucho-kippu]",
+    "value": {
+      "id": "shucho-kippu",
+      "icon": "🎫",
+      "title": "切符を 読む",
+      "steps": [
+        {
+          "kind": "pick",
+          "id": "seki",
+          "lead": "切符が 2枚 あります。",
+          "doc": "shucho-kippu",
+          "targets": [
+            {
+              "ask": "席の 番号が 書いて ある 切符は どれですか。",
+              "row": "tokkyu",
+              "ok": "正解です！ 特急券に、号車と 席が あります。",
+              "fix": "不正解。「号車」と「席」の 字を さがしましょう。"
+            }
+          ],
+          "ladder": {
+            "words": [
+              "tokkyuken"
+            ],
+            "look": {
+              "target": "kurashi-doc",
+              "text": "右の「書いて ある こと」を 見ましょう。"
+            },
+            "near": "「12号車 5番E席」が 席の 番号です。"
+          }
+        },
+        {
+          "kind": "quiz",
+          "id": "nimai",
+          "lead": "改札の 前です。",
+          "doc": "shucho-kippu",
+          "ask": "改札機に、切符を どう 入れますか。",
+          "options": [
+            {
+              "text": "乗車券だけ 入れます",
+              "fix": "不正解。新幹線は 特急券も 要ります。"
+            },
+            {
+              "text": "特急券だけ 入れます",
+              "fix": "不正解。乗車券も 要ります。"
+            },
+            {
+              "text": "2枚 重ねて、いっしょに 入れます"
+            }
+          ],
+          "answer": 2,
+          "ok": "正解です！ 2枚 いっしょに 入れます。",
+          "fix": "不正解。2枚とも 要ります。"
+        }
+      ]
+    }
+  },
+  {
+    "path": "/works[id=hanami-buntan]/steps[id=dare]",
+    "value": {
+      "kind": "sort",
+      "id": "dare",
+      "lead": "だれが 持って 行きますか。メモを 見ましょう。",
+      "columns": [
+        {
+          "id": "hendy",
+          "label": "ヘンディさん",
+          "icon": "👨‍💼",
+          "color": "#1f3f7a"
+        },
+        {
+          "id": "me",
+          "label": "わたし",
+          "icon": "🧑‍🎓",
+          "color": "#a3352c"
+        },
+        {
+          "id": "minna",
+          "label": "みんな",
+          "icon": "👥",
+          "color": "#1f7a4d"
+        }
+      ],
+      "cards": [
+        {
+          "id": "shiito",
+          "icon": "🟦",
+          "text": "シート",
+          "to": [
+            "hendy"
+          ],
+          "fix": "シートは、ヘンディさんが 持って 行きます。"
+        },
+        {
+          "id": "nomimono",
+          "icon": "🧃",
+          "text": "飲み物",
+          "to": [
+            "me"
+          ],
+          "fix": "飲み物は、わたしが たのまれました。"
+        },
+        {
+          "id": "bento",
+          "icon": "🍱",
+          "text": "お弁当",
+          "to": [
+            "minna"
+          ],
+          "fix": "お弁当は、1人が 1つずつ 持って 行きます。"
+        },
+        {
+          "id": "fukuro",
+          "icon": "🛍️",
+          "text": "ごみ袋",
+          "to": [
+            "me"
+          ],
+          "fix": "ごみ袋も、わたしが たのまれました。"
+        }
+      ],
+      "ok": "持ち物が 決まりました！",
+      "doc": "hanami-memo"
+    }
+  },
+  {
+    "path": "/works[id=matsuri-yotei]/steps[id=yotei]",
+    "value": {
+      "kind": "form",
+      "id": "yotei",
+      "lead": "メモを 見て、予定に 書きましょう。",
+      "title": "土曜日の 予定",
+      "fields": [
+        {
+          "id": "au",
+          "label": "🚉 会う 時間（夕方 何時）",
+          "kind": "num",
+          "answer": 5,
+          "fix": "メモの「夕方」の 所を 見ましょう。",
+          "model": "5"
+        },
+        {
+          "id": "doko",
+          "label": "📍 会う 所",
+          "kind": "text",
+          "frame": "駅の 〜",
+          "need": [
+            {
+              "anyOf": [
+                "改札",
+                "かいさつ"
+              ],
+              "fix": "駅の どこですか。きっぷを 通す 所です。"
+            }
+          ],
+          "fix": "会う 所を 書きましょう。",
+          "model": "駅の 改札"
+        },
+        {
+          "id": "hanabi",
+          "label": "🎆 花火の 時間（夜）",
+          "kind": "text",
+          "frame": "〜時半",
+          "need": [
+            {
+              "anyOf": [
+                "7時半",
+                "7じはん",
+                "７時半",
+                "7:30",
+                "19:30",
+                "7時30分"
+              ],
+              "fix": "メモの「花火」の 所を 見ましょう。"
+            }
+          ],
+          "fix": "花火の 時間を 書きましょう。",
+          "model": "7時半"
+        }
+      ],
+      "ok": "正解！ 予定が できました。",
+      "ladder": {
+        "words": [
+          "kaisatsu"
+        ],
+        "look": {
+          "target": "kurashi-doc",
+          "text": "ヘンディさんの 話の メモを 見ましょう。"
+        },
+        "near": "「夕方」と「花火は、」の 後ろの 言葉です。"
+      },
+      "doc": "matsuri-memo"
+    }
+  },
+  {
+    "path": "/works[id=bonenkai-henji]/steps[id=yotei]",
+    "value": {
+      "kind": "form",
+      "id": "yotei",
+      "lead": "メモを 見て、予定に 書きましょう。",
+      "title": "来週の 予定",
+      "fields": [
+        {
+          "id": "youbi",
+          "label": "📅 何曜日",
+          "kind": "text",
+          "frame": "〜曜日",
+          "need": [
+            {
+              "anyOf": [
+                "金",
+                "きん"
+              ],
+              "fix": "メモの「来週の」の 所を 見ましょう。"
+            }
+          ],
+          "fix": "曜日を 書きましょう。",
+          "model": "金曜日"
+        },
+        {
+          "id": "jikan",
+          "label": "🕖 時間（夜 何時）",
+          "kind": "num",
+          "answer": 7,
+          "fix": "メモの「夜」の 所を 見ましょう。",
+          "model": "7"
+        },
+        {
+          "id": "kaihi",
+          "label": "💴 会費（1人 何円）",
+          "kind": "num",
+          "answer": 4000,
+          "fix": "メモの「会費」の 所を 見ましょう。",
+          "model": "4,000"
+        }
+      ],
+      "ok": "正解！ 予定が できました。",
+      "ladder": {
+        "words": [
+          "kaihi"
+        ],
+        "look": {
+          "target": "kurashi-doc",
+          "text": "ヘンディさんの 話の メモを 見ましょう。"
+        },
+        "near": "「来週の」「夜」「会費は、」の 後ろの 言葉です。"
+      },
+      "doc": "bonenkai-memo"
+    }
+  }
+]

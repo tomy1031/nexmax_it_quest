@@ -1,0 +1,47 @@
+[
+  {
+    "path": "/sites[id=aoba]/questions[id=q-shops]",
+    "value": {
+      "id": "q-shops",
+      "ask": "日本に 店は いくつ ありますか。",
+      "answer": "shops",
+      "memo": "日本に 3つ"
+    }
+  },
+  {
+    "path": "/sites[id=aoba]/questions[id=q-sado]",
+    "value": {
+      "id": "q-sado",
+      "ask": "茶道では、だれを 大切に しますか。",
+      "answer": "sado",
+      "memo": "茶道 = お客さまを 大切に する"
+    }
+  },
+  {
+    "path": "/sites[id=mg]/questions[id=q-staff]",
+    "value": {
+      "id": "q-staff",
+      "ask": "スタッフは 何人ですか。",
+      "answer": "staff",
+      "memo": "スタッフは 約 300人"
+    }
+  },
+  {
+    "path": "/sites[id=mg]/questions[id=q-shift]",
+    "value": {
+      "id": "q-shift",
+      "ask": "シフトは どう 出しますか。",
+      "answer": "faq-shift",
+      "memo": "シフトは 紙か メールで 出す"
+    }
+  },
+  {
+    "path": "/sites[id=mg]/questions[id=q-night]",
+    "value": {
+      "id": "q-night",
+      "ask": "夜 10時からの 時給は、何倍ですか。",
+      "answer": "night",
+      "memo": "夜 10時からは 1.25倍"
+    }
+  }
+]

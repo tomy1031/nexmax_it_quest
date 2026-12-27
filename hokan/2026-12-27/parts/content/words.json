@@ -1,0 +1,147 @@
+[
+  {
+    "path": "/words[id=charge]/used",
+    "value": {
+      "text": "では、チャージを しましょう。",
+      "where": "入社初日",
+      "en": "Now, let's top up the card."
+    }
+  },
+  {
+    "path": "/words[id=hoko]/used",
+    "value": {
+      "text": "矢印の 方向だけ、車は 進んで いい。",
+      "where": "入社初日",
+      "en": "Cars may go only in the direction of the arrow."
+    }
+  },
+  {
+    "path": "/words[id=ninsho]/used",
+    "value": {
+      "text": "これが 2段階認証です。",
+      "where": "セキュリティの 研修",
+      "en": "This is two-step authentication."
+    }
+  },
+  {
+    "path": "/words[id=mochidasu]/used",
+    "value": {
+      "text": "お客さまの データは、会社の 外に 持ち出しません。",
+      "where": "セキュリティの 研修",
+      "en": "Do not take client data outside the company."
+    }
+  },
+  {
+    "path": "/words[id=shigyo]",
+    "value": {
+      "id": "shigyo",
+      "word": "始業",
+      "icon": "🔔",
+      "easy": "会社の 仕事が 始まる ことです。",
+      "en": "start of the workday",
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "始業は 9時です。8時50分に 席に います。",
+      "img": "shigyo.webp",
+      "exampleEn": "Work starts at 9:00. I am at my desk at 8:50."
+    }
+  },
+  {
+    "path": "/words[id=higai]/used",
+    "value": {
+      "text": "だから、被害は 小さかったです。",
+      "where": "情報セキュリティの 研修",
+      "en": "So the damage was small."
+    }
+  },
+  {
+    "path": "/words[id=henshin]/used",
+    "value": {
+      "text": "メールの 差出人に 返信して 聞く。",
+      "where": "情報セキュリティの 研修",
+      "en": "Reply to the email sender to ask."
+    }
+  },
+  {
+    "path": "/words[id=tsukaimawasu]/used",
+    "value": {
+      "text": "パスワードは 10文字 以上・使い回さない・付せんに 書かない",
+      "where": "情報セキュリティの 研修",
+      "en": "Passwords: at least 10 characters, do not reuse them, and do not write them on sticky notes."
+    }
+  },
+  {
+    "path": "/words[id=kuhaku]",
+    "value": {
+      "id": "kuhaku",
+      "word": "空白",
+      "icon": "⬜",
+      "easy": "字が 何も ない 所です。",
+      "en": "blank space",
+      "kind": "it",
+      "jlpt": "N3",
+      "example": "名前の 前の 空白を 消します。",
+      "img": "kuhaku.webp",
+      "exampleEn": "I remove the blank space before the name."
+    }
+  },
+  {
+    "path": "/words[id=saihakko]",
+    "value": {
+      "id": "saihakko",
+      "word": "再発行",
+      "icon": "🔁",
+      "easy": "なくした カードなどを、もう一度 作って もらう ことです。",
+      "en": "reissue",
+      "kind": "work",
+      "jlpt": "N1",
+      "example": "入館証の 再発行には、1日 かかります。"
+    }
+  },
+  {
+    "path": "/words[id=tashikani]",
+    "value": {
+      "id": "tashikani",
+      "word": "確かに",
+      "icon": "✔️",
+      "easy": "まちがい なく、と いう ことです。",
+      "en": "certainly; surely",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "朝は、確かに 首に かけて いました。"
+    }
+  },
+  {
+    "path": "/words[id=shukkinsha]",
+    "value": {
+      "id": "shukkinsha",
+      "word": "出席者",
+      "icon": "👥",
+      "easy": "ミーティングに 出た 人です。",
+      "en": "attendee",
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "議事録に 出席者の 名前を 書きます。",
+      "exampleEn": "I write the attendees' names in the minutes."
+    }
+  },
+  {
+    "path": "/words[id=honnin-kakunin]",
+    "value": {
+      "id": "honnin-kakunin",
+      "word": "本人確認",
+      "icon": "🪪",
+      "easy": "「わたしが その 人です」と、カードなどで 見せる ことです。",
+      "en": "identity check",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "だから、本人確認の 物を 見せます。",
+        "where": "郵便局の 窓口",
+        "en": "So you show something that proves who you are."
+      },
+      "example": "本人確認の ため、在留カードを 見せました。",
+      "exampleEn": "I showed my residence card to prove who I am."
+    }
+  }
+]

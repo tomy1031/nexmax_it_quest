@@ -13,6 +13,7 @@ import {
   lockedTextOf,
   stageStates,
   type StageTab,
+  isStageHidden,
 } from "@/app/stage-order";
 import { dayClockOfArea, stepMarks } from "@/app/day-clock";
 import { useStageOrder } from "@/app/use-stage-order";
@@ -109,7 +110,7 @@ import { WordQuiz, type QuizMode } from "@/ui/hud/WordQuiz";
 import { ListenShortcut } from "@/ui/ListenShortcut";
 import { WordSetShortcut } from "@/ui/WordSetShortcut";
 import { CertShelf } from "@/ui/hud/Menu";
-import { WHYS } from "@/lib/whys";
+import { whyCount } from "@/lib/whys";
 import { EmojiPic } from "@/ui/EmojiPic";
 import { OwnFace } from "@/ui/avatar/OwnFace";
 import { GameIcon } from "@/ui/GameIcon";
@@ -393,7 +394,7 @@ function StageSelectView() {
   const [quizOpen, setQuizOpen] = useState<QuizMode | null>(null);
   const [certsOpen, setCertsOpen] = useState(false);
   const [listOpen, setListOpen] = useState(false);
-  const whysFound = useGame((s) => s.whys.length);
+  const whysSeen = useGame((s) => s.whys);
   const daily = useGame((s) => s.daily);
   const wordCount = useGame((s) => Object.keys(s.words).length);
   const dailyReady = wordCount >= QUIZ_MIN;
@@ -430,6 +431,7 @@ function StageSelectView() {
   const classOpen = useMemo(() => classOpenAreas(openUntil), [openUntil]);
   // 先生が 管理者の 画面で 決めた 並び（隠した ステージは 出さない。05_先生の画面.md §16）
   const order = useStageOrder();
+  const whys = whyCount(whysSeen, (stage) => isStageHidden(openUntil, stage));
   const areas = useMemo(() => areasOf(order), [order]);
   const states = stageStates(savedStages, unlockParam, classOpen, order);
   const isOpen = (tab: StageTab) => states.find((s) => s.node.tab === tab)?.open ?? false;
@@ -1153,16 +1155,16 @@ function StageSelectView() {
                       </span>
                     </button>
                   )}
-                  <div className={`${CHIP} pr-4`} data-testid="select-whys" data-found={whysFound}>
+                  <div className={`${CHIP} pr-4`} data-testid="select-whys" data-found={whys.found}>
                     <GameIcon name="why" className="h-4 w-4 translate-y-[1px]" />
                     <span className="text-ink text-xs font-extrabold">
                       <RubyText text={t("why.label")} />
                     </span>
                     <span className="text-xs font-black text-[#6b3fa0]">
-                      {whysFound === 0 ? (
+                      {whys.found === 0 ? (
                         <RubyText text={t("select.whyNone")} />
                       ) : (
-                        `${whysFound} / ${WHYS.length}`
+                        `${whys.found} / ${whys.all}`
                       )}
                     </span>
                   </div>
@@ -1659,16 +1661,16 @@ function StageSelectView() {
                     </button>
                   )}
 
-                  <div className={`${CHIP} pr-4`} data-testid="select-whys" data-found={whysFound}>
+                  <div className={`${CHIP} pr-4`} data-testid="select-whys" data-found={whys.found}>
                     <GameIcon name="why" className="h-4 w-4 translate-y-[1px]" />
                     <span className="text-ink text-xs font-extrabold">
                       <RubyText text={t("why.label")} />
                     </span>
                     <span className="text-xs font-black text-[#6b3fa0]">
-                      {whysFound === 0 ? (
+                      {whys.found === 0 ? (
                         <RubyText text={t("select.whyNone")} />
                       ) : (
-                        `${whysFound} / ${WHYS.length}`
+                        `${whys.found} / ${whys.all}`
                       )}
                     </span>
                   </div>
