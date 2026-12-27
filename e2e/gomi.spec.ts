@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { passWordPreview } from "./helpers";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 
 /**
  * 日本の 生活「ごみの 曜日と 分別」（docs/design/08_ランチと飲み会.md §5-4）を 最初から 最後まで 通す。
@@ -44,6 +44,15 @@ const targets = (page: Page) =>
         .targets,
     ),
   );
+
+/** まちがえると 不正解に なる 所の 数（台本から 数える。袋・かご4つ・電池）。 */
+const TRAPS = (
+  JSON.parse(readFileSync("content/stages/gomi.json", "utf8")) as {
+    sections: { beats: { t: string; else?: object }[] }[];
+  }
+).sections
+  .flatMap((s) => s.beats)
+  .filter((b) => b.t === "wait" && b.else).length;
 
 const BINS = ["futsu", "pura", "shigen", "koshi"];
 
@@ -116,7 +125,8 @@ test("ごみの 曜日と 分別の ステージを 最初から 最後まで �
         for (const mark of ["word-spot", "why-cap", "why-asa", "write", "talk"])
           expect(seen.has(mark), mark).toBe(true);
         // 3D の 中で わざと まちがえた ところは、どれも「不正解」と 理由が 出た
-        expect(verdicts.filter((v) => v.startsWith("不正解")).length).toBeGreaterThanOrEqual(10);
+        expect(TRAPS).toBeGreaterThanOrEqual(6);
+        expect(verdicts.filter((v) => v.startsWith("不正解")).length).toBe(TRAPS);
         expect(errors).toEqual([]);
         return;
       }

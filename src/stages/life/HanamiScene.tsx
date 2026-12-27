@@ -129,7 +129,7 @@ export function HanamiScene() {
       // かたづけの 始めに 立つ 所（pose stand）
       "seat-stand": { pos: [cx - 0.6, 0, cz + 2.3], yaw: Math.PI },
       // ヒントの 矢印で 指す 枝の はし（答えの 花は 指さない）
-      eda: { pos: [TWIG[0] - 0.82, TWIG[1] - 0.2, TWIG[2] - 0.9], yaw: 0 },
+      eda: { pos: [TWIG[0] - 1.15, TWIG[1] - 0.1, TWIG[2] - 0.9], yaw: 0 },
     },
     walk: [LAWN],
     blocks: [

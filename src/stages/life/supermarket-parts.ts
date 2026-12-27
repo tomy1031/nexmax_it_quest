@@ -82,7 +82,8 @@ export const COUNTER_X = -0.5;
 const COUNTER_Z0 = 1.9;
 const COUNTER_Z1 = 3.3;
 export const COUNTER_Y = 0.85;
-export const CASHIER_POS: V3 = [0.15, 0, 2.6];
+/** 店員は 台の 中の 高い 床に 立つ（0 だと、台と かごに かくれて 顔が 見えない）。 */
+export const CASHIER_POS: V3 = [0.15, 0.2, 2.6];
 /** 客の 画面（金額が 出る）。 */
 export const REGI_SCREEN: V3 = [COUNTER_X - 0.22, COUNTER_Y + 0.42, 3.12];
 /** セルフレジ 2台（手前の 窓の 前。-z を 向く）。 */
@@ -573,6 +574,8 @@ function checkout(): THREE.BufferGeometry[] {
     box(0.66, 0.03, len + 0.04, "#dfe5ea", { pos: [x, y - 0.015, zc] }),
     box(0.012, 0.14, len, BRAND, { pos: [x - 0.304, 0.62, zc] }),
     block(0.62, 0.08, len, STEEL, { pos: [x, 0, zc] }),
+    // 店員の 足もとの 段（床と 同じ 色）
+    block(0.8, CASHIER_POS[1], len, "#f3eadd", { pos: [x + 0.7, 0, zc], surf: "stone" }),
     // レジの 機械（店員さんの 側）・バーコードを 読む 台・お金の 皿
     box(0.34, 0.12, 0.4, "#e9edf1", { pos: [x + 0.12, y + 0.06, 2.95] }),
     box(0.02, 0.24, 0.34, "#2a2d33", { pos: [x + 0.2, y + 0.26, 2.95], rot: [0, 0, 0.25] }),

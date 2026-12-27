@@ -204,7 +204,8 @@ export function SupermarketScene() {
       deli: sideShot([DELI_FRONT_X - 0.015, 0.72, BENTO_Z], [-1, 0], 0.7),
       // セルフレジの 札は 画面の 上の まん中（選ぶ 問題の 画面の 上）に 出す
       signs: { pos: [-3.4, 1.35, -0.4], look: [-3.3, 1.06, SELF_Z - 0.2], fov: 50 },
-      cashier: { pos: [-1.95, 1.5, 1.7], look: [CASHIER_POS[0], 1.05, CASHIER_POS[2]], fov: 50 },
+      // かごの 横から、店員の 顔と 金額の 画面が いっしょに 見える
+      cashier: { pos: [-1.9, 1.95, 2.3], look: [0.1, 0.95, CASHIER_POS[2]], fov: 50 },
     },
     camera: { mode: "follow", distance: 3.6, height: 2.4 },
     bounds: { minX: -5.85, maxX: 5.85, minZ: -4.35, maxZ: 4.3, maxY: 3.05 },

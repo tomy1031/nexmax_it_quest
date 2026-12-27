@@ -261,10 +261,19 @@ const WAITER_DOOR: V3 = [1.5, 0, 1.6];
 const WAITER_DOOR_YAW = -0.62;
 const WAITER_TABLE: V3 = [TX - 0.55, 0, 1.8];
 const WAITER_TABLE_YAW = 2.27;
+/** 上級: 店員は 個室の 開いた 引き戸の 前に 立つ（テーブルの 横は、しょうじの かべの 外に なる）。 */
+const WAITER_ROOM: V3 = [ROOM.maxX + 0.55, 0, ROOM_DOOR_Z];
+const WAITER_ROOM_YAW = -Math.PI / 2;
 const REGISTER: V3 = [3.9, 0, 3.1];
 
 const WAITER_SHOT_DOOR: Shot = { pos: [0.2, 1.45, 3.5], look: [1.5, 1.0, 1.6], fov: 50 };
 const WAITER_SHOT_TABLE: Shot = { pos: [-0.1, 1.35, 0.9], look: [-1.85, 0.95, 1.8], fov: 50 };
+/** 上級: 座卓の 上から、自分の 頭ごしに 引き戸の 店員を 見る。 */
+const WAITER_SHOT_ROOM: Shot = {
+  pos: [WAITER_ROOM[0] - 2.1, 1.7, ROOM_DOOR_Z + 0.4],
+  look: [WAITER_ROOM[0], 0.95, ROOM_DOOR_Z],
+  fov: 50,
+};
 
 const WALK: Rect[] = [{ minX: -4.7, maxX: 4.7, minZ: -3.7, maxZ: 3.7 }];
 const BLOCKS: Rect[] = [
@@ -775,9 +784,12 @@ export function IzakayaScene() {
   // 店員の アップは、店員が いま いる 所を 写す
   useEffect(() => {
     useLayout.setState((s) => ({
-      shots: { ...s.shots, waiter: atTable ? WAITER_SHOT_TABLE : WAITER_SHOT_DOOR },
+      shots: {
+        ...s.shots,
+        waiter: atTable ? (zashiki ? WAITER_SHOT_ROOM : WAITER_SHOT_TABLE) : WAITER_SHOT_DOOR,
+      },
     }));
-  }, [atTable]);
+  }, [atTable, zashiki]);
 
   const showWaiter = useWaiting("waiter");
   const choosing = useWaiting("seat-door");
@@ -860,8 +872,8 @@ export function IzakayaScene() {
     [joined, boss],
   );
 
-  const waiterAt = atTable ? WAITER_TABLE : WAITER_DOOR;
-  const waiterYaw = atTable ? WAITER_TABLE_YAW : WAITER_DOOR_YAW;
+  const waiterAt = atTable ? (zashiki ? WAITER_ROOM : WAITER_TABLE) : WAITER_DOOR;
+  const waiterYaw = atTable ? (zashiki ? WAITER_ROOM_YAW : WAITER_TABLE_YAW) : WAITER_DOOR_YAW;
 
   return (
     <>
