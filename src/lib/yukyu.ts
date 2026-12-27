@@ -2,15 +2,13 @@
  * 有給休暇（2日目以降の ステージ yukyu。docs/design/12_1日目の流れ.md §6 の 11・12_付録_yukyuの材料.md）。計算だけ（画面に よらない。tests/yukyu.test.ts）。
  * - 日付: 曜日は 年で かわるので、データに 書かず ゲームの 中の 年（入社式の 年）から 出す。
  *   入社 = 4月1日。有給が もらえる 日 = 入社から 6か月（10月1日）。家族が 来る 週 = 11月の 第2週（月〜金。祝日が 入らない）。
- *   相談と 申請の 日（半年後）= 10月の 第2水曜日（締め切りより 前）。
- * - 有給が もらえる 月を 選ぶ 判定・休む 日を 選ぶ 判定・申請の 締め切りの 日の 判定・有給の 申請の 書類（PaperFormPanel）。
- * ✕の ときは 直す こと 1つ（ui.json の キー）。答えの 文は 出さない。
+ *   相談と 申請の 日（半年後）= 10月の 第2水曜日。
+ * - 休む 日を 選ぶ 判定（休める 日は 3日 あり、学生が 2日 選ぶ）と、3D と 画面で 分ける 様子。
  */
 import { create } from "zustand";
 import yukyuJson from "@content/yukyu.json";
 import type { YukyuData } from "@/content/schema";
 import { weekChar } from "@/lib/nittei";
-import { norm, type FieldResult, type FormSpec } from "@/lib/paper-form";
 import { gameDate } from "@/lib/season";
 import { t, type UiKey } from "@/lib/t";
 
@@ -52,18 +50,7 @@ export const wOf = (d: Date) => weekChar(d);
 export const dayKey = (d: Date) =>
   `${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-// ── 1 有給が もらえる 月 ──
-
-/** 選べる 月（入社の 4月から 12月まで）。 */
-export const MONTHS = [4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
-
-export type MonthPick = "ok" | "early" | "late";
-export function pickMonth(m: number): MonthPick {
-  const g = grantMonth();
-  return m === g ? "ok" : m < g ? "early" : "late";
-}
-
-// ── 2 休む 日を 選ぶ ──
+// ── 休む 日を 選ぶ ──
 
 /** その 日を 選べるか。選べない ときは 予定の 名前と 理由。 */
 export function yoteiPick(day: number): { ok: true } | { ok: false; what: string; why: string } {
@@ -73,172 +60,12 @@ export function yoteiPick(day: number): { ok: true } | { ok: false; what: string
   }
   return { ok: true };
 }
-/** 選べる 日（正解の 日。木曜日と 金曜日）。 */
+/** 選べる 日（チームの 予定が ない 日。この 中から 2日 選ぶ）。 */
 export const yoteiFreeDays = () => [1, 2, 3, 4, 5].filter((d) => yoteiPick(d).ok);
 
-/** 休みの 1日目と 最後の 日。 */
-export const leaveStart = (year: number) => yoteiDate(year, yoteiFreeDays()[0] ?? 4);
-export const leaveEnd = (year: number) => {
-  const free = yoteiFreeDays();
-  return yoteiDate(year, free[free.length - 1] ?? 5);
-};
-
-// ── 3 申請の 締め切り ──
-
-/** 締め切り（休みの 1日目の 2週間 前）。 */
-export function deadline(year: number): Date {
-  const s = leaveStart(year);
-  return new Date(s.getFullYear(), s.getMonth(), s.getDate() - YUKYU.noticeDays);
-}
-
-/** 「11月11日」「11/11」「11月11日（木）」「１１月１１日」→ 月と 日。読めない ときは null。 */
-export function parseMD(raw: string): { m: number; d: number } | null {
-  const s = norm(raw)
-    .replace(/[（(][^）)]*[）)]$/, "")
-    .replace(/[／]/g, "/");
-  const m = /^(\d{1,2})(?:月|\/)(\d{1,2})日?$/.exec(s);
-  if (!m) return null;
-  return { m: Number(m[1]), d: Number(m[2]) };
-}
-const toDate = (p: { m: number; d: number }, year: number) => new Date(year, p.m - 1, p.d);
-const sameDay = (a: Date, b: Date) =>
-  a.getFullYear() === b.getFullYear() &&
-  a.getMonth() === b.getMonth() &&
-  a.getDate() === b.getDate();
-
-const OK: FieldResult = { ok: true };
-const ng = (fix: UiKey): FieldResult => ({ ok: false, fix });
-
-/** 締め切りの 日。休みの 日・1週間 前・遅い・早い で 直す ことが ちがう。 */
-export function checkDeadline(text: string, year = yukyuYear()): FieldResult {
-  if (!norm(text)) return ng("yukyu.e.dateEmpty");
-  const p = parseMD(text);
-  if (!p) return ng("yukyu.e.dateForm");
-  const v = toDate(p, year);
-  const dl = deadline(year);
-  if (sameDay(v, dl)) return OK;
-  const start = leaveStart(year);
-  if (v >= start) return ng("yukyu.e.dlLeave");
-  const week = new Date(start.getFullYear(), start.getMonth(), start.getDate() - 7);
-  if (sameDay(v, week)) return ng("yukyu.e.dlWeek");
-  return ng(v > dl ? "yukyu.e.dlLate" : "yukyu.e.dlEarly");
-}
-
-// ── 4 有給の 申請の 書類 ──
-
-function checkDate(text: string, want: Date, wrong: UiKey): FieldResult {
-  if (!norm(text)) return ng("yukyu.e.dateEmpty");
-  const p = parseMD(text);
-  if (!p) return ng("yukyu.e.dateForm");
-  return sameDay(toDate(p, want.getFullYear()), want) ? OK : ng(wrong);
-}
-export const checkLeaveStart = (text: string, year = yukyuYear()) =>
-  checkDate(text, leaveStart(year), "yukyu.e.startWrong");
-export const checkLeaveEnd = (text: string, year = yukyuYear()) =>
-  checkDate(text, leaveEnd(year), "yukyu.e.endWrong");
-
-export function checkLeaveDays(text: string): FieldResult {
-  const s = norm(text).replace(/^(二|ふつか|２)/, "2");
-  const m = /^(\d+)(日|日間|にち)?$/.exec(s);
-  if (!m) return ng("yukyu.e.daysForm");
-  if (Number(m[1]) !== YUKYU.yotei.need) return ng("yukyu.e.daysWrong");
-  return OK;
-}
-
-/** です・ます で 終わる 文か（。は 無くても よい）。 */
-const polite = (s: string) => /(です|ます|ました|ません|ください)[。.！!]?$/.test(norm(s));
-
-/** 理由: 短い 一言で よい（「私用のため」）。くわしく 書かなくて よい。長すぎる ときは 短く。 */
-export function checkLeaveReason(text: string): FieldResult {
-  const s = norm(text);
-  if (s.length < 2) return ng("yukyu.e.reason");
-  if (s.length > 30) return ng("yukyu.e.reasonLong");
-  // 家族と過ごす、という今回の練習に限った確認。本人の私生活や診断名を求めない。
-  if (
-    /発熱|はつねつ|(?:熱|ねつ)(?:が|は|で|の|を|だ|$)|風邪|かぜ|(?:体調|たいちょう|具合|ぐあい)(?:が|は)?(?:不良|ふりょう|悪|わる|よくな|良くな)|病気|びょうき|仮病|けびょう/.test(
-      s,
-    )
-  )
-    return ng("yukyu.e.reasonStory");
-  return OK;
-}
-
-/** 引きつぎ: だれに・何を を 1文で、です・ます で。 */
-export function checkHandover(text: string): FieldResult {
-  const s = norm(text);
-  if (s.length < 4) return ng("yukyu.e.handEmpty");
-  if (
-    !/(引きつ|引き継|引継|ひきつ|お願い|おねがい|たのみ|頼み|わたし(?:ま|た)|渡し|(?:見|み|し|やっ)て(?:もら|いただ)|担当|引き受け|引きうけ|(?:見|み|し|やり|対応し|確認し)ます)/.test(
-      s,
-    ) ||
-    /(?:お願い|おねがい|担当)(?:は|を)?(?:しません|しない)|(?:頼|たの)(?:みません|まない)|(?:渡|わた)(?:しません|さない)|(?:引き継|引きつ|ひきつ)(?:ぎません|がない)|(?:見|やり|対応し|確認し|し)(?:ません|ない)/.test(
-      s,
-    )
-  )
-    return ng("yukyu.e.handWhat");
-  const recipient = s.replace(
-    /(?:ヘンディ|へんでぃ|へんでい|ヘンデイ|hendy)(?:さん)?(?:に)?(?:では|じゃ)(?:なく|ない|ありません)/gi,
-    "",
-  );
-  if (!/(ヘンディ|へんでぃ|へんでい|ヘンデイ|hendy)/i.test(recipient)) return ng("yukyu.e.handWho");
-  if (!polite(s)) return ng("yukyu.e.polite");
-  if (!/(テスト|てすと|チケット|ちけっと|#\d)/.test(s)) return ng("yukyu.e.handTask");
-  return OK;
-}
-
 /** 「11月11日（木）・11月12日（金）」（選んだ 日）。 */
-export function leaveDaysText(year: number): string {
-  return yoteiFreeDays()
-    .map((d) => mdw(yoteiDate(year, d)))
-    .join(t("nittei.bullet"));
-}
-
-/** 有給休暇の 申請（台本の panel "form" mode "yukyu"）。 */
-export const YUKYU_FORM: FormSpec = {
-  title: "yukyu.form.title",
-  office: "yukyu.system",
-  help: "yukyu.form.help",
-  color: "#2f6f5e",
-  icon: "🌴",
-  memoTitle: "yukyu.form.memoTitle",
-  memo: [
-    { key: "yukyu.form.mDays", value: () => leaveDaysText(yukyuYear()) },
-    { key: "yukyu.form.mLeft", value: "yukyu.form.mLeftV" },
-    { key: "yukyu.form.mTalk", value: "yukyu.form.mTalkV" },
-  ],
-  memoStack: true,
-  memoNote: "yukyu.form.memoNote",
-  fields: [
-    {
-      id: "start",
-      label: "yukyu.form.start",
-      hint: "yukyu.form.dateHint",
-      check: (s) => checkLeaveStart(s),
-    },
-    {
-      id: "end",
-      label: "yukyu.form.end",
-      hint: "yukyu.form.dateHint",
-      check: (s) => checkLeaveEnd(s),
-    },
-    { id: "days", label: "yukyu.form.days", hint: "yukyu.form.daysHint", check: checkLeaveDays },
-    {
-      id: "reason",
-      label: "yukyu.form.reason",
-      hint: "yukyu.form.reasonHint",
-      check: checkLeaveReason,
-    },
-    {
-      id: "handover",
-      label: "yukyu.form.handover",
-      hint: "yukyu.form.handHint",
-      check: checkHandover,
-    },
-  ],
-  ok: "yukyu.form.ok",
-  go: "yukyu.form.go",
-  submit: "yukyu.form.submit",
-};
+export const leaveDaysText = (year: number, days: readonly number[]): string =>
+  days.map((d) => mdw(yoteiDate(year, d))).join(t("nittei.bullet"));
 
 // ── 3D と 画面で 分ける 様子 ──
 
@@ -251,8 +78,8 @@ export interface YukyuScene {
   morau: boolean;
   /** 休む 日を 選んだ。 */
   picked: boolean;
-  /** 締め切りが 分かった。 */
-  shimekiri: boolean;
+  /** 選んだ 日（月曜日=1。とちゅうの 場面から 始めた ときは うしろの 2日）。 */
+  days: readonly number[];
   /** 半年後（10月。有給が 10日 ある）。 */
   october: boolean;
   /** 申請した。 */
@@ -265,7 +92,7 @@ export function initialYukyu(): YukyuScene {
   return {
     morau: false,
     picked: false,
-    shimekiri: false,
+    days: yoteiFreeDays().slice(-YUKYU.yotei.need),
     october: false,
     applied: false,
     approved: false,
@@ -278,8 +105,6 @@ export function applyYukyuFx(s: YukyuScene, id: string): YukyuScene {
       return { ...s, morau: true };
     case "yukyu-pick":
       return { ...s, picked: true };
-    case "yukyu-shimekiri":
-      return { ...s, shimekiri: true };
     case "yukyu-october":
       return { ...s, october: true };
     case "yukyu-applied":
@@ -295,8 +120,8 @@ export function applyYukyuFx(s: YukyuScene, id: string): YukyuScene {
 export const YUKYU_DONE_AT: Record<string, readonly string[]> = {
   "s01-morau": [],
   "s02-yotei": ["yukyu-morau"],
-  "s03-sodan": ["yukyu-morau", "yukyu-pick", "yukyu-shimekiri", "yukyu-october"],
-  "s04-shinsei": ["yukyu-morau", "yukyu-pick", "yukyu-shimekiri", "yukyu-october"],
+  "s03-sodan": ["yukyu-morau", "yukyu-pick", "yukyu-october"],
+  "s04-shinsei": ["yukyu-morau", "yukyu-pick", "yukyu-october"],
 };
 
 export const yukyuAt = (sectionId: string): YukyuScene =>
@@ -312,16 +137,14 @@ export function leftDays(s: YukyuScene): number {
 
 // ── 勤怠の 画面（panel "kintai"）の 有給の mode ──
 
-const MODES = ["morau", "yotei", "shimekiri", "shonin"] as const;
+const MODES = ["yotei", "shonin"] as const;
 type YukyuMode = (typeof MODES)[number];
-/** 有給の mode か（KintaiPanel が YukyuPanel を 出す）。 */
+/** 有給の mode か（panel "kintai" で YukyuPanel を 出す）。 */
 export const isYukyuMode = (mode: string): mode is YukyuMode =>
   (MODES as readonly string[]).includes(mode);
 
 const HELP: Record<YukyuMode, UiKey> = {
-  morau: "yukyu.help.morau",
   yotei: "yukyu.help.yotei",
-  shimekiri: "yukyu.help.shimekiri",
   shonin: "yukyu.help.shonin",
 };
-export const yukyuHelp = (mode: string): UiKey => HELP[mode as YukyuMode] ?? HELP.morau;
+export const yukyuHelp = (mode: string): UiKey => HELP[mode as YukyuMode] ?? HELP.yotei;

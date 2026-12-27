@@ -816,7 +816,6 @@ async function main() {
           ["02_site", "skillsheet", "s04-renshu", "research", "neon", "research"],
           ["03_mou", "skillsheet", "s04-renshu", "talk", "mensetsu-renshu-mou", "talk-write"],
           ["04_mtg", "youken", "s04b-renshu", "talk", "mtg-renshu", "talk-typed-start"],
-          ["05_dare", "youken", "s04b-renshu", "marine", "dare", "marine"],
           ["06_mtg_mou", "youken", "s04b-renshu", "talk", "mtg-renshu-mou", "talk-typed-start"],
           ["07_compe", "ido-kikaku", "s04-renshu", "talk", "compe-renshu", "talk-typed-start"],
           ["08_shirabeta", "ido-kikaku", "s04-renshu", "marine", "shirabeta", "marine"],
@@ -1031,7 +1030,7 @@ async function main() {
         await checkScreen(`${k}_sp`);
         await page.setViewportSize({ width: 1280, height: 720 });
       }
-      await openStagePanel("youken", "talk", "panya-kakunin", "talk-write");
+      await openStagePanel("youken", "talk", "panya-kakunin", "talk-typed-start");
       await checkScreen("20m8_panya_kakunin");
     }
     /** 会社の AIと 働く 画面（docs/design/31_AIと働く.md）。消す・頼む・見つける・話すを、PCと スマホの 縦で 見る。 */
@@ -1048,8 +1047,7 @@ async function main() {
         for (const [stage, id, tell] of [
           ["ticket", "ticket-naosu", "ai-ticket"],
           ["security", "security-kesu", null],
-          ["test", "test-koumoku", "ai-test"],
-          ["youken", "youken-matome", "ai-youken"],
+          ["test", "test-koumoku", null],
           ["irai", null, "ai-irai"],
           ["shiyosho", null, "ai-neon"],
         ]) {

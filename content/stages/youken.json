@@ -260,7 +260,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "調べた 言葉は、自分の 言葉で 説明します。"
+          "text": "お客さまは、何に 困って いますか。"
         },
         {
           "t": "panel",
@@ -291,100 +291,7 @@
           "text": "困って いるのは、同じ 数字を 何回も 入れる ことです。"
         },
         {
-          "t": "say",
-          "who": "hendy",
-          "text": "チャンネルを 作りました。見て ください。"
-        },
-        {
           "t": "unfocus"
-        },
-        {
-          "t": "panel",
-          "id": "nmchat",
-          "mode": "mg-project"
-        }
-      ]
-    },
-    {
-      "id": "s02-rule",
-      "chapter": 1,
-      "title": "働く 時間の ルールを 調べる",
-      "scene": "office-floor",
-      "spawn": "elevator",
-      "words": ["shinya", "zangyo", "kyukei", "yukyu"],
-      "beats": [
-        {
-          "t": "wear",
-          "outfit": "suit"
-        },
-        {
-          "t": "focus",
-          "target": "hendy"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "勤怠の システムは、時間と お金の システムです。"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "日本の 働く 時間の ルールを 調べましょう。"
-        },
-        {
-          "t": "unfocus"
-        },
-        {
-          "t": "objective",
-          "text": "自分の 席で ルールを 調べよう",
-          "target": "my-desk",
-          "arrow": true,
-          "hints": ["右の 島の、パソコンが 光って いる 席を クリックしましょう。"],
-          "ladder": {
-            "words": ["shitsumon"],
-            "look": {
-              "target": "my-desk",
-              "text": "光って いる 席を 見ましょう。"
-            },
-            "near": "右の 島の、あいて いる 席です。"
-          }
-        },
-        {
-          "t": "wait",
-          "event": "click:my-desk"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "focus",
-          "target": "my-desk"
-        },
-        {
-          "t": "panel",
-          "id": "youken",
-          "mode": "rule"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "cheer",
-          "text": "休けい・残業・深夜・有給休暇。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "水曜日は、この ルールで 計算します。"
-        },
-        {
-          "t": "unfocus"
-        },
-        {
-          "t": "memo-add",
-          "id": "youken-rule",
-          "title": "働く 時間の ルール",
-          "text": "休けい: 6時間を こえたら 45分、8時間を こえたら 1時間 → 残業（8時間を こえた 分）: 1.25倍 → 深夜（夜 10時〜朝 5時）: 1.25倍 → 両方: 1.5倍 → 有給休暇: 休んでも 給料が 出る"
         }
       ]
     },
@@ -394,7 +301,7 @@
       "title": "例の 人で 計算する",
       "scene": "mg-site",
       "spawn": "office",
-      "words": ["jikyu", "kinmu", "keisan", "kyuryo"],
+      "words": ["shinya", "zangyo", "jikyu", "kyukei"],
       "beats": [
         {
           "t": "wear",
@@ -448,7 +355,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "例の 人で、自分で 計算して みましょう。"
+          "text": "日本の 働く 時間の ルールで 計算しましょう。"
         },
         {
           "t": "panel",
@@ -489,6 +396,12 @@
         },
         {
           "t": "unfocus"
+        },
+        {
+          "t": "memo-add",
+          "id": "youken-rule",
+          "title": "働く 時間の ルール",
+          "text": "休けい: 6時間を こえたら 45分、8時間を こえたら 1時間 → 残業（8時間を こえた 分）: 1.25倍 → 深夜（夜 10時〜朝 5時）: 1.25倍 → 両方: 1.5倍 → 有給休暇: 休んでも 給料が 出る"
         }
       ]
     },
@@ -633,7 +546,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "気づいた ことを、質問に 変えます。"
+          "text": "お客さまに 聞きたい ことを 書きましょう。"
         },
         {
           "t": "panel",
@@ -663,7 +576,7 @@
           "t": "memo-add",
           "id": "youken-junbi",
           "title": "会う 前の 準備",
-          "text": "メールを 読む → 分からない 言葉を 調べて 説明する → ルールを 調べる → 例の 数字で 計算する → 会社を 調べる → 気づいた ことを 質問に する（今の 流れ・困って いる こと・どう なって ほしいか・だれが 使うか・予算）"
+          "text": "メールを 読む → 分からない 言葉を 調べる → 例の 数字で 計算する → 会社を 調べる → 聞きたい ことを 質問に する（今の 流れ・困って いる こと・どう なって ほしいか・だれが 使うか・予算）"
         },
         {
           "t": "say",
@@ -749,12 +662,7 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "だれに 聞くか、カードを 分けましょう。"
-        },
-        {
-          "t": "panel",
-          "id": "marine",
-          "mode": "dare"
+          "text": "お金と 日にちは、部長が 決めます。"
         },
         {
           "t": "say",
@@ -1006,21 +914,6 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "話の まとめは、AIに 頼みましょう。"
-        },
-        {
-          "t": "panel",
-          "id": "ai",
-          "mode": "youken-matome"
-        },
-        {
-          "t": "panel",
-          "id": "tsutaeru",
-          "mode": "ai-youken"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
           "text": "次は、議事録です。自分で 書きます。"
         },
         {
@@ -1032,43 +925,6 @@
           "t": "panel",
           "id": "minutes",
           "mode": "mg-kickoff"
-        },
-        {
-          "t": "choice",
-          "prompt": "議事録が 書けました。いつ 送りますか。",
-          "options": [
-            {
-              "text": "来週の ミーティングで 見せます。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。来週は、みんな 忘れて います。その 日の うちに 送りましょう。"
-                }
-              ]
-            },
-            {
-              "text": "送りません。自分の メモだからです。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。議事録は、みんなで 確かめる 物です。お客さまに 送りましょう。"
-                }
-              ]
-            },
-            {
-              "text": "今日、お客さまに 送ります。",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。ちがう 所が あれば、すぐに 直す ことが できます。"
-                }
-              ]
-            }
-          ]
         },
         {
           "t": "tip",
@@ -1249,86 +1105,18 @@
           "pose": "guide",
           "text": "森本さんに 送って、見て もらいましょう。"
         },
-        {
-          "t": "panel",
-          "id": "mail",
-          "mode": "mg-yoken"
-        },
+        { "t": "say", "who": "me", "text": "森本さんに 送りました！" },
         {
           "t": "panel",
           "id": "marine",
           "mode": "goui-in"
         },
         {
-          "t": "choice",
-          "prompt": "あとで「この 機能も ほしい」と 言われました。どう しますか。",
-          "options": [
-            {
-              "text": "お客さまの ためなので、だまって 足します。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。お金と 日数が 変わります。だまって 足しては いけません。"
-                }
-              ]
-            },
-            {
-              "text": "「もう 決まりました」と 言って、断ります。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。変える ことは できます。何が 変わるか、いっしょに 見ましょう。"
-                }
-              ]
-            },
-            {
-              "text": "要件定義書を 直して、もう 一度 合意します。",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。1枚を 直すと、みんなが 同じ 物を 見る ことが できます。"
-                }
-              ]
-            }
-          ]
-        },
-        {
           "t": "unfocus"
-        },
-        {
-          "t": "objective",
-          "text": "ヘンディさんに 報告しよう",
-          "target": "hendy",
-          "arrow": true,
-          "hints": ["左の 島の、ヘンディさんを クリックしましょう。"],
-          "ladder": {
-            "words": ["goui"],
-            "look": {
-              "target": "hendy",
-              "text": "左の 島を 見ましょう。"
-            },
-            "near": "光って いる 席の 人です。"
-          }
-        },
-        {
-          "t": "wait",
-          "event": "click:hendy"
-        },
-        {
-          "t": "clear-objective"
         },
         {
           "t": "focus",
           "target": "hendy"
-        },
-        {
-          "t": "panel",
-          "id": "wrap-report",
-          "mode": "youken-day"
         },
         {
           "t": "say",

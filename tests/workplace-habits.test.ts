@@ -4,7 +4,6 @@ import leave from "@content/stages/yukyu.json";
 import { stageFile, type WrapReportData } from "@/content/schema";
 import { delayReportCheck, sickReportCheck } from "@/lib/report-check";
 import { judgeWrapRule } from "@/lib/wrap-report";
-import { checkHandover, checkLeaveReason } from "@/lib/yukyu";
 
 describe("急な休みと、前から決めていた休みを区別する", () => {
   it.each([
@@ -30,60 +29,18 @@ describe("急な休みと、前から決めていた休みを区別する", () =
     expect(sickReportCheck(text)).toBe("fact");
   });
 
-  it.each(["私用", "私用のため", "家族が来ます", "しようのため"])(
-    "予定の理由は短くてよい: %s",
-    (text) => {
-      expect(checkLeaveReason(text).ok).toBe(true);
-    },
-  );
-
-  it.each([
-    "発熱のため",
-    "かぜです",
-    "熱があります",
-    "病気のため",
-    "熱です",
-    "ねつのため",
-    "熱で休みます",
-    "体調が悪いので",
-  ])("今回の家族との予定と異なる: %s", (text) => {
-    expect(checkLeaveReason(text)).toEqual({ ok: false, fix: "yukyu.e.reasonStory" });
-  });
-
-  it.each([
-    "ヘンディさんにテストをお願いします。",
-    "すみません。チケットを ヘンディさんに 引き継ぎます。",
-    "へんでぃさんにてすとをおねがいします。",
-    "テストはHendyさんに頼みました。",
-    "ヘンディさんにテストをしてもらいます。",
-  ])("引きつぐ仕事と相手の両方が分かる: %s", (text) => {
-    expect(checkHandover(text).ok).toBe(true);
-  });
-  it.each([
-    ["テストをお願いします。", "yukyu.e.handWho"],
-    ["山田さんにテストをお願いします。", "yukyu.e.handWho"],
-    ["ヘンディさんではなく、山田さんにテストを頼みます。", "yukyu.e.handWho"],
-    ["ヘンディさんにお願いします。", "yukyu.e.handTask"],
-    ["ヘンディさんにテストをお願いしません。", "yukyu.e.handWhat"],
-    ["ヘンディさんにテストを引き継ぎません。", "yukyu.e.handWhat"],
-  ])("1つだけ直す: %s", (text, fix) => {
-    expect(checkHandover(text!)).toEqual({ ok: false, fix });
-  });
-  it("相談してから、引き継ぐ内容を考え、自分で申請書を書く", () => {
+  it("相談する前に失敗の話を聞き、相談してから申請する", () => {
     const beats = stageFile.parse(leave).sections.flatMap((s) => s.beats);
+    const story = beats.findIndex((b) => b.t === "say" && b.text.startsWith("山田さんは、"));
     const talk = beats.findIndex(
       (b) => b.t === "panel" && b.id === "talk" && b.mode === "yukyu-sodan",
     );
-    const question = beats.findIndex((b) => b.t === "choice" && b.prompt.includes("テスト"));
-    const form = beats.findIndex((b) => b.t === "panel" && b.id === "form" && b.mode === "yukyu");
-    expect(talk).toBeGreaterThanOrEqual(0);
-    expect(question).toBeGreaterThan(talk);
-    expect(form).toBeGreaterThan(question);
-    const step = beats[question]!;
-    if (step.t !== "choice") throw new Error("引きつぎの問題がありません");
-    expect(step.options.filter((o) => o.correct).map((o) => o.text)).toEqual([
-      expect.stringMatching(/テスト.*締め切り/),
-    ]);
+    const applied = beats.findIndex((b) => b.t === "fx" && b.id === "yukyu-applied");
+    expect(story).toBeGreaterThanOrEqual(0);
+    expect(talk).toBeGreaterThan(story);
+    expect(applied).toBeGreaterThan(talk);
+    // 相談で 自分が 言った ことを、あとから 選ばせない
+    expect(beats.some((b) => b.t === "choice")).toBe(false);
   });
 });
 

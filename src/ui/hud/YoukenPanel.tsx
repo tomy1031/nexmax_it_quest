@@ -8,7 +8,7 @@ import { t, type UiKey } from "@/lib/t";
 import {
   hm,
   judgeAsk,
-  judgeKotoba,
+  judgeKomaru,
   judgeMemoLine,
   payOf,
   readHm,
@@ -19,16 +19,14 @@ import {
   type WriteStatus,
   type YoukenMode,
 } from "@/lib/youken";
-import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { MateAsk, PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
 import { HintLadder } from "@/ui/hud/HintLadder";
-import { EmojiPic, EmojiText, OptHand } from "@/ui/EmojiPic";
+import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 
 const TITLE: Record<YoukenMode, UiKey> = {
   mail: "youken.titleMail",
-  rule: "youken.titleRule",
   keisan: "youken.titleKeisan",
   memo: "youken.titleMemo",
 };
@@ -44,10 +42,9 @@ const MG_SITE = withClient(
 
 /**
  * 受託：要件定義の 前半（台本の panel "youken"。docs/design/19_案件の構成.md §18）。
- * - mail:   お客さまの メールを 読む（言葉は 押すと 助けが 出る）→ メールの 言葉を 2つ、自分の 言葉で 説明する。
- * - rule:   働く 時間の ルール（アプリの 中の 資料）→ 読む 確認 5問（選ぶ 形）。
- * - keisan: 前提と タイムカードを 見て、例の 人の 時間と お金を 自分で 入れる → 15分ごとに まとめた 時の 表 → 確かめる 質問。上級は 2人 多い。
- * - memo:   調べた メモと メールを 見て、気づいた こと 3つと、5つの 箱の 質問を 書く。
+ * - mail:   お客さまの メールを 読む（言葉は 押すと 助けが 出る）→ 困って いる ことを 1つ 見つけて 書く。
+ * - keisan: 前提と タイムカードを 見て、例の 人（夜の 人・10分 長く 働いた 人）の 時間と お金を 自分で 入れる → 15分ごとに まとめた 時の 表 → 確かめる 質問。
+ * - memo:   調べた メモと メールを 見て、聞きたい 質問を 書く（5つの 箱の うち、どれでも 3つ）。
  * 判定は ぼかさない（正解・不正解を 書き、次に 見る 所を 1つ 添える）。何回でも やり直せる。書いた 物は 答えの 記録に 残す。
  */
 export function YoukenPanel({ mode, onDone }: { mode: string; onDone: () => void }) {
@@ -58,12 +55,8 @@ export function YoukenPanel({ mode, onDone }: { mode: string; onDone: () => void
       data-testid="youken"
       data-mode={m}
     >
-      <PanelHead
-        icon={m === "mail" ? "✉️" : m === "rule" ? "📘" : m === "keisan" ? "⏱️" : "📝"}
-        title={t(TITLE[m])}
-      />
+      <PanelHead icon={m === "mail" ? "✉️" : m === "keisan" ? "⏱️" : "📝"} title={t(TITLE[m])} />
       {m === "mail" && <Mail onDone={onDone} />}
-      {m === "rule" && <Rule onDone={onDone} />}
       {m === "keisan" && <Keisan onDone={onDone} />}
       {m === "memo" && <Memo onDone={onDone} />}
     </div>
@@ -102,19 +95,17 @@ function Btn({
   onClick,
   testId,
   label,
-  sub,
   disabled,
 }: {
   onClick: () => void;
   testId: string;
   label: UiKey;
-  sub?: boolean;
   disabled?: boolean;
 }) {
   return (
     <button
       type="button"
-      className={`btn ${sub ? "btn-sub" : "btn-primary"} min-h-14 px-7 text-xl`}
+      className="btn btn-primary min-h-14 px-7 text-xl"
       onClick={onClick}
       disabled={disabled}
       data-testid={testId}
@@ -130,7 +121,7 @@ const Box = ({ children, className = "" }: { children: React.ReactNode; classNam
   </section>
 );
 
-// ── s01: メールを 読んで、言葉を 説明する ──
+// ── s01: メールを 読んで、困って いる ことを 見つける ──
 
 function MailView({ compact = false }: { compact?: boolean }) {
   const mail = YOUKEN.mail;
@@ -166,83 +157,37 @@ function MailView({ compact = false }: { compact?: boolean }) {
 }
 
 function Mail({ onDone }: { onDone: () => void }) {
-  const k = YOUKEN.kotoba;
-  const saved = useYoukenMemo((s) => s.kotoba);
-  const [pick, setPick] = useState<string | null>(null);
+  const k = YOUKEN.komaru;
   const [text, setText] = useState("");
-  const [done, setDone] = useState<Record<string, string>>({});
   const [verdict, setVerdict] = useState<{ ok: boolean; text: string } | null>(null);
-  const finished = Object.keys(done).length >= k.need;
+  const done = Boolean(verdict?.ok);
 
   const check = () => {
-    const item = k.items.find((i) => i.id === pick);
-    if (!item) {
-      setVerdict({ ok: false, text: t("youken.kotobaPick") });
-      playSfx("ng");
-      return;
-    }
-    if (done[item.id]) {
-      setVerdict({ ok: false, text: k.fixSame });
-      return;
-    }
-    const r = judgeKotoba(item, text);
+    const ok = judgeKomaru(text, k.keys);
     logAnswer({
       kind: "write",
-      itemId: `youken:kotoba:${item.id}`,
-      label: `${item.word}: ${k.frame}`,
+      itemId: "youken:komaru",
+      label: k.ask,
       answer: text,
-      result: RESULT[r.status],
+      result: ok ? "ok" : "ng",
     });
-    if (r.status === "ok") {
-      const next = { ...done, [item.id]: text };
-      setDone(next);
-      useYoukenMemo.getState().set({ kotoba: { ...saved, [item.id]: text } });
-      setVerdict({ ok: true, text: k.ok });
-      setPick(null);
-      setText("");
-      playSfx("ok");
-    } else {
-      setVerdict({
-        ok: false,
-        text: r.fix === "word" ? k.fixWord : r.fix === "meaning" ? k.fixMeaning : k.fixForm,
-      });
-      playSfx("ng");
-    }
+    setVerdict({ ok, text: ok ? k.ok : k.fix });
+    playSfx(ok ? "ok" : "ng");
   };
 
   return (
     <>
-      <Lead
-        text={finished ? t("youken.kotobaDone") : t("youken.kotobaLead", { n: k.need })}
-        done={finished}
-      />
+      <Lead text={done ? t("youken.komaruDone") : t("youken.komaruLead")} done={done} />
       <div className="grid min-h-0 flex-1 gap-0 overflow-y-auto lg:grid-cols-[1.25fr_1fr]">
         <Box>
           <MailView />
         </Box>
         <Box>
-          <p className="text-base font-extrabold">
-            <RubyText text={t("youken.kotobaPickLead")} />
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {k.items.map((i) => (
-              <button
-                key={i.id}
-                type="button"
-                className={`pick-card min-h-12 rounded-full! px-5 pt-3 pb-1.5 text-xl leading-snug font-extrabold ${done[i.id] ? "bg-[#cdeedb]! text-[#14523a]!" : ""}`}
-                data-on={pick === i.id ? "true" : undefined}
-                onClick={() => {
-                  setPick(i.id);
-                  setVerdict(null);
-                }}
-                disabled={Boolean(done[i.id]) || finished}
-                data-testid={`youken-word-${i.id}`}
-              >
-                <EmojiText text={done[i.id] ? "✅ " : ""} />
-                <RubyText text={i.word} />
-              </button>
-            ))}
-          </div>
+          <MateAsk>
+            <p className="text-xl leading-[1.9] font-extrabold" data-testid="youken-ask">
+              <RubyText text={k.ask} />
+            </p>
+          </MateAsk>
           <p className="sticky-note px-4 pt-5 pb-2 text-lg font-extrabold">
             <RubyText text={`${t("youken.frame")} ${k.frame}`} />
           </p>
@@ -250,126 +195,20 @@ function Mail({ onDone }: { onDone: () => void }) {
             className="input min-h-24 text-xl"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            disabled={finished}
+            disabled={done}
             maxLength={80}
-            data-testid="youken-kotoba-input"
+            aria-label={k.ask}
+            data-testid="youken-komaru-input"
           />
           {verdict && <Verdict ok={verdict.ok} text={verdict.text} />}
-          <ul className="flex flex-col gap-1">
-            {Object.entries(done).map(([id, s]) => (
-              <li
-                key={id}
-                className="rounded-xl bg-white px-3 py-1 text-base leading-[2] font-bold"
-              >
-                <EmojiPic ch="✅" /> <RubyText text={s} />
-              </li>
-            ))}
-          </ul>
           <div className="mt-auto flex flex-row-reverse flex-wrap items-start justify-end gap-2">
-            {!finished && <HintLadder ladder={k.ladder} />}
-            {finished ? (
+            {!done && <HintLadder ladder={k.ladder} />}
+            {done ? (
               <Btn onClick={onDone} testId="youken-next" label="hud.next" />
             ) : (
               <Btn onClick={check} testId="youken-check" label="youken.check" />
             )}
           </div>
-        </Box>
-      </div>
-    </>
-  );
-}
-
-// ── s02: 働く 時間の ルール ──
-
-function Rule({ onDone }: { onDone: () => void }) {
-  const r = YOUKEN.rule;
-  const [step, setStep] = useState(0);
-  const [verdict, setVerdict] = useState<{ ok: boolean; text: string } | null>(null);
-  const q = r.questions[step];
-  const answer = (i: number) => {
-    if (!q || verdict?.ok) return;
-    const ok = i === q.answer;
-    logAnswer({
-      kind: "choice",
-      itemId: `youken:rule:${q.id}`,
-      label: q.ask,
-      answer: q.options[i] ?? "",
-      result: ok ? "ok" : "ng",
-    });
-    setVerdict({ ok, text: ok ? q.ok : q.fix });
-    playSfx(ok ? "ok" : "ng");
-  };
-  return (
-    <>
-      <Lead text={q ? t("youken.ruleLead") : t("youken.ruleDone")} done={!q} />
-      <div className="grid min-h-0 flex-1 gap-0 overflow-y-auto lg:grid-cols-[1.2fr_1fr]">
-        <Box>
-          <div className="cream-box rounded-[1.6rem] px-4 pt-4 pb-3" data-testid="youken-rule-doc">
-            <p className="text-2xl leading-snug font-black text-[#17697a]">
-              <RubyText text={r.title} />
-            </p>
-            {r.rows.map((row) => (
-              <div
-                key={row.id}
-                className="paper-card mt-2 flex items-center gap-3 px-3 py-1.5"
-                data-hint-target={`youken-rule-${row.id}`}
-              >
-                <p className="w-28 shrink-0 rounded-full bg-[#1d7a86] px-2 pt-2.5 pb-1 text-center text-base leading-snug font-extrabold text-white">
-                  <RubyText text={row.head} />
-                </p>
-                <div className="flex flex-col text-lg leading-[2.1] font-bold">
-                  {row.lines.map((l) => (
-                    <p key={l}>
-                      <GlossText text={l} />
-                    </p>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </Box>
-        <Box>
-          {q ? (
-            <>
-              <MateAsk>
-                <p className="text-sm font-extrabold text-[#17697a]">
-                  <RubyText text={t("research.q")} /> {step + 1} / {r.questions.length}
-                </p>
-                <p className="text-xl leading-[1.9] font-extrabold" data-testid="youken-ask">
-                  <RubyText text={q.ask} />
-                </p>
-              </MateAsk>
-              {q.options.map((o, i) => (
-                <button
-                  key={o}
-                  type="button"
-                  className="opt text-xl"
-                  onClick={() => answer(i)}
-                  data-testid={`youken-option-${i}`}
-                >
-                  <OptHand />
-                  <RubyText text={o} />
-                </button>
-              ))}
-              <GlossChips texts={q.options} ask={q.ask} />
-              {verdict && <Verdict ok={verdict.ok} text={verdict.text} />}
-              <div className="mt-auto flex flex-row-reverse flex-wrap items-start justify-end gap-2">
-                <HintLadder key={q.id} ladder={q.ladder} />
-                {verdict?.ok && (
-                  <Btn
-                    onClick={() => {
-                      setStep((n) => n + 1);
-                      setVerdict(null);
-                    }}
-                    testId="youken-next"
-                    label="hud.next"
-                  />
-                )}
-              </div>
-            </>
-          ) : (
-            <Btn onClick={onDone} testId="youken-next" label="hud.next" />
-          )}
         </Box>
       </div>
     </>
@@ -436,10 +275,7 @@ type Stage =
 
 function Keisan({ onDone }: { onDone: () => void }) {
   const K = YOUKEN.keisan;
-  const basic = K.people.filter((p) => !p.advanced);
-  const adv = K.people.filter((p) => p.advanced);
-  const [advanced, setAdvanced] = useState(false);
-  const [stage, setStage] = useState<Stage>({ kind: "person", id: basic[0]!.id });
+  const [stage, setStage] = useState<Stage>({ kind: "person", id: K.people[0]!.id });
   const [vals, setVals] = useState<Record<string, string>>({});
   const [marks, setMarks] = useState<Record<string, boolean>>({});
   const [verdict, setVerdict] = useState<{ ok: boolean; text: string } | null>(null);
@@ -449,10 +285,8 @@ function Keisan({ onDone }: { onDone: () => void }) {
   const allOk = person ? person.fields.every((f) => marks[f.id]) : false;
 
   const nextAfter = (id: string): Stage => {
-    const list = advanced ? adv : basic;
-    const i = list.findIndex((p) => p.id === id);
-    if (i >= 0 && i + 1 < list.length) return { kind: "person", id: list[i + 1]!.id };
-    return advanced ? { kind: "end" } : { kind: "matome" };
+    const next = K.people[K.people.findIndex((p) => p.id === id) + 1];
+    return next ? { kind: "person", id: next.id } : { kind: "matome" };
   };
   const go = (s: Stage) => {
     setStage(s);
@@ -538,11 +372,6 @@ function Keisan({ onDone }: { onDone: () => void }) {
                   - <GlossText text={z} />
                 </li>
               ))}
-              {advanced && (
-                <li>
-                  - <GlossText text={K.weekly} />
-                </li>
-              )}
             </ul>
           </div>
           {person && <TimeCard p={person} />}
@@ -683,17 +512,6 @@ function Keisan({ onDone }: { onDone: () => void }) {
             <>
               {verdict && <Verdict ok={verdict.ok} text={verdict.text} />}
               <div className="mt-auto flex flex-wrap gap-2">
-                {!advanced && (
-                  <Btn
-                    sub
-                    onClick={() => {
-                      setAdvanced(true);
-                      go({ kind: "person", id: adv[0]!.id });
-                    }}
-                    testId="youken-more"
-                    label="youken.more"
-                  />
-                )}
                 <Btn onClick={onDone} testId="youken-close" label="youken.close" />
               </div>
             </>
@@ -727,42 +545,30 @@ function NumInput({
   );
 }
 
-// ── s04: 気づいた こと と 質問 ──
+// ── s04: 質問 ──
 
 function Memo({ onDone }: { onDone: () => void }) {
   const M = YOUKEN.memo;
   const memo = useYoukenMemo();
-  const [kizuki, setKizuki] = useState<string[]>(() =>
-    Array.from({ length: M.kizuki }, (_, i) => memo.kizuki[i] ?? ""),
-  );
   const [asks, setAsks] = useState<Record<string, string>>(() => ({ ...memo.shitsumon }));
   const [marks, setMarks] = useState<Record<string, { status: WriteStatus; fix: string | null }>>(
     {},
   );
   const [done, setDone] = useState(false);
+  /** あと いくつ 書けば よいか（書いた 物は 正しいが、数が 足りない とき）。 */
+  const [more, setMore] = useState(0);
 
   const fixText = (f: string | null) =>
     f === "short" ? M.fixShort : f === "ask" ? M.fixAsk : f === "same" ? M.fixSame : "";
 
   const check = () => {
-    const all = [...kizuki, ...M.boxes.map((b) => asks[b.id] ?? "")];
+    // 書いた 欄だけ 見る（空の 欄は、聞かない ことに した 物）
+    const boxes = M.boxes.filter((b) => asks[b.id]?.trim());
     const out: typeof marks = {};
-    kizuki.forEach((s, i) => {
-      const others = all.filter((_, j) => j !== i);
-      const r = judgeMemoLine(s, "kizuki", others, M.min);
-      out[`kizuki-${i}`] = r;
-      logAnswer({
-        kind: "write",
-        itemId: `youken:memo:kizuki-${i + 1}`,
-        label: t("youken.kizuki"),
-        answer: s,
-        result: RESULT[r.status],
-      });
-    });
-    M.boxes.forEach((b, i) => {
-      const s = asks[b.id] ?? "";
-      const others = all.filter((_, j) => j !== kizuki.length + i);
-      const r = judgeMemoLine(s, "shitsumon", others, M.min);
+    boxes.forEach((b) => {
+      const s = asks[b.id]!;
+      const others = boxes.filter((x) => x.id !== b.id).map((x) => asks[x.id]!);
+      const r = judgeMemoLine(s, others, M.min);
       out[b.id] = r;
       logAnswer({
         kind: "write",
@@ -773,8 +579,10 @@ function Memo({ onDone }: { onDone: () => void }) {
       });
     });
     setMarks(out);
-    const ok = Object.values(out).every((r) => r.status === "ok");
-    useYoukenMemo.getState().set({ kizuki, shitsumon: asks });
+    const good = Object.values(out).every((r) => r.status === "ok");
+    const ok = good && boxes.length >= M.need;
+    useYoukenMemo.getState().set({ shitsumon: asks });
+    setMore(good && !ok ? M.need - boxes.length : 0);
     setDone(ok);
     playSfx(ok ? "ok" : "ng");
   };
@@ -782,7 +590,7 @@ function Memo({ onDone }: { onDone: () => void }) {
   const line = (
     key: string,
     label: string,
-    help: string | null,
+    help: string,
     value: string,
     set: (v: string) => void,
   ) => {
@@ -797,11 +605,9 @@ function Memo({ onDone }: { onDone: () => void }) {
         <p className="text-base font-extrabold">
           {r ? `${MARK[r.status]} ` : ""}
           <RubyText text={label} />
-          {help && (
-            <span className="ml-2 text-sm font-bold text-[#6b5a4a]">
-              <RubyText text={help} />
-            </span>
-          )}
+          <span className="ml-2 text-sm font-bold text-[#6b5a4a]">
+            <RubyText text={help} />
+          </span>
         </p>
         <input
           className="input text-lg"
@@ -822,12 +628,7 @@ function Memo({ onDone }: { onDone: () => void }) {
 
   return (
     <>
-      <Lead
-        text={
-          done ? t("youken.memoDone") : t("youken.memoLead", { k: M.kizuki, q: M.boxes.length })
-        }
-        done={done}
-      />
+      <Lead text={done ? t("youken.memoDone") : t("youken.memoLead", { q: M.need })} done={done} />
       <div className="grid min-h-0 flex-1 gap-0 overflow-y-auto lg:grid-cols-[1fr_1.3fr]">
         <Box>
           <div className="cream-box rounded-[1.4rem] p-3" data-hint-target="youken-research">
@@ -851,14 +652,6 @@ function Memo({ onDone }: { onDone: () => void }) {
         </Box>
         <Box>
           <p className="text-lg font-black">
-            <RubyText text={t("youken.kizuki")} />
-          </p>
-          {kizuki.map((s, i) =>
-            line(`kizuki-${i}`, `${t("youken.kizuki")} ${i + 1}`, null, s, (v) =>
-              setKizuki((arr) => arr.map((x, j) => (j === i ? v : x))),
-            ),
-          )}
-          <p className="text-lg font-black">
             <RubyText text={t("youken.shitsumon")} />
           </p>
           {M.boxes.map((b) =>
@@ -866,6 +659,7 @@ function Memo({ onDone }: { onDone: () => void }) {
               setAsks((s) => ({ ...s, [b.id]: v })),
             ),
           )}
+          {more > 0 && <Verdict ok={false} text={t("youken.memoMore", { n: more })} />}
           <div className="mt-auto flex flex-row-reverse flex-wrap items-start justify-end gap-2">
             {!done && <HintLadder ladder={M.ladder} />}
             {done ? (

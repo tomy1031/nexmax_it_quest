@@ -410,7 +410,7 @@ const MONTHS = [
 const SECTION_DAY: Record<string, string> = {
   "hanami/s01-sasoi": "04-01",
   "taifu/s03-kaisha": "09-13",
-  "shucho/s05-miyage": "08-25",
+  "shucho/s05-miyage": "09-01",
   "ticket/t04-genin": "04-07",
   "ticket/t05-betsu": "04-07",
   "ticket/t06-tsutaeru": "04-07",

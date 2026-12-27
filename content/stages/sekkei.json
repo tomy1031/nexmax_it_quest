@@ -5,9 +5,7 @@
   "day": "07-13",
   "chapters": [
     { "no": 1, "title": "表を 書く" },
-    { "no": 2, "title": "チケットも 直す" },
-    { "no": 3, "title": "見積もりを 出す" },
-    { "no": 4, "title": "社長に 確かめる" }
+    { "no": 2, "title": "社長に 確かめる" }
   ],
   "words": [
     { "word": "設計書", "en": "design document" },
@@ -37,9 +35,6 @@
         { "t": "wait", "event": "click:hendy" },
         { "t": "clear-objective" },
         { "t": "focus", "target": "hendy" },
-        { "t": "focus", "target": "listen-chorei-sekkei" },
-        { "t": "panel", "id": "listening-lines", "mode": "chorei-sekkei" },
-        { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "hendy", "text": "聞いた ことを、表に しましょう。" },
         { "t": "say", "who": "hendy", "text": "この 表を 見て、AIが 作ります。" },
         { "t": "unfocus" },
@@ -59,72 +54,19 @@
       ]
     },
     {
-      "id": "s02-ticket",
-      "chapter": 2,
-      "title": "チケットも 直す",
-      "scene": "office-floor",
-      "spawn": "elevator",
-      "words": ["ticket", "kakunin"],
-      "beats": [
-        { "t": "wear", "outfit": "office" },
-        { "t": "focus", "target": "hendy" },
-        { "t": "say", "who": "hendy", "text": "設計書を 読みました。" },
-        { "t": "say", "who": "hendy", "text": "チケットも、同じですか。" },
-        { "t": "unfocus" },
-        {
-          "t": "objective",
-          "text": "自分の 席で チケットを 見よう",
-          "target": "my-desk",
-          "arrow": true,
-          "hints": ["右の 島の、光って いる 席を クリックしましょう。"]
-        },
-        { "t": "wait", "event": "click:my-desk" },
-        { "t": "clear-objective" },
-        { "t": "focus", "target": "my-desk" },
-        { "t": "panel", "id": "tickets", "mode": "aoba-30" },
-        { "t": "unfocus" }
-      ]
-    },
-    {
-      "id": "s03-mitsumori",
-      "chapter": 3,
-      "title": "見積もりを 出す",
-      "scene": "office-floor",
-      "spawn": "elevator",
-      "words": ["mitsumori", "kijun", "gokei", "kingaku"],
-      "beats": [
-        { "t": "wear", "outfit": "office" },
-        { "t": "focus", "target": "hendy" },
-        { "t": "say", "who": "hendy", "text": "次は、見積もりです。" },
-        { "t": "say", "who": "hendy", "text": "予約の ページと、確認ページの 2枚です。" },
-        { "t": "unfocus" },
-        {
-          "t": "objective",
-          "text": "自分の 席で 見積もりを 出そう",
-          "target": "my-desk",
-          "arrow": true,
-          "hints": ["右の 島の、光って いる 席を クリックしましょう。"]
-        },
-        { "t": "wait", "event": "click:my-desk" },
-        { "t": "clear-objective" },
-        { "t": "focus", "target": "my-desk" },
-        { "t": "panel", "id": "sekkeisho", "mode": "mitsumori" },
-        { "t": "unfocus" },
-        { "t": "focus", "target": "hendy" },
-        { "t": "say", "who": "me", "text": "4日で、200,000円です。" },
-        { "t": "say", "who": "hendy", "text": "1人で 出せましたね。" },
-        { "t": "unfocus" }
-      ]
-    },
-    {
       "id": "s04-kakunin",
-      "chapter": 4,
+      "chapter": 2,
       "title": "社長に 確かめる",
       "scene": "office-floor",
       "spawn": "elevator",
       "words": ["okuru", "kakunin"],
       "beats": [
         { "t": "wear", "outfit": "office" },
+        { "t": "focus", "target": "hendy" },
+        { "t": "say", "who": "hendy", "text": "設計書を 読みました。" },
+        { "t": "say", "who": "hendy", "text": "見積もりは、わたしが 出しました。" },
+        { "t": "say", "who": "hendy", "text": "2枚で 4日、200,000円です。" },
+        { "t": "unfocus" },
         {
           "t": "objective",
           "text": "設計書と 見積もりを 送ろう",
@@ -145,7 +87,7 @@
           "t": "memo-add",
           "id": "sekkei-kakikata",
           "title": "設計書の 書き方",
-          "text": "聞いた ことを 表に する（項目・必須か 任意か・数・理由）→ 足りない 所は 聞く → 数が 変わったら、チケットも 直す → お客さまに 見せて「この 形で、作っても いいですか。」と 聞く →「これで お願いします」が OK"
+          "text": "聞いた ことを 表に する（項目・必須か 任意か・数・理由）→ 足りない 所は 聞く → お客さまに 見せて「この 形で、作っても いいですか。」と 聞く →「これで お願いします」が OK"
         },
         { "t": "word-check" },
         { "t": "say", "who": "nexmax", "pose": "cheer", "text": "「設計書を 書く」 クリアです！" },

@@ -8,8 +8,6 @@ import { checkSince, checkDegree, SHINSATSU_FORM } from "@/lib/byoin-form";
 import { sickReportCheck } from "@/lib/report-check";
 import { anpiMiss } from "@/lib/anpi";
 import { yosanMiss } from "@/lib/kyuryo";
-import { checkHandover } from "@/lib/yukyu";
-import { t } from "@/lib/t";
 
 const talks = data.talks as Talk[];
 const NAME = "ソク ピセット";
@@ -308,18 +306,6 @@ describe("有給: 相談の 会話（A241・A247）", () => {
     expect(voice("yukyu-sodan", 1, "木曜日と 金曜日の、2日です。")).toBe(true);
     expect(voice("yukyu-sodan", 1, "木曜日と 金曜日の、3日です。")).toBe(false);
   });
-  it.each([
-    "テストの チケットは ヘンディさんが 見ます。",
-    "テストの 仕事は ヘンディさんが します。",
-    "ヘンディさんに テストを お願いします。",
-    "ヘンディさんが テストを 見ます。",
-    "テストの チケットは ヘンディさんに 引きつぎます。",
-  ])("申請の 引きつぎ 欄: %s", (s) => expect(checkHandover(s).ok).toBe(true));
-  it.each([
-    "テストの チケットは ヘンディさんが 見ません。",
-    "テストの チケットは 田中さんが 見ます。",
-    "引きつぎは しません。",
-  ])("申請の 引きつぎ 欄の まちがい: %s", (s) => expect(checkHandover(s).ok).toBe(false));
 });
 
 describe("地震: 安否の 返事（A248）", () => {

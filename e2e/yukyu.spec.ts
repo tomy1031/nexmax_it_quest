@@ -1,12 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { passWordPreview } from "./helpers";
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 
 /**
  * 2日目以降の「有給休暇」（docs/design/12_1日目の流れ.md §6 の 11）を 最初から 最後まで 通す。
- * 家族が 11月に 来る → パソコンで 有給が もらえる 月を 選ぶ（1回目は 9月で 不正解・3段の ヒント）→
- * かべの 画面 → 休む 日を 2日 選ぶ（1回目は リリースの 日で 不正解・3段の ヒント）→ 締め切りの 日を 書く（1回目は 1週間 前で ✕）→
- * 半年後 → ヘンディさんに 相談（声か 書く）→ 山田さんの 話（1回 まちがえる）→ 申請の 書類（1回目は ✕が 出る）→ 承認の 知らせ → お礼 → 修了証。
+ * 家族が 11月に 来る → パソコンの 画面で 今の 有給（0日）を 見る → かべの 画面 →
+ * 休む 日を 3日の 中から 2日 選ぶ（1回目は リリースの 日で 不正解・3段の ヒント）→
+ * 10月の 話 → ヘンディさんに 相談（声か 書く）→ 申請 → 承認の 知らせ → お礼 → 修了証。
  * 声あり（Gemini の キーが ある 人。声の 会話の 代わりを 置く）と、声なし（キーが 無い 人は 書いて 伝える）の 2つ。
  */
 
@@ -25,32 +25,6 @@ type Play = {
   wordCheck: string[] | null;
   hintLevel: number;
 };
-
-type StageJson = {
-  sections: { beats: { t: string; prompt?: string; options?: { correct?: boolean }[] }[] }[];
-};
-const stage = JSON.parse(
-  readFileSync(new URL("../content/stages/yukyu.json", import.meta.url), "utf8"),
-) as StageJson;
-const correctOf = (prompt: string) =>
-  stage.sections
-    .flatMap((s) => s.beats)
-    .find((b) => b.t === "choice" && b.prompt === prompt)!
-    .options!.findIndex((o) => o.correct);
-
-// ゲームの 中の 年（src/lib/season.ts の GAME_YEAR）と、休み・締め切りの 日（src/lib/yukyu.ts と 同じ 計算）
-function nthWeekday(year: number, month: number, weekday: number, n: number): Date {
-  const first = new Date(year, month - 1, 1).getDay();
-  return new Date(year, month - 1, 1 + ((weekday - first + 7) % 7) + (n - 1) * 7);
-}
-const YEAR = 2027;
-const MON = nthWeekday(YEAR, 11, 1, 2);
-const day = (d: number) => new Date(YEAR, 10, MON.getDate() + d - 1);
-const START = day(4);
-const END = day(5);
-const DEADLINE = new Date(YEAR, START.getMonth(), START.getDate() - 14);
-const WEEK_BEFORE = new Date(YEAR, START.getMonth(), START.getDate() - 7);
-const mdJa = (d: Date) => `${d.getMonth() + 1}月${d.getDate()}日`;
 
 const play = (page: Page) =>
   page.evaluate(() => (window as unknown as { __quest: { play: () => Play } }).__quest.play());
@@ -94,38 +68,21 @@ async function ladder(page: Page, name: string, word: string, glow: number, near
   await page.screenshot({ path: `${SHOTS}/yukyu-${name}-hint-3.png` });
 }
 
-async function morau(page: Page) {
-  await expect(page.getByTestId("yukyu-balance")).toHaveAttribute("data-days", "0");
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: `${SHOTS}/yukyu-morau-0.png` });
-  await ladder(page, "morau", "yukyu", 1, "1つずつ");
-  await page.getByTestId("yukyu-month-9").click();
-  await expect(page.getByTestId("kintai-fb")).toHaveAttribute("data-ok", "0");
-  await expect(page.getByTestId("kintai-fb")).toContainText("不正解");
-  await page.screenshot({ path: `${SHOTS}/yukyu-morau-1-wrong.png` });
-  await page.getByTestId("yukyu-month-10").click();
-  await expect(page.getByTestId("kintai-fb")).toHaveAttribute("data-ok", "1");
-  await expect(page.getByTestId("kintai-stamp")).toBeVisible();
-  await expect(page.getByTestId("hint-ladder")).toHaveCount(0);
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: `${SHOTS}/yukyu-morau-2-ok.png` });
-  await page.getByTestId("kintai-done").click();
-}
-
 async function yotei(page: Page) {
   await expect(page.getByTestId("yukyu-week")).toBeVisible();
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/yukyu-yotei-0.png` });
-  // 光る 所は 理由の ある 予定（リリースの 準備・リリース・ヘンディさんの 休み）の 3つ
-  await ladder(page, "yotei", "yukyu", 3, "ヘンディさんの");
+  // 光る 所は 理由の ある 予定（リリースの 準備・リリース）の 2つ
+  await ladder(page, "yotei", "yukyu", 2, "チームの");
   await page.getByTestId("yukyu-day-3").click();
   await expect(page.getByTestId("kintai-fb")).toHaveAttribute("data-ok", "0");
   await expect(page.getByTestId("kintai-fb")).toContainText("リリース");
   await page.screenshot({ path: `${SHOTS}/yukyu-yotei-1-wrong.png` });
-  await page.getByTestId("yukyu-day-4").click();
-  await expect(page.getByTestId("yukyu-day-4")).toHaveAttribute("data-on", "1");
+  // 休める 3日の 中から、月曜日と 木曜日を 選ぶ
+  await page.getByTestId("yukyu-day-1").click();
+  await expect(page.getByTestId("yukyu-day-1")).toHaveAttribute("data-on", "1");
   await expect(page.getByTestId("yukyu-count")).toHaveAttribute("data-n", "1");
-  await page.getByTestId("yukyu-day-5").click();
+  await page.getByTestId("yukyu-day-4").click();
   await expect(page.getByTestId("yukyu-done")).toBeVisible();
   await expect(page.getByTestId("hint-ladder")).toHaveCount(0);
   await page.waitForTimeout(400);
@@ -133,58 +90,11 @@ async function yotei(page: Page) {
   await page.getByTestId("kintai-done").click();
 }
 
-async function shimekiri(page: Page) {
-  await expect(page.getByTestId("yukyu-cal-11")).toBeVisible();
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: `${SHOTS}/yukyu-shimekiri-0.png` });
-  await ladder(page, "shimekiri", "shimekiri", 1, "ですか");
-  // 1回目: 1週間 前（2週間 前では ない）
-  await page.getByTestId("yukyu-input").fill(mdJa(WEEK_BEFORE));
-  await page.getByTestId("yukyu-check").click();
-  await expect(page.getByTestId("yukyu-mark")).toHaveText("✕");
-  await expect(page.getByTestId("yukyu-fix")).toContainText("1週間");
-  await page.screenshot({ path: `${SHOTS}/yukyu-shimekiri-1-wrong.png` });
-  await page.getByTestId("yukyu-input").fill(`${DEADLINE.getMonth() + 1}/${DEADLINE.getDate()}`);
-  await page.getByTestId("yukyu-check").click();
-  await expect(page.getByTestId("yukyu-mark")).toHaveText("○");
-  await expect(page.getByTestId("yukyu-window")).toContainText(String(DEADLINE.getDate()));
-  await expect(page.getByTestId("hint-ladder")).toHaveCount(0);
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: `${SHOTS}/yukyu-shimekiri-2-ok.png` });
-  await page.getByTestId("kintai-done").click();
-}
-
-async function form(page: Page) {
-  await expect(page.getByTestId("yform")).toHaveAttribute("data-mode", "yukyu");
-  await expect(page.getByTestId("yform-memo")).toContainText(String(START.getDate()));
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: `${SHOTS}/yukyu-form-0.png` });
-  // 1回目: 日数を まちがえ、引きつぎに だれが 無い
-  await page.getByTestId("yform-start").fill(mdJa(START));
-  await page.getByTestId("yform-end").fill(mdJa(END));
-  await page.getByTestId("yform-days").fill("3日");
-  await page.getByTestId("yform-reason").fill("私用のため");
-  await page.getByTestId("yform-handover").fill("仕事を 引きつぎます。");
-  await page.getByTestId("yform-check").click();
-  await expect(page.getByTestId("yform-mark-start")).toHaveText("○");
-  await expect(page.getByTestId("yform-mark-days")).toHaveText("✕");
-  await expect(page.getByTestId("yform-mark-handover")).toHaveText("✕");
-  await page.screenshot({ path: `${SHOTS}/yukyu-form-1-wrong.png` });
-  await page.getByTestId("yform-days").fill("2日");
-  await page
-    .getByTestId("yform-handover")
-    .fill("テストの チケットを ヘンディさんに お願いします。");
-  await page.getByTestId("yform-check").click();
-  await expect(page.getByTestId("yform")).toHaveAttribute("data-passed", "1");
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: `${SHOTS}/yukyu-form-2-ok.png` });
-  await page.getByTestId("yform-done").click();
-}
-
 async function shonin(page: Page) {
   await expect(page.getByTestId("yukyu-shonin")).toBeVisible();
   await expect(page.getByTestId("yukyu-balance")).toHaveAttribute("data-days", "8");
   await page.waitForTimeout(500);
+  await expect(page.getByTestId("yukyu-shonin")).toContainText("11");
   await page.screenshot({ path: `${SHOTS}/yukyu-shonin.png` });
   await page.getByTestId("kintai-done").click();
 }
@@ -208,7 +118,7 @@ async function setup(page: Page, voice: boolean, from?: string) {
       (window as unknown as { __fakeLive: unknown }).__fakeLive = {
         answers: [
           "来月、有給休暇を 取りたいです",
-          "木曜日と 金曜日の 2日です",
+          "月曜日と 木曜日の 2日です",
           "前の 日に 引きつぎを します",
         ],
         reply: "いいですね。",
@@ -221,8 +131,6 @@ async function runStage(page: Page, voice: boolean, tag: string) {
   const seen = new Set<string>();
   const panels: string[] = [];
   const tips: string[] = [];
-  const wrongChoice = new Set<string>();
-  const verdicts: string[] = [];
   // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-12。確かめる 中身は 同じ）
   // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-13。オフィスなどが 日本の 3D 素材に なって のびた。確かめる 中身は 同じ）
   const deadlineAt = Date.now() + 21 * 60 * 1000;
@@ -250,19 +158,12 @@ async function runStage(page: Page, voice: boolean, tag: string) {
       if (p.panel.id === "certificate") {
         await expect(page.getByTestId("certificate")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/yukyu-${tag}-zz-certificate.png` });
-        return { panels, tips, seen, verdicts };
+        return { panels, tips, seen };
       }
       if (p.panel.id === "kintai") {
         await expect(page.getByTestId("kintai")).toHaveAttribute("data-mode", p.panel.mode ?? "");
-        if (p.panel.mode === "morau") await morau(page);
-        else if (p.panel.mode === "yotei") await yotei(page);
-        else if (p.panel.mode === "shimekiri") await shimekiri(page);
+        if (p.panel.mode === "yotei") await yotei(page);
         else if (p.panel.mode === "shonin") await shonin(page);
-        await page.waitForTimeout(300);
-        continue;
-      }
-      if (p.panel.id === "form") {
-        await form(page);
         await page.waitForTimeout(300);
         continue;
       }
@@ -312,25 +213,8 @@ async function runStage(page: Page, voice: boolean, tag: string) {
       await page.getByTestId("tip-close").click();
       continue;
     }
-    if (p.choice) {
-      const key = p.choice.prompt;
-      await expect(page.getByTestId("choice")).toBeVisible();
-      if (!wrongChoice.has(key)) {
-        wrongChoice.add(key);
-        await page.waitForTimeout(1200);
-        await page.screenshot({ path: `${SHOTS}/yukyu-choice.png` });
-        await page.getByTestId("choice-0").click();
-        await page.waitForTimeout(500);
-        expect((await play(page)).verdict?.ok).toBe(false);
-        await page.screenshot({ path: `${SHOTS}/yukyu-choice-wrong.png` });
-      } else {
-        await page.getByTestId(`choice-${correctOf(key)}`).click();
-        await page.waitForTimeout(300);
-      }
-      continue;
-    }
+    if (p.choice) throw new Error(`台本の 選ぶ 所は 無い はず: ${p.choice.prompt}`);
     if (p.verdict || p.line) {
-      if (p.verdict && verdicts.at(-1) !== p.verdict.text) verdicts.push(p.verdict.text);
       const text = p.line?.text ?? "";
       if (p.sectionId && !seen.has(`sec-${p.sectionId}`)) {
         seen.add(`sec-${p.sectionId}`);
@@ -340,7 +224,7 @@ async function runStage(page: Page, voice: boolean, tag: string) {
       for (const [mark, name] of [
         ["0日です", "laptop0"],
         ["この 週に", "wall"],
-        ["2週間 前まで", "wall-picked"],
+        ["いい 日を", "wall-picked"],
         ["10日 あります", "laptop10"],
         ["京都を", "thanks"],
       ] as const)
@@ -394,20 +278,10 @@ test("有給休暇の ステージを 最初から 最後まで 通す（声あ�
   page.on("pageerror", (e) => errors.push(e.message));
   await setup(page, true);
   const r = await runStage(page, true, "voice");
-  expect(r.panels).toEqual([
-    "kintai:morau",
-    "kintai:yotei",
-    "kintai:shimekiri",
-    "talk:yukyu-sodan",
-    "form:yukyu",
-    "kintai:shonin",
-    "certificate:",
-  ]);
-  expect(r.tips).toEqual(["yukyu-kenri", "yukyu-sodan"]);
+  expect(r.panels).toEqual(["kintai:yotei", "talk:yukyu-sodan", "kintai:shonin", "certificate:"]);
+  expect(r.tips).toEqual(["yukyu-kenri"]);
   for (const mark of ["talk", "word-spot", "why-yukyu-riyu", "wall", "thanks"])
     expect(r.seen.has(mark), mark).toBe(true);
-  expect(r.verdicts.filter((v) => v.startsWith("不正解")).length).toBe(1);
-  expect(r.verdicts).toContain("正解です。何を いつまでに するかが 分かります。");
   expect(errors).toEqual([]);
 });
 
@@ -418,7 +292,7 @@ test("有給休暇: キーが 無い 人は 相談を 書いて 伝える（声�
   page.on("pageerror", (e) => errors.push(e.message));
   await setup(page, false, "s03-sodan");
   const r = await runStage(page, false, "write");
-  expect(r.panels).toEqual(["talk:yukyu-sodan", "form:yukyu", "kintai:shonin", "certificate:"]);
+  expect(r.panels).toEqual(["talk:yukyu-sodan", "kintai:shonin", "certificate:"]);
   expect(r.seen.has("write")).toBe(true);
   expect(r.seen.has("talk")).toBe(false);
   expect(errors).toEqual([]);

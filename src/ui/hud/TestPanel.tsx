@@ -29,7 +29,6 @@ import {
 import { kangaeById } from "@/lib/yoyaku";
 import { hitotsuSaved, kataSaved } from "@/lib/yoyaku-store";
 import { usePlay } from "@/stages/play-store";
-import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { IssueForm } from "@/ui/hud/IncidentPanel";
@@ -847,6 +846,15 @@ function TestIssue({ onDone }: { onDone: () => void }) {
   const bugRow = TEST.rows.find((r) => r.own && r.field === "phone") ?? TEST.rows.at(-1)!;
   const values = { ...DEFAULT_VALUES, [bugRow.field]: rowInput(bugRow, own) };
   const [made, setMade] = useState(false);
+  // 自分が 電話の 欄に 入れた 物を、イシューの「した こと」に 入れて おく
+  const { action } = TEST.issue;
+  const spec = {
+    ...TEST.issue,
+    action: {
+      ...action,
+      given: action.given?.replace("%input%", rowInput(bugRow, own)),
+    },
+  };
   return (
     <>
       <Lead text={TEST.issue.ask} done={made} />
@@ -861,7 +869,7 @@ function TestIssue({ onDone }: { onDone: () => void }) {
         <Side>
           <IssueForm
             logId="test:issue"
-            spec={TEST.issue}
+            spec={spec}
             repo={TEST.issue.repo}
             no={TEST.issue.no}
             onMade={() => setMade(true)}
@@ -883,14 +891,24 @@ function Kakunin({ stopped, onDone }: { stopped: boolean; onDone: () => void }) 
   const [no, setNo] = useState(String(k.mine));
   const [page, setPage] = useState<PageState>("mine");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [picked, setPicked] = useState<number | null>(null);
+  /** ほかの 番号を 開こうと した あと（自分で 閉じるまで、注意を 出す）。 */
+  const [more, setMore] = useState(false);
   const [marked, setMarked] = useState(false);
-  const closedOk = picked !== null && k.choice.options[picked]?.ok === true;
+  const closedOk = page === "closed";
   const finished = stopped ? page === "stopped" : marked;
 
   const openPage = () => {
     playSfx("click");
     const n = Number(no.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)));
+    // ほかの 人の 予約が 見えた あと: 番号を もっと 変えるか、閉じるか（学生が 自分で 決める）
+    if (page === "other") {
+      if (n === k.other) return;
+      logMieta(no, false);
+      playSfx("ng");
+      setNo(String(k.other));
+      setMore(true);
+      return;
+    }
     if (n === k.mine) {
       setPage("mine");
       setMsg(null);
@@ -909,21 +927,20 @@ function Kakunin({ stopped, onDone }: { stopped: boolean; onDone: () => void }) 
     setPage("other");
   };
 
-  const choose = (i: number) => {
-    const o = k.choice.options[i]!;
+  const logMieta = (answer: string, ok: boolean) =>
     logAnswer({
       kind: "choice",
       itemId: "test:mieru",
-      label: k.choice.ask,
-      answer: o.text,
-      result: o.ok ? "ok" : "ng",
+      label: k.mieta.ask,
+      answer,
+      result: ok ? "ok" : "ng",
     });
-    playSfx(o.ok ? "ok" : "ng");
-    setPicked(i);
-    if (o.ok) {
-      setPage("closed");
-      usePlay.setState({ hintTarget: null });
-    }
+  const close = () => {
+    logMieta(k.mieta.close, true);
+    playSfx("ok");
+    setMore(false);
+    setPage("closed");
+    usePlay.setState({ hintTarget: null });
   };
 
   const mark = (pass: boolean) => {
@@ -954,9 +971,9 @@ function Kakunin({ stopped, onDone }: { stopped: boolean; onDone: () => void }) 
         ? k.markOk
         : k.markAsk
       : page === "other"
-        ? k.choice.ask
+        ? k.mieta.ask
         : k.ask;
-  const canEdit = stopped ? page !== "stopped" : page === "mine";
+  const canEdit = stopped ? page !== "stopped" : page !== "closed";
 
   return (
     <>
@@ -1033,39 +1050,28 @@ function Kakunin({ stopped, onDone }: { stopped: boolean; onDone: () => void }) 
                   <RubyText text={person[id]} />
                 </p>
               ))}
+              {page === "other" && (
+                <button
+                  type="button"
+                  className="btn btn-sub mt-2 self-end px-6 text-lg"
+                  onClick={close}
+                  data-testid="test-kakunin-close"
+                >
+                  <EmojiPic ch="✖️" /> <RubyText text={k.mieta.close} />
+                </button>
+              )}
             </div>
           )}
         </Browser>
         <Side>
           <ResultTable own={own} kakunin={marked || stopped ? "fail" : "open"} onlyKakunin />
-          {/* ほかの 人の 予約が 見えた: どう するか（行動の 判断） */}
-          {!stopped && (page === "other" || picked !== null) && (
-            <div className="flex flex-col gap-1.5" data-testid="test-choice">
-              <p className="ask-box rounded-[1.6rem] px-5 pt-3.5 pb-2 text-xl leading-snug font-extrabold">
-                <RubyText text={k.choice.ask} />
-              </p>
-              {k.choice.options.map((o, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  disabled={closedOk}
-                  className="pick-card px-5 pt-3 pb-1.5 text-left text-lg leading-snug font-extrabold"
-                  data-on={picked === i ? "true" : undefined}
-                  onClick={() => choose(i)}
-                  data-testid={`test-choice-${i}`}
-                >
-                  <RubyText text={o.text} />
-                </button>
-              ))}
-              <GlossChips texts={k.choice.options.map((o) => o.text)} ask={k.choice.ask} />
-              {picked !== null && (
-                <Verdict
-                  ok={closedOk}
-                  text={k.choice.options[picked]!.verdict}
-                  testId="test-choice-verdict"
-                />
-              )}
-            </div>
+          {/* ほかの 人の 予約が 見えた あとの 行動 */}
+          {!stopped && (more || (closedOk && !marked)) && (
+            <Verdict
+              ok={closedOk}
+              text={closedOk ? k.mieta.ok : k.mieta.more}
+              testId="test-mieta-verdict"
+            />
           )}
           {/* 閉じた あと: 7番に 合格／不合格を 付ける */}
           {!stopped && closedOk && !marked && (

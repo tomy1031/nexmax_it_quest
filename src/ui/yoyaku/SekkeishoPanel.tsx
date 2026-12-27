@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { SeiriSize } from "@/content/schema";
 import { logAnswer, logInput } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
-import { formatYen, SIZE_ORDER } from "@/lib/seiri";
 import { useGame } from "@/lib/store";
 import { fill, t } from "@/lib/t";
 import {
@@ -11,7 +9,6 @@ import {
   chatAnswer,
   hits,
   HYO_ROWS,
-  judgeMitsumori,
   judgePeople,
   memoRow,
   okuruFix,
@@ -31,22 +28,20 @@ import {
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
-import { PageThumb, SIZE_KEY } from "@/ui/hud/SeiriPanel";
 import { HINT_ROW } from "@/ui/miseru/hint-row";
 import { readMs, wait } from "@/ui/miseru/pace";
 import { TalkInput } from "@/ui/miseru/TalkInput";
 import { RubyText } from "@/ui/RubyText";
 import { ChatMsg, Lead, Next, Verdict, Work, type Msg } from "@/ui/yoyaku/Work";
 
-const { hyo: HYO, mitsumori: MITSU, kakunin: KAKUNIN, ai: AI } = SEKKEISHO;
+const { hyo: HYO, kakunin: KAKUNIN, ai: AI } = SEKKEISHO;
 
 /**
  * 設計書を 自分で 書く（自分の 席の パソコン。docs/design/28_予約のページ.md §5・§6）。
- * mode: hyo = 表 ／ mitsumori = 見積もり ／ kakunin = 山本社長に 確かめる ／ ai = AIに わたす ／ ai-kiku = どうして 10人か。
- * ○✕は「必須・任意」と 数だけ。理由・送る 文・AIの 話には 出さない。
+ * mode: hyo = 表 ／ kakunin = 山本社長に 確かめる ／ ai = AIに わたす ／ ai-kiku = どうして 10人か。
+ * ○✕は 数だけ（必須・任意は はじめから 入って いる）。理由・送る 文・AIの 話には 出さない。
  */
 export function SekkeishoPanel({ mode, onDone }: { mode: string; onDone: () => void }) {
-  if (mode === "mitsumori") return <Mitsumori onDone={onDone} />;
   if (mode === "kakunin") return <Kakunin onDone={onDone} />;
   if (mode === "ai") return <AiWatasu onDone={onDone} />;
   if (mode === "ai-kiku") return <AiKiku onDone={onDone} />;
@@ -61,7 +56,6 @@ interface Card {
   label: string;
   text: string;
 }
-type Need = "hissu" | "nini";
 type Fix = { row: string; text: string; who?: string } | null;
 
 /** 聞いた ことから 出来る カード（表の「数」・いちばん 上の「作る 理由」・表の 下）。 */
@@ -103,7 +97,6 @@ function Hyo({ onDone }: { onDone: () => void }) {
   const save = mine(useYoyaku());
   const nickname = useGame((s) => s.profile.nickname);
   const [placed, setPlaced] = useState<string[]>([]);
-  const [need, setNeed] = useState<Record<string, Need>>({});
   const [people, setPeople] = useState("");
   const [riyu, setRiyu] = useState<Record<string, string>>({});
   const [fix, setFix] = useState<Fix>(null);
@@ -126,9 +119,6 @@ function Hyo({ onDone }: { onDone: () => void }) {
   const firstFix = (): Fix => {
     for (const r of HYO_ROWS) {
       if (r.limit.kind === "kimeta") continue;
-      const n = need[r.id];
-      if (!n) return { row: r.id, text: t("yoyaku.needAsk") };
-      if (n !== r.need) return { row: r.id, text: r.needFix! };
       if (r.limit.kind === "number") {
         const j = judgePeople(people);
         if (j === "old") return { row: r.id, text: r.old!.lines.join(" "), who: r.old!.who };
@@ -147,7 +137,7 @@ function Hyo({ onDone }: { onDone: () => void }) {
       kind: "task",
       itemId: "sekkeisho:hyo",
       label: HYO.title,
-      answer: `${HYO_ROWS.map((r) => `${r.label}:${need[r.id] ?? "-"}`).join(" ")} ${people}`,
+      answer: `${HYO_ROWS.map((r) => `${r.label}:${on(r.id)?.text ?? "-"}`).join(" ")} ${people}`,
       result: f ? "ng" : "ok",
     });
     setFix(f);
@@ -250,17 +240,12 @@ function Hyo({ onDone }: { onDone: () => void }) {
             row={r}
             memo={memo}
             memoRiyu={riyuSaved(save)}
-            need={need[r.id]}
             bad={fix?.row === r.id}
             done={done}
             card={on(r.id)}
             hasCard={cards.some((c) => c.id === r.id)}
             people={people}
             riyu={riyu[r.id] ?? ""}
-            onNeed={(n) => {
-              setNeed((s) => ({ ...s, [r.id]: n }));
-              setFix(null);
-            }}
             onPeople={(v) => {
               setPeople(v);
               setFix(null);
@@ -388,28 +373,24 @@ function HyoRow({
   row,
   memo,
   memoRiyu,
-  need,
   bad,
   done,
   card,
   hasCard,
   people,
   riyu,
-  onNeed,
   onPeople,
   onRiyu,
 }: {
   row: SekkeishoRow;
   memo: ReturnType<typeof memoRow>;
   memoRiyu: string;
-  need?: Need;
   bad: boolean;
   done: boolean;
   card?: Card;
   hasCard: boolean;
   people: string;
   riyu: string;
-  onNeed: (n: Need) => void;
   onPeople: (v: string) => void;
   onRiyu: (v: string) => void;
 }) {
@@ -425,27 +406,11 @@ function HyoRow({
         {bad && <span aria-hidden>❌ </span>}
         <GlossText text={kimeta ? memo.item : row.label} />
       </span>
-      {kimeta ? (
-        <span className="text-lg font-extrabold">
-          <GlossText text={memo.need} />
-        </span>
-      ) : (
-        <span className="flex gap-1.5">
-          {(["hissu", "nini"] as const).map((n) => (
-            <button
-              key={n}
-              type="button"
-              disabled={done}
-              aria-pressed={need === n}
-              onClick={() => onNeed(n)}
-              className={`min-h-11 flex-1 rounded-xl border-2 px-2 pt-2.5 pb-1 text-base leading-tight font-extrabold sm:flex-none ${need === n ? "border-[#1d3557] bg-[#1d3557] text-white [&_rt]:text-white" : "border-[#c9d6e3] bg-white"}`}
-              data-testid={`sekkeisho-need-${row.id}-${n}`}
-            >
-              <RubyText text={t(`yoyaku.${n}`)} />
-            </button>
-          ))}
-        </span>
-      )}
+      <span className="text-lg font-extrabold">
+        <GlossText
+          text={kimeta ? memo.need : t(row.need === "nini" ? "yoyaku.nini" : "yoyaku.hissu")}
+        />
+      </span>
       <span className="flex items-center gap-2">
         {kimeta ? (
           <span className="text-lg font-bold">
@@ -496,165 +461,6 @@ function HyoRow({
         />
       )}
     </div>
-  );
-}
-
-// ── 見積もり ──────────────────────────────────────
-
-function Mitsumori({ onDone }: { onDone: () => void }) {
-  const [sizes, setSizes] = useState<Record<string, SeiriSize>>({});
-  const [sizeNg, setSizeNg] = useState<string | null>(null);
-  const [days, setDays] = useState("");
-  const [yen, setYen] = useState("");
-  const [note, setNote] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
-  const ready = MITSU.pages.every((p) => sizes[p.id]);
-  const choose = (id: string, size: SeiriSize) => {
-    const p = MITSU.pages.find((x) => x.id === id)!;
-    const ok = p.size === size;
-    logAnswer({
-      kind: "choice",
-      itemId: `sekkeisho:size:${id}`,
-      label: p.label,
-      answer: t(SIZE_KEY[size]),
-      result: ok ? "ok" : "ng",
-    });
-    playSfx(ok ? "ok" : "ng");
-    setSizeNg(ok ? null : id);
-    if (ok) setSizes((s) => ({ ...s, [id]: size }));
-  };
-  const check = () => {
-    const r = judgeMitsumori(days, yen);
-    logAnswer({
-      kind: "write",
-      itemId: "sekkeisho:mitsumori",
-      label: MITSU.lead,
-      answer: `${days} / ${yen}`,
-      result: r === "ok" ? "ok" : "ng",
-    });
-    playSfx(r === "ok" ? "ok" : "ng");
-    if (r === "ok") {
-      setNote(null);
-      setDone(true);
-    } else setNote(r === "days" ? MITSU.fixDays : MITSU.fixYen);
-  };
-  return (
-    <Work testid="sekkeisho" mode="mitsumori">
-      <Lead icon="🧮" text={MITSU.lead} testid="sekkeisho-lead" />
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <div
-          className="flex shrink-0 items-center gap-3 rounded-2xl border-2 border-dashed border-[#9db4cc] bg-white p-3 sm:w-40 sm:flex-col"
-          data-hint-target="seiri-base"
-        >
-          <span className="text-base font-extrabold">
-            <RubyText text={t("seiri.base")} />
-          </span>
-          <PageThumb blocks={MITSU.base.blocks} accent="#8c959f" />
-          <span className="text-base leading-[1.8] font-bold">
-            <GlossText text={MITSU.base.label} />
-          </span>
-          <span className="rounded-full bg-[#1d3557] px-3 pt-3 pb-1 text-lg leading-tight font-extrabold text-white [&_rt]:text-white">
-            <RubyText text={t("seiri.daysN", { n: MITSU.base.days })} />
-          </span>
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-2" data-hint-target="seiri-table">
-          {MITSU.pages.map((p) => {
-            const size = sizes[p.id];
-            return (
-              <div
-                key={p.id}
-                className={`flex flex-wrap items-center gap-3 rounded-2xl border-2 px-3 py-2 ${sizeNg === p.id ? "border-[#b03a2e] bg-[#fde8e6]" : size ? "border-[#9fd8b8] bg-white" : "border-[#d0d7de] bg-[#f6f8fa]"}`}
-                data-testid={`sekkeisho-page-${p.id}`}
-                data-size={size ?? ""}
-              >
-                <PageThumb blocks={p.blocks} accent="#2f7a52" />
-                <span className="text-lg leading-[1.8] font-extrabold">
-                  <span aria-hidden>{p.icon}</span> <GlossText text={p.label} />
-                </span>
-                <span className="ml-auto flex items-center gap-1.5">
-                  {size ? (
-                    <span className="text-lg font-extrabold text-[#14593a]">
-                      <RubyText text={t(SIZE_KEY[size])} /> →{" "}
-                      <RubyText text={t("seiri.daysN", { n: MITSU.sizes[size] })} />
-                    </span>
-                  ) : (
-                    SIZE_ORDER.map((s) => (
-                      <button
-                        key={s}
-                        type="button"
-                        className="btn btn-sub min-h-11 px-3 py-1 text-base"
-                        onClick={() => choose(p.id, s)}
-                        data-testid={`sekkeisho-size-${p.id}-${s}`}
-                      >
-                        <RubyText text={t(SIZE_KEY[s])} />
-                      </button>
-                    ))
-                  )}
-                </span>
-              </div>
-            );
-          })}
-          {sizeNg && (
-            <Verdict ok={false} text={t("yoyaku.sizeNg")} testid="sekkeisho-size-verdict" />
-          )}
-          {ready && (
-            <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[#eef4fa] px-3 py-2 text-lg font-extrabold">
-              <RubyText text={t("seiri.daysLabel")} />
-              <input
-                className="input !w-20 !py-1 text-center"
-                inputMode="numeric"
-                value={days}
-                disabled={done}
-                aria-label={t("seiri.daysLabel")}
-                onChange={(e) => setDays(e.target.value)}
-                data-testid="sekkeisho-days"
-              />
-              <RubyText text={t("seiri.dayUnit")} />
-              <span>× {formatYen(MITSU.perDay)}</span>
-              <RubyText text={t("seiri.yen")} />
-              <span>{"="}</span>
-              <input
-                className="input !w-36 !py-1 text-center"
-                inputMode="numeric"
-                value={yen}
-                disabled={done}
-                aria-label={t("seiri.amountLabel")}
-                onChange={(e) => setYen(e.target.value)}
-                data-testid="sekkeisho-yen"
-              />
-              <RubyText text={t("seiri.yen")} />
-            </div>
-          )}
-        </div>
-      </div>
-      {note && <Verdict ok={false} text={note} testid="sekkeisho-verdict" />}
-      {done ? (
-        <>
-          <Verdict ok text={MITSU.ok} testid="sekkeisho-verdict" />
-          <Next onClick={onDone} testid="sekkeisho-next" />
-        </>
-      ) : (
-        <>
-          {ready && (
-            <button
-              type="button"
-              className="btn btn-primary self-end"
-              disabled={!days.trim() || !yen.trim()}
-              onClick={check}
-              data-testid="sekkeisho-decide"
-            >
-              <RubyText text={t("seiri.check")} />
-            </button>
-          )}
-          <HintLadder
-            className={HINT_ROW}
-            key={String(ready)}
-            ladder={ready ? MITSU.ladderTotal : MITSU.ladder}
-          />
-        </>
-      )}
-      <GlossChips texts={[MITSU.base.label, ...MITSU.pages.map((p) => p.label)]} />
-    </Work>
   );
 }
 

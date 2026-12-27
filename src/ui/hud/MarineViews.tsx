@@ -9,8 +9,6 @@ import {
   MARINE,
   planItems,
   planOf,
-  sortModel,
-  sortStep,
   useMarine,
   useMarineLive,
   yokenDoc,
@@ -103,12 +101,11 @@ export function YoukyuCards() {
 
 /** 流れの 図（だれが 何を するか。横に 3つの 列）。 */
 export function NagareZu() {
-  const step = sortStep("nagare", "nagare")!;
-  const model = sortModel(step);
+  const zu = MARINE.nagare;
   return (
     <Sheet icon="🗺️" title={t("marine.nagare")} testId="marine-nagare">
       <div className="grid grid-cols-3 gap-2">
-        {step.columns.map((c) => (
+        {zu.columns.map((c) => (
           <div
             key={c.id}
             className="flex flex-col gap-1.5 rounded-[1rem] p-1.5"
@@ -120,9 +117,9 @@ export function NagareZu() {
             >
               <RubyText text={c.label} />
             </p>
-            {step.cards
+            {zu.cards
               .map((x, i) => ({ x, i }))
-              .filter(({ x }) => model[x.id] === c.id)
+              .filter(({ x }) => x.col === c.id)
               .map(({ x, i }) => (
                 <p
                   key={x.id}

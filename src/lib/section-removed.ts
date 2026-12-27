@@ -58,7 +58,7 @@ export const REMOVED_SECTIONS: Readonly<Record<string, Readonly<Record<string, s
   review: {},
   security: {},
   security2: {},
-  sekkei: {},
+  sekkei: { "s02-ticket": "s04-kakunin", "s03-mitsumori": "s04-kakunin" },
   shitsumon: {},
   "shitsumon-adv": {},
   shiyosho: {},
@@ -74,7 +74,7 @@ export const REMOVED_SECTIONS: Readonly<Record<string, Readonly<Record<string, s
   test: {},
   ticket: {},
   ticket2: {},
-  youken: {},
+  youken: { "s02-rule": "s03-keisan" },
   yubin: { "s02-yomu": "s03-saihaitatsu", "s05-honnin": "s06-okihai" },
   yukyu: {},
 };

@@ -96,7 +96,7 @@ async function walkTo(page: Page, id: string): Promise<void> {
 }
 
 const CASES = [
-  { stage: "sekkei", from: "s01-hyo", id: "chorei-sekkei", wrong: 1 },
+  { stage: "test", from: "s01-koumoku", id: "chorei-test", wrong: 0 },
   { stage: "security", from: "s01-seki", id: "security-yakusoku" },
   { stage: "horenso", from: "s04-kotoba", id: "horenso-point" },
   { stage: "shogai", from: "s01-renraku", id: "shogai-rusuden" },
@@ -141,7 +141,7 @@ for (const c of CASES) {
   });
 }
 
-test("「聞く 練習」の 一覧: ステージ選択から 入り、終えた ものを くり返し 打つ。まだの ものは 聞ける 所が 出る", async ({
+test("「聞く 練習」の 一覧: ステージ選択から 入り、終えた ものを くり返し 打つ（ステージの 流れに 無い 練習も 残る）。まだの ものは 聞ける 所が 出る", async ({
   page,
 }) => {
   test.setTimeout(5 * 60_000);

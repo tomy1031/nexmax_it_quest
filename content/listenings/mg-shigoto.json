@@ -6,7 +6,7 @@
   "place": {
     "stage": "youken",
     "week": 18,
-    "kind": "setsumei"
+    "kind": "kaigi"
   },
   "participants": [
     {
@@ -138,78 +138,6 @@
     ],
     "questions": [
       {
-        "question": "管理部は、はじめに 何を 作りますか。",
-        "line": 1,
-        "picture": {
-          "options": [
-            {
-              "id": "c",
-              "label": "計算する",
-              "image": "/img/words/keisan.webp"
-            },
-            {
-              "id": "a",
-              "label": "シフト表を 作る",
-              "image": "/img/words/nissu.webp"
-            },
-            {
-              "id": "b",
-              "label": "物を すてる",
-              "image": "/img/words/suteru.webp"
-            }
-          ],
-          "answer": "a"
-        }
-      },
-      {
-        "question": "現場の リーダーは、何を しますか。",
-        "line": 3,
-        "picture": {
-          "options": [
-            {
-              "id": "a",
-              "label": "「よいです」の はんこを おす",
-              "image": "/img/words/shonin.webp"
-            },
-            {
-              "id": "b",
-              "label": "書類を はこぶ",
-              "image": "/img/words/shorui.webp"
-            },
-            {
-              "id": "c",
-              "label": "スマホを 見る",
-              "image": "/img/words/smaho.webp"
-            }
-          ],
-          "answer": "a"
-        }
-      },
-      {
-        "question": "管理部は、月末に 何を しますか。",
-        "line": 4,
-        "picture": {
-          "options": [
-            {
-              "id": "b",
-              "label": "レジで お金を はらう",
-              "image": "/img/words/shiharai.webp"
-            },
-            {
-              "id": "a",
-              "label": "パソコンに 数字を 入れる",
-              "image": "/img/words/nyuryoku.webp"
-            },
-            {
-              "id": "c",
-              "label": "駅で 電話を する",
-              "image": "/img/words/denwa.webp"
-            }
-          ],
-          "answer": "a"
-        }
-      },
-      {
         "question": "森本さんは、どう したいですか。",
         "line": 7,
         "picture": {
@@ -234,25 +162,7 @@
         }
       }
     ],
-    "actions": [
-      {
-        "question": "新しい システムで、なくす 仕事は どれですか。",
-        "options": [
-          {
-            "text": "シフトの 希望を 出す 仕事"
-          },
-          {
-            "text": "リーダーが 承認する 仕事"
-          },
-          {
-            "text": "数字を 手で 写す 仕事",
-            "correct": true
-          }
-        ],
-        "ok": "正解！ この 仕事を なくすのが、システムの 目的です。",
-        "ng": "不正解。なくしたいのは、数字を 手で 写す 仕事です。"
-      }
-    ]
+    "actions": []
   },
   "memo": {
     "id": "listen-mg-shigoto",

@@ -3,6 +3,7 @@ import {
   allTried,
   EMPTY_ISSUE,
   INCIDENTS,
+  initialIssue,
   judgeIssue,
   parseIncidentMode,
   stepResults,
@@ -55,11 +56,21 @@ describe("再現の 手順", () => {
 
   it("スマホの 幅だけ 押せない、が 再現の 正しい 結果", () => {
     expect(steps.map((s) => s.ok)).toEqual([true, false]);
-    expect(incident.repro.question.options.filter((o) => o.correct)).toHaveLength(1);
+    expect(incident.repro.done).toContain("スマホ");
   });
 });
 
 describe("イシューを 書く", () => {
+  it("はじめから 入って いる 文は、その 欄の 決まりを 通る（学生は 題と 重要度だけ）", () => {
+    expect(judgeIssue(incident.issue, initialIssue(incident.issue), "high").items).toEqual({
+      title: false,
+      where: true,
+      action: true,
+      actual: true,
+      expected: true,
+    });
+  });
+
   it("全部 書けて、重要度が「高い」なら 合格", () => {
     const r = judgeIssue(incident.issue, GOOD, "high");
     expect(r.passed).toBe(true);

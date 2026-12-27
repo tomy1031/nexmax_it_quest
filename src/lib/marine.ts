@@ -117,15 +117,6 @@ export function judgeSort(step: SortStep, placed: Placed): SortJudge {
   return { ok: !missing && !fix, missing, marks, fix, allIn };
 }
 
-/** 自分で 書いた 質問（mine の 箱）が あれば、カードの 文を それに かえる。 */
-export function withMine(step: SortStep, memo: Readonly<Record<string, string>>): SortStep {
-  if (!step.cards.some((c) => c.mine)) return step;
-  return {
-    ...step,
-    cards: step.cards.map((c) => ({ ...c, text: (c.mine && memo[c.mine]?.trim()) || c.text })),
-  };
-}
-
 /** あとから 出る 列を 出して よいか: 残って いる カードが、どれも その 列に 入る 物だけに なった 時。 */
 export function canOpenLater(step: SortStep, placed: Placed): boolean {
   const late = step.columns.filter((c) => c.later).map((c) => c.id);

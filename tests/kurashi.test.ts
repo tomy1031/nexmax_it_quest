@@ -43,8 +43,8 @@ describe("content/kurashi.json", () => {
     }
   });
   it("使って いない 資料が 無い", () => {
-    // 3D の 中だけで 読む 資料（郵便局の ねだんの 表と 番号の 紙・駅の 案内の 板）
-    const only3d = ["ems-nedan", "ems-hikae", "shucho-hassha"];
+    // 3D の 中だけで 読む 資料（郵便局の ねだんの 表と 番号の 紙・駅の 案内の 板・机の 上の 予定）
+    const only3d = ["ems-nedan", "ems-hikae", "shucho-hassha", "shucho-yotei"];
     const used = new Set([...steps.map(([, s]) => s.doc), ...only3d]);
     expect(KURASHI.docs.map((d) => d.id).filter((id) => !used.has(id))).toEqual([]);
   });

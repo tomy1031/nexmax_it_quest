@@ -14,12 +14,10 @@ import {
   sortSummary,
   useMarine,
   useMarineLive,
-  withMine,
   type Placed,
 } from "@/lib/marine";
 import { logMarine } from "@/lib/marine-log";
 import { t } from "@/lib/t";
-import { useYoukenMemo } from "@/lib/youken";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { KikiMemo } from "@/ui/hud/KikiMemo";
@@ -53,8 +51,8 @@ export function MarinePanel({ mode, onDone }: { mode: string; onDone: () => void
   const work = marineWork(mode);
   const [i, setI] = useState(0);
   const step = work.steps[i]!;
-  // 最後が「見る」だけの 手順なら、そこで できあがり（できた 物を そのまま 見せる）
-  const finished = i === work.steps.length - 1 && step.kind === "show";
+  // 最後が「見る」だけの 手順か、印を 押す 手順なら、そこで できあがり（できた 物を そのまま 見せる）
+  const finished = step.kind === "show" && (i === work.steps.length - 1 || Boolean(step.stamp));
   useEffect(() => {
     if (finished && work.gives) useMarine.getState().give(work.gives);
   }, [finished, work]);
@@ -205,9 +203,12 @@ function Quiz({ work, step, onNext }: P<"quiz">) {
 // ── カードを 列に 分ける ──
 
 function Sort({ work, step: raw, onNext }: P<"sort">) {
-  // 準備で 書いた 自分の 質問の カード（だれに 聞くか）
-  const memo = useYoukenMemo((s) => s.shitsumon);
-  const step = useMemo(() => withMine(raw, memo), [raw, memo]);
+  // compare の ある 分け方: 1回目は 資料を 出さないで、自分で 考える。決めた あとに 資料と 比べて 直す
+  const [compared, setCompared] = useState(false);
+  const step = useMemo(
+    () => (raw.compare && !compared ? { ...raw, doc: undefined } : raw),
+    [raw, compared],
+  );
   const key = `${work}:${step.id}`;
   const [placed, setPlaced] = useState<Placed>({});
   const [sel, setSel] = useState<string | null>(null);
@@ -252,6 +253,7 @@ function Sort({ work, step: raw, onNext }: P<"sort">) {
     const r = judgeSort(step, placed);
     if (r.missing) return;
     logMarine("choice", key, step.lead, sortSummary(step, placed), r.ok);
+    setCompared(true);
     setMarks(r.marks);
     if (r.ok) {
       useMarine.getState().setSort(key, placed);
@@ -262,7 +264,11 @@ function Sort({ work, step: raw, onNext }: P<"sort">) {
       setFails((n) => n + 1);
       setV({
         ok: false,
-        text: r.allIn ? t("marine.allIn", { who: r.allIn.who, text: r.allIn.text }) : r.fix,
+        text: r.allIn
+          ? t("marine.allIn", { who: r.allIn.who, text: r.allIn.text })
+          : raw.compare && !compared
+            ? raw.compare
+            : r.fix,
       });
       playSfx("ng");
     }
