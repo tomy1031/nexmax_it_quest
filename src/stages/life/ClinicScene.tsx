@@ -191,7 +191,12 @@ export function ClinicScene() {
         look: [kanbanFace[0], 1.7, kanbanFace[2]],
         fov: 46,
       },
-      "kanban-side": sideShot(kanbanFace, [0, 1], 2.3, 0.15, 0.55),
+      // どこへ 行くか 選ぶ 間（選ぶ 窓の 上に、板の ぜんぶの 行と 体の 所の 字が 見える）
+      "kanban-side": {
+        pos: [kanbanFace[0], 1.55, kanbanFace[2] + 2.95],
+        look: [kanbanFace[0], 1.47, kanbanFace[2]],
+        fov: 50,
+      },
       // 受付（自分と 受付の 人が ならんで 見える）
       reception: {
         pos: [RECEPTION_POS[0] - 1.6, 1.75, 3.3],

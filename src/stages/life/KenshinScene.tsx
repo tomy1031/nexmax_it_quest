@@ -127,6 +127,12 @@ export function KenshinScene() {
       }),
     [],
   );
+  // 1つ 終わったら、次の 札が 正面に 見える 所に 立つ（ブースの 中から 外を 向くと、札が 見えない）
+  useEffect(() => {
+    if (at === 0) return;
+    if (waiting === `click:st-${at + 1}`) placePlayer(BOOTH_X[at]!, 1.35, Math.PI);
+    if (at === 4 && waiting === "click:uketsuke") placePlayer(-1.6, 1.6, -Math.PI / 2);
+  }, [at, waiting]);
   const room = useMemo(() => roomGeometry(), []);
   useEffect(() => () => room.dispose(), [room]);
 
