@@ -53,7 +53,7 @@ const BASE = import.meta.env.BASE_URL;
 
 /**
  * 質問の 時間（ステージ2。docs/design/03_ステージ2.md §4）。中身は content/meetings/<mode>.json。
- * コツ → 「これは いい 質問ですか」5問（読む 確認なので えらぶ 形）→ 質問（自分の 声・書く 代わり。えらぶ 形に しない。ルール3）→ 結果。
+ * コツ → 「これは いい 聞き方ですか」など 5問（読む 確認なので えらぶ 形）→ 質問（自分の 声・書く 代わり。えらぶ 形に しない。ルール3）→ 結果。
  *
  * - お客さまの 声は Gemini Live（使う人の キー。声は content の client.voice）。事実は persona に ある。
  * - 見かたは 端末の 中で 決める（src/lib/meeting。AI には 決めさせない）。会話に 出す お客さまの 文は content の 文（ふりがなが 付く）。
@@ -339,7 +339,14 @@ function Tips({ m, onNext }: { m: MeetingFile; onNext: () => void }) {
           onClick={onNext}
           data-testid="meeting-lesson-go"
         >
-          <RubyText text={t(m.adv ? "meet.advLessonGo" : "meet.lessonGo")} /> ▶
+          <RubyText
+            text={
+              m.adv
+                ? t("meet.advLessonGo")
+                : t("meet.lessonGo", { toi: m.lesson.prompt.replace(/。$/, "") })
+            }
+          />{" "}
+          ▶
         </button>
       </div>
     </Dock>
@@ -1362,7 +1369,8 @@ function Result({
           </section>
         </div>
 
-        <div className="flex flex-wrap justify-end gap-2">
+        {/* 聞けた ことが 多いと 画面より 長く なる。「つぎへ」は いつも 下に 見せる */}
+        <div className="sticky bottom-0 z-10 -mx-7 -mb-6 flex flex-wrap justify-end gap-2 bg-[linear-gradient(transparent,var(--paper)_0.9rem)] px-7 pt-4 pb-5">
           <button
             type="button"
             className="btn btn-ghost"

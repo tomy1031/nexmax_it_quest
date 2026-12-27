@@ -187,6 +187,9 @@ async function write(page: Page) {
   await page.getByTestId("mail-send").click();
   await expect(page.getByTestId("mail-verdict")).toHaveAttribute("data-ok", "true");
   expect(await plain(page, "mail-sent")).toContain(slot(2, "15:00〜16:00"));
+  // はじめから 入って いた あいさつと 用件も、送った メールに 出る
+  expect(await plain(page, "mail-sent")).toContain("いつも お世話に なって おります。");
+  expect(await plain(page, "mail-sent")).toContain("次の 日時は いかがでしょうか。");
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/mail-write-4-pass.png` });
   await page.getByTestId("mail-next").click();
@@ -197,6 +200,13 @@ async function yamada(page: Page) {
   expect(await plain(page, "nittei-yamada-0")).toContain("件名 なし");
   await expect(page.getByTestId("nittei-yamada-0")).toContainText("いつが いいですか");
   await expect(page.getByTestId("nittei-yamada-count")).toContainText("4回");
+  // 「なぜ 決まらないか」を 読む 場面。どの メールの 本文も、カードの 中で 切れない
+  for (let i = 0; i < 4; i++) {
+    const cut = await page
+      .getByTestId(`nittei-yamada-${i}`)
+      .evaluate((el) => el.scrollHeight - el.clientHeight);
+    expect(cut).toBeLessThanOrEqual(2);
+  }
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/mail-yamada.png` });
   await page.getByTestId("nittei-next").click();

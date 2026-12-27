@@ -42,7 +42,7 @@ const quest = (page: Page, fn: string, arg?: unknown) =>
       ]?.(a),
     [fn, arg] as const,
   );
-const fakeLive = (page: Page, answers: string[]) =>
+export const fakeLive = (page: Page, answers: string[]) =>
   page.evaluate((a) => {
     (window as unknown as { __fakeLive: unknown }).__fakeLive = { answers: a };
   }, answers);
@@ -182,6 +182,8 @@ async function runMeeting(page: Page) {
   await expect(page.getByTestId("meeting-missed")).toHaveAttribute("data-missed", "job2");
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/s2-meeting-result.png` });
+  // 聞けた ことが 多くて 画面より 長くても、「つぎへ」は いつも 見える
+  await expect(page.getByTestId("meeting-next")).toBeInViewport({ ratio: 0.9 });
   await page.getByTestId("meeting-next").click();
 }
 
@@ -399,8 +401,10 @@ export async function runStage3(
       switch (p.panel.id) {
         case "taki":
           // ゲームの 世界（10の 場面の 中身は e2e/taki.spec.ts。ここは 番号で 先へ 進む）と 滝の 地図
-          if (p.panel.mode === "map") await page.getByTestId("taki-map-close").click();
-          else await enterTakiCode(page);
+          if (p.panel.mode === "map") {
+            await expect(page.getByTestId("taki-map-close")).toBeInViewport({ ratio: 0.9 });
+            await page.getByTestId("taki-map-close").click();
+          } else await enterTakiCode(page);
           break;
         case "nmchat":
           await page.getByTestId("channel-aoba-project").click();

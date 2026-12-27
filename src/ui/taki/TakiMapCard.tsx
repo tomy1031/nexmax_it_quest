@@ -25,18 +25,20 @@ export function TakiMapView({ onClose }: { onClose: () => void }) {
       data-testid="taki-map"
       data-at={TAKI.steps[mark.at]!.id}
     >
-      <h2
-        id="taki-map-title"
-        className="work-head w-fit self-center rounded-full! px-10 pt-3 pb-1 text-xl leading-snug font-extrabold text-white! [&_rt]:text-white"
-      >
-        <RubyText text={t("taki.mapTitle")} />
-      </h2>
-      {/* どの 仕事の 地図か（2つ目の 仕事で、印は はじめに もどる） */}
-      {mark.page && (
-        <p className="tag tag-teal self-center text-base" data-testid="taki-map-page">
-          <RubyText text={mark.page} />
-        </p>
-      )}
+      {/* 題と、どの 仕事の 地図か（2つ目の 仕事で、印は はじめに もどる）。1行に ならべて「とじる」まで 見える ように する */}
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+        <h2
+          id="taki-map-title"
+          className="work-head w-fit rounded-full! px-10 pt-3 pb-1 text-xl leading-snug font-extrabold text-white! [&_rt]:text-white"
+        >
+          <RubyText text={t("taki.mapTitle")} />
+        </h2>
+        {mark.page && (
+          <p className="tag tag-teal text-base" data-testid="taki-map-page">
+            <RubyText text={mark.page} />
+          </p>
+        )}
+      </div>
       <div className="flex flex-col gap-3 sm:flex-row sm:gap-5">
         {/* 滝の 絵。段の 番号は 上から 1〜5（いまの 段だけ 大きく 光る） */}
         <div className="relative h-44 shrink-0 overflow-hidden rounded-[1.6rem] shadow-[var(--lift)] sm:h-auto sm:w-64">

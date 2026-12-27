@@ -1,7 +1,7 @@
 {
   "$comment": "画面の言葉。src/ の中に日本語を書かず、ここに置く（ふりがなの付け忘れを lint:content で止めるため）。%name% などは画面が置きかえる。",
   "text": {
-    "meet.lessonGo": "「これは いい 質問ですか」を やって みる",
+    "meet.lessonGo": "「%toi%」を やって みる",
     "meet.quizCount": "%n% / %total%",
     "meet.good": "👍 いい 質問",
     "meet.bad": "🤔 よくない 質問",

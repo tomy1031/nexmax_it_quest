@@ -611,9 +611,17 @@ function Kazoeru({ onDone }: { onDone: () => void }) {
         </div>
         {/* 右: 作る ページの 表 */}
         <div className="flex min-w-0 flex-col gap-1" data-hint-target="seiri-table">
-          <p className="text-base font-extrabold text-[#17697a]" data-testid="seiri-count">
-            <RubyText text={t("seiri.counted", { n: counted.length })} />
-          </p>
+          {/* 「不正解」の 文は 表の 上に 出す（表の 下だと、低い 画面で 切れて 読めない） */}
+          <div className="flex flex-wrap items-baseline gap-x-5">
+            <p className="text-base font-extrabold text-[#17697a]" data-testid="seiri-count">
+              <RubyText text={t("seiri.counted", { n: counted.length })} />
+            </p>
+            {sizeNg && (
+              <p className="font-extrabold text-[#b03a2e]" data-testid="seiri-size-verdict">
+                <RubyText text={t("seiri.sizeNg")} />
+              </p>
+            )}
+          </div>
           {SEIRI_PAGES.map((p) => {
             const isCounted = counted.includes(p.id);
             const sz = sizes[p.id];
@@ -670,11 +678,6 @@ function Kazoeru({ onDone }: { onDone: () => void }) {
               </div>
             );
           })}
-          {sizeNg && (
-            <p className="font-extrabold text-[#b03a2e]" data-testid="seiri-size-verdict">
-              <RubyText text={t("seiri.sizeNg")} />
-            </p>
-          )}
           {(step === "total" || step === "done") && (
             <div
               className="flex flex-wrap items-center gap-2 rounded-[1.2rem] bg-[#d6eef7] px-3 pt-1.5 pb-1"
