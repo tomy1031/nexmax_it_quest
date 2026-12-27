@@ -479,6 +479,15 @@
           "text": "海が 見えるから、丘に 住んだんですね。"
         },
         {
+          "t": "say",
+          "who": "guide",
+          "text": "はい。今も 約30の 家が あります。"
+        },
+        {
+          "t": "tip",
+          "id": "kitano-ie"
+        },
+        {
           "t": "by-var",
           "var": "yosou",
           "is": "umi",
@@ -503,15 +512,6 @@
               "unset": []
             }
           ]
-        },
-        {
-          "t": "say",
-          "who": "guide",
-          "text": "はい。今も 約30の 家が あります。"
-        },
-        {
-          "t": "tip",
-          "id": "kitano-ie"
         },
         {
           "t": "unfocus"
