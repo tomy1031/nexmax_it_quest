@@ -5,6 +5,11 @@ import { readFileSync } from "node:fs";
 // stage-order.ts は JSON を 読みこむので、ここでは 文字として 読んで、並びの 行の save: "..." を 全部 拾う。
 const order = readFileSync(new URL("../src/app/stage-order.ts", import.meta.url), "utf8");
 const savedStages = [...order.matchAll(/\bsave:\s*"([^"]+)"/g)].map((m) => m[1]);
+// はじめから 隠して いる ステージ（DEFAULT_HIDDEN）は 地図に 出ないので、数に 入れない
+const hidden = [
+  ...(order.match(/DEFAULT_HIDDEN[^=]*=\s*\[([^\]]*)\]/)?.[1] ?? "").matchAll(/"([^"]+)"/g),
+].map((m) => m[1]);
+const shown = savedStages.filter((id) => !hidden.includes(id));
 
 test("全クリア後の夜の地球儀が軽量・動きを減らす設定で描画され、キー操作で京都へ開ける", async ({
   page,
@@ -41,7 +46,7 @@ test("全クリア後の夜の地球儀が軽量・動きを減らす設定で�
   await page.goto("/stages");
   await expect(page.getByTestId("osaka-planet-screen")).toHaveAttribute("data-night", "true");
   await expect(page.getByTestId("select-progress")).toContainText(
-    `${savedStages.length} / ${savedStages.length}`,
+    `${shown.length} / ${shown.length}`,
   );
   const canvas = page.getByTestId("osaka-planet-canvas").locator("canvas");
   await expect(canvas).toBeVisible({ timeout: 60000 });

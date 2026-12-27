@@ -1,5 +1,38 @@
 [
   {
+    "path": "/lines/questions[0]",
+    "value": {
+      "question": "入社の 日、信頼は どれでしたか。",
+      "line": 1,
+      "picture": {
+        "options": [
+          {
+            "id": "half",
+            "label": "半分の コップ",
+            "cup": [
+              50
+            ]
+          },
+          {
+            "id": "full",
+            "label": "いっぱいの コップ",
+            "cup": [
+              100
+            ]
+          },
+          {
+            "id": "empty",
+            "label": "空の コップ",
+            "cup": [
+              0
+            ]
+          }
+        ],
+        "answer": "empty"
+      }
+    }
+  },
+  {
     "path": "/lines/questions[1]",
     "value": {
       "question": "SESでは、どう しましたか。",

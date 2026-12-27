@@ -260,6 +260,18 @@ test("不在票と 再配達の ステージを 最初から 最後まで 通す
         await page.waitForTimeout(900);
         await page.screenshot({ path: `${SHOTS}/yubin-wait-${w.replace(":", "-")}.png` });
       }
+      // 受け取る 夜の カレンダーは、自分で えらんだ 日（5月22日 土曜日）
+      if (w === "click:intercom")
+        await expect
+          .poll(() =>
+            page.evaluate(
+              () =>
+                (
+                  window as unknown as { __quest: { probes: () => Record<string, string> } }
+                ).__quest.probes().calendar,
+            ),
+          )
+          .toBe("5-22");
       // なぜ？と、不在票の ことばの 印
       if (w === "click:entrance" && !seen.has("why-jikantai")) {
         seen.add("why-jikantai");

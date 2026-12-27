@@ -77,6 +77,10 @@
     }
   },
   {
+    "path": "/docs[id=taifu-oshirase]/note",
+    "value": "「かもしれません」は、まだ 決まって いない ことです。"
+  },
+  {
     "path": "/docs[id=shucho-kippu]",
     "value": {
       "id": "shucho-kippu",

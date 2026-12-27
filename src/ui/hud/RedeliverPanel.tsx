@@ -12,6 +12,7 @@ import {
   type SlotId,
   TRACKING_DIGITS,
 } from "@/lib/yubin";
+import { usePlay } from "@/stages/play-store";
 import { RubyText } from "@/ui/RubyText";
 import { HeadIcon } from "@/ui/hud/panel-parts";
 
@@ -219,6 +220,8 @@ export function RedeliverPanel({ onDone }: { onDone: () => void }) {
                 className="btn btn-primary min-h-14 flex-[2] text-xl"
                 onClick={() => {
                   playSfx("chime");
+                  // えらんだ 日を おぼえる（スマホの 受付の 画面と、受け取る 夜の カレンダーに 出す）
+                  usePlay.setState((s) => ({ vars: { ...s.vars, rdDate: String(date ?? 0) } }));
                   setStep("done");
                 }}
                 data-testid="rd-send"

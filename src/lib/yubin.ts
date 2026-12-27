@@ -20,6 +20,12 @@ export const REDELIVER_DATES: readonly UiKey[] = [
   "yubin.date.6",
 ];
 
+/** 申し込んだ 日の 番号（台本の vars の rdDate）。まだ 申し込んで いない・途中の 場面から 始めた ときは 0 = 次の 日。 */
+export function redeliverDate(vars: Record<string, string>): number {
+  const i = Number(vars.rdDate ?? 0);
+  return Number.isInteger(i) && i >= 0 && i < REDELIVER_DATES.length ? i : 0;
+}
+
 /** 希望の 時間帯（郵便物の 再配達と 同じ 区分）。 */
 export const SLOTS = ["am", "12", "14", "16", "18", "19"] as const;
 export type SlotId = (typeof SLOTS)[number];

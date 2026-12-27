@@ -10,6 +10,7 @@ import {
   digitsOf,
   groupDigits,
   REDELIVER_DATES,
+  redeliverDate,
   signOk,
   SLOTS,
   TRACKING_DIGITS,
@@ -69,6 +70,13 @@ describe("不在票と 再配達（docs/design/08_ランチと飲み会.md §5-7
     for (const k of REDELIVER_DATES) expect(ui[k], k).toBeTruthy();
     // 最後の 日 = 保管期限
     expect(ui["yubin.slip.kigenValue"]).toContain(ui[REDELIVER_DATES.at(-1)!]!);
+  });
+
+  it("申し込んだ 日を おぼえる（まだの ときは 次の 日）", () => {
+    expect(redeliverDate({})).toBe(0);
+    expect(redeliverDate({ rdDate: "3" })).toBe(3);
+    expect(redeliverDate({ rdDate: "7" })).toBe(0);
+    expect(redeliverDate({ rdDate: "x" })).toBe(0);
   });
 
   it("サイン: 点だけ・小さい 線は ✕、名前くらいの 線は ○", () => {

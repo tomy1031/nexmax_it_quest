@@ -5,6 +5,7 @@ import { outfitEvent } from "@/lib/outfit";
 import { sceneDate } from "@/lib/season";
 import { dateLabel } from "@/lib/time-card";
 import { isStageHidden } from "@/app/stage-order";
+import { useWhyList } from "@/app/use-whys";
 import { useAppSettings } from "@/lib/app-settings";
 import { useGame } from "@/lib/store";
 import { experienceSkip, AME_DELAY_SECTION } from "@/lib/stage-experiences";
@@ -26,7 +27,7 @@ import { wornNow } from "@/stages/wear";
 import { TIPS, TipView } from "@/ui/hud/TipCard";
 import { TipShelf } from "@/ui/hud/TipShelf";
 import { useMarine } from "@/lib/marine";
-import { BASHO, isBasho, NAZE, whyById } from "@/lib/whys";
+import { isBasho, whyById } from "@/lib/whys";
 import { WordBook } from "@/ui/hud/WordBook";
 import { FoodBook } from "@/ui/hud/FoodMenu";
 import { SettingsScreen } from "@/app/SettingsScreen";
@@ -412,14 +413,13 @@ function MenuTitle({ app }: { app: App }) {
  */
 function WhyShelf({ onOpen, kind }: { onOpen: (id: string) => void; kind: "why" | "basho" }) {
   const basho = kind === "basho";
-  const list = basho ? BASHO : NAZE;
+  const { list, found } = useWhyList(kind);
   const all = useGame((s) => s.whys);
-  const found = all.filter((w) => isBasho(w) === basho);
   return (
     <div
       className="cream-box col-span-full flex flex-col gap-2 rounded-[var(--r-box)] p-4"
       data-testid={basho ? "basho-shelf" : "why-shelf"}
-      data-found={found.length}
+      data-found={found}
     >
       <div className="flex flex-wrap items-baseline gap-x-3">
         <span className="text-lg font-extrabold">
@@ -427,9 +427,7 @@ function WhyShelf({ onOpen, kind }: { onOpen: (id: string) => void; kind: "why" 
           <RubyText text={t(basho ? "basho.label" : "why.label")} />
         </span>
         <span className="text-cocoa font-extrabold">
-          <RubyText
-            text={t(basho ? "basho.found" : "why.found", { n: found.length, all: list.length })}
-          />
+          <RubyText text={t(basho ? "basho.found" : "why.found", { n: found, all: list.length })} />
         </span>
       </div>
       <p className="text-cocoa text-sm font-bold">
@@ -437,7 +435,7 @@ function WhyShelf({ onOpen, kind }: { onOpen: (id: string) => void; kind: "why" 
       </p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {list.map((w) =>
-          found.includes(w.id) ? (
+          all.includes(w.id) ? (
             <button
               key={w.id}
               type="button"

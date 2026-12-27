@@ -851,6 +851,11 @@
 }
 
 @media (max-width: 39rem) {
+  /* スマホの 縦の 画面: 下まで 使って、会社に 着く 所まで 見せる */
+  [data-route-quiz-overlay] .nav-panel:not(.nav-panel--embed) {
+    height: 100dvh;
+  }
+
   .nav-top {
     flex-wrap: nowrap;
     gap: 0.25rem;
