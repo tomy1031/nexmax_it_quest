@@ -6,10 +6,9 @@ import { fixtureUser } from "../scripts/playwright_auth_fixture.mjs";
 /**
  * 仕事「Aoba：整理と 見積もり」（docs/design/19_案件の構成.md §15）を 通す。Gemini の キーは 無い（決まりで 判定する）。
  * 1. ステージ3の 保存が 無い: 会議室の ホワイトボードで カードを 3つに 分ける（1回目は「相談中」の 写真を「必ず」に
- *    置いて 不正解）→ 理由を 1文（1回目は 理由が 無い）→ ヘンディさん → かべの 画面 → ページを 数える → 大きさ
- *    （1回目は まちがえる）→ 合計の 日数（1回目は 7日）→ 金額（1回目は「万」）→ 選ぶ 問題 → 自分の 席で メール
- *    （1回目は 似た 名前の 山元さんを 選んで 送れない）→ 山本社長の 返事 → 山田さんの 豆知識 → ヘンディさんに 報告
- *    （声で 言う → キーが 無いので 書く）→ NMチャットで 連絡 → 修了証。答えの 記録も 見る。
+ *    置いて 不正解）→ 理由を 1文（1回目は 理由が 無い）→ 山本社長の 話を 聞いて 確かめる → ヘンディさん → かべの 画面 → ページを 数える → 大きさ
+ *    （1回目は まちがえる）→ 金額（1回目は「万」）→ 自分の 席で メール（件名と 結びは はじめから 入って いる。
+ *    1回目は 似た 名前の 山元さんを 選んで 送れない）→ 山本社長の 返事 → 山田さんの 豆知識 → 修了証。答えの 記録も 見る。
  * 2. ステージ3の 保存が ある: カードの「〇〇が 聞いた」が 自分に なる。
  */
 
@@ -173,12 +172,8 @@ async function kazoeru(page: Page) {
   ] as const)
     await page.getByTestId(`seiri-size-${p}-${s}`).click();
   await expect(page.getByTestId("seiri-page-top")).toHaveAttribute("data-size", "big");
-  // 合計の 日数: 1回目は 7日
-  await page.getByTestId("seiri-days-input").fill("7");
-  await page.getByTestId("seiri-total-check").click();
-  await expect(page.getByTestId("seiri-total-verdict")).toBeVisible();
-  await page.getByTestId("seiri-days-input").fill("8");
-  await page.getByTestId("seiri-total-check").click();
+  // 合計の 日数は 画面が 出す
+  await expectText(page, "seiri-days", "8");
   // 金額: 1回目は「40万」→ 数字で 書く ように 言う
   await page.getByTestId("seiri-amount-input").fill("40万");
   await page.getByTestId("seiri-total-check").click();
@@ -197,9 +192,9 @@ async function mail(page: Page) {
   await expect(page.getByTestId("mail")).toBeVisible();
   await expect(page.getByTestId("mail-attach")).toBeVisible();
   await expectText(page, "mail-attach", "400,000");
-  await page.getByTestId("mail-input-subject").fill("採用ページの お見積もり");
+  await expectText(page, "mail-given-subject", "採用ページの お見積もり");
+  await expectText(page, "mail-given-musubi", "よろしく お願いいたします。");
   await page.getByTestId("mail-input-atena").fill("Aoba株式会社 山本様");
-  await page.getByTestId("mail-input-musubi").fill("よろしく お願いいたします。");
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/seiri-mail-1.png` });
   // 1回目: 似た 名前の 山元さん（ちがう 会社）→ 送らない
@@ -218,36 +213,6 @@ async function mail(page: Page) {
   await page.getByTestId("mail-next").click();
 }
 
-async function tsutaeru(page: Page) {
-  await expect(page.getByTestId("tsutaeru-pick")).toBeVisible();
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: `${SHOTS}/seiri-tsutaeru-1.png` });
-  await page.getByTestId("tsutaeru-way-voice").click();
-  await expect(page.getByTestId("tsutaeru")).toHaveAttribute("data-way", "write");
-  await expect(page.getByTestId("tsutaeru-auto-write")).toBeVisible();
-  await page.getByTestId("tsutaeru-input-yobikake").fill("ヘンディさん、今 いいですか。");
-  await page.getByTestId("tsutaeru-input-nani").fill("宛先に 似た 名前が あります。");
-  await page.getByTestId("tsutaeru-input-shita").fill("山本社長を 選んで 送りました。");
-  await page.getByTestId("tsutaeru-send").click();
-  await expect(page.getByTestId("tsutaeru-verdict")).toHaveAttribute("data-ok", "true");
-  await page.screenshot({ path: `${SHOTS}/seiri-tsutaeru-2-ok.png` });
-  await page.getByTestId("tsutaeru-next").click();
-}
-
-async function post(page: Page) {
-  await expect(page.getByTestId("renraku-post")).toBeVisible();
-  await page.getByTestId("renraku-post-input-dare").fill("みなさん、");
-  await page.getByTestId("renraku-post-input-nani").fill("宛先に 似た 名前が あります。");
-  await page
-    .getByTestId("renraku-post-input-onegai")
-    .fill("送る 前に 会社の 名前を 確かめて ください。");
-  await page.getByTestId("renraku-post-send").click();
-  await expect(page.getByTestId("renraku-post-done")).toBeVisible();
-  await page.waitForTimeout(1500);
-  await page.screenshot({ path: `${SHOTS}/seiri-post.png` });
-  await page.getByTestId("nmchat-close").click();
-}
-
 test("整理と 見積もりの ステージを 最初から 最後まで 通す（ステージ3の 保存 なし）", async ({
   page,
 }) => {
@@ -260,7 +225,6 @@ test("整理と 見積もりの ステージを 最初から 最後まで 通す
   const panels: string[] = [];
   const tips: string[] = [];
   const waits: string[] = [];
-  const wrongChoice = new Set<string>();
   const deadline = Date.now() + 13 * 60 * 1000;
 
   while (Date.now() < deadline) {
@@ -294,17 +258,14 @@ test("整理と 見積もりの ステージを 最初から 最後まで 通す
             "seiri:board",
             "seiri:kazoeru",
             "mail:aoba-mitsumori",
-            "tsutaeru:atesaki",
-            "nmchat:post:atesaki",
             "certificate:",
           ]);
-          expect(tips).toEqual(["seiri-yusen", "atesaki-yamada"]);
+          expect(tips).toEqual(["atesaki-yamada"]);
           expect(waits).toEqual([
             "click:board",
             "click:hendy",
             "click:page-screen",
             "click:my-desk",
-            "click:hendy",
           ]);
           // 先生の 画面へ 送る 答えの 記録（10秒に 1回 まとめて 送る）
           await page.waitForTimeout(11000);
@@ -322,12 +283,10 @@ test("整理と 見積もりの ステージを 最初から 最後まで 通す
           );
           expect(of("seiri:count")).toEqual(["ok"]);
           expect(of("seiri:size:top")).toEqual(["ng", "ok"]);
-          expect(of("seiri:days")).toEqual(["ng", "ok"]);
           expect(of("seiri:amount")).toEqual(["ng", "ok"]);
           expect(of("mail:aoba-mitsumori:to")).toEqual(["ng", "ok"]);
-          expect(of("mail:aoba-mitsumori:subject")).toEqual(["ok"]);
-          expect(of("tsutaeru:atesaki:write")).toEqual(["ok"]);
-          expect(of("nmchat-post:atesaki")).toEqual(["ok"]);
+          expect(of("mail:aoba-mitsumori:atena")).toEqual(["ok"]);
+          expect(of("mail:aoba-mitsumori:subject")).toEqual([]);
           expect(errors).toEqual([]);
           return;
         }
@@ -340,12 +299,6 @@ test("整理と 見積もりの ステージを 最初から 最後まで 通す
         case "mail:aoba-mitsumori":
           await mail(page);
           break;
-        case "tsutaeru:atesaki":
-          await tsutaeru(page);
-          break;
-        case "nmchat:post:atesaki":
-          await post(page);
-          break;
         default:
           throw new Error(`知らない 画面: ${key}`);
       }
@@ -357,22 +310,6 @@ test("整理と 見積もりの ステージを 最初から 最後まで 通す
       await page.waitForTimeout(250);
       await page.screenshot({ path: `${SHOTS}/seiri-tip-${p.tip}.png` });
       await page.getByTestId("tip-close").click();
-      continue;
-    }
-    if (p.choice) {
-      const key = p.choice.prompt;
-      await expect(page.getByTestId("choice")).toBeVisible();
-      if (!wrongChoice.has(key)) {
-        wrongChoice.add(key);
-        await page.waitForTimeout(600);
-        await page.screenshot({ path: `${SHOTS}/seiri-choice.png` });
-        await page.getByTestId("choice-0").click();
-        await page.waitForTimeout(500);
-        await expect(page.getByText("不正解").first()).toBeVisible();
-      } else {
-        await page.getByTestId(`choice-${p.choice.options.length - 1}`).click();
-        await page.waitForTimeout(300);
-      }
       continue;
     }
     if (p.verdict || p.line) {
@@ -439,11 +376,10 @@ test("ステージ3の 保存が あると、カードの「聞いた 人」が 
     if (p.panel) {
       expect(`${p.panel.id}:${p.panel.mode ?? ""}`).toBe("seiri:board");
       // 自分が 聞いた カード（ステージ3で 開いた・相談中と 言われた）
-      // 色と 英語の ページは、はじめの 聞く 練習で 全員が 聞いて いる
-      for (const c of ["jobs", "cond", "photo", "design", "english"])
+      for (const c of ["jobs", "cond", "photo"])
         await expect(page.getByTestId(`seiri-heard-${c}`)).toHaveAttribute("data-mine", "true");
       // はじめから 分かって いる こと・だれも 聞いて いない カード
-      for (const c of ["form", "pay", "why"])
+      for (const c of ["form", "pay", "why", "design", "english"])
         await expect(page.getByTestId(`seiri-heard-${c}`)).toHaveAttribute("data-mine", "false");
       await expectText(page, "seiri-heard-pay", "まだ 聞いて いません");
       await expect(page.getByTestId("seiri-mada")).toBeVisible();

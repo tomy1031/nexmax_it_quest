@@ -25,7 +25,7 @@ import { NitteiCalendar } from "@/ui/hud/NitteiCalendar";
 /**
  * 会議の 日を 決める（台本の panel "nittei"。mode「id:find」「id:sample」「id:yamada」「id:reply」。docs/design/09_チケットと朝礼.md §13）。
  * - find: 予定の 表で、2人とも 空いて いる こまを 3つ 押す（読む 確認なので 押す 形。まちがいは「不正解です」＋ 予定の 名前）。
- * - sample: ヘンディさんの 見本の メール。部分ごとに 名前の 札。件名・宛名・候補日には「なぜ？」（content/whys.json）。
+ * - sample: ヘンディさんの 見本の メール。部分ごとに 名前の 札。候補日には「なぜ？」（content/whys.json）。
  * - yamada: 架空の 山田さんの メール（件名なし・「いつが いいですか？」だけ）→ 山本社長が 2回 書き直す。
  * - reply: 山本社長の 返事（学生の 候補日で 変わる: 1つ えらぶ・のこりを えらぶ・ほかの 日を 聞く。§13-8）→ 表で その こまを 押して 予定に 入れる → 1行の 返信を 自分で 書く。
  * 見つけた こま・予定に 入れた こまは、3D の かべの 画面にも 出る（useNittei）。

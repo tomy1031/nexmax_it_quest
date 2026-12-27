@@ -96,54 +96,6 @@
     ],
     "questions": [
       {
-        "question": "必ず 書く ことは、何ですか。",
-        "line": 2,
-        "picture": {
-          "options": [
-            {
-              "id": "kyuryo",
-              "label": "給料と 条件",
-              "icons": ["💰", "✅"]
-            },
-            {
-              "id": "tenki",
-              "label": "天気と 地図",
-              "icons": ["🌤️", "🗺️"]
-            },
-            {
-              "id": "shashin",
-              "label": "写真と 歌",
-              "icons": ["📷", "🎵"]
-            }
-          ],
-          "answer": "kyuryo"
-        }
-      },
-      {
-        "question": "できれば、どの 色が いいですか。",
-        "line": 3,
-        "picture": {
-          "options": [
-            {
-              "id": "aka",
-              "label": "赤と 黒",
-              "icons": ["🟥", "⬛"]
-            },
-            {
-              "id": "ao",
-              "label": "青と 黄色",
-              "icons": ["🟦", "🟨"]
-            },
-            {
-              "id": "midori",
-              "label": "緑と 白",
-              "icons": ["🟩", "⬜"]
-            }
-          ],
-          "answer": "midori"
-        }
-      },
-      {
         "question": "英語の ページは、どう なりましたか。",
         "line": 5,
         "picture": {
@@ -168,25 +120,7 @@
         }
       }
     ],
-    "actions": [
-      {
-        "question": "「給料」の カードは、どこに 置きますか。",
-        "options": [
-          {
-            "text": "必ず",
-            "correct": true
-          },
-          {
-            "text": "できれば"
-          },
-          {
-            "text": "あとで"
-          }
-        ],
-        "ok": "正解です。社長は「必ず」と 言いました。",
-        "ng": "不正解です。社長は「必ず」と 言いました。"
-      }
-    ]
+    "actions": []
   },
   "memo": {
     "id": "kiku-aoba-kibou",

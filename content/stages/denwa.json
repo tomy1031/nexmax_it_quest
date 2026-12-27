@@ -4,10 +4,9 @@
   "subtitle": "ヘンディさんは 会議中。電話に 出て、伝言メモを 書きます。",
   "day": "07-12",
   "chapters": [
-    { "no": 1, "title": "朝の お礼" },
-    { "no": 2, "title": "電話に 出る" },
-    { "no": 3, "title": "伝言メモを 書く" },
-    { "no": 4, "title": "ヘンディさんに 伝える" }
+    { "no": 1, "title": "電話に 出る" },
+    { "no": 2, "title": "伝言メモを 書く" },
+    { "no": 3, "title": "ヘンディさんに 伝える" }
   ],
   "words": [
     { "word": "電話", "en": "telephone" },
@@ -18,35 +17,8 @@
   ],
   "sections": [
     {
-      "id": "s01-orei",
-      "chapter": 1,
-      "title": "朝の お礼",
-      "scene": "office-floor",
-      "spawn": "elevator",
-      "words": ["orei", "uchiawase"],
-      "beats": [
-        { "t": "wear", "outfit": "office" },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "月曜日の 朝です。" },
-        {
-          "t": "objective",
-          "text": "ヘンディさんに お礼を 言おう",
-          "target": "hendy",
-          "arrow": true,
-          "hints": ["左の 島の、ヘンディさんを クリックしましょう。"]
-        },
-        { "t": "wait", "event": "click:hendy" },
-        { "t": "clear-objective" },
-        { "t": "focus", "target": "hendy" },
-        { "t": "panel", "id": "talk", "mode": "denwa-orei" },
-        { "t": "say", "who": "hendy", "text": "10時から 会議です。" },
-        { "t": "say", "who": "hendy", "text": "電話を お願いします。" },
-        { "t": "say", "who": "me", "text": "はい、分かりました。" },
-        { "t": "unfocus" }
-      ]
-    },
-    {
       "id": "s02-denwa",
-      "chapter": 2,
+      "chapter": 1,
       "title": "電話に 出る",
       "scene": "office-floor",
       "spawn": "elevator",
@@ -54,6 +26,11 @@
       "beats": [
         { "t": "wear", "outfit": "office" },
         { "t": "fx", "id": "hendy-out" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "ヘンディさんは、10時から 会議です。"
+        },
         {
           "t": "say",
           "who": "nexmax",
@@ -92,15 +69,6 @@
         { "t": "wait", "event": "click:phone" },
         { "t": "clear-objective" },
         { "t": "fx", "id": "hold-on" },
-        {
-          "t": "objective",
-          "text": "会議室Aを 見よう",
-          "target": "door-a",
-          "arrow": true,
-          "hints": ["おくの かべの 茶色の 戸を クリックしましょう。"]
-        },
-        { "t": "wait", "event": "click:door-a" },
-        { "t": "clear-objective" },
         { "t": "focus", "target": "meeting" },
         { "t": "say", "who": "me", "text": "まだ、会議中です。" },
         { "t": "unfocus" },
@@ -132,16 +100,19 @@
         { "t": "say", "who": "ogawa", "text": "8人までに して ください。" },
         { "t": "panel", "id": "talk", "mode": "denwa-fukusho8" },
         { "t": "say", "who": "ogawa", "text": "はい。8人までです。", "skipIfSpoken": true },
+        { "t": "say", "who": "nexmax", "text": "8人より 多い お客さまも 来ますね。" },
         { "t": "panel", "id": "talk", "mode": "denwa-hoka" },
         { "t": "say", "who": "me", "text": "ヘンディに 伝えます。" },
         { "t": "say", "who": "ogawa", "text": "よろしく お願いします。" },
         { "t": "say", "who": "me", "text": "失礼いたします。" },
-        { "t": "unfocus" }
+        { "t": "unfocus" },
+        { "t": "say", "who": "nexmax", "text": "ヘンディさんが コンビニに いる 時は？" },
+        { "t": "tip", "id": "toritsugi-seki" }
       ]
     },
     {
       "id": "s03-memo",
-      "chapter": 3,
+      "chapter": 2,
       "title": "伝言メモを 書く",
       "scene": "office-floor",
       "spawn": "elevator",
@@ -149,43 +120,6 @@
       "beats": [
         { "t": "wear", "outfit": "office" },
         { "t": "fx", "id": "hendy-out" },
-        {
-          "t": "choice",
-          "prompt": "山田さんの 伝言メモ：「電話が ありました。」 何が 足りませんか。",
-          "options": [
-            {
-              "text": "だれからか、何の 件か",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。だれから・何の 件・何が 変わるかを 書きます。"
-                }
-              ]
-            },
-            {
-              "text": "今日の 天気",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。ヘンディさんが 次に する ことを 考えましょう。"
-                }
-              ]
-            },
-            {
-              "text": "自分の 電話番号",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。ヘンディさんは、だれと 話しますか。"
-                }
-              ]
-            }
-          ]
-        },
         {
           "t": "objective",
           "text": "自分の 席で 伝言メモを 書こう",
@@ -214,7 +148,7 @@
     },
     {
       "id": "s04-modoru",
-      "chapter": 4,
+      "chapter": 3,
       "title": "ヘンディさんに 伝える",
       "scene": "office-floor",
       "spawn": "elevator",

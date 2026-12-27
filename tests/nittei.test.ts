@@ -231,7 +231,7 @@ describe("山本社長の 返事と 1行の 返信", () => {
 });
 
 describe("台本（content/stages/mail.json）", () => {
-  it("予定を 見る → 見本 → 書く → 山田さん → 返事 の 順に 画面が 出る", () => {
+  it("予定を 見る → 山田さん → 見本 → 書く → 返事 の 順に 画面が 出る", () => {
     const panels = stageJson.sections.flatMap((s) =>
       s.beats.flatMap((b) =>
         b.t === "panel" && "id" in b ? [`${b.id}:${"mode" in b ? (b.mode ?? "") : ""}`] : [],
@@ -242,9 +242,9 @@ describe("台本（content/stages/mail.json）", () => {
       "kokai:saiyo:kokai",
       "listening-lines:aoba-yoyaku",
       "nittei:aoba-meeting:find",
+      "nittei:aoba-meeting:yamada",
       "nittei:aoba-meeting:sample",
       "mail:aoba-nittei",
-      "nittei:aoba-meeting:yamada",
       "nittei:aoba-meeting:reply",
       "certificate:",
     ]);
