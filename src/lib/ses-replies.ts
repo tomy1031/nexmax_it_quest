@@ -50,22 +50,6 @@ function introduction(text: string) {
   return { greets, named: (names: readonly string[]) => namedSelf(text, names) };
 }
 
-/** 経験: 1つの 文でも「〜ました」「〜て います」で 作った・勉強した ことを 言って いれば よい。 */
-function experience(text: string): boolean | undefined {
-  const said = sentences(text).filter(
-    (s) =>
-      !/(?:ません(?:でした)?|ないです|なかったです|ない)$|(?:やめ|止め)(?:ました|ています)/.test(s),
-  );
-  if (said.length === 0) return false;
-  const done =
-    /(?:ました|ています|てます|(?:中|ちゅう)です|ことがあります|ことあります|(?:経験|けいけん)があります)/;
-  const work =
-    /(?:勉強|べんきょう|開発|かいはつ|練習|れんしゅう|研究|けんきゅう|設計|せっけい|習|なら(?:い|って)|学(?:び|んで)|まな(?:び|んで)|作(?:り|って)|つく(?:り|って)|直(?:し|して))/;
-  // 料理などは、ITの 話では ない（学校の ことばの 組 check に まかせる）
-  const other = /(?:ごはん|ご飯|料理|りょうり|けき|かれ|おかし|お菓子|音楽|おんがく|すぽつ|さっか)/;
-  return said.some((s) => done.test(s) && work.test(s) && !other.test(s)) || undefined;
-}
-
 /** 困った とき: 人に 伝える（言います・話します）、自分で 探す（探します・検索します）も よい。 */
 function whenTrouble(text: string): boolean | undefined {
   const person =
@@ -165,8 +149,7 @@ export function judgeSesReply(
     const r = introduction(text);
     return r.greets && r.named(names);
   }
-  if (id === "mensetsu-renshu-keiken") return experience(text);
-  if (id === "mensetsu-renshu-komatta" || id === "mensetsu-komatta") return whenTrouble(text);
+  if (id === "mensetsu-komatta") return whenTrouble(text);
   if (id === "mensetsu-jikan" && step === 0) return everyMorning(text);
   if (id === "nyukan-uketsuke" && step === 0) {
     const r = neonReception(text, names, writing);

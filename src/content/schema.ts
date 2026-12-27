@@ -3913,7 +3913,7 @@ export const listeningLines = z.object({
   cupAt: z.number().int().min(0).optional(),
   /** チャレンジの 言葉（N5 を こえる。ヒントの 札を 出す）。 */
   challenge: z.array(z.object({ word: learnerText, en: z.string() })).default([]),
-  questions: z.array(listenQuestion).min(2).max(4),
+  questions: z.array(listenQuestion).min(1).max(4),
   actions: z.array(listenAction).default([]),
 });
 export type ListeningLines = z.infer<typeof listeningLines>;

@@ -1,5 +1,5 @@
 {
-  "$comment": "全体を 聞いて うめる 練習（docs/design/16_社長の話.md §11）。壁の「仕事の 地図」の 前で、ヘンディさんに 聞く（docs/design/24_レクチャーの時間.md §12-2）。すぐ あとの 会話で「今度の 仕事は どの タイプか」を 答える。事実は 教材「会社の 就業形態」と 同じ。",
+  "$comment": "全体を 聞いて うめる 練習（docs/design/16_社長の話.md §11）。壁の「仕事の 地図」の 前で、ヘンディさんに 聞く（docs/design/24_レクチャーの時間.md §12-2）。聞いた あとに、今度の 仕事の 所に 札が 付く。事実は 教材「会社の 就業形態」と 同じ。",
   "id": "ses-shigoto",
   "title": "3つの 仕事の タイプ",
   "focus": "どうして、ほかの 会社に 行きますか。",
@@ -111,73 +111,6 @@
           ],
           "answer": "ses"
         }
-      },
-      {
-        "question": "受託開発は、どれですか。",
-        "line": 2,
-        "picture": {
-          "options": [
-            {
-              "id": "jutaku",
-              "label": "たのまれた 物を 作る",
-              "image": "/img/words/jutakukaihatsu.webp"
-            },
-            {
-              "id": "ses",
-              "label": "お客さまの 会社で 働く",
-              "image": "/img/words/ses.webp"
-            },
-            {
-              "id": "jisha",
-              "label": "自分の 会社の 物を 作る",
-              "image": "/img/words/jishakaihatsu.webp"
-            }
-          ],
-          "answer": "jutaku"
-        }
-      },
-      {
-        "question": "自社開発は、どれですか。",
-        "line": 3,
-        "picture": {
-          "options": [
-            {
-              "id": "ses",
-              "label": "お客さまの 会社で 働く",
-              "image": "/img/words/ses.webp"
-            },
-            {
-              "id": "jisha",
-              "label": "自分の 会社の 物を 作る",
-              "image": "/img/words/jishakaihatsu.webp"
-            },
-            {
-              "id": "jutaku",
-              "label": "たのまれた 物を 作る",
-              "image": "/img/words/jutakukaihatsu.webp"
-            }
-          ],
-          "answer": "jisha"
-        }
-      }
-    ],
-    "actions": [
-      {
-        "question": "どうして、ほかの 会社に 行きますか。",
-        "options": [
-          {
-            "text": "会社を やめるから"
-          },
-          {
-            "text": "お客さまの 会社で 働く 仕事だから",
-            "correct": true
-          },
-          {
-            "text": "会社が 遠いから"
-          }
-        ],
-        "ok": "正解です。SESは、お客さまの 会社で 働きます。",
-        "ng": "不正解です。SESは、お客さまの 会社で 働く 仕事です。"
       }
     ]
   },

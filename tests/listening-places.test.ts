@@ -34,13 +34,13 @@ describe("各所の 聞く 練習の 教材", () => {
   );
 
   it.each(PRACTICES.filter((f) => f.id !== "shacho-speech").map((f) => [f.id, f] as const))(
-    "%s: 5〜8文・30字まで・中身の 問題は 3つ から・「どうする？」は 2問まで",
+    "%s: 5〜8文・30字まで・中身の 問題は 1つ から・「どうする？」は 2問まで",
     (_, f) => {
       expect(f.script.length).toBeGreaterThanOrEqual(5);
       expect(f.script.length).toBeLessThanOrEqual(8);
       for (const l of f.script) expect([...l.text].length, l.text).toBeLessThanOrEqual(30);
       expect(f.lines.actions.length).toBeLessThanOrEqual(2);
-      expect(f.lines.questions.length).toBeGreaterThanOrEqual(3);
+      expect(f.lines.questions.length).toBeGreaterThanOrEqual(1);
     },
   );
 

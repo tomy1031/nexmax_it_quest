@@ -23,11 +23,10 @@ const flow = (beats: Beat[]) =>
   beats.filter((b) => b.t === "panel").map((b) => `${b.id}:${b.mode ?? ""}`);
 
 describe("仕事の 3つの タイプ（第5週）", () => {
-  it("学生が「どうして」と 聞いてから、地図の 話を 聞いて 打ち、今度の 仕事の タイプを 答える", () => {
-    expect(flow(beatsOf(skillsheetJson, "s01-ticket")).slice(-3)).toEqual([
+  it("学生が「どうして」と 聞いてから、地図の 話を 聞いて 打つ", () => {
+    expect(flow(beatsOf(skillsheetJson, "s01-ticket")).slice(-2)).toEqual([
       "talk:ses-doushite",
       "listening-lines:ses-shigoto",
-      "talk:ses-dore",
     ]);
   });
 
@@ -41,18 +40,6 @@ describe("仕事の 3つの タイプ（第5週）", () => {
       expect(judgeKomaruReply("ses-doushite", 0, ok), ok).toBe(true);
     for (const ng of ["分かりました。", "行きます。", "どうしても 行きます。"])
       expect(judgeKomaruReply("ses-doushite", 0, ng), ng).toBe(false);
-  });
-
-  it("「どの タイプですか」の 答えの 見かた", () => {
-    for (const ok of [
-      "SESです。",
-      "sesです。お客さまの 会社で 働きます。",
-      "エスイーエスです。",
-      "受託開発では ありません。SESです。",
-    ])
-      expect(judgeKomaruReply("ses-dore", 0, ok), ok).toBe(true);
-    for (const ng of ["受託開発です。", "SESでは ありません。", "自社開発です。", "はい。"])
-      expect(judgeKomaruReply("ses-dore", 0, ng), ng).toBe(false);
   });
 
   it("地図の 札は、案件が かわると 動く。地図を 見る 前の ステージには 出ない", () => {
