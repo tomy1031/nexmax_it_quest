@@ -157,10 +157,6 @@
           "text": "あげた とり肉は、とても 人気です。"
         },
         {
-          "t": "tip",
-          "id": "konbini-hot"
-        },
-        {
           "t": "unfocus"
         },
         {
@@ -192,8 +188,8 @@
         {
           "t": "say",
           "who": "nexmax",
-          "pose": "guide",
-          "text": "先に 前の 人が 買います。聞きましょう。"
+          "text": "前の 人が 買って います。聞きましょう。",
+          "pose": "guide"
         },
         {
           "t": "focus",
@@ -230,49 +226,6 @@
           "t": "unfocus"
         },
         {
-          "t": "choice",
-          "prompt": "「温めますか」は、どんな 意味ですか。",
-          "options": [
-            {
-              "text": "お弁当を 冷たく しますか。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。「温める」は、熱く する ことです。"
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "pose": "guide",
-                  "text": "もう一度 選びましょう。"
-                }
-              ]
-            },
-            {
-              "text": "お弁当を 2つ 買いますか。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。数の 話では ありません。"
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "pose": "guide",
-                  "text": "レンジを 見て、もう一度 選びましょう。"
-                }
-              ]
-            },
-            {
-              "text": "お弁当を 熱く しますか。",
-              "correct": true,
-              "then": [{ "t": "verdict", "ok": true, "text": "正解！ お弁当を 熱く します。" }]
-            }
-          ]
-        },
-        {
           "t": "tip",
           "id": "atatame"
         },
@@ -294,6 +247,68 @@
           "t": "say",
           "who": "waiter",
           "text": "%item%が 1点ですね。"
+        },
+        {
+          "t": "by-var",
+          "var": "itemid",
+          "is": "bento",
+          "set": [
+            {
+              "t": "say",
+              "who": "waiter",
+              "text": "温めますか。"
+            },
+            {
+              "t": "choice",
+              "prompt": "あなたの お弁当です。どう 答えますか。",
+              "options": [
+                {
+                  "text": "「はい、お願いします。」",
+                  "correct": true,
+                  "then": [
+                    {
+                      "t": "say",
+                      "who": "me",
+                      "text": "はい、お願いします。"
+                    },
+                    {
+                      "t": "fx",
+                      "id": "microwave-on"
+                    },
+                    {
+                      "t": "focus",
+                      "target": "microwave"
+                    },
+                    {
+                      "t": "say",
+                      "who": "waiter",
+                      "text": "少し お待ち ください。"
+                    },
+                    {
+                      "t": "unfocus"
+                    }
+                  ]
+                },
+                {
+                  "text": "「いいえ、大丈夫です。」",
+                  "correct": true,
+                  "then": [
+                    {
+                      "t": "say",
+                      "who": "me",
+                      "text": "いいえ、大丈夫です。"
+                    },
+                    {
+                      "t": "say",
+                      "who": "waiter",
+                      "text": "はい、分かりました。"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "unset": []
         },
         {
           "t": "say",
@@ -361,50 +376,48 @@
           "text": "晩ご飯と チキンを 買いました。"
         },
         {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "さて、どこで 食べますか。"
-        },
-        {
           "t": "choice",
           "prompt": "買った 晩ご飯を、どこで 食べますか。",
           "options": [
             {
-              "text": "レジの 前で 食べる。",
+              "text": "店の 中の 席（イートイン）で 食べる。",
+              "correct": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。レジの 前には、次の お客さんが 並びます。"
+                  "t": "say",
+                  "who": "me",
+                  "text": "ここで 食べます。いただきます！"
                 },
                 {
                   "t": "say",
-                  "who": "nexmax",
-                  "pose": "guide",
-                  "text": "ほかの 人の じゃまに ならない 所を 選びましょう。"
+                  "who": "me",
+                  "text": "温かくて、おいしいです。"
+                },
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "ごちそうさまでした。"
                 }
               ]
             },
             {
-              "text": "店の 中の 席（イートイン）で 食べる。",
-              "correct": true
-            },
-            {
               "text": "家に 帰って 食べる。",
-              "correct": true
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "家で、ゆっくり 食べます。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "チキンは、温かい うちに 食べましょう。",
+                  "pose": "cheer"
+                }
+              ]
             }
           ]
-        },
-        {
-          "t": "tip",
-          "id": "arukitabe"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "cheer",
-          "text": "チキンは、温かい うちに 食べましょう。"
         },
         {
           "t": "objective",

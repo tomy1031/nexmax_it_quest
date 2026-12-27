@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { runLife, startStage, stuckTell, voiceTell } from "./life-common";
+import { runLife, SHOTS, startStage, stuckTell, voiceTell } from "./life-common";
 
 /**
  * 日本の 生活「部屋を 借りる」（docs/design/25_生活のステージ2.md）。
- * 1. キーが 無い 道: 不動産屋で 条件を 書く → 間取り図 3つ → 部屋の 説明を 聞いて 打つ → 部屋で 日当たり・コンセント・
- *    となりの 音を 見つける → はじめに 払う お金を 足す → 修了証。
+ * 1. キーが 無い 道: 不動産屋で 条件を 書く → 間取り図 3つから 気に なる 部屋（B）を 選んで 理由を 書く → 部屋で
+ *    日当たり・コンセント・となりの 音を 見つける → 部屋を 決めて、その 部屋の はじめに 払う お金を 足す → 修了証。
  * 2. 声の 道（にせの 相手）と、3回 伝わらない ときに 見本を 見て 進める 道。
  */
 test("部屋を 借りる ステージを 最初から 最後まで 通す（キーが 無い 人）", async ({ page }) => {
@@ -12,6 +12,7 @@ test("部屋を 借りる ステージを 最初から 最後まで 通す（キ
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await startStage(page, "/stage/heya?fast=1");
+  let asked = 0;
   const r = await runLife(page, {
     id: "heya",
     tell: {
@@ -23,7 +24,7 @@ test("部屋を 借りる ステージを 最初から 最後まで 通す（キ
       ok: { yachin: "家賃は 5万円までです。" },
     },
     extra: {
-      "click:fudosan-staff": ["word-fudosanya", "why-heya-hoken"],
+      "click:fudosan-staff": ["word-fudosanya"],
       "click:heya-door": ["word-daidokoro", "why-heya-oto", "why-genkan"],
     },
     lines: {
@@ -33,17 +34,35 @@ test("部屋を 借りる ステージを 最初から 最後まで 通す（キ
       "ここに 1つ": "outlet",
       "テレビの 音": "wall",
       "夜は 静かだと": "room-staff",
-      家賃だけでは: "okane",
+      "いろいろな お金が": "okane",
+      "いちばん 高いです": "riyuu-henji",
+      "そうじを して": "souji",
+    },
+    // どうして その 部屋ですか（1回目は 日本語に なって いない 文 → もう 一度 聞かれる）
+    panel: async (id, mode) => {
+      if (id !== "hanasu") return false;
+      expect(mode).toBe("heyariyuu");
+      await expect(page.getByTestId("hanasu-ask")).toContainText("部屋");
+      await page.screenshot({ path: `${SHOTS}/heya-hanasu-${asked}.png` });
+      await page.getByTestId("hanasu-input").fill(["abc", "家賃が 安いからです。"][asked]!);
+      asked += 1;
+      await page.getByTestId("hanasu-send").click();
+      await page.waitForTimeout(300);
+      return true;
     },
   });
+  expect(asked).toBe(2);
   expect(r.panels).toEqual([
     "tsutaeru:heya-joken",
     "seikatsu:heya:madori",
-    "seikatsu:heya:okane",
+    "hanasu:heyariyuu",
+    "hanasu:heyariyuu",
+    "seikatsu:heya:okane-b",
     "certificate",
   ]);
-  expect(r.tips).toEqual(["heya-hon", "madori", "shikikin", "reikin", "heya-sodan"]);
-  expect(r.choices).toBe(2);
+  expect(r.tips).toEqual(["madori", "shikikin", "reikin"]);
+  // 気に なる 部屋・音・決める 部屋・いくら 要るか・もう 一度 聞く 言葉（どれも 正しい 答えは 無い）
+  expect(r.choices).toBe(5);
   expect(errors).toEqual([]);
 });
 

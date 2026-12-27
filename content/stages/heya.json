@@ -143,10 +143,6 @@
           "who": "nexmax",
           "text": "自分の 条件を 言えましたね。",
           "pose": "cheer"
-        },
-        {
-          "t": "tip",
-          "id": "heya-hon"
         }
       ]
     },
@@ -220,29 +216,294 @@
           "target": "staff"
         },
         {
-          "t": "say",
-          "who": "me",
-          "text": "Aの 部屋が いいです。"
+          "t": "choice",
+          "prompt": "どの 部屋が 気に なりますか。",
+          "options": [
+            {
+              "text": "Aの 部屋（1K・駅から 10分）",
+              "correct": true,
+              "then": [
+                {
+                  "t": "vars",
+                  "set": {
+                    "heya": "A"
+                  }
+                },
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "Aの 部屋が 気に なります。"
+                }
+              ]
+            },
+            {
+              "text": "Bの 部屋（1LDK・駅から 5分）",
+              "correct": true,
+              "then": [
+                {
+                  "t": "vars",
+                  "set": {
+                    "heya": "B"
+                  }
+                },
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "Bの 部屋が 気に なります。"
+                }
+              ]
+            },
+            {
+              "text": "Cの 部屋（1DK・駅から 25分）",
+              "correct": true,
+              "then": [
+                {
+                  "t": "vars",
+                  "set": {
+                    "heya": "C"
+                  }
+                },
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "Cの 部屋が 気に なります。"
+                }
+              ]
+            }
+          ]
         },
         {
           "t": "say",
           "who": "fudosan",
-          "text": "Aの 部屋ですね。説明します。"
+          "text": "いいですね。どうして その 部屋ですか。"
+        },
+        {
+          "t": "hanasu",
+          "id": "heyariyuu",
+          "frames": ["駅に 〇〇からです。", "家賃が 〇〇からです。", "部屋が 〇〇からです。"],
+          "model": "部屋の 形が 好きだからです。",
+          "skip": "aru",
+          "replies": {
+            "eki": {
+              "then": [
+                {
+                  "t": "by-var",
+                  "var": "heya",
+                  "is": "B",
+                  "set": [
+                    {
+                      "t": "say",
+                      "who": "fudosan",
+                      "text": "はい。3つの 中で、いちばん 駅に 近いです。"
+                    }
+                  ],
+                  "unset": [
+                    {
+                      "t": "by-var",
+                      "var": "heya",
+                      "is": "C",
+                      "set": [
+                        {
+                          "t": "say",
+                          "who": "fudosan",
+                          "text": "Cは、駅から 歩いて 25分です。"
+                        },
+                        {
+                          "t": "say",
+                          "who": "fudosan",
+                          "text": "駅に いちばん 近いのは、Bです。"
+                        }
+                      ],
+                      "unset": [
+                        {
+                          "t": "say",
+                          "who": "fudosan",
+                          "text": "はい。駅から 歩いて 10分です。"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "yasui": {
+              "then": [
+                {
+                  "t": "by-var",
+                  "var": "heya",
+                  "is": "B",
+                  "set": [
+                    {
+                      "t": "say",
+                      "who": "fudosan",
+                      "text": "Bは、3つの 中で いちばん 高いです。"
+                    },
+                    {
+                      "t": "say",
+                      "who": "fudosan",
+                      "text": "いちばん 安いのは、Cです。"
+                    }
+                  ],
+                  "unset": [
+                    {
+                      "t": "by-var",
+                      "var": "heya",
+                      "is": "C",
+                      "set": [
+                        {
+                          "t": "say",
+                          "who": "fudosan",
+                          "text": "はい。3つの 中で、いちばん 安いです。"
+                        }
+                      ],
+                      "unset": [
+                        {
+                          "t": "say",
+                          "who": "fudosan",
+                          "text": "はい。管理費を 入れて、55,000円です。"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "hiroi": {
+              "then": [
+                {
+                  "t": "by-var",
+                  "var": "heya",
+                  "is": "B",
+                  "set": [
+                    {
+                      "t": "say",
+                      "who": "fudosan",
+                      "text": "はい。居間と 台所が 広いですよ。"
+                    }
+                  ],
+                  "unset": [
+                    {
+                      "t": "by-var",
+                      "var": "heya",
+                      "is": "C",
+                      "set": [
+                        {
+                          "t": "say",
+                          "who": "fudosan",
+                          "text": "はい。食堂と 台所も あります。"
+                        }
+                      ],
+                      "unset": [
+                        {
+                          "t": "say",
+                          "who": "fudosan",
+                          "text": "Aは、部屋が 1つと 台所です。"
+                        },
+                        {
+                          "t": "say",
+                          "who": "fudosan",
+                          "text": "いちばん 広いのは、Bです。"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "aru": {
+              "then": [
+                {
+                  "t": "say",
+                  "who": "fudosan",
+                  "text": "そうですか。よく 分かりました。"
+                }
+              ]
+            },
+            "other": {
+              "again": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "fudosan",
+                  "text": "すみません。どうして その 部屋ですか。"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "t": "memo-add",
+          "id": "heya-riyuu",
+          "title": "気に なった 部屋",
+          "text": "%heya%の 部屋。%heyariyuutext%"
         },
         {
           "t": "say",
           "who": "fudosan",
-          "text": "この 部屋は 1Kで、2階に あります。"
+          "text": "では、説明します。"
         },
         {
-          "t": "say",
-          "who": "fudosan",
-          "text": "天王寺駅から、歩いて 10分です。"
-        },
-        {
-          "t": "say",
-          "who": "fudosan",
-          "text": "家賃は 5万円、管理費は 5千円です。"
+          "t": "by-var",
+          "var": "heya",
+          "is": "B",
+          "set": [
+            {
+              "t": "say",
+              "who": "fudosan",
+              "text": "この 部屋は 1LDKです。"
+            },
+            {
+              "t": "say",
+              "who": "fudosan",
+              "text": "天王寺駅から、歩いて 5分です。"
+            },
+            {
+              "t": "say",
+              "who": "fudosan",
+              "text": "家賃は 8万円、管理費は 8千円です。"
+            }
+          ],
+          "unset": [
+            {
+              "t": "by-var",
+              "var": "heya",
+              "is": "C",
+              "set": [
+                {
+                  "t": "say",
+                  "who": "fudosan",
+                  "text": "この 部屋は 1DKです。"
+                },
+                {
+                  "t": "say",
+                  "who": "fudosan",
+                  "text": "天王寺駅から、歩いて 25分です。"
+                },
+                {
+                  "t": "say",
+                  "who": "fudosan",
+                  "text": "家賃は 4万5千円、管理費は 3千円です。"
+                }
+              ],
+              "unset": [
+                {
+                  "t": "say",
+                  "who": "fudosan",
+                  "text": "この 部屋は 1Kで、2階に あります。"
+                },
+                {
+                  "t": "say",
+                  "who": "fudosan",
+                  "text": "天王寺駅から、歩いて 10分です。"
+                },
+                {
+                  "t": "say",
+                  "who": "fudosan",
+                  "text": "家賃は 5万円、管理費は 5千円です。"
+                }
+              ]
+            }
+          ]
         },
         {
           "t": "say",
@@ -250,15 +511,93 @@
           "text": "冷蔵庫と 洗濯機は、ついて いません。"
         },
         {
-          "t": "say",
-          "who": "fudosan",
-          "text": "今から、部屋を 見に 行きませんか。"
+          "t": "by-var",
+          "var": "heya",
+          "is": "B",
+          "set": [
+            {
+              "t": "memo-add",
+              "id": "listen-heya-setsumei",
+              "title": "部屋の 説明",
+              "text": "B：1LDK・駅から 歩いて 5分・家賃 8万円と 管理費 8千円・冷蔵庫と 洗濯機は ついて いない"
+            }
+          ],
+          "unset": [
+            {
+              "t": "by-var",
+              "var": "heya",
+              "is": "C",
+              "set": [
+                {
+                  "t": "memo-add",
+                  "id": "listen-heya-setsumei",
+                  "title": "部屋の 説明",
+                  "text": "C：1DK・駅から 歩いて 25分・家賃 4万5千円と 管理費 3千円・冷蔵庫と 洗濯機は ついて いない"
+                }
+              ],
+              "unset": [
+                {
+                  "t": "memo-add",
+                  "id": "listen-heya-setsumei",
+                  "title": "部屋の 説明",
+                  "text": "A：1K・駅から 歩いて 10分・家賃 5万円と 管理費 5千円・冷蔵庫と 洗濯機は ついて いない"
+                }
+              ]
+            }
+          ]
         },
         {
-          "t": "memo-add",
-          "id": "listen-heya-setsumei",
-          "title": "部屋の 説明",
-          "text": "1K・駅から 歩いて 10分・家賃 5万円と 管理費 5千円・冷蔵庫と 洗濯機は ついて いない"
+          "t": "by-var",
+          "var": "heya",
+          "is": "B",
+          "set": [
+            {
+              "t": "say",
+              "who": "fudosan",
+              "text": "Bは、今 そうじを して います。"
+            },
+            {
+              "t": "say",
+              "who": "fudosan",
+              "text": "今日は、Aの 部屋を 見られます。"
+            },
+            {
+              "t": "say",
+              "who": "fudosan",
+              "text": "くらべる ために、見に 行きませんか。"
+            }
+          ],
+          "unset": [
+            {
+              "t": "by-var",
+              "var": "heya",
+              "is": "C",
+              "set": [
+                {
+                  "t": "say",
+                  "who": "fudosan",
+                  "text": "Cは、今 そうじを して います。"
+                },
+                {
+                  "t": "say",
+                  "who": "fudosan",
+                  "text": "今日は、Aの 部屋を 見られます。"
+                },
+                {
+                  "t": "say",
+                  "who": "fudosan",
+                  "text": "くらべる ために、見に 行きませんか。"
+                }
+              ],
+              "unset": [
+                {
+                  "t": "say",
+                  "who": "fudosan",
+                  "text": "今から、部屋を 見に 行きませんか。"
+                }
+              ]
+            }
+          ]
         },
         {
           "t": "say",
@@ -393,62 +732,55 @@
         },
         {
           "t": "choice",
-          "prompt": "夜の 音が 心配です。どう しますか。",
+          "prompt": "となりの 音が 聞こえます。どう 思いますか。",
           "options": [
             {
-              "text": "何も 言わないで、部屋を 決める",
+              "text": "少し 気に なります",
+              "correct": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。住んで から 困る ことが あります。"
+                  "t": "unfocus"
+                },
+                {
+                  "t": "focus",
+                  "target": "staff"
                 },
                 {
                   "t": "say",
-                  "who": "nexmax",
-                  "text": "決める 前に、気に なる ことを 聞きましょう。",
-                  "pose": "guide"
+                  "who": "me",
+                  "text": "夜は 静かですか。"
+                },
+                {
+                  "t": "say",
+                  "who": "fudosan",
+                  "text": "はい。夜は 静かだと 聞いて います。"
                 }
               ]
             },
             {
-              "text": "不動産屋の 人に「夜は 静かですか」と 聞く",
-              "correct": true
-            },
-            {
-              "text": "かべを たたく",
+              "text": "気に なりません",
+              "correct": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。となりの 人が びっくりします。"
+                  "t": "unfocus"
+                },
+                {
+                  "t": "focus",
+                  "target": "staff"
                 },
                 {
                   "t": "say",
-                  "who": "nexmax",
-                  "text": "店の 人に 聞く ことが できます。",
-                  "pose": "guide"
+                  "who": "me",
+                  "text": "この 音なら、だいじょうぶです。"
+                },
+                {
+                  "t": "say",
+                  "who": "fudosan",
+                  "text": "夜は、もっと 静かだと 聞いて います。"
                 }
               ]
             }
           ]
-        },
-        {
-          "t": "unfocus"
-        },
-        {
-          "t": "focus",
-          "target": "staff"
-        },
-        {
-          "t": "say",
-          "who": "me",
-          "text": "夜は 静かですか。"
-        },
-        {
-          "t": "say",
-          "who": "fudosan",
-          "text": "はい。夜は 静かだと 聞いて います。"
         },
         {
           "t": "say",
@@ -499,10 +831,6 @@
           "outfit": "own"
         },
         {
-          "t": "fx",
-          "id": "okane"
-        },
-        {
           "t": "pose",
           "pose": "sit",
           "anchor": "seat"
@@ -513,18 +841,133 @@
         },
         {
           "t": "say",
-          "who": "me",
-          "text": "この 部屋に 決めます。"
+          "who": "fudosan",
+          "text": "どの 部屋に 決めますか。"
+        },
+        {
+          "t": "choice",
+          "prompt": "どの 部屋に 決めますか。",
+          "options": [
+            {
+              "text": "Aの 部屋（家賃 50,000円）",
+              "correct": true,
+              "then": [
+                {
+                  "t": "vars",
+                  "set": {
+                    "heya": "A"
+                  }
+                },
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "Aの 部屋に 決めます。"
+                },
+                {
+                  "t": "say",
+                  "who": "fudosan",
+                  "text": "ありがとう ございます。"
+                }
+              ]
+            },
+            {
+              "text": "Bの 部屋（家賃 80,000円）",
+              "correct": true,
+              "then": [
+                {
+                  "t": "vars",
+                  "set": {
+                    "heya": "B"
+                  }
+                },
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "Bの 部屋に 決めます。"
+                },
+                {
+                  "t": "say",
+                  "who": "fudosan",
+                  "text": "はい。Bの 中は、夕方に 見ましょう。"
+                }
+              ]
+            },
+            {
+              "text": "Cの 部屋（家賃 45,000円）",
+              "correct": true,
+              "then": [
+                {
+                  "t": "vars",
+                  "set": {
+                    "heya": "C"
+                  }
+                },
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "Cの 部屋に 決めます。"
+                },
+                {
+                  "t": "say",
+                  "who": "fudosan",
+                  "text": "はい。Cの 中は、夕方に 見ましょう。"
+                }
+              ]
+            }
+          ]
         },
         {
           "t": "say",
           "who": "fudosan",
-          "text": "ありがとう ございます。"
+          "text": "先に、はじめに 払う お金を 話しますね。"
+        },
+        {
+          "t": "choice",
+          "prompt": "はじめに、いくら 要ると 思いますか。",
+          "options": [
+            {
+              "text": "家賃の 1か月分",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "家賃の 1か月分だと 思います。"
+                }
+              ]
+            },
+            {
+              "text": "家賃の 3か月分",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "家賃の 3か月分だと 思います。"
+                }
+              ]
+            },
+            {
+              "text": "家賃の 5か月分",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "家賃の 5か月分だと 思います。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "fx",
+          "id": "okane"
         },
         {
           "t": "say",
           "who": "fudosan",
-          "text": "これが、はじめに 払う お金です。"
+          "text": "この 紙を 見て ください。"
         },
         {
           "t": "focus",
@@ -533,12 +976,12 @@
         {
           "t": "say",
           "who": "me",
-          "text": "えっ、家賃だけでは ないですね。"
+          "text": "わあ、いろいろな お金が あります。"
         },
         {
           "t": "say",
           "who": "nexmax",
-          "text": "部屋を 借りる とき、いろいろな お金が 要ります。",
+          "text": "部屋を 借りる とき、これが 要ります。",
           "pose": "guide"
         },
         {
@@ -567,30 +1010,74 @@
           "t": "clear-objective"
         },
         {
-          "t": "panel",
-          "id": "seikatsu",
-          "mode": "heya:okane"
+          "t": "by-var",
+          "var": "heya",
+          "is": "B",
+          "set": [
+            {
+              "t": "panel",
+              "id": "seikatsu",
+              "mode": "heya:okane-b"
+            }
+          ],
+          "unset": [
+            {
+              "t": "by-var",
+              "var": "heya",
+              "is": "C",
+              "set": [
+                {
+                  "t": "panel",
+                  "id": "seikatsu",
+                  "mode": "heya:okane-c"
+                }
+              ],
+              "unset": [
+                {
+                  "t": "panel",
+                  "id": "seikatsu",
+                  "mode": "heya:okane-a"
+                }
+              ]
+            }
+          ]
         },
         {
           "t": "focus",
           "target": "staff"
         },
         {
-          "t": "say",
-          "who": "me",
-          "text": "250,000円…… 家賃の 5か月分です！"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "山田さんは、家賃だけ 用意して 来ました。",
-          "pose": "listen"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "お金が 足りなくて、契約が できませんでした。",
-          "pose": "listen"
+          "t": "by-var",
+          "var": "heya",
+          "is": "B",
+          "set": [
+            {
+              "t": "say",
+              "who": "me",
+              "text": "400,000円…… 家賃の 5か月分です！"
+            }
+          ],
+          "unset": [
+            {
+              "t": "by-var",
+              "var": "heya",
+              "is": "C",
+              "set": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "225,000円…… 家賃の 5か月分です！"
+                }
+              ],
+              "unset": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "250,000円…… 家賃の 5か月分です！"
+                }
+              ]
+            }
+          ]
         },
         {
           "t": "say",
@@ -604,56 +1091,69 @@
           "text": "契約の 前に、大切な ことを 説明します。"
         },
         {
+          "t": "say",
+          "who": "me",
+          "text": "すみません。もう 一度 聞きたいです。"
+        },
+        {
           "t": "choice",
-          "prompt": "契約の 紙に、分からない 言葉が あります。どう しますか。",
+          "prompt": "契約の 前に、どの 言葉を もう 一度 聞きますか。",
           "options": [
             {
-              "text": "分からないまま、名前を 書く",
+              "text": "礼金",
+              "correct": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。名前を 書くと、約束に なります。"
+                  "t": "say",
+                  "who": "me",
+                  "text": "礼金は、どういう 意味ですか。"
                 },
                 {
                   "t": "say",
-                  "who": "nexmax",
-                  "text": "書く 前に できる ことを 考えましょう。",
-                  "pose": "guide"
+                  "who": "fudosan",
+                  "text": "大家さんへの お礼です。返りません。"
                 }
               ]
             },
             {
-              "text": "あとで インターネットで 調べる",
+              "text": "仲介手数料",
+              "correct": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。名前を 書いた あとでは おそいです。"
+                  "t": "say",
+                  "who": "me",
+                  "text": "仲介手数料は、どういう 意味ですか。"
                 },
                 {
                   "t": "say",
-                  "who": "nexmax",
-                  "text": "目の 前に、知って いる 人が います。",
-                  "pose": "guide"
+                  "who": "fudosan",
+                  "text": "わたしたちの 店に 払う お金です。"
                 }
               ]
             },
             {
-              "text": "その 場で「これは どういう 意味ですか」と 聞く",
-              "correct": true
+              "text": "保証会社",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "保証会社は、どういう 意味ですか。"
+                },
+                {
+                  "t": "say",
+                  "who": "fudosan",
+                  "text": "家賃を 払えない ときに 助ける 会社です。"
+                }
+              ]
             }
           ]
         },
         {
           "t": "say",
-          "who": "me",
-          "text": "すみません。これは どういう 意味ですか。"
-        },
-        {
-          "t": "say",
-          "who": "fudosan",
-          "text": "いい 質問です。1つずつ 説明しますね。"
+          "who": "nexmax",
+          "text": "名前を 書く 前に 聞くと、安心ですね。",
+          "pose": "cheer"
         },
         {
           "t": "say",
@@ -664,10 +1164,6 @@
           "t": "unfocus"
         },
         {
-          "t": "tip",
-          "id": "heya-sodan"
-        },
-        {
           "t": "todo-done",
           "id": "heya"
         },
@@ -675,15 +1171,45 @@
           "t": "word-check"
         },
         {
-          "t": "say",
-          "who": "nexmax",
-          "text": "これが、今 あなたの 住んで いる 部屋です。",
-          "pose": "cheer"
+          "t": "by-var",
+          "var": "heya",
+          "is": "B",
+          "set": [
+            {
+              "t": "say",
+              "who": "nexmax",
+              "text": "4月から、大阪で くらしますね。",
+              "pose": "cheer"
+            }
+          ],
+          "unset": [
+            {
+              "t": "by-var",
+              "var": "heya",
+              "is": "C",
+              "set": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "4月から、大阪で くらしますね。",
+                  "pose": "cheer"
+                }
+              ],
+              "unset": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "これが、今 あなたの 住んで いる 部屋です。",
+                  "pose": "cheer"
+                }
+              ]
+            }
+          ]
         },
         {
           "t": "say",
           "who": "nexmax",
-          "text": "条件・間取り・お金、自分で 決めましたね。",
+          "text": "どの 部屋に するか、自分で 決めましたね。",
           "pose": "cheer"
         },
         {

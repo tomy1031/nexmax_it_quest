@@ -4,9 +4,10 @@ import { mkdirSync } from "node:fs";
 
 /**
  * 日本の 生活「飲み会（上級）」（docs/design/08_ランチと飲み会.md §3-1b・§3-5）を 最初から 最後まで 通す。
- * 座敷に 上がる（げた箱を 押して 札を 取る・札を どう するか・「足を くずして」の 意味・部長に お礼を 声で）→ 部長の グラスが 空 → お酌（声）→ 部長の 質問に 見本なしで 答える → ラストオーダー（意味を 選ぶ・声）
- * → 伝票を 見て 割り勘の 計算 → しめの あいさつ（声）→ 札の 番号で くつを 出す → 修了証。
- * 選ぶ 問題は、1回目に わざと まちがえる（不正解が はっきり 出て、やり直せる ことを 見る）。
+ * 座敷に 上がる（げた箱を 押して 札を 取る・「足を くずして」に 部長へ お礼を 声で）→ 部長の グラスが 空（自分なら どう するか）
+ * → 乾杯の グラス・サラダ（自分なら どう するか）→ 部長の 質問に 見本なしで 答える → タブレットで 自分の 飲み物を 頼む
+ * → ラストオーダー（声）→ 伝票と「わたしが 少し 多く 払います」への 返事 → しめの あいさつ（声）→ くつを 出す → 修了証。
+ * 選ぶ 所は どれも 正しい 答えが 無い（どれを 選んでも 進み、選んだ 物で 部長と ヘンディさんの 返事が 変わる）。
  */
 
 const SHOTS = "e2e-screens";
@@ -52,51 +53,20 @@ const savedGame = (page: Page) =>
   );
 
 /**
- * 伝票が 出たら、学生が 伝票の 字の 言葉の 印を 押すまで 台本が 待つ（押すと 言葉の カードが 出て、閉じると 割り勘の 問題）。
- * 待って いる 間に、自分の 席の おしぼりの「なぜ？」も 押せる（押しても 台本の 待ちは 変わらない）。
- * （e2e/nomikai.spec.ts の 言葉の 印・e2e/lunch2.spec.ts の「なぜ？」と 同じ 形）。
- */
-async function checkSpots(page: Page, before: Play): Promise<void> {
-  expect(before.waitingFor).toBe("click:word-denpyo");
-  expect(await targets(page)).toEqual(expect.arrayContaining(["word-denpyo", "why-oshibori"]));
-  await page.waitForTimeout(1500);
-  await page.screenshot({ path: `${SHOTS}/nomikaiadv-wait-receipt.png` });
-
-  // おしぼり → 日本の なぜ？の カード。ずかんに 入る。台本は 伝票を 待った まま
-  await quest(page, "emit", "click:why-oshibori");
-  await expect(page.getByTestId("why")).toContainText("おしぼり");
-  // 座敷で げた箱と 座布団の「なぜ？」を 先に 見たので 3つ目
-  await expect(page.getByTestId("why-count")).toContainText("3 / ");
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: `${SHOTS}/nomikaiadv-why-oshibori.png` });
-  await page.getByTestId("why-close").click();
-  await expect(page.getByTestId("why")).toHaveCount(0);
-  const mid = await play(page);
-  expect(mid.sectionId).toBe(before.sectionId);
-  expect(mid.waitingFor).toBe("click:word-denpyo");
-  expect((await savedGame(page)).whys).toContain("oshibori");
-
-  // 伝票の 字 → ことばの カード（伝票）。ことばノートに 入り、閉じると 割り勘の 問題
-  await quest(page, "emit", "click:word-denpyo");
-  await expect(page.getByTestId("word-card")).toHaveAttribute("data-word", "denpyo");
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: `${SHOTS}/nomikaiadv-word-denpyo.png` });
-  await page.getByTestId("word-card-know").click();
-  await expect(page.getByTestId("word-card")).toHaveCount(0);
-  expect((await savedGame(page)).words.denpyo).toBeTruthy();
-  await expect(page.getByTestId("choice")).toBeVisible();
-}
-
-/**
- * 座敷の 入口で、げた箱を 押すまで 台本が 待つ（§3-5）。待って いる 間に、げた箱と 座布団の「なぜ？」も 押せる。
+ * 座敷の 入口で、げた箱を 押すまで 台本が 待つ（§3-5）。待って いる 間に、げた箱と おしぼりの「なぜ？」も 押せる。
  * 押すと、げた箱の 札が 1つ ぬけて、手に 木の 札（12）を 持つ。
  */
 async function checkGetabako(page: Page, before: Play): Promise<void> {
   expect(before.waitingFor).toBe("click:getabako");
-  expect(await targets(page)).toEqual(expect.arrayContaining(["getabako", "why-getabako"]));
+  expect(await targets(page)).toEqual(
+    expect.arrayContaining(["getabako", "why-getabako", "why-oshibori"]),
+  );
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${SHOTS}/nomikaiadv-zashiki-wait-getabako.png` });
-  for (const [why, word] of [["getabako", "くつ"]] as const) {
+  for (const [why, word] of [
+    ["getabako", "くつ"],
+    ["oshibori", "おしぼり"],
+  ] as const) {
     await quest(page, "emit", `click:why-${why}`);
     await expect(page.getByTestId("why")).toContainText(word);
     await page.waitForTimeout(400);
@@ -105,64 +75,52 @@ async function checkGetabako(page: Page, before: Play): Promise<void> {
     await expect(page.getByTestId("why")).toHaveCount(0);
     expect((await play(page)).waitingFor).toBe("click:getabako");
   }
-  expect((await savedGame(page)).whys).toEqual(expect.arrayContaining(["getabako"]));
+  expect((await savedGame(page)).whys).toEqual(expect.arrayContaining(["getabako", "oshibori"]));
   await quest(page, "emit", "click:getabako");
 }
 
 /**
- * 空気読み（§3-7）の 3D の 物を 押す 所。1回目は わざと まちがえた 物を 押す（判定が はっきり 出て、やり直せる ことを 見る）。
- * 待って いる 合図 → [まちがえて 押す 物, 3D に 押せる 物として 出て いる はずの 物]。
+ * タブレット（§3-7）。1ページ目で「食べ物」を 押すと ヘンディさんが ひとこと 言って、まだ 待つ。
+ * 2ページ目は 4つの 飲み物の どれを 押しても 進み、選んだ 名前が セリフに 出る。
  */
-const PICKS: Record<string, { wrong: string; all: string[]; shot: string }> = {
-  "click:toast-low": {
-    wrong: "toast-high",
-    all: ["toast-high", "toast-same", "toast-low"],
-    shot: "toast",
-  },
-  "click:plate-b3": {
-    wrong: "plate-a1",
-    all: ["plate-a1", "plate-a2", "plate-a3", "plate-b1", "plate-b2", "plate-b3"],
-    shot: "plates",
-  },
-  "click:glass-b2": {
-    wrong: "glass-b3",
-    all: ["glass-a2", "glass-a3", "glass-b1", "glass-b2", "glass-b3"],
-    shot: "glasses",
-  },
-  "click:tablet-drinks": {
-    wrong: "tablet-food",
-    all: ["tablet-drinks", "tablet-food"],
-    shot: "tablet-menu",
-  },
-  "click:tablet-ginger": {
-    wrong: "tablet-beer",
-    all: ["tablet-beer", "tablet-highball", "tablet-ginger", "tablet-oolong"],
-    shot: "tablet",
-  },
-};
-
-async function checkPick(page: Page, waiting: string): Promise<void> {
-  const pick = PICKS[waiting]!;
-  expect(await targets(page)).toEqual(expect.arrayContaining(pick.all));
+async function checkTabletMenu(page: Page): Promise<void> {
+  expect(await targets(page)).toEqual(expect.arrayContaining(["tablet-drinks", "tablet-food"]));
   await page.waitForTimeout(1500);
-  await page.screenshot({ path: `${SHOTS}/nomikaiadv-kuuki-${pick.shot}.png` });
-  await quest(page, "emit", `click:${pick.wrong}`);
-  // 判定（不正解・おしい）が 出るまで 待つ（重い ときに 見のがさないよう、毎回 確かめる）
-  let verdict: unknown = null;
-  for (let i = 0; i < 40 && !verdict; i += 1) {
-    await page.waitForTimeout(150);
-    verdict = (await play(page)).verdict;
-  }
-  expect(JSON.stringify(verdict)).toMatch(/不正解|おしい/);
-  await page.waitForTimeout(600);
-  await page.screenshot({ path: `${SHOTS}/nomikaiadv-kuuki-${pick.shot}-wrong.png` });
+  await page.screenshot({ path: `${SHOTS}/nomikaiadv-tablet-menu.png` });
+  await quest(page, "emit", "click:tablet-food");
+  await expect
+    .poll(async () => (await play(page)).line?.text ?? "")
+    .toContain("たくさん ありますよ");
+  await quest(page, "advance");
+  await expect.poll(async () => (await play(page)).waitingFor).toBe("click:tablet-drinks");
+  await quest(page, "emit", "click:tablet-drinks");
 }
+async function checkTabletDrinks(page: Page): Promise<void> {
+  expect(await targets(page)).toEqual(
+    expect.arrayContaining(["tablet-beer", "tablet-highball", "tablet-ginger", "tablet-oolong"]),
+  );
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: `${SHOTS}/nomikaiadv-tablet-drinks.png` });
+  await quest(page, "emit", "click:tablet-oolong");
+  await expect.poll(async () => (await play(page)).line?.text ?? "").toContain("%nomimono%に");
+  await expect(page.getByTestId("dialogue")).toContainText("ウーロン茶");
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${SHOTS}/nomikaiadv-tablet-done.png` });
+}
+
+/** 自分なら どう するか（どれを 選んでも 進む）。問いの はじめの 字 → 選ぶ 番号。 */
+const PICK: [string, number, string][] = [
+  ["「足を くずして", 2, "kuzushite"],
+  ["部長の グラスが 空", 0, "oshaku"],
+  ["自分の グラスを", 1, "toast"],
+  ["あなたなら、この サラダ", 1, "salad"],
+  ["部長に、何と", 0, "gochiso"],
+];
 
 const ANSWERS: Record<string, string[]> = {
   "nomikai-adv-zashiki": ["ありがとうございます。失礼します"],
   "nomikai-adv-oshaku": ["お注ぎします", "ウーロン茶をお願いします"],
   "nomikai-adv-boss": ["楽しいです", "すしが好きです", "サッカーをします"],
-  "nomikai-adv-nomimono": ["ヘンディさん、何か飲みますか"],
   "nomikai-adv-lastorder": ["大丈夫です"],
   // 1回目は お礼だけ（あいさつが 足りないので、もう一度に なる）
   "nomikai-adv-close": [
@@ -195,10 +153,9 @@ test("飲み会の 上級を 最初から 最後まで 通す", async ({ page })
   const seen = new Set<string>();
   const panels: string[] = [];
   const tips: string[] = [];
-  const wrongChoice = new Set<string>();
+  const picked: string[] = [];
   let closeRetry = false;
   let bossLines = 0;
-  const wrongPick = new Set<string>();
   // CI では ふつう 9〜13分。遅い 機械に 当たると ほかの テストも 1.6倍 ほど 遅く なり、15分を こえる ことが ある
   // （2026-12-10〜11 の 失敗 5回は ぜんぶ 15.3〜15.5分で 時間切れ）。持ち時間は 24分に する
   // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-13。オフィスなどが 日本の 3D 素材に なって のびた。確かめる 中身は 同じ）
@@ -232,31 +189,22 @@ test("飲み会の 上級を 最初から 最後まで 通す", async ({ page })
           "talk:nomikai-adv-zashiki",
           "talk:nomikai-adv-oshaku",
           "talk:nomikai-adv-boss",
-          "talk:nomikai-adv-nomimono",
           "talk:nomikai-adv-lastorder",
           "talk:nomikai-adv-close",
           "certificate:",
         ]);
-        expect(tips).toEqual([
-          "zashiki",
-          "oshaku",
-          "glass-takasa",
-          "toriwake",
-          "nomimono-kiku",
-          "last-order",
-          "kanji-host",
-        ]);
-        // 空気読み（§3-7）の 3D の 物を 押す 所 4つで、1回ずつ わざと まちがえた
-        expect([...wrongPick].sort()).toEqual(Object.keys(PICKS).sort());
-        for (const k of ["toast-up", "salad-all", "refill"]) expect(seen.has(k), k).toBe(true);
-        // 選ぶ 問題 6つ（座敷 2つ・お酌・ラストオーダー・割り勘・札の 番号）で 1回ずつ、わざと まちがえた
-        expect(wrongChoice.size).toBe(6);
+        expect(tips).toEqual(["zashiki", "oshaku", "last-order", "kanji-host"]);
+        for (const k of ["toast-up", "toast-clink", "salad-all", "refill", "receipt"])
+          expect(seen.has(k), k).toBe(true);
+        // 自分なら どう するかを 5回 選んだ。○✕は 1回も 出ない
+        expect(picked).toEqual(PICK.map((x) => x[2]));
+        expect(seen.has("verdict")).toBe(false);
+        expect(seen.has("tablet")).toBe(true);
         // 座敷: 入口の げた箱を 押した・個室の 引き戸を 開けた・座った・帰りに くつを 出した
         for (const k of [
           "spots-getabako",
           "zashiki",
           "getabako-entrance",
-          "getabako-tag",
           "room-open",
           "sit",
           "shoes-out",
@@ -266,8 +214,6 @@ test("飲み会の 上級を 最初から 最後まで 通す", async ({ page })
         expect(bossLines).toBeGreaterThan(0);
         // 初級で 見た 説明（居酒屋とは・上座）は 出ない
         expect(seen.has("basic-explain")).toBe(false);
-        // 伝票の 言葉の 印と おしぼりの「なぜ？」を 押した
-        expect(seen.has("spots-receipt")).toBe(true);
         expect(errors).toEqual([]);
         return;
       }
@@ -309,24 +255,18 @@ test("飲み会の 上級を 最初から 最後まで 通す", async ({ page })
       continue;
     }
     if (p.choice) {
-      // 1回目は わざと まちがえる（選択肢 0 は どの 問題でも 不正解）。正解は いちばん 下
-      const key = p.choice.prompt;
+      const prompt = p.choice.prompt;
+      const [, n, name] = PICK.find((x) => prompt.startsWith(x[0]))!;
       await expect(page.getByTestId("choice")).toBeVisible();
-      if (!wrongChoice.has(key)) {
-        wrongChoice.add(key);
-        await page.waitForTimeout(900);
-        await page.screenshot({ path: `${SHOTS}/nomikaiadv-choice-${wrongChoice.size}.png` });
-        await page.getByTestId("choice-0").click();
-        await page.waitForTimeout(500);
-        expect((await play(page)).verdict).toBeTruthy();
-        await page.screenshot({ path: `${SHOTS}/nomikaiadv-choice-${wrongChoice.size}-wrong.png` });
-      } else {
-        await page.getByTestId(`choice-${p.choice.options.length - 1}`).click();
-        await page.waitForTimeout(300);
-      }
+      picked.push(name);
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: `${SHOTS}/nomikaiadv-choice-${name}.png` });
+      await page.getByTestId(`choice-${n}`).click();
+      await page.waitForTimeout(300);
       continue;
     }
     if (p.verdict || p.line) {
+      if (p.verdict) seen.add("verdict");
       const text = p.line?.text ?? "";
       if (p.line?.who === "boss") {
         bossLines += 1;
@@ -342,20 +282,20 @@ test("飲み会の 上級を 最初から 最後まで 通す", async ({ page })
       // 3D の 見どころ（空の グラスと びん・店員・伝票）を 写真に 残す
       for (const [mark, name] of [
         ["お座敷です", "zashiki"],
-        ["札の 番号は", "getabako-tag"],
+        ["木の 札を 取りました", "getabako-tag"],
         ["げた箱は、店の 入口", "getabako-entrance"],
         ["たたみに 上がります", "room-open"],
         ["座布団に 座りました", "sit"],
-        ["足を くずして", "kuzusu"],
+        ["楽に 座る ことですよ", "kuzusu"],
         ["くつを はきました", "shoes-out"],
         ["びんが あります", "bottle"],
         ["ラストオーダーです", "lastorder"],
-        ["合計を 見て", "receipt"],
+        ["18,000円です", "receipt"],
         ["グラスを 上げました", "toast-up"],
-        ["同じくらい 入れました", "salad-all"],
-        ["ジンジャーエールを お願い", "hendy-order"],
-        ["乾杯。ありがとう", "toast-clink"],
-        ["お待たせ しました。ジンジャー", "refill"],
+        ["この サラダ、おいしい", "salad-all"],
+        ["ジンジャーエールに", "hendy-order"],
+        ["乾杯！ いつも", "toast-clink"],
+        ["お待たせ しました。お飲み物", "refill"],
       ] as const)
         if (text.includes(mark) && !seen.has(name)) {
           seen.add(name);
@@ -379,14 +319,13 @@ test("飲み会の 上級を 最初から 最後まで 通す", async ({ page })
         await checkGetabako(page, p);
         continue;
       }
-      if (PICKS[p.waitingFor] && !wrongPick.has(p.waitingFor)) {
-        wrongPick.add(p.waitingFor);
-        await checkPick(page, p.waitingFor);
+      if (p.waitingFor === "click:tablet-drinks") {
+        await checkTabletMenu(page);
         continue;
       }
-      if (p.waitingFor === "click:word-denpyo") {
-        seen.add("spots-receipt");
-        await checkSpots(page, p);
+      if (p.waitingFor === "tablet:chosen") {
+        seen.add("tablet");
+        await checkTabletDrinks(page);
         continue;
       }
       await quest(page, "emit", p.waitingFor);

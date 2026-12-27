@@ -6,6 +6,7 @@ import tipsJson from "../content/tips.json";
 import uiJson from "../content/ui.json";
 import wordsJson from "../content/words.json";
 import { stageFile, type Beat } from "../src/content/schema";
+import { playStage } from "./helpers/play-stage";
 
 const stage = stageFile.parse(konbiniJson);
 const beats = stage.sections.flatMap((s) => s.beats);
@@ -32,23 +33,29 @@ describe("1日目の 帰りの コンビニ（content/stages/konbini.json）", (
     }
   });
 
-  it("選ぶ 問題の まちがいは、判定（不正解）と 次に する ことを 出す", () => {
-    expect(choices).toHaveLength(2);
-    for (const c of choices) {
-      // 1つ目の 選択肢は まちがい、最後の 選択肢は 正解（ブラウザの テストが これを 使う）
-      expect(c.options[0]!.correct).toBeFalsy();
-      expect(c.options.at(-1)!.correct).toBe(true);
-      for (const o of c.options.filter((x) => !x.correct)) {
-        const then = o.then ?? [];
-        expect(then[0]).toMatchObject({ t: "verdict", ok: false });
-        expect(then.length, o.text).toBeGreaterThanOrEqual(2);
-      }
-    }
+  it("選ぶ 所は、どれを 選んでも 進む（食べる 場所は イートインも 家も）。○✕は 出さない", () => {
+    expect(choices.map((c) => c.prompt)).toEqual(["買った 晩ご飯を、どこで 食べますか。"]);
+    for (const o of choices[0]!.options) expect(o.correct, o.text).toBe(true);
+    expect(JSON.stringify(stage)).not.toContain('"verdict"');
   });
 
-  it("食べる 場所は、イートインも 家も 正解", () => {
-    const where = choices.find((c) => c.prompt.includes("どこで"))!;
-    expect(where.options.filter((o) => o.correct)).toHaveLength(2);
+  it("「温めますか」は、お弁当を 選んだ ときだけ 自分の 番で 聞かれる。はい・いいえの どちらでも 買える", async () => {
+    const PROMPT = "あなたの お弁当です。どう 答えますか。";
+    const go = (itemid: string, i: number) =>
+      playStage(stage, {
+        section: "s02-register",
+        vars: { itemid, item: "物", price: "100", total: "340" },
+        pick: { [PROMPT]: i },
+      });
+    const yes = await go("bento", 0);
+    expect(yes.filter((x) => x.includes("温めますか。"))).toHaveLength(2);
+    expect(yes.filter((x) => x === "[fx:microwave-on]")).toHaveLength(2);
+    const no = await go("bento", 1);
+    expect(no).toContain("waiter: はい、分かりました。");
+    expect(no.filter((x) => x === "[fx:microwave-on]")).toHaveLength(1);
+    const tea = await go("tea", 0);
+    expect(tea.filter((x) => x.includes("温めますか。"))).toHaveLength(1);
+    for (const out of [yes, no, tea]) expect(out.at(-1)).toBe("waiter: ありがとうございました。");
   });
 
   it("たなの 6つの 物に、名前の 言葉が ある", () => {

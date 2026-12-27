@@ -67,8 +67,14 @@ export function expected(id: string) {
       .filter((b) => b.t === "choice")
       .map((b) => [b.prompt!, b.options!.findIndex((o) => o.correct)]),
   );
+  /** どれを 選んでも 進む 問い（好み・予想）。まちがいは 無い。 */
+  const free = new Set(
+    beats
+      .filter((b) => b.t === "choice" && b.options!.every((x) => x.correct))
+      .map((b) => b.prompt!),
+  );
   const wrong = new Map<string, string[]>();
-  let ng = correct.size;
+  let ng = correct.size - free.size;
   const waits: string[] = [];
   for (const b of beats) {
     if (b.t !== "wait") continue;
@@ -79,6 +85,7 @@ export function expected(id: string) {
   }
   return {
     correct,
+    free,
     wrong,
     ng,
     waits,

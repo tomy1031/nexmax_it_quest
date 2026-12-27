@@ -95,6 +95,24 @@ const JUDGES: Record<HanasuId, Judge> = {
     if (NAKAMI.test(s) || (/あぷり/.test(s) && /(?:作|つく)/.test(s))) return "moreta";
     return ok ? "daijoubu" : "other";
   },
+  // 理由は 何でも よい。店の 人が 答えられる 3つ（駅・お金・広さ）だけ 分けて、ほかは「分かりました」
+  heyariyuu: (s) => {
+    const yasui = /(?:安い|安く|安かっ|やすい|やすく|やすかっ|家賃|やちん|お金|おかね|\d円)/.test(
+      s,
+    );
+    // 「駅から 遠いですが、安いからです。」の 理由は お金
+    if (yasui && /(?:遠い|とおい|遠く|とおく)/.test(s)) return "yasui";
+    if (
+      /(?:駅|えき|近い|近く|ちかい|ちかく|歩いて|あるいて|会社|かいしゃ|電車|便利|べんり)/.test(s)
+    )
+      return "eki";
+    if (yasui) return "yasui";
+    return /(?:広い|広く|ひろい|ひろく|大きい|大きな|おおき|台所|だいどころ|居間|食堂|しょくどう|料理|りょうり|友達|ともだち|家族|かぞく)/.test(
+      s,
+    )
+      ? "hiroi"
+      : "aru";
+  },
 };
 
 const SHIRANAI = /(?:わかり|分かり|知り|しり)ません|(?:わから|分から|知ら|しら)ない/;

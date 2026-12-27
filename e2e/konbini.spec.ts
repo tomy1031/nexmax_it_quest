@@ -5,8 +5,8 @@ import { mkdirSync } from "node:fs";
 /**
  * 1日目の 最後「帰りに コンビニ」（docs/design/12_1日目の流れ.md §1-9）を 最初から 最後まで 通す。
  * ケースから 晩ご飯を 1つ 選ぶ → レジの 横の 温かい ケースを 見る → 前の 人への「温めますか」を 聞く →
- * フライドチキンを 声で たのみ、袋と はらい方を 声で 答える → どこで 食べるかを 選ぶ → 店を 出る → 修了証。
- * 選ぶ 問題は、1回目に わざと まちがえる。
+ * 自分の お弁当を 温めるか 答える → フライドチキンを 声で たのみ、袋と はらい方を 声で 答える →
+ * どこで 食べるかを 選ぶ → 店を 出る → 修了証。選ぶ 所は、どれを 選んでも 進む。
  */
 
 const SHOTS = "e2e-screens";
@@ -75,8 +75,7 @@ test("1日目の 帰りの コンビニを 最初から 最後まで 通す", as
   const seen = new Set<string>();
   const panels: string[] = [];
   const tips: string[] = [];
-  const wrongChoice = new Set<string>();
-  let choices = 0;
+  const choices: string[] = [];
   // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-13。オフィスなどが 日本の 3D 素材に なって のびた。確かめる 中身は 同じ）
   const deadline = Date.now() + 13 * 60 * 1000; // 遅い 機械（CI）で 4分半 かかり、4分では 時間切れに なった
 
@@ -116,15 +115,11 @@ test("1日目の 帰りの コンビニを 最初から 最後まで 通す", as
           "stage1",
         );
         expect(panels).toEqual(["talk:konbini-register", "certificate:"]);
-        expect(tips).toEqual([
-          "konbini",
-          "konbini-ninki",
-          "konbini-hot",
-          "atatame",
-          "rejibukuro",
-          "arukitabe",
+        expect(tips).toEqual(["konbini", "konbini-ninki", "atatame", "rejibukuro"]);
+        expect(choices).toEqual([
+          "あなたの お弁当です。どう 答えますか。",
+          "買った 晩ご飯を、どこで 食べますか。",
         ]);
-        expect(choices).toBe(2);
         // 選んだ 物（お弁当・550円）と、声で たのんだ フライドチキン（240円）の 合計が セリフに 入った
         expect(p.vars.itemid).toBe("bento");
         expect(p.vars.price).toBe("550");
@@ -170,22 +165,17 @@ test("1日目の 帰りの コンビニを 最初から 最後まで 通す", as
       continue;
     }
     if (p.choice) {
-      // 1回目は わざと まちがえる（選択肢 0 は どの 問題でも 不正解）
+      // どれを 選んでも 進む。○✕は 出ない（同じ 問いは 1回だけ）
       const key = p.choice.prompt;
       await expect(page.getByTestId("choice")).toBeVisible();
-      if (!wrongChoice.has(key)) {
-        wrongChoice.add(key);
-        choices += 1;
-        await page.waitForTimeout(900);
-        await page.screenshot({ path: `${SHOTS}/konbini-choice-${choices}.png` });
-        await page.getByTestId("choice-0").click();
-        await page.waitForTimeout(500);
-        expect((await play(page)).verdict).toBeTruthy();
-        await page.screenshot({ path: `${SHOTS}/konbini-choice-${choices}-wrong.png` });
-      } else {
-        await page.getByTestId(`choice-${p.choice.options.length - 1}`).click();
-        await page.waitForTimeout(300);
-      }
+      expect(choices, key).not.toContain(key);
+      choices.push(key);
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: `${SHOTS}/konbini-choice-${choices.length}.png` });
+      await page.getByTestId("choice-0").click();
+      await page.waitForTimeout(500);
+      expect((await play(page)).verdict).toBeNull();
+      await page.screenshot({ path: `${SHOTS}/konbini-choice-${choices.length}-after.png` });
       continue;
     }
     // 1日目の 最後: 時計は 実際に 終えた コンビニだけを 表示し、前の 必修や 任意の ランチに 印を 付けない

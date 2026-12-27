@@ -1,7 +1,7 @@
 {
   "id": "nomikai-adv",
   "title": "日本の 生活：飲み会（上級）",
-  "subtitle": "座敷・お酌・部長との 話・割り勘・しめの あいさつを します。",
+  "subtitle": "座敷に 上がって、部長と 話します。ラストオーダーも あります。",
   "day": "05-14",
   "chapters": [
     {
@@ -161,80 +161,8 @@
         },
         {
           "t": "say",
-          "who": "me",
-          "text": "札の 番号は 12です。"
-        },
-        {
-          "t": "memo-add",
-          "id": "getabako-fuda",
-          "title": "げた箱の 札",
-          "text": "札の 番号は 12です。"
-        },
-        {
-          "t": "say",
           "who": "nexmax",
           "text": "札は、げた箱の かぎです。",
-          "pose": "guide"
-        },
-        {
-          "t": "choice",
-          "prompt": "この 札は、どう しますか。",
-          "options": [
-            {
-              "text": "げた箱の 上に 置いて おく。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。札は、帰るまで 自分で 持ちます。"
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "text": "札が ないと、くつが 出せません。",
-                  "pose": "guide"
-                }
-              ]
-            },
-            {
-              "text": "テーブルの 上に 置いて おく。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。テーブルの 上だと、忘れやすいです。"
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "text": "札は、なくさない 所に 入れます。",
-                  "pose": "guide"
-                }
-              ]
-            },
-            {
-              "text": "かばんに 入れて、帰るまで 持つ。",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解。札は、帰るまで 持ちます。"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "前に、田中さんは 札を なくしました。",
-          "pose": "guide"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "帰る とき、店の 人と くつを さがしました。",
           "pose": "guide"
         },
         {
@@ -304,48 +232,43 @@
         },
         {
           "t": "choice",
-          "prompt": "「足を くずして ください」は、どんな 意味ですか。",
+          "prompt": "「足を くずして ください」と 言われました。どう しますか。",
           "options": [
             {
-              "text": "もう 帰って ください。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。帰る 話では ありません。"
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "text": "部長は、座り方の 話を して います。",
-                  "pose": "guide"
-                }
-              ]
-            },
-            {
-              "text": "立って、あいさつ して ください。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。立たなくても いいです。"
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "text": "部長は、座り方の 話を して います。",
-                  "pose": "guide"
-                }
-              ]
-            },
-            {
-              "text": "楽に 座って ください。",
+              "text": "「はい。」と 言って、少し 待つ",
               "correct": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解。正座で なくても いいです。"
+                  "t": "say",
+                  "who": "me",
+                  "text": "はい……。"
+                }
+              ]
+            },
+            {
+              "text": "正座の ままで いる",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "わたしは、正座で だいじょうぶです。"
+                }
+              ]
+            },
+            {
+              "text": "意味を 聞く",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "「足を くずす」は、どういう 意味ですか。"
+                },
+                {
+                  "t": "say",
+                  "who": "boss",
+                  "text": "楽に 座る ことですよ。"
                 }
               ]
             }
@@ -385,7 +308,7 @@
       "title": "お酌",
       "scene": "izakaya",
       "spawn": "my-seat-stand",
-      "words": ["bucho", "oshaku", "tsugu", "ryote", "kizuku"],
+      "words": ["bucho", "oshaku", "tsugu", "ryote"],
       "beats": [
         {
           "t": "wear",
@@ -442,86 +365,112 @@
         },
         {
           "t": "choice",
-          "prompt": "部長の グラスが 空です。どう しますか。",
+          "prompt": "部長の グラスが 空です。あなたなら、どう しますか。",
           "options": [
             {
-              "text": "何も しないで、話を 続ける。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "おしい。空の グラスに 気が つきましょう。"
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "pose": "guide",
-                  "text": "先に 声を かけると、部長も うれしいです。"
-                }
-              ]
-            },
-            {
-              "text": "だまって、部長の グラスに 注ぐ。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "おしい。注ぐ 前に、一言 聞きます。"
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "pose": "guide",
-                  "text": "部長は、もう 飲まないかも しれません。"
-                }
-              ]
-            },
-            {
-              "text": "「お注ぎします。」と 声を かける。",
+              "text": "「お注ぎしましょうか。」と 聞く",
               "correct": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解。先に 声を かけてから 注ぎます。"
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "自分の 言葉で、部長に 聞いて みましょう。",
+                  "pose": "guide"
+                },
+                {
+                  "t": "panel",
+                  "id": "talk",
+                  "mode": "nomikai-adv-oshaku"
+                },
+                {
+                  "t": "fx",
+                  "id": "pour"
+                },
+                {
+                  "t": "sfx",
+                  "id": "ok"
+                },
+                {
+                  "t": "say",
+                  "who": "boss",
+                  "text": "ありがとう。じゃあ、少しだけ。"
+                }
+              ]
+            },
+            {
+              "text": "そのまま 話を 続ける",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "部長、からあげが おいしいですね。"
+                },
+                {
+                  "t": "say",
+                  "who": "boss",
+                  "text": "そうですね。わたしも 好きです。"
+                },
+                {
+                  "t": "say",
+                  "who": "boss",
+                  "text": "ビールは、自分で 注ぎますね。"
+                },
+                {
+                  "t": "fx",
+                  "id": "pour"
+                },
+                {
+                  "t": "say",
+                  "who": "boss",
+                  "text": "では、もう一度 乾杯しましょう。"
+                }
+              ]
+            },
+            {
+              "text": "小さい 声で、ヘンディさんに 聞く",
+              "correct": true,
+              "then": [
+                {
+                  "t": "focus",
+                  "target": "hendy"
+                },
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "ヘンディさん、部長の グラスが 空です。"
+                },
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "部長は、自分で 注ぐ ことが 多いですよ。"
+                },
+                {
+                  "t": "focus",
+                  "target": "seat-back"
+                },
+                {
+                  "t": "fx",
+                  "id": "pour"
+                },
+                {
+                  "t": "say",
+                  "who": "boss",
+                  "text": "では、もう一度 乾杯しましょう。"
                 }
               ]
             }
           ]
         },
         {
-          "t": "tip",
-          "id": "oshaku"
-        },
-        {
           "t": "say",
           "who": "nexmax",
-          "pose": "guide",
-          "text": "部長に 声を かけましょう。見本は ありません。"
-        },
-        {
-          "t": "panel",
-          "id": "talk",
-          "mode": "nomikai-adv-oshaku"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "部長には「お注ぎします。」が ていねいです。",
+          "text": "お酌を しない 会社も 多いです。",
           "pose": "guide"
         },
         {
-          "t": "fx",
-          "id": "pour"
-        },
-        {
-          "t": "sfx",
-          "id": "ok"
-        },
-        {
-          "t": "say",
-          "who": "boss",
-          "text": "ありがとう。%nickname%さんは、気が つきますね。"
+          "t": "tip",
+          "id": "oshaku"
         },
         {
           "t": "unfocus"
@@ -540,88 +489,84 @@
           "text": "部長が グラスを 上げました。"
         },
         {
+          "t": "choice",
+          "prompt": "自分の グラスを、どこに 出しますか。",
+          "options": [
+            {
+              "text": "部長の グラスより、少し 下",
+              "correct": true,
+              "then": [
+                {
+                  "t": "fx",
+                  "id": "toast-low"
+                },
+                {
+                  "t": "sfx",
+                  "id": "glass"
+                },
+                {
+                  "t": "say",
+                  "who": "boss",
+                  "text": "おや、低く 出して くれましたね。"
+                },
+                {
+                  "t": "say",
+                  "who": "boss",
+                  "text": "ありがとう。乾杯！"
+                }
+              ]
+            },
+            {
+              "text": "部長の グラスと、同じ 高さ",
+              "correct": true,
+              "then": [
+                {
+                  "t": "fx",
+                  "id": "toast-same"
+                },
+                {
+                  "t": "sfx",
+                  "id": "glass"
+                },
+                {
+                  "t": "say",
+                  "who": "boss",
+                  "text": "乾杯！ いつも ありがとう。"
+                }
+              ]
+            },
+            {
+              "text": "部長の グラスより、上",
+              "correct": true,
+              "then": [
+                {
+                  "t": "fx",
+                  "id": "toast-high"
+                },
+                {
+                  "t": "sfx",
+                  "id": "glass"
+                },
+                {
+                  "t": "say",
+                  "who": "boss",
+                  "text": "お、元気が いいですね。乾杯！"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "t": "say",
           "who": "nexmax",
-          "pose": "guide",
-          "text": "自分の グラスを、どの 高さで 出しますか。"
-        },
-        {
-          "t": "objective",
-          "text": "乾杯の グラスの 高さを 選ぼう",
-          "hints": ["光る グラスを クリックしましょう。", "部長の グラスと くらべて みましょう。"]
-        },
-        {
-          "t": "wait",
-          "event": "click:toast-low",
-          "else": {
-            "click:toast-high": [
-              {
-                "t": "fx",
-                "id": "toast-high"
-              },
-              {
-                "t": "verdict",
-                "ok": false,
-                "text": "おしい。部長の グラスより 上です。"
-              },
-              {
-                "t": "say",
-                "who": "nexmax",
-                "pose": "guide",
-                "text": "部長の グラスより、少し 下げて みましょう。"
-              },
-              {
-                "t": "fx",
-                "id": "toast-back"
-              }
-            ],
-            "click:toast-same": [
-              {
-                "t": "fx",
-                "id": "toast-same"
-              },
-              {
-                "t": "verdict",
-                "ok": false,
-                "text": "おしい。同じ 高さでも、失礼では ありません。"
-              },
-              {
-                "t": "say",
-                "who": "nexmax",
-                "pose": "guide",
-                "text": "もう 少し 下げると、ていねいです。"
-              },
-              {
-                "t": "fx",
-                "id": "toast-back"
-              }
-            ]
-          }
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "fx",
-          "id": "toast-low"
-        },
-        {
-          "t": "sfx",
-          "id": "glass"
-        },
-        {
-          "t": "verdict",
-          "ok": true,
-          "text": "正解。少し 下げて、乾杯します。"
+          "text": "目上の 人より 少し 下げる 人も います。",
+          "pose": "guide"
         },
         {
           "t": "say",
-          "who": "boss",
-          "text": "乾杯。ありがとう。"
-        },
-        {
-          "t": "tip",
-          "id": "glass-takasa"
+          "who": "nexmax",
+          "text": "気に しない 人も、たくさん います。",
+          "pose": "guide"
         },
         {
           "t": "fx",
@@ -680,157 +625,85 @@
         },
         {
           "t": "say",
-          "who": "hendy",
-          "text": "%nickname%さん、取り分けて くれますか。"
-        },
-        {
-          "t": "objective",
-          "text": "サラダを 押して、取り分けよう",
-          "target": "salad",
-          "arrow": true,
-          "hints": ["テーブルの 上の 大きい サラダの 皿を クリックしましょう。"]
-        },
-        {
-          "t": "wait",
-          "event": "click:salad"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "say",
           "who": "me",
-          "text": "取りばしで、サラダを 取ります。"
+          "text": "大きい サラダです。"
+        },
+        {
+          "t": "choice",
+          "prompt": "あなたなら、この サラダを どう しますか。",
+          "options": [
+            {
+              "text": "みんなの 皿に 取り分ける",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "取り分けますね。"
+                },
+                {
+                  "t": "fx",
+                  "id": "salad-all"
+                },
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "ありがとう ございます。"
+                }
+              ]
+            },
+            {
+              "text": "「取り分けましょうか。」と 聞く",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "取り分けましょうか。"
+                },
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "ありがとう。自分で 取るから、いいですよ。"
+                },
+                {
+                  "t": "fx",
+                  "id": "salad-all"
+                }
+              ]
+            },
+            {
+              "text": "自分の 分を 取る",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "いただきます。"
+                },
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "わたしも、自分で 取りますね。"
+                },
+                {
+                  "t": "fx",
+                  "id": "salad-all"
+                }
+              ]
+            }
+          ]
         },
         {
           "t": "say",
           "who": "nexmax",
-          "pose": "guide",
-          "text": "取り皿は 6まい あります。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "だれの 皿に、先に 入れますか。"
-        },
-        {
-          "t": "objective",
-          "text": "先に 入れる 取り皿を 押そう",
-          "hints": ["おくの 席は、だれの 席でしょうか。", "上の 人の 皿から 入れます。"]
-        },
-        {
-          "t": "wait",
-          "event": "click:plate-b3",
-          "else": {
-            "click:plate-a1": [
-              {
-                "t": "verdict",
-                "ok": false,
-                "text": "不正解。自分の 皿は、最後に 入れます。"
-              },
-              {
-                "t": "say",
-                "who": "nexmax",
-                "pose": "guide",
-                "text": "上の 人の 皿から、先に 入れます。"
-              }
-            ],
-            "click:plate-a2": [
-              {
-                "t": "verdict",
-                "ok": false,
-                "text": "不正解。もっと 上の 人が います。"
-              },
-              {
-                "t": "say",
-                "who": "nexmax",
-                "pose": "guide",
-                "text": "おくの 席は、だれの 席でしょうか。"
-              }
-            ],
-            "click:plate-a3": [
-              {
-                "t": "verdict",
-                "ok": false,
-                "text": "不正解。もっと 上の 人が います。"
-              },
-              {
-                "t": "say",
-                "who": "nexmax",
-                "pose": "guide",
-                "text": "おくの 席は、だれの 席でしょうか。"
-              }
-            ],
-            "click:plate-b1": [
-              {
-                "t": "verdict",
-                "ok": false,
-                "text": "不正解。もっと 上の 人が います。"
-              },
-              {
-                "t": "say",
-                "who": "nexmax",
-                "pose": "guide",
-                "text": "おくの 席は、だれの 席でしょうか。"
-              }
-            ],
-            "click:plate-b2": [
-              {
-                "t": "verdict",
-                "ok": false,
-                "text": "不正解。もっと 上の 人が います。"
-              },
-              {
-                "t": "say",
-                "who": "nexmax",
-                "pose": "guide",
-                "text": "おくの 席は、だれの 席でしょうか。"
-              }
-            ]
-          }
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "fx",
-          "id": "salad-boss"
-        },
-        {
-          "t": "verdict",
-          "ok": true,
-          "text": "正解。部長の 皿から 先に 入れます。"
-        },
-        {
-          "t": "fx",
-          "id": "salad-all"
-        },
-        {
-          "t": "say",
-          "who": "me",
-          "text": "みんなの 皿に、同じくらい 入れました。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "前に、山田さんは 自分の 皿に たくさん 取りました。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "最後の 人の 皿は、少しに なりました。"
-        },
-        {
-          "t": "tip",
-          "id": "toriwake"
+          "text": "取り分けない 会社も 多いです。",
+          "pose": "guide"
         },
         {
           "t": "say",
           "who": "boss",
-          "text": "ありがとう。おいしそうですね。"
+          "text": "この サラダ、おいしいですね。"
         },
         {
           "t": "unfocus"
@@ -864,7 +737,7 @@
     {
       "id": "a02b-order",
       "chapter": 2,
-      "title": "グラスと 注文",
+      "title": "ラストオーダー",
       "scene": "izakaya",
       "spawn": "my-seat-stand",
       "words": ["tablet", "last-order", "chumon", "heiten"],
@@ -904,107 +777,22 @@
         },
         {
           "t": "focus",
-          "target": "table"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "みんなの グラスを 見て ください。"
-        },
-        {
-          "t": "objective",
-          "text": "空の グラスを 見つけて 押そう",
-          "hints": ["グラスの 中を よく 見ましょう。", "中が 白い グラスが、空の グラスです。"]
-        },
-        {
-          "t": "wait",
-          "event": "click:glass-b2",
-          "else": {
-            "click:glass-a2": [
-              {
-                "t": "verdict",
-                "ok": false,
-                "text": "不正解。その グラスは、まだ 入って います。"
-              },
-              {
-                "t": "say",
-                "who": "nexmax",
-                "pose": "guide",
-                "text": "グラスの 中の 色を よく 見ましょう。"
-              }
-            ],
-            "click:glass-a3": [
-              {
-                "t": "verdict",
-                "ok": false,
-                "text": "不正解。その グラスは、まだ 入って います。"
-              },
-              {
-                "t": "say",
-                "who": "nexmax",
-                "pose": "guide",
-                "text": "グラスの 中の 色を よく 見ましょう。"
-              }
-            ],
-            "click:glass-b1": [
-              {
-                "t": "verdict",
-                "ok": false,
-                "text": "不正解。その グラスは、まだ 入って います。"
-              },
-              {
-                "t": "say",
-                "who": "nexmax",
-                "pose": "guide",
-                "text": "グラスの 中の 色を よく 見ましょう。"
-              }
-            ],
-            "click:glass-b3": [
-              {
-                "t": "verdict",
-                "ok": false,
-                "text": "不正解。その グラスは、まだ 入って います。"
-              },
-              {
-                "t": "say",
-                "who": "nexmax",
-                "pose": "guide",
-                "text": "グラスの 中の 色を よく 見ましょう。"
-              }
-            ]
-          }
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "verdict",
-          "ok": true,
-          "text": "正解。ヘンディさんの グラスが 空です。"
-        },
-        {
-          "t": "unfocus"
-        },
-        {
-          "t": "focus",
           "target": "hendy"
         },
         {
           "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "「何か 飲みますか。」と 声を かけましょう。"
-        },
-        {
-          "t": "panel",
-          "id": "talk",
-          "mode": "nomikai-adv-nomimono"
+          "who": "hendy",
+          "text": "あ、わたしの グラスが 空です。"
         },
         {
           "t": "say",
           "who": "hendy",
-          "text": "じゃあ、ジンジャーエールを お願いします。"
+          "text": "わたしは、ジンジャーエールに します。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "%nickname%さんも、好きな 物を どうぞ。"
         },
         {
           "t": "unfocus"
@@ -1020,16 +808,13 @@
         {
           "t": "say",
           "who": "nexmax",
-          "pose": "guide",
-          "text": "この 店は、タブレットで 注文します。"
+          "text": "この 店は、タブレットで 注文します。",
+          "pose": "guide"
         },
         {
           "t": "objective",
-          "text": "タブレットで 注文しよう",
-          "hints": [
-            "まず「飲み物」の ページを 開きましょう。",
-            "ヘンディさんは、何を 飲みたいと 言いましたか。"
-          ]
+          "text": "「飲み物」の ページを 開こう",
+          "hints": ["左の 大きい ボタンです。"]
         },
         {
           "t": "wait",
@@ -1037,15 +822,9 @@
           "else": {
             "click:tablet-food": [
               {
-                "t": "verdict",
-                "ok": false,
-                "text": "不正解。今 注文するのは、飲み物です。"
-              },
-              {
                 "t": "say",
-                "who": "nexmax",
-                "pose": "guide",
-                "text": "「飲み物」の ページを 開きましょう。"
+                "who": "hendy",
+                "text": "食べ物は、もう たくさん ありますよ。"
               }
             ]
           }
@@ -1056,56 +835,12 @@
         },
         {
           "t": "objective",
-          "text": "ヘンディさんの 飲み物を 押そう",
-          "hints": [
-            "ヘンディさんの 飲み物を 押しましょう。",
-            "ヘンディさんは、何を 飲みたいと 言いましたか。"
-          ]
+          "text": "自分が 飲みたい 物を 押そう",
+          "hints": ["4つの 中から、好きな 物を 押しましょう。"]
         },
         {
           "t": "wait",
-          "event": "click:tablet-ginger",
-          "else": {
-            "click:tablet-beer": [
-              {
-                "t": "verdict",
-                "ok": false,
-                "text": "不正解。ヘンディさんの 飲み物では ありません。"
-              },
-              {
-                "t": "say",
-                "who": "nexmax",
-                "pose": "guide",
-                "text": "ヘンディさんの 言葉を 思い出しましょう。"
-              }
-            ],
-            "click:tablet-highball": [
-              {
-                "t": "verdict",
-                "ok": false,
-                "text": "不正解。ヘンディさんの 飲み物では ありません。"
-              },
-              {
-                "t": "say",
-                "who": "nexmax",
-                "pose": "guide",
-                "text": "ヘンディさんの 言葉を 思い出しましょう。"
-              }
-            ],
-            "click:tablet-oolong": [
-              {
-                "t": "verdict",
-                "ok": false,
-                "text": "不正解。ヘンディさんの 飲み物では ありません。"
-              },
-              {
-                "t": "say",
-                "who": "nexmax",
-                "pose": "guide",
-                "text": "ヘンディさんの 言葉を 思い出しましょう。"
-              }
-            ]
-          }
+          "event": "tablet:chosen"
         },
         {
           "t": "clear-objective"
@@ -1119,13 +854,9 @@
           "id": "ok"
         },
         {
-          "t": "verdict",
-          "ok": true,
-          "text": "正解。ジンジャーエールを 注文しました。"
-        },
-        {
-          "t": "tip",
-          "id": "nomimono-kiku"
+          "t": "say",
+          "who": "me",
+          "text": "わたしは、%nomimono%に しました。"
         },
         {
           "t": "unfocus"
@@ -1145,7 +876,7 @@
         {
           "t": "say",
           "who": "waiter",
-          "text": "お待たせ しました。ジンジャーエールです。"
+          "text": "お待たせ しました。お飲み物です。"
         },
         {
           "t": "say",
@@ -1153,53 +884,9 @@
           "text": "失礼します。そろそろ ラストオーダーです。"
         },
         {
-          "t": "choice",
-          "prompt": "「ラストオーダー」は、どんな 意味ですか。",
-          "options": [
-            {
-              "text": "もう 帰って ください。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。まだ 帰らなくても いいです。"
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "pose": "guide",
-                  "text": "店員さんは、注文を 聞きに 来ました。"
-                }
-              ]
-            },
-            {
-              "text": "料理が 全部 売り切れです。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。売り切れでは ありません。"
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "pose": "guide",
-                  "text": "店員さんは、注文を 聞きに 来ました。"
-                }
-              ]
-            },
-            {
-              "text": "これが 最後の 注文です。",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解。今が 最後の 注文の 時間です。"
-                }
-              ]
-            }
-          ]
+          "t": "say",
+          "who": "me",
+          "text": "ラストオーダー……？"
         },
         {
           "t": "tip",
@@ -1267,94 +954,34 @@
           "text": "こちら、伝票です。"
         },
         {
-          "t": "say",
-          "who": "hendy",
-          "text": "今日の 幹事は、わたしです。"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "みんなで 割り勘に しましょう。"
-        },
-        {
           "t": "focus",
           "target": "receipt"
         },
         {
           "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "伝票の 合計を 見て ください。"
+          "who": "me",
+          "text": "6名で、18,000円です。"
         },
         {
-          "t": "objective",
-          "text": "伝票を 押して、合計を 見よう",
-          "target": "word-denpyo",
-          "arrow": true,
-          "hints": ["テーブルの 上の 白い 紙が 伝票です。オレンジの 印を クリックしましょう。"]
+          "t": "unfocus"
         },
         {
-          "t": "wait",
-          "event": "click:word-denpyo"
+          "t": "focus",
+          "target": "hendy"
         },
         {
-          "t": "clear-objective"
-        },
-        {
-          "t": "choice",
-          "prompt": "6名で 割り勘です。1人分は いくらですか。",
-          "options": [
-            {
-              "text": "1,800円",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。18,000円を 6名で 分けます。"
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "pose": "guide",
-                  "text": "伝票の 合計を、もう一度 見ましょう。"
-                }
-              ]
-            },
-            {
-              "text": "6,000円",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。18,000円を 6名で 分けます。"
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "pose": "guide",
-                  "text": "テーブルに いる 人を 数えて みましょう。"
-                }
-              ]
-            },
-            {
-              "text": "3,000円",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解。1人分は 3,000円です。"
-                }
-              ]
-            }
-          ]
+          "t": "say",
+          "who": "hendy",
+          "text": "今日の 幹事は、わたしです。"
         },
         {
           "t": "tip",
           "id": "kanji-host"
         },
         {
-          "t": "unfocus"
+          "t": "say",
+          "who": "hendy",
+          "text": "みんなで 割り勘に しましょう。"
         },
         {
           "t": "focus",
@@ -1366,19 +993,77 @@
           "text": "今日は、わたしが 少し 多く 払います。"
         },
         {
+          "t": "choice",
+          "prompt": "部長に、何と 言いますか。",
+          "options": [
+            {
+              "text": "「ごちそうさまです。」",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "ごちそうさまです。"
+                },
+                {
+                  "t": "say",
+                  "who": "boss",
+                  "text": "いえいえ。また 来ましょう。"
+                }
+              ]
+            },
+            {
+              "text": "「いいんですか。」",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "いいんですか。"
+                },
+                {
+                  "t": "say",
+                  "who": "boss",
+                  "text": "はい。今日は 楽しかったですから。"
+                },
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "ありがとう ございます。ごちそうさまです。"
+                }
+              ]
+            },
+            {
+              "text": "「わたしも 払います。」",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "わたしも 払います。"
+                },
+                {
+                  "t": "say",
+                  "who": "boss",
+                  "text": "じゃあ、少しだけ お願いします。"
+                },
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "はい。ごちそうさまです。"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "t": "unfocus"
         },
         {
           "t": "say",
           "who": "nexmax",
-          "pose": "guide",
-          "text": "上の 人が 多く 払う ことも あります。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "その ときは「ごちそうさまでした。」と 言います。"
+          "text": "上の 人が 多く 払う ことも あります。",
+          "pose": "guide"
         }
       ]
     },
@@ -1467,55 +1152,6 @@
           "who": "nexmax",
           "text": "帰りは、札で げた箱の 戸を 開けます。",
           "pose": "guide"
-        },
-        {
-          "t": "choice",
-          "prompt": "あなたの 札は、何番でしたか。",
-          "options": [
-            {
-              "text": "2番",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。2番では ありません。"
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "text": "メモを 開いて、札の 番号を 見ましょう。",
-                  "pose": "guide"
-                }
-              ]
-            },
-            {
-              "text": "21番",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。21番では ありません。"
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "text": "メモを 開いて、札の 番号を 見ましょう。",
-                  "pose": "guide"
-                }
-              ]
-            },
-            {
-              "text": "12番",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解。12番の げた箱から、くつを 出します。"
-                }
-              ]
-            }
-          ]
         },
         {
           "t": "fx",

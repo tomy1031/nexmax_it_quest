@@ -5,8 +5,8 @@ import { micReady, passListening, passWordPreview } from "./helpers";
 /**
  * 週末の 京都（伏見稲荷大社。docs/design/13_週ごとの並び.md §6-1）を 最初から 最後まで 通す。
  * 京都駅で 停車駅の 表と 掲示板を 読んで 電車を 選ぶ（わざと 新快速・普通を 先に 押す）→ 奈良線の のりば（わざと JR京都線を 先に）→
- * 稲荷駅の 前の 大きい 鳥居で おじぎ → 手水舎（札を 読んで 選ぶ → ひしゃくで 4回）→ 本殿で お参り（お賽銭・鈴・おじぎ 2回・手を 2回・願いごと・おじぎ）→
- * 千本鳥居で 田中さん（架空の 人）の まちがい → はしで 写真（わざと まん中を 先に）→ おみやげ → 月曜日に ヘンディさんへ 週末の 話 → 修了証。
+ * 稲荷駅の 前の 大きい 鳥居で おじぎ → 手水舎（札を 見ながら ひしゃくで 2回）→ 本殿で お参りを する か 見る かを 選ぶ（ここでは する。お賽銭・鈴・おじぎ 2回・手を 2回・願いごと・おじぎ）→
+ * 千本鳥居で 田中さん（架空の 人）が 道の まん中で 止まる → はしで 写真（わざと まん中を 先に）→ おみやげ → 月曜日に ヘンディさんへ 週末の 話 → 修了証。
  * 声あり（キーが ある 人。声の 会話の 代わりを 置く）と、声なし（書いて 伝える）の 2つ。
  */
 
@@ -38,6 +38,12 @@ const correctOf = (prompt: string) =>
     .flatMap((s) => s.beats)
     .find((b) => b.t === "choice" && b.prompt === prompt)!
     .options!.findIndex((o) => o.correct);
+/** どれを 選んでも 進む 問い（お参りを する・見る）。 */
+const free = (prompt: string) =>
+  stage.sections
+    .flatMap((s) => s.beats)
+    .find((b) => b.t === "choice" && b.prompt === prompt)!
+    .options!.every((o) => o.correct);
 
 const play = (page: Page) =>
   page.evaluate(() => (window as unknown as { __quest: { play: () => Play } }).__quest.play());
@@ -211,6 +217,7 @@ async function runStage(page: Page, voice: boolean) {
         const wrong = correctOf(key) === 0 ? 1 : 0;
         await page.getByTestId(`choice-${wrong}`).click();
         await page.waitForTimeout(500);
+        if (free(key)) continue;
         expect((await play(page)).verdict?.ok).toBe(false);
         await expect(page.getByText("不正解").first()).toBeVisible();
       } else {
@@ -317,15 +324,7 @@ async function runStage(page: Page, voice: boolean) {
 }
 
 const PANELS = ["talk:kyoto-negai", "talk:kyoto-shumatsu", "certificate:"];
-const TIPS = [
-  "fushimi-inari",
-  "inari-kaisoku",
-  "torii-rei",
-  "temizu",
-  "sanpai",
-  "shashin-manner",
-  "omiyage",
-];
+const TIPS = ["fushimi-inari", "torii-rei", "temizu", "sanpai", "shashin-manner", "omiyage"];
 // まちがえた あとは、同じ 目当てを もう一度 待つ（電車 2回・のりば 1回・写真 1回 まちがえる）
 const WAITS = [
   "click:hyo",
@@ -337,8 +336,6 @@ const WAITS = [
   "click:torii-big",
   "emote:bow",
   "click:chozuya",
-  "click:hishaku",
-  "click:hishaku",
   "click:hishaku",
   "click:hishaku",
   "click:honden",
@@ -365,8 +362,8 @@ test("週末の 京都を 最初から 最後まで 通す（声なし・書い�
   expect(r.panels).toEqual(PANELS);
   expect(r.tips).toEqual(TIPS);
   expect(r.waits).toEqual(WAITS);
-  // まちがい: 選ぶ 問題 4つ ＋ 掲示板 2つ ＋ のりば 1つ ＋ 写真 1つ
-  expect(r.verdicts.filter((v) => v.startsWith("不正解")).length).toBe(8);
+  // まちがい: 掲示板 2つ ＋ のりば 1つ ＋ 写真 1つ（お参りを する・見る は、どちらも まちがいに しない）
+  expect(r.verdicts.filter((v) => v.startsWith("不正解")).length).toBe(4);
   expect(r.verdicts.filter((v) => v.startsWith("正解")).length).toBe(2);
   // クリアが 保存される
   const saved = await page.evaluate(() => localStorage.getItem("nexmax-it-quest:game") ?? "");

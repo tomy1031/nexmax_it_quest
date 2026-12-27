@@ -4,9 +4,8 @@ import { mkdirSync } from "node:fs";
 
 /**
  * 日本の 生活「はじめての 飲み会」（docs/design/08_ランチと飲み会.md §3）を 最初から 最後まで 通す。
- * 席を 選ぶ（おくの 席＝上座を 押すと 不正解）→ 飲み物を 声で 注文 → 乾杯まで 待つ → 取りばし →
- * 食べながら 話す → 最後の 1つ → 二次会の 答え方 → お礼を 言って 帰る → 修了証。
- * 空気を 読む 所は、1回目に わざと まちがえる（不正解が はっきり 出て、やり直せる ことを 見る）。
+ * 席を 選ぶ（おくの 席＝上座を 押すと、だれの 席かを 聞いて また 選ぶ）→ 飲み物を 声で 注文 → 自分なら どう するか（乾杯の 前・取りばし・最後の 1つ・二次会）を 選ぶ →
+ * 食べながら 話す → お礼を 言って 帰る → 修了証。選ぶ 所は、どれを 選んでも 進む（○✕は 出ない。まわりの 人が 反応する）。
  */
 
 const SHOTS = "e2e-screens";
@@ -46,6 +45,14 @@ const ANSWERS: Record<string, string[]> = {
   "nomikai-leave": ["今日はありがとうございました", "お先に失礼します"],
 };
 
+/** 自分なら どう するか（選ぶ 番号）。最後の 1つは 声で 聞く 道、二次会は 行く 道を 通る。 */
+const PICK: Record<string, number> = {
+  "自分の 飲み物が 来ました。どう しますか。": 0,
+  "からあげを 自分の 皿に 取ります。どう しますか。": 0,
+  "最後の 1つです。どう しますか。": 1,
+  "二次会に さそわれました。どう 答えますか。": 1,
+};
+
 test("はじめての 飲み会を 最初から 最後まで 通す", async ({ page }) => {
   test.setTimeout(16 * 60 * 1000);
   const errors: string[] = [];
@@ -82,10 +89,9 @@ test("はじめての 飲み会を 最初から 最後まで 通す", async ({ p
   const seen = new Set<string>();
   const panels: string[] = [];
   const tips: string[] = [];
-  const wrongChoice = new Set<string>();
   let seatWrong = 0;
   let drinkRetry = false;
-  let choices = 0;
+  const choices: string[] = [];
   let askedHoliday = false;
   // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-13。オフィスなどが 日本の 3D 素材に なって のびた。確かめる 中身は 同じ）
   const deadline = Date.now() + 15 * 60 * 1000; // 遅い 機械（CI）で 7分を こえる ことが ある
@@ -146,9 +152,9 @@ test("はじめての 飲み会を 最初から 最後まで 通す", async ({ p
           () => JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}").state.foods,
         );
         expect(foods).toEqual(expect.arrayContaining(["izakaya-karaage", "edamame", "yakitori"]));
-        // 席で 2回（おく・まん中）、選ぶ 問題 4つで 1回ずつ、わざと まちがえた
+        // 席は 2回（おく・まん中）押してから 決めた。選ぶ 所は 4つ
         expect(seatWrong).toBe(2);
-        expect(choices).toBe(4);
+        expect(choices).toEqual(Object.keys(PICK));
         expect(drinkRetry).toBe(true);
         expect(errors).toEqual([]);
         return;
@@ -199,22 +205,17 @@ test("はじめての 飲み会を 最初から 最後まで 通す", async ({ p
       continue;
     }
     if (p.choice) {
-      // 1回目は わざと まちがえる（選択肢 0 は どの 問題でも 不正解）
+      // どれを 選んでも 進む。○✕は 出ない（同じ 問いは 1回だけ）
       const key = p.choice.prompt;
       await expect(page.getByTestId("choice")).toBeVisible();
-      if (!wrongChoice.has(key)) {
-        wrongChoice.add(key);
-        choices += 1;
-        await page.waitForTimeout(900);
-        await page.screenshot({ path: `${SHOTS}/nomikai-choice-${choices}.png` });
-        await page.getByTestId("choice-0").click();
-        await page.waitForTimeout(500);
-        expect((await play(page)).verdict).toBeTruthy();
-        await page.screenshot({ path: `${SHOTS}/nomikai-choice-${choices}-wrong.png` });
-      } else {
-        await page.getByTestId(`choice-${p.choice.options.length - 1}`).click();
-        await page.waitForTimeout(300);
-      }
+      expect(choices, key).not.toContain(key);
+      choices.push(key);
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: `${SHOTS}/nomikai-choice-${choices.length}.png` });
+      await page.getByTestId(`choice-${PICK[key]}`).click();
+      await page.waitForTimeout(500);
+      expect((await play(page)).verdict).toBeNull();
+      await page.screenshot({ path: `${SHOTS}/nomikai-choice-${choices.length}-after.png` });
       continue;
     }
     if (p.verdict || p.line) {
@@ -279,11 +280,13 @@ test("はじめての 飲み会を 最初から 最後まで 通す", async ({ p
         continue;
       }
       if (w === "click:seat-door" && seatWrong < 2) {
-        // 1回目は おくの 席（上座）、2回目は まん中の 席を 押す → 不正解が 出て、また 選べる
+        // 1回目は おくの 席（上座）、2回目は まん中の 席を 押す → だれの 席かを 聞いて、また 選べる
         await quest(page, "emit", seatWrong === 0 ? "click:seat-back" : "click:seat-mid");
         seatWrong += 1;
         await page.waitForTimeout(500);
-        expect((await play(page)).verdict).toBeTruthy();
+        const after = await play(page);
+        expect(after.verdict).toBeNull();
+        expect(after.line?.text).toContain(seatWrong === 1 ? "部長が" : "あとで 来る 人");
         await page.screenshot({ path: `${SHOTS}/nomikai-seat-wrong-${seatWrong}.png` });
         continue;
       }

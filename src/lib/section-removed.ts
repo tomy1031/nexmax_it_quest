@@ -29,7 +29,13 @@ export const REMOVED_SECTIONS: Readonly<Record<string, Readonly<Record<string, s
   "ido-release": {},
   "ido-shiru": {},
   irai: {},
-  kaerimichi: {},
+  // 朝と 同じ 路線の 復習（何線・時刻・のりかえ口）を 無くした。本町の ホームから 始まる
+  kaerimichi: {
+    "k01-plan": "k05-midosuji",
+    "k02-board": "k05-midosuji",
+    "k03-train-chuo": "k05-midosuji",
+    "k04-hommachi": "k05-midosuji",
+  },
   keihi: {},
   kenshin: {},
   kisha: {},
