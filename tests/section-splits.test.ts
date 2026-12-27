@@ -1,3 +1,4 @@
+import { REMOVED_SECTIONS } from "@/lib/section-removed";
 import { describe, expect, it } from "vitest";
 import bosai from "@content/stages/bosai.json";
 import denwa from "@content/stages/denwa.json";
@@ -136,5 +137,24 @@ describe("台本を 作り直して 場面が 変わった ステージ（電話
     // 「つづきから」の 場所は、今の 台本に ある
     const ids = st.sections.map((s) => s.id);
     for (const id of old) expect(ids).toContain(renamedSection(st.id, id));
+  });
+});
+
+describe("2026-12-27 の 見直しで 無くした 場面", () => {
+  const stages = import.meta.glob<{ id: string; sections: { id: string }[] }>(
+    "../content/stages/*.json",
+    { eager: true, import: "default" },
+  );
+  const idsOf = new Map(Object.values(stages).map((s) => [s.id, s.sections.map((x) => x.id)]));
+  it("無くした id は 今の 台本に 無く、つづきの 場面は 今の 台本に ある", () => {
+    for (const [stage, map] of Object.entries(REMOVED_SECTIONS)) {
+      const ids = idsOf.get(stage);
+      for (const [gone, resume] of Object.entries(map)) {
+        expect(ids, stage).toBeDefined();
+        expect(ids, `${stage} ${gone}`).not.toContain(gone);
+        expect(ids, `${stage} ${resume}`).toContain(renamedSection(stage, gone));
+        expect(resume).toBe(renamedSection(stage, resume));
+      }
+    }
   });
 });

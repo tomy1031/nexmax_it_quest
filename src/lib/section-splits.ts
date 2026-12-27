@@ -1,3 +1,5 @@
+import { REMOVED_SECTIONS } from "@/lib/section-removed";
+
 /**
  * あとから 分けた 場面。入社式の 会場（s15-hall）は、2026-12-22 に 3つに 分けた（docs/design/01_ステージ1.md）。
  * 分ける 前に 終えた 人の 記録には、新しい 場面の 印が 無い。分けた 後ろの 場面（next）に 入って いれば、
@@ -82,7 +84,8 @@ const RENAMES: Readonly<
 
 /** 保存して ある「つづきの 場面」の id を、今の 台本の id に 直す（変わって いなければ そのまま）。 */
 export function renamedSection(stageId: string, sectionId: string): string {
-  return RENAMES[stageId]?.resume[sectionId] ?? sectionId;
+  const id = RENAMES[stageId]?.resume[sectionId] ?? sectionId;
+  return REMOVED_SECTIONS[stageId]?.[id] ?? id;
 }
 
 function withRenamed(stageId: string, done: readonly string[]): readonly string[] {
