@@ -201,6 +201,12 @@
           "pose": "guide"
         },
         {
+          "t": "say",
+          "who": "nexmax",
+          "text": "縦の ときは、右の 字から 読みます。",
+          "pose": "guide"
+        },
+        {
           "t": "panel",
           "id": "inkan",
           "mode": "chumon"
