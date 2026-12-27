@@ -1,6 +1,8 @@
 import { create } from "zustand";
+import { isStageHidden } from "@/app/stage-order";
+import { useAppSettings } from "@/lib/app-settings";
 import { useGame, type WordNote } from "@/lib/store";
-import { WHYS } from "@/lib/whys";
+import { whyCount } from "@/lib/whys";
 
 /**
  * 「分かった！」の 瞬間を 残す 小さい 演出（docs/design/04_ことばと読む補助.md §11。07 の G6）。
@@ -97,10 +99,12 @@ export function watchCheers(): () => void {
     }
     if (next.whys !== prev.whys && next.whys.length > prev.whys.length) {
       push({ kind: "why" });
-      const all = WHYS.length;
-      if (prev.whys.length < all && next.whys.length >= all) milestone("why", all, true);
+      const hidden = (stage: string) => isStageHidden(useAppSettings.getState().openUntil, stage);
+      const before = whyCount(prev.whys, hidden);
+      const now = whyCount(next.whys, hidden);
+      if (before.found < now.all && now.found >= now.all) milestone("why", now.all, true);
       else {
-        const m = crossedMark(prev.whys.length, next.whys.length, WHY_MARKS);
+        const m = crossedMark(before.found, now.found, WHY_MARKS);
         if (m) milestone("why", m, false);
       }
     }

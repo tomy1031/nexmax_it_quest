@@ -8,7 +8,7 @@ import {
   watchCheers,
 } from "@/lib/cheer";
 import { useGame, type WordNote } from "@/lib/store";
-import { WHYS } from "@/lib/whys";
+import { whyCount, WHYS } from "@/lib/whys";
 import { WORDS } from "@/lib/words";
 
 /** 「分かった！」の 演出（docs/design/04_ことばと読む補助.md §11）。 */
@@ -99,5 +99,14 @@ describe("演出を 出す", () => {
     expect(useGame.getState().cheered).toEqual(
       expect.arrayContaining(["why:5", "why:10", "why:all"]),
     );
+  });
+});
+
+describe("なぜ？の 数え方", () => {
+  it("隠した ステージの 物と、もう 無い 物は 数えない。見つけた 人には 数える", () => {
+    const hidden = (stage: string) => stage === "kyuryo";
+    expect(whyCount([]).all).toBe(WHYS.length);
+    expect(whyCount([], hidden).all).toBe(WHYS.length - 3);
+    expect(whyCount(["hikareru", "mou-nai"], hidden)).toEqual({ found: 1, all: WHYS.length - 2 });
   });
 });

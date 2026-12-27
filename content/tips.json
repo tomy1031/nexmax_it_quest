@@ -1084,7 +1084,8 @@
       "more": "6月の 給料から 引かれます。去年 働いて いない 人は、2年目の 6月から 始まる ことが あります。",
       "en": "Resident tax is based on your income in the previous calendar year and is deducted from June to the following May. If you had little income before you started working, it may first appear on your payslip in June of your second year. (Osaka City, checked December 2026)",
       "image": "/img/nexmax/listen.webp",
-      "pose": "listen"
+      "pose": "listen",
+      "shelf": "komatta"
     },
     {
       "id": "madori",

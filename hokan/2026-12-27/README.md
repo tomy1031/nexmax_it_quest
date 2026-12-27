@@ -30,6 +30,6 @@ tomy さんの依頼「IT Quest の中身を、全部見直す」で外した物
 
 - **1つのステージを戻す**: 前の枝から、そのステージのファイルと、`src/app/stage-order.ts`・`src/app/StageScreen.tsx` などの登録を戻す。
   例: `git checkout hokan/2026-12-27-minaoshi-mae -- content/stages/kintai.json`
-  3D の場面と画面のプログラムは、ほかでも使うので残してある。
+  3D の場面・画面のプログラムと、そのステージだけの会話（`content/talks.json`）や資料（`content/kurashi.json` など）は、すぐ戻せるように、アプリの中に残してある（どこからも出ない）。
 - **カードや問題を1つ戻す**: `parts/` の同じ名前のファイルを開き、`value` を元のファイルの `path` の所へ入れる。絵は `img/` から `public/img/` へ戻す。
 - **全部を戻す**: 見直しのプルリクエストを取り消す（Revert）。学生の記録は、どの場合も変わらない。
