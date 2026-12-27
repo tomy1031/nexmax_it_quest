@@ -126,6 +126,8 @@ async function runShiryo(page: Page, mode: string, tag: string) {
         await page.getByTestId("shiryo-count-check").click();
         await expect(page.getByTestId("shiryo-verdict")).toHaveAttribute("data-ok", "false");
         await page.screenshot({ path: `${SHOTS}/${tag}-shiryo-count-ng.png` });
+        // 答えの ボタンは レシートの 横に 出て、下へ 隠れない
+        await expect(page.getByTestId("shiryo-count-check")).toBeInViewport({ ratio: 0.9 });
       }
       await page.getByTestId("shiryo-count-input").fill(String(expected[id]));
       await page.getByTestId("shiryo-count-check").click();
