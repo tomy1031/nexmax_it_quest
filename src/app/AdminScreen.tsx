@@ -110,7 +110,7 @@ const TABS: { id: Tab; label: UiKey }[] = [
   { id: "progress", label: "admin.tabProgress" },
   // 入社式の 自己紹介タイム（docs/design/17_自己紹介.md）
   { id: "jiko", label: "jiko.tabTitle" },
-  // 宿題（テストの 番号・書き取り・スキットの 発表。docs/design/04_ことばと読む補助.md §13）
+  // 宿題（テストの 番号・スキットの 発表。docs/design/04_ことばと読む補助.md §13）
   { id: "homework", label: "hw.tabTitle" },
   { id: "settings", label: "admin.tabSettings" },
 ];

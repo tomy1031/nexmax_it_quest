@@ -4,15 +4,14 @@ import {
   CLIENT_NAME,
   codeMatches,
   countSkit,
-  DICTATIONS,
   drawPairs,
+  HOMEWORK,
   localDay,
   setSkitStatus,
   shiftWeek,
   SKITS,
   skitsUpTo,
   skitText,
-  SPEAKS,
   SUMMARIES,
   summarySet,
   summarySets,
@@ -253,44 +252,14 @@ describe("スキット", () => {
   });
 });
 
-describe("書き取り", () => {
-  it("第3・6・8・11・14・18週。3文ずつ・30字まで", () => {
-    expect(DICTATIONS.map((d) => d.week)).toEqual([3, 6, 8, 11, 14, 18]);
-    for (const d of DICTATIONS)
-      for (const l of d.lines) expect([...l].length).toBeLessThanOrEqual(30);
-  });
-});
-
-describe("声で 言う（1分）の 質問", () => {
-  it("第9・16・24週。3つずつ・30字まで・ヒントは 文の 形だけ（＿＿ が ある）", () => {
-    expect(SPEAKS.map((k) => k.week)).toEqual([9, 16, 24]);
-    for (const k of SPEAKS) {
-      expect(k.questions).toHaveLength(3);
-      for (const q of k.questions) {
-        expect([...q.ask].length).toBeLessThanOrEqual(30);
-        expect(q.hint).toContain("＿＿");
-      }
-    }
-    expect(SPEAKS[0]!.questions[0]!.ask).toBe("ネオンモールで 何を しましたか。");
-    expect(SPEAKS[1]!.questions[0]!.ask).toBe("エラーが 起きた とき、最初に 何を しますか。");
+describe("宿題は 覚えて 教室で 確かめる 物だけ（tomy さん 2026-12-27）", () => {
+  it("材料は スキットと まとめの テストだけ（書き取り・声で 言う・聞く 練習は 宿題に しない）", () => {
+    expect(Object.keys(HOMEWORK).filter((k) => k !== "$comment")).toEqual(["skits", "summaries"]);
   });
 
-  it("第24週は 最後の 3つ（できる ように なった こと・働き方・日本で したい こと）", () => {
-    expect(SPEAKS[2]!.questions.map((q) => q.ask)).toEqual([
-      "半年で、できる ように なった ことは 何ですか。",
-      "どの 働き方が 好きですか。なぜですか。",
-      "日本で、何を したいですか。",
-    ]);
-  });
-
-  it("「半年」と 言うのは 最後の 週の 声で 言うだけ（スキット・書き取り・ほかの 週には 出ない）", () => {
-    const last = Math.max(...SPEAKS.map((k) => k.week));
-    const other = [
-      ...SKITS.flatMap((s) => [s.title, s.scene, ...s.lines.map((l) => l.text)]),
-      ...DICTATIONS.flatMap((d) => d.lines),
-      ...SPEAKS.filter((k) => k.week !== last).flatMap((k) => k.questions.map((q) => q.ask)),
-    ];
-    for (const x of other) expect(x).not.toContain("半年");
+  it("スキットで「半年」と 言わない", () => {
+    for (const x of SKITS.flatMap((s) => [s.title, s.scene, ...s.lines.map((l) => l.text)]))
+      expect(x).not.toContain("半年");
   });
 });
 
@@ -358,12 +327,6 @@ describe("宿題の 材料3（第17〜24週）", () => {
     expect(list).toHaveLength(SKITS.length);
     expect(list).toContain("mitsumori-setsumei");
     expect(skitsUpTo(19).map((s) => s.id)).not.toContain("mitsumori-setsumei");
-  });
-
-  it("書き取り6（第18週）は 3文・30字まで", () => {
-    const d = DICTATIONS.find((x) => x.id === "d18")!;
-    expect(d.week).toBe(18);
-    expect(d.lines).toHaveLength(3);
   });
 
   it("休みの 週から あとを 1週 ずらす（null は ずらさない）", () => {

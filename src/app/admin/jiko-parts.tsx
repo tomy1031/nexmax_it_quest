@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { STATUS_COLOR, STATUS_LABEL } from "@/app/admin/jiko-labels";
 import { AdminLoading } from "@/app/admin/parts";
 import type { JikoRecord, JikoStatus } from "@/lib/jiko/rules";
@@ -7,26 +7,21 @@ import { avatarPortrait } from "@/three/portrait";
 import { RubyText } from "@/ui/RubyText";
 
 /**
- * 自己紹介タイム（src/app/admin/JikoTime.tsx）と「声で 言う（1分）」（src/app/admin/KoeTime.tsx）で 使う 部品
- * （docs/design/17_自己紹介.md §3・docs/design/04_ことばと読む補助.md §14）。
+ * 自己紹介タイム（src/app/admin/JikoTime.tsx）の 部品（docs/design/17_自己紹介.md §3）。
  * 名簿・切りかえの ボタン・人を 選ぶ 前の 画面・選んだ 人の 画面（名前・同意の 文・スタート・状態の ボタン）。
  */
 
-/**
- * 名簿（状態の 札つき）。名前を 押すと その 人を 選ぶ。extra は 状態の 札の 横に 出す 物（声で 言うの「言えた」など）。
- */
+/** 名簿（状態の 札つき）。名前を 押すと その 人を 選ぶ。 */
 export function RosterList<R extends JikoRecord>({
   records,
   loaded,
   selected,
   onSelect,
-  extra,
 }: {
   records: readonly R[];
   loaded: boolean;
   selected: string | null;
   onSelect: (id: string) => void;
-  extra?: (r: R) => ReactNode;
 }) {
   return (
     <ul
@@ -60,7 +55,6 @@ export function RosterList<R extends JikoRecord>({
             >
               <RubyText text={t(STATUS_LABEL[r.status])} />
             </span>
-            {extra?.(r)}
           </button>
         </li>
       ))}
@@ -140,8 +134,6 @@ export function Ready({
   hasPrep,
   onStart,
   onStatus,
-  consent = "jiko.consent",
-  startLabel,
 }: {
   name: string;
   avatar: Parameters<typeof avatarPortrait>[0];
@@ -149,10 +141,6 @@ export function Ready({
   hasPrep: boolean;
   onStart: () => void;
   onStatus: (s: JikoStatus) => void;
-  /** 話す 前に 出す 文（声を 文字に して 残す こと）。 */
-  consent?: UiKey;
-  /** スタートの ボタンの 名前（無ければ 準備の 有無で 決める）。 */
-  startLabel?: UiKey;
 }) {
   const [face, setFace] = useState<string | null>(null);
   useEffect(() => {
@@ -204,7 +192,7 @@ export function Ready({
         <span aria-hidden className="mr-1">
           🔴
         </span>
-        <RubyText text={t(consent)} />
+        <RubyText text={t("jiko.consent")} />
       </p>
       <button
         type="button"
@@ -212,7 +200,7 @@ export function Ready({
         onClick={onStart}
         data-testid="jiko-start"
       >
-        <RubyText text={t(startLabel ?? (hasPrep ? "jiko.start" : "jiko.startPrep"))} />
+        <RubyText text={t(hasPrep ? "jiko.start" : "jiko.startPrep")} />
       </button>
       {status && (
         <div

@@ -18,7 +18,7 @@ export const PRACTICES: readonly PracticeFile[] = Object.values(LISTENINGS)
 export const practiceById = (id: string): PracticeFile | undefined =>
   PRACTICES.find((f) => f.id === id);
 
-/** 週ごとの かたまり（一覧の 画面と 宿題の 一覧）。 */
+/** 週ごとの かたまり（一覧の 画面）。 */
 export function practiceWeeks(
   files: readonly PracticeFile[] = PRACTICES,
 ): { week: number; files: PracticeFile[] }[] {

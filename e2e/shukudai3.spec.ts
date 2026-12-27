@@ -5,7 +5,7 @@ import { openGate, typeReading } from "./wtest-gate";
 /**
  * 宿題の 材料3（第17〜24週。docs/design/04_ことばと読む補助.md §15・05_先生の画面.md §15）。
  * 1. 学生: まとめの テスト5・6 の 札 → まとめの テスト6（番号 → 30問 → 100点）→ スキット「見積もりの 説明」→ チームの 発表の カード（企画シートの ファイル → 担当を 選ぶ → 印刷）。
- * 2. 先生: 休みの 週で 1週 ずらす・書き取り6・第24週の 声で 言う（キーが 無い 道で 先生が 読む）・半年の 記録の 表。
+ * 2. 先生: 休みの 週で 1週 ずらす・半年の 記録の 表。
  */
 
 const SHOTS = "e2e-screens";
@@ -162,14 +162,13 @@ const score = (id: number, profile: string, name: string, test: string, n: numbe
   judge: "rule",
 });
 
-test("先生: 休みの 週・書き取り6・第24週の 声で 言う・半年の 記録の 表", async ({ page }) => {
+test("先生: 休みの 週・半年の 記録の 表", async ({ page }) => {
   test.setTimeout(3 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.addInitScript(
     ([p1, p2, answers]) => {
       const w = window as unknown as Record<string, unknown>;
-      w.__fakeSpeak = [];
       w.__fakeProgress ??= {
         admin: true,
         rows: [],
@@ -202,26 +201,6 @@ test("先生: 休みの 週・書き取り6・第24週の 声で 言う・半年
             skit_id: "mitsumori-setsumei",
             status: "again",
             updated_at: "2027-05-21T02:00:00Z",
-          },
-        ],
-        koeRows: [
-          {
-            profile_id: p1,
-            set_id: "k24",
-            record: {
-              id: p1,
-              name: "ソク",
-              status: "done",
-              prep: null,
-              turns: [
-                { q: "dekiru", heard: "メールを 書く ことが できます" },
-                { q: "nihon", heard: "日本で 働きたいです" },
-              ],
-              history: [],
-              spokeAt: "2027-06-18T03:00:00Z",
-              grade: "ok",
-              gradedAt: "2027-06-18T03:01:00Z",
-            },
           },
         ],
       };
@@ -258,13 +237,6 @@ test("先生: 休みの 週・書き取り6・第24週の 声で 言う・半年
     .getByTestId("admin-hw-holiday")
     .screenshot({ path: `${SHOTS}/shukudai3-05-holiday.png` });
 
-  // 書き取り6（第18週。ずらした ので 第19週と 出る）
-  const dictPick = page.getByTestId("admin-hw-dict-pick");
-  await expect(dictPick.locator('option[value="d18"]')).toContainText("第19週");
-  await dictPick.selectOption("d18");
-  await page.getByTestId("admin-hw-dict-show").click();
-  await expect(page.getByTestId("admin-hw-dict")).toContainText("議事録");
-
   // まとめの テスト6: くじは 発表が 済んだ スキット 全部から
   await page.getByTestId("admin-hw-test").selectOption("m6");
   await page.getByTestId("admin-hw-skit-draw").click();
@@ -274,25 +246,6 @@ test("先生: 休みの 週・書き取り6・第24週の 声で 言う・半年
   await page.reload();
   await page.getByTestId("admin-tab-homework").click();
   await expect(page.getByTestId("admin-hw-holiday-pick")).toHaveValue("15");
-
-  // 第24週の 声で 言う（キーが 無い → 先生が 質問を 読む）
-  await page.getByTestId("admin-hw-koe-pick").selectOption("k24");
-  await expect(page.getByTestId("admin-hw-koe-qs")).toContainText("なぜですか");
-  await page.getByTestId("admin-hw-koe-open").click();
-  await expect(page.getByTestId("koe-time")).toBeVisible();
-  await expect(page.getByTestId("koe-set")).toHaveValue("k24");
-  await expect(page.getByTestId("koe-nokey")).toBeVisible();
-  await page.locator('[data-testid=jiko-roster-row][data-name="ダラ"]').click();
-  await expect(page.getByTestId("jiko-ready-name")).toHaveText("ダラ");
-  await page.getByTestId("jiko-start").click();
-  await expect(page.getByTestId("jiko-session")).toHaveAttribute("data-phase", "manual");
-  for (const ask of ["できる", "なぜですか", "したいですか"]) {
-    await expect(page.getByTestId("jiko-session-question")).toContainText(ask);
-    await page.getByTestId("jiko-session-next").click();
-  }
-  await expect(page.getByTestId("koe-grade")).toBeVisible();
-  await page.getByTestId("koe-grade-again").click();
-  await expect(page.getByTestId("koe-grade-again")).toHaveAttribute("aria-pressed", "true");
 
   // 半年の 記録の 表（クラスの 進み具合 → 半年の 記録）
   await page.goto("/admin");
@@ -319,18 +272,15 @@ test("先生: 休みの 週・書き取り6・第24週の 声で 言う・半年
     "data-score",
     "75",
   );
-  // スキット・声で 言う
+  // スキット
   await expect(
     sok.getByTestId("admin-rec-cell-skit-nyukan").locator("[data-status]"),
   ).toHaveAttribute("data-status", "ok");
   await expect(
     dara.getByTestId("admin-rec-cell-skit-mitsumori-setsumei").locator("[data-status]"),
   ).toHaveAttribute("data-status", "again");
-  await expect(sok.getByTestId("admin-rec-cell-koe-k24")).toContainText("働きたい");
-  await expect(sok.getByTestId("admin-rec-cell-koe-k24").locator("[data-grade]")).toHaveAttribute(
-    "data-grade",
-    "ok",
-  );
+  // 列は 単語 テスト23・まとめの テスト6・スキット9 だけ（声で 言うの 列は 無い）
+  await expect(sok.locator('[data-testid^="admin-rec-cell-"]')).toHaveCount(23 + 6 + 9);
   // ずらした 週が 列の 名前にも 出る（まとめの テスト6 は 第25週）
   await expect(table).toContainText("25");
   await page.getByTestId("admin-rec").screenshot({ path: `${SHOTS}/shukudai3-06-record.png` });

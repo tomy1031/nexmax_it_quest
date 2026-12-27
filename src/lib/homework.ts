@@ -1,14 +1,6 @@
 import { CLIENT_NAME as CLIENT } from "@/lib/clients";
 import homeworkJson from "@content/homework.json";
-import type {
-  Dictation,
-  HomeworkData,
-  Skit,
-  SpeakSet,
-  SummaryTest,
-  WordEntry,
-  WordSet,
-} from "@/content/schema";
+import type { HomeworkData, Skit, SummaryTest, WordEntry, WordSet } from "@/content/schema";
 import {
   HAS_KANJI,
   meaningOptions,
@@ -27,8 +19,7 @@ export { codeMatches, localDay, testCode };
  * - 単語 テスト・まとめの テストは、先生が 教室で 言う「テストの 番号」（4けた）を 入れた 日だけ 受けられる。
  *   番号は テストと 日付から 決まる（DB が 要らない）。家で 受ける 練習（今日の 5問）とは 分ける。
  * - スキット: 台本を 覚えて、教室で ペアで 言う。役は 当日 くじで 決める（両方の 役を 覚える）。
- * - 書き取り: 先生が 読む 3文を 紙に 書く（アプリに 入力させない）。
- * - 声で 言う（1分）: 先生の 端末で 1人ずつ、自分が した ことを 言う（§14。画面は src/app/admin/KoeTime.tsx）。
+ * 声を 使う 宿題と、AIで 片付く 宿題は 出さない（tomy さん 2026-12-27）。
  */
 
 export const HOMEWORK = homeworkJson as HomeworkData;
@@ -64,13 +55,9 @@ export function summarySets(m: SummaryTest, sets: readonly WordSet[] = WORD_SETS
 }
 
 export const SKITS: Skit[] = HOMEWORK.skits.map(skitWithClient);
-export const DICTATIONS: Dictation[] = HOMEWORK.dictations;
 export const SUMMARIES: Summary[] = HOMEWORK.summaries.map((m) => ({ ...m, sets: summarySets(m) }));
-export const SPEAKS: SpeakSet[] = HOMEWORK.speaks ?? [];
-export const speakById = (id: string) => SPEAKS.find((k) => k.id === id);
 
 export const skitById = (id: string) => SKITS.find((s) => s.id === id);
-export const dictationById = (id: string) => DICTATIONS.find((d) => d.id === id);
 export const summaryById = (id: string) => SUMMARIES.find((m) => m.id === id);
 
 // ── テストの 番号（先生が 開いた 時だけ 受けられる） ──

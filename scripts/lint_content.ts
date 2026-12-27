@@ -251,7 +251,7 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/word-sets.json", wordSetsFile],
   // IDO の スマホの 画面（docs/design/19_案件の構成.md §23-3）
   ["content/ido.json", idoFile],
-  // 宿題の 材料（スキット・書き取り・まとめの テスト。docs/design/04_ことばと読む補助.md §13）
+  // 宿題の 材料（スキット・まとめの テスト。docs/design/04_ことばと読む補助.md §13）
   ["content/homework.json", homeworkFile],
   // お客さまの 会社の 名前（仮の 名前。台本の %client%）
   ["content/clients.json", clientsFile],
@@ -2308,14 +2308,10 @@ for (const [path, data] of parsed) {
           `content/homework.json: スキット「${sk.id}」（第${sk.week}週）に「報告・連絡・相談」が 出る`,
         );
     });
+    // 「半年」とは 言わない（オープニングや 途中の 宿題では 長さを 言わない）
+    if ([sk.title, sk.scene, ...sk.lines.map((l) => l.text)].some((x) => x.includes("半年")))
+      errors.push(`content/homework.json: スキット「${sk.id}」に「半年」が 出る`);
   }
-  for (const d of hw?.dictations ?? [])
-    d.lines.forEach((l, i) => {
-      if (len30(l) > SAY_MAX)
-        errors.push(
-          `content/homework.json: 書き取り「${d.id}」の ${i + 1}文目が ${SAY_MAX}字を こえる`,
-        );
-    });
   for (const m of hw?.summaries ?? []) {
     if (!m.sets && !m.upTo)
       errors.push(`content/homework.json: まとめの テスト「${m.id}」に sets か upTo が 要る`);
@@ -2327,41 +2323,6 @@ for (const [path, data] of parsed) {
       if (!setIds.has(id))
         errors.push(`content/homework.json: まとめの テスト「${m.id}」の セット「${id}」が 無い`);
   }
-  // 声で 言う（1分）の 質問（docs/design/04_ことばと読む補助.md §14）
-  const speakIds = new Set<string>();
-  for (const k of hw?.speaks ?? []) {
-    if (speakIds.has(k.id))
-      errors.push(`content/homework.json: 声で 言う「${k.id}」が 重なって いる`);
-    speakIds.add(k.id);
-    const qids = new Set<string>();
-    for (const q of k.questions) {
-      if (qids.has(q.id))
-        errors.push(
-          `content/homework.json: 声で 言う「${k.id}」の 質問「${q.id}」が 重なって いる`,
-        );
-      qids.add(q.id);
-      if (len30(q.ask) > SAY_MAX)
-        errors.push(
-          `content/homework.json: 声で 言う「${k.id}」の「${q.id}」が ${SAY_MAX}字を こえる`,
-        );
-    }
-  }
-  // 「半年」と 言って よいのは、いちばん 最後の 週の 声で 言うだけ（§15。オープニングや 途中の 宿題では 言わない）
-  const lastWeek = Math.max(0, ...(hw?.speaks ?? []).map((k) => k.week));
-  const halfYear = [
-    ...(hw?.skits ?? []).flatMap((sk) => [
-      [`スキット「${sk.id}」`, [sk.title, sk.scene, ...sk.lines.map((l) => l.text)]] as const,
-    ]),
-    ...(hw?.dictations ?? []).map((d) => [`書き取り「${d.id}」`, d.lines] as const),
-    ...(hw?.speaks ?? [])
-      .filter((k) => k.week !== lastWeek)
-      .map((k) => [`声で 言う「${k.id}」`, [k.title, ...k.questions.map((q) => q.ask)]] as const),
-  ];
-  for (const [where, list] of halfYear)
-    if (list.some((x) => x.includes("半年")))
-      errors.push(
-        `content/homework.json: ${where}に「半年」が 出る（最後の 週の 声で 言うだけに する）`,
-      );
   // どの 文にも 出て こない ことばは、押す 所が 無い（注意だけ）
   const all = texts
     .filter((x) => !/^content\/(words|dict)\.json/.test(x.where))

@@ -21,7 +21,7 @@ function BestBar({ best }: { best: number }) {
   );
 }
 
-/** 週ごとの 札（一覧の 画面と、宿題の 一覧で 使う）。 */
+/** 週ごとの 札（一覧の 画面）。 */
 export function ListenWeeks() {
   const [, navigate] = useLocation();
   const stages = useGame((s) => s.stages);
