@@ -728,6 +728,14 @@
     "value": "不正解です。あと %n%つ 要ります。"
   },
   {
+    "path": "/text/marine.pokerThink",
+    "value": "先輩の 数字と ちがいます。どう しますか。"
+  },
+  {
+    "path": "/text/marine.pokerAskWhy",
+    "value": "どうして その 数字か、理由を 聞く"
+  },
+  {
     "path": "/text/keihi.modori",
     "value": "もどって きた 申請書"
   },

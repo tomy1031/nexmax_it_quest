@@ -142,6 +142,30 @@
     }
   },
   {
+    "path": "/poker/awaseru",
+    "value": "だまって、先輩の 数字に 合わせる"
+  },
+  {
+    "path": "/poker/awaseruNg",
+    "value": "不正解です。数字が ちがうのは、失敗では ありません。理由を 聞きましょう。"
+  },
+  {
+    "path": "/poker/rounds[id=kijun]/after",
+    "value": "none"
+  },
+  {
+    "path": "/poker/rounds[id=login]/after",
+    "value": "none"
+  },
+  {
+    "path": "/poker/rounds[id=kyuyo]/after",
+    "value": "ask"
+  },
+  {
+    "path": "/poker/rounds[id=shift]/after",
+    "value": "why"
+  },
+  {
     "path": "/poker/rounds[id=jisseki]",
     "value": {
       "id": "jisseki",

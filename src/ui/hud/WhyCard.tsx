@@ -1,7 +1,8 @@
 import { useEffect } from "react";
+import { useWhyList } from "@/app/use-whys";
 import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
-import { BASHO, isBasho, NAZE, whyById } from "@/lib/whys";
+import { isBasho, whyById } from "@/lib/whys";
 import { playActions, usePlay } from "@/stages/play-store";
 import { RubyText } from "@/ui/RubyText";
 import { TipView } from "@/ui/hud/TipCard";
@@ -17,7 +18,7 @@ export function WhyCard() {
   const why = id ? whyById(id) : undefined;
   const basho = Boolean(id && isBasho(id));
   // 町の 場所と 日本の なぜ？は、ずかんの 別の たなに 集まる（数も 別に 出す）
-  const found = useGame((s) => s.whys.filter((w) => isBasho(w) === basho).length);
+  const { list, found } = useWhyList(basho ? "basho" : "why");
   useEffect(() => {
     if (why) useGame.getState().findWhy(why.id);
   }, [why]);
@@ -39,7 +40,7 @@ export function WhyCard() {
             <RubyText
               text={t(basho ? "basho.found" : "why.found", {
                 n: found,
-                all: (basho ? BASHO : NAZE).length,
+                all: list.length,
               })}
             />
           </p>
