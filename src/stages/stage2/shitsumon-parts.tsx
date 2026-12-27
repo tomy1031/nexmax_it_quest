@@ -101,7 +101,7 @@ function drawTerminal(
     ctx.fillStyle = "#1f2328";
     ctx.font = `700 ${fs * 0.85}px ui-monospace, Menlo, monospace`;
     ctx.fillText("localhost:5173", bx + bw * 0.05, by + bh * 0.085);
-    ctx.fillStyle = "#2f5d8a";
+    ctx.fillStyle = "#7a4a2e";
     ctx.fillRect(bx, by + bh * 0.12, bw, bh * 0.2);
     ctx.fillStyle = "#ffffff";
     ctx.font = `800 ${fs * 1.4}px ${FONT_FAMILY}`;
@@ -115,7 +115,7 @@ function drawTerminal(
     ctx.fillStyle = "#3f7fc0";
     roundRect(ctx, bx + bw * 0.18, by + bh * 0.45, bw * 0.18, bh * 0.27, bh * 0.03);
     ctx.fill();
-    ctx.fillStyle = "#e08a3c";
+    ctx.fillStyle = "#b8571c";
     roundRect(ctx, bx + bw * 0.55, by + bh * 0.5, bw * 0.38, bh * 0.14, bh * 0.04);
     ctx.fill();
     ctx.fillStyle = "#ffffff";
