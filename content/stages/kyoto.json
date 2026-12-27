@@ -847,7 +847,7 @@
         },
         {
           "t": "say",
-          "who": "staff",
+          "who": "waiter",
           "text": "いらっしゃいませ。"
         },
         {
@@ -861,7 +861,7 @@
         },
         {
           "t": "say",
-          "who": "staff",
+          "who": "waiter",
           "text": "ありがとう ございました。"
         },
         {
