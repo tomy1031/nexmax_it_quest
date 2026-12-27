@@ -20,6 +20,9 @@ const NOT_SOURCES = new Set([
   "content/cert-retired.json",
 ]);
 
+/** 画面の 文（ui.json）の うち、学生が 見ない もの（先生の 画面・もう 無い 区役所と 銀行の 場面）。 */
+const NOT_STUDENT_UI = /^(admin|hw|rec|yakusho|ginko|kform|pin)\./;
+
 function filesIn(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? filesIn(`${dir}/${e.name}`) : [`${dir}/${e.name}`],
@@ -40,7 +43,11 @@ const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const TEXTS = filesIn("content")
   .filter((f) => f.endsWith(".json") && !NOT_SOURCES.has(f))
-  .flatMap((f) => stringsOf(JSON.parse(readFileSync(f, "utf8"))))
+  .flatMap((f) => {
+    const data = JSON.parse(readFileSync(f, "utf8")) as { text?: Record<string, string> };
+    if (f !== "content/ui.json") return stringsOf(data);
+    return Object.entries(data.text ?? {}).flatMap(([k, v]) => (NOT_STUDENT_UI.test(k) ? [] : [v]));
+  })
   .map(squash);
 const ALL = TEXTS.join("\n");
 const VAR = /%[a-zA-Z0-9]+%/;

@@ -1077,23 +1077,6 @@
       "exampleEn": "I ask my senior colleague when I don't understand something."
     },
     {
-      "id": "kongo",
-      "word": "今後",
-      "icon": "⏭️",
-      "img": "kongo.webp",
-      "easy": "これから 先の ことです。",
-      "en": "from now on",
-      "kind": "work",
-      "jlpt": "N3",
-      "used": {
-        "text": "今後の ことは、冨永先生から お話が あります。",
-        "where": "入社初日",
-        "en": "Tominaga-sensei will talk about what happens from now on."
-      },
-      "example": "今後の 仕事の 予定を 確認します。",
-      "exampleEn": "I will check the upcoming work schedule."
-    },
-    {
       "id": "timing",
       "word": "タイミング",
       "icon": "⏱️",
@@ -3807,18 +3790,6 @@
       "exampleEn": "When my number is called, I go to the counter."
     },
     {
-      "id": "bangofuda",
-      "word": "番号札",
-      "icon": "🎫",
-      "img": "bangofuda.webp",
-      "easy": "順番を 待つ ための、番号が 書いて ある 紙です。",
-      "en": "number ticket (for waiting your turn)",
-      "kind": "life",
-      "jlpt": "N3",
-      "example": "入口の 機械で 番号札を 取って 待ちます。",
-      "exampleEn": "I take a number ticket from the machine at the entrance and wait."
-    },
-    {
       "id": "jusho",
       "word": "住所",
       "icon": "🏠",
@@ -5711,30 +5682,6 @@
       "exampleEn": "Everyone worked together and the site was completed."
     },
     {
-      "id": "torihiki",
-      "word": "取引",
-      "icon": "🤝",
-      "img": "torihiki.webp",
-      "easy": "お金や 物を やりとり する ことです。",
-      "en": "transaction (giving or receiving money or goods)",
-      "kind": "work",
-      "jlpt": "N2",
-      "example": "銀行の 取引の 記録が 通帳に 残ります。",
-      "exampleEn": "Records of bank transactions remain in the bankbook."
-    },
-    {
-      "id": "kinmusaki",
-      "word": "勤務先",
-      "icon": "🏢",
-      "img": "kinmusaki.webp",
-      "easy": "自分が 働いて いる 会社の ことです。",
-      "en": "workplace / employer",
-      "kind": "work",
-      "jlpt": "N2",
-      "example": "申込書に 勤務先の 会社の 名前を 書きます。",
-      "exampleEn": "I write my employer's company name on the application form."
-    },
-    {
       "id": "kyoka",
       "word": "許可",
       "icon": "🟢",
@@ -6034,19 +5981,6 @@
       },
       "example": "歩行者用の 信号が 青に なりました。",
       "exampleEn": "The pedestrian traffic light turned green."
-    },
-    {
-      "id": "jukyochi",
-      "word": "住居地",
-      "forms": ["住居"],
-      "icon": "🏠",
-      "img": "jukyochi.webp",
-      "easy": "いま 住んで いる 場所・住所の ことです。",
-      "en": "residential address",
-      "kind": "life",
-      "jlpt": "N2",
-      "example": "在留カードの うらに 住居地が 書かれます。",
-      "exampleEn": "Your residential address is written on the back of your residence card."
     },
     {
       "id": "inai",
