@@ -7,7 +7,7 @@ import { playStage } from "./helpers/play-stage";
  * 生活の ステージの「自分なら どう する？」「どうしてだと 思う？」。
  * どの 答えを 選んでも、○✕が 出ないで、その 場面の 終わりまで 進む ことを、本物の runner で 確かめる。
  */
-const STAGES = ["hanami", "nomikai-adv", "kaerimichi", "heya", "nara", "kobe", "kyoto"];
+const STAGES = ["hanami", "nomikai-adv", "kaerimichi", "heya", "nara", "kobe", "kyoto", "gomi"];
 const read = (id: string) =>
   JSON.parse(readFileSync(`content/stages/${id}.json`, "utf8")) as StageFile;
 
