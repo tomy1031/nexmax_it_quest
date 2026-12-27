@@ -34,31 +34,33 @@ describe("はじめての 飲み会（content/stages/nomikai.json）", () => {
       for (const w of s.words ?? []) expect(words.has(w), w).toBe(true);
   });
 
-  it("空気を 読む 問題は 4つ。まちがいの 選択肢は、判定（不正解・おしい）と 次に する ことを 出す", () => {
+  it("自分なら どう するかを 選ぶ 所は 4つ。どれを 選んでも 進み、まわりの 人の 反応が ある（○✕は 出さない）", () => {
     expect(choices).toHaveLength(4);
-    for (const c of choices) {
-      expect(c.options.some((o) => o.correct)).toBe(true);
-      for (const o of c.options.filter((x) => !x.correct)) {
-        const then = o.then ?? [];
-        expect(then[0]).toMatchObject({ t: "verdict", ok: false });
-        expect(then.length, o.text).toBeGreaterThanOrEqual(2);
+    for (const c of choices)
+      for (const o of c.options) {
+        expect(o.correct, o.text).toBe(true);
+        expect((o.then ?? []).length, o.text).toBeGreaterThan(0);
       }
-    }
+    expect(JSON.stringify(stage)).not.toContain('"verdict"');
   });
 
-  it("二次会は、行くのも ていねいに 帰るのも 正解（行かない ことを まちがいに しない）", () => {
+  it("二次会は、行くのも 帰るのも 選べる（行かない ことを まちがいに しない）", () => {
     const nijikai = choices.find((c) => c.prompt.includes("二次会"))!;
-    const ok = nijikai.options.filter((o) => o.correct).map((o) => o.text);
-    expect(ok).toHaveLength(2);
-    expect(ok.some((x) => x.includes("失礼します"))).toBe(true);
+    expect(nijikai.options.map((o) => o.text)).toEqual([
+      "「行きません。」",
+      "「はい、行きたいです。」",
+      "「明日 早いので、今日は 失礼します。」",
+    ]);
   });
 
-  it("席を 選ぶ 所は、おくの 席（上座）と まん中の 席を 押すと 不正解が 出て、また 選べる", () => {
+  it("席を 選ぶ 所は、おくの 席（上座）と まん中の 席を 押すと、だれの 席かを 聞いて、また 選べる", () => {
     const wait = beats.find((b) => b.t === "wait" && b.event === "click:seat-door");
     const other = (wait as Extract<Beat, { t: "wait" }>).else!;
     expect(Object.keys(other).sort()).toEqual(["click:seat-back", "click:seat-mid"]);
     for (const list of Object.values(other))
-      expect(list[0]).toMatchObject({ t: "verdict", ok: false });
+      expect(list.some((b) => b.t === "say" && b.text.includes("席"))).toBe(true);
+    // 気に しない 会社も 多い ことを 言う（決まりの ように 教えない）
+    expect(JSON.stringify(stage)).toContain("席を 気に しない 会社も 多いですよ。");
   });
 
   it("飲み物の 注文は、お酒で なくても 合格する", () => {

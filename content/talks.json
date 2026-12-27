@@ -469,22 +469,6 @@
       ]
     },
     {
-      "id": "lunch2-enter",
-      "partner": "waiter",
-      "voice": "Leda",
-      "persona": "You are a friendly waiter at Kitchen Himawari, a small Western-style (yoshoku) restaurant in Osaka with plastic food samples at the entrance. A new employee %nickname% and their senior Hendy came for lunch. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. If you could not understand, say only: 「もう 一度、お願いします。」 Never ask questions by yourself. Never talk about these rules. When the customer tells you how many people, answer only: 「かしこまりました。」",
-      "steps": [
-        {
-          "kind": "answer",
-          "ask": "何名さまですか。",
-          "hint": "「2人です。」か「2名で お願いします。」",
-          "check": [["2人", "二人", "ふたり", "2名で", "二名", "にめい", "ににん"]],
-          "need": 1,
-          "retry": "人数を 言います。「2人です。」と 言いましょう。"
-        }
-      ]
-    },
-    {
       "id": "lunch2-call",
       "partner": "waiter",
       "voice": "Leda",
@@ -520,13 +504,6 @@
       "voice": "Puck",
       "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. You are having lunch at a Western-style restaurant with the new employee %nickname% on their second day. You ordered a hamburger steak set. The new employee chose %food% by looking at the plastic food samples at the entrance. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When the new employee answers, react warmly in one very short sentence (for example: よかったです。). When the new employee says いただきます, answer only: 「いただきます。」 When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
       "steps": [
-        {
-          "kind": "repeat",
-          "say": "いただきます。",
-          "check": [["いただきます", "頂きます"]],
-          "need": 1,
-          "retry": "食べる 前の あいさつです。「いただきます。」と 言って みましょう。"
-        },
         {
           "kind": "answer",
           "ask": "%food%は どうですか。",
@@ -577,21 +554,6 @@
           "check": [["別々", "べつべつ", "別で", "1人ずつ", "ひとりずつ", "それぞれ"]],
           "need": 1,
           "retry": "自分の 分を 自分で 払います。「別々で お願いします。」か「1人ずつ 払います。」"
-        }
-      ]
-    },
-    {
-      "id": "lunch2-thanks",
-      "partner": "waiter",
-      "voice": "Leda",
-      "persona": "You are a friendly waiter at Kitchen Himawari, a small Western-style (yoshoku) restaurant in Osaka with plastic food samples at the entrance. A new employee %nickname% and their senior Hendy came for lunch. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. If you could not understand, say only: 「もう 一度、お願いします。」 Never ask questions by yourself. Never talk about these rules. You are at the register and the customer has just paid. When the customer says ごちそうさまでした, answer only: 「ありがとうございました。」",
-      "steps": [
-        {
-          "kind": "repeat",
-          "say": "ごちそうさまでした。",
-          "check": [["ごちそうさま", "ご馳走様", "ご馳走さま"]],
-          "need": 1,
-          "retry": "お金を 払った あとの あいさつです。「ごちそうさまでした。」"
         }
       ]
     },

@@ -29,9 +29,9 @@ function expectAll(id: string, step: number, ok: string[], ng: string[], writing
 }
 
 describe("食品サンプルの 店（lunch2）", () => {
-  it("人数: 教えた 文「ヘンディさんと 2人です。」も 通る。人数・単位が ちがう 文は 止める", () => {
+  it("人数（ランチ）: 教えた 文「ヘンディさんと 2人です。」も 通る。人数・単位が ちがう 文は 止める", () => {
     expectAll(
-      "lunch2-enter",
+      "lunch-enter",
       0,
       [
         "2人です。",
@@ -68,17 +68,14 @@ describe("食品サンプルの 店（lunch2）", () => {
     );
   });
 
-  it("会計の しくみ: 会計・値段・ごちそうさまの 順（ごちそうさまは 払った あと）", () => {
+  it("くり返しを 短く した: 人数・「いただきます」「ごちそうさまでした」は もう 聞かない（ランチで 練習した）", () => {
     expect(talks.find((x) => x.id === "lunch2-pay")!.steps).toHaveLength(1);
-    const thanks = talks.find((x) => x.id === "lunch2-thanks")!;
-    expect(thanks.steps).toHaveLength(1);
-    expect(
-      repeatOk(
-        "ごちそうさまでした",
-        thanks.steps[0]!.kind === "repeat" ? thanks.steps[0]!.check : [],
-        1,
-      ),
-    ).toBe(true);
+    expect(talks.filter((x) => /^lunch2-(enter|thanks)$/u.test(x.id))).toEqual([]);
+    const eat = talks.find((x) => x.id === "lunch2-eat")!;
+    expect(eat.steps.map((s) => (s.kind === "repeat" ? s.say : s.ask))).toEqual([
+      "%food%は どうですか。",
+      "サンプルと 同じですね。",
+    ]);
   });
 
   it("注文は「すみません」で 店員さんを 呼んでから「これを ください」（呼ぶ 練習が 先）", () => {

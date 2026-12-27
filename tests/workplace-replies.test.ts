@@ -35,11 +35,9 @@ describe("場面ごとの内容の判定", () => {
     ["3人です", false],
     ["いいえ、二名です", false],
   ] as const;
-  it.each(count)("ランチ2問: %s → %s", (reply, ok) => {
-    for (const id of ["lunch-enter", "lunch2-enter"]) {
-      expect(judgeWorkplaceReply(id, 0, reply)).toBe(ok);
-      expect(judgeWorkplaceReply(id, 1, reply)).toBeUndefined();
-    }
+  it.each(count)("ランチの 人数: %s → %s", (reply, ok) => {
+    expect(judgeWorkplaceReply("lunch-enter", 0, reply)).toBe(ok);
+    expect(judgeWorkplaceReply("lunch-enter", 1, reply)).toBeUndefined();
     expect(judgeWorkplaceReply("lunch-order", 0, reply)).toBeUndefined();
   });
 

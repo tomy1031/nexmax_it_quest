@@ -199,7 +199,7 @@ export function judgeWorkplaceReply(
   if (id === "toritsugi-seki")
     return writing ? takingPhoneMessageWritten(text) : takingPhoneMessage(step, text);
   if (id === "yukyu-sodan" && step === 2) return handover(text);
-  if (step === 0 && (id === "lunch-enter" || id === "lunch2-enter")) {
+  if (step === 0 && id === "lunch-enter") {
     return TWO_GUESTS.test(s);
   }
   if (step === 0 && id === "reception") {

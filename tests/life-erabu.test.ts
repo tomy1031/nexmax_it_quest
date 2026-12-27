@@ -18,10 +18,13 @@ const STAGES = [
   "gomi",
   "supermarket",
   "konbini",
+  "nomikai",
+  "lunch2",
 ];
 /** 台本の 前に 要る 変数（3D の 場面が 入れる 物）。 */
 const VARS: Record<string, Record<string, string>> = {
   konbini: { itemid: "bento", item: "お弁当", price: "550", total: "790" },
+  lunch2: { food: "ラーメン", foodid: "ramen", price: "900", senpai: "わたしは カレーです。" },
 };
 const read = (id: string) =>
   JSON.parse(readFileSync(`content/stages/${id}.json`, "utf8")) as StageFile;
