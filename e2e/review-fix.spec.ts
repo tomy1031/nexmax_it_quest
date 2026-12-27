@@ -164,10 +164,10 @@ test("スマホの 幅（390x844）: セリフと 判定の 文が 縦に なら
   expect(d.right).toBeLessThanOrEqual(d.vw);
   expect(d.left).toBeGreaterThanOrEqual(0);
 
-  // 判定（コンビニの 選ぶ 問題で 選択肢 0 = 不正解）
-  await open(page, "/stage/konbini?fast=1");
-  await advanceUntil(page, (x) => Boolean(x.choice) && !x.verdict && !x.line);
-  await page.getByTestId("choice-0").click();
+  // 判定（ごみの ステージで、今日 出せない 袋を 押す = 不正解）
+  await open(page, "/stage/gomi?fast=1");
+  await advanceUntil(page, (x) => x.waitingFor === "click:bag-futsu");
+  await quest(page, "emit", "click:bag-pura");
   await expect(page.getByTestId("verdict")).toBeVisible();
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/review-phone-verdict.png` });

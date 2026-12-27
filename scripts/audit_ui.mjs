@@ -1500,7 +1500,7 @@ async function main() {
       // 生活の ステージ2（docs/design/25_生活のステージ2.md）の 部屋・経費・健診の 作業の 画面（kurashi の 作業は 25）
       ["34_02_heya_joken", "/stage/heya?fast=1", "tsutaeru", "heya-joken"],
       ["34_03_heya_madori", "/stage/heya?fast=1", "seikatsu", "heya:madori"],
-      ["34_05_heya_okane", "/stage/heya?fast=1", "seikatsu", "heya:okane"],
+      ["34_05_heya_okane", "/stage/heya?fast=1", "seikatsu", "heya:okane-a"],
       ["34_07_keihi_rireki", "/stage/keihi?fast=1", "seikatsu", "keihi:rireki"],
       ["34_08_keihi_shinsei", "/stage/keihi?fast=1", "seikatsu", "keihi:shinsei"],
       ["34_09_keihi_modori", "/stage/keihi?fast=1", "seikatsu", "keihi:modori"],
