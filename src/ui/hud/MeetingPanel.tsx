@@ -1370,7 +1370,7 @@ function Result({
         </div>
 
         {/* 聞けた ことが 多いと 画面より 長く なる。「つぎへ」は いつも 下に 見せる */}
-        <div className="sticky bottom-0 z-10 -mx-7 -mb-6 flex flex-wrap justify-end gap-2 bg-[linear-gradient(transparent,var(--paper)_0.9rem)] px-7 pt-4 pb-5">
+        <div className="sticky -bottom-6 z-10 -mx-7 -mb-6 flex flex-wrap justify-end gap-2 bg-[linear-gradient(transparent,var(--paper)_0.9rem)] px-7 pt-4 pb-5">
           <button
             type="button"
             className="btn btn-ghost"
