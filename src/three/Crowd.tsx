@@ -153,10 +153,14 @@ export function Walkers({ people, seed = 0 }: { people: WalkerSpec[]; seed?: num
 const TOO_CLOSE = 2.2;
 
 /** 歩く 人が カメラに 近すぎる 間だけ 隠す。出たり 消えたり しない ように、もどる のは 少し 離れてから。 */
-export function hideNearCamera(g: THREE.Object3D, camera: THREE.Camera): void {
+export function hideNearCamera(
+  g: THREE.Object3D,
+  camera: THREE.Camera,
+  tooClose: number = TOO_CLOSE,
+): void {
   const e = camera.matrixWorld.elements;
   const near = Math.hypot(e[12]! - g.position.x, e[13]! - 1.1, e[14]! - g.position.z);
-  g.visible = near > (g.visible ? TOO_CLOSE : TOO_CLOSE + 0.3);
+  g.visible = near > (g.visible ? tooClose : tooClose + 0.3);
 }
 
 function Walker({ spec, index }: { spec: WalkerSpec; index: number }) {
