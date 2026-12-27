@@ -1,5 +1,5 @@
 {
-  "$comment": "『みんなの日本語 初級 第2版』公式シラバス（https://www.3anet.co.jp/np/resrcs/230000/）と IT Quest の用法を照合。minna は対応する課のみ。reference は関連・要文脈・未照合で、対応数には含めない。jlpt は従来の目安のみ。used はアプリの抜粋、example は独自例。",
+  "$comment": "『みんなの日本語 初級 第2版』公式シラバス（https://www.3anet.co.jp/np/resrcs/230000/）と IT Quest の用法を照合。minna は対応する課のみ。reference は関連・要文脈・未照合（先生と AI の 控え。学生の 画面に 札は 出さない）で、対応数には含めない。jlpt は従来の目安のみ。used はアプリの抜粋、example は独自例。",
   "items": [
     {
       "id": "add-noun",
@@ -356,7 +356,7 @@
       "id": "add-plain",
       "pattern": "〜だ",
       "category": "state",
-      "easy": "友だちと 話す ときなどに 使う「です」です。",
+      "easy": "友だちと 話す ときに 使います。「です」と 同じ 意味です。",
       "en": "plain form of desu",
       "used": {
         "text": "あしたは 入社式だ。",
@@ -421,7 +421,7 @@
       "id": "add-te-morau",
       "pattern": "〜て もらいます",
       "category": "polite",
-      "easy": "自分を 助けた 人を「に」で 示します。",
+      "easy": "人に 助けて もらった ことを 言います。",
       "en": "have someone do ... for me",
       "used": {
         "text": "直した コードを、チームの 人に 見て もらいます。",
@@ -453,8 +453,8 @@
       "easy": "「もし 〜に なったら」「〜の あとで」を 表します。",
       "en": "when / if ...",
       "used": {
-        "text": "画面に 23番が 出たら、呼ばれます。",
-        "where": "銀行で口座を作る"
+        "text": "不在票を 見たら、すぐ たのみましょう。",
+        "where": "不在票と再配達"
       },
       "example": "駅に 着いたら、チャットで 連絡します。"
     },
@@ -479,23 +479,10 @@
       "easy": "理由や ようすを 確かめます。",
       "en": "asking for context",
       "used": {
-        "text": "今日は もらえないんですか。",
-        "where": "銀行で口座を作る"
+        "text": "どうして、ここに 住んだんですか。",
+        "where": "神戸の 週末"
       },
       "example": "何か エラーが 出たんですか。",
-      "minna": 26
-    },
-    {
-      "id": "add-te-itadakemasenka",
-      "pattern": "〜て いただけませんか",
-      "category": "polite",
-      "easy": "とても ていねいに お願いします。",
-      "en": "could you please ...? (negative question)",
-      "used": {
-        "text": "教えて いただけませんか。",
-        "where": "読み物・相談"
-      },
-      "example": "資料を 送って いただけませんか。",
       "minna": 26
     },
     {
@@ -725,8 +712,8 @@
       "easy": "ほかの 人から 〜される ことを 表す 形です。",
       "en": "passive form (be done by someone)",
       "used": {
-        "text": "画面に 23番が 出たら、呼ばれます。",
-        "where": "銀行で口座を作る"
+        "text": "面接では、4つの ことを 聞かれます。",
+        "where": "スキルシートと面接"
       },
       "example": "日本の 会社では、報連相が 大切に されて います。"
     },
@@ -845,26 +832,13 @@
       "jlpt": "N4",
       "minna": 44,
       "category": "state",
-      "easy": "よく 起きるか、あまり 起きないかを 言います。",
-      "en": "likely / unlikely to happen",
-      "used": {
-        "text": "テーブルの 上だと、忘れやすいです。",
-        "where": "飲み会（上級）"
-      },
-      "example": "この 字は 間違えやすいです。"
-    },
-    {
-      "id": "add-usability",
-      "pattern": "〜やすい（使う とき）",
-      "category": "work",
-      "easy": "かんたんに できると 伝えます。",
-      "en": "easy to ...",
+      "easy": "かんたんに できるか、むずかしいかを 言います。",
+      "en": "easy to ... / hard to ... (also: likely / unlikely to ...)",
       "used": {
         "text": "とても 使いやすいです。",
         "where": "セキュリティ"
       },
-      "example": "大きい ボタンは 押しやすいです。",
-      "minna": 44
+      "example": "大きい ボタンは 押しやすいです。"
     },
     {
       "id": "add-noni",
@@ -910,13 +884,13 @@
       "id": "add-causative",
       "pattern": "人を 〜させる",
       "category": "action",
-      "easy": "人の 気持ちが 変わる 例です。",
+      "easy": "人の 気持ちを 変える ことを 言います。",
       "en": "cause someone to feel ...",
       "used": {
         "text": "「至急」は、人を あわてさせる 言葉です。",
         "where": "情報セキュリティの研修"
       },
-      "example": "この エラーは わたしを びっくりさせました。",
+      "example": "急に 話しかけて、先輩を びっくりさせました。",
       "reference": {
         "kind": "related",
         "lessons": [48],
@@ -932,23 +906,10 @@
       "easy": "相手に とても ていねいに お願いします。",
       "en": "please ... (very polite / honorific)",
       "used": {
-        "text": "ご注意 ください。",
-        "where": "雨の朝"
+        "text": "少々 お待ち ください。",
+        "where": "会話の ヒント"
       },
       "example": "メールを ご確認 ください。"
-    },
-    {
-      "id": "add-o-machi",
-      "pattern": "お〜ください",
-      "category": "polite",
-      "easy": "ていねいに 待つ ように お願いします。",
-      "en": "please ... (honorific)",
-      "used": {
-        "text": "少々 お待ち ください。",
-        "where": "会話のヒント"
-      },
-      "example": "こちらで 少し お待ち ください。",
-      "minna": 49
     },
     {
       "id": "o-shimasu",
@@ -959,8 +920,8 @@
       "easy": "自分が する ことを ていねいに 言います。",
       "en": "I will humbly ... (humble polite form)",
       "used": {
-        "text": "通帳は 今日 お渡しします。",
-        "where": "銀行で口座を作る"
+        "text": "鍵は、来週 お渡しします。",
+        "where": "部屋を 借りる"
       },
       "example": "あとで テストの 結果を お送りします。"
     },
@@ -998,21 +959,17 @@
     },
     {
       "id": "te-itadakemasuka",
-      "pattern": "〜て いただけますか",
+      "pattern": "〜て いただけますか / 〜て いただけませんか",
       "jlpt": "N4",
       "category": "polite",
-      "easy": "先輩や お客さまに、ていねいに お願いする 表現です。",
+      "easy": "先輩や お客さまに、とても ていねいに お願いします。",
       "en": "could you please ...? (very polite request)",
       "used": {
-        "text": "申し訳ありませんが、◯◯を 1日 のばして いただけますか？",
-        "where": "読み物「KhmerSabaiの 朝礼」"
+        "text": "教えて いただけませんか。",
+        "where": "読み物・相談"
       },
       "example": "この 画面を 確認して いただけますか。",
-      "reference": {
-        "kind": "related",
-        "lessons": [26],
-        "note": "「ますか」と「ませんか」を 比べます。"
-      }
+      "minna": 26
     },
     {
       "id": "deshou",
@@ -1040,8 +997,8 @@
       "easy": "会社や ルールで「〜と 決まった」ことを 伝える 表現です。",
       "en": "it has been decided that ...",
       "used": {
-        "text": "もう 一度 来る ことに なりました。",
-        "where": "区役所で住所の届け出"
+        "text": "地図は、次に 作る ことに なりました。",
+        "where": "滝の 地図"
       },
       "example": "来週から 新しい チームで 働く ことに なりました。",
       "reference": {

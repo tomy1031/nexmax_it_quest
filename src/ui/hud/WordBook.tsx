@@ -572,34 +572,23 @@ function GrammarCards({ items }: { items: GrammarEntry[] }) {
             </p>
             <div className="flex flex-wrap items-center gap-1.5">
               {g.jlpt && <span className={`tag ${jlptBadgeColor(g.jlpt)}`}>{g.jlpt}</span>}
-              <span className={`tag ${g.reference ? "bg-[#795032]" : "bg-[#155994]"}`}>
-                <RubyText
-                  text={
-                    g.reference
-                      ? t(`grammar.${g.reference.kind}`)
-                      : t("grammar.lesson", { n: g.minna! })
-                  }
-                />
-              </span>
+              {g.minna !== undefined && (
+                <span className="tag bg-[#155994]">
+                  <RubyText text={t("grammar.lesson", { n: g.minna })} />
+                </span>
+              )}
             </div>
           </div>
-          {g.reference && (
+          {/* 課が まだ 分からない 文法には、何も 出さない（照合の 控えは 学生に 見せない） */}
+          {g.reference && g.reference.kind !== "unverified" && (
             <div className="rounded-[1.1rem] bg-[#fff0bd] px-4 pt-2 pb-1 text-sm leading-loose font-bold">
-              {g.reference.kind === "unverified" ? (
-                <RubyText text={t("grammar.unverifiedNote")} />
-              ) : (
-                <>
-                  <RubyText
-                    className="block font-black"
-                    text={t("grammar.compare", {
-                      lessons: g.reference.lessons
-                        .map((n) => t("grammar.lesson", { n }))
-                        .join(" / "),
-                    })}
-                  />
-                  <RubyText text={g.reference.note} />
-                </>
-              )}
+              <RubyText
+                className="block font-black"
+                text={t("grammar.compare", {
+                  lessons: g.reference.lessons.map((n) => t("grammar.lesson", { n })).join(" / "),
+                })}
+              />
+              <RubyText text={g.reference.note} />
             </div>
           )}
           <div className="cream-box rounded-[1.1rem] px-4 pt-2 pb-2">
