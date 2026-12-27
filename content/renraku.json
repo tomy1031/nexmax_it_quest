@@ -1,5 +1,5 @@
 {
-  "$comment": "先輩に 伝える（台本の panel \"tsutaeru\"、mode は id）と、NMチャットで みんなに 知らせる（panel \"nmchat\"、mode \"post:<id>\"）。docs/design/19_案件の構成.md §3。fields の 形は security.json の report と 同じ（need・good は 決まりの 判定、context・check は AI に わたす 英語で 学生は 読まない）。第3週で 使う 中身には「報告」「連絡」の 名前を 書かない。",
+  "$comment": "先輩に 伝える（台本の panel \"tsutaeru\"、mode は id）と、NMChatで みんなに 知らせる（panel \"nmchat\"、mode \"post:<id>\"）。docs/design/19_案件の構成.md §3。fields の 形は security.json の report と 同じ（need・good は 決まりの 判定、context・check は AI に わたす 英語で 学生は 読まない）。第3週で 使う 中身には「報告」「連絡」の 名前を 書かない。",
   "items": [
     {
       "id": "ayashii-mail",

@@ -78,9 +78,9 @@ export function yamadaRows(): YamadaRow[] {
 
 // ── 今日 ──
 
-/** 今日（勤怠の ステージの 日。ふつうの 仕事の 日）の「4月22日（木）」。 */
-export function todayLabel(): string {
-  const d = dateOfDay(kintaiStage.day);
+/** 今日（はじめは 勤怠の ステージの 日）の「4月22日（木）」。 */
+export function todayLabel(day: string = kintaiStage.day): string {
+  const d = dateOfDay(day);
   return `${t("nittei.md", { m: d.getMonth() + 1, d: d.getDate() })}${t("nittei.wParen", { w: weekChar(d) })}`;
 }
 

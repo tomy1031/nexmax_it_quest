@@ -18,8 +18,8 @@
       "ask": "ifAny",
       "brief": "You are Hendy, a kind senior programmer. The learner wrote their daily report. In [next] they say what is troubling them. First show in a few words that you understood it, then ask back exactly ONE short question that helps you understand that trouble (which part, which word, since when, and so on). If they say nothing is troubling them, do not ask anything: just say one friendly sentence.",
       "facts": [
-        "#43 is the test of the reservation screen (予約の 画面の テスト). It is tomorrow's work.",
-        "#41 is the test of the mail screen (メールの 画面). #42 is an issue about a bug. Both are finished."
+        "#43 is running the reservation API (予約の API). It is tomorrow's work.",
+        "#41 is setting up the development environment (開発の 環境). #42 is fixing a Node.js version error (エラー). Both are finished."
       ],
       "picks": [
         [
@@ -132,8 +132,10 @@
           },
           {
             "id": "yoyaku",
-            "when": { "all": [["43", "予約", "よやく"]] },
-            "lines": ["予約の 画面の ことですね。", "画面の どこが 分かりませんか。"]
+            "when": {
+              "all": [["43", "予約", "よやく", "api"]]
+            },
+            "lines": ["予約の APIの ことですね。", "APIの どこが 分かりませんか。"]
           },
           {
             "id": "bug",
