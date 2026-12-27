@@ -47,6 +47,8 @@ const LEARNER_FILES = [
   "content/marine.json",
   "content/research.json",
   "content/manga-kashi.json",
+  // 生活の 紙（健康診断の お知らせ・レジの 計算など）。学生が 画面で 読む
+  ...dir("content/seikatsu"),
   ...dir("content/meetings"),
   ...dir("content/listenings"),
 ];

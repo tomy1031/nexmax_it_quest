@@ -3755,9 +3755,9 @@
       "kind": "life",
       "jlpt": "N1",
       "used": {
-        "text": "初めての 方は、問診票を お願いします。",
-        "where": "病院",
-        "en": "If this is your first visit, please fill out the medical questionnaire."
+        "text": "持って いく 物：この 紙と、問診票",
+        "where": "健康診断の お知らせ",
+        "en": "What to bring: this paper and the medical questionnaire"
       },
       "example": "問診票に、名前と 症状を 書きます。",
       "img": "monshinhyo.webp",

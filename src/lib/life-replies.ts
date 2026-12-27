@@ -84,10 +84,11 @@ export function degreeAnswer(text: string): boolean {
   return DEGREE.test(s);
 }
 
+/** 「5日」は 15日・25日と、「いつか（5日）」は「いつから」と 分ける。 */
 const SINCE_RIGHT =
-  /おととい|一昨日|12日|十二日|じゅうににち|2日前|二日前|ふつかまえ|7\/12|七月十二|月曜|げつよう/;
+  /おととい|一昨日|(?<!\d)5日|(?<!十)五日|いつか(?!ら)|(?<!\d)2日前|(?<!十)二日前|ふつかまえ|7\/5(?!\d)|月曜|げつよう/;
 
-/** 病気が始まった時: 前の話（薬局の朝＝12日）から数えて「おととい」。 */
+/** 病気が始まった時: 前の話（薬局の朝＝7月5日）から数えて「おととい」。 */
 export function sinceAnswer(text: string): boolean {
   return SINCE_RIGHT.test(normalizeJa(text));
 }

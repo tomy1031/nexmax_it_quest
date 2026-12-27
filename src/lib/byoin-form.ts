@@ -1,3 +1,4 @@
+import { sinceAnswer } from "@/lib/life-replies";
 import { norm, type FieldResult, type FormSpec } from "@/lib/paper-form";
 
 /**
@@ -19,15 +20,10 @@ export function checkSymptom(text: string): FieldResult {
   return { ok: true };
 }
 
-/** いつから: 今日（7月14日）から 見て「おととい（から）」。メモの 日付（12日）や「2日前」でも よい。薬局の 朝（12日）から 始まって いる。 */
+/** いつから: 今日（7月7日）から 見て「おととい（から）」。メモの 日付（5日）や「2日前」でも よい。薬局の 朝（5日）から 始まって いる。 */
 export function checkSince(text: string): FieldResult {
-  const s = norm(text);
-  if (!s) return { ok: false, fix: "yform.e.empty" };
-  if (
-    /おととい|一昨日|12日|十二日|じゅうににち|2日前|二日前|ふつかまえ|7\/12|月曜|げつよう/.test(s)
-  )
-    return { ok: true };
-  return { ok: false, fix: "mform.e.since" };
+  if (!norm(text)) return { ok: false, fix: "yform.e.empty" };
+  return sinceAnswer(text) ? { ok: true } : { ok: false, fix: "mform.e.since" };
 }
 
 /** 熱は 何度か: 体温計の 37.8度（37度8分・37,8 でも よい）。 */

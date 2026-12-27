@@ -36,7 +36,7 @@ export const RECEPTION_POS: V3 = [3.4, 0, -0.1];
 /** カードリーダー（カウンターの 上。受付の 人の 右）。 */
 export const READER_POS: V3 = [4.35, COUNTER_Y, 0.66];
 /** 問診票の 台（カウンターの 左の はし）。 */
-export const CLIP_POS: V3 = [2.35, COUNTER_Y, 0.62];
+const CLIP_POS: V3 = [2.35, COUNTER_Y, 0.62];
 /** 処方せんを わたす トレー（会計の 前）。 */
 export const TRAY_POS: V3 = [5.6, COUNTER_Y, 0.66];
 

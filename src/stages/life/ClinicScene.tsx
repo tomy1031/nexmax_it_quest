@@ -8,7 +8,6 @@ import { FLAT, glowMaterial } from "@/factory/kit";
 import { Prop } from "@/factory/props";
 import { drawRuby, measureRuby } from "@/factory/text-canvas";
 import { ShopOutside } from "@/factory/town-backdrop";
-import { getWrittenName } from "@/lib/paper-form";
 import { speakJa } from "@/lib/speak";
 import { DEFAULT_AVATAR, useGame, type AvatarConfig } from "@/lib/store";
 import { fill, t, type UiKey } from "@/lib/t";
@@ -758,14 +757,14 @@ function CallBoard({ calls }: { calls: number }) {
   );
 }
 
-/** 処方せん（作り物の 形）。名前は 学生が 問診票に 書いた フリガナ。薬の 名前は 字に しない（線だけ）。 */
+/** 処方せん（作り物の 形）。名前は 学生が はじめに 書いた 名前。薬の 名前は 字に しない（線だけ）。 */
 function Prescription() {
   const title = t("byoin.rx.title");
   const sign = t("byoin.sign");
   const patient = t("byoin.rx.patient");
   const drug = t("byoin.rx.drug");
   const limit = t("byoin.rx.limit");
-  const name = getWrittenName();
+  const name = useGame((s) => s.profile.name);
   return (
     <CanvasPanel
       width={RX_W}

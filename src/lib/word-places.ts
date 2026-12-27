@@ -343,7 +343,7 @@ const SHOP_SPOTS: Record<string, string[]> = {
   konbini: ["reji", "atatameru", "fukuro", "onigiri"],
   supermarket: ["supermarket", "tamago", "self-regi", "zeikomi", "hangaku"],
   kusuri: ["drugstore", "kazegusuri", "yakuzaishi", "shokugo"],
-  byoin: ["naika", "uketsuke", "hokensho", "monshinhyo", "shinsatsu", "shohosen"],
+  byoin: ["naika", "uketsuke", "hokensho", "shinsatsu", "shohosen"],
   hyakkin: ["hyakkin", "tsuro", "hanko"],
   hanko: ["inkan", "shuniku"],
   gomi: ["gomi", "yobi", "shigen", "bunbetsu"],
