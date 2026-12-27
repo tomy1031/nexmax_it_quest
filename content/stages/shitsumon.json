@@ -55,7 +55,7 @@
         {
           "t": "say",
           "who": "nexmax",
-          "text": "今日は、Aobaの 開発の 準備を します。"
+          "text": "今日は、注文の サイトの 開発の 準備を します。"
         },
         {
           "t": "objective",
@@ -161,7 +161,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "listen",
-          "text": "でも、Aobaの バージョンは 分かりません。"
+          "text": "でも、この サイトの バージョンは 分かりません。"
         },
         {
           "t": "say",
@@ -284,7 +284,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "cheer",
-          "text": "動きました！ Aobaの 画面です。"
+          "text": "動きました！ 注文の サイトです。"
         },
         {
           "t": "unfocus"

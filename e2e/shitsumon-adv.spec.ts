@@ -99,7 +99,7 @@ async function ask(page: Page) {
   await page
     .getByTestId("shitsumon-input-free")
     .fill(
-      "ヘンディさん、今 お時間 よろしいですか。\n予約の APIを 起動したいですが、次の エラーが 出ました。",
+      "ヘンディさん、今 お時間 よろしいですか。\n注文の APIを 起動したいですが、次の エラーが 出ました。",
     );
   await page.getByTestId("shitsumon-copy").last().click();
   await page.getByTestId("shitsumon-paste-free").click();

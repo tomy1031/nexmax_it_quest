@@ -19,17 +19,17 @@
     {
       "id": "aoba-dev",
       "title": "開発の 環境",
-      "repo": "aoba-reserve",
+      "repo": "mug-shop",
       "intro": ["次の 仕事の 準備を します。", "今日は 開発の 環境を 作って ください。"],
       "base": [
-        "$ git clone git@github.com:nextmake/aoba-reserve.git",
-        "Cloning into 'aoba-reserve'...",
+        "$ git clone git@github.com:nextmake/mug-shop.git",
+        "Cloning into 'mug-shop'...",
         "done.",
-        "$ cd aoba-reserve"
+        "$ cd mug-shop"
       ],
       "run": {
         "cmd": "npm run dev",
-        "out": ["", "> aoba-reserve@0.1.0 dev", "> vite", "", "!sh: vite: command not found"],
+        "out": ["", "> mug-shop@0.1.0 dev", "> vite", "", "!sh: vite: command not found"],
         "tips": ["「npm run」の あとに、動かす 名前を 書きます。", "npm run ＿＿＿"]
       },
       "fix": {
@@ -39,7 +39,7 @@
             "cmd": "npm run build",
             "out": [
               "",
-              "> aoba-reserve@0.1.0 build",
+              "> mug-shop@0.1.0 build",
               "> vite build",
               "",
               "!sh: vite: command not found"
@@ -69,7 +69,7 @@
         ],
         "rerun": [
           "",
-          "> aoba-reserve@0.1.0 dev",
+          "> mug-shop@0.1.0 dev",
           "> vite",
           "",
           "!You are using Node.js 16.20.2. Vite requires Node.js version 20.19+ or 22.12+. Please upgrade your Node.js version."
@@ -93,7 +93,7 @@
           "reply": "何が 動きませんか？",
           "note": "これでは、ヘンディさんは 答えられません。"
         },
-        "context": "A new employee at ネクストメイク (an IT company in Osaka) is setting up the development environment for the client project aoba-reserve (a Vite app). They ran `npm run dev`, got `vite: command not found`, ran `npm install`, then `npm run dev` again failed with: You are using Node.js 16.20.2. Vite requires Node.js version 20.19+ or 22.12+. Please upgrade your Node.js version. They are now writing a chat question to their senior Hendy, one part at a time. Learners are beginners in Japanese (JLPT N5-N4): short simple sentences are fine.",
+        "context": "A new employee at ネクストメイク (an IT company in Osaka) is setting up the development environment for the client project mug-shop (an online mug shop with an order site; a Vite app). They ran `npm run dev`, got `vite: command not found`, ran `npm install`, then `npm run dev` again failed with: You are using Node.js 16.20.2. Vite requires Node.js version 20.19+ or 22.12+. Please upgrade your Node.js version. They are now writing a chat question to their senior Hendy, one part at a time. Learners are beginners in Japanese (JLPT N5-N4): short simple sentences are fine.",
         "fields": [
           {
             "id": "jikan",
@@ -139,12 +139,24 @@
             "polite": true,
             "need": [
               {
-                "anyOf": ["開発", "サーバー", "npmrundev", "dev", "起動", "動かし", "環境", "aoba"],
+                "anyOf": [
+                  "開発",
+                  "サーバー",
+                  "npmrundev",
+                  "dev",
+                  "起動",
+                  "動かし",
+                  "環境",
+                  "注文",
+                  "ちゅうもん",
+                  "mug",
+                  "aoba"
+                ],
                 "fix": "何を したいかを 書きましょう。どの 仕事の、何ですか。"
               }
             ],
-            "model": "Aobaの 開発サーバーを 起動したいです。",
-            "check": "Does it say what they want to do: start the development server / set up the dev environment for Aoba?"
+            "model": "注文の サイトの 開発サーバーを 起動したいです。",
+            "check": "Does it say what they want to do: start the development server / set up the dev environment for the order site (mug-shop)? Any project name is fine (some learners write Aoba)."
           },
           {
             "id": "tameshita",
@@ -254,13 +266,13 @@
           },
           {
             "cmd": "node install 20",
-            "out": ["!Error: Cannot find module '/Users/you/work/aoba-reserve/install'"],
+            "out": ["!Error: Cannot find module '/Users/you/work/mug-shop/install'"],
             "hint": "node では ありません。ヘンディさんの チャットを もう 一度 読みましょう。"
           }
         ],
         "rerun": [
           "",
-          "> aoba-reserve@0.1.0 dev",
+          "> mug-shop@0.1.0 dev",
           "> vite",
           "",
           "+  VITE v7.1.3  ready in 412 ms",
@@ -353,15 +365,15 @@
     },
     {
       "id": "aoba-port",
-      "title": "予約の API",
-      "repo": "aoba-reserve",
-      "intro": ["今日から 予約の APIを 作ります。", "まず APIの サーバーを 動かして ください。"],
+      "title": "注文の API",
+      "repo": "mug-shop",
+      "intro": ["今日から 注文の APIを 作ります。", "まず APIの サーバーを 動かして ください。"],
       "base": ["$ git pull", "Already up to date."],
       "run": {
         "cmd": "npm run api",
         "out": [
           "",
-          "> aoba-reserve@0.2.0 api",
+          "> mug-shop@0.2.0 api",
           "> node server/index.js",
           "",
           "node:events:497",
@@ -372,7 +384,7 @@
           "    at Server.setupListenHandle [as _listen2] (node:net:1908:16)",
           "    at listenInCluster (node:net:1965:12)",
           "    at Server.listen (node:net:2067:7)",
-          "    at Object.<anonymous> (/Users/you/work/aoba-reserve/server/index.js:42:5)",
+          "    at Object.<anonymous> (/Users/you/work/mug-shop/server/index.js:42:5)",
           "Emitted 'error' event on Server instance at:",
           "    at emitErrorNT (node:net:1944:8)",
           "    at process.processTicksAndRejections (node:internal/process/task_queues:82:21) {",
@@ -419,7 +431,7 @@
         ],
         "rerun": [
           "",
-          "> aoba-reserve@0.2.0 api",
+          "> mug-shop@0.2.0 api",
           "> node server/index.js",
           "",
           "node:events:497",
@@ -430,7 +442,7 @@
           "    at Server.setupListenHandle [as _listen2] (node:net:1908:16)",
           "    at listenInCluster (node:net:1965:12)",
           "    at Server.listen (node:net:2067:7)",
-          "    at Object.<anonymous> (/Users/you/work/aoba-reserve/server/index.js:42:5)",
+          "    at Object.<anonymous> (/Users/you/work/mug-shop/server/index.js:42:5)",
           "Emitted 'error' event on Server instance at:",
           "    at emitErrorNT (node:net:1944:8)",
           "    at process.processTicksAndRejections (node:internal/process/task_queues:82:21) {",
@@ -510,7 +522,7 @@
       "ask": {
         "to": "ヘンディさん",
         "time": "10:20",
-        "context": "A new employee at ネクストメイク (an IT company in Osaka) is starting work on the reservation API of the client project aoba-reserve (a Node.js server on port 3000). They ran `npm run api` and got: Error: listen EADDRINUSE: address already in use :::3000. They checked port 3000 with lsof. A node process owned by their account was listening there. They tried to start the API again, but got the same error. No process was changed or stopped. They are now writing ONE chat message to their senior Hendy with the whole question. Learners are beginners in Japanese (JLPT N5-N4): short simple sentences are fine.",
+        "context": "A new employee at ネクストメイク (an IT company in Osaka) is starting work on the order API of the client project mug-shop (an online mug shop; a Node.js server on port 3000). They ran `npm run api` and got: Error: listen EADDRINUSE: address already in use :::3000. They checked port 3000 with lsof. A node process owned by their account was listening there. They tried to start the API again, but got the same error. No process was changed or stopped. They are now writing ONE chat message to their senior Hendy with the whole question. Learners are beginners in Japanese (JLPT N5-N4): short simple sentences are fine.",
         "fields": [
           {
             "id": "jikan",
@@ -562,13 +574,16 @@
                   "npmrunapi",
                   "動かし",
                   "起動",
+                  "注文",
+                  "ちゅうもん",
+                  "mug",
                   "予約",
                   "aoba"
                 ],
                 "fix": "何を したいかを 書きましょう。どの 仕事の、何ですか。"
               }
             ],
-            "check": "Does it say what they want to do: start the reservation API server for Aoba?"
+            "check": "Does it say what they want to do: start the order API server (mug-shop)? Any project name is fine (some learners write Aoba or 予約の API)."
           },
           {
             "id": "tameshita",
@@ -660,7 +675,7 @@
         ],
         "free": {
           "core": ["jikan", "error", "onegai"],
-          "model": "ヘンディさん、今 お時間 よろしいですか。\nAobaの APIを 動かしたいです。lsofで 調べました。\n%error%\n教えて いただけますか。",
+          "model": "ヘンディさん、今 お時間 よろしいですか。\n注文の APIを 動かしたいです。lsofで 調べました。\n%error%\n教えて いただけますか。",
           "follows": [
             {
               "field": "tameshita",
@@ -688,11 +703,20 @@
               "ask": "何を 動かしたいですか？",
               "need": [
                 {
-                  "anyOf": ["api", "サーバー", "server", "aoba", "予約"],
+                  "anyOf": [
+                    "api",
+                    "サーバー",
+                    "server",
+                    "注文",
+                    "ちゅうもん",
+                    "mug",
+                    "aoba",
+                    "予約"
+                  ],
                   "fix": "動かしたい ものの 名前を 書きましょう。"
                 }
               ],
-              "check": "Does the answer say what they want to run (the reservation API server)?"
+              "check": "Does the answer say what they want to run (the order API server)? 予約の API or Aoba is also fine."
             },
             {
               "unless": [
@@ -760,13 +784,13 @@
         "options": [
           {
             "cmd": "pwd",
-            "out": ["/Users/you/work/aoba-reserve"],
+            "out": ["/Users/you/work/mug-shop"],
             "hint": "これは 今 いる 場所です。PIDで プログラムを 調べましょう。"
           },
           {
             "cmd": "ps -p 48213 -o user,command",
             "ok": true,
-            "out": ["USER  COMMAND", "you   node /Users/you/work/aoba-reserve/server/index.js"],
+            "out": ["USER  COMMAND", "you   node /Users/you/work/mug-shop/server/index.js"],
             "accept": [
               "ps -o user,command -p 48213",
               "ps -p 48213 -o user -o command",
@@ -866,10 +890,10 @@
         },
         "rerun": [
           "",
-          "> aoba-reserve@0.2.0 api",
+          "> mug-shop@0.2.0 api",
           "> node server/index.js",
           "",
-          "+Aoba API listening on http://localhost:3000"
+          "+Mug Shop API listening on http://localhost:3000"
         ],
         "tips": [
           "プログラムを 見る コマンドは「ps」です。PIDの 番号を 使います。",
@@ -879,7 +903,7 @@
           {
             "cmd": "ps aux | grep 48213",
             "out": [
-              "you   48213   0.0  0.3 411203584  52736 s001  S+   10:02AM   0:00.42 node /Users/you/work/aoba-reserve/server/index.js"
+              "you   48213   0.0  0.3 411203584  52736 s001  S+   10:02AM   0:00.42 node /Users/you/work/mug-shop/server/index.js"
             ],
             "ok": true
           },
@@ -887,7 +911,7 @@
             "cmd": "ps -fp 48213",
             "out": [
               "  UID   PID  PPID   C STIME   TTY           TIME CMD",
-              "  501 48213 48190   0 10:02AM ttys001    0:00.42 node /Users/you/work/aoba-reserve/server/index.js"
+              "  501 48213 48190   0 10:02AM ttys001    0:00.42 node /Users/you/work/mug-shop/server/index.js"
             ],
             "hint": "名前が 番号で 出ました。「-o user,command」を 使いましょう。"
           },
@@ -895,7 +919,7 @@
             "cmd": "ps -p 48213",
             "out": [
               "  PID TTY           TIME CMD",
-              "48213 ttys001    0:00.42 node /Users/you/work/aoba-reserve/server/index.js"
+              "48213 ttys001    0:00.42 node /Users/you/work/mug-shop/server/index.js"
             ],
             "hint": "だれの プログラムかも 見ましょう。「-o user,command」を 足します。"
           },

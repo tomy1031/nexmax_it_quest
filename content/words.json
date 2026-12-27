@@ -2121,9 +2121,9 @@
       "kind": "it",
       "jlpt": "N3",
       "used": {
-        "text": "動きました！ Aobaの 画面です。",
+        "text": "動きました！ 注文の サイトです。",
         "where": "チャットで 質問",
-        "en": "It worked! It's Aoba's screen."
+        "en": "It worked! It's the order site."
       },
       "example": "ボタンを 押した ときの 動きを 見ます。",
       "exampleEn": "Watch how it behaves when you press the button."
@@ -3261,9 +3261,9 @@
       "kind": "work",
       "jlpt": "N2",
       "used": {
-        "text": "この 会社の 定時は 17時30分です。",
+        "text": "17時30分。定時です。",
         "where": "夕方の 日報",
-        "en": "This company's regular closing time is 17:30."
+        "en": "It's 17:30, the regular closing time."
       },
       "example": "この 会社の 定時は 17時30分です。",
       "exampleEn": "This company's regular closing time is 17:30."
@@ -3405,9 +3405,9 @@
       "kind": "it",
       "jlpt": "N3",
       "used": {
-        "text": "今日は パソコンで 開発の 環境を 作ります。",
+        "text": "今日は 開発の 環境を 作って ください。",
         "where": "チャットで 質問",
-        "en": "Today we will set up the development environment on your computer."
+        "en": "Please set up the development environment today."
       },
       "example": "自分の パソコンに 開発の 環境を 作ります。",
       "exampleEn": "I set up the development environment on my own computer."
@@ -5051,9 +5051,9 @@
       "kind": "it",
       "jlpt": "N3",
       "used": {
-        "text": "今日は パソコンで 開発の 環境を 作ります。",
+        "text": "今日は、注文の サイトの 開発の 準備を します。",
         "where": "チャットで 質問",
-        "en": "Today we will set up the development environment on your computer."
+        "en": "Today we get ready to develop the order site."
       },
       "example": "チームで 新しい Webアプリを 開発します。",
       "exampleEn": "We develop a new web app as a team."

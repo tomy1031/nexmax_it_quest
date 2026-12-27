@@ -62,7 +62,7 @@ async function nippo(page: Page) {
   // 2回目: チケットの 番号を 入れる。困って いる ことも 書く
   await fill({
     result: "今日は #41の 開発の 環境を 作りました。",
-    next: "予約の 画面の 漢字が 読めません。",
+    next: "注文の 画面の 漢字が 読めません。",
   });
   await page.getByTestId("wrap-send").click();
   await expect(page.getByTestId("wrap-verdict")).toHaveAttribute("data-ok", "true");
@@ -72,7 +72,7 @@ async function nippo(page: Page) {
   await expect(page.getByTestId("wrap-next")).toBeEnabled();
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/nippo-report-3-pass.png` });
-  await page.getByTestId("wrap-answer-input").fill("予約の ボタンの 上の 漢字です。");
+  await page.getByTestId("wrap-answer-input").fill("注文の ボタンの 上の 漢字です。");
   await page.getByTestId("wrap-answer-send").click();
   await expect(page.getByTestId("wrap-answer-reply")).toContainText("ました");
   await expect(page.getByTestId("wrap-answer-reply")).toBeInViewport({ ratio: 0.9 });
