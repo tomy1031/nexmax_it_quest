@@ -355,6 +355,10 @@
           "text": "あ、部長の グラスが 空に なりました。"
         },
         {
+          "t": "focus",
+          "target": "table"
+        },
+        {
           "t": "fx",
           "id": "bottle"
         },
@@ -362,6 +366,10 @@
           "t": "say",
           "who": "me",
           "text": "テーブルに ビールの びんが あります。"
+        },
+        {
+          "t": "focus",
+          "target": "seat-back"
         },
         {
           "t": "choice",
