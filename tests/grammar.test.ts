@@ -95,7 +95,7 @@ describe("文法ノート（みんなの日本語 初級 第2版）", () => {
     const thank = find("早く直していただき");
     expect(thank.map((g) => g.id)).toEqual(["te-itadaku"]);
     expect(find("奥田と申します").map((g) => g.minna)).toEqual([50]);
-    expect(find("不在票を見たら").map((g) => g.minna)).toEqual([25]);
+    expect(find("引っこしたら").map((g) => g.minna)).toEqual([25]);
     expect(
       selectGrammar({
         ...defaultGrammarFilter,

@@ -185,7 +185,7 @@
       "title": "バグの なぞを 解こう",
       "scene": "office-floor",
       "spawn": "elevator",
-      "words": ["gamen", "sosa", "hyoji", "kakunin", "issue"],
+      "words": ["gamen", "hyoji", "kakunin", "issue"],
       "beats": [
         {
           "t": "wear",

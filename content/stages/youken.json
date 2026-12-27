@@ -1056,7 +1056,7 @@
       "title": "1枚に して 合意する",
       "scene": "office-floor",
       "spawn": "elevator",
-      "words": ["goui", "yakuwari", "jikai"],
+      "words": ["goui"],
       "beats": [
         {
           "t": "wear",

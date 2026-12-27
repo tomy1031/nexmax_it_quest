@@ -510,7 +510,6 @@
       "scene": "neon-office",
       "spawn": "door-out",
       "requires": ["nyukansho"],
-      "words": ["kaito"],
       "beats": [
         {
           "t": "wear",
