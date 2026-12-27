@@ -42,26 +42,42 @@ const quest = (page: Page, fn: string, arg?: unknown) =>
       ]?.(a),
     [fn, arg] as const,
   );
-const fakeLive = (page: Page, answers: string[]) =>
+export const fakeLive = (page: Page, answers: string[]) =>
   page.evaluate((a) => {
     (window as unknown as { __fakeLive: unknown }).__fakeLive = { answers: a };
   }, answers);
 
 /** 質問の 時間で 言う こと（2人で 交代。① 自分 ② ソピア ③ 自分 …）。 */
-const QUESTIONS: { say: string; card?: string; expect: string; shot?: string; board?: boolean }[] =
-  [
-    { say: "給料はいくらですか", card: "pay", expect: "new", shot: "q1-new" },
-    { say: "新しい店はどこですか", expect: "known", shot: "q2-known" },
-    { say: "いつ", expect: "unclear", shot: "q3-unclear" },
-    { say: "ページの予算はいくらですか", card: "budget", board: true, expect: "new" },
-    { say: "なぜプノンペンに店を出しますか", expect: "bonus", shot: "q5-bonus" },
-    { say: "写真はありますか", expect: "undecided" },
-    { say: "このページの目的は何ですか", card: "purpose", expect: "new" },
-    { say: "茶道の先生はどんな仕事をしますか", expect: "new" },
-    { say: "応募の条件は何ですか", expect: "new" },
-    { say: "いつから働きますか", expect: "new" },
-    { say: "ページはいつまでに作りますか", expect: "new", shot: "q11-last" },
-  ];
+const QUESTIONS: {
+  say: string;
+  card?: string;
+  expect: string;
+  note?: string;
+  shot?: string;
+  board?: boolean;
+}[] = [
+  { say: "給料はいくらですか", card: "pay", expect: "new", shot: "q1-new" },
+  { say: "新しい店はどこですか", expect: "known", shot: "q2-known" },
+  { say: "いつ", expect: "unclear", shot: "q3-unclear" },
+  // 予算と 納期は、1回目の 答えが あいまい。同じ 人が 続けて 確かめると 開く（回数は 使わない）
+  {
+    say: "ページの予算はいくらですか",
+    card: "budget",
+    board: true,
+    expect: "unclear",
+    note: "いくらまでか",
+    shot: "q4-aimai",
+  },
+  { say: "具体的に、いくらまでですか", expect: "new" },
+  { say: "なぜプノンペンに店を出しますか", expect: "bonus", shot: "q5-bonus" },
+  { say: "写真はありますか", expect: "undecided" },
+  { say: "このページの目的は何ですか", card: "purpose", expect: "new" },
+  { say: "茶道の先生はどんな仕事をしますか", expect: "new" },
+  { say: "応募の条件は何ですか", expect: "new" },
+  { say: "いつから働きますか", expect: "new" },
+  { say: "ページはいつまでに作りますか", expect: "unclear", note: "何月までか" },
+  { say: "何月何日までですか", expect: "new", shot: "q11-last" },
+];
 
 /** ホワイトボードの カードの まん中（3D の 座標。src/stages/stage2/Whiteboard.tsx の 並びと 同じ）。 */
 function boardCardWorld(index: number): [number, number, number] {
@@ -155,6 +171,7 @@ async function runMeeting(page: Page) {
       .poll(() => page.getByTestId("meeting-feedback").count(), { timeout: 15000 })
       .toBeGreaterThan(before);
     await expect(page.getByTestId("meeting-last")).toHaveAttribute("data-result", q.expect);
+    if (q.note) await expect(page.getByTestId("meeting-last")).toContainText(q.note);
     await page.waitForTimeout(900);
     if (q.shot) await page.screenshot({ path: `${SHOTS}/s2-meeting-${q.shot}.png` });
   }
@@ -165,6 +182,8 @@ async function runMeeting(page: Page) {
   await expect(page.getByTestId("meeting-missed")).toHaveAttribute("data-missed", "job2");
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/s2-meeting-result.png` });
+  // 聞けた ことが 多くて 画面より 長くても、「つぎへ」は いつも 見える
+  await expect(page.getByTestId("meeting-next")).toBeInViewport({ ratio: 0.9 });
   await page.getByTestId("meeting-next").click();
 }
 
@@ -382,8 +401,10 @@ export async function runStage3(
       switch (p.panel.id) {
         case "taki":
           // ゲームの 世界（10の 場面の 中身は e2e/taki.spec.ts。ここは 番号で 先へ 進む）と 滝の 地図
-          if (p.panel.mode === "map") await page.getByTestId("taki-map-close").click();
-          else await enterTakiCode(page);
+          if (p.panel.mode === "map") {
+            await expect(page.getByTestId("taki-map-close")).toBeInViewport({ ratio: 0.9 });
+            await page.getByTestId("taki-map-close").click();
+          } else await enterTakiCode(page);
           break;
         case "nmchat":
           await page.getByTestId("channel-aoba-project").click();
@@ -500,6 +521,8 @@ export async function runStage3(
           await page.getByTestId("listen-start").click();
           await page.waitForTimeout(700);
           await page.screenshot({ path: `${SHOTS}/s2-listen-01.png` });
+          // 「止める」が たてに 割れて 下の ヒントが 画面の 外へ 出ない
+          await expect(page.getByTestId("listen-hint")).toBeInViewport({ ratio: 0.95 });
           const input = page.getByTestId("listen-input");
           for (const w of [
             "プノンペン",

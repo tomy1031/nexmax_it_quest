@@ -432,6 +432,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
                 calendar && result?.cells
                   ? [
                       texts.atena.trim(),
+                      ...presetAfter(mail, "atena", vars),
                       ...result.cells.map(
                         (c) =>
                           `${t("nittei.bullet")}${formatCell(calendar, calendar.weekAfter, c, year)}`,
@@ -611,6 +612,15 @@ function FieldRow({
       </span>
     </div>
   );
+}
+
+/** その 欄の すぐ 後に、はじめから 入って いる 文（あいさつ・名乗り・用件）。送った メールにも 同じ 順で 出す。 */
+function presetAfter(
+  mail: (typeof MAILS)[number],
+  id: string,
+  vars: Record<string, string>,
+): string[] {
+  return (mail.preset ?? []).filter((p) => p.after === id).map((p) => fill(p.text, vars));
 }
 
 /** 送った あとの 受信トレイ（送った メールと、山本社長からの 返事）。 */

@@ -7759,9 +7759,9 @@
       "kind": "work",
       "jlpt": "N2",
       "used": {
-        "text": "答えが あいまいな ときは、確かめます。",
-        "where": "ミーティングの 上級",
-        "en": "When an answer is unclear, you double-check it."
+        "text": "「早く」「高く ない」は あいまいです。",
+        "where": "配属",
+        "en": "\"Quickly\" and \"not expensive\" are vague."
       },
       "example": "「早く」は あいまいな 言葉です。",
       "img": "aimai.webp",
@@ -7775,11 +7775,6 @@
       "en": "digging deeper (asking a follow-up question)",
       "kind": "work",
       "jlpt": "N1",
-      "used": {
-        "text": "もっと くわしく 聞く ことを、深掘りと 言います。",
-        "where": "ミーティングの 上級",
-        "en": "Asking more and more in detail is called digging deeper."
-      },
       "example": "「具体的に いくらですか」と 深掘りします。",
       "exampleEn": "I dig deeper by asking \"how much exactly?\"."
     },
@@ -7794,7 +7789,7 @@
       "jlpt": "N2",
       "used": {
         "text": "具体的に、いくらまで ですか。",
-        "where": "ミーティングの 上級",
+        "where": "配属",
         "en": "Specifically, up to how much is it?"
       },
       "example": "具体的な 日にちを 聞きます。",
@@ -7811,7 +7806,7 @@
       "jlpt": "N4",
       "used": {
         "text": "写真は、まだ 相談中です。",
-        "where": "ミーティングの 上級",
+        "where": "整理と 見積もり",
         "en": "We are still discussing the photos."
       },
       "example": "旅行の 日は まだ 相談中です。",
@@ -7827,9 +7822,9 @@
       "kind": "work",
       "jlpt": "N1",
       "used": {
-        "text": "会議の あとは、議事録を 書きます。",
-        "where": "ミーティングの 上級",
-        "en": "After the meeting, we write the meeting minutes."
+        "text": "議事録は、その 日の うちに 送ります。",
+        "where": "要件定義",
+        "en": "Send the meeting minutes on the same day."
       },
       "example": "会議の あと、議事録を チームに 送ります。",
       "img": "gijiroku.webp",

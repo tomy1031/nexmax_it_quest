@@ -263,7 +263,7 @@ function Yamada({ task, onDone }: { task: NitteiTask; onDone: () => void }) {
             return (
               <li
                 key={i}
-                className={`paper-card overflow-hidden ${mine ? "mr-14" : "ml-14"}`}
+                className={`paper-card shrink-0 overflow-hidden ${mine ? "mr-14" : "ml-14"}`}
                 data-testid={`nittei-yamada-${i}`}
               >
                 <p

@@ -1,7 +1,7 @@
 {
   "$comment": "画面の言葉。src/ の中に日本語を書かず、ここに置く（ふりがなの付け忘れを lint:content で止めるため）。%name% などは画面が置きかえる。",
   "text": {
-    "meet.lessonGo": "「これは いい 質問ですか」を やって みる",
+    "meet.lessonGo": "「%toi%」を やって みる",
     "meet.quizCount": "%n% / %total%",
     "meet.good": "👍 いい 質問",
     "meet.bad": "🤔 よくない 質問",
@@ -4031,7 +4031,7 @@
     "card.stop2": "すぐ 言う",
     "card.stop3": "連絡と 報告書",
     "card.certStage": "SES カードが ない！",
-    "card.certBody": "あなたは 入館証が ない ことに 気づいた 時、奥田さんに 言って カードを 止めて もらい、記録から なくした 所を 見つけて、報告書を 書く ことが できました。",
+    "card.certBody": "あなたは 入館証が ない ことに 気づいた 時、奥田さんに 言って カードを 止めて もらい、記録から なくした 所を 見つけて、これから する ことを 自分で 書く ことが できました。",
     "card.stopped": "停止",
     "card.passTitle": "入館証",
     "card.form.title": "入館証を なくした 時の 報告書",
