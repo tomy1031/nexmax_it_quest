@@ -9,12 +9,12 @@ import {
   passListening,
   passWordPreview,
 } from "./helpers";
-import { atStep, next, number, quiz, show, sort, stepsOf, verdict, write } from "./marine-common";
+import { atStep, next, quiz, show, sort, verdict, write } from "./marine-common";
 
 /**
  * 仕事「受託：見積もり」（docs/design/19_案件の構成.md §20）を 最初から 最後まで 通す。Gemini の キーは 無い（決まりで 判定する）。
- * 要件定義書を 読み直す → 画面を 出す → 画面を つなぐ → 試作を さわる → 質問の メール → 範囲を 決める → 基準 →
- * カードで 日数 → 金額 → 予算を 超える → 留守番電話を 聞いて 書く → 目的に 戻る → 宛先 → 3つの 案を 送る → 修了証。答えの 記録も 見る。
+ * 試作を さわる → 質問の メール → カードで 日数 → 金額 → 予算を 超えた 時に どう するか 書く →
+ * 先に 作る 物を 考える → 留守番電話を 聞いて 書く → 宛先 → 3つの 案を 送る → 修了証。答えの 記録も 見る。
  * 2本目は、要件定義の ステージで 自分で 書いた 目的が ある 時（保存が ある 道）。
  */
 
@@ -77,65 +77,6 @@ async function open(page: Page, query: string, save?: object) {
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
 }
 
-/** 画面を 出す（1つ目は 1回 まちがえる。2つ 要る 行は、1つだけだと「あと 1つ」）。 */
-async function gamen(page: Page) {
-  await atStep(page, "gamen", "dasu");
-  await page.screenshot({ path: S("gamen-1") });
-  const rows = stepsOf("gamen")[0]!.rows as { id: string; answers: string[] }[];
-  await page.getByTestId("marine-gamen-kyuyo").click();
-  await page.getByTestId("marine-check").click();
-  await expect(verdict(page)).toHaveAttribute("data-ok", "false");
-  await page.screenshot({ path: S("gamen-2-ng") });
-  await page.getByTestId("marine-gamen-kyuyo").click();
-  for (const r of rows) {
-    for (const [i, a] of r.answers.entries()) {
-      await page.getByTestId(`marine-gamen-${a}`).click();
-      if (i === 0 && r.answers.length > 1) {
-        await page.getByTestId("marine-check").click();
-        await expect(verdict(page)).toHaveAttribute("data-ok", "false");
-      }
-    }
-    await page.getByTestId("marine-check").click();
-    await expect(verdict(page)).toHaveAttribute("data-ok", "true");
-    await next(page);
-  }
-  await expect(page.getByTestId("marine-gamen-count")).toContainText("7");
-  await page.screenshot({ path: S("gamen-3-ok") });
-  await next(page);
-  await sort(page, "gamen", "wakeru", { staff: "tsukau" }, S("gamen-4-wakeru").replace(".png", ""));
-}
-
-async function tsunagu(page: Page) {
-  await atStep(page, "tsunagu", "zu");
-  await page.screenshot({ path: S("tsunagu-1") });
-  const all = await page
-    .locator('[data-testid^="marine-slot-"]')
-    .evaluateAll((xs) => xs.map((x) => x.getAttribute("data-testid")!.replace("marine-slot-", "")));
-  // ログインは はじめから 置いて ある
-  const ids = all.filter((x) => x !== "login");
-  const put = async (card: string, slot: string) => {
-    await page.getByTestId(`marine-card-${card}`).click();
-    await page.getByTestId(`marine-slot-${slot}`).click();
-  };
-  // はじめは 2枚を 入れかえて 置く
-  const swap: Record<string, string> = { shift: "kyuyo", kyuyo: "shift" };
-  for (const id of ids) await put(id, swap[id] ?? id);
-  await page.getByTestId("marine-check").click();
-  await expect(verdict(page)).toHaveAttribute("data-ok", "false");
-  await page.screenshot({ path: S("tsunagu-2-ng") });
-  for (const id of ["shift", "kyuyo"]) {
-    if ((await page.getByTestId(`marine-card-${id}`).count()) === 0)
-      await page.getByTestId(`marine-slot-${swap[id]}`).click();
-  }
-  for (const id of ["shift", "kyuyo"]) await put(id, id);
-  await page.getByTestId("marine-check").click();
-  await expect(verdict(page)).toHaveAttribute("data-ok", "true");
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: S("tsunagu-3-ok") });
-  await next(page);
-  await quiz(page, "tsunagu", "jun", 0, S("tsunagu-4-jun"));
-}
-
 async function shisaku(page: Page) {
   await atStep(page, "shisaku", "sawaru");
   for (const id of ["touroku", "shift", "jisseki", "kyuyo"]) {
@@ -163,11 +104,6 @@ async function shisaku(page: Page) {
     "承認が ありません",
     S("shisaku-4-ng"),
   );
-}
-
-async function hani(page: Page) {
-  await sort(page, "hani", "naosu", { shain: "suru" }, S("hani-1").replace(".png", ""));
-  await quiz(page, "hani", "gamen", 0, S("hani-2-gamen"));
 }
 
 /** 1回分の カード（mine = null は 見本の 回）。 */
@@ -205,18 +141,8 @@ async function marinePanel(page: Page, mode: string) {
   await expect(page.getByTestId("marine")).toHaveAttribute("data-mode", mode);
   await expect(page.getByTestId("marine")).not.toContainText("%client%");
   switch (mode) {
-    case "yominaosu":
-      await quiz(page, mode, "mokuteki", 1, S("yominaosu-1"));
-      await quiz(page, mode, "must", 0, S("yominaosu-2"));
-      return quiz(page, mode, "kimari", 0);
-    case "gamen":
-      return gamen(page);
-    case "tsunagu":
-      return tsunagu(page);
     case "shisaku":
       return shisaku(page);
-    case "hani":
-      return hani(page);
     case "hani-in":
       return show(page, mode, "kyu", S("hani-3-kyu"));
     case "kijun":
@@ -226,25 +152,38 @@ async function marinePanel(page: Page, mode: string) {
     case "poker":
       await card(page, "kyuyo", 4, "どうして 10日ですか。");
       await card(page, "shift", 8, "人が 多いから、8日です。");
-      await card(page, "jisseki", 8, "基準より 大変だから、8日です。");
       return show(page, mode, "nokori", S("poker-6-nokori"));
     case "kingaku":
-      await number(page, mode, "goukei", "59", S("kingaku-1-ng"));
-      for (const id of ["kanri", "sekkei", "test"]) await number(page, mode, id);
-      await number(page, mode, "zenbu", undefined);
+      await atStep(page, mode, "wariai");
+      // 棒が 4つ のびるまで 待つ
+      await page.waitForTimeout(3200);
+      await show(page, mode, "wariai", S("kingaku-1-wariai"));
       await atStep(page, mode, "yen");
       await page.screenshot({ path: S("kingaku-2-bou") });
       await write(page, mode, "yen", "4,650,000円", "465,000", S("kingaku-3-ng"));
       return;
     case "koeta":
-      await sort(page, mode, "must", { yukyu: "nokosu" }, S("koeta-1").replace(".png", ""));
-      await number(page, mode, "goukei", "41", S("koeta-2-hyo"));
-      for (const id of ["igai", "yen", "koeru"]) await number(page, mode, id);
-      return;
+      return show(page, mode, "b", S("koeta-2-hyo"));
+    case "soudan":
+      return write(
+        page,
+        mode,
+        "dou",
+        "お客さまに 正直に 話して、機能を 減らします。",
+        "テストを 減らします。",
+        S("soudan-ng"),
+      );
     case "modoru":
-      await sort(page, mode, "nokosu", { kyuyo: "saki" }, S("modoru-1-nokosu").replace(".png", ""));
-      await number(page, mode, "yen", "2325", S("modoru-2-hyo"));
-      await sort(page, mode, "zentei", { iro: "kaku" }, S("modoru-3-zentei").replace(".png", ""));
+      // 全部を「先に 作る」に すると、予算の 質問が 出る。分け方は 自由
+      return sort(
+        page,
+        mode,
+        "nokosu",
+        { kyuyo: "saki", yukyu: "saki" },
+        S("modoru-1-nokosu").replace(".png", ""),
+      );
+    case "anc":
+      await show(page, mode, "c", S("modoru-2-hyo"));
       return show(page, mode, "mittsu", S("modoru-4-an"));
     case "atesaki":
       return quiz(page, mode, "dare", 1, S("atesaki"));
@@ -256,7 +195,6 @@ async function marinePanel(page: Page, mode: string) {
 async function tell(page: Page, id: string, nani: string) {
   await page.getByTestId("tsutaeru-way-voice").click();
   await expect(page.getByTestId("tsutaeru")).toHaveAttribute("data-way", "write");
-  await page.getByTestId("tsutaeru-input-yobikake").fill("ヘンディさん、今 いいですか。");
   await page.getByTestId("tsutaeru-input-nani").fill(nani);
   await page.getByTestId("tsutaeru-send").click();
   await expect(page.getByTestId("tsutaeru-verdict")).toHaveAttribute("data-ok", "true");
@@ -264,39 +202,21 @@ async function tell(page: Page, id: string, nani: string) {
   await page.getByTestId("tsutaeru-next").click();
 }
 
-async function post(page: Page, id: string, texts: Record<string, string>) {
-  await expect(page.getByTestId("renraku-post")).toBeVisible();
-  for (const [k, v] of Object.entries(texts))
-    await page.getByTestId(`renraku-post-input-${k}`).fill(v);
-  await page.screenshot({ path: S(`post-${id}`) });
-  await page.getByTestId("renraku-post-send").click();
-  await expect(page.getByTestId("renraku-post-done")).toBeVisible();
-  await page.getByTestId("nmchat-close").click();
-}
-
 async function mail(page: Page, id: string, texts: Record<string, string>, reply: string) {
   await expect(page.getByTestId("mail")).not.toContainText("%client%");
   await page.waitForTimeout(400);
   for (const [k, v] of Object.entries(texts)) await page.getByTestId(`mail-input-${k}`).fill(v);
-  await page.getByTestId("mail-input-atena").fill("森本さん");
+  // 件名と 宛名は 入って いる。1つ目は 質問・お願いに なって いない 文を 送って みる
+  await page.getByTestId("mail-input-yotei").fill("よろしく お願いします。");
   await page.getByTestId("mail-send").click();
   await expect(page.getByTestId("mail-verdict")).toHaveAttribute("data-ok", "false");
   await page.screenshot({ path: S(`mail-${id}-1-ng`) });
-  await page.getByTestId("mail-input-atena").fill("森本様");
+  await page.getByTestId("mail-input-yotei").fill(texts.yotei!);
   await page.getByTestId("mail-send").click();
   await expect(page.getByTestId("mail-verdict")).toHaveAttribute("data-ok", "true");
   await expectText(page, "mail-reply", reply);
   await page.screenshot({ path: S(`mail-${id}-2-reply`) });
   await page.getByTestId("mail-next").click();
-}
-
-async function report(page: Page, id: string, text: string) {
-  await page.getByTestId("wrap-choose-one").click();
-  await page.getByTestId("wrap-one-input").fill(text);
-  await page.getByTestId("wrap-send").click();
-  await expect(page.getByTestId("wrap-verdict")).toHaveAttribute("data-ok", "true");
-  await page.screenshot({ path: S(`report-${id}`) });
-  await page.getByTestId("wrap-next").click();
 }
 
 /** 台本を 進める。stop が true を 返したら おわる。 */
@@ -324,25 +244,11 @@ async function run(page: Page, stop: (key: string) => Promise<boolean>) {
       if (p.panel.id === "marine") await marinePanel(page, p.panel.mode!);
       else if (key === "tsutaeru:hani-mg")
         await tell(page, "hani", "試作で、スタッフにも 全員の 時給が 見えます。");
-      else if (key === "tsutaeru:atesaki-mg")
-        await tell(page, "atesaki", "宛先に ちがう 会社の 人が いました。外しました。");
-      else if (key === "nmchat:post:hani-mg")
-        await post(page, "hani", {
-          dare: "みなさん、",
-          nani: "画面が 9枚に なりました。",
-          onegai: "画面の 一覧を 見て ください。",
-        });
-      else if (key === "nmchat:post:atesaki-mg")
-        await post(page, "atesaki", {
-          nani: "宛先に 似た 名前の 会社が ありました。",
-          onegai: "送る 前に、会社の 名前を 確かめて ください。",
-        });
       else if (key === "mail:mg-shitsumon")
         await mail(
           page,
           "shitsumon",
           {
-            subject: "システムの 質問",
             hokoku: "1. リーダーの 承認は、どこで しますか。",
             yotei: "2. スタッフは、自分の シフトを どこで 見ますか。",
           },
@@ -353,16 +259,11 @@ async function run(page: Page, stop: (key: string) => Promise<boolean>) {
           page,
           "mitsumori",
           {
-            subject: "システムの お見積もり",
             hokoku: "全部 作る 案Aは、予算を 超えます。",
             yotei: "どの 案が よいですか。",
           },
           "今年は案Cで始めます",
         );
-      else if (key === "wrap-report:mitsumori-hani")
-        await report(page, "hani", "お客さまに 質問して、画面が 9枚に なりました。");
-      else if (key === "wrap-report:mitsumori-day")
-        await report(page, "day", "お客さまは 案Cを 選びました。");
       else if (key === "listening-lines:mg-henji")
         await passListening(page, "mg-henji", {
           shots: S("henji").replace(".png", ""),
@@ -440,19 +341,16 @@ test("受託：見積もりを 最初から 最後まで 通す（キー なし�
     result: string;
   }[];
   const of = (id: string) => rows.filter((r) => r.item_id === id).map((r) => r.result);
-  expect(of("marine:yominaosu:mokuteki")).toEqual(["ng", "ok"]);
-  expect(of("marine:gamen:dasu:shift")).toEqual(["ng", "ok"]);
-  expect(of("marine:tsunagu:jun")).toEqual(["ng", "ok"]);
   const has = (mode: string) => out.panels.includes(mode);
   if (has("mail:mg-shitsumon")) {
     expect(of("marine:shisaku:kizuki")).toEqual(["ng", "ok"]);
-    expect(of("mail:mg-shitsumon:hokoku")).toEqual(["ok", "ok"]);
+    expect(of("mail:mg-shitsumon:yotei")).toEqual(["ng", "ok"]);
   }
   if (has("marine:poker")) {
     // カードの 数字は 判定しない（出した 記録だけ）。だまって 合わせるのは 不正解
     expect(of("marine:poker:poker:kyuyo")).toEqual(["ok"]);
     expect(of("marine:poker:poker:kyuyo:think")).toEqual(["ng", "ok"]);
-    expect(of("marine:kingaku:goukei")).toEqual(["ng", "ok"]);
+    expect(of("marine:soudan:dou")).toEqual(["ng", "ok"]);
     expect(of("marine:kingaku:yen")).toEqual(["ng", "ok"]);
   }
   if (has("mail:mg-mitsumori")) expect(of("marine:atesaki:dare")).toEqual(["ng", "ok"]);
@@ -471,29 +369,29 @@ test("受託：見積もり。要件定義の 保存が ある 時は、自分�
 }) => {
   test.setTimeout(6 * 60 * 1000);
   const mokuteki = "月末の 手間を なくして、早く 給料を 計算する。";
-  await open(page, "fast=1", {
+  await open(page, "fast=1&from=s10b-henji", {
     state: {
       texts: { "goui:mokuteki": mokuteki },
       sorts: {},
       cards: {},
-      got: ["youkyu", "yoken", "agreed", "gamen", "tsunagari", "hani", "mitsumori", "anb", "an"],
+      got: ["youkyu", "yoken", "agreed", "gamen", "hani", "mitsumori", "anb", "an"],
     },
     version: 1,
   });
   await run(page, async (key) => {
-    if (key !== "marine:yominaosu") return false;
+    if (key !== "marine:modoru") return false;
     await expectText(page, "marine-mokuteki", mokuteki);
     await page.screenshot({ path: S("save-mokuteki") });
     return true;
   });
-  await marinePanel(page, "yominaosu");
+  await marinePanel(page, "modoru");
   // メニュー → 案件の 資料
   await expect.poll(async () => (await play(page)).panel).toBeNull();
   await page.getByTestId("hud-menu").click();
   await page.getByTestId("menu-marine").click();
   await page.waitForTimeout(400);
   await page.screenshot({ path: S("shelf-1") });
-  for (const id of ["yoken", "gamen", "tsunagari", "mitsumori"]) {
+  for (const id of ["yoken", "gamen", "mitsumori"]) {
     await page.getByTestId(`marine-shelf-${id}`).click();
     await page.waitForTimeout(300);
     await page.screenshot({ path: S(`shelf-${id}`) });

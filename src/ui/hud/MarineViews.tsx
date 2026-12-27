@@ -368,118 +368,8 @@ export function GamenIchiran() {
   );
 }
 
-/** 画面の つながりの 図。placed に ある 枠だけ カードを 出す（無い 枠は「？」）。 */
-export function TsunagariZu({
-  placed,
-  onSlot,
-  marks,
-}: {
-  /** 枠の id → 置いた 画面の id。 */
-  placed: Record<string, string>;
-  onSlot?: (slot: string) => void;
-  marks?: Record<string, "ok" | "ng">;
-}) {
-  const got = useMarine((s) => s.got);
-  const hani = got.includes("hani") && !onSlot;
-  const ids = new Set(gamenList({ got: hani ? ["hani"] : [] }).map((g) => g.id));
-  const slots = MARINE.tsunagari.slots.filter((s) => ids.has(s.id));
-  const at = (id: string) => slots.find((s) => s.id === id);
-  return (
-    <div
-      className="relative aspect-[16/10] w-full overflow-hidden rounded-[var(--r-box)] bg-[#fffefa] bg-[radial-gradient(#e8dfc8_1.2px,transparent_1.6px)] bg-[length:18px_18px] shadow-[var(--lift-s)]"
-      data-testid="marine-tsunagari"
-      data-hint-target="marine-view"
-    >
-      <svg viewBox="0 0 160 100" className="absolute inset-0 h-full w-full" aria-hidden>
-        <defs>
-          {["on", "off"].map((k) => (
-            <marker
-              key={k}
-              id={`mg-arrow-${k}`}
-              viewBox="0 0 6 6"
-              refX="5"
-              refY="3"
-              markerWidth="4"
-              markerHeight="4"
-              orient="auto"
-            >
-              <path d="M0,0 L6,3 L0,6 Z" fill={k === "on" ? "#e08a1e" : "#cdbf9f"} />
-            </marker>
-          ))}
-        </defs>
-        {MARINE.tsunagari.lines.map(([a, b]) => {
-          const p = at(a);
-          const q = at(b);
-          if (!p || !q) return null;
-          const on = Boolean(placed[a]) && Boolean(placed[b]);
-          const [x1, y1, x2, y2] = [p.x * 1.6, p.y, q.x * 1.6, q.y];
-          // 枠の ふちで 止める（枠は およそ 32 × 19）
-          const dx = x2 - x1;
-          const dy = y2 - y1;
-          const k = Math.min(
-            17.5 / Math.max(0.01, Math.abs(dx)),
-            11 / Math.max(0.01, Math.abs(dy)),
-          );
-          return (
-            <line
-              key={`${a}-${b}`}
-              x1={x1 + dx * k}
-              y1={y1 + dy * k}
-              x2={x2 - dx * k}
-              y2={y2 - dy * k}
-              stroke={on ? "#e08a1e" : "#cdbf9f"}
-              strokeWidth={on ? 1.3 : 0.9}
-              strokeLinecap="round"
-              markerEnd={`url(#mg-arrow-${on ? "on" : "off"})`}
-            />
-          );
-        })}
-      </svg>
-      {slots.map((s) => {
-        const g = MARINE.gamen.find((x) => x.id === placed[s.id]);
-        const mark = marks?.[s.id];
-        const Tag = onSlot && !s.fixed ? "button" : "div";
-        return (
-          <Tag
-            key={s.id}
-            {...(Tag === "button" ? { type: "button" as const } : {})}
-            className={`absolute flex h-[19%] w-[20%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-[1.1rem] border-[3px] px-0.5 text-center ${mark === "ng" ? "border-[#e0705c] bg-[#ffe9e4]" : g ? "border-white bg-[#d6eef0] shadow-[var(--lift-s)]" : "border-dashed border-[#d3bd8c] bg-[#fbf3df]"}`}
-            style={{ left: `${s.x}%`, top: `${s.y}%` }}
-            onClick={onSlot && !s.fixed ? () => onSlot(s.id) : undefined}
-            data-testid={`marine-slot-${s.id}`}
-            data-card={g?.id ?? ""}
-          >
-            {g ? (
-              <span className="text-[0.82rem] leading-[1.9] font-extrabold">
-                <EmojiText text={g.icon} /> <RubyText text={g.label} />
-              </span>
-            ) : (
-              <span className="text-2xl font-black text-[#8a7462]">？</span>
-            )}
-            {s.note && !g && (
-              <span className="text-[0.78rem] leading-[1.7] font-bold text-[#6b5a4a]">
-                <RubyText text={s.note} />
-              </span>
-            )}
-          </Tag>
-        );
-      })}
-    </div>
-  );
-}
-
-const allPlaced = () => Object.fromEntries(MARINE.tsunagari.slots.map((s) => [s.id, s.id]));
-
-/** 日数の 表（案ごと）。hideTotal は 合計を「？」に（自分で 足す）。all は 作る 以外の 日数も 出す。 */
-export function HyoSheet({
-  plan = "a",
-  hideTotal = false,
-  all = false,
-}: {
-  plan?: PlanId;
-  hideTotal?: boolean;
-  all?: boolean;
-}) {
+/** 日数の 表（案ごと）。all は 作る 以外の 日数も 出す。 */
+export function HyoSheet({ plan = "a", all = false }: { plan?: PlanId; all?: boolean }) {
   const items = planItems(plan);
   const m = planOf(plan);
   const p = MARINE.money.plans.find((x) => x.id === plan)!;
@@ -505,7 +395,7 @@ export function HyoSheet({
               className="rounded-r-[0.8rem] px-2.5 text-right text-lg font-black"
               data-testid="marine-hyo-total"
             >
-              {hideTotal ? "？" : <RubyText text={t("marine.days", { n: m.make })} />}
+              <RubyText text={t("marine.days", { n: m.make })} />
             </td>
           </tr>
           {all && (
@@ -669,12 +559,10 @@ export function MarineView({ id }: { id: MarineViewId }) {
       return <YokenSheet />;
     case "gamen":
       return <GamenIchiran />;
-    case "tsunagari":
-      return <TsunagariZu placed={allPlaced()} />;
     case "hyo":
-      return <HyoSheet hideTotal />;
+      return <HyoSheet />;
     case "hyoB":
-      return <HyoSheet plan="b" hideTotal />;
+      return <HyoSheet plan="b" all />;
     case "hyoC":
       return <HyoSheet plan="c" all />;
     case "bou":
@@ -691,7 +579,6 @@ function marineMenu(got: readonly string[]): MarineMenuItem[] {
     { id: "youkyu", icon: "🗂️", key: "marine.youkyu", need: "youkyu" },
     { id: "yoken", icon: "📋", key: "marine.yoken", need: "yoken" },
     { id: "gamen", icon: "🖼️", key: "marine.gamenMenu", need: "gamen" },
-    { id: "tsunagari", icon: "🔗", key: "marine.tsunagari", need: "tsunagari" },
     { id: "mitsumori", icon: "🧮", key: "marine.mitsumori", need: "mitsumori" },
   ];
   return all.filter((x) => got.includes(x.need));
@@ -721,7 +608,6 @@ export function MarineShelf() {
       {id === "youkyu" && <YoukyuCards />}
       {id === "yoken" && <YokenSheet />}
       {id === "gamen" && <GamenIchiran />}
-      {id === "tsunagari" && <TsunagariZu placed={allPlaced()} />}
       {id === "mitsumori" &&
         (got.includes("an") ? <AnSheet /> : <Bou bars={["make", "kanri", "sekkei", "test"]} />)}
     </div>

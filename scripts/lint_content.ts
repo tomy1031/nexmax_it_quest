@@ -1149,7 +1149,6 @@ const marineListens: { at: string; id: string }[] = [];
   if (data) {
     parsed.set(path, data);
     const docIds = new Set(data.docs.map((d) => d.id));
-    const gamenIds = new Set(data.gamen.map((g) => g.id));
     const roundIds = new Set(data.poker.rounds.map((r) => r.id));
     const wordIds = new Set(
       (readJson("content/words.json") as { words: { id: string }[] }).words.map((w) => w.id),
@@ -1171,10 +1170,6 @@ const marineListens: { at: string; id: string }[] = [];
           for (const c of st.cards)
             if (c.to.some((x) => !cols.has(x))) errors.push(`${at} の「${c.id}」の 列が 無い`);
         }
-        if (st.kind === "araidashi")
-          for (const r of st.rows)
-            for (const x of r.answers)
-              if (!gamenIds.has(x)) errors.push(`${at} の 画面「${x}」が 無い`);
         if (st.kind === "poker")
           for (const x of st.rounds)
             if (!roundIds.has(x)) errors.push(`${at} の 回「${x}」が 無い`);

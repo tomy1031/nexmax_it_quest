@@ -1337,17 +1337,15 @@ async function main() {
       ["youken", "s07-youken", "nagare"],
       ["youken", "s07-youken", "youken"],
       ["youken", "s07-youken", "goui"],
-      ["mitsumori", "s02-gamen", "yominaosu"],
-      ["mitsumori", "s02-gamen", "gamen"],
-      ["mitsumori", "s02-gamen", "tsunagu"],
-      ["mitsumori", "s02-gamen", "shisaku"],
-      ["mitsumori", "s02-gamen", "hani"],
-      ["mitsumori", "s02-gamen", "poker"],
-      ["mitsumori", "s02-gamen", "kingaku"],
-      ["mitsumori", "s02-gamen", "koeta"],
-      ["mitsumori", "s02-gamen", "modoru"],
+      ["mitsumori", "s08-poker", "modoru"],
+      ["mitsumori", "s08-poker", "shisaku"],
+      ["mitsumori", "s08-poker", "poker"],
+      ["mitsumori", "s08-poker", "kingaku"],
+      ["mitsumori", "s08-poker", "soudan"],
+      ["mitsumori", "s08-poker", "koeta"],
+      ["mitsumori", "s08-poker", "anc"],
     ]) {
-      if (mode === "nagare" || mode === "yominaosu") {
+      if (mode === "nagare" || mode === "modoru") {
         await page.goto(`${baseUrl}/stage/${stage}?fast=1&from=${from}`, { waitUntil: "load" });
         await page.waitForFunction(() => {
           const p = window.__quest?.play();
