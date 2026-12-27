@@ -521,6 +521,8 @@ export async function runStage3(
           await page.getByTestId("listen-start").click();
           await page.waitForTimeout(700);
           await page.screenshot({ path: `${SHOTS}/s2-listen-01.png` });
+          // 「止める」が たてに 割れて 下の ヒントが 画面の 外へ 出ない
+          await expect(page.getByTestId("listen-hint")).toBeInViewport({ ratio: 0.95 });
           const input = page.getByTestId("listen-input");
           for (const w of [
             "プノンペン",

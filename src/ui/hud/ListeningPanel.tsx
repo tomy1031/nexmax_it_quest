@@ -531,7 +531,7 @@ function MemoCard(props: {
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            className="btn btn-primary min-h-11 px-4 text-base"
+            className="btn btn-primary min-h-11 shrink-0 px-3.5 text-base whitespace-nowrap"
             onClick={props.onPlay}
             data-testid="listen-play"
           >
@@ -560,7 +560,7 @@ function MemoCard(props: {
                 <button
                   key={s.rate}
                   type="button"
-                  className={`rounded-full px-3 pt-2 pb-0.5 text-sm font-extrabold whitespace-nowrap text-white ${props.rate === s.rate ? "bg-[#1f7a55]" : "bg-[#8a7462]"}`}
+                  className={`rounded-full px-2.5 pt-2 pb-0.5 text-sm font-extrabold whitespace-nowrap text-white ${props.rate === s.rate ? "bg-[#1f7a55]" : "bg-[#8a7462]"}`}
                   aria-pressed={props.rate === s.rate}
                   onClick={() => props.setRate(s.rate)}
                   data-testid={`listen-speed-${s.rate}`}
