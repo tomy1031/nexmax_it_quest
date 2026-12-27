@@ -112,30 +112,6 @@
     ],
     "questions": [
       {
-        "question": "奥田さんは、今日 何を しますか。",
-        "line": 1,
-        "picture": {
-          "options": [
-            {
-              "id": "cart",
-              "label": "カートの コードを 見る",
-              "icons": ["🛒", "👀"]
-            },
-            {
-              "id": "button",
-              "label": "ボタンの テストを 書く",
-              "icons": ["🔘", "🧪"]
-            },
-            {
-              "id": "goukei",
-              "label": "合計の 金額を 直す",
-              "icons": ["🧾", "🔧"]
-            }
-          ],
-          "answer": "button"
-        }
-      },
-      {
         "question": "あなたの 仕事は、どれですか。",
         "line": 5,
         "picture": {
@@ -158,51 +134,9 @@
           ],
           "answer": "goukei"
         }
-      },
-      {
-        "question": "いつまでに 直しますか。",
-        "line": 6,
-        "picture": {
-          "options": [
-            {
-              "id": "getsu",
-              "label": "月曜日",
-              "icons": ["📅", "月"]
-            },
-            {
-              "id": "sui",
-              "label": "水曜日",
-              "icons": ["📅", "水"]
-            },
-            {
-              "id": "kin",
-              "label": "金曜日",
-              "icons": ["📅", "金"]
-            }
-          ],
-          "answer": "kin"
-        }
       }
     ],
-    "actions": [
-      {
-        "question": "仕事の とちゅうで、困りました。どう しますか。",
-        "options": [
-          {
-            "text": "一人で 金曜日まで 考えます。"
-          },
-          {
-            "text": "ヘンディさんに 言います。",
-            "correct": true
-          },
-          {
-            "text": "何も 言わないで、帰ります。"
-          }
-        ],
-        "ok": "正解です。困った ときは、すぐ 言いましょう。",
-        "ng": "不正解です。困った ときは、ヘンディさんに 言います。"
-      }
-    ]
+    "actions": []
   },
   "memo": {
     "id": "kiku-chorei-yotei",

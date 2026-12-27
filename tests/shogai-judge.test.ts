@@ -77,7 +77,7 @@ describe("重要度の 理由（A146・A147）", () => {
 describe("確認の コメント（A140）", () => {
   const pull = PULL_REQUESTS.find((p) => p.id === "shogai-fix")!;
   const board = TICKET_BOARDS.find((b) => b.id === "shogai")!;
-  const j = (c: typeof pull.comment | typeof board.comment, text: string) =>
+  const j = (c: NonNullable<typeof pull.comment> | typeof board.comment, text: string) =>
     judgeTicketComment(text, c.keywords, c.reject);
 
   it.each([
@@ -88,7 +88,7 @@ describe("確認の コメント（A140）", () => {
     "確認しました。直って います。",
     "確認しました。問題ありません。OK です。",
   ])("レビュー 正しい: %s", (text) => {
-    expect(j(pull.comment, text)).toBe(true);
+    expect(j(pull.comment!, text)).toBe(true);
   });
   it.each([
     "確認しました。問題が あります。",
@@ -97,7 +97,7 @@ describe("確認の コメント（A140）", () => {
     "確認しました。直って いません。",
     "確認しました。ダメです。",
   ])("レビュー まちがい（反対の 意味）: %s", (text) => {
-    expect(j(pull.comment, text)).toBe(false);
+    expect(j(pull.comment!, text)).toBe(false);
   });
 
   it.each([

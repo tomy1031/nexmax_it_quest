@@ -389,16 +389,14 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
           // 声の 会話（Gemini Live）。テストでは にせの 相手（src/lib/ai/live-fake.ts）に つなぐ。
           // 1回目は わざと まちがえる（受付: 大事な ことばが 足りない / ヘンディさん: あいさつが ちがう）
           const answers =
-            p.panel.mode === "speech-check"
-              ? ["わかりません", "あいさつです"]
-              : p.panel.mode === "shacho-check"
-                ? ["わかりません", "時間を守ることです"]
-                : p.panel.mode === "reception"
-                  ? [
-                      "よろしくお願いします",
-                      "わたくし、本日入社するソクピセットと申します。よろしくお願いいたします。",
-                    ]
-                  : ["こんにちは", "おはようございます"];
+            p.panel.mode === "shacho-check"
+              ? ["わかりません", "時間を守ることです"]
+              : p.panel.mode === "reception"
+                ? [
+                    "よろしくお願いします",
+                    "わたくし、本日入社するソクピセットと申します。よろしくお願いいたします。",
+                  ]
+                : ["こんにちは", "おはようございます"];
           await page.evaluate((a) => {
             (window as unknown as { __fakeLive: unknown }).__fakeLive = {
               answers: a,

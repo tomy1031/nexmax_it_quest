@@ -45,10 +45,10 @@ describe("ステージ2（テスター業務）の 台本と 教材データ", (
     expect(panels.some((x) => x.startsWith("wrap-report"))).toBe(false);
     expect(panels).not.toContain("talk:morning-thanks");
     expect(beats.some((b) => b.t === "tip" && b.id === "yokujitsu-orei")).toBe(false);
-    // 直した 画面を 自分で さわって 確かめて から、イシューで 伝える。コード（PR）は おまけの 選択の 中
-    expect(panels.indexOf("fix-check:")).toBeGreaterThan(panels.indexOf("tester:"));
+    // 直した コード（PR）に 質問する → 直した 画面を 自分で さわって 確かめる → イシューで 伝える
+    expect(panels.indexOf("pullreq:stage2-fix")).toBeGreaterThan(panels.indexOf("tester:"));
+    expect(panels.indexOf("fix-check:")).toBeGreaterThan(panels.indexOf("pullreq:stage2-fix"));
     expect(panels.indexOf("tickets:stage2-bug")).toBeGreaterThan(panels.indexOf("fix-check:"));
-    expect(panels).not.toContain("pullreq:stage2-fix");
     expect(panels).toContain("tickets:stage2-bug");
     expect(bugs.tasks.slice(0, bugs.requiredCount).map((x) => x.id)).toEqual(["food", "login"]);
   });
@@ -121,27 +121,18 @@ describe("ステージ2（テスター業務）の 台本と 教材データ", (
 });
 
 describe("ヘンディさんの タイミング状態（待つ・暗転の 切り替わり）", () => {
-  it("1回目は 電話中 → 待つ → 話し中 → 待つ → 話しかけOK", () => {
+  it("1回目は 電話中 → 待つ → 話しかけOK", () => {
     const s0 = initialHendyState(0);
     expect(s0).toBe("phone");
-    const s1 = nextHendyStateAfterWait(s0, 0);
-    expect(s1).toBe("talking");
-    const s2 = nextHendyStateAfterWait(s1, 0);
-    expect(s2).toBe("free");
+    expect(nextHendyStateAfterWait()).toBe("free");
   });
 
-  it("2回目は いそがしい → 5分待つと 必ず 話しかけOK に なる", () => {
-    const s0 = initialHendyState(1);
-    expect(s0).toBe("busy");
-    expect(nextHendyStateAfterWait(s0, 1)).toBe("free");
-    // どの 回数でも busy から 待てば 必ず free
-    for (let i = 0; i < 8; i += 1) {
-      expect(nextHendyStateAfterWait("busy", i)).toBe("free");
-    }
+  it("2回目は 続けて 報告する（声かけと 待つ 練習を くり返さない）", () => {
+    expect(initialHendyState(1)).toBe("free");
   });
 
-  it("3回目は いきなり 話しかけて OK", () => {
-    expect(initialHendyState(2)).toBe("free");
+  it("おまけの 1つ目は いそがしい → 5分待つと 必ず 話しかけOK に なる", () => {
+    expect(initialHendyState(2)).toBe("busy");
   });
 });
 

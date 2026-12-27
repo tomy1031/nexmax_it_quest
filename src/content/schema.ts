@@ -1751,7 +1751,7 @@ export const ticketFile = z.object({
     body: z.array(learnerText).min(1).max(3),
     label: z.string().min(1),
   }),
-  /** 学生が 自分で 書く 3つ（選択式に しない）。keywords の どれかが 入って いれば ○。frame は 文の 形だけ（答えは 出さない）。 */
+  /** 学生が 自分で 書く こと（選択式に しない。いつまでかは、すぐ あとの 確かめで 声で 言う）。keywords の どれかが 入って いれば ○。frame は 文の 形だけ（答えは 出さない）。 */
   fields: z
     .array(
       z.object({
@@ -1762,7 +1762,8 @@ export const ticketFile = z.object({
         miss: learnerText,
       }),
     )
-    .length(3),
+    .min(2)
+    .max(3),
   yomu: z.object({ ok: learnerText, ladder: hintLadder }),
   /** 作り物の 店の「注文の 確認」の 画面。order は まちがった ボタンの 字（別の バグ）。 */
   shop: z.object({
@@ -1826,7 +1827,7 @@ export const ticketFile = z.object({
           kind: z.enum(["mita", "kangaeta"]),
         }),
       )
-      .min(4),
+      .min(2),
     missMita: learnerText,
     missKangaeta: learnerText,
     ok: learnerText,
@@ -3912,7 +3913,7 @@ export const listeningLines = z.object({
   cupAt: z.number().int().min(0).optional(),
   /** チャレンジの 言葉（N5 を こえる。ヒントの 札を 出す）。 */
   challenge: z.array(z.object({ word: learnerText, en: z.string() })).default([]),
-  questions: z.array(listenQuestion).min(2).max(4),
+  questions: z.array(listenQuestion).min(1).max(4),
   actions: z.array(listenAction).default([]),
 });
 export type ListeningLines = z.infer<typeof listeningLines>;

@@ -5,9 +5,9 @@ import { mkdirSync } from "node:fs";
 
 /**
  * 入社式の 社長の 話（docs/design/16_社長の話.md）。
- * 1. 入社式の 会場から 台本どおりに 進み、① 50％を こえて ②絵 ③行動 へ 進む（絵と 行動を 1回ずつ まちがえる）。
+ * 1. 入社式の 会場から 台本どおりに 進み、① 50％を こえて ②絵 へ 進む（絵を 1回 まちがえる）。
  *    信頼の コップが「信頼 ゼロから」の 文で 出て、水が ふえる。そのあと ヘンディさんの 確かめ（声）へ つながる。
- *    書いた 文・％・絵・行動の 答えが 先生の 画面（学生の タブ）に 出る。
+ *    書いた 文・％・絵の 答えが 先生の 画面（学生の タブ）に 出る。
  * 2. 先生が 管理者の 画面で パスワードを 決める → 学生は 0％でも パスワードで 絵を 開ける（ちがう 言葉は 開かない）。
  */
 
@@ -114,7 +114,7 @@ async function untilShacho(page: Page, said: string[]) {
   throw new Error("社長の 話の 画面が 出ない");
 }
 
-test("社長の 話: 全体の 50％を こえて 問題と 行動へ。コップに 水が 入り、先生の 画面に 答えが 出る", async ({
+test("社長の 話: 全体の 50％を こえて 問題へ。コップに 水が 入り、先生の 画面に 答えが 出る", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -133,9 +133,8 @@ test("社長の 話: 全体の 50％を こえて 問題と 行動へ。コッ�
     shots: `${SHOTS}/shacho`,
     half: true,
     wrong: 0,
-    wrongAction: 1,
   });
-  // 水が 入って いる（問題・行動・100％に なった 文）
+  // 水が 入って いる（問題・100％に なった 文）
   const level = Number(await page.getByTestId("trust-cup").getAttribute("data-level"));
   expect(level).toBeGreaterThan(0);
 
@@ -166,13 +165,12 @@ test("社長の 話: 全体の 50％を こえて 問題と 行動へ。コッ�
   expect(all.kind).toBe("listen");
   expect(all.result).toBe("part");
   expect(all.answer).toMatch(/^\d+% \| [\d ]+ \| ぬぬぬ/);
-  // ② 中身の 問題（1問目は 不正解）③ 行動（2つ目は 不正解）
+  // ② 中身の 問題（1問目は 不正解）。行動の 問題は 無い
   const resultOf = (k: string) =>
     mine.find((r) => r.item_id === `listen:shacho-speech:${k}`)!.result;
   expect(resultOf("question:0")).toBe("ng");
   expect(resultOf("question:1")).toBe("ok");
-  expect(resultOf("action:0")).toBe("ok");
-  expect(resultOf("action:1")).toBe("ng");
+  expect(mine.some((r) => r.item_id.includes(":action:"))).toBe(false);
   expect(mine.every((r) => r.stage_id === "stage1" && r.section_id === "s15-shacho")).toBe(true);
 
   // 先生の 画面（にせの DB の クラスの 答えに 入れて 読む）
