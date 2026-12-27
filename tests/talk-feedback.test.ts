@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { hasSpeechTranscript, isTalkPattern, talkRetryCue } from "../src/lib/talk-feedback";
+import {
+  hasSpeechTranscript,
+  isTalkPattern,
+  lacksTalkDetail,
+  talkRetryCue,
+} from "../src/lib/talk-feedback";
 
 describe("conversation feedback", () => {
   it("distinguishes missing voice transcripts from recognized Japanese or IT words", () => {
@@ -33,5 +38,29 @@ describe("conversation feedback", () => {
     expect(talkRetryCue("「ください」と 言って みましょう。", "", false)).toBe(
       "「ください」と 言って みましょう。",
     );
+  });
+});
+
+describe("「何・どこ・どうして」の 質問は「はい」だけでは 進まない", () => {
+  const says = (question: string, said: string) =>
+    lacksTalkDetail("matsuri-hanashi", 0, said, false, question);
+
+  it("自分の 言葉が 要る 質問", () => {
+    for (const q of ["今日は、何が 楽しかったですか。", "どうして ですか。", "どうでしたか。"]) {
+      expect(says(q, "はい。")).toBe(true);
+      expect(says(q, "分かりました。")).toBe(true);
+      expect(says(q, "花火が 楽しかったです。")).toBe(false);
+      expect(says(q, "分かりません。")).toBe(false);
+    }
+  });
+
+  it("「はい・いいえ」で 答える 質問は 進む", () => {
+    for (const q of [
+      "何か 質問は ありますか。",
+      "%food%は おいしいですか。",
+      "いつも 起きますか。",
+    ])
+      expect(says(q, "はい。")).toBe(false);
+    expect(says("", "はい。")).toBe(false);
   });
 });

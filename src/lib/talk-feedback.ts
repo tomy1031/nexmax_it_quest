@@ -49,6 +49,16 @@ export function requestsReplay(text: string): boolean {
   );
 }
 
+/**
+ * 「何・どこ・どうして」などで 聞く 質問（「好きな 食べ物は 何ですか」）。「はい」だけでは 答えに ならない。
+ * 「何か ありますか」「どこか 行きますか」のように、「はい・いいえ」で 答える 質問は 除く。
+ */
+export function asksForWords(question: string): boolean {
+  return /何(?!か)|どこ(?!か|でも)|だれ(?!か|でも)|いつ(?![かも])|どれ|どの|どんな|どうして|なぜ|どうやって|いくら|どう(?:しま|でし|です|思|なり)/.test(
+    question.replace(/\s/g, ""),
+  );
+}
+
 /** 自由回答で、あいづちだけを仕事の報告や説明としない。はい・いいえで答えられる質問は除く。 */
 export function lacksTalkDetail(
   id: string,
@@ -90,8 +100,7 @@ export function lacksTalkDetail(
   return (
     onlyReply &&
     (id === "aoba-soudan" ||
-      // 「好きな 食べ物は 何ですか」に「はい」だけでは 答えに ならない（「はい・いいえ」で 答える 質問は 除く）
-      (/^lunch(?:-adv)?-eat$/.test(id) && /何|どこ/.test(question)) ||
+      asksForWords(question) ||
       (id === "hendy" && index > 0) ||
       (id === "nomikai-adv-boss" && index !== 1))
   );
