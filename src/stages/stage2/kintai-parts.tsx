@@ -11,7 +11,6 @@ import { usePlay } from "@/stages/play-store";
 import { applyKintaiFx, kintaiAt, useKintaiScene } from "@/stages/stage2/kintai-state";
 import { KINTAI_MY_DESK, KINTAI_PAPERS, KINTAI_RECORDER } from "@/stages/stage2/kintai-shots";
 import { Interactable } from "@/three/Interactable";
-import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
 
 /**
@@ -105,12 +104,6 @@ export function KintaiParts() {
         size={[0.12, 0.07]}
         rotationY={Math.PI}
         markerUp={0.04}
-      />
-      <WhySpot
-        why="kintai-gate"
-        position={[rx - 0.33, ry + 0.05, rz - 0.08]}
-        size={[0.12, 0.16, 0.1]}
-        markerUp={0.06}
       />
     </>
   );

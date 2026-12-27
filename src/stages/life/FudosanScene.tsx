@@ -38,7 +38,6 @@ import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
-import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
 import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { V3 } from "@/three/layout";
@@ -253,12 +252,6 @@ export function FudosanScene() {
           </mesh>
         </Interactable>
       )}
-      {/* カウンターの 保険の 紙（なぜ 保険？） */}
-      <WhySpot
-        why="heya-hoken"
-        position={[1.75, COUNTER_Y + 0.08, -0.45]}
-        size={[0.3, 0.16, 0.3]}
-      />
       <CanvasPanel
         width={0.22}
         height={0.28}

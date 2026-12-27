@@ -30,7 +30,7 @@ const saves = (openUntil: Record<string, string> | null) =>
   stageOrderFor(openUntil).map((n) => n.save);
 const done = { cleared: true, clearedAt: "2027-04-01T09:00:00.000Z" };
 
-describe("ステージの 並びと 表示（docs/design/05_先生の画面.md §15）", () => {
+describe("ステージの 並びと 表示（docs/design/05_先生の画面.md §16）", () => {
   it("何も 決めて いない ときは、元の 並びから はじめから 隠す 物（給料明細）だけを 抜く", () => {
     expect(DEFAULT_HIDDEN).toEqual(["kyuryo"]);
     const want = STAGE_ORDER.map((n) => n.save).filter((id) => id !== "kyuryo");

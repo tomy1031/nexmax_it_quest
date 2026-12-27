@@ -124,11 +124,6 @@ export function YukyuParts() {
         size={[0.4, 0.12]}
         markerUp={0.06}
       />
-      <WhySpot
-        why="yukyu-hikitsugi"
-        position={[sx + YUKYU_SCREEN_W / 2 + 0.25, 1.1, sz + 0.15]}
-        size={[0.3, 0.3, 0.2]}
-      />
       <WhySpot why="yukyu-riyu" position={[2.3, 0.82, 0.5]} size={[0.25, 0.2, 0.25]} />
     </>
   );

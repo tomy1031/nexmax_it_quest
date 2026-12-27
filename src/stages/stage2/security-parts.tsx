@@ -27,7 +27,6 @@ import {
   SEC2_NEXT_X,
 } from "@/stages/stage2/security-shots";
 import { Interactable } from "@/three/Interactable";
-import { WhySpot } from "@/three/WhySpot";
 
 /**
  * 情報セキュリティの 研修（ステージ id "security"。docs/design/09_チケットと朝礼.md §14）だけで オフィスに 足す 物。
@@ -522,26 +521,6 @@ export function SecurityParts() {
         rotation={[0, -Math.PI / 2, 0]}
         fontText={fontText}
         draw={drawPoster}
-      />
-      <WhySpot
-        why="sec-cafe"
-        position={[
-          SEC_POSTER[0] - 0.05,
-          SEC_POSTER[1] - SEC_POSTER_H * 0.3,
-          SEC_POSTER[2] - SEC_POSTER_W / 4,
-        ]}
-        size={[0.1, 0.22, 0.55]}
-        markerUp={0.02}
-      />
-      <WhySpot
-        why="sec-wifi"
-        position={[
-          SEC_POSTER[0] - 0.05,
-          SEC_POSTER[1] - SEC_POSTER_H * 0.3,
-          SEC_POSTER[2] + SEC_POSTER_W / 4,
-        ]}
-        size={[0.1, 0.22, 0.55]}
-        markerUp={0.02}
       />
     </>
   );

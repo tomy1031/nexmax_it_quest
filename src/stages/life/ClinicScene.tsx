@@ -19,7 +19,6 @@ import {
   CLINIC_BLOCKS,
   CLINIC_POSTERS,
   CLINIC_WALK,
-  CLIP_POS,
   COUNTER_FRONT_Z,
   DOC_DESK_X,
   DOC_DESK_Z,
@@ -441,12 +440,6 @@ export function ClinicScene() {
         </mesh>
       )}
 
-      {/* 問診票の 台（なぜ？） */}
-      <WhySpot
-        why="monshinhyo"
-        position={[CLIP_POS[0], CLIP_POS[1] + 0.15, CLIP_POS[2]]}
-        size={[0.42, 0.3, 0.2]}
-      />
       {/* 会計の トレー（なぜ 薬局？） */}
       <WhySpot
         why="yakkyoku"

@@ -285,14 +285,6 @@ export function YubinScene() {
       ))}
       {okihai && <OkihaiParts st={oki} />}
       {st.posuto === "open" && <mesh geometry={flyers} material={FLAT} raycast={() => null} />}
-      {!okihai && (
-        <WhySpot
-          why="kakitome-box"
-          position={[BOX_X, 0.9, FRONT_Z + 0.6]}
-          size={[0.9, 1.6, 0.3]}
-          markerUp={0.15}
-        />
-      )}
 
       {/* 宅配ボックス */}
       <mesh geometry={takuhai} material={FLAT} raycast={() => null} />

@@ -93,15 +93,10 @@ async function checkSpots(page: Page, before: Play): Promise<void> {
  */
 async function checkGetabako(page: Page, before: Play): Promise<void> {
   expect(before.waitingFor).toBe("click:getabako");
-  expect(await targets(page)).toEqual(
-    expect.arrayContaining(["getabako", "why-getabako", "why-zabuton"]),
-  );
+  expect(await targets(page)).toEqual(expect.arrayContaining(["getabako", "why-getabako"]));
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${SHOTS}/nomikaiadv-zashiki-wait-getabako.png` });
-  for (const [why, word] of [
-    ["getabako", "くつ"],
-    ["zabuton", "座布団"],
-  ] as const) {
+  for (const [why, word] of [["getabako", "くつ"]] as const) {
     await quest(page, "emit", `click:why-${why}`);
     await expect(page.getByTestId("why")).toContainText(word);
     await page.waitForTimeout(400);
@@ -110,7 +105,7 @@ async function checkGetabako(page: Page, before: Play): Promise<void> {
     await expect(page.getByTestId("why")).toHaveCount(0);
     expect((await play(page)).waitingFor).toBe("click:getabako");
   }
-  expect((await savedGame(page)).whys).toEqual(expect.arrayContaining(["getabako", "zabuton"]));
+  expect((await savedGame(page)).whys).toEqual(expect.arrayContaining(["getabako"]));
   await quest(page, "emit", "click:getabako");
 }
 

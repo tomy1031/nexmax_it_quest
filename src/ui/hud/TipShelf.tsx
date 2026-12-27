@@ -7,7 +7,7 @@ import { RubyText } from "@/ui/RubyText";
 export const HELP_TIPS = Object.values(TIPS).filter((x) => x.shelf === "komatta");
 
 /**
- * 豆知識ずかんの「困った ときに 見る」の 棚（docs/design/04_ことばと読む補助.md §15。tomy さん 2026-12-27）。
+ * 豆知識ずかんの「困った ときに 見る」の 棚（docs/design/04_ことばと読む補助.md §19。tomy さん 2026-12-27）。
  * 役所・銀行・病院・ごみの 分け方などは、覚える 物では なく、要る ときに 見る 物。
  * ステージで 見て いなくても、いつでも 読める。
  */

@@ -1322,12 +1322,6 @@ export function IzakayaScene() {
               <meshBasicMaterial transparent opacity={0} depthWrite={false} />
             </mesh>
           </Interactable>
-          <WhySpot
-            why="zabuton"
-            position={[ZA_SPARE[0], ZA_H + 0.13, ZA_SPARE[2]]}
-            size={[0.56, 0.26, 0.56]}
-            markerUp={0.2}
-          />
         </>
       )}
       {/* 日本の なぜ？（自分の 席の おしぼり） */}

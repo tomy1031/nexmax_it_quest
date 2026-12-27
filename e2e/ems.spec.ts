@@ -10,7 +10,7 @@ test("国際郵便を 最初から 最後まで 通す（書いて 答える）"
     id: "ems",
     write: { "ems-madoguchi": ["はこ", "Tシャツと ぬいぐるみです。", "船便で お願いします。"] },
     rescue: ["ems-card:card"],
-    whys: { "click:door-out": ["ems-eigo", "ems-fune"] },
+    whys: { "click:door-out": ["ems-eigo"] },
   });
   expect(r.panels).toEqual([
     "kurashi:ems-wakeru",

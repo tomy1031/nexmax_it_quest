@@ -19,7 +19,7 @@ import { AdminLoading } from "@/app/admin/parts";
 import { RubyText } from "@/ui/RubyText";
 
 /**
- * ステージの 並びと 表示（docs/design/05_先生の画面.md §15。tomy さん 2026-12-27）。
+ * ステージの 並びと 表示（docs/design/05_先生の画面.md §16。tomy さん 2026-12-27）。
  * エリアごとに、上へ・下へ・ほかの エリアへ 動かす。1つずつ「見せる・隠す」を 決める。
  * 保存は「今日は ここまで」と 同じ 欄（DB の 列を 足さない。src/app/stage-order.ts の stageLayoutOf）。
  */

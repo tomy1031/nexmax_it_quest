@@ -90,7 +90,6 @@ test("地震の そなえの ステージを 最初から 最後まで 通す", 
         "word-spot",
         "why-eew",
         "why-elevator",
-        "why-kunren",
         "why-jishin-ooi",
         "anpi",
       ])
@@ -233,10 +232,9 @@ test("地震の そなえの ステージを 最初から 最後まで 通す", 
         expect((await play(page)).waitingFor).toBe(w);
         continue;
       }
-      // 日本の なぜ？（緊急地震速報・エレベーター・訓練・地震が 多い）。台本は 進まない
+      // 日本の なぜ？（緊急地震速報・エレベーター・地震が 多い）。台本は 進まない
       for (const [when, why] of [
         ["click:stove", "eew"],
-        ["click:kaidan-door", "kunren"],
         ["click:kaidan", "elevator"],
         ["click:phone", "jishin-ooi"],
       ] as const)

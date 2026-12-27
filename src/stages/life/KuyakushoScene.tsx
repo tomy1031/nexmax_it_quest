@@ -49,7 +49,6 @@ import { usePlay } from "@/stages/play-store";
 import { Chibi, type ChibiMotion } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
-import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
 import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, Shot, V3 } from "@/three/layout";
@@ -463,12 +462,6 @@ export function KuyakushoScene() {
         position={[HAKKEN_POS[0], 2.0, HAKKEN_POS[2] - 0.07]}
         size={[0.5, 0.24]}
         marker={[HAKKEN_POS[0] + 0.4, 2.05, HAKKEN_POS[2]]}
-      />
-      <WhySpot
-        why="bangofuda"
-        position={[HAKKEN_POS[0], 0.6, HAKKEN_POS[2]]}
-        size={[0.55, 1.2, 0.45]}
-        markerUp={-0.55}
       />
       {/* 出て きた 番号札（アップの 間だけ。札の 字は 3D の 中に 書く） */}
       {ticket && focus === "ticket" && <Ticket />}

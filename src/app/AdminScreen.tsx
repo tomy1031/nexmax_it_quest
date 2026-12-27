@@ -114,7 +114,7 @@ const TABS: { id: Tab; label: UiKey }[] = [
   { id: "jiko", label: "jiko.tabTitle" },
   // 宿題（テストの 番号・書き取り・スキットの 発表。docs/design/04_ことばと読む補助.md §13）
   { id: "homework", label: "hw.tabTitle" },
-  // ステージの 並べ替えと 表示・非表示（05 §15。tomy さん 2026-12-27）
+  // ステージの 並べ替えと 表示・非表示（05 §16。tomy さん 2026-12-27）
   { id: "layout", label: "admin.tabLayout" },
   { id: "settings", label: "admin.tabSettings" },
 ];

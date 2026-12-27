@@ -381,7 +381,6 @@ export function YubinkyokuScene() {
             rotationY={Math.PI / 2}
             marker={[-4.3, 2.28, -1.6]}
           />
-          <WhySpot why="ems-fune" position={[-4.4, 1.75, -0.35]} size={[0.2, 0.8, 0.6]} />
         </>
       )}
       <Poster />

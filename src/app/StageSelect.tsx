@@ -428,7 +428,7 @@ function StageSelectView() {
     void fetchOpenUntil();
   }, []);
   const classOpen = useMemo(() => classOpenAreas(openUntil), [openUntil]);
-  // 先生が 管理者の 画面で 決めた 並び（隠した ステージは 出さない。05_先生の画面.md §15）
+  // 先生が 管理者の 画面で 決めた 並び（隠した ステージは 出さない。05_先生の画面.md §16）
   const order = useStageOrder();
   const areas = useMemo(() => areasOf(order), [order]);
   const states = stageStates(savedStages, unlockParam, classOpen, order);

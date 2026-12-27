@@ -368,7 +368,7 @@ async function runStage(page: Page, voice: boolean, tag: string) {
         await expect(page.getByTestId("word-card")).toHaveAttribute("data-word", "yukyu");
         await page.getByTestId("word-card-know").click();
         await expect(page.getByTestId("word-card")).toHaveCount(0);
-        for (const why of ["yukyu-hikitsugi", "yukyu-riyu"]) {
+        for (const why of ["yukyu-riyu"]) {
           await quest(page, "emit", `click:why-${why}`);
           await expect(page.getByTestId("why")).toBeVisible();
           await page.waitForTimeout(400);
@@ -404,14 +404,7 @@ test("有給休暇の ステージを 最初から 最後まで 通す（声あ�
     "certificate:",
   ]);
   expect(r.tips).toEqual(["yukyu-kenri", "yukyu-sodan"]);
-  for (const mark of [
-    "talk",
-    "word-spot",
-    "why-yukyu-hikitsugi",
-    "why-yukyu-riyu",
-    "wall",
-    "thanks",
-  ])
+  for (const mark of ["talk", "word-spot", "why-yukyu-riyu", "wall", "thanks"])
     expect(r.seen.has(mark), mark).toBe(true);
   expect(r.verdicts.filter((v) => v.startsWith("不正解")).length).toBe(1);
   expect(r.verdicts).toContain("正解です。何を いつまでに するかが 分かります。");

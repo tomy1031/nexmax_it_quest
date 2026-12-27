@@ -195,7 +195,7 @@ export default function StageScreen({ stageId }: { stageId: string }) {
   const params = useMemo(() => new URLSearchParams(search), [search]);
   const from = params.get("from") ?? undefined;
   const fast = isDevTools && params.get("fast") === "1";
-  // 先生が 隠した ステージ（05_先生の画面.md §15）。住所を 知って いても 入れない（管理者は 中を 見られる）
+  // 先生が 隠した ステージ（05_先生の画面.md §16）。住所を 知って いても 入れない（管理者は 中を 見られる）
   const isAdmin = useAuth((s) => s.isAdmin);
   const openUntil = useAppSettings((s) => s.openUntil);
   const hidden = !isAdmin && !fast && isStageHidden(openUntil, stageId);

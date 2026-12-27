@@ -247,11 +247,6 @@ export function KenshinScene() {
           </mesh>
         </group>
       </Interactable>
-      <WhySpot
-        why="kenshin-jun"
-        position={[-4.2, COUNTER_Y + 0.08, 0.85]}
-        size={[0.3, 0.12, 0.36]}
-      />
 
       {/* 1番〜4番の ブース（札・検査の 人・押す 所） */}
       {STATIONS.map((n) => (

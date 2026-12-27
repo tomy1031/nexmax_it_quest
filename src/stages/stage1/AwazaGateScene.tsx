@@ -13,7 +13,6 @@ import { useSettings } from "@/lib/store";
 import { PosterRow } from "@/factory/subway-parts";
 import { ChienPhone, ChienPoster, WetGround } from "@/factory/rain-parts";
 import { Interactable } from "@/three/Interactable";
-import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
 import { Crowd, Walkers } from "@/three/Crowd";
 import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
@@ -191,17 +190,7 @@ export function AwazaGateScene() {
           size={[0.8, 0.2]}
         />
       )}
-      {shown && (
-        <>
-          <ChienPhone position={PHONE} date={DATE} />
-          <WhySpot
-            why="chien-web"
-            position={[PHONE[0], PHONE[1], PHONE[2] + 0.03]}
-            size={[0.46, 0.86, 0.06]}
-            markerUp={0.08}
-          />
-        </>
-      )}
+      {shown && <ChienPhone position={PHONE} date={DATE} />}
 
       <Crowd
         people={[

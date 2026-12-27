@@ -13,7 +13,6 @@ import { KEIHI_RISA, KEIHI_RISA_DESK } from "@/stages/stage2/keihi-shots";
 import { KYURYO_CAL, KYURYO_SLIP } from "@/stages/stage2/kyuryo-shots";
 import { Chibi } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
-import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
 import type { V3 } from "@/three/layout";
 
@@ -56,12 +55,6 @@ export function KeihiParts() {
             size={[0.14, 0.06]}
             markerUp={0.04}
           />
-          <WhySpot
-            why="ryoshusho-densha"
-            position={[sx + 0.2, sy + 0.03, sz + 0.02]}
-            size={[0.08, 0.06, 0.16]}
-            markerUp={0.06}
-          />
         </>
       )}
       {paper === "modori" && (
@@ -78,12 +71,6 @@ export function KeihiParts() {
               red={t("keihi.naosu")}
             />
           </Interactable>
-          <WhySpot
-            why="ryoshusho-7nen"
-            position={[sx + 0.2, sy + 0.03, sz + 0.02]}
-            size={[0.08, 0.06, 0.16]}
-            markerUp={0.06}
-          />
         </>
       )}
 

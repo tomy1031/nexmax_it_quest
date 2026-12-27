@@ -87,7 +87,7 @@ test("管理者で ない 人は、ステージ1 だけ 開いて いる", async
   expect(all.find((s) => s.id === "bosai")?.locked).toBe(true);
   expect(all.find((s) => s.id === "yubin")?.locked).toBe(true);
   expect(all.find((s) => s.id === "security2")?.locked).toBe(true);
-  // 給料明細は はじめから 隠して いる（docs/design/05_先生の画面.md §15）
+  // 給料明細は はじめから 隠して いる（docs/design/05_先生の画面.md §16）
   expect(all.some((s) => s.id === "kyuryo")).toBe(false);
   // 先輩の 依頼も まだ 開かない（ステージ2（バグ探し）の あと）
   expect(all.find((s) => s.id === "irai")?.locked).toBe(true);

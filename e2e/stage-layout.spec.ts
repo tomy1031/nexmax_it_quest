@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 
 /**
- * ステージの 並びと 表示（docs/design/05_先生の画面.md §15）。にせの DB（window.__fakeProgress）で 確かめる。
+ * ステージの 並びと 表示（docs/design/05_先生の画面.md §16）。にせの DB（window.__fakeProgress）で 確かめる。
  * 1. 管理者の 画面の「ステージの 並び」で 順番を 変え、ほかの エリアへ 動かし、表示・非表示を 変えて 保存する。
  * 2. 学生の 地図は、その 並びで 出る。隠した ステージは 出ず、住所を 直接 開いても 入れない。
  */

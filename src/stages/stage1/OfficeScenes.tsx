@@ -319,13 +319,8 @@ export function OfficeLobbyScene() {
       <Prop url="home/mug" position={[4.3, 0.4, 1.75]} rotationY={0.8} />
       <Prop url="office/paper-stack" position={[4.3, 0.4, 2.25]} rotationY={0.3} />
       <Prop url="home/table-lamp" position={[5.2, 0.5, 3.4]} rotationY={-HALF} />
-      {/* 日本の なぜ？（入口の 傘立て・テーブルの 上の 名刺入れ） */}
+      {/* 日本の なぜ？（テーブルの 上の 名刺入れ） */}
       <UmbrellaStand position={UMBRELLA_STAND} />
-      <WhySpot
-        why="kasa-tate"
-        position={[UMBRELLA_STAND[0], 0.55, UMBRELLA_STAND[2]]}
-        size={[0.45, 1.1, 0.45]}
-      />
       <CardHolder position={CARD_HOLDER} rotationY={-HALF} />
       <WhySpot
         why="meishi"
