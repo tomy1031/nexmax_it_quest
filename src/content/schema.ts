@@ -3983,6 +3983,11 @@ export const meetingCard = z.object({
   praise: learnerText.optional(),
   /** この ことに 答える 人（others の id。無ければ client。docs/design/24_レクチャーの時間.md §11）。 */
   by: z.string().optional(),
+  /**
+   * 1回目は あいまいに 答える（first）。同じ 人が 続けて 確かめると secret で 開く（回数は 使わない）。
+   * need: 確かめる 言葉（どれか 1つ。学生は 見ない）。note: 学生への ひとこと。
+   */
+  aimai: z.object({ first: learnerText, need: keywordList.min(1), note: learnerText }).optional(),
 });
 export type MeetingCard = z.infer<typeof meetingCard>;
 

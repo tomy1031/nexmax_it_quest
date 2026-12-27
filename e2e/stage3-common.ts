@@ -48,20 +48,36 @@ const fakeLive = (page: Page, answers: string[]) =>
   }, answers);
 
 /** 質問の 時間で 言う こと（2人で 交代。① 自分 ② ソピア ③ 自分 …）。 */
-const QUESTIONS: { say: string; card?: string; expect: string; shot?: string; board?: boolean }[] =
-  [
-    { say: "給料はいくらですか", card: "pay", expect: "new", shot: "q1-new" },
-    { say: "新しい店はどこですか", expect: "known", shot: "q2-known" },
-    { say: "いつ", expect: "unclear", shot: "q3-unclear" },
-    { say: "ページの予算はいくらですか", card: "budget", board: true, expect: "new" },
-    { say: "なぜプノンペンに店を出しますか", expect: "bonus", shot: "q5-bonus" },
-    { say: "写真はありますか", expect: "undecided" },
-    { say: "このページの目的は何ですか", card: "purpose", expect: "new" },
-    { say: "茶道の先生はどんな仕事をしますか", expect: "new" },
-    { say: "応募の条件は何ですか", expect: "new" },
-    { say: "いつから働きますか", expect: "new" },
-    { say: "ページはいつまでに作りますか", expect: "new", shot: "q11-last" },
-  ];
+const QUESTIONS: {
+  say: string;
+  card?: string;
+  expect: string;
+  note?: string;
+  shot?: string;
+  board?: boolean;
+}[] = [
+  { say: "給料はいくらですか", card: "pay", expect: "new", shot: "q1-new" },
+  { say: "新しい店はどこですか", expect: "known", shot: "q2-known" },
+  { say: "いつ", expect: "unclear", shot: "q3-unclear" },
+  // 予算と 納期は、1回目の 答えが あいまい。同じ 人が 続けて 確かめると 開く（回数は 使わない）
+  {
+    say: "ページの予算はいくらですか",
+    card: "budget",
+    board: true,
+    expect: "unclear",
+    note: "いくらまでか",
+    shot: "q4-aimai",
+  },
+  { say: "具体的に、いくらまでですか", expect: "new" },
+  { say: "なぜプノンペンに店を出しますか", expect: "bonus", shot: "q5-bonus" },
+  { say: "写真はありますか", expect: "undecided" },
+  { say: "このページの目的は何ですか", card: "purpose", expect: "new" },
+  { say: "茶道の先生はどんな仕事をしますか", expect: "new" },
+  { say: "応募の条件は何ですか", expect: "new" },
+  { say: "いつから働きますか", expect: "new" },
+  { say: "ページはいつまでに作りますか", expect: "unclear", note: "何月までか" },
+  { say: "何月何日までですか", expect: "new", shot: "q11-last" },
+];
 
 /** ホワイトボードの カードの まん中（3D の 座標。src/stages/stage2/Whiteboard.tsx の 並びと 同じ）。 */
 function boardCardWorld(index: number): [number, number, number] {
@@ -155,6 +171,7 @@ async function runMeeting(page: Page) {
       .poll(() => page.getByTestId("meeting-feedback").count(), { timeout: 15000 })
       .toBeGreaterThan(before);
     await expect(page.getByTestId("meeting-last")).toHaveAttribute("data-result", q.expect);
+    if (q.note) await expect(page.getByTestId("meeting-last")).toContainText(q.note);
     await page.waitForTimeout(900);
     if (q.shot) await page.screenshot({ path: `${SHOTS}/s2-meeting-${q.shot}.png` });
   }

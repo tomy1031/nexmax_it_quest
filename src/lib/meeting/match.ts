@@ -8,7 +8,7 @@ import { FURIGANA } from "@/lib/furigana-index";
 import { annotateRuby } from "@/lib/text/furigana";
 import { normalizeJa } from "@/lib/voice-check";
 import { cardById, isBonus, type MeetingCard, type MeetingFile } from "./content";
-import type { Judgement, TurnResult } from "./types";
+import type { Judgement, TurnLog, TurnResult } from "./types";
 
 /** これより 短い 読みの 質問は `unclear`。 */
 const MIN_KANA = 5;
@@ -121,6 +121,47 @@ export function judgeQuestion(
   return { result: "pending", deep };
 }
 
+/**
+ * 1回目は あいまいに 答える カード（aimai）を 見る。judgeQuestion・judgeReply の あとに 呼ぶ。
+ * - はじめて 聞いた: あいまいな 答えを 返す（カードは まだ 開かない）。said は お客さまの 声の 返事
+ *   （もう はっきり 答えて いたら、そのまま 開く）。
+ * - あいまいな 答えの あと: 選んだ ままの カードを、数字や 日にちで 確かめると 開く。
+ */
+export function judgeAimai(
+  m: MeetingFile,
+  j: Judgement,
+  heard: string,
+  ctx: {
+    selected?: string | null;
+    opened: readonly string[];
+    log: readonly TurnLog[];
+    said?: string;
+  },
+): Judgement {
+  const asked = (id: string) => ctx.log.some((l) => l.aimai && l.cardId === id);
+  const said = norm(ctx.said ?? "");
+  if (j.result === "new" && j.cardId) {
+    const c = cardById(m, j.cardId);
+    if (!c?.aimai || asked(c.id) || hits(said, c.markers) > 0) return j;
+    return { ...j, result: "unclear", aimai: true };
+  }
+  if (j.result !== "unclear" && j.result !== "offTopic" && j.result !== "pending") return j;
+  const last = ctx.log.at(-1);
+  const id =
+    ctx.selected && asked(ctx.selected) ? ctx.selected : last?.aimai ? last.cardId : undefined;
+  const waiting = id && !ctx.opened.includes(id) ? cardById(m, id) : undefined;
+  if (waiting?.aimai && !meetingStatement(heard)) {
+    const h = norm(heard);
+    if (waiting.aimai.need.some((k) => hit(h, k)))
+      return { result: "new", cardId: waiting.id, deep: j.deep };
+  }
+  // 端末だけでは 決まらなかった 質問に、お客さまが あいまいな 答えを 声で 返した
+  const vague = m.cards.find(
+    (c) => c.aimai && !ctx.opened.includes(c.id) && !asked(c.id) && hit(said, c.aimai.first),
+  );
+  return vague ? { result: "unclear", cardId: vague.id, deep: j.deep, aimai: true } : j;
+}
+
 /** `pending` の ときに、お客さまの 返事（文字起こし）から 決める。 */
 export function judgeReply(m: MeetingFile, reply: string, ctx: { opened: string[] }): Judgement {
   const h = norm(reply);
@@ -185,7 +226,7 @@ export function replyText(m: MeetingFile, j: Judgement): string {
     case "offTopic":
       return m.replies.offTopic;
     case "unclear":
-      return m.replies.unclear;
+      return (j.aimai && j.cardId && cardById(m, j.cardId)?.aimai?.first) || m.replies.unclear;
     default:
       return "";
   }
@@ -194,6 +235,7 @@ export function replyText(m: MeetingFile, j: Judgement): string {
 /** 1回ごとの ひとこと（学生へ）。 */
 export function feedbackText(m: MeetingFile, j: Judgement): string {
   if (j.result === "pending") return "";
+  if (j.aimai && j.cardId) return cardById(m, j.cardId)?.aimai?.note ?? "";
   if (j.result === "bonus") {
     const praise = j.cardId ? cardById(m, j.cardId)?.praise : undefined;
     return praise ? `${m.feedback.bonus} ${praise}` : m.feedback.bonus;

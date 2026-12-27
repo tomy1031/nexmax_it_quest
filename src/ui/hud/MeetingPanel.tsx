@@ -20,6 +20,7 @@ import {
   halfCards,
   initMeeting,
   judgeAdv,
+  judgeAimai,
   judgeQuestion,
   judgeReply,
   meetingContent,
@@ -253,7 +254,18 @@ function rebuildLog(m: MeetingFile, s: TeamMeetingState): LogLine[] {
       for (const text of advFeedback(m, j))
         out.push({ who: "note", text, result: noteResult(j), icon: noteIcon(m, j) });
     } else {
-      out.push({ who: "note", text: m.feedback[l.result], result: l.result });
+      const j: Judgement = {
+        result: l.result,
+        cardId: l.cardId,
+        deep: false,
+        ...(l.aimai ? { aimai: true } : {}),
+      };
+      out.push({
+        who: "note",
+        text: l.aimai ? feedbackText(m, j) : m.feedback[l.result],
+        result: noteResult(j),
+        icon: noteIcon(m, j),
+      });
       if (said.praise) out.push({ who: "note", text: said.praise, result: "new" });
     }
   }
@@ -262,13 +274,14 @@ function rebuildLog(m: MeetingFile, s: TeamMeetingState): LogLine[] {
 
 /** 上級の 1回目の 答えの あとの ひとことの 絵（半分の 印）。 */
 function noteIcon(m: MeetingFile, j: Judgement): string | undefined {
+  if (j.aimai) return HALF_ICON.confirm;
   const kind = advCard(m, j.cardId)?.kind;
   return j.step === "first" && kind ? HALF_ICON[kind] : undefined;
 }
 
 /** 会話の ひとことの 色と 絵（上級の 1回目の 答えは「⏳ 相談中」と 同じ 青、深掘りが 外れたら「✏️」）。 */
 function noteResult(j: Judgement): TurnResult {
-  if (j.step === "first") return "undecided";
+  if (j.step === "first" || j.aimai) return "undecided";
   if (j.step === "followMiss" || j.step === "handoff") return "unclear";
   return j.result === "pending" ? "unclear" : j.result;
 }
@@ -566,6 +579,12 @@ function Rounds({
               ? { result: "unclear", deep: j.deep }
               : { ...judgeReply(m, replyRef.current, { opened }), deep: j.deep };
         }
+        j = judgeAimai(m, j, q, {
+          selected: selectedNow,
+          opened,
+          log: s.log,
+          said: kind === "speak" ? replyRef.current : "",
+        });
         a = replyText(m, j);
         next = applyTurn(s, m, { q, a, j });
         fb = feedbackText(m, j);
@@ -576,7 +595,8 @@ function Rounds({
         lines.push({
           who: "note",
           text: fb,
-          result: j.result === "pending" ? "unclear" : j.result,
+          result: noteResult(j),
+          icon: noteIcon(m, j),
         });
         if (said.praise) lines.push({ who: "note", text: said.praise, result: "new" });
         if (deep) lines.push({ who: "note", text: deep, result: "new" });
@@ -602,13 +622,13 @@ function Rounds({
           itemId: `meeting:${m.id}:q:${card?.id ?? "free"}`,
           label: card?.label ?? t("meet.topicNone"),
           answer: q,
-          result: questionResult(result),
+          result: questionResult(j.aimai ? "new" : result),
         });
       }
 
       if (
         kind === "write" &&
-        (result !== "unclear" || next.turn !== s.turn || j.step === "handoff")
+        (result !== "unclear" || j.aimai || next.turn !== s.turn || j.step === "handoff")
       )
         setDraft("");
       setLast({ j, fb, deep });
@@ -616,6 +636,9 @@ function Rounds({
       if (m.adv && next.follow) {
         // 深掘りを 待つ 間は、その カードを 選んだ ままに する
         useBoard.setState({ selected: next.follow.cardId });
+      } else if (j.aimai) {
+        // あいまいな 答えを 確かめる 間も、その カードを 選んだ ままに する
+        useBoard.setState({ selected: j.cardId ?? null });
       } else if (result !== "unclear" || j.step === "handoff") {
         useBoard.setState({ selected: null });
       }
