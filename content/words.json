@@ -13415,22 +13415,6 @@
       "exampleEn": "I put furniture in my new room."
     },
     {
-      "id": "honnin-kakunin",
-      "word": "本人確認",
-      "icon": "🪪",
-      "easy": "「わたしが その 人です」と、カードなどで 見せる ことです。",
-      "en": "identity check",
-      "kind": "life",
-      "jlpt": "N2",
-      "used": {
-        "text": "だから、本人確認の 物を 見せます。",
-        "where": "郵便局の 窓口",
-        "en": "So you show something that proves who you are."
-      },
-      "example": "本人確認の ため、在留カードを 見せました。",
-      "exampleEn": "I showed my residence card to prove who I am."
-    },
-    {
       "id": "okihai",
       "word": "置き配",
       "icon": "📦",
