@@ -123,7 +123,7 @@ async function inbox(page: Page) {
   await expect(verdict).toHaveAttribute("data-ok", "false");
   await page.getByTestId("sec-safe").click();
   await expect(verdict).toHaveAttribute("data-ok", "true");
-  // もう 1つの 怪しい メール（a0ba・zip）
+  // もう 1つの 怪しい メール（mugsh0p・zip）
   await page.getByTestId("sec-mail-item-fake-aoba").click();
   await page.getByTestId("sec-fake").click();
   for (const part of ["from", "body-2", "attach"])

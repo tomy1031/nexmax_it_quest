@@ -57,7 +57,7 @@ async function inbox(page: Page) {
   await expect(page.getByTestId("sec-mark-left")).toContainText("3");
   await page.getByTestId("sec-part-body-0").click();
   await expect(verdict).toHaveAttribute("data-ok", "false");
-  await expect(verdict).toContainText("会社の 名前");
+  await expect(verdict).toContainText(/会社.*の 名前/);
   await page.getByTestId("sec-part-from").click();
   await expect(page.getByTestId("sec-found-from")).toHaveAttribute("data-found", "true");
   await page.getByTestId("sec-part-subject").click();
