@@ -409,42 +409,22 @@
         {
           "t": "say",
           "who": "guide",
-          "text": "こんにちは。鹿の 話を 聞きますか。"
+          "text": "こんにちは。鹿に せんべいを あげますか。"
         },
         {
           "t": "say",
           "who": "me",
-          "text": "はい、お願いします！"
+          "text": "はい、あげたいです！"
         },
         {
           "t": "say",
           "who": "guide",
-          "text": "奈良公園の 鹿は、野生の 動物です。"
+          "text": "では、早く あげて くださいね。"
         },
         {
           "t": "say",
           "who": "guide",
-          "text": "パンや お菓子は、あげないで ください。"
-        },
-        {
-          "t": "say",
-          "who": "guide",
-          "text": "あげて いい 物は、鹿せんべいだけです。"
-        },
-        {
-          "t": "say",
-          "who": "guide",
-          "text": "鹿せんべいは、早く あげて ください。"
-        },
-        {
-          "t": "say",
-          "who": "guide",
-          "text": "鹿に さわらないで ください。"
-        },
-        {
-          "t": "say",
-          "who": "guide",
-          "text": "ごみは、家に 持ち帰って ください。"
+          "text": "待たせると、鹿が おこる ことが あります。"
         },
         {
           "t": "memo-add",
@@ -545,6 +525,48 @@
           "text": "え！ 鹿が おじぎを しました！"
         },
         {
+          "t": "choice",
+          "prompt": "鹿は、どうして おじぎを すると 思いますか。",
+          "options": [
+            {
+              "text": "あいさつを して いるから",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "あいさつみたいですね。見て いましょう。",
+                  "pose": "listen"
+                }
+              ]
+            },
+            {
+              "text": "人の まねを して いるから",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "人も、よく おじぎを しますね。",
+                  "pose": "listen"
+                }
+              ]
+            },
+            {
+              "text": "何か ほしい 物が あるから",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "何が ほしいでしょうか。見て いましょう。",
+                  "pose": "listen"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "t": "objective",
           "text": "鹿に おじぎを かえそう",
           "ladder": {
@@ -570,12 +592,6 @@
         {
           "t": "pause",
           "ms": 1200
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "待たせると、鹿が おこる ことが あります。"
         },
         {
           "t": "objective",
@@ -654,42 +670,21 @@
           "text": "せんべいは、もう ありません。"
         },
         {
-          "t": "choice",
-          "prompt": "鹿は、どうして おじぎを しますか。",
-          "options": [
-            {
-              "text": "学校で 習ったから",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。野生の 鹿は 学校へ 行きません。"
-                }
-              ]
-            },
-            {
-              "text": "せんべいが もらえると 思うから",
-              "correct": true
-            },
-            {
-              "text": "人に あやまって いるから",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。鹿は あやまって いません。"
-                }
-              ]
-            }
-          ]
+          "t": "fx",
+          "id": "kaeru"
+        },
+        {
+          "t": "pause",
+          "ms": 900
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "あ、鹿が 行って しまいました。"
         },
         {
           "t": "tip",
           "id": "shika-ojigi"
-        },
-        {
-          "t": "fx",
-          "id": "kaeru"
         },
         {
           "t": "unfocus"
@@ -879,10 +874,46 @@
           "text": "うわあ！ とても 大きいです！"
         },
         {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "listen",
-          "text": "高さは、何メートル だと 思いますか。"
+          "t": "choice",
+          "prompt": "高さは、何メートルだと 思いますか。",
+          "options": [
+            {
+              "text": "約5メートル",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "もっと 大きいかも しれません。",
+                  "pose": "listen"
+                }
+              ]
+            },
+            {
+              "text": "約10メートル",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "板に 数字が あります。見て みましょう。",
+                  "pose": "listen"
+                }
+              ]
+            },
+            {
+              "text": "約15メートル",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "大きい 予想ですね。板を 見て みましょう。",
+                  "pose": "listen"
+                }
+              ]
+            }
+          ]
         },
         {
           "t": "unfocus"
@@ -962,53 +993,16 @@
           "text": "正解！ 大仏は 14.98メートルです。"
         },
         {
-          "t": "objective",
-          "text": "大仏の 完成の 式を した 年を 押そう",
-          "arrow": false,
-          "ladder": {
-            "words": ["daibutsu"],
-            "look": {
-              "target": "ita",
-              "text": "「年」の 字を 見ましょう。"
-            },
-            "near": "「メートル」では ない 数字です。",
-            "nearOnRequest": true
-          }
+          "t": "say",
+          "who": "nexmax",
+          "text": "752年に、大仏の 完成の 式を しました。",
+          "pose": "guide"
         },
         {
-          "t": "wait",
-          "event": "click:su-nen",
-          "else": {
-            "click:su-daibutsu": [
-              {
-                "t": "verdict",
-                "ok": false,
-                "text": "不正解。これは 大仏の 高さです。"
-              }
-            ],
-            "click:su-dai": [
-              {
-                "t": "verdict",
-                "ok": false,
-                "text": "不正解。これは 台の 高さです。"
-              }
-            ],
-            "click:su-den": [
-              {
-                "t": "verdict",
-                "ok": false,
-                "text": "不正解。これは 建物の 高さです。"
-              }
-            ]
-          }
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "verdict",
-          "ok": true,
-          "text": "正解！ 752年です。1200年より 前です。"
+          "t": "say",
+          "who": "nexmax",
+          "text": "1200年より 前の ことです！",
+          "pose": "cheer"
         },
         {
           "t": "fx",

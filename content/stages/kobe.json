@@ -109,48 +109,6 @@
           "text": "会社に よって、駅の 名前が ちがいます。"
         },
         {
-          "t": "objective",
-          "text": "「三ノ宮」に 着く 電車の 行を 押そう",
-          "arrow": false,
-          "ladder": {
-            "words": ["kanban"],
-            "look": {
-              "target": "hyo",
-              "text": "表の 右の 駅の 名前を 見ましょう。"
-            },
-            "near": "名前の まん中に「ノ」が あります。",
-            "nearOnRequest": true
-          }
-        },
-        {
-          "t": "wait",
-          "event": "click:gyo-jr",
-          "else": {
-            "click:gyo-hankyu": [
-              {
-                "t": "verdict",
-                "ok": false,
-                "text": "不正解。阪急は「神戸三宮」に 着きます。"
-              }
-            ],
-            "click:gyo-hanshin": [
-              {
-                "t": "verdict",
-                "ok": false,
-                "text": "不正解。阪神も「神戸三宮」に 着きます。"
-              }
-            ]
-          }
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "verdict",
-          "ok": true,
-          "text": "正解！「三ノ宮」は、JRの 駅です。"
-        },
-        {
           "t": "tip",
           "id": "sannomiya"
         },
@@ -249,10 +207,70 @@
           "text": "どうして、ここに 住んだんですか。"
         },
         {
+          "t": "choice",
+          "prompt": "どうして、この 丘に 住んだと 思いますか。",
+          "options": [
+            {
+              "text": "海が 見えるから",
+              "correct": true,
+              "then": [
+                {
+                  "t": "vars",
+                  "set": {
+                    "yosou": "umi"
+                  }
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "海が 見えるか、行って たしかめましょう。",
+                  "pose": "listen"
+                }
+              ]
+            },
+            {
+              "text": "家が 安かったから",
+              "correct": true,
+              "then": [
+                {
+                  "t": "vars",
+                  "set": {
+                    "yosou": "yasui"
+                  }
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "安いと、うれしいですね。どうでしょうか。",
+                  "pose": "listen"
+                }
+              ]
+            },
+            {
+              "text": "静かな 所だから",
+              "correct": true,
+              "then": [
+                {
+                  "t": "vars",
+                  "set": {
+                    "yosou": "shizuka"
+                  }
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "静かな 坂の 町ですね。どうでしょうか。",
+                  "pose": "listen"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "t": "say",
           "who": "nexmax",
-          "pose": "cheer",
-          "text": "いい 質問です！ 町で 理由を さがしましょう。"
+          "text": "町で 理由を さがしましょう。",
+          "pose": "cheer"
         },
         {
           "t": "objective",
@@ -459,6 +477,32 @@
           "t": "say",
           "who": "me",
           "text": "海が 見えるから、丘に 住んだんですね。"
+        },
+        {
+          "t": "by-var",
+          "var": "yosou",
+          "is": "umi",
+          "set": [
+            {
+              "t": "say",
+              "who": "me",
+              "text": "予想が 当たりました！"
+            }
+          ],
+          "unset": [
+            {
+              "t": "by-var",
+              "var": "yosou",
+              "set": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "わたしの 予想と、ちがいました。"
+                }
+              ],
+              "unset": []
+            }
+          ]
         },
         {
           "t": "say",
