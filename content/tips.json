@@ -363,10 +363,10 @@
     },
     {
       "id": "oshaku",
-      "title": "お酌は、両手で します",
-      "text": "ビールの びんは、両手で 持って 注ぎます。",
-      "more": "注ぐ 前に「お注ぎします。」と 聞きます。もう 飲まない 人には 注ぎません。自分が お茶でも、お酌は できます。お酌を しない 会社も あります。しなくても、失礼では ありません。",
-      "en": "When you pour beer for someone (oshaku), hold the bottle with both hands. Ask first ('Shall I pour?'). Do not pour for someone who does not want more. You can pour for others even if you are drinking tea. Some companies do not do this at all, and not pouring is not rude.",
+      "title": "お酌は、しなくても いいです",
+      "text": "お酌を しない 会社も あります。しなくても、失礼では ありません。",
+      "more": "する ときは、びんを 両手で 持ちます。先に「お注ぎします。」と 言います。もう 飲まない 人には 注ぎません。自分が お茶でも、お酌は できます。",
+      "en": "You do not have to pour drinks for others (oshaku). Some companies do not do it at all, and not pouring is not rude. If you do pour, hold the bottle with both hands and say 'O-tsugi shimasu' first. Do not pour for someone who does not want more. You can pour for others even if you are drinking tea.",
       "image": "/img/tips/oshaku.webp",
       "pose": "guide"
     },
