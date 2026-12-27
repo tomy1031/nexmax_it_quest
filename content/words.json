@@ -2099,9 +2099,9 @@
       "kind": "it",
       "jlpt": "N3",
       "used": {
-        "text": "動きました！ Aobaの 画面です。",
-        "where": "チャットで 質問",
-        "en": "It worked! It's Aoba's screen."
+        "text": "動きが 分かりました。楽しいです！",
+        "where": "夏祭りの 広場",
+        "en": "I've got the moves now. This is fun!"
       },
       "example": "ボタンを 押した ときの 動きを 見ます。",
       "exampleEn": "Watch how it behaves when you press the button."
@@ -4987,9 +4987,9 @@
       "kind": "it",
       "jlpt": "N3",
       "used": {
-        "text": "今日は、Aobaの 開発の 準備を します。",
+        "text": "自分の 席で 開発の 準備を しよう",
         "where": "チャットで 質問",
-        "en": "Today I will get ready for the Aoba development work."
+        "en": "Let's get ready for the development work at your desk."
       },
       "example": "チームで 新しい Webアプリを 開発します。",
       "exampleEn": "We develop a new web app as a team."
