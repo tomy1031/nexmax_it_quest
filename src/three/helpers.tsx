@@ -14,7 +14,12 @@ import { NexmaxModel, type NexmaxFace, type NexmaxMotion } from "@/three/Nexmax"
  * ここで地図を丸ごと書きかえても、子が足した位置は消えない。
  */
 export function useSceneLayout(layout: Partial<Layout>): void {
+  const done = useRef(false);
   useLayoutEffect(() => {
+    // 部品を 後から 読みこむと、場面が 一度 かくれて、出る ときに ここが もう一度 動く。
+    // 書き直すと、すわって いる 自分が はじめに 立つ所へ もどるので、1回だけに する
+    if (done.current) return;
+    done.current = true;
     useLayout.setState({ ...emptyLayout, ...layout, targets: { ...(layout.targets ?? {}) } }, true);
     // 場面ごとに1回だけ
     // eslint-disable-next-line react-hooks/exhaustive-deps
