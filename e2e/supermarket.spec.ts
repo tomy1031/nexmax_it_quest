@@ -4,9 +4,9 @@ import { mkdirSync } from "node:fs";
 
 /**
  * 日本の 生活「日曜日の スーパー」（docs/design/08_ランチと飲み会.md §5）を 最初から 最後まで 通す。
- * かごを 取る → 肉と ヨーグルトの 値段の 札を 読む → 店員さんに 卵の 場所を 声で 聞く →
- * 夕方の 半額の シールを 読む → レジの 札を 読んで 選ぶ → ポイントカードと 袋を 声で 答える →
- * サッカー台で 袋に 入れる → 店を 出る → 修了証。選ぶ 問題は、1回目に わざと まちがえる。
+ * かごを 取る → 肉の パックの 値段を 予想する → ヨーグルトの 税込の 値段を 見る → 店員さんに 卵の 場所を 声で 聞く →
+ * 夕方に 半額に なる 理由を 予想する → 現金の レジへ 行く → ポイントカードと 袋を 声で 答える →
+ * サッカー台で 袋に 入れる → 店を 出る → 修了証。予想は、どれを 選んでも 進む。
  */
 
 const SHOTS = "e2e-screens";
@@ -86,8 +86,7 @@ test("日曜日の スーパーを 最初から 最後まで 通す", async ({ p
   const seen = new Set<string>();
   const panels: string[] = [];
   const tips: string[] = [];
-  const wrongChoice = new Set<string>();
-  let choices = 0;
+  const choices: string[] = [];
   // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-12。確かめる 中身は 同じ）
   const deadline = Date.now() + 16 * 60 * 1000;
 
@@ -122,8 +121,11 @@ test("日曜日の スーパーを 最初から 最後まで 通す", async ({ p
         await expect(page.getByTestId("certificate")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/supermarket-zz-certificate.png` });
         expect(panels).toEqual(["talk:super-ask", "talk:super-register", "certificate:"]);
-        expect(tips).toEqual(["supermarket", "zeikomi", "waribiki", "self-regi", "point-card"]);
-        expect(choices).toBe(4);
+        expect(tips).toEqual(["zeikomi", "point-card"]);
+        expect(choices).toEqual([
+          "この パックは、レジで いくらだと 思いますか。",
+          "どうして、夕方に 安く すると 思いますか。",
+        ]);
         // 買う 物の リスト（とり肉・ヨーグルト・卵）が 全部 すんだ
         expect(p.todos.map((x) => [x.id, x.done])).toEqual([
           ["buy-meat", true],
@@ -167,23 +169,18 @@ test("日曜日の スーパーを 最初から 最後まで 通す", async ({ p
       continue;
     }
     if (p.choice) {
-      // 1回目は わざと まちがえる（選択肢 0 は どの 問題でも 不正解。正解は いちばん 下）
+      // どれを 選んでも 進む。○✕は 出ない（同じ 問いは 1回だけ）
       const key = p.choice.prompt;
       await expect(page.getByTestId("choice")).toBeVisible();
-      if (!wrongChoice.has(key)) {
-        wrongChoice.add(key);
-        choices += 1;
-        // 自分が 売り場まで 歩き おわり、カメラが 札の アップに なるのを 待つ
-        await page.waitForTimeout(3500);
-        await page.screenshot({ path: `${SHOTS}/supermarket-choice-${choices}.png` });
-        await page.getByTestId("choice-0").click();
-        await page.waitForTimeout(500);
-        expect((await play(page)).verdict).toBeTruthy();
-        await page.screenshot({ path: `${SHOTS}/supermarket-choice-${choices}-wrong.png` });
-      } else {
-        await page.getByTestId(`choice-${p.choice.options.length - 1}`).click();
-        await page.waitForTimeout(300);
-      }
+      expect(choices, key).not.toContain(key);
+      choices.push(key);
+      // 自分が 売り場まで 歩き おわり、カメラが 札の アップに なるのを 待つ
+      await page.waitForTimeout(3500);
+      await page.screenshot({ path: `${SHOTS}/supermarket-choice-${choices.length}.png` });
+      await page.getByTestId("choice-0").click();
+      await page.waitForTimeout(500);
+      expect((await play(page)).verdict).toBeNull();
+      await page.screenshot({ path: `${SHOTS}/supermarket-choice-${choices.length}-after.png` });
       continue;
     }
     if (p.verdict || p.line) {

@@ -7,7 +7,22 @@ import { playStage } from "./helpers/play-stage";
  * 生活の ステージの「自分なら どう する？」「どうしてだと 思う？」。
  * どの 答えを 選んでも、○✕が 出ないで、その 場面の 終わりまで 進む ことを、本物の runner で 確かめる。
  */
-const STAGES = ["hanami", "nomikai-adv", "kaerimichi", "heya", "nara", "kobe", "kyoto", "gomi"];
+const STAGES = [
+  "hanami",
+  "nomikai-adv",
+  "kaerimichi",
+  "heya",
+  "nara",
+  "kobe",
+  "kyoto",
+  "gomi",
+  "supermarket",
+  "konbini",
+];
+/** 台本の 前に 要る 変数（3D の 場面が 入れる 物）。 */
+const VARS: Record<string, Record<string, string>> = {
+  konbini: { itemid: "bento", item: "お弁当", price: "550", total: "790" },
+};
 const read = (id: string) =>
   JSON.parse(readFileSync(`content/stages/${id}.json`, "utf8")) as StageFile;
 
@@ -42,7 +57,11 @@ describe.each(STAGES)("%s の 自分で 選ぶ 所", (id) => {
   for (const s of stage.sections)
     for (const c of free(s.beats))
       it.each(c.options.map((o, i) => [o.text, i] as const))(`${c.prompt} → %s`, async (_, i) => {
-        const out = await playStage(stage, { section: s.id, pick: { [c.prompt]: i } });
+        const out = await playStage(stage, {
+          section: s.id,
+          vars: VARS[id],
+          pick: { [c.prompt]: i },
+        });
         expect(out.length).toBeGreaterThan(0);
         expect(out.filter((x) => /%[a-z]+%/u.test(x))).toEqual([]);
       });
