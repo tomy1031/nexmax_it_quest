@@ -34,7 +34,6 @@
       "type": "jutaku",
       "stages": [
         "stage3",
-        "stage3-adv",
         "aoba-seiri",
         "aoba-miseru",
         "mail",
@@ -56,8 +55,7 @@
         "taifu",
         "youken",
         "shucho",
-        "mitsumori",
-        "nenmatsu"
+        "mitsumori"
       ]
     },
     {

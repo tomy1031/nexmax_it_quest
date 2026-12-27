@@ -2,7 +2,7 @@ import { createRoot } from "react-dom/client";
 import { AdvancedStageCard } from "../../src/app/AdvancedStageCard";
 import "../../src/styles/app.css";
 
-const ids = ["lunch-adv", "nomikai-adv", "denwa-adv", "shitsumon-adv", "stage3-adv"] as const;
+const ids = ["lunch-adv", "nomikai-adv", "denwa-adv", "shitsumon-adv"] as const;
 const params = new URLSearchParams(location.search);
 const root = document.getElementById("root");
 if (root) {

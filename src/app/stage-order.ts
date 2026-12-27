@@ -18,7 +18,6 @@ export type StageTab =
   | "ticket"
   | "ticket2"
   | "mittsu"
-  | "kintai"
   | "horenso"
   | "yukyu"
   | "life"
@@ -29,13 +28,10 @@ export type StageTab =
   | "supermarket"
   | "kusuri"
   | "byoin"
-  | "yakusho"
-  | "ginko"
   | "gomi"
   | "bosai"
   | "taifu"
   | "shucho"
-  | "nenmatsu"
   | "yubin"
   | "ems"
   | "kyuryo"
@@ -203,7 +199,6 @@ const LINES: readonly Line[] = [
   { tab: "ame",        save: "ame",         area: "request", labelKey: "select.tabAme",        icon: "☔", roof: "#4c84b8", wall: "#eef5fc", kind: "flat" },
   { tab: "shitsumon",  save: "shitsumon",   area: "request", labelKey: "select.tabShitsumon",  icon: "💬", roof: "#3f82c4", wall: "#eaf2fc", kind: "flat", adv: "shitsumon-adv" },
   { tab: "nippo",      save: "nippo",       area: "request", labelKey: "select.tabNippo",      icon: "📝", roof: "#e08a3c", wall: "#fff4e6", kind: "flat" },
-  { tab: "kintai",     save: "kintai",      area: "request", labelKey: "select.tabKintai",     icon: "⏰", roof: "#d9772b", wall: "#fff1e2", kind: "flat" },
   { tab: "horenso",    save: "horenso",     area: "request", labelKey: "select.tabHorenso",    icon: "🗂️", roof: "#1d3557", wall: "#eef2f8", kind: "flat" },
 
   // ── 仕事 ── SES ネオンモール（第5〜9週。帰社日 kisha が 最後。受託 Aoba は kisha を 終えると 開く）
@@ -215,7 +210,7 @@ const LINES: readonly Line[] = [
   { tab: "kisha",      save: "kisha",       area: "ses",     labelKey: "select.tabKisha",      icon: "🏢", roof: "#3d5a80", wall: "#eef2f8", kind: "flat" },
 
   // ── 仕事 ── 受託 Aoba（第10〜12週）
-  { tab: 3,            save: "stage3",      area: "aoba",    labelKey: "select.tabStage3",     icon: "🍵", roof: "#479e6c", wall: "#eaf8e5", kind: "shop", adv: "stage3-adv" },
+  { tab: 3,            save: "stage3",      area: "aoba",    labelKey: "select.tabStage3",     icon: "🍵", roof: "#479e6c", wall: "#eaf8e5", kind: "shop" },
   { tab: "seiri",      save: "aoba-seiri",  area: "aoba",    labelKey: "select.tabSeiri",      icon: "🧮", roof: "#5f9a3e", wall: "#f1f8e6", kind: "flat" },
   { tab: "miseru",     save: "aoba-miseru", area: "aoba",    labelKey: "select.tabMiseru",     icon: "💻", roof: "#2f8a5f", wall: "#eaf8f0", kind: "flat" },
   { tab: "mail",       save: "mail",        area: "aoba",    labelKey: "select.tabMail",       icon: "✉️", roof: "#c2577a", wall: "#fdeef3", kind: "flat" },
@@ -252,9 +247,7 @@ const LINES: readonly Line[] = [
   { tab: "nomikai",    save: "nomikai",     area: "town1",   labelKey: "select.tabNomikai",    icon: "🏮", roof: "#593b2e", wall: "#f5dec0", kind: "shop", words: true, adv: "nomikai-adv", lanterns: true, gate: "horenso" },
   { tab: "kaerimichi", save: "kaerimichi",  area: "town1",   labelKey: "select.tabKaerimichi", icon: "🌙", roof: "#3a4d82", wall: "#e8eefc", kind: "flat", gate: "horenso" },
   { tab: "heya",       save: "heya",        area: "town1",   labelKey: "select.tabHeya",       icon: "🏘️", roof: "#2f6e8f", wall: "#f6f1e6", kind: "shop", words: true, gate: "horenso" },
-  { tab: "yakusho",    save: "yakusho",     area: "town1",   labelKey: "select.tabYakusho",    icon: "🏛️", roof: "#376796", wall: "#f5f2e9", kind: "tall", words: true, gate: "skillsheet" },
   { tab: "supermarket",save: "supermarket", area: "town2",   labelKey: "select.tabSuper",      icon: "🛒", roof: "#de5a54", wall: "#fff4ed", kind: "flat", words: true, gate: "skillsheet" },
-  { tab: "ginko",      save: "ginko",       area: "town2",   labelKey: "select.tabGinko",      icon: "🏦", roof: "#2f8560", wall: "#f4f2ea", kind: "tall", words: true, gate: "skillsheet" },
   { tab: "hyakkin",    save: "hyakkin",     area: "town2",   labelKey: "select.tabHyakkin",    icon: "🏪", roof: "#c43d6b", wall: "#fdf3f6", kind: "shop", words: true, gate: "skillsheet" },
   { tab: "hanko",      save: "hanko",       area: "town2",   labelKey: "select.tabHanko",      icon: "🔴", roof: "#a02c2c", wall: "#fdf5ee", kind: "shop", words: true, gate: "skillsheet" },
   { tab: "gomi",       save: "gomi",        area: "town2",   labelKey: "select.tabGomi",       icon: "♻️", roof: "#4f9a6a", wall: "#fbf6e6", kind: "flat", words: true, gate: "skillsheet" },
@@ -272,7 +265,6 @@ const LINES: readonly Line[] = [
   { tab: "kyuryo",     save: "kyuryo",      area: "town4",   labelKey: "select.tabKyuryo",     icon: "💴", roof: "#3f8f7a", wall: "#f4f8ee", kind: "tall", words: true, gate: "shogai" },
   { tab: "bosai",      save: "bosai",       area: "town4",   labelKey: "select.tabBosai",      icon: "⛑️", roof: "#e0803a", wall: "#fbf6ea", kind: "flat", words: true, gate: "shogai" },
   { tab: "taifu",      save: "taifu",       area: "town4",   labelKey: "select.tabTaifu",        icon: "🌀", roof: "#39506e", wall: "#eef2f7", kind: "flat", words: true, gate: "shogai" },
-  { tab: "nenmatsu",   save: "nenmatsu",    area: "town4",   labelKey: "select.tabNenmatsu",     icon: "🧮", roof: "#5b3f86", wall: "#f5f1fa", kind: "flat", words: true, gate: "mitsumori" },
   // 季節の 行事（夏祭り・忘年会・初詣。docs/design/13_週ごとの並び.md §20〜§22）
   { tab: "matsuri",    save: "matsuri",     area: "town5",   labelKey: "select.tabMatsuri",     icon: "🎆", roof: "#c2452f", wall: "#fff4e6", kind: "shop", words: true, lanterns: true, gate: "mitsumori" },
   { tab: "bonenkai",   save: "bonenkai",    area: "town5",   labelKey: "select.tabBonenkai",    icon: "🍲", roof: "#6b3a2a", wall: "#f8ead8", kind: "shop", words: true, lanterns: true, gate: "mitsumori" },
@@ -559,6 +551,9 @@ const LEGACY_HITORI: readonly LegacyOrder[] = [
   [["youken", ["shogai"]]],
 ];
 
+/** 2026-12-27 に 外した ステージの すぐ 次の 所。外した ステージまで 終えて いた 学生の 次の 所を 閉じない。 */
+const LEGACY_KINTAI: LegacyOrder = [["horenso", ["kintai"]]];
+
 type LegacyOrder = readonly (readonly [save: string, after: readonly string[] | null])[];
 
 /** 前の 並びたち（古い 順）。どれかで 開いて いた 所は 開く。 */
@@ -571,6 +566,7 @@ const LEGACY_ORDERS: readonly { until: string; order: LegacyOrder }[] = [
   { until: LEGACY_LINE_1213_UNTIL, order: LEGACY_SEKKEI },
   { until: LEGACY_LINE_1213_UNTIL, order: LEGACY_TORITSUGI },
   { until: LEGACY_LINE_1213_UNTIL, order: LEGACY_KOKAI },
+  { until: LEGACY_LINE_1213_UNTIL, order: LEGACY_KINTAI },
   ...LEGACY_HITORI.map((order) => ({ until: LEGACY_LINE_1213_UNTIL, order })),
 ];
 

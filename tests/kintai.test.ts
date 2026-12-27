@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import kintaiStage from "@content/stages/kintai.json";
-import type { StageFile } from "@/content/schema";
 import {
   checkIn,
   checkRest,
@@ -15,14 +13,8 @@ import {
   yamadaRows,
   todayLabel,
 } from "@/lib/kintai";
-import {
-  applyKintaiFx,
-  initialKintai,
-  KINTAI_DONE_AT,
-  kintaiAt,
-} from "@/stages/stage2/kintai-state";
+import { applyKintaiFx, initialKintai, kintaiAt } from "@/stages/stage2/kintai-state";
 
-const stage = kintaiStage as unknown as StageFile;
 const fix = (r: ReturnType<typeof checkIn>) => (r.ok ? "ok" : r.fix);
 
 describe("勤怠と 退勤（docs/design/12_1日目の流れ.md §5-4）", () => {
@@ -47,7 +39,7 @@ describe("勤怠と 退勤（docs/design/12_1日目の流れ.md §5-4）", () =>
   });
 
   it("今日の 日付は、台本の 日（ふつうの 仕事の 日）と 同じ", () => {
-    expect(todayLabel()).toBe("4月22日（木）");
+    expect(todayLabel()).toBe("4月21日（水）");
   });
 
   it("出勤は ゲートの 時刻。定時・予定の 時刻には それぞれの 直す こと", () => {
@@ -100,7 +92,7 @@ describe("勤怠と 退勤（docs/design/12_1日目の流れ.md §5-4）", () =>
     expect(fix(pressRecorder("in"))).toBe("kintai.dakoku.inNg");
   });
 
-  it("3D の 様子: 台本の fx を 当てると 変わり、場面の はじめの 様子は 前の 場面の fx と 同じ", () => {
+  it("3D の 様子: 台本の fx を 当てると 変わり", () => {
     let s = initialKintai();
     s = applyKintaiFx(s, "kintai-input");
     s = applyKintaiFx(s, "kintai-papers");
@@ -109,15 +101,6 @@ describe("勤怠と 退勤（docs/design/12_1日目の流れ.md §5-4）", () =>
     expect(applyKintaiFx(s, "kintai-out").out).toBe(true);
     expect(applyKintaiFx(s, "other")).toBe(s);
 
-    const ids = stage.sections.map((x) => x.id);
-    expect(Object.keys(KINTAI_DONE_AT)).toEqual(ids);
-    const fxOf = (i: number) =>
-      stage.sections[i]!.beats.flatMap((b) => (b.t === "fx" ? [b.id] : []));
-    let before: string[] = [];
-    stage.sections.forEach((sec, i) => {
-      expect(KINTAI_DONE_AT[sec.id]).toEqual(before);
-      before = [...before, ...fxOf(i)].filter((x) => x !== "kintai-out");
-    });
     expect(kintaiAt("s04-taikin").lock).toBe(true);
     expect(kintaiAt("")).toEqual(initialKintai());
   });

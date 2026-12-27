@@ -13,7 +13,6 @@ test("all five challenge cards are optional, teach different decisions, and use 
     ["nomikai-adv", "自分の ことば"],
     ["denwa-adv", "新しい 番号と 時間"],
     ["shitsumon-adv", "聞き返し"],
-    ["stage3-adv", "聞き直し"],
   ] as const) {
     const card = page.getByTestId(`${id}-challenge`);
     await expect(card.getByText("N5くらい", { exact: false })).toBeVisible();

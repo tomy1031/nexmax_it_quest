@@ -222,7 +222,7 @@ function collectAllTasks(): AudioTask[] {
       if (b.t === "hanasu") for (const r of Object.values(b.replies ?? {})) walkBeats(r.then, prio);
     }
   };
-  const coreStages = new Set(["stage1.json", "stage2.json", "stage3.json", "stage3-adv.json"]);
+  const coreStages = new Set(["stage1.json", "stage2.json", "stage3.json"]);
   const stageDir = join(ROOT, "content/stages");
   for (const file of readdirSync(stageDir)
     .filter((f) => f.endsWith(".json"))

@@ -11,8 +11,6 @@ import nomikaiAdvJson from "@content/stages/nomikai-adv.json";
 import konbiniJson from "@content/stages/konbini.json";
 import supermarketJson from "@content/stages/supermarket.json";
 import kusuriJson from "@content/stages/kusuri.json";
-import yakushoJson from "@content/stages/yakusho.json";
-import ginkoJson from "@content/stages/ginko.json";
 import hyakkinJson from "@content/stages/hyakkin.json";
 import hankoJson from "@content/stages/hanko.json";
 import gomiJson from "@content/stages/gomi.json";
@@ -27,7 +25,6 @@ import byoinJson from "@content/stages/byoin.json";
 import bosaiJson from "@content/stages/bosai.json";
 import taifuJson from "@content/stages/taifu.json";
 import shuchoJson from "@content/stages/shucho.json";
-import nenmatsuJson from "@content/stages/nenmatsu.json";
 import yubinJson from "@content/stages/yubin.json";
 import emsJson from "@content/stages/ems.json";
 import skillsheetJson from "@content/stages/skillsheet.json";
@@ -40,10 +37,8 @@ import kyuryoJson from "@content/stages/kyuryo.json";
 import keihiJson from "@content/stages/keihi.json";
 import kenshinJson from "@content/stages/kenshin.json";
 import heyaJson from "@content/stages/heya.json";
-import kintaiJson from "@content/stages/kintai.json";
 import horensoJson from "@content/stages/horenso.json";
 import yukyuJson from "@content/stages/yukyu.json";
-import toritsugiJson from "@content/stages/toritsugi.json";
 import kaerimichiJson from "@content/stages/kaerimichi.json";
 import ameJson from "@content/stages/ame.json";
 import lunchAdvJson from "@content/stages/lunch-adv.json";
@@ -59,7 +54,6 @@ import securityJson from "@content/stages/security.json";
 import security2Json from "@content/stages/security2.json";
 import denwaAdvJson from "@content/stages/denwa-adv.json";
 import shitsumonAdvJson from "@content/stages/shitsumon-adv.json";
-import stage3AdvJson from "@content/stages/stage3-adv.json";
 import idoShiruJson from "@content/stages/ido-shiru.json";
 import aobaSeiriJson from "@content/stages/aoba-seiri.json";
 import aobaMiseruJson from "@content/stages/aoba-miseru.json";
@@ -109,8 +103,6 @@ const STAGES: Record<string, StageFile> = {
   supermarket: supermarketJson as StageFile,
   kusuri: kusuriJson as StageFile,
   byoin: byoinJson as StageFile,
-  yakusho: yakushoJson as StageFile,
-  ginko: ginkoJson as StageFile,
   hyakkin: hyakkinJson as StageFile,
   hanko: hankoJson as StageFile,
   gomi: gomiJson as StageFile,
@@ -124,7 +116,6 @@ const STAGES: Record<string, StageFile> = {
   bosai: bosaiJson as StageFile,
   taifu: taifuJson as StageFile,
   shucho: shuchoJson as StageFile,
-  nenmatsu: nenmatsuJson as StageFile,
   yubin: yubinJson as StageFile,
   ems: emsJson as StageFile,
   skillsheet: skillsheetJson as StageFile,
@@ -142,10 +133,8 @@ const STAGES: Record<string, StageFile> = {
   keihi: keihiJson as StageFile,
   kenshin: kenshinJson as StageFile,
   heya: heyaJson as StageFile,
-  kintai: kintaiJson as StageFile,
   horenso: horensoJson as StageFile,
   yukyu: yukyuJson as StageFile,
-  toritsugi: toritsugiJson as StageFile,
   kaerimichi: kaerimichiJson as StageFile,
   ame: ameJson as StageFile,
   shogai: shogaiJson as StageFile,
@@ -160,7 +149,6 @@ const STAGES: Record<string, StageFile> = {
   security2: security2Json as StageFile,
   "denwa-adv": denwaAdvJson as StageFile,
   "shitsumon-adv": shitsumonAdvJson as StageFile,
-  "stage3-adv": stage3AdvJson as StageFile,
   "aoba-seiri": aobaSeiriJson as StageFile,
   "aoba-miseru": aobaMiseruJson as StageFile,
   "aoba-uchiawase": aobaUchiawaseJson as StageFile,

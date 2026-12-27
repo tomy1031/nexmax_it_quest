@@ -13,8 +13,6 @@ import supermarketJson from "@content/stages/supermarket.json";
 import kusuriJson from "@content/stages/kusuri.json";
 import shogaiJson from "@content/stages/shogai.json";
 import nippoJson from "@content/stages/nippo.json";
-import yakushoJson from "@content/stages/yakusho.json";
-import ginkoJson from "@content/stages/ginko.json";
 import hyakkinJson from "@content/stages/hyakkin.json";
 import hankoJson from "@content/stages/hanko.json";
 import gomiJson from "@content/stages/gomi.json";
@@ -29,17 +27,14 @@ import byoinJson from "@content/stages/byoin.json";
 import bosaiJson from "@content/stages/bosai.json";
 import taifuJson from "@content/stages/taifu.json";
 import shuchoJson from "@content/stages/shucho.json";
-import nenmatsuJson from "@content/stages/nenmatsu.json";
 import yubinJson from "@content/stages/yubin.json";
 import emsJson from "@content/stages/ems.json";
 import kyuryoJson from "@content/stages/kyuryo.json";
 import keihiJson from "@content/stages/keihi.json";
 import kenshinJson from "@content/stages/kenshin.json";
 import heyaJson from "@content/stages/heya.json";
-import kintaiJson from "@content/stages/kintai.json";
 import horensoJson from "@content/stages/horenso.json";
 import yukyuJson from "@content/stages/yukyu.json";
-import toritsugiJson from "@content/stages/toritsugi.json";
 import reviewJson from "@content/stages/review.json";
 import denwaJson from "@content/stages/denwa.json";
 import shitsumonJson from "@content/stages/shitsumon.json";
@@ -50,7 +45,6 @@ import securityJson from "@content/stages/security.json";
 import security2Json from "@content/stages/security2.json";
 import denwaAdvJson from "@content/stages/denwa-adv.json";
 import shitsumonAdvJson from "@content/stages/shitsumon-adv.json";
-import stage3AdvJson from "@content/stages/stage3-adv.json";
 import aobaSeiriJson from "@content/stages/aoba-seiri.json";
 import aobaMiseruJson from "@content/stages/aoba-miseru.json";
 import aobaUchiawaseJson from "@content/stages/aoba-uchiawase.json";
@@ -91,7 +85,6 @@ const FILES: Record<string, unknown> = {
   stage1: stage1Json,
   stage2: stage2Json,
   stage3: stage3Json,
-  "stage3-adv": stage3AdvJson,
   "aoba-seiri": aobaSeiriJson,
   "aoba-miseru": aobaMiseruJson,
   "aoba-uchiawase": aobaUchiawaseJson,
@@ -106,10 +99,8 @@ const FILES: Record<string, unknown> = {
   security2: security2Json,
   irai: iraiJson,
   ticket: ticketJson,
-  kintai: kintaiJson,
   horenso: horensoJson,
   yukyu: yukyuJson,
-  toritsugi: toritsugiJson,
   lunch: lunchJson,
   "lunch-adv": lunchAdvJson,
   lunch2: lunch2Json,
@@ -119,8 +110,6 @@ const FILES: Record<string, unknown> = {
   supermarket: supermarketJson,
   kusuri: kusuriJson,
   byoin: byoinJson,
-  yakusho: yakushoJson,
-  ginko: ginkoJson,
   hyakkin: hyakkinJson,
   hanko: hankoJson,
   gomi: gomiJson,
@@ -134,7 +123,6 @@ const FILES: Record<string, unknown> = {
   bosai: bosaiJson,
   taifu: taifuJson,
   shucho: shuchoJson,
-  nenmatsu: nenmatsuJson,
   yubin: yubinJson,
   ems: emsJson,
   kyuryo: kyuryoJson,

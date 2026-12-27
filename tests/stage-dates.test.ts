@@ -64,8 +64,6 @@ describe("台本の日付と遊ぶ順番", () => {
 
   it("話がつながるステージの日が合う", () => {
     expect((at("byoin") - at("kusuri")) / 86_400_000).toBe(2);
-    expect(at("yakusho")).toBeLessThan(at("ginko"));
-    expect(at("ginko")).toBeLessThan(at("yubin"));
     expect(stages.get("kyuryo")!.day).toBe("05-25");
   });
 
@@ -85,7 +83,6 @@ describe("台本の日付と遊ぶ順番", () => {
     expect(week("byoin")).toBe(wed);
     expect(week("test", 2)).toBe(wed);
     expect(week("bosai", 2)).toBe(sun);
-    expect(week("nenmatsu", 1)).toBe(sat);
   });
 
   it("会社や役所へ行くステージは、休みの日にしない", () => {

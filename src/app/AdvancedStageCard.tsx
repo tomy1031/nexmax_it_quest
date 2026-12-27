@@ -11,7 +11,6 @@ const LEARNING_PAIRS = {
   "nomikai-adv": ["select.challenge.nomikaiBasic", "select.challenge.nomikaiAdvanced"],
   "denwa-adv": ["select.challenge.phoneBasic", "select.challenge.phoneAdvanced"],
   "shitsumon-adv": ["select.challenge.chatBasic", "select.challenge.chatAdvanced"],
-  "stage3-adv": ["select.challenge.meetingBasic", "select.challenge.meetingAdvanced"],
 } as const satisfies Record<string, readonly [UiKey, UiKey]>;
 
 /** Stage-detail advanced challenge card unlocked after clearing the basic stage. */

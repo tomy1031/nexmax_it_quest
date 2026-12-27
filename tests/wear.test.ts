@@ -118,7 +118,7 @@ describe("ステージごとの 服の 決まり", () => {
       .map((f) => f.replace(".json", ""))
       .filter((id) => stage(id).day === "04-01" && id !== "stage1");
     expect(day1.length).toBeGreaterThan(2);
-    for (const id of [...day1, "stage3", "stage3-adv"])
+    for (const id of [...day1, "stage3"])
       expect(new Set(wearsOf(id)), id).toEqual(new Set(["suit"]));
     const ss = stage("skillsheet");
     for (const id of ["s05-honsha", "s06-mensetsu"])
