@@ -114,9 +114,9 @@
       "jlpt": "N4",
       "minna": 16,
       "used": {
-        "text": "朝、乗りかえた 駅を 思い出しましょう。",
-        "where": "終電",
-        "en": "Let's remember the station where you changed trains this morning."
+        "text": "ここで 中央線に 乗りかえます。",
+        "where": "入社初日",
+        "en": "I change to the Chuo Line here."
       },
       "example": "本町駅で 中央線に 乗りかえます。",
       "exampleEn": "I will transfer to the Chuo Line at Honmachi Station."
@@ -171,23 +171,6 @@
       },
       "example": "青信号に なってから 道を わたります。",
       "exampleEn": "Cross the street after the light turns green."
-    },
-    {
-      "id": "akashingo",
-      "word": "赤信号",
-      "icon": "🔴",
-      "img": "akashingo.webp",
-      "easy": "「止まって ください」の 信号です。",
-      "en": "red light",
-      "kind": "life",
-      "jlpt": "N4",
-      "used": {
-        "text": "赤信号でも、緑の 矢印の 方向へは 車が 進めます。",
-        "where": "豆知識",
-        "en": "Even on a red light, cars can go in the direction of the green arrow."
-      },
-      "example": "赤信号の ときは 止まって 待ちます。",
-      "exampleEn": "When the light is red, stop and wait."
     },
     {
       "id": "shingo",
@@ -268,9 +251,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "まず、路線図で 行き方を 調べましょう。",
-        "where": "入社初日",
-        "en": "First, let's check how to get there on the route map."
+        "text": "路線図の 駅を クリックしましょう。",
+        "where": "画面の 案内",
+        "en": "Click the station on the route map."
       },
       "example": "駅の 路線図で 乗りかえを 確認します。",
       "exampleEn": "Check the train transfers on the station route map."
@@ -366,9 +349,9 @@
       "kind": "life",
       "jlpt": "N4",
       "used": {
-        "text": "改札では、ICOCAを 光って いる 所に タッチします。",
-        "where": "豆知識",
-        "en": "At the ticket gate, tap your ICOCA card on the lighted area."
+        "text": "ゲートに 入館証を タッチします。",
+        "where": "SES：はじめての 日",
+        "en": "Tap your entry card on the gate."
       },
       "example": "改札に カードを タッチします。",
       "exampleEn": "Tap your card on the ticket gate."
@@ -383,9 +366,9 @@
       "kind": "life",
       "jlpt": "N4",
       "used": {
-        "text": "家の 駅と 行き方を、メモに 書きました。",
+        "text": "今夜、地図で 会社への 行き方を 見ましょう。",
         "where": "入社初日",
-        "en": "I wrote down my home station and how to get there in a note."
+        "en": "Tonight, let's look at the way to the office on the map."
       },
       "example": "会社までの 行き方を メモしました。",
       "exampleEn": "I wrote down how to get to the company."
@@ -471,9 +454,9 @@
       "jlpt": "N4",
       "minna": 29,
       "used": {
-        "text": "座って 食べる 場所を 選びましょう。",
-        "where": "コンビニ",
-        "en": "Let's choose a place to sit and eat."
+        "text": "いい 場所を さがしましょう。",
+        "where": "はじめての 花見",
+        "en": "Let's look for a good spot."
       },
       "example": "会議室の 場所を 先輩に 聞きました。",
       "exampleEn": "I asked my senior colleague where the meeting room is."
@@ -501,9 +484,9 @@
       "jlpt": "N4",
       "minna": 39,
       "used": {
-        "text": "朝と 反対の 道です。自分で 考えましょう。",
-        "where": "終電",
-        "en": "It's the opposite way from this morning. Think about it yourself."
+        "text": "朝、天王寺から 乗った 電車と、反対の 方面です。",
+        "where": "帰りの 電車",
+        "en": "It goes the opposite way from the train you took from Tennoji this morning."
       },
       "example": "反対の 電車に 乗って しまいました。",
       "exampleEn": "I accidentally got on the train going the opposite way."
@@ -616,9 +599,9 @@
       "jlpt": "N4",
       "minna": 31,
       "used": {
-        "text": "ソクさんの はじめての 仕事が 決まりました。",
-        "where": "テスター業務",
-        "en": "Sok's first job has been decided."
+        "text": "日本では、ごみを 出す 曜日が 決まって います。",
+        "where": "ごみ出し",
+        "en": "In Japan, the days for putting out trash are fixed."
       },
       "example": "来週の 会議の 時間が 決まりました。",
       "exampleEn": "The time for next week's meeting has been decided."
@@ -635,9 +618,9 @@
       "jlpt": "N4",
       "minna": 27,
       "used": {
-        "text": "テストする 画面を 使って、バグを 見つけます。",
-        "where": "テスター業務",
-        "en": "Use the test screen to find bugs."
+        "text": "2人とも 空いて いる 時間を 見つけます。",
+        "where": "日程の メール",
+        "en": "Find a time when both people are free."
       },
       "example": "画面の 中で バグを 見つけました。",
       "exampleEn": "I found a bug on the screen."
@@ -682,9 +665,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "不正解。看板に「天王寺・あびこ 方面」と あります。",
-        "where": "終電",
-        "en": "Wrong answer. The sign says \"Bound for Tennoji / Abiko\"."
+        "text": "はい、正解です。よく 読めました。",
+        "where": "SES：はじめての 日",
+        "en": "Yes, that's correct. You read it well."
       },
       "example": "よく 考えて、正解を 選びました。",
       "exampleEn": "I thought carefully and chose the correct answer."
@@ -698,11 +681,6 @@
       "en": "wrong answer",
       "kind": "life",
       "jlpt": "N3",
-      "used": {
-        "text": "不正解。看板に「天王寺・あびこ 方面」と あります。",
-        "where": "終電",
-        "en": "Wrong answer. The sign says \"Bound for Tennoji / Abiko\"."
-      },
       "example": "不正解でも、もう一度 挑戦できます。",
       "exampleEn": "Even if your answer is wrong, you can try again."
     },
@@ -787,9 +765,9 @@
       "kind": "work",
       "jlpt": "N3",
       "used": {
-        "text": "バグを 直しました。確認して ください。",
-        "where": "テスター業務",
-        "en": "I fixed the bug. Please check it."
+        "text": "イシューに 書いて、確認します。",
+        "where": "先輩の 依頼",
+        "en": "Write it in the issue and confirm."
       },
       "example": "メールを 送る 前に 宛名を 確認します。",
       "exampleEn": "Check the addressee before sending an email."
@@ -893,9 +871,9 @@
       "jlpt": "N4",
       "minna": 50,
       "used": {
-        "text": "わたくし、本日 入社する ソクと 申します。よろしく お願いいたします。",
-        "where": "会話",
-        "en": "My name is Sok, and I am joining the company today. It is a pleasure to work with you."
+        "text": "奥田と 申します。プログラマーです。",
+        "where": "スキルシートと 面接",
+        "en": "My name is Okuda. I am a programmer."
       },
       "example": "ネクストメイクの ソクと 申します。",
       "exampleEn": "My name is Sok from NextMake."
@@ -966,7 +944,7 @@
       "minna": 41,
       "used": {
         "text": "月曜日に、もう一度 お礼を 言いましょう。",
-        "where": "終電",
+        "where": "はじめての 飲み会",
         "en": "Let's say thank you again tomorrow morning."
       },
       "example": "手伝って くれた 先輩に お礼を 言います。",
@@ -982,9 +960,9 @@
       "kind": "work",
       "jlpt": "N4",
       "used": {
-        "text": "名前や 自己紹介を 変えて、「保存する」を 押した あとの 表示を 確認して ください。",
-        "where": "テスター業務",
-        "en": "Change your name or self-introduction, click \"Save\", and check what appears on screen."
+        "text": "次は、みなさんの 自己紹介です。",
+        "where": "入社初日",
+        "en": "Next, everyone will introduce themselves."
       },
       "example": "チームのみんなに 日本語で 自己紹介しました。",
       "exampleEn": "I introduced myself to the whole team in Japanese."
@@ -1037,9 +1015,9 @@
       "jlpt": "N4",
       "minna": 39,
       "used": {
-        "text": "マイナンバーは、あとで 紙で お知らせします。",
-        "where": "区役所",
-        "en": "We will notify you of your My Number on paper later."
+        "text": "電車の お知らせが 来ましたよ。",
+        "where": "台風が 来る",
+        "en": "A notice about the trains has come."
       },
       "example": "チャットで 大事な お知らせを 読みました。",
       "exampleEn": "I read an important announcement in the chat."
@@ -1073,9 +1051,9 @@
       "jlpt": "N4",
       "minna": 39,
       "used": {
-        "text": "連絡 できましたね！ これで 安心です。",
-        "where": "雨の 朝",
-        "en": "You got in touch! Now you don't need to worry."
+        "text": "2人に 見て もらえると、安心ですね。",
+        "where": "病院",
+        "en": "It's reassuring when two people check it, isn't it?"
       },
       "example": "メモを 見て、場所が 分かって 安心しました。",
       "exampleEn": "I felt relieved after checking my notes and finding the place."
@@ -1099,23 +1077,6 @@
       "exampleEn": "I ask my senior colleague when I don't understand something."
     },
     {
-      "id": "kongo",
-      "word": "今後",
-      "icon": "⏭️",
-      "img": "kongo.webp",
-      "easy": "これから 先の ことです。",
-      "en": "from now on",
-      "kind": "work",
-      "jlpt": "N3",
-      "used": {
-        "text": "今後の ことは、冨永先生から お話が あります。",
-        "where": "入社初日",
-        "en": "Tominaga-sensei will talk about what happens from now on."
-      },
-      "example": "今後の 仕事の 予定を 確認します。",
-      "exampleEn": "I will check the upcoming work schedule."
-    },
-    {
       "id": "timing",
       "word": "タイミング",
       "icon": "⏱️",
@@ -1125,9 +1086,9 @@
       "kind": "work",
       "jlpt": "N3",
       "used": {
-        "text": "バグを 見つけて 報告書に まとめ、よい タイミングで 声で 報告できました。",
-        "where": "画面の 案内",
-        "en": "You found the bug, wrote a report, and reported it aloud at a good time."
+        "text": "話しかける タイミング",
+        "where": "豆知識",
+        "en": "the right moment to speak to someone"
       },
       "example": "先輩に 話しかける タイミングを 見ます。",
       "exampleEn": "Watch for the right timing to talk to your senior colleague."
@@ -1378,9 +1339,9 @@
       "kind": "it",
       "jlpt": "N2",
       "used": {
-        "text": "正解です。障害の ときは、まず チームに 報告します。",
-        "where": "本番で エラー",
-        "en": "Correct. When an incident happens, report it to the team first."
+        "text": "本番の サイトで 起きる エラーを「障害」と 言います。",
+        "where": "豆知識",
+        "en": "An error that happens on the live site is called \"shōgai\"."
       },
       "example": "本番の 障害を チームで すぐ 直します。",
       "exampleEn": "The team quickly fixes the production incident."
@@ -1512,9 +1473,9 @@
       "kind": "work",
       "jlpt": "N1",
       "used": {
-        "text": "どうぞ よろしく お願いいたします。",
-        "where": "メール",
-        "en": "Thank you in advance (closing phrase)."
+        "text": "おわび → 直した こと → 結び の 順に 書きます。",
+        "where": "豆知識",
+        "en": "Write in this order: apology, what you fixed, closing."
       },
       "example": "結びに「よろしく お願いいたします。」と 書きます。",
       "exampleEn": "Write 'Yoroshiku onegai itashimasu' in the closing line."
@@ -1567,9 +1528,9 @@
       "jlpt": "N4",
       "minna": 50,
       "used": {
-        "text": "わたくし、本日 入社する ソクと 申します。よろしく お願いいたします。",
-        "where": "会話",
-        "en": "My name is Sok, and I am joining the company today. It is a pleasure to work with you."
+        "text": "「いたします」は、もっと ていねいです。",
+        "where": "ビジネスメール",
+        "en": "\"Itashimasu\" is more polite."
       },
       "example": "これからも よろしく お願いいたします。",
       "exampleEn": "I look forward to continuing to work with you."
@@ -1613,9 +1574,9 @@
       "kind": "work",
       "jlpt": "N3",
       "used": {
-        "text": "次は、新しい プロジェクトに 入りましょう。",
-        "where": "テスター業務",
-        "en": "Next, let's join a new project."
+        "text": "新しい プロジェクトの 話です。",
+        "where": "チーム配属",
+        "en": "This is about a new project."
       },
       "example": "チームで Webの プロジェクトを 進めます。",
       "exampleEn": "Work on a web project with the team."
@@ -1804,9 +1765,9 @@
       "kind": "work",
       "jlpt": "N3",
       "used": {
-        "text": "セルフレジでは、自分で 商品の バーコードを 読んで、お金を はらいます。",
-        "where": "豆知識",
-        "en": "At a self-checkout, you scan the product barcodes yourself and pay."
+        "text": "スーパーの レジの 人は、商品を 読んで お金を 計算します。",
+        "where": "日本の なぜ？",
+        "en": "The supermarket cashier scans the items and adds up the total."
       },
       "example": "お店の 新しい 商品を 画面に 出します。",
       "exampleEn": "Show the shop's new products on the screen."
@@ -1857,9 +1818,9 @@
       "kind": "work",
       "jlpt": "N3",
       "used": {
-        "text": "伝票の 合計を、もう一度 見ましょう。",
-        "where": "飲み会（上級）",
-        "en": "Let's check the total on the bill again."
+        "text": "次は、合計の バグを 伝えます。",
+        "where": "はじめての チケット",
+        "en": "Next, tell them about the bug in the total."
       },
       "example": "買った ものの 合計を 計算します。",
       "exampleEn": "Calculate the total of the items you bought."
@@ -1924,9 +1885,9 @@
       "kind": "work",
       "jlpt": "N3",
       "used": {
-        "text": "会社は、この 口座に 給料を 振り込みます。",
-        "where": "銀行",
-        "en": "The company transfers your salary into this bank account."
+        "text": "給料は、この 時間で 計算します。",
+        "where": "夕方の 日報",
+        "en": "Your pay is calculated from these hours."
       },
       "example": "毎月の 給料は 銀行の 口座に 入ります。",
       "exampleEn": "Your monthly salary goes into your bank account."
@@ -2006,9 +1967,9 @@
       "kind": "it",
       "jlpt": "N3",
       "used": {
-        "text": "タスクの チェックを 入れたり、外したり して、上の 数字を 確認して ください。",
+        "text": "上の 数字は、終わって いない タスクの 数です。",
         "where": "テスター業務",
-        "en": "Check and uncheck the tasks, and check the number at the top."
+        "en": "The number at the top is the number of unfinished tasks."
       },
       "example": "今日の タスクを チケットで 確認します。",
       "exampleEn": "Check today's tasks on the tickets."
@@ -2023,9 +1984,9 @@
       "kind": "it",
       "jlpt": "N3",
       "used": {
-        "text": "テストする 画面を 使って、バグを 見つけます。",
-        "where": "テスター業務",
-        "en": "Use the test screen to find bugs."
+        "text": "かべの 画面を 見て ください。",
+        "where": "整理と 見積もり",
+        "en": "Please look at the screen on the wall."
       },
       "example": "テストする 画面を パソコンで 開きます。",
       "exampleEn": "Open the test screen on your computer."
@@ -2057,9 +2018,9 @@
       "kind": "it",
       "jlpt": "N3",
       "used": {
-        "text": "テストする 画面を 使って、バグを 見つけます。",
-        "where": "テスター業務",
-        "en": "Use the test screen to find bugs."
+        "text": "テスト画面に バグが かくれて います。",
+        "where": "はじめての 仕事",
+        "en": "There are bugs hiding in the test screen."
       },
       "example": "注文の 画面で バグを 見つけました。",
       "exampleEn": "I found a bug on the order screen."
@@ -2092,9 +2053,9 @@
       "jlpt": "N5",
       "minna": 13,
       "used": {
-        "text": "だから、前の テストでは 見つかりませんでした。",
-        "where": "本番で エラー",
-        "en": "That's why it was not found in the previous test."
+        "text": "新しい テストが 1つ 来ました。",
+        "where": "SES：仕様書の とおりに 作る",
+        "en": "One new test has come."
       },
       "example": "新しい 画面を 1つずつ テストします。",
       "exampleEn": "Test each new screen one by one."
@@ -2172,9 +2133,9 @@
       "kind": "it",
       "jlpt": "N3",
       "used": {
-        "text": "名前や 自己紹介を 変えて、「保存する」を 押した あとの 表示を 確認して ください。",
+        "text": "保存した 内容は 上に 表示されます。",
         "where": "テスター業務",
-        "en": "Change your name or self-introduction, click \"Save\", and check what appears on screen."
+        "en": "What you saved is shown at the top."
       },
       "example": "直した ファイルを 忘れずに 保存します。",
       "exampleEn": "Don't forget to save the file you edited."
@@ -2257,9 +2218,9 @@
       "kind": "it",
       "jlpt": "N4",
       "used": {
-        "text": "「パスワードを 表示」や「ログイン」を 使って みて ください。",
+        "text": "ログイン画面で、「パスワードを 表示」を 押しました。",
         "where": "テスター業務",
-        "en": "Try using \"Show password\" and \"Log in\"."
+        "en": "On the login screen, I pressed \"Show password\"."
       },
       "example": "メールアドレスで アプリに ログインします。",
       "exampleEn": "Log in to the app with your email address."
@@ -2274,9 +2235,9 @@
       "kind": "it",
       "jlpt": "N4",
       "used": {
-        "text": "「パスワードを 表示」や「ログイン」を 使って みて ください。",
-        "where": "テスター業務",
-        "en": "Try using \"Show password\" and \"Log in\"."
+        "text": "送る 前に、名前や パスワードを 消します。",
+        "where": "チャットで 質問",
+        "en": "Before you send it, delete names and passwords."
       },
       "example": "安全な パスワードを 自分で 決めます。",
       "exampleEn": "Choose a secure password yourself."
@@ -2377,9 +2338,9 @@
       "kind": "it",
       "jlpt": "N3",
       "used": {
-        "text": "この 機械に、4けたの 数字を 入れます。",
-        "where": "銀行",
-        "en": "Enter a 4-digit number into this machine."
+        "text": "出した あとも、数字を 見て 直します。",
+        "where": "リリースの あと",
+        "en": "Even after the release, we look at the numbers and improve it."
       },
       "example": "通帳の 口座番号の 数字を 読みます。",
       "exampleEn": "Read the account number digits in the bankbook."
@@ -2395,9 +2356,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "からあげ定食の 写真を 指で さして ください。",
-        "where": "食品サンプルの 店",
-        "en": "Please point to the photo of the karaage set meal."
+        "text": "わたしの おすすめは、からあげ定食です。",
+        "where": "先輩と ランチ",
+        "en": "I recommend the fried chicken set meal."
       },
       "example": "お昼ご飯に からあげ定食を 頼みました。",
       "exampleEn": "I ordered the karaage set meal for lunch."
@@ -2501,9 +2462,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "会計は、出口の 近くの レジで します。",
+        "text": "会計は、わたしが します。",
         "where": "先輩と ランチ",
-        "en": "You pay the bill at the register near the exit."
+        "en": "I will pay the bill."
       },
       "example": "食べ終わったら レジで 会計します。",
       "exampleEn": "After you finish eating, pay at the register."
@@ -2571,11 +2532,6 @@
       "kind": "life",
       "jlpt": "N4",
       "minna": 39,
-      "used": {
-        "text": "先に 飲むと、みんなが おどろきます。",
-        "where": "はじめての 飲み会",
-        "en": "If you drink first, everyone will be surprised."
-      },
       "example": "日本の 食品サンプルを 見て おどろきました。",
       "exampleEn": "I was surprised when I saw Japanese plastic food samples."
     },
@@ -2590,9 +2546,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "断る ときの 言い方を、声で 言いましょう。",
-        "where": "はじめての 飲み会",
-        "en": "Let's practice saying how to decline out loud."
+        "text": "外国人だからと 断られたら、国の 相談の 電話が あります。",
+        "where": "豆知識",
+        "en": "If you are turned down because you are a foreigner, there is a government phone line you can call for advice."
       },
       "example": "行けない ときは ていねいに 断ります。",
       "exampleEn": "When I cannot go, I decline politely."
@@ -2694,9 +2650,9 @@
       "kind": "it",
       "jlpt": "N3",
       "used": {
-        "text": "はじめての プルリクエストが マージされました！",
-        "where": "レビュー",
-        "en": "Your first pull request has been merged!"
+        "text": "直しました。プルリクエストを 見て ください。",
+        "where": "本番で エラー",
+        "en": "I fixed it. Please look at my pull request."
       },
       "example": "コードを 直したら プルリクエストを 出します。",
       "exampleEn": "After fixing the code, I submit a pull request."
@@ -2711,9 +2667,9 @@
       "kind": "it",
       "jlpt": "N3",
       "used": {
-        "text": "ヘンディさんから レビューが 来て います！",
+        "text": "レビューを お願いします。",
         "where": "レビュー",
-        "en": "A code review has arrived from Hendy-san!"
+        "en": "Please review this."
       },
       "example": "先輩に コードの レビューを お願いします。",
       "exampleEn": "I ask my senior coworker to review my code."
@@ -2796,9 +2752,9 @@
       "jlpt": "N4",
       "minna": 26,
       "used": {
-        "text": "理由と お礼を 言うと、やさしく なります。",
-        "where": "はじめての 飲み会",
-        "en": "Saying a reason and thank you makes it sound softer."
+        "text": "理由が あると、企画が 伝わります。",
+        "where": "現地調査",
+        "en": "When there is a reason, people understand your plan."
       },
       "example": "おくれた 理由を チャットで 伝えます。",
       "exampleEn": "I explain the reason I am late in chat."
@@ -2830,9 +2786,9 @@
       "kind": "work",
       "jlpt": "N2",
       "used": {
-        "text": "朝礼では、昨日と 今日の 仕事を 話します。",
+        "text": "では、朝礼を 始めます。",
         "where": "チーム配属",
-        "en": "In the morning meeting, we talk about yesterday's and today's work."
+        "en": "Well then, let's begin the morning meeting."
       },
       "example": "毎朝 10時に チームで 朝礼を します。",
       "exampleEn": "Every morning at 10:00, we have a team morning meeting."
@@ -2898,9 +2854,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "とりあえず、生で。4つ お願いします。",
+        "text": "わたしたちは、とりあえず 生で。",
         "where": "はじめての 飲み会",
-        "en": "Draft beer to start with, please. Four of them."
+        "en": "We'll start with draft beer for now."
       },
       "example": "「とりあえず ウーロン茶を お願いします。」",
       "exampleEn": "\"To start with, oolong tea, please.\""
@@ -2966,9 +2922,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "ソクさん、取り分けて くれますか。",
+        "text": "取り分けない 会社も 多いです。",
         "where": "飲み会（上級）",
-        "en": "Sok-san, could you serve this out for everyone?"
+        "en": "At many companies, people do not serve food for each other."
       },
       "example": "サラダを みんなの 皿に 取り分けます。",
       "exampleEn": "I serve the salad onto everyone's plates."
@@ -3000,9 +2956,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "取りばしで、サラダを 取ります。",
-        "where": "飲み会（上級）",
-        "en": "Take the salad with the serving chopsticks."
+        "text": "大きい 皿の 料理は、取りばしで 自分の 皿に 取ります。",
+        "where": "豆知識",
+        "en": "Use the serving chopsticks to take food from a big plate to your own plate."
       },
       "example": "大皿の 料理は 取りばしで 取ります。",
       "exampleEn": "Use serving chopsticks to take food from a shared plate."
@@ -3018,9 +2974,9 @@
       "jlpt": "N4",
       "minna": 34,
       "used": {
-        "text": "みんなが 遠慮して、最後の 1つが 皿に 残ります。",
+        "text": "みんなが 遠慮して、最後の 1つが 皿に 残る ことが あります。",
         "where": "豆知識",
-        "en": "Everyone holds back out of politeness, so the last piece stays on the plate."
+        "en": "Sometimes everyone holds back, and the last piece is left on the plate."
       },
       "example": "「遠慮しないで、たくさん 食べて ください。」",
       "exampleEn": "\"Don't hold back—please eat plenty.\""
@@ -3052,9 +3008,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "二次会は、行っても、行かなくても いいです。",
+        "text": "二次会は、行きたい 人だけ 行きます。",
         "where": "はじめての 飲み会",
-        "en": "For the after-party, you can choose whether to go or not."
+        "en": "Only the people who want to go join the after-party."
       },
       "example": "一次会の あとで 二次会に 行きます。",
       "exampleEn": "We go to the after-party after the first party."
@@ -3088,9 +3044,9 @@
       "jlpt": "N4",
       "minna": 49,
       "used": {
-        "text": "部長に 声を かけましょう。見本は ありません。",
+        "text": "今日は 部長も 来て います。",
         "where": "飲み会（上級）",
-        "en": "Let's speak to the department manager. There is no sample phrase."
+        "en": "The department manager is here today, too."
       },
       "example": "部長の グラスに 声を かけてから 注ぎます。",
       "exampleEn": "I speak to the department manager before pouring into their glass."
@@ -3191,9 +3147,9 @@
       "kind": "life",
       "jlpt": "N2",
       "used": {
-        "text": "伝票の 合計を、もう一度 見ましょう。",
+        "text": "こちら、伝票です。",
         "where": "飲み会（上級）",
-        "en": "Let's check the total on the bill one more time."
+        "en": "Here is your bill."
       },
       "example": "レジに 伝票を 持って 行って 払います。",
       "exampleEn": "I take the bill to the cash register and pay."
@@ -3244,9 +3200,9 @@
       "kind": "work",
       "jlpt": "N2",
       "used": {
-        "text": "最後に、日報を NMChatに 書きましょう。",
-        "where": "テスター業務",
-        "en": "Finally, let's write your daily report in NMChat."
+        "text": "帰る 前に、日報を 書きます。",
+        "where": "夕方の 日報",
+        "en": "Before going home, I write a daily report."
       },
       "example": "定時に なったら 今日の 日報を 書きます。",
       "exampleEn": "When it is closing time, I write today's daily report."
@@ -3299,9 +3255,9 @@
       "jlpt": "N5",
       "minna": 14,
       "used": {
-        "text": "昨日 した こと、今日 する こと、困って いる ことを 話します。",
-        "where": "豆知識",
-        "en": "Talk about what you did yesterday, what you will do today, and anything you are stuck on."
+        "text": "困った ときに、すぐ 相談できましたね。",
+        "where": "帰社日",
+        "en": "You asked for advice right away when you were in trouble."
       },
       "example": "エラーが 直らなくて 困って います。",
       "exampleEn": "I am having trouble because the error will not go away."
@@ -3388,9 +3344,9 @@
       "jlpt": "N5",
       "minna": 4,
       "used": {
-        "text": "番号札・申込書・暗証番号、ぜんぶ できました。",
-        "where": "銀行",
-        "en": "Number ticket, application form, and PIN—you finished them all."
+        "text": "番号を 確かめて くれて、助かりました。",
+        "where": "会社の 電話（上級）",
+        "en": "Thank you for checking the number. It helped a lot."
       },
       "example": "折り返しの 電話の 番号を メモします。",
       "exampleEn": "I write down the phone number to call back."
@@ -3494,9 +3450,9 @@
       "jlpt": "N5",
       "minna": 10,
       "used": {
-        "text": "コンビニは、朝も 夜も、いつでも 買える 店です。",
+        "text": "晩ご飯は、コンビニで 買いましょう。",
         "where": "コンビニ",
-        "en": "A convenience store is a shop where you can buy things anytime, morning or night."
+        "en": "Let's buy dinner at the convenience store."
       },
       "example": "忙しい 日は コンビニで お弁当を 買います。",
       "exampleEn": "On busy days, I buy a boxed meal at a convenience store."
@@ -3546,9 +3502,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "レジでは 税込の 値段を はらいます。",
+        "text": "レジでは「税込」の 324円を はらいます。",
         "where": "スーパー",
-        "en": "At the register, you pay the tax-included price."
+        "en": "At the register you pay 324 yen, the price with tax."
       },
       "example": "レジで 払うのは 税込の 値段です。",
       "exampleEn": "The price you pay at the register is the tax-included price."
@@ -3564,9 +3520,9 @@
       "jlpt": "N5",
       "minna": 17,
       "used": {
-        "text": "日本で 風邪を ひいても、もう 大丈夫です。",
-        "where": "薬局",
-        "en": "Even if you catch a cold in Japan, you will be fine now."
+        "text": "のどが 赤いです。風邪ですね。",
+        "where": "病院",
+        "en": "Your throat is red. It's a cold."
       },
       "example": "風邪を ひいたので 薬を 買います。",
       "exampleEn": "I caught a cold, so I am buying medicine."
@@ -3617,9 +3573,9 @@
       "jlpt": "N5",
       "minna": 17,
       "used": {
-        "text": "分からない ときは、薬剤師さんに 聞きましょう。",
+        "text": "どの 薬が いいか、聞きましょう。",
         "where": "薬局",
-        "en": "When you are not sure, ask the pharmacist."
+        "en": "Let's ask which medicine is good."
       },
       "example": "ご飯の あとで 薬を 飲みます。",
       "exampleEn": "I take medicine after eating a meal."
@@ -3653,9 +3609,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "分からない ときは、薬剤師さんに 聞きましょう。",
-        "where": "薬局",
-        "en": "When you are not sure, ask the pharmacist."
+        "text": "薬剤師さんも、薬を もう一度 見て くれます。",
+        "where": "病院",
+        "en": "The pharmacist also checks the medicine once more."
       },
       "example": "ドラッグストアの 薬剤師さんに 相談します。",
       "exampleEn": "I consult the pharmacist at the drugstore."
@@ -3670,9 +3626,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "田中さんは「食後」が 読めませんでした。",
+        "text": "「食後」は、ご飯の あとですね。",
         "where": "薬局",
-        "en": "Tanaka-san could not read \"shokugo\" (after meals)."
+        "en": "\"Shokugo\" means after a meal, right?"
       },
       "example": "この 薬は 食後 30分 以内に 飲みます。",
       "exampleEn": "Take this medicine within 30 minutes after a meal."
@@ -3686,11 +3642,6 @@
       "en": "counter for tablets",
       "kind": "life",
       "jlpt": "N2",
-      "used": {
-        "text": "不正解。30錠は、箱の 中の 全部の 数です。",
-        "where": "薬局",
-        "en": "Incorrect. 30 tablets is the total number inside the box."
-      },
       "example": "1回に 2錠、水と 一緒に 飲みます。",
       "exampleEn": "Take 2 tablets at a time with water."
     },
@@ -3738,30 +3689,13 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "受付で 保険証を 出す",
+        "text": "マイナ保険証を お願いします。",
         "where": "病院",
-        "en": "Show your health insurance card at reception"
+        "en": "Your My Number insurance card, please."
       },
       "example": "病院へ 行く ときは、保険証を 持って 行きます。",
       "img": "hokensho.webp",
       "exampleEn": "When I go to the hospital, I bring my health insurance card."
-    },
-    {
-      "id": "monshinhyo",
-      "word": "問診票",
-      "icon": "📋",
-      "easy": "診察の 前に、自分の 症状を 書く 紙です。",
-      "en": "medical questionnaire",
-      "kind": "life",
-      "jlpt": "N1",
-      "used": {
-        "text": "持って いく 物：この 紙と、問診票",
-        "where": "健康診断の お知らせ",
-        "en": "What to bring: this paper and the medical questionnaire"
-      },
-      "example": "問診票に、名前と 症状を 書きます。",
-      "img": "monshinhyo.webp",
-      "exampleEn": "I write my name and symptoms on the medical questionnaire."
     },
     {
       "id": "shojo",
@@ -3788,11 +3722,6 @@
       "en": "medical examination",
       "kind": "life",
       "jlpt": "N2",
-      "used": {
-        "text": "呼ばれて、診察を 受ける",
-        "where": "病院",
-        "en": "Get called and have a medical examination"
-      },
       "example": "診察の 前に、熱を はかります。",
       "img": "shinsatsu.webp",
       "exampleEn": "Before the medical examination, I take my temperature."
@@ -3806,9 +3735,9 @@
       "kind": "life",
       "jlpt": "N1",
       "used": {
-        "text": "薬を 出します。処方せんを 出しますね。",
+        "text": "処方せんです。薬局に 出して ください。",
         "where": "病院",
-        "en": "I will prescribe medicine for you. I will give you a prescription."
+        "en": "Here is your prescription. Please give it to the pharmacy."
       },
       "example": "処方せんを 薬局に 持って 行きます。",
       "img": "shohosen.webp",
@@ -3836,9 +3765,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "区役所には、在留カードを 持って 行きましょう。",
-        "where": "区役所",
-        "en": "Bring your residence card when going to the ward office."
+        "text": "スーパーや 区役所の 回収ボックスに 入れます。",
+        "where": "ごみ出し",
+        "en": "Put them in the collection box at a supermarket or the ward office."
       },
       "example": "引っ越したら 区役所で 住所を 届け出ます。",
       "exampleEn": "After moving, I register my address at the ward office."
@@ -3853,29 +3782,12 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "窓口の 前の はんこの 「？」を 押して みましょう。",
-        "where": "銀行",
-        "en": "Try pressing the \"?\" on the personal seal in front of the service window."
+        "text": "区役所の 窓口で たのむと、もらえます。",
+        "where": "豆知識",
+        "en": "You can get it if you ask at the ward office counter."
       },
       "example": "番号を 呼ばれたら 窓口へ 行きます。",
       "exampleEn": "When my number is called, I go to the counter."
-    },
-    {
-      "id": "bangofuda",
-      "word": "番号札",
-      "icon": "🎫",
-      "img": "bangofuda.webp",
-      "easy": "順番を 待つ ための、番号が 書いて ある 紙です。",
-      "en": "number ticket (for waiting your turn)",
-      "kind": "life",
-      "jlpt": "N3",
-      "used": {
-        "text": "番号札・申込書・暗証番号、ぜんぶ できました。",
-        "where": "銀行",
-        "en": "Number ticket, application form, and PIN—you finished them all."
-      },
-      "example": "入口の 機械で 番号札を 取って 待ちます。",
-      "exampleEn": "I take a number ticket from the machine at the entrance and wait."
     },
     {
       "id": "jusho",
@@ -3888,9 +3800,9 @@
       "jlpt": "N4",
       "minna": 15,
       "used": {
-        "text": "カードの 裏に、新しい 住所を 書きました。",
-        "where": "区役所",
-        "en": "I wrote the new address on the back of the card."
+        "text": "住所が 変わると、カードの 裏に 新しい 住所が 書かれます。",
+        "where": "豆知識",
+        "en": "When your address changes, the new address is written on the back of the card."
       },
       "example": "申請書に 新しい 住所を 書きます。",
       "exampleEn": "I write my new address on the application form."
@@ -3905,9 +3817,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "番号札・申請書・住民票、ぜんぶ できました。",
-        "where": "区役所",
-        "en": "Number ticket, application form, and certificate of residence—you finished them all."
+        "text": "カードの 履歴を 見て、申請書を 書きます。",
+        "where": "経費の 精算",
+        "en": "Look at the card history and fill in the application form."
       },
       "example": "待って いる 間に 申請書を 書きます。",
       "exampleEn": "I fill out the application form while waiting."
@@ -3933,11 +3845,6 @@
       "en": "moving-in notification",
       "kind": "life",
       "jlpt": "N2",
-      "used": {
-        "text": "あなたは 案内板と 番号の 画面を 読み、申請書を 自分で 書き、窓口で 声で 転入届を 出して、住民票の 写しを もらう ことが できました。",
-        "where": "画面の 案内",
-        "en": "You read the guide board and number screen, filled out the application form yourself, submitted your moving-in notification out loud at the counter, and received a copy of your certificate of residence."
-      },
       "example": "新しい 町に 住む ときに 転入届を 出します。",
       "exampleEn": "You submit a moving-in notification when you move to a new city or town."
     },
@@ -3951,9 +3858,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "区役所には、在留カードを 持って 行きましょう。",
-        "where": "区役所",
-        "en": "Bring your residence card when going to the ward office."
+        "text": "在留カードは、いつも 持って いる 決まりです。",
+        "where": "豆知識",
+        "en": "The rule is that you always carry your residence card."
       },
       "example": "区役所の 手続きには 在留カードが 要ります。",
       "exampleEn": "You need your residence card for procedures at the ward office."
@@ -3968,9 +3875,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "マイナンバーは、あとで 紙で お知らせします。",
-        "where": "区役所",
-        "en": "We will notify you of your My Number by mail later."
+        "text": "マイナンバー",
+        "where": "豆知識",
+        "en": "My Number (personal ID number)"
       },
       "example": "日本に 住む 人は 12けたの マイナンバーを 持ちます。",
       "exampleEn": "People living in Japan have a 12-digit My Number."
@@ -3985,9 +3892,9 @@
       "kind": "life",
       "jlpt": "N2",
       "used": {
-        "text": "番号札・申請書・住民票、ぜんぶ できました。",
-        "where": "区役所",
-        "en": "Number ticket, application form, and certificate of residence—you finished them all."
+        "text": "住民票の 写しを お願いします。",
+        "where": "会話",
+        "en": "A copy of my residence certificate, please."
       },
       "example": "銀行の 口座を 作る ために 住民票を 取ります。",
       "exampleEn": "I get a certificate of residence in order to open a bank account."
@@ -4002,9 +3909,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "会社は、この 口座に 給料を 振り込みます。",
-        "where": "銀行",
-        "en": "The company transfers your salary to this account."
+        "text": "給料は、自分の 銀行の 口座に 入ります。",
+        "where": "給料明細",
+        "en": "Your pay goes into your own bank account."
       },
       "example": "給料を 受け取る 銀行の 口座を 作ります。",
       "exampleEn": "I open a bank account to receive my salary."
@@ -4019,9 +3926,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "通帳は 今日 お渡しします。どうぞ。",
-        "where": "銀行",
-        "en": "We will hand you your bankbook today. Here you go."
+        "text": "通帳か キャッシュカードで、入った お金を 見られます。",
+        "where": "豆知識",
+        "en": "You can see the money that came in with your bankbook or cash card."
       },
       "example": "銀行の 窓口で 通帳を もらいました。",
       "exampleEn": "I received my bankbook at the bank counter."
@@ -4036,9 +3943,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "番号札・申込書・暗証番号、ぜんぶ できました。",
-        "where": "銀行",
-        "en": "Number ticket, application form, and PIN—you finished them all."
+        "text": "暗証番号が ちがいます。",
+        "where": "不在票と 再配達",
+        "en": "The PIN is wrong."
       },
       "example": "ATMで 使う 4けたの 暗証番号を 決めます。",
       "exampleEn": "I choose a 4-digit PIN to use at ATMs."
@@ -4053,9 +3960,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "印鑑が ない ときは、サインで いいか 聞きます。",
-        "where": "銀行",
-        "en": "If you do not have a personal seal, ask if a signature is okay."
+        "text": "印鑑は、日本では サインと 同じです。",
+        "where": "はんこの 店",
+        "en": "In Japan, a personal seal is the same as a signature."
       },
       "example": "日本では 申込書に 印鑑を 押す ことが あります。",
       "exampleEn": "In Japan, you sometimes stamp a personal seal on application forms."
@@ -4071,9 +3978,9 @@
       "kind": "life",
       "jlpt": "N2",
       "used": {
-        "text": "会社は、この 口座に 給料を 振り込みます。",
-        "where": "銀行",
-        "en": "The company transfers your salary to this account."
+        "text": "給料が 振り込まれました！",
+        "where": "給料明細",
+        "en": "My pay has been transferred!"
       },
       "example": "給料の 振込を 通帳で 確認します。",
       "exampleEn": "I check my salary transfer in my bankbook."
@@ -4088,9 +3995,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "「税抜」と「税込」も 読みましょう。",
+        "text": "でも、これは「税抜」の 値段です。",
         "where": "スーパー",
-        "en": "Let's also read \"zeinuki\" (before tax) and \"zeikomi\" (tax included)."
+        "en": "But this is the price without tax."
       },
       "example": "300円は 税抜なので、レジで 税金が 足されます。",
       "exampleEn": "300 yen is before tax, so tax will be added at the register."
@@ -4124,9 +4031,9 @@
       "jlpt": "N4",
       "minna": 35,
       "used": {
-        "text": "もう 夕方です。1日の 仕事が 終わります。",
-        "where": "テスター業務",
-        "en": "It is already early evening. The workday is ending."
+        "text": "夕方 5時に、駅の 改札で 会いましょう。",
+        "where": "夏祭りの 広場",
+        "en": "Let's meet at the station ticket gate at 5 in the evening."
       },
       "example": "夕方 17時30分に 仕事が 終わります。",
       "exampleEn": "Work finishes at 17:30 in the early evening."
@@ -4141,9 +4048,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "不正解。「半額」は、値段の 半分です。",
+        "text": "黄色い シールの お弁当は、半額です。",
         "where": "スーパー",
-        "en": "Incorrect. \"Hangaku\" means half of the price."
+        "en": "Lunch boxes with a yellow sticker are half price."
       },
       "example": "夕方の スーパーでは お弁当が 半額に なります。",
       "exampleEn": "At the supermarket in the evening, boxed meals become half price."
@@ -4159,9 +4066,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "不正解。398円は「2割引」の 値段です。",
+        "text": "赤い シールは、2割引です。",
         "where": "スーパー",
-        "en": "Incorrect. 398 yen is the \"20% off\" price."
+        "en": "A red sticker means 20% off."
       },
       "example": "赤い シールが 貼って ある ものは 割引です。",
       "exampleEn": "Items with a red sticker are discounted."
@@ -4176,9 +4083,9 @@
       "kind": "life",
       "jlpt": "N4",
       "used": {
-        "text": "セルフレジでは、自分で 商品の バーコードを 読んで、お金を はらいます。",
-        "where": "豆知識",
-        "en": "At a self-checkout, you scan the product barcodes yourself and pay."
+        "text": "セルフレジは、カードだけです。",
+        "where": "スーパー",
+        "en": "The self-checkout takes cards only."
       },
       "example": "セルフレジで 自分で バーコードを 読み取ります。",
       "exampleEn": "I scan the barcodes myself at the self-checkout."
@@ -4246,9 +4153,9 @@
       "jlpt": "N4",
       "minna": 26,
       "used": {
-        "text": "2こ 買う ときの 値段を 見ましょう。",
-        "where": "スーパー",
-        "en": "Let's look at the price when buying two."
+        "text": "値段の 札を 見てから 買いましょう。",
+        "where": "100円ショップ",
+        "en": "Look at the price tag before you buy."
       },
       "example": "買う 前に 値段の 札を よく 見ます。",
       "exampleEn": "I check the price tag carefully before buying."
@@ -4281,9 +4188,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "不正解。「温める」は、熱く する ことです。",
+        "text": "お弁当は 温めますか。",
         "where": "コンビニ",
-        "en": "Incorrect. \"Atatameru\" means to heat something up."
+        "en": "Shall I heat up your lunch box?"
       },
       "example": "コンビニの 店員さんが お弁当を 温めて くれます。",
       "exampleEn": "The convenience store clerk heats up the boxed meal for me."
@@ -4385,9 +4292,9 @@
       "jlpt": "N5",
       "minna": 14,
       "used": {
-        "text": "会計は、出口の 近くの レジで します。",
-        "where": "先輩と ランチ",
-        "en": "You pay at the cash register near the exit."
+        "text": "たんすが 倒れると、出口へ 歩けません。",
+        "where": "地震の そなえ",
+        "en": "If the chest of drawers falls, you can't walk to the exit."
       },
       "example": "阿波座駅の 2番出口から 外へ 出ます。",
       "exampleEn": "Go outside from Exit 2 of Awaza Station."
@@ -4420,9 +4327,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "これが 終電です。乗りおくれないで ください。",
-        "where": "終電",
-        "en": "This is the last train. Please do not miss it."
+        "text": "終電の 時刻は、早めに 調べましょう。",
+        "where": "帰りの 電車",
+        "en": "Check the time of the last train early."
       },
       "example": "終電の 時間を スマホで 確認します。",
       "exampleEn": "I check the time of the last train on my smartphone."
@@ -4437,9 +4344,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "「最終」は、いちばん 最後と いう 意味です。",
-        "where": "終電",
-        "en": "\"Saishu\" means the very last one."
+        "text": "「最終」と 書いて ある！",
+        "where": "帰りの 電車",
+        "en": "It says \"last train\"!"
       },
       "example": "最終電車は 0時2分の あびこ行きです。",
       "exampleEn": "The last train is the 0:02 train bound for Abiko."
@@ -4454,9 +4361,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "ただいま、大雨の ため、電車が おくれて います。",
+        "text": "大雨の ため、電車が おくれて います。",
         "where": "雨の 朝",
-        "en": "Trains are currently delayed due to heavy rain."
+        "en": "Trains are delayed because of heavy rain."
       },
       "example": "大雨の 日は 電車が おくれる ことが あります。",
       "exampleEn": "On days with heavy rain, trains are sometimes delayed."
@@ -4523,9 +4430,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "降りる 駅と、行き先は ちがう ことが あります。",
-        "where": "終電",
-        "en": "The station you get off at and the train's final destination can be different."
+        "text": "電光掲示板の 行き先を 見ましょう。",
+        "where": "帰りの 電車",
+        "en": "Look at the destination on the electronic board."
       },
       "example": "乗る 前に 電車の 行き先を 確かめます。",
       "exampleEn": "I check the train's destination before getting on."
@@ -4540,9 +4447,9 @@
       "kind": "life",
       "jlpt": "N2",
       "used": {
-        "text": "「駆け込み乗車」と 言います。次の 電車を 待ちましょう。",
-        "where": "豆知識",
-        "en": "That is called \"rushing onto a train.\" Let's wait for the next train."
+        "text": "駆け込み乗車は、おやめ ください。",
+        "where": "帰りの 電車",
+        "en": "Please do not rush onto the train."
       },
       "example": "あぶないので 駆け込み乗車は しません。",
       "exampleEn": "Because it is dangerous, I do not rush onto closing trains."
@@ -4558,9 +4465,9 @@
       "kind": "life",
       "jlpt": "N4",
       "used": {
-        "text": "からあげ定食の 写真を 指で さして ください。",
-        "where": "食品サンプルの 店",
-        "en": "Please point to the photo of the fried chicken set meal."
+        "text": "今日の 日替わり定食は、からあげです。",
+        "where": "SES：社員食堂",
+        "en": "Today's daily set meal is fried chicken."
       },
       "example": "食堂の からあげ定食が 大好きです。",
       "exampleEn": "I love the cafeteria's fried chicken set meal."
@@ -4622,9 +4529,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "げた箱の 札の 番号を 思い出しましょう。",
+        "text": "くつを ぬいで、げた箱に 入れます。",
         "where": "飲み会（上級）",
-        "en": "Let's remember the number on your shoe cupboard tag."
+        "en": "Take off your shoes and put them in the shoe locker."
       },
       "example": "くつを ぬいで 入口の げた箱に 入れます。",
       "exampleEn": "I take off my shoes and put them in the shoe cupboard at the entrance."
@@ -4793,9 +4700,9 @@
       "jlpt": "N5",
       "minna": 7,
       "used": {
-        "text": "「最終」は、いちばん 最後と いう 意味です。",
-        "where": "終電",
-        "en": "\"Saishu\" means the very last one."
+        "text": "押すと、「はい」と 同じ 意味です。",
+        "where": "はんこの 店",
+        "en": "Stamping it means the same as \"yes\"."
       },
       "example": "分からない 言葉の 意味を ことばノートで 調べます。",
       "exampleEn": "I look up the meanings of words I do not know in the Word Notebook."
@@ -4845,9 +4752,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "そうです。朝と 反対の 順番です。",
-        "where": "終電",
-        "en": "That's right. It is the reverse order of the morning."
+        "text": "順番に 前に 出て、話します。",
+        "where": "入社初日",
+        "en": "People take turns coming to the front to speak."
       },
       "example": "1番から 順番に テストを 進めます。",
       "exampleEn": "We go through the test in order starting from number 1."
@@ -4897,9 +4804,9 @@
       "jlpt": "N4",
       "minna": 17,
       "used": {
-        "text": "財布を 落とした とき、とても 心配しました。",
-        "where": "銀行",
-        "en": "When I dropped my wallet, I was very worried."
+        "text": "でも、これでは 山本社長が 心配します。",
+        "where": "本番で エラー",
+        "en": "But this will worry President Yamamoto."
       },
       "example": "何も 連絡しないと 会社の 人が 心配します。",
       "exampleEn": "If you do not contact them at all, people at the company will worry."
@@ -4992,9 +4899,9 @@
       "kind": "work",
       "jlpt": "N2",
       "used": {
-        "text": "チャットの アイコンと 修了証に 使います。",
-        "where": "画面の 案内",
-        "en": "It is used for your chat icon and certificate of completion."
+        "text": "修了証にも 押す ことが できます。",
+        "where": "はんこの 店",
+        "en": "You can stamp it on your certificate, too."
       },
       "example": "ステージを クリアして 修了証を もらいました。",
       "exampleEn": "I cleared the stage and received a certificate of completion."
@@ -5085,9 +4992,9 @@
       "kind": "work",
       "jlpt": "N3",
       "used": {
-        "text": "直した あと、もう一度 見て ほしい ことを 伝える ためです。書かないと、相手は 直した ことに 気づきません。",
-        "where": "日本の なぜ？",
-        "en": "It is to let them know you want them to check it again after fixing it. If you do not write a reply, the other person will not notice that you fixed it."
+        "text": "相手に 聞こえない ように、保留を 押します。",
+        "where": "会社の 電話",
+        "en": "Press hold so the other person can't hear."
       },
       "example": "相手の 顔を見て ていねいに 話します。",
       "exampleEn": "I look at the other person's face and speak politely."
@@ -5170,9 +5077,9 @@
       "kind": "work",
       "jlpt": "N3",
       "used": {
-        "text": "おしい。注ぐ 前に、一言 聞きます。",
-        "where": "飲み会（上級）",
-        "en": "Close! Before pouring, ask a quick word first."
+        "text": "一言 言って、わたしましょう。",
+        "where": "東京へ 出張",
+        "en": "Say a few words when you hand it over."
       },
       "example": "注ぐ 前に「お注ぎします」と 一言 声を かけます。",
       "exampleEn": "Before pouring, say a brief word like 'May I pour for you?'"
@@ -5205,9 +5112,9 @@
       "kind": "it",
       "jlpt": "N2",
       "used": {
-        "text": "同じ 手順で、もう一度 エラーを 起こす ことを「再現」と 言います。",
-        "where": "豆知識",
-        "en": "Causing the error again using the same steps is called 'reproduction.'"
+        "text": "手順が、札に 書いて あります。",
+        "where": "京都の 週末",
+        "en": "The steps are written on the sign."
       },
       "example": "バグを 再現する 手順を 順番に 書きます。",
       "exampleEn": "I write the steps to reproduce the bug in order."
@@ -5312,11 +5219,6 @@
       "en": "official procedure",
       "kind": "life",
       "jlpt": "N3",
-      "used": {
-        "text": "口座開設・お手続き",
-        "where": "銀行",
-        "en": "Account Opening & Procedures"
-      },
       "example": "区役所で 住所の 届け出の 手続きを します。",
       "exampleEn": "I complete the address registration procedure at the ward office."
     },
@@ -5379,9 +5281,9 @@
       "jlpt": "N4",
       "minna": 20,
       "used": {
-        "text": "まず、入口の 案内板を 見ましょう。",
-        "where": "区役所",
-        "en": "First, let's look at the information board at the entrance."
+        "text": "ガイドさんの 案内を 聞きましょう。",
+        "where": "京都の 週末",
+        "en": "Let's listen to the guide."
       },
       "example": "受付の 人が 会議室まで 案内して くれます。",
       "exampleEn": "The receptionist guides me to the meeting room."
@@ -5515,9 +5417,9 @@
       "jlpt": "N4",
       "minna": 32,
       "used": {
-        "text": "約15分の おくれです。ご注意 ください。",
-        "where": "雨の 朝",
-        "en": "There is a delay of about 15 minutes. Please be careful."
+        "text": "みなさんも、この メールに 注意して ください。",
+        "where": "情報セキュリティの 研修",
+        "en": "Everyone, please be careful of this e-mail, too."
       },
       "example": "反対の 電車に 乗らないように 注意します。",
       "exampleEn": "I am careful not to get on the train going the opposite way."
@@ -5568,9 +5470,9 @@
       "kind": "it",
       "jlpt": "N3",
       "used": {
-        "text": "エラーの 文には、原因の ヒントが あります。",
-        "where": "日本の なぜ？",
-        "en": "The error message has a hint about the cause."
+        "text": "水曜日です。バグの 原因を さがします。",
+        "where": "はじめての チケット",
+        "en": "It's Wednesday. I look for the cause of the bug."
       },
       "example": "ログを 見て エラーの 原因を 探します。",
       "exampleEn": "I look at the logs to find the cause of the error."
@@ -5693,24 +5595,6 @@
       "exampleEn": "To clients, I reply 'Understood' politely (Shochi shimashita)."
     },
     {
-      "id": "senmonka",
-      "word": "専門家",
-      "forms": ["専門"],
-      "icon": "🏅",
-      "img": "senmonka.webp",
-      "easy": "1つの 仕事を とても くわしく 知って いる 人です。",
-      "en": "specialist / expert",
-      "kind": "work",
-      "jlpt": "N3",
-      "used": {
-        "text": "薬剤師さんは、薬の 専門家です。どの 薬が いいか、相談 できます。",
-        "where": "豆知識",
-        "en": "Pharmacists are medicine specialists. You can ask them which medicine is best."
-      },
-      "example": "分からない ことは 専門家に 相談します。",
-      "exampleEn": "I consult an expert about things I don't understand."
-    },
-    {
       "id": "nichiji",
       "word": "日時",
       "icon": "🗓️",
@@ -5773,17 +5657,6 @@
       "exampleEn": "An internship in Japan is a valuable experience."
     },
     {
-      "id": "gekkyu",
-      "word": "月給",
-      "icon": "💰",
-      "img": "gekkyu.webp",
-      "easy": "1か月 働いて、会社から もらう お金です。",
-      "en": "monthly salary",
-      "kind": "work",
-      "jlpt": "N2",
-      "example": "募集の ページで 月給を 確認します。"
-    },
-    {
       "id": "hiyo",
       "word": "費用",
       "icon": "⚖️",
@@ -5807,42 +5680,6 @@
       "jlpt": "N3",
       "example": "みんなで 協力して サイトが 完成しました。",
       "exampleEn": "Everyone worked together and the site was completed."
-    },
-    {
-      "id": "funiki",
-      "word": "雰囲気",
-      "icon": "☀️",
-      "img": "funiki.webp",
-      "easy": "その 部屋や 会社の、あたたかい・しずか などの 空気です。",
-      "en": "atmosphere / vibe",
-      "kind": "work",
-      "jlpt": "N3",
-      "example": "ネクストメイクは 明るい 雰囲気の 会社です。",
-      "exampleEn": "NextMake is a company with a bright atmosphere."
-    },
-    {
-      "id": "torihiki",
-      "word": "取引",
-      "icon": "🤝",
-      "img": "torihiki.webp",
-      "easy": "お金や 物を やりとり する ことです。",
-      "en": "transaction (giving or receiving money or goods)",
-      "kind": "work",
-      "jlpt": "N2",
-      "example": "銀行の 取引の 記録が 通帳に 残ります。",
-      "exampleEn": "Records of bank transactions remain in the bankbook."
-    },
-    {
-      "id": "kinmusaki",
-      "word": "勤務先",
-      "icon": "🏢",
-      "img": "kinmusaki.webp",
-      "easy": "自分が 働いて いる 会社の ことです。",
-      "en": "workplace / employer",
-      "kind": "work",
-      "jlpt": "N2",
-      "example": "申込書に 勤務先の 会社の 名前を 書きます。",
-      "exampleEn": "I write my employer's company name on the application form."
     },
     {
       "id": "kyoka",
@@ -5962,11 +5799,6 @@
       "en": "opening a bank account",
       "kind": "life",
       "jlpt": "N2",
-      "used": {
-        "text": "番号札の 機械で「口座開設」を 押そう",
-        "where": "銀行",
-        "en": "Let's press 'Account Opening' on the number ticket machine."
-      },
       "example": "銀行で 口座開設の 番号札を 取ります。",
       "exampleEn": "I take a number ticket for opening a bank account at the bank."
     },
@@ -5981,9 +5813,9 @@
       "jlpt": "N4",
       "minna": 11,
       "used": {
-        "text": "なぜ 郵便か、封筒の 「？」で 調べましょう。",
-        "where": "銀行",
-        "en": "Let's check why it's sent by mail using the '?' on the envelope."
+        "text": "るすの 間に、郵便が 来ました。",
+        "where": "不在票と 再配達",
+        "en": "Some mail came while I was out."
       },
       "example": "キャッシュカードは あとで 郵便で 届きます。",
       "exampleEn": "The cash card will arrive later by postal mail."
@@ -5998,9 +5830,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "「食前」は 前、「食後」は あとです。",
-        "where": "薬局",
-        "en": "'Shokuzen' means before a meal, and 'shokugo' means after a meal."
+        "text": "「食後」は ご飯を 食べた あと、「食前」は ご飯の 前です。",
+        "where": "豆知識",
+        "en": "\"Shokugo\" is after a meal, and \"shokuzen\" is before a meal."
       },
       "example": "この 薬は ご飯の 前の 食前に 飲みます。",
       "exampleEn": "Take this medicine before meals (shokuzen)."
@@ -6049,9 +5881,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "「駆け込み乗車」と 言います。次の 電車を 待ちましょう。",
-        "where": "豆知識",
-        "en": "That is called 'rushing onto a closing train.' Let's wait for the next train."
+        "text": "駆け込み乗車は、おやめ ください。",
+        "where": "帰りの 電車",
+        "en": "Please do not rush onto the train."
       },
       "example": "ICOCAを タッチして 電車に 乗車します。",
       "exampleEn": "I tap my ICOCA card and board the train."
@@ -6066,9 +5898,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "不正解。4番・5番は、保険と 年金です。",
-        "where": "区役所",
-        "en": "Incorrect. Counters 4 and 5 are for insurance and pension."
+        "text": "保険が あるので、3割の お会計です。",
+        "where": "病院",
+        "en": "You have insurance, so you pay 30%."
       },
       "example": "日本で 安心して 暮らす ために 保険に 入ります。",
       "exampleEn": "I join insurance so I can live in Japan with peace of mind."
@@ -6083,9 +5915,9 @@
       "kind": "life",
       "jlpt": "N2",
       "used": {
-        "text": "不正解。4番・5番は、保険と 年金です。",
-        "where": "区役所",
-        "en": "Incorrect. Counters 4 and 5 are for insurance and pension."
+        "text": "年を とった ときの ための、年金の 保険です。",
+        "where": "豆知識",
+        "en": "It is pension insurance for when you are old."
       },
       "example": "日本で 働く 人は 年金の 手続きも します。",
       "exampleEn": "People who work in Japan also complete pension procedures."
@@ -6151,24 +5983,6 @@
       "exampleEn": "The pedestrian traffic light turned green."
     },
     {
-      "id": "jukyochi",
-      "word": "住居地",
-      "forms": ["住居"],
-      "icon": "🏠",
-      "img": "jukyochi.webp",
-      "easy": "いま 住んで いる 場所・住所の ことです。",
-      "en": "residential address",
-      "kind": "life",
-      "jlpt": "N2",
-      "used": {
-        "text": "不正解。「住居地」の 所を 読みましょう。",
-        "where": "区役所",
-        "en": "Incorrect. Let's read the 'Residential Address' section."
-      },
-      "example": "在留カードの うらに 住居地が 書かれます。",
-      "exampleEn": "Your residential address is written on the back of your residence card."
-    },
-    {
       "id": "inai",
       "word": "以内",
       "icon": "⏳",
@@ -6179,9 +5993,9 @@
       "jlpt": "N4",
       "minna": 36,
       "used": {
-        "text": "また 引っこしたら、2週間 以内に 来ましょう。",
-        "where": "区役所",
-        "en": "If you move again, come within 2 weeks."
+        "text": "処方せんは、4日 以内に 薬局へ 出します。",
+        "where": "豆知識",
+        "en": "Take a prescription to the pharmacy within 4 days."
       },
       "example": "電話は 3コール 以内に 出ましょう。",
       "exampleEn": "Let's answer the phone within 3 rings."
@@ -6203,23 +6017,6 @@
       },
       "example": "電車が 5分 以上 おくれたら 証明書が 出ます。",
       "exampleEn": "If the train is delayed by 5 minutes or more, a certificate is issued."
-    },
-    {
-      "id": "ozara",
-      "word": "大皿",
-      "icon": "🍽️",
-      "img": "ozara.webp",
-      "easy": "みんなで 分けて 食べる、大きな お皿です。",
-      "en": "large shared platter",
-      "kind": "life",
-      "jlpt": "N3",
-      "used": {
-        "text": "大皿の 料理は、取り皿に 同じくらい 分けます。",
-        "where": "豆知識",
-        "en": "Divide the food from the large shared platter evenly onto small plates."
-      },
-      "example": "大皿の サラダを 取り皿に 分けます。",
-      "exampleEn": "I serve the salad from the large platter onto small plates."
     },
     {
       "id": "zandaka",
@@ -6340,9 +6137,9 @@
       "kind": "work",
       "jlpt": "N2",
       "used": {
-        "text": "日程を 決める メールを お願いします。",
+        "text": "ヘンディさん、日程が 決まりました。",
         "where": "日程の メール",
-        "en": "Please write an email to decide the schedule."
+        "en": "Hendy-san, the date has been decided."
       },
       "example": "会議の 日程を メールで 送ります。",
       "img": "nittei.webp",
@@ -6358,9 +6155,9 @@
       "kind": "work",
       "jlpt": "N4",
       "used": {
-        "text": "山本社長の 都合も 入れました。",
+        "text": "ご都合を 教えて ください。",
         "where": "日程の メール",
-        "en": "I also included President Yamamoto's availability."
+        "en": "Please tell me when you are available."
       },
       "example": "来週の 都合は いかがですか。",
       "img": "tsugou.webp",
@@ -6516,9 +6313,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "ゆれて いる 間は、どう しますか。",
+        "text": "ゆれが 止まるまで、動かない。",
         "where": "地震の そなえ",
-        "en": "What should you do while it is shaking?"
+        "en": "Don't move until the shaking stops."
       },
       "example": "ゆれが 止まるまで、机の 下に います。",
       "img": "yure.webp",
@@ -6569,9 +6366,9 @@
       "kind": "life",
       "jlpt": "N2",
       "used": {
-        "text": "津波が 来ます。どこへ にげますか。",
+        "text": "波の マークは、津波避難ビルです。",
         "where": "地震の そなえ",
-        "en": "A tsunami is coming. Where do you run to?"
+        "en": "The wave mark means a tsunami evacuation building."
       },
       "example": "津波の ときは、高い 所へ 行きます。",
       "img": "tsunami.webp",
@@ -6610,9 +6407,9 @@
       "kind": "life",
       "jlpt": "N1",
       "used": {
-        "text": "再配達を たのむ とき、何が 要りますか。",
+        "text": "「再配達」です。お金は 要りません。",
         "where": "不在票と 再配達",
-        "en": "What do you need when requesting redelivery?"
+        "en": "It is \"redelivery\". It is free."
       },
       "example": "スマホで 再配達を たのみます。",
       "img": "saihaitatsu.webp",
@@ -6768,9 +6565,9 @@
       "jlpt": "N4",
       "minna": 20,
       "used": {
-        "text": "分からない ときは、まず 調べます。",
+        "text": "よく 調べましたね。うれしいです！",
         "where": "スキルシートと 面接",
-        "en": "When I don't know something, I look it up first."
+        "en": "You researched it well. I'm glad!"
       },
       "example": "分からない 言葉を インターネットで 調べます。",
       "img": "shiraberu.webp",
@@ -6921,9 +6718,9 @@
       "kind": "life",
       "jlpt": "N1",
       "used": {
-        "text": "手取りは いくらですか。",
+        "text": "手取りを、自分で 計算して みましょう。",
         "where": "給料明細",
-        "en": "How much is the take-home pay?"
+        "en": "Let's calculate your take-home pay yourself."
       },
       "example": "わたしの 手取りは 20万円ぐらいです。",
       "img": "tedori.webp",
@@ -7170,9 +6967,9 @@
       "kind": "work",
       "jlpt": "N1",
       "used": {
-        "text": "帰る 前に、勤怠を 入力して ください。",
-        "where": "勤怠と 退勤",
-        "en": "Please enter your attendance record before going home."
+        "text": "勤怠の システムを 作りたい そうです。",
+        "where": "受託：要件定義",
+        "en": "They say they want to build an attendance system."
       },
       "example": "毎日、勤怠の 画面に 時間を 入れます。",
       "img": "kintai.webp",
@@ -7186,11 +6983,6 @@
       "en": "arriving at work / clock in",
       "kind": "work",
       "jlpt": "N3",
-      "used": {
-        "text": "出勤と 休けい、入りました！",
-        "where": "勤怠と 退勤",
-        "en": "Clock-in and break times are entered!"
-      },
       "example": "明日は 8時50分に 出勤します。",
       "img": "shukkin.webp",
       "exampleEn": "Tomorrow I will arrive at work at 8:50."
@@ -7204,9 +6996,9 @@
       "kind": "work",
       "jlpt": "N1",
       "used": {
-        "text": "退勤は、帰る ときに 押します。",
-        "where": "勤怠と 退勤",
-        "en": "Press Clock Out when you leave work."
+        "text": "「退勤」が、記録に 残りました。",
+        "where": "夕方の 日報",
+        "en": "My clock-out was recorded."
       },
       "example": "帰る 前に、退勤の ボタンを 押します。",
       "img": "taikin.webp",
@@ -7221,11 +7013,6 @@
       "en": "clocking in / out (recording the time)",
       "kind": "work",
       "jlpt": "N1",
-      "used": {
-        "text": "赤い 所は「打刻もれ」です。",
-        "where": "勤怠と 退勤",
-        "en": "The red part means a 'missed clock-in/out.'"
-      },
       "example": "会社に 着いたら、すぐ 打刻します。",
       "img": "dakoku.webp",
       "exampleEn": "As soon as I arrive at the company, I clock in."
@@ -7239,9 +7026,9 @@
       "kind": "work",
       "jlpt": "N3",
       "used": {
-        "text": "出勤と 休けい、入りました！",
-        "where": "勤怠と 退勤",
-        "en": "Clock-in and break times are entered!"
+        "text": "休けいは、働いた 時間に 入れません。",
+        "where": "受託：要件定義",
+        "en": "Breaks are not counted as working hours."
       },
       "example": "12時から 1時間 休けいします。",
       "img": "kyukei.webp",
@@ -7256,9 +7043,9 @@
       "kind": "work",
       "jlpt": "N3",
       "used": {
-        "text": "机の 上の 書類、どう しますか。",
-        "where": "勤怠と 退勤",
-        "en": "What will you do with the documents on the desk?"
+        "text": "書類が 落ちて います…。",
+        "where": "地震の そなえ",
+        "en": "Papers have fallen on the floor..."
       },
       "example": "大事な 書類は 引き出しに しまいます。",
       "img": "shorui.webp",
@@ -7274,9 +7061,9 @@
       "kind": "it",
       "jlpt": "N3",
       "used": {
-        "text": "画面が ロックされました。",
-        "where": "勤怠と 退勤",
-        "en": "The screen has been locked."
+        "text": "席を 立つ ときは、画面を ロックします。",
+        "where": "SES：はじめての 日",
+        "en": "When you leave your seat, lock your screen."
       },
       "example": "席を 立つ ときは、画面を ロックします。",
       "img": "rokku.webp",
@@ -7293,7 +7080,7 @@
       "minna": 2,
       "used": {
         "text": "かばんを 持とう",
-        "where": "勤怠と 退勤",
+        "where": "夕方の 日報",
         "en": "Let's take the bag."
       },
       "example": "かばんに 本を 入れます。",
@@ -7309,9 +7096,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "春だけ 桜もち",
+        "text": "桜もち",
         "where": "先輩と ランチ（黒板）",
-        "en": "Spring-only sakura mochi"
+        "en": "sakura mochi"
       },
       "example": "桜もちの 葉っぱも 食べられます。",
       "img": "sakuramochi.webp",
@@ -7326,9 +7113,9 @@
       "kind": "work",
       "jlpt": "N2",
       "used": {
-        "text": "ヘンディさんの 依頼を 聞きます。",
-        "where": "先輩の 依頼",
-        "en": "I listen to Hendy-san's request."
+        "text": "日本の 会社では、短い 依頼が 多いです。",
+        "where": "日本の なぜ？",
+        "en": "Short requests are common at Japanese companies."
       },
       "example": "先輩から 小さな 依頼が 来ました。",
       "img": "irai.webp",
@@ -7343,11 +7130,6 @@
       "en": "deadline",
       "kind": "work",
       "jlpt": "N2",
-      "used": {
-        "text": "締め切りは あしたの 3時です。",
-        "where": "先輩の 依頼",
-        "en": "The deadline is 3:00 tomorrow."
-      },
       "example": "締め切りは 金曜日の 5時です。",
       "img": "shimekiri.webp",
       "exampleEn": "The deadline is 5:00 on Friday."
@@ -7379,9 +7161,9 @@
       "kind": "work",
       "jlpt": "N3",
       "used": {
-        "text": "明日からの 服装の 話を します。",
-        "where": "入社式",
-        "en": "I will talk about the dress code starting tomorrow."
+        "text": "ネクストメイクの 服装",
+        "where": "画面の 案内",
+        "en": "What to wear at NextMake"
       },
       "example": "会社の 服装は オフィスカジュアルです。",
       "img": "fukuso.webp",
@@ -7396,9 +7178,9 @@
       "kind": "work",
       "jlpt": "N4",
       "used": {
-        "text": "お客さまが 来る 日は、ジャケットを 着ます。",
-        "where": "入社式",
-        "en": "On days when clients visit, we wear a jacket."
+        "text": "ジャケットは いりません。",
+        "where": "入社初日",
+        "en": "You don't need a jacket."
       },
       "example": "会議の 日は ジャケットを 着ます。",
       "img": "jacket.webp",
@@ -7535,9 +7317,9 @@
       "kind": "work",
       "jlpt": "N2",
       "used": {
-        "text": "申請は、休む 日の 2週間 前までです。",
+        "text": "申請の 前に、ヘンディさんに 相談します。",
         "where": "有給休暇",
-        "en": "You must submit your request at least two weeks before your day off."
+        "en": "Before applying, I talk with Hendy-san."
       },
       "example": "休みの 申請を 出しました。",
       "img": "shinsei.webp",
@@ -7570,9 +7352,9 @@
       "kind": "work",
       "jlpt": "N2",
       "used": {
-        "text": "休む 前の 日に、引きつぎを します。",
-        "where": "有給休暇",
-        "en": "I will do the handover the day before my day off."
+        "text": "前の 日に、引きつぎを します。",
+        "where": "会話",
+        "en": "I will hand over my work the day before."
       },
       "example": "テストの 仕事を 田中さんに 引きつぎます。",
       "img": "hikitsugi.webp",
@@ -7587,9 +7369,9 @@
       "kind": "work",
       "jlpt": "N1",
       "used": {
-        "text": "理由は「私用のため」で いいです。",
+        "text": "家族との 予定は「私用のため」で いいです。",
         "where": "有給休暇",
-        "en": "For the reason, \"personal business\" is fine."
+        "en": "For family plans, \"for personal reasons\" is fine."
       },
       "example": "私用で、午後から 休みます。",
       "img": "shiyo.webp",
@@ -7789,7 +7571,7 @@
       "jlpt": "N2",
       "used": {
         "text": "具体的に、いくらまで ですか。",
-        "where": "配属",
+        "where": "チーム配属",
         "en": "Specifically, up to how much is it?"
       },
       "example": "具体的な 日にちを 聞きます。",
@@ -7823,8 +7605,8 @@
       "jlpt": "N1",
       "used": {
         "text": "議事録は、その 日の うちに 送ります。",
-        "where": "要件定義",
-        "en": "Send the meeting minutes on the same day."
+        "where": "受託：要件定義",
+        "en": "Send the meeting minutes the same day."
       },
       "example": "会議の あと、議事録を チームに 送ります。",
       "img": "gijiroku.webp",
@@ -8152,9 +7934,9 @@
       "kind": "life",
       "jlpt": "N4",
       "used": {
-        "text": "右の かべの ポスターが、今日の 約束です。",
+        "text": "会社の AIにも、約束が あります。",
         "where": "情報セキュリティの 研修",
-        "en": "The poster on the right wall shows today's rules to keep."
+        "en": "There are rules for the company's AI, too."
       },
       "example": "友だちと 会う 約束を しました。",
       "img": "yakusoku.webp",
@@ -8170,9 +7952,9 @@
       "kind": "it",
       "jlpt": "N3",
       "used": {
-        "text": "帰る 前に、勤怠を 入力して ください。",
-        "where": "勤怠と 退勤",
-        "en": "Please enter your attendance before going home."
+        "text": "「任意」は、入力しなくても いい 項目です。",
+        "where": "設計書を 書く",
+        "en": "\"Optional\" items don't have to be filled in."
       },
       "example": "名前を 入力して ください。",
       "img": "nyuryoku.webp",
@@ -8349,9 +8131,9 @@
       "kind": "work",
       "jlpt": "N3",
       "used": {
-        "text": "来た 時間と 帰る 時間の 記録です。",
-        "where": "勤怠と 退勤",
-        "en": "It is a record of when you arrive and when you leave."
+        "text": "カードを 使った 記録が あります。",
+        "where": "SES：カードが ない！",
+        "en": "There is a record of the card being used."
       },
       "example": "毎日、勉強の 記録を 書きます。",
       "img": "kiroku.webp",
@@ -8367,7 +8149,7 @@
       "jlpt": "N4",
       "used": {
         "text": "社員証を かざす 機械です。",
-        "where": "勤怠と 退勤",
+        "where": "夕方の 日報",
         "en": "This is the machine where you tap your employee ID card."
       },
       "example": "この 機械は きっぷを 売ります。",
@@ -8940,9 +8722,9 @@
       "kind": "life",
       "jlpt": "N5",
       "used": {
-        "text": "CIも、全部 緑に なりました！",
-        "where": "レビューの コメント",
-        "en": "All the CI checks turned green, too!"
+        "text": "緑は CI が OK の 印です。",
+        "where": "レビュー",
+        "en": "Green is the sign that CI is OK."
       },
       "example": "新しく 足した 行は 緑です。",
       "img": "midori.webp",
@@ -8982,9 +8764,9 @@
       "kind": "life",
       "jlpt": "N5",
       "used": {
-        "text": "質問には、理由を 短く 分かりやすく 答えます。",
-        "where": "レビューの コメント",
-        "en": "When answering a question, give the reason briefly and clearly."
+        "text": "1人ずつ、短い あいさつを します。",
+        "where": "会社の 忘年会",
+        "en": "One by one, everyone gives a short speech."
       },
       "example": "返事は 短い 文で 書きます。",
       "img": "mijikai.webp",
@@ -9013,9 +8795,9 @@
       "kind": "life",
       "jlpt": "N4",
       "used": {
-        "text": "あわてなくて 大丈夫です。",
-        "where": "本番で エラー",
-        "en": "No need to panic; it's okay."
+        "text": "これで 大丈夫です。会議へ 行きましょう。",
+        "where": "SES：カードが ない！",
+        "en": "Everything is fine now. Let's go to the meeting."
       },
       "example": "確認しました。大丈夫です。",
       "img": "daijobu.webp",
@@ -9031,9 +8813,9 @@
       "kind": "work",
       "jlpt": "N4",
       "used": {
-        "text": "どんな ときに 起きるかを、調べて ください。",
+        "text": "予約の ページで エラーが 起きました。",
         "where": "本番で エラー",
-        "en": "Please check when it happens."
+        "en": "An error occurred on the reservation page."
       },
       "example": "スマホの 時だけ エラーが 起きます。",
       "img": "okiru.webp",
@@ -9087,8 +8869,9 @@
       "example": "画面を 閉じて、もう一度 開きます。",
       "img": "tojiru.webp",
       "used": {
-        "text": "すぐ 閉じて、ヘンディさんに 伝える",
-        "where": "テスト：自分で 確かめる"
+        "text": "リンクは 押しません。メールを 閉じます。",
+        "where": "見つけたら、伝えて、知らせる",
+        "en": "I don't click the link. I close the e-mail."
       },
       "exampleEn": "Close the screen and open it again."
     },
@@ -9114,9 +8897,9 @@
       "kind": "work",
       "jlpt": "N4",
       "used": {
-        "text": "だから、前の テストでは 見つかりませんでした。",
-        "where": "本番で エラー",
-        "en": "That is why it was not found in the previous test."
+        "text": "絵に 見えない 仕事が、見つかりました。",
+        "where": "受託：見積もり",
+        "en": "We found work that you can't see in the picture."
       },
       "example": "テストで バグが 見つかりました。",
       "img": "mitsukaru.webp",
@@ -9200,9 +8983,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "観光客が、スマホで 使います。",
-        "where": "IDO を 知る",
-        "en": "Tourists use it on their smartphones."
+        "text": "観光客が 見たい 所を 考えましょう。",
+        "where": "現地調査",
+        "en": "Think about the places tourists want to see."
       },
       "example": "大阪城には 観光客が たくさん 来ます。",
       "exampleEn": "Many tourists visit Osaka Castle.",
@@ -9501,9 +9284,9 @@
       "kind": "life",
       "jlpt": "N4",
       "used": {
-        "text": "ページが 1枚 増えると、どう なりますか。",
-        "where": "整理と 見積もり",
-        "en": "What happens if we add one more page?"
+        "text": "スキルシートの 行が、1つ 増えましたね。",
+        "where": "帰社日",
+        "en": "Your skill sheet has one more line now."
       },
       "example": "お客さんが 増えました。",
       "img": "fueru.webp",
@@ -9519,9 +9302,9 @@
       "kind": "life",
       "jlpt": "N4",
       "used": {
-        "text": "聞いた ことを、3つに 分けます。",
+        "text": "山本社長から 聞いた ことを、分けます。",
         "where": "整理と 見積もり",
-        "en": "Sort what you heard into three groups."
+        "en": "Sort what you heard from President Yamamoto."
       },
       "example": "カードを 3つに 分けます。",
       "exampleEn": "Sort the cards into three groups.",
@@ -9537,9 +9320,9 @@
       "kind": "life",
       "jlpt": "N4",
       "used": {
-        "text": "宛先に 似た 名前が あります。",
-        "where": "整理と 見積もり",
-        "en": "There is a similar name in the recipient list."
+        "text": "木が よく 似て いるから",
+        "where": "はじめての 花見",
+        "en": "because the trees look very similar"
       },
       "example": "この 2つの 名前は 似て います。",
       "exampleEn": "These two names are similar.",
@@ -9554,9 +9337,9 @@
       "kind": "work",
       "jlpt": "N2",
       "used": {
-        "text": "今日は 現地調査です。",
+        "text": "今日は 大阪城の 現地調査です。",
         "where": "現地調査",
-        "en": "Today is field research."
+        "en": "Today is the field survey at Osaka Castle."
       },
       "example": "大阪城へ 現地調査に 行きます。",
       "exampleEn": "I am going to Osaka Castle for field research.",
@@ -9641,9 +9424,9 @@
       "kind": "life",
       "jlpt": "N5",
       "used": {
-        "text": "でも、危ない 所には 置けません。",
-        "where": "現地調査",
-        "en": "However, we cannot place it in a dangerous spot."
+        "text": "人に 当たると、あぶないです。",
+        "where": "台風が 来る",
+        "en": "It's dangerous if it hits someone."
       },
       "example": "道の 真ん中で 止まると 危ないです。",
       "exampleEn": "It is dangerous to stop in the middle of the road.",
@@ -9776,8 +9559,9 @@
       "kind": "life",
       "jlpt": "N4",
       "used": {
-        "text": "はじめに、トレーを 取ります。",
-        "where": "SES：社員食堂"
+        "text": "食べた あとの トレーを 置く 所です。",
+        "where": "SES：社員食堂",
+        "en": "This is where you put your tray after eating."
       },
       "example": "食べた あと、トレーを 返します。"
     },
@@ -9820,8 +9604,9 @@
       "jlpt": "N4",
       "minna": 30,
       "used": {
-        "text": "割引の 時の 計算は、仕様書に 書いて ありますか。",
-        "where": "SES：仕様書の とおりに 作る"
+        "text": "書いて ある とおりに 作ります。それが 大事です。",
+        "where": "SES：はじめての 日",
+        "en": "Build it just as it is written. That is what matters."
       },
       "example": "仕様書に 書いて ある とおりに 作ります。"
     },
@@ -9848,10 +9633,6 @@
       "en": "answer; reply (to a question)",
       "kind": "work",
       "jlpt": "N3",
-      "used": {
-        "text": "質問、ありがとう ございます。回答です。",
-        "where": "SES：仕様書の とおりに 作る"
-      },
       "example": "お客さまから 回答が 来ました。"
     },
     {
@@ -9864,8 +9645,9 @@
       "kind": "life",
       "jlpt": "N4",
       "used": {
-        "text": "入館証を なくしました。どう しますか。",
-        "where": "SES：カードが ない！"
+        "text": "入館証は、家でも なくさないで ください。",
+        "where": "SES：はじめての 日",
+        "en": "Please don't lose your entry card, even at home."
       },
       "example": "かぎを なくしたら、すぐ 家の 人に 言います。"
     },
@@ -9907,8 +9689,9 @@
       "kind": "life",
       "jlpt": "N5",
       "used": {
-        "text": "すぐ 奥田さんに 言う",
-        "where": "SES：カードが ない！"
+        "text": "すぐ カードを 止めます。",
+        "where": "SES：カードが ない！",
+        "en": "I will stop the card right away."
       },
       "example": "分からない ときは、すぐ 聞きます。"
     },
@@ -9937,8 +9720,9 @@
       "kind": "life",
       "jlpt": "N4",
       "used": {
-        "text": "最後に 食堂の レジで 使いました。",
-        "where": "SES：カードが ない！"
+        "text": "公開の 前に、最後に 見ましょう。",
+        "where": "日程の メール",
+        "en": "Let's take one last look before it goes public."
       },
       "example": "最後に、報告書を 書きます。"
     },
@@ -10097,8 +9881,9 @@
       "kind": "work",
       "jlpt": "N3",
       "used": {
-        "text": "これを「テスト項目」と 言います。",
-        "where": "テスト：自分で 確かめる"
+        "text": "確かめる ことを「テスト項目」と 言います。",
+        "where": "テスト：自分で 確かめる",
+        "en": "The things you check are called \"test items\"."
       },
       "example": "テスト項目を 5つ 書きました。"
     },
@@ -10283,8 +10068,9 @@
       "kind": "work",
       "jlpt": "N3",
       "used": {
-        "text": "夜 10時から 朝 5時までは、時給の 1.25倍です。",
-        "where": "受託：要件定義"
+        "text": "深夜（夜 10時から 朝 5時まで）は 1.25倍です。",
+        "where": "受託：要件定義",
+        "en": "Late night (10 p.m. to 5 a.m.) is paid at 1.25 times."
       },
       "example": "深夜の 時給は 1.25倍です。"
     },
@@ -10611,9 +10397,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "はじめに、ひしゃくを どちらの 手で 持ちますか。",
+        "text": "水の 上の ひしゃくを 押します。",
         "where": "京都の 週末",
-        "en": "Which hand do you hold the ladle with first?"
+        "en": "Press the ladle above the water."
       },
       "example": "ひしゃくで 水を くみます。",
       "exampleEn": "I scoop water with the ladle."
@@ -10628,9 +10414,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "③ 左手に 水を 入れて、口を すすごう",
-        "where": "京都の 週末",
-        "en": "③ Put water in your left hand and rinse your mouth."
+        "text": "口を すすぐ 水は、左手に 入れます。",
+        "where": "豆知識",
+        "en": "Put the water for rinsing your mouth in your left hand."
       },
       "example": "水で 口を すすぎます。",
       "exampleEn": "I rinse my mouth with water."
@@ -10643,11 +10429,6 @@
       "en": "issue date (the day the paper is handed to you)",
       "kind": "life",
       "jlpt": "N1",
-      "used": {
-        "text": "「交付日」は、紙を もらった 日です。",
-        "where": "病院へ 行く",
-        "en": "The 'issue date' is the day you got the paper."
-      },
       "example": "交付日から 4日 使えます。",
       "exampleEn": "You can use it for 4 days from the issue date."
     },
@@ -10675,11 +10456,6 @@
       "en": "wide-area evacuation site (large park for big fires)",
       "kind": "life",
       "jlpt": "N1",
-      "used": {
-        "text": "「広域避難場所」と 言います。",
-        "where": "地震のそなえ",
-        "en": "It is called a 'wide-area evacuation site'."
-      },
       "example": "大きな 火事の ときは、広域避難場所へ 行きます。",
       "exampleEn": "In a big fire, go to a wide-area evacuation site."
     },
@@ -11511,9 +11287,9 @@
       "kind": "life",
       "jlpt": "N5",
       "used": {
-        "text": "東大寺に 着きました。大きい お寺です。",
+        "text": "東大寺は、大きい お寺です。",
         "where": "奈良の 週末",
-        "en": "I have arrived at Todaiji. It is a big temple."
+        "en": "Todaiji is a big temple."
       },
       "example": "京都で お寺を 見ました。",
       "exampleEn": "I saw temples in Kyoto."
@@ -12331,9 +12107,9 @@
       "kind": "life",
       "jlpt": "N1",
       "used": {
-        "text": "「初詣」と 言います。",
+        "text": "はい。みんな、初詣に 来ました。",
         "where": "神社",
-        "en": "We call it 'hatsumode.'"
+        "en": "Yes. Everyone came for the first shrine visit of the year."
       },
       "example": "1月に、家族と 初詣に 行きました。",
       "exampleEn": "In January I went to a shrine with my family."
@@ -12446,9 +12222,9 @@
       "kind": "life",
       "jlpt": "N5",
       "used": {
-        "text": "電話番号は、書きません。",
+        "text": "だから、電話番号は 書かないで くださいね。",
         "where": "神社",
-        "en": "We don't write phone numbers."
+        "en": "So please don't write your phone number."
       },
       "example": "会社の 電話番号を メモします。",
       "exampleEn": "I write down the company's phone number."
@@ -12543,9 +12319,9 @@
       "kind": "life",
       "jlpt": "N5",
       "used": {
-        "text": "音は おそいです。",
+        "text": "夜に なりました。太鼓の 音が します。",
         "where": "夏祭りの 広場",
-        "en": "Sound is slow."
+        "en": "It is night now. I can hear the drums."
       },
       "example": "大きい 音が 聞こえます。",
       "exampleEn": "I hear a loud sound."
@@ -12625,9 +12401,9 @@
       "kind": "life",
       "jlpt": "N4",
       "used": {
-        "text": "お参りの 列は、どちらですか。",
+        "text": "お参りの 列は、道の 右がわです。",
         "where": "神社",
-        "en": "Which is the line for prayers?"
+        "en": "The line for praying is on the right side of the path."
       },
       "example": "表の 左の 列を 見ます。",
       "exampleEn": "I look at the left column of the table."
@@ -12796,9 +12572,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "不動産屋は、部屋を 紹介する 店です。",
+        "text": "ここは 不動産屋です。部屋を 紹介する 店です。",
         "where": "部屋さがし",
-        "en": "A real estate office is a shop that introduces rooms."
+        "en": "This is a real estate agency. It is a shop that shows you rooms."
       },
       "example": "不動産屋で 部屋を さがします。",
       "exampleEn": "I look for a room at a real estate office."
@@ -12877,9 +12653,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "コンセントは、かべに あります。",
+        "text": "コンセントは、ここに 1つです。",
         "where": "部屋を 見る 日",
-        "en": "The outlet is on the wall."
+        "en": "There is one outlet here."
       },
       "example": "コンセントで スマホを 充電します。",
       "exampleEn": "I charge my phone at the outlet."
@@ -12893,9 +12669,9 @@
       "kind": "life",
       "jlpt": "N2",
       "used": {
-        "text": "敷金は、預ける お金です。",
-        "where": "はじめに 払う お金",
-        "en": "The security deposit is money you leave with the owner."
+        "text": "敷金は、部屋を 借りる とき 預ける お金です。",
+        "where": "豆知識",
+        "en": "A deposit is money you leave when you rent a room."
       },
       "example": "敷金は 家賃の 1か月分です。",
       "exampleEn": "The deposit is one month's rent."
@@ -12909,9 +12685,9 @@
       "kind": "life",
       "jlpt": "N2",
       "used": {
-        "text": "礼金は、返って きません。",
-        "where": "はじめに 払う お金",
-        "en": "Key money is not returned."
+        "text": "礼金は、大家さんに 払う お礼の お金です。",
+        "where": "豆知識",
+        "en": "Key money is a thank-you payment to the landlord."
       },
       "example": "この 部屋は 礼金が ありません。",
       "exampleEn": "This room has no key money."
@@ -12925,9 +12701,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "契約の 紙を よく 読みます。",
-        "where": "はじめに 払う お金",
-        "en": "I read the contract carefully."
+        "text": "契約の 前に、大切な ことを 説明します。",
+        "where": "部屋さがし",
+        "en": "Before the contract, I will explain the important points."
       },
       "example": "部屋の 契約を します。",
       "exampleEn": "I sign a contract for a room."
@@ -12957,9 +12733,9 @@
       "kind": "life",
       "jlpt": "N1",
       "used": {
-        "text": "ICカードの 履歴を 見ます。",
-        "where": "ICカードの 履歴",
-        "en": "I look at my IC card history."
+        "text": "履歴を 見て みます！",
+        "where": "経費の 精算",
+        "en": "I'll take a look at the history!"
       },
       "example": "カードの 履歴を 紙に 出します。",
       "exampleEn": "I print my card history."
@@ -12973,9 +12749,9 @@
       "kind": "life",
       "jlpt": "N2",
       "used": {
-        "text": "タクシーに 乗ったら、領収書を もらいます。",
-        "where": "りささんの 説明",
-        "en": "When you take a taxi, you get a receipt."
+        "text": "定期券の 領収書（receipt）は、なくさないで ください。",
+        "where": "豆知識",
+        "en": "Please don't lose the receipt for your commuter pass."
       },
       "example": "店で 領収書を もらいました。",
       "exampleEn": "I got a receipt at the shop."
@@ -12990,9 +12766,9 @@
       "kind": "life",
       "jlpt": "N2",
       "used": {
-        "text": "7月27日に 健康診断が あります。",
-        "where": "会社の お知らせ",
-        "en": "There is a health check on April 28."
+        "text": "来週、会社の 健康診断が あります。",
+        "where": "健康診断",
+        "en": "There is a company health check next week."
       },
       "example": "会社の 健康診断を 受けます。",
       "exampleEn": "I have my company's health check."
@@ -13006,9 +12782,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "2番は 血の 検査です。",
-        "where": "健康診断の 会場",
-        "en": "Number 2 is the blood test."
+        "text": "血の 検査の 数が、変わるからです。",
+        "where": "健康診断",
+        "en": "Because the blood test numbers change."
       },
       "example": "目の 検査を します。",
       "exampleEn": "I have an eye test."
@@ -13022,9 +12798,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "1番で 身長を はかります。",
-        "where": "健康診断の 会場",
-        "en": "Your height is measured at number 1."
+        "text": "身長と 体重を はかりました。",
+        "where": "健康診断",
+        "en": "They measured my height and weight."
       },
       "example": "身長を はかります。",
       "exampleEn": "I measure my height."
@@ -13038,9 +12814,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "1番で 体重を はかります。",
-        "where": "健康診断の 会場",
-        "en": "Your weight is measured at number 1."
+        "text": "身長と 体重を はかりました。",
+        "where": "健康診断",
+        "en": "They measured my height and weight."
       },
       "example": "体重を はかります。",
       "exampleEn": "I measure my weight."
@@ -13359,9 +13135,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "会社で 浴衣を 借ります。",
+        "text": "浴衣も 見ましょう。3つ あります。",
         "where": "夏祭りの 広場",
-        "en": "I borrow a yukata at the office."
+        "en": "Let's look at the yukata, too. There are three."
       },
       "example": "花火の 日に、浴衣を 着ました。",
       "exampleEn": "I wore a yukata on the day of the fireworks."
@@ -13376,9 +13152,9 @@
       "kind": "life",
       "jlpt": "N5",
       "used": {
-        "text": "浴衣は、会社で 借りる ことが できます。",
-        "where": "会社",
-        "en": "You can borrow a yukata at the office."
+        "text": "部屋を 借りる とき、これが 要ります。",
+        "where": "部屋さがし",
+        "en": "You need this when you rent a room."
       },
       "example": "図書館で 本を 借ります。",
       "exampleEn": "I borrow books from the library."
@@ -13627,9 +13403,9 @@
       "kind": "life",
       "jlpt": "N5",
       "used": {
-        "text": "印鑑は、人に 貸しません。",
-        "where": "はんこの 店",
-        "en": "You do not lend your personal seal to anyone."
+        "text": "この まんがを 貸しますね。",
+        "where": "先輩の 依頼",
+        "en": "I'll lend you this manga."
       },
       "example": "友だちに 本を 貸します。",
       "exampleEn": "I lend a book to my friend."
@@ -13659,9 +13435,9 @@
       "kind": "work",
       "jlpt": "N3",
       "used": {
-        "text": "滝の 地図は、テストの 段です。",
-        "where": "テスト",
-        "en": "On the waterfall map, we are at the test step."
+        "text": "直す 段まで もどって、作りなおします。",
+        "where": "ゲームの 世界",
+        "en": "Go back to the step you need to fix, and build it again."
       },
       "example": "上の 段から、順番に 進みます。",
       "exampleEn": "We go in order from the top step."

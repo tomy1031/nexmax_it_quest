@@ -14,10 +14,8 @@ mkdirSync(SHOTS, { recursive: true });
 const BASHO: [id: string, title: string][] = [
   ["jinja", "神社"],
   ["koban", "交番"],
-  ["konbini", "コンビニ"],
   ["sento", "銭湯"],
   ["shotengai", "商店街"],
-  ["basutei", "バス停"],
   ["koen", "公園"],
 ];
 
@@ -114,7 +112,7 @@ test("町の 場所の ピンを 押すと カードが 出て、ずかんに �
   // 寄り道なので、台本は 進まない
   expect(await waitingFor(page)).toBe(before);
 
-  // ずかんの「町の 場所」の たなに 7つ 入る（まだの 物は 無い）
+  // ずかんの「町の 場所」の たなに 5つ 入る（まだの 物は 無い）
   await page.getByTestId("hud-menu").click();
   await page.getByTestId("menu-tips").click();
   await expect(page.getByTestId("basho-shelf")).toHaveAttribute("data-found", String(BASHO.length));

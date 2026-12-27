@@ -18,7 +18,7 @@ const NEAR_GROUPS: string[][] = [
   ["kaigi", "meeting"],
   ["homen", "hoko"],
   ["kawaru", "kaeru"],
-  ["shingo", "aoshingo", "akashingo"],
+  ["shingo", "aoshingo"],
   ["kaishibi", "shuryobi"],
 ];
 

@@ -97,8 +97,6 @@ async function walkTo(page: Page, id: string): Promise<void> {
 
 const CASES = [
   { stage: "test", from: "s01-koumoku", id: "chorei-test", wrong: 0 },
-  { stage: "security", from: "s01-seki", id: "security-yakusoku" },
-  { stage: "horenso", from: "s04-kotoba", id: "horenso-point" },
   { stage: "shogai", from: "s01-renraku", id: "shogai-rusuden" },
 ] as const;
 
