@@ -17,7 +17,7 @@
  *   すでに起動済みのサーバーを使う場合: node scripts/audit_ui.mjs --url http://localhost:4173
  */
 import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
@@ -900,7 +900,6 @@ async function main() {
           ["40_04_uchiawase_iken", "/stage/aoba-uchiawase?fast=1", "uchiawase", "iken"],
           ["40_05_uchiawase_owari", "/stage/aoba-uchiawase?fast=1", "uchiawase", "owari"],
           ["40_06_sekkeisho_hyo", "/stage/sekkei?fast=1", "sekkeisho", "hyo"],
-          ["40_07_sekkeisho_mitsumori", "/stage/sekkei?fast=1", "sekkeisho", "mitsumori"],
           ["40_08_sekkeisho_kakunin", "/stage/sekkei?fast=1", "sekkeisho", "kakunin"],
           ["40_09_ai", "/stage/review?fast=1", "sekkeisho", "ai"],
           ["40_10_ai_kiku", "/stage/review?fast=1", "sekkeisho", "ai-kiku"],
@@ -1354,7 +1353,10 @@ async function main() {
     await checkScreen("24z_mitsumori_card");
 
     // 25. 生活の ステージの 後半（panel "kurashi"。content/kurashi.json の 作業を 全部。docs/design/25_生活のステージ2.md §4）
-    const kurashiWorks = JSON.parse(readFileSync("content/kurashi.json", "utf8")).works;
+    // 外した ステージの 作業（戻す ときに 使う）は 開けないので、見ない
+    const kurashiWorks = JSON.parse(readFileSync("content/kurashi.json", "utf8")).works.filter(
+      ({ id }) => existsSync(`content/stages/${id.split("-")[0]}.json`),
+    );
     let kurashiStage = "";
     for (const { id } of kurashiWorks) {
       const stage = id.split("-")[0];
@@ -1479,7 +1481,7 @@ async function main() {
       // 自分で 話す・自分で 打つ 練習（docs/design/09 §7-8・§10-6・§12-9・§11-8、08 §5-8）
       ["33i_panel_tsukaimichi", "/stage/kyuryo?fast=1", "talk", "kyuryo-tsukaimichi"],
       ["33j_panel_terminal_type", "/stage/shitsumon-adv?fast=1", "shitsumon", "aoba-port:fix"],
-      ["33k_panel_code_fix", "/stage/review?fast=1", "mypull", "contact-fix:fix"],
+      ["33k_panel_code_fix", "/stage/review?fast=1", "mypull", "yoyaku-form:fix"],
       ["33l_panel_call_out", "/stage/denwa-adv?fast=1", "dengon", "call:aoyama-orikaeshi"],
       // 生活の ステージ2（docs/design/25_生活のステージ2.md）の 部屋・経費・健診の 作業の 画面（kurashi の 作業は 25）
       ["34_02_heya_joken", "/stage/heya?fast=1", "tsutaeru", "heya-joken"],
@@ -1487,7 +1489,6 @@ async function main() {
       ["34_05_heya_okane", "/stage/heya?fast=1", "seikatsu", "heya:okane-a"],
       ["34_07_keihi_rireki", "/stage/keihi?fast=1", "seikatsu", "keihi:rireki"],
       ["34_08_keihi_shinsei", "/stage/keihi?fast=1", "seikatsu", "keihi:shinsei"],
-      ["34_09_keihi_modori", "/stage/keihi?fast=1", "seikatsu", "keihi:modori"],
       ["34_10_kenshin_oshirase", "/stage/kenshin?fast=1", "seikatsu", "kenshin:oshirase"],
       ["34_11_kenshin_yoru", "/stage/kenshin?fast=1", "seikatsu", "kenshin:yoru"],
       ["34_12_kenshin_asagohan", "/stage/kenshin?fast=1", "tsutaeru", "kenshin-asagohan"],
