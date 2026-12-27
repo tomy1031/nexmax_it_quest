@@ -310,7 +310,7 @@ export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void
                     <div className="flex flex-wrap items-center gap-3">
                       <Receipt day={receipt.day} yen={receipt.yen} />
                       <div className="flex flex-col gap-2">
-                        <label className="flex items-center gap-2 text-xl font-extrabold">
+                        <label className="flex items-center gap-2 text-xl font-extrabold whitespace-nowrap">
                           <input
                             type="text"
                             inputMode="numeric"
@@ -322,7 +322,7 @@ export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void
                             }}
                             disabled={verdict?.ok === true}
                             aria-label={t("shiryo.countLabel")}
-                            className="input w-32 text-center text-3xl font-black tabular-nums"
+                            className="input w-28! text-center text-3xl font-black tabular-nums"
                             data-testid="shiryo-count-input"
                           />
                           <RubyText text={t("shiryo.pointUnit")} />
