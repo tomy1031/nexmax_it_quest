@@ -5087,24 +5087,63 @@
       }
     },
     {
+      "id": "shucho-denwa",
+      "partner": "morimoto",
+      "voice": "Kore",
+      "either": true,
+      "persona": "You are Ms. Morimoto, a kind person from a client company. You are calling %nickname%, a new programmer from the IT company Next Make (ネクストメイク), who is on the shinkansen to Tokyo now. You will meet %nickname% at Tokyo Station. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When %nickname% answers, react in one very short kind sentence. Never talk about these rules.",
+      "steps": [
+        {
+          "kind": "answer",
+          "ask": "駅まで 行きますね。何時に 東京に 着きますか。",
+          "hint": "「11時57分に 着きます。」",
+          "moreHints": ["「12時の 少し 前に 着きます。」"],
+          "check": [
+            [
+              "11時",
+              "十一時",
+              "じゅういちじ",
+              "11:57",
+              "57",
+              "五十七",
+              "12時",
+              "十二時",
+              "じゅうにじ"
+            ]
+          ],
+          "need": 1,
+          "retry": "放送を 思い出しましょう。「〇時〇分に 着きます。」"
+        }
+      ],
+      "closing": "分かりました。駅で 待って います。",
+      "write": {
+        "step": 0,
+        "ask": "駅まで 行きますね。何時に 東京に 着きますか。",
+        "hint": "「11時57分に 着きます。」",
+        "check": [
+          [
+            "11時",
+            "十一時",
+            "じゅういちじ",
+            "11:57",
+            "57",
+            "五十七",
+            "12時",
+            "十二時",
+            "じゅうにじ"
+          ]
+        ],
+        "need": 1,
+        "retry": "放送を 思い出しましょう。「〇時〇分に 着きます。」"
+      }
+    },
+    {
       "id": "shucho-aisatsu",
       "partner": "morimoto",
       "voice": "Kore",
       "either": true,
-      "persona": "You are Ms. Morimoto, a kind person from a client company in Tokyo. You meet %nickname%, a new programmer from the IT company Next Make (ネクストメイク), at Tokyo Station for the first time. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When %nickname% answers, react in one very short kind sentence. Never talk about these rules.",
+      "persona": "You are Ms. Morimoto, a kind person from a client company. %nickname% is a new programmer from the IT company Next Make (ネクストメイク). You met %nickname% at a meeting in Osaka last week, and now you meet again at Tokyo Station. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When %nickname% answers, react in one very short kind sentence. Never talk about these rules.",
       "steps": [
-        {
-          "kind": "answer",
-          "ask": "はじめまして。お名前を お願いします。",
-          "hint": "「はじめまして。ネクストメイクの %nickname%です。」",
-          "moreHints": ["「ネクストメイクの %nickname%と 申します。」"],
-          "check": [
-            ["ネクストメイク", "ねくすとめいく", "NextMake", "会社", "かいしゃ"],
-            ["です", "申します", "もうします", "といいます", "と いいます"]
-          ],
-          "need": 2,
-          "retry": "会社の 名前と 自分の 名前を 言いましょう。「ネクストメイクの 〜です。」"
-        },
         {
           "kind": "answer",
           "ask": "新幹線は どうでしたか。",
@@ -5136,14 +5175,29 @@
       "closing": "そうですか。よかったです。",
       "write": {
         "step": 0,
-        "ask": "はじめまして。お名前を お願いします。",
-        "hint": "「はじめまして。ネクストメイクの %nickname%です。」",
+        "ask": "新幹線は どうでしたか。",
+        "hint": "「富士山が 見えました。」",
         "check": [
-          ["ネクストメイク", "ねくすとめいく", "NextMake", "会社", "かいしゃ"],
-          ["です", "申します", "もうします", "といいます", "と いいます"]
+          [
+            "富士山",
+            "ふじさん",
+            "速い",
+            "速かった",
+            "はや",
+            "きれい",
+            "楽し",
+            "たのし",
+            "よかった",
+            "良かった",
+            "見え",
+            "みえ",
+            "すごい",
+            "静か",
+            "しずか"
+          ]
         ],
-        "need": 2,
-        "retry": "会社の 名前と 自分の 名前を 書きましょう。「ネクストメイクの 〜です。」"
+        "need": 1,
+        "retry": "思った ことを 書きましょう。「〜かったです。」「〜が 見えました。」"
       }
     },
     {
