@@ -87,9 +87,7 @@
           "text": "ヘンディさんに あいさつしよう",
           "target": "hendy",
           "arrow": true,
-          "hints": [
-            "ヘンディさんを クリックして、マイクで「おはようございます！」と 言いましょう。"
-          ]
+          "hints": ["ヘンディさんを クリックしましょう。"]
         },
         {
           "t": "wait",
@@ -103,9 +101,14 @@
           "target": "hendy"
         },
         {
-          "t": "panel",
-          "id": "talk",
-          "mode": "morning"
+          "t": "say",
+          "who": "me",
+          "text": "おはようございます！"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "おはようございます。"
         },
         {
           "t": "say",
@@ -124,24 +127,16 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "今の 仕事の 札が、動きましたね。"
+          "text": "今度の 仕事は、ここです。"
         },
         {
           "t": "focus",
           "target": "hendy"
         },
         {
-          "t": "tip",
-          "id": "jutaku-kaihatsu"
-        },
-        {
           "t": "say",
           "who": "hendy",
           "text": "では、朝礼を 始めます。"
-        },
-        {
-          "t": "tip",
-          "id": "chorei"
         },
         {
           "t": "say",
@@ -174,27 +169,18 @@
           "text": "次は、昨日と 今日の 仕事の 話です。"
         },
         {
-          "t": "say",
-          "who": "hendy",
-          "text": "わたしと りささんが 先に 話します。"
-        },
-        {
-          "t": "focus",
-          "target": "listen-chorei-houkoku"
-        },
-        {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "chorei-houkoku"
-        },
-        {
           "t": "focus",
           "target": "hendy"
         },
         {
           "t": "say",
+          "who": "risa",
+          "text": "明日の 会議の 部屋が ありません。"
+        },
+        {
+          "t": "say",
           "who": "hendy",
-          "text": "会議の 部屋は、わたしが さがします。"
+          "text": "わたしが さがします。"
         },
         {
           "t": "say",
@@ -221,11 +207,6 @@
           "t": "panel",
           "id": "talk",
           "mode": "chorei-standup"
-        },
-        {
-          "t": "panel",
-          "id": "talk",
-          "mode": "chorei"
         },
         {
           "t": "say",
@@ -433,10 +414,6 @@
           "t": "unfocus"
         },
         {
-          "t": "tip",
-          "id": "aoba"
-        },
-        {
           "t": "memo-add",
           "id": "aoba-job",
           "title": "Aobaの 仕事",
@@ -519,11 +496,6 @@
         },
         {
           "t": "panel",
-          "id": "tickets",
-          "mode": "aoba-done"
-        },
-        {
-          "t": "panel",
           "id": "talk",
           "mode": "aoba-soudan",
           "ifVar": "deep"
@@ -535,7 +507,7 @@
           "t": "memo-add",
           "id": "aoba-site",
           "title": "Aobaの サイトで 分かった こと",
-          "text": "抹茶の カフェ。日本に 3つの 店。新しい 店は プノンペン。抹茶は 緑の こなの お茶。茶道は お客さまを 大切に する。給料は サイトに 無い → 山本社長に 聞く。"
+          "text": "抹茶の カフェ。新しい 店は プノンペン。抹茶は 緑の 粉の お茶。給料は サイトに 無い → 山本社長に 聞く。"
         },
         {
           "t": "say",

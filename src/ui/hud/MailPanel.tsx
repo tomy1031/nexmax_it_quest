@@ -38,7 +38,7 @@ const REPLY_DELAY_MS = 1400;
 /**
  * お客さまへの メール（台本の panel "mail"。docs/design/09_チケットと朝礼.md §6）。
  * 左に 架空の 山田さんの ていねいで ない 下書き、右に 自分で 書く メール（件名・宛名・名乗り・お礼・次の 予定・結び）。
- * 欄ごとに 自分で 書く（選択式に しない）。判定は 欄ごとに ○△✕。不合格は 直す ことを 1つだけ 出す（答えの 文は 出さない）。
+ * 欄ごとに 自分で 書く（選択式に しない。given の ある 欄は はじめから 入って いる）。判定は 欄ごとに ○△✕。不合格は 直す ことを 1つだけ 出す（答えの 文は 出さない）。
  * 合格すると 送信され、少し あとに お客さまから 返事が 届く。中の 何行かは 学生の 文に 合わせて 変わる（content/replies.json。§14）。
  * 会議の 日を 決める メール（calendar が ある。docs/design/09 §13）は、左に 山田さんの 下書きの 代わりに 予定の 表、
  * 右に 決まった 行（あいさつ・名乗り・用件。preset）と 候補日 3つの 欄。返事は 次の 画面（panel "nittei"）で 届く。
@@ -49,7 +49,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
   const name = profile.name || profile.nickname || t("ticket.you");
   const vars = { name, nickname: profile.nickname || name };
 
-  const [texts, setTexts] = useState<MailTexts>(() => initialMailTexts(mail, savedText));
+  const [texts, setTexts] = useState<MailTexts>(() => initialMailTexts(mail, savedText, name));
   const [phase, setPhase] = useState<Phase>("write");
   const [result, setResult] = useState<MailJudgeResult | null>(null);
   // 3回 続けて 合格できない と、見本と「つぎへ」が 出る（mail.model が ある メール）
@@ -112,7 +112,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
     const res = await judgeMail(useSettings.getState().geminiKey, mail, texts);
     setResult(res);
     // 先生の 画面へ: 欄ごとに 1行（送信1回に つき 判定した 欄の 数だけ）
-    for (const f of mail.fields) {
+    for (const f of mail.fields.filter((x) => !x.given)) {
       const st = res.items[f.id];
       logAnswer({
         kind: "write",
@@ -163,7 +163,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
 
   const busy = phase === "checking";
   const done = phase === "sent" || phase === "replied";
-  const canSend = !busy && Object.values(texts).some((v) => v.trim().length > 0);
+  const canSend = !busy && mail.fields.some((f) => !f.given && texts[f.id].trim().length > 0);
   const fix =
     phase === "checked" && result
       ? mailFixOne(
@@ -178,6 +178,8 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
       : fix.kind === "casual"
         ? t("mail.casual", { word: fix.word })
         : t("mail.politeNg");
+  /** 学生が 自分で 書く 欄（given の ある 欄は はじめから 入って いる）。 */
+  const written = mail.fields.filter((f) => !f.given);
   const subjectField = mail.fields.find((f) => f.id === "subject")!;
   const bodyFields = mail.fields.filter((f) => f.id !== "subject");
 
@@ -291,7 +293,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
               <RubyText text={t("mail.shape")} />
             </p>
             <ol className="text-base leading-[1.9] font-bold">
-              {mail.fields.map((f, i) => (
+              {written.map((f, i) => (
                 <li key={f.id} className="flex gap-2">
                   <span className="w-5 shrink-0 text-right text-[#6b5a4a]">{i + 1}.</span>
                   <span className="w-[5.5rem] shrink-0">
@@ -304,7 +306,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
               ))}
               <li className="flex gap-2">
                 <span className="w-5 shrink-0 text-right text-[#6b5a4a]">
-                  {mail.fields.length + 1}.
+                  {written.length + 1}.
                 </span>
                 <span className="w-[5.5rem] shrink-0">
                   <GlossText text={t("mail.signature")} />
@@ -374,6 +376,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
                 status={phase === "checked" ? result?.items.subject : undefined}
                 onChange={(v) => edit("subject", v)}
                 id="subject"
+                given={Boolean(subjectField.given)}
               />
               <p className="tag tag-teal mt-2 mb-1 self-start">
                 <RubyText text={t("mail.body")} />
@@ -387,6 +390,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
                     status={phase === "checked" ? result?.items[f.id] : undefined}
                     onChange={(v) => edit(f.id, v)}
                     id={f.id}
+                    given={Boolean(f.given)}
                   />
                   {(mail.preset ?? [])
                     .filter((p) => p.after === f.id)
@@ -552,6 +556,7 @@ function FieldRow({
   value,
   status,
   onChange,
+  given,
 }: {
   id: MailFieldId;
   label: string;
@@ -559,7 +564,20 @@ function FieldRow({
   value: string;
   status: MailStatus | undefined;
   onChange: (v: string) => void;
+  /** はじめから 入って いる 欄（読むだけ）。 */
+  given: boolean;
 }) {
+  if (given)
+    return (
+      <Row label={label}>
+        <span
+          className="min-w-0 flex-1 rounded-xl bg-[#fbf3e0] px-3 pt-3 pb-1 leading-snug font-bold text-[#5c463a]"
+          data-testid={`mail-given-${id}`}
+        >
+          <RubyText text={value} />
+        </span>
+      </Row>
+    );
   return (
     <div className="flex items-start gap-2 py-0.5">
       <span className="w-[5.5rem] shrink-0 pt-1.5 font-extrabold">

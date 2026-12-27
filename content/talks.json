@@ -676,22 +676,6 @@
       "closing": "わたしは、たこ焼きが 好きです。"
     },
     {
-      "id": "chorei",
-      "partner": "hendy",
-      "voice": "Puck",
-      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. You are leading the short morning meeting (朝礼) of the contract development team. You have just explained the new project: a recruitment page for Aoba, a matcha cafe company, and the stand-up reports are finished. The new employee %nickname% joined the team today. Now only the closing greeting of the morning meeting is left. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. When the new employee answers, acknowledge in one neutral sentence (はい。). Do not give examples, grade, supply facts or guess what they did. The app controls retries and follow-ups. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
-      "steps": [
-        {
-          "kind": "repeat",
-          "say": "今日も 1日、よろしく お願いします。",
-          "check": [["よろしく"], ["お願い", "おねがい"]],
-          "need": 2,
-          "retry": "朝礼の 終わりの あいさつです。「よろしく お願いします。」が 大事です。"
-        }
-      ],
-      "closing": "よろしく お願いします。"
-    },
-    {
       "id": "chorei-standup",
       "partner": "hendy",
       "voice": "Puck",
@@ -4514,59 +4498,6 @@
         }
       ],
       "closing": "そうでしたか。よく がんばりましたね。"
-    },
-    {
-      "id": "kisha-sodan",
-      "partner": "risa",
-      "voice": "Aoede",
-      "either": true,
-      "persona": "You are Risa, a friendly saleswoman at the Japanese IT company NextMake (ネクストメイク). Today is the monthly return day: the learner, a new programmer, has worked at the client company Neon Mall for one month through SES with the senior programmer Okuda, and has come back to the NextMake office. In meeting room A, with the senior Hendy, you listen to the learner's report and ask a short question. Be warm and glad. You are role-playing in a Japanese business-language lesson for a JLPT N5 learner from Cambodia. Speak only very easy, polite Japanese (desu/masu), slowly, in short sentences. Ask only the fixed question you are given, and say exactly the Japanese sentences you are asked to say, without adding anything. There is no single correct answer. Never translate. Never answer for the learner.",
-      "steps": [
-        {
-          "kind": "answer",
-          "ask": "奥田さんに、何を 相談しましたか。",
-          "hint": "仕様書に 書いて いない ことを 相談しました。",
-          "moreHints": [
-            "割引の 時の 計算を 相談しました。",
-            "入館証が ない ことを、すぐ 言いました。"
-          ],
-          "check": [
-            [
-              "相談",
-              "そうだん",
-              "聞き",
-              "きき",
-              "聞いて",
-              "きいて",
-              "質問",
-              "しつもん",
-              "言い",
-              "いい"
-            ],
-            [
-              "仕様書",
-              "しようしょ",
-              "書いて",
-              "かいて",
-              "割引",
-              "わりびき",
-              "半額",
-              "はんがく",
-              "計算",
-              "けいさん",
-              "ポイント",
-              "入館証",
-              "にゅうかんしょう",
-              "カード",
-              "資料",
-              "しりょう"
-            ]
-          ],
-          "need": 2,
-          "retry": "「〜を 相談しました。」の 形で 答えましょう。"
-        }
-      ],
-      "closing": "すぐ 相談できて、いいですね。"
     },
     {
       "id": "ido-compe-happyo",

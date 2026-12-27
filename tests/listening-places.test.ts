@@ -60,15 +60,18 @@ describe("各所の 聞く 練習の 教材", () => {
         expect(p.voice, `${f.id} の ${p.id}`).toBe(voiceProfileFor(p.id).geminiVoice);
   });
 
+  /** ステージの 流れから 外して、「聞く 練習」の 一覧だけに 残した もの（2026-12-27）。 */
+  const LIST_ONLY = ["kisha-shacho", "chorei-houkoku"];
   it("書いて ある ステージの 台本に その 練習が あり、直前に 見せ方（focus）が ある", () => {
     for (const f of PRACTICES) {
+      expect(STAGE_ORDER.some((s) => s.save === f.place.stage)).toBe(true);
+      if (LIST_ONLY.includes(f.id)) continue;
       const beats = stageOf(f.place.stage).sections.flatMap((s) => s.beats);
       const at = beats.findIndex((b) => b.t === "panel" && b.mode === f.id);
       expect(at, f.id).toBeGreaterThan(0);
       if (f.id === "shacho-speech") continue;
       expect(beats[at - 1]).toEqual({ t: "focus", target: `listen-${f.id}` });
       expect(LISTEN_SPOTS[f.id], f.id).toBeDefined();
-      expect(STAGE_ORDER.some((s) => s.save === f.place.stage)).toBe(true);
     }
   });
 

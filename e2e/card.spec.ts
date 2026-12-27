@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { STAGE_TEST_TIMEOUT, STAGE_TIME, passManga, passWordPreview } from "./helpers";
+import { STAGE_TEST_TIMEOUT, STAGE_TIME, passWordPreview } from "./helpers";
 import { passHanasu, passNeon } from "./neon-common";
 
 /**
@@ -113,10 +113,8 @@ async function postRisa(page: Page, shot: (n: string, w?: number) => Promise<voi
 
 async function writeReport(page: Page, shot: (n: string, w?: number) => Promise<void>) {
   await expect(page.getByTestId("yform")).toHaveAttribute("data-mode", "card-report");
-  await page.getByTestId("yform-itsu").fill("12時55分");
-  await page.getByTestId("yform-doko").fill("30階の ドアの 前で 気づきました。");
-  await page.getByTestId("yform-nani").fill("入館証が なく なりました。");
-  await page.getByTestId("yform-shita").fill("すぐ 奥田さんに 言いました。");
+  // いつ・どこで・何が・した こと は 奥田さんが 書いて ある
+  await expect(page.getByTestId("yform")).toContainText("12時55分");
   // 1回目: です・ます が 無い
   await page.getByTestId("yform-tsugi").fill("毎朝 金具を 確かめる");
   await page.getByTestId("yform-check").click();
@@ -168,10 +166,6 @@ test("SES カードが ない！を キーが 無い 人の 道（書いて 伝�
     if (p.panel) {
       const key = `${p.panel.id}:${p.panel.mode ?? ""}`;
       if (panels.at(-1) !== key) panels.push(key);
-      if (p.panel.id === "manga") {
-        await passManga(page, p.panel.mode!);
-        continue;
-      }
       await page.waitForTimeout(400);
       if (p.panel.id === "certificate") {
         await expect(page.getByTestId("certificate")).toBeVisible();
@@ -183,7 +177,6 @@ test("SES カードが ない！を キーが 無い 人の 道（書いて 伝�
           "hanasu:doko",
           "nmchat:post:card",
           "form:card-report",
-          "manga:renraku",
           "certificate:",
         ]);
         expect(tips).toEqual(["okureta-tanaka"]);

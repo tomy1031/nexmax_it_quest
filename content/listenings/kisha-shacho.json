@@ -117,54 +117,6 @@
           ],
           "answer": "yorokobu"
         }
-      },
-      {
-        "question": "分からない ことを、どう しましたか。",
-        "line": 2,
-        "picture": {
-          "options": [
-            {
-              "id": "kiku",
-              "label": "すぐ 聞く",
-              "image": "/img/words/shitsumon.webp"
-            },
-            {
-              "id": "damaru",
-              "label": "だまって いる",
-              "icons": ["🤐", "💻"]
-            },
-            {
-              "id": "kaeru",
-              "label": "家に 帰る",
-              "image": "/img/words/taikin.webp"
-            }
-          ],
-          "answer": "kiku"
-        }
-      },
-      {
-        "question": "次は、どんな 仕事ですか。",
-        "line": 4,
-        "picture": {
-          "options": [
-            {
-              "id": "kiku2",
-              "label": "お客さまの 話を 聞く",
-              "icons": ["👂", "💬"]
-            },
-            {
-              "id": "soji",
-              "label": "そうじを する",
-              "icons": ["🧹", "🪣"]
-            },
-            {
-              "id": "ryori",
-              "label": "料理を 作る",
-              "icons": ["🧑‍🍳", "🍳"]
-            }
-          ],
-          "answer": "kiku2"
-        }
       }
     ],
     "actions": []

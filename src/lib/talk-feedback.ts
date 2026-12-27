@@ -168,8 +168,6 @@ export function conflictsWithTask(id: string, index: number, text: string): bool
       s,
     );
   if (id === "lunch-adv-nani") return /(?:何|なに|なん)(?:でも|も)/.test(s);
-  if (id === "chorei" && index === 0)
-    return /(?:お願い|おねがい)(?:は)?(?:しません|しない)/.test(s);
   if (id === "yamamoto-close") return /(?:連絡|れんらく)(?:は|を)?(?:しません|しない)/.test(s);
   if (id === "ses-risa-greet") return /^(?:はじめまして|初めまして)よろしく/.test(s);
   if (id.startsWith("mensetsu-renshu") || id === "mensetsu-honban") {

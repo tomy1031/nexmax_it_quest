@@ -38,18 +38,14 @@ test("ステージ3 その1: 配属から 山本社長に あいさつして 席
   expect(log.sections).toEqual(["s01-haizoku", "s01-taki", "s01-chizu", "s01-shirabe", "s02-team"]);
   // 場面の 画面を 1つも 飛ばして いない
   expect(log.panels).toEqual([
-    "talk:morning",
-    "listening-lines:chorei-houkoku",
     "wrap-report:chorei-standup",
     "talk:chorei-standup",
-    "talk:chorei",
     "taki:play",
     "taki:map",
     "nmchat:aoba-project",
     "tickets:aoba-take",
     "tickets:aoba-late",
     "research:aoba",
-    "tickets:aoba-done",
     "team:",
     "talk:yamamoto-greet",
   ]);
@@ -103,7 +99,7 @@ test("Gemini の キーが 無いときは、朝礼の 報告を 声で 言う �
   await expect.poll(async () => (await play(page)).panel, { timeout: 5000 }).toBeNull();
   await expect(page.getByTestId("talk-panel")).toHaveCount(0);
   // ほかの 声の 会話（optional で ない）は、今までどおり 出る
-  await openTalk("chorei");
+  await openTalk("yamamoto-close");
   await expect(page.getByTestId("talk-panel")).toBeVisible();
   // キーが 無い ときは「見本なしで 話す」は 出ない（今の 形だけ）
   await expect(page.getByTestId("talk-start")).toBeVisible();

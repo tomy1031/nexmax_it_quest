@@ -947,22 +947,24 @@ export const ticketBoard = z.object({
   steps: z.array(z.enum(["open", "edit", "comment", "estimate", "close"])).min(2),
   /** コメントの 数を 直す（steps に "edit" が ある とき。miss は ちがう 行を 押した 時）。 */
   edit: z.object({ ask: learnerText, miss: learnerText, ladder: hintLadder }).optional(),
-  /** コメントは 学生が 自分で 書く。keywords は 組ごとに どれか 1つ 入って いれば よい。 */
-  comment: z.object({
-    ask: learnerText,
-    frame: learnerText,
-    keywords: z.array(z.array(z.string().min(1)).min(1)).min(1),
-    miss: learnerText,
-    /** 入って いたら 不合格に する ことば（空白は 数えない）。「問題が あります」など、反対の 意味の 文を 通さない。 */
-    reject: z.array(z.string().min(1)).optional(),
-    /** reject に 当たった ときに 出す 文（無ければ miss）。 */
-    rejectMiss: learnerText.optional(),
-    /** 3回 だめな ときに 出す 見本。 */
-    model: learnerText.optional(),
-  }),
-  reply: ticketComment,
+  /** steps に "comment" が ある ときに 要る。コメントは 学生が 自分で 書く。keywords は 組ごとに どれか 1つ 入って いれば よい。 */
+  comment: z
+    .object({
+      ask: learnerText,
+      frame: learnerText,
+      keywords: z.array(z.array(z.string().min(1)).min(1)).min(1),
+      miss: learnerText,
+      /** 入って いたら 不合格に する ことば（空白は 数えない）。「問題が あります」など、反対の 意味の 文を 通さない。 */
+      reject: z.array(z.string().min(1)).optional(),
+      /** reject に 当たった ときに 出す 文（無ければ miss）。 */
+      rejectMiss: learnerText.optional(),
+      /** 3回 だめな ときに 出す 見本。 */
+      model: learnerText.optional(),
+    })
+    .optional(),
+  reply: ticketComment.optional(),
   /**
-   * 見積もり（steps に "estimate" が ある とき。コメントの あと）。docs/design/09_チケットと朝礼.md §2-1。
+   * 見積もり（steps に "estimate" が ある とき）。docs/design/09_チケットと朝礼.md §2-1。
    * 時間は 数字を 選ぶ（読む・決める だけ）。理由は 学生が 1文で 書く（選択式に しない）。
    * max より 長い 時間は「間に合わない」と はっきり 書く（tooLong）。
    */
@@ -985,10 +987,18 @@ export const ticketBoard = z.object({
    */
   own: z.object({ task: z.string().regex(/^[a-z0-9-]+$/), wait: ticketComment }).optional(),
 });
-export type TicketBoard = z.infer<typeof ticketBoard>;
+type TicketBoardFile = z.infer<typeof ticketBoard>;
+/** steps に "comment" が 無い board（見積もり だけ）では comment・reply は 無い。画面は その 段に 入らない。 */
+export type TicketBoard = TicketBoardFile & Required<Pick<TicketBoardFile, "comment" | "reply">>;
 export const ticketsFile = z.object({
   $comment: z.string().optional(),
-  boards: z.array(ticketBoard).min(1),
+  boards: z
+    .array(
+      ticketBoard.refine((b) => !b.steps.includes("comment") || Boolean(b.comment && b.reply), {
+        message: "steps に comment が ある ときは、comment と reply が 要る",
+      }),
+    )
+    .min(1),
 });
 
 // ── プルリクエスト（content/pullreqs.json。docs/design/09_チケットと朝礼.md §2-2） ──
@@ -1212,6 +1222,8 @@ export const mailField = z.object({
   good: z.array(z.array(z.string().min(1)).min(1)),
   /** はじめから 入れて おく 学生の 文（保存の 名前。team-rule = 障害の あとに 足した 1行。無ければ 空）。学生は 直せる。 */
   prefill: z.string().min(1).optional(),
+  /** はじめから 入って いる 文（学生は 書かない。%name% は 学生の 名前）。must も 通る 文に する。 */
+  given: learnerText.optional(),
   /** 入って いたら ✕に する ことば（空白は 数えない）。「直して いません」など、反対の 意味を 通さない。 */
   reject: z.array(z.string().min(1)).optional(),
   check: z.string().min(1),

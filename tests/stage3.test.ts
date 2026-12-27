@@ -34,10 +34,7 @@ describe("ステージ3の 台本", () => {
     const ids = new Set(talksJson.talks.map((x) => x.id));
     const modes = panels.filter((b) => b.id === "talk").map((b) => b.mode);
     expect(modes).toEqual([
-      "morning",
       "chorei-standup",
-      // 朝礼の 終わりの あいさつは、報告（書く → 声で言う）の あと
-      "chorei",
       // 見本なしを えらんだ 人だけ（ifVar "deep"。docs/design/09_チケットと朝礼.md §7）
       "aoba-soudan",
       "yamamoto-greet",
@@ -53,14 +50,7 @@ describe("ステージ3の 台本", () => {
     expect(chatJson.channels.some((c) => c.id === "aoba-project")).toBe(true);
     const tips = new Set(tipsJson.tips.map((x) => x.id));
     const used = beats.filter((b) => b.t === "tip").map((b) => (b as { id: string }).id);
-    expect(used).toEqual([
-      "jutaku-kaihatsu",
-      "chorei",
-      "aoba",
-      "okure-hayaku",
-      "kikanai-to",
-      "business-mail",
-    ]);
+    expect(used).toEqual(["okure-hayaku", "kikanai-to", "business-mail"]);
     for (const id of used) expect(tips.has(id)).toBe(true);
   });
 
@@ -72,22 +62,17 @@ describe("ステージ3の 台本", () => {
     expect(meetingContent("aoba-kickoff")).toBeDefined();
   });
 
-  it("朝礼は「書く → 声で 言う → 終わりの あいさつ」の 順（今日の 仕事の 質問は しない）", () => {
+  it("朝礼は「書く → 声で 言う」の 順（今日の 仕事の 質問は しない）", () => {
     const at = (f: (b: Beat) => boolean) => beats.findIndex(f);
     const report = at(
       (b) => b.t === "panel" && b.id === "wrap-report" && b.mode === "chorei-standup",
     );
     const voice = at((b) => b.t === "panel" && b.id === "talk" && b.mode === "chorei-standup");
-    const bye = at((b) => b.t === "panel" && b.id === "talk" && b.mode === "chorei");
     const end = at((b) => b.t === "say" && b.text === "朝礼は ここまでです。");
     expect(report).toBeGreaterThan(-1);
     expect(voice).toBe(report + 1);
-    expect(bye).toBe(voice + 1);
-    expect(end).toBeGreaterThan(bye);
+    expect(end).toBe(voice + 1);
     // 「今日は 何を しますか」と 聞く 前に、先輩が 今日の 仕事を 言う
-    const chorei = talksJson.talks.find((x) => x.id === "chorei")!;
-    expect(chorei.steps).toHaveLength(1);
-    expect((chorei.steps[0] as { say?: string }).say).toBe("今日も 1日、よろしく お願いします。");
     const told = at((b) => b.t === "say" && /Aobaの サイトを 調べて ください/.test(b.text ?? ""));
     expect(told).toBeGreaterThan(-1);
     expect(told).toBeLessThan(report);

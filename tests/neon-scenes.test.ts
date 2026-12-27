@@ -340,7 +340,7 @@ describe("SES: カードが ない！", () => {
       "<tsutaeru:card>",
       "kimura: すぐ カードを 止めます。",
       "<neon:tomatta>",
-      "okuda: この 間、だれでも 使えました。",
+      "okuda: 1分の 間、だれでも 使えました。",
       "okuda: すぐ 言って くれて、助かりました。",
     ]);
   });

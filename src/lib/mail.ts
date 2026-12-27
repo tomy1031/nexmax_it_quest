@@ -49,15 +49,20 @@ export const EMPTY_MAIL: MailTexts = {
 };
 
 /**
- * はじめの 欄の 中身。prefill の ある 欄は、保存した 学生の 文を 入れて おく（学生は 直せる）。
+ * はじめの 欄の 中身。given の ある 欄は その 文（%name% は 学生の 名前。学生は 書かない）。prefill の ある 欄は、保存した 学生の 文を 入れて おく（学生は 直せる）。
  * 「これから」で はじまって いない ときは、形（frame）の「〜」より 前の 言葉を つける。です・ますには 直さない。
  */
 export function initialMailTexts(
   mail: Pick<MailTask, "fields">,
   saved: (name: string) => string,
+  name = "",
 ): MailTexts {
   const texts = { ...EMPTY_MAIL };
   for (const f of mail.fields) {
+    if (f.given) {
+      texts[f.id] = f.given.replaceAll("%name%", name);
+      continue;
+    }
     const text = f.prefill ? saved(f.prefill).trim() : "";
     if (text) texts[f.id] = /^これから/.test(text) ? text : `${f.frame.split("〜")[0]}${text}`;
   }

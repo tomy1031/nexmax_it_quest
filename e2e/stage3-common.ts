@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { enterPlanetArea, micReady, passListening, passWordPreview, tapMic } from "./helpers";
+import { enterPlanetArea, micReady, passWordPreview, tapMic } from "./helpers";
 import { enterTakiCode } from "./taki-common";
 import { mkdirSync, readFileSync } from "node:fs";
 // ことばの データ（テストは リポジトリの 一番上で 動く）
@@ -84,11 +84,11 @@ async function runMeeting(page: Page) {
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/s2-meeting-tips.png` });
   await page.getByTestId("meeting-lesson-go").click();
-  // これは いい 質問ですか（1問目は わざと まちがえる: 山田さんの「新しい 店は どこですか。」に 👍）
+  // これは いい 聞き方ですか（1問目は わざと まちがえる: 田中さんの「新しい 店は どこですか。」に 👍）
   for (let i = 0; i < 5; i += 1) {
     await expect(page.getByTestId("meeting-quiz")).toBeVisible();
     const text = (await page.getByTestId("meeting-quiz-text").innerText()).replace(/\s/g, "");
-    const good = /いつまで|給料/.test(text);
+    const good = /いくらまで|給料/.test(text);
     const pick = i === 0 ? "good" : good ? "good" : "bad";
     await page.getByTestId(`meeting-quiz-${pick}`).click();
     await page.waitForTimeout(250);
@@ -412,14 +412,9 @@ export async function runStage3(
             await page.getByTestId("ticket-done").click();
             break;
           }
-          const take = p.panel.mode === "aoba-take";
           await expect(page.getByTestId("tickets")).toBeVisible();
           await page.getByTestId("ticket-row-21").click();
-          await page
-            .getByTestId("ticket-input")
-            .fill(take ? "わたしがします。" : "下調べが終わりました。新しい店はプノンペンです。");
-          await page.getByTestId("ticket-send").click();
-          if (take) {
+          {
             // 見積もり（§2-1）: 6時間は 14時の ミーティングに 間に合わない → 不正解 → 2時間と 理由を 書いて 合格
             await expect(page.getByTestId("ticket-estimate")).toBeVisible();
             await page.getByTestId("ticket-hours-6").click();
@@ -448,10 +443,7 @@ export async function runStage3(
             await expect(page.getByTestId("tickets")).toHaveAttribute("data-phase", "done");
             expect((await play(page)).vars?.hours).toBe("2");
           }
-          if (!take) await page.getByTestId("ticket-close").click();
-          await page.screenshot({
-            path: `${SHOTS}/stage3-tickets-${take ? "01-take" : "02-done"}.png`,
-          });
+          await page.screenshot({ path: `${SHOTS}/stage3-tickets-01-take.png` });
           await page.getByTestId("ticket-done").click();
           break;
         }
@@ -469,12 +461,6 @@ export async function runStage3(
             page.locator('[data-testid="research-verdict"][data-ok="true"]'),
           ).toHaveCount(0, { timeout: 8000 });
           await expect(page.getByTestId("research-memo-q-what")).toBeVisible();
-          await page.getByTestId("research-page-shops").click();
-          await page.getByTestId("research-block-shops").click();
-          await expect(
-            page.locator('[data-testid="research-verdict"][data-ok="true"]'),
-          ).toHaveCount(0, { timeout: 8000 });
-          await expect(page.getByTestId("research-memo-q-shops")).toBeVisible();
           await page.getByTestId("research-page-news").click();
           await page.getByTestId("research-block-new").click();
           await expect(
@@ -485,13 +471,11 @@ export async function runStage3(
           await page.getByTestId("research-page-matcha").click();
           await page.waitForTimeout(300);
           await page.screenshot({ path: `${SHOTS}/stage3-research-03-matcha.png` });
-          for (const id of ["kona", "sado"]) {
-            await page.getByTestId(`research-block-${id}`).click();
-            await expect(
-              page.locator('[data-testid="research-verdict"][data-ok="true"]'),
-            ).toHaveCount(0, { timeout: 8000 });
-          }
-          await expect(page.getByTestId("research-memo-q-sado")).toBeVisible();
+          await page.getByTestId("research-block-kona").click();
+          await expect(
+            page.locator('[data-testid="research-verdict"][data-ok="true"]'),
+          ).toHaveCount(0, { timeout: 8000 });
+          await expect(page.getByTestId("research-memo-q-matcha")).toBeVisible();
           // 給料は サイトに 書いて いない → ミーティングで 聞く
           await page.getByTestId("research-none").click();
           await expect(page.getByTestId("research-done")).toBeVisible();
@@ -505,10 +489,6 @@ export async function runStage3(
           await page.waitForTimeout(300);
           await page.screenshot({ path: `${SHOTS}/s2-panel-team-picked.png` });
           await page.getByTestId("team-done").click();
-          break;
-        case "listening-lines":
-          // 朝礼の 先輩 2人の 報告（docs/design/24 §12-5）
-          await passListening(page, p.panel.mode!);
           break;
         case "listening": {
           // ヘンディさんと 山本社長の 話（content/listenings/aoba-kickoff.json）。声は にせ
@@ -570,24 +550,20 @@ export async function runStage3(
           break;
         case "talk": {
           const answers =
-            p.panel.mode === "morning"
-              ? ["おはようございます"]
-              : p.panel.mode === "chorei"
-                ? ["今日も1日、よろしくお願いします"]
-                : p.panel.mode === "chorei-standup"
-                  ? // 朝礼の 報告を 声で（§3-2）。1回目は 昨日の 文の 所で 今日の 文を 言って しまう → もう一度
-                    [
-                      "今日はAobaのサイトを調べます",
-                      "昨日はネオンモールのアプリを作りました",
-                      "今日はAobaのサイトを調べます",
-                      "困っていることはありません",
-                    ]
-                  : p.panel.mode === "yamamoto-greet"
-                    ? [
-                        "こんにちは",
-                        "はじめまして。ネクストメイクのソクピセットと申します。よろしくお願いいたします。",
-                      ]
-                    : ["本日はありがとうございました。会社で整理して、また、ご連絡します。"];
+            p.panel.mode === "chorei-standup"
+              ? // 朝礼の 報告を 声で（§3-2）。1回目は 昨日の 文の 所で 今日の 文を 言って しまう → もう一度
+                [
+                  "今日はAobaのサイトを調べます",
+                  "昨日はネオンモールのアプリを作りました",
+                  "今日はAobaのサイトを調べます",
+                  "困っていることはありません",
+                ]
+              : p.panel.mode === "yamamoto-greet"
+                ? [
+                    "こんにちは",
+                    "はじめまして。ネクストメイクのソクピセットと申します。よろしくお願いいたします。",
+                  ]
+                : ["本日はありがとうございました。会社で整理して、また、ご連絡します。"];
           await fakeLive(page, answers);
           await page.getByTestId("talk-start").click();
           if (p.panel.mode === "chorei-standup") {
