@@ -1363,12 +1363,12 @@ const TICKET_SKIP = new Set([
   const data = check(path, yukyuFile);
   if (data) {
     parsed.set(path, data);
-    // 休める 日が need と 同じ 数 ない と、申請の 日が 決まらない
+    // 休める 日が need より 多く ないと、学生が 自分で 選べない
     const free = [1, 2, 3, 4, 5].filter(
       (d) => !data.yotei.rows.some((r) => r.busy.some((b) => b.day === d && b.why)),
     );
-    if (free.length !== data.yotei.need)
-      errors.push(`${path}: 休める 日が ${free.length}日（${data.yotei.need}日 要る）`);
+    if (free.length <= data.yotei.need)
+      errors.push(`${path}: 休める 日が ${free.length}日（${data.yotei.need}日より 多く 要る）`);
     if (4 + data.grant.months > 12)
       errors.push(
         `${path}: 有給が もらえる 月が 年を こえる（入社 4月 + ${data.grant.months}か月）`,
@@ -1378,7 +1378,7 @@ const TICKET_SKIP = new Set([
     readJson(path),
     path,
     undefined,
-    new Set(["$comment", "grant", "noticeDays", "id", "icon", "color", "day", "need"]),
+    new Set(["$comment", "grant", "id", "icon", "color", "day", "need"]),
   );
 }
 // メールの 予定の 表（calendar）が ある こと

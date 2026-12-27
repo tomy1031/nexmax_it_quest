@@ -2202,17 +2202,6 @@ export const yukyuFile = z.object({
   $comment: z.string().optional(),
   /** 有給が もらえる 決まり（入社から months か月で days 日。労働基準法 39条。docs/research/有給休暇.md）。 */
   grant: z.object({ months: z.number().int().min(1).max(12), days: z.number().int().min(1) }),
-  /** 申請の 締め切り（休む 日の 何日 前まで。会社の 決まり。作り物）。 */
-  noticeDays: z.number().int().min(1).max(60),
-  /** 有給が もらえる 月を 選ぶ（読む・考える 確認。選ぶ 形で よい）。 */
-  morau: z.object({
-    ask: learnerText,
-    rule: learnerText,
-    ok: learnerText,
-    early: learnerText,
-    late: learnerText,
-    ladder: hintLadder,
-  }),
   /** 休む 日を 選ぶ（11月の 第2週の 月〜金。day は 月曜日=1）。why が ある 予定の 日は 休めない。 */
   yotei: z.object({
     ask: learnerText,
@@ -2238,8 +2227,6 @@ export const yukyuFile = z.object({
     done: learnerText,
     ladder: hintLadder,
   }),
-  /** 申請の 締め切りの 日を 自分で 書く（選択式に しない）。 */
-  shimekiri: z.object({ ask: learnerText, rule: learnerText, ok: learnerText, ladder: hintLadder }),
   /** 承認の 知らせ。 */
   shonin: z.object({ title: learnerText, body: learnerText, by: learnerText }),
 });

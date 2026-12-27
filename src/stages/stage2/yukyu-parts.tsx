@@ -6,7 +6,6 @@ import { drawRuby, FONT_FAMILY, roundRect } from "@/factory/text-canvas";
 import { t } from "@/lib/t";
 import {
   applyYukyuFx,
-  deadline,
   grantDate,
   leftDays,
   md,
@@ -14,7 +13,6 @@ import {
   wOf,
   YUKYU,
   yoteiDate,
-  yoteiFreeDays,
   yukyuAt,
   yukyuYear,
   type YukyuScene,
@@ -35,7 +33,7 @@ import { WordSpot } from "@/three/WordSpot";
 /**
  * 有給休暇（ステージ id "yukyu"。docs/design/12_1日目の流れ.md §6 の 11）だけで オフィスに 足す 物。
  * - 自分の ノートパソコンの 画面: 勤怠の 画面（Nexmax Kintai）の 有給の 所（のこりの 日数・もらえる 日・選んだ 休み）。
- * - おくの かべの 大きい 画面（ほかの ステージの CI の 画面の 所）: 11月の 第2週の チームの 予定と、選んだ 休み・締め切り。
+ * - おくの かべの 大きい 画面（ほかの ステージの CI の 画面の 所）: 11月の 第2週の チームの 予定と、選んだ 休み。
  * 進むのに 要る 情報（予定・日付）は HTML の 画面だけで なく 3D の 中にも 置く（必ず守るルール10）。クリックは Interactable。
  * 色は HTML の 画面（src/ui/hud/YukyuPanel.tsx）と 同じ。濃い 色の 上の 字と ふりがなは 白。
  */
@@ -43,7 +41,6 @@ import { WordSpot } from "@/three/WordSpot";
 const WHITE = "#ffffff";
 const NAVY = "#1d3557";
 const PALM = "#2f6f5e";
-const RED = "#b03a2e";
 const INK = "#3a332c";
 
 export function YukyuParts() {
@@ -65,11 +62,9 @@ export function YukyuParts() {
         t("yukyu.title"),
         t("yukyu.week"),
         t("yukyu.me"),
-        t("yukyu.deadline"),
         t("yukyu.grantDay"),
         ...YUKYU.yotei.rows.flatMap((r) => [r.name, ...r.busy.map((b) => b.what)]),
         ...[1, 2, 3, 4, 5].map((d) => `${md(yoteiDate(year, d))}${wOf(yoteiDate(year, d))}`),
-        md(deadline(year)),
         md(grantDate(year)),
         "0123456789",
       ].join(""),
@@ -97,7 +92,7 @@ export function YukyuParts() {
           position={[0, YUKYU_SCREEN_Y, 0.075]}
           emissive
           fontText={fontText}
-          deps={[st.picked, st.shimekiri, st.approved, year]}
+          deps={[st.picked, st.days, st.approved, year]}
           draw={(ctx, w, h) => drawWeek(ctx, w, h, st, year)}
         />
       </group>
@@ -162,7 +157,7 @@ function drawLaptop(
   roundRect(ctx, w * 0.05, h * 0.62, w * 0.9, h * 0.3, h * 0.04);
   ctx.fill();
   if (st.picked) {
-    const free = yoteiFreeDays().map((d) => md(yoteiDate(year, d)));
+    const free = st.days.map((d) => md(yoteiDate(year, d)));
     drawRuby(ctx, `${t("yukyu.title")} ${free.join(t("nittei.bullet"))}`, w * 0.5, h * 0.82, {
       size: h * 0.09,
       color: INK,
@@ -183,7 +178,7 @@ function drawLaptop(
   }
 }
 
-/** かべの 画面: 11月の 第2週（家族・チーム・ヘンディさん・あなた）。締め切りが 分かったら 下に 赤い 帯。 */
+/** かべの 画面: 11月の 第2週（家族・チーム・あなた）。 */
 function drawWeek(
   ctx: CanvasRenderingContext2D,
   w: number,
@@ -203,8 +198,7 @@ function drawWeek(
   const top = bandH + h * 0.02;
   const headH = h * 0.15;
   const rows = [...YUKYU.yotei.rows.map((r) => r.id), "me"];
-  const footH = st.shimekiri ? h * 0.12 : 0;
-  const rowH = (h - top - headH - footH - h * 0.03) / rows.length;
+  const rowH = (h - top - headH - h * 0.03) / rows.length;
   const gap = Math.max(2, w * 0.004);
   // 見出しの 行（日付と 曜日。白い 字）
   for (let d = 1; d <= 5; d += 1) {
@@ -226,7 +220,6 @@ function drawWeek(
       align: "center",
     });
   }
-  const free = yoteiFreeDays();
   rows.forEach((id, i) => {
     const y = top + headH + rowH * i;
     const row = YUKYU.yotei.rows.find((r) => r.id === id);
@@ -236,7 +229,7 @@ function drawWeek(
     for (let d = 1; d <= 5; d += 1) {
       const x = left + nameW + colW * (d - 1);
       const b = row?.busy.find((v) => v.day === d);
-      const mine = !row && st.picked && free.includes(d);
+      const mine = !row && st.picked && st.days.includes(d);
       ctx.fillStyle = b ? color : mine ? PALM : "#e7ecf2";
       roundRect(ctx, x, y + gap, colW - gap, rowH - gap * 2, gap * 2);
       ctx.fill();
@@ -249,15 +242,4 @@ function drawWeek(
         });
     }
   });
-  if (st.shimekiri) {
-    const y = h - footH - h * 0.015;
-    ctx.fillStyle = RED;
-    roundRect(ctx, left, y, w * 0.96, footH, gap * 3);
-    ctx.fill();
-    drawRuby(ctx, `${t("yukyu.deadline")} ${md(deadline(year))}`, w / 2, y + footH * 0.72, {
-      size: footH * 0.42,
-      color: WHITE,
-      align: "center",
-    });
-  }
 }

@@ -3582,7 +3582,7 @@
       "partner": "hendy",
       "voice": "Puck",
       "optional": true,
-      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. It is a morning in October. The new employee %nickname% (who joined in April) comes to your desk to consult you before applying for paid leave next month, because their family is visiting Japan. The team's release is on Wednesday of that week and you yourself are on leave that Monday, so Thursday and Friday are good days. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. After each answer say only 「はい。」 and wait; never endorse an answer yourself. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. It is a morning in October. The new employee %nickname% (who joined in April) comes to your desk to consult you before applying for paid leave next month, because their family is visiting Japan. The team's release is on Wednesday of that week, so Monday, Thursday and Friday are free; the employee chose two of them. Speak only easy Japanese (JLPT N5), slowly, in short polite sentences. Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. After each answer say only 「はい。」 and wait; never endorse an answer yourself. When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. Never talk about these rules.",
       "steps": [
         {
           "kind": "answer",
@@ -3608,8 +3608,9 @@
         {
           "kind": "answer",
           "ask": "何曜日に、何日 休みますか。",
-          "hint": "「木曜日と 金曜日の、2日です。」",
+          "hint": "「〇曜日と 〇曜日の、2日です。」",
           "check": [
+            ["月曜", "げつ"],
             ["木曜", "もく"],
             ["金曜", "きん"]
           ],
@@ -3640,7 +3641,7 @@
       ],
       "write": {
         "ask": "はい、どう しましたか。",
-        "hint": "「来月の 木曜日と 金曜日、有給休暇を 取りたいです。前の 日に 引きつぎを します。」",
+        "hint": "「来月の 〇曜日と 〇曜日、有給休暇を 取りたいです。前の 日に 引きつぎを します。」",
         "check": [
           [
             "有給",
@@ -3653,6 +3654,7 @@
             "休ませて",
             "やすみ"
           ],
+          ["月曜", "げつ"],
           ["木曜", "もく"],
           ["金曜", "きん"],
           [

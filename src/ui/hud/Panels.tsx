@@ -56,6 +56,8 @@ import { SecurityPanel } from "@/ui/hud/SecurityPanel";
 import { IraiPanel } from "@/ui/hud/IraiPanel";
 import { TicketPanel } from "@/ui/hud/TicketPanel";
 import { KintaiPanel } from "@/ui/hud/KintaiPanel";
+import { YukyuPanel } from "@/ui/hud/YukyuPanel";
+import { isYukyuMode } from "@/lib/yukyu";
 import { HorensoPanel } from "@/ui/hud/HorensoPanel";
 import { DayClockAfter } from "@/ui/hud/DayClockPanels";
 import { JikoListenPanel, JikoPrepPanel } from "@/ui/hud/JikoPanels";
@@ -292,7 +294,11 @@ export function Panels() {
       {panel.id === "ticket" && (
         <TicketPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
       )}
-      {panel.id === "kintai" && (
+      {/* 有給（ステージ yukyu）は 同じ 勤怠の 画面の 別の 中身 */}
+      {panel.id === "kintai" && isYukyuMode(panel.mode ?? "") && (
+        <YukyuPanel key={panel.mode} mode={panel.mode!} onDone={close} />
+      )}
+      {panel.id === "kintai" && !isYukyuMode(panel.mode ?? "") && (
         <KintaiPanel key={panel.mode} mode={panel.mode ?? "yomu"} onDone={close} />
       )}
       {panel.id === "ido" && (
