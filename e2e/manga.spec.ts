@@ -4,7 +4,7 @@ import { openStage, passManga, readLent, STEP_TIMEOUT } from "./helpers";
 
 /**
  * 先輩が 貸して くれる まんが（台本の panel "manga"。docs/design/24_レクチャーの時間.md §10）の 部品の 道。
- * 台本の 中で 通す ところは irai・shokudo・card・review-pr・test・shogai の e2e が 見る。ここでは
+ * 台本の 中で 通す ところは irai・review-pr・test・shogai の e2e が 見る。ここでは
  * キーの 無い 人（ちがう 答え → 直して 進む）・3回 だめで 見本・キーが ある 人（にせの AI・にせの 声）・ライブラリの 入口を 見る。
  */
 const SHOTS = "e2e-screens";
@@ -191,14 +191,14 @@ test("ライブラリの まんがからも、コマの 言葉を 書ける", as
   await expect(page.getByTestId("manga-stage")).toBeVisible();
 });
 
-/** 6つの まんがを 通して、写真を 撮る（SHOTS_MANGA=フォルダ の ときだけ）。 */
+/** 4つの まんがを 通して、写真を 撮る（SHOTS_MANGA=フォルダ の ときだけ）。 */
 const DIR = process.env.SHOTS_MANGA;
 if (DIR)
   for (const [size, width, height] of [
     ["pc", 1280, 720],
     ["sp", 390, 844],
   ] as const)
-    for (const id of ["kuuki", "sekkeisho", "renraku", "conflict", "test", "tsugi"])
+    for (const id of ["kuuki", "conflict", "test", "tsugi"])
       test(`写真 ${id} ${size}`, async ({ page }) => {
         mkdirSync(DIR, { recursive: true });
         await page.setViewportSize({ width, height });

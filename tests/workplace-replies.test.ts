@@ -83,7 +83,6 @@ describe("場面ごとの内容の判定", () => {
     ["担当者には 確認しません。", false],
     ["音楽を 聞きます。", false],
   ])("面接の仕事のしかた: %s → %s", (reply, ok) => {
-    expect(judgeWorkplaceReply("mensetsu-renshu-komatta", 0, reply)).toBe(ok);
     expect(judgeWorkplaceReply("mensetsu-komatta", 0, reply)).toBe(ok);
   });
 

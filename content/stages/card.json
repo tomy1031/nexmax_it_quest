@@ -341,7 +341,7 @@
         {
           "t": "say",
           "who": "okuda",
-          "text": "この 間、だれでも 使えました。"
+          "text": "%nagasa%分の 間、だれでも 使えました。"
         },
         {
           "t": "say",
@@ -585,7 +585,12 @@
         {
           "t": "say",
           "who": "okuda",
-          "text": "最後に、報告書を 書きましょう。"
+          "text": "報告書は、私が 書いて おきました。"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "これからの ことは、自分で 書いて ください。"
         },
         {
           "t": "panel",
@@ -595,29 +600,6 @@
         {
           "t": "tip",
           "id": "okureta-tanaka"
-        },
-        {
-          "t": "fx",
-          "id": "manga-renraku"
-        },
-        {
-          "t": "focus",
-          "target": "manga-kashi"
-        },
-        {
-          "t": "say",
-          "who": "okuda",
-          "text": "この まんがの 人も、連絡で 困りました。"
-        },
-        {
-          "t": "say",
-          "who": "okuda",
-          "text": "貸しますね。読んで みて ください。"
-        },
-        {
-          "t": "panel",
-          "id": "manga",
-          "mode": "renraku"
         },
         {
           "t": "unfocus"

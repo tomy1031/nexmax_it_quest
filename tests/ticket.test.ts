@@ -184,7 +184,7 @@ describe("台本と データの つながり", () => {
   it("チケットの 画面（tickets:ticket）の コメントは、聞いた こと（確認の 画面・金曜日）で 合格", () => {
     const board = ticketsJson.boards.find((b) => b.id === "ticket")!;
     expect(board.goal).toBe(TICKET.issue.no);
-    const kw = board.comment.keywords;
+    const kw = board.comment!.keywords;
     expect(judgeTicketComment("画面は「注文の 確認」です。金曜日まで です。", kw)).toBe(true);
     expect(judgeTicketComment("分かりました。", kw)).toBe(false);
   });

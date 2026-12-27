@@ -9,8 +9,7 @@ import { mkdirSync } from "node:fs";
  * チケットに 返事を 書く（1回目は 足りない）→「どうして」と 聞く → 仕事の 地図の 話を 聞いて 打つ → 会議室A で りささんに あいさつ（声）→ SES の 図を 読む →
  * 奥田さんの スキルシートの 見本を 読む → 自分の スキルシートを 書く（得意な こと・自己PR は 1回目に わざと 足りない 文）→
  * 面接の 練習（声。横に 自分の スキルシート）→ 遅刻を しない（モニターの 時計・声で 時間の 確認）→
- * 梅田の 本社（広場の 時計・看板の 階）→ 30階の 面接（いすの 前で 待つ・声・時間・質問）→
- * 章の おわりの 報告 → 修了証。選ぶ 問題は、1回目に わざと まちがえる。
+ * 梅田の 本社（広場の 時計）→ 30階の 面接（いすの 前で 待つ・声・時間・質問）→ 修了証。選ぶ 問題は、1回目に わざと まちがえる。
  * 声の 会話は、テストでは __fakeLive で にせの 相手を 置く。キーが 無い 人の 道（書いて 伝える）は 2本目。
  */
 
@@ -52,15 +51,12 @@ const NO_SHEET = [
 const ANSWERS: Record<string, string[]> = {
   // 1回目は「どうして」が 無い
   "ses-doushite": ["分かりました。", "どうしてほかの会社へ行きますか。"],
-  "ses-dore": ["受託開発です。", "SESです。"],
   "ses-risa-greet": ["はじめまして。ソクです。よろしくお願いします。"],
   "mensetsu-renshu": [
     // 1回目は 名前を 言わない →「名前も 言いましょう」
     "こんにちは。学生です。よろしくお願いします。",
     "ソクと申します。カンボジアから来ました。よろしくお願いします。",
   ],
-  "mensetsu-renshu-keiken": ["ホームページを作りました。"],
-  "mensetsu-renshu-komatta": ["先輩に言います。"],
   "mensetsu-renshu-shitsumon": ["仕事は何時からですか。"],
   // 練習で 困る → サイトを 見て、もう 1回（1回目は 会社の 名前だけ → 足りない）
   "mensetsu-renshu-kaisha": ["いいえ、知りません。"],
@@ -75,11 +71,7 @@ const ANSWERS: Record<string, string[]> = {
 
 /** 正解の 選択肢（1回目は ほかの 選択肢を 選んで「不正解」を 見る）。 */
 const RIGHT: Record<string, string> = {
-  "奥田さんは、Javaが できますか。": "勉強して います",
-  "明日、何時に ビルの 前へ 行きますか。": "9時45分",
-  "看板を 見て ください。面接は 何階ですか。": "30階",
   "いすの 前に 来ました。どう しますか。": "立って 待つ",
-  "ネオンモールで、何を 作りますか。": "アプリの 新しい 機能",
 };
 
 test("SES スキルシートと 面接の ステージを 最初から 最後まで 通す", async ({ page }) => {
@@ -159,13 +151,10 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
           "tickets:ses-hanashi",
           "talk:ses-doushite",
           "listening-lines:ses-shigoto",
-          "talk:ses-dore",
           "talk:ses-risa-greet",
           "skillsheet:example",
           "skillsheet:write",
           "talk:mensetsu-renshu",
-          "talk:mensetsu-renshu-keiken",
-          "talk:mensetsu-renshu-komatta",
           "talk:mensetsu-renshu-shitsumon",
           "talk:mensetsu-renshu-kaisha",
           "research:neon",
@@ -179,11 +168,10 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
           "talk:mensetsu-kaisha",
           "talk:mensetsu-jikan",
           "talk:mensetsu-shitsumon",
-          "wrap-report:skillsheet-day",
           "certificate:",
         ]);
-        expect(tips).toEqual(["skillsheet-honest", "jikan-mamoru"]);
-        expect(choices).toBe(5);
+        expect(tips).toEqual(["skillsheet-honest"]);
+        expect(choices).toBe(1);
         expect(p.todos.map((x) => [x.id, x.done])).toEqual([
           ["skillsheet", true],
           ["suit", true],
@@ -355,19 +343,6 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
         continue;
       }
 
-      if (p.panel.id === "wrap-report") {
-        await expect(page.getByTestId("wrap-report")).toBeVisible();
-        await page.getByTestId("wrap-choose-one").click();
-        await page.getByTestId("wrap-one-input").fill("面接で 自己紹介と 経験を 話しました。");
-        await page.getByTestId("wrap-send").click();
-        await expect(page.getByTestId("wrap-verdict")).toHaveAttribute("data-ok", "true");
-        await expect(page.getByTestId("wrap-reply")).toContainText("がんばって");
-        await page.screenshot({ path: `${SHOTS}/skillsheet-wrap-report.png` });
-        await page.getByTestId("wrap-next").click();
-        await page.waitForTimeout(300);
-        continue;
-      }
-
       if (key === "research:neon") {
         await komaruResearch(page, (n) =>
           page.screenshot({ path: `${SHOTS}/skillsheet-${n}.png` }),
@@ -410,18 +385,6 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
         const ready =
           (await mic.isVisible()) && (await mic.isEnabled({ timeout: 1000 }).catch(() => false));
         if (ready) {
-          // 「今まで どんな 仕事を…」の ヒントは、自分の スキルシートの 経験の 1つ目の 文
-          if (mode === "mensetsu-renshu-keiken" && !seen.has("hint-keiken")) {
-            const hint = page.getByTestId("talk-hint");
-            if (await hint.isVisible()) {
-              await hint.click();
-              if (await page.getByText("バグを").first().isVisible()) {
-                seen.add("hint-keiken");
-                await page.screenshot({ path: `${SHOTS}/skillsheet-talk-hint-keiken.png` });
-              }
-              await hint.click();
-            }
-          }
           await mic.click();
           await page.waitForTimeout(300);
           await mic.click();
@@ -476,7 +439,7 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
       // 見せる 物（V1〜V12）を 写真に 残す
       for (const [mark, name] of [
         ["3つ 全部 します", "chizu"],
-        ["札を はりました", "chizu-fuda"],
+        ["今度の 仕事は、ここ", "chizu-fuda"],
         ["先輩と 行きます", "v1-two"],
         ["あの 大きい モール", "v2-neon"],
         ["紹介の 紙です", "v4-paper"],
@@ -484,7 +447,7 @@ test("SES スキルシートと 面接の ステージを 最初から 最後ま
         ["役を します", "v5-plate"],
         ["面接は 10時から", "v13-time1"],
         ["1分でも 遅れたら", "v13-late"],
-        ["電車が 遅れる 日", "v13-call"],
+        ["私に 電話です", "v13-call"],
         ["9時40分です", "v14-clock"],
         ["4つの ことを", "v6-cards"],
         ["とても 高い ビル", "v7-tower"],
@@ -526,12 +489,6 @@ const WRITE: Record<string, { miss: string; cue: string; ok: string }> = {
     cue: "も 入",
     ok: "ソクと 申します。よろしく お願いします。",
   },
-  "mensetsu-renshu-keiken": {
-    miss: "お願いします。",
-    cue: "きましょう",
-    ok: "大学で 勉強しました。",
-  },
-  "mensetsu-renshu-komatta": { miss: "がんばります。", cue: "だれに", ok: "先輩に 言います。" },
   "mensetsu-renshu-shitsumon": { miss: "ですか。", cue: "ついて", ok: "チームは 何人ですか。" },
   // はじめは 判定しない（何を 書いても 進む）
   "mensetsu-renshu-kaisha": { miss: "", cue: "", ok: "いいえ、知りません。" },
@@ -594,7 +551,7 @@ test("SES スキルシートと 面接: キーが 無い 人も、練習から �
     const p = await play(page);
     if (p.wordPreview) await passWordPreview(page);
     else if (p.wordCheck) await quest(page, "closeWords");
-    else if (p.panel?.id === "wrap-report") break;
+    else if (p.panel?.id === "certificate") break;
     else if (p.panel) {
       if (p.panel.id === "research") {
         expect(talks.at(-1)).toBe("mensetsu-renshu-kaisha");
@@ -620,11 +577,6 @@ test("SES スキルシートと 面接: キーが 無い 人も、練習から �
         await page.getByTestId("talk-write-input").fill(w.miss);
         await page.getByTestId("talk-write-check").click();
         await expect(page.getByTestId("talk-write-retry")).toContainText(w.cue);
-      }
-      // 経験の 見本は、自分の スキルシートの 文（声の 会話と 同じ）
-      if (mode === "mensetsu-renshu-keiken") {
-        await page.getByTestId("talk-write-hint").click();
-        await expect(page.getByTestId("talk-write").getByText("アプリ").first()).toBeVisible();
       }
       await page.getByTestId("talk-write-input").fill(w.ok);
       await page.getByTestId("talk-write-check").click();

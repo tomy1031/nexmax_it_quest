@@ -1,14 +1,7 @@
 import { describe, expect, it } from "vitest";
 import cardJson from "../content/stages/card.json";
 import nmchatJson from "../content/nmchat.json";
-import {
-  CARD_REPORT_FORM,
-  checkDoko,
-  checkItsu,
-  checkNani,
-  checkShita,
-  checkTsugi,
-} from "@/lib/card";
+import { CARD_REPORT_FORM, checkTsugi } from "@/lib/card";
 import { formOf } from "@/lib/forms";
 import { allPassed, checkFields } from "@/lib/paper-form";
 import { judgeRenrakuRule, judgeSpokenRule, renrakuFixOne, renrakuItem } from "@/lib/renraku";
@@ -92,37 +85,20 @@ describe("りささんと ヘンディさんに 連絡する（NMチャットの
 describe("報告書（申込書の 画面の card-report）", () => {
   it("panel form の mode card-report で 出る", () => {
     expect(formOf("card-report")).toBe(CARD_REPORT_FORM);
-    expect(CARD_REPORT_FORM.fields.map((f) => f.id)).toEqual([
-      "itsu",
-      "doko",
-      "nani",
-      "shita",
-      "tsugi",
-    ]);
+    // いつ・どこで・何が・した こと は 書いて ある。学生は、これからの こと（自分の 案）だけ 書く
+    expect(CARD_REPORT_FORM.memo).toHaveLength(4);
+    expect(CARD_REPORT_FORM.fields.map((f) => f.id)).toEqual(["tsugi"]);
   });
 
-  it("5つ 書けば 合格", () => {
+  it("これからの ことを 書けば 合格", () => {
     const r = checkFields(CARD_REPORT_FORM, {
-      itsu: "12時55分",
-      doko: "30階の ドアの 前で 気づきました。",
-      nani: "入館証が なく なりました。",
-      shita: "すぐ 奥田さんに 言いました。",
       tsugi: "毎朝 金具を 確かめます。",
     });
     expect(allPassed(r)).toBe(true);
   });
 
-  it("欄ごとに 足りない ことを 1つ 返す", () => {
-    expect(checkItsu("")).toEqual({ ok: false, fix: "yform.e.empty" });
-    expect(checkItsu("さっき")).toEqual({ ok: false, fix: "card.form.e.itsu" });
-    expect(checkItsu("12:55")).toEqual({ ok: true });
-    expect(checkDoko("どこか")).toEqual({ ok: false, fix: "card.form.e.doko" });
-    expect(checkNani("なく なりました。")).toEqual({ ok: false, fix: "card.form.e.naniCard" });
-    expect(checkNani("入館証です。")).toEqual({ ok: false, fix: "card.form.e.naniLost" });
-    expect(checkShita("すぐ 言いました。")).toEqual({ ok: false, fix: "card.form.e.shitaWho" });
-    expect(checkShita("奥田さんです。")).toEqual({ ok: false, fix: "card.form.e.shitaDo" });
-    // した こと・次から 気を つける ことは「です・ます」で
-    expect(checkShita("すぐ 奥田さんに 言った")).toEqual({ ok: false, fix: "card.form.e.polite" });
+  it("足りない ことを 1つ 返す", () => {
+    expect(checkTsugi("")).toEqual({ ok: false, fix: "yform.e.empty" });
     expect(checkTsugi("がんばります。")).toEqual({ ok: false, fix: "card.form.e.tsugi" });
     expect(checkTsugi("これから 気を つけます。")).toEqual({ ok: false, fix: "card.form.e.tsugi" });
     expect(checkTsugi("毎朝 金具を 見る")).toEqual({ ok: false, fix: "card.form.e.polite" });
@@ -155,7 +131,6 @@ describe("台本", () => {
       "neon:tomatta",
       "nmchat:post:card",
       "form:card-report",
-      "manga:renraku",
       "certificate:",
     ]);
   });

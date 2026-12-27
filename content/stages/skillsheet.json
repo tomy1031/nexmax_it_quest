@@ -153,18 +153,13 @@
           "text": "ネクストメイクは、3つ 全部 します。"
         },
         {
-          "t": "panel",
-          "id": "talk",
-          "mode": "ses-dore"
-        },
-        {
           "t": "fx",
           "id": "shigoto-mark"
         },
         {
           "t": "say",
           "who": "hendy",
-          "text": "今の 仕事に、札を はりました。"
+          "text": "今度の 仕事は、ここです。"
         },
         {
           "t": "unfocus"
@@ -372,33 +367,6 @@
           "mode": "example"
         },
         {
-          "t": "choice",
-          "prompt": "奥田さんは、Javaが できますか。",
-          "options": [
-            {
-              "text": "できます",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。星は 1つです。もう 一度 見ましょう。"
-                }
-              ]
-            },
-            {
-              "text": "勉強して います",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解。星 1つは『勉強して います』です。"
-                }
-              ]
-            }
-          ]
-        },
-        {
           "t": "unfocus"
         },
         {
@@ -567,6 +535,11 @@
           "text": "面接では、4つの ことを 聞かれます。"
         },
         {
+          "t": "say",
+          "who": "okuda",
+          "text": "今日は、自己紹介と 質問を 練習します。"
+        },
+        {
           "t": "fx",
           "id": "board-card-1"
         },
@@ -601,63 +574,6 @@
         },
         {
           "t": "fx",
-          "id": "board-card-2"
-        },
-        {
-          "t": "focus",
-          "target": "whiteboard"
-        },
-        {
-          "t": "say",
-          "who": "okuda",
-          "text": "次は 経験です。私は アプリを 作りました。"
-        },
-        {
-          "t": "unfocus"
-        },
-        {
-          "t": "panel",
-          "id": "talk",
-          "mode": "mensetsu-renshu-keiken"
-        },
-        {
-          "t": "say",
-          "who": "risa",
-          "text": "お客さまは、スキルシートを 見て 聞きます。"
-        },
-        {
-          "t": "fx",
-          "id": "board-card-3"
-        },
-        {
-          "t": "focus",
-          "target": "whiteboard"
-        },
-        {
-          "t": "say",
-          "who": "okuda",
-          "text": "分からない ときは、まず 調べます。"
-        },
-        {
-          "t": "say",
-          "who": "okuda",
-          "text": "それから、すぐ 先輩に 聞きます。"
-        },
-        {
-          "t": "say",
-          "who": "okuda",
-          "text": "一人で 長く 考えません。"
-        },
-        {
-          "t": "unfocus"
-        },
-        {
-          "t": "panel",
-          "id": "talk",
-          "mode": "mensetsu-renshu-komatta"
-        },
-        {
-          "t": "fx",
           "id": "board-card-4"
         },
         {
@@ -689,7 +605,7 @@
         {
           "t": "say",
           "who": "risa",
-          "text": "あと 1つ、聞きます。"
+          "text": "あと 1つ、大事な 質問です。"
         },
         {
           "t": "panel",
@@ -752,14 +668,25 @@
           "t": "unfocus"
         },
         {
-          "t": "say",
-          "who": "risa",
-          "text": "ここまでが 面接の 練習です。"
+          "t": "fx",
+          "id": "board-cards"
+        },
+        {
+          "t": "focus",
+          "target": "whiteboard"
         },
         {
           "t": "say",
           "who": "okuda",
-          "text": "本番では、ゆっくり 話しましょう。"
+          "text": "あとの 2つは、本番で 聞かれます。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "okuda",
+          "text": "答えを 考えて おいて ください。"
         }
       ]
     },
@@ -769,7 +696,7 @@
       "title": "遅刻を しない",
       "scene": "meeting-room",
       "spawn": "door",
-      "words": ["chikoku", "renraku", "mamoru"],
+      "words": ["chikoku", "okureru", "kakunin"],
       "beats": [
         {
           "t": "wear",
@@ -824,43 +751,6 @@
           "text": "9時45分に、ビルの 前で 会います。"
         },
         {
-          "t": "choice",
-          "prompt": "明日、何時に ビルの 前へ 行きますか。",
-          "options": [
-            {
-              "text": "10時",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。10時は 面接が 始まる 時間です。"
-                }
-              ]
-            },
-            {
-              "text": "9時45分",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解。面接の 15分 前に 会います。"
-                }
-              ]
-            },
-            {
-              "text": "10時5分",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。それは 遅刻です。モニターを 見ましょう。"
-                }
-              ]
-            }
-          ]
-        },
-        {
           "t": "fx",
           "id": "time-monitor-2"
         },
@@ -868,11 +758,6 @@
           "t": "say",
           "who": "risa",
           "text": "1分でも 遅れたら、遅刻です。"
-        },
-        {
-          "t": "say",
-          "who": "risa",
-          "text": "前の 日に、道と 電車の 時間を 調べましょう。"
         },
         {
           "t": "say",
@@ -892,25 +777,6 @@
           "text": "私は、いつも 15分 前に 着きます。"
         },
         {
-          "t": "fx",
-          "id": "time-monitor-3"
-        },
-        {
-          "t": "say",
-          "who": "risa",
-          "text": "電車が 遅れる ことも あります。"
-        },
-        {
-          "t": "say",
-          "who": "risa",
-          "text": "その ときは、すぐ 私に 電話して ください。"
-        },
-        {
-          "t": "say",
-          "who": "risa",
-          "text": "お客さまも、面接で 時間を 聞きます。"
-        },
-        {
           "t": "unfocus"
         },
         {
@@ -924,8 +790,30 @@
           "mode": "jikan-kakunin"
         },
         {
-          "t": "tip",
-          "id": "jikan-mamoru"
+          "t": "focus",
+          "target": "monitor"
+        },
+        {
+          "t": "fx",
+          "id": "time-monitor-3"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "遅れる ときは、すぐ 私に 電話です。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "前の 日に、道と 電車の 時間を 調べましょう。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "お客さまも、面接で 時間を 聞きます。"
+        },
+        {
+          "t": "unfocus"
         },
         {
           "t": "memo-add",
@@ -1019,41 +907,9 @@
           "text": "ここが ネオンモールの 本社です。"
         },
         {
-          "t": "choice",
-          "prompt": "看板を 見て ください。面接は 何階ですか。",
-          "options": [
-            {
-              "text": "3階",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。看板の 数字を もう 一度 見ましょう。"
-                }
-              ]
-            },
-            {
-              "text": "13階",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。看板の 数字を もう 一度 見ましょう。"
-                }
-              ]
-            },
-            {
-              "text": "30階",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解。30階です。"
-                }
-              ]
-            }
-          ]
+          "t": "say",
+          "who": "risa",
+          "text": "面接は、この ビルの 30階です。"
         },
         {
           "t": "unfocus"
@@ -1596,43 +1452,6 @@
           "text": "設計書は、もう 全部 あります。"
         },
         {
-          "t": "choice",
-          "prompt": "ネオンモールで、何を 作りますか。",
-          "options": [
-            {
-              "text": "アプリの 新しい 機能",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解。アプリの 新しい 機能を 作ります。"
-                }
-              ]
-            },
-            {
-              "text": "新しい 店",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。木村さんは『アプリの 機能』と 言いました。"
-                }
-              ]
-            },
-            {
-              "text": "ポイントの カード",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。木村さんは『アプリの 機能』と 言いました。"
-                }
-              ]
-            }
-          ]
-        },
-        {
           "t": "unfocus"
         },
         {
@@ -1694,11 +1513,6 @@
         },
         {
           "t": "word-check"
-        },
-        {
-          "t": "panel",
-          "id": "wrap-report",
-          "mode": "skillsheet-day"
         },
         {
           "t": "say",

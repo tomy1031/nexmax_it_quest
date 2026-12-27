@@ -25,7 +25,7 @@ describe("オフィスの カンバン（学生の 付せんが 動く）", () =
     const p2 = panelsOf(stage2Json);
     for (const k of ["tester:", "fix-check:", "tickets:stage2-bug"]) expect(p2).toContain(k);
     const p3 = panelsOf(stage3Json);
-    for (const k of ["tickets:aoba-take", "tickets:aoba-done"]) expect(p3).toContain(k);
+    for (const k of ["tickets:aoba-take", "research:aoba"]) expect(p3).toContain(k);
   });
 
   it("ステージ2: テストの 後に 出て、To Do → Doing → Done", () => {
@@ -45,11 +45,11 @@ describe("オフィスの カンバン（学生の 付せんが 動く）", () =
     ]);
   });
 
-  it("ステージ3: To Do → チケットを 受けると Doing → 下調べの 報告で Done", () => {
+  it("ステージ3: To Do → チケットを 受けると Doing → 下調べが 終わると Done", () => {
     expect(kanbanView("stage3", "s01-haizoku", [])!.mine!.col).toBe(0);
     expect(kanbanView("stage3", "s01-haizoku", ["tickets:aoba-take"])!.mine!.col).toBe(1);
     expect(
-      kanbanView("stage3", "s01-haizoku", ["tickets:aoba-take", "tickets:aoba-done"])!.mine!.col,
+      kanbanView("stage3", "s01-haizoku", ["tickets:aoba-take", "research:aoba"])!.mine!.col,
     ).toBe(2);
     // 会議室より 後の 場面から 始めても Done
     expect(kanbanView("stage3", "s03-listen", [])!.mine!.col).toBe(2);

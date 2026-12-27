@@ -61,7 +61,7 @@ describe("各所の 聞く 練習の 教材", () => {
   });
 
   /** ステージの 流れから 外して、「聞く 練習」の 一覧だけに 残した もの（2026-12-27）。 */
-  const LIST_ONLY = ["chorei-sekkei"];
+  const LIST_ONLY = ["chorei-sekkei", "kisha-shacho", "chorei-houkoku"];
   it("書いて ある ステージの 台本に その 練習が あり、直前に 見せ方（focus）が ある", () => {
     for (const f of PRACTICES) {
       expect(STAGE_ORDER.some((s) => s.save === f.place.stage)).toBe(true);

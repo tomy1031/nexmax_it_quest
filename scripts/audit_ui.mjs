@@ -857,11 +857,9 @@ async function main() {
         await page.setViewportSize({ width, height });
         for (const [name, stage, from, panel, mode, testid] of [
           ["01_doushite", "skillsheet", "s01-ticket", "talk", "ses-doushite", "talk-write"],
-          ["02_dore", "skillsheet", "s01-ticket", "talk", "ses-dore", "talk-write"],
           ["03_kami", "hajimete", "s01-tsuku", "marine", "neon-hito", "marine"],
           ["04_harada", "hajimete", "s04-mado", "talk", "harada-aisatsu", "talk-write"],
           ["05_shacho", "kisha", "s01-modoru", "talk", "kisha-ev", "talk-write"],
-          ["06_junban", "kisha", "s02-hokoku", "marine", "houkoku-junban", "marine"],
           ["07_matcha", "stage3", "s01-shirabe", "research", "aoba", "research"],
           ["08_mamoru", "youken", "s08-goui", "marine", "goui", "marine"],
         ]) {

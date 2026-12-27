@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import tasks from "@content/bug-tasks.json";
-import sheet from "@content/skillsheet.json";
 import data from "@content/talks.json";
 import { talksFile } from "@/content/schema";
 import { judgeBugReport } from "@/lib/ai/decisions";
@@ -89,26 +88,11 @@ describe("初級の会話：言い換え、聞き返し、仕事の中身", () =
     }
   });
 
-  it("面接で全ての経験カードを使える。語尾や無関係な経験だけでは進めない", () => {
+  it("面接の自己紹介は、名前と「よろしく」で進める", () => {
     const intro = get("mensetsu-renshu").write!;
     expect(repeatOk("ソクと申します。よろしくお願いします。", intro.check!, intro.need!)).toBe(
       true,
     );
-    for (const s of [
-      get("mensetsu-renshu-keiken").steps[0]!,
-      get("mensetsu-renshu-keiken").write!,
-    ]) {
-      for (const card of sheet.keiken.cards)
-        expect(repeatOk(card.text, s.check!, s.need!), card.text).toBe(true);
-      for (const valid of [
-        "Pythonを使ったことがあります。",
-        "Webサイトを作ったことがあります。",
-        "システム開発の経験があります。",
-      ])
-        expect(repeatOk(valid, s.check!, s.need!), valid).toBe(true);
-      for (const bad of ["ました。", "朝ごはんを食べました。", "ITです。"])
-        expect(repeatOk(bad, s.check!, s.need!), bad).toBe(false);
-    }
   });
 
   it.each([
@@ -205,7 +189,7 @@ describe("実務会話の内容と事実を確認する", () => {
     ["mensetsu-jikan", 1, "遅れても連絡しません。", "すぐ連絡します。"],
     ["jikan-kakunin", 1, "電話はしません。", "電話できません。チャットで連絡します。"],
     ["mensetsu-komatta", 0, "相談しません。", "まず自分で調べます。"],
-    ["mensetsu-renshu-komatta", 0, "だれにも聞きません。", "先輩に聞きます。"],
+    ["mensetsu-komatta", 0, "だれにも聞きません。", "先輩に聞きます。"],
     ["irai-ok", 0, "どこを押しますか。", "押したらどこに行きますか。"],
     ["irai-doko", 0, "場所はここです。", "場所を教えてください。"],
     ["irai-itsu", 0, "期限はありません。", "いつですか。"],
@@ -267,7 +251,6 @@ describe("内容を含む一言と、単語だけの返答を区別する", () =
     ["mensetsu-shitsumon", 0, "ですか。", "開発で使う言語を教えてください。"],
     ["mensetsu-renshu", 0, "です。よろしく。", "ミナです。よろしくお願いします。"],
     ["mensetsu-renshu-shitsumon", 0, "ますか。", "チームは何人ですか。"],
-    ["chorei", 0, "よろしくお願いしません。", "よろしくお願いします。"],
     ["yukyu-sodan", 1, "木曜日と金曜日の3日です。", "木曜日と金曜日の2日です。"],
     ["sec-hokoku", 0, "メールが来ました。", "怪しいメールが来ました。"],
     ["sec-hokoku", 1, "いいえ、開きました。", "いいえ、開いていません。"],

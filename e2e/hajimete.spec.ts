@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { quiz } from "./marine-common";
+import { show } from "./marine-common";
 import { STAGE_TEST_TIMEOUT, STAGE_TIME, passListening, passWordPreview } from "./helpers";
 import { passHanasu, passNeon } from "./neon-common";
 import { mkdirSync } from "node:fs";
@@ -9,12 +9,12 @@ import { mkdirSync } from "node:fs";
  * ビルの 前（時計 8:45・ビジネスカジュアルの 奥田さん）→ 1階の 受付（奥田さんの 見本 → 声の 会話 → 入館証が 首に かかる）→
  * ゲート（奥田さんの 見本 → 自分で タッチ → 知らない 人を 入れない（1回目は わざと まちがえて 赤く 閉じる）→ 声で 断る）→
  * エレベーター（1回目は わざと 低層階 → 高層階）→ 16 から 30 へ →
- * 30階の オフィス（ドアに タッチ → 窓の 景色 → 1回目は わざと 撮って 写真を 消す → 木村さんと 声の あいさつ）→
+ * 30階の オフィス（ドアに タッチ → 窓の 景色 → 写真の 中を 見る → 原田さんと 声の あいさつ）→
  * 3つの ルール（秘密の 確認は 1回目 わざと まちがえる → 約束の 紙 → ロッカー → 奥田さんの ロックの 見本 →
  * 1回目は わざと 先に 棚を 押す → 自分の パソコンを ロック）→
  * 資料の 棚（V14）→ 奥田さんに 読む 所を 自分から 聞く → 資料の 画面（V15。1回目は わざと 古い 仕様書・ちがう 番号・ちがう 答え）→
  * 18:00（V16）→ 1回目は わざと 先に ロッカー → 自分で ロック → スマホを 出す → 木村さんと 声の あいさつ → エレベーターで 1階へ →
- * りささんへの 報告（1文）→ 修了証。
+ * 修了証。
  * 1本目は 声の 会話（__fakeLive の にせの 相手）。2本目は キーが 無い 人の 道（書いて 伝える）。
  * 見せる 物 V1〜V16 と 資料の 画面の 写真を 残す。
  */
@@ -51,7 +51,6 @@ const ANSWERS: Record<string, string[]> = {
   ],
   // 部長の 原田さんに 先に（1回目は 会社の 名前が 無い）
   "harada-aisatsu": ["ソクです。", "はじめまして。ネクストメイクのソクです。"],
-  "neon-aisatsu": ["ソクです。今日からよろしくお願いします。"],
   "shiryo-kiku": ["今日は、どこを読みますか。"],
   "neon-kaeri": ["8時45分に来ます。"],
 };
@@ -63,7 +62,6 @@ const WRITE: Record<string, { miss: string; cue?: string; ok: string }> = {
     ok: "ネクストメイクの ソクです。木村さんと 約束が あります。",
   },
   "harada-aisatsu": { miss: "おはよう ございます。", ok: "ネクストメイクの ソクです。" },
-  "neon-aisatsu": { miss: "ソクです。", ok: "ソクです。今日から よろしく お願いします。" },
   "shiryo-kiku": { miss: "資料が 多いです。", ok: "今日は、どこを 読みますか。" },
   "neon-kaeri": { miss: "9時に 来ます。", cue: "まる", ok: "8時45分に 来ます。" },
 };
@@ -118,18 +116,14 @@ async function runShiryo(page: Page, tag: string) {
   await expect(panel).toHaveAttribute("data-step", "read");
   await expect(page.getByTestId("shiryo-body")).toContainText("3-2");
   await page.screenshot({ path: `${SHOTS}/${tag}-v15-shiryo-read.png` });
-  for (let i = 0; i < 2; i += 1) {
-    const q = page.getByTestId("shiryo-q");
-    if (i === 0) {
-      await q.locator('[data-testid^="shiryo-opt-"]:not([data-correct])').first().click();
-      await expect(page.getByTestId("shiryo-verdict")).toHaveAttribute("data-ok", "false");
-      // まちがえても 本文は 横に 出した まま
-      await expect(page.getByTestId("shiryo-body")).toContainText("200");
-    }
-    await q.locator('[data-testid^="shiryo-opt-"][data-correct="1"]').click();
-    await expect(page.getByTestId("shiryo-verdict")).toHaveAttribute("data-ok", "true");
-    await page.getByTestId("shiryo-next").click();
-  }
+  const q = page.getByTestId("shiryo-q");
+  await q.locator('[data-testid^="shiryo-opt-"]:not([data-correct])').first().click();
+  await expect(page.getByTestId("shiryo-verdict")).toHaveAttribute("data-ok", "false");
+  // まちがえても 本文は 横に 出した まま
+  await expect(page.getByTestId("shiryo-body")).toContainText("200");
+  await q.locator('[data-testid^="shiryo-opt-"][data-correct="1"]').click();
+  await expect(page.getByTestId("shiryo-verdict")).toHaveAttribute("data-ok", "true");
+  await page.getByTestId("shiryo-next").click();
   await expect(panel).toHaveAttribute("data-step", "done");
   await page.screenshot({ path: `${SHOTS}/${tag}-v15-shiryo-done.png` });
   await page.getByTestId("shiryo-close").click();
@@ -190,12 +184,10 @@ async function runStage(page: Page, voice: boolean) {
           "hanasu:gate",
           "neon:shashin",
           "talk:harada-aisatsu",
-          "talk:neon-aisatsu",
           "neon:wakeru",
           "talk:shiryo-kiku",
           "shiryo:pick,find:3-2,read:3-2",
           "talk:neon-kaeri",
-          "wrap-report:hajimete-day",
           "certificate:",
         ]);
         expect(tips).toEqual(["hitori-zutsu", "himitsu", "saishin"]);
@@ -248,7 +240,7 @@ async function runStage(page: Page, voice: boolean) {
           "ng",
           "ok",
         ]);
-        // 資料の 画面: 古い 仕様書 → 最新・ちがう 番号 → 3-2・ちがう 答え → 正しい 答え 2つ
+        // 資料の 画面: 古い 仕様書 → 最新・ちがう 番号 → 3-2・ちがう 答え → 正しい 答え
         expect(
           sent
             .filter((r) => r.item_id.startsWith("shiryo:"))
@@ -258,8 +250,7 @@ async function runStage(page: Page, voice: boolean) {
           "shiryo:pick:ok",
           "shiryo:find:3-2:ng",
           "shiryo:find:3-2:ok",
-          "shiryo:read:yen600:ng",
-          "shiryo:read:yen600:ok",
+          "shiryo:read:tue600:ng",
           "shiryo:read:tue600:ok",
         ]);
         if (!voice) {
@@ -269,8 +260,6 @@ async function runStage(page: Page, voice: boolean) {
             "talkwrite:nyukan-uketsuke:text:ok",
             "talkwrite:harada-aisatsu:text:ng",
             "talkwrite:harada-aisatsu:text:ok",
-            "talkwrite:neon-aisatsu:text:ng",
-            "talkwrite:neon-aisatsu:text:ok",
             "talkwrite:shiryo-kiku:text:ng",
             "talkwrite:shiryo-kiku:text:ok",
             "talkwrite:neon-kaeri:text:ng",
@@ -281,24 +270,12 @@ async function runStage(page: Page, voice: boolean) {
         return;
       }
       if (p.panel.id === "marine") {
-        // りささんの 紙（だれに 先に あいさつするか。1回目は わざと 木村さん）
-        await quiz(page, "neon-hito", "saki", 0, `${SHOTS}/${tag}-neon-hito.png`);
+        // りささんの 紙（読むだけ。だれに 先に あいさつするかは、30階で 自分で 選ぶ）
+        await show(page, "neon-hito", "kami", `${SHOTS}/${tag}-neon-hito.png`);
         continue;
       }
       if (p.panel.id === "shiryo") {
         await runShiryo(page, tag);
-        continue;
-      }
-      if (p.panel.id === "wrap-report") {
-        await expect(page.getByTestId("wrap-report")).toBeVisible();
-        await page.getByTestId("wrap-choose-one").click();
-        await page.getByTestId("wrap-one-input").fill("今日は 仕様書の 3-2を 読みました。");
-        await page.getByTestId("wrap-send").click();
-        await expect(page.getByTestId("wrap-verdict")).toHaveAttribute("data-ok", "true");
-        await expect(page.getByTestId("wrap-reply")).toContainText("がんばって");
-        await page.screenshot({ path: `${SHOTS}/${tag}-wrap-report.png` });
-        await page.getByTestId("wrap-next").click();
-        await page.waitForTimeout(300);
         continue;
       }
       if (p.panel.id === "hanasu") {

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { passListening, passManga, passWordPreview, tapMic } from "./helpers";
+import { passListening, passWordPreview, tapMic } from "./helpers";
 import { passHanasu, passNeon } from "./neon-common";
 
 /**
@@ -124,16 +124,11 @@ async function runStage(page: Page, voice: boolean) {
     if (p.panel) {
       const key = `${p.panel.id}:${p.panel.mode ?? ""}`;
       if (panels.at(-1) !== key) panels.push(key);
-      if (p.panel.id === "manga") {
-        await passManga(page, p.panel.mode!);
-        continue;
-      }
       await page.waitForTimeout(500);
       if (p.panel.id === "certificate") {
         await expect(page.getByTestId("certificate")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/${tag}-zz-certificate.png` });
         expect(panels).toEqual([
-          "manga:sekkeisho",
           "food-menu:shokudo",
           "food-serve:",
           "neon:point",
@@ -267,7 +262,7 @@ async function runStage(page: Page, voice: boolean) {
       if (!seen.has(`sec-${p.sectionId}`)) await shot(`sec-${p.sectionId}`);
       for (const [mark, name] of [
         ["昼休みです", "clock-12"],
-        ["使い方を 話しますね", "to-32"],
+        ["32階です", "to-32"],
         ["大きい 窓", "window"],
         ["ほかの 会社の 人も 使います", "shokudo-all"],
         ["見本を 見て", "sample-case"],

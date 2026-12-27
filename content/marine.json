@@ -2200,120 +2200,16 @@
       ]
     },
     {
-      "id": "houkoku-junban",
-      "icon": "🗂️",
-      "title": "短い 報告の 順番",
-      "steps": [
-        {
-          "kind": "sort",
-          "id": "junban",
-          "lead": "ヘンディさんの 5つの 文を、①〜④に 置きましょう。",
-          "listen": "houkoku-tehon",
-          "columns": [
-            {
-              "id": "nani",
-              "label": "① 何の 話",
-              "icon": "🏷️",
-              "color": "#3a64a0"
-            },
-            {
-              "id": "ketsuron",
-              "label": "② 結論",
-              "icon": "🏁",
-              "color": "#b0452e"
-            },
-            {
-              "id": "jijitsu",
-              "label": "③ 事実",
-              "icon": "🔢",
-              "color": "#2f7a52"
-            },
-            {
-              "id": "onegai",
-              "label": "④ お願い",
-              "icon": "🙏",
-              "color": "#7a4a9c"
-            }
-          ],
-          "cards": [
-            {
-              "id": "bug",
-              "icon": "🐛",
-              "text": "バグは、1つも ありませんでした。",
-              "to": ["jijitsu"],
-              "fix": "不正解です。これは、数えた ことです。③に 置きましょう。"
-            },
-            {
-              "id": "ken",
-              "icon": "🔑",
-              "text": "ログインの テストの 件です。",
-              "to": ["nani"],
-              "fix": "不正解です。「件」は、何の 話かを 言う 言葉です。①に 置きましょう。"
-            },
-            {
-              "id": "kakunin",
-              "icon": "👀",
-              "text": "確認を お願いします。",
-              "to": ["onegai"],
-              "fix": "不正解です。これは、して ほしい ことです。④に 置きましょう。"
-            },
-            {
-              "id": "nijukko",
-              "icon": "🧪",
-              "text": "20個の テストを しました。",
-              "to": ["jijitsu"],
-              "fix": "不正解です。これは、した ことの 数です。③に 置きましょう。"
-            },
-            {
-              "id": "buji",
-              "icon": "✅",
-              "text": "テストは、無事に 終わりました。",
-              "to": ["ketsuron"],
-              "fix": "不正解です。これは、どう なったかです。②に 置きましょう。"
-            }
-          ],
-          "ok": "正解です。②の 結論が、早く 来ます。時間が 無い 時も、伝わります。",
-          "ladder": {
-            "words": ["ken", "ketsuron", "jijitsu"],
-            "look": {
-              "target": "marine-view",
-              "text": "メモの 1番目の 文から、順番に 見ましょう。"
-            },
-            "near": "③は 2まい 入ります。数の 文です。"
-          }
-        }
-      ]
-    },
-    {
       "id": "neon-hito",
       "icon": "🪪",
       "title": "ネオンモールで 会う 人",
       "steps": [
         {
-          "kind": "quiz",
-          "id": "saki",
+          "kind": "show",
+          "id": "kami",
           "lead": "会う 前に、紙を 読みましょう。",
           "doc": "neon-hito",
-          "ask": "2人が 一緒に 来ました。だれに 先に あいさつしますか。",
-          "options": [
-            {
-              "text": "木村さん"
-            },
-            {
-              "text": "原田さん"
-            }
-          ],
-          "answer": 1,
-          "ok": "正解です。原田さんは 部長です。上の 人に 先に あいさつする ことが 多いです。",
-          "fix": "不正解です。2人の 役職を 読みましょう。上の 人は、だれですか。",
-          "ladder": {
-            "words": ["bucho", "yakushoku"],
-            "look": {
-              "target": "marine-view",
-              "text": "紙の「役職」の 行を 見ましょう。"
-            },
-            "near": "部長と 担当では、部長が 上です。"
-          }
+          "text": "上の 人に 先に あいさつする ことが 多いです。"
         }
       ]
     }

@@ -15,11 +15,11 @@ import { passHanasu, passNeon } from "./neon-common";
 
 /**
  * SES「仕様書の とおりに 作る」（docs/design/19_案件の構成.md §9・§10）を 最初から 最後まで 通す。
- * 2日目の 朝（入館証で ドア）→ チケット #12（何・番号・いつまで → 見積もり。1回目は わざと 長い 時間）→
- * 資料の 画面（最新 → 3-2 → レシートを 数える。1回目は わざと ちがう 数）→ 組み立て（1回目は わざと 順番を まちがえて 赤）→
- * プルリクエスト（Request review → 奥田さんが Approve）→ 新しい 行の テスト（正しい ポイントが 無い）→
+ * 2日目の 朝（入館証で ドア）→ チケット #12（何・番号・いつまで）→
+ * 資料の 画面（3-2の レシートを 数える。1回目は わざと ちがう 数）→ 組み立て（1回目は わざと 順番を まちがえて 赤）→
+ * プルリクエスト（Request review → 奥田さんが Approve）→ 新しい テスト（正しい ポイントが 無い）→
  * 仕様書に 書いて いない（1回目は わざと「書いて ある」）→ 奥田さんに 相談 → 自分の 案（400円）と 理由 →
- * 木村さんに 質問（1回目は 足りない 文。案は はじめから 入って いる）→ 仕様書 1.4（変えた 所に 自分の 名前）→ 組み立てを 直す → 報告 →
+ * 木村さんに 質問（1回目は 足りない 文。案は はじめから 入って いる）→ 仕様書 1.4（変えた 所に 自分の 名前）→ 組み立てを 直す →
  * 1週間 あと、木村さんに 見せる（買い物を 3つ 選ぶ → レジに 通す → 話す）→ OK → 修了証。
  * 1本目は 声の 会話（__fakeLive）。2本目は キーが 無い 人の 道（書いて 伝える・質問は 決まった 判定）。
  */
@@ -94,16 +94,6 @@ async function runTickets(page: Page, tag: string) {
     .getByTestId("ticket-input")
     .fill("ポイントの 計算を、仕様書の 3-2の とおりに、17時までに 作ります。");
   await page.getByTestId("ticket-send").click();
-  await expect(page.getByTestId("ticket-estimate")).toBeVisible();
-  // 8時間は 17時に 間に合わない → 不正解
-  await page.getByTestId("ticket-hours-8").click();
-  await page.getByTestId("ticket-estimate-input").fill("むずかしいので、8時間 かかります。");
-  await page.getByTestId("ticket-estimate-send").click();
-  await expect(page.getByTestId("ticket-estimate-miss")).toContainText("不正解");
-  await page.screenshot({ path: `${SHOTS}/${tag}-tickets-02-long.png` });
-  await page.getByTestId("ticket-hours-4").click();
-  await page.getByTestId("ticket-estimate-input").fill("決まりが 3つ あるので、4時間 かかります。");
-  await page.getByTestId("ticket-estimate-send").click();
   await expect(page.getByTestId("tickets")).toHaveAttribute("data-phase", "done");
   await page.screenshot({ path: `${SHOTS}/${tag}-tickets-03-done.png` });
   await page.getByTestId("ticket-done").click();
@@ -124,10 +114,8 @@ async function answerReadQuestions(page: Page) {
 
 async function runShiryo(page: Page, mode: string, tag: string) {
   const panel = page.getByTestId("shiryo");
-  if (mode.startsWith("pick")) {
-    // 1日目と 同じ: 最新は 1.3
-    await page.getByTestId("shiryo-file-v1-3").click();
-    await page.getByTestId("shiryo-toc-3-2").click();
+  if (mode.startsWith("count")) {
+    await expect(page.getByTestId("shiryo-body")).toContainText("200");
     await expect(panel).toHaveAttribute("data-step", "count");
     const expected: Record<string, number> = { mon450: 2, tue450: 4, wed180: 0 };
     for (let i = 0; i < 3; i += 1) {
@@ -156,11 +144,7 @@ async function runShiryo(page: Page, mode: string, tag: string) {
     await page.getByTestId("shiryo-none-no").click();
     await expect(page.getByTestId("shiryo-verdict")).toHaveAttribute("data-ok", "true");
   } else {
-    // 1.4 が 増えて いる。1回目は わざと 1.3
-    await page.getByTestId("shiryo-file-v1-3").click();
-    await expect(page.getByTestId("shiryo-verdict")).toHaveAttribute("data-ok", "false");
-    await page.getByTestId("shiryo-file-v1-4").click();
-    await page.getByTestId("shiryo-toc-3-2").click();
+    // 1.4 の 3-2に、1行 増えて いる
     await expect(page.getByTestId("shiryo-added")).toContainText("はらった");
     await expect(panel).toHaveAttribute("data-step", "read");
     await page.screenshot({ path: `${SHOTS}/${tag}-shiryo-v14.png` });
@@ -223,13 +207,8 @@ async function runKumitate(page: Page, mode: string, tag: string) {
 async function runPull(page: Page, tag: string) {
   await expect(page.getByTestId("pullreq")).toBeVisible();
   await expect(page.getByTestId("pr-no")).toHaveText("#13");
-  await page.getByTestId("pr-line-3").click();
-  await expect(page.getByTestId("pr-verdict")).toHaveAttribute("data-ok", "false");
-  await page.getByTestId("pr-line-2").click();
-  await expect(page.getByTestId("pr-verdict")).toHaveAttribute("data-ok", "true");
-  await expect(page.getByTestId("pr-question")).toContainText("火曜日");
-  await page.getByTestId("pr-line-6").click();
-  await expect(page.getByTestId("pr-verdict")).toHaveAttribute("data-ok", "true");
+  // 読む 問いは 無い。コードを 見て、すぐ コメントを 書く
+  await expect(page.getByTestId("pr-question")).toHaveCount(0);
   await page.getByTestId("pr-input").fill("はい");
   await page.getByTestId("pr-send").click();
   await expect(page.getByTestId("pr-miss")).toBeVisible();
@@ -368,7 +347,7 @@ async function runStage(page: Page, voice: boolean) {
         await page.screenshot({ path: `${SHOTS}/${tag}-zz-certificate.png` });
         expect(panels).toEqual([
           "tickets:neon-12",
-          "shiryo:pick,find:3-2,count:3-2",
+          "shiryo:count:3-2",
           "tsutaeru:ai-neon",
           "kumitate:build",
           "pullreq:neon-point",
@@ -377,9 +356,8 @@ async function runStage(page: Page, voice: boolean) {
           "talk:waribiki-sodan",
           "hanasu:riyuu",
           "shitsumon:neon-waribiki",
-          "shiryo:ver:1.4,pick,find:3-2,read:3-2,see:7",
+          "shiryo:ver:1.4,read:3-2,see:7",
           "kumitate:fix",
-          "wrap-report:shiyosho-day",
           "neon:erabu",
           "neon:toosu:a",
           "hanasu:miseru",
@@ -426,17 +404,7 @@ async function runStage(page: Page, voice: boolean) {
       else if (p.panel.id === "pullreq") await runPull(page, tag);
       else if (p.panel.id === "shitsumon") await runShitsumon(page, tag);
       else if (p.panel.id === "talk") await runTalk(page, voice, tag);
-      else if (p.panel.id === "wrap-report") {
-        await page.getByTestId("wrap-choose-one").click();
-        await page
-          .getByTestId("wrap-one-input")
-          .fill("今日は 仕様書の 3-2で ポイントの 計算を 作りました。");
-        await page.getByTestId("wrap-send").click();
-        await expect(page.getByTestId("wrap-verdict")).toHaveAttribute("data-ok", "true");
-        await page.screenshot({ path: `${SHOTS}/${tag}-wrap-report.png` });
-        await page.getByTestId("wrap-next").click();
-        await page.waitForTimeout(300);
-      } else throw new Error(`知らない 画面: ${key}`);
+      else throw new Error(`知らない 画面: ${key}`);
       continue;
     }
     if (p.tip) {

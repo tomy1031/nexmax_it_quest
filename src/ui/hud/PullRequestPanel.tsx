@@ -41,7 +41,10 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
   const nickname = useGame((s) => s.profile.nickname);
   const me = nickname || t("ticket.you");
   const [step, setStep] = useState(0);
-  const [phase, setPhase] = useState<Phase>("read");
+  // 読む 質問が 無い ものは、コードを 見て すぐ コメントを 書く
+  const [phase, setPhase] = useState<Phase>(
+    pull.questions.length > 0 ? "read" : pull.review ? "review" : "comment",
+  );
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [text, setText] = useState("");
   const [sent, setSent] = useState("");

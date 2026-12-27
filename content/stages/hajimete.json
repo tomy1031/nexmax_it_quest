@@ -719,9 +719,9 @@
           "text": "今日から よろしく お願いします。"
         },
         {
-          "t": "panel",
-          "id": "talk",
-          "mode": "neon-aisatsu"
+          "t": "say",
+          "who": "me",
+          "text": "%nickname%です。よろしく お願いします。"
         },
         {
           "t": "say",
@@ -1282,11 +1282,6 @@
           "t": "say",
           "who": "okuda",
           "text": "入館証は、家でも なくさないで ください。"
-        },
-        {
-          "t": "panel",
-          "id": "wrap-report",
-          "mode": "hajimete-day"
         },
         {
           "t": "say",

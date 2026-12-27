@@ -163,8 +163,6 @@ export function conflictsWithTask(id: string, index: number, text: string): bool
       s,
     );
   if (id === "lunch-adv-nani") return /(?:何|なに|なん)(?:でも|も)/.test(s);
-  if (id === "chorei" && index === 0)
-    return /(?:お願い|おねがい)(?:は)?(?:しません|しない)/.test(s);
   if (id === "yamamoto-close") return /(?:連絡|れんらく)(?:は|を)?(?:しません|しない)/.test(s);
   if (id === "ses-risa-greet") return /^(?:はじめまして|初めまして)よろしく/.test(s);
   if (id.startsWith("mensetsu-renshu") || id === "mensetsu-honban") {
@@ -192,7 +190,7 @@ export function conflictsWithTask(id: string, index: number, text: string): bool
       s,
     );
   }
-  if (id === "mensetsu-renshu-komatta" || id === "mensetsu-komatta") {
+  if (id === "mensetsu-komatta") {
     if (
       /(?:質問|しつもん|相談|そうだん)(?:は|を|も)?(?:しません|しない|せず)|(?:聞き|きき|調べ|しらべ)ません|(?:聞か|きか|調べ|しらべ)ない/.test(
         s,

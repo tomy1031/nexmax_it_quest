@@ -319,7 +319,7 @@ describe("台本の 流れ（遅刻を しない を 足した 形）", () => {
     const jikan = stage.sections.find((x) => x.id === "s04-jikan")!;
     expect(jikan.chapter).toBe(2);
     expect(jikan.scene).toBe("meeting-room");
-    expect(jikan.words).toEqual(["chikoku", "renraku", "mamoru"]);
+    expect(jikan.words).toEqual(["chikoku", "okureru", "kakunin"]);
     expect(stage.sections.find((x) => x.id === "s05-honsha")!.words).toContain("maniau");
   });
 
@@ -344,11 +344,8 @@ describe("台本の 流れ（遅刻を しない を 足した 形）", () => {
     );
     expect(modes).toEqual([
       "ses-doushite",
-      "ses-dore",
       "ses-risa-greet",
       "mensetsu-renshu",
-      "mensetsu-renshu-keiken",
-      "mensetsu-renshu-komatta",
       "mensetsu-renshu-shitsumon",
       "mensetsu-renshu-kaisha",
       "mensetsu-renshu-mou",
@@ -360,7 +357,7 @@ describe("台本の 流れ（遅刻を しない を 足した 形）", () => {
       "mensetsu-shitsumon",
     ]);
     for (const m of modes) expect(talks.has(m)).toBe(true);
-    expect(tipsJson.tips.some((x) => x.id === "jikan-mamoru")).toBe(true);
+    expect(tipsJson.tips.some((x) => x.id === "skillsheet-honest")).toBe(true);
   });
 
   it("りささんが 相手の 会話は Aoede の 声。時間の 会話には スキルシートを 出さない", () => {
@@ -421,10 +418,9 @@ describe("時間の 声の 確認（jikan-kakunin・mensetsu-jikan）", () => {
 });
 
 describe("音声サービスなしの面接", () => {
-  it("練習は自己紹介と、経験または今の勉強を筆記できる。本番は自己紹介（経験は自分のスキルシートから聞かれる）", () => {
+  it("練習も本番も、自己紹介を筆記できる（経験は、本番で自分のスキルシートから聞かれる）", () => {
     const talks = new Map(talksFile.parse(talksJson).talks.map((x) => [x.id, x] as const));
     const intro = talks.get("mensetsu-renshu")!.write!;
-    const exp = talks.get("mensetsu-renshu-keiken")!.write!;
     const honban = talks.get("mensetsu-honban")!.write!;
     expect(repeatOk("アキと 申します。よろしく お願いします。", honban.check, honban.need)).toBe(
       true,
@@ -433,14 +429,6 @@ describe("音声サービスなしの面接", () => {
       true,
     );
     expect(repeatOk("よろしく。", intro.check, intro.need)).toBe(false);
-    for (const s of [
-      "テストを しました。",
-      "学校で アプリを 作りました。",
-      "今、ITを 勉強して います。",
-    ])
-      expect(repeatOk(s, exp.check, exp.need), s).toBe(true);
-    for (const s of ["ました。", "お願いします。", "テスト"])
-      expect(repeatOk(s, exp.check, exp.need), s).toBe(false);
     const raw = JSON.stringify(skillsheetStage);
     expect(raw).not.toContain("全部 言えました");
     expect(raw).not.toContain("大きい 声で、はっきり 言えました");
