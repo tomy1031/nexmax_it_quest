@@ -128,16 +128,8 @@
               "label": "半分の コップ",
               "cup": [50]
             },
-            {
-              "id": "full",
-              "label": "いっぱいの コップ",
-              "cup": [100]
-            },
-            {
-              "id": "empty",
-              "label": "空の コップ",
-              "cup": [0]
-            }
+            { "id": "empty", "label": "空の コップ", "cup": [0] },
+            { "id": "full", "label": "いっぱいの コップ", "cup": [100] }
           ],
           "answer": "empty"
         }
