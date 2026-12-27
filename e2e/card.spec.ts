@@ -114,7 +114,14 @@ async function postRisa(page: Page, shot: (n: string, w?: number) => Promise<voi
 async function writeReport(page: Page, shot: (n: string, w?: number) => Promise<void>) {
   await expect(page.getByTestId("yform")).toHaveAttribute("data-mode", "card-report");
   // いつ・どこで・何が・した こと は 奥田さんが 書いて ある
-  await expect(page.getByTestId("yform")).toContainText("12時55分");
+  // （画面の 字には ふりがなが 入る ので、ふりがなを のぞいて くらべる）
+  const written = await page.getByTestId("yform").evaluate((el) => {
+    const c = el.cloneNode(true) as HTMLElement;
+    c.querySelectorAll("rt, rp").forEach((x) => x.remove());
+    return c.textContent ?? "";
+  });
+  expect(written).toContain("12時55分");
+  expect(written).toContain("食堂の レジの 下で 見つけました");
   // 1回目: です・ます が 無い
   await page.getByTestId("yform-tsugi").fill("毎朝 金具を 確かめる");
   await page.getByTestId("yform-check").click();
