@@ -26,7 +26,7 @@ export const REMOVED_SECTIONS: Readonly<Record<string, Readonly<Record<string, s
   hyakkin: {},
   "ido-chosa": {},
   "ido-compe": {},
-  "ido-kikaku": {},
+  "ido-kikaku": { "s04-renshu": "s03-gohoubi" },
   "ido-release": {},
   "ido-shiru": {},
   irai: {},

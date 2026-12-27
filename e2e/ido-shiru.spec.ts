@@ -1,11 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { passListening, passWordPreview } from "./helpers";
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 
 /**
  * 自社開発：IDO を 知る（docs/design/19_案件の構成.md §23）を 最初から 最後まで 通す。
  * 朝礼（3つの 働き方・IDO の 使い方の 絵）→ 大阪城の 入口で 立て札の QR → スマホの 画面
- * （言葉・国・年 → 無料の 物語 → チケットを 買う → 地図で 有料の 物語を 1本 見る）→ オフィスで 読む 確認 3つ（わざと まちがえる）
+ * （言葉・国・年 → 無料の 物語 → チケットを 買う → 地図で 有料の 物語を 1本 見る）→ オフィスで だれが お金を 払うかを 聞く
  * → 「どこが 見たいですか」を 1文で 書く（はじめは 短すぎ → ヒント 3段 → 書き直す）→ 修了証。
  * 声の 会話は 無いので、キーが 無い 人も 同じ 道（この 1本で 通る）。
  */
@@ -16,8 +16,6 @@ mkdirSync(SHOTS, { recursive: true });
 type Play = {
   sectionId: string;
   line: { text: string } | null;
-  verdict: { ok: boolean; text: string } | null;
-  choice: { prompt: string; options: string[] } | null;
   panel: { id: string; mode?: string } | null;
   tip: string | null;
   waitingFor: string | null;
@@ -26,18 +24,6 @@ type Play = {
   dream: unknown[] | null;
   focus: string | null;
 };
-
-type StageJson = {
-  sections: { beats: { t: string; prompt?: string; options?: { correct?: boolean }[] }[] }[];
-};
-const stage = JSON.parse(
-  readFileSync(new URL("../content/stages/ido-shiru.json", import.meta.url), "utf8"),
-) as StageJson;
-const correctOf = (prompt: string) =>
-  stage.sections
-    .flatMap((s) => s.beats)
-    .find((b) => b.t === "choice" && b.prompt === prompt)!
-    .options!.findIndex((o) => o.correct);
 
 const play = (page: Page) =>
   page.evaluate(() => (window as unknown as { __quest: { play: () => Play } }).__quest.play());
@@ -174,8 +160,6 @@ async function runStage(page: Page) {
   const panels: string[] = [];
   const tips: string[] = [];
   const waits: string[] = [];
-  const verdicts: string[] = [];
-  const wrongChoice = new Set<string>();
   let dreams = 0;
   let chizu = 0;
   const deadline = Date.now() + 8 * 60 * 1000;
@@ -210,7 +194,7 @@ async function runStage(page: Page) {
         await expect(page.getByTestId("certificate")).toBeVisible();
         await page.waitForTimeout(500);
         await page.screenshot({ path: `${SHOTS}/ido-shiru-zz-certificate.png` });
-        return { panels, tips, waits, verdicts, dreams, chizu };
+        return { panels, tips, waits, dreams, chizu };
       }
       if (p.panel.id === "ido") await idoPanel(page, p.panel.mode ?? "start");
       else throw new Error(`知らない 画面: ${key}`);
@@ -226,24 +210,6 @@ async function runStage(page: Page) {
       await page.getByTestId("tip-close").click();
       continue;
     }
-    if (p.choice) {
-      const key = p.choice.prompt;
-      await expect(page.getByTestId("choice")).toBeVisible();
-      if (!wrongChoice.has(key)) {
-        wrongChoice.add(key);
-        await page.waitForTimeout(600);
-        await page.screenshot({ path: `${SHOTS}/ido-shiru-choice-${wrongChoice.size}.png` });
-        const wrong = correctOf(key) === 0 ? 1 : 0;
-        await page.getByTestId(`choice-${wrong}`).click();
-        await page.waitForTimeout(400);
-        expect((await play(page)).verdict?.ok).toBe(false);
-        await expect(page.getByText("不正解").first()).toBeVisible();
-      } else {
-        await page.getByTestId(`choice-${correctOf(key)}`).click();
-        await page.waitForTimeout(300);
-      }
-      continue;
-    }
     if (p.dream) {
       dreams += 1;
       const n = seen.has("dream-1") ? 2 : 1;
@@ -256,10 +222,9 @@ async function runStage(page: Page) {
       await page.waitForTimeout(150);
       continue;
     }
-    if (p.verdict || p.line) {
-      if (p.verdict && verdicts.at(-1) !== p.verdict.text) verdicts.push(p.verdict.text);
-      const text = p.line?.text ?? "";
-      if (p.line && p.focus === "shigoto-map" && chizu++ === 0) {
+    if (p.line) {
+      const text = p.line.text;
+      if (p.focus === "shigoto-map" && chizu++ === 0) {
         await page.waitForTimeout(900);
         await page.screenshot({ path: `${SHOTS}/ido-shiru-chizu.png` });
       }
@@ -313,10 +278,8 @@ test("自社開発：IDO を 知る を 最初から 最後まで 通す", async
     "ido:write",
     "certificate:",
   ]);
-  expect(r.tips).toEqual(["jishakaihatsu", "ido-rei", "ido-name"]);
+  expect(r.tips).toEqual(["ido-rei", "ido-name"]);
   expect(r.waits).toEqual(["click:hendy", "click:ido-sign"]);
-  expect(r.verdicts.filter((v) => v.startsWith("不正解")).length).toBe(3);
-  expect(r.verdicts.filter((v) => v.startsWith("正解")).length).toBe(3);
   // 3つの 働き方は 会社の かべの「仕事の 地図」で 見せる（2つの セリフ）。絵は IDO の 使い方の 1つ
   expect(r.chizu).toBeGreaterThanOrEqual(2);
   expect(r.dreams).toBeGreaterThanOrEqual(1);
