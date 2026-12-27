@@ -8,6 +8,7 @@ import { checkSince, checkDegree, SHINSATSU_FORM } from "@/lib/byoin-form";
 import { sickReportCheck } from "@/lib/report-check";
 import { anpiMiss } from "@/lib/anpi";
 import { yosanMiss } from "@/lib/kyuryo";
+import { t } from "@/lib/t";
 
 const talks = data.talks as Talk[];
 const NAME = "ソク ピセット";

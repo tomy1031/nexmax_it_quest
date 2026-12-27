@@ -29,6 +29,34 @@ async function open(page: Page, openUntil: Record<string, string>, instructor: b
   );
 }
 
+/** ステージ1だけ クリアした 学生。 */
+async function student(page: Page) {
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "nexmax-it-quest:settings",
+      JSON.stringify({ state: { sound: false, furigana: true, quality: "low" }, version: 1 }),
+    );
+    localStorage.setItem(
+      "nexmax-it-quest:game",
+      JSON.stringify({
+        state: {
+          profile: { name: "ソク ピセット", nickname: "ソク", hasPhoto: false },
+          stages: { stage1: { cleared: true, clearedAt: "2027-04-01T09:00:00.000Z" } },
+          words: {},
+          whys: [],
+          inventory: [],
+          icocaBalance: 0,
+          memo: "",
+          tipsSeen: [],
+          reportText: "",
+        },
+        version: 5,
+      }),
+    );
+  });
+}
+
 test("管理者の 画面で 並べ替えと 表示・非表示を 決めて 保存できる", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -43,14 +71,12 @@ test("管理者の 画面で 並べ替えと 表示・非表示を 決めて 保
   await expect(page.getByTestId("admin-layout-row-kyuryo")).toHaveAttribute("data-hidden", "false");
   await page.getByTestId("admin-layout-show-gomi").click();
   await page.getByTestId("admin-layout-up-ame").click();
-  await page
-    .getByTestId("admin-layout-to-kobe")
-    .selectOption("town3")
-    .catch(() => undefined);
+  await page.getByTestId("admin-layout-to-kobe").selectOption("town2");
   await page.getByTestId("admin-layout-save").click();
   await expect(page.getByTestId("admin-layout-message")).toHaveText(/保存/);
   const saved = await page.evaluate(() => (window as unknown as Win).__fakeProgress.openUntil);
   expect(saved["hidden-stages"]).toBe("gomi");
+  expect(saved["order-town2"]!.endsWith(".kobe")).toBe(true);
   expect(saved["order-request"]!.startsWith("ame.irai.")).toBe(true);
   // 前から ある 設定は そのまま
   expect(saved).toMatchObject({ stage1: "s08-platform", "area-request": "open" });
@@ -68,6 +94,7 @@ test("学生の 地図は 先生の 決めた 並びに なる。隠した ス�
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await open(page, { "hidden-stages": "gomi", "order-request": "ame.irai.shitsumon" }, false);
+  await student(page);
   await page.goto("/stages?view=area");
   await expect(page.getByTestId("stage-path-map")).toBeVisible();
   const spots = await page.evaluate(() => (window as unknown as Win).__town.allSpots());
@@ -87,6 +114,7 @@ test("学生の 地図は 先生の 決めた 並びに なる。隠した ス�
 
 test("設定が 無い ときは、給料明細は 学生の 地図に 出ない", async ({ page }) => {
   await open(page, {}, false);
+  await student(page);
   await page.goto("/stages?view=area");
   await expect(page.getByTestId("stage-path-map")).toBeVisible();
   const spots = await page.evaluate(() => (window as unknown as Win).__town.allSpots());
