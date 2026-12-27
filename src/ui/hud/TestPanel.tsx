@@ -828,7 +828,7 @@ function Yaru({ onDone }: { onDone: () => void }) {
               })}
             </tbody>
           </table>
-          {msg && <Verdict ok={msg.ok} text={msg.text} />}
+          {msg && !done && <Verdict ok={msg.ok} text={msg.text} />}
           <div className={FOOT}>
             {!done && <HintLadder ladder={y.ladder} className="min-w-0 flex-1" />}
             {done && <NextButton onClick={onDone} />}

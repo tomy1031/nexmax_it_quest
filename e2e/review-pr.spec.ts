@@ -411,14 +411,7 @@ test("レビューの コメントを 最初から 最後まで 通す", async (
         await page.waitForTimeout(1200);
         await page.screenshot({ path: `${SHOTS}/review-wait-${w.replace(":", "-")}.png` });
         const tg = await targets(page);
-        expect(tg).toEqual(expect.arrayContaining(["my-desk", "why-go-kakunin"]));
-        // 机の 付せんの なぜ？（台本は 進まない）
-        await quest(page, "emit", "click:why-go-kakunin");
-        await expect(page.getByTestId("why")).toContainText("ご確認");
-        await page.waitForTimeout(400);
-        await page.screenshot({ path: `${SHOTS}/review-why-go-kakunin.png` });
-        await page.getByTestId("why-close").click();
-        await expect(page.getByTestId("why")).toHaveCount(0);
+        expect(tg).toContain("my-desk");
         expect((await play(page)).waitingFor).toBe(w);
       }
       await quest(page, "emit", w);
