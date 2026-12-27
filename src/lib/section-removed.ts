@@ -3,7 +3,7 @@
  * 前の 台本で 終えた 印は そのまま 残る（無くした 場面は、数えない だけ）。元の 台本は hokan/ に ある。
  */
 export const REMOVED_SECTIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  ame: {},
+  ame: { "a02-street": "a03-delay" },
   "aoba-kokai": {},
   "aoba-miseru": {},
   "aoba-seiri": {},
@@ -53,7 +53,7 @@ export const REMOVED_SECTIONS: Readonly<Record<string, Readonly<Record<string, s
   nomikai: {},
   "nomikai-adv": {},
   review: {},
-  security: {},
+  security: { "s03-password": "s04-hokoku" },
   security2: {},
   sekkei: {},
   shitsumon: {},

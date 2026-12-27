@@ -125,12 +125,9 @@ export function Menu({
     if (current.stageId !== "ame" || start !== current.sectionId || current.lock) return;
     if (blocked) return setSkipBlocked(true);
     const saved = useGame.getState().stages.ame;
-    const omitted = start === "a01-kasa" ? ["a01-kasa", "a02-street"] : ["a02-street"];
     useGame
       .getState()
-      .setSkippedExperiences("ame", [
-        ...new Set([...(saved?.skippedExperiences ?? []), ...omitted]),
-      ]);
+      .setSkippedExperiences("ame", [...new Set([...(saved?.skippedExperiences ?? []), start])]);
     const query = new URLSearchParams(window.location.search);
     query.set("from", AME_DELAY_SECTION);
     onClose();

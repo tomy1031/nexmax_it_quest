@@ -56,7 +56,7 @@ const ICON: Record<Mode, string> = { kiku: "👂", hatena: "📋", memo: "📋",
  * - hatena: 下書きの メモの 欄に「？」を 置く（分からない 所に 気づく 謎解き。3段の ヒント）。
  * - memo: 質問して 聞いた 答えの 札で メモを うめる。間違えた 欄は、音声か 文で 答えを 確かめ直す。
  * - tanaka: 田中さん（登場人物で ない 人）の 先月の チャット（聞かずに 作って、作り直した）。
- * - ai: AI に「依頼の 文だけ」か「4つの メモ」の どちらを わたすか（遊び心の 1手。§5-3 に 理由）。
+ * - ai: AI に 依頼の 文だけを わたす → ボタンが ちがう 所に できる → 4つの メモを わたす → できた ボタンを 自分で 押して 確かめる。
  * 質問の 文は ここでは 書かない（声か 書く 会話 = TalkPanel。選択式に しない）。
  */
 export function IraiPanel({ mode, onDone }: { mode: string; onDone: () => void }) {
@@ -804,7 +804,6 @@ type AiPhase = "pick" | "working" | "result" | "done";
 function Ai({ onDone }: { onDone: () => void }) {
   const [phase, setPhase] = useState<AiPhase>("pick");
   const [given, setGiven] = useState<"short" | "memo" | null>(null);
-  const [tried, setTried] = useState<Set<"short" | "memo">>(() => new Set());
   const nickname = useGame((s) => s.profile.nickname);
   const timer = useRef<number | null>(null);
   useEffect(
@@ -816,29 +815,28 @@ function Ai({ onDone }: { onDone: () => void }) {
   const give = (what: "short" | "memo") => {
     playSfx("click");
     setGiven(what);
-    setTried((p) => new Set(p).add(what));
     setPhase("working");
     timer.current = window.setTimeout(() => {
       setPhase("result");
-      playSfx(what === "memo" ? "ok" : "ng");
+      playSfx(what === "memo" ? "ok" : "pi");
       useIrai.setState({ ai: what });
     }, 1100);
   };
   const right = given === "memo";
   const card = (what: "short" | "memo") => {
-    const miss = tried.has(what) && what === "short";
+    // はじめは 依頼の 文だけ。できた 物を 見て から、メモも わたせる
+    const next = what === "short" ? phase === "pick" : phase === "result" && given === "short";
     return (
       <button
         type="button"
-        className={`pick-card min-w-0 flex-1 flex-col gap-2 text-left ${miss ? "opacity-60" : ""}`}
-        disabled={phase !== "pick" || miss}
+        className={`pick-card min-w-0 flex-1 flex-col gap-2 text-left ${next ? "" : "opacity-60"}`}
+        disabled={!next}
         onClick={() => give(what)}
         data-testid={`irai-ai-${what}`}
       >
         <span className="text-lg font-extrabold" style={{ color: BAND }}>
           <EmojiText text={what === "short" ? "💬" : "📋"} />{" "}
           <RubyText text={t(what === "short" ? "irai.ai.short" : "irai.ai.memo")} />
-          {miss && <span style={{ color: RED }}> ✕</span>}
         </span>
         {what === "short" ? (
           <span className="text-lg leading-[2.1] font-bold break-keep">
@@ -862,7 +860,7 @@ function Ai({ onDone }: { onDone: () => void }) {
       <div className="flex min-w-0 flex-col gap-3">
         <div className="flex flex-wrap gap-3 [&>button]:basis-44">
           {card("short")}
-          {card("memo")}
+          {given && card("memo")}
         </div>
         <GlossChips texts={[IRAI.request, ...IRAI.fields.map((f) => f.draft)]} />
         {phase === "working" && (
@@ -880,20 +878,12 @@ function Ai({ onDone }: { onDone: () => void }) {
                 <RubyText text={right ? IRAI.ai.right : IRAI.ai.wrong} />
               </p>
             </div>
-            <Feedback ok={right} text={right ? IRAI.ai.ok : IRAI.ai.ng} />
-            {!right && (
-              <button
-                type="button"
-                className="btn btn-primary min-h-14 self-end px-8 text-xl"
-                onClick={() => {
-                  playSfx("click");
-                  setPhase("pick");
-                  setGiven(null);
-                }}
-                data-testid="irai-ai-again"
-              >
-                <RubyText text={t("irai.ai.again")} />
-              </button>
+            {right ? (
+              <Feedback ok text={IRAI.ai.ok} />
+            ) : (
+              <p className="text-lg leading-[2.1] font-extrabold" data-testid="irai-ai-ng">
+                <RubyText text={IRAI.ai.ng} />
+              </p>
             )}
           </>
         )}

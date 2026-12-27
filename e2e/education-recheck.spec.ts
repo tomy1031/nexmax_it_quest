@@ -120,7 +120,6 @@ test("AIの練習は画面の確認まで。追加課題は任意で保存され
   await expect(page.getByTestId("irai-ai-practice")).toHaveCount(0);
   await page.getByTestId("irai-ai-short").click();
   await expect(page.getByTestId("irai-fb")).toContainText("メモ");
-  await page.getByTestId("irai-ai-again").click();
   await page.getByTestId("irai-ai-memo").click();
   await page.getByTestId("irai-portal-button-migiue").click();
   await expect(page.getByTestId("irai-ai-done")).toContainText("画面");
