@@ -89,6 +89,8 @@ async function until(page: Page, stop: (state: Play) => boolean) {
     // 日付と 時間の 札（前の 日の 夜・次の 朝の はじめ）
     else if (p.line || p.verdict || p.dream || p.timeCard) await quest(page, "advance");
     else if (p.choice && p.sectionId === "s09-train") await quest(page, "choose", 1);
+    // 週末に どこで 降りて みたいか（どれでも 進む）
+    else if (p.choice && p.sectionId === "s06-ticket") await quest(page, "choose", 0);
     else if (p.waitingFor && !p.waitingFor.startsWith("ticket:"))
       await quest(page, "emit", p.waitingFor);
     else if (p.panel) throw new Error(`Unexpected panel: ${p.panel.id}`);

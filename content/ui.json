@@ -1228,7 +1228,7 @@
     "shitsumon.tip": "ヒント",
     "shitsumon.cmdWrong": "不正解です。",
     "shitsumon.cmdOk": "正解です。",
-    "shitsumon.error2": "また エラーです。エラーの 文を 読みましょう。",
+    "shitsumon.error2": "エラーが 出ました。エラーの 文を 読みましょう。",
     "shitsumon.ready": "開発の サーバーが 動きました！",
     "shitsumon.example": "よく ない 質問の 例",
     "shitsumon.compose": "質問を 書く",

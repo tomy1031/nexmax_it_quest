@@ -84,7 +84,7 @@ test("ステージの 途中で 日報を 開いて 書く → 続きに もど�
   await expect(page.getByTestId("nippo-chips-did")).toBeVisible();
   await page
     .getByTestId("nippo-chips-did")
-    .getByRole("button", { name: /ボタン/ })
+    .getByRole("button", { name: /ボタンの/ })
     .click();
   await expect(page.getByTestId("nippo-input-did")).toHaveValue(
     "今日は 押しボタンの 信号 まで しました。",

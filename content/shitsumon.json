@@ -367,7 +367,7 @@
       "id": "aoba-port",
       "title": "注文の API",
       "repo": "mug-shop",
-      "intro": ["今日から 注文の APIを 作ります。", "まず APIの サーバーを 動かして ください。"],
+      "intro": ["今日から 注文の APIの 仕事です。", "まず APIの サーバーを 動かして ください。"],
       "base": ["$ git pull", "Already up to date."],
       "run": {
         "cmd": "npm run api",
