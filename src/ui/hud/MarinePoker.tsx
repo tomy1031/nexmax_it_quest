@@ -6,7 +6,7 @@ import { logMarine } from "@/lib/marine-log";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { HintLadder } from "@/ui/hud/HintLadder";
-import { MarineAsk, MarineBtn, MarineLead, MarineVerdict, WriteBox } from "@/ui/hud/MarineParts";
+import { MarineBtn, MarineLead, WriteBox } from "@/ui/hud/MarineParts";
 import { GamenThumb } from "@/ui/hud/MarineViews";
 import { EmojiPic } from "@/ui/EmojiPic";
 import { seigaiha } from "@/ui/wagara";
@@ -51,7 +51,7 @@ const CARD_BACK = {
 const TABLE =
   "repeating-linear-gradient(91deg, rgb(120 72 30 / 0.07) 0 2px, transparent 2px 13px), linear-gradient(100deg, #dcb078, #cd9c62 45%, #d9ab72 70%, #c9965c)";
 
-type Phase = "pick" | "down" | "open" | "think" | "write" | "final";
+type Phase = "pick" | "down" | "open" | "write" | "final";
 
 function Round({
   work,
@@ -70,7 +70,6 @@ function Round({
   const nickname = useGame((s) => s.profile.nickname) || t("ticket.you");
   const [phase, setPhase] = useState<Phase>(round.mihon ? "down" : "pick");
   const [mine, setMine] = useState<number | null>(null);
-  const [ng, setNg] = useState(false);
   const opened = phase !== "pick" && phase !== "down";
   // 理由は、聞いた・言った あとに 見える（理由を 聞く 回は、書けてから）
   const reasons = phase === "final";
@@ -238,56 +237,11 @@ function Round({
           {phase === "open" && (
             <div>
               <MarineBtn
-                onClick={() =>
-                  setPhase(
-                    round.after === "ask" ? "think" : round.after === "why" ? "write" : "final",
-                  )
-                }
+                onClick={() => setPhase(round.write ? "write" : "final")}
                 testId="marine-next"
                 label="marine.pokerReason"
               />
             </div>
-          )}
-          {phase === "think" && (
-            <>
-              <MarineAsk text={t("marine.pokerThink")} />
-              <button
-                type="button"
-                className="pick-card px-5 text-left text-lg leading-[1.9]"
-                onClick={() => {
-                  setNg(true);
-                  playSfx("ng");
-                  logMarine(
-                    "choice",
-                    `${work}:poker:${round.id}:think`,
-                    t("marine.pokerThink"),
-                    p.awaseru,
-                    false,
-                  );
-                }}
-                data-testid="marine-awaseru"
-              >
-                <RubyText text={p.awaseru} />
-              </button>
-              <button
-                type="button"
-                className="pick-card px-5 text-left text-lg leading-[1.9]"
-                onClick={() => {
-                  logMarine(
-                    "choice",
-                    `${work}:poker:${round.id}:think`,
-                    t("marine.pokerThink"),
-                    t("marine.pokerAskWhy"),
-                    true,
-                  );
-                  setPhase("write");
-                }}
-                data-testid="marine-kiku"
-              >
-                <RubyText text={t("marine.pokerAskWhy")} />
-              </button>
-              {ng && <MarineVerdict ok={false} text={p.awaseruNg} />}
-            </>
           )}
           {phase === "write" && round.write && (
             <WriteBox
