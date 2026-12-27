@@ -104,14 +104,14 @@ test("行き先の3段目は待っても自動で出ず、押すと開く。操�
 }, info) => {
   await prepare(page);
   // 1日目の ホーム（s08）は 2番線へ 案内する 形に なった（本体 #84）ので、
-  // 3段目を 押して 開く 目当ては、帰り道の ホーム（k02-board）で 確かめる。
-  await page.goto("/stage/kaerimichi?from=k02-board&fast=1");
+  // 3段目を 押して 開く 目当ては、帰り道の ホーム（k05b-board）で 確かめる。
+  await page.goto("/stage/kaerimichi?from=k05b-board&fast=1");
   await expect(page.getByTestId("word-preview-go")).toBeVisible({ timeout: 60_000 });
   await passWordPreview(page);
   const bubble = page.getByTestId("hint-bubble");
   const near = bubble.getByTestId("objective-near-toggle");
   // 電車が 来る 前の アナウンス（2026-12-22）を 聞いてから、目当てと ヒントが 出る
-  await expect(page.getByTestId("dialogue")).toContainText("長田", { timeout: 15_000 });
+  await expect(page.getByTestId("dialogue")).toContainText("あびこ", { timeout: 15_000 });
   await page.getByTestId("dialogue-next").click();
   await expect(near).toBeVisible({ timeout: 45_000 });
   await expect(bubble).toHaveAttribute("data-level", "2");
