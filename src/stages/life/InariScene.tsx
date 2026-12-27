@@ -319,7 +319,8 @@ export function InariScene() {
         fg="#2a2523"
       />
       <WordSpot word="omiyage" position={[SHOP[0] + 0.98, 2.45, SHOP[2]]} size={[0.9, 0.24]} />
-      <group position={[SHOP[0] - 0.55, 0, SHOP[2] - 0.2]} rotation={[0, Math.PI / 2, 0]}>
+      {/* 台の 中の 高い 床に 立つ（0 だと、台の お菓子に かくれて 顔が 見えない） */}
+      <group position={[SHOP[0] - 0.25, 0.42, SHOP[2] - 0.2]} rotation={[0, Math.PI / 2, 0]}>
         <Chibi config={STAFF_LOOK} motion={on("omiyage") ? "wave" : "idle"} />
       </group>
 
