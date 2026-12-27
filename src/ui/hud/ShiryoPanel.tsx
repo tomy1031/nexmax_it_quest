@@ -279,14 +279,19 @@ export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void
           {step?.kind === "pick" ? (
             <FileList files={files} onPick={pickFile} locked={verdict?.ok === true} />
           ) : (
-            <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
-              <Toc
-                latest={latest}
-                active={step?.kind === "find" || step?.kind === "none"}
-                found={shownNo}
-                onPick={pickRow}
-                locked={verdict?.ok === true}
-              />
+            <div
+              className={`grid gap-4 ${receipt ? "items-start md:grid-cols-[minmax(0,1fr)_auto]" : "md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]"}`}
+            >
+              {/* レシートを 数える 間は、もう 見つけた 目次を しまって、決まりと レシートを 並べる */}
+              {!receipt && (
+                <Toc
+                  latest={latest}
+                  active={step?.kind === "find" || step?.kind === "none"}
+                  found={shownNo}
+                  onPick={pickRow}
+                  locked={verdict?.ok === true}
+                />
+              )}
               <div className="flex min-w-0 flex-col gap-3">
                 <Body
                   no={shownNo}
@@ -298,48 +303,6 @@ export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void
                       : undefined
                   }
                 />
-                {receipt && (
-                  <section
-                    className="paper-card flex flex-col gap-2.5 px-4 pt-3 pb-4"
-                    data-testid="shiryo-count"
-                    data-receipt={receipt.id}
-                  >
-                    <p className="text-sm font-extrabold text-[#6b5a4a]">
-                      {qi + 1} / {receipts.length}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-3">
-                      <Receipt day={receipt.day} yen={receipt.yen} />
-                      <div className="flex flex-col gap-2">
-                        <label className="flex items-center gap-2 text-xl font-extrabold whitespace-nowrap">
-                          <input
-                            type="text"
-                            inputMode="numeric"
-                            maxLength={3}
-                            value={typed}
-                            onChange={(e) => setTyped(e.target.value)}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") checkCount();
-                            }}
-                            disabled={verdict?.ok === true}
-                            aria-label={t("shiryo.countLabel")}
-                            className="input w-28! text-center text-3xl font-black tabular-nums"
-                            data-testid="shiryo-count-input"
-                          />
-                          <RubyText text={t("shiryo.pointUnit")} />
-                        </label>
-                        <button
-                          type="button"
-                          className="btn btn-primary px-6 pt-3 pb-2 text-xl leading-snug"
-                          disabled={verdict?.ok === true || typed.trim() === ""}
-                          onClick={checkCount}
-                          data-testid="shiryo-count-check"
-                        >
-                          <RubyText text={t("shiryo.countCheck")} />
-                        </button>
-                      </div>
-                    </div>
-                  </section>
-                )}
                 {noneItem && (
                   <section
                     className="paper-card flex flex-col gap-2.5 px-4 pt-3 pb-4"
@@ -405,6 +368,48 @@ export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void
                   </section>
                 )}
               </div>
+              {receipt && (
+                <section
+                  className="paper-card flex flex-col gap-2.5 px-4 pt-3 pb-4"
+                  data-testid="shiryo-count"
+                  data-receipt={receipt.id}
+                >
+                  <p className="text-sm font-extrabold text-[#6b5a4a]">
+                    {qi + 1} / {receipts.length}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Receipt day={receipt.day} yen={receipt.yen} />
+                    <div className="flex flex-col gap-2">
+                      <label className="flex items-center gap-2 text-xl font-extrabold whitespace-nowrap">
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={3}
+                          value={typed}
+                          onChange={(e) => setTyped(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") checkCount();
+                          }}
+                          disabled={verdict?.ok === true}
+                          aria-label={t("shiryo.countLabel")}
+                          className="input w-28! text-center text-3xl font-black tabular-nums"
+                          data-testid="shiryo-count-input"
+                        />
+                        <RubyText text={t("shiryo.pointUnit")} />
+                      </label>
+                      <button
+                        type="button"
+                        className="btn btn-primary px-6 pt-3 pb-2 text-xl leading-snug"
+                        disabled={verdict?.ok === true || typed.trim() === ""}
+                        onClick={checkCount}
+                        data-testid="shiryo-count-check"
+                      >
+                        <RubyText text={t("shiryo.countCheck")} />
+                      </button>
+                    </div>
+                  </div>
+                </section>
+              )}
             </div>
           )}
         </div>
