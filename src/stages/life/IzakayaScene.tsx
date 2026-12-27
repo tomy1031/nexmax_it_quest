@@ -270,8 +270,9 @@ const WAITER_SHOT_DOOR: Shot = { pos: [0.2, 1.45, 3.5], look: [1.5, 1.0, 1.6], f
 const WAITER_SHOT_TABLE: Shot = { pos: [-0.1, 1.35, 0.9], look: [-1.85, 0.95, 1.8], fov: 50 };
 /** 上級: 座卓の 上から、自分の 頭ごしに 引き戸の 店員を 見る。 */
 const WAITER_SHOT_ROOM: Shot = {
-  pos: [WAITER_ROOM[0] - 2.1, 1.7, ROOM_DOOR_Z + 0.4],
-  look: [WAITER_ROOM[0], 0.95, ROOM_DOOR_Z],
+  // 座って いる 自分の 頭に かくれない ように、少し 上の 横から 見る
+  pos: [WAITER_ROOM[0] - 1.45, 1.95, ROOM_DOOR_Z + 0.45],
+  look: [WAITER_ROOM[0], 0.9, ROOM_DOOR_Z],
   fov: 50,
 };
 

@@ -334,9 +334,10 @@ for (const size of [
     });
     await expectItinerary(page, true);
     if (size.width <= 390) {
-      await expect(page.getByTestId("nav-details").locator("[data-step=arrival]")).toBeInViewport({
-        ratio: 0.7,
-      });
+      const arrival = page.getByTestId("nav-details").locator("[data-step=arrival]");
+      // いちばん 小さい 画面は、家から 駅まで 歩く 行の 分だけ 長い。下に 動かして 見る
+      if (size.height < 800) await arrival.scrollIntoViewIfNeeded();
+      await expect(arrival).toBeInViewport({ ratio: 0.7 });
     }
     const stationDetails = page.getByTestId("nav-station-details");
     await expect(stationDetails).toHaveJSProperty("open", false);
