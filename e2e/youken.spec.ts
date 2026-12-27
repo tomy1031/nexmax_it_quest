@@ -379,7 +379,7 @@ test("受託：要件定義を 最初から 最後まで 通す（キー なし�
           expect(of("youken:keisan:b:shinya")).toEqual(["ng", "ok"]);
           expect(of("youken:keisan:d:yen")).toEqual(["ok"]);
           expect(of("youken:keisan:shitsumon")).toEqual(["ng", "ok"]);
-          expect(of("research:mg:q-yosan")).toEqual(["ok"]);
+          expect(of("research:mg:q-yosan")).toEqual(["ng", "ok"]);
           expect(of("youken:memo:yosan")).toEqual(["part", "ok", "ok"]);
           expect(of("youken:memo:komaru")).toEqual(["ok"]);
           expect(
