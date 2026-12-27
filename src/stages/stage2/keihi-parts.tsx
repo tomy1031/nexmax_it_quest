@@ -13,25 +13,24 @@ import { KEIHI_RISA, KEIHI_RISA_DESK } from "@/stages/stage2/keihi-shots";
 import { KYURYO_CAL, KYURYO_SLIP } from "@/stages/stage2/kyuryo-shots";
 import { Chibi } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
-import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
 import type { V3 } from "@/three/layout";
 
 /**
  * 経費の 精算（ステージ id "keihi"。docs/design/25_生活のステージ2.md）だけで オフィスに 足す 物。
- * りささん（ヘンディさんの となり → 自分の 机の 横）・机の 上の カードの 履歴・もどって きた 申請書・手帳。
+ * りささん（ヘンディさんの となり → 自分の 机の 横）・机の 上の カードの 履歴・手帳。
  * 紙の 中身は 画面と 同じ データ（content/seikatsu/keihi.json）から 書く（必ず守るルール10）。
  */
 const sheetOf = (mode: string) => seikatsuPanelOf(mode)!.panel.view as SeikatsuSheet;
 
 export function KeihiParts() {
   const waiting = usePlay((s) => s.waitingFor);
-  const [paper, setPaper] = useState<"rireki" | "modori" | null>(null);
+  const [paper, setPaper] = useState(false);
   const [atDesk, setAtDesk] = useState(false);
   useEffect(
     () =>
       onFx((id) => {
-        if (id === "rireki" || id === "modori") setPaper(id);
+        if (id === "rireki") setPaper(true);
         if (id === "risa-tsukue") setAtDesk(true);
       }),
     [],
@@ -41,7 +40,7 @@ export function KeihiParts() {
     <>
       <DeskRisa at={atDesk ? KEIHI_RISA_DESK : KEIHI_RISA} />
 
-      {paper === "rireki" && (
+      {paper && (
         <>
           <Interactable
             id="rireki"
@@ -56,37 +55,8 @@ export function KeihiParts() {
             size={[0.14, 0.06]}
             markerUp={0.04}
           />
-          <WhySpot
-            why="ryoshusho-densha"
-            position={[sx + 0.2, sy + 0.03, sz + 0.02]}
-            size={[0.08, 0.06, 0.16]}
-            markerUp={0.06}
-          />
         </>
       )}
-      {paper === "modori" && (
-        <>
-          <Interactable
-            id="modori"
-            marker={[sx, sy + 0.32, sz]}
-            disabled={waiting !== "click:modori"}
-          >
-            <DeskSheet
-              title={t("keihi.modori")}
-              sheet={sheetOf("keihi:modori")}
-              band="#b0452e"
-              red={t("keihi.naosu")}
-            />
-          </Interactable>
-          <WhySpot
-            why="ryoshusho-7nen"
-            position={[sx + 0.2, sy + 0.03, sz + 0.02]}
-            size={[0.08, 0.06, 0.16]}
-            markerUp={0.06}
-          />
-        </>
-      )}
-
       {/* 手帳（仕事で 行った 日の メモ） */}
       <CanvasPanel
         width={0.17}

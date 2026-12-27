@@ -27,7 +27,7 @@ export function RenrakuPostBox({
   onSent: (lines: string[]) => void;
 }) {
   const post = renrakuItem(id).post;
-  const { fields } = post;
+  const { fields, given = [] } = post;
   const [texts, setTexts] = useState<Record<string, string>>(() =>
     Object.fromEntries(fields.map((f) => [f.id, ""])),
   );
@@ -54,7 +54,7 @@ export function RenrakuPostBox({
     });
     if (res.passed) {
       playSfx("ok");
-      onSent(lines);
+      onSent([...given, ...lines]);
     } else {
       setFails((n) => n + 1);
       playSfx("ng");
@@ -79,6 +79,15 @@ export function RenrakuPostBox({
         </span>
         {post.ladder && <HintLadder ladder={post.ladder} className="ml-auto" />}
       </div>
+      {given.map((line) => (
+        <p
+          key={line}
+          className="rounded-xl bg-[#fbf3e0] px-3 pt-2.5 pb-1 text-lg leading-snug font-bold"
+          data-testid="renraku-post-given"
+        >
+          <RubyText text={line} />
+        </p>
+      ))}
       {fields.map((f) => (
         <RenrakuRow
           key={f.id}

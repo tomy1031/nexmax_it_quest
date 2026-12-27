@@ -25,8 +25,6 @@ import {
   RED,
   Stamp,
 } from "@/ui/hud/kintai-ui";
-import { isYukyuMode, yukyuHelp } from "@/lib/yukyu";
-import { YukyuBody } from "@/ui/hud/YukyuPanel";
 import { EmojiPic, EmojiText, OptHand } from "@/ui/EmojiPic";
 import { MateAsk, PanelHead } from "@/ui/hud/panel-parts";
 
@@ -35,14 +33,12 @@ import { MateAsk, PanelHead } from "@/ui/hud/panel-parts";
  * - yomu: 見本の 表（山田さん。架空の 人）を 読む 確認（選択式で よい）。赤い「打刻もれ」の 意味を 考える。3段の ヒント。
  * - nyuryoku: 1日の 線の 図を 見て、今日の 出勤と 休けいを 自分で 入れる（選択式に しない）。✕の 欄には 直す こと 1つ。3段の ヒント。
  * - dakoku: 退勤の 機械。出勤と 退勤の ボタンから 選んで 押し、社員証を かざす → 退勤の 時刻と 今日 働いた 時間。
- * - 有給（2日目以降の yukyu）の morau・yotei・shimekiri・shonin は YukyuPanel.tsx（同じ 勤怠の 画面の 中に 出す）。
+ * 有給（ステージ yukyu）の mode は YukyuPanel.tsx（Panels.tsx で 分ける）。
  * 字は 少なく、図と 色で 見せる（§7: 緑＝出勤・オレンジ＝退勤・赤＝打刻もれ）。
  */
 export function KintaiPanel({ mode, onDone }: { mode: string; onDone: () => void }) {
-  const yukyu = isYukyuMode(mode);
-  const help: UiKey = yukyu
-    ? yukyuHelp(mode)
-    : mode === "dakoku"
+  const help: UiKey =
+    mode === "dakoku"
       ? "kintai.dakoku.help"
       : mode === "nyuryoku"
         ? "kintai.nyuryoku.help"
@@ -54,19 +50,15 @@ export function KintaiPanel({ mode, onDone }: { mode: string; onDone: () => void
       data-mode={mode}
     >
       <PanelHead
-        icon={yukyu ? "🌴" : mode === "dakoku" ? "🪪" : "🕐"}
-        title={t(
-          yukyu ? "yukyu.title" : mode === "dakoku" ? "kintai.dakoku.title" : "kintai.title",
-        )}
+        icon={mode === "dakoku" ? "🪪" : "🕐"}
+        title={t(mode === "dakoku" ? "kintai.dakoku.title" : "kintai.title")}
       >
         <span className="ml-auto text-sm font-bold text-white sm:mr-32">{KINTAI.system}</span>
       </PanelHead>
       <p className="lead-band px-5 pt-3.5 pb-1.5 text-lg leading-snug font-extrabold">
         <RubyText text={t(help)} />
       </p>
-      {yukyu ? (
-        <YukyuBody mode={mode} onDone={onDone} />
-      ) : mode === "dakoku" ? (
+      {mode === "dakoku" ? (
         <Dakoku onDone={onDone} />
       ) : mode === "nyuryoku" ? (
         <Nyuryoku onDone={onDone} />

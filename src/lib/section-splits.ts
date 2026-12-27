@@ -16,7 +16,7 @@ const SPLITS: Readonly<Record<string, Split | readonly Split[]>> = {
   // 会う 前の 準備の あとに、金曜の「ミーティングの 練習」を 足した（2026-12-23。§11）
   // はじめに「パン屋の 悩みを 聞く」を 足した（2026-12-25。docs/design/16_社長の話.md §12）
   youken: [
-    { from: "s01-mail", added: ["s00-panya"], next: "s02-rule" },
+    { from: "s01-mail", added: ["s00-panya"], next: "s03-keisan" },
     { from: "s04-research", added: ["s04b-renshu"], next: "s05-meeting" },
   ],
   stage1: { from: "s15-hall", added: ["s15-shacho", "s15-jiko"], next: "s16-jugyo" },
@@ -53,8 +53,6 @@ const RENAMES: Readonly<
   sekkei: {
     done: {
       "s01-ticket": "s01-hyo",
-      "s02-yomu": "s02-ticket",
-      "s03-awanai": "s03-mitsumori",
       "s04-naosu": "s04-kakunin",
     },
     before: {},
@@ -124,10 +122,8 @@ export function withSplitSections(
 export const ADDED_LATER: Readonly<Record<string, readonly string[]>> = {
   // 家での そなえ（2026-12-23。docs/design/08_ランチと飲み会.md §5-6）
   bosai: ["s05-ie"],
-  // 本人限定受取・置き配（2026-12-23。§5-7）
-  yubin: ["s05-honnin", "s06-okihai"],
-  // 社内コンペの 練習（2026-12-23。docs/design/24_レクチャーの時間.md §11）
-  "ido-kikaku": ["s04-renshu"],
+  // 置き配（2026-12-23。§5-7）
+  yubin: ["s06-okihai"],
   // お店からの ビデオ（2026-12-24）
   shogai: ["s07-video"],
 };

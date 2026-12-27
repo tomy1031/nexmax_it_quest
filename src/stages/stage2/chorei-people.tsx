@@ -22,8 +22,6 @@ const CHOREI: Readonly<Record<string, readonly Who[]>> = {
   "stage3:s01-haizoku": ["risa"],
   "ticket:t01-chorei": ["okuda"],
   "shitsumon:s01-kankyo": ["risa"],
-  "sekkei:s01-hyo": ["risa"],
-  "review:r03-read": ["okuda", "risa"],
   "test:s01-koumoku": ["okuda", "risa"],
   // 会議が 今日に なって、資料を たのみに 来る
   "mittsu:s04-kawari": ["risa"],

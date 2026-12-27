@@ -259,8 +259,8 @@ function CashCard() {
   );
 }
 
-/** キャッシュカードの 面（作り物の 銀行）。郵便局の 窓口（HonninParts.tsx）でも 使う。 */
-export function CashFace({
+/** キャッシュカードの 面（作り物の 銀行）。 */
+function CashFace({
   width,
   height,
   emissive = false,

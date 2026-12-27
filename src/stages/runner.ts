@@ -437,12 +437,10 @@ export class StageRunner {
         usePlay.setState({ objective: null, hintLevel: 0 });
         return;
       case "wait": {
-        // s06 の途中で画面を閉じても、買った定期券や済んだチャージをやり直さない。
+        // s06 の途中で画面を閉じても、買った定期券をやり直さない。
         if (
-          this.opts.stage.id === "stage1" &&
-          ((beat.event === "ticket:purchased" &&
-            useGame.getState().inventory.includes("icoca-pass")) ||
-            (beat.event === "ticket:charged" && useGame.getState().icocaBalance > 0))
+          beat.event === "ticket:purchased" &&
+          useGame.getState().inventory.includes("icoca-pass")
         )
           return;
         for (;;) {

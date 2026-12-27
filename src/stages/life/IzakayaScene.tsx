@@ -26,7 +26,7 @@ import { addWorldBoxUv, surfaceTexture, texturedFlatMaterial } from "@/factory/s
 import { playSfx } from "@/lib/audio";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
-import { onFx } from "@/stages/events";
+import { onFx, questEvents } from "@/stages/events";
 import { BONENKAI_SHOTS, BonenkaiTable } from "@/stages/life/BonenkaiTable";
 import { usePlay } from "@/stages/play-store";
 import { Chibi, type FloorSit } from "@/three/Chibi";
@@ -487,11 +487,7 @@ const plateAt = (s: Seat): V3 => {
   const side = s.pos[0] > TX ? 1 : -1;
   return [TX + side * 0.32, TOP_Y, s.pos[2] - side * 0.12];
 };
-/** 空の グラスを 探す 問題で 押せる グラス（自分の グラスは 入れない）。 */
-const GLASS_PICK: Seat["id"][] = ["a2", "a3", "b1", "b2", "b3"];
-/** 空に なる グラス（ヘンディさん）。 */
-const EMPTY_PICK: Seat["id"] = "b2";
-/** 部長と 乾杯する ときの 部長の グラス（下の 面）と、自分の グラスを 出せる 3つの 高さ。 */
+/** 部長と 乾杯する ときの 部長の グラス（下の 面）と、自分の グラスを 出す 3つの 高さ（台本の 選ぶ 所で 決まる）。 */
 const TOAST_BOSS: V3 = [TX - 0.11, TOP_Y + 0.44, -1.2];
 const TOAST_X = TOAST_BOSS[0];
 const TOAST_Z = TOAST_BOSS[2];
@@ -501,15 +497,8 @@ const TOAST_LEVELS = {
   low: TOAST_BOSS[1] - 0.13,
 } as const;
 type ToastLevel = keyof typeof TOAST_LEVELS;
-const TOAST_LEVEL_IDS: ToastLevel[] = ["high", "same", "low"];
 /** 選んだ あと、自分の グラスが 行く 所（部長の グラスの すぐ 横。自分の 席の 側）。 */
 const toastAt = (lv: ToastLevel): V3 => [TOAST_X, TOAST_LEVELS[lv], TOAST_Z + 0.1];
-/** 選ぶ 間の うすい グラスの 場所（横に ならべる。部長の グラスと 高さを くらべやすい）。 */
-const toastPickAt = (lv: ToastLevel): V3 => [
-  TOAST_X,
-  TOAST_LEVELS[lv],
-  TOAST_Z + 0.15 * (TOAST_LEVEL_IDS.indexOf(lv) + 1),
-];
 /** 注文の タブレット（自分の 席の 前。自分の 方を 向いて 少し 寝かせる）。 */
 const TABLET_POS: V3 = [TX + 0.42, TOP_Y, -0.08];
 const TABLET_TILT = -0.38;
@@ -517,19 +506,21 @@ const TABLET_W = 0.4;
 const TABLET_H = 0.28;
 /** 画面の 下の はしの 高さ（台の 上）。 */
 const TABLET_BASE = 0.03;
-/** タブレットの ボタン（左上・右上・左下・右下）。id は 押した 合図の 名前。 */
 /** タブレットの 1ページ目（メニュー）。「飲み物」を 押すと、2ページ目（飲み物 4つ）が 開く。 */
 const TABLET_MENU = [
   { id: "tablet-drinks", key: "nomikai.tabletMenu1", color: "#d9921c" },
   { id: "tablet-food", key: "nomikai.tabletMenu2", color: "#4f8a4a" },
 ] as const;
 
+/** 2ページ目の 飲み物（左上・右上・左下・右下）。id は 押した 合図の 名前。どれを 選んでも よい（自分の 飲み物）。 */
 const TABLET_ITEMS = [
   { id: "tablet-beer", key: "nomikai.tablet1", color: "#d9921c" },
   { id: "tablet-highball", key: "nomikai.tablet2", color: "#b98a2a" },
   { id: "tablet-ginger", key: "nomikai.tablet3", color: "#c7a23a" },
   { id: "tablet-oolong", key: "nomikai.tablet4", color: "#8a4a1c" },
 ] as const;
+/** 飲み物を 選んだ 合図。変数 nomimono に 名前が 入る。 */
+const TABLET_CHOSEN = "tablet:chosen";
 /** タブレットの 画面の 上の 点（u: 横・v: たて。画面の まん中が 0）→ 世界の 座標。 */
 function tabletPoint(u: number, v: number, out = 0): V3 {
   // 画面の 横（local x）→ 世界の -z。たて（local y）→ 少し おくへ 寝た 上。表（local z）→ 自分の 方（+x）
@@ -647,11 +638,11 @@ export function IzakayaScene() {
     usePlay.getState().sectionId === "a00-zashiki" ? 0 : 99,
   );
   // 上級の 空気読み（§3-7）: 部長と 乾杯（部長の グラスが 上がる・自分の グラスを 出した 高さ）・
-  // 大皿の サラダと 取り皿（none → 部長の 皿 → みんなの 皿）・ヘンディさんの グラスが 空・注文の タブレット
+  // 大皿の サラダと 取り皿（みんなの 皿に のったか）・ヘンディさんの グラスが 空・注文の タブレット
   const [toastBoss, setToastBoss] = useState(false);
   const [toastMine, setToastMine] = useState<ToastLevel | null>(null);
   const [salad, setSalad] = useState(false);
-  const [served, setServed] = useState<"none" | "boss" | "all">("none");
+  const [served, setServed] = useState(false);
   const [hendyEmpty, setHendyEmpty] = useState(false);
   const [tablet, setTablet] = useState<"off" | "menu" | "on" | "done">("off");
   // もう 1人の 同僚（A2）。自分が すわった あとに 来る
@@ -708,15 +699,13 @@ export function IzakayaScene() {
         if (player.pose?.kind === "sit")
           player.emote = { kind: "raise", until: performance.now() + 2400 };
       }
-      if (id === "toast-back") setToastMine(null);
       if (id === "toast-end") {
         setToastBoss(false);
         setToastMine(null);
       }
       // 大皿の サラダを 取り分ける
       if (id === "salad-come") setSalad(true);
-      if (id === "salad-boss") setServed("boss");
-      if (id === "salad-all") setServed("all");
+      if (id === "salad-all") setServed(true);
       // ヘンディさんの グラスが 空 → タブレットで 注文 → 新しい 飲み物が 来る
       if (id === "hendy-empty") setHendyEmpty(true);
       if (id === "tablet") setTablet("menu");
@@ -746,6 +735,20 @@ export function IzakayaScene() {
       for (const k of kuzusuTimers) window.clearTimeout(k);
     };
   }, [zashiki]);
+
+  // タブレットで 飲み物を 押したら、台本の 変数に 名前を 入れて 合図を 出す（コンビニの 商品と 同じ 形）
+  useEffect(
+    () =>
+      questEvents.on((name) => {
+        if (usePlay.getState().waitingFor !== TABLET_CHOSEN) return;
+        const hit = TABLET_ITEMS.find((it) => name === `click:${it.id}`);
+        if (!hit) return;
+        usePlay.setState((s) => ({ vars: { ...s.vars, nomimono: label(hit.key) } }));
+        // 台本は いま「click:tablet-…」を 受け取って、待ち直す ところ。待ち直した あとに 合図を 出す
+        window.setTimeout(() => questEvents.emit(TABLET_CHOSEN), 0);
+      }),
+    [],
+  );
 
   // 自分の 足（座敷: げた箱に くつを 入れたら くつした。座ると 正座 → くずす）。ほかの 場面では もどす
   const floorOf = (i: number): FloorSit | null =>
@@ -782,11 +785,7 @@ export function IzakayaScene() {
   const showGeta = useWaiting("getabako");
   const showRoomDoor = useWaiting("zashiki-door");
   const focus = usePlay((s) => s.focus);
-  const pickToast = useWaiting("toast-low");
-  const pickSalad = useWaiting("salad");
-  const pickPlate = useWaiting("plate-b3");
-  const pickGlass = useWaiting(`glass-${EMPTY_PICK}`);
-  const pickTablet = useWaiting("tablet-ginger");
+  const pickTablet = usePlay((s) => s.waitingFor === TABLET_CHOSEN);
   const pickTabletMenu = useWaiting("tablet-drinks");
 
   const geo = useMemo(() => roomGeometry(zashiki), [zashiki]);
@@ -1189,64 +1188,28 @@ export function IzakayaScene() {
             />
           );
         })}
-      {/* 空の グラスを 探す（§3-7）: 自分の ほかの グラスを 押せる（正解は ヘンディさんの 空の グラス） */}
-      {drinks &&
-        GLASS_PICK.map((id) => {
-          const s = seat(id);
-          return (
-            <Interactable
-              key={id}
-              id={`glass-${id}`}
-              marker={[s.glass[0], TOP_Y + 0.3, s.glass[2]]}
-              disabled={!pickGlass}
-            >
-              <mesh position={[s.glass[0], TOP_Y + 0.08, s.glass[2]]}>
-                <boxGeometry args={[0.16, 0.2, 0.16]} />
-                <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-              </mesh>
-            </Interactable>
-          );
-        })}
-      {/* 部長と 乾杯（§3-7）: 自分の グラスを 出せる 3つの 高さ（うすい グラスと 光る 輪） */}
-      {TOAST_LEVEL_IDS.map((lv) => (
-        <ToastPick key={lv} level={lv} geo={tea} on={pickToast} />
-      ))}
-      {/* 大皿の サラダと 取り皿（§3-7）。サラダを 押すと 取り分ける。取り皿を 押して、だれに 先に 入れるかを 選ぶ */}
+      {/* 大皿の サラダと 取り皿（§3-7）。どう 取るかは 台本で 選ぶ。みんなの 皿に のったら、大皿は 少し 減る */}
       {salad && (
         <>
-          <Interactable
-            id="salad"
-            marker={[SALAD_POS[0], TOP_Y + 0.32, SALAD_POS[2]]}
-            disabled={!pickSalad}
-          >
+          <mesh
+            geometry={saladBowl}
+            material={FLAT}
+            position={SALAD_POS}
+            scale={served ? [1, 0.7, 1] : 1}
+            raycast={() => null}
+          />
+          {SEATS.map((s) => (
             <mesh
-              geometry={saladBowl}
+              key={s.id}
+              geometry={served ? plateFull : plateEmpty}
               material={FLAT}
-              position={SALAD_POS}
-              scale={served === "all" ? [1, 0.7, 1] : 1}
+              position={plateAt(s)}
+              raycast={() => null}
             />
-          </Interactable>
-          {SEATS.map((s) => {
-            const full = served === "all" || (served === "boss" && s.id === BACK_SEAT.id);
-            const at = plateAt(s);
-            return (
-              <Interactable
-                key={s.id}
-                id={`plate-${s.id}`}
-                marker={[at[0], TOP_Y + 0.22, at[2]]}
-                disabled={!pickPlate}
-              >
-                <mesh geometry={full ? plateFull : plateEmpty} material={FLAT} position={at} />
-                <mesh position={[at[0], TOP_Y + 0.04, at[2]]}>
-                  <boxGeometry args={[0.18, 0.08, 0.18]} />
-                  <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-                </mesh>
-              </Interactable>
-            );
-          })}
+          ))}
         </>
       )}
-      {/* 注文の タブレット（§3-7）。飲み物の 名前を 押して 注文する（字は 3D の 中に 書く。必ず守るルール10） */}
+      {/* 注文の タブレット（§3-7）。自分の 飲み物の 名前を 押して 注文する（字は 3D の 中に 書く。必ず守るルール10） */}
       {tablet !== "off" && (
         <OrderTablet
           page={tablet === "menu" ? "menu" : "drinks"}
@@ -1322,12 +1285,6 @@ export function IzakayaScene() {
               <meshBasicMaterial transparent opacity={0} depthWrite={false} />
             </mesh>
           </Interactable>
-          <WhySpot
-            why="zabuton"
-            position={[ZA_SPARE[0], ZA_H + 0.13, ZA_SPARE[2]]}
-            size={[0.56, 0.26, 0.56]}
-            markerUp={0.2}
-          />
         </>
       )}
       {/* 日本の なぜ？（自分の 席の おしぼり） */}
@@ -2030,48 +1987,6 @@ function roomGeometry(zashiki = false): THREE.BufferGeometry {
     ]),
   ];
   return mergeArt(parts);
-}
-
-/**
- * 部長と 乾杯する ときに 自分の グラスを 出せる 高さ（§3-7）。押せる 間だけ、うすい 水色の グラスと 光る 印を 出す。
- * 部長の グラスより 上（high）・同じ（same）・少し 下（low）。
- */
-function ToastPick({
-  level,
-  geo,
-  on,
-}: {
-  level: ToastLevel;
-  geo: THREE.BufferGeometry;
-  on: boolean;
-}) {
-  const at = toastPickAt(level);
-  const ref = useRef<THREE.Mesh>(null);
-  useFrame((s) => {
-    const m = ref.current;
-    if (!m) return;
-    const mat = m.material as THREE.MeshBasicMaterial;
-    mat.opacity = 0.35 + Math.sin(s.clock.elapsedTime * 4) * 0.12;
-  });
-  return (
-    <Interactable id={`toast-${level}`} marker={[at[0], at[1] + 0.28, at[2]]} disabled={!on}>
-      {on && (
-        <mesh ref={ref} geometry={geo} position={at} raycast={() => null}>
-          <meshBasicMaterial
-            color="#7ff6ff"
-            transparent
-            opacity={0.4}
-            depthWrite={false}
-            toneMapped={false}
-          />
-        </mesh>
-      )}
-      <mesh position={[at[0], at[1] + 0.075, at[2]]}>
-        <boxGeometry args={[0.12, 0.15, 0.12]} />
-        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-      </mesh>
-    </Interactable>
-  );
 }
 
 /** タブレットの ボタン i の まん中と 大きさ（u・v: 画面の まん中から の m）。 */

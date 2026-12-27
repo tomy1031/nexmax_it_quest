@@ -40,7 +40,6 @@
         { "t": "focus", "target": "listen-chorei-test" },
         { "t": "panel", "id": "listening-lines", "mode": "chorei-test" },
         { "t": "focus", "target": "hendy" },
-        { "t": "say", "who": "hendy", "text": "滝の 地図は、テストの 段です。" },
         { "t": "say", "who": "hendy", "text": "確かめる ことを「テスト項目」と 言います。" },
         { "t": "say", "who": "hendy", "text": "どう なれば 正しいかが「期待」です。" },
         { "t": "unfocus" },
@@ -71,7 +70,7 @@
         { "t": "panel", "id": "ai", "mode": "test-koumoku" },
         { "t": "unfocus" },
         { "t": "focus", "target": "hendy" },
-        { "t": "panel", "id": "tsutaeru", "mode": "ai-test" },
+        { "t": "say", "who": "hendy", "text": "AIは「まで」を よく まちがえます。" },
         {
           "t": "by-var",
           "var": "kiita-nanide",
@@ -185,7 +184,6 @@
           ],
           "unset": []
         },
-        { "t": "tip", "id": "test-yamada" },
         { "t": "unfocus" },
         {
           "t": "objective",

@@ -1,5 +1,11 @@
 import { ADMIN_STAGES } from "@/app/admin/stages";
-import { classOpenAreas, stageStates, type SavedStages, type StageState } from "@/app/stage-order";
+import {
+  classOpenAreas,
+  stageOrderFor,
+  stageStates,
+  type SavedStages,
+  type StageState,
+} from "@/app/stage-order";
 import { isLocked } from "@/lib/progress-rules";
 import { renamedSection } from "@/lib/section-splits";
 import type { UiKey } from "@/lib/t";
@@ -30,7 +36,7 @@ export function nextRequiredStage(
   openUntil: Record<string, string> | null,
   { afterStageId, unlockAll = false, sectionExempt = false }: NextOptions = {},
 ): RequiredStageLink | null {
-  const states = stageStates(saved, unlockAll, classOpenAreas(openUntil));
+  const states = stageStates(saved, unlockAll, classOpenAreas(openUntil), stageOrderFor(openUntil));
   let next: StageState | undefined;
   if (afterStageId !== undefined) {
     const current = states.findIndex(

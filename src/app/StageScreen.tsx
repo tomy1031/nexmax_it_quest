@@ -11,8 +11,6 @@ import nomikaiAdvJson from "@content/stages/nomikai-adv.json";
 import konbiniJson from "@content/stages/konbini.json";
 import supermarketJson from "@content/stages/supermarket.json";
 import kusuriJson from "@content/stages/kusuri.json";
-import yakushoJson from "@content/stages/yakusho.json";
-import ginkoJson from "@content/stages/ginko.json";
 import hyakkinJson from "@content/stages/hyakkin.json";
 import hankoJson from "@content/stages/hanko.json";
 import gomiJson from "@content/stages/gomi.json";
@@ -27,7 +25,6 @@ import byoinJson from "@content/stages/byoin.json";
 import bosaiJson from "@content/stages/bosai.json";
 import taifuJson from "@content/stages/taifu.json";
 import shuchoJson from "@content/stages/shucho.json";
-import nenmatsuJson from "@content/stages/nenmatsu.json";
 import yubinJson from "@content/stages/yubin.json";
 import emsJson from "@content/stages/ems.json";
 import skillsheetJson from "@content/stages/skillsheet.json";
@@ -40,10 +37,8 @@ import kyuryoJson from "@content/stages/kyuryo.json";
 import keihiJson from "@content/stages/keihi.json";
 import kenshinJson from "@content/stages/kenshin.json";
 import heyaJson from "@content/stages/heya.json";
-import kintaiJson from "@content/stages/kintai.json";
 import horensoJson from "@content/stages/horenso.json";
 import yukyuJson from "@content/stages/yukyu.json";
-import toritsugiJson from "@content/stages/toritsugi.json";
 import kaerimichiJson from "@content/stages/kaerimichi.json";
 import ameJson from "@content/stages/ame.json";
 import lunchAdvJson from "@content/stages/lunch-adv.json";
@@ -59,7 +54,6 @@ import securityJson from "@content/stages/security.json";
 import security2Json from "@content/stages/security2.json";
 import denwaAdvJson from "@content/stages/denwa-adv.json";
 import shitsumonAdvJson from "@content/stages/shitsumon-adv.json";
-import stage3AdvJson from "@content/stages/stage3-adv.json";
 import idoShiruJson from "@content/stages/ido-shiru.json";
 import aobaSeiriJson from "@content/stages/aoba-seiri.json";
 import aobaMiseruJson from "@content/stages/aoba-miseru.json";
@@ -76,7 +70,10 @@ import idoReleaseJson from "@content/stages/ido-release.json";
 import mitsumoriJson from "@content/stages/mitsumori.json";
 import youkenJson from "@content/stages/youken.json";
 import type { StageFile } from "@/content/schema";
-import { isDevTools } from "@/lib/env";
+import { isStageHidden } from "@/app/stage-order";
+import { useAppSettings } from "@/lib/app-settings";
+import { useAuth } from "@/lib/auth";
+import { isDevTools, isSupabaseConfigured } from "@/lib/env";
 import { t } from "@/lib/t";
 import { questEvents } from "@/stages/events";
 import { playActions, probes, usePlay } from "@/stages/play-store";
@@ -106,8 +103,6 @@ const STAGES: Record<string, StageFile> = {
   supermarket: supermarketJson as StageFile,
   kusuri: kusuriJson as StageFile,
   byoin: byoinJson as StageFile,
-  yakusho: yakushoJson as StageFile,
-  ginko: ginkoJson as StageFile,
   hyakkin: hyakkinJson as StageFile,
   hanko: hankoJson as StageFile,
   gomi: gomiJson as StageFile,
@@ -121,7 +116,6 @@ const STAGES: Record<string, StageFile> = {
   bosai: bosaiJson as StageFile,
   taifu: taifuJson as StageFile,
   shucho: shuchoJson as StageFile,
-  nenmatsu: nenmatsuJson as StageFile,
   yubin: yubinJson as StageFile,
   ems: emsJson as StageFile,
   skillsheet: skillsheetJson as StageFile,
@@ -139,10 +133,8 @@ const STAGES: Record<string, StageFile> = {
   keihi: keihiJson as StageFile,
   kenshin: kenshinJson as StageFile,
   heya: heyaJson as StageFile,
-  kintai: kintaiJson as StageFile,
   horenso: horensoJson as StageFile,
   yukyu: yukyuJson as StageFile,
-  toritsugi: toritsugiJson as StageFile,
   kaerimichi: kaerimichiJson as StageFile,
   ame: ameJson as StageFile,
   shogai: shogaiJson as StageFile,
@@ -157,7 +149,6 @@ const STAGES: Record<string, StageFile> = {
   security2: security2Json as StageFile,
   "denwa-adv": denwaAdvJson as StageFile,
   "shitsumon-adv": shitsumonAdvJson as StageFile,
-  "stage3-adv": stage3AdvJson as StageFile,
   "aoba-seiri": aobaSeiriJson as StageFile,
   "aoba-miseru": aobaMiseruJson as StageFile,
   "aoba-uchiawase": aobaUchiawaseJson as StageFile,
@@ -204,6 +195,19 @@ export default function StageScreen({ stageId }: { stageId: string }) {
   const params = useMemo(() => new URLSearchParams(search), [search]);
   const from = params.get("from") ?? undefined;
   const fast = isDevTools && params.get("fast") === "1";
+  // 先生が 隠した ステージ（05_先生の画面.md §16）。住所を 知って いても 入れない（管理者は 中を 見られる）
+  const isAdmin = useAuth((s) => s.isAdmin);
+  const openUntil = useAppSettings((s) => s.openUntil);
+  const hidden = !isAdmin && !fast && isStageHidden(openUntil, stageId);
+  useEffect(() => {
+    if (!hidden) return;
+    // 設定を まだ 読んで いない ときは 少し 待つ（先生が「表示」に した ステージを、開き直した 人から 閉じない）
+    const id = window.setTimeout(
+      () => navigate("/stages", { replace: true }),
+      openUntil === null && isSupabaseConfigured ? 3000 : 0,
+    );
+    return () => window.clearTimeout(id);
+  }, [hidden, openUntil, navigate]);
   const [gl] = useState(webglOk);
   // 修了証から次の仕事へ・体験を飛ばすときは、同じ Canvas のまま sceneKey が 1 に戻る。
   const [drawn, setDrawn] = useState<string | null>(null);
@@ -219,11 +223,11 @@ export default function StageScreen({ stageId }: { stageId: string }) {
   );
 
   useEffect(() => {
-    if (!stage || !gl) return;
+    if (!stage || !gl || hidden) return;
     const runner = new StageRunner({ stage, startSection: from, fast });
     void runner.run();
     return () => runner.stop();
-  }, [stage, from, fast, gl]);
+  }, [stage, from, fast, gl, hidden]);
 
   // テストと開発のための道具（ブラウザの自動操作から、クリックの代わりに合図を送る）
   useEffect(() => {
@@ -258,7 +262,7 @@ export default function StageScreen({ stageId }: { stageId: string }) {
     };
   }, [fast]);
 
-  if (!stage) return null;
+  if (!stage || hidden) return null;
   if (!gl) {
     return (
       <main className="grid h-full place-items-center p-6 text-center text-xl font-bold">

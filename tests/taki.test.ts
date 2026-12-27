@@ -26,7 +26,7 @@ interface StageJson {
 }
 /** 配属より 前に 遊ぶ ステージ（地図は まだ 無い）。 */
 const BEFORE =
-  "stage1 hanami stage2 ticket security security2 irai ame shitsumon shitsumon-adv nippo kintai horenso skillsheet kisha kyoto".split(
+  "stage1 hanami stage2 ticket security security2 irai ame shitsumon shitsumon-adv nippo horenso skillsheet kisha kyoto".split(
     " ",
   );
 
@@ -162,7 +162,7 @@ describe("かべの 滝の 地図", () => {
     const later = readdirSync("content/stages")
       .map((f) => JSON.parse(readFileSync(`content/stages/${f}`, "utf8")) as StageJson)
       // 取り次ぎは 2026-12-24 に 道から 外した（src/app/stage-order.ts の LEGACY_TORITSUGI）
-      .filter((s) => !BEFORE.includes(s.id) && s.id !== "toritsugi");
+      .filter((s) => !BEFORE.includes(s.id));
     const none = later.flatMap((s) =>
       s.sections
         .filter((x) => x.scene === "office-floor" && !markOf(s.id, x.id))

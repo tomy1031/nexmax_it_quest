@@ -816,18 +816,8 @@ async function main() {
           ["02_site", "skillsheet", "s04-renshu", "research", "neon", "research"],
           ["03_mou", "skillsheet", "s04-renshu", "talk", "mensetsu-renshu-mou", "talk-write"],
           ["04_mtg", "youken", "s04b-renshu", "talk", "mtg-renshu", "talk-typed-start"],
-          ["05_dare", "youken", "s04b-renshu", "marine", "dare", "marine"],
           ["06_mtg_mou", "youken", "s04b-renshu", "talk", "mtg-renshu-mou", "talk-typed-start"],
-          ["07_compe", "ido-kikaku", "s04-renshu", "talk", "compe-renshu", "talk-typed-start"],
-          ["08_shirabeta", "ido-kikaku", "s04-renshu", "marine", "shirabeta", "marine"],
-          [
-            "09_compe_mou",
-            "ido-kikaku",
-            "s04-renshu",
-            "talk",
-            "compe-renshu-mou",
-            "talk-typed-start",
-          ],
+          ["07_yamada", "ido-compe", "s02-junbi", "marine", "yamada", "marine"],
         ]) {
           await page.goto(`${baseUrl}/stage/${stage}?fast=1&from=${from}`, {
             waitUntil: "domcontentloaded",
@@ -1029,7 +1019,7 @@ async function main() {
         await checkScreen(`${k}_sp`);
         await page.setViewportSize({ width: 1280, height: 720 });
       }
-      await openStagePanel("youken", "talk", "panya-kakunin", "talk-write");
+      await openStagePanel("youken", "talk", "panya-kakunin", "talk-typed-start");
       await checkScreen("20m8_panya_kakunin");
     }
     /** 会社の AIと 働く 画面（docs/design/31_AIと働く.md）。消す・頼む・見つける・話すを、PCと スマホの 縦で 見る。 */
@@ -1046,8 +1036,7 @@ async function main() {
         for (const [stage, id, tell] of [
           ["ticket", "ticket-naosu", "ai-ticket"],
           ["security", "security-kesu", null],
-          ["test", "test-koumoku", "ai-test"],
-          ["youken", "youken-matome", "ai-youken"],
+          ["test", "test-koumoku", null],
           ["irai", null, "ai-irai"],
           ["shiyosho", null, "ai-neon"],
         ]) {
@@ -1337,17 +1326,15 @@ async function main() {
       ["youken", "s07-youken", "nagare"],
       ["youken", "s07-youken", "youken"],
       ["youken", "s07-youken", "goui"],
-      ["mitsumori", "s02-gamen", "yominaosu"],
-      ["mitsumori", "s02-gamen", "gamen"],
-      ["mitsumori", "s02-gamen", "tsunagu"],
-      ["mitsumori", "s02-gamen", "shisaku"],
-      ["mitsumori", "s02-gamen", "hani"],
-      ["mitsumori", "s02-gamen", "poker"],
-      ["mitsumori", "s02-gamen", "kingaku"],
-      ["mitsumori", "s02-gamen", "koeta"],
-      ["mitsumori", "s02-gamen", "modoru"],
+      ["mitsumori", "s08-poker", "modoru"],
+      ["mitsumori", "s08-poker", "shisaku"],
+      ["mitsumori", "s08-poker", "poker"],
+      ["mitsumori", "s08-poker", "kingaku"],
+      ["mitsumori", "s08-poker", "soudan"],
+      ["mitsumori", "s08-poker", "koeta"],
+      ["mitsumori", "s08-poker", "anc"],
     ]) {
-      if (mode === "nagare" || mode === "yominaosu") {
+      if (mode === "nagare" || mode === "modoru") {
         await page.goto(`${baseUrl}/stage/${stage}?fast=1&from=${from}`, { waitUntil: "load" });
         await page.waitForFunction(() => {
           const p = window.__quest?.play();
@@ -1483,14 +1470,13 @@ async function main() {
     // 33. ステージの 大きい パネル（上の 段の ボタンと 重ならない）
     for (const [name, url, id, mode] of [
       ["33_panel_mail", "/stage/mail?fast=1", "mail", "kouho"],
-      ["33b_panel_nmchat", "/stage/stage1?fast=1&from=s02-nmchat", "nmchat", undefined],
+      ["33b_panel_nmchat", "/stage/stage1?fast=1&from=s00-yoru", "nmchat", undefined],
       ["33c_panel_test", "/stage/test?fast=1", "incident", "aoba-reserve:yaru"],
       ["33d_panel_test_koumoku", "/stage/test?fast=1", "incident", "aoba-reserve:koumoku"],
       ["33e_panel_kikaku", "/stage/ido-kikaku?fast=1", "ido-plan", "story"],
       ["33f_panel_kikaku_price", "/stage/ido-kikaku?fast=1", "ido-plan", "price"],
       ["33g_panel_youken", "/stage/youken?fast=1", "youken", "mail"],
       // 自分で 話す・自分で 打つ 練習（docs/design/09 §7-8・§10-6・§12-9・§11-8、08 §5-8）
-      ["33h_panel_morning_thanks", "/stage/toritsugi?fast=1", "talk", "morning-thanks"],
       ["33i_panel_tsukaimichi", "/stage/kyuryo?fast=1", "talk", "kyuryo-tsukaimichi"],
       ["33j_panel_terminal_type", "/stage/shitsumon-adv?fast=1", "shitsumon", "aoba-port:fix"],
       ["33k_panel_code_fix", "/stage/review?fast=1", "mypull", "contact-fix:fix"],
@@ -1498,7 +1484,7 @@ async function main() {
       // 生活の ステージ2（docs/design/25_生活のステージ2.md）の 部屋・経費・健診の 作業の 画面（kurashi の 作業は 25）
       ["34_02_heya_joken", "/stage/heya?fast=1", "tsutaeru", "heya-joken"],
       ["34_03_heya_madori", "/stage/heya?fast=1", "seikatsu", "heya:madori"],
-      ["34_05_heya_okane", "/stage/heya?fast=1", "seikatsu", "heya:okane"],
+      ["34_05_heya_okane", "/stage/heya?fast=1", "seikatsu", "heya:okane-a"],
       ["34_07_keihi_rireki", "/stage/keihi?fast=1", "seikatsu", "keihi:rireki"],
       ["34_08_keihi_shinsei", "/stage/keihi?fast=1", "seikatsu", "keihi:shinsei"],
       ["34_09_keihi_modori", "/stage/keihi?fast=1", "seikatsu", "keihi:modori"],
@@ -1543,7 +1529,7 @@ async function main() {
     await page.waitForTimeout(500);
     await checkScreen("06_certificate");
 
-    // 19. 単語 セット（20語の 一覧・単語 テスト・点。docs/design/04_ことばと読む補助.md §12）
+    // 19. 単語 セット（12語の 一覧・単語 テスト・点。docs/design/04_ことばと読む補助.md §12）
     await page.goto(`${baseUrl}/words/w1`, { waitUntil: "load" });
     await page.waitForSelector('[data-testid="wset-list"]');
     await checkScreen("19_word_set");

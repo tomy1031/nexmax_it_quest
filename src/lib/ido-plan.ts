@@ -119,11 +119,37 @@ export function storyOk(story: readonly string[]): boolean {
   return judgeIdoStoryRule(story).miss === null;
 }
 
-/** タブごとに、終わったか（ステージの「次へ」と、タブの ✓）。okIds は 確かめて OK に なった スポット。 */
-export function tabDone(plan: IdoPlan, tab: IdoTab, okIds: ReadonlySet<string>): boolean {
+/** ステージで 学生が 書く 物語の 数（ほかの スポットには、あとで 事実の カードの 文が 入る）。 */
+export const IDO_STORY_NEED = 2;
+
+/** まだ 書いて いない スポットに、事実の カードの 文を 入れる（学生が 書いた 物は 変えない）。 */
+export function withFactStories(
+  plan: IdoPlan,
+  facts: readonly { id: string; text: string; more?: string }[],
+): IdoPlan {
+  return {
+    ...plan,
+    spots: plan.spots.map((s) => {
+      const f = facts.find((x) => x.id === s.id);
+      if (!f || s.story.some((l) => l.trim())) return s;
+      return { ...s, story: f.more ? [f.text, f.more] : [f.text] };
+    }),
+  };
+}
+
+/** タブごとに、終わったか（ステージの「次へ」と、タブの ✓）。okIds は 確かめて OK に なった スポット。need は 書く 物語の 数（無ければ 全部）。 */
+export function tabDone(
+  plan: IdoPlan,
+  tab: IdoTab,
+  okIds: ReadonlySet<string>,
+  need: number = IDO_SPOT_MAX,
+): boolean {
   switch (tab) {
     case "story":
-      return plan.spots.length > 0 && plan.spots.every((s) => okIds.has(s.id));
+      return (
+        plan.spots.length > 0 &&
+        plan.spots.filter((s) => okIds.has(s.id)).length >= Math.min(need, plan.spots.length)
+      );
     case "free":
       return plan.spots.some((s) => s.id === plan.freeSpotId);
     case "price":

@@ -203,6 +203,12 @@ export async function runLife(
       .flatMap((s) => s.beats)
       .find((b) => b.t === "choice" && b.prompt === prompt)!
       .options!.findIndex((x) => x.correct);
+  /** どれを 選んでも 進む 問い（好み・予想）。まちがいは 無い。 */
+  const free = (prompt: string) =>
+    stage.sections
+      .flatMap((s) => s.beats)
+      .find((b) => b.t === "choice" && b.prompt === prompt)!
+      .options!.every((x) => x.correct);
   const shot = (name: string) => page.screenshot({ path: `${SHOTS}/${o.id}-${name}.png` });
   const seen = new Set<string>();
   const once = (k: string) => !seen.has(k) && Boolean(seen.add(k));
@@ -268,6 +274,7 @@ export async function runLife(
         await shot(`choice-${wrongChoice.size}`);
         await page.getByTestId(`choice-${right === 0 ? 1 : 0}`).click();
         await page.waitForTimeout(500);
+        if (free(key)) continue;
         expect((await play(page)).verdict?.ok).toBe(false);
       } else {
         await page.getByTestId(`choice-${right}`).click();

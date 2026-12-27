@@ -95,54 +95,6 @@
     ],
     "questions": [
       {
-        "question": "IDOは、何の アプリですか。",
-        "line": 1,
-        "picture": {
-          "options": [
-            {
-              "id": "ryori",
-              "label": "料理の アプリ",
-              "icons": ["📱", "🍳"]
-            },
-            {
-              "id": "okane",
-              "label": "お金の アプリ",
-              "icons": ["📱", "💴"]
-            },
-            {
-              "id": "kanko",
-              "label": "観光の アプリ",
-              "icons": ["📱", "🏯"]
-            }
-          ],
-          "answer": "kanko"
-        }
-      },
-      {
-        "question": "1つ目の 物語は、いくらですか。",
-        "line": 3,
-        "picture": {
-          "options": [
-            {
-              "id": "yuryo",
-              "label": "お金が いる",
-              "image": "/img/words/yuryo.webp"
-            },
-            {
-              "id": "hangaku",
-              "label": "半額",
-              "image": "/img/words/hangaku.webp"
-            },
-            {
-              "id": "muryo",
-              "label": "無料",
-              "image": "/img/words/muryo.webp"
-            }
-          ],
-          "answer": "muryo"
-        }
-      },
-      {
         "question": "チケットを 買うと、どう なりますか。",
         "line": 4,
         "picture": {

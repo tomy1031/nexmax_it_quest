@@ -5,8 +5,6 @@ import {
   reportOk,
   sickReportCheck,
 } from "@/lib/report-check";
-import { dressReasonOk } from "@/lib/dress-code";
-import dress from "@content/dress-code.json";
 
 describe("到着は事実。予定・否定・別の意味は区別する", () => {
   it.each([
@@ -68,25 +66,6 @@ describe("体調不良の報告はおわび、体調、休むことを別々に�
     ["すみません、熱があります。", "absence"],
   ])("%s", (text, result) => expect(sickReportCheck(text!)).toBe(result));
 });
-describe("4月10日：客先への訪問と来客を区別する", () => {
-  it.each([
-    "お客さまの 会社へ 行く から、スーツです。",
-    "おきゃくさまのかいしゃにいくからです。",
-    "お客様を訪問するためです。",
-    "客先に伺います。",
-    "お客さんに会うから。",
-    "I meet a Customer.",
-  ])("%s", (text) => expect(dressReasonOk(text, dress.write.keys)).toBe(true));
-  it.each([
-    "お客さまが来るからです",
-    "お客さまが会社に来ます。",
-    "おきゃくさまがくるからです。",
-    "お客さまの会社には行きません。",
-    "お客さま",
-    "お客さまはスーツを着ます。",
-  ])("%s", (text) => expect(dressReasonOk(text, dress.write.keys)).toBe(false));
-});
-
 describe("朝と帰りの駅を区別する", () => {
   it("場所と到着の両方を確認する", () => {
     expect(arrivalReportCheck("阿波座駅に着きました。", false)).toBe("ok");

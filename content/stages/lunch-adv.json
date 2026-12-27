@@ -268,10 +268,6 @@
                 "text": "%food%は、わたしが 食べますよ。"
               },
               {
-                "t": "tip",
-                "id": "kaerarenai"
-              },
-              {
                 "t": "say",
                 "who": "hendy",
                 "text": "ほかの 料理も、たのみましょう。"

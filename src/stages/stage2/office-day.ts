@@ -105,7 +105,7 @@ const SWEETS: Record<string, OfficeSweets> = {
   "04-26": "kashiwamochi",
   "05-25": "yatsuhashi",
   "07-05": "cookie",
-  "08-30": "cookie",
+  "09-02": "cookie",
   "11-19": "manju",
 };
 

@@ -186,8 +186,8 @@
         {
           "t": "say",
           "who": "nexmax",
-          "pose": "guide",
-          "text": "だれが 何を 持って 行くか、分けましょう。"
+          "text": "持って 行く 物を、みんなに 知らせましょう。",
+          "pose": "guide"
         },
         {
           "t": "panel",
@@ -604,29 +604,38 @@
         },
         {
           "t": "choice",
-          "prompt": "ここの 桜は、どうして いっしょに 咲きますか。",
+          "prompt": "どうして、いっしょに 咲くと 思いますか。",
           "options": [
             {
-              "text": "公園の 人が、毎日 数えるから",
+              "text": "同じ 日に 植えたから",
+              "correct": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。人は 花を 咲かせる ことが できません。"
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "植えた 日が ちがっても、いっしょに 咲きます。"
                 }
               ]
             },
             {
-              "text": "もとは 同じ 1本の 木だから",
-              "correct": true
-            },
-            {
-              "text": "となりの 木を 見て いるから",
+              "text": "暖かく なったから",
+              "correct": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。木は となりを 見る ことが できません。"
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "そうですね。でも、理由は もう 1つ あります。"
+                }
+              ]
+            },
+            {
+              "text": "木が よく 似て いるから",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "いい 所を 見ましたね。どうして 似て いるか……。"
                 }
               ]
             }
@@ -820,35 +829,44 @@
           "prompt": "ごみ袋を どう しますか。",
           "options": [
             {
-              "text": "木の 下に おいて 帰る",
+              "text": "「わたしが 持って 帰ります。」",
+              "correct": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。看板に「持ち帰って ください」と ありました。"
+                  "t": "say",
+                  "who": "me",
+                  "text": "わたしが 持って 帰ります。"
+                },
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "ありがとう。助かります。"
                 }
               ]
             },
             {
-              "text": "鳥に あげる",
+              "text": "「みんなで 分けましょう。」",
+              "correct": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。袋は 食べ物では ありません。鳥に あぶないです。"
+                  "t": "say",
+                  "who": "me",
+                  "text": "みんなで 分けて、持って 帰りましょう。"
+                },
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "いいですね。わたしも 1つ 持ちます。"
                 }
               ]
-            },
-            {
-              "text": "家に 持って 帰る",
-              "correct": true
             }
           ]
         },
         {
-          "t": "verdict",
-          "ok": true,
-          "text": "正解！ 家で 分けて、ごみの 日に 出します。"
+          "t": "say",
+          "who": "nexmax",
+          "text": "家で 分けて、ごみの 日に 出します。",
+          "pose": "guide"
         },
         {
           "t": "objective",

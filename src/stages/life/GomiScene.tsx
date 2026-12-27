@@ -399,13 +399,6 @@ export function GomiScene() {
           </mesh>
         </group>
       </Interactable>
-      {st.bag === "down" && (
-        <WhySpot
-          why="fukuro-mieru"
-          position={[BAG_DOWN[0], 0.35, BAG_DOWN[2]]}
-          size={[0.5, 0.65, 0.45]}
-        />
-      )}
 
       {/* スマホ（今日の 曜日） */}
       {st.phone && <Phone />}

@@ -35,22 +35,18 @@ test("メニューの文法ノートで課・例文・比較用法を選べる",
   const cards = book.locator("[data-match]");
   const exact = book.locator('[data-match="exact"]');
   const select = book.getByTestId("grammar-lesson");
-  await expect(cards).toHaveCount(81);
-  await expect(exact).toHaveCount(72);
+  await expect(cards).toHaveCount(78);
+  await expect(exact).toHaveCount(70);
   await expect(book.locator("ruby rt").first()).toBeAttached();
   await book.getByTestId("grammar-level-N3").click();
   await expect(cards).toHaveCount(2);
   await select.selectOption("first");
   await expect(cards).toHaveCount(36);
   await select.selectOption("second");
-  await expect(cards).toHaveCount(36);
+  await expect(cards).toHaveCount(34);
   await select.selectOption("26");
   await expect(exact).toHaveCount(2);
   await expect(book.getByTestId("grammar-card-te-itadakemasuka")).toHaveAttribute(
-    "data-match",
-    "related",
-  );
-  await expect(book.getByTestId("grammar-card-add-te-itadakemasenka")).toHaveAttribute(
     "data-lesson",
     "26",
   );
@@ -59,8 +55,10 @@ test("メニューの文法ノートで課・例文・比較用法を選べる",
   await expect(cards).toHaveCount(1);
   await expect(cards).toHaveAttribute("data-match", "related");
   await select.selectOption("other");
-  await expect(cards).toHaveCount(9);
+  await expect(cards).toHaveCount(8);
   await expect(book.locator("[data-lesson]")).toHaveCount(0);
+  // 照合の 控えの 札（未照合・要文脈）は 学生に 出さない
+  await expect(book).not.toContainText(/照合|文脈/);
   await book.getByTestId("grammar-reset").click();
   await book.getByTestId("grammar-search").fill("〜そうです");
   await expect(book.getByTestId("grammar-card-souda-yousu")).toHaveAttribute("data-lesson", "43");
@@ -68,7 +66,7 @@ test("メニューの文法ノートで課・例文・比較用法を選べる",
   await book.getByTestId("grammar-search").fill("zzzzzzzzz");
   await expect(cards).toHaveCount(0);
   await book.getByTestId("grammar-reset").click();
-  await expect(cards).toHaveCount(81);
+  await expect(cards).toHaveCount(78);
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await book.getByTestId("grammar-toggle").click();

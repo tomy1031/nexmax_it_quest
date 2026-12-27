@@ -169,25 +169,19 @@
           "else": {
             "click:seat-back": [
               {
-                "t": "verdict",
-                "ok": false,
-                "text": "不正解。おくの 席は、部長の 席です。"
-              },
-              {
                 "t": "focus",
                 "target": "seat-back"
               },
               {
                 "t": "say",
-                "who": "nexmax",
-                "pose": "guide",
-                "text": "入口から 遠い 席を「上座」と 言います。"
+                "who": "hendy",
+                "text": "そこは、あとで 部長が 座ります。"
               },
               {
                 "t": "say",
                 "who": "nexmax",
-                "pose": "guide",
-                "text": "ここには、あとで 部長が 座ります。"
+                "text": "入口から 遠い 席を「上座」と 言います。",
+                "pose": "guide"
               },
               {
                 "t": "unfocus"
@@ -195,32 +189,28 @@
               {
                 "t": "say",
                 "who": "nexmax",
-                "pose": "guide",
-                "text": "入口に 近い 席を 選びましょう。"
+                "text": "上座は、部長や お客様の 席です。",
+                "pose": "guide"
               }
             ],
             "click:seat-mid": [
               {
-                "t": "verdict",
-                "ok": false,
-                "text": "おしい。もっと 入口に 近い 席が あります。"
+                "t": "say",
+                "who": "nexmax",
+                "text": "ここは、あとで 来る 人の 席です。",
+                "pose": "guide"
               },
               {
                 "t": "say",
                 "who": "nexmax",
-                "pose": "guide",
-                "text": "新しい 人は、入口に 近い 席に 座る ことが 多いです。"
+                "text": "新しい 人は、入口に 近い 席に 座る ことが 多いです。",
+                "pose": "guide"
               }
             ]
           }
         },
         {
           "t": "clear-objective"
-        },
-        {
-          "t": "verdict",
-          "ok": true,
-          "text": "正解。入口に 近い 席です。"
         },
         {
           "t": "pose",
@@ -234,7 +224,7 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "いい 席を 選びましたね。"
+          "text": "席を 気に しない 会社も 多いですよ。"
         }
       ]
     },
@@ -330,34 +320,54 @@
           "options": [
             {
               "text": "のどが かわいた。すぐ 飲む。",
+              "correct": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。まだ 飲みません。"
+                  "t": "say",
+                  "who": "me",
+                  "text": "いただきます！"
                 },
                 {
                   "t": "say",
-                  "who": "nexmax",
-                  "pose": "guide",
-                  "text": "先に 飲むと、みんなが おどろきます。"
+                  "who": "hendy",
+                  "text": "あ、乾杯は これからですよ。"
                 },
                 {
                   "t": "say",
-                  "who": "nexmax",
-                  "pose": "guide",
-                  "text": "まわりの 人を 見て みましょう。"
+                  "who": "me",
+                  "text": "すみません。少し 待ちます。"
                 }
               ]
             },
             {
-              "text": "みんなの 乾杯まで 待つ。",
+              "text": "まわりの 人を 見る。",
               "correct": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解。乾杯まで 待ちます。"
+                  "t": "say",
+                  "who": "me",
+                  "text": "だれも、まだ 飲んで いません。"
+                },
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "みんなで 乾杯してから、飲みましょう。"
+                }
+              ]
+            },
+            {
+              "text": "「飲んでも いいですか」と 聞く。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "もう 飲んでも いいですか。"
+                },
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "もう 少しです。乾杯してから 飲みましょう。"
                 }
               ]
             }
@@ -481,28 +491,54 @@
           "options": [
             {
               "text": "自分の はしで 取る。",
+              "correct": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "おしい。取りばしが あります。"
+                  "t": "say",
+                  "who": "me",
+                  "text": "いただきます。"
                 },
                 {
                   "t": "say",
-                  "who": "nexmax",
-                  "pose": "guide",
-                  "text": "皿の 横に、長い はしが あります。"
+                  "who": "hendy",
+                  "text": "あ、皿の 横に 長い はしも ありますよ。"
+                },
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "これですか。使って みます。"
                 }
               ]
             },
             {
-              "text": "取りばしで 取る。",
+              "text": "皿の 横の 長い はしで 取る。",
               "correct": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解。取りばしを 使います。"
+                  "t": "say",
+                  "who": "me",
+                  "text": "この 長い はしを 使いますね。"
+                },
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "ありがとう。気が つきますね。"
+                }
+              ]
+            },
+            {
+              "text": "だれかが 取るまで 待つ。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "%nickname%さん、どうぞ 先に 食べて。"
+                },
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "ありがとう ございます。いただきます。"
                 }
               ]
             }
@@ -556,18 +592,23 @@
           "prompt": "最後の 1つです。どう しますか。",
           "options": [
             {
-              "text": "何も 言わないで 食べる。",
+              "text": "そのまま 食べる。",
+              "correct": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "おしい。先に 一言 聞きましょう。"
+                  "t": "say",
+                  "who": "me",
+                  "text": "いただきます！"
                 },
                 {
                   "t": "say",
-                  "who": "nexmax",
-                  "pose": "guide",
-                  "text": "みんなも、食べたいかも しれません。"
+                  "who": "hendy",
+                  "text": "あ、最後の 1つ！"
+                },
+                {
+                  "t": "say",
+                  "who": "boss",
+                  "text": "いいですよ。どうぞ、どうぞ。"
                 }
               ]
             },
@@ -576,9 +617,30 @@
               "correct": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解。先に みんなに 聞きます。"
+                  "t": "panel",
+                  "id": "talk",
+                  "mode": "nomikai-last"
+                }
+              ]
+            },
+            {
+              "text": "取らないで、待つ。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "……だれも 取りませんね。"
+                },
+                {
+                  "t": "say",
+                  "who": "boss",
+                  "text": "では、%nickname%さん、どうぞ。"
+                },
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "いいんですか。いただきます！"
                 }
               ]
             }
@@ -587,11 +649,6 @@
         {
           "t": "tip",
           "id": "enryo-no-katamari"
-        },
-        {
-          "t": "panel",
-          "id": "talk",
-          "mode": "nomikai-last"
         },
         {
           "t": "face",
@@ -683,28 +740,28 @@
           "text": "部長の あいさつを 思い出しましょう。"
         },
         {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "大事なのは、言い方です。"
-        },
-        {
           "t": "choice",
           "prompt": "二次会に さそわれました。どう 答えますか。",
           "options": [
             {
               "text": "「行きません。」",
+              "correct": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "おしい。少し 強い 言い方です。"
+                  "t": "say",
+                  "who": "me",
+                  "text": "行きません。"
+                },
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "そうですか……。分かりました。"
                 },
                 {
                   "t": "say",
                   "who": "nexmax",
-                  "pose": "guide",
-                  "text": "理由と お礼を 言うと、やさしく なります。"
+                  "text": "理由を 言うと、もっと やさしく なります。",
+                  "pose": "guide"
                 }
               ]
             },
@@ -713,15 +770,19 @@
               "correct": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "いい 答えです。行くのも 楽しいです。"
+                  "t": "say",
+                  "who": "me",
+                  "text": "はい、行きたいです。"
                 },
                 {
                   "t": "say",
-                  "who": "nexmax",
-                  "pose": "guide",
-                  "text": "行く ときは、そう 答えましょう。"
+                  "who": "hendy",
+                  "text": "うれしいです！ でも、もう おそいですね。"
+                },
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "二次会は、また 今度に しましょう。"
                 }
               ]
             },
@@ -730,9 +791,14 @@
               "correct": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解。理由を 言って、ていねいに 帰ります。"
+                  "t": "say",
+                  "who": "me",
+                  "text": "明日 早いので、今日は 失礼します。"
+                },
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "分かりました。また 行きましょう。"
                 }
               ]
             }
@@ -745,8 +811,8 @@
         {
           "t": "say",
           "who": "nexmax",
-          "pose": "guide",
-          "text": "ここからは、行かない ときの 練習です。"
+          "text": "ここからは、行かない ときの 練習です。",
+          "pose": "guide"
         },
         {
           "t": "panel",

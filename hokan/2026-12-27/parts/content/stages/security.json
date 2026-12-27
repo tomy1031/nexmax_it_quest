@@ -1,0 +1,216 @@
+[
+  {
+    "path": "/chapters[no=4]",
+    "value": {
+      "no": 4,
+      "title": "すぐ 報告"
+    }
+  },
+  {
+    "path": "/sections[id=s03-password]",
+    "value": {
+      "id": "s03-password",
+      "chapter": 3,
+      "title": "パスワード",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": [
+        "password",
+        "ninsho"
+      ],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "fx",
+          "id": "back"
+        },
+        {
+          "t": "fx",
+          "id": "unlock"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "次は パスワードです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "山田さんの モニターに、何か 貼って あります。"
+        },
+        {
+          "t": "objective",
+          "text": "山田さんの 付せんを 見よう",
+          "target": "sec-sticky",
+          "arrow": true,
+          "hints": [
+            "前の 列の、山田さんの モニターの 黄色い 付せんを クリックしましょう。"
+          ],
+          "ladder": {
+            "words": [
+              "password"
+            ],
+            "look": {
+              "target": "sec-sticky",
+              "text": "前の 列の、山田さんの モニターの 黄色い 付せんを クリックしましょう。"
+            },
+            "near": "あなたの 席の 向かいの モニターです。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:sec-sticky"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "sec-sticky"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "山田さんの パスワードです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "あぶない 所が 3つ あります。"
+        },
+        {
+          "t": "choice",
+          "prompt": "「yamada0415」の いちばん 弱い ところは？",
+          "options": [
+            {
+              "text": "英語の 字が 入って いる。",
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": false,
+                  "text": "不正解です。英語の 字は いいです。何の 字か 見ましょう。"
+                }
+              ]
+            },
+            {
+              "text": "名前と 誕生日で、すぐ 分かる。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "verdict",
+                  "ok": true,
+                  "text": "正解です。名前や 誕生日は、ほかの 人も 知って います。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "2つ目。メールも ポータルも 同じです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "1つ もれると、全部 開けられます。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "3つ目。付せんは、だれでも 読めます。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で パスワードを 作ろう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": [
+            "右の 島の、パソコンが 光って いる 席を クリックしましょう。"
+          ],
+          "ladder": {
+            "words": [
+              "password"
+            ],
+            "look": {
+              "target": "my-desk",
+              "text": "右の 島の、パソコンが 光って いる 席を クリックしましょう。"
+            },
+            "near": "水色に 光って いる 机が、あなたの 席です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "NM ポータルの パスワードを 作ります。"
+        },
+        {
+          "t": "panel",
+          "id": "security",
+          "mode": "password"
+        },
+        {
+          "t": "focus",
+          "target": "sec-phone"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "スマホに 6けたの コードが 来ました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "これが 2段階認証です。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "panel",
+          "id": "security",
+          "mode": "code"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "ログイン できました！"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "この コードは、だれにも 教えません。"
+        },
+        {
+          "t": "tip",
+          "id": "password-tsuyoi"
+        }
+      ]
+    }
+  }
+]

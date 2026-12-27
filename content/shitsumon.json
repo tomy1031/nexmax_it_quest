@@ -88,7 +88,7 @@
         "to": "ヘンディさん",
         "time": "10:42",
         "draft": {
-          "who": "山田さん",
+          "who": "短い 質問",
           "text": "動きません。",
           "reply": "何が 動きませんか？",
           "note": "これでは、ヘンディさんは 答えられません。"
@@ -654,8 +654,9 @@
         "reply": [
           "3000番を 使う プログラムが あります。",
           "PIDは プログラムの 番号です。",
-          "だれの プログラムですか。一緒に 確かめましょう。",
-          "自分だけで 止めないで ください。"
+          "だれの プログラムか、PIDで 調べて ください。",
+          "自分のなら、止めて いいです。",
+          "だれのか 分からない ときは、聞いて ください。"
         ],
         "free": {
           "core": ["jikan", "error", "onegai"],
@@ -779,7 +780,7 @@
           }
         ],
         "then": {
-          "ask": "前に 自分で 動かした APIでした。先輩と 確かめて、その APIを 止めました。3000番は 空きましたか。",
+          "ask": "前に 自分で 動かした APIでした。自分のなので、止めました。3000番は 空きましたか。",
           "options": [
             {
               "cmd": "node -v",
@@ -972,15 +973,15 @@
               "閉じ",
               "とじ"
             ],
-            "fix": "先輩と 何を 確かめて、何を したかを 書きましょう。"
+            "fix": "何を 止めたかを 書きましょう。"
           },
           {
             "anyOf": ["ありがとう"],
             "fix": "お礼の ことばを 書きましょう。"
           }
         ],
-        "model": "先輩と 確かめて、前の APIを 止めました。解決しました。ありがとう ございました。",
-        "check": "Does the learner mention resolving the issue, the check with their senior or closing their own previous API, and thank the senior politely?",
+        "model": "前に 動かした APIを 止めました。解決しました。ありがとう ございました。",
+        "check": "Does the learner mention resolving the issue and stopping their own previous API, and thank the senior politely?",
         "reply": ["よかったです！", "前の サーバーが 残って いましたね。"]
       },
       "shell": {

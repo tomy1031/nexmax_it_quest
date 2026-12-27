@@ -54,8 +54,8 @@ describe("服の 分けと 台本の 分かれ方", () => {
     expect(Object.keys(wait.else as object)).toContain("click:kigae");
     // 叱る 判定の 札は 出さない（ヘンディさんの 言葉で 伝える）
     expect(JSON.stringify(steps)).not.toContain('"verdict"');
-    // お知らせは「スーツで 来て ください」
-    expect(JSON.stringify(stage1)).toContain("スーツで 来て ください");
+    // 前の 日の 夜の お知らせは「スーツを 着て 来て ください」
+    expect(JSON.stringify(stage1)).toContain("スーツを 着て 来て ください");
   });
 
   it("着がえの 合図: スーツは outfit:suit、ほかの 服は outfit:other", () => {

@@ -1,5 +1,5 @@
 import stage1 from "@content/stages/stage1.json";
-import asakaiArticle from "@content/library/articles/asakai_team.json";
+import soudanManga from "@content/library/manga/soudan_manga.json";
 import { describe, expect, it } from "vitest";
 import { defaultGrammarFilter, GRAMMAR, selectGrammar } from "@/lib/grammar";
 import { grammarEntry, grammarFile } from "@/content/schema";
@@ -27,8 +27,8 @@ describe("ことばの JLPT レベル・カテゴリ・例文", () => {
 
 describe("文法ノート（みんなの日本語 初級 第2版）", () => {
   it("全IDは一意。実際の用例と独自例を持ち、JLPT は従来の32項目だけ", () => {
-    expect(grammarFile.parse({ items: GRAMMAR }).items).toHaveLength(81);
-    expect(new Set(GRAMMAR.map((g) => g.id)).size).toBe(81);
+    expect(grammarFile.parse({ items: GRAMMAR }).items).toHaveLength(78);
+    expect(new Set(GRAMMAR.map((g) => g.id)).size).toBe(78);
     for (const g of GRAMMAR) {
       expect(g.used.text.trim()).toBeTruthy();
       expect(g.used.where.trim()).toBeTruthy();
@@ -40,13 +40,13 @@ describe("文法ノート（みんなの日本語 初級 第2版）", () => {
     expect(GRAMMAR.filter((g) => g.jlpt === "N3").map((g) => g.id)).toEqual(["ni-tsuite", "zutsu"]);
   });
 
-  it("対応は72件・49課。初級Ⅰ・Ⅱは各36件。比較用の課は件数に足さない", () => {
+  it("対応は70件・49課。初級Ⅰは36件・Ⅱは34件。比較用の課は件数に足さない", () => {
     const { matches, others } = selectGrammar(defaultGrammarFilter);
-    expect(matches).toHaveLength(72);
+    expect(matches).toHaveLength(70);
     expect(new Set(matches.map((g) => g.minna)).size).toBe(49);
     expect(selectGrammar({ ...defaultGrammarFilter, scope: "first" }).matches).toHaveLength(36);
-    expect(selectGrammar({ ...defaultGrammarFilter, scope: "second" }).matches).toHaveLength(36);
-    expect(others).toHaveLength(9);
+    expect(selectGrammar({ ...defaultGrammarFilter, scope: "second" }).matches).toHaveLength(34);
+    expect(others).toHaveLength(8);
     expect(others.every((g) => g.minna === undefined)).toBe(true);
     expect(others.filter((g) => g.reference?.kind === "unverified")).toHaveLength(5);
     for (let scope = 1; scope <= 50; scope++) {
@@ -60,7 +60,6 @@ describe("文法ノート（みんなの日本語 初級 第2版）", () => {
   it.each([
     [17, "add-nakutemo-ii", "nakutemo", "context"],
     [25, "temo", "nakutemo", "context"],
-    [26, "add-te-itadakemasenka", "te-itadakemasuka", "related"],
     [21, "add-opinion", "deshou", "context"],
     [32, "add-deshou-prediction", "deshou", "context"],
     [48, null, "add-causative", "related"],
@@ -77,9 +76,15 @@ describe("文法ノート（みんなの日本語 初級 第2版）", () => {
     expect(JSON.stringify(stage1)).toContain(potential.used.text);
     expect(potential.minna).toBe(27);
     const request = GRAMMAR.find((g) => g.id === "te-itadakemasuka")!;
-    expect(JSON.stringify(asakaiArticle)).toContain(request.used.text);
-    expect(request.used.where).toContain(asakaiArticle.title);
-    expect(request.reference).toMatchObject({ kind: "related", lessons: [26] });
+    expect(JSON.stringify(soudanManga)).toContain(request.used.text);
+    expect(request.minna).toBe(26);
+  });
+
+  it("同じ 形の 文法を 2つに 分けて 出さない（2026-12-27 に 3組を 1つに した）", () => {
+    const ids = GRAMMAR.map((g) => g.id);
+    for (const id of ["o-kudasai", "yasui-nikui", "te-itadakemasuka"]) expect(ids).toContain(id);
+    for (const id of ["add-o-machi", "add-usability", "add-te-itadakemasenka"])
+      expect(ids).not.toContain(id);
   });
 
   it("空白・波ダッシュ・全半角をそろえて検索。似た表現を課で見分けられる", () => {
@@ -90,7 +95,7 @@ describe("文法ノート（みんなの日本語 初級 第2版）", () => {
     const thank = find("早く直していただき");
     expect(thank.map((g) => g.id)).toEqual(["te-itadaku"]);
     expect(find("奥田と申します").map((g) => g.minna)).toEqual([50]);
-    expect(find("23番が出たら").map((g) => g.minna)).toEqual([25, 37]);
+    expect(find("不在票を見たら").map((g) => g.minna)).toEqual([25]);
     expect(
       selectGrammar({
         ...defaultGrammarFilter,

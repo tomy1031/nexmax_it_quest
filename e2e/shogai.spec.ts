@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { micReady, passListening, passManga, passWordPreview, tapMic } from "./helpers";
+import { passListening, passManga, passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -47,22 +47,16 @@ async function repro(page: Page) {
   await expect(page.getByTestId("prod-form")).toBeVisible();
   await expect(page.getByTestId("incident-step-0")).toHaveAttribute("data-result", "ok");
   await page.getByTestId("prod-form-close").click();
-  // 答えは まだ 出ない（両方 ためす 前）
-  await expect(page.getByTestId("incident-option-0")).toHaveCount(0);
-  // スマホの 幅: クーポンの 帯が 上に あって、押しても 何も 起きない
+  // 分かった ことは まだ 出ない（両方 ためす 前）
+  await expect(page.getByTestId("incident-verdict")).toHaveCount(0);
+  // スマホの 幅: クーポンの バナーが 上に あって、押しても 何も 起きない
   await page.getByTestId("incident-device-sp").click();
   await expect(page.getByTestId("incident-viewport")).toHaveAttribute("data-device", "sp");
   await page.getByTestId("prod-reserve").click({ force: true });
   await expect(page.getByTestId("prod-form")).toHaveCount(0);
   await expect(page.getByTestId("incident-step-1")).toHaveAttribute("data-result", "ng");
-  await page.screenshot({ path: `${SHOTS}/shogai-repro-2-sp.png` });
-  await page.getByTestId("incident-option-0").click();
-  await expect(page.getByTestId("incident-verdict")).toHaveAttribute("data-ok", "false");
-  await expect(page.getByTestId("incident-verdict")).toContainText("不正解");
-  await page.screenshot({ path: `${SHOTS}/shogai-repro-3-miss.png` });
-  await page.getByTestId("incident-option-2").click();
   await expect(page.getByTestId("incident-verdict")).toHaveAttribute("data-ok", "true");
-  await page.screenshot({ path: `${SHOTS}/shogai-repro-4-ok.png` });
+  await page.screenshot({ path: `${SHOTS}/shogai-repro-2-sp.png` });
   await page.getByTestId("incident-next").click();
 }
 
@@ -92,7 +86,7 @@ async function genin(page: Page) {
   await expect(page.getByTestId("genin-mada")).toBeVisible();
   await expect(page.getByTestId("genin-next")).toHaveCount(0);
   await page.screenshot({ path: `${SHOTS}/shogai-genin-2-mada.png` });
-  // 写真を もどして、帯だけ 消す
+  // 写真を もどして、バナーだけ 消す
   await toggle("shashin");
   await reserve();
   await expect(page.getByTestId("genin")).toHaveAttribute("data-done", "true");
@@ -166,12 +160,10 @@ async function issue(page: Page) {
   await page.screenshot({ path: `${SHOTS}/shogai-issue-1-empty.png` });
   await expect(page.getByTestId("incident-submit")).toBeDisabled();
   // 1回目: 題に「スマホ」が 無い・重要度が「低い」
+  await expect(page.getByTestId("incident-input-where")).toHaveCount(0);
+  await expect(page.getByTestId("incident-given")).toBeVisible();
   await fill({
     title: "予約の ボタンが 押せない",
-    where: "Aobaの 予約の ページ",
-    action: "スマホの 幅で、「席を 予約する」を 押しました。",
-    actual: "何も 起きません。",
-    expected: "予約の 画面が 開く はずです。",
     why: "お客さまが 予約 できないので、重要度が 高いです。",
   });
   await page.getByTestId("incident-priority-low").click();
@@ -180,7 +172,6 @@ async function issue(page: Page) {
   await expect(page.getByTestId("incident-verdict")).toContainText("不合格");
   await expect(page.getByTestId("incident-verdict")).toHaveAttribute("data-fix", "title");
   await expect(page.getByTestId("incident-item-title")).toHaveAttribute("data-ok", "false");
-  await expect(page.getByTestId("incident-item-where")).toHaveAttribute("data-ok", "true");
   await page.screenshot({ path: `${SHOTS}/shogai-issue-2-fail.png` });
   await fill({ title: "スマホで 予約の ボタンが 押せない" });
   await page.getByTestId("incident-submit").click();
@@ -216,15 +207,10 @@ async function pullreq(page: Page) {
   await expect(page.getByTestId("pullreq")).toBeVisible();
   await expect(page.getByTestId("pr-no")).toHaveText("#40");
   await expect(page.getByTestId("pr-issue")).toContainText("#39");
-  await page.getByTestId("pr-line-8").click();
-  await expect(page.getByTestId("pr-verdict")).toHaveAttribute("data-ok", "false");
-  await page.screenshot({ path: `${SHOTS}/shogai-pr-1-miss.png` });
-  await page.getByTestId("pr-line-9").click();
-  await expect(page.getByTestId("pr-verdict")).toHaveAttribute("data-ok", "true");
-  // 正解は 少し 見せてから 次の 質問へ 進む
   await expect(page.getByTestId("pr-question")).toContainText("ときだけ");
   await page.getByTestId("pr-line-6").click();
   await expect(page.getByTestId("pr-verdict")).toHaveAttribute("data-ok", "false");
+  await page.screenshot({ path: `${SHOTS}/shogai-pr-1-miss.png` });
   await page.getByTestId("pr-line-1").click();
   await expect(page.getByTestId("pr-verdict")).toHaveAttribute("data-ok", "true");
   await page.getByTestId("pr-input").fill("はい");
@@ -263,18 +249,17 @@ async function mail(page: Page) {
   await expect(page.getByTestId("mail")).toBeVisible();
   await expect(page.getByTestId("mail-draft")).toContainText("tanaka@");
   await expect(page.getByTestId("mail-input-orei")).toHaveCount(0);
+  // 件名・宛名・名乗り・結びは はじめから 入って いる（自分で 書くのは 3つ）
+  await expect(page.getByTestId("mail-input-atena")).toHaveCount(0);
+  await expect(page.getByTestId("mail-given-nanori")).toContainText("ソク ピセット");
   // 表に 足した 1行が、これからの ことの 下書きに 入る
   await expect(page.getByTestId("mail-input-korekara")).toHaveValue(`これからは、${TEAM_RULE}`);
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/shogai-mail-1-write.png` });
   // 1回目: 田中さんの 下書きと 同じ 書き方（「バグでした。」は おわびに ならない）
   await fill({
-    subject: "予約の ボタンの エラーに ついて",
-    atena: "Aoba株式会社 山本様",
-    nanori: "ネクストメイクの ソク ピセットです。",
     owabi: "バグでした。",
     hokoku: "予約の ボタンを 直しました。",
-    musubi: "よろしく お願いいたします。",
   });
   await page.getByTestId("mail-send").click();
   await expect(page.getByTestId("mail-verdict")).toHaveAttribute("data-ok", "false");
@@ -318,16 +303,10 @@ test("本番で エラーを 最初から 最後まで 通す", async ({ page })
 
   await page.goto("/stage/shogai?fast=1");
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
-  // 声の 報告（すきに 使える 会話）は、キーが ある 人だけに 出る。テストは 作り物の 声で 通す
-  await page.evaluate(() => {
-    (window as unknown as { __fakeLive: unknown }).__fakeLive = { answers: [] };
-  });
 
   const seen = new Set<string>();
   const panels: string[] = [];
   const tips: string[] = [];
-  const wrongChoice = new Set<string>();
-  let choices = 0;
   // オフィスを 日本の 3D 素材に 置きかえて、CI の 遅い 機械で 時間が のびた（2026-12-13。確かめる 中身は 同じ）
   // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-13。オフィスなどが 日本の 3D 素材に なって のびた。確かめる 中身は 同じ）
   const deadline = Date.now() + 17 * 60 * 1000;
@@ -371,11 +350,10 @@ test("本番で エラーを 最初から 最後まで 通す", async ({ page })
           expect(panels).toEqual([
             "nmchat:aoba-support",
             "wrap-report:shogai-renraku",
-            "talk:shogai-renraku",
             "incident:aoba-reserve:repro",
+            "manga:tsugi",
             "incident:aoba-reserve:genin",
             "incident:aoba-reserve:issue",
-            "manga:tsugi",
             "pullreq:shogai-fix",
             "incident:aoba-reserve:verify",
             "tickets:shogai",
@@ -386,8 +364,7 @@ test("本番で エラーを 最初から 最後まで 通す", async ({ page })
             "video:aoba-tsugi",
             "certificate:",
           ]);
-          expect(tips).toEqual(["shogai", "saigen", "juyodo", "owabi-mail"]);
-          expect(choices).toBe(1);
+          expect(tips).toEqual(["shogai", "owabi-mail"]);
           expect(errors).toEqual([]);
           return;
         case "nmchat":
@@ -413,30 +390,6 @@ test("本番で エラーを 最初から 最後まで 通す", async ({ page })
           await page.screenshot({ path: `${SHOTS}/shogai-report-2-pass.png` });
           await page.getByTestId("wrap-next").click();
           break;
-        case "talk": {
-          // 声で 報告する（作り物の 声の 認識。1回目は 足りない 文 → 2回目で 合格）
-          await page.evaluate(() => {
-            (window as unknown as { __fakeLive: unknown }).__fakeLive = {
-              answers: ["エラーです", "山本社長から予約のボタンが押せないと連絡がありました"],
-              reply: "わかりました",
-            };
-          });
-          await page.getByTestId("talk-start").click();
-          for (let i = 0; i < 40; i += 1) {
-            await page.waitForTimeout(500);
-            if (await page.getByTestId("talk-next").isVisible()) break;
-            const mic = page.getByTestId("talk-mic");
-            if (await micReady(mic)) {
-              await tapMic(mic);
-              await page.waitForTimeout(300);
-              await tapMic(mic);
-              await page.waitForTimeout(900);
-            }
-          }
-          await page.screenshot({ path: `${SHOTS}/shogai-talk-done.png` });
-          await page.getByTestId("talk-next").click();
-          break;
-        }
         case "incident": {
           const mode = p.panel.mode ?? "";
           if (mode.endsWith(":repro")) await repro(page);
@@ -471,24 +424,7 @@ test("本番で エラーを 最初から 最後まで 通す", async ({ page })
       await page.getByTestId("tip-close").click();
       continue;
     }
-    if (p.choice) {
-      const key = p.choice.prompt;
-      await expect(page.getByTestId("choice")).toBeVisible();
-      if (!wrongChoice.has(key)) {
-        wrongChoice.add(key);
-        choices += 1;
-        await page.waitForTimeout(900);
-        await page.screenshot({ path: `${SHOTS}/shogai-choice-${choices}.png` });
-        await page.getByTestId("choice-0").click();
-        await page.waitForTimeout(500);
-        expect((await play(page)).verdict).toBeTruthy();
-        await page.screenshot({ path: `${SHOTS}/shogai-choice-${choices}-wrong.png` });
-      } else {
-        await page.getByTestId(`choice-${p.choice.options.length - 1}`).click();
-        await page.waitForTimeout(300);
-      }
-      continue;
-    }
+    if (p.choice) throw new Error(`台本の 選ぶ 所は 無い はず: ${p.choice.prompt}`);
     if (p.verdict || p.line) {
       const text = p.line?.text ?? "";
       if (text.includes("%")) await expect(page.getByTestId("dialogue")).not.toContainText("%");

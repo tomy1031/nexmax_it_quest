@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import pullreqsJson from "../content/pullreqs.json";
 import stage2Json from "../content/stages/stage2.json";
-import tipsJson from "../content/tips.json";
 import wordsJson from "../content/words.json";
 import { pullreqsFile, stageFile } from "../src/content/schema";
 import { judgePullLine, judgeReviewRule, repliesForLine } from "../src/lib/pullreqs";
@@ -28,19 +27,17 @@ describe("プルリクエスト（アプリの 中の プルリクエストの �
     for (const m of modes) expect(ids.has(m ?? ""), m).toBe(true);
   });
 
-  it("ステージ2は、直した 画面を 確かめた あと。プルリクエストは おまけ（見なくても イシューへ 進める）", () => {
+  it("ステージ2は、直した コードに 質問して から、画面を さわって 確かめ、イシューへ 進む", () => {
     const beats = stageFile.parse(stage2Json).sections.find((s) => s.id === "s02-bug-work")!.beats;
-    const fix = beats.findIndex((b) => b.t === "panel" && b.id === "fix-check");
-    const at = beats.findIndex((b) => b.t === "choice");
-    const issue = beats.findIndex((b) => b.t === "panel" && b.id === "tickets");
-    expect(fix).toBeGreaterThanOrEqual(0);
-    expect(fix).toBeLessThan(at);
-    expect(at).toBeLessThan(issue);
-    const pick = beats[at]!;
-    if (pick.t !== "choice") throw new Error("choice では ない");
-    expect(pick.options.every((o) => o.correct)).toBe(true);
-    expect(pick.options.map((o) => (o.then ?? []).map((b) => b.t))).toEqual([[], ["tip", "panel"]]);
-    expect(tipsJson.tips.some((x) => x.id === "pull-request")).toBe(true);
+    const at = (id: string) => beats.findIndex((b) => b.t === "panel" && b.id === id);
+    expect(at("pullreq")).toBeGreaterThan(at("tester"));
+    expect(at("fix-check")).toBeGreaterThan(at("pullreq"));
+    expect(at("tickets")).toBeGreaterThan(at("fix-check"));
+    expect(beats.some((b) => b.t === "choice")).toBe(false);
+    // 行を 当てる 問題は 出さず、自分の 質問から 始まる
+    expect(pull("stage2-fix").questions).toEqual([]);
+    expect(pull("stage2-fix").comment).toBeUndefined();
+    expect(pull("stage2-fix").review).toBeDefined();
     expect(wordsJson.words.some((x) => x.id === "pull-request")).toBe(true);
   });
 
@@ -66,18 +63,14 @@ describe("プルリクエスト（アプリの 中の プルリクエストの �
         }
       }
     }
-    const fix = pull("stage2-fix");
-    const added = fix.questions.find((q) => q.id === "added")!;
-    for (const no of added.answer) expect(fix.diff.find((l) => l.no === no)!.sign).toBe("+");
-    const total = fix.questions.find((q) => q.id === "total")!;
-    for (const no of total.answer)
-      expect(fix.diff.find((l) => l.no === no)!.code).toContain("price * x.qty");
-    expect(judgePullLine(added.answer, 4)).toBe(true);
-    expect(judgePullLine(added.answer, 3)).toBe(false);
+    // 読む 確認が ある もの（障害の ステージ）は、答えの 行だけが 正解
+    const q = pull("shogai-fix").questions[0]!;
+    expect(judgePullLine(q.answer, q.answer[0]!)).toBe(true);
+    expect(judgePullLine(q.answer, 99)).toBe(false);
   });
 
   it("レビューの コメントは 自分で 書く。お手本の 文は 合格し、足りない 文は 不合格に なる", () => {
-    const k = pull("stage2-fix").comment.keywords;
+    const k = pull("shogai-fix").comment!.keywords;
     expect(judgeTicketComment("確認しました。問題 ありません。", k)).toBe(true);
     expect(judgeTicketComment("確認しました。直って います。", k)).toBe(true);
     expect(judgeTicketComment("かくにんしました。だいじょうぶです。", k)).toBe(true);

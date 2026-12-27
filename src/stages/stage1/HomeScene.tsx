@@ -19,10 +19,9 @@ import { Poster } from "@/factory/subway-parts";
 import { HomeUmbrellaStand } from "@/factory/rain-parts";
 import { EmsHomeExtras } from "@/stages/life/EmsHome";
 import { SONAE_ANCHORS, SONAE_SHOTS, SonaeHome } from "@/stages/life/SonaeHome";
-import { KurashiKami } from "@/stages/stage2/kurashi-office";
 import { TaifuHomeExtras } from "@/stages/life/TaifuHome";
 import { YubinHomeExtras } from "@/stages/life/YubinHome";
-import { EMS_BOX, EMS_HOME_ANCHORS, EMS_HOME_SHOTS } from "@/stages/life/yubinkyoku-parts";
+import { EMS_HOME_ANCHORS, EMS_HOME_SHOTS } from "@/stages/life/yubinkyoku-parts";
 import { YUBIN_HOME_ANCHORS, YUBIN_HOME_SHOTS } from "@/stages/life/yubin-parts";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
@@ -504,16 +503,6 @@ export function HomeScene({
       {yubin && <YubinHomeExtras />}
       {sonae && <SonaeHome />}
       {stageId === "ems" && <EmsHomeExtras />}
-      {stageId === "nenmatsu" && (
-        <>
-          <KurashiKami doc="nenmatsu-okasan" pos={EMS_BOX} approach={[-0.4, 0.1]} yaw={Math.PI} />
-          <WhySpot
-            why="nenmatsu-yaku"
-            position={[EMS_BOX[0] + 0.02, EMS_BOX[1] + 0.03, EMS_BOX[2] + 0.24]}
-            size={[0.3, 0.06, 0.12]}
-          />
-        </>
-      )}
       {stageId === "taifu" && !rain && <TaifuHomeExtras />}
       {stageId === "stage1" && leaveAt && !rain && !yubin && <LeaveNote time={leaveAt} />}
       {rain && (

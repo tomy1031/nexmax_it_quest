@@ -4,7 +4,6 @@ import { useClassPhotos, type ProgressLoad } from "@/app/admin/use-class-data";
 import type { ClassAnswerRow } from "@/lib/answers-rules";
 import {
   isLow,
-  koeCellOf,
   recordColumns,
   recordStudents,
   scoresFromAnswers,
@@ -15,15 +14,13 @@ import {
 import { fetchTestScores } from "@/lib/hantoshi-data";
 import { shiftWeek, SKITS, SUMMARIES, type SkitRecords, type SkitStatus } from "@/lib/homework";
 import { loadAllSkitRecords, loadHoliday } from "@/lib/homework-records";
-import type { KoeRecord } from "@/lib/koe";
-import { loadAllKoeRecords } from "@/lib/koe-records";
 import { groupStudents } from "@/lib/progress-rules";
 import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
 
 /**
  * 半年の 記録の 1枚（「クラスの 進み具合」の 表に 列を 足す。docs/design/05_先生の画面.md §15）。
- * 行＝学生。列＝単語 テスト 1〜23・まとめの テスト・スキットの 発表・声で 言う（評価と 文字）。
+ * 行＝学生。列＝単語 テスト 1〜23・まとめの テスト・スキットの 発表。
  * 先生だけが 見る（学生の 画面には 出さない。点を 学生どうしで 比べる 画面は 作らない）。
  */
 
@@ -33,10 +30,9 @@ const GROUPS: { kind: RecordColumn["kind"]; key: UiKey }[] = [
   { kind: "word", key: "rec.groupWord" },
   { kind: "summary", key: "rec.groupSummary" },
   { kind: "skit", key: "rec.groupSkit" },
-  { kind: "koe", key: "rec.groupKoe" },
 ];
 
-/** スキットと 声で 言うの 札（濃い 地に 白い 字。宿題の タブと 同じ 色）。 */
+/** スキットの 札（濃い 地に 白い 字。宿題の タブと 同じ 色）。 */
 const MARK: Record<SkitStatus, { mark: string; key: UiKey; bg: string }> = {
   ok: { mark: "○", key: "hw.stOk", bg: "#1f7a4d" },
   again: { mark: "△", key: "hw.stAgain", bg: "#c2720c" },
@@ -47,7 +43,6 @@ type Loaded = {
   key: string;
   scores: ClassAnswerRow[] | null;
   skits: Record<string, SkitRecords>;
-  koe: Record<string, KoeRecord[]>;
   local: boolean;
 };
 
@@ -76,17 +71,13 @@ export function RecordTable({
     void (async () => {
       const scores = await fetchTestScores(university, cohort);
       const ids = recordStudents(progress, scores ?? []).map((s) => s.id);
-      const [sk, koe] = await Promise.all([
-        loadAllSkitRecords(classKey, ids),
-        loadAllKoeRecords(classKey, ids),
-      ]);
+      const sk = await loadAllSkitRecords(classKey, ids);
       if (!gone)
         setGot({
           key: loadKey,
           scores,
           skits: sk.bySkit,
-          koe: koe.bySet,
-          local: sk.where === "local" || koe.where === "local",
+          local: sk.where === "local",
         });
     })();
     return () => {
@@ -182,10 +173,8 @@ export function RecordTable({
                     >
                       {c.kind === "word" || c.kind === "summary" ? (
                         <ScoreView cell={c.testId ? scores[st.id]?.[c.testId] : undefined} />
-                      ) : c.kind === "skit" ? (
-                        <Mark status={skitStatusOf(data.skits, c.id, st.id)} />
                       ) : (
-                        <KoeView {...koeCellOf(data.koe, c.id, st.id)} />
+                        <Mark status={skitStatusOf(data.skits, c.id, st.id)} />
                       )}
                     </td>
                   ))}
@@ -236,29 +225,17 @@ function ColumnHead({
       </th>
     );
   }
-  if (col.kind === "skit") {
-    const s = SKITS.find((x) => x.id === col.id);
-    return (
-      <th className={`${base} w-24 min-w-24`}>
-        <span className="block text-[11px] leading-snug">
-          <RubyText text={col.title} />
-        </span>
-        {s && (
-          <span className="block text-[11px] leading-snug">
-            <RubyText text={t("rec.week", { n: shiftWeek(s.present, holiday) })} />
-          </span>
-        )}
-      </th>
-    );
-  }
+  const s = SKITS.find((x) => x.id === col.id);
   return (
-    <th className={`${base} w-56 min-w-56`}>
+    <th className={`${base} w-24 min-w-24`}>
       <span className="block text-[11px] leading-snug">
         <RubyText text={col.title} />
       </span>
-      <span className="block text-[11px] leading-snug">
-        <RubyText text={t("rec.week", { n: shiftWeek(col.week, holiday) })} />
-      </span>
+      {s && (
+        <span className="block text-[11px] leading-snug">
+          <RubyText text={t("rec.week", { n: shiftWeek(s.present, holiday) })} />
+        </span>
+      )}
     </th>
   );
 }
@@ -298,22 +275,5 @@ function Mark({ status }: { status: SkitStatus }) {
       <span aria-hidden>{m.mark}</span>
       <RubyText text={t(m.key)} />
     </span>
-  );
-}
-
-function KoeView({ grade, text, done }: { grade: SkitStatus; text: string; done: boolean }) {
-  return (
-    <div className="flex flex-col items-start gap-1 text-left" data-grade={grade} data-done={done}>
-      <Mark status={grade} />
-      {text && (
-        <span
-          className="line-clamp-3 text-xs leading-snug font-bold"
-          title={text}
-          data-testid="admin-rec-koe-text"
-        >
-          {text}
-        </span>
-      )}
-    </div>
   );
 }

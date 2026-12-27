@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { passListening, passWordPreview } from "./helpers";
+import { passWordPreview } from "./helpers";
 import { mkdirSync, readFileSync } from "node:fs";
 
 /**
@@ -242,10 +242,6 @@ async function runStage(page: Page, tag: string, withPast: boolean) {
   const deadline = Date.now() + 19 * 60 * 1000;
   while (Date.now() < deadline) {
     const p = await play(page);
-    if (p.panel?.id === "listening-lines") {
-      await passListening(page, p.panel.mode!);
-      continue;
-    }
     if (p.wordPreview) {
       await passWordPreview(page);
       await page.waitForTimeout(200);
@@ -269,11 +265,7 @@ async function runStage(page: Page, tag: string, withPast: boolean) {
       await expect(page.getByTestId("horenso")).toHaveAttribute("data-mode", p.panel.mode ?? "");
       if (p.panel.mode === "wakeru") await wakeru(page, tag, withPast);
       else if (p.panel.mode === "namae") await namae(page, tag);
-      else if (p.panel.mode === "matome") {
-        await expect(page.getByTestId("horenso-matome")).toBeVisible();
-        await page.screenshot({ path: `${SHOTS}/horenso-${tag}-matome.png` });
-        await page.getByTestId("horenso-next").click();
-      } else if (p.panel.mode === "kotoba") await kotoba(page, tag);
+      else if (p.panel.mode === "kotoba") await kotoba(page, tag);
       await page.waitForTimeout(300);
       continue;
     }
@@ -316,13 +308,7 @@ async function runStage(page: Page, tag: string, withPast: boolean) {
   throw new Error("時間切れ");
 }
 
-const EXPECT_PANELS = [
-  "horenso:wakeru",
-  "horenso:namae",
-  "horenso:matome",
-  "horenso:kotoba",
-  "certificate:",
-];
+const EXPECT_PANELS = ["horenso:wakeru", "horenso:namae", "horenso:kotoba", "certificate:"];
 
 test("3つの 伝え方: 前に 書いた 文が ある 学生（端末と DB の 文を 分ける）", async ({ page }) => {
   test.setTimeout(20 * 60 * 1000);

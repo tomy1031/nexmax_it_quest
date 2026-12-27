@@ -1,0 +1,78 @@
+[
+  {
+    "path": "/chapters[no=4]",
+    "value": {
+      "no": 4,
+      "title": "ヘンディさんに 伝える"
+    }
+  },
+  {
+    "path": "/sections[id=s01-orei]",
+    "value": {
+      "id": "s01-orei",
+      "chapter": 1,
+      "title": "朝の お礼",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": [
+        "orei",
+        "uchiawase"
+      ],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "月曜日の 朝です。"
+        },
+        {
+          "t": "objective",
+          "text": "ヘンディさんに お礼を 言おう",
+          "target": "hendy",
+          "arrow": true,
+          "hints": [
+            "左の 島の、ヘンディさんを クリックしましょう。"
+          ]
+        },
+        {
+          "t": "wait",
+          "event": "click:hendy"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "panel",
+          "id": "talk",
+          "mode": "denwa-orei"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "10時から 会議です。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "電話を お願いします。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "はい、分かりました。"
+        },
+        {
+          "t": "unfocus"
+        }
+      ]
+    }
+  }
+]

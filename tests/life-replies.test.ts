@@ -4,11 +4,11 @@ import type { Talk } from "@/content/schema";
 import { conflictsWithTask } from "@/lib/talk-feedback";
 import { looksJapanese, repeatOk } from "@/lib/voice-check";
 import { judgeWorkplaceReply } from "@/lib/workplace-replies";
-import { checkSince, checkBirth, checkDegree, SHINSATSU_FORM } from "@/lib/byoin-form";
+import { checkSince, checkDegree, SHINSATSU_FORM } from "@/lib/byoin-form";
 import { sickReportCheck } from "@/lib/report-check";
 import { anpiMiss } from "@/lib/anpi";
 import { yosanMiss } from "@/lib/kyuryo";
-import { checkHandover } from "@/lib/yukyu";
+import { t } from "@/lib/t";
 
 const talks = data.talks as Talk[];
 const NAME = "ソク ピセット";
@@ -170,19 +170,19 @@ describe("診察: いつから・何度（A220・A221）", () => {
   it.each([
     "おとといからです。",
     "おとといの 朝からです。",
-    "13日から です。",
+    "12日から です。",
     "二日前からです",
     "2日前です。",
     "一昨日 から です。",
     "おとといの あさ です。",
-    "4月13日の 朝です。",
+    "7月12日の 朝です。",
     "ふつかまえ から です。",
-    "13日の 朝から 熱が あります。",
+    "12日の 朝から 熱が あります。",
   ])("いつから 正しい: %s", (s) => {
     expect(voice("byoin-shinsatsu", 1, s)).toBe(true);
     expect(checkSince(s).ok).toBe(true);
   });
-  it.each(["昨日の 夜からです。", "今日からです。", "来週からです。", "14日の 夜から です。"])(
+  it.each(["昨日の 夜からです。", "今日からです。", "来週からです。", "13日の 夜から です。"])(
     "いつから まちがい: %s",
     (s) => {
       expect(voice("byoin-shinsatsu", 1, s)).toBe(false);
@@ -209,19 +209,10 @@ describe("診察: いつから・何度（A220・A221）", () => {
     "体温 まちがい: %s",
     (s) => expect(voice("byoin-shinsatsu", 2, s)).toBe(false),
   );
-  it("初めて 来た: キーが 無い 人にも 書く 形が ある（A225）", () => {
-    expect(get("byoin-uketsuke").write).toBeTruthy();
-    expect(written("byoin-uketsuke", "はい、初めてです。")).toBe(true);
-    expect(written("byoin-uketsuke", "いいえ。")).toBe(false);
-  });
-  it("問診票の 生年月日: 日・月・年の 順は 順番を 伝える（A227）", () => {
-    expect(checkBirth("12/05/2004")).toEqual({ ok: false, fix: "mform.e.birthOrder" });
-    expect(checkBirth("12日5月2004年")).toEqual({ ok: false, fix: "mform.e.birthOrder" });
-    expect(checkBirth("2004/05/12").ok).toBe(true);
-    expect(checkBirth("5月12日")).toEqual({ ok: false, fix: "mform.e.birth" });
-  });
-  it("キーが 無い 人の 診察は 熱の 数字だけ（A226）", () => {
-    expect(SHINSATSU_FORM.fields.map((f) => f.id)).toEqual(["nando"]);
+  it("キーが 無い 人も、声の 会話と 同じ 3つの 質問に 答える", () => {
+    expect(SHINSATSU_FORM.fields.map((f) => t(f.label))).toEqual(
+      get("byoin-shinsatsu").steps.map((s) => ("ask" in s ? s.ask : "")),
+    );
   });
 });
 
@@ -246,32 +237,7 @@ describe("休む 連絡: 休みたいです も 休む ことを 伝えた（A21
   ] as const)("止める: %s", (s, r) => expect(sickReportCheck(s)).toBe(r));
 });
 
-describe("不在票: インターホンと 玄関（A229・A231）", () => {
-  const good = [
-    "はい、今 行きます。",
-    "行きます。",
-    "はい、お待ちください。",
-    "待って ください。",
-    "はい、どうぞ。",
-    "今 ドアを 開けます。",
-    "すぐ 出ます。",
-    "ドアへ 向かいます。",
-    "はい、ちょっと 待って ください。",
-    "いま いきます。",
-  ];
-  const bad = [
-    "行きません。",
-    "いません。",
-    "待ちません。",
-    "開けません。",
-    "おはよう ございます。",
-  ];
-  it.each(good)("声: %s", (s) => expect(voice("yubin-intercom", 0, s)).toBe(true));
-  it.each(good)("書く: %s", (s) => expect(written("yubin-intercom", s)).toBe(true));
-  it.each(bad)("まちがい: %s", (s) => {
-    expect(voice("yubin-intercom", 0, s)).toBe(false);
-    expect(written("yubin-intercom", s)).toBe(false);
-  });
+describe("不在票: 玄関（A231）", () => {
   const sign = [
     "サインで いいですか。",
     "サインを 書きます。",
@@ -341,18 +307,6 @@ describe("有給: 相談の 会話（A241・A247）", () => {
     expect(voice("yukyu-sodan", 1, "木曜日と 金曜日の、2日です。")).toBe(true);
     expect(voice("yukyu-sodan", 1, "木曜日と 金曜日の、3日です。")).toBe(false);
   });
-  it.each([
-    "テストの チケットは ヘンディさんが 見ます。",
-    "テストの 仕事は ヘンディさんが します。",
-    "ヘンディさんに テストを お願いします。",
-    "ヘンディさんが テストを 見ます。",
-    "テストの チケットは ヘンディさんに 引きつぎます。",
-  ])("申請の 引きつぎ 欄: %s", (s) => expect(checkHandover(s).ok).toBe(true));
-  it.each([
-    "テストの チケットは ヘンディさんが 見ません。",
-    "テストの チケットは 田中さんが 見ます。",
-    "引きつぎは しません。",
-  ])("申請の 引きつぎ 欄の まちがい: %s", (s) => expect(checkHandover(s).ok).toBe(false));
 });
 
 describe("地震: 安否の 返事（A248）", () => {

@@ -4,15 +4,16 @@ import { mkdirSync } from "node:fs";
 
 /**
  * 日本の 生活「帰りの 電車」（docs/design/08_ランチと飲み会.md §3-6）を 最初から 最後まで 通す。
- * 飲み会の 修了証の「帰りの 電車へ」→ 夜の 阿波座で 帰り方を 考える（電光掲示板の 行き先・終電）→
- * 中央線 → 本町で 御堂筋線の のりかえ口を 探す → 閉まる ドアに 走らない → 最終の 電車 →
- * 天王寺で ヘンディさんに 連絡を 書く → 修了証。選ぶ 問題は、1回目に わざと まちがえる。
+ * 飲み会の 修了証の「帰りの 電車へ」→ 夜の 本町の ホームで 閉まる ドアへ 走る（待つ）→ 次は 最終 →
+ * 最終の 電車に 乗る（反対の 電車は 不正解）→ 夜中に 電車が 走らない わけを 予想する →
+ * 天王寺で ヘンディさんに 連絡を 書く → 修了証。選ぶ 所は どれを 選んでも 進む。
  */
 
 const SHOTS = "e2e-screens";
 mkdirSync(SHOTS, { recursive: true });
 
 type Play = {
+  timeCard: unknown;
   stageId: string;
   sectionId: string;
   sceneKey: number;
@@ -107,10 +108,7 @@ test("帰りの 電車を 最初から 最後まで 通す", async ({ page }) =>
   const panels: string[] = [];
   const tips: string[] = [];
   const sections: string[] = [];
-  const wrongChoice = new Set<string>();
-  let choices = 0;
-  let wrongTrain = false;
-  let wrongTrainKey = 0;
+  const prompts: string[] = [];
   let wrongLastTrain = false;
   let wrongLastTrainKey = 0;
   const deadline = Date.now() + 11 * 60 * 1000;
@@ -118,6 +116,13 @@ test("帰りの 電車を 最初から 最後まで 通す", async ({ page }) =>
   while (Date.now() < deadline) {
     const p = await play(page);
     if (p.sectionId && sections.at(-1) !== p.sectionId) sections.push(p.sectionId);
+    if (p.timeCard) {
+      await page.waitForTimeout(600);
+      await page.screenshot({ path: `${SHOTS}/kaerimichi-card.png` });
+      await page.getByTestId("time-card-next").click();
+      await expect.poll(async () => (await play(page)).timeCard).toBeNull();
+      continue;
+    }
     if (p.wordPreview) {
       if (!seen.has(`preview-${p.sectionId}`)) {
         seen.add(`preview-${p.sectionId}`);
@@ -145,15 +150,12 @@ test("帰りの 電車を 最初から 最後まで 通す", async ({ page }) =>
         await expect(page.getByTestId("cert-next")).toHaveCount(0);
         await page.screenshot({ path: `${SHOTS}/kaerimichi-zz-certificate.png` });
         expect(panels).toEqual(["report:home", "certificate:"]);
-        expect(tips).toEqual(["shuden", "kakekomi"]);
-        expect(choices).toBe(7);
-        expect(wrongTrain).toBe(true);
+        expect(tips).toEqual(["shuden"]);
+        expect(prompts).toHaveLength(2);
+        // 走っても、注意の 放送が 流れるだけ（○✕は 出さない）
+        expect(seen.has("hashiru")).toBe(true);
         expect(wrongLastTrain).toBe(true);
         expect([...new Set(sections)]).toEqual([
-          "k01-plan",
-          "k02-board",
-          "k03-train-chuo",
-          "k04-hommachi",
           "k05-midosuji",
           "k05b-board",
           "k06-train-midosuji",
@@ -195,21 +197,14 @@ test("帰りの 電車を 最初から 最後まで 通す", async ({ page }) =>
       continue;
     }
     if (p.choice) {
-      // 1回目は わざと まちがえる（選択肢 0 は どの 問題でも 不正解。正解は いちばん 下）
-      const key = p.choice.prompt;
+      // 1つ目は「走る」、2つ目（なぜ 夜中に 走らないか）は まん中の 予想を 選ぶ
       await expect(page.getByTestId("choice")).toBeVisible();
-      if (!wrongChoice.has(key)) {
-        wrongChoice.add(key);
-        choices += 1;
-        await page.waitForTimeout(900);
-        await page.screenshot({ path: `${SHOTS}/kaerimichi-choice-${choices}.png` });
-        await page.getByTestId("choice-0").click();
-        await page.waitForTimeout(500);
-        expect((await play(page)).verdict).toBeTruthy();
-      } else {
-        await page.getByTestId(`choice-${p.choice.options.length - 1}`).click();
-        await page.waitForTimeout(300);
-      }
+      prompts.push(p.choice.prompt);
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: `${SHOTS}/kaerimichi-choice-${prompts.length}.png` });
+      await page.getByTestId(`choice-${prompts.length - 1}`).click();
+      await page.waitForTimeout(400);
+      expect((await play(page)).verdict).toBeFalsy();
       continue;
     }
     if (p.verdict || p.line) {
@@ -219,11 +214,13 @@ test("帰りの 電車を 最初から 最後まで 通す", async ({ page }) =>
         await page.waitForTimeout(1800);
         await page.screenshot({ path: `${SHOTS}/kaerimichi-stage-${p.sectionId}.png` });
       }
+      if (text.includes("駆け込み乗車は")) seen.add("hashiru");
       // 夜の 電光掲示板（今の 時刻・行き先・最終）を 写真に 残す
       for (const [mark, name] of [
-        ["電光掲示板を 見よう", "led-awaza"],
         ["と 書いて ある", "led-saishu"],
         ["閉まります", "doors-closing"],
+        ["行って しまった", "gone"],
+        ["調べて います", "yonaka"],
         ["家の 駅に 着いた", "tennoji"],
       ] as const)
         if (text.includes(mark) && !seen.has(name)) {
@@ -245,15 +242,6 @@ test("帰りの 電車を 最初から 最後まで 通す", async ({ page }) =>
           path: `${SHOTS}/kaerimichi-wait-${p.sectionId}-${w.replace(":", "-")}.png`,
         });
         const tg = await targets(page);
-        if (p.sectionId === "k02-board" && !wrongTrain) {
-          // 電光掲示板の 行き先の 印
-          expect(tg).toEqual(expect.arrayContaining(["word-ikisaki", "word-denkokeijiban"]));
-          await pressWord(page, "ikisaki", w);
-        }
-        if (p.sectionId === "k04-hommachi") {
-          expect(tg).toEqual(expect.arrayContaining(["stairs-M", "stairs-Y", "exit"]));
-          await pressWord(page, "norikae", w);
-        }
         if (p.sectionId === "k05b-board") await pressWord(page, "saishu", w);
         if (p.sectionId === "k06-train-midosuji") {
           // 日本の なぜ？（座って 寝て いる 人）
@@ -267,24 +255,7 @@ test("帰りの 電車を 最初から 最後まで 通す", async ({ page }) =>
           expect((await play(page)).waitingFor).toBe(w);
         }
       }
-      // 阿波座で 1回だけ 反対の 電車に 乗る → 不正解 → ホームから やり直し
-      if (p.sectionId === "k02-board" && !wrongTrain) {
-        wrongTrain = true;
-        wrongTrainKey = p.sceneKey;
-        await quest(page, "emit", "click:train-2");
-        await page.waitForTimeout(700);
-        continue;
-      }
-      if (p.sectionId === "k02-board" && wrongTrain) {
-        expect(p.sceneKey).toBeGreaterThan(wrongTrainKey);
-        const ps = await playerState(page);
-        expect(ps.showPlayer).toBe(true);
-        expect(Math.abs(ps.x)).toBeLessThan(3.5);
-        await expect
-          .poll(() => targets(page))
-          .toEqual(expect.arrayContaining(["train-1", "train-2"]));
-      }
-      // 終電（御堂筋線）でも 1回だけ 反対の 電車に 乗る → 不正解 → ホームから やり直し（動けなくならないこと）
+      // 終電で 1回だけ 反対の 電車に 乗る → 不正解 → ホームから やり直し（動けなくならないこと）
       if (p.sectionId === "k05b-board" && !wrongLastTrain) {
         wrongLastTrain = true;
         wrongLastTrainKey = p.sceneKey;

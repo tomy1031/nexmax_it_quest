@@ -1,6 +1,5 @@
 import { Fragment, useState } from "react";
 import { Redirect, useLocation, useSearch } from "wouter";
-import { ListenWeeks } from "@/app/ListenWeeks";
 import { GuideSay, ScreenHead } from "@/app/screen-parts";
 import { Thumb } from "@/app/thumbs";
 import { useSetupComplete } from "@/app/use-setup";
@@ -74,12 +73,7 @@ function SkitList() {
           ))}
         </ul>
         <GlossChips texts={SKITS.map((s) => s.scene)} />
-        {/* 週ごとの 聞く 練習（docs/design/16_社長の話.md §11） */}
-        <h2 className="text-ink mt-3 flex items-center gap-2 text-2xl leading-relaxed font-black">
-          <EmojiPic ch="🎧" /> <RubyText text={t("listenList.hwTitle")} />
-        </h2>
-        <ListenWeeks />
-        {/* 第22週の 宿題: チームの 発表で 自分が 言う 文（§15） */}
+        {/* 第22週: チームの 発表で 自分が 言う 文（スキットと 同じく 覚えて 教室で 言う。§15） */}
         <button
           type="button"
           className="btn btn-sub self-start px-6 pt-3 pb-2 text-lg"

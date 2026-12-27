@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { ClassAnswerRow } from "@/lib/answers-rules";
 import {
   isLow,
-  koeCellOf,
   recordColumns,
   recordStudents,
   scoreFromAnswer,
@@ -10,7 +9,7 @@ import {
   skitStatusOf,
   WORD_TEST_COUNT,
 } from "@/lib/hantoshi";
-import { SKITS, SPEAKS, SUMMARIES } from "@/lib/homework";
+import { SKITS, SUMMARIES } from "@/lib/homework";
 import { WORD_SETS } from "@/lib/word-sets";
 
 /** 半年の 記録の 1枚（docs/design/05_先生の画面.md §15）。 */
@@ -33,7 +32,7 @@ const row = (profile: string, item: string, answer: string, at: string): ClassAn
 });
 
 describe("半年の 記録", () => {
-  it("列: 単語 テスト 23回 → まとめの テスト → スキット → 声で 言う", () => {
+  it("列: 単語 テスト 23回 → まとめの テスト → スキット", () => {
     const cols = recordColumns();
     const words = cols.filter((c) => c.kind === "word");
     expect(words).toHaveLength(WORD_TEST_COUNT);
@@ -43,9 +42,8 @@ describe("半年の 記録", () => {
       expect(words.find((c) => c.n === s.test)).toMatchObject({ testId: s.id });
     expect(cols.filter((c) => c.kind === "summary")).toHaveLength(SUMMARIES.length);
     expect(cols.filter((c) => c.kind === "skit")).toHaveLength(SKITS.length);
-    expect(cols.filter((c) => c.kind === "koe").map((c) => c.kind === "koe" && c.id)).toEqual(
-      SPEAKS.map((k) => k.id),
-    );
+    // 声を 使う 列は 無い（宿題は 単語 テスト・スキット・まとめの テストだけ。2026-12-27）
+    expect(new Set(cols.map((c) => c.kind))).toEqual(new Set(["word", "summary", "skit"]));
     expect(cols.map((c) => c.kind)).toEqual(
       [...cols.map((c) => c.kind)].sort((a, b) => order(a) - order(b)),
     );
@@ -85,40 +83,13 @@ describe("半年の 記録", () => {
     ]);
   });
 
-  it("スキットの 状態と、声で 言うの 評価と 文字", () => {
+  it("スキットの 状態（付けて いなければ まだ）", () => {
     const skits = { nyukan: { p1: { status: "ok" as const, at: "t" } } };
     expect(skitStatusOf(skits, "nyukan", "p1")).toBe("ok");
     expect(skitStatusOf(skits, "nyukan", "p2")).toBe("todo");
-    const koe = {
-      k24: [
-        {
-          id: "p1",
-          name: "ソク",
-          status: "done" as const,
-          prep: null,
-          turns: [
-            { q: "dekiru", heard: "メールが 書けます" },
-            { q: "nihon", heard: "日本で 働きたいです" },
-          ],
-          history: [],
-          spokeAt: null,
-          grade: "again" as const,
-          gradedAt: "t",
-        },
-      ],
-    };
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const cell = koeCellOf(koe as any, "k24", "p1");
-    expect(cell).toEqual({
-      grade: "again",
-      text: "メールが 書けます ／ 日本で 働きたいです",
-      done: true,
-    });
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    expect(koeCellOf(koe as any, "k24", "p2")).toEqual({ grade: "todo", text: "", done: false });
   });
 });
 
 function order(k: string): number {
-  return ["word", "summary", "skit", "koe"].indexOf(k);
+  return ["word", "summary", "skit"].indexOf(k);
 }

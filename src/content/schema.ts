@@ -212,7 +212,6 @@ export const panelId = z.enum([
   "nmchat",
   "avatar",
   "routemap-quiz",
-  "commute-guide",
   /** 旧台本用の名前。実装は新しい共通の経路検索画面（任意）を開く。 */
   "route-search",
   "memo",
@@ -258,10 +257,8 @@ export const panelId = z.enum([
   "sign",
   /** スキルシート（mode: example = 奥田さんの 見本を 読む・write = 自分で 書く。content/skillsheet.json。docs/design/12 §7）。 */
   "skillsheet",
-  /** 服装の きまりの 謎解き（カレンダーに 服の カードを 置く → 理由を 1文で 書く。content/dress-code.json。docs/design/12_1日目の流れ.md §1-2）。 */
+  /** 服装の きまりの 謎解き（カレンダーに 服の カードを 置く。content/dress-code.json。docs/design/12_1日目の流れ.md §1-2）。 */
   "dress-code",
-  /** 授業の 受け方を その場で やって みる（mode: hint = 💡の 練習・stop = 場面で 止まる。docs/design/12_1日目の流れ.md §1-3）。 */
-  "jugyo",
   /** 給料明細（mode: read = 読む 確認・keisan = 手取りを 計算・machigai = 山田さんの まちがい・kakei = 予算。docs/design/08_ランチと飲み会.md §5-8）。 */
   "meisai",
   /** 情報セキュリティの 研修（mode: lock・inbox・report・password・code・yamada・promise。content/security.json。docs/design/09 §14）。 */
@@ -292,7 +289,7 @@ export const panelId = z.enum([
   "neon",
   /** 予約の ページの 打ち合わせ（mode: kiku = 自分で 聞く・iken = 2人の 意見・owari = 聞いた ことを 確かめる。content/uchiawase.json）。 */
   "uchiawase",
-  /** 設計書を 自分で 書く（mode: hyo = 表・mitsumori = 見積もり・kakunin = 社長に 確かめる・ai = AIに わたす・ai-kiku。content/sekkeisho.json）。 */
+  /** 設計書を 自分で 書く（mode: hyo = 表・kakunin = 社長に 確かめる・ai = AIに わたす・ai-kiku。content/sekkeisho.json）。 */
   "sekkeisho",
   /** ページを 公開する（mode: saiyo:miru・saiyo:kokai・yoyaku:miseru・yoyaku:kokai。content/kokai.json）。 */
   "kokai",
@@ -728,6 +725,8 @@ export const tip = z.object({
   /** 絵: 3D の部品を撮った絵か、ネクマックスの絵。 */
   image: z.string(),
   pose: nexmaxPose.optional(),
+  /** 「困った ときに 見る」の 棚に 置く（ステージで 見て いなくても、豆知識ずかんで 読める）。 */
+  shelf: z.literal("komatta").optional(),
 });
 export const tipsFile = z.object({ $comment: z.string().optional(), tips: z.array(tip) });
 export type Tip = z.infer<typeof tip>;
@@ -1028,7 +1027,7 @@ export const pullRequest = z.object({
     )
     .min(5)
     .max(12),
-  /** 読む 確認。answer は 答えの 行の no（どれか 1つを 押せば 正解）。miss は 不正解の ときの 文（次に する ことを 1つ）。空なら すぐ コメントを 書く。 */
+  /** 読む 確認（無ければ すぐ review）。answer は 答えの 行の no（どれか 1つを 押せば 正解）。miss は 不正解の ときの 文（次に する ことを 1つ）。 */
   questions: z.array(
     z.object({
       id: z.string().regex(/^[a-z0-9-]+$/),
@@ -1037,17 +1036,19 @@ export const pullRequest = z.object({
       miss: learnerText,
     }),
   ),
-  /** レビューの コメントは 学生が 自分で 書く。keywords は 組ごとに どれか 1つ 入って いれば よい。 */
-  comment: z.object({
-    ask: learnerText,
-    frame: learnerText,
-    keywords: z.array(z.array(z.string().min(1)).min(1)).min(1),
-    miss: learnerText,
-    /** 入って いたら 不合格に する ことば（空白は 数えない）。「問題が あります」など、反対の 意味の 文を 通さない。 */
-    reject: z.array(z.string().min(1)).optional(),
-    /** reject に 当たった ときに 出す 文（無ければ miss）。 */
-    rejectMiss: learnerText.optional(),
-  }),
+  /** レビューの コメントは 学生が 自分で 書く。keywords は 組ごとに どれか 1つ 入って いれば よい。無ければ、行の 質問の あと すぐ Approve。 */
+  comment: z
+    .object({
+      ask: learnerText,
+      frame: learnerText,
+      keywords: z.array(z.array(z.string().min(1)).min(1)).min(1),
+      miss: learnerText,
+      /** 入って いたら 不合格に する ことば（空白は 数えない）。「問題が あります」など、反対の 意味の 文を 通さない。 */
+      reject: z.array(z.string().min(1)).optional(),
+      /** reject に 当たった ときに 出す 文（無ければ miss）。 */
+      rejectMiss: learnerText.optional(),
+    })
+    .optional(),
   reply: ticketComment,
   /** 直した バグの 画面（content/bug-tasks.json の id）。学生が 作った イシューと つなぐ。 */
   task: z
@@ -1762,7 +1763,7 @@ export const ticketFile = z.object({
     body: z.array(learnerText).min(1).max(3),
     label: z.string().min(1),
   }),
-  /** 学生が 自分で 書く 3つ（選択式に しない）。keywords の どれかが 入って いれば ○。frame は 文の 形だけ（答えは 出さない）。 */
+  /** 学生が 自分で 書く こと（選択式に しない。いつまでかは、すぐ あとの 確かめで 声で 言う）。keywords の どれかが 入って いれば ○。frame は 文の 形だけ（答えは 出さない）。 */
   fields: z
     .array(
       z.object({
@@ -1773,7 +1774,8 @@ export const ticketFile = z.object({
         miss: learnerText,
       }),
     )
-    .length(3),
+    .min(2)
+    .max(3),
   yomu: z.object({ ok: learnerText, ladder: hintLadder }),
   /** 作り物の 店の「注文の 確認」の 画面。order は まちがった ボタンの 字（別の バグ）。 */
   shop: z.object({
@@ -1837,7 +1839,7 @@ export const ticketFile = z.object({
           kind: z.enum(["mita", "kangaeta"]),
         }),
       )
-      .min(4),
+      .min(2),
     missMita: learnerText,
     missKangaeta: learnerText,
     ok: learnerText,
@@ -2210,17 +2212,6 @@ export const yukyuFile = z.object({
   $comment: z.string().optional(),
   /** 有給が もらえる 決まり（入社から months か月で days 日。労働基準法 39条。docs/research/有給休暇.md）。 */
   grant: z.object({ months: z.number().int().min(1).max(12), days: z.number().int().min(1) }),
-  /** 申請の 締め切り（休む 日の 何日 前まで。会社の 決まり。作り物）。 */
-  noticeDays: z.number().int().min(1).max(60),
-  /** 有給が もらえる 月を 選ぶ（読む・考える 確認。選ぶ 形で よい）。 */
-  morau: z.object({
-    ask: learnerText,
-    rule: learnerText,
-    ok: learnerText,
-    early: learnerText,
-    late: learnerText,
-    ladder: hintLadder,
-  }),
   /** 休む 日を 選ぶ（11月の 第2週の 月〜金。day は 月曜日=1）。why が ある 予定の 日は 休めない。 */
   yotei: z.object({
     ask: learnerText,
@@ -2246,8 +2237,6 @@ export const yukyuFile = z.object({
     done: learnerText,
     ladder: hintLadder,
   }),
-  /** 申請の 締め切りの 日を 自分で 書く（選択式に しない）。 */
-  shimekiri: z.object({ ask: learnerText, rule: learnerText, ok: learnerText, ladder: hintLadder }),
   /** 承認の 知らせ。 */
   shonin: z.object({ title: learnerText, body: learnerText, by: learnerText }),
 });
@@ -2601,7 +2590,9 @@ export const renrakuPost = renrakuTitle.extend({
   channel: z.string().min(1),
   time: z.string().regex(/^\d{2}:\d{2}$/),
   context: z.string().min(1),
-  /** だれに・何が あったか・何を して ほしいか（3つの 部分）。 */
+  /** 先に 入って いる 行（あれば、学生は その つづきだけを 書く）。 */
+  given: z.array(learnerText).min(1).optional(),
+  /** だれに・何が あったか・何を して ほしいか（学生が 書く 部分）。 */
   fields: z.array(shitsumonField).min(1),
   /** 3回 うまく いかなかった ときに 出す 見本（あれば「つぎへ 進む」も 出る。無ければ 今までと 同じ）。 */
   model: z.array(learnerText).min(1).optional(),
@@ -3065,6 +3056,8 @@ const incidentField = z.object({
   keywords: keywordGroups,
   reject: z.array(z.string().min(1)).optional(),
   fix: learnerText,
+  /** はじめから 入って いる 文（あれば 学生は 書かない。テストの「%input%」は 学生が 入れた 物に なる）。 */
+  given: learnerText.optional(),
 });
 const issuePriority = z.enum(["high", "middle", "low"]);
 /** イシューを 書く 欄（題・4つの 欄・重要度と 理由）。本番の エラー（incident）と テスト（content/test.json）で 同じ 形。 */
@@ -3091,8 +3084,8 @@ const incidentStep = z.object({ device: incidentDevice, text: learnerText, ok: z
 
 /**
  * 本番の サイト（作り物）で 起きた エラー 1つ。台本の panel "incident" の mode は「id:repro」「id:issue」「id:verify」。
- * repro: 幅を 変えて 押し、どんな ときに 起きるかを 確かめる（読む 確認なので 選択式で よい）。
- * issue: 題・4つの 欄・重要度の 理由を 学生が 書く（選択式に しない）。重要度を 選ぶのは「決める」だけ。
+ * repro: 幅を 変えて 押し、どんな ときに 起きるかを 自分で 確かめる。
+ * issue: 題と 重要度の 理由を 学生が 書く（given の ある 欄は はじめから 入って いる）。
  * verify: 直した あと、両方の 幅で 押せる ことを 確かめる。
  */
 export const incident = z.object({
@@ -3124,12 +3117,8 @@ export const incident = z.object({
     ask: learnerText,
     hint: learnerText,
     steps: z.array(incidentStep).min(2),
-    question: z.object({
-      ask: learnerText,
-      options: z.array(z.object({ text: learnerText, correct: z.boolean().optional() })).min(2),
-      ok: learnerText,
-      miss: learnerText,
-    }),
+    /** 全部の 幅で 押した あとに 出す 分かった こと。 */
+    done: learnerText,
   }),
   issue: incidentIssue,
   verify: z.object({
@@ -3152,12 +3141,6 @@ export const incidentsFile = z.object({
 export const testFieldId = z.enum(["name", "date", "time", "people", "phone", "memo"]);
 export type TestFieldId = z.infer<typeof testFieldId>;
 const testOutcome = z.enum(["ok", "error"]);
-/** 行動の 判断の 1つ（ok は 正解。verdict は 判定の 文）。 */
-const testChoiceOption = z.object({
-  text: learnerText,
-  ok: z.boolean().optional(),
-  verdict: learnerText,
-});
 /** 予約の 確認ページに 出す 1人分（作り物。名前は だれでも ない 名前、電話は 000 で 始まる）。 */
 const testPerson = z.object({
   name: learnerText,
@@ -3255,7 +3238,8 @@ export const testFile = z.object({
     closed: learnerText,
     stopped: learnerText,
     seen: learnerText,
-    choice: z.object({ ask: learnerText, options: z.array(testChoiceOption).length(3) }),
+    /** ほかの 人の 予約が 見えた あと。学生が 自分で 閉じるか、番号を もっと 変えるか（選択肢は 出さない）。 */
+    mieta: z.object({ ask: learnerText, close: learnerText, more: learnerText, ok: learnerText }),
     markAsk: learnerText,
     markOk: learnerText,
     tometaAsk: learnerText,
@@ -3305,7 +3289,7 @@ export const researchSite = z.object({
         memo: learnerText,
       }),
     )
-    .min(2),
+    .min(1),
   memoTitle: learnerText,
   /** 画面の 言葉の 入れかえ（無ければ 下調べの 言葉）。 */
   texts: z.object({ memo: learnerText, done: learnerText, close: learnerText }).optional(),
@@ -3935,7 +3919,7 @@ export const listeningFile = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   title: learnerText,
   focus: learnerText,
-  /** どの ステージ・第何週・どんな 種類か（「聞く 練習」の 一覧 /listen と 宿題の 一覧で 使う）。 */
+  /** どの ステージ・第何週・どんな 種類か（「聞く 練習」の 一覧 /listen で 使う）。 */
   place: z
     .object({
       stage: z.string(),
@@ -5006,26 +4990,6 @@ export const dressCodeFile = z.object({
     )
     .min(2),
   ladder: hintLadder,
-  /** 理由を 1文で 書く（書く 練習。選ぶ 形に しない）。 */
-  write: z.object({
-    day: z.string(),
-    prompt: learnerText,
-    /** どれか 1つが 入って いれば 正解（キーが 無くても 動く 判定）。 */
-    keys: z.array(z.string()).min(1),
-    /** 文の 型（初級の 助け。答えの 全文は 書かない）。 */
-    pattern: learnerText,
-    ng: learnerText,
-    ok: learnerText,
-  }),
-  /** 💡の 練習（入社式の 授業の 受け方）。 */
-  hintQuiz: z.object({
-    question: learnerText,
-    /** 見る 物（お知らせの 小さな カード。id は 2段目で 光らせる 所）。 */
-    card: z.array(z.object({ id: z.string(), text: learnerText })).min(1),
-    options: z.array(learnerText).min(2),
-    answer: z.number().int().min(0),
-    ladder: hintLadder,
-  }),
 });
 export type DressCode = z.infer<typeof dressCodeFile>;
 
@@ -5313,7 +5277,7 @@ export const wordSet = z.object({
   case: learnerText,
   /** 単語 テストの 番号。 */
   test: z.number().int().min(1),
-  words: z.array(wordSetEntry).length(20),
+  words: z.array(wordSetEntry).length(12),
   /** 意味の 問題で いっしょに ならべない 組（英語が 近い）。 */
   apart: z.array(z.array(z.string()).min(2)).optional(),
 });
@@ -5360,15 +5324,6 @@ export const skit = z.object({
 });
 export type Skit = z.infer<typeof skit>;
 
-export const dictation = z.object({
-  id: z.string().regex(/^[a-z0-9-]+$/),
-  week: z.number().int().min(1),
-  /** どの 場面の セリフか。 */
-  from: learnerText,
-  lines: z.array(learnerText).length(3),
-});
-export type Dictation = z.infer<typeof dictation>;
-
 export const summaryTest = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   label: learnerText,
@@ -5388,30 +5343,10 @@ export const summaryTest = z.object({
 });
 export type SummaryTest = z.infer<typeof summaryTest>;
 
-/** 「声で 言う（1分）」の 質問（先生の 端末。docs/design/04_ことばと読む補助.md §14）。 */
-export const speakQuestion = z.object({
-  id: z.string().regex(/^[a-z0-9-]+$/),
-  /** ヘンディさんが 聞く 文（30字まで）。 */
-  ask: learnerText,
-  /** 「ヒントを 出す」で 出す 文の 形（答えは 書かない）。 */
-  hint: learnerText,
-});
-
-export const speakSet = z.object({
-  id: z.string().regex(/^[a-z0-9-]+$/),
-  /** 使う 週。 */
-  week: z.number().int().min(1),
-  title: learnerText,
-  questions: z.array(speakQuestion).min(1).max(5),
-});
-export type SpeakSet = z.infer<typeof speakSet>;
-
 export const homeworkFile = z.object({
   $comment: z.string().optional(),
   skits: z.array(skit).min(1),
-  dictations: z.array(dictation).min(1),
   summaries: z.array(summaryTest).min(1),
-  speaks: z.array(speakSet).optional(),
 });
 export type HomeworkData = z.infer<typeof homeworkFile>;
 
@@ -5480,8 +5415,6 @@ export const youkenPerson = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   who: learnerText,
   lead: learnerText,
-  /** 上級（「もっと やる」を 押した 人だけ）。 */
-  advanced: z.boolean().optional(),
   /** 1週間 40時間を こえた 分も 割増に する。 */
   weekly: z.boolean().optional(),
   days: z
@@ -5509,61 +5442,19 @@ export const youkenFile = z.object({
     subject: learnerText,
     body: z.array(learnerText).min(3),
   }),
-  kotoba: z.object({
-    need: z.number().int().min(1),
+  /** メールを 読んで、困って いる ことを 1つ 書く（keys は 判定の 字。学生は 読まない）。 */
+  komaru: z.object({
+    ask: learnerText,
     frame: learnerText,
-    /** 判定の 字（形「〜の ことです。」の「こと」・終わり・「これは」で 始まっても よい）。学生は 読まない。 */
-    must: z.string().min(1),
-    ends: z.array(z.string().min(1)).min(1),
-    self: z.array(z.string().min(1)),
+    keys: z.array(z.string().min(1)).min(1),
     ok: learnerText,
-    fixForm: learnerText,
-    fixWord: learnerText,
-    fixMeaning: learnerText,
-    fixSame: learnerText,
-    items: z
-      .array(
-        z.object({
-          /** content/words.json の id。 */
-          id: z.string(),
-          word: learnerText,
-          alias: z.array(z.string()).optional(),
-          keys: z.array(z.string().min(1)).min(1),
-        }),
-      )
-      .min(2),
+    fix: learnerText,
     ladder: hintLadder,
-  }),
-  rule: z.object({
-    title: learnerText,
-    rows: z
-      .array(
-        z.object({
-          id: z.string().regex(/^[a-z0-9-]+$/),
-          head: learnerText,
-          lines: z.array(learnerText).min(1),
-        }),
-      )
-      .min(1),
-    questions: z
-      .array(
-        z.object({
-          id: z.string().regex(/^[a-z0-9-]+$/),
-          ask: learnerText,
-          options: z.array(learnerText).min(2),
-          answer: z.number().int().min(0),
-          ok: learnerText,
-          fix: learnerText,
-          ladder: hintLadder,
-        }),
-      )
-      .length(5),
   }),
   keisan: z.object({
     jikyu: z.number().int().positive(),
     zentei: z.array(learnerText).min(1),
-    weekly: learnerText,
-    people: z.array(youkenPerson).min(4),
+    people: z.array(youkenPerson).min(1),
     matome: z.object({
       people: z.array(z.string()).min(1),
       title: learnerText,
@@ -5581,15 +5472,14 @@ export const youkenFile = z.object({
     }),
   }),
   memo: z.object({
-    kizuki: z.number().int().min(1),
+    /** いくつ 書けば よいか（どの 箱でも よい）。 */
+    need: z.number().int().min(1).max(5),
     min: z.number().int().min(1),
     boxes: z
       .array(
         z.object({ id: z.string().regex(/^[a-z0-9-]+$/), label: learnerText, help: learnerText }),
       )
       .length(5),
-    okKizuki: learnerText,
-    okShitsumon: learnerText,
     fixShort: learnerText,
     fixAsk: learnerText,
     fixSame: learnerText,
@@ -5607,7 +5497,6 @@ export const marineViewId = z.enum([
   "youkyu",
   "yoken",
   "gamen",
-  "tsunagari",
   "hyo",
   "hyoB",
   "hyoC",
@@ -5672,14 +5561,14 @@ export const marineStep = z.discriminatedUnion("kind", [
           id: z.string(),
           icon: z.string(),
           text: learnerText,
-          /** 準備で 書いた 自分の 質問（content/youken.json の memo の 箱の id）。書いて あれば text の 代わりに 出す。 */
-          mine: z.string().optional(),
           to: z.array(z.string()).min(1),
           fix: learnerText,
         }),
       )
       .min(2),
     ok: learnerText,
+    /** 資料（doc）は はじめは 出さない。自分で 1回 分けた あとに 出して、比べて 直す（その 時の 一言）。 */
+    compare: learnerText.optional(),
     /** 全部の カードを この 列に 入れた 時の 一言。 */
     allIn: z.object({ col: z.string(), who: learnerText, text: learnerText }).optional(),
   }),
@@ -5706,8 +5595,6 @@ export const marineStep = z.discriminatedUnion("kind", [
     /** 3回 うまく いかない 時に 見せる 式。 */
     shiki: learnerText,
     ok: learnerText,
-    /** この 計算が できると のびる 棒（view bou）。 */
-    bar: z.string().optional(),
   }),
   /** 見る だけ（合意の 印・案の 表 など）。 */
   z.object({
@@ -5716,25 +5603,6 @@ export const marineStep = z.discriminatedUnion("kind", [
     text: learnerText,
     stamp: learnerText.optional(),
   }),
-  /** 要件の 行ごとに、要る 画面を 選ぶ（1行に 1つ 以上）。 */
-  z.object({
-    kind: z.literal("araidashi"),
-    ...marineBase,
-    rows: z
-      .array(
-        z.object({
-          id: z.string(),
-          line: learnerText,
-          ask: learnerText,
-          answers: z.array(z.string()).min(1),
-          fix: learnerText,
-        }),
-      )
-      .min(1),
-    ok: learnerText,
-  }),
-  /** 線は 先に かいて ある 図の 枠に、画面の カードを 置く。 */
-  z.object({ kind: z.literal("map"), ...marineBase, ok: learnerText, fix: learnerText }),
   /** 動く 見本（試作）を さわって、足りない 物を 見つける。 */
   z.object({ kind: z.literal("mihon"), ...marineBase }),
   /** 基準と 比べて カードを 出す。 */
@@ -5919,20 +5787,16 @@ export const marineFile = z.object({
       kinou: z.array(z.object({ col: z.string(), text: learnerText })),
     }),
   }),
-  gamen: z.array(marineGamen).min(7),
-  /** 画面の つながりの 図（x・y は %。枠は 画面の id。fixed は はじめから 置いて ある）。 */
-  tsunagari: z.object({
-    slots: z.array(
-      z.object({
-        id: z.string(),
-        x: z.number(),
-        y: z.number(),
-        fixed: z.boolean().optional(),
-        note: learnerText.optional(),
-      }),
+  /** 今の 仕事の 流れの 図（s06。だれが 何を するか）。 */
+  nagare: z.object({
+    columns: z.array(
+      z.object({ id: z.string(), label: learnerText, icon: z.string(), color: z.string() }),
     ),
-    lines: z.array(z.tuple([z.string(), z.string()])),
+    cards: z.array(
+      z.object({ id: z.string(), icon: z.string(), text: learnerText, col: z.string() }),
+    ),
   }),
+  gamen: z.array(marineGamen).min(7),
   mihon: z.object({
     tabs: z
       .array(z.object({ id: z.string(), label: learnerText, todo: learnerText, done: learnerText }))
@@ -6001,19 +5865,7 @@ export const marineFile = z.object({
         steps: z.array(marineStep).min(1),
         /** おわると メニューに 出る 物・直る 物。 */
         gives: z
-          .array(
-            z.enum([
-              "youkyu",
-              "yoken",
-              "agreed",
-              "gamen",
-              "tsunagari",
-              "hani",
-              "mitsumori",
-              "anb",
-              "an",
-            ]),
-          )
+          .array(z.enum(["youkyu", "yoken", "agreed", "gamen", "hani", "mitsumori", "anb", "an"]))
           .optional(),
       }),
     )
@@ -6596,7 +6448,6 @@ export const sekkeishoFile = z.object({
           from: z.string().optional(),
           kind: z.string().optional(),
         }),
-        needFix: learnerText.optional(),
         nai: z
           .object({
             who: z.string(),
@@ -6642,39 +6493,6 @@ export const sekkeishoFile = z.object({
       ato: z.array(learnerText),
     }),
     ladder: hintLadder,
-  }),
-  mitsumori: z.object({
-    $comment: z.string().optional(),
-    lead: learnerText,
-    base: z.object({
-      label: learnerText,
-      days: z.number(),
-      blocks: z.number(),
-    }),
-    perDay: z.number(),
-    sizes: z.object({
-      big: z.number(),
-      same: z.number(),
-      small: z.number(),
-    }),
-    pages: z.array(
-      z.object({
-        id: z.string(),
-        icon: z.string(),
-        label: learnerText,
-        size: z.string(),
-        blocks: z.number(),
-      }),
-    ),
-    answer: z.object({
-      days: z.number(),
-      yen: z.number(),
-    }),
-    ok: learnerText,
-    fixDays: learnerText,
-    fixYen: learnerText,
-    ladder: hintLadder,
-    ladderTotal: hintLadder,
   }),
   kakunin: z.object({
     $note: z.string().optional(),

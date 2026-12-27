@@ -15,13 +15,13 @@
         "columns": ["日付", "使った 所"],
         "rows": [
           {
-            "id": "iki18",
+            "id": "iki20",
             "icon": "🚇",
             "cells": ["6月20日", "阿波座 → 大阪港"],
             "yen": 240
           },
           {
-            "id": "kaeri18",
+            "id": "kaeri20",
             "icon": "🚇",
             "cells": ["6月20日", "大阪港 → 阿波座"],
             "yen": 240
@@ -59,8 +59,8 @@
           "ok": "6月23日の、行きと 帰りです。",
           "ng": "手帳を 見て、Aobaへ 行った 日を さがしましょう。",
           "ngBy": {
-            "iki18": "18日は、友だちと 遊びに 行った 日です。手帳を 見ましょう。",
-            "kaeri18": "18日は、友だちと 遊びに 行った 日です。手帳を 見ましょう。",
+            "iki20": "20日は、友だちと 遊びに 行った 日です。手帳を 見ましょう。",
+            "kaeri20": "20日は、友だちと 遊びに 行った 日です。手帳を 見ましょう。",
             "mise": "これは 買い物です。電車を さがしましょう。"
           }
         },
@@ -79,7 +79,7 @@
             },
             {
               "value": 960,
-              "fix": "18日の 分は 足しません。22日だけです。"
+              "fix": "20日の 分は 足しません。23日だけです。"
             }
           ],
           "ladder": {
@@ -97,92 +97,50 @@
       "id": "shinsei",
       "icon": "📝",
       "title": "交通費の 申請書",
-      "help": "左の メモを 見て、申請書を 自分で 書きましょう。",
+      "help": "手帳を 見て、「何の ため」を 自分の 言葉で 書きましょう。",
       "view": {
         "kind": "sheet",
-        "title": "自分の メモ",
+        "title": "交通費の 申請書",
         "sub": "6月24日",
-        "columns": ["こと", "メモ"],
+        "columns": ["書く 所", "書いた こと"],
         "rows": [
           {
-            "id": "m-basho",
+            "id": "hi",
+            "icon": "📅",
+            "cells": ["乗った 日", "6月23日"]
+          },
+          {
+            "id": "iki",
             "icon": "🍵",
-            "cells": ["行った 所", "Aobaの 店"]
+            "cells": ["行き先", "Aobaの 店"]
           },
           {
-            "id": "m-shita",
-            "icon": "💬",
-            "cells": ["した こと", "採用ページの デザインを 見せて、話を しました"]
-          },
-          {
-            "id": "m-densha",
+            "id": "kukan",
             "icon": "🚇",
-            "cells": ["電車", "阿波座 → 大阪港、大阪港 → 阿波座"]
+            "cells": ["どこから どこまで", "阿波座から 大阪港まで（行きと 帰り）"]
           },
           {
-            "id": "m-kingaku",
+            "id": "kingaku",
             "icon": "💴",
-            "cells": ["金額", "240円が 2回"]
+            "cells": ["金額", "480円"]
+          },
+          {
+            "id": "nan",
+            "icon": "✏️",
+            "cells": ["何の ため", "？"]
           }
         ],
-        "notes": [
-          "書く 所は 会社で ちがいます。これは 例です。",
-          "日付は、アプリが 今日の 日付「6月24日」を 入れました。"
-        ]
+        "notes": ["📓 手帳：Aobaの 店長に、採用ページの デザインを 見せました。話も しました。"]
       },
       "steps": [
         {
           "kind": "form",
           "id": "kaku",
-          "ask": "申請書の 4つの 所を 書きましょう。",
-          "ok": "4つ 書けました。りささんに 送りましょう。",
-          "ng": "メモを 見て、もう 一度 書きましょう。",
-          "context": "A new employee at a Japanese IT company fills in a transportation expense claim. Yesterday they visited the client Aoba's shop, showed them the design of the recruiting web page and talked about it. Judge only whether the purpose field explains the work purpose of the trip in the student's own words.",
+          "ask": "何の ために、Aobaへ 行きましたか。",
+          "ok": "よく 分かります！ りささんに 送りましょう。",
+          "ng": "手帳を 見て、もう 一度 書きましょう。",
+          "context": "A new employee at a Japanese IT company fills in the purpose line of a transportation expense claim. Yesterday they visited the client Aoba's shop, showed them the design of the recruiting web page and talked about it. Judge whether the purpose field explains the work purpose of the trip in the student's own words.",
           "fields": [
-            {
-              "id": "iki",
-              "label": "行き先",
-              "frame": "〜",
-              "polite": false,
-              "need": [
-                {
-                  "anyOf": ["Aoba", "アオバ", "あおば"],
-                  "fix": "どこへ 行きましたか。会社の 名前を 書きましょう。"
-                }
-              ],
-              "check": "Does it say Aoba?"
-            },
-            {
-              "id": "kukan",
-              "label": "どこから どこまで",
-              "frame": "〜から 〜まで",
-              "polite": false,
-              "need": [
-                {
-                  "anyOf": ["阿波座", "あわざ", "アワザ"],
-                  "fix": "乗った 駅を 書きましょう。"
-                },
-                {
-                  "anyOf": ["大阪港", "おおさかこう"],
-                  "fix": "おりた 駅を 書きましょう。"
-                }
-              ],
-              "check": "Does it give both stations, Awaza and Osakako?"
-            },
-            {
-              "id": "kingaku",
-              "label": "金額（行きと 帰り）",
-              "frame": "〜円",
-              "polite": false,
-              "need": [
-                {
-                  "anyOf": ["480"],
-                  "fix": "行きと 帰りの 金額を 足しましょう。"
-                }
-              ],
-              "check": "Is it 480 yen?",
-              "exact": ["480", "480円"]
-            },
             {
               "id": "nan",
               "label": "何の ため",
@@ -208,109 +166,14 @@
                     "せつめい",
                     "見せ"
                   ],
-                  "fix": "仕事で 何を しましたか。メモの「した こと」を 見ましょう。"
+                  "fix": "仕事で 何を しましたか。手帳を 見ましょう。"
                 }
               ],
               "check": "Does it explain the work purpose of the trip (a meeting, showing the page design, talking about the recruiting page)? 'Work' alone is not enough."
             }
           ],
           "model": {
-            "iki": "Aobaの 店",
-            "kukan": "阿波座から 大阪港まで（行きと 帰り）",
-            "kingaku": "480円",
             "nan": "採用ページの 打ち合わせの ため"
-          }
-        }
-      ]
-    },
-    {
-      "id": "modori",
-      "icon": "↩️",
-      "title": "もどって きた 申請書",
-      "help": "りささんの 言葉を 読んで、直しましょう。",
-      "view": {
-        "kind": "sheet",
-        "title": "交通費の 申請書",
-        "sub": "りささんから もどりました",
-        "columns": ["書く 所", "書いた こと"],
-        "rows": [
-          {
-            "id": "hi",
-            "icon": "📅",
-            "cells": ["乗った 日", "6月24日"]
-          },
-          {
-            "id": "iki",
-            "icon": "🍵",
-            "cells": ["行き先", "Aobaの 店"]
-          },
-          {
-            "id": "kukan",
-            "icon": "🚇",
-            "cells": ["どこから どこまで", "阿波座から 大阪港まで（行きと 帰り）"]
-          },
-          {
-            "id": "kingaku",
-            "icon": "💴",
-            "cells": ["金額", "480円"]
-          }
-        ],
-        "notes": [
-          "💬 りささん：乗った 日と、カードの 履歴の 日が ちがいます。直して ください。",
-          "💳 履歴：6月23日 阿波座 → 大阪港"
-        ]
-      },
-      "steps": [
-        {
-          "kind": "tap",
-          "id": "doko",
-          "ask": "直す 所は どこですか。押しましょう。",
-          "answers": ["hi"],
-          "ok": "23日は、申請書を 書いた 日です。電車に 乗った 日では ありません。",
-          "ng": "りささんの 言葉を 読みましょう。何が ちがいますか。"
-        },
-        {
-          "kind": "form",
-          "id": "naosu",
-          "ask": "日を 直して、りささんに 一言 書きましょう。",
-          "ok": "直せました。もう 一度 送りましょう。",
-          "ng": "履歴の 日を 見ましょう。",
-          "context": "The accounting staff member Risa returned a transportation expense claim because the date was wrong. The new employee corrects the date and writes a short polite message to Risa saying they corrected it and asking her to check again.",
-          "values": {
-            "hi": "6月24日"
-          },
-          "fields": [
-            {
-              "id": "hi",
-              "label": "乗った 日",
-              "frame": "〜月〜日",
-              "polite": false,
-              "need": [
-                {
-                  "anyOf": ["22"],
-                  "fix": "履歴の 日を 見ましょう。Aobaへ 行った 日です。"
-                }
-              ],
-              "check": "Is it April 22?",
-              "exact": ["6月23日", "6/23", "23日"]
-            },
-            {
-              "id": "hitokoto",
-              "label": "りささんに 一言",
-              "frame": "直しました。もう 一度 〜",
-              "polite": true,
-              "need": [
-                {
-                  "anyOf": ["直し", "なおし", "修正", "変え", "かえ"],
-                  "fix": "「直しました」と 伝えましょう。"
-                }
-              ],
-              "check": "Does it politely say that they corrected it?"
-            }
-          ],
-          "model": {
-            "hi": "6月23日",
-            "hitokoto": "日を 直しました。もう 一度 お願いします。"
           }
         }
       ]

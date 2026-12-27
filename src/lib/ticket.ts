@@ -25,7 +25,7 @@ export function tidy(text: string): string {
     .toLowerCase();
 }
 
-// ── yomu: チケットから 3つを 書く ──
+// ── yomu: チケットから 書く ──
 
 export interface FieldMiss {
   field: TicketFieldId;
@@ -33,7 +33,7 @@ export interface FieldMiss {
 }
 
 /**
- * 3つの 欄（何を・どの 画面・いつまで）。欄ごとに、チケットの 言葉（keywords の どれか）が 入って いれば ○。
+ * 欄（何を・どの 画面）ごとに、チケットの 言葉（keywords の どれか）が 入って いれば ○。
  * 空の 欄・ちがう 欄の 答えは ✕（次に 見る 所を 1つ）。
  */
 export function judgeYomu(values: Partial<Record<TicketFieldId, string>>): {
@@ -177,13 +177,13 @@ export function ticketBaseOf(sectionId: string | null | undefined): {
 
 /**
  * カンバンの 自分の 付せん（#31）の 列。0 = To Do・1 = Doing・2 = Done。null = まだ 無い（朝礼の 間）。
- * closed は 閉じた 画面（"tickets:ticket" の 形）。場面から 始めた ときも、その 場面の 前までを 終わった ことに する。
+ * closed は 閉じた 画面（"talk:ticket-kakunin" の 形）。場面から 始めた ときも、その 場面の 前までを 終わった ことに する。
  */
 export function ticketColumn(sectionId: string, closed: readonly string[]): 0 | 1 | 2 | null {
   const i = TICKET_SECTIONS.indexOf(sectionId as (typeof TICKET_SECTIONS)[number]);
   if (i <= 0) return null;
   if (closed.includes("talk:ticket-rei")) return 2;
-  if (i >= 3 || closed.includes("tickets:ticket")) return 1;
+  if (i >= 3 || closed.includes("talk:ticket-kakunin")) return 1;
   return 0;
 }
 

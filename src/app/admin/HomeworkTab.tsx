@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
-import { kindOf, stageLabelOf } from "@/app/listen-labels";
 import { AdminLoading, Card, Picker } from "@/app/admin/parts";
 import type { ProgressLoad } from "@/app/admin/use-class-data";
 import { playSfx } from "@/lib/audio";
 import {
   countSkit,
-  DICTATIONS,
   drawPairs,
   localDay,
   partLabels,
@@ -16,18 +14,15 @@ import {
   skitById,
   SKITS,
   skitsUpTo,
-  SPEAKS,
   SUMMARIES,
   testCode,
   type SkitPair,
   type SkitRecords,
   type SkitStatus,
 } from "@/lib/homework";
-import { practiceWeeks } from "@/lib/listening/practice";
 import { loadHoliday, loadSkitRecords, saveHoliday, saveSkitRecord } from "@/lib/homework-records";
 import { fetchJikoRoster, type RosterPerson } from "@/lib/jiko/data";
 import { groupStudents } from "@/lib/progress-rules";
-import { speakJa } from "@/lib/speak";
 import { t, type UiKey } from "@/lib/t";
 import { WORD_SETS } from "@/lib/word-sets";
 import { RubyText } from "@/ui/RubyText";
@@ -35,10 +30,9 @@ import { RubyText } from "@/ui/RubyText";
 /**
  * 管理者の 画面の「宿題」タブ（docs/design/04_ことばと読む補助.md §13）。教室の 大きい 画面に 映して 使う。
  * 1. テストの 番号: 単語 テスト・まとめの テストを 教室で 開く（学生は この 4けたを 入れた 日だけ 受けられる）。
- * 2. 書き取り: 今日の 3文を 読み上げる（学生は 紙に 書く。文は 押すまで かくす）。
- * 3. スキットの 発表: くじで ペアと 役を 決める・学生ごとに「言えた／もう1回／まだ」を 付ける。声は 残さない。
- * 4. 声で 言う（1分）: 質問の セットを 選んで、先生の 端末の 画面（/admin/koe）を 開く（§14）。
+ * 2. スキットの 発表: くじで ペアと 役を 決める・学生ごとに「言えた／もう1回／まだ」を 付ける。声は 残さない。
  * 0. 休みの 週: 選んだ 週から あとの テストと 発表を 1週 ずらして 出す（§15。週の 番号を 決め打ちに しない）。
+ * 宿題は 家で 覚えて 教室で 確かめる 物だけ（tomy さん 2026-12-27。AIで 片付く 物と 声を 使う 物は 出さない）。
  */
 export function HomeworkTab({
   university,
@@ -60,10 +54,7 @@ export function HomeworkTab({
     <>
       <HolidayCard holiday={holiday} onChange={changeHoliday} />
       <TestCodeCard />
-      <DictationCard holiday={holiday} />
-      <ListenCard holiday={holiday} />
       <SkitCard university={university} cohort={cohort} progress={progress} holiday={holiday} />
-      <KoeCard university={university} cohort={cohort} holiday={holiday} />
     </>
   );
 }
@@ -181,124 +172,7 @@ function TestCodeCard() {
   );
 }
 
-// ── 2. 書き取り ──
-
-function DictationCard({ holiday }: { holiday: number | null }) {
-  const [id, setId] = useState(DICTATIONS[0]?.id ?? "");
-  const [show, setShow] = useState(false);
-  const d = DICTATIONS.find((x) => x.id === id);
-  if (!d) return null;
-  return (
-    <Card title={t("hw.dictTitle")} help={t("hw.dictHelp")} testid="admin-hw-dict">
-      <div className="flex flex-wrap items-end gap-3">
-        <Picker
-          label={t("hw.dictPick")}
-          value={id}
-          onChange={(v) => {
-            setId(v);
-            setShow(false);
-          }}
-          options={DICTATIONS.map((x) => ({
-            value: x.id,
-            label: t("hw.dictOption", { week: shiftWeek(x.week, holiday), from: x.from }),
-          }))}
-          testid="admin-hw-dict-pick"
-        />
-        <button
-          type="button"
-          className={`btn ${show ? "btn-sky" : "btn-sub"} px-4 py-2`}
-          aria-pressed={show}
-          onClick={() => setShow((v) => !v)}
-          data-testid="admin-hw-dict-show"
-        >
-          <RubyText text={t(show ? "hw.dictHide" : "hw.dictShow")} />
-        </button>
-      </div>
-      <ol className="flex flex-col gap-2">
-        {d.lines.map((line, i) => (
-          <li
-            key={i}
-            className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-[#e6d4b3] bg-white px-3 py-2"
-            data-testid="admin-hw-dict-line"
-          >
-            <span className="text-2xl font-black tabular-nums">{i + 1}</span>
-            <button
-              type="button"
-              className="btn btn-primary px-4 py-2"
-              onClick={() => speakJa(line, { who: "nexmax" })}
-              data-testid={`admin-hw-dict-speak-${i}`}
-            >
-              🔊 <RubyText text={t("hw.dictSpeak")} />
-            </button>
-            <button
-              type="button"
-              className="btn btn-sub px-4 py-2"
-              onClick={() => speakJa(line, { who: "nexmax", rate: 0.7 })}
-              data-testid={`admin-hw-dict-slow-${i}`}
-            >
-              🐢 <RubyText text={t("hw.dictSlow")} />
-            </button>
-            <span className="min-w-0 flex-1 text-xl leading-[2] font-extrabold">
-              {show ? (
-                <RubyText text={line} />
-              ) : (
-                <span className="text-cocoa" data-testid="admin-hw-dict-hidden">
-                  <RubyText text={t("hw.dictHidden")} />
-                </span>
-              )}
-            </span>
-          </li>
-        ))}
-      </ol>
-    </Card>
-  );
-}
-
-// ── 2の つぎ. 聞く 練習（家で くり返す） ──
-
-function ListenCard({ holiday }: { holiday: number | null }) {
-  const weeks = practiceWeeks();
-  const [week, setWeek] = useState(String(weeks[0]?.week ?? ""));
-  const files = weeks.find((w) => String(w.week) === week)?.files ?? [];
-  return (
-    <Card title={t("hw.listenTitle")} help={t("hw.listenHelp")} testid="admin-hw-listen">
-      <Picker
-        label={t("hw.listenPick")}
-        value={week}
-        onChange={setWeek}
-        options={weeks.map((w) => ({
-          value: String(w.week),
-          label: t("hw.holidayWeek", { n: shiftWeek(w.week, holiday) }),
-        }))}
-        testid="admin-hw-listen-pick"
-      />
-      <ul className="flex flex-col gap-2">
-        {files.map((f) => (
-          <li
-            key={f.id}
-            className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border-2 border-[#e6d4b3] bg-white px-3 py-2"
-            data-testid={`admin-hw-listen-${f.id}`}
-          >
-            <span className="text-lg leading-[2] font-extrabold">
-              🎧 <RubyText text={f.title} />
-            </span>
-            <span className="rounded-full bg-[#6e5648] px-2.5 pt-2 pb-0.5 text-xs leading-tight font-extrabold text-white">
-              <RubyText text={kindOf(f)} />
-            </span>
-            <span className="text-cocoa text-sm leading-[2] font-bold">
-              <RubyText text={t("listenList.fromStage", { stage: stageLabelOf(f) })} />
-            </span>
-            <span className="text-cocoa w-full text-base leading-[2] font-bold">
-              👂 <RubyText text={f.focus} />
-            </span>
-          </li>
-        ))}
-      </ul>
-    </Card>
-  );
-}
-
-// ── 3. スキットの 発表 ──
+// ── 2. スキットの 発表 ──
 
 const STATUS_LABEL: Record<SkitStatus, UiKey> = {
   ok: "hw.stOk",
@@ -506,59 +380,6 @@ function SkitCard({
           })}
         </ul>
       )}
-    </Card>
-  );
-}
-
-// ── 4. 声で 言う（1分） ──
-
-function KoeCard({
-  university,
-  cohort,
-  holiday,
-}: {
-  university: string;
-  cohort: number;
-  holiday: number | null;
-}) {
-  const [, navigate] = useLocation();
-  const [id, setId] = useState(SPEAKS[0]?.id ?? "");
-  const set = SPEAKS.find((k) => k.id === id);
-  if (!set) return null;
-  return (
-    <Card title={t("koe.cardTitle")} help={t("koe.cardHelp")} testid="admin-hw-koe">
-      <div className="flex flex-wrap items-end gap-3">
-        <Picker
-          label={t("koe.pick")}
-          value={id}
-          onChange={setId}
-          options={SPEAKS.map((k) => ({
-            value: k.id,
-            label: t("koe.option", { week: shiftWeek(k.week, holiday), title: k.title }),
-          }))}
-          testid="admin-hw-koe-pick"
-        />
-        <button
-          type="button"
-          className="btn btn-primary px-5 py-2.5"
-          onClick={() => {
-            playSfx("click");
-            navigate(
-              `/admin/koe?set=${encodeURIComponent(id)}&u=${encodeURIComponent(university)}&c=${cohort}`,
-            );
-          }}
-          data-testid="admin-hw-koe-open"
-        >
-          🗣️ <RubyText text={t("koe.open")} />
-        </button>
-      </div>
-      <ol className="flex flex-col gap-1 text-lg font-bold" data-testid="admin-hw-koe-qs">
-        {set.questions.map((q, i) => (
-          <li key={q.id}>
-            {i + 1}. <RubyText text={q.ask} />
-          </li>
-        ))}
-      </ol>
     </Card>
   );
 }

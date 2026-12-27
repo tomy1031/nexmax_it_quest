@@ -38,7 +38,6 @@ import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
-import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
 import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { V3 } from "@/three/layout";
@@ -58,7 +57,9 @@ const PLANS = (() => {
   const v = seikatsuPanelOf("heya:madori")?.panel.view;
   return v?.kind === "madori" ? v.plans : [];
 })();
-const OKANE = seikatsuPanelOf("heya:okane")?.panel.view as SeikatsuSheet;
+/** 学生が 決めた 部屋（台本の 変数 heya）の、はじめに 払う お金の 表。無ければ A。 */
+const okaneOf = (room = "A") =>
+  seikatsuPanelOf(`heya:okane-${room.toLowerCase()}`)?.panel.view as SeikatsuSheet;
 
 const PAPER_Z = -0.38;
 const PAPER_Y = COUNTER_Y + 0.012;
@@ -253,12 +254,6 @@ export function FudosanScene() {
           </mesh>
         </Interactable>
       )}
-      {/* カウンターの 保険の 紙（なぜ 保険？） */}
-      <WhySpot
-        why="heya-hoken"
-        position={[1.75, COUNTER_Y + 0.08, -0.45]}
-        size={[0.3, 0.16, 0.3]}
-      />
       <CanvasPanel
         width={0.22}
         height={0.28}
@@ -343,6 +338,8 @@ function drawFlyer(
 
 /** はじめに 払う お金の 紙（行と 金額は 画面と 同じ データ。合計は 自分で 計算する）。 */
 function OkanePaper() {
+  const room = usePlay((s) => s.vars.heya);
+  const { rows } = okaneOf(room);
   return (
     <CanvasPanel
       width={0.5}
@@ -350,7 +347,8 @@ function OkanePaper() {
       ppm={1700}
       position={[SEAT[0], PAPER_Y + 0.065, PAPER_Z]}
       rotation={LIE}
-      fontText={OKANE.rows.map((r) => r.cells[0]).join("") + t("heya.okaneTitle")}
+      fontText={rows.map((r) => r.cells[0]).join("") + t("heya.okaneTitle")}
+      deps={[room]}
       draw={(ctx, w, h) => {
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, w, h);
@@ -361,7 +359,7 @@ function OkanePaper() {
           color: "#ffffff",
           align: "center",
         });
-        OKANE.rows.forEach((r, i) => {
+        rows.forEach((r, i) => {
           const y = h * (0.265 + i * 0.096);
           drawRuby(ctx, r.cells[0]!, w * 0.06, y, { size: h * 0.052, color: "#24343a" });
           drawRuby(ctx, yen(r.yen ?? 0), w * 0.94, y, {

@@ -63,7 +63,7 @@ async function toRegister(page: Page, fake?: Record<string, unknown>) {
     else if (p.wordCheck) await quest(page, "closeWords");
     else if (p.tip) await page.getByTestId("tip-close").click();
     else if (p.choice) {
-      // 選択肢 0 は 不正解。判定が 出て いる 間は 進める
+      // どれを 選んでも 進む。判定が 出て いる 間は 進める
       if (p.verdict) await quest(page, "advance");
       else await page.getByTestId(`choice-${p.choice.options.length - 1}`).click();
     } else if (p.verdict || p.line) await quest(page, "advance");

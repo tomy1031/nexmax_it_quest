@@ -103,7 +103,7 @@ export function lacksTalkDetail(
  */
 export function conflictsWithTask(id: string, index: number, text: string): boolean {
   const s = normalizeJa(text);
-  if (id === "shacho-check" || id === "speech-check") {
+  if (id === "shacho-check") {
     // 「外に出してはいけません」などの禁止は正しい教訓。
     if (
       /(?:情報|じょうほう).{0,12}(?:外|そと|社外|しゃがい)(?:に|へ)?(?:持ち|もち)?(?:出し|だし)(?:ます|ました|ましょう)/.test(
@@ -154,11 +154,6 @@ export function conflictsWithTask(id: string, index: number, text: string): bool
   if (id === "toritsugi-shosho")
     return /(?:待ち|まち)(?:ます|ました|ません)$|(?:待って|まって)(?:い)?(?:ます|ません)$|(?:へんでぃ|へんりー|へんり|へんで)(?:さん|様|さま)/.test(
       s,
-    );
-  if (id === "shogai-renraku")
-    return (
-      /(?:押せ|おせ)(?:ます|ました|る)(?:と|よ|$)/.test(s) &&
-      !/(?:押せ|おせ)(?:ない|ません)/.test(s)
     );
   if (id === "konbini-register" && index === 2)
     return /(?:現金|げんきん|かーど|かど)(?:は|が)(?:ありません|ないです|ない)$/.test(s);
@@ -213,7 +208,7 @@ export function conflictsWithTask(id: string, index: number, text: string): bool
   }
   if (id === "yukyu-sodan") {
     if (
-      /(?:木曜|もく).*(?:金曜|きん)(?:日|ようび)?(?:です|の|で|は|合計|ごうけい|合わせて|あわせて)*(?:1|[3-9]|一|三|四|五|六|七|八|九)日(?:間|かん)?(?:です|休みます|やすみます)?$/.test(
+      /(?:月曜|げつ|木曜|もく).*(?:木曜|もく|金曜|きん)(?:日|ようび)?(?:です|の|で|は|合計|ごうけい|合わせて|あわせて)*(?:1|[3-9]|一|三|四|五|六|七|八|九)日(?:間|かん)?(?:です|休みます|やすみます)?$/.test(
         s,
       )
     )

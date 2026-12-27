@@ -244,11 +244,6 @@ export function ShitsumonParts({ adv = false }: { adv?: boolean }) {
             position={[DEV_MONITOR[0] + 0.3, DEV_MONITOR[1] + 0.24, DEV_MONITOR[2] + 0.05]}
             size={[0.14, 0.14, 0.1]}
           />
-          <WhySpot
-            why="shitsumon-error"
-            position={[DEV_MONITOR[0] + 0.5, 0.85, DEV_MONITOR[2] + 0.15]}
-            size={[0.2, 0.25, 0.2]}
-          />
         </>
       )}
     </>

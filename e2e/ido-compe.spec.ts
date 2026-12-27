@@ -1,11 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { passListening, passWordPreview } from "./helpers";
+import { rescue, write } from "./marine-common";
 
 /**
  * 自社開発：社内コンペ（docs/design/19_案件の構成.md §26）。
  * 1本目: ステージを 最初から 最後まで（キーが 無い 人の 道 = 書いて 発表する）。
- *   社長の 話を 聞いて 打つ → 山田さんの 例で 足りない 物に 気づく → 発表の 紙（「だれに」を 1回 まちがえる → 直す・値段の 理由）
+ *   社長の 話を 聞いて 打つ → 山田さんの 発表に 質問を 書く → 発表の 紙（「だれに」を 1回 まちがえる → 直す・値段の 理由）
  *   → 前に 立つ → 6つを 発表（はじめに ちがう 値段で 止まる。スライドが 変わる）→ 社長の 質問 4つ（3回 失敗 → 見本と つぎへ）
  *   → 採用 → 修了証。
  * 2本目: 企画シートが 空の 人（見本で 補う）。
@@ -18,8 +19,6 @@ mkdirSync(SHOTS, { recursive: true });
 type Play = {
   sectionId: string;
   line: { text: string } | null;
-  verdict: { ok: boolean; text: string } | null;
-  choice: { prompt: string; options: string[] } | null;
   panel: { id: string; mode?: string } | null;
   tip: string | null;
   waitingFor: string | null;
@@ -27,18 +26,6 @@ type Play = {
   wordCheck: string[] | null;
   dream: unknown[] | null;
 };
-type StageJson = {
-  sections: { beats: { t: string; prompt?: string; options?: { correct?: boolean }[] }[] }[];
-};
-const stage = JSON.parse(
-  readFileSync(new URL("../content/stages/ido-compe.json", import.meta.url), "utf8"),
-) as StageJson;
-const correctOf = (prompt: string) =>
-  stage.sections
-    .flatMap((s) => s.beats)
-    .find((b) => b.t === "choice" && b.prompt === prompt)!
-    .options!.findIndex((o) => o.correct);
-
 const play = (page: Page) =>
   page.evaluate(() => (window as unknown as { __quest: { play: () => Play } }).__quest.play());
 const quest = (page: Page, fn: string, arg?: string) =>
@@ -172,7 +159,7 @@ async function shitsumon(page: Page, own: boolean) {
     await expect(page.getByTestId("talk-retry")).toBeVisible();
     await answerTyped(page, "長い 歴史が あるからです。");
     await answerTyped(page, "ポスターを 増やします。");
-    // 練習で 聞かれた 質問が 本番に 出る（docs/design/24 §11）
+    // ここで はじめて 聞かれる 質問
     await expect(page.getByTestId("talk-partner")).toContainText("どこで");
     await shot(page, "7-question-doko");
     await answerTyped(page, "はい、本当です。");
@@ -191,7 +178,6 @@ async function runStage(page: Page, own: boolean) {
   const seen = new Set<string>();
   const panels: string[] = [];
   const waits: string[] = [];
-  const wrong = new Set<string>();
   let tips = 0;
   const deadline = Date.now() + 9 * 60 * 1000;
   while (Date.now() < deadline) {
@@ -217,7 +203,18 @@ async function runStage(page: Page, own: boolean) {
         }
         if (key === "listening-lines:shacho-compe")
           await passListening(page, "shacho-compe", own ? { shots: `${SHOTS}/compe-kiku` } : {});
-        else if (key === "ido-happyo:junbi") await junbi(page, own);
+        else if (key === "marine:yamada") {
+          if (own)
+            await write(
+              page,
+              "yamada",
+              "kiku",
+              "だれに 来て ほしいですか。",
+              "とても いいですね。",
+              `${SHOTS}/ido-compe-0-yamada.png`,
+            );
+          else await rescue(page, "yamada", "kiku", "いいです", `${SHOTS}/ido-compe-0b-yamada.png`);
+        } else if (key === "ido-happyo:junbi") await junbi(page, own);
         else if (key === "ido-happyo:happyo") await happyo(page, own);
         else if (key === "ido-happyo:shitsumon") await shitsumon(page, own);
       }
@@ -239,30 +236,16 @@ async function runStage(page: Page, own: boolean) {
       await page.getByTestId("tip-close").click();
       continue;
     }
-    if (p.choice) {
-      const key = p.choice.prompt;
-      if (!wrong.has(key)) {
-        wrong.add(key);
-        await shot(page, "0-choice");
-        await page.getByTestId(`choice-${correctOf(key) === 0 ? 1 : 0}`).click();
-        await page.waitForTimeout(400);
-        expect((await play(page)).verdict?.ok).toBe(false);
-      } else {
-        await page.getByTestId(`choice-${correctOf(key)}`).click();
-        await page.waitForTimeout(300);
-      }
-      continue;
-    }
     if (p.dream) {
       await page.waitForTimeout(400);
-      if (!seen.has("dream2")) await shot(page, seen.has("dream1") ? "0-dream2" : "0-dream1");
-      seen.add(seen.has("dream1") ? "dream2" : "dream1");
+      if (!seen.has("dream")) await shot(page, "0-dream");
+      seen.add("dream");
       await quest(page, "advance");
       await page.waitForTimeout(150);
       continue;
     }
-    if (p.verdict || p.line) {
-      const text = p.line?.text ?? "";
+    if (p.line) {
+      const text = p.line.text;
       for (const [mark, name] of [
         ["楽しみです", "s2-audience"],
         ["大きな 拍手", "6-clap"],
@@ -322,6 +305,7 @@ for (const own of [true, false])
       const r = await runStage(page, own);
       expect(r.panels).toEqual([
         "listening-lines:shacho-compe",
+        "marine:yamada",
         "ido-happyo:junbi",
         "ido-happyo:happyo",
         "ido-happyo:shitsumon",

@@ -1,11 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { passListening, openStage, passWordPreview } from "./helpers";
+import { openStage, passWordPreview } from "./helpers";
 
 /**
  * 仕事「チャットで 質問：エラーを 先輩に 聞く」（docs/design/09_チケットと朝礼.md §12）を 最初から 最後まで 通す。
- * npm run dev → 1つ目の エラー → 原因を 選ぶ → 自分で 直す（コマンドを 選ぶ）→ 2つ目の エラー →
- * 山田さんの「動きません。」を 見る（選ぶ）→ 質問を 書く（5つの 部分。エラーの 文は コピーして 貼る）→
+ * npm run dev → 1つ目の エラー → 自分で 直す（コマンドを 選ぶ）→ 2つ目の エラー → 今 聞くか、もう 少し 調べるか
+ * （正解は 無い）→ 質問を 書く（5つの 部分。エラーの 文は コピーして 貼る）→
  * ヘンディさんの 返事の とおりに 直す → 動いた → お礼を 書く → 修了証。
  * 選ぶ 問題・書く 問題・コマンドは、どれも 1回目に わざと まちがえる。Gemini の キーは 無い（決まりで 判定する）。
  */
@@ -67,14 +67,14 @@ async function terminal(page: Page, name: string, wrong: string | null, right: s
 
 async function ask(page: Page) {
   await expect(panelRoot(page)).toBeVisible();
-  // 左に 2つ目の エラーと 山田さんの よく ない 例
+  // 左に 2つ目の エラーと、よく ない 例
   await expect(page.getByTestId("shitsumon-terminal")).toContainText(
     "Vite requires Node.js version",
   );
   await expect(page.getByTestId("shitsumon-draft")).toContainText("ません");
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/shitsumon-ask-1-write.png` });
-  // 1回目: 山田さんと 同じ「動きません。」だけ
+  // 1回目: 例と 同じ「動きません。」だけ
   await page.getByTestId("shitsumon-input-shitai").fill("動きません。");
   await page.getByTestId("shitsumon-send").click();
   await expect(page.getByTestId("shitsumon-verdict")).toHaveAttribute("data-ok", "false");
@@ -162,17 +162,12 @@ test("チャットで 先輩に 質問する ステージを 最初から 最後
   const panels: string[] = [];
   const tips: string[] = [];
   const waits: string[] = [];
-  const wrongChoice = new Set<string>();
   let choices = 0;
   // オフィスを 日本の 3D 素材に 置きかえて、CI の 遅い 機械で 時間が のびた（2026-12-13。確かめる 中身は 同じ）
   const deadline = Date.now() + 15 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);
-    if (p.panel?.id === "listening-lines") {
-      await passListening(page, p.panel.mode!);
-      continue;
-    }
     if (p.wordPreview) {
       if (!seen.has(`preview-${p.sectionId}`)) {
         seen.add(`preview-${p.sectionId}`);
@@ -205,9 +200,9 @@ test("チャットで 先輩に 質問する ステージを 最初から 最後
             "shitsumon:aoba-dev:thanks",
             "certificate:",
           ]);
-          expect(tips).toEqual(["shitsumon-kata"]);
+          expect(tips).toEqual([]);
           expect(waits).toEqual(["click:my-desk"]);
-          expect(choices).toBe(2);
+          expect(choices).toBe(1);
           expect(errors).toEqual([]);
           return;
         case "shitsumon:aoba-dev:run":
@@ -239,21 +234,14 @@ test("チャットで 先輩に 質問する ステージを 最初から 最後
       continue;
     }
     if (p.choice) {
-      const key = p.choice.prompt;
       await expect(page.getByTestId("choice")).toBeVisible();
-      if (!wrongChoice.has(key)) {
-        wrongChoice.add(key);
-        choices += 1;
-        await page.waitForTimeout(900);
-        await page.screenshot({ path: `${SHOTS}/shitsumon-choice-${choices}.png` });
-        await page.getByTestId("choice-0").click();
-        await page.waitForTimeout(500);
-        expect((await play(page)).verdict).toBeTruthy();
-        await expect(page.getByText("不正解").first()).toBeVisible();
-      } else {
-        await page.getByTestId(`choice-${p.choice.options.length - 1}`).click();
-        await page.waitForTimeout(300);
-      }
+      choices += 1;
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: `${SHOTS}/shitsumon-choice-${choices}.png` });
+      // どちらを 選んでも 進む（判定の 札は 出ない）
+      await page.getByTestId("choice-1").click();
+      await page.waitForTimeout(500);
+      expect((await play(page)).verdict).toBeFalsy();
       continue;
     }
     if (p.verdict || p.line) {

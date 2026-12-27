@@ -107,7 +107,6 @@ import { Chibi, type ChibiHolding, type ChibiMotion } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
 import { MarineScreen, useMarineBoard } from "@/stages/juta/MarineBoard";
 import { Interactable } from "@/three/Interactable";
-import { WhySpot } from "@/three/WhySpot";
 import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
 import { cameraAim, player } from "@/three/player";
@@ -1073,12 +1072,6 @@ export function OfficeFloorScene() {
             <planeGeometry args={[0.12, 0.12]} />
             <meshStandardMaterial color="#ffe066" />
           </mesh>
-          <WhySpot
-            why="go-kakunin"
-            position={[MY_DESK[0] + 0.42, 0.76, MY_DESK[1] + 0.12]}
-            size={[0.2, 0.08, 0.2]}
-            markerUp={0.2}
-          />
         </>
       )}
 

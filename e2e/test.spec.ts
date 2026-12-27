@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { passAi, passAiTell, passListening, passManga, passWordPreview } from "./helpers";
+import { passAi, passListening, passManga, passWordPreview } from "./helpers";
 
 /**
  * 仕事「テスト：自分で 確かめる」（docs/design/19_案件の構成.md §17）を 通す。Gemini の キーは 無い（決まりで 判定する）。
@@ -188,12 +188,9 @@ async function yaru(page: Page) {
 async function issue(page: Page) {
   await panel(page, "test-issue");
   await page.getByTestId("incident-input-title").fill("電話に 字を 入れても、予約 できる");
-  await page.getByTestId("incident-input-where").fill("Aobaの 予約の フォーム");
-  await page
-    .getByTestId("incident-input-action")
-    .fill("電話に「あいう」を 入れて、「予約する」を 押しました");
-  await page.getByTestId("incident-input-actual").fill("予約が できました");
-  await page.getByTestId("incident-input-expected").fill("エラーが 出る はずです");
+  // どの 画面で・した こと などは、テストから 入って いる（学生は 題と 重要度を 書く）
+  await expect(page.getByTestId("incident-input-where")).toHaveCount(0);
+  await expectText(page, "incident-given", "電話に「あいう」を入れて");
   await page.getByTestId("incident-priority-low").click();
   await page
     .getByTestId("incident-input-why")
@@ -228,13 +225,14 @@ async function kakunin(page: Page) {
   await expectText(page, "test-kakunin-page", "000-9876-5432");
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/test-kakunin-2-mieru.png` });
-  // 行動の 判断: 1回目は「ほかの 番号も ためす」
-  await page.getByTestId("test-choice-0").click();
-  await expect(page.getByTestId("test-choice-verdict")).toHaveAttribute("data-ok", "false");
-  await expectText(page, "test-choice-verdict", "不正解");
+  // 行動の 判断: 1回目は、ほかの 番号も ためす → 2回目は 自分で 閉じる
+  await page.getByTestId("test-kakunin-no").fill("1022");
+  await page.getByTestId("test-kakunin-open").click();
+  await expect(page.getByTestId("test-mieta-verdict")).toHaveAttribute("data-ok", "false");
+  await expectText(page, "test-mieta-verdict", "不正解");
   await expect(page.getByTestId("test-kakunin-page")).toHaveAttribute("data-page", "other");
-  await page.getByTestId("test-choice-2").click();
-  await expect(page.getByTestId("test-choice-verdict")).toHaveAttribute("data-ok", "true");
+  await page.getByTestId("test-kakunin-close").click();
+  await expect(page.getByTestId("test-mieta-verdict")).toHaveAttribute("data-ok", "true");
   await expect(page.getByTestId("test-kakunin-page")).toHaveAttribute("data-page", "closed");
   // 7番の 結果: 1回目は 合格を 押す
   await page.getByTestId("test-mark-pass").click();
@@ -268,10 +266,7 @@ async function tsutaeru(page: Page) {
 
 async function post(page: Page) {
   await expect(page.getByTestId("renraku-post")).toBeVisible();
-  await page.getByTestId("renraku-post-input-dare").fill("みなさん、");
-  await page
-    .getByTestId("renraku-post-input-nani")
-    .fill("確認ページで、ほかの 人の 予約が 見えます。");
+  await expect(page.getByTestId("renraku-post-given")).toHaveCount(2);
   await page.getByTestId("renraku-post-input-onegai").fill("確認ページを 開かないで ください。");
   await page.getByTestId("renraku-post-send").click();
   await expect(page.getByTestId("renraku-post-done")).toBeVisible();
@@ -345,10 +340,6 @@ test("テストの ステージを 最初から 最後まで 通す（キー な
         await passAi(page, p.panel.mode!, `${SHOTS}/test`);
         continue;
       }
-      if (key.startsWith("tsutaeru:ai-")) {
-        await passAiTell(page, p.panel.mode!, `${SHOTS}/test`);
-        continue;
-      }
       switch (key) {
         case "certificate:": {
           await expect(page.getByTestId("certificate")).toBeVisible();
@@ -357,7 +348,6 @@ test("テストの ステージを 最初から 最後まで 通す（キー な
           expect(panels).toEqual([
             "incident:aoba-reserve:koumoku",
             "ai:test-koumoku",
-            "tsutaeru:ai-test",
             "talk:test-nanide",
             "incident:aoba-reserve:yaru",
             "incident:aoba-reserve:test-issue",
@@ -369,7 +359,7 @@ test("テストの ステージを 最初から 最後まで 通す（キー な
             "manga:test",
             "certificate:",
           ]);
-          expect(tips).toEqual(["test-yamada"]);
+          expect(tips).toEqual([]);
           // 場面ごとに 1回だけ 数える（s03 の 2回目の ヘンディさんは 数えない）
           expect(waits).toEqual([
             "click:hendy",

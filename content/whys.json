@@ -38,30 +38,12 @@
       "pose": "guide"
     },
     {
-      "id": "zabuton",
-      "title": "なぜ 座布団に 座りますか？",
-      "text": "たたみの 上に 長く 座ると、足が いたく なります。座布団が あると、楽に 座れます。",
-      "more": "座布団は、ふまないのが ていねいだと 言われて います。",
-      "en": "Sitting on tatami for a long time hurts your legs. A floor cushion (zabuton) makes it more comfortable. It is said to be polite not to step on a zabuton with your feet.",
-      "image": "/img/tips/why-zabuton.webp",
-      "pose": "guide"
-    },
-    {
       "id": "okane-zara",
       "title": "なぜ お金を 皿に 置きますか？",
       "text": "レジの 小さい 皿に お金を 置くと、店の 人が 数えやすいです。おつりも、この 皿で もらいます。",
       "more": "手から 手へ わたすより、まちがいが 少ないと 考えます。",
       "en": "At the register you put your money on a small tray. It is easy for the staff to count, and you get your change on the same tray. People think it causes fewer mistakes than handing money hand to hand.",
       "image": "/img/tips/why-okane-zara.webp",
-      "pose": "guide"
-    },
-    {
-      "id": "door-chime",
-      "title": "なぜ 入口で 音が 鳴りますか？",
-      "text": "客が 来た ことを、店の 人に 知らせる ためです。",
-      "more": "店の 人は、音を 聞いて「いらっしゃいませ」と 言います。",
-      "en": "The chime at the door tells the staff that a customer has come in. When they hear it, they say 'Irasshaimase' (welcome).",
-      "image": "/img/tips/why-door-chime.webp",
       "pose": "guide"
     },
     {
@@ -98,15 +80,6 @@
       "more": "自動販売機の 横の 箱は、飲み物の 入れ物を 入れる ための 箱です。",
       "en": "There are few trash cans on Japanese streets, so many people carry their trash home. The box next to a vending machine is only for empty drink bottles and cans.",
       "image": "/img/tips/why-gomibako.webp",
-      "pose": "guide"
-    },
-    {
-      "id": "ao-shingo",
-      "title": "なぜ 緑の 信号を「青」と 言いますか？",
-      "text": "むかしの 日本語では、緑の 色も「青」と 言いました。それで、今も「青信号」と 言います。",
-      "more": "「青りんご」も、本当は 緑色です。",
-      "en": "In old Japanese, the word 'ao' (blue) was also used for green. That is why people still call the green traffic light 'ao-shingo' (blue light). A 'blue apple' (ao-ringo) is actually green, too.",
-      "image": "/img/tips/why-ao-shingo.webp",
       "pose": "guide"
     },
     {
@@ -164,15 +137,6 @@
       "pose": "guide"
     },
     {
-      "id": "kasa-tate",
-      "title": "なぜ 入口に 傘立てが ありますか？",
-      "text": "ぬれた 傘で、中の 床を ぬらさない ためです。",
-      "more": "傘立てが 無い 店では、傘を 入れる 細い 袋が 入口に ある ことも 多いです。",
-      "en": "The umbrella stand keeps wet umbrellas from making the floor inside wet. Shops without a stand often have thin plastic umbrella bags at the entrance.",
-      "image": "/img/tips/why-kasa-tate.webp",
-      "pose": "guide"
-    },
-    {
       "id": "nippo-mainichi",
       "title": "なぜ 毎日 日報を 書きますか？",
       "text": "上の 人や チームが、みんなの 仕事と 困って いる ことを 知る ためです。",
@@ -227,15 +191,6 @@
       "pose": "guide"
     },
     {
-      "id": "shitsumon-error",
-      "title": "なぜ エラーの 文を 貼りますか？",
-      "text": "エラーの 文には、原因の ヒントが あります。",
-      "more": "大事な 数字や ことばは 変えません。お客さまの 名前や パスワードは 消して から 送ります。",
-      "en": "An error message can help the team investigate. Keep relevant wording and numbers intact, but remove names, passwords and private information before sharing the lines you need.",
-      "image": "/img/tips/why-shitsumon-error.webp",
-      "pose": "guide"
-    },
-    {
       "id": "hangaku-sticker",
       "title": "なぜ 夕方に 半額の シールを はりますか？",
       "text": "お弁当や おそうざいは、今日の うちに 売りたいからです。夕方に なると、値段を 下げます。",
@@ -251,24 +206,6 @@
       "more": "こう すると レジが 早く 進み、ならぶ 時間が 短く なります。この 台を「サッカー台」と 呼びます。",
       "en": "At a supermarket the cashier scans the goods and takes the money, and customers pack their own bags at a separate counter. This keeps the line moving quickly. The counter is called a 'sacker-dai'.",
       "image": "/img/tips/why-sacker-dai.webp",
-      "pose": "guide"
-    },
-    {
-      "id": "mask",
-      "title": "なぜ 風邪の とき マスクを しますか？",
-      "text": "せきや くしゃみで、まわりの 人に 風邪を うつさない ためです。",
-      "more": "電車や 会社など、人が 多い 所で マスクを する 人が 多いです。",
-      "en": "People wear a mask when they have a cold so that their coughs and sneezes do not spread the cold to others. Many people wear one in crowded places such as trains and offices.",
-      "image": "/img/tips/why-mask.webp",
-      "pose": "guide"
-    },
-    {
-      "id": "monshinhyo",
-      "title": "なぜ 問診票を 書きますか？",
-      "text": "診察の 前に、医者が 症状や 飲んで いる 薬を 知る ためです。",
-      "more": "アレルギーも 書きます。医者は、それを 見て 質問します。",
-      "en": "You fill in a questionnaire (monshinhyo) so that the doctor knows your symptoms, when they started, your allergies and the medicine you take before the examination. It makes the examination smoother and safer.",
-      "image": "/img/tips/why-monshinhyo.webp",
       "pose": "guide"
     },
     {
@@ -290,66 +227,12 @@
       "pose": "guide"
     },
     {
-      "id": "chien-web",
-      "title": "なぜ 遅延証明書を スマホで 見ますか？",
-      "text": "大阪メトロは、駅で 紙の 遅延証明書を 出して いません。ホームページに 出します。",
-      "more": "紙の 証明書は 2021年12月に 終わりました。朝は「7時から 9時」など、時間の はばで 出ます。",
-      "en": "Osaka Metro does not hand out paper delay certificates at stations. They are posted on its website instead. Paper certificates ended in December 2021. Each certificate covers a time band, such as 7:00 to 9:00.",
-      "image": "/img/tips/why-chien-web.webp",
-      "pose": "guide"
-    },
-    {
-      "id": "bangofuda",
-      "title": "なぜ 番号札を 取りますか？",
-      "text": "来た 順番に 呼ぶ ためです。画面に 自分の 番号が 出たら、窓口へ 行きます。",
-      "more": "英語などの 言葉で 番号札を 出せる 区役所も あります。",
-      "en": "Ward offices call people in the order they arrived. Take a number ticket and wait; when your number appears on the screen, go to the window shown next to it. Some ward offices have ticket machines that also work in English and other languages.",
-      "image": "/img/tips/why-bangofuda.webp",
-      "pose": "guide"
-    },
-    {
       "id": "inkan",
       "title": "なぜ 印鑑を 使いますか？",
       "text": "日本では、名前の はんこを サインの 代わりに 使う ことが 多いです。",
       "more": "外国の 人は、サインで いい 銀行も あります。",
       "en": "In Japan, people often use a personal seal (inkan / hanko) instead of a signature for contracts and bank accounts. In many other countries a signature is normal. Many banks accept a signature from foreign residents.",
       "image": "/img/tips/why-inkan.webp",
-      "pose": "guide"
-    },
-    {
-      "id": "card-mail",
-      "title": "なぜ カードは 郵便で 届きますか？",
-      "text": "書いた 住所に 本当に 住んで いるかを、郵便で たしかめる ためです。",
-      "more": "ほかの 住所へ 送りなおさない 郵便（転送不要）で 送る 銀行が あります。",
-      "en": "Banks mail the cash card to the address you wrote, often as registered mail marked 'tenso fuyo' (do not forward). Japanese anti-money-laundering rules allow this as a way to confirm that you really live at that address. If the address is wrong, the card does not reach you.",
-      "image": "/img/tips/why-card-mail.webp",
-      "pose": "guide"
-    },
-    {
-      "id": "go-kakunin",
-      "title": "なぜ「ご確認 お願いします」と 書きますか？",
-      "text": "直した あと、もう一度 見て ほしい ことを 伝える ためです。書かないと、相手は 直した ことに 気づきません。",
-      "more": "「ご確認」は「確認」の ていねいな 言い方です。",
-      "en": "It tells the reviewer that you finished and want them to look again. If you do not write it, they may not notice your fix. 'Go-kakunin' is the polite form of 'kakunin' (check).",
-      "image": "/img/tips/why-go-kakunin.webp",
-      "pose": "guide"
-    },
-    {
-      "id": "fukuro-mieru",
-      "title": "なぜ 中が 見える 袋ですか？",
-      "text": "中が 見えないと、分別が 正しいか 分からない からです。",
-      "more": "大阪市は、透明か 半透明の 袋で 出します。",
-      "en": "Cities ask for transparent or semi-transparent bags so that the collectors can see whether the garbage is sorted correctly. Nagoya even stopped accepting semi-transparent bags for recyclables in 2024, because it could not see what was inside.",
-      "image": "/img/tips/why-fukuro-mieru.webp",
-      "pose": "guide"
-    },
-    {
-      "id": "mail-kenmei",
-      "title": "なぜ 件名だけで 用件が 分かるように しますか？",
-      "text": "お客さまは、毎日 たくさんの メールを 読むからです。",
-      "more": "件名を 見て、すぐ 開くか 決めます。あとで さがす ときも、件名で さがします。",
-      "en": "Clients read many emails every day. They decide from the subject whether to open an email now, and later they search their inbox by subject. A subject like 'こんにちは' or no subject at all gets lost.",
-      "image": "/img/tips/why-mail-kenmei.webp",
       "pose": "guide"
     },
     {
@@ -377,15 +260,6 @@
       "more": "大阪市は、ごみを 集める 時間の すぐ 前に 出す ように 言って います。",
       "en": "If you put garbage out the night before, crows and other animals tear the bags and scatter the garbage on the street. Osaka City asks people to put garbage out just before their area's collection time, and lends crow nets for collection points.",
       "image": "/img/tips/why-asa.webp",
-      "pose": "guide"
-    },
-    {
-      "id": "mail-sama",
-      "title": "なぜ お客さまに「様」を 使いますか？",
-      "text": "「様」は「さん」より ていねいだからです。",
-      "more": "電話では、自分の 会社の 人に「さん」を 付けませんでした。お客さまを 高く、自分の がわを 低く 言います。",
-      "en": "-sama is more polite than -san, so business emails to clients use it. It is the same idea as on the phone, where you drop -san for your own coworkers: raise the client, lower your own side.",
-      "image": "/img/tips/why-mail-sama.webp",
       "pose": "guide"
     },
     {
@@ -425,39 +299,12 @@
       "pose": "guide"
     },
     {
-      "id": "kunren",
-      "title": "なぜ 避難訓練を しますか？",
-      "text": "体で 覚えて おくと、本当の ときに あわてない からです。",
-      "more": "9月1日は「防災の日」です。",
-      "en": "Companies and schools in Japan hold evacuation drills so that people can move without panicking in a real disaster. September 1st is Disaster Prevention Day, in memory of the Great Kanto Earthquake of 1923.",
-      "image": "/img/tips/why-kunren.webp",
-      "pose": "guide"
-    },
-    {
       "id": "jishin-ooi",
       "title": "なぜ 日本は 地震が 多いですか？",
       "text": "日本は、プレートと プレートの 境目の 上に ある からです。",
       "more": "世界の 大きな 地震の 約2割が、日本の 近くで 起きます。",
       "en": "Japan sits where several tectonic plates meet. One plate sinks under another and the strain is released as earthquakes. About 20% of the world's earthquakes of magnitude 6 or more happen around Japan.",
       "image": "/img/tips/why-jishin-ooi.webp",
-      "pose": "guide"
-    },
-    {
-      "id": "kakitome-box",
-      "title": "なぜ 宅配ボックスに 入って いませんか？",
-      "text": "書留は、手で わたして、サインを もらう 郵便 だからです。",
-      "more": "宅配ボックスに 入れるには、決まった 形の ボックスと、申し込みが 要ります。",
-      "en": "Registered mail is handed to the receiver, who signs or stamps for it, so the post office has a record that it was delivered. Japan Post can put registered mail into a delivery box only if the box meets its conditions and you apply first. It is never left in front of the door.",
-      "image": "/img/tips/why-kakitome-box.webp",
-      "pose": "guide"
-    },
-    {
-      "id": "sec-cafe",
-      "title": "なぜ カフェでは 画面に 気を つけますか？",
-      "text": "うしろの 人に、画面を 見られる からです。",
-      "more": "お客さまの 名前や データが 見えて しまいます。かべを 背に して すわり、席を 立つ ときは ロックします。",
-      "en": "In a cafe or on a train, people behind you can read your screen (shoulder surfing). Customer names and data can leak this way. Sit with your back to a wall, keep the screen small or use a privacy filter, and lock it whenever you leave the seat.",
-      "image": "/img/tips/why-sec-cafe.webp",
       "pose": "guide"
     },
     {
@@ -497,30 +344,12 @@
       "pose": "guide"
     },
     {
-      "id": "sec-wifi",
-      "title": "なぜ 外の Wi-Fi に 気を つけますか？",
-      "text": "通信を 見られる ことが ある からです。",
-      "more": "だれでも 使える Wi-Fi は、守りが 弱い ことが あります。会社の 決まりの つなぎ方で、仕事を します。",
-      "en": "Free public Wi-Fi may have weak or no protection, and the Japanese government warns that your communication can be read if you do not take precautions. For work, use only the connection method your company allows.",
-      "image": "/img/tips/why-sec-wifi.webp",
-      "pose": "guide"
-    },
-    {
       "id": "irai-mijikai",
       "title": "なぜ 依頼は 短いですか？",
       "text": "日本の 会社では、短い 依頼が 多いです。",
       "more": "「言わなくても 分かる」と 思う 人も います。だから、聞く 人が 大切です。",
       "en": "Japanese workplaces are often 'high context': people give short requests and expect the listener to fill in details. That is why a newcomer who asks good questions is valued, not seen as slow.",
       "image": "/img/tips/why-irai-mijikai.webp",
-      "pose": "guide"
-    },
-    {
-      "id": "kintai-gate",
-      "title": "なぜ ゲートの 時間を 見ますか？",
-      "text": "会社に 来た 時間が、正しく 分かるからです。",
-      "more": "勤怠の 時間は、記録と 合う ように 書きます。",
-      "en": "Many office buildings record when your ID card passes the gate. When you enter or correct your working time by hand, you write a time that matches such records. Japan's labor guidelines also ask companies to check working time against objective records like entry and exit logs or PC usage logs.",
-      "image": "/img/tips/why-kintai-gate.webp",
       "pose": "guide"
     },
     {
@@ -560,15 +389,6 @@
       "pose": "guide"
     },
     {
-      "id": "yukyu-hikitsugi",
-      "title": "なぜ 休む 前に 引きつぎを しますか？",
-      "text": "休んで いる 間も、チームの 仕事が 止まらない ためです。",
-      "more": "だれが 何を するか、メモに 書いて わたします。",
-      "en": "Before a day off, Japanese teams expect a short handover (hikitsugi): what you are working on, what is not finished yet, and who will take care of it while you are away. A good handover lets you rest without being called, and lets the team keep working.",
-      "image": "/img/tips/why-yukyu-hikitsugi.webp",
-      "pose": "guide"
-    },
-    {
       "id": "basho-jinja",
       "title": "ここは 神社です。",
       "text": "神様の 家です。お正月や お祭りの 日に、たくさんの 人が 来ます。",
@@ -584,24 +404,6 @@
       "more": "落とし物を 拾った ときも、交番に 持って 行きます。",
       "en": "This is a koban, a small police box. Police officers are here, and you can ask them for directions when you are lost. If you find something someone dropped, you take it to the koban too.",
       "image": "/img/tips/basho-koban.webp",
-      "pose": "guide"
-    },
-    {
-      "id": "basho-konbini",
-      "title": "ここは コンビニです。",
-      "text": "24時間 開いて いる 店が 多いです。食べ物や 飲み物を 買う ことが できます。",
-      "more": "荷物を 送ったり、お金を 払ったり する ことも できます。",
-      "en": "This is a convenience store (konbini). Many are open 24 hours, and you can buy food and drinks. You can also send packages and pay bills there.",
-      "image": "/img/tips/basho-konbini.webp",
-      "pose": "guide"
-    },
-    {
-      "id": "basho-basutei",
-      "title": "ここは バス停です。",
-      "text": "ここで バスを 待ちます。来る 時間は、時刻表に 書いて あります。",
-      "more": "並んで 待ちます。先に 来た 人が、先に 乗ります。",
-      "en": "This is a bus stop. You wait for the bus here, and the timetable shows when it comes. People wait in line, and whoever came first gets on first.",
-      "image": "/img/tips/basho-basutei.webp",
       "pose": "guide"
     },
     {
@@ -650,15 +452,6 @@
       "pose": "build"
     },
     {
-      "id": "ems-fune",
-      "title": "なぜ 船便は 安いですか？",
-      "text": "船は、一度に たくさんの 荷物を 運べます。",
-      "more": "でも、船は ゆっくり 進みます。急がない ときに 使います。",
-      "en": "A ship can carry a lot at once, so it is cheaper. But it is slow, so people use it when they are not in a hurry.",
-      "image": "/img/nexmax/guide.webp",
-      "pose": "guide"
-    },
-    {
       "id": "taifu-beranda",
       "title": "なぜ ベランダの 物を しまいますか？",
       "text": "強い 風で、物が 飛んで 行く ことが あるからです。",
@@ -695,48 +488,12 @@
       "pose": "guide"
     },
     {
-      "id": "nenmatsu-yaku",
-      "title": "なぜ 日本語の 訳が 要りますか？",
-      "text": "会社の 人が、紙の 中身を 読んで たしかめるからです。",
-      "more": "クメール語の 紙にも、英語の 紙にも、日本語の 訳を つけます。",
-      "en": "Documents written in a foreign language, English included, must be submitted together with a Japanese translation so that the content can be checked.",
-      "image": "/img/nexmax/listen.webp",
-      "pose": "listen"
-    },
-    {
       "id": "heya-oto",
       "title": "なぜ 音に 気を つけますか？",
       "text": "マンションでは、音が となりや 下の 部屋に 聞こえやすいです。",
       "more": "夜から 朝は、とくに 静かに します。部屋を 見る ときも、音を 聞いて みましょう。",
       "en": "In apartment buildings sound travels easily to the rooms next door, above and below. People are careful especially from night to early morning: loud voices, TV, music, washing machines and slamming doors often cause trouble.",
       "image": "/img/tips/why-heya-oto.webp",
-      "pose": "listen"
-    },
-    {
-      "id": "heya-hoken",
-      "title": "なぜ 保険に 入りますか？",
-      "text": "火事や 水の 事故は、となりの 部屋にも 広がるからです。",
-      "more": "部屋を 借りる とき、火災保険に 入る ことが 多いです。",
-      "en": "Fire or a water leak can also damage other people's rooms. That is why people usually take out fire insurance, which also covers water leaks, when they rent a room.",
-      "image": "/img/tips/why-heya-hoken.webp",
-      "pose": "guide"
-    },
-    {
-      "id": "ryoshusho-densha",
-      "title": "なぜ 電車は 領収書が なくても いい ことが 多いですか？",
-      "text": "3万円より 安い 電車や バスは、会社が 記録を 書けば いいからです。",
-      "more": "会社の 税金の 決まりです。それでも、領収書が 要る 会社も あります。",
-      "en": "For trains, buses and ships under 30,000 yen (tax included), Japanese tax rules let a company keep only its own account book record, without a receipt. Some companies still ask for receipts under their own rules.",
-      "image": "/img/tips/why-ryoshusho-densha.webp",
-      "pose": "guide"
-    },
-    {
-      "id": "ryoshusho-7nen",
-      "title": "なぜ 領収書を すてませんか？",
-      "text": "会社は、領収書を 7年 とって おきます。税金の 決まりです。",
-      "more": "自分の 机に 置いた ままに しないで、早く 会社に 出しましょう。",
-      "en": "Companies in Japan must keep receipts and account books for seven years under tax rules. So hand in your receipts quickly and do not throw them away.",
-      "image": "/img/tips/why-ryoshusho-7nen.webp",
       "pose": "listen"
     },
     {
@@ -747,15 +504,6 @@
       "en": "Eating changes the values in the blood test. Blood is usually taken after about 10 hours without food. The exact rules differ by clinic, so follow the paper you received.",
       "image": "/img/tips/why-kenshin-asa.webp",
       "pose": "guide"
-    },
-    {
-      "id": "kenshin-jun",
-      "title": "なぜ 番号の 順で ない ときが ありますか？",
-      "text": "人が 多い 所を あとに して、早く 終わる ように します。",
-      "more": "会場の 人の 言葉と、番号の 札を よく 見ましょう。",
-      "en": "The order can change so that people do not wait too long at a crowded station. Listen to the staff and look at the number signs.",
-      "image": "/img/tips/why-kenshin-jun.webp",
-      "pose": "listen"
     }
   ]
 }

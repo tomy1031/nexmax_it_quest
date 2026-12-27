@@ -4,12 +4,11 @@ import { mkdirSync } from "node:fs";
 
 /**
  * 仕事「情報セキュリティの 研修」（1日目の 午後。docs/design/12_1日目の流れ.md §5-2）を 最初から 最後まで 通す。
- * 画面ロック（1回目は 文字だけ）→ 紙を 引き出しへ → 受信箱で 怪しい 所を 押す（1回目は 本物と する・怪しく ない 所を 押す）→
- * NMChat で 報告を 書く（1回目は 足りない）→ パスワード（1回目は yamada0415）→ 2段階認証（1回目は ちがう コード）→
- * 落ちて いる USB → 山田さんの 話 → 約束の 1文（1回目は 2文）→ 修了証。選ぶ 問題は 全部 1回 まちがえる。
+ * 画面ロック（1回目は 文字だけ）→ 紙を 引き出しへ → 山田さんの 付せん → 受信箱で 怪しい 所を 押す（1回目は 本物と する・
+ * 怪しく ない 所を 押す）→ ヘンディさんに 報告 → 落ちて いる USB（1回 まちがえる）→ AIに 聞く 前に 消す →
+ * 山田さんの 記録 → 修了証。
  * 受信箱では 3段の ヒント（言葉 → 差出人の 行が 光る → 答えに 近い）を 全部 出す。
- * 1つ目の テストは Gemini の キーが 無い（決まりで 判定する）。2つ目は キーを 入れて、AI の 判定（作り物の 返事）で
- * 報告と 約束を 通す（決まりで ✕の 欄は AI が「よい」と 言っても ✕の まま）。
+ * 1つ目の テストは Gemini の キーが 無い（決まりで 判定する）。2つ目は キーを 入れて、2章から 通す。
  */
 
 const SHOTS = "e2e-screens";
@@ -37,14 +36,9 @@ const quest = (page: Page, fn: string, arg?: string) =>
   );
 
 /** 選ぶ 問題の 正しい 答え（問題の 文の はじめ → 何番目か）。 */
-const CORRECT: [string, number][] = [
-  ["席を 立つ とき", 1],
-  ["怪しい メールを 見つけたら", 1],
-  ["「yamada0415」", 1],
-  ["落ちて いた USB", 2],
-  ["お客さまの データを", 2],
-  ["山田さんの いちばん", 1],
-];
+const CORRECT: [string, number][] = [["落ちて いた USB", 2]];
+/** 正解の 無い 問い（どれを 選んでも 進む。判定の 札は 出ない）。 */
+const FREE = ["付せんは、だれでも", "あなたなら、5分で"];
 
 async function lock(page: Page) {
   await expect(page.getByTestId("sec-lock")).toHaveAttribute("data-done", "false");
@@ -153,7 +147,7 @@ async function inbox(page: Page) {
 
 /**
  * 怪しい メールを 見つけたら、まず ヘンディさんに 報告する（声でも 書いても よい。ここでは 書く）。
- * その あとで、NMChat で チームに 知らせる（report）。tomy さん 2026-12-15。
+ * tomy さん 2026-12-15。
  */
 async function tellHendy(page: Page) {
   await expect(page.getByTestId("talk-panel")).toBeVisible();
@@ -177,129 +171,12 @@ async function tellHendy(page: Page) {
   await page.getByTestId("talk-next").click();
 }
 
-async function report(page: Page, ai: boolean) {
-  const fill = async (v: Record<string, string>) => {
-    for (const [id, text] of Object.entries(v))
-      await page.getByTestId(`sec-input-${id}`).fill(text);
-  };
-  await expect(page.getByTestId("sec-report")).toHaveAttribute("data-phase", "write");
-  // チームの チャンネルに 書く（ヘンディさんへの ダイレクト メッセージでは ない）
-  await expect(page.getByTestId("sec-report-channel")).toContainText("general");
-  await expect(page.getByTestId("sec-paste-sashidashi")).toBeDisabled();
-  // 1回目: アドレスを 書きまちがえ（本物の nextmake）、した ことが 無い
-  await fill({
-    yobikake: "みなさん、お疲れさまです。",
-    nani: "怪しい メールが 来ました。",
-    sashidashi: "portal@nextmake.example",
-    shita: "",
-  });
-  await page.getByTestId("sec-report-send").click();
-  await expect(page.getByTestId("sec-report")).toHaveAttribute("data-phase", "checked");
-  await expect(page.getByTestId("sec-report-verdict")).toHaveAttribute("data-ok", "false");
-  await expect(page.getByTestId("sec-report-verdict")).toContainText("不合格");
-  await expect(page.getByTestId("sec-item-sashidashi")).toHaveAttribute("data-status", "missing");
-  await expect(page.getByTestId("sec-item-shita")).toHaveAttribute("data-status", "missing");
-  await expect(page.getByTestId("sec-report-source")).toHaveAttribute(
-    "data-source",
-    ai ? "ai" : "rule",
-  );
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: `${SHOTS}/security-report-1-fail.png` });
-  // 2回目: コピー → 貼りつけ、した ことを 書く
-  await page.getByTestId("sec-copy").click();
-  await fill({ sashidashi: "差出人は" });
-  await page.getByTestId("sec-paste-sashidashi").click();
-  await expect(page.getByTestId("sec-input-sashidashi")).toHaveValue(
-    "差出人は portal@nextnake.example",
-  );
-  await fill({ shita: "リンクは 押して いません。" });
-  await page.waitForTimeout(200);
-  await page.screenshot({ path: `${SHOTS}/security-report-2-write.png` });
-  await page.getByTestId("sec-report-send").click();
-  await expect(page.getByTestId("sec-report")).toHaveAttribute("data-phase", "passed");
-  await expect(page.getByTestId("sec-report-sent")).toContainText("nextnake");
-  if (ai) await expect(page.getByTestId("sec-report-source")).toHaveAttribute("data-source", "ai");
-  // 返事は 1.1秒 あとに 出る。CI の 遅い 機械でも 待てる ように 長めに 待つ
-  await expect(page.getByTestId("sec-report-reply")).toBeVisible({ timeout: 15000 });
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: `${SHOTS}/security-report-3-pass.png` });
-  await page.getByTestId("sec-report-next").click();
-}
-
-async function password(page: Page) {
-  const verdict = page.getByTestId("sec-pw-verdict");
-  await expect(page.getByTestId("sec-pw")).toBeVisible();
-  // 1回目: 山田さんと 同じ 作り方
-  await page.getByTestId("sec-pw-input").fill("yamada0415");
-  await expect(page.getByTestId("sec-pw-meter")).toHaveAttribute("data-level", "0");
-  await page.getByTestId("sec-pw-show").click();
-  await page.waitForTimeout(200);
-  await page.screenshot({ path: `${SHOTS}/security-password-1-weak.png` });
-  await page.getByTestId("sec-pw-submit").click();
-  await expect(verdict).toHaveAttribute("data-ok", "false");
-  await expect(verdict).toContainText("不合格");
-  // 2回目: 強い（とても 強い）。確かめの 入力と、使い回さない チェック
-  const pw = "Kumo7-Sora2#Mizu";
-  await page.getByTestId("sec-pw-input").fill(pw);
-  await expect(page.getByTestId("sec-pw-meter")).toHaveAttribute("data-level", "3");
-  await page.getByTestId("sec-pw-again").fill(pw);
-  await page.getByTestId("sec-pw-unique").check();
-  await page.waitForTimeout(200);
-  await page.screenshot({ path: `${SHOTS}/security-password-2-strong.png` });
-  await page.getByTestId("sec-pw-submit").click();
-  await expect(verdict).toHaveAttribute("data-ok", "true");
-  // パスワードは 画面に 残さない・保存しない
-  await expect(page.getByTestId("sec-pw-input")).toHaveCount(0);
-  await expect(page.locator("body")).not.toContainText(pw);
-  const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }));
-  expect(stored).not.toContain(pw);
-  await page.getByTestId("sec-pw-next").click();
-}
-
-async function code(page: Page) {
-  await expect(page.getByTestId("sec-code")).toBeVisible();
-  const value = (await page.getByTestId("sec-code-value").textContent())!.replace(/\D/g, "");
-  expect(value).toMatch(/^\d{6}$/);
-  const wrong = value.endsWith("0") ? `${value.slice(0, 5)}1` : `${value.slice(0, 5)}0`;
-  await page.getByTestId("sec-code-input").fill(wrong);
-  await page.getByTestId("sec-code-submit").click();
-  await expect(page.getByTestId("sec-code-verdict")).toHaveAttribute("data-ok", "false");
-  await page.getByTestId("sec-code-input").fill(value);
-  await page.getByTestId("sec-code-submit").click();
-  await expect(page.getByTestId("sec-code-verdict")).toHaveAttribute("data-ok", "true");
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: `${SHOTS}/security-code.png` });
-  await page.getByTestId("sec-code-next").click();
-}
-
 async function yamada(page: Page) {
   await expect(page.getByTestId("sec-yamada")).toBeVisible();
   await expect(page.getByTestId("sec-yamada-log")).toContainText("5");
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/security-yamada.png` });
   await page.getByTestId("sec-yamada-next").click();
-}
-
-async function promise(page: Page) {
-  await expect(page.getByTestId("sec-promise")).toBeVisible();
-  // 1回目: 2文
-  await page.getByTestId("sec-input-yakusoku").fill("ロックします。パスワードも 強く します。");
-  await page.getByTestId("sec-promise-send").click();
-  await expect(page.getByTestId("sec-promise-verdict")).toHaveAttribute("data-ok", "false");
-  await expect(page.getByTestId("sec-promise-fix")).toContainText("1");
-  // 2回目: 今日の ことが 入って いない
-  await page.getByTestId("sec-input-yakusoku").fill("がんばります。");
-  await page.getByTestId("sec-promise-send").click();
-  await expect(page.getByTestId("sec-promise-verdict")).toHaveAttribute("data-ok", "false");
-  await page.waitForTimeout(200);
-  await page.screenshot({ path: `${SHOTS}/security-promise-1-fail.png` });
-  await page.getByTestId("sec-input-yakusoku").fill("席を 立つ ときは、画面を ロックします。");
-  await page.getByTestId("sec-promise-send").click();
-  await expect(page.getByTestId("sec-promise-verdict")).toHaveAttribute("data-ok", "true");
-  await expect(page.getByTestId("sec-promise-reply")).toBeVisible();
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: `${SHOTS}/security-promise-2-pass.png` });
-  await page.getByTestId("sec-promise-next").click();
 }
 
 type Run = {
@@ -425,9 +302,6 @@ async function runStage(page: Page, run: Run) {
           expect(choices).toBe(run.choices);
           // ポスターの「なぜ？」は 押さなくても 進める
           expect(whys).toBe(0);
-          // パスワードは どこにも 残らない
-          const saved = await page.evaluate(() => JSON.stringify({ ...localStorage }));
-          expect(saved).not.toContain("Kumo7-Sora2");
           expect(errors).toEqual([]);
           return;
         }
@@ -440,20 +314,8 @@ async function runStage(page: Page, run: Run) {
         case "talk:sec-hokoku":
           await tellHendy(page);
           break;
-        case "security:report":
-          await report(page, run.ai);
-          break;
-        case "security:password":
-          await password(page);
-          break;
-        case "security:code":
-          await code(page);
-          break;
         case "security:yamada":
           await yamada(page);
-          break;
-        case "security:promise":
-          await promise(page);
           break;
         default:
           throw new Error(`知らない 画面: ${key}`);
@@ -471,6 +333,15 @@ async function runStage(page: Page, run: Run) {
     if (p.choice) {
       const key = p.choice.prompt;
       await expect(page.getByTestId("choice")).toBeVisible();
+      if (FREE.some((head) => key.startsWith(head))) {
+        choices += 1;
+        await page.waitForTimeout(900);
+        await page.screenshot({ path: `${SHOTS}/security-${run.tag}choice-${choices}.png` });
+        await page.getByTestId("choice-0").click();
+        await page.waitForTimeout(500);
+        expect((await play(page)).verdict).toBeFalsy();
+        continue;
+      }
       const right = CORRECT.find(([head]) => key.startsWith(head));
       expect(right, key).toBeTruthy();
       if (!wrongChoice.has(key)) {
@@ -500,16 +371,13 @@ async function runStage(page: Page, run: Run) {
       }
       // 3D の 場面（札・ロックの 画面・引き出し・山田さんの 画面・付せん・USB・ポスター）を 写真に 残す
       for (const [mark, name] of [
-        ["約束は、ポスターにも", "poster"],
         ["机の 上の 札を", "sign"],
         ["ロックしました！", "locked"],
-        ["机に 紙が", "paper"],
+        ["お客さまの 名前と", "paper"],
         ["机は 空っぽ", "drawer"],
-        ["ロックして いません", "yamada-screen"],
+        ["何か 貼って", "yamada-screen"],
         ["山田さんの パスワード", "sticky"],
-        ["6けたの コード", "phone"],
         ["USB メモリです", "usb"],
-        ["「なぜ？」も 押せます", "why-poster"],
       ] as const) {
         if (text.includes(mark) && !seen.has(name)) {
           seen.add(name);
@@ -543,14 +411,9 @@ async function runStage(page: Page, run: Run) {
 const ALL_PANELS = [
   "security:lock",
   "security:inbox",
-  // まず ヘンディさんに 報告 → その あと NMChat で チームに 知らせる
   "talk:sec-hokoku",
-  "security:report",
-  "security:password",
-  "security:code",
   "ai:security-kesu",
   "security:yamada",
-  "security:promise",
   "certificate:",
 ];
 
@@ -560,35 +423,32 @@ test("情報セキュリティの 研修を 最初から 最後まで 通す（�
     ai: false,
     tag: "",
     panels: ALL_PANELS,
-    tips: ["ayashii-mail", "password-tsuyoi", "kaisha-no-dougu"],
-    // 4章: 席を 立つ（ヘンディさん・席・紙・引き出し）→ メール（席）→ パスワード（付せん・席）→ すぐ 報告（USB）
+    tips: ["ayashii-mail", "kaisha-no-dougu"],
+    // 3章: 席を 立つ（ヘンディさん・席・紙・引き出し・付せん）→ メール（席）→ すぐ 報告（USB）
     waits: [
       "click:hendy",
       "click:my-desk",
       "click:sec-paper",
       "click:sec-drawer",
-      "click:my-desk",
       "click:sec-sticky",
       "click:my-desk",
       "click:sec-usb",
     ],
-    choices: CORRECT.length,
+    choices: CORRECT.length + FREE.length,
   });
 });
 
-test("キーを 入れると 報告と 約束を AI も 見る（2章から）", async ({ page }) => {
+test("キーを 入れて 2章から 最後まで 通す", async ({ page }) => {
   test.setTimeout(24 * 60 * 1000);
-  const asked = await fakeGemini(page);
+  await fakeGemini(page);
   await runStage(page, {
     ai: true,
     from: "s02-mail",
     tag: "ai-",
     panels: ALL_PANELS.slice(1),
-    tips: ["ayashii-mail", "password-tsuyoi", "kaisha-no-dougu"],
-    waits: ["click:my-desk", "click:sec-sticky", "click:my-desk", "click:sec-usb"],
-    choices: CORRECT.length - 1,
+    tips: ["ayashii-mail", "kaisha-no-dougu"],
+    waits: ["click:my-desk", "click:sec-usb"],
+    // 付せんの 問いは 1章
+    choices: CORRECT.length + FREE.length - 1,
   });
-  // 報告の 欄と 約束の 欄を AI に 聞いた
-  expect(asked).toContain("yakusoku");
-  expect(asked.length).toBeGreaterThan(2);
 });

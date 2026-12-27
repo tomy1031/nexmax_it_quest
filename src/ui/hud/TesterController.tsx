@@ -45,6 +45,7 @@ type Phase = "to-desk" | "desk" | "timing-tip" | "to-hendy" | "report";
  * 2. desk: 手元の PC で バグ画面を テストして バグ報告書を 書く
  * 3. timing-tip: 最初の 1回だけ「話しかける タイミング」の 豆知識を 出す
  * 4. to-hendy: 3D オフィスで ヘンディさんの 状態を 見て、電話中・話し中なら「待つ」→ 暗転して 状態切り替え
+ *    （2つ目の なぞは、3・4と 声かけを とばして すぐ 報告する）
  * 5. report: ヘンディさんに 話しかける（Gemini Decision 1 → 忙しいなら5分待つ → テンプレート＋Gemini 4 Live）
  */
 export function TesterController({ onDone }: { onDone: () => void }) {
@@ -156,13 +157,12 @@ export function TesterController({ onDone }: { onDone: () => void }) {
         typeof window !== "undefined" &&
         new URLSearchParams(window.location.search).get("fast") === "1";
       await new Promise((r) => window.setTimeout(r, fast ? 60 : 500));
-      const cur = useTester.getState().hendyState;
-      useTester.setState({ hendyState: nextHendyStateAfterWait(cur, completedCount) });
+      useTester.setState({ hendyState: nextHendyStateAfterWait() });
       await new Promise((r) => window.setTimeout(r, fast ? 60 : 550));
       useTester.setState({ fadeText: null });
       setFading(false);
     },
-    [fading, completedCount],
+    [fading],
   );
 
   const handleSubmitReport = () => {
@@ -185,6 +185,8 @@ export function TesterController({ onDone }: { onDone: () => void }) {
       useGame.getState().seeTip(TIMING_TIP.id);
       playSfx("card");
       setPhase("timing-tip");
+    } else if (sameVisit) {
+      setPhase("report");
     } else {
       setPhase("to-hendy");
     }
@@ -205,6 +207,9 @@ export function TesterController({ onDone }: { onDone: () => void }) {
     setTaskId(nextTask.id);
     setPhase("to-desk");
   };
+
+  // 2つ目の なぞ: ヘンディさんは もう 話を 聞いて いる ところ。声かけと 待つ 練習は くり返さない
+  const sameVisit = completedCount === 1;
 
   const canFinishAfterPass =
     (completedIds.includes(task.id) ? completedIds.length : completedIds.length + 1) >=
@@ -441,6 +446,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
           hendyPersona={BUG_DATA.hendyPersona}
           hendyVoice={BUG_DATA.hendyVoice}
           canFinishAfterPass={canFinishAfterPass}
+          skipApproach={sameVisit}
           onBusyWait={() => runFadeWait(t("tester.waited5Min"))}
           onPassNext={() => markPassedAndPickNext(false)}
           onPassFinish={() => markPassedAndPickNext(true)}

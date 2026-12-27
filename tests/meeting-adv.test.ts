@@ -18,7 +18,6 @@ import {
   type MinutesNotes,
   type TeamMeetingState,
 } from "../src/lib/meeting";
-import stageJson from "../content/stages/stage3-adv.json";
 
 /** ミーティングの 上級（docs/design/03_ステージ2.md §9）。 */
 const m = meetingContent("aoba-kickoff-adv")!;
@@ -63,12 +62,6 @@ describe("上級の 教材", () => {
       if (t.card) expect(j.cardId).toBe(t.card);
       if (t.result) expect(j.result).toBe(t.result);
     }
-  });
-
-  it("台本の セリフは 30字まで", () => {
-    for (const sec of stageJson.sections)
-      for (const b of sec.beats as { t: string; text?: string }[])
-        if (b.t === "say") expect([...b.text!].length).toBeLessThanOrEqual(30);
   });
 });
 
@@ -349,17 +342,6 @@ describe("議事録の「まだ 決まって いない こと」", () => {
   it("直す 文は「〜は まだ 決まって いません。」の 形", () => {
     const r = judgeMinutesRule(m, { ...good, open: "とくに ありません。" }, notes);
     expect(minutesFix(m, r, "open")).toContain("まだ 決まって いません");
-  });
-});
-
-describe("上級の はじまり", () => {
-  const texts = (stageJson.sections as { beats: { t: string; text?: string }[] }[])
-    .flatMap((s) => s.beats)
-    .map((b) => b.text ?? "");
-  it("初級の 続きだと 言い、深掘りの 意味を 教える", () => {
-    expect(texts).toContain("前の ミーティングの 続きです。");
-    expect(texts).toContain("あいまいな 答えを、くわしく 聞きます。");
-    expect(texts.some((t) => t.includes("深掘り"))).toBe(true);
   });
 });
 

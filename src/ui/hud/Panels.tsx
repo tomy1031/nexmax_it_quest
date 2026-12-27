@@ -11,7 +11,6 @@ import { playActions, usePlay } from "@/stages/play-store";
 import { NMChat } from "@/ui/hud/NMChat";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
 import { DressCodePanel } from "@/ui/hud/DressCodePanel";
-import { JugyoPanel } from "@/ui/hud/JugyoPanel";
 import { CommuteGuide } from "@/ui/hud/CommuteGuide";
 import { MemoList } from "@/ui/hud/MemoPanel";
 import { EmojiPic } from "@/ui/EmojiPic";
@@ -56,6 +55,8 @@ import { SecurityPanel } from "@/ui/hud/SecurityPanel";
 import { IraiPanel } from "@/ui/hud/IraiPanel";
 import { TicketPanel } from "@/ui/hud/TicketPanel";
 import { KintaiPanel } from "@/ui/hud/KintaiPanel";
+import { YukyuPanel } from "@/ui/hud/YukyuPanel";
+import { isYukyuMode } from "@/lib/yukyu";
 import { HorensoPanel } from "@/ui/hud/HorensoPanel";
 import { DayClockAfter } from "@/ui/hud/DayClockPanels";
 import { JikoListenPanel, JikoPrepPanel } from "@/ui/hud/JikoPanels";
@@ -101,8 +102,7 @@ export function Panels() {
   const [, navigate] = useLocation();
   if (!panel) return <PhoneOverlay />;
   const close = () => playActions.closePanel();
-  const isNavigation =
-    panel.id === "commute-guide" || panel.id === "routemap-quiz" || panel.id === "route-search";
+  const isNavigation = panel.id === "routemap-quiz" || panel.id === "route-search";
   // 声で 話す 練習は、3D の 相手が 見えるように 下に 出す（画面を 暗くしない）
   if (panel.id === "talk")
     return <TalkPanel key={panel.mode} talkId={panel.mode ?? ""} onDone={close} />;
@@ -232,18 +232,10 @@ export function Panels() {
         />
       )}
       {isNavigation && (
-        <CommuteGuide
-          key={panel.id}
-          onDone={close}
-          referenceOnly={panel.id !== "commute-guide"}
-          evening={panel.id === "route-search"}
-        />
+        <CommuteGuide key={panel.id} onDone={close} evening={panel.id === "route-search"} />
       )}
       {panel.id === "dress-code" && <DressCodePanel onDone={close} />}
       {panel.id === "jiko-prep" && <JikoPrepPanel onDone={close} />}
-      {panel.id === "jugyo" && (
-        <JugyoPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
-      )}
       {panel.id === "food-menu" && (
         <FoodMenuPanel
           level={
@@ -269,7 +261,7 @@ export function Panels() {
       {panel.id === "form" && <PaperFormPanel key={panel.mode} mode={panel.mode} onDone={close} />}
       {panel.id === "pin" && <PinPanel onDone={close} />}
       {panel.id === "anpi" && <AnpiPanel onDone={close} />}
-      {panel.id === "sign" && <SignPanel mode={panel.mode} onDone={close} />}
+      {panel.id === "sign" && <SignPanel onDone={close} />}
       {panel.id === "inkan" && <InkanPanel key={panel.mode} mode={panel.mode} onDone={close} />}
       {panel.id === "meisai" && (
         <KyuryoPanel key={panel.mode} mode={panel.mode ?? "read"} onDone={close} />
@@ -292,7 +284,11 @@ export function Panels() {
       {panel.id === "ticket" && (
         <TicketPanel key={panel.mode} mode={panel.mode ?? ""} onDone={close} />
       )}
-      {panel.id === "kintai" && (
+      {/* 有給（ステージ yukyu）は 同じ 勤怠の 画面の 別の 中身 */}
+      {panel.id === "kintai" && isYukyuMode(panel.mode ?? "") && (
+        <YukyuPanel key={panel.mode} mode={panel.mode!} onDone={close} />
+      )}
+      {panel.id === "kintai" && !isYukyuMode(panel.mode ?? "") && (
         <KintaiPanel key={panel.mode} mode={panel.mode ?? "yomu"} onDone={close} />
       )}
       {panel.id === "ido" && (

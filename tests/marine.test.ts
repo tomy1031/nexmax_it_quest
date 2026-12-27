@@ -123,23 +123,18 @@ describe("要求を 要件に（〜できる 機能）", () => {
   });
 });
 
-describe("要件定義書の 目的", () => {
-  const rule = ruleOf("goui", "mokuteki");
+describe("合意の あと「この 機能も ほしい」に 答える", () => {
+  const rule = ruleOf("goui-in", "tsuika");
   it.each([
-    "写す 手間を なくして、シフトと 実績を 1つに する。",
-    "手で 写す 手間を なくす。勤怠を 1つの システムに する。",
-    "月末の 集計を 速く する ためです。",
-    "まちがいを なくして、給与の 計算を 簡単に するためです。",
-    "同じ数字を何回も書く手間をなくします。",
-    "出勤簿を写す時間を減らす。",
-    "シフトと 実績を 1つの 画面で 見る ことが できる ように する。",
-    "管理部の 仕事を 楽に する ために 作ります。",
-    "エクセルに 写す 仕事を なくしたいです。",
-    "月末の 大変な 集計を、自動に する。",
-  ])("○: %s", (s) => expect(judgeMarineWrite(rule, s).ok).toBe(true));
-  it.each(["会社を 大きく する ため", "写す 手間を ふやす システム", "シフト", "いい 天気です。"])(
-    "✕: %s",
-    (s) => expect(judgeMarineWrite(rule, s).ok).toBe(false),
+    "お金と 日数を 確かめて、あとで お返事します。",
+    "ヘンディさんに 相談します。",
+    "分かりました。要件定義書を 直します。",
+    "少し 待って ください。確認します。",
+    "予算が 変わります。それでも いいですか。もう一度 見積もりを します。",
+    "先輩に 聞いて みます。",
+  ])("○: %s", (s) => expect(judgeMarineWrite(rule, s)).toEqual({ ok: true, fix: "" }));
+  it.each(["はい、作ります。", "だまって 足します。", "できません。", "確認する"])("✕: %s", (s) =>
+    expect(judgeMarineWrite(rule, s).ok).toBe(false),
   );
 });
 
@@ -232,8 +227,10 @@ describe("受託の 聞く 練習", () => {
       });
   });
   it("図・案の 作業の 資料が、聞いた メモに なって いる", () => {
-    const step = MARINE.works.find((w) => w.id === "nagare")!.steps[0]!;
-    expect(step.listen).toBe("mg-shigoto");
-    expect(LISTENINGS[step.listen!]).toBeDefined();
+    const listens = MARINE.works.flatMap((w) => w.steps).flatMap((s) => s.listen ?? []);
+    for (const id of listens) expect(LISTENINGS[id], id).toBeDefined();
+    // 流れの 図は、森本さんの 話と 同じ 順（だれが する か）
+    const cols = MARINE.nagare.columns.map((c) => c.id);
+    for (const c of MARINE.nagare.cards) expect(cols, c.id).toContain(c.col);
   });
 });

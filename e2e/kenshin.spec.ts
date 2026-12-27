@@ -23,15 +23,13 @@ test("健康診断を 最初から 最後まで（キーが 無い 人の 道・
     },
     extra: {
       "click:oshirase": ["word-kenkoushindan"],
-      "click:st-1": ["why-kenshin-jun", "why-kenshin-asa", "word-shincho", "word-kensa"],
+      "click:st-1": ["why-kenshin-asa", "word-shincho", "word-kensa"],
       "click:kekka": ["word-ketsuatsu"],
     },
-    // 番号の 順を まちがえると「不正解」と、次に する ことが 出て、また 選べる
-    wrong: { "click:st-3": "click:st-2", "click:st-2": "click:st-4" },
     lines: {
       "この 紙を、よく": "risa",
-      "カレーと 水": "fridge",
-      "回る 順番": "reception",
+      いただきます: "fridge",
+      "では、始めます": "reception",
       "体重を はかりました": "st1",
       "大きく 息を": "st3",
       "うでを 出して": "st2",
@@ -45,9 +43,8 @@ test("健康診断を 最初から 最後まで（キーが 無い 人の 道・
     "seikatsu:kenshin:kekka",
     "certificate",
   ]);
-  expect(r.tips).toEqual(["kenshin-kaisha", "kenshin-shojiki", "kekka-kimari"]);
-  expect(r.verdicts.filter((v) => v.includes("3番の あと"))).toHaveLength(1);
-  expect(r.choices).toBe(1);
+  expect(r.tips).toEqual(["kenshin-kaisha"]);
+  expect(r.choices).toBe(4);
   expect(errors).toEqual([]);
 });
 

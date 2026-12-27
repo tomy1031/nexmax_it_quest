@@ -15,7 +15,7 @@ it("accepts a non-alcoholic order without claiming the drink is oolong tea", () 
   expect(talk.closing).toBe("はい。かしこまりました。");
 });
 
-it("keeps both replies to the invitation valid and introduces the following rehearsal", () => {
+it("keeps every reply to the invitation valid and introduces the following rehearsal", () => {
   const section = stageFile.parse(nomikai).sections.find(({ id }) => id === "s04-leave")!;
   const invite = section.beats.findIndex(
     (beat) => beat.t === "choice" && beat.prompt?.includes("二次会"),
@@ -29,7 +29,8 @@ it("keeps both replies to the invitation valid and introduces the following rehe
   const line = section.beats[rehearse - 1];
   if (choice?.t !== "choice" || line?.t !== "say")
     throw new Error("missing invitation or instruction");
-  expect(choice.options.filter(({ correct }) => correct)).toHaveLength(2);
+  expect(choice.options).toHaveLength(3);
+  expect(choice.options.every(({ correct }) => correct)).toBe(true);
   expect(line.text).toBe("ここからは、行かない ときの 練習です。");
 });
 

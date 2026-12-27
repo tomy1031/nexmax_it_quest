@@ -1,12 +1,11 @@
 import type { ClassAnswerRow } from "@/lib/answers-rules";
-import { SKITS, SPEAKS, SUMMARIES, type SkitRecords, type SkitStatus } from "@/lib/homework";
-import { heardOf, type KoeRecord } from "@/lib/koe";
+import { SKITS, SUMMARIES, type SkitRecords, type SkitStatus } from "@/lib/homework";
 import { needsRetry, WORD_SETS } from "@/lib/word-sets";
 
 /**
  * 半年の 記録の 1枚（先生の 画面「クラスの 進み具合」の 表に 列を 足す。docs/design/05_先生の画面.md §15）。
  * 画面も DB も 使わない 計算だけ（tests/hantoshi.test.ts）。読むのは src/lib/hantoshi-data.ts。
- * 学生ごとに: 単語 テストの 点（23回）・まとめの テスト（6回）・スキットの 発表・声で 言うの 文字。
+ * 学生ごとに: 単語 テストの 点（23回）・まとめの テスト（6回）・スキットの 発表。
  * 先生だけが 見る（学生どうしで 点を 比べる 画面は 作らない）。
  */
 
@@ -58,11 +57,10 @@ export function scoresFromAnswers(rows: readonly ClassAnswerRow[]): ScoreMap {
 export type RecordColumn =
   | { kind: "word"; n: number; testId: string | null }
   | { kind: "summary"; n: number; testId: string }
-  | { kind: "skit"; id: string; title: string }
-  | { kind: "koe"; id: string; title: string; week: number };
+  | { kind: "skit"; id: string; title: string };
 
 /**
- * 表の 列の 並び: 単語 テスト 1〜23 → まとめの テスト → スキット（配る 順）→ 声で 言う。
+ * 表の 列の 並び: 単語 テスト 1〜23 → まとめの テスト → スキット（配る 順）。
  * 単語 セットが まだ アプリに 無い 回は testId が null（紙で した 回。点は 出ない）。
  */
 export function recordColumns(): RecordColumn[] {
@@ -74,7 +72,6 @@ export function recordColumns(): RecordColumn[] {
     })),
     ...SUMMARIES.map((m) => ({ kind: "summary" as const, n: m.test, testId: m.id })),
     ...SKITS.map((s) => ({ kind: "skit" as const, id: s.id, title: s.title })),
-    ...SPEAKS.map((k) => ({ kind: "koe" as const, id: k.id, title: k.title, week: k.week })),
   ];
 }
 
@@ -100,21 +97,6 @@ export function skitStatusOf(
   profileId: string,
 ): SkitStatus {
   return all[skitId]?.[profileId]?.status ?? "todo";
-}
-
-/** 声で 言うの 1人分（評価と、質問ごとの 文字を つないだ 文）。 */
-export function koeCellOf(
-  all: Record<string, KoeRecord[]>,
-  setId: string,
-  profileId: string,
-): { grade: SkitStatus; text: string; done: boolean } {
-  const rec = all[setId]?.find((r) => r.id === profileId);
-  const set = SPEAKS.find((k) => k.id === setId);
-  const text = (set?.questions ?? [])
-    .map((q) => heardOf(rec, q.id))
-    .filter(Boolean)
-    .join(" ／ ");
-  return { grade: rec?.grade ?? "todo", text, done: rec?.status === "done" };
 }
 
 /** 60点より 下か（単語 テストの「もう一度 覚えましょう」と 同じ 線）。 */

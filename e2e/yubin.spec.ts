@@ -4,11 +4,11 @@ import { mkdirSync } from "node:fs";
 
 /**
  * 日本の 生活「不在票と 再配達」（docs/design/08_ランチと飲み会.md §5-7）を 最初から 最後まで 通す。
- * 夜 7時20分に 帰る → 郵便受け（1回目は となりの 部屋で 不正解）→ 不在票を 取る → 読む（選ぶ 問題は 1回目に まちがえる）→
- * スマホで 再配達（1回目は 番号の けた不足・ちがう 日・18時〜20時 で ✕ → 直して 申し込む）→
- * 次の 夜、インターホンに 声で 答える → 玄関で「サインで いいですか」（キーが 無い 人の「書いて 伝える」。1回目は 足りない）→
- * サイン（1回目は 点だけで 小さい）→ 封筒を 開ける → 郵便局の 場面に 入る（その 先は e2e/yubin-uketori.spec.ts）。
- * 「日本の なぜ？」2つと ことばの 印も 押す。町の 建物からの 入口は e2e/town3d.spec.ts で 見る。
+ * 夜 7時20分に 帰る → 郵便受け（1回目は となりの 部屋で 不正解）→ 不在票を 取る → 緑の 紙は 何かを 予想する →
+ * だれが 送ったか（1回目は まちがえる）→ スマホで 再配達（1回目は 会社に いる 時間で ✕ → 土曜日の 夜に 直して 申し込む）→
+ * 受け取る 日の 夜、インターホンに 出る → 玄関で「サインで いいですか」（キーが 無い 人の「書いて 伝える」。1回目は 足りない）→
+ * サイン（1回目は 点だけで 小さい）→ 封筒を 開ける → 置き配の 場面に 入る（その 先は e2e/yubin-uketori.spec.ts）。
+ * 「日本の なぜ？」と ことばの 印も 押す。町の 建物からの 入口は e2e/town3d.spec.ts で 見る。
  */
 
 const SHOTS = "e2e-screens";
@@ -73,14 +73,6 @@ test("不在票と 再配達の ステージを 最初から 最後まで 通す
 
   await page.goto("/stage/yubin?fast=1");
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
-  // インターホンは 声の 会話（キーが ある 人）。テストでは 声の 会話の 代わりを 置く（玄関の 会話の 前に 消す）
-  await page.evaluate(() => {
-    (window as unknown as { __fakeLive: unknown }).__fakeLive = {
-      answers: ["はい いま いきます"],
-      reply: "はい",
-    };
-  });
-
   const seen = new Set<string>();
   const panels: string[] = [];
   const tips: string[] = [];
@@ -93,25 +85,17 @@ test("不在票と 再配達の ステージを 最初から 最後まで 通す
   while (Date.now() < deadline) {
     if (await passTimeCardIfShown(page)) continue;
     const p = await play(page);
-    // 5つ目の 場面（本人限定受取）から 修了証までは e2e/yubin-uketori.spec.ts
-    if (p.sectionId === "s05-honnin") {
+    // 置き配から 修了証までは e2e/yubin-uketori.spec.ts
+    if (p.sectionId === "s06-okihai") {
       await page.waitForTimeout(1500);
-      await page.screenshot({ path: `${SHOTS}/yubin-to-s05.png` });
-      expect(panels).toEqual(["redeliver:", "talk:yubin-intercom", "talk:yubin-genkan", "sign:"]);
-      expect(tips).toEqual(["fuzaihyo", "okihai"]);
-      expect(choices).toBe(3);
+      await page.screenshot({ path: `${SHOTS}/yubin-to-s06.png` });
+      expect(panels).toEqual(["redeliver:", "talk:yubin-genkan", "sign:"]);
+      expect(tips).toEqual([]);
+      expect(choices).toBe(2);
       expect(p.todos.map((x) => [x.id, x.done])).toEqual([["yubin", true]]);
-      for (const mark of [
-        "word-spot",
-        "why-box",
-        "why-jikantai",
-        "write",
-        "talk",
-        "rd-ng",
-        "sign-short",
-      ])
+      for (const mark of ["word-spot", "why-jikantai", "write", "rd-ng", "sign-short"])
         expect(seen.has(mark), mark).toBe(true);
-      expect(verdicts.filter((v) => v.startsWith("不正解")).length).toBeGreaterThanOrEqual(4);
+      expect(verdicts.filter((v) => v.startsWith("不正解")).length).toBeGreaterThanOrEqual(2);
       expect(errors).toEqual([]);
       return;
     }
@@ -139,20 +123,19 @@ test("不在票と 再配達の ステージを 最初から 最後まで 通す
         await expect(page.getByTestId("redeliver")).toBeVisible();
         await page.waitForTimeout(1200);
         await page.screenshot({ path: `${SHOTS}/yubin-rd-0.png` });
-        // 1回目: けたが 足りない・あさって・18時〜20時
-        await page.getByTestId("rd-number").fill("4108-2763-551");
+        // 番号は QRコードで 入って いる
+        await expect(page.getByTestId("rd-number")).toContainText("4108-2763-5519");
+        // 1回目: 仕事の 日の 18時〜20時（まだ 会社）
         await page.getByTestId("rd-date-1").click();
         await page.getByTestId("rd-slot-18").click();
         await page.getByTestId("rd-check").click();
-        for (const f of ["number", "date", "slot"])
-          await expect(page.getByTestId(`rd-mark-${f}`)).toHaveText("✕");
+        await expect(page.getByTestId("rd-mark-date")).toHaveText("○");
+        await expect(page.getByTestId("rd-mark-slot")).toHaveText("✕");
         await expect(page.getByTestId("rd-ng")).toBeVisible();
         seen.add("rd-ng");
         await page.screenshot({ path: `${SHOTS}/yubin-rd-1-ng.png` });
-        // 2回目: 番号は 全角で 打っても よい
-        await page.getByTestId("rd-number").fill("４１０８２７６３５５１９");
-        await page.getByTestId("rd-date-0").click();
-        await page.getByTestId("rd-slot-19").click();
+        // 2回目: 時間は そのまま、日を 土曜日に かえる（どちらを 直しても よい）
+        await page.getByTestId("rd-date-3").click();
         await page.getByTestId("rd-check").click();
         await expect(page.getByTestId("rd-confirm")).toBeVisible();
         await expect(page.getByTestId("rd-confirm")).toContainText("4108-2763-5519");
@@ -195,7 +178,6 @@ test("不在票と 再配達の ステージを 最初から 最後まで 通す
         await page.waitForTimeout(300);
         continue;
       }
-      if (p.panel.id !== "talk") throw new Error(`知らない 画面: ${key}`);
       // 玄関の 会話は、キーが 無い 人の「書いて 伝える」（選択式に しない）
       if (p.panel.mode === "yubin-genkan") {
         seen.add("write");
@@ -212,28 +194,7 @@ test("不在票と 再配達の ステージを 最初から 最後まで 通す
         await page.waitForTimeout(300);
         continue;
       }
-      seen.add("talk");
-      await page.getByTestId("talk-start").click();
-      for (let i = 0; i < 30; i += 1) {
-        await page.waitForTimeout(500);
-        if (await page.getByTestId("talk-next").isVisible()) break;
-        const mic = page.getByTestId("talk-mic");
-        const ready =
-          (await mic.isVisible()) && (await mic.isEnabled({ timeout: 1000 }).catch(() => false));
-        if (ready) {
-          await mic.click();
-          await page.waitForTimeout(300);
-          await mic.click();
-          await page.waitForTimeout(900);
-        }
-      }
-      await page.screenshot({ path: `${SHOTS}/yubin-talk-${p.panel.mode}-done.png` });
-      await page.getByTestId("talk-next").click();
-      await page.waitForTimeout(300);
-      await page.evaluate(() => {
-        delete (window as unknown as { __fakeLive?: unknown }).__fakeLive;
-      });
-      continue;
+      throw new Error(`知らない 画面: ${key}`);
     }
     if (p.tip) {
       if (tips.at(-1) !== p.tip) tips.push(p.tip);
@@ -252,7 +213,10 @@ test("不在票と 再配達の ステージを 最初から 最後まで 通す
         await page.screenshot({ path: `${SHOTS}/yubin-choice-${choices}.png` });
         await page.getByTestId("choice-0").click();
         await page.waitForTimeout(500);
-        expect((await play(page)).verdict).toBeTruthy();
+        // 1つ目は 予想（どれを えらんでも 進む）。2つ目は 不在票を 読む 問題
+        const v = (await play(page)).verdict;
+        if (choices === 1) expect(v).toBeNull();
+        else expect(v?.ok).toBe(false);
       } else {
         await page.getByTestId(`choice-${p.choice.options.length - 1}`).click();
         await page.waitForTimeout(300);
@@ -270,10 +234,10 @@ test("不在票と 再配達の ステージを 最初から 最後まで 通す
       for (const [mark, name] of [
         ["緑の 紙？", "posuto"],
         ["「不在票」です", "slip"],
-        ["受け取りましょう", "slip-left"],
-        ["申し込みが できました", "phone"],
+        ["もう 一度 来て", "slip-left"],
+        ["夜も 来て くれる", "phone"],
         ["インターホンだ", "home"],
-        ["配達の 人が 見えます", "monitor"],
+        ["こんばんは。郵便局", "monitor"],
         ["ありがとう ございました！", "genkan"],
         ["^キャッシュカードだ！", "card"],
       ] as const)
@@ -296,15 +260,7 @@ test("不在票と 再配達の ステージを 最初から 最後まで 通す
         await page.waitForTimeout(900);
         await page.screenshot({ path: `${SHOTS}/yubin-wait-${w.replace(":", "-")}.png` });
       }
-      // なぜ？（宅配ボックス）と、不在票の ことばの 印
-      if (w === "click:slip" && !seen.has("why-box")) {
-        seen.add("why-box");
-        await quest(page, "emit", "click:why-kakitome-box");
-        await expect(page.getByTestId("why")).toBeVisible();
-        await page.screenshot({ path: `${SHOTS}/yubin-why-box.png` });
-        await page.getByTestId("why-close").click();
-        expect((await play(page)).waitingFor).toBe(w);
-      }
+      // なぜ？と、不在票の ことばの 印
       if (w === "click:entrance" && !seen.has("why-jikantai")) {
         seen.add("why-jikantai");
         await quest(page, "emit", "click:why-jikantai");
@@ -312,7 +268,7 @@ test("不在票と 再配達の ステージを 最初から 最後まで 通す
         await page.screenshot({ path: `${SHOTS}/yubin-why-jikantai.png` });
         await page.getByTestId("why-close").click();
         const spots = (await targets(page)).filter((k) => k.startsWith("word-"));
-        for (const id of ["word-fuzaihyo", "word-kakitome", "word-kigen", "word-saihaitatsu"])
+        for (const id of ["word-fuzaihyo", "word-kakitome", "word-saihaitatsu"])
           expect(spots).toContain(id);
         seen.add("word-spot");
         await quest(page, "emit", "click:word-kakitome");

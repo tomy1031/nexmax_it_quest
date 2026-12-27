@@ -1,14 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
-import { passListening, passManga, passWordPreview } from "./helpers";
+import { passManga, passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
  * 仕事「AIと 作って、レビューを もらう」（docs/design/09_チケットと朝礼.md §10）を 最初から 最後まで 通す。
  * AIに 設計書を わたす → できた コードを 設計書と くらべて 直す（プルリクエスト。人数は 2か所）→
- * ヘンディさんの「AIは、どうして 10人に しましたか。」に 答える → ヘンディさんの コメントが 2つ →
- * どの 行の 話か 押す → コードを 直して 定数に する（CI が もう一度 走る）→ 山田さんの よく ない 返事を 見る →
- * 2つの 返事を 自分で 書く → Approve → Merge → 修了証。
- * 直す 値・行・直し方・返事は 1回目に わざと まちがえる。選ぶ 問題も 1回目に まちがえる。
+ * ヘンディさんの「AIは、どうして 10人に しましたか。」に 答える → AIが 読んだ 古い チケット #30 の 10人を 8人に 直す →
+ * ヘンディさんの コメントが 2つ → どの 行の 話か 押す → コードを 直して 定数に する（CI が もう一度 走る）→
+ * 山田さんの よく ない 返事を 見て、2つの 返事を 自分で 書く → Approve → Merge → 修了証。
+ * 直す 値・行・直し方・返事は 1回目に わざと まちがえる。
  */
 
 const SHOTS = "e2e-screens";
@@ -141,6 +141,36 @@ async function aiKiku(page: Page) {
   await page.getByTestId("sekkeisho-next").click();
 }
 
+/** AIが 読んだ 古い チケットを、設計書と 同じ 数に 直す。 */
+async function tickets(page: Page) {
+  await expect(page.getByTestId("tickets")).toBeVisible();
+  await page.getByTestId("ticket-row-30").click();
+  await expect(page.getByTestId("ticket-detail")).toHaveAttribute("data-no", "30");
+  await expectText(page, "ticket-detail", "人数は1〜10人です。");
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/review-ticket-1.png` });
+  // 直す 行: 1回目は ちがう 行、2回目で 人数の 行
+  await page.getByTestId("ticket-edit-row-0").click();
+  await expect(page.getByTestId("ticket-edit-verdict")).toHaveAttribute("data-ok", "false");
+  await page.locator('[data-hint-target="ticket-comment-people"]').click();
+  await page.getByTestId("ticket-edit-input").fill("9");
+  await page.getByTestId("ticket-edit-ok").click();
+  await expect(page.getByTestId("ticket-edit-verdict")).toHaveAttribute("data-ok", "false");
+  await page.getByTestId("ticket-edit-input").fill("8");
+  await page.getByTestId("ticket-edit-ok").click();
+  await expect(page.getByTestId("ticket-edit-verdict")).toHaveAttribute("data-ok", "true");
+  await expectText(page, "ticket-edit-verdict", "設計書と同じです");
+  // コメント: 1回目は 足りない
+  await page.getByTestId("ticket-input").fill("直しました。");
+  await page.getByTestId("ticket-send").click();
+  await expect(page.getByTestId("ticket-miss")).toBeVisible();
+  await page.getByTestId("ticket-input").fill("人数を 8人に 直しました。電話の とおりです。");
+  await page.getByTestId("ticket-send").click();
+  await expect(page.getByTestId("ticket-done")).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/review-ticket-2-done.png` });
+  await page.getByTestId("ticket-done").click();
+}
+
 async function doPanel(page: Page, mode: string) {
   const panel = page.getByTestId("mypull");
   await expect(panel).toBeVisible();
@@ -268,17 +298,11 @@ test("レビューの コメントを 最初から 最後まで 通す", async (
   const panels: string[] = [];
   const tips: string[] = [];
   const sections: string[] = [];
-  const wrongChoice = new Set<string>();
-  let choices = 0;
   // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-13。オフィスなどが 日本の 3D 素材に なって のびた。確かめる 中身は 同じ）
   const deadline = Date.now() + 19 * 60 * 1000;
 
   while (Date.now() < deadline) {
     const p = await play(page);
-    if (p.panel?.id === "listening-lines") {
-      await passListening(page, p.panel.mode!);
-      continue;
-    }
     if (p.sectionId && sections.at(-1) !== p.sectionId) sections.push(p.sectionId);
     if (p.wordPreview) {
       if (!seen.has(`preview-${p.sectionId}`)) {
@@ -311,6 +335,7 @@ test("レビューの コメントを 最初から 最後まで 通す", async (
           "sekkeisho:ai",
           "sekkei:naosu",
           "sekkeisho:ai-kiku",
+          "tickets:aoba-30",
           "mypull:yoyaku-form:read",
           "mypull:yoyaku-form:fix",
           "mypull:yoyaku-form:reply",
@@ -318,8 +343,7 @@ test("レビューの コメントを 最初から 最後まで 通す", async (
           "manga:conflict",
           "certificate:",
         ]);
-        expect(tips).toEqual(["shiteki", "review-reply"]);
-        expect(choices).toBe(1);
+        expect(tips).toEqual(["shiteki"]);
         expect([...new Set(sections)]).toEqual([
           "r01-ai",
           "r02-naosu",
@@ -344,6 +368,9 @@ test("レビューの コメントを 最初から 最後まで 通す", async (
           expect(of("sekkei:review")).toEqual(["ng", "ok"]);
           expect(rows.filter((r) => r.item_id === "free:sekkeisho:ai-kiku:hoka")).toHaveLength(1);
           expect(rows.filter((r) => r.item_id === "free:sekkeisho:ai-kiku:ok")).toHaveLength(1);
+          expect(of("ticket:aoba-30:edit-line")).toEqual(["ng", "ok"]);
+          expect(of("ticket:aoba-30:edit")).toEqual(["ng", "ok"]);
+          expect(of("ticket:aoba-30:comment")).toEqual(["ng", "ok"]);
         }
         expect(errors).toEqual([]);
         await page.getByTestId("cert-close").click();
@@ -353,6 +380,7 @@ test("レビューの コメントを 最初から 最後まで 通す", async (
       if (key === "sekkeisho:ai") await aiWatasu(page);
       else if (key === "sekkei:naosu") await naosu(page);
       else if (key === "sekkeisho:ai-kiku") await aiKiku(page);
+      else if (key === "tickets:aoba-30") await tickets(page);
       else if (p.panel.id === "mypull") await doPanel(page, p.panel.mode ?? "");
       else throw new Error(`知らない 画面: ${key}`);
       continue;
@@ -364,24 +392,7 @@ test("レビューの コメントを 最初から 最後まで 通す", async (
       await page.getByTestId("tip-close").click();
       continue;
     }
-    if (p.choice) {
-      const key = p.choice.prompt;
-      await expect(page.getByTestId("choice")).toBeVisible();
-      if (!wrongChoice.has(key)) {
-        wrongChoice.add(key);
-        choices += 1;
-        await page.waitForTimeout(900);
-        await page.screenshot({ path: `${SHOTS}/review-choice-${choices}.png` });
-        await page.getByTestId("choice-0").click();
-        await page.waitForTimeout(500);
-        expect((await play(page)).verdict).toBeTruthy();
-      } else {
-        // 正しいのは 2つ目（直したか どうか、分からない）
-        await page.getByTestId("choice-1").click();
-        await page.waitForTimeout(300);
-      }
-      continue;
-    }
+    if (p.choice) throw new Error(`選ぶ 問題は 無い はず: ${p.choice.prompt}`);
     if (p.verdict || p.line) {
       if (p.sectionId && !seen.has(`sec-${p.sectionId}`)) {
         seen.add(`sec-${p.sectionId}`);

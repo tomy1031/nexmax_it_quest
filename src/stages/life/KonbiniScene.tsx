@@ -52,7 +52,6 @@ import { usePlay } from "@/stages/play-store";
 import type { CineKey } from "@/stages/ses/cinematic";
 import { Chibi } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
-import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
 import { Interactable } from "@/three/Interactable";
 import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
@@ -365,12 +364,6 @@ export function KonbiniScene() {
         <boxGeometry args={[0.3, 0.14, 0.1]} />
         <meshStandardMaterial color="#f4f4f0" />
       </mesh>
-      <WhySpot
-        why="door-chime"
-        position={[DOOR_X, DOOR_H + 0.12, DOOR_Z - 0.12]}
-        size={[0.5, 0.3, 0.2]}
-        markerUp={-0.5}
-      />
 
       {/* 店の 名前（おくの 冷蔵庫の 上。こい 色の 板に 白い 字） */}
       <CanvasPanel

@@ -59,7 +59,7 @@
     {
       "id": "ayashii-post",
       "week": 3,
-      "where": "NMチャット",
+      "where": "NMChat",
       "parts": [["nmchat-post:ayashii-mail"]],
       "sample": "みなさん、怪しい メールが 来て います。リンクを 押さないで ください。",
       "box": "renraku",

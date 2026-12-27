@@ -200,9 +200,9 @@
       "jlpt": "N4",
       "minna": 23,
       "used": {
-        "text": "今日は 信号が 青です。そのまま 行きましょう。",
-        "where": "雨の 朝",
-        "en": "Today the traffic light is green. Let's keep going."
+        "text": "道の 先に 信号が あります。",
+        "where": "入社初日",
+        "en": "There is a traffic light ahead on the road."
       },
       "example": "次の 信号を 左に 曲がります。",
       "exampleEn": "Turn left at the next traffic light."
@@ -234,9 +234,9 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "赤に なった。でも、緑の 矢印が 出た！",
+        "text": "改札の 先の 看板の 矢印を 見ましょう。",
         "where": "入社初日",
-        "en": "It turned red. Wait—a green arrow appeared!"
+        "en": "Let's look at the arrow on the sign past the gate."
       },
       "example": "青い 矢印の 方向に 進みます。",
       "exampleEn": "Go in the direction of the blue arrow."
@@ -353,11 +353,6 @@
       "en": "top up (add money to the card)",
       "kind": "life",
       "jlpt": "N4",
-      "used": {
-        "text": "では、チャージを しましょう。",
-        "where": "入社初日",
-        "en": "Now, let's top up the card."
-      },
       "example": "ICOCAに 3,000円 チャージしました。",
       "exampleEn": "I topped up my ICOCA card with 3,000 yen."
     },
@@ -457,9 +452,9 @@
       "jlpt": "N4",
       "minna": 29,
       "used": {
-        "text": "週末は どこに 行こうかな。楽しみ！",
+        "text": "週末は、どこで 降りて みたいですか？",
         "where": "入社初日",
-        "en": "Where should I go this weekend? I'm excited!"
+        "en": "Which station would you like to get off at on the weekend?"
       },
       "example": "週末に 友だちと 大阪を 歩きます。",
       "exampleEn": "I will walk around Osaka with my friends on the weekend."
@@ -492,11 +487,6 @@
       "en": "direction",
       "kind": "life",
       "jlpt": "N3",
-      "used": {
-        "text": "矢印の 方向だけ、車は 進んで いい。",
-        "where": "入社初日",
-        "en": "Cars may go only in the direction of the arrow."
-      },
       "example": "出口の 方向を 看板で 確認します。",
       "exampleEn": "Check the direction of the exit on the sign."
     },
@@ -746,9 +736,9 @@
       "jlpt": "N4",
       "minna": 37,
       "used": {
-        "text": "3つ目は、相談です。",
-        "where": "リスニング",
-        "en": "The third one is consulting (asking for advice)."
+        "text": "報告、連絡、相談です。",
+        "where": "3つの 伝え方",
+        "en": "Reporting, informing, and consulting."
       },
       "example": "困った ことは 先輩に 相談します。",
       "exampleEn": "When I have a problem, I ask my senior colleague for advice."
@@ -940,9 +930,9 @@
       "jlpt": "N4",
       "minna": 34,
       "used": {
-        "text": "あいさつを すると、みんなと 話しやすく なります。",
-        "where": "リスニング",
-        "en": "Greeting people makes it easier to talk with everyone."
+        "text": "会ったら、まず 元気に あいさつしましょう！",
+        "where": "入社初日",
+        "en": "When you meet someone, first greet them cheerfully!"
       },
       "example": "朝 会社に 着いたら 元気に あいさつします。",
       "exampleEn": "When I arrive at the office in the morning, I greet everyone cheerfully."
@@ -1101,9 +1091,9 @@
       "jlpt": "N4",
       "minna": 28,
       "used": {
-        "text": "わからない ことは、すぐ 先輩に 聞いて ください。",
-        "where": "リスニング",
-        "en": "If there's anything you don't understand, ask your senior colleague right away."
+        "text": "会社の 決まりは、先輩が 知って います。",
+        "where": "チャットで 質問",
+        "en": "Your senior colleagues know the company rules."
       },
       "example": "分からない ことは 先輩に 質問します。",
       "exampleEn": "I ask my senior colleague when I don't understand something."
@@ -1337,9 +1327,9 @@
       "kind": "work",
       "jlpt": "N2",
       "used": {
-        "text": "これが「報連相」の「連絡」です。",
-        "where": "雨の 朝",
-        "en": "This is the \"inform\" (renraku) part of \"ho-ren-so\"."
+        "text": "3つ 合わせて「報連相」です。",
+        "where": "3つの 伝え方",
+        "en": "The three together are called \"ho-ren-so\"."
       },
       "example": "日本の 会社では 報連相が 大切です。",
       "exampleEn": "In Japanese companies, ho-ren-so is important."
@@ -2943,8 +2933,8 @@
       "kind": "life",
       "jlpt": "N3",
       "used": {
-        "text": "ありがとう。ソクさんは、気が つきますね。",
-        "where": "飲み会（上級）"
+        "text": "ありがとう。気が つきますね。",
+        "where": "はじめての 飲み会"
       },
       "example": "空の グラスに 気が ついて 声を かけます。"
     },
@@ -4482,9 +4472,9 @@
       "jlpt": "N5",
       "minna": 2,
       "used": {
-        "text": "みんな 傘を さして 歩いて います。",
+        "text": "出かける 前に、傘を 持ちましょう。",
         "where": "雨の 朝",
-        "en": "Everyone is walking with their umbrellas open."
+        "en": "Before going out, let's take an umbrella."
       },
       "example": "雨が 降って いるので 傘を 持って 出ます。",
       "exampleEn": "It is raining, so I take an umbrella when I go out."
@@ -4821,9 +4811,9 @@
       "jlpt": "N5",
       "minna": 17,
       "used": {
-        "text": "日本の ITの 会社で 働く ときに、大切な ことです。",
-        "where": "リスニング",
-        "en": "It is something important when working at an IT company in Japan."
+        "text": "契約の 前に、大切な ことを 説明します。",
+        "where": "部屋さがし",
+        "en": "Before the contract, I will explain some important things."
       },
       "example": "チームで 話す ことは とても 大切です。",
       "exampleEn": "Talking with your team is very important."
@@ -7137,11 +7127,6 @@
       "en": "authentication (checking that it is really you)",
       "kind": "it",
       "jlpt": "N1",
-      "used": {
-        "text": "これが 2段階認証です。",
-        "where": "セキュリティの 研修",
-        "en": "This is two-step authentication."
-      },
       "example": "スマホの コードで 認証します。",
       "img": "ninsho.webp",
       "exampleEn": "I authenticate using a code on my smartphone."
@@ -7155,11 +7140,6 @@
       "en": "to take (something) out (of the office)",
       "kind": "work",
       "jlpt": "N2",
-      "used": {
-        "text": "お客さまの データは、会社の 外に 持ち出しません。",
-        "where": "セキュリティの 研修",
-        "en": "Do not take client data outside the company."
-      },
       "example": "会社の 資料を 家に 持ち出しません。",
       "img": "mochidasu.webp",
       "exampleEn": "I do not take company documents home."
@@ -7897,18 +7877,6 @@
       "exampleEn": "Three new employees joined."
     },
     {
-      "id": "shigyo",
-      "word": "始業",
-      "icon": "🔔",
-      "easy": "会社の 仕事が 始まる ことです。",
-      "en": "start of the workday",
-      "kind": "work",
-      "jlpt": "N2",
-      "example": "始業は 9時です。8時50分に 席に います。",
-      "img": "shigyo.webp",
-      "exampleEn": "Work starts at 9:00. I am at my desk at 8:50."
-    },
-    {
       "id": "hiruyasumi",
       "word": "昼休み",
       "icon": "🍙",
@@ -8068,9 +8036,9 @@
       "example": "始める 前に、先輩に 確かめます。",
       "img": "tashikameru.webp",
       "used": {
-        "text": "始める 前に、ヘンディさんに 確かめる。",
+        "text": "チケットを くれた 人に 確かめます。",
         "where": "はじめての チケット",
-        "en": "Check with Hendy-san before starting."
+        "en": "I check with the person who gave me the ticket."
       },
       "exampleEn": "I check with my senior coworker before starting."
     },
@@ -8082,11 +8050,6 @@
       "en": "damage; harm",
       "kind": "work",
       "jlpt": "N2",
-      "used": {
-        "text": "だから、被害は 小さかったです。",
-        "where": "情報セキュリティの 研修",
-        "en": "So the damage was small."
-      },
       "example": "台風で 家に 被害が ありました。",
       "img": "higai.webp",
       "exampleEn": "The typhoon caused damage to the house."
@@ -8101,9 +8064,9 @@
       "kind": "work",
       "jlpt": "N1",
       "used": {
-        "text": "さして 見ないで、総務に 届ける。",
+        "text": "パソコンに さしません。総務に 届けます。",
         "where": "情報セキュリティの 研修",
-        "en": "Do not plug it in to check; hand it in to General Affairs."
+        "en": "I do not plug it into my computer. I hand it in to General Affairs."
       },
       "example": "分からない ことは 総務に 聞きます。",
       "img": "soumu.webp",
@@ -8135,9 +8098,9 @@
       "kind": "work",
       "jlpt": "N4",
       "used": {
-        "text": "紙を 引き出しに しまおう",
+        "text": "机の 右の はしの、引き出しを クリックしましょう。",
         "where": "情報セキュリティの 研修",
-        "en": "Let's put the paper away in the drawer."
+        "en": "Let's click the drawer at the right end of the desk."
       },
       "example": "ペンを 引き出しに 入れます。",
       "img": "hikidashi.webp",
@@ -8152,11 +8115,6 @@
       "en": "reply (to a message)",
       "kind": "it",
       "jlpt": "N3",
-      "used": {
-        "text": "メールの 差出人に 返信して 聞く。",
-        "where": "情報セキュリティの 研修",
-        "en": "Reply to the email sender to ask."
-      },
       "example": "メールに すぐ 返信します。",
       "img": "henshin.webp",
       "exampleEn": "I reply to emails right away."
@@ -8170,11 +8128,6 @@
       "en": "to reuse (the same password in many places)",
       "kind": "it",
       "jlpt": "N2",
-      "used": {
-        "text": "パスワードは 10文字 以上・使い回さない・付せんに 書かない",
-        "where": "情報セキュリティの 研修",
-        "en": "Passwords: at least 10 characters, do not reuse them, and do not write them on sticky notes."
-      },
       "example": "同じ パスワードを 使い回すのは だめです。",
       "img": "tsukaimawasu.webp",
       "exampleEn": "You must not reuse the same password."
@@ -8284,9 +8237,9 @@
       "kind": "life",
       "jlpt": "N4",
       "used": {
-        "text": "山田さんの モニターに、何か 貼って あります。",
+        "text": "あれ？ 何か 貼って あります。",
         "where": "情報セキュリティの 研修",
-        "en": "Something is stuck on Yamada-san's monitor."
+        "en": "Huh? Something is stuck there."
       },
       "example": "かべに 地図を 貼ります。",
       "img": "haru.webp",
@@ -8970,18 +8923,6 @@
       "exampleEn": "I fixed line 3 of the code."
     },
     {
-      "id": "kuhaku",
-      "word": "空白",
-      "icon": "⬜",
-      "easy": "字が 何も ない 所です。",
-      "en": "blank space",
-      "kind": "it",
-      "jlpt": "N3",
-      "example": "名前の 前の 空白を 消します。",
-      "img": "kuhaku.webp",
-      "exampleEn": "I remove the blank space before the name."
-    },
-    {
       "id": "mondai",
       "word": "問題",
       "forms": ["もんだい", "もんだいが", "もんだいを", "もんだいありません"],
@@ -9112,19 +9053,19 @@
       "en": "to overlap",
       "kind": "it",
       "jlpt": "N3",
-      "example": "帯が ボタンの 上に 重なって います。",
+      "example": "バナーが ボタンの 上に 重なって います。",
       "img": "kasanaru.webp",
       "exampleEn": "The banner is overlapping the button."
     },
     {
       "id": "obi",
-      "word": "帯",
+      "word": "バナー",
       "icon": "🎗️",
-      "easy": "横に 長い 細い 所です。",
-      "en": "banner (a long strip)",
+      "easy": "ページに 出る、横に 長い お知らせです。",
+      "en": "banner",
       "kind": "it",
       "jlpt": "N2",
-      "example": "クーポンの 帯を 上に 動かしました。",
+      "example": "クーポンの バナーを 上に 動かしました。",
       "img": "obi.webp",
       "exampleEn": "I moved the coupon banner upward."
     },
@@ -10021,16 +9962,6 @@
       "example": "古い カードは 停止に なりました。"
     },
     {
-      "id": "saihakko",
-      "word": "再発行",
-      "icon": "🔁",
-      "easy": "なくした カードなどを、もう一度 作って もらう ことです。",
-      "en": "reissue",
-      "kind": "work",
-      "jlpt": "N1",
-      "example": "入館証の 再発行には、1日 かかります。"
-    },
-    {
       "id": "tabun",
       "word": "たぶん",
       "icon": "🤔",
@@ -10039,16 +9970,6 @@
       "kind": "life",
       "jlpt": "N5",
       "example": "たぶん、食堂で 落としました。"
-    },
-    {
-      "id": "tashikani",
-      "word": "確かに",
-      "icon": "✔️",
-      "easy": "まちがい なく、と いう ことです。",
-      "en": "certainly; surely",
-      "kind": "life",
-      "jlpt": "N3",
-      "example": "朝は、確かに 首に かけて いました。"
     },
     {
       "id": "kishabi",
@@ -11131,17 +11052,6 @@
       "jlpt": "N3",
       "example": "今回は、給与まで 作ります。",
       "exampleEn": "This time we build up to payroll."
-    },
-    {
-      "id": "shukkinsha",
-      "word": "出席者",
-      "icon": "👥",
-      "easy": "ミーティングに 出た 人です。",
-      "en": "attendee",
-      "kind": "work",
-      "jlpt": "N2",
-      "example": "議事録に 出席者の 名前を 書きます。",
-      "exampleEn": "I write the attendees' names in the minutes."
     },
     {
       "id": "leader",
@@ -13413,22 +13323,6 @@
       },
       "example": "新しい 部屋に 家具を 置きます。",
       "exampleEn": "I put furniture in my new room."
-    },
-    {
-      "id": "honnin-kakunin",
-      "word": "本人確認",
-      "icon": "🪪",
-      "easy": "「わたしが その 人です」と、カードなどで 見せる ことです。",
-      "en": "identity check",
-      "kind": "life",
-      "jlpt": "N2",
-      "used": {
-        "text": "だから、本人確認の 物を 見せます。",
-        "where": "郵便局の 窓口",
-        "en": "So you show something that proves who you are."
-      },
-      "example": "本人確認の ため、在留カードを 見せました。",
-      "exampleEn": "I showed my residence card to prove who I am."
     },
     {
       "id": "okihai",

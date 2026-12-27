@@ -2,7 +2,7 @@
   "id": "shucho",
   "title": "仕事：東京へ 出張",
   "subtitle": "新幹線を えらんで、お客さまに 会いに 東京へ 行きます。切符は 2枚です。",
-  "day": "08-23",
+  "day": "08-30",
   "chapters": [
     {
       "no": 1,
@@ -73,7 +73,7 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "お客さまの %client%と 会議です。"
+          "text": "お客さまの 東京の 事務所で 会議です。"
         },
         {
           "t": "say",
@@ -117,6 +117,12 @@
           "who": "nexmax",
           "text": "着く 時間から、逆に 考えましょう。",
           "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "12時15分までに 駅に 着けば、間に合います。"
         },
         {
           "t": "unfocus"
@@ -189,9 +195,10 @@
           "pose": "guide"
         },
         {
-          "t": "panel",
-          "id": "kurashi",
-          "mode": "shucho-kippu"
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "乗車券と、速い 電車の 特急券です。"
         },
         {
           "t": "objective",
@@ -534,43 +541,6 @@
           "t": "unfocus"
         },
         {
-          "t": "choice",
-          "prompt": "新幹線の 席で、電話が 来ました。どう しますか。",
-          "options": [
-            {
-              "text": "席で、大きい 声で 話します",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。となりの 人は 寝て います。"
-                }
-              ]
-            },
-            {
-              "text": "電話を 切って、何も しません",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。お客さまが 困ります。"
-                }
-              ]
-            },
-            {
-              "text": "デッキに 出て、話します",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解。席を 立って、デッキで 話します。"
-                }
-              ]
-            }
-          ]
-        },
-        {
           "t": "pose",
           "pose": "stand"
         },
@@ -588,11 +558,7 @@
         {
           "t": "clear-objective"
         },
-        {
-          "t": "say",
-          "who": "me",
-          "text": "はい、12時45分に そちらへ 行きます。"
-        },
+        { "t": "panel", "id": "talk", "mode": "shucho-denwa" },
         {
           "t": "say",
           "who": "me",
@@ -634,13 +600,7 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "新しい メンバーを 紹介します。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "会社の 名前と、自分の 名前を 言いましょう。",
-          "pose": "listen"
+          "text": "この前は、ありがとう ございました。"
         },
         {
           "t": "unfocus"
@@ -764,10 +724,6 @@
         },
         {
           "t": "unfocus"
-        },
-        {
-          "t": "tip",
-          "id": "shucho-kobukuro"
         },
         {
           "t": "word-check"

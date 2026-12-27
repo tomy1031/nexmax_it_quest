@@ -4,7 +4,7 @@ import { openStage, passListening, passWordPreview } from "./helpers";
 
 /**
  * 日本の 生活「印鑑を 作る」（docs/design/27_買い物と印鑑.md）。
- * 1. キーが 無い 道: 板 → 書いて 話す → 注文書（まちがい・長い 名前・縦と 横）→ 聞く → 字を 確かめる →
+ * 1. キーが 無い 道: 板 → 書いて 話す → 注文書（まちがい・長い 名前・縦と 横）→ 貸さない わけ → 字を 確かめる →
  *    押す（朱肉なし・うすい・ずれた・よい）→ 修了証に 押す → たなに 印鑑が ある → 郵便で 使う。
  * 2. 声の 道。3回 うまく いかない 人・キーボードで 押す 人。
  */
@@ -131,7 +131,7 @@ test("印鑑を 作る ステージを 最後まで 通し、修了証と 郵便
     "inkan:osu",
     "certificate",
   ]);
-  expect(r.tips).toEqual(["inkan-touroku"]);
+  expect(r.tips).toEqual([]);
   expect(r.choices).toBe(2);
 
   // 修了証に 押す
@@ -164,8 +164,6 @@ test("印鑑を 作る ステージを 最後まで 通し、修了証と 郵便
     const p = await play(page);
     if (p.panel?.id === "inkan") break;
     if (p.wordPreview) await passWordPreview(page);
-    else if (p.panel?.mode === "yubin-intercom")
-      await writeTalk(page, { ng: "はい", ok: "今 行きます。" }, async () => undefined);
     else if (p.panel?.mode === "yubin-genkan-inkan")
       await writeTalk(page, { ng: "はい", ok: "はんこを 押します。" }, (n) =>
         shot(page, `yubin-write-${n}`),

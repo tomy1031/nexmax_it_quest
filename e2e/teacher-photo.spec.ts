@@ -137,7 +137,7 @@ test("先生の 進み具合の 一覧で、名前の となりに 顔写真が 
       openUntil: {},
       classRows: [
         r({ profile_id: "p1", display_name: "ソク", section_id: "s01-wake" }),
-        r({ profile_id: "p2", display_name: "ダラ", section_id: "s02-nmchat" }),
+        r({ profile_id: "p2", display_name: "ダラ", section_id: "s00-yoru" }),
         r({ profile_id: "p3", display_name: "リナ", stage_id: null, section_id: null }),
       ],
       classPhotos: { p1: solid("#8fc9b9"), p3: solid("#f2b8a0") },

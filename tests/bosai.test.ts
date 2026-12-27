@@ -21,7 +21,7 @@ type Beat = {
   who?: string;
   text?: string;
   else?: Record<string, unknown>;
-  options?: { text: string; correct?: boolean }[];
+  options?: { text: string; correct?: boolean; then?: unknown[] }[];
 };
 const stage = bosaiJson as unknown as StageFile;
 const beatsOf = (id: string) => stage.sections.find((s) => s.id === id)!.beats as unknown as Beat[];
@@ -67,10 +67,14 @@ describe("地震の そなえ（docs/design/08_ランチと飲み会.md §5-6）
       }
   });
 
-  it("選ぶ 問題は どれも 正解が 1つ", () => {
+  it("選ぶ 所は、予想を 聞く 形（どれを 選んでも 進み、選んだ 物ごとに 言葉が 返る）", () => {
     for (const s of stage.sections)
       for (const b of s.beats as unknown as Beat[])
-        if (b.t === "choice") expect(b.options!.filter((o) => o.correct).length, `${s.id}`).toBe(1);
+        if (b.t === "choice")
+          expect(
+            b.options!.every((o) => o.correct && o.then?.length),
+            s.id,
+          ).toBe(true);
   });
 });
 

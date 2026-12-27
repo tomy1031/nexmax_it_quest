@@ -3,7 +3,7 @@ import { expected, runWeekend, type WeekendOptions } from "./weekend-common";
 
 /**
  * 週末の 神戸（docs/design/13_週ごとの並び.md §16）を 最初から 最後まで 通す。
- * 駅の 名前の 表 → 北野の 丘で 理由を さがす → 案内の 人の 話を 聞いて 打つ → 南京町で 入れ物を 買った 店に もどす →
+ * 駅の 名前の 表 → 北野の 丘で 予想してから 理由を さがす → 案内の 人の 話を 聞く → 南京町で 入れ物を 買った 店に もどす →
  * 震災の 記録を 静かに 読む → 月曜日に ヘンディさんへ 話す。
  */
 const base: Omit<WeekendOptions, "voice"> = {
@@ -17,7 +17,6 @@ const base: Omit<WeekendOptions, "voice"> = {
   write: ["おはよう ございます。", "神戸へ 行きました。丘から 海が 見えました。"],
   real: {
     "click:hyo": [0, -1.2, 0],
-    "click:gyo-jr": [-0.9, 0, 0],
     "click:iri-hankyu": [0, -0.6, 0],
     "click:fuda-ie": [0, -0.9, 0],
     "click:miharashi": [0, -0.8, 0],

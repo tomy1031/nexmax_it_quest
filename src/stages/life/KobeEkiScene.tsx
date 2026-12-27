@@ -11,7 +11,7 @@ import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
 import { Board } from "@/stages/life/InariScene";
 import { fitRuby } from "@/stages/life/weekend-draw";
-import { HitBox, PanelRows } from "@/stages/life/weekend-parts";
+import { HitBox } from "@/stages/life/weekend-parts";
 import { usePlay } from "@/stages/play-store";
 import { b, bud, pool, terrazzo, type PaintFloor, type Parts } from "@/stages/travel-art/drawing";
 import { crown, shade } from "@/stages/travel-art/garden";
@@ -31,7 +31,7 @@ import { walkTo } from "@/three/player";
  *
  * 台本との 約束:
  *   地点: start  アップ: hyo
- *   押せる 物: hyo・gyo-hankyu・gyo-hanshin・gyo-jr（表の 行）・iri-hankyu・iri-hanshin・iri-jr（入口）
+ *   押せる 物: hyo・iri-hankyu・iri-hanshin・iri-jr（入口）
  *   演出（fx）: go-iri
  */
 
@@ -133,13 +133,6 @@ export function KobeEkiScene() {
           />
         </group>
       </Interactable>
-      <PanelRows
-        ids={[null, "gyo-hankyu", "gyo-hanshin", "gyo-jr"]}
-        enabled={on("gyo-jr")}
-        position={HYO}
-        size={HYO_SIZE}
-        titleH={TITLE_H}
-      />
       <WordSpot word="kanban" position={[0, HYO[1] + 0.76, HYO[2] + 0.03]} size={[2.2, 0.32]} />
 
       {/* 3つの 入口（看板の 字を 読んで えらぶ） */}
@@ -196,7 +189,7 @@ function drawTable(ctx: CanvasRenderingContext2D, w: number, h: number) {
     rubyColor: AR_RUBY,
     align: "center",
   });
-  // PanelRows と 同じ 行の 高さ（4行 ＋ 0.12）
+  // 行の 高さ（4行 ＋ 下の あき 0.12）
   const step = (h - th) / 4.12;
   const cols = [w * 0.15, w * 0.45, w * 0.8] as const;
   const cell = (text: string, col: number, row: number, k: number, color: string, ruby: string) =>

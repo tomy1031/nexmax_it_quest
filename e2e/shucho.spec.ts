@@ -9,23 +9,20 @@ test("東京へ 出張を 最初から 最後まで 通す（書いて 答える
   const r = await runKurashi(page, {
     id: "shucho",
     write: {
-      "shucho-aisatsu": [
-        "こんにちは",
-        "はじめまして。ネクストメイクの ソクです。",
-        "富士山が 見えました。",
-      ],
+      "shucho-aisatsu": ["はい", "富士山が 見えました。"],
+      "shucho-denwa": ["はい、行きます。", "11時57分に 着きます。"],
       "shucho-miyage": ["はい", "東京の おみやげです。どうぞ。"],
     },
     whys: { "click:kaisatsu": ["shucho-nimai"], "click:door-12": ["shucho-fuji"] },
   });
   expect(r.panels).toEqual([
     "kurashi:shucho-densha",
-    "kurashi:shucho-kippu",
+    "talk:shucho-denwa",
     "talk:shucho-aisatsu",
     "talk:shucho-miyage",
     "certificate",
   ]);
-  expect(r.tips).toEqual(["shucho-nana", "shucho-kobukuro"]);
+  expect(r.tips).toEqual(["shucho-nana"]);
   expect(r.waits).toEqual([
     "click:kami",
     "click:kaisatsu",
@@ -35,7 +32,6 @@ test("東京へ 出張を 最初から 最後まで 通す（書いて 答える
     "click:seat-5E",
     "click:deck",
   ]);
-  expect(r.verdicts.some((v) => v.startsWith("不正解。となりの 人は"))).toBe(true);
   expect(r.todos).toEqual([["shucho", true]]);
 });
 
@@ -45,7 +41,7 @@ test("東京駅で お客さまに 声で あいさつする", async ({ page }) 
     from: "s04-tokyo",
     until: "s04-tokyo",
     voice: {
-      answers: ["はじめまして。ネクストメイクの ソクです", "富士山が 見えました"],
+      answers: ["富士山が 見えました"],
       reply: "よかったです",
     },
   });
