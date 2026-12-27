@@ -188,10 +188,6 @@
           "event": "click:sec-paper"
         },
         {
-          "t": "fx",
-          "id": "paper-hold"
-        },
-        {
           "t": "focus",
           "target": "sec-paper"
         },
@@ -199,6 +195,10 @@
           "t": "say",
           "who": "nexmax",
           "text": "お客さまの 名前と 電話番号です。"
+        },
+        {
+          "t": "fx",
+          "id": "paper-hold"
         },
         {
           "t": "unfocus"

@@ -330,7 +330,7 @@
     },
     {
       "id": "nippo",
-      "repo": "nextmake / aoba-reserve",
+      "repo": "nextmake / mug-shop",
       "goal": 43,
       "issues": [
         {
@@ -342,7 +342,7 @@
           "comments": [
             {
               "who": "me",
-              "text": "作りました。Aobaの 画面が 動きました。"
+              "text": "作りました。注文の サイトが 動きました。"
             }
           ]
         },
@@ -361,7 +361,7 @@
         },
         {
           "no": 43,
-          "title": "予約の APIを 動かす",
+          "title": "注文の APIを 動かす",
           "state": "open",
           "label": "task",
           "mine": true,

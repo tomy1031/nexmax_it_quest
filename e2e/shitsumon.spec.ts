@@ -88,7 +88,9 @@ async function ask(page: Page) {
   await page.screenshot({ path: `${SHOTS}/shitsumon-ask-2-fail.png` });
   // 2回目: エラーを 自分の ことばで 書く・お願いが です・ます で ない
   await page.getByTestId("shitsumon-input-jikan").fill("ヘンディさん、今 お時間 よろしいですか。");
-  await page.getByTestId("shitsumon-input-shitai").fill("Aobaの 開発サーバーを 起動したいです。");
+  await page
+    .getByTestId("shitsumon-input-shitai")
+    .fill("注文の サイトの 開発サーバーを 起動したいです。");
   await page.getByTestId("shitsumon-input-tameshita").fill("npm install を 試しました。");
   await page.getByTestId("shitsumon-input-error").fill("Nodeが 古いと 出ました。");
   await page.getByTestId("shitsumon-input-onegai").fill("教えて");

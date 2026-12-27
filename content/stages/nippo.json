@@ -82,7 +82,7 @@
           "t": "memo-add",
           "id": "nippo-cards",
           "title": "今日の チケット",
-          "text": "#41 開発の 環境を 作る（Done） / #42 エラーを 直す（Done） / #43 予約の APIを 動かす（To Do。明日）"
+          "text": "#41 開発の 環境を 作る（Done） / #42 エラーを 直す（Done） / #43 注文の APIを 動かす（To Do。明日）"
         },
         { "t": "unfocus" }
       ]

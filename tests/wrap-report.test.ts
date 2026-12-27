@@ -158,7 +158,7 @@ describe("夕方の 日報の ステージ（nippo-yugata。今日 やった こ
   const nippo = reports.find((r) => r.id === "nippo-yugata")!;
   const good = {
     result: "今日は #41の 開発の 環境を 作りました。",
-    reason: "明日は #43の 予約の APIを 動かします。",
+    reason: "明日は #43の 注文の APIを 動かします。",
     next: "特に ありません。",
   };
   it("書く 形（1文の 報告が 無い）。3つの 欄の 名前", () => {
@@ -237,7 +237,7 @@ describe("夕方の日報: 正しい短い答えを落とさない（点検 A040
   const nippo = reports.find((report) => report.id === "nippo-yugata")!;
   const good = {
     result: "#41の 開発の 環境を 作りました。",
-    reason: "明日は #43の 予約の APIを 動かします。",
+    reason: "明日は #43の 注文の APIを 動かします。",
     next: "特に ありません。",
   };
   const status = (patch: Partial<typeof good>) => judgeWrapRule({ ...good, ...patch }, nippo);
@@ -245,8 +245,10 @@ describe("夕方の日報: 正しい短い答えを落とさない（点検 A040
   it("今日の欄: 番号でも、仕事の名前でもよい", () => {
     for (const result of [
       "開発の 環境を 作りました。",
-      "予約の アプリの 開発の 環境を 作りました。",
+      "注文の サイトの 開発の 環境を 作りました。",
       "エラーを 直しました。",
+      "注文の サイトの エラーを 直しました。",
+      "注文の サイトの 準備を しました。",
       "#42の エラーを 直しました。",
       "Node.jsを 新しく しました。",
       "ヘンディさんに エラーを 質問しました。",
@@ -259,7 +261,7 @@ describe("夕方の日報: 正しい短い答えを落とさない（点検 A040
     for (const result of [
       "今日は がんばりました。",
       "#41は していません。",
-      "予約の APIを 動かしました。",
+      "注文の APIを 動かしました。",
       "エラーは まだ 直して いません。",
     ])
       expect(status({ result }).items.result, result).toBe("missing");
@@ -271,6 +273,7 @@ describe("夕方の日報: 正しい短い答えを落とさない（点検 A040
       "明日は #43を 見ます。",
       "明日は #43です。",
       "あした #43を します。",
+      "明日は 注文の APIを 見ます。",
       "明日は 予約の APIを 見ます。",
       "明日は APIを 動かします。",
       "明日は #43を 予定して います。",

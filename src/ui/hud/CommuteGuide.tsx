@@ -154,7 +154,8 @@ export function CommuteGuide({
   return (
     <div
       ref={dialog}
-      className="it-route-quiz nav-panel nav-panel--embed"
+      // 前の 日の 夜の 画面は 高さを 全部 使う（せまい 画面でも 会社に 着く 所まで 見える）。メニューの 中では 低く する
+      className={`it-route-quiz nav-panel ${evening ? "" : "nav-panel--embed"}`}
       data-testid="commute-guide"
       aria-label={t("nav.app")}
       onKeyDown={(event) => {

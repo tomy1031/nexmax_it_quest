@@ -261,7 +261,7 @@
       "ask": "チケットの 番号か 名前を 使って、日報を 書きましょう。",
       "note": "「がんばりました」だけでは、何を したか 分かりません。",
       "memo": "nippo-cards",
-      "context": "The learner is a new engineer at a Japanese IT company. It is 17:30, the regular closing time. Today the learner finished ticket #41 (setting up the development environment for the Aoba project) and #42 (fixing a Node.js version error after asking the senior colleague Hendy in chat). Tomorrow they will do ticket #43 (running the reservation API). Now the learner writes a short daily report (nippo) in the company chat for Hendy: what they did today, what they will do tomorrow, and whether anything is troubling them.",
+      "context": "The learner is a new engineer at a Japanese IT company. It is 17:30, the regular closing time. Today the learner finished ticket #41 (setting up the development environment for the order site of a mug shop) and #42 (fixing a Node.js version error after asking the senior colleague Hendy in chat). Tomorrow they will do ticket #43 (running the order API). Now the learner writes a short daily report (nippo) in the company chat for Hendy: what they did today, what they will do tomorrow, and whether anything is troubling them.",
       "three": [
         {
           "id": "result",
@@ -279,6 +279,8 @@
             "かいはつ",
             "環境",
             "かんきょう",
+            "準備",
+            "じゅんび",
             "エラー",
             "えらー",
             "Node",
@@ -303,13 +305,15 @@
             "#43",
             "43",
             "４３",
+            "注文",
+            "ちゅうもん",
             "予約",
             "よやく",
             "API",
             "api"
           ],
           "fix": "To Doを 見て、明日 する 仕事を 書きましょう。",
-          "check": "Does the [reason] sentence say what the learner will do tomorrow (for example: ticket #43, running the reservation API)?"
+          "check": "Does the [reason] sentence say what the learner will do tomorrow (for example: ticket #43, running the order API)? 予約の API is also fine."
         },
         {
           "id": "next",

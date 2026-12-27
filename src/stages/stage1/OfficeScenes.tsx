@@ -16,6 +16,7 @@ import { drawRuby, FONT_FAMILY, measureRuby } from "@/factory/text-canvas";
 import { playSfx } from "@/lib/audio";
 import { useListeningStage } from "@/lib/listening/stage-store";
 import { assignSeats, classmateLook, fetchClassmates, type Classmate } from "@/lib/classmates";
+import { afterStart, COMMUTE, toMin } from "@/lib/commute";
 import { ContactShadow, WallAoStrip, SunbeamPatch } from "@/factory/wood-texture";
 import { DEFAULT_AVATAR, useGame, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
@@ -673,10 +674,20 @@ export function OfficeHallScene() {
       }),
     [],
   );
-  // 前の かべの 時計は、前の 日の 夜に 家を 出る 時間を 決めた ときだけ、着いた 時間を 出す（入社式の 会場の 場面の 間）
+  // 前の かべの 時計は、前の 日の 夜に 家を 出る 時間を 決めた ときだけ、着いた 時間を 出す（席に 座るまで）。
+  // 社長の 話からは 9時（入社式が 始まる 時間）。9時より あとに 着いた ときは、着いた 時間の まま
   const leaveAt = useGame((s) => s.leaveAt);
   const arrive = usePlay((s) => s.vars.arrive);
-  const showClock = Boolean(leaveAt && arrive) && sectionId.startsWith("s15-");
+  const hallTime =
+    !leaveAt || !arrive
+      ? null
+      : sectionId === "s15-hall"
+        ? arrive
+        : sectionId === "s15-shacho"
+          ? afterStart(toMin(arrive))
+            ? arrive
+            : COMMUTE.start
+          : null;
   const low = useSettings((s) => s.quality) === "low";
 
   const geo = useMemo(
@@ -854,7 +865,7 @@ export function OfficeHallScene() {
         yaw={-HALF}
       />
       <Prop url="station/wall-clock" position={[4.87, 0.4, -3.6]} rotationY={-HALF} />
-      {showClock && arrive && <HallClock time={arrive} />}
+      {hallTime && <HallClock time={hallTime} />}
 
       {/* いす（キャスターの 無い いす。tomy さん 2026-11-23）と、すわっている 人 */}
       <JpMany url="office/meeting-chair" at={HALL_CHAIRS} />

@@ -29,7 +29,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "上級です。今日は 予約の APIです。"
+          "text": "上級です。今日は 注文の APIです。"
         },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "けさは、この APIは 動きました。" },
         {

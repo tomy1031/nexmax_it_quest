@@ -73,8 +73,9 @@ export function HorensoBoard({ phase }: { phase: HorensoBoardPhase }) {
   );
 }
 
-/** 札を 2行に 分ける 所（中黒）。表示する 文ではなく 区切りの 印 */
-const DOT = String.fromCharCode(0x30fb);
+/** 札を 2行に 分ける 所（中黒か 読点の うしろ）。表示する 文ではなく 区切りの 印 */
+const BREAKS = String.fromCharCode(0x30fb, 0x3001);
+const CHUNK = new RegExp(`[^${BREAKS}]+[${BREAKS}]?`, "g");
 
 function drawBoard(
   ctx: CanvasRenderingContext2D,
@@ -113,12 +114,11 @@ function drawBoard(
     ctx.textAlign = "center";
     ctx.fillStyle = "#000";
     ctx.fillText(b.icon, cx, by + h * 0.085);
-    // 札が 箱の 幅に 入らない ときは「・」の 所で 2行に する
-    const size = h * 0.05;
-    const lines =
-      measureRuby(ctx, b.label, { size, color: "" }) > bw * 0.92
-        ? b.label.split(DOT).map((x, k, all) => (k < all.length - 1 ? `${x}${DOT}` : x))
-        : [b.label];
+    // 札が 箱の 幅に 入らない ときは、区切りの 所で 2行に する。それでも はみ出す 行は 字を 小さく する
+    const max = bw * 0.92;
+    const wide = (text: string) => measureRuby(ctx, text, { size: h * 0.05, color: "" });
+    const lines = wide(b.label) > max ? (b.label.match(CHUNK) ?? [b.label]) : [b.label];
+    const size = h * 0.05 * Math.min(1, max / Math.max(...lines.map(wide)));
     lines.forEach((l, k) =>
       drawRuby(ctx, l, cx, by + h * (lines.length > 1 ? 0.165 : 0.2) + k * size * 1.7, {
         size,

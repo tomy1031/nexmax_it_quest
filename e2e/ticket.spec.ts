@@ -94,7 +94,7 @@ async function yomu(page: Page) {
   await expect(page.locator('[data-hint-on="1"]')).toHaveCount(1);
   await expect(ladder).toHaveAttribute("data-ready", "1");
   await btn.click();
-  await expect(page.getByTestId("hint-step-3")).toContainText("画面で");
+  await expect(page.getByTestId("hint-step-3")).toContainText("ちがう。");
   await shot(page, "yomu-3-hint");
   await page.getByTestId("tkt-input-nani").fill("合計の 金額を 直します。");
   await page.getByTestId("tkt-input-doko").fill("注文の 画面です。");

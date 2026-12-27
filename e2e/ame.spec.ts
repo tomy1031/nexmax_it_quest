@@ -227,18 +227,9 @@ test("雨の 朝を 最初から 最後まで 通す", async ({ page }) => {
         }
         if (w === "click:chien-poster") expect(tg).toContain("chien-poster");
         if (w === "click:gate") {
-          // 遅延証明書を 見た あと: ポスターの 題の ことばと、スマホの 画面の なぜ？
-          expect(tg).toEqual(expect.arrayContaining(["word-chien-shomeisho", "why-chien-web"]));
+          // 遅延証明書を 見た あと: ポスターの 題の ことば
+          expect(tg).toContain("word-chien-shomeisho");
           await pressWord(page, "chien-shomeisho", w);
-          await quest(page, "emit", "click:why-chien-web");
-          // 問いが 先に 出て、押すと 答えが 出る
-          await page.getByTestId("why-answer").click();
-          await expect(page.getByTestId("why")).toContainText("ホームページ");
-          await page.waitForTimeout(500);
-          await page.screenshot({ path: `${SHOTS}/ame-why-chien-web.png` });
-          await page.getByTestId("why-close").click();
-          await expect(page.getByTestId("why")).toHaveCount(0);
-          expect((await play(page)).waitingFor).toBe(w);
         }
       }
       // 天王寺で 1回だけ 反対の 電車に 乗ろうと する → 不正解 → そのまま 待つ

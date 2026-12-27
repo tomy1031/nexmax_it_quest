@@ -93,8 +93,8 @@
       {
         "id": "fake-aoba",
         "fake": true,
-        "fromName": "Aoba株式会社 山本",
-        "address": "yamamoto@a0ba.example",
+        "fromName": "マグカップの 店 店長",
+        "address": "tencho@mugsh0p.example",
         "time": "12:58",
         "subject": "請求書の ご確認（至急）",
         "body": [
@@ -111,7 +111,7 @@
           {
             "part": "from",
             "kind": "from",
-            "note": "aoba では なく、a0ba です。o が 0（ゼロ）です。"
+            "note": "mugshop では なく、mugsh0p です。o が 0（ゼロ）です。"
           },
           {
             "part": "subject",
@@ -129,13 +129,13 @@
             "note": "知らない zip は、ウイルスの ことが あります。"
           }
         ],
-        "safeWrong": "不正解です。もう 1つの 山本さんの メールと、アドレスを くらべましょう。"
+        "safeWrong": "不正解です。もう 1つの 店長の メールと、アドレスを くらべましょう。"
       },
       {
         "id": "aoba",
         "fake": false,
-        "fromName": "Aoba株式会社 山本",
-        "address": "yamamoto@aoba.example",
+        "fromName": "マグカップの 店 店長",
+        "address": "tencho@mugshop.example",
         "time": "10:15",
         "subject": "先日の お打ち合わせ、ありがとう ございました",
         "body": [
@@ -144,7 +144,7 @@
           "来週の 打ち合わせも、よろしく お願いいたします。"
         ],
         "spots": [],
-        "realNote": "不正解です。これは 本物です。Aoba株式会社の アドレス（aoba.example）です。"
+        "realNote": "不正解です。これは 本物です。お店の アドレス（mugshop.example）です。"
       },
       {
         "id": "soumu",
@@ -173,7 +173,7 @@
   },
   "report": {
     "time": "13:30",
-    "context": "A new employee found a phishing email in the office inbox (sender portal@nextnake.example, one letter different from the real nextmake.example; or yamamoto@a0ba.example with a zip attachment). They did not open the link. They have already told their senior Hendy in person. Now they are informing all team members in the team chat channel (NMChat #general), so the message starts by addressing everyone (みなさん).",
+    "context": "A new employee found a phishing email in the office inbox (sender portal@nextnake.example, one letter different from the real nextmake.example; or tencho@mugsh0p.example with a zip attachment). They did not open the link. They have already told their senior Hendy in person. Now they are informing all team members in the team chat channel (NMChat #general), so the message starts by addressing everyone (みなさん).",
     "fields": [
       {
         "id": "yobikake",
@@ -233,7 +233,7 @@
         "polite": false,
         "need": [
           {
-            "anyOf": ["portal@nextnake.example", "yamamoto@a0ba.example"],
+            "anyOf": ["portal@nextnake.example", "tencho@mugsh0p.example"],
             "fix": "差出人の アドレスを、メールから そのまま 書きましょう（コピーが 使えます）。"
           }
         ],

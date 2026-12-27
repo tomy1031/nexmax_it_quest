@@ -87,7 +87,7 @@ describe("自分で 打つ ターミナル（docs/design/09_チケットと朝�
   });
 
   it("見る だけの コマンドは 答えが 出て、まちがいに 数えない", () => {
-    expect(runTyped("pwd", port, run(port)).out).toEqual(["/Users/you/work/aoba-reserve"]);
+    expect(runTyped("pwd", port, run(port)).out).toEqual(["/Users/you/work/mug-shop"]);
     expect(runTyped("npm run", port, run(port))).toMatchObject({ result: "look" });
     expect(runTyped("npm run", port, run(port)).out.join("\n")).toContain("api");
     expect(runTyped("clear", port, run(port)).clear).toBe(true);
