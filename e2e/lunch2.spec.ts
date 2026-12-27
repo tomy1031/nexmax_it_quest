@@ -15,6 +15,7 @@ type Play = {
   sectionId: string;
   line: { text: string } | null;
   verdict: unknown;
+  choice: { prompt: string; options: { text: string }[] } | null;
   panel: { id: string; mode?: string } | null;
   tip: string | null;
   waitingFor: string | null;
