@@ -1018,17 +1018,15 @@ export const pullRequest = z.object({
     )
     .min(5)
     .max(12),
-  /** 読む 確認。answer は 答えの 行の no（どれか 1つを 押せば 正解）。miss は 不正解の ときの 文（次に する ことを 1つ）。 */
-  questions: z
-    .array(
-      z.object({
-        id: z.string().regex(/^[a-z0-9-]+$/),
-        ask: learnerText,
-        answer: z.array(z.number().int()).min(1),
-        miss: learnerText,
-      }),
-    )
-    .min(2),
+  /** 読む 確認。answer は 答えの 行の no（どれか 1つを 押せば 正解）。miss は 不正解の ときの 文（次に する ことを 1つ）。空なら すぐ コメントを 書く。 */
+  questions: z.array(
+    z.object({
+      id: z.string().regex(/^[a-z0-9-]+$/),
+      ask: learnerText,
+      answer: z.array(z.number().int()).min(1),
+      miss: learnerText,
+    }),
+  ),
   /** レビューの コメントは 学生が 自分で 書く。keywords は 組ごとに どれか 1つ 入って いれば よい。 */
   comment: z.object({
     ask: learnerText,

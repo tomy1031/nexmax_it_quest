@@ -183,7 +183,7 @@ describe("SES: 仕様書の とおりに 作る（自分の 案 → 木村さん
       "kimura: その 理由も、よく 分かります。",
       "kimura: はらった 金額で 数えます。",
       "okuda: ちがう 案でも、大丈夫です。",
-      "<shiryo:ver:1.4,pick,find:3-2,read:3-2,see:7>",
+      "<shiryo:ver:1.4,read:3-2,see:7>",
       "me: わたしの 名前が あります！",
     ]);
   });

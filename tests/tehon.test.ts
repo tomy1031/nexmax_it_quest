@@ -59,13 +59,13 @@ describe("会社の ポジション（第6週）", () => {
     const wait = mado.findIndex((b) => b.event === "click:harada");
     expect(wait).toBeGreaterThan(0);
     expect(Object.keys((mado[wait] as unknown as { else: object }).else)).toEqual(["click:kimura"]);
-    expect(flow(mado)).toEqual(["neon:shashin", "talk:harada-aisatsu", "talk:neon-aisatsu"]);
+    expect(flow(mado)).toEqual(["neon:shashin", "talk:harada-aisatsu"]);
     expect(charactersJson.characters.some((c) => c.id === "harada")).toBe(true);
   });
 
   it("あいさつの 順番を、言い切らない（「〜ことが 多いです」）", () => {
     const step = MARINE.works.find((w) => w.id === "neon-hito")!.steps[0]!;
-    expect(step.kind === "quiz" && step.ok).toContain("ことが 多いです");
+    expect(step.kind === "show" && step.text).toContain("ことが 多いです");
   });
 });
 

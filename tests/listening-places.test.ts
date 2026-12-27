@@ -107,7 +107,7 @@ describe("朝礼は 本物の 朝礼（だれが 何を した・自分の 仕�
       expect(text, f.id).toMatch(/昨日|先週/);
       expect(text, f.id).toMatch(/今日|今週/);
       const asks = f.lines.questions.map((q) => q.question).join("");
-      expect(asks, f.id).toMatch(/さんは、/);
+      expect(asks, f.id).toMatch(/(?:さん|あなた)は、/);
     }
   });
   it("配属の 日の 手本の ほかは、自分（あなた）の 仕事が 出る", () => {
