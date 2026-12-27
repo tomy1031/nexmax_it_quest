@@ -5,7 +5,7 @@ import { openGate, typeReading } from "./wtest-gate";
 /**
  * 宿題の 材料（docs/design/04_ことばと読む補助.md §13）。
  * 1. 学生: 第3〜6週の 単語 セット → まとめの テスト 1（番号を 入れて 開く・20問）→ スキットの 台本（片方の 役を かくす・印刷）。
- * 2. 先生: 管理者の 画面の「宿題」→ テストの 番号・スキットの くじ・書き取りの 読み上げ・スキットの 発表の 記録（DB の 表が まだ 無い ので 端末に 残る）。
+ * 2. 先生: 管理者の 画面の「宿題」→ テストの 番号・スキットの くじ・スキットの 発表の 記録（DB の 表が まだ 無い ので 端末に 残る）。
  */
 
 const SHOTS = "e2e-screens";
@@ -52,17 +52,17 @@ test("学生: 第3〜6週の 単語・まとめの テスト・スキットの �
   await seed(page);
   await page.goto("/");
 
-  // 第3週〜第6週の 単語 セット（20語ずつ）
+  // 第3週〜第6週の 単語 セット（12語ずつ）
   await page.goto("/words/w3");
   const list = page.getByTestId("wset-list");
   await expect(list).toHaveAttribute("data-set", "w3");
-  await expect(page.getByTestId("wset-words").locator("li")).toHaveCount(20);
+  await expect(page.getByTestId("wset-words").locator("li")).toHaveCount(12);
   await expect(page.getByTestId("wset-word-shiraseru")).toContainText("let someone know");
   await page.screenshot({ path: `${SHOTS}/homework-01-w3.png` });
   for (const id of ["w4", "w5", "w6"]) {
     await page.getByTestId(`wset-tab-${id}`).click();
     await expect(list).toHaveAttribute("data-set", id);
-    await expect(page.getByTestId("wset-words").locator("li")).toHaveCount(20);
+    await expect(page.getByTestId("wset-words").locator("li")).toHaveCount(12);
   }
   await expect(page.getByTestId("wset-word-nyukansho").locator("ruby rt").first()).toHaveText(
     /にゅうかんしょう/,
@@ -71,7 +71,7 @@ test("学生: 第3〜6週の 単語・まとめの テスト・スキットの �
   for (const id of ["w10", "w11", "w14", "w16"]) {
     await page.getByTestId(`wset-tab-${id}`).click();
     await expect(list).toHaveAttribute("data-set", id);
-    await expect(page.getByTestId("wset-words").locator("li")).toHaveCount(20);
+    await expect(page.getByTestId("wset-words").locator("li")).toHaveCount(12);
   }
   await expect(page.getByTestId("wset-word-honban")).toContainText("production");
   await page.screenshot({ path: `${SHOTS}/homework-01b-w16.png` });
@@ -140,12 +140,11 @@ test("学生: 第3〜6週の 単語・まとめの テスト・スキットの �
   expect(errors).toEqual([]);
 });
 
-test("先生: 宿題の タブで 番号・書き取り・スキットの くじと 記録", async ({ page }) => {
+test("先生: 宿題の タブで 番号・スキットの くじと 記録", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.addInitScript(() => {
     const w = window as unknown as Record<string, unknown>;
-    w.__fakeSpeak = [];
     document.cookie = "fixture-instructor=1; path=/";
     w.__fakeProgress = {
       rows: [],
@@ -174,19 +173,9 @@ test("先生: 宿題の タブで 番号・書き取り・スキットの くじ
     .getByTestId("admin-hw-code-card")
     .screenshot({ path: `${SHOTS}/homework-08-code.png` });
 
-  // 書き取り: 文は かくれて いて、読み上げる。「文を 見せる」で 出る
-  await expect(page.getByTestId("admin-hw-dict-hidden")).toHaveCount(3);
-  await page.getByTestId("admin-hw-dict-speak-0").click();
-  await page.getByTestId("admin-hw-dict-slow-1").click();
-  const spoken = await page.evaluate(
-    () => (window as unknown as { __fakeSpeak: string[] }).__fakeSpeak,
-  );
-  expect(spoken).toHaveLength(2);
-  expect(spoken[0]).toContain("机");
-  await page.getByTestId("admin-hw-dict-show").click();
-  await expect(page.getByTestId("admin-hw-dict-hidden")).toHaveCount(0);
-  await expect(page.getByTestId("admin-hw-dict")).toContainText("置");
-  await page.getByTestId("admin-hw-dict").screenshot({ path: `${SHOTS}/homework-09-dict.png` });
+  // 書き取り・聞く 練習・声で 言うは 宿題に しない（tomy さん 2026-12-27）
+  for (const id of ["admin-hw-dict", "admin-hw-listen", "admin-hw-koe"])
+    await expect(page.getByTestId(id)).toHaveCount(0);
 
   // スキットの 発表: くじ（3人 → 2組。1人は 先生と）・状態を 付ける
   const skit = page.getByTestId("admin-hw-skit");

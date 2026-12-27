@@ -38,15 +38,12 @@ const AdminScreen = lazy(() =>
 const JikoTimeScreen = lazy(() =>
   import("@/app/admin/JikoTime").then((m) => ({ default: m.JikoTimeScreen })),
 );
-// 単語 セットと 単語 テスト（授業で 配る 20語。docs/design/04_ことばと読む補助.md §12）
+// 単語 セットと 単語 テスト（授業で 配る 1週分の 単語。docs/design/04_ことばと読む補助.md §12）
 const WordSetsScreen = lazy(() => import("@/app/WordSetsScreen"));
 const ListenScreen = lazy(() => import("@/app/ListenScreen"));
 const SkitScreen = lazy(() => import("@/app/SkitScreen"));
 const HappyoCardScreen = lazy(() => import("@/app/HappyoCardScreen"));
 const MitsumoriCardScreen = lazy(() => import("@/app/MitsumoriCardScreen"));
-const KoeTimeScreen = lazy(() =>
-  import("@/app/admin/KoeTime").then((m) => ({ default: m.KoeTimeScreen })),
-);
 const LiveReviewScreen = lazy(() =>
   import("@/app/admin/LiveReviewScreen").then((m) => ({ default: m.LiveReviewScreen })),
 );
@@ -220,11 +217,6 @@ export function App() {
           <Route path="/admin/jiko">
             <GlossOff>
               <JikoTimeScreen />
-            </GlossOff>
-          </Route>
-          <Route path="/admin/koe">
-            <GlossOff>
-              <KoeTimeScreen />
             </GlossOff>
           </Route>
           <Route path="/admin/live-review">

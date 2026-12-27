@@ -697,7 +697,7 @@ function marineMenu(got: readonly string[]): MarineMenuItem[] {
   return all.filter((x) => got.includes(x.need));
 }
 
-/** メニューの「案件の 資料」。作った 物を いつでも 見なおせる。 */
+/** メニューの「お客さまの 資料」。作った 物を いつでも 見なおせる。 */
 export function MarineShelf() {
   const got = useMarine((s) => s.got);
   const items = marineMenu(got);

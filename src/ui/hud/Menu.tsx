@@ -216,7 +216,7 @@ export function Menu({
                 </div>
               )}
               <div className="grid grid-cols-3 gap-x-1 gap-y-3 sm:grid-cols-4">
-                {/* 受託の 案件の 資料（要求カード・要件定義書 など。作った あとで 出る） */}
+                {/* お客さまの 資料（要求カード・要件定義書 など。作った あとで 出る） */}
                 {APPS.filter((a) => a.id !== "marine" || marineGot.length > 0).map((a) => (
                   <AppIcon
                     key={a.id}

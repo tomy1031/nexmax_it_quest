@@ -297,11 +297,14 @@ describe("ヘンディさんの 指示文", () => {
       expect(s).toMatch(/filler/);
     }
   });
-  it("声で 言う（名前の 質問が ない 場面）には 名前の 反応を 入れない", async () => {
-    const { hendySystem, KOE_SCENE } = await import("../src/lib/jiko/hendy");
-    const s = hendySystem(false, KOE_SCENE);
-    expect(s).not.toMatch(/よろしく/);
-    expect(s).toMatch(/only one time for each answer/);
+  it("5つの 質問・入社式・点を 付けない", async () => {
+    const { hendySystem, SAVE_ANSWER_FN } = await import("../src/lib/jiko/hendy");
+    expect(SAVE_ANSWER_FN.parameters.properties.question.description).toBe(
+      "The question number, 1 to 5.",
+    );
+    expect(SAVE_ANSWER_FN.description).toContain("self-introduction");
+    expect(hendySystem(false)).toContain("self-introductions of new employees");
+    expect(hendySystem(true)).toContain("never give a score");
   });
 });
 

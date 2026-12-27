@@ -7897,18 +7897,6 @@
       "exampleEn": "Three new employees joined."
     },
     {
-      "id": "shigyo",
-      "word": "始業",
-      "icon": "🔔",
-      "easy": "会社の 仕事が 始まる ことです。",
-      "en": "start of the workday",
-      "kind": "work",
-      "jlpt": "N2",
-      "example": "始業は 9時です。8時50分に 席に います。",
-      "img": "shigyo.webp",
-      "exampleEn": "Work starts at 9:00. I am at my desk at 8:50."
-    },
-    {
       "id": "hiruyasumi",
       "word": "昼休み",
       "icon": "🍙",
@@ -8970,18 +8958,6 @@
       "exampleEn": "I fixed line 3 of the code."
     },
     {
-      "id": "kuhaku",
-      "word": "空白",
-      "icon": "⬜",
-      "easy": "字が 何も ない 所です。",
-      "en": "blank space",
-      "kind": "it",
-      "jlpt": "N3",
-      "example": "名前の 前の 空白を 消します。",
-      "img": "kuhaku.webp",
-      "exampleEn": "I remove the blank space before the name."
-    },
-    {
       "id": "mondai",
       "word": "問題",
       "forms": ["もんだい", "もんだいが", "もんだいを", "もんだいありません"],
@@ -10021,16 +9997,6 @@
       "example": "古い カードは 停止に なりました。"
     },
     {
-      "id": "saihakko",
-      "word": "再発行",
-      "icon": "🔁",
-      "easy": "なくした カードなどを、もう一度 作って もらう ことです。",
-      "en": "reissue",
-      "kind": "work",
-      "jlpt": "N1",
-      "example": "入館証の 再発行には、1日 かかります。"
-    },
-    {
       "id": "tabun",
       "word": "たぶん",
       "icon": "🤔",
@@ -10039,16 +10005,6 @@
       "kind": "life",
       "jlpt": "N5",
       "example": "たぶん、食堂で 落としました。"
-    },
-    {
-      "id": "tashikani",
-      "word": "確かに",
-      "icon": "✔️",
-      "easy": "まちがい なく、と いう ことです。",
-      "en": "certainly; surely",
-      "kind": "life",
-      "jlpt": "N3",
-      "example": "朝は、確かに 首に かけて いました。"
     },
     {
       "id": "kishabi",
@@ -11131,17 +11087,6 @@
       "jlpt": "N3",
       "example": "今回は、給与まで 作ります。",
       "exampleEn": "This time we build up to payroll."
-    },
-    {
-      "id": "shukkinsha",
-      "word": "出席者",
-      "icon": "👥",
-      "easy": "ミーティングに 出た 人です。",
-      "en": "attendee",
-      "kind": "work",
-      "jlpt": "N2",
-      "example": "議事録に 出席者の 名前を 書きます。",
-      "exampleEn": "I write the attendees' names in the minutes."
     },
     {
       "id": "leader",

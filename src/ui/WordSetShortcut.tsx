@@ -6,7 +6,7 @@ import { RubyText } from "@/ui/RubyText";
 
 /**
  * ステージ選択の 左下の「📒 単語 セット」の 札（docs/design/04_ことばと読む補助.md §12）。
- * 押すと 単語 セット（授業で 配る 20語・単語 テスト）の 画面へ。
+ * 押すと 単語 セット（授業で 配る 12語・単語 テスト）の 画面へ。
  */
 export function WordSetShortcut({ wide }: { wide?: boolean }) {
   const [, navigate] = useLocation();

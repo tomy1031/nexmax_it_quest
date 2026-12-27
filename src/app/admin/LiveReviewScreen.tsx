@@ -12,7 +12,7 @@ const LiveReviewFrame = lazy(() =>
 
 /**
  * 管理者だけが開ける「画面共有レビュー（Gemini Live）」の画面（/admin/live-review）。
- * AdminScreen・KoeTimeScreen と同じ profiles.is_admin の印で確認し、管理者以外は
+ * AdminScreen と同じ profiles.is_admin の印で確認し、管理者以外は
  * ツール本体を読み込まずに「管理者だけ使えます」の案内だけを出す。
  */
 export function LiveReviewScreen() {
