@@ -79,6 +79,9 @@ async function tellOkuda(page: Page, shot: (n: string, w?: number) => Promise<vo
   await page.getByTestId("tsutaeru-send").click();
   await expect(page.getByTestId("tsutaeru-verdict")).toHaveAttribute("data-ok", "false");
   await expect(page.getByTestId("tsutaeru-item-itsu")).toHaveAttribute("data-status", "missing");
+  // 「次は」の 文と ボタンが 画面の 中に ある（下で 切れない）
+  await expect(page.getByTestId("tsutaeru-fix")).toBeInViewport({ ratio: 1 });
+  await expect(page.getByTestId("tsutaeru-send")).toBeInViewport({ ratio: 1 });
   await shot("tell-ng", 300);
   // 2回目: 書き足す → 伝わる
   await page.getByTestId("tsutaeru-input-itsu").fill("12時55分に 気づきました。");
@@ -99,6 +102,8 @@ async function postRisa(page: Page, shot: (n: string, w?: number) => Promise<voi
   await page.getByTestId("renraku-post-input-ima").fill("木村さんに 止めて もらいました。");
   await page.getByTestId("renraku-post-send").click();
   await expect(page.getByTestId("renraku-post-verdict")).toHaveAttribute("data-ok", "false");
+  await expect(page.getByTestId("renraku-post-fix")).toBeInViewport({ ratio: 1 });
+  await expect(page.getByTestId("renraku-post-send")).toBeInViewport({ ratio: 1 });
   await shot("post-ng", 300);
   await page
     .getByTestId("renraku-post-input-ima")
