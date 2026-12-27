@@ -11281,17 +11281,6 @@
       "exampleEn": "It affects the number of days."
     },
     {
-      "id": "more",
-      "word": "もれ",
-      "icon": "💧",
-      "easy": "要るのに、忘れて いる 物です。",
-      "en": "omission",
-      "kind": "work",
-      "jlpt": "N1",
-      "example": "もれが ないか 確かめます。",
-      "exampleEn": "I check that nothing is missing."
-    },
-    {
       "id": "sagyou",
       "word": "作業",
       "forms": ["作業する", "作業して", "作業しました"],
@@ -11324,17 +11313,6 @@
       "jlpt": "N3",
       "example": "実際に さわると、よく 分かります。",
       "exampleEn": "You understand well when you actually touch it."
-    },
-    {
-      "id": "waku",
-      "word": "枠",
-      "icon": "🖼️",
-      "easy": "まわりを 線で かこんだ 所です。",
-      "en": "frame / box",
-      "kind": "work",
-      "jlpt": "N2",
-      "example": "枠に カードを 置きます。",
-      "exampleEn": "I put the card in the box."
     },
     {
       "id": "fukuzatsu",
@@ -11486,17 +11464,6 @@
       "exampleEn": "I give an honest number."
     },
     {
-      "id": "ryoukin",
-      "word": "料金",
-      "icon": "💴",
-      "easy": "使う ときに はらう お金です。",
-      "en": "fee / charge",
-      "kind": "work",
-      "jlpt": "N3",
-      "example": "サーバーの 料金は 毎月 かかります。",
-      "exampleEn": "The server fee is charged every month."
-    },
-    {
       "id": "kotoshi",
       "word": "今年",
       "icon": "📆",
@@ -11539,18 +11506,6 @@
       "jlpt": "N3",
       "example": "2人の 数字の 差を 見ます。",
       "exampleEn": "I look at the difference between the two numbers."
-    },
-    {
-      "id": "misumoru",
-      "word": "見積もる",
-      "forms": ["見積もります", "見積もって", "見積もった", "見積もりました"],
-      "icon": "🧮",
-      "easy": "どの くらい かかるか、先に 考えて 出します。",
-      "en": "to estimate",
-      "kind": "work",
-      "jlpt": "N1",
-      "example": "足す ときは、もう一度 見積もります。",
-      "exampleEn": "When we add something, we estimate again."
     },
     {
       "id": "otera",

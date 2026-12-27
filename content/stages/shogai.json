@@ -264,8 +264,14 @@
       "words": ["haba", "tasu"],
       "beats": [
         { "t": "wear", "outfit": "office" },
-        { "t": "focus", "target": "hendy" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "田中さんから チャットが 来ました。"
+        },
         { "t": "say", "who": "tanaka", "text": "すみません。PCだけで 見ました。" },
+        { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "hendy", "text": "だれでも、忘れる ことが あります。" },
         { "t": "say", "who": "hendy", "text": "だから、表に 書いて おきます。" },
         { "t": "unfocus" },

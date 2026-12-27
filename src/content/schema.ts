@@ -5732,8 +5732,7 @@ export const marineRound = z.object({
   seniors: z
     .array(z.object({ who: z.enum(["okuda", "hendy"]), days: z.number(), why: learnerText }))
     .length(2),
-  /** 開いた あとに する こと: ask = 理由を 聞く、why = 自分の 理由を 書く、none = 見る だけ。 */
-  after: z.enum(["ask", "why", "none"]),
+  /** 開いた あとに 書く こと（理由を 聞く・自分の 理由を 言う）。無ければ 見る だけ。 */
   write: z
     .object({
       ask: learnerText,
@@ -5818,9 +5817,6 @@ export const marineFile = z.object({
     big: learnerText,
     same: learnerText,
     small: learnerText,
-    /** だまって 合わせる 時の 判定。 */
-    awaseru: learnerText,
-    awaseruNg: learnerText,
     /** 授業で 使う 紙（/mitsumori-card）の、日数を 考える 画面。 */
     print: z
       .array(z.object({ icon: z.string().min(1), label: learnerText, text: learnerText }))

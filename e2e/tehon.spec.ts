@@ -8,7 +8,7 @@ import {
   STEP_TIMEOUT,
   tapMic,
 } from "./helpers";
-import { quiz, show, sort, write } from "./marine-common";
+import { show, sort } from "./marine-common";
 import { passNeon } from "./neon-common";
 
 /**
@@ -150,9 +150,7 @@ async function run(page: Page, name: string, voice: boolean, until: (p: Play) =>
       else if (id === "marine" && mode === "neon-hito")
         await show(page, mode, "kami", `${SHOTS}/${name}-${mode}.png`);
       else if (id === "marine" && mode === "goui") {
-        await write(page, mode, "mokuteki", "写す 手間を なくして、1つの システムに する。");
         await sort(page, mode, "mamoru", { hayai: "kyuyo" }, `${SHOTS}/${name}-${mode}`);
-        await quiz(page, mode, "kimari");
         await expect(page.getByTestId("marine-mamoru")).toBeVisible();
         await shot("yoken");
         await page.getByTestId("marine-next").click();
@@ -263,7 +261,7 @@ const PARTS: Part[] = [
     "守る こと",
     async (page, tag, voice) => {
       await start(page, "/stage/youken?fast=1&from=s08-goui", voice);
-      await run(page, `${tag}-7mamoru`, voice, (p) => p.panel?.id === "mail");
+      await run(page, `${tag}-7mamoru`, voice, (p) => p.panel?.mode === "goui-in");
     },
   ],
 ];

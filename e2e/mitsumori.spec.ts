@@ -119,13 +119,6 @@ async function card(page: Page, id: string, mine: number | null, reason?: string
   await page.waitForTimeout(700);
   await page.screenshot({ path: S(`poker-3-open-${id}`) });
   await next(page);
-  if (id === "kyuyo") {
-    // だまって 先輩の 数字に 合わせるのは 不正解
-    await page.getByTestId("marine-awaseru").click();
-    await expect(verdict(page)).toHaveAttribute("data-ok", "false");
-    await page.screenshot({ path: S("poker-4-awaseru") });
-    await page.getByTestId("marine-kiku").click();
-  }
   if (reason) {
     await page.getByTestId("marine-input").fill(reason);
     await page.getByTestId("marine-check").click();
@@ -349,7 +342,6 @@ test("受託：見積もりを 最初から 最後まで 通す（キー なし�
   if (has("marine:poker")) {
     // カードの 数字は 判定しない（出した 記録だけ）。だまって 合わせるのは 不正解
     expect(of("marine:poker:poker:kyuyo")).toEqual(["ok"]);
-    expect(of("marine:poker:poker:kyuyo:think")).toEqual(["ng", "ok"]);
     expect(of("marine:soudan:dou")).toEqual(["ng", "ok"]);
     expect(of("marine:kingaku:yen")).toEqual(["ng", "ok"]);
   }

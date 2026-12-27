@@ -14,12 +14,13 @@ describe.each([
   ["shacho-owari", owari],
 ])("%s", (_, file) => {
   const lines = file.lines!;
-  it("6〜8文・1文 30字まで・「どう しますか」は 2問まで", () => {
+  it("6〜8文・1文 30字まで・絵の 確認は 1問・「どう しますか」は 1問まで", () => {
     expect(file.script.length).toBeGreaterThanOrEqual(6);
     expect(file.script.length).toBeLessThanOrEqual(8);
     for (const s of file.script) expect([...s.text].length).toBeLessThanOrEqual(30);
-    expect(lines.questions.length).toBeGreaterThanOrEqual(3);
-    expect(lines.actions.length).toBeLessThanOrEqual(2);
+    // 中心は 聞いて 打つ こと。絵の 確認は 1問（2026-12-27）
+    expect(lines.questions).toHaveLength(1);
+    expect(lines.actions.length).toBeLessThanOrEqual(1);
   });
   it.each(file.script.map((s, i) => [i, s.text] as const))(
     "%i「%s」: 打つ 前は 半分より 下・全部 打つと 100％",
@@ -29,12 +30,13 @@ describe.each([
       expect(lineFull(submitHeard(s, text).state)).toBe(true);
     },
   );
-  it("正しい 絵が、いつも 同じ 場所に ならない", () => {
-    const at = lines.questions.map((w) =>
-      w.picture.options.findIndex((o) => o.id === w.picture.answer),
-    );
-    expect(new Set(at).size).toBeGreaterThan(1);
-  });
+});
+
+it("正しい 絵が、いつも 同じ 場所に ならない", () => {
+  const at = [compe, owari].flatMap((f) =>
+    f.lines!.questions.map((w) => w.picture.options.findIndex((o) => o.id === w.picture.answer)),
+  );
+  expect(new Set(at).size).toBeGreaterThan(1);
 });
 
 it.each([
