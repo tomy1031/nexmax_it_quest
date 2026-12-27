@@ -29,7 +29,7 @@ test("家で そなえる: 家具を 止めて、水を 数えて、夜の 停�
     },
   });
   expect(r.panels).toEqual(["tsutaeru:sonae-ie", "certificate"]);
-  expect(r.tips).toEqual(["sonae-kagu"]);
+  expect(r.tips).toEqual([]);
   expect(errors).toEqual([]);
 });
 

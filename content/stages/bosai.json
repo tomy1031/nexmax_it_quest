@@ -1,7 +1,7 @@
 {
   "id": "bosai",
   "title": "日本の 生活：地震の そなえ",
-  "subtitle": "会社で 地震が 来ました。身を 守って、安否を 伝えます。さいごに、自分の 部屋で そなえます。",
+  "subtitle": "会社で 仕事中、スマホが 大きい 音で 鳴りました。何でしょう。さいごに、自分の 部屋も そなえます。",
   "day": "11-19",
   "chapters": [
     {
@@ -90,18 +90,6 @@
           "t": "say",
           "who": "me",
           "text": "午後。席で 仕事を して います。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "今日は、地震の とき 何を するか 学びます。",
-          "pose": "hello"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "順番を 知って いれば、大丈夫です。",
-          "pose": "guide"
         },
         {
           "t": "fx",
@@ -219,51 +207,52 @@
         },
         {
           "t": "choice",
-          "prompt": "ゆれて いる 間は、どう しますか。",
+          "prompt": "ゆれて いる 間に 外へ 出ると、どう なると 思いますか。",
           "options": [
             {
-              "text": "すぐ 外へ 走って 出る",
+              "text": "外は 安全だと 思う",
+              "correct": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。外は、上から 物が 落ちて きます。"
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "そう 思いますよね。でも、あぶないです。"
                 }
               ]
             },
             {
-              "text": "エレベーターで 下へ 行く",
+              "text": "ガラスが 落ちて くると 思う",
+              "correct": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。エレベーターは 止まる ことが あります。使いません。"
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "はい。ビルの 窓の ガラスが 落ちて きます。"
                 }
               ]
             },
             {
-              "text": "まず 低く・頭を 守り・動かない",
-              "correct": true
+              "text": "歩けないと 思う",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "はい。強く ゆれると、立つ ことも できません。"
+                }
+              ]
             }
           ]
         },
         {
           "t": "say",
-          "who": "nexmax",
-          "text": "山田さんは、ゆれて いる 間に 外へ 走りました。",
-          "pose": "listen"
+          "who": "hendy",
+          "text": "だから、ゆれが 止まるまで 動きません。"
         },
         {
           "t": "say",
-          "who": "nexmax",
-          "text": "ビルの 窓の ガラスが 落ちて きました。",
-          "pose": "listen"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "あぶなかったですね。ゆれて いる 間は 動きません。",
-          "pose": "guide"
+          "who": "me",
+          "text": "止まってから、外へ 出るんですね。"
         }
       ]
     },
@@ -439,7 +428,7 @@
       "title": "避難の 看板を 読む",
       "scene": "bosai-machi",
       "spawn": "biru",
-      "words": ["hinan-basho", "hinanjo", "tsunami", "koiki-hinan"],
+      "words": ["hinan-basho", "hinanjo", "tsunami"],
       "beats": [
         {
           "t": "wear",
@@ -481,12 +470,6 @@
           "pose": "guide"
         },
         {
-          "t": "say",
-          "who": "nexmax",
-          "text": "避難場所と 避難所は、ちがいます。",
-          "pose": "guide"
-        },
-        {
           "t": "focus",
           "target": "annai-basho"
         },
@@ -494,12 +477,6 @@
           "t": "say",
           "who": "nexmax",
           "text": "避難場所は、すぐに にげる 所です。",
-          "pose": "guide"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "公園や 広場が 多いです。",
           "pose": "guide"
         },
         {
@@ -519,85 +496,9 @@
           "pose": "guide"
         },
         {
-          "t": "focus",
-          "target": "annai"
-        },
-        {
-          "t": "choice",
-          "prompt": "家が こわれました。しばらく どこで 生活しますか。",
-          "options": [
-            {
-              "text": "一時避難場所（公園）",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。公園は、すぐに にげる 所です。"
-                }
-              ]
-            },
-            {
-              "text": "津波避難ビル",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。津波の ときに、上へ にげる ビルです。"
-                }
-              ]
-            },
-            {
-              "text": "災害時避難所（小学校）",
-              "correct": true
-            }
-          ]
-        },
-        {
           "t": "say",
-          "who": "nexmax",
-          "text": "大きな 火事の ときは、広い 公園に にげます。",
-          "pose": "guide"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "「広域避難場所」と 言います。",
-          "pose": "guide"
-        },
-        {
-          "t": "choice",
-          "prompt": "大きな 火事が 広がりました。どこへ にげますか。",
-          "options": [
-            {
-              "text": "ビルの 中",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。大きな 火事の ときは、広い 所へ にげます。"
-                }
-              ]
-            },
-            {
-              "text": "災害時避難所（小学校）",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。案内板の「大きな 火事」の 行を 見ましょう。"
-                }
-              ]
-            },
-            {
-              "text": "広域避難場所（靱公園）",
-              "correct": true
-            }
-          ]
-        },
-        {
-          "t": "verdict",
-          "ok": true,
-          "text": "正解。広い 所は、火が 来にくいです。"
+          "who": "me",
+          "text": "字は 1つだけ。でも、ぜんぜん ちがいますね。"
         },
         {
           "t": "focus",
@@ -611,33 +512,51 @@
         },
         {
           "t": "choice",
-          "prompt": "津波が 来ます。どこへ にげますか。",
+          "prompt": "津波が 来たら、どこへ にげると 思いますか。",
           "options": [
             {
-              "text": "海の 近くの 公園",
+              "text": "海から 遠い 所",
+              "correct": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。津波の ときは、高い 所へ にげます。"
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "いい 考えです。でも、間に合わない ことも あります。",
+                  "pose": "listen"
                 }
               ]
             },
             {
               "text": "1階の 店の 中",
+              "correct": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。1階は 水が 来ます。高い 所へ。"
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "1階は、水が 入って きます。",
+                  "pose": "listen"
                 }
               ]
             },
             {
-              "text": "じょうぶな ビルの 3階 より 上",
-              "correct": true
+              "text": "高い ビルの 上",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "そうです！ すぐに 上へ にげます。",
+                  "pose": "cheer"
+                }
+              ]
             }
           ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "近くの じょうぶな ビルの、3階より 上です。",
+          "pose": "guide"
         },
         {
           "t": "unfocus"
@@ -769,53 +688,8 @@
         },
         {
           "t": "say",
-          "who": "nexmax",
-          "text": "家族には、171で 声の 伝言を 残せます。",
-          "pose": "guide"
-        },
-        {
-          "t": "tip",
-          "id": "dengon171"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "家でも、水や 食べ物を そなえましょう。",
-          "pose": "guide"
-        },
-        {
-          "t": "tip",
-          "id": "sonae"
-        },
-        {
-          "t": "choice",
-          "prompt": "飲む 水は、ひとり 1日 どれくらい 用意しますか。",
-          "options": [
-            {
-              "text": "1リットル",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。1リットルでは 足りません。3リットルが 目安です。"
-                }
-              ]
-            },
-            {
-              "text": "10リットル",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。10リットルは 持てません。3リットルが 目安です。"
-                }
-              ]
-            },
-            {
-              "text": "3リットル",
-              "correct": true
-            }
-          ]
+          "who": "me",
+          "text": "電車が 動くまで、みんなで 待ちます。"
         },
         {
           "t": "word-check"
@@ -823,19 +697,7 @@
         {
           "t": "say",
           "who": "nexmax",
-          "text": "身を 守る・避難・連絡、ぜんぶ できました。",
-          "pose": "cheer"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "会社と 家の 近くの 避難場所も、見て おきましょう。",
-          "pose": "guide"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "次は、自分の 部屋の そなえです。",
+          "text": "次の 休みに、自分の 部屋も 見て みましょう。",
           "pose": "guide"
         }
       ]
@@ -1501,10 +1363,6 @@
           "t": "panel",
           "id": "tsutaeru",
           "mode": "sonae-ie"
-        },
-        {
-          "t": "tip",
-          "id": "sonae-kagu"
         },
         {
           "t": "word-check"
