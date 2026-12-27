@@ -785,7 +785,7 @@ async function main() {
         // 滝の 地図: いつもの 段と、上に もどった 段（第13週・第16週）
         for (const [name, stage, from] of [
           ["07", "stage3", "s01-chizu"],
-          ["08", "sekkei", "s03-awanai"],
+          ["08", "sekkei", "s01-hyo"],
           ["09", "shogai", "s02-saigen"],
         ]) {
           await page.goto(`${baseUrl}/stage/${stage}?fast=1&from=${from}`, {
