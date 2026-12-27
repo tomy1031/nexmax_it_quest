@@ -682,7 +682,8 @@
           "good": [
             ["システム", "勤怠", "機能", "要件", "画面", "について", "5つ", "５つ", "件", "シフト"]
           ],
-          "check": "Is the [subject] a short, clear subject line that says it is about questions or a confirmation on the attendance system?"
+          "check": "Is the [subject] a short, clear subject line that says it is about questions or a confirmation on the attendance system?",
+          "given": "システムの 機能の 質問"
         },
         {
           "id": "atena",
@@ -692,7 +693,8 @@
           "min": 3,
           "must": ["様", "さま"],
           "good": [["森本", "もりもと"]],
-          "check": "Is the [atena] a correct business-email addressee line with the person's name (Morimoto) followed by -sama (様), not -san? The company name (%client%) before it is good but not required."
+          "check": "Is the [atena] a correct business-email addressee line with the person's name (Morimoto) followed by -sama (様), not -san? The company name (%client%) before it is good but not required.",
+          "given": "%client% 森本様"
         },
         {
           "id": "hokoku",
@@ -807,7 +809,8 @@
           "good": [
             ["システム", "勤怠", "送", "おくり", "件", "案", "について", "お見積", "ご確認"]
           ],
-          "check": "Is the [subject] a short, clear subject line that tells the client it is the estimate?"
+          "check": "Is the [subject] a short, clear subject line that tells the client it is the estimate?",
+          "given": "勤怠の システムの お見積もり"
         },
         {
           "id": "atena",
@@ -817,7 +820,8 @@
           "min": 3,
           "must": ["様", "さま"],
           "good": [["森本", "もりもと"]],
-          "check": "Is the [atena] a correct business-email addressee line with the person's name (Morimoto) followed by -sama (様), not -san? The company name (%client%) before it is good but not required."
+          "check": "Is the [atena] a correct business-email addressee line with the person's name (Morimoto) followed by -sama (様), not -san? The company name (%client%) before it is good but not required.",
+          "given": "%client% 森本様"
         },
         {
           "id": "hokoku",

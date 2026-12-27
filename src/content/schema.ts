@@ -5514,7 +5514,6 @@ export const marineViewId = z.enum([
   "youkyu",
   "yoken",
   "gamen",
-  "tsunagari",
   "hyo",
   "hyoB",
   "hyoC",
@@ -5613,8 +5612,6 @@ export const marineStep = z.discriminatedUnion("kind", [
     /** 3回 うまく いかない 時に 見せる 式。 */
     shiki: learnerText,
     ok: learnerText,
-    /** この 計算が できると のびる 棒（view bou）。 */
-    bar: z.string().optional(),
   }),
   /** 見る だけ（合意の 印・案の 表 など）。 */
   z.object({
@@ -5623,25 +5620,6 @@ export const marineStep = z.discriminatedUnion("kind", [
     text: learnerText,
     stamp: learnerText.optional(),
   }),
-  /** 要件の 行ごとに、要る 画面を 選ぶ（1行に 1つ 以上）。 */
-  z.object({
-    kind: z.literal("araidashi"),
-    ...marineBase,
-    rows: z
-      .array(
-        z.object({
-          id: z.string(),
-          line: learnerText,
-          ask: learnerText,
-          answers: z.array(z.string()).min(1),
-          fix: learnerText,
-        }),
-      )
-      .min(1),
-    ok: learnerText,
-  }),
-  /** 線は 先に かいて ある 図の 枠に、画面の カードを 置く。 */
-  z.object({ kind: z.literal("map"), ...marineBase, ok: learnerText, fix: learnerText }),
   /** 動く 見本（試作）を さわって、足りない 物を 見つける。 */
   z.object({ kind: z.literal("mihon"), ...marineBase }),
   /** 基準と 比べて カードを 出す。 */
@@ -5836,19 +5814,6 @@ export const marineFile = z.object({
     ),
   }),
   gamen: z.array(marineGamen).min(7),
-  /** 画面の つながりの 図（x・y は %。枠は 画面の id。fixed は はじめから 置いて ある）。 */
-  tsunagari: z.object({
-    slots: z.array(
-      z.object({
-        id: z.string(),
-        x: z.number(),
-        y: z.number(),
-        fixed: z.boolean().optional(),
-        note: learnerText.optional(),
-      }),
-    ),
-    lines: z.array(z.tuple([z.string(), z.string()])),
-  }),
   mihon: z.object({
     tabs: z
       .array(z.object({ id: z.string(), label: learnerText, todo: learnerText, done: learnerText }))
@@ -5917,19 +5882,7 @@ export const marineFile = z.object({
         steps: z.array(marineStep).min(1),
         /** おわると メニューに 出る 物・直る 物。 */
         gives: z
-          .array(
-            z.enum([
-              "youkyu",
-              "yoken",
-              "agreed",
-              "gamen",
-              "tsunagari",
-              "hani",
-              "mitsumori",
-              "anb",
-              "an",
-            ]),
-          )
+          .array(z.enum(["youkyu", "yoken", "agreed", "gamen", "hani", "mitsumori", "anb", "an"]))
           .optional(),
       }),
     )

@@ -114,7 +114,7 @@ export function judgeSort(step: SortStep, placed: Placed): SortJudge {
     all && step.cards.every((c) => placed[c.id] === all.col)
       ? { who: all.who, text: all.text }
       : null;
-  return { ok: !missing && !fix, missing, marks, fix, allIn };
+  return { ok: !missing && !fix && !allIn, missing, marks, fix, allIn };
 }
 
 /** あとから 出る 列を 出して よいか: 残って いる カードが、どれも その 列に 入る 物だけに なった 時。 */
@@ -261,8 +261,6 @@ export const useMarine = create<MarineState>()(
 export interface MarineLive {
   /** 分けて いる 途中の 列（手順の「<work>:<step>」と 置いた カード）。 */
   sort: { key: string; placed: Placed } | null;
-  /** つながりの 図に 置いた 画面。 */
-  placed: string[];
   /** のびた 棒（計算が できた 物）。 */
   bars: string[];
   /** 3D の テーブルの カード（round = 回の id、mine = 自分の 数字、open = 開いた）。 */
@@ -270,7 +268,6 @@ export interface MarineLive {
 }
 export const LIVE_START: MarineLive = {
   sort: null,
-  placed: [],
   bars: [],
   poker: null,
 };

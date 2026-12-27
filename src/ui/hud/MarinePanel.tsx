@@ -3,7 +3,6 @@ import type { MarineStep } from "@/content/schema";
 import { playSfx } from "@/lib/audio";
 import {
   commas,
-  gamenList,
   judgeSort,
   MARINE,
   MARINE_STUCK_AFTER,
@@ -34,7 +33,7 @@ import {
 } from "@/ui/hud/MarineParts";
 import { MarineLeft } from "@/ui/hud/marine-left";
 import { MarinePoker } from "@/ui/hud/MarinePoker";
-import { GamenThumb, MarineDoc, MarineView, TsunagariZu } from "@/ui/hud/MarineViews";
+import { MarineDoc, MarineView } from "@/ui/hud/MarineViews";
 import { GlossChips } from "@/ui/GlossChips";
 import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { PanelHead } from "@/ui/hud/panel-parts";
@@ -103,10 +102,6 @@ export function Step({
       return <NumberIn work={work} step={step} onNext={onNext} />;
     case "show":
       return <Show step={step} onNext={onNext} />;
-    case "araidashi":
-      return <Araidashi work={work} step={step} onNext={onNext} />;
-    case "map":
-      return <Tsunagu work={work} step={step} onNext={onNext} />;
     case "mihon":
       return <MarineMihon work={work} step={step} onNext={onNext} />;
     case "poker":
@@ -254,7 +249,8 @@ function Sort({ work, step: raw, onNext }: P<"sort">) {
     if (r.missing) return;
     logMarine("choice", key, step.lead, sortSummary(step, placed), r.ok);
     setCompared(true);
-    setMarks(r.marks);
+    // どの 箱でも よい 分け方（自分の 考えを 出す だけ）には、○を 付けない
+    setMarks(step.cards.every((c) => c.to.length === step.columns.length) ? null : r.marks);
     if (r.ok) {
       useMarine.getState().setSort(key, placed);
       setDone(true);
@@ -426,18 +422,13 @@ function NumberIn({ work, step, onNext }: P<"number">) {
   const [text, setText] = useState("");
   const [v, setV] = useState<MarineV | null>(null);
   const [fails, setFails] = useState(0);
-  const grow = () => {
-    const bar = step.bar;
-    if (bar) useMarineLive.setState((s) => ({ bars: [...new Set([...s.bars, bar])] }));
-  };
   const check = () => {
     const n = readMarineNumber(text);
     const ok = n === step.answer;
     logMarine("write", `${work}:${step.id}`, step.ask, text, ok);
     setV({ ok, text: ok ? step.ok : n === null ? t("marine.onlyNumber") : step.fix });
     playSfx(ok ? "ok" : "ng");
-    if (ok) grow();
-    else setFails((x) => x + 1);
+    if (!ok) setFails((x) => x + 1);
   };
   const stuck = !v?.ok && fails >= MARINE_STUCK_AFTER;
   return (
@@ -478,17 +469,7 @@ function NumberIn({ work, step, onNext }: P<"number">) {
                 label="youken.check"
                 disabled={!text.trim()}
               />
-              {stuck && (
-                <MarineBtn
-                  onClick={() => {
-                    grow();
-                    onNext();
-                  }}
-                  testId="marine-rescue"
-                  label="hud.next"
-                  sub
-                />
-              )}
+              {stuck && <MarineBtn onClick={onNext} testId="marine-rescue" label="hud.next" sub />}
             </>
           )}
         </MarineFoot>
@@ -503,6 +484,18 @@ function Show({ step, onNext }: { step: Of<"show">; onNext: () => void }) {
   useEffect(() => {
     if (step.stamp) playSfx("ok");
   }, [step.stamp]);
+  // 棒の 図は、作る 日 → 管理 → 設計 → テストの 順に のびる（3D の 板も 同じ）
+  useEffect(() => {
+    if (step.view !== "bou") return;
+    const ids = ["make", ...MARINE.money.rates.map((r) => r.id)];
+    const timers = ids.map((_, i) =>
+      setTimeout(() => useMarineLive.setState({ bars: ids.slice(0, i + 1) }), 300 + i * 700),
+    );
+    return () => {
+      timers.forEach(clearTimeout);
+      useMarineLive.setState({ bars: ids });
+    };
+  }, [step.view]);
   return (
     <>
       <MarineLead text={step.lead} done={Boolean(step.stamp)} />
@@ -522,258 +515,6 @@ function Show({ step, onNext }: { step: Of<"show">; onNext: () => void }) {
           <MarineBtn onClick={onNext} testId="marine-next" label="hud.next" />
         </MarineFoot>
       </Frame>
-    </>
-  );
-}
-
-// ── 要件の 行から 画面を 出す ──
-
-function Araidashi({ work, step, onNext }: P<"araidashi">) {
-  const [i, setI] = useState(0);
-  const [got, setGot] = useState<string[]>([]);
-  const [pick, setPick] = useState<string[]>([]);
-  const [v, setV] = useState<MarineV | null>(null);
-  const [fails, setFails] = useState(0);
-  const row = step.rows[i];
-  const pool = gamenList({ got: [] });
-  const labelOf = (id: string) => pool.find((g) => g.id === id)?.label ?? id;
-  const same = (a: readonly string[], b: readonly string[]) =>
-    a.length === b.length && a.every((x) => b.includes(x));
-  const take = () => {
-    if (!row) return;
-    setGot((g) => [...new Set([...g, ...row.answers])]);
-    setPick([]);
-    setV(null);
-    setFails(0);
-    setI(i + 1);
-  };
-  const check = () => {
-    if (!row) return;
-    const ok = same(pick, row.answers);
-    logMarine("choice", `${work}:${step.id}:${row.id}`, row.ask, pick.map(labelOf).join("、"), ok);
-    const part =
-      !ok && pick.length < row.answers.length && pick.every((x) => row.answers.includes(x));
-    setV({
-      ok,
-      text: ok
-        ? t("marine.gamenOk", { name: row.answers.map(labelOf).join(t("marine.dot")) })
-        : part
-          ? t("marine.gamenMore", { n: row.answers.length - pick.length })
-          : row.fix,
-    });
-    if (!ok) setFails((n) => n + 1);
-    playSfx(ok ? "ok" : "ng");
-  };
-  const stuck = !v?.ok && fails >= MARINE_STUCK_AFTER;
-  return (
-    <>
-      <MarineLead text={row ? step.lead : step.ok} done={!row} />
-      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[1.5fr_1fr] lg:overflow-hidden">
-        <section className="pretty-scroll flex flex-col gap-2.5 px-4 pt-3 pb-4 lg:min-h-0 lg:overflow-y-auto">
-          {row ? (
-            <>
-              <p className="cream-box rounded-[var(--r-box)] px-4 pt-2 text-lg leading-[2] font-extrabold">
-                <EmojiPic ch="📋" className="text-2xl" /> <RubyText text={`「${row.line}」`} />
-              </p>
-              <MarineAsk text={row.ask} />
-              <div className="grid grid-cols-2 gap-2" data-hint-target="marine-view">
-                {pool.map((g) => {
-                  const on = pick.includes(g.id);
-                  const has = got.includes(g.id);
-                  return (
-                    <button
-                      key={g.id}
-                      type="button"
-                      disabled={has || v?.ok}
-                      aria-pressed={on}
-                      className="pick-card items-center gap-3 px-3 pt-1.5 pb-1.5 text-left"
-                      onClick={() => {
-                        setPick((p) => (on ? p.filter((x) => x !== g.id) : [...p, g.id]));
-                        setV(null);
-                      }}
-                      data-testid={`marine-gamen-${g.id}`}
-                    >
-                      <GamenThumb g={g} size={54} />
-                      <span className="pt-2 pb-1 text-lg leading-[1.8] font-extrabold">
-                        <EmojiText text={has ? "✅ " : ""} />
-                        <RubyText text={g.label} />
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-              <GlossChips texts={pool.map((g) => g.label)} ask={row.ask} />
-              {v && <MarineVerdict {...v} />}
-              {stuck && <MarineModel text={row.answers.map(labelOf).join(t("marine.dot"))} />}
-              <MarineFoot>
-                {step.ladder && !v?.ok && <HintLadder ladder={step.ladder} />}
-                {v?.ok ? (
-                  <MarineBtn onClick={take} testId="marine-next" label="hud.next" />
-                ) : (
-                  <>
-                    <MarineBtn
-                      onClick={check}
-                      testId="marine-check"
-                      label="marine.decide"
-                      disabled={pick.length === 0}
-                    />
-                    {stuck && (
-                      <MarineBtn onClick={take} testId="marine-rescue" label="hud.next" sub />
-                    )}
-                  </>
-                )}
-              </MarineFoot>
-            </>
-          ) : (
-            <MarineFoot>
-              <MarineBtn onClick={onNext} testId="marine-next" label="hud.next" />
-            </MarineFoot>
-          )}
-        </section>
-        <aside className="pretty-scroll cream-box m-3 ml-0 flex flex-col gap-2 rounded-[var(--r-box)] p-3 max-lg:ml-3 lg:min-h-0 lg:overflow-y-auto">
-          <p className="text-lg leading-[2] font-black" data-testid="marine-gamen-count">
-            <EmojiPic ch="🖼️" className="text-2xl" />{" "}
-            <RubyText text={t("marine.gamen", { n: got.length })} />
-          </p>
-          {got.map((id, k) => (
-            <div key={id} className="pop paper-card flex items-center gap-2.5 px-3 py-1">
-              <GamenThumb g={pool.find((g) => g.id === id)!} size={52} />
-              <span className="pt-1 text-base leading-[1.8] font-extrabold">
-                {k + 1}. <RubyText text={labelOf(id)} />
-              </span>
-            </div>
-          ))}
-          {/* まだ 出て いない 分の 置き場所 */}
-          {pool.slice(got.length).map((g) => (
-            <div key={g.id} aria-hidden className="slot-empty min-h-11 flex-1 bg-white/40" />
-          ))}
-        </aside>
-      </div>
-    </>
-  );
-}
-
-// ── つながりの 図に 置く ──
-
-function Tsunagu({ work, step, onNext }: P<"map">) {
-  const free = MARINE.tsunagari.slots.filter(
-    (s) => !s.fixed && !MARINE.gamen.find((g) => g.id === s.id)?.from,
-  );
-  const fixed = Object.fromEntries(
-    MARINE.tsunagari.slots.filter((s) => s.fixed).map((s) => [s.id, s.id]),
-  );
-  const [placed, setPlaced] = useState<Record<string, string>>(fixed);
-  const [sel, setSel] = useState<string | null>(null);
-  const [marks, setMarks] = useState<Record<string, "ok" | "ng">>({});
-  const [v, setV] = useState<MarineV | null>(null);
-  const [fails, setFails] = useState(0);
-  const [done, setDone] = useState(false);
-  useEffect(() => {
-    useMarineLive.setState({ placed: Object.keys(placed).filter((k) => placed[k] === k) });
-  }, [placed]);
-  const cards = free.map((s) => MARINE.gamen.find((g) => g.id === s.id)!);
-  /** 先に 登録する 3つの 枠は、どの 順でも よい（同じ 仕事の 枠）。 */
-  const regs = ["staff", "shisetsu", "kata"];
-  const fits = (slot: string, card: string) =>
-    slot === card || (regs.includes(slot) && regs.includes(card));
-  const put = (slot: string) => {
-    if (done) return;
-    if (!sel) {
-      // 置いた カードを 押すと もどる
-      if (placed[slot])
-        setPlaced((p) => Object.fromEntries(Object.entries(p).filter(([k]) => k !== slot)));
-      return;
-    }
-    setPlaced((p) => ({
-      ...Object.fromEntries(Object.entries(p).filter(([, c]) => c !== sel)),
-      [slot]: sel,
-    }));
-    setSel(null);
-    setMarks({});
-    setV(null);
-    playSfx("card");
-  };
-  const finish = (p: Record<string, string>, text: string) => {
-    // 登録の 3枚は、どの 順でも 正しい。図は 決まった 並びで 残す
-    setPlaced({ ...p, ...Object.fromEntries(free.map((s) => [s.id, s.id])) });
-    setMarks({});
-    setDone(true);
-    setV({ ok: true, text });
-  };
-  const check = () => {
-    const m = Object.fromEntries(
-      free.map((s) => [s.id, fits(s.id, placed[s.id] ?? "") ? ("ok" as const) : ("ng" as const)]),
-    );
-    const ok = Object.values(m).every((x) => x === "ok");
-    logMarine(
-      "choice",
-      `${work}:${step.id}`,
-      step.lead,
-      free.map((s) => MARINE.gamen.find((g) => g.id === placed[s.id])?.label ?? "-").join(" → "),
-      ok,
-    );
-    playSfx(ok ? "ok" : "ng");
-    if (ok) finish(placed, step.ok);
-    else {
-      setMarks(m);
-      setV({ ok: false, text: step.fix });
-      setFails((n) => n + 1);
-    }
-  };
-  const left = cards.filter((c) => !Object.values(placed).includes(c.id));
-  return (
-    <>
-      <MarineLead text={step.lead} done={done} />
-      <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto px-4 pt-3 pb-4 lg:grid-cols-[1.75fr_1fr]">
-        <TsunagariZu placed={placed} onSlot={done ? undefined : put} marks={marks} />
-        <div className="flex flex-col gap-2">
-          {!done && (
-            <p className="text-base leading-[2] font-bold">
-              <RubyText text={t(sel ? "marine.pickSlot" : "marine.pickCard")} />
-            </p>
-          )}
-          {left.map((g) => (
-            <button
-              key={g.id}
-              type="button"
-              aria-pressed={sel === g.id}
-              className="pick-card min-h-0 items-center gap-3 px-3 py-1.5 text-left"
-              onClick={() => setSel(sel === g.id ? null : g.id)}
-              data-testid={`marine-card-${g.id}`}
-            >
-              <GamenThumb g={g} size={44} />
-              <span className="text-base leading-[1.9] font-extrabold">
-                <RubyText text={g.label} />
-              </span>
-            </button>
-          ))}
-          <GlossChips texts={left.map((g) => g.label)} />
-          {v && <MarineVerdict {...v} />}
-          <MarineFoot>
-            {step.ladder && !done && <HintLadder ladder={step.ladder} />}
-            {done ? (
-              <MarineBtn onClick={onNext} testId="marine-next" label="hud.next" />
-            ) : (
-              <>
-                <MarineBtn
-                  onClick={check}
-                  testId="marine-check"
-                  label="marine.decide"
-                  disabled={left.length > 0}
-                />
-                {fails >= MARINE_STUCK_AFTER && (
-                  <MarineBtn
-                    onClick={() => finish(placed, t("marine.sortModel"))}
-                    testId="marine-rescue"
-                    label="marine.showModel"
-                    sub
-                  />
-                )}
-              </>
-            )}
-          </MarineFoot>
-        </div>
-      </div>
     </>
   );
 }

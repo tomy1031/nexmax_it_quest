@@ -29,30 +29,24 @@ import { Interactable } from "@/three/Interactable";
 
 /**
  * 受託（要件定義の 後半・見積もり）の 3D の 板（docs/design/19_案件の構成.md §19・§20）。
- * 画面で して いる ことと 同じ 物（流れの 図・4つに 分けた カード・要件定義書・画面の 一覧・つながり・日数の 棒・案）を、
+ * 画面で して いる ことと 同じ 物（流れの 図・4つに 分けた カード・要件定義書・画面の 一覧・日数の 棒・案）を、
  * 会議室の ホワイトボードと、オフィスの おくの かべの 画面に 出す（AGENTS.md ルール10）。
  * 出す 物は 場面ごとに 決まる（BOARD_OF）。中身は src/lib/marine.ts の 保存と 今の 様子から 作る。
  */
 
-type BoardKind = "nagare" | "wakeru" | "yoken" | "gamen" | "tsunagari" | "bou" | "an";
+type BoardKind = "nagare" | "wakeru" | "yoken" | "gamen" | "bou" | "an";
 
 /** 場面 → 板に 出す 物（会議室と オフィスの どちらでも 同じ 表を 見る）。 */
 const BOARD_OF: Record<string, BoardKind> = {
   "youken:s06-nagare": "nagare",
   "youken:s07-youken": "wakeru",
   "youken:s08-goui": "yoken",
-  "mitsumori:s01-yominaosu": "yoken",
-  "mitsumori:s02-gamen": "gamen",
-  "mitsumori:s03-tsunagu": "tsunagari",
   "mitsumori:s04-mihon": "gamen",
   "mitsumori:s05-tashikameru": "gamen",
-  "mitsumori:s06-hani": "gamen",
-  "mitsumori:s07-kijun": "gamen",
   "mitsumori:s08-poker": "gamen",
   "mitsumori:s09-kingaku": "bou",
   "mitsumori:s10-koeta": "an",
   "mitsumori:s10b-henji": "an",
-  "mitsumori:s11-modoru": "an",
   "mitsumori:s12-okuru": "an",
 };
 /** この 場面で 出す 物（無ければ null＝いつもの 板）。 */
@@ -198,69 +192,6 @@ function drawGamen(ctx: Ctx, w: number, h: number, save: MarineSave) {
   });
 }
 
-function drawTsunagari(ctx: Ctx, w: number, h: number, placed: readonly string[], hani: boolean) {
-  head(ctx, t("marine.tsunagari"), w, h);
-  const ids = new Set(gamenList({ got: hani ? ["hani"] : [] }).map((g) => g.id));
-  const slots = MARINE.tsunagari.slots.filter((s) => ids.has(s.id));
-  const top = h * 0.14;
-  const at = (id: string) => {
-    const s = slots.find((x) => x.id === id);
-    return s ? { x: (s.x / 100) * w, y: top + (s.y / 100) * (h - top) } : null;
-  };
-  const cw = w * 0.19;
-  const ch = (h - top) * 0.18;
-  for (const [a, b] of MARINE.tsunagari.lines) {
-    const p = at(a);
-    const q = at(b);
-    if (!p || !q) continue;
-    const on = placed.includes(a) && placed.includes(b);
-    const dx = q.x - p.x;
-    const dy = q.y - p.y;
-    const k = Math.min(
-      cw / 2 / Math.max(0.01, Math.abs(dx)),
-      ch / 2 / Math.max(0.01, Math.abs(dy)),
-    );
-    const [ex, ey] = [q.x - dx * k, q.y - dy * k];
-    ctx.strokeStyle = on ? "#e08a1e" : "#c3cdd8";
-    ctx.fillStyle = ctx.strokeStyle;
-    ctx.lineWidth = on ? 9 : 5;
-    ctx.beginPath();
-    ctx.moveTo(p.x + dx * k, p.y + dy * k);
-    ctx.lineTo(ex, ey);
-    ctx.stroke();
-    const r = Math.atan2(dy, dx);
-    ctx.beginPath();
-    ctx.moveTo(ex, ey);
-    ctx.lineTo(ex - Math.cos(r - 0.5) * 26, ey - Math.sin(r - 0.5) * 26);
-    ctx.lineTo(ex - Math.cos(r + 0.5) * 26, ey - Math.sin(r + 0.5) * 26);
-    ctx.fill();
-  }
-  for (const s of slots) {
-    const p = at(s.id)!;
-    const g = MARINE.gamen.find((x) => x.id === s.id)!;
-    const on = placed.includes(s.id);
-    card(
-      ctx,
-      p.x - cw / 2,
-      p.y - ch / 2,
-      cw,
-      ch,
-      on ? "#ffffff" : "#eef3f8",
-      on ? "#2f5f9e" : "#a9b8c8",
-    );
-    drawBlock(
-      ctx,
-      on ? g.label : "？",
-      p.x,
-      p.y - ch * 0.42,
-      cw - 12,
-      ch * 0.84,
-      h * 0.052,
-      "#1d3a5f",
-    );
-  }
-}
-
 /** 日数の 棒（計算が できた 分だけ のびる）と 予算の 線。 */
 function drawBou(ctx: Ctx, w: number, h: number, bars: readonly string[]) {
   head(ctx, t("marine.bou"), w, h);
@@ -377,7 +308,6 @@ function MarineCanvas({
         t("marine.nagare"),
         t("marine.wakeru"),
         t("marine.gamen", { n: 7 }),
-        t("marine.tsunagari"),
         t("marine.bou"),
         t("marine.make"),
         t("marine.yosanLine", { n: 0, d: 0 }),
@@ -400,7 +330,6 @@ function MarineCanvas({
     JSON.stringify(save.sorts["youken:wakeru"] ?? {}),
     save.texts["goui:mokuteki"] ?? "",
     save.got.join(","),
-    live.placed.join(","),
     live.bars.join(","),
   ];
   return (
@@ -421,14 +350,6 @@ function MarineCanvas({
           drawSort(ctx, w, h, t("marine.wakeru"), sortStep("youken", "wakeru")!, placed);
         else if (kind === "yoken") drawYoken(ctx, w, h, save);
         else if (kind === "gamen") drawGamen(ctx, w, h, save);
-        else if (kind === "tsunagari")
-          drawTsunagari(
-            ctx,
-            w,
-            h,
-            save.got.includes("tsunagari") ? MARINE.tsunagari.slots.map((s) => s.id) : live.placed,
-            save.got.includes("hani"),
-          );
         else if (kind === "bou") drawBou(ctx, w, h, barsOf(save.got, live.bars));
         else drawAn(ctx, w, h, knownPlans(save.got));
       }}
@@ -492,7 +413,7 @@ const CARD_AT = [
 export function MarineCards() {
   const poker = useMarineLive((s) => s.poker);
   const scene = usePlay((s) => s.sectionId);
-  if (!poker || (scene !== "s07-kijun" && scene !== "s08-poker")) return null;
+  if (!poker || scene !== "s08-poker") return null;
   const round = MARINE.poker.rounds.find((r) => r.id === poker.round);
   if (!round) return null;
   return (
