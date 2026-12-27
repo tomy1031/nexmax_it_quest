@@ -16,12 +16,10 @@ import {
 } from "@/lib/yubin";
 import { ROOMS, MY_ROOM } from "@/stages/life/yubin-parts";
 import {
-  applyHonninFx,
   applyOkihaiFx,
   applyYubinFx,
   BOX_NO,
   BOX_PIN,
-  initialHonnin,
   initialOkihai,
   initialPad,
   initialYubin,
@@ -40,30 +38,28 @@ describe("不在票と 再配達（docs/design/08_ランチと飲み会.md §5-7
     expect(groupDigits(TRACKING_DIGITS)).toBe(ui["yubin.slip.number"]);
   });
 
-  it("再配達の 判定: 番号（ハイフン・全角も よい）・明日・19時〜21時 だけ ○", () => {
-    const ok = checkRedeliver({ number: "4108-2763-5519", date: 0, slot: "19" });
-    expect(Object.values(ok).every((r) => r.ok)).toBe(true);
-    expect(
-      checkRedeliver({ number: "４１０８ ２７６３ ５５１９", date: 0, slot: "19" }).number.ok,
-    ).toBe(true);
-    const fix = (input: Parameters<typeof checkRedeliver>[0]) => {
-      const r = checkRedeliver(input);
-      return Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v.ok ? "ok" : v.fix]));
-    };
-    expect(fix({ number: "", date: null, slot: null })).toEqual({
-      number: "yubin.e.empty",
-      date: "yubin.e.pick",
-      slot: "yubin.e.pick",
-    });
-    // けたが 足りない／1つ ちがう
-    expect(fix({ number: "4108-2763-551", date: 0, slot: "19" }).number).toBe("yubin.e.numLen");
-    expect(fix({ number: "4108-2763-5518", date: 0, slot: "19" }).number).toBe("yubin.e.numDiff");
-    // 明日 以外の 日
-    expect(fix({ number: TRACKING_DIGITS, date: 2, slot: "19" }).date).toBe("yubin.e.date");
-    // 18時〜20時 は 会社・電車。昼の 時間帯は 会社
-    expect(fix({ number: TRACKING_DIGITS, date: 0, slot: "18" }).slot).toBe("yubin.e.slot18");
-    for (const s of ["am", "12", "14", "16"] as const)
-      expect(fix({ number: TRACKING_DIGITS, date: 0, slot: s }).slot).toBe("yubin.e.slotWork");
+  it("再配達の 判定: 日は 自分で 決める。時間は 家に いる 時間だけ ○", () => {
+    const fix = (date: number | null, slot: Parameters<typeof checkRedeliver>[0]["slot"]) =>
+      Object.fromEntries(
+        Object.entries(checkRedeliver({ date, slot })).map(([k, v]) => [k, v.ok ? "ok" : v.fix]),
+      );
+    expect(fix(null, null)).toEqual({ date: "yubin.e.pick", slot: "yubin.e.pick" });
+    // どの 日でも、19時〜21時は 家に いる
+    for (const d of REDELIVER_DATES.keys())
+      expect(fix(d, "19"), String(d)).toEqual({ date: "ok", slot: "ok" });
+    // 仕事の 日は 18時〜20時だと まだ 会社・電車。昼は 会社
+    expect(fix(0, "18").slot).toBe("yubin.e.slot18");
+    for (const s of ["am", "12", "14", "16"] as const) {
+      expect(fix(0, s).slot).toBe("yubin.e.slotWork");
+      expect(fix(3, s).slot).toBe("yubin.e.slotSoto");
+    }
+    // 土曜日と 日曜日は 18時までに 帰る
+    expect([ui["yubin.date.3"], ui["yubin.date.4"]].map((x) => /土|日曜/.test(x!))).toEqual([
+      true,
+      true,
+    ]);
+    expect(fix(3, "18").slot).toBe("ok");
+    expect(fix(4, "18").slot).toBe("ok");
   });
 
   it("時間帯は 郵便物の 再配達と 同じ 6つ・日は 明日から 保管期限まで 7日。どれも 画面の 字が ある", () => {
@@ -133,7 +129,7 @@ describe("不在票と 再配達（docs/design/08_ランチと飲み会.md §5-7
 
   it("キーが 無い ときの「書いて 伝える」は、見本の 文なら 伝わり、ちがう 文は 伝わらない", () => {
     const talks = (talksJson as unknown as { talks: Talk[] }).talks;
-    for (const id of ["yubin-intercom", "yubin-genkan"]) {
+    for (const id of ["yubin-genkan"]) {
       const talk = talks.find((x) => x.id === id)!;
       expect(talk.optional, id).toBe(true);
       const w = talk.write!;
@@ -148,9 +144,6 @@ describe("不在票と 再配達（docs/design/08_ランチと飲み会.md §5-7
     // 「サイン」だけ では 聞いた ことに ならない
     expect(repeatOk("サイン", genkan.check, genkan.need)).toBe(false);
     expect(repeatOk("サインでも だいじょうぶですか", genkan.check, genkan.need)).toBe(true);
-    const intercom = talks.find((x) => x.id === "yubin-intercom")!.write!;
-    expect(repeatOk("はい", intercom.check, intercom.need)).toBe(false);
-    expect(repeatOk("すぐ 行きます", intercom.check, intercom.need)).toBe(true);
   });
 });
 
@@ -163,23 +156,7 @@ const waitOf = (id: string, event: string) =>
     (b) => b.t === "wait" && b.event === event,
   )!;
 
-describe("本人限定受取と 置き配（§5-7）", () => {
-  it("窓口: 正しい 窓口・正しい カードだけ 進み、ほかは 全部 不正解の 言葉が ある", () => {
-    expect(Object.keys(waitOf("s05-honnin", "click:madoguchi-2").else!)).toEqual([
-      "click:madoguchi-1",
-      "click:madoguchi-3",
-    ]);
-    expect(Object.keys(waitOf("s05-honnin", "click:card-zairyu").else!)).toEqual([
-      "click:card-cash",
-      "click:card-teiki",
-    ]);
-    expect(fxOf("s05-honnin").reduce(applyHonninFx, initialHonnin())).toEqual({
-      paper: false,
-      cards: "none",
-      envelope: true,
-    });
-  });
-
+describe("置き配（§5-7）", () => {
   it("置き配: 最後は とびらが 開いて 荷物を 取る。不在票の 見た目は 変えない", () => {
     expect(fxOf("s06-okihai").reduce(applyOkihaiFx, initialOkihai())).toMatchObject({
       phone: false,

@@ -161,12 +161,6 @@
           "mode": "taifu-level"
         },
         {
-          "t": "say",
-          "who": "nexmax",
-          "text": "レベル4までに、避難が 終わる ように します。",
-          "pose": "guide"
-        },
-        {
           "t": "tip",
           "id": "taifu-safety"
         }
@@ -306,14 +300,51 @@
           "t": "clear-objective"
         },
         {
-          "t": "panel",
-          "id": "kurashi",
-          "mode": "taifu-junbi"
+          "t": "choice",
+          "prompt": "部屋の 中で、何を いちばん 先に しますか。",
+          "options": [
+            {
+              "text": "スマホを 充電する",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "電気が 止まっても、連絡が できますね。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "水と 食べ物を 出す",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "水が 止まる ことも あります。大切ですね。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "懐中電灯を さがす",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "夜に 電気が 止まっても、歩けますね。",
+                  "pose": "guide"
+                }
+              ]
+            }
+          ]
         },
         {
           "t": "say",
           "who": "me",
-          "text": "水と 懐中電灯が あります。充電も しました。"
+          "text": "ほかの 準備も、全部 しました。"
         },
         {
           "t": "say",
@@ -399,9 +430,46 @@
           "pose": "guide"
         },
         {
-          "t": "say",
-          "who": "me",
-          "text": "なぜ、来る 前に 止めますか。"
+          "t": "choice",
+          "prompt": "なぜ、来る 前に 止めると 思いますか。",
+          "options": [
+            {
+              "text": "途中で 止まると、こまるから",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "そうです！ よく 分かりましたね。",
+                  "pose": "cheer"
+                }
+              ]
+            },
+            {
+              "text": "早く 家に 帰って ほしいから",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "それも ありますね。先に 分かると、早く 帰れます。",
+                  "pose": "guide"
+                }
+              ]
+            },
+            {
+              "text": "電車に 乗る 人が 少ないから",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "いいえ。乗りたい 人は、たくさん います。",
+                  "pose": "listen"
+                }
+              ]
+            }
+          ]
         },
         {
           "t": "say",
@@ -570,12 +638,6 @@
         },
         {
           "t": "word-check"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "台風の 準備が できる ように なりましたね！",
-          "pose": "cheer"
         },
         {
           "t": "end"

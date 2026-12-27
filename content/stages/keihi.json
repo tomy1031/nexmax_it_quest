@@ -1,7 +1,7 @@
 {
   "id": "keihi",
   "title": "日本の 生活：経費の 精算",
-  "subtitle": "Aobaの 店へ 行った 次の 日。仕事で 乗った 電車の お金を、会社に 出して もらいます。",
+  "subtitle": "Aobaの 店へ 行った 次の 日。カードの 履歴から、仕事で 乗った 電車を さがします。",
   "day": "06-24",
   "chapters": [
     {
@@ -10,15 +10,11 @@
     },
     {
       "no": 2,
-      "title": "履歴を 見る"
+      "title": "履歴から 見つける"
     },
     {
       "no": 3,
       "title": "申請書を 書く"
-    },
-    {
-      "no": 4,
-      "title": "直して 出す"
     }
   ],
   "words": [
@@ -29,10 +25,6 @@
     {
       "word": "交通費",
       "en": "transportation costs"
-    },
-    {
-      "word": "領収書",
-      "en": "receipt"
     },
     {
       "word": "履歴",
@@ -50,7 +42,7 @@
       "title": "経費の 出し方を 聞く",
       "scene": "office-floor",
       "spawn": "elevator",
-      "words": ["keihi", "kotsuhi", "ryoshusho"],
+      "words": ["keihi", "kotsuhi"],
       "beats": [
         {
           "t": "wear",
@@ -84,19 +76,13 @@
         {
           "t": "say",
           "who": "nexmax",
-          "text": "ちがいます。会社から お金を もらいます。",
+          "text": "ちがいます。会社から もらいます。",
           "pose": "guide"
         },
         {
           "t": "say",
           "who": "nexmax",
           "text": "仕事で 使った お金を「経費」と 言います。",
-          "pose": "guide"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "申請書を 会社に「出す」と、お金が もどります。",
           "pose": "guide"
         },
         {
@@ -134,55 +120,30 @@
         {
           "t": "say",
           "who": "risa",
-          "text": "はい。ゆっくり 説明しますね。"
+          "text": "カードの 履歴を 見て、申請書を 書きます。"
         },
         {
           "t": "say",
           "who": "risa",
-          "text": "仕事で 電車に 乗ったら、申請書を 出します。"
-        },
-        {
-          "t": "say",
-          "who": "risa",
-          "text": "ICカードの 履歴を 見て、書いて ください。"
-        },
-        {
-          "t": "say",
-          "who": "risa",
-          "text": "遊びで 乗った 電車は、出せません。"
-        },
-        {
-          "t": "say",
-          "who": "risa",
-          "text": "タクシーに 乗ったら、領収書を もらって ください。"
-        },
-        {
-          "t": "say",
-          "who": "risa",
-          "text": "来週の 月曜日までに、出して ください。"
-        },
-        {
-          "t": "memo-add",
-          "id": "listen-keihi-dashikata",
-          "title": "経費の 出し方",
-          "text": "申請書を 書く・カードの 履歴を 見る・遊びの 電車は 出せない・タクシーは 領収書を もらう・来週の 月曜日まで"
+          "text": "仕事で 乗った 電車だけ、出せます。"
         },
         {
           "t": "say",
           "who": "me",
-          "text": "来週の 月曜日までに 出します。"
+          "text": "遊びで 乗った 電車は…？"
         },
         {
           "t": "say",
           "who": "risa",
-          "text": "はい、お願いします。"
+          "text": "それは、自分の お金ですね。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "はい。履歴を 見て みます！"
         },
         {
           "t": "unfocus"
-        },
-        {
-          "t": "tip",
-          "id": "ryoshusho-kaisha"
         }
       ]
     },
@@ -213,8 +174,9 @@
           "text": "朝、駅で カードの 履歴を 紙に 出しました。"
         },
         {
-          "t": "tip",
-          "id": "ic-rireki"
+          "t": "say",
+          "who": "me",
+          "text": "へえ、いつ 乗ったか、全部 分かりますね。"
         },
         {
           "t": "objective",
@@ -247,20 +209,8 @@
         {
           "t": "say",
           "who": "nexmax",
-          "text": "遊びの 電車は、書いては いけません。",
-          "pose": "guide"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "山田さんは、遊びの 電車も 書きました。",
-          "pose": "listen"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "りささんに 聞かれて、書き直しました。",
-          "pose": "listen"
+          "text": "20日は、友だちと 水族館でしたね。",
+          "pose": "cheer"
         },
         {
           "t": "unfocus"
@@ -297,13 +247,13 @@
         {
           "t": "say",
           "who": "nexmax",
-          "text": "申請書は、パソコンで 書きます。",
+          "text": "日と 駅と お金は、もう 書いて あります。",
           "pose": "guide"
         },
         {
           "t": "say",
           "who": "nexmax",
-          "text": "「何の ため」は、自分の 言葉で 書きます。",
+          "text": "「何の ため」だけ、自分で 書きます。",
           "pose": "guide"
         },
         {
@@ -335,146 +285,17 @@
           "text": "りささんに 送りました。"
         },
         {
-          "t": "say",
-          "who": "nexmax",
-          "text": "何の ためかが 分かると、早く 見て もらえます。",
-          "pose": "guide"
-        },
-        {
-          "t": "choice",
-          "prompt": "帰りに、店で 仕事の 本を 買います。店の 人が「領収書は 要りますか」と 聞きました。",
-          "options": [
-            {
-              "text": "「いいえ、要りません」と 言う",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。本の お金を 払った ことが 分かりません。"
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "text": "りささんの 話を 思い出しましょう。",
-                  "pose": "guide"
-                }
-              ]
-            },
-            {
-              "text": "「はい、お願いします」と 言う",
-              "correct": true
-            },
-            {
-              "text": "何も 言わないで 帰る",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。紙が ないと、経費に できない ことが あります。"
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "text": "店の 人の 言葉に、答えましょう。",
-                  "pose": "guide"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "本や タクシーは、領収書を もらいます。",
-          "pose": "guide"
-        }
-      ]
-    },
-    {
-      "id": "k04-naosu",
-      "chapter": 4,
-      "title": "直して 出す",
-      "scene": "office-floor",
-      "spawn": "kyuryo-stand",
-      "words": ["modosu"],
-      "beats": [
-        {
-          "t": "wear",
-          "outfit": "office"
-        },
-        {
           "t": "fx",
           "id": "risa-tsukue"
         },
         {
-          "t": "pose",
-          "pose": "sit",
-          "anchor": "kyuryo-chair"
-        },
-        {
           "t": "focus",
           "target": "keihi-risa"
         },
         {
           "t": "say",
           "who": "risa",
-          "text": "申請書、ありがとう ございます。"
-        },
-        {
-          "t": "say",
-          "who": "risa",
-          "text": "1つ ちがう 所が あるので、戻しますね。"
-        },
-        {
-          "t": "fx",
-          "id": "modori"
-        },
-        {
-          "t": "say",
-          "who": "me",
-          "text": "すみません。見て みます。"
-        },
-        {
-          "t": "unfocus"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "戻って きても、だいじょうぶです。直せます。",
-          "pose": "guide"
-        },
-        {
-          "t": "objective",
-          "text": "机の 上の 申請書を 見よう",
-          "target": "modori",
-          "arrow": true,
-          "hints": ["自分の 机の 左に、赤い 字の 紙が あります。"]
-        },
-        {
-          "t": "wait",
-          "event": "click:modori"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "panel",
-          "id": "seikatsu",
-          "mode": "keihi:modori"
-        },
-        {
-          "t": "focus",
-          "target": "keihi-risa"
-        },
-        {
-          "t": "say",
-          "who": "me",
-          "text": "りささん、日を 直しました。お願いします。"
-        },
-        {
-          "t": "say",
-          "who": "risa",
-          "text": "はい。日付も 金額も、合って います。"
+          "text": "見ました。何の ためか、よく 分かります。"
         },
         {
           "t": "say",
@@ -482,13 +303,12 @@
           "text": "お金は、給料と いっしょに 入ります。"
         },
         {
-          "t": "unfocus"
+          "t": "say",
+          "who": "me",
+          "text": "ありがとう ございます！"
         },
         {
-          "t": "say",
-          "who": "nexmax",
-          "text": "お金が 入る 日も、会社で ちがいます。",
-          "pose": "guide"
+          "t": "unfocus"
         },
         {
           "t": "todo-done",
@@ -500,13 +320,7 @@
         {
           "t": "say",
           "who": "nexmax",
-          "text": "聞く・見つける・書く・直す。全部 できましたね。",
-          "pose": "cheer"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "次からは、一人で 経費を 出せますね。",
+          "text": "遊びの 電車と 仕事の 電車、分けられましたね。",
           "pose": "cheer"
         },
         {

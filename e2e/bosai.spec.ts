@@ -4,9 +4,9 @@ import { mkdirSync } from "node:fs";
 
 /**
  * 日本の 生活「地震と 台風の そなえ」（docs/design/08_ランチと飲み会.md §5-6）を 最初から 最後まで 通す。
- * 会社の 席で スマホが 鳴る → 机の 下に 入る（ゆれる）→ 選ぶ 問題（1回目は まちがえる）→ ストーブ → 非常口の ドア →
- * エレベーターを 押して 不正解 → 階段 → 町の 案内板（選ぶ 問題 3つ。1回目は まちがえる）→ 公園 →
- * 安否の 返事を 自分で 書く（1回目は 足りない 文）→ 修了証。「日本の なぜ？」4つと ことばの 印も 押す。
+ * 会社の 席で スマホが 鳴る → 机の 下に 入る（ゆれる）→ 外へ 出ると どう なるかの 予想 → ストーブ → 非常口の ドア →
+ * エレベーターを 押して 不正解 → 階段 → 町の 案内板（津波の ときの 予想）→ 公園 →
+ * 安否の 返事を 自分で 書く（1回目は 足りない 文）→ 家での そなえの 場面に 入る。「日本の なぜ？」と ことばの 印も 押す。
  * ゆれの 写真を 撮る ため、3D の 質は「ふつう」で 通す（「軽い」では ゆれない。tests/bosai.test.ts）。
  */
 
@@ -82,8 +82,8 @@ test("地震の そなえの ステージを 最初から 最後まで 通す", 
       await page.waitForTimeout(1500);
       await page.screenshot({ path: `${SHOTS}/bosai-to-s05.png` });
       expect(panels).toEqual(["anpi"]);
-      expect(tips).toEqual(["shakeout", "kitaku", "dengon171", "sonae"]);
-      expect(choices).toBe(5);
+      expect(tips).toEqual(["shakeout", "kitaku"]);
+      expect(choices).toBe(2);
       for (const mark of [
         "shake",
         "under",
@@ -172,8 +172,11 @@ test("地震の そなえの ステージを 最初から 最後まで 通す", 
         await page.screenshot({ path: `${SHOTS}/bosai-choice-${choices}.png` });
         await page.getByTestId("choice-0").click();
         await page.waitForTimeout(500);
-        expect((await play(page)).verdict?.ok).toBe(false);
-        await page.screenshot({ path: `${SHOTS}/bosai-choice-${choices}-wrong.png` });
+        // 予想を 聞く 形（どれを えらんでも、言葉が 返って 進む）
+        const now = await play(page);
+        expect(now.verdict).toBeNull();
+        expect(now.line?.text).toBeTruthy();
+        await page.screenshot({ path: `${SHOTS}/bosai-choice-${choices}-0.png` });
       } else {
         await page.getByTestId(`choice-${p.choice.options.length - 1}`).click();
         await page.waitForTimeout(300);

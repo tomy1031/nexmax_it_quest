@@ -103,41 +103,29 @@
         },
         {
           "t": "choice",
-          "prompt": "100円の 物を 1つ 買います。レジで いくら 払いますか。",
+          "prompt": "100円の 物を 1つ 買います。レジで いくら 払うと 思いますか。",
           "options": [
             {
               "text": "100円",
+              "correct": true,
               "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。消費税が 10％ あります。"
-                },
                 {
                   "t": "say",
                   "who": "nexmax",
-                  "text": "100円に 10円を 足します。",
+                  "text": "札は 100円ですね。でも、レジでは 110円です。",
                   "pose": "guide"
                 }
               ]
             },
             {
               "text": "110円",
-              "correct": true
-            },
-            {
-              "text": "200円",
+              "correct": true,
               "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。消費税は 10％です。"
-                },
                 {
                   "t": "say",
                   "who": "nexmax",
-                  "text": "100円に 10円を 足します。",
-                  "pose": "guide"
+                  "text": "そうです！ レジでは 110円です。",
+                  "pose": "cheer"
                 }
               ]
             }
@@ -145,30 +133,20 @@
         },
         {
           "t": "say",
-          "who": "nexmax",
-          "text": "はい。税込で 110円です。",
-          "pose": "cheer"
+          "who": "me",
+          "text": "えっ、10円は 何の お金ですか。"
         },
         {
           "t": "say",
           "who": "nexmax",
-          "text": "店の 放送です。傘の 場所を 聞きましょう。"
+          "text": "消費税です。100円の 10％で、10円です。",
+          "pose": "guide"
         },
         {
           "t": "say",
-          "who": "announce",
-          "text": "傘は、3番の 通路に あります。"
-        },
-        {
-          "t": "say",
-          "who": "announce",
-          "text": "この 店には、300円の 物も あります。"
-        },
-        {
-          "t": "memo-add",
-          "id": "kiku-hyakkin-hoso",
-          "title": "100円ショップの 放送",
-          "text": "傘は 3番の 通路。100円の 物と 300円の 物が ある。レジで 消費税を 足す。"
+          "who": "nexmax",
+          "text": "「税抜」の 札は、消費税が 入って いません。",
+          "pose": "guide"
         },
         {
           "t": "unfocus"
@@ -330,14 +308,14 @@
         {
           "t": "say",
           "who": "me",
-          "text": "次は 傘です。放送で 聞きました。"
+          "text": "次は 傘です。どの 通路でしょう。"
         },
         {
           "t": "objective",
           "text": "傘の たなへ 行こう",
           "target": "tana-3",
           "arrow": false,
-          "hints": ["放送は「傘は、3番」と 言いました。"]
+          "hints": ["上の 札の 字を 見ましょう。", "「傘」の 字を さがしましょう。"]
         },
         {
           "t": "wait",
@@ -379,51 +357,20 @@
           "target": "nefuda"
         },
         {
-          "t": "choice",
-          "prompt": "この 傘は、税抜で いくらですか。",
-          "options": [
-            {
-              "text": "100円",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。この 傘は 100円では ありません。"
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "text": "赤い 数を 見ましょう。",
-                  "pose": "guide"
-                }
-              ]
-            },
-            {
-              "text": "300円",
-              "correct": true
-            },
-            {
-              "text": "3番",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。3番は 通路の 番号です。"
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "text": "赤い 数を 見ましょう。",
-                  "pose": "guide"
-                }
-              ]
-            }
-          ]
+          "t": "say",
+          "who": "me",
+          "text": "あれ？ この 傘は 300円です。"
         },
         {
           "t": "say",
           "who": "nexmax",
           "text": "100円では ない 物も あります。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "値段の 札を 見てから 買いましょう。",
           "pose": "guide"
         },
         {
@@ -480,27 +427,31 @@
         },
         {
           "t": "choice",
-          "prompt": "あなたの 名前の はんこは、この たなに ありますか。",
+          "prompt": "自分の 名字を さがして みましょう。ありましたか。",
           "options": [
             {
-              "text": "はい、あります。",
+              "text": "ありません。",
+              "correct": true,
               "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。たなは 日本の 名字だけです。"
-                },
                 {
                   "t": "say",
                   "who": "nexmax",
-                  "text": "もう一度 たなを 見ましょう。",
+                  "text": "はい。ここは 日本の 名字だけです。",
                   "pose": "guide"
                 }
               ]
             },
             {
-              "text": "いいえ、ありません。",
-              "correct": true
+              "text": "漢字が 読めなくて、分かりません。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "ここは 日本の 名字だけです。だいじょうぶ。",
+                  "pose": "guide"
+                }
+              ]
             }
           ]
         },
@@ -592,7 +543,7 @@
         {
           "t": "say",
           "who": "nexmax",
-          "text": "全部で いくらか、自分で 足しましょう。",
+          "text": "消費税も 入れて、自分で 計算しましょう。",
           "pose": "guide"
         },
         {
@@ -611,14 +562,8 @@
         },
         {
           "t": "say",
-          "who": "nexmax",
-          "text": "500円と、消費税の 50円です。",
-          "pose": "guide"
-        },
-        {
-          "t": "say",
           "who": "me",
-          "text": "はい、550円です。"
+          "text": "わたしの 計算と 同じです！"
         },
         {
           "t": "fx",
@@ -674,12 +619,12 @@
         {
           "t": "say",
           "who": "me",
-          "text": "100円ショップで、傘を 買いました。"
+          "text": "100円ショップで、スポンジを 買いました。"
         },
         {
           "t": "say",
           "who": "phone",
-          "text": "カンボジアでは 1.9ドルです。"
+          "text": "カンボジアの 店では 1.9ドルです。"
         },
         {
           "t": "say",
@@ -702,12 +647,6 @@
         },
         {
           "t": "word-check"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "さがす・聞く・足す、全部 できました。",
-          "pose": "cheer"
         },
         {
           "t": "say",

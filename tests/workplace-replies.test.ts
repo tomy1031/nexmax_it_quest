@@ -101,10 +101,7 @@ describe("場面ごとの内容の判定", () => {
     expect(judgeWorkplaceReply("mensetsu-shitsumon", 0, reply)).toBe(ok);
   });
 
-  it("初めての来院を聞く質問には『はい』も内容が成り立つ", () => {
-    expect(judgeWorkplaceReply("byoin-uketsuke", 0, "はい、そうです。")).toBe(true);
-    expect(judgeWorkplaceReply("byoin-uketsuke", 0, "初めてではありません。")).toBe(false);
-    expect(judgeWorkplaceReply("byoin-uketsuke", 0, "いいえ、前に来ました。")).toBe(false);
+  it("有給の相談の1問目は、ここでは決めない（言葉の組で見る）", () => {
     expect(judgeWorkplaceReply("yukyu-sodan", 0, "はい。")).toBeUndefined();
   });
 });

@@ -15,21 +15,12 @@ test("国際郵便を 最初から 最後まで 通す（書いて 答える）"
   expect(r.panels).toEqual([
     "kurashi:ems-wakeru",
     "kurashi:ems-card",
-    "kurashi:ems-naiyo",
-    "kurashi:ems-nedan",
     "talk:ems-madoguchi",
     "kurashi:ems-oikake",
     "certificate",
   ]);
-  expect(r.tips).toEqual(["ems-kikenbutsu", "ems-data"]);
-  expect(r.waits).toEqual([
-    "click:ems-box",
-    "click:pc",
-    "click:madoguchi-2",
-    "click:door-out",
-    "click:pc",
-  ]);
-  expect(r.verdicts.some((v) => v.startsWith("不正解。1番は"))).toBe(true);
+  expect(r.tips).toEqual(["ems-kikenbutsu"]);
+  expect(r.waits).toEqual(["click:ems-box", "click:madoguchi-2", "click:door-out", "click:pc"]);
   expect(r.todos).toEqual([["ems", true]]);
 });
 

@@ -1,7 +1,7 @@
 {
   "id": "kusuri",
   "title": "日本の 生活：風邪を ひいた 朝",
-  "subtitle": "会社を 休んで、ドラッグストアで 薬を 買います。",
+  "subtitle": "熱が あります。会社を 休んで、自分の 言葉で 薬を 買いに 行きます。",
   "day": "07-12",
   "chapters": [
     {
@@ -255,10 +255,6 @@
           "mode": "kusuri-ask"
         },
         {
-          "t": "tip",
-          "id": "yakuzaishi"
-        },
-        {
           "t": "say",
           "who": "pharmacist",
           "text": "では、この 風邪薬が いいですよ。"
@@ -297,7 +293,7 @@
         {
           "t": "say",
           "who": "nexmax",
-          "text": "自分の 声で 言えましたね。",
+          "text": "自分の 言葉で、薬を 買えますね。",
           "pose": "cheer"
         }
       ]
@@ -329,162 +325,70 @@
         },
         {
           "t": "say",
+          "who": "me",
+          "text": "「1日 3回、食後、1回 2錠」…。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "「食後」は、ご飯の あとですね。"
+        },
+        {
+          "t": "say",
+          "who": "pharmacist",
+          "text": "はい、そうです。よく 読めましたね。"
+        },
+        {
+          "t": "say",
           "who": "nexmax",
-          "text": "箱の 下の「飲み方」を 読みましょう。",
+          "text": "「食間」と 書いて ある 薬も ありますよ。",
           "pose": "guide"
         },
         {
           "t": "choice",
-          "prompt": "この 薬は、1日に 何回 飲みますか。",
+          "prompt": "「食間」は、いつ 飲むと 思いますか。",
           "options": [
             {
-              "text": "1回",
+              "text": "ご飯を 食べて いる とき",
+              "correct": true,
               "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。箱の「1日」の 所を 読みましょう。"
-                },
                 {
                   "t": "say",
                   "who": "nexmax",
-                  "text": "「1日」の あとの 数を 読みましょう。",
-                  "pose": "guide"
+                  "text": "そう 見えますね。でも、ちがいます。",
+                  "pose": "listen"
                 }
               ]
             },
             {
-              "text": "2回",
+              "text": "ご飯と ご飯の 間",
+              "correct": true,
               "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。2は、1回に 飲む 数です。"
-                },
                 {
                   "t": "say",
                   "who": "nexmax",
-                  "text": "「1日」の あとの 数を 読みましょう。",
-                  "pose": "guide"
+                  "text": "そうです！ よく 分かりましたね。",
+                  "pose": "cheer"
                 }
               ]
             },
             {
-              "text": "3回",
-              "correct": true
-            }
-          ]
-        },
-        {
-          "t": "choice",
-          "prompt": "「食後」は、いつ ですか。",
-          "options": [
-            {
-              "text": "ご飯の 前",
+              "text": "夜 ねる 前",
+              "correct": true,
               "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。「食後」の 字を 1つずつ 読みましょう。"
-                },
                 {
                   "t": "say",
                   "who": "nexmax",
-                  "text": "「食前」は 前、「食後」は あとです。",
-                  "pose": "guide"
+                  "text": "ねる 前では ありません。",
+                  "pose": "listen"
                 }
               ]
-            },
-            {
-              "text": "ご飯を 食べて いる 間",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。「食後」の 字を 1つずつ 読みましょう。"
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "text": "「食前」は 前、「食後」は あとです。",
-                  "pose": "guide"
-                }
-              ]
-            },
-            {
-              "text": "ご飯を 食べた あと",
-              "correct": true
-            }
-          ]
-        },
-        {
-          "t": "choice",
-          "prompt": "1回に いくつ 飲みますか。",
-          "options": [
-            {
-              "text": "3錠",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。3は、1日に 飲む 回数です。"
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "text": "「1回」の あとの 数を 読みましょう。",
-                  "pose": "guide"
-                }
-              ]
-            },
-            {
-              "text": "30錠",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。30錠は、箱の 中の 全部の 数です。"
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "text": "「1回」の あとの 数を 読みましょう。",
-                  "pose": "guide"
-                }
-              ]
-            },
-            {
-              "text": "2錠",
-              "correct": true
             }
           ]
         },
         {
           "t": "tip",
           "id": "kusuri-hako"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "田中さんは「食後」が 読めませんでした。",
-          "pose": "listen"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "それで、朝ご飯の 前に 飲みました。",
-          "pose": "listen"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "分からない ときは、薬剤師さんに 聞きましょう。",
-          "pose": "guide"
-        },
-        {
-          "t": "say",
-          "who": "pharmacist",
-          "text": "1日 3回、ご飯の あとに 飲んで ください。"
         },
         {
           "t": "unfocus"
@@ -544,12 +448,6 @@
           "who": "nexmax",
           "text": "よく ならない ときは、病院へ 行きましょう。",
           "pose": "guide"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "日本で 風邪を ひいても、もう 大丈夫です。",
-          "pose": "cheer"
         },
         {
           "t": "end"

@@ -10,6 +10,7 @@ import {
   SLOTS,
   type RedeliverResult,
   type SlotId,
+  TRACKING_DIGITS,
 } from "@/lib/yubin";
 import { RubyText } from "@/ui/RubyText";
 import { HeadIcon } from "@/ui/hud/panel-parts";
@@ -19,27 +20,19 @@ const GREEN = "#2f7d5b";
 /**
  * スマホで 再配達を たのむ（台本の panel "redeliver"。docs/design/08_ランチと飲み会.md §5-7）。
  * 不在票の QR コードから 開いた 作り物の サイト。画面の 右に スマホを 出し、左に 3D の 不在票が 見える（画面を 暗くしない）。
- * お問い合わせ番号は 自分で 打つ（選択式に しない）。日と 時間帯は 自分の 予定（仕事は 18時まで・家に 着くのは 19時ごろ）を 見て 選ぶ。
- * 「たしかめる」で ○✕。✕ には 直す こと 1つ（答えは 出さない）。全部 ○ で 確認 → 申し込む → 受付 完了。
+ * 番号は QR コードで 入って いる（打たない）。日と 時間帯は、自分の 予定を 見て 自分で 決める（家に いる 時間なら どれでも よい）。
+ * 「たしかめる」で ○✕。✕ には その 時間に どこに いるか を 出す。全部 ○ で 確認 → 申し込む → 受付 完了。
  */
 export function RedeliverPanel({ onDone }: { onDone: () => void }) {
   const [step, setStep] = useState<"form" | "confirm" | "done">("form");
-  const [number, setNumber] = useState("");
   const [date, setDate] = useState<number | null>(null);
   const [slot, setSlot] = useState<SlotId | null>(null);
   const [result, setResult] = useState<RedeliverResult | null>(null);
 
   const check = () => {
-    const r = checkRedeliver({ number, date, slot });
+    const r = checkRedeliver({ date, slot });
     setResult(r);
-    // 先生の 画面へ: 番号は 書く 答え、日と 時間帯は 選ぶ 答え
-    logAnswer({
-      kind: "write",
-      itemId: "redeliver:form:number",
-      label: t("rd.number"),
-      answer: number,
-      result: r.number.ok ? "ok" : "ng",
-    });
+    // 先生の 画面へ: 日と 時間帯は 選ぶ 答え
     logAnswer({
       kind: "choice",
       itemId: "redeliver:form:date",
@@ -96,24 +89,15 @@ export function RedeliverPanel({ onDone }: { onDone: () => void }) {
               </p>
             </div>
 
-            <Field label="rd.number" hint="rd.numberHint" r={result?.number} id="number">
-              <input
-                className="input w-full font-mono text-lg tracking-wider"
-                inputMode="numeric"
-                value={number}
-                placeholder="0000-0000-0000"
-                onChange={(e) => {
-                  setNumber(e.target.value);
-                  clear();
-                }}
-                onBlur={() =>
-                  setNumber((v) =>
-                    v.replace(/[^0-9０-９]/g, "").length === 12 ? groupDigits(v) : v,
-                  )
-                }
-                data-testid="rd-number"
-              />
-            </Field>
+            <p
+              className="paper-card flex flex-wrap items-baseline gap-x-3 px-4 pt-3 pb-2 text-base font-bold"
+              data-testid="rd-number"
+            >
+              <span className="text-[#4d7a62]">
+                <RubyText text={t("rd.number")} />
+              </span>
+              <span className="font-mono text-lg">{groupDigits(TRACKING_DIGITS)}</span>
+            </p>
 
             <Field label="rd.date" r={result?.date} id="date">
               <div className="flex flex-wrap gap-2">
@@ -166,7 +150,7 @@ export function RedeliverPanel({ onDone }: { onDone: () => void }) {
               <dt className="text-sm text-[#4d7a62]">
                 <RubyText text={t("rd.number")} />
               </dt>
-              <dd className="font-mono">{groupDigits(number)}</dd>
+              <dd className="font-mono">{groupDigits(TRACKING_DIGITS)}</dd>
               <dt className="text-sm text-[#4d7a62]">
                 <RubyText text={t("rd.date")} />
               </dt>
@@ -214,7 +198,7 @@ export function RedeliverPanel({ onDone }: { onDone: () => void }) {
               type="button"
               className="btn btn-primary min-h-14 text-xl"
               onClick={check}
-              disabled={!number.trim() && date === null && slot === null}
+              disabled={date === null && slot === null}
               data-testid="rd-check"
             >
               <RubyText text={t("rd.check")} />
@@ -261,13 +245,11 @@ export function RedeliverPanel({ onDone }: { onDone: () => void }) {
 
 function Field({
   label,
-  hint,
   r,
   id,
   children,
 }: {
   label: UiKey;
-  hint?: UiKey;
   r?: FieldResult;
   id: string;
   children: React.ReactNode;
@@ -278,11 +260,6 @@ function Field({
         <span className="text-lg font-extrabold">
           <RubyText text={t(label)} />
         </span>
-        {hint && (
-          <span className="text-sm font-bold text-[#6b5a4a]">
-            <RubyText text={t(hint)} />
-          </span>
-        )}
         <span
           className={`ml-auto text-xl font-extrabold ${r ? (r.ok ? "text-[#1f7a4d]" : "text-[#b03a2e]") : "text-transparent"}`}
           data-testid={`rd-mark-${id}`}

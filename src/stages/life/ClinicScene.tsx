@@ -61,17 +61,16 @@ import type { Shot, V3 } from "@/three/layout";
  * 進むのに 要る 字（ビルの 案内・受付／会計の 札・カードリーダーの 画面・呼び出しの 画面・診察室の 番号・処方せん）は 3D の 中に 書く（必ず守るルール10）。
  *
  * 台本との 約束:
- *   地点: street（外の 歩道）・uketsuke-stand・bench-stand・bench-seat（すわる）・patient-seat・patient-stand・room-door
+ *   地点: street（外の 歩道）・uketsuke-stand・bench-stand・patient-seat・patient-stand・room-door
  *   アップ: kanban・kanban-side・reception・reader・call-board・call-side・doctor・shohosen・shohosen-side
- *   押せる 物: uketsuke・card-reader・bench・shinsatsu-2・shinsatsu-out・door-out
- *   演出（fx）: card-read・card-ok・clipboard・hand-in・calling・call-me（名前を 声で 呼ぶ）・aan・pay・shohosen
+ *   押せる 物: uketsuke・shinsatsu-2・shinsatsu-out・door-out
+ *   演出（fx）: card-read・card-ok・call-me（名前を 声で 呼ぶ）・aan・pay・shohosen
  */
 
 /** 復習で とちゅうの 場面から 始める ときの 見た目（その 時点で すんで いる fx）。 */
 const DONE_AT: Record<string, string[]> = {
-  "s04-monshin": ["card-read", "card-ok", "clipboard"],
-  "s05-shinsatsu": ["card-read", "card-ok", "clipboard", "hand-in", "calling"],
-  "s06-kaikei": ["card-read", "card-ok", "clipboard", "hand-in", "calling", "call-me"],
+  "s05-shinsatsu": ["card-read", "card-ok", "calling"],
+  "s06-kaikei": ["card-read", "card-ok", "calling", "call-me"],
 };
 
 /** 自分の 受付番号。 */
@@ -138,7 +137,6 @@ const VISITORS: { look: AvatarConfig; pos: V3; yaw: number; motion: ChibiMotion 
 /** 立つ 所。 */
 const STREET: V3 = [3.4, 0, 7.6];
 const UKETSUKE_STAND: V3 = [RECEPTION_POS[0], 0, 1.55];
-const READER_STAND: V3 = [READER_POS[0], 0, 1.55];
 const BENCH_STAND: V3 = [MY_SEAT[0], 0, MY_SEAT[2] - 0.7];
 const ROOM_DOOR: V3 = [ROOM2_DOOR_X, 0, -0.5];
 const PATIENT_STAND: V3 = [PATIENT_SEAT[0], 0, PATIENT_SEAT[2] + 0.7];
@@ -181,7 +179,6 @@ export function ClinicScene() {
       street: { pos: STREET, yaw: Math.PI },
       "uketsuke-stand": { pos: UKETSUKE_STAND, yaw: Math.PI },
       "bench-stand": { pos: BENCH_STAND, yaw: Math.PI },
-      "bench-seat": { pos: MY_SEAT, yaw: Math.PI },
       "patient-seat": { pos: PATIENT_SEAT, yaw: Math.PI / 2 },
       "patient-stand": { pos: PATIENT_STAND, yaw: Math.PI / 2 },
       "room-door": { pos: ROOM_DOOR, yaw: 0 },
@@ -253,7 +250,6 @@ export function ClinicScene() {
           // 少し したら はじめの 画面に もどる（カードは 自分が 持ち帰る）
           window.setTimeout(() => setReader(0), 4000);
         }
-        if (id === "calling") window.setTimeout(() => setCalls((n) => Math.max(n, 3)), 1200);
         if (id === "call-me") {
           setCalls(4);
           // 名前を 声で 呼ぶ（聞きとる 練習。同じ ことを 画面にも 出す）
@@ -271,8 +267,6 @@ export function ClinicScene() {
   );
 
   const showUketsuke = useWaiting("uketsuke");
-  const showReader = useWaiting("card-reader");
-  const showBench = useWaiting("bench");
   const showRoom2 = useWaiting("shinsatsu-2");
   const showRoomOut = useWaiting("shinsatsu-out");
   const showDoor = useWaiting("door-out");
@@ -417,18 +411,7 @@ export function ClinicScene() {
       </Interactable>
 
       {/* カードリーダー（顔認証。画面は ClinicScene の 状態で 変わる） */}
-      <Interactable
-        id="card-reader"
-        approach={[READER_STAND[0], READER_STAND[2]]}
-        marker={[READER_POS[0], READER_POS[1] + 0.55, READER_POS[2]]}
-        disabled={!showReader}
-      >
-        <mesh geometry={readerGeo} material={FLAT} />
-        <mesh position={[READER_POS[0], READER_POS[1] + 0.2, READER_POS[2]]}>
-          <boxGeometry args={[0.32, 0.45, 0.3]} />
-          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-        </mesh>
-      </Interactable>
+      <mesh geometry={readerGeo} material={FLAT} />
       <ReaderScreen state={reader} />
       {reader === 1 && (
         <mesh
@@ -447,18 +430,7 @@ export function ClinicScene() {
         size={[0.24, 0.12, 0.2]}
       />
 
-      {/* 待つ 長いす（自分が すわる 所） */}
-      <Interactable
-        id="bench"
-        approach={[BENCH_STAND[0], BENCH_STAND[2]]}
-        marker={[MY_SEAT[0], 1.0, MY_SEAT[2]]}
-        disabled={!showBench}
-      >
-        <mesh position={[MY_SEAT[0], 0.45, MY_SEAT[2]]}>
-          <boxGeometry args={[0.65, 0.9, 0.6]} />
-          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-        </mesh>
-      </Interactable>
+      {/* 待つ 人 */}
       {VISITORS.map((v, i) => (
         <group key={i} position={v.pos} rotation={[0, v.yaw, 0]}>
           <Suspense fallback={null}>

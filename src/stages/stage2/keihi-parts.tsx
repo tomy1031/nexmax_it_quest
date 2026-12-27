@@ -18,19 +18,19 @@ import type { V3 } from "@/three/layout";
 
 /**
  * 経費の 精算（ステージ id "keihi"。docs/design/25_生活のステージ2.md）だけで オフィスに 足す 物。
- * りささん（ヘンディさんの となり → 自分の 机の 横）・机の 上の カードの 履歴・もどって きた 申請書・手帳。
+ * りささん（ヘンディさんの となり → 自分の 机の 横）・机の 上の カードの 履歴・手帳。
  * 紙の 中身は 画面と 同じ データ（content/seikatsu/keihi.json）から 書く（必ず守るルール10）。
  */
 const sheetOf = (mode: string) => seikatsuPanelOf(mode)!.panel.view as SeikatsuSheet;
 
 export function KeihiParts() {
   const waiting = usePlay((s) => s.waitingFor);
-  const [paper, setPaper] = useState<"rireki" | "modori" | null>(null);
+  const [paper, setPaper] = useState(false);
   const [atDesk, setAtDesk] = useState(false);
   useEffect(
     () =>
       onFx((id) => {
-        if (id === "rireki" || id === "modori") setPaper(id);
+        if (id === "rireki") setPaper(true);
         if (id === "risa-tsukue") setAtDesk(true);
       }),
     [],
@@ -40,7 +40,7 @@ export function KeihiParts() {
     <>
       <DeskRisa at={atDesk ? KEIHI_RISA_DESK : KEIHI_RISA} />
 
-      {paper === "rireki" && (
+      {paper && (
         <>
           <Interactable
             id="rireki"
@@ -57,23 +57,6 @@ export function KeihiParts() {
           />
         </>
       )}
-      {paper === "modori" && (
-        <>
-          <Interactable
-            id="modori"
-            marker={[sx, sy + 0.32, sz]}
-            disabled={waiting !== "click:modori"}
-          >
-            <DeskSheet
-              title={t("keihi.modori")}
-              sheet={sheetOf("keihi:modori")}
-              band="#b0452e"
-              red={t("keihi.naosu")}
-            />
-          </Interactable>
-        </>
-      )}
-
       {/* 手帳（仕事で 行った 日の メモ） */}
       <CanvasPanel
         width={0.17}
