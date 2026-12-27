@@ -21,6 +21,7 @@ export function TipView({
   label = t("hud.tip"),
   testid = "tip",
   note,
+  ask = false,
 }: {
   tip: Tip;
   onClose: () => void;
@@ -29,7 +30,10 @@ export function TipView({
   testid?: string;
   /** ボタンの 上に 出す ひとこと（見つけた 数 など）。 */
   note?: ReactNode;
+  /** 先に 題（問い）だけを 出し、「答えを 見る」を 押すと 答えが 出る（日本の なぜ？）。 */
+  ask?: boolean;
 }) {
+  const [open, setOpen] = useState(!ask);
   const [en, setEn] = useState(false);
   const [imgOk, setImgOk] = useState(true);
   const speakBody = tip.more ? `${tip.text} ${tip.more}` : tip.text;
@@ -62,48 +66,68 @@ export function TipView({
             />
           )}
         </div>
-        <div className="flex flex-col gap-3">
-          <p className="text-xl leading-[2.2] font-bold">
-            <GlossText text={tip.text} />
+        {open ? (
+          <div className="flex flex-col gap-3" data-testid={`${testid}-body`}>
+            <p className="text-xl leading-[2.2] font-bold">
+              <GlossText text={tip.text} />
+            </p>
+            {tip.more && (
+              <p className="text-ink text-lg leading-[2.1] font-bold">
+                <GlossText text={tip.more} />
+              </p>
+            )}
+            {en ? (
+              <p className="text-cocoa text-sm font-bold" lang="en" data-testid={`${testid}-en`}>
+                {tip.en}
+              </p>
+            ) : null}
+          </div>
+        ) : (
+          <p className="flex-1 text-center text-xl leading-[2.2] font-bold">
+            <RubyText text={t("why.think")} />
           </p>
-          {tip.more && (
-            <p className="text-ink text-lg leading-[2.1] font-bold">
-              <GlossText text={tip.more} />
-            </p>
-          )}
-          {en ? (
-            <p className="text-cocoa text-sm font-bold" lang="en" data-testid={`${testid}-en`}>
-              {tip.en}
-            </p>
-          ) : null}
-        </div>
+        )}
       </div>
       {note}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
         <div className="flex flex-wrap items-center gap-2">
-          <SpeakButton text={speakBody} who="nexmax" testid={`${testid}-speak`} />
-          <button
-            type="button"
-            className="btn btn-sub min-h-11 px-4 pt-2.5 pb-1.5 text-sm"
-            onClick={() => setEn((v) => !v)}
-            aria-pressed={en}
-            data-testid={`${testid}-english`}
-          >
-            <RubyText text={t(en ? "hud.tipEnglishHide" : "hud.tipEnglish")} />
-          </button>
+          {open && (
+            <>
+              <SpeakButton text={speakBody} who="nexmax" testid={`${testid}-speak`} />
+              <button
+                type="button"
+                className="btn btn-sub min-h-11 px-4 pt-2.5 pb-1.5 text-sm"
+                onClick={() => setEn((v) => !v)}
+                aria-pressed={en}
+                data-testid={`${testid}-english`}
+              >
+                <RubyText text={t(en ? "hud.tipEnglishHide" : "hud.tipEnglish")} />
+              </button>
+            </>
+          )}
         </div>
         <div className="flex gap-2.5">
           <button
             type="button"
-            className="btn btn-primary min-h-11 px-6 pt-2.5 pb-1.5 text-base"
+            className={`btn ${open ? "btn-primary px-6" : "btn-sub px-4"} min-h-11 pt-2.5 pb-1.5 text-base`}
             onClick={() => {
               stopSpeak();
               onClose();
             }}
             data-testid={`${testid}-close`}
           >
-            <RubyText text={t("hud.ok")} />
+            <RubyText text={t(open ? "hud.ok" : "hud.close")} />
           </button>
+          {!open && (
+            <button
+              type="button"
+              className="btn btn-primary min-h-11 px-6 pt-2.5 pb-1.5 text-base"
+              onClick={() => setOpen(true)}
+              data-testid={`${testid}-answer`}
+            >
+              <RubyText text={t("why.answer")} />
+            </button>
+          )}
         </div>
       </div>
     </div>

@@ -487,7 +487,7 @@ test("受託：見積もり。要件定義の 保存が ある 時は、自分�
     return true;
   });
   await marinePanel(page, "yominaosu");
-  // メニュー → 案件の 資料
+  // メニュー → お客さまの 資料
   await expect.poll(async () => (await play(page)).panel).toBeNull();
   await page.getByTestId("hud-menu").click();
   await page.getByTestId("menu-marine").click();

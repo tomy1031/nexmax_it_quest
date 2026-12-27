@@ -97,6 +97,20 @@ test("町の 場所の ピンを 押すと カードが 出て、ずかんに �
     await page.getByTestId("why-close").click();
     await expect(page.getByTestId("why")).toHaveCount(0);
   }
+  // 日本の なぜ？は、問いだけが 先に 出る。「答えを 見る」を 押すと 答えが 出る（町の 場所は すぐ 全部 出る）
+  await quest(page, "emit", "click:why-post");
+  const why = page.getByTestId("why");
+  await expect(why).toContainText("ポストは");
+  await expect(page.getByTestId("why-body")).toHaveCount(0);
+  await expect(page.getByTestId("why-english")).toHaveCount(0);
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${SHOTS}/why-post-1-toi.png` });
+  await page.getByTestId("why-answer").click();
+  await expect(page.getByTestId("why-body")).toContainText("遠");
+  await expect(page.getByTestId("why-answer")).toHaveCount(0);
+  await page.screenshot({ path: `${SHOTS}/why-post-2-kotae.png` });
+  await page.getByTestId("why-close").click();
+  await expect(why).toHaveCount(0);
   // 寄り道なので、台本は 進まない
   expect(await waitingFor(page)).toBe(before);
 

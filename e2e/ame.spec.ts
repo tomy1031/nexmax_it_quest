@@ -238,6 +238,8 @@ test("雨の 朝を 最初から 最後まで 通す", async ({ page }) => {
           expect(tg).toEqual(expect.arrayContaining(["word-chien-shomeisho", "why-chien-web"]));
           await pressWord(page, "chien-shomeisho", w);
           await quest(page, "emit", "click:why-chien-web");
+          // 問いが 先に 出て、押すと 答えが 出る
+          await page.getByTestId("why-answer").click();
           await expect(page.getByTestId("why")).toContainText("ホームページ");
           await page.waitForTimeout(500);
           await page.screenshot({ path: `${SHOTS}/ame-why-chien-web.png` });
