@@ -69,10 +69,6 @@
           "text": "ここは 寮の 近くの スーパーです。"
         },
         {
-          "t": "tip",
-          "id": "supermarket"
-        },
-        {
           "t": "todo-add",
           "id": "buy-meat",
           "text": "とり肉を 買う"
@@ -138,68 +134,44 @@
         {
           "t": "say",
           "who": "nexmax",
-          "pose": "guide",
-          "text": "値段の 札を 読みましょう。"
+          "text": "札に「100g 198円」と 書いて あります。",
+          "pose": "guide"
         },
         {
           "t": "choice",
-          "prompt": "「100g 198円」は、どんな 意味ですか。",
+          "prompt": "この パックは、レジで いくらだと 思いますか。",
           "options": [
             {
-              "text": "1パックが 198円です。",
+              "text": "198円",
+              "correct": true,
               "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。198円は、100gの 値段です。"
-                },
                 {
                   "t": "say",
                   "who": "nexmax",
-                  "pose": "guide",
-                  "text": "札の「100g」を よく 見ましょう。"
+                  "text": "198円は、100gの 値段です。",
+                  "pose": "guide"
                 }
               ]
             },
             {
-              "text": "198gで 100円です。",
+              "text": "594円",
+              "correct": true,
               "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。「g」の 前の 数が 重さです。"
-                },
                 {
                   "t": "say",
                   "who": "nexmax",
-                  "pose": "guide",
-                  "text": "もう一度 札を 読みましょう。"
+                  "text": "パックの 重さも 見ましたね。",
+                  "pose": "guide"
                 }
               ]
-            },
-            {
-              "text": "100gで 198円です。",
-              "correct": true
             }
           ]
         },
         {
           "t": "say",
           "who": "nexmax",
-          "pose": "guide",
-          "text": "この パックは 300gです。594円です。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "listen",
-          "text": "山田さんは、1パック 198円だと 思いました。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "listen",
-          "text": "レジで 594円でした。びっくりです。"
+          "text": "この パックは 300gです。594円です。",
+          "pose": "guide"
         },
         {
           "t": "unfocus"
@@ -239,50 +211,14 @@
         {
           "t": "say",
           "who": "nexmax",
-          "pose": "guide",
-          "text": "「税抜」と「税込」も 読みましょう。"
+          "text": "でも、これは「税抜」の 値段です。",
+          "pose": "guide"
         },
         {
-          "t": "choice",
-          "prompt": "ヨーグルトを 2こ 買います。レジで いくら はらいますか。",
-          "options": [
-            {
-              "text": "300円",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。300円は 税抜の 値段です。"
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "pose": "guide",
-                  "text": "レジでは 税込の 値段を はらいます。"
-                }
-              ]
-            },
-            {
-              "text": "160円",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。160円は 1この 値段です。"
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "pose": "guide",
-                  "text": "2こ 買う ときの 値段を 見ましょう。"
-                }
-              ]
-            },
-            {
-              "text": "324円",
-              "correct": true
-            }
-          ]
+          "t": "say",
+          "who": "nexmax",
+          "text": "レジでは「税込」の 324円を はらいます。",
+          "pose": "guide"
         },
         {
           "t": "tip",
@@ -302,8 +238,8 @@
         {
           "t": "say",
           "who": "nexmax",
-          "pose": "cheer",
-          "text": "値段の 札が 読めましたね。"
+          "text": "値段が 2つ ある 札は、税込を 見ましょう。",
+          "pose": "cheer"
         }
       ]
     },
@@ -466,49 +402,62 @@
         },
         {
           "t": "choice",
-          "prompt": "「半額」の お弁当は、いくらですか。",
+          "prompt": "どうして、夕方に 安く すると 思いますか。",
           "options": [
             {
-              "text": "498円",
+              "text": "夕方は、お客さんが 少ないから",
+              "correct": true,
               "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。「半額」は、値段の 半分です。"
-                },
                 {
                   "t": "say",
                   "who": "nexmax",
-                  "pose": "guide",
-                  "text": "498円の 半分は いくらですか。"
+                  "text": "夕方は、仕事の 帰りの 人も 来ますよ。",
+                  "pose": "listen"
                 }
               ]
             },
             {
-              "text": "398円",
+              "text": "夜に なると、売れなく なるから",
+              "correct": true,
               "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。398円は「2割引」の 値段です。"
-                },
                 {
                   "t": "say",
                   "who": "nexmax",
-                  "pose": "guide",
-                  "text": "黄色い シールの 字を 読みましょう。"
+                  "text": "いい 予想です。店の 人の 気持ちですね。",
+                  "pose": "listen"
                 }
               ]
             },
             {
-              "text": "249円",
-              "correct": true
+              "text": "作って から 時間が たったから",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "そうですね。朝に 作った 物も あります。",
+                  "pose": "listen"
+                }
+              ]
             }
           ]
         },
         {
-          "t": "tip",
-          "id": "waribiki"
+          "t": "say",
+          "who": "nexmax",
+          "text": "お弁当は、今日の うちに 売りたい 物です。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "だから、夕方に 値段を 下げます。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "498円の 半分……249円です！"
         },
         {
           "t": "say",
@@ -558,37 +507,13 @@
           "text": "レジの 上の 札を 読みましょう。"
         },
         {
-          "t": "choice",
-          "prompt": "現金で はらいます。どの レジに 行きますか。",
-          "options": [
-            {
-              "text": "「セルフレジ」の レジ",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。ここは カードだけ 使えます。"
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "pose": "guide",
-                  "text": "札の 下の 字を 読みましょう。"
-                }
-              ]
-            },
-            {
-              "text": "「現金・カード」の レジ",
-              "correct": true
-            }
-          ]
+          "t": "say",
+          "who": "nexmax",
+          "text": "セルフレジは、カードだけです。",
+          "pose": "guide"
         },
         {
           "t": "unfocus"
-        },
-        {
-          "t": "tip",
-          "id": "self-regi"
         },
         {
           "t": "objective",

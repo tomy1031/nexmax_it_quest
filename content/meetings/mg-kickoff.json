@@ -247,32 +247,7 @@
       }
     ],
     "prompt": "これは いい 質問ですか。",
-    "examples": [
-      {
-        "id": "ex-short",
-        "who": "tanaka",
-        "text": "シフトは？",
-        "good": false,
-        "tip": "clear",
-        "reason": "不正解。短すぎます。「だれが 作りますか」まで 言いましょう。"
-      },
-      {
-        "id": "ex-hyo",
-        "who": "hendy",
-        "text": "シフト表は、だれが 作りますか。",
-        "good": true,
-        "tip": "clear",
-        "reason": "正解！「だれが」「何を」が 入って います。"
-      },
-      {
-        "id": "ex-kimeru",
-        "who": "yamada",
-        "text": "14分は、0分で いいですよね。",
-        "good": false,
-        "tip": "kiku",
-        "reason": "不正解。自分で 決めて います。「どう しますか」と 聞きましょう。"
-      }
-    ]
+    "examples": []
   },
   "result": {
     "stars": [3, 4, 5],

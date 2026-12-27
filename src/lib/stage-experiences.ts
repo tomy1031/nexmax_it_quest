@@ -6,6 +6,6 @@ export const isOptionalStageExperience = (stageId: string) =>
 export function experienceSkip(stageId: string, sectionId: string): "later" | "rain" | null {
   if (!sectionId) return null;
   if (isOptionalStageExperience(stageId)) return "later";
-  if (stageId === "ame" && (sectionId === "a01-kasa" || sectionId === "a02-street")) return "rain";
+  if (stageId === "ame" && sectionId === "a01-kasa") return "rain";
   return null;
 }

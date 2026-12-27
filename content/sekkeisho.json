@@ -1,5 +1,5 @@
 {
-  "$comment": "設計書を 自分で 書く（ステージ sekkei。台本の panel \"sekkeisho\" の mode hyo・mitsumori・kakunin）と、AIに わたす 所（ステージ review。mode ai）。設計は Duet の 設計_Aoba の 5・6。カードは 打ち合わせ（content/uchiawase.json の asks の sekkei）と 7月 12日の 電話から 来る。○✕は「数」と「必須・任意」だけ。メモの 行は 学生が 決めた 形（uchiawase.json の iken.kangae の sekkei）が 正しい 形なので ○✕を 付けない。preset の 数は 会社で 決まって いる ので はじめから 入って いる。",
+  "$comment": "設計書を 自分で 書く（ステージ sekkei。台本の panel \"sekkeisho\" の mode hyo・kakunin）と、AIに わたす 所（ステージ review。mode ai・ai-kiku）。設計は Duet の 設計_Aoba の 5・6。カードは 打ち合わせ（content/uchiawase.json の asks の sekkei）と 7月 12日の 電話から 来る。○✕は「数」だけ（必須・任意は はじめから 入って いる。5つとも 必須で、えらぶ 所が 無かった ため。2026-12-27）。メモの 行は 学生が 決めた 形（uchiawase.json の iken.kangae の sekkei）が 正しい 形なので ○✕を 付けない。preset の 数は 会社で 決まって いる ので はじめから 入って いる。",
   "hyo": {
     "no": "2.1",
     "title": "予約の フォーム",
@@ -20,16 +20,14 @@
         "label": "名前",
         "need": "hissu",
         "limit": { "kind": "preset", "text": "20文字まで" },
-        "riyu": { "rei": "だれの 予約か 分かる" },
-        "needFix": "不正解です。名前が ないと、だれの 予約か 分かりません。"
+        "riyu": { "rei": "だれの 予約か 分かる" }
       },
       {
         "id": "date",
         "label": "日",
         "need": "hissu",
         "limit": { "kind": "card", "from": "itsumade", "text": "明日から", "nashi": "—" },
-        "riyu": { "rei": "お菓子を、朝 作る", "from": "itsumade" },
-        "needFix": "不正解です。日が ないと、席を 用意できません。"
+        "riyu": { "rei": "お菓子を、朝 作る", "from": "itsumade" }
       },
       {
         "id": "time",
@@ -37,7 +35,6 @@
         "need": "hissu",
         "limit": { "kind": "card", "from": "jikan", "text": "10時〜18時" },
         "riyu": { "rei": "店は 夜 7時まで", "from": "jikan" },
-        "needFix": "不正解です。時間が ないと、いつ 来るか 分かりません。",
         "nai": { "who": "hendy", "lines": ["お客さまは、何時に 来ますか。"], "ask": "jikan" }
       },
       {
@@ -48,16 +45,14 @@
         "riyu": { "rei": "10人の テーブルが ない", "from": "denwa" },
         "ok": "正解です。電話の メモと 同じです。",
         "old": { "value": 10, "who": "hendy", "lines": ["昨日の 電話の メモを、見て ください。"] },
-        "fix": "不正解です。電話の メモの 数を 見ましょう。",
-        "needFix": "不正解です。人数が ないと、席を 決められません。"
+        "fix": "不正解です。電話の メモの 数を 見ましょう。"
       },
       {
         "id": "phone",
         "label": "電話",
         "need": "hissu",
         "limit": { "kind": "preset", "text": "13文字まで" },
-        "riyu": { "rei": "席が ない 時に 電話する", "from": "ippai" },
-        "needFix": "不正解です。電話が ないと、店から 連絡できません。"
+        "riyu": { "rei": "席が ない 時に 電話する", "from": "ippai" }
       },
       {
         "id": "memo",
@@ -102,34 +97,9 @@
       "ato": ["ほかにも あれば、聞いて ください。"]
     },
     "ladder": {
-      "words": ["hissu", "ninzu"],
-      "look": { "target": "sekkeisho-hyo", "text": "色の ない 所を 見ましょう。" },
+      "words": ["ninzu"],
+      "look": { "target": "sekkeisho-hyo", "text": "まだ 数が ない 所を 見ましょう。" },
       "near": "数が ない 所は、小川店長に 聞けます。"
-    }
-  },
-  "mitsumori": {
-    "$comment": "形は content/seiri.json の estimate と 同じ（前と 同じ 表）。2枚で 3日 ＋ 1日 ＝ 4日、4 × 50,000円 ＝ 200,000円。",
-    "lead": "前と 同じ 表です。自分で 出しましょう。",
-    "base": { "label": "前に 作った 会社の 紹介の ページ", "days": 2, "blocks": 4 },
-    "perDay": 50000,
-    "sizes": { "big": 3, "same": 2, "small": 1 },
-    "pages": [
-      { "id": "yoyaku", "icon": "📅", "label": "予約の ページ", "size": "big", "blocks": 6 },
-      { "id": "kakunin", "icon": "🔎", "label": "予約の 確認ページ", "size": "small", "blocks": 2 }
-    ],
-    "answer": { "days": 4, "yen": 200000 },
-    "ok": "正解です。4日で、200,000円です。",
-    "fixDays": "不正解です。2枚の 日数を 足しましょう。",
-    "fixYen": "不正解です。日数に、1日の 値段を かけましょう。",
-    "ladder": {
-      "words": ["kijun", "nissu"],
-      "look": { "target": "seiri-base", "text": "左の 基準の ページと、長さを くらべましょう。" },
-      "near": "大きい ページは 3日、小さい ページは 1日です。"
-    },
-    "ladderTotal": {
-      "words": ["gokei", "kingaku"],
-      "look": { "target": "seiri-table", "text": "表の 日数を、全部 足しましょう。" },
-      "near": "合計の 日数に、1日の 値段を かけます。"
     }
   },
   "kakunin": {

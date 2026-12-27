@@ -1,3 +1,5 @@
+import { REMOVED_SECTIONS } from "@/lib/section-removed";
+
 /**
  * あとから 分けた 場面。入社式の 会場（s15-hall）は、2026-12-22 に 3つに 分けた（docs/design/01_ステージ1.md）。
  * 分ける 前に 終えた 人の 記録には、新しい 場面の 印が 無い。分けた 後ろの 場面（next）に 入って いれば、
@@ -14,7 +16,7 @@ const SPLITS: Readonly<Record<string, Split | readonly Split[]>> = {
   // 会う 前の 準備の あとに、金曜の「ミーティングの 練習」を 足した（2026-12-23。§11）
   // はじめに「パン屋の 悩みを 聞く」を 足した（2026-12-25。docs/design/16_社長の話.md §12）
   youken: [
-    { from: "s01-mail", added: ["s00-panya"], next: "s02-rule" },
+    { from: "s01-mail", added: ["s00-panya"], next: "s03-keisan" },
     { from: "s04-research", added: ["s04b-renshu"], next: "s05-meeting" },
   ],
   stage1: { from: "s15-hall", added: ["s15-shacho", "s15-jiko"], next: "s16-jugyo" },
@@ -44,15 +46,13 @@ const RENAMES: Readonly<
 > = {
   denwa: {
     done: { "s01-denwa": "s02-denwa", "s02-memo": "s03-memo", "s03-modoru": "s04-modoru" },
-    before: { "s01-denwa": ["s01-orei"] },
-    resume: { "s01-denwa": "s01-orei", "s02-memo": "s03-memo", "s03-modoru": "s04-modoru" },
+    before: {},
+    resume: { "s01-denwa": "s02-denwa", "s02-memo": "s03-memo", "s03-modoru": "s04-modoru" },
   },
   // 「読む」から「書く」に 中身が 全部 変わった。途中の 人は はじめから
   sekkei: {
     done: {
       "s01-ticket": "s01-hyo",
-      "s02-yomu": "s02-ticket",
-      "s03-awanai": "s03-mitsumori",
       "s04-naosu": "s04-kakunin",
     },
     before: {},
@@ -82,7 +82,8 @@ const RENAMES: Readonly<
 
 /** 保存して ある「つづきの 場面」の id を、今の 台本の id に 直す（変わって いなければ そのまま）。 */
 export function renamedSection(stageId: string, sectionId: string): string {
-  return RENAMES[stageId]?.resume[sectionId] ?? sectionId;
+  const id = RENAMES[stageId]?.resume[sectionId] ?? sectionId;
+  return REMOVED_SECTIONS[stageId]?.[id] ?? id;
 }
 
 function withRenamed(stageId: string, done: readonly string[]): readonly string[] {
@@ -121,10 +122,8 @@ export function withSplitSections(
 export const ADDED_LATER: Readonly<Record<string, readonly string[]>> = {
   // 家での そなえ（2026-12-23。docs/design/08_ランチと飲み会.md §5-6）
   bosai: ["s05-ie"],
-  // 本人限定受取・置き配（2026-12-23。§5-7）
-  yubin: ["s05-honnin", "s06-okihai"],
-  // 社内コンペの 練習（2026-12-23。docs/design/24_レクチャーの時間.md §11）
-  "ido-kikaku": ["s04-renshu"],
+  // 置き配（2026-12-23。§5-7）
+  yubin: ["s06-okihai"],
   // お店からの ビデオ（2026-12-24）
   shogai: ["s07-video"],
 };

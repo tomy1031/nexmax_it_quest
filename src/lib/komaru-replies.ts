@@ -1,7 +1,7 @@
 import { normalizeJa } from "@/lib/voice-check";
 
 /**
- * 練習の 相手が 困らせる 3つ（面接・ミーティング・社内コンペ）の「もう 1回」と 本番の 答えの 見かた
+ * 練習の 相手が 困らせる 所（面接・ミーティング）の「もう 1回」と、本番（社内コンペも）の 答えの 見かた
  * （docs/design/24_レクチャーの時間.md §11）。正しい 言いかえを 落とさない ことを 先に する。
  * 止めるのは、反対の 意味の 文・聞かれた ことと ちがう 文だけ。
  */
@@ -66,32 +66,6 @@ export function tellsSource(text: string): boolean {
   });
 }
 
-/** 「あなたは、どう 思いますか。」: 自分の 気持ち・考え。「分かりません」だけは もう 1回。 */
-function tellsThought(text: string): boolean {
-  const all = normalizeJa(text);
-  if (/(?:何|なに)も(?:思い|おもい)ません/.test(all)) return false;
-  return sentences(text).some(
-    ({ raw, s }) =>
-      s.length >= 5 &&
-      !DONT_KNOW.test(s) &&
-      !/^(?:(?:私|わたし)は)?(?:そう)?と?(?:思い|おもい)ます$/.test(s) &&
-      !/か[。?？\s]*$/.test(raw) &&
-      /(?:思|おも|考え|かんがえ|感じ|かんじ|好き|すき|ほしい|欲しい|たいです|きれい|すごい|すばらし|素晴らし|大切|たいせつ|楽し|たのし|面白|おもしろ|いいです|感動|かんどう)/.test(
-        s,
-      ),
-  );
-}
-
-/** 「今度の 仕事は、どの タイプですか。」: SESと 言えば よい。ほかの タイプだと 言って いる 文は もう 1回（docs/design/24 §12-2）。 */
-function saysSes(text: string): boolean {
-  const all = normalizeJa(text);
-  return (
-    /(?:ses|えすいえす)/.test(all) &&
-    !/(?:ses|えすいえす)(?:では|じゃ)(?:ない|ありません)/.test(all) &&
-    !/(?:受託|じゅたく|自社|じしゃ)(?:開発|かいはつ)?です/.test(all)
-  );
-}
-
 /** この 会話だけ 見る。undefined は、いつもの 見かたの まま。 */
 export function judgeKomaruReply(id: string, step: number, text: string): boolean | undefined {
   switch (id) {
@@ -106,12 +80,8 @@ export function judgeKomaruReply(id: string, step: number, text: string): boolea
         MONEY.test(normalizeJa(text)) &&
         /(?:沢田|さわだ|部長|ぶちょう)/.test(normalizeJa(text))
       );
-    case "compe-renshu-mou":
-      return step === 0 ? tellsSource(text) : tellsThought(text);
     case "ses-doushite":
       return /(?:どうして(?!も)|なぜ|何故|なんで|何で|理由|りゆう)/.test(normalizeJa(text));
-    case "ses-dore":
-      return saysSes(text);
     default:
       return undefined;
   }

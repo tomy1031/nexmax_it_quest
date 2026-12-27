@@ -251,7 +251,7 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   ["content/word-sets.json", wordSetsFile],
   // IDO の スマホの 画面（docs/design/19_案件の構成.md §23-3）
   ["content/ido.json", idoFile],
-  // 宿題の 材料（スキット・書き取り・まとめの テスト。docs/design/04_ことばと読む補助.md §13）
+  // 宿題の 材料（スキット・まとめの テスト。docs/design/04_ことばと読む補助.md §13）
   ["content/homework.json", homeworkFile],
   // お客さまの 会社の 名前（仮の 名前。台本の %client%）
   ["content/clients.json", clientsFile],
@@ -1015,8 +1015,6 @@ const TEST_SKIP = new Set([
     }
     if (data.kakunin.mine === data.kakunin.other)
       errors.push(`${path}: kakunin の mine と other が 同じ`);
-    if (data.kakunin.choice.options.filter((o) => o.ok).length !== 1)
-      errors.push(`${path}: kakunin の choice の 正解が 1つで ない`);
   }
   collect(readJson(path), path, undefined, TEST_SKIP);
 }
@@ -1055,8 +1053,6 @@ const YOUKEN_SKIP = new Set([
     // 会社の 名前は clients.json の 1か所だけ（ほかの 文は %client%）
     if (name && JSON.stringify(readJson(path)).includes(name))
       errors.push(`${path}: 会社の 名前を 直接 書いて いる（%client% に する）`);
-    for (const q of data.rule.questions)
-      if (q.answer >= q.options.length) errors.push(`${path}: ${q.id} の answer が 選択肢に 無い`);
     const ids = new Set(data.keisan.people.map((p) => p.id));
     for (const id of data.keisan.matome.people)
       if (!ids.has(id)) errors.push(`${path}: matome の ${id} が people に 無い`);
@@ -1153,7 +1149,6 @@ const marineListens: { at: string; id: string }[] = [];
   if (data) {
     parsed.set(path, data);
     const docIds = new Set(data.docs.map((d) => d.id));
-    const gamenIds = new Set(data.gamen.map((g) => g.id));
     const roundIds = new Set(data.poker.rounds.map((r) => r.id));
     const wordIds = new Set(
       (readJson("content/words.json") as { words: { id: string }[] }).words.map((w) => w.id),
@@ -1175,10 +1170,6 @@ const marineListens: { at: string; id: string }[] = [];
           for (const c of st.cards)
             if (c.to.some((x) => !cols.has(x))) errors.push(`${at} の「${c.id}」の 列が 無い`);
         }
-        if (st.kind === "araidashi")
-          for (const r of st.rows)
-            for (const x of r.answers)
-              if (!gamenIds.has(x)) errors.push(`${at} の 画面「${x}」が 無い`);
         if (st.kind === "poker")
           for (const x of st.rounds)
             if (!roundIds.has(x)) errors.push(`${at} の 回「${x}」が 無い`);
@@ -1276,8 +1267,8 @@ const TICKET_SKIP = new Set([
     const results = new Set(data.results.map((r) => r.id));
     if (results.size !== data.results.length) errors.push(`${path}: 結果の id が 重なる`);
     for (const k of ["mita", "kangaeta"] as const)
-      if (data.wakeru.chips.filter((c) => c.kind === k).length < 2)
-        errors.push(`${path}: 分ける 札の「${k}」が 2つより 少ない`);
+      if (!data.wakeru.chips.some((c) => c.kind === k))
+        errors.push(`${path}: 分ける 札の「${k}」が 無い`);
   }
   collect(readJson(path), path, undefined, TICKET_SKIP);
 }
@@ -1365,12 +1356,12 @@ const TICKET_SKIP = new Set([
   const data = check(path, yukyuFile);
   if (data) {
     parsed.set(path, data);
-    // 休める 日が need と 同じ 数 ない と、申請の 日が 決まらない
+    // 休める 日が need より 多く ないと、学生が 自分で 選べない
     const free = [1, 2, 3, 4, 5].filter(
       (d) => !data.yotei.rows.some((r) => r.busy.some((b) => b.day === d && b.why)),
     );
-    if (free.length !== data.yotei.need)
-      errors.push(`${path}: 休める 日が ${free.length}日（${data.yotei.need}日 要る）`);
+    if (free.length <= data.yotei.need)
+      errors.push(`${path}: 休める 日が ${free.length}日（${data.yotei.need}日より 多く 要る）`);
     if (4 + data.grant.months > 12)
       errors.push(
         `${path}: 有給が もらえる 月が 年を こえる（入社 4月 + ${data.grant.months}か月）`,
@@ -1380,7 +1371,7 @@ const TICKET_SKIP = new Set([
     readJson(path),
     path,
     undefined,
-    new Set(["$comment", "grant", "noticeDays", "id", "icon", "color", "day", "need"]),
+    new Set(["$comment", "grant", "id", "icon", "color", "day", "need"]),
   );
 }
 // メールの 予定の 表（calendar）が ある こと
@@ -2308,14 +2299,10 @@ for (const [path, data] of parsed) {
           `content/homework.json: スキット「${sk.id}」（第${sk.week}週）に「報告・連絡・相談」が 出る`,
         );
     });
+    // 「半年」とは 言わない（オープニングや 途中の 宿題では 長さを 言わない）
+    if ([sk.title, sk.scene, ...sk.lines.map((l) => l.text)].some((x) => x.includes("半年")))
+      errors.push(`content/homework.json: スキット「${sk.id}」に「半年」が 出る`);
   }
-  for (const d of hw?.dictations ?? [])
-    d.lines.forEach((l, i) => {
-      if (len30(l) > SAY_MAX)
-        errors.push(
-          `content/homework.json: 書き取り「${d.id}」の ${i + 1}文目が ${SAY_MAX}字を こえる`,
-        );
-    });
   for (const m of hw?.summaries ?? []) {
     if (!m.sets && !m.upTo)
       errors.push(`content/homework.json: まとめの テスト「${m.id}」に sets か upTo が 要る`);
@@ -2327,41 +2314,6 @@ for (const [path, data] of parsed) {
       if (!setIds.has(id))
         errors.push(`content/homework.json: まとめの テスト「${m.id}」の セット「${id}」が 無い`);
   }
-  // 声で 言う（1分）の 質問（docs/design/04_ことばと読む補助.md §14）
-  const speakIds = new Set<string>();
-  for (const k of hw?.speaks ?? []) {
-    if (speakIds.has(k.id))
-      errors.push(`content/homework.json: 声で 言う「${k.id}」が 重なって いる`);
-    speakIds.add(k.id);
-    const qids = new Set<string>();
-    for (const q of k.questions) {
-      if (qids.has(q.id))
-        errors.push(
-          `content/homework.json: 声で 言う「${k.id}」の 質問「${q.id}」が 重なって いる`,
-        );
-      qids.add(q.id);
-      if (len30(q.ask) > SAY_MAX)
-        errors.push(
-          `content/homework.json: 声で 言う「${k.id}」の「${q.id}」が ${SAY_MAX}字を こえる`,
-        );
-    }
-  }
-  // 「半年」と 言って よいのは、いちばん 最後の 週の 声で 言うだけ（§15。オープニングや 途中の 宿題では 言わない）
-  const lastWeek = Math.max(0, ...(hw?.speaks ?? []).map((k) => k.week));
-  const halfYear = [
-    ...(hw?.skits ?? []).flatMap((sk) => [
-      [`スキット「${sk.id}」`, [sk.title, sk.scene, ...sk.lines.map((l) => l.text)]] as const,
-    ]),
-    ...(hw?.dictations ?? []).map((d) => [`書き取り「${d.id}」`, d.lines] as const),
-    ...(hw?.speaks ?? [])
-      .filter((k) => k.week !== lastWeek)
-      .map((k) => [`声で 言う「${k.id}」`, [k.title, ...k.questions.map((q) => q.ask)]] as const),
-  ];
-  for (const [where, list] of halfYear)
-    if (list.some((x) => x.includes("半年")))
-      errors.push(
-        `content/homework.json: ${where}に「半年」が 出る（最後の 週の 声で 言うだけに する）`,
-      );
   // どの 文にも 出て こない ことばは、押す 所が 無い（注意だけ）
   const all = texts
     .filter((x) => !/^content\/(words|dict)\.json/.test(x.where))

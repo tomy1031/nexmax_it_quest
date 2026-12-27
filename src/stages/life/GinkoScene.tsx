@@ -560,11 +560,6 @@ export function GinkoScene() {
         size={[0.24, 0.12, 0.14]}
       />
       <mesh geometry={envelope} material={FLAT} position={ENVELOPE_POS} raycast={() => null} />
-      <WhySpot
-        why="card-mail"
-        position={[ENVELOPE_POS[0], ENVELOPE_POS[1] + 0.03, ENVELOPE_POS[2]]}
-        size={[0.26, 0.08, 0.14]}
-      />
       <Interactable
         id="pinpad"
         approach={[W3_STAND[0], W3_STAND[2]]}

@@ -90,7 +90,7 @@ test("管理者の 画面に クラスの 進み具合が 出て、今日は こ
         r({
           profile_id: "p1",
           display_name: "ソク",
-          section_id: "s02-nmchat",
+          section_id: "s00-yoru",
           started_at: ago(34),
           finished_at: ago(20),
           updated_at: ago(20),
@@ -146,8 +146,8 @@ test("管理者の 画面に クラスの 進み具合が 出て、今日は こ
   await expect(dara).not.toContainText("💡");
   await expect(dara).not.toContainText("✕");
   const rina = page.getByTestId("admin-class-row").filter({ hasText: "リナ" });
-  // ステージ1の 節の 数（s16-jugyo・s17-fukuso と、前の 日の 夜 s00-yoru を 足して、入社式の 会場を 3つに 分けて 20）
-  await expect(rina.locator('[data-state="none"]')).toHaveCount(20);
+  // ステージ1の 節の 数（2026-12-27 の 見直しで 5つ 減らして 15）
+  await expect(rina.locator('[data-state="none"]')).toHaveCount(15);
 
   // 止まって いる 人: ソク（12分）だけ。ダラ（1分）は 出ない
   const stuck = page.getByTestId("admin-class-stuck-item");
@@ -167,16 +167,16 @@ test("管理者の 画面に クラスの 進み具合が 出て、今日は こ
   await page.waitForTimeout(300);
   await page.getByTestId("admin-class").screenshot({ path: `${SHOTS}/teacher-class.png` });
 
-  // 今日は ここまで: ステージ1を s12 まで にして 保存
+  // 今日は ここまで: ステージ1を s10 まで にして 保存
   await page.getByTestId("admin-tab-settings").click();
-  await page.getByTestId("admin-lock-stage1").selectOption("s12-train-chuo");
+  await page.getByTestId("admin-lock-stage1").selectOption("s10-hommachi");
   await page.getByTestId("admin-lock-save").click();
   await expect(page.getByTestId("admin-lock-message")).toBeVisible();
   const saved = await page.evaluate(
     () =>
       (window as unknown as { __fakeProgress: { openUntil: unknown } }).__fakeProgress.openUntil,
   );
-  expect(saved).toEqual({ stage1: "s12-train-chuo" });
+  expect(saved).toEqual({ stage1: "s10-hommachi" });
   await page.getByTestId("admin-lock").screenshot({ path: `${SHOTS}/teacher-lock-admin.png` });
 
   expect(errors).toEqual([]);
@@ -189,33 +189,33 @@ test("今日は ここまでで 止まり、先生が 開けると 進む。進�
   await page.addInitScript(() => {
     (window as unknown as { __fakeProgress: unknown }).__fakeProgress = {
       rows: [],
-      openUntil: { stage1: "s12-train-chuo" },
+      openUntil: { stage1: "s10-hommachi" },
     };
   });
   await setupStudent(page);
 
-  await page.goto("/stage/stage1?fast=1&from=s12-train-chuo");
+  await page.goto("/stage/stage1?fast=1&from=s10-hommachi");
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
 
-  // s12 を 終わりまで 進める（電車の ドアは 合図で 押す）→ s13 の 入口で 止まる
+  // s10 を 終わりまで 進める（中央線の 階段は 合図で 押す）→ s13 の 入口で 止まる
   const lock = page.getByTestId("lock");
   for (let i = 0; i < 120; i += 1) {
     const p = await play(page);
     if (p.lock) break;
     if (p.wordPreview || p.wordCheck) await quest(page, "closeWords");
     else if (p.line || p.verdict) await quest(page, "advance");
-    else if (p.waitingFor === "click:door") await quest(page, "emit", "click:door");
+    else if (p.waitingFor === "click:stairs-C") await quest(page, "emit", "click:stairs-C");
     await page.waitForTimeout(250);
   }
   await expect(lock).toBeVisible();
   expect((await play(page)).lock?.sectionId).toBe("s13-awaza");
-  expect((await play(page)).sectionId).toBe("s12-train-chuo");
+  expect((await play(page)).sectionId).toBe("s10-hommachi");
 
   // 場面の 始めと 終わりが 送られた（s13 は まだ 送られない）
   let rows = await sentRows(page);
-  const s12 = rows.filter((r) => r.section_id === "s12-train-chuo");
-  expect(s12.some((r) => r.finished_at === null && r.started_at === null)).toBe(true);
-  expect(s12.some((r) => r.finished_at !== null)).toBe(true);
+  const s10 = rows.filter((r) => r.section_id === "s10-hommachi");
+  expect(s10.some((r) => r.finished_at === null && r.started_at === null)).toBe(true);
+  expect(s10.some((r) => r.finished_at !== null)).toBe(true);
   expect(rows.some((r) => r.section_id === "s13-awaza")).toBe(false);
 
   await page.waitForTimeout(400);

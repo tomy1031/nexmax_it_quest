@@ -199,7 +199,8 @@
           "min": 2,
           "must": ["エラー", "予約", "ボタン", "おわび", "お詫び", "不具合", "障害", "報告"],
           "good": [],
-          "check": "Is the [subject] a short, clear email subject line that says this email is about the reservation button error (an apology or report about it)?"
+          "check": "Is the [subject] a short, clear email subject line that says this email is about the reservation button error (an apology or report about it)?",
+          "given": "予約の ボタンの エラーに ついて"
         },
         {
           "id": "atena",
@@ -212,7 +213,8 @@
             ["Aoba", "AOBA", "aoba", "あおば", "アオバ", "株式会社"],
             ["山本", "やまもと"]
           ],
-          "check": "Is the [atena] a correct business-email addressee line: the client's company name (Aoba) and the person's name (Yamamoto) followed by -sama (様), not -san?"
+          "check": "Is the [atena] a correct business-email addressee line: the client's company name (Aoba) and the person's name (Yamamoto) followed by -sama (様), not -san?",
+          "given": "Aoba株式会社 山本様"
         },
         {
           "id": "nanori",
@@ -222,7 +224,8 @@
           "min": 4,
           "must": ["です", "申します", "と申し", "でございます"],
           "good": [["ネクストメイク", "ねくすとめいく", "NextMake", "nextmake"]],
-          "check": "Does the [nanori] sentence politely introduce the writer with their company name (ネクストメイク) and their own name (for example ending in desu or to moushimasu)?"
+          "check": "Does the [nanori] sentence politely introduce the writer with their company name (ネクストメイク) and their own name (for example ending in desu or to moushimasu)?",
+          "given": "ネクストメイクの %name%です。"
         },
         {
           "id": "owabi",
@@ -308,7 +311,8 @@
           "min": 4,
           "must": ["お願い", "おねがい"],
           "good": [["いたします", "申し上げます"]],
-          "check": "Is the [musubi] a proper polite closing line of a Japanese business email (yoroshiku onegai itashimasu is best; yoroshiku onegai shimasu is a little less formal)?"
+          "check": "Is the [musubi] a proper polite closing line of a Japanese business email (yoroshiku onegai itashimasu is best; yoroshiku onegai shimasu is a little less formal)?",
+          "given": "よろしく お願いいたします。"
         }
       ],
       "casual": [
@@ -345,7 +349,7 @@
       "id": "aoba-nittei",
       "title": "打ち合わせの 日程の メール",
       "ask": "候補日を 3つ 書いて、山本社長に 送りましょう。",
-      "context": "The learner (JLPT N5-N4) is a new employee at ネクストメイク, a Japanese IT company. Their senior Hendy and President Yamamoto of Aoba株式会社 (a client, a matcha cafe company) need a one-hour meeting next week about the reservation screen of Aoba's website. The learner checked both calendars and now writes the email that proposes three candidate dates. The greeting, self-introduction and purpose lines are already written; the learner writes the subject, the addressee line, the three candidate dates (checked by rules, not by you) and the closing line.",
+      "context": "The learner (JLPT N5-N4) is a new employee at ネクストメイク, a Japanese IT company. Their senior Hendy and President Yamamoto of Aoba株式会社 (a client, a matcha cafe company) need a one-hour meeting next week about the reservation screen of Aoba's website. The learner checked both calendars and now writes the email that proposes three candidate dates. Everything else is already written; the learner writes only the three candidate dates (checked by rules, not by you).",
       "to": {
         "name": "山本社長（Aoba）",
         "address": "yamamoto@aoba.example"
@@ -374,6 +378,7 @@
           "id": "subject",
           "label": "件名",
           "frame": "〜の 〜の ご相談",
+          "given": "予約の ページの 打ち合わせの 日程の ご相談",
           "fix": "件名だけで 用件が 分かるように、何の 日程かを 書きましょう（〜の 〜の ご相談）。",
           "min": 4,
           "must": ["打ち合わせ", "打合せ", "会議", "ミーティング", "日程", "予約"],
@@ -384,6 +389,7 @@
           "id": "atena",
           "label": "宛名",
           "frame": "会社の 名前 〇〇様",
+          "given": "Aoba株式会社 山本様",
           "fix": "宛名は「会社の 名前 〇〇様」の 形に しましょう。お客さまには「さん」では なく「様」です。",
           "min": 3,
           "must": ["様", "さま"],
@@ -442,6 +448,7 @@
           "id": "musubi",
           "label": "結び",
           "frame": "よろしく 〜。",
+          "given": "よろしく お願いいたします。",
           "fix": "結びは「よろしく 〜。」の 形で 書きましょう。「いたします」は、もっと ていねいです。",
           "min": 4,
           "must": ["お願い", "おねがい"],
@@ -469,7 +476,7 @@
       "id": "aoba-mitsumori",
       "title": "採用ページの 見積もりの メール",
       "ask": "宛先を 選んで、見積もりを 山本社長に 送りましょう。",
-      "context": "The learner (JLPT N5-N4) is a new employee at ネクストメイク, a Japanese IT company. The team organized what President Yamamoto of Aoba株式会社 (a client, a matcha cafe company) wants on the recruiting web page and counted the pages: 4 pages, 8 days, 400,000 yen. Now the learner emails the estimate. The greeting, self-introduction and the estimate lines are already written; the learner writes the subject, the addressee line and the closing line.",
+      "context": "The learner (JLPT N5-N4) is a new employee at ネクストメイク, a Japanese IT company. The team organized what President Yamamoto of Aoba株式会社 (a client, a matcha cafe company) wants on the recruiting web page and counted the pages: 4 pages, 8 days, 400,000 yen. Now the learner emails the estimate. Everything else is already written; the learner chooses the address and writes only the addressee line.",
       "to": {
         "name": "山本社長（Aoba）",
         "address": "yamamoto@aoba.example"
@@ -520,6 +527,7 @@
           "id": "subject",
           "label": "件名",
           "frame": "〜の お見積もり",
+          "given": "採用ページの お見積もり",
           "fix": "件名だけで 用件が 分かるように、何の 見積もりかを 書きましょう（〜の お見積もり）。",
           "min": 4,
           "must": ["見積", "みつもり"],
@@ -555,6 +563,7 @@
           "id": "musubi",
           "label": "結び",
           "frame": "よろしく 〜。",
+          "given": "よろしく お願いいたします。",
           "fix": "結びは「よろしく 〜。」の 形で 書きましょう。「いたします」は、もっと ていねいです。",
           "min": 4,
           "must": ["お願い", "おねがい"],
@@ -594,124 +603,6 @@
         "subject": "採用ページの お見積もり",
         "atena": "Aoba株式会社 山本様",
         "musubi": "よろしく お願いいたします。"
-      }
-    },
-    {
-      "id": "mg-yoken",
-      "title": "要件定義書を 送る メール",
-      "ask": "要件定義書を 森本さんに 送りましょう。",
-      "context": "The learner (JLPT N5-N4) is a new employee at ネクストメイク, a Japanese IT company. After a meeting with Morimoto of %client% (a client; a company that sends people to many places to work) the learner made a one-page requirements document (要件定義書) for a new attendance and shift system. Now the learner emails it and asks Morimoto to check whether it is right. The greeting, self-introduction and closing are already written; the learner writes the subject, the addressee line and the request.",
-      "to": {
-        "name": "森本さん（%client%）",
-        "address": "morimoto@mg-staff.example"
-      },
-      "attach": {
-        "title": "要件定義書（1枚）",
-        "lines": [
-          "目的",
-          "する こと・しない こと",
-          "機能（必ず・できれば・あとで）",
-          "決まり（予算 3,000,000円まで・12月 1日から）"
-        ]
-      },
-      "from": "intern@nextmake.example",
-      "preset": [
-        {
-          "after": "atena",
-          "label": "あいさつ",
-          "text": "いつも お世話に なって おります。"
-        },
-        {
-          "after": "atena",
-          "label": "名乗り",
-          "text": "ネクストメイクの %name%です。"
-        },
-        {
-          "after": "yotei",
-          "label": "結び",
-          "text": "よろしく お願いいたします。"
-        }
-      ],
-      "fields": [
-        {
-          "id": "subject",
-          "label": "件名",
-          "frame": "〜を お送りします",
-          "fix": "件名だけで 用件が 分かるように、「要件定義書」を 書きましょう。",
-          "min": 4,
-          "must": ["要件", "ようけん"],
-          "good": [["定義書", "ていぎしょ", "確認", "かくにん", "送", "おくり", "件"]],
-          "check": "Is the [subject] a short, clear email subject line that tells the client it is about the requirements document (for example: 要件定義書のご確認, 要件定義書をお送りします)?"
-        },
-        {
-          "id": "atena",
-          "label": "宛名",
-          "frame": "会社の 名前 〇〇様",
-          "fix": "宛名は「会社の 名前 〇〇様」の 形に しましょう。お客さまには「さん」では なく「様」です。",
-          "min": 3,
-          "must": ["様", "さま"],
-          "good": [["森本", "もりもと"]],
-          "check": "Is the [atena] a correct business-email addressee line with the person's name (Morimoto) followed by -sama (様), not -san? The company name (%client%) before it is good but not required."
-        },
-        {
-          "id": "yotei",
-          "label": "お願い",
-          "frame": "〜を 送ります。〜か、見て ください。",
-          "fix": "「要件定義書を 送ります。合って いるか、確認を お願いします。」の 形で 書きましょう。",
-          "min": 8,
-          "must": [
-            "確認",
-            "かくにん",
-            "見て",
-            "みて",
-            "読んで",
-            "よんで",
-            "ご覧",
-            "ごらん",
-            "教えて",
-            "おしえて",
-            "チェック",
-            "確かめ",
-            "たしかめ",
-            "返事",
-            "へんじ"
-          ],
-          "good": [["お願い", "おねがい", "ください", "下さい", "いただ", "くださ"]],
-          "check": "Does the [yotei] politely ask the client to look at / check the requirements document (for example: 要件定義書を送ります。合っているか、ご確認をお願いします。)?"
-        }
-      ],
-      "casual": [
-        "了解",
-        "りょうかい",
-        "っす",
-        "じゃ、",
-        "じゃあ",
-        "またね",
-        "だよ",
-        "おつかれ",
-        "お疲れ",
-        "オッケー",
-        "OK",
-        "どうも"
-      ],
-      "model": {
-        "subject": "要件定義書を お送りします",
-        "atena": "%client% 森本様",
-        "yotei": "要件定義書を お送りします。合って いるか、ご確認を お願いいたします。"
-      },
-      "signature": ["ネクストメイク", "%name%"],
-      "reply": {
-        "who": "森本さん（%client%）",
-        "address": "morimoto@mg-staff.example",
-        "body": [
-          "ネクストメイク",
-          "%name%様",
-          "%client%の 森本です。",
-          "要件定義書を、沢田と いっしょに 読みました。",
-          "これで よいです。",
-          "よろしく お願いいたします。",
-          "%client% 森本"
-        ]
       }
     },
     {
@@ -796,7 +687,8 @@
           "good": [
             ["システム", "勤怠", "機能", "要件", "画面", "について", "5つ", "５つ", "件", "シフト"]
           ],
-          "check": "Is the [subject] a short, clear subject line that says it is about questions or a confirmation on the attendance system?"
+          "check": "Is the [subject] a short, clear subject line that says it is about questions or a confirmation on the attendance system?",
+          "given": "システムの 機能の 質問"
         },
         {
           "id": "atena",
@@ -806,7 +698,8 @@
           "min": 3,
           "must": ["様", "さま"],
           "good": [["森本", "もりもと"]],
-          "check": "Is the [atena] a correct business-email addressee line with the person's name (Morimoto) followed by -sama (様), not -san? The company name (%client%) before it is good but not required."
+          "check": "Is the [atena] a correct business-email addressee line with the person's name (Morimoto) followed by -sama (様), not -san? The company name (%client%) before it is good but not required.",
+          "given": "%client% 森本様"
         },
         {
           "id": "hokoku",
@@ -921,7 +814,8 @@
           "good": [
             ["システム", "勤怠", "送", "おくり", "件", "案", "について", "お見積", "ご確認"]
           ],
-          "check": "Is the [subject] a short, clear subject line that tells the client it is the estimate?"
+          "check": "Is the [subject] a short, clear subject line that tells the client it is the estimate?",
+          "given": "勤怠の システムの お見積もり"
         },
         {
           "id": "atena",
@@ -931,7 +825,8 @@
           "min": 3,
           "must": ["様", "さま"],
           "good": [["森本", "もりもと"]],
-          "check": "Is the [atena] a correct business-email addressee line with the person's name (Morimoto) followed by -sama (様), not -san? The company name (%client%) before it is good but not required."
+          "check": "Is the [atena] a correct business-email addressee line with the person's name (Morimoto) followed by -sama (様), not -san? The company name (%client%) before it is good but not required.",
+          "given": "%client% 森本様"
         },
         {
           "id": "hokoku",

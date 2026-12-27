@@ -152,49 +152,6 @@
       ]
     },
     {
-      "id": "a02-street",
-      "chapter": 1,
-      "title": "雨の 道",
-      "scene": "street-rain",
-      "spawn": "home-door",
-      "beats": [
-        {
-          "t": "wear",
-          "outfit": "office"
-        },
-        {
-          "t": "say",
-          "who": "me",
-          "text": "すごい 雨……。くつが ぬれる。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "みんな 傘を さして 歩いて います。",
-          "pose": "guide"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "今日は 信号が 青です。そのまま 行きましょう。",
-          "pose": "guide"
-        },
-        {
-          "t": "objective",
-          "text": "メトロの 入口まで 行こう",
-          "target": "metro-entrance",
-          "hints": ["道を まっすぐ 行きましょう。", "信号を わたった 先の 入口です。"]
-        },
-        {
-          "t": "wait",
-          "event": "click:metro-entrance"
-        },
-        {
-          "t": "clear-objective"
-        }
-      ]
-    },
-    {
       "id": "a03-delay",
       "chapter": 2,
       "title": "電車が おくれて いる",
@@ -300,57 +257,6 @@
           "text": "あっ、会社に おくれる……！"
         },
         {
-          "t": "say",
-          "who": "nexmax",
-          "text": "前に、山田さんも 大雨で おくれました。",
-          "pose": "guide"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "山田さんは、会社に 連絡しませんでした。",
-          "pose": "guide"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "みんな「何か あったの？」と 心配しました。",
-          "pose": "guide"
-        },
-        {
-          "t": "choice",
-          "prompt": "会社に おくれそうです。どう しますか？",
-          "options": [
-            {
-              "text": "何も 言わないで、あとで 話す。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。会社の 人が 心配します。"
-                },
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "text": "おくれる ときは、先に 連絡します。",
-                  "pose": "guide"
-                }
-              ]
-            },
-            {
-              "text": "今、ヘンディさんに 連絡する。",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解！ おくれる ときは、先に 連絡します。"
-                }
-              ]
-            }
-          ]
-        },
-        {
           "t": "tip",
           "id": "okureru-renraku"
         },
@@ -385,12 +291,6 @@
           "t": "say",
           "who": "nexmax",
           "text": "予定が 変わったら、また 連絡しましょう。",
-          "pose": "cheer"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "これが「報連相」の「連絡」です。",
           "pose": "cheer"
         },
         {
@@ -517,47 +417,37 @@
           "text": "スマホで 見られる！"
         },
         {
+          "t": "say",
+          "who": "me",
+          "text": "あれ？ 「20分」と 書いて ある。"
+        },
+        {
           "t": "choice",
-          "prompt": "遅延証明書に、何分と 書いて ありますか？",
+          "prompt": "15分 おくれたのに、なぜ「20分」だと 思いますか。",
           "options": [
             {
-              "text": "15分",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。証明書の 数字を もう一度 見ましょう。"
-                }
-              ]
+              "text": "だれかが まちがえたから。",
+              "correct": true
             },
             {
-              "text": "5分",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。証明書の 数字を もう一度 見ましょう。"
-                }
-              ]
+              "text": "10分 ずつ 書く 決まりだから。",
+              "correct": true
             },
             {
-              "text": "20分",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解！ 20分と 書いて あります。"
-                }
-              ]
+              "text": "本当は 20分 おくれたから。",
+              "correct": true
             }
           ]
         },
         {
           "t": "say",
           "who": "nexmax",
-          "text": "15分 おくれても、証明書には「20分」と 書きます。",
-          "pose": "guide"
+          "text": "10分 ずつ 書く 決まりです。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "だから、15分でも「20分」に なります。"
         },
         {
           "t": "memo-add",

@@ -6,9 +6,8 @@ import { mkdirSync } from "node:fs";
  * 3週目の 仕事「見つけたら、伝えて、知らせる」（security2。docs/design/19_案件の構成.md §4）を 最初から 最後まで 通す。
  * Gemini の キーが 無い 学生の 道（声を 選んでも 自動で 書くに なる）。
  * 受信箱（1回目は 本物と する・リンクを 押す）→ となりの 席の パソコン → 全員の 画面の「！」→
- * 行動の 判断（1回目は まちがえる）→ ヘンディさんに 伝える（1回目は 足りない）→ NMチャットで 全員に 知らせる（1回目は 足りない）→
- * 「！」が 消える（前と あとの 写真）→ 前の 話（田中さん）→ 豆知識 → 約束の 1文（1回目は 足りない）→ 修了証。
- * 答えの 記録（伝え方・伝えた 文・知らせた 文・約束）が 残る ことも 見る。
+ * ヘンディさんに 伝える（1回目は 足りない）→ NMChat で 全員に 知らせる（1回目は 足りない）→
+ * 「！」が 消える（前と あとの 写真）→ 修了証。答えの 記録（伝え方・伝えた 文・知らせた 文）が 残る ことも 見る。
  */
 
 const SHOTS = "e2e-screens";
@@ -44,11 +43,9 @@ const answers = (page: Page) =>
 async function inbox(page: Page) {
   const verdict = page.getByTestId("sec-mail-verdict");
   await expect(page.getByTestId("sec-inbox")).toHaveAttribute("data-done", "false");
-  // メールは 1通だけ。見分ける 点は 差出人・急がせる 言葉・リンクの 行き先の 3つ 出る
+  // メールは 1通だけ。本番なので、何を 見るかは 先に 出さない（見つけた 点だけ 右に 出る）
   await expect(page.locator('[data-testid^="sec-mail-item-"]')).toHaveCount(1);
-  await expect(page.getByTestId("sec-found-from")).toBeVisible();
-  await expect(page.getByTestId("sec-found-urgent")).toBeVisible();
-  await expect(page.getByTestId("sec-found-link")).toBeVisible();
+  await expect(page.locator('[data-testid^="sec-found-"]')).toHaveCount(0);
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/security2-inbox-1.png` });
   // 1回目: 本物と する → 不正解
@@ -60,6 +57,7 @@ async function inbox(page: Page) {
   await expect(page.getByTestId("sec-mark-left")).toContainText("3");
   await page.getByTestId("sec-part-body-0").click();
   await expect(verdict).toHaveAttribute("data-ok", "false");
+  await expect(verdict).toContainText(/会社.*の 名前/);
   await page.getByTestId("sec-part-from").click();
   await expect(page.getByTestId("sec-found-from")).toHaveAttribute("data-found", "true");
   await page.getByTestId("sec-part-subject").click();
@@ -112,32 +110,13 @@ async function post(page: Page) {
   await page.getByTestId("nmchat-close").click();
 }
 
-async function promise(page: Page) {
-  await expect(page.getByTestId("sec-promise")).toBeVisible();
-  await page.getByTestId("sec-input-yakusoku").fill("がんばります。");
-  await page.getByTestId("sec-promise-send").click();
-  await expect(page.getByTestId("sec-promise-verdict")).toHaveAttribute("data-ok", "false");
-  await page.waitForTimeout(200);
-  await page.screenshot({ path: `${SHOTS}/security2-promise-1-fail.png` });
-  await page
-    .getByTestId("sec-input-yakusoku")
-    .fill("怪しい メールを 見つけたら、全員に 知らせます。");
-  await page.getByTestId("sec-promise-send").click();
-  await expect(page.getByTestId("sec-promise-verdict")).toHaveAttribute("data-ok", "true");
-  await expect(page.getByTestId("sec-promise-reply")).toBeVisible();
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: `${SHOTS}/security2-promise-2-pass.png` });
-  await page.getByTestId("sec-promise-next").click();
-}
-
 /** 3D の 場面を 写真に 残す セリフ（文の はじめ → 写真の 名前）。 */
 const SHOT_LINES: [string, string, number][] = [
-  ["「至急」の メールです。", "my-pc", 1500],
+  ["新しい メールが", "my-pc", 1500],
   ["同じ メールです！", "next", 1500],
   ["「！」が 見えますか。", "room-before", 2000],
   ["オフィスを 見て", "room-before2", 1500],
   ["「！」が 消えました！", "room-after", 2500],
-  ["これは 前の 話です。", "kako", 1500],
 ];
 
 test("見つけたら、伝えて、知らせる を 最初から 最後まで 通す（キー なし）", async ({ page }) => {
@@ -170,7 +149,6 @@ test("見つけたら、伝えて、知らせる を 最初から 最後まで �
   const panels: string[] = [];
   const tips: string[] = [];
   const waits: string[] = [];
-  let wrongDone = false;
   const deadline = Date.now() + 23 * 60 * 1000;
 
   while (Date.now() < deadline) {
@@ -210,9 +188,6 @@ test("見つけたら、伝えて、知らせる を 最初から 最後まで �
         case "nmchat:post:ayashii-mail":
           await post(page);
           break;
-        case "security:promise:security2":
-          await promise(page);
-          break;
         default:
           throw new Error(`知らない 画面: ${key}`);
       }
@@ -224,21 +199,6 @@ test("見つけたら、伝えて、知らせる を 最初から 最後まで �
       await page.waitForTimeout(250);
       await page.screenshot({ path: `${SHOTS}/security2-tip-${p.tip}.png` });
       await page.getByTestId("tip-close").click();
-      continue;
-    }
-    if (p.choice) {
-      await expect(page.getByTestId("choice")).toBeVisible();
-      if (!wrongDone) {
-        wrongDone = true;
-        await page.waitForTimeout(600);
-        await page.screenshot({ path: `${SHOTS}/security2-choice.png` });
-        await page.getByTestId("choice-0").click();
-        await page.waitForTimeout(500);
-        await expect(page.getByText("不正解").first()).toBeVisible();
-      } else {
-        await page.getByTestId("choice-1").click();
-        await page.waitForTimeout(300);
-      }
       continue;
     }
     if (p.verdict || p.line) {
@@ -280,16 +240,14 @@ test("見つけたら、伝えて、知らせる を 最初から 最後まで �
     "security:inbox:security2",
     "tsutaeru:ayashii-mail",
     "nmchat:post:ayashii-mail",
-    "security:promise:security2",
     "certificate:",
   ]);
-  expect(tips).toEqual(["zenin-ni-shiraseru"]);
+  expect(tips).toEqual([]);
   expect(waits).toEqual(["click:my-desk", "click:sec2-next", "click:hendy", "click:my-desk"]);
-  for (const name of ["next", "room-before", "room-after", "kako"])
-    expect(seen.has(name)).toBe(true);
+  for (const name of ["next", "room-before", "room-after"]) expect(seen.has(name)).toBe(true);
   expect(errors).toEqual([]);
 
-  // 答えの 記録: 選んだ 伝え方・伝えた 文・チャットの 文・約束の 文（不合格と 合格）
+  // 答えの 記録: 選んだ 伝え方・伝えた 文・チャットの 文（不合格と 合格）
   await expect
     .poll(async () => (await answers(page)).map((a) => `${a.item_id}=${a.result}`), {
       timeout: 20_000,
@@ -301,12 +259,6 @@ test("見つけたら、伝えて、知らせる を 最初から 最後まで �
         "tsutaeru:ayashii-mail:write=ok",
         "nmchat-post:ayashii-mail=ng",
         "nmchat-post:ayashii-mail=ok",
-        "security2:promise=ng",
-        "security2:promise=ok",
       ]),
     );
-  const all = await answers(page);
-  expect(all.find((a) => a.item_id === "security2:promise" && a.result === "ok")?.answer).toContain(
-    "知らせます",
-  );
 });

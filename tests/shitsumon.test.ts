@@ -18,7 +18,7 @@ const ERROR2 =
   "You are using Node.js 16.20.2. Vite requires Node.js version 20.19+ or 22.12+. Please upgrade your Node.js version.";
 const good: Record<string, string> = {
   jikan: "ヘンディさん、今 お時間 よろしいですか。",
-  shitai: "Aobaの 開発サーバーを 起動したいです。",
+  shitai: "注文の サイトの 開発サーバーを 起動したいです。",
   tameshita: "npm install を 試しました。",
   error: `次の エラーが 出ました。\n${ERROR2}`,
   onegai: "直し方を 教えて いただけますか。",
@@ -29,6 +29,17 @@ describe("質問の 判定（aoba-dev:ask）", () => {
     const r = judgeShitsumonRule(good, fields);
     expect(Object.values(r.items).map((i) => i.status)).toEqual(["ok", "ok", "ok", "ok", "ok"]);
     expect(r.passed).toBe(true);
+  });
+
+  it("前の 台本の「Aoba」で 書いた したい ことも 合格の まま", () => {
+    const r = judgeShitsumonRule(
+      { ...good, shitai: "Aobaの 開発サーバーを 起動したいです。" },
+      fields,
+    );
+    expect(r.passed).toBe(true);
+    expect(judgeShitsumonRule({ ...good, shitai: "Aobaを したいです。" }, fields).passed).toBe(
+      true,
+    );
   });
 
   it("山田さんの「動きません。」だけは 不合格。直す ことは 上の 欄から 1つ", () => {

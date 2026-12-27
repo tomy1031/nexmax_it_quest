@@ -77,25 +77,24 @@ test("after content retries keeps the transcribed draft and coaching in write mo
   await expect(page.getByTestId("talk-retry")).toBeVisible();
 });
 
-test("入社式で聞き返すと同じ質問。あいづちだけでは進まず、自分の答えで次へ", async ({ page }) => {
-  await page.goto(`${harness}?talk=hendy`);
+test("聞き返すと同じ質問。あいづちだけでは進まず、自分の答えで次へ", async ({ page }) => {
+  await page.goto(`${harness}?talk=matsuri-hanashi`);
   await page.getByTestId("talk-typed-start").click();
   const answer = async (s: string) => {
     await page.getByTestId("talk-typed-input").fill(s);
     await page.getByTestId("talk-typed-check").click();
   };
-  await answer("おはようございます");
   const partner = page.getByTestId("talk-partner");
-  await expect(partner).toContainText("名前");
+  await expect(partner).toContainText("楽");
   await expect(partner).not.toContainText("いいですか");
   for (let i = 0; i < 3; i++) await answer("もう 一度 お願いします。");
   await expect(page.getByTestId("talk-replay")).toBeVisible();
   await expect(page.getByTestId("talk-stuck-model")).toHaveCount(0);
-  await expect(partner).not.toContainText("どこから");
+  await expect(partner).not.toContainText("カンボジア");
   await answer("はい。");
   await expect(page.getByTestId("talk-retry")).toBeVisible();
-  await answer("ソクです。");
-  await expect(partner).toContainText("どこから");
+  await answer("花火が 楽しかったです。");
+  await expect(partner).toContainText("カンボジア");
 });
 
 test("依頼の条件は型を写さず、自分の言い方で聞ける", async ({ page }) => {

@@ -347,35 +347,10 @@
           "text": "1ページ できました。17時です。"
         },
         {
-          "t": "objective",
-          "text": "ヘンディさんに 知らせよう",
-          "target": "hendy",
-          "arrow": true,
-          "ladder": {
-            "words": ["senpai"],
-            "look": {
-              "target": "hendy",
-              "text": "光って いる 人を 見ましょう。"
-            },
-            "near": "席の 横に 立って いる 人です。"
-          }
-        },
-        {
-          "t": "wait",
-          "event": "click:hendy"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
           "t": "focus",
           "target": "hendy"
         },
-        {
-          "t": "panel",
-          "id": "tsutaeru",
-          "mode": "mittsu-owari"
-        },
+        { "t": "say", "who": "hendy", "text": "今日は、ありがとう ございました。" },
         {
           "t": "unfocus"
         },

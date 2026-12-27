@@ -12,6 +12,7 @@ import {
 import {
   emptyIdoPlan,
   IDO_SPOT_MAX,
+  IDO_STORY_NEED,
   parsePlanMode,
   planFromFile,
   planToFile,
@@ -22,6 +23,7 @@ import {
   teamShopKey,
   toggleShop,
   withDefaultSpots,
+  withFactStories,
   withoutSpot,
   withPicked,
   withStory,
@@ -188,6 +190,12 @@ describe("企画シートの タブと 書きかえ", () => {
     p = withStory(p, "tenshu", ["1583年、豊臣秀吉が 城を 作り始めました。", "a", "b", "c"]);
     expect(p.spots[0]!.story).toHaveLength(3);
     expect(storyOk(p.spots[0]!.story)).toBe(false);
+    // ステージでは 2つ 書けば よい。チームの モードは 全部
+    ok.add("tenshu");
+    expect(tabDone(p, "story", ok, IDO_STORY_NEED)).toBe(false);
+    ok.add("otemon");
+    expect(tabDone(p, "story", ok, IDO_STORY_NEED)).toBe(true);
+    expect(tabDone(p, "story", ok)).toBe(false);
     for (const s of p.spots) ok.add(s.id);
     expect(tabDone(p, "story", ok)).toBe(true);
     expect(tabDone(p, "free", ok)).toBe(false);
@@ -199,6 +207,16 @@ describe("企画シートの タブと 書きかえ", () => {
     expect(toggleShop(p, "takoyaki").shops).toEqual([]);
     expect(tabDone(p, "reward", ok)).toBe(false);
     expect(tabDone({ ...p, reward: "写真の カードを あげます。" }, "reward", ok)).toBe(true);
+  });
+
+  it("書いて いない スポットには、事実の カードの 文が 入る（学生の 文は 変えない）", () => {
+    let p = withDefaultSpots(emptyIdoPlan("osaka-castle"), "osaka-castle", spots);
+    const mine = ["1583年、豊臣秀吉が 城を 作り始めました。"];
+    p = withFactStories(withStory(p, "tenshu", mine), spots);
+    expect(p.spots.find((s) => s.id === "tenshu")!.story).toEqual(mine);
+    for (const s of p.spots) expect(s.story.length).toBeGreaterThan(0);
+    const facts = new Set(spots.flatMap((s) => [s.text, s.more]));
+    for (const s of p.spots.slice(1)) for (const l of s.story) expect(facts.has(l)).toBe(true);
   });
 
   it("チームの モード: スポットを 足す（5つまで・同じ 名前は 足さない）・消すと 無料の 1本も はずれる", () => {

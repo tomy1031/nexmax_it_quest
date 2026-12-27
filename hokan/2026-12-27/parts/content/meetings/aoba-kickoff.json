@@ -1,0 +1,24 @@
+[
+  {
+    "path": "/lesson/examples[id=ex-short]",
+    "value": {
+      "id": "ex-short",
+      "who": "tanaka",
+      "text": "いつ？",
+      "good": false,
+      "tip": "clear",
+      "reason": "不正解。短すぎます。何が「いつ」か、わかりません。「何が」を 入れましょう。"
+    }
+  },
+  {
+    "path": "/lesson/examples[id=ex-deadline]",
+    "value": {
+      "id": "ex-deadline",
+      "who": "hendy",
+      "text": "ページは、いつまでに 作りますか。",
+      "good": true,
+      "tip": "clear",
+      "reason": "正解！ まだ 聞いて いない ことを、はっきり 聞いて います。"
+    }
+  }
+]

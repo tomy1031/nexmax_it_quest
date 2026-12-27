@@ -27,13 +27,15 @@ describe("生活の ステージ2の 画面", () => {
   });
 
   it("数の 判定: 全角・コンマ・単位つきも 正解。よく ある まちがいは その 説明", () => {
-    const s = stepOf("heya:okane", "gokei", "number");
+    const s = stepOf("heya:okane-a", "gokei", "number");
     for (const x of ["250000", "250,000", "２５００００円", " 250000 円"])
       expect(checkNumber(s, x), x).toEqual({ ok: true });
     expect(checkNumber(s, "245000")).toEqual({ ok: false, fix: "管理費も 足しましょう。" });
     expect(checkNumber(s, "1")).toEqual({ ok: false, fix: null });
     expect(checkNumber(s, "たくさん")).toEqual({ ok: false, fix: "number" });
-    expect(checkNumber(stepOf("heya:okane", "kagetsu", "number"), "5か月分")).toEqual({ ok: true });
+    expect(checkNumber(stepOf("heya:okane-a", "kagetsu", "number"), "5か月分")).toEqual({
+      ok: true,
+    });
   });
 
   it("伝えるだけの もの（tells）は、チャットの ある もの（items）と id が 重ならない", () => {
@@ -50,23 +52,28 @@ describe("生活の ステージ2の 画面", () => {
 });
 
 describe("部屋を 借りる（heya）", () => {
-  it("合計は 行の 金額の 和で、家賃の 5か月分", () => {
-    const v = seikatsuPanelOf("heya:okane")!.panel.view;
-    if (v.kind !== "sheet") throw new Error("sheet");
-    expect(sheetTotal(v)).toBe(stepOf("heya:okane", "gokei", "number").answer);
-    const yachin = v.rows.find((r) => r.id === "yachin")!.yen!;
-    expect(sheetTotal(v) / yachin).toBe(stepOf("heya:okane", "kagetsu", "number").answer);
+  it("A・B・C どの 部屋を 選んでも、合計は 行の 金額の 和で、家賃の 5か月分", () => {
+    const plans = seikatsuPanelOf("heya:madori")!.panel.view;
+    if (plans.kind !== "madori") throw new Error("madori");
+    for (const p of plans.plans) {
+      const mode = `heya:okane-${p.id}`;
+      const v = seikatsuPanelOf(mode)!.panel.view;
+      if (v.kind !== "sheet") throw new Error("sheet");
+      const yen = (id: string) => v.rows.find((r) => r.id === id)!.yen!;
+      // 間取り図の 紙と 同じ 家賃・管理費・部屋の 名前
+      expect([yen("yachin"), yen("kanrihi")], p.name).toEqual([p.rent, p.kanri]);
+      expect(v.title).toBe(`${p.name}（${p.type}）`);
+      expect(v.sub).toBe(`家賃 ${p.rent.toLocaleString("ja-JP")}円`);
+      expect(sheetTotal(v)).toBe(stepOf(mode, "gokei", "number").answer);
+      expect(sheetTotal(v) / p.rent).toBe(stepOf(mode, "kagetsu", "number").answer);
+    }
   });
 
-  it("間取り図: Bの 毎月の お金と、6万円までで 駅に いちばん 近い 部屋", () => {
+  it("間取り図: Bの 毎月の お金", () => {
     const v = seikatsuPanelOf("heya:madori")!.panel.view;
     if (v.kind !== "madori") throw new Error("madori");
     const b = v.plans.find((p) => p.id === "b")!;
     expect(b.rent + b.kanri).toBe(stepOf("heya:madori", "maitsuki", "number").answer);
-    const cheap = v.plans.filter((p) => p.rent + p.kanri <= 60000);
-    const near = cheap.sort((x, y) => parseInt(x.walk.slice(4)) - parseInt(y.walk.slice(4)))[0]!;
-    const right = stepOf("heya:madori", "erabu", "quiz").options.find((o) => o.correct)!;
-    expect(right.text).toBe(near.name);
   });
 
   it("条件: ほしい ことは 自分で 決めて よい。家賃の 金額が 無いと 通らない", () => {

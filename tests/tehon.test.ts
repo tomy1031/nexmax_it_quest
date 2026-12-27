@@ -5,6 +5,7 @@ import horensoJson from "@content/stages/horenso.json";
 import kishaJson from "@content/stages/kisha.json";
 import skillsheetJson from "@content/stages/skillsheet.json";
 import stage3Json from "@content/stages/stage3.json";
+import reportsJson from "@content/reports.json";
 import researchJson from "@content/research.json";
 import { canOpenLater, judgeSort, MARINE, sortModel, sortStep, yokenDoc } from "@/lib/marine";
 import { judgeKomaruReply } from "@/lib/komaru-replies";
@@ -23,11 +24,10 @@ const flow = (beats: Beat[]) =>
   beats.filter((b) => b.t === "panel").map((b) => `${b.id}:${b.mode ?? ""}`);
 
 describe("仕事の 3つの タイプ（第5週）", () => {
-  it("学生が「どうして」と 聞いてから、地図の 話を 聞いて 打ち、今度の 仕事の タイプを 答える", () => {
-    expect(flow(beatsOf(skillsheetJson, "s01-ticket")).slice(-3)).toEqual([
+  it("学生が「どうして」と 聞いてから、地図の 話を 聞いて 打つ", () => {
+    expect(flow(beatsOf(skillsheetJson, "s01-ticket")).slice(-2)).toEqual([
       "talk:ses-doushite",
       "listening-lines:ses-shigoto",
-      "talk:ses-dore",
     ]);
   });
 
@@ -41,18 +41,6 @@ describe("仕事の 3つの タイプ（第5週）", () => {
       expect(judgeKomaruReply("ses-doushite", 0, ok), ok).toBe(true);
     for (const ng of ["分かりました。", "行きます。", "どうしても 行きます。"])
       expect(judgeKomaruReply("ses-doushite", 0, ng), ng).toBe(false);
-  });
-
-  it("「どの タイプですか」の 答えの 見かた", () => {
-    for (const ok of [
-      "SESです。",
-      "sesです。お客さまの 会社で 働きます。",
-      "エスイーエスです。",
-      "受託開発では ありません。SESです。",
-    ])
-      expect(judgeKomaruReply("ses-dore", 0, ok), ok).toBe(true);
-    for (const ng of ["受託開発です。", "SESでは ありません。", "自社開発です。", "はい。"])
-      expect(judgeKomaruReply("ses-dore", 0, ng), ng).toBe(false);
   });
 
   it("地図の 札は、案件が かわると 動く。地図を 見る 前の ステージには 出ない", () => {
@@ -72,55 +60,54 @@ describe("会社の ポジション（第6週）", () => {
     const wait = mado.findIndex((b) => b.event === "click:harada");
     expect(wait).toBeGreaterThan(0);
     expect(Object.keys((mado[wait] as unknown as { else: object }).else)).toEqual(["click:kimura"]);
-    expect(flow(mado)).toEqual(["neon:shashin", "talk:harada-aisatsu", "talk:neon-aisatsu"]);
+    expect(flow(mado)).toEqual(["neon:shashin", "talk:harada-aisatsu"]);
     expect(charactersJson.characters.some((c) => c.id === "harada")).toBe(true);
   });
 
   it("あいさつの 順番を、言い切らない（「〜ことが 多いです」）", () => {
     const step = MARINE.works.find((w) => w.id === "neon-hito")!.steps[0]!;
-    expect(step.kind === "quiz" && step.ok).toContain("ことが 多いです");
+    expect(step.kind === "show" && step.text).toContain("ことが 多いです");
   });
 });
 
 describe("報告の コツ（第9週）", () => {
-  it("短く 言えない → 手本を 聞いて 打つ → 順番の カード → 自分の 報告", () => {
+  it("短く 言えない → 手本を 聞いて 打つ → 自分の 報告", () => {
     expect(flow(beatsOf(kishaJson, "s01-modoru"))).toEqual(["talk:kisha-ev"]);
-    expect(flow(beatsOf(kishaJson, "s02-hokoku")).slice(0, 3)).toEqual([
+    expect(flow(beatsOf(kishaJson, "s02-hokoku")).slice(0, 2)).toEqual([
       "listening-lines:houkoku-tehon",
-      "marine:houkoku-junban",
       "wrap-report:kisha-day",
     ]);
   });
 
-  it("順番の カードは、聞いた 5つの 文と 同じ", () => {
-    const step = sortStep("houkoku-junban", "junban")!;
-    const heard = LISTENINGS["houkoku-tehon"]!.script.map((x) => x.text);
-    expect(step.cards.map((c) => c.text).sort()).toEqual([...heard].sort());
-    // 聞いた 順に 並べると、①〜④の 順番に なる
-    const order = heard.map((text) =>
-      step.columns.findIndex((c) => c.id === step.cards.find((x) => x.text === text)!.to[0]),
+  it("話の 順番は、手本の 問いで 考える。書く 報告も 同じ 順番", () => {
+    const { actions } = LISTENINGS["houkoku-tehon"]!.lines!;
+    expect(actions).toHaveLength(1);
+    expect(actions[0]!.options.find((o) => o.correct)!.text).toBe(
+      "何の 話か → 結果 → くわしい こと",
     );
-    expect(order).toEqual([0, 1, 2, 2, 3]);
+    const day = reportsJson.reports.find((r) => r.id === "kisha-day")!;
+    expect(day.three.map((x) => x.id)).toEqual(["result", "reason", "next"]);
   });
 });
 
 describe("朝礼で 報告（第10週）", () => {
-  it("先輩 2人の 話を 聞いて 打ってから、自分の 番に なる", () => {
-    const list = flow(beatsOf(stage3Json, "s01-haizoku"));
-    const heard = list.indexOf("listening-lines:chorei-houkoku");
-    expect(heard).toBeGreaterThanOrEqual(0);
-    expect(list[heard + 1]).toMatch(/^wrap-report:/);
-    expect(new Set(LISTENINGS["chorei-houkoku"]!.script.map((x) => x.speaker))).toEqual(
-      new Set(["hendy", "risa"]),
+  it("困った ことを 先輩が 言って 助けて もらってから、自分の 番に なる", () => {
+    const beats = beatsOf(stage3Json, "s01-haizoku");
+    const asked = beats.findIndex(
+      (b) => b.who === "risa" && /部屋が ありません/.test(b.text ?? ""),
     );
+    expect(asked).toBeGreaterThanOrEqual(0);
+    expect(beats[asked + 1]!.text).toBe("わたしが さがします。");
+    expect(flow(beats.slice(asked))).toEqual(["wrap-report:chorei-standup", "talk:chorei-standup"]);
+    // 聞く 練習は「聞く 練習」の 一覧で する
+    expect(LISTENINGS["chorei-houkoku"]).toBeDefined();
   });
 });
 
 describe("抹茶の 話（第10週）", () => {
   it("Aoba の サイトに ページが あり、質問は その ページの 文で 答える", () => {
     const text = JSON.stringify(researchJson);
-    for (const id of ['"id":"matcha"', '"id":"q-matcha"', '"id":"q-sado"'])
-      expect(text).toContain(id);
+    for (const id of ['"id":"matcha"', '"id":"q-matcha"']) expect(text).toContain(id);
   });
 });
 

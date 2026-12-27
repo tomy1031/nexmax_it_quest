@@ -104,10 +104,9 @@ import {
 import { CiBoard, KanbanBoard, WallCalendar } from "@/stages/stage2/office-wall";
 import { useTester } from "@/stages/stage2/tester-store";
 import { Chibi, type ChibiHolding, type ChibiMotion } from "@/three/Chibi";
-import { npcLook } from "@/three/Crowd";
+import { hideNearCamera, npcLook } from "@/three/Crowd";
 import { MarineScreen, useMarineBoard } from "@/stages/juta/MarineBoard";
 import { Interactable } from "@/three/Interactable";
-import { WhySpot } from "@/three/WhySpot";
 import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
 import { cameraAim, player } from "@/three/player";
@@ -1073,12 +1072,6 @@ export function OfficeFloorScene() {
             <planeGeometry args={[0.12, 0.12]} />
             <meshStandardMaterial color="#ffe066" />
           </mesh>
-          <WhySpot
-            why="go-kakunin"
-            position={[MY_DESK[0] + 0.42, 0.76, MY_DESK[1] + 0.12]}
-            size={[0.2, 0.08, 0.2]}
-            markerUp={0.2}
-          />
         </>
       )}
 
@@ -1148,6 +1141,9 @@ export function OfficeFloorScene() {
   );
 }
 
+/** 話す 場面の カメラは 通路の すぐ 横に 来る。画面の はしに 顔が 大きく 映らない ように、早めに 隠す（m）。 */
+const STROLL_TOO_CLOSE = 3.6;
+
 /** 通路を 行ったり 来たり する 社員（名前の 無い 人）。 */
 function Strolling() {
   const ref = useRef<THREE.Group>(null);
@@ -1164,6 +1160,7 @@ function Strolling() {
     const forward = tt < span;
     g.position.x = path[0][0] + (forward ? tt : span * 2 - tt);
     g.rotation.y = forward ? Math.PI / 2 : -Math.PI / 2;
+    hideNearCamera(g, s.camera, STROLL_TOO_CLOSE);
   });
   return (
     <group ref={ref} position={path[0]}>

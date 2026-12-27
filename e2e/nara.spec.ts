@@ -3,7 +3,7 @@ import { expected, runWeekend, type WeekendOptions } from "./weekend-common";
 
 /**
  * 週末の 奈良（docs/design/13_週ごとの並び.md §15）を 最初から 最後まで 通す。
- * 特急券を 選ぶ → 注意の 看板 → 案内の 人の 話を 聞いて 打つ → 鹿の おじぎと せんべい → 大仏の 数字 → 月曜日に ヘンディさんへ 話す。
+ * 特急券を 選ぶ → 注意の 看板 → 案内の 人の 話を 聞く → 鹿の おじぎの 理由を 予想して せんべいを あげる → 大仏の 高さを 予想して 板で 見る → 月曜日に ヘンディさんへ 話す。
  */
 const base: Omit<WeekendOptions, "voice"> = {
   id: "nara",

@@ -492,13 +492,6 @@ export function Town() {
         markerUp={0.25}
       />
       <WhySpot
-        why="basho-konbini"
-        tone="basho"
-        position={[50.0, 1.6, -0.1]}
-        size={[4, 3.2, 0.6]}
-        markerUp={0.35}
-      />
-      <WhySpot
         why="basho-sento"
         tone="basho"
         position={[SENTO_X + 0.96, 1.6, 13.9]}
@@ -517,13 +510,6 @@ export function Town() {
         tone="basho"
         position={[PARK.x - 3.0, 1.4, PARK.z - 11.0]}
         size={[2.4, 2.8, 0.6]}
-        markerUp={0.4}
-      />
-      <WhySpot
-        why="basho-basutei"
-        tone="basho"
-        position={[-12.3, 1.1, 11.15]}
-        size={[0.6, 2.2, 0.6]}
         markerUp={0.4}
       />
     </>

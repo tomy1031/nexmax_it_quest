@@ -14,7 +14,7 @@
     },
     {
       "no": 3,
-      "title": "先輩に 相談"
+      "title": "10月の 話：先輩に 相談"
     },
     {
       "no": 4,
@@ -136,11 +136,7 @@
           "pose": "guide",
           "text": "今、あなたの 有給は 0日です。"
         },
-        {
-          "t": "panel",
-          "id": "kintai",
-          "mode": "morau"
-        },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "6か月 働くと、10日 もらえます。" },
         {
           "t": "fx",
           "id": "yukyu-morau"
@@ -165,7 +161,7 @@
       "title": "いつ 休む？",
       "scene": "office-floor",
       "spawn": "kintai-stand",
-      "words": ["yukyu", "shimekiri", "shinsei"],
+      "words": ["yukyu", "shinsei"],
       "beats": [
         {
           "t": "wear",
@@ -212,7 +208,13 @@
           "t": "say",
           "who": "nexmax",
           "pose": "listen",
-          "text": "チームの 仕事が ない 日を、2日 選びましょう。"
+          "text": "家族と いたい 日を、2日 選びましょう。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "リリースの 日は、みんなが 要ります。"
         },
         {
           "t": "panel",
@@ -233,22 +235,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "会社の 決まりも あります。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "申請は、休む 日の 2週間 前までです。"
-        },
-        {
-          "t": "panel",
-          "id": "kintai",
-          "mode": "shimekiri"
-        },
-        {
-          "t": "fx",
-          "id": "yukyu-shimekiri"
+          "text": "会社の 決まりで、申請は 2週間 前までです。"
         },
         {
           "t": "unfocus"
@@ -289,7 +276,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "入社から 半年。今は 10月です。"
+          "text": "ここからは、10月の 話です。"
         },
         {
           "t": "focus",
@@ -312,8 +299,20 @@
         {
           "t": "say",
           "who": "nexmax",
+          "pose": "listen",
+          "text": "山田さんは、相談を しないで 休みました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
           "pose": "guide",
-          "text": "いつ・何日・仕事を どう するか、です。"
+          "text": "その 日、テストを する 人が いませんでした。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "いつ・何日・仕事を どう するかを 言います。"
         },
         {
           "t": "objective",
@@ -362,71 +361,6 @@
         },
         {
           "t": "unfocus"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "listen",
-          "text": "山田さんの 話も 聞いて ください。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "山田さんは、休む 日を 決めて いました。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "申請は、休む 前の 日の 夜でした。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "次の 日、テストを する 人が いませんでした。"
-        },
-        {
-          "t": "choice",
-          "prompt": "休む 前に、テストを する 人に 何を 伝えますか。",
-          "options": [
-            {
-              "text": "「あとは お願いします」と だけ 言う。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。残って いる テストが 分かりません。"
-                }
-              ]
-            },
-            {
-              "text": "残って いる テストと、締め切りを 伝える。",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。何を いつまでに するかが 分かります。"
-                }
-              ]
-            },
-            {
-              "text": "休む 理由を 細かく 話す。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。休む 理由では なく、仕事の ことを 伝えます。"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "t": "tip",
-          "id": "yukyu-sodan"
         }
       ]
     },
@@ -476,12 +410,6 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "日付・日数・理由・引きつぎを 書きます。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
           "text": "家族との 予定は「私用のため」で いいです。"
         },
         {
@@ -491,14 +419,10 @@
           "text": "熱が ないのに「熱が ある」とは 書きません。"
         },
         {
-          "t": "panel",
-          "id": "form",
-          "mode": "yukyu"
-        },
-        {
           "t": "fx",
           "id": "yukyu-applied"
         },
+        { "t": "say", "who": "me", "text": "申請しました！" },
         {
           "t": "unfocus"
         },
@@ -574,6 +498,7 @@
           "title": "有給休暇の 取り方",
           "text": "6か月 働くと 10日 もらえる → チームの 予定を 見て 休む 日を 選ぶ → 締め切り（2週間 前）を 見る → 先に 先輩に 相談（いつ・何日・引きつぎ）→ 申請（理由は「私用のため」で いい）→ 承認 → お礼"
         },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "では、8月に もどりましょう。" },
         {
           "t": "word-check"
         },

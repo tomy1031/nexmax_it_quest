@@ -1,6 +1,13 @@
 import { ADMIN_STAGES } from "@/app/admin/stages";
-import { classOpenAreas, stageStates, type SavedStages, type StageState } from "@/app/stage-order";
+import {
+  classOpenAreas,
+  stageOrderFor,
+  stageStates,
+  type SavedStages,
+  type StageState,
+} from "@/app/stage-order";
 import { isLocked } from "@/lib/progress-rules";
+import { renamedSection } from "@/lib/section-splits";
 import type { UiKey } from "@/lib/t";
 
 export interface RequiredStageLink {
@@ -29,7 +36,7 @@ export function nextRequiredStage(
   openUntil: Record<string, string> | null,
   { afterStageId, unlockAll = false, sectionExempt = false }: NextOptions = {},
 ): RequiredStageLink | null {
-  const states = stageStates(saved, unlockAll, classOpenAreas(openUntil));
+  const states = stageStates(saved, unlockAll, classOpenAreas(openUntil), stageOrderFor(openUntil));
   let next: StageState | undefined;
   if (afterStageId !== undefined) {
     const current = states.findIndex(
@@ -46,7 +53,8 @@ export function nextRequiredStage(
   const ids = ADMIN_STAGES.find((s) => s.id === stageId)?.sections.map((s) => s.id);
   const start = ids?.[0];
   if (!ids || !start) return null;
-  const section = saved[stageId]?.section;
+  const savedSection = saved[stageId]?.section;
+  const section = savedSection && renamedSection(stageId, savedSection);
   const sectionId = section && ids.includes(section) ? section : undefined;
   if (!sectionExempt && isLocked(ids, stageId, sectionId ?? start, openUntil)) return null;
   return {

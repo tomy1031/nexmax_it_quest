@@ -4,10 +4,9 @@ import { mkdirSync } from "node:fs";
 
 /**
  * 日本の 生活「病院へ 行く」（docs/design/08_ランチと飲み会.md §5-5）を 最初から 最後まで 通す。
- * 体温計を 見る → 会社に 休む 連絡 → ビルの 案内板を 読んで 科を 選ぶ → 受付で「初めてです」（声）→ マイナ保険証 →
- * 問診票を 自分で 書く（1回目は ひらがなの フリガナ・空の アレルギー・ちがう 薬で 出す）→ 待つ → 画面と 声で 呼ばれる →
- * 診察室を 選ぶ → 医者に 症状を 声で 話す → 会計 → 処方せんの 期限を 読む → 修了証。
- * 選ぶ 問題は、1回目に わざと まちがえる。「日本の なぜ？」（問診票・お大事に・薬局）と ことばの 印も 押す。
+ * 体温計を 見る → ビルの 案内板を 読んで 科を 選ぶ（1回目は まちがえる）→ 受付で 顔を 見せる → 画面と 声で 呼ばれる →
+ * 医者に 症状を 声で 話す → 聞きたい ことを 自分で 選んで 聞く → 会計（3割）→ 薬局の 話 → 修了証。
+ * 「日本の なぜ？」（お大事に・薬局）と ことばの 印も 押す。
  * 2つめの テストは Gemini の キーが 無い 人: 診察の 答えを 声の 代わりに 書く（台本の ifVar "nolive"）。
  */
 
@@ -47,7 +46,6 @@ const spoken = (page: Page) =>
 
 /** 声の 会話の 答え（__fakeLive が 聞きとった ことに する 文。順番に 使う）。 */
 const ANSWERS: Record<string, string[]> = {
-  "byoin-uketsuke": ["はい、初めてです"],
   "byoin-shinsatsu": ["のどが痛いです。熱もあります", "おとといの朝からです", "37.8度です"],
 };
 
@@ -107,49 +105,14 @@ async function runToEnd(page: Page, tag: string, live: boolean): Promise<Run> {
         await page.screenshot({ path: `${SHOTS}/${tag}-zz-certificate.png` });
         return r;
       }
-      if (p.panel.id === "report") {
-        await expect(page.getByTestId("report")).toBeVisible();
-        await page.getByTestId("report-input").fill("すみません、熱があるので、今日は休みます。");
-        await page.getByTestId("report-send").click();
-        await expect(page.getByTestId("report-close")).toBeVisible();
-        await page.waitForTimeout(400);
-        await page.screenshot({ path: `${SHOTS}/${tag}-report.png` });
-        await page.getByTestId("report-close").click();
-        await page.waitForTimeout(300);
-        continue;
-      }
-      if (p.panel.id === "form" && p.panel.mode === "monshin") {
-        await expect(page.getByTestId("yform")).toHaveAttribute("data-mode", "monshin");
-        await page.screenshot({ path: `${SHOTS}/${tag}-monshin-0.png` });
-        await page.getByTestId("yform-kana").fill("そく ぴせっと");
-        await page.getByTestId("yform-birth").fill("2004年5月12日");
-        await page.getByTestId("yform-symptom").fill("のどが痛いです。熱があります。");
-        // 薬局の 朝（13日）から 始まって いるので、「おととい」
-        await page.getByTestId("yform-since").fill("おとといの朝から");
-        await page.getByTestId("yform-medicine").fill("なし");
-        await page.getByTestId("yform-check").click();
-        await expect(page.getByTestId("yform-fix-kana")).toContainText("カタカナ");
-        await expect(page.getByTestId("yform-fix-allergy")).toBeVisible();
-        await expect(page.getByTestId("yform-fix-medicine")).toBeVisible();
-        await expect(page.getByTestId("yform-mark-symptom")).toHaveText("○");
-        await expect(page.getByTestId("yform-done")).toHaveCount(0);
-        await page.screenshot({ path: `${SHOTS}/${tag}-monshin-1-miss.png` });
-        await page.getByTestId("yform-kana").fill("ソク ピセット");
-        await page.getByTestId("yform-allergy").fill("えび");
-        await page.getByTestId("yform-medicine").fill("ネクマール");
-        await page.getByTestId("yform-check").click();
-        await expect(page.getByTestId("yform-done")).toBeVisible();
-        await page.screenshot({ path: `${SHOTS}/${tag}-monshin-2-ok.png` });
-        await page.getByTestId("yform-done").click();
-        await page.waitForTimeout(300);
-        continue;
-      }
       if (p.panel.id === "form" && p.panel.mode === "shinsatsu") {
         await expect(page.getByTestId("yform")).toHaveAttribute("data-mode", "shinsatsu");
-        // キーが 無い 人は、問診票と 同じ 内容を 省いて、熱の 数字だけ 書く
-        await expect(page.getByTestId("yform-doushita")).toHaveCount(0);
+        // 声の 会話と 同じ 3つの 質問に、自分の 文で 書く
+        await page.getByTestId("yform-doushita").fill("のどが 痛いです。熱も あります。");
+        await page.getByTestId("yform-itsu").fill("おとといからです。");
         await page.getByTestId("yform-nando").fill("38度");
         await page.getByTestId("yform-check").click();
+        await expect(page.getByTestId("yform-mark-doushita")).toHaveText("○");
         await expect(page.getByTestId("yform-fix-nando")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/${tag}-shinsatsu-1-miss.png` });
         await page.getByTestId("yform-nando").fill("37.8度です");
@@ -194,24 +157,18 @@ async function runToEnd(page: Page, tag: string, live: boolean): Promise<Run> {
     }
     if (p.choice) {
       const key = p.choice.prompt;
-      // 診察室を 選ぶ 前に、名前が 声で 呼ばれて いる
-      if (key.includes("診察室") && (await spoken(page)).includes("ソクさん"))
-        r.calledBeforeRoom = true;
-      if (key.includes("何日 使えますか") && !r.seen.has("rx-spot")) {
-        r.seen.add("rx-spot");
-        expect(await targets(page)).toContain("word-shohosen");
-      }
       await expect(page.getByTestId("choice")).toBeVisible();
       if (!wrongChoice.has(key)) {
         wrongChoice.add(key);
         r.choices += 1;
         await page.waitForTimeout(3500);
         await page.screenshot({ path: `${SHOTS}/${tag}-choice-${r.choices}.png` });
-        // 1回目は わざと まちがえる（選択肢 0 は どの 問題でも 不正解。正解は いちばん 下）
         await page.getByTestId("choice-0").click();
         await page.waitForTimeout(500);
-        expect((await play(page)).verdict).toBeTruthy();
-        await page.screenshot({ path: `${SHOTS}/${tag}-choice-${r.choices}-wrong.png` });
+        // 何科かは まちがえると「不正解」。先生に 聞く ことは、どれを えらんでも 答えて もらえる
+        if (key.includes("どこへ")) expect((await play(page)).verdict).toBeTruthy();
+        else expect((await play(page)).line?.text).toContain("金曜日から");
+        await page.screenshot({ path: `${SHOTS}/${tag}-choice-${r.choices}-0.png` });
       } else {
         await page.getByTestId(`choice-${p.choice.options.length - 1}`).click();
         await page.waitForTimeout(300);
@@ -229,10 +186,8 @@ async function runToEnd(page: Page, tag: string, live: boolean): Promise<Run> {
       for (const [mark, name] of [
         ["まだ 熱が", "thermo"],
         ["4つ あります", "kanban"],
-        ["確認 できました", "reader"],
-        ["12番の 札", "ticket"],
-        ["よく 聞きましょう", "calling"],
-        ["わたしの 名前", "call-me"],
+        ["顔で 分かる", "reader"],
+        ["わたしの 番です", "call-me"],
         ["あーーん", "doctor"],
         ["3割", "kaikei"],
       ] as const)
@@ -247,6 +202,9 @@ async function runToEnd(page: Page, tag: string, live: boolean): Promise<Run> {
     }
     if (p.waitingFor) {
       const w = p.waitingFor;
+      // 診察室に 入る 前に、名前が 声で 呼ばれて いる
+      if (w === "click:shinsatsu-2" && (await spoken(page)).includes("ソクさん"))
+        r.calledBeforeRoom = true;
       if (!r.seen.has(`wait-${w}`)) {
         r.seen.add(`wait-${w}`);
         await page.waitForTimeout(900);
@@ -265,9 +223,8 @@ async function runToEnd(page: Page, tag: string, live: boolean): Promise<Run> {
         await expect(page.getByTestId("word-card")).toHaveCount(0);
         expect((await play(page)).waitingFor).toBe(w);
       }
-      // 日本の なぜ？: 問診票の 台・医者の 机・会計の トレー。台本は 進まない
+      // 日本の なぜ？: 医者の 机・会計の トレー。台本は 進まない
       for (const [when, why] of [
-        ["click:uketsuke", "why-monshinhyo"],
         ["click:shinsatsu-out", "why-odaijini"],
         ["click:door-out", "why-yakkyoku"],
       ] as const)
@@ -302,21 +259,14 @@ test("病院へ 行く ステージを 最初から 最後まで 通す", async 
     const w = window as unknown as { __fakeLive: unknown; __fakeSpeak: string[] };
     w.__fakeLive = { answers: a, reply: "はい" };
     w.__fakeSpeak = [];
-  }, ANSWERS["byoin-uketsuke"]!);
+  }, ANSWERS["byoin-shinsatsu"]!);
 
   const r = await runToEnd(page, "byoin", true);
-  expect(r.panels).toEqual([
-    "report:sick",
-    "talk:byoin-uketsuke",
-    "form:monshin",
-    "talk:byoin-shinsatsu",
-    "certificate:",
-  ]);
-  expect(r.tips).toEqual(["shinryoka", "hokensho", "shohosen"]);
-  expect(r.choices).toBe(3);
+  expect(r.panels).toEqual(["talk:byoin-shinsatsu", "certificate:"]);
+  expect(r.tips).toEqual([]);
+  expect(r.choices).toBe(2);
   expect(r.calledBeforeRoom).toBe(true);
-  for (const s of ["word-spot", "rx-spot", "why-monshinhyo", "why-odaijini", "why-yakkyoku"])
-    expect(r.seen.has(s)).toBe(true);
+  for (const s of ["word-spot", "why-odaijini", "why-yakkyoku"]) expect(r.seen.has(s)).toBe(true);
   expect((await play(page)).todos.map((x) => [x.id, x.done])).toEqual([["byoin", true]]);
   expect(errors).toEqual([]);
 });

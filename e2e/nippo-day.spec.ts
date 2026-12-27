@@ -48,11 +48,11 @@ test("ステージの 途中で 日報を 開いて 書く → 続きに もど�
   await expect(page.getByTestId("next-stage-shortcut")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId("nippo-resume")).toHaveCount(0);
 
-  await page.goto("/stage/stage1?fast=1&from=s02-nmchat");
+  await page.goto("/stage/stage1?fast=1&from=s04-crossing");
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
   await expect
     .poll(async () => (await play(page)).sectionId, { timeout: 60_000 })
-    .toBe("s02-nmchat");
+    .toBe("s04-crossing");
   await page.waitForTimeout(1500);
 
   // HUD の「日報」は、場面の 途中でも 押せる（ことばの 予告が 出て いても 上に 出る）
@@ -60,7 +60,7 @@ test("ステージの 途中で 日報を 開いて 書く → 続きに もど�
   const note = page.getByTestId("nippo-day");
   await expect(note).toBeVisible();
   await expect(note).toHaveAttribute("data-state", "write");
-  await expect(page.getByTestId("nippo-day-here")).toContainText("NMChat");
+  await expect(page.getByTestId("nippo-day-here")).toContainText("ボタン");
   // 文の 形を 先に 見せる
   await expect(page.getByTestId("nippo-form-did-0")).toContainText("しました");
   await page.waitForTimeout(400);
@@ -84,9 +84,11 @@ test("ステージの 途中で 日報を 開いて 書く → 続きに もど�
   await expect(page.getByTestId("nippo-chips-did")).toBeVisible();
   await page
     .getByTestId("nippo-chips-did")
-    .getByRole("button", { name: /NMChat/ })
+    .getByRole("button", { name: /ボタンの/ })
     .click();
-  await expect(page.getByTestId("nippo-input-did")).toHaveValue("今日は NMChat まで しました。");
+  await expect(page.getByTestId("nippo-input-did")).toHaveValue(
+    "今日は 押しボタンの 信号 まで しました。",
+  );
   // 「次に すること」を 英語だけで 書く → 日本語で 書く ように 言われる
   await page.getByTestId("nippo-input-next").fill("test");
   await page.getByTestId("nippo-day-send").click();
@@ -95,7 +97,7 @@ test("ステージの 途中で 日報を 開いて 書く → 続きに もど�
   await page.screenshot({ path: `${SHOTS}/nippo-day-3-notja.png` });
   // 「次に すること」は 形を 使って 自分で 書く。「わかったこと」は 書かなくても 出せる
   await page.getByTestId("nippo-form-next-0").click();
-  await page.getByTestId("nippo-input-next").fill("次は 着がえを します。");
+  await page.getByTestId("nippo-input-next").fill("次は 定期券を 買います。");
   await page.getByTestId("nippo-day-send").click();
   await expect(note).toHaveAttribute("data-state", "sent");
   await expect(page.getByTestId("nippo-day-count")).toContainText("2つ");
@@ -104,8 +106,8 @@ test("ステージの 途中で 日報を 開いて 書く → 続きに もど�
 
   // 端末に 残る・答えの 記録に 送る（先生の 画面の 書く 答え）
   const saved = await page.evaluate(() => localStorage.getItem("nexmax-it-quest:nippo"));
-  expect(saved).toContain("今日は NMChat まで しました。");
-  expect(saved).toContain("s02-nmchat");
+  expect(saved).toContain("今日は 押しボタンの 信号 まで しました。");
+  expect(saved).toContain("s04-crossing");
   await expect
     .poll(async () =>
       page.evaluate(() =>
@@ -115,21 +117,23 @@ test("ステージの 途中で 日報を 開いて 書く → 続きに もど�
       ),
     )
     .toEqual([
-      "free:nippo-day:did=今日は NMChat まで しました。@s02-nmchat",
-      "free:nippo-day:next=次は 着がえを します。@s02-nmchat",
+      "free:nippo-day:did=今日は 押しボタンの 信号 まで しました。@s04-crossing",
+      "free:nippo-day:next=次は 定期券を 買います。@s04-crossing",
     ]);
 
   // つづける → 日報が 閉じて、同じ 場面の 続き（台本は 止まって いない）
   await page.getByTestId("nippo-day-continue").click();
   await expect(note).toHaveCount(0);
-  expect((await play(page)).sectionId).toBe("s02-nmchat");
+  expect((await play(page)).sectionId).toBe("s04-crossing");
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/nippo-day-5-continue.png` });
 
   // もう一度 開くと、今日の 日報を 書き直せる（前の 文が 入って いる）
   await page.getByTestId("hud-nippo").click();
-  await expect(page.getByTestId("nippo-input-did")).toHaveValue("今日は NMChat まで しました。");
-  await page.getByTestId("nippo-input-learned").fill("NMChat が わかりました。");
+  await expect(page.getByTestId("nippo-input-did")).toHaveValue(
+    "今日は 押しボタンの 信号 まで しました。",
+  );
+  await page.getByTestId("nippo-input-learned").fill("押しボタンの 信号が わかりました。");
   await page.getByTestId("nippo-day-send").click();
   await expect(page.getByTestId("nippo-day-count")).toContainText("ぜんぶ");
   // 今日は ここまで → ステージ選択へ
@@ -140,16 +144,16 @@ test("ステージの 途中で 日報を 開いて 書く → 続きに もど�
   await page.reload();
   const resume = page.getByTestId("nippo-resume");
   await expect(resume).toBeVisible({ timeout: 30_000 });
-  await expect(resume).toHaveAttribute("data-section", "s02-nmchat");
-  await expect(resume).toContainText("NMChat");
+  await expect(resume).toHaveAttribute("data-section", "s04-crossing");
+  await expect(resume).toContainText("ボタン");
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${SHOTS}/nippo-day-6-resume.png` });
   await resume.click();
-  await expect(page).toHaveURL(/\/stage\/stage1\?from=s02-nmchat/);
-  await page.goto("/stage/stage1?fast=1&from=s02-nmchat");
+  await expect(page).toHaveURL(/\/stage\/stage1\?from=s04-crossing/);
+  await page.goto("/stage/stage1?fast=1&from=s04-crossing");
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
   await expect
     .poll(async () => (await play(page)).sectionId, { timeout: 60_000 })
-    .toBe("s02-nmchat");
+    .toBe("s04-crossing");
   expect(errors).toEqual([]);
 });

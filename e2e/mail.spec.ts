@@ -6,8 +6,8 @@ import { mkdirSync } from "node:fs";
  * 仕事「採用ページの 公開と、会議の メール」（docs/design/09_チケットと朝礼.md §13）を 最初から 最後まで 通す。
  * 自分の 席で 採用ページを 2つの 幅で 見る（「応募する」を 押して、ヘンディさんに 答える）→ 公開する →
  * ヘンディさんと 話す → かべの 画面 → 予定の 表で 空いて いる こまを 3つ（1回目は 予定の ある こまを 押す）→
- * 見本の メール（なぜ？を 1つ 開く）→ 選ぶ 問題 2つ → 自分の 席で メールを 書く（1回目は わざと まちがえる）→
- * 山田さんの メール → 選ぶ 問題 → 山本社長の 返事（候補日の 2つ目）→ 予定に 入れる（1回目は ちがう こま）→
+ * 山田さんの メール → 見本の メール（なぜ？を 1つ 開く）→ 自分の 席で 候補日を 3つ 書く（1回目は わざと まちがえる）→
+ * 山本社長の 返事（候補日の 2つ目）→ 予定に 入れる（1回目は ちがう こま）→
  * 1行の 返信（1回目は「了解です」）→ ヘンディさん → 修了証。Gemini の キーは 無い（決まりで 判定する）。
  */
 
@@ -148,29 +148,29 @@ async function write(page: Page) {
   await expect(page.getByTestId("mail-preset").nth(1)).toContainText("ソク");
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/mail-write-1.png` });
-  // 1回目: 件名に 用件が 無い・宛名が「さん」・曜日の まちがい・予定の ある 日・おわりの 時間 なし
+  // 件名・宛名・結びは、はじめから 入って いる（書く 欄が 無い）
+  expect(await plain(page, "mail-given-subject")).toContain("日程の ご相談");
+  expect(await plain(page, "mail-given-atena")).toContain("山本様");
+  expect(await plain(page, "mail-given-musubi")).toContain("お願いいたします");
+  for (const id of ["subject", "atena", "musubi"])
+    await expect(page.getByTestId(`mail-input-${id}`)).toHaveCount(0);
+  // 1回目: 曜日の まちがい・予定の ある 日・おわりの 時間 なし
   await fill({
-    subject: "こんにちは",
-    atena: "山本さん",
     kouho1: `${day(2).md}（${day(3).w}）10:00〜11:00`,
     kouho2: slot(4, "15:00〜16:00"),
     kouho3: slot(5, "13:00"),
-    musubi: "よろしく お願いします。",
   });
   await page.getByTestId("mail-send").click();
   await expect(page.getByTestId("mail-verdict")).toHaveAttribute("data-ok", "false");
   await expect(page.getByTestId("mail-verdict")).toContainText("不合格");
-  for (const id of ["subject", "atena", "kouho1", "kouho2", "kouho3"])
+  for (const id of ["kouho1", "kouho2", "kouho3"])
     await expect(page.getByTestId(`mail-item-${id}`)).toHaveAttribute("data-status", "missing");
-  await expect(page.getByTestId("mail-item-musubi")).toHaveAttribute("data-status", "partial");
-  await expect(page.getByTestId("mail-fix")).toContainText("件名");
+  await expect(page.getByTestId("mail-fix")).toBeVisible();
   await expect(page.getByTestId("mail-source")).toHaveAttribute("data-source", "rule");
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/mail-write-2-fail.png` });
-  // 2回目: 件名・宛名・候補日を 直す（候補日の 2つ目が 予定の ある 日の まま → その 欄だけ 直す ことが 出る）
+  // 2回目: 候補日を 直す（候補日の 2つ目が 予定の ある 日の まま → その 欄だけ 直す ことが 出る）
   await fill({
-    subject: "予約の ページの 打ち合わせの 日程の ご相談",
-    atena: "Aoba株式会社 山本様",
     kouho1: slot(2, "10:00〜11:00"),
     kouho3: `${day(5).md.replace("月", "/").replace("日", "")}(${day(5).w}) 13:00-14:00`,
   });
@@ -183,10 +183,13 @@ async function write(page: Page) {
   await expect(page.getByTestId("mail-fix")).toContainText("会議");
   await page.screenshot({ path: `${SHOTS}/mail-write-3-fail2.png` });
   // 3回目: 2つ目を 火曜日の 15時に（火曜日が 2つ。山本社長は 火曜日を 断って、金曜日を えらぶ）
-  await fill({ kouho2: slot(2, "15:00〜16:00"), musubi: "よろしく お願いいたします。" });
+  await fill({ kouho2: slot(2, "15:00〜16:00") });
   await page.getByTestId("mail-send").click();
   await expect(page.getByTestId("mail-verdict")).toHaveAttribute("data-ok", "true");
   expect(await plain(page, "mail-sent")).toContain(slot(2, "15:00〜16:00"));
+  // はじめから 入って いた あいさつと 用件も、送った メールに 出る
+  expect(await plain(page, "mail-sent")).toContain("いつも お世話に なって おります。");
+  expect(await plain(page, "mail-sent")).toContain("次の 日時は いかがでしょうか。");
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/mail-write-4-pass.png` });
   await page.getByTestId("mail-next").click();
@@ -197,6 +200,13 @@ async function yamada(page: Page) {
   expect(await plain(page, "nittei-yamada-0")).toContain("件名 なし");
   await expect(page.getByTestId("nittei-yamada-0")).toContainText("いつが いいですか");
   await expect(page.getByTestId("nittei-yamada-count")).toContainText("4回");
+  // 「なぜ 決まらないか」を 読む 場面。どの メールの 本文も、カードの 中で 切れない
+  for (let i = 0; i < 4; i++) {
+    const cut = await page
+      .getByTestId(`nittei-yamada-${i}`)
+      .evaluate((el) => el.scrollHeight - el.clientHeight);
+    expect(cut).toBeLessThanOrEqual(2);
+  }
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/mail-yamada.png` });
   await page.getByTestId("nittei-next").click();
@@ -260,8 +270,6 @@ test("日程の メールの ステージを 最初から 最後まで 通す", 
   const panels: string[] = [];
   const tips: string[] = [];
   const waits: string[] = [];
-  const wrongChoice = new Set<string>();
-  let choices = 0;
   // オフィスを 日本の 3D 素材に 置きかえて、CI の 遅い 機械で 時間が のびた（2026-12-13。確かめる 中身は 同じ）
   // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-13。オフィスなどが 日本の 3D 素材に なって のびた。確かめる 中身は 同じ）
   const deadline = Date.now() + 17 * 60 * 1000;
@@ -300,13 +308,13 @@ test("日程の メールの ステージを 最初から 最後まで 通す", 
             "kokai:saiyo:miru",
             "kokai:saiyo:kokai",
             "nittei:aoba-meeting:find",
+            "nittei:aoba-meeting:yamada",
             "nittei:aoba-meeting:sample",
             "mail:aoba-nittei",
-            "nittei:aoba-meeting:yamada",
             "nittei:aoba-meeting:reply",
             "certificate:",
           ]);
-          expect(tips).toEqual(["nittei-mail"]);
+          expect(tips).toEqual([]);
           expect(waits).toEqual([
             "click:my-desk",
             "click:hendy",
@@ -314,7 +322,6 @@ test("日程の メールの ステージを 最初から 最後まで 通す", 
             "click:my-desk",
             "click:hendy",
           ]);
-          expect(choices).toBe(3);
           // 先生の 画面へ 送る 答えの 記録（10秒に 1回 まとめて 送る）
           await page.waitForTimeout(11000);
           {
@@ -329,9 +336,10 @@ test("日程の メールの ステージを 最初から 最後まで 通す", 
             // 公開の 前の「学生さんは、何を 使って 見ますか。」の 答え
             expect(rows.filter((r) => r.item_id === "free:kokai:saiyo:kiku")).toHaveLength(1);
             // メールの 欄ごとに 1行（わざと 2回 まちがえて、3回目で 合格）
-            const subject = rows.filter((r) => r.item_id === "mail:aoba-nittei:subject");
-            expect(subject.map((r) => r.try)).toEqual([1, 2, 3]);
-            expect(subject.at(-1)?.result).toBe("ok");
+            const kouho = rows.filter((r) => r.item_id === "mail:aoba-nittei:kouho2");
+            expect(kouho.map((r) => r.try)).toEqual([1, 2, 3]);
+            expect(kouho.at(-1)?.result).toBe("ok");
+            expect(rows.some((r) => r.item_id === "mail:aoba-nittei:subject")).toBe(false);
             expect(
               rows.some((r) => r.item_id.startsWith("mail:aoba-nittei:") && r.result === "ng"),
             ).toBe(true);
@@ -385,24 +393,6 @@ test("日程の メールの ステージを 最初から 最後まで 通す", 
       await page.getByTestId("tip-close").click();
       continue;
     }
-    if (p.choice) {
-      const key = p.choice.prompt;
-      await expect(page.getByTestId("choice")).toBeVisible();
-      if (!wrongChoice.has(key)) {
-        wrongChoice.add(key);
-        choices += 1;
-        await page.waitForTimeout(900);
-        await page.screenshot({ path: `${SHOTS}/mail-choice-${choices}.png` });
-        await page.getByTestId("choice-0").click();
-        await page.waitForTimeout(500);
-        expect((await play(page)).verdict).toBeTruthy();
-        await expect(page.getByText("不正解").first()).toBeVisible();
-      } else {
-        await page.getByTestId(`choice-${p.choice.options.length - 1}`).click();
-        await page.waitForTimeout(300);
-      }
-      continue;
-    }
     if (p.verdict || p.line) {
       const text = p.line?.text ?? "";
       if (text.includes("%")) await expect(page.getByTestId("dialogue")).not.toContainText("%");
@@ -416,7 +406,7 @@ test("日程の メールの ステージを 最初から 最後まで 通す", 
         ["来週の 月曜日から", "screen-1"],
         ["見つけました", "screen-2-found"],
         ["かべの 予定にも", "screen-3-added"],
-        ["1回の 返事で", "hendy"],
+        ["候補日の 書き方", "hendy"],
       ] as const) {
         if (text.includes(mark) && !seen.has(name)) {
           seen.add(name);

@@ -398,11 +398,13 @@ function InboxStep({
   const mail = mails.find((m) => m.id === openId)!;
   const all = inboxDone(done, mails);
   // 見分ける 点の 一覧は、この 受信箱の 怪しい メールに ある 点だけ（今の 受信箱は 4つ 全部）
-  const checks = SECURITY.inbox.checks.filter((c) =>
-    mails.some((m) => m.spots.some((sp) => sp.kind === c.id)),
-  );
-  // 3週目の 受信箱（今の 受信箱で ない とき）は、点の 数と「報告」を 言わない 文に する（docs/design/19 §4）
+  // 3週目の 受信箱（今の 受信箱で ない とき）は 本番: 何を 見るかを 先に 言わない。見つけた 点だけ 右に 出す
   const later = mails !== SECURITY_MAILS;
+  const checks = SECURITY.inbox.checks.filter((c) =>
+    later
+      ? (found[openId] ?? []).includes(c.id)
+      : mails.some((m) => m.spots.some((sp) => sp.kind === c.id)),
+  );
   const left = mail.fake ? kindsOf(mail).filter((k) => !(found[mail.id] ?? []).includes(k)) : [];
   const isMarking = marking === mail.id && !done[mail.id];
 
@@ -454,7 +456,7 @@ function InboxStep({
       return;
     }
     if (!spot) {
-      sayNg(t("sec.mail.notSpot"));
+      sayNg(t(later ? "sec2.mail.notSpot" : "sec.mail.notSpot"));
       return;
     }
     const have = found[mail.id] ?? [];

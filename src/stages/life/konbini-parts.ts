@@ -49,7 +49,8 @@ export const COUNTER_Z0 = -2.6;
 export const COUNTER_Z1 = 1.3;
 export const COUNTER_Y = 0.97;
 export const REGISTER_Z = -1.05;
-export const CLERK_POS: V3 = [4.15, 0, -0.3];
+/** 店員は 台の 中の 高い 床に 立つ（0 だと、レジの 台に かくれて 顔が 見えない）。 */
+export const CLERK_POS: V3 = [4.15, 0.32, -0.3];
 export const MICROWAVE_POS: V3 = [4.72, 0.97, -1.9];
 export const HOT_CASE_Z = 0.8;
 /** ATM（右の 手前の すみ。-x を 向く。日本の 素材 konbini/atm）。当たりは KONBINI_BLOCKS の ATM。 */
@@ -846,6 +847,11 @@ function checkout(): THREE.BufferGeometry[] {
     box(0.012, 0.16, len, BRAND, { pos: [fx - 0.004, 0.72, zc] }),
     box(0.012, 0.04, len, BRAND_SUB, { pos: [fx - 0.005, 0.6, zc] }),
     block(0.62, 0.08, len, STEEL, { pos: [COUNTER_X, 0, zc] }),
+    // 店員の 足もとの 段（台の 上に 顔が 出る ように。床と 同じ 色）
+    block(1.0, CLERK_POS[1], len, "#f3eadd", {
+      pos: [COUNTER_X + 0.82, 0, zc],
+      surf: "stone",
+    }),
     // 台の おくの はし（かべまで）
     block(1.25, COUNTER_Y - 0.04, 0.5, WHITE, { pos: [4.4, 0, COUNTER_Z0 - 0.25] }),
     box(1.3, 0.04, 0.54, "#dfe5ea", { pos: [4.4, COUNTER_Y - 0.02, COUNTER_Z0 - 0.25] }),

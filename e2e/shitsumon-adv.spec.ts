@@ -99,7 +99,7 @@ async function ask(page: Page) {
   await page
     .getByTestId("shitsumon-input-free")
     .fill(
-      "ヘンディさん、今 お時間 よろしいですか。\n予約の APIを 起動したいですが、次の エラーが 出ました。",
+      "ヘンディさん、今 お時間 よろしいですか。\n注文の APIを 起動したいですが、次の エラーが 出ました。",
     );
   await page.getByTestId("shitsumon-copy").last().click();
   await page.getByTestId("shitsumon-paste-free").click();
@@ -125,7 +125,7 @@ async function ask(page: Page) {
   await page.getByTestId("shitsumon-send").click();
   await expect(page.getByTestId("shitsumon-verdict")).toHaveAttribute("data-ok", "true");
   await expect(page.getByTestId("shitsumon-follow-answer")).toContainText("lsof");
-  await expect(page.getByTestId("shitsumon-reply")).toContainText(/自分(?:じぶん)?だけで/);
+  await expect(page.getByTestId("shitsumon-reply")).toContainText("PID");
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/${TAG}-ask-5-pass.png` });
   await page.getByTestId("shitsumon-next").click();

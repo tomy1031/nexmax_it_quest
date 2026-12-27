@@ -1,0 +1,631 @@
+[
+  {
+    "path": "/reports[id=skillsheet-day]",
+    "value": {
+      "id": "skillsheet-day",
+      "who": "hendy",
+      "title": "今日の 面接の 報告",
+      "ask": "今日の 面接を、ヘンディさんに 報告しましょう。",
+      "context": "The learner is a new programmer at the Japanese IT company NextMake. Today they went to an SES job interview at the head office of Neon Mall (a big shopping mall company) with their senior Okuda and the saleswoman Risa. They introduced themselves, talked about their experience from their skill sheet, and asked a question. They practiced the interview the day before. They will start working at Neon Mall next month. Now they report to their senior Hendy in the company chat.",
+      "one": {
+        "help": "面接で 何を 話したかを、1つの 文で 書きましょう。",
+        "frame": "面接で 〜を 話しました。",
+        "keywords": [
+          [
+            "面接",
+            "めんせつ"
+          ],
+          [
+            "話し",
+            "はなし",
+            "言い",
+            "いい",
+            "答え",
+            "こたえ",
+            "質問",
+            "しつもん",
+            "しました"
+          ]
+        ],
+        "need": 2,
+        "miss": "まだ 足りません。「面接で」と、話した こと（自己紹介・経験・質問）を 書きましょう。"
+      },
+      "three": [
+        {
+          "id": "result",
+          "label": "結論",
+          "help": "面接で 何を しましたか。先に 結果を 書きましょう。",
+          "frame": "面接で 〜を しました。",
+          "keywords": [
+            "面接",
+            "自己紹介",
+            "経験",
+            "質問",
+            "話し"
+          ]
+        },
+        {
+          "id": "reason",
+          "label": "理由",
+          "help": "どうして うまく 話せましたか。",
+          "frame": "〜からです。",
+          "keywords": [
+            "から",
+            "ので",
+            "練習"
+          ]
+        },
+        {
+          "id": "next",
+          "label": "次に する こと",
+          "help": "来月から、何を しますか。",
+          "frame": "来月から、〜します。",
+          "keywords": [
+            "来月",
+            "らいげつ",
+            "次",
+            "つぎ",
+            "これから",
+            "ネオンモール"
+          ]
+        }
+      ],
+      "reply": {
+        "one": [
+          "報告、ありがとう ございます。",
+          "来月から、奥田さんと がんばって ください。"
+        ],
+        "three": [
+          "報告、ありがとう ございます。",
+          "来月から、奥田さんと がんばって ください。"
+        ]
+      }
+    }
+  },
+  {
+    "path": "/reports[id=hajimete-day]",
+    "value": {
+      "id": "hajimete-day",
+      "who": "risa",
+      "title": "今日の 報告",
+      "ask": "今日の ことを、りささんに 報告しましょう。",
+      "memo": "kyou-yomu",
+      "context": "The learner is a new programmer at the Japanese IT company NextMake. Today was their first day working at the client company Neon Mall (a big shopping mall company) through SES, with their senior Okuda. They got an entry pass at reception, went through the security gate one person at a time, and went up to the 30th floor. They learned the client's rules: keep what they see secret, do not take photos, put the smartphone in the locker, and lock the screen when leaving the desk. They asked Okuda which part of the documents to read, opened the newest specification, found section 3-2 (point calculation) in the table of contents and read it. Tomorrow they start building the point calculation and come at 8:45 again. Risa, the saleswoman, is not at the client office, so the learner reports to her in the company chat.",
+      "one": {
+        "help": "今日 した ことを、1つの 文で 書きましょう。",
+        "frame": "今日は 〜を しました。",
+        "keywords": [
+          [
+            "入館証",
+            "にゅうかんしょう",
+            "ルール",
+            "仕様書",
+            "しようしょ",
+            "資料",
+            "しりょう",
+            "ゲート",
+            "ロッカー",
+            "ロック",
+            "ネオンモール",
+            "ポイント",
+            "計算",
+            "けいさん",
+            "受付",
+            "うけつけ",
+            "スマホ"
+          ],
+          [
+            "ました"
+          ]
+        ],
+        "need": 2,
+        "miss": "まだ 足りません。今日 した こと（入館証・ルール・仕様書・資料）と「ました」を 書きましょう。"
+      },
+      "three": [
+        {
+          "id": "result",
+          "label": "結論",
+          "help": "今日、何を しましたか。先に 書きましょう。",
+          "frame": "今日は 〜を しました。",
+          "keywords": [
+            "入館証",
+            "ルール",
+            "仕様書",
+            "資料",
+            "3-2",
+            "読み",
+            "ました"
+          ]
+        },
+        {
+          "id": "reason",
+          "label": "理由",
+          "help": "どうして それを しましたか。",
+          "frame": "〜からです。",
+          "keywords": [
+            "から",
+            "ので"
+          ]
+        },
+        {
+          "id": "next",
+          "label": "次に する こと",
+          "help": "明日は、何を しますか。",
+          "frame": "明日は 〜。",
+          "keywords": [
+            "明日",
+            "あした",
+            "次",
+            "つぎ",
+            "8時45分",
+            "作り",
+            "作る"
+          ]
+        }
+      ],
+      "reply": {
+        "one": [
+          "報告、ありがとう ございます。",
+          "明日も 奥田さんと がんばって ください。"
+        ],
+        "three": [
+          "報告、ありがとう ございます。",
+          "明日も 奥田さんと がんばって ください。"
+        ]
+      }
+    }
+  },
+  {
+    "path": "/reports[id=shiyosho-day]",
+    "value": {
+      "id": "shiyosho-day",
+      "who": "risa",
+      "title": "今日の 報告",
+      "ask": "今日の ことを、りささんに 報告しましょう。",
+      "context": "The learner is a new programmer at the Japanese IT company NextMake, working at the client company Neon Mall (a big shopping mall company) through SES with their senior Okuda. Today they took the ticket to build the point calculation of the point app, read specification section 3-2 (1 point per 200 yen, double on Tuesday, amounts under 200 yen are not counted), built the calculation with blocks, and all tests turned green. Then a new test case (a half-price sticker item) was not written in the specification. They did not decide alone: they consulted Okuda and wrote a question to Mr. Kimura at Neon Mall. Kimura answered (count the paid amount) and updated the specification to 1.4, and the learner added one block so all tests became green. Risa, the saleswoman, is not at the client office, so the learner reports to her in the company chat.",
+      "one": {
+        "help": "今日 した ことを、1つの 文で 書きましょう。",
+        "frame": "今日は 〜を しました。",
+        "keywords": [
+          [
+            "計算",
+            "けいさん",
+            "ポイント",
+            "質問",
+            "しつもん",
+            "仕様書",
+            "しようしょ",
+            "テスト",
+            "割引",
+            "わりびき",
+            "相談",
+            "そうだん"
+          ],
+          [
+            "ました"
+          ]
+        ],
+        "need": 2,
+        "miss": "まだ 足りません。今日 した こと（計算・質問・仕様書）と「ました」を 書きましょう。"
+      },
+      "three": [
+        {
+          "id": "result",
+          "label": "結論",
+          "help": "今日、何を しましたか。先に 書きましょう。",
+          "frame": "今日は 〜を しました。",
+          "keywords": [
+            "計算",
+            "ポイント",
+            "質問",
+            "仕様書",
+            "テスト",
+            "作り",
+            "ました"
+          ]
+        },
+        {
+          "id": "reason",
+          "label": "理由",
+          "help": "どうして それを しましたか。",
+          "frame": "〜からです。",
+          "keywords": [
+            "から",
+            "ので"
+          ]
+        },
+        {
+          "id": "next",
+          "label": "次に する こと",
+          "help": "次は、何を しますか。",
+          "frame": "次は 〜。",
+          "keywords": [
+            "明日",
+            "あした",
+            "次",
+            "つぎ",
+            "聞き",
+            "聞く",
+            "読み",
+            "読む"
+          ]
+        }
+      ],
+      "reply": {
+        "one": [
+          "報告、ありがとう ございます。",
+          "書いて いない ことを 聞けましたね。"
+        ],
+        "three": [
+          "報告、ありがとう ございます。",
+          "書いて いない ことを 聞けましたね。"
+        ]
+      }
+    }
+  },
+  {
+    "path": "/reports[id=youken-day]",
+    "value": {
+      "id": "youken-day",
+      "who": "hendy",
+      "title": "要件定義の 報告",
+      "ask": "今日 決まった ことを、ヘンディさんに 報告しましょう。",
+      "context": "The learner is a new employee at the Japanese IT company NextMake. With their senior Hendy they met a client (a company that sends people to many places to work) about a new attendance and shift system. The learner asked questions, drew the current work flow, turned the client's requests into requirements, sorted them into must / nice to have / later / not this time, wrote a one-page requirements document (purpose, scope, functions, rules such as the 3,000,000 yen budget), and the client agreed to it. Now the learner reports to Hendy: what happened, why it matters, and what comes next.",
+      "one": {
+        "help": "要件定義で した ことを、1つの 文で 書きましょう。",
+        "frame": "お客さまと 〜を 決めました。",
+        "keywords": [
+          [
+            "要件",
+            "ようけん",
+            "合意",
+            "ごうい",
+            "機能",
+            "きのう",
+            "質問",
+            "しつもん",
+            "議事録",
+            "ぎじろく",
+            "ミーティング",
+            "決",
+            "きめ",
+            "システム",
+            "目的",
+            "予算",
+            "よさん"
+          ],
+          [
+            "ました"
+          ]
+        ],
+        "need": 2,
+        "miss": "まだ 足りません。した こと（質問・要件・合意）と「ました」を 書きましょう。"
+      },
+      "three": [
+        {
+          "id": "result",
+          "label": "けっか",
+          "help": "お客さまと 何が 決まりましたか。",
+          "frame": "お客さまと 〜を 決めました。",
+          "keywords": [
+            "要件",
+            "ようけん",
+            "合意",
+            "ごうい",
+            "機能",
+            "きのう",
+            "決",
+            "きま",
+            "きめ",
+            "予算",
+            "よさん",
+            "目的",
+            "システム",
+            "ました"
+          ],
+          "check": "Does the [result] sentence say what was decided or done (for example: the client agreed to the requirements document, we decided the functions or the budget)?"
+        },
+        {
+          "id": "reason",
+          "label": "理由",
+          "help": "どうして それが 大事ですか。",
+          "frame": "〜からです。",
+          "keywords": [
+            "から",
+            "ので",
+            "ため",
+            "大事",
+            "だいじ",
+            "まちがい",
+            "同じ",
+            "おなじ",
+            "手間",
+            "てま"
+          ],
+          "check": "Does the [reason] sentence give a reason connected to the work (for example: because the client copies numbers by hand, because everyone must look at the same page, because the budget is fixed)?"
+        },
+        {
+          "id": "next",
+          "label": "次に する こと",
+          "help": "次は、何を しますか。",
+          "frame": "次は、〜を します。",
+          "keywords": [
+            "次",
+            "つぎ",
+            "見積",
+            "みつもり",
+            "画面",
+            "がめん",
+            "作",
+            "つくり",
+            "確認",
+            "かくにん",
+            "聞",
+            "きき",
+            "これから"
+          ],
+          "check": "Does the [next] sentence say what the learner will do next (for example: list the screens, make an estimate, wait for the answer about how to count minutes)?"
+        }
+      ],
+      "reply": {
+        "one": [
+          "報告、ありがとう ございます。",
+          "よく 分かりました。"
+        ],
+        "three": [
+          "けっか・理由・次に する ことが よく 分かります。",
+          "よく できましたね。"
+        ]
+      }
+    }
+  },
+  {
+    "path": "/reports[id=mitsumori-hani]",
+    "value": {
+      "id": "mitsumori-hani",
+      "who": "hendy",
+      "title": "範囲の 報告",
+      "ask": "お客さまの 返事で 決まった ことを、報告しましょう。",
+      "context": "The learner is a new employee at the Japanese IT company NextMake. They tried a prototype of an attendance system, found missing parts, and sent five questions to the client in one email. The client answered: leaders approve on a smartphone, staff see their own shifts, late-night and overtime hours are calculated separately, employees' salaries are not calculated this time, and there is no connection to the payroll system. The list of screens grew from 7 to 9. Now the learner reports to Hendy: what was decided, why it matters, and what comes next.",
+      "one": {
+        "help": "決まった ことを、1つの 文で 書きましょう。",
+        "frame": "お客さまに 聞いて、〜が 決まりました。",
+        "keywords": [
+          [
+            "質問",
+            "しつもん",
+            "聞",
+            "きき",
+            "返事",
+            "へんじ",
+            "画面",
+            "がめん",
+            "範囲",
+            "はんい",
+            "承認",
+            "しょうにん",
+            "シフト",
+            "給与",
+            "きゅうよ",
+            "機能",
+            "きのう",
+            "決",
+            "きま",
+            "きめ"
+          ],
+          [
+            "ました"
+          ]
+        ],
+        "need": 2,
+        "miss": "まだ 足りません。聞いた こと（質問・画面・範囲）と「ました」を 書きましょう。"
+      },
+      "three": [
+        {
+          "id": "result",
+          "label": "けっか",
+          "help": "お客さまの 返事で、何が 決まりましたか。",
+          "frame": "〜が 決まりました。",
+          "keywords": [
+            "画面",
+            "がめん",
+            "9枚",
+            "９枚",
+            "範囲",
+            "はんい",
+            "承認",
+            "しょうにん",
+            "シフト",
+            "給与",
+            "きゅうよ",
+            "決",
+            "きま",
+            "きめ",
+            "ふえ",
+            "増え",
+            "ました"
+          ],
+          "check": "Does the [result] sentence say what was decided (for example: the screens became nine, we do not calculate employees' salaries this time, leaders approve on a smartphone)?"
+        },
+        {
+          "id": "reason",
+          "label": "理由",
+          "help": "どうして 作る 前に 聞きましたか。",
+          "frame": "〜からです。",
+          "keywords": [
+            "から",
+            "ので",
+            "ため",
+            "大事",
+            "だいじ",
+            "作り直",
+            "つくりなお",
+            "ちが",
+            "日数",
+            "にっすう",
+            "お金",
+            "おかね",
+            "分から",
+            "わから"
+          ],
+          "check": "Does the [reason] sentence give a reason why they asked before building (for example: because rebuilding takes many days, because the days and the money change)?"
+        },
+        {
+          "id": "next",
+          "label": "次に する こと",
+          "help": "次は、何を しますか。",
+          "frame": "次は、〜を します。",
+          "keywords": [
+            "次",
+            "つぎ",
+            "見積",
+            "みつもり",
+            "日数",
+            "にっすう",
+            "カード",
+            "計算",
+            "けいさん",
+            "考え",
+            "かんがえ",
+            "作",
+            "つくり",
+            "これから"
+          ],
+          "check": "Does the [next] sentence say what the learner will do next (for example: work out the number of days, make the estimate)?"
+        }
+      ],
+      "reply": {
+        "one": [
+          "報告、ありがとう ございます。",
+          "よく 分かりました。"
+        ],
+        "three": [
+          "けっか・理由・次に する ことが よく 分かります。",
+          "よく できましたね。"
+        ]
+      }
+    }
+  },
+  {
+    "path": "/reports[id=mitsumori-day]",
+    "value": {
+      "id": "mitsumori-day",
+      "who": "hendy",
+      "title": "見積もりの 報告",
+      "ask": "見積もりの 返事を、ヘンディさんに 報告しましょう。",
+      "context": "The learner is a new employee at the Japanese IT company NextMake. They estimated an attendance system for a client. Everything would take 93 days (4,650,000 yen), over the 3,000,000 yen budget, so the learner made three plans, wrote the assumptions, and sent them honestly. The client chose Plan C (shifts and working hours only) for this year; salary calculation and paid leave come in the next stage. Now the learner reports to Hendy: the result, the reason, and what comes next.",
+      "one": {
+        "help": "見積もりの けっかを、1つの 文で 書きましょう。",
+        "frame": "お客さまは 〜を 選びました。",
+        "keywords": [
+          [
+            "案",
+            "あん",
+            "見積",
+            "みつもり",
+            "予算",
+            "よさん",
+            "C",
+            "Ｃ",
+            "シフト",
+            "実績",
+            "返事",
+            "へんじ",
+            "お客"
+          ],
+          [
+            "ました",
+            "ます"
+          ]
+        ],
+        "need": 2,
+        "miss": "まだ 足りません。何の 案か（案C・見積もり）と「ました」を 書きましょう。"
+      },
+      "three": [
+        {
+          "id": "result",
+          "label": "けっか",
+          "help": "お客さまは、どの 案を 選びましたか。",
+          "frame": "お客さまは 〜を 選びました。",
+          "keywords": [
+            "案",
+            "あん",
+            "C",
+            "Ｃ",
+            "選",
+            "えら",
+            "決",
+            "きま",
+            "きめ",
+            "シフト",
+            "実績",
+            "始め",
+            "はじめ",
+            "見積",
+            "みつもり",
+            "ました"
+          ],
+          "check": "Does the [result] sentence say the result (for example: the client chose Plan C, we start with Plan C this year)?"
+        },
+        {
+          "id": "reason",
+          "label": "理由",
+          "help": "どうして その 案に なりましたか。",
+          "frame": "〜からです。",
+          "keywords": [
+            "から",
+            "ので",
+            "ため",
+            "予算",
+            "よさん",
+            "こえ",
+            "超え",
+            "入",
+            "目的",
+            "もくてき",
+            "手間",
+            "てま"
+          ],
+          "check": "Does the [reason] sentence give a reason (for example: because everything goes over the budget, because Plan C fits the budget or the purpose)?"
+        },
+        {
+          "id": "next",
+          "label": "次に する こと",
+          "help": "次は、何を しますか。",
+          "frame": "次は、〜を します。",
+          "keywords": [
+            "次",
+            "つぎ",
+            "来年",
+            "らいねん",
+            "段階",
+            "だんかい",
+            "作",
+            "つくり",
+            "始め",
+            "はじめ",
+            "設計",
+            "せっけい",
+            "給与",
+            "きゅうよ",
+            "有給",
+            "これから",
+            "準備",
+            "じゅんび"
+          ],
+          "check": "Does the [next] sentence say what comes next (for example: start designing the shift table, add the salary calculation next year)?"
+        }
+      ],
+      "reply": {
+        "one": [
+          "報告、ありがとう ございます。",
+          "よく 分かりました。"
+        ],
+        "three": [
+          "けっか・理由・次に する ことが よく 分かります。",
+          "よく できましたね。"
+        ]
+      }
+    }
+  }
+]

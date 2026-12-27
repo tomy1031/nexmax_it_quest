@@ -8,6 +8,7 @@ import { AdminLoading, Picker } from "@/app/admin/parts";
 import { NippoTab } from "@/app/admin/NippoTab";
 import { ProgressTab } from "@/app/admin/ProgressTab";
 import { SettingsTab } from "@/app/admin/SettingsTab";
+import { StageLayoutTab } from "@/app/admin/StageLayoutTab";
 import { StudentsTab } from "@/app/admin/StudentsTab";
 import { SummaryTab } from "@/app/admin/SummaryTab";
 import { TextsTab } from "@/app/admin/TextsTab";
@@ -22,7 +23,7 @@ import { RubyText } from "@/ui/RubyText";
  * 管理者の画面（DB で管理者になっている人だけ。academy と同じ印 = profiles.is_admin）。
  * tomy さん 2026-11-23「DBで管理者の場合は管理者画面の表示を可能としたい」
  * tomy さん 2026-12-11「管理画面をしっかり作って生徒の回答状況を管理して授業の方針を決める参考にしたい」
- * → 上の「クラスを 選ぶ 帯」と 9つの タブ（docs/design/05_先生の画面.md §8）。
+ * → 上の「クラスを 選ぶ 帯」と 10の タブ（docs/design/05_先生の画面.md §8）。
  *
  * 画面を出すかどうかは、ここで isAdmin を見る。保存できるかどうかは DB の行の権限が決める（画面を ごまかしても書けない）。
  */
@@ -98,6 +99,7 @@ type Tab =
   | "progress"
   | "jiko"
   | "homework"
+  | "layout"
   | "settings";
 
 const TABS: { id: Tab; label: UiKey }[] = [
@@ -110,8 +112,10 @@ const TABS: { id: Tab; label: UiKey }[] = [
   { id: "progress", label: "admin.tabProgress" },
   // 入社式の 自己紹介タイム（docs/design/17_自己紹介.md）
   { id: "jiko", label: "jiko.tabTitle" },
-  // 宿題（テストの 番号・書き取り・スキットの 発表。docs/design/04_ことばと読む補助.md §13）
+  // 宿題（テストの 番号・スキットの 発表。docs/design/04_ことばと読む補助.md §13）
   { id: "homework", label: "hw.tabTitle" },
+  // ステージの 並べ替えと 表示・非表示（05 §16。tomy さん 2026-12-27）
+  { id: "layout", label: "admin.tabLayout" },
   { id: "settings", label: "admin.tabSettings" },
 ];
 
@@ -307,6 +311,7 @@ function Teacher() {
             progress={progress.load}
           />
         )}
+        {tab === "layout" && <StageLayoutTab />}
         {tab === "settings" && <SettingsTab />}
       </div>
     </>

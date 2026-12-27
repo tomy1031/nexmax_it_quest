@@ -117,11 +117,6 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "なぞを 解いて、バグを 見つけて ください。"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
           "text": "くわしい ことは、NMChatに 書きました。"
         },
         {
@@ -190,7 +185,7 @@
       "title": "バグの なぞを 解こう",
       "scene": "office-floor",
       "spawn": "elevator",
-      "words": ["gamen", "sosa", "hyoji", "kakunin", "issue"],
+      "words": ["gamen", "hyoji", "kakunin", "issue"],
       "beats": [
         {
           "t": "wear",
@@ -224,24 +219,19 @@
           "text": "イシューも 書いて くれましたね。"
         },
         {
-          "t": "tip",
-          "id": "issue"
+          "t": "say",
+          "who": "hendy",
+          "text": "もう コードを 直しました。"
         },
         {
           "t": "say",
           "who": "hendy",
-          "text": "すぐ 直しました。確認して ください。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "直ったか、自分で もう一度 確認します。"
+          "text": "パソコンで 見て、質問して ください。"
         },
         { "t": "unfocus" },
         {
           "t": "objective",
-          "text": "自分の 席で 直した 画面を 確認しよう",
+          "text": "自分の 席で 直した コードを 見よう",
           "target": "my-desk",
           "arrow": true,
           "hints": ["パソコンが ある 自分の 席を クリックしましょう。"],
@@ -254,26 +244,16 @@
         { "t": "wait", "event": "click:my-desk" },
         { "t": "clear-objective" },
         { "t": "focus", "target": "my-desk" },
-        { "t": "panel", "id": "fix-check" },
-        {
-          "t": "choice",
-          "prompt": "ヘンディさんが 直した コードも 見ますか。",
-          "options": [
-            { "text": "見ません。イシューに 書きます。", "correct": true },
-            {
-              "text": "見ます。（おまけ）",
-              "correct": true,
-              "then": [
-                { "t": "tip", "id": "pull-request" },
-                { "t": "panel", "id": "pullreq", "mode": "stage2-fix" }
-              ]
-            }
-          ]
-        },
+        { "t": "panel", "id": "pullreq", "mode": "stage2-fix" },
         {
           "t": "say",
           "who": "nexmax",
-          "pose": "guide",
+          "text": "直ったか、画面でも 確認します。"
+        },
+        { "t": "panel", "id": "fix-check" },
+        {
+          "t": "say",
+          "who": "nexmax",
           "text": "次は、イシューで 確認を 伝えましょう。"
         },
         {

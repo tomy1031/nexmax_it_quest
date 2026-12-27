@@ -37,8 +37,11 @@ export function applyTurn(
   const entry: TurnLog = { by, q: t.q, a: t.a, result };
   if (t.j.cardId) entry.cardId = t.j.cardId;
   if (t.j.deep) entry.deep = true;
+  if (t.j.aimai) entry.aimai = true;
   const log = [...s.log, entry];
 
+  // あいまいな 答え: 質問は よいので、言い直しに 数えない。同じ 人が 続けて 確かめる
+  if (t.j.aimai) return { ...s, log, unclearStreak: 0 };
   if (result === "unclear") {
     const streak = s.unclearStreak + 1;
     return streak >= 2

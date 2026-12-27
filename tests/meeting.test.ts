@@ -8,6 +8,7 @@ import {
   deepNote,
   feedbackText,
   initMeeting,
+  judgeAimai,
   judgeQuestion,
   judgeReply,
   meetingContent,
@@ -250,5 +251,66 @@ describe("話題カードは質問の意味に優先しない", () => {
     ["cond", "経験はありません。"],
   ])("%sの話でも質問になっていない: %s", (selected, q) => {
     expect(judgeQuestion(m, q, { selected, opened: [] }).result).toBe("unclear");
+  });
+});
+
+describe("あいまいな 答えを 確かめる（予算・納期）", () => {
+  const go = (s: TeamMeetingState, q: string, selected: string | null = null, said = "") => {
+    const opened = Object.keys(s.opened);
+    let j = judgeQuestion(m, q, { selected, opened });
+    if (j.result === "pending") j = { ...judgeReply(m, said, { opened }), deep: j.deep };
+    j = judgeAimai(m, j, q, { selected, opened, log: s.log, said });
+    const a = replyText(m, j);
+    return { j, a, fb: feedbackText(m, j), s: applyTurn(s, m, { q, a, j }) };
+  };
+  const two = [
+    { id: "a", name: "ソク" },
+    { id: "b", name: "ソピア" },
+  ];
+
+  it("1回目は あいまいな 答え。回数を 使わず、同じ 人が 確かめると 開く", () => {
+    for (const [id, first, q, again] of [
+      [
+        "budget",
+        "あまり 高く ない ほうが いいです。",
+        "ページの予算はいくらですか",
+        "いくらまでですか",
+      ],
+      [
+        "deadline",
+        "なるべく 早く お願いします。",
+        "ページはいつまでに作りますか",
+        "何月までですか",
+      ],
+    ] as const) {
+      const one = go(initMeeting(m.id, two), q);
+      expect(one.a).toBe(first);
+      expect(one.fb).toContain("あいまい");
+      expect([one.s.slotsUsed, one.s.turn, one.s.unclearStreak]).toEqual([0, 0, 0]);
+      expect(one.s.opened[id]).toBeUndefined();
+      const next = go(one.s, again, id);
+      expect(next.a).toBe(cardById(m, id)!.secret);
+      expect(next.s.opened[id]).toMatchObject({ by: "a" });
+      expect([next.s.slotsUsed, next.s.turn]).toEqual([1, 1]);
+    }
+  });
+  it("同じ 質問を もう 一度 しても 開く。感想や ほかの 話では 開かない", () => {
+    const one = go(initMeeting(m.id, two), "ページの予算はいくらですか").s;
+    expect(go(one, "ページの予算はいくらですか").s.opened.budget).toBeDefined();
+    for (const q of ["分かりました。", "それはいくらです。", "給料はいくらですか"])
+      expect(go(one, q, "budget").s.opened.budget, q).toBeUndefined();
+  });
+  it("声で もう はっきり 答えて いたら そのまま 開く。質問が 決まらない ときは 声の 答えで 見る", () => {
+    const s = initMeeting(m.id, two);
+    expect(
+      go(s, "ページの予算はいくらですか", null, "予算は 50万円です。").s.opened.budget,
+    ).toBeDefined();
+    expect(go(s, "予算はどうですか", null, "あまり高くないほうがいいです。").j).toMatchObject({
+      cardId: "budget",
+      aimai: true,
+    });
+  });
+  it("ほかの カードは 1回で 開く", () => {
+    expect(go(initMeeting(m.id, two), "給料はいくらですか").j.result).toBe("new");
   });
 });

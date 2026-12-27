@@ -1,0 +1,94 @@
+[
+  {
+    "path": "/lines/questions[0]",
+    "value": {
+      "question": "いつ 公開したいですか。",
+      "line": 2,
+      "picture": {
+        "options": [
+          {
+            "id": "shichi",
+            "label": "7月",
+            "icons": [
+              "📅",
+              "7"
+            ]
+          },
+          {
+            "id": "hachi",
+            "label": "8月",
+            "icons": [
+              "📅",
+              "8"
+            ]
+          },
+          {
+            "id": "ku",
+            "label": "9月",
+            "icons": [
+              "📅",
+              "9"
+            ]
+          }
+        ],
+        "answer": "hachi"
+      }
+    }
+  },
+  {
+    "path": "/lines/questions[1]",
+    "value": {
+      "question": "奥田さんは、何を しますか。",
+      "line": 4,
+      "picture": {
+        "options": [
+          {
+            "id": "hyo",
+            "label": "テストの 表を 書く",
+            "icons": [
+              "📋",
+              "✍️"
+            ]
+          },
+          {
+            "id": "yoyaku",
+            "label": "予約の ページを 作る",
+            "icons": [
+              "📅",
+              "🔨"
+            ]
+          },
+          {
+            "id": "pc",
+            "label": "パソコンで 確かめる",
+            "icons": [
+              "💻",
+              "🧪"
+            ]
+          }
+        ],
+        "answer": "pc"
+      }
+    }
+  },
+  {
+    "path": "/lines/actions[0]",
+    "value": {
+      "question": "見本は 3つ あります。あなたは、いくつ 考えますか。",
+      "options": [
+        {
+          "text": "2つ",
+          "correct": true
+        },
+        {
+          "text": "3つ"
+        },
+        {
+          "text": "5つ"
+        }
+      ],
+      "ok": "正解です。見本と 合わせて、5つに なります。",
+      "ng": "不正解です。「あと 2つ 考えましょう」と 言いました。"
+    }
+  }
+]

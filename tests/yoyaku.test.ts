@@ -12,7 +12,6 @@ import {
   hitotsuLabelOf,
   HYO_ROWS,
   judgeKekkaSay,
-  judgeMitsumori,
   judgePeople,
   judgeSaitest,
   KAETA_ON,
@@ -175,12 +174,6 @@ describe("設計書", () => {
     expect(chatAnswer("何時からですか。")?.id).toBe("jikan");
     expect(chatAnswer("9人の 時は、どう しますか。")?.id).toBe("kyunin");
     expect(chatAnswer("ぬぬぬ")).toBeNull();
-  });
-  it("見積もりは 4日・200,000円", () => {
-    expect(judgeMitsumori("4", "200,000")).toBe("ok");
-    expect(judgeMitsumori("４日", "２０００００円")).toBe("ok");
-    expect(judgeMitsumori("3", "150000")).toBe("days");
-    expect(judgeMitsumori("4", "150000")).toBe("yen");
   });
   it("はっきりした OKの 聞き方と、「どうですか」を 分ける", () => {
     for (const x of SEKKEISHO.kakunin.kiku.iikata) expect(askOk(x)).toBe("ok");

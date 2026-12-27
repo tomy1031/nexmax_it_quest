@@ -1,7 +1,7 @@
 {
   "id": "ems",
   "title": "日本の 生活：国際郵便",
-  "subtitle": "家族に 送る 物を 箱に 入れます。中身を 英語で 書いて、郵便局から カンボジアへ 送ります。",
+  "subtitle": "カンボジアの 家族に、箱を 送ります。何が 送れるか、どう 送るか、自分で 考えます。",
   "day": "07-25",
   "chapters": [
     {
@@ -10,14 +10,10 @@
     },
     {
       "no": 2,
-      "title": "中身を 書く"
-    },
-    {
-      "no": 3,
       "title": "郵便局の 窓口"
     },
     {
-      "no": 4,
+      "no": 3,
       "title": "番号で 調べる"
     }
   ],
@@ -31,16 +27,16 @@
       "en": "contents"
     },
     {
-      "word": "税関",
-      "en": "customs"
-    },
-    {
       "word": "重さ",
       "en": "weight"
     },
     {
       "word": "お問い合わせ番号",
       "en": "tracking number"
+    },
+    {
+      "word": "船便",
+      "en": "sea mail"
     }
   ],
   "sections": [
@@ -71,12 +67,6 @@
           "who": "nexmax",
           "text": "「国際郵便」で 送れますよ。",
           "pose": "hello"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "はじめに、送る 物を 箱に 入れましょう。",
-          "pose": "guide"
         },
         {
           "t": "objective",
@@ -143,15 +133,57 @@
           "text": "えっ、スプレーは だめ なんですか。"
         },
         {
+          "t": "choice",
+          "prompt": "なぜ、スプレーは 送れないと 思いますか。",
+          "options": [
+            {
+              "text": "ねだんが 高いから",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "安い スプレーも、送れません。",
+                  "pose": "listen"
+                }
+              ]
+            },
+            {
+              "text": "火が つくから",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "そうです！ それが 理由です。",
+                  "pose": "cheer"
+                }
+              ]
+            },
+            {
+              "text": "においが するから",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "においが なくても、送れません。",
+                  "pose": "listen"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "t": "say",
           "who": "nexmax",
-          "text": "はい。火が つくと、あぶない 物だからです。",
+          "text": "飛行機の 中で 火が ついたら、大変です。",
           "pose": "guide"
         },
         {
           "t": "say",
           "who": "nexmax",
-          "text": "飛行機でも 船でも、送れません。",
+          "text": "船で 送る ときも、同じです。",
           "pose": "guide"
         },
         {
@@ -161,7 +193,7 @@
         {
           "t": "say",
           "who": "nexmax",
-          "text": "箱に、短い カードも 入れましょう。",
+          "text": "箱に、カードも 入れませんか。",
           "pose": "guide"
         },
         {
@@ -173,127 +205,12 @@
           "mode": "ems-card"
         },
         {
-          "t": "say",
-          "who": "nexmax",
-          "text": "いいですね！",
-          "pose": "cheer"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "カードは、日本語が 読める 人に 見せましょう。",
-          "pose": "guide"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "先生に 見て もらっても いいです。",
-          "pose": "guide"
-        }
-      ]
-    },
-    {
-      "id": "s02-kaku",
-      "chapter": 2,
-      "title": "中身を 書く",
-      "scene": "home",
-      "spawn": "ems-living",
-      "words": ["zeikan", "kuwashii"],
-      "beats": [
-        {
-          "t": "wear",
-          "outfit": "casual"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "次は、箱に はる 紙を 作ります。",
-          "pose": "guide"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "手で 書くのでは ありません。",
-          "pose": "guide"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "ネットの「国際郵便マイページ」で 作ります。",
-          "pose": "guide"
-        },
-        {
-          "t": "objective",
-          "text": "パソコンを 開こう",
-          "target": "pc",
-          "arrow": true,
-          "hints": ["窓の 前の 机です。", "机の 上の パソコンを クリックします。"]
-        },
-        {
-          "t": "wait",
-          "event": "click:pc"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "focus",
-          "target": "pc"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "山田さんは「Gift」と だけ 書きました。",
-          "pose": "listen"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "箱は、山田さんの 家に もどって きました。",
-          "pose": "listen"
-        },
-        {
-          "t": "unfocus"
-        },
-        {
-          "t": "panel",
-          "id": "kurashi",
-          "mode": "ems-naiyo"
-        },
-        {
           "t": "fx",
           "id": "label"
         },
         {
           "t": "sfx",
-          "id": "ok"
-        },
-        {
-          "t": "say",
-          "who": "me",
-          "text": "なぜ、こんなに くわしく 書きますか。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "着く 国の「税関」の 人が 読むからです。",
-          "pose": "guide"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "税関は、国に 入る 物を 調べる 所です。",
-          "pose": "guide"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "知らせを 先に 送らないと、出せません。",
-          "pose": "guide"
-        },
-        {
-          "t": "tip",
-          "id": "ems-data"
+          "id": "card"
         },
         {
           "t": "focus",
@@ -302,7 +219,12 @@
         {
           "t": "say",
           "who": "me",
-          "text": "箱に 紙を はりました！"
+          "text": "カードも 入れて、箱を しめました。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "早く 家族に 見せたいです！"
         },
         {
           "t": "unfocus"
@@ -311,7 +233,7 @@
     },
     {
       "id": "s03-madoguchi",
-      "chapter": 3,
+      "chapter": 2,
       "title": "郵便局の 窓口",
       "scene": "yubinkyoku",
       "spawn": "door",
@@ -332,18 +254,6 @@
           "text": "会社の 近くの 郵便局に 来ました。"
         },
         {
-          "t": "say",
-          "who": "nexmax",
-          "text": "国際郵便の 窓口は どこですか。",
-          "pose": "guide"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "上の 札を 読みましょう。",
-          "pose": "guide"
-        },
-        {
           "t": "objective",
           "text": "国際郵便の 窓口へ 行こう",
           "target": "madoguchi-2",
@@ -356,16 +266,18 @@
           "else": {
             "click:madoguchi-1": [
               {
-                "t": "verdict",
-                "ok": false,
-                "text": "不正解。1番は 切手と はがきの 窓口です。"
+                "t": "say",
+                "who": "nexmax",
+                "text": "ここは、切手と はがきの 窓口です。",
+                "pose": "guide"
               }
             ],
             "click:madoguchi-3": [
               {
-                "t": "verdict",
-                "ok": false,
-                "text": "不正解。3番は 日本の 中の 荷物です。"
+                "t": "say",
+                "who": "nexmax",
+                "text": "ここは、日本の 中へ 送る 窓口です。",
+                "pose": "guide"
               }
             ]
           }
@@ -397,45 +309,18 @@
         },
         {
           "t": "say",
-          "who": "nexmax",
-          "text": "窓口の 人の 話を、よく 聞きましょう。",
-          "pose": "listen"
-        },
-        {
-          "t": "say",
           "who": "clerk",
-          "text": "箱の 中身は 何ですか。"
+          "text": "あぶない 物は、入って いませんか。"
         },
         {
           "t": "say",
           "who": "me",
-          "text": "Tシャツと ぬいぐるみと ノートです。"
-        },
-        {
-          "t": "say",
-          "who": "clerk",
-          "text": "スプレーや 電池は、入って いませんか。"
-        },
-        {
-          "t": "say",
-          "who": "me",
-          "text": "いいえ、入って いません。"
-        },
-        {
-          "t": "say",
-          "who": "clerk",
-          "text": "あぶない 物は、送れません。"
+          "text": "大丈夫です。入って いません。"
         },
         {
           "t": "say",
           "who": "clerk",
           "text": "では、箱の 重さを はかります。"
-        },
-        {
-          "t": "memo-add",
-          "id": "listen-ems",
-          "title": "郵便局の 窓口の 質問",
-          "text": "中身を 言う → あぶない 物は 入れない → 箱の 重さを はかる"
         },
         {
           "t": "focus",
@@ -447,30 +332,34 @@
           "text": "1,800グラムです。"
         },
         {
-          "t": "say",
-          "who": "nexmax",
-          "text": "ねだんの 表を 読みましょう。",
-          "pose": "guide"
-        },
-        {
-          "t": "panel",
-          "id": "kurashi",
-          "mode": "ems-nedan"
-        },
-        {
           "t": "focus",
           "target": "madoguchi"
         },
         {
           "t": "say",
+          "who": "clerk",
+          "text": "EMSは 5,450円です。早く 着きます。"
+        },
+        {
+          "t": "say",
+          "who": "clerk",
+          "text": "船便は 3,150円です。ゆっくり 着きます。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "えっ、2,300円も ちがう…。"
+        },
+        {
+          "t": "say",
           "who": "nexmax",
-          "text": "送り方は、自分で えらびます。",
+          "text": "急ぎますか。安い ほうが いいですか。",
           "pose": "guide"
         },
         {
           "t": "say",
           "who": "nexmax",
-          "text": "急ぐか、お金か、考えて 決めましょう。",
+          "text": "自分で 決めて、言いましょう。",
           "pose": "guide"
         },
         {
@@ -492,38 +381,26 @@
           "text": "はい、受け付けました。"
         },
         {
-          "t": "say",
-          "who": "clerk",
-          "text": "こちらの 紙を どうぞ。"
-        },
-        {
           "t": "focus",
           "target": "hikae"
         },
         {
           "t": "say",
-          "who": "nexmax",
-          "text": "この 番号を、なくさないで ください。",
-          "pose": "guide"
+          "who": "clerk",
+          "text": "この 番号で、箱の 場所が 分かります。"
         },
         {
           "t": "say",
           "who": "me",
-          "text": "写真を とって おきます！"
+          "text": "へえ、今 どこか 分かるんですね！"
         },
         {
           "t": "todo-add",
           "id": "ems",
-          "text": "番号で 箱を 調べる"
+          "text": "箱が どこに あるか 調べる"
         },
         {
           "t": "unfocus"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "ポスターの「？」も 見て みましょう。",
-          "pose": "guide"
         },
         {
           "t": "objective",
@@ -543,7 +420,7 @@
     },
     {
       "id": "s04-shiraberu",
-      "chapter": 4,
+      "chapter": 3,
       "title": "番号で 調べる",
       "scene": "home",
       "spawn": "ems-living",
@@ -606,9 +483,8 @@
         },
         {
           "t": "say",
-          "who": "nexmax",
-          "text": "次の 日、家族から 電話が 来ました。",
-          "pose": "cheer"
+          "who": "me",
+          "text": "次の 日、家族から 電話が 来ました。"
         },
         {
           "t": "say",
@@ -620,24 +496,12 @@
           "id": "ems"
         },
         {
-          "t": "say",
-          "who": "nexmax",
-          "text": "送れない 物は、国に よって ちがいます。",
-          "pose": "guide"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "送る 前に、郵便局の ページで 調べましょう。",
-          "pose": "guide"
-        },
-        {
           "t": "word-check"
         },
         {
           "t": "say",
           "who": "nexmax",
-          "text": "自分で 国際郵便を 送れましたね！",
+          "text": "遠くても、気持ちは とどきますね。",
           "pose": "cheer"
         },
         {

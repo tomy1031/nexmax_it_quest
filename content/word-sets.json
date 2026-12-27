@@ -1,5 +1,5 @@
 {
-  "$comment": "単語 セット（1週に 20語）と 単語 テスト（docs/design/04_ことばと読む補助.md §12）。授業の 資料（第1週・第2週の 授業の 詳細）の 単語の 表から 作った。ことばの 中身（読み・絵・英語）は content/words.json、読みは content/furigana.json から 出す。単語 テストの 読み（ひらがなを 打つ）は、漢字の ある ことばだけに 出す（正しい 読みは 読み方の データから 出す）。apart は 意味の 問題で いっしょに ならべない 組（英語が 近い）。",
+  "$comment": "単語 セット（1週に 12語。2026-12-27 に 20語から へらした: 知って いる N5 の 語と、めったに 使わない 語を 外した）と 単語 テスト（docs/design/04_ことばと読む補助.md §12）。授業の 資料（第1週・第2週の 授業の 詳細）の 単語の 表から 作った。ことばの 中身（読み・絵・英語）は content/words.json、読みは content/furigana.json から 出す。単語 テストの 読み（ひらがなを 打つ）は、漢字の ある ことばだけに 出す（正しい 読みは 読み方の データから 出す）。apart は 意味の 問題で いっしょに ならべない 組（英語が 近い）。",
   "sets": [
     {
       "id": "w1",
@@ -8,9 +8,6 @@
       "case": "入社の 日",
       "test": 1,
       "words": [
-        {
-          "id": "kaisha"
-        },
         {
           "id": "shain"
         },
@@ -30,37 +27,16 @@
           "id": "taikin"
         },
         {
-          "id": "shigyo"
-        },
-        {
           "id": "chikoku"
-        },
-        {
-          "id": "kyukei"
-        },
-        {
-          "id": "hiruyasumi"
         },
         {
           "id": "jikoshokai"
         },
         {
-          "id": "shigoto"
-        },
-        {
           "id": "tanto"
         },
         {
-          "id": "shitsumon"
-        },
-        {
           "id": "kakunin"
-        },
-        {
-          "id": "gamen"
-        },
-        {
-          "id": "namae"
         },
         {
           "id": "otsukaresama"
@@ -69,12 +45,7 @@
           "id": "yoroshiku"
         }
       ],
-      "apart": [
-        ["kyukei", "hiruyasumi"],
-        ["shigyo", "shukkin"],
-        ["kaisha", "shigoto"],
-        ["otsukaresama", "yoroshiku"]
-      ]
+      "apart": [["otsukaresama", "yoroshiku"]]
     },
     {
       "id": "w2",
@@ -105,37 +76,13 @@
           "id": "gokei"
         },
         {
-          "id": "kingaku"
-        },
-        {
-          "id": "keisan"
-        },
-        {
-          "id": "tadashii"
-        },
-        {
-          "id": "machigai"
-        },
-        {
           "id": "shimekiri"
-        },
-        {
-          "id": "tochu"
         },
         {
           "id": "kanryo"
         },
         {
           "id": "review"
-        },
-        {
-          "id": "shiteki"
-        },
-        {
-          "id": "tsutaeru"
-        },
-        {
-          "id": "mitsukeru"
         },
         {
           "id": "naosu"
@@ -147,9 +94,6 @@
       "apart": [
         ["shusei", "naosu"],
         ["shusei", "review"],
-        ["shiteki", "review"],
-        ["gokei", "keisan"],
-        ["machigai", "bug"],
         ["chorei", "nippo"]
       ]
     },
@@ -176,31 +120,13 @@
           "id": "link"
         },
         {
-          "id": "osu"
-        },
-        {
-          "id": "hiraku"
-        },
-        {
-          "id": "password"
-        },
-        {
-          "id": "rokku"
-        },
-        {
           "id": "shikyu"
-        },
-        {
-          "id": "seki"
         },
         {
           "id": "mochidasu"
         },
         {
           "id": "otoshimono"
-        },
-        {
-          "id": "todokeru"
         },
         {
           "id": "shiraseru"
@@ -212,19 +138,8 @@
           "id": "mamoru"
         },
         {
-          "id": "yakusoku"
-        },
-        {
           "id": "higai"
-        },
-        {
-          "id": "kenshu"
         }
-      ],
-      "apart": [
-        ["mamoru", "yakusoku"],
-        ["shiraseru", "todokeru"],
-        ["osu", "hiraku"]
       ]
     },
     {
@@ -236,12 +151,6 @@
       "words": [
         {
           "id": "irai"
-        },
-        {
-          "id": "basho"
-        },
-        {
-          "id": "memo"
         },
         {
           "id": "tamesu"
@@ -262,19 +171,10 @@
           "id": "orei"
         },
         {
-          "id": "ooame"
-        },
-        {
-          "id": "densha"
-        },
-        {
           "id": "chien"
         },
         {
           "id": "okureru"
-        },
-        {
-          "id": "sakini"
         },
         {
           "id": "renraku"
@@ -284,21 +184,11 @@
         },
         {
           "id": "hokoku"
-        },
-        {
-          "id": "shinpai"
-        },
-        {
-          "id": "anshin"
-        },
-        {
-          "id": "botan"
         }
       ],
       "apart": [
         ["chien", "okureru"],
-        ["renraku", "hokoku"],
-        ["shinpai", "anshin"]
+        ["renraku", "hokoku"]
       ]
     },
     {
@@ -324,9 +214,6 @@
           "id": "tokui"
         },
         {
-          "id": "benkyo"
-        },
-        {
           "id": "gengo"
         },
         {
@@ -334,9 +221,6 @@
         },
         {
           "id": "kino"
-        },
-        {
-          "id": "yaku"
         },
         {
           "id": "eigyo"
@@ -348,31 +232,10 @@
           "id": "okyakusama"
         },
         {
-          "id": "renshu"
-        },
-        {
           "id": "mihon"
-        },
-        {
-          "id": "suit"
-        },
-        {
-          "id": "jibun"
-        },
-        {
-          "id": "jikan"
-        },
-        {
-          "id": "raigetsu"
-        },
-        {
-          "id": "point"
         }
       ],
-      "apart": [
-        ["renshu", "benkyo"],
-        ["keiken", "tokui"]
-      ]
+      "apart": [["keiken", "tokui"]]
     },
     {
       "id": "w6",
@@ -391,19 +254,10 @@
           "id": "gate"
         },
         {
-          "id": "elevator"
-        },
-        {
           "id": "kosokai"
         },
         {
           "id": "keshiki"
-        },
-        {
-          "id": "toru"
-        },
-        {
-          "id": "shashin"
         },
         {
           "id": "himitsu"
@@ -413,15 +267,6 @@
         },
         {
           "id": "kibishii"
-        },
-        {
-          "id": "locker"
-        },
-        {
-          "id": "smaho"
-        },
-        {
-          "id": "kubi"
         },
         {
           "id": "shiryo"
@@ -434,16 +279,9 @@
         },
         {
           "id": "saishin"
-        },
-        {
-          "id": "yomu"
-        },
-        {
-          "id": "bango"
         }
       ],
       "apart": [
-        ["toru", "shashin"],
         ["shiryo", "shiyosho"],
         ["himitsu", "rule"]
       ]
@@ -456,13 +294,7 @@
       "test": 7,
       "words": [
         {
-          "id": "touch"
-        },
-        {
           "id": "seikai"
-        },
-        {
-          "id": "bai"
         },
         {
           "id": "miman"
@@ -471,16 +303,7 @@
           "id": "ijo"
         },
         {
-          "id": "ken"
-        },
-        {
           "id": "daiji"
-        },
-        {
-          "id": "kankei"
-        },
-        {
-          "id": "kikai"
         },
         {
           "id": "waribiki"
@@ -492,13 +315,7 @@
           "id": "chumon"
         },
         {
-          "id": "kaitearu"
-        },
-        {
           "id": "kaiteinai"
-        },
-        {
-          "id": "point-card"
         },
         {
           "id": "kaito"
@@ -511,13 +328,9 @@
         },
         {
           "id": "spec"
-        },
-        {
-          "id": "fuseikai"
         }
       ],
       "apart": [
-        ["kaitearu", "kaiteinai"],
         ["waribiki", "hangaku"],
         ["ijo", "miman"]
       ]
@@ -545,16 +358,7 @@
           "id": "hontowa"
         },
         {
-          "id": "sugu"
-        },
-        {
-          "id": "saihakko"
-        },
-        {
           "id": "tabun"
-        },
-        {
-          "id": "tashikani"
         },
         {
           "id": "hokokusho"
@@ -563,36 +367,20 @@
           "id": "teishi"
         },
         {
-          "id": "kanagu"
-        },
-        {
           "id": "hirou"
         },
         {
           "id": "sagasu"
         },
         {
-          "id": "odoroku"
-        },
-        {
-          "id": "ashita"
-        },
-        {
           "id": "yoroshii"
         },
         {
           "id": "oshirase"
-        },
-        {
-          "id": "isogashii"
-        },
-        {
-          "id": "issho"
         }
       ],
       "apart": [
         ["tomeru", "teishi"],
-        ["tabun", "tashikani"],
         ["sagasu", "hirou"],
         ["nakusu", "sagasu"]
       ]
@@ -606,9 +394,6 @@
       "words": [
         {
           "id": "kishabi"
-        },
-        {
-          "id": "okaerinasai"
         },
         {
           "id": "douki"
@@ -626,16 +411,10 @@
           "id": "enryo"
         },
         {
-          "id": "yokatta"
-        },
-        {
           "id": "kiwotsukeru"
         },
         {
           "id": "furikaeru"
-        },
-        {
-          "id": "shumatsu"
         },
         {
           "id": "moshimasu"
@@ -648,27 +427,9 @@
         },
         {
           "id": "kyomi"
-        },
-        {
-          "id": "fuda"
-        },
-        {
-          "id": "negai"
-        },
-        {
-          "id": "taihen"
-        },
-        {
-          "id": "aisatsu"
-        },
-        {
-          "id": "kaeru"
         }
       ],
-      "apart": [
-        ["yokatta", "kiwotsukeru"],
-        ["manabu", "furikaeru"]
-      ]
+      "apart": [["manabu", "furikaeru"]]
     },
     {
       "id": "w10",
@@ -684,22 +445,10 @@
           "id": "jutakukaihatsu"
         },
         {
-          "id": "project"
-        },
-        {
-          "id": "meeting"
-        },
-        {
           "id": "kaigishitsu"
         },
         {
           "id": "kabushikigaisha"
-        },
-        {
-          "id": "matcha"
-        },
-        {
-          "id": "tencho"
         },
         {
           "id": "shitashirabe"
@@ -714,15 +463,6 @@
           "id": "seiri"
         },
         {
-          "id": "shitagaki"
-        },
-        {
-          "id": "obo"
-        },
-        {
-          "id": "boshu"
-        },
-        {
           "id": "joken"
         },
         {
@@ -732,17 +472,12 @@
           "id": "noki"
         },
         {
-          "id": "kyuryo"
-        },
-        {
           "id": "mokuteki"
         }
       ],
       "apart": [
-        ["obo", "boshu"],
         ["shitashirabe", "junbi"],
-        ["noki", "yosan"],
-        ["meeting", "kaigishitsu"]
+        ["noki", "yosan"]
       ]
     },
     {
@@ -753,9 +488,6 @@
       "test": 11,
       "words": [
         {
-          "id": "denwa"
-        },
-        {
           "id": "dengon"
         },
         {
@@ -765,19 +497,7 @@
           "id": "orikaeshi"
         },
         {
-          "id": "yoken"
-        },
-        {
-          "id": "toritsugi"
-        },
-        {
-          "id": "horyu"
-        },
-        {
           "id": "shosho"
-        },
-        {
-          "id": "hazusu"
         },
         {
           "id": "kenmei"
@@ -801,25 +521,13 @@
           "id": "shochi"
         },
         {
-          "id": "yobi"
-        },
-        {
-          "id": "kaigi"
-        },
-        {
-          "id": "sama"
-        },
-        {
           "id": "osewa"
         }
       ],
       "apart": [
-        ["kaigi", "uchiawase"],
-        ["kaigi", "kaigichu"],
-        ["nittei", "tsugou", "yobi"],
-        ["kenmei", "yoken"],
-        ["atena", "sama"],
-        ["orikaeshi", "dengon"]
+        ["nittei", "tsugou"],
+        ["orikaeshi", "dengon"],
+        ["kaigichu", "uchiawase"]
       ]
     },
     {
@@ -836,13 +544,7 @@
           "id": "dekireba"
         },
         {
-          "id": "atode"
-        },
-        {
           "id": "yusen"
-        },
-        {
-          "id": "mai"
         },
         {
           "id": "nissu"
@@ -857,15 +559,6 @@
           "id": "wakeru"
         },
         {
-          "id": "niru"
-        },
-        {
-          "id": "kettei"
-        },
-        {
-          "id": "kikan"
-        },
-        {
           "id": "mitsumori"
         },
         {
@@ -875,24 +568,13 @@
           "id": "naiyo"
         },
         {
-          "id": "atesaki"
-        },
-        {
-          "id": "nedan"
-        },
-        {
           "id": "henshin"
-        },
-        {
-          "id": "hitsuyo"
         },
         {
           "id": "maniau"
         }
       ],
       "apart": [
-        ["kettei", "nedan"],
-        ["kikan", "nissu"],
         ["kanarazu", "yusen"],
         ["naiyo", "wakeru"]
       ]
@@ -926,37 +608,13 @@
           "id": "hyoji"
         },
         {
-          "id": "awanai"
-        },
-        {
-          "id": "form"
-        },
-        {
           "id": "ichiran"
-        },
-        {
-          "id": "ran"
-        },
-        {
-          "id": "setsumei"
-        },
-        {
-          "id": "kimaru"
-        },
-        {
-          "id": "shorui"
         },
         {
           "id": "kiroku"
         },
         {
-          "id": "kawaru"
-        },
-        {
           "id": "chui"
-        },
-        {
-          "id": "moji"
         },
         {
           "id": "hoho"
@@ -965,10 +623,7 @@
           "id": "kansei"
         }
       ],
-      "apart": [
-        ["hissu", "nini"],
-        ["moji", "mojisu"]
-      ]
+      "apart": [["hissu", "nini"]]
     },
     {
       "id": "w14",
@@ -996,13 +651,7 @@
           "id": "toiawase"
         },
         {
-          "id": "imi"
-        },
-        {
           "id": "henko"
-        },
-        {
-          "id": "suji"
         },
         {
           "id": "soshin"
@@ -1017,31 +666,11 @@
           "id": "code"
         },
         {
-          "id": "kuhaku"
-        },
-        {
-          "id": "mondai"
-        },
-        {
-          "id": "midori"
-        },
-        {
-          "id": "tasu"
-        },
-        {
-          "id": "mijikai"
-        },
-        {
           "id": "tsutawaru"
-        },
-        {
-          "id": "daijobu"
         }
       ],
       "apart": [
         ["comment", "henji"],
-        ["suji", "teisu"],
-        ["mondai", "daijobu"],
         ["pull-request", "merge", "code"]
       ]
     },
@@ -1054,9 +683,6 @@
       "words": [
         {
           "id": "hantei"
-        },
-        {
-          "id": "chosen"
         },
         {
           "id": "sosa"
@@ -1086,31 +712,10 @@
           "id": "settei"
         },
         {
-          "id": "henshu"
-        },
-        {
-          "id": "yosu"
-        },
-        {
           "id": "kanri"
         },
         {
-          "id": "kaishibi"
-        },
-        {
-          "id": "shuryobi"
-        },
-        {
-          "id": "gazo"
-        },
-        {
-          "id": "inai"
-        },
-        {
           "id": "kigen"
-        },
-        {
-          "id": "keitai"
         }
       ],
       "apart": [["gokaku", "fugokaku"]]
@@ -1147,37 +752,13 @@
           "id": "kokai"
         },
         {
-          "id": "junban"
-        },
-        {
-          "id": "haba"
-        },
-        {
           "id": "yoyaku"
         },
         {
           "id": "tejun"
         },
         {
-          "id": "test"
-        },
-        {
-          "id": "ninzu"
-        },
-        {
-          "id": "okiru"
-        },
-        {
           "id": "kasanaru"
-        },
-        {
-          "id": "obi"
-        },
-        {
-          "id": "tojiru"
-        },
-        {
-          "id": "coupon"
         },
         {
           "id": "mitsukaru"
@@ -1185,9 +766,7 @@
       ],
       "apart": [
         ["saigen", "tejun"],
-        ["junban", "tejun"],
-        ["shogai", "issue"],
-        ["juyodo", "junban"]
+        ["shogai", "issue"]
       ]
     },
     {
@@ -1201,13 +780,7 @@
           "id": "kintai"
         },
         {
-          "id": "kinmu"
-        },
-        {
           "id": "shift"
-        },
-        {
-          "id": "shukkinbo"
         },
         {
           "id": "jisseki"
@@ -1222,28 +795,10 @@
           "id": "shonin"
         },
         {
-          "id": "kyuyo"
-        },
-        {
-          "id": "kotsuhi"
-        },
-        {
-          "id": "jikyu"
-        },
-        {
-          "id": "shinya"
-        },
-        {
           "id": "zangyo"
         },
         {
-          "id": "dakoku"
-        },
-        {
           "id": "teiji"
-        },
-        {
-          "id": "gekkyu"
         },
         {
           "id": "aimai"
@@ -1258,12 +813,7 @@
           "id": "gijiroku"
         }
       ],
-      "apart": [
-        ["kyuyo", "gekkyu"],
-        ["kintai", "kinmu"],
-        ["shinya", "zangyo"],
-        ["aimai", "gutaiteki"]
-      ]
+      "apart": [["aimai", "gutaiteki"]]
     },
     {
       "id": "w18",
@@ -1279,9 +829,6 @@
           "id": "youken"
         },
         {
-          "id": "zu"
-        },
-        {
           "id": "hani"
         },
         {
@@ -1294,9 +841,6 @@
           "id": "nagare"
         },
         {
-          "id": "utsusu"
-        },
-        {
           "id": "atsumeru"
         },
         {
@@ -1306,39 +850,16 @@
           "id": "jidou"
         },
         {
-          "id": "kibou"
-        },
-        {
           "id": "getsumatsu"
-        },
-        {
-          "id": "bucho"
         },
         {
           "id": "jikai"
         },
         {
-          "id": "konkai"
-        },
-        {
-          "id": "shukkinsha"
-        },
-        {
-          "id": "leader"
-        },
-        {
-          "id": "benri"
-        },
-        {
           "id": "yakuwari"
         }
       ],
-      "apart": [
-        ["youkyu", "youken"],
-        ["youkyu", "kibou"],
-        ["konkai", "jikai"],
-        ["shukkinsha", "leader"]
-      ]
+      "apart": [["youkyu", "youken"]]
     },
     {
       "id": "w19",
@@ -1349,9 +870,6 @@
       "words": [
         {
           "id": "buhin"
-        },
-        {
-          "id": "tsunagari"
         },
         {
           "id": "touroku"
@@ -1372,45 +890,22 @@
           "id": "tsuika"
         },
         {
-          "id": "mainichi"
-        },
-        {
           "id": "shisetsu"
-        },
-        {
-          "id": "hyou"
-        },
-        {
-          "id": "wakareru"
         },
         {
           "id": "tsunagu"
         },
         {
-          "id": "fukumu"
-        },
-        {
           "id": "eikyou"
-        },
-        {
-          "id": "more"
         },
         {
           "id": "sagyou"
         },
         {
           "id": "kengen"
-        },
-        {
-          "id": "jissai"
-        },
-        {
-          "id": "waku"
         }
       ],
       "apart": [
-        ["tsunagari", "tsunagu"],
-        ["tarinai", "more"],
         ["buhin", "shisetsu"],
         ["insatsu", "sagyou"]
       ]
@@ -1432,19 +927,10 @@
           "id": "konkyo"
         },
         {
-          "id": "wariai"
-        },
-        {
           "id": "koeru"
         },
         {
           "id": "an"
-        },
-        {
-          "id": "zenbu"
-        },
-        {
-          "id": "ichibu"
         },
         {
           "id": "teian"
@@ -1462,31 +948,14 @@
           "id": "shinrai"
         },
         {
-          "id": "shohizei"
-        },
-        {
-          "id": "ryoukin"
-        },
-        {
-          "id": "kotoshi"
-        },
-        {
-          "id": "rainen"
-        },
-        {
           "id": "dankai"
         },
         {
           "id": "sa"
-        },
-        {
-          "id": "misumoru"
         }
       ],
       "apart": [
         ["an", "teian"],
-        ["zenbu", "ichibu"],
-        ["kotoshi", "rainen"],
         ["fukuzatsu", "kantan"]
       ]
     },
@@ -1499,9 +968,6 @@
       "words": [
         {
           "id": "jishakaihatsu"
-        },
-        {
-          "id": "tooru"
         },
         {
           "id": "kikaku"
@@ -1522,16 +988,10 @@
           "id": "monogatari"
         },
         {
-          "id": "iriguchi"
-        },
-        {
           "id": "muryo"
         },
         {
           "id": "yuryo"
-        },
-        {
-          "id": "kaidan"
         },
         {
           "id": "omiyage"
@@ -1540,22 +1000,7 @@
           "id": "doga"
         },
         {
-          "id": "chizu"
-        },
-        {
-          "id": "jinja"
-        },
-        {
-          "id": "oku"
-        },
-        {
           "id": "erabu"
-        },
-        {
-          "id": "abunai"
-        },
-        {
-          "id": "tatefuda"
         }
       ],
       "apart": [
@@ -1573,24 +1018,6 @@
       "words": [
         {
           "id": "hiyo"
-        },
-        {
-          "id": "kau"
-        },
-        {
-          "id": "kimochi"
-        },
-        {
-          "id": "gohoubi"
-        },
-        {
-          "id": "mise"
-        },
-        {
-          "id": "noseru"
-        },
-        {
-          "id": "kimeru"
         },
         {
           "id": "shurui"
@@ -1623,16 +1050,9 @@
           "id": "honmono"
         },
         {
-          "id": "tatemono"
-        },
-        {
-          "id": "yajirushi"
-        },
-        {
           "id": "osusume"
         }
-      ],
-      "apart": []
+      ]
     },
     {
       "id": "w23",
@@ -1643,12 +1063,6 @@
       "words": [
         {
           "id": "happyo"
-        },
-        {
-          "id": "chumoku"
-        },
-        {
-          "id": "kotaeru"
         },
         {
           "id": "tatoeba"
@@ -1675,37 +1089,16 @@
           "id": "jishin-kokoro"
         },
         {
-          "id": "shokai"
-        },
-        {
-          "id": "oboeru"
-        },
-        {
-          "id": "kangaeru"
-        },
-        {
-          "id": "owari"
-        },
-        {
           "id": "wakariyasui"
-        },
-        {
-          "id": "taisetsu"
         },
         {
           "id": "ketsuron"
         },
         {
           "id": "aite"
-        },
-        {
-          "id": "hitokoto"
         }
       ],
-      "apart": [
-        ["sansei", "hantai"],
-        ["owari", "ketsuron"]
-      ]
+      "apart": [["sansei", "hantai"]]
     }
   ]
 }

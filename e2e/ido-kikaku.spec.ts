@@ -1,15 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
 import { passListening, passWordPreview } from "./helpers";
-import { komaruSort, komaruTyped } from "./komaru-common";
 
 /**
  * 自社開発：物語と 売り方（docs/design/19_案件の構成.md §25）。
  * 1本目: ステージを 最初から 最後まで（キーが 無い 人の 道。物語の 判定は 決まりだけ）。
- *   現地調査で 選んだ 5つが 企画シートに 出る → 最初の 物語（「いつ」が 無い → ヒント 3段 → 直す）→ 残りの 物語
- *   → 無料の 1本 → 値段（選ぶと 買う 人の 数が 変わる）→ 読む 確認（わざと まちがえる）→ 店 → ごほうび（短すぎ → 直す）
+ *   現地調査で 選んだ 5つが 企画シートに 出る → 最初の 物語（「いつ」が 無い → ヒント 3段 → 直す）→ もう 1つの 物語（残りは 事実の 文が 入る）
+ *   → 無料の 1本 → 値段（選ぶと 買う 人の 数が 変わる）→ 店 → ごほうび（短すぎ → 直す）
  *   → 自分の スマホの 画面に 自分の 物語
- *   → 金曜の 発表の 練習（どこで 調べたか 聞かれる → 2つに 分ける → もう 1回。docs/design/24 §11）→ 修了証。
+ *   → 修了証。
  * 2本目: チームの モード（プノンペン）。ステージ選択の 札から 開く → スポットを 足して 書く → 保存 → 読み直す
  *   → ファイルに 書き出す → 端末を 空に して 読みこむ。
  */
@@ -20,8 +19,6 @@ mkdirSync(SHOTS, { recursive: true });
 type Play = {
   sectionId: string;
   line: { text: string } | null;
-  verdict: { ok: boolean; text: string } | null;
-  choice: { prompt: string; options: string[] } | null;
   panel: { id: string; mode?: string } | null;
   tip: string | null;
   waitingFor: string | null;
@@ -29,18 +26,6 @@ type Play = {
   wordCheck: string[] | null;
   dream: unknown[] | null;
 };
-
-type StageJson = {
-  sections: { beats: { t: string; prompt?: string; options?: { correct?: boolean }[] }[] }[];
-};
-const stage = JSON.parse(
-  readFileSync(new URL("../content/stages/ido-kikaku.json", import.meta.url), "utf8"),
-) as StageJson;
-const correctOf = (prompt: string) =>
-  stage.sections
-    .flatMap((s) => s.beats)
-    .find((b) => b.t === "choice" && b.prompt === prompt)!
-    .options!.findIndex((o) => o.correct);
 
 const play = (page: Page) =>
   page.evaluate(() => (window as unknown as { __quest: { play: () => Play } }).__quest.play());
@@ -63,10 +48,7 @@ const PICKED = [
 /** 学生が 書く 物語（いつ・だれが・何を。大阪城の 文は docs/research/大阪城.md の 確かめた 事実）。 */
 const STORIES: Record<string, string> = {
   otemon: "1628年、徳川幕府が 城を 作り直しました。",
-  takoishi: "1624年、池田忠雄が 石垣を 作りました。",
   sakura: "春、たくさんの 人が 桜を 見ます。",
-  tamon: "徳川の 時代に、人が この 建物を 作りました。",
-  tenshu: "1931年、市民が 寄付で 天守閣を 作りました。",
 };
 
 async function seed(page: Page, plan: boolean) {
@@ -160,12 +142,15 @@ async function planPanel(page: Page, mode: string) {
       5,
     );
     await expect(page.getByTestId("plan-spot-otemon")).toHaveAttribute("data-ok", "1");
-    for (const p of PICKED.slice(1)) await writeStory(page, p.id);
+    // 好きな スポットを もう 1つ 書けば 進める
+    await writeStory(page, "sakura");
     await expect(page.getByTestId("plan-tab-story")).toHaveAttribute("data-done", "1");
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${SHOTS}/ido-kikaku-plan-3-story.png` });
   } else if (mode === "free") {
+    // 書いて いない スポットには、事実の カードの 文が 入って いる
     await expect(page.getByTestId("plan-free-takoishi")).toContainText("1624");
+    await expect(page.getByTestId("plan-free-sakura")).toContainText("たくさんの");
     await page.getByTestId("plan-free-takoishi").click();
     await expect(page.getByTestId("plan-free-takoishi")).toHaveAttribute("aria-pressed", "true");
     await page.screenshot({ path: `${SHOTS}/ido-kikaku-plan-4-free.png` });
@@ -228,8 +213,6 @@ async function runStage(page: Page) {
   const seen = new Set<string>();
   const panels: string[] = [];
   const waits: string[] = [];
-  const verdicts: string[] = [];
-  const wrongChoice = new Set<string>();
   let dreams = 0;
   const deadline = Date.now() + 14 * 60 * 1000;
   while (Date.now() < deadline) {
@@ -261,40 +244,16 @@ async function runStage(page: Page) {
         await expect(page.getByTestId("certificate")).toBeVisible();
         await page.waitForTimeout(500);
         await page.screenshot({ path: `${SHOTS}/ido-kikaku-zz-certificate.png` });
-        return { panels, waits, verdicts, dreams };
+        return { panels, waits, dreams };
       }
       if (p.panel.id === "ido-plan") await planPanel(page, p.panel.mode ?? "story");
       else if (p.panel.id === "ido" && p.panel.mode === "mine") await minePanel(page);
-      else if (p.panel.id === "talk")
-        await komaruTyped(page, p.panel.mode!, (n) =>
-          page.screenshot({ path: `${SHOTS}/ido-kikaku-${n}.png` }),
-        );
-      else if (key === "marine:shirabeta")
-        await komaruSort(page, "shirabeta", `${SHOTS}/ido-kikaku-shirabeta`);
       else throw new Error(`知らない 画面: ${key}`);
       await page.waitForTimeout(300);
       continue;
     }
     if (p.tip) {
       await page.getByTestId("tip-close").click();
-      continue;
-    }
-    if (p.choice) {
-      const key = p.choice.prompt;
-      await expect(page.getByTestId("choice")).toBeVisible();
-      if (!wrongChoice.has(key)) {
-        wrongChoice.add(key);
-        await page.waitForTimeout(500);
-        await page.screenshot({ path: `${SHOTS}/ido-kikaku-choice.png` });
-        const wrong = correctOf(key) === 0 ? 1 : 0;
-        await page.getByTestId(`choice-${wrong}`).click();
-        await page.waitForTimeout(400);
-        expect((await play(page)).verdict?.ok).toBe(false);
-        await expect(page.getByText("不正解").first()).toBeVisible();
-      } else {
-        await page.getByTestId(`choice-${correctOf(key)}`).click();
-        await page.waitForTimeout(300);
-      }
       continue;
     }
     if (p.dream) {
@@ -308,9 +267,8 @@ async function runStage(page: Page) {
       await page.waitForTimeout(150);
       continue;
     }
-    if (p.verdict || p.line) {
-      if (p.verdict && verdicts.at(-1) !== p.verdict.text) verdicts.push(p.verdict.text);
-      const text = p.line?.text ?? "";
+    if (p.line) {
+      const text = p.line.text;
       if (text.includes("%")) await expect(page.getByTestId("dialogue")).not.toContainText("%");
       if (p.sectionId && !seen.has(`sec-${p.sectionId}`)) {
         seen.add(`sec-${p.sectionId}`);
@@ -355,14 +313,9 @@ test("自社開発：物語と 売り方 を 最初から 最後まで 通す（
     "ido-plan:shop",
     "ido-plan:reward",
     "ido:mine",
-    "talk:compe-renshu",
-    "marine:shirabeta",
-    "talk:compe-renshu-mou",
     "certificate:",
   ]);
   expect(r.waits).toEqual(["click:hendy"]);
-  expect(r.verdicts.filter((v) => v.startsWith("不正解")).length).toBe(1);
-  expect(r.verdicts.filter((v) => v.startsWith("正解")).length).toBe(1);
   expect(r.dreams).toBeGreaterThanOrEqual(1);
   const saved = await page.evaluate(() => ({
     game: localStorage.getItem("nexmax-it-quest:game") ?? "",
@@ -372,6 +325,7 @@ test("自社開発：物語と 売り方 を 最初から 最後まで 通す（
   const plan = JSON.parse(saved.plan).state.plan;
   expect(plan.spots.map((s: { id: string }) => s.id)).toEqual(PICKED.map((p) => p.id));
   expect(plan.spots[0].story).toEqual([STORIES.otemon]);
+  expect(plan.spots.every((s: { story: string[] }) => s.story.length > 0)).toBe(true);
   // 現地調査の 立て札の 場所と 理由は そのまま
   expect(plan.spots[0].qr).toEqual({ x: 0, z: 0 });
   expect(plan.reason).toContain("天守閣");

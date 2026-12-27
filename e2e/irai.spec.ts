@@ -4,9 +4,10 @@ import { mkdirSync } from "node:fs";
 
 /**
  * 1日目の 午後「先輩の 依頼」（docs/design/12_1日目の流れ.md §5-3）を 最初から 最後まで 通す。
- * ヘンディさんの 依頼を 声で 聞く → 何を たのまれたか（選ぶ）→ 自分の 席で 下書きの メモに「？」を 置く（1回目は まちがえる・3段の ヒント）→
- * ヘンディさんに 3つ 質問する（キーが ある 人 = にせの 声 / キーが 無い 人 = 書いて 伝える）→ 札で メモを うめる（1回目は まちがえる）→
- * イシューで「よろしいですか」と 確認（1回目は 足りない）→ 田中さんの 話（選ぶ）→ AI に わたす（1回目は 依頼の 文だけ）→ 修了証。
+ * ヘンディさんの 依頼を 声で 聞く → 自分の 席で 下書きの メモに「？」を 置く（1回目は まちがえる・3段の ヒント）→
+ * ヘンディさんに 3つ 質問する（キーが ある 人 = にせの 声 / キーが 無い 人 = 書いて 伝える）→
+ * イシューで「よろしいですか」と 確認（1回目は 足りない）→ AI に わたす（依頼の 文だけ → メモも）→
+ * 「暑いですね」に 答える（正解は 無い）→ まんが → 修了証。
  * 町の 建物（ステージ選択）からの 入口は e2e/town3d.spec.ts で 見る。
  */
 
@@ -34,12 +35,6 @@ const quest = (page: Page, fn: string, arg?: string) =>
       (window as unknown as { __quest: Record<string, (x?: string) => void> }).__quest[f!]?.(a),
     [fn, arg] as const,
   );
-
-/** 選ぶ 問題の 正解（問いの 一部 → 正解の 文の 一部）。1回目は ほかの 答えを 押す。 */
-const RIGHT: [string, string][] = [
-  ["たのみましたか", "ボタンを 足す"],
-  ["すれば よかった", "聞く"],
-];
 
 async function setup(page: Page) {
   await page.goto("/");
@@ -110,26 +105,6 @@ async function hatena(page: Page) {
   await page.getByTestId("irai-next").click();
 }
 
-/** 札で メモを うめる（1回目: どこに を まちがえる）。 */
-async function memo(page: Page) {
-  await shot(page, "memo-0");
-  await page.getByTestId("irai-chip-doko-ng").click();
-  await page.getByTestId("irai-chip-itsu-ok").click();
-  await page.getByTestId("irai-chip-ok-ok").click();
-  await page.getByTestId("irai-check").click();
-  const fb = page.getByTestId("irai-fb");
-  await expect(fb).toHaveAttribute("data-ok", "0");
-  await expect(page.getByTestId("irai-mark-doko")).toHaveText("✕");
-  await shot(page, "memo-1-wrong");
-  await page.getByTestId("irai-field-doko").click();
-  await page.getByTestId("irai-chip-doko-ok").click();
-  await page.getByTestId("irai-check").click();
-  await expect(fb).toHaveAttribute("data-ok", "1");
-  await expect(page.getByTestId("irai-ready")).toBeVisible();
-  await shot(page, "memo-2-ok");
-  await page.getByTestId("irai-next").click();
-}
-
 /** イシューで 確認（1回目は 足りない）。 */
 async function tickets(page: Page) {
   await shot(page, "ticket-0");
@@ -147,21 +122,14 @@ async function tickets(page: Page) {
   await page.getByTestId("ticket-done").click();
 }
 
-async function tanaka(page: Page) {
-  await expect(page.getByTestId("irai-tanaka-log")).toContainText("田中");
-  await shot(page, "tanaka");
-  await page.getByTestId("irai-next").click();
-}
-
-/** AI に わたす（1回目は 依頼の 文だけ → ボタンが 下に できる）。 */
+/** AI に わたす（依頼の 文だけ → ボタンが 下に できる → メモも わたす）。 */
 async function ai(page: Page) {
   await shot(page, "ai-0");
+  await expect(page.getByTestId("irai-ai-memo")).toHaveCount(0);
   await page.getByTestId("irai-ai-short").click();
-  await expect(page.getByTestId("irai-ai-again")).toBeVisible();
   await expect(page.getByTestId("irai-portal-button-shita")).toBeVisible();
-  await expect(page.getByTestId("irai-fb")).toHaveAttribute("data-ok", "0");
+  await expect(page.getByTestId("irai-ai-ng")).toContainText("メモも");
   await shot(page, "ai-1-short");
-  await page.getByTestId("irai-ai-again").click();
   await expect(page.getByTestId("irai-ai-short")).toBeDisabled();
   await page.getByTestId("irai-ai-memo").click();
   const btn = page.getByTestId("irai-portal-button-migiue");
@@ -248,7 +216,6 @@ async function run(page: Page, voice: boolean, from?: string) {
   const seen = new Set<string>();
   const panels: string[] = [];
   const tips: string[] = [];
-  const wrongChoice = new Set<string>();
   const verdicts: string[] = [];
   // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-13。オフィスなどが 日本の 3D 素材に なって のびた。確かめる 中身は 同じ）
   const deadline = Date.now() + 25 * 60 * 1000;
@@ -296,8 +263,6 @@ async function run(page: Page, voice: boolean, from?: string) {
         const m = p.panel.mode;
         if (m === "kiku") await kiku(page);
         else if (m === "hatena") await hatena(page);
-        else if (m === "memo") await memo(page);
-        else if (m === "tanaka") await tanaka(page);
         else if (m === "ai") await ai(page);
         else throw new Error(`知らない 依頼の 画面: ${m}`);
         continue;
@@ -320,23 +285,12 @@ async function run(page: Page, voice: boolean, from?: string) {
       continue;
     }
     if (p.choice) {
-      const key = p.choice.prompt;
       await expect(page.getByTestId("choice")).toBeVisible();
-      const right = RIGHT.find(([q]) => key.includes(q))?.[1];
-      if (!right) throw new Error(`知らない 問い: ${key}`);
-      const k = p.choice.options.findIndex((o) => o.includes(right));
-      expect(k).toBeGreaterThanOrEqual(0);
-      if (!wrongChoice.has(key)) {
-        wrongChoice.add(key);
-        await shot(page, `${prefix}-choice-${wrongChoice.size}`);
-        await page.getByTestId(`choice-${k === 0 ? 1 : 0}`).click();
-        await page.waitForTimeout(400);
-        expect((await play(page)).verdict?.ok).toBe(false);
-        await shot(page, `${prefix}-choice-${wrongChoice.size}-wrong`);
-      } else {
-        await page.getByTestId(`choice-${k}`).click();
-        await page.waitForTimeout(300);
-      }
+      await shot(page, `${prefix}-choice`);
+      // どれを 選んでも 進む（ヘンディさんの 返事が ちがう だけ）
+      await page.getByTestId("choice-0").click();
+      await page.waitForTimeout(400);
+      expect((await play(page)).verdict).toBeFalsy();
       continue;
     }
     if (p.verdict || p.line) {
@@ -388,9 +342,7 @@ test("先輩の 依頼を 最初から 最後まで 通す（キーが ある �
     "talk:irai-doko",
     "talk:irai-itsu",
     "talk:irai-ok",
-    "irai:memo",
     "tickets:irai",
-    "irai:tanaka",
     "irai:ai",
     "tsutaeru:ai-irai",
     "manga:kuuki",
@@ -398,7 +350,7 @@ test("先輩の 依頼を 最初から 最後まで 通す（キーが ある �
   ]);
   expect(r.tips).toEqual(["irai-kiku", "irai-kakunin"]);
   expect(r.seen.has("why")).toBe(true);
-  expect(r.verdicts.filter((v) => v.startsWith("不正解")).length).toBe(2);
+  expect(r.verdicts).toEqual([]);
 });
 
 test("キーが 無い 人は、質問を 書いて 伝える（質問の 場面から）", async ({ page }) => {
@@ -408,9 +360,7 @@ test("キーが 無い 人は、質問を 書いて 伝える（質問の 場面
     "talk:irai-doko",
     "talk:irai-itsu",
     "talk:irai-ok",
-    "irai:memo",
     "tickets:irai",
-    "irai:tanaka",
     "irai:ai",
     "tsutaeru:ai-irai",
     "manga:kuuki",

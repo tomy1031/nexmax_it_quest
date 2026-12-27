@@ -1,6 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import { enterPlanetArea, micReady, tapMic } from "./helpers";
-import { expectWordsDone, PARTNER, play, runStage3, setupStage3, SHOTS } from "./stage3-common";
+import {
+  expectWordsDone,
+  fakeLive,
+  PARTNER,
+  play,
+  runStage3,
+  setupStage3,
+  SHOTS,
+} from "./stage3-common";
 
 /**
  * ステージ3 その1: ステージ選択の かぎ → 配属・朝礼・NMChat・イシュー・下調べ（s01）→ チームを 選ぶ・
@@ -32,24 +40,22 @@ test("ステージ3 その1: 配属から 山本社長に あいさつして 席
   await page.goto("/stage/stage3?fast=1");
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
 
+  // 朝礼の 報告を 声で 言う 会話は、声の 相手が いる 時だけ 出る。始めから にせの 相手を 置く
+  await fakeLive(page, []);
   // 遅い 機械（CI）で 6分ほど。持ち時間は その 2倍
   const log = await runStage3(page, { stopAt: "s03-listen", minutes: 36 });
 
   expect(log.sections).toEqual(["s01-haizoku", "s01-taki", "s01-chizu", "s01-shirabe", "s02-team"]);
   // 場面の 画面を 1つも 飛ばして いない
   expect(log.panels).toEqual([
-    "talk:morning",
-    "listening-lines:chorei-houkoku",
     "wrap-report:chorei-standup",
     "talk:chorei-standup",
-    "talk:chorei",
     "taki:play",
     "taki:map",
     "nmchat:aoba-project",
     "tickets:aoba-take",
     "tickets:aoba-late",
     "research:aoba",
-    "tickets:aoba-done",
     "team:",
     "talk:yamamoto-greet",
   ]);
@@ -103,7 +109,7 @@ test("Gemini の キーが 無いときは、朝礼の 報告を 声で 言う �
   await expect.poll(async () => (await play(page)).panel, { timeout: 5000 }).toBeNull();
   await expect(page.getByTestId("talk-panel")).toHaveCount(0);
   // ほかの 声の 会話（optional で ない）は、今までどおり 出る
-  await openTalk("chorei");
+  await openTalk("yamamoto-close");
   await expect(page.getByTestId("talk-panel")).toBeVisible();
   // キーが 無い ときは「見本なしで 話す」は 出ない（今の 形だけ）
   await expect(page.getByTestId("talk-start")).toBeVisible();

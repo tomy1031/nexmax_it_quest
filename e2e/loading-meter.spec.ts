@@ -153,22 +153,20 @@ test("先生が止めた場面ではメーターが「今日はここまで」�
   await expect(page).toHaveURL(/\/stages$/);
 });
 
-for (const route of ["koe", "jiko"]) {
-  test(`先生用の ${route} は権限確認中にメーターを示し、学生には許可しない`, async ({ page }) => {
-    await profile(page);
-    const roles = await hold(page, "**/_test-supabase/rest/v1/profiles?select=is_admin*");
-    await page.goto(`/admin/${route}`, { waitUntil: "commit" });
-    await roles.requested;
-    await expect(page.getByTestId(`${route}-time`).getByTestId("loading-meter")).toBeVisible({
-      timeout: 20_000,
-    });
-    await meter(page);
-    await expect(page.getByTestId("admin-denied")).toHaveCount(0);
-    roles.resume();
-    await expect(page.getByTestId("admin-denied")).toBeVisible({ timeout: 20_000 });
-    await ready(page);
+test("先生用の jiko は権限確認中にメーターを示し、学生には許可しない", async ({ page }) => {
+  await profile(page);
+  const roles = await hold(page, "**/_test-supabase/rest/v1/profiles?select=is_admin*");
+  await page.goto("/admin/jiko", { waitUntil: "commit" });
+  await roles.requested;
+  await expect(page.getByTestId("jiko-time").getByTestId("loading-meter")).toBeVisible({
+    timeout: 20_000,
   });
-}
+  await meter(page);
+  await expect(page.getByTestId("admin-denied")).toHaveCount(0);
+  roles.resume();
+  await expect(page.getByTestId("admin-denied")).toBeVisible({ timeout: 20_000 });
+  await ready(page);
+});
 
 const OFFICE_MODEL = "**/models/jp/office/steel-desk.glb";
 const OFFICE_START = "/stage/stage2?from=s01-tester-start";

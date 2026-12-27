@@ -1,0 +1,97 @@
+[
+  {
+    "path": "/sections[id=s02-rule]",
+    "value": {
+      "id": "s02-rule",
+      "chapter": 1,
+      "title": "働く 時間の ルールを 調べる",
+      "scene": "office-floor",
+      "spawn": "elevator",
+      "words": [
+        "shinya",
+        "zangyo",
+        "kyukei",
+        "yukyu"
+      ],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "suit"
+        },
+        {
+          "t": "focus",
+          "target": "hendy"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "勤怠の システムは、時間と お金の システムです。"
+        },
+        {
+          "t": "say",
+          "who": "hendy",
+          "text": "日本の 働く 時間の ルールを 調べましょう。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "objective",
+          "text": "自分の 席で ルールを 調べよう",
+          "target": "my-desk",
+          "arrow": true,
+          "hints": [
+            "右の 島の、パソコンが 光って いる 席を クリックしましょう。"
+          ],
+          "ladder": {
+            "words": [
+              "shitsumon"
+            ],
+            "look": {
+              "target": "my-desk",
+              "text": "光って いる 席を 見ましょう。"
+            },
+            "near": "右の 島の、あいて いる 席です。"
+          }
+        },
+        {
+          "t": "wait",
+          "event": "click:my-desk"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "focus",
+          "target": "my-desk"
+        },
+        {
+          "t": "panel",
+          "id": "youken",
+          "mode": "rule"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "cheer",
+          "text": "休けい・残業・深夜・有給休暇。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "水曜日は、この ルールで 計算します。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "memo-add",
+          "id": "youken-rule",
+          "title": "働く 時間の ルール",
+          "text": "休けい: 6時間を こえたら 45分、8時間を こえたら 1時間 → 残業（8時間を こえた 分）: 1.25倍 → 深夜（夜 10時〜朝 5時）: 1.25倍 → 両方: 1.5倍 → 有給休暇: 休んでも 給料が 出る"
+        }
+      ]
+    }
+  }
+]

@@ -992,7 +992,7 @@ function KeikenField({
             <button
               key={c.id}
               type="button"
-              className={`flex min-h-20 items-center gap-3 rounded-2xl border-2 px-3 py-2 text-left text-lg font-extrabold text-white shadow-[0_3px_0_rgba(0,0,0,0.2)] transition ${
+              className={`text-ink flex min-h-20 items-center gap-3 rounded-2xl border-2 px-3 py-2 text-left text-lg font-extrabold shadow-[0_3px_0_rgba(0,0,0,0.2)] transition ${
                 on ? "bg-[#cdeedb] outline-3 outline-[#2f9b6e]" : "bg-white hover:bg-[#fff9dc]"
               }`}
               onClick={() => {

@@ -51,8 +51,8 @@ import { ReadingInput } from "@/ui/ReadingInput";
 const BASE = import.meta.env.BASE_URL;
 
 /**
- * 単語 セット（1週に 20語）と 単語 テスト（docs/design/04_ことばと読む補助.md §12）。
- * - /words/:set … 20語の 一覧。先生が 授業で 配る（印刷できる）。英語を かくして、自分で 覚えたか 確かめられる。
+ * 単語 セット（1週に 12語）と 単語 テスト（docs/design/04_ことばと読む補助.md §12）。
+ * - /words/:set … 12語の 一覧。先生が 授業で 配る（印刷できる）。英語を かくして、自分で 覚えたか 確かめられる。
  * - /words/:set/test … 単語 テスト（academy と 同じ 形。5語 × 「読みを ひらがなで 打つ」→「意味を 4つから 選ぶ」）。
  *   1語ずつ すぐ 答え合わせ。さいごに 合格・不合格と 点と ○×の 一覧。
  * - /words/m1/test … まとめの テスト（4週に 1回。今までの セットから 10語 × 読みと 意味。§13）。
@@ -105,7 +105,7 @@ function Header({ onBack, title }: { onBack: () => void; title: string }) {
   return <ScreenHead onBack={onBack} testid="wset-back" icon="📒" title={title} />;
 }
 
-// ── 20語の 一覧 ─────────────────────────────────────
+// ── 12語の 一覧 ─────────────────────────────────────
 
 function ListPage({ set }: { set: WordSet }) {
   const [, navigate] = useLocation();
@@ -230,7 +230,7 @@ function ListPage({ set }: { set: WordSet }) {
               )}
             </div>
 
-            {/* 20語（広い 画面と 印刷は 2列） */}
+            {/* 12語（広い 画面と 印刷は 2列） */}
             <ol
               className="pretty-scroll fade-bottom grid grid-cols-1 gap-2.5 px-4 pt-2 pb-8 sm:grid-cols-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto print:grid-cols-2 print:gap-x-4 print:gap-y-1 print:mask-none print:p-0"
               data-testid="wset-words"

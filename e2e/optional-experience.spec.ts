@@ -40,7 +40,7 @@ test("ランチは残り、ステージを出てもクリアにならず再訪�
   await expect.poll(async () => (await progress(page, "lunch"))?.section).toBe(after.section);
 });
 
-test("雨の道だけを体験内で飛ばし、連絡の場面から再開できる", async ({ page }) => {
+test("雨の朝の家だけを体験内で飛ばし、連絡の場面から再開できる", async ({ page }) => {
   await profile(page);
   await page.goto("/stage/ame?fast=1");
   await expect.poll(async () => (await progress(page, "ame"))?.section).toBe("a01-kasa");
@@ -49,7 +49,7 @@ test("雨の道だけを体験内で飛ばし、連絡の場面から再開で�
   await expect(page).toHaveURL(/from=a03-delay/, { timeout: 30_000 });
   await expect.poll(async () => (await progress(page, "ame"))?.section).toBe("a03-delay");
   const after = await progress(page, "ame");
-  expect(after.skippedExperiences).toEqual(["a01-kasa", "a02-street"]);
+  expect(after.skippedExperiences).toEqual(["a01-kasa"]);
   expect(after.done ?? []).not.toContain("a01-kasa");
   expect(after.cleared).toBeFalsy();
   await page.reload();

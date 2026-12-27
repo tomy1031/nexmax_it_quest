@@ -38,10 +38,8 @@ const quest = (page: Page, fn: string, arg?: string) =>
 
 /** 選ぶ 問題（問いの 一部 → 正解の 文の 一部）。正解の 前に、ほかの 答えを 全部 1回ずつ 押す。 */
 const RIGHT: [string, string][] = [
-  ["朝礼で", "分かりやすく 言う"],
-  ["次に、何を", "確かめる"],
+  ["次に、何を", "聞きに 行く"],
   ["チケットに ない", "すぐ ヘンディさん"],
-  ["レビューの 返事", "直します"],
 ];
 
 async function setup(page: Page) {
@@ -66,7 +64,7 @@ async function shot(page: Page, name: string) {
 const fb = (page: Page) => page.getByTestId("tkt-fb");
 const next = (page: Page) => page.getByTestId("tkt-next").click();
 
-/** チケットから 3つを 書く（1回目: 何を と いつまで を 入れちがえる → 3段の ヒント → 合格）。 */
+/** チケットから 書く（1回目: 何を と どの 画面 を 入れちがえる → 3段の ヒント → 合格）。 */
 async function yomu(page: Page) {
   await expect(page.getByTestId("tkt-issue")).toContainText("合計");
   await expect(page.getByTestId("tkt-check")).toBeDisabled();
@@ -77,15 +75,13 @@ async function yomu(page: Page) {
   await shot(page, "yomu-1-word");
   await quest(page, "closeWord");
   await expect(page.getByTestId("word-card")).toHaveCount(0);
-  await page.getByTestId("tkt-input-nani").fill("金曜日");
-  await page.getByTestId("tkt-input-doko").fill("注文の 画面です。");
-  await page.getByTestId("tkt-input-itsu").fill("合計");
+  await page.getByTestId("tkt-input-nani").fill("注文");
+  await page.getByTestId("tkt-input-doko").fill("合計");
   await page.getByTestId("tkt-check").click();
   await expect(fb(page)).toHaveAttribute("data-ok", "0");
   await expect(fb(page)).toContainText("不合格");
   await expect(page.getByTestId("tkt-mark-nani")).toHaveText("✕");
-  await expect(page.getByTestId("tkt-mark-doko")).toHaveText("✓");
-  await expect(page.getByTestId("tkt-mark-itsu")).toHaveText("✕");
+  await expect(page.getByTestId("tkt-mark-doko")).toHaveText("✕");
   await shot(page, "yomu-2-wrong");
   // 3段の ヒント（1 ことば → 2 チケットの 文が 光る → 3 文の 形）
   const ladder = page.getByTestId("hint-ladder");
@@ -98,10 +94,10 @@ async function yomu(page: Page) {
   await expect(page.locator('[data-hint-on="1"]')).toHaveCount(1);
   await expect(ladder).toHaveAttribute("data-ready", "1");
   await btn.click();
-  await expect(page.getByTestId("hint-step-3")).toContainText("までに");
+  await expect(page.getByTestId("hint-step-3")).toContainText("ちがう。");
   await shot(page, "yomu-3-hint");
   await page.getByTestId("tkt-input-nani").fill("合計の 金額を 直します。");
-  await page.getByTestId("tkt-input-itsu").fill("金曜日まで です。");
+  await page.getByTestId("tkt-input-doko").fill("注文の 画面です。");
   await page.getByTestId("tkt-check").click();
   await expect(fb(page)).toHaveAttribute("data-ok", "1");
   await expect(page.getByTestId("tkt-ready")).toBeVisible();
@@ -156,8 +152,7 @@ async function kekka(page: Page, id: string) {
 /** 札を 分ける（1回目: 「思います」の 札を 見た ことに 入れる）。 */
 async function wakeru(page: Page) {
   await shot(page, "wakeru-0");
-  for (const kind of ["mita", "mita", "mita", "kangaeta"])
-    await page.getByTestId(`tkt-box-${kind}`).click();
+  for (const kind of ["mita", "mita"]) await page.getByTestId(`tkt-box-${kind}`).click();
   await page.getByTestId("tkt-check").click();
   await expect(fb(page)).toHaveAttribute("data-ok", "0");
   await expect(page.getByTestId("tkt-placed-c2")).toHaveAttribute("data-ok", "0");
@@ -218,31 +213,6 @@ async function review(page: Page) {
   await page.getByTestId("tkt-comment-test").click();
   await shot(page, "review-2-done");
   await next(page);
-}
-
-/** チケットに 書いて 残す（1回目は 足りない）。 */
-async function tickets(page: Page) {
-  await shot(page, "issue-0");
-  await page.getByTestId("ticket-row-31").click();
-  await page.getByTestId("ticket-input").fill("分かりました。");
-  await page.getByTestId("ticket-send").click();
-  await expect(page.getByTestId("ticket-miss")).toBeVisible();
-  await shot(page, "issue-1-miss");
-  await page.getByTestId("ticket-input").fill("画面は「注文の 確認」です。金曜日まで です。");
-  await page.getByTestId("ticket-send").click();
-  await expect(page.getByTestId("ticket-done")).toBeVisible();
-  await shot(page, "issue-2-ok");
-  await page.getByTestId("ticket-done").click();
-  // ヘンディさんの コメントが 付いた 知らせが、メニューの NMChat に 出る（見たら 消える）
-  await page.getByTestId("hud-menu").click();
-  await expect(page.getByTestId("menu-nmchat-badge")).toBeVisible();
-  await page.getByTestId("menu-nmchat").click();
-  await expect(page.getByTestId("nmchat-issue-notice")).toContainText("コメント");
-  await shot(page, "issue-3-notice");
-  await page.getByTestId("nmchat-issue-notice-read").click();
-  await expect(page.getByTestId("nmchat-issue-notice")).toHaveCount(0);
-  await page.getByTestId("nmchat-close").click();
-  await page.getByTestId("menu-close").click();
 }
 
 /**
@@ -383,10 +353,6 @@ async function run(page: Page, voice: boolean, from?: string) {
         else throw new Error(`知らない チケットの 画面: ${m}`);
         continue;
       }
-      if (p.panel.id === "tickets") {
-        await tickets(page);
-        continue;
-      }
       if (p.panel.id === "talk") {
         if (voice) await talkVoice(page, p.panel.mode ?? "");
         else await talkWrite(page, p.panel.mode ?? "");
@@ -462,7 +428,6 @@ test("はじめての チケットを 最初から 最後まで 通す（キー�
     "ticket:yomu",
     "ticket:kekka-machigai",
     "talk:ticket-kakunin",
-    "tickets:ticket",
     "ticket:genin",
     "ticket:betsu",
     "ticket:kekka-jibun",
@@ -477,10 +442,9 @@ test("はじめての チケットを 最初から 最後まで 通す（キー�
     "tsutaeru:ai-ticket",
     "certificate:",
   ]);
-  expect(r.tips).toEqual(["chorei", "ticket-tashikameru", "ticket-sugu", "shiteki"]);
-  // まちがいの 選択肢は 6つ（朝礼 1・確かめる 1・別の バグ 2・レビュー 2）。どれも はっきりした 判定が 出る
-  const ng = r.verdicts.filter((v) => v.startsWith("不正解") || v.startsWith("長いです"));
-  expect(ng.length).toBe(6);
+  expect(r.tips).toEqual(["chorei", "ticket-sugu", "shiteki"]);
+  // ほかの 道（すぐ 直す・自分で 直す・何も しない）は、そのあとに 起きる ことを 画面で 見せる。判定の 札は 出さない
+  expect(r.verdicts).toEqual([]);
   expect([...r.seen].filter((s) => s.startsWith("sec-")).length).toBe(7);
 });
 
@@ -501,7 +465,6 @@ test("キーが 無い 人の 朝礼（1文を 書く）", async ({ page }) => {
   await page.goto("/stage/ticket?fast=1");
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
   const deadline = Date.now() + 8 * 60 * 1000;
-  let longTried = false;
   while (Date.now() < deadline) {
     const p = await play(page);
     if (p.wordPreview) await passWordPreview(page);
@@ -510,10 +473,7 @@ test("キーが 無い 人の 朝礼（1文を 書く）", async ({ page }) => {
       await talkWrite(page, "ticket-chorei");
       return;
     } else if (p.tip) await page.getByTestId("tip-close").click();
-    else if (p.choice) {
-      await page.getByTestId(`choice-${longTried ? 1 : 0}`).click();
-      longTried = true;
-    } else if (p.verdict || p.line) await quest(page, "advance");
+    else if (p.verdict || p.line) await quest(page, "advance");
     else if (p.waitingFor) await quest(page, "emit", p.waitingFor);
     await page.waitForTimeout(150);
   }

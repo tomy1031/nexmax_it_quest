@@ -4,8 +4,8 @@ import { mkdirSync } from "node:fs";
 
 /**
  * 仕事「夕方の 日報：お先に 失礼します」（docs/design/09_チケットと朝礼.md §9）を 最初から 最後まで 通す。
- * 17:30 の 時計 → カンバンで 今日の チケット → 山田さんの 日報を 見る（選ぶ）→ 日報を 書く（3つの 欄）→
- * かばん → エレベーター → あいさつを 選ぶ → 声で 言う（作り物の 声）→ 修了証。
+ * 17:30 の 時計 → カンバンで 今日の チケット → 日報を 書く（3つの 欄）→
+ * かばん → 退勤の 機械に 社員証を かざす → あいさつを 選ぶ → 声で 言う（作り物の 声）→ 修了証。
  * 選ぶ 問題・書く 問題は、どれも 1回目に わざと まちがえる。Gemini の キーは 無い（決まりで 判定する）。
  */
 
@@ -44,10 +44,10 @@ async function nippo(page: Page) {
   await expect(page.getByTestId("wrap-memo")).toContainText("#41");
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/nippo-report-1-write.png` });
-  // 1回目: 山田さんと 同じ「がんばりました」だけ → 今日 やった ことが ✕
+  // 1回目: 「がんばりました」だけ → 今日 やった ことが ✕
   await fill({
     result: "今日は がんばりました。",
-    reason: "明日は #43の テストを します。",
+    reason: "明日は #43の APIを 動かします。",
     next: "特に ありません。",
   });
   await page.getByTestId("wrap-send").click();
@@ -61,8 +61,8 @@ async function nippo(page: Page) {
   await page.screenshot({ path: `${SHOTS}/nippo-report-2-fail.png` });
   // 2回目: チケットの 番号を 入れる。困って いる ことも 書く
   await fill({
-    result: "今日は #41の メールの 画面を テストしました。",
-    next: "予約の 画面の 漢字が 読めません。",
+    result: "今日は #41の 開発の 環境を 作りました。",
+    next: "注文の 画面の 漢字が 読めません。",
   });
   await page.getByTestId("wrap-send").click();
   await expect(page.getByTestId("wrap-verdict")).toHaveAttribute("data-ok", "true");
@@ -72,7 +72,7 @@ async function nippo(page: Page) {
   await expect(page.getByTestId("wrap-next")).toBeEnabled();
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/nippo-report-3-pass.png` });
-  await page.getByTestId("wrap-answer-input").fill("予約の ボタンの 上の 漢字です。");
+  await page.getByTestId("wrap-answer-input").fill("注文の ボタンの 上の 漢字です。");
   await page.getByTestId("wrap-answer-send").click();
   await expect(page.getByTestId("wrap-answer-reply")).toContainText("ました");
   await expect(page.getByTestId("wrap-answer-reply")).toBeInViewport({ ratio: 0.9 });
@@ -146,15 +146,15 @@ test("夕方の 日報を 最初から 最後まで 通す", async ({ page }) =>
             "talk:nippo-osakini",
             "certificate:",
           ]);
-          expect(tips).toEqual(["nippo-ticket", "osakini"]);
+          expect(tips).toEqual(["osakini"]);
           expect(waits).toEqual([
             "click:clock",
             "click:kanban",
             "click:my-desk",
             "click:my-bag",
-            "click:exit",
+            "click:time-recorder",
           ]);
-          expect(choices).toBe(2);
+          expect(choices).toBe(1);
           expect(errors).toEqual([]);
           return;
         case "wrap-report":
@@ -228,6 +228,7 @@ test("夕方の 日報を 最初から 最後まで 通す", async ({ page }) =>
       for (const [mark, name] of [
         ["17時30分です", "clock"],
         ["チケットです", "kanban"],
+        ["記録に 残りました", "recorder"],
         ["お疲れさまでした！", "goodbye"],
       ] as const) {
         if (text.includes(mark) && !seen.has(name)) {

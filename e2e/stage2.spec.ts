@@ -12,14 +12,13 @@ const wordsJson = JSON.parse(readFileSync("content/words.json", "utf8")) as unkn
  * - 第2章:
  *   なぞの カードは 今日の 2まい だけ（おまけは しまって ある）。3段の ヒント（1 ことば → 2 テスト画面の 中の カートが 光る → 3 考え方）
  *   1回目（food）: テスト画面の iframe 表示 → バグ報告書 記入 → 最初の 1回だけ タイミングの 豆知識
- *     → ヘンディさん 電話中（クリックで 注意）→ 「待つ」暗転 → 話し中 → 「待つ」暗転 → OK
+ *     → ヘンディさん 電話中（クリックで 注意）→ 「待つ」暗転 → OK
  *     → Gemini Decision 1 声かけ 失敗→やり直し→合格 → 「大丈夫です。どうしましたか？」＋報告テンプレート＋Live API 接続
  *     → バグ報告 採点 失敗→やり直し→合格
- *   2回目（login）: タイミング豆知識は 出ない → ヘンディさん いそがしい → 声かけ合格 → 「5分待ってください」
- *     → 「5分待つ」暗転 → 必ず 話しかけOK → 声かけ合格 → バグ報告 合格
+ *   2回目（login）: タイミング豆知識・歩き・声かけは くり返さず、書いたら すぐ 報告 → 合格
  *   2つ 解くと「今日の なぞ クリア！」・解決の スタンプ・おまけの カードが 開く（「もっと さがす」）→ パソコンの 上から おわる
  *   報告書の 4つの 欄は、そのまま イシュー（#12・#13）に なる（B1）
- *   プルリクエスト（#14）: 読む 確認 → 行を 選んで 質問（ていねいで ない → 不合格 → 合格・ヘンディさんの 返事。B3）→ Approve
+ *   プルリクエスト（#14）: 行を 選んで 質問（ていねいで ない → 不合格 → 合格・ヘンディさんの 返事。B3）→ Approve → 直った 画面を さわる
  *   イシュー: 自分が 作った イシューが 一覧に 出る → #12 に コメントして 閉じる → 修了証（日報は 出ない。2日目以降）
  *   1回目の 報告の 合格の あと「🔥 見本なしで 話す」（上級。09 §7-7）: ヘンディさんが 答えに 合わせて もう1つ 聞く（2往復）。
  *   2回目は 押さない（押さなければ 今までと 同じ）
@@ -383,7 +382,7 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         await page.getByTestId("tester-timing-tip-ok").click();
         await expect(page.getByTestId("tester-issue-made")).toHaveAttribute("data-no", "12");
 
-        // ヘンディさん 電話中 → クリックすると 注意 → 「待つ」→ 話し中 → 「待つ」→ OK
+        // ヘンディさん 電話中 → クリックすると 注意 → 「待つ」→ OK
         await expect(page.getByTestId("tester-timing-bar")).toHaveAttribute(
           "data-hendy-state",
           "phone",
@@ -401,13 +400,6 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         await quest(page, "emit", "click:hendy");
         await expect(page.getByTestId("tester-timing-warn")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/s2-tester-hendy-phone.png` });
-        await page.getByTestId("tester-wait-btn").click();
-        await expect(page.getByTestId("tester-timing-bar")).toHaveAttribute(
-          "data-hendy-state",
-          "talking",
-          { timeout: 5000 },
-        );
-        await page.screenshot({ path: `${SHOTS}/s2-tester-hendy-talking.png` });
         await page.getByTestId("tester-wait-btn").click();
         await expect(page.getByTestId("tester-timing-bar")).toHaveAttribute(
           "data-hendy-state",
@@ -478,7 +470,7 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         await page.screenshot({ path: `${SHOTS}/s2-deep-03-back.png` });
         await page.getByTestId("tester-next-bug").click();
 
-        // ── 2回目: ログイン画面（忙しい → 「5分待ってください」→ 待つと必ず OK） ──
+        // ── 2回目: ログイン画面（声かけは もう すんで いる。すぐ 報告する） ──
         await page.getByTestId("tester-open-pc").click();
         await page.getByTestId("bug-write-toggle").click();
         await page.getByTestId("bug-fill-screen").click();
@@ -487,25 +479,13 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         await page.getByTestId("bug-input-expected").fill("パスワードが表示されるはずです");
         await expect(page.getByTestId("issue-preview")).toHaveAttribute("data-no", "13");
         await page.getByTestId("bug-go-report").click();
-        await expect(page.getByTestId("tester-issue-made")).toHaveAttribute("data-no", "13");
-
-        // 2回目は タイミング豆知識は 出ず、直接 busy の タイミングバーへ
         await expect(page.getByTestId("tester-timing-tip")).toHaveCount(0);
-        await expect(page.getByTestId("tester-timing-bar")).toHaveAttribute(
-          "data-hendy-state",
-          "busy",
-        );
-        await page.getByTestId("tester-talk-btn").click();
-        await page.getByTestId("tester-approach-mic").click();
-        await page.waitForTimeout(80);
-        await page.getByTestId("tester-approach-mic").click();
-        await expect(page.getByTestId("tester-busy-reply")).toBeVisible();
-        await page.screenshot({ path: `${SHOTS}/s2-tester-busy-reply.png` });
-        await page.getByTestId("tester-busy-wait").click();
-        await expect(page.getByTestId("tester-approach")).toBeVisible({ timeout: 5000 });
-        await page.getByTestId("tester-approach-mic").click();
-        await page.waitForTimeout(80);
-        await page.getByTestId("tester-approach-mic").click();
+        await expect(page.getByTestId("tester-timing-bar")).toHaveCount(0);
+        await expect(page.getByTestId("tester-approach")).toHaveCount(0);
+        await expect(page.getByTestId("tester-live-report")).toBeVisible();
+        expect(await plainText(page, "tester-hendy-reply")).toContain("もう1つのバグですね");
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: `${SHOTS}/s2-tester-second-report.png` });
         await expect(page.getByTestId("tester-live-mic")).toBeEnabled({ timeout: 10000 });
         await page.getByTestId("tester-live-mic").click();
         await page.waitForTimeout(80);
@@ -597,19 +577,10 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         continue;
       }
       if (p.panel.id === "pullreq") {
-        // プルリクエスト: 変わった 所を 読む（答えの 行を 押す）→ レビューの コメント → Approve → Merged
+        // プルリクエスト: 変わった 行を 自分で 選んで 質問する → ヘンディさんの 返事 → Approve → Merged
         const pr = page.getByTestId("pullreq");
         await expect(pr).toBeVisible();
         await expect(page.getByTestId("pr-state")).toHaveAttribute("data-state", "open");
-        await expect(page.getByTestId("pr-question")).toBeVisible();
-        await page.getByTestId("pr-line-3").click();
-        await expect(page.getByTestId("pr-verdict")).toHaveAttribute("data-ok", "false");
-        await page.screenshot({ path: `${SHOTS}/s2-pullreq-01.png` });
-        await page.getByTestId("pr-line-4").click();
-        await expect(page.getByTestId("pr-verdict")).toHaveAttribute("data-ok", "true");
-        await expect(pr).toHaveAttribute("data-step", "1");
-        await page.getByTestId("pr-line-9").click();
-        await expect(page.getByTestId("pr-verdict")).toHaveAttribute("data-ok", "true");
         // 学生が 作った イシュー（#12 フード注文・#13）の あとの 番号。直すのは #12
         await expect(page.getByTestId("pr-no")).toHaveText("#14");
         await expect(page.getByTestId("pr-issue")).toContainText("#12");
@@ -631,14 +602,9 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         await page.getByTestId("pr-review-send").click();
         await expect(page.getByTestId("pr-review-reply")).toContainText("renderAll()");
         await expect(page.getByTestId("pr-review-ok")).toBeVisible();
-        await expect(pr).toHaveAttribute("data-phase", "comment");
+        await expect(pr).toHaveAttribute("data-phase", "approve");
         await page.waitForTimeout(300);
         await page.screenshot({ path: `${SHOTS}/s2-pullreq-review-2-reply.png` });
-        await page.getByTestId("pr-input").fill("はい");
-        await page.getByTestId("pr-send").click();
-        await expect(page.getByTestId("pr-miss")).toBeVisible();
-        await page.getByTestId("pr-input").fill("確認しました。問題ありません。");
-        await page.getByTestId("pr-send").click();
         await page.getByTestId("pr-approve").click();
         await expect(page.getByTestId("pr-state")).toHaveAttribute("data-state", "merged");
         await expect(page.getByTestId("pr-state")).toContainText("Merged");
@@ -676,6 +642,16 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         await expect(page.getByTestId("ticket-state")).toHaveAttribute("data-state", "closed");
         await page.screenshot({ path: `${SHOTS}/s2-tickets-03-closed.png` });
         await page.getByTestId("ticket-done").click();
+        // ヘンディさんの コメントが 付いた 知らせが、メニューの NMChat に 出る（見たら 消える）
+        await page.getByTestId("hud-menu").click();
+        await expect(page.getByTestId("menu-nmchat-badge")).toBeVisible();
+        await page.getByTestId("menu-nmchat").click();
+        await expect(page.getByTestId("nmchat-issue-notice")).toContainText("コメント");
+        await page.screenshot({ path: `${SHOTS}/s2-tickets-04-notice.png` });
+        await page.getByTestId("nmchat-issue-notice-read").click();
+        await expect(page.getByTestId("nmchat-issue-notice")).toHaveCount(0);
+        await page.getByTestId("nmchat-close").click();
+        await page.getByTestId("menu-close").click();
         continue;
       }
       if (p.panel.id === "certificate") {
@@ -687,15 +663,6 @@ test("ステージ2（テスター業務）を 最初から 修了証まで 通�
         expect(errors).toEqual([]);
         return;
       }
-    }
-
-    if (p.choice) {
-      // コード（プルリクエスト）は おまけ。ここでは 見る 方を えらぶ（見ない 方も ある）
-      expect(p.choice.options).toHaveLength(2);
-      await page.screenshot({ path: `${SHOTS}/s2-fix-choice.png` });
-      await page.getByTestId("choice-1").click();
-      await page.waitForTimeout(200);
-      continue;
     }
 
     if (p.waitingFor) {

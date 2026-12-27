@@ -84,26 +84,13 @@ export function degreeAnswer(text: string): boolean {
   return DEGREE.test(s);
 }
 
+/** 「5日」は 15日・25日と、「いつか（5日）」は「いつから」と 分ける。 */
 const SINCE_RIGHT =
-  /おととい|一昨日|13日|十三日|じゅうさんにち|2日前|二日前|ふつかまえ|4\/13|四月十三|月曜|げつよう/;
+  /おととい|一昨日|(?<!\d)5日|(?<!十)五日|いつか(?!ら)|(?<!\d)2日前|(?<!十)二日前|ふつかまえ|7\/5(?!\d)|月曜|げつよう/;
 
-/** 病気が始まった時: 前の話（薬局の朝＝13日）から数えて「おととい」。 */
+/** 病気が始まった時: 前の話（薬局の朝＝7月5日）から数えて「おととい」。 */
 export function sinceAnswer(text: string): boolean {
   return SINCE_RIGHT.test(normalizeJa(text));
-}
-
-/** インターホンの 返事: 「今から ドアへ 行きます」と 伝える。「待って」「お待ちください」「開けます」「どうぞ」も よい。 */
-export function intercomAnswer(text: string): boolean {
-  const s = normalizeJa(text);
-  if (
-    /(?:行き|いき|行か|いか|行け|いけ|開け|あけ|出|で|待ち|まち|待て|まて)(?:ません|ない|なくて|ないで)|(?:待た|またない|まった)(?:ない|ないで)|いません|不在|ふざい/.test(
-      s,
-    )
-  )
-    return false;
-  return /行き|行く|行って|いきま|いきたい|いって|いくよ|待って|まって|お待ち|おまち|開け|あけま|あけて|どうぞ|出ます|でます|向かい|むかい/.test(
-    s,
-  );
 }
 
 /** 玄関で はんこが ないとき、サインで いいかを 聞く（「サインは しません」は 止める）。 */
@@ -185,8 +172,6 @@ export function judgeLifeReply(
       if (step === 1) return sinceAnswer(text);
       if (step === 2) return degreeAnswer(text);
       return undefined;
-    case "yubin-intercom":
-      return intercomAnswer(text);
     case "yubin-genkan":
       return (step === 1 || writing) && signNegated(text) ? false : undefined;
     case "hyakkin-tomo":

@@ -23,8 +23,8 @@ const NIPPO = "wrap:nippo-yugata";
 const nippo = (next: string) =>
   rule(NIPPO, {
     texts: {
-      result: "#41の メールの 画面を テストしました。",
-      reason: "明日は #43の 予約の 画面を テストします。",
+      result: "#41の 開発の 環境を 作りました。",
+      reason: "明日は #43の 注文の APIを 動かします。",
       next,
     },
   });
@@ -33,7 +33,7 @@ describe("決まりの 返事（キーが 無い とき）", () => {
   it("日報: 困って いる ことの 中身で 聞き返しが 変わる", () => {
     const by = {
       kanji: nippo("予約の 画面の 漢字が 読めません。"),
-      yoyaku: nippo("予約の 画面が よく 分かりません。"),
+      yoyaku: nippo("注文の APIが よく 分かりません。"),
       error: nippo("エラーが 出て、困って います。"),
       time: nippo("仕事が 多くて、時間が ありません。"),
       other: nippo("少し 心配です。"),

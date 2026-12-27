@@ -1,0 +1,159 @@
+[
+  {
+    "path": "/lines/questions[0]",
+    "value": {
+      "question": "入社の 日、信頼は どれでしたか。",
+      "line": 1,
+      "picture": {
+        "options": [
+          {
+            "id": "half",
+            "label": "半分の コップ",
+            "cup": [
+              50
+            ]
+          },
+          {
+            "id": "full",
+            "label": "いっぱいの コップ",
+            "cup": [
+              100
+            ]
+          },
+          {
+            "id": "empty",
+            "label": "空の コップ",
+            "cup": [
+              0
+            ]
+          }
+        ],
+        "answer": "empty"
+      }
+    }
+  },
+  {
+    "path": "/lines/questions[1]",
+    "value": {
+      "question": "SESでは、どう しましたか。",
+      "line": 3,
+      "picture": {
+        "options": [
+          {
+            "id": "himitsu",
+            "label": "だれにも 言わない",
+            "image": "/img/words/himitsu.webp"
+          },
+          {
+            "id": "komaru",
+            "label": "一人で こまる",
+            "image": "/img/words/komaru.webp"
+          },
+          {
+            "id": "tsutaeru",
+            "label": "人に 伝える",
+            "image": "/img/words/tsutaeru.webp"
+          }
+        ],
+        "answer": "tsutaeru"
+      }
+    }
+  },
+  {
+    "path": "/lines/questions[2]",
+    "value": {
+      "question": "自社開発では、どう しましたか。",
+      "line": 5,
+      "picture": {
+        "options": [
+          {
+            "id": "tanomu",
+            "label": "お客さまから 紙を もらう",
+            "icons": [
+              "🙇",
+              "📄",
+              "➡️"
+            ]
+          },
+          {
+            "id": "jibun",
+            "label": "自分で 1つ 選ぶ",
+            "icons": [
+              "🧑",
+              "👉",
+              "✅"
+            ]
+          },
+          {
+            "id": "yameru",
+            "label": "やめる",
+            "icons": [
+              "🙅"
+            ]
+          }
+        ],
+        "answer": "jibun"
+      }
+    }
+  },
+  {
+    "path": "/lines/questions[3]",
+    "value": {
+      "question": "どの 働き方が いいですか。",
+      "line": 6,
+      "picture": {
+        "options": [
+          {
+            "id": "jun",
+            "label": "1ばん・2ばん・3ばん",
+            "icons": [
+              "🥇",
+              "🥈",
+              "🥉"
+            ]
+          },
+          {
+            "id": "one",
+            "label": "1つだけ いい",
+            "icons": [
+              "🏢",
+              "❌",
+              "❌"
+            ]
+          },
+          {
+            "id": "three",
+            "label": "3つとも いい",
+            "icons": [
+              "🏢",
+              "🤝",
+              "🏯",
+              "👍"
+            ]
+          }
+        ],
+        "answer": "three"
+      }
+    }
+  },
+  {
+    "path": "/lines/actions[0]",
+    "value": {
+      "question": "お客さまの 話が よく 分かりません。どう しますか。",
+      "options": [
+        {
+          "text": "分かった ふりを する"
+        },
+        {
+          "text": "自分で 決めて 作る"
+        },
+        {
+          "text": "もう 一度 聞く",
+          "correct": true
+        }
+      ],
+      "ok": "正解！ 分かるまで、お客さまに 聞きます。",
+      "ng": "不正解。分からない ときは、お客さまに 聞きます。"
+    }
+  }
+]

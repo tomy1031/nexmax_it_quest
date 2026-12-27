@@ -160,13 +160,10 @@ describe("理由・約束・知らせる 文", () => {
     expect(st("怪しい メールを 見つけたら、すぐ 報告します。", two)).toBe("ok");
     expect(st("先輩に 話しません。", two)).toBe("missing");
   });
-  it("みんなに 知らせる 文・宛先の 報告", () => {
+  it("みんなに 知らせる 文", () => {
     const f = renrakuItem("ayashii-mail").post!.fields[2]!;
     expect(judgeRenrakuField("パスワードを 入れないで ください。", f).status).toBe("ok");
     expect(judgeRenrakuField("気を つけて ください。", f).status).toBe("missing");
-    const nani = renrakuItem("atesaki").tell.fields.find((x) => x.id === "nani")!;
-    expect(judgeRenrakuField("読み方が 同じ 人が います。", nani).status).not.toBe("missing");
-    expect(judgeRenrakuField("同じ 名前の 人は いません。", nani).status).toBe("missing");
   });
   it("「どこが いいか 分かりません」は、場所を 出して もう一度 選んで もらう", () => {
     expect(idoUnsure("どこが いいか 分かりません。")).toBe(true);

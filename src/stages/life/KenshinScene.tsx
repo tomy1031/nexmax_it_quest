@@ -49,7 +49,7 @@ import { placePlayer } from "@/three/player";
 
 /**
  * 健康診断の 会場（作り物の「わたぐも健診センター」）。docs/design/25_生活のステージ2.md。形は kenshin-parts.ts。
- * 案内を 聞いて、番号の 札を 自分で 読んで 回る。行く 番号は 画面にも 3D にも 光らせない（4つとも 同じ ように 押せる）。
+ * 1番から 4番まで、番号の 札の 順に 回る（今 行く 所だけ 押せる）。
  *
  * 台本との 約束:
  *   地点: door・uketsuke-stand・seat-2 と seat-4（すわる）
@@ -127,9 +127,14 @@ export function KenshinScene() {
       }),
     [],
   );
+  // 1つ 終わったら、次の 札が 正面に 見える 所に 立つ（ブースの 中から 外を 向くと、札が 見えない）
+  useEffect(() => {
+    if (at === 0) return;
+    if (waiting === `click:st-${at + 1}`) placePlayer(BOOTH_X[at]!, 1.35, Math.PI);
+    if (at === 4 && waiting === "click:uketsuke") placePlayer(-1.6, 1.6, -Math.PI / 2);
+  }, [at, waiting]);
   const room = useMemo(() => roomGeometry(), []);
   useEffect(() => () => room.dispose(), [room]);
-  const goRound = waiting?.startsWith("click:st-") ?? false;
 
   return (
     <>
@@ -247,11 +252,6 @@ export function KenshinScene() {
           </mesh>
         </group>
       </Interactable>
-      <WhySpot
-        why="kenshin-jun"
-        position={[-4.2, COUNTER_Y + 0.08, 0.85]}
-        size={[0.3, 0.12, 0.36]}
-      />
 
       {/* 1番〜4番の ブース（札・検査の 人・押す 所） */}
       {STATIONS.map((n) => (
@@ -259,7 +259,7 @@ export function KenshinScene() {
           key={n}
           n={n}
           talking={at === n && line?.who === (n === 4 ? "doctor" : "kensa")}
-          active={goRound}
+          active={waiting === `click:st-${n}`}
         />
       ))}
       <WordSpot

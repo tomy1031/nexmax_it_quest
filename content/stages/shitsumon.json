@@ -55,20 +55,7 @@
         {
           "t": "say",
           "who": "nexmax",
-          "text": "朝礼の 時間です。",
-          "pose": "guide"
-        },
-        {
-          "t": "focus",
-          "target": "listen-chorei-kankyo"
-        },
-        {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "chorei-kankyo"
-        },
-        {
-          "t": "unfocus"
+          "text": "今日は、注文の サイトの 開発の 準備を します。"
         },
         {
           "t": "objective",
@@ -104,43 +91,6 @@
           "who": "nexmax",
           "pose": "guide",
           "text": "まず エラーの 文を 読みます。"
-        },
-        {
-          "t": "choice",
-          "prompt": "画面の エラー：「vite: command not found」。何が 原因ですか。",
-          "options": [
-            {
-              "text": "5173の ポートが もう 使われて いる。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。ポートの エラーなら「EADDRINUSE」と 出ます。"
-                }
-              ]
-            },
-            {
-              "text": "Aobaの コードが まちがって いる。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。「not found」を 読みましょう。vite が 見つかりません。"
-                }
-              ]
-            },
-            {
-              "text": "vite が まだ 入って いない。npm install を して いない。",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。「not found」は「見つからない」です。"
-                }
-              ]
-            }
-          ]
         },
         {
           "t": "say",
@@ -211,7 +161,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "listen",
-          "text": "でも、Aobaの バージョンは 分かりません。"
+          "text": "でも、この サイトの バージョンは 分かりません。"
         },
         {
           "t": "say",
@@ -222,8 +172,35 @@
         {
           "t": "say",
           "who": "nexmax",
-          "pose": "guide",
-          "text": "15分 考えて 分からない ときは、聞きます。"
+          "text": "もう 15分 考えました。"
+        },
+        {
+          "t": "choice",
+          "prompt": "どう しますか。",
+          "options": [
+            {
+              "text": "今、ヘンディさんに 聞きます。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "15分 考えたので、いい 時間です。"
+                }
+              ]
+            },
+            {
+              "text": "あと 5分、自分で 調べます。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "5分 調べました。でも、分かりません。"
+                }
+              ]
+            }
+          ]
         },
         {
           "t": "focus",
@@ -243,37 +220,6 @@
         },
         {
           "t": "unfocus"
-        },
-        {
-          "t": "choice",
-          "prompt": "山田さんの チャット：「動きません。」 ヘンディさんは すぐ 答えられますか。",
-          "options": [
-            {
-              "text": "はい。すぐ 答えられます。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。ヘンディさんは「何が 動きませんか？」と 聞き返します。"
-                }
-              ]
-            },
-            {
-              "text": "いいえ。何を して、どう なったか 分かりません。",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。試した ことと エラーの 文が 要ります。"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "t": "tip",
-          "id": "shitsumon-kata"
         },
         {
           "t": "objective",
@@ -338,7 +284,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "cheer",
-          "text": "動きました！ Aobaの 画面です。"
+          "text": "動きました！ 注文の サイトです。"
         },
         {
           "t": "unfocus"

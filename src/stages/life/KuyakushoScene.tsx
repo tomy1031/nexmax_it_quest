@@ -1,6 +1,5 @@
 import { OfficeGreens, type GreenAt } from "@/factory/office-greens";
 import { LifeFinish } from "./LifeFinish";
-import yakushoJson from "@content/stages/yakusho.json";
 import { useFrame } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -50,11 +49,13 @@ import { usePlay } from "@/stages/play-store";
 import { Chibi, type ChibiMotion } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
-import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
 import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, Shot, V3 } from "@/three/layout";
 import { player } from "@/three/player";
+
+/** 番号札と 看板に 出す 日。 */
+const SHOW_DAY = "04-09";
 
 /**
  * 区役所（休みの日: 住所の 届け出）。docs/design/08_ランチと飲み会.md §5-2。
@@ -461,12 +462,6 @@ export function KuyakushoScene() {
         position={[HAKKEN_POS[0], 2.0, HAKKEN_POS[2] - 0.07]}
         size={[0.5, 0.24]}
         marker={[HAKKEN_POS[0] + 0.4, 2.05, HAKKEN_POS[2]]}
-      />
-      <WhySpot
-        why="bangofuda"
-        position={[HAKKEN_POS[0], 0.6, HAKKEN_POS[2]]}
-        size={[0.55, 1.2, 0.45]}
-        markerUp={-0.55}
       />
       {/* 出て きた 番号札（アップの 間だけ。札の 字は 3D の 中に 書く） */}
       {ticket && focus === "ticket" && <Ticket />}
@@ -914,7 +909,7 @@ export function CardBack({ written }: { written: boolean }) {
   const stampL = t("yakusho.card.stamp");
   const chief = t("yakusho.card.chief");
   const value = t("yakusho.card.value");
-  const [m, day] = (yakushoJson.day ?? "04-11").split("-").map(Number);
+  const [m, day] = SHOW_DAY.split("-").map(Number);
   const date = t("yakusho.card.dateFmt", { y: gameDate().getFullYear(), m: m ?? 4, d: day ?? 11 });
   return (
     <CanvasPanel
@@ -1016,7 +1011,7 @@ function Juminhyo() {
   const addr = t("yakusho.card.value");
   const name = getWrittenName();
   const year = gameDate().getFullYear();
-  const [m, day] = (yakushoJson.day ?? "04-11").split("-").map(Number);
+  const [m, day] = SHOW_DAY.split("-").map(Number);
   const filed = t("yakusho.card.dateFmt", { y: year, m: m ?? 4, d: day ?? 11 });
   const since = t("yakusho.card.dateFmt", { y: year, m: MOVED_IN.m, d: MOVED_IN.d });
   const rows: [string, string, number][] = [

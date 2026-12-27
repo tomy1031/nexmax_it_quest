@@ -4,16 +4,6 @@
     "width": 1280,
     "height": 960
   },
-  "jutaku-kaihatsu": {
-    "out": "public/img/tips/jutaku-kaihatsu.webp",
-    "width": 1280,
-    "height": 960
-  },
-  "aoba": {
-    "out": "public/img/tips/aoba.webp",
-    "width": 1280,
-    "height": 960
-  },
   "kikanai-to": {
     "out": "public/img/tips/kikanai-to.webp",
     "width": 1280,
@@ -51,16 +41,6 @@
   },
   "why-basho-koban": {
     "out": "public/img/tips/basho-koban.webp",
-    "width": 640,
-    "height": 480
-  },
-  "why-basho-konbini": {
-    "out": "public/img/tips/basho-konbini.webp",
-    "width": 640,
-    "height": 480
-  },
-  "why-basho-basutei": {
-    "out": "public/img/tips/basho-basutei.webp",
     "width": 640,
     "height": 480
   },

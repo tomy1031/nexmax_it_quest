@@ -24,22 +24,19 @@ export const EMPTY_DRAFT: BugReportDraft = {
 /** 報告の 回数（0始まり）ごとの ヘンディさんの はじめの 状態。 */
 export function initialHendyState(completedCount: number): HendyState {
   if (completedCount === 0) return "phone";
-  if (completedCount === 1) return "busy";
-  if (completedCount === 2) return "free";
+  if (completedCount === 1) return "free";
+  if (completedCount === 2) return "busy";
   const cycle: HendyState[] = ["talking", "busy", "free", "phone", "free"];
   return cycle[(completedCount - 3) % cycle.length]!;
 }
 
 /**
  * 「待つ」を 押した あとの 次の 状態。
- * - 電話中 → 1回目は 話し中（2つの 待ちパターンを 体験）、それ以降は 話しかけOK
+ * - 電話中 → 話しかけOK
  * - 話し中 → 話しかけOK
  * - いそがしい（「5分待ってください」の あと）→ 必ず 話しかけOK（tomy さん 2026-12-04）
  */
-export function nextHendyStateAfterWait(current: HendyState, completedCount: number): HendyState {
-  if (current === "phone") return completedCount === 0 ? "talking" : "free";
-  if (current === "talking") return "free";
-  if (current === "busy") return "free";
+export function nextHendyStateAfterWait(): HendyState {
   return "free";
 }
 

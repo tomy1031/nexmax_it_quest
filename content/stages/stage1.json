@@ -11,10 +11,6 @@
     {
       "no": 2,
       "title": "会社に 着いてから（入社式）"
-    },
-    {
-      "no": 3,
-      "title": "授業の 受け方と 服の きまり"
     }
   ],
   "words": [
@@ -62,7 +58,7 @@
       "title": "前の 日の 夜",
       "scene": "home-night",
       "spawn": "desk",
-      "words": ["shiraberu", "maniau"],
+      "words": ["shiraberu", "maniau", "nyushashiki", "oshirase"],
       "beats": [
         {
           "t": "time-card",
@@ -105,8 +101,14 @@
           "text": "これは NMChat です。会社の チャットです。"
         },
         {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "分からない 言葉は、押して みて ください。"
+        },
+        {
           "t": "objective",
-          "text": "#onboarding を 開いて、ヘンディさんの メッセージを 読もう"
+          "text": "#onboarding を 開いて、あした 着る 服を 見つけよう"
         },
         {
           "t": "panel",
@@ -122,7 +124,18 @@
         {
           "t": "say",
           "who": "me",
-          "text": "9時に 始まる。15分前に 着きたい。"
+          "text": "「スーツを 着て 来て ください」か。"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "8時45分までに 着きたいな。"
+        },
+        {
+          "t": "memo-add",
+          "id": "ceremony",
+          "title": "入社式",
+          "text": "4月1日 9:00から。場所は ネクストメイク（阿波座駅の 近く）。スーツを 着て 行く。定期券は 3か月分。"
         },
         {
           "t": "say",
@@ -140,6 +153,12 @@
         },
         {
           "t": "clear-objective"
+        },
+        {
+          "t": "memo-add",
+          "id": "route",
+          "title": "行き方",
+          "text": "天王寺 → 御堂筋線で 本町 → 中央線で 阿波座"
         },
         {
           "t": "word-check"
@@ -263,84 +282,12 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "まず、会社の お知らせを 見ましょう。"
-        },
-        {
-          "t": "objective",
-          "text": "つくえの パソコンを クリックしよう",
-          "target": "pc",
-          "hints": [
-            "床を クリックすると、そこへ 歩きます。",
-            "光って いる パソコンを クリックしましょう。"
-          ],
-          "ladder": {
-            "words": ["oshirase"],
-            "look": {
-              "target": "pc",
-              "text": "つくえの 上を 見ましょう。"
-            },
-            "near": "会社の お知らせは、パソコンで 見ます。"
-          }
-        },
-        {
-          "t": "wait",
-          "event": "click:pc"
-        },
-        {
-          "t": "clear-objective"
-        }
-      ]
-    },
-    {
-      "id": "s02-nmchat",
-      "chapter": 1,
-      "title": "NMChat",
-      "scene": "home",
-      "spawn": "desk",
-      "words": ["nyushashiki", "oshirase", "teikiken"],
-      "beats": [
-        {
-          "t": "focus",
-          "target": "pc"
-        },
-        {
-          "t": "objective",
-          "text": "お知らせを 読んで、今日 着る 服を 見つけよう"
-        },
-        {
-          "t": "panel",
-          "id": "nmchat",
-          "mode": "onboarding"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "unfocus"
-        },
-        {
-          "t": "tip",
-          "id": "nmchat"
-        },
-        {
-          "t": "say",
-          "who": "me",
-          "text": "入社式は 今日の 9時から！"
-        },
-        {
-          "t": "say",
-          "who": "me",
-          "text": "「スーツで 来て ください」か。"
+          "text": "困った ときは、💡を 押しましょう。"
         },
         {
           "t": "todo-add",
           "id": "suit",
           "text": "服を 着がえる"
-        },
-        {
-          "t": "say",
-          "who": "me",
-          "text": "ICOCAの 定期券も 買おう。"
         },
         {
           "t": "todo-add",
@@ -351,18 +298,6 @@
           "t": "todo-add",
           "id": "go",
           "text": "会社の 駅（阿波座）まで 行く"
-        },
-        {
-          "t": "memo-add",
-          "id": "ceremony",
-          "title": "入社式",
-          "text": "4月1日 9:00から。場所は ネクストメイク（阿波座駅の 近く）。スーツで 来て ください。定期券は 3か月分。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "NMChatは メニューから いつでも 見られます。"
         }
       ]
     },
@@ -606,52 +541,23 @@
         },
         {
           "t": "focus",
-          "target": "car-signal"
-        },
-        {
-          "t": "say",
-          "who": "me",
-          "text": "車の 信号も 見よう。"
+          "target": "ped-signal"
         },
         {
           "t": "fx",
           "id": "car-yellow"
         },
         {
-          "t": "say",
-          "who": "me",
-          "text": "黄色に なった。"
-        },
-        {
-          "t": "fx",
-          "id": "car-arrow"
-        },
-        {
-          "t": "say",
-          "who": "me",
-          "text": "赤に なった。でも、緑の 矢印が 出た！"
-        },
-        {
-          "t": "say",
-          "who": "me",
-          "text": "矢印の 方向だけ、車は 進んで いい。"
-        },
-        {
-          "t": "tip",
-          "id": "yajirushi"
+          "t": "pause",
+          "ms": 1500
         },
         {
           "t": "fx",
           "id": "car-red"
         },
         {
-          "t": "say",
-          "who": "me",
-          "text": "矢印が 消えた。車が 全部 止まった。"
-        },
-        {
-          "t": "focus",
-          "target": "ped-signal"
+          "t": "pause",
+          "ms": 1000
         },
         {
           "t": "fx",
@@ -719,55 +625,18 @@
       ]
     },
     {
-      "id": "s05-routemap",
+      "id": "s06-ticket",
       "chapter": 1,
-      "title": "会社までの 行き方",
+      "title": "定期券を 買う",
       "scene": "tennoji-concourse",
       "spawn": "stairs-bottom",
-      "words": ["norikae", "teikiken"],
+      "words": ["teikiken", "tsukin", "kaisatsu", "touch"],
       "beats": [
         {
           "t": "say",
           "who": "me",
           "text": "天王寺駅に 着いた。"
         },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "電車に 乗る 前に、行き方を 見て おきましょう。"
-        },
-        {
-          "t": "say",
-          "who": "me",
-          "text": "そうだ。何番の 線だったかな。"
-        },
-        {
-          "t": "panel",
-          "id": "commute-guide"
-        },
-        {
-          "t": "memo-add",
-          "id": "home-station",
-          "title": "家の 駅",
-          "text": "天王寺駅（御堂筋線 M23）"
-        },
-        {
-          "t": "memo-add",
-          "id": "route",
-          "title": "行き方",
-          "text": "天王寺 → 御堂筋線で 本町 → 中央線で 阿波座"
-        }
-      ]
-    },
-    {
-      "id": "s06-ticket",
-      "chapter": 1,
-      "title": "定期券を 買う",
-      "scene": "tennoji-concourse",
-      "spawn": "route-map",
-      "words": ["charge", "tsukin", "kaisatsu", "touch"],
-      "beats": [
         {
           "t": "say",
           "who": "nexmax",
@@ -887,49 +756,47 @@
           ]
         },
         {
-          "t": "say",
-          "who": "me",
-          "text": "週末は どこに 行こうかな。楽しみ！"
+          "t": "choice",
+          "prompt": "週末は、どこで 降りて みたいですか？",
+          "options": [
+            {
+              "text": "動物園前で 動物園",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "キリンに 会いに 行こう。"
+                }
+              ]
+            },
+            {
+              "text": "なんばで たこやき",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "本物の たこやきを 食べたい！"
+                }
+              ]
+            },
+            {
+              "text": "心斎橋で 買い物",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "服や くつを 見て みたい！"
+                }
+              ]
+            }
+          ]
         },
         {
           "t": "tip",
           "id": "koutsuhi"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "ICOCAに お金を 入れると、買い物も できます。"
-        },
-        {
-          "t": "tip",
-          "id": "icoca"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "では、チャージを しましょう。"
-        },
-        {
-          "t": "todo-add",
-          "id": "charge",
-          "text": "ICOCAに チャージする"
-        },
-        {
-          "t": "objective",
-          "text": "ICOCAに お金を チャージしよう"
-        },
-        {
-          "t": "wait",
-          "event": "ticket:charged"
-        },
-        {
-          "t": "todo-done",
-          "id": "charge"
-        },
-        {
-          "t": "clear-objective"
         },
         {
           "t": "unfocus"
@@ -1040,10 +907,7 @@
           "who": "me",
           "text": "ピッ！ 改札に 入った。"
         },
-        {
-          "t": "tip",
-          "id": "kaisatsu"
-        },
+        { "t": "tip", "id": "icoca" },
         {
           "t": "objective",
           "text": "階段を 下りて、ホームへ 行こう",
@@ -1074,7 +938,7 @@
       "scene": "tennoji-platform",
       "spawn": "stairs",
       "requires": ["icoca-pass"],
-      "words": ["homen", "bansen", "hantai"],
+      "words": ["homen", "bansen", "hantai", "norikae"],
       "beats": [
         {
           "t": "say",
@@ -1227,6 +1091,7 @@
           "options": [
             {
               "text": "電話に 出る",
+              "correct": true,
               "then": [
                 {
                   "t": "fx",
@@ -1243,19 +1108,17 @@
                   "text": "みんなが こっちを 見て いる……。"
                 },
                 {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。電車の 中では、電話に 出ません。"
+                  "t": "say",
+                  "who": "me",
+                  "text": "「あとで かけます」と 言って、切った。"
                 },
                 {
                   "t": "fx",
                   "id": "stare-end"
                 },
                 {
-                  "t": "say",
-                  "who": "nexmax",
-                  "pose": "guide",
-                  "text": "もう一度 選びましょう。"
+                  "t": "fx",
+                  "id": "phone-stop"
                 }
               ]
             },
@@ -1263,11 +1126,6 @@
               "text": "出ない",
               "correct": true,
               "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解！ 電車の 中では、電話に 出ません。"
-                },
                 {
                   "t": "fx",
                   "id": "phone-stop"
@@ -1401,162 +1259,7 @@
         {
           "t": "say",
           "who": "me",
-          "text": "階段を 上って、中央線の ホームへ！"
-        }
-      ]
-    },
-    {
-      "id": "s11-chuo",
-      "chapter": 1,
-      "title": "中央線の ホーム",
-      "scene": "hommachi-chuo",
-      "spawn": "stairs",
-      "requires": ["icoca-pass"],
-      "beats": [
-        {
-          "t": "say",
-          "who": "me",
-          "text": "中央線の ホームに 着いた。"
-        },
-        {
-          "t": "focus",
-          "target": "led-boards"
-        },
-        {
-          "t": "say",
-          "who": "me",
-          "text": "電光掲示板と 看板を 見よう。"
-        },
-        {
-          "t": "memo-add",
-          "id": "chuo",
-          "title": "中央線の ホーム",
-          "text": "阿波座へは「阿波座・コスモスクエア 方面」2番線。"
-        },
-        {
-          "t": "unfocus"
-        },
-        {
-          "t": "sfx",
-          "id": "arrival-c"
-        },
-        {
-          "t": "pause",
-          "ms": 2400
-        },
-        {
-          "t": "say",
-          "who": "announce",
-          "text": "まもなく、2番線に コスモスクエア 行きが 参ります。"
-        },
-        {
-          "t": "objective",
-          "text": "2番線の 電車に 乗ろう",
-          "arrow": true,
-          "hints": ["「2」の 看板の 下に 電車が 来ます。"],
-          "ladder": {
-            "words": ["homen", "bansen"],
-            "look": {
-              "target": "led-boards",
-              "text": "看板の「2」を 見ましょう。"
-            },
-            "near": "2番線の 電車です。"
-          },
-          "target": "train-2",
-          "lines": ["C"]
-        },
-        {
-          "t": "fx",
-          "id": "trains-arrive"
-        },
-        {
-          "t": "wait",
-          "event": "click:train-2",
-          "else": {
-            "click:train-1": [
-              {
-                "t": "fx",
-                "id": "board-wrong"
-              },
-              {
-                "t": "say",
-                "who": "me",
-                "text": "あっ、ここは 1番線だ。"
-              },
-              {
-                "t": "verdict",
-                "ok": false,
-                "text": "不正解。1番線は、反対の 方へ 行く 電車です。"
-              },
-              {
-                "t": "say",
-                "who": "nexmax",
-                "pose": "guide",
-                "text": "同じ ホームで、2番線へ 行きましょう。"
-              },
-              {
-                "t": "jump",
-                "to": "s11-chuo"
-              }
-            ]
-          }
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "fx",
-          "id": "board"
-        }
-      ]
-    },
-    {
-      "id": "s12-train-chuo",
-      "chapter": 1,
-      "title": "中央線の 中",
-      "scene": "train-chuo",
-      "spawn": "inside",
-      "requires": ["icoca-pass"],
-      "beats": [
-        {
-          "t": "say",
-          "who": "me",
-          "text": "中央線は 少し すいて いる。"
-        },
-        {
-          "t": "fx",
-          "id": "ride"
-        },
-        {
-          "t": "say",
-          "who": "announce",
-          "text": "次は 阿波座、阿波座です。"
-        },
-        {
-          "t": "say",
-          "who": "announce",
-          "text": "千日前線は、お乗りかえです。"
-        },
-        {
-          "t": "objective",
-          "text": "阿波座で 降りよう",
-          "target": "door",
-          "hints": ["開いて いる ドアを クリックしましょう。"],
-          "ladder": {
-            "words": ["deguchi"],
-            "look": {
-              "target": "door",
-              "text": "開いて いる ドアを 見ましょう。"
-            },
-            "near": "阿波座に 着きました。開いて いる ドアから 出ます。"
-          }
-        },
-        {
-          "t": "wait",
-          "event": "click:door"
-        },
-        {
-          "t": "clear-objective"
+          "text": "中央線に 乗って、次の 駅で 降りた。"
         }
       ]
     },
@@ -2296,7 +1999,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "1文ずつ 聞きます。マイクは いりません。"
+          "text": "はじめに、全部 聞きます。"
         },
         {
           "t": "say",
@@ -2388,7 +2091,7 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "今後の ことは、%teacher%先生から お話が あります。"
+          "text": "みなさん、ありがとう ございました。"
         },
         {
           "t": "todo-done",
@@ -2400,238 +2103,8 @@
       ]
     },
     {
-      "id": "s16-jugyo",
-      "chapter": 3,
-      "title": "授業の 受け方",
-      "scene": "office-hall",
-      "spawn": "door",
-      "words": ["hikaru", "imi", "senpai"],
-      "beats": [
-        {
-          "t": "pose",
-          "pose": "sit",
-          "anchor": "seat-front"
-        },
-        {
-          "t": "fx",
-          "id": "hendy-front"
-        },
-        {
-          "t": "focus",
-          "target": "screen"
-        },
-        {
-          "t": "fx",
-          "id": "jugyo-start"
-        },
-        {
-          "t": "say",
-          "who": "teacher",
-          "text": "%teacher%です。授業の 受け方を 話します。"
-        },
-        {
-          "t": "say",
-          "who": "teacher",
-          "text": "1つ 話したら、1回 やって みましょう。"
-        },
-        {
-          "t": "say",
-          "who": "teacher",
-          "text": "水色に 光る 物を 押すと、進みます。"
-        },
-        {
-          "t": "objective",
-          "text": "画面の 水色の 丸を 押そう",
-          "target": "jugyo-light",
-          "hints": ["前の 画面を 見ましょう。", "水色に 光る 丸を クリックしましょう。"],
-          "ladder": {
-            "words": ["hikaru"],
-            "look": {
-              "target": "jugyo-light",
-              "text": "前の 画面の 丸を 見ましょう。"
-            },
-            "near": "いちばん 左の 丸が 光って います。"
-          }
-        },
-        {
-          "t": "wait",
-          "event": "click:jugyo-light"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "fx",
-          "id": "jugyo-1"
-        },
-        {
-          "t": "say",
-          "who": "teacher",
-          "text": "そうです！ 1つ目 できました。"
-        },
-        {
-          "t": "say",
-          "who": "teacher",
-          "text": "オレンジの 印は、ことばです。"
-        },
-        {
-          "t": "say",
-          "who": "teacher",
-          "text": "押すと、絵と 意味が 出ます。"
-        },
-        {
-          "t": "objective",
-          "text": "オレンジの 印を 押そう",
-          "hints": [
-            "画面の「入社式」の 字を 見ましょう。",
-            "字の 上の オレンジの 印を クリックしましょう。"
-          ],
-          "ladder": {
-            "words": ["imi"],
-            "look": {
-              "target": "word-nyushashiki",
-              "text": "画面の「入社式」の 字を 見ましょう。"
-            },
-            "near": "字の 上に、オレンジの 印が あります。"
-          }
-        },
-        {
-          "t": "wait",
-          "event": "click:word-nyushashiki"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "fx",
-          "id": "jugyo-2"
-        },
-        {
-          "t": "pause",
-          "ms": 600
-        },
-        {
-          "t": "say",
-          "who": "teacher",
-          "text": "💡は ヒントです。3つ あります。"
-        },
-        {
-          "t": "say",
-          "who": "teacher",
-          "text": "言葉 → 見る 所 → 答えに 近い こと。"
-        },
-        {
-          "t": "say",
-          "who": "teacher",
-          "text": "ヒントを 見ても、点は 引きません。"
-        },
-        {
-          "t": "panel",
-          "id": "jugyo",
-          "mode": "hint"
-        },
-        {
-          "t": "fx",
-          "id": "jugyo-3"
-        },
-        {
-          "t": "say",
-          "who": "teacher",
-          "text": "場面の おわりで、止まる ことが あります。"
-        },
-        {
-          "t": "say",
-          "who": "teacher",
-          "text": "となりの 人と、日本語で 話します。"
-        },
-        {
-          "t": "say",
-          "who": "teacher",
-          "text": "分かる 人は 先輩役です。"
-        },
-        {
-          "t": "say",
-          "who": "teacher",
-          "text": "先輩役は、答えを 言わないで ください。"
-        },
-        {
-          "t": "panel",
-          "id": "jugyo",
-          "mode": "stop"
-        },
-        {
-          "t": "fx",
-          "id": "jugyo-4"
-        },
-        {
-          "t": "say",
-          "who": "teacher",
-          "text": "むらさきの 印は「日本の なぜ？」です。"
-        },
-        {
-          "t": "say",
-          "who": "teacher",
-          "text": "いつもは、押さなくても 進みます。"
-        },
-        {
-          "t": "objective",
-          "text": "むらさきの 印を 押そう",
-          "hints": ["前の 台の 近くを 見ましょう。", "むらさきの「？」を クリックしましょう。"],
-          "ladder": {
-            "words": ["imi"],
-            "look": {
-              "target": "why-nyushashiki-suit",
-              "text": "前の 台の 右を 見ましょう。"
-            },
-            "near": "台の 右に、むらさきの 印が あります。"
-          }
-        },
-        {
-          "t": "wait",
-          "event": "click:why-nyushashiki-suit"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "fx",
-          "id": "jugyo-5"
-        },
-        {
-          "t": "pause",
-          "ms": 600
-        },
-        {
-          "t": "sfx",
-          "id": "cheer"
-        },
-        {
-          "t": "say",
-          "who": "teacher",
-          "text": "5つ 全部 できました！"
-        },
-        {
-          "t": "say",
-          "who": "teacher",
-          "text": "今日の 流れです。"
-        },
-        {
-          "t": "day-clock",
-          "mode": "today"
-        },
-        {
-          "t": "say",
-          "who": "teacher",
-          "text": "午後は、仕事を 体験します。"
-        },
-        {
-          "t": "unfocus"
-        }
-      ]
-    },
-    {
       "id": "s17-fukuso",
-      "chapter": 3,
+      "chapter": 2,
       "title": "服の きまり",
       "scene": "office-hall",
       "spawn": "door",
@@ -2649,10 +2122,6 @@
         {
           "t": "focus",
           "target": "stage"
-        },
-        {
-          "t": "fx",
-          "id": "jugyo-end"
         },
         {
           "t": "say",
@@ -2706,47 +2175,41 @@
           "text": "%nickname%さん、ばっちりです！"
         },
         {
-          "t": "by-outfit",
-          "suit": [
+          "t": "choice",
+          "prompt": "明日は、何を 着ますか？",
+          "options": [
             {
-              "t": "say",
-              "who": "hendy",
-              "text": "スーツは、お客さまの 会社へ 行く 日に 着ましょう。"
-            }
-          ],
-          "other": [
+              "text": "パーカーを 着ます。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "いいですね。わたしも 好きです。"
+                }
+              ]
+            },
             {
-              "t": "say",
-              "who": "hendy",
-              "text": "明日からは、ふだんの 服で 大丈夫ですよ。"
-            }
-          ],
-          "pajama": [
+              "text": "シャツを 着ます。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "いいですね。仕事に 合いますよ。"
+                }
+              ]
+            },
             {
-              "t": "say",
-              "who": "hendy",
-              "text": "パジャマは、家で 着て くださいね！"
-            }
-          ],
-          "kigurumi": [
-            {
-              "t": "say",
-              "who": "hendy",
-              "text": "着ぐるみは、休みの 日に どうぞ！"
-            }
-          ],
-          "aloha": [
-            {
-              "t": "say",
-              "who": "hendy",
-              "text": "アロハは、休みの 日に どうぞ！"
-            }
-          ],
-          "santa": [
-            {
-              "t": "say",
-              "who": "hendy",
-              "text": "サンタは、クリスマスに どうぞ！"
+              "text": "スーツを 着ます。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "いいですね。スーツの 人も います。"
+                }
+              ]
             }
           ]
         },

@@ -199,23 +199,13 @@ export function judgeWorkplaceReply(
   if (id === "toritsugi-seki")
     return writing ? takingPhoneMessageWritten(text) : takingPhoneMessage(step, text);
   if (id === "yukyu-sodan" && step === 2) return handover(text);
-  if (step === 0 && (id === "lunch-enter" || id === "lunch2-enter")) {
+  if (step === 0 && id === "lunch-enter") {
     return TWO_GUESTS.test(s);
   }
   if (step === 0 && id === "reception") {
     return reception(text, learnerName) !== null;
   }
-  if (step === 0 && id === "byoin-uketsuke") {
-    // 初診の Yes/No。相手が「こちらは 初めてですか」と具体的に一つ聞いている。
-    if (/^(?:はい|ええ|そうです|はいそうです|ええそうです|うん|うんそうです)$/.test(s)) return true;
-    if (
-      /^(?:いいえ|いや)|(?:初めて|はじめて|初診|しょしん)(?:では|じゃ|で)(?:ありません|ない)/.test(
-        s,
-      )
-    )
-      return false;
-  }
-  if (id === "mensetsu-renshu-komatta" || id === "mensetsu-komatta") {
+  if (id === "mensetsu-komatta") {
     // 「聞く」だけの部分一致では「聞かない」や「音楽を聞く」も通ってしまう。
     const person =
       /(?:先輩|せんぱい|上司|じょうし|担当者|たんとうしゃ|担当の人|たんとうのひと|奥田さん|おくださん|詳しい人|くわしいひと)/

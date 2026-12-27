@@ -5,8 +5,8 @@ import { kanaOf } from "@/lib/text/furigana";
 import { wordById } from "@/lib/words";
 
 /**
- * 単語 セット（1週に 20語）と 単語 テスト（docs/design/04_ことばと読む補助.md §12）。
- * 授業で 先生が 20語を 配り、次の 授業の 最初に テストを する（授業の 資料「第1週・第2週の 授業の 詳細」）。
+ * 単語 セット（1週に 12語）と 単語 テスト（docs/design/04_ことばと読む補助.md §12）。
+ * 授業で 先生が 12語を 配り、次の 授業の 最初に テストを する（授業の 資料「第1週・第2週の 授業の 詳細」）。
  * 画面に よらない 計算だけ（tests/word-sets.test.ts）。画面は src/app/WordSetsScreen.tsx。
  *
  * テストは 姉妹アプリ academy の 単語テスト（src/app/wordtest/・src/components/arcade/）と 同じ 形:

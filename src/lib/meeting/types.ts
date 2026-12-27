@@ -14,6 +14,8 @@ export interface TurnLog {
   result: TurnResult;
   cardId?: string;
   deep?: boolean;
+  /** あいまいな 答え（カードの aimai）を 聞いた 回。 */
+  aimai?: boolean;
   /** 上級の 深掘りの 段（first = 1回目の 答え ／ opened = 深掘りで 開いた ／ followMiss・handoff = 深掘りに 要る 言葉が 無い）。 */
   adv?: AdvStep;
 }
@@ -57,6 +59,8 @@ export interface Judgement {
   knownId?: string;
   undecidedId?: string;
   deep: boolean;
+  /** あいまいな 答え（カードの aimai の first）が 返った。同じ 人が 続けて 確かめる。 */
+  aimai?: boolean;
   /** 上級の 深掘りの 段（上級の ときだけ）。 */
   step?: AdvStep;
 }

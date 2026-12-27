@@ -17,7 +17,7 @@ const stage = gomiJson as unknown as StageFile;
 const beats = stage.sections.flatMap((s) => s.beats as unknown as Beat[]);
 
 describe("ごみの ステージ（docs/design/08_ランチと飲み会.md §5-4）", () => {
-  it("かごに 入れる 物ごとに、台本の 正しい かごが 大阪市の 分け方と 同じ", () => {
+  it("自分で かごに 入れる 4つは、台本の 正しい かごが 大阪市の 分け方と 同じ。残りは 自動で 入る", () => {
     let held: ItemId | null = null;
     const seen: string[] = [];
     for (const b of beats) {
@@ -40,7 +40,10 @@ describe("ごみの ステージ（docs/design/08_ランチと飲み会.md §5-4
         held = null;
       }
     }
-    expect(seen.sort()).toEqual(Object.keys(ITEM_BIN).sort());
+    expect(seen).toEqual(["cap", "bottle", "bento", "pack"]);
+    // 残り（ラベル・缶・びん・生ごみ）は、同じ かごだと 聞いてから 自動で 入る
+    const drops = beats.filter((b) => b.t === "fx" && b.id?.startsWith("drop-"));
+    expect(drops.map((b) => b.id!.slice(5)).sort()).toEqual(Object.keys(ITEM_BIN).sort());
   });
 
   it("台本の fx を 全部 当てると、物は 全部 正しい かごに 入り、電池は かばんに 入る", () => {

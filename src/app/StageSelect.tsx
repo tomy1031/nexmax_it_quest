@@ -5,17 +5,18 @@ import { shopWordCount } from "@/lib/word-places";
 import { wordById } from "@/lib/words";
 import { areaProgress, isAreasNight, type AreaTheme, type TownArea } from "@/three/town-layout";
 import {
-  AREAS,
   areaOfTab,
+  areasOf,
   classOpenAreas,
   initialAreaOf,
   initialTabOf,
   lockedTextOf,
-  STAGE_ORDER,
   stageStates,
   type StageTab,
+  isStageHidden,
 } from "@/app/stage-order";
 import { dayClockOfArea, stepMarks } from "@/app/day-clock";
+import { useStageOrder } from "@/app/use-stage-order";
 import { fetchOpenUntil, useAppSettings } from "@/lib/app-settings";
 import { DayClock } from "@/ui/DayClock";
 import { AdvancedStageCard } from "@/app/AdvancedStageCard";
@@ -37,8 +38,6 @@ import konbini from "@content/stages/konbini.json";
 import supermarket from "@content/stages/supermarket.json";
 import kusuri from "@content/stages/kusuri.json";
 import byoin from "@content/stages/byoin.json";
-import yakusho from "@content/stages/yakusho.json";
-import ginko from "@content/stages/ginko.json";
 import hyakkin from "@content/stages/hyakkin.json";
 import hanko from "@content/stages/hanko.json";
 import gomi from "@content/stages/gomi.json";
@@ -58,14 +57,12 @@ import kisha from "@content/stages/kisha.json";
 import bosai from "@content/stages/bosai.json";
 import taifu from "@content/stages/taifu.json";
 import shucho from "@content/stages/shucho.json";
-import nenmatsu from "@content/stages/nenmatsu.json";
 import yubin from "@content/stages/yubin.json";
 import ems from "@content/stages/ems.json";
 import kyuryo from "@content/stages/kyuryo.json";
 import keihi from "@content/stages/keihi.json";
 import kenshin from "@content/stages/kenshin.json";
 import heya from "@content/stages/heya.json";
-import kintai from "@content/stages/kintai.json";
 import horenso from "@content/stages/horenso.json";
 import yukyu from "@content/stages/yukyu.json";
 import ame from "@content/stages/ame.json";
@@ -113,7 +110,7 @@ import { WordQuiz, type QuizMode } from "@/ui/hud/WordQuiz";
 import { ListenShortcut } from "@/ui/ListenShortcut";
 import { WordSetShortcut } from "@/ui/WordSetShortcut";
 import { CertShelf } from "@/ui/hud/Menu";
-import { WHYS } from "@/lib/whys";
+import { whyCount } from "@/lib/whys";
 import { EmojiPic } from "@/ui/EmojiPic";
 import { OwnFace } from "@/ui/avatar/OwnFace";
 import { GameIcon } from "@/ui/GameIcon";
@@ -186,8 +183,6 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   heya: "tag",
   keihi: "yen",
   kenshin: "medicine",
-  yakusho: "idcard",
-  ginko: "yen",
   hyakkin: "tag",
   hanko: "idcard",
   gomi: "clock",
@@ -196,12 +191,10 @@ const STAGE_NODE_IMG: Record<StageTab, string> = {
   bosai: "smartphone",
   taifu: "ooame",
   shucho: "kaban",
-  nenmatsu: "zeikin",
   security: "pin",
   security2: "chat",
   irai: "menu",
   ticket: "magnifier",
-  kintai: "clock",
   horenso: "speak",
   yukyu: "wave",
   kyuryo: "yen",
@@ -261,9 +254,6 @@ function stagePathCoords(count: number): { x: number; y: number }[] {
     y: i % 2 === 0 ? 70 : 50,
   }));
 }
-
-/** URL の ?area= で 開ける エリア（src/app/stage-order.ts の AREAS）。 */
-const VALID_AREAS: readonly AreaTheme[] = AREAS.map((a) => a.id);
 
 /**
  * エリア選択（ぐるぐる回せる 3D「バーチャル空間 Osaka」球体マップ）→
@@ -404,7 +394,7 @@ function StageSelectView() {
   const [quizOpen, setQuizOpen] = useState<QuizMode | null>(null);
   const [certsOpen, setCertsOpen] = useState(false);
   const [listOpen, setListOpen] = useState(false);
-  const whysFound = useGame((s) => s.whys.length);
+  const whysSeen = useGame((s) => s.whys);
   const daily = useGame((s) => s.daily);
   const wordCount = useGame((s) => Object.keys(s.words).length);
   const dailyReady = wordCount >= QUIZ_MIN;
@@ -439,7 +429,11 @@ function StageSelectView() {
     void fetchOpenUntil();
   }, []);
   const classOpen = useMemo(() => classOpenAreas(openUntil), [openUntil]);
-  const states = stageStates(savedStages, unlockParam, classOpen);
+  // 先生が 管理者の 画面で 決めた 並び（隠した ステージは 出さない。05_先生の画面.md §16）
+  const order = useStageOrder();
+  const whys = whyCount(whysSeen, (stage) => isStageHidden(openUntil, stage));
+  const areas = useMemo(() => areasOf(order), [order]);
+  const states = stageStates(savedStages, unlockParam, classOpen, order);
   const isOpen = (tab: StageTab) => states.find((s) => s.node.tab === tab)?.open ?? false;
   const stage2Open = isOpen(2);
   const securityOpen = isOpen("security");
@@ -448,7 +442,6 @@ function StageSelectView() {
   const ticketOpen = isOpen("ticket");
   const ticket2Open = isOpen("ticket2");
   const mittsuOpen = isOpen("mittsu");
-  const kintaiOpen = isOpen("kintai");
   const horensoOpen = isOpen("horenso");
   const yukyuOpen = isOpen("yukyu");
   const stage3Open = isOpen(3);
@@ -487,8 +480,6 @@ function StageSelectView() {
   const heyaOpen = isOpen("heya");
   const keihiOpen = isOpen("keihi");
   const kenshinOpen = isOpen("kenshin");
-  const yakushoOpen = isOpen("yakusho");
-  const ginkoOpen = isOpen("ginko");
   const hyakkinOpen = isOpen("hyakkin");
   const hankoOpen = isOpen("hanko");
   const gomiOpen = isOpen("gomi");
@@ -502,7 +493,6 @@ function StageSelectView() {
   const bosaiOpen = isOpen("bosai");
   const taifuOpen = isOpen("taifu");
   const shuchoOpen = isOpen("shucho");
-  const nenmatsuOpen = isOpen("nenmatsu");
   const yubinOpen = isOpen("yubin");
   const emsOpen = isOpen("ems");
   const kyuryoOpen = isOpen("kyuryo");
@@ -517,23 +507,24 @@ function StageSelectView() {
   const nomikaiAdvCleared = Boolean(savedStages["nomikai-adv"]?.cleared);
   const denwaAdvCleared = Boolean(savedStages["denwa-adv"]?.cleared);
   const shitsumonAdvCleared = Boolean(savedStages["shitsumon-adv"]?.cleared);
-  const stage3AdvCleared = Boolean(savedStages["stage3-adv"]?.cleared);
 
   const searchParams = useMemo(() => new URLSearchParams(search), [search]);
   const areaQuery = searchParams.get("area") as AreaTheme | null;
-  const startInArea =
-    Boolean(areaQuery && VALID_AREAS.includes(areaQuery)) || searchParams.get("view") === "area";
+  // URL の ?area= で 開ける エリア
+  const validArea = areaQuery && areas.some((a) => a.id === areaQuery) ? areaQuery : null;
+  const startInArea = Boolean(validArea) || searchParams.get("view") === "area";
   const [view, setView] = useState<"planet" | "area">(() => (startInArea ? "area" : "planet"));
   // はじめは 始めて いる いちばん 後ろの エリアと、その エリアで 次に 遊ぶ ステージを 開く（?area= が あれば その エリア）
-  const [activeArea, setActiveArea] = useState<AreaTheme>(() =>
-    areaQuery && VALID_AREAS.includes(areaQuery) ? areaQuery : initialAreaOf(states),
-  );
+  const [activeArea, setActiveArea] = useState<AreaTheme>(() => validArea ?? initialAreaOf(states));
   const [tab, setTab] = useState<StageTab>(() =>
-    initialTabOf(
-      states,
-      areaQuery && VALID_AREAS.includes(areaQuery) ? areaQuery : initialAreaOf(states),
-    ),
+    initialTabOf(states, validArea ?? initialAreaOf(states)),
   );
+  // 先生の 設定が あとから 届いて、選んで いた ステージが 隠れた・ほかの エリアへ 動いた とき
+  if (!states.some((s) => s.node.tab === tab && s.node.area === activeArea)) {
+    const area = areas.some((a) => a.id === activeArea) ? activeArea : initialAreaOf(states);
+    if (area !== activeArea) setActiveArea(area);
+    setTab(initialTabOf(states, area));
+  }
   const [pickedArea, setPickedArea] = useState<AreaTheme | null>(null);
   const [focusedArea, setFocusedArea] = useState<AreaTheme | null>(null);
   const [enteringArea, setEnteringArea] = useState<AreaTheme | null>(null);
@@ -572,7 +563,7 @@ function StageSelectView() {
   };
 
   // 町の エリアと 建物（並び・開く 条件は src/app/stage-order.ts の データ 1か所）
-  const townAreas: TownArea<StageTab>[] = AREAS.map((area) => ({
+  const townAreas: TownArea<StageTab>[] = areas.map((area) => ({
     ...area,
     spots: states
       .filter((s) => s.node.area === area.id)
@@ -620,7 +611,7 @@ function StageSelectView() {
       review ? (states.find((state) => state.node.tab === id)?.node.save ?? null) : null,
     );
     setTab(id);
-    setActiveArea(areaOfTab(id));
+    setActiveArea(areaOfTab(id, order));
     setView("area");
   };
 
@@ -652,7 +643,7 @@ function StageSelectView() {
   }, [activeArea, view]);
 
   // 今の エリアの 日の 時計（無い エリアでは 出さない）
-  const activeDay = dayClockOfArea(activeArea);
+  const activeDay = dayClockOfArea(activeArea, order);
 
   const selectArea = (areaId: AreaTheme) => {
     playSfx("click");
@@ -1164,16 +1155,16 @@ function StageSelectView() {
                       </span>
                     </button>
                   )}
-                  <div className={`${CHIP} pr-4`} data-testid="select-whys" data-found={whysFound}>
+                  <div className={`${CHIP} pr-4`} data-testid="select-whys" data-found={whys.found}>
                     <GameIcon name="why" className="h-4 w-4 translate-y-[1px]" />
                     <span className="text-ink text-xs font-extrabold">
                       <RubyText text={t("why.label")} />
                     </span>
                     <span className="text-xs font-black text-[#6b3fa0]">
-                      {whysFound === 0 ? (
+                      {whys.found === 0 ? (
                         <RubyText text={t("select.whyNone")} />
                       ) : (
-                        `${whysFound} / ${WHYS.length}`
+                        `${whys.found} / ${whys.all}`
                       )}
                     </span>
                   </div>
@@ -1409,7 +1400,7 @@ function StageSelectView() {
                   <DayClock
                     day={activeDay}
                     marks={stepMarks(activeDay, savedStages)}
-                    selected={STAGE_ORDER.find((n) => n.tab === tab)?.save}
+                    selected={order.find((n) => n.tab === tab)?.save}
                     onPick={(step) => selectStage(step.node.tab)}
                     testid="select-day-clock"
                   />
@@ -1670,16 +1661,16 @@ function StageSelectView() {
                     </button>
                   )}
 
-                  <div className={`${CHIP} pr-4`} data-testid="select-whys" data-found={whysFound}>
+                  <div className={`${CHIP} pr-4`} data-testid="select-whys" data-found={whys.found}>
                     <GameIcon name="why" className="h-4 w-4 translate-y-[1px]" />
                     <span className="text-ink text-xs font-extrabold">
                       <RubyText text={t("why.label")} />
                     </span>
                     <span className="text-xs font-black text-[#6b3fa0]">
-                      {whysFound === 0 ? (
+                      {whys.found === 0 ? (
                         <RubyText text={t("select.whyNone")} />
                       ) : (
-                        `${whysFound} / ${WHYS.length}`
+                        `${whys.found} / ${whys.all}`
                       )}
                     </span>
                   </div>
@@ -1973,25 +1964,6 @@ function StageSelectView() {
                         navigate(
                           section ? `/stage/kaerimichi?from=${section}` : "/stage/kaerimichi",
                         )
-                      }
-                    />
-                  )}
-
-                  {/* 勤怠と 退勤（1日目の 夕方。docs/design/12_1日目の流れ.md §5-4） */}
-                  {tab === "kintai" && (
-                    <StageTicketCard
-                      stageNo="kintai"
-                      badgeKey="select.kintai"
-                      stageId="kintai"
-                      stage={kintai}
-                      stops={KINTAI_STOPS}
-                      mascot="guide.webp"
-                      headerBg="bg-[linear-gradient(135deg,#ffe6cc_0%,#fff6ea_55%,#e3ecfb_100%)]"
-                      badgeBg="bg-[#1d3557]"
-                      unlocked={kintaiOpen}
-                      onHover={setHoverStart}
-                      go={(section) =>
-                        navigate(section ? `/stage/kintai?from=${section}` : "/stage/kintai")
                       }
                     />
                   )}
@@ -2676,44 +2648,6 @@ function StageSelectView() {
                     />
                   )}
 
-                  {/* 区役所（住所の 届け出。docs/design/08_ランチと飲み会.md §5-2） */}
-                  {tab === "yakusho" && (
-                    <StageTicketCard
-                      stageNo="yakusho"
-                      badgeKey="select.yakusho"
-                      stageId="yakusho"
-                      stage={yakusho}
-                      stops={YAKUSHO_STOPS}
-                      mascot="guide.webp"
-                      headerBg="bg-[linear-gradient(135deg,#dbe6f3_0%,#f6f3ea_55%,#fff1c2_100%)]"
-                      badgeBg="bg-[#2f5d8a]"
-                      unlocked={yakushoOpen}
-                      onHover={setHoverStart}
-                      go={(section) =>
-                        navigate(section ? `/stage/yakusho?from=${section}` : "/stage/yakusho")
-                      }
-                    />
-                  )}
-
-                  {/* 銀行（口座を 作る。docs/design/08_ランチと飲み会.md §5-3） */}
-                  {tab === "ginko" && (
-                    <StageTicketCard
-                      stageNo="ginko"
-                      badgeKey="select.ginko"
-                      stageId="ginko"
-                      stage={ginko}
-                      stops={GINKO_STOPS}
-                      mascot="guide.webp"
-                      headerBg="bg-[linear-gradient(135deg,#d7efe2_0%,#f6f3ea_55%,#fff1c2_100%)]"
-                      badgeBg="bg-[#2f7d5b]"
-                      unlocked={ginkoOpen}
-                      onHover={setHoverStart}
-                      go={(section) =>
-                        navigate(section ? `/stage/ginko?from=${section}` : "/stage/ginko")
-                      }
-                    />
-                  )}
-
                   {/* ごみの 曜日と 分別（docs/design/08_ランチと飲み会.md §5-4） */}
                   {tab === "gomi" && (
                     <StageTicketCard
@@ -2964,24 +2898,6 @@ function StageSelectView() {
                   {/* 地震と 台風の そなえ（docs/design/08_ランチと飲み会.md §5-6） */}
                   {/* 台風が 来る（docs/design/25_生活のステージ2.md §4） */}
                   {/* 東京へ 出張（docs/design/25_生活のステージ2.md §4） */}
-                  {/* 年末調整（docs/design/25_生活のステージ2.md §4） */}
-                  {tab === "nenmatsu" && (
-                    <StageTicketCard
-                      stageNo="nenmatsu"
-                      badgeKey="select.nenmatsu"
-                      stageId="nenmatsu"
-                      stage={nenmatsu}
-                      stops={NENMATSU_STOPS}
-                      mascot="guide.webp"
-                      headerBg="bg-[linear-gradient(135deg,#ece3f7_0%,#faf8fd_55%,#e0ecdf_100%)]"
-                      badgeBg="bg-[#5b3f86]"
-                      unlocked={nenmatsuOpen}
-                      onHover={setHoverStart}
-                      go={(section) =>
-                        navigate(section ? `/stage/nenmatsu?from=${section}` : "/stage/nenmatsu")
-                      }
-                    />
-                  )}
 
                   {tab === "shucho" && (
                     <StageTicketCard
@@ -3152,15 +3068,6 @@ function StageSelectView() {
                       }
                     />
                   )}
-                  {/* ミーティングの 上級（きほんを クリアすると 開く。管理者は 全解放） */}
-                  {tab === 3 && (
-                    <AdvancedStageCard
-                      id="stage3-adv"
-                      unlocked={advOpen("stage3", "stage3-adv")}
-                      cleared={stage3AdvCleared}
-                      stars={savedStages["stage3-adv"]?.stars}
-                    />
-                  )}
                 </div>
               </div>
             </div>
@@ -3290,12 +3197,6 @@ const IRAI_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "magnifier", key: "irai.stop2" },
   { img: "chat", key: "irai.stop3" },
   { img: "memo", key: "irai.stop4" },
-];
-
-const KINTAI_STOPS: readonly { img: string; key: UiKey }[] = [
-  { img: "laptop", key: "kintai.stop1" },
-  { img: "chair", key: "kintai.stop2" },
-  { img: "idcard", key: "kintai.stop3" },
 ];
 
 const HORENSO_STOPS: readonly { img: string; key: UiKey }[] = [
@@ -3610,18 +3511,6 @@ const KENSHIN_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "ear", key: "kenshin.stop2" },
   { img: "magnifier", key: "kenshin.stop3" },
 ];
-const YAKUSHO_STOPS: readonly { img: string; key: UiKey }[] = [
-  { img: "ticket", key: "yakusho.stop1" },
-  { img: "memo", key: "yakusho.stop2" },
-  { img: "idcard", key: "yakusho.stop3" },
-];
-
-const GINKO_STOPS: readonly { img: string; key: UiKey }[] = [
-  { img: "ticket", key: "ginko.stop1" },
-  { img: "memo", key: "ginko.stop2" },
-  { img: "pin", key: "ginko.stop3" },
-];
-
 const BOSAI_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "smartphone", key: "bosai.stop1" },
   { img: "pin", key: "bosai.stop2" },
@@ -3654,11 +3543,6 @@ const SHUCHO_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "kaban", key: "shucho.stop1" },
   { img: "memo", key: "shucho.stop2" },
   { img: "speak", key: "shucho.stop3" },
-];
-const NENMATSU_STOPS: readonly { img: string; key: UiKey }[] = [
-  { img: "zeikin", key: "nenmatsu.stop1" },
-  { img: "memo", key: "nenmatsu.stop2" },
-  { img: "speak", key: "nenmatsu.stop3" },
 ];
 const YUBIN_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "mail", key: "yubin.stop1" },
@@ -3721,6 +3605,7 @@ function StageTicketCard({
   onHover: (on: boolean) => void;
   go: (section?: string) => void;
 }) {
+  const order = useStageOrder();
   const [, navigate] = useLocation();
   const progress = useGame((s) => s.stages[stageId]);
   const { reviewFor, setReviewFor } = useContext(StageReviewContext);
@@ -3817,7 +3702,7 @@ function StageTicketCard({
         {!unlocked && (
           <p className="text-ink flex items-center gap-2 text-base leading-relaxed font-extrabold">
             <GameIcon name="lock" className="h-7 w-7 shrink-0" />
-            <RubyText text={lockedTextOf(stageNo as StageTab) ?? ""} />
+            <RubyText text={lockedTextOf(stageNo as StageTab, order) ?? ""} />
           </p>
         )}
         <StagePlayControls stageId={stageId} unlocked={unlocked} onPlay={go} onHover={onHover}>

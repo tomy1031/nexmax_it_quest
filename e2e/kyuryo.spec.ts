@@ -263,7 +263,7 @@ test("はじめての 給料明細の ステージを 最初から 最後まで 
           "meisai:kakei",
           "certificate:",
         ]);
-        expect(tips).toEqual(["kyuryobi", "kojo", "nenkin", "shoyo"]);
+        expect(tips).toEqual(["kyuryobi", "kojo", "nenkin"]);
         expect(choices).toBe(2);
         for (const mark of ["word-spot", "why-kyuryo-koza", "why-hikareru", "why-juminzei"])
           expect(seen.has(mark), mark).toBe(true);

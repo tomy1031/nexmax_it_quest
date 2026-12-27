@@ -49,69 +49,12 @@
         "near": "今 困って いる 人が いるのは、どれですか。次に、期限を 見ます。"
       },
       "why": {
-        "lead": "順番と、その わけを ヘンディさんに 言いましょう。",
+        "lead": "最初の 仕事の わけを、ヘンディさんに 言いましょう。",
         "context": "At 10:00 the programmer has three jobs: fix the live booking page of the client Aoba (customers are booking closed days right now, 1 hour), a code review for Hendy due 15:00 (2 hours), and 3 pages of meeting material for Risa due tomorrow 10:00 (3 hours). The programmer tells the senior Hendy the order and the reason for the first one.",
         "fields": [
           {
-            "id": "jun",
-            "label": "① する 順番",
-            "frame": "自分の 言葉で、です・ますで 書きます。",
-            "polite": true,
-            "need": [
-              {
-                "anyOf": [
-                  "予約",
-                  "よやく",
-                  "ページ",
-                  "お店",
-                  "山本",
-                  "Aoba",
-                  "アオバ",
-                  "お茶",
-                  "店",
-                  "みせ",
-                  "不具合",
-                  "バグ",
-                  "本番"
-                ],
-                "fix": "最初に する 仕事を 言いましょう。"
-              },
-              {
-                "anyOf": ["レビュー", "れびゅー", "コード"],
-                "fix": "2番目の 仕事も 言いましょう。"
-              },
-              {
-                "anyOf": ["資料", "しりょう"],
-                "fix": "最後の 仕事も 言いましょう。"
-              }
-            ],
-            "check": "Does it give the order: booking page first, then the review, then the material?",
-            "ng": [
-              {
-                "anyOf": [
-                  "まず資料",
-                  "まず、資料",
-                  "最初に資料",
-                  "最初は資料",
-                  "最初に、資料",
-                  "まずレビュー",
-                  "まず、レビュー",
-                  "最初にレビュー",
-                  "最初はレビュー",
-                  "最後に予約",
-                  "最後は予約",
-                  "最後に、予約",
-                  "最後にレビュー",
-                  "最後はレビュー",
-                  "最後に、レビュー"
-                ],
-                "fix": "カードの 番号の 順に 言いましょう。"
-              }
-            ]
-          },
-          {
             "id": "wake",
-            "label": "② 最初に する わけ",
+            "label": "最初に する わけ",
             "frame": "自分の 言葉で、です・ますで 書きます。",
             "polite": true,
             "need": [
@@ -143,10 +86,7 @@
             "check": "Does it give the reason: customers have trouble right now / it is live?"
           }
         ],
-        "model": [
-          "まず 予約の ページ、次に レビュー、最後に 資料です。",
-          "お客さまが 困って いるので、先に 直します。"
-        ],
+        "model": ["お客さまが 困って いるので、先に 直します。"],
         "who": "hendy",
         "reply": ["はい、その 順番で お願いします。", "わけも 分かって、安心しました。"]
       }

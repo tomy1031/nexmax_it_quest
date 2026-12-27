@@ -241,6 +241,14 @@ export function isReleased(live: JikoLive | null, now: number): boolean {
   return !Number.isFinite(start) || rel >= start;
 }
 
+/** 今、教室で 自己紹介タイムを して いるか。前の 授業の 記録（6時間 より 前に 始めた 分）は 数えない。 */
+export function isClassRunning(live: JikoLive | null, now: number): boolean {
+  if (!live) return false;
+  const start = live.startedAt ? Date.parse(live.startedAt) : NaN;
+  if (!Number.isFinite(start)) return live.speakerName !== "";
+  return now - start <= RELEASE_TTL_MS && start <= now + RELEASE_CLOCK_SKEW_MS;
+}
+
 /** 決まった 数から 作る 0〜1 の 数（同じ 人には、どの 端末でも 同じ 問題に する）。 */
 export function seeded(seed: string): () => number {
   let h = 0x811c9dc5;

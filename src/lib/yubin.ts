@@ -20,53 +20,50 @@ export const REDELIVER_DATES: readonly UiKey[] = [
   "yubin.date.6",
 ];
 
+/** 申し込んだ 日の 番号（台本の vars の rdDate）。まだ 申し込んで いない・途中の 場面から 始めた ときは 0 = 次の 日。 */
+export function redeliverDate(vars: Record<string, string>): number {
+  const i = Number(vars.rdDate ?? 0);
+  return Number.isInteger(i) && i >= 0 && i < REDELIVER_DATES.length ? i : 0;
+}
+
 /** 希望の 時間帯（郵便物の 再配達と 同じ 区分）。 */
 export const SLOTS = ["am", "12", "14", "16", "18", "19"] as const;
 export type SlotId = (typeof SLOTS)[number];
 
 export interface RedeliverInput {
-  number: string;
   /** REDELIVER_DATES の 番号。null = まだ 選んで いない。 */
   date: number | null;
   slot: SlotId | null;
 }
 
-export type RedeliverResult = Record<"number" | "date" | "slot", FieldResult>;
+export type RedeliverResult = Record<"date" | "slot", FieldResult>;
 
 /** 数字だけに する（全角・ハイフン・空白を 消す）。 */
 export function digitsOf(s: string): string {
   return norm(s).replace(/[^0-9]/g, "");
 }
 
+/** 土曜日と 日曜日（REDELIVER_DATES の 番号）。 */
+const WEEKEND: readonly number[] = [3, 4];
+
 /**
- * 番号: 不在票と 同じ 12けた。日: 明日（仕事の 帰りに 受け取る と 決めた）。
- * 時間帯: 仕事は 18時まで・家に 着くのは 19時ごろ なので、19時〜21時 だけ ○。
- * ✕ には 直す こと 1つ（答えは 出さない）。
+ * 日は どれでも よい（自分で 決める）。時間帯は、家に いる 時間なら ○。
+ * 仕事の 日は 家に 着くのが 19時ごろ → 19時〜21時。土曜日と 日曜日は 18時までに 帰る → 18時〜20時も よい。
  */
 export function checkRedeliver(input: RedeliverInput): RedeliverResult {
-  const d = digitsOf(input.number);
-  const number: FieldResult = !d
-    ? { ok: false, fix: "yubin.e.empty" }
-    : d.length !== TRACKING_DIGITS.length
-      ? { ok: false, fix: "yubin.e.numLen" }
-      : d !== TRACKING_DIGITS
-        ? { ok: false, fix: "yubin.e.numDiff" }
-        : { ok: true };
-  const date: FieldResult =
-    input.date === null
-      ? { ok: false, fix: "yubin.e.pick" }
-      : input.date !== 0
-        ? { ok: false, fix: "yubin.e.date" }
-        : { ok: true };
+  const date: FieldResult = input.date === null ? { ok: false, fix: "yubin.e.pick" } : { ok: true };
+  const weekend = input.date !== null && WEEKEND.includes(input.date);
   const slot: FieldResult =
     input.slot === null
       ? { ok: false, fix: "yubin.e.pick" }
-      : input.slot === "19"
+      : input.slot === "19" || (weekend && input.slot === "18")
         ? { ok: true }
-        : input.slot === "18"
-          ? { ok: false, fix: "yubin.e.slot18" }
-          : { ok: false, fix: "yubin.e.slotWork" };
-  return { number, date, slot };
+        : weekend
+          ? { ok: false, fix: "yubin.e.slotSoto" }
+          : input.slot === "18"
+            ? { ok: false, fix: "yubin.e.slot18" }
+            : { ok: false, fix: "yubin.e.slotWork" };
+  return { date, slot };
 }
 
 /** 4けたずつ ハイフンで 区切る（打った 番号を 見やすく する）。 */

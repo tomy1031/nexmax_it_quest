@@ -5,8 +5,8 @@ import { mkdirSync } from "node:fs";
 /**
  * 日本の 生活「風邪を ひいた 朝」（薬局。docs/design/08_ランチと飲み会.md §5-1）を 最初から 最後まで 通す。
  * 目覚ましを 止める → NMChat で ヘンディさんに 休む 連絡を 書く（1回目は 足りない 文で 送る）→
- * ドラッグストアで 薬剤師さんに 声で 言う → 風邪薬の 箱を 取る → 箱の 飲み方を 読む →
- * 会計 → 店を 出る → 修了証。選ぶ 問題は、1回目に わざと まちがえる。
+ * ドラッグストアで 薬剤師さんに 声で 言う → 風邪薬の 箱を 取る →
+ * 「食間」は いつかを 予想する → 会計 → 店を 出る → 修了証。
  * 町の 地図・ステージ選択の 入口は まとめ役が つなぐので、ここでは /stage/kusuri から 始める。
  */
 
@@ -101,10 +101,9 @@ test("風邪を ひいた 朝（薬局）を 最初から 最後まで 通す", 
         await expect(page.getByTestId("certificate")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/kusuri-zz-certificate.png` });
         expect(panels).toEqual(["report:sick", "talk:kusuri-ask", "certificate:"]);
-        expect(tips).toEqual(["yasumu-renraku", "drugstore", "yakuzaishi", "kusuri-hako"]);
-        expect(choices).toBe(3);
+        expect(tips).toEqual(["yasumu-renraku", "drugstore", "kusuri-hako"]);
+        expect(choices).toBe(1);
         expect(p.todos.map((x) => [x.id, x.done])).toEqual([["buy-kusuri", true]]);
-        expect(seen.has("why")).toBe(true);
         expect(seen.has("shokugo-spot")).toBe(true);
         expect(errors).toEqual([]);
         return;
@@ -159,7 +158,7 @@ test("風邪を ひいた 朝（薬局）を 最初から 最後まで 通す", 
       continue;
     }
     if (p.choice) {
-      // 1回目は わざと まちがえる（選択肢 0 は どの 問題でも 不正解。正解は いちばん 下）
+      // 「食間」は いつか（予想。どれを えらんでも 進む）
       const key = p.choice.prompt;
       // カウンターの 箱の「食後」にも ことばの 印が ある
       if (!seen.has("shokugo-spot")) {
@@ -175,8 +174,8 @@ test("風邪を ひいた 朝（薬局）を 最初から 最後まで 通す", 
         await page.screenshot({ path: `${SHOTS}/kusuri-choice-${choices}.png` });
         await page.getByTestId("choice-0").click();
         await page.waitForTimeout(500);
-        expect((await play(page)).verdict).toBeTruthy();
-        await page.screenshot({ path: `${SHOTS}/kusuri-choice-${choices}-wrong.png` });
+        expect((await play(page)).line?.text).toContain("ちがいます");
+        await page.screenshot({ path: `${SHOTS}/kusuri-choice-${choices}-0.png` });
       } else {
         await page.getByTestId(`choice-${p.choice.options.length - 1}`).click();
         await page.waitForTimeout(300);
@@ -197,7 +196,7 @@ test("風邪を ひいた 朝（薬局）を 最初から 最後まで 通す", 
         ["顔が 赤い", "up"],
         ["左の おくの", "pharmacist"],
         ["この 青い 箱", "take"],
-        ["飲み方", "box"],
+        ["1日 3回、食後", "box"],
         ["1,280円です", "total"],
       ] as const)
         if (text.includes(mark) && !seen.has(name)) {
@@ -226,18 +225,6 @@ test("風邪を ひいた 朝（薬局）を 最初から 最後まで 通す", 
         await page.screenshot({ path: `${SHOTS}/kusuri-word-spot.png` });
         await page.getByTestId("word-card-know").click();
         await expect(page.getByTestId("word-card")).toHaveCount(0);
-        expect((await play(page)).waitingFor).toBe(w);
-        continue;
-      }
-      // 日本の なぜ？: マスクの 台の 印を 押すと カードが 出る。台本は 進まない
-      if (w === "click:pharmacist" && !seen.has("why")) {
-        seen.add("why");
-        await quest(page, "emit", "click:why-mask");
-        await expect(page.getByTestId("why")).toContainText("マスク");
-        await page.waitForTimeout(400);
-        await page.screenshot({ path: `${SHOTS}/kusuri-why-card.png` });
-        await page.getByTestId("why-close").click();
-        await expect(page.getByTestId("why")).toHaveCount(0);
         expect((await play(page)).waitingFor).toBe(w);
         continue;
       }

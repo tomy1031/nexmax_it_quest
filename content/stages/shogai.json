@@ -79,43 +79,6 @@
           "text": "9時に 山本社長から 連絡。予約の ボタンが 押せない。カフェの お客さまから 山本社長に 電話が 2回。"
         },
         {
-          "t": "choice",
-          "prompt": "まず、何を しますか。",
-          "options": [
-            {
-              "text": "1人で、だまって 直す",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。だまって 直すと、チームが 知りません。まず 報告します。"
-                }
-              ]
-            },
-            {
-              "text": "山本社長に「バグでした」と だけ 返す",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。原因は まだ 分かりません。聞いた ことを 先に 伝えます。"
-                }
-              ]
-            },
-            {
-              "text": "ヘンディさんに 報告する",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。障害の ときは、まず チームに 報告します。"
-                }
-              ]
-            }
-          ]
-        },
-        {
           "t": "objective",
           "text": "ヘンディさんに 報告しよう",
           "target": "hendy",
@@ -127,11 +90,9 @@
         { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "hendy", "text": "おはよう ございます。どうしましたか。" },
         { "t": "panel", "id": "wrap-report", "mode": "shogai-renraku" },
-        { "t": "panel", "id": "talk", "mode": "shogai-renraku" },
         { "t": "say", "who": "hendy", "text": "早く 言って くれて、ありがとう ございます。" },
         { "t": "say", "who": "hendy", "text": "原因が 分からなくても、先に 教えて ください。" },
         { "t": "say", "who": "hendy", "text": "はじめに、エラーを 再現しましょう。" },
-        { "t": "tip", "id": "saigen" },
         { "t": "say", "who": "hendy", "text": "本番では、予約を しないで ください。" },
         { "t": "unfocus" },
         { "t": "todo-add", "id": "saigen", "text": "本番の サイトで エラーを 再現する" },
@@ -167,12 +128,18 @@
         { "t": "panel", "id": "incident", "mode": "aoba-reserve:repro" },
         { "t": "todo-done", "id": "saigen" },
         { "t": "say", "who": "nexmax", "pose": "cheer", "text": "再現 できました！" },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "PCの 幅では 押せます。" },
+        { "t": "say", "who": "nexmax", "text": "山本社長から 電話です。", "pose": "listen" },
+        { "t": "say", "who": "yamamoto", "text": "まだ ですか。いつ 分かりますか。" },
+        { "t": "fx", "id": "manga-tsugi" },
+        { "t": "focus", "target": "manga-kashi" },
+        { "t": "say", "who": "risa", "text": "次の 時間を、まだ 言って いませんね。" },
+        { "t": "say", "who": "risa", "text": "まんがの つづきを 貸しますね。" },
+        { "t": "panel", "id": "manga", "mode": "tsugi" },
         {
           "t": "say",
           "who": "nexmax",
-          "pose": "guide",
-          "text": "試した 画面の 幅と 結果を、この あと 書きます。"
+          "text": "山本社長にも、次の 時間を 言いました。",
+          "pose": "guide"
         },
         { "t": "unfocus" }
       ]
@@ -211,7 +178,7 @@
         { "t": "clear-objective" },
         { "t": "focus", "target": "my-desk" },
         { "t": "panel", "id": "incident", "mode": "aoba-reserve:genin" },
-        { "t": "say", "who": "me", "text": "クーポンの 帯が、原因です！" },
+        { "t": "say", "who": "me", "text": "クーポンの バナーが、原因です！" },
         { "t": "unfocus" }
       ]
     },
@@ -237,14 +204,12 @@
           "pose": "guide",
           "text": "イシューには、重要度も 付けます。"
         },
-        { "t": "tip", "id": "juyodo" },
         { "t": "panel", "id": "incident", "mode": "aoba-reserve:issue" },
         { "t": "todo-done", "id": "issue" },
         { "t": "unfocus" },
         { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "hendy", "text": "イシュー、読みました。よく 分かります。" },
         { "t": "say", "who": "hendy", "text": "原因も 分かりました。すぐ 直します。" },
-        { "t": "say", "who": "hendy", "text": "滝の 地図の 印は、作る 段に もどります。" },
         { "t": "unfocus" }
       ]
     },
@@ -258,20 +223,6 @@
       "beats": [
         { "t": "wear", "outfit": "office" },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "30分 たちました。" },
-        { "t": "say", "who": "nexmax", "text": "山本社長から 電話です。", "pose": "listen" },
-        { "t": "say", "who": "yamamoto", "text": "まだ ですか。いつ 分かりますか。" },
-        { "t": "fx", "id": "manga-tsugi" },
-        { "t": "focus", "target": "manga-kashi" },
-        { "t": "say", "who": "risa", "text": "次の 時間を、まだ 言って いませんね。" },
-        { "t": "say", "who": "risa", "text": "まんがの つづきを 貸しますね。" },
-        { "t": "panel", "id": "manga", "mode": "tsugi" },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "山本社長にも、次の 時間を 言いました。",
-          "pose": "guide"
-        },
-        { "t": "unfocus" },
         { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "hendy", "text": "直しました。プルリクエストを 見て ください。" },
         { "t": "unfocus" },
@@ -313,8 +264,14 @@
       "words": ["haba", "tasu"],
       "beats": [
         { "t": "wear", "outfit": "office" },
-        { "t": "focus", "target": "hendy" },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "田中さんから チャットが 来ました。"
+        },
         { "t": "say", "who": "tanaka", "text": "すみません。PCだけで 見ました。" },
+        { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "hendy", "text": "だれでも、忘れる ことが あります。" },
         { "t": "say", "who": "hendy", "text": "だから、表に 書いて おきます。" },
         { "t": "unfocus" },
@@ -364,7 +321,7 @@
       "spawn": "elevator",
       "beats": [
         { "t": "wear", "outfit": "office" },
-        { "t": "say", "who": "nexmax", "pose": "guide", "text": "8月 6日、金曜日です。" },
+        { "t": "say", "who": "nexmax", "pose": "guide", "text": "数日 たちました。" },
         {
           "t": "say",
           "who": "nexmax",

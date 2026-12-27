@@ -83,6 +83,45 @@
           "pose": "guide"
         },
         {
+          "t": "choice",
+          "prompt": "どうして、入口に サンプルを 置くと 思いますか。",
+          "options": [
+            {
+              "text": "見て、料理を 選べるから",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "そうですね。どんな 料理か、すぐ 分かります。"
+                }
+              ]
+            },
+            {
+              "text": "お客さんに 来て ほしいから",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "はい。見ると、おなかが すきますね。"
+                }
+              ]
+            },
+            {
+              "text": "きれいな かざりだから",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "きれいですね。でも、かざりだけでは ないですよ。"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "t": "tip",
           "id": "shokuhin-sample"
         },
@@ -136,36 +175,12 @@
           "text": "いらっしゃいませ。"
         },
         {
-          "t": "panel",
-          "id": "talk",
-          "mode": "lunch2-enter"
-        },
-        {
           "t": "say",
           "who": "waiter",
           "text": "2名さまですね。こちらの 席へ どうぞ。"
         },
         {
           "t": "unfocus"
-        },
-        {
-          "t": "objective",
-          "text": "席に 座ろう",
-          "target": "my-seat",
-          "arrow": true,
-          "hints": ["光って いる 席を クリックしましょう。"]
-        },
-        {
-          "t": "wait",
-          "event": "click:my-seat"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "pose",
-          "pose": "sit",
-          "anchor": "my-seat"
         }
       ]
     },
@@ -293,6 +308,11 @@
         },
         {
           "t": "say",
+          "who": "me",
+          "text": "いただきます。"
+        },
+        {
+          "t": "say",
           "who": "nexmax",
           "text": "入口の サンプルと 同じか、見て みましょう。",
           "pose": "guide"
@@ -381,9 +401,9 @@
           "text": "はい、どうぞ。"
         },
         {
-          "t": "panel",
-          "id": "talk",
-          "mode": "lunch2-thanks"
+          "t": "say",
+          "who": "me",
+          "text": "ごちそうさまでした。"
         },
         {
           "t": "word-check"

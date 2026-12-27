@@ -11,10 +11,10 @@ import { usePlay } from "@/stages/play-store";
  * チケットの 画面（tickets.json）には「いまの 状態」を 保存して いないので、
  * 閉じた 画面（panel の id と mode）を 覚えて おき、そこから 決める:
  *   ステージ2: テストの 画面を 閉じる（イシューが できる）→ To Do、プルリクエストを 見る → Doing、イシューを 閉じる → Done
- *   ステージ3: はじめは To Do、チケットを 受ける（aoba-take）→ Doing、下調べの 報告（aoba-done）→ Done
+ *   ステージ3: はじめは To Do、見積もりを 答える（aoba-take）→ Doing、下調べが 終わる（research:aoba）→ Done
  *   本番で エラー: イシューを 書く → To Do、プルリクエストを 見る → Doing、イシューを 閉じる → Done。
  *     プルリクエストを 見るまでは、本番の エラーが 出て いる（CI の 画面が 赤い。docs/design/09 §8）
- *   はじめての チケット: 朝礼の 間は 無い → チケットを 受ける = To Do → 確かめて チケットに 書く = Doing → レビューの 返事 = Done。
+ *   はじめての チケット: 朝礼の 間は 無い → チケットを 受ける = To Do → ヘンディさんに 確かめる = Doing → レビューの 返事 = Done。
  *     別の バグを すぐ 言うと、新しい 付せん（#32）が To Do に 足される（docs/design/20_はじめてのチケット.md §5）
  *   夕方の 日報（と 会社の 電話・日程の メール。同じ 付せんを 使う）: 動かない。今日 した 付せん（Done）と 明日 する 付せん（To Do）が、はじめから はって ある（docs/design/09 §9）
  */
@@ -133,11 +133,7 @@ export function kanbanView(
       col = has("tickets:stage2-bug") ? 2 : has("fix-check:") ? 1 : has("tester:") ? 0 : null;
     } else {
       col =
-        has("tickets:aoba-done") || !BEFORE_DONE.has(sectionId)
-          ? 2
-          : has("tickets:aoba-take")
-            ? 1
-            : 0;
+        has("research:aoba") || !BEFORE_DONE.has(sectionId) ? 2 : has("tickets:aoba-take") ? 1 : 0;
     }
     if (col !== null) mine = { no: own.no, title: own.title, label: own.label, col };
   }

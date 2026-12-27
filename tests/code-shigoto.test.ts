@@ -128,8 +128,8 @@ describe("1人で 進める 仕事（docs/design/32_1人で進める仕事.md）
       ).passed;
     const NG: [string, string, string][] = [
       ["ninzu-review:kiku", "doko", "田中さん、問題ありません。"],
-      ["ninzu-review:kiku", "dou", "n >= 4 にしてください。"],
-      ["ninzu-review:kiku", "dou", "14行目を直してください。"],
+      ["ninzu-review:kiku", "dou", "n >= 8 にしてください。"],
+      ["ninzu-review:kiku", "dou", "18行目を直してください。"],
       ["mittsu-tochu", "ima", "今、まじめにがんばっています。"],
       ["mittsu-tochu", "ima", "3つ見ました。"],
       ["mittsu-tochu", "itsu", "13時半に終わります。"],
@@ -138,9 +138,7 @@ describe("1人で 進める 仕事（docs/design/32_1人で進める仕事.md）
       ["mittsu-kawari", "muri", "3ページできます。"],
       ["mittsu-kawari", "muri", "間に合います。"],
       ["mittsu-kawari", "dekiru", "明日はできません。"],
-      ["mittsu-owari", "owatta", "予約とレビューは終わっていません。"],
-      ["mittsu-owari", "nokori", "資料は今日全部終わりました。明日は休みます。"],
-      ["why", "jun", "まず資料、次にレビュー、最後に予約ページです。"],
+      ["why", "wake", "最初に予約ページをします。"],
       ["yasumi:dasu", "naoshita", "休みの日も予約できます。"],
       ["soryo:kiku", "itsu", "いつも使います。"],
     ];
@@ -148,8 +146,8 @@ describe("1人で 進める 仕事（docs/design/32_1人で進める仕事.md）
     const OK: [string, string, string][] = [
       ["why", "wake", "山本社長が困っていますので。"],
       ["why", "wake", "緊急だからです。"],
-      ["why", "jun", "最初にお店のページ、次にレビュー、最後に資料です。"],
-      ["ninzu-review:kiku", "dou", "n > 4 にしてください。"],
+      ["ninzu-review:kiku", "dou", "n > 8 にしてください。"],
+      ["ninzu-review:kiku", "doko", "10人でも予約できます。"],
       ["ninzu-review:kiku", "doko", "三行目がちがいます。"],
       ["soryo-henko:kiku", "maniau", "17時までには難しいです。"],
       ["soryo-henko:kiku", "maniau", "大丈夫です。"],
@@ -160,8 +158,6 @@ describe("1人で 進める 仕事（docs/design/32_1人で進める仕事.md）
       ["yasumi:dasu", "naoshita", "8/13から8/15は予約不可にしました。"],
       ["mittsu-tochu", "itsu", "午後3時30分に終わります。"],
       ["mittsu-tochu", "itsu", "30分ほど遅れそうです。"],
-      ["mittsu-owari", "nokori", "残りは明日やります。"],
-      ["mittsu-owari", "owatta", "レビューが済みました。"],
       ["mittsu-kawari", "dekiru", "一枚なら作れます。"],
     ];
     for (const x of OK) expect(ok(...x), x.join(" ")).toBe(true);

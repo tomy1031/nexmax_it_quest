@@ -109,55 +109,45 @@
         },
         {
           "t": "choice",
-          "prompt": "印鑑は、日本では 何と 同じですか。",
+          "prompt": "あなたの 国では、大事な 紙に 何を しますか。",
           "options": [
             {
-              "text": "写真",
+              "text": "サインを 書く",
+              "correct": true,
               "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。印鑑は 写真では ありません。"
-                },
                 {
                   "t": "say",
                   "who": "nexmax",
-                  "text": "名前を 書く 代わりに 押します。",
+                  "text": "日本でも、サインで いい 所が 多いです。",
                   "pose": "guide"
                 }
               ]
             },
             {
-              "text": "サイン",
-              "correct": true
-            },
-            {
-              "text": "お金",
+              "text": "指で 押す",
+              "correct": true,
               "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。印鑑は お金では ありません。"
-                },
                 {
                   "t": "say",
                   "who": "nexmax",
-                  "text": "名前を 書く 代わりに 押します。",
-                  "pose": "guide"
+                  "text": "指なら、いつも 持って いますね！",
+                  "pose": "cheer"
+                }
+              ]
+            },
+            {
+              "text": "はんこを 押す",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "日本と 同じですね！",
+                  "pose": "cheer"
                 }
               ]
             }
           ]
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "text": "サインで いい 所も 多いです。",
-          "pose": "guide"
-        },
-        {
-          "t": "tip",
-          "id": "inkan-touroku"
         },
         {
           "t": "unfocus"
@@ -208,6 +198,12 @@
           "t": "say",
           "who": "nexmax",
           "text": "名前と、字の 向きを 書きます。",
+          "pose": "guide"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "縦の ときは、右の 字から 読みます。",
           "pose": "guide"
         },
         {
@@ -263,11 +259,6 @@
         {
           "t": "say",
           "who": "waiter",
-          "text": "印鑑は、サインと 同じです。"
-        },
-        {
-          "t": "say",
-          "who": "waiter",
           "text": "ほかの 人に 貸さないで ください。"
         },
         {
@@ -278,35 +269,44 @@
         },
         {
           "t": "say",
-          "who": "nexmax",
-          "text": "ほかの 人が 押すと、あなたの サインに なります。",
-          "pose": "guide"
+          "who": "me",
+          "text": "えっ、友だちにも ですか。"
         },
         {
           "t": "choice",
-          "prompt": "友だちが「印鑑を 貸して ください」と 言いました。何と 言いますか。",
+          "prompt": "なぜ、人に 貸さないと 思いますか。",
           "options": [
             {
-              "text": "「はい、どうぞ。」",
+              "text": "なくすと、困るから",
+              "correct": true,
               "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。あなたの サインに なります。"
-                },
                 {
                   "t": "say",
                   "who": "nexmax",
-                  "text": "印鑑は、人に 貸しません。",
+                  "text": "それも ありますね。もっと 大事な 理由も あります。",
                   "pose": "guide"
                 }
               ]
             },
             {
-              "text": "「すみません、貸せません。」",
-              "correct": true
+              "text": "わたしの サインに なるから",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "そうです！ よく 分かりましたね。",
+                  "pose": "cheer"
+                }
+              ]
             }
           ]
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "ほかの 人が 押しても、あなたの サインです。",
+          "pose": "guide"
         },
         {
           "t": "say",

@@ -27,7 +27,7 @@ import { WhySpot } from "@/three/WhySpot";
  * 会社の 電話（ステージ id "denwa"。docs/design/09_チケットと朝礼.md §11）だけで オフィスに 足す 物。
  * 自分の 席の 電話（鳴って いる 間は 赤い 光が 点めつして、受話器が ふるえる。画面に かけて きた 番号）・
  * 会議室A の 戸の「会議中」の 札・ヘンディさんの 机（伝言メモを 置く 所）・「日本の なぜ？」2つ。
- * 進むのに 要る 字（会議中・14:30・番号）は 3D の 中にも 置く。クリックは どれも Interactable。
+ * 進むのに 要る 字（会議中・11:00・番号）は 3D の 中にも 置く。クリックは どれも Interactable。
  */
 
 const MEMO = DENGON_MEMOS[0]!;
@@ -38,8 +38,8 @@ const ADV_CALL = DENGON_CALLS[0];
 const ADV_MEMO = DENGON_MEMOS.find((m) => m.noCrib) ?? MEMO;
 /** 上級: ヘンディさんが もどる 時間（行き先 ボード。台本の「5時」と 同じ）。 */
 const ADV_BACK = "17:00";
-/** 会議が 終わる 時間（3D の 札。台本の「2時30分まで」と 同じ）。 */
-const MEETING_END = "14:30";
+/** 会議が 終わる 時間（3D の 札。台本の「11時。会議が 終わりました。」と 同じ）。 */
+const MEETING_END = "11:00";
 
 function useWaiting(id: string): boolean {
   return usePlay((s) => s.waitingFor === `click:${id}`);
@@ -450,11 +450,12 @@ export function DenwaParts({
           size={[0.25, 0.25, 0.25]}
         />
       )}
-      {/* 日本の なぜ？（電話の 横・会議中の 札の 横） */}
+      {/* 日本の なぜ？（電話の 横: 出る 前は「3コール」、保留を 押した あとの 場面は「保留」。会議中の 札の 横） */}
       {!adv && !toritsugi && (
         <>
           <WhySpot
-            why="denwa-3call"
+            key={sectionId === "s02-denwa" ? "denwa-3call" : "toritsugi-horyu"}
+            why={sectionId === "s02-denwa" ? "denwa-3call" : "toritsugi-horyu"}
             position={[DENWA_PHONE[0] + 0.35, 0.85, DENWA_PHONE[2]]}
             size={[0.25, 0.25, 0.25]}
           />

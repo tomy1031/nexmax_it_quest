@@ -20,24 +20,23 @@ import { judgeTicketComment } from "@/lib/tickets";
 
 /** はじめての チケット（docs/design/20_はじめてのチケット.md）の 判定。画面に よらない 形。 */
 
-describe("チケットから 3つを 書く（judgeYomu）", () => {
-  it("チケットの 言葉が 3つとも 入って いれば 合格（かなでも よい）", () => {
+describe("チケットから 書く（judgeYomu）", () => {
+  it("チケットの 言葉が どちらも 入って いれば 合格（かなでも よい）", () => {
     expect(
       judgeYomu({
         nani: "合計の 金額を 直します。",
         doko: "注文の 画面です。",
-        itsu: "金曜日まで です。",
       }).ok,
     ).toBe(true);
-    expect(judgeYomu({ nani: "ごうけい", doko: "ちゅうもん", itsu: "きんようび" }).ok).toBe(true);
+    expect(judgeYomu({ nani: "ごうけい", doko: "ちゅうもん" }).ok).toBe(true);
   });
   it("欄が ちがう・空の ときは、その 欄だけ ✕ で、次に 見る 所が 1つ 付く", () => {
-    const r = judgeYomu({ nani: "ボタンを 直します。", doko: "注文の 画面", itsu: "" });
+    const r = judgeYomu({ nani: "ボタンを 直します。", doko: "" });
     expect(r.ok).toBe(false);
-    expect(r.misses.map((m) => m.field)).toEqual(["nani", "itsu"]);
+    expect(r.misses.map((m) => m.field)).toEqual(["nani", "doko"]);
     expect(r.misses[0]!.text).toContain("ちがう");
     // 欄を 入れちがえても ✕
-    expect(judgeYomu({ nani: "金曜日", doko: "合計", itsu: "注文" }).misses).toHaveLength(3);
+    expect(judgeYomu({ nani: "注文", doko: "合計" }).misses).toHaveLength(2);
   });
 });
 
@@ -118,11 +117,11 @@ describe("コードと レビュー", () => {
 });
 
 describe("カンバンの 付せん（#31 と、別の バグの #32）", () => {
-  it("朝礼の 間は 無い → 受けると To Do → チケットに 書くと Doing → レビューの 返事で Done", () => {
+  it("朝礼の 間は 無い → 受けると To Do → 確かめると Doing → レビューの 返事で Done", () => {
     expect(ticketColumn("t01-chorei", [])).toBeNull();
     expect(ticketColumn("t02-yomu", [])).toBe(0);
-    expect(ticketColumn("t03-tashikameru", ["talk:ticket-kakunin"])).toBe(0);
-    expect(ticketColumn("t03-tashikameru", ["tickets:ticket"])).toBe(1);
+    expect(ticketColumn("t03-tashikameru", ["ticket:kekka-machigai"])).toBe(0);
+    expect(ticketColumn("t03-tashikameru", ["talk:ticket-kakunin"])).toBe(1);
     expect(ticketColumn("t05-betsu", [])).toBe(1);
     expect(ticketColumn("t07-review", ["ticket:review"])).toBe(1);
     expect(ticketColumn("t07-review", ["talk:ticket-rei"])).toBe(2);
@@ -184,20 +183,22 @@ describe("台本と データの つながり", () => {
   it("チケットの 画面（tickets:ticket）の コメントは、聞いた こと（確認の 画面・金曜日）で 合格", () => {
     const board = ticketsJson.boards.find((b) => b.id === "ticket")!;
     expect(board.goal).toBe(TICKET.issue.no);
-    const kw = board.comment.keywords;
+    const kw = board.comment!.keywords;
     expect(judgeTicketComment("画面は「注文の 確認」です。金曜日まで です。", kw)).toBe(true);
     expect(judgeTicketComment("分かりました。", kw)).toBe(false);
   });
-  it("選ぶ 問題は 3つ（確かめる・別の バグ・レビューの 返事）＋朝礼。まちがいの 選択肢には、はっきりした 判定と 次に する ことが ある", () => {
+  it("選ぶ 問題は 2つ（始める・別の バグ）。ほかの 道を 選ぶと、その あとに 起きる ことを 見せて、もう 一度 選ぶ", () => {
     const choices = all.filter((b) => b.t === "choice");
-    expect(choices).toHaveLength(4);
+    expect(choices).toHaveLength(2);
     for (const c of choices) {
       expect(c.options!.filter((o) => o.correct)).toHaveLength(1);
-      for (const o of c.options!.filter((x) => !x.correct)) {
-        const v = (o.then ?? []).find((b) => b.t === "verdict");
-        expect(v?.text).toMatch(/不正解です。|長いです。/);
-        expect(v?.text).toMatch(/しょう。|言います。/);
-      }
+      for (const o of c.options!.filter((x) => !x.correct))
+        expect(
+          (o.then ?? []).some(
+            (b) => b.t === "panel" && b.id === "ticket" && b.mode!.startsWith("kekka-"),
+          ),
+          o.text,
+        ).toBe(true);
     }
   });
   it("「報告」「報連相」「タイ」を 学生に 見せない（第4週まで）", () => {

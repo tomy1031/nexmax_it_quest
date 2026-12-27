@@ -103,7 +103,7 @@ test("はじめからの 取り消しは 保存を 変えず、確かめた と�
 test("先生が 止めた 場面は 地図の 仕事に 出さない", async ({ page }) => {
   await setup(page, {
     stages: { stage1: { section: "s04-crossing" } },
-    openUntil: { stage1: "s02-nmchat" },
+    openUntil: { stage1: "s01-wake" },
   });
   await page.goto("/stages");
   await expect(page.getByTestId("osaka-planet-screen")).toBeVisible();

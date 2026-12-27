@@ -70,7 +70,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "#41と #42は Doneです。"
+          "text": "#41と #42は、今日 しました。Doneです。"
         },
         {
           "t": "say",
@@ -82,43 +82,9 @@
           "t": "memo-add",
           "id": "nippo-cards",
           "title": "今日の チケット",
-          "text": "#41 メールの 画面を テストする（Done） / #42 バグを イシューに 書く（Done） / #43 予約の 画面を テストする（To Do。明日）"
+          "text": "#41 開発の 環境を 作る（Done） / #42 エラーを 直す（Done） / #43 注文の APIを 動かす（To Do。明日）"
         },
-        { "t": "unfocus" },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "listen",
-          "text": "山田さんの 日報を 見て みましょう。"
-        },
-        {
-          "t": "choice",
-          "prompt": "山田さんの 日報：「今日は がんばりました。」 これで 分かりますか。",
-          "options": [
-            {
-              "text": "はい。仕事は 全部 終わりました。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。全部 終わったかは 分かりません。チケットを 見ましょう。"
-                }
-              ]
-            },
-            {
-              "text": "いいえ。何を したか 分かりません。",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。終わった 仕事と、まだの 仕事を 分けて 書きます。"
-                }
-              ]
-            }
-          ]
-        },
-        { "t": "tip", "id": "nippo-ticket" }
+        { "t": "unfocus" }
       ]
     },
     {
@@ -144,12 +110,6 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "日報は、3つ 書きます。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
           "text": "メモの チケットを 見ながら 書きましょう。"
         },
         { "t": "panel", "id": "wrap-report", "mode": "nippo-yugata" },
@@ -166,7 +126,7 @@
       "title": "お先に 失礼します",
       "scene": "office-floor",
       "spawn": "elevator",
-      "words": ["osakini", "otsukaresama"],
+      "words": ["osakini", "otsukaresama", "taikin"],
       "beats": [
         { "t": "wear", "outfit": "office" },
         {
@@ -186,13 +146,50 @@
         { "t": "clear-objective" },
         {
           "t": "objective",
-          "text": "エレベーターの 前に 行こう",
-          "target": "exit",
+          "text": "かべの 機械に、社員証を かざそう",
+          "target": "time-recorder",
           "arrow": true,
-          "hints": ["手前の エレベーターの 戸を クリックしましょう。"]
+          "ladder": {
+            "words": ["taikin"],
+            "look": {
+              "target": "time-recorder",
+              "text": "エレベーターの 左の かべを 見ましょう。"
+            },
+            "near": "社員証を かざす 機械です。"
+          }
         },
-        { "t": "wait", "event": "click:exit" },
+        {
+          "t": "wait",
+          "event": "click:time-recorder"
+        },
         { "t": "clear-objective" },
+        {
+          "t": "focus",
+          "target": "kintai-recorder"
+        },
+        {
+          "t": "sfx",
+          "id": "pi"
+        },
+        {
+          "t": "fx",
+          "id": "kintai-out"
+        },
+        {
+          "t": "pause",
+          "ms": 900
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "「退勤」が、記録に 残りました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "給料は、この 時間で 計算します。"
+        },
+        { "t": "unfocus" },
         { "t": "focus", "target": "goodbye" },
         {
           "t": "choice",
@@ -239,7 +236,7 @@
           "t": "memo-add",
           "id": "nippo-flow",
           "title": "夕方の 順番",
-          "text": "定時 → カンバンで チケットを 見る → 日報（今日・明日・困って いる こと）→ かばん → 「お先に 失礼します」"
+          "text": "定時 → カンバンで チケットを 見る → 日報（今日・明日・困って いる こと）→ かばん → 社員証で 退勤 → 「お先に 失礼します」"
         },
         { "t": "word-check" },
         {

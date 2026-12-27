@@ -44,7 +44,7 @@
         "id": "design",
         "icon": "🎨",
         "label": "深い 緑と 白の 色",
-        "from": { "kind": "bonus", "ids": ["design"], "practice": true },
+        "from": { "kind": "bonus", "ids": ["design"] },
         "must": false,
         "kakunin": true,
         "fix": "色が 決まって いなくても、ページは 作れます。"
@@ -62,7 +62,7 @@
         "id": "english",
         "icon": "🌐",
         "label": "英語の ページ（相談中）",
-        "from": { "kind": "undecided", "ids": ["english"], "practice": true },
+        "from": { "kind": "undecided", "ids": ["english"] },
         "must": false,
         "fix": "英語の ページは、まだ 相談中です。"
       },
@@ -226,7 +226,7 @@
     },
     "ladderTotal": {
       "words": ["gokei", "kingaku"],
-      "look": { "target": "seiri-table", "text": "表の 日数を 全部 足しましょう。" },
+      "look": { "target": "seiri-table", "text": "合計の 日数と、1日の 値段を 見ましょう。" },
       "near": "合計の 日数に、1日の 値段を かけます。"
     }
   }

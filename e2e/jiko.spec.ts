@@ -236,7 +236,7 @@ test("自己紹介: 準備で 文が できる → 聞く 問題 → 先生の�
   }, live2);
   await expect(page.getByTestId("jiko-listen-released")).toBeVisible({ timeout: 8000 });
   await page.screenshot({ path: `${SHOTS}/jiko-listen-05-released.png` });
-  // 学生の 画面は 次へ（今後の ことは 先生から）
+  // 学生の 画面は 次へ（ヘンディさんの お礼）
   await expect(page.getByTestId("jiko-listen")).toHaveCount(0, { timeout: 5000 });
   // 先生の「次へ 進む」で 日報が 開く（docs/design/05_先生の画面.md §14）。「あとで 書く」で 閉じて 続きへ
   await expect(page.getByTestId("nippo-day-teacher")).toBeVisible();
@@ -247,7 +247,7 @@ test("自己紹介: 準備で 文が できる → 聞く 問題 → 先生の�
   let next = false;
   while (Date.now() < end && !next) {
     const p = await play(page);
-    if (p.line?.text.includes("今後の ことは")) next = true;
+    if (p.line?.text.includes("みなさん、ありがとう")) next = true;
     else if (p.line) await quest(page, "advance");
     await page.waitForTimeout(120);
   }
@@ -521,7 +521,7 @@ test("ストーリーの 中の 自己紹介タイム: 先生の 端末で「自
   let next = false;
   while (Date.now() < end && !next) {
     const p = await play(page);
-    if (p.line?.text.includes("今後の ことは")) next = true;
+    if (p.line?.text.includes("みなさん、ありがとう")) next = true;
     else if (p.line) await quest(page, "advance");
     await page.waitForTimeout(120);
   }

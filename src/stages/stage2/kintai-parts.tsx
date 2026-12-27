@@ -11,7 +11,6 @@ import { usePlay } from "@/stages/play-store";
 import { applyKintaiFx, kintaiAt, useKintaiScene } from "@/stages/stage2/kintai-state";
 import { KINTAI_MY_DESK, KINTAI_PAPERS, KINTAI_RECORDER } from "@/stages/stage2/kintai-shots";
 import { Interactable } from "@/three/Interactable";
-import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
 
 /**
@@ -44,8 +43,6 @@ export function KintaiParts() {
   }, []);
   const st = useKintaiScene();
   const papersOn = useWaiting("kintai-papers");
-  const recorderOn = useWaiting("time-recorder");
-  const [rx, ry, rz] = KINTAI_RECORDER;
 
   return (
     <>
@@ -73,6 +70,17 @@ export function KintaiParts() {
         </Interactable>
       )}
 
+      <TaikinRecorder out={st.out} />
+    </>
+  );
+}
+
+/** 退勤の 機械（手前の かべ）。勤怠と 退勤（kintai）と、夕方の 日報（nippo）で 使う。day は 画面に 出す 日。 */
+export function TaikinRecorder({ out, day }: { out: boolean; day?: string }) {
+  const recorderOn = useWaiting("time-recorder");
+  const [rx, ry, rz] = KINTAI_RECORDER;
+  return (
+    <>
       {/* 退勤の 機械（手前の かべ） */}
       <group position={KINTAI_RECORDER} rotation={[0, Math.PI, 0]}>
         <RecorderBody />
@@ -82,9 +90,9 @@ export function KintaiParts() {
           ppm={900}
           position={[0, 0, 0.052]}
           emissive
-          deps={[st.out]}
-          fontText={`${t("kintai.in")}${t("kintai.out")}${t("kintai.card")}${todayLabel()}`}
-          draw={(ctx, w, h) => drawRecorder(ctx, w, h, st.out)}
+          deps={[out]}
+          fontText={`${t("kintai.in")}${t("kintai.out")}${t("kintai.card")}${todayLabel(day)}`}
+          draw={(ctx, w, h) => drawRecorder(ctx, w, h, out, day)}
         />
       </group>
       <Interactable
@@ -105,12 +113,6 @@ export function KintaiParts() {
         size={[0.12, 0.07]}
         rotationY={Math.PI}
         markerUp={0.04}
-      />
-      <WhySpot
-        why="kintai-gate"
-        position={[rx - 0.33, ry + 0.05, rz - 0.08]}
-        size={[0.12, 0.16, 0.1]}
-        markerUp={0.06}
       />
     </>
   );
@@ -133,14 +135,24 @@ function RecorderBody() {
 }
 
 /** 機械の 画面: 日付・時刻・出勤（緑）と 退勤（オレンジ）の ボタン・社員証を かざす 所。押したら 退勤の 時刻。 */
-function drawRecorder(ctx: CanvasRenderingContext2D, w: number, h: number, out: boolean) {
+function drawRecorder(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  out: boolean,
+  day?: string,
+) {
   ctx.fillStyle = NAVY;
   ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = WHITE;
   ctx.textAlign = "center";
   ctx.font = `700 ${h * 0.045}px ${FONT_FAMILY}`;
   ctx.fillText(KINTAI.system, w / 2, h * 0.07);
-  drawRuby(ctx, todayLabel(), w / 2, h * 0.17, { size: h * 0.06, color: WHITE, align: "center" });
+  drawRuby(ctx, todayLabel(day), w / 2, h * 0.17, {
+    size: h * 0.06,
+    color: WHITE,
+    align: "center",
+  });
   // 時刻（押す 前は 定時の すぐ あと、押したら 退勤の 時刻）
   ctx.fillStyle = WHITE;
   ctx.textAlign = "center";

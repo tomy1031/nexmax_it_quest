@@ -130,124 +130,16 @@
         { "t": "wear", "outfit": "office" },
         { "t": "focus", "target": "hendy" },
         { "t": "say", "who": "hendy", "text": "おかえりなさい。" },
-        { "t": "say", "who": "hendy", "text": "IDOは どうでしたか。" },
-        {
-          "t": "choice",
-          "prompt": "どこまで 無料でしたか。",
-          "options": [
-            {
-              "text": "全部の 物語",
-              "then": [
-                { "t": "verdict", "ok": false, "text": "不正解です。無料は 1本だけでした。" }
-              ]
-            },
-            {
-              "text": "天守閣の 物語 1本",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。1本 見て、続きが 見たく なります。"
-                }
-              ]
-            },
-            {
-              "text": "地図だけ",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。地図は チケットで 開きました。"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "t": "choice",
-          "prompt": "地図に 何が のって いましたか。",
-          "options": [
-            {
-              "text": "電車の 時間だけ",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。地図の 画面を 思い出しましょう。"
-                }
-              ]
-            },
-            {
-              "text": "スポットだけ",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。地図には、ほかの 物も ありました。"
-                }
-              ]
-            },
-            {
-              "text": "スポットと 店",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。食べる・泊まる・買う 店も ありました。"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "t": "choice",
-          "prompt": "チケットの お金は、だれが 払いますか。",
-          "options": [
-            {
-              "text": "ネクストメイクの 社員",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。チケットを 買う 人が 払います。"
-                }
-              ]
-            },
-            {
-              "text": "店の 人",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。チケットを 買う 人が 払います。"
-                }
-              ]
-            },
-            {
-              "text": "観光客",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。買う 人が いないと、お金は 入りません。"
-                }
-              ]
-            }
-          ]
-        },
+        { "t": "say", "who": "hendy", "text": "無料の 物語は、1本だけでしたね。" },
+        { "t": "say", "who": "hendy", "text": "1本 見ると、続きが 見たく なります。" },
+        { "t": "say", "who": "hendy", "text": "チケットの お金は、観光客が 払います。" },
         { "t": "say", "who": "hendy", "text": "はじめに 国と 年れいを 聞きましたね。" },
         { "t": "say", "who": "hendy", "text": "だれが 使うか、分かります。" },
-        { "t": "say", "who": "hendy", "text": "だから、物語を 考えやすいです。" },
         { "t": "say", "who": "hendy", "text": "わたしなら、大手門が 見たいです。" },
-        { "t": "say", "who": "hendy", "text": "古い 門の 物語が 知りたいです。" },
         { "t": "say", "who": "hendy", "text": "%nickname%さんは どうですか。" },
         { "t": "panel", "id": "ido", "mode": "write" },
         { "t": "say", "who": "hendy", "text": "いいですね。" },
         { "t": "say", "who": "hendy", "text": "次は、みなさんが 企画します。" },
-        { "t": "tip", "id": "jishakaihatsu" },
         { "t": "unfocus" },
         {
           "t": "memo-add",

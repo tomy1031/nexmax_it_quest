@@ -4,10 +4,9 @@ import { mkdirSync } from "node:fs";
 
 /**
  * 仕事「会社の 電話：伝言メモを 書く」（docs/design/09_チケットと朝礼.md §11）を 最初から 最後まで 通す。
- * ヘンディさんに 先週の お礼 → 電話が 鳴る → 出る（名乗り）→ 保留 → 会議室を 見る → 電話に もどる →
- * 「会議中です」→ 聞いた 数を くり返す → ほかに 聞く（9人）→ 田中さんの メモを 見る（選ぶ）→
- * 伝言メモを 書く（だれから・何の 件・何が どう 変わるか）→ ヘンディさんの 机に 置く → ヘンディさんが もどる → 修了証。
- * 声の 会話（作り物の 声）は、はじめに 足りない 言い方を する。選ぶ 問題・書く 問題は、1回目に わざと まちがえる。
+ * 電話が 鳴る → 出る（名乗り）→ 保留（会議室が 見える）→ 電話に もどる →「会議中です」→ 聞いた 数を くり返す →
+ * ほかに 聞く（9人）→ 席に いない 時の 豆知識 → 伝言メモを 書く（だれから・何の 件・何が どう 変わるか）→ ヘンディさんの 机に 置く → ヘンディさんが もどる → 修了証。
+ * 声の 会話（作り物の 声）は、はじめに 足りない 言い方を する。書く 問題は、1回目に わざと まちがえる。
  * Gemini の キーは 無い（決まりで 判定する）。
  */
 
@@ -78,10 +77,6 @@ async function dengon(page: Page) {
 
 /** 声の 会話の 代わり（はじめに 足りない 言い方 → 次で 合格）。 */
 const FAKE: Record<string, { answers: string[]; reply: string }> = {
-  "denwa-orei": {
-    answers: ["おはようございます。", "おはようございます。先週はありがとうございました。"],
-    reply: "いいえ。質問、よかったですよ。",
-  },
   "denwa-nanori": {
     answers: ["もしもし", "お電話ありがとうございます。ネクストメイクのソクです。"],
     reply: "Aobaの小川です。",
@@ -129,8 +124,6 @@ test("会社の 電話で 伝言メモを 書く ステージを 最初から �
   const panels: string[] = [];
   const tips: string[] = [];
   const waits: string[] = [];
-  const wrongChoice = new Set<string>();
-  let choices = 0;
   // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-12。確かめる 中身は 同じ）
   // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-13。オフィスなどが 日本の 3D 素材に なって のびた。確かめる 中身は 同じ）
   const deadline = Date.now() + 20 * 60 * 1000;
@@ -162,7 +155,6 @@ test("会社の 電話で 伝言メモを 書く ステージを 最初から �
           await page.waitForTimeout(500);
           await page.screenshot({ path: `${SHOTS}/denwa-zz-certificate.png` });
           expect(panels).toEqual([
-            "talk:denwa-orei",
             "talk:denwa-nanori",
             "talk:denwa-inai",
             "talk:denwa-fukusho8",
@@ -170,18 +162,15 @@ test("会社の 電話で 伝言メモを 書く ステージを 最初から �
             "dengon:aoba-ogawa",
             "certificate:",
           ]);
-          expect(tips).toEqual(["uchi-san"]);
+          expect(tips).toEqual(["uchi-san", "toritsugi-seki"]);
           expect(waits).toEqual([
-            "click:hendy",
             "click:phone",
             "click:phone",
-            "click:door-a",
             "click:phone",
             "click:my-desk",
             "click:hendy-desk",
             "click:hendy",
           ]);
-          expect(choices).toBe(1);
           // 9人の 時を 聞けたら、あとの ステージ（設計書）の ために 覚える
           expect(
             await page.evaluate(
@@ -251,26 +240,6 @@ test("会社の 電話で 伝言メモを 書く ステージを 最初から �
       await page.waitForTimeout(250);
       await page.screenshot({ path: `${SHOTS}/denwa-tip-${p.tip}.png` });
       await page.getByTestId("tip-close").click();
-      continue;
-    }
-    if (p.choice) {
-      const key = p.choice.prompt;
-      await expect(page.getByTestId("choice")).toBeVisible();
-      if (!wrongChoice.has(key)) {
-        wrongChoice.add(key);
-        choices += 1;
-        await page.waitForTimeout(900);
-        await page.screenshot({ path: `${SHOTS}/denwa-choice-${choices}.png` });
-        // 正しいのは 1つ目。わざと 2つ目を 選ぶ
-        await page.getByTestId("choice-1").click();
-        await page.waitForTimeout(500);
-        expect((await play(page)).verdict).toBeTruthy();
-        await expect(page.getByText("不正解").first()).toBeVisible();
-        await page.screenshot({ path: `${SHOTS}/denwa-choice-${choices}-wrong.png` });
-      } else {
-        await page.getByTestId("choice-0").click();
-        await page.waitForTimeout(300);
-      }
       continue;
     }
     if (p.verdict || p.line) {

@@ -35,11 +35,9 @@ describe("場面ごとの内容の判定", () => {
     ["3人です", false],
     ["いいえ、二名です", false],
   ] as const;
-  it.each(count)("ランチ2問: %s → %s", (reply, ok) => {
-    for (const id of ["lunch-enter", "lunch2-enter"]) {
-      expect(judgeWorkplaceReply(id, 0, reply)).toBe(ok);
-      expect(judgeWorkplaceReply(id, 1, reply)).toBeUndefined();
-    }
+  it.each(count)("ランチの 人数: %s → %s", (reply, ok) => {
+    expect(judgeWorkplaceReply("lunch-enter", 0, reply)).toBe(ok);
+    expect(judgeWorkplaceReply("lunch-enter", 1, reply)).toBeUndefined();
     expect(judgeWorkplaceReply("lunch-order", 0, reply)).toBeUndefined();
   });
 
@@ -85,7 +83,6 @@ describe("場面ごとの内容の判定", () => {
     ["担当者には 確認しません。", false],
     ["音楽を 聞きます。", false],
   ])("面接の仕事のしかた: %s → %s", (reply, ok) => {
-    expect(judgeWorkplaceReply("mensetsu-renshu-komatta", 0, reply)).toBe(ok);
     expect(judgeWorkplaceReply("mensetsu-komatta", 0, reply)).toBe(ok);
   });
 
@@ -103,10 +100,7 @@ describe("場面ごとの内容の判定", () => {
     expect(judgeWorkplaceReply("mensetsu-shitsumon", 0, reply)).toBe(ok);
   });
 
-  it("初めての来院を聞く質問には『はい』も内容が成り立つ", () => {
-    expect(judgeWorkplaceReply("byoin-uketsuke", 0, "はい、そうです。")).toBe(true);
-    expect(judgeWorkplaceReply("byoin-uketsuke", 0, "初めてではありません。")).toBe(false);
-    expect(judgeWorkplaceReply("byoin-uketsuke", 0, "いいえ、前に来ました。")).toBe(false);
+  it("有給の相談の1問目は、ここでは決めない（言葉の組で見る）", () => {
     expect(judgeWorkplaceReply("yukyu-sodan", 0, "はい。")).toBeUndefined();
   });
 });

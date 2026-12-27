@@ -176,7 +176,7 @@
         {
           "t": "panel",
           "id": "shiryo",
-          "mode": "pick,find:3-2,count:3-2"
+          "mode": "count:3-2"
         },
         {
           "t": "say",
@@ -276,7 +276,7 @@
     {
       "id": "s04-kizuku",
       "chapter": 2,
-      "title": "新しい 行の テスト",
+      "title": "新しい テスト",
       "scene": "neon-office",
       "spawn": "door-out",
       "requires": ["nyukansho"],
@@ -295,7 +295,7 @@
         {
           "t": "say",
           "who": "okuda",
-          "text": "表に、新しい 行の テストが 来ました。"
+          "text": "新しい テストが 1つ 来ました。"
         },
         {
           "t": "panel",
@@ -510,7 +510,6 @@
       "scene": "neon-office",
       "spawn": "door-out",
       "requires": ["nyukansho"],
-      "words": ["kaito"],
       "beats": [
         {
           "t": "wear",
@@ -628,7 +627,7 @@
         {
           "t": "panel",
           "id": "shiryo",
-          "mode": "ver:1.4,pick,find:3-2,read:3-2,see:7"
+          "mode": "ver:1.4,read:3-2,see:7"
         },
         {
           "t": "say",
@@ -643,7 +642,7 @@
         {
           "t": "say",
           "who": "okuda",
-          "text": "新しい 行の テストが あります。ブロックを 足しましょう。"
+          "text": "新しい テストの ブロックを 足しましょう。"
         },
         {
           "t": "panel",
@@ -675,11 +674,6 @@
           "t": "say",
           "who": "okuda",
           "text": "聞いて くれて、助かりました。"
-        },
-        {
-          "t": "panel",
-          "id": "wrap-report",
-          "mode": "shiyosho-day"
         },
         {
           "t": "say",

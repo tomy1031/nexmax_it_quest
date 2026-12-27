@@ -49,6 +49,16 @@ export function requestsReplay(text: string): boolean {
   );
 }
 
+/**
+ * 「何・どこ・どうして」などで 聞く 質問（「好きな 食べ物は 何ですか」）。「はい」だけでは 答えに ならない。
+ * 「何か ありますか」「どこか 行きますか」のように、「はい・いいえ」で 答える 質問は 除く。
+ */
+export function asksForWords(question: string): boolean {
+  return /何(?!か)|どこ(?!か|でも)|だれ(?!か|でも)|いつ(?![かも])|どれ|どの|どんな|どうして|なぜ|どうやって|いくら|どう(?:しま|でし|です|思|なり)/.test(
+    question.replace(/\s/g, ""),
+  );
+}
+
 /** 自由回答で、あいづちだけを仕事の報告や説明としない。はい・いいえで答えられる質問は除く。 */
 export function lacksTalkDetail(
   id: string,
@@ -90,8 +100,7 @@ export function lacksTalkDetail(
   return (
     onlyReply &&
     (id === "aoba-soudan" ||
-      // 「好きな 食べ物は 何ですか」に「はい」だけでは 答えに ならない（「はい・いいえ」で 答える 質問は 除く）
-      (/^lunch(?:-adv)?-eat$/.test(id) && /何|どこ/.test(question)) ||
+      asksForWords(question) ||
       (id === "hendy" && index > 0) ||
       (id === "nomikai-adv-boss" && index !== 1))
   );
@@ -103,7 +112,7 @@ export function lacksTalkDetail(
  */
 export function conflictsWithTask(id: string, index: number, text: string): boolean {
   const s = normalizeJa(text);
-  if (id === "shacho-check" || id === "speech-check") {
+  if (id === "shacho-check") {
     // 「外に出してはいけません」などの禁止は正しい教訓。
     if (
       /(?:情報|じょうほう).{0,12}(?:外|そと|社外|しゃがい)(?:に|へ)?(?:持ち|もち)?(?:出し|だし)(?:ます|ました|ましょう)/.test(
@@ -155,11 +164,6 @@ export function conflictsWithTask(id: string, index: number, text: string): bool
     return /(?:待ち|まち)(?:ます|ました|ません)$|(?:待って|まって)(?:い)?(?:ます|ません)$|(?:へんでぃ|へんりー|へんり|へんで)(?:さん|様|さま)/.test(
       s,
     );
-  if (id === "shogai-renraku")
-    return (
-      /(?:押せ|おせ)(?:ます|ました|る)(?:と|よ|$)/.test(s) &&
-      !/(?:押せ|おせ)(?:ない|ません)/.test(s)
-    );
   if (id === "konbini-register" && index === 2)
     return /(?:現金|げんきん|かーど|かど)(?:は|が)(?:ありません|ないです|ない)$/.test(s);
   // 「ボタンに まちがいは ありません」は、見つけた 報告と 反対
@@ -168,8 +172,6 @@ export function conflictsWithTask(id: string, index: number, text: string): bool
       s,
     );
   if (id === "lunch-adv-nani") return /(?:何|なに|なん)(?:でも|も)/.test(s);
-  if (id === "chorei" && index === 0)
-    return /(?:お願い|おねがい)(?:は)?(?:しません|しない)/.test(s);
   if (id === "yamamoto-close") return /(?:連絡|れんらく)(?:は|を)?(?:しません|しない)/.test(s);
   if (id === "ses-risa-greet") return /^(?:はじめまして|初めまして)よろしく/.test(s);
   if (id.startsWith("mensetsu-renshu") || id === "mensetsu-honban") {
@@ -197,7 +199,7 @@ export function conflictsWithTask(id: string, index: number, text: string): bool
       s,
     );
   }
-  if (id === "mensetsu-renshu-komatta" || id === "mensetsu-komatta") {
+  if (id === "mensetsu-komatta") {
     if (
       /(?:質問|しつもん|相談|そうだん)(?:は|を|も)?(?:しません|しない|せず)|(?:聞き|きき|調べ|しらべ)ません|(?:聞か|きか|調べ|しらべ)ない/.test(
         s,
@@ -215,7 +217,7 @@ export function conflictsWithTask(id: string, index: number, text: string): bool
   }
   if (id === "yukyu-sodan") {
     if (
-      /(?:木曜|もく).*(?:金曜|きん)(?:日|ようび)?(?:です|の|で|は|合計|ごうけい|合わせて|あわせて)*(?:1|[3-9]|一|三|四|五|六|七|八|九)日(?:間|かん)?(?:です|休みます|やすみます)?$/.test(
+      /(?:月曜|げつ|木曜|もく).*(?:木曜|もく|金曜|きん)(?:日|ようび)?(?:です|の|で|は|合計|ごうけい|合わせて|あわせて)*(?:1|[3-9]|一|三|四|五|六|七|八|九)日(?:間|かん)?(?:です|休みます|やすみます)?$/.test(
         s,
       )
     )

@@ -39,7 +39,6 @@ import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
-import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
 import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, Shot, V3 } from "@/three/layout";
@@ -305,12 +304,6 @@ export function DrugstoreScene() {
             align: "center",
           });
         }}
-      />
-      <WhySpot
-        why="mask"
-        position={[MASK_POS[0], 0.75, MASK_POS[2]]}
-        size={[0.8, 0.4, 0.55]}
-        markerUp={0.55}
       />
 
       {/* 風邪薬の たな: 選ぶ 箱（押して 取る） */}

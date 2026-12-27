@@ -3,16 +3,16 @@ import stageJson from "../content/stages/mitsumori.json";
 import { judgeMailRule, EMPTY_MAIL, MAILS, type MailTexts } from "../src/lib/mail";
 import {
   judgeMarineWrite,
+  judgeSort,
   knownPlans,
   marineWork,
   MARINE,
   planItems,
   planOf,
   pokerWord,
+  sortStep,
 } from "../src/lib/marine";
-import reportsJson from "../content/reports.json";
-import { judgeWrapOne } from "../src/lib/wrap-report";
-import { judgeRenrakuRule, judgeSpokenRule, renrakuItem } from "../src/lib/renraku";
+import { judgeRenrakuRule, judgeSpokenRule, tellItem } from "../src/lib/renraku";
 
 /** 受託：見積もり（docs/design/19_案件の構成.md §20）。日数・金額の 計算と、書く 所の 判定。 */
 
@@ -36,10 +36,12 @@ describe("日数と 金額（案A）", () => {
     expect(a.yen).toBe(4_650_000);
     expect(a.over).toBe(1_650_000);
   });
-  it("画面の 答えは 計算と 同じ", () => {
-    expect(
-      ["goukei", "kanri", "sekkei", "test", "zenbu", "yen"].map((x) => answerOf("kingaku", x)),
-    ).toEqual([a.make, ...a.others.map((o) => o.days), a.all, a.yen]);
+  it("画面の 文と 答えは 計算と 同じ", () => {
+    const [w] = marineWork("kingaku")!.steps;
+    expect(w!.kind === "show" && `${w!.lead}${w!.text}`).toMatch(
+      new RegExp(`${a.make}日.*${a.all}日`),
+    );
+    expect(answerOf("kingaku", "yen")).toBe(a.yen);
   });
   it("カードで 決まった 日数は、表の 日数と 同じ", () => {
     for (const r of MARINE.poker.rounds)
@@ -85,21 +87,6 @@ describe("カードの 理由", () => {
     "シフト表の 理由: ✕ %s",
     (x) => expect(judgeMarineWrite(rule("shift"), x).ok).toBe(false),
   );
-  it.each([
-    "毎日 使うから、8日です。",
-    "休けいが あるから、8日です。",
-    "時間の 計算が あるので、5日です。",
-    "夜の 勤務が あるから、10日です。",
-    "基準より 大変だから、5日です。",
-    "基準と 同じだと 思います。",
-    "スタッフが 多いからです。",
-    "入れるだけだから、3日です。",
-    "勤務の 時間が 複雑だから。",
-    "人が 毎日 入れるので、8日です。",
-  ])("勤務実績の 理由: ○ %s", (x) => expect(judgeMarineWrite(rule("jisseki"), x).ok).toBe(true));
-  it.each(["8日です。", "先輩と いっしょです。", "好きだから。"])("勤務実績の 理由: ✕ %s", (x) =>
-    expect(judgeMarineWrite(rule("jisseki"), x).ok).toBe(false),
-  );
 });
 
 describe("3つの 案", () => {
@@ -107,18 +94,16 @@ describe("3つの 案", () => {
     const b = planOf("b");
     expect(planItems("b").reduce((n, g) => n + g.b, 0)).toBe(40);
     expect([b.make, b.all, b.yen, b.over]).toEqual([40, 62, 3_100_000, 100_000]);
-    expect(["goukei", "igai", "yen", "koeru"].map((x) => answerOf("koeta", x))).toEqual([
-      b.make,
-      b.all - b.make,
-      b.yen,
-      b.over,
-    ]);
+    const [s] = marineWork("koeta")!.steps;
+    const text = s!.kind === "show" ? s!.text : "";
+    for (const n of [b.yen, b.over]) expect(text).toContain(`${n.toLocaleString("en-US")}円`);
   });
   it("案C 30 → 46.5日 → 2,325,000円（予算に 入る）", () => {
     const c = planOf("c");
     expect(planItems("c").reduce((n, g) => n + g.c, 0)).toBe(30);
     expect([c.make, c.all, c.yen, c.over]).toEqual([30, 46.5, 2_325_000, 0]);
-    expect(answerOf("modoru", "yen")).toBe(c.yen);
+    const [s] = marineWork("anc")!.steps;
+    expect(s!.kind === "show" && s!.text).toContain(`${c.yen.toLocaleString("en-US")}円`);
   });
   it("計算した 案だけ 金額が 出る", () => {
     expect(knownPlans([])).toEqual([]);
@@ -188,14 +173,13 @@ describe("質問の メール（mg-shitsumon）", () => {
   ])("✕ %o", (x) => expect(mailOk("mg-shitsumon", x)).toBe(false));
 });
 
-describe("ヘンディさんに 伝える・チームに 知らせる（hani-mg）", () => {
-  const { tell, post } = renrakuItem("hani-mg");
+describe("ヘンディさんに 伝える（hani-mg）", () => {
+  const { tell } = tellItem("hani-mg");
   it("見本は 合格する", () => {
+    expect(tell.fields).toHaveLength(1);
     expect(judgeSpokenRule(tell.model.join(""), tell.fields).passed).toBe(true);
-    expect(judgeSpokenRule(post.model!.join(""), post.fields).passed).toBe(true);
   });
-  const t = (nani: string) =>
-    judgeRenrakuRule({ yobikake: "ヘンディさん、今 いいですか。", nani }, tell.fields).passed;
+  const t = (nani: string) => judgeRenrakuRule({ nani }, tell.fields).passed;
   it.each([
     "スタッフにも、全員の 時給が 見えます。",
     "試作の 画面で、時給が 見えます。",
@@ -210,23 +194,6 @@ describe("ヘンディさんに 伝える・チームに 知らせる（hani-mg�
   ])("伝える: ○ %s", (x) => expect(t(x)).toBe(true));
   it.each(["シフトが 見えます。", "時給は 1,200円です。", "見えます。"])("伝える: ✕ %s", (x) =>
     expect(t(x)).toBe(false),
-  );
-  const p = (nani: string, onegai = "画面の 一覧を 見て ください。") =>
-    judgeRenrakuRule({ dare: "みなさん、", nani, onegai }, post.fields).passed;
-  it.each([
-    "画面が 9枚に なりました。",
-    "範囲が 決まりました。",
-    "する ことと、しない ことが 決まりました。",
-    "社員の 給与は 計算しません。",
-    "給与の システムと つなぎません。",
-    "承認の 画面を 足しました。",
-    "お客さまの 返事で、画面が 2枚 ふえました。",
-    "リーダーは スマホで 承認する ことに なりました。",
-    "今回、社員の 給与の 計算は しません。",
-    "新しい 機能が 決まりました。",
-  ])("知らせる: ○ %s", (x) => expect(p(x)).toBe(true));
-  it.each(["おはよう ございます。", "画面です。", "がんばります。"])("知らせる: ✕ %s", (x) =>
-    expect(p(x)).toBe(false),
   );
 });
 
@@ -256,81 +223,43 @@ describe("見積もりの メール（mg-mitsumori）", () => {
   ])("✕ %o", (x) => expect(mailOk("mg-mitsumori", x)).toBe(false));
 });
 
-describe("宛先を 伝える・知らせる（atesaki-mg）", () => {
-  const { tell, post } = renrakuItem("atesaki-mg");
-  it("見本は 合格する", () => {
-    expect(judgeSpokenRule(tell.model.join(""), tell.fields).passed).toBe(true);
-    expect(judgeSpokenRule(post.model!.join(""), post.fields).passed).toBe(true);
-  });
-  const t = (nani: string) =>
-    judgeRenrakuRule({ yobikake: "ヘンディさん、今 いいですか。", nani }, tell.fields).passed;
+describe("予算を 超えた とき、自分なら どう するか", () => {
+  const s = marineWork("soudan")!.steps[0]!;
+  const rule = s.kind === "write" ? s.rule : null!;
   it.each([
-    "宛先に ちがう 会社の 人が いました。外しました。",
-    "宛先に 似た 名前の 会社が ありました。消しました。",
-    "メールに 別の 会社の 人が いました。宛先から 外しました。",
-    "会社の 名前が 1文字 ちがう 人が いました。外しました。",
-    "似て いる 会社の 人を、宛先から 外しました。",
-    "ちがう 会社の 人が 宛先に いたので、消しました。",
-    "宛先に ほかの 会社の 人が いました。送る 前に 外しました。",
-    "宛先が ちがって いました。直しました。",
-    "森田さんは ちがう 会社です。宛先から 外しました。",
-    "名前が 似て いる 会社が あったので、宛先を 直しました。",
-  ])("伝える: ○ %s", (x) => expect(t(x)).toBe(true));
-  it.each(["宛先に 人が いました。", "見積もりを 送りました。", "ちがう 会社の 人が いました。"])(
-    "伝える: ✕ %s",
-    (x) => expect(t(x)).toBe(false),
-  );
-  const p = (nani: string, onegai: string) =>
-    judgeRenrakuRule({ nani, onegai }, post.fields).passed;
+    "お客さまに 正直に 話します。",
+    "森本さんに 電話で 伝えます。",
+    "機能を 減らします。",
+    "「必ず」の 機能だけ 作ります。",
+    "ヘンディさんに 相談します。",
+    "案を 2つ 作って、選んで もらいます。",
+    "少しだけ 作って、残りは 来年に します。",
+    "お客さまに 予算を 聞きます。",
+    "安く できる 方法を お客さまと 考えます。",
+    "お客さまに 大事な 物を 選んで もらいたいです。",
+  ])("○ %s", (x) => expect(judgeMarineWrite(rule, x)).toEqual({ ok: true, fix: "" }));
   it.each([
-    ["宛先に 似た 名前の 会社が ありました。", "送る 前に、会社の 名前を 確かめて ください。"],
-    ["宛先に ちがう 会社の 人が いました。", "送る 前に 確認して ください。"],
-    ["会社の 名前が 似て います。", "宛先を よく 見て ください。"],
-    ["メールに 別の 会社の 人が いました。", "気を つけて ください。"],
-  ])("知らせる: ○ %s %s", (a, b) => expect(p(a, b)).toBe(true));
-  it.each([
-    ["宛先に 似た 名前の 会社が ありました。", "よろしく お願いします。いい 天気です。"],
-    ["おはよう ございます。", "送る 前に 確認して ください。"],
-  ])("知らせる: ✕ %s %s", (a, b) => expect(p(a, b)).toBe(false));
+    "テストを 減らします。",
+    "お客さまに 話さないで、だまって 減らします。",
+    "分かりません。",
+    "機能を 減らす",
+    "がんばります。",
+  ])("✕ %s", (x) => expect(judgeMarineWrite(rule, x).ok).toBe(false));
 });
 
-const wrapOk = (id: string, text: string) => {
-  const { one } = reportsJson.reports.find((x) => x.id === id)!;
-  return judgeWrapOne(text, one!.keywords, one!.need);
-};
-describe("範囲の 報告（1文）", () => {
-  it.each([
-    "お客さまに 聞いて、画面が 9枚に なりました。",
-    "お客さまの 返事で、範囲が 決まりました。",
-    "5つの 質問を しました。",
-    "お客さまに 質問の メールを 送りました。",
-    "社員の 給与は 計算しない ことに なりました。",
-    "リーダーが スマホで 承認する ことに 決まりました。",
-    "お客さまから 返事が 来ました。",
-    "画面を 2枚 足しました。",
-    "する ことと しない ことを 決めました。",
-    "スタッフが シフトを 見る 機能を 足しました。",
-  ])("○ %s", (x) => expect(wrapOk("mitsumori-hani", x)).toBe(true));
-  it.each(["がんばりました。", "画面です。", "つかれました。"])("✕ %s", (x) =>
-    expect(wrapOk("mitsumori-hani", x)).toBe(false),
-  );
-});
-describe("見積もりの 報告（1文）", () => {
-  it.each([
-    "お客さまは 案Cを 選びました。",
-    "案Cに 決まりました。",
-    "見積もりを 送りました。",
-    "3つの 案を 作りました。",
-    "お客さまから 返事が 来ました。",
-    "今年は 案Cで 始める ことに なりました。",
-    "シフトと 実績から 始める ことに なりました。",
-    "予算に 入る 案が 決まりました。",
-    "お客さまが Cを 選んで くれました。",
-    "お客さまに 予算の ことを 正直に 伝えました。",
-  ])("○ %s", (x) => expect(wrapOk("mitsumori-day", x)).toBe(true));
-  it.each(["がんばりました。", "案です。", "いい 天気でした。"])("✕ %s", (x) =>
-    expect(wrapOk("mitsumori-day", x)).toBe(false),
-  );
+describe("先に 作る 物を 考える（目的に 戻る）", () => {
+  const s = sortStep("modoru", "nokosu")!;
+  const put = (f: (id: string) => string) =>
+    judgeSort(s, Object.fromEntries(s.cards.map((c) => [c.id, f(c.id)])));
+  it("分け方は 自由（正解は 1つでは ない）", () => {
+    expect(put((id) => (id === "shift" ? "saki" : "tsugi")).ok).toBe(true);
+    expect(put((id) => (id === "kyuyo" ? "saki" : "tsugi")).ok).toBe(true);
+  });
+  it("全部を 先に すると、予算の 質問が 出る", () => {
+    const r = put(() => "saki");
+    expect(r.ok).toBe(false);
+    expect(r.allIn?.text).toContain("予算");
+  });
 });
 
 describe("台本", () => {

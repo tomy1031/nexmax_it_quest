@@ -5,7 +5,7 @@ import { t } from "@/lib/t";
 import idoJson from "@content/ido.json";
 
 /**
- * チームの 発表の「自分が 言う 文」の カード（第22週の 宿題。docs/design/04_ことばと読む補助.md §15）。
+ * チームの 発表の「自分が 言う 文」の カード（第22週に 配る。docs/design/04_ことばと読む補助.md §15）。
  * 企画シート（docs/design/11_三つの働き方.md §4-4 の IdoPlan）から、発表の 順に 自分の 担当の 文だけを 出す。
  * 文は 学生が 教室で 書いた 物。AI が 文を 作る 機能は 付けない（決まった つなぎの 文だけ ui.json に 置く）。
  * 画面に よらない 計算だけ（tests/happyo.test.ts）。画面は src/app/HappyoCardScreen.tsx。

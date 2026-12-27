@@ -1,14 +1,13 @@
 import { fixtureUser } from "../scripts/playwright_auth_fixture.mjs";
 import { expect, test, type Page } from "@playwright/test";
-import { passListening, passWordPreview } from "./helpers";
+import { passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
  * 仕事「設計書を 書く」（docs/design/19_案件の構成.md §16）を 通す。Gemini の キーは 無い（決まりで 判定する）。
- * ヘンディさんの 朝礼 → 自分の 席で 設計書の 表を 書く（打ち合わせの カードは 保存から。時間は 聞いて いないので、
- * 小川店長に チャットで 聞く。必須・任意、前の 人数 10人、ちがう 数は それぞれ 1回 まちがえる・3段の ヒント）→
- * チケット #30 の 10人を 8人に 直して コメント（1回目は ちがう 行・ちがう 数・足りない 文）→
- * 見積もりを 自分で 出す（1回目は 大きさ・日数・値段を まちがえる）→ 山本社長に 送る（1回目は 足りない）→
+ * ヘンディさんの 話 → 自分の 席で 設計書の 表を 書く（打ち合わせの カードは 保存から。時間は 聞いて いないので、
+ * 小川店長に チャットで 聞く。必須・任意は はじめから 入って いる。前の 人数 10人、ちがう 数は それぞれ 1回 まちがえる・
+ * 3段の ヒント）→ 見積もりは ヘンディさんの 数 → 山本社長に 送る（1回目は 足りない）→
  * 「作り始める」は ヘンディさんが 止める → はっきり 聞いて OK → 修了証。答えの 記録も 見る。
  */
 
@@ -108,11 +107,14 @@ async function hyo(page: Page) {
   const decide = () => page.getByTestId("sekkeisho-decide").click();
   const verdict = page.getByTestId("sekkeisho-verdict");
   const row = (id: string) => page.getByTestId(`sekkeisho-row-${id}`);
-  const need = (id: string, n = "hissu") => page.getByTestId(`sekkeisho-need-${id}-${n}`).click();
-  // 1. 必須か 任意か、選んで いない
+  // 必須は はじめから 入って いる
+  for (const id of ["name", "date", "time", "people", "phone"])
+    await expectText(page, `sekkeisho-row-${id}`, "必須");
+  // 1. 日の カードを 置いて いない
+  await page.getByTestId("sekkeisho-riyu-name").fill("だれの 予約か 分かる");
   await decide();
   await expect(verdict).toHaveAttribute("data-ok", "false");
-  await expect(row("name")).toHaveAttribute("data-bad", "true");
+  await expect(row("date")).toHaveAttribute("data-bad", "true");
   // 3段の ヒント（2段目で 表が 光る）
   await hint(page, 1);
   await hint(page, 2);
@@ -122,20 +124,9 @@ async function hyo(page: Page) {
   );
   await hint(page, 3);
   await page.screenshot({ path: `${SHOTS}/sekkei-hyo-2-ng-hint.png` });
-  // 2. 名前を 任意に した
-  await need("name", "nini");
-  await decide();
-  await expectText(page, "sekkeisho-verdict", "不正解");
-  await need("name");
-  await page.getByTestId("sekkeisho-riyu-name").fill("だれの 予約か 分かる");
-  // 3. 日の カードを 置いて いない
-  await need("date");
-  await decide();
-  await expect(row("date")).toHaveAttribute("data-bad", "true");
   await page.getByTestId("sekkeisho-card-date").click();
   await expectText(page, "sekkeisho-row-date", "明日から");
-  // 4. 時間の カードが 無い → ヘンディさんの 一言 → 小川店長に チャットで 聞く
-  await need("time");
+  // 2. 時間の カードが 無い → ヘンディさんの 一言 → 小川店長に チャットで 聞く
   await decide();
   await expect(page.getByTestId("sekkeisho-fix")).toHaveAttribute("data-row", "time");
   await expectText(page, "sekkeisho-fix", "何時に来ますか");
@@ -146,8 +137,7 @@ async function hyo(page: Page) {
   await page.screenshot({ path: `${SHOTS}/sekkei-hyo-3-chat.png` });
   await page.getByTestId("sekkeisho-card-time").click();
   await expectText(page, "sekkeisho-row-time", "10時〜18時");
-  // 5. 人数: 1回目は 前の 10人、2回目は ちがう 数
-  await need("people");
+  // 3. 人数: 1回目は 前の 10人、2回目は ちがう 数
   await page.getByTestId("sekkeisho-people").fill("10");
   await decide();
   await expect(page.getByTestId("sekkeisho-fix")).toHaveAttribute("data-row", "people");
@@ -156,63 +146,9 @@ async function hyo(page: Page) {
   await decide();
   await expectText(page, "sekkeisho-verdict", "不正解");
   await page.getByTestId("sekkeisho-people").fill("8");
-  await need("phone");
   await decide();
   await expect(verdict).toHaveAttribute("data-ok", "true");
   await page.screenshot({ path: `${SHOTS}/sekkei-hyo-4-ok.png` });
-  await page.getByTestId("sekkeisho-next").click();
-}
-
-async function tickets(page: Page) {
-  await expect(page.getByTestId("tickets")).toBeVisible();
-  await page.getByTestId("ticket-row-30").click();
-  await expect(page.getByTestId("ticket-detail")).toHaveAttribute("data-no", "30");
-  await expectText(page, "ticket-detail", "人数は1〜10人です。");
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: `${SHOTS}/sekkei-ticket-1.png` });
-  // 直す 行: 1回目は ちがう 行、2回目で 人数の 行
-  await page.getByTestId("ticket-edit-row-0").click();
-  await expect(page.getByTestId("ticket-edit-verdict")).toHaveAttribute("data-ok", "false");
-  await page.locator('[data-hint-target="ticket-comment-people"]').click();
-  await page.getByTestId("ticket-edit-input").fill("9");
-  await page.getByTestId("ticket-edit-ok").click();
-  await expect(page.getByTestId("ticket-edit-verdict")).toHaveAttribute("data-ok", "false");
-  await page.getByTestId("ticket-edit-input").fill("8");
-  await page.getByTestId("ticket-edit-ok").click();
-  await expect(page.getByTestId("ticket-edit-verdict")).toHaveAttribute("data-ok", "true");
-  await expectText(page, "ticket-edit-verdict", "設計書と同じです");
-  // コメント: 1回目は 足りない
-  await page.getByTestId("ticket-input").fill("直しました。");
-  await page.getByTestId("ticket-send").click();
-  await expect(page.getByTestId("ticket-miss")).toBeVisible();
-  await page.getByTestId("ticket-input").fill("人数を 8人に 直しました。電話の とおりです。");
-  await page.getByTestId("ticket-send").click();
-  await expect(page.getByTestId("ticket-done")).toBeVisible();
-  await page.screenshot({ path: `${SHOTS}/sekkei-ticket-2-done.png` });
-  await page.getByTestId("ticket-done").click();
-}
-
-async function mitsumori(page: Page) {
-  await expect(page.getByTestId("sekkeisho")).toHaveAttribute("data-mode", "mitsumori");
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: `${SHOTS}/sekkei-mitsumori-1.png` });
-  // 大きさ: 1回目は 予約の ページを「小さい」
-  await page.getByTestId("sekkeisho-size-yoyaku-small").click();
-  await expect(page.getByTestId("sekkeisho-size-verdict")).toHaveAttribute("data-ok", "false");
-  await page.getByTestId("sekkeisho-size-yoyaku-big").click();
-  await page.getByTestId("sekkeisho-size-kakunin-small").click();
-  const check = async (days: string, yen: string) => {
-    await page.getByTestId("sekkeisho-days").fill(days);
-    await page.getByTestId("sekkeisho-yen").fill(yen);
-    await page.getByTestId("sekkeisho-decide").click();
-  };
-  await check("3", "150000");
-  await expectText(page, "sekkeisho-verdict", "2枚の日数を足しましょう");
-  await check("4", "150000");
-  await expectText(page, "sekkeisho-verdict", "1日の値段をかけましょう");
-  await check("4", "200,000");
-  await expect(page.getByTestId("sekkeisho-verdict")).toHaveAttribute("data-ok", "true");
-  await page.screenshot({ path: `${SHOTS}/sekkei-mitsumori-2-ok.png` });
   await page.getByTestId("sekkeisho-next").click();
 }
 
@@ -261,10 +197,6 @@ test("設計書を 書く ステージを 最初から 最後まで 通す（キ
 
   while (Date.now() < deadline) {
     const p = await play(page);
-    if (p.panel?.id === "listening-lines") {
-      await passListening(page, p.panel.mode!);
-      continue;
-    }
     if (p.wordPreview) {
       await passWordPreview(page);
       await page.waitForTimeout(200);
@@ -284,21 +216,9 @@ test("設計書を 書く ステージを 最初から 最後まで 通す（キ
           await expect(page.getByTestId("certificate")).toBeVisible();
           await page.waitForTimeout(500);
           await page.screenshot({ path: `${SHOTS}/sekkei-zz-certificate.png` });
-          expect(panels).toEqual([
-            "sekkeisho:hyo",
-            "tickets:aoba-30",
-            "sekkeisho:mitsumori",
-            "sekkeisho:kakunin",
-            "certificate:",
-          ]);
+          expect(panels).toEqual(["sekkeisho:hyo", "sekkeisho:kakunin", "certificate:"]);
           expect(tips).toEqual([]);
-          expect(waits).toEqual([
-            "click:hendy",
-            "click:my-desk",
-            "click:my-desk",
-            "click:my-desk",
-            "click:my-desk",
-          ]);
+          expect(waits).toEqual(["click:hendy", "click:my-desk", "click:my-desk"]);
           // 先生の 画面へ 送る 答えの 記録（10秒に 1回 まとめて 送る）
           await page.waitForTimeout(11000);
           const rows = (await page.evaluate(() => window.__fakeProgress?.answers ?? [])) as {
@@ -308,15 +228,9 @@ test("設計書を 書く ステージを 最初から 最後まで 通す（キ
             result: string;
           }[];
           const of = (id: string) => rows.filter((r) => r.item_id === id).map((r) => r.result);
-          expect(of("sekkeisho:hyo")).toEqual(["ng", "ng", "ng", "ng", "ng", "ng", "ok"]);
+          expect(of("sekkeisho:hyo")).toEqual(["ng", "ng", "ng", "ng", "ok"]);
           expect(rows.filter((r) => r.item_id === "free:sekkeisho:riyu:name")).toHaveLength(1);
           expect(rows.filter((r) => r.item_id === "free:sekkeisho:chat:jikan")).toHaveLength(1);
-          expect(of("ticket:aoba-30:edit-line")).toEqual(["ng", "ok"]);
-          expect(of("ticket:aoba-30:edit")).toEqual(["ng", "ok"]);
-          expect(of("ticket:aoba-30:comment")).toEqual(["ng", "ok"]);
-          expect(of("sekkeisho:size:yoyaku")).toEqual(["ng", "ok"]);
-          expect(of("sekkeisho:size:kakunin")).toEqual(["ok"]);
-          expect(of("sekkeisho:mitsumori")).toEqual(["ng", "ng", "ok"]);
           expect(of("sekkeisho:okuru")).toEqual(["ng", "ng", "ok"]);
           expect(rows.filter((r) => r.item_id === "free:sekkeisho:kakunin:hajimeru")).toHaveLength(
             1,
@@ -332,12 +246,6 @@ test("設計書を 書く ステージを 最初から 最後まで 通す（キ
         }
         case "sekkeisho:hyo":
           await hyo(page);
-          break;
-        case "tickets:aoba-30":
-          await tickets(page);
-          break;
-        case "sekkeisho:mitsumori":
-          await mitsumori(page);
           break;
         case "sekkeisho:kakunin":
           await kakunin(page);

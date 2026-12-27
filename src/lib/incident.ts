@@ -57,6 +57,13 @@ export const EMPTY_ISSUE: IssueTexts = {
   why: "",
 };
 
+/** はじめの 欄。given の ある 欄は、その 文を 入れて おく（学生は 書かない）。 */
+export function initialIssue(spec: IncidentIssue): IssueTexts {
+  const texts = { ...EMPTY_ISSUE };
+  for (const id of ISSUE_FIELDS) texts[id] = spec[id].given ?? "";
+  return texts;
+}
+
 export interface IssueJudge {
   items: Record<IssueFieldId, boolean>;
   /** 重要度が 正しいか（選んで いない ときも false）。 */

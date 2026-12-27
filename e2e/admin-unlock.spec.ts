@@ -73,7 +73,7 @@ test("管理者で ない 人は、ステージ1 だけ 開いて いる", async
   const all = await spots(page);
   expect(all.find((s) => s.id === "1")?.locked).toBe(false);
   expect(all.find((s) => s.id === "2")?.locked).toBe(true);
-  expect(all.find((s) => s.id === "ginko")?.locked).toBe(true);
+  expect(all.find((s) => s.id === "supermarket")?.locked).toBe(true);
   expect(all.find((s) => s.id === "gomi")?.locked).toBe(true);
   expect(all.find((s) => s.id === "byoin")?.locked).toBe(true);
   // ランチ・コンビニ・日程の メールも まだ 開かない
@@ -87,10 +87,11 @@ test("管理者で ない 人は、ステージ1 だけ 開いて いる", async
   expect(all.find((s) => s.id === "bosai")?.locked).toBe(true);
   expect(all.find((s) => s.id === "yubin")?.locked).toBe(true);
   expect(all.find((s) => s.id === "security2")?.locked).toBe(true);
-  expect(all.find((s) => s.id === "kyuryo")?.locked).toBe(true);
+  // 給料明細は はじめから 隠して いる（docs/design/05_先生の画面.md §16）
+  expect(all.some((s) => s.id === "kyuryo")).toBe(false);
   // 先輩の 依頼も まだ 開かない（ステージ2（バグ探し）の あと）
   expect(all.find((s) => s.id === "irai")?.locked).toBe(true);
-  expect(all.find((s) => s.id === "kintai")?.locked).toBe(true);
+  expect(all.find((s) => s.id === "nippo")?.locked).toBe(true);
   // 有給休暇も まだ 開かない（給料明細の あと）
   expect(all.find((s) => s.id === "yukyu")?.locked).toBe(true);
   // 週末の 京都も まだ 開かない（2週目の ごみの あと）

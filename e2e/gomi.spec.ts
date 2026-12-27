@@ -1,14 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import { passWordPreview } from "./helpers";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 
 /**
  * 日本の 生活「ごみの 曜日と 分別」（docs/design/08_ランチと飲み会.md §5-4）を 最初から 最後まで 通す。
  * 掲示板の ごみの 表を 読む → スマホで 今日の 曜日 → 今日 出せる 袋を 選ぶ（1回目は プラスチックの 袋で 不正解）→
- * 管理人さんに 声で あいさつ → 中が 見える 袋 → 分別の 台で 物を 1つずつ かごに 入れる（どの 物も 1回目は ちがう かご）→
+ * 管理人さんに 声で あいさつ → 中が 見える 袋 → 分別の 台で 4つを かごに 入れる（どれも 1回目は ちがう かご。残りは 自動で 入る）→
  * 電池は かごに 入れず、管理人さんに 聞く（ここは キーが 無い 人の「書いて 伝える」。1回目は 足りない 文）→
- * 袋を 出して ネット → カラスと 田中さんの 例 → 門を 出る → 修了証。
- * 選ぶ 問題は、1回目に わざと まちがえる。「日本の なぜ？」3つと ことばの 印も 押す。
+ * 袋を 出す → 夜に 出すと どう なるかを 予想する（どれでも 進む）→ カラスと 田中さんの 例 → ネット → 門を 出る → 修了証。
+ * 「日本の なぜ？」2つと ことばの 印も 押す。
  * 町の 建物（ステージ選択）からの 入口は e2e/town3d.spec.ts で 見る。ここでは /stage/gomi から 始める。
  */
 
@@ -45,6 +45,15 @@ const targets = (page: Page) =>
     ),
   );
 
+/** まちがえると 不正解に なる 所の 数（台本から 数える。袋・かご4つ・電池）。 */
+const TRAPS = (
+  JSON.parse(readFileSync("content/stages/gomi.json", "utf8")) as {
+    sections: { beats: { t: string; else?: object }[] }[];
+  }
+).sections
+  .flatMap((s) => s.beats)
+  .filter((b) => b.t === "wait" && b.else).length;
+
 const BINS = ["futsu", "pura", "shigen", "koshi"];
 
 test("ごみの 曜日と 分別の ステージを 最初から 最後まで 通す", async ({ page }) => {
@@ -78,11 +87,10 @@ test("ごみの 曜日と 分別の ステージを 最初から 最後まで �
   const seen = new Set<string>();
   const panels: string[] = [];
   const tips: string[] = [];
-  const wrongChoice = new Set<string>();
+  const predicted: string[] = [];
   /** いま まちがえた 待ち（次は 正しく 押す）。 */
   let pendingWrong: string | null = null;
   const verdicts: string[] = [];
-  let choices = 0;
   // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-13。オフィスなどが 日本の 3D 素材に なって のびた。確かめる 中身は 同じ）
   const deadline = Date.now() + 24 * 60 * 1000;
 
@@ -111,13 +119,14 @@ test("ごみの 曜日と 分別の ステージを 最初から 最後まで �
         await expect(page.getByTestId("certificate")).toBeVisible();
         await page.screenshot({ path: `${SHOTS}/gomi-zz-certificate.png` });
         expect(panels).toEqual(["talk:gomi-aisatsu", "talk:gomi-denchi", "certificate:"]);
-        expect(tips).toEqual(["gomi", "bunbetsu"]);
-        expect(choices).toBe(4);
+        expect(tips).toEqual(["gomi"]);
+        expect(predicted).toEqual(["夜に 出すと、どう なると 思いますか。"]);
         expect(p.todos.map((x) => [x.id, x.done])).toEqual([["gomi", true]]);
-        for (const mark of ["word-spot", "why-fukuro", "why-cap", "why-asa", "write", "talk"])
+        for (const mark of ["word-spot", "why-cap", "why-asa", "write", "talk"])
           expect(seen.has(mark), mark).toBe(true);
         // 3D の 中で わざと まちがえた ところは、どれも「不正解」と 理由が 出た
-        expect(verdicts.filter((v) => v.startsWith("不正解")).length).toBeGreaterThanOrEqual(10);
+        expect(TRAPS).toBeGreaterThanOrEqual(6);
+        expect(verdicts.filter((v) => v.startsWith("不正解")).length).toBe(TRAPS);
         expect(errors).toEqual([]);
         return;
       }
@@ -174,19 +183,15 @@ test("ごみの 曜日と 分別の ステージを 最初から 最後まで �
     if (p.choice) {
       const key = p.choice.prompt;
       await expect(page.getByTestId("choice")).toBeVisible();
-      if (!wrongChoice.has(key)) {
-        wrongChoice.add(key);
-        choices += 1;
-        await page.waitForTimeout(3000);
-        await page.screenshot({ path: `${SHOTS}/gomi-choice-${choices}.png` });
-        await page.getByTestId("choice-0").click();
-        await page.waitForTimeout(500);
-        expect((await play(page)).verdict).toBeTruthy();
-        await page.screenshot({ path: `${SHOTS}/gomi-choice-${choices}-wrong.png` });
-      } else {
-        await page.getByTestId(`choice-${p.choice.options.length - 1}`).click();
-        await page.waitForTimeout(300);
-      }
+      // 予想は どれを 選んでも 進む。○✕は 出ない（同じ 問いは 1回だけ）
+      expect(predicted, key).not.toContain(key);
+      predicted.push(key);
+      await page.waitForTimeout(3000);
+      await page.screenshot({ path: `${SHOTS}/gomi-choice-${predicted.length}.png` });
+      await page.getByTestId("choice-0").click();
+      await page.waitForTimeout(500);
+      expect((await play(page)).verdict).toBeNull();
+      await page.screenshot({ path: `${SHOTS}/gomi-choice-${predicted.length}-after.png` });
       continue;
     }
     if (p.verdict || p.line) {
@@ -239,9 +244,8 @@ test("ごみの 曜日と 分別の ステージを 最初から 最後まで �
         expect((await play(page)).waitingFor).toBe(w);
         continue;
       }
-      // 日本の なぜ？（袋・キャップの かご・ネット）。台本は 進まない
+      // 日本の なぜ？（キャップの かご・ネット）。台本は 進まない
       for (const [when, why, mark] of [
-        ["click:dai", "why-fukuro-mieru", "why-fukuro"],
         ["click:item-bento", "why-cap", "why-cap"],
         ["click:gate", "why-asa", "why-asa"],
       ] as const)

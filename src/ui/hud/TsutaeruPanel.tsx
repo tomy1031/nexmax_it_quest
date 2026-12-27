@@ -82,7 +82,7 @@ export function TsutaeruPanel({ id, onDone }: { id: string; onDone: () => void }
       data-way={way ?? ""}
       data-passed={String(passed)}
     >
-      <div className="glass-rainbow pop text-ink relative flex max-h-[72vh] w-full max-w-4xl flex-col gap-3 overflow-y-auto rounded-[2.2rem] px-5 pt-5 pb-5 sm:px-7">
+      <div className="glass-rainbow pop text-ink relative flex max-h-[calc(var(--panel-h)-0.5rem)] w-full max-w-4xl flex-col gap-3 overflow-y-auto rounded-[2.2rem] px-5 pt-5 pb-5 sm:px-7">
         {/* 相手と、何が あったか */}
         <div className="flex flex-col items-start gap-3 sm:flex-row">
           <div className="min-w-0 flex-1">
@@ -365,6 +365,11 @@ export function TellWrite({
   const [result, setResult] = useState<ShitsumonJudgeResult | null>(null);
   const [fails, setFails] = useState(0);
   const filled = Object.values(texts).some((v) => v.trim());
+  // 足りない ときの「次は」の 文と「これで 伝える」が、画面の 中に 見える ように する
+  const foot = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (result && !result.passed) foot.current?.scrollIntoView?.({ block: "nearest" });
+  }, [result]);
 
   const check = async () => {
     if (checking || done || !filled) return;
@@ -438,7 +443,7 @@ export function TellWrite({
       {model && !done && fails >= TALK_STUCK_AFTER && (
         <StuckModel lines={model} onSkip={() => onPass(model.join(" "))} testid="tsutaeru" />
       )}
-      <div className="flex flex-wrap items-center gap-3 pt-1">
+      <div ref={foot} className="flex flex-wrap items-center gap-3 pt-1">
         {checking && (
           <p className="flex-1 font-extrabold">
             <RubyText text={t("renraku.checking")} />

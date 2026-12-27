@@ -10,22 +10,18 @@ import konbini from "@content/stages/konbini.json";
 import supermarket from "@content/stages/supermarket.json";
 import kusuri from "@content/stages/kusuri.json";
 import byoin from "@content/stages/byoin.json";
-import yakusho from "@content/stages/yakusho.json";
-import ginko from "@content/stages/ginko.json";
 import hyakkin from "@content/stages/hyakkin.json";
 import hanko from "@content/stages/hanko.json";
 import gomi from "@content/stages/gomi.json";
 import bosai from "@content/stages/bosai.json";
 import taifu from "@content/stages/taifu.json";
 import shucho from "@content/stages/shucho.json";
-import nenmatsu from "@content/stages/nenmatsu.json";
 import yubin from "@content/stages/yubin.json";
 import ems from "@content/stages/ems.json";
 import kyuryo from "@content/stages/kyuryo.json";
 import keihi from "@content/stages/keihi.json";
 import kenshin from "@content/stages/kenshin.json";
 import heya from "@content/stages/heya.json";
-import kintai from "@content/stages/kintai.json";
 import horenso from "@content/stages/horenso.json";
 import yukyu from "@content/stages/yukyu.json";
 import kobe from "@content/stages/kobe.json";
@@ -35,7 +31,6 @@ import hanami from "@content/stages/hanami.json";
 import matsuri from "@content/stages/matsuri.json";
 import bonenkai from "@content/stages/bonenkai.json";
 import hatsumode from "@content/stages/hatsumode.json";
-import toritsugi from "@content/stages/toritsugi.json";
 import kaerimichi from "@content/stages/kaerimichi.json";
 import ame from "@content/stages/ame.json";
 import shogai from "@content/stages/shogai.json";
@@ -66,7 +61,6 @@ import kisha from "@content/stages/kisha.json";
 import testStage from "@content/stages/test.json";
 import mitsumori from "@content/stages/mitsumori.json";
 import youken from "@content/stages/youken.json";
-import stage3Adv from "@content/stages/stage3-adv.json";
 import idoShiru from "@content/stages/ido-shiru.json";
 import idoChosa from "@content/stages/ido-chosa.json";
 import idoKikaku from "@content/stages/ido-kikaku.json";
@@ -208,10 +202,8 @@ const STAGES = [
   stage2,
   irai,
   ticket,
-  kintai,
   horenso,
   yukyu,
-  toritsugi,
   nippo,
   denwa,
   mail,
@@ -221,7 +213,6 @@ const STAGES = [
   denwaAdv,
   shitsumonAdv,
   stage3,
-  stage3Adv,
   aobaSeiri,
   aobaMiseru,
   aobaUchiawase,
@@ -243,15 +234,12 @@ const STAGES = [
   supermarket,
   kusuri,
   byoin,
-  yakusho,
-  ginko,
   hyakkin,
   hanko,
   gomi,
   bosai,
   taifu,
   shucho,
-  nenmatsu,
   yubin,
   ems,
   kyuryo,
@@ -326,15 +314,12 @@ const SHOP_STAGES: Record<string, { sections: SectionLike[] }[]> = {
   supermarket: [supermarket],
   kusuri: [kusuri],
   byoin: [byoin],
-  yakusho: [yakusho],
-  ginko: [ginko],
   hyakkin: [hyakkin],
   hanko: [hanko],
   gomi: [gomi],
   bosai: [bosai],
   taifu: [taifu],
   shucho: [shucho],
-  nenmatsu: [nenmatsu],
   yubin: [yubin],
   ems: [ems],
   kyuryo: [kyuryo],
@@ -358,9 +343,7 @@ const SHOP_SPOTS: Record<string, string[]> = {
   konbini: ["reji", "atatameru", "fukuro", "onigiri"],
   supermarket: ["supermarket", "tamago", "self-regi", "zeikomi", "hangaku"],
   kusuri: ["drugstore", "kazegusuri", "yakuzaishi", "shokugo"],
-  byoin: ["naika", "uketsuke", "hokensho", "monshinhyo", "shinsatsu", "shohosen"],
-  yakusho: ["kuyakusho", "madoguchi", "bangofuda", "zairyu-card"],
-  ginko: ["furikomi", "koza", "bangofuda", "inkan", "ansho-bango", "tsucho"],
+  byoin: ["naika", "uketsuke", "hokensho", "shinsatsu", "shohosen"],
   hyakkin: ["hyakkin", "tsuro", "hanko"],
   hanko: ["inkan", "shuniku"],
   gomi: ["gomi", "yobi", "shigen", "bunbetsu"],

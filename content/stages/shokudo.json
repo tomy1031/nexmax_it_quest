@@ -76,45 +76,6 @@
           "t": "unfocus"
         },
         {
-          "t": "say",
-          "who": "nexmax",
-          "text": "田中さんから チャットが 来ました。",
-          "pose": "guide"
-        },
-        {
-          "t": "say",
-          "who": "tanaka",
-          "text": "設計書に 書いて いません。どう しよう。"
-        },
-        {
-          "t": "fx",
-          "id": "manga-sekkeisho"
-        },
-        {
-          "t": "focus",
-          "target": "manga-kashi"
-        },
-        {
-          "t": "say",
-          "who": "okuda",
-          "text": "この まんがに、同じ 話が あります。"
-        },
-        {
-          "t": "say",
-          "who": "okuda",
-          "text": "読んで、田中さんに 教えましょう。"
-        },
-        {
-          "t": "panel",
-          "id": "manga",
-          "mode": "sekkeisho"
-        },
-        {
-          "t": "say",
-          "who": "tanaka",
-          "text": "ありがとう！ 先輩に そう 言います。"
-        },
-        {
           "t": "unfocus"
         },
         {
@@ -125,33 +86,7 @@
         {
           "t": "say",
           "who": "okuda",
-          "text": "一緒に 行きましょう。使い方を 話しますね。"
-        },
-        {
-          "t": "say",
-          "who": "okuda",
-          "text": "食堂は、32階に あります。"
-        },
-        {
-          "t": "say",
-          "who": "okuda",
-          "text": "はじめに、トレーを 取ります。"
-        },
-        {
-          "t": "say",
-          "who": "okuda",
-          "text": "見本を 見て、機械で 選びます。"
-        },
-        {
-          "t": "say",
-          "who": "okuda",
-          "text": "お金は、入館証で 払います。"
-        },
-        {
-          "t": "memo-add",
-          "id": "kiku-shokudo-tsukaikata",
-          "title": "社員食堂の 使い方",
-          "text": "食堂は 32階。トレーを 取る → 見本を 見て 機械で 選ぶ → 入館証で 払う。"
+          "text": "32階です。一緒に 行きましょう。"
         },
         {
           "t": "unfocus"

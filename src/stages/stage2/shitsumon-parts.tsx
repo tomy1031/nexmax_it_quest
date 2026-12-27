@@ -24,7 +24,7 @@ function screenOf(task: ShitsumonTask) {
     task,
     err1: errOf(task.run.out),
     err2: errOf(task.fix.rerun),
-    // npm の 見出しの 行（> aoba-reserve@0.1.0 dev・> vite など）
+    // npm の 見出しの 行（> mug-shop@0.1.0 dev・> vite など）
     head: termLines(task.run.out)
       .filter((l) => l.kind === "out" && l.text.startsWith(">"))
       .map((l) => l.text),
@@ -80,7 +80,7 @@ function drawTerminal(
   ctx.fillText(`zsh — ~/work/${TASK.repo}`, w * 0.14, h * 0.068);
 
   if (screen === "ready") {
-    // 左: ターミナル（ready）・右: ブラウザの Aoba の 予約の 画面
+    // 左: ターミナル（ready）・右: ブラウザの MUG SHOP（注文の サイト）の 画面
     ctx.fillStyle = "#ffffff";
     ctx.fillText(`$ ${TASK.run.cmd}`, w * 0.03, h * 0.2);
     ctx.fillStyle = "#1f5c3a";
@@ -101,26 +101,26 @@ function drawTerminal(
     ctx.fillStyle = "#1f2328";
     ctx.font = `700 ${fs * 0.85}px ui-monospace, Menlo, monospace`;
     ctx.fillText("localhost:5173", bx + bw * 0.05, by + bh * 0.085);
-    ctx.fillStyle = "#4f9a6b";
+    ctx.fillStyle = "#7a4a2e";
     ctx.fillRect(bx, by + bh * 0.12, bw, bh * 0.2);
     ctx.fillStyle = "#ffffff";
     ctx.font = `800 ${fs * 1.4}px ${FONT_FAMILY}`;
-    ctx.fillText("Aoba", bx + bw * 0.06, by + bh * 0.27);
-    // 抹茶の まるい 器と、予約の ボタン
-    ctx.fillStyle = "#cfe8c4";
+    ctx.fillText("MUG SHOP", bx + bw * 0.06, by + bh * 0.27);
+    // 青い マグカップ（取っ手つき）と、注文の ボタン
+    ctx.strokeStyle = "#3f7fc0";
+    ctx.lineWidth = bh * 0.035;
     ctx.beginPath();
-    ctx.arc(bx + bw * 0.28, by + bh * 0.58, bh * 0.15, 0, Math.PI * 2);
+    ctx.arc(bx + bw * 0.36, by + bh * 0.58, bh * 0.07, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "#3f7fc0";
+    roundRect(ctx, bx + bw * 0.18, by + bh * 0.45, bw * 0.18, bh * 0.27, bh * 0.03);
     ctx.fill();
-    ctx.fillStyle = "#6fae5a";
-    ctx.beginPath();
-    ctx.arc(bx + bw * 0.28, by + bh * 0.58, bh * 0.1, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#e08a3c";
+    ctx.fillStyle = "#b8571c";
     roundRect(ctx, bx + bw * 0.55, by + bh * 0.5, bw * 0.38, bh * 0.14, bh * 0.04);
     ctx.fill();
     ctx.fillStyle = "#ffffff";
     ctx.font = `800 ${fs}px ${FONT_FAMILY}`;
-    ctx.fillText("RESERVE", bx + bw * 0.6, by + bh * 0.6);
+    ctx.fillText("ORDER", bx + bw * 0.63, by + bh * 0.6);
     ctx.fillStyle = "#d0d7de";
     for (let i = 0; i < 3; i += 1)
       ctx.fillRect(bx + bw * 0.06, by + bh * (0.8 + i * 0.05), bw * (0.8 - i * 0.2), bh * 0.02);
@@ -243,11 +243,6 @@ export function ShitsumonParts({ adv = false }: { adv?: boolean }) {
             why="shitsumon-15fun"
             position={[DEV_MONITOR[0] + 0.3, DEV_MONITOR[1] + 0.24, DEV_MONITOR[2] + 0.05]}
             size={[0.14, 0.14, 0.1]}
-          />
-          <WhySpot
-            why="shitsumon-error"
-            position={[DEV_MONITOR[0] + 0.5, 0.85, DEV_MONITOR[2] + 0.15]}
-            size={[0.2, 0.25, 0.2]}
           />
         </>
       )}

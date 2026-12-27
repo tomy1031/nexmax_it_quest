@@ -203,6 +203,5 @@ test("仕事が 3つ 来る 日: 順番を 決めて、途中で 知らせて、
     "code:ninzu-review:kiku",
     "tsutaeru:mittsu-tochu",
     "tsutaeru:mittsu-kawari",
-    "tsutaeru:mittsu-owari",
   ]);
 });

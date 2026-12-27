@@ -157,8 +157,8 @@ describe("夕方の 日報（stage2-nippo。今日 した こと・分かった 
 describe("夕方の 日報の ステージ（nippo-yugata。今日 やった こと・明日 やる こと・困って いる こと）", () => {
   const nippo = reports.find((r) => r.id === "nippo-yugata")!;
   const good = {
-    result: "今日は #41の メールの 画面を テストしました。",
-    reason: "明日は #43の 予約の 画面を テストします。",
+    result: "今日は #41の 開発の 環境を 作りました。",
+    reason: "明日は #43の 注文の APIを 動かします。",
     next: "特に ありません。",
   };
   it("書く 形（1文の 報告が 無い）。3つの 欄の 名前", () => {
@@ -176,7 +176,7 @@ describe("夕方の 日報の ステージ（nippo-yugata。今日 やった こ
       passed: true,
     });
   });
-  it("山田さんの「がんばりました」だけは 不合格（今日 やった ことが ✕）", () => {
+  it("「がんばりました」だけは 不合格（今日 やった ことが ✕）", () => {
     const r = judgeWrapRule({ ...good, result: "今日は がんばりました。" }, nippo);
     expect(r.items.result).toBe("missing");
     expect(r.passed).toBe(false);
@@ -198,8 +198,8 @@ describe("夕方の 日報の ステージ（nippo-yugata。今日 やった こ
 describe("夕方の日報: カンバンの事実と矛盾しない", () => {
   const nippo = reports.find((report) => report.id === "nippo-yugata")!;
   const good = {
-    result: "＃４１の メールを テストしました。",
-    reason: "明日は #43を テストします。",
+    result: "＃４１の 開発の 環境を 作りました。",
+    reason: "明日は #43を 動かします。",
     next: "なし。",
   };
 
@@ -207,7 +207,11 @@ describe("夕方の日報: カンバンの事実と矛盾しない", () => {
     expect(judgeWrapRule(good, nippo).passed).toBe(true);
     expect(
       judgeWrapRule(
-        { ...good, result: "めーる画面を てすとしました。", reason: "よやくの てすとを します。" },
+        {
+          ...good,
+          result: "かいはつの かんきょうを 作りました。",
+          reason: "よやくの えーぴーあいを うごかします。",
+        },
         nippo,
       ).passed,
     ).toBe(true);
@@ -220,7 +224,7 @@ describe("夕方の日報: カンバンの事実と矛盾しない", () => {
         nippo,
       ).items,
     ).toEqual({ result: "missing", reason: "missing", next: "ok" });
-    expect(judgeWrapRule({ ...good, result: "#43を テストしました。" }, nippo).items.result).toBe(
+    expect(judgeWrapRule({ ...good, result: "#43を 動かしました。" }, nippo).items.result).toBe(
       "missing",
     );
     expect(judgeWrapRule({ ...good, reason: "#42を します。" }, nippo).items.reason).toBe(
@@ -232,31 +236,33 @@ describe("夕方の日報: カンバンの事実と矛盾しない", () => {
 describe("夕方の日報: 正しい短い答えを落とさない（点検 A040〜A042）", () => {
   const nippo = reports.find((report) => report.id === "nippo-yugata")!;
   const good = {
-    result: "#41の メールの 画面を テストしました。",
-    reason: "明日は #43の 予約の 画面を テストします。",
+    result: "#41の 開発の 環境を 作りました。",
+    reason: "明日は #43の 注文の APIを 動かします。",
     next: "特に ありません。",
   };
   const status = (patch: Partial<typeof good>) => judgeWrapRule({ ...good, ...patch }, nippo);
 
-  it("今日の欄: バグとイシューはどちらの順でもよい", () => {
+  it("今日の欄: 番号でも、仕事の名前でもよい", () => {
     for (const result of [
-      "イシューに バグを 書きました。",
-      "バグを イシューに 書きました。",
-      "#42で バグを イシューに 書きました。",
-      "#42の イシューを 書きました。",
-      "メールの 画面を テストしました。",
-      "テストを メールの 画面で しました。",
+      "開発の 環境を 作りました。",
+      "注文の サイトの 開発の 環境を 作りました。",
+      "エラーを 直しました。",
+      "注文の サイトの エラーを 直しました。",
+      "注文の サイトの 準備を しました。",
+      "#42の エラーを 直しました。",
+      "Node.jsを 新しく しました。",
+      "ヘンディさんに エラーを 質問しました。",
       "#41を しました。",
       "#41と #42が 終わりました。",
-      "今日は #42の バグの イシューを 書きました。",
-      "メールを テストして、バグを イシューに 書きました。",
+      "今日は #42の エラーを 直しました。",
+      "開発の 環境を 作って、エラーを 直しました。",
     ])
       expect(status({ result }).items.result, result).toBe("ok");
     for (const result of [
       "今日は がんばりました。",
       "#41は していません。",
-      "予約の 画面を テストしました。",
-      "イシューを 書きません。",
+      "注文の APIを 動かしました。",
+      "エラーは まだ 直して いません。",
     ])
       expect(status({ result }).items.result, result).toBe("missing");
   });
@@ -267,12 +273,13 @@ describe("夕方の日報: 正しい短い答えを落とさない（点検 A040
       "明日は #43を 見ます。",
       "明日は #43です。",
       "あした #43を します。",
-      "明日は 予約の 画面を 見ます。",
-      "明日は 予約の 画面を テストします。",
-      "明日は #43の テストを 予定して います。",
+      "明日は 注文の APIを 見ます。",
+      "明日は 予約の APIを 見ます。",
+      "明日は APIを 動かします。",
+      "明日は #43を 予定して います。",
       "明日 #43を はじめます。",
       "明日は #43を やります。",
-      "明日、予約の テストを します。",
+      "明日、予約の APIの 環境を 作ります。",
     ])
       expect(status({ reason }).items.reason, reason).toBe("ok");
     for (const reason of [

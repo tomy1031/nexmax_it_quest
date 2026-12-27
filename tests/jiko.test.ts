@@ -8,6 +8,7 @@ import {
   dedupeReply,
   emptyPrep,
   isFiller,
+  isClassRunning,
   isReleased,
   listenQuiz,
   mergeRoster,
@@ -268,6 +269,14 @@ describe("聞いて いる 学生", () => {
     );
   });
 
+  it("教室で 自己紹介タイムを して いるか（1人で 遊ぶ 人・前の 授業の 記録では、待たせない）", () => {
+    const now = Date.parse("2027-04-01T01:00:00Z");
+    expect(isClassRunning(live, now)).toBe(true);
+    expect(isClassRunning(null, now)).toBe(false);
+    expect(isClassRunning({ ...live, startedAt: "2027-03-25T01:00:00Z" }, now)).toBe(false);
+    expect(isClassRunning({ ...live, speakerName: "", startedAt: null }, now)).toBe(false);
+  });
+
   it("先生の 端末の 時計が 少し 進んで いても、学生の 画面は 進む（30分 まで）", () => {
     const now = Date.parse("2027-04-01T01:00:00Z");
     const ahead = { ...live, startedAt: "2027-04-01T00:50:00Z" };
@@ -297,11 +306,14 @@ describe("ヘンディさんの 指示文", () => {
       expect(s).toMatch(/filler/);
     }
   });
-  it("声で 言う（名前の 質問が ない 場面）には 名前の 反応を 入れない", async () => {
-    const { hendySystem, KOE_SCENE } = await import("../src/lib/jiko/hendy");
-    const s = hendySystem(false, KOE_SCENE);
-    expect(s).not.toMatch(/よろしく/);
-    expect(s).toMatch(/only one time for each answer/);
+  it("5つの 質問・入社式・点を 付けない", async () => {
+    const { hendySystem, SAVE_ANSWER_FN } = await import("../src/lib/jiko/hendy");
+    expect(SAVE_ANSWER_FN.parameters.properties.question.description).toBe(
+      "The question number, 1 to 5.",
+    );
+    expect(SAVE_ANSWER_FN.description).toContain("self-introduction");
+    expect(hendySystem(false)).toContain("self-introductions of new employees");
+    expect(hendySystem(true)).toContain("never give a score");
   });
 });
 

@@ -106,33 +106,8 @@
           "id": "ido-release",
           "mode": "kazu"
         },
-        {
-          "t": "choice",
-          "prompt": "最後まで 読まなかった 人は、どこの 人が 多いですか。",
-          "options": [
-            {
-              "text": "日本に 住む 人",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。日本に 住む 人は、10人の 中で 9人が 読みました。もう 一度 考えましょう。"
-                }
-              ]
-            },
-            {
-              "text": "ほかの 国から 来た 人",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。だから IDOは、はじめに 国と 年を 聞きます。"
-                }
-              ]
-            }
-          ]
-        },
+        { "t": "say", "who": "hendy", "text": "ほかの 国の 人は、あまり 読みませんでした。" },
+        { "t": "say", "who": "hendy", "text": "だから IDOは、はじめに 国と 年を 聞きます。" },
         {
           "t": "say",
           "who": "hendy",
@@ -227,64 +202,66 @@
           "ms": 1200
         },
         {
-          "t": "choice",
-          "prompt": "立て札に、前と ちがう 所が あります。どこですか。",
-          "options": [
-            {
-              "text": "立て札の 名前が ない",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。上に 名前が あります。QRを よく 見ましょう。"
-                }
-              ]
-            },
-            {
-              "text": "QRの 上に シールが ある",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。だれかが、ちがう QRの シールを はりました。"
-                }
-              ]
-            },
-            {
-              "text": "立て札が 2つ ある",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。立て札は 1つです。QRを よく 見ましょう。"
-                }
-              ]
-            }
-          ]
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "QRの 上に、シールが ありますね。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "listen",
+          "text": "だれかが、にせ物の QRを はりました。"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "カードの 番号を 聞かれると、危ないです。"
         },
         {
           "t": "choice",
-          "prompt": "この シールの QRを 読むと、何が 危ないですか。",
+          "prompt": "あなたなら、はじめに 何を しますか。",
           "options": [
             {
-              "text": "にせ物の ページで、カードの 番号を 聞かれるかも しれない",
+              "text": "ヘンディさんに 伝える",
               "correct": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。読まないで、すぐ 伝えましょう。"
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "cheer",
+                  "text": "いいですね。すぐ 伝えましょう。"
                 }
               ]
             },
             {
-              "text": "スマホの 電池が なくなるかも しれない",
+              "text": "写真を 撮る",
+              "correct": true,
               "then": [
                 {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。どんな ページが 開くか、考えましょう。"
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "cheer",
+                  "text": "いいですね。写真が あると、よく 分かります。"
+                }
+              ]
+            },
+            {
+              "text": "シールを 取る",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "取る 前に、写真が いります。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "まず、ヘンディさんに 話しましょう。"
                 }
               ]
             }

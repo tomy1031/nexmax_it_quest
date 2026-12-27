@@ -217,8 +217,9 @@ export function GomiScene() {
       "keijiban-low": sideShot(boardLow, [0, 1], 1.4, 0.15, 0.5),
       phone: sideShot(PHONE_POS, [0, 1], 0.9, 0.05, 0.5),
       kanrinin: {
-        pos: [KANRININ_POS[0] + 2.0, 1.75, KANRININ_POS[2] + 2.5],
-        look: [KANRININ_POS[0] + 0.3, 1.0, KANRININ_POS[2]],
+        // 自分の 頭に かくれない ように、横から 見る
+        pos: [KANRININ_POS[0] + 2.35, 1.6, KANRININ_POS[2] + 0.5],
+        look: [KANRININ_POS[0] + 0.35, 1.0, KANRININ_POS[2] + 0.25],
         fov: 48,
       },
       bag: {
@@ -399,13 +400,6 @@ export function GomiScene() {
           </mesh>
         </group>
       </Interactable>
-      {st.bag === "down" && (
-        <WhySpot
-          why="fukuro-mieru"
-          position={[BAG_DOWN[0], 0.35, BAG_DOWN[2]]}
-          size={[0.5, 0.65, 0.45]}
-        />
-      )}
 
       {/* スマホ（今日の 曜日） */}
       {st.phone && <Phone />}

@@ -982,7 +982,6 @@
       "step": "kimeru",
       "page": "採用ページ"
     },
-    { "stage": "stage3-adv", "step": "kimeru", "page": "採用ページ" },
     { "stage": "aoba-seiri", "step": "kimeru", "page": "採用ページ" },
     { "stage": "aoba-miseru", "step": "tsukuru", "page": "採用ページ" },
     { "stage": "keihi", "step": "tsukuru", "page": "採用ページ" },
@@ -1036,7 +1035,6 @@
     { "stage": "bosai", "step": "tsukau" },
     { "stage": "taifu", "step": "tsukau" },
     { "stage": "shucho", "step": "tsukau" },
-    { "stage": "nenmatsu", "step": "tsukau" },
     { "stage": "matsuri", "step": "tsukau" },
     { "stage": "bonenkai", "step": "tsukau" }
   ]

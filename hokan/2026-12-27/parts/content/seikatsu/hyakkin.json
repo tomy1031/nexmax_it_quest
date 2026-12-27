@@ -1,0 +1,23 @@
+[
+  {
+    "path": "/panels[id=regi]/steps[id=gokei]/near[0]",
+    "value": {
+      "value": 300,
+      "fix": "傘は 300円です。"
+    }
+  },
+  {
+    "path": "/panels[id=regi]/steps[id=gokei]/near[1]",
+    "value": {
+      "value": 400,
+      "fix": "100円の 物は 2つ あります。"
+    }
+  },
+  {
+    "path": "/panels[id=regi]/steps[id=gokei]/near[2]",
+    "value": {
+      "value": 550,
+      "fix": "消費税は、まだ 足しません。"
+    }
+  }
+]

@@ -10,7 +10,7 @@ import type { KintaiData } from "@/content/schema";
 import { weekChar } from "@/lib/nittei";
 import { norm, type FieldResult } from "@/lib/paper-form";
 import { dateOfDay } from "@/lib/season";
-import kintaiStage from "@content/stages/kintai.json";
+import nippoStage from "@content/stages/nippo.json";
 import { t, type UiKey } from "@/lib/t";
 
 export const KINTAI = kintaiJson as KintaiData;
@@ -78,9 +78,9 @@ export function yamadaRows(): YamadaRow[] {
 
 // ── 今日 ──
 
-/** 今日（勤怠の ステージの 日。ふつうの 仕事の 日）の「4月22日（木）」。 */
-export function todayLabel(): string {
-  const d = dateOfDay(kintaiStage.day);
+/** 今日（はじめは 日報の ステージの 日）の「4月22日（木）」。 */
+export function todayLabel(day: string = nippoStage.day): string {
+  const d = dateOfDay(day);
   return `${t("nittei.md", { m: d.getMonth() + 1, d: d.getDate() })}${t("nittei.wParen", { w: weekChar(d) })}`;
 }
 

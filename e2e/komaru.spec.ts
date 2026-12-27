@@ -1,13 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { passWordPreview } from "./helpers";
-import { komaruResearch, komaruSort, komaruTyped, komaruVoice } from "./komaru-common";
+import { komaruResearch, komaruTyped, komaruVoice } from "./komaru-common";
 
 /**
- * 練習の 相手が 困らせる 3つ（docs/design/24_レクチャーの時間.md §11）。
- * 1本目: キーが ある 人（声）で、ミーティングの 練習 → 本番で 予算を 聞く → 社内コンペの 練習。
+ * 練習の 相手が 困らせる 所（docs/design/24_レクチャーの時間.md §11）。
+ * 1本目: キーが ある 人（声）で、ミーティングの 練習 → 本番で 予算を 聞く。
  * 2本目: スマホの 幅（390×844）で、キーが 無い 人（書く）。面接の 新しい 所も 見る。
- * 最初から 最後までの 道は skillsheet・youken・ido-kikaku・ido-compe の spec で 通す。
+ * 最初から 最後までの 道は skillsheet・youken の spec で 通す。
  */
 const SHOTS = process.env.SHOTS_KOMARU ?? "e2e-screens";
 mkdirSync(SHOTS, { recursive: true });
@@ -56,9 +56,7 @@ async function start(page: Page, url: string, key: boolean) {
       "nexmax-it-quest:youken-memo",
       JSON.stringify({
         state: {
-          kotoba: {},
           keisanAsk: "",
-          kizuki: [],
           shitsumon: {
             nagare: "シフトは、だれが Excelに 入れますか。",
             yosan: "予算は いくらですか。",
@@ -89,8 +87,6 @@ async function run(page: Page, name: string, voice: boolean, until: (p: Play) =>
       await page.waitForTimeout(400);
       if (voice) await komaruVoice(page, p.panel.mode!, shot);
       else await komaruTyped(page, p.panel.mode!, shot);
-    } else if (p.panel?.id === "marine") {
-      await komaruSort(page, p.panel.mode!, `${SHOTS}/${name}-${p.panel.mode}`);
     } else if (p.panel) throw new Error(`知らない 画面: ${p.panel.id}`);
     else if (p.line) {
       if (p.line.text !== last) {
@@ -117,9 +113,7 @@ const clientLines = (page: Page) =>
     return (c.textContent ?? "").replace(/\s+/g, "");
   });
 
-test("キーが ある 人: 練習で 困る → 分ける → もう 1回 → 本番で 沢田部長が 答える", async ({
-  page,
-}) => {
+test("キーが ある 人: 練習で 困る → もう 1回 → 本番で 沢田部長が 答える", async ({ page }) => {
   test.setTimeout(20 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -127,10 +121,6 @@ test("キーが ある 人: 練習で 困る → 分ける → もう 1回 → �
   await run(page, "pc-mtg", true, (p) => p.sectionId === "s05-meeting");
   await run(page, "pc-mtg-honban", true, (p) => p.panel?.id === "meeting");
   await page.getByTestId("meeting-lesson-go").click();
-  for (let i = 0; i < 3; i += 1) {
-    await page.getByTestId("meeting-quiz-good").click();
-    await page.getByTestId("meeting-quiz-next").click();
-  }
   await page.evaluate(() => {
     (window as unknown as { __fakeLive: unknown }).__fakeLive = {
       answers: ["予算はいくらですか。", "沢田部長、いつから使いますか。"],
@@ -154,8 +144,6 @@ test("キーが ある 人: 練習で 困る → 分ける → もう 1回 → �
   );
   expect(log).toContain("名前を呼んで聞けました！");
 
-  await start(page, "/stage/ido-kikaku?fast=1&from=s04-renshu", true);
-  await run(page, "pc-compe", true, (p) => p.panel?.id === "certificate");
   expect(errors).toEqual([]);
 });
 
@@ -187,7 +175,5 @@ test("スマホの 幅・キーが 無い 人: 新しい 所を 書いて 進む
   }
   await start(page, "/stage/youken?fast=1&from=s04b-renshu", false);
   await run(page, "sp-mtg", false, (p) => p.sectionId === "s05-meeting");
-  await start(page, "/stage/ido-kikaku?fast=1&from=s04-renshu", false);
-  await run(page, "sp-compe", false, (p) => p.panel?.id === "certificate");
   expect(errors).toEqual([]);
 });

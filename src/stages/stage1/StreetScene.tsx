@@ -251,7 +251,6 @@ export function StreetScene({ rain = false }: { rain?: boolean } = {}) {
         markerUp={0.8}
       />
       <WhySpot why="gomibako" position={[8.75, 0.45, 0.1]} size={[0.5, 0.8, 0.5]} />
-      <WhySpot why="ao-shingo" position={[27.3, 2.85, 0.25]} size={[0.45, 0.7, 0.45]} />
 
       <MetroEntrance />
       <Ready />

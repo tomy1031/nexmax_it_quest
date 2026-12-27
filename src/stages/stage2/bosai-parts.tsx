@@ -252,12 +252,6 @@ export function BosaiParts() {
 
       {/* 避難訓練の はり紙（右の かべ） */}
       <DrillPoster />
-      <WhySpot
-        why="kunren"
-        position={[BOSAI_POSTER[0] - 0.04, BOSAI_POSTER[1], BOSAI_POSTER[2]]}
-        size={[0.1, 0.62, 0.46]}
-        markerUp={0.1}
-      />
     </>
   );
 }

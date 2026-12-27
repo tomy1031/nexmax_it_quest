@@ -166,10 +166,10 @@ describe("だれが 聞いたか（ステージ3の 保存から）", () => {
     expect(h.form).toEqual({ name: "ヘンディさん", mine: false });
   });
 
-  it("保存が 無ければ「まだ 聞いて いません」。はじめの 聞く 練習で 聞いた 話だけ 自分", () => {
+  it("保存が 無ければ「まだ 聞いて いません」。フォームは ヘンディさんが 聞いた", () => {
     const h = heardByOf(null, members, "me", "ヘンディさん", "さん");
-    for (const id of ["jobs", "cond", "pay", "why", "photo"]) expect(h[id], id).toBeNull();
-    for (const id of ["design", "english"]) expect(h[id]?.mine, id).toBe(true);
+    for (const id of ["jobs", "cond", "pay", "why", "photo", "design", "english"])
+      expect(h[id], id).toBeNull();
     expect(h.form?.name).toBe("ヘンディさん");
     expect(SEIRI_CARDS.every((c) => c.id in h)).toBe(true);
   });

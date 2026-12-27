@@ -3,7 +3,7 @@ import { openGate, typeReading } from "./wtest-gate";
 
 /**
  * 単語 セットと 単語 テスト（docs/design/04_ことばと読む補助.md §12）。
- * ステージ選択の「単語 セット」→ 20語の 一覧 → 英語を かくす → 第2週 → 単語 テスト 1 → 点と ○× の 一覧。
+ * ステージ選択の「単語 セット」→ 12語の 一覧 → 英語を かくす → 第2週 → 単語 テスト 1 → 点と ○× の 一覧。
  * 単語 テストは academy と 同じ 形: 1語ごとに 読みを ローマ字で 打つ（アプリが ひらがなに する）→ 意味を 4つから 選ぶ。
  */
 
@@ -69,7 +69,7 @@ test("単語 セットの 一覧を 開いて、単語 テストを 受けると
   await page.getByTestId("wset-open").click();
   const list = page.getByTestId("wset-list");
   await expect(list).toHaveAttribute("data-set", "w1");
-  await expect(page.getByTestId("wset-words").locator("li")).toHaveCount(20);
+  await expect(page.getByTestId("wset-words").locator("li")).toHaveCount(12);
   await expect(page.getByTestId("wset-word-jikoshokai")).toContainText("self-introduction");
   // 漢字の ことばは ふりがな付き（読み方の データから）
   await expect(page.getByTestId("wset-word-shain").locator("ruby rt").first()).toHaveText(
@@ -79,16 +79,16 @@ test("単語 セットの 一覧を 開いて、単語 テストを 受けると
 
   // 英語を かくす → 「？」を 押すと その ことばだけ 出る
   await page.getByTestId("wset-hide-en").click();
-  await expect(page.getByTestId("wset-en-kaisha")).toHaveCount(0);
-  await page.getByTestId("wset-reveal-kaisha").click();
-  await expect(page.getByTestId("wset-en-kaisha")).toHaveText("company");
+  await expect(page.getByTestId("wset-en-shacho")).toHaveCount(0);
+  await page.getByTestId("wset-reveal-shacho").click();
+  await expect(page.getByTestId("wset-en-shacho")).toHaveText("company president");
   await expect(page.getByTestId("wset-en-shain")).toHaveCount(0);
   await page.screenshot({ path: "e2e-screens/word-sets-02-hide-en.png" });
 
   // 第2週
   await page.getByTestId("wset-tab-w2").click();
   await expect(list).toHaveAttribute("data-set", "w2");
-  await expect(page.getByTestId("wset-words").locator("li")).toHaveCount(20);
+  await expect(page.getByTestId("wset-words").locator("li")).toHaveCount(12);
   await expect(page.getByTestId("wset-word-ticket")).toBeVisible();
   await expect(page.getByTestId("wset-word-tashikameru")).toBeVisible();
   await page.getByTestId("wset-tab-w1").click();

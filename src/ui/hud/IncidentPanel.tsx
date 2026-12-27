@@ -4,7 +4,7 @@ import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import {
   allTried,
-  EMPTY_ISSUE,
+  initialIssue,
   ISSUE_FIELDS,
   judgeIssue,
   parseIncidentMode,
@@ -19,7 +19,6 @@ import {
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { resetMyIssues, saveMyIssue, TICKET_BOARDS } from "@/lib/tickets";
-import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 import { PriorityChip } from "@/ui/hud/TicketsPanel";
@@ -193,7 +192,7 @@ function IncidentMain({ mode: rawMode, onDone }: { mode: string; onDone: () => v
   );
 }
 
-/** 再現（repro）と 確認（verify）: 手順の チェック。再現は さいごに「どんな ときに 起きるか」を 答える。 */
+/** 再現（repro）と 確認（verify）: 手順の チェック。再現は 両方の 幅で 押すと、分かった ことが 出る。 */
 function CheckSteps({
   incident,
   mode,
@@ -210,10 +209,7 @@ function CheckSteps({
   const spec = mode === "repro" ? incident.repro : incident.verify;
   const results = stepResults(spec.steps, presses);
   const tried = allTried(results);
-  const [picked, setPicked] = useState<number | null>(null);
-  const q = incident.repro.question;
-  const answered = mode === "repro" && picked !== null && q.options[picked]?.correct === true;
-  const solved = mode === "verify" ? tried && results.every((r) => r === true) : answered;
+  const solved = tried && (mode === "repro" || results.every((r) => r === true));
 
   const fired = useRef(false);
   useEffect(() => {
@@ -267,59 +263,14 @@ function CheckSteps({
         </p>
       )}
 
-      {/* 再現: どんな ときに 起きるか（読む 確認。選択式で よい） */}
-      {mode === "repro" && tried && (
-        <div className="flex flex-col gap-1.5" data-testid="incident-question">
-          <p className="ask-box rounded-[1.6rem] px-5 pt-3.5 pb-2 text-xl leading-snug font-extrabold">
-            <RubyText text={q.ask} />
-          </p>
-          <div className="flex flex-col gap-1.5">
-            {q.options.map((o, i) => (
-              <button
-                key={i}
-                type="button"
-                disabled={answered}
-                className="pick-card px-5 pt-3 pb-1.5 text-left text-lg leading-snug font-extrabold"
-                data-on={picked === i ? "true" : undefined}
-                onClick={() => {
-                  playSfx(o.correct ? "ok" : "ng");
-                  logAnswer({
-                    kind: "choice",
-                    itemId: `incident:${incident.id}:repro`,
-                    label: q.ask,
-                    answer: o.text,
-                    result: o.correct ? "ok" : "ng",
-                  });
-                  setPicked(i);
-                }}
-                data-testid={`incident-option-${i}`}
-              >
-                <RubyText text={o.text} />
-              </button>
-            ))}
-          </div>
-          <GlossChips texts={q.options.map((o) => o.text)} ask={q.ask} />
-          {picked !== null && (
-            <p
-              className={`text-lg leading-relaxed ${answered ? "say-ok" : "say-ng"}`}
-              role="status"
-              data-testid="incident-verdict"
-              data-ok={answered}
-            >
-              <RubyText text={answered ? q.ok : q.miss} />
-            </p>
-          )}
-        </div>
-      )}
-
-      {mode === "verify" && solved && (
+      {solved && (
         <p
           className="say-ok text-lg leading-relaxed"
           role="status"
           data-testid="incident-verdict"
           data-ok="true"
         >
-          <EmojiPic ch="🎉" /> <RubyText text={incident.verify.done} />
+          <EmojiPic ch="🎉" /> <RubyText text={spec.done} />
         </p>
       )}
       {solved && (
@@ -360,7 +311,7 @@ export function IssueForm({
   onDone: () => void;
 }) {
   const nickname = useGame((s) => s.profile.nickname);
-  const [texts, setTexts] = useState<IssueTexts>(EMPTY_ISSUE);
+  const [texts, setTexts] = useState<IssueTexts>(() => initialIssue(spec));
   const [priority, setPriority] = useState<Priority | null>(null);
   const [res, setRes] = useState<IssueJudge | null>(null);
   const [made, setMade] = useState<number | null>(null);
@@ -375,7 +326,7 @@ export function IssueForm({
     const r = judgeIssue(spec, texts, priority);
     setRes(r);
     // 先生の 画面へ: 欄ごとに 1行（重要度は 選ぶ 答え）
-    for (const id of ISSUE_FIELDS)
+    for (const id of ISSUE_FIELDS.filter((x) => !spec[x].given))
       logAnswer({
         kind: "write",
         itemId: `${logId}:${id}`,
@@ -494,7 +445,7 @@ export function IssueForm({
       >
         <EmojiPic ch="🎯" /> <RubyText text={spec.point} />
       </p>
-      {(["title", "where", "action", "actual", "expected"] as const).map((id) => (
+      {ISSUE_FIELDS.filter((id) => !spec[id].given).map((id) => (
         <label key={id} className="flex flex-col">
           <span className="flex items-center gap-1 text-sm font-extrabold">
             {id === "title" ? (
@@ -523,6 +474,22 @@ export function IssueForm({
           </span>
         </label>
       ))}
+
+      {/* はじめから 入って いる 欄（読むだけ） */}
+      {ISSUE_FIELDS.some((id) => spec[id].given) && (
+        <dl className="rounded-2xl bg-[#fbf3e0] px-4 pt-2 pb-1.5" data-testid="incident-given">
+          {ISSUE_FIELDS.filter((id) => id !== "title" && spec[id].given).map((id) => (
+            <div key={id} className="flex flex-wrap items-baseline gap-x-2 leading-[2]">
+              <dt className="text-cocoa text-sm font-extrabold">
+                <RubyText text={t(FIELD_LABEL[id as Exclude<typeof id, "title">])} />
+              </dt>
+              <dd className="text-base font-bold">
+                <RubyText text={texts[id]} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
 
       {/* 重要度（選ぶ）と 理由（書く） */}
       <div className="paper-card flex flex-col gap-1 px-4 pt-3 pb-3">

@@ -8,7 +8,7 @@ import {
   STEP_TIMEOUT,
   tapMic,
 } from "./helpers";
-import { quiz, sort, write } from "./marine-common";
+import { show, sort } from "./marine-common";
 import { passNeon } from "./neon-common";
 
 /**
@@ -46,11 +46,8 @@ const quest = (page: Page, fn: string, ...args: string[]) =>
 /** 答え（さいごの 物で 進む。前の 物は 足りない 答え）。 */
 const ANSWERS: Record<string, string[]> = {
   "ses-doushite": ["分かりました。", "どうして ほかの 会社へ 行きますか。"],
-  "ses-dore": ["受託開発です。", "SESです。"],
   "harada-aisatsu": ["おはよう ございます。", "はじめまして。ネクストメイクの ソクです。"],
-  "neon-aisatsu": ["ソクです。今日から よろしく お願いします。"],
   "kisha-ev": ["えっと、たくさん あります。"],
-  morning: ["おはようございます。"],
 };
 
 async function start(page: Page, url: string, voice: boolean) {
@@ -151,13 +148,9 @@ async function run(page: Page, name: string, voice: boolean, until: (p: Play) =>
         await passListening(page, mode, { shots: `${SHOTS}/${name}-${mode}` });
       else if (id === "neon") await passNeon(page, mode, shot);
       else if (id === "marine" && mode === "neon-hito")
-        await quiz(page, mode, "saki", 0, `${SHOTS}/${name}-${mode}.png`);
-      else if (id === "marine" && mode === "houkoku-junban")
-        await sort(page, mode, "junban", { bug: "ketsuron" }, `${SHOTS}/${name}-${mode}`);
+        await show(page, mode, "kami", `${SHOTS}/${name}-${mode}.png`);
       else if (id === "marine" && mode === "goui") {
-        await write(page, mode, "mokuteki", "写す 手間を なくして、1つの システムに する。");
         await sort(page, mode, "mamoru", { hayai: "kyuyo" }, `${SHOTS}/${name}-${mode}`);
-        await quiz(page, mode, "kimari");
         await expect(page.getByTestId("marine-mamoru")).toBeVisible();
         await shot("yoken");
         await page.getByTestId("marine-next").click();
@@ -268,7 +261,7 @@ const PARTS: Part[] = [
     "守る こと",
     async (page, tag, voice) => {
       await start(page, "/stage/youken?fast=1&from=s08-goui", voice);
-      await run(page, `${tag}-7mamoru`, voice, (p) => p.panel?.id === "mail");
+      await run(page, `${tag}-7mamoru`, voice, (p) => p.panel?.mode === "goui-in");
     },
   ],
 ];

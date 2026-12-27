@@ -374,11 +374,6 @@
           "t": "unfocus"
         },
         {
-          "t": "panel",
-          "id": "marine",
-          "mode": "houkoku-junban"
-        },
-        {
           "t": "say",
           "who": "hendy",
           "text": "次は、ネオンモールの 報告です。"
@@ -433,17 +428,12 @@
         {
           "t": "say",
           "who": "risa",
-          "text": "私からも、2つ 聞きますね。"
+          "text": "私からも、1つ 聞きますね。"
         },
         {
           "t": "panel",
           "id": "talk",
           "mode": "kisha-komatta"
-        },
-        {
-          "t": "panel",
-          "id": "talk",
-          "mode": "kisha-sodan"
         },
         {
           "t": "say",
@@ -517,20 +507,6 @@
           "t": "say",
           "who": "risa",
           "text": "スキルシートの 行が、1つ 増えましたね。"
-        },
-        {
-          "t": "say",
-          "who": "risa",
-          "text": "松井社長から、ビデオが 来て います。"
-        },
-        {
-          "t": "focus",
-          "target": "listen-kisha-shacho"
-        },
-        {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "kisha-shacho"
         },
         {
           "t": "unfocus"

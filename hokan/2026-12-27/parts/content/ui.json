@@ -1,0 +1,750 @@
+[
+  {
+    "path": "/text/nav.summaryStation",
+    "value": "%train%の 電車に 乗ると、%arrive%に 着きます。"
+  },
+  {
+    "path": "/text/mform.title",
+    "value": "問診票"
+  },
+  {
+    "path": "/text/mform.help",
+    "value": "自分で 書きましょう。左の けさの メモを 見て 書きます。"
+  },
+  {
+    "path": "/text/mform.memo.food",
+    "value": "食べ物"
+  },
+  {
+    "path": "/text/mform.memo.foodValue",
+    "value": "えびを 食べると、体が かゆく なる"
+  },
+  {
+    "path": "/text/mform.memo.medicine",
+    "value": "飲んで いる 薬"
+  },
+  {
+    "path": "/text/mform.memo.medicineValue",
+    "value": "風邪薬「ネクマール」（7月12日から）"
+  },
+  {
+    "path": "/text/mform.kana",
+    "value": "お名前（フリガナ）"
+  },
+  {
+    "path": "/text/mform.birth",
+    "value": "生年月日"
+  },
+  {
+    "path": "/text/mform.birthHint",
+    "value": "年・月・日の 数字"
+  },
+  {
+    "path": "/text/mform.symptom",
+    "value": "どう しましたか"
+  },
+  {
+    "path": "/text/mform.symptomHint",
+    "value": "体の 所と 様子"
+  },
+  {
+    "path": "/text/mform.since",
+    "value": "いつからですか"
+  },
+  {
+    "path": "/text/mform.sinceHint",
+    "value": "今日から 見て いつか"
+  },
+  {
+    "path": "/text/mform.allergy",
+    "value": "アレルギー"
+  },
+  {
+    "path": "/text/mform.allergyHint",
+    "value": "体に 合わない 食べ物・薬"
+  },
+  {
+    "path": "/text/mform.medicine",
+    "value": "飲んで いる 薬"
+  },
+  {
+    "path": "/text/mform.medicineHint",
+    "value": "今 飲んで いる 薬の 名前"
+  },
+  {
+    "path": "/text/mform.ok",
+    "value": "書けました。この 問診票を 受付に 出します。"
+  },
+  {
+    "path": "/text/mform.go",
+    "value": "受付に 出す"
+  },
+  {
+    "path": "/text/mform.submit",
+    "value": "受付に 出す 前に たしかめる"
+  },
+  {
+    "path": "/text/mform.e.birth",
+    "value": "年・月・日の 数字を 書きます。"
+  },
+  {
+    "path": "/text/mform.e.birthOrder",
+    "value": "年が 先です。年・月・日の 順に 書きます。"
+  },
+  {
+    "path": "/text/mform.e.allergy",
+    "value": "メモの 食べ物を 見ましょう。"
+  },
+  {
+    "path": "/text/mform.e.medicine",
+    "value": "メモの 薬を 見ましょう。"
+  },
+  {
+    "path": "/text/honnin.title",
+    "value": "到着通知書"
+  },
+  {
+    "path": "/text/honnin.kind",
+    "value": "本人限定受取"
+  },
+  {
+    "path": "/text/honnin.from",
+    "value": "ひまわりカード"
+  },
+  {
+    "path": "/text/honnin.who",
+    "value": "受け取れる 人"
+  },
+  {
+    "path": "/text/honnin.whoValue",
+    "value": "ご本人だけ"
+  },
+  {
+    "path": "/text/honnin.where",
+    "value": "受け取る 所"
+  },
+  {
+    "path": "/text/honnin.whereValue",
+    "value": "郵便局の 窓口"
+  },
+  {
+    "path": "/text/honnin.need",
+    "value": "要る 物"
+  },
+  {
+    "path": "/text/honnin.needValue",
+    "value": "この 紙・本人確認の 物"
+  },
+  {
+    "path": "/text/honnin.kigen",
+    "value": "保管期限までに 来て ください。"
+  },
+  {
+    "path": "/text/honnin.w2",
+    "value": "郵便の 受け取り"
+  },
+  {
+    "path": "/text/honnin.w3",
+    "value": "荷物を 送る"
+  },
+  {
+    "path": "/text/honnin.zairyu",
+    "value": "在留カード"
+  },
+  {
+    "path": "/text/honnin.name",
+    "value": "氏名"
+  },
+  {
+    "path": "/text/honnin.poster",
+    "value": "受け取る とき 要る 物"
+  },
+  {
+    "path": "/text/honnin.poster1",
+    "value": "届いた 紙"
+  },
+  {
+    "path": "/text/honnin.poster2",
+    "value": "本人確認の 物"
+  },
+  {
+    "path": "/text/honnin.poster3",
+    "value": "サイン"
+  },
+  {
+    "path": "/text/yubin.e.empty",
+    "value": "まだ 入れて いません。"
+  },
+  {
+    "path": "/text/yubin.e.numLen",
+    "value": "12けたです。不在票の 番号を 見ましょう。"
+  },
+  {
+    "path": "/text/yubin.e.numDiff",
+    "value": "番号が ちがいます。不在票を もう 一度 見ましょう。"
+  },
+  {
+    "path": "/text/yubin.e.date",
+    "value": "明日 受け取ると 決めました。"
+  },
+  {
+    "path": "/text/rd.numberHint",
+    "value": "不在票の 12けた"
+  },
+  {
+    "path": "/text/irai.ai.again",
+    "value": "もう一度 選ぶ"
+  },
+  {
+    "path": "/text/dress.write",
+    "value": "1文で 書きましょう。"
+  },
+  {
+    "path": "/text/dress.pattern",
+    "value": "文の 型"
+  },
+  {
+    "path": "/text/dress.send",
+    "value": "書けた"
+  },
+  {
+    "path": "/text/jugyo.hint.lead",
+    "value": "💡を 押して みましょう。"
+  },
+  {
+    "path": "/text/jugyo.hint.locked",
+    "value": "先に 💡を 1回 押します。"
+  },
+  {
+    "path": "/text/jugyo.hint.ok",
+    "value": "正解！ 💡を 使えました。"
+  },
+  {
+    "path": "/text/jugyo.hint.ng",
+    "value": "不正解です。💡を もう一度 押しましょう。"
+  },
+  {
+    "path": "/text/jugyo.stop.title",
+    "value": "ここで 止まります"
+  },
+  {
+    "path": "/text/jugyo.stop.say",
+    "value": "となりの 人に「よろしく お願いします」と 言いましょう。"
+  },
+  {
+    "path": "/text/jugyo.stop.senpai",
+    "value": "先輩役は、答えを 言わないで 助けます。"
+  },
+  {
+    "path": "/text/jugyo.stop.done",
+    "value": "言いました！"
+  },
+  {
+    "path": "/text/jugyo.next",
+    "value": "つぎへ"
+  },
+  {
+    "path": "/text/yukyu.help.morau",
+    "value": "有給休暇が もらえる 月を さがします。"
+  },
+  {
+    "path": "/text/yukyu.help.shimekiri",
+    "value": "カレンダーを 見て、締め切りの 日を 書きます。"
+  },
+  {
+    "path": "/text/yukyu.hire",
+    "value": "入社"
+  },
+  {
+    "path": "/text/yukyu.month",
+    "value": "%m%月"
+  },
+  {
+    "path": "/text/yukyu.free",
+    "value": "予定 なし"
+  },
+  {
+    "path": "/text/yukyu.leave1",
+    "value": "休みの 1日目"
+  },
+  {
+    "path": "/text/yukyu.deadline",
+    "value": "締め切り"
+  },
+  {
+    "path": "/text/yukyu.window",
+    "value": "申請できる 間"
+  },
+  {
+    "path": "/text/yukyu.stampGet",
+    "value": "10日"
+  },
+  {
+    "path": "/text/yukyu.date",
+    "value": "日付"
+  },
+  {
+    "path": "/text/yukyu.dateHint",
+    "value": "〇月〇日"
+  },
+  {
+    "path": "/text/yukyu.e.dateEmpty",
+    "value": "日付を 書きましょう。"
+  },
+  {
+    "path": "/text/yukyu.e.dateForm",
+    "value": "日付を「〇月〇日」の 形で 書きましょう。"
+  },
+  {
+    "path": "/text/yukyu.e.dlLeave",
+    "value": "それは 休みの 日か、その 後です。もっと 前です。"
+  },
+  {
+    "path": "/text/yukyu.e.dlWeek",
+    "value": "それは 1週間 前です。2週間 前は いつですか。"
+  },
+  {
+    "path": "/text/yukyu.e.dlLate",
+    "value": "締め切りより 後です。もう 少し 前の 日です。"
+  },
+  {
+    "path": "/text/yukyu.e.dlEarly",
+    "value": "その 日でも 申請は できますが、締め切りは もっと 後です。"
+  },
+  {
+    "path": "/text/yukyu.e.startWrong",
+    "value": "選んだ 休みの 1日目の 日付を 書きましょう。"
+  },
+  {
+    "path": "/text/yukyu.e.endWrong",
+    "value": "選んだ 休みの 最後の 日の 日付を 書きましょう。"
+  },
+  {
+    "path": "/text/yukyu.e.daysForm",
+    "value": "休みの 日数を「〇日」と 書きましょう。"
+  },
+  {
+    "path": "/text/yukyu.e.daysWrong",
+    "value": "休みは 何日ですか。もう 一度 数えましょう。"
+  },
+  {
+    "path": "/text/yukyu.e.reason",
+    "value": "理由を 書きましょう。短くて いいです。"
+  },
+  {
+    "path": "/text/yukyu.e.reasonLong",
+    "value": "理由は 長く 書かなくて いいです。短く しましょう。"
+  },
+  {
+    "path": "/text/yukyu.e.handEmpty",
+    "value": "引きつぎを 1文で 書きましょう。"
+  },
+  {
+    "path": "/text/yukyu.e.handWhat",
+    "value": "「引きつぎます」か「お願いします」を 入れましょう。"
+  },
+  {
+    "path": "/text/yukyu.e.handWho",
+    "value": "メモを 見ましょう。だれに お願いしますか。"
+  },
+  {
+    "path": "/text/yukyu.e.polite",
+    "value": "文の 終わりを「です」「ます」に しましょう。"
+  },
+  {
+    "path": "/text/yukyu.form.title",
+    "value": "有給休暇の 申請"
+  },
+  {
+    "path": "/text/yukyu.form.help",
+    "value": "休みの 日付・日数・理由・引きつぎを 書きます。"
+  },
+  {
+    "path": "/text/yukyu.form.memoTitle",
+    "value": "メモ"
+  },
+  {
+    "path": "/text/yukyu.form.mDays",
+    "value": "チームの 予定で 選んだ 休み"
+  },
+  {
+    "path": "/text/yukyu.form.mLeft",
+    "value": "のこりの 有給休暇"
+  },
+  {
+    "path": "/text/yukyu.form.mLeftV",
+    "value": "10日"
+  },
+  {
+    "path": "/text/yukyu.form.mTalk",
+    "value": "ヘンディさんに 相談"
+  },
+  {
+    "path": "/text/yukyu.form.mTalkV",
+    "value": "した（テストの チケットは ヘンディさん）"
+  },
+  {
+    "path": "/text/yukyu.form.memoNote",
+    "value": "理由は、くわしく 書かなくて いいです。"
+  },
+  {
+    "path": "/text/yukyu.form.start",
+    "value": "休みの 1日目"
+  },
+  {
+    "path": "/text/yukyu.form.end",
+    "value": "休みの 最後の 日"
+  },
+  {
+    "path": "/text/yukyu.form.dateHint",
+    "value": "〇月〇日"
+  },
+  {
+    "path": "/text/yukyu.form.days",
+    "value": "日数"
+  },
+  {
+    "path": "/text/yukyu.form.daysHint",
+    "value": "〇日"
+  },
+  {
+    "path": "/text/yukyu.form.reason",
+    "value": "理由"
+  },
+  {
+    "path": "/text/yukyu.form.reasonHint",
+    "value": "短い 一言"
+  },
+  {
+    "path": "/text/yukyu.form.handover",
+    "value": "引きつぎ"
+  },
+  {
+    "path": "/text/yukyu.form.handHint",
+    "value": "だれに・何を（1文）"
+  },
+  {
+    "path": "/text/yukyu.form.ok",
+    "value": "合格です。申請を 出せます。"
+  },
+  {
+    "path": "/text/yukyu.form.go",
+    "value": "申請する"
+  },
+  {
+    "path": "/text/yukyu.form.submit",
+    "value": "出す 前に たしかめる"
+  },
+  {
+    "path": "/text/listenList.hwTitle",
+    "value": "週ごとの 聞く 練習"
+  },
+  {
+    "path": "/text/hw.listenTitle",
+    "value": "聞く 練習（宿題）"
+  },
+  {
+    "path": "/text/hw.listenHelp",
+    "value": "家で くり返す 聞く 練習です。学生は「聞く 練習」の 画面で、聞こえた 言葉を 打ちます。結果は「問題」の タブに 出ます。"
+  },
+  {
+    "path": "/text/hw.listenPick",
+    "value": "週"
+  },
+  {
+    "path": "/text/seiri.daysAsk",
+    "value": "合計の 日数を 書きましょう。"
+  },
+  {
+    "path": "/text/seiri.daysNg",
+    "value": "不正解です。表の 日数を 全部 足しましょう。"
+  },
+  {
+    "path": "/text/yoyaku.needAsk",
+    "value": "不正解です。「必須」か「任意」を 選びましょう。"
+  },
+  {
+    "path": "/text/yoyaku.sizeNg",
+    "value": "不正解です。基準の ページと、長さを くらべましょう。"
+  },
+  {
+    "path": "/text/nav.originCurrent",
+    "value": "現在地（%station%駅）"
+  },
+  {
+    "path": "/text/nav.selectRoute",
+    "value": "この 経路を 使う"
+  },
+  {
+    "path": "/text/nav.toMachine",
+    "value": "駅の 券売機へ"
+  },
+  {
+    "path": "/text/nav.currentMap",
+    "value": "現在地：%station%"
+  },
+  {
+    "path": "/text/grammar.related",
+    "value": "関連"
+  },
+  {
+    "path": "/text/grammar.context",
+    "value": "要文脈"
+  },
+  {
+    "path": "/text/grammar.unverified",
+    "value": "未照合"
+  },
+  {
+    "path": "/text/grammar.unverifiedNote",
+    "value": "課は まだ 分かりません。"
+  },
+  {
+    "path": "/text/yukyu.e.reasonStory",
+    "value": "今回は 家族と 会う 予定です。病気では ありません。理由は 短く 書きましょう。"
+  },
+  {
+    "path": "/text/yukyu.e.handTask",
+    "value": "メモを 見ましょう。何の 仕事を お願いしますか。"
+  },
+  {
+    "path": "/text/hw.dictTitle",
+    "value": "書き取り（今日の 3文）"
+  },
+  {
+    "path": "/text/hw.dictHelp",
+    "value": "声で 読みます。学生は 紙に 書きます。答え合わせの 時に 文を 見せます。"
+  },
+  {
+    "path": "/text/hw.dictPick",
+    "value": "週"
+  },
+  {
+    "path": "/text/hw.dictOption",
+    "value": "第%week%週（%from%）"
+  },
+  {
+    "path": "/text/hw.dictShow",
+    "value": "文を 見せる"
+  },
+  {
+    "path": "/text/hw.dictHide",
+    "value": "文を かくす"
+  },
+  {
+    "path": "/text/hw.dictSpeak",
+    "value": "読む"
+  },
+  {
+    "path": "/text/hw.dictSlow",
+    "value": "ゆっくり"
+  },
+  {
+    "path": "/text/hw.dictHidden",
+    "value": "（かくして います）"
+  },
+  {
+    "path": "/text/koe.title",
+    "value": "声で 言う（1分）"
+  },
+  {
+    "path": "/text/koe.cardTitle",
+    "value": "声で 言う（1分）"
+  },
+  {
+    "path": "/text/koe.cardHelp",
+    "value": "先生の 端末で 1人ずつ 話します。ヘンディさんが 3つ 聞いて、学生は 自分が した ことを 答えます。文字だけ 残します（声は 残しません）。点は 付けません。先生が「言えた／もう1回／まだ」を 付けます。"
+  },
+  {
+    "path": "/text/koe.pick",
+    "value": "質問の セット"
+  },
+  {
+    "path": "/text/koe.option",
+    "value": "第%week%週「%title%」"
+  },
+  {
+    "path": "/text/koe.open",
+    "value": "声で 言うを 開く"
+  },
+  {
+    "path": "/text/koe.consent",
+    "value": "文字に して 残します。先生が 読みます。"
+  },
+  {
+    "path": "/text/koe.hintLabel",
+    "value": "文の 形"
+  },
+  {
+    "path": "/text/koe.hintNone",
+    "value": "文の 形は ありません。"
+  },
+  {
+    "path": "/text/koe.gradeTitle",
+    "value": "%name%さんの 答え"
+  },
+  {
+    "path": "/text/koe.gradeHelp",
+    "value": "文字は 100% 正しくは ありません。聞いた 声で、先生が 付けます。"
+  },
+  {
+    "path": "/text/koe.noTranscript",
+    "value": "先生が 質問を 読んだ ので、文字は ありません。"
+  },
+  {
+    "path": "/text/koe.again",
+    "value": "もう一度 話す"
+  },
+  {
+    "path": "/text/rec.groupKoe",
+    "value": "声で 言う（文字）"
+  },
+  {
+    "path": "/text/card.form.mNoticed",
+    "value": "気づいた 時間"
+  },
+  {
+    "path": "/text/card.form.mNoticedV",
+    "value": "12時55分"
+  },
+  {
+    "path": "/text/card.form.mWhere",
+    "value": "気づいた 所"
+  },
+  {
+    "path": "/text/card.form.mWhereV",
+    "value": "30階の ドアの 前"
+  },
+  {
+    "path": "/text/card.form.mLast",
+    "value": "最後に 使った 所"
+  },
+  {
+    "path": "/text/card.form.mLastV",
+    "value": "32階の 食堂の レジ"
+  },
+  {
+    "path": "/text/card.form.mFound",
+    "value": "見つかった 所"
+  },
+  {
+    "path": "/text/card.form.mFoundV",
+    "value": "レジの 下（止めて あった）"
+  },
+  {
+    "path": "/text/card.form.memoNote",
+    "value": "した ことと、これからの ことは、自分の ことばで 書きます。"
+  },
+  {
+    "path": "/text/card.form.itsuHint",
+    "value": "〜時〜分"
+  },
+  {
+    "path": "/text/card.form.dokoHint",
+    "value": "〜の 前で"
+  },
+  {
+    "path": "/text/card.form.naniHint",
+    "value": "〜が なく なった"
+  },
+  {
+    "path": "/text/card.form.shitaHint",
+    "value": "〜さんに 〜ました"
+  },
+  {
+    "path": "/text/card.form.e.itsu",
+    "value": "何時に 気づいたか 書きましょう。メモを 見ましょう。"
+  },
+  {
+    "path": "/text/card.form.e.doko",
+    "value": "どこで 気づいたか 書きましょう。メモを 見ましょう。"
+  },
+  {
+    "path": "/text/card.form.e.naniCard",
+    "value": "何が なく なったか 書きましょう。"
+  },
+  {
+    "path": "/text/card.form.e.naniLost",
+    "value": "入館証が どう なったか 書きましょう。"
+  },
+  {
+    "path": "/text/card.form.e.shitaWho",
+    "value": "だれに 言ったか 書きましょう。"
+  },
+  {
+    "path": "/text/card.form.e.shitaDo",
+    "value": "その 人に 何を したか 書きましょう（言いました など）。"
+  },
+  {
+    "path": "/text/youken.titleRule",
+    "value": "働く 時間の ルール"
+  },
+  {
+    "path": "/text/youken.kotobaPick",
+    "value": "説明する 言葉を 1つ 選びましょう。"
+  },
+  {
+    "path": "/text/youken.kotobaPickLead",
+    "value": "説明する 言葉を 選ぶ"
+  },
+  {
+    "path": "/text/youken.kotobaLead",
+    "value": "メールを 読んで、言葉を %n%つ 選び、自分の 言葉で 説明しましょう。"
+  },
+  {
+    "path": "/text/youken.kotobaDone",
+    "value": "説明 できました！ つぎへ 進みましょう。"
+  },
+  {
+    "path": "/text/youken.ruleLead",
+    "value": "左の 資料を 読んで、答えを 選びましょう。"
+  },
+  {
+    "path": "/text/youken.ruleDone",
+    "value": "5問 できました！ ルールが 分かりました。"
+  },
+  {
+    "path": "/text/youken.more",
+    "value": "もっと やる（上級）"
+  },
+  {
+    "path": "/text/youken.kizuki",
+    "value": "気づいた こと"
+  },
+  {
+    "path": "/text/marine.tsunagari",
+    "value": "画面の つながり"
+  },
+  {
+    "path": "/text/marine.pickSlot",
+    "value": "図の 枠を 押しましょう。"
+  },
+  {
+    "path": "/text/marine.gamenOk",
+    "value": "正解です。「%name%」を 一覧に 入れました。"
+  },
+  {
+    "path": "/text/marine.gamenMore",
+    "value": "不正解です。あと %n%つ 要ります。"
+  },
+  {
+    "path": "/text/marine.pokerThink",
+    "value": "先輩の 数字と ちがいます。どう しますか。"
+  },
+  {
+    "path": "/text/marine.pokerAskWhy",
+    "value": "どうして その 数字か、理由を 聞く"
+  },
+  {
+    "path": "/text/keihi.modori",
+    "value": "もどって きた 申請書"
+  },
+  {
+    "path": "/text/keihi.naosu",
+    "value": "乗った 日が ちがいます"
+  },
+  {
+    "path": "/text/yaku.shacho",
+    "value": "社長"
+  }
+]

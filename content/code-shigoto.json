@@ -766,17 +766,17 @@
       "id": "ninzu-review",
       "title": "田中さんの コードの レビュー",
       "no": 53,
-      "body": ["予約は、1人から 4人まで です。", "関数は canBook(n)。n は 人数です。"],
+      "body": ["予約は、1人から 8人まで です。", "関数は canBook(n)。n は 人数です。"],
       "code": [
         "function canBook(n) {",
         "  if (n < 1) return false;",
-        "  if (n > 5) return false;",
+        "  if (n > 10) return false;",
         "  return true;",
         "}"
       ],
       "kiku": {
         "lead": "決まりと コードを くらべましょう。ちがう 所を、田中さんに 書きます。",
-        "context": "Code review. The rule: a booking is for 1 to 4 people. Tanaka wrote `if (n > 5) return false;` on line 3, so 5 people can book by mistake. It should be n > 4 (or n >= 5). The reviewer writes a polite comment.",
+        "context": "Code review. The rule: a booking is for 1 to 8 people. Tanaka wrote `if (n > 10) return false;` on line 3, so 9 or 10 people can book by mistake. It should be n > 8 (or n >= 9). The reviewer writes a polite comment.",
         "fields": [
           {
             "id": "doko",
@@ -789,22 +789,24 @@
                   "3行",
                   "三行",
                   "3番",
-                  "5人",
-                  "五人",
-                  ">5",
-                  "5に",
-                  "5が",
-                  "5を",
-                  "5は",
-                  "5の",
-                  "「5」",
-                  "5で",
+                  "9人",
+                  "九人",
+                  "10人",
+                  "十人",
+                  ">10",
+                  "10に",
+                  "10が",
+                  "10を",
+                  "10は",
+                  "10の",
+                  "「10」",
+                  "10で",
                   "数字"
                 ],
                 "fix": "何行目の、どの 数字ですか。"
               }
             ],
-            "check": "Does it point at line 3 or the number 5 (5 people can book by mistake)?"
+            "check": "Does it point at line 3 or the number 10 (9 or 10 people can book by mistake)?"
           },
           {
             "id": "dou",
@@ -814,32 +816,32 @@
             "need": [
               {
                 "anyOf": [
-                  ">4",
-                  ">=5",
-                  "<=4",
-                  "4に",
-                  "四に",
-                  "4が",
-                  "4です",
-                  "4人まで",
-                  "→4",
-                  "「4」"
+                  ">8",
+                  ">=9",
+                  "<=8",
+                  "8に",
+                  "八に",
+                  "8が",
+                  "8です",
+                  "8人まで",
+                  "→8",
+                  "「8」"
                 ],
                 "fix": "正しい 数字を 書きましょう。"
               }
             ],
-            "check": "Does it say that it should be 4 (n > 4 or n >= 5)?",
+            "check": "Does it say that it should be 8 (n > 8 or n >= 9)?",
             "ng": [
               {
-                "anyOf": [">=4", "いいですか", "14行"],
-                "fix": "4人は 予約 できます。5を いくつに しますか。"
+                "anyOf": [">=8", "いいですか", "18行"],
+                "fix": "8人は 予約 できます。10を いくつに しますか。"
               }
             ]
           }
         ],
-        "model": ["3行目です。5人でも 予約 できます。", "5を 4に 直して ください。"],
+        "model": ["3行目です。10人でも 予約 できます。", "10を 8に 直して ください。"],
         "who": "tanaka",
-        "reply": ["本当ですね。4に 直します。", "見て くれて、ありがとう！"]
+        "reply": ["本当ですね。8に 直します。", "見て くれて、ありがとう！"]
       }
     }
   ]

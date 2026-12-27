@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { judgeIssue } from "@/lib/incident";
+import { initialIssue, judgeIssue } from "@/lib/incident";
 import {
   actualErrors,
   DEFAULT_VALUES,
@@ -137,5 +137,17 @@ describe("テスト：自分で 確かめる（docs/design/19_案件の構成.md
     expect(judgeIssue(TEST.issue, texts, "high").passed).toBe(true);
     expect(judgeIssue(TEST.issue, texts, "low").fix).toBe("priority");
     expect(judgeIssue(TEST.issue, { ...texts, title: "バグです" }, "middle").fix).toBe("title");
+  });
+  it("イシュー: テストから 入って いる 文は、その 欄の 決まりを 通る（学生は 題と 重要度だけ）", () => {
+    const texts = initialIssue(TEST.issue);
+    expect(texts.title).toBe("");
+    expect(texts.action).toContain("%input%");
+    expect(judgeIssue(TEST.issue, texts, "middle").items).toEqual({
+      title: false,
+      where: true,
+      action: true,
+      actual: true,
+      expected: true,
+    });
   });
 });

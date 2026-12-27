@@ -21,7 +21,7 @@ const ERR = "Error: listen EADDRINUSE: address already in use :::3000";
 const judge = (text: string) => judgeShitsumonRule(freeTexts(text, fields), fields);
 const FULL = [
   "ヘンディさん、今 お時間 よろしいですか。",
-  "Aobaの 予約の APIを 動かしたいです。",
+  "注文の APIを 動かしたいです。",
   "lsof を 試しましたが、次の エラーが 出ました。",
   ERR,
   "原因を 教えて いただけますか。",
@@ -46,6 +46,12 @@ describe("1つの 箱の 質問（aoba-port:ask）", () => {
     const r = judge(FULL);
     expect(Object.values(r.items).map((i) => i.status)).toEqual(["ok", "ok", "ok", "ok", "ok"]);
     expect(freePassed(r, free)).toBe(true);
+  });
+
+  it("前の 台本の「Aobaの 予約の API」と 書いた 質問も 合格の まま", () => {
+    const old = judge(FULL.replace("注文の APIを", "Aobaの 予約の APIを"));
+    expect(old.items.shitai!.status).toBe("ok");
+    expect(freePassed(old, free)).toBe(true);
   });
 
   it("山田さんの「動きません。」は 送れない。直す ことは core の 上から 1つ", () => {
@@ -75,7 +81,7 @@ describe("1つの 箱の 質問（aoba-port:ask）", () => {
   });
 
   it("したい ことが 無ければ「何を 動かしたいですか？」", () => {
-    const text = FULL.replace("Aobaの 予約の APIを 動かしたいです。\n", "");
+    const text = FULL.replace("注文の APIを 動かしたいです。\n", "");
     const r = judge(text);
     expect(pickFollow(r, text, free).ask).toBe("何を 動かしたいですか？");
   });

@@ -1,0 +1,149 @@
+{
+  "$comment": "外した ステージの 修了証に 出す「きょうの ことば」（2026-12-27 に 外した 6つ）。クリア済みの 人の 修了証を 残す ため。元の 台本は hokan/2026-12-27/ に ある。",
+  "words": {
+    "kintai": [
+      {
+        "word": "勤怠",
+        "en": "attendance record (work hours)"
+      },
+      {
+        "word": "出勤",
+        "en": "arriving at work / clock in"
+      },
+      {
+        "word": "退勤",
+        "en": "leaving work / clock out"
+      },
+      {
+        "word": "定時",
+        "en": "regular closing time"
+      }
+    ],
+    "stage3-adv": [
+      {
+        "word": "深掘り",
+        "en": "digging deeper: asking a follow-up question"
+      },
+      {
+        "word": "あいまい",
+        "en": "vague"
+      },
+      {
+        "word": "具体的",
+        "en": "concrete / specific"
+      },
+      {
+        "word": "理由",
+        "en": "reason"
+      },
+      {
+        "word": "確認",
+        "en": "check / confirm"
+      },
+      {
+        "word": "相談中",
+        "en": "still under discussion"
+      },
+      {
+        "word": "議事録",
+        "en": "meeting minutes"
+      }
+    ],
+    "toritsugi": [
+      {
+        "word": "取り次ぎ",
+        "en": "passing a call on to the right person"
+      },
+      {
+        "word": "少々",
+        "en": "a little (polite)"
+      },
+      {
+        "word": "保留",
+        "en": "putting a call on hold"
+      },
+      {
+        "word": "席を 外す",
+        "en": "to be away from one's desk"
+      },
+      {
+        "word": "折り返し",
+        "en": "calling back"
+      },
+      {
+        "word": "用件",
+        "en": "business matter / reason for calling"
+      }
+    ],
+    "yakusho": [
+      {
+        "word": "区役所",
+        "en": "ward office"
+      },
+      {
+        "word": "番号札",
+        "en": "number ticket"
+      },
+      {
+        "word": "申請書",
+        "en": "application form"
+      },
+      {
+        "word": "転入届",
+        "en": "moving-in notification"
+      },
+      {
+        "word": "在留カード",
+        "en": "residence card"
+      },
+      {
+        "word": "住民票",
+        "en": "certificate of residence"
+      }
+    ],
+    "ginko": [
+      {
+        "word": "口座",
+        "en": "bank account"
+      },
+      {
+        "word": "通帳",
+        "en": "bankbook"
+      },
+      {
+        "word": "暗証番号",
+        "en": "PIN"
+      },
+      {
+        "word": "印鑑",
+        "en": "personal seal"
+      },
+      {
+        "word": "振込",
+        "en": "bank transfer"
+      }
+    ],
+    "nenmatsu": [
+      {
+        "word": "年末調整",
+        "en": "year-end tax adjustment"
+      },
+      {
+        "word": "税金",
+        "en": "tax"
+      },
+      {
+        "word": "記録",
+        "en": "record"
+      },
+      {
+        "word": "訳",
+        "en": "translation"
+      },
+      {
+        "word": "源泉徴収票",
+        "en": "tax withholding slip"
+      }
+    ]
+  }
+}

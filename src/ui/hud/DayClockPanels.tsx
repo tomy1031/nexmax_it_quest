@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
 import { dayClockOfSave, stepMarks } from "@/app/day-clock";
+import { useStageOrder } from "@/app/use-stage-order";
 import { playActions, usePlay } from "@/stages/play-store";
 import { DayClock } from "@/ui/DayClock";
 import { RubyText } from "@/ui/RubyText";
@@ -21,7 +22,7 @@ function ClockOverlay({ mode }: { mode: "today" | "complete" }) {
   const stageId = usePlay((s) => s.stageId);
   const saved = useGame((s) => s.stages);
   const [ready, setReady] = useState(false);
-  const day = dayClockOfSave(stageId);
+  const day = dayClockOfSave(stageId, useStageOrder());
   const complete =
     mode === "complete" &&
     Boolean(
@@ -72,7 +73,7 @@ function ClockOverlay({ mode }: { mode: "today" | "complete" }) {
  */
 export function DayClockAfter({ stageId }: { stageId: string }) {
   const saved = useGame((s) => s.stages);
-  const day = dayClockOfSave(stageId);
+  const day = dayClockOfSave(stageId, useStageOrder());
   if (!day) return null;
   return (
     <div className="glass pop w-full max-w-[820px] rounded-[24px] px-4 py-2">

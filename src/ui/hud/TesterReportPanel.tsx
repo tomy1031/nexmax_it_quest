@@ -53,6 +53,7 @@ export function TesterReportPanel({
   hendyPersona,
   hendyVoice,
   canFinishAfterPass,
+  skipApproach = false,
   onBusyWait,
   onPassNext,
   onPassFinish,
@@ -64,6 +65,8 @@ export function TesterReportPanel({
   hendyPersona: string;
   hendyVoice: string;
   canFinishAfterPass: boolean;
+  /** 声かけは もう すんで いる（続けて 2つ目を 報告する とき）。すぐ 報告から 始める。 */
+  skipApproach?: boolean;
   onBusyWait: () => Promise<void>;
   onPassNext: () => void;
   onPassFinish: () => void;
@@ -74,7 +77,7 @@ export function TesterReportPanel({
 
   // ── 進行の 段階 ──
   const [step, setStep] = useState<"approach" | "approach-ok" | "busy-reply" | "live-report">(
-    "approach",
+    skipApproach ? "live-report" : "approach",
   );
 
   // ── Step 1: 声かけ判定（Gemini Decision 1） ──
@@ -92,7 +95,9 @@ export function TesterReportPanel({
   const [livePhase, setLivePhase] = useState<"listen" | "talking" | "judging" | "done">("listen");
   const [speaking, setSpeaking] = useState(false);
   const [heard, setHeard] = useState("");
-  const [hendyReply, setHendyReply] = useState(() => t("tester.hendyAsk"));
+  const [hendyReply, setHendyReply] = useState(() =>
+    t(skipApproach ? "tester.hendyAskNext" : "tester.hendyAsk"),
+  );
   const [grade, setGrade] = useState<BugReportJudgeResult | null>(null);
   const [tries, setTries] = useState(0);
   const [showModel, setShowModel] = useState(false);
@@ -223,6 +228,14 @@ export function TesterReportPanel({
       setLiveStatus("error");
     }
   }, [closeLive, hendyPersona, hendyVoice, runBugGrade]);
+
+  // 声かけを とばす ときは、開いた ときに つなぐ
+  const openOnMount = useRef(skipApproach);
+  useEffect(() => {
+    if (!openOnMount.current) return;
+    openOnMount.current = false;
+    void connectLive();
+  }, [connectLive]);
 
   // ── Step 1: 声かけ録音 開始 / 終了 ──
   const startApproach = useCallback(async () => {

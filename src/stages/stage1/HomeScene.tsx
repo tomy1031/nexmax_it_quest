@@ -15,14 +15,14 @@ import { ContactShadow, SunbeamPatch, WallAoStrip, WoodFloor } from "@/factory/w
 import { dateOfDay, gameDate, HIRE_DAY, sceneSeason } from "@/lib/season";
 import { useGame, useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
+import { redeliverDate } from "@/lib/yubin";
 import { Poster } from "@/factory/subway-parts";
 import { HomeUmbrellaStand } from "@/factory/rain-parts";
 import { EmsHomeExtras } from "@/stages/life/EmsHome";
 import { SONAE_ANCHORS, SONAE_SHOTS, SonaeHome } from "@/stages/life/SonaeHome";
-import { KurashiKami } from "@/stages/stage2/kurashi-office";
 import { TaifuHomeExtras } from "@/stages/life/TaifuHome";
 import { YubinHomeExtras } from "@/stages/life/YubinHome";
-import { EMS_BOX, EMS_HOME_ANCHORS, EMS_HOME_SHOTS } from "@/stages/life/yubinkyoku-parts";
+import { EMS_HOME_ANCHORS, EMS_HOME_SHOTS } from "@/stages/life/yubinkyoku-parts";
 import { YUBIN_HOME_ANCHORS, YUBIN_HOME_SHOTS } from "@/stages/life/yubin-parts";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
@@ -112,7 +112,7 @@ function homeDate(stageDay: string, shift: number): Date {
 
 /**
  * rain: 雨の 朝（ステージ「雨の 朝：電車が おくれる」）。目覚ましは 鳴らず、窓の 外は 雨。
- * yubin: 次の 日の 夜（ステージ「不在票と 再配達」。インターホン・配達の 人。src/stages/life/YubinHome.tsx）。
+ * yubin: 再配達を たのんだ 日の 夜（ステージ「不在票と 再配達」。インターホン・配達の 人。src/stages/life/YubinHome.tsx）。
  * 玄関に 傘立てを 置き、押すと 傘を 持つ（fx take-umbrella）。カレンダーは どの ステージでも その 日（台本の day）に なる。
  * night: 入社式の 前の 日の 夜（ステージ1の s00-yoru。地図の 画面で 行き方を 調べる。docs/design/21_行き方を調べる.md）。
  * ステージ1では、夜に 決めた 家を 出る 時間を 玄関の ドアの メモ（3D）に 出す（朝も 見える。必ず守るルール10）。
@@ -182,18 +182,21 @@ export function HomeScene({
   const stageDay = usePlay((s) => s.stageDay) ?? HIRE_DAY;
   // 地震の ステージの 家での そなえ: たんす・テレビ・電子レンジは SonaeHome が 出す（ゆれると 倒れる）
   const sonae = stageId === "bosai";
-  // カレンダーの 日: 前の 日の 夜は 入社式の 前の 日、再配達を 受け取る 夜は 次の 日、台風の 朝と 家での そなえは 2日 あと、健康診断の 前の日の 夜は お知らせの 3日 あと、ほかは その ステージの 日
+  // カレンダーの 日: 前の 日の 夜は 入社式の 前の 日、再配達を 受け取る 夜は 自分で えらんだ 日、台風の 朝と 家での そなえは 2日 あと、健康診断の 前の日の 夜は お知らせの 3日 あと、ほかは その ステージの 日
+  const redeliverOn = usePlay((s) => redeliverDate(s.vars));
   const today = homeDate(
     stageDay,
     stageId === "kenshin"
       ? 3
       : night
         ? -1
-        : yubin || stageId === "nenmatsu"
-          ? 1
-          : sonae || (rain && stageId === "taifu")
-            ? 2
-            : 0,
+        : yubin
+          ? 1 + redeliverOn
+          : stageId === "nenmatsu"
+            ? 1
+            : sonae || (rain && stageId === "taifu")
+              ? 2
+              : 0,
   );
   const winter = sceneSeason(stageDay) === "winter";
   const leaveAt = useGame((s) => s.leaveAt);
@@ -504,16 +507,6 @@ export function HomeScene({
       {yubin && <YubinHomeExtras />}
       {sonae && <SonaeHome />}
       {stageId === "ems" && <EmsHomeExtras />}
-      {stageId === "nenmatsu" && (
-        <>
-          <KurashiKami doc="nenmatsu-okasan" pos={EMS_BOX} approach={[-0.4, 0.1]} yaw={Math.PI} />
-          <WhySpot
-            why="nenmatsu-yaku"
-            position={[EMS_BOX[0] + 0.02, EMS_BOX[1] + 0.03, EMS_BOX[2] + 0.24]}
-            size={[0.3, 0.06, 0.12]}
-          />
-        </>
-      )}
       {stageId === "taifu" && !rain && <TaifuHomeExtras />}
       {stageId === "stage1" && leaveAt && !rain && !yubin && <LeaveNote time={leaveAt} />}
       {rain && (

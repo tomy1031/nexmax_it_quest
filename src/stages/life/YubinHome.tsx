@@ -22,7 +22,7 @@ import {
 } from "@/stages/life/yubin-parts";
 
 /**
- * 不在票と 再配達の ステージの 後半（次の 日の 夜。自分の 部屋。docs/design/08_ランチと飲み会.md §5-7）。
+ * 不在票と 再配達の ステージの 後半（再配達を たのんだ 日の 夜。自分の 部屋。docs/design/08_ランチと飲み会.md §5-7）。
  * ステージ1の 家（HomeScene）に yubin を わたすと、ここの 物が 足される（インターホン・配達の 人・封筒・キャッシュカード）。
  *
  * 台本との 約束:
@@ -74,7 +74,7 @@ export function YubinHomeExtras() {
       <Interactable
         id="intercom"
         approach={[1.4, -1.85]}
-        marker={[MONITOR[0], MONITOR[1] + 0.25, MONITOR[2] + 0.05]}
+        marker={[MONITOR[0], MONITOR[1] + 0.2, MONITOR[2] + 0.4]}
         disabled={waiting !== "click:intercom"}
       >
         <Monitor mode={st.monitor} />
@@ -259,8 +259,8 @@ function CashCard() {
   );
 }
 
-/** キャッシュカードの 面（作り物の 銀行）。郵便局の 窓口（HonninParts.tsx）でも 使う。 */
-export function CashFace({
+/** キャッシュカードの 面（作り物の 銀行）。 */
+function CashFace({
   width,
   height,
   emissive = false,

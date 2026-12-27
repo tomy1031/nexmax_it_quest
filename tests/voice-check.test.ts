@@ -47,7 +47,11 @@ describe("声の 見かた", () => {
       for (const step of talk.steps) {
         if (step.kind !== "answer" || !step.check || /[%（]/.test(step.hint)) continue;
         // 見本が「〜」の 空いた 形の ときは、空いた 所に 言葉を 入れて 言う
-        const said = step.hint.replace(/[「」]/g, "").replace("〜", BLANKS[talk.id] ?? "〜");
+        const said = step.hint
+          .replace(/[「」]/g, "")
+          .replace("〜", BLANKS[talk.id] ?? "〜")
+          .replace("〇曜日", "木曜日")
+          .replace("〇曜日", "金曜日");
         expect(repeatOk(said, step.check, step.need ?? 1), `${talk.id}: ${step.hint}`).toBe(true);
         expect(repeatOk(said.replace(/\s/g, ""), step.check, step.need ?? 1)).toBe(true);
       }

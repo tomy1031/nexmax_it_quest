@@ -81,11 +81,11 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   // 1. 最初は 3D「バーチャル空間 Osaka」球体マップが開く
   await expect(page.getByTestId("osaka-planet-screen")).toBeVisible();
   await expect(page.getByTestId("osaka-planet-canvas")).toBeVisible();
-  await expect(page.getByTestId("select-progress")).toContainText("2 / 68");
+  await expect(page.getByTestId("select-progress")).toContainText("2 / 63");
 
-  // 全 68 ステージが 案件ごとの 14 エリア（仕事 9・町の 生活 5。はじめての チケットと 自社開発を 足した）に 整理されている（docs/design/13_週ごとの並び.md §14）
+  // はじめから 出て いる 63 ステージ（給料明細は 隠して ある）が 案件ごとの 14 エリア（仕事 9・町の 生活 5。はじめての チケットと 自社開発を 足した）に 整理されている（docs/design/13_週ごとの並び.md §14）
   const all = await allSpots(page);
-  expect(all).toHaveLength(68);
+  expect(all).toHaveLength(63);
   expect(all.find((s) => s.id === "life")).toMatchObject({ cleared: true, locked: false });
   expect(all.find((s) => s.id === "konbini")).toMatchObject({ cleared: false, locked: true });
   // 入社の 日: ランチの あとは バグ探し（ステージ2）。セキュリティは 第3週の エリアなので まだ 開かない
@@ -233,11 +233,11 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e-screens/town3d-area2.png" });
 
-  // エリア3（たのまれた 仕事）→ 依頼・雨の 朝・質問・日報・勤怠
+  // エリア3（たのまれた 仕事）→ 依頼・雨の 朝・質問・日報・伝え方
   await page.getByTestId("area-tab-request").click();
   await expect
     .poll(() => areaSpotIds(page))
-    .toEqual(["irai", "ame", "shitsumon", "nippo", "kintai", "horenso"]);
+    .toEqual(["irai", "ame", "shitsumon", "nippo", "horenso"]);
   await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e-screens/town3d-area3.png" });
 
@@ -271,13 +271,13 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
     .poll(() => areaSpotIds(page))
     .toEqual(["ido-shiru", "ido-chosa", "ido-kikaku", "ido-compe", "ido-release"]);
 
-  // エリア7（町の 生活1。6けん）
+  // エリア7（町の 生活1。5けん）
   await page.getByTestId("area-tab-town1").click();
   await expect
     .poll(() => areaSpotIds(page))
-    .toEqual(["hanami", "life2", "nomikai", "kaerimichi", "heya", "yakusho"]);
-  await page.getByTestId("stage-tab-yakusho").click();
-  await expect(page.getByTestId("stage-card-yakusho")).toBeVisible();
+    .toEqual(["hanami", "life2", "nomikai", "kaerimichi", "heya"]);
+  await page.getByTestId("stage-tab-heya").click();
+  await expect(page.getByTestId("stage-card-heya")).toBeVisible();
   await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e-screens/town3d-area5.png" });
 
@@ -285,7 +285,7 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await page.getByTestId("area-tab-town2").click();
   await expect
     .poll(() => areaSpotIds(page))
-    .toEqual(["supermarket", "ginko", "hyakkin", "hanko", "gomi", "kyoto"]);
+    .toEqual(["supermarket", "hyakkin", "hanko", "gomi", "kyoto"]);
   await page.getByTestId("stage-tab-kyoto").click();
   await expect(page.getByTestId("stage-card-kyoto")).toBeVisible();
   await expect(page.getByTestId("stage-card-kyoto")).toContainText("クリアすると");
@@ -302,11 +302,9 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e-screens/town3d-area8.png" });
 
-  // 町の 生活4 → 国際郵便・神戸・給料明細・地震・台風・年末調整
+  // 町の 生活4 → 国際郵便・神戸・地震・台風
   await page.getByTestId("area-tab-town4").click();
-  await expect
-    .poll(() => areaSpotIds(page))
-    .toEqual(["ems", "kobe", "kyuryo", "bosai", "taifu", "nenmatsu"]);
+  await expect.poll(() => areaSpotIds(page)).toEqual(["ems", "kobe", "bosai", "taifu"]);
   await page.waitForTimeout(300);
   await page.screenshot({ path: "e2e-screens/town3d-area9.png" });
 

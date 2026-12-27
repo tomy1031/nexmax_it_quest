@@ -62,6 +62,7 @@ import {
   YUBIN_DONE_AT,
   type YubinState,
 } from "@/stages/life/yubin-state";
+import { REDELIVER_DATES, redeliverDate } from "@/lib/yubin";
 import { usePlay } from "@/stages/play-store";
 import { type PaintFloor, pool } from "@/stages/travel-art/drawing";
 import { Surface } from "@/stages/travel-art/surfaces";
@@ -285,14 +286,6 @@ export function YubinScene() {
       ))}
       {okihai && <OkihaiParts st={oki} />}
       {st.posuto === "open" && <mesh geometry={flyers} material={FLAT} raycast={() => null} />}
-      {!okihai && (
-        <WhySpot
-          why="kakitome-box"
-          position={[BOX_X, 0.9, FRONT_Z + 0.6]}
-          size={[0.9, 1.6, 0.3]}
-          markerUp={0.15}
-        />
-      )}
 
       {/* 宅配ボックス */}
       <mesh geometry={takuhai} material={FLAT} raycast={() => null} />
@@ -671,7 +664,7 @@ function SlipSpots() {
 function Phone() {
   const head = t("yubin.phone.done");
   const when = t("yubin.phone.when");
-  const date = t("yubin.date.0");
+  const date = t(REDELIVER_DATES[usePlay((s) => redeliverDate(s.vars))]!);
   const ref = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     if (ref.current)
@@ -688,6 +681,7 @@ function Phone() {
         height={0.48}
         ppm={1400}
         emissive
+        deps={[date]}
         fontText={head + when + date}
         draw={(ctx, w, h) => {
           const g = ctx.createLinearGradient(0, 0, 0, h);

@@ -4,6 +4,9 @@ import { useLocation } from "wouter";
 import { outfitEvent } from "@/lib/outfit";
 import { sceneDate } from "@/lib/season";
 import { dateLabel } from "@/lib/time-card";
+import { isStageHidden } from "@/app/stage-order";
+import { useWhyList } from "@/app/use-whys";
+import { useAppSettings } from "@/lib/app-settings";
 import { useGame } from "@/lib/store";
 import { experienceSkip, AME_DELAY_SECTION } from "@/lib/stage-experiences";
 import { mustStopAt } from "@/stages/lock-gate";
@@ -22,8 +25,9 @@ import { MemoList } from "@/ui/hud/MemoPanel";
 import { AvatarEditor } from "@/ui/hud/AvatarPanel";
 import { wornNow } from "@/stages/wear";
 import { TIPS, TipView } from "@/ui/hud/TipCard";
+import { TipShelf } from "@/ui/hud/TipShelf";
 import { useMarine } from "@/lib/marine";
-import { BASHO, isBasho, NAZE, whyById } from "@/lib/whys";
+import { isBasho, whyById } from "@/lib/whys";
 import { WordBook } from "@/ui/hud/WordBook";
 import { FoodBook } from "@/ui/hud/FoodMenu";
 import { SettingsScreen } from "@/app/SettingsScreen";
@@ -125,12 +129,9 @@ export function Menu({
     if (current.stageId !== "ame" || start !== current.sectionId || current.lock) return;
     if (blocked) return setSkipBlocked(true);
     const saved = useGame.getState().stages.ame;
-    const omitted = start === "a01-kasa" ? ["a01-kasa", "a02-street"] : ["a02-street"];
     useGame
       .getState()
-      .setSkippedExperiences("ame", [
-        ...new Set([...(saved?.skippedExperiences ?? []), ...omitted]),
-      ]);
+      .setSkippedExperiences("ame", [...new Set([...(saved?.skippedExperiences ?? []), start])]);
     const query = new URLSearchParams(window.location.search);
     query.set("from", AME_DELAY_SECTION);
     onClose();
@@ -153,7 +154,7 @@ export function Menu({
         className="veil pointer-events-auto absolute inset-0 z-30 grid place-items-center p-2"
         data-testid="menu"
       >
-        <CommuteGuide referenceOnly onDone={initialMap ? onClose : back} />
+        <CommuteGuide onDone={initialMap ? onClose : back} />
       </div>
     );
   }
@@ -213,7 +214,7 @@ export function Menu({
                 </div>
               )}
               <div className="grid grid-cols-3 gap-x-1 gap-y-3 sm:grid-cols-4">
-                {/* 受託の 案件の 資料（要求カード・要件定義書 など。作った あとで 出る） */}
+                {/* お客さまの 資料（要求カード・要件定義書 など。作った あとで 出る） */}
                 {APPS.filter((a) => a.id !== "marine" || marineGot.length > 0).map((a) => (
                   <AppIcon
                     key={a.id}
@@ -262,10 +263,12 @@ export function Menu({
                       <span className="text-cocoa font-bold">
                         <RubyText text={t("item.icoca-pass.detail")} />
                       </span>
-                      <span className="font-extrabold">
-                        <RubyText text={t("item.balance")} />: {balance.toLocaleString()}
-                        <RubyText text={t("tm.yen")} />
-                      </span>
+                      {balance > 0 && (
+                        <span className="font-extrabold">
+                          <RubyText text={t("item.balance")} />: {balance.toLocaleString()}
+                          <RubyText text={t("tm.yen")} />
+                        </span>
+                      )}
                     </div>
                   </div>
                 )}
@@ -289,13 +292,14 @@ export function Menu({
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   <WhyShelf onOpen={setOpenWhy} kind="basho" />
                   <WhyShelf onOpen={setOpenWhy} kind="why" />
+                  <TipShelf onOpen={setOpenTip} />
                   {tipsSeen.length === 0 && (
                     <p className="text-cocoa font-bold">
                       <RubyText text={t("menu.empty")} />
                     </p>
                   )}
                   {tipsSeen.map((id) =>
-                    TIPS[id] ? (
+                    TIPS[id] && !TIPS[id].shelf ? (
                       <button
                         key={id}
                         type="button"
@@ -409,14 +413,13 @@ function MenuTitle({ app }: { app: App }) {
  */
 function WhyShelf({ onOpen, kind }: { onOpen: (id: string) => void; kind: "why" | "basho" }) {
   const basho = kind === "basho";
-  const list = basho ? BASHO : NAZE;
+  const { list, found } = useWhyList(kind);
   const all = useGame((s) => s.whys);
-  const found = all.filter((w) => isBasho(w) === basho);
   return (
     <div
       className="cream-box col-span-full flex flex-col gap-2 rounded-[var(--r-box)] p-4"
       data-testid={basho ? "basho-shelf" : "why-shelf"}
-      data-found={found.length}
+      data-found={found}
     >
       <div className="flex flex-wrap items-baseline gap-x-3">
         <span className="text-lg font-extrabold">
@@ -424,9 +427,7 @@ function WhyShelf({ onOpen, kind }: { onOpen: (id: string) => void; kind: "why" 
           <RubyText text={t(basho ? "basho.label" : "why.label")} />
         </span>
         <span className="text-cocoa font-extrabold">
-          <RubyText
-            text={t(basho ? "basho.found" : "why.found", { n: found.length, all: list.length })}
-          />
+          <RubyText text={t(basho ? "basho.found" : "why.found", { n: found, all: list.length })} />
         </span>
       </div>
       <p className="text-cocoa text-sm font-bold">
@@ -434,7 +435,7 @@ function WhyShelf({ onOpen, kind }: { onOpen: (id: string) => void; kind: "why" 
       </p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {list.map((w) =>
-          found.includes(w.id) ? (
+          all.includes(w.id) ? (
             <button
               key={w.id}
               type="button"
@@ -459,12 +460,12 @@ function WhyShelf({ onOpen, kind }: { onOpen: (id: string) => void; kind: "why" 
 const CERT_SHELF: readonly { id: string; label: UiKey; retired?: boolean }[] = [
   { id: "stage1", label: "cert.stage" },
   { id: "stage2", label: "s2t.certStage" },
-  { id: "kintai", label: "kintai.certStage" },
+  { id: "kintai", label: "kintai.certStage", retired: true },
   { id: "horenso", label: "horenso.certStage" },
   { id: "yukyu", label: "yukyu.certStage" },
   { id: "toritsugi", label: "toritsugi.certStage", retired: true },
   { id: "stage3", label: "s2.certStage" },
-  { id: "stage3-adv", label: "meetAdv.certStage" },
+  { id: "stage3-adv", label: "meetAdv.certStage", retired: true },
   { id: "aoba-seiri", label: "seiri.certStage" },
   { id: "aoba-miseru", label: "miseru.certStage" },
   { id: "aoba-uchiawase", label: "uchiawase.certStage" },
@@ -495,8 +496,8 @@ const CERT_SHELF: readonly { id: string; label: UiKey; retired?: boolean }[] = [
   { id: "supermarket", label: "supermarket.certStage" },
   { id: "kusuri", label: "kusuri.certStage" },
   { id: "byoin", label: "byoin.certStage" },
-  { id: "yakusho", label: "yakusho.certStage" },
-  { id: "ginko", label: "ginko.certStage" },
+  { id: "yakusho", label: "yakusho.certStage", retired: true },
+  { id: "ginko", label: "ginko.certStage", retired: true },
   { id: "hyakkin", label: "hyakkin.certStage" },
   { id: "hanko", label: "hanko.certStage" },
   { id: "gomi", label: "gomi.certStage" },
@@ -510,7 +511,7 @@ const CERT_SHELF: readonly { id: string; label: UiKey; retired?: boolean }[] = [
   { id: "bosai", label: "bosai.certStage" },
   { id: "taifu", label: "taifu.certStage" },
   { id: "shucho", label: "shucho.certStage" },
-  { id: "nenmatsu", label: "nenmatsu.certStage" },
+  { id: "nenmatsu", label: "nenmatsu.certStage", retired: true },
   { id: "yubin", label: "yubin.certStage" },
   { id: "ems", label: "ems.certStage" },
   { id: "skillsheet", label: "skillsheet.certStage" },
@@ -537,6 +538,7 @@ const CERT_SHELF: readonly { id: string; label: UiKey; retired?: boolean }[] = [
 export function CertShelf() {
   const stages = useGame((s) => s.stages);
   const inkan = useGame((s) => s.inkan);
+  const openUntil = useAppSettings((s) => s.openUntil);
   const [open, setOpen] = useState<string | null>(null);
   if (open)
     return (
@@ -545,7 +547,10 @@ export function CertShelf() {
       </div>
     );
   // コースから 外した ステージ（retired）は、前に クリアした 人の たなに だけ 出す
-  const shelf = CERT_SHELF.filter((c) => !c.retired || stages[c.id]?.cleared);
+  // 先生が 隠した ステージも 同じ（まだの 人の たなに 空きを 出さない）
+  const shelf = CERT_SHELF.filter(
+    (c) => (!c.retired && !isStageHidden(openUntil, c.id)) || stages[c.id]?.cleared,
+  );
   const got = shelf.filter((c) => stages[c.id]?.cleared).length;
   return (
     <div className="flex flex-col gap-3" data-testid="cert-shelf" data-got={got}>

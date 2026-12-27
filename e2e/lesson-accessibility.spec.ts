@@ -30,13 +30,15 @@ test("スマホの『はじめる』は隠れず、ことばカードとNMChat�
 }, info) => {
   await prepare(page);
   await page.setViewportSize({ width: 360, height: 565 });
-  await page.goto("/stage/stage1?from=s02-nmchat&fast=1");
+  await page.goto("/stage/stage1?from=s00-yoru&fast=1");
+  // 日付と 時間の 札（前の 日の 夜）
+  await page.getByTestId("time-card-next").click({ timeout: 60_000 });
   const preview = page.getByTestId("word-preview");
   const start = page.getByTestId("word-preview-go");
   await expect(start).toBeInViewport({ ratio: 1, timeout: 60_000 });
   await expect(start).toBeDisabled();
   await expect(page.getByTestId("hud-menu")).toBeInViewport({ ratio: 1 });
-  const card = preview.getByTestId("word-preview-card-teikiken");
+  const card = preview.getByTestId("word-preview-card-nyushashiki");
   // ことばの 一覧を スクロールしても、はじめる ボタンは 下に 残る
   await card.scrollIntoViewIfNeeded();
   await expect(start).toBeInViewport({ ratio: 1 });
@@ -62,8 +64,13 @@ test("スマホの『はじめる』は隠れず、ことばカードとNMChat�
   await expect(start).toBeFocused();
   await page.keyboard.press("Space");
   await expect(preview).toHaveCount(0);
-  // 2026-12-21 #20 で s02-nmchat の重複説明セリフを削除したため、予告を閉じるとすぐ NMChat が開く
+  // 夜の 部屋の セリフを 進めると、NMChat が 開く
   const hint = page.getByTestId("nmchat-read-hint");
+  await expect(async () => {
+    const next = page.getByTestId("dialogue-next");
+    if (await next.isVisible()) await next.click({ timeout: 1000 });
+    await expect(page.getByTestId("nmchat")).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 60_000 });
   const close = page.getByTestId("nmchat-close");
   await expect(hint).toContainText("#onboarding");
   await expect(close).toHaveCount(0);
@@ -104,14 +111,14 @@ test("行き先の3段目は待っても自動で出ず、押すと開く。操�
 }, info) => {
   await prepare(page);
   // 1日目の ホーム（s08）は 2番線へ 案内する 形に なった（本体 #84）ので、
-  // 3段目を 押して 開く 目当ては、帰り道の ホーム（k02-board）で 確かめる。
-  await page.goto("/stage/kaerimichi?from=k02-board&fast=1");
+  // 3段目を 押して 開く 目当ては、帰り道の ホーム（k05b-board）で 確かめる。
+  await page.goto("/stage/kaerimichi?from=k05b-board&fast=1");
   await expect(page.getByTestId("word-preview-go")).toBeVisible({ timeout: 60_000 });
   await passWordPreview(page);
   const bubble = page.getByTestId("hint-bubble");
   const near = bubble.getByTestId("objective-near-toggle");
   // 電車が 来る 前の アナウンス（2026-12-22）を 聞いてから、目当てと ヒントが 出る
-  await expect(page.getByTestId("dialogue")).toContainText("長田", { timeout: 15_000 });
+  await expect(page.getByTestId("dialogue")).toContainText("あびこ", { timeout: 15_000 });
   await page.getByTestId("dialogue-next").click();
   await expect(near).toBeVisible({ timeout: 45_000 });
   await expect(bubble).toHaveAttribute("data-level", "2");

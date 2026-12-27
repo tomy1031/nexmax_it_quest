@@ -1,6 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { sort } from "./marine-common";
 import {
   STAGE_TEST_TIMEOUT,
   STAGE_TIME,
@@ -14,7 +13,7 @@ import { passHanasu, passNeon } from "./neon-common";
 /**
  * SES「帰社日」（docs/design/19_案件の構成.md §14）を 最初から 最後まで 通す。キーが 無い 人の 道（書いて 答える）。
  * 事務所に 戻る → エレベーターの 前で 松井社長に 短く 言えない → ヘンディさんに あいさつ → 同期の 田中さんの 質問に 自分の ことばで 答える（1回目は わざと 話して しまう）→
- * 会議室Aで ヘンディさんの 手本を 聞いて 順番の カードに 分ける → 報告（1文）→ りささんの 2つの 質問に 書いて 答える（1回目は 足りない）→
+ * 会議室Aで ヘンディさんの 手本を 聞く → 報告（1文）→ りささんの 質問に 書いて 答える（1回目は 足りない）→
  * スキルシートに 行が 1つ 増える（一言を 書く）→ ふりかえり（7まいを 分ける → 理由の 1文。1回目は から・ので が 無い）→
  * 夕方の エレベーターで 松井社長に 1分で 話す → 修了証。
  * 答えの 記録（先生の 画面）と、保存された 増えた 行も 確かめる。
@@ -200,12 +199,9 @@ test("SES 帰社日を キーが 無い 人の 道（書いて 答える）で �
           "talk:kisha-ev",
           "hanasu:tanaka",
           "listening-lines:houkoku-tehon",
-          "marine:houkoku-junban",
           "wrap-report:kisha-day",
           "talk:kisha-komatta",
-          "talk:kisha-sodan",
           "skillsheet:genba:neon-point",
-          "listening-lines:kisha-shacho",
           "furikaeri:ses",
           "neon:ichipun",
           "certificate:",
@@ -225,10 +221,8 @@ test("SES 帰社日を キーが 無い 人の 道（書いて 答える）で �
         const sent = (await page.evaluate(() => window.__fakeProgress?.answers ?? [])) as Ans[];
         const ids = sent.map((r) => `${r.item_id}:${r.result}`);
         expect(ids).toContain("wrap:kisha-day:one:ok");
-        for (const id of ["kisha-komatta", "kisha-sodan"]) {
-          const rows = sent.filter((r) => r.item_id.startsWith(`talk:${id}:`));
-          expect(rows.map((r) => r.result)).toEqual(["ng", "ok"]);
-        }
+        const rows = sent.filter((r) => r.item_id.startsWith("talk:kisha-komatta:"));
+        expect(rows.map((r) => r.result)).toEqual(["ng", "ok"]);
         expect(ids.some((x) => x.includes("sheet:genba-note:neon-point"))).toBe(true);
         expect(ids.some((x) => x.includes("furikaeri:ses:sort"))).toBe(true);
         expect(ids.filter((x) => x.startsWith("furikaeri:ses:reason"))).toEqual([
@@ -254,19 +248,9 @@ test("SES 帰社日を キーが 無い 人の 道（書いて 答える）で �
         await page.getByTestId("talk-write-check").click();
         await expect(page.getByTestId("talk-write-ok")).toBeVisible();
         await page.getByTestId("talk-write-next").click();
-      } else if (p.panel.id === "marine")
-        await sort(page, "houkoku-junban", "junban", { bug: "ketsuron" }, `${SHOTS}/${tag}-junban`);
-      else if (p.panel.id === "wrap-report") await writeReport(page, shot);
+      } else if (p.panel.id === "wrap-report") await writeReport(page, shot);
       else if (p.panel.id === "talk" && p.panel.mode === "kisha-komatta")
         await answerRisa(page, "komatta", "はい。", "資料が 多くて、大変でした。", shot);
-      else if (p.panel.id === "talk" && p.panel.mode === "kisha-sodan")
-        await answerRisa(
-          page,
-          "sodan",
-          "相談しました。",
-          "仕様書に 書いて いない ことを 相談しました。",
-          shot,
-        );
       else if (p.panel.id === "skillsheet") await addLine(page, shot);
       else if (p.panel.id === "furikaeri") await sortCards(page, shot);
       else throw new Error(`知らない 画面: ${key}`);
@@ -297,7 +281,6 @@ test("SES 帰社日を キーが 無い 人の 道（書いて 答える）で �
         ["12,000回", "mail-kazu"],
         ["下まで、1分です", "ev-yugata"],
         ["1つ 増えましたね", "risa-fueta"],
-        ["ビデオが 来て", "risa-next"],
       ] as const)
         if (text.includes(mark)) await shot(name, 1500);
       await quest(page, "advance");

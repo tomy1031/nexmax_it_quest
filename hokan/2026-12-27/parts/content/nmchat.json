@@ -1,0 +1,19 @@
+[
+  {
+    "path": "/channels[id=random]",
+    "value": {
+      "id": "random",
+      "name": "random",
+      "topic": "おしゃべりの 部屋",
+      "messages": [
+        {
+          "from": "nexmax",
+          "time": "7:30",
+          "lines": [
+            "今日の 大阪は 晴れです。"
+          ]
+        }
+      ]
+    }
+  }
+]

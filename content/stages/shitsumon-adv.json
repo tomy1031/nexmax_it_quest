@@ -29,7 +29,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "上級です。今日は 予約の APIです。"
+          "text": "上級です。今日は 注文の APIです。"
         },
         { "t": "say", "who": "nexmax", "pose": "guide", "text": "けさは、この APIは 動きました。" },
         {
@@ -62,7 +62,11 @@
       "words": ["kikikaesu", "shitsumon"],
       "beats": [
         { "t": "wear", "outfit": "office" },
-        { "t": "say", "who": "me", "text": "何が 動いて いるか、先輩と 確かめます。" },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "だれが 使って いるか、分かりません。"
+        },
         { "t": "objective", "text": "NMChatで ヘンディさんに 質問しよう" },
         { "t": "panel", "id": "shitsumon", "mode": "aoba-port:ask" },
         { "t": "clear-objective" },
@@ -94,7 +98,7 @@
           "t": "memo-add",
           "id": "shitsumon-adv-kata",
           "title": "聞き返しに 答える",
-          "text": "質問は 1つの メッセージに まとめる。聞き返されたら、すぐ 短く、分かりやすく 答える（いつから・何を 試したか・何を 変えたか）。自分だけで プログラムを 止めない。先輩と 確かめる。お礼には、どう 直したかも 書く。"
+          "text": "質問は 1つの メッセージに まとめる。聞き返されたら、すぐ 短く、分かりやすく 答える（いつから・何を 試したか・何を 変えたか）。自分の プログラムは 止めて いい。だれのか 分からない ときは、止めないで 聞く。お礼には、どう 直したかも 書く。"
         },
         { "t": "word-check" },
         {

@@ -47,10 +47,18 @@ const LEARNER_FILES = [
   "content/marine.json",
   "content/research.json",
   "content/manga-kashi.json",
+  // 生活の 紙（健康診断の お知らせ・レジの 計算など）。学生が 画面で 読む
+  ...dir("content/seikatsu"),
   ...dir("content/meetings"),
   ...dir("content/listenings"),
 ];
-const LEARNER_TEXTS = LEARNER_FILES.flatMap((f) => stringsOf(json(f)));
+/** 画面の 文（ui.json）の うち、学生が 見ない もの（先生の 画面・もう 無い 区役所と 銀行の 場面）。 */
+const NOT_STUDENT_UI = /^(admin|hw|rec|yakusho|ginko|kform|pin)\./;
+const LEARNER_TEXTS = LEARNER_FILES.flatMap((f) => {
+  if (f !== "content/ui.json") return stringsOf(json(f));
+  const { text } = json(f) as { text: Record<string, string> };
+  return Object.entries(text).flatMap(([k, v]) => (NOT_STUDENT_UI.test(k) ? [] : [v]));
+});
 
 describe("findGloss（文の 中の ことばを さがす）", () => {
   it("長い ことばを 先に 当てる", () => {
@@ -176,10 +184,23 @@ describe("content/words.json の ことば", () => {
   // （単語 セットの ことばは 授業で 配る ので、文に 出なくても よい。docs/design/04_ことばと読む補助.md §12）
   const NOT_IN_TEXT: string[] = [];
   const IN_SETS = new Set(WORD_SETS.flatMap((s) => s.words.map((w) => w.id)));
+  /** ヒントの 1段目で、ことばの カードとして 出る もの（場面の ladder.words）。 */
+  const IN_HINTS = new Set<string>();
+  const hintWords = (v: unknown): void => {
+    if (Array.isArray(v)) v.forEach(hintWords);
+    else if (v && typeof v === "object")
+      for (const [k, x] of Object.entries(v)) {
+        if (k === "ladder") (x as { words?: string[] }).words?.forEach((id) => IN_HINTS.add(id));
+        hintWords(x);
+      }
+  };
+  dir("content/stages").forEach((f) => hintWords(json(f)));
   it("どの ことばも、教材の 文の どこかで 当たる", () => {
     const found = new Set<string>();
     for (const text of LEARNER_TEXTS) for (const h of findGloss(text)) found.add(h.id);
-    const missing = WORDS.filter((w) => !found.has(w.id) && !IN_SETS.has(w.id)).map((w) => w.id);
+    const missing = WORDS.filter(
+      (w) => !found.has(w.id) && !IN_SETS.has(w.id) && !IN_HINTS.has(w.id),
+    ).map((w) => w.id);
     expect(missing).toEqual(NOT_IN_TEXT);
   });
 });

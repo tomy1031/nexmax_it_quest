@@ -3,13 +3,12 @@ import dressJson from "@content/dress-code.json";
 import type { DressCode } from "@/content/schema";
 import { playSfx } from "@/lib/audio";
 import { t } from "@/lib/t";
-import { dressReasonOk, judgeDays } from "@/lib/dress-code";
+import { judgeDays } from "@/lib/dress-code";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { IconCheck } from "@/ui/icons";
 import { GlossChips } from "@/ui/GlossChips";
 import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
-import { SpeakButton } from "@/ui/SpeakButton";
 import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 
 const DATA = dressJson as DressCode;
@@ -18,19 +17,15 @@ const DATA = dressJson as DressCode;
  * 服装の きまりの 謎解き（台本の panel "dress-code"。docs/design/12_1日目の流れ.md §1-2）。
  * ヘンディさんの きまりの 表を 読んで、カレンダーの 日に 服の カードを 置く（読む・考える 確認なので 選ぶ 形）。
  * 判定は はっきり（正解／不正解）。まちがえた 日には 1文の 理由と、次に する こと（表を もう一度 見る）を 出す。
- * 全部 正解なら、「なぜ その 服ですか」を 自分で 1文 書く（書く 練習。選ぶ 形に しない）。
  */
 export function DressCodePanel({ onDone }: { onDone: () => void }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [placed, setPlaced] = useState<Record<string, string | null>>({});
   const [result, setResult] = useState<Record<string, boolean | undefined> | null>(null);
-  const [phase, setPhase] = useState<"place" | "write" | "done">("place");
-  const [text, setText] = useState("");
-  const [writeNg, setWriteNg] = useState(false);
+  const [phase, setPhase] = useState<"place" | "done">("place");
 
   const cardOf = (id: string | null | undefined) => DATA.cards.find((c) => c.id === id);
   const allPlaced = DATA.days.every((d) => placed[d.id]);
-  const writeDay = DATA.days.find((d) => d.id === DATA.write.day);
 
   const put = (dayId: string) => {
     if (phase !== "place" || !picked) return;
@@ -45,7 +40,7 @@ export function DressCodePanel({ onDone }: { onDone: () => void }) {
     const ok = Object.values(r).every(Boolean);
     playSfx(ok ? "ok" : "ng");
     if (ok) {
-      window.setTimeout(() => setPhase("write"), 900);
+      window.setTimeout(() => setPhase("done"), 900);
     } else {
       // まちがえた 日の カードは 外す（もう一度 置く）
       setPlaced((p) => {
@@ -53,17 +48,6 @@ export function DressCodePanel({ onDone }: { onDone: () => void }) {
         for (const d of DATA.days) if (!r[d.id]) n[d.id] = null;
         return n;
       });
-    }
-  };
-
-  const send = () => {
-    if (dressReasonOk(text, DATA.write.keys)) {
-      playSfx("ok");
-      setWriteNg(false);
-      setPhase("done");
-    } else {
-      playSfx("ng");
-      setWriteNg(true);
     }
   };
 
@@ -250,71 +234,17 @@ export function DressCodePanel({ onDone }: { onDone: () => void }) {
           </div>
         )}
 
-        {phase !== "place" && writeDay && (
-          <section
-            className="pop cream-box flex flex-col gap-2 rounded-[1.6rem] p-4"
-            data-testid="dress-write"
-          >
-            <div className="flex items-center gap-2">
-              <span aria-hidden className="text-2xl">
-                <EmojiPic ch="✍️" />
-              </span>
-              <p className="flex-1 text-lg font-extrabold">
-                <RubyText text={DATA.write.prompt} /> <RubyText text={t("dress.write")} />
-              </p>
-              <SpeakButton
-                text={DATA.write.prompt}
-                who="hendy"
-                variant="icon"
-                testid="dress-speak"
-              />
-            </div>
-            <p className="text-base font-bold text-[#5c463a]">
-              <span className="tag tag-teal mr-2">
-                <RubyText text={t("dress.pattern")} />
-              </span>
-              <RubyText text={DATA.write.pattern} />
-            </p>
-            <textarea
-              className="input min-h-16 w-full text-lg"
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              disabled={phase === "done"}
-              data-testid="dress-input"
-            />
-            {writeNg && phase === "write" && (
-              <p className="say-ng" data-testid="dress-write-ng">
-                <RubyText text={t("dress.ng")} /> <RubyText text={DATA.write.ng} />
-              </p>
-            )}
-            {phase === "done" ? (
-              <div className="flex items-center justify-between gap-2">
-                <p className="stamp say-ok text-lg" data-testid="dress-write-ok">
-                  <RubyText text={DATA.write.ok} />
-                </p>
-                <button
-                  type="button"
-                  className="btn btn-primary min-h-14 px-8 text-xl"
-                  onClick={onDone}
-                  data-testid="dress-done"
-                >
-                  <RubyText text={t("dress.done")} />
-                </button>
-              </div>
-            ) : (
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  className="btn btn-primary min-h-14 px-8 text-xl"
-                  onClick={send}
-                  disabled={text.trim().length === 0}
-                  data-testid="dress-send"
-                >
-                  <RubyText text={t("dress.send")} />
-                </button>
-              </div>
-            )}
-          </section>
+        {phase === "done" && (
+          <div className="flex justify-end">
+            <button
+              type="button"
+              className="btn btn-primary min-h-14 px-8 text-xl"
+              onClick={onDone}
+              data-testid="dress-done"
+            >
+              <RubyText text={t("dress.done")} />
+            </button>
+          </div>
         )}
       </div>
     </div>
