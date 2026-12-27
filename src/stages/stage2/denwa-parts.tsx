@@ -450,11 +450,12 @@ export function DenwaParts({
           size={[0.25, 0.25, 0.25]}
         />
       )}
-      {/* 日本の なぜ？（電話の 横・会議中の 札の 横） */}
+      {/* 日本の なぜ？（電話の 横: 出る 前は「3コール」、保留を 押した あとの 場面は「保留」。会議中の 札の 横） */}
       {!adv && !toritsugi && (
         <>
           <WhySpot
-            why="denwa-3call"
+            key={sectionId === "s02-denwa" ? "denwa-3call" : "toritsugi-horyu"}
+            why={sectionId === "s02-denwa" ? "denwa-3call" : "toritsugi-horyu"}
             position={[DENWA_PHONE[0] + 0.35, 0.85, DENWA_PHONE[2]]}
             size={[0.25, 0.25, 0.25]}
           />
