@@ -76,7 +76,10 @@ import idoReleaseJson from "@content/stages/ido-release.json";
 import mitsumoriJson from "@content/stages/mitsumori.json";
 import youkenJson from "@content/stages/youken.json";
 import type { StageFile } from "@/content/schema";
-import { isDevTools } from "@/lib/env";
+import { isStageHidden } from "@/app/stage-order";
+import { useAppSettings } from "@/lib/app-settings";
+import { useAuth } from "@/lib/auth";
+import { isDevTools, isSupabaseConfigured } from "@/lib/env";
 import { t } from "@/lib/t";
 import { questEvents } from "@/stages/events";
 import { playActions, probes, usePlay } from "@/stages/play-store";
@@ -204,6 +207,19 @@ export default function StageScreen({ stageId }: { stageId: string }) {
   const params = useMemo(() => new URLSearchParams(search), [search]);
   const from = params.get("from") ?? undefined;
   const fast = isDevTools && params.get("fast") === "1";
+  // 先生が 隠した ステージ（05_先生の画面.md §15）。住所を 知って いても 入れない（管理者は 中を 見られる）
+  const isAdmin = useAuth((s) => s.isAdmin);
+  const openUntil = useAppSettings((s) => s.openUntil);
+  const hidden = !isAdmin && !fast && isStageHidden(openUntil, stageId);
+  useEffect(() => {
+    if (!hidden) return;
+    // 設定を まだ 読んで いない ときは 少し 待つ（先生が「表示」に した ステージを、開き直した 人から 閉じない）
+    const id = window.setTimeout(
+      () => navigate("/stages", { replace: true }),
+      openUntil === null && isSupabaseConfigured ? 3000 : 0,
+    );
+    return () => window.clearTimeout(id);
+  }, [hidden, openUntil, navigate]);
   const [gl] = useState(webglOk);
   // 修了証から次の仕事へ・体験を飛ばすときは、同じ Canvas のまま sceneKey が 1 に戻る。
   const [drawn, setDrawn] = useState<string | null>(null);
@@ -219,11 +235,11 @@ export default function StageScreen({ stageId }: { stageId: string }) {
   );
 
   useEffect(() => {
-    if (!stage || !gl) return;
+    if (!stage || !gl || hidden) return;
     const runner = new StageRunner({ stage, startSection: from, fast });
     void runner.run();
     return () => runner.stop();
-  }, [stage, from, fast, gl]);
+  }, [stage, from, fast, gl, hidden]);
 
   // テストと開発のための道具（ブラウザの自動操作から、クリックの代わりに合図を送る）
   useEffect(() => {
@@ -258,7 +274,7 @@ export default function StageScreen({ stageId }: { stageId: string }) {
     };
   }, [fast]);
 
-  if (!stage) return null;
+  if (!stage || hidden) return null;
   if (!gl) {
     return (
       <main className="grid h-full place-items-center p-6 text-center text-xl font-bold">

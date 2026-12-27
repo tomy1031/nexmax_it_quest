@@ -25,33 +25,45 @@ export interface DayClockDef {
   steps: readonly ClockStep[];
 }
 
-export const DAY_CLOCKS: readonly DayClockDef[] = data.days.map((d) => {
-  const steps = d.steps as Record<string, { time: string; img: string; labelKey: string }>;
-  const areas = d.areas as AreaTheme[];
-  return {
-    id: d.id,
-    dayKey: d.dayKey as UiKey,
-    areas,
-    steps: STAGE_ORDER.filter((n) => areas.includes(n.area)).map((node) => {
-      const s = steps[node.save];
-      return {
-        node,
-        time: s?.time ?? "",
-        img: s ? `img/ui/flow/${s.img}.webp` : null,
-        labelKey: (s?.labelKey ?? node.labelKey) as UiKey,
-      };
-    }),
-  };
-});
+const daysOf = (order: readonly StageNode[]): readonly DayClockDef[] =>
+  data.days.map((d) => {
+    const steps = d.steps as Record<string, { time: string; img: string; labelKey: string }>;
+    const areas = d.areas as AreaTheme[];
+    return {
+      id: d.id,
+      dayKey: d.dayKey as UiKey,
+      areas,
+      steps: order
+        .filter((n) => areas.includes(n.area))
+        .map((node) => {
+          const s = steps[node.save];
+          return {
+            node,
+            time: s?.time ?? "",
+            img: s ? `img/ui/flow/${s.img}.webp` : null,
+            labelKey: (s?.labelKey ?? node.labelKey) as UiKey,
+          };
+        }),
+    };
+  });
+
+/** 元の 並びの 時計。 */
+export const DAY_CLOCKS: readonly DayClockDef[] = daysOf(STAGE_ORDER);
 
 /** その ステージ（保存の id）が 入って いる 日の 時計。無ければ undefined。 */
-export function dayClockOfSave(save: string): DayClockDef | undefined {
-  return DAY_CLOCKS.find((d) => d.steps.some((s) => s.node.save === save));
+export function dayClockOfSave(
+  save: string,
+  order: readonly StageNode[] = STAGE_ORDER,
+): DayClockDef | undefined {
+  return daysOf(order).find((d) => d.steps.some((s) => s.node.save === save));
 }
 
 /** その エリアが 入って いる 日の 時計。 */
-export function dayClockOfArea(area: AreaTheme): DayClockDef | undefined {
-  return DAY_CLOCKS.find((d) => d.areas.includes(area));
+export function dayClockOfArea(
+  area: AreaTheme,
+  order: readonly StageNode[] = STAGE_ORDER,
+): DayClockDef | undefined {
+  return daysOf(order).find((d) => d.areas.includes(area));
 }
 
 export type StepMark = "done" | "now" | "later";

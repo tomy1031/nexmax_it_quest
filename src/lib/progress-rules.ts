@@ -114,13 +114,16 @@ export function toPayload(p: Pending): ProgressPayload {
 
 // ── 今日は ここまで ──
 
+/** ステージの 並びと 隠す ステージの キー（src/app/stage-order.ts の stageLayoutOf）。値は 保存の id を「.」で つなぐ。 */
+const LAYOUT_KEY = /^(?:hidden-stages|order-[a-z0-9]{1,30})$/;
+
 /** DB の open_until を 決まった 形（ステージ id → 場面 id）に そろえる。変な 値は 捨てる。 */
 export function cleanOpenUntil(v: unknown): Record<string, string> {
   if (!v || typeof v !== "object" || Array.isArray(v)) return {};
   const out: Record<string, string> = {};
   for (const [k, s] of Object.entries(v as Record<string, unknown>)) {
-    if (/^[a-z0-9-]{1,40}$/.test(k) && typeof s === "string" && /^[a-z0-9-]{1,60}$/.test(s))
-      out[k] = s;
+    if (typeof s !== "string" || !/^[a-z0-9-]{1,40}$/.test(k)) continue;
+    if ((LAYOUT_KEY.test(k) ? /^[a-z0-9.-]{1,900}$/ : /^[a-z0-9-]{1,60}$/).test(s)) out[k] = s;
   }
   return out;
 }

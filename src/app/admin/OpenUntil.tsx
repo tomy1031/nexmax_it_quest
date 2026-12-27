@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
 import { ADMIN_STAGES } from "@/app/admin/stages";
 import { AREA_OPEN_VALUE, AREAS, areaOpenKey } from "@/app/stage-order";
-import { fetchOpenUntil, saveOpenUntil, useAppSettings, type SaveResult } from "@/lib/app-settings";
+import {
+  fetchOpenUntil,
+  patchOpenUntil,
+  useAppSettings,
+  type SaveResult,
+} from "@/lib/app-settings";
 import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
 
@@ -28,10 +33,12 @@ export function OpenUntil() {
 
 function OpenUntilForm({ initial }: { initial: Record<string, string> }) {
   const [value, setValue] = useState<Record<string, string>>(initial);
+  const [touched, setTouched] = useState<Record<string, true>>({});
   const [state, setState] = useState<"idle" | "saving" | SaveResult>("idle");
 
   const pick = (stageId: string, sectionId: string) => {
     setState("idle");
+    setTouched((v) => ({ ...v, [stageId]: true }));
     setValue((v) => {
       const next = { ...v };
       if (sectionId) next[stageId] = sectionId;
@@ -42,6 +49,7 @@ function OpenUntilForm({ initial }: { initial: Record<string, string> }) {
 
   const toggleArea = (key: string, on: boolean) => {
     setState("idle");
+    setTouched((v) => ({ ...v, [key]: true }));
     setValue((v) => {
       const next = { ...v };
       if (on) next[key] = AREA_OPEN_VALUE;
@@ -52,7 +60,10 @@ function OpenUntilForm({ initial }: { initial: Record<string, string> }) {
 
   const save = async () => {
     setState("saving");
-    setState(await saveOpenUntil(value));
+    // この 画面で 変えた キーだけを 書く（ステージの 並びの 設定を 前の 値に もどさない）
+    const patch: Record<string, string | null> = {};
+    for (const k of Object.keys(touched)) patch[k] = value[k] ?? null;
+    setState(await patchOpenUntil(patch));
   };
 
   const message: UiKey | null =

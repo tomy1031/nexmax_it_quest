@@ -4,6 +4,8 @@ import { useLocation } from "wouter";
 import { outfitEvent } from "@/lib/outfit";
 import { sceneDate } from "@/lib/season";
 import { dateLabel } from "@/lib/time-card";
+import { isStageHidden } from "@/app/stage-order";
+import { useAppSettings } from "@/lib/app-settings";
 import { useGame } from "@/lib/store";
 import { experienceSkip, AME_DELAY_SECTION } from "@/lib/stage-experiences";
 import { mustStopAt } from "@/stages/lock-gate";
@@ -537,6 +539,7 @@ const CERT_SHELF: readonly { id: string; label: UiKey; retired?: boolean }[] = [
 export function CertShelf() {
   const stages = useGame((s) => s.stages);
   const inkan = useGame((s) => s.inkan);
+  const openUntil = useAppSettings((s) => s.openUntil);
   const [open, setOpen] = useState<string | null>(null);
   if (open)
     return (
@@ -545,7 +548,10 @@ export function CertShelf() {
       </div>
     );
   // コースから 外した ステージ（retired）は、前に クリアした 人の たなに だけ 出す
-  const shelf = CERT_SHELF.filter((c) => !c.retired || stages[c.id]?.cleared);
+  // 先生が 隠した ステージも 同じ（まだの 人の たなに 空きを 出さない）
+  const shelf = CERT_SHELF.filter(
+    (c) => (!c.retired && !isStageHidden(openUntil, c.id)) || stages[c.id]?.cleared,
+  );
   const got = shelf.filter((c) => stages[c.id]?.cleared).length;
   return (
     <div className="flex flex-col gap-3" data-testid="cert-shelf" data-got={got}>

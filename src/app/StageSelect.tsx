@@ -5,17 +5,17 @@ import { shopWordCount } from "@/lib/word-places";
 import { wordById } from "@/lib/words";
 import { areaProgress, isAreasNight, type AreaTheme, type TownArea } from "@/three/town-layout";
 import {
-  AREAS,
   areaOfTab,
+  areasOf,
   classOpenAreas,
   initialAreaOf,
   initialTabOf,
   lockedTextOf,
-  STAGE_ORDER,
   stageStates,
   type StageTab,
 } from "@/app/stage-order";
 import { dayClockOfArea, stepMarks } from "@/app/day-clock";
+import { useStageOrder } from "@/app/use-stage-order";
 import { fetchOpenUntil, useAppSettings } from "@/lib/app-settings";
 import { DayClock } from "@/ui/DayClock";
 import { AdvancedStageCard } from "@/app/AdvancedStageCard";
@@ -262,9 +262,6 @@ function stagePathCoords(count: number): { x: number; y: number }[] {
   }));
 }
 
-/** URL の ?area= で 開ける エリア（src/app/stage-order.ts の AREAS）。 */
-const VALID_AREAS: readonly AreaTheme[] = AREAS.map((a) => a.id);
-
 /**
  * エリア選択（ぐるぐる回せる 3D「バーチャル空間 Osaka」球体マップ）→
  * ステージ選択（nanobanana イラスト背景 ＋ 3D アバター ＋ ステージ道 ＋ 右の詳細カード）。
@@ -439,7 +436,10 @@ function StageSelectView() {
     void fetchOpenUntil();
   }, []);
   const classOpen = useMemo(() => classOpenAreas(openUntil), [openUntil]);
-  const states = stageStates(savedStages, unlockParam, classOpen);
+  // 先生が 管理者の 画面で 決めた 並び（隠した ステージは 出さない。05_先生の画面.md §15）
+  const order = useStageOrder();
+  const areas = useMemo(() => areasOf(order), [order]);
+  const states = stageStates(savedStages, unlockParam, classOpen, order);
   const isOpen = (tab: StageTab) => states.find((s) => s.node.tab === tab)?.open ?? false;
   const stage2Open = isOpen(2);
   const securityOpen = isOpen("security");
@@ -521,19 +521,21 @@ function StageSelectView() {
 
   const searchParams = useMemo(() => new URLSearchParams(search), [search]);
   const areaQuery = searchParams.get("area") as AreaTheme | null;
-  const startInArea =
-    Boolean(areaQuery && VALID_AREAS.includes(areaQuery)) || searchParams.get("view") === "area";
+  // URL の ?area= で 開ける エリア
+  const validArea = areaQuery && areas.some((a) => a.id === areaQuery) ? areaQuery : null;
+  const startInArea = Boolean(validArea) || searchParams.get("view") === "area";
   const [view, setView] = useState<"planet" | "area">(() => (startInArea ? "area" : "planet"));
   // はじめは 始めて いる いちばん 後ろの エリアと、その エリアで 次に 遊ぶ ステージを 開く（?area= が あれば その エリア）
-  const [activeArea, setActiveArea] = useState<AreaTheme>(() =>
-    areaQuery && VALID_AREAS.includes(areaQuery) ? areaQuery : initialAreaOf(states),
-  );
+  const [activeArea, setActiveArea] = useState<AreaTheme>(() => validArea ?? initialAreaOf(states));
   const [tab, setTab] = useState<StageTab>(() =>
-    initialTabOf(
-      states,
-      areaQuery && VALID_AREAS.includes(areaQuery) ? areaQuery : initialAreaOf(states),
-    ),
+    initialTabOf(states, validArea ?? initialAreaOf(states)),
   );
+  // 先生の 設定が あとから 届いて、選んで いた ステージが 隠れた・ほかの エリアへ 動いた とき
+  if (!states.some((s) => s.node.tab === tab && s.node.area === activeArea)) {
+    const area = areas.some((a) => a.id === activeArea) ? activeArea : initialAreaOf(states);
+    if (area !== activeArea) setActiveArea(area);
+    setTab(initialTabOf(states, area));
+  }
   const [pickedArea, setPickedArea] = useState<AreaTheme | null>(null);
   const [focusedArea, setFocusedArea] = useState<AreaTheme | null>(null);
   const [enteringArea, setEnteringArea] = useState<AreaTheme | null>(null);
@@ -572,7 +574,7 @@ function StageSelectView() {
   };
 
   // 町の エリアと 建物（並び・開く 条件は src/app/stage-order.ts の データ 1か所）
-  const townAreas: TownArea<StageTab>[] = AREAS.map((area) => ({
+  const townAreas: TownArea<StageTab>[] = areas.map((area) => ({
     ...area,
     spots: states
       .filter((s) => s.node.area === area.id)
@@ -620,7 +622,7 @@ function StageSelectView() {
       review ? (states.find((state) => state.node.tab === id)?.node.save ?? null) : null,
     );
     setTab(id);
-    setActiveArea(areaOfTab(id));
+    setActiveArea(areaOfTab(id, order));
     setView("area");
   };
 
@@ -652,7 +654,7 @@ function StageSelectView() {
   }, [activeArea, view]);
 
   // 今の エリアの 日の 時計（無い エリアでは 出さない）
-  const activeDay = dayClockOfArea(activeArea);
+  const activeDay = dayClockOfArea(activeArea, order);
 
   const selectArea = (areaId: AreaTheme) => {
     playSfx("click");
@@ -1409,7 +1411,7 @@ function StageSelectView() {
                   <DayClock
                     day={activeDay}
                     marks={stepMarks(activeDay, savedStages)}
-                    selected={STAGE_ORDER.find((n) => n.tab === tab)?.save}
+                    selected={order.find((n) => n.tab === tab)?.save}
                     onPick={(step) => selectStage(step.node.tab)}
                     testid="select-day-clock"
                   />
@@ -3721,6 +3723,7 @@ function StageTicketCard({
   onHover: (on: boolean) => void;
   go: (section?: string) => void;
 }) {
+  const order = useStageOrder();
   const [, navigate] = useLocation();
   const progress = useGame((s) => s.stages[stageId]);
   const { reviewFor, setReviewFor } = useContext(StageReviewContext);
@@ -3817,7 +3820,7 @@ function StageTicketCard({
         {!unlocked && (
           <p className="text-ink flex items-center gap-2 text-base leading-relaxed font-extrabold">
             <GameIcon name="lock" className="h-7 w-7 shrink-0" />
-            <RubyText text={lockedTextOf(stageNo as StageTab) ?? ""} />
+            <RubyText text={lockedTextOf(stageNo as StageTab, order) ?? ""} />
           </p>
         )}
         <StagePlayControls stageId={stageId} unlocked={unlocked} onPlay={go} onHover={onHover}>

@@ -146,6 +146,21 @@ export async function saveOpenUntil(v: Record<string, string>): Promise<SaveResu
 }
 
 /**
+ * 「今日は ここまで」の 設定の 一部だけを 変える（null の キーは 消す）。同じ 欄を 使う 画面が 2つ あるので
+ * （場面の 止める 所・ステージの 並び）、いちばん 新しい 値を 読んでから、変えた キーだけを 書く。
+ */
+export async function patchOpenUntil(
+  patch: Readonly<Record<string, string | null>>,
+): Promise<SaveResult> {
+  const next = { ...((await fetchOpenUntil(4000)) ?? {}) };
+  for (const [k, v] of Object.entries(patch)) {
+    if (v === null) delete next[k];
+    else next[k] = v;
+  }
+  return saveOpenUntil(next);
+}
+
+/**
  * 先生の パスワードの しるしを 読み直す（学生が パスワードを 入れた とき。先生が あとから 決めても 効くように）。
  * 読めない ときは 前に 読んだ 値。列が まだ DB に 無い ときは ""（パスワードは 使えない）。
  */

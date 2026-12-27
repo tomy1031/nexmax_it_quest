@@ -284,30 +284,164 @@ const defIndex = (a: AreaTheme) => AREA_DEFS.findIndex((x) => x.id === a);
 export const roadOf = (a: AreaTheme): Road => AREA_DEFS[defIndex(a)]?.road ?? "work";
 
 /**
- * 並び（エリアの 順。同じ エリアの 中は LINES の 順）。after は ここで 作る:
- * 仕事は 1つ 前の 仕事（先頭は null）、町の 生活は [gate]。
+ * はじめから 隠して おく ステージ（管理者の 画面で まだ 決めて いない とき）。
+ * kyuryo: 「給料が 低い」と いう 印象を 残したく ない ため、いったん 隠す（tomy さん 2026-12-27）。
  */
-function buildOrder(lines: readonly Line[]): StageNode[] {
+export const DEFAULT_HIDDEN: readonly string[] = ["kyuryo"];
+
+/** 管理者が 決めた 並びと、隠す ステージ（保存の id）。areas に 無い エリアは 元の 並び。 */
+export interface StageLayout {
+  hidden: ReadonlySet<string>;
+  areas: Readonly<Partial<Record<AreaTheme, readonly string[]>>>;
+}
+
+/**
+ * 並びと 隠す ステージは、「今日は ここまで」と 同じ 設定（itquest_settings.open_until）に 入れる（DB の 列を 足さない）。
+ * キー「hidden-stages」・値「kyuryo.ems」（1つも 隠さない ときは「none」）、キー「order-エリアの id」・値「kobe.ems.bosai」。
+ */
+export const HIDDEN_STAGES_KEY = "hidden-stages";
+export const areaOrderKey = (id: AreaTheme) => `order-${id}`;
+const NONE = "none";
+
+/** 設定から 並びと 隠す ステージを 取り出す（知らない id・仕事と 生活を またぐ 移動・2回 出た id は 捨てる）。 */
+export function stageLayoutOf(openUntil: Readonly<Record<string, string>> | null): StageLayout {
+  const raw = openUntil?.[HIDDEN_STAGES_KEY];
+  const known = new Map(LINES.map((l) => [l.save, l]));
+  const hidden = new Set(
+    raw === undefined ? DEFAULT_HIDDEN : raw.split(".").filter((id) => known.has(id)),
+  );
+  const areas: Partial<Record<AreaTheme, readonly string[]>> = {};
+  const used = new Set<string>();
+  for (const a of AREA_DEFS) {
+    const v = openUntil?.[areaOrderKey(a.id)];
+    if (v === undefined) continue;
+    const list = v.split(".").filter((id) => {
+      const l = known.get(id);
+      if (!l || used.has(id) || roadOf(l.area) !== a.road) return false;
+      used.add(id);
+      return true;
+    });
+    areas[a.id] = list;
+  }
+  return { hidden, areas };
+}
+
+/** 並びと 隠す ステージを 設定の 形に する（元と 同じ エリアは 書かない）。null の キーは 消す。 */
+export function stageLayoutEntries(layout: {
+  hidden: Iterable<string>;
+  areas: Readonly<Record<string, readonly string[]>>;
+}): Record<string, string | null> {
+  const hidden = [...layout.hidden];
+  const out: Record<string, string | null> = {
+    [HIDDEN_STAGES_KEY]: hidden.length > 0 ? hidden.join(".") : NONE,
+  };
+  for (const a of AREA_DEFS) {
+    const now = layout.areas[a.id] ?? [];
+    const base = LINES.filter((l) => l.area === a.id).map((l) => l.save);
+    out[areaOrderKey(a.id)] =
+      now.join(".") === base.join(".") ? null : now.length > 0 ? now.join(".") : NONE;
+  }
+  return out;
+}
+
+/** 管理者の 並びに した LINES。並びに 入って いない ステージ（あとから 足した 物）は、元の 並びの すぐ 前の ステージの 後ろに 入れる。 */
+function arrange(layout: StageLayout): Line[] {
+  const at = new Map(LINES.map((l) => [l.save, l]));
+  const placed = new Set(Object.values(layout.areas).flatMap((v) => v ?? []));
+  const out: Line[] = [];
+  for (const a of AREA_DEFS) {
+    const base = LINES.filter((l) => l.area === a.id);
+    const list = layout.areas[a.id];
+    if (!list) {
+      out.push(...base.filter((l) => !placed.has(l.save)));
+      continue;
+    }
+    const ids = [...list];
+    base.forEach((l, i) => {
+      if (placed.has(l.save)) return;
+      const before = base
+        .slice(0, i)
+        .reverse()
+        .find((b) => ids.includes(b.save));
+      ids.splice(before ? ids.indexOf(before.save) + 1 : 0, 0, l.save);
+    });
+    out.push(...ids.map((id) => ({ ...at.get(id)!, area: a.id })));
+  }
+  return out;
+}
+
+/**
+ * 並び（エリアの 順。同じ エリアの 中は lines の 順）。after は ここで 作る:
+ * 仕事は 1つ 前の 仕事（先頭は null）、町の 生活は [gate]。
+ * 隠した ステージは 並びから 抜き、その 後ろの 仕事と、それを gate に して いた 生活は、1つ 前の 見える 仕事に つなぐ。
+ */
+function buildOrder(lines: readonly Line[], hidden: ReadonlySet<string> = new Set()): StageNode[] {
   const sorted = lines
     .map((l, i) => ({ l, i }))
     .sort((a, b) => defIndex(a.l.area) - defIndex(b.l.area) || a.i - b.i)
     .map((x) => x.l);
   let prevWork: StageTab | null = null;
-  return sorted.map((l): StageNode => {
+  const gateNow = new Map<StageTab, StageTab | null>();
+  const out: StageNode[] = [];
+  for (const l of sorted) {
     const road = roadOf(l.area);
-    if (road === "life") return { ...l, road, after: l.gate === undefined ? null : [l.gate] };
+    if (road === "life") {
+      if (hidden.has(l.save)) continue;
+      const gate = l.gate === undefined ? undefined : (gateNow.get(l.gate) ?? undefined);
+      const node: StageNode = { ...l, road, after: gate === undefined ? null : [gate] };
+      if (gate === undefined) delete node.gate;
+      else node.gate = gate;
+      out.push(node);
+      continue;
+    }
     const after = prevWork === null ? null : [prevWork];
-    if (!l.optionalExperience) prevWork = l.tab;
-    return { ...l, road, after };
-  });
+    const seen = !hidden.has(l.save);
+    if (seen && !l.optionalExperience) prevWork = l.tab;
+    gateNow.set(l.tab, seen ? l.tab : prevWork);
+    if (seen) out.push({ ...l, road, after });
+  }
+  return out;
 }
 
+/** 管理者の 画面で 並べる 一覧（エリアごとの 保存の id。隠した ステージも 入れる）。 */
+export function stageListOf(layout: StageLayout): Record<AreaTheme, string[]> {
+  const out = Object.fromEntries(AREA_DEFS.map((a) => [a.id, [] as string[]])) as Record<
+    AreaTheme,
+    string[]
+  >;
+  for (const l of arrange(layout)) out[l.area].push(l.save);
+  return out;
+}
+
+/** 元の 並び（隠す ステージも 入れた、全部の ステージ）。先生の 画面・名前を 引く 所で 使う。 */
 export const STAGE_ORDER: readonly StageNode[] = buildOrder(LINES);
 
+/** 学生に 見せる 並び（管理者が 決めた 並びで、隠した ステージを 抜いた 物）。 */
+export function stageOrderFor(
+  openUntil: Readonly<Record<string, string>> | null,
+): readonly StageNode[] {
+  const layout = stageLayoutOf(openUntil);
+  return buildOrder(arrange(layout), layout.hidden);
+}
+
+/** その ステージ（上級も）を 隠して いるか。 */
+export function isStageHidden(
+  openUntil: Readonly<Record<string, string>> | null,
+  save: string,
+): boolean {
+  const { hidden } = stageLayoutOf(openUntil);
+  const node = LINES.find((l) => l.save === save || l.adv === save);
+  return Boolean(node && hidden.has(node.save));
+}
+
 /** 画面に 出す エリア（ステージの ある エリアだけ。札の「エリアN」は この 順に 付ける）。 */
-export const AREAS: readonly AreaDef[] = AREA_DEFS.filter((a) =>
-  STAGE_ORDER.some((n) => n.area === a.id),
-).map((a, i) => ({ ...a, badgeKey: BADGE_KEYS[i] ?? BADGE_KEYS[BADGE_KEYS.length - 1]! }));
+export function areasOf(order: readonly StageNode[]): readonly AreaDef[] {
+  return AREA_DEFS.filter((a) => order.some((n) => n.area === a.id)).map((a, i) => ({
+    ...a,
+    badgeKey: BADGE_KEYS[i] ?? BADGE_KEYS[BADGE_KEYS.length - 1]!,
+  }));
+}
+export const AREAS: readonly AreaDef[] = areasOf(STAGE_ORDER);
 
 /**
  * 先生が 授業で 開いた エリア（docs/design/05_先生の画面.md §13）。「今日は ここまで」と 同じ 設定（itquest_settings.open_until）に、
@@ -458,7 +592,7 @@ export function legacyOpenSaves(saved: SavedStages): Set<string> {
   return open;
 }
 
-const areaIndex = (a: AreaTheme) => AREAS.findIndex((x) => x.id === a);
+const areaIndex = defIndex;
 
 /**
  * 全部の ステージの 開く・クリア・次の 様子を 出す。
@@ -501,7 +635,9 @@ export function stageStates(
     const started = isStarted(node);
     const byAfter =
       node.road === "life"
-        ? node.gate !== undefined && (indexOf.get(node.gate) ?? Infinity) <= furthestWork
+        ? node.gate === undefined
+          ? node.after === null
+          : (indexOf.get(node.gate) ?? Infinity) <= furthestWork
         : node.after === null || node.after.some((tab) => isCleared(byTab.get(tab)));
     const open =
       unlockAll ||
@@ -528,14 +664,14 @@ export function stageStates(
  * 次に 遊ぶ ステージが それより 後ろの エリアに あれば、そちらを 開く（迷わない。先生が 開いた エリア・町の 生活も）。
  */
 export function initialAreaOf(states: readonly StageState[]): AreaTheme {
-  let best = 0;
+  let best = Math.max(0, areaIndex(states[0]?.node.area ?? "join"));
   for (const s of states) {
     if (s.started && s.node.road === "work" && !s.node.optionalExperience)
       best = Math.max(best, areaIndex(s.node.area));
   }
   const next = states.find((s) => s.next);
   if (next && areaIndex(next.node.area) > best) return next.node.area;
-  return AREAS[best]!.id;
+  return AREA_DEFS[best]!.id;
 }
 
 /** はじめに 選ぶ ステージ: その エリアの 次に 遊ぶ ステージ → まだ クリアして いない 開いた ステージ → 始めた 最後の ステージ → 先頭。 */
@@ -550,15 +686,18 @@ export function initialTabOf(states: readonly StageState[], area: AreaTheme): St
 }
 
 /** ステージの 画面の id から エリアを 引く。 */
-export function areaOfTab(tab: StageTab): AreaTheme {
-  return STAGE_ORDER.find((n) => n.tab === tab)?.area ?? AREAS[0]!.id;
+export function areaOfTab(tab: StageTab, order: readonly StageNode[] = STAGE_ORDER): AreaTheme {
+  return order.find((n) => n.tab === tab)?.area ?? AREAS[0]!.id;
 }
 
 /** ロックの 札の 文（「ランチを クリアすると 開きます。」）。番号の ある 仕事は「ステージ2」と 呼ぶ。 */
-export function lockedTextOf(tab: StageTab): string | null {
-  const after = STAGE_ORDER.find((n) => n.tab === tab)?.after?.[0];
+export function lockedTextOf(
+  tab: StageTab,
+  order: readonly StageNode[] = STAGE_ORDER,
+): string | null {
+  const after = order.find((n) => n.tab === tab)?.after?.[0];
   if (after === undefined) return null;
-  const node = STAGE_ORDER.find((n) => n.tab === after);
+  const node = order.find((n) => n.tab === after);
   if (!node) return null;
   const name = typeof after === "number" ? `${t("select.stage")}${after}` : t(node.labelKey);
   return t("select.lockedAfter", { name });
