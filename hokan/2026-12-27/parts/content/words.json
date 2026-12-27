@@ -143,5 +143,291 @@
       "example": "本人確認の ため、在留カードを 見せました。",
       "exampleEn": "I showed my residence card to prove who I am."
     }
+  },
+  {
+    "path": "/words[id=akashingo]",
+    "value": {
+      "id": "akashingo",
+      "word": "赤信号",
+      "icon": "🔴",
+      "img": "akashingo.webp",
+      "easy": "「止まって ください」の 信号です。",
+      "en": "red light",
+      "kind": "life",
+      "jlpt": "N4",
+      "used": {
+        "text": "赤信号でも、緑の 矢印の 方向へは 車が 進めます。",
+        "where": "豆知識",
+        "en": "Even on a red light, cars can go in the direction of the green arrow."
+      },
+      "example": "赤信号の ときは 止まって 待ちます。",
+      "exampleEn": "When the light is red, stop and wait."
+    }
+  },
+  {
+    "path": "/words[id=kongo]",
+    "value": {
+      "id": "kongo",
+      "word": "今後",
+      "icon": "⏭️",
+      "img": "kongo.webp",
+      "easy": "これから 先の ことです。",
+      "en": "from now on",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "今後の ことは、冨永先生から お話が あります。",
+        "where": "入社初日",
+        "en": "Tominaga-sensei will talk about what happens from now on."
+      },
+      "example": "今後の 仕事の 予定を 確認します。",
+      "exampleEn": "I will check the upcoming work schedule."
+    }
+  },
+  {
+    "path": "/words[id=monshinhyo]",
+    "value": {
+      "id": "monshinhyo",
+      "word": "問診票",
+      "icon": "📋",
+      "easy": "診察の 前に、自分の 症状を 書く 紙です。",
+      "en": "medical questionnaire",
+      "kind": "life",
+      "jlpt": "N1",
+      "used": {
+        "text": "初めての 方は、問診票を お願いします。",
+        "where": "病院",
+        "en": "If this is your first visit, please fill out the medical questionnaire."
+      },
+      "example": "問診票に、名前と 症状を 書きます。",
+      "img": "monshinhyo.webp",
+      "exampleEn": "I write my name and symptoms on the medical questionnaire."
+    }
+  },
+  {
+    "path": "/words[id=bangofuda]",
+    "value": {
+      "id": "bangofuda",
+      "word": "番号札",
+      "icon": "🎫",
+      "img": "bangofuda.webp",
+      "easy": "順番を 待つ ための、番号が 書いて ある 紙です。",
+      "en": "number ticket (for waiting your turn)",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "番号札・申込書・暗証番号、ぜんぶ できました。",
+        "where": "銀行",
+        "en": "Number ticket, application form, and PIN—you finished them all."
+      },
+      "example": "入口の 機械で 番号札を 取って 待ちます。",
+      "exampleEn": "I take a number ticket from the machine at the entrance and wait."
+    }
+  },
+  {
+    "path": "/words[id=senmonka]",
+    "value": {
+      "id": "senmonka",
+      "word": "専門家",
+      "forms": [
+        "専門"
+      ],
+      "icon": "🏅",
+      "img": "senmonka.webp",
+      "easy": "1つの 仕事を とても くわしく 知って いる 人です。",
+      "en": "specialist / expert",
+      "kind": "work",
+      "jlpt": "N3",
+      "used": {
+        "text": "薬剤師さんは、薬の 専門家です。どの 薬が いいか、相談 できます。",
+        "where": "豆知識",
+        "en": "Pharmacists are medicine specialists. You can ask them which medicine is best."
+      },
+      "example": "分からない ことは 専門家に 相談します。",
+      "exampleEn": "I consult an expert about things I don't understand."
+    }
+  },
+  {
+    "path": "/words[id=gekkyu]",
+    "value": {
+      "id": "gekkyu",
+      "word": "月給",
+      "icon": "💰",
+      "img": "gekkyu.webp",
+      "easy": "1か月 働いて、会社から もらう お金です。",
+      "en": "monthly salary",
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "募集の ページで 月給を 確認します。"
+    }
+  },
+  {
+    "path": "/words[id=funiki]",
+    "value": {
+      "id": "funiki",
+      "word": "雰囲気",
+      "icon": "☀️",
+      "img": "funiki.webp",
+      "easy": "その 部屋や 会社の、あたたかい・しずか などの 空気です。",
+      "en": "atmosphere / vibe",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "ネクストメイクは 明るい 雰囲気の 会社です。",
+      "exampleEn": "NextMake is a company with a bright atmosphere."
+    }
+  },
+  {
+    "path": "/words[id=torihiki]",
+    "value": {
+      "id": "torihiki",
+      "word": "取引",
+      "icon": "🤝",
+      "img": "torihiki.webp",
+      "easy": "お金や 物を やりとり する ことです。",
+      "en": "transaction (giving or receiving money or goods)",
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "銀行の 取引の 記録が 通帳に 残ります。",
+      "exampleEn": "Records of bank transactions remain in the bankbook."
+    }
+  },
+  {
+    "path": "/words[id=kinmusaki]",
+    "value": {
+      "id": "kinmusaki",
+      "word": "勤務先",
+      "icon": "🏢",
+      "img": "kinmusaki.webp",
+      "easy": "自分が 働いて いる 会社の ことです。",
+      "en": "workplace / employer",
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "申込書に 勤務先の 会社の 名前を 書きます。",
+      "exampleEn": "I write my employer's company name on the application form."
+    }
+  },
+  {
+    "path": "/words[id=jukyochi]",
+    "value": {
+      "id": "jukyochi",
+      "word": "住居地",
+      "forms": [
+        "住居"
+      ],
+      "icon": "🏠",
+      "img": "jukyochi.webp",
+      "easy": "いま 住んで いる 場所・住所の ことです。",
+      "en": "residential address",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "不正解。「住居地」の 所を 読みましょう。",
+        "where": "区役所",
+        "en": "Incorrect. Let's read the 'Residential Address' section."
+      },
+      "example": "在留カードの うらに 住居地が 書かれます。",
+      "exampleEn": "Your residential address is written on the back of your residence card."
+    }
+  },
+  {
+    "path": "/words[id=ozara]",
+    "value": {
+      "id": "ozara",
+      "word": "大皿",
+      "icon": "🍽️",
+      "img": "ozara.webp",
+      "easy": "みんなで 分けて 食べる、大きな お皿です。",
+      "en": "large shared platter",
+      "kind": "life",
+      "jlpt": "N3",
+      "used": {
+        "text": "大皿の 料理は、取り皿に 同じくらい 分けます。",
+        "where": "豆知識",
+        "en": "Divide the food from the large shared platter evenly onto small plates."
+      },
+      "example": "大皿の サラダを 取り皿に 分けます。",
+      "exampleEn": "I serve the salad from the large platter onto small plates."
+    }
+  },
+  {
+    "path": "/words[id=more]",
+    "value": {
+      "id": "more",
+      "word": "もれ",
+      "icon": "💧",
+      "easy": "要るのに、忘れて いる 物です。",
+      "en": "omission",
+      "kind": "work",
+      "jlpt": "N1",
+      "example": "もれが ないか 確かめます。",
+      "exampleEn": "I check that nothing is missing."
+    }
+  },
+  {
+    "path": "/words[id=waku]",
+    "value": {
+      "id": "waku",
+      "word": "枠",
+      "icon": "🖼️",
+      "easy": "まわりを 線で かこんだ 所です。",
+      "en": "frame / box",
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "枠に カードを 置きます。",
+      "exampleEn": "I put the card in the box."
+    }
+  },
+  {
+    "path": "/words[id=ryoukin]",
+    "value": {
+      "id": "ryoukin",
+      "word": "料金",
+      "icon": "💴",
+      "easy": "使う ときに はらう お金です。",
+      "en": "fee / charge",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "サーバーの 料金は 毎月 かかります。",
+      "exampleEn": "The server fee is charged every month."
+    }
+  },
+  {
+    "path": "/words[id=misumoru]",
+    "value": {
+      "id": "misumoru",
+      "word": "見積もる",
+      "forms": [
+        "見積もります",
+        "見積もって",
+        "見積もった",
+        "見積もりました"
+      ],
+      "icon": "🧮",
+      "easy": "どの くらい かかるか、先に 考えて 出します。",
+      "en": "to estimate",
+      "kind": "work",
+      "jlpt": "N1",
+      "example": "足す ときは、もう一度 見積もります。",
+      "exampleEn": "When we add something, we estimate again."
+    }
+  },
+  {
+    "path": "/words[id=honnin-kakunin]",
+    "value": {
+      "id": "honnin-kakunin",
+      "word": "本人確認",
+      "icon": "🪪",
+      "easy": "「わたしが その 人です」と、カードなどで 見せる ことです。",
+      "en": "identity check",
+      "kind": "life",
+      "jlpt": "N2",
+      "used": {
+        "text": "だから、本人確認の 物を 見せます。",
+        "where": "郵便局の 窓口",
+        "en": "So you show something that proves who you are."
+      },
+      "example": "本人確認の ため、在留カードを 見せました。",
+      "exampleEn": "I showed my residence card to prove who I am."
+    }
   }
 ]
