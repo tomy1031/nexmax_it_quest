@@ -78,7 +78,7 @@ describe("会社の AIと 働く（docs/design/31_AIと働く.md）", () => {
 
   it("先輩に 話す: 見本は 通り、わけが ない 文は 通らない", () => {
     const tells = RENRAKU_TELLS.filter((x) => x.id.startsWith("ai-"));
-    expect(tells).toHaveLength(5);
+    expect(tells).toHaveLength(4);
     for (const { id, tell } of tells) {
       const heard = tell.model.join(" ");
       const all = (s: string) => Object.fromEntries(tell.fields.map((f) => [f.id, s]));

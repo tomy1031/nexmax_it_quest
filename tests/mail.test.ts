@@ -128,6 +128,18 @@ describe("おわびの メール", () => {
     ).toEqual({ kind: "field", id: "owabi" });
   });
 
+  it("はじめから 入って いる 欄（件名・宛名・名乗り・結び）は、そのままで ○", () => {
+    const first = initialMailTexts(owabi, () => "", "ソク");
+    expect(first.nanori).toBe("ネクストメイクの ソクです。");
+    expect(owabi.fields.filter((f) => !f.given).map((f) => f.id)).toEqual([
+      "owabi",
+      "hokoku",
+      "korekara",
+    ]);
+    const { items } = judgeMailRule(first, owabi);
+    for (const f of owabi.fields.filter((x) => x.given)) expect(items[f.id], f.id).toBe("ok");
+  });
+
   it("これからの ことが 無いと ✕。ふつうの 形は ていねいの ✕（です・ますを 学生が 直す）", () => {
     expect(judgeMailRule({ ...OK, korekara: "" }, owabi).items.korekara).toBe("missing");
     const plain = judgeMailRule(

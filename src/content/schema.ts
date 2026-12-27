@@ -1028,7 +1028,7 @@ export const pullRequest = z.object({
         miss: learnerText,
       }),
     )
-    .min(2),
+    .min(1),
   /** レビューの コメントは 学生が 自分で 書く。keywords は 組ごとに どれか 1つ 入って いれば よい。 */
   comment: z.object({
     ask: learnerText,
@@ -1214,6 +1214,8 @@ export const mailField = z.object({
   good: z.array(z.array(z.string().min(1)).min(1)),
   /** はじめから 入れて おく 学生の 文（保存の 名前。team-rule = 障害の あとに 足した 1行。無ければ 空）。学生は 直せる。 */
   prefill: z.string().min(1).optional(),
+  /** はじめから 入って いる 文（学生は 書かない。%name% は 学生の 名前）。must も 通る 文に する。 */
+  given: learnerText.optional(),
   /** 入って いたら ✕に する ことば（空白は 数えない）。「直して いません」など、反対の 意味を 通さない。 */
   reject: z.array(z.string().min(1)).optional(),
   check: z.string().min(1),
@@ -2591,7 +2593,9 @@ export const renrakuPost = renrakuTitle.extend({
   channel: z.string().min(1),
   time: z.string().regex(/^\d{2}:\d{2}$/),
   context: z.string().min(1),
-  /** だれに・何が あったか・何を して ほしいか（3つの 部分）。 */
+  /** 先に 入って いる 行（あれば、学生は その つづきだけを 書く）。 */
+  given: z.array(learnerText).min(1).optional(),
+  /** だれに・何が あったか・何を して ほしいか（学生が 書く 部分）。 */
   fields: z.array(shitsumonField).min(1),
   /** 3回 うまく いかなかった ときに 出す 見本（あれば「つぎへ 進む」も 出る。無ければ 今までと 同じ）。 */
   model: z.array(learnerText).min(1).optional(),
@@ -3057,6 +3061,8 @@ const incidentField = z.object({
   keywords: keywordGroups,
   reject: z.array(z.string().min(1)).optional(),
   fix: learnerText,
+  /** はじめから 入って いる 文（あれば 学生は 書かない。テストの「%input%」は 学生が 入れた 物に なる）。 */
+  given: learnerText.optional(),
 });
 const issuePriority = z.enum(["high", "middle", "low"]);
 /** イシューを 書く 欄（題・4つの 欄・重要度と 理由）。本番の エラー（incident）と テスト（content/test.json）で 同じ 形。 */
@@ -3083,8 +3089,8 @@ const incidentStep = z.object({ device: incidentDevice, text: learnerText, ok: z
 
 /**
  * 本番の サイト（作り物）で 起きた エラー 1つ。台本の panel "incident" の mode は「id:repro」「id:issue」「id:verify」。
- * repro: 幅を 変えて 押し、どんな ときに 起きるかを 確かめる（読む 確認なので 選択式で よい）。
- * issue: 題・4つの 欄・重要度の 理由を 学生が 書く（選択式に しない）。重要度を 選ぶのは「決める」だけ。
+ * repro: 幅を 変えて 押し、どんな ときに 起きるかを 自分で 確かめる。
+ * issue: 題と 重要度の 理由を 学生が 書く（given の ある 欄は はじめから 入って いる）。
  * verify: 直した あと、両方の 幅で 押せる ことを 確かめる。
  */
 export const incident = z.object({
@@ -3116,12 +3122,8 @@ export const incident = z.object({
     ask: learnerText,
     hint: learnerText,
     steps: z.array(incidentStep).min(2),
-    question: z.object({
-      ask: learnerText,
-      options: z.array(z.object({ text: learnerText, correct: z.boolean().optional() })).min(2),
-      ok: learnerText,
-      miss: learnerText,
-    }),
+    /** 全部の 幅で 押した あとに 出す 分かった こと。 */
+    done: learnerText,
   }),
   issue: incidentIssue,
   verify: z.object({
@@ -3144,12 +3146,6 @@ export const incidentsFile = z.object({
 export const testFieldId = z.enum(["name", "date", "time", "people", "phone", "memo"]);
 export type TestFieldId = z.infer<typeof testFieldId>;
 const testOutcome = z.enum(["ok", "error"]);
-/** 行動の 判断の 1つ（ok は 正解。verdict は 判定の 文）。 */
-const testChoiceOption = z.object({
-  text: learnerText,
-  ok: z.boolean().optional(),
-  verdict: learnerText,
-});
 /** 予約の 確認ページに 出す 1人分（作り物。名前は だれでも ない 名前、電話は 000 で 始まる）。 */
 const testPerson = z.object({
   name: learnerText,
@@ -3247,7 +3243,8 @@ export const testFile = z.object({
     closed: learnerText,
     stopped: learnerText,
     seen: learnerText,
-    choice: z.object({ ask: learnerText, options: z.array(testChoiceOption).length(3) }),
+    /** ほかの 人の 予約が 見えた あと。学生が 自分で 閉じるか、番号を もっと 変えるか（選択肢は 出さない）。 */
+    mieta: z.object({ ask: learnerText, close: learnerText, more: learnerText, ok: learnerText }),
     markAsk: learnerText,
     markOk: learnerText,
     tometaAsk: learnerText,

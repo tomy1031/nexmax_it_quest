@@ -199,7 +199,8 @@
           "min": 2,
           "must": ["エラー", "予約", "ボタン", "おわび", "お詫び", "不具合", "障害", "報告"],
           "good": [],
-          "check": "Is the [subject] a short, clear email subject line that says this email is about the reservation button error (an apology or report about it)?"
+          "check": "Is the [subject] a short, clear email subject line that says this email is about the reservation button error (an apology or report about it)?",
+          "given": "予約の ボタンの エラーに ついて"
         },
         {
           "id": "atena",
@@ -212,7 +213,8 @@
             ["Aoba", "AOBA", "aoba", "あおば", "アオバ", "株式会社"],
             ["山本", "やまもと"]
           ],
-          "check": "Is the [atena] a correct business-email addressee line: the client's company name (Aoba) and the person's name (Yamamoto) followed by -sama (様), not -san?"
+          "check": "Is the [atena] a correct business-email addressee line: the client's company name (Aoba) and the person's name (Yamamoto) followed by -sama (様), not -san?",
+          "given": "Aoba株式会社 山本様"
         },
         {
           "id": "nanori",
@@ -222,7 +224,8 @@
           "min": 4,
           "must": ["です", "申します", "と申し", "でございます"],
           "good": [["ネクストメイク", "ねくすとめいく", "NextMake", "nextmake"]],
-          "check": "Does the [nanori] sentence politely introduce the writer with their company name (ネクストメイク) and their own name (for example ending in desu or to moushimasu)?"
+          "check": "Does the [nanori] sentence politely introduce the writer with their company name (ネクストメイク) and their own name (for example ending in desu or to moushimasu)?",
+          "given": "ネクストメイクの %name%です。"
         },
         {
           "id": "owabi",
@@ -308,7 +311,8 @@
           "min": 4,
           "must": ["お願い", "おねがい"],
           "good": [["いたします", "申し上げます"]],
-          "check": "Is the [musubi] a proper polite closing line of a Japanese business email (yoroshiku onegai itashimasu is best; yoroshiku onegai shimasu is a little less formal)?"
+          "check": "Is the [musubi] a proper polite closing line of a Japanese business email (yoroshiku onegai itashimasu is best; yoroshiku onegai shimasu is a little less formal)?",
+          "given": "よろしく お願いいたします。"
         }
       ],
       "casual": [

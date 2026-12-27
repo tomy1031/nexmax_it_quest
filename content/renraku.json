@@ -857,78 +857,8 @@
         "context": "During testing before release, the new employee found that changing the number at the end of the reservation confirmation page address shows another person's reservation (name and phone). They already reported it to Hendy. Now they write a short message to the team chat channel so that nobody opens the confirmation page until it is fixed.",
         "fields": [
           {
-            "id": "dare",
-            "label": "① だれに",
-            "frame": "〇〇、",
-            "polite": false,
-            "need": [
-              {
-                "anyOf": ["みなさん", "皆さん", "みんな", "全員", "各位"],
-                "fix": "はじめに「みなさん、」と 書きましょう。"
-              }
-            ],
-            "check": "Does it address everyone in the team (minasan)?"
-          },
-          {
-            "id": "nani",
-            "label": "② 何が あったか",
-            "frame": "〜で、〜が 見えます。",
-            "polite": true,
-            "need": [
-              {
-                "anyOf": [
-                  "確認ページ",
-                  "確認の ページ",
-                  "確認",
-                  "かくにん",
-                  "ページ",
-                  "1023",
-                  "１０２３",
-                  "予約",
-                  "よやく"
-                ],
-                "fix": "どの ページか（確認ページ）を 書きましょう。"
-              },
-              {
-                "anyOf": [
-                  "ほかの",
-                  "他の",
-                  "別の",
-                  "べつの",
-                  "ほかの 人",
-                  "人の",
-                  "ひとの",
-                  "お客",
-                  "おきゃく",
-                  "個人情報",
-                  "こじんじょうほう"
-                ],
-                "fix": "だれの 予約か（ほかの 人）を 書きましょう。"
-              },
-              {
-                "anyOf": [
-                  "見え",
-                  "みえ",
-                  "見られ",
-                  "みられ",
-                  "見ました",
-                  "みました",
-                  "出ました",
-                  "でました",
-                  "出て",
-                  "でて",
-                  "表示",
-                  "見えます",
-                  "みえます"
-                ],
-                "fix": "何が あったか（見えます）を 書きましょう。"
-              }
-            ],
-            "check": "Does it say that other people's reservations can be seen on the confirmation page?"
-          },
-          {
             "id": "onegai",
-            "label": "③ して ほしい こと",
+            "label": "して ほしい こと",
             "frame": "〜ないで ください。",
             "polite": true,
             "need": [
@@ -953,40 +883,20 @@
           }
         ],
         "replies": [
-          {
-            "who": "okuda",
-            "time": "14:21",
-            "text": "分かりました。開きません！"
-          },
-          {
-            "who": "risa",
-            "time": "14:22",
-            "text": "教えて くれて、ありがとう ございます。"
-          },
-          {
-            "who": "hendy",
-            "time": "14:23",
-            "text": "今、確認ページを 止めました。"
-          }
+          { "who": "okuda", "time": "14:21", "text": "分かりました。開きません！" },
+          { "who": "risa", "time": "14:22", "text": "教えて くれて、ありがとう ございます。" },
+          { "who": "hendy", "time": "14:23", "text": "今、確認ページを 止めました。" }
         ],
         "reactions": [
-          {
-            "emoji": "👍",
-            "who": ["hendy", "okuda", "risa"]
-          },
-          {
-            "emoji": "🙏",
-            "who": ["matsui"]
-          }
+          { "emoji": "👍", "who": ["hendy", "okuda", "risa"] },
+          { "emoji": "🙏", "who": ["matsui"] }
         ],
         "ladder": {
           "words": ["kojin-joho", "renraku"],
-          "look": {
-            "target": "renraku-post-fields",
-            "text": "下の 3つの 型を 見ましょう。"
-          },
+          "look": { "target": "renraku-post-fields", "text": "上の 文の つづきを 書きます。" },
           "near": "直る まで、みんなに 何を しないで ほしいか 書きましょう。"
-        }
+        },
+        "given": ["みなさん、確認ページの ことです。", "今、ほかの 人の 予約が 見えます。"]
       }
     },
     {
@@ -2546,73 +2456,6 @@
             "text": "はじめに、使っても いいかを 聞きます。"
           },
           "near": "「〜ても いいですか」で 聞きます。"
-        }
-      }
-    },
-    {
-      "id": "ai-test",
-      "persona": "You are Hendy, a kind senior engineer at a small IT company in Osaka.",
-      "tell": {
-        "title": "ヘンディさんに 話す",
-        "to": "hendy",
-        "situation": "AIの テスト項目を 直しました。何を、なぜ 直したかを 話しましょう。",
-        "skip": true,
-        "context": "A new employee asked the company AI to add test items for a reservation form. Two expected results were wrong: a 20 character name is allowed (the limit is up to 20), and the memo is optional so it can be empty. They fixed them and now explain at least one of them to the senior Hendy.",
-        "fields": [
-          {
-            "id": "nani",
-            "label": "① AIの まちがい",
-            "frame": "〜の 期待が ちがいました。",
-            "polite": true,
-            "need": [
-              {
-                "anyOf": ["名前", "なまえ", "20", "メモ", "めも"],
-                "fix": "どの 項目かを 言いましょう（名前か メモ）。"
-              },
-              {
-                "anyOf": ["ちが", "違", "まちが", "間違", "エラー", "ではなく", "じゃなく"],
-                "fix": "どう だったかを 言いましょう（ちがいました）。"
-              }
-            ],
-            "check": "Does it say which expected result was wrong (the 20 character name or the empty memo)?"
-          },
-          {
-            "id": "wake",
-            "label": "② 直した わけ",
-            "frame": "〜ので、〜ました。",
-            "polite": true,
-            "need": [
-              {
-                "anyOf": ["ので", "から", "ため"],
-                "fix": "わけを「〜ので」で 言いましょう。"
-              },
-              {
-                "anyOf": [
-                  "直",
-                  "なお",
-                  "変",
-                  "かえ",
-                  "もど",
-                  "修正",
-                  "しゅうせい",
-                  "しました",
-                  "書きました"
-                ],
-                "fix": "自分が した ことも 言いましょう（直しました）。"
-              }
-            ],
-            "check": "Does it give a reason based on the design document and say that they fixed it?"
-          }
-        ],
-        "model": ["メモの 期待が ちがいました。", "メモは 任意なので、直しました。"],
-        "reply": ["はい、設計書の とおりですね。", "AIは「まで」を よく まちがえます。"],
-        "ladder": {
-          "words": ["riyu", "kitai"],
-          "look": {
-            "target": "renraku-situation",
-            "text": "設計書と ちがう 項目が 2つ ありました。1つ 話せば いいです。"
-          },
-          "near": "どの 項目か、設計書に どう 書いて あるかを 言います。"
         }
       }
     },

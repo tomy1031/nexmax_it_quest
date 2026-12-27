@@ -1048,7 +1048,7 @@ async function main() {
         for (const [stage, id, tell] of [
           ["ticket", "ticket-naosu", "ai-ticket"],
           ["security", "security-kesu", null],
-          ["test", "test-koumoku", "ai-test"],
+          ["test", "test-koumoku", null],
           ["youken", "youken-matome", "ai-youken"],
           ["irai", null, "ai-irai"],
           ["shiyosho", null, "ai-neon"],

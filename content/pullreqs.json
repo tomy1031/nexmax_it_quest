@@ -169,7 +169,7 @@
       "author": "hendy",
       "branch": "fix/reserve-button-mobile",
       "base": "main",
-      "body": "スマホで、クーポンの 帯が ボタンの 上に ありました。帯を 動かしました。確認 お願いします。",
+      "body": "スマホで、クーポンの バナーが ボタンの 上に ありました。バナーを 動かしました。確認 お願いします。",
       "file": "css/reserve.css",
       "diff": [
         { "no": 1, "sign": " ", "code": "@media (max-width: 600px) {" },
@@ -186,12 +186,6 @@
         { "no": 12, "sign": " ", "code": "}" }
       ],
       "questions": [
-        {
-          "id": "added",
-          "ask": "新しく 足した 行は どれですか。",
-          "answer": [9],
-          "miss": "不正解です。＋が 付いた 緑の 行を さがしましょう。"
-        },
         {
           "id": "media",
           "ask": "スマホの 幅の ときだけ 使う、と 書いた 行は どれですか。",

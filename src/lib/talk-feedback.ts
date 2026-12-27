@@ -155,11 +155,6 @@ export function conflictsWithTask(id: string, index: number, text: string): bool
     return /(?:待ち|まち)(?:ます|ました|ません)$|(?:待って|まって)(?:い)?(?:ます|ません)$|(?:へんでぃ|へんりー|へんり|へんで)(?:さん|様|さま)/.test(
       s,
     );
-  if (id === "shogai-renraku")
-    return (
-      /(?:押せ|おせ)(?:ます|ました|る)(?:と|よ|$)/.test(s) &&
-      !/(?:押せ|おせ)(?:ない|ません)/.test(s)
-    );
   if (id === "konbini-register" && index === 2)
     return /(?:現金|げんきん|かーど|かど)(?:は|が)(?:ありません|ないです|ない)$/.test(s);
   // 「ボタンに まちがいは ありません」は、見つけた 報告と 反対

@@ -1015,8 +1015,6 @@ const TEST_SKIP = new Set([
     }
     if (data.kakunin.mine === data.kakunin.other)
       errors.push(`${path}: kakunin の mine と other が 同じ`);
-    if (data.kakunin.choice.options.filter((o) => o.ok).length !== 1)
-      errors.push(`${path}: kakunin の choice の 正解が 1つで ない`);
   }
   collect(readJson(path), path, undefined, TEST_SKIP);
 }
