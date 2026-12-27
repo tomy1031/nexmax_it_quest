@@ -145,8 +145,8 @@ export const LAMP_POS: V3 = [0.6, 2.47, FRONT_Z + 0.7];
 
 /* ── 後半: 自分の 部屋（HomeScene の yubin。YubinHome.tsx）── */
 
-/** インターホンの 画面（せんたく機の 上の かべ。カメラから 正面に 見える）。 */
-export const MONITOR: V3 = [1.62, 1.52, -2.785];
+/** インターホンの 画面（せんたく機の 上の かべ。壁付けの 本棚の 下。カメラから 正面に 見える）。 */
+export const MONITOR: V3 = [1.55, 1.18, -2.785];
 /** 玄関で 話す とき 自分が 立つ 所（ろうか）と、配達の 人が 立つ 所（玄関の 土間）。 */
 export const ME_AT: [number, number] = [1.45, 1.4];
 export const CARRIER: V3 = [2.78, -0.04, 1.4];
@@ -160,8 +160,8 @@ export const YUBIN_HOME_ANCHORS = {
 };
 export const YUBIN_HOME_SHOTS: Record<string, Shot> = {
   intercom: {
-    pos: [1.55, 1.58, -1.75],
-    look: [MONITOR[0], MONITOR[1] - 0.04, MONITOR[2]],
+    pos: [1.5, 1.24, -1.75],
+    look: [MONITOR[0], MONITOR[1] - 0.06, MONITOR[2]],
     fov: 38,
   },
   "genkan-yubin": { pos: [1.9, 1.95, 4.3], look: [2.15, 0.95, 1.4], fov: 40 },
