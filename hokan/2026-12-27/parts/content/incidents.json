@@ -1,0 +1,22 @@
+[
+  {
+    "path": "/incidents[id=aoba-reserve]/repro/question",
+    "value": {
+      "ask": "エラーは、どんな ときに 起きますか。",
+      "options": [
+        {
+          "text": "PCの 幅の とき"
+        },
+        {
+          "text": "いつも 起きる"
+        },
+        {
+          "text": "スマホの 幅の とき",
+          "correct": true
+        }
+      ],
+      "ok": "正解です。スマホの 幅の ときだけ、ボタンが 押せません。",
+      "miss": "不正解です。2つの 幅で 押した 結果を、もう一度 見ましょう。"
+    }
+  }
+]

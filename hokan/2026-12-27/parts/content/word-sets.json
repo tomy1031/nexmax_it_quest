@@ -1,0 +1,1127 @@
+[
+  {
+    "path": "/sets[id=w1]/words[id=kaisha]",
+    "value": {
+      "id": "kaisha"
+    }
+  },
+  {
+    "path": "/sets[id=w1]/words[id=shigyo]",
+    "value": {
+      "id": "shigyo"
+    }
+  },
+  {
+    "path": "/sets[id=w1]/words[id=kyukei]",
+    "value": {
+      "id": "kyukei"
+    }
+  },
+  {
+    "path": "/sets[id=w1]/words[id=hiruyasumi]",
+    "value": {
+      "id": "hiruyasumi"
+    }
+  },
+  {
+    "path": "/sets[id=w1]/words[id=shigoto]",
+    "value": {
+      "id": "shigoto"
+    }
+  },
+  {
+    "path": "/sets[id=w1]/words[id=shitsumon]",
+    "value": {
+      "id": "shitsumon"
+    }
+  },
+  {
+    "path": "/sets[id=w1]/words[id=gamen]",
+    "value": {
+      "id": "gamen"
+    }
+  },
+  {
+    "path": "/sets[id=w1]/words[id=namae]",
+    "value": {
+      "id": "namae"
+    }
+  },
+  {
+    "path": "/sets[id=w2]/words[id=kingaku]",
+    "value": {
+      "id": "kingaku"
+    }
+  },
+  {
+    "path": "/sets[id=w2]/words[id=keisan]",
+    "value": {
+      "id": "keisan"
+    }
+  },
+  {
+    "path": "/sets[id=w2]/words[id=tadashii]",
+    "value": {
+      "id": "tadashii"
+    }
+  },
+  {
+    "path": "/sets[id=w2]/words[id=machigai]",
+    "value": {
+      "id": "machigai"
+    }
+  },
+  {
+    "path": "/sets[id=w2]/words[id=tochu]",
+    "value": {
+      "id": "tochu"
+    }
+  },
+  {
+    "path": "/sets[id=w2]/words[id=shiteki]",
+    "value": {
+      "id": "shiteki"
+    }
+  },
+  {
+    "path": "/sets[id=w2]/words[id=tsutaeru]",
+    "value": {
+      "id": "tsutaeru"
+    }
+  },
+  {
+    "path": "/sets[id=w2]/words[id=mitsukeru]",
+    "value": {
+      "id": "mitsukeru"
+    }
+  },
+  {
+    "path": "/sets[id=w3]/words[id=osu]",
+    "value": {
+      "id": "osu"
+    }
+  },
+  {
+    "path": "/sets[id=w3]/words[id=hiraku]",
+    "value": {
+      "id": "hiraku"
+    }
+  },
+  {
+    "path": "/sets[id=w3]/words[id=password]",
+    "value": {
+      "id": "password"
+    }
+  },
+  {
+    "path": "/sets[id=w3]/words[id=rokku]",
+    "value": {
+      "id": "rokku"
+    }
+  },
+  {
+    "path": "/sets[id=w3]/words[id=seki]",
+    "value": {
+      "id": "seki"
+    }
+  },
+  {
+    "path": "/sets[id=w3]/words[id=todokeru]",
+    "value": {
+      "id": "todokeru"
+    }
+  },
+  {
+    "path": "/sets[id=w3]/words[id=yakusoku]",
+    "value": {
+      "id": "yakusoku"
+    }
+  },
+  {
+    "path": "/sets[id=w3]/words[id=kenshu]",
+    "value": {
+      "id": "kenshu"
+    }
+  },
+  {
+    "path": "/sets[id=w3]/apart",
+    "value": [
+      [
+        "mamoru",
+        "yakusoku"
+      ],
+      [
+        "shiraseru",
+        "todokeru"
+      ],
+      [
+        "osu",
+        "hiraku"
+      ]
+    ]
+  },
+  {
+    "path": "/sets[id=w4]/words[id=basho]",
+    "value": {
+      "id": "basho"
+    }
+  },
+  {
+    "path": "/sets[id=w4]/words[id=memo]",
+    "value": {
+      "id": "memo"
+    }
+  },
+  {
+    "path": "/sets[id=w4]/words[id=ooame]",
+    "value": {
+      "id": "ooame"
+    }
+  },
+  {
+    "path": "/sets[id=w4]/words[id=densha]",
+    "value": {
+      "id": "densha"
+    }
+  },
+  {
+    "path": "/sets[id=w4]/words[id=sakini]",
+    "value": {
+      "id": "sakini"
+    }
+  },
+  {
+    "path": "/sets[id=w4]/words[id=shinpai]",
+    "value": {
+      "id": "shinpai"
+    }
+  },
+  {
+    "path": "/sets[id=w4]/words[id=anshin]",
+    "value": {
+      "id": "anshin"
+    }
+  },
+  {
+    "path": "/sets[id=w4]/words[id=botan]",
+    "value": {
+      "id": "botan"
+    }
+  },
+  {
+    "path": "/sets[id=w5]/words[id=benkyo]",
+    "value": {
+      "id": "benkyo"
+    }
+  },
+  {
+    "path": "/sets[id=w5]/words[id=yaku]",
+    "value": {
+      "id": "yaku"
+    }
+  },
+  {
+    "path": "/sets[id=w5]/words[id=renshu]",
+    "value": {
+      "id": "renshu"
+    }
+  },
+  {
+    "path": "/sets[id=w5]/words[id=suit]",
+    "value": {
+      "id": "suit"
+    }
+  },
+  {
+    "path": "/sets[id=w5]/words[id=jibun]",
+    "value": {
+      "id": "jibun"
+    }
+  },
+  {
+    "path": "/sets[id=w5]/words[id=jikan]",
+    "value": {
+      "id": "jikan"
+    }
+  },
+  {
+    "path": "/sets[id=w5]/words[id=raigetsu]",
+    "value": {
+      "id": "raigetsu"
+    }
+  },
+  {
+    "path": "/sets[id=w5]/words[id=point]",
+    "value": {
+      "id": "point"
+    }
+  },
+  {
+    "path": "/sets[id=w6]/words[id=elevator]",
+    "value": {
+      "id": "elevator"
+    }
+  },
+  {
+    "path": "/sets[id=w6]/words[id=toru]",
+    "value": {
+      "id": "toru"
+    }
+  },
+  {
+    "path": "/sets[id=w6]/words[id=shashin]",
+    "value": {
+      "id": "shashin"
+    }
+  },
+  {
+    "path": "/sets[id=w6]/words[id=locker]",
+    "value": {
+      "id": "locker"
+    }
+  },
+  {
+    "path": "/sets[id=w6]/words[id=smaho]",
+    "value": {
+      "id": "smaho"
+    }
+  },
+  {
+    "path": "/sets[id=w6]/words[id=kubi]",
+    "value": {
+      "id": "kubi"
+    }
+  },
+  {
+    "path": "/sets[id=w6]/words[id=yomu]",
+    "value": {
+      "id": "yomu"
+    }
+  },
+  {
+    "path": "/sets[id=w6]/words[id=bango]",
+    "value": {
+      "id": "bango"
+    }
+  },
+  {
+    "path": "/sets[id=w7]/words[id=touch]",
+    "value": {
+      "id": "touch"
+    }
+  },
+  {
+    "path": "/sets[id=w7]/words[id=bai]",
+    "value": {
+      "id": "bai"
+    }
+  },
+  {
+    "path": "/sets[id=w7]/words[id=ken]",
+    "value": {
+      "id": "ken"
+    }
+  },
+  {
+    "path": "/sets[id=w7]/words[id=kankei]",
+    "value": {
+      "id": "kankei"
+    }
+  },
+  {
+    "path": "/sets[id=w7]/words[id=kikai]",
+    "value": {
+      "id": "kikai"
+    }
+  },
+  {
+    "path": "/sets[id=w7]/words[id=kaitearu]",
+    "value": {
+      "id": "kaitearu"
+    }
+  },
+  {
+    "path": "/sets[id=w7]/words[id=point-card]",
+    "value": {
+      "id": "point-card"
+    }
+  },
+  {
+    "path": "/sets[id=w7]/words[id=fuseikai]",
+    "value": {
+      "id": "fuseikai"
+    }
+  },
+  {
+    "path": "/sets[id=w8]/words[id=sugu]",
+    "value": {
+      "id": "sugu"
+    }
+  },
+  {
+    "path": "/sets[id=w8]/words[id=saihakko]",
+    "value": {
+      "id": "saihakko"
+    }
+  },
+  {
+    "path": "/sets[id=w8]/words[id=tashikani]",
+    "value": {
+      "id": "tashikani"
+    }
+  },
+  {
+    "path": "/sets[id=w8]/words[id=kanagu]",
+    "value": {
+      "id": "kanagu"
+    }
+  },
+  {
+    "path": "/sets[id=w8]/words[id=odoroku]",
+    "value": {
+      "id": "odoroku"
+    }
+  },
+  {
+    "path": "/sets[id=w8]/words[id=ashita]",
+    "value": {
+      "id": "ashita"
+    }
+  },
+  {
+    "path": "/sets[id=w8]/words[id=isogashii]",
+    "value": {
+      "id": "isogashii"
+    }
+  },
+  {
+    "path": "/sets[id=w8]/words[id=issho]",
+    "value": {
+      "id": "issho"
+    }
+  },
+  {
+    "path": "/sets[id=w9]/words[id=okaerinasai]",
+    "value": {
+      "id": "okaerinasai"
+    }
+  },
+  {
+    "path": "/sets[id=w9]/words[id=yokatta]",
+    "value": {
+      "id": "yokatta"
+    }
+  },
+  {
+    "path": "/sets[id=w9]/words[id=shumatsu]",
+    "value": {
+      "id": "shumatsu"
+    }
+  },
+  {
+    "path": "/sets[id=w9]/words[id=fuda]",
+    "value": {
+      "id": "fuda"
+    }
+  },
+  {
+    "path": "/sets[id=w9]/words[id=negai]",
+    "value": {
+      "id": "negai"
+    }
+  },
+  {
+    "path": "/sets[id=w9]/words[id=taihen]",
+    "value": {
+      "id": "taihen"
+    }
+  },
+  {
+    "path": "/sets[id=w9]/words[id=aisatsu]",
+    "value": {
+      "id": "aisatsu"
+    }
+  },
+  {
+    "path": "/sets[id=w9]/words[id=kaeru]",
+    "value": {
+      "id": "kaeru"
+    }
+  },
+  {
+    "path": "/sets[id=w10]/words[id=project]",
+    "value": {
+      "id": "project"
+    }
+  },
+  {
+    "path": "/sets[id=w10]/words[id=meeting]",
+    "value": {
+      "id": "meeting"
+    }
+  },
+  {
+    "path": "/sets[id=w10]/words[id=matcha]",
+    "value": {
+      "id": "matcha"
+    }
+  },
+  {
+    "path": "/sets[id=w10]/words[id=tencho]",
+    "value": {
+      "id": "tencho"
+    }
+  },
+  {
+    "path": "/sets[id=w10]/words[id=shitagaki]",
+    "value": {
+      "id": "shitagaki"
+    }
+  },
+  {
+    "path": "/sets[id=w10]/words[id=obo]",
+    "value": {
+      "id": "obo"
+    }
+  },
+  {
+    "path": "/sets[id=w10]/words[id=boshu]",
+    "value": {
+      "id": "boshu"
+    }
+  },
+  {
+    "path": "/sets[id=w10]/words[id=kyuryo]",
+    "value": {
+      "id": "kyuryo"
+    }
+  },
+  {
+    "path": "/sets[id=w11]/words[id=denwa]",
+    "value": {
+      "id": "denwa"
+    }
+  },
+  {
+    "path": "/sets[id=w11]/words[id=yoken]",
+    "value": {
+      "id": "yoken"
+    }
+  },
+  {
+    "path": "/sets[id=w11]/words[id=toritsugi]",
+    "value": {
+      "id": "toritsugi"
+    }
+  },
+  {
+    "path": "/sets[id=w11]/words[id=horyu]",
+    "value": {
+      "id": "horyu"
+    }
+  },
+  {
+    "path": "/sets[id=w11]/words[id=hazusu]",
+    "value": {
+      "id": "hazusu"
+    }
+  },
+  {
+    "path": "/sets[id=w11]/words[id=yobi]",
+    "value": {
+      "id": "yobi"
+    }
+  },
+  {
+    "path": "/sets[id=w11]/words[id=kaigi]",
+    "value": {
+      "id": "kaigi"
+    }
+  },
+  {
+    "path": "/sets[id=w11]/words[id=sama]",
+    "value": {
+      "id": "sama"
+    }
+  },
+  {
+    "path": "/sets[id=w12]/words[id=atode]",
+    "value": {
+      "id": "atode"
+    }
+  },
+  {
+    "path": "/sets[id=w12]/words[id=mai]",
+    "value": {
+      "id": "mai"
+    }
+  },
+  {
+    "path": "/sets[id=w12]/words[id=niru]",
+    "value": {
+      "id": "niru"
+    }
+  },
+  {
+    "path": "/sets[id=w12]/words[id=kettei]",
+    "value": {
+      "id": "kettei"
+    }
+  },
+  {
+    "path": "/sets[id=w12]/words[id=kikan]",
+    "value": {
+      "id": "kikan"
+    }
+  },
+  {
+    "path": "/sets[id=w12]/words[id=atesaki]",
+    "value": {
+      "id": "atesaki"
+    }
+  },
+  {
+    "path": "/sets[id=w12]/words[id=nedan]",
+    "value": {
+      "id": "nedan"
+    }
+  },
+  {
+    "path": "/sets[id=w12]/words[id=hitsuyo]",
+    "value": {
+      "id": "hitsuyo"
+    }
+  },
+  {
+    "path": "/sets[id=w13]/words[id=awanai]",
+    "value": {
+      "id": "awanai"
+    }
+  },
+  {
+    "path": "/sets[id=w13]/words[id=form]",
+    "value": {
+      "id": "form"
+    }
+  },
+  {
+    "path": "/sets[id=w13]/words[id=ran]",
+    "value": {
+      "id": "ran"
+    }
+  },
+  {
+    "path": "/sets[id=w13]/words[id=setsumei]",
+    "value": {
+      "id": "setsumei"
+    }
+  },
+  {
+    "path": "/sets[id=w13]/words[id=kimaru]",
+    "value": {
+      "id": "kimaru"
+    }
+  },
+  {
+    "path": "/sets[id=w13]/words[id=shorui]",
+    "value": {
+      "id": "shorui"
+    }
+  },
+  {
+    "path": "/sets[id=w13]/words[id=kawaru]",
+    "value": {
+      "id": "kawaru"
+    }
+  },
+  {
+    "path": "/sets[id=w13]/words[id=moji]",
+    "value": {
+      "id": "moji"
+    }
+  },
+  {
+    "path": "/sets[id=w14]/words[id=imi]",
+    "value": {
+      "id": "imi"
+    }
+  },
+  {
+    "path": "/sets[id=w14]/words[id=suji]",
+    "value": {
+      "id": "suji"
+    }
+  },
+  {
+    "path": "/sets[id=w14]/words[id=kuhaku]",
+    "value": {
+      "id": "kuhaku"
+    }
+  },
+  {
+    "path": "/sets[id=w14]/words[id=mondai]",
+    "value": {
+      "id": "mondai"
+    }
+  },
+  {
+    "path": "/sets[id=w14]/words[id=midori]",
+    "value": {
+      "id": "midori"
+    }
+  },
+  {
+    "path": "/sets[id=w14]/words[id=tasu]",
+    "value": {
+      "id": "tasu"
+    }
+  },
+  {
+    "path": "/sets[id=w14]/words[id=mijikai]",
+    "value": {
+      "id": "mijikai"
+    }
+  },
+  {
+    "path": "/sets[id=w14]/words[id=daijobu]",
+    "value": {
+      "id": "daijobu"
+    }
+  },
+  {
+    "path": "/sets[id=w15]/words[id=chosen]",
+    "value": {
+      "id": "chosen"
+    }
+  },
+  {
+    "path": "/sets[id=w15]/words[id=henshu]",
+    "value": {
+      "id": "henshu"
+    }
+  },
+  {
+    "path": "/sets[id=w15]/words[id=yosu]",
+    "value": {
+      "id": "yosu"
+    }
+  },
+  {
+    "path": "/sets[id=w15]/words[id=kaishibi]",
+    "value": {
+      "id": "kaishibi"
+    }
+  },
+  {
+    "path": "/sets[id=w15]/words[id=shuryobi]",
+    "value": {
+      "id": "shuryobi"
+    }
+  },
+  {
+    "path": "/sets[id=w15]/words[id=gazo]",
+    "value": {
+      "id": "gazo"
+    }
+  },
+  {
+    "path": "/sets[id=w15]/words[id=inai]",
+    "value": {
+      "id": "inai"
+    }
+  },
+  {
+    "path": "/sets[id=w15]/words[id=keitai]",
+    "value": {
+      "id": "keitai"
+    }
+  },
+  {
+    "path": "/sets[id=w16]/words[id=junban]",
+    "value": {
+      "id": "junban"
+    }
+  },
+  {
+    "path": "/sets[id=w16]/words[id=haba]",
+    "value": {
+      "id": "haba"
+    }
+  },
+  {
+    "path": "/sets[id=w16]/words[id=test]",
+    "value": {
+      "id": "test"
+    }
+  },
+  {
+    "path": "/sets[id=w16]/words[id=ninzu]",
+    "value": {
+      "id": "ninzu"
+    }
+  },
+  {
+    "path": "/sets[id=w16]/words[id=okiru]",
+    "value": {
+      "id": "okiru"
+    }
+  },
+  {
+    "path": "/sets[id=w16]/words[id=obi]",
+    "value": {
+      "id": "obi"
+    }
+  },
+  {
+    "path": "/sets[id=w16]/words[id=tojiru]",
+    "value": {
+      "id": "tojiru"
+    }
+  },
+  {
+    "path": "/sets[id=w16]/words[id=coupon]",
+    "value": {
+      "id": "coupon"
+    }
+  },
+  {
+    "path": "/sets[id=w17]/words[id=kinmu]",
+    "value": {
+      "id": "kinmu"
+    }
+  },
+  {
+    "path": "/sets[id=w17]/words[id=shukkinbo]",
+    "value": {
+      "id": "shukkinbo"
+    }
+  },
+  {
+    "path": "/sets[id=w17]/words[id=kyuyo]",
+    "value": {
+      "id": "kyuyo"
+    }
+  },
+  {
+    "path": "/sets[id=w17]/words[id=kotsuhi]",
+    "value": {
+      "id": "kotsuhi"
+    }
+  },
+  {
+    "path": "/sets[id=w17]/words[id=jikyu]",
+    "value": {
+      "id": "jikyu"
+    }
+  },
+  {
+    "path": "/sets[id=w17]/words[id=shinya]",
+    "value": {
+      "id": "shinya"
+    }
+  },
+  {
+    "path": "/sets[id=w17]/words[id=dakoku]",
+    "value": {
+      "id": "dakoku"
+    }
+  },
+  {
+    "path": "/sets[id=w17]/words[id=gekkyu]",
+    "value": {
+      "id": "gekkyu"
+    }
+  },
+  {
+    "path": "/sets[id=w18]/words[id=zu]",
+    "value": {
+      "id": "zu"
+    }
+  },
+  {
+    "path": "/sets[id=w18]/words[id=utsusu]",
+    "value": {
+      "id": "utsusu"
+    }
+  },
+  {
+    "path": "/sets[id=w18]/words[id=kibou]",
+    "value": {
+      "id": "kibou"
+    }
+  },
+  {
+    "path": "/sets[id=w18]/words[id=bucho]",
+    "value": {
+      "id": "bucho"
+    }
+  },
+  {
+    "path": "/sets[id=w18]/words[id=konkai]",
+    "value": {
+      "id": "konkai"
+    }
+  },
+  {
+    "path": "/sets[id=w18]/words[id=shukkinsha]",
+    "value": {
+      "id": "shukkinsha"
+    }
+  },
+  {
+    "path": "/sets[id=w18]/words[id=leader]",
+    "value": {
+      "id": "leader"
+    }
+  },
+  {
+    "path": "/sets[id=w18]/words[id=benri]",
+    "value": {
+      "id": "benri"
+    }
+  },
+  {
+    "path": "/sets[id=w19]/words[id=tsunagari]",
+    "value": {
+      "id": "tsunagari"
+    }
+  },
+  {
+    "path": "/sets[id=w19]/words[id=mainichi]",
+    "value": {
+      "id": "mainichi"
+    }
+  },
+  {
+    "path": "/sets[id=w19]/words[id=hyou]",
+    "value": {
+      "id": "hyou"
+    }
+  },
+  {
+    "path": "/sets[id=w19]/words[id=wakareru]",
+    "value": {
+      "id": "wakareru"
+    }
+  },
+  {
+    "path": "/sets[id=w19]/words[id=fukumu]",
+    "value": {
+      "id": "fukumu"
+    }
+  },
+  {
+    "path": "/sets[id=w19]/words[id=more]",
+    "value": {
+      "id": "more"
+    }
+  },
+  {
+    "path": "/sets[id=w19]/words[id=jissai]",
+    "value": {
+      "id": "jissai"
+    }
+  },
+  {
+    "path": "/sets[id=w19]/words[id=waku]",
+    "value": {
+      "id": "waku"
+    }
+  },
+  {
+    "path": "/sets[id=w20]/words[id=wariai]",
+    "value": {
+      "id": "wariai"
+    }
+  },
+  {
+    "path": "/sets[id=w20]/words[id=zenbu]",
+    "value": {
+      "id": "zenbu"
+    }
+  },
+  {
+    "path": "/sets[id=w20]/words[id=ichibu]",
+    "value": {
+      "id": "ichibu"
+    }
+  },
+  {
+    "path": "/sets[id=w20]/words[id=shohizei]",
+    "value": {
+      "id": "shohizei"
+    }
+  },
+  {
+    "path": "/sets[id=w20]/words[id=ryoukin]",
+    "value": {
+      "id": "ryoukin"
+    }
+  },
+  {
+    "path": "/sets[id=w20]/words[id=kotoshi]",
+    "value": {
+      "id": "kotoshi"
+    }
+  },
+  {
+    "path": "/sets[id=w20]/words[id=rainen]",
+    "value": {
+      "id": "rainen"
+    }
+  },
+  {
+    "path": "/sets[id=w20]/words[id=misumoru]",
+    "value": {
+      "id": "misumoru"
+    }
+  },
+  {
+    "path": "/sets[id=w21]/words[id=tooru]",
+    "value": {
+      "id": "tooru"
+    }
+  },
+  {
+    "path": "/sets[id=w21]/words[id=iriguchi]",
+    "value": {
+      "id": "iriguchi"
+    }
+  },
+  {
+    "path": "/sets[id=w21]/words[id=kaidan]",
+    "value": {
+      "id": "kaidan"
+    }
+  },
+  {
+    "path": "/sets[id=w21]/words[id=chizu]",
+    "value": {
+      "id": "chizu"
+    }
+  },
+  {
+    "path": "/sets[id=w21]/words[id=jinja]",
+    "value": {
+      "id": "jinja"
+    }
+  },
+  {
+    "path": "/sets[id=w21]/words[id=oku]",
+    "value": {
+      "id": "oku"
+    }
+  },
+  {
+    "path": "/sets[id=w21]/words[id=abunai]",
+    "value": {
+      "id": "abunai"
+    }
+  },
+  {
+    "path": "/sets[id=w21]/words[id=tatefuda]",
+    "value": {
+      "id": "tatefuda"
+    }
+  },
+  {
+    "path": "/sets[id=w22]/words[id=kau]",
+    "value": {
+      "id": "kau"
+    }
+  },
+  {
+    "path": "/sets[id=w22]/words[id=kimochi]",
+    "value": {
+      "id": "kimochi"
+    }
+  },
+  {
+    "path": "/sets[id=w22]/words[id=gohoubi]",
+    "value": {
+      "id": "gohoubi"
+    }
+  },
+  {
+    "path": "/sets[id=w22]/words[id=mise]",
+    "value": {
+      "id": "mise"
+    }
+  },
+  {
+    "path": "/sets[id=w22]/words[id=noseru]",
+    "value": {
+      "id": "noseru"
+    }
+  },
+  {
+    "path": "/sets[id=w22]/words[id=kimeru]",
+    "value": {
+      "id": "kimeru"
+    }
+  },
+  {
+    "path": "/sets[id=w22]/words[id=tatemono]",
+    "value": {
+      "id": "tatemono"
+    }
+  },
+  {
+    "path": "/sets[id=w22]/words[id=yajirushi]",
+    "value": {
+      "id": "yajirushi"
+    }
+  },
+  {
+    "path": "/sets[id=w22]/apart",
+    "value": []
+  },
+  {
+    "path": "/sets[id=w23]/words[id=chumoku]",
+    "value": {
+      "id": "chumoku"
+    }
+  },
+  {
+    "path": "/sets[id=w23]/words[id=kotaeru]",
+    "value": {
+      "id": "kotaeru"
+    }
+  },
+  {
+    "path": "/sets[id=w23]/words[id=shokai]",
+    "value": {
+      "id": "shokai"
+    }
+  },
+  {
+    "path": "/sets[id=w23]/words[id=oboeru]",
+    "value": {
+      "id": "oboeru"
+    }
+  },
+  {
+    "path": "/sets[id=w23]/words[id=kangaeru]",
+    "value": {
+      "id": "kangaeru"
+    }
+  },
+  {
+    "path": "/sets[id=w23]/words[id=owari]",
+    "value": {
+      "id": "owari"
+    }
+  },
+  {
+    "path": "/sets[id=w23]/words[id=taisetsu]",
+    "value": {
+      "id": "taisetsu"
+    }
+  },
+  {
+    "path": "/sets[id=w23]/words[id=hitokoto]",
+    "value": {
+      "id": "hitokoto"
+    }
+  }
+]
