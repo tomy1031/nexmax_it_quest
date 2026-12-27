@@ -204,10 +204,6 @@
           "text": "快速でも、稲荷には 止まります！"
         },
         {
-          "t": "tip",
-          "id": "inari-kaisoku"
-        },
-        {
           "t": "objective",
           "text": "奈良線の のりばへ 行こう",
           "target": "stairs-nara",
@@ -320,37 +316,13 @@
         {
           "t": "say",
           "who": "guide",
-          "text": "入る 前に、1回 おじぎを しましょう。"
+          "text": "入る 前に、おじぎを する 人が 多いです。"
         },
         {
           "t": "memo-add",
           "id": "kiku-inari-guide",
           "title": "ガイドさんの 案内",
-          "text": "鳥居は 神社の 入口。入る 前に 1回 おじぎ。"
-        },
-        {
-          "t": "focus",
-          "target": "torii-big"
-        },
-        {
-          "t": "choice",
-          "prompt": "鳥居が あるのは、どこ ですか。",
-          "options": [
-            {
-              "text": "お寺",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。お寺の 入口は、山門です。"
-                }
-              ]
-            },
-            {
-              "text": "神社",
-              "correct": true
-            }
-          ]
+          "text": "鳥居は 神社の 入口。入る 前に、おじぎを する 人が 多い。"
         },
         {
           "t": "tip",
@@ -436,62 +408,22 @@
           "id": "temizu"
         },
         {
-          "t": "choice",
-          "prompt": "はじめに、ひしゃくを どちらの 手で 持ちますか。",
-          "options": [
-            {
-              "text": "左手",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。札の ① を もう一度 読みましょう。"
-                }
-              ]
-            },
-            {
-              "text": "右手",
-              "correct": true
-            }
-          ]
-        },
-        {
-          "t": "choice",
-          "prompt": "口を 洗う とき、水を どこに 入れますか。",
-          "options": [
-            {
-              "text": "左手に 入れる",
-              "correct": true
-            },
-            {
-              "text": "ひしゃくから 口に 入れる",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。ひしゃくに 口を つけません。"
-                }
-              ]
-            }
-          ]
-        },
-        {
           "t": "focus",
           "target": "chozuya"
         },
         {
           "t": "say",
           "who": "nexmax",
-          "pose": "cheer",
-          "text": "では、やって みましょう！"
+          "text": "札の とおりに、やって みましょう。",
+          "pose": "cheer"
         },
         {
           "t": "objective",
-          "text": "① 右手で ひしゃくを 持って、左手を 洗おう",
+          "text": "①② ひしゃくで、左手と 右手を 洗おう",
           "target": "hishaku",
           "arrow": true,
           "ladder": {
-            "words": ["temizu"],
+            "words": ["temizu", "hishaku"],
             "look": {
               "target": "chozuya-sign",
               "text": "札の ① を 見ましょう。"
@@ -512,16 +444,6 @@
           "ms": 1200
         },
         {
-          "t": "objective",
-          "text": "② 左手に 持ちかえて、右手を 洗おう",
-          "target": "hishaku",
-          "arrow": true
-        },
-        {
-          "t": "wait",
-          "event": "click:hishaku"
-        },
-        {
           "t": "fx",
           "id": "wash-right"
         },
@@ -531,7 +453,7 @@
         },
         {
           "t": "objective",
-          "text": "③ 左手に 水を 入れて、口を すすごう",
+          "text": "③④ 口を すすいで、左手を 洗おう",
           "target": "hishaku",
           "arrow": true
         },
@@ -546,16 +468,6 @@
         {
           "t": "pause",
           "ms": 1200
-        },
-        {
-          "t": "objective",
-          "text": "④ 左手を もう一度 洗おう",
-          "target": "hishaku",
-          "arrow": true
-        },
-        {
-          "t": "wait",
-          "event": "click:hishaku"
         },
         {
           "t": "fx",
@@ -586,7 +498,7 @@
     {
       "id": "s04-omairi",
       "chapter": 2,
-      "title": "本殿で お参り",
+      "title": "お参りを する？ 見る？",
       "scene": "inari",
       "spawn": "chozuya",
       "words": ["omairi", "negai", "ojigi"],
@@ -602,7 +514,7 @@
               "target": "honden",
               "text": "おくの 大きい 赤い 建物を 見ましょう。"
             },
-            "near": "お参りを する 所です。"
+            "near": "お金を 入れる 箱と、鈴が あります。"
           }
         },
         {
@@ -623,136 +535,187 @@
         {
           "t": "say",
           "who": "nexmax",
-          "pose": "guide",
-          "text": "まず、お賽銭を 入れます。"
+          "text": "お参りは、しても しなくても いいです。",
+          "pose": "listen"
         },
         {
-          "t": "objective",
-          "text": "お賽銭を 入れよう",
-          "target": "saisen",
-          "arrow": true
-        },
-        {
-          "t": "wait",
-          "event": "click:saisen"
-        },
-        {
-          "t": "fx",
-          "id": "coin"
-        },
-        {
-          "t": "objective",
-          "text": "鈴を 鳴らそう",
-          "target": "suzu",
-          "arrow": true
-        },
-        {
-          "t": "wait",
-          "event": "click:suzu"
-        },
-        {
-          "t": "fx",
-          "id": "bell"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "次は、おじぎを 2回です。"
-        },
-        {
-          "t": "objective",
-          "text": "おじぎを しよう（1回目）",
-          "ladder": {
-            "words": ["ojigi"],
-            "look": {
-              "target": "emote-bow",
-              "text": "画面の 下の ボタンを 見ましょう。"
+          "t": "choice",
+          "prompt": "どう しますか。",
+          "options": [
+            {
+              "text": "横で 見て いる",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "me",
+                  "text": "わたしは、横で 見て います。"
+                },
+                {
+                  "t": "fx",
+                  "id": "coin"
+                },
+                {
+                  "t": "pause",
+                  "ms": 700
+                },
+                {
+                  "t": "fx",
+                  "id": "bell"
+                },
+                {
+                  "t": "pause",
+                  "ms": 1200
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "text": "鈴の 音が、きれいですね。",
+                  "pose": "listen"
+                }
+              ]
             },
-            "near": "お参りの 順番は、おじぎ 2回が 先です。"
-          }
-        },
-        {
-          "t": "wait",
-          "event": "emote:bow"
-        },
-        {
-          "t": "objective",
-          "text": "おじぎを しよう（2回目）"
-        },
-        {
-          "t": "wait",
-          "event": "emote:bow"
-        },
-        {
-          "t": "objective",
-          "text": "手を たたこう（1回目）",
-          "ladder": {
-            "words": ["omairi"],
-            "look": {
-              "target": "emote-clap",
-              "text": "画面の 下の ボタンを 見ましょう。"
-            },
-            "near": "おじぎの 次は、手の 音です。"
-          }
-        },
-        {
-          "t": "wait",
-          "event": "emote:clap"
-        },
-        {
-          "t": "objective",
-          "text": "手を たたこう（2回目）"
-        },
-        {
-          "t": "wait",
-          "event": "emote:clap"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "listen",
-          "text": "手を 合わせて、願いごとを します。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "願いごとは「〜ますように」と 言います。"
-        },
-        {
-          "t": "panel",
-          "id": "talk",
-          "mode": "kyoto-negai"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "最後に、もう 1回 おじぎです。"
-        },
-        {
-          "t": "objective",
-          "text": "最後の おじぎを しよう"
-        },
-        {
-          "t": "wait",
-          "event": "emote:bow"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "cheer",
-          "text": "はじめての お参り、できました！"
+            {
+              "text": "お参りを する",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "まず、お賽銭を 入れます。"
+                },
+                {
+                  "t": "objective",
+                  "text": "お賽銭を 入れよう",
+                  "target": "saisen",
+                  "arrow": true
+                },
+                {
+                  "t": "wait",
+                  "event": "click:saisen"
+                },
+                {
+                  "t": "fx",
+                  "id": "coin"
+                },
+                {
+                  "t": "objective",
+                  "text": "鈴を 鳴らそう",
+                  "target": "suzu",
+                  "arrow": true
+                },
+                {
+                  "t": "wait",
+                  "event": "click:suzu"
+                },
+                {
+                  "t": "fx",
+                  "id": "bell"
+                },
+                {
+                  "t": "clear-objective"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "次は、おじぎを 2回です。"
+                },
+                {
+                  "t": "objective",
+                  "text": "おじぎを しよう（1回目）",
+                  "ladder": {
+                    "words": ["ojigi"],
+                    "look": {
+                      "target": "emote-bow",
+                      "text": "画面の 下の ボタンを 見ましょう。"
+                    },
+                    "near": "お参りの 順番は、おじぎ 2回が 先です。"
+                  }
+                },
+                {
+                  "t": "wait",
+                  "event": "emote:bow"
+                },
+                {
+                  "t": "objective",
+                  "text": "おじぎを しよう（2回目）"
+                },
+                {
+                  "t": "wait",
+                  "event": "emote:bow"
+                },
+                {
+                  "t": "objective",
+                  "text": "手を たたこう（1回目）",
+                  "ladder": {
+                    "words": ["omairi"],
+                    "look": {
+                      "target": "emote-clap",
+                      "text": "画面の 下の ボタンを 見ましょう。"
+                    },
+                    "near": "おじぎの 次は、手の 音です。"
+                  }
+                },
+                {
+                  "t": "wait",
+                  "event": "emote:clap"
+                },
+                {
+                  "t": "objective",
+                  "text": "手を たたこう（2回目）"
+                },
+                {
+                  "t": "wait",
+                  "event": "emote:clap"
+                },
+                {
+                  "t": "clear-objective"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "listen",
+                  "text": "手を 合わせて、願いごとを します。"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "願いごとは「〜ますように」と 言います。"
+                },
+                {
+                  "t": "panel",
+                  "id": "talk",
+                  "mode": "kyoto-negai"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "guide",
+                  "text": "最後に、もう 1回 おじぎです。"
+                },
+                {
+                  "t": "objective",
+                  "text": "最後の おじぎを しよう"
+                },
+                {
+                  "t": "wait",
+                  "event": "emote:bow"
+                },
+                {
+                  "t": "clear-objective"
+                },
+                {
+                  "t": "say",
+                  "who": "nexmax",
+                  "pose": "cheer",
+                  "text": "はじめての お参り、できました！"
+                }
+              ]
+            }
+          ]
         },
         {
           "t": "unfocus"
@@ -802,30 +765,10 @@
           "text": "あの 人は 田中さんです。"
         },
         {
-          "t": "choice",
-          "prompt": "田中さんの 何が よくない ですか。",
-          "options": [
-            {
-              "text": "鳥居の 写真を 撮って いる",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。鳥居の 写真は 撮って いいです。"
-                }
-              ]
-            },
-            {
-              "text": "道の まん中で 止まって いる",
-              "correct": true
-            }
-          ]
-        },
-        {
           "t": "say",
           "who": "nexmax",
-          "pose": "guide",
-          "text": "うしろの 人が 通れません。"
+          "text": "道の まん中なので、うしろの 人が 通れません。",
+          "pose": "guide"
         },
         {
           "t": "tip",
@@ -1026,7 +969,7 @@
           "t": "memo-add",
           "id": "kyoto-omairi",
           "title": "神社の お参り",
-          "text": "鳥居の 前で おじぎ → 手水舎で 手と 口（右手で ひしゃく → 左手 → 右手 → 左手に 水で 口 → 左手）→ お賽銭 → 鈴 → おじぎ 2回 → 手を 2回 たたく → 願いごと → おじぎ 1回。神社に よって ちがう ことも あります。"
+          "text": "鳥居は 神社の 入口。手水舎で 手と 口を 洗う。やり方は 札に ある。お参りは、しても しなくても いい。神社に よって やり方が ちがう ことも ある。写真は 道の はしで 撮る。"
         },
         {
           "t": "word-check"
