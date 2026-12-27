@@ -7,7 +7,6 @@ import { KURASHI_KAMI, KURASHI_RISA } from "@/stages/stage2/kurashi-shots";
 import { Chibi } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
 import type { V3 } from "@/three/layout";
-import { WhySpot } from "@/three/WhySpot";
 
 /**
  * 生活の ステージ（台風・出張・年末調整。docs/design/25_生活のステージ2.md §4）の オフィス。
@@ -34,9 +33,6 @@ export function KurashiOfficeParts() {
     <>
       {DOC[at] && (
         <KurashiKami doc={DOC[at]} pos={KURASHI_KAMI} approach={[KURASHI_KAMI[0], 1.6]} />
-      )}
-      {at === "nenmatsu/s01-oshirase" && (
-        <WhySpot why="nenmatsu-naze" position={[2.72, 1.55, -4.85]} size={[0.4, 0.55, 0.1]} />
       )}
       {RISA_AT.has(at) && <Risa />}
       {at === MIYAGE_AT && <Miyage />}

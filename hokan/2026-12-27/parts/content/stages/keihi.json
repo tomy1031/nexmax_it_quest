@@ -1,0 +1,151 @@
+[
+  {
+    "path": "/chapters[no=4]",
+    "value": {
+      "no": 4,
+      "title": "直して 出す"
+    }
+  },
+  {
+    "path": "/words[word=領収書]",
+    "value": {
+      "word": "領収書",
+      "en": "receipt"
+    }
+  },
+  {
+    "path": "/sections[id=k04-naosu]",
+    "value": {
+      "id": "k04-naosu",
+      "chapter": 4,
+      "title": "直して 出す",
+      "scene": "office-floor",
+      "spawn": "kyuryo-stand",
+      "words": [
+        "modosu"
+      ],
+      "beats": [
+        {
+          "t": "wear",
+          "outfit": "office"
+        },
+        {
+          "t": "fx",
+          "id": "risa-tsukue"
+        },
+        {
+          "t": "pose",
+          "pose": "sit",
+          "anchor": "kyuryo-chair"
+        },
+        {
+          "t": "focus",
+          "target": "keihi-risa"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "申請書、ありがとう ございます。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "1つ ちがう 所が あるので、戻しますね。"
+        },
+        {
+          "t": "fx",
+          "id": "modori"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "すみません。見て みます。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "戻って きても、だいじょうぶです。直せます。",
+          "pose": "guide"
+        },
+        {
+          "t": "objective",
+          "text": "机の 上の 申請書を 見よう",
+          "target": "modori",
+          "arrow": true,
+          "hints": [
+            "自分の 机の 左に、赤い 字の 紙が あります。"
+          ]
+        },
+        {
+          "t": "wait",
+          "event": "click:modori"
+        },
+        {
+          "t": "clear-objective"
+        },
+        {
+          "t": "panel",
+          "id": "seikatsu",
+          "mode": "keihi:modori"
+        },
+        {
+          "t": "focus",
+          "target": "keihi-risa"
+        },
+        {
+          "t": "say",
+          "who": "me",
+          "text": "りささん、日を 直しました。お願いします。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "はい。日付も 金額も、合って います。"
+        },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "お金は、給料と いっしょに 入ります。"
+        },
+        {
+          "t": "unfocus"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "お金が 入る 日も、会社で ちがいます。",
+          "pose": "guide"
+        },
+        {
+          "t": "todo-done",
+          "id": "keihi"
+        },
+        {
+          "t": "word-check"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "聞く・見つける・書く・直す。全部 できましたね。",
+          "pose": "cheer"
+        },
+        {
+          "t": "say",
+          "who": "nexmax",
+          "text": "次からは、一人で 経費を 出せますね。",
+          "pose": "cheer"
+        },
+        {
+          "t": "end"
+        },
+        {
+          "t": "panel",
+          "id": "certificate"
+        }
+      ]
+    }
+  }
+]

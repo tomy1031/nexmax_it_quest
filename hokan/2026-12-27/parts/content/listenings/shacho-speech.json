@@ -1,0 +1,144 @@
+[
+  {
+    "path": "/lines/questions[1]",
+    "value": {
+      "question": "大事な ことは、いくつですか。",
+      "line": 3,
+      "picture": {
+        "options": [
+          {
+            "id": "three",
+            "label": "3つ",
+            "image": "/img/listening/shacho/mittsu-3.webp",
+            "icons": [
+              "⏰",
+              "🙋",
+              "🔒"
+            ]
+          },
+          {
+            "id": "one",
+            "label": "1つ",
+            "image": "/img/listening/shacho/mittsu-1.webp",
+            "icons": [
+              "⏰"
+            ]
+          },
+          {
+            "id": "five",
+            "label": "5つ",
+            "image": "/img/listening/shacho/mittsu-5.webp",
+            "icons": [
+              "⏰",
+              "🙋",
+              "🔒",
+              "🍱",
+              "🎤"
+            ]
+          }
+        ],
+        "answer": "three"
+      }
+    }
+  },
+  {
+    "path": "/lines/actions[0]",
+    "value": {
+      "question": "信頼を ふやしたいです。どう しますか。",
+      "options": [
+        {
+          "text": "今日だけ、たくさん がんばる"
+        },
+        {
+          "text": "毎日、よい 行動を する",
+          "correct": true
+        },
+        {
+          "text": "何も しない"
+        }
+      ],
+      "ok": "正解！ 毎日の 行動で、少しずつ ふえます。",
+      "ng": "不正解。信頼は、毎日の 行動で ふえます。"
+    }
+  },
+  {
+    "path": "/lines/actions[1]",
+    "value": {
+      "question": "あしたも 仕事は 9時からです。何時に 席に いますか。",
+      "options": [
+        {
+          "text": "9時5分"
+        },
+        {
+          "text": "9時"
+        },
+        {
+          "text": "8時50分",
+          "correct": true
+        }
+      ],
+      "ok": "正解！ 9時の 前に、席に います。",
+      "ng": "不正解。8時50分には 席に います。"
+    }
+  },
+  {
+    "path": "/lines/actions[2]",
+    "value": {
+      "question": "電車が 止まりました。9時に 間に合いません。どう しますか。",
+      "options": [
+        {
+          "text": "会社に 着いてから 話す"
+        },
+        {
+          "text": "すぐ 会社に 連絡する",
+          "correct": true
+        },
+        {
+          "text": "何も 言わない"
+        }
+      ],
+      "ok": "正解！ わかった ときに、すぐ 連絡します。",
+      "ng": "不正解。おくれる ときは、すぐ 連絡します。"
+    }
+  },
+  {
+    "path": "/lines/actions[3]",
+    "value": {
+      "question": "仕事の やり方が わかりません。どう しますか。",
+      "options": [
+        {
+          "text": "一人で ずっと 考える"
+        },
+        {
+          "text": "わかった ふりを する"
+        },
+        {
+          "text": "先輩に 聞く",
+          "correct": true
+        }
+      ],
+      "ok": "正解！ わからない ときは、聞きます。",
+      "ng": "不正解。わからない ときは、先輩に 聞きます。"
+    }
+  },
+  {
+    "path": "/lines/actions[4]",
+    "value": {
+      "question": "会社の 画面の 写真を とりました。SNSに 出しますか。",
+      "options": [
+        {
+          "text": "出しません",
+          "correct": true
+        },
+        {
+          "text": "出します"
+        },
+        {
+          "text": "友だちに だけ 送ります"
+        }
+      ],
+      "ok": "正解！ 会社の 情報は、外に 出しません。",
+      "ng": "不正解。会社の 情報は、外に 出しません。"
+    }
+  }
+]

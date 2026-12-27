@@ -1,0 +1,76 @@
+[
+  {
+    "path": "/lines/questions[0]",
+    "value": {
+      "question": "何の 報告ですか。",
+      "line": 0,
+      "picture": {
+        "options": [
+          {
+            "id": "ame",
+            "label": "雨の 話",
+            "icons": [
+              "🌧️",
+              "💬"
+            ]
+          },
+          {
+            "id": "login",
+            "label": "ログインの 話",
+            "icons": [
+              "🔑",
+              "🖥️",
+              "💬"
+            ]
+          },
+          {
+            "id": "ohiru",
+            "label": "昼ごはんの 話",
+            "icons": [
+              "🍱",
+              "💬"
+            ]
+          }
+        ],
+        "answer": "login"
+      }
+    }
+  },
+  {
+    "path": "/lines/questions[2]",
+    "value": {
+      "question": "バグは ありましたか。",
+      "line": 3,
+      "picture": {
+        "options": [
+          {
+            "id": "nai",
+            "label": "バグは 無い",
+            "icons": [
+              "🐛",
+              "🙅"
+            ]
+          },
+          {
+            "id": "takusan",
+            "label": "バグが たくさん ある",
+            "icons": [
+              "🐛",
+              "🐛",
+              "🐛"
+            ]
+          },
+          {
+            "id": "hitotsu",
+            "label": "バグが 1つ ある",
+            "icons": [
+              "🐛",
+              "1️⃣"
+            ]
+          }
+        ],
+        "answer": "nai"
+      }
+    }
+  }
+]
