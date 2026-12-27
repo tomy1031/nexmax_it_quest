@@ -219,16 +219,10 @@ function EmoteButton() {
 }
 
 function ObjectiveBar() {
-  const boarding = usePlay((s) =>
-    s.stageId === "stage1" && s.objective?.target === "train-2"
-      ? s.sectionId === "s08-platform"
-        ? 0
-        : s.sectionId === "s11-chuo"
-          ? 1
-          : -1
-      : -1,
+  const boarding = usePlay(
+    (s) => s.sectionId === "s08-platform" && s.objective?.target === "train-2",
   );
-  const ride = GUIDED_RIDES[boarding];
+  const ride = boarding ? GUIDED_RIDES[0] : undefined;
   const objective = usePlay((s) => s.objective);
   // ヒントを ひらいた「いま すること」（ちがう目的に かわったら、自然に とじる）
   const [hintFor, setHintFor] = useState<unknown>(null);

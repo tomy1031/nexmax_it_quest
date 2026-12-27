@@ -41,12 +41,16 @@ function nippoFacts(texts: WrapTexts): Record<WrapItemId, WrapStatus> {
   const { result: today, reason: tomorrow, next: blocker } = texts;
   const clauses = (text: string) =>
     strip(text)
-      .split(/[。！!？?]|[、,](?=#?\d+|予約|よやく|メール|めーる|バグ|ばぐ)/)
+      .split(
+        /[。！!？?]|[、,](?=#?\d+|予約|よやく|API|開発|かいはつ|環境|かんきょう|エラー|えらー)/i,
+      )
       .filter(Boolean);
+  // 今日 した こと（朝の「チャットで 質問」）: 開発の 環境（#41）と エラー（#42）。明日する こと: 予約の API（#43）
+  const doneNo = /(?<!\d)#?(?:41|42)(?!\d)/;
   const doneTask =
-    /(?:(?<!\d)#?(?:41|42)(?!\d)|(?:メール|めーる).*(?:テスト|てすと)|(?:テスト|てすと).*(?:メール|めーる)|(?:バグ|ばぐ).*(?:イシュー|いしゅー)|(?:イシュー|いしゅー).*(?:バグ|ばぐ))/;
+    /(?:(?<!\d)#?(?:41|42)(?!\d)|開発|かいはつ|環境|かんきょう|エラー|えらー|error|node|質問|しつもん)/i;
   const nextTask =
-    /(?:(?<!\d)#?43(?!\d)|(?:予約|よやく).*(?:テスト|てすと)|(?:テスト|てすと).*(?:予約|よやく)|(?:予約|よやく)(?:の)?(?:画面|がめん))/;
+    /(?:(?<!\d)#?43(?!\d)|API|(?:予約|よやく)(?!.*(?:開発|かいはつ|環境|かんきょう)))/i;
   const todayLines = clauses(today);
   // Done が一つ合っても、To Do の作業まで完了と書けば、引き継ぐ人が困る。
   const falseDone = todayLines.some(
@@ -61,7 +65,7 @@ function nippoFacts(texts: WrapTexts): Record<WrapItemId, WrapStatus> {
   const planned = clauses(tomorrow).some(
     (s) =>
       nextTask.test(s) &&
-      !doneTask.test(s) &&
+      !doneNo.test(s) &&
       !NEGATED_WORK.test(s) &&
       ((PLANNED_WORK.test(s) && !NOT_PLAN.test(s)) || (PLAN_VERB.test(s) && !NOT_PLAN.test(s))),
   );

@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
+import nippoStage from "@content/stages/nippo.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { box, FLAT, merge } from "@/factory/kit";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { t } from "@/lib/t";
-import { questEvents } from "@/stages/events";
+import { onFx, questEvents } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
+import { TaikinRecorder } from "@/stages/stage2/kintai-parts";
 import { NIPPO_CLOCK, NIPPO_KANBAN_X } from "@/stages/stage2/nippo-shots";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
@@ -12,6 +14,7 @@ import { WhySpot } from "@/three/WhySpot";
 /**
  * 夕方の 日報（ステージ id "nippo"。docs/design/09_チケットと朝礼.md §9）だけで オフィスに 足す 物。
  * 定時の 時計（17:30）・カンバン（押せる 白い ボード）・自分の かばん・エレベーターの 戸・「日本の なぜ？」3つ。
+ * 夕方の 日報では、退勤の 機械（社員証を かざす。kintai-parts.tsx と 同じ 物）も 置く。
  * 進むのに 要る 字（17:30・定時）は 3D の 中に 置く（VR で 困らない ように。HTML だけに 置かない）。
  * クリックは どれも Interactable（あとで VR の 光線に 置きかえる）。
  */
@@ -82,6 +85,11 @@ export function NippoEvening({ myDesk }: { myDesk: [number, number] }) {
       }),
     [],
   );
+
+  // 夕方の 日報の 退勤の 機械（勤怠の ステージでは kintai-parts.tsx が 出す）
+  const recorder = usePlay((s) => s.stageId === "nippo");
+  const [out, setOut] = useState(false);
+  useEffect(() => onFx((id) => id === "kintai-out" && setOut(true)), []);
 
   const bagGeo = useMemo(
     () =>
@@ -199,6 +207,8 @@ export function NippoEvening({ myDesk }: { myDesk: [number, number] }) {
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
       </Interactable>
+
+      {recorder && <TaikinRecorder out={out} day={nippoStage.day} />}
 
       {/* 日本の なぜ？（時計の 横・ヘンディさんの 机の 書類・コートかけ） */}
       <WhySpot why="teiji-kaeru" position={[2.2, 2.82, -4.8]} size={[0.3, 0.3, 0.2]} />

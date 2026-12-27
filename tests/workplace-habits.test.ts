@@ -76,26 +76,23 @@ describe("おくれそうなときは、時刻を作らず先に連絡する", (
 describe("夕方のカンバンと日報", () => {
   const data = reports.reports.find((r) => r.id === "nippo-yugata") as WrapReportData;
   const check = (result: string) =>
-    judgeWrapRule(
-      { result, reason: "明日は #43を テストします。", next: "特にありません。" },
-      data,
-    );
+    judgeWrapRule({ result, reason: "明日は #43を 動かします。", next: "特にありません。" }, data);
   it("一つ正しくても、まだの仕事を完了と書くと通らない", () => {
-    expect(check("#41をテストしました。#43も完了です。").items.result).toBe("missing");
-    expect(check("#42は完了です。予約のテストもしました。").passed).toBe(false);
-    expect(check("#41をテストしました。#43は終わりです。").passed).toBe(false);
+    expect(check("#41をしました。#43も完了です。").items.result).toBe("missing");
+    expect(check("#42は完了です。予約のAPIも動かしました。").passed).toBe(false);
+    expect(check("#41をしました。#43は終わりです。").passed).toBe(false);
   });
   it("ほかの番号の一部を #41 や #43 と読まない", () => {
     expect(check("#141は完了です。").passed).toBe(false);
-    expect(check("#41をテストしました。#143は完了です。").passed).toBe(true);
+    expect(check("#41をしました。#143は完了です。").passed).toBe(true);
   });
   it("同じ文で結果を分けてもよい", () => {
-    expect(check("#41のテストは完了しましたが、#43はまだです。").passed).toBe(true);
+    expect(check("#41は完了しましたが、#43はまだです。").passed).toBe(true);
     expect(check("#41は完了です、#43も完了です。").passed).toBe(false);
   });
   it("明日の分がまだであると書いてもよい", () => {
-    expect(check("#41をテストしました。#43は終わっていません。").passed).toBe(true);
-    expect(check("#41をテストしました。#43はあしたです。").passed).toBe(true);
-    expect(check("#41をテストしました。#43は完了ではありません。").passed).toBe(true);
+    expect(check("#41をしました。#43は終わっていません。").passed).toBe(true);
+    expect(check("#41をしました。#43はあしたです。").passed).toBe(true);
+    expect(check("#41をしました。#43は完了ではありません。").passed).toBe(true);
   });
 });

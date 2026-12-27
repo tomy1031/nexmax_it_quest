@@ -20,7 +20,7 @@ export function NavigationMap({
 }: {
   route?: PracticeRoute;
   /** home = 自宅（天王寺駅まで 歩く）／station = いま 天王寺駅／reference = 見るだけの 地図。 */
-  originAt: "home" | "station" | "reference";
+  originAt: "home" | "reference";
 }) {
   const grid = useId();
   const start = mapPoint(PRACTICE_ROUTE.pass.from);
@@ -167,14 +167,7 @@ export function NavigationMap({
             <RubyText
               text={
                 type === "current"
-                  ? t(
-                      originAt === "home"
-                        ? "nav.homeMap"
-                        : originAt === "station"
-                          ? "nav.currentMap"
-                          : "nav.originMap",
-                      { station: text },
-                    )
+                  ? t(originAt === "home" ? "nav.homeMap" : "nav.originMap", { station: text })
                   : text
               }
             />

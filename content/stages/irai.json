@@ -22,7 +22,7 @@
     },
     {
       "no": 5,
-      "title": "田中さんの 話"
+      "title": "AIに たのむ"
     }
   ],
   "words": [
@@ -112,43 +112,6 @@
           "t": "panel",
           "id": "irai",
           "mode": "kiku"
-        },
-        {
-          "t": "choice",
-          "prompt": "ヘンディさんは 何を たのみましたか。",
-          "options": [
-            {
-              "text": "お知らせを 1つ 書く。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。「書いて」では なく「足して」と 言いました。"
-                }
-              ]
-            },
-            {
-              "text": "お知らせの 画面に ボタンを 足す。",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。ボタンを 1つ 足します。"
-                }
-              ]
-            },
-            {
-              "text": "画面の 色を 変える。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。色の 話は ありませんでした。"
-                }
-              ]
-            }
-          ]
         },
         {
           "t": "say",
@@ -404,12 +367,7 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "聞いた ことを メモに 書きます。"
-        },
-        {
-          "t": "panel",
-          "id": "irai",
-          "mode": "memo"
+          "text": "聞いた ことが、メモに 入りました。"
         },
         {
           "t": "say",
@@ -440,7 +398,7 @@
     {
       "id": "s05-tanaka",
       "chapter": 5,
-      "title": "田中さんの 話",
+      "title": "AIに たのむ",
       "scene": "office-floor",
       "spawn": "elevator",
       "words": ["shitsumon", "irai"],
@@ -450,80 +408,16 @@
           "outfit": "office"
         },
         {
-          "t": "focus",
-          "target": "irai-hendy"
-        },
-        {
           "t": "say",
-          "who": "hendy",
-          "text": "先月の、田中さんの 話です。"
-        },
-        {
-          "t": "panel",
-          "id": "irai",
-          "mode": "tanaka"
-        },
-        {
-          "t": "choice",
-          "prompt": "田中さんは 何を すれば よかったですか。",
-          "options": [
-            {
-              "text": "もっと 早く 作る。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。早く 作っても、場所が ちがいます。"
-                }
-              ]
-            },
-            {
-              "text": "作る 前に、ヘンディさんに 聞く。",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。分からない 所は、作る 前に 聞きます。"
-                }
-              ]
-            },
-            {
-              "text": "自分で 考えて 作る。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。田中さんも 自分で 考えました。でも、ちがいました。"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "作り直しは、時間が かかります。"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "だから、質問は うれしいです。"
-        },
-        {
-          "t": "unfocus"
+          "who": "nexmax",
+          "pose": "guide",
+          "text": "今は、AIが 作る ことも あります。"
         },
         {
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "今は、AI が 作る ことも あります。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "AI に たのむ ときも、同じです。"
+          "text": "AIに、たのんで みましょう。"
         },
         {
           "t": "focus",
@@ -534,13 +428,16 @@
           "id": "irai",
           "mode": "ai"
         },
-        { "t": "unfocus" },
-        { "t": "focus", "target": "irai-hendy" },
-        { "t": "say", "who": "hendy", "text": "ボタンが できましたね。" },
-        { "t": "panel", "id": "tsutaeru", "mode": "ai-irai" },
         {
           "t": "unfocus"
         },
+        {
+          "t": "focus",
+          "target": "irai-hendy"
+        },
+        { "t": "say", "who": "hendy", "text": "ボタンが できましたね。" },
+        { "t": "panel", "id": "tsutaeru", "mode": "ai-irai" },
+        { "t": "unfocus" },
         {
           "t": "say",
           "who": "nexmax",
@@ -553,15 +450,57 @@
           "title": "依頼の 聞き方",
           "text": "依頼メモは 4つ: 何を・どこに・いつまで・どう なれば OK。分からない 所は、作る 前に 質問する。最後に「〜で よろしいですか」で 確認する。AI に たのむ ときも、同じ 4つを わたす。"
         },
+        { "t": "focus", "target": "irai-hendy" },
         { "t": "say", "who": "hendy", "text": "この 部屋、ちょっと 暑いですね。" },
         {
-          "t": "say",
-          "who": "nexmax",
-          "text": "山田さんは「はい、暑いですね。」と 答えました。",
-          "pose": "listen"
+          "t": "choice",
+          "prompt": "あなたなら、何と 言いますか。",
+          "options": [
+            {
+              "text": "はい、暑いですね。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "そうですね……。暑いですね……。"
+                }
+              ]
+            },
+            {
+              "text": "窓を 開けましょうか。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "ありがとう！ お願いします。"
+                }
+              ]
+            },
+            {
+              "text": "エアコンを つけましょうか。",
+              "correct": true,
+              "then": [
+                {
+                  "t": "say",
+                  "who": "hendy",
+                  "text": "ありがとう！ 助かります。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "t": "unfocus"
         },
         { "t": "fx", "id": "manga-kuuki" },
         { "t": "focus", "target": "manga-kashi" },
+        {
+          "t": "say",
+          "who": "risa",
+          "text": "「暑いですね」が、お願いの ことも あります。"
+        },
         { "t": "say", "who": "risa", "text": "この まんがを 貸しますね。" },
         { "t": "panel", "id": "manga", "mode": "kuuki" },
         { "t": "say", "who": "risa", "text": "「窓を 開けましょうか」も、同じです。" },

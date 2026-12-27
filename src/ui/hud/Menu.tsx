@@ -128,12 +128,9 @@ export function Menu({
     if (current.stageId !== "ame" || start !== current.sectionId || current.lock) return;
     if (blocked) return setSkipBlocked(true);
     const saved = useGame.getState().stages.ame;
-    const omitted = start === "a01-kasa" ? ["a01-kasa", "a02-street"] : ["a02-street"];
     useGame
       .getState()
-      .setSkippedExperiences("ame", [
-        ...new Set([...(saved?.skippedExperiences ?? []), ...omitted]),
-      ]);
+      .setSkippedExperiences("ame", [...new Set([...(saved?.skippedExperiences ?? []), start])]);
     const query = new URLSearchParams(window.location.search);
     query.set("from", AME_DELAY_SECTION);
     onClose();
@@ -156,7 +153,7 @@ export function Menu({
         className="veil pointer-events-auto absolute inset-0 z-30 grid place-items-center p-2"
         data-testid="menu"
       >
-        <CommuteGuide referenceOnly onDone={initialMap ? onClose : back} />
+        <CommuteGuide onDone={initialMap ? onClose : back} />
       </div>
     );
   }
@@ -265,10 +262,12 @@ export function Menu({
                       <span className="text-cocoa font-bold">
                         <RubyText text={t("item.icoca-pass.detail")} />
                       </span>
-                      <span className="font-extrabold">
-                        <RubyText text={t("item.balance")} />: {balance.toLocaleString()}
-                        <RubyText text={t("tm.yen")} />
-                      </span>
+                      {balance > 0 && (
+                        <span className="font-extrabold">
+                          <RubyText text={t("item.balance")} />: {balance.toLocaleString()}
+                          <RubyText text={t("tm.yen")} />
+                        </span>
+                      )}
                     </div>
                   </div>
                 )}

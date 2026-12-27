@@ -103,7 +103,7 @@ export function lacksTalkDetail(
  */
 export function conflictsWithTask(id: string, index: number, text: string): boolean {
   const s = normalizeJa(text);
-  if (id === "shacho-check" || id === "speech-check") {
+  if (id === "shacho-check") {
     // 「外に出してはいけません」などの禁止は正しい教訓。
     if (
       /(?:情報|じょうほう).{0,12}(?:外|そと|社外|しゃがい)(?:に|へ)?(?:持ち|もち)?(?:出し|だし)(?:ます|ました|ましょう)/.test(

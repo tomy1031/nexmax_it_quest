@@ -1,12 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
-import { passListening, passWordPreview } from "./helpers";
+import { passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
  * 日本の 生活「雨の 朝：電車が おくれる」（docs/design/01_ステージ1.md の「雨の 朝」）を 最初から 最後まで 通す。
- * 家で 傘を 持つ → 雨の 道 → 天王寺の ホームの 遅延（電光掲示板を 読む）→ ヘンディさんに おくれる 連絡を 書く →
+ * 家で 傘を 持つ → 天王寺の ホームの 遅延（電光掲示板を 読む）→ ヘンディさんに おくれる 連絡を 書く →
  * 阿波座の 改札で 遅延証明書（スマホ）→ 会社で 見せる → 修了証。
- * 選ぶ 問題は 1回目に わざと まちがえる。書く 連絡は 1回目に 不合格の 文を 送る。反対の 電車にも 1回 乗ろうと する。
+ * 掲示板の 問題は 1回目に わざと まちがえる。証明書の「なぜ？」は 予想（正解は 無い。すぐ あとに 答えが 出る）。書く 連絡は 1回目に 不合格の 文を 送る。反対の 電車にも 1回 乗ろうと する。
  */
 
 const SHOTS = "e2e-screens";
@@ -101,12 +101,6 @@ test("雨の 朝を 最初から 最後まで 通す", async ({ page }) => {
       await page.waitForTimeout(200);
       continue;
     }
-    // 1文ずつ 聞いて 打つ 練習（全部の 文を 打つ）
-    if (p.panel?.id === "listening-lines") {
-      await passListening(page, p.panel.mode!);
-      await page.waitForTimeout(300);
-      continue;
-    }
     if (p.panel) {
       const key = `${p.panel.id}:${p.panel.mode ?? ""}`;
       if (panels.at(-1) !== key) panels.push(key);
@@ -117,11 +111,10 @@ test("雨の 朝を 最初から 最後まで 通す", async ({ page }) => {
         await page.screenshot({ path: `${SHOTS}/ame-zz-certificate.png` });
         expect(panels).toEqual(["report:delay", "certificate:"]);
         expect(tips).toEqual(["okureru-renraku", "chien-shomeisho"]);
-        expect(choices).toBe(3);
+        expect(choices).toBe(2);
         expect(wrongTrain).toBe(true);
         expect([...new Set(sections)]).toEqual([
           "a01-kasa",
-          "a02-street",
           "a03-delay",
           "a04-awaza",
           "a05-office",
@@ -175,7 +168,7 @@ test("雨の 朝を 最初から 最後まで 通す", async ({ page }) => {
       continue;
     }
     if (p.choice) {
-      // 1回目は わざと まちがえる（選択肢 0 は どの 問題でも 不正解。正解は いちばん 下）
+      // 掲示板の 問題は、1回目は わざと まちがえる（選択肢 0 は 不正解。正解は いちばん 下）
       const key = p.choice.prompt;
       await expect(page.getByTestId("choice")).toBeVisible();
       if (!wrongChoice.has(key)) {
@@ -185,7 +178,8 @@ test("雨の 朝を 最初から 最後まで 通す", async ({ page }) => {
         await page.screenshot({ path: `${SHOTS}/ame-choice-${choices}.png` });
         await page.getByTestId("choice-0").click();
         await page.waitForTimeout(500);
-        expect((await play(page)).verdict).toBeTruthy();
+        if (key.includes("なぜ")) expect((await play(page)).verdict).toBeFalsy();
+        else expect((await play(page)).verdict).toBeTruthy();
       } else {
         await page.getByTestId(`choice-${p.choice.options.length - 1}`).click();
         await page.waitForTimeout(300);
@@ -202,7 +196,6 @@ test("雨の 朝を 最初から 最後まで 通す", async ({ page }) => {
       for (const [mark, name] of [
         ["外が 暗い", "window"],
         ["青い 傘", "genkan"],
-        ["さして 歩いて", "street"],
         ["字が 出て いる", "led-delay"],
         ["スマホで 見られる", "cert-phone"],
         ["大変でしたね", "hendy"],

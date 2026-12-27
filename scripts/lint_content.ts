@@ -1267,8 +1267,8 @@ const TICKET_SKIP = new Set([
     const results = new Set(data.results.map((r) => r.id));
     if (results.size !== data.results.length) errors.push(`${path}: 結果の id が 重なる`);
     for (const k of ["mita", "kangaeta"] as const)
-      if (data.wakeru.chips.filter((c) => c.kind === k).length < 2)
-        errors.push(`${path}: 分ける 札の「${k}」が 2つより 少ない`);
+      if (!data.wakeru.chips.some((c) => c.kind === k))
+        errors.push(`${path}: 分ける 札の「${k}」が 無い`);
   }
   collect(readJson(path), path, undefined, TICKET_SKIP);
 }

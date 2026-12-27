@@ -251,22 +251,6 @@
           "text": "日本の 会社で よく 使う 言葉です。"
         },
         {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "第2週の まとめも 見ましょう。"
-        },
-        {
-          "t": "panel",
-          "id": "horenso",
-          "mode": "matome"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "どれも、報連相の ことです。"
-        },
-        {
           "t": "unfocus"
         }
       ]
@@ -299,25 +283,7 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "3つには、大切な ポイントが あります。"
-        },
-        {
-          "t": "focus",
-          "target": "listen-horenso-point"
-        },
-        {
-          "t": "panel",
-          "id": "listening-lines",
-          "mode": "horenso-point"
-        },
-        {
-          "t": "focus",
-          "target": "hendy-face"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "次は、4つの 場面です。"
+          "text": "では、使って みましょう。4つの 場面です。"
         },
         {
           "t": "say",

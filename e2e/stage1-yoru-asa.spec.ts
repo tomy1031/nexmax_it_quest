@@ -164,7 +164,7 @@ test("前の 日の 夜と 次の 朝に、日付と 時間の 札が 出て、3
     }
     if (p.panel?.id === "route-search") {
       // 夜の 地図（本体 #85）: 会社への 行き方を 調べて、閉じる（家を 出る 時間は 8:00 の まま）
-      await searchCommute(page, "あわざ", true);
+      await searchCommute(page, "あわざ");
       await page.getByTestId("nav-close").click();
       continue;
     }

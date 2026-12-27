@@ -93,20 +93,7 @@
         {
           "t": "say",
           "who": "nexmax",
-          "pose": "listen",
-          "text": "「至急」の メールです。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "急いで 押す 前に、よく 見ましょう。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "怪しい 所を、自分で 押して 見つけます。"
+          "text": "新しい メールが 1つ あります。"
         },
         {
           "t": "panel",
@@ -118,18 +105,6 @@
           "who": "nexmax",
           "pose": "cheer",
           "text": "怪しい 所を 見つけました！"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "差出人と リンクの 行き先が ちがいます。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "「至急」「30分」は、急がせる 言葉です。"
         },
         {
           "t": "say",
@@ -238,47 +213,9 @@
           "text": "全員に、怪しい メールが 来て います。"
         },
         {
-          "t": "choice",
-          "prompt": "あなたは 押して いません。次に どう しますか。",
-          "options": [
-            {
-              "text": "自分は 押さないので、何も しない。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。ほかの 人が 押すかも しれません。だれかに 伝えましょう。"
-                }
-              ]
-            },
-            {
-              "text": "すぐ ヘンディさんに 伝える。",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。先輩に 伝えると、みんなを 守れます。"
-                }
-              ]
-            },
-            {
-              "text": "メールを 消して、忘れる。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。自分が 消しても、ほかの 人の メールは 残ります。"
-                }
-              ]
-            }
-          ]
-        },
-        {
           "t": "say",
           "who": "nexmax",
-          "pose": "guide",
-          "text": "ヘンディさんの 席へ 行きましょう。"
+          "text": "だれかが リンクを 押す 前に、伝えましょう。"
         },
         {
           "t": "objective",
@@ -359,8 +296,7 @@
         {
           "t": "say",
           "who": "nexmax",
-          "pose": "guide",
-          "text": "NMチャットの #general は、全員が 読みます。"
+          "text": "NMChat の #general は、全員が 読みます。"
         },
         {
           "t": "say",
@@ -435,76 +371,21 @@
         {
           "t": "say",
           "who": "hendy",
-          "text": "前に、山田さんは 1人に だけ 言いました。"
-        },
-        {
-          "t": "unfocus"
-        },
-        {
-          "t": "fx",
-          "id": "kako"
-        },
-        {
-          "t": "focus",
-          "target": "sec2-tanaka"
+          "text": "朝から、ありがとう。みんな 助かりました。"
         },
         {
           "t": "say",
-          "who": "nexmax",
-          "pose": "listen",
-          "text": "これは 前の 話です。田中さんは 知りませんでした。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "listen",
-          "text": "だから、リンクを 押して しまいました。"
+          "who": "me",
+          "text": "よかったです。"
         },
         {
           "t": "unfocus"
-        },
-        {
-          "t": "fx",
-          "id": "ima"
-        },
-        {
-          "t": "focus",
-          "target": "hendy"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "全員に 知らせると、全員を 守れます。"
-        },
-        {
-          "t": "unfocus"
-        },
-        {
-          "t": "tip",
-          "id": "zenin-ni-shiraseru"
-        },
-        {
-          "t": "focus",
-          "target": "hendy"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "今日の 約束を 1文で 書きましょう。"
-        },
-        {
-          "t": "unfocus"
-        },
-        {
-          "t": "panel",
-          "id": "security",
-          "mode": "promise:security2"
         },
         {
           "t": "memo-add",
           "id": "security2-yakusoku",
           "title": "見つけたら、伝えて、知らせる",
-          "text": "怪しい メールは 押さない（差出人の アドレスを 1字ずつ 見る・「至急」に 気を つける）→ すぐ ヘンディさんに 伝える（呼ぶ・見つけた こと・して いない こと）→ NMチャットで 全員に 知らせる（みなさん、・何が 来たか・〜ないで ください）"
+          "text": "怪しい メールは 押さない（差出人の アドレスを 1字ずつ 見る・「至急」に 気を つける）→ すぐ ヘンディさんに 伝える（呼ぶ・見つけた こと・して いない こと）→ NMChatで 全員に 知らせる（みなさん、・何が 来たか・〜ないで ください）"
         },
         {
           "t": "word-check"

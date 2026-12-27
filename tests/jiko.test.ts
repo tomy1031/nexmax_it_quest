@@ -8,6 +8,7 @@ import {
   dedupeReply,
   emptyPrep,
   isFiller,
+  isClassRunning,
   isReleased,
   listenQuiz,
   mergeRoster,
@@ -266,6 +267,14 @@ describe("聞いて いる 学生", () => {
     expect(isReleased({ ...live, releasedAt: "2027-03-31T12:00:00Z", startedAt: null }, now)).toBe(
       false,
     );
+  });
+
+  it("教室で 自己紹介タイムを して いるか（1人で 遊ぶ 人・前の 授業の 記録では、待たせない）", () => {
+    const now = Date.parse("2027-04-01T01:00:00Z");
+    expect(isClassRunning(live, now)).toBe(true);
+    expect(isClassRunning(null, now)).toBe(false);
+    expect(isClassRunning({ ...live, startedAt: "2027-03-25T01:00:00Z" }, now)).toBe(false);
+    expect(isClassRunning({ ...live, speakerName: "", startedAt: null }, now)).toBe(false);
   });
 
   it("先生の 端末の 時計が 少し 進んで いても、学生の 画面は 進む（30分 まで）", () => {

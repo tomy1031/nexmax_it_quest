@@ -14,7 +14,7 @@
     },
     {
       "no": 3,
-      "title": "始める 前に 確かめる"
+      "title": "さあ、始めよう"
     },
     {
       "no": 4,
@@ -149,43 +149,6 @@
           "text": "では、%nickname%さん、どうぞ。"
         },
         {
-          "t": "choice",
-          "prompt": "朝礼で、どう 言いますか。",
-          "options": [
-            {
-              "text": "週末に した ことを 話す。",
-              "then": [
-                {
-                  "t": "say",
-                  "who": "me",
-                  "text": "週末は 料理を して、本を 読んで……。"
-                },
-                {
-                  "t": "say",
-                  "who": "hendy",
-                  "text": "その 話は、休み時間に 聞かせて くださいね。"
-                },
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。週末の 話は、仕事と 関係が ありません。朝礼では、今日 する 仕事を 言います。"
-                }
-              ]
-            },
-            {
-              "text": "今日 する 仕事を、分かりやすく 言う。",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。何の 仕事かが 分かる ように、1文で 言います。"
-                }
-              ]
-            }
-          ]
-        },
-        {
           "t": "panel",
           "id": "talk",
           "mode": "ticket-chorei"
@@ -264,30 +227,12 @@
           "t": "say",
           "who": "nexmax",
           "pose": "guide",
-          "text": "先に 💡 を 使っても いいですよ。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
           "text": "読んだら、自分の 言葉で 書きます。"
         },
         {
           "t": "panel",
           "id": "ticket",
           "mode": "yomu"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "cheer",
-          "text": "何を・どの 画面・いつまで。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "cheer",
-          "text": "始める 前に、3つ 分かりました！"
         },
         {
           "t": "unfocus"
@@ -297,7 +242,7 @@
     {
       "id": "t03-tashikameru",
       "chapter": 3,
-      "title": "始める 前に 確かめる",
+      "title": "さあ、始めよう",
       "scene": "office-floor",
       "spawn": "elevator",
       "words": ["tashikameru", "gamen", "shimekiri"],
@@ -309,8 +254,7 @@
         {
           "t": "say",
           "who": "nexmax",
-          "pose": "listen",
-          "text": "チケットを 読みました。さあ……。"
+          "text": "チケットを 読みました。"
         },
         {
           "t": "choice",
@@ -328,30 +272,14 @@
                   "t": "panel",
                   "id": "ticket",
                   "mode": "kekka-machigai"
-                },
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。ちがう 画面を 直しました。始める 前に 確かめましょう。"
                 }
               ]
             },
             {
-              "text": "始める 前に、ヘンディさんに 確かめる。",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。始める 前に、自分の 言葉で 確かめます。"
-                }
-              ]
+              "text": "ヘンディさんに 聞きに 行く。",
+              "correct": true
             }
           ]
-        },
-        {
-          "t": "tip",
-          "id": "ticket-tashikameru"
         },
         {
           "t": "objective",
@@ -430,17 +358,6 @@
         {
           "t": "say",
           "who": "nexmax",
-          "pose": "guide",
-          "text": "聞いた ことは、チケットに 書きます。"
-        },
-        {
-          "t": "panel",
-          "id": "tickets",
-          "mode": "ticket"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
           "pose": "cheer",
           "text": "付せんが Doing に 動きました。"
         },
@@ -448,7 +365,7 @@
           "t": "memo-add",
           "id": "ticket-mae",
           "title": "始める 前に",
-          "text": "チケットを 読んだら、3つを 書く: 何を 直すか・どの 画面か・いつまでか。始める 前に、先輩に「〜を 直します。〜まで で いいですか。」と 確かめる。聞いた ことは チケットに 書く。"
+          "text": "始める 前に、先輩に「〜を 直します。〜まで で いいですか。」と 確かめる。注文の 画面は 2つ あった（一覧・確認）。"
         }
       ]
     },
@@ -578,24 +495,12 @@
                   "t": "panel",
                   "id": "ticket",
                   "mode": "kekka-jibun"
-                },
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。同じ 仕事が 2回に なりました。見つけたら、すぐ 言いましょう。"
                 }
               ]
             },
             {
               "text": "すぐ ヘンディさんに 言う。",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。見つけた ときに、すぐ 言います。"
-                }
-              ]
+              "correct": true
             },
             {
               "text": "チケットに ないので、何も しない。",
@@ -609,11 +514,6 @@
                   "t": "panel",
                   "id": "ticket",
                   "mode": "kekka-nanimo"
-                },
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。お客さまが 先に 見つけました。見つけたら、すぐ 言いましょう。"
                 }
               ]
             }
@@ -735,59 +635,6 @@
           "t": "unfocus"
         },
         {
-          "t": "objective",
-          "text": "ヘンディさんの 所へ 行こう",
-          "target": "hendy",
-          "arrow": true,
-          "ladder": {
-            "words": ["tsutaeru"],
-            "look": {
-              "target": "hendy",
-              "text": "光って いる 人を 見ましょう。"
-            },
-            "near": "書いた 文を ヘンディさんに 伝えます。"
-          }
-        },
-        {
-          "t": "wait",
-          "event": "click:hendy"
-        },
-        {
-          "t": "clear-objective"
-        },
-        {
-          "t": "focus",
-          "target": "irai-hendy"
-        },
-        {
-          "t": "say",
-          "who": "me",
-          "text": "バグの 原因が 分かりました。"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "メッセージを 読みました。"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "数字が あって、分かりやすいです。"
-        },
-        {
-          "t": "say",
-          "who": "hendy",
-          "text": "では、直して ください。"
-        },
-        {
-          "t": "say",
-          "who": "me",
-          "text": "はい、分かりました。"
-        },
-        {
-          "t": "unfocus"
-        },
-        {
           "t": "memo-add",
           "id": "ticket-tsutae",
           "title": "バグを 伝える 文",
@@ -848,43 +695,6 @@
           "t": "panel",
           "id": "ticket",
           "mode": "review"
-        },
-        {
-          "t": "choice",
-          "prompt": "レビューの 返事は、どれが いいですか。",
-          "options": [
-            {
-              "text": "何も 言わない。",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。だまって いると、読んだか 分かりません。返事を しましょう。"
-                }
-              ]
-            },
-            {
-              "text": "「時間が ありませんでした。」",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解です。先に お礼を 言って、直しましょう。"
-                }
-              ]
-            },
-            {
-              "text": "「ありがとう ございます。直します。」",
-              "correct": true,
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": true,
-                  "text": "正解です。お礼を 言って、すぐ 直します。"
-                }
-              ]
-            }
-          ]
         },
         {
           "t": "unfocus"
@@ -1014,24 +824,6 @@
           "who": "nexmax",
           "pose": "cheer",
           "text": "付せんが Done に 動きました！"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "始める 前に、確かめます。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "見つけたら、すぐ 言います。"
-        },
-        {
-          "t": "say",
-          "who": "nexmax",
-          "pose": "guide",
-          "text": "見た ことを 先に、考えた ことを あとに。"
         },
         {
           "t": "memo-add",

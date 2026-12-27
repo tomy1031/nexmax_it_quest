@@ -212,7 +212,6 @@ export const panelId = z.enum([
   "nmchat",
   "avatar",
   "routemap-quiz",
-  "commute-guide",
   /** 旧台本用の名前。実装は新しい共通の経路検索画面（任意）を開く。 */
   "route-search",
   "memo",
@@ -258,10 +257,8 @@ export const panelId = z.enum([
   "sign",
   /** スキルシート（mode: example = 奥田さんの 見本を 読む・write = 自分で 書く。content/skillsheet.json。docs/design/12 §7）。 */
   "skillsheet",
-  /** 服装の きまりの 謎解き（カレンダーに 服の カードを 置く → 理由を 1文で 書く。content/dress-code.json。docs/design/12_1日目の流れ.md §1-2）。 */
+  /** 服装の きまりの 謎解き（カレンダーに 服の カードを 置く。content/dress-code.json。docs/design/12_1日目の流れ.md §1-2）。 */
   "dress-code",
-  /** 授業の 受け方を その場で やって みる（mode: hint = 💡の 練習・stop = 場面で 止まる。docs/design/12_1日目の流れ.md §1-3）。 */
-  "jugyo",
   /** 給料明細（mode: read = 読む 確認・keisan = 手取りを 計算・machigai = 山田さんの まちがい・kakei = 予算。docs/design/08_ランチと飲み会.md §5-8）。 */
   "meisai",
   /** 情報セキュリティの 研修（mode: lock・inbox・report・password・code・yamada・promise。content/security.json。docs/design/09 §14）。 */
@@ -1030,7 +1027,7 @@ export const pullRequest = z.object({
     )
     .min(5)
     .max(12),
-  /** 読む 確認。answer は 答えの 行の no（どれか 1つを 押せば 正解）。miss は 不正解の ときの 文（次に する ことを 1つ）。空なら すぐ コメントを 書く。 */
+  /** 読む 確認（無ければ すぐ review）。answer は 答えの 行の no（どれか 1つを 押せば 正解）。miss は 不正解の ときの 文（次に する ことを 1つ）。 */
   questions: z.array(
     z.object({
       id: z.string().regex(/^[a-z0-9-]+$/),
@@ -1039,17 +1036,19 @@ export const pullRequest = z.object({
       miss: learnerText,
     }),
   ),
-  /** レビューの コメントは 学生が 自分で 書く。keywords は 組ごとに どれか 1つ 入って いれば よい。 */
-  comment: z.object({
-    ask: learnerText,
-    frame: learnerText,
-    keywords: z.array(z.array(z.string().min(1)).min(1)).min(1),
-    miss: learnerText,
-    /** 入って いたら 不合格に する ことば（空白は 数えない）。「問題が あります」など、反対の 意味の 文を 通さない。 */
-    reject: z.array(z.string().min(1)).optional(),
-    /** reject に 当たった ときに 出す 文（無ければ miss）。 */
-    rejectMiss: learnerText.optional(),
-  }),
+  /** レビューの コメントは 学生が 自分で 書く。keywords は 組ごとに どれか 1つ 入って いれば よい。無ければ、行の 質問の あと すぐ Approve。 */
+  comment: z
+    .object({
+      ask: learnerText,
+      frame: learnerText,
+      keywords: z.array(z.array(z.string().min(1)).min(1)).min(1),
+      miss: learnerText,
+      /** 入って いたら 不合格に する ことば（空白は 数えない）。「問題が あります」など、反対の 意味の 文を 通さない。 */
+      reject: z.array(z.string().min(1)).optional(),
+      /** reject に 当たった ときに 出す 文（無ければ miss）。 */
+      rejectMiss: learnerText.optional(),
+    })
+    .optional(),
   reply: ticketComment,
   /** 直した バグの 画面（content/bug-tasks.json の id）。学生が 作った イシューと つなぐ。 */
   task: z
@@ -1764,7 +1763,7 @@ export const ticketFile = z.object({
     body: z.array(learnerText).min(1).max(3),
     label: z.string().min(1),
   }),
-  /** 学生が 自分で 書く 3つ（選択式に しない）。keywords の どれかが 入って いれば ○。frame は 文の 形だけ（答えは 出さない）。 */
+  /** 学生が 自分で 書く こと（選択式に しない。いつまでかは、すぐ あとの 確かめで 声で 言う）。keywords の どれかが 入って いれば ○。frame は 文の 形だけ（答えは 出さない）。 */
   fields: z
     .array(
       z.object({
@@ -1775,7 +1774,8 @@ export const ticketFile = z.object({
         miss: learnerText,
       }),
     )
-    .length(3),
+    .min(2)
+    .max(3),
   yomu: z.object({ ok: learnerText, ladder: hintLadder }),
   /** 作り物の 店の「注文の 確認」の 画面。order は まちがった ボタンの 字（別の バグ）。 */
   shop: z.object({
@@ -1839,7 +1839,7 @@ export const ticketFile = z.object({
           kind: z.enum(["mita", "kangaeta"]),
         }),
       )
-      .min(4),
+      .min(2),
     missMita: learnerText,
     missKangaeta: learnerText,
     ok: learnerText,
@@ -4985,26 +4985,6 @@ export const dressCodeFile = z.object({
     )
     .min(2),
   ladder: hintLadder,
-  /** 理由を 1文で 書く（書く 練習。選ぶ 形に しない）。 */
-  write: z.object({
-    day: z.string(),
-    prompt: learnerText,
-    /** どれか 1つが 入って いれば 正解（キーが 無くても 動く 判定）。 */
-    keys: z.array(z.string()).min(1),
-    /** 文の 型（初級の 助け。答えの 全文は 書かない）。 */
-    pattern: learnerText,
-    ng: learnerText,
-    ok: learnerText,
-  }),
-  /** 💡の 練習（入社式の 授業の 受け方）。 */
-  hintQuiz: z.object({
-    question: learnerText,
-    /** 見る 物（お知らせの 小さな カード。id は 2段目で 光らせる 所）。 */
-    card: z.array(z.object({ id: z.string(), text: learnerText })).min(1),
-    options: z.array(learnerText).min(2),
-    answer: z.number().int().min(0),
-    ladder: hintLadder,
-  }),
 });
 export type DressCode = z.infer<typeof dressCodeFile>;
 

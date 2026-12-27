@@ -53,7 +53,6 @@ export function NMChat({
   const youken = useGame((s) => Boolean(s.stages.youken));
   const idoRelease = useGame((s) => Boolean(s.stages["ido-release"]));
   const stageId = usePlay((s) => s.stageId);
-  const sectionId = usePlay((s) => s.sectionId);
   const channels = CHAT.channels.filter((c) => {
     if (c.id === "tester-project") return stage2 || stageId === "stage2" || must === c.id;
     if (c.id === "aoba-project") return stage3 || stageId === "stage3" || must === c.id;
@@ -74,26 +73,13 @@ export function NMChat({
   const scroller = useRef<HTMLDivElement | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const focusMessage = useRef(false);
-  const isNightFocus =
-    mode === "onboarding" && channel === "onboarding" && sectionId === "s00-yoru";
-  const isMorningFocus =
-    mode === "onboarding" && channel === "onboarding" && sectionId === "s02-nmchat";
 
   useEffect(() => {
     if (focusMessage.current) {
       heading.current?.focus();
       focusMessage.current = false;
     }
-    const el = scroller.current;
-    if (!el) return;
-    if (isNightFocus) {
-      // 前夜は 21:00 の開始時間・15分前メッセージが見えるように下へ合わせる
-      el.scrollTo({ top: el.scrollHeight, behavior: "instant" as ScrollBehavior });
-    } else if (isMorningFocus) {
-      // 翌朝は「入社式のお知らせ」の先頭へ合わせる
-      el.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-    }
-  }, [channel, isNightFocus, isMorningFocus]);
+  }, [channel]);
   // 送った あと、返事を 1つずつ 出し、最後に リアクションを 付けて「とじる」を 出す
   useEffect(() => {
     if (!sent || !postItem || !post) return;
@@ -305,25 +291,15 @@ export function NMChat({
                 const isMe = m.from === "me";
                 const filledLines = m.lines.map((l) => fill(l, vars));
                 const fullText = filledLines.join(" ");
-                const isNoticeMsg = current.id === "onboarding" && m.time === "18:30";
-                const isNightMsg = current.id === "onboarding" && m.time === "21:00";
-                const focused = (isNightFocus && isNightMsg) || (isMorningFocus && isNoticeMsg);
-                const tonedDown = (isNightFocus && isNoticeMsg) || (isMorningFocus && isNightMsg);
                 return (
                   <div
                     key={i}
-                    className={`mb-4 flex items-start gap-3 transition-opacity ${isMe ? "flex-row-reverse" : ""} ${tonedDown ? "opacity-45" : ""}`}
-                    data-focused={focused ? "true" : undefined}
-                    data-toned-down={tonedDown ? "true" : undefined}
+                    className={`mb-4 flex items-start gap-3 ${isMe ? "flex-row-reverse" : ""}`}
                   >
                     <Avatar who={m.from} />
                     <div
                       className={`max-w-[84%] min-w-0 rounded-[1.4rem] px-5 py-3 ${
-                        isMe
-                          ? "rounded-tr-md bg-[#d3f0e4]"
-                          : focused
-                            ? "rounded-tl-md bg-[#fff6d3] outline-3 outline-[#f2c14e]"
-                            : "rounded-tl-md bg-[#f7eedb]"
+                        isMe ? "rounded-tr-md bg-[#d3f0e4]" : "rounded-tl-md bg-[#f7eedb]"
                       }`}
                     >
                       <div className="mb-0.5 flex items-center justify-between gap-2">
@@ -341,31 +317,15 @@ export function NMChat({
                         />
                       </div>
                       {filledLines.map((l, j) => {
-                        const is15MinLine = isNightFocus && isNightMsg && j === 1;
-                        const isNoticeHeading = isMorningFocus && isNoticeMsg && j === 1;
-                        const mutedInFocusedNight = isNightFocus && isNightMsg && !is15MinLine;
-                        // お知らせの 大事な こと（■ の 行: 日時・場所・駅・服・定期券）は 色を つける
-                        const isKeyPoint = isNoticeMsg && l.startsWith("■");
+                        // 大事な こと（■ の 行: 日時・場所・駅・服・着く 時間）は 色を つける
+                        const isKeyPoint = l.startsWith("■");
                         return (
                           <p
                             key={j}
-                            data-testid={
-                              is15MinLine
-                                ? "nmchat-important-line"
-                                : isNoticeHeading
-                                  ? "nmchat-focus-notice"
-                                  : undefined
-                            }
                             className={`leading-[2.05] break-words ${
-                              is15MinLine
-                                ? "my-1.5 rounded-xl bg-[#fde3e6] px-4 pt-1.5 text-lg font-black text-[#9b1c1c] sm:text-xl"
-                                : isNoticeHeading
-                                  ? "my-1 inline-block rounded-lg bg-[#e6f4f7] px-2.5 py-0.5 text-lg font-black text-[#174b57] sm:text-xl"
-                                  : isKeyPoint
-                                    ? "my-1 rounded-[0.8rem] bg-[#fff0bd] px-3 pt-2 text-base font-extrabold text-[#8a3b0c] sm:text-lg"
-                                    : mutedInFocusedNight
-                                      ? "text-cocoa/75 text-base font-medium sm:text-lg"
-                                      : "text-base font-medium sm:text-lg"
+                              isKeyPoint
+                                ? "my-1 rounded-[0.8rem] bg-[#fff0bd] px-3 pt-2 text-base font-extrabold text-[#8a3b0c] sm:text-lg"
+                                : "text-base font-medium sm:text-lg"
                             }`}
                           >
                             <GlossText text={l} />

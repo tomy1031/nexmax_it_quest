@@ -5,8 +5,7 @@ import { mkdirSync } from "node:fs";
  * ステージ1の 入社式の あと（docs/design/12_1日目の流れ.md §1-2・§1-3）と、朝の 着がえ（服は どれでも 選べる）。
  * - s03-dress: 服は 自由。どれでも 止まらず、その 場では 判定しない（§1-1-2）
  * - s15-hall: スーツで ない（サンタ）と ヘンディさんが ツッコミ → スーツに 着がえる まで 進まない（鏡・メニュー）。スーツなら そのまま
- * - s16-jugyo: 授業の 受け方を 1つずつ やって みる（水色の 丸・オレンジの 印・💡・止まる・むらさきの 印）
- * - s17-fukuso: カレンダーに 服を 置く 謎解き → 理由を 1文で 書く → 修了証
+ * - s17-fukuso: カレンダーに 服を 置く 謎解き → 明日の 服を 自分で 選ぶ → 修了証
  * 台本の 待ち（3D の クリック）は window.__quest.emit で 合図を 送る（stage1.spec.ts と 同じ）。
  */
 
@@ -317,14 +316,14 @@ test("入社式の 会場: スーツで 来ると ほめられて、そのまま
   throw new Error(`時間切れ ${said.slice(-3).join(" / ")}`);
 });
 
-test("入社式の あと: 授業の 受け方を やって みて、服の きまりの 謎解きで 修了証まで", async ({
+test("入社式の あと: 服の きまりの 謎解きを して、明日の 服を 選んで 修了証まで", async ({
   page,
 }) => {
   // CI が 重い ときは 6分では 終わらない ことが あった（2026-12-18）
   test.setTimeout(15 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await open(page, "s16-jugyo");
+  await open(page, "s17-fukuso");
   const done = new Set<string>();
   const end = Date.now() + 12 * 60 * 1000; // CI が 重い ときの 分も 見こむ
 
@@ -343,53 +342,10 @@ test("入社式の あと: 授業の 受け方を やって みて、服の き�
       await page.waitForTimeout(200);
       continue;
     }
-    if (p.wordCard) {
-      await expect(page.getByTestId("word-card")).toHaveAttribute("data-word", "nyushashiki");
-      await page.screenshot({ path: `${SHOTS}/jugyo-2-word.png` });
-      await page.getByTestId("word-card-know").click();
-      continue;
-    }
-    if (p.why) {
-      await expect(page.getByTestId("why")).toContainText("スーツ");
-      await page.screenshot({ path: `${SHOTS}/jugyo-5-why.png` });
-      await page.getByTestId("why-close").click();
-      continue;
-    }
     if (p.panel) {
       await page.waitForTimeout(400);
       const key = `${p.panel.id}:${p.panel.mode ?? ""}`;
       switch (key) {
-        case "jugyo:hint": {
-          // 💡を 押すまで 答えは 選べない
-          await expect(page.getByTestId("jugyo-option-1")).toBeDisabled();
-          await page.screenshot({ path: `${SHOTS}/jugyo-3-hint-start.png` });
-          const btn = page.getByTestId("hint-ladder-btn");
-          await btn.click();
-          await expect(page.getByTestId("hint-step-1")).toBeVisible();
-          await expect(page.getByTestId("hint-word-nyushashiki")).toBeVisible();
-          await expect(btn).toBeEnabled();
-          await btn.click();
-          await expect(page.getByTestId("hint-step-2")).toBeVisible();
-          // 2段目: お知らせの 1行目（日時）が 光る
-          await expect(page.locator('[data-hint-target="q-date"]')).toHaveAttribute(
-            "data-hint-on",
-            "1",
-          );
-          await page.waitForTimeout(300);
-          await page.screenshot({ path: `${SHOTS}/jugyo-3-hint-look.png` });
-          await page.getByTestId("jugyo-option-0").click();
-          await expect(page.getByTestId("jugyo-verdict")).toHaveAttribute("data-ok", "false");
-          await expect(page.getByTestId("jugyo-verdict")).toContainText("不正解");
-          await page.getByTestId("jugyo-option-1").click();
-          await expect(page.getByTestId("jugyo-verdict")).toHaveAttribute("data-ok", "true");
-          await page.screenshot({ path: `${SHOTS}/jugyo-3-hint-ok.png` });
-          await page.getByTestId("jugyo-next").click();
-          break;
-        }
-        case "jugyo:stop":
-          await page.screenshot({ path: `${SHOTS}/jugyo-4-stop.png` });
-          await page.getByTestId("jugyo-stop-done").click();
-          break;
         case "dress-code:": {
           await page.screenshot({ path: `${SHOTS}/dress-code-start.png` });
           const put = async (card: string, day: string) => {
@@ -434,16 +390,6 @@ test("入社式の あと: 授業の 受け方を やって みて、服の き�
           await page.getByTestId("dress-check").click();
           await expect(verdict).toHaveAttribute("data-ok", "true");
           await page.screenshot({ path: `${SHOTS}/dress-code-ok.png` });
-          // 理由を 1文で 書く（選ぶ 形に しない）
-          await expect(page.getByTestId("dress-write")).toBeVisible();
-          await page.getByTestId("dress-input").fill("スーツが すきだから。");
-          await page.getByTestId("dress-send").click();
-          await expect(page.getByTestId("dress-write-ng")).toContainText("お客");
-          await page.getByTestId("dress-input").fill("お客さまの 会社へ 行くから、スーツです。");
-          await page.getByTestId("dress-send").click();
-          await expect(page.getByTestId("dress-write-ok")).toBeVisible();
-          await page.waitForTimeout(400);
-          await page.screenshot({ path: `${SHOTS}/dress-code-write-ok.png` });
           await page.getByTestId("dress-done").click();
           break;
         }
@@ -462,14 +408,12 @@ test("入社式の あと: 授業の 受け方を やって みて、服の き�
       await page.getByTestId("tip-close").click();
       continue;
     }
-    if (p.dream && !done.has("dream")) {
-      done.add("dream");
-      // 「今日の 流れ」は 1日の 時計（12 §7-2）。今の ステージ1に「今」、7つの ステップ
-      await expect(page.getByTestId("day-clock-overlay")).toHaveAttribute("data-mode", "today");
-      await expect(page.getByTestId("day-clock-big-now")).toHaveAttribute("data-stage", "stage1");
-      await expect(page.getByTestId("day-clock-big")).toHaveAttribute("data-total", "4");
-      await page.waitForTimeout(600);
-      await page.screenshot({ path: `${SHOTS}/jugyo-flow.png` });
+    if (p.choice) {
+      // 「明日は、何を 着ますか？」は 正解の 無い 問い。どれでも 進む
+      await page.screenshot({ path: `${SHOTS}/dress-code-tomorrow.png` });
+      await page.getByTestId("choice-0").click();
+      await page.waitForTimeout(300);
+      continue;
     }
     if (p.line || p.dream || p.verdict) {
       await quest(page, "advance");

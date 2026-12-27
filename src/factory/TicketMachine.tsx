@@ -20,6 +20,7 @@ import { drawLineBadge, drawRuby, roundRect } from "@/factory/text-canvas";
  * （VR でもそのまま押せる。Fable 5.2 のレビュー「券売機は最初から 3D の中に」）。
  *
  * 流れ: 定期券 → 新しく買う → 通勤 → 出発駅（線 → 駅）→ 到着駅（線 → 駅）→ 経由 → 期間 → たしかめる → お金 → ICOCA
+ * guided（入社の日）は、考えて 選ぶ 所だけ: 定期券 → 通勤か 通学 → 期間 → たしかめる → お金 → ICOCA
  * 買ったあとは チャージ → 金額 → お金 → 残高。
  * 正しい答え（天王寺・阿波座・3か月・通勤）は台本と同じ設定（docs/design/00_全体設計.md 3.1）。
  */
@@ -141,7 +142,7 @@ export function TicketMachine({
         return [
           ...grid(
             [
-              { id: "commute", label: "tm.commute", tone: "primary" },
+              { id: "commute", label: "tm.commute", tone: guided ? "ghost" : "primary" },
               { id: "school", label: "tm.school" },
             ],
             2,
@@ -193,7 +194,7 @@ export function TicketMachine({
           ...grid(
             [
               { id: "m1", label: "tm.m1" },
-              { id: "m3", label: "tm.m3", tone: guided ? "primary" : "ghost" },
+              { id: "m3", label: "tm.m3" },
               { id: "m6", label: "tm.m6" },
             ],
             3,
@@ -252,13 +253,13 @@ export function TicketMachine({
     if (id === "back") {
       const prev: Partial<Record<Screen, Screen>> = {
         new: "top",
-        kind: "new",
+        kind: guided ? "top" : "new",
         "from-line": "kind",
         "from-station": "from-line",
         "to-line": "from-station",
         "to-station": "to-line",
-        via: guided ? "kind" : "to-station",
-        months: "via",
+        via: "to-station",
+        months: guided ? "kind" : "via",
         confirm: "months",
         charge: "top",
       };
@@ -267,14 +268,14 @@ export function TicketMachine({
     }
     switch (screen) {
       case "top":
-        if (id === "pass" && !bought) setScreen("new");
+        if (id === "pass" && !bought) setScreen(guided ? "kind" : "new");
         if (id === "charge" && bought) setScreen("charge");
         return;
       case "new":
         if (id === "new") setScreen("kind");
         return;
       case "kind":
-        if (id === "commute") setScreen(guided ? "via" : "from-line");
+        if (id === "commute") setScreen(guided ? "months" : "from-line");
         else say("tm.wrongCommute");
         return;
       case "from-line":

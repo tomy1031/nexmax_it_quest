@@ -45,7 +45,6 @@ export const LISTEN_SPOTS: Record<string, ListenSpot> = {
   // 朝礼: ヘンディさんの となりに りささん・奥田さんが 立つ（stage2/chorei-people.tsx）
   "chorei-yotei": CHOREI_LEFT,
   "chorei-houkoku": CHOREI,
-  "chorei-kankyo": CHOREI,
   "chorei-sekkei": CHOREI,
   "chorei-test": CHOREI_ALL,
   // お客さまの 伝言（その 場に いないので、板の 左に 顔の 絵を 出す）

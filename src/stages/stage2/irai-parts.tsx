@@ -120,18 +120,19 @@ function drawScreen(ctx: CanvasRenderingContext2D, w: number, h: number, s: Irai
       drawRuby(ctx, f.draft ?? "", vx, base, { size: h * 0.045, color: "#1f2328" });
       return;
     }
-    if (s.memo) {
+    // 質問して 聞いた 答えは、すぐ メモに 入る
+    if (s.memo || s.answered.includes(f.id)) {
       drawRuby(ctx, rightChip(f.id)?.text ?? "", vx, base, { size: h * 0.045, color: GREEN });
       return;
     }
     if (s.hatena) {
-      // ？の 札（聞いた 欄は 🔊 の 印。メモに 書く 前）
-      ctx.fillStyle = s.answered.includes(f.id) ? "#1aa6c9" : AMBER;
+      // ？の 札
+      ctx.fillStyle = AMBER;
       roundRect(ctx, vx, y + rowH * 0.15, h * 0.11, h * 0.11, h * 0.015);
       ctx.fill();
       ctx.fillStyle = "#ffffff";
       ctx.font = `800 ${h * 0.07}px ${FONT_FAMILY}`;
-      ctx.fillText(s.answered.includes(f.id) ? "✓" : "?", vx + h * 0.028, base + h * 0.005);
+      ctx.fillText("?", vx + h * 0.028, base + h * 0.005);
       return;
     }
     if (f.draft) drawRuby(ctx, f.draft, vx, base, { size: h * 0.045, color: "#8c7a5e" });

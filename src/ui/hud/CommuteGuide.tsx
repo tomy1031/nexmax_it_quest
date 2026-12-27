@@ -27,24 +27,23 @@ import { EmojiPic } from "@/ui/EmojiPic";
 
 type TravelMode = "train" | "car" | "walk" | "bike";
 
+/**
+ * 地図の 経路検索。前の 日の 夜に 会社までの 行き方を 調べる（evening）。調べた 経路は 覚えて おき、
+ * 次の 日からは メニューの「地図」で いつでも 見られる。
+ */
 export function CommuteGuide({
   onDone,
-  referenceOnly = false,
   evening = false,
 }: {
   onDone: () => void;
-  referenceOnly?: boolean;
   evening?: boolean;
 }) {
   const priorRoute = useGame((s) => s.commuteRoute);
   const remember = useGame((s) => s.setCommuteRoute);
-  // 次の 朝の 駅では、調べ直さない。経路が 出た ところから 始めて、たしかめて 選ぶ（tomy さん 2026-12-22）
-  const chosen = evening ? undefined : getPracticeRoute(priorRoute);
-  const saved = evening || referenceOnly ? chosen : PRACTICE_ROUTE;
+  const saved = evening ? undefined : getPracticeRoute(priorRoute);
   const [query, setQuery] = useState(saved ? t("nav.placeholder") : "");
   const [mode, setMode] = useState<TravelMode>("train");
   const [route, setRoute] = useState<PracticeRoute | undefined>(saved);
-  const [selected, setSelected] = useState(Boolean(chosen));
   const [hintOpen, setHintOpen] = useState(false);
   const [reference, setReference] = useState(false);
   const dialog = useRef<HTMLDivElement>(null);
@@ -52,8 +51,6 @@ export function CommuteGuide({
   const itineraryScroll = useRef<HTMLDivElement>(null);
   const scrollBeforeReference = useRef({ layout: 0, sheet: 0 });
   const input = useRef<HTMLInputElement>(null);
-  const result = useRef<HTMLButtonElement>(null);
-  const ticket = useRef<HTMLButtonElement>(null);
   const referenceClose = useRef<HTMLButtonElement>(null);
   const refButton = useRef<HTMLButtonElement>(null);
 
@@ -81,10 +78,7 @@ export function CommuteGuide({
     );
     if (found) {
       setRoute(found);
-      setSelected(false);
-      requestAnimationFrame(() => {
-        result.current?.focus({ preventScroll: true });
-      });
+      remember(found.id);
     }
   };
 
@@ -114,7 +108,6 @@ export function CommuteGuide({
   const edit = () => {
     setQuery("");
     setRoute(undefined);
-    setSelected(false);
     setMode("train");
     requestAnimationFrame(() => input.current?.focus());
   };
@@ -148,37 +141,20 @@ export function CommuteGuide({
       refButton.current?.focus({ preventScroll: true });
     });
   };
-  const selectRoute = () => {
-    setSelected(true);
-    requestAnimationFrame(() => ticket.current?.focus({ preventScroll: true }));
-  };
-  const useRoute = () => {
-    if (!route || !selected) return;
-    if (!referenceOnly) remember(route.id);
-    onDone();
-  };
-
   const suggested = matchesPracticeDestination(query);
   const wrongMode = mode !== "train";
   const activeRoute = mode === "train" ? route : undefined;
-  // 出発する 所。前の 日の 夜は 自宅（天王寺駅まで 歩く）。朝は 天王寺駅。
+  // 出発する 所。前の 日の 夜は 自宅（天王寺駅まで 歩く）。
   // メニューから 開いた 地図は どこで 開くか 分からないので「現在地」と 言わない。
-  const originAt = evening ? "home" : referenceOnly ? "reference" : "station";
-  const originLabel = t(
-    originAt === "home"
-      ? "nav.originHome"
-      : originAt === "station"
-        ? "nav.originCurrent"
-        : "nav.stationNamed",
-    { station: PRACTICE_ROUTE.pass.from.name },
-  );
+  const originAt = evening ? "home" : "reference";
+  const originLabel = t(evening ? "nav.originHome" : "nav.stationNamed", {
+    station: PRACTICE_ROUTE.pass.from.name,
+  });
 
   return (
     <div
       ref={dialog}
-      className={
-        referenceOnly ? "it-route-quiz nav-panel nav-panel--embed" : "it-route-quiz nav-panel"
-      }
+      className="it-route-quiz nav-panel nav-panel--embed"
       data-testid="commute-guide"
       aria-label={t("nav.app")}
       onKeyDown={(event) => {
@@ -329,10 +305,7 @@ export function CommuteGuide({
                     value={query}
                     onChange={(event) => {
                       setQuery(event.target.value);
-                      if (route) {
-                        setRoute(undefined);
-                        setSelected(false);
-                      }
+                      if (route) setRoute(undefined);
                     }}
                     placeholder={t("nav.placeholder")}
                     autoComplete="off"
@@ -451,9 +424,9 @@ export function CommuteGuide({
                 </div>
                 <RouteDetails
                   route={activeRoute}
-                  fromHome={originAt === "home"}
+                  fromHome={evening}
                   // メニューから 開いた 地図は、いつ 出るか 分からないので 時刻を 出さない
-                  trip={originAt === "reference" ? undefined : planTrip(RECOMMENDED_LEAVE)}
+                  trip={evening ? planTrip(RECOMMENDED_LEAVE) : undefined}
                 />
               </>
             )}
@@ -470,43 +443,13 @@ export function CommuteGuide({
           >
             <RubyText text={t("nav.otherLines")} />
           </button>
-          {!referenceOnly &&
-            activeRoute &&
-            (selected ? (
-              <button
-                ref={ticket}
-                type="button"
-                className="nav-action"
-                onClick={useRoute}
-                data-testid="commute-to-ticket"
-              >
-                <RubyText text={t("nav.toMachine")} />
-              </button>
-            ) : (
-              <button
-                ref={result}
-                type="button"
-                className="nav-action"
-                onClick={selectRoute}
-                data-testid="nav-result"
-              >
-                <RubyText text={t("nav.selectRoute")} />
-              </button>
-            ))}
-          {referenceOnly && (
-            <button
-              type="button"
-              className="nav-secondary"
-              onClick={onDone}
-              data-testid="nav-close"
-            >
-              <RubyText
-                text={t(
-                  evening ? (activeRoute ? "nav.eveningDone" : "nav.eveningSkip") : "hud.close",
-                )}
-              />
-            </button>
-          )}
+          <button type="button" className="nav-secondary" onClick={onDone} data-testid="nav-close">
+            <RubyText
+              text={t(
+                evening ? (activeRoute ? "nav.eveningDone" : "nav.eveningSkip") : "hud.close",
+              )}
+            />
+          </button>
         </footer>
       </div>
       {reference && (
@@ -641,7 +584,7 @@ function RouteDetails({
       {trip && (
         <p className="nav-summary" data-testid="nav-times">
           <RubyText
-            text={t(fromHome ? "nav.summaryHome" : "nav.summaryStation", {
+            text={t("nav.summaryHome", {
               leave: fmt(trip.leave),
               train: fmt(trip.rides[0]?.depart ?? trip.atStation),
               arrive: fmt(trip.arrive),

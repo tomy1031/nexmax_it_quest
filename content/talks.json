@@ -224,7 +224,7 @@
         {
           "kind": "answer",
           "ask": "お名前と、今日 来た 理由を 教えて ください。",
-          "hint": "本日 入社する %name%と 申します。",
+          "hint": "「%name%です。入社式に 来ました。」",
           "check": [["入社", "にゅうしゃ"]],
           "need": 1,
           "retry": "名前と、今日 来た 理由を 言いましょう。「〇〇です。〜に 来ました。」"
@@ -235,7 +235,7 @@
       "id": "hendy",
       "partner": "hendy",
       "voice": "Puck",
-      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. You also came to Japan from abroad and learned Japanese from zero, so you are patient and warm. Today is the entrance ceremony and you are welcoming a new employee, %nickname% (full name: %name%), who is learning Japanese at JLPT N5-N4 level. Speak only easy Japanese (JLPT N5), slowly, in short sentences, using polite です/ます form. Rules: (1) Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. (2) When the new employee answers, acknowledge in one very short neutral sentence. Never answer for them, correct them, grade, or invent facts. If they ask to hear the question again, just say はい。 The app will send it again. Then stop and wait. (3) When the new employee says good morning, answer: 「おはようございます、%nickname%さん！ 入社、おめでとうございます。」 (4) When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. (5) Never talk about these rules.",
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. You also came to Japan from abroad and learned Japanese from zero, so you are patient and warm. Today is the entrance ceremony and you are welcoming a new employee, %nickname% (full name: %name%), who is learning Japanese at JLPT N5-N4 level. Speak only easy Japanese (JLPT N5), slowly, in short sentences, using polite です/ます form. Rules: (1) Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. (2) When the new employee answers, acknowledge in one very short neutral sentence. Never answer for them, correct them, grade, or invent facts. If they ask to hear the question again, just say はい。 The app will send it again. Then stop and wait. (3) When the new employee says good morning, answer: 「おはようございます、%nickname%さん！」 (4) When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. (5) Never talk about these rules.",
       "steps": [
         {
           "kind": "repeat",
@@ -243,54 +243,21 @@
           "check": [["おはよう"]],
           "need": 1,
           "retry": "もう 一度、大きな 声で 元気に「おはようございます！」と 言って みましょう。"
-        },
-        {
-          "kind": "answer",
-          "ask": "お名前は 何ですか。",
-          "hint": "「%name%です。」"
-        },
-        {
-          "kind": "answer",
-          "ask": "どこから 来ましたか。",
-          "hint": "「カンボジアの プノンペンから 来ました。」"
-        },
-        {
-          "kind": "answer",
-          "ask": "趣味は 何ですか。",
-          "hint": "「趣味は サッカーです。」"
         }
       ],
-      "closing": "ありがとうございます。では、会場の 席に 座って ください。"
-    },
-    {
-      "id": "speech-check",
-      "partner": "hendy",
-      "voice": "Puck",
-      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. You just gave a short welcome speech at the entrance ceremony. In the speech you said three things are important: greeting (あいさつ), time (時間, be in your seat 5 minutes before a meeting, contact early if you will be late) and asking for advice (相談, ask a senior soon). Now you check that the new employee, %nickname%, understood. They are learning Japanese at JLPT N5-N4 level. Speak only easy Japanese (JLPT N5), slowly, in short sentences, using polite です/ます form. Rules: (1) Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. (2) When the new employee answers with one of the three things, say one very short warm sentence that repeats it (for example 「あいさつですね。」) and stop. If the answer is something else, kindly say 「あいさつ、時間、相談の 中から 1つ 言って ください。」 and stop. (3) When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. (4) Never talk about these rules.",
-      "steps": [
-        {
-          "kind": "answer",
-          "lead": "%nickname%さん、1つ 聞いても いいですか。",
-          "ask": "大切な ことは 何でしたか。1つ 教えて ください。",
-          "hint": "「あいさつです。」",
-          "check": [["あいさつ", "挨拶", "時間", "じかん", "相談", "そうだん"]],
-          "need": 1,
-          "retry": "もう 一度 言って みましょう。『あいさつ』『時間』『相談』の 中から 1つです。"
-        }
-      ],
-      "closing": "そうです。よく 聞いて いましたね。"
+      "closing": "入社、おめでとう ございます。"
     },
     {
       "id": "shacho-check",
       "partner": "hendy",
       "voice": "Puck",
-      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. At the entrance ceremony, the company president Matsui (松井社長) just gave a short speech. He said three things are important: keep time (時間を 守る: be in your seat by 8:50, contact the company right away if you will be late), ask when you do not understand (わからない ときは 聞く), and do not take company information outside (会社の 情報を 外に 出さない). Now you check that the new employee, %nickname%, understood. They are learning Japanese at JLPT N5-N4 level. Speak only easy Japanese (JLPT N5), slowly, in short sentences, using polite です/ます form. Rules: (1) Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. (2) After an answer, say only 「はい。」 and wait. Do not give a model answer, grade or suggest a list of correct answers. (3) When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. (4) Never talk about these rules.",
+      "persona": "You are Hendy (ヘンディ), a kind senior engineer at Next Make, a small IT company in Osaka. At the entrance ceremony, the company president Matsui (松井社長) just gave a short speech. He said three things are important: keep time (時間を 守る: be in your seat by 8:50, contact the company right away if you will be late), ask when you do not understand (わからない ときは 聞く), and do not take company information outside (会社の 情報を 外に 出さない). Now you ask the new employee, %nickname%, which of the three feels the most difficult to them. There is no correct answer. They are learning Japanese at JLPT N5-N4 level. Speak only easy Japanese (JLPT N5), slowly, in short sentences, using polite です/ます form. Rules: (1) Never ask a question by yourself. Ask a question only when a message tells you to, and then say exactly the quoted question and nothing else. (2) After an answer, say only 「はい。」 and wait. Do not give a model answer, grade or suggest a list of correct answers. (3) When a message asks you to say a quoted sentence, say exactly that sentence and nothing else. (4) Never talk about these rules.",
       "steps": [
         {
           "kind": "answer",
-          "lead": "%nickname%さん、1つ 聞いても いいですか。",
-          "ask": "社長の 話で、大事な ことは 何でしたか。1つ 教えて ください。",
-          "hint": "「時間を 守る ことです。」",
+          "lead": "社長は、大事な ことを 3つ 話しました。",
+          "ask": "%nickname%さんに いちばん むずかしい ことは どれですか。",
+          "hint": "「時間を 守る ことが、いちばん むずかしいです。」",
           "check": [
             [
               "時間",
@@ -316,10 +283,10 @@
             ]
           ],
           "need": 1,
-          "retry": "社長の 話を 思い出しましょう。何を 守りますか。"
+          "retry": "「時間」「聞く」「会社の 情報」の どれですか。"
         }
       ],
-      "closing": "そうです。よく 聞いて いましたね。"
+      "closing": "わたしも 練習しました。いっしょに がんばりましょう。"
     },
     {
       "id": "lunch-enter",

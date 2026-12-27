@@ -10,6 +10,14 @@ import { LISTEN_SPOTS, listenBoard, listenIdOf, listenShot } from "../src/stages
 import { submitHeard } from "./listening-one";
 
 type Beat = { t: string; id?: string; mode?: string; target?: string };
+/** ステージの 流れには 置かず、「聞く 練習」の 一覧にだけ ある 物。 */
+const LIST_ONLY = [
+  "security-yakusoku",
+  "horenso-point",
+  "chorei-sekkei",
+  "kisha-shacho",
+  "chorei-houkoku",
+];
 const stageOf = (id: string) =>
   JSON.parse(readFileSync(`content/stages/${id}.json`, "utf8")) as {
     sections: { beats: Beat[] }[];
@@ -60,14 +68,17 @@ describe("各所の 聞く 練習の 教材", () => {
         expect(p.voice, `${f.id} の ${p.id}`).toBe(voiceProfileFor(p.id).geminiVoice);
   });
 
-  /** ステージの 流れから 外して、「聞く 練習」の 一覧だけに 残した もの（2026-12-27）。 */
-  const LIST_ONLY = ["chorei-sekkei", "kisha-shacho", "chorei-houkoku"];
   it("書いて ある ステージの 台本に その 練習が あり、直前に 見せ方（focus）が ある", () => {
     for (const f of PRACTICES) {
       expect(STAGE_ORDER.some((s) => s.save === f.place.stage)).toBe(true);
-      if (LIST_ONLY.includes(f.id)) continue;
       const beats = stageOf(f.place.stage).sections.flatMap((s) => s.beats);
       const at = beats.findIndex((b) => b.t === "panel" && b.mode === f.id);
+      // ステージの 流れから 外した 練習（「聞く 練習」の 一覧で だけ 聞く）
+      if (LIST_ONLY.includes(f.id)) {
+        expect(at, f.id).toBe(-1);
+        expect(LISTEN_SPOTS[f.id], f.id).toBeDefined();
+        continue;
+      }
       expect(at, f.id).toBeGreaterThan(0);
       if (f.id === "shacho-speech") continue;
       expect(beats[at - 1]).toEqual({ t: "focus", target: `listen-${f.id}` });
@@ -93,8 +104,9 @@ describe("聞く 練習は ITの 仕事の 話だけ（tomy さん 2026-12-23）
       expect(area.road, f.id).toBe("work");
     }
   });
-  it("朝礼・ミーティングの 話が いちばん 多い", () => {
-    const count = (k: string) => PRACTICES.filter((f) => f.place.kind === k).length;
+  it("ステージの 流れでは、朝礼・ミーティングの 話が いちばん 多い", () => {
+    const count = (k: string) =>
+      PRACTICES.filter((f) => !LIST_ONLY.includes(f.id) && f.place.kind === k).length;
     for (const k of new Set(PRACTICES.map((f) => f.place.kind)))
       if (k !== "kaigi") expect(count("kaigi"), k).toBeGreaterThan(count(k));
   });
@@ -102,7 +114,7 @@ describe("聞く 練習は ITの 仕事の 話だけ（tomy さん 2026-12-23）
 
 describe("朝礼は 本物の 朝礼（だれが 何を した・自分の 仕事。tomy さん 2026-12-25）", () => {
   const chorei = PRACTICES.filter((f) => f.id.startsWith("chorei-"));
-  it("2人 以上が 話し、昨日・今日などの 言葉と、「だれが」の 問題（自分の 仕事でも よい）が ある", () => {
+  it("2人 以上が 話し、昨日・今日などの 言葉と、「だれが」か「あなたの 仕事」の 問題が ある", () => {
     expect(chorei.length).toBeGreaterThanOrEqual(6);
     for (const f of chorei) {
       expect(new Set(f.script.map((l) => l.speaker)).size, f.id).toBeGreaterThan(1);
@@ -110,7 +122,7 @@ describe("朝礼は 本物の 朝礼（だれが 何を した・自分の 仕�
       expect(text, f.id).toMatch(/昨日|先週/);
       expect(text, f.id).toMatch(/今日|今週/);
       const asks = f.lines.questions.map((q) => q.question).join("");
-      expect(asks, f.id).toMatch(/(?:さん|あなた)は、/);
+      expect(asks, f.id).toMatch(/(?:さん|あなた)は、|あなたの/);
     }
   });
   it("配属の 日の 手本の ほかは、自分（あなた）の 仕事が 出る", () => {

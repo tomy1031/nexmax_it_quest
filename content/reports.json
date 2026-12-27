@@ -259,9 +259,9 @@
       "who": "hendy",
       "title": "夕方の 日報",
       "ask": "チケットの 番号か 名前を 使って、日報を 書きましょう。",
-      "note": "山田さんの「がんばりました」だけでは、何を したか 分かりません。",
+      "note": "「がんばりました」だけでは、何を したか 分かりません。",
       "memo": "nippo-cards",
-      "context": "The learner is a new employee (software tester) at a Japanese IT company. It is 17:30, the regular closing time. Today the learner finished ticket #41 (testing the mail screen) and #42 (writing a found bug as an issue). Tomorrow they will do ticket #43 (testing the reservation screen). Now the learner writes a short daily report (nippo) in the company chat for their senior colleague Hendy: what they did today, what they will do tomorrow, and whether anything is troubling them.",
+      "context": "The learner is a new engineer at a Japanese IT company. It is 17:30, the regular closing time. Today the learner finished ticket #41 (setting up the development environment for the Aoba project) and #42 (fixing a Node.js version error after asking the senior colleague Hendy in chat). Tomorrow they will do ticket #43 (running the reservation API). Now the learner writes a short daily report (nippo) in the company chat for Hendy: what they did today, what they will do tomorrow, and whether anything is troubling them.",
       "three": [
         {
           "id": "result",
@@ -275,33 +275,46 @@
             "42",
             "４１",
             "４２",
-            "メール",
-            "めーる",
-            "テスト",
-            "てすと",
-            "バグ",
-            "ばぐ",
-            "イシュー",
-            "いしゅー",
+            "開発",
+            "かいはつ",
+            "環境",
+            "かんきょう",
+            "エラー",
+            "えらー",
+            "Node",
+            "node",
+            "質問",
+            "しつもん",
             "チケット"
           ],
           "strict": true,
           "fix": "Doneと To Doを 見ましょう。今日は、終わった 仕事だけを 書きます。",
-          "check": "Does the [result] sentence say concretely what the learner did today, naming a ticket number (#41 or #42) or the task (testing the mail screen, writing a bug issue)? A vague sentence such as 'I did my best today' (がんばりました) without the task is missing."
+          "check": "Does the [result] sentence say concretely what the learner did today, naming a ticket number (#41 or #42) or the task (setting up the development environment, fixing the error, asking about the error)? A vague sentence such as 'I did my best today' (がんばりました) without the task is missing."
         },
         {
           "id": "reason",
           "label": "明日 やる こと",
           "help": "明日は、何を しますか。",
           "frame": "明日は #〜の 〜を します。",
-          "keywords": ["明日", "あした", "あす", "#43", "43", "４３", "予約", "よやく"],
+          "keywords": [
+            "明日",
+            "あした",
+            "あす",
+            "#43",
+            "43",
+            "４３",
+            "予約",
+            "よやく",
+            "API",
+            "api"
+          ],
           "fix": "To Doを 見て、明日 する 仕事を 書きましょう。",
-          "check": "Does the [reason] sentence say what the learner will do tomorrow (for example: ticket #43, testing the reservation screen)?"
+          "check": "Does the [reason] sentence say what the learner will do tomorrow (for example: ticket #43, running the reservation API)?"
         },
         {
           "id": "next",
           "label": "困って いる こと",
-          "help": "何か 困って いますか。ある ときは、何に 困って いますか。",
+          "help": "本当に 困って いる ことを 書いて いいです。日本語の ことでも いいです。",
           "frame": "〜が 分かりません。／ 特に ありません。",
           "keywords": [
             "困",

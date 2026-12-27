@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from "react";
+import type { PullRequest } from "@/content/schema";
 import { judgeReviewQuestion } from "@/lib/ai/decisions";
 import { writeReply } from "@/lib/ai/reply-writer";
 import { logAnswer } from "@/lib/answers";
@@ -27,13 +28,21 @@ import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 type Phase = "read" | "review" | "comment" | "approve" | "merged";
 type Verdict = { ok: boolean; no: number };
 
+/** 次の 段階。読む 確認 → 行の 質問 → コメント → Approve の うち、教材に 有る ものだけを 順に する。 */
+function afterRead(pull: PullRequest, hasQuestion: boolean): Phase {
+  if (hasQuestion) return "read";
+  if (pull.review) return "review";
+  return afterReview(pull);
+}
+const afterReview = (pull: PullRequest): Phase => (pull.comment ? "comment" : "approve");
+
 /**
  * プルリクエストの 画面（台本の panel "pullreq"。docs/design/09_チケットと朝礼.md §2-2）。
  * アプリの 中の、GitHub の プルリクエストの 形の 画面（本物には つながない）。
  * 画面の 字（Pull requests・Open・Files changed・Approve・Merged）は、本物と 同じ 英語に する。
  * する こと: 変わった 所（diff）を 読む → 質問の 答えの 行を 押す（読む 確認）
  *           → 変わった 行を 選んで、作った 人に 質問を 書く（行の コメント。ヘンディさんが 返事を する）
- *           → レビューの コメントを 自分で 書く（選択式に しない）→ Approve → Merged。
+ *           → レビューの コメントを 自分で 書く（選択式に しない）→ Approve → Merged。教材に 無い 段階は とばす。
  * 判定は ぼかさない（正解・不正解を 書き、次に する ことを 1つ 添える）。何回でも やり直せる。
  */
 export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: () => void }) {
@@ -41,10 +50,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
   const nickname = useGame((s) => s.profile.nickname);
   const me = nickname || t("ticket.you");
   const [step, setStep] = useState(0);
-  // 読む 質問が 無い ものは、コードを 見て すぐ コメントを 書く
-  const [phase, setPhase] = useState<Phase>(
-    pull.questions.length > 0 ? "read" : pull.review ? "review" : "comment",
-  );
+  const [phase, setPhase] = useState<Phase>(() => afterRead(pull, pull.questions.length > 0));
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [text, setText] = useState("");
   const [sent, setSent] = useState("");
@@ -78,10 +84,10 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
     const id = window.setTimeout(() => {
       setVerdict(null);
       if (step + 1 < pull.questions.length) setStep(step + 1);
-      else setPhase(review ? "review" : "comment");
+      else setPhase(afterRead(pull, false));
     }, 1500);
     return () => window.clearTimeout(id);
-  }, [verdict, step, pull.questions.length, review]);
+  }, [verdict, step, pull]);
 
   const pick = (no: number) => {
     if (phase === "review") {
@@ -110,6 +116,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
     setVerdict({ ok, no });
   };
   const send = () => {
+    if (!pull.comment) return;
     const commentOk = judgeTicketComment(text, pull.comment.keywords, pull.comment.reject);
     logAnswer({
       kind: "write",
@@ -168,7 +175,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
     setAsked({ line, text: ask.trim(), reply: written.lines.join(" ") });
     setAsk("");
     setLine(null);
-    setPhase("comment");
+    setPhase(afterReview(pull));
   };
   const approve = () => {
     playSfx("ok");
@@ -181,7 +188,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
       : phase === "review"
         ? (review?.ask ?? "")
         : phase === "comment"
-          ? pull.comment.ask
+          ? (pull.comment?.ask ?? "")
           : phase === "approve"
             ? t(mine ? "pr.lead.request" : "pr.lead.approve")
             : t("pr.lead.done");
@@ -289,7 +296,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
             )}
 
             {/* レビューの コメント（自分で 書く） */}
-            {phase === "comment" && (
+            {phase === "comment" && pull.comment && (
               <div className="cream-box flex flex-col gap-3 rounded-[1.6rem] px-5 pt-4 pb-4">
                 <p className="text-base font-bold text-[#6b5a4a]">
                   <EmojiPic ch="✏️" /> <RubyText text={pull.comment.frame} />
