@@ -30,6 +30,8 @@ export const HANASU_KEYS = {
   doko: ["jikan", "shokudo", "hoka"],
   /** 帰社日の 田中さん「今、何を 作って いるの？」 */
   tanaka: ["ryouhou", "kotowaru", "daijoubu", "moreta"],
+  /** 部屋を 借りる「どうして その 部屋ですか。」（heya） */
+  heyariyuu: ["eki", "yasui", "hiroi", "aru"],
 } as const satisfies Record<string, readonly string[]>;
 export type HanasuId = keyof typeof HANASU_KEYS;
 
