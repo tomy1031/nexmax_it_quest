@@ -240,7 +240,7 @@ export async function runWeekend(page: Page, o: WeekendOptions): Promise<Weekend
       done.add(p.choice.prompt);
       if (first) {
         await page.waitForTimeout(800);
-        await page.screenshot({ path: `${tag}-choice.png` });
+        await page.screenshot({ path: `${tag}-choice-${done.size}.png` });
       }
       await page.getByTestId(`choice-${first ? (right === 0 ? 1 : 0) : right}`).click();
       await page.waitForTimeout(400);
