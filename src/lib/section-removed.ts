@@ -74,7 +74,7 @@ export const REMOVED_SECTIONS: Readonly<Record<string, Readonly<Record<string, s
   ticket2: {},
   toritsugi: {},
   yakusho: {},
-  youken: {},
+  youken: { "s02-rule": "s03-keisan" },
   yubin: {},
   yukyu: {},
 };

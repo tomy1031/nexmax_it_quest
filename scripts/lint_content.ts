@@ -1053,8 +1053,6 @@ const YOUKEN_SKIP = new Set([
     // 会社の 名前は clients.json の 1か所だけ（ほかの 文は %client%）
     if (name && JSON.stringify(readJson(path)).includes(name))
       errors.push(`${path}: 会社の 名前を 直接 書いて いる（%client% に する）`);
-    for (const q of data.rule.questions)
-      if (q.answer >= q.options.length) errors.push(`${path}: ${q.id} の answer が 選択肢に 無い`);
     const ids = new Set(data.keisan.people.map((p) => p.id));
     for (const id of data.keisan.matome.people)
       if (!ids.has(id)) errors.push(`${path}: matome の ${id} が people に 無い`);

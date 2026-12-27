@@ -200,7 +200,9 @@ function Meeting({ m, onDone }: { m: MeetingFile; onDone: () => void }) {
 
   return (
     <>
-      {phase === "tips" && <Tips m={m} onNext={() => setPhase("quiz")} />}
+      {phase === "tips" && (
+        <Tips m={m} onNext={() => setPhase(m.lesson.examples.length > 0 ? "quiz" : "rounds")} />
+      )}
       {phase === "quiz" && <Quiz m={m} onNext={() => setPhase("rounds")} />}
       {phase === "rounds" && (
         <Rounds

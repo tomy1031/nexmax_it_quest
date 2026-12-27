@@ -56,9 +56,7 @@ async function start(page: Page, url: string, key: boolean) {
       "nexmax-it-quest:youken-memo",
       JSON.stringify({
         state: {
-          kotoba: {},
           keisanAsk: "",
-          kizuki: [],
           shitsumon: {
             nagare: "シフトは、だれが Excelに 入れますか。",
             yosan: "予算は いくらですか。",
@@ -90,7 +88,7 @@ async function run(page: Page, name: string, voice: boolean, until: (p: Play) =>
       if (voice) await komaruVoice(page, p.panel.mode!, shot);
       else await komaruTyped(page, p.panel.mode!, shot);
     } else if (p.panel?.id === "marine") {
-      await komaruSort(page, p.panel.mode!, `${SHOTS}/${name}-${p.panel.mode}`);
+      await komaruSort(page, `${SHOTS}/${name}-${p.panel.mode}`);
     } else if (p.panel) throw new Error(`知らない 画面: ${p.panel.id}`);
     else if (p.line) {
       if (p.line.text !== last) {
@@ -117,9 +115,7 @@ const clientLines = (page: Page) =>
     return (c.textContent ?? "").replace(/\s+/g, "");
   });
 
-test("キーが ある 人: 練習で 困る → 分ける → もう 1回 → 本番で 沢田部長が 答える", async ({
-  page,
-}) => {
+test("キーが ある 人: 練習で 困る → もう 1回 → 本番で 沢田部長が 答える", async ({ page }) => {
   test.setTimeout(20 * 60 * 1000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -127,10 +123,6 @@ test("キーが ある 人: 練習で 困る → 分ける → もう 1回 → �
   await run(page, "pc-mtg", true, (p) => p.sectionId === "s05-meeting");
   await run(page, "pc-mtg-honban", true, (p) => p.panel?.id === "meeting");
   await page.getByTestId("meeting-lesson-go").click();
-  for (let i = 0; i < 3; i += 1) {
-    await page.getByTestId("meeting-quiz-good").click();
-    await page.getByTestId("meeting-quiz-next").click();
-  }
   await page.evaluate(() => {
     (window as unknown as { __fakeLive: unknown }).__fakeLive = {
       answers: ["予算はいくらですか。", "沢田部長、いつから使いますか。"],

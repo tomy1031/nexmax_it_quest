@@ -269,8 +269,7 @@ async function runStage(page: Page) {
         await komaruTyped(page, p.panel.mode!, (n) =>
           page.screenshot({ path: `${SHOTS}/ido-kikaku-${n}.png` }),
         );
-      else if (key === "marine:shirabeta")
-        await komaruSort(page, "shirabeta", `${SHOTS}/ido-kikaku-shirabeta`);
+      else if (key === "marine:shirabeta") await komaruSort(page, `${SHOTS}/ido-kikaku-shirabeta`);
       else throw new Error(`知らない 画面: ${key}`);
       await page.waitForTimeout(300);
       continue;

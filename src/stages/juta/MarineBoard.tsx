@@ -76,7 +76,15 @@ function head(ctx: Ctx, text: string, w: number, h: number) {
 }
 
 /** 列に 分けた カード（流れの 図・4つに 分ける）。まだ 置いて いない カードは 出さない。 */
-function drawSort(ctx: Ctx, w: number, h: number, title: string, step: SortStep, placed: Placed) {
+function drawSort(
+  ctx: Ctx,
+  w: number,
+  h: number,
+  title: string,
+  step: { columns: SortStep["columns"]; cards: { id: string; icon: string; text: string }[] },
+  placed: Placed,
+  numbered = false,
+) {
   head(ctx, title, w, h);
   const n = step.columns.length;
   const pad = w * 0.015;
@@ -98,7 +106,7 @@ function drawSort(ctx: Ctx, w: number, h: number, title: string, step: SortStep,
       emoji(ctx, c.icon, x + 8 + ch * 0.32, y + ch * 0.46, ch * 0.36);
       drawBlock(
         ctx,
-        step.id === "nagare" ? `${k + 1}. ${c.text}` : c.text,
+        numbered ? `${k + 1}. ${c.text}` : c.text,
         x + ch * 0.68,
         y - 2,
         cw - ch * 0.72 - 16,
@@ -383,7 +391,7 @@ function MarineCanvas({
       ].join(""),
     [save.texts],
   );
-  const sortKey = kind === "nagare" ? "nagare:nagare" : "youken:wakeru";
+  const sortKey = "youken:wakeru";
   const placed: Placed =
     live.sort?.key === sortKey ? live.sort.placed : (save.sorts[sortKey] ?? {});
   const deps = [
@@ -408,7 +416,7 @@ function MarineCanvas({
         ctx.fillStyle = "#fdfdfb";
         ctx.fillRect(0, 0, w, h);
         if (kind === "nagare")
-          drawSort(ctx, w, h, t("marine.nagare"), sortStep("nagare", "nagare")!, placed);
+          drawSort(ctx, w, h, t("marine.nagare"), MARINE.nagare, NAGARE_PLACED, true);
         else if (kind === "wakeru")
           drawSort(ctx, w, h, t("marine.wakeru"), sortStep("youken", "wakeru")!, placed);
         else if (kind === "yoken") drawYoken(ctx, w, h, save);
@@ -428,6 +436,8 @@ function MarineCanvas({
   );
 }
 
+/** 流れの 図は、はじめから できて いる。 */
+const NAGARE_PLACED: Placed = Object.fromEntries(MARINE.nagare.cards.map((c) => [c.id, c.col]));
 const BOARD_POS: [number, number, number] = [-0.8, 1.6, -3.47];
 
 /** 会議室の ホワイトボード。 */

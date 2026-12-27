@@ -6,6 +6,11 @@ import { sort } from "./marine-common";
  * 答えは 1つの 質問に いくつでも（はじめの 物は 足りない 答え。さいごの 物で 進む）。
  */
 export const KOMARU_ANSWERS: Record<string, string[][]> = {
+  "panya-kakunin": [
+    ["パンを たくさん 作ります。", "何個 売れるか 分からなくて、困って いるんですね。"],
+    ["作る 数が 知りたいんですね。"],
+    ["明日の 天気と 売れた 数が 出る 画面です。"],
+  ],
   "mtg-renshu": [["シフトは、だれが 作りますか。"], ["予算は 高いです。", "予算は いくらですか。"]],
   "mtg-renshu-mou": [["予算は いくらですか。", "沢田部長に お聞きします。予算は いくらですか。"]],
   "compe-renshu": [["1583年、豊臣秀吉が 城を 作り始めました。"], ["えっと、分かりません。"]],
@@ -60,10 +65,8 @@ export async function komaruVoice(page: Page, mode: string, shot: Shot) {
 }
 
 /** カードを 2つに 分ける（1回 まちがえる）。 */
-export const komaruSort = (page: Page, mode: string, shotPath?: string) =>
-  mode === "dare"
-    ? sort(page, "dare", "dare", { yosan: "morimoto" }, shotPath)
-    : sort(page, "shirabeta", "wakeru", { kirei: "shirabeta" }, shotPath);
+export const komaruSort = (page: Page, shotPath?: string) =>
+  sort(page, "shirabeta", "wakeru", { kirei: "shirabeta" }, shotPath);
 
 /** 会社の サイトを 見て、3つの 答えの 文を 押す（はじめに 1回 まちがえる）。 */
 export async function komaruResearch(page: Page, shot: Shot) {

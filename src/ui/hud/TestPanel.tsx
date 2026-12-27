@@ -846,6 +846,15 @@ function TestIssue({ onDone }: { onDone: () => void }) {
   const bugRow = TEST.rows.find((r) => r.own && r.field === "phone") ?? TEST.rows.at(-1)!;
   const values = { ...DEFAULT_VALUES, [bugRow.field]: rowInput(bugRow, own) };
   const [made, setMade] = useState(false);
+  // 自分が 電話の 欄に 入れた 物を、イシューの「した こと」に 入れて おく
+  const { action } = TEST.issue;
+  const spec = {
+    ...TEST.issue,
+    action: {
+      ...action,
+      given: action.given?.replace("%input%", rowInput(bugRow, own)),
+    },
+  };
   return (
     <>
       <Lead text={TEST.issue.ask} done={made} />
@@ -860,7 +869,7 @@ function TestIssue({ onDone }: { onDone: () => void }) {
         <Side>
           <IssueForm
             logId="test:issue"
-            spec={TEST.issue}
+            spec={spec}
             repo={TEST.issue.repo}
             no={TEST.issue.no}
             onMade={() => setMade(true)}

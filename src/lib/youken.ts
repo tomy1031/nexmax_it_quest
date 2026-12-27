@@ -1,10 +1,10 @@
 /**
  * 受託：要件定義の 前半（ステージ youken。docs/design/19_案件の構成.md §18）の 計算と 判定。画面に よらない（tests/youken.test.ts）。
  * - payOf: タイムカードから、働いた 分・ふつう・深夜・残業・お金を 1分ずつ 数えて 出す（法律の 数字は docs/research/働く時間のルール.md）。
- * - judgeKotoba: 言葉の 説明（「〜は、〜の ことです。」）。
+ * - judgeKomaru: メールで 見つけた、困って いる こと。
  * - judgeNumber: 入れた 数字（全角・「,」・「円」も 読む）。
- * - judgeAsk・judgeKizuki: 確かめる 質問・気づいた こと・質問。
- * - useYoukenMemo: 書いた 気づいた こと・質問（端末に 保存。後半の ミーティングで 読む）。
+ * - judgeAsk・judgeMemoLine: 確かめる 質問・準備の 質問。
+ * - useYoukenMemo: 書いた 質問（端末に 保存。後半の ミーティングで 読む）。
  */
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
@@ -14,7 +14,7 @@ import { withClient } from "@/lib/clients";
 
 export const YOUKEN = withClient(youkenJson as unknown as YoukenData);
 
-export const YOUKEN_MODES = ["mail", "rule", "keisan", "memo"] as const;
+export const YOUKEN_MODES = ["mail", "keisan", "memo"] as const;
 export type YoukenMode = (typeof YOUKEN_MODES)[number];
 export function youkenModeOf(mode: string): YoukenMode {
   return (YOUKEN_MODES as readonly string[]).includes(mode) ? (mode as YoukenMode) : "mail";
@@ -156,29 +156,10 @@ export type WriteStatus = "ok" | "partial" | "missing";
 const clean = (s: string) => s.replace(/[\s\u3000]+/g, "");
 const len = (s: string) => [...clean(s)].length;
 
-export type KotobaItem = YoukenData["kotoba"]["items"][number];
-
-/**
- * 言葉の 説明。形（「こと」と「です」）・言葉が 文に ある（「これは」でも よい）・意味に 近い 字が 1つ、で ok。
- * fix は 直す 所 1つ（form → word → meaning の 順）。
- */
-export function judgeKotoba(
-  item: KotobaItem,
-  text: string,
-): { status: WriteStatus; fix: "form" | "word" | "meaning" | null } {
-  const s = clean(text);
-  const { must, ends, self } = YOUKEN.kotoba;
-  if (len(s) < 6 || !s.includes(must) || !ends.some((e) => s.replace(/[。.]$/, "").endsWith(e)))
-    return { status: "missing", fix: "form" };
-  const names = [item.word, ...(item.alias ?? [])];
-  const head = s.split(must)[0] ?? "";
-  if (!names.some((n) => s.includes(clean(n))) && !self.some((w) => s.startsWith(w)))
-    return { status: "missing", fix: "word" };
-  // 言葉の 名前を のぞいた 所に、意味の 字が あるか
-  let rest = head;
-  for (const n of names) rest = rest.replaceAll(clean(n), "");
-  if (!item.keys.some((k) => rest.includes(k))) return { status: "partial", fix: "meaning" };
-  return { status: "ok", fix: null };
+/** 困って いる こと（メールに ある ことばが 入って いれば よい。形は 見ない）。 */
+export function judgeKomaru(text: string, keys: readonly string[]): boolean {
+  const s = clean(text.normalize("NFKC"));
+  return len(s) >= 4 && keys.some((k) => s.toLowerCase().includes(k.toLowerCase()));
 }
 
 /** 質問の 形か（「か」「？」で 終わる）。 */
@@ -196,18 +177,14 @@ export function judgeAsk(
   return { status: "ok", fix: null };
 }
 
-/**
- * 気づいた こと・質問（s04）。短い・質問の 形で ない・同じ 文が ほかに ある、を 見る。
- * texts は 全部の 欄（同じ 文を 見る ため）。
- */
+/** 準備の 質問（s04）。短い・質問の 形で ない・同じ 文が ほかに ある、を 見る。others は ほかの 欄。 */
 export function judgeMemoLine(
   text: string,
-  kind: "kizuki" | "shitsumon",
   others: readonly string[],
   min: number,
 ): { status: WriteStatus; fix: "short" | "ask" | "same" | null } {
   if (len(text) < min) return { status: "missing", fix: "short" };
-  if (kind === "shitsumon" && !isAsk(text)) return { status: "partial", fix: "ask" };
+  if (!isAsk(text)) return { status: "partial", fix: "ask" };
   if (others.some((o) => clean(o) === clean(text))) return { status: "partial", fix: "same" };
   return { status: "ok", fix: null };
 }
@@ -215,12 +192,8 @@ export function judgeMemoLine(
 // ── 書いた 物（端末に 保存。後半の ミーティングで 読む） ──
 
 export interface YoukenMemo {
-  /** 説明した 言葉（id → 書いた 文）。 */
-  kotoba: Record<string, string>;
   /** 確かめる 質問（s03）。 */
   keisanAsk: string;
-  /** 気づいた こと。 */
-  kizuki: string[];
   /** 質問（箱の id → 文）。 */
   shitsumon: Record<string, string>;
 }
@@ -230,7 +203,7 @@ interface MemoState extends YoukenMemo {
   reset: () => void;
 }
 
-const EMPTY: YoukenMemo = { kotoba: {}, keisanAsk: "", kizuki: [], shitsumon: {} };
+const EMPTY: YoukenMemo = { keisanAsk: "", shitsumon: {} };
 
 export const useYoukenMemo = create<MemoState>()(
   persist(
@@ -243,12 +216,7 @@ export const useYoukenMemo = create<MemoState>()(
       name: "nexmax-it-quest:youken-memo",
       version: 1,
       storage: createJSONStorage(() => localStorage),
-      partialize: (s) => ({
-        kotoba: s.kotoba,
-        keisanAsk: s.keisanAsk,
-        kizuki: s.kizuki,
-        shitsumon: s.shitsumon,
-      }),
+      partialize: (s) => ({ keisanAsk: s.keisanAsk, shitsumon: s.shitsumon }),
     },
   ),
 );

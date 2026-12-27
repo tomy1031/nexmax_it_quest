@@ -3281,7 +3281,7 @@ export const researchSite = z.object({
         memo: learnerText,
       }),
     )
-    .min(2),
+    .min(1),
   memoTitle: learnerText,
   /** 画面の 言葉の 入れかえ（無ければ 下調べの 言葉）。 */
   texts: z.object({ memo: learnerText, done: learnerText, close: learnerText }).optional(),
@@ -5451,8 +5451,6 @@ export const youkenPerson = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   who: learnerText,
   lead: learnerText,
-  /** 上級（「もっと やる」を 押した 人だけ）。 */
-  advanced: z.boolean().optional(),
   /** 1週間 40時間を こえた 分も 割増に する。 */
   weekly: z.boolean().optional(),
   days: z
@@ -5480,61 +5478,19 @@ export const youkenFile = z.object({
     subject: learnerText,
     body: z.array(learnerText).min(3),
   }),
-  kotoba: z.object({
-    need: z.number().int().min(1),
+  /** メールを 読んで、困って いる ことを 1つ 書く（keys は 判定の 字。学生は 読まない）。 */
+  komaru: z.object({
+    ask: learnerText,
     frame: learnerText,
-    /** 判定の 字（形「〜の ことです。」の「こと」・終わり・「これは」で 始まっても よい）。学生は 読まない。 */
-    must: z.string().min(1),
-    ends: z.array(z.string().min(1)).min(1),
-    self: z.array(z.string().min(1)),
+    keys: z.array(z.string().min(1)).min(1),
     ok: learnerText,
-    fixForm: learnerText,
-    fixWord: learnerText,
-    fixMeaning: learnerText,
-    fixSame: learnerText,
-    items: z
-      .array(
-        z.object({
-          /** content/words.json の id。 */
-          id: z.string(),
-          word: learnerText,
-          alias: z.array(z.string()).optional(),
-          keys: z.array(z.string().min(1)).min(1),
-        }),
-      )
-      .min(2),
+    fix: learnerText,
     ladder: hintLadder,
-  }),
-  rule: z.object({
-    title: learnerText,
-    rows: z
-      .array(
-        z.object({
-          id: z.string().regex(/^[a-z0-9-]+$/),
-          head: learnerText,
-          lines: z.array(learnerText).min(1),
-        }),
-      )
-      .min(1),
-    questions: z
-      .array(
-        z.object({
-          id: z.string().regex(/^[a-z0-9-]+$/),
-          ask: learnerText,
-          options: z.array(learnerText).min(2),
-          answer: z.number().int().min(0),
-          ok: learnerText,
-          fix: learnerText,
-          ladder: hintLadder,
-        }),
-      )
-      .length(5),
   }),
   keisan: z.object({
     jikyu: z.number().int().positive(),
     zentei: z.array(learnerText).min(1),
-    weekly: learnerText,
-    people: z.array(youkenPerson).min(4),
+    people: z.array(youkenPerson).min(1),
     matome: z.object({
       people: z.array(z.string()).min(1),
       title: learnerText,
@@ -5552,15 +5508,14 @@ export const youkenFile = z.object({
     }),
   }),
   memo: z.object({
-    kizuki: z.number().int().min(1),
+    /** いくつ 書けば よいか（どの 箱でも よい）。 */
+    need: z.number().int().min(1).max(5),
     min: z.number().int().min(1),
     boxes: z
       .array(
         z.object({ id: z.string().regex(/^[a-z0-9-]+$/), label: learnerText, help: learnerText }),
       )
       .length(5),
-    okKizuki: learnerText,
-    okShitsumon: learnerText,
     fixShort: learnerText,
     fixAsk: learnerText,
     fixSame: learnerText,
@@ -5643,14 +5598,14 @@ export const marineStep = z.discriminatedUnion("kind", [
           id: z.string(),
           icon: z.string(),
           text: learnerText,
-          /** 準備で 書いた 自分の 質問（content/youken.json の memo の 箱の id）。書いて あれば text の 代わりに 出す。 */
-          mine: z.string().optional(),
           to: z.array(z.string()).min(1),
           fix: learnerText,
         }),
       )
       .min(2),
     ok: learnerText,
+    /** 資料（doc）は はじめは 出さない。自分で 1回 分けた あとに 出して、比べて 直す（その 時の 一言）。 */
+    compare: learnerText.optional(),
     /** 全部の カードを この 列に 入れた 時の 一言。 */
     allIn: z.object({ col: z.string(), who: learnerText, text: learnerText }).optional(),
   }),
@@ -5889,6 +5844,15 @@ export const marineFile = z.object({
       shinai: z.array(learnerText),
       kinou: z.array(z.object({ col: z.string(), text: learnerText })),
     }),
+  }),
+  /** 今の 仕事の 流れの 図（s06。だれが 何を するか）。 */
+  nagare: z.object({
+    columns: z.array(
+      z.object({ id: z.string(), label: learnerText, icon: z.string(), color: z.string() }),
+    ),
+    cards: z.array(
+      z.object({ id: z.string(), icon: z.string(), text: learnerText, col: z.string() }),
+    ),
   }),
   gamen: z.array(marineGamen).min(7),
   /** 画面の つながりの 図（x・y は %。枠は 画面の id。fixed は はじめから 置いて ある）。 */
