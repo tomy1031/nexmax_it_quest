@@ -1,0 +1,556 @@
+/*
+ * 地球儀（エリア選択）と ステージ選択の、スマホの 置き方（形は src/lib/viewport.ts。PC と タブレットでは 効かない）。
+ * 縦: 上から 見出し → よく 使う ボタン 4つ → つぎの 課題 → 地球 → 復習 → エリアの 一覧。地球は のこりの 高さを ぜんぶ 使う。
+ * 横: 左に 課題と 復習・まん中に 地球・右に エリアの 一覧。
+ */
+
+/* ── どちらの 画面にも ある 物 ── */
+html[data-phone] .select-top-menu {
+  display: grid;
+  grid-template-columns: 1fr 0.85fr 1.35fr 1fr;
+  gap: 0.3rem;
+  width: 100%;
+}
+html[data-phone] .select-top-menu > button {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  min-width: 0;
+  height: 3.1rem;
+  min-height: 2.75rem;
+  padding: 0.15rem 0.1rem;
+  border-radius: 1.1rem;
+  font-size: clamp(0.6875rem, 2.9vw, 0.8125rem);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+html[data-phone] .select-top-menu > button > :first-child {
+  width: 1.35rem;
+  height: 1.35rem;
+  margin: 0;
+  transform: none;
+}
+html[data-shape="low"] .select-top-menu > button {
+  font-size: 0.6875rem;
+}
+
+/* ── 地球儀 ── */
+html[data-phone] [data-testid="osaka-planet-screen"] {
+  display: grid;
+  border-width: 0;
+}
+html[data-phone] .osaka-hud {
+  display: contents;
+}
+html[data-phone] .osaka-heading {
+  z-index: 20;
+  gap: 0.3rem;
+  margin: 0;
+}
+html[data-phone] .osaka-heading > div:first-child {
+  flex-wrap: nowrap;
+  gap: 0.3rem;
+  min-width: 0;
+}
+html[data-phone] .osaka-heading > div:first-child > * {
+  flex-shrink: 0;
+  height: 2.1rem;
+  padding-inline: clamp(0.4rem, 1.6vw, 0.7rem);
+  white-space: nowrap;
+}
+/* 名前が 長い ときは、名前だけを ちぢめる */
+html[data-phone] .osaka-heading > div:first-child > [title] {
+  display: block;
+  flex-shrink: 1;
+  min-width: 0;
+  padding-top: 0.5rem;
+}
+html[data-phone] .osaka-heading :is(h1, [title], [data-testid="select-progress"] span) {
+  font-size: clamp(0.6875rem, 3vw, 0.8125rem);
+}
+html[data-phone] .osaka-drag {
+  z-index: 20;
+  align-items: stretch;
+  gap: 0.3rem;
+  max-width: none;
+  margin: 0;
+}
+html[data-phone] .osaka-next-task {
+  width: 100%;
+  min-height: 3.25rem;
+  gap: 0.5rem;
+  padding: 0.6rem 0.6rem 0.4rem;
+  font-size: 1rem;
+}
+html[data-phone] .osaka-task-extras {
+  gap: 0.3rem;
+}
+html[data-phone] .osaka-task-extras .osaka-drag-hint {
+  gap: 0.3rem;
+  padding: 0.4rem 0.6rem 0.2rem;
+  font-size: 0.75rem;
+}
+html[data-phone] .osaka-globe {
+  position: relative;
+  inset: auto;
+  min-width: 0;
+  min-height: 0;
+}
+/* 地球の 上の 札は、見た目より ひと回り 広い 所を 押せる */
+html[data-phone] .osaka-pins button {
+  padding: 0.35rem 0.6rem;
+  font-size: 0.75rem;
+}
+html[data-phone] .osaka-pins button::before {
+  position: absolute;
+  inset: -0.35rem;
+  content: "";
+}
+html[data-phone] .osaka-guide {
+  z-index: 20;
+}
+html[data-phone] .osaka-guide > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+  width: 100%;
+  gap: 0.3rem;
+}
+html[data-phone] .osaka-guide > div > * {
+  min-width: 0;
+}
+/* ネクマックスは 顔と 声の ボタンだけ（文は 声で 聞ける。文の 分の 高さを 地球に まわす） */
+html[data-phone] .osaka-guide .osaka-welcome {
+  position: relative;
+  height: 2.75rem;
+  gap: 0;
+  padding: 0 0 0 0.2rem;
+  border-width: 0;
+}
+html[data-phone] .osaka-guide .osaka-welcome > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+html[data-phone] .osaka-guide .osaka-welcome > img {
+  width: 2.6rem;
+  height: 2.6rem;
+  margin-top: -0.4rem;
+}
+/* 今日の ことばは、ボタンと 下の 文（押せない 理由）を 1まいの 札に する。札の どこを 押しても 開く */
+html[data-phone] .osaka-guide > div > :has(> [data-testid="daily-quiz-open"]) {
+  position: relative;
+  justify-content: center;
+  gap: 0;
+  min-height: 2.75rem;
+  border-radius: 1.375rem;
+  background: #fffaebf2;
+  box-shadow: var(--lift-s);
+}
+html[data-phone] .osaka-guide [data-testid="daily-quiz-open"] {
+  height: auto;
+  padding: 0.5rem 0.75rem 0;
+  background: none;
+  box-shadow: none;
+}
+html[data-phone] .osaka-guide [data-testid="daily-quiz-open"]:enabled::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+html[data-phone] .osaka-guide [data-testid="daily-quiz-status"] {
+  padding: 0.3rem 0.75rem 0.2rem;
+  background: none;
+  font-size: 0.6875rem;
+  line-height: 1.5;
+}
+html[data-phone]
+  .osaka-guide
+  :is([data-testid="wset-open"], [data-testid="listen-open"], [data-testid="select-whys"]) {
+  justify-content: center;
+  gap: 0.25rem;
+  width: 100%;
+  height: 2.75rem;
+  padding: 0.25rem 0.4rem 0;
+  white-space: nowrap;
+}
+html[data-phone]
+  .osaka-guide
+  :is([data-testid="wset-open"], [data-testid="listen-open"], [data-testid="select-whys"])
+  span {
+  font-size: 0.75rem;
+}
+html[data-phone] .osaka-route {
+  z-index: 20;
+  grid-auto-rows: max-content;
+  gap: 0.2rem;
+  padding: 0.3rem;
+  border-width: 3px;
+  border-radius: 1.25rem;
+}
+html[data-phone] .osaka-route button {
+  gap: 0.35rem;
+  min-height: 3rem;
+  padding: 0.3rem 0.4rem;
+  border-radius: 0.95rem;
+}
+html[data-phone] .osaka-route .route-title {
+  white-space: nowrap;
+}
+html[data-phone] .osaka-route .route-title > span:last-child {
+  padding-inline: 0.35rem;
+}
+html[data-phone] .osaka-route button > img {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+/* 縦 */
+html[data-phone][data-shape="tall"] [data-testid="osaka-planet-screen"] {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0.35rem;
+  padding: calc(0.5rem + var(--safe-t)) 0.6rem calc(0.5rem + var(--safe-b));
+}
+html[data-phone][data-shape="tall"] .osaka-heading {
+  grid-row: 1;
+}
+html[data-phone][data-shape="tall"] .osaka-drag {
+  grid-row: 2;
+}
+html[data-phone][data-shape="tall"] .osaka-heading > div:first-child {
+  width: 100%;
+}
+html[data-phone][data-shape="tall"] .osaka-heading [data-testid="select-progress"] {
+  flex: 1;
+  justify-content: center;
+}
+html[data-phone][data-shape="tall"] .osaka-globe {
+  grid-row: 3;
+  margin-inline: -0.4rem;
+}
+html[data-phone][data-shape="tall"] .osaka-footer {
+  grid-row: 4;
+  z-index: 20;
+  gap: 0.35rem;
+  margin: 0;
+}
+/* 5つ目（日本の なぜ？）は 左の 下に 入らないので、下の 段を 3つで 分ける */
+html[data-phone][data-shape="tall"] .osaka-guide > div {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+html[data-phone][data-shape="tall"] .osaka-guide .osaka-welcome {
+  grid-column: span 4;
+  justify-content: space-between;
+}
+html[data-phone][data-shape="tall"] .osaka-guide > div > :has(> [data-testid="daily-quiz-open"]) {
+  grid-column: span 8;
+}
+html[data-phone][data-shape="tall"]
+  .osaka-guide
+  :is([data-testid="wset-open"], [data-testid="listen-open"]) {
+  grid-column: span 6;
+}
+html[data-phone][data-shape="tall"]
+  .osaka-guide
+  :is([data-testid="weekly-quiz-open"], [data-testid="select-whys"]) {
+  grid-column: span 12;
+}
+html[data-phone][data-shape="tall"] .osaka-guide [data-testid="select-whys"] {
+  height: 1.9rem;
+}
+html[data-phone][data-shape="tall"] .osaka-route {
+  max-height: 25dvh;
+}
+/* 短い スマホでは、エリアの 一覧を 横に 動かす 1段に して、地球の 高さを 残す */
+@media (max-height: 740px) {
+  html[data-phone][data-shape="tall"] .osaka-route {
+    display: flex;
+    max-height: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+  html[data-phone][data-shape="tall"] .osaka-route button {
+    flex: 0 0 44%;
+    scroll-snap-align: start;
+  }
+}
+@media (max-height: 680px) {
+  html[data-phone][data-shape="tall"] .osaka-guide [data-testid="select-whys"] {
+    display: none;
+  }
+}
+@media (max-height: 600px) {
+  html[data-phone][data-shape="tall"] .osaka-drag-hint {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  html[data-phone][data-shape="tall"] .osaka-heading > div:first-child > [title] {
+    display: none;
+  }
+}
+
+/* 横 */
+html[data-shape="low"] [data-testid="osaka-planet-screen"] {
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 27vw) minmax(0, 1fr) minmax(0, 25vw);
+  gap: 0.35rem 0.5rem;
+  padding: calc(0.4rem + var(--safe-t)) max(0.6rem, var(--safe-r)) max(0.4rem, var(--safe-b))
+    max(0.6rem, var(--safe-l));
+}
+html[data-shape="low"] .osaka-heading > div:first-child > [title] {
+  display: none;
+}
+html[data-shape="low"] .osaka-heading {
+  flex-wrap: nowrap;
+  grid-row: 1;
+  grid-column: 1 / -1;
+  max-width: none;
+}
+/* 字を 大きく して 入りきらない 札は、半分だけ 見せずに 出さない（次の 段に 回して かくす） */
+html[data-shape="low"] .osaka-heading > div:first-child {
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  min-width: 0;
+  height: 2.35rem;
+  overflow: hidden;
+}
+html[data-shape="low"] .select-top-menu {
+  width: min(56vw, 26rem);
+  flex-shrink: 0;
+}
+html[data-shape="low"] .select-top-menu > button {
+  height: 2.75rem;
+}
+html[data-shape="low"] .osaka-drag {
+  grid-row: 2;
+  grid-column: 1;
+}
+html[data-shape="low"] .osaka-next-task {
+  flex-wrap: wrap;
+  gap: 0.2rem 0.4rem;
+}
+html[data-shape="low"] .osaka-next-task > :last-child {
+  flex: 1 0 100%;
+  justify-content: center;
+}
+html[data-shape="low"] .osaka-globe {
+  grid-row: 2 / 4;
+  grid-column: 2;
+  /* 地球は 左右の 札の 下まで 広く 描く（札の 間に まん中が 来る） */
+  margin: 0 -1rem;
+}
+html[data-shape="low"] .osaka-footer {
+  display: contents;
+}
+html[data-shape="low"] .osaka-guide {
+  grid-row: 3;
+  grid-column: 1;
+  align-self: end;
+}
+html[data-shape="low"] .osaka-guide > div {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+html[data-shape="low"] .osaka-guide .osaka-welcome,
+html[data-shape="low"] .osaka-guide [data-testid="select-whys"] {
+  display: none;
+}
+html[data-shape="low"] .osaka-guide > div > :has(> [data-testid="daily-quiz-open"]) {
+  grid-column: 1 / -1;
+}
+html[data-shape="low"] .osaka-guide [data-testid="weekly-quiz-open"] {
+  grid-column: 1 / -1;
+}
+@media (max-width: 740px) {
+  html[data-shape="low"] .osaka-heading > div:first-child > :not([data-testid="select-progress"]),
+  html[data-shape="low"] .osaka-drag-hint {
+    display: none;
+  }
+  html[data-shape="low"] [data-testid="osaka-planet-screen"] {
+    grid-template-columns: minmax(0, 31vw) minmax(0, 1fr) minmax(0, 25vw);
+  }
+  html[data-shape="low"] .osaka-next-task {
+    padding: 0.5rem 0.5rem 0.4rem;
+    font-size: 0.9375rem;
+  }
+  html[data-shape="low"] .osaka-next-task > img {
+    display: none;
+  }
+  html[data-shape="low"]
+    .osaka-guide
+    :is([data-testid="wset-open"], [data-testid="listen-open"])
+    > :first-child {
+    display: none;
+  }
+  html[data-shape="low"] .stage-photos > img:nth-last-child(3) {
+    display: none;
+  }
+}
+html[data-shape="low"] .osaka-route {
+  grid-row: 2 / 4;
+  grid-column: 3;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  max-height: none;
+  overflow-y: auto;
+}
+
+/* ── ステージ選択 ── */
+html[data-phone] [data-testid="stage-select-screen"] {
+  border-width: 0;
+}
+html[data-phone] .stage-scroll {
+  padding: calc(0.5rem + var(--safe-t)) max(0.6rem, var(--safe-r)) calc(0.5rem + var(--safe-b))
+    max(0.6rem, var(--safe-l));
+}
+html[data-phone] .stage-scroll nav > button {
+  min-height: 2.75rem;
+}
+html[data-phone] .stage-heading {
+  gap: 0.35rem;
+}
+html[data-phone] .stage-heading > div:first-child {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 0.35rem;
+  width: 100%;
+}
+html[data-phone] .stage-heading > div:first-child > button {
+  padding-inline: 0.5rem;
+  font-size: clamp(0.75rem, 3.4vw, 0.875rem);
+  white-space: nowrap;
+}
+/* 全部の 数は 地球儀の 画面に ある。ここでは エリアの 数だけを 出して、ステージに 場所を あける */
+html[data-phone] .stage-heading [data-testid="select-progress"] {
+  display: none;
+}
+html[data-phone] .stage-route {
+  display: grid;
+  grid-template-columns: 8.4rem minmax(0, 1fr);
+  align-items: end;
+  height: auto;
+  min-height: 0;
+  max-height: none !important;
+  column-gap: 0.4rem;
+}
+html[data-phone] .stage-path {
+  position: relative;
+  inset: auto;
+  grid-column: 1 / -1;
+  height: calc(var(--rows, 2) * 6.6rem);
+}
+html[data-phone] .stage-path .stage-node {
+  width: 3.75rem;
+  height: 3.75rem;
+  border-width: 4px;
+}
+html[data-phone] .stage-path .stage-node > img:first-child {
+  width: 2.4rem;
+  height: 2.4rem;
+}
+html[data-phone] .stage-path .stage-label {
+  margin-top: 0.15rem;
+  padding: 0.45rem 0.6rem 0.1rem;
+  font-size: 0.75rem;
+}
+html[data-phone] .stage-player {
+  position: relative;
+  bottom: auto;
+  left: auto;
+}
+html[data-phone] .stage-player > div:first-child {
+  width: 8.4rem;
+  height: 8.8rem;
+}
+html[data-phone] .stage-player > div:first-child > img {
+  width: 6.8rem;
+}
+html[data-phone] .stage-player > button {
+  margin-top: 0;
+  padding: 0.4rem 0.4rem 0.2rem;
+  font-size: 0.6875rem;
+}
+html[data-phone] .stage-tools {
+  display: grid;
+  gap: 0.35rem;
+  padding-top: 0;
+}
+html[data-phone] .stage-tools > * {
+  width: 100%;
+}
+html[data-phone] .stage-tools [data-testid="area-progress"] {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.4rem;
+  height: auto;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.6rem 0.2rem;
+  border-radius: 1.2rem;
+}
+html[data-phone] .stage-tools [data-testid="area-progress"] > div {
+  display: none;
+}
+html[data-phone] .stage-tools [data-testid="daily-quiz-open"] {
+  width: 100%;
+}
+html[data-phone] .stage-tools [data-testid="select-whys"] {
+  display: none;
+}
+
+/* 横: 左に 道と アバター、右に ステージの カード。左右は 別々に 動く */
+html[data-shape="low"] .stage-scroll {
+  gap: 0.35rem;
+  overflow: hidden;
+}
+html[data-shape="low"] .stage-heading {
+  flex-wrap: nowrap;
+}
+html[data-shape="low"] .stage-heading > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+html[data-shape="low"] .stage-heading .select-top-menu {
+  width: min(50vw, 26rem);
+}
+html[data-shape="low"] .stage-heading > div:first-child > button {
+  font-size: clamp(0.6875rem, 1.75vw, 0.8125rem);
+  padding-inline: 0.3rem;
+}
+html[data-shape="low"] .stage-path {
+  height: calc(var(--rows, 2) * 5.6rem);
+}
+html[data-shape="low"] .stage-clock {
+  display: none;
+}
+html[data-shape="low"] .stage-board {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  min-height: 0;
+  padding-top: 0;
+}
+html[data-shape="low"] .stage-board > * {
+  min-height: 0;
+  max-height: 100% !important;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+html[data-shape="low"] .stage-route {
+  align-content: start;
+  align-items: start;
+  padding-top: 0.4rem;
+}
+html[data-shape="low"] .stage-route {
+  pointer-events: auto;
+}
+
+html[data-phone] .stage-photos > img:not(:last-child) {
+  width: 3.75rem;
+  height: 3.75rem;
+}

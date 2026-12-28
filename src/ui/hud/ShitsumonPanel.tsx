@@ -110,7 +110,7 @@ function Frame({
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] max-md:auto-rows-max max-md:grid-cols-1 max-md:overflow-y-auto">
         {children}
       </div>
-      <footer className="flex min-h-16 items-center justify-end gap-3 px-5 pt-2 pb-4">
+      <footer className="low:min-h-0 low:pt-1 low:pb-1.5 flex min-h-16 items-center justify-end gap-3 px-5 pt-2 pb-4">
         {footer}
       </footer>
     </div>
@@ -1696,7 +1696,7 @@ function SpecAskStep({ task, onDone }: { task: ShitsumonSpecTask; onDone: () => 
           )}
         </section>
       </div>
-      <footer className="flex min-h-16 items-center justify-end gap-3 px-5 pt-2 pb-4">
+      <footer className="low:min-h-0 low:pt-1 low:pb-1.5 flex min-h-16 items-center justify-end gap-3 px-5 pt-2 pb-4">
         <div className="min-w-0 flex-1">
           {busy && (
             <p className="font-extrabold">

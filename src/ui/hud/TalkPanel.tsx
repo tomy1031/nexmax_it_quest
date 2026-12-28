@@ -765,29 +765,31 @@ export function TalkPanel({
 
   return (
     <div
-      className="pointer-events-auto absolute right-0 bottom-0 left-0 z-20 flex justify-center p-3 sm:p-5"
+      className="phone:p-2 pointer-events-auto absolute right-0 bottom-0 left-0 z-20 flex justify-center p-3 sm:p-5"
+      data-cover
       data-testid="talk-panel"
     >
       {/* 面接の 練習と 面接: 会話の 横に 自分の スキルシート（docs/design/12 §6） */}
       {talk.sheet && <TalkSheet />}
       <div
-        className={`glass-rainbow pop text-ink relative flex w-full max-w-4xl flex-col gap-3 rounded-[2.2rem] px-5 pt-5 pb-5 sm:px-7 ${status === "done" && practiceModel ? "pretty-scroll max-h-[var(--panel-h)] overflow-y-auto overscroll-contain [&>*]:shrink-0" : "overflow-visible"}`}
+        className={`glass-rainbow pop text-ink phone:px-3.5 low:gap-1.5 low:pt-3 low:pb-3 relative flex w-full max-w-4xl flex-col gap-3 rounded-[2.2rem] px-5 pt-5 pb-5 sm:px-7 ${status === "done" && practiceModel ? "pretty-scroll max-h-[var(--panel-h)] overflow-y-auto overscroll-contain [&>*]:shrink-0" : "phone:max-h-[var(--panel-h)] phone:overflow-y-auto phone:overscroll-contain phone:[&>*]:shrink-0 overflow-visible"}`}
       >
         <img
           src={`${BASE}img/ui/cloud-sakura.webp`}
           alt=""
-          className="pointer-events-none absolute -top-7 -right-3 h-14 w-auto drop-shadow-[var(--lift-s)]"
+          className="phone:hidden pointer-events-none absolute -top-7 -right-3 h-14 w-auto drop-shadow-[var(--lift-s)]"
         />
         {/* 相手 */}
-        <div className="flex items-start gap-3">
+        {/* 縦の スマホでは、顔と 名前の 下に、ふきだしを 全部の はばで 出す（1行に 入る 字を ふやす） */}
+        <div className="tall:max-sm:grid tall:max-sm:grid-cols-[auto_1fr] tall:max-sm:items-center tall:max-sm:gap-y-1 flex items-start gap-3">
           {face ? (
             <img
               src={face}
               alt=""
-              className="h-24 w-24 shrink-0 rounded-[1.8rem] border-4 border-white bg-[#fdebc4] object-cover object-top shadow-[var(--lift-s)]"
+              className="phone:h-16 phone:w-16 phone:rounded-[1.2rem] h-24 w-24 shrink-0 rounded-[1.8rem] border-4 border-white bg-[#fdebc4] object-cover object-top shadow-[var(--lift-s)]"
             />
           ) : null}
-          <div className="min-w-0 flex-1">
+          <div className="tall:max-sm:contents min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-2 text-sm font-extrabold">
               <span className="name-tag bg-[#c65a2b] pt-3 pb-1">
                 <RubyText text={t(`speaker.${talk.partner}` as UiKey)} />
@@ -798,9 +800,9 @@ export function TalkPanel({
                 </span>
               )}
             </p>
-            <div className="flex items-start justify-between gap-2">
+            <div className="tall:max-sm:col-span-2 flex items-start justify-between gap-2">
               <div
-                className={`flex min-w-0 flex-1 flex-col ${partnerLines.length > 0 ? "mt-1 rounded-[1.6rem] rounded-tl-sm bg-white px-5 pt-2 shadow-[var(--lift-s)]" : "min-h-2"}`}
+                className={`flex min-w-0 flex-1 flex-col ${partnerLines.length > 0 ? "phone:px-3.5 mt-1 rounded-[1.6rem] rounded-tl-sm bg-white px-5 pt-2 shadow-[var(--lift-s)]" : "min-h-2"}`}
                 data-testid="talk-partner"
               >
                 {partnerLines.map((line, i) => (
@@ -808,7 +810,7 @@ export function TalkPanel({
                     key={`${partnerLines.length}-${i}`}
                     className={
                       i === partnerLines.length - 1
-                        ? "text-ink text-xl leading-[2.1] font-extrabold sm:text-2xl"
+                        ? "text-ink text-xl leading-[2.1] font-extrabold max-[374px]:text-lg max-[374px]:leading-[1.95] sm:text-2xl"
                         : "text-cocoa text-base leading-[2.1] font-bold"
                     }
                   >
@@ -830,7 +832,10 @@ export function TalkPanel({
 
         {/* すること（見本なし） */}
         {status === "live" && deep && d && (
-          <div className="cream-box rounded-[1.6rem] px-5 pt-4 pb-4" data-testid="talk-deep">
+          <div
+            className="cream-box phone:px-3 phone:pt-3 phone:pb-3 rounded-[1.6rem] px-5 pt-4 pb-4"
+            data-testid="talk-deep"
+          >
             <div className="flex flex-wrap items-center gap-2">
               <p className="inline-flex items-center gap-2 rounded-full bg-[#b8452c] px-3.5 pt-2.5 pb-1 text-base leading-tight font-extrabold text-white">
                 <span aria-hidden>
@@ -868,7 +873,7 @@ export function TalkPanel({
 
         {/* すること */}
         {status === "live" && !deep && step && (
-          <div className="cream-box rounded-[1.6rem] px-5 pt-4 pb-4">
+          <div className="cream-box phone:px-3 phone:pt-3 phone:pb-3 rounded-[1.6rem] px-5 pt-4 pb-4">
             {step.kind === "repeat" ? (
               <>
                 <div className="mb-1 flex items-center justify-between gap-2">
@@ -897,7 +902,7 @@ export function TalkPanel({
               </>
             ) : (
               <div className="flex flex-wrap items-center gap-3">
-                <p className="inline-flex items-center gap-2 rounded-full bg-[#a8620c] px-4 pt-2.5 pb-1 text-base leading-tight font-extrabold text-white">
+                <p className="inline-flex items-center gap-2 rounded-full bg-[#a8620c] px-4 pt-2.5 pb-1 text-base leading-tight font-extrabold text-white max-[374px]:px-3 max-[374px]:text-sm">
                   <RubyText
                     text={
                       typed
@@ -917,7 +922,7 @@ export function TalkPanel({
                 ) : (
                   <button
                     type="button"
-                    className="btn btn-ghost min-h-11 px-4 text-base"
+                    className="btn btn-ghost min-h-11 px-4 text-base max-[374px]:px-3 max-[374px]:text-sm"
                     onClick={() => setHint((h) => !h)}
                     data-testid="talk-hint"
                     aria-expanded={hint}
@@ -1311,7 +1316,7 @@ function TalkSheet() {
   const sheet = sheetForReading(saved);
   return (
     <div
-      className="pretty-scroll mr-3 hidden max-h-[calc(100dvh-2.5rem)] w-80 shrink-0 self-end overflow-y-auto rounded-[18px] md:block"
+      className="pretty-scroll low:max-h-[var(--panel-h)] mr-3 hidden max-h-[calc(100dvh-2.5rem)] w-80 shrink-0 self-end overflow-y-auto rounded-[18px] md:block"
       data-testid="talk-sheet"
     >
       <SkillSheetPaper

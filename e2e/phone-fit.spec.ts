@@ -1,0 +1,208 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/**
+ * スマホの どの 大きさ・向きでも、字と 押す 物が 切れない・はみ出さない・ほかの 物に かくれない こと
+ * （決め方は src/lib/viewport.ts。docs/決まり/画面と3D.md の「スマホの 画面」）。
+ * 画面を 1回 開いて、窓の 大きさだけを かえて 見る（向きを 変えた ときも くずれない ことを いっしょに 見る）。
+ */
+const SIZES = [
+  [390, 844],
+  [320, 568],
+  [360, 640],
+  [430, 932],
+  [844, 390],
+  [568, 320],
+  [932, 430],
+] as const;
+/** 指で 押す 物の いちばん 小さい 高さ（44px。小数の 分だけ ゆるす）。 */
+const FINGER = 43.5;
+
+test.use({ hasTouch: true, reducedMotion: "reduce", viewport: { width: 390, height: 844 } });
+
+/** whole = ぜんぶ 見えて いる 物、press = そのうち 指で 押す 物（data-testid）。 */
+interface Look {
+  whole: string[];
+  press: string[];
+}
+
+const problemsOf = (page: Page, look: Look) =>
+  page.evaluate(
+    ({ whole, press, finger }) => {
+      const [W, H] = [window.innerWidth, window.innerHeight];
+      const out: string[] = [];
+      const over = document.documentElement.scrollWidth - W;
+      if (over > 0) out.push(`画面が 横に ${over}px はみ出す`);
+      const bar =
+        document.querySelector("[data-stage-toolbar]")?.getBoundingClientRect().height ?? 0;
+      if (bar > 60) out.push(`ステージの 上の ボタンが 2段に 折れる（${Math.round(bar)}px）`);
+      const at = (el: Element) => {
+        const r = el.getBoundingClientRect();
+        return `${Math.round(r.left)}..${Math.round(r.right)} x ${Math.round(r.top)}..${Math.round(r.bottom)}`;
+      };
+      const find = (id: string) =>
+        Array.from(document.querySelectorAll(`[data-testid="${id}"]`)).find(
+          (el) => el.getClientRects().length > 0,
+        );
+      for (const id of [...whole, ...press]) {
+        const el = find(id);
+        if (!el) {
+          out.push(`${id} が 出て いない`);
+          continue;
+        }
+        const r = el.getBoundingClientRect();
+        if (r.left < -1 || r.right > W + 1 || r.top < -1 || r.bottom > H + 1)
+          out.push(`${id} が 切れる（${at(el)}）`);
+        if (!press.includes(id)) continue;
+        if (Math.min(r.width, r.height) < finger) out.push(`${id} が 小さい（${at(el)}）`);
+        const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        if (!top || !(el.contains(top) || top.contains(el)))
+          out.push(
+            `${id} が ${top?.closest("[data-testid]")?.getAttribute("data-testid")} に かくれる`,
+          );
+      }
+      // 名前を 書いて いない ボタンも、横には 切れない（横に 動く 列の 中は 別）
+      const slides = (el: Element | null): boolean =>
+        el !== null &&
+        ((/auto|scroll/.test(getComputedStyle(el).overflowX) && el.scrollWidth > el.clientWidth) ||
+          slides(el.parentElement));
+      for (const el of Array.from(document.querySelectorAll("button, a[href], input, textarea"))) {
+        const r = el.getBoundingClientRect();
+        if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > H) continue;
+        if (getComputedStyle(el).visibility === "hidden" || el.closest("[inert]")) continue;
+        if ((r.left < -1 || r.right > W + 1) && !slides(el.parentElement))
+          out.push(
+            `「${el.textContent.trim().slice(0, 12) || el.getAttribute("aria-label")}」が 横に 切れる（${at(el)}）`,
+          );
+      }
+      return out;
+    },
+    { ...look, finger: FINGER },
+  );
+
+/** 全部の 大きさで 見る。描き直しの とちゅうを 測らない ように、落ち着くまで 待つ。 */
+async function fits(page: Page, name: string, look: Look, sizes: readonly (readonly number[])[]) {
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width: width!, height: height! });
+    await expect
+      .poll(() => problemsOf(page, look), { message: `${name} ${width}x${height}`, timeout: 8000 })
+      .toEqual([]);
+  }
+}
+
+async function ready(page: Page) {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "nexmax-it-quest:game",
+      JSON.stringify({
+        state: { profile: { name: "テスト", nickname: "テスト", hasPhoto: false } },
+        version: 7,
+      }),
+    );
+    localStorage.setItem(
+      "nexmax-it-quest:settings",
+      JSON.stringify({
+        state: { sound: false, furigana: true, quality: "low", qualityChosen: true },
+        version: 1,
+      }),
+    );
+  });
+}
+
+test("タイトル・ストーリー・地球儀は、どの スマホでも 切れない", async ({ page }) => {
+  test.setTimeout(4 * 60 * 1000);
+  await ready(page);
+  await page.goto("/");
+  await expect(page.getByTestId("title-start")).toBeVisible({ timeout: 60_000 });
+  const title = ["title-start", "title-story", "title-settings", "title-library"];
+  // 横長の 絵には ロゴが かいて ある。縦長は ロゴを 別の 絵で 重ねる
+  const tall = SIZES.filter(([w, h]) => h > w);
+  await fits(page, "タイトル（縦）", { whole: ["title-logo", "title-sub"], press: title }, tall);
+  await fits(
+    page,
+    "タイトル（横）",
+    { whole: ["title-sub"], press: title },
+    SIZES.filter(([w, h]) => w > h),
+  );
+
+  await page.goto("/story");
+  await page.getByTestId("story-movie-skip").click();
+  await expect(page.getByTestId("story-next")).toBeVisible();
+  await fits(
+    page,
+    "ストーリー",
+    { whole: ["story-picture", "story-text"], press: ["story-next"] },
+    SIZES,
+  );
+
+  await page.goto("/stages");
+  await expect(page.getByTestId("osaka-planet-canvas").locator("canvas")).toBeVisible();
+  await fits(
+    page,
+    "地球儀",
+    { whole: ["osaka-planet-canvas"], press: ["area-tab-join", "select-avatar"] },
+    SIZES,
+  );
+});
+
+test("ステージの 中の セリフ・選択肢・判定・パネルは、どの スマホでも 切れない", async ({
+  page,
+}) => {
+  test.setTimeout(4 * 60 * 1000);
+  await ready(page);
+  await page.goto("/stage/stage1?fast=1&from=s13-awaza");
+  await expect(page.getByTestId("hud-menu")).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId("loading-cover")).toHaveCount(0, { timeout: 60_000 });
+  await expect(page.getByTestId("word-preview")).toBeVisible({ timeout: 20_000 });
+  await fits(page, "ことばの 予告", { whole: ["word-preview"], press: ["hud-menu"] }, SIZES);
+
+  const put = (patch: Record<string, unknown>) =>
+    page.evaluate(async (next) => {
+      const path = "/src/stages/play-store.ts";
+      const { usePlay } = await import(/* @vite-ignore */ path);
+      usePlay.setState({ wordPreview: null, line: null, choice: null, panel: null, ...next });
+    }, patch);
+  const line = {
+    who: "hendy",
+    text: "おはようございます。今日は 入社式です。会場は 7階です。いっしょに 行きましょう。",
+  };
+  const small = ["hud-menu", "hud-nippo"];
+
+  await put({ line });
+  await fits(
+    page,
+    "セリフ",
+    { whole: ["dialogue"], press: [...small, "dialogue-next", "dialogue-speak"] },
+    SIZES,
+  );
+  await put({
+    choice: {
+      prompt: "電光掲示板を 読みましょう。電車は どう なって いますか？",
+      options: ["いつもの 時刻に 来る。", "今日は 電車が 来ない。", "約15分 おくれて 来る。"],
+    },
+  });
+  await fits(
+    page,
+    "選択肢",
+    { whole: ["choice"], press: [...small, "choice-0", "choice-1", "choice-2"] },
+    SIZES,
+  );
+  await put({ verdict: { ok: false, text: "不正解。「遅延」と 出て います。" } });
+  await fits(page, "判定", { whole: ["verdict"], press: ["verdict-speak"] }, SIZES);
+  await put({ verdict: null, panel: { id: "avatar" } });
+  await expect(page.getByTestId("avatar-done")).toBeVisible({ timeout: 30_000 });
+  await fits(
+    page,
+    "着がえ",
+    {
+      whole: ["avatar-editor"],
+      press: [...small, "avatar-done", "avatar-cat-presets", "avatar-cat-items"],
+    },
+    SIZES,
+  );
+  await put({ panel: { id: "mail", mode: "kouho" } });
+  await expect(page.getByTestId("mail")).toBeVisible();
+  await fits(page, "メール", { whole: ["mail"], press: small }, SIZES);
+  await put({});
+  await page.getByTestId("hud-menu").click();
+  await fits(page, "メニュー", { whole: ["menu"], press: ["menu-close"] }, SIZES);
+});

@@ -89,7 +89,7 @@ export function FurikaeriPanel({ id, onDone }: { id: string; onDone: () => void 
       data-testid="furikaeri"
       data-step={step}
     >
-      <div className="pop text-ink clip-board flex max-h-[min(82vh,640px)] w-full max-w-5xl flex-col overflow-hidden">
+      <div className="pop text-ink clip-board phone:max-h-[var(--panel-h)] flex max-h-[min(82vh,640px)] w-full max-w-5xl flex-col overflow-hidden">
         <PanelHead icon="🗂️" title={sort.title} paper />
 
         {step === "sort" ? (

@@ -191,7 +191,7 @@ export function Menu({
       )}
       {view === "list" ? (
         // 会社の スマホ。上に 時計と 日付、下に アプリの アイコン
-        <div className="slide-up relative flex max-h-full w-full max-w-[31rem] flex-col">
+        <div className="slide-up low:max-w-[46rem] relative flex max-h-full w-full max-w-[31rem] flex-col">
           <div className="phone-body ui-pattern text-ink relative flex min-h-0 flex-col overflow-hidden">
             <PhoneClock />
             <div className="pretty-scroll min-h-0 flex-1 overflow-y-auto px-4 pt-2 pb-5 sm:px-5">
@@ -213,7 +213,7 @@ export function Menu({
                   </span>
                 </div>
               )}
-              <div className="grid grid-cols-3 gap-x-1 gap-y-3 sm:grid-cols-4">
+              <div className="low:grid-cols-6 grid grid-cols-3 gap-x-1 gap-y-3 sm:grid-cols-4">
                 {/* お客さまの 資料（要求カード・要件定義書 など。作った あとで 出る） */}
                 {APPS.filter((a) => a.id !== "marine" || marineGot.length > 0).map((a) => (
                   <AppIcon
@@ -238,11 +238,11 @@ export function Menu({
         </div>
       ) : (
         <div
-          className={`pop glass-rainbow relative flex max-h-[88vh] w-full flex-col rounded-[var(--r-card)] pt-6 pb-4 ${view === "avatar" ? "max-w-6xl" : "max-w-4xl"}`}
+          className={`pop glass-rainbow phone:mt-3 phone:max-h-[calc(var(--app-h)-3rem)] low:max-h-[calc(var(--app-h)-1.25rem)] low:pt-5 low:pb-1 low:mt-2 relative flex max-h-[88vh] w-full flex-col rounded-[var(--r-card)] pt-6 pb-4 ${view === "avatar" ? "max-w-6xl" : "max-w-4xl"}`}
         >
           <MenuTitle app={APPS.find((a) => a.id === view)!} />
           {closeButton}
-          <div className="pretty-scroll min-h-0 flex-1 overflow-y-auto px-4 pt-3 pb-4 sm:px-7">
+          <div className="pretty-scroll phone:px-3 min-h-0 flex-1 overflow-y-auto px-4 pt-3 pb-4 sm:px-7">
             {view === "nmchat" && <NMChat mode="view" onDone={() => setView("list")} />}
             {view === "memo" && <MemoList />}
             {view === "marine" && <MarineShelf />}

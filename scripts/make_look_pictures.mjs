@@ -71,7 +71,7 @@ export const bodyOf = (p) => [`Picture: ${p.prompt}`, layoutOf(p)].filter(Boolea
 export function promptFor(p) {
   return `image-gen-2（gpt-image）で絵を1枚生成してください。
 出力: ${p.gen} PNG。保存先: ${OUT}/${p.id}.png （このファイルだけを作る。ほかのファイルは変えない）
-${p.ref ? `参照画像: ${p.ref}（絵の調子・光・写す大きさを、これにそろえる。人は別の人）\n` : ""}プロンプトは以下（英語のまま逐語で使う）:
+${p.ref ? `参照画像: ${p.ref}（絵の調子・光${p.kind === "portrait" ? "・写す大きさを、これにそろえる。人は別の人" : "を、これにそろえる"}）\n` : ""}プロンプトは以下（英語のまま逐語で使う）:
 ${styleOf(p)}
 ${bodyOf(p)}`;
 }

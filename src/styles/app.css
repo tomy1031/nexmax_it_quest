@@ -2,6 +2,14 @@
 @import "./fonts.css";
 
 /*
+ * 画面の 形（src/lib/viewport.ts が <html> に 書く）。tall: 縦長 ／ low: 横長で 低い（スマホの 横）／ phone: スマホの 大きさ。
+ * PC の 横長（wide）では どれも 効かない。sm: lg: より 強く、phone: tall: low: の 順に 強い（phone:gap-2 low:gap-1 と 書ける）。
+ */
+@custom-variant phone (&:where([data-phone], [data-phone] *));
+@custom-variant tall (&:where([data-shape="tall"], [data-shape="tall"] *));
+@custom-variant low (&:where([data-shape="low"], [data-shape="low"] *));
+
+/*
  * 見た目の決まり（tomy さん 2026-11-23・24「色彩感はどう森」「全体的なUIもそっちに寄せて欲しい」）。
  * 3D のパステルな世界と調和する、あたたかいクリーム色の丸いカード＋こげ茶の文字＋濃い色のぷっくりボタン（白文字）。
  * タイトル画面のボタン（.title-btn*）だけは、ボタンのイメージ（2026-11-21）のまま維持する。
@@ -70,10 +78,23 @@
  */
 :root,
 .hud-root {
-  --panel-h: calc(100dvh - var(--hud-bar, 0.75rem) - 0.75rem);
+  --panel-h: calc(var(--app-h) - var(--hud-bar, 0.75rem) - 0.75rem);
 }
 .hud-root {
   --hud-bar: 3.75rem;
+}
+
+/*
+ * スマホの ふち。--safe-* = ノッチ・ホームの 線の はば、--kb = キーボードが かぶさる 高さ（src/lib/viewport.ts）、
+ * --app-h = アプリが 使える 高さ（100vh は スマホの アドレスの らんの 下まで 入るので 使わない）。
+ */
+:root {
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --kb: 0px;
+  --app-h: calc(100dvh - var(--kb));
 }
 
 html,
@@ -81,6 +102,125 @@ body,
 #root {
   height: 100%;
   margin: 0;
+}
+#root {
+  height: calc(100% - var(--kb));
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+/* 引っぱって 読み直す 動きと、2回 たたいて 大きく なる 動きを 止める（ピンチで 大きく するのは できる） */
+body {
+  overscroll-behavior: none;
+}
+@layer base {
+  button,
+  a,
+  label,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+}
+
+/*
+ * ノッチ・ホームの 線を よける。背景は 画面の はしまで 広げ、中身だけ 内側に 入れる（すけた ふち＝border）。
+ * ふちが 0 の 画面（PC）では 何も 変わらない。3D・タイトル・動画は 全面の ままで、上に のせる 物が --safe-* を 見る。
+ */
+main.bg-pastel-page,
+.veil.fixed,
+.veil.absolute,
+.hud-root {
+  border: 0 solid transparent;
+  border-width: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);
+  background-origin: border-box;
+}
+/* HUD の 中の 幕は、HUD の ふちの 外まで 広げる。上は --hud-bar が 測った 高さに 入って いる */
+.hud-root .veil.absolute.inset-0 {
+  inset: calc(-1 * var(--safe-t)) calc(-1 * var(--safe-r)) calc(-1 * var(--safe-b))
+    calc(-1 * var(--safe-l));
+}
+.hud-root .veil:is(.fixed, .absolute) {
+  border-top-width: 0;
+}
+
+/* スマホでは、問いの 間は やる ことを しまう（問いの 看板が 見える ように。メモは 答えに 使うので 残す） */
+[data-phone] .hud-root[data-asking="question"] [data-testid="todo-list"] {
+  display: none;
+}
+/* 横では、パネルの 間は 上の 箱を どれも しまう（パネルと 重なる。メモは メニューから 開ける） */
+[data-shape="low"] .hud-root[data-asking="panel"] .hud-notes {
+  display: none;
+}
+
+/* 低い 縦の スマホ（320x568 など）では、ヒントの 吹き出しが 出て いる 間は やる ことを しまう（半分 かくれた まま 出さない） */
+@media (orientation: portrait) and (max-height: 640px) {
+  .hud-root:has([data-testid="hint-bubble"]) [data-testid="todo-list"] {
+    display: none;
+  }
+}
+
+/* 仕事の 画面（ノートパソコン・バインダー）: スマホでは わくを 細く して、中身を 広く する */
+[data-phone] .laptop {
+  border-width: 0.35rem;
+  border-radius: 1.3rem;
+}
+[data-phone] .clip-board {
+  border-width: 1.15rem 0.35rem 0.35rem;
+  border-radius: 1.3rem;
+}
+[data-shape="low"] .lead-band {
+  padding-top: 0.5rem;
+  padding-bottom: 0.1rem;
+}
+
+/* 選択肢の 左右の あき（指の 印の 場所）は、指で 押す 画面では 要らない。字の 折り返しを へらす */
+[data-phone] .opt {
+  padding-inline: 1rem;
+}
+[data-phone] .opt-hand {
+  display: none;
+}
+[data-shape="low"] .opt {
+  min-height: 2.75rem;
+}
+
+/* 小さい 札の ボタン。見た目は そのまま、指で 押せる 広さを 足す */
+[data-phone] :is(button.tag, .gloss-chip) {
+  position: relative;
+}
+[data-phone] :is(button.tag, .gloss-chip)::after {
+  position: absolute;
+  inset: -0.4rem -0.2rem;
+  content: "";
+}
+
+/* いちばん 小さい 字（時計の 時刻・数の 札）も、スマホでは 11px より 小さく しない */
+[data-phone] :is(.text-\[8px\], .text-\[9px\], .text-\[10px\]) {
+  font-size: 0.6875rem;
+}
+
+/*
+ * スマホの 横（low）。高さが 320〜430px しか ないので、余白と 大きい 字を 全体で 少し つめる。
+ * rem で 書くので、設定の「文字の 大きさ」は 同じ わりあいで きく。指で 押す 物は 44px（2.75rem）を 守る。
+ */
+html[data-shape="low"] {
+  --spacing: 0.205rem;
+  --text-lg: 1rem;
+  --text-xl: 1.0625rem;
+  --text-2xl: 1.1875rem;
+  --text-3xl: 1.4rem;
+  --text-4xl: 1.625rem;
+  --text-5xl: 2rem;
+  --text-6xl: 2.5rem;
+  --r-card: 1.35rem;
+  --r-box: 1rem;
+}
+[data-shape="low"] .btn,
+[data-shape="low"] [data-stage-toolbar] button {
+  min-height: 2.75rem;
 }
 
 body {
@@ -802,6 +942,11 @@ rt {
     cursor: pointer;
     user-select: none;
   }
+  /* 指で 押す 画面では 44px より 小さく しない */
+  [data-phone] .btn {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
   .btn-primary,
   .btn-ok {
     --face: var(--c-green);
@@ -993,6 +1138,10 @@ textarea:focus-visible {
  * スタート: あたたかいクリーム色＋やわらかい黄緑の縁＋白い光輪＋みどりの文字。
  * ストーリー・設定: ミルクティーベージュの丸いピル＋クリームの縁＋こげ茶の文字。
  */
+/*
+ * 長さは --cq（1cqw と 同じ。タイトルの 絵の はばの 1%）で 書く。
+ * スマホでは 絵の 大きさと ボタンの 大きさを 分けるので、--cq に 決まった 長さを 入れる（TitleScreen.tsx）。
+ */
 .title-btn {
   cursor: pointer;
   user-select: none;
@@ -1002,7 +1151,7 @@ textarea:focus-visible {
     filter 0.2s ease;
 }
 .title-btn:active:not(:disabled) {
-  transform: translateY(0.14cqw) scale(0.985);
+  transform: translateY(calc(0.14 * var(--cq))) scale(0.985);
 }
 .title-btn:disabled {
   cursor: not-allowed;
@@ -1012,43 +1161,43 @@ textarea:focus-visible {
 .title-btn-start {
   border-radius: 9999px;
   background: linear-gradient(180deg, #fffef4 0%, #fff6d2 100%);
-  border: 0.22cqw solid #afd98e;
+  border: calc(0.22 * var(--cq)) solid #afd98e;
   box-shadow:
-    0 0 0 0.24cqw rgba(255, 255, 255, 0.96),
-    0 0.38cqw 1.05cqw rgba(35, 108, 72, 0.28),
-    inset 0 0.14cqw 0 rgba(255, 255, 255, 0.95);
+    0 0 0 calc(0.24 * var(--cq)) rgba(255, 255, 255, 0.96),
+    0 calc(0.38 * var(--cq)) calc(1.05 * var(--cq)) rgba(35, 108, 72, 0.28),
+    inset 0 calc(0.14 * var(--cq)) 0 rgba(255, 255, 255, 0.95);
 }
 .title-btn-start:hover:not(:disabled) {
-  transform: translateY(-0.1cqw) scale(1.015);
+  transform: translateY(calc(-0.1 * var(--cq))) scale(1.015);
   box-shadow:
-    0 0 0 0.28cqw #ffffff,
-    0 0 1.4cqw rgba(164, 232, 138, 0.7),
-    0 0.5cqw 1.3cqw rgba(35, 108, 72, 0.32),
-    inset 0 0.14cqw 0 rgba(255, 255, 255, 0.98);
+    0 0 0 calc(0.28 * var(--cq)) #ffffff,
+    0 0 calc(1.4 * var(--cq)) rgba(164, 232, 138, 0.7),
+    0 calc(0.5 * var(--cq)) calc(1.3 * var(--cq)) rgba(35, 108, 72, 0.32),
+    inset 0 calc(0.14 * var(--cq)) 0 rgba(255, 255, 255, 0.98);
 }
 .title-btn-sub {
   border-radius: 9999px;
   background: linear-gradient(180deg, #faeed7 0%, #f1d9b2 100%);
-  border: 0.18cqw solid #fff9eb;
+  border: calc(0.18 * var(--cq)) solid #fff9eb;
   box-shadow:
-    0 0 0 0.1cqw rgba(196, 158, 112, 0.58),
-    0 0.34cqw 0.85cqw rgba(88, 62, 42, 0.24),
-    inset 0 0.12cqw 0 rgba(255, 255, 255, 0.78);
+    0 0 0 calc(0.1 * var(--cq)) rgba(196, 158, 112, 0.58),
+    0 calc(0.34 * var(--cq)) calc(0.85 * var(--cq)) rgba(88, 62, 42, 0.24),
+    inset 0 calc(0.12 * var(--cq)) 0 rgba(255, 255, 255, 0.78);
 }
 .title-btn-sub:hover:not(:disabled) {
-  transform: translateY(-0.08cqw) scale(1.015);
+  transform: translateY(calc(-0.08 * var(--cq))) scale(1.015);
   background: linear-gradient(180deg, #fff4e0 0%, #f5dfb9 100%);
   box-shadow:
-    0 0 0 0.14cqw rgba(182, 142, 96, 0.72),
-    0 0.45cqw 1.1cqw rgba(88, 62, 42, 0.3),
-    inset 0 0.12cqw 0 rgba(255, 255, 255, 0.88);
+    0 0 0 calc(0.14 * var(--cq)) rgba(182, 142, 96, 0.72),
+    0 calc(0.45 * var(--cq)) calc(1.1 * var(--cq)) rgba(88, 62, 42, 0.3),
+    inset 0 calc(0.12 * var(--cq)) 0 rgba(255, 255, 255, 0.88);
 }
 /* はじめての人に「設定」を気づかせる（スタートを押せない間だけ） */
 .title-btn-highlight {
   box-shadow:
-    0 0 0 0.24cqw #ffe070,
-    0 0 1.3cqw rgba(255, 214, 70, 0.8),
-    0 0.34cqw 0.85cqw rgba(88, 62, 42, 0.24);
+    0 0 0 calc(0.24 * var(--cq)) #ffe070,
+    0 0 calc(1.3 * var(--cq)) rgba(255, 214, 70, 0.8),
+    0 calc(0.34 * var(--cq)) calc(0.85 * var(--cq)) rgba(88, 62, 42, 0.24);
   border-color: #fff6c2;
 }
 

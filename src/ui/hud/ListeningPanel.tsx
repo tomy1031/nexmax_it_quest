@@ -264,7 +264,7 @@ function ListeningRun({ file, onDone }: { file: ListeningFile; onDone: () => voi
     return (
       <Dock>
         <div
-          className="glass-rainbow pop text-ink mx-auto flex w-full max-w-3xl flex-col gap-3 rounded-[2.2rem] px-7 pt-6 pb-6"
+          className="glass-rainbow pop text-ink phone:max-h-[var(--panel-h)] phone:overflow-y-auto phone:px-5 low:gap-1 low:pt-3 low:pb-3 mx-auto flex w-full max-w-3xl flex-col gap-3 rounded-[2.2rem] px-7 pt-6 pb-6"
           data-testid="listen-intro"
         >
           <Title file={file} />
@@ -321,7 +321,7 @@ function ListeningRun({ file, onDone }: { file: ListeningFile; onDone: () => voi
   return (
     <>
       <Dock>
-        <div className="flex h-[46vh] max-h-[340px] min-h-[300px] w-full gap-3">
+        <div className="low:h-[min(var(--panel-h),300px)] low:min-h-0 tall:max-md:h-auto tall:max-md:max-h-[min(74dvh,var(--panel-h))] tall:max-md:min-h-0 tall:max-md:overflow-y-auto tall:max-md:flex-col tall:max-md:gap-2 flex h-[46vh] max-h-[340px] min-h-[300px] w-full gap-3">
           {phase === "listen" ? (
             <MemoCard
               file={file}
@@ -513,7 +513,7 @@ function MemoCard(props: {
 
   return (
     <section
-      className="glass-rainbow pop text-ink relative flex w-[44%] min-w-0 flex-col gap-1.5 overflow-visible rounded-[2rem] px-4 py-2.5"
+      className="glass-rainbow pop text-ink tall:max-md:w-full tall:max-md:shrink-0 low:gap-1 low:overflow-y-auto low:px-3 low:py-1.5 low:max-sm:w-1/2 relative flex w-[44%] min-w-0 flex-col gap-1.5 overflow-visible rounded-[2rem] px-4 py-2.5"
       data-testid="listen-memo"
     >
       <div className="flex items-center gap-2">
@@ -528,7 +528,7 @@ function MemoCard(props: {
         )}
       </div>
       {props.voiceError ?? (
-        <div className="flex items-center gap-1.5">
+        <div className="phone:flex-wrap flex items-center gap-1.5">
           <button
             type="button"
             className="btn btn-primary min-h-11 shrink-0 px-3.5 text-base whitespace-nowrap"
@@ -548,11 +548,11 @@ function MemoCard(props: {
             <EmojiPic ch="⏪" />
           </IconBtn>
           <div
-            className="ml-auto flex flex-col items-end gap-0.5"
+            className="phone:ml-0 phone:flex-row phone:items-center phone:gap-1.5 ml-auto flex flex-col items-end gap-0.5"
             role="group"
             aria-label={t("listen.speed")}
           >
-            <span className="text-cocoa pt-1 text-sm leading-tight font-extrabold">
+            <span className="text-cocoa low:hidden pt-1 text-sm leading-tight font-extrabold">
               <RubyText text={t("listen.speed")} />
             </span>
             <div className="flex gap-1">
@@ -560,7 +560,7 @@ function MemoCard(props: {
                 <button
                   key={s.rate}
                   type="button"
-                  className={`rounded-full px-2.5 pt-2 pb-0.5 text-sm font-extrabold whitespace-nowrap text-white ${props.rate === s.rate ? "bg-[#1f7a55]" : "bg-[#8a7462]"}`}
+                  className={`phone:min-h-[2.75rem] rounded-full px-2.5 pt-2 pb-0.5 text-sm font-extrabold whitespace-nowrap text-white ${props.rate === s.rate ? "bg-[#1f7a55]" : "bg-[#8a7462]"}`}
                   aria-pressed={props.rate === s.rate}
                   onClick={() => props.setRate(s.rate)}
                   data-testid={`listen-speed-${s.rate}`}
@@ -614,7 +614,7 @@ function MemoCard(props: {
         ))}
       </form>
       <div
-        className="min-h-[2.2rem] text-sm font-bold"
+        className="low:min-h-0 min-h-[2.2rem] text-sm font-bold"
         data-testid="listen-result"
         aria-live="polite"
       >
@@ -683,7 +683,7 @@ function MemoCard(props: {
           ))}
         </p>
       )}
-      <div className="mt-auto flex items-center gap-2">
+      <div className="phone:flex-wrap phone:gap-x-2 phone:gap-y-1 mt-auto flex items-center gap-2">
         <button
           type="button"
           className="btn btn-sub min-h-11 px-4 text-base"
@@ -696,13 +696,13 @@ function MemoCard(props: {
         </button>
         {hintText ? (
           <span
-            className="text-ink min-w-0 flex-1 text-base font-extrabold"
+            className="text-ink phone:order-first phone:basis-full min-w-0 flex-1 text-base font-extrabold"
             data-testid="listen-hint-text"
           >
             {hintText}
           </span>
         ) : (
-          <span className="text-cocoa min-w-0 flex-1 text-sm leading-tight font-bold">
+          <span className="text-cocoa phone:order-first phone:basis-full low:text-xs min-w-0 flex-1 text-sm leading-tight font-bold">
             <RubyText
               text={
                 rateNow >= goal || hintOk ? t("listen.goalHelp", { goal }) : t("listen.hintLocked")
@@ -786,17 +786,17 @@ function NoteCard({
   }, [line]);
   return (
     <section
-      className="glass-rainbow pop text-ink flex min-w-0 flex-1 flex-col gap-1.5 rounded-[2rem] px-4 py-3"
+      className="glass-rainbow pop text-ink tall:max-md:h-[32dvh] tall:max-md:min-h-[190px] tall:max-md:flex-none flex min-w-0 flex-1 flex-col gap-1.5 rounded-[2rem] px-4 py-3"
       data-testid="listen-note"
     >
-      <div className="flex items-center gap-2">
-        <span className="rounded-full bg-[#6e5648] px-3.5 pt-2.5 pb-1 text-base leading-tight font-extrabold text-white">
+      <div className="tall:max-md:flex-wrap phone:gap-y-0 flex items-center gap-2">
+        <span className="phone:shrink-0 rounded-full bg-[#6e5648] px-3.5 pt-2.5 pb-1 text-base leading-tight font-extrabold text-white">
           <span aria-hidden>
             <EmojiPic ch="📒" />
           </span>{" "}
           <RubyText text={t("listen.note")} />
         </span>
-        <span className="text-cocoa text-sm font-bold">
+        <span className="text-cocoa low:max-md:hidden text-sm font-bold">
           <RubyText text={t("listen.noteHelp")} />
         </span>
       </div>
@@ -939,7 +939,7 @@ function ReviewCard({
   const words = file.glossary.filter((g) => l.text.includes(g.word));
   return (
     <section
-      className="glass-rainbow pop text-ink flex w-[44%] min-w-0 flex-col gap-2 rounded-[2rem] px-4 py-3"
+      className="glass-rainbow pop text-ink tall:max-md:w-full tall:max-md:shrink-0 flex w-[44%] min-w-0 flex-col gap-2 rounded-[2rem] px-4 py-3"
       data-testid="listen-review-card"
     >
       <div className="flex items-center gap-2">
@@ -1101,7 +1101,7 @@ function Works({
   return (
     <Dock>
       <section
-        className="glass-rainbow pop text-ink flex h-[46vh] max-h-[340px] min-h-[300px] w-full max-w-5xl flex-col gap-2 rounded-[2rem] px-5 py-3"
+        className="glass-rainbow pop text-ink low:h-[min(var(--panel-h),300px)] low:min-h-0 tall:max-md:h-auto tall:max-md:max-h-[min(74dvh,var(--panel-h))] tall:max-md:min-h-0 tall:max-md:overflow-y-auto flex h-[46vh] max-h-[340px] min-h-[300px] w-full max-w-5xl flex-col gap-2 rounded-[2rem] px-5 py-3"
         data-testid={`listen-work-${work.kind}`}
         key={k}
       >

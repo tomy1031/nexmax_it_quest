@@ -110,7 +110,7 @@ function Frame({
         {sub && <span className="font-bold text-white">{sub}</span>}
       </PanelHead>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
-      <footer className="flex min-h-16 shrink-0 flex-wrap items-center justify-end gap-3 px-5 pt-2 pb-4">
+      <footer className="low:min-h-0 low:pt-1 low:pb-1.5 flex min-h-16 shrink-0 flex-wrap items-center justify-end gap-3 px-5 pt-2 pb-4">
         {footer}
       </footer>
     </div>

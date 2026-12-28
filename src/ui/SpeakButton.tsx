@@ -65,7 +65,7 @@ export function SpeakButton({
         title={t(isMe ? "hud.speakStop" : "hud.speak")}
         onClick={onClick}
         data-testid={testid}
-        className={`btn ${isMe ? "btn-gold ring-2 ring-[#ffcf4a]" : "btn-sub"} h-9 w-9 shrink-0 p-0 text-base ${
+        className={`btn ${isMe ? "btn-gold ring-2 ring-[#ffcf4a]" : "btn-sub"} phone:h-11 phone:w-11 h-9 w-9 shrink-0 p-0 text-base ${
           loading ? "animate-pulse" : ""
         } ${className}`}
       >

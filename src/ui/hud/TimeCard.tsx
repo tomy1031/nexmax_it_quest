@@ -122,8 +122,8 @@ function TimeCardView() {
     >
       {/* 下に 日本の 町の 影絵（字の うしろに 来ない ひくい 所だけ） */}
       <div className="time-sky-town" aria-hidden />
-      <div className="relative flex flex-col items-center gap-4 text-center text-white">
-        <span className="text-6xl" aria-hidden>
+      <div className="low:grid low:grid-cols-[auto_auto] low:gap-x-8 low:gap-y-1 low:pt-8 low:[&>svg]:row-span-6 relative flex flex-col items-center gap-4 text-center text-white">
+        <span className="low:hidden text-6xl" aria-hidden>
           <EmojiPic ch={night ? "🌙" : "☀️"} />
         </span>
         <AnalogClock minutes={toMinutes(card.time)} night={night} />

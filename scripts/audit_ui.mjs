@@ -15,6 +15,7 @@
  * 使い方:
  *   npm run build && npm run audit:ui
  *   すでに起動済みのサーバーを使う場合: node scripts/audit_ui.mjs --url http://localhost:4173
+ *   スマホの大きさで調べる場合: npm run audit:ui -- --size 390x844（ほかに 320x568・844x390・568x320）
  */
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -25,7 +26,6 @@ import { kanaToRomaji } from "../e2e/kana-romaji.ts";
 import { fixtureStorageState, fixtureUser } from "./playwright_auth_fixture.mjs";
 
 const ROOT = new URL("..", import.meta.url).pathname;
-const OUT_DIR = join(ROOT, "e2e-screens", "ui-audit");
 // ほかの 作業と preview の ポートが ぶつからない ように、AUDIT_PORT で かえられる
 const PORT = Number(process.env.AUDIT_PORT ?? 4179);
 
@@ -36,6 +36,12 @@ const strict = !args.includes("--no-fail");
 // 1つの 組の 画面だけ 調べる（例 --only taki。作っている 間に 使う。PR の 前は 付けずに 全部）
 const onlyArgIdx = args.indexOf("--only");
 const only = onlyArgIdx >= 0 ? args[onlyArgIdx + 1] : null;
+// 全部の 画面を、決めた 大きさで 調べる（例 --size 844x390。スマホの 見え方を 見る とき。写真は 大きさごとの フォルダ）
+const sizeArgIdx = args.indexOf("--size");
+const size = sizeArgIdx >= 0 ? args[sizeArgIdx + 1].split("x").map(Number) : null;
+if (size && !(size.length === 2 && size.every((n) => n >= 200)))
+  throw new Error("--size は 390x844 の 形で 書く");
+const OUT_DIR = join(ROOT, "e2e-screens", "ui-audit", size ? size.join("x") : "");
 
 async function waitForServer(url, timeoutMs = 15000) {
   const start = Date.now();
@@ -619,6 +625,10 @@ async function main() {
       reducedMotion: "reduce",
     });
     const page = await context.newPage();
+    if (size) {
+      await page.setViewportSize({ width: size[0], height: size[1] });
+      page.setViewportSize = async () => {};
+    }
     // 日付と 時間の 札（台本の time-card）が 始めに ある ステージは、札を 閉じてから 調べる
     await page.addInitScript(() => {
       setInterval(() => document.querySelector('[data-testid="time-card-next"]')?.click(), 200);

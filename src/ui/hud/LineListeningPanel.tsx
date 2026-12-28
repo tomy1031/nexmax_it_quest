@@ -468,7 +468,7 @@ function WholeRun({
     return (
       <Dock>
         <div
-          className="glass-rainbow pop text-ink mx-auto flex w-full max-w-3xl flex-col gap-3 rounded-[2.2rem] px-7 pt-6 pb-6"
+          className="glass-rainbow pop text-ink phone:max-h-[var(--panel-h)] phone:overflow-y-auto phone:px-5 low:gap-1 low:pt-3 low:pb-3 mx-auto flex w-full max-w-3xl flex-col gap-3 rounded-[2.2rem] px-7 pt-6 pb-6"
           data-testid="lines-intro"
         >
           <Title file={file} />
@@ -522,7 +522,7 @@ function WholeRun({
       <>
         <Dock>
           <section
-            className="glass-rainbow pop text-ink flex h-[50vh] max-h-[380px] min-h-[310px] w-full max-w-5xl flex-col gap-2 rounded-[2rem] px-5 py-3"
+            className="glass-rainbow pop text-ink low:h-[min(var(--panel-h),310px)] low:min-h-0 flex h-[50vh] max-h-[380px] min-h-[310px] w-full max-w-5xl flex-col gap-2 rounded-[2rem] px-5 py-3"
             data-testid="lines-finish"
           >
             <div className="flex flex-wrap items-center gap-2">
@@ -609,7 +609,7 @@ function WholeRun({
       <>
         <Dock>
           <section
-            className="glass-rainbow pop text-ink flex h-[50vh] max-h-[390px] min-h-[320px] w-full max-w-5xl flex-col gap-1.5 rounded-[2rem] px-5 py-3 max-md:h-auto max-md:max-h-[70dvh] max-md:overflow-y-auto"
+            className="glass-rainbow pop text-ink low:h-[min(var(--panel-h),320px)] low:min-h-0 flex h-[50vh] max-h-[390px] min-h-[320px] w-full max-w-5xl flex-col gap-1.5 rounded-[2rem] px-5 py-3 max-md:h-auto max-md:max-h-[70dvh] max-md:overflow-y-auto"
             data-testid={`lines-stage-${step.phase}`}
             data-at={step.at}
           >
@@ -670,10 +670,10 @@ function WholeRun({
         {/* せまい 画面では たてに 積む（上に 聞く・打つ 所、下に 話の 文） */}
         {/* 声が 作れない ときは エラーの 箱の 分だけ 高くする（下の ボタンが 外に 出ないように） */}
         <div
-          className={`flex w-full gap-3 max-md:h-auto max-md:max-h-[72dvh] max-md:flex-col max-md:overflow-y-auto ${voiceError ? "h-[56vh] min-h-[330px]" : "h-[50vh] max-h-[390px] min-h-[310px]"}`}
+          className={`low:flex-row low:gap-2 low:overflow-visible low:max-h-none flex w-full gap-3 max-md:h-auto max-md:max-h-[72dvh] max-md:flex-col max-md:overflow-y-auto ${voiceError ? "low:h-[var(--panel-h)] low:min-h-0 h-[56vh] min-h-[330px]" : "low:h-[min(var(--panel-h),320px)] low:min-h-0 h-[50vh] max-h-[390px] min-h-[310px]"}`}
         >
           <section
-            className="glass-rainbow pop text-ink relative flex w-[38%] min-w-0 flex-col gap-1.5 overflow-visible rounded-[2rem] px-4 py-2.5 max-md:w-full max-md:shrink-0"
+            className="glass-rainbow pop text-ink low:w-[42%] low:shrink low:overflow-y-auto low:max-sm:w-1/2 low:gap-1 low:px-3 low:py-1.5 relative flex w-[38%] min-w-0 flex-col gap-1.5 overflow-visible rounded-[2rem] px-4 py-2.5 max-md:w-full max-md:shrink-0"
             data-testid="lines-memo"
           >
             <div className="flex flex-wrap items-center gap-2">
@@ -716,18 +716,18 @@ function WholeRun({
                   </IconBtn>
                 </div>
                 <div
-                  className="flex items-center gap-1"
+                  className="phone:flex-wrap flex items-center gap-1"
                   role="group"
                   aria-label={t("listen.speed")}
                 >
-                  <span className="text-cocoa pt-1.5 text-sm leading-tight font-extrabold">
+                  <span className="text-cocoa low:hidden pt-1.5 text-sm leading-tight font-extrabold">
                     <RubyText text={t("listen.speed")} />
                   </span>
                   {speeds.map((s) => (
                     <button
                       key={s.rate}
                       type="button"
-                      className={`rounded-full px-2 pt-2 pb-0.5 text-sm font-extrabold whitespace-nowrap text-white ${rate === s.rate ? "bg-[#1f7a55]" : "bg-[#8a7462]"}`}
+                      className={`phone:min-h-[2.75rem] rounded-full px-2 pt-2 pb-0.5 text-sm font-extrabold whitespace-nowrap text-white ${rate === s.rate ? "bg-[#1f7a55]" : "bg-[#8a7462]"}`}
                       aria-pressed={rate === s.rate}
                       onClick={() => setRate(s.rate)}
                     >
@@ -749,7 +749,7 @@ function WholeRun({
             />
           </section>
           <section
-            className="glass-rainbow pop text-ink flex min-w-0 flex-1 flex-col gap-1.5 rounded-[2rem] px-4 py-2.5 max-md:h-[36dvh] max-md:min-h-[220px] max-md:flex-none"
+            className="glass-rainbow pop text-ink low:h-auto low:min-h-0 low:flex-1 low:px-3 flex min-w-0 flex-1 flex-col gap-1.5 rounded-[2rem] px-4 py-2.5 max-md:h-[36dvh] max-md:min-h-[220px] max-md:flex-none"
             data-testid="lines-stage-hear"
           >
             <div className="flex flex-wrap items-center gap-2">
@@ -766,7 +766,7 @@ function WholeRun({
               onPick={open ? (i) => void play(i, false) : undefined}
             />
             <div className="flex items-center gap-2">
-              <span className="text-cocoa min-w-0 flex-1 text-sm leading-[2] font-bold">
+              <span className="text-cocoa low:max-md:invisible low:max-md:h-0 min-w-0 flex-1 text-sm leading-[2] font-bold">
                 <RubyText
                   text={open ? t("lines.openHelp") : t("lines.lockedHelp", { n: lines.unlockRate })}
                 />
@@ -1110,10 +1110,10 @@ function HearBox({
           </span>
         </div>
       </div>
-      <div className="mt-auto flex flex-wrap items-center gap-2">
+      <div className="low:flex-nowrap low:gap-1 mt-auto flex flex-wrap items-center gap-2">
         <button
           type="button"
-          className="btn btn-sub min-h-11 px-4 text-base max-sm:px-3 max-sm:text-sm"
+          className="btn btn-sub low:px-3 low:text-sm min-h-11 px-4 text-base max-sm:px-3 max-sm:text-sm"
           onClick={pressHint}
           data-testid="lines-hint"
         >
@@ -1127,7 +1127,7 @@ function HearBox({
         {!unlocked && (
           <button
             type="button"
-            className="btn btn-ghost min-h-11 px-4 text-base max-sm:px-3 max-sm:text-sm"
+            className="btn btn-ghost low:px-3 low:text-sm min-h-11 px-4 text-base max-sm:px-3 max-sm:text-sm"
             onClick={() => setKeyOpen((v) => !v)}
             aria-expanded={keyOpen}
             data-testid="lines-key-open"

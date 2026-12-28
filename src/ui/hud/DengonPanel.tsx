@@ -236,7 +236,7 @@ function DengonMemo({ memoId, onDone }: { memoId: string; onDone: () => void }) 
         </section>
       </div>
 
-      <footer className="flex min-h-16 items-center justify-end gap-3 px-5 pt-2 pb-4">
+      <footer className="low:min-h-0 low:pt-1 low:pb-1.5 flex min-h-16 items-center justify-end gap-3 px-5 pt-2 pb-4">
         <div className="min-w-0 flex-1">
           {busy && (
             <p className="font-extrabold">

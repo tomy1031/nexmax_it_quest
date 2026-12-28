@@ -24,7 +24,16 @@ import { StagePlayControls } from "@/app/StagePlayControls";
 import { nextRequiredStage } from "@/app/stage-next";
 import { lockExempt } from "@/stages/lock-gate";
 import { sectionTitle } from "@/app/admin/stages";
-import { createContext, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { useLocation, useSearch } from "wouter";
 import stage1 from "@content/stages/stage1.json";
 import stage2 from "@content/stages/stage2.json";
@@ -96,6 +105,7 @@ import { playSfx } from "@/lib/audio";
 import { renamedSection } from "@/lib/section-splits";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
+import { useView } from "@/lib/viewport";
 import { QUIZ_MIN, WEEKLY_COUNT, dateKey, retryFor, weeklyDue } from "@/lib/word-quiz";
 import type { ChibiMotion } from "@/three/Chibi";
 import type { Expression } from "@/three/chibi";
@@ -118,6 +128,7 @@ import { IconPlay } from "@/ui/icons";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 import { StarRating } from "@/ui/StarRating";
+import "@/app/stage-select-phone.css";
 import { NippoResume } from "@/ui/nippo/NippoNote";
 
 const BASE = import.meta.env.BASE_URL;
@@ -253,6 +264,18 @@ function stagePathCoords(count: number): { x: number; y: number }[] {
     x: 28 + (i / Math.max(1, count - 1)) * 60,
     y: i % 2 === 0 ? 70 : 50,
   }));
+}
+
+/** スマホの 道。せまいので、1段に 3つまでで 折り返す（左から 右へ、次の 段は 右から 左へ）。 */
+function phonePathCoords(count: number): { x: number; y: number }[] {
+  const perRow = count === 4 ? 2 : 3;
+  const rows = Math.ceil(count / perRow);
+  return Array.from({ length: count }, (_, i) => {
+    const row = Math.floor(i / perRow);
+    const at = ((i % perRow) + 0.5) / perRow;
+    const x = 100 * (row % 2 === 0 ? at : 1 - at);
+    return { x, y: (100 * (row + 0.5)) / rows + (i % 2 === 0 ? -1.5 : 1.5) };
+  });
 }
 
 /**
@@ -689,7 +712,8 @@ function StageSelectView() {
   const night = isAreasNight(townAreas);
   const currentAreaObj = townAreas.find((a) => a.id === activeArea) ?? townAreas[0]!;
   const currentAreaProg = areaProgress(currentAreaObj);
-  const pathPoints = stagePathCoords(currentAreaObj.spots.length);
+  const { phone } = useView();
+  const pathPoints = (phone ? phonePathCoords : stagePathCoords)(currentAreaObj.spots.length);
 
   // テスト用ハンドル（全ステージ・表示中エリアの 状態を確認）
   useEffect(() => {
@@ -723,7 +747,7 @@ function StageSelectView() {
   /** 右上共通のトップメニュー（ライブラリ・修了証・アバターづくり・タイトルへ） */
   // data-pin-avoid: 地球儀の 札が この 下に 入らない ように、よける 所の 印
   const topMenuButtons = (
-    <div data-pin-avoid className="flex flex-wrap items-center gap-2">
+    <div data-pin-avoid className="select-top-menu flex flex-wrap items-center gap-2">
       <button type="button" className={TOP_MENU} onClick={openLibrary} data-testid="select-library">
         <GameIcon name="library" className="h-5 w-5 translate-y-[1px]" />
         <RubyText text={t("library.entry")} />
@@ -820,52 +844,6 @@ function StageSelectView() {
               .osaka-heading button { padding-inline:8px;font-size:12px; }
               .osaka-heading > div { gap:4px; }
               .osaka-heading > div:first-child > * { padding-inline:7px;font-size:11px; }
-            }
-            /* In portrait, reserve a row for the canvas between the HUD and dock. */
-            @media (max-width:560px) and (orientation:portrait) {
-              [data-testid="osaka-planet-screen"] { display:grid; grid-template-columns:minmax(0,1fr);
-                grid-template-rows:auto auto minmax(140px,1fr) auto; row-gap:5px; padding:8px 10px; }
-              .osaka-hud { display:contents; }
-              .osaka-heading { grid-row:1;grid-column:1;z-index:20;gap:5px; }
-              .osaka-heading > div:first-child { gap:4px; }
-              .osaka-heading > div:first-child > * { padding:4px 7px;font-size:10px; }
-              .osaka-heading h1, .osaka-heading [data-testid="select-progress"] span { font-size:11px; }
-              .osaka-heading > div:last-child { width:100%;display:grid;
-                grid-template-columns:repeat(2,minmax(0,1fr));gap:4px; }
-              .osaka-heading button { display:flex;justify-content:center;font-size:11px; min-height:36px;
-                padding:3px 4px; gap:5px; }
-              .osaka-heading button svg { width:16px;height:16px; }
-              .osaka-drag { grid-row:2;grid-column:1;z-index:20;width:100%;
-                align-items:stretch;gap:4px;margin:0; }
-              .osaka-drag > * { min-width:0; }
-              .osaka-next-task { width:100%; padding:6px 8px; gap:6px; }
-              .osaka-next-task > span:first-of-type { font-size:12px; }
-              .osaka-task-extras { gap:4px; }
-              .osaka-task-extras > * { font-size:10px;gap:4px;padding:4px 6px; }
-              .osaka-task-extras svg { width:14px;height:14px; }
-              .osaka-task-extras .osaka-drag-hint { font-size:10px; }
-              .osaka-globe { position:relative; inset:auto; grid-row:3;grid-column:1; min-width:0;
-                margin-inline:-5px; align-self:stretch; }
-              .osaka-footer { grid-row:4;grid-column:1;z-index:20;margin-top:0;gap:5px; }
-              .osaka-guide > div { width:100%;column-gap:4px;row-gap:3px; }
-              .osaka-guide .osaka-welcome { height:44px;padding:0 4px;gap:3px;border-width:2px; }
-              .osaka-guide .osaka-welcome > span { position:absolute;width:1px;height:1px;padding:0;
-                overflow:hidden; clip:rect(0,0,0,0);white-space:nowrap; }
-              .osaka-guide .osaka-welcome > img { width:36px;height:36px;margin-top:-6px; }
-              .osaka-guide [data-testid="select-whys"] { padding:3px 6px; gap:2px; }
-              .osaka-guide [data-testid="select-whys"] span { font-size:10px; }
-              /* Keep the three shortcuts on one row so the globe keeps its height. */
-              .osaka-guide [data-testid="wset-open"], .osaka-guide [data-testid="listen-open"] {
-                padding:4px 7px;gap:2px;min-height:36px; }
-              .osaka-guide [data-testid="wset-open"] span, .osaka-guide [data-testid="listen-open"] span {
-                font-size:11px; }
-              .osaka-guide [data-testid="wset-open"] img, .osaka-guide [data-testid="listen-open"] img {
-                width:16px;height:16px; }
-              .osaka-guide [data-testid="select-whys"] img { display:none; }
-              .osaka-guide [data-testid="daily-quiz-status"] { padding:1px 4px;font-size:10px; }
-              .osaka-route { max-height:25dvh; gap:3px; border-radius:18px; }
-              .osaka-route button { border-radius:13px;min-height:47px;gap:3px; }
-              .osaka-route button > img { width:24px;height:24px; }
             }
           `}</style>
           <div
@@ -1275,7 +1253,7 @@ function StageSelectView() {
           </div>
 
           {/* 画面の上のナビゲーション・ステージ道・右の詳細カード */}
-          <div className="pointer-events-none relative z-10 flex h-full flex-col justify-between overflow-y-auto px-3 py-3 md:px-5 md:py-3.5">
+          <div className="stage-scroll pointer-events-none relative z-10 flex h-full flex-col justify-between overflow-y-auto px-3 py-3 md:px-5 md:py-3.5">
             {/* 上部バー（エリア選択にもどる・現在のエリア帯・クイック切り替え・トップメニュー） */}
             <div className="mx-auto flex w-full max-w-[1260px] flex-col gap-2">
               <header className="stage-heading pointer-events-auto flex flex-wrap items-center justify-between gap-2">
@@ -1394,7 +1372,7 @@ function StageSelectView() {
               {/* 1日の 時計（今の エリアが 1日目などの 日に 入る とき。押すと その ステージを 選ぶ。12 §7-2） */}
               {activeDay && (
                 <div
-                  className="glass pop pointer-events-auto w-full max-w-[560px] rounded-[22px] px-3 py-1"
+                  className="stage-clock glass pop pointer-events-auto w-full max-w-[560px] rounded-[22px] px-3 py-1"
                   key={activeDay.id}
                 >
                   <DayClock
@@ -1418,7 +1396,8 @@ function StageSelectView() {
               >
                 {/* 曲がり道 SVG（点線パス）＋ ステージノード */}
                 <div
-                  className="pointer-events-none absolute inset-0 bottom-20"
+                  className="stage-path tall:bottom-44 pointer-events-none absolute inset-0 bottom-20"
+                  style={{ "--rows": pathPoints.length > 3 ? 2 : 1 } as CSSProperties}
                   role="tablist"
                   aria-label={t("select.townMap")}
                   data-testid="stage-path-map"
@@ -1597,7 +1576,7 @@ function StageSelectView() {
                 )}
 
                 {/* 左下ボトムバー：エリアの進み具合（参考画像どおり）＋ 今日の5問・なぜ？ */}
-                <div className="pointer-events-auto relative z-20 flex flex-wrap items-center gap-2 pt-2">
+                <div className="stage-tools pointer-events-auto relative z-20 flex flex-wrap items-center gap-2 pt-2">
                   <div
                     className="flex h-11 items-center gap-2.5 rounded-full bg-[#fffaeb]/95 px-4 pt-1 shadow-[var(--lift-s)]"
                     data-testid="area-progress"
@@ -3134,7 +3113,7 @@ function StagePhotos({
     .filter((w) => w?.img)
     .slice(0, 2);
   return (
-    <span aria-hidden className="relative flex h-20 shrink-0 items-center pr-10">
+    <span aria-hidden className="stage-photos relative flex h-20 shrink-0 items-center pr-10">
       {photos.map((w, i) => (
         <img
           key={w!.id}

@@ -65,7 +65,7 @@ export function NippoButton() {
   return (
     <button
       type="button"
-      className="btn btn-sub pointer-events-auto h-11 shrink-0 gap-1 px-2.5 py-0 text-[15px] max-[359px]:px-2 max-[359px]:text-sm"
+      className="btn btn-sub pointer-events-auto h-11 shrink-0 gap-1 px-2.5 py-0 text-[15px] max-[379px]:px-2 max-[379px]:text-sm"
       onClick={() => {
         playSfx("click");
         openNippo("hud");
@@ -198,7 +198,7 @@ function NippoNote({
       data-testid="nippo-day"
       data-state={sent ? "sent" : "write"}
     >
-      <div className="notebook pop text-ink flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-[1rem_var(--r-card)_var(--r-card)_1rem]! shadow-[var(--lift)]!">
+      <div className="notebook pop text-ink phone:max-h-[calc(var(--app-h)-1rem)] low:overflow-y-auto! flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-[1rem_var(--r-card)_var(--r-card)_1rem]! shadow-[var(--lift)]!">
         <header className="flex shrink-0 items-center gap-3 px-6 pt-3.5 pb-1">
           <span className="[--band:#d9f1e4]">
             <HeadIcon icon="📝" />
@@ -220,7 +220,7 @@ function NippoNote({
           )}
         </header>
 
-        <div className="pretty-scroll flex-1 overflow-y-auto px-6 pt-1.5 pb-3">
+        <div className="pretty-scroll phone:px-3.5 low:flex-none low:overflow-visible flex-1 overflow-y-auto px-6 pt-1.5 pb-3">
           {/* 次は ここから（いまの 場面。次の 授業は この 場面の はじめから） */}
           <div
             className="cream-box mb-2 flex items-center gap-3 rounded-[var(--r-box)] px-4 py-1.5"
@@ -361,7 +361,7 @@ function NippoNote({
           )}
         </div>
 
-        <footer className="flex flex-wrap items-center justify-end gap-2 px-6 pt-1.5 pb-4">
+        <footer className="phone:px-3.5 phone:pb-3 flex flex-wrap items-center justify-end gap-2 px-6 pt-1.5 pb-4">
           {sent ? (
             <>
               <button
@@ -407,7 +407,7 @@ function NippoNote({
               )}
               <button
                 type="button"
-                className="btn btn-sub"
+                className="btn btn-sub phone:px-4"
                 onClick={closeNippo}
                 data-testid="nippo-day-later"
               >
@@ -415,7 +415,7 @@ function NippoNote({
               </button>
               <button
                 type="button"
-                className="btn btn-primary px-8 text-xl"
+                className="btn btn-primary phone:px-4 phone:text-lg px-8 text-xl"
                 onClick={send}
                 data-testid="nippo-day-send"
               >

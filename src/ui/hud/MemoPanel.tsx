@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
+import { useView } from "@/lib/viewport";
 import { usePlay, type MemoItem } from "@/stages/play-store";
 import { GlossText } from "@/ui/GlossText";
-import { IconPlay } from "@/ui/icons";
+import { IconClose, IconPlay } from "@/ui/icons";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -49,11 +50,30 @@ export function MemoBox() {
     (s) =>
       s.panel?.id === "listening" || s.panel?.id === "miseru" || !!s.focus?.startsWith("miseru"),
   );
+  const { phone } = useView();
+  // スマホでは 小さい 札に たたむ（押すと 3D の 上に 開く）
+  const [unfolded, setUnfolded] = useState(false);
   if (memos.length === 0 || hide) return null;
+  if (phone && !unfolded)
+    return (
+      <button
+        type="button"
+        className="notebook pop text-ink pointer-events-auto flex min-h-[2.75rem] items-center gap-1.5 px-2.5 pt-1.5 text-[0.95rem] font-extrabold whitespace-nowrap"
+        onClick={() => setUnfolded(true)}
+        aria-expanded={false}
+        // 新しい メモが 入ると、もう 1回 はずむ
+        key={memos.length}
+        data-testid="memo-box"
+      >
+        <RubyText text={t("memo.title")} />
+        <span className="text-cocoa text-sm">{memos.length}</span>
+        <IconPlay className="h-3 w-3 shrink-0 rotate-90 text-[#3f8f86]" />
+      </button>
+    );
   const shown = big ? memos : memos.slice(-3);
   return (
     <div
-      className={`notebook pointer-events-auto max-w-full overflow-hidden ${big ? "max-h-[70vh] w-[min(80vw,440px)] overflow-y-auto" : "w-[min(60vw,270px)]"}`}
+      className={`notebook phone:absolute phone:top-0 phone:right-0 phone:z-10 phone:max-h-[calc(var(--panel-h)-0.5rem)] phone:w-[min(78vw,20rem)] phone:max-w-none phone:overflow-y-auto pointer-events-auto max-w-full overflow-hidden ${big ? "max-h-[70vh] w-[min(80vw,440px)] overflow-y-auto" : "w-[min(60vw,270px)]"}`}
       data-testid="memo-box"
     >
       <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 pt-2 pb-1">
@@ -61,6 +81,17 @@ export function MemoBox() {
           <RubyText text={t("memo.title")} />
           <span className="text-cocoa ml-1 text-sm">{memos.length}</span>
         </span>
+        {phone && (
+          <button
+            type="button"
+            className="close-round order-last"
+            onClick={() => setUnfolded(false)}
+            aria-label={t("hud.close")}
+            data-testid="memo-fold"
+          >
+            <IconClose className="h-5 w-5" />
+          </button>
+        )}
         {(memos.length > 3 || big) && (
           <button
             type="button"

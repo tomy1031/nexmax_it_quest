@@ -177,7 +177,7 @@ export function WordBook() {
             onClick={() => setTab("words")}
             data-testid="wordbook-tab-words"
             data-on={tab === "words"}
-            className="pick-card items-center gap-2 rounded-full px-6 pt-2.5 pb-1.5 text-xl leading-snug"
+            className="pick-card phone:px-3 phone:text-base items-center gap-2 rounded-full px-6 pt-2.5 pb-1.5 text-xl leading-snug"
           >
             <span aria-hidden>
               <EmojiPic ch="📖" />
@@ -191,7 +191,7 @@ export function WordBook() {
             onClick={() => setTab("grammar")}
             data-testid="wordbook-tab-grammar"
             data-on={tab === "grammar"}
-            className="pick-card items-center gap-2 rounded-full px-6 pt-2.5 pb-1.5 text-xl leading-snug"
+            className="pick-card phone:px-3 phone:text-base items-center gap-2 rounded-full px-6 pt-2.5 pb-1.5 text-xl leading-snug"
           >
             <span aria-hidden>
               <EmojiPic ch="📝" />
@@ -234,7 +234,7 @@ export function WordBook() {
                 <RubyText text={t("words.count", { n: list.length, star })} />
               </span>
             </h3>
-            <p className="text-cocoa min-w-0 flex-1 text-right text-sm leading-loose font-bold">
+            <p className="text-cocoa phone:max-sm:order-last phone:max-sm:basis-full phone:max-sm:text-left min-w-0 flex-1 text-right text-sm leading-loose font-bold">
               <RubyText text={t(list.length >= QUIZ_MIN ? "quiz.lead" : "quiz.need")} />
             </p>
             <button
@@ -690,7 +690,7 @@ function Chip({
   return (
     <button
       type="button"
-      className="pick-card items-center rounded-full px-5 pt-2 pb-1 text-base leading-snug"
+      className="pick-card phone:px-3.5 items-center rounded-full px-5 pt-2 pb-1 text-base leading-snug"
       onClick={onClick}
       aria-pressed={active}
       data-testid={testid}

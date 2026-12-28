@@ -123,11 +123,11 @@ export function NMChat({
   return (
     <div
       // メニューの 中では、外の わくが もう あるので、ふちと かげを 付けない
-      className={`text-ink flex w-full max-w-full min-w-0 flex-col overflow-hidden rounded-[var(--r-card)] sm:flex-row ${mode === "view" ? "h-[min(calc(84dvh-4.5rem),640px)] bg-[#fffef9]" : "h-[min(84dvh,var(--panel-h),700px)] border-4 border-white bg-[var(--paper)] shadow-[var(--lift)]"}`}
+      className={`text-ink flex w-full max-w-full min-w-0 flex-col overflow-hidden rounded-[var(--r-card)] sm:flex-row ${mode === "view" ? "phone:h-[calc(var(--app-h)-8rem)] low:h-[calc(var(--app-h)-5rem)] h-[min(calc(84dvh-4.5rem),640px)] bg-[#fffef9]" : "phone:h-[min(var(--panel-h),700px)] h-[min(84dvh,var(--panel-h),700px)] border-4 border-white bg-[var(--paper)] shadow-[var(--lift)]"}`}
       data-testid="nmchat"
     >
       {/* 左の 部屋の 列（明るい ミント。いまの 部屋だけ 濃い 札） */}
-      <aside className="flex min-h-0 min-w-0 shrink-0 flex-col gap-1 p-2 text-[#17545f] [background:radial-gradient(rgb(255_255_255/0.55)_2px,transparent_2.6px)_0_0/22px_22px,#cfeae4] sm:w-60 sm:gap-1.5 sm:p-3.5">
+      <aside className="low:w-44 low:p-2.5 flex min-h-0 min-w-0 shrink-0 flex-col gap-1 p-2 text-[#17545f] [background:radial-gradient(rgb(255_255_255/0.55)_2px,transparent_2.6px)_0_0/22px_22px,#cfeae4] sm:w-60 sm:gap-1.5 sm:p-3.5">
         <div className="flex items-center justify-between sm:mb-1 sm:pb-2.5">
           <p className="flex items-center gap-2 text-lg font-black tracking-wide">
             <img
@@ -298,7 +298,7 @@ export function NMChat({
                   >
                     <Avatar who={m.from} />
                     <div
-                      className={`max-w-[84%] min-w-0 rounded-[1.4rem] px-5 py-3 ${
+                      className={`phone:px-3.5 max-w-[84%] min-w-0 rounded-[1.4rem] px-5 py-3 ${
                         isMe ? "rounded-tr-md bg-[#d3f0e4]" : "rounded-tl-md bg-[#f7eedb]"
                       }`}
                     >
@@ -371,7 +371,7 @@ export function NMChat({
           />
         )}
         {read && (
-          <footer className="flex shrink-0 items-center justify-between gap-3 bg-[var(--paper)] px-3 py-2 shadow-[0_-4px_12px_rgb(84_66_130/0.08)] sm:px-5 sm:py-3">
+          <footer className="low:py-1 flex shrink-0 items-center justify-between gap-3 bg-[var(--paper)] px-3 py-2 shadow-[0_-4px_12px_rgb(84_66_130/0.08)] sm:px-5 sm:py-3">
             <span className="text-lg font-extrabold text-[#176348]">
               {postItem ? (
                 <span data-testid="renraku-post-done">
@@ -407,11 +407,11 @@ function NexmaxSays({ role, children }: { role?: "status"; children: React.React
       <img
         src={`${BASE}img/nexmax/guide.webp`}
         alt=""
-        className="h-28 w-28 shrink-0 object-contain sm:h-44 sm:w-44"
+        className="low:h-28 low:w-28 h-28 w-28 shrink-0 object-contain sm:h-44 sm:w-44"
       />
       <p
         role={role}
-        className="mb-8 min-w-0 rounded-[1.6rem] rounded-bl-md bg-white px-5 pt-5 pb-3 leading-relaxed break-words shadow-[var(--lift-s)] sm:mb-16 sm:px-7"
+        className="low:mb-8 mb-8 min-w-0 rounded-[1.6rem] rounded-bl-md bg-white px-5 pt-5 pb-3 leading-relaxed break-words shadow-[var(--lift-s)] sm:mb-16 sm:px-7"
       >
         {children}
       </p>
@@ -452,7 +452,7 @@ export function Avatar({ who, small = false }: { who: string; small?: boolean })
   // 自分の アイコンは アバターの 顔の 絵（写真は 使わない。tomy さん 2026-12-15）
   const face = useAvatarPortrait();
   const me = who === "me";
-  const size = small ? "h-7 w-7 text-xs" : "h-14 w-14 text-2xl";
+  const size = small ? "h-7 w-7 text-xs" : "h-14 w-14 text-2xl phone:h-10 phone:w-10 phone:text-lg";
   const initial = INITIAL[who];
   if (initial)
     return (

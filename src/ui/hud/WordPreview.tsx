@@ -53,7 +53,7 @@ function PreviewContents({ ids, covered }: { ids: string[]; covered: boolean }) 
         aria-describedby={leadId}
         data-testid="word-preview"
       >
-        <header className="flex shrink-0 items-center justify-center gap-3 px-3 pt-4 pb-1">
+        <header className="low:pt-1.5 low:pb-0 flex shrink-0 items-center justify-center gap-3 px-3 pt-4 pb-1">
           <EmojiPic ch="📖" className="text-4xl" />
           <h3
             id={titleId}
@@ -63,9 +63,9 @@ function PreviewContents({ ids, covered }: { ids: string[]; covered: boolean }) 
           </h3>
         </header>
 
-        <div className="pretty-scroll flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-2 pt-1 pb-3 sm:gap-4 sm:px-5">
+        <div className="pretty-scroll low:gap-1.5 low:pb-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-2 pt-1 pb-3 sm:gap-4 sm:px-5">
           {/* 公式ネクマックスの 案内吹き出し */}
-          <div className="mx-auto flex shrink-0 items-center gap-2 rounded-full bg-[#dff1ea] px-4 pt-2 pb-1 sm:gap-3 sm:px-6">
+          <div className="low:hidden mx-auto flex shrink-0 items-center gap-2 rounded-full bg-[#dff1ea] px-4 pt-2 pb-1 sm:gap-3 sm:px-6">
             <img
               src={`${BASE}img/nexmax/guide.webp`}
               alt=""
@@ -77,14 +77,14 @@ function PreviewContents({ ids, covered }: { ids: string[]; covered: boolean }) 
           </div>
 
           {/* ぷっくり絵本風 ことばカード（3〜5枚） */}
-          <div className="flex shrink-0 flex-wrap justify-center gap-3 px-1 py-2 sm:gap-4">
+          <div className="low:pb-0 flex shrink-0 flex-wrap justify-center gap-3 px-1 py-2 sm:gap-4">
             {words.map((w) => {
               const know = wordNotes[w.id]?.know;
               return (
                 <button
                   key={w.id}
                   type="button"
-                  className={`pick-card group relative w-[calc((100%-0.75rem)/2)] min-w-0 flex-col items-center gap-1 rounded-[var(--r-box)] px-2.5 pt-2.5 pb-2 ${few ? "sm:w-68" : "sm:w-44"}`}
+                  className={`pick-card group relative w-[calc((100%-0.75rem)/2)] min-w-0 flex-col items-center gap-1 rounded-[var(--r-box)] px-2.5 pt-2.5 pb-2 ${few ? "low:w-[min(10rem,34vh)] sm:w-68" : "low:w-[min(8rem,32vh)] sm:w-44"}`}
                   onClick={(e) => {
                     wordTrigger.current = e.currentTarget;
                     playActions.openWord(w.id);
@@ -119,12 +119,12 @@ function PreviewContents({ ids, covered }: { ids: string[]; covered: boolean }) 
             <RubyText text={t(allMarked ? "preview.tap" : "preview.mustMark")} />
           </p>
         </div>
-        <footer className="flex shrink-0 justify-center px-4 pt-1 pb-5">
+        <footer className="low:pb-2.5 flex shrink-0 justify-center px-4 pt-1 pb-5">
           <button
             ref={startRef}
             type="button"
             disabled={!allMarked}
-            className="btn btn-primary min-h-14 w-full rounded-full px-8 py-2 text-2xl sm:w-auto sm:min-w-60"
+            className="btn btn-primary low:min-h-[2.75rem] low:py-1 min-h-14 w-full rounded-full px-8 py-2 text-2xl sm:w-auto sm:min-w-60"
             onClick={() => playActions.closeWords()}
             data-testid="word-preview-go"
           >
