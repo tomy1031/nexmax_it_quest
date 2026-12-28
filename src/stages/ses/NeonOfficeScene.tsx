@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { box, FLAT, glowMaterial, merge } from "@/factory/kit";
 import { JpProp } from "@/factory/jp-props";
-import { Clouds, Prop, SkyDome } from "@/factory/props";
+import { Clouds, Prop } from "@/factory/props";
 import { HighriseView } from "@/factory/office-design";
 import { Falling, SunRays } from "@/factory/atmosphere";
 import {
@@ -20,7 +20,7 @@ import {
   type Shade,
   type SunWindow,
 } from "@/factory/room-light";
-import { HIGH_SUN, NEON_WASH, NeonDaylight } from "@/stages/ses/neon-light";
+import { HIGH_SUN, NEON_WASH, NeonDaylight, HighSky } from "@/stages/ses/neon-light";
 import { LaptopScreen } from "@/factory/small-parts";
 import { playSfx } from "@/lib/audio";
 import { useGame, useSettings, type AvatarConfig } from "@/lib/store";
@@ -187,7 +187,11 @@ const SHADES: Shade[] = [
   ],
 ];
 const LIGHT = [
-  sunOn(OFFICE.minX, OFFICE.minZ, OFFICE.maxX, OFFICE.maxZ, 0.014, { base: -0.12, edge: 0.12 }),
+  sunOn(OFFICE.minX, OFFICE.minZ, OFFICE.maxX, OFFICE.maxZ, 0.014, {
+    k: 0.72,
+    base: -0.12,
+    edge: 0.12,
+  }),
   sunOn(
     TABLE.x - TABLE.w / 2,
     TABLE.z - TABLE.d / 2,
@@ -746,7 +750,7 @@ export function NeonOfficeScene() {
       <pointLight position={[3.5, 2.6, 1.0]} intensity={2.6} distance={8} color="#ffffff" />
       <pointLight position={[-4.2, 2.6, 5.3]} intensity={3} distance={5} color="#ffffff" />
       <color attach="background" args={["#c4e7f8"]} />
-      <SkyDome />
+      <HighSky />
       {!low && <Clouds count={8} y={22} />}
 
       {/* 窓の 下の 町（40m 下。かるい 画質でも 出す） */}

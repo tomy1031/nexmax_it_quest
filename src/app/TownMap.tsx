@@ -45,7 +45,7 @@ export function TownMap<Id extends string | number>({
   let poseIdx = 0;
   return (
     <aside
-      className={`game-card flex max-h-[500px] w-full flex-col overflow-hidden rounded-[26px] transition-colors duration-700 lg:w-[248px] lg:shrink-0 ${
+      className={`game-card low:max-h-full flex max-h-[500px] w-full flex-col overflow-hidden rounded-[26px] transition-colors duration-700 lg:w-[248px] lg:shrink-0 ${
         night ? "border-[#5a6cb0] bg-[#243160]/95 text-white" : ""
       }`}
       role="tablist"

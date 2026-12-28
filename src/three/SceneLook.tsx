@@ -1,7 +1,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { clearLook, look } from "@/factory/look";
+import { clearLook, look, mirrorTarget } from "@/factory/look";
 import { isDevTools } from "@/lib/env";
 import { pickQuality } from "@/lib/quality-auto";
 import { useSettings } from "@/lib/store";
@@ -31,7 +31,9 @@ const ENV_SIZE_LOW = 64;
 const AO_FAR = 11;
 const ENV_FAR = 16;
 const FADE_S = 0.7;
-/** 写して いる 間は、空の 絵を 見る（自分を 読みながら 描けない）。 */
+/** 動きを 減らす ときに 見せる 時刻（0 だと、花びらや 湯気が まだ 出て いない）。 */
+const STILL_AT = 7;
+/** まだ 写して いない ときの、空の 絵。 */
 const blank = look.lookEnv.value;
 /** 足もとの かげに 入れる 物だけの 番号（カメラの layers）。 */
 const LAYER = 7;
@@ -120,7 +122,8 @@ function aside(gl: THREE.WebGLRenderer, draw: () => void): void {
 
 const lum = (c: THREE.Color) => c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
 
-function readLights(scene: THREE.Object3D): void {
+/** 場面の 明かりを 読む。返すのは 空の 光の 強さ（消えた・ついた が 分かる）。 */
+function readLights(scene: THREE.Object3D): number {
   let sky = 0;
   const lamps: THREE.PointLight[] = [];
   let sun: THREE.DirectionalLight | null = null;
@@ -135,7 +138,7 @@ function readLights(scene: THREE.Object3D): void {
     const d = o as THREE.DirectionalLight;
     if (d.isDirectionalLight && (!sun || d.intensity > sun.intensity)) sun = d;
     const p = o as THREE.PointLight;
-    if (p.isPointLight && p.intensity > 0.5 && p.distance > 0) lamps.push(p);
+    if (p.isPointLight && p.intensity > 0.5 && p.distance > 0 && !p.userData.moves) lamps.push(p);
   });
   if (sun) {
     const s = sun as THREE.DirectionalLight;
@@ -159,6 +162,7 @@ function readLights(scene: THREE.Object3D): void {
     const k = Math.min(l.intensity, 14) * (0.012 + 0.05 * dark);
     look.lookLampC.value[i]!.set(l.color.r * k, l.color.g * k, l.color.b * k);
   });
+  return sky;
 }
 
 const tmp = new THREE.Vector3();
@@ -184,6 +188,10 @@ function roof(list: Iterable<THREE.Mesh>, x: number, z: number): number | null {
 export function SceneLook() {
   const { scene, gl } = useThree();
   const quality = useSettings((s) => s.quality);
+  /** 端末の「動きを 減らす」設定。水・葉・花びら・湯気は 全部 lookTime で 動くので、ここで 止める。 */
+  const [still] = useState(
+    () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true,
+  );
   const st = useRef({
     next: 0,
     count: -1,
@@ -197,12 +205,14 @@ export function SceneLook() {
     face: 6,
     mirror: false,
     ao: null as [THREE.WebGLRenderTarget, THREE.WebGLRenderTarget] | null,
-    env: null as THREE.WebGLCubeRenderTarget | null,
+    /** うつりこみの 絵 2つ（見せて いる 物と、つぎに 写す 物）。 */
+    env: null as [THREE.WebGLCubeRenderTarget, THREE.WebGLCubeRenderTarget] | null,
     cube: null as THREE.CubeCamera | null,
+    sky: 0,
   });
 
   useLayoutEffect(() => {
-    if (isDevTools) Object.assign(window, { __look: look, __scene: scene });
+    if (isDevTools) Object.assign(window, { __look: look, __scene: scene, __gl: gl });
     const s = st.current;
     const ctx = gl.getContext();
     const ext = ctx.getExtension("WEBGL_debug_renderer_info");
@@ -223,7 +233,7 @@ export function SceneLook() {
     () => () => {
       const s = st.current;
       s.ao?.forEach((t) => t.dispose());
-      s.env?.dispose();
+      s.env?.forEach((t) => t.dispose());
       s.ao = s.env = null;
     },
     [],
@@ -231,34 +241,39 @@ export function SceneLook() {
 
   useFrame((state, dt) => {
     const s = st.current;
-    look.lookTime.value = state.clock.elapsedTime % 1000;
+    look.lookTime.value = still ? STILL_AT : state.clock.elapsedTime % 1000;
     if (s.ready) {
       const step = Math.min(dt, 0.1) / FADE_S;
       const a = look.lookAoAt.value;
       a.w = Math.min(AO_STRENGTH, a.w + step);
       const e = look.lookEnvAt.value;
-      if (s.face >= 6 && s.env && look.lookEnv.value === s.env.texture)
-        e.w = Math.min(1, e.w + step);
+      if (look.lookEnv.value !== blank) e.w = Math.min(1, e.w + step);
     }
 
-    // うつりこみは 1こまに 1面ずつ
+    // うつりこみは 1こまに 1面ずつ。見せて いない 方の 絵へ 写し、6面 そろったら 入れかえる（つやが 消えない）
     if (s.face < 6 && s.env && s.cube) {
+      const [, to] = s.env;
+      const at = look.lookEnvAt.value;
+      const shown = at.w;
+      at.w = 0;
       const hidden: THREE.Object3D[] = [];
       scene.traverseVisible((o) => {
         if (o.userData.person) hidden.push(o);
       });
       hidden.forEach((o) => (o.visible = false));
       const cam = s.cube.children[s.face] as THREE.PerspectiveCamera;
-      s.env.texture.generateMipmaps = s.face === 5;
+      to.texture.generateMipmaps = s.face === 5;
       aside(gl, () => {
-        gl.setRenderTarget(s.env, s.face);
+        gl.setRenderTarget(to, s.face);
         gl.render(scene, cam);
       });
       hidden.forEach((o) => (o.visible = true));
+      at.w = shown;
       s.face += 1;
       if (s.face === 6) {
-        look.lookEnv.value = s.env.texture;
-        look.lookEnvAt.value.set(s.cube.position.x, s.cube.position.y, s.cube.position.z, 0);
+        s.env.reverse();
+        look.lookEnv.value = to.texture;
+        at.set(s.cube.position.x, s.cube.position.y, s.cube.position.z, shown);
       }
     }
 
@@ -269,7 +284,7 @@ export function SceneLook() {
     // 物が 出そろうまで 待つ
     const list: THREE.Mesh[] = [];
     const visit = (o: THREE.Object3D) => {
-      if (!o.visible || o.userData.noShadow) return;
+      if (!o.visible || o.userData.noShadow || o.userData.moves) return;
       if (solid(o)) list.push(o);
       for (const c of o.children) visit(c);
     };
@@ -281,6 +296,10 @@ export function SceneLook() {
     const settled = s.still === 2;
     if (settled) s.still = 3;
     if (!s.ready && !settled) return;
+    // 明かりは 物の 数が 変わらなくても つく・消える
+    const sky = readLights(scene);
+    if (Math.abs(sky - s.sky) > 0.3) s.ex = 1e9;
+    s.sky = sky;
     const px = player.pos.x;
     const pz = player.pos.z;
     const farA = Math.hypot(px - s.ax, pz - s.az) > AO_FAR;
@@ -331,7 +350,6 @@ export function SceneLook() {
     }
 
     if (settled) {
-      readLights(scene);
       const top = roof(list, px, pz);
       const b = useLayout.getState().bounds;
       const wide = b ? 0.6 : 40;
@@ -346,19 +364,15 @@ export function SceneLook() {
     }
 
     if (s.mirror && s.face >= 6 && (farE || (settled && !s.ready))) {
-      s.env ??= new THREE.WebGLCubeRenderTarget(quality === "low" ? ENV_SIZE_LOW : ENV_SIZE, {
-        type: THREE.HalfFloatType,
-        minFilter: THREE.LinearMipmapLinearFilter,
-      });
+      const size = quality === "low" ? ENV_SIZE_LOW : ENV_SIZE;
+      s.env ??= [mirrorTarget(size), mirrorTarget(size)];
       if (!s.cube) {
-        s.cube = new THREE.CubeCamera(0.2, 200, s.env);
+        s.cube = new THREE.CubeCamera(0.2, 200, s.env[0]);
         s.cube.coordinateSystem = gl.coordinateSystem;
         s.cube.updateCoordinateSystem();
       }
       s.cube.position.set(px, 1.25, pz);
       s.cube.updateMatrixWorld();
-      look.lookEnvAt.value.w = 0;
-      look.lookEnv.value = blank;
       s.face = 0;
       s.ex = px;
       s.ez = pz;

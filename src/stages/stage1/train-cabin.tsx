@@ -324,15 +324,15 @@ function glassShine(night: boolean): LightSheet {
 export function CabinLights({ night }: { night: boolean }) {
   return night ? (
     <>
-      <hemisphereLight args={["#fff0d2", "#c9bcd6", 1.95]} />
+      <hemisphereLight args={["#fff0d2", "#d2c6dc", 2.02]} />
       <directionalLight position={[0.6, 6, 2.6]} intensity={1.75} color="#ffdfae" />
-      <ambientLight intensity={0.5} color="#efe2ee" />
+      <ambientLight intensity={0.68} color="#f2e6ee" />
     </>
   ) : (
     <>
       <hemisphereLight args={["#fffaf0", "#dcd6e6", 1.95]} />
       <directionalLight position={[0.6, 6, 2.6]} intensity={1.95} color="#fff3df" />
-      <ambientLight intensity={0.55} color="#f4f0fa" />
+      <ambientLight intensity={0.68} color="#f6f2fa" />
     </>
   );
 }

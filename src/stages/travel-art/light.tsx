@@ -177,6 +177,7 @@ export function Komorebi({
           vP = p.xz;
           gl_Position = projectionMatrix * viewMatrix * p;
         }`,
+      // 光の つぶは、木かげの 中で だけ 明るく 光る
       fragmentShader: `
         uniform sampler2D map, dots;
         uniform vec3 cShade, cLight, cGlow;
@@ -194,7 +195,6 @@ export function Komorebi({
           float gap = clamp(max(a.r, b.r * 0.92) * (0.62 + 1.1 * b.g) + a.g * 0.22, 0.0, 1.0);
           gap = smoothstep(0.16, 0.62, gap);
           float dark = dense * (1.0 - gap) * edge * k;
-          // 光の つぶは、木かげの 中で だけ 明るく 光る
           float lit = dense * gap * edge * k;
           vec3 sunny = mix(vec3(1.0), cGlow, edge);
           vec3 c = mix(sunny, cShade, dark);
@@ -361,6 +361,7 @@ export function SeaGlint({
             vP = p.xyz;
             gl_Position = projectionMatrix * viewMatrix * p;
           }`,
+        // 見る 所からの 向きと 下がり（画面の 上で いつも 同じ 大きさの つぶに なる）
         fragmentShader: `
           uniform vec3 c;
           uniform float span, lookTime;
@@ -368,7 +369,6 @@ export function SeaGlint({
           varying vec3 vP;
           void main() {
             float t = lookTime;
-            // 見る 所からの 向きと 下がり（画面の 上で いつも 同じ 大きさの つぶに なる）
             vec3 ray = vP - cameraPosition;
             float far = length(ray.xz);
             vec2 q = vec2(atan(ray.x, -ray.z) * 74.0, -ray.y / far * 330.0);

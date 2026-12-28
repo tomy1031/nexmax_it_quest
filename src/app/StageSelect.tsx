@@ -1659,7 +1659,7 @@ function StageSelectView() {
               {/* 右側：ステージ詳細カード（＋ 必要時に開く 全ステージ一覧） */}
               <div className="pointer-events-auto relative z-20 flex flex-col items-stretch gap-2.5">
                 {listOpen && (
-                  <div className="absolute right-0 bottom-0 z-30 w-full max-w-[260px]">
+                  <div className="low:top-0 absolute right-0 bottom-0 z-30 w-full max-w-[260px]">
                     <TownMap
                       areas={townAreas}
                       activeArea={activeArea}

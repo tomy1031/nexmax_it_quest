@@ -59,6 +59,19 @@ export const look = {
   lookWind: { value: 0 },
 };
 
+/**
+ * うつりこみの 絵。画面と 同じ 色の 出し方（sRGB）に する。ちがう 出し方だと、three が 全部の 素材の 計算式を
+ * もう 1組 作り、歩きはじめに 画面が 止まる（isXRRenderTarget は、その 出し方を 絵の 側で 決める 印）。
+ */
+export function mirrorTarget(size: number): THREE.WebGLCubeRenderTarget {
+  const t = new THREE.WebGLCubeRenderTarget(size, {
+    type: THREE.HalfFloatType,
+    minFilter: THREE.LinearMipmapLinearFilter,
+    colorSpace: THREE.SRGBColorSpace,
+  });
+  return Object.assign(t, { isXRRenderTarget: true });
+}
+
 /** はじめの 値に もどす（場面が かわる とき）。 */
 export function clearLook(): void {
   look.lookAo.value = blankMap;
@@ -72,7 +85,16 @@ export function clearLook(): void {
   for (const v of look.lookLamp.value) v.set(0, 0, 0, 0);
 }
 
-/** 式で 使う 値の 宣言。 */
+/**
+ * 式で 使う 値と 関数。lookEnv は 画面の 色（sRGB）なので、2回 かけて 光の 量に もどす。
+ *
+ * - lookGround: 足もとの かげ（0〜1）。
+ * - lookMirror: 向き r に 見える 景色の、まわりの 平均との ちがい（明るい 所は +、暗い 所は −）。平均を 引くので、
+ *   うつりこみを 足しても 床や 金属の 明るさは 変わらない。部屋の かべの 所まで のばして、うつる 場所を 合わせる。
+ *   lod が 大きい ほど ぼける。
+ * - lookSheen: 床に うつる 景色。暗い 物（紺の 看板など）は よごれに 見えるので、弱く うつす。
+ * - lookPool: 床に 落ちる 明かりの 色。
+ */
 export const LOOK_PARS = `
 uniform sampler2D lookAo;
 uniform vec4 lookAoAt;
@@ -86,33 +108,26 @@ uniform float lookSunK;
 uniform vec4 lookLamp[${LAMPS}];
 uniform vec3 lookLampC[${LAMPS}];
 
-/** 足もとの かげ（0〜1）。 */
 float lookGround(vec3 p) {
   vec2 q = (p.xz - lookAoAt.xy) * lookAoAt.z;
   vec2 e = smoothstep(vec2(0.5), vec2(0.42), abs(q));
   return texture2D(lookAo, vec2(q.x + 0.5, 0.5 - q.y)).r * lookAoAt.w * e.x * e.y;
 }
 
-/**
- * 向き r に 見える 景色の、まわりの 平均との ちがい（明るい 所は +、暗い 所は −）。
- * 平均を 引くので、うつりこみを 足しても 床や 金属の 明るさは 変わらない。
- * 部屋の かべの 所まで のばして、うつる 場所を 合わせる。lod が 大きい ほど ぼける。
- */
 vec3 lookMirror(vec3 p, vec3 r, float lod) {
   vec3 inv = 1.0 / (r + vec3(1e-4) * (step(vec3(0.0), r) * 2.0 - 1.0));
   vec3 far3 = max((lookBoxB - p) * inv, (lookBoxA - p) * inv);
   vec3 q = p + r * min(min(far3.x, far3.y), far3.z) - lookEnvAt.xyz;
-  vec3 seen = min(textureLod(lookEnv, q, lod).rgb, vec3(1.5));
-  return seen - min(textureLod(lookEnv, r, 6.0).rgb, vec3(1.5));
+  vec3 seen = min(textureLod(lookEnv, q, lod).rgb, vec3(1.22));
+  vec3 mean = min(textureLod(lookEnv, r, 6.0).rgb, vec3(1.22));
+  return seen * seen - mean * mean;
 }
 
-/** 床に うつる 景色。暗い 物（紺の 看板など）は よごれに 見えるので、弱く うつす。 */
 vec3 lookSheen(vec3 p, vec3 r, float lod) {
   vec3 d = lookMirror(p, r, lod);
   return max(d, d * 0.3);
 }
 
-/** 床に 落ちる 明かりの 色。 */
 vec3 lookPool(vec3 p) {
   vec3 sum = vec3(0.0);
   for (int i = 0; i < ${LAMPS}; i++) {

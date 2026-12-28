@@ -62,6 +62,7 @@ import {
   TRAIN_X,
 } from "@/stages/life/shinkansen-parts";
 import { usePlay } from "@/stages/play-store";
+import { pool } from "@/stages/travel-art/drawing";
 import { Surface } from "@/stages/travel-art/surfaces";
 import { lookOf } from "@/stages/stage2/compe-parts";
 import { Chibi, type ChibiMotion } from "@/three/Chibi";
@@ -89,10 +90,15 @@ const noHit = () => null;
 /** 床の 絵（docs/design/28_画面の見た目の底上げ.md §5）。 */
 const KA_FLOOR: [number, number, number, number] = [-KA_W / 2, KA_BACK, KA_W / 2, KA_VIEW];
 const kaFloor = stoneFloor(KA_FLOOR, {
-  a: "#e4dacd",
-  b: "#d6c9bb",
+  a: "#ebe2d6",
+  b: "#dfd3c6",
   step: 0.8,
-  marks: (ctx) => tactile(ctx, -1.3, KA_BACK + 0.4, KA_VIEW),
+  marks: (ctx) => {
+    // のりばの 階段から さす 外の 光と、旅の 絵を てらす 明かり
+    pool(ctx, 0, KA_BACK + 1, 2.2, 3.4, "#fffbeae0");
+    pool(ctx, 3.2, KA_BACK + 0.5, 2.1, 1.4, "#ffdba0a0");
+    tactile(ctx, -1.3, KA_BACK + 0.4, KA_VIEW);
+  },
 });
 /** 天井の 明かりの 図（床に うつる）。 */
 const KA_PLAN: CeilingPlan = {
@@ -201,7 +207,7 @@ const LIGHT = {
   },
   home: {
     sky: "#bfe3f5",
-    hemi: ["#e4f3ff", "#eee0d6", 1.95],
+    hemi: ["#e4f3ff", "#f0e4da", 2.12],
     sun: [6, 9, 5],
     k: 2.6,
     tint: "#fff0d0",
@@ -644,6 +650,7 @@ export function ShinShanaiScene() {
     companionAt: [0.1, 1.12, 0.85],
   });
   const [fuji, setFuji] = useState(false);
+  const mado = usePlay((s) => s.focus === "mado");
   useEffect(() => onFx((id) => id === "fuji" && setFuji(true)), []);
   const waiting = usePlay((s) => s.waitingFor);
   const talking = usePlay((s) => s.line?.who === "hendy");
@@ -657,7 +664,8 @@ export function ShinShanaiScene() {
       <mesh geometry={geo} material={FLAT} />
       <Surface extent={SH_FLOOR} y={0.003} draw={shFloor} />
       <Lit make={shanaiCeiling} />
-      {!low && <Lit make={shanaiSun} haze />}
+      {/* 窓の 富士山の アップでは、光の 板の ふちが 山に かかるので 出さない */}
+      {!low && !mado && <Lit make={shanaiSun} haze />}
       <WalkSurface size={[0.5, SH_BACK - SH_FRONT]} center={[AISLE_X, mid]} />
       {/* 窓の 外（左は 里の 山、右は 海） */}
       <OutsideView fuji={fuji} />

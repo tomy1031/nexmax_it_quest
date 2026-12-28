@@ -93,6 +93,8 @@ export function pastelize<T extends THREE.Material>(mat: T, o: PastelOpts = PAST
     if (o.grade) {
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <opaque_fragment>",
+        // 日の あたる 面は あたたかく 明るく、うらの 面は 青むらさきに しずむ（面の 向きが はっきり わかる）
+        // 明るい 所は あたたかく、暗い 所は すずしく（まん中の 明るさは 変えない）
         `{
           vec3 upView = viewMatrix[1].xyz;
           float flatness = abs(dot(upView, normal));
@@ -104,7 +106,6 @@ export function pastelize<T extends THREE.Material>(mat: T, o: PastelOpts = PAST
           float side = 1.0 - smoothstep(0.35, 0.8, flatness);
           vec3 gc = sqrt(max(outgoingLight, vec3(0.0)));
           gc *= mix(vec3(1.0), vec3(0.85, 0.82, 0.83), foot * side);
-          // 日の あたる 面は あたたかく 明るく、うらの 面は 青むらさきに しずむ（面の 向きが はっきり わかる）
           float sunny = smoothstep(-0.35, 0.85, dot(normal, (viewMatrix * vec4(lookSun, 0.0)).xyz));
           gc *= mix(vec3(1.0), mix(vec3(0.885, 0.893, 0.965), vec3(1.05, 1.028, 0.985), sunny), lookSunK);
           gc *= mix(vec3(1.0), vec3(0.71, 0.66, 0.75), ao);${
@@ -129,7 +130,6 @@ export function pastelize<T extends THREE.Material>(mat: T, o: PastelOpts = PAST
           gc += vec3(0.045, 0.06, 0.075) * (rim * rim * rim * side);
           vec3 over = max(gc - 0.84, vec3(0.0));
           gc = min(gc, vec3(0.84)) + over / (1.0 + over * 6.25);
-          // 明るい 所は あたたかく、暗い 所は すずしく（まん中の 明るさは 変えない）
           float gl = dot(gc, vec3(0.299, 0.587, 0.114));
           gc += (gl - 0.55) * vec3(0.050, 0.020, -0.045);
           gc = mix(gc, gc * gc * (3.0 - 2.0 * gc), 0.22);

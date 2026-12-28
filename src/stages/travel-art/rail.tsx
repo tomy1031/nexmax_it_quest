@@ -5,10 +5,17 @@ import { JAPAN_GRID } from "@/factory/subway-parts";
 import * as THREE from "three";
 import { Detail } from "./surfaces";
 import { PLATFORM_PLAN } from "@/factory/station-parts";
-import { hallPlan, PolishedFloor, wetSpot, type Posts } from "@/factory/station-finish";
+import {
+  hallPlan,
+  LightSheet,
+  Lit,
+  PolishedFloor,
+  wetSpot,
+  type Posts,
+} from "@/factory/station-finish";
 import { LINE } from "@/factory/signs";
 import { useCallback, useMemo } from "react";
-import { b, pool, terrazzo, type Parts, type PaintFloor } from "./drawing";
+import { b, bud, pool, terrazzo, type Parts, type PaintFloor } from "./drawing";
 
 type Station = "kyoto" | "tennoji" | "awaza" | "transfer" | "platform";
 const sides = [-1, 1];
@@ -29,14 +36,14 @@ const spans: Record<Station, [number, number]> = {
 /** 床の 石の 色（夜は 電球の 色で 少し こく）。目地は この 色を 暗く した 線（stoneJoints）。 */
 const stone = (kind: Station, night: boolean) =>
   night
-    ? "#b5a7b2"
+    ? "#c3b5bd"
     : kind === "kyoto"
-      ? "#d8c9bd"
+      ? "#dccec2"
       : kind === "awaza"
-        ? "#dfd3c4"
+        ? "#e8ddcf"
         : kind === "tennoji"
-          ? "#e0d2c0"
-          : "#dccfbc";
+          ? "#e8dccb"
+          : "#e3d7c6";
 /** 天王寺の ホームへ 下りる 階段の 穴。 */
 const HOLE = { x0: -6.42, x1: -3.58, z0: 4.58 };
 
@@ -78,6 +85,12 @@ function stationFloor(ctx: CanvasRenderingContext2D, kind: Station, night: boole
     // 改札へ 向かう 広い 通り道（明るい 石）
     ctx.fillStyle = "#fff6e64a";
     for (const [cx, z] of gateCenters(kind)) ctx.fillRect(cx - 2, z - 4, 4, 8);
+    // 行灯・事務室の 窓から 床に こぼれる 明かりと、阿波座の 出口から 入る 外の 光
+    if (kind === "tennoji") for (const x of ANDON) pool(ctx, x, -7.3, 1.5, 1.7, "#ffc878c8");
+    else {
+      pool(ctx, OFFICE_WINDOW[0], 0.9, 2.1, 1.7, "#ffcd84b0");
+      pool(ctx, -4.5, -4.3, 2.6, 2.4, "#fff8e0d8");
+    }
   }
   // 天井の 明かりの 下の、やわらかい 光
   for (let x = rail ? 1.6 : 2; x < w; x += 3.4)
@@ -107,8 +120,8 @@ function stationFloor(ctx: CanvasRenderingContext2D, kind: Station, night: boole
       for (let i = 0; i < 90; i++)
         ctx.fillRect(Math.sin(i * 5.1) * 2, 18.4 - ((i * 1.71) % 15), 0.045, 0.045);
     };
-    ctx.fillStyle = "#6f7f9a26";
-    wetAt(0.022);
+    ctx.fillStyle = "#6f86a83a";
+    wetAt(0.016);
     wetSpot(ctx, () => wetAt(0));
   }
   const shade = (x: number, z: number) => pool(ctx, x, z, 0.66, 0.66, "#5c405a70");
@@ -273,9 +286,27 @@ function hallTrim(p: Parts, kind: Station, low: boolean) {
       b(4.94, 0.06, 0.16, 5.86, 0.12, 0.06, oak),
       b(4.94, 3.05, 0.135, 5.86, 0.12, 0.02, "#2fa877"),
     );
+    // 事務室の 明かりの ついた 窓の、木の わくと さん（光る 紙は hallGlow）
+    const [ox, oy, ow, oh] = OFFICE_WINDOW;
+    for (const s of sides)
+      p.push(
+        b(ox + (s * ow) / 2, oy, 0.16, 0.09, oh + 0.17, 0.1, oak),
+        b(ox, oy + (s * oh) / 2, 0.16, ow + 0.17, 0.09, 0.12, oak),
+      );
+    for (let i = 1; i < 6; i++)
+      p.push(b(ox - ow / 2 + (ow * i) / 6, oy, 0.15, 0.028, oh, 0.03, hinoki));
+    for (const k of [-1, 1]) p.push(b(ox, oy + (k * oh) / 6, 0.15, ow, 0.026, 0.03, hinoki));
+    // 左の ひくい かべの 上の、木の 箱の 緑
+    p.push(b(-5.3, 1.2, 0, 4.4, 0.15, 0.24, hinoki), b(-5.3, 1.28, 0, 4.44, 0.03, 0.28, oak));
+    const leaves = ["#8cc973", "#a6d98a", "#7dbd7c", "#b5e095"];
+    const n = low ? 13 : 24;
+    for (let i = 0; i < n; i++) {
+      const r = 0.1 + ((i * 7) % 5) * 0.012;
+      p.push(bud(-7.38 + (4.16 * (i + 0.5)) / n, 1.35, 0, 2.5 / n, r, 0.13, leaves[(i * 3) % 4]!));
+    }
   } else {
     // 天王寺の駅図と券売機は元の位置を保つ。入口と地図横の余白への行灯・格子。
-    for (const x of [-11.3, -9.52, -5.57, 5.85]) {
+    for (const x of ANDON) {
       p.push(box(1.42, 2.4, 0.04, "#fff7e4", { pos: [x, 1.9, -7.96], surf: null }));
       for (let i = -3; i <= 3; i++) p.push(b(x + i * 0.19, 1.9, -7.9, 0.04, 2.4, 0.05, hinoki));
       for (const y of [1.3, 2.5]) p.push(b(x, y, -7.885, 1.42, 0.04, 0.04, hinoki));
@@ -289,6 +320,49 @@ function hallTrim(p: Parts, kind: Station, low: boolean) {
   }
   gateSkins(p, kind);
 }
+
+/** 天王寺の かべの 行灯（あんどん）の まん中の x。 */
+const ANDON = [-11.3, -9.52, -5.57, 5.85];
+/** 阿波座の 駅の 事務室の、明かりの ついた 窓: x・y・はば・高さ。 */
+const OFFICE_WINDOW = [6.05, 1.98, 1.9, 1.16] as const;
+
+/** 中から 光る 紙（まん中が 白く、ふちは 電球の 色）。 */
+function paperGlow(L: LightSheet, x: number, y: number, z: number, w: number, h: number) {
+  const n = 5;
+  const c = new THREE.Color();
+  const at = (i: number, k: number) => {
+    const [u, v] = [(i / n) * 2 - 1, (k / n) * 2 - 1];
+    const f = Math.min(1, Math.hypot(u * 0.8, v * 0.9) ** 1.6);
+    return `#${c.set("#fffbe8").lerp(new THREE.Color("#ffc67a"), f).getHexString()}`;
+  };
+  const px = (i: number) => x + (i / n - 0.5) * w;
+  const py = (k: number) => y + (k / n - 0.5) * h;
+  for (let i = 0; i < n; i++)
+    for (let k = 0; k < n; k++)
+      L.quad(
+        [
+          [px(i), py(k), z],
+          [px(i + 1), py(k), z],
+          [px(i + 1), py(k + 1), z],
+          [px(i), py(k + 1), z],
+        ],
+        [at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)],
+      );
+}
+/** 駅の 中の 暖かい 明かり（天王寺 = 行灯・阿波座 = 事務室の 窓）。まとめて 1回で 描く。 */
+const HALL_GLOW: Partial<Record<Station, () => LightSheet>> = {
+  tennoji: () => {
+    const L = new LightSheet();
+    for (const x of ANDON) paperGlow(L, x, 1.9, -7.934, 1.4, 2.38);
+    return L;
+  },
+  awaza: () => {
+    const L = new LightSheet();
+    const [x, y, w, h] = OFFICE_WINDOW;
+    paperGlow(L, x, y, 0.132, w, h);
+    return L;
+  },
+};
 
 /** 京都駅の かべの 高さ（この 上が ガラスの 屋根）。 */
 export const KYOTO_WALL = 3.5;
@@ -400,6 +474,7 @@ export function RailSetting({
         polish={rail ? (night ? NIGHT_POLISH : undefined) : HALL_POLISH}
       />
       <Detail make={design} />
+      {HALL_GLOW[kind] && <Lit make={HALL_GLOW[kind]} />}
       {kind === "awaza" && <ArtQuads name="passage-view" items={AWAZA_VIEW} />}
       {kind === "kyoto" && (
         <>

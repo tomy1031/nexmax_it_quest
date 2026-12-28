@@ -56,6 +56,16 @@ const typing = () =>
   /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName ?? "") ||
   (document.activeElement as HTMLElement | null)?.isContentEditable === true;
 
+/**
+ * 画面の 下に はりついた 箱（fixed）の 中で 打って いるか。--kb で ちぢまない ので、ブラウザの 動き
+ * （打つ 所が 見える ように 画面を ずらす）に まかせる。
+ */
+const inFixed = () => {
+  for (let el = document.activeElement; el; el = el.parentElement)
+    if (getComputedStyle(el).position === "fixed") return true;
+  return false;
+};
+
 /** これより 大きく かくれたら、キーボードが 出て いると 見る。 */
 const KEYBOARD_MIN = 120;
 
@@ -81,7 +91,7 @@ export function startViewport(): void {
   const keyboard = () => {
     if (!vv) return;
     const hidden = vv.scale > 1.01 ? 0 : window.innerHeight - vv.height;
-    const kb = hidden > KEYBOARD_MIN && typing() ? Math.round(hidden) : 0;
+    const kb = hidden > KEYBOARD_MIN && typing() && !inFixed() ? Math.round(hidden) : 0;
     const px = `${kb}px`;
     if (root.style.getPropertyValue("--kb") === px) return;
     root.style.setProperty("--kb", px);

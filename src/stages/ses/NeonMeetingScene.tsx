@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { FLAT, glowMaterial, merge, box } from "@/factory/kit";
 import { mergeAt, teaBottleGeo } from "@/factory/office-parts";
-import { Clouds, Many, Prop, SkyDome, type Place } from "@/factory/props";
+import { Clouds, Many, Prop, type Place } from "@/factory/props";
 import { Falling, SunRays } from "@/factory/atmosphere";
 import {
   ceilingLight,
@@ -18,7 +18,7 @@ import {
   type Shade,
   type SunWindow,
 } from "@/factory/room-light";
-import { HIGH_SUN, NEON_WASH, NeonDaylight } from "@/stages/ses/neon-light";
+import { HIGH_SUN, NEON_WASH, NeonDaylight, HighSky } from "@/stages/ses/neon-light";
 import { PetalFall } from "@/factory/season-parts";
 import { FONT_FAMILY } from "@/factory/text-canvas";
 import { useGame, type AvatarConfig } from "@/lib/store";
@@ -456,7 +456,7 @@ export function NeonMeetingScene() {
       <pointLight position={[0, 2.6, -0.5]} intensity={3} distance={9} color="#fff6e8" />
       <pointLight position={[9.8, 2.6, 1.0]} intensity={3.5} distance={8} color="#ffffff" />
       <color attach="background" args={["#c4e7f8"]} />
-      <SkyDome />
+      <HighSky />
       <Clouds count={8} y={22} />
 
       {/* 窓の 下の 町（40m 下） */}

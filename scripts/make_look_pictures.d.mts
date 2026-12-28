@@ -19,4 +19,5 @@ export function cutKey<T extends Pixels>(
   h: number,
   key?: "green" | "magenta",
 ): T;
+export function cutBlack<T extends Pixels>(rgba: T): T;
 export function joinSides(parts: Pixels[], w: number, h: number, band: number): Uint8Array;

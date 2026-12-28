@@ -184,7 +184,7 @@ const LIGHT = [
   pool([ROOM.maxX - 0.022, 2.1, LAMP_Z - 0.6], 2.6, 1.5, 0.26, "#ffdcc8", "x-"),
   pool([DESK[0], 0.057, DESK[2]], 1.25, 0.75, -0.34),
   // 建物の 入口と 歩道
-  sunOn(PAVE[0], -1.38, ROOM.minX - 0.1, PAVE[3], 0.016, { k: 0, base: -0.16 }),
+  sunOn(PAVE[0], -1.38, ROOM.minX - 0.1, PAVE[3], 0.016, { k: 0, base: -0.07, hue: 0.8 }),
   pool([DOOR_X, 0.018, -0.9], 2.4, 2.4, 0.5, "#ffd9a0"),
   pool([DOOR_X, 0.075, -2.6], 2.6, 1.6, 0.9, "#ffd9a0"),
   pool([DOOR_X, 1.7, FACADE_Z + 0.03], 2.6, 1.9, 0.42, "#ffd28a", "z+"),

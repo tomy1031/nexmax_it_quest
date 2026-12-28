@@ -254,6 +254,26 @@ function flags(x0: number, x1: number, y: number, z: number): THREE.BufferGeomet
   }).flat();
 }
 
+/** 店の 前の 花の 箱（ガラスの すぐ 下。歩ける 所の 外）。x は まん中、w は はば。 */
+function flowerBox(x: number, w: number): THREE.BufferGeometry[] {
+  const z = FRONT_Z + 0.24;
+  const n = Math.round(w / 0.25);
+  return [
+    box(w, 0.26, 0.26, "#fbeef0", { pos: [x, 0.13, z] }),
+    box(w + 0.05, 0.05, 0.31, "#d9b283", { pos: [x, 0.27, z] }),
+    ...Array.from({ length: n }, (_, i) =>
+      [0, Math.PI / 2].map((turn) =>
+        artPart("flower-bunch", {
+          at: [x - w / 2 + (w * (i + 0.5)) / n, 0.44, z + (i % 2 ? 0.03 : -0.03)],
+          size: [0.42, 0.42],
+          yaw: 0.4 + (i % 3) * 0.3 + turn,
+          cell: 1 + ((i >> 1) % 2),
+        }),
+      ),
+    ).flat(),
+  ];
+}
+
 export function roomGeometry(): THREE.BufferGeometry {
   const l = DOOR_X - DOOR_W / 2;
   const r = DOOR_X + DOOR_W / 2;
@@ -305,6 +325,7 @@ export function roomGeometry(): THREE.BufferGeometry {
     // ハンガーを かける 棒（2番の 通路の おく）
     cyl(0.014, 0.95, STEEL, { pos: [AISLE_X[1], 1.42, -3.46], rot: [0, 0, Math.PI / 2] }),
   ];
+  parts.push(...flowerBox(-3.72, 1.35), ...flowerBox(-0.86, 1.2), ...flowerBox(2.75, 1.7));
   for (const z of [1.7, -0.5]) parts.push(...flags(-4.46, 4.46, 2.93, z));
   for (const s of [-1, 1])
     parts.push(box(0.02, 0.16, ROOM_D, "#f0a5bd", { pos: [s * 4.49, 2.05, 0] }));

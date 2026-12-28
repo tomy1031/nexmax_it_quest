@@ -48,6 +48,10 @@ function skyMaterial(): THREE.ShaderMaterial {
         vUv = uv;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }`,
+    // 太陽（夜は 月）の 向き。高い 太陽も、見える 高さまで 下げる
+    // 星。目の 大きさが そろわない ように、明るさを ばらばらに する
+    // 月
+    // 太陽の 近くの 雲は 明るく、遠い 雲は 空の 色に とける
     fragmentShader: `
       uniform vec3 top, mid, low, sunC, cloudC, cloudShade, lookSun;
       uniform float cloudK, night, glow, lookTime;
@@ -60,12 +64,10 @@ function skyMaterial(): THREE.ShaderMaterial {
         float h = max(d.y, 0.0);
         vec3 c = mix(low, mid, smoothstep(0.0, 0.26, h));
         c = mix(c, top, smoothstep(0.12, 0.85, h));
-        // 太陽（夜は 月）の 向き。高い 太陽も、見える 高さまで 下げる
         vec3 s = normalize(vec3(lookSun.x, min(lookSun.y, 0.62 * length(lookSun.xz) + 0.05), lookSun.z));
         float a = max(dot(d, s), 0.0);
         float halo = pow(a, 5.0) * 0.42 + pow(a, 40.0) * 0.35 + pow(a, 900.0) * 1.2;
         if (night > 0.5) {
-          // 星。目の 大きさが そろわない ように、明るさを ばらばらに する
           vec2 g = vec2(vUv.x * 150.0, d.y * 62.0);
           vec2 id = floor(g);
           float n = hash(id);
@@ -74,7 +76,6 @@ function skyMaterial(): THREE.ShaderMaterial {
           float tw = 0.75 + 0.25 * sin(lookTime * (1.0 + n * 2.0) + n * 40.0);
           float star = step(0.86, n) * smoothstep(0.11 + (n - 0.86) * 0.5, 0.0, r);
           c += vec3(1.0, 0.96, 0.86) * star * tw * smoothstep(0.03, 0.3, h) * 0.85;
-          // 月
           float disc = smoothstep(0.99905, 0.99925, dot(d, s));
           halo = pow(a, 14.0) * 0.16 + pow(a, 220.0) * 0.3;
           c = mix(c, vec3(1.0, 0.95, 0.80), disc * 0.96);
@@ -87,7 +88,6 @@ function skyMaterial(): THREE.ShaderMaterial {
             vec4 k = texture2D(clouds, vec2(vUv.x * 4.0 + lookTime * 0.00045, clamp(v, 0.01, 0.99)));
             float body = dot(k.rgb, vec3(0.333));
             vec3 cc = mix(cloudShade, cloudC, smoothstep(0.62, 1.0, body));
-            // 太陽の 近くの 雲は 明るく、遠い 雲は 空の 色に とける
             cc += sunC * pow(a, 6.0) * 0.28 * glow;
             float far = smoothstep(0.0, 0.16, h);
             cc = mix(mix(low, cc, 0.72), cc, far);

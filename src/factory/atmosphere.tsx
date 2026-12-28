@@ -62,6 +62,7 @@ export function Halos({
         depthWrite: false,
         blending: THREE.AdditiveBlending,
         uniforms: { k: { value: 0 } },
+        // 明かりの 本体に かくれない ように、すこし 手前に 出す
         vertexShader: `
           attribute vec3 corner;
           attribute vec3 color;
@@ -71,7 +72,6 @@ export function Halos({
             vC = corner.xy;
             vCol = color;
             vec4 mv = modelViewMatrix * vec4(position, 1.0);
-            // 明かりの 本体に かくれない ように、すこし 手前に 出す
             mv.xyz *= 1.0 - min(corner.z * 0.35 / max(-mv.z, 0.6), 0.3);
             mv.xy += corner.xy * corner.z;
             gl_Position = projectionMatrix * mv;
@@ -158,6 +158,8 @@ export function SunRays({
           lookTime: look.lookTime,
         },
         // どこから 見ても カメラの 方を 向く（歩いても、すじが 細い 線に つぶれない）
+        // 下に 行く ほど すこし ひろがる
+        // すじの 真下から 見上げた ときと、カメラの すぐ 近くは うすく
         vertexShader: `
           attribute vec3 tip;
           attribute vec4 corner;
@@ -170,11 +172,9 @@ export function SunRays({
             vec3 way = normalize(b - a);
             vec3 side = cross(way, normalize(cameraPosition - p));
             float turn = length(side);
-            // 下に 行く ほど すこし ひろがる
             p += side / max(turn, 0.001) * corner.x * corner.z * 0.5 * mix(1.25, 1.0, corner.y);
             vC = vec3(corner.x * 0.5 + 0.5, corner.y, corner.w);
             vec4 mv = viewMatrix * vec4(p, 1.0);
-            // すじの 真下から 見上げた ときと、カメラの すぐ 近くは うすく
             vK = smoothstep(0.08, 0.45, turn) * smoothstep(0.5, 2.2, -mv.z);
             gl_Position = projectionMatrix * mv;
           }`,
@@ -271,6 +271,7 @@ export function Falling({
         box: { value: new THREE.Vector3(bx, by, bz) },
         opacity: { value: opacity },
       },
+      // 回りながら 落ちる（うらと 表で 明るさを かえる）
       vertexShader: `
         attribute vec4 seed;
         attribute vec3 tint;
@@ -296,7 +297,7 @@ export function Falling({
               ? `vA *= ${lit ? "0.45 + 0.55 * sin(t * (0.7 + seed.w) + seed.x * 50.0)" : "1.0"};
           vec4 mv = viewMatrix * vec4(p, 1.0);
           mv.xy += position.xy * size * 0.5;`
-              : `// 回りながら 落ちる（うらと 表で 明るさを かえる）
+              : `
           float r1 = a * 1.4 + seed.z * 6.0;
           float r2 = a * 0.9 + seed.x * 6.0;
           vec3 u = vec3(cos(r2), sin(r1) * 0.5, sin(r2));
@@ -394,6 +395,7 @@ export function WaterPlane({
             vP = p.xyz;
             gl_Position = projectionMatrix * viewMatrix * p;
           }`,
+        // さざ波の 明るい 所と 暗い 所
         fragmentShader: `
           ${LOOK_PARS}
           uniform vec3 deep, shallow;
@@ -414,7 +416,6 @@ export function WaterPlane({
             vec3 n = normalize(vec3(-s.x, 1.0, -s.y));
             float up = 1.0 - max(dot(-ray, n), 0.0);
             float f = 0.06 + 0.94 * up * up * up * up;
-            // さざ波の 明るい 所と 暗い 所
             float ripple = (s.x + s.y) * 3.2;
             vec3 c = mix(deep, shallow, clamp(0.28 + up * 0.62 + ripple * 0.5, 0.0, 1.0));
             vec3 r = reflect(ray, n);

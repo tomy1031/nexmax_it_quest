@@ -158,6 +158,8 @@ const guest = (i: number): AvatarConfig => ({ ...npcLook(i, "casual"), bag: fals
 
 // ── テーブルと 席 ──
 const TX = -1.3;
+/** 店の 名前と 短冊の まん中（x）。入口から 見て、テーブルの 上の 明かりに かくれない ように 少し 右へ。 */
+const SIGN_X = TX + 0.3;
 const TZ = -0.6;
 const TOP_Y = 0.74;
 const TABLE: Rect = { minX: TX - 0.55, maxX: TX + 0.55, minZ: -2.3, maxZ: 1.1 };
@@ -473,8 +475,6 @@ const STEAMS: Puff[] = [
   [2.35, 1.0, -2.75, 0.42, 0.62],
   [3.75, 1.0, -2.68, 0.55, 0.8],
 ];
-/** 店の 名前と 短冊の まん中（x）。入口から 見て、テーブルの 上の 明かりに かくれない ように 少し 右へ。 */
-const SIGN_X = TX + 0.3;
 
 function useWaiting(id: string): boolean {
   return usePlay((s) => s.waitingFor === `click:${id}`);
@@ -1970,9 +1970,10 @@ function barShelf(low: boolean): THREE.BufferGeometry[] {
       const h = 0.19 + ((i * 3 + row) % 4) * 0.018;
       const c = GLASS[(i + row * 2) % GLASS.length]!;
       p.push(
-        cyl(0.043, h, c, { pos: [x, y + h / 2, z] }, 8),
-        cyl(0.017, 0.09, c, { pos: [x, y + h + 0.04, z] }, 6),
-        cyl(0.021, 0.022, "#f1d28a", { pos: [x, y + h + 0.095, z] }, 6),
+        cyl(0.043, h, c, { pos: [x, y + h / 2, z] }, low ? 6 : 8),
+        cyl(0.017, 0.09, c, { pos: [x, y + h + 0.04, z] }, low ? 5 : 6),
+        // ふたは 小さくて 遠いので、「かるい」では 出さない
+        ...(low ? [] : [cyl(0.021, 0.022, "#f1d28a", { pos: [x, y + h + 0.095, z] }, 6)]),
         box(0.066, 0.1, 0.01, LABEL[(i * 3 + row) % LABEL.length]!, {
           pos: [x, y + h * 0.48, z + 0.041],
         }),
@@ -2046,9 +2047,15 @@ function roomGeometry(zashiki = false, low = false): THREE.BufferGeometry {
     ...LAMP_Z.flatMap((z) => [
       cyl(0.008, 3.0 - LAMP_Y - 0.12, DARK, { pos: [TX, (3.0 + LAMP_Y + 0.12) / 2, z] }),
       cyl(0.07, 0.03, DARK, { pos: [TX, LAMP_Y + 0.135, z] }, 10),
-      cyl(LAMP_R, LAMP_H, "#ffe3ae", { pos: [TX, LAMP_Y, z], surf: null }, 16),
+      cyl(LAMP_R, LAMP_H, "#ffe3ae", { pos: [TX, LAMP_Y, z], surf: null }, low ? 10 : 16),
       ...[-1, 1].map((k) =>
-        cyl(LAMP_R + 0.008, 0.016, "#7a4a2c", { pos: [TX, LAMP_Y + (k * LAMP_H) / 2, z] }, 16),
+        cyl(
+          LAMP_R + 0.008,
+          0.016,
+          "#7a4a2c",
+          { pos: [TX, LAMP_Y + (k * LAMP_H) / 2, z] },
+          low ? 10 : 16,
+        ),
       ),
     ]),
     // 赤ちょうちんの ひも（ちょうちんは 日本の 素材）

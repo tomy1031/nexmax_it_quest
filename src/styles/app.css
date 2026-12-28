@@ -171,6 +171,12 @@ main.bg-pastel-page,
   border-width: 1.15rem 0.35rem 0.35rem;
   border-radius: 1.3rem;
 }
+/* 横の スマホで 字を 打って いる 間は、上の ボタンを しまう（キーボードで のこる 高さが 80px ほどしか ない） */
+[data-shape="low"]
+  .hud-root:has(:is(textarea, input:not([type="radio"], [type="checkbox"])):focus)
+  [data-stage-toolbar] {
+  display: none;
+}
 [data-shape="low"] .lead-band {
   padding-top: 0.5rem;
   padding-bottom: 0.1rem;

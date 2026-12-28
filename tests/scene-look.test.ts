@@ -1,8 +1,9 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { buildTown } from "@/factory/town-backdrop";
 import { FLAT } from "@/factory/kit";
-import { clearLook, look } from "@/factory/look";
+import { clearLook, look, mirrorTarget } from "@/factory/look";
 import { floorMaterial, SURFACE_NAMES } from "@/factory/surface-atlas";
 import { useSettings } from "@/lib/store";
 import { LIGHT_SHADOW_TAPS } from "@/three/SceneShadows";
@@ -70,6 +71,21 @@ describe("3Dの 光と 空気", () => {
     expect(s.uniforms.lookEnv).toBe(look.lookEnv);
   });
 
+  it("うつりこみの 絵は、画面と 同じ 計算式で 写す（ちがうと、歩きはじめに 画面が 止まる）", () => {
+    const t = mirrorTarget(64);
+    expect(t).toMatchObject({ isXRRenderTarget: true });
+    expect(t.texture.colorSpace).toBe(THREE.SRGBColorSpace);
+    expect(t.texture.type).toBe(THREE.HalfFloatType);
+    // three.js が、この 印を 見て 色の 出し方を 決めて いる
+    const three = readFileSync(
+      "node_modules/three/src/renderers/webgl/WebGLPrograms.js",
+      "utf8",
+    ).replace(/\s+/g, " ");
+    expect(three).toContain(
+      "outputColorSpace: ( currentRenderTarget === null ) ? renderer.outputColorSpace : ( currentRenderTarget.isXRRenderTarget === true ? currentRenderTarget.texture.colorSpace",
+    );
+  });
+
   it("場面が 出る 前と、うつりこみを 作らない PC では、うつりこみの 計算を しない", () => {
     clearLook();
     expect(look.lookEnvAt.value.w).toBe(0);
@@ -77,4 +93,19 @@ describe("3Dの 光と 空気", () => {
     for (const lib of [floorMaterial(new THREE.Texture(), "stone")])
       expect(built(lib, "basic").fragmentShader).toMatch(/lookEnvAt\.w;\s*if \(shine > 0\.01\)/);
   });
+});
+
+describe("場面の 部品", () => {
+  it("どの ファイルも、エラーなしで 読みこめる（あとで 決める 値を 先に 使うと、公開した 版では だまって こわれる）", async () => {
+    const files = {
+      ...import.meta.glob("../src/three/**/*.tsx"),
+      ...import.meta.glob("../src/stages/**/*.tsx"),
+      ...import.meta.glob("../src/factory/**/*.{ts,tsx}"),
+    };
+    expect(Object.keys(files).length).toBeGreaterThan(150);
+    const bad: string[] = [];
+    for (const [path, load] of Object.entries(files))
+      await load().catch((e: unknown) => bad.push(`${path}: ${String(e)}`));
+    expect(bad).toEqual([]);
+  }, 60_000);
 });

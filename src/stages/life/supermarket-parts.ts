@@ -491,21 +491,22 @@ function vegTables(): THREE.BufferGeometry[] {
     box(0.03, 0.9, len, "#c99b62", { pos: [5.978, 1.3, zc] }),
     ...put(shopPoster(1.56, 0.78, 5), [5.95, 1.3, zc], -Math.PI / 2),
   ];
-  // 日よけの 下の 電球（かさ・コード。光は shop-light-plans.ts）
+  // 日よけの 下の 電球（かさ・コード。布と 前の たれに ささらない 所。光は shop-light-plans.ts）
+  const LAMP_X = 5.46;
   for (const z of [0.35, 1.45])
     parts.push(
-      cyl(0.006, 0.2, "#6d5a50", { pos: [5.2, 1.83, z] }, 6),
+      cyl(0.006, 0.15, "#6d5a50", { pos: [LAMP_X, 1.81, z] }, 6),
       paint(new THREE.CylinderGeometry(0.03, 0.12, 0.09, 12, 1, true), "#3f8a5a").translate(
-        5.2,
+        LAMP_X,
         1.7,
         z,
       ),
       paint(new THREE.CylinderGeometry(0.115, 0.028, 0.086, 12, 1, true), "#fff3cf").translate(
-        5.2,
+        LAMP_X,
         1.7,
         z,
       ),
-      paint(new THREE.SphereGeometry(0.05, 10, 7), "#fff3b8").translate(5.2, 1.655, z),
+      paint(new THREE.SphereGeometry(0.05, 10, 7), "#fff3b8").translate(LAMP_X, 1.655, z),
     );
   VEG.forEach((make, k) => {
     const cell = len / VEG.length;

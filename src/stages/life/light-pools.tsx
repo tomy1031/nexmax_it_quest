@@ -219,6 +219,7 @@ export function SoftSteam({
             mv.x += (corner.x - 0.5) * corner.z;
             gl_Position = projectionMatrix * mv;
           }`,
+        // 上へ 行くほど ゆれて 広がる
         fragmentShader: `
           uniform vec3 tint;
           uniform float k, lookTime;
@@ -234,7 +235,6 @@ export function SoftSteam({
           void main() {
             float t = lookTime * 0.42;
             float y = vC.y;
-            // 上へ 行くほど ゆれて 広がる
             float x = (vC.x - 0.5) + (n(vec2(vS, y * 2.2 - t)) - 0.5) * 0.42 * y;
             float body = 1.0 - smoothstep(0.08, 0.2 + 0.26 * y, abs(x));
             float curl = n(vec2(x * 7.0 + vS, y * 3.6 - t * 1.6)) * 0.65 + n(vec2(x * 15.0 - vS, y * 7.0 - t * 2.6)) * 0.35;

@@ -142,6 +142,19 @@ test("タイトル・ストーリー・地球儀は、どの スマホでも 切
     { whole: ["osaka-planet-canvas"], press: ["area-tab-join", "select-avatar"] },
     SIZES,
   );
+
+  // 横では、ステージの 一覧が 列の 中に 入る（上が 切れると、閉じる ボタンと はじめの エリアに とどかない）
+  await page.setViewportSize({ width: 844, height: 390 });
+  // 1回目で 回り、2回目で 入る
+  await page.getByTestId("area-tab-join").click();
+  await page.getByTestId("area-tab-join").click();
+  await page.getByTestId("toggle-all-list").click();
+  await fits(
+    page,
+    "ステージの 一覧（横）",
+    { whole: ["town-map"], press: ["town-map-close"] },
+    SIZES.filter(([w, h]) => w > h),
+  );
 });
 
 test("ステージの 中の セリフ・選択肢・判定・パネルは、どの スマホでも 切れない", async ({

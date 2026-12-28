@@ -120,8 +120,8 @@ export const MARKET_LIGHT: LightPlan = {
     p.shade([4.72, 0.02, -0.2], [4.72, 0.02, 2.0], [0, 0.3, 0], 0.2);
   },
   halos: [
-    [5.2, 1.62, 0.35, 0.85, "#ffc266"],
-    [5.2, 1.62, 1.45, 0.85, "#ffc266"],
+    [5.46, 1.62, 0.35, 0.85, "#ffc266"],
+    [5.46, 1.62, 1.45, 0.85, "#ffc266"],
   ],
   glow: 0.4,
 };
@@ -274,6 +274,14 @@ function pavementLight(p: Paints, front: number, door: number, half: number, k =
   p.pool([door, y, front + 0.55], [1.5, 0, 0], [0, 0, 0.95], 0.24 * k, "#ffc878");
   p.pool([-half * 0.45, y, front + 0.45], [half * 0.7, 0, 0], [0, 0, 0.75], 0.16 * k, "#ffcf88");
   if (night) return;
+  // 店の すぐ 前は ひさしの すずしい かげ、その 先は 朝の 日なた
+  p.shade(
+    [-half - 1, y - 0.001, front + 0.08],
+    [half + 1, y - 0.001, front + 0.08],
+    [0, 0, 1.7],
+    0.16,
+  );
+  p.patch([0.4, y, front + 2.5], [half + 1.5, 0, 0], [-0.5, 0, 0.95], 0.045, "#ffe2a8");
   // 木の 葉の かげ（右の 手前から のびる 枝。葉は 小さく、枝の まわりに 集まる）
   let seed = 5;
   const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;

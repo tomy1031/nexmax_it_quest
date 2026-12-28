@@ -526,7 +526,7 @@ const TRACK_LAMP_X = 6.2;
 const platformPlan = (night: boolean): CeilingPlan => ({
   extent: [-8, -23, 8, 23],
   h: 3.8,
-  sky: night ? "#c99a6c" : "#ecdcc2",
+  sky: night ? "#d9b48e" : "#e6eef6",
   draw: (ctx) => {
     const lamp = night ? "#ffd68e" : "#fff0cd";
     lampRect(ctx, 0, 0, 2 * VAULT.r, 46, night ? "#7a5220" : "#5d4e33");

@@ -165,6 +165,8 @@ function OneBurst({ b }: { b: Burst }) {
         r: { value: b.r },
         willow: { value: willow ? 1 : 0 },
       },
+      // 尾の つぶは、少し 前の 時の 場所に いる
+      // おわりの ころは きらきら またたく
       vertexShader: `
         attribute vec3 tint;
         attribute vec2 seed;
@@ -174,14 +176,12 @@ function OneBurst({ b }: { b: Burst }) {
         varying float vGlow;
         void main() {
           vGlow = step(seed.x, -0.5);
-          // 尾の つぶは、少し 前の 時の 場所に いる
           float back = max(seed.x, 0.0);
           float t = max(age - back * (0.2 + 0.16 * age + willow * 0.4), 0.0);
           float open = 1.0 - exp(-mix(3.4, 2.4, willow) * t);
           vec3 p = position * r * open;
           p.y -= (0.55 + willow * 1.5) * t * t;
           float fade = 1.0 - smoothstep(0.45, 1.0, age / ${LIFE.toFixed(1)} + seed.y * 0.18);
-          // おわりの ころは きらきら またたく
           float late = smoothstep(1.1, 2.0, age);
           float twinkle = mix(1.0, step(0.45, fract(sin(seed.y * 91.0 + floor(age * 14.0) * 3.7) * 437.5)), late * 0.75);
           vA = mix(fade * twinkle * pow(1.0 - back, 1.2) * step(0.001, t), 0.42 * exp(-1.9 * age), vGlow);
@@ -191,6 +191,7 @@ function OneBurst({ b }: { b: Burst }) {
           gl_PointSize = clamp(size * px * projectionMatrix[1][1] * 0.5 / -mv.z, 1.0, mix(48.0, 900.0, vGlow));
           gl_Position = projectionMatrix * mv;
         }`,
+      // まん中だけ 白く 光る
       fragmentShader: `
         varying vec3 vCol;
         varying float vA;
@@ -200,7 +201,6 @@ function OneBurst({ b }: { b: Burst }) {
           float dotA = d * d * 0.55 + smoothstep(0.5, 0.75, d);
           float a = mix(dotA, d * d, vGlow) * vA;
           if (a < 0.006) discard;
-          // まん中だけ 白く 光る
           gl_FragColor = vec4(vCol + smoothstep(0.7, 1.0, d) * 0.35 * (1.0 - vGlow), 1.0);
           #include <colorspace_fragment>
           a = min(a, 1.0);

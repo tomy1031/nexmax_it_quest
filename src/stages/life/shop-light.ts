@@ -208,6 +208,7 @@ export const paintMaterial = new THREE.ShaderMaterial({
       vKind = q.z;
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     }`,
+  // うすい ぬりの しまが 見えない ように、ほんの 少し ざらっと させる
   fragmentShader: `
     varying vec4 vTint;
     varying vec2 vQ;
@@ -227,7 +228,6 @@ export const paintMaterial = new THREE.ShaderMaterial({
         vec2 e = smoothstep(vec2(1.0), vec2(0.82), abs(vQ));
         f = e.x * e.y;
       }
-      // うすい ぬりの しまが 見えない ように、ほんの 少し ざらっと させる
       float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
       f += f > 0.0 ? n * 0.012 : 0.0;
       gl_FragColor = vTint * max(f, 0.0);
@@ -262,6 +262,8 @@ export function floorSheen(map: THREE.Texture, gloss = 0.8, blur = 1): THREE.Mes
       .replace("void main() {", `varying vec3 vFloorP;\n${LOOK_PARS}\nvoid main() {`)
       .replace(
         "#include <dithering_fragment>",
+        // たてに 少し のばす（みがいた 床の うつり方）
+        // 暗い 物は、その 色の ほうへ しずめる
         `{
           float shine = ${gloss.toFixed(2)} * lookEnvAt.w;
           if (shine > 0.01) {
@@ -269,12 +271,10 @@ export function floorSheen(map: THREE.Texture, gloss = 0.8, blur = 1): THREE.Mes
             float up = 1.0 - abs(ray.y);
             float f = shine * (0.35 + 0.85 * up * up) * (1.0 - lookGround(vFloorP) * 0.5);
             vec3 r = vec3(ray.x, abs(ray.y), ray.z);
-            // たてに 少し のばす（みがいた 床の うつり方）
             vec3 seen = lookMirror(vFloorP, r, ${blur.toFixed(1)}) * 0.6
               + lookMirror(vFloorP, normalize(r + vec3(0.0, 0.13, 0.0)), ${(blur + 1).toFixed(1)}) * 0.4;
             vec3 light = max(seen, vec3(0.0)) * f;
             float dark = min(max(-dot(seen, vec3(0.3, 0.59, 0.11)), 0.0) * f, 0.6);
-            // 暗い 物は、その 色の ほうへ しずめる
             vec3 tone = clamp(vec3(0.56, 0.5, 0.62) + (seen - dot(seen, vec3(0.3, 0.59, 0.11))) * 1.6, 0.0, 1.0);
             gl_FragColor.rgb = mix(gl_FragColor.rgb, tone, dark) + light;
             gl_FragColor.a += (1.0 - gl_FragColor.a) * dark;

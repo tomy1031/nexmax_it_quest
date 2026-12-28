@@ -59,6 +59,12 @@ export function SkyWater({
             vP = p.xyz;
             gl_Position = projectionMatrix * viewMatrix * p;
           }`,
+        // さざ波（遠くは ならす）
+        // うつる 空
+        // 町の かげと、たてに のびる 明かり
+        // 花火
+        // 波の 頭の 小さい 光
+        // 日の きらきら（またたく 小さい 光。遠いほど こまかく 重なる）
         fragmentShader: `
           uniform vec3 top, mid, low, deep, city;
           uniform float lights, sparkle, lookTime;
@@ -70,7 +76,6 @@ export function SkyWater({
             vec3 ray = vP - cameraPosition;
             float far = length(ray);
             ray /= far;
-            // さざ波（遠くは ならす）
             vec2 p = vP.xz;
             float t = lookTime;
             vec2 s = vec2(cos(p.x * 1.1 + p.y * 0.7 + t * 0.8), cos(p.y * 1.6 - p.x * 0.5 + t * 0.6));
@@ -82,10 +87,8 @@ export function SkyWater({
             r.y = abs(r.y);
             float up = 1.0 - max(dot(-ray, n), 0.0);
             float f = 0.2 + 0.8 * up * up * up;
-            // うつる 空
             vec3 c = mix(low, mid, smoothstep(0.0, 0.26, r.y));
             c = mix(c, top, smoothstep(0.12, 0.85, r.y));
-            // 町の かげと、たてに のびる 明かり
             float line = r.x / max(-r.z, 0.2);
             c = mix(c, city, smoothstep(0.17, 0.05, r.y) * 0.75);
             float cell = floor(line * 46.0);
@@ -95,7 +98,6 @@ export function SkyWater({
             c += mix(vec3(1.0, 0.42, 0.12), vec3(1.0, 0.72, 0.38), hash(cell + 3.0)) * lamp
               * smoothstep(reach, 0.01, r.y) * lights * (0.34 + 4.0 * abs(s.y) + 0.22 * sin(p.y * 2.7 + k * 20.0 + t));
             c = mix(deep, c, f);
-            // 花火
             for (int i = 0; i < ${SPLASHES}; i++) {
               float b = burstAt[i].w;
               if (b < 0.01) continue;
@@ -105,9 +107,7 @@ export function SkyWater({
               float g = exp(-dot(d * vec3(1.0, 0.42, 0.42), d) / (w * w));
               c += burstC[i].rgb * g * b * (0.35 + 0.65 * f) * 1.25;
             }
-            // 波の 頭の 小さい 光
             c += low * smoothstep(0.06, 0.12, s.x + s.y) * 0.2 / (1.0 + far * 0.05);
-            // 日の きらきら（またたく 小さい 光。遠いほど こまかく 重なる）
             if (sparkle > 0.0) {
               vec2 g = p * vec2(3.6, 6.4) + s * 9.0;
               vec2 id = floor(g);

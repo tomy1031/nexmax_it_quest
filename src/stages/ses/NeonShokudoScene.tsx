@@ -7,7 +7,7 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { SERVED, ServedFood } from "@/factory/jp-food";
 import { JpMany } from "@/factory/jp-props";
 import { FLAT, glowMaterial } from "@/factory/kit";
-import { Clouds, Prop, SkyDome } from "@/factory/props";
+import { Clouds, Prop } from "@/factory/props";
 import { plankFloor, WallPicture } from "@/factory/room-finish";
 import { Surface } from "@/stages/travel-art/surfaces";
 import { foodById, shokudoMenu } from "@/lib/foods";
@@ -33,7 +33,7 @@ import {
   type Shade,
   type SunWindow,
 } from "@/factory/room-light";
-import { HIGH_SUN, NEON_WASH, NeonDaylight } from "@/stages/ses/neon-light";
+import { HIGH_SUN, NEON_WASH, NeonDaylight, HighSky } from "@/stages/ses/neon-light";
 import { cityGeometry } from "@/stages/ses/neon-parts";
 import { NyukanshoCard, NyukanshoNeck, usePassLost } from "@/stages/ses/nyukansho";
 import { moriLook, okudaLook, speaking } from "@/stages/ses/ses-people";
@@ -540,7 +540,7 @@ export function NeonShokudoScene() {
       <pointLight position={[-2, 2.8, -1]} intensity={3} distance={10} color="#fff6e8" />
       <pointLight position={[4.5, 2.8, 0]} intensity={4} distance={8} color="#fff0d8" />
       <color attach="background" args={["#c4e7f8"]} />
-      <SkyDome />
+      <HighSky />
       {!low && <Clouds count={8} y={22} />}
 
       {/* 窓の 下の 町（30階と 同じ。かるい 画質でも 出す） */}

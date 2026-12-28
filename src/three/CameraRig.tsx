@@ -126,7 +126,7 @@ export function CameraRig() {
       desiredLook.current.set(...shot.look);
       fov = shot.fov ?? 45;
       // 横はばに 合わせた カメラ（fit・tall）を 持つ アップは そのまま
-      if (!found.fit && !found.tall) {
+      if (!found.fit && !found.tall && !found.exact) {
         const lens = tallLens(fov, cam.aspect, 62, 1.12);
         fov = lens.fov;
         desired.current.sub(desiredLook.current).multiplyScalar(lens.back);
@@ -251,7 +251,9 @@ export function CameraRig() {
       // 横の スマホの 選択肢は、読む 看板が 箱の 上に 全部 出る ように、上の はしまで 使う
       const top = view.shape === "low" && box?.dataset.testid === "choice" ? 12 : 48;
       up.to =
-        box && !face ? liftBy(size.height, size.height - box.getBoundingClientRect().top, top) : 0;
+        box && !face && !found?.exact
+          ? liftBy(size.height, size.height - box.getBoundingClientRect().top, top)
+          : 0;
     }
     if (up.now !== up.to) {
       up.now += (up.to - up.now) * Math.min(1, dt * 6);

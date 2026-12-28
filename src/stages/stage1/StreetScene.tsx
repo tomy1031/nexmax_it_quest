@@ -513,7 +513,11 @@ function CrossTraffic({ light }: { light: CarLight }) {
   return (
     <>
       {state.current.map((c, i) => (
-        <group key={i} ref={(g) => void (g && (cars.current[i] = g))}>
+        <group
+          key={i}
+          ref={(g) => void (g && (cars.current[i] = g))}
+          userData={{ moves: true }} // 走る 物は、道の かげの 絵に 写さない（行った あとに かげが 残る）
+        >
           <Prop url={c.kind} position={[0, 0, 0]} />
         </group>
       ))}

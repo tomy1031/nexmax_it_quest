@@ -625,7 +625,13 @@ function Night({ st, waiting }: { st: SonaeState; waiting: string | null }) {
       {st.garasu && <mesh geometry={glass} material={FLAT} raycast={() => null} />}
       {st.light && (
         <>
-          <pointLight ref={lamp} intensity={7} distance={4.6} color="#fff0c4" />
+          <pointLight
+            ref={lamp}
+            intensity={7}
+            distance={4.6}
+            color="#fff0c4"
+            userData={{ moves: true }}
+          />
           <Held geometry={light} />
         </>
       )}

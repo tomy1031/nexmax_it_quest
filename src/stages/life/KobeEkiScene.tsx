@@ -228,9 +228,9 @@ const FACADE: Front = {
 function MorningSun() {
   return (
     <>
-      <hemisphereLight args={["#e0f2ff", "#ecdcd0", 2.0]} />
+      <hemisphereLight args={["#ecf4ff", "#f2e2d4", 2.12]} />
       <directionalLight position={[-8, 12, 8.5]} intensity={3.0} color="#fff0d2" />
-      <ambientLight intensity={0.5} color="#f6f0ff" />
+      <ambientLight intensity={0.74} color="#fff1e6" />
     </>
   );
 }
@@ -436,19 +436,20 @@ function stationGeometry(low: boolean) {
     const z = GATE_Z - 0.62;
     p.push(
       block(0.74, 0.56, 0.74, "#fbf6ec", { pos: [x, 0, z], round: 0.06, surf: "stone" }),
-      block(0.8, 0.07, 0.8, "#d9b98d", { pos: [x, 0.54, z], round: 0.02 }),
-      cyl(0.045, 0.9, "#a9764b", { pos: [x, 1.0, z] }, 8),
+      cyl(0.045, 0.9, "#a9764b", { pos: [x, 1.0, z] }, low ? 5 : 8),
       bud(x, 1.78, z, 1.06, 1.06, 1.06, "#7fb868"),
     );
     if (low) continue;
     p.push(
+      block(0.8, 0.07, 0.8, "#d9b98d", { pos: [x, 0.54, z], round: 0.02 }),
       bud(x - 0.16, 2.02, z + 0.16, 0.74, 0.66, 0.7, "#97cb7c"),
       ...[-0.2, 0, 0.2].map((d, i) =>
         bud(x + d, 0.66, z + 0.24 - (i % 2) * 0.1, 0.21, 0.17, 0.2, i % 2 ? "#ffd27a" : "#f58ca5"),
       ),
     );
   }
-  for (const x of [-8.6, 8.6]) p.push(cyl(0.95, 0.5, "#b8a994", { pos: [x, 0.25, 6.2] }, 20));
+  for (const x of [-8.6, 8.6])
+    p.push(cyl(0.95, 0.5, "#b8a994", { pos: [x, 0.25, 6.2] }, low ? 14 : 20));
   return merge(p);
 }
 
@@ -489,7 +490,7 @@ function paintFloor(ctx: CanvasRenderingContext2D) {
       5.2 + Math.sin(a) * r,
       0.24 + (i % 4) * 0.07,
       0.2 + (i % 3) * 0.06,
-      "#6a5c9a66",
+      "#7f72a84d",
     );
   }
   pool(ctx, 0.3, HYO[2] - 0.2, 2.1, 0.6, "#4a443c70");

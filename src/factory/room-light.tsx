@@ -310,6 +310,12 @@ function material(win: SunWindow, sun: RoomSun, shades: readonly Shade[], low: b
         vK = k;
         gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0);
       }`,
+    // 日が 当たる 量（x: はっきりした 日だまり、y: まわりの 照り返し）。
+    // 木もれ日（窓の 下の 木の こずえ。ゆっくり ゆれる）
+    // 机の 天板の かげ
+    // 木の かげ: ふちは 葉の 形に でこぼこ、中に 丸い 日が 落ちる
+    // ガラス: 上ほど 空の 明るさ、ななめに 2本の つや
+    // 床: かべぎわを すこし しずめる
     fragmentShader: `
       ${LOOK_PARS}
       uniform vec4 win;
@@ -326,7 +332,6 @@ function material(win: SunWindow, sun: RoomSun, shades: readonly Shade[], low: b
       float span(float a, float b, float x, float s) {
         return smoothstep(a - s, a + s, x) * (1.0 - smoothstep(b - s, b + s, x));
       }
-      /** 日が 当たる 量（x: はっきりした 日だまり、y: まわりの 照り返し）。 */
       vec2 sunAt(vec3 p) {
         float t = (p.${isX ? "x" : "z"} - winAt) / sun.${isX ? "x" : "z"};
         if (t < 0.0) return vec2(0.0);
@@ -340,14 +345,13 @@ function material(win: SunWindow, sun: RoomSun, shades: readonly Shade[], low: b
         ${
           low
             ? ""
-            : `// 木もれ日（窓の 下の 木の こずえ。ゆっくり ゆれる）
+            : `
         if (a > 0.0 && w.y < leaves + 0.5) {
           float m = lookTime * 0.35;
           float g = sin(u * 8.3 + sin(w.y * 6.1 + m) * 1.4 + m * 0.6) * sin(w.y * 9.7 + sin(u * 5.3 - m * 0.7) * 1.8);
           a *= mix(1.0, smoothstep(-0.25, 0.35, g + (w.y - leaves) * 2.6), 0.62);
         }`
         }
-        // 机の 天板の かげ
         for (int i = 0; i < ${n}; i++) {
           float up = (p.y + 0.02 - shadeH[i]) / sun.y;
           if (up <= 0.0) continue;
@@ -365,7 +369,6 @@ function material(win: SunWindow, sun: RoomSun, shades: readonly Shade[], low: b
         float side = min(vQ.x, vQ.z - vQ.x);
         float top = vQ.w - vQ.y;
         if (vKind > 4.5) {
-          // 木の かげ: ふちは 葉の 形に でこぼこ、中に 丸い 日が 落ちる
           vec2 c = vQ.xy / vQ.zw * 2.0 - 1.0;
           float m = lookTime * 0.45;
           vec2 g = vP.xz + 0.05 * vec2(sin(m + vP.z), cos(m * 0.8 + vP.x));
@@ -375,7 +378,6 @@ function material(win: SunWindow, sun: RoomSun, shades: readonly Shade[], low: b
           float hole = smoothstep(0.22, 0.5, a * 0.55 + b * 0.6);
           f += vGain * edge * (1.0 - 0.85 * hole);
         } else if (vKind > 2.5) {
-          // ガラス: 上ほど 空の 明るさ、ななめに 2本の つや
           float x = (vQ.x + vQ.y * 0.55) * 0.42;
           float band = smoothstep(0.60, 0.64, fract(x)) * (1.0 - smoothstep(0.80, 0.84, fract(x)));
           band += smoothstep(0.88, 0.9, fract(x)) * (1.0 - smoothstep(0.94, 0.96, fract(x))) * 0.7;
@@ -388,7 +390,6 @@ function material(win: SunWindow, sun: RoomSun, shades: readonly Shade[], low: b
           f += vGain * (exp(-top * 1.5) + vK.x);
           f -= cool * (vK.y * exp(-vQ.y * 2.4) + vK.z * exp(-side * 1.7));
         } else {
-          // 床: かべぎわを すこし しずめる
           f += vGain;
           f -= cool * (vK.y * exp(-min(side, min(vQ.y, top)) * 1.4));
           if (vK.x > 0.0 && lookEnvAt.w > 0.01) {
@@ -408,13 +409,14 @@ function material(win: SunWindow, sun: RoomSun, shades: readonly Shade[], low: b
 
 const NO_WINDOW: SunWindow = { wall: "x", at: -1e4, from: 0, to: 1, bottom: 0, top: 1 };
 const NO_SUN: RoomSun = { dir: [1, -1, 0], power: 0 };
+const NO_SHADES: readonly Shade[] = [];
 
 /** 部屋の 光（1回で 描く）。patches・window・sun・shades は 部品の 外で 作るか useMemo で とっておく。 */
 export function RoomLight({
   patches,
   window: win = NO_WINDOW,
   sun = NO_SUN,
-  shades = [],
+  shades = NO_SHADES,
 }: {
   patches: readonly Patch[];
   window?: SunWindow;

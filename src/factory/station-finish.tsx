@@ -84,11 +84,11 @@ function planUniforms(
   };
 }
 
+// p で はねかえって 向き r に 見える、天井の 明かり。rough が 大きい ほど ぼける。
 const CEIL_PARS = `
 uniform sampler2D ceilMap;
 uniform vec4 ceilAt;
 uniform vec4 ceilK;
-/** p で はねかえって 向き r に 見える、天井の 明かり。rough が 大きい ほど ぼける。 */
 vec3 ceilLight(vec3 p, vec3 r, float rough) {
   if (r.y < 0.02) return vec3(0.0);
   float t = (ceilK.x - p.y) / r.y;
@@ -96,14 +96,6 @@ vec3 ceilLight(vec3 p, vec3 r, float rough) {
   vec2 e = smoothstep(vec2(-0.03), vec2(0.0), q) * smoothstep(vec2(1.03), vec2(1.0), q);
   if (e.x * e.y <= 0.0) return vec3(0.0);
   return textureLod(ceilMap, vec2(q.x, 1.0 - q.y), log2(max(t * rough * ceilK.y, 1.0))).rgb * (e.x * e.y);
-}
-`;
-
-/** まわりの 景色の うつりこみ。こい 色の 看板は、床の よごれに 見えない ように うすく うつす。 */
-const SOFT_MIRROR = `
-vec3 softMirror(vec3 p, vec3 r, float lod) {
-  vec3 d = lookMirror(p, r, lod);
-  return max(d, d * 0.3);
 }
 `;
 
@@ -144,11 +136,11 @@ export interface Front {
   k: number;
 }
 
+// p で はねかえった 先の 正面の 建物。a は 見えるか。
 const FRONT_PARS = `
 uniform sampler2D frontMap;
 uniform vec4 frontAt;
 uniform vec2 frontK;
-/** p で はねかえった 先の 正面の 建物。a は 見えるか。 */
 vec4 frontLight(vec3 p, vec3 r) {
   float t = (frontK.x - p.z) / min(r.z, -1e-3);
   if (r.z > -1e-3 || t < 0.0) return vec4(0.0);
@@ -178,12 +170,12 @@ function frontTexture(front: Front): THREE.CanvasTexture {
   return map;
 }
 
+// p で はねかえった 先の 柱。a は 見えるか。
 const postPars = (n: number) => `
 uniform vec2 postAt[${n}];
 uniform float postHalf;
 uniform vec3 postCol;
 uniform vec3 postBand;
-/** p で はねかえった 先の 柱。a は 見えるか。 */
 vec4 postLight(vec3 p, vec3 r) {
   vec2 inv = 1.0 / (r.xz + vec2(1e-4) * (step(vec2(0.0), r.xz) * 2.0 - 1.0));
   float best = 1e3;
@@ -260,8 +252,8 @@ function polishedFloor(
           if (cr.z < 0.0 && t > 0.0 && q.x > 0.0 && q.x < 1.0 && q.y < 1.0)
             outgoingLight = mix(outgoingLight, textureLod(frontMap, q, 1.0).rgb, smoothstep(1.0, 0.94, q.y) * frontK.y * (0.22 + 0.78 * low * low));`
               : `float wet = clamp((1.0 - diffuseColor.a) * 4.0, 0.0, 1.0);
-          outgoingLight = mix(outgoingLight, wetSky * 0.9, wet * (0.3 + 0.4 * low));
-          outgoingLight += ceilLight(vSurfP, cr, ${lod} * (1.0 - wet)) * ceilK.z * (0.3 + 0.7 * low * low) * (1.25 + wet) * max(vec3(1.06) - outgoingLight, vec3(0.0));`
+          outgoingLight = mix(outgoingLight, wetSky, wet * (0.38 + 0.42 * low));
+          outgoingLight += ceilLight(vSurfP, cr, ${lod} * (1.0 - wet)) * ceilK.z * (0.3 + 0.7 * low * low) * (1.25 + wet * 1.6) * max(vec3(1.06) - outgoingLight, vec3(0.0));`
           }
         }
         #include <opaque_fragment>`;
@@ -280,24 +272,23 @@ function polishedFloor(
       return;
     }
     shader.fragmentShader = shader.fragmentShader
-      .replace("f * lookMirror(", "f * softMirror(")
       .replace(
         "void main() {",
-        `${CEIL_PARS}${SOFT_MIRROR}\nuniform vec3 wetSky;\n${n ? postPars(n) : ""}\n${front ? FRONT_PARS : ""}\nvoid main() {`,
+        `${CEIL_PARS}\nuniform vec3 wetSky;\n${n ? postPars(n) : ""}\n${front ? FRONT_PARS : ""}\nvoid main() {`,
       )
       .replace(
         "#include <opaque_fragment>",
+        // 石の わずかな うねりで、うつりが すこし ゆれる
+        // 水たまり: 天井の 色を かがみの ように うつす
         `{
           vec3 cray = normalize(vSurfP - cameraPosition);
           vec3 cr = vec3(cray.x, abs(cray.y), cray.z);
           float wet = clamp((1.0 - diffuseColor.a) * 4.0, 0.0, 1.0);
-          // 石の わずかな うねりで、うつりが すこし ゆれる
           cr.x += (surfK - 1.0) * 0.05 * (1.0 - wet);
           float low = 1.0 - cr.y;
           float ground = 1.0 - lookGround(vSurfP) * 0.75;
           float cf = ceilK.z * (0.3 + 0.7 * low * low) * ground;
-          // 水たまり: 天井の 色を かがみの ように うつす
-          outgoingLight = mix(outgoingLight, wetSky * 0.9, wet * (0.3 + 0.4 * low));
+          outgoingLight = mix(outgoingLight, wetSky, wet * (0.38 + 0.42 * low));
           vec3 seen = ceilLight(vSurfP, cr, mix(ceilK.w, 0.006, wet));
           ${
             n
@@ -313,12 +304,12 @@ function polishedFloor(
           seen *= 1.0 - ahead.a;`
               : ""
           }
-          outgoingLight += seen * cf * (1.0 + wet * 0.7) * max(vec3(1.06) - outgoingLight, vec3(0.0)) * 1.25;
+          outgoingLight += seen * cf * (1.0 + wet * 1.5) * max(vec3(1.06) - outgoingLight, vec3(0.0)) * 1.25;
         }
         #include <opaque_fragment>`,
       );
   };
-  m.customProgramCacheKey = () => `${key()}|polish5-${cheap ? `low${lod}` : n}-${front ? 1 : 0}`;
+  m.customProgramCacheKey = () => `${key()}|polish6-${cheap ? `low${lod}` : n}-${front ? 1 : 0}`;
   return m;
 }
 
@@ -409,12 +400,12 @@ export interface WallTone {
 export const DAY_WALL: WallTone = {
   wash: [0.3, 0.23, 0.1],
   mid: [1.06, 1.02, 0.97],
-  low: [0.93, 0.92, 1.0],
+  low: [0.97, 0.955, 1.0],
 };
 export const NIGHT_WALL: WallTone = {
-  wash: [1.1, 0.74, 0.28],
-  mid: [0.82, 0.7, 0.74],
-  low: [0.6, 0.6, 0.86],
+  wash: [1.1, 0.78, 0.34],
+  mid: [0.9, 0.79, 0.8],
+  low: [0.68, 0.68, 0.94],
 };
 
 /** 絵を 照らす 小さい 明かり: かべに そった 位置の はじめ・間（m）・明かりの 高さ・強さ。 */
@@ -516,6 +507,8 @@ void main() {`,
         )
         .replace(
           "#include <opaque_fragment>",
+          // 絵の 上の 小さい 明かり（下へ ひろがる 光）
+          // 明るい 所を つぶさない（タイルの 目地が 見える）
           `{
             vec3 wp = cameraPosition - vViewPosition * mat3(viewMatrix);
             vec3 wn = normalize(normal * mat3(viewMatrix));
@@ -523,7 +516,6 @@ void main() {`,
             vec3 tone = mix(wallLow, wallMid, smoothstep(0.0, 0.6, up));
             tone += wallWash * exp(-(wallY.y - wp.y) * 0.95);
             if (wallSpot.w > 0.0) {
-              // 絵の 上の 小さい 明かり（下へ ひろがる 光）
               float d = (fract((wp.z - wallSpot.x) / wallSpot.y + 0.5) - 0.5) * wallSpot.y;
               float drop = wallSpot.z - wp.y;
               float wide = 0.2 + 0.72 * sqrt(max(drop, 0.0));
@@ -541,7 +533,6 @@ void main() {`,
             outgoingLight += ceilLight(wp, r, ceilK.w) * ceilK.z * f * max(vec3(1.0) - outgoingLight, vec3(0.0));
             if (lookEnvAt.w > 0.01) outgoingLight += lookMirror(wp, r, 1.6) * lookEnvAt.w * f * ${(0.34 * gloss).toFixed(3)};`
             }
-            // 明るい 所を つぶさない（タイルの 目地が 見える）
             vec3 over = max(outgoingLight - 0.78, vec3(0.0));
             outgoingLight = min(outgoingLight, vec3(0.78)) + over / (1.0 + over * 2.6);
           }
@@ -1171,15 +1162,15 @@ export function StationLights({ night = false, sun = false }: { night?: boolean;
     );
   return night ? (
     <>
-      <hemisphereLight args={["#ffe2b4", "#9a96cc", 1.72]} />
-      <directionalLight position={[0.8, 8, 4.4]} intensity={1.75} color="#ffd9a0" />
-      <ambientLight intensity={0.5} color="#cfcdf2" />
+      <hemisphereLight args={["#ffe6be", "#a6a2d4", 1.92]} />
+      <directionalLight position={[0.8, 8, 4.4]} intensity={1.85} color="#ffdca8" />
+      <ambientLight intensity={0.62} color="#d8d6f4" />
     </>
   ) : (
     <>
       <hemisphereLight args={["#fff8ec", "#e2dae6", 2.0]} />
       <directionalLight position={[0.8, 8, 4.4]} intensity={2.05} color="#fff1da" />
-      <ambientLight intensity={0.6} color="#f7f1f8" />
+      <ambientLight intensity={0.76} color="#fbf4f4" />
     </>
   );
 }

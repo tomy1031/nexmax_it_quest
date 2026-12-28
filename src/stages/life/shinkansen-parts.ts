@@ -140,6 +140,28 @@ export function kaisatsuWash(): LightSheet {
     c,
     a,
   );
+  // 旅の 絵の うしろの かべを、丸く やわらかく てらす 明かり（ふちは 消える）
+  const glow = (at: (u: number, y: number) => V3, w: number, h: number) => {
+    const n = 16;
+    const rings = [
+      [0, 0.62],
+      [0.45, 0.5],
+      [0.75, 0.18],
+      [1, 0],
+    ] as const;
+    const p = (r: number, i: number) => {
+      const a = (i / n) * Math.PI * 2;
+      return at(Math.cos(a) * r * w, 2.02 + Math.sin(a) * r * h);
+    };
+    for (let k = 0; k < 3; k++)
+      for (let i = 0; i < n; i++) {
+        const [[r0, k0], [r1, k1]] = [rings[k]!, rings[k + 1]!];
+        L.quad([p(r0, i), p(r1, i), p(r1, i + 1), p(r0, i + 1)], "#ffd694", [k0, k1, k1, k0]);
+      }
+  };
+  glow((u, y) => [3.15 + u, y, KA_BACK + 0.022], 1.75, 0.95);
+  for (const z of [-1.1, 0.2]) glow((u, y) => [-KA_W / 2 + 0.018, y, z - u], 0.72, 0.9);
+  glow((u, y) => [KA_W / 2 - 0.018, y, 3 + u], 1.1, 0.9);
   return L;
 }
 
@@ -552,12 +574,12 @@ function seat(x: number, z: number): THREE.BufferGeometry[] {
 
 /** たなの 荷物 [がわ, z, 長さ, 高さ, 色]。 */
 const LUGGAGE: [-1 | 1, number, number, number, string][] = [
-  [-1, -2.5, 0.56, 0.28, "#b8606c"],
-  [-1, -0.35, 0.46, 0.24, "#7fa08c"],
-  [-1, 1.45, 0.58, 0.28, "#c9935c"],
-  [1, -1.75, 0.58, 0.28, "#4a6a9c"],
+  [-1, -2.5, 0.56, 0.28, "#efb0b0"],
+  [-1, -0.35, 0.46, 0.24, "#bfe0cc"],
+  [-1, 1.45, 0.58, 0.28, "#f5d6a2"],
+  [1, -1.75, 0.58, 0.28, "#a9c0e6"],
   [1, 0.35, 0.42, 0.23, "#efe6d4"],
-  [1, 2.2, 0.54, 0.27, "#6f7f98"],
+  [1, 2.2, 0.54, 0.27, "#d0c8ee"],
 ];
 function suitcase(side: -1 | 1, z: number, l: number, h: number, c: string) {
   const x = side < 0 ? SH_LEFT + 0.21 : SH_RIGHT - 0.21;

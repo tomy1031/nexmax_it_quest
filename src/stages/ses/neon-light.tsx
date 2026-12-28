@@ -1,3 +1,4 @@
+import { SkyDome } from "@/factory/props";
 import type { RoomSun } from "@/factory/room-light";
 
 /**
@@ -20,4 +21,12 @@ export function NeonDaylight({ side = -1 }: { side?: 1 | -1 }) {
       <ambientLight intensity={0.4} color="#fff8ee" />
     </>
   );
+}
+
+/**
+ * 30階の 窓の 空。日が 窓の 方から 来るので、ふつうの 空だと 太陽の にじみで 窓が まっ白に なる
+ * （「かるい」は 遠くの 町の 絵が ないので、よく 見える）。にじみを 弱めて、地平線まで 水色に する。
+ */
+export function HighSky() {
+  return <SkyDome bottom="#c4e4f9" sun="#8f8672" />;
 }

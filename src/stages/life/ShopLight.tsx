@@ -138,6 +138,7 @@ export function Steam({ at, strength = 0.3 }: { at: readonly SteamAt[]; strength
             mv.x += puff.x * puff.z * 0.26;
             gl_Position = projectionMatrix * mv;
           }`,
+        // 上へ 行くほど ひろがって ゆれる、細い すじ
         fragmentShader: `
           uniform float lookTime, k;
           varying vec2 vQ;
@@ -145,10 +146,10 @@ export function Steam({ at, strength = 0.3 }: { at: readonly SteamAt[]; strength
           void main() {
             float t = lookTime * 0.55 + vS * 3.0;
             float y = vQ.y;
-            // 上へ 行くほど ひろがって ゆれる、細い すじ
             float bend = (sin(y * 5.0 - t * 2.0 + vS) * 0.42 + sin(y * 9.0 - t * 3.1) * 0.16) * y;
             float wide = 0.1 + 0.34 * y;
-            float a = exp(-pow((vQ.x - bend) / wide, 2.0) * 2.2);
+            float q = (vQ.x - bend) / wide;
+            float a = exp(-q * q * 2.2);
             a *= smoothstep(0.0, 0.16, y) * pow(1.0 - y, 1.3) * smoothstep(1.0, 0.7, abs(vQ.x));
             a *= 0.7 + 0.3 * sin(y * 7.0 - t * 4.0);
             gl_FragColor = vec4(1.0, 0.985, 0.95, a * k);
