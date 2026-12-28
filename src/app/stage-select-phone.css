@@ -121,9 +121,10 @@ html[data-phone] .osaka-guide > div > * {
 /* ネクマックスは 顔と 声の ボタンだけ（文は 声で 聞ける。文の 分の 高さを 地球に まわす） */
 html[data-phone] .osaka-guide .osaka-welcome {
   position: relative;
+  justify-content: center;
   height: 2.75rem;
-  gap: 0;
-  padding: 0 0 0 0.2rem;
+  gap: 0.35rem;
+  padding: 0;
   border-width: 0;
 }
 html[data-phone] .osaka-guide .osaka-welcome > span {
@@ -179,7 +180,7 @@ html[data-phone]
 html[data-phone]
   .osaka-guide
   :is([data-testid="wset-open"], [data-testid="listen-open"], [data-testid="select-whys"])
-  span {
+  > span {
   font-size: 0.75rem;
 }
 html[data-phone] .osaka-route {
@@ -243,7 +244,6 @@ html[data-phone][data-shape="tall"] .osaka-guide > div {
 }
 html[data-phone][data-shape="tall"] .osaka-guide .osaka-welcome {
   grid-column: span 4;
-  justify-content: space-between;
 }
 html[data-phone][data-shape="tall"] .osaka-guide > div > :has(> [data-testid="daily-quiz-open"]) {
   grid-column: span 8;
