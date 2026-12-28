@@ -99,27 +99,27 @@
     ],
     "questions": [
       {
-        "question": "学生さんは、どんな 顔で 飲みましたか。",
-        "line": 1,
+        "question": "山本社長は、前に どこで 抹茶を 出しましたか。",
+        "line": 0,
         "picture": {
           "options": [
             {
-              "id": "nemui",
-              "label": "ねむい 顔で 飲む",
-              "icons": ["🥱", "🍵"]
+              "id": "jp",
+              "label": "日本の 青山",
+              "icons": ["🗼", "🍵"]
             },
             {
-              "id": "naku",
-              "label": "泣いて 飲む",
-              "icons": ["😢", "🍵"]
+              "id": "kh",
+              "label": "カンボジア",
+              "icons": ["🌴", "🍵"]
             },
             {
-              "id": "egao",
-              "label": "笑顔で 飲む",
-              "icons": ["😊", "🍵"]
+              "id": "pp",
+              "label": "プノンペンの 新しい 店",
+              "icons": ["🏪", "🍵"]
             }
           ],
-          "answer": "egao"
+          "answer": "kh"
         }
       },
       {
@@ -128,50 +128,44 @@
         "picture": {
           "options": [
             {
-              "id": "iranai",
-              "label": "もう 飲みたくない",
-              "icons": ["💬", "🍵", "❌"]
+              "id": "nigai",
+              "label": "少し 苦い",
+              "icons": ["💬", "🍵", "😖"]
             },
             {
               "id": "mata",
-              "label": "もう 一度 飲みたい",
+              "label": "また 飲みたい",
               "icons": ["💬", "🍵", "🔁"]
             },
             {
-              "id": "kau",
-              "label": "お茶を 買いたい",
-              "icons": ["💬", "🍵", "💴"]
+              "id": "tsukuru",
+              "label": "作り方を 知りたい",
+              "icons": ["💬", "🍵", "❓"]
             }
           ],
           "answer": "mata"
         }
-      },
-      {
-        "question": "この 話を、どこで 伝えたいですか。",
-        "line": 5,
-        "picture": {
-          "options": [
-            {
-              "id": "denwa",
-              "label": "電話で 伝える",
-              "icons": ["📞", "💬"]
-            },
-            {
-              "id": "page",
-              "label": "ページで 伝える",
-              "icons": ["🖥️", "💬"]
-            },
-            {
-              "id": "tegami",
-              "label": "手紙で 伝える",
-              "icons": ["✉️", "💬"]
-            }
-          ],
-          "answer": "page"
-        }
       }
     ],
-    "actions": []
+    "actions": [
+      {
+        "question": "この 話を、ページの どこに 書きますか。",
+        "options": [
+          {
+            "text": "「仕事の 内容」の 所"
+          },
+          {
+            "text": "「店を 作る 理由」の 所",
+            "correct": true
+          },
+          {
+            "text": "「応募の しかた」の 所"
+          }
+        ],
+        "ok": "正解です。「また 飲みたい」が、店を 作る 理由です。",
+        "ng": "不正解です。「だから、店を 作ります」と 言いました。店を 作る 理由の 話です。"
+      }
+    ]
   },
   "memo": {
     "id": "aoba-egao",

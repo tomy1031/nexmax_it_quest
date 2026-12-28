@@ -95,27 +95,27 @@
     ],
     "questions": [
       {
-        "question": "お客さまは、どう 思って いますか。",
-        "line": 1,
+        "question": "次は、どんな 仕事ですか。",
+        "line": 4,
         "picture": {
           "options": [
             {
-              "id": "okoru",
-              "label": "お客さまが 怒る",
-              "icons": ["🏬", "😠"]
+              "id": "mamoru",
+              "label": "会社の 秘密を 守る 仕事",
+              "icons": ["🏢", "🔒"]
             },
             {
-              "id": "komaru",
-              "label": "お客さまが 困る",
-              "icons": ["🏬", "😟"]
+              "id": "kiku",
+              "label": "お客さまの 話を 聞く 仕事",
+              "icons": ["🏢", "👂"]
             },
             {
-              "id": "yorokobu",
-              "label": "お客さまが 喜ぶ",
-              "icons": ["🏬", "😊"]
+              "id": "kaku",
+              "label": "良かった ことを 書く 仕事",
+              "icons": ["👍", "✍️"]
             }
           ],
-          "answer": "yorokobu"
+          "answer": "kiku"
         }
       }
     ],

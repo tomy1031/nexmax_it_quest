@@ -280,6 +280,21 @@ const parsed = new Map<string, unknown>();
 const listeningIds = new Set<string>();
 /** 1文ずつ 聞く 練習（lines）が ある リスニング。 */
 const linesListeningIds = new Set<string>();
+/** 聞く 練習の 問い → 先に 使った ファイル（同じ 問いの くり返しを 見つける）。 */
+const askedAt = new Map<string, string>();
+/** 正解だけ 長い 選択肢は、読まなくても 当たる（docs/決まり/ステージの中身.md「問いの基準」2）。目安なので 注意だけ。 */
+function checkLongAnswer(at: string, options: readonly { text: string; correct?: boolean }[]) {
+  const len = (s: string) => [...s.replace(/\s/g, "")].length;
+  const right = options.filter((o) => o.correct);
+  const wrong = options.filter((o) => !o.correct);
+  if (right.length !== 1 || wrong.length === 0) return;
+  const longest = Math.max(...wrong.map((o) => len(o.text)));
+  const n = len(right[0]!.text);
+  if (n >= longest * 1.6 && n - longest >= 6)
+    warnings.push(
+      `${at} の 正解だけ 長い（${n}字と ${longest}字）。まちがいも 同じ くわしさに する`,
+    );
+}
 /** ウォーターフォールの 時間: 会話は lines に あるので、ほかの 教材と 飛ばす 項目が ちがう。 */
 const TAKI_SKIP = new Set(
   "$comment id en who art cast back days if unless show step stage from sections".split(" "),
@@ -1551,6 +1566,18 @@ for (const f of readdirSync(join(ROOT, "content/listenings"))) {
         errors.push(`${path}: lines.actions[${i}] の 正解（correct）は 1つに する`);
     });
   }
+  for (const q of data.lines?.questions ?? []) {
+    // 同じ 問いを 別の 話で くり返さない（docs/決まり/ステージの中身.md「問いの基準」）
+    const before = askedAt.get(q.question);
+    if (before) errors.push(`${path}: 「${q.question}」は ${before} と 同じ 問い`);
+    askedAt.set(q.question, path);
+    checkLongAnswer(
+      `${path}: 「${q.question}」`,
+      q.picture.options.map((o) => ({ text: o.label, correct: o.id === q.picture.answer })),
+    );
+  }
+  for (const a of data.lines?.actions ?? [])
+    checkLongAnswer(`${path}: 「${a.question}」`, a.options);
   listeningIds.add(data.id);
   if (data.lines) linesListeningIds.add(data.id);
 }
@@ -2064,6 +2091,7 @@ for (const [path, data] of parsed) {
         errors.push(`${w}: jump 先「${b.to}」の場面が無い`);
       if (b.t === "choice") {
         if (!b.options.some((o) => o.correct)) errors.push(`${w}: 選択肢に正解（correct）が無い`);
+        checkLongAnswer(`${w}: 「${b.prompt}」`, b.options);
         b.options.forEach((o, j) => o.then && walk(o.then, `${w}.options[${j}]`));
       }
       if (b.t === "wait" && b.else)

@@ -143,51 +143,51 @@
     ],
     "questions": [
       {
-        "question": "入社の 日、信頼は どれですか。",
-        "line": 1,
+        "question": "社員は、何時までに 席に いますか。",
+        "line": 5,
         "picture": {
           "options": [
             {
-              "id": "full",
-              "label": "いっぱいの コップ",
-              "cup": [100]
+              "id": "t830",
+              "label": "8時30分",
+              "clock": "8:30"
             },
             {
-              "id": "empty",
-              "label": "空の コップ",
-              "cup": [0]
+              "id": "t850",
+              "label": "8時50分",
+              "clock": "8:50"
             },
             {
-              "id": "half",
-              "label": "半分の コップ",
-              "cup": [50]
+              "id": "t900",
+              "label": "9時",
+              "clock": "9:00"
             }
           ],
-          "answer": "empty"
+          "answer": "t850"
         }
       },
       {
-        "question": "1分 おくれると、信頼は どう なりますか。",
-        "line": 7,
+        "question": "3つ目の 大事な ことは、何ですか。",
+        "line": 9,
         "picture": {
           "options": [
             {
-              "id": "up",
-              "label": "ふえる",
-              "cup": [40, 60]
+              "id": "joho",
+              "label": "情報を 外に 出さない",
+              "icons": ["💾", "🏢", "🔒"]
             },
             {
-              "id": "same",
-              "label": "かわらない",
-              "cup": [50, 50]
+              "id": "jikan",
+              "label": "時間を 守る",
+              "icons": ["🕘", "✅"]
             },
             {
-              "id": "down",
-              "label": "へる",
-              "cup": [60, 40]
+              "id": "kiku",
+              "label": "わからない ときは 聞く",
+              "icons": ["❓", "🗣️"]
             }
           ],
-          "answer": "down"
+          "answer": "joho"
         }
       }
     ],

@@ -138,27 +138,27 @@
     ],
     "questions": [
       {
-        "question": "森本さんは、どう したいですか。",
+        "question": "森本さんは、どの 仕事を なくしたいですか。",
         "line": 7,
         "picture": {
           "options": [
             {
-              "id": "a",
-              "label": "手で 写さないで、速く 集計する",
-              "icons": ["✍️", "❌", "➡️", "⚡"]
+              "id": "utsusu",
+              "label": "数字を 写す 仕事",
+              "icons": ["🔢", "✍️"]
             },
             {
-              "id": "b",
-              "label": "もっと たくさん 写す",
-              "icons": ["✍️", "✍️", "✍️"]
+              "id": "shonin",
+              "label": "承認する 仕事",
+              "icons": ["👀", "✅"]
             },
             {
-              "id": "c",
-              "label": "人を ふやす",
-              "icons": ["👷", "➕", "👷"]
+              "id": "kibou",
+              "label": "シフトの 希望を 出す 仕事",
+              "icons": ["📅", "🙋"]
             }
           ],
-          "answer": "a"
+          "answer": "utsusu"
         }
       }
     ],

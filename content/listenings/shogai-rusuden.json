@@ -89,15 +89,27 @@
     ],
     "questions": [
       {
-        "question": "何が できませんか。",
-        "line": 1,
+        "question": "お客さまは、何を 使って 予約しようと しましたか。",
+        "line": 2,
         "picture": {
           "options": [
-            { "id": "mise", "label": "店が 閉まって いる", "image": "/img/words/heiten.webp" },
-            { "id": "chizu", "label": "地図が ない", "icons": ["🗺️", "❌"] },
-            { "id": "yoyaku", "label": "予約が できない", "icons": ["📅", "👆", "❌"] }
+            {
+              "id": "pc",
+              "label": "パソコン",
+              "icons": ["💻"]
+            },
+            {
+              "id": "denwa",
+              "label": "電話",
+              "icons": ["☎️"]
+            },
+            {
+              "id": "sumaho",
+              "label": "スマホ",
+              "icons": ["📱"]
+            }
           ],
-          "answer": "yoyaku"
+          "answer": "sumaho"
         }
       }
     ],

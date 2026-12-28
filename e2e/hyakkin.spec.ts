@@ -67,7 +67,7 @@ test("100円ショップの ステージを 最初から 最後まで 通す（�
     "talk:hyakkin-tomo",
     "certificate",
   ]);
-  expect(r.choices).toBe(2);
+  expect(r.choices).toBe(1);
   expect(rate.count).toBe(1);
   expect(
     await page.evaluate(() => JSON.parse(localStorage.getItem("nexmax-it-quest:rate")!) as object),

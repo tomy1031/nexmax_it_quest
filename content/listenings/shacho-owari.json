@@ -119,19 +119,27 @@
     ],
     "questions": [
       {
-        "question": "入社の 日、信頼は どれでしたか。",
-        "line": 1,
+        "question": "受託では、何を して 信頼が ふえましたか。",
+        "line": 4,
         "picture": {
           "options": [
             {
-              "id": "half",
-              "label": "半分の コップ",
-              "cup": [50]
+              "id": "kimeru",
+              "label": "自分で 決めた",
+              "icons": ["🙋", "✅"]
             },
-            { "id": "empty", "label": "空の コップ", "cup": [0] },
-            { "id": "full", "label": "いっぱいの コップ", "cup": [100] }
+            {
+              "id": "tsutaeru",
+              "label": "先輩に すぐ 伝えた",
+              "icons": ["🧑‍💼", "💬"]
+            },
+            {
+              "id": "kiku",
+              "label": "お客さまに よく 聞いた",
+              "icons": ["🏢", "👂"]
+            }
           ],
-          "answer": "empty"
+          "answer": "kiku"
         }
       }
     ],

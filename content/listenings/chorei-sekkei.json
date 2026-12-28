@@ -113,17 +113,17 @@
           "options": [
             {
               "id": "sekkei",
-              "label": "設計書を 書く",
+              "label": "設計書を 書いた",
               "icons": ["📐", "📝"]
             },
             {
               "id": "miseru",
-              "label": "写真を 見せる",
+              "label": "写真を 見せた",
               "icons": ["🖼️", "🤝"]
             },
             {
               "id": "ticket",
-              "label": "予約の チケットを 作る",
+              "label": "予約の チケットを 作った",
               "icons": ["🎫", "✍️"]
             }
           ],
@@ -131,38 +131,38 @@
         }
       },
       {
-        "question": "あなたは、今日 何を しますか。",
-        "line": 3,
+        "question": "りささんは、今日 何を しますか。",
+        "line": 1,
         "picture": {
           "options": [
             {
-              "id": "sekkei",
-              "label": "設計書を 書く",
-              "icons": ["📐", "📝"]
-            },
-            {
-              "id": "ticket",
-              "label": "予約の チケットを 作る",
-              "icons": ["🎫", "✍️"]
-            },
-            {
               "id": "miseru",
-              "label": "写真を 見せる",
+              "label": "社長に 写真を 見せる",
               "icons": ["🖼️", "🤝"]
+            },
+            {
+              "id": "erabu",
+              "label": "店の 写真を 選ぶ",
+              "icons": ["🖼️", "👆"]
+            },
+            {
+              "id": "denwa",
+              "label": "小川店長に 電話する",
+              "icons": ["☎️", "🏬"]
             }
           ],
-          "answer": "sekkei"
+          "answer": "miseru"
         }
       },
       {
-        "question": "何を 使って 書きますか。",
+        "question": "設計書は、何を 使って 書きますか。",
         "line": 4,
         "picture": {
           "options": [
             {
               "id": "shashin",
-              "label": "写真",
-              "icons": ["📷"]
+              "label": "店の 写真",
+              "icons": ["🖼️"]
             },
             {
               "id": "card",
@@ -170,9 +170,9 @@
               "icons": ["🗂️"]
             },
             {
-              "id": "ongaku",
-              "label": "音楽",
-              "icons": ["🎵"]
+              "id": "ticket",
+              "label": "予約の チケット",
+              "icons": ["🎫"]
             }
           ],
           "answer": "card"
@@ -181,17 +181,17 @@
     ],
     "actions": [
       {
-        "question": "表に、時間が ありません。どう しますか。",
+        "question": "表に、予約できる 時間が まだ ありません。どう しますか。",
         "options": [
           {
-            "text": "好きな 時間を 書く。"
+            "text": "ほかの 店の 時間を 見て、書く。"
           },
           {
             "text": "小川店長に 聞く。",
             "correct": true
           },
           {
-            "text": "何も 言わないで 作る。"
+            "text": "ヘンディさんに 決めて もらう。"
           }
         ],
         "ok": "正解です。足りない 所は、聞いて 決めます。",

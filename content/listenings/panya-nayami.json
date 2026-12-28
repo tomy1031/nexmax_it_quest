@@ -116,27 +116,27 @@
     ],
     "questions": [
       {
-        "question": "昨日、パンは どう なりましたか。",
-        "line": 2,
+        "question": "店長は、前の 日に 何を 知りたいですか。",
+        "line": 7,
         "picture": {
           "options": [
             {
-              "id": "urikire",
-              "label": "全部 売れた",
-              "icons": ["🥐", "➡️", "0️⃣"]
+              "id": "tenki",
+              "label": "次の 日の 天気",
+              "icons": ["☔", "❓"]
             },
             {
-              "id": "nokoru",
-              "label": "残った",
-              "icons": ["🥐", "🥐", "🥐"]
+              "id": "kazu",
+              "label": "次の 日に 作る 数",
+              "icons": ["🥐", "🔢", "❓"]
             },
             {
-              "id": "kogeru",
-              "label": "こげた",
-              "icons": ["🔥", "🥐"]
+              "id": "yoyaku",
+              "label": "予約した 人の 名前",
+              "icons": ["📝", "👤", "❓"]
             }
           ],
-          "answer": "nokoru"
+          "answer": "kazu"
         }
       }
     ],

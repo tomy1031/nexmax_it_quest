@@ -123,11 +123,23 @@
         "line": 3,
         "picture": {
           "options": [
-            { "id": "b", "label": "給与と 有給が 先", "icons": ["💰", "🌴", "🥇"] },
-            { "id": "a", "label": "シフトと 時間の 記録が 先", "icons": ["📅", "📒", "🥇"] },
-            { "id": "c", "label": "色が 先", "icons": ["🎨", "🥇"] }
+            {
+              "id": "kyuyo",
+              "label": "給与の 計算",
+              "icons": ["💰", "🧮"]
+            },
+            {
+              "id": "shift",
+              "label": "シフトと 実績",
+              "icons": ["📅", "📒"]
+            },
+            {
+              "id": "yukyu",
+              "label": "有給の 管理",
+              "icons": ["🌴", "🗂️"]
+            }
           ],
-          "answer": "a"
+          "answer": "shift"
         }
       }
     ],

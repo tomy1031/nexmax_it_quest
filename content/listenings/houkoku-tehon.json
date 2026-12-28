@@ -89,27 +89,27 @@
     ],
     "questions": [
       {
-        "question": "テストは、どう なりましたか。",
-        "line": 1,
+        "question": "バグは、いくつ ありましたか。",
+        "line": 3,
         "picture": {
           "options": [
             {
-              "id": "owatta",
-              "label": "終わった",
-              "icons": ["🧪", "✅"]
+              "id": "b1",
+              "label": "1つ",
+              "icons": ["🐛", "1️⃣"]
             },
             {
-              "id": "mada",
-              "label": "まだ 終わって いない",
-              "icons": ["🧪", "⏳"]
+              "id": "b20",
+              "label": "20",
+              "icons": ["🐛", "2️⃣0️⃣"]
             },
             {
-              "id": "wasureta",
-              "label": "忘れた",
-              "icons": ["🧪", "❓"]
+              "id": "b0",
+              "label": "0",
+              "icons": ["🐛", "0️⃣"]
             }
           ],
-          "answer": "owatta"
+          "answer": "b0"
         }
       }
     ],

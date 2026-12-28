@@ -477,7 +477,8 @@ export async function runStage3(
           ).toHaveCount(0, { timeout: 8000 });
           await expect(page.getByTestId("research-verdict")).toHaveAttribute("data-ok", "false");
           await page.screenshot({ path: `${SHOTS}/stage3-research-01-ng.png` });
-          await page.getByTestId("research-block-what").click();
+          await page.getByTestId("research-page-shops").click();
+          await page.getByTestId("research-block-names").click();
           await expect(
             page.locator('[data-testid="research-verdict"][data-ok="true"]'),
           ).toHaveCount(0, { timeout: 8000 });

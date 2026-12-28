@@ -302,6 +302,11 @@ test("はじめての 給料明細の ステージを 最初から 最後まで 
         await page.screenshot({ path: `${SHOTS}/kyuryo-choice-${choices}.png` });
         await page.getByTestId("choice-0").click();
         await page.waitForTimeout(500);
+        // 「思いますか」は 予想の 問い。どれを 選んでも 判定は 出ないで、話が 進む
+        if (key.endsWith("思いますか。")) {
+          expect((await play(page)).verdict).toBeFalsy();
+          continue;
+        }
         expect((await play(page)).verdict?.ok).toBe(false);
         await page.screenshot({ path: `${SHOTS}/kyuryo-choice-${choices}-wrong.png` });
       } else {

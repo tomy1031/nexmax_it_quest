@@ -96,31 +96,7 @@
     ],
     "questions": [
       {
-        "question": "席を 立つ とき、何を しますか。",
-        "line": 1,
-        "picture": {
-          "options": [
-            {
-              "id": "ake",
-              "label": "画面が 開いた まま",
-              "icons": ["🖥️", "👀"]
-            },
-            {
-              "id": "denwa",
-              "label": "電話を する",
-              "image": "/img/words/denwa.webp"
-            },
-            {
-              "id": "rokku",
-              "label": "画面を ロックする",
-              "image": "/img/words/rokku.webp"
-            }
-          ],
-          "answer": "rokku"
-        }
-      },
-      {
-        "question": "紙は、どこに 入れますか。",
+        "question": "仕事の 紙は、どう しますか。",
         "line": 2,
         "picture": {
           "options": [
@@ -130,65 +106,41 @@
               "icons": ["📄", "🗄️"]
             },
             {
-              "id": "gomi",
-              "label": "ごみ箱に 捨てる",
-              "icons": ["📄", "🗑️"]
+              "id": "tsukue",
+              "label": "机の 上に まとめる",
+              "icons": ["📄", "🪑"]
             },
             {
-              "id": "tsukue",
-              "label": "机の 上に 置く",
-              "icons": ["📄", "🪑"]
+              "id": "shredder",
+              "label": "シュレッダーに かける",
+              "icons": ["📄", "✂️"]
             }
           ],
           "answer": "hikidashi"
         }
       },
       {
-        "question": "怪しい メールは、どう しますか。",
+        "question": "怪しい メールは、いつ 言いますか。",
         "line": 3,
         "picture": {
           "options": [
             {
-              "id": "osu",
-              "label": "怪しい メールの 中を 押す",
-              "icons": ["📧", "⚠️", "👆"]
+              "id": "shiraberu",
+              "label": "自分で 調べた あと",
+              "icons": ["📧", "🔍", "🗣️"]
             },
             {
-              "id": "kesu",
-              "label": "だまって 消す",
-              "icons": ["📧", "🤐", "🗑️"]
+              "id": "owari",
+              "label": "1日の 終わりに、まとめて",
+              "icons": ["📧", "🌙", "🗣️"]
             },
             {
-              "id": "iu",
-              "label": "怪しい メールを すぐ 言う",
-              "icons": ["📧", "⚠️", "🗣️"]
+              "id": "sugu",
+              "label": "すぐ",
+              "icons": ["📧", "⚡", "🗣️"]
             }
           ],
-          "answer": "iu"
-        }
-      },
-      {
-        "question": "お客さまの データは、どう しますか。",
-        "line": 5,
-        "picture": {
-          "options": [
-            {
-              "id": "mochidasu",
-              "label": "データを 外に 持って いく",
-              "image": "/img/words/mochidasu.webp"
-            },
-            {
-              "id": "dasanai",
-              "label": "データを 外に 出さない",
-              "icons": ["💾", "🏢", "🔒"]
-            },
-            {
-              "id": "okuru",
-              "label": "データを 友だちに 送る",
-              "icons": ["💾", "📨", "🧑‍🤝‍🧑"]
-            }
-          ],
-          "answer": "dasanai"
+          "answer": "sugu"
         }
       }
     ],

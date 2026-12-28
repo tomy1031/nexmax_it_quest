@@ -426,34 +426,10 @@
           "pose": "guide"
         },
         {
-          "t": "choice",
-          "prompt": "自分の 名字を さがして みましょう。ありましたか。",
-          "options": [
-            {
-              "text": "ありません。",
-              "correct": true,
-              "then": [
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "text": "はい。ここは 日本の 名字だけです。",
-                  "pose": "guide"
-                }
-              ]
-            },
-            {
-              "text": "漢字が 読めなくて、分かりません。",
-              "correct": true,
-              "then": [
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "text": "ここは 日本の 名字だけです。だいじょうぶ。",
-                  "pose": "guide"
-                }
-              ]
-            }
-          ]
+          "t": "say",
+          "who": "nexmax",
+          "text": "ここに あるのは、日本の 名字だけです。",
+          "pose": "guide"
         },
         {
           "t": "unfocus"

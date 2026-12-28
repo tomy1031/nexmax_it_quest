@@ -105,9 +105,9 @@
         "picture": {
           "options": [
             {
-              "id": "kagi",
-              "label": "鍵が 無い",
-              "icons": ["🔑", "🙅"]
+              "id": "mitsumori",
+              "label": "見積もりが できない",
+              "icons": ["🧾", "🙅"]
             },
             {
               "id": "heya",
@@ -115,9 +115,9 @@
               "icons": ["🚪", "👥", "🙅"]
             },
             {
-              "id": "jikan",
-              "label": "時間が 無い",
-              "icons": ["🕒", "🙅"]
+              "id": "kyaku",
+              "label": "お客さまに 会えない",
+              "icons": ["🏢", "🤝", "🙅"]
             }
           ],
           "answer": "heya"
