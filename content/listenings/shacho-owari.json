@@ -117,32 +117,7 @@
         "en": "to grow, to raise"
       }
     ],
-    "questions": [
-      {
-        "question": "受託では、何を して 信頼が ふえましたか。",
-        "line": 4,
-        "picture": {
-          "options": [
-            {
-              "id": "kimeru",
-              "label": "自分で 決めた",
-              "icons": ["🙋", "✅"]
-            },
-            {
-              "id": "tsutaeru",
-              "label": "先輩に すぐ 伝えた",
-              "icons": ["🧑‍💼", "💬"]
-            },
-            {
-              "id": "kiku",
-              "label": "お客さまに よく 聞いた",
-              "icons": ["🏢", "👂"]
-            }
-          ],
-          "answer": "kiku"
-        }
-      }
-    ],
+    "questions": [],
     "actions": []
   },
   "memo": {

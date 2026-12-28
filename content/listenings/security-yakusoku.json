@@ -94,57 +94,26 @@
         "en": "drawer"
       }
     ],
-    "questions": [
+    "questions": [],
+    "actions": [
       {
-        "question": "仕事の 紙は、どう しますか。",
-        "line": 2,
-        "picture": {
-          "options": [
-            {
-              "id": "hikidashi",
-              "label": "引き出しに 入れる",
-              "icons": ["📄", "🗄️"]
-            },
-            {
-              "id": "tsukue",
-              "label": "机の 上に まとめる",
-              "icons": ["📄", "🪑"]
-            },
-            {
-              "id": "shredder",
-              "label": "シュレッダーに かける",
-              "icons": ["📄", "✂️"]
-            }
-          ],
-          "answer": "hikidashi"
-        }
-      },
-      {
-        "question": "怪しい メールは、いつ 言いますか。",
-        "line": 3,
-        "picture": {
-          "options": [
-            {
-              "id": "shiraberu",
-              "label": "自分で 調べた あと",
-              "icons": ["📧", "🔍", "🗣️"]
-            },
-            {
-              "id": "owari",
-              "label": "1日の 終わりに、まとめて",
-              "icons": ["📧", "🌙", "🗣️"]
-            },
-            {
-              "id": "sugu",
-              "label": "すぐ",
-              "icons": ["📧", "⚡", "🗣️"]
-            }
-          ],
-          "answer": "sugu"
-        }
+        "question": "怪しい メールの リンクを 押しました。どう しますか。",
+        "options": [
+          {
+            "text": "パスワードを 変えてから、先輩に 言う。"
+          },
+          {
+            "text": "すぐ 先輩に 言う。",
+            "correct": true
+          },
+          {
+            "text": "自分で 調べて、だいじょうぶなら 言わない。"
+          }
+        ],
+        "ok": "正解です。早く 言うと、会社が すぐ 止められます。",
+        "ng": "不正解です。はじめに 言います。早いと、会社が すぐ 止められます。"
       }
-    ],
-    "actions": []
+    ]
   },
   "memo": {
     "id": "kiku-security-yakusoku",

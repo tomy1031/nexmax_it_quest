@@ -1119,32 +1119,6 @@
       ]
     },
     {
-      "id": "matsuri-hanabi",
-      "icon": "🎆",
-      "title": "花火の 遠さを 計算する",
-      "steps": [
-        {
-          "kind": "number",
-          "id": "kyori",
-          "lead": "音は、1秒に だいたい 340m 進みます。",
-          "ask": "花火まで、だいたい 何mですか。",
-          "unit": "m",
-          "answer": 1020,
-          "fix": "不正解。音は 3秒で 届きました。もう 1回 計算しましょう。",
-          "shiki": "340 × 3",
-          "ok": "正解！ 花火まで、だいたい 1,020mです。",
-          "ladder": {
-            "words": ["byou", "oto"],
-            "look": {
-              "target": "marine-input",
-              "text": "上の 文の 340と 3を 使います。"
-            },
-            "near": "音は、花火から 3秒 かかりました。"
-          }
-        }
-      ]
-    },
-    {
       "id": "bonenkai-henji",
       "icon": "🍲",
       "title": "忘年会の 返事を 書く",

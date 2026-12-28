@@ -97,56 +97,7 @@
         "en": "matcha"
       }
     ],
-    "questions": [
-      {
-        "question": "山本社長は、前に どこで 抹茶を 出しましたか。",
-        "line": 0,
-        "picture": {
-          "options": [
-            {
-              "id": "jp",
-              "label": "日本の 青山",
-              "icons": ["🗼", "🍵"]
-            },
-            {
-              "id": "kh",
-              "label": "カンボジア",
-              "icons": ["🌴", "🍵"]
-            },
-            {
-              "id": "pp",
-              "label": "プノンペンの 新しい 店",
-              "icons": ["🏪", "🍵"]
-            }
-          ],
-          "answer": "kh"
-        }
-      },
-      {
-        "question": "学生さんは、何と 言いましたか。",
-        "line": 2,
-        "picture": {
-          "options": [
-            {
-              "id": "nigai",
-              "label": "少し 苦い",
-              "icons": ["💬", "🍵", "😖"]
-            },
-            {
-              "id": "mata",
-              "label": "また 飲みたい",
-              "icons": ["💬", "🍵", "🔁"]
-            },
-            {
-              "id": "tsukuru",
-              "label": "作り方を 知りたい",
-              "icons": ["💬", "🍵", "❓"]
-            }
-          ],
-          "answer": "mata"
-        }
-      }
-    ],
+    "questions": [],
     "actions": [
       {
         "question": "この 話を、ページの どこに 書きますか。",

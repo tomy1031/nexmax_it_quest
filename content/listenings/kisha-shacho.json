@@ -93,32 +93,7 @@
         "en": "secret"
       }
     ],
-    "questions": [
-      {
-        "question": "次は、どんな 仕事ですか。",
-        "line": 4,
-        "picture": {
-          "options": [
-            {
-              "id": "mamoru",
-              "label": "会社の 秘密を 守る 仕事",
-              "icons": ["🏢", "🔒"]
-            },
-            {
-              "id": "kiku",
-              "label": "お客さまの 話を 聞く 仕事",
-              "icons": ["🏢", "👂"]
-            },
-            {
-              "id": "kaku",
-              "label": "良かった ことを 書く 仕事",
-              "icons": ["👍", "✍️"]
-            }
-          ],
-          "answer": "kiku"
-        }
-      }
-    ],
+    "questions": [],
     "actions": []
   },
   "memo": {

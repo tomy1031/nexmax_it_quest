@@ -93,32 +93,7 @@
         "en": "story"
       }
     ],
-    "questions": [
-      {
-        "question": "お金を はらわないで 見られる 物は、どれですか。",
-        "line": 3,
-        "picture": {
-          "options": [
-            {
-              "id": "chizu",
-              "label": "町の 地図",
-              "icons": ["🗺️"]
-            },
-            {
-              "id": "ichi",
-              "label": "1つ目の 物語",
-              "icons": ["📖", "1️⃣"]
-            },
-            {
-              "id": "zenbu",
-              "label": "全部の 物語",
-              "icons": ["📖", "📖", "📖"]
-            }
-          ],
-          "answer": "ichi"
-        }
-      }
-    ],
+    "questions": [],
     "actions": []
   },
   "memo": {

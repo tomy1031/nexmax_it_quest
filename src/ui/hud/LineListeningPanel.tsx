@@ -487,12 +487,16 @@ function WholeRun({
             <li>
               <StepChip n={1} /> <RubyText text={t("lines.introStep1")} />
             </li>
-            <li>
-              <StepChip n={2} /> <RubyText text={t("lines.introStep2", { n: lines.unlockRate })} />
-            </li>
+            {lines.questions.length > 0 && (
+              <li>
+                <StepChip n={2} />{" "}
+                <RubyText text={t("lines.introStep2", { n: lines.unlockRate })} />
+              </li>
+            )}
             {lines.actions.length > 0 && (
               <li>
-                <StepChip n={3} /> <RubyText text={t("lines.introStep3")} />
+                <StepChip n={lines.questions.length > 0 ? 3 : 2} />{" "}
+                <RubyText text={t("lines.introStep3")} />
               </li>
             )}
           </ol>
@@ -503,7 +507,7 @@ function WholeRun({
               onClick={() => {
                 const next = nextStep(lines, whole);
                 // 問題の とちゅうで やめた 人は、その 問題から（まだなら 聞く 所から）
-                const started = Object.keys(whole.questions ?? {}).length > 0;
+                const started = Object.keys({ ...whole.questions, ...whole.actions }).length > 0;
                 setStep(started && next.phase !== "finish" ? next : { phase: "hear" });
                 if (!started || next.phase === "finish") void play(0);
               }}
@@ -614,7 +618,11 @@ function WholeRun({
             data-at={step.at}
           >
             <div className="flex flex-wrap items-center gap-2">
-              <StageTabs phase={step.phase} hasAction={lines.actions.length > 0} />
+              <StageTabs
+                phase={step.phase}
+                hasQuestion={lines.questions.length > 0}
+                hasAction={lines.actions.length > 0}
+              />
               <span className="text-cocoa text-sm font-extrabold" data-testid="lines-question-no">
                 {t("lines.step", {
                   n: step.at + 1,
@@ -753,7 +761,11 @@ function WholeRun({
             data-testid="lines-stage-hear"
           >
             <div className="flex flex-wrap items-center gap-2">
-              <StageTabs phase="hear" hasAction={lines.actions.length > 0} />
+              <StageTabs
+                phase="hear"
+                hasQuestion={lines.questions.length > 0}
+                hasAction={lines.actions.length > 0}
+              />
               <Challenge lines={lines} />
             </div>
             <Script
@@ -909,17 +921,20 @@ function StepChip({ n }: { n: 1 | 2 | 3 }) {
 /** ①②③ の どこに いるか（いまの 段だけ 色を こく）。 */
 function StageTabs({
   phase,
+  hasQuestion,
   hasAction,
 }: {
   phase: "hear" | "question" | "action";
+  hasQuestion: boolean;
   hasAction: boolean;
 }) {
-  const at = phase === "hear" ? 1 : phase === "question" ? 2 : 3;
-  const tabs: { n: 1 | 2 | 3; key: UiKey }[] = [
-    { n: 1, key: "lines.stage1" },
-    { n: 2, key: "lines.stage2" },
-    ...(hasAction ? [{ n: 3 as const, key: "lines.stage3" as UiKey }] : []),
+  const keys: { phase: typeof phase; key: UiKey }[] = [
+    { phase: "hear", key: "lines.stage1" },
+    ...(hasQuestion ? [{ phase: "question" as const, key: "lines.stage2" as UiKey }] : []),
+    ...(hasAction ? [{ phase: "action" as const, key: "lines.stage3" as UiKey }] : []),
   ];
+  const tabs = keys.map((x, i) => ({ n: i + 1, key: x.key }));
+  const at = keys.findIndex((x) => x.phase === phase) + 1;
   return (
     <div className="flex items-center gap-1.5">
       {tabs.map((x, k) => (

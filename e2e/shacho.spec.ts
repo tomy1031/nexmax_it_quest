@@ -132,7 +132,6 @@ test("社長の 話: 全体の 50％を こえて 問題へ。コップに 水�
   await passListening(page, "shacho-speech", {
     shots: `${SHOTS}/shacho`,
     half: true,
-    wrong: 0,
   });
   // 水が 入って いる（問題・100％に なった 文）
   const level = Number(await page.getByTestId("trust-cup").getAttribute("data-level"));
@@ -165,12 +164,8 @@ test("社長の 話: 全体の 50％を こえて 問題へ。コップに 水�
   expect(all.kind).toBe("listen");
   expect(all.result).toBe("part");
   expect(all.answer).toMatch(/^\d+% \| [\d ]+ \| ぬぬぬ/);
-  // ② 中身の 問題（1問目は 不正解）。行動の 問題は 無い
-  const resultOf = (k: string) =>
-    mine.find((r) => r.item_id === `listen:shacho-speech:${k}`)!.result;
-  expect(resultOf("question:0")).toBe("ng");
-  expect(resultOf("question:1")).toBe("ok");
-  expect(mine.some((r) => r.item_id.includes(":action:"))).toBe(false);
+  // ② 選ぶ 問題は 無い（聞いて 打つ ことと、すぐ あとの 会話が 中心。2026-12-28）
+  expect(mine.some((r) => /:(question|action):/.test(r.item_id))).toBe(false);
   expect(mine.every((r) => r.stage_id === "stage1" && r.section_id === "s15-shacho")).toBe(true);
 
   // 先生の 画面（にせの DB の クラスの 答えに 入れて 読む）
@@ -261,9 +256,7 @@ test("社長の 話: 先生の パスワードで 問題を 開ける（ちが�
   await expect(page2.getByTestId("lines-key-open")).toHaveCount(0);
   await page2.screenshot({ path: `${SHOTS}/shacho-13-key-ok.png` });
   await page2.getByTestId("lines-to-questions").click();
-  await expect(page2.getByTestId("lines-stage-question")).toBeVisible();
-  await page2.locator("[data-testid^=lines-picture-][data-correct]").click();
-  await expect(page2.getByTestId("work-ok")).toBeVisible();
+  await expect(page2.getByTestId("lines-finish")).toBeVisible();
   expect(errors).toEqual([]);
 });
 

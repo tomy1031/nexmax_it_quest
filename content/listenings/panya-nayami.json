@@ -114,32 +114,7 @@
         "en": "reservation"
       }
     ],
-    "questions": [
-      {
-        "question": "店長は、前の 日に 何を 知りたいですか。",
-        "line": 7,
-        "picture": {
-          "options": [
-            {
-              "id": "tenki",
-              "label": "次の 日の 天気",
-              "icons": ["☔", "❓"]
-            },
-            {
-              "id": "kazu",
-              "label": "次の 日に 作る 数",
-              "icons": ["🥐", "🔢", "❓"]
-            },
-            {
-              "id": "yoyaku",
-              "label": "予約した 人の 名前",
-              "icons": ["📝", "👤", "❓"]
-            }
-          ],
-          "answer": "kazu"
-        }
-      }
-    ],
+    "questions": [],
     "actions": []
   },
   "memo": {

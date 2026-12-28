@@ -68,14 +68,16 @@ describe("食べ物ずかんの「調べる」（居酒屋・コンビニの 料
   const foods = foodsFile.parse(foodsJson).foods;
   const sites = new Set(researchFile.parse(researchJson).sites.map((s) => s.id));
 
-  it("えだまめ・からあげ・やきとり・おにぎりに 調べる サイトが あり、質問は 3つ", () => {
+  it("えだまめ・からあげ・やきとり・おにぎりに 調べる サイトが あり、食べる とき・たのむ ときに 使う 質問が ある", () => {
     for (const id of ["edamame", "izakaya-karaage", "karaage", "yakitori", "onigiri"]) {
       const food = foods.find((f) => f.id === id)!;
       expect(sites.has(`food-${researchKey(food)}`), id).toBe(true);
     }
     for (const id of ["food-edamame", "food-karaage", "food-yakitori", "food-onigiri"]) {
       const site = researchFile.parse(researchJson).sites.find((s) => s.id === id)!;
-      expect(site.questions, id).toHaveLength(3);
+      expect(site.questions.length, id).toBeGreaterThanOrEqual(1);
+      const blocks = new Set(site.pages.flatMap((p) => p.blocks.map((b) => b.id)));
+      for (const q of site.questions) expect(blocks.has(q.answer ?? ""), q.id).toBe(true);
     }
   });
 

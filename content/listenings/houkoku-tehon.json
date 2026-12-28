@@ -87,32 +87,7 @@
         "en": "safely, without problems"
       }
     ],
-    "questions": [
-      {
-        "question": "バグは、いくつ ありましたか。",
-        "line": 3,
-        "picture": {
-          "options": [
-            {
-              "id": "b1",
-              "label": "1つ",
-              "icons": ["🐛", "1️⃣"]
-            },
-            {
-              "id": "b20",
-              "label": "20",
-              "icons": ["🐛", "2️⃣0️⃣"]
-            },
-            {
-              "id": "b0",
-              "label": "0",
-              "icons": ["🐛", "0️⃣"]
-            }
-          ],
-          "answer": "b0"
-        }
-      }
-    ],
+    "questions": [],
     "actions": [
       {
         "question": "ヘンディさんは、どんな 順番で 話しましたか。",

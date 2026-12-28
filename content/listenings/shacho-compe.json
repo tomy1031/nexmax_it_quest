@@ -120,32 +120,7 @@
         "en": "reason"
       }
     ],
-    "questions": [
-      {
-        "question": "社長は 2つ目に、何を 見ますか。",
-        "line": 3,
-        "picture": {
-          "options": [
-            {
-              "id": "nedan",
-              "label": "値段だけ",
-              "icons": ["💴"]
-            },
-            {
-              "id": "riyu",
-              "label": "値段と その 理由",
-              "icons": ["💴", "➕", "❓"]
-            },
-            {
-              "id": "kazu",
-              "label": "売れる 数",
-              "icons": ["📊"]
-            }
-          ],
-          "answer": "riyu"
-        }
-      }
-    ],
+    "questions": [],
     "actions": [
       {
         "question": "「だれが 買いますか。」と 聞かれました。どう 答えますか。",

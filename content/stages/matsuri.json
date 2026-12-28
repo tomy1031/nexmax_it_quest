@@ -817,66 +817,10 @@
           "ms": 5600
         },
         {
-          "t": "choice",
-          "prompt": "光ってから 音まで、何秒でしたか。",
-          "options": [
-            {
-              "text": "1秒ぐらい",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。音は、もっと あとに 来ました。もう 1回 数えましょう。"
-                },
-                {
-                  "t": "fx",
-                  "id": "hanabi-1"
-                },
-                {
-                  "t": "pause",
-                  "ms": 5600
-                }
-              ]
-            },
-            {
-              "text": "3秒ぐらい",
-              "correct": true
-            },
-            {
-              "text": "10秒ぐらい",
-              "then": [
-                {
-                  "t": "verdict",
-                  "ok": false,
-                  "text": "不正解。もっと 早く 音が 来ました。もう 1回 数えましょう。"
-                },
-                {
-                  "t": "fx",
-                  "id": "hanabi-1"
-                },
-                {
-                  "t": "pause",
-                  "ms": 5600
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "t": "verdict",
-          "ok": true,
-          "text": "正解！ 3秒ぐらいです。"
-        },
-        {
           "t": "say",
           "who": "nexmax",
           "pose": "listen",
           "text": "音の 秒で、花火の 遠さが 分かります。"
-        },
-        {
-          "t": "panel",
-          "id": "kurashi",
-          "mode": "matsuri-hanabi"
         },
         {
           "t": "tip",

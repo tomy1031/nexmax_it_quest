@@ -42,13 +42,13 @@ describe("各所の 聞く 練習の 教材", () => {
   );
 
   it.each(PRACTICES.filter((f) => f.id !== "shacho-speech").map((f) => [f.id, f] as const))(
-    "%s: 5〜8文・30字まで・中身の 問題は 1つ から・「どうする？」は 2問まで",
+    "%s: 5〜8文・30字まで・問題は 仕事に 使う ことだけ（合わせて 0〜3問）・「どうする？」は 2問まで",
     (_, f) => {
       expect(f.script.length).toBeGreaterThanOrEqual(5);
       expect(f.script.length).toBeLessThanOrEqual(8);
       for (const l of f.script) expect([...l.text].length, l.text).toBeLessThanOrEqual(30);
       expect(f.lines.actions.length).toBeLessThanOrEqual(2);
-      expect(f.lines.questions.length).toBeGreaterThanOrEqual(1);
+      expect(f.lines.questions.length + f.lines.actions.length).toBeLessThanOrEqual(3);
     },
   );
 
@@ -122,8 +122,9 @@ describe("朝礼は 本物の 朝礼（だれが 何を した・自分の 仕�
       const text = f.script.map((l) => l.text).join("");
       expect(text, f.id).toMatch(/昨日|先週/);
       expect(text, f.id).toMatch(/今日|今週/);
-      const asks = f.lines.questions.map((q) => q.question).join("");
-      expect(asks, f.id).toMatch(/(?:さん|あなた)は、|あなたの/);
+      // 自分の 仕事が 分かったか、聞いた ことで 次に 何を するかを 聞く（2026-12-28）
+      const asks = [...f.lines.questions, ...f.lines.actions].map((q) => q.question).join("");
+      expect(asks, f.id).toMatch(/あなたは、|あなたの|何を しますか|どう しますか/);
     }
   });
   it("配属の 日の 手本の ほかは、自分（あなた）の 仕事が 出る", () => {

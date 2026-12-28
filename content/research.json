@@ -171,22 +171,10 @@
       ],
       "questions": [
         {
-          "id": "q-made",
-          "ask": "納豆は 何から 作りますか。",
-          "answer": "made",
-          "memo": "大豆から 作る"
-        },
-        {
-          "id": "q-when",
-          "ask": "いつ 食べる 人が 多いですか。",
-          "answer": "when",
-          "memo": "朝ごはんに 食べる"
-        },
-        {
-          "id": "q-where",
-          "ask": "どこの 納豆が 有名ですか。",
-          "answer": "mito",
-          "memo": "水戸が 有名"
+          "id": "q-how",
+          "ask": "食べる 前に、何を しますか。",
+          "answer": "mix",
+          "memo": "しょうゆを 入れて、よく まぜる"
         }
       ],
       "memoTitle": "納豆を 調べた メモ",
@@ -263,22 +251,16 @@
       ],
       "questions": [
         {
-          "id": "q-made",
-          "ask": "梅の 実を 何に つけますか。",
-          "answer": "made",
-          "memo": "塩に つける"
+          "id": "q-how",
+          "ask": "1回に、何個 食べますか。",
+          "answer": "one",
+          "memo": "1回に 1つで 十分"
         },
         {
-          "id": "q-how",
+          "id": "q-long",
           "ask": "買ったら、すぐ 食べないと だめですか。",
           "answer": "long",
           "memo": "長い 間、置いて おける"
-        },
-        {
-          "id": "q-where",
-          "ask": "どこの 梅干しが 有名ですか。",
-          "answer": "waka",
-          "memo": "和歌山が 有名"
         }
       ],
       "memoTitle": "梅干しを 調べた メモ",
@@ -354,12 +336,6 @@
         }
       ],
       "questions": [
-        {
-          "id": "q-what",
-          "ask": "日本の 卵は、洗って ありますか。",
-          "answer": "safe",
-          "memo": "生で 食べる ために、洗って 調べて いる"
-        },
         {
           "id": "q-shoyu",
           "ask": "卵の ほかに、何を かけますか。",
@@ -447,22 +423,10 @@
       ],
       "questions": [
         {
-          "id": "q-made",
-          "ask": "えだまめは、何の 豆ですか。",
-          "answer": "made",
-          "memo": "若い 大豆"
-        },
-        {
-          "id": "q-taste",
-          "ask": "どんな 味ですか。",
-          "answer": "taste",
-          "memo": "少し しおからくて、あまい"
-        },
-        {
-          "id": "q-when",
-          "ask": "居酒屋で、いつ たのむ 人が 多いですか。",
-          "answer": "izakaya",
-          "memo": "最初に たのむ"
+          "id": "q-shell",
+          "ask": "外の さやも 食べますか。",
+          "answer": "shell",
+          "memo": "さやは 食べない"
         }
       ],
       "memoTitle": "えだまめを 調べた メモ",
@@ -539,22 +503,10 @@
       ],
       "questions": [
         {
-          "id": "q-made",
+          "id": "q-lemon",
           "ask": "レモンは、必ず かけますか。",
           "answer": "lemon",
           "memo": "かける 人も いる（自由）"
-        },
-        {
-          "id": "q-taste",
-          "ask": "どんな 味が しますか。",
-          "answer": "taste",
-          "memo": "しょうゆや にんにくの 味"
-        },
-        {
-          "id": "q-when",
-          "ask": "お昼に、何に よく 入れますか。",
-          "answer": "bento",
-          "memo": "お弁当に 入れる"
         }
       ],
       "memoTitle": "からあげを 調べた メモ",
@@ -631,22 +583,16 @@
       ],
       "questions": [
         {
-          "id": "q-made",
-          "ask": "「ねぎま」は、何と 何ですか。",
-          "answer": "negima",
-          "memo": "とり肉と ねぎ"
-        },
-        {
           "id": "q-taste",
-          "ask": "味は、何と 何から 選びますか。",
+          "ask": "店の 人に、味を 言います。何と 何から 選びますか。",
           "answer": "choose",
           "memo": "たれか 塩"
         },
         {
-          "id": "q-when",
-          "ask": "仕事の あと、どこで 食べる 人が 多いですか。",
-          "answer": "after",
-          "memo": "仕事の あと、居酒屋で 食べる"
+          "id": "q-negima",
+          "ask": "「ねぎま」は、何と 何ですか。",
+          "answer": "negima",
+          "memo": "とり肉と ねぎ"
         }
       ],
       "memoTitle": "やきとりを 調べた メモ",
@@ -723,22 +669,10 @@
       ],
       "questions": [
         {
-          "id": "q-made",
+          "id": "q-open",
           "ask": "コンビニの おにぎりは、どう 開けますか。",
           "answer": "open",
           "memo": "番号の 順に 開ける"
-        },
-        {
-          "id": "q-taste",
-          "ask": "中に 入れる 魚は、何ですか。",
-          "answer": "inside",
-          "memo": "さけ（魚）や 梅干しを 入れる"
-        },
-        {
-          "id": "q-when",
-          "ask": "いつ 食べる 人が 多いですか。",
-          "answer": "lunch",
-          "memo": "お昼ごはん"
         }
       ],
       "memoTitle": "おにぎりを 調べた メモ",
@@ -815,22 +749,10 @@
       ],
       "questions": [
         {
-          "id": "q-made",
-          "ask": "1年の 中で、たこを 食べる 特別な 日が ありますか。",
-          "answer": "shogatsu",
-          "memo": "お正月に 食べる 人も いる"
-        },
-        {
-          "id": "q-taste",
-          "ask": "やわらかいですか。かたいですか。",
-          "answer": "taste",
-          "memo": "少し かたい"
-        },
-        {
-          "id": "q-when",
-          "ask": "たこが 入った 大阪の 食べ物は 何ですか。",
-          "answer": "takoyaki",
-          "memo": "たこ焼き"
+          "id": "q-how",
+          "ask": "店で、たこを たのみます。生で 食べる 料理は ありますか。",
+          "answer": "su",
+          "memo": "さしみで 食べる"
         }
       ],
       "memoTitle": "たこを 調べた メモ",
@@ -907,19 +829,13 @@
       ],
       "questions": [
         {
-          "id": "q-made",
-          "ask": "どこの うにが 有名ですか。",
-          "answer": "hokkaido",
-          "memo": "北海道が 有名"
+          "id": "q-price",
+          "ask": "店で たのむ 前に 見ます。高いですか。安いですか。",
+          "answer": "price",
+          "memo": "高い"
         },
         {
-          "id": "q-taste",
-          "ask": "どんな 味ですか。",
-          "answer": "taste",
-          "memo": "あまい・やわらかい"
-        },
-        {
-          "id": "q-when",
+          "id": "q-raw",
           "ask": "焼いて 食べますか。生で 食べますか。",
           "answer": "raw",
           "memo": "生で 食べる ことが 多い"
