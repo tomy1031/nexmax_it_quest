@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { buildTown } from "@/factory/town-backdrop";
+import { FLAT } from "@/factory/kit";
+import { clearLook, look } from "@/factory/look";
+import { floorMaterial, SURFACE_NAMES } from "@/factory/surface-atlas";
+import { useSettings } from "@/lib/store";
 import { LIGHT_SHADOW_TAPS } from "@/three/SceneShadows";
 
 /** 画面の 見た目の 底上げ（docs/design/28_画面の見た目の底上げ.md）。弱い PC の 負担が ふえない ように 見はる。 */
@@ -23,5 +27,54 @@ describe("場面の 見た目の 負担", () => {
     const chunk = THREE.ShaderChunk.shadowmap_pars_fragment.split("getPointShadow")[0];
     expect(chunk).toContain(LIGHT_SHADOW_TAPS);
     expect(chunk).not.toMatch(/float phi = interleavedGradientNoise/);
+  });
+});
+
+/** 3Dの 光と 空気（docs/design/33_3Dの光と空気.md）。three.js の 中身が 変わって 差しこみ口が 消えたら 気づく。 */
+describe("3Dの 光と 空気", () => {
+  // 画面カードの 無い PC の「かるい」の ふり（模様の 絵を 読みに 行かない）
+  const renderer = {
+    getContext: () => ({
+      getExtension: () => ({ UNMASKED_RENDERER_WEBGL: 1 }),
+      getParameter: () => "SwiftShader",
+    }),
+  } as unknown as THREE.WebGLRenderer;
+
+  function built(m: THREE.Material, lib: "basic" | "standard") {
+    useSettings.setState({ quality: "low" });
+    const from = THREE.ShaderLib[lib];
+    const shader = {
+      uniforms: {} as Record<string, THREE.IUniform>,
+      vertexShader: from.vertexShader,
+      fragmentShader: from.fragmentShader,
+    };
+    m.onBeforeCompile(shader as never, renderer);
+    return shader;
+  }
+
+  it("床の 絵は、足もとの かげ・明かり・うつりこみを 読む（どの 模様でも）", () => {
+    for (const surf of [null, ...SURFACE_NAMES]) {
+      const s = built(floorMaterial(new THREE.Texture(), surf), "basic");
+      for (const f of ["lookGround(vSurfP)", "lookPool(vSurfP)", "lookMirror(vSurfP"])
+        expect(s.fragmentShader, `${surf}`).toContain(f);
+      expect(s.uniforms.lookAo).toBe(look.lookAo);
+    }
+  });
+
+  it("工場の 部品は、日なたと 日かげ・うつりこみ・葉の ゆれを 持つ", () => {
+    const s = built(FLAT, "standard");
+    expect(s.fragmentShader).toContain("lookGround(wp)");
+    expect(s.fragmentShader).toContain("lookMirror(wp");
+    expect(s.fragmentShader).toContain("lookSunK");
+    expect(s.vertexShader).toContain("lookSway(transformed)");
+    expect(s.uniforms.lookEnv).toBe(look.lookEnv);
+  });
+
+  it("場面が 出る 前と、うつりこみを 作らない PC では、うつりこみの 計算を しない", () => {
+    clearLook();
+    expect(look.lookEnvAt.value.w).toBe(0);
+    expect(look.lookAoAt.value.w).toBe(0);
+    for (const lib of [floorMaterial(new THREE.Texture(), "stone")])
+      expect(built(lib, "basic").fragmentShader).toMatch(/lookEnvAt\.w;\s*if \(shine > 0\.01\)/);
   });
 });
