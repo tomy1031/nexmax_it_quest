@@ -99,7 +99,7 @@ export const GINKO_BLOCKS: Rect[] = [
 
 // ── 色 ──
 const WALL = "#f8f5ee";
-const FLOOR = "#f1ebde";
+const FLOOR = "#e0d2ba";
 const WOOD = "#c99a68";
 const WOOD_DARK = "#a87a4c";
 const STONE = "#efe9dc";
@@ -273,7 +273,7 @@ function front(): THREE.BufferGeometry[] {
 export function roomGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [
     box(ROOM_W, 0.1, ROOM_D, FLOOR, { pos: [0, -0.05, 0], surf: "stone" }),
-    box(ROOM_W, 0.1, ROOM_D, "#ffffff", { pos: [0, WALL_H + 0.05, 0], surf: null }),
+    box(ROOM_W, 0.1, ROOM_D, "#fffaf0", { pos: [0, WALL_H + 0.05, 0], surf: null }),
     box(ROOM_W, WALL_H, 0.2, WALL, { pos: [0, WALL_H / 2, -5.1] }),
     box(0.2, WALL_H, ROOM_D, WALL, { pos: [-7.1, WALL_H / 2, 0] }),
     box(0.2, WALL_H, ROOM_D, WALL, { pos: [7.1, WALL_H / 2, 0] }),

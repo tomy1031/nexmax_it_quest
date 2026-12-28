@@ -4,18 +4,19 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { JpProp } from "@/factory/jp-props";
 import { Prop } from "@/factory/props";
-import { SunbeamPatch, WallAoStrip, WoodFloor } from "@/factory/wood-texture";
+import { WallAoStrips, WoodFloor, type AoStripAt } from "@/factory/wood-texture";
 import { onFx } from "@/stages/events";
 import { FUDOSAN_LOOK } from "@/stages/life/fudosan-parts";
 import { usePlay } from "@/stages/play-store";
 import { frontDoor, shoes } from "@/stages/stage1/home-finishes";
+import { HomeLight } from "@/stages/stage1/home-light";
 import { HomeOutside } from "@/stages/stage1/home-outside";
 import { WindowView } from "@/stages/stage1/HomeScene";
 import { Chibi } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
-import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
 
 /**
@@ -34,6 +35,13 @@ const STAFF: V3 = [-0.12, 0, 0.9];
 const STAFF_BLOCK: Rect = { minX: -0.25, maxX: 0.35, minZ: 0.6, maxZ: 1.2 };
 const MIRROR: ArtItem[] = [
   { at: [3.162, 1.3, -1.25], size: [0.36, 0.5], yaw: -Math.PI / 2, crop: [0.1, 0.05, 0.9, 0.6] },
+];
+/** かべの 根元の かげ [x, z, 長さ, はば, 向き, こさ]。 */
+const AO_STRIPS: AoStripAt[] = [
+  [-0.65, -2.79, 5.1, 0.34, 0, 0.36],
+  [-3.19, -0.3, 5.0, 0.34, Math.PI / 2, 0.34],
+  [0.53, 0.45, 3.55, 0.28, -Math.PI / 2, 0.3],
+  [0.67, 0.45, 3.55, 0.28, Math.PI / 2, 0.28],
 ];
 const OUTLET: V3 = [0.36, 0.28, -2.785];
 
@@ -178,7 +186,7 @@ export function HeyaRoomScene() {
   );
   return (
     <>
-      <Lights preset="room" />
+      <HomeLight time="day" empty />
       <HomeOutside />
       <mesh geometry={room} material={FLAT} />
       <mesh geometry={outlet} material={FLAT} raycast={() => null} />
@@ -194,30 +202,9 @@ export function HeyaRoomScene() {
         position={[1.25, 0.001, -0.3]}
         repeat={[0.8, 2.6]}
       />
-      <WallAoStrip
-        position={[-0.65, -2.79]}
-        length={5.1}
-        depth={0.34}
-        rotationY={0}
-        opacity={0.36}
-      />
-      <WallAoStrip
-        position={[-3.19, -0.3]}
-        length={5.0}
-        depth={0.34}
-        rotationY={Math.PI / 2}
-        opacity={0.34}
-      />
-      {/* 窓から 入る 日（日当たり） */}
-      <SunbeamPatch
-        position={[-0.45, -1.15]}
-        size={[2.65, 3.1]}
-        rotationY={-0.18}
-        color="#fff3da"
-        opacity={0.24}
-      />
+      <WallAoStrips at={AO_STRIPS} />
       <WalkSurface size={[6.4, 5.0]} center={[0, -0.3]} />
-      <WindowView rain={false} />
+      <WindowView rain={false} lace={false} />
       <ArtQuads name="home-mirror" items={MIRROR} />
       <Prop url="home/kitchen" position={[0.86, 0, 1.0]} rotationY={Math.PI / 2} scale={0.85} />
       <Prop url="home/toilet" position={[2.95, 0, -0.2]} rotationY={-Math.PI / 2} />

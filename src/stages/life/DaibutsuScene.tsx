@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { artGeometry } from "@/factory/art";
+import { Falling } from "@/factory/atmosphere";
 import { block, box, cyl, FLAT, merge, paint, ring, shade } from "@/factory/kit";
 import type { SurfaceName } from "@/factory/surface-atlas";
 import { AR_RUBY } from "@/factory/text-canvas";
@@ -14,12 +15,14 @@ import { fitRuby } from "@/stages/life/weekend-draw";
 import { PanelRows, TextPanel } from "@/stages/life/weekend-parts";
 import { usePlay } from "@/stages/play-store";
 import { HALO, pool, random, softArt, type Parts } from "@/stages/travel-art/drawing";
+import { TreeRays } from "@/stages/travel-art/light";
+import { type SunBeam } from "@/stages/travel-art/sun";
 import { Surface } from "@/stages/travel-art/surfaces";
 import { Chibi } from "@/three/Chibi";
 import { Crowd } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
 import { WordSpot } from "@/three/WordSpot";
-import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
 import { player } from "@/three/player";
 
@@ -130,28 +133,34 @@ export function DaibutsuScene() {
   const halo = useMemo(() => haloGeometry(), []);
   const desk = useMemo(() => deskGeometry(), []);
   const people = useMemo(() => peopleGeometry(), []);
-  const shafts = useMemo(() => shaftGeometry(), []);
   const glow = useMemo(() => glowGeometry(), []);
   useEffect(
     () => () => {
-      for (const g of [hall, statue, halo, desk, people, shafts, glow]) g.dispose();
+      for (const g of [hall, statue, halo, desk, people, glow]) g.dispose();
     },
-    [hall, statue, halo, desk, people, shafts, glow],
+    [hall, statue, halo, desk, people, glow],
   );
 
   return (
     <>
-      <Lights preset="room" />
+      {/* しずかな 中に、右の 高い まどから 日が さす。日の 当たらない 所は すこし すずしい */}
+      <hemisphereLight args={["#efe6f2", "#c2905f", 1.62]} />
+      <directionalLight position={[3.5, 13, 2]} intensity={2.9} color="#ffdfa6" />
+      <ambientLight intensity={0.34} color="#fff0e4" />
+      {/* 台の 前の ろうそく */}
+      <pointLight position={[0, 1.9, -6.0]} intensity={16} distance={13} color="#ffb765" />
       {/* 大仏の 顔と 胸を 下から やわらかく てらす */}
-      <pointLight position={[0, 7, -5]} intensity={190} distance={34} color="#fff0d2" />
-      <pointLight position={[-7, 13, -8]} intensity={110} distance={26} color="#ffe6bd" />
+      <pointLight position={[3.4, 8, -4.6]} intensity={330} distance={36} color="#ffe0a6" />
+      <pointLight position={[-7, 13, -8]} intensity={90} distance={26} color="#ffd9a0" />
       <color attach="background" args={["#4a3a30"]} />
+      <fog attach="fog" args={["#e8c794", 18, 130]} />
       <mesh geometry={hall} material={FLAT} raycast={() => null} />
-      <Surface draw={paintFloor} extent={[-14, -10, 14, 10.5]} y={0.01} />
+      <Surface draw={paintFloor} extent={[-14, -10, 14, 10.5]} y={0.01} gloss="wood" />
       <WalkSurface size={[15, 15]} center={[0, 2.2]} />
       {/* 高い まどから さす 光と、ろうそく・灯ろうの 丸い 明かり */}
-      <mesh geometry={shafts} material={SHAFT} raycast={() => null} renderOrder={95} />
-      <mesh geometry={glow} material={softArt(true, 0.75)} raycast={() => null} renderOrder={96} />
+      <TreeRays beams={BEAMS} sun={SUN} top={11.6} color="#ffe3a8" strength={1.3} window />
+      <Falling kind="dust" center={[3.4, 0.4, -7]} box={[11, 8, 12]} count={90} opacity={0.9} />
+      <mesh geometry={glow} material={softArt(true, 0.95)} raycast={() => null} renderOrder={96} />
 
       {/* 大仏 */}
       <mesh geometry={halo} material={FLAT} position={[0, BASE_H, BUDDHA_Z]} raycast={() => null} />
@@ -175,6 +184,8 @@ export function DaibutsuScene() {
         <TextPanel
           position={PRICE}
           size={[2.0, 1.4]}
+          bright
+          bg="#f8ecd6"
           title={t("nara.ryokin.title")}
           titleH={0.23}
           head="#6b4a2f"
@@ -216,6 +227,8 @@ export function DaibutsuScene() {
           position={ITA}
           rotationY={ITA_YAW}
           size={ITA_SIZE}
+          bright
+          bg="#f8ecd6"
           title={t("nara.ita.title")}
           titleH={0.2}
           head="#6b4a2f"
@@ -358,11 +371,11 @@ function PayCard({
 const WOOD = "#8a5836";
 const WOOD_DARK = "#66402a";
 /** 青銅（少し 緑。古い 銅の 色）。 */
-const BRONZE = "#84896c";
-const BRONZE_LIGHT = "#9ca183";
-const BRONZE_DARK = "#69705a";
+const BRONZE = "#a39f6e";
+const BRONZE_LIGHT = "#c2b988";
+const BRONZE_DARK = "#6b6a4e";
 const HAIR = "#4f6063";
-const GOLD = "#e8bf5a";
+const GOLD = "#f2c552";
 /** 色ごとの 模様（青銅と 金は 金属の むら）。 */
 const SKIN: Record<string, SurfaceName> = {
   [BRONZE]: "metal",
@@ -555,7 +568,7 @@ function buddhaGeometry(): THREE.BufferGeometry {
 /** うしろの 金色の 光の 輪（小さい 仏の 形は まるい かざりに した）。 */
 function haloGeometry(): THREE.BufferGeometry {
   const p: Parts = [
-    paint(new THREE.CylinderGeometry(7.6, 7.6, 0.3, 48), "#bd8f3e", "metal")
+    paint(new THREE.CylinderGeometry(7.6, 7.6, 0.3, 48), "#dca640", "metal")
       .rotateX(Math.PI / 2)
       .translate(0, 8.4, -3.4),
     ring(7.6, 0.42, GOLD, { pos: [0, 8.4, -3.2] }, 56),
@@ -609,52 +622,16 @@ function banner(x: number, y: number, z: number): Parts {
   return p;
 }
 
-/** 右の 高い まどから ななめに さす 光の 帯（上が 明るく、下へ 消える）。重ねて 明るく する。 */
-const SHAFT = new THREE.MeshBasicMaterial({
-  vertexColors: true,
-  transparent: true,
-  depthWrite: false,
-  fog: false,
-  toneMapped: false,
-  side: THREE.DoubleSide,
-  blending: THREE.AdditiveBlending,
-});
-function shaftGeometry(): THREE.BufferGeometry {
-  const pos: number[] = [];
-  const col: number[] = [];
-  const lit = [0.075, 0.056, 0.028];
-  // 数字の 板と 受付の 前には かけない
-  for (const z of WINDOWS.slice(0, 2))
-    for (const dz of [-1.1, 0, 1.1]) {
-      // 1本の 帯は まん中が 明るく、両はしが 消える
-      const cols = [
-        [-0.5, 0],
-        [0, 1],
-        [0.5, 0],
-      ] as const;
-      const at = (o: number, low: boolean): V3 =>
-        low ? [5 + o * 2, 0.2, z - 1.2 + dz * 1.5 + o * 2] : [14.6, 11.6 + o * 3, z + dz + o * 0.6];
-      for (let i = 0; i < 2; i += 1) {
-        const [a, ka] = cols[i]!;
-        const [b, kb] = cols[i + 1]!;
-        for (const [o, k, low] of [
-          [a, ka, false],
-          [b, kb, false],
-          [b, 0, true],
-          [a, ka, false],
-          [b, 0, true],
-          [a, 0, true],
-        ] as const) {
-          pos.push(...at(o, low));
-          for (const c of lit) col.push(low ? 0 : c * k);
-        }
-      }
-    }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-  return g;
-}
+/** 右の 高い まどから さす 光の 向きと、床に 当たる 所 [x, z, はば]（数字の 板と 受付の 前には かけない）。 */
+const SUN = [12.8, 11.6, -1] as const;
+const BEAMS: readonly SunBeam[] = [
+  [2.5, 3.5, 2.3],
+  [1.7, -4.6, 2.3],
+  [2.7, -6.2, 3.0],
+  [0.5, -6.9, 1.8],
+  [2.9, -10.4, 3.4],
+  [1.4, -13.6, 3.4],
+];
 
 /** ろうそくと つり灯ろうの まわりの 丸い 明かり。 */
 function glowGeometry(): THREE.BufferGeometry {
@@ -857,7 +834,7 @@ function peopleGeometry(): THREE.BufferGeometry {
 /** 木の 床の 板（はば 30cm・継ぎ目は ずらす）・柱と 台の かげ・まどと 入口からの 光。 */
 function paintFloor(ctx: CanvasRenderingContext2D) {
   const rnd = random(752);
-  const tones = ["#b07c50", "#a87449", "#b98657", "#a06d44", "#ae7d54"];
+  const tones = ["#bb7c4c", "#b07243", "#c58957", "#a86a3e", "#b87f50"];
   ctx.fillStyle = "#7c5234";
   ctx.fillRect(-14, -10, 28, 20.5);
   for (let x = -14, i = 0; x < 14; x += 0.32, i += 1)
@@ -879,8 +856,41 @@ function paintFloor(ctx: CanvasRenderingContext2D) {
     }
   // 人が 歩いて つやが 出た 所と、まどからの 光
   pool(ctx, 0, 2, 3.4, 9, "#ffdca030");
-  pool(ctx, 5, -7.8, 2.6, 1.6, "#ffe9b85a");
-  pool(ctx, 0, 9.5, 6, 6, "#fff2cc90");
+  // 入口の 戸から まっすぐ のびる 外の 光（大仏への 道に なる。ふちは やわらかい）
+  for (let i = 0; i < 7; i += 1) {
+    const g = ctx.createLinearGradient(0, 10.5, 0, -1.5 + i * 0.35);
+    g.addColorStop(0, "rgba(255,234,190,0.13)");
+    g.addColorStop(1, "rgba(255,232,180,0)");
+    ctx.fillStyle = g;
+    const e = i * 0.17;
+    ctx.beginPath();
+    ctx.moveTo(-3.6 + e, 10.5);
+    ctx.lineTo(3.6 - e, 10.5);
+    ctx.lineTo(2.7 - e, -1.5);
+    ctx.lineTo(-2.7 + e, -1.5);
+    ctx.fill();
+  }
+  // みがいた 床に うつる、台の 金色と ろうそくの 明かり
+  pool(ctx, 0, -4.6, 3.6, 2.6, "#ffc76a80");
+  pool(ctx, 0, -1.2, 1.7, 5.4, "#ffd28a48");
+  for (const s of [-1, 1]) pool(ctx, s * 11, 3, 5, 9, "#5a301c48");
+  // つり灯ろうの 明かりが 床に 細長く うつる
+  for (const s of [-1, 1]) pool(ctx, s * 6.4, 0.6, 0.9, 5, "#ffd68c66");
+  // まどの 格子の 形の 日だまり（ななめに のびる）
+  for (const [x, z, w] of BEAMS.slice(0, 2)) {
+    pool(ctx, x, z, w * 1.7, w * 1.1, "#ffd07870");
+    ctx.save();
+    ctx.transform(1, -0.13, 0.28, 1, x, z);
+    for (let i = -3; i <= 3; i += 1)
+      for (const [y, h] of [
+        [-0.5, 0.44],
+        [0.02, 0.44],
+      ] as const) {
+        ctx.fillStyle = `rgba(255,228,176,${0.72 - Math.abs(i) * 0.1})`;
+        ctx.fillRect(i * w * 0.26 - w * 0.1, y * w, w * 0.19, h * w);
+      }
+    ctx.restore();
+  }
   pool(ctx, 0, -8.5, 11, 3.4, "#2e1a1080");
   for (const x of [-11.4, 11.4]) for (const z of [-4.5, 4]) pool(ctx, x, z, 1.9, 1.7, "#2e1a1080");
   pool(ctx, DESK[0], DESK[2], 1.6, 0.9, "#2e1a1070");

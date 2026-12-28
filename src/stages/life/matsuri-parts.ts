@@ -1,12 +1,12 @@
 import * as THREE from "three";
 import { artGeometry, type ArtItem } from "@/factory/art";
+import type { Halo } from "@/factory/atmosphere";
 import type { TreeAt } from "@/factory/foliage";
 import { block, box, cyl, merge, paint } from "@/factory/kit";
 import {
   b,
   bud,
   chochin,
-  HALO,
   lawnPaint,
   pool,
   post,
@@ -26,6 +26,34 @@ import type { V3 } from "@/three/layout";
 export const YAGURA: [number, number] = [0, -9.6];
 /** 川の 手前の はし。 */
 export const RIVER_Z = -17.4;
+
+/** 空と 光の 3つの とき: 夕焼け（屋台で 買う）→ 日の 入り（ヨーヨー）→ 夜（盆踊り・花火）。 */
+export type Phase = "gold" | "dusk" | "night";
+
+/**
+ * 近くの 明かりに てらされた 色を、頂点の 色に 入れて おく（毎こまの 光の 計算は ふえない）。
+ * lamps は [x, y, z, とどく 長さ]。明かりの 方を 向く 面ほど、あたたかく 明るく なる。
+ */
+function warm(
+  g: THREE.BufferGeometry,
+  lamps: readonly (readonly [number, number, number, number])[],
+  k: number,
+): THREE.BufferGeometry {
+  const [p, n, c] = [g.getAttribute("position"), g.getAttribute("normal"), g.getAttribute("color")];
+  for (let i = 0; i < p.count; i += 1) {
+    let sum = 0;
+    for (const [x, y, z, r] of lamps) {
+      const [dx, dy, dz] = [x - p.getX(i), y - p.getY(i), z - p.getZ(i)];
+      const d = Math.hypot(dx, dy, dz) || 1;
+      const near = Math.max(0, 1 - d / r);
+      const face = (n.getX(i) * dx + n.getY(i) * dy + n.getZ(i) * dz) / d;
+      sum += near * near * Math.max(0, 0.45 + 0.55 * face);
+    }
+    const q = sum * k;
+    c.setXYZ(i, c.getX(i) * (1 + q), c.getY(i) * (1 + q * 0.7), c.getZ(i) * (1 + q * 0.34));
+  }
+  return g;
+}
 
 export type StallKind = "takoyaki" | "kakigori" | "yoyo" | "yakisoba" | "ringo" | "wataame";
 export const STALLS: readonly {
@@ -131,7 +159,8 @@ export function stallGeo(kind: StallKind, cloth: string): THREE.BufferGeometry {
   if (kind === "yoyo") {
     p.push(
       block(2.0, 0.36, 1.0, "#e9eef2", { pos: [0, 0, 0.1] }),
-      box(1.88, 0.02, 0.9, "#58b6dd", { pos: [0, 0.372, 0.1] }),
+      // 水の 底（面は 場面の WaterPlane）
+      box(1.88, 0.02, 0.9, "#58b6dd", { pos: [0, 0.352, 0.1] }),
     );
     for (const s of [-1, 1]) {
       p.push(box(0.07, 0.12, 1.0, "#3f86c8", { pos: [s * 0.97, 0.38, 0.1] }));
@@ -157,20 +186,33 @@ export function stallGeo(kind: StallKind, cloth: string): THREE.BufferGeometry {
     p.push(
       box(0.285, 0.05, 1.05, c, { pos: [x, 2.62, 0.13], rot: [0.32, 0, 0] }),
       box(0.285, 0.05, 1.05, c, { pos: [x, 2.62, -0.83], rot: [-0.32, 0, 0] }),
-      box(0.285, 0.22, 0.04, c, { pos: [x, 2.35, 0.64] }),
+      box(0.285, 0.18, 0.03, c, { pos: [x, 2.37, 0.64], surf: "fabric" }),
+      // たれの 先は まるく
+      paint(new THREE.CircleGeometry(0.14, 7, Math.PI, Math.PI), c, "fabric").translate(
+        x,
+        2.285,
+        0.653,
+      ),
     );
   }
-  // うしろの 幕
-  p.push(box(2.24, 2.2, 0.03, cloth, { pos: [0, 1.37, -1.24], surf: "fabric" }));
+  // うしろの 幕（中がわは、明かりの むらが 出る ように 細かい 面を 重ねる）
+  p.push(
+    box(2.24, 2.2, 0.03, cloth, { pos: [0, 1.37, -1.24], surf: "fabric" }),
+    paint(new THREE.PlaneGeometry(2.22, 2.18, 4, 4), cloth, "fabric").translate(0, 1.37, -1.222),
+  );
   // 横の 布（上の 半分）と、台の 上の はだか電球
   for (const x of [-1.13, 1.13]) {
     p.push(box(0.03, 0.62, 1.5, cloth, { pos: [x, 2.1, -0.42], surf: "fabric" }));
     p.push(box(0.034, 0.07, 1.5, "#fff6ea", { pos: [x, 1.82, -0.42], surf: null }));
   }
   p.push(cyl(0.012, 0.3, "#5b3d33", { pos: [0, 2.3, 0.1], surf: null }, 6));
-  p.push(paint(new THREE.SphereGeometry(0.075, 12, 9), "#fff3c4").translate(0, 2.12, 0.1));
-  return merge(p);
+  return warm(merge(p), [[0, 2.05, 0.1, 2.7]], 1.5);
 }
+/** 屋台の 中の 点（x・z は 屋台の 向き）→ 場面の 点。 */
+const inStall = (s: (typeof STALLS)[number], x: number, y: number, z: number): V3 => {
+  const [sin, cos] = [Math.sin(s.yaw), Math.cos(s.yaw)];
+  return [s.p[0] + x * cos + z * sin, y, s.p[2] - x * sin + z * cos];
+};
 
 /** 水に うかぶ ヨーヨー（しま もよう）。ring は ゴムの 輪（水の 上か、水の 中か）。 */
 export function yoyoGeo(color: string, ring: "up" | "down" | "under"): THREE.BufferGeometry {
@@ -222,6 +264,8 @@ export const hookGeo = merge([
   ),
 ]);
 
+/** やぐらの のきの ちょうちんの 高さ。 */
+const EAVE_Y = 3.98;
 /** やぐら（四角い 高い 台・紅白の 布・太鼓）。原点は まん中の 地面。 */
 export function yaguraGeo(): THREE.BufferGeometry {
   const p: Parts = [
@@ -233,6 +277,9 @@ export function yaguraGeo(): THREE.BufferGeometry {
       .rotateY(Math.PI / 4)
       .translate(0, 4.72, 0),
     box(3.0, 0.1, 3.0, "#8a5a3a", { pos: [0, 4.28, 0] }),
+    // 屋根の 先の 金の 玉と、のき先の 金の 線
+    paint(new THREE.SphereGeometry(0.13, 10, 8), "#f6c552").translate(0, 5.2, 0),
+    box(3.24, 0.05, 3.24, "#f0bb4c", { pos: [0, 4.335, 0], surf: null }),
   ];
   for (const x of [-1.32, 1.32])
     for (const z of [-1.32, 1.32]) p.push(post(x, 2.2, z, 0.075, 4.2, "#a4744c", 8));
@@ -256,7 +303,12 @@ export function yaguraGeo(): THREE.BufferGeometry {
       .translate(-0.1, 3.0, 0.7),
     block(0.6, 0.4, 0.4, "#6b4a35", { pos: [-0.1, 2.23, 0.7] }),
   );
-  return merge(p);
+  // のきの ちょうちんの 明かりで、布と 柱が あたたかく 光る
+  const lamps = [0, 1, 2, 3].map((i) => {
+    const a = (i * Math.PI) / 2;
+    return [Math.sin(a) * 2.1, 3.2, Math.cos(a) * 2.1, 3.0] as const;
+  });
+  return warm(merge(p), [...lamps, [0, 3.9, 0, 2.2]], 1.1);
 }
 
 /** 屋台の 布の 絵と、台の 上の 湯気・明かり。絵は matsuri-art（ます目 4×2。0〜5 は 屋台の 順）。 */
@@ -272,12 +324,7 @@ export function stallArt(): { cloth: THREE.BufferGeometry; steam: THREE.BufferGe
   const cloth: ArtItem[] = [];
   const steam: ArtItem[] = [];
   for (const s of STALLS) {
-    const [sin, cos] = [Math.sin(s.yaw), Math.cos(s.yaw)];
-    const at = (x: number, y: number, z: number): V3 => [
-      s.p[0] + x * cos + z * sin,
-      y,
-      s.p[2] - x * sin + z * cos,
-    ];
+    const at = (x: number, y: number, z: number) => inStall(s, x, y, z);
     const cell = CELL[s.kind];
     // うしろの 幕（大きく 1つ）・横の 布（外と 中）・前の 布
     cloth.push({ at: at(0.42, 1.62, -1.215), size: [1.15, 1.15], yaw: s.yaw, cell });
@@ -306,18 +353,27 @@ export function stallArt(): { cloth: THREE.BufferGeometry; steam: THREE.BufferGe
   return { cloth: artGeometry(cloth, [4, 2]), steam: artGeometry(steam, [4, 2]) };
 }
 
+/** ちょうちんの 紙の 色と、まわりの にじみの 色（クリーム・朱）。 */
+const PAPER = ["#ffc777", "#ff5c30"] as const;
+const BLEED = ["#ff9a45", "#ff6a30"] as const;
 /**
- * ちょうちんの 列。やぐらから 四方の 柱へ、屋台の 角から 角へ 道の 上を わたす。
- * glow は 明かりなので 光る 素材、halo は うしろの 丸い 明かり（入口の 方を 向く）。
+ * ちょうちんの 列。やぐらから 四方の 柱へ、屋台の 角から 角へ 道の 上を わたす。のきの 下にも さげる。
+ * glow は 明かりなので 光る 素材、halo は まわりの にじみ（atmosphere の Halos に わたす）。屋台の 電球も 入る。
  */
 export function lanternLines(low: boolean): {
   glow: THREE.BufferGeometry;
   rope: THREE.BufferGeometry;
-  halo: THREE.BufferGeometry;
+  halo: Halo[];
 } {
   const glow: Parts = [];
   const rope: Parts = [];
-  const halo: ArtItem[] = [];
+  const halo: Halo[] = [];
+  const hang = (x: number, y: number, z: number, r: number, red: number) => {
+    const [paper, ...caps] = chochin(x, y, z, r, r * 2.5, PAPER[red]!);
+    glow.push(paper!);
+    rope.push(...caps);
+    halo.push([x, y, z, r * 5, BLEED[red]]);
+  };
   const line = (a: V3, c: V3, n: number, sag: number, seed: number, r: number) => {
     const at = (t: number): V3 => [
       a[0] + (c[0] - a[0]) * t,
@@ -326,17 +382,7 @@ export function lanternLines(low: boolean): {
     ];
     for (let i = 0; i < n; i += 1) {
       const [x, y, z] = at((i + 0.5) / n);
-      const [paper, ...caps] = chochin(
-        x,
-        y - r * 1.5,
-        z,
-        r,
-        r * 2.5,
-        (i + seed) % 2 ? "#ffe2a8" : "#ff6a48",
-      );
-      glow.push(paper!);
-      rope.push(...caps);
-      halo.push({ at: [x, y - r * 1.5, z - 0.12], size: [r * 8, r * 8], cell: HALO });
+      hang(x, y - r * 1.5, z, r, (i + seed) % 2 ? 0 : 1);
     }
     const k = 9;
     for (let i = 0; i < k; i += 1) {
@@ -374,39 +420,49 @@ export function lanternLines(low: boolean): {
     for (const s of [-1, 1]) rope.push(post(s * 3.7, 1.85, z, 0.05, 3.7, "#b98a5c", 9));
     line([-3.7, 3.62, z], [3.7, 3.62, z], low ? 5 : 8, 0.42, i, 0.18);
   }
-  return { glow: merge(glow), rope: merge(rope), halo: artGeometry(halo, [4, 2]) };
+  // やぐらの のき（正面は 札が あるので、両はし だけ）
+  for (let side = 0; side < 4; side += 1)
+    for (const u of side === 0 ? [-1.36, 1.36] : low ? [0] : [-0.9, 0, 0.9]) {
+      const a = (side * Math.PI) / 2;
+      const [x, z] = [u * Math.cos(a) + 1.52 * Math.sin(a), 1.52 * Math.cos(a) - u * Math.sin(a)];
+      hang(yx + x, EAVE_Y, yz + z, 0.13, side === 0 || u === 0 ? 1 : 0);
+    }
+  halo.push([yx, 3.3, yz, 3.4, "#ff9a4a"]);
+  // 川の 手すりの ちょうちん（花火を 待つ 所の 明かり）
+  if (!low)
+    for (let i = -3; i <= 3; i += 1) hang(i * 2.4, 0.6, RIVER_Z + 0.45, 0.095, i % 2 ? 0 : 1);
+  // 屋台の 中の 電球と、のき先の 小さい 電球の 列
+  for (const s of STALLS) {
+    const bulb = (x: number, y: number, z: number, r: number) =>
+      glow.push(
+        paint(new THREE.SphereGeometry(r, low ? 6 : 8, low ? 4 : 6), "#fff0c0").translate(
+          ...inStall(s, x, y, z),
+        ),
+      );
+    bulb(0, 2.12, 0.1, 0.075);
+    halo.push([...inStall(s, 0, 2.05, 0.1), 1.15, "#ffb050"]);
+    for (const x of low ? [-0.98, 0.98] : [-0.98, -0.49, 0, 0.49, 0.98]) {
+      bulb(x, 2.16, 0.7, 0.035);
+      halo.push([...inStall(s, x, 2.16, 0.7), 0.17, "#ffc870"]);
+    }
+  }
+  return { glow: merge(glow), rope: merge(rope), halo };
 }
 
-/** 川の 土手・手すり・星。むこう岸の 町は 横長の 絵（horizon-night）。 */
-export function farShore(night: boolean): {
-  solid: THREE.BufferGeometry;
-  stars: THREE.BufferGeometry;
-} {
+/** 川の 土手と 手すり。むこう岸の 町は 横長の 絵（horizon-night）、星は 空（SkyDome）。 */
+export function farShore(phase: Phase): THREE.BufferGeometry {
+  const rail = { gold: "#f3e3d2", dusk: "#e6d8dc", night: "#dcd6e6" }[phase];
   const solid: Parts = [
-    block(130, 0.04, 44, night ? "#4f8a80" : "#87a57d", {
+    block(130, 0.04, 44, { gold: "#a8ab74", dusk: "#93b27c", night: "#86b892" }[phase], {
       pos: [0, -0.06, RIVER_Z + 22],
       surf: "grass",
     }),
     block(130, 0.4, 0.5, "#cfc6b6", { pos: [0, -0.3, RIVER_Z], surf: "stone" }),
   ];
   for (let x = -16; x <= 16; x += 1.6)
-    solid.push(post(x, 0.45, RIVER_Z + 0.35, 0.045, 0.9, "#e6e0d4", 8));
-  for (const y of [0.45, 0.88]) solid.push(b(0, y, RIVER_Z + 0.35, 32.5, 0.05, 0.05, "#e6e0d4"));
-  // 星（空の 上の 方に 小さい 点）
-  const stars: Parts = [];
-  const rnd = random(77);
-  for (let i = 0; i < 130; i += 1) {
-    const a = rnd() * 6.283;
-    const h = 0.3 + rnd() * 0.95;
-    const r = 0.16 + rnd() * rnd() * 0.42;
-    stars.push(
-      paint(new THREE.CircleGeometry(r, 5), i % 4 ? "#fff8e2" : "#cfdcff")
-        .translate(0, 0, -165)
-        .rotateX(h)
-        .rotateY(a),
-    );
-  }
-  return { solid: merge(solid), stars: merge(stars) };
+    solid.push(post(x, 0.45, RIVER_Z + 0.35, 0.045, 0.9, rail, 8));
+  for (const y of [0.45, 0.88]) solid.push(b(0, y, RIVER_Z + 0.35, 32.5, 0.05, 0.05, rail));
+  return merge(solid);
 }
 
 /** 広場を かこむ 木。 */
@@ -422,24 +478,46 @@ export const WOODS: readonly TreeAt[] = Array.from({ length: 18 }, (_, i): TreeA
 
 /** 草地。 */
 export const GRASS_AREA = [-11, RIVER_Z, 11, 11] as const;
+type Ctx = CanvasRenderingContext2D;
+/** 空の 色に そめる（かける 色）。暗い 所は 青むらさきに しずむ。 */
+function dye(ctx: Ctx, color: string): void {
+  ctx.globalCompositeOperation = "multiply";
+  ctx.fillStyle = color;
+  ctx.fillRect(-11, RIVER_Z, 22, 11 - RIVER_Z);
+  ctx.globalCompositeOperation = "source-over";
+}
+const LAWN_DYE: Record<Phase, string> = { gold: "#ffe2ba", dusk: "#e4dcee", night: "#8c9cd8" };
+const SOIL_DYE: Record<Phase, string> = { gold: "#ffe8cd", dusk: "#ecd2d6", night: "#aea6dc" };
+/** 明かりの つよさ（とき ごと）。 */
+const LAMP_K: Record<Phase, number> = { gold: 0.5, dusk: 0.8, night: 1 };
+const alpha = (k: number) =>
+  Math.round(Math.min(1, k) * 255)
+    .toString(16)
+    .padStart(2, "0");
+
 const lawnAt =
-  (night: boolean): PaintFloor =>
+  (phase: Phase): PaintFloor =>
   (ctx) => {
     lawnPaint(ctx, GRASS_AREA, 13, 120);
-    // 夕方・夜の 色に しずめる
-    ctx.fillStyle = night ? "#36447ea0" : "#6b6aa038";
-    ctx.fillRect(-11, RIVER_Z, 22, 29);
     for (const t of WOODS) shade(ctx, t.p[0], t.p[2], 1.9, true);
-    if (!night) return;
+    dye(ctx, LAWN_DYE[phase]);
     // 屋台の まわりの 草に もれる 明かり
-    for (const s of STALLS) pool(ctx, s.p[0], s.p[2], 3, 2.6, "#d9c98a78");
+    const k = LAMP_K[phase];
+    for (const s of STALLS) pool(ctx, s.p[0], s.p[2], 3.1, 2.7, `#f0d27a${alpha(0.55 * k)}`);
+    pool(ctx, YAGURA[0], YAGURA[1], 9.5, 8.6, `#e8c47c${alpha(0.5 * k)}`);
+    // 川の 手すりの ちょうちんの 下
+    for (let i = -3; i <= 3; i += 1)
+      pool(ctx, i * 2.4, RIVER_Z + 0.9, 1.3, 1.2, `#ffbe6a${alpha(0.75 * k)}`);
   };
-export const lawn = lawnAt(false);
-export const nightLawn = lawnAt(true);
+export const lawns: Record<Phase, PaintFloor> = {
+  gold: lawnAt("gold"),
+  dusk: lawnAt("dusk"),
+  night: lawnAt("night"),
+};
 
-/** 広場の 地面（ふみ固めた 土の 道・やぐらの まわりの 円・明かりの もれる 色）。まわりは すける。 */
+/** 広場の 地面（ふみ固めた 土の 道・やぐらの まわりの 円・ちょうちんの 光だまり）。まわりは すける。 */
 const plazaAt =
-  (night: boolean): PaintFloor =>
+  (phase: Phase): PaintFloor =>
   (ctx) => {
     ctx.clearRect(-11, RIVER_Z, 22, 29);
     const rnd = random(13);
@@ -450,19 +528,19 @@ const plazaAt =
       for (let z = -5; z <= 11; z += 0.1)
         ctx.lineTo(-3.0 + k + 0.09 * Math.sin(z * 1.7) + 0.05 * Math.sin(z * 6.1), z);
       ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
       for (let i = 0; i <= 160; i += 1) {
-        const a = (i / 160) * Math.PI * 2;
+        const a = (-i / 160) * Math.PI * 2;
         const e = 0.12 * Math.sin(a * 13) + 0.06 * Math.sin(a * 37) - k;
-        ctx.lineTo(YAGURA[0] + Math.cos(a) * (7.5 + e), YAGURA[1] + Math.sin(a) * (6.7 + e));
+        const [x, z] = [YAGURA[0] + Math.cos(a) * (7.5 + e), YAGURA[1] + Math.sin(a) * (6.7 + e)];
+        if (i) ctx.lineTo(x, z);
+        else ctx.moveTo(x, z);
       }
       ctx.closePath();
       ctx.fill();
     };
-    ctx.fillStyle = "#b49a7c";
+    ctx.fillStyle = "#b8986f";
     shape(0);
-    ctx.fillStyle = "#cdb494";
+    ctx.fillStyle = "#d8bb90";
     shape(0.16);
     ctx.globalCompositeOperation = "source-atop";
     for (let i = 0; i < 120; i += 1)
@@ -472,22 +550,19 @@ const plazaAt =
         -16.5 + rnd() * 27,
         0.7 + rnd() * 1.3,
         0.5 + rnd() * 0.8,
-        i % 2 ? "#b0977a55" : "#e2cba860",
+        i % 2 ? "#b8956c55" : "#ecd3a860",
       );
     // 小石と わらくず
     for (let i = 0; i < 2600; i += 1) {
       const [x, z] = [-8 + rnd() * 16, -16.5 + rnd() * 27.5];
       const r = 0.012 + rnd() * rnd() * 0.034;
-      ctx.fillStyle = ["#e9d8ba", "#a88e70", "#dcc5a2"][i % 3]!;
+      ctx.fillStyle = ["#f0dfc0", "#a88e70", "#e2c9a2"][i % 3]!;
       if (i % 11 === 0) ctx.fillRect(x, z, 0.09, 0.012);
       ctx.beginPath();
       ctx.ellipse(x, z, r, r * 0.8, 0, 0, 7);
       ctx.fill();
     }
-    if (night) {
-      ctx.fillStyle = "#38407c7a";
-      ctx.fillRect(-11, RIVER_Z, 22, 29);
-    }
+    dye(ctx, SOIL_DYE[phase]);
     // 踊る 人の 輪の 線
     ctx.strokeStyle = "#fff6e6cc";
     ctx.lineWidth = 0.06;
@@ -498,26 +573,31 @@ const plazaAt =
       ctx.stroke();
     }
     ctx.setLineDash([]);
-    // 屋台・ちょうちん・やぐらの 明かり
-    for (const s of STALLS) pool(ctx, s.p[0] * 0.6, s.p[2], 2.2, 1.7, "#ffc46ab0");
-    for (const z of [7.0, 3.5, -0.3]) pool(ctx, 0, z, 2.6, 1.0, "#ffcf8088");
-    pool(ctx, YAGURA[0], YAGURA[1], 6.8, 6.2, "#ffcf80a0");
+    // 明かりの 下ほど、あたたかく 明るい（外がわは だいだい、まん中は 黄色）
+    const k = LAMP_K[phase];
+    const light = (x: number, z: number, w: number, d: number, a: number) => {
+      pool(ctx, x, z, w, d, `#f59a48${alpha(a * 0.62 * k)}`);
+      pool(ctx, x, z, w * 0.62, d * 0.62, `#ffd48c${alpha(a * 0.7 * k)}`);
+    };
+    for (const s of STALLS) light(s.p[0] * 0.72, s.p[2], 2.5, 1.9, 1);
+    for (const z of [7.0, 3.5, -0.3]) light(0, z, 3.4, 1.25, 0.66);
+    light(YAGURA[0], YAGURA[1], 7.2, 6.4, 1);
+    for (const [px, pz] of [
+      [-4.4, -6.8],
+      [4.4, -6.8],
+      [-4.4, -12.6],
+      [4.4, -12.6],
+    ] as const)
+      light(px, pz, 2.2, 1.6, 0.6);
+    for (let i = -3; i <= 3; i += 1) light(i * 2.4, RIVER_Z + 1.2, 1.7, 1.7, 0.7);
+    // 道と 広場の 形に 切りぬく
+    ctx.globalCompositeOperation = "destination-in";
+    ctx.fillStyle = "#000";
+    shape(0);
     ctx.globalCompositeOperation = "source-over";
   };
-export const plaza = plazaAt(false);
-export const nightPlaza = plazaAt(true);
-/** 夜の 川（向こう岸の 明かりが うつる）。 */
-export const nightRiver: PaintFloor = (ctx) => {
-  ctx.fillStyle = "#4a5c96";
-  ctx.fillRect(-70, -90, 140, 73);
-  const rnd = random(3);
-  for (let i = 0; i < 260; i += 1)
-    pool(
-      ctx,
-      -70 + rnd() * 140,
-      -90 + rnd() * 73,
-      1 + rnd() * 4,
-      0.2 + rnd() * 0.5,
-      ["#7d8fcb90", "#ffd99a70", "#384a8480"][i % 3]!,
-    );
+export const plazas: Record<Phase, PaintFloor> = {
+  gold: plazaAt("gold"),
+  dusk: plazaAt("dusk"),
+  night: plazaAt("night"),
 };

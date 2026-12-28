@@ -3,8 +3,11 @@ import { box, paint, shade as tint } from "@/factory/kit";
 import type { SurfaceName } from "@/factory/surface-atlas";
 import { JAPAN_GRID } from "@/factory/subway-parts";
 import * as THREE from "three";
-import { Detail, Surface } from "./surfaces";
-import { useCallback } from "react";
+import { Detail } from "./surfaces";
+import { PLATFORM_PLAN } from "@/factory/station-parts";
+import { hallPlan, PolishedFloor, wetSpot, type Posts } from "@/factory/station-finish";
+import { LINE } from "@/factory/signs";
+import { useCallback, useMemo } from "react";
 import { b, pool, terrazzo, type Parts, type PaintFloor } from "./drawing";
 
 type Station = "kyoto" | "tennoji" | "awaza" | "transfer" | "platform";
@@ -26,14 +29,14 @@ const spans: Record<Station, [number, number]> = {
 /** 床の 石の 色（夜は 電球の 色で 少し こく）。目地は この 色を 暗く した 線（stoneJoints）。 */
 const stone = (kind: Station, night: boolean) =>
   night
-    ? "#dcc7ac"
+    ? "#b5a7b2"
     : kind === "kyoto"
-      ? "#ecd8c3"
+      ? "#d8c9bd"
       : kind === "awaza"
-        ? "#f0e5d3"
+        ? "#dfd3c4"
         : kind === "tennoji"
-          ? "#f0e4d1"
-          : "#e6dccb";
+          ? "#e0d2c0"
+          : "#dccfbc";
 /** 天王寺の ホームへ 下りる 階段の 穴。 */
 const HOLE = { x0: -6.42, x1: -3.58, z0: 4.58 };
 
@@ -41,6 +44,15 @@ function stationFloor(ctx: CanvasRenderingContext2D, kind: Station, night: boole
   const [w, d] = spans[kind],
     rail = kind === "platform" || kind === "transfer";
   terrazzo(ctx, w, d, stone(kind, night), 0);
+  if (rail) {
+    // まん中の 通り道は 明るい 石、両がわは 少し こい 石。間に しんちゅうの 細い 線
+    ctx.fillStyle = night ? "#e8c79a59" : "#fff6e65c";
+    ctx.fillRect(-1.5, -d, 3, 2 * d);
+    ctx.fillStyle = night ? "#4f56a02b" : "#8a7a9a22";
+    for (const s of sides) ctx.fillRect(s > 0 ? 1.5 : -3, -d, 1.5, 2 * d);
+    ctx.fillStyle = night ? "#e8b96c" : "#d9b272";
+    for (const s of sides) ctx.fillRect(s * 1.5 - 0.022, -d, 0.044, 2 * d);
+  }
   // 1m の 石を、少しだけ 色を 変えて しきつめる（目地の 線は 形で 置く。絵だと ぼやける）
   for (let x = -Math.ceil(w); x < w; x++)
     for (let z = -d; z < d; z++) {
@@ -54,35 +66,50 @@ function stationFloor(ctx: CanvasRenderingContext2D, kind: Station, night: boole
     ctx.fillStyle = night ? "#a98c6c40" : "#c9a57a38";
     for (const s of sides) ctx.fillRect(s > 0 ? 2.72 : -2.98, -d, 0.26, 2 * d);
   }
+  if (kind === "tennoji" || kind === "awaza") {
+    // かべに そった 少し こい 石の 帯と、しんちゅうの 細い 線（部屋の 形が 見える）
+    ctx.fillStyle = "#9a7f7630";
+    ctx.fillRect(-w, -d, 2 * w, 1);
+    ctx.fillRect(-w, d - 1, 2 * w, 1);
+    for (const s of sides) ctx.fillRect(s > 0 ? w - 1 : -w, -d + 1, 1, 2 * d - 2);
+    ctx.strokeStyle = "#d2a765";
+    ctx.lineWidth = 0.035;
+    ctx.strokeRect(-w + 1, -d + 1, 2 * w - 2, 2 * d - 2);
+    // 改札へ 向かう 広い 通り道（明るい 石）
+    ctx.fillStyle = "#fff6e64a";
+    for (const [cx, z] of gateCenters(kind)) ctx.fillRect(cx - 2, z - 4, 4, 8);
+  }
   // 天井の 明かりの 下の、やわらかい 光
   for (let x = rail ? 1.6 : 2; x < w; x += 3.4)
     for (const side of sides)
       for (let z = -d + 1.2; z < d; z += 3)
-        pool(ctx, side * x, z, 1.3, 1.5, night ? "#ffd99290" : "#fffaee7a");
+        pool(ctx, side * x, z, 1.3, 1.5, night ? "#ffcf80a8" : rail ? "#fffaee7a" : "#fffaee52");
   for (const dir of sides) {
     pool(ctx, dir * w, 0, rail ? 0.5 : 0.9, 2 * d, "#8a6a4c40");
     pool(ctx, 0, dir * d, 2 * w, 1.1, "#8a6a4c38");
   }
   // 雨の 日: 階段の 下と 人の 通る 所が、かさの 水で ぬれて いる
   if (wet) {
-    const drop = (x: number, z: number, r: number, k: number, color: string) => {
-      ctx.fillStyle = color;
+    // 水たまり（天井の 明かりが くっきり うつる）と、入口から 続く 水の しずく
+    const puddle = (x: number, z: number, r: number, turn: number) => {
       ctx.beginPath();
-      ctx.ellipse(x, z, r * k, r * 0.62, 0.3, 0, Math.PI * 2);
-      ctx.ellipse(x + r * 0.9, z + r * 0.28, r * 0.55, r * 0.34, 0, 0, Math.PI * 2);
+      for (let k = 0; k <= 26; k++) {
+        const a = (k / 26) * Math.PI * 2;
+        const q = r * (1 + 0.16 * Math.sin(a * 2 + turn) + 0.1 * Math.sin(a * 3 - turn * 2));
+        ctx.lineTo(x + Math.cos(a) * q * 1.25, z + Math.sin(a) * q * 0.8);
+      }
+      ctx.closePath();
       ctx.fill();
     };
-    for (let i = 0; i < 9; i++) {
-      const z = 17.6 - i * 1.55;
-      const x = Math.sin(i * 2.4) * 1.5;
-      const r = 0.2 + ((i * 5) % 4) * 0.07;
-      drop(x, z, r, 1.3, "#8d9ba04d");
-      drop(x - 0.02, z - 0.02, r * 0.86, 1.3, "#dfeef366");
-    }
-    // 入口から 続く 水の しずく
-    ctx.fillStyle = "#8d9ba04d";
-    for (let i = 0; i < 90; i++)
-      ctx.fillRect(Math.sin(i * 5.1) * 2, 18.4 - ((i * 1.71) % 15), 0.035, 0.035);
+    const wetAt = (grow: number) => {
+      for (let i = 0; i < 9; i++)
+        puddle(Math.sin(i * 2.4) * 1.5, 17.6 - i * 1.55, 0.3 + ((i * 5) % 4) * 0.1 + grow, i * 1.7);
+      for (let i = 0; i < 90; i++)
+        ctx.fillRect(Math.sin(i * 5.1) * 2, 18.4 - ((i * 1.71) % 15), 0.045, 0.045);
+    };
+    ctx.fillStyle = "#6f7f9a26";
+    wetAt(0.022);
+    wetSpot(ctx, () => wetAt(0));
   }
   const shade = (x: number, z: number) => pool(ctx, x, z, 0.66, 0.66, "#5c405a70");
   if (rail) {
@@ -93,6 +120,18 @@ function stationFloor(ctx: CanvasRenderingContext2D, kind: Station, night: boole
       shade(s * 6.6, 2.4);
       pool(ctx, s * 1.5, -6.5, 1.7, 2.2, "#ffd99da0");
     }
+    // ガラスの 屋根から さす 日の 光（鉄の 骨の かげで 格子に なる）
+    ctx.save();
+    ctx.transform(1, 0, -0.42, 1, 0, 0);
+    for (let i = 0; i < 7; i++)
+      for (let j = 0; j < 7; j++) {
+        const [x, z] = [-5.2 + i * 1.62, -4.9 + j * 1.75];
+        const far = Math.hypot((x - 0.4) / 6.2, (z - 0.6) / 6.4);
+        if (far > 1) continue;
+        ctx.fillStyle = `rgba(255,247,226,${(0.92 * (1 - far * far)).toFixed(3)})`;
+        ctx.fillRect(x + 0.09, z + 0.11, 1.44, 1.53);
+      }
+    ctx.restore();
     // 石の 市松の 帯（まん中の 通り道の 両がわ）
     for (let k = 0; k < 36; k++)
       for (const s of sides)
@@ -119,14 +158,14 @@ function stationFloor(ctx: CanvasRenderingContext2D, kind: Station, night: boole
 /** 床の 目地（1m ごとの 細い 線）。絵では なく 形なので、近くでも はっきり 見える。 */
 function stoneJoints(p: Parts, kind: Station, night: boolean) {
   const [w, d] = spans[kind];
-  const c = tint(stone(kind, night), 0.84);
+  const c = tint(stone(kind, night), kind === "platform" || kind === "transfer" ? 0.8 : 0.84);
   const strip = (x0: number, x1: number, z0: number, z1: number) =>
     p.push(
       paint(new THREE.PlaneGeometry(x1 - x0, z1 - z0), c)
         .rotateX(-Math.PI / 2)
         .translate((x0 + x1) / 2, 0.0078, (z0 + z1) / 2),
     );
-  const e = 0.007;
+  const e = kind === "platform" || kind === "transfer" ? 0.005 : 0.007;
   const holed = kind === "tennoji";
   const edge = kind === "platform" || kind === "transfer" ? 2.98 : w;
   for (let x = -Math.ceil(edge) + 1; x < edge; x++)
@@ -183,25 +222,7 @@ const KYOTO_POSTERS: ArtItem[] = sides.flatMap((s) =>
 );
 
 function hallTrim(p: Parts, kind: Station, low: boolean) {
-  const [w, d] = spans[kind];
   const kyoto = kind === "kyoto";
-  // 明るい 天井。京都だけ ひのきの 格子。中央の表示板・運賃表の前には何も置かない。
-  p.push(
-    box(2 * w, 0.018, 2 * d, kyoto ? "#e3bd8e" : "#fffaf0", {
-      pos: [0, 3.334, 0],
-      surf: kyoto ? "wood" : "ceiling",
-    }),
-  );
-  if (kyoto)
-    for (let x = -w + 0.2; x < w; x += low ? 0.64 : 0.42)
-      p.push(b(x, 3.292, 0, 0.09, 0.075, 2 * d, hinoki));
-  for (let z = -d + 0.5; z < d; z += 2.2)
-    for (let x = -w + 1.1; x < w; x += 3.3)
-      p.push(
-        b(x, 3.262, z, 0.3, 0.07, 1.62, kyoto ? oak : silver),
-        // 下から 見える 面は 明るい 電球色（下向きの 面は 暗く なるので、少し こい 白で 補う）
-        b(x, 3.222, z, 0.22, 0.02, 1.54, "#fffdf4"),
-      );
   if (kyoto) {
     for (let x = -8.7; x < 8.9; x += low ? 0.5 : 0.32) {
       if (Math.abs(Math.abs(x) - 4.6) < 1.42) continue;
@@ -255,7 +276,7 @@ function hallTrim(p: Parts, kind: Station, low: boolean) {
   } else {
     // 天王寺の駅図と券売機は元の位置を保つ。入口と地図横の余白への行灯・格子。
     for (const x of [-11.3, -9.52, -5.57, 5.85]) {
-      p.push(box(1.42, 2.4, 0.04, "#fff0cc", { pos: [x, 1.9, -7.96], surf: "plaster" }));
+      p.push(box(1.42, 2.4, 0.04, "#fff7e4", { pos: [x, 1.9, -7.96], surf: null }));
       for (let i = -3; i <= 3; i++) p.push(b(x + i * 0.19, 1.9, -7.9, 0.04, 2.4, 0.05, hinoki));
       for (const y of [1.3, 2.5]) p.push(b(x, y, -7.885, 1.42, 0.04, 0.04, hinoki));
       for (const s of sides) p.push(b(x + s * 0.72, 1.9, -7.88, 0.09, 2.5, 0.12, oak));
@@ -268,6 +289,27 @@ function hallTrim(p: Parts, kind: Station, low: boolean) {
   }
   gateSkins(p, kind);
 }
+
+/** 京都駅の かべの 高さ（この 上が ガラスの 屋根）。 */
+export const KYOTO_WALL = 3.5;
+/** ひろい 部屋の 床の つや（柱の 数が 少ない 分、明かりを 少し やわらかく）。 */
+const HALL_POLISH = { k: 0.9, rough: 0.03 };
+/** 夜は 明かりの うつりを 強く（電球の 色の 光の 道）。 */
+const NIGHT_POLISH = { k: 1.5, rough: 0.028 };
+/** 床に うつる 柱の 場所。 */
+const both = (x: number, zs: number[]): [number, number][] =>
+  zs.flatMap((z) => sides.map((s): [number, number] => [s * x, z]));
+const POSTS: Record<Station, [number, number][]> = {
+  platform: both(2.55, [-18, -10, -2, 10, 18]),
+  transfer: both(2.55, [-8, 0, 8]),
+  kyoto: both(6.6, [2.4]),
+  tennoji: [[0, -3], ...both(9, [-2, 4])],
+  awaza: [
+    [-4, 3.2],
+    [4, 4.6],
+    [-4, -3.2],
+  ],
+};
 
 /** 駅ごとの こしの 板（色と 模様）。同じ 作りの ホームでも、どこの 駅か 見分けられる ように。 */
 const WAIST: Record<string, { color: string; surf: SurfaceName; cap: string }> = {
@@ -296,11 +338,35 @@ export function RailSetting({
     (ctx) => stationFloor(ctx, kind, night, wet),
     [kind, night, wet],
   );
+  const rail = kind === "transfer" || kind === "platform";
+  const plan = !rail
+    ? hallPlan(
+        2 * w,
+        2 * d,
+        kind === "kyoto" ? KYOTO_WALL : 3.4,
+        kind === "kyoto" ? "glass" : "wood",
+      )
+    : night
+      ? PLATFORM_PLAN.night
+      : PLATFORM_PLAN.day;
+  const band =
+    kind === "kyoto"
+      ? "#cf9f6c"
+      : (LINE[kind === "awaza" || (rail && station === "awaza") ? "C" : "M"]?.color ?? "#e5171f");
+  const posts = useMemo<Posts>(
+    () => ({
+      list: POSTS[kind],
+      half: rail ? 0.31 : 0.35,
+      band,
+      color: night ? "#c9b3a6" : "#efe9e0",
+    }),
+    [kind, rail, band, night],
+  );
   const design = useCallback(
     (low: boolean) => {
       const p: Parts = [];
       stoneJoints(p, kind, night);
-      if (kind !== "transfer" && kind !== "platform") {
+      if (!rail) {
         hallTrim(p, kind, low);
         return p;
       }
@@ -317,20 +383,22 @@ export function RailSetting({
             surf: null,
           }),
           b(x - s * 0.06, 3.14, 0, 0.12, 0.05, 44, waist.cap),
-          b(s * 1.36, 3.459, 0, 0.12, 0.1, 44, hinoki),
         );
       }
-      // 中央の あかり天井（木の 格子）
-      p.push(b(0, 3.46, 0, 2.62, 0.06, 43.99, night ? "#ffe9bd" : "#fffbee"));
-      for (let z = -21.5; z < 22; z += 1) p.push(b(0, 3.42, z, 2.6, 0.05, 0.05, hinoki));
-      for (const x of [-0.65, 0.65]) p.push(b(x, 3.418, 0, 0.05, 0.05, 44, hinoki));
       return p;
     },
-    [kind, night, arrival, station],
+    [kind, rail, night, arrival, station],
   );
   return (
     <>
-      <Surface y={0.0055} extent={[-w, -d, w, d]} draw={floor} />
+      <PolishedFloor
+        y={0.0055}
+        extent={[-w, -d, w, d]}
+        draw={floor}
+        plan={plan}
+        posts={posts}
+        polish={rail ? (night ? NIGHT_POLISH : undefined) : HALL_POLISH}
+      />
       <Detail make={design} />
       {kind === "awaza" && <ArtQuads name="passage-view" items={AWAZA_VIEW} />}
       {kind === "kyoto" && (

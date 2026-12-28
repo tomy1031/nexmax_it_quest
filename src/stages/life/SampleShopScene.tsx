@@ -5,6 +5,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type * as THREE from "three";
 import charactersJson from "@content/characters.json";
 import { ArtQuads, type ArtItem } from "@/factory/art";
+import { SunRays } from "@/factory/atmosphere";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { sampleGeometry } from "@/factory/food-samples";
 import { JpDish, type DishId } from "@/factory/jp-food";
@@ -18,13 +19,15 @@ import { foodById, menuFoods } from "@/lib/foods";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
+import { DiningLights, ShopLight } from "@/stages/life/ShopLight";
+import { SAMPLE_LIGHT } from "@/stages/life/shop-light-plans";
 import { FOOD_CHOSEN, useSamplePick } from "@/stages/life/sample-store";
 import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
-import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import { useLayout, type Rect, type V3 } from "@/three/layout";
 
 /**
@@ -57,6 +60,8 @@ const TABLE: Rect = { minX: -0.5, maxX: 0.5, minZ: -1.1, maxZ: -0.1 };
 const TABLE_Z = -0.6;
 /** おくの かべの 窓の 外の 町。 */
 const WINDOW: ArtItem[] = [{ at: [-0.4, 1.75, -3.462], size: [1.94, 1], crop: [0, 0.17, 1, 0.92] }];
+/** 窓から さす 日ざし（床の 日だまりは shop-light-plans.ts）。 */
+const SUN = [{ from: [-0.4, 1.8, -3.4], to: [-1.5, 0.05, -1.9], width: 1.7 }] as const;
 const HENDY_SEAT = { pos: [-1.0, 0, TABLE_Z] as V3, yaw: Math.PI / 2 };
 const MY_SEAT = { pos: [1.0, 0, TABLE_Z] as V3, yaw: -Math.PI / 2 };
 const WAITER_DOOR: V3 = [0.35, 0, 1.35];
@@ -327,10 +332,12 @@ export function SampleShopScene() {
 
   return (
     <>
-      <Lights preset="room" />
+      <DiningLights lamp={[2.5, 2.2, 0.7]} />
       <color attach="background" args={["#fff3d6"]} />
       <mesh geometry={geo} material={FLAT} />
       <LifeFinish kind="sample" />
+      <ShopLight plan={SAMPLE_LIGHT} />
+      <SunRays rays={SUN} strength={0.2} slats={2} />
       <SoftDiscs at={DISH_SHADOWS} color="#6b3a2a" opacity={0.42} />
       <ArtQuads name="home-window-day" items={WINDOW} />
       <WalkSurface size={[8, 7]} center={[0, 0]} />

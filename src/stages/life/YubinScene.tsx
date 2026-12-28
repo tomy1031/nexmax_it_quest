@@ -3,7 +3,9 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { SoftDiscs } from "@/factory/art-parts";
-import { FLAT } from "@/factory/kit";
+import { Halos, type Halo } from "@/factory/atmosphere";
+import { Foliage, type TreeAt } from "@/factory/foliage";
+import { cyl, FLAT, merge } from "@/factory/kit";
 import { JpProp } from "@/factory/jp-props";
 import { Prop, seasonTree, SkyDome } from "@/factory/props";
 import { TownBackdrop } from "@/factory/town-backdrop";
@@ -101,7 +103,41 @@ const POOLS = [
   { p: [-0.6, 0.012, ROAD_Z - 0.9], r: 2.8 },
   { p: [-4.1, 0.012, FRONT_Z + 1.2], r: 2.1 },
   { p: [-5.7, 0.012, 5.7], r: 1.3 },
+  { p: [-7.2, 0.012, -0.9], r: 0.95 },
+  { p: [-7.2, 0.012, 1.1], r: 0.95 },
+  { p: [-7.2, 0.012, 3.1], r: 0.95 },
 ] as const;
+
+/** 庭の 小さい 灯（左の へいの 前と、かべの 前。歩く 所の 外）。[x, z] */
+const GARDEN: readonly (readonly [number, number])[] = [
+  [-7.62, -0.9],
+  [-7.62, 1.1],
+  [-7.62, 3.1],
+  [-7.62, 5.0],
+  [-2.55, FRONT_Z + 0.24],
+  [-0.92, FRONT_Z + 0.24],
+];
+/** 明かりの にじみ（門柱の 灯・入口の 左右の 灯・ひさしの 下・部屋の 窓）。番号や はり紙の 前には 重ねない。 */
+const GLOW: Halo[] = [
+  [GATE_X - 0.87, 1.45, ROAD_Z - 0.35, 0.85, "#ffc877"],
+  [GATE_X + 0.87, 1.45, ROAD_Z - 0.35, 0.85, "#ffc877"],
+  [ENTRANCE_X - 1.154, 1.577, FRONT_Z + 0.24, 0.62, "#ffc26a"],
+  [ENTRANCE_X + 1.154, 1.577, FRONT_Z + 0.24, 0.62, "#ffc26a"],
+  [LAMP_POS[0], LAMP_POS[1] - 0.05, LAMP_POS[2] + 0.1, 0.8, "#ffd796"],
+  ...GARDEN.map(([x, z]): Halo => [x, 0.4, z + 0.05, 0.5, "#ffc36c"]),
+];
+
+/** 左の へいの 前の 花の 植えこみと、へいの 外の 木。 */
+const NIGHT_GREEN: TreeAt[] = [
+  ...[-1.9, 0.1, 2.1, 4.05].map((z, i): TreeAt => ({
+    kind: "shrub",
+    p: [-7.7, 0, z],
+    r: 0,
+    size: [0.5, 0.5 + (i % 2) * 0.1, 1.25],
+    bloom: ["#ffb8cc", "#fff3c4"][i % 2],
+  })),
+  { kind: "sakura", p: [-11.4, 0, 1.4], s: 0.9, r: 0.6 },
+];
 
 /** 夜の 広場（れんがを 青く しずめて、入口・街灯・郵便受けの 明かりの 所だけ 明るく する）。 */
 const nightPlaza: PaintFloor = (ctx) => {
@@ -171,6 +207,18 @@ export function YubinScene() {
   const post = useMemo(() => postGeometry(), []);
   const takuhai = useMemo(() => boxGeometry(), []);
   const flyers = useMemo(() => flyersGeometry(), []);
+  const gardenLights = useMemo(
+    () =>
+      merge(
+        GARDEN.flatMap(([x, z]) => [
+          cyl(0.022, 0.3, "#4a4350", { pos: [x, 0.15, z] }, 8),
+          cyl(0.055, 0.13, "#ffe9b0", { pos: [x, 0.365, z], surf: null }, 12),
+          cyl(0.075, 0.025, "#4a4350", { pos: [x, 0.44, z] }, 12),
+        ]),
+      ),
+    [],
+  );
+  useEffect(() => () => gardenLights.dispose(), [gardenLights]);
   useEffect(
     () => () => {
       for (const g of [
@@ -196,10 +244,18 @@ export function YubinScene() {
   return (
     <>
       {/* 夜の 外: 青い 月の 光と、入口・街灯の あたたかい 光。共通の「night」（駅と 電車）は 地面と 建物が 昼の ように 明るいので 使わない */}
-      <hemisphereLight args={["#9db0f4", "#6a6fa8", 1.12]} />
-      <directionalLight position={[-5, 9, 6]} intensity={0.72} color="#b4c4ff" />
-      <ambientLight intensity={0.3} color="#c3caf5" />
-      <SkyDome top="#1d2857" bottom="#6b78bd" clouds={0.3} cloudColor="#8f9be0" />
+      <hemisphereLight args={["#a3b4fa", "#7a74b4", 1.2]} />
+      <directionalLight position={[-5, 9, 6]} intensity={1.0} color="#b9c8ff" />
+      <ambientLight intensity={0.32} color="#cbcdfa" />
+      <SkyDome
+        top="#18225c"
+        mid="#4452a0"
+        bottom="#a08fd0"
+        clouds={0.45}
+        cloudColor="#9aa4ec"
+        sun="#e6e8ff"
+      />
+      <Halos at={GLOW} strength={0.6} />
       <TownBackdrop
         center={[0, 0]}
         near={27}
@@ -214,15 +270,15 @@ export function YubinScene() {
       {/* 郵便受けと 入口の 間の あかり（番号が 読める 明るさ）・門柱の 灯 */}
       <pointLight
         position={[-3, 2.45, FRONT_Z + 1.6]}
-        intensity={24}
-        distance={9.5}
-        color="#ffdfa6"
+        intensity={27}
+        distance={10}
+        color="#ffd595"
       />
       <pointLight
         position={[GATE_X, 1.75, ROAD_Z + 0.5]}
-        intensity={7}
-        distance={7}
-        color="#ffd08a"
+        intensity={8.5}
+        distance={7.5}
+        color="#ffc676"
       />
       <mesh position={LAMP_POS} raycast={() => null}>
         <cylinderGeometry args={[0.13, 0.13, 0.05, 16]} />
@@ -231,7 +287,13 @@ export function YubinScene() {
       <mesh geometry={ground} material={FLAT} raycast={() => null} />
       {/* 広場の 小さい 舗装れんが（ごみの ステージと 同じ 絵）と、入口・街灯・郵便受けの 明かりが 落ちた 所 */}
       <Surface extent={PLAZA_EXTENT} y={0.004} draw={nightPlaza} />
-      <SoftDiscs at={POOLS} color="#ffc877" opacity={0.5} />
+      <SoftDiscs at={POOLS} color="#ffc472" opacity={0.6} />
+      {/* 庭の 灯と 植えこみ（画質「軽い」では 灯だけ） */}
+      {low ? (
+        <mesh geometry={gardenLights} material={FLAT} raycast={() => null} />
+      ) : (
+        <Foliage trees={NIGHT_GREEN} extra={gardenLights} tone="#ece2ee" />
+      )}
       <WalkSurface
         size={[PLAZA.maxX - PLAZA.minX + 2, PLAZA.maxZ - PLAZA.minZ + 2]}
         center={[0, (PLAZA.minZ + PLAZA.maxZ) / 2]}

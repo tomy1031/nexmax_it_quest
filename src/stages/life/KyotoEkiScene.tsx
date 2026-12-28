@@ -1,7 +1,9 @@
-import { RailSetting } from "@/stages/travel-art/rail";
+import { KYOTO_WALL, RailSetting } from "@/stages/travel-art/rail";
 import { useEffect, useMemo } from "react";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { block, box, FLAT, merge, stairs } from "@/factory/kit";
+import { SunRays, type Ray } from "@/factory/atmosphere";
+import { StationLights } from "@/factory/station-finish";
 import { HangingSign, Hall } from "@/factory/station-parts";
 import { AR_RUBY, drawRuby, FONT_FAMILY, roundRect } from "@/factory/text-canvas";
 import { Prop } from "@/factory/props";
@@ -12,7 +14,7 @@ import { usePlay } from "@/stages/play-store";
 import { Crowd, Walkers } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
 import { WordSpot } from "@/three/WordSpot";
-import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
 import { walkTo } from "@/three/player";
 
@@ -44,6 +46,15 @@ const HYO_H = 1.5;
 /** のりばの 階段（おくの かべの 前。-z へ 上る）。 */
 const STAIRS = { kyoto: -4.6, nara: 4.6 };
 const STAIRS_Z = -4.9;
+
+/** 掲示板と のりばの 看板を つる はり（z）。 */
+const SIGN_BEAMS = [BOARD.z, STAIRS_Z + 0.5];
+/** ガラスの 屋根から さす 日の 光。 */
+const SUN_RAYS: Ray[] = [
+  { from: [5.6, 7.2, -5.4], to: [-1.6, 0, -2.6], width: 1.5 },
+  { from: [6.4, 6.8, -3.6], to: [1.4, 0, -0.6], width: 1.3 },
+  { from: [6.6, 6.6, -1.4], to: [2.6, 0, 1.6], width: 1.1 },
+];
 
 /** 掲示板の 1行（ui.json の キー）。 */
 const TRAINS: readonly {
@@ -143,8 +154,8 @@ export function KyotoEkiScene() {
     () =>
       merge([
         // 掲示板の つり下げ棒
-        box(0.05, 0.3, 0.05, "#d9cfbf", { pos: [BOARD.x - 1.2, BOARD.top + 0.15, BOARD.z] }),
-        box(0.05, 0.3, 0.05, "#d9cfbf", { pos: [BOARD.x + 1.2, BOARD.top + 0.15, BOARD.z] }),
+        box(0.05, 0.42, 0.05, "#d9cfbf", { pos: [BOARD.x - 1.2, BOARD.top + 0.21, BOARD.z] }),
+        box(0.05, 0.42, 0.05, "#d9cfbf", { pos: [BOARD.x + 1.2, BOARD.top + 0.21, BOARD.z] }),
         // 掲示板の 黒い わく
         box(BOARD.w + 0.1, HEAD_H + ROW_H * 3 + 0.1, 0.1, "#343848", {
           pos: [BOARD.x, BOARD.top - (HEAD_H + ROW_H * 3) / 2, BOARD.z - 0.06],
@@ -166,11 +177,15 @@ export function KyotoEkiScene() {
   return (
     <>
       <RailSetting kind="kyoto" />
-      <Lights preset="underground" />
-      <color attach="background" args={["#f3e8d6"]} />
+      <StationLights sun />
+      <SunRays rays={SUN_RAYS} strength={0.26} slats={2} />
+      <color attach="background" args={["#cfe6f5"]} />
       <Hall
         width={18}
         depth={14}
+        height={KYOTO_WALL}
+        roof="glass"
+        beams={SIGN_BEAMS}
         floor="#dcd8ce"
         band="#cf9f6c"
         wall={{ color: "#fff6e4", surf: "plaster" }}

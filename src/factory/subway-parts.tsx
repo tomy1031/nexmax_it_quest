@@ -4,8 +4,7 @@ import * as THREE from "three";
 import { t, type UiKey } from "@/lib/t";
 import { useSettings } from "@/lib/store";
 import { artGeometry, ArtQuads, type ArtItem } from "@/factory/art";
-import { block, box, FLAT, glowMaterial, merge, PASTEL, pastelize } from "@/factory/kit";
-import { surfaced, type SurfaceName } from "@/factory/surface-atlas";
+import { block, box, FLAT, merge, PASTEL, pastelize } from "@/factory/kit";
 import { player } from "@/three/player";
 import {
   drawRuby,
@@ -21,12 +20,12 @@ import {
  * 長い蛍光灯・黄色の出口の看板）。どれも同じテクスチャを使い回して、数を置いても重くしない。
  */
 
-// ---------- 白いタイルのかべ ----------
+// ---------- 白いタイルの 絵（かべは station-finish.tsx の GlossWalls） ----------
 
 const tileCache = new Map<string, THREE.CanvasTexture>();
 
 /** つやの ある 白い タイル 4×4 まい。かどが 丸く、上の ふちに 光、まわりに へこんだ 目地。 */
-function tileTexture(color: string, grout: string): THREE.CanvasTexture {
+export function tileTexture(color: string, grout: string): THREE.CanvasTexture {
   const key = `${color}|${grout}`;
   const hit = tileCache.get(key);
   if (hit) return hit;
@@ -40,7 +39,7 @@ function tileTexture(color: string, grout: string): THREE.CanvasTexture {
     for (let j = 0; j < 4; j += 1) {
       const [x, y] = [i * s, j * s];
       // タイルごとに、ほんの 少し 明るさを 変える
-      const k = 0.985 + (((i * 7 + j * 13) % 5) / 5) * 0.03;
+      const k = 0.962 + (((i * 7 + j * 13) % 5) / 5) * 0.052;
       const tone = (m: number) =>
         `#${base
           .clone()
@@ -68,109 +67,6 @@ function tileTexture(color: string, grout: string): THREE.CanvasTexture {
   tex.wrapT = THREE.RepeatWrapping;
   tileCache.set(key, tex);
   return tex;
-}
-
-/**
- * タイルのかべ（板1枚）。size は [横, たて]（m）。板の正面（+z）が見える側。
- * tile はタイル1枚の大きさ（m）。band を渡すと、線の色の帯を腰の高さに引く。
- * surf を 渡すと タイルでは なく、その 模様の かべ（しっくい など）に する。
- */
-export function TileWall({
-  size,
-  position,
-  rotationY = 0,
-  tile = 0.2,
-  color = "#fffdf8",
-  grout = "#ddd7cd",
-  band,
-  bandY = 1.0,
-  surf,
-}: {
-  size: [number, number];
-  position: [number, number, number];
-  rotationY?: number;
-  tile?: number;
-  color?: string;
-  grout?: string;
-  band?: string;
-  /** 帯の高さ（板の下のはしから）。 */
-  bandY?: number;
-  surf?: SurfaceName;
-}) {
-  const [w, h] = size;
-  const map = useMemo(() => {
-    const tex = tileTexture(color, grout).clone();
-    tex.repeat.set(w / (tile * 4), h / (tile * 4));
-    tex.needsUpdate = true;
-    return tex;
-  }, [color, grout, w, h, tile]);
-  useEffect(() => () => map.dispose(), [map]);
-  const mat = useMemo(() => {
-    const m = new THREE.MeshStandardMaterial({
-      map: surf ? null : map,
-      color: surf ? color : "#ffffff",
-      roughness: surf ? 0.85 : 0.35,
-      metalness: 0.02,
-    });
-    return surf ? surfaced(m, surf) : m;
-  }, [map, surf, color]);
-  useEffect(() => () => mat.dispose(), [mat]);
-  return (
-    <group position={position} rotation={[0, rotationY, 0]}>
-      <mesh raycast={() => null} material={mat}>
-        <planeGeometry args={[w, h]} />
-      </mesh>
-      {band && (
-        <mesh position={[0, -h / 2 + bandY, 0.01]} raycast={() => null}>
-          <planeGeometry args={[w, 0.22]} />
-          <meshStandardMaterial color={band} roughness={0.4} />
-        </mesh>
-      )}
-    </group>
-  );
-}
-
-// ---------- 蛍光灯の列 ----------
-
-/** 天井の蛍光灯の列。xs の位置に、z の向きへ長く並べる。 */
-export function LightStrips({
-  xs,
-  y,
-  from,
-  to,
-  rotationY = 0,
-}: {
-  xs: number[];
-  y: number;
-  from: number;
-  to: number;
-  rotationY?: number;
-}) {
-  const geo = useMemo(() => {
-    if (xs.length === 0) return null;
-    const p: THREE.BufferGeometry[] = [];
-    for (const x of xs) {
-      for (let z = from; z < to - 0.6; z += 1.5) {
-        p.push(box(0.16, 0.05, 1.3, "#ffffff", { pos: [x, y, z + 0.65] }));
-      }
-    }
-    return merge(p);
-  }, [xs, y, from, to]);
-  const housing = useMemo(() => {
-    if (xs.length === 0) return null;
-    const p: THREE.BufferGeometry[] = [];
-    for (const x of xs)
-      p.push(box(0.3, 0.06, to - from, "#e6dfd2", { pos: [x, y + 0.05, (from + to) / 2] }));
-    return merge(p);
-  }, [xs, y, from, to]);
-  const glow = useMemo(() => glowMaterial("#fff8e8", 1.35), []);
-  if (!geo || !housing) return null;
-  return (
-    <group rotation={[0, rotationY, 0]}>
-      <mesh geometry={housing} material={FLAT} raycast={() => null} />
-      <mesh geometry={geo} material={glow} raycast={() => null} />
-    </group>
-  );
 }
 
 // ---------- ポスター ----------

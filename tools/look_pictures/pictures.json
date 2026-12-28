@@ -1,5 +1,5 @@
 {
-  "$comment": "画像生成に 頼む 絵の 一覧（docs/codex/材質と景色の絵.md）。node scripts/make_look_pictures.mjs で 使う。file=置き場所、w・h=置く 大きさ、gen=作る 大きさ、std=模様の こさ、grid=作る ます目→置く ます目、key=切りぬきの 色、wrap=つながる 絵、fade=上から すける 所。",
+  "$comment": "画像生成に 頼む 絵の 一覧（docs/codex/材質と景色の絵.md）。node scripts/make_look_pictures.mjs で 使う。file=置き場所、w・h=置く 大きさ、gen=作る 大きさ、std=模様の こさ、grid=作る ます目→置く ます目、key=切りぬきの 色（black は、黒いほど すける）、wrap=つながる 絵、fade=上から すける 所。",
   "pictures": [
     {
       "id": "wood",
@@ -340,7 +340,7 @@
       "h": 512,
       "fade": 0.35,
       "wrap": true,
-      "prompt": "A very wide aerial panorama of a large bright Japanese city seen from the thirtieth floor of a tower, for use as the far background outside high windows. Lower half: hundreds of tiny white, cream and pale grey buildings in tidy blocks with small green parks and tree-lined avenues, a broad shining river curving through the city with several bridges, slightly larger towers near the centre. Middle: soft green foothills, then two or three layers of pale blue-green mountains. Upper third: a clear morning sky that goes from warm cream at the horizon to light blue, with two or three thin long clouds. Soft atmospheric haze makes the distance lighter. Warm early daylight. No signs, no letters, no logos, no people, no planes, no window frames."
+      "prompt": "A very wide aerial panorama of a large bright Japanese city seen from the thirtieth floor of a tower, for use as the far background outside high windows. Lower half: hundreds of tiny white, cream and pale grey buildings in tidy blocks with small green parks and tree-lined avenues, a broad shining river curving through the city with several bridges, slightly larger towers near the centre. Middle: soft green foothills, then two or three layers of pale blue-green mountains. Upper third: a clear, fresh blue morning sky (sky blue at the top, pale blue-white just above the mountains, never beige, never grey), with a few small soft white clouds. Soft atmospheric haze makes the distance lighter. Warm early daylight. No signs, no letters, no logos, no people, no planes, no window frames."
     },
     {
       "id": "horizon-night",
@@ -383,6 +383,21 @@
       "key": "magenta",
       "wrap": true,
       "prompt": "Very wide horizontal panorama strip, aspect 4:1, seen from eye level at a far distance. The left edge and the right edge must join seamlessly when the image is repeated side by side. Everything above the scenery is transparent with a clean crisp outline, no sky, no clouds. A harbor city seen across the sea. The bottom edge is a straight horizontal waterline (no water drawn below it). From back to front: soft green mountains close behind the town, up to 55 percent of the height; white and pale blue buildings with small windows, 15 to 35 percent of the height; at about 30 percent from the left one slim original red lattice harbor tower with a narrow waist, 60 percent of the height; at the right third a group of red-orange cargo cranes; at the left and right two small white passenger ships touching the waterline; a low quay line along the bottom. Clear, calm morning colors. No people, no text, no letters, no numbers, no logos, no signs that can be read, no watermark, no frame."
+    },
+    {
+      "id": "sky-clouds",
+      "group": "景色",
+      "name": "空の雲（ぐるっとかこむ帯。すける）",
+      "where": "外の場面ぜんぶの空（昼・夕方・夜で色が変わる）",
+      "file": "public/img/tex/sky-clouds.webp",
+      "kind": "art",
+      "gen": "1536x1024",
+      "w": 1024,
+      "h": 512,
+      "key": "black",
+      "wrap": true,
+      "quality": 70,
+      "prompt": "A wide band of clouds only, seen from the ground, for use as a repeating cloud layer on a sky (no sky color is painted). Two tall, fluffy, rounded summer cumulus towers of different size, one at about one quarter and one at about three quarters of the width, up to 70 percent of the image height, with bright pure white tops and very soft pale lavender-grey shading on their undersides; between them lower rows of small round clouds; a few tiny loose puffs above. The clouds become thinner and flatter toward the bottom 20 percent, like distant clouds near the horizon. The top 15 percent of the image stays empty. Painted with big soft brush strokes, gentle and dreamy, wide open space between the clouds (about half of the area is empty). No sun, no birds, no planes, no land, no text, no letters, no logos, no people."
     },
     {
       "id": "loading-sakura",

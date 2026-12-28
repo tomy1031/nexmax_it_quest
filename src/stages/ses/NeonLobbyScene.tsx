@@ -8,6 +8,17 @@ import { Prop } from "@/factory/props";
 import { GATE_H, READER_Z, SecurityGateRow, type GateLane } from "@/factory/security-gate";
 import { stoneFloor, WallPicture } from "@/factory/room-finish";
 import { SkyDome } from "@/factory/props";
+import { Halos, SunRays, type Halo } from "@/factory/atmosphere";
+import {
+  pool,
+  raysOf,
+  RoomLight,
+  sunOn,
+  wallLight,
+  type RoomSun,
+  type SunWindow,
+} from "@/factory/room-light";
+import { NEON_WASH, NeonDaylight } from "@/stages/ses/neon-light";
 import { Surface } from "@/stages/travel-art/surfaces";
 import { playSfx } from "@/lib/audio";
 import { useGame, useSettings, type AvatarConfig } from "@/lib/store";
@@ -92,6 +103,63 @@ const floor = stoneFloor(FLOOR, {
     for (let k = 0; k < 11; k += 1) ctx.fillRect(-1.0 + k * 0.19, 2.78, 0.1, 0.84);
   },
 });
+/** 入口の 大きい ガラスから さす 朝の 日（みがいた 石の 床を 受付の 方へ のびる）。 */
+const ENTRANCE: SunWindow = {
+  wall: "z",
+  at: LOBBY.maxZ + 0.08,
+  from: LOBBY.minX + 0.3,
+  to: LOBBY.maxX - 0.3,
+  bottom: 0,
+  top: 2.7,
+  bar: [1.5, 3, 0.07],
+  rail: 2.2,
+};
+const SUN: RoomSun = { dir: [-2.2, -1.9, -6], color: "#fbf0de", power: 0.17 };
+const RAYS = raysOf(ENTRANCE, SUN, 0.9);
+const WASH = { ...NEON_WASH, glow: 0.16 };
+const BACK = RECEPTION_WALL_Z + 0.108;
+const LIGHT = [
+  sunOn(LOBBY.minX, LOBBY.minZ, LOBBY.maxX, LOBBY.maxZ, 0.022, {
+    base: -0.11,
+    hue: 0.92,
+    edge: 0.1,
+    gloss: 0.3,
+  }),
+  wallLight("x", LOBBY.minX, LOBBY.minZ, LOBBY.maxZ, 1.12, LOBBY_CEIL, 1, {
+    ...WASH,
+    foot: 0,
+    fill: 0.7,
+  }),
+  wallLight("x", LOBBY.maxX, LOBBY.minZ, LOBBY.maxZ, 1.12, LOBBY_CEIL, -1, {
+    ...WASH,
+    foot: 0,
+    fill: 0.7,
+  }),
+  wallLight("z", LOBBY.minZ, LOBBY.minX, LOBBY.maxX, 0, LOBBY_CEIL, 1, { ...WASH, lift: 0.065 }),
+  // 受付の ミントの 板: 上の 木の 台から おりる 明かりと、下の かげ
+  wallLight("z", BACK, COUNTER[0] - 1.95, COUNTER[0] + 1.95, 0, 2.86, 1, {
+    glow: 0.36,
+    // ミントの 板が 黄みどりに ならない ように、足りない 赤みを 足す
+    color: "#ff9cc0",
+    foot: 0.14,
+    corner: 0.04,
+    lift: 0.004,
+  }),
+  // カウンターの 足もとの 明かり・うしろの かげ
+  pool([COUNTER[0], 0.024, COUNTER[2] + 0.75], 2.3, 0.7, 0.16, "#ffe2b8"),
+  pool([COUNTER[0], 0.024, COUNTER[2] - 0.6], 2.3, 0.9, -0.36),
+  // エレベーターの 前の 明かり
+  ...[LIFT_LOW_X, LIFT_HIGH_X].flatMap((x) => [
+    pool([x, 0.024, LIFT_BACK_Z + 1.1], 1.4, 1.1, 0.2, "#ffe6bb"),
+    pool([x, 2.7, LIFT_BACK_Z + 0.17], 1.1, 1.3, 0.24, "#ffe6bb", "z+"),
+  ]),
+];
+const GLOWS: Halo[] = [-1.3, 0, 1.3].map((dx) => [
+  COUNTER[0] + dx,
+  2.86,
+  RECEPTION_WALL_Z + 0.2,
+  0.9,
+]);
 const SPAWN: V3 = [0, 0, 2.8];
 /** 知らない 人が 入って くる 所・止まる 所（自分の 右うしろ）・受付の 前。 */
 const STRANGER_IN: [number, number] = [0.7, 3.3];
@@ -309,7 +377,7 @@ export function NeonLobbyScene() {
   const showGate = useWaiting("gate");
   const showLift = useWaiting("elevator-high");
 
-  const room = useMemo(() => lobbyGeometry(), []);
+  const room = useMemo(() => lobbyGeometry(low), [low]);
   const lights = useMemo(() => lobbyLightsGeometry(), []);
   const lightMat = useMemo(() => glowMaterial("#ffffff", 1), []);
   const glassMat = useMemo(
@@ -344,16 +412,18 @@ export function NeonLobbyScene() {
 
   return (
     <>
-      <hemisphereLight args={["#ffffff", "#e3d8c6", 1.9]} />
-      <directionalLight position={[3, 9, 5]} intensity={1.4} color="#fff8ec" />
-      <ambientLight intensity={0.5} color="#fffaf0" />
-      <pointLight position={[-3.5, 3.2, -1.5]} intensity={5} distance={9} color="#fff4e2" />
+      <NeonDaylight side={1} />
+      <pointLight position={[-3.5, 3.2, -1.5]} intensity={4} distance={9} color="#fff4e2" />
       <pointLight position={[2.5, 3.4, -10]} intensity={5} distance={10} color="#ffffff" />
       <color attach="background" args={["#cfe9f7"]} />
 
       <mesh geometry={room} material={FLAT} raycast={() => null} />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />
       <Surface extent={FLOOR} y={0.003} draw={floor} />
+      {/* 入口から さす 日・受付の 板に おりる 明かり・石の 床の つや（1回で 描く） */}
+      <RoomLight patches={LIGHT} window={ENTRANCE} sun={SUN} />
+      <SunRays rays={RAYS} color="#ffeecb" strength={0.12} slats={2} />
+      <Halos at={GLOWS} color="#ffdca0" strength={0.3} />
       <SkyDome />
       <WallPicture
         src="ui/bg-area-ses.webp"

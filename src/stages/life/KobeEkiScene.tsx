@@ -1,25 +1,33 @@
-import { useCallback, useEffect, useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { ArtQuads, type ArtItem } from "@/factory/art";
 import { block, box, cyl, FLAT, merge, ring } from "@/factory/kit";
 import { Prop, SkyDome } from "@/factory/props";
 import { tactile } from "@/factory/room-finish";
+import {
+  LightSheet,
+  Lit,
+  PolishedFloor,
+  type CeilingPlan,
+  type Front,
+} from "@/factory/station-finish";
 import { TownBackdrop } from "@/factory/town-backdrop";
 import { AR_RUBY } from "@/factory/text-canvas";
 import { playSfx } from "@/lib/audio";
+import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
 import { Board } from "@/stages/life/InariScene";
 import { fitRuby } from "@/stages/life/weekend-draw";
 import { HitBox } from "@/stages/life/weekend-parts";
 import { usePlay } from "@/stages/play-store";
-import { b, bud, pool, terrazzo, type PaintFloor, type Parts } from "@/stages/travel-art/drawing";
+import { b, bud, pool, terrazzo, type Parts } from "@/stages/travel-art/drawing";
 import { crown, shade } from "@/stages/travel-art/garden";
-import { Detail, Surface } from "@/stages/travel-art/surfaces";
+import { Detail } from "@/stages/travel-art/surfaces";
 import { Crowd, Walkers } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
 import { WordSpot } from "@/three/WordSpot";
-import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
 import { walkTo } from "@/three/player";
 
@@ -83,7 +91,8 @@ export function KobeEkiScene() {
       }),
     [],
   );
-  const station = useMemo(() => stationGeometry(), []);
+  const low = useSettings((st) => st.quality) === "low";
+  const station = useMemo(() => stationGeometry(low), [low]);
   const frame = useMemo(
     () =>
       merge([
@@ -94,25 +103,31 @@ export function KobeEkiScene() {
       ]),
     [],
   );
-  const floor = useCallback<PaintFloor>((ctx) => paintFloor(ctx), []);
 
   return (
     <>
-      <Lights preset="day" />
+      <MorningSun />
       <SkyDome />
       <TownBackdrop
         kind="city"
-        near={26}
-        far={84}
+        near={33}
+        far={92}
         ground="#d8d3ca"
         landmark="wheel"
         landmarkAt={318}
         seed={9}
       />
       <mesh geometry={station} material={FLAT} raycast={() => null} />
+      <Lit make={facadeLights} />
       <ArtQuads name="station-inside" items={INSIDE} />
       <Detail make={trees} />
-      <Surface draw={floor} extent={[-14, -7, 14, 12]} y={0.012} />
+      <PolishedFloor
+        draw={paintFloor}
+        extent={[-14, -7, 14, 12]}
+        y={0.012}
+        plan={SKY_PLAN}
+        front={FACADE}
+      />
       <WalkSurface size={[20, 16]} center={[0, 1]} />
 
       {/* 3つの 会社の 表 */}
@@ -177,6 +192,104 @@ export function KobeEkiScene() {
   );
 }
 
+/** みがいた 石の 広場に うつる 空と、正面の 建物（3つの 入口・2階の 窓）。 */
+const SKY_PLAN: CeilingPlan = {
+  extent: [-40, -40, 40, 40],
+  h: 14,
+  sky: "#d8ecf8",
+  draw: (ctx) => {
+    ctx.fillStyle = "#5f7f98";
+    ctx.fillRect(-40, -40, 80, 80);
+  },
+};
+const FACADE: Front = {
+  z: GATE_Z - 1.3,
+  extent: [-12, 0, 12, 7.9],
+  k: 0.5,
+  draw: (ctx) => {
+    ctx.fillStyle = "#f3e6d4";
+    ctx.fillRect(-12, 0, 24, 8);
+    ctx.fillStyle = "#c98a6c";
+    ctx.fillRect(-12, 0, 24, 0.9);
+    for (let i = 0; i < 12; i += 1) {
+      ctx.fillStyle = i % 3 ? "#8cc6e4" : "#ffd894";
+      ctx.fillRect(-10.2 + i * 1.86 - 0.6, 5.1, 1.2, 1.4);
+    }
+    for (const l of LINES) {
+      ctx.fillStyle = l.color;
+      ctx.fillRect(l.x - 2.2, 0, 4.4, 4.3);
+      ctx.fillStyle = "#fff2cc";
+      ctx.fillRect(l.x - 1.66, 0, 3.32, 2.94);
+    }
+  },
+};
+
+/** 朝の 日（左の 手前の 上から）。日の あたる 所は あたたかく、かげは 空の 青。 */
+function MorningSun() {
+  return (
+    <>
+      <hemisphereLight args={["#e0f2ff", "#ecdcd0", 2.0]} />
+      <directionalLight position={[-8, 12, 8.5]} intensity={3.0} color="#fff0d2" />
+      <ambientLight intensity={0.5} color="#f6f0ff" />
+    </>
+  );
+}
+
+/**
+ * 建物の 光る 所: 2階の 窓（空が うつる ガラスと、あたたかい 部屋の 明かり）・入口の 天井の 明かり・
+ * 入口の 上の 細い 明かり・時計の 文字ばん。
+ */
+function facadeLights(): LightSheet {
+  const L = new LightSheet();
+  const face = (
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    c: string | readonly string[],
+  ) =>
+    L.quad(
+      [
+        [x - w / 2, y - h / 2, z],
+        [x + w / 2, y - h / 2, z],
+        [x + w / 2, y + h / 2, z],
+        [x - w / 2, y + h / 2, z],
+      ],
+      c,
+    );
+  for (let i = 0; i < 12; i += 1) {
+    const x = -10.2 + i * 1.86;
+    const z = GATE_Z - 1.292;
+    const lit = i % 3 === 0;
+    face(
+      x,
+      5.8,
+      z,
+      1.22,
+      1.42,
+      lit
+        ? ["#ffc877", "#ffd894", "#fff0c8", "#ffe3a8"]
+        : ["#6fb2d8", "#8cc6e4", "#e2f4fc", "#b8dff2"],
+    );
+    // ガラスの ななめの 光
+    L.quad(
+      [
+        [x - 0.42, 5.12, z + 0.004],
+        [x - 0.18, 5.12, z + 0.004],
+        [x + 0.34, 6.48, z + 0.004],
+        [x + 0.1, 6.48, z + 0.004],
+      ],
+      lit ? "#fff4d6" : "#d3edf9",
+    );
+  }
+  for (const l of LINES) {
+    L.down(l.x, 2.884, GATE_Z - 0.8, 3.24, 0.98, ["#ffe9bd", "#ffe9bd", "#fff8e6", "#fff8e6"]);
+    face(l.x, 2.925, GATE_Z + 0.412, 3.4, 0.07, "#fff1cc");
+  }
+  return L;
+}
+
 function drawTable(ctx: CanvasRenderingContext2D, w: number, h: number) {
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, w, h);
@@ -225,7 +338,7 @@ function drawTable(ctx: CanvasRenderingContext2D, w: number, h: number) {
 }
 
 /** 3つの 入口の 建物（色の ちがう 門）と、うしろの 町。 */
-function stationGeometry() {
+function stationGeometry(low: boolean) {
   const p: Parts = [
     block(56, 0.04, 56, "#e6dac6", { pos: [0, -0.06, 0] }),
     // うしろの 長い 建物
@@ -238,8 +351,6 @@ function stationGeometry() {
     const z = GATE_Z - 1.36;
     p.push(
       box(1.42, 1.62, 0.1, "#fffaf0", { pos: [x, 5.8, z - 0.01], round: 0.03 }),
-      box(1.22, 1.42, 0.04, i % 3 ? "#9fd3ea" : "#ffe3a6", { pos: [x, 5.8, z + 0.045] }),
-      box(1.22, 0.42, 0.03, i % 3 ? "#d3eef7" : "#fff1cd", { pos: [x, 6.3, z + 0.06] }),
       box(0.06, 1.42, 0.05, "#fffaf0", { pos: [x, 5.8, z + 0.07] }),
       box(1.22, 0.05, 0.05, "#fffaf0", { pos: [x, 5.7, z + 0.07] }),
       box(1.56, 0.1, 0.24, "#d9b98d", { pos: [x, 4.98, z + 0.08], round: 0.03 }),
@@ -320,6 +431,23 @@ function stationGeometry() {
         ),
       );
   }
+  // 入口の あいだの、丸い 木の 鉢と 花
+  for (const x of [-9.05, -3, 3, 9.05]) {
+    const z = GATE_Z - 0.62;
+    p.push(
+      block(0.74, 0.56, 0.74, "#fbf6ec", { pos: [x, 0, z], round: 0.06, surf: "stone" }),
+      block(0.8, 0.07, 0.8, "#d9b98d", { pos: [x, 0.54, z], round: 0.02 }),
+      cyl(0.045, 0.9, "#a9764b", { pos: [x, 1.0, z] }, 8),
+      bud(x, 1.78, z, 1.06, 1.06, 1.06, "#7fb868"),
+    );
+    if (low) continue;
+    p.push(
+      bud(x - 0.16, 2.02, z + 0.16, 0.74, 0.66, 0.7, "#97cb7c"),
+      ...[-0.2, 0, 0.2].map((d, i) =>
+        bud(x + d, 0.66, z + 0.24 - (i % 2) * 0.1, 0.21, 0.17, 0.2, i % 2 ? "#ffd27a" : "#f58ca5"),
+      ),
+    );
+  }
   for (const x of [-8.6, 8.6]) p.push(cyl(0.95, 0.5, "#b8a994", { pos: [x, 0.25, 6.2] }, 20));
   return merge(p);
 }
@@ -339,16 +467,33 @@ function trees(low: boolean): Parts {
 }
 
 function paintFloor(ctx: CanvasRenderingContext2D) {
-  terrazzo(ctx, 14, 12, "#ecdfcc", 0);
+  terrazzo(ctx, 14, 12, "#e4d5c1", 0);
   paving(ctx);
   for (const l of LINES) {
     // 入口の 前の 色の 帯と 点字の 板
     ctx.fillStyle = `${l.color}38`;
     ctx.fillRect(l.x - 1.7, GATE_Z + 0.4, 3.4, 1.5);
+    // 入口から もれる あたたかい 明かり
+    pool(ctx, l.x, GATE_Z + 0.5, 2.1, 2.6, "#ffe3a4b8");
     tactile(ctx, l.x, GATE_Z + 0.4, GATE_Z + 5.4, 0.4);
   }
-  pool(ctx, 0, HYO[2] - 0.1, 2.1, 0.6, "#4a443c70");
-  for (const x of [-8.6, 8.6]) shade(ctx, x, 6.2, 2);
+  // 朝の 日の 光の 帯（まん中の 広場）と、木の 葉の かげ
+  pool(ctx, -1, 4.2, 9, 5, "#fff3d670");
+  for (let i = 0; i < 120; i += 1) {
+    const s = i % 2 ? 1 : -1;
+    const a = i * 2.4;
+    const r = 0.25 + ((i * 7) % 23) * 0.085;
+    pool(
+      ctx,
+      s * 8.6 + 1.3 + Math.cos(a) * r * 1.3,
+      5.2 + Math.sin(a) * r,
+      0.24 + (i % 4) * 0.07,
+      0.2 + (i % 3) * 0.06,
+      "#6a5c9a66",
+    );
+  }
+  pool(ctx, 0.3, HYO[2] - 0.2, 2.1, 0.6, "#4a443c70");
+  for (const x of [-8.6, 8.6]) shade(ctx, x, 6.2, 1.4);
 }
 
 /** 広場の 石だたみ（大小の 四角い 石を 組んだ 形と、レンガ色の 細い 帯）。 */
@@ -360,13 +505,13 @@ function paving(ctx: CanvasRenderingContext2D) {
     [0, 1.2, 1.2, 0.8],
     [1.2, 1.2, 0.8, 0.8],
   ] as const;
-  const tones = ["#f1e6d6", "#ebdecb", "#eee2d0", "#f4eadc", "#e9dbc6"];
+  const tones = ["#ecddc9", "#dfcfbb", "#e5d5bf", "#f1e5d3", "#d8c8b6"];
   for (let i = -7; i < 7; i += 1)
     for (let j = -4; j < 6; j += 1)
       set.forEach(([x, z, w, d], k) => {
         const c = tones[(((i * 7 + j * 11 + k * 3) % 5) + 5) % 5]!;
         const [px, pz] = [i * 2 + x, j * 2 + z];
-        ctx.fillStyle = "#d3c0a4";
+        ctx.fillStyle = "#b3a294";
         ctx.fillRect(px, pz, w, d);
         ctx.fillStyle = c;
         ctx.fillRect(px + 0.02, pz + 0.02, w - 0.04, d - 0.04);

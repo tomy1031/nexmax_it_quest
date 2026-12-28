@@ -25,78 +25,103 @@ export interface OfficeTone {
   sky: string | null;
   bg: string;
   hemi: [string, string, number];
+  /** 窓から さす 光（いちばん 強い 光。床の 日だまりも この 向きに のびる）。 */
   sun: { pos: V3; color: string; power: number };
-  /** 床の 日だまり。null = 日が 差さない。 */
-  beam: { color: string; opacity: number } | null;
+  /** 床と 机の 日だまり（色・強さ・かたむき＝小さい ほど 奥まで 長く のびる）と、光の すじの 強さ。null = 日が 差さない。 */
+  beam: { color: string; power: number; slope: number; rays: number } | null;
   /** 窓の 外の 町の 絵に かける 色。 */
   town: string;
   /** 天井の 明かりの 色と、かべ・机の 光の 線の 色。 */
   lamp: string;
   accent: string;
+  /** かべに おりる 明かりの 色・強さと、窓の ガラスの つや。 */
+  glow: { color: string; power: number };
+  glass: number;
+  /** 床 ぜんぶの 明るさ（日の 当たらない 所を すこし しずめる）。 */
+  floor: number;
 }
 
 export const OFFICE_TONES: Record<OfficeSky, OfficeTone> = {
   clear: {
     sky: "#ffffff",
     bg: "#d8f2ff",
-    hemi: ["#f3faff", "#ffdfc9", 1.92],
-    sun: { pos: [-6, 5, 2], color: "#fff1d9", power: 1.85 },
-    beam: { color: "#fff2c2", opacity: 0.2 },
+    hemi: ["#eef7ff", "#ffdcc2", 1.62],
+    sun: { pos: [-7, 4.3, 1.9], color: "#fff0d2", power: 2.45 },
+    beam: { color: "#fff3d6", power: 0.36, slope: 0.36, rays: 0.16 },
     town: "#ffffff",
     lamp: "#fff8e9",
     accent: "#8dd5ca",
+    glow: { color: "#fff0d2", power: 0.13 },
+    glass: 0.2,
+    floor: -0.05,
   },
   // 朝: 低い 白金色の 光が 長く 差す
   morning: {
     sky: "#fff6e6",
     bg: "#fff3dc",
-    hemi: ["#fdf6ec", "#ffe0c0", 1.78],
-    sun: { pos: [-8, 3.4, -1.5], color: "#ffe6b4", power: 2.3 },
-    beam: { color: "#ffe9ae", opacity: 0.34 },
+    hemi: ["#eef4ff", "#ffdcba", 1.5],
+    sun: { pos: [-8, 3.5, -1.7], color: "#ffe4ae", power: 2.85 },
+    beam: { color: "#ffecc6", power: 0.42, slope: 0.25, rays: 0.24 },
     town: "#fff4de",
     lamp: "#fff8e9",
     accent: "#8dd5ca",
+    glow: { color: "#ffe8c0", power: 0.12 },
+    glass: 0.2,
+    floor: -0.15,
   },
   // 午後: 少し 金色
   afternoon: {
     sky: "#fff0d2",
     bg: "#ffefd2",
-    hemi: ["#fff4e4", "#ffdcbc", 1.8],
-    sun: { pos: [-7, 3.8, 3.5], color: "#ffdf9f", power: 2.0 },
-    beam: { color: "#ffdf9c", opacity: 0.28 },
+    hemi: ["#f2f1f4", "#ffd8b6", 1.52],
+    sun: { pos: [-7, 3.5, 3], color: "#ffdc9a", power: 2.6 },
+    beam: { color: "#ffe2ac", power: 0.42, slope: 0.3, rays: 0.2 },
     town: "#ffedd0",
     lamp: "#fff4dc",
     accent: "#8dd5ca",
+    glow: { color: "#ffe4b4", power: 0.13 },
+    glass: 0.18,
+    floor: -0.12,
   },
   cloudy: {
     sky: null,
     bg: "#dfe5ea",
-    hemi: ["#edf2f7", "#e9dccf", 1.84],
-    sun: { pos: [-5, 6, 1], color: "#eef3f8", power: 1.05 },
+    hemi: ["#eaf1f8", "#f0dcc6", 1.8],
+    sun: { pos: [-6, 5, 1], color: "#eef4fb", power: 1.35 },
     beam: null,
     town: "#dde4ea",
-    lamp: "#fffaf0",
+    lamp: "#fff4dc",
     accent: "#8dd5ca",
+    glow: { color: "#ffe6bc", power: 0.2 },
+    glass: 0.16,
+    floor: -0.02,
   },
+  // 雨: 窓は 青く、部屋の 中は 明かりで あたたかい
   rain: {
     sky: null,
     bg: "#c3ccd5",
-    hemi: ["#dfe6ee", "#f0d9c0", 1.62],
-    sun: { pos: [-5, 6, 1], color: "#d3deea", power: 0.72 },
+    hemi: ["#e2e6f0", "#ffe0bc", 1.95],
+    sun: { pos: [-6, 5, 1], color: "#d6e4f6", power: 1.05 },
     beam: null,
-    town: "#bcc8d4",
-    lamp: "#ffedc6",
+    town: "#c4d2e2",
+    lamp: "#ffe9b8",
     accent: "#8dd5ca",
+    glow: { color: "#ffd793", power: 0.3 },
+    glass: 0.14,
+    floor: -0.02,
   },
   sunset: {
     sky: "#ffbe8c",
     bg: "#ffe5cc",
-    hemi: ["#ffe3d9", "#ffdfc9", 1.57],
-    sun: { pos: [-6, 2.8, 2], color: "#ffb770", power: 1.46 },
-    beam: { color: "#ffd094", opacity: 0.28 },
+    hemi: ["#ece0f2", "#ffd9be", 1.5],
+    sun: { pos: [-8, 2.7, 2.4], color: "#ffb068", power: 2.35 },
+    beam: { color: "#ffae5e", power: 0.6, slope: 0.21, rays: 0.26 },
     town: "#ffc6a0",
     lamp: "#ffe2ab",
     accent: "#ffc281",
+    glow: { color: "#ffd091", power: 0.2 },
+    glass: 0.22,
+    floor: -0.08,
   },
 };
 

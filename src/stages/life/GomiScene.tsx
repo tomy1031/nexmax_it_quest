@@ -6,7 +6,10 @@ import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { JpMany, JpProp } from "@/factory/jp-props";
 import { ArtQuads, type ArtItem } from "@/factory/art";
 import { Foliage, type TreeAt } from "@/factory/foliage";
+import { SunRays, type Ray } from "@/factory/atmosphere";
 import { Prop, SkyDome } from "@/factory/props";
+import { leafShade } from "@/factory/leaf-shade";
+import { pool, type PaintFloor } from "@/stages/travel-art/drawing";
 import { TownBackdrop } from "@/factory/town-backdrop";
 import { drawRuby } from "@/factory/text-canvas";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
@@ -180,7 +183,27 @@ const HALL_ART: ArtItem[] = [
   },
 ];
 
-/** 庭の 緑: 左の へいの 花だん・へいの むこうの 木・道の きわの 植えこみ・向かいの 並木。 */
+/** 左の 木の あいだから さす 光（掲示板・入口には かからない 所）。 */
+const MORNING_RAYS: Ray[] = [
+  { from: [-6.0, 5.4, 3.6], to: [-7.3, 0.1, 1.0], width: 0.8 },
+  { from: [-4.4, 5.6, 4.2], to: [-5.9, 0.1, 1.9], width: 0.6 },
+  { from: [8.2, 5.4, 4.6], to: [6.9, 0.1, 2.4], width: 0.8 },
+];
+
+/** 朝の 広場: 左右の 木の かげと 木もれ日・入口へ のびる 日だまり。 */
+const morningPlaza: PaintFloor = (ctx) => {
+  plazaPaint(ctx);
+  // 左の 新緑の 木と、画面の 手前の 並木
+  leafShade(ctx, -6.0, 0.2, 2.1, 5);
+  leafShade(ctx, -4.1, 2.2, 2.2, 9);
+  leafShade(ctx, -0.9, 4.6, 2.0, 12);
+  leafShade(ctx, 3.1, 3.3, 1.7, 14);
+  leafShade(ctx, 6.3, 4.4, 2.1, 21);
+  // 入口へ のびる 日だまり
+  pool(ctx, 0.3, 0.9, 3.4, 1.9, "#fff1c8b0");
+};
+
+/** 庭の 緑: 左の へいの 花だん・自転車置き場の うしろの 木・へいの むこうの 木・道の きわの 植えこみ・向かいの 並木。 */
 const GREEN: TreeAt[] = [
   ...[-0.4, 0.9, 2.2, 3.5].map((z, i): TreeAt => ({
     kind: "shrub",
@@ -188,6 +211,11 @@ const GREEN: TreeAt[] = [
     size: [0.55, 0.62 + (i % 2) * 0.12, 1.25],
     bloom: ["#ffb8cc", "#fff3c4"][i % 2],
   })),
+  // 自転車置き場の うしろと、右の へいの 向こうの 花の 植えこみ
+  { kind: "shrub", p: [-6.75, 0, -3.1], size: [1.5, 0.85, 0.7], bloom: "#ffb8cc", far: true },
+  { kind: "shrub", p: [-7.2, 0, -4.6], size: [1.7, 0.9, 0.8], bloom: "#fff3c4", far: true },
+  { kind: "shrub", p: [7.75, 0.75, 1.9], size: [0.7, 0.95, 2.6], bloom: "#fff3c4", far: true },
+  { kind: "round", p: [-7.15, 0, -3.6], s: 0.76, r: 0.4, far: true },
   { kind: "sakura", p: [-10.2, 0, 2.6], s: 1.0, r: 0.6 },
   { kind: "round", p: [10.4, 0, 3.2], s: 0.95, r: 2 },
   { kind: "shrub", p: [3.1, 0.1, ROAD_Z - 0.8], size: [1.5, 0.55, 0.5], bloom: "#ffb8cc" },
@@ -301,10 +329,12 @@ export function GomiScene() {
 
   return (
     <>
-      <hemisphereLight args={["#e6f4ff", "#efe6d2", 2.15]} />
-      <directionalLight position={[6, 12, 8]} intensity={2.3} color="#fff6e6" />
-      <ambientLight intensity={0.55} color="#fff9ff" />
-      <SkyDome />
+      {/* 朝: 右の 手前から さす 金色の 日。木の かげと 木もれ日は 広場の 絵（morningPlaza） */}
+      <hemisphereLight args={["#dfeaff", "#f8dcba", 1.86]} />
+      <directionalLight position={[7, 9, 8]} intensity={3.35} color="#ffe4b8" />
+      <ambientLight intensity={0.52} color="#fbf2f8" />
+      <SkyDome bottom="#fff2e2" sun="#ffe9bd" />
+      <SunRays rays={MORNING_RAYS} strength={0.2} slats={3} color="#fff0c8" />
       <TownBackdrop
         center={[0, 0]}
         near={27}
@@ -315,7 +345,7 @@ export function GomiScene() {
         seed={6}
       />
       <mesh geometry={ground} material={FLAT} raycast={() => null} />
-      <Surface draw={plazaPaint} extent={PLAZA_EXTENT} y={0.012} surf="concrete" />
+      <Surface draw={morningPlaza} extent={PLAZA_EXTENT} y={0.012} surf="concrete" />
       <Foliage trees={GREEN} />
       <WalkSurface
         size={[PLAZA.maxX - PLAZA.minX + 2, PLAZA.maxZ - PLAZA.minZ + 2]}

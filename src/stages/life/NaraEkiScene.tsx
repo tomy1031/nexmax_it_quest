@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { ArtQuads, type ArtItem } from "@/factory/art";
 import { block, box, cyl, FLAT, merge, stairs } from "@/factory/kit";
 import { Prop } from "@/factory/props";
+import { hallPlan, PolishedFloor, StationLights, type Posts } from "@/factory/station-finish";
 import { Hall, HangingSign } from "@/factory/station-parts";
 import { AR_RUBY, roundRect } from "@/factory/text-canvas";
 import { playSfx } from "@/lib/audio";
@@ -12,12 +13,12 @@ import { Board } from "@/stages/life/InariScene";
 import { fitRuby } from "@/stages/life/weekend-draw";
 import { HitBox, TextPanel } from "@/stages/life/weekend-parts";
 import { usePlay } from "@/stages/play-store";
-import { b, pool, terrazzo, type PaintFloor, type Parts } from "@/stages/travel-art/drawing";
-import { Detail, Surface } from "@/stages/travel-art/surfaces";
+import { b, pool, terrazzo, type Parts } from "@/stages/travel-art/drawing";
+import { Detail } from "@/stages/travel-art/surfaces";
 import { Crowd, Walkers } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
 import { WordSpot } from "@/three/WordSpot";
-import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
 import { walkTo } from "@/three/player";
 
@@ -39,6 +40,12 @@ const KIKAI: V3 = [-3.6, 0, -2.6];
 const SCREEN: V3 = [KIKAI[0], 1.42, KIKAI[2] + 0.43];
 const STAIRS_X = 0;
 const STAIRS_Z = -5.0;
+
+const PILLARS: [number, number][] = [
+  [-5.9, 1.6],
+  [5.9, 1.6],
+];
+const POSTS: Posts = { list: PILLARS, half: 0.35, band: "#6e3b52", color: "#efe9e0" };
 
 /** 階段の 上の 明るい ホーム。 */
 const STAIR_LIGHT: ArtItem[] = [{ at: [STAIRS_X, 2.28, STAIRS_Z - 2.42], size: [2.75, 2.1] }];
@@ -107,24 +114,20 @@ export function NaraEkiScene() {
       ]),
     [],
   );
-  const floor = useCallback<PaintFloor>((ctx) => paintFloor(ctx), []);
 
   return (
     <>
-      <Lights preset="underground" />
+      <StationLights />
       <color attach="background" args={["#f5ecdf"]} />
-      <Hall
-        width={16}
-        depth={15}
-        floor="#dad4cc"
-        band="#6e3b52"
-        pillars={[
-          [-5.9, 1.6],
-          [5.9, 1.6],
-        ]}
-      />
+      <Hall width={16} depth={15} floor="#dad4cc" band="#6e3b52" pillars={PILLARS} wood="#b9744a" />
       <Detail make={trim} />
-      <Surface draw={floor} extent={[-8, -7.5, 8, 7.5]} y={0.0055} />
+      <PolishedFloor
+        draw={paintFloor}
+        extent={[-8, -7.5, 8, 7.5]}
+        y={0.0055}
+        plan={hallPlan(16, 15, 3.4, "wood")}
+        posts={POSTS}
+      />
       <mesh geometry={steps} material={FLAT} />
       <ArtQuads name="platform-light" items={STAIR_LIGHT} />
       <ArtQuads name="nara-wall" items={NARA_WALL} />
@@ -323,9 +326,8 @@ function machineGeometry() {
 }
 
 /** かべと 天井の 飾り（天井の 板と 細い 木の 線・おくの かべの 光る 広告の わく）。 */
-function trim(low: boolean): Parts {
-  const p: Parts = [box(16, 0.02, 15, "#fffaf0", { pos: [0, 3.335, 0], surf: "ceiling" })];
-  for (let x = -7; x <= 7; x += low ? 2.8 : 1.4) p.push(b(x, 3.3, 0, 0.07, 0.06, 15, "#d9ab78"));
+function trim(): Parts {
+  const p: Parts = [];
   for (const x of [-4.8, 4.8]) {
     for (const i of [-1, 1]) p.push(b(x + i * 2.7, 1.62, -7.38, 0.1, 2.44, 0.1, "#cf9f6c"));
     for (const y of [0.42, 2.82]) p.push(b(x, y, -7.38, 5.5, 0.1, 0.1, "#cf9f6c"));

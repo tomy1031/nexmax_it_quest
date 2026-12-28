@@ -4,6 +4,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { artMaterial, Panorama } from "@/factory/art";
+import { Halos, WaterPlane } from "@/factory/atmosphere";
 import { Foliage } from "@/factory/foliage";
 import { FLAT } from "@/factory/kit";
 import { SkyDome } from "@/factory/props";
@@ -21,11 +22,9 @@ import {
   GRASS_AREA,
   hookGeo,
   lanternLines,
-  lawn,
-  nightLawn,
-  nightPlaza,
-  nightRiver,
-  plaza,
+  lawns,
+  type Phase,
+  plazas,
   RIVER_Z,
   snackGeo,
   stallArt,
@@ -36,6 +35,7 @@ import {
   yaguraGeo,
   yoyoGeo,
 } from "@/stages/life/matsuri-parts";
+import { SkyWater } from "@/stages/life/sky-water";
 import { HitBox, InHands, TextPanel } from "@/stages/life/weekend-parts";
 import { usePlay } from "@/stages/play-store";
 import { softArt } from "@/stages/travel-art/drawing";
@@ -89,9 +89,78 @@ const keeper = (i: number): AvatarConfig => ({
   bagStyle: "none",
 });
 
-type Night = "dusk" | "night";
-const isNight = (section: string): Night =>
-  section === "s02-yatai" || section === "s03-yoyo" ? "dusk" : "night";
+const phaseOf = (section: string): Phase =>
+  section === "s02-yatai" ? "gold" : section === "s03-yoyo" ? "dusk" : "night";
+
+/**
+ * 空と 光。夕焼けの だいだい → 桃色と むらさき → 星の 出た あい色の 夜へ、話と いっしょに 進む。
+ * どの ときも「あたたかい 明かり」と「すずしい 空」の 両方が 見える（docs/design/33_3Dの光と空気.md）。
+ */
+const AIR: Record<
+  Phase,
+  {
+    sky: { top: string; mid: string; bottom: string };
+    sun: string;
+    clouds: number;
+    cloudColor: string;
+    /** 上からの 光・下からの 照り返し・こさ。 */
+    hemi: [string, string, number];
+    /** 太陽（夜は ちょうちん）の 場所・こさ・色。 */
+    key: [V3, number, string];
+    ambient: [number, string];
+    /** 遠くの 町・木・屋台の 絵に かける 色。 */
+    far: string;
+    wood: string;
+    art: string;
+    /** 明かりの にじみの こさ。 */
+    halo: number;
+    /** 川（真上から 見た 色・町の かげ・明かりの うつりこみ）。 */
+    river: { deep: string; city: string; lights: number };
+  }
+> = {
+  gold: {
+    sky: { top: "#5b69c6", mid: "#ff9f80", bottom: "#ffd77e" },
+    sun: "#ffcf86",
+    clouds: 0.8,
+    cloudColor: "#ffcdb0",
+    hemi: ["#ffe0d0", "#d0a690", 2.0],
+    key: [[-7, 5.4, -7.5], 2.3, "#ffbd7a"],
+    ambient: [0.84, "#ffe9de"],
+    far: "#ffc7b4",
+    wood: "#ffd3a6",
+    art: "#fff0dc",
+    halo: 0.95,
+    river: { deep: "#8a7fb4", city: "#b58ba6", lights: 0.3 },
+  },
+  dusk: {
+    sky: { top: "#5560b4", mid: "#c988bc", bottom: "#ffb58c" },
+    sun: "#ffb98a",
+    clouds: 0.8,
+    cloudColor: "#f7b4b8",
+    hemi: ["#f2d9f2", "#d09c90", 2.1],
+    key: [[-7, 6, 5], 1.75, "#ffc8a0"],
+    ambient: [0.78, "#f9e2f0"],
+    far: "#e6b4cc",
+    wood: "#dcb4c0",
+    art: "#fbe6e2",
+    halo: 1.15,
+    river: { deep: "#5f5f9f", city: "#86709f", lights: 0.5 },
+  },
+  night: {
+    sky: { top: "#27367f", mid: "#5661b6", bottom: "#b795cc" },
+    sun: "#c9c6ff",
+    clouds: 0.32,
+    cloudColor: "#a79be0",
+    hemi: ["#bfc9ff", "#c08a72", 1.6],
+    key: [[3, 9, 6], 1.05, "#ffdcae"],
+    ambient: [0.6, "#e0d8fa"],
+    far: "#cfc4f2",
+    wood: "#c2c6fa",
+    art: "#fae4d8",
+    halo: 1.2,
+    river: { deep: "#2f3f86", city: "#4a4a92", lights: 1 },
+  },
+};
 
 /** 場面ごとの ヘンディさんと 同僚の 場所。 */
 function friendSpots(section: string, talking: boolean): { p: V3; yaw: number }[] {
@@ -168,7 +237,7 @@ export function MatsuriScene() {
   const section = usePlay((s) => s.sectionId);
   const line = usePlay((s) => s.line);
   const on = (id: string) => waiting === `click:${id}`;
-  const sky = isNight(section);
+  const phase = phaseOf(section);
   const [snack, setSnack] = useState(false);
   const [caught, setCaught] = useState(
     () => !["s02-yatai", "s03-yoyo"].includes(usePlay.getState().sectionId),
@@ -243,7 +312,6 @@ export function MatsuriScene() {
       for (const g of [
         geo.art.cloth,
         geo.art.steam,
-        geo.lanterns.halo,
         geo.lanterns.glow,
         geo.lanterns.rope,
         geo.yagura,
@@ -255,74 +323,49 @@ export function MatsuriScene() {
     },
     [geo],
   );
-  const night = sky === "night";
-  const far = useMemo(() => farShore(night), [night]);
-  useEffect(
-    () => () => {
-      far.solid.dispose();
-      far.stars.dispose();
-    },
-    [far],
-  );
+  const night = phase === "night";
+  const air = AIR[phase];
+  const far = useMemo(() => farShore(phase), [phase]);
+  useEffect(() => () => far.dispose(), [far]);
 
   const talking = line?.who === "hendy";
   const friends = friendSpots(section, talking);
   const picking = on("mise-2");
   const dancing = section === "s04-bon";
-  // 8月の 夕方 5時は まだ 明るい。ヨーヨーの ころに 夕焼けに なる
-  const early = section === "s02-yatai";
 
   return (
     <>
-      {night ? (
-        <>
-          <hemisphereLight args={["#c9d2ff", "#8a7f9c", 1.55]} />
-          <directionalLight position={[3, 9, 6]} intensity={0.95} color="#ffe4bd" />
-          <ambientLight intensity={0.5} color="#d5d6fa" />
-        </>
-      ) : (
-        <>
-          <hemisphereLight args={["#ffe3cf", "#b59a94", 2.0]} />
-          <directionalLight position={[-7, 7, 5]} intensity={1.7} color="#ffd2a4" />
-          <ambientLight intensity={0.5} color="#ffe6da" />
-        </>
-      )}
-      <pointLight position={[0, 3.2, 3]} intensity={16} distance={11} color="#ffcf8a" />
-      <pointLight position={[YX, 3.6, YZ + 3.4]} intensity={20} distance={13} color="#ffcf8a" />
+      <hemisphereLight args={air.hemi} />
+      <directionalLight position={air.key[0]} intensity={air.key[1]} color={air.key[2]} />
+      <ambientLight intensity={air.ambient[0]} color={air.ambient[1]} />
+      <pointLight position={[YX, 3.6, YZ + 3.4]} intensity={20} distance={13} color="#ffb868" />
       <SkyDome
-        key={early ? "early" : sky}
-        top={night ? "#5f74ac" : early ? "#a8dafc" : "#a3b0e4"}
-        bottom={night ? "#96a3d8" : early ? "#fff5e0" : "#ffd6b0"}
-        sun={night ? "#a9acd8" : early ? "#fff6e2" : "#ffe0ae"}
-        clouds={night ? 0.2 : early ? 0.9 : 0.75}
-        cloudColor={night ? "#9c9bdc" : early ? "#fff8e8" : "#ffd0b4"}
+        key={phase}
+        top={air.sky.top}
+        mid={air.sky.mid}
+        bottom={air.sky.bottom}
+        sun={air.sun}
+        clouds={air.clouds}
+        cloudColor={air.cloudColor}
       />
-      <mesh geometry={far.solid} material={FLAT} raycast={() => null} />
-      {!early && (
-        <mesh geometry={far.stars} material={GLOW} raycast={() => null} renderOrder={91} />
-      )}
+      <mesh geometry={far} material={FLAT} raycast={() => null} />
       {/* 川の むこうの 町と、まわりの 木 */}
       <Panorama
-        name={early ? "horizon-day" : "horizon-night"}
+        name="horizon-night"
         radius={112}
         height={56}
         y={-6}
         at={[0, -8]}
         repeat={3}
-        tone={early ? "#ffe2bd" : night ? "#c3c6ee" : "#f0c3c4"}
+        tone={air.far}
       />
-      <Foliage trees={WOODS} tone={early ? "#ffe9cc" : night ? "#b4bbe8" : "#f0cdc2"} />
+      <Foliage trees={WOODS} tone={air.wood} />
       <mesh geometry={geo.lanterns.rope} material={FLAT} raycast={() => null} />
       <mesh geometry={geo.lanterns.glow} material={GLOW} raycast={() => null} />
-      <mesh
-        geometry={geo.lanterns.halo}
-        material={softArt(true, early ? 0.22 : 0.6)}
-        raycast={() => null}
-        renderOrder={95}
-      />
+      <Halos at={geo.lanterns.halo} strength={air.halo} />
       <mesh
         geometry={geo.art.cloth}
-        material={artMaterial("matsuri-art", { cutout: true, tone: early ? "#fff3e2" : "#f3dfe0" })}
+        material={artMaterial("matsuri-art", { cutout: true, tone: air.art })}
         raycast={() => null}
       />
       <mesh
@@ -331,24 +374,32 @@ export function MatsuriScene() {
         raycast={() => null}
         renderOrder={96}
       />
-      <Surface
-        draw={nightRiver}
-        extent={[-70, -90, 70, RIVER_Z]}
-        y={-0.25}
-        shadow={false}
-        surf={null}
+      <SkyWater
+        size={[140, 73]}
+        position={[0, -0.25, RIVER_Z - 36.4]}
+        sky={air.sky}
+        {...air.river}
       />
-      <Surface surf="grass" draw={night ? nightLawn : lawn} extent={[...GRASS_AREA]} y={0.01} />
+      {/* ヨーヨーつりの 水 */}
+      <WaterPlane
+        size={[0.87, 1.87]}
+        position={[YOYO_X - 0.02, 0.379, -2.2]}
+        deep="#2f86c4"
+        shallow="#5fb4dc"
+        wave={4.5}
+        glitter={0.6}
+      />
+      <Surface surf="grass" draw={lawns[phase]} extent={[...GRASS_AREA]} y={0.01} />
       <Surface
         surf="stucco"
-        draw={night ? nightPlaza : plaza}
+        draw={plazas[phase]}
         extent={[...GRASS_AREA]}
         y={0.014}
         shadow={false}
       />
       <WalkSurface size={[16, 28]} center={[0, -3.5]} />
       <Boats />
-      <Fireworks bursts={bursts} />
+      <Fireworks bursts={bursts} rest={ENTRANCE_LAMP} />
       <Boom since={boom} />
 
       {/* 屋台（6けん）と、ねだんの 札 */}
@@ -538,6 +589,13 @@ export function MatsuriScene() {
   );
 }
 
+/** 入口の 明かり（花火が 開く 間は、花火の 明かりに かわる）。 */
+const ENTRANCE_LAMP = {
+  position: [0, 3.2, 3] as V3,
+  intensity: 16,
+  distance: 11,
+  color: "#ffb868",
+};
 /** 明かり（光を うけなくても 明るい 色）。 */
 const GLOW = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
 /** 地面の 矢印（+x を 向く）。 */

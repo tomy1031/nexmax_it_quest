@@ -39,6 +39,7 @@ export function TextPanel({
   post = true,
   center = false,
   titleH = 0.24,
+  bright = false,
 }: {
   position: V3;
   rotationY?: number;
@@ -55,6 +56,8 @@ export function TextPanel({
   center?: boolean;
   /** 見出しの 高さ（板の 高さを 1 と した 割合）。 */
   titleH?: number;
+  /** 光の 向きに かかわらず、紙の 白さの まま 見せる（うす暗い 堂の 中・日の うしろに なる 板）。 */
+  bright?: boolean;
 }) {
   const [w0, h0] = size;
   const y0 = position[1];
@@ -76,6 +79,7 @@ export function TextPanel({
       <CanvasPanel
         width={w0}
         height={h0}
+        emissive={bright}
         ppm={Math.min(420, 1100 / Math.max(w0, h0))}
         fontText={(title ?? "") + lines.map((l) => l.text + (l.right ?? "")).join("")}
         deps={[title, lines.map((l) => l.text + (l.right ?? "")).join("|"), bg, head]}

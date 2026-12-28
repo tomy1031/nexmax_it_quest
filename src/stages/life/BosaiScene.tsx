@@ -8,7 +8,9 @@ import { drawHinanBasho, drawHinanjo, drawTsunamiBldg, SIGN_GREEN } from "@/fact
 import { Foliage } from "@/factory/foliage";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { JpProp } from "@/factory/jp-props";
+import { Falling, SunRays, type Ray } from "@/factory/atmosphere";
 import { Prop, SkyDome } from "@/factory/props";
+import { useSceneSeason } from "@/lib/season";
 import { TownBackdrop } from "@/factory/town-backdrop";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
@@ -139,6 +141,12 @@ const HIDDEN: [number, number][] = [
   [232, 258],
 ];
 
+/** 公園の 木の あいだから さす 光（看板の 前には かからない 所）。 */
+const PARK_RAYS: Ray[] = [
+  { from: [11.6, 5.6, 1.6], to: [9.6, 0.1, -1.6], width: 0.9 },
+  { from: [10.2, 5.8, 1.2], to: [8.4, 0.1, -2.4], width: 0.6 },
+];
+
 export function BosaiScene() {
   const boardFace: V3 = [BOARD.x, BOARD.y, BOARD.z + 0.05];
   useSceneLayout({
@@ -183,16 +191,22 @@ export function BosaiScene() {
   const sectionId = usePlay((s) => s.sectionId);
   const inPark = sectionId === "s04-anpi";
   const low = useSettings((v) => v.quality) === "low";
+  const season = useSceneSeason();
 
   const town = useMemo(() => townGeometry(), []);
   useEffect(() => () => town.dispose(), [town]);
 
   return (
     <>
-      <hemisphereLight args={["#d6f2ff", "#d4efd6", 2.2]} />
-      <directionalLight position={[6, 12, 8]} intensity={2.2} color="#fff6e6" />
-      <ambientLight intensity={0.55} color="#fff9ff" />
-      <SkyDome />
+      {/* 秋の 昼: 少し ひくい 金色の 日と、すずしい 青い かげ */}
+      <hemisphereLight args={["#dfecff", "#f6ddbd", 2.0]} />
+      <directionalLight position={[6, 9.5, 8]} intensity={3.0} color="#ffe8c0" />
+      <ambientLight intensity={0.54} color="#fff5f2" />
+      <SkyDome bottom="#fff0dc" sun="#ffe6b4" />
+      <SunRays rays={PARK_RAYS} strength={0.2} slats={3} color="#ffeabc" />
+      {season === "autumn" && (
+        <Falling kind="ginkgo" center={[5.5, 0, 0.6]} box={[13, 4.6, 7]} count={90} />
+      )}
       <TownBackdrop center={[1, 0]} near={27} far={72} open={HIDDEN} ground="#dcdcc9" seed={4} />
       <mesh geometry={town} material={FLAT} raycast={() => null} />
       <PartsArt geo={town} />

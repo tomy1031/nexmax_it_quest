@@ -309,8 +309,8 @@ export function meetingRoomGeometry(): THREE.BufferGeometry {
     box(5.6, 0.01, 4.4, "#cde3de", { pos: [0, 0.006, -0.5] }),
     box(W, 0.1, D, "#fffdf7", { pos: [0, ROOM_H + 0.05, cz], surf: "ceiling" }),
     // 左右の かべ
-    box(0.2, ROOM_H, D, ROOM_WALL, { pos: [minX - 0.1, ROOM_H / 2, cz] }),
-    box(0.2, ROOM_H, D, ROOM_WALL, { pos: [maxX + 0.1, ROOM_H / 2, cz] }),
+    box(0.2, ROOM_H, D, ROOM_WALL, { surf: null, pos: [minX - 0.1, ROOM_H / 2, cz] }),
+    box(0.2, ROOM_H, D, ROOM_WALL, { surf: null, pos: [maxX + 0.1, ROOM_H / 2, cz] }),
     // モニターの うしろの ミントの 板（右の かべ）
     box(0.04, 1.9, 3.0, "#cfeae2", { pos: [maxX - 0.02, 1.35, -0.5], surf: "fabric" }),
     // うすい モニター（画面の 絵は 場面で はる）と、かべに とめる 台
@@ -318,19 +318,22 @@ export function meetingRoomGeometry(): THREE.BufferGeometry {
     box(0.08, 0.5, 0.7, "#5b6270", { pos: [maxX - 0.08, 1.265, -0.5] }),
     // 手前の かべ（右に 戸）
     box(ROOM_DOOR_X - 0.5 - minX, ROOM_H, 0.2, ROOM_WALL, {
+      surf: null,
       pos: [(minX + ROOM_DOOR_X - 0.5) / 2, ROOM_H / 2, maxZ + 0.1],
     }),
     box(maxX - (ROOM_DOOR_X + 0.5), ROOM_H, 0.2, ROOM_WALL, {
+      surf: null,
       pos: [(maxX + ROOM_DOOR_X + 0.5) / 2, ROOM_H / 2, maxZ + 0.1],
     }),
     box(1.0, ROOM_H - 2.2, 0.2, ROOM_WALL, {
+      surf: null,
       pos: [ROOM_DOOR_X, 2.2 + (ROOM_H - 2.2) / 2, maxZ + 0.1],
     }),
     // 戸の 枠
     box(1.12, 0.06, 0.24, "#e2d3bd", { pos: [ROOM_DOOR_X, 2.23, maxZ + 0.1] }),
     // 窓の かべ: 低い 台・上の かべ・たての 枠・上に 巻いた ブラインド
     box(W, 0.12, 0.4, "#f1eadf", { pos: [0, 0.06, minZ - 0.05] }),
-    box(W, 0.3, 0.25, ROOM_WALL, { pos: [0, ROOM_H - 0.15, minZ - 0.08] }),
+    box(W, 0.3, 0.25, ROOM_WALL, { surf: null, pos: [0, ROOM_H - 0.15, minZ - 0.08] }),
     box(W, 0.12, 0.14, "#efe8da", { pos: [0, ROOM_H - 0.36, minZ + 0.08] }),
     // はばの 細い 白い 木の 台（窓ぎわ）
     box(W, 0.05, 0.3, "#eadcc6", { pos: [0, 0.42, minZ + 0.2] }),
@@ -385,9 +388,9 @@ export function hallGeometry(): THREE.BufferGeometry {
     box(W, 0.1, D, "#e6ded0", { pos: [cx, -0.05, cz] }),
     box(W, 0.01, 1.2, "#d9e9e4", { pos: [cx, 0.006, cz] }),
     box(W, 0.1, D, "#fffdf7", { pos: [cx, ROOM_H + 0.05, cz], surf: "ceiling" }),
-    box(W, ROOM_H, 0.2, wall, { pos: [cx, ROOM_H / 2, minZ - 0.1] }),
-    box(W, ROOM_H, 0.2, wall, { pos: [cx, ROOM_H / 2, maxZ + 0.1] }),
-    box(0.2, ROOM_H, D, wall, { pos: [minX - 0.1, ROOM_H / 2, cz] }),
+    box(W, ROOM_H, 0.2, wall, { surf: null, pos: [cx, ROOM_H / 2, minZ - 0.1] }),
+    box(W, ROOM_H, 0.2, wall, { surf: null, pos: [cx, ROOM_H / 2, maxZ + 0.1] }),
+    box(0.2, ROOM_H, D, wall, { surf: null, pos: [minX - 0.1, ROOM_H / 2, cz] }),
     box(0.2, ROOM_H, D, "#e4dccd", { pos: [maxX + 0.1, ROOM_H / 2, cz] }),
   ];
   for (const z of LIFT_ZS) {

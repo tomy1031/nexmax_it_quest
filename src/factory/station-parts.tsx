@@ -1,8 +1,9 @@
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { BASE_URL } from "@/lib/env";
+import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { artMaterial } from "@/factory/art";
@@ -17,13 +18,31 @@ import {
   type LedRow,
   type LineSignSpec,
 } from "@/factory/signs";
+import {
+  DAY_WALL,
+  GlassGables,
+  glassRoof,
+  GlossWalls,
+  hallPlan,
+  lampRect,
+  LightSheet,
+  Lit,
+  NIGHT_WALL,
+  tone,
+  trainBody,
+  TunnelMouths,
+  woodCeiling,
+  type CeilingPlan,
+  type Roof,
+  type WallSpec,
+  type WallSpots,
+} from "@/factory/station-finish";
 import { drawRuby } from "@/factory/text-canvas";
 import {
-  LightStrips,
   Pillars,
   Poster,
   PosterRow,
-  TileWall,
+  tileTexture,
   type PosterItem,
   type PosterKind,
 } from "@/factory/subway-parts";
@@ -96,7 +115,7 @@ export function TicketMachineGray({ position }: { position: [number, number, num
   );
 }
 
-/** 天井から下がる看板。 */
+/** 天井から下がる看板。かげは 落とさない（下の 床に はなれて うつり、よごれに 見える ため）。 */
 export function HangingSign({
   position,
   rotationY = 0,
@@ -136,7 +155,7 @@ export function HangingSign({
     [width, height, doubleSide, backLines],
   );
   return (
-    <group position={position} rotation={[0, rotationY, 0]}>
+    <group position={position} rotation={[0, rotationY, 0]} userData={{ noShadow: true }}>
       <mesh geometry={frame} material={FLAT} />
       <CanvasPanel
         width={width}
@@ -301,7 +320,7 @@ export function LedBoard({
   const fontText =
     title + rows.map((r) => r.kind + r.dest).join("") + Object.values(labels).join("");
   return (
-    <group position={position} rotation={[0, rotationY, 0]}>
+    <group position={position} rotation={[0, rotationY, 0]} userData={{ noShadow: true }}>
       <mesh geometry={frame} material={FLAT} />
       <CanvasPanel
         width={2.2}
@@ -360,6 +379,9 @@ export function Hall({
   pillars = [],
   hole,
   wall,
+  roof = "wood",
+  wood,
+  beams,
 }: {
   width: number;
   depth: number;
@@ -371,8 +393,32 @@ export function Hall({
   hole?: { minX: number; maxX: number; minZ: number; maxZ: number };
   /** かべを タイルでは ない 物に する（色と 模様）。 */
   wall?: { color: string; surf: SurfaceName };
+  /** 天井の 作り（木の 板と 長い 明かり／ガラスの 大きい アーチの 屋根）。 */
+  roof?: Roof;
+  /** 天井の 木の 色。 */
+  wood?: string;
+  /** ガラスの 屋根の とき、看板を つる 白い はり（z）。 */
+  beams?: readonly number[];
 }) {
+  const low = useSettings((s) => s.quality) === "low";
   const holeKey = hole ? `${hole.minX},${hole.maxX},${hole.minZ},${hole.maxZ}` : "";
+  const beamKey = beams?.join() ?? "";
+  const walls = useMemo<WallSpec[]>(
+    () =>
+      [-1, 1].flatMap((s) => [
+        {
+          size: [width, height] as [number, number],
+          at: [0, height / 2, (s * depth) / 2] as [number, number, number],
+          yaw: s > 0 ? Math.PI : 0,
+        },
+        {
+          size: [depth, height] as [number, number],
+          at: [(s * width) / 2, height / 2, 0] as [number, number, number],
+          yaw: (-s * Math.PI) / 2,
+        },
+      ]),
+    [width, depth, height],
+  );
   const geo = useMemo(() => {
     const W2 = width / 2;
     const D2 = depth / 2;
@@ -392,58 +438,75 @@ export function Hall({
     } else slab(-W2, W2, -D2, D2);
     const p: THREE.BufferGeometry[] = [
       ...floorParts,
-      box(width, 0.1, depth, "#fffaf0", { pos: [0, height, 0], surf: "ceiling" }),
-      // かべの下の幅木
-      box(width, 0.16, 0.06, "#b9a58d", { pos: [0, 0.08, -depth / 2 + 0.03] }),
-      box(width, 0.16, 0.06, "#b9a58d", { pos: [0, 0.08, depth / 2 - 0.03] }),
-      box(0.06, 0.16, depth, "#b9a58d", { pos: [-width / 2 + 0.03, 0.08, 0] }),
-      box(0.06, 0.16, depth, "#b9a58d", { pos: [width / 2 - 0.03, 0.08, 0] }),
+      // かべの下の幅木（石）と、その 上の 細い 木の ふち
+      ...walls.flatMap(({ at, yaw, size: [w] }) =>
+        [
+          [0.16, 0.06, 0.08, "#a9937c"],
+          [0.022, 0.07, 0.17, "#e6c08d"],
+        ].map(([h, d, y, c]) =>
+          box(w, h as number, d as number, c as string, {
+            pos: [at[0] + Math.sin(yaw) * 0.03, y as number, at[2] + Math.cos(yaw) * 0.03],
+            rot: [0, yaw, 0],
+            surf: null,
+          }),
+        ),
+      ),
     ];
+    if (roof === "wood")
+      p.push(box(width, 0.1, depth, "#fffaf0", { pos: [0, height + 0.12, 0], surf: null }));
+    else {
+      // かべの 上の 白い わくと、看板を つる はり（下の 面は 木）
+      const steel = "#f3efe6";
+      for (const s of [-1, 1]) {
+        p.push(
+          box(width, 0.2, 0.3, steel, { pos: [0, height + 0.06, s * (D2 - 0.12)], surf: null }),
+          box(0.3, 0.2, depth, steel, { pos: [s * (W2 - 0.12), height + 0.06, 0], surf: null }),
+        );
+        if (pillars.length)
+          p.push(
+            box(0.2, 0.2, depth, steel, {
+              pos: [s * Math.abs(pillars[0]![0]), height + 0.06, 0],
+              surf: null,
+            }),
+          );
+      }
+      for (const z of beamKey.split(",").filter(Boolean).map(Number))
+        p.push(
+          box(width, 0.15, 0.1, steel, { pos: [0, height + 0.06, z], surf: null }),
+          box(width, 0.02, 0.13, "#cf9f6c", { pos: [0, height - 0.025, z], surf: null }),
+        );
+    }
     return merge(p);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [width, depth, floor, height, holeKey]);
-  const wallLook = wall ?? {};
+  }, [width, depth, floor, height, holeKey, walls, roof, beamKey]);
+  useEffect(() => () => geo.dispose(), [geo]);
+  const top = useCallback(() => {
+    const L =
+      roof === "glass"
+        ? glassRoof(width, depth, height + 0.1)
+        : woodCeiling(width, depth, height, low, wood);
+    const edge = tone(band, [0.84, 0.84, 0.9]);
+    for (const one of walls) {
+      L.band(one, 0.9, 1.1, 0.012, band, edge);
+      for (const y of [0.886, 1.1]) L.band(one, y, y + 0.014, 0.014, "#fff6e4", "#fff6e4");
+    }
+    return L;
+  }, [roof, width, depth, height, low, wood, band, walls]);
   return (
     <>
       <mesh geometry={geo} material={FLAT} />
       <Pillars list={pillars} height={height} band={band} size={0.7} />
-      <TileWall
-        size={[width, height]}
-        position={[0, height / 2, -depth / 2]}
-        band={band}
-        bandY={1.0}
-        {...wallLook}
+      <GlossWalls
+        walls={walls}
+        map={tileTexture("#fffdf8", "#e2d9cb")}
+        color={wall?.color}
+        surf={wall?.surf}
+        y={[0, height]}
+        plan={hallPlan(width, depth, height, roof)}
+        gloss={wall ? 0.35 : 1}
       />
-      <TileWall
-        size={[width, height]}
-        position={[0, height / 2, depth / 2]}
-        rotationY={Math.PI}
-        band={band}
-        bandY={1.0}
-        {...wallLook}
-      />
-      <TileWall
-        size={[depth, height]}
-        position={[-width / 2, height / 2, 0]}
-        rotationY={Math.PI / 2}
-        band={band}
-        bandY={1.0}
-        {...wallLook}
-      />
-      <TileWall
-        size={[depth, height]}
-        position={[width / 2, height / 2, 0]}
-        rotationY={-Math.PI / 2}
-        band={band}
-        bandY={1.0}
-        {...wallLook}
-      />
-      <LightStrips
-        xs={Array.from({ length: Math.floor(width / 4) }, (_, i) => -width / 2 + 2 + i * 4)}
-        y={height - 0.1}
-        from={-depth / 2 + 0.5}
-        to={depth / 2 - 0.5}
-      />
+      <Lit make={top} />
+      {roof === "glass" && <GlassGables width={width} depth={depth} y={height + 0.1} />}
     </>
   );
 }
@@ -454,9 +517,186 @@ const POSTERS: readonly [PosterItem[], PosterItem[]] = [
   ["manner", 1, "ginkgo", 6, "nexmax", 5, "cafe", 4, "osaka", 2],
 ];
 
+/** ホームの まん中の アーチの 天井（はばの 半分・はじまる 高さ・ふくらみ）。 */
+const VAULT = { r: 2.24, y: 3.47, rise: 1.18 };
+/** 線路の 上の 明かり（ホームの まん中から）。 */
+const TRACK_LAMP_X = 6.2;
+
+/** ホームの 天井の 明かりの 図（床と かべに うつる）。 */
+const platformPlan = (night: boolean): CeilingPlan => ({
+  extent: [-8, -23, 8, 23],
+  h: 3.8,
+  sky: night ? "#c99a6c" : "#ecdcc2",
+  draw: (ctx) => {
+    const lamp = night ? "#ffd68e" : "#fff0cd";
+    lampRect(ctx, 0, 0, 2 * VAULT.r, 46, night ? "#7a5220" : "#5d4e33");
+    // アーチの 木の 骨
+    ctx.fillStyle = "#1c130a";
+    for (let z = -22; z <= 22; z += 2) ctx.fillRect(-VAULT.r, z - 0.08, 2 * VAULT.r, 0.16);
+    lampRect(ctx, 0, 0, 1.3, 46, lamp);
+    ctx.fillStyle = night ? "#6b4a22" : "#8a6f48";
+    for (let z = -22; z <= 22; z += 1) ctx.fillRect(-0.65, z - 0.04, 1.3, 0.08);
+    for (const s of [-1, 1]) {
+      lampRect(ctx, s * VAULT.r, 0, 0.16, 46, lamp);
+      lampRect(ctx, s * TRACK_LAMP_X, 0, 0.26, 46, night ? "#ffe2ae" : "#fffaf0");
+    }
+  },
+});
+export const PLATFORM_PLAN = { day: platformPlan(false), night: platformPlan(true) };
+
+/**
+ * ホームの 天井: まん中は 木の 骨の アーチと、しょうじの ような 光る 天井。線路の 上は 長い 明かり。
+ * 御堂筋線の 古い 駅の、高い アーチの 天井を もとに した 形（写しでは ない）。色は 明かりの 近くほど 明るく ぬって ある。
+ */
+function platformCeiling(
+  length: number,
+  sides: number[],
+  night: boolean,
+  low: boolean,
+): LightSheet {
+  const L = new LightSheet();
+  const { r, y, rise } = VAULT;
+  const [half, bay] = [length / 2, 2];
+  const seg = low ? 8 : 12;
+  const at = (u: number, k = 1): [number, number] => [
+    -Math.cos(u * Math.PI) * r * k,
+    y + Math.sin(u * Math.PI) * rise * k,
+  ];
+  // 明るさ: はしの 明かり（cove）と まん中の 光る 天井の 近くが 明るい
+  const c = new THREE.Color();
+  const [dim, lit] = night ? ["#a87c6c", "#ffd690"] : ["#dcbd96", "#fff1d2"];
+  const shell = (u: number, mid: boolean) => {
+    const e = Math.min(u, 1 - u);
+    const k = Math.exp(-e * 9) * 0.95 + THREE.MathUtils.smoothstep(e, 0.2, 0.42) * 0.8;
+    return `#${c
+      .set(dim)
+      .lerp(linearOf(lit), Math.min(1, k * (mid ? 1 : 0.72)))
+      .getHexString()}`;
+  };
+  const [ribIn, ribLit] = night ? ["#6e4430", "#c98a4c"] : ["#94603a", "#d49c5c"];
+  for (let z0 = -half; z0 < half - 0.01; z0 += bay) {
+    const zs = [z0, z0 + bay / 2, z0 + bay];
+    for (let i = 0; i < seg; i += 1) {
+      const [u0, u1] = [i / seg, (i + 1) / seg];
+      const [[xa, ya], [xb, yb]] = [at(u0), at(u1)];
+      for (const k of [0, 1])
+        L.quad(
+          [
+            [xa, ya, zs[k]!],
+            [xb, yb, zs[k]!],
+            [xb, yb, zs[k + 1]!],
+            [xa, ya, zs[k + 1]!],
+          ],
+          [shell(u0, k === 1), shell(u1, k === 1), shell(u1, k === 0), shell(u0, k === 0)],
+        );
+      // 木の 骨（下の 面と、手前・おくの 面）
+      const [[xc, yc], [xd, yd]] = [at(u0, 0.945), at(u1, 0.945)];
+      const e = Math.abs((u0 + u1) / 2 - 0.5) * 2;
+      const wood = `#${c
+        .set(ribIn)
+        .lerp(linearOf(ribLit), 0.35 + 0.65 * Math.abs(e - 0.45) * 1.8)
+        .getHexString()}`;
+      const w = 0.075;
+      L.quad(
+        [
+          [xc, yc, z0 - w],
+          [xd, yd, z0 - w],
+          [xd, yd, z0 + w],
+          [xc, yc, z0 + w],
+        ],
+        wood,
+      );
+      for (const s of [-1, 1])
+        L.quad(
+          [
+            [xa, ya, z0 + s * w],
+            [xb, yb, z0 + s * w],
+            [xd, yd, z0 + s * w],
+            [xc, yc, z0 + s * w],
+          ],
+          ribLit,
+        );
+    }
+    // しょうじの ような 光る 天井（1m ごとに 木の さん）
+    for (const k of [0, 1]) {
+      const z = z0 + 0.5 + k;
+      L.down(
+        0,
+        y + rise - 0.13,
+        z,
+        1.24,
+        1,
+        night ? ["#ffdf9e", "#ffe9b8", "#ffdf9e", "#ffd489"] : "#fffbee",
+      );
+      L.down(0, y + rise - 0.15, z0 + k, 1.3, 0.07, ribLit);
+    }
+  }
+  for (const x of [-0.63, 0, 0.63])
+    L.down(x, y + rise - 0.152, 0, x ? 0.075 : 0.035, length, x ? ribLit : ribLit);
+  // はしの まるい かべ
+  for (const s of [-1, 1])
+    for (let i = 0; i < seg; i += 1) {
+      const [[xa, ya], [xb, yb]] = [at(i / seg), at((i + 1) / seg)];
+      const z = s * (half - 0.02);
+      L.quad(
+        [
+          [xa, y - 0.02, z],
+          [xb, y - 0.02, z],
+          [xb, yb, z],
+          [xa, ya, z],
+        ],
+        [lit, lit, dim, dim],
+      );
+    }
+  for (const s of [-1, 1]) {
+    // アーチの すその 明かりと、木の ふち
+    L.down(s * (r + 0.005), y - 0.006, 0, 0.13, length, night ? "#ffe3ab" : "#fffaf0");
+    L.quad(
+      [
+        [s * (r + 0.07), y - 0.09, -half],
+        [s * (r + 0.07), y - 0.09, half],
+        [s * (r + 0.07), y + 0.02, half],
+        [s * (r + 0.07), y + 0.02, -half],
+      ],
+      ribLit,
+    );
+    L.down(s * (r + 0.13), y - 0.09, 0, 0.12, length, ribLit);
+    // 外がわの 平らな 天井（明かりの 近くほど 明るい）
+    const track = sides.includes(s);
+    const xs = track ? [2.42, 4.1, 5.3, 6.2, 7.1, 7.8] : [2.42, 3.2, 4.1];
+    const tone = night
+      ? ["#8f7a8c", "#a88a86", "#d9b083", "#ffe0a8", "#d9b083", "#94809a"]
+      : ["#e4d5c1", "#ecdfcb", "#f8ecd8", "#fffaee", "#f8ecd8", "#e6d8c6"];
+    for (let i = 0; i < xs.length - 1; i += 1) {
+      const [a, b] = [s * xs[i]!, s * xs[i + 1]!];
+      const [ca, cb] = track ? [tone[i]!, tone[i + 1]!] : [tone[i]!, tone[i + 1]!];
+      L.quad(
+        [
+          [a, y + 0.03, -half],
+          [b, y + 0.03, -half],
+          [b, y + 0.03, half],
+          [a, y + 0.03, half],
+        ],
+        [ca, cb, cb, ca],
+      );
+    }
+    const [x0, x1] = [xs[0]!, xs[xs.length - 1]!];
+    for (let z = -half + 2; z < half; z += 2)
+      L.down((s * (x0 + x1)) / 2, y + 0.026, z, x1 - x0, 0.022, night ? "#7a6880" : "#cdbda6");
+    if (!track) continue;
+    L.down(s * TRACK_LAMP_X, y - 0.02, 0, 0.34, length, night ? "#c9a478" : "#e9dfcf");
+    for (let z = -half + 1; z < half; z += 1.6)
+      L.down(s * TRACK_LAMP_X, y - 0.026, z, 0.2, 1.44, night ? "#fff1cf" : "#ffffff");
+  }
+  return L;
+}
+
+const linearOf = (hex: string) => new THREE.Color(hex);
+
 /**
  * ホーム（片側か両側に線路）。z が長い方向。
- * 「8番出口」の地下通路のように: 線路の向こうは白いタイルのかべ・同じポスターが等間隔・長い蛍光灯の列。
+ * 「8番出口」の地下通路のように: 線路の向こうは白いタイルのかべ・同じポスターが等間隔・長い明かりの列。
+ * 線路の 先は トンネルの 口（電球が おくへ ならぶ）。
  * 柱は2列（まん中を歩く人とカメラのじゃまをしない）。pillars で場所を変えられる。
  */
 export function PlatformSlab({
@@ -468,6 +708,8 @@ export function PlatformSlab({
   posters = true,
   posterGap,
   posterKinds = POSTERS,
+  night = false,
+  beams = [],
 }: {
   width: number;
   length: number;
@@ -479,7 +721,12 @@ export function PlatformSlab({
   posterGap?: { sx: -1 | 1; from: number; to: number };
   /** ポスターの ならび（左の かべ・右の かべ）。駅ごとに 日本の 景色を 変える。 */
   posterKinds?: readonly [PosterItem[], PosterItem[]];
+  /** 夜の 駅（電球の 色の 明かりと、すずしい かげ）。 */
+  night?: boolean;
+  /** 看板を つる 木の はり（z）。アーチの 天井の 下に 横に わたす。 */
+  beams?: number[];
 }) {
+  const low = useSettings((s) => s.quality) === "low";
   const pillarList = useMemo<[number, number][]>(
     () =>
       pillars ??
@@ -489,16 +736,78 @@ export function PlatformSlab({
       ]),
     [pillars],
   );
+  const sideKey = tracks.join();
+  const beamKey = beams.join();
+  /** 線路のある側は線路の向こう、ない側はホームのすぐ横がかべ。 */
+  const wallX = (sx: number) =>
+    tracks.includes(sx < 0 ? "left" : "right") ? width / 2 + 3.6 : width / 2 + 0.05;
+  const posterZs = useMemo(() => {
+    const zs: number[] = [];
+    for (let z = -length / 2 + 4; z < length / 2 - 2; z += 4.2)
+      if (Math.abs(z + 6) > 1.6) zs.push(z);
+    return zs;
+  }, [length]);
+  const walls = useMemo<WallSpec[]>(
+    () => [
+      ...[-1, 1].map((sx) => ({
+        size: [length, 4.85] as [number, number],
+        at: [sx * wallX(sx), 1.18, 0] as [number, number, number],
+        yaw: (-sx * Math.PI) / 2,
+      })),
+      ...[-1, 1].map((sz) => ({
+        size: [width + 12, 4.85] as [number, number],
+        at: [0, 1.18, (sz * length) / 2] as [number, number, number],
+        yaw: sz > 0 ? Math.PI : 0,
+      })),
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [width, length, sideKey],
+  );
   const geo = useMemo(() => {
     const p: THREE.BufferGeometry[] = [
       box(width, 0.2, length, "#d9cdb9", { pos: [0, -0.1, 0] }),
       box(width, 1.0, length, "#d3c5ae", { pos: [0, -0.7, 0], surf: "concrete" }),
-      box(width + 12, 0.1, length, "#c8bbab", { pos: [0, -1.25, 0], surf: "ballast" }),
-      box(width + 12, 0.15, length, "#fffaf0", { pos: [0, 3.6, 0], surf: "ceiling" }),
+      box(width + 12, 0.1, length, night ? "#a7a0b4" : "#c9bfb4", {
+        pos: [0, -1.25, 0],
+        surf: "ballast",
+      }),
+      // いちばん 上の 天井（アーチの 上。見えないが、屋根が ある と 分かる ように 置く）
+      box(width + 12, 0.15, length, "#fffaf0", { pos: [0, 4.86, 0], surf: null }),
       // ホームのふち（白いへり）
       box(0.25, 0.04, length, "#fffaf0", { pos: [-width / 2 + 0.12, 0.02, 0], surf: "stone" }),
       box(0.25, 0.04, length, "#fffaf0", { pos: [width / 2 - 0.12, 0.02, 0], surf: "stone" }),
+      // 看板を つる はり
+      ...beamKey
+        .split(",")
+        .filter(Boolean)
+        .map((z) =>
+          box(2 * VAULT.r + 0.2, 0.13, 0.12, "#c08a55", { pos: [0, VAULT.y + 0.1, Number(z)] }),
+        ),
     ];
+    // かべの 線の 色の 帯の、上下の 細い 明るい ふち（長い かべだけ。帯は 天井と いっしょに 描く）
+    walls.slice(0, 2).forEach(({ at, yaw, size: [w, h] }) => {
+      const y = at[1] - h / 2 + 3.25;
+      const out = (d: number): [number, number] => [
+        at[0] + Math.sin(yaw) * d,
+        at[2] + Math.cos(yaw) * d,
+      ];
+      for (const dy of [0.125, -0.125]) {
+        const [x, z] = out(0.017);
+        p.push(
+          box(w, 0.028, 0.034, "#fff3dc", { pos: [x, y + dy, z], rot: [0, yaw, 0], surf: null }),
+        );
+      }
+    });
+    // ポスターの 上の 小さい 明かり
+    for (const sx of [-1, 1])
+      for (const z of [...posterZs, -5.4])
+        p.push(
+          box(0.13, 0.05, 0.56, "#e9c98f", {
+            pos: [sx * (wallX(sx) - 0.09), 2.36, z],
+            round: 0.02,
+            surf: null,
+          }),
+        );
     // 黄色の点字ブロック（丸い 点の 板。3cm の ふちを 付ける）
     for (const side of [-1, 1]) {
       const x = side * (width / 2 - 0.85);
@@ -510,8 +819,8 @@ export function PlatformSlab({
       const cx = sx * (width / 2 + 1.6);
       // レール（茶色の 足と、みがかれた 明るい 上の 面）と、木の まくらぎ
       for (const dx of [-0.55, 0.55]) {
-        p.push(box(0.09, 0.12, length, "#9c7a5e", { pos: [cx + dx, -1.13, 0], surf: null }));
-        p.push(box(0.07, 0.03, length, "#fdf9f0", { pos: [cx + dx, -1.06, 0], surf: null }));
+        p.push(box(0.09, 0.12, length, "#8f7364", { pos: [cx + dx, -1.13, 0], surf: null }));
+        p.push(box(0.07, 0.03, length, "#fdf9f0", { pos: [cx + dx, -1.06, 0], surf: "metal" }));
       }
       for (let z = -length / 2 + 0.4; z < length / 2; z += 0.8)
         p.push(box(1.9, 0.08, 0.24, "#a5805c", { pos: [cx, -1.18, z], round: 0 }));
@@ -519,43 +828,44 @@ export function PlatformSlab({
       p.push(box(0.1, 0.9, length, "#c2b299", { pos: [sx * (width / 2 + 0.05), -0.75, 0] }));
     }
     return merge(p);
-  }, [width, length, tracks]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [width, length, sideKey, lineColor, walls, night, beamKey, posterZs]);
+  useEffect(() => () => geo.dispose(), [geo]);
 
-  /** 線路のある側は線路の向こう、ない側はホームのすぐ横がかべ。 */
-  const wallX = (sx: number) =>
-    tracks.includes(sx < 0 ? "left" : "right") ? width / 2 + 3.6 : width / 2 + 0.05;
-  const posterZs = useMemo(() => {
-    const zs: number[] = [];
-    for (let z = -length / 2 + 4; z < length / 2 - 2; z += 4.2)
-      if (Math.abs(z + 6) > 1.6) zs.push(z);
-    return zs;
-  }, [length]);
+  const ceiling = useCallback(() => {
+    const L = platformCeiling(
+      length,
+      sideKey.split(",").map((s) => (s === "left" ? -1 : 1)),
+      night,
+      low,
+    );
+    const [top, bottom]: [string, string] = night
+      ? [tone(lineColor, [1, 0.82, 0.72]), tone(lineColor, [0.72, 0.62, 0.8])]
+      : [tone(lineColor, [1, 1, 1]), tone(lineColor, [0.84, 0.84, 0.9])];
+    walls.forEach((wall, i) => {
+      const y = wall.at[1] - wall.size[1] / 2 + (i < 2 ? 3.25 : 2.25);
+      L.band(wall, y - 0.112, y + 0.112, 0.02, top, bottom);
+    });
+    return L;
+  }, [length, sideKey, night, low, walls, lineColor]);
+  const mouths = useMemo(
+    () => sideKey.split(",").map((s) => (s === "left" ? -1 : 1) * (width / 2 + 1.72)),
+    [sideKey, width],
+  );
   return (
     <>
       <mesh geometry={geo} material={FLAT} />
       <Pillars list={pillarList} height={3.6} band={lineColor} />
-      {/* 線路の向こうのかべ（白いタイル・線の色の帯） */}
-      {[-1, 1].map((sx) => (
-        <TileWall
-          key={sx}
-          size={[length, 4.85]}
-          position={[sx * wallX(sx), 1.18, 0]}
-          rotationY={(-sx * Math.PI) / 2}
-          band={lineColor}
-          bandY={3.25}
-        />
-      ))}
-      {/* はしのかべ */}
-      {[-1, 1].map((sz) => (
-        <TileWall
-          key={sz}
-          size={[width + 12, 4.85]}
-          position={[0, 1.18, (sz * length) / 2]}
-          rotationY={sz > 0 ? Math.PI : 0}
-          band={lineColor}
-          bandY={2.25}
-        />
-      ))}
+      <GlossWalls
+        walls={walls}
+        map={tileTexture("#fffdf8", "#e2d9cb")}
+        y={[-1.24, 3.5]}
+        plan={night ? PLATFORM_PLAN.night : PLATFORM_PLAN.day}
+        tone={night ? NIGHT_WALL : DAY_WALL}
+        spots={night ? NIGHT_SPOTS : DAY_SPOTS}
+      />
+      <Lit make={ceiling} />
+      <TunnelMouths xs={mouths} z={length / 2 - 0.03} />
       {posters &&
         [-1, 1].map((sx) => (
           <PosterRow
@@ -571,16 +881,13 @@ export function PlatformSlab({
             rotationY={(-sx * Math.PI) / 2}
           />
         ))}
-      <LightStrips xs={[-1.6, 1.6]} y={3.48} from={-length / 2 + 0.5} to={length / 2 - 0.5} />
-      <LightStrips
-        xs={[-1, 1].filter((sx) => wallX(sx) > width / 2 + 1).map((sx) => sx * (wallX(sx) - 1.4))}
-        y={3.48}
-        from={-length / 2 + 0.5}
-        to={length / 2 - 0.5}
-      />
     </>
   );
 }
+
+/** ポスターの ならび（4.2m ごと）に 合わせた 小さい 明かり。 */
+const DAY_SPOTS: WallSpots = [-18, 4.2, 2.36, 0.42];
+const NIGHT_SPOTS: WallSpots = [-18, 4.2, 2.36, 1.9];
 
 const TRAIN_CAR_LEN = 20;
 const TRAIN_DOOR_SLIDE = 0.56;
@@ -603,7 +910,7 @@ function dressTrain(obj: THREE.Object3D, hex: string, night: boolean): void {
   obj.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
-    m.material = FLAT;
+    m.material = trainBody(night);
     m.geometry = m.geometry.clone();
     const col = m.geometry.getAttribute("color") as THREE.BufferAttribute | undefined;
     if (!col) return;
@@ -932,7 +1239,7 @@ export function NoteBoard({
   text: string;
 }) {
   return (
-    <group position={position} rotation={[0, rotationY, 0]}>
+    <group position={position} rotation={[0, rotationY, 0]} userData={{ noShadow: true }}>
       <CanvasPanel
         width={width}
         height={height}

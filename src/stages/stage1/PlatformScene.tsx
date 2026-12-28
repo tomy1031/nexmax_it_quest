@@ -22,6 +22,8 @@ import { useSettings } from "@/lib/store";
 import { LINE } from "@/factory/signs";
 import { Escalator, WomenOnlyFloor, WomenOnlySign } from "@/factory/why-parts";
 import { ArtQuads, type ArtItem } from "@/factory/art";
+import { Halos, type Halo } from "@/factory/atmosphere";
+import { StationLights } from "@/factory/station-finish";
 import { DelayTicker } from "@/factory/rain-parts";
 import { NeonMallAd } from "@/factory/neon-mall";
 import { Chibi } from "@/three/Chibi";
@@ -29,7 +31,7 @@ import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
 import { Crowd, npcLook, Walkers, type NpcSpec } from "@/three/Crowd";
-import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import { placePlayer, player } from "@/three/player";
 import { useLayout } from "@/three/layout";
 
@@ -53,8 +55,12 @@ const RECYCLE_LABELS: ArtItem[] = RECYCLE.map(([x, , z]) => ({
 const WAITING_ROOM: [number, number, number] = [0, 0, -18.6];
 /** 方面の 看板の 高さ（うしろの 電光掲示板に かぶらない）。 */
 const SIGN_Y = 3.13;
+/** 看板と 電光掲示板を つる はり（z）。 */
+const SIGN_BEAMS = [6, 4, -9.3, -12, 20.4];
 const WIDTH = 8;
 const LENGTH = 44;
+/** 電車の 前の 明かり（電車の 中の 座標。前の はしは z=30）。 */
+const HEADLIGHTS: Halo[] = [-0.82, 0.82].map((x) => [x, 1.5, 30.1, 1.15]);
 const TRACK_X = WIDTH / 2 + 1.6;
 /** 上りの エスカレーター（階段の 左。下の はしが ここ。+z の 方へ 上る）。 */
 const ESCALATOR: [number, number, number] = [-2.25, 0, 19.3];
@@ -228,13 +234,15 @@ export function PlatformScene({ placeId }: { placeId: string }) {
         arrival={arrival}
         station={place.station}
       />
-      <Lights preset={night ? "night" : "underground"} />
+      <StationLights night={night} />
       <color attach="background" args={[night ? "#d8c4a8" : "#f3ebdd"]} />
       <PlatformSlab
         width={WIDTH}
         length={LENGTH}
         tracks={arrival ? ["right"] : ["left", "right"]}
         lineColor={LINE[place.line]?.color}
+        night={night}
+        beams={SIGN_BEAMS}
         posterGap={
           night ? { sx: -1, from: neonAdZ(arrival) - 1.6, to: neonAdZ(arrival) + 1.6 } : undefined
         }
@@ -546,6 +554,10 @@ function Train({
     <>
       <group ref={group}>
         <TrainExterior lineId={lineId} cars={3} doorsOpen={doorsOpen} night={night} />
+        {/* 入って くる 電車の 前の 明かり（止まったら 消える） */}
+        {trainsIn && !departing && doorsOpen === 0 && (
+          <Halos at={HEADLIGHTS} color="#fff0c4" strength={0.9} />
+        )}
       </group>
       {ready && (
         <Interactable id={id} approach={[sx * 2.9, 2]} marker={[sx * (TRACK_X - 1.2), 2.4, 2]}>

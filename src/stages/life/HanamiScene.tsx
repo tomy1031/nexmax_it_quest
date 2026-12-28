@@ -3,10 +3,10 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Panorama } from "@/factory/art";
+import { Falling, type Halo, Halos, SunRays } from "@/factory/atmosphere";
 import { Foliage } from "@/factory/foliage";
 import { FLAT, merge, paint } from "@/factory/kit";
 import { SkyDome } from "@/factory/props";
-import { PetalFall } from "@/factory/season-parts";
 import { playSfx } from "@/lib/audio";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
@@ -27,7 +27,6 @@ import {
   LAWN_AREA,
   path,
   PATH_AREA,
-  river,
   ROOT,
   rootsGeometry,
   SHEET,
@@ -35,11 +34,14 @@ import {
   sheetGeometry,
   shoesGeometry,
   stallGeometry,
+  SUN,
+  SUN_RAYS,
   trashGeo,
   TREES,
   twigGeometry,
 } from "@/stages/life/hanami-parts";
 import { Board } from "@/stages/life/InariScene";
+import { SkyWater } from "@/stages/life/sky-water";
 import { HitBox, PanelRows, TextPanel } from "@/stages/life/weekend-parts";
 import { usePlay } from "@/stages/play-store";
 import { Surface } from "@/stages/travel-art/surfaces";
@@ -47,7 +49,7 @@ import { Chibi } from "@/three/Chibi";
 import { npcLook, Walkers } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
 import { WordSpot } from "@/three/WordSpot";
-import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
 import { player } from "@/three/player";
 
@@ -79,6 +81,18 @@ const TRASH: readonly [number, number][] = [
   [SHEET[0] + 0.25, SHEET[1] + 2.0],
 ];
 const TOP = 0.045;
+const SKY = { top: "#3f97e8", mid: "#94d2f6", bottom: "#fdeef0" };
+/** 日が すけて 明るい 花の かたまり（太陽の がわ）と、並木の おくの 明るい 所。 */
+const BLOOM: Halo[] = [
+  ...TREES.slice(2).map(({ p: [x, , z], s }): Halo => [
+    x + 0.9 * s,
+    3.85 * s,
+    z - 0.5,
+    2.0 * s,
+    "#ffcfae",
+  ]),
+  ...[0, 1, 2].map((i): Halo => [0.2, 3.4, -20 - i * 0.2, 7 - i * 1.6, "#ffe9c4"]),
+];
 
 const HENDY = {
   ...DEFAULT_AVATAR,
@@ -224,10 +238,15 @@ export function HanamiScene() {
 
   const geo = useMemo(
     () => ({
-      far: farGeometry(low),
-      lanterns: lanternGeometry(low),
-      stall: stallGeometry(),
-      roots: rootsGeometry(),
+      // 動かない 物は 1つに まとめて、木と いっしょに 1回で 描く
+      still: merge([
+        farGeometry(low),
+        lanternGeometry(low),
+        stallGeometry()
+          .rotateY(-Math.PI / 2)
+          .translate(...STALL),
+        rootsGeometry().translate(TREES[8]!.p[0], 0, TREES[8]!.p[2]),
+      ]),
       sheet: sheetGeometry(),
       shoes: ["#ffffff", "#5a4636", "#d9534f", "#3f6fa3"].map(shoesGeometry),
       bento: ["#c0392b", "#2f5f8f", "#3f8a5a", "#7a4b8a"].map(bentoGeometry),
@@ -245,7 +264,6 @@ export function HanamiScene() {
     },
     [geo],
   );
-  const petalTrees = useMemo(() => TREES.map((x) => x.p), []);
 
   const seated = phase === "party";
   const sheetOn = phase === "laid" || phase === "party" || phase === "clean";
@@ -253,18 +271,30 @@ export function HanamiScene() {
 
   return (
     <>
-      <Lights preset="day" />
-      <SkyDome />
-      <mesh geometry={geo.far} material={FLAT} raycast={() => null} />
-      <mesh geometry={geo.lanterns} material={FLAT} raycast={() => null} />
-      <Surface draw={river} extent={[-18, -40, -6, 22]} y={-0.12} shadow={false} surf={null} />
+      {/* 春の 昼。右の 上の 太陽が 花を すかして、地面と 花の 色が 下から 照り返す */}
+      <hemisphereLight args={["#e6f0ff", "#ffcfda", 2.1]} />
+      <directionalLight position={SUN} intensity={3.3} color="#ffeec4" />
+      <ambientLight intensity={0.62} color="#fff0f3" />
+      <SkyDome {...SKY} />
+      <SkyWater
+        size={[12, 62]}
+        position={[-12, -0.12, -9]}
+        sky={SKY}
+        deep="#3f9fe0"
+        city="#b4d8f2"
+        sparkle={0.85}
+      />
       <Surface surf="grass" draw={ground} extent={[...LAWN_AREA]} y={0.012} />
       <Surface surf="stucco" draw={path} extent={[...PATH_AREA]} y={0.014} shadow={false} />
       <WalkSurface size={[18, 26]} center={[2, -3]} />
       <Boat />
       <Panorama name="horizon-day" radius={78} height={38} y={-3.4} at={[4, -8]} repeat={3} />
-      <Foliage trees={GROVE} />
-      <PetalFall trees={petalTrees} />
+      {/* 木・川の むこうの 町・ちょうちんの 列を まとめて 描く */}
+      <Foliage trees={GROVE} tone="#fff1f6" extra={geo.still} />
+      {/* 花びら。入口の 看板（z 4.9）の 字の 前には 落とさない */}
+      <Falling kind="petal" center={[1.2, 0, -4.6]} box={[14, 5, 17]} count={640} />
+      <SunRays rays={SUN_RAYS} strength={0.62} slats={2} />
+      <Halos at={BLOOM} strength={0.26} />
       <PetalStorm since={storm} />
 
       <Board
@@ -308,7 +338,6 @@ export function HanamiScene() {
 
       {/* だんごの 屋台（かざり。押すと ことばの カード） */}
       <group position={STALL} rotation={[0, -Math.PI / 2, 0]}>
-        <mesh geometry={geo.stall} material={FLAT} raycast={() => null} />
         <group position={[0, 0.5, -0.85]}>
           <Chibi config={STALL_LOOK} motion="wave" />
         </group>
@@ -320,14 +349,6 @@ export function HanamiScene() {
         text={t("hanami.sign.dango")}
         bg="#a83560"
         fg="#ffffff"
-      />
-
-      {/* 大きい 木の 根 */}
-      <mesh
-        geometry={geo.roots}
-        material={FLAT}
-        position={[TREES[8]!.p[0], 0, TREES[8]!.p[2]]}
-        raycast={() => null}
       />
 
       {/* シートを しく 場所の えらび */}

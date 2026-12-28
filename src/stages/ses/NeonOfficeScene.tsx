@@ -8,6 +8,19 @@ import { box, FLAT, glowMaterial, merge } from "@/factory/kit";
 import { JpProp } from "@/factory/jp-props";
 import { Clouds, Prop, SkyDome } from "@/factory/props";
 import { HighriseView } from "@/factory/office-design";
+import { Falling, SunRays } from "@/factory/atmosphere";
+import {
+  ceilingLight,
+  glassSheen,
+  pool,
+  raysOf,
+  RoomLight,
+  sunOn,
+  wallLight,
+  type Shade,
+  type SunWindow,
+} from "@/factory/room-light";
+import { HIGH_SUN, NEON_WASH, NeonDaylight } from "@/stages/ses/neon-light";
 import { LaptopScreen } from "@/factory/small-parts";
 import { playSfx } from "@/lib/audio";
 import { useGame, useSettings, type AvatarConfig } from "@/lib/store";
@@ -152,6 +165,80 @@ const hallFloor = stoneFloor(HALL_FLOOR, {
   step: 0.6,
   lamps: [[-4.2, 5.3]],
 });
+/** 30階の 大きい 窓と、床・机に ななめに さす 日（入口の ドアから まっすぐ 見える）。 */
+const WINDOW: SunWindow = {
+  wall: "z",
+  at: OFFICE.minZ - 0.02,
+  from: OFFICE.minX,
+  to: OFFICE.maxX,
+  bottom: 0.46,
+  top: 2.46,
+  bar: [0, 1.5, 0.045],
+};
+const RAYS = raysOf(WINDOW, HIGH_SUN, 0.95);
+const SHADES: Shade[] = [
+  [OKUDA_X - 0.6, DESK_Z - 0.36, MY_X + 0.6, DESK_Z + 0.36, 0.7],
+  [
+    TABLE.x - TABLE.w / 2,
+    TABLE.z - TABLE.d / 2,
+    TABLE.x + TABLE.w / 2,
+    TABLE.z + TABLE.d / 2,
+    TABLE.y - 0.03,
+  ],
+];
+const LIGHT = [
+  sunOn(OFFICE.minX, OFFICE.minZ, OFFICE.maxX, OFFICE.maxZ, 0.014, { base: -0.12, edge: 0.12 }),
+  sunOn(
+    TABLE.x - TABLE.w / 2,
+    TABLE.z - TABLE.d / 2,
+    TABLE.x + TABLE.w / 2,
+    TABLE.z + TABLE.d / 2,
+    TABLE.y + 0.0012,
+  ),
+  // 天井（部屋と ろうか）
+  ceilingLight(OFFICE.minX, OFFICE.minZ, OFFICE.maxX, OFFICE.maxZ, OFFICE_H - 0.008, 0.12),
+  ceilingLight(HALLWAY.minX, HALLWAY.minZ, HALLWAY.maxX, HALLWAY.maxZ, OFFICE_H - 0.008, 0.1),
+  // 机と 棚の 足もとの かげ
+  pool([(MY_X + OKUDA_X) / 2, 0.016, DESK_Z], 1.75, 0.85, -0.3),
+  pool([SHELF.x + 0.1, 0.016, (SHELF.minZ + SHELF.maxZ) / 2], 0.8, 3.9, -0.3),
+  wallLight("x", OFFICE.maxX, OFFICE.minZ, OFFICE.maxZ, 0.96, OFFICE_H, -1, {
+    ...NEON_WASH,
+    foot: 0,
+    lift: 0.045,
+  }),
+  wallLight("x", OFFICE.minX, OFFICE.minZ, OFFICE.maxZ, 0.96, OFFICE_H, 1, {
+    ...NEON_WASH,
+    foot: 0,
+  }),
+  wallLight("z", OFFICE.maxZ, DOOR_X + 0.6, OFFICE.maxX, 0.96, OFFICE_H, -1, {
+    ...NEON_WASH,
+    foot: 0,
+  }),
+  glassSheen("z", OFFICE.minZ - 0.05, OFFICE.minX, OFFICE.maxX, 0.46, 2.46, 1, 0.15),
+  // ろうか: 床の つや・かべに おりる 明かり・ドアの 前の 明かり
+  sunOn(HALLWAY.minX, HALLWAY.minZ, HALLWAY.maxX, HALLWAY.maxZ, 0.014, {
+    k: 0,
+    base: -0.04,
+    edge: 0.14,
+    gloss: 0.3,
+  }),
+  wallLight("z", HALLWAY.minZ, DOOR_X + 0.62, HALLWAY.maxX, 0.96, OFFICE_H, 1, {
+    ...NEON_WASH,
+    foot: 0,
+    glow: 0.2,
+  }),
+  wallLight("x", HALLWAY.maxX, HALLWAY.minZ, HALLWAY.maxZ, 0.96, OFFICE_H, -1, {
+    ...NEON_WASH,
+    foot: 0,
+  }),
+  wallLight("x", HALLWAY.minX, HALLWAY.minZ, HALLWAY.maxZ, 0.96, OFFICE_H, 1, {
+    ...NEON_WASH,
+    foot: 0,
+  }),
+  pool([DOOR_X, OFFICE_H - 0.012, 5.3], 1.6, 0.95, 0.14, "#fff0d8", "down"),
+  pool([DOOR_X, 0.016, 5.1], 1.5, 0.95, 0.2, "#ffedd0"),
+  pool([DOOR_X + 1.78, 2.05, HALLWAY.minZ + 0.034], 0.75, 0.75, 0.2, "#ffe4b4", "z+"),
+];
 const DOOR_OUT: V3 = [DOOR_X, 0, 5.5];
 /** 窓の 前（自分・奥田さん）。 */
 const ME_WINDOW: V3 = [0.4, 0, -2.85];
@@ -654,11 +741,9 @@ export function NeonOfficeScene() {
 
   return (
     <>
-      <hemisphereLight args={["#ffffff", "#d9d2c4", 1.8]} />
-      <directionalLight position={[2, 9, -6]} intensity={1.6} color="#fff8ec" />
-      <ambientLight intensity={0.45} color="#fffaf0" />
-      <pointLight position={[-1.5, 2.6, 0.5]} intensity={5} distance={9} color="#fff6e8" />
-      <pointLight position={[3.5, 2.6, 1.0]} intensity={4} distance={8} color="#ffffff" />
+      <NeonDaylight />
+      <pointLight position={[-1.5, 2.6, 0.5]} intensity={3} distance={9} color="#fff6e8" />
+      <pointLight position={[3.5, 2.6, 1.0]} intensity={2.6} distance={8} color="#ffffff" />
       <pointLight position={[-4.2, 2.6, 5.3]} intensity={3} distance={5} color="#ffffff" />
       <color attach="background" args={["#c4e7f8"]} />
       <SkyDome />
@@ -679,6 +764,10 @@ export function NeonOfficeScene() {
       </mesh>
       <Surface extent={FLOOR} y={0.003} draw={floor} />
       <Surface extent={HALL_FLOOR} y={0.003} draw={hallFloor} />
+      {/* 窓から さす 日・かべに おりる 明かり・ガラスと 石の つや（1回で 描く） */}
+      <RoomLight patches={LIGHT} window={WINDOW} sun={HIGH_SUN} shades={SHADES} />
+      <SunRays rays={RAYS} color="#ffeecb" strength={0.16} />
+      <Falling kind="dust" center={[-1, 0.4, -1.6]} box={[9, 2, 4.4]} count={30} opacity={0.6} />
       {/* ろうかと 部屋の 絵 */}
       <WallPicture
         src="ui/bg-area-ses.webp"

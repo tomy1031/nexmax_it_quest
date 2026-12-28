@@ -129,7 +129,7 @@ const STEEL = "#e2e6e9";
 const DARK = "#3b4350";
 const BRAND = "#d9534f";
 const BRAND_SUB = "#ffffff";
-const FLOOR = "#f6f3ec";
+const FLOOR = "#e6d9c6";
 const MEAT = ["#f2a0a0", "#e98a8a", "#d2504a", "#f4b6a6", "#c9463f"];
 const FISH = ["#f58c6e", "#cfd8e3", "#9fb3c8"];
 
@@ -393,7 +393,17 @@ function deliCase(): THREE.BufferGeometry[] {
     box(1.0, 0.24, len, WHITE, { pos: [5.5, 2.08, zc] }),
     box(0.012, 0.18, len, "#e8a13a", { pos: [DELI_FRONT_X - 0.004, 2.08, zc] }),
     box(1.0, 2.2, 0.05, WHITE, { pos: [5.5, 1.1, DELI_Z0] }),
-    box(1.0, 2.2, 0.05, WHITE, { pos: [5.5, 1.1, DELI_Z1] }),
+    // 手前の 横の 板（入口から よく 見える）は 木の 格子
+    box(1.0, 2.2, 0.05, "#d9ae78", { pos: [5.5, 1.1, DELI_Z1], surf: "wood" }),
+    ...Array.from({ length: 11 }, (_, i) =>
+      box(0.045, 1.98, 0.026, "#eccb98", {
+        pos: [5.09 + i * 0.082, 1.1, DELI_Z1 + 0.034],
+        round: 0,
+      }),
+    ),
+    ...[0.09, 2.13].map((y) =>
+      box(1.0, 0.09, 0.034, "#c08a52", { pos: [5.5, y, DELI_Z1 + 0.036] }),
+    ),
   ];
   // 下の 台: お弁当（選ぶ 所は あける）／上の 段: おそうざいの パック
   const bento = itemGeometry("bento");
@@ -481,6 +491,22 @@ function vegTables(): THREE.BufferGeometry[] {
     box(0.03, 0.9, len, "#c99b62", { pos: [5.978, 1.3, zc] }),
     ...put(shopPoster(1.56, 0.78, 5), [5.95, 1.3, zc], -Math.PI / 2),
   ];
+  // 日よけの 下の 電球（かさ・コード。光は shop-light-plans.ts）
+  for (const z of [0.35, 1.45])
+    parts.push(
+      cyl(0.006, 0.2, "#6d5a50", { pos: [5.2, 1.83, z] }, 6),
+      paint(new THREE.CylinderGeometry(0.03, 0.12, 0.09, 12, 1, true), "#3f8a5a").translate(
+        5.2,
+        1.7,
+        z,
+      ),
+      paint(new THREE.CylinderGeometry(0.115, 0.028, 0.086, 12, 1, true), "#fff3cf").translate(
+        5.2,
+        1.7,
+        z,
+      ),
+      paint(new THREE.SphereGeometry(0.05, 10, 7), "#fff3b8").translate(5.2, 1.655, z),
+    );
   VEG.forEach((make, k) => {
     const cell = len / VEG.length;
     const z0 = VEG_Z0 + cell * (k + 0.5);
@@ -518,7 +544,8 @@ function gondola(cx: number, index: number): THREE.BufferGeometry[] {
   const parts: THREE.BufferGeometry[] = [
     block(0.9, 0.1, len, STEEL, { pos: [cx, 0, zc] }),
     box(0.04, GONDOLA_H - 0.1, len, PANEL, { pos: [cx, GONDOLA_H / 2, zc] }),
-    box(0.9, 0.03, len, WHITE, { pos: [cx, GONDOLA_H, zc] }),
+    box(0.9, 0.03, len, WHITE, { pos: [cx, GONDOLA_H - 0.004, zc] }),
+    box(0.84, 0.014, len - 0.06, "#ecca97", { pos: [cx, GONDOLA_H + 0.012, zc], surf: "wood" }),
   ];
   for (const s of [1, -1]) {
     const kinds = SIDE_KINDS[(index * 2 + (s === 1 ? 0 : 1)) % SIDE_KINDS.length]!;
@@ -691,7 +718,7 @@ function front(): THREE.BufferGeometry[] {
 export function roomGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [
     box(ROOM_W, 0.1, ROOM_D, FLOOR, { pos: [0, -0.05, 0], surf: "stone" }),
-    box(ROOM_W, 0.1, ROOM_D, "#ffffff", { pos: [0, WALL_H + 0.05, 0], surf: null }),
+    box(ROOM_W, 0.1, ROOM_D, "#fffaf0", { pos: [0, WALL_H + 0.05, 0], surf: null }),
     box(ROOM_W, WALL_H, 0.2, WALL, { pos: [0, WALL_H / 2, -4.6] }),
     box(0.2, WALL_H, ROOM_D, WALL, { pos: [-6.1, WALL_H / 2, 0] }),
     box(0.2, WALL_H, ROOM_D, WALL, { pos: [6.1, WALL_H / 2, 0] }),

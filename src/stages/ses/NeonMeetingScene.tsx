@@ -6,6 +6,19 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { FLAT, glowMaterial, merge, box } from "@/factory/kit";
 import { mergeAt, teaBottleGeo } from "@/factory/office-parts";
 import { Clouds, Many, Prop, SkyDome, type Place } from "@/factory/props";
+import { Falling, SunRays } from "@/factory/atmosphere";
+import {
+  ceilingLight,
+  glassSheen,
+  pool,
+  raysOf,
+  RoomLight,
+  sunOn,
+  wallLight,
+  type Shade,
+  type SunWindow,
+} from "@/factory/room-light";
+import { HIGH_SUN, NEON_WASH, NeonDaylight } from "@/stages/ses/neon-light";
 import { PetalFall } from "@/factory/season-parts";
 import { FONT_FAMILY } from "@/factory/text-canvas";
 import { useGame, type AvatarConfig } from "@/lib/store";
@@ -180,6 +193,41 @@ function sitMe(): void {
   player.onArrive = null;
   player.pose = { kind: "sit", pos: CHAIR_ME, yaw: Math.PI };
 }
+
+/** 30階の 大きい 窓と、床・机に ななめに さす 日。 */
+const WINDOW: SunWindow = {
+  wall: "z",
+  at: ROOM.minZ - 0.02,
+  from: ROOM.minX,
+  to: ROOM.maxX,
+  bottom: 0.46,
+  top: 2.46,
+  bar: [0, 1.5, 0.045],
+};
+const RAYS = raysOf(WINDOW, HIGH_SUN, 0.85);
+const SHADES: Shade[] = [[TABLE.minX, TABLE.minZ, TABLE.maxX, TABLE.maxZ, TABLE_Y - 0.02]];
+const LIGHT = [
+  sunOn(ROOM.minX, ROOM.minZ, ROOM.maxX, ROOM.maxZ, 0.024, { base: -0.09, edge: 0.13 }),
+  sunOn(TABLE.minX, TABLE.minZ + 0.02, TABLE.maxX, TABLE.maxZ - 0.02, TABLE_Y + 0.0012, {
+    gloss: 0.45,
+    k: 0.3,
+    base: -0.06,
+  }),
+  pool([0, 0.026, (TABLE.minZ + TABLE.maxZ) / 2], 2.5, 1.35, -0.32),
+  ceilingLight(ROOM.minX, ROOM.minZ, ROOM.maxX, ROOM.maxZ, ROOM_H - 0.008, 0.12),
+  wallLight("x", ROOM.minX, ROOM.minZ, ROOM.maxZ, 0, ROOM_H, 1, NEON_WASH),
+  wallLight("x", ROOM.maxX, ROOM.minZ, ROOM.maxZ, 0, ROOM_H, -1, NEON_WASH),
+  wallLight("z", ROOM.maxZ, ROOM.minX, ROOM.maxX, 0, ROOM_H, -1, NEON_WASH),
+  // モニターの 板に 上から おりる 明かり
+  pool([ROOM.maxX - 0.05, 2.15, -0.5], 1.5, 0.62, 0.22, "#ffe8c2", "x-"),
+  glassSheen("z", ROOM.minZ - 0.05, ROOM.minX, ROOM.maxX, 0.46, 2.46, 1, 0.15),
+  // エレベーターの 前（同じ 階）
+  sunOn(HALL.minX, HALL.minZ, HALL.maxX, HALL.maxZ, 0.014, { k: 0, base: -0.04, edge: 0.13 }),
+  wallLight("z", HALL.minZ, HALL.minX, HALL.maxX, 0, ROOM_H, 1, NEON_WASH),
+  wallLight("z", HALL.maxZ, HALL.minX, HALL.maxX, 0, ROOM_H, -1, NEON_WASH),
+  wallLight("x", HALL.maxX, HALL.minZ, HALL.maxZ, 0, ROOM_H, -1, { ...NEON_WASH, lift: 0.16 }),
+  ...[9.2, 12].map((x) => pool([x, 0.016, 1], 1.5, 1.4, 0.18, "#ffedd0")),
+];
 
 export function NeonMeetingScene() {
   const shots = useMemo<Record<string, Shot>>(
@@ -404,10 +452,8 @@ export function NeonMeetingScene() {
 
   return (
     <>
-      <hemisphereLight args={["#ffffff", "#d9d2c4", 1.8]} />
-      <directionalLight position={[2, 9, -6]} intensity={1.6} color="#fff8ec" />
-      <ambientLight intensity={0.45} color="#fffaf0" />
-      <pointLight position={[0, 2.6, -0.5]} intensity={5} distance={9} color="#fff6e8" />
+      <NeonDaylight />
+      <pointLight position={[0, 2.6, -0.5]} intensity={3} distance={9} color="#fff6e8" />
       <pointLight position={[9.8, 2.6, 1.0]} intensity={3.5} distance={8} color="#ffffff" />
       <color attach="background" args={["#c4e7f8"]} />
       <SkyDome />
@@ -423,6 +469,10 @@ export function NeonMeetingScene() {
       <mesh geometry={hall} material={FLAT} raycast={() => null} />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />
       <mesh geometry={extras} material={FLAT} raycast={() => null} />
+      {/* 窓から さす 日・かべに おりる 明かり・机と ガラスの つや（1回で 描く） */}
+      <RoomLight patches={LIGHT} window={WINDOW} sun={HIGH_SUN} shades={SHADES} />
+      <SunRays rays={RAYS} color="#ffeecb" strength={0.16} />
+      <Falling kind="dust" center={[0, 0.4, -1.4]} box={[8, 2, 3.6]} count={30} opacity={0.6} />
       <mesh position={WINDOW_GLASS.pos} material={glassMat} raycast={() => null}>
         <planeGeometry args={WINDOW_GLASS.size} />
       </mesh>

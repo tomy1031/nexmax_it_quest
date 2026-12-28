@@ -3,6 +3,7 @@ import { block, box, cyl, merge, paint, ring } from "@/factory/kit";
 import type { TreeAt } from "@/factory/foliage";
 import {
   bud,
+  chochin,
   pool,
   post,
   random,
@@ -242,6 +243,27 @@ export const furuiBoxGeo = (() => {
   return merge(p);
 })();
 
+/** お参りの 建物の 左右に つる、字の ない 白い ちょうちん（まん中の 位置）。 */
+export const LANTERNS: readonly V3[] = [-1, 1].flatMap((s) =>
+  Array.from({ length: 6 }, (_, i): V3 => [s * (3.35 + i * 0.62), 2.3, -11.2]),
+);
+function lanternRows(): Parts {
+  const p: Parts = [];
+  for (const s of [-1, 1]) {
+    for (const x of [2.95, 6.85]) p.push(post(s * x, 1.45, -11.2, 0.06, 2.9, WOOD, 8));
+    p.push(
+      box(4.3, 0.1, 0.1, WOOD, { pos: [s * 4.9, 2.78, -11.2] }),
+      box(4.7, 0.06, 0.42, DARK, { pos: [s * 4.9, 2.93, -11.2] }),
+    );
+  }
+  for (const [x, y, z] of LANTERNS)
+    p.push(
+      ...chochin(x, y, z, 0.2, 0.5, "#fff6e2", "#3f3230"),
+      box(0.025, 0.12, 0.025, "#3f3230", { pos: [x, y + 0.36, z], surf: null }),
+    );
+  return p;
+}
+
 /** 休む 所（赤い 布の いす・大きい 傘・台）。原点は いすの まん中の 地面。+z を 向く。 */
 export const yasumiGeo = (() => {
   const p: Parts = [
@@ -249,9 +271,44 @@ export const yasumiGeo = (() => {
     box(3.46, 0.05, 0.68, "#c8392f", { pos: [0, 0.22, 0] }),
     box(3.46, 0.1, 0.02, "#c8392f", { pos: [0, 0.18, 0.34] }),
     post(1.35, 1.5, -0.75, 0.05, 3.0, DARK, 8),
-    paint(new THREE.ConeGeometry(1.7, 0.6, 18), "#d9483b").translate(1.35, 3.0, -0.75),
-    paint(new THREE.CylinderGeometry(1.0, 1.02, 0.03, 18), "#fff6ea").translate(1.35, 2.93, -0.75),
+    block(0.5, 0.1, 0.5, DARK, { pos: [1.35, 0, -0.75] }),
   ];
+  // 台の 足と、赤い 布の 下の 金の ふち
+  for (const x of [-1.5, -0.5, 0.5, 1.5])
+    p.push(block(0.12, 0.16, 0.5, DARK, { pos: [x, 0, 0.08] }));
+  p.push(box(3.47, 0.02, 0.022, "#e8bf62", { pos: [0, 0.145, 0.342], surf: null }));
+  // 大きい 和がさ（骨の 線・白い 輪・はしの 金の 線・下の 骨組み）
+  const [n, r] = [24, 1.72];
+  const ring3 = (r0: number, y0: number, r1: number, y1: number, c: string, out = 1) => {
+    const pos: number[] = [];
+    for (let i = 0; i < n; i += 1) {
+      const [a, b] = [(i / n) * Math.PI * 2, ((i + 1) / n) * Math.PI * 2];
+      const at = (ra: number, y: number, t: number) => [Math.cos(t) * ra, y, Math.sin(t) * ra];
+      const [q, w, e, u] = [at(r0, y0, a), at(r0, y0, b), at(r1, y1, a), at(r1, y1, b)];
+      pos.push(
+        ...(out > 0 ? [...q, ...w, ...e, ...w, ...u, ...e] : [...q, ...e, ...w, ...w, ...e, ...u]),
+      );
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    return paint(g, c, "fabric").translate(1.35, 0, -0.75);
+  };
+  p.push(
+    ring3(0.02, 3.32, r * 0.5, 3.1, "#dc3f33"),
+    ring3(r * 0.5, 3.1, r * 0.64, 3.03, "#fff4e2"),
+    ring3(r * 0.64, 3.03, r * 0.95, 2.86, "#d8392e"),
+    ring3(r * 0.95, 2.86, r, 2.82, "#e8bf62"),
+    ring3(0.02, 3.28, r, 2.8, "#b8433a", -1),
+    cyl(0.1, 0.14, "#3f3230", { pos: [1.35, 3.36, -0.75], surf: null }, 12),
+  );
+  for (let i = 0; i < n; i += 1)
+    p.push(
+      box(r * 0.99, 0.014, 0.016, "#7d2a24", { round: 0, surf: null })
+        .rotateZ(-0.283)
+        .translate(r / 2, 3.075, 0)
+        .rotateY((i / n) * Math.PI * 2)
+        .translate(1.35, 0, -0.75),
+    );
   return merge(p);
 })();
 /** ぜんざい（赤い おわん・あずき・もち）。原点は 下の 面。 */
@@ -286,9 +343,23 @@ export const saisenGeo = merge([
 
 /** 列を 分ける 木の さく（まん中の 道の 上）・石の 灯ろう・まわりの 草地。 */
 export function fenceGeo(): THREE.BufferGeometry {
-  const p: Parts = [block(110, 0.04, 90, "#a3c97e", { pos: [0, -0.06, -8], surf: "grass" })];
+  const p: Parts = [block(110, 0.04, 90, "#b4c796", { pos: [0, -0.06, -8], surf: "grass" })];
   for (let z = 1; z >= -9; z -= 1.25) p.push(post(0, 0.35, z, 0.04, 0.7, "#c9a37a", 9));
   p.push(cyl(0.028, 10, "#e0531f", { pos: [0, 0.62, -4], rot: [1.571, 0, 0], surf: null }, 8));
+  p.push(...lanternRows());
+  // 日かげに のこった うすい 雪
+  const rnd = random(88);
+  for (let i = 0; i < 46; i += 1) {
+    const s = i % 2 ? 1 : -1;
+    const [x, z] = [s * (11.6 + rnd() * 8), 14 - rnd() * 42];
+    p.push(
+      paint(new THREE.CircleGeometry(1, 11), "#f7fbff")
+        .rotateX(-Math.PI / 2)
+        .scale(0.8 + rnd() * 1.5, 1, 0.5 + rnd() * 0.9)
+        .rotateY(rnd() * 3)
+        .translate(x, -0.034 + i * 0.0002, z),
+    );
+  }
   return merge(p);
 }
 

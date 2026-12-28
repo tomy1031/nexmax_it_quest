@@ -6,7 +6,9 @@ import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { ArtQuads } from "@/factory/art";
 import { Foliage, type TreeAt } from "@/factory/foliage";
+import { Halos, type Halo } from "@/factory/atmosphere";
 import { box, cyl, FLAT, merge, paint } from "@/factory/kit";
+import { glassSheen, pool, RoomLight, sunOn, treeShade, wallLight } from "@/factory/room-light";
 import { Clouds, Many, Prop, SkyDome, type Place } from "@/factory/props";
 import { Ajisai, PetalFall } from "@/factory/season-parts";
 import { useSceneSeason } from "@/lib/season";
@@ -25,6 +27,7 @@ import {
   drawTowerSign,
   FACADE_Z,
   LOBBY_GLASS,
+  LOBBY_H,
   neighborsGeometry,
   PLAZA_BLOCKS,
   PLAZA_TREES,
@@ -32,6 +35,7 @@ import {
   SIGN,
   skylineGeometry,
   TOWER_GLASS_ART,
+  TOWER_HALF_W,
   TOWER_TOP,
   towerGeometry,
 } from "@/stages/ses/neon-parts";
@@ -39,7 +43,7 @@ import { okudaLook, okudaSuitLook, risaLook, speaking } from "@/stages/ses/ses-p
 import { Chibi, type ChibiMotion } from "@/three/Chibi";
 import { Crowd, npcLook, Walkers, type NpcSpec, type WalkerSpec } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
-import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, Shot, V3 } from "@/three/layout";
 import { player } from "@/three/player";
 
@@ -107,6 +111,40 @@ const BENCHES: Place[] = [
 const GREENS: GreenAt[] = [
   { p: [-3.4, 0, -11], kind: "tree", far: true },
   { p: [3.4, 0, -11], kind: "tree", r: 2, far: true },
+];
+/** ロビーの 中の あたたかい 明かりと、1階・上の 階の ガラスの つや。 */
+const LIGHT = [
+  wallLight("z", -17.94, -11.4, 11.4, 0.05, LOBBY_H - 0.2, 1, {
+    glow: 0.32,
+    color: "#ffe9c4",
+    foot: 0.06,
+    corner: 0.08,
+    lift: 0.09,
+  }),
+  sunOn(-11.6, -17.9, 11.6, FACADE_Z - 0.1, 0.055, { k: 0, base: 0.05, gloss: 0.35 }),
+  pool([0, 0.057, -13.6], 5.5, 3.8, 0.26, "#ffe6ba"),
+  pool([0, 0.046, FACADE_Z + 1.9], 3.6, 2.2, 0.2, "#ffe6ba"),
+  ...[-1, 1].map((s) =>
+    glassSheen(
+      "z",
+      FACADE_Z + 0.04,
+      Math.min(s * DOOR_HALF, s * TOWER_HALF_W),
+      Math.max(s * DOOR_HALF, s * TOWER_HALF_W),
+      0.1,
+      LOBBY_H - 0.4,
+      1,
+      0.13,
+    ),
+  ),
+  // 広場の 木の かげ（日は 右の 手前から。左の おくへ のびて、道に すこし かかる）
+  ...PLAZA_TREES.map(([x, , z]) => treeShade([x - 3.2, 0.047, z - 2.4], 4.4, 3.5, 0.24)),
+  treeShade([-4.6, 0.047, 9.4], 4.8, 3.4, 0.24),
+  glassSheen("z", FACADE_Z + 0.036, -TOWER_HALF_W, TOWER_HALF_W, LOBBY_H, LOBBY_H + 24, 1, 0.12),
+];
+/** 入口の ひさしの 下と、ロビーの 天井の 明かりの にじみ。 */
+const GLOWS: Halo[] = [
+  ...[-2.4, 0, 2.4].map((x): Halo => [x, 3.82, FACADE_Z + 1.6, 1]),
+  ...[-6, -2, 2, 6].map((x): Halo => [x, 4.0, -13.4, 1.5]),
 ];
 const LAMPS: Place[] = [
   { p: [-6.8, 0, -6.8] },
@@ -277,7 +315,10 @@ export function NeonTowerScene() {
 
   return (
     <>
-      <Lights preset="day" />
+      {/* 朝の 日（右の 手前から ひくく さす）。広場の 木の かげは この 向きに 合わせて ある */}
+      <hemisphereLight args={["#dcefff", "#f0e8d2", 2.1]} />
+      <directionalLight position={[8.5, 10.5, 7.5]} intensity={3.1} color="#fff0d2" />
+      <ambientLight intensity={0.46} color="#fff9ff" />
       <color attach="background" args={["#bfe6fa"]} />
       <SkyDome />
       {/* 雲は ビルの 屋上より 上（ビルに ささらない） */}
@@ -286,6 +327,9 @@ export function NeonTowerScene() {
       <OfficeDesign room="tower" />
       <mesh geometry={tower} material={FLAT} raycast={() => null} />
       <ArtQuads name="tower-glass" items={TOWER_GLASS_ART} />
+      {/* ロビーの 中の あたたかい 明かり・1階の ガラスの つや・入口の 前の 明かり（1回で 描く） */}
+      <RoomLight patches={LIGHT} />
+      <Halos at={GLOWS} color="#ffe0a6" strength={0.34} />
       <mesh geometry={neighbors} material={FLAT} raycast={() => null} />
       <mesh geometry={skyline} material={FLAT} raycast={() => null} />
       <WalkSurface size={[34, 30]} center={[0, 2]} />

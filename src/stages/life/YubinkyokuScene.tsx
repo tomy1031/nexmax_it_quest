@@ -34,6 +34,8 @@ import {
   PO_WINDOWS,
   postOfficeGeometry,
 } from "@/stages/life/yubinkyoku-parts";
+import { CivicLights, ShopLight } from "@/stages/life/ShopLight";
+import { POST_LIGHT } from "@/stages/life/shop-light-plans";
 import { usePlay } from "@/stages/play-store";
 import { Chibi, type ChibiMotion } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
@@ -117,8 +119,8 @@ const PO_LAMPS: [number, number][] = [
   [2.8, -1.5],
 ];
 const floor = stoneFloor(FLOOR, {
-  a: "#f3ecdf",
-  b: "#e9dfcf",
+  a: "#ead9be",
+  b: "#dbc4a2",
   step: 0.6,
   lamps: PO_LAMPS,
   marks: (ctx) => {
@@ -199,15 +201,13 @@ export function YubinkyokuScene() {
 
   return (
     <>
-      <hemisphereLight args={["#ffffff", "#ecdcc4", 1.9]} />
-      <directionalLight position={[2, 8, 4]} intensity={0.9} />
-      <ambientLight intensity={0.42} color="#fffaf0" />
-      <pointLight position={[-1, 2.6, -0.6]} intensity={5} distance={10} color="#fff6e8" />
+      <CivicLights sunX={3} lamps={[{ at: [0.5, 2.3, 0.3], power: 6, color: "#ffe9c4" }]} />
       <color attach="background" args={["#a9dcf7"]} />
       <mesh geometry={room} material={FLAT} />
       <PartsArt geo={room} />
       <mesh geometry={divider} material={glass} raycast={() => null} />
       <Surface extent={FLOOR} y={0.004} draw={floor} />
+      <ShopLight plan={POST_LIGHT} />
       {PO_LAMPS.map(([x, z]) => (
         <mesh key={`${x}${z}`} position={[x, PO_WALL - 0.02, z]} raycast={() => null}>
           <boxGeometry args={[1.5, 0.04, 0.42]} />
@@ -373,7 +373,7 @@ export function YubinkyokuScene() {
         bg="#8a5a24"
       />
       <OfficeGreens at={GREENS} />
-      <Prop url="station/wall-clock" position={[1.9, 0.1, PO_BACK + 0.02]} />
+      <Prop url="station/wall-clock" position={[1.9, 0.1, PO_BACK + 0.05]} />
       <Ready />
     </>
   );

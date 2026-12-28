@@ -4,11 +4,10 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { FLAT } from "@/factory/kit";
 import { ShopStreet } from "@/factory/shop-street";
 import { drawRuby } from "@/factory/text-canvas";
-import { ContactShadow } from "@/factory/wood-texture";
 import { useListenTalk } from "@/lib/listening/stage-store";
+import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import {
-  COUNTER_Z,
   DOOR_X,
   FRONT_Z,
   PANYA_BLOCKS,
@@ -22,6 +21,14 @@ import {
   WALL_H,
   YOYAKU_AT,
 } from "@/stages/life/panya-parts";
+import {
+  ShopFloor,
+  ShopLight,
+  Steam,
+  StreetShopLights,
+  type SteamAt,
+} from "@/stages/life/ShopLight";
+import { PANYA_LIGHT } from "@/stages/life/shop-light-plans";
 import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
@@ -36,6 +43,13 @@ import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
  *   押せる 物: tenshu
  */
 const INK = "#3b2c23";
+/** 焼きたての 湯気（カウンターの かごと、左の 低い たな。店長の 顔の 前には 置かない）。 */
+const STEAM: SteamAt[] = [
+  [-1.72, 1.0, -0.69, 0.5],
+  [1.83, 0.98, -0.69, 0.42],
+  [-2.8, 0.98, 0.5, 0.45],
+  [-2.8, 0.98, 1.5, 0.45],
+];
 
 export function PanyaScene() {
   useSceneLayout({
@@ -50,7 +64,8 @@ export function PanyaScene() {
   const said = usePlay((s) => s.line?.who === "panya");
   const heard = useListenTalk("panya");
   const waiting = usePlay((s) => s.waitingFor);
-  const geo = useMemo(() => ({ room: panyaGeometry(), glass: panyaGlass() }), []);
+  const low = useSettings((s) => s.quality) === "low";
+  const geo = useMemo(() => ({ room: panyaGeometry(low), glass: panyaGlass() }), [low]);
   const glassMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
@@ -73,10 +88,7 @@ export function PanyaScene() {
 
   return (
     <>
-      <hemisphereLight args={["#ffffff", "#ecd3ac", 1.7]} />
-      <directionalLight position={[3, 7, 6]} intensity={0.9} color="#fff0d6" />
-      <ambientLight intensity={0.42} color="#fff3e0" />
-      <pointLight position={[0, 2.5, 0.2]} intensity={4.6} distance={9} color="#ffe2b8" />
+      <StreetShopLights lamp={[0.4, 2.1, 0.1]} power={6.5} color="#ffcf90" />
       <color attach="background" args={["#bfe6fb"]} />
       <ShopStreet
         w={ROOM_W}
@@ -89,7 +101,9 @@ export function PanyaScene() {
       />
       <mesh geometry={geo.room} material={FLAT} />
       <mesh geometry={geo.glass} material={glassMat} raycast={() => null} />
-      <ContactShadow position={[0, COUNTER_Z]} size={[4.4, 1]} opacity={0.3} />
+      <ShopFloor kind="bakery" size={[ROOM_W, ROOM_D]} />
+      <ShopLight plan={PANYA_LIGHT} />
+      <Steam at={STEAM} />
       <WalkSurface size={[ROOM_W + 2, ROOM_D + 5]} center={[0, 1.5]} />
 
       {/* 店の 名前（外の 看板・おくの かべ） */}

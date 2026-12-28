@@ -7,6 +7,7 @@ import { onFx, questEvents } from "@/stages/events";
 import { CrossingSound } from "@/stages/stage1/CrossingSound";
 import { cameraAim, player } from "@/three/player";
 import { CanvasPanel } from "@/factory/CanvasPanel";
+import { Halos, SunRays, type Halo, type Ray } from "@/factory/atmosphere";
 import { block, box, cyl, FLAT, merge } from "@/factory/kit";
 import { Clouds, SkyDome } from "@/factory/props";
 import { drawLineBadge, drawRuby } from "@/factory/text-canvas";
@@ -24,7 +25,7 @@ import { WhySpot } from "@/three/WhySpot";
 import { Walkers, type WalkerSpec } from "@/three/Crowd";
 import { PlayerUmbrella, Rain, WetGround } from "@/factory/rain-parts";
 import { Town } from "@/stages/stage1/town";
-import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import { useLayout, type Rect } from "@/three/layout";
 
 /**
@@ -205,10 +206,14 @@ export function StreetScene({ rain = false }: { rain?: boolean } = {}) {
 
   return (
     <>
-      <Lights preset={rain ? "rain" : "day"} />
+      <StreetLight rain={rain} />
       <color attach="background" args={[rain ? "#cfe2f2" : "#b8e8ff"]} />
-      <fog attach="fog" args={rain ? ["#d5dce4", 28, 120] : ["#e8f5fb", 40, 165]} />
-      {rain ? <SkyDome top="#a7b4c2" bottom="#e2e7ec" /> : <SkyDome />}
+      <fog attach="fog" args={rain ? ["#d3dde8", 26, 115] : ["#fdf1ea", 34, 165]} />
+      {rain ? (
+        <SkyDome top="#93a8c0" mid="#bccbda" bottom="#eceff2" clouds={0.7} cloudColor="#dfe6ee" />
+      ) : (
+        <SkyDome bottom="#fff1e4" sun="#ffe9bd" />
+      )}
       <Clouds count={rain ? 14 : 8} y={rain ? 36 : 45} />
       <mesh geometry={ground} material={FLAT} />
       <WalkSurface size={[60, 20]} center={[20, 2]} />
@@ -254,6 +259,43 @@ export function StreetScene({ rain = false }: { rain?: boolean } = {}) {
 
       <MetroEntrance />
       <Ready />
+    </>
+  );
+}
+
+/** 晴れの 朝: 木の あいだから 歩道へ さす 光。 */
+const MORNING_RAYS: Ray[] = [
+  { from: [9.4, 5.2, 4.7], to: [12, 0.1, 1.5], width: 0.9 },
+  { from: [11.2, 5.4, 5.0], to: [13.8, 0.1, 1.8], width: 0.6 },
+  { from: [19.2, 5.2, 4.7], to: [21.8, 0.1, 1.5], width: 1.0 },
+];
+/** 雨の 朝: 店先と 自動販売機の あたたかい 明かり（まわりが 青いので、明かりが きれいに 見える）。 */
+const RAIN_GLOW: Halo[] = [
+  [7.2, 1.35, 0.55, 1.5, "#fff0c8"],
+  [9.0, 2.0, 0.25, 0.9, "#ffcf87"],
+  [12, 2.35, 0.3, 1.0, "#ffd08a"],
+  [18, 2.3, 0.3, 1.5, "#ffcf87"],
+  [0, 2.3, 0.2, 1.2, "#ffd89c"],
+  [10.2, 1.4, 12.6, 1.4, "#fff0c8"],
+  [18, 2.1, 13.2, 1.3, "#ffc97f"],
+  [44.4, 2.4, 1.7, 1.8, "#ffe0a4"],
+];
+
+/** 朝の 通りの 光（晴れ = うしろの 右から さす 金色の 朝日で、桜と 店が 明るい・雨 = 青い くもり空と 店の 明かり）。 */
+function StreetLight({ rain }: { rain: boolean }) {
+  return rain ? (
+    <>
+      <hemisphereLight args={["#dbe8fa", "#cfcbd6", 2.2]} />
+      <directionalLight position={[6, 14, 8]} intensity={1.35} color="#f4f7ff" />
+      <ambientLight intensity={0.6} color="#eceffa" />
+      <Halos at={RAIN_GLOW} strength={0.42} />
+    </>
+  ) : (
+    <>
+      <hemisphereLight args={["#e4f0ff", "#ffe2cc", 2.2]} />
+      <directionalLight position={[-7, 11.5, 9]} intensity={3.35} color="#ffeccb" />
+      <ambientLight intensity={0.6} color="#fff4f4" />
+      <SunRays rays={MORNING_RAYS} strength={0.2} slats={3} color="#fff0c6" />
     </>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
+import { look } from "@/factory/look";
 import { floorLook } from "@/factory/surface-atlas";
 
 /**
@@ -359,5 +360,224 @@ export function SunbeamPatch({
         blending={THREE.AdditiveBlending}
       />
     </mesh>
+  );
+}
+
+/** 床の 上の 四角を いくつでも 1つの 形に まとめる（こさは 頂点の 色の 4つ目）。 */
+function quads(
+  list: readonly { at: [number, number]; size: [number, number]; turn?: number; a: number }[],
+): THREE.BufferGeometry {
+  const pos: number[] = [];
+  const uv: number[] = [];
+  const col: number[] = [];
+  const index: number[] = [];
+  list.forEach(({ at, size, turn = 0, a }, i) => {
+    const [c, s] = [Math.cos(turn), Math.sin(turn)];
+    for (const [u, v] of [
+      [0, 0],
+      [1, 0],
+      [1, 1],
+      [0, 1],
+    ] as const) {
+      const x = (u - 0.5) * size[0];
+      const z = (0.5 - v) * size[1];
+      pos.push(at[0] + x * c + z * s, 0, at[1] - x * s + z * c);
+      uv.push(u, v);
+      col.push(1, 1, 1, a);
+    }
+    const b = i * 4;
+    index.push(b, b + 1, b + 2, b, b + 2, b + 3);
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 4));
+  g.setIndex(index);
+  return g;
+}
+
+/** 接地影 1つ: [x, z, はば, おくゆき, こさ（書かなければ 0.38）]。 */
+export type ContactAt = readonly [number, number, number, number, number?];
+
+/** たくさんの ContactShadow を 1回で 描く（部屋の 家具など）。 */
+export function ContactShadows({ at, y = 0.005 }: { at: readonly ContactAt[]; y?: number }) {
+  const map = useMemo(() => getContactShadowTexture(), []);
+  const geo = useMemo(
+    () => quads(at.map(([x, z, w, d, a = 0.38]) => ({ at: [x, z], size: [w, d], a }))),
+    [at],
+  );
+  useEffect(() => () => geo.dispose(), [geo]);
+  return (
+    <mesh geometry={geo} position={[0, y, 0]} raycast={() => null}>
+      <meshBasicMaterial map={map} vertexColors transparent depthWrite={false} />
+    </mesh>
+  );
+}
+
+/** かべぎわの かげ 1本: [x, z, 長さ, はば, 向き（WallAoStrip の rotationY）, こさ]。 */
+export type AoStripAt = readonly [number, number, number, number, number, number];
+
+/** たくさんの WallAoStrip を 1回で 描く。 */
+export function WallAoStrips({ at, y = 0.004 }: { at: readonly AoStripAt[]; y?: number }) {
+  const map = useMemo(() => getWallAoTexture(), []);
+  const geo = useMemo(
+    () =>
+      quads(
+        at.map(([x, z, length, depth, turn, a]) => ({
+          at: [x + (Math.sin(turn) * depth) / 2, z + (Math.cos(turn) * depth) / 2],
+          size: [length, depth],
+          turn,
+          a,
+        })),
+      ),
+    [at],
+  );
+  useEffect(() => () => geo.dispose(), [geo]);
+  return (
+    <mesh geometry={geo} position={[0, y, 0]} raycast={() => null}>
+      <meshBasicMaterial map={map} vertexColors transparent depthWrite={false} />
+    </mesh>
+  );
+}
+
+/** 床に 落ちた 光 1つ。 */
+export type FloorLight =
+  | {
+      /** 窓の 光（窓の さんの かげ つき）。 */
+      kind: "pane";
+      /** 床の 四すみ [x, z]: 窓に 近い 左・右、窓から 遠い 右・左。 */
+      corners: readonly [
+        readonly [number, number],
+        readonly [number, number],
+        readonly [number, number],
+        readonly [number, number],
+      ];
+      /** 窓の たて・横の ますの 数。 */
+      panes?: readonly [number, number];
+      color: string;
+      strength: number;
+    }
+  | {
+      /** 明かりの 下の 丸い 光。 */
+      kind: "round";
+      at: readonly [number, number];
+      r: readonly [number, number];
+      color: string;
+      strength: number;
+    };
+
+/**
+ * 床に 落ちた 光（窓の 日だまり・月明かり・電気スタンドの 下の 丸い 光）。いくつでも 1回で 描く。
+ * 床の 色を 光の 分だけ 明るく する（木目や 目地が 消えない）。
+ * 窓の 光は、窓から 遠い ほど ふちが ぼけて、木の 葉の かげが ゆっくり ゆれる。
+ */
+export function FloorLights({ at, y = 0.009 }: { at: readonly FloorLight[]; y?: number }) {
+  const geo = useMemo(() => {
+    const pos: number[] = [];
+    const uv: number[] = [];
+    const kind: number[] = [];
+    const col: number[] = [];
+    const index: number[] = [];
+    const c = new THREE.Color();
+    at.forEach((l, i) => {
+      c.set(l.color).multiplyScalar(l.strength);
+      const p =
+        l.kind === "pane"
+          ? l.corners
+          : ([
+              [-1, -1],
+              [1, -1],
+              [1, 1],
+              [-1, 1],
+            ].map(([u, v]) => [l.at[0] + u! * l.r[0], l.at[1] + v! * l.r[1]]) as [
+              number,
+              number,
+            ][]);
+      p.forEach(([x, z], k) => {
+        pos.push(x, 0, z);
+        uv.push(k === 1 || k === 2 ? 1 : 0, k > 1 ? 1 : 0);
+        const [cols, rows] = l.kind === "pane" ? (l.panes ?? [2, 1]) : [0, 0];
+        kind.push(cols, rows);
+        col.push(c.r, c.g, c.b);
+      });
+      const b = i * 4;
+      index.push(b, b + 2, b + 1, b, b + 3, b + 2);
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    g.setAttribute("kind", new THREE.Float32BufferAttribute(kind, 2));
+    g.setAttribute("tint", new THREE.Float32BufferAttribute(col, 3));
+    g.setIndex(index);
+    return g;
+  }, [at]);
+  const mat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        // 床の 色 ＋ 光 ×（1 − 床の 色）。明るい 床でも 黄色く つぶれない
+        blending: THREE.CustomBlending,
+        blendSrc: THREE.OneMinusDstColorFactor,
+        blendDst: THREE.OneFactor,
+        blendSrcAlpha: THREE.ZeroFactor,
+        blendDstAlpha: THREE.OneFactor,
+        uniforms: { lookTime: look.lookTime },
+        vertexShader: `
+          attribute vec2 kind;
+          attribute vec3 tint;
+          varying vec2 vUv;
+          varying vec2 vKind;
+          varying vec3 vTint;
+          void main() {
+            vUv = uv;
+            vKind = kind;
+            vTint = tint;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }`,
+        fragmentShader: `
+          uniform float lookTime;
+          varying vec2 vUv;
+          varying vec2 vKind;
+          varying vec3 vTint;
+          float bar(float x, float n, float e) {
+            float d = abs(fract(x * n + 0.5) - 0.5) / n;
+            return n < 1.5 ? 1.0 : smoothstep(0.012, 0.012 + e, d);
+          }
+          void main() {
+            float a;
+            if (vKind.x < 0.5) {
+              float r = 1.0 - min(length(vUv * 2.0 - 1.0), 1.0);
+              a = r * r * (3.0 - 2.0 * r);
+            } else {
+              vec2 p = vUv;
+              float e = mix(0.02, 0.09, p.y);
+              float in01 = smoothstep(0.0, e, p.x) * smoothstep(0.0, e, 1.0 - p.x)
+                * smoothstep(0.0, 0.04, p.y) * smoothstep(0.0, 0.14, 1.0 - p.y);
+              float t = lookTime * 0.5;
+              float leaf = sin(p.x * 19.0 + p.y * 7.0 + sin(t)) * sin(p.y * 17.0 - p.x * 8.0 + sin(t * 0.7 + 1.0))
+                + 0.6 * sin(p.x * 31.0 - p.y * 23.0 + sin(t * 1.3));
+              float corner = smoothstep(0.35, 1.1, length((p - vec2(0.0, 1.0)) * vec2(0.9, 1.0)));
+              a = in01 * bar(p.x, vKind.x, e * 0.55) * bar(p.y, vKind.y, e * 0.5);
+              a *= mix(0.62 + 0.38 * smoothstep(-0.5, 0.55, leaf), 1.0, corner);
+              a *= 1.0 - 0.28 * p.y;
+            }
+            if (a < 0.004) discard;
+            gl_FragColor = vec4(vTint * a, 1.0);
+          }`,
+      }),
+    [],
+  );
+  useEffect(() => () => geo.dispose(), [geo]);
+  useEffect(() => () => mat.dispose(), [mat]);
+  return (
+    <mesh
+      geometry={geo}
+      material={mat}
+      position={[0, y, 0]}
+      raycast={() => null}
+      renderOrder={3}
+      frustumCulled={false}
+    />
   );
 }

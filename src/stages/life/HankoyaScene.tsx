@@ -6,14 +6,12 @@ import { PartsArt } from "@/factory/art-parts";
 import { FLAT } from "@/factory/kit";
 import { ShopStreet } from "@/factory/shop-street";
 import { drawRuby } from "@/factory/text-canvas";
-import { ContactShadow } from "@/factory/wood-texture";
 import { fallbackInkan } from "@/lib/inkan";
 import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
 import {
   COUNTER_Y,
-  COUNTER_Z,
   dekitaGeometry,
   DOOR_X,
   FRONT_Z,
@@ -28,6 +26,8 @@ import {
   TENSHU_POS,
   WALL_H,
 } from "@/stages/life/hankoya-parts";
+import { ShopFloor, ShopLight, StreetShopLights } from "@/stages/life/ShopLight";
+import { HANKO_LIGHT, HANKO_NIGHT_LIGHT } from "@/stages/life/shop-light-plans";
 import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
@@ -104,10 +104,7 @@ export function HankoyaScene() {
 
   return (
     <>
-      <hemisphereLight args={["#ffffff", "#e6d2b8", night ? 1.35 : 1.7]} />
-      <directionalLight position={[3, 7, 6]} intensity={night ? 0.35 : 0.9} color="#fff4e2" />
-      <ambientLight intensity={0.42} color="#fff6ea" />
-      <pointLight position={[0, 2.5, 0.4]} intensity={4.2} distance={9} color="#ffe9c9" />
+      <StreetShopLights lamp={[0.3, 2.1, 0.3]} power={6} night={night} />
       <color attach="background" args={[night ? "#1c2742" : "#bfe6fb"]} />
       <ShopStreet
         w={ROOM_W}
@@ -122,7 +119,8 @@ export function HankoyaScene() {
       <mesh geometry={geo.room} material={FLAT} />
       <PartsArt geo={geo.room} />
       <mesh geometry={geo.glass} material={glassMat} raycast={() => null} />
-      <ContactShadow position={[0, COUNTER_Z]} size={[4.4, 1]} opacity={0.3} />
+      <ShopFloor kind="plank" size={[ROOM_W, ROOM_D]} />
+      <ShopLight plan={night ? HANKO_NIGHT_LIGHT : HANKO_LIGHT} />
       <WalkSurface size={[ROOM_W + 2, ROOM_D + 5]} center={[0, 1.5]} />
 
       {/* 店の 名前（外の 看板・おくの かべ） */}

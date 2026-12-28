@@ -26,7 +26,7 @@ const rugs: Partial<Record<Room, [number, number, number, number, number]>> = {
   neon: [5.6, 4.4, 0, 0.012, -0.5],
 };
 
-// 木目と光は場面ごとに一度だけ焼き込む。長さの単位はワールドと同じ m。
+// 床の絵は場面ごとに一度だけ描く。長さの単位はワールドと同じ m。
 function seed() {
   let state = 15479;
   return () => (state = (Math.imul(1664525, state) + 1013904223) >>> 0) / 4294967296;
@@ -43,77 +43,66 @@ function wash(c: Paper, x: number, z: number, w: number, h: number, ink: string)
   c.restore();
 }
 
-function parquet(c: Paper, room: Room, low: boolean, evening: boolean, sunny: boolean) {
-  const rand = seed();
-  const [width, depth] = sizes[room];
+/** 寄せ木の 1まい 分の 大きさ（m）。左右 上下に つながるので、くり返して はる。 */
+const PARQUET_M = 0.125 * Math.SQRT2 * 20;
+
+/** ヘリンボーンの 寄せ木（1枚 はば 12.5cm・長さ 62cm）。光と かげは room-light.tsx が 上から のせる。 */
+function parquet(c: Paper, low: boolean, evening: boolean) {
   const colors = evening
-    ? ["#b27d5d", "#c08964", "#b98360", "#bb8864"]
-    : ["#dcae80", "#e3b78a", "#dfb286", "#e2b68c", "#e8bf96"];
-  // 1枚 はば 12.5cm・長さ 62cm
+    ? ["#c4966f", "#cda27b", "#c89b74", "#d0a680", "#bf906a"]
+    : ["#e0bb92", "#e8c8a1", "#e3c099", "#ebcdaa", "#dcb58a"];
   const unit = 0.125;
+  const half = PARQUET_M / 2;
+  // 同じ 板（上下左右に くり返した 先）は 同じ 色に なる ように、場所から 数を 作る
+  const seedAt = (x: number, z: number) => {
+    const wrap = (v: number) =>
+      Math.round((((v % PARQUET_M) + PARQUET_M) % PARQUET_M) * 90) % Math.round(PARQUET_M * 90);
+    return (wrap(x) * 73856093) ^ (wrap(z) * 19349663);
+  };
   c.save();
   c.rotate(Math.PI / 4);
   c.scale(unit, unit);
-  const extent = Math.ceil(Math.hypot(width, depth) / unit / 2);
-  for (let k = -extent - 5; k <= extent; k++) {
-    for (let left = -extent + ((extent - k) % 10) - 10; left < extent; left += 10) {
+  const extent = Math.ceil((half * Math.SQRT2) / unit) + 6;
+  for (let k = -extent; k <= extent; k++) {
+    for (let left = -extent + ((((extent - k) % 10) + 10) % 10) - 10; left < extent; left += 10) {
       for (const turn of [false, true]) {
+        // 板の まん中（回した あとの 場所）
+        const [u, v] = turn ? [left + 5.5, k + 2.5] : [left + 2.5, k + 0.5];
+        const [wx, wz] = [((u - v) * unit) / Math.SQRT2, ((u + v) * unit) / Math.SQRT2];
+        if (Math.abs(wx) > half + 0.45 || Math.abs(wz) > half + 0.45) continue;
+        let state = seedAt(wx, wz) >>> 0;
+        const rand = () => (state = (Math.imul(1664525, state) + 1013904223) >>> 0) / 4294967296;
+        rand();
         c.save();
         c.translate(left + (turn ? 6 : 0), k);
         if (turn) c.rotate(Math.PI / 2);
+        c.beginPath();
+        c.rect(0, 0, 5, 1);
+        c.clip();
         c.fillStyle = colors[Math.floor(rand() * colors.length)]!;
-        c.fillRect(0, 0, 5.04, 1.04);
-        c.fillStyle = "#88573934";
-        c.fillRect(0, 0, 5, 0.045);
-        c.fillRect(0, 0, 0.04, 1);
-        c.fillStyle = "#fff7c938";
-        c.fillRect(0, 0.052, 5, 0.045);
-        if (!low)
-          for (let j = 0; j < 6; j++) {
-            c.fillStyle = rand() > 0.5 ? "#78452310" : "#fffdeb20";
-            c.fillRect(rand() * 0.8, 0.1 + rand() * 0.82, 1 + rand() * 3.2, 0.022 + rand() * 0.026);
-          }
+        c.fillRect(0, 0, 5, 1);
+        // 木目（ゆるく 波うつ 細い 線）
+        for (let j = 0; j < (low ? 5 : 11); j++) {
+          const y = rand();
+          const bend = (rand() - 0.5) * 0.22;
+          c.strokeStyle = rand() > 0.42 ? "#8a57301f" : "#fff6de2e";
+          c.lineWidth = 0.012 + rand() * 0.034;
+          c.beginPath();
+          c.moveTo(-0.1, y);
+          c.bezierCurveTo(1.6, y + bend, 3.4, y - bend * 0.6, 5.1, y + bend * 0.4);
+          c.stroke();
+        }
+        // 目地と、板の はしの 光
+        c.fillStyle = "#7d4f322e";
+        c.fillRect(0, 0, 5, 0.03);
+        c.fillRect(0, 0, 0.03, 1);
+        c.fillStyle = "#fff7df4a";
+        c.fillRect(0.03, 0.03, 5, 0.03);
         c.restore();
       }
     }
   }
   c.restore();
-  // 外光が窓枠の所だけ欠けるようにし、机の脚や席の下には接地陰を残す。
-  c.save();
-  if (room === "lobby" || room === "neon") c.rotate(room === "neon" ? Math.PI / 2 : -Math.PI / 2);
-  c.transform(1, -0.39, 0, 1, 0, 0);
-  const sun = c.createLinearGradient(-width * 0.42, 0, width * 0.45, 0);
-  sun.addColorStop(0, evening ? "#ffbe7040" : "#fff5cf85");
-  sun.addColorStop(1, "#ffebbe00");
-  c.fillStyle = sun;
-  // くもり・雨の 日は 床に 日が 差さない
-  if (sunny)
-    for (let i = -2; i <= 3; i++) c.fillRect(-width * 0.41, 2.44 * i - 0.66, width * 0.88, 2.26);
-  c.restore();
-  c.save();
-  c.scale(width / 2, depth / 2);
-  const edge = c.createRadialGradient(0, 0, 0.42, 0, 0, 1.3);
-  edge.addColorStop(0, "#43303400");
-  edge.addColorStop(0.72, "#56302b1d");
-  edge.addColorStop(1, "#4427305e");
-  c.fillStyle = edge;
-  c.fillRect(-1, -1, 2, 2);
-  c.restore();
-  if (room === "lobby") {
-    wash(c, -3.2, -0.08, 2.3, 0.64, "#ffbb58e0");
-    wash(c, 4.5, -4.75, 3, 0.65, "#47252181");
-  }
-  if (room === "hall")
-    for (const side of [-1, 1])
-      for (let i = 1; i <= 4; i++)
-        for (let row = 0; row < 5; row++) {
-          wash(c, 0.8 * i * side, 1.25 * row - 2.75, 0.5, 0.51, "#39212a68");
-        }
-  if (room === "meeting" || room === "neon") {
-    wash(c, width * 0.5, 0, 0.88, depth * 0.78, "#ffdb92d0");
-    if (room === "meeting") wash(c, 0, -depth * 0.5, width * 0.8, 0.58, "#ffdb92dd");
-  }
-  if (room === "office") wash(c, 0.6, 4.68, 1.56, 0.94, "#683b21ac");
 }
 
 function textile(c: Paper, w: number, d: number, room: Room) {
@@ -151,60 +140,68 @@ function textile(c: Paper, w: number, d: number, room: Room) {
   else wash(c, 0, 0, w, d * 0.36, "#68cec030");
 }
 
+/** 本社の 前の 広場: 明るい みかげ石の 板と、入口へ まっすぐ のびる さくら色の 石の 道。 */
 function paving(c: Paper) {
   const rand = seed();
-  c.fillStyle = "#9a8f81";
+  c.fillStyle = "#c3b6a8";
   c.fillRect(-18, -12, 36, 24);
-  const tones = ["#cec4b4", "#d9cfc0", "#ded5cb", "#d6cdc0"];
+  const tones = ["#efe5d7", "#f6ede1", "#e9ddcc", "#f1e7dc", "#ecdfd2"];
   for (let j = 0; j < 30; j++) {
     for (let i = -1; i < 23; i++) {
-      const x = 1.8 * i - 18 + (j % 2) * 0.9,
-        z = 0.8 * j - 11.8;
+      const x = 1.8 * i - 18 + (j % 2) * 0.9;
+      const z = 0.8 * j - 11.8;
       c.fillStyle = tones[Math.floor(rand() * tones.length)]!;
-      c.fillRect(x, z, 1.775, 0.775);
-      c.fillStyle = "#fff9f1aa";
-      c.fillRect(x, z, 1.77, 0.024);
+      c.fillRect(x, z, 1.778, 0.778);
+      c.fillStyle = "#ffffffb0";
+      c.fillRect(x, z, 1.77, 0.026);
+      c.fillRect(x, z, 0.022, 0.77);
     }
   }
+  // 広場を 4つに 分ける、こい 石の 細い 帯
+  for (const z of [-7.8, -1.0, 5.8]) {
+    c.fillStyle = "#cdbfb0";
+    c.fillRect(-18, z, 36, 0.36);
+    c.fillStyle = "#ffffff70";
+    c.fillRect(-18, z, 36, 0.024);
+  }
+  // 道: 1まいずつ 色の ちがう 石と、まん中の ひし形の かざり
   for (let i = 0; i < 27; i++) {
-    c.fillStyle = i % 2 ? "#ddb799" : "#e5c1a9";
-    c.fillRect(-1.8, -9.8 + 0.8 * i, 3.6, 0.778);
-    c.fillStyle = "#b88a6f";
-    c.fillRect(i % 2 ? -0.55 : 0.55, -9.8 + 0.8 * i, 0.024, 0.78);
+    const z = -9.8 + 0.8 * i;
+    c.fillStyle = ["#f2d3c0", "#f7dfcf", "#eecbb6"][i % 3]!;
+    c.fillRect(-1.8, z, 3.6, 0.782);
+    c.fillStyle = "#c99f8a70";
+    c.fillRect(i % 2 ? -0.62 : 0.6, z, 0.02, 0.78);
+    c.fillStyle = "#ffffff90";
+    c.fillRect(-1.8, z, 3.6, 0.024);
+    if (i % 3 === 1) {
+      c.save();
+      c.translate(0, z + 0.39);
+      c.rotate(Math.PI / 4);
+      c.fillStyle = "#5f9d98";
+      c.fillRect(-0.2, -0.2, 0.4, 0.4);
+      c.fillStyle = "#fbeccb";
+      c.fillRect(-0.12, -0.12, 0.24, 0.24);
+      c.restore();
+    }
   }
   for (const s of [-1, 1]) {
-    c.fillStyle = "#537574";
-    c.fillRect(1.86 * s, -9.8, 0.115 * s, 21.6);
-    c.fillStyle = "#f2d79b";
-    c.fillRect(2.01 * s, -9.8, 0.064 * s, 21.6);
-    for (const x of [9, 15])
-      for (const z of [-4.8, 2.2]) {
-        wash(c, x * s, z, 3.1, 1.92, "#30273c84");
-        for (let j = 0; j < 52; j++)
-          wash(c, x * s + rand() * 3.8, z + rand() * 1.8 - 0.6, rand() * 0.64, 0.34, "#21422428");
-      }
-    for (const z of [-1.3, 5.7]) wash(c, 5.2 * s, z, 1.12, 1.59, "#30273ca1");
-    wash(c, 6.2 * s, -10.6, 3.7, 1.1, "#30273c80");
+    c.fillStyle = "#5a8f8c";
+    c.fillRect(1.86 * s, -9.8, 0.13 * s, 21.6);
+    c.fillStyle = "#f6dca2";
+    c.fillRect(2.03 * s, -9.8, 0.07 * s, 21.6);
   }
-  // 水磨きの石の斑と、広場に落ちる葉影。
-  for (let i = 0; i < 18000; i++) {
-    c.fillStyle = i % 2 ? "#64493419" : "#fffde232";
-    c.fillRect(rand() * 26 - 13, rand() * 21.6 - 10.8, rand() * 0.063, 0.028);
+  // みがいた 石の 斑
+  for (let i = 0; i < 16000; i++) {
+    c.fillStyle = i % 2 ? "#6449341a" : "#fffde245";
+    c.fillRect(rand() * 36 - 18, rand() * 21.6 - 10.8, rand() * 0.06, 0.026);
   }
-  for (const side of [-1, 1])
-    for (let i = 0; i < 160; i++) {
-      const x = rand() * 5.2 + 2.6;
-      wash(
-        c,
-        side * x,
-        1.16 * x - 1.65 + rand() * 3.6,
-        rand() * 0.73 + 0.09,
-        rand() * 0.44 + 0.06,
-        "#4136441c",
-      );
-    }
-  wash(c, 2.7, 0.2, 0.95, 0.46, "#30273c89");
-  wash(c, 0, -11.75, 8.6, 4.2, "#493748ad");
+  // ベンチと 街灯の 足もと・ひさしの かげ（木の かげは 場面の RoomLight が のせる）
+  for (const s of [-1, 1]) {
+    for (const z of [-1.3, 5.7]) wash(c, 5.2 * s - 0.15, z - 0.1, 1.15, 0.95, "#4a3c7a70");
+    wash(c, 6.2 * s, -10.7, 4.2, 1.5, "#4a3c7a58");
+  }
+  wash(c, 2.6, 0.15, 0.95, 0.5, "#4a3c7a66");
+  wash(c, 0, -11.75, 7, 2.8, "#4a3c7a66");
 }
 
 /** エレベーターの 戸の 色（どの 場面も 同じ 銀色）。 */
@@ -324,16 +321,28 @@ export function OfficePictures({ list }: { list: readonly OfficePicture[] }) {
 /** 30階の 窓の 奥の 遠い 町と 山（上の はしは 空へ とけこむ。「かるい」では 出さない）。 */
 export function HighriseView() {
   const low = useSettings((s) => s.quality) === "low";
-  const mat = useMemo(
-    () =>
-      new THREE.MeshBasicMaterial({
-        map: artTexture("horizon-highrise"),
-        transparent: true,
-        fog: false,
-        depthWrite: false,
-      }),
-    [],
-  );
+  const mat = useMemo(() => {
+    const m = new THREE.MeshBasicMaterial({
+      map: artTexture("horizon-highrise"),
+      transparent: true,
+      fog: false,
+      depthWrite: false,
+    });
+    // 絵の クリーム色の 空を 朝の 青に、町と 山を すこし あざやかに する（絵は そのまま）
+    m.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <map_fragment>",
+        `#include <map_fragment>
+        float gray = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+        vec3 vivid = max(mix(vec3(gray), diffuseColor.rgb, 1.55), 0.0);
+        vivid *= mix(vec3(0.74, 0.82, 0.84), vec3(1.0), smoothstep(0.12, 0.45, vMapUv.y));
+        float up = smoothstep(0.4, 0.78, vMapUv.y);
+        diffuseColor.rgb = vivid * mix(vec3(0.93, 1.0, 1.1), vec3(0.42, 0.82, 1.75), up);`,
+      );
+    };
+    m.customProgramCacheKey = () => "highrise-view";
+    return m;
+  }, []);
   useEffect(() => () => mat.dispose(), [mat]);
   if (low) return null;
   return (
@@ -579,13 +588,11 @@ function Surface({
   room,
   low,
   evening,
-  sunny = true,
   rug = false,
 }: {
   room: Room;
   low: boolean;
   evening: boolean;
-  sunny?: boolean;
   rug?: boolean;
 }) {
   const [w, d, cz] = sizes[room];
@@ -594,20 +601,28 @@ function Surface({
     : ([w, d, 0, room === "tower" ? 0.037 : 0.001, cz] as const);
   const map = useMemo(() => {
     const canvas = document.createElement("canvas");
-    const scale = Math.min((low ? 512 : 1280) / Math.max(width, depth), rug ? 180 : 112);
-    canvas.width = Math.ceil(width * scale);
-    canvas.height = Math.ceil(depth * scale);
+    const tile = !rug && room !== "tower";
+    const [w, d] = tile ? [PARQUET_M, PARQUET_M] : [width, depth];
+    const scale = tile
+      ? (low ? 512 : 1024) / PARQUET_M
+      : Math.min((low ? 512 : 1280) / Math.max(w, d), rug ? 180 : 112);
+    canvas.width = Math.ceil(w * scale);
+    canvas.height = Math.ceil(d * scale);
     const c = canvas.getContext("2d")!;
     c.translate(canvas.width / 2, canvas.height / 2);
-    c.scale(canvas.width / width, canvas.height / depth);
+    c.scale(canvas.width / w, canvas.height / d);
     if (rug) textile(c, width, depth, room);
-    else if (room === "tower") paving(c);
-    else parquet(c, room, low, evening, sunny);
+    else if (tile) parquet(c, low, evening);
+    else paving(c);
     const result = new THREE.CanvasTexture(canvas);
-    result.anisotropy = low ? 1 : 4;
+    result.anisotropy = low ? 2 : 8;
+    if (tile) {
+      result.wrapS = result.wrapT = THREE.RepeatWrapping;
+      result.repeat.set(width / PARQUET_M, depth / PARQUET_M);
+    }
     result.colorSpace = THREE.SRGBColorSpace;
     return result;
-  }, [width, depth, room, low, evening, sunny, rug]);
+  }, [width, depth, room, low, evening, rug]);
   const mat = useMemo(
     () => floorMaterial(map, null, rug ? null : room === "tower" ? "stone" : "wood"),
     [map, rug, room],
@@ -646,22 +661,14 @@ function Logo() {
   );
 }
 
-export function OfficeDesign({
-  room,
-  evening = false,
-  sunny = true,
-}: {
-  room: Room;
-  evening?: boolean;
-  sunny?: boolean;
-}) {
+export function OfficeDesign({ room, evening = false }: { room: Room; evening?: boolean }) {
   const low = useSettings((s) => s.quality) === "low";
   const season = useSceneSeason();
   const g = useMemo(() => details(room, low, evening, season), [room, low, evening, season]);
   useEffect(() => () => g.dispose(), [g]);
   return (
     <>
-      <Surface low={low} room={room} evening={evening} sunny={sunny} />
+      <Surface low={low} room={room} evening={evening} />
       {rugs[room] && <Surface low={low} room={room} evening={evening} rug />}
       <mesh geometry={g} material={PLAIN} raycast={() => null} />
       {room === "lobby" && (

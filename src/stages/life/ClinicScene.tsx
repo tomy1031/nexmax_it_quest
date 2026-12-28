@@ -45,6 +45,8 @@ import {
 } from "@/stages/life/clinic-parts";
 import { AutoDoor, HangSign } from "@/stages/life/KuyakushoScene";
 import { DOOR_H, DOOR_LEAF_W, drawStreet } from "@/stages/life/supermarket-parts";
+import { CivicLights, ShopLight } from "@/stages/life/ShopLight";
+import { CLINIC_LIGHT } from "@/stages/life/shop-light-plans";
 import { usePlay } from "@/stages/play-store";
 import { Chibi, type ChibiMotion } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
@@ -304,16 +306,18 @@ export function ClinicScene() {
 
   return (
     <>
-      <hemisphereLight args={["#ffffff", "#d8e4dc", 1.8]} />
-      <directionalLight position={[2, 8, 6]} intensity={0.9} color="#ffffff" />
-      <ambientLight intensity={0.45} color="#fbfffd" />
-      <pointLight position={[-3, 2.8, 1]} intensity={4.5} distance={11} color="#fffaf0" />
-      <pointLight position={[3, 2.8, 1.5]} intensity={4} distance={11} color="#ffffff" />
-      <pointLight position={[-0.6, 2.6, -3]} intensity={3} distance={7} color="#ffffff" />
+      <CivicLights
+        lamps={[
+          { at: [-3, 2.7, 1], power: 5, color: "#fff3de" },
+          { at: [4.4, 2.4, 0.4], power: 6.5, far: 8, color: "#ffe0ae" },
+          { at: [-0.6, 2.6, -3], power: 4, far: 7, color: "#f6fbff" },
+        ]}
+      />
       <color attach="background" args={["#b8e8ff"]} />
       <ShopOutside seed={47} />
       <mesh geometry={room} material={FLAT} />
       <LifeFinish kind="clinic" />
+      <ShopLight plan={CLINIC_LIGHT} />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />
       <WalkSurface size={[ROOM_W + 6, ROOM_D + 10]} center={[1.5, 2]} />
 

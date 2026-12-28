@@ -4,8 +4,8 @@ import { ArtQuads, type ArtItem } from "@/factory/art";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { FLAT } from "@/factory/kit";
 import { drawRuby, measureRuby } from "@/factory/text-canvas";
-import { ContactShadow, WallAoStrip } from "@/factory/wood-texture";
-import { stoneFloor, WallPicture } from "@/factory/room-finish";
+import { ContactShadow } from "@/factory/wood-texture";
+import { plankFloor, WallPicture } from "@/factory/room-finish";
 import { Surface } from "@/stages/travel-art/surfaces";
 import { t, type UiKey } from "@/lib/t";
 import { onFx } from "@/stages/events";
@@ -37,6 +37,8 @@ import {
   VIEW_Z,
   WALL_H,
 } from "@/stages/life/kenshin-parts";
+import { CivicLights, ShopLight } from "@/stages/life/ShopLight";
+import { KENSHIN_LIGHT } from "@/stages/life/shop-light-plans";
 import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
@@ -75,14 +77,29 @@ const FLOOR: [number, number, number, number] = [
 const LAMPS: [number, number][] = [-3.6, 0, 3.6].flatMap((x) =>
   [-2.8, 0.6, 4.6].map((z) => [x, z] as [number, number]),
 );
-const floor = stoneFloor(FLOOR, {
-  a: "#f4f6ee",
-  b: "#dcebe3",
-  step: 1,
-  checker: true,
-  grout: "#7f9a9044",
+const floor = plankFloor(FLOOR, {
+  tones: ["#ecd3ab", "#e6c99c", "#f0dab6", "#e2c394", "#ead0a6"],
+  wide: 0.22,
   lamps: LAMPS,
   marks: (ctx) => {
+    // ブースの 中は 清潔な うすい みどりの 床
+    ctx.fillStyle = "#cfe6db";
+    ctx.fillRect(-ROOM_W / 2, -4, ROOM_W, 2.45);
+    ctx.fillStyle = "#dcefe5";
+    for (let i = 0; i < 22; i += 1)
+      for (let k = 0; k < 5; k += 1)
+        if ((i + k) % 2) ctx.fillRect(-ROOM_W / 2 + i * 0.5, -4 + k * 0.49, 0.5, 0.49);
+    // 待つ 所の じゅうたん（かどが 丸い）
+    ctx.fillStyle = "#8fc9bb";
+    ctx.beginPath();
+    ctx.roundRect(-2.5, -0.35, 2.9, 1.75, 0.3);
+    ctx.fill();
+    ctx.strokeStyle = "#c9e8dd";
+    ctx.lineWidth = 0.035;
+    ctx.beginPath();
+    ctx.roundRect(-2.4, -0.25, 2.7, 1.55, 0.24);
+    ctx.stroke();
+    // 入口の マット
     ctx.fillStyle = "#4f8f86";
     ctx.fillRect(DOOR_X - 0.75, 3.2, 1.5, 0.7);
     ctx.fillStyle = "#6fab9f";
@@ -138,16 +155,15 @@ export function KenshinScene() {
 
   return (
     <>
-      <hemisphereLight args={["#ffffff", "#e6e6d6", 1.9]} />
-      <directionalLight position={[2, 8, 6]} intensity={0.95} color="#ffffff" />
-      <ambientLight intensity={0.45} color="#fbfffd" />
-      <pointLight position={[-3, 2.7, 1]} intensity={4} distance={10} color="#fffaf0" />
-      <pointLight position={[3, 2.7, 0.5]} intensity={4} distance={10} color="#ffffff" />
+      <CivicLights
+        lamps={[
+          { at: [-3.2, 2.5, 1.4], power: 6, far: 8, color: "#ffe2b4" },
+          { at: [2.4, 2.9, -0.4], power: 5, color: "#f6fbff" },
+        ]}
+      />
       <color attach="background" args={["#cfeaf5"]} />
       <mesh geometry={room} material={FLAT} />
-      <WallAoStrip position={[0, -3.98]} length={ROOM_W} depth={0.4} rotationY={0} opacity={0.3} />
-      <ContactShadow position={[-4.25, 1.55]} size={[0.9, 2.6]} opacity={0.34} />
-      <ContactShadow position={[WAIT_XS[1], WAIT_Z]} size={[2.3, 0.8]} opacity={0.32} />
+      <ShopLight plan={KENSHIN_LIGHT} />
       <Surface extent={FLOOR} y={0.003} draw={floor} />
       {LAMPS.map(([x, z]) => (
         <mesh key={`${x}${z}`} position={[x, VIEW_H - 0.02, z]} raycast={() => null}>

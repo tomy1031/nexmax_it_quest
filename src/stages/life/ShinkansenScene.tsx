@@ -1,5 +1,5 @@
 import { useFrame } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { ArtQuads, artTexture } from "@/factory/art";
 import { DocBoard } from "@/factory/doc-board";
@@ -8,7 +8,15 @@ import { FLAT } from "@/factory/kit";
 import { Plate } from "@/factory/plate";
 import { SkyDome } from "@/factory/props";
 import { carpetFloor, stoneFloor, tactile, WallPicture } from "@/factory/room-finish";
+import {
+  lampRect,
+  Lit,
+  PolishedFloor,
+  trainBody,
+  type CeilingPlan,
+} from "@/factory/station-finish";
 import { TownBackdrop } from "@/factory/town-backdrop";
+import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
 import {
@@ -22,9 +30,13 @@ import {
   HO_W,
   HO_WALK,
   homeGeometry,
+  homeRoof,
+  homeTrains,
   KA_BACK,
   KA_FRONT,
   KA_GATES,
+  kaisatsuCeiling,
+  kaisatsuWash,
   KA_H,
   KA_LAMPS,
   KA_VIEW,
@@ -43,7 +55,8 @@ import {
   SH_RIGHT,
   SH_WALK,
   shanaiGeometry,
-  shanaiLamps,
+  shanaiCeiling,
+  shanaiSun,
   TAKEN,
   ticketGeometry,
   TRAIN_X,
@@ -76,19 +89,58 @@ const noHit = () => null;
 /** 床の 絵（docs/design/28_画面の見た目の底上げ.md §5）。 */
 const KA_FLOOR: [number, number, number, number] = [-KA_W / 2, KA_BACK, KA_W / 2, KA_VIEW];
 const kaFloor = stoneFloor(KA_FLOOR, {
-  a: "#f3ece0",
-  b: "#e8dccb",
+  a: "#e4dacd",
+  b: "#d6c9bb",
   step: 0.8,
-  lamps: KA_LAMPS,
   marks: (ctx) => tactile(ctx, -1.3, KA_BACK + 0.4, KA_VIEW),
 });
+/** 天井の 明かりの 図（床に うつる）。 */
+const KA_PLAN: CeilingPlan = {
+  extent: KA_FLOOR,
+  h: KA_H,
+  sky: "#efe2cb",
+  draw: (ctx) => {
+    const mid = (KA_BACK + KA_VIEW) / 2;
+    for (const x of KA_LAMPS) {
+      lampRect(ctx, x, mid, 2.3, 20, "#4c4231");
+      lampRect(ctx, x, mid, 0.32, 20, "#fff4da");
+    }
+  },
+};
+/** ホーム: 屋根の うらの 明かりと、屋根の 外の 明るい 空。 */
+const HO_PLAN: CeilingPlan = {
+  extent: [-3.4, -30, 12, 14],
+  h: 3.5,
+  sky: "#dfeefa",
+  draw: (ctx) => {
+    ctx.fillStyle = "#33291c";
+    ctx.fillRect(-3.4, -30, 6.8, 44);
+    const g = ctx.createLinearGradient(3.2, 0, 7, 0);
+    g.addColorStop(0, "#8fb4cf");
+    g.addColorStop(1, "#cfe6f5");
+    ctx.fillStyle = g;
+    ctx.fillRect(3.3, -30, 9, 44);
+    for (let z = -30.6; z < 14; z += 3) lampRect(ctx, 0.1, z + 0.1, 0.3, 2.5, "#fffdf4");
+  },
+};
 const HO_FLOOR: [number, number, number, number] = [-3.1, -16, 3.2, 14];
 const hoFloor = stoneFloor(HO_FLOOR, {
-  a: "#efe8dc",
-  b: "#e3d8c8",
+  a: "#dcd3c8",
+  b: "#cec3b7",
   step: 0.7,
-  lamps: [-12, -8, -4, 0, 4, 8, 12].map((z) => [0.6, z]),
   marks: (ctx) => {
+    // 右の 屋根の すき間から さす 朝の 日。柱の 所は ななめの かげに なる
+    ctx.save();
+    ctx.transform(1, 0, -0.5, 1, 0, 0);
+    for (let z = -17; z < 18; z += 5) {
+      const g = ctx.createLinearGradient(0.7, 0, 3.6, 0);
+      g.addColorStop(0, "#fff1cc00");
+      g.addColorStop(0.3, "#fff1cc9c");
+      g.addColorStop(1, "#fff6dcc8");
+      ctx.fillStyle = g;
+      ctx.fillRect(0.7, z + 0.22, 3.6, 4.56);
+    }
+    ctx.restore();
     tactile(ctx, -2.35, -16, 14, 0.42);
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(-3.02, -16, 0.13, 30);
@@ -138,12 +190,37 @@ function Person({
   );
 }
 
-function Light({ sky }: { sky: string }) {
+/** 場面の 光。kaisatsu = 上の 明かり／home = 右の 上の 朝の 日／shanai = 左の 窓からの 日。 */
+const LIGHT = {
+  kaisatsu: {
+    sky: "#eef2f6",
+    hemi: ["#fffaf2", "#f8ecdc", 2.2],
+    sun: [0.5, 7.4, 5],
+    k: 2.05,
+    tint: "#fff1da",
+  },
+  home: {
+    sky: "#bfe3f5",
+    hemi: ["#e4f3ff", "#eee0d6", 1.95],
+    sun: [6, 9, 5],
+    k: 2.6,
+    tint: "#fff0d0",
+  },
+  shanai: {
+    sky: "#e9eef2",
+    hemi: ["#fbfaff", "#f0e6e2", 2.05],
+    sun: [-5, 6, 3],
+    k: 2.3,
+    tint: "#fff0d2",
+  },
+} as const;
+function Light({ at }: { at: keyof typeof LIGHT }) {
+  const { sky, hemi, sun, k, tint } = LIGHT[at];
   return (
     <>
-      <hemisphereLight args={["#ffffff", "#fff6ea", 2.25]} />
-      <directionalLight position={[3, 8, 4]} intensity={1.05} color="#fff4e0" />
-      <ambientLight intensity={0.42} color="#fffaf2" />
+      <hemisphereLight args={[hemi[0], hemi[1], hemi[2]]} />
+      <directionalLight position={[sun[0], sun[1], sun[2]]} intensity={k} color={tint} />
+      <ambientLight intensity={0.52} color="#f4f0fa" />
       <color attach="background" args={[sky]} />
     </>
   );
@@ -212,19 +289,19 @@ export function ShinKaisatsuScene() {
   const waiting = usePlay((s) => s.waitingFor);
   const talking = usePlay((s) => s.line?.who === "hendy");
   const room = useGeo(kaisatsuGeometry);
+  const low = useSettings((st) => st.quality) === "low";
+  const ceiling = useCallback(() => kaisatsuCeiling(low), [low]);
   const ticket = useGeo(ticketGeometry);
   const gx = KA_GATES[2];
   return (
     <>
-      <Light sky="#eef2f6" />
+      <Light at="kaisatsu" />
       <mesh geometry={room} material={FLAT} />
-      <Surface extent={KA_FLOOR} y={0.003} draw={kaFloor} />
-      {KA_LAMPS.map(([x, z]) => (
-        <mesh key={`${x}${z}`} position={[x, KA_H - 0.11, z]} raycast={noHit}>
-          <boxGeometry args={[0.7, 0.03, 1.5]} />
-          <meshBasicMaterial color="#fffdf4" toneMapped={false} />
-        </mesh>
-      ))}
+      <PolishedFloor extent={KA_FLOOR} y={0.003} draw={kaFloor} plan={KA_PLAN} />
+      <group position={[0, 0, (KA_BACK + KA_VIEW) / 2]}>
+        <Lit make={ceiling} />
+      </group>
+      <Lit make={kaisatsuWash} haze />
       <ArtQuads name="shin-noriba" items={NORIBA_ART} />
       {/* 旅の 絵（日本の 景色） */}
       <WallPicture
@@ -370,18 +447,19 @@ export function ShinHomeScene() {
   const who = usePlay((s) => s.line?.who);
   const waiting = usePlay((s) => s.waitingFor);
   const geo = useGeo(homeGeometry);
+  const trains = useGeo(homeTrains);
   const board = useGeo(boardFrame);
   const doorOn = waiting?.startsWith("click:door-") ?? false;
   return (
     <>
-      <Light sky="#bfe3f5" />
+      <Light at="home" />
       <SkyDome />
       {/* 高い ホームから 見る 町 */}
       <TownBackdrop
         kind="city"
-        y={-8}
-        near={24}
-        far={82}
+        y={-11}
+        near={34}
+        far={96}
         landmark="tower"
         landmarkAt={tokyo ? 330 : 40}
         ground="#d5d6c8"
@@ -389,13 +467,9 @@ export function ShinHomeScene() {
       />
       <mesh geometry={geo} material={FLAT} />
       <ArtQuads name="shin-deck" items={DECK_ART} />
-      <Surface extent={HO_FLOOR} y={0.003} draw={hoFloor} />
-      {[-11, -7, -1, 5, 11].map((z) => (
-        <mesh key={z} position={[0.1, 3.48, z]} raycast={noHit}>
-          <boxGeometry args={[0.24, 0.05, 2.4]} />
-          <meshBasicMaterial color="#fffdf4" toneMapped={false} />
-        </mesh>
-      ))}
+      <mesh geometry={trains} material={trainBody(false, 2.14)} />
+      <PolishedFloor extent={HO_FLOOR} y={0.003} draw={hoFloor} plan={HO_PLAN} />
+      <Lit make={homeRoof} />
       <WalkSurface size={[HO_W, HO_LEN]} center={[0.1, 0]} />
       <Plate
         text={t(tokyo ? "shucho.eki.tokyo" : "shucho.eki.osaka")}
@@ -574,18 +648,16 @@ export function ShinShanaiScene() {
   const waiting = usePlay((s) => s.waitingFor);
   const talking = usePlay((s) => s.line?.who === "hendy");
   const geo = useGeo(shanaiGeometry);
-  const lamps = useGeo(shanaiLamps);
+  const low = useSettings((st) => st.quality) === "low";
   const seatOn = waiting?.startsWith("click:seat-") ?? false;
   const mid = (SH_BACK + SH_FRONT) / 2;
   return (
     <>
-      <Light sky="#e9eef2" />
+      <Light at="shanai" />
       <mesh geometry={geo} material={FLAT} />
       <Surface extent={SH_FLOOR} y={0.003} draw={shFloor} />
-      {/* 天井の 明かり */}
-      <mesh geometry={lamps} raycast={noHit}>
-        <meshBasicMaterial color="#fffaf0" toneMapped={false} />
-      </mesh>
+      <Lit make={shanaiCeiling} />
+      {!low && <Lit make={shanaiSun} haze />}
       <WalkSurface size={[0.5, SH_BACK - SH_FRONT]} center={[AISLE_X, mid]} />
       {/* 窓の 外（左は 里の 山、右は 海） */}
       <OutsideView fuji={fuji} />
