@@ -74,7 +74,7 @@ export function RenrakuPostBox({
 
   return (
     <div
-      className="flex min-h-0 flex-col gap-1 bg-[#fffdf6] px-4 pt-2 pb-1.5"
+      className="phone:flex-none flex min-h-0 flex-col gap-1 bg-[#fffdf6] px-4 pt-2 pb-1.5"
       data-testid="renraku-post"
       data-hint-target="renraku-post-fields"
     >
@@ -93,7 +93,7 @@ export function RenrakuPostBox({
       {/* 欄が 多い ときは ここだけ 動く。下の「次は」の 文と「送る」は いつも 見える */}
       <div
         ref={list}
-        className="pretty-scroll flex min-h-0 flex-col gap-1 overflow-y-auto"
+        className="pretty-scroll phone:overflow-visible flex min-h-0 flex-col gap-1 overflow-y-auto"
         data-testid="renraku-post-list"
       >
         {given.map((line) => (

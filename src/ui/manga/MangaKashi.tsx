@@ -241,7 +241,7 @@ function Write({
         </button>
       }
     >
-      <div className="mx-auto grid w-full max-w-[1240px] flex-1 content-start gap-3 px-3 pb-4 md:px-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:content-center lg:items-center lg:gap-5">
+      <div className="low:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] mx-auto grid w-full max-w-[1240px] flex-1 content-start gap-3 px-3 pb-4 md:px-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:content-center lg:items-center lg:gap-5">
         {/* たて長の コマでも、画面の 下に はみ出さない 大きさ */}
         <div className="mx-auto w-full" style={{ maxWidth: `${66 * komaAspect(pic)}vh` }}>
           <MangaKoma

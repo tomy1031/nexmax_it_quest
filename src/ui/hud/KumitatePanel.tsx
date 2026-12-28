@@ -143,7 +143,7 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
       data-mode={mode}
       data-done={done ? "1" : undefined}
     >
-      <div className="pop text-ink laptop flex max-h-full w-full max-w-6xl flex-col overflow-hidden">
+      <div className="pop text-ink laptop phone:overflow-y-auto flex max-h-full w-full max-w-6xl flex-col overflow-hidden">
         {/* 上の 帯（こい 色の 上は 白い 字） */}
         <PanelHead icon="🧩" title={t("kumitate.title")}>
           <span className="rounded-full bg-black/20 px-3 py-0.5 font-mono text-sm font-bold">
@@ -159,7 +159,7 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
           {!done && <HintLadder key={mode} ladder={step.ladder} className="ml-auto" />}
         </div>
 
-        <div className="pretty-scroll min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-3">
+        <div className="pretty-scroll phone:flex-none phone:overflow-visible phone:px-3 min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-3">
           <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
             {/* 左: ブロックと 並べる 所・仕様書 */}
             <div className="flex min-w-0 flex-col gap-3">
@@ -335,14 +335,14 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
               )}
               <table className="w-full border-collapse text-left" data-testid="kumitate-table">
                 <thead>
-                  <tr className="border-b-2 border-[#eee4cd] text-base font-extrabold text-[#6b5a4a]">
+                  <tr className="tall:text-xs border-b-2 border-[#eee4cd] text-base font-extrabold text-[#6b5a4a]">
                     <th className="px-3 py-1">
                       <RubyText text={t("kumitate.colYen")} />
                     </th>
                     <th className="px-2 py-1">
                       <RubyText text={t("kumitate.colDay")} />
                     </th>
-                    <th className="px-2 py-1">
+                    <th className="tall:min-w-[4.4rem] px-2 py-1">
                       <RubyText text={t("kumitate.colExpected")} />
                     </th>
                     <th className="px-2 py-1">
@@ -418,7 +418,7 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
         </div>
 
         {/* 判定（ぼかさない）・次へ */}
-        <footer className="flex min-h-[4.25rem] shrink-0 flex-wrap items-center gap-3 px-5 pt-1 pb-3">
+        <footer className="phone:sticky phone:bottom-0 phone:z-10 phone:gap-2 phone:bg-[var(--paper)] phone:px-3 phone:pt-2 flex min-h-[4.25rem] shrink-0 flex-wrap items-center gap-3 px-5 pt-1 pb-3">
           {verdict && (
             <p
               className={`text-lg leading-[1.9] ${verdict.ok ? "say-ok" : "say-ng"}`}

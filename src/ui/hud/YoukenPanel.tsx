@@ -178,7 +178,7 @@ function Mail({ onDone }: { onDone: () => void }) {
   return (
     <>
       <Lead text={done ? t("youken.komaruDone") : t("youken.komaruLead")} done={done} />
-      <div className="grid min-h-0 flex-1 gap-0 overflow-y-auto lg:grid-cols-[1.25fr_1fr]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-0 overflow-y-auto lg:grid-cols-[1.25fr_1fr]">
         <Box>
           <MailView />
         </Box>
@@ -357,7 +357,7 @@ function Keisan({ onDone }: { onDone: () => void }) {
     <>
       <Lead text={leadText} done={stage.kind === "end"} />
       <div
-        className="grid min-h-0 flex-1 gap-0 overflow-y-auto lg:grid-cols-[1fr_1.1fr]"
+        className="grid min-h-0 flex-1 grid-cols-1 gap-0 overflow-y-auto lg:grid-cols-[1fr_1.1fr]"
         data-stage={stage.kind === "person" ? stage.id : stage.kind}
         data-testid="youken-keisan"
       >
@@ -629,7 +629,7 @@ function Memo({ onDone }: { onDone: () => void }) {
   return (
     <>
       <Lead text={done ? t("youken.memoDone") : t("youken.memoLead", { q: M.need })} done={done} />
-      <div className="grid min-h-0 flex-1 gap-0 overflow-y-auto lg:grid-cols-[1fr_1.3fr]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-0 overflow-y-auto lg:grid-cols-[1fr_1.3fr]">
         <Box>
           <div className="cream-box rounded-[1.4rem] p-3" data-hint-target="youken-research">
             <p className="text-lg font-black">

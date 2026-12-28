@@ -536,7 +536,7 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
       </div>
 
       {step < 4 ? (
-        <div className="grid min-h-0 flex-1 gap-5 overflow-y-auto px-3 pt-1 pb-3 sm:px-5 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 overflow-y-auto px-3 pt-1 pb-3 sm:px-5 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <section className="flex flex-col gap-3" data-testid={`sheet-field-${id}`}>
             <h3 className="flex items-center gap-2 text-2xl font-black">
               <span className="name-tag bg-[#2f7a5c] text-2xl">
@@ -713,7 +713,7 @@ function GenbaSheet({ id, onDone }: { id: string; onDone: () => void }) {
   return (
     <>
       <Header title={t("sheet.genbaTitle")} />
-      <div className="grid min-h-0 flex-1 gap-5 overflow-y-auto px-3 pt-1 pb-3 sm:px-5 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 overflow-y-auto px-3 pt-1 pb-3 sm:px-5 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="flex flex-col gap-2" data-testid="sheet-genba-paper">
           <p className="say-ok text-lg">
             <RubyText text={data.lead} />

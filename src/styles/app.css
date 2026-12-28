@@ -177,9 +177,14 @@ main.bg-pastel-page,
   [data-stage-toolbar] {
   display: none;
 }
+/* 縦の スマホ: 長い 題は 絵の 右で 折り、札は 下の 行に 送る（題を 1文字ずつ 折らない） */
+[data-shape="tall"] .paper-head {
+  flex-wrap: wrap;
+  row-gap: 0.2rem;
+}
 [data-shape="low"] .lead-band {
-  padding-top: 0.5rem;
-  padding-bottom: 0.1rem;
+  padding-top: 0.6rem;
+  padding-bottom: 0.15rem;
 }
 
 /* 選択肢の 左右の あき（指の 印の 場所）は、指で 押す 画面では 要らない。字の 折り返しを へらす */

@@ -921,16 +921,16 @@ function StageTabs({
     ...(hasAction ? [{ n: 3 as const, key: "lines.stage3" as UiKey }] : []),
   ];
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="tall:gap-1 flex items-center gap-1.5">
       {tabs.map((x, k) => (
-        <span key={x.n} className="flex items-center gap-1.5">
+        <span key={x.n} className="tall:gap-1 flex items-center gap-1.5">
           {k > 0 && (
-            <span className="text-cocoa text-sm" aria-hidden>
+            <span className="text-cocoa tall:text-[0.6rem] text-sm" aria-hidden>
               ▶
             </span>
           )}
           <span
-            className={`flex items-center gap-1 rounded-full px-3 pt-1.5 pb-1 text-sm leading-snug font-extrabold whitespace-nowrap max-sm:px-2 ${at === x.n ? "bg-[#1f7a86] text-white" : at > x.n ? "bg-[#dff3e6] text-[#157a4e]" : "bg-[#f3e7cf] text-[#76614f]"}`}
+            className={`tall:text-xs flex items-center gap-1 rounded-full px-3 pt-1.5 pb-1 text-sm leading-snug font-extrabold whitespace-nowrap max-sm:px-2 ${at === x.n ? "bg-[#1f7a86] text-white" : at > x.n ? "bg-[#dff3e6] text-[#157a4e]" : "bg-[#f3e7cf] text-[#76614f]"}`}
             data-active={at === x.n ? "true" : undefined}
           >
             {at > x.n ? "✓" : x.n} <RubyText text={t(x.key)} />

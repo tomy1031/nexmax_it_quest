@@ -446,7 +446,7 @@ export function Bou({ plan = "a", bars }: { plan?: PlanId; bars?: readonly strin
   return (
     <Sheet icon="📈" title={t("marine.bou")} testId="marine-bou">
       <div className="flex gap-4" data-over={String(over)}>
-        <div className="relative h-72 w-32 shrink-0 rounded-[1rem] bg-[#f7f1e2]">
+        <div className="relative h-[18rem] w-32 shrink-0 rounded-[1rem] bg-[#f7f1e2]">
           <div className="absolute inset-x-3 bottom-0 flex flex-col-reverse">
             {parts.map((x) => (
               <div

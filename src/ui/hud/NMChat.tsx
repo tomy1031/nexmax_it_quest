@@ -127,7 +127,7 @@ export function NMChat({
       data-testid="nmchat"
     >
       {/* 左の 部屋の 列（明るい ミント。いまの 部屋だけ 濃い 札） */}
-      <aside className="low:w-44 low:p-2.5 flex min-h-0 min-w-0 shrink-0 flex-col gap-1 p-2 text-[#17545f] [background:radial-gradient(rgb(255_255_255/0.55)_2px,transparent_2.6px)_0_0/22px_22px,#cfeae4] sm:w-60 sm:gap-1.5 sm:p-3.5">
+      <aside className="low:w-60 low:p-2 flex min-h-0 min-w-0 shrink-0 flex-col gap-1 p-2 text-[#17545f] [background:radial-gradient(rgb(255_255_255/0.55)_2px,transparent_2.6px)_0_0/22px_22px,#cfeae4] sm:w-60 sm:gap-1.5 sm:p-3.5">
         <div className="flex items-center justify-between sm:mb-1 sm:pb-2.5">
           <p className="flex items-center gap-2 text-lg font-black tracking-wide">
             <img
@@ -161,7 +161,7 @@ export function NMChat({
                 type="button"
                 onClick={() => open(c.id)}
                 aria-current={active ? "true" : undefined}
-                className={`flex min-h-11 shrink-0 items-center justify-between gap-1.5 rounded-full px-3 py-2 text-left text-sm font-extrabold transition sm:px-3.5 sm:text-[1.0625rem] ${
+                className={`low:text-base flex min-h-11 shrink-0 items-center justify-between gap-1.5 rounded-full px-3 py-2 text-left text-sm font-extrabold transition sm:px-3.5 sm:text-[1.0625rem] ${
                   active
                     ? "bg-[var(--c-teal)] text-white shadow-[0_3px_0_rgb(20_84_94/0.35)]"
                     : "bg-white/55 hover:bg-white"
@@ -179,7 +179,10 @@ export function NMChat({
           })}
         </nav>
       </aside>
-      <section className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-[#fffef9]">
+      {/* スマホで 書く ときは、読む 文と 書く 所を 1まいの 紙として 動かす（2つに 分けると、読む 文が 1行も 見えない） */}
+      <section
+        className={`relative flex min-h-0 min-w-0 flex-1 flex-col bg-[#fffef9] ${postItem ? "phone:overflow-y-auto" : ""}`}
+      >
         {mode === "view" && issueNotices.length > 0 && (
           <ul
             className="flex shrink-0 flex-col gap-1 bg-[#fff0bd] px-3 py-2 sm:px-5"
@@ -269,7 +272,7 @@ export function NMChat({
             {/* 文が多いときは、この中だけが動く。下につづきがあるときは「▼」を出す */}
             <div
               key={current.id}
-              className="pretty-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#fffef9] px-3 pt-3 pb-14 sm:px-5 sm:pt-4"
+              className={`pretty-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#fffef9] px-3 pt-3 pb-14 sm:px-5 sm:pt-4 ${postItem ? "phone:flex-none phone:overflow-visible phone:pb-2" : ""}`}
               onScroll={(e) => {
                 const el = e.currentTarget;
                 setMoreBelow(el.scrollTop + el.clientHeight < el.scrollHeight - 8);

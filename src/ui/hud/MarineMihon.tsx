@@ -92,9 +92,9 @@ export function MarineMihon({
   return (
     <>
       <MarineLead text={lead} done={wage} />
-      <div className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[1.35fr_1fr] lg:overflow-hidden">
+      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[1.35fr_1fr] lg:overflow-hidden">
         {/* 左: 試作の 画面 */}
-        <section className="pretty-scroll flex min-h-0 flex-col px-4 pt-3 pb-4 lg:overflow-y-auto">
+        <section className="pretty-scroll flex flex-col px-4 pt-3 pb-4 lg:min-h-0 lg:overflow-y-auto">
           <div className="flex min-h-[21rem] flex-col overflow-hidden rounded-[var(--r-box)] bg-[#fffefa] shadow-[var(--lift-s)]">
             <div className="flex flex-wrap items-center gap-2 bg-[#3f6f7c] px-4 pt-1.5 pb-0.5 text-white">
               <span className="text-base leading-[1.9] font-extrabold">
@@ -279,7 +279,7 @@ export function MarineMihon({
           </div>
         </section>
         {/* 右: 要件定義書の 行 */}
-        <section className="pretty-scroll flex min-h-0 flex-col gap-2.5 px-4 pt-3 pb-4 lg:overflow-y-auto">
+        <section className="pretty-scroll flex flex-col gap-2.5 px-4 pt-3 pb-4 lg:min-h-0 lg:overflow-y-auto">
           <p className="text-xl leading-[1.8] font-black">
             <EmojiPic ch="📋" className="text-2xl" /> <RubyText text={t("marine.mihonRows")} />
           </p>

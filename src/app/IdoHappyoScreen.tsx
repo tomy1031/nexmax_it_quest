@@ -230,27 +230,27 @@ function Slides({ plan, onEnd }: { plan: HappyoPlan; onEnd: () => void }) {
       data-testid="team-slides"
       data-slide={s?.id ?? "question"}
     >
-      <header className="work-head flex min-h-16 items-center gap-4 px-6 pt-3 pb-2 text-white">
+      <header className="work-head tall:flex-wrap tall:gap-x-3 tall:gap-y-0 tall:px-4 flex min-h-16 items-center gap-4 px-6 pt-3 pb-2 text-white">
         <span className="rounded-[0.8rem] bg-[#fff7e2] px-2.5 text-2xl font-black tracking-widest text-[#1a6b76]">
           IDO
         </span>
-        <span className="text-3xl font-black">
+        <span className="tall:order-last tall:basis-full tall:text-2xl text-3xl font-black">
           <RubyText text={s?.title ?? t("teamHappyo.qTitle")} />
         </span>
         <span className="ml-auto text-xl font-bold">
           <RubyText text={plan.teamName} />
         </span>
         <span
-          className={`flex items-center gap-2 rounded-full px-4 text-3xl font-black tabular-nums ${low ? "bg-[#c4465b]" : "bg-black/20"}`}
+          className={`tall:text-2xl flex items-center gap-2 rounded-full px-4 text-3xl font-black tabular-nums ${low ? "bg-[#c4465b]" : "bg-black/20"}`}
           data-testid="team-clock"
         >
           <EmojiPic ch="⏱" className="text-2xl" /> {clockText(left)}
         </span>
       </header>
-      <section className="pretty-scroll flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-8 py-5">
+      <section className="pretty-scroll tall:px-4 flex min-h-0 flex-1 flex-col items-center [justify-content:safe_center] overflow-y-auto px-8 py-5">
         {s ? <SlideBody s={s} text={text} /> : <Questions />}
       </section>
-      <footer className="flex flex-wrap items-center gap-3 bg-[var(--paper)] px-6 py-3 shadow-[0_-4px_14px_rgba(84,66,130,0.12)]">
+      <footer className="tall:gap-2 tall:px-3 flex flex-wrap items-center gap-3 bg-[var(--paper)] px-6 py-3 shadow-[0_-4px_14px_rgba(84,66,130,0.12)]">
         <button type="button" className="btn btn-sub" onClick={onEnd} data-testid="team-slides-end">
           <RubyText text={t("teamHappyo.end")} />
         </button>
