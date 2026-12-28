@@ -52,7 +52,8 @@ type V3 = [number, number, number];
 
 const WALLS = ["#fff4e0", "#f7e6cf", "#f3ded0", "#e7ecec", "#fdf0d8", "#ead9c4", "#e3ebe0"];
 const ROOFS = ["#5f7f9e", "#56708c", "#7d8b99", "#a7644f", "#8a5a48", "#6a7f86"];
-const TOWERS = ["#f3eee6", "#dfe7ee", "#ecdccb", "#d9e3e2", "#e9dfe0", "#cfdbe6"];
+// 日かげの 面は 青く しずむ（kit.ts）ので、はじめから 明るい 色に する
+const TOWERS = ["#fbf5ea", "#f1f3f0", "#f6e4cf", "#eaf1ea", "#f6e7e1", "#eef0f2"];
 const LEAF: Record<SceneSeason, string[]> = {
   spring: ["#f9b9cf", "#fbcbdb", "#8cc56f", "#f4a8c3"],
   hazakura: ["#a5d07a", "#f6c3d2", "#8cc56f", "#bfdc8f"],

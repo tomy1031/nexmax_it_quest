@@ -183,11 +183,11 @@ export function NankinmachiScene() {
       {/* 夕方に 近い 金色の 日ざし。ちょうちんに 明かりが ともる */}
       <TravelSun
         at={[-5, 9, 9.5]}
-        color="#ffd49a"
-        power={3.7}
-        sky="#c9d3f6"
-        ground="#f0cfa4"
-        air={1.85}
+        color="#ffdfb2"
+        power={3.8}
+        sky="#d6dcf8"
+        ground="#f2d9b8"
+        air={2.0}
       />
       <fog attach="fog" args={["#ffe3c4", 20, 92]} />
       <SkyDome

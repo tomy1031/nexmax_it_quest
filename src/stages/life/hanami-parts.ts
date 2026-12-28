@@ -292,18 +292,22 @@ export function stallGeometry(): THREE.BufferGeometry {
   return merge(p);
 }
 
-/** ちょうちんの 列（柱と 柱の 間の ひもに 下げる。いちばん 手前の 柱は 道から はなす）。 */
+/**
+ * ちょうちんの 列（柱と 柱の 間の ひもに 下げる。いちばん 手前の 柱は 道から はなす）。
+ * 左の いちばん 手前は 出さない（お願いの 看板の 字に かかる）。
+ */
 export function lanternGeometry(low: boolean): THREE.BufferGeometry {
   const p: Parts = [];
   const gap = 4.6;
   const row = (k: number) => (k === 0 ? 3.05 : 1.95);
   for (const s of [-1, 1]) {
-    for (let k = 0; k < 6; k += 1) {
+    const first = s < 0 ? 1 : 0;
+    for (let k = first; k < 6; k += 1) {
       const [x, z] = [s * row(k), 8.6 - k * gap];
       p.push(post(x, 1.52, z, 0.045, 3.04, "#b98a63", 8));
       p.push(bud(x, 3.08, z, 0.07, 0.07, 0.07, "#e9c98f", 0, null));
     }
-    for (let k = 0; k < 5; k += 1) {
+    for (let k = first; k < 5; k += 1) {
       const z0 = 8.6 - k * gap;
       const x = (t: number) => s * THREE.MathUtils.lerp(row(k), row(k + 1), t);
       const y = (t: number) => 3.02 - Math.sin(t * Math.PI) * 0.36;

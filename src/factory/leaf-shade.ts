@@ -21,9 +21,9 @@ export function leafShade(
   };
   ctx.save();
   ctx.globalCompositeOperation = "multiply";
-  pool(ctx, x, z, r * 1.2, r * 0.9, "#e6e0ecc8");
+  pool(ctx, x, z, r * 1.2, r * 0.9, "#efeaf0c0");
   ctx.filter = "blur(2.5px)";
-  ctx.fillStyle = "#cabfd4d8";
+  ctx.fillStyle = "#d8cedad8";
   ctx.beginPath();
   for (let i = 0; i < r * 22; i += 1) {
     // 葉の ふさ
