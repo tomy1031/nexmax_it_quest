@@ -679,7 +679,9 @@ export function MangaStage({
                   )}
                   {/* ページの 題（ページの はじめ。絵の 字に 重ならない ように、セリフの 枠に 出す） */}
                   {unit.firstOfPage && pos.beat === 0 && page.title && started && (
-                    <p className="manga-ribbon low:gap-1 low:px-2.5 low:text-xs ml-auto inline-flex items-center gap-1.5 rounded-full bg-[#fff0bd] px-4 pt-2.5 pb-1 text-base leading-tight font-extrabold max-sm:gap-1 max-sm:px-2.5 max-sm:pt-2 max-sm:text-sm">
+                    <p
+                      className={`manga-ribbon ${lent ? "low:hidden" : ""} low:gap-1 low:px-2.5 low:text-xs ml-auto inline-flex items-center gap-1.5 rounded-full bg-[#fff0bd] px-4 pt-2.5 pb-1 text-base leading-tight font-extrabold max-sm:gap-1 max-sm:px-2.5 max-sm:pt-2 max-sm:text-sm`}
+                    >
                       <EmojiPic ch="🎬" /> <R text={page.title} />
                     </p>
                   )}

@@ -63,7 +63,7 @@ function SettingsBody({ onClose, finishSetup }: SettingsProps) {
           <img
             src={`${import.meta.env.BASE_URL}img/nexmax/guide.webp`}
             alt=""
-            className="bob pointer-events-none absolute -top-6 right-5 h-24 w-24 drop-shadow-[0_6px_10px_rgba(84,66,130,0.2)] max-[374px]:right-2 max-[374px]:h-16 max-[374px]:w-16"
+            className="bob narrow:right-2 narrow:h-16 narrow:w-16 pointer-events-none absolute -top-6 right-5 h-24 w-24 drop-shadow-[0_6px_10px_rgba(84,66,130,0.2)]"
           />
           <h2 className="mb-2.5 flex items-center gap-2 text-2xl leading-relaxed font-black">
             <EmojiPic ch="👤" className="text-2xl" />

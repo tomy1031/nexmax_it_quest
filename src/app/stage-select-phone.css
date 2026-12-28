@@ -442,7 +442,8 @@ html[data-phone] .stage-path {
   position: relative;
   inset: auto;
   grid-column: 1 / -1;
-  height: calc(var(--rows, 2) * 6.6rem);
+  /* 1段 = 丸い 絵 ＋ 名前（ふりがな つき）＋ 終わった 後の 星 */
+  height: calc(var(--rows, 2) * 7.4rem);
 }
 html[data-phone] .stage-path .stage-node {
   width: 3.75rem;
@@ -520,9 +521,6 @@ html[data-shape="low"] .stage-heading .select-top-menu {
 html[data-shape="low"] .stage-heading > div:first-child > button {
   font-size: clamp(0.6875rem, 1.75vw, 0.8125rem);
   padding-inline: 0.3rem;
-}
-html[data-shape="low"] .stage-path {
-  height: calc(var(--rows, 2) * 5.6rem);
 }
 html[data-shape="low"] .stage-clock {
   display: none;

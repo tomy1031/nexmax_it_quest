@@ -261,7 +261,7 @@ export function InHands({ visible, children }: { visible: boolean; children: Rea
     g.rotation.y = yaw;
   });
   return (
-    <group ref={ref} visible={visible}>
+    <group ref={ref} visible={visible} userData={{ moves: true }}>
       {children}
     </group>
   );

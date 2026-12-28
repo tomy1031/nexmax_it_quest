@@ -41,8 +41,13 @@ export function RenrakuPostBox({
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!result || result.passed) return;
-    if (stuck) list.current?.scrollTo?.({ top: list.current.scrollHeight });
-    else
+    if (stuck) {
+      list.current?.scrollTo?.({ top: list.current.scrollHeight });
+      // スマホでは この 箱では なく 外が 動く
+      list.current
+        ?.querySelector('[data-testid="renraku-post-stuck"]')
+        ?.scrollIntoView?.({ block: "nearest" });
+    } else
       list.current
         ?.querySelector('[data-status="missing"], [data-status="partial"]')
         ?.scrollIntoView?.({ block: "nearest" });

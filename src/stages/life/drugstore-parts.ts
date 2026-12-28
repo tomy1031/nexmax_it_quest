@@ -84,7 +84,7 @@ const PANEL = "#f1f5f2";
 const STEEL = "#e2e6e9";
 const DARK = "#3b4350";
 export const BRAND = "#2f9a5e";
-const FLOOR = "#e3dac8";
+const FLOOR = "#efe9dd";
 // ── 薬の 箱 ──
 /** 選ぶ 風邪薬の 箱（青い 帯。下の 面が y=0・前は +z）。 */
 export function kazeBoxGeometry(w = 0.17, h = 0.12, d = 0.06): THREE.BufferGeometry {

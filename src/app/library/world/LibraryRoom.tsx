@@ -9,6 +9,7 @@ import { BASE_URL } from "@/lib/env";
 import { useLibrary } from "@/lib/library";
 import { useKuukiDone } from "@/lib/library-kuuki";
 import { t } from "@/lib/t";
+import { useView } from "@/lib/viewport";
 import { Interactable } from "@/three/Interactable";
 import { Lights, WalkSurface } from "@/three/helpers";
 import { MANGA_BOOKS, READING_BOOKS, type ShelfBook } from "@/app/library/world/catalog";
@@ -39,7 +40,9 @@ import {
   coverStand,
 } from "@/app/library/world/layout";
 import {
+  TALL_FRONT_Z,
   cabinetGeometry,
+  ceilingGeometry,
   doorGeometry,
   easelGeometry,
   readingTableGeometry,
@@ -111,6 +114,7 @@ export function LibraryRoom({
   const readingShelf = useMemo(() => shelfGeometry(31, "#3a7cc7"), []);
   const table = useMemo(() => readingTableGeometry(), []);
   const easel = useMemo(() => easelGeometry(), []);
+  const tall = useView().shape === "tall";
   useEffect(
     () => () => {
       for (const g of [room, door, mangaShelf, readingShelf, table, easel]) g.dispose();
@@ -128,6 +132,7 @@ export function LibraryRoom({
 
       {/* 床（細い はちみつ色の 板）・ゲームコーナーの じゅうたん */}
       <PlankFloor low={low} />
+      {tall && <TallRoom />}
       <CornerCarpet />
       <WalkSurface size={[12, 10]} center={[0, -0.25]} />
       <mesh geometry={room} material={FLAT} raycast={() => null} />
@@ -194,7 +199,7 @@ export function LibraryRoom({
           rotationY={-1.2}
         />
         <Prop url="cafe/hanging-plant" position={[-5.7, 2.7, -1.4]} />
-        <Prop url="station/wall-clock" position={[1.0, 2.55, BACK_Z + 0.02]} />
+        <Prop url="station/wall-clock" position={[1.0, 0.35, BACK_Z + 0.02]} />
         <Prop url="home/wall-art" position={[5.88, 1.55, 1.0]} rotationY={-Math.PI / 2} />
       </Suspense>
     </group>
@@ -288,6 +293,45 @@ function PlankFloor({ low }: { low: boolean }) {
       <planeGeometry args={[W, D]} />
       <meshStandardMaterial map={tex} roughness={0.7} />
     </mesh>
+  );
+}
+
+/** 手前に つづく 床。明かりは うつさない（カメラの 足もと）。 */
+const paintFront = plankFloor([ROOM.minX, ROOM.maxZ, ROOM.maxX, TALL_FRONT_Z], {
+  tones: ["#ecc48e", "#e9bf88", "#eec996", "#e6bb84"],
+  wide: 0.17,
+  lamps: [],
+});
+
+/**
+ * 縦の スマホだけの 天井と 手前の 床。カメラが うしろに 下がり、上下も 広く 見えるので、
+ * これが 無いと かべの 上と 床の 手前が 何も ない 色に なる。
+ */
+function TallRoom() {
+  const ceiling = useMemo(() => ceilingGeometry(), []);
+  useEffect(() => () => ceiling.dispose(), [ceiling]);
+  const W = ROOM.maxX - ROOM.minX;
+  const D = TALL_FRONT_Z - ROOM.maxZ;
+  const k = 84;
+  const tex = useDrawnTexture(W * k, D * k, (ctx) => {
+    ctx.save();
+    ctx.scale(k, k);
+    ctx.translate(-ROOM.minX, -ROOM.maxZ);
+    paintFront(ctx);
+    ctx.restore();
+  });
+  return (
+    <>
+      <mesh geometry={ceiling} material={FLAT} raycast={() => null} />
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, 0, (ROOM.maxZ + TALL_FRONT_Z) / 2]}
+        raycast={() => null}
+      >
+        <planeGeometry args={[W, D]} />
+        <meshStandardMaterial map={tex} roughness={0.7} />
+      </mesh>
+    </>
   );
 }
 

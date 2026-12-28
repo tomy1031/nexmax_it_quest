@@ -341,11 +341,12 @@ export const saisenGeo = merge([
   ),
 ]);
 
-/** 列を 分ける 木の さく（まん中の 道の 上）・石の 灯ろう・まわりの 草地。 */
-export function fenceGeo(): THREE.BufferGeometry {
+/** 列を 分ける 木の さく（まん中の 道の 上）・石の 灯ろう・まわりの 草地。「かるい」では ちょうちんの 列と 雪を 出さない。 */
+export function fenceGeo(low: boolean): THREE.BufferGeometry {
   const p: Parts = [block(110, 0.04, 90, "#b4c796", { pos: [0, -0.06, -8], surf: "grass" })];
   for (let z = 1; z >= -9; z -= 1.25) p.push(post(0, 0.35, z, 0.04, 0.7, "#c9a37a", 9));
   p.push(cyl(0.028, 10, "#e0531f", { pos: [0, 0.62, -4], rot: [1.571, 0, 0], surf: null }, 8));
+  if (low) return merge(p);
   p.push(...lanternRows());
   // 日かげに のこった うすい 雪
   const rnd = random(88);

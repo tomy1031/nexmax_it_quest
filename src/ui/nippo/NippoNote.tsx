@@ -65,7 +65,7 @@ export function NippoButton() {
   return (
     <button
       type="button"
-      className="btn btn-sub pointer-events-auto h-11 shrink-0 gap-1 px-2.5 py-0 text-[15px] max-[379px]:px-2 max-[379px]:text-sm"
+      className="btn btn-sub narrow:px-2 narrow:text-sm pointer-events-auto h-11 shrink-0 gap-1 px-2.5 py-0 text-[15px]"
       onClick={() => {
         playSfx("click");
         openNippo("hud");

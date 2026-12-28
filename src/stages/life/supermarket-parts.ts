@@ -129,7 +129,7 @@ const STEEL = "#e2e6e9";
 const DARK = "#3b4350";
 const BRAND = "#d9534f";
 const BRAND_SUB = "#ffffff";
-const FLOOR = "#e6d9c6";
+const FLOOR = "#f0e8da";
 const MEAT = ["#f2a0a0", "#e98a8a", "#d2504a", "#f4b6a6", "#c9463f"];
 const FISH = ["#f58c6e", "#cfd8e3", "#9fb3c8"];
 

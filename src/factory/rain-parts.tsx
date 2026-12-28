@@ -269,11 +269,16 @@ function openUmbrellaGeo(color: string): THREE.BufferGeometry {
   return merge(parts);
 }
 
+/** 手に 持って 動く 物。屋根と まちがえない・床の かげと うつりこみの 絵に 写さない（SceneLook）。 */
+const HELD = { moves: true, person: true };
+
 /** 開いた 傘（原点は 地面。柄は 体の 前の 少し 右）。 */
 export function OpenUmbrella({ color, position }: { color: string; position?: V3 }) {
   const geo = useMemo(() => openUmbrellaGeo(color), [color]);
   useEffect(() => () => geo.dispose(), [geo]);
-  return <mesh geometry={geo} material={FLAT} position={position} raycast={() => null} />;
+  return (
+    <mesh geometry={geo} material={FLAT} position={position} userData={HELD} raycast={() => null} />
+  );
 }
 
 /** 自分が さして いる 傘（自分の 位置に ついて いく）。 */

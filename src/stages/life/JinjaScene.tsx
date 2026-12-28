@@ -150,12 +150,15 @@ const RAYS: readonly SunBeam[] = [
   [7.2, -9.4, 1.4],
 ];
 /** 小さい 白い ちょうちんの 列と、石の 灯ろうの 明かり。 */
-const GLOWS: readonly Halo[] = [
-  ...LANTERNS.map(([x, y, z]): Halo => [x, y, z, 0.5, "#ffc978"]),
+const TORO: readonly Halo[] = [
   [-3.1, 1.25, -8.6, 0.55, "#ffcf86"],
   [3.1, 1.25, -8.6, 0.55, "#ffcf86"],
   [-3.1, 1.25, 2.2, 0.5, "#ffcf86"],
 ];
+const GLOWS = {
+  normal: [...LANTERNS.map(([x, y, z]): Halo => [x, y, z, 0.5, "#ffc978"]), ...TORO],
+  low: TORO,
+};
 
 function friendSpots(section: string): { p: V3; yaw: number; sit?: boolean }[] {
   if (section === "s03-omairi")
@@ -310,7 +313,7 @@ export function JinjaScene() {
 
   const geo = useMemo(
     () => ({
-      fence: fenceGeo(),
+      fence: fenceGeo(low),
       torii: merge(torii(3.5, 4.25, 0.19, true)),
       kadomatsu: kadomatsuGeo(),
       shimenawa: shimenawaGeo(3.0, low),
@@ -360,7 +363,7 @@ export function JinjaScene() {
         gain={1.12}
       />
       <TreeRays beams={RAYS} sun={SUN} color="#ffe2a8" strength={0.3} />
-      <Halos at={GLOWS} strength={0.5} />
+      <Halos at={GLOWS[low ? "low" : "normal"]} strength={0.5} />
       <WalkSurface size={[20, 26]} center={[0, 1.5]} />
 
       {/* 鳥居（門松つき）・こま犬・灯ろう・お参りの 建物 */}

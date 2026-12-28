@@ -40,6 +40,24 @@ const SPINES = [
   "#7fa8d9",
 ];
 
+/** たてに 長い 画面で 見える 所（天井と、手前に つづく 床）の 手前の はし。 */
+export const TALL_FRONT_Z = 9;
+
+/** 木の 天井と はり。横長の 画面では 見えない ので、縦の スマホの ときだけ 置く。 */
+export function ceilingGeometry(): THREE.BufferGeometry {
+  const W = ROOM.maxX - ROOM.minX;
+  const mid = (ROOM.minZ + TALL_FRONT_Z) / 2;
+  const parts = [
+    box(W + 0.4, 0.1, TALL_FRONT_Z - ROOM.minZ + 0.4, "#fff3e0", {
+      pos: [0, ROOM.h + 0.05, mid],
+      surf: "ceiling",
+    }),
+  ];
+  for (let z = ROOM.minZ + 1.6; z < TALL_FRONT_Z; z += 2.1)
+    parts.push(box(W, 0.16, 0.2, WOOD, { pos: [0, ROOM.h - 0.08, z] }));
+  return merge(parts);
+}
+
 /** かべ（おく・左・右）と、こしかべ・はば木。左の かべには 窓と 出口の ドアの 穴。 */
 export function roomGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [];

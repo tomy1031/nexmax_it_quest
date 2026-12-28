@@ -17,7 +17,7 @@ const CSS = `
 `;
 
 const PILL =
-  "flex items-center gap-1.5 min-h-11 rounded-full border-2 border-white/80 bg-[rgba(30,22,50,0.6)] px-5 pt-2 pb-1.5 text-lg font-extrabold text-white shadow-lg backdrop-blur-sm hover:bg-[rgba(30,22,50,0.8)]";
+  "flex items-center gap-1.5 min-h-[2.75rem] rounded-full border-2 border-white/80 bg-[rgba(30,22,50,0.6)] px-5 pt-2 pb-1.5 text-lg font-extrabold text-white shadow-lg backdrop-blur-sm hover:bg-[rgba(30,22,50,0.8)]";
 
 /**
  * ストーリーの 最初の ムービー（2032年の 自分からの 電話。docs/design/24_オープニングの動画.md）。

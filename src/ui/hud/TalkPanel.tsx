@@ -810,7 +810,7 @@ export function TalkPanel({
                     key={`${partnerLines.length}-${i}`}
                     className={
                       i === partnerLines.length - 1
-                        ? "text-ink text-xl leading-[2.1] font-extrabold max-[374px]:text-lg max-[374px]:leading-[1.95] sm:text-2xl"
+                        ? "text-ink narrow:text-lg narrow:leading-[1.95] text-xl leading-[2.1] font-extrabold sm:text-2xl"
                         : "text-cocoa text-base leading-[2.1] font-bold"
                     }
                   >
@@ -902,7 +902,7 @@ export function TalkPanel({
               </>
             ) : (
               <div className="flex flex-wrap items-center gap-3">
-                <p className="inline-flex items-center gap-2 rounded-full bg-[#a8620c] px-4 pt-2.5 pb-1 text-base leading-tight font-extrabold text-white max-[374px]:px-3 max-[374px]:text-sm">
+                <p className="narrow:px-3 narrow:text-sm inline-flex items-center gap-2 rounded-full bg-[#a8620c] px-4 pt-2.5 pb-1 text-base leading-tight font-extrabold text-white">
                   <RubyText
                     text={
                       typed
@@ -922,7 +922,7 @@ export function TalkPanel({
                 ) : (
                   <button
                     type="button"
-                    className="btn btn-ghost min-h-11 px-4 text-base max-[374px]:px-3 max-[374px]:text-sm"
+                    className="btn btn-ghost narrow:px-3 narrow:text-sm min-h-11 px-4 text-base"
                     onClick={() => setHint((h) => !h)}
                     data-testid="talk-hint"
                     aria-expanded={hint}

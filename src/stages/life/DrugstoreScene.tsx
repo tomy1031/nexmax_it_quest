@@ -561,7 +561,7 @@ function Carried({ kind }: { kind: "box" | "bag" }) {
     g.visible = !player.pose;
   });
   return (
-    <group ref={ref}>
+    <group ref={ref} userData={{ moves: true }}>
       <mesh geometry={geo} material={FLAT} raycast={() => null} />
     </group>
   );

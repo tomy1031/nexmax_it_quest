@@ -117,7 +117,7 @@ export function Dialogue({
       <div
         role="group"
         onClick={() => dialogueNext()}
-        className={`pop bubble low:pt-6 low:pr-6 low:pb-7 w-full max-w-4xl cursor-pointer px-5 pt-7 pb-8 text-left sm:pr-10 sm:pb-9 ${face ? "low:min-h-[5.6rem] low:pl-[6.2rem] sm:min-h-36 sm:pl-37" : "low:min-h-[4.5rem] low:pl-7 sm:min-h-30 sm:pl-12"} ${earlier ? "outline-4 outline-offset-2 outline-[#e6a93c] outline-dashed" : ""}`}
+        className={`pop bubble low:pt-8 low:pr-6 low:pb-7 w-full max-w-4xl cursor-pointer px-5 pt-7 pb-8 text-left sm:pr-10 sm:pb-9 ${face ? "low:min-h-[5.6rem] low:pl-[6.2rem] sm:min-h-36 sm:pl-37" : "low:min-h-[4.5rem] low:pl-7 sm:min-h-30 sm:pl-12"} ${earlier ? "outline-4 outline-offset-2 outline-[#e6a93c] outline-dashed" : ""}`}
         data-testid="dialogue"
         data-cover
         key={text}

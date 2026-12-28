@@ -174,6 +174,16 @@ function readLights(scene: THREE.Object3D): number | null {
 const tmp = new THREE.Vector3();
 const ray = new THREE.Raycaster();
 const UP = new THREE.Vector3(0, 1, 0);
+const side = new THREE.Vector3();
+
+/** 頭の 上と、その まわり。かべの むこうの 点は 数えず、屋根の ある 点が 無い 点より 多ければ 屋根の 下。 */
+const AROUND = [
+  [0, 0],
+  [1.4, 0.9],
+  [-1.2, 1.1],
+  [0.8, -1.5],
+  [-1.5, -0.8],
+] as const;
 
 /** 頭の 上に 屋根や 天井が あるか（あれば 高さ）。 */
 function roof(list: Iterable<THREE.Mesh>, x: number, z: number): number | null {
@@ -189,6 +199,23 @@ function roof(list: Iterable<THREE.Mesh>, x: number, z: number): number | null {
     for (const h of hits) if (Number.isFinite(h.point.y)) near = Math.min(near, h.point.y);
   }
   return Number.isFinite(near) ? near : null;
+}
+
+/** (x, z) から (dx, dz) の 所までの 間に かべが あるか（小さい 部屋の かどで、かべの むこうを「外」と 数えない）。 */
+function walled(list: Iterable<THREE.Mesh>, x: number, z: number, dx: number, dz: number): boolean {
+  const far = Math.hypot(dx, dz);
+  if (far === 0) return false;
+  ray.set(tmp.set(x, 1.6, z), side.set(dx / far, 0, dz / far));
+  ray.far = far;
+  for (const m of list) {
+    const hits: THREE.Intersection[] = [];
+    const proto = (m as THREE.InstancedMesh).isInstancedMesh
+      ? THREE.InstancedMesh.prototype
+      : THREE.Mesh.prototype;
+    proto.raycast.call(m, ray, hits);
+    if (hits.length > 0) return true;
+  }
+  return false;
 }
 
 export function SceneLook() {
@@ -359,7 +386,15 @@ export function SceneLook() {
     }
 
     if (settled) {
-      const top = roof(list, px, pz);
+      // 1本だけだと、店の 前の 大きい 傘の 下でも「へやの 中」に なる。まわりも 見て 決める
+      const tops: number[] = [];
+      let open = 0;
+      for (const [dx, dz] of AROUND) {
+        const y = roof(list, px + dx, pz + dz);
+        if (y !== null) tops.push(y);
+        else if (!walled(list, px, pz, dx, dz)) open += 1;
+      }
+      const top = tops.length > open ? Math.max(...tops) : null;
       const b = useLayout.getState().bounds;
       const wide = b ? 0.6 : 40;
       look.lookBoxA.value.set((b?.minX ?? px) - wide, -0.05, (b?.minZ ?? pz) - wide);

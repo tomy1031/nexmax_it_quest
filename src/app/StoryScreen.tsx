@@ -81,7 +81,7 @@ export function StoryScreen() {
 
           {/* 上: ストーリーの 札・何枚目か・ムービーを もう一度 */}
           <div className="phone:gap-2 low:col-span-2 flex items-center justify-between gap-3">
-            <span className="tag tag-teal phone:ml-10 phone:px-3 ml-14 px-4 text-base max-[374px]:text-sm">
+            <span className="tag tag-teal phone:ml-10 phone:px-3 narrow:text-sm ml-14 px-4 text-base">
               <RubyText text={t("story.title")} />
             </span>
             <span
@@ -92,7 +92,7 @@ export function StoryScreen() {
             </span>
             <button
               type="button"
-              className="btn btn-sub phone:px-3 shrink-0 px-4 pt-2 pb-1.5 text-sm leading-snug whitespace-nowrap max-[374px]:gap-1 max-[374px]:px-2 max-[374px]:text-xs"
+              className="btn btn-sub phone:px-3 narrow:gap-1 narrow:px-2 narrow:text-xs shrink-0 px-4 pt-2 pb-1.5 text-sm leading-snug whitespace-nowrap"
               onClick={() => setMovie(true)}
               data-testid="story-replay"
             >

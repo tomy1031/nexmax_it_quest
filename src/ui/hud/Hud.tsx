@@ -117,13 +117,13 @@ export function Hud() {
         <div
           ref={toolbar}
           data-stage-toolbar
-          className="low:col-span-1 low:col-start-2 low:row-start-1 low:max-w-[66vw] relative z-[25] col-span-2 flex max-w-full flex-wrap items-center justify-end gap-1.5 justify-self-end max-[379px]:gap-1 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:max-w-[66vw]"
+          className="low:col-span-1 low:col-start-2 low:row-start-1 low:max-w-[66vw] narrow:gap-1 relative z-[25] col-span-2 flex max-w-full flex-wrap items-center justify-end gap-1.5 justify-self-end lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:max-w-[66vw]"
         >
           <DialogueAudioButton />
           <NippoButton />
           <button
             type="button"
-            className="btn btn-sub pointer-events-auto h-11 shrink-0 gap-1 px-2.5 py-0 text-[15px] max-[379px]:px-2 max-[379px]:text-sm"
+            className="btn btn-sub narrow:px-2 narrow:text-sm pointer-events-auto h-11 shrink-0 gap-1 px-2.5 py-0 text-[15px]"
             onClick={() => {
               setStartOnMap(false);
               setMenu(true);

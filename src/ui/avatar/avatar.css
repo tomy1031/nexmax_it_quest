@@ -1106,8 +1106,8 @@ main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
     padding: 0.9rem 1.3rem 0.5rem;
   }
 }
-/* ── スマホ（横）: 左に 自分・右に 服だな。種類は 服だなの 左の 辺に たてに ならべる（形の 決め方は src/lib/viewport.ts と 同じ） ── */
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+/* ── スマホ（横）: 左に 自分・右に 服だな。種類は 服だなの 左の 辺に たてに ならべる（形は src/lib/viewport.ts が 決める。:where で、上の 決まりと 強さを そろえる） ── */
+:where(html[data-shape="low"]) {
   .av-root {
     --pw: min(62%, 35rem);
     --gap: 0.4rem;
@@ -1175,7 +1175,7 @@ main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
     min-width: 2.75rem;
     min-height: 2.75rem;
     padding: 0.2rem 0.35rem 0.15rem;
-    font-size: 0.68rem;
+    font-size: 0.6875rem;
   }
   .av-done {
     padding: 0.55rem 1rem 0.4rem;
@@ -1223,7 +1223,7 @@ main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
   }
 }
 /* いちばん せまい 縦（320px など）: 足もとの ボタンは 絵だけ、下の 段は 1行に 入れる */
-@media (max-width: 374px) {
+@media (max-width: 379px) {
   .av-cats button {
     gap: 0.15rem;
     padding: 0 0.15rem;
@@ -1254,8 +1254,8 @@ main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
     gap: 0.2rem;
   }
   .av-round {
-    padding-inline: 0.3rem;
-    font-size: 0.66rem;
+    padding-inline: 0.25rem;
+    font-size: 0.6875rem;
   }
   .av-done {
     padding-inline: 0.85rem;
@@ -1264,20 +1264,22 @@ main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
   }
 }
 /* いちばん 小さい 横: 足もとの ボタンは、左の 辺に たてに ならべる（自分と 服だなに かからない） */
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 640px) {
-  .av-root {
-    --pw: 58%;
-  }
-  .av-cats {
-    top: 0.1rem;
-    bottom: 0.1rem;
-    gap: 0.1rem;
-  }
-  .av-dock {
-    left: 0.4rem;
-    translate: none;
-    flex-direction: column;
-    gap: 0.2rem;
+@media (max-width: 640px) {
+  :where(html[data-shape="low"]) {
+    .av-root {
+      --pw: 58%;
+    }
+    .av-cats {
+      top: 0.1rem;
+      bottom: 0.1rem;
+      gap: 0.1rem;
+    }
+    .av-dock {
+      left: 0.4rem;
+      translate: none;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
   }
 }
 @keyframes av-rise {

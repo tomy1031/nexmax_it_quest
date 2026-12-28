@@ -8,6 +8,8 @@
 @custom-variant phone (&:where([data-phone], [data-phone] *));
 @custom-variant tall (&:where([data-shape="tall"], [data-shape="tall"] *));
 @custom-variant low (&:where([data-shape="low"], [data-shape="low"] *));
+/* いちばん 細い スマホ（320〜375px）。幅の 境目は これ 1つだけ。ほかの 幅の 数字を 部品に 書かない */
+@custom-variant narrow (@media (max-width: 379px));
 
 /*
  * 見た目の決まり（tomy さん 2026-11-23・24「色彩感はどう森」「全体的なUIもそっちに寄せて欲しい」）。
@@ -232,6 +234,18 @@ html[data-shape="low"] {
 [data-shape="low"] .btn,
 [data-shape="low"] [data-stage-toolbar] button {
   min-height: 2.75rem;
+}
+/* h-10〜h-12 の 押す 物は、--spacing と いっしょに ちぢむ。44px に もどす */
+[data-shape="low"]
+  .hud-root
+  :is(button, select, summary):is(.h-10, .h-11, .h-12, .min-h-10, .min-h-11, .min-h-12) {
+  min-height: 2.75rem;
+}
+[data-shape="low"] .hud-root button:is(.w-10, .w-11) {
+  min-width: 2.75rem;
+}
+[data-shape="low"] button[data-testid="todo-toggle"]::after {
+  inset: -0.6rem -0.5rem;
 }
 
 body {
@@ -1136,6 +1150,10 @@ textarea:focus-visible {
   padding: 0.7rem 0.95rem;
   font-size: 1.05rem;
   font-weight: 700;
+}
+/* 高さを 決めた 欄（h-11 など）は、横の スマホでは 上下の 余白を なくす（字の 下が 切れないように） */
+[data-shape="low"] .input:is(.h-10, .h-11, .h-12) {
+  padding-block: 0;
 }
 .input:focus {
   border-color: #3fb58a;

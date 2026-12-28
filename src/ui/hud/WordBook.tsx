@@ -419,7 +419,7 @@ function GrammarBook() {
           <label className="min-w-0 flex-1 basis-28 sm:basis-40">
             <RubyText text={t("grammar.select")} className="block leading-loose" />
             <select
-              className="input h-12 w-full appearance-none pr-10 text-lg"
+              className="input low:h-11 low:min-h-[2.75rem] h-12 w-full appearance-none pr-10 text-lg"
               style={{ background: `#fffefa ${ARROW} no-repeat right 0.8rem center / 1.4rem` }}
               data-testid="grammar-lesson"
               value={filter.scope}
@@ -458,7 +458,7 @@ function GrammarBook() {
             <RubyText text={t("grammar.search")} className="block leading-loose" />
             <input
               type="search"
-              className="input h-12 w-full text-lg"
+              className="input low:h-11 low:min-h-[2.75rem] h-12 w-full text-lg"
               data-testid="grammar-search"
               placeholder={t("grammar.placeholder")}
               value={filter.query}

@@ -2,6 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { ArtQuads, artTexture } from "@/factory/art";
+import { SunRays, type Ray } from "@/factory/atmosphere";
 import { DocBoard } from "@/factory/doc-board";
 import { JpProp } from "@/factory/jp-props";
 import { FLAT } from "@/factory/kit";
@@ -56,7 +57,6 @@ import {
   SH_WALK,
   shanaiGeometry,
   shanaiCeiling,
-  shanaiSun,
   TAKEN,
   ticketGeometry,
   TRAIN_X,
@@ -587,6 +587,13 @@ const PASSENGERS = TAKEN.map((s, i) => ({
   look: npcLook(i * 3 + 2, i % 2 ? "casual" : "suit"),
 }));
 
+/** 左の 窓から さす 光（席の 前の あいだ → 通路の 床）。 */
+const SHANAI_RAYS: readonly Ray[] = [3, 4, 5, 6, 7].map((r) => ({
+  from: [SH_LEFT + 0.03, 1.15, seatZ(r) - 0.14],
+  to: [0.55, 0.15, seatZ(r) - 0.14],
+  width: 0.5,
+}));
+
 /** 窓の 外。里と 海は ゆっくり 流れる。富士山は 自分の 席の 窓で 止まる（絵の 横 64% の 所）。 */
 const OUT_Y = 1.0;
 const OUT_SIZE: [number, number] = [9, 1.125];
@@ -655,7 +662,6 @@ export function ShinShanaiScene() {
   const waiting = usePlay((s) => s.waitingFor);
   const talking = usePlay((s) => s.line?.who === "hendy");
   const geo = useGeo(shanaiGeometry);
-  const low = useSettings((st) => st.quality) === "low";
   const seatOn = waiting?.startsWith("click:seat-") ?? false;
   const mid = (SH_BACK + SH_FRONT) / 2;
   return (
@@ -664,8 +670,8 @@ export function ShinShanaiScene() {
       <mesh geometry={geo} material={FLAT} />
       <Surface extent={SH_FLOOR} y={0.003} draw={shFloor} />
       <Lit make={shanaiCeiling} />
-      {/* 窓の 富士山の アップでは、光の 板の ふちが 山に かかるので 出さない */}
-      {!low && !mado && <Lit make={shanaiSun} haze />}
+      {/* 左の 窓から さす 朝の 光。窓の 富士山の アップでは、山に かかるので 出さない */}
+      {!mado && <SunRays rays={SHANAI_RAYS} color="#ffe2a6" strength={0.2} slats={1} />}
       <WalkSurface size={[0.5, SH_BACK - SH_FRONT]} center={[AISLE_X, mid]} />
       {/* 窓の 外（左は 里の 山、右は 海） */}
       <OutsideView fuji={fuji} />

@@ -104,7 +104,10 @@ export function NMChat({
   // 新しい 文が 出たら、下まで 動かす
   useEffect(() => {
     const el = scroller.current;
-    if (el && sent) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    if (!el || !sent) return;
+    // スマホで 書く ときは、外の section が 動く
+    for (const box of [el, el.parentElement])
+      box?.scrollTo?.({ top: box.scrollHeight, behavior: "smooth" });
   }, [sent, shownReplies, reacted]);
   const current = channels.find((c) => c.id === channel);
   const mustName = channels.find((c) => c.id === must)?.name ?? must;
@@ -123,7 +126,7 @@ export function NMChat({
   return (
     <div
       // メニューの 中では、外の わくが もう あるので、ふちと かげを 付けない
-      className={`text-ink flex w-full max-w-full min-w-0 flex-col overflow-hidden rounded-[var(--r-card)] sm:flex-row ${mode === "view" ? "phone:h-[calc(var(--app-h)-8rem)] low:h-[calc(var(--app-h)-5rem)] h-[min(calc(84dvh-4.5rem),640px)] bg-[#fffef9]" : "phone:h-[min(var(--panel-h),700px)] h-[min(84dvh,var(--panel-h),700px)] border-4 border-white bg-[var(--paper)] shadow-[var(--lift)]"}`}
+      className={`text-ink low:flex-row flex w-full max-w-full min-w-0 flex-col overflow-hidden rounded-[var(--r-card)] sm:flex-row ${mode === "view" ? "phone:h-[calc(var(--app-h)-8rem)] low:h-[calc(var(--app-h)-5rem)] h-[min(calc(84dvh-4.5rem),640px)] bg-[#fffef9]" : "phone:h-[min(var(--panel-h),700px)] h-[min(84dvh,var(--panel-h),700px)] border-4 border-white bg-[var(--paper)] shadow-[var(--lift)]"}`}
       data-testid="nmchat"
     >
       {/* 左の 部屋の 列（明るい ミント。いまの 部屋だけ 濃い 札） */}
@@ -149,7 +152,7 @@ export function NMChat({
         </p>
         {/* せまい 画面: 部屋が 少ない 間は 折って 全部 見せる。多い ときは 横に 動かす */}
         <nav
-          className={`pretty-scroll flex gap-1.5 px-1 py-1 sm:min-h-0 sm:flex-col sm:flex-nowrap sm:gap-1.5 sm:overflow-x-hidden sm:overflow-y-auto ${channels.length <= 4 ? "flex-wrap" : "overflow-x-auto"}`}
+          className={`pretty-scroll low:min-h-0 low:flex-col low:flex-nowrap low:overflow-x-hidden low:overflow-y-auto flex gap-1.5 px-1 py-1 sm:min-h-0 sm:flex-col sm:flex-nowrap sm:gap-1.5 sm:overflow-x-hidden sm:overflow-y-auto ${channels.length <= 4 ? "flex-wrap" : "overflow-x-auto"}`}
           aria-label={t("chat.channels")}
         >
           {channels.map((c) => {

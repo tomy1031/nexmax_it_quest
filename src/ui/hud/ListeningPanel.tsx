@@ -275,27 +275,30 @@ function ListeningRun({ file, onDone }: { file: ListeningFile; onDone: () => voi
               </span>
               <RubyText text={t("listen.focus")} />
             </p>
-            <p className="text-xl leading-[2.2] font-extrabold">
+            <p className="low:leading-[1.8] text-xl leading-[2.2] font-extrabold">
               <RubyText text={file.focus} />
             </p>
           </div>
-          <p className="text-cocoa text-lg leading-[2.1] font-bold">
-            <RubyText text={t("listen.introLead")} />
-            <br />
-            <RubyText text={t("listen.introLead2")} />
-          </p>
-          <div className="flex justify-end">
-            <button
-              type="button"
-              className="btn btn-primary min-h-14 px-8 text-xl"
-              onClick={() => {
-                setPhase("listen");
-                void playFrom(0, true);
-              }}
-              data-testid="listen-start"
-            >
-              ▶ <RubyText text={t(inputs.length ? "listen.resume" : "listen.start")} />
-            </button>
+          {/* 横の スマホは、せつめいの 右に ボタン（字に かぶらない） */}
+          <div className="low:flex low:items-end low:gap-2 contents">
+            <p className="text-cocoa low:min-w-0 low:flex-1 text-lg leading-[2.1] font-bold">
+              <RubyText text={t("listen.introLead")} />
+              <br />
+              <RubyText text={t("listen.introLead2")} />
+            </p>
+            <div className="phone:sticky phone:z-10 tall:-bottom-6 tall:-mb-6 tall:bg-[var(--paper)] tall:pt-1 tall:pb-6 low:bottom-0 low:shrink-0 flex justify-end">
+              <button
+                type="button"
+                className="btn btn-primary min-h-14 px-8 text-xl"
+                onClick={() => {
+                  setPhase("listen");
+                  void playFrom(0, true);
+                }}
+                data-testid="listen-start"
+              >
+                ▶ <RubyText text={t(inputs.length ? "listen.resume" : "listen.start")} />
+              </button>
+            </div>
           </div>
         </div>
       </Dock>
@@ -781,8 +784,13 @@ function NoteCard({
   );
   const listRef = useRef<HTMLOListElement>(null);
   useEffect(() => {
-    const el = listRef.current?.querySelector<HTMLElement>(`[data-line="${line}"]`);
-    el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    // この 一覧だけを 動かす（scrollIntoView は 外の わくも 動かし、スマホで 打つ 欄が 画面の 外へ 行く）
+    const list = listRef.current;
+    const row = list?.querySelector<HTMLElement>(`[data-line="${line}"]`);
+    if (!list || !row) return;
+    const [r, b] = [row.getBoundingClientRect(), list.getBoundingClientRect()];
+    const dy = r.top < b.top ? r.top - b.top : r.bottom > b.bottom ? r.bottom - b.bottom : 0;
+    if (dy) list.scrollBy?.({ top: dy, behavior: "smooth" });
   }, [line]);
   return (
     <section
@@ -1101,7 +1109,7 @@ function Works({
   return (
     <Dock>
       <section
-        className="glass-rainbow pop text-ink low:h-[min(var(--panel-h),300px)] low:min-h-0 tall:max-md:h-auto tall:max-md:max-h-[min(74dvh,var(--panel-h))] tall:max-md:min-h-0 tall:max-md:overflow-y-auto flex h-[46vh] max-h-[340px] min-h-[300px] w-full max-w-5xl flex-col gap-2 rounded-[2rem] px-5 py-3"
+        className="glass-rainbow pop text-ink low:h-[min(var(--panel-h),300px)] low:min-h-0 low:overflow-y-auto tall:max-md:h-auto tall:max-md:max-h-[min(74dvh,var(--panel-h))] tall:max-md:min-h-0 tall:max-md:overflow-y-auto flex h-[46vh] max-h-[340px] min-h-[300px] w-full max-w-5xl flex-col gap-2 rounded-[2rem] px-5 py-3"
         data-testid={`listen-work-${work.kind}`}
         key={k}
       >

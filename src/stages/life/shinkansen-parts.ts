@@ -522,29 +522,6 @@ export function shanaiCeiling(): LightSheet {
   return L;
 }
 
-/** 左の 窓から さす 朝の 光の すじ（席の 上から 通路へ。前から 見て 分かる 向きの 面）。 */
-export function shanaiSun(): LightSheet {
-  const L = new LightSheet();
-  for (const r of [3, 4, 5, 6, 7])
-    for (const [d, k] of [
-      [-0.3, 0.34],
-      [0.02, 0.4],
-    ] as const) {
-      const z = seatZ(r) + d;
-      L.quad(
-        [
-          [SH_LEFT + 0.03, 0.86, z],
-          [0.35, -0.12, z],
-          [0.75, 0.42, z],
-          [SH_LEFT + 0.03, 1.43, z],
-        ],
-        "#ffe2a6",
-        [k, 0, 0, k],
-      );
-    }
-  return L;
-}
-
 function seat(x: number, z: number): THREE.BufferGeometry[] {
   const back = (y: number, d: number): V3 => [x, y, z + d + (y - 0.36) * 0.1];
   const rot: V3 = [0.1, 0, 0];

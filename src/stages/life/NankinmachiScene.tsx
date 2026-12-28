@@ -481,24 +481,25 @@ const EAVES: readonly (readonly [number, number])[] = [-1, 1].flatMap((s) =>
   [9.6, 7.0, 3.9, 2.0, -3.4, -4.8, -9.8].map((z) => [s * 4.42, z] as const),
 );
 /** ちょうちん・せいろの 台・おくの あずまやの 明かり。 */
-const glowsOf = (n: number): readonly Halo[] => [
+const glowsOf = (n: number, eaves: typeof EAVES): readonly Halo[] => [
   ...ROWS.flatMap((z, row) =>
     Array.from({ length: n }, (_, i): Halo => {
       const [x, y] = onRope((i + 0.5) / n);
       return [x, y - 0.3, z, 0.62, (i + row) % 2 ? "#ffc65a" : "#ff8a4e"];
     }),
   ),
-  ...EAVES.map(([x, z]): Halo => [x, 2.92, z, 0.8, "#ff9450"]),
+  ...eaves.map(([x, z]): Halo => [x, 2.92, z, 0.8, "#ff9450"]),
   [0, 3.0, -17, 3.4, "#ffb45e"],
 ];
 /** 1列の ちょうちんの 数。 */
 const LANTERN_N = { normal: 9, low: 6 } as const;
-const GLOWS = { normal: glowsOf(LANTERN_N.normal), low: glowsOf(LANTERN_N.low) };
+const GLOWS = { normal: glowsOf(LANTERN_N.normal, EAVES), low: glowsOf(LANTERN_N.low, []) };
 
 /** 道の 上を わたす 赤と 金の ちょうちんの 列と、店の のきの ちょうちん。 */
 function lanternRows(low: boolean): Parts {
   const p: Parts = [];
-  for (const [x, z] of EAVES)
+  // のきの 分は「かるい」では 出さない（三角形を ふやさない。docs/design/33 §6）
+  for (const [x, z] of low ? [] : EAVES)
     p.push(
       ...chochin(x, 2.92, z, 0.25, 0.46, "#f2452c", "#f2c65a"),
       box(0.02, 0.24, 0.02, "#7a4a38", { pos: [x, 3.27, z], surf: null, round: 0 }),

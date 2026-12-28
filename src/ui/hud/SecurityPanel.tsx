@@ -331,7 +331,7 @@ function LockStep({ onDone }: { onDone: () => void }) {
                   <button
                     key={k}
                     type="button"
-                    className="text-ink h-9 w-9 cursor-pointer rounded-xl bg-[#fffdf6] font-mono font-extrabold shadow-[0_3px_0_#b9a988] hover:bg-[#fff3c4] active:translate-y-0.5 active:shadow-none"
+                    className="text-ink low:min-h-[2.75rem] h-9 w-9 cursor-pointer rounded-xl bg-[#fffdf6] font-mono font-extrabold shadow-[0_3px_0_#b9a988] hover:bg-[#fff3c4] active:translate-y-0.5 active:shadow-none"
                     onClick={() => pressLetter(k)}
                     data-testid={`sec-key-${k}`}
                   >

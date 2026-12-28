@@ -910,7 +910,7 @@ function Carried({ kind, items }: { kind: "basket" | "bag"; items: Item[] }) {
     g.visible = !player.pose;
   });
   return (
-    <group ref={ref}>
+    <group ref={ref} userData={{ moves: true }}>
       {kind === "basket" ? (
         <Basket pos={[0, 0, 0]} yaw={0} items={items} />
       ) : (
