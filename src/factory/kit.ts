@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { useSettings } from "@/lib/store";
+import { addLook, LOOK_PARS, LOOK_SWAY } from "@/factory/look";
 import { addSurface, surfCode, type Grain, type SurfaceName } from "@/factory/surface-atlas";
 
 /**
@@ -35,14 +36,34 @@ export interface PastelOpts {
 
 export const PASTEL: PastelOpts = { lift: 0.05, sat: 1.17, tint: "#fffaf0", grade: true };
 
+/** 模様の 番号の はんい（頂点の surf は 番号 × 4 ＋ 向き）。 */
+const range = (n: SurfaceName) => [surfCode(n, "x") - 0.5, surfCode(n, "up") + 0.5] as const;
+const [LEAF_LO, LEAF_HI] = range("leaf");
+const [TILE_LO, TILE_HI] = range("tile");
+const [METAL_LO, METAL_HI] = range("metal");
+const [STONE_LO, STONE_HI] = range("stone");
+const [WOOD_LO, WOOD_HI] = range("wood");
+
 export function pastelize<T extends THREE.Material>(mat: T, o: PastelOpts = PASTEL): T {
   const tint = new THREE.Color(o.tint ?? "#fffaf0");
   mat.onBeforeCompile = (shader, renderer) => {
+    if (o.grade) {
+      addLook(shader);
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "void main() {",
+        `${LOOK_PARS}\nvoid main() {`,
+      );
+    }
     if (o.surf) {
       addSurface(shader, renderer, "vertex");
       // 丸い 物・かどを 丸めた 箱は なめらかに、向きの データの 無い 形は 面ごとの 陰影に する
       shader.vertexShader = shader.vertexShader
-        .replace("void main() {", "varying vec3 vRound;\nvoid main() {")
+        .replace("void main() {", `${LOOK_SWAY}\nvarying vec3 vRound;\nvoid main() {`)
+        .replace(
+          "#include <project_vertex>",
+          `if (surf > ${LEAF_LO.toFixed(1)} && surf < ${LEAF_HI.toFixed(1)}) transformed += lookSway(transformed);
+  #include <project_vertex>`,
+        )
         .replace(
           "#include <defaultnormal_vertex>",
           "#include <defaultnormal_vertex>\n  vRound = transformedNormal;",
@@ -76,14 +97,42 @@ export function pastelize<T extends THREE.Material>(mat: T, o: PastelOpts = PAST
           vec3 upView = viewMatrix[1].xyz;
           float flatness = abs(dot(upView, normal));
           float worldY = cameraPosition.y - dot(upView, vViewPosition);
+          vec3 wp = cameraPosition - vViewPosition * mat3(viewMatrix);
           float foot = (1.0 - smoothstep(0.0, 0.55, worldY)) * step(-0.05, worldY);
+          float ground = (1.0 - smoothstep(0.05, 0.12, abs(worldY))) * step(0.8, flatness);
+          float ao = ground > 0.0 ? lookGround(wp) * ground : 0.0;
           float side = 1.0 - smoothstep(0.35, 0.8, flatness);
           vec3 gc = sqrt(max(outgoingLight, vec3(0.0)));
           gc *= mix(vec3(1.0), vec3(0.85, 0.82, 0.83), foot * side);
+          // 日の あたる 面は あたたかく 明るく、うらの 面は 青むらさきに しずむ（面の 向きが はっきり わかる）
+          float sunny = smoothstep(-0.35, 0.85, dot(normal, (viewMatrix * vec4(lookSun, 0.0)).xyz));
+          gc *= mix(vec3(1.0), mix(vec3(0.885, 0.893, 0.965), vec3(1.05, 1.028, 0.985), sunny), lookSunK);
+          gc *= mix(vec3(1.0), vec3(0.71, 0.66, 0.75), ao);${
+            o.surf
+              ? `
+          float shine = 0.0;
+          if (vSurf > ${METAL_LO.toFixed(1)} && vSurf < ${METAL_HI.toFixed(1)}) shine = 0.42;
+          else if (vSurf > ${TILE_LO.toFixed(1)} && vSurf < ${TILE_HI.toFixed(1)}) shine = 0.3;
+          else if (ground > 0.0 && vSurf > ${STONE_LO.toFixed(1)} && vSurf < ${STONE_HI.toFixed(1)}) shine = 0.5 * lookFloor.x;
+          else if (ground > 0.0 && vSurf > ${WOOD_LO.toFixed(1)} && vSurf < ${WOOD_HI.toFixed(1)}) shine = 0.42 * lookFloor.x;
+          shine = max(shine, lookFloor.y * ground * 0.8) * lookEnvAt.w;
+          if (shine > 0.01) {
+            vec3 wn = normalize(normal * mat3(viewMatrix));
+            vec3 ray = normalize(wp - cameraPosition);
+            float graze = 1.0 - min(abs(dot(ray, wn)), 1.0);
+            float f = shine * (0.45 + 0.75 * graze * graze) * (1.0 - ao * 0.5);
+            gc += f * lookMirror(wp, reflect(ray, wn), 2.0);
+          }`
+              : ""
+          }
           float rim = 1.0 - min(abs(dot(vViewPosition, normal)) * inversesqrt(dot(vViewPosition, vViewPosition)), 1.0);
           gc += vec3(0.045, 0.06, 0.075) * (rim * rim * rim * side);
           vec3 over = max(gc - 0.84, vec3(0.0));
           gc = min(gc, vec3(0.84)) + over / (1.0 + over * 6.25);
+          // 明るい 所は あたたかく、暗い 所は すずしく（まん中の 明るさは 変えない）
+          float gl = dot(gc, vec3(0.299, 0.587, 0.114));
+          gc += (gl - 0.55) * vec3(0.050, 0.020, -0.045);
+          gc = mix(gc, gc * gc * (3.0 - 2.0 * gc), 0.22);
           gc = mix(vec3(0.170, 0.146, 0.156), vec3(1.0, 0.990, 0.958), clamp(gc, 0.0, 1.0));
           outgoingLight = gc * gc;
         }
@@ -92,7 +141,7 @@ export function pastelize<T extends THREE.Material>(mat: T, o: PastelOpts = PAST
     }
   };
   mat.customProgramCacheKey = () =>
-    `pastel7-${o.lift}-${o.sat}-${o.tint ?? ""}-${o.grade ?? false}-${o.surf ?? false}`;
+    `pastel9-${o.lift}-${o.sat}-${o.tint ?? ""}-${o.grade ?? false}-${o.surf ?? false}`;
   mat.userData.pastel = Boolean(o.grade);
   mat.needsUpdate = true;
   return mat;

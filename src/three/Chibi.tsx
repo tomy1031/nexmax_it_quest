@@ -57,7 +57,7 @@ export interface ChibiBuild {
   wide: number;
 }
 /** 場面の かげ（SceneShadows）に 入れない。動くたびに 描き直さない ため、足もとの かげ だけに する。 */
-const NO_SHADOW = { noShadow: true };
+const NO_SHADOW = { noShadow: true, person: true };
 /** 頭を 小さく した とき、首が あかない ように 下げる 長さ（頭の 半径）。 */
 const HEAD_DROP = 0.24;
 const J = {

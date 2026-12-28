@@ -3,7 +3,7 @@ import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { artTexture, ArtQuads, type ArtItem } from "./art";
 import { FLAT, box, merge, paint, shade } from "./kit";
-import { addSurface, type SurfaceName } from "./surface-atlas";
+import { addSurface, floorMaterial, type SurfaceName } from "./surface-atlas";
 import { useSceneSeason, type SceneSeason } from "@/lib/season";
 import { useSettings } from "@/lib/store";
 import { FloorShadow } from "@/three/FloorShadow";
@@ -608,12 +608,26 @@ function Surface({
     result.colorSpace = THREE.SRGBColorSpace;
     return result;
   }, [width, depth, room, low, evening, sunny, rug]);
-  useEffect(() => () => map.dispose(), [map]);
+  const mat = useMemo(
+    () => floorMaterial(map, null, rug ? null : room === "tower" ? "stone" : "wood"),
+    [map, rug, room],
+  );
+  useEffect(
+    () => () => {
+      map.dispose();
+      mat.dispose();
+    },
+    [map, mat],
+  );
   return (
     <>
-      <mesh position={[x, y, z]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
+      <mesh
+        position={[x, y, z]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        material={mat}
+        raycast={() => null}
+      >
         <planeGeometry args={[width, depth]} />
-        <meshBasicMaterial map={map} toneMapped={false} />
       </mesh>
       {!rug && <FloorShadow size={[width, depth]} position={[x, y + 0.006, z]} opacity={0.24} />}
     </>

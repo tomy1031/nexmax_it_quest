@@ -36,6 +36,7 @@ export function NexmaxModel({
     const m = gltf.scene.clone(true);
     // 場面の かげ（SceneShadows）に 入れない
     m.userData.noShadow = true;
+    m.userData.person = true;
     const faces: { mesh: THREE.Mesh; original: THREE.BufferGeometry }[] = [];
     m.traverse((o) => {
       const mesh = o as THREE.Mesh;

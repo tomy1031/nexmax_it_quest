@@ -1,5 +1,6 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import * as THREE from "three";
+import { floorLook } from "@/factory/surface-atlas";
 
 /**
  * 軽量な手続き生成（CanvasTexture・追加ダウンロード 0KB）の木目フローリングと
@@ -245,15 +246,31 @@ export function WoodFloor({
     cloned.needsUpdate = true;
     return cloned;
   }, [variant, rx, ry, rotatePlanks]);
+  const mat = useMemo(
+    () =>
+      floorLook(
+        new THREE.MeshStandardMaterial({ map, roughness: 0.72, metalness: 0.02 }),
+        null,
+        "wood",
+      ),
+    [map],
+  );
+  useEffect(
+    () => () => {
+      map.dispose();
+      mat.dispose();
+    },
+    [map, mat],
+  );
 
   return (
     <mesh
       position={[position[0], position[1], position[2]]}
       rotation={[-Math.PI / 2, 0, 0]}
+      material={mat}
       raycast={() => null}
     >
       <planeGeometry args={size} />
-      <meshStandardMaterial map={map} roughness={0.72} metalness={0.02} />
     </mesh>
   );
 }

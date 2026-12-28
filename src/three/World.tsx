@@ -20,6 +20,7 @@ import { ListeningStand } from "@/three/ListeningStand";
 import { FpsWatch } from "@/three/FpsWatch";
 import { ClickRing, Companion, HintMarker, ObjectiveMarker } from "@/three/helpers";
 import { Player } from "@/three/Player";
+import { SceneLook } from "@/three/SceneLook";
 import { SceneShadows } from "@/three/SceneShadows";
 import { coverMyFace } from "@/three/my-face";
 import { cameraRest } from "@/three/player";
@@ -94,6 +95,7 @@ export function World({
             <Stage1Scene key={sceneKey} id={scene} />
           ))}
         <SceneShadows key={`shadow-${sceneKey}`} />
+        <SceneLook key={`look-${sceneKey}`} />
         <Player />
         <Suspense fallback={null}>
           <ListeningStand />
