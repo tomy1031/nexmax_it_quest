@@ -122,9 +122,13 @@ function aside(gl: THREE.WebGLRenderer, draw: () => void): void {
 
 const lum = (c: THREE.Color) => c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
 
-/** 場面の 明かりを 読む。返すのは 空の 光の 強さ（消えた・ついた が 分かる）。 */
-function readLights(scene: THREE.Object3D): number {
+/**
+ * 場面の 明かりを 読む。返すのは 空の 光の 強さ（消えた・ついた が 分かる）。
+ * 花火の ように 一瞬だけ 光る 間（userData.flash）は 読まない（床の 明かりが カクカク 変わる）。
+ */
+function readLights(scene: THREE.Object3D): number | null {
   let sky = 0;
+  let flash = false;
   const lamps: THREE.PointLight[] = [];
   let sun: THREE.DirectionalLight | null = null;
   scene.traverseVisible((o) => {
@@ -137,9 +141,11 @@ function readLights(scene: THREE.Object3D): number {
     }
     const d = o as THREE.DirectionalLight;
     if (d.isDirectionalLight && (!sun || d.intensity > sun.intensity)) sun = d;
+    if (o.userData.flash) flash = true;
     const p = o as THREE.PointLight;
     if (p.isPointLight && p.intensity > 0.5 && p.distance > 0 && !p.userData.moves) lamps.push(p);
   });
+  if (flash) return null;
   if (sun) {
     const s = sun as THREE.DirectionalLight;
     look.lookSun.value
@@ -226,6 +232,8 @@ export function SceneLook() {
       s.still = 0;
       s.ax = s.ex = 1e9;
       s.face = 6;
+      s.env?.forEach((t) => t.dispose()); // 画質で 大きさが ちがう
+      s.env = null;
     };
   }, [gl, quality, scene]);
 
@@ -233,8 +241,7 @@ export function SceneLook() {
     () => () => {
       const s = st.current;
       s.ao?.forEach((t) => t.dispose());
-      s.env?.forEach((t) => t.dispose());
-      s.ao = s.env = null;
+      s.ao = null;
     },
     [],
   );
@@ -298,8 +305,10 @@ export function SceneLook() {
     if (!s.ready && !settled) return;
     // 明かりは 物の 数が 変わらなくても つく・消える
     const sky = readLights(scene);
-    if (Math.abs(sky - s.sky) > 0.3) s.ex = 1e9;
-    s.sky = sky;
+    if (sky !== null) {
+      if (Math.abs(sky - s.sky) > 0.3) s.ex = 1e9;
+      s.sky = sky;
+    }
     const px = player.pos.x;
     const pz = player.pos.z;
     const farA = Math.hypot(px - s.ax, pz - s.az) > AO_FAR;

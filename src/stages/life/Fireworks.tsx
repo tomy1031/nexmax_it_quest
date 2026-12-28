@@ -73,6 +73,7 @@ export function Fireworks({ bursts, rest }: { bursts: readonly Burst[]; rest: La
       }
     }
     // 開いた 時に 広場が 少し 明るく なる
+    l.userData.flash = best > 0.02;
     if (best > 0.02) {
       l.position.set(0, 7, -22);
       l.distance = 34;
