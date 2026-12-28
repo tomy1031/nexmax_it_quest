@@ -22,7 +22,7 @@ import { addLook, LOOK_PARS } from "@/factory/look";
 export const SURFACES = {
   wood: [1.3, 1],
   plank: [1.6, 0.9],
-  plaster: [2, 0.45],
+  plaster: [2, 0.28],
   stucco: [1.8, 0.9],
   concrete: [1.8, 0.85],
   brick: [1.2, 0.85],
@@ -278,12 +278,12 @@ export function floorLook<T extends THREE.Material>(
             vec3 ray = normalize(vSurfP - cameraPosition);
             float up = 1.0 - abs(ray.y);
             float f = shine * (0.45 + 0.75 * up * up) * (0.4 + 0.6 * surfK) * (1.0 - ao * 0.5);
-            outgoingLight += f * lookMirror(vSurfP, vec3(ray.x, abs(ray.y), ray.z), mix(${blur.toFixed(1)}, 1.0, lookFloor.y));
+            outgoingLight += f * lookSheen(vSurfP, vec3(ray.x, abs(ray.y), ray.z), mix(${blur.toFixed(1)}, 1.0, lookFloor.y));
           }
         }
         #include <opaque_fragment>`,
       );
   };
-  m.customProgramCacheKey = () => `floor4-${code}-${gloss}`;
+  m.customProgramCacheKey = () => `floor5-${code}-${gloss}`;
   return m;
 }

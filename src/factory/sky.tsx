@@ -111,6 +111,7 @@ export function SkyDome({
   clouds = top === DAY_TOP ? 0.95 : 0,
   cloudColor = "#ffffff",
   sun,
+  night: dark,
 }: {
   top?: string;
   bottom?: string;
@@ -120,6 +121,8 @@ export function SkyDome({
   cloudColor?: string;
   /** 太陽（夜は 月）の まわりの 光の 色。 */
   sun?: string;
+  /** 星と 月を 出すか。書かなければ、上の 色の 暗さで 決める（台風の 前の ような 暗い 昼は false）。 */
+  night?: boolean;
 }) {
   const mat = useMemo(() => {
     const m = skyMaterial();
@@ -127,7 +130,7 @@ export function SkyDome({
     const day = top === DAY_TOP;
     const t = linear(top);
     const b = linear(bottom);
-    const night = t.dot(new THREE.Vector3(0.3, 0.59, 0.11)) < 0.09;
+    const night = dark ?? t.dot(new THREE.Vector3(0.3, 0.59, 0.11)) < 0.09;
     // 晴れの 昼は、上を もう少し こい 青に して、ぬけるような 空に する
     (u.top!.value as THREE.Vector3).copy(day ? linear("#2f9bee") : t);
     (u.mid!.value as THREE.Vector3).copy(
@@ -149,7 +152,7 @@ export function SkyDome({
     if (clouds > 0)
       u.clouds!.value = surfaceTexture("sky-clouds.webp", { color: true, clampY: true });
     return m;
-  }, [top, bottom, mid, clouds, cloudColor, sun]);
+  }, [top, bottom, mid, clouds, cloudColor, sun, dark]);
   const geo = useMemo(() => new THREE.SphereGeometry(180, 40, 20), []);
   useEffect(() => () => geo.dispose(), [geo]);
   useEffect(() => () => mat.dispose(), [mat]);

@@ -106,6 +106,12 @@ vec3 lookMirror(vec3 p, vec3 r, float lod) {
   return seen - min(textureLod(lookEnv, r, 6.0).rgb, vec3(1.5));
 }
 
+/** 床に うつる 景色。暗い 物（紺の 看板など）は よごれに 見えるので、弱く うつす。 */
+vec3 lookSheen(vec3 p, vec3 r, float lod) {
+  vec3 d = lookMirror(p, r, lod);
+  return max(d, d * 0.3);
+}
+
 /** 床に 落ちる 明かりの 色。 */
 vec3 lookPool(vec3 p) {
   vec3 sum = vec3(0.0);

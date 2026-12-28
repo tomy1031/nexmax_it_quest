@@ -55,7 +55,7 @@ describe("3Dの 光と 空気", () => {
   it("床の 絵は、足もとの かげ・明かり・うつりこみを 読む（どの 模様でも）", () => {
     for (const surf of [null, ...SURFACE_NAMES]) {
       const s = built(floorMaterial(new THREE.Texture(), surf), "basic");
-      for (const f of ["lookGround(vSurfP)", "lookPool(vSurfP)", "lookMirror(vSurfP"])
+      for (const f of ["lookGround(vSurfP)", "lookPool(vSurfP)", "lookSheen(vSurfP"])
         expect(s.fragmentShader, `${surf}`).toContain(f);
       expect(s.uniforms.lookAo).toBe(look.lookAo);
     }

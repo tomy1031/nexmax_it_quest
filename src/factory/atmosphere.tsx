@@ -121,35 +121,27 @@ export function SunRays({
   const low = useSettings((s) => s.quality) === "low";
   const geo = useMemo(() => {
     const pos: number[] = [];
-    const uv: number[] = [];
+    const tip: number[] = [];
+    const corner: number[] = [];
     const index: number[] = [];
-    const a = new THREE.Vector3();
-    const b = new THREE.Vector3();
-    const side = new THREE.Vector3();
     rays.forEach((r, i) => {
-      a.set(...r.from);
-      b.set(...r.to);
-      side
-        .set(b.z - a.z, 0, a.x - b.x)
-        .normalize()
-        .multiplyScalar(r.width / 2);
-      const base = pos.length / 3;
-      for (const [p, k, v] of [
-        [a, -1, 1],
-        [a, 1, 1],
-        [b, 1, 0],
-        [b, -1, 0],
+      for (const [k, v] of [
+        [-1, 1],
+        [1, 1],
+        [1, 0],
+        [-1, 0],
       ] as const) {
-        // 下に 行く ほど すこし ひろがる
-        const w = v ? 1 : 1.25;
-        pos.push(p.x + side.x * k * w, p.y, p.z + side.z * k * w);
-        uv.push(k * 0.5 + 0.5 + i * 7, v);
+        pos.push(...r.from);
+        tip.push(...r.to);
+        corner.push(k, v, r.width, i);
       }
+      const base = i * 4;
       index.push(base, base + 1, base + 2, base, base + 2, base + 3);
     });
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    g.setAttribute("tip", new THREE.Float32BufferAttribute(tip, 3));
+    g.setAttribute("corner", new THREE.Float32BufferAttribute(corner, 4));
     g.setIndex(index);
     return g;
   }, [rays]);
@@ -165,31 +157,38 @@ export function SunRays({
           slats: { value: slats },
           lookTime: look.lookTime,
         },
+        // どこから 見ても カメラの 方を 向く（歩いても、すじが 細い 線に つぶれない）
         vertexShader: `
-          varying vec2 vUv;
-          varying vec3 vP;
+          attribute vec3 tip;
+          attribute vec4 corner;
+          varying vec3 vC;
+          varying float vK;
           void main() {
-            vUv = uv;
-            vec4 mv = modelViewMatrix * vec4(position, 1.0);
-            vP = mv.xyz;
+            vec3 a = (modelMatrix * vec4(position, 1.0)).xyz;
+            vec3 b = (modelMatrix * vec4(tip, 1.0)).xyz;
+            vec3 p = mix(b, a, corner.y);
+            vec3 way = normalize(b - a);
+            vec3 side = cross(way, normalize(cameraPosition - p));
+            float turn = length(side);
+            // 下に 行く ほど すこし ひろがる
+            p += side / max(turn, 0.001) * corner.x * corner.z * 0.5 * mix(1.25, 1.0, corner.y);
+            vC = vec3(corner.x * 0.5 + 0.5, corner.y, corner.w);
+            vec4 mv = viewMatrix * vec4(p, 1.0);
+            // すじの 真下から 見上げた ときと、カメラの すぐ 近くは うすく
+            vK = smoothstep(0.08, 0.45, turn) * smoothstep(0.5, 2.2, -mv.z);
             gl_Position = projectionMatrix * mv;
           }`,
         fragmentShader: `
           uniform vec3 c;
           uniform float slats, lookTime;
-          varying vec2 vUv;
-          varying vec3 vP;
+          varying vec3 vC;
+          varying float vK;
           void main() {
-            float x = fract(vUv.x);
-            float id = floor(vUv.x / 7.0);
+            float x = vC.x;
             float edge = smoothstep(0.0, 0.18, x) * smoothstep(1.0, 0.82, x);
-            float slat = 0.62 + 0.38 * sin((x + id * 0.37) * slats * 6.2832 + sin(lookTime * 0.2 + id) * 0.5);
-            float along = smoothstep(0.0, 0.35, vUv.y) * (0.45 + 0.55 * vUv.y);
-            // まよこから 見た ときと、カメラの すぐ 近くは うすく
-            vec3 n = normalize(cross(dFdx(vP), dFdy(vP)));
-            float face = smoothstep(0.05, 0.45, abs(dot(n, normalize(vP))));
-            float near = smoothstep(0.5, 2.2, -vP.z);
-            float a = edge * slat * along * face * near;
+            float slat = 0.62 + 0.38 * sin((x + vC.z * 0.37) * slats * 6.2832 + sin(lookTime * 0.2 + vC.z) * 0.5);
+            float along = smoothstep(0.0, 0.35, vC.y) * (0.45 + 0.55 * vC.y);
+            float a = edge * slat * along * vK;
             gl_FragColor = vec4(c * a, a);
           }`,
       }),

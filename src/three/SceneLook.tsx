@@ -291,7 +291,8 @@ export function SceneLook() {
       s.ao ??= [target(AO_SIZE), target(AO_SIZE, true)];
       const [sharp, half] = s.ao;
       const h = AO_SPAN / 2;
-      const cam = new THREE.OrthographicCamera(-h, h, h, -h, 0.05, 2.25);
+      // 地面から 10cm までは 見ない（歩道の 段や、床の 上の 敷物を「物の 下」と まちがえない）
+      const cam = new THREE.OrthographicCamera(-h, h, h, -h, 0.1, 2.25);
       cam.position.set(px, 0, pz);
       // 下から 上を 見る。絵の 上が −z、右が ＋x に なる ように、左右を 入れかえる
       cam.up.set(0, 0, -1);
