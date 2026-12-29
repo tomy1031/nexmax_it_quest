@@ -123,12 +123,7 @@ test("メニューの 食べ物ずかんに、たのんだ 料理だけ 説明�
   await expect(page.getByTestId("food-cambodia")).toContainText("生");
   await page.screenshot({ path: `${SHOTS}/foods-08-uni.png` });
   await page.getByTestId("food-research-open").click();
-  await page.getByTestId("research-block-made").click();
-  await expect(page.locator('[data-testid="research-verdict"][data-ok="true"]')).toHaveCount(0, {
-    timeout: 8000,
-  });
-  await page.getByTestId("research-page-how").click();
-  await page.getByTestId("research-block-taste").click();
+  await page.getByTestId("research-block-raw").click();
   await expect(page.locator('[data-testid="research-verdict"][data-ok="true"]')).toHaveCount(0, {
     timeout: 8000,
   });

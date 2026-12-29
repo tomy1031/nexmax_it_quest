@@ -342,7 +342,8 @@ test("受託：見積もりを 最初から 最後まで 通す（キー なし�
     // カードの 数字は 判定しない（出した 記録だけ）。だまって 合わせるのは 不正解
     expect(of("marine:poker:poker:kyuyo")).toEqual(["ok"]);
     expect(of("marine:soudan:dou")).toEqual(["ng", "ok"]);
-    expect(of("marine:kingaku:yen")).toEqual(["ng", "ok"]);
+    // 金額は 見せる だけ（計算は 問わない。2026-12-28）。答えの 記録は 残らない
+    expect(of("marine:kingaku:yen")).toEqual([]);
   }
   if (has("mail:mg-mitsumori")) expect(of("marine:atesaki:dare")).toEqual(["ng", "ok"]);
   const saved = await page.evaluate(() =>
