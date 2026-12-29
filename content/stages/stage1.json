@@ -1599,55 +1599,6 @@
             {
               "t": "say",
               "who": "hendy",
-              "text": "次は 何時に 家を 出ますか。"
-            },
-            {
-              "t": "choice",
-              "prompt": "ヘンディさんに 答えましょう。",
-              "options": [
-                {
-                  "text": "7時50分に 出ます。",
-                  "correct": true,
-                  "then": [
-                    {
-                      "t": "say",
-                      "who": "hendy",
-                      "text": "7時50分ですね。いいですね。"
-                    }
-                  ]
-                },
-                {
-                  "text": "8時に 出ます。",
-                  "correct": true,
-                  "then": [
-                    {
-                      "t": "say",
-                      "who": "hendy",
-                      "text": "8時ですね。いいですね。"
-                    }
-                  ]
-                },
-                {
-                  "text": "8時30分に 出ます。",
-                  "then": [
-                    {
-                      "t": "say",
-                      "who": "hendy",
-                      "text": "8時30分だと、9時8分に 着きます。"
-                    },
-                    {
-                      "t": "say",
-                      "who": "nexmax",
-                      "pose": "guide",
-                      "text": "次は もう少し 早く 出ましょう。"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "t": "say",
-              "who": "hendy",
               "text": "15分前に 来ると、安心ですね。"
             },
             {

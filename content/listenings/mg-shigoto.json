@@ -136,32 +136,7 @@
         "en": "adding up the numbers"
       }
     ],
-    "questions": [
-      {
-        "question": "森本さんは、どの 仕事を なくしたいですか。",
-        "line": 7,
-        "picture": {
-          "options": [
-            {
-              "id": "utsusu",
-              "label": "数字を 写す 仕事",
-              "icons": ["🔢", "✍️"]
-            },
-            {
-              "id": "shonin",
-              "label": "承認する 仕事",
-              "icons": ["👀", "✅"]
-            },
-            {
-              "id": "kibou",
-              "label": "シフトの 希望を 出す 仕事",
-              "icons": ["📅", "🙋"]
-            }
-          ],
-          "answer": "utsusu"
-        }
-      }
-    ],
+    "questions": [],
     "actions": []
   },
   "memo": {

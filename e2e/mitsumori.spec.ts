@@ -153,8 +153,7 @@ async function marinePanel(page: Page, mode: string) {
       await show(page, mode, "wariai", S("kingaku-1-wariai"));
       await atStep(page, mode, "yen");
       await page.screenshot({ path: S("kingaku-2-bou") });
-      await write(page, mode, "yen", "4,650,000円", "465,000", S("kingaku-3-ng"));
-      return;
+      return show(page, mode, "yen", S("kingaku-3-yen"));
     case "koeta":
       return show(page, mode, "b", S("koeta-2-hyo"));
     case "soudan":

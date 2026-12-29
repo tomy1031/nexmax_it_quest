@@ -117,32 +117,7 @@
         "en": "paid leave"
       }
     ],
-    "questions": [
-      {
-        "question": "何を 先に 作りますか。",
-        "line": 3,
-        "picture": {
-          "options": [
-            {
-              "id": "kyuyo",
-              "label": "給与の 計算",
-              "icons": ["💰", "🧮"]
-            },
-            {
-              "id": "shift",
-              "label": "シフトと 実績",
-              "icons": ["📅", "📒"]
-            },
-            {
-              "id": "yukyu",
-              "label": "有給の 管理",
-              "icons": ["🌴", "🗂️"]
-            }
-          ],
-          "answer": "shift"
-        }
-      }
-    ],
+    "questions": [],
     "actions": []
   },
   "memo": {

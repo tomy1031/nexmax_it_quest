@@ -27,7 +27,12 @@ describe("生活の ステージ2の 画面", () => {
   });
 
   it("数の 判定: 全角・コンマ・単位つきも 正解。よく ある まちがいは その 説明", () => {
-    const s = stepOf("heya:okane-a", "gokei", "number");
+    const s = {
+      ...stepOf("heya:okane-a", "kagetsu", "number"),
+      answer: 250000,
+      unit: "円",
+      near: [{ value: 245000, fix: "管理費も 足しましょう。" }],
+    };
     for (const x of ["250000", "250,000", "２５００００円", " 250000 円"])
       expect(checkNumber(s, x), x).toEqual({ ok: true });
     expect(checkNumber(s, "245000")).toEqual({ ok: false, fix: "管理費も 足しましょう。" });
@@ -64,7 +69,6 @@ describe("部屋を 借りる（heya）", () => {
       expect([yen("yachin"), yen("kanrihi")], p.name).toEqual([p.rent, p.kanri]);
       expect(v.title).toBe(`${p.name}（${p.type}）`);
       expect(v.sub).toBe(`家賃 ${p.rent.toLocaleString("ja-JP")}円`);
-      expect(sheetTotal(v)).toBe(stepOf(mode, "gokei", "number").answer);
       expect(sheetTotal(v) / p.rent).toBe(stepOf(mode, "kagetsu", "number").answer);
     }
   });

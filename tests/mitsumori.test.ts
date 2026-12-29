@@ -16,12 +16,6 @@ import { judgeRenrakuRule, judgeSpokenRule, tellItem } from "../src/lib/renraku"
 
 /** 受託：見積もり（docs/design/19_案件の構成.md §20）。日数・金額の 計算と、書く 所の 判定。 */
 
-const answerOf = (work: string, step: string): number => {
-  const s = marineWork(work)!.steps.find((x) => x.id === step)!;
-  if (s.kind !== "number") throw new Error("number では ない");
-  return s.answer;
-};
-
 describe("日数と 金額（案A）", () => {
   const a = planOf("a");
   it("作る 60日 → 管理 12・設計 9・テスト 12 → 93日 → 4,650,000円", () => {
@@ -41,7 +35,9 @@ describe("日数と 金額（案A）", () => {
     expect(w!.kind === "show" && `${w!.lead}${w!.text}`).toMatch(
       new RegExp(`${a.make}日.*${a.all}日`),
     );
-    expect(answerOf("kingaku", "yen")).toBe(a.yen);
+    // 金額は 問わずに 見せる（電卓の 計算は 仕事の 力に ならない。2026-12-28）
+    const yen = marineWork("kingaku")!.steps[1]!;
+    expect(yen.kind === "show" && yen.text).toContain(a.yen.toLocaleString("ja-JP"));
   });
   it("カードで 決まった 日数は、表の 日数と 同じ", () => {
     for (const r of MARINE.poker.rounds)

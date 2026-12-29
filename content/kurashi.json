@@ -538,26 +538,11 @@
       "title": "荷物の お問い合わせ",
       "steps": [
         {
-          "kind": "pick",
+          "kind": "show",
           "id": "doko",
-          "lead": "箱の 知らせを 読みましょう。",
+          "lead": "箱の 知らせを 見ましょう。",
           "doc": "ems-jokyo",
-          "targets": [
-            {
-              "ask": "箱は、今 どこに ありますか。",
-              "row": "kh",
-              "ok": "正解です！ カンボジアに 着きました！",
-              "fix": "不正解。「今」と 書いて ある 行を 見ましょう。"
-            }
-          ],
-          "ladder": {
-            "words": ["tsuku-arrive"],
-            "look": {
-              "target": "kurashi-doc",
-              "text": "表の いちばん 上を 見ましょう。"
-            },
-            "near": "上が いちばん 新しい 知らせです。"
-          }
+          "text": "いちばん 上が、いちばん 新しい 知らせです。"
         }
       ]
     },
@@ -595,28 +580,6 @@
       "icon": "🚆",
       "title": "電車の お知らせを 読む",
       "steps": [
-        {
-          "kind": "pick",
-          "id": "kanosei",
-          "lead": "スマホに お知らせが 来ました。",
-          "doc": "taifu-oshirase",
-          "targets": [
-            {
-              "ask": "あしたの 朝、電車は どう なりますか。",
-              "row": "tomaru",
-              "ok": "正解です！ 止まる かもしれません。",
-              "fix": "不正解。「あしたの 朝」と 書いて ある 行を 見ましょう。"
-            }
-          ],
-          "ladder": {
-            "words": ["tomaru"],
-            "look": {
-              "target": "kurashi-doc",
-              "text": "お知らせの 大きい 字を 見ましょう。"
-            },
-            "near": "「かもしれません」と 書いて ある 行です。"
-          }
-        },
         {
           "kind": "quiz",
           "id": "imi",
