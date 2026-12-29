@@ -118,7 +118,7 @@ export function ChatRow({
 }) {
   return (
     <div
-      className={`-mx-3 flex items-start gap-3 px-3 py-2 hover:bg-[#f6f3ea] sm:-mx-5 sm:px-5 ${pop ? "pop" : ""}`}
+      className={`-mx-3 flex items-start gap-3 px-3 py-2 hover:bg-[#f6f3ea] ${pop ? "pop" : ""}`}
       data-testid={testid}
     >
       {icon ?? <Avatar who={who} square />}
@@ -154,6 +154,7 @@ const useStamps = create<{
       return { mine: { ...mine, [id]: next } };
     }),
 }));
+const showWhole = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: "nearest" });
 const STAMPS = ["👍", "🙏", "👀", "✅"] as const;
 
 /** 発言の 下の スタンプ。「＋」を 押すと 4つから 選べて、もう 一度 押すと 消える。 */
@@ -171,7 +172,7 @@ export function Stamps({
   const [open, setOpen] = useState(false);
   const shown = [...others.map((o) => o.emoji), ...mine].filter((e, i, l) => l.indexOf(e) === i);
   const chip =
-    "inline-flex min-h-9 items-center gap-1.5 rounded-full border-2 px-2.5 text-base font-extrabold phone:min-h-11";
+    "inline-flex min-h-[2.75rem] items-center gap-1.5 rounded-full border-2 px-2.5 text-base font-extrabold";
   return (
     <div className="mt-1.5 flex flex-wrap items-center gap-1.5" data-testid={testid}>
       {shown.map((e) => {
@@ -213,7 +214,11 @@ export function Stamps({
         </span>
       </button>
       {open && (
-        <span className="pop inline-flex gap-1 rounded-full bg-white px-1.5 py-0.5 shadow-[var(--lift-s)]">
+        // 読む 所の いちばん 下で 押した ときも、選ぶ 列が 見える 所まで 動かす
+        <span
+          ref={showWhole}
+          className="pop inline-flex scroll-mb-14 gap-1 rounded-full bg-white px-1.5 py-0.5 shadow-[var(--lift-s)]"
+        >
           {STAMPS.map((e) => (
             <button
               key={e}

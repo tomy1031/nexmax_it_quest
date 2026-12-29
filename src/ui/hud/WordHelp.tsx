@@ -2,16 +2,21 @@ import { useEffect, useState } from "react";
 import { findGloss } from "@/lib/gloss";
 import { useGame, useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
-import { useView } from "@/lib/viewport";
+import { useView, viewNow } from "@/lib/viewport";
 import { usePlay } from "@/stages/play-store";
 import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
+
+/** ほかの 物が 画面を 使って いる 間。 */
+const busyWith = (s: ReturnType<typeof usePlay.getState>): boolean =>
+  Boolean(s.panel || s.choice || s.wordPreview || s.lock || s.tip);
 
 /**
  * 「点線の ことばは、押すと 絵と 意味が 出ます。」の 案内。はじめての 1回だけ（tomy さん 2026-12-28）。
  * 押せる ことばが ある セリフに はじめて なった とき、その セリフの 間だけ 出す。
  * 出した 時に「もう 見た」と 覚えるので、つぎの セリフ・つぎの ステージ・開き直した あとは 出ない。
- * もう ことばを 押した ことが ある 人・ステージを 終わった ことが ある 人には、はじめから 出さない。
+ * ステージを 終わった ことが ある 人には、はじめから 出さない。
+ * 「今日の ことば」の 予告で カードを 押したのは 数えない（セリフの 点線を まだ 見て いない）。
  */
 export function WordHelp() {
   const line = usePlay((s) => s.line);
@@ -23,14 +28,14 @@ export function WordHelp() {
       setActive(false);
       if (!seen()) useSettings.getState().setSettings({ wordHelpSeen: true });
     };
-    const { stages, words } = useGame.getState();
-    if (Object.keys(words).length > 0 || Object.values(stages).some((x) => x.cleared)) done();
+    if (Object.values(useGame.getState().stages).some((x) => x.cleared)) done();
     if (seen()) return;
     return usePlay.subscribe((s, prev) => {
-      if (s.wordCard && !prev.wordCard) return done();
+      if (s.line && s.wordCard && !prev.wordCard) return done();
       if (s.line === prev.line) return;
       if (seen()) return setActive(false);
-      if (!s.line || findGloss(s.line.text).length === 0) return;
+      if (!s.line || findGloss(s.line.text).length === 0 || (viewNow().phone && busyWith(s)))
+        return;
       done();
       setActive(true);
     });
@@ -38,7 +43,7 @@ export function WordHelp() {
 
   // スマホでは パネルや 選択肢が 画面を ほとんど 使うので、うしろに 半分 見えない ように しまう
   const { phone } = useView();
-  const busy = usePlay((s) => Boolean(s.panel || s.choice || s.wordPreview || s.lock || s.tip));
+  const busy = usePlay(busyWith);
 
   if (!active || !line || (phone && busy)) return null;
   return (

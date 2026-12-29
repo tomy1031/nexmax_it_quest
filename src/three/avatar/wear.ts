@@ -74,6 +74,8 @@ export function bottomStyleOf(cfg: AvatarConfig): BottomStyle {
  * ネクタイの 色が 上着と 同じ なら えりを 開き、ちがう 色なら その 色の 小さい スカーフ。 */
 export function suitNeckOf(cfg: AvatarConfig): SuitNeck {
   const own = known("suitNeck", cfg.suitNeck);
+  // えりなしの 上着は「なし」が もう 丸い 首
+  if (own === "inner" && cfg.suitStyle === "noCollar") return "open";
   if (own) return own;
   if (cfg.figure !== "f") return "tie";
   if (cfg.neckwear && cfg.neckwear !== "none") return "open";

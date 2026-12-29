@@ -573,7 +573,7 @@ function chest(a: PartArgs, low: number): BufferGeometry[] {
     case "inner":
       return [
         neck(t, skin),
-        nape(t, skin),
+        nape(t, skin, 0.002),
         bib(t, skin, 0.545, 0.024),
         roundInner(t, shirt, low - 0.004),
       ];
@@ -947,7 +947,7 @@ function noCollar(a: PartArgs): Piece[] {
         ]),
   ];
   const inside: BufferGeometry[] =
-    look === "open" || look === "inner"
+    look === "open"
       ? [
           neck(t, skin),
           nape(t, skin, 0.002),

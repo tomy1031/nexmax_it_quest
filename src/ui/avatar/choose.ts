@@ -38,6 +38,8 @@ export function choicesOf<K extends PartKind>(k: K, look: Look, group?: string):
   const all = idsOf(k, look.figure, group);
   // 「なし」は いつも 先頭（スーツの 首もとの「なし」は open）
   if (k === "suitNeck") all.sort((a, b) => Number(b === "open") - Number(a === "open"));
+  // えりなしの 上着は、「まるい 首」が「なし」と 同じ 形に なる
+  if (k === "suitNeck" && look.suitStyle === "noCollar") return all.filter((id) => id !== "inner");
   if (!kind) return all;
   const seen = all.filter(
     (id) =>

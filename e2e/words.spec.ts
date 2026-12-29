@@ -105,6 +105,55 @@ test("ことばを 押すと 絵と 意味が 出て、ことばノートに 入
   expect(errors).toEqual([]);
 });
 
+test("点線の ことばの 案内は、予告の カードを 押した あとの はじめの セリフで 1回だけ 出る", async ({
+  page,
+}) => {
+  test.setTimeout(3 * 60 * 1000);
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "nexmax-it-quest:settings",
+      JSON.stringify({ state: { sound: false, furigana: true, quality: "low" }, version: 1 }),
+    );
+    localStorage.setItem(
+      "nexmax-it-quest:game",
+      JSON.stringify({
+        state: { profile: { name: "ソク ピセット", nickname: "ソク", hasPhoto: false } },
+        version: 3,
+      }),
+    );
+  });
+  await page.goto("/stage/stage1?fast=1&from=s00-yoru");
+  // 日付と 時間の 札
+  await page.getByTestId("time-card-next").click({ timeout: 60_000 });
+  // 学生と 同じ ように、予告の カードを 1まいずつ 押して 印を 付ける
+  const preview = page.getByTestId("word-preview");
+  await expect(preview).toBeVisible({ timeout: 60_000 });
+  const cards = preview.locator('[data-testid^="word-preview-card-"]');
+  for (let i = 0; i < (await cards.count()); i += 1) {
+    await cards.nth(i).click();
+    await page.getByTestId("word-card-know").click();
+    await expect(page.getByTestId("word-card")).toHaveCount(0);
+  }
+  await page.getByTestId("word-preview-go").click();
+  await expect(preview).toHaveCount(0);
+
+  const help = page.getByTestId("word-help");
+  const words = page.getByTestId("dialogue").getByTestId("gloss-word");
+  await expect(words.first()).toBeVisible({ timeout: 20_000 });
+  await expect(help).toBeVisible();
+  // つぎの セリフからは 出ない
+  let more = 0;
+  for (let i = 0; i < 12 && more < 2; i += 1) {
+    const before = (await play(page)).line?.text;
+    await quest(page, "advance");
+    await expect.poll(async () => (await play(page)).line?.text).not.toBe(before);
+    await expect(help).toHaveCount(0);
+    if ((await play(page)).line && (await words.count()) > 0) more += 1;
+  }
+  expect(more).toBe(2);
+});
+
 test("ことばノートから ことば テストを して、正解に ★が 付く", async ({ page }) => {
   test.setTimeout(3 * 60 * 1000);
   const errors: string[] = [];

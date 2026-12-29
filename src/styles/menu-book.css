@@ -16,7 +16,7 @@
   --font: 23;
   --gap: 14;
   --over: 12;
-  --mate: 172;
+  --mate: 130;
   position: relative;
   width: calc(1156 * var(--u));
   height: calc(640 * var(--u));
@@ -24,9 +24,9 @@
   color: var(--ink);
   line-height: 1;
 }
-/* 開いて いる 間は、上の ボタンや セリフを 見せない（手帳の うしろに 重なって 見える ため） */
+/* 開いて いる 間は、上の ボタンや セリフを しまう（手帳の うしろに 重なって 見える ため。Tab でも 行かない） */
 .hud-root > :has(~ .mbook-veil) {
-  opacity: 0;
+  visibility: hidden;
 }
 
 /* 表紙: 布の 地と 1本の ぬい目 */
@@ -327,20 +327,21 @@
 }
 .mbook-mate {
   position: absolute;
-  right: 3%;
+  right: 0;
   bottom: 0;
   width: 39%;
   height: calc(100% + 6 * var(--u));
-  overflow: hidden;
+  /* 切るのは 下だけ（耳と ふる 手を 切らない） */
+  clip-path: inset(-60% -60% 0);
 }
 .mbook-mate img {
   position: absolute;
+  right: 0;
   bottom: 0;
-  left: 50%;
   width: auto;
   height: min(calc(var(--mate) * var(--u)), 170%);
   max-width: none;
-  translate: -50% 36%;
+  translate: 0 36%;
 }
 .mbook-tape {
   position: absolute;
@@ -529,17 +530,24 @@
   line-height: 1.7;
 }
 
+/* 字を 大きく した せまい PC では、ひとことを ボタンの 下へ 送る */
+html:not([data-phone]) .mbook-skip {
+  flex-wrap: wrap;
+}
+html:not([data-phone]) .mbook-skip > span {
+  flex: 1 1 8em;
+}
 html[data-phone] .mbook-skip {
-  margin-top: 9px;
-  padding: 6px 8px 3px;
+  margin-top: 7px;
+  padding: 4px 8px 1px;
   flex-direction: column;
   align-items: stretch;
-  gap: 5px;
+  gap: 3px;
   font-size: 11px;
   text-align: center;
 }
 html[data-phone] .mbook-skip > button {
-  min-height: 2.75rem;
+  min-height: 44px;
   padding: 0 0.5rem;
   font-size: 13px;
 }
@@ -564,7 +572,7 @@ html[data-shape="tall"] .mbook {
   --font: 18;
   --gap: 8;
   --over: 8;
-  --mate: 116;
+  --mate: 86;
   width: min(calc(100vw - var(--safe-l) - var(--safe-r) - 16px), calc(440 * var(--u)));
   height: calc(782 * var(--u));
   max-height: calc(var(--app-h) - var(--safe-t) - var(--safe-b) - 44px);
@@ -586,7 +594,7 @@ html[data-shape="tall"] .mbook-title {
   left: calc(10 * var(--u));
   padding: calc(8 * var(--u)) calc(16 * var(--u));
   border-width: calc(3 * var(--u));
-  font-size: calc(16 * var(--u) + var(--tx));
+  font-size: max(11px, calc(16 * var(--u) + var(--tx)));
 }
 html[data-shape="tall"] .mbook-pages {
   inset: calc(10 * var(--u));
@@ -754,6 +762,7 @@ html[data-shape="tall"] .mbook-cards.is-me {
 }
 html[data-shape="tall"] .mbook-cards > .is-quit {
   --font: 14.5;
+  --tx: 0px;
 }
 html[data-shape="tall"] .is-me > .mbook-card {
   padding: calc(3.5 * var(--u));
@@ -780,6 +789,16 @@ html[data-shape="tall"] .is-quit small {
   font-size: max(11px, calc(12 * var(--u) + var(--tx) * 0.6));
   line-height: 1.85;
 }
+/* 「ここを とばす」が ある ときも、全部の カードを 1画面に 入れる */
+html[data-shape="tall"] .mbook-pages:has(.mbook-skip) .is-work {
+  grid-template-rows: minmax(calc(84 * var(--u)), 1.1fr) minmax(calc(74 * var(--u)), 1fr);
+}
+html[data-shape="tall"] .mbook-pages:has(.mbook-skip) .is-coll {
+  grid-template-rows: repeat(2, minmax(calc(74 * var(--u)), 1fr));
+}
+html[data-shape="tall"] .mbook-pages:has(.mbook-skip) .mbook-page > .mbook-head {
+  margin: calc(5 * var(--u)) 0 calc(9 * var(--u));
+}
 html[data-shape="tall"] .mbook-close {
   top: calc(-16 * var(--u));
   right: -4px;
@@ -798,7 +817,7 @@ html[data-shape="low"] .mbook {
   --font: 17;
   --gap: 9;
   --over: 7;
-  --mate: 112;
+  --mate: 90;
   width: calc(792 * var(--u));
   height: calc(366 * var(--u));
   margin-top: calc(6 * var(--u));
@@ -858,7 +877,7 @@ html[data-shape="low"] .mbook-time {
 }
 html[data-shape="low"] .mbook-date {
   padding-bottom: calc(2 * var(--u));
-  font-size: calc(15 * var(--u) + var(--tx));
+  font-size: max(11px, calc(15 * var(--u) + var(--tx)));
 }
 html[data-shape="low"] .mbook-head {
   height: calc(max(22px, 24 * var(--u)) + var(--tx) * 1.4);

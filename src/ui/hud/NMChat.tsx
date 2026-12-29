@@ -126,7 +126,13 @@ export function NMChat({
   const current = channels.find((c) => c.id === channel);
   /** はじめて 読む お知らせ（上に「未読」の 線を 出す）。 */
   const fresh = mode === "onboarding" && !postItem;
-  const members = [...new Set(["hendy", ...(current?.messages ?? []).map((m) => m.from), "me"])];
+  // 送った あとに 返事や スタンプを する 人も、はじめから 数に 入れる
+  const answering =
+    postItem && postItem.channel === channel
+      ? [...postItem.replies.map((r) => r.who), ...postItem.reactions.flatMap((r) => r.who)]
+      : [];
+  const talked = (current?.messages ?? []).map((m) => m.from);
+  const members = [...new Set(["hendy", ...talked, ...answering, "me"])];
   const mustName = channels.find((c) => c.id === must)?.name ?? must;
   const showReadHint = mode === "onboarding" && !postItem && !read;
   const vars = { nickname, date: dateJa(gameDate()) };
@@ -161,7 +167,7 @@ export function NMChat({
         </span>
       </div>
       {/* 左の 列（濃い 地に「# チャンネル」。いま 開いて いる 所だけ 白い 札） */}
-      <ChatSide className="low:w-[17rem] low:p-2 flex min-h-0 min-w-0 shrink-0 flex-col gap-1 p-2 sm:w-60 sm:gap-1.5 sm:px-2.5 sm:py-3.5">
+      <ChatSide className="low:w-[15rem] low:p-2 flex min-h-0 min-w-0 shrink-0 flex-col gap-1 p-2 sm:w-60 sm:gap-1.5 sm:px-2.5 sm:py-3.5">
         <div className="flex items-center gap-2 px-2 sm:mb-1 sm:border-b-2 sm:border-white/15 sm:pb-2.5">
           <img
             src={`${BASE}img/ui/menu-chat.webp`}
@@ -415,7 +421,12 @@ export function NMChat({
                   <RubyText text={t("renraku.post.sent")} />
                 </span>
               ) : (
-                mode === "onboarding" && <RubyText text={t("chat.readDone")} />
+                mode === "onboarding" && (
+                  // スマホの 横は 高さが ない ので、読む 所を 広く する
+                  <span className="low:hidden">
+                    <RubyText text={t("chat.readDone")} />
+                  </span>
+                )
               )}
             </span>
             <button

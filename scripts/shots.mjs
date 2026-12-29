@@ -7,7 +7,7 @@
  * scripts/shot-outputs.json に「id → 保存先・大きさ（ピクセル）」を書くと、そこへ保存する。
  *
  * 使い方: 開発サーバー（npm run dev）を立ててから `npm run shots`。別の URL なら `npm run shots -- http://localhost:5174`。
- * 一部だけ撮るときは、id をカンマでつなげて足す: `npm run shots -- http://localhost:5173 yamamoto,listening-jikan`
+ * 一部だけ撮るときは、id をカンマでつなげて足す: `npm run shots -- http://localhost:5173 matsui,listening-jikan`
  * 絵を作り直したいときは、src/app/shots.tsx の角度や中身を直してから、もう一度実行する。
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";

@@ -173,6 +173,12 @@ describe("着がえ: 部品の はじめの 色と、学生が 選んだ 色", (
 
   it("「なし」は いつも 先頭", () => {
     expect(choicesOf("suitNeck", wearing({ outfit: "suit" }))[0]).toBe("open");
+    // えりなしの 上着では「まるい 首」は「なし」と 同じ 形なので、カードを 出さない
+    const inner = { outfit: "suit", figure: "f", suitNeck: "inner" } as const;
+    expect(choicesOf("suitNeck", wearing(inner))).toContain("inner");
+    expect(choicesOf("suitNeck", wearing({ ...inner, suitStyle: "noCollar" }))).not.toContain(
+      "inner",
+    );
     for (const k of ["hat", "neckwear", "topMark", "beard"] as const)
       expect(choicesOf(k, base)[0]).toBe("none");
   });
