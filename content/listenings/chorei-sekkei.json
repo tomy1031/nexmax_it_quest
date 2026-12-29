@@ -105,93 +105,20 @@
         "en": "(business) meeting"
       }
     ],
-    "questions": [
-      {
-        "question": "ヘンディさんは、金曜日に 何を しましたか。",
-        "line": 2,
-        "picture": {
-          "options": [
-            {
-              "id": "sekkei",
-              "label": "設計書を 書く",
-              "icons": ["📐", "📝"]
-            },
-            {
-              "id": "miseru",
-              "label": "写真を 見せる",
-              "icons": ["🖼️", "🤝"]
-            },
-            {
-              "id": "ticket",
-              "label": "予約の チケットを 作る",
-              "icons": ["🎫", "✍️"]
-            }
-          ],
-          "answer": "ticket"
-        }
-      },
-      {
-        "question": "あなたは、今日 何を しますか。",
-        "line": 3,
-        "picture": {
-          "options": [
-            {
-              "id": "sekkei",
-              "label": "設計書を 書く",
-              "icons": ["📐", "📝"]
-            },
-            {
-              "id": "ticket",
-              "label": "予約の チケットを 作る",
-              "icons": ["🎫", "✍️"]
-            },
-            {
-              "id": "miseru",
-              "label": "写真を 見せる",
-              "icons": ["🖼️", "🤝"]
-            }
-          ],
-          "answer": "sekkei"
-        }
-      },
-      {
-        "question": "何を 使って 書きますか。",
-        "line": 4,
-        "picture": {
-          "options": [
-            {
-              "id": "shashin",
-              "label": "写真",
-              "icons": ["📷"]
-            },
-            {
-              "id": "card",
-              "label": "打ち合わせの カード",
-              "icons": ["🗂️"]
-            },
-            {
-              "id": "ongaku",
-              "label": "音楽",
-              "icons": ["🎵"]
-            }
-          ],
-          "answer": "card"
-        }
-      }
-    ],
+    "questions": [],
     "actions": [
       {
-        "question": "表に、時間が ありません。どう しますか。",
+        "question": "表に、予約できる 時間が まだ ありません。どう しますか。",
         "options": [
           {
-            "text": "好きな 時間を 書く。"
+            "text": "ほかの 店の 時間を 見て、書く。"
           },
           {
             "text": "小川店長に 聞く。",
             "correct": true
           },
           {
-            "text": "何も 言わないで 作る。"
+            "text": "ヘンディさんに 決めて もらう。"
           }
         ],
         "ok": "正解です。足りない 所は、聞いて 決めます。",

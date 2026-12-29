@@ -99,19 +99,7 @@
           "prompt": "なぜ、元気な 人も 行くと 思いますか。",
           "options": [
             {
-              "text": "会社を 休めるから",
-              "correct": true,
-              "then": [
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "text": "休みの 日では ありません。仕事の 日です。",
-                  "pose": "listen"
-                }
-              ]
-            },
-            {
-              "text": "病気を 早く 見つけるから",
+              "text": "病気を 早く 見つけたいから",
               "correct": true,
               "then": [
                 {
@@ -746,7 +734,7 @@
               ]
             },
             {
-              "text": "こわいから、見ない",
+              "text": "こわくて、だれにも 言えない",
               "correct": true,
               "then": [
                 {

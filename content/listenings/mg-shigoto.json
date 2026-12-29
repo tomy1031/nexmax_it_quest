@@ -136,32 +136,7 @@
         "en": "adding up the numbers"
       }
     ],
-    "questions": [
-      {
-        "question": "森本さんは、どう したいですか。",
-        "line": 7,
-        "picture": {
-          "options": [
-            {
-              "id": "a",
-              "label": "手で 写さないで、速く 集計する",
-              "icons": ["✍️", "❌", "➡️", "⚡"]
-            },
-            {
-              "id": "b",
-              "label": "もっと たくさん 写す",
-              "icons": ["✍️", "✍️", "✍️"]
-            },
-            {
-              "id": "c",
-              "label": "人を ふやす",
-              "icons": ["👷", "➕", "👷"]
-            }
-          ],
-          "answer": "a"
-        }
-      }
-    ],
+    "questions": [],
     "actions": []
   },
   "memo": {

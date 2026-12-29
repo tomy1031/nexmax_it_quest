@@ -110,80 +110,7 @@
         "en": "reason"
       }
     ],
-    "questions": [
-      {
-        "question": "報告で、はじめに 何を 言いますか。",
-        "line": 1,
-        "picture": {
-          "options": [
-            {
-              "id": "riyu",
-              "label": "理由",
-              "icons": ["❓", "💭"]
-            },
-            {
-              "id": "aisatsu",
-              "label": "長い あいさつ",
-              "icons": ["👋", "💬"]
-            },
-            {
-              "id": "kekka",
-              "label": "結果",
-              "icons": ["📋", "✅"]
-            }
-          ],
-          "answer": "kekka"
-        }
-      },
-      {
-        "question": "いちばん 早く 言うのは、どんな ことですか。",
-        "line": 2,
-        "picture": {
-          "options": [
-            {
-              "id": "warui",
-              "label": "悪い こと",
-              "icons": ["🐛", "😱"]
-            },
-            {
-              "id": "yoi",
-              "label": "良かった こと",
-              "icons": ["🎉", "😊"]
-            },
-            {
-              "id": "shumatsu",
-              "label": "週末の こと",
-              "icons": ["🏖️", "😎"]
-            }
-          ],
-          "answer": "warui"
-        }
-      },
-      {
-        "question": "相談は、いつ しますか。",
-        "line": 5,
-        "picture": {
-          "options": [
-            {
-              "id": "ato",
-              "label": "決めた あと",
-              "icons": ["✅", "➡️", "💬"]
-            },
-            {
-              "id": "mae",
-              "label": "決める 前",
-              "icons": ["💬", "➡️", "✅"]
-            },
-            {
-              "id": "shinai",
-              "label": "しない",
-              "icons": ["🤐", "➡️", "✅"]
-            }
-          ],
-          "answer": "mae"
-        }
-      }
-    ],
+    "questions": [],
     "actions": [
       {
         "question": "バグを 見つけました。まだ 直せません。どう しますか。",
@@ -196,7 +123,7 @@
             "correct": true
           },
           {
-            "text": "来週の 朝礼で 報告します。"
+            "text": "明日の 朝礼で、報告します。"
           }
         ],
         "ok": "正解です。悪い ことは、いちばん 早く 言います。",
@@ -210,10 +137,10 @@
             "correct": true
           },
           {
-            "text": "「どう したら いいですか。」"
+            "text": "「AかBか、分かりません。決めて ください。」"
           },
           {
-            "text": "「Aに 決めました。」"
+            "text": "「Aに 決めました。もう 始めて います。」"
           }
         ],
         "ok": "正解です。自分の 考えも、いっしょに 言いましたね。",

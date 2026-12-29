@@ -93,32 +93,7 @@
         "en": "secret"
       }
     ],
-    "questions": [
-      {
-        "question": "お客さまは、どう 思って いますか。",
-        "line": 1,
-        "picture": {
-          "options": [
-            {
-              "id": "okoru",
-              "label": "お客さまが 怒る",
-              "icons": ["🏬", "😠"]
-            },
-            {
-              "id": "komaru",
-              "label": "お客さまが 困る",
-              "icons": ["🏬", "😟"]
-            },
-            {
-              "id": "yorokobu",
-              "label": "お客さまが 喜ぶ",
-              "icons": ["🏬", "😊"]
-            }
-          ],
-          "answer": "yorokobu"
-        }
-      }
-    ],
+    "questions": [],
     "actions": []
   },
   "memo": {

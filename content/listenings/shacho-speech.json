@@ -141,56 +141,7 @@
         "en": "trust"
       }
     ],
-    "questions": [
-      {
-        "question": "入社の 日、信頼は どれですか。",
-        "line": 1,
-        "picture": {
-          "options": [
-            {
-              "id": "full",
-              "label": "いっぱいの コップ",
-              "cup": [100]
-            },
-            {
-              "id": "empty",
-              "label": "空の コップ",
-              "cup": [0]
-            },
-            {
-              "id": "half",
-              "label": "半分の コップ",
-              "cup": [50]
-            }
-          ],
-          "answer": "empty"
-        }
-      },
-      {
-        "question": "1分 おくれると、信頼は どう なりますか。",
-        "line": 7,
-        "picture": {
-          "options": [
-            {
-              "id": "up",
-              "label": "ふえる",
-              "cup": [40, 60]
-            },
-            {
-              "id": "same",
-              "label": "かわらない",
-              "cup": [50, 50]
-            },
-            {
-              "id": "down",
-              "label": "へる",
-              "cup": [60, 40]
-            }
-          ],
-          "answer": "down"
-        }
-      }
-    ],
+    "questions": [],
     "actions": []
   },
   "memo": {

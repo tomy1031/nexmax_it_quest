@@ -1,5 +1,13 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { passWordPreview } from "./helpers";
+
+/** 打ち合わせの 前の 見本の 数（教材から 読む）。 */
+const KICKOFF_EXAMPLES = (
+  JSON.parse(
+    readFileSync(new URL("../content/meetings/aoba-kickoff.json", import.meta.url), "utf8"),
+  ) as { lesson: { examples: unknown[] } }
+).lesson.examples.length;
 
 const settingsToggle = (page: Page) => page.getByTestId("settings-dialogue-audio");
 const lineCount = (page: Page) =>
@@ -146,7 +154,7 @@ test("狭い画面で全員が読み上げを切り替え、設定・役割・�
     );
     if (panel.id === "meeting") {
       await page.getByTestId("meeting-lesson-go").click();
-      for (let i = 0; i < 5; i += 1) {
+      for (let i = 0; i < KICKOFF_EXAMPLES; i += 1) {
         await page.getByTestId("meeting-quiz-good").click();
         await page.getByTestId("meeting-quiz-next").click();
       }

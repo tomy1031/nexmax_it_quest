@@ -3905,7 +3905,8 @@ export const listeningLines = z.object({
   cupAt: z.number().int().min(0).optional(),
   /** チャレンジの 言葉（N5 を こえる。ヒントの 札を 出す）。 */
   challenge: z.array(z.object({ word: learnerText, en: z.string() })).default([]),
-  questions: z.array(listenQuestion).min(1).max(4),
+  /** 0問でも よい（聞いて 打つ ことが 中心。仕事に 使わない ことは 聞かない。docs/決まり/ステージの中身.md「問いの基準」）。 */
+  questions: z.array(listenQuestion).max(4),
   actions: z.array(listenAction).default([]),
 });
 export type ListeningLines = z.infer<typeof listeningLines>;

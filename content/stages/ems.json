@@ -137,18 +137,6 @@
           "prompt": "なぜ、スプレーは 送れないと 思いますか。",
           "options": [
             {
-              "text": "ねだんが 高いから",
-              "correct": true,
-              "then": [
-                {
-                  "t": "say",
-                  "who": "nexmax",
-                  "text": "安い スプレーも、送れません。",
-                  "pose": "listen"
-                }
-              ]
-            },
-            {
               "text": "火が つくから",
               "correct": true,
               "then": [

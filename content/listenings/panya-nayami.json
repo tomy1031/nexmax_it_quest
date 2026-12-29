@@ -114,32 +114,7 @@
         "en": "reservation"
       }
     ],
-    "questions": [
-      {
-        "question": "昨日、パンは どう なりましたか。",
-        "line": 2,
-        "picture": {
-          "options": [
-            {
-              "id": "urikire",
-              "label": "全部 売れた",
-              "icons": ["🥐", "➡️", "0️⃣"]
-            },
-            {
-              "id": "nokoru",
-              "label": "残った",
-              "icons": ["🥐", "🥐", "🥐"]
-            },
-            {
-              "id": "kogeru",
-              "label": "こげた",
-              "icons": ["🔥", "🥐"]
-            }
-          ],
-          "answer": "nokoru"
-        }
-      }
-    ],
+    "questions": [],
     "actions": []
   },
   "memo": {

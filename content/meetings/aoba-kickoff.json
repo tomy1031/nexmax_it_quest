@@ -283,22 +283,6 @@
         "good": true,
         "tip": "clear",
         "reason": "正解！ 数字で 確かめて います。"
-      },
-      {
-        "id": "ex-age",
-        "who": "yamada",
-        "text": "社長は、何さいですか。",
-        "good": false,
-        "tip": "need",
-        "reason": "不正解。ページを 作る ために 要らない 質問です。ページに 要る ことを 聞きましょう。"
-      },
-      {
-        "id": "ex-pay",
-        "who": "hendy",
-        "text": "給料は いくらですか。",
-        "good": true,
-        "tip": "need",
-        "reason": "正解！ 働く 人が いちばん 知りたい ことです。"
       }
     ]
   },

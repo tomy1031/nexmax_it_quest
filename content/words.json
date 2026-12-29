@@ -7841,9 +7841,9 @@
       "kind": "work",
       "jlpt": "N1",
       "used": {
-        "text": "パソコンに さしません。総務に 届けます。",
+        "text": "中を 見ないで、総務に 届ける。",
         "where": "情報セキュリティの 研修",
-        "en": "I do not plug it into my computer. I hand it in to General Affairs."
+        "en": "I hand it in to General Affairs without looking inside."
       },
       "example": "分からない ことは 総務に 聞きます。",
       "img": "soumu.webp",
@@ -7995,11 +7995,6 @@
       "en": "to throw away",
       "kind": "life",
       "jlpt": "N4",
-      "used": {
-        "text": "ごみ箱に 捨てる。",
-        "where": "情報セキュリティの 研修",
-        "en": "Throw it in the trash can."
-      },
       "example": "ごみを ごみ箱に 捨てます。",
       "img": "suteru.webp",
       "exampleEn": "I throw trash into the trash can."

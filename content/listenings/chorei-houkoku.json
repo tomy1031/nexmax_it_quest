@@ -98,33 +98,26 @@
         "en": "meeting"
       }
     ],
-    "questions": [
+    "questions": [],
+    "actions": [
       {
-        "question": "りささんは、何に 困って いますか。",
-        "line": 5,
-        "picture": {
-          "options": [
-            {
-              "id": "kagi",
-              "label": "鍵が 無い",
-              "icons": ["🔑", "🙅"]
-            },
-            {
-              "id": "heya",
-              "label": "会議の 部屋が 無い",
-              "icons": ["🚪", "👥", "🙅"]
-            },
-            {
-              "id": "jikan",
-              "label": "時間が 無い",
-              "icons": ["🕒", "🙅"]
-            }
-          ],
-          "answer": "heya"
-        }
+        "question": "りささんを 手伝いたいです。何を しますか。",
+        "options": [
+          {
+            "text": "見積もりを 書く。"
+          },
+          {
+            "text": "空いて いる 部屋を さがす。",
+            "correct": true
+          },
+          {
+            "text": "お客さまに 会いに 行く。"
+          }
+        ],
+        "ok": "正解です。困って いる ことが 分かると、手伝えます。",
+        "ng": "不正解です。りささんは、会議の 部屋が 無くて 困って います。"
       }
-    ],
-    "actions": []
+    ]
   },
   "memo": {
     "id": "kiku-chorei-houkoku",

@@ -93,32 +93,7 @@
         "en": "story"
       }
     ],
-    "questions": [
-      {
-        "question": "チケットを 買うと、どう なりますか。",
-        "line": 4,
-        "picture": {
-          "options": [
-            {
-              "id": "chizu",
-              "label": "地図が 開く",
-              "icons": ["🎫", "➡️", "🗺️"]
-            },
-            {
-              "id": "doa",
-              "label": "ドアが 開く",
-              "icons": ["🎫", "➡️", "🚪"]
-            },
-            {
-              "id": "uta",
-              "label": "歌が 始まる",
-              "icons": ["🎫", "➡️", "🎵"]
-            }
-          ],
-          "answer": "chizu"
-        }
-      }
-    ],
+    "questions": [],
     "actions": []
   },
   "memo": {
