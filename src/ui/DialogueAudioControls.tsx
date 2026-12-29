@@ -85,12 +85,12 @@ export function DialogueAudioButton() {
         data-dialogue-audio-control=""
         data-testid="hud-dialogue-audio"
         onClick={() => setEnabled(!enabled)}
-        className={`inline-flex h-11 shrink-0 items-center gap-1 rounded-full border-2 border-white px-2 py-0 font-extrabold whitespace-nowrap shadow-[var(--lift-s)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e5f9b] max-[359px]:px-1.5 sm:gap-1.5 sm:px-2.5 ${enabled ? "bg-[#d8f3e3] text-[#075338]" : "bg-[#fffaeb] text-[#523b2f]"}`}
+        className={`narrow:px-1.5 inline-flex h-11 shrink-0 items-center gap-1 rounded-full border-2 border-white px-2 py-0 font-extrabold whitespace-nowrap shadow-[var(--lift-s)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e5f9b] sm:gap-1.5 sm:px-2.5 ${enabled ? "bg-[#d8f3e3] text-[#075338]" : "bg-[#fffaeb] text-[#523b2f]"}`}
       >
         <svg
           aria-hidden="true"
           // ふりがなの 分だけ 漢字が 下に 寄るので、印も 漢字の 高さに そろえる。いちばん せまい スマホ（320）では 印を 省いて 1段に おさめる
-          className="relative top-[0.15em] max-[359px]:hidden"
+          className="narrow:hidden relative top-[0.15em]"
           width="16"
           height="16"
           viewBox="0 0 24 24"
@@ -130,7 +130,7 @@ export function DialogueAudioButton() {
         data-testid="hud-speak-speed"
         data-speed={speakSpeed}
         onClick={() => setSettings({ speakSpeed: nextSpeakSpeed(speakSpeed) })}
-        className="inline-flex h-11 shrink-0 items-center justify-center rounded-full border border-[#235d6e] bg-[#235d6e] px-2 py-1 text-xs font-black whitespace-nowrap text-white shadow-md hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e5f9b] max-[359px]:px-1.5 sm:px-2.5"
+        className="narrow:px-1.5 inline-flex h-11 shrink-0 items-center justify-center rounded-full border border-[#235d6e] bg-[#235d6e] px-2 py-1 text-xs font-black whitespace-nowrap text-white shadow-md hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e5f9b] sm:px-2.5"
       >
         {formatSpeed(speakSpeed)}
       </button>

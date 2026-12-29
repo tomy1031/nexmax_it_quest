@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { artPart, mergeArt } from "@/factory/art-parts";
 import { block, box, cyl, merge } from "@/factory/kit";
+import { greensGeometry } from "@/factory/office-greens";
 import { wainscot } from "@/factory/room-finish";
 import { put } from "@/stages/life/konbini-parts";
 import type { Layout, Rect, V3 } from "@/three/layout";
@@ -59,6 +60,20 @@ export function postOfficeGeometry(): THREE.BufferGeometry {
     box(PO_W, PO_WALL, 0.12, "#fff6e6", { pos: [0, PO_WALL / 2, PO_BACK - 0.06] }),
     box(0.12, PO_WALL, depth, "#f8f3e8", { pos: [-PO_W / 2 - 0.06, PO_WALL / 2, midZ] }),
     box(0.12, PO_WALL, depth, "#f8f3e8", { pos: [PO_W / 2 + 0.06, PO_WALL / 2, midZ] }),
+    // 窓口の うしろの かべ（うすい 若草色の 板。茶色の 箱と 人が 前に うかんで 見える）と 木の ふち
+    box(PO_W, 1.32, 0.03, "#a9d0b8", { pos: [0, 1.54, PO_BACK + 0.014], surf: null }),
+    ...Array.from({ length: 15 }, (_, i) =>
+      box(0.02, 1.32, 0.012, "#8fbda2", { pos: [-4.2 + i * 0.6, 1.54, PO_BACK + 0.032] }),
+    ),
+    box(PO_W, 0.045, 0.06, "#c99a62", { pos: [0, 2.2, PO_BACK + 0.03] }),
+    // うしろの たなの 上の 緑
+    greensGeometry(
+      [
+        { p: [-2.42, 0.9, PO_BACK + 0.24], s: 0.5, kind: "palm", far: true },
+        { p: [2.45, 0.9, PO_BACK + 0.24], s: 0.5, kind: "leafy", far: true },
+      ],
+      true,
+    ),
     // かべの 赤い 帯
     box(PO_W, 0.16, 0.02, PO_RED, { pos: [0, 2.3, PO_BACK + 0.012] }),
     // 入口の かべ（ドアの 上と わき）
@@ -90,9 +105,9 @@ export function postOfficeGeometry(): THREE.BufferGeometry {
       ] as const
     ).flatMap(([x, w, h, y, cell]) => carton([x, y, PO_BACK + 0.24], [w, h, 0.32], cell)),
     // 切手の 絵の 額（いちばん 右の 札の となり。札の 字に かさならない 所）
-    box(0.76, 1.06, 0.03, "#e0b27a", { pos: [3.72, 1.8, PO_BACK + 0.016] }),
+    box(0.76, 1.06, 0.03, "#e0b27a", { pos: [3.72, 1.8, PO_BACK + 0.046] }),
     artPart("stamp-sheet", {
-      at: [3.72, 1.8, PO_BACK + 0.034],
+      at: [3.72, 1.8, PO_BACK + 0.064],
       size: [0.66, 0.97],
       crop: [0.575, 0, 1, 1],
     }),

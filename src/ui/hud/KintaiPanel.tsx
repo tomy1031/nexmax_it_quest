@@ -149,7 +149,7 @@ function Yomu({ onDone }: { onDone: () => void }) {
   const answered = fb?.ok === true;
   const allDone = answered && last;
   return (
-    <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto px-5 pt-4 pb-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto px-5 pt-4 pb-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       {/* ヒントは 表の 下に 出す（右に 出すと、3つ 開いた とき 答えの ボタンが 画面の 外に 出る） */}
       <div className="flex min-w-0 flex-col gap-3">
         <YamadaTable />
@@ -451,7 +451,7 @@ function Dakoku({ onDone }: { onDone: () => void }) {
     </button>
   );
   return (
-    <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto px-5 pt-4 pb-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto px-5 pt-4 pb-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       {/* 機械の 画面（3D の 機械と 同じ 形） */}
       <div
         className="flex flex-col gap-4 rounded-[2rem] bg-[linear-gradient(#dfe9ea,#b9cdd0)] p-4 shadow-[inset_0_0_0_4px_#ffffff,var(--lift)]"

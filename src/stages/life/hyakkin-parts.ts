@@ -87,14 +87,14 @@ export const CASHIER_LOOK = staff({
   height: 158,
 });
 
-const WALL = "#fdf8f2";
+const WALL = "#fbf1e4";
 const SHELF = "#f6f1ea";
 const STEEL = "#e6eaec";
 const WOOD = "#d9b283";
 /** おくの たなの うしろの 板（うすい ピンク・水色・若草）。 */
-const BACKS = ["#fbd9e2", "#d3eaf6", "#dcefd6"];
+const BACKS = ["#f4b6c6", "#a9d5ec", "#b9dfae"];
 /** 小物の 絵（mise-zakka）の 台紙の 色。 */
-const CARD = ["#fbd3dc", "#cfe8f7", "#fdebb8", "#d3efd6", "#e3d9f6", "#ffdcc2"];
+const CARD = ["#f7b3c4", "#a9d8f2", "#fbd982", "#aee0b4", "#cdbcf0", "#ffc09a"];
 
 /** つるした 小物（横 cols 列・たて rows 列。まん中が 原点。+z を 向く）。 */
 function hung(cols: number, rows: number, seed: number): THREE.BufferGeometry[] {
@@ -229,18 +229,57 @@ function gondola(x: number, seed: number): THREE.BufferGeometry[] {
   return out;
 }
 
+/** 天井の 下の 三角の 旗（ひも 1本ぶん。x0〜x1 に わたして、まん中が 少し たれる）。 */
+function flags(x0: number, x1: number, y: number, z: number): THREE.BufferGeometry[] {
+  const tones = ["#f08aa6", "#6fbfe6", "#ffd257", "#8fd08a", "#b79be8", "#ff9f6b"];
+  const n = Math.round((x1 - x0) / 0.34);
+  const at = (k: number): [number, number] => [
+    x0 + (x1 - x0) * k,
+    y - 0.2 * (1 - (2 * ((k * 2) % 1) - 1) ** 2),
+  ];
+  return Array.from({ length: n }, (_, i) => {
+    const [x, h] = at((i + 0.5) / n);
+    const [ax, ay] = at(i / n);
+    const [bx, by] = at((i + 1) / n);
+    return [
+      paint(new THREE.CylinderGeometry(0.115, 0, 0.21, 3, 1), tones[i % 6]!)
+        .scale(1, 1, 0.12)
+        .translate(x, h - 0.105, z),
+      box(Math.hypot(bx - ax, by - ay), 0.012, 0.012, "#fffaf2", {
+        pos: [(ax + bx) / 2, (ay + by) / 2, z],
+        rot: [0, 0, Math.atan2(by - ay, bx - ax)],
+        round: 0,
+      }),
+    ];
+  }).flat();
+}
+
+/** 店の 前の 花の 箱（ガラスの すぐ 下。歩ける 所の 外）。x は まん中、w は はば。 */
+function flowerBox(x: number, w: number): THREE.BufferGeometry[] {
+  const z = FRONT_Z + 0.24;
+  const n = Math.round(w / 0.25);
+  return [
+    box(w, 0.26, 0.26, "#fbeef0", { pos: [x, 0.13, z] }),
+    box(w + 0.05, 0.05, 0.31, "#d9b283", { pos: [x, 0.27, z] }),
+    ...Array.from({ length: n }, (_, i) =>
+      [0, Math.PI / 2].map((turn) =>
+        artPart("flower-bunch", {
+          at: [x - w / 2 + (w * (i + 0.5)) / n, 0.44, z + (i % 2 ? 0.03 : -0.03)],
+          size: [0.42, 0.42],
+          yaw: 0.4 + (i % 3) * 0.3 + turn,
+          cell: 1 + ((i >> 1) % 2),
+        }),
+      ),
+    ).flat(),
+  ];
+}
+
 export function roomGeometry(): THREE.BufferGeometry {
   const l = DOOR_X - DOOR_W / 2;
   const r = DOOR_X + DOOR_W / 2;
   const parts: THREE.BufferGeometry[] = [
-    box(ROOM_W, 0.1, ROOM_D, "#f7f0e6", { pos: [0, -0.05, 0], surf: "stone" }),
-    // ゆかの タイルの 線（50cm）
-    ...Array.from({ length: 17 }, (_, i) =>
-      box(0.012, 0.004, ROOM_D, "#e4d9ca", { pos: [-4 + i * 0.5, 0.002, 0] }),
-    ),
-    ...Array.from({ length: 15 }, (_, i) =>
-      box(ROOM_W, 0.004, 0.012, "#e4d9ca", { pos: [0, 0.002, -3.5 + i * 0.5] }),
-    ),
+    // 床（つやの ある 白い タイルの 絵は ShopFloor）
+    box(ROOM_W, 0.1, ROOM_D, "#e6d6c2", { pos: [0, -0.05, 0], surf: null }),
     // 外の 歩道
     box(ROOM_W + 8, 0.1, 5, "#cfd3d6", { pos: [0, -0.06, 6.5] }),
     // かべ
@@ -256,8 +295,8 @@ export function roomGeometry(): THREE.BufferGeometry {
     block(0.3, 0.14, 0.34, "#3a3f47", { pos: [REGI_X + 0.16, REGI_Y, REGI_Z - 0.62] }),
     cyl(0.014, 0.18, STEEL, { pos: [REGI_X + 0.1, REGI_Y + 0.2, REGI_Z - 0.62] }),
     // 店員さんの 足もとの 台（台の 上に 顔が 出る ように）
-    // 床と 同じ 色の 長い 段（レジの 中の ぜんぶ）
-    block(1.5, CASHIER_POS[1], 2.1, "#f3eadd", { pos: [3.74, 0, 0.7], surf: "stone" }),
+    // うすい さくら色の 長い 段（レジの 中の ぜんぶ）
+    block(1.5, CASHIER_POS[1], 2.1, "#f9dce2", { pos: [3.74, 0, 0.7], surf: null }),
     box(0.03, 0.03, 2.1, WOOD, { pos: [2.99, CASHIER_POS[1] - 0.01, 0.7] }),
     // はんこの たなの 台
     block(0.34, 0.5, 1.8, "#fffaf2", { pos: [HANKO_X + 0.02, 0, HANKO_Z] }),
@@ -286,6 +325,8 @@ export function roomGeometry(): THREE.BufferGeometry {
     // ハンガーを かける 棒（2番の 通路の おく）
     cyl(0.014, 0.95, STEEL, { pos: [AISLE_X[1], 1.42, -3.46], rot: [0, 0, Math.PI / 2] }),
   ];
+  parts.push(...flowerBox(-3.72, 1.35), ...flowerBox(-0.86, 1.2), ...flowerBox(2.75, 1.7));
+  for (const z of [1.7, -0.5]) parts.push(...flags(-4.46, 4.46, 2.93, z));
   for (const s of [-1, 1])
     parts.push(box(0.02, 0.16, ROOM_D, "#f0a5bd", { pos: [s * 4.49, 2.05, 0] }));
   return mergeArt(parts);

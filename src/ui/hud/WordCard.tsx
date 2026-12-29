@@ -64,7 +64,7 @@ function WordCardOverlay({ word }: { word: WordEntry }) {
       }}
     >
       <div
-        className="glass-rainbow pop text-ink relative mt-4 flex max-h-[90vh] w-full max-w-[860px] flex-col overflow-visible rounded-[var(--r-card)] px-4 pt-9 pb-4 sm:px-6"
+        className="glass-rainbow pop text-ink phone:max-h-[calc(var(--app-h)-3.5rem)] low:max-h-[calc(var(--app-h)-2.75rem)] low:pt-6 low:pb-2 phone:px-3 relative mt-4 flex max-h-[90vh] w-full max-w-[860px] flex-col overflow-visible rounded-[var(--r-card)] px-4 pt-9 pb-4 sm:px-6"
         onClick={(e) => e.stopPropagation()}
         data-testid="word-card"
         data-word={word.id}
@@ -83,7 +83,7 @@ function WordCardOverlay({ word }: { word: WordEntry }) {
         <button
           ref={closeRef}
           type="button"
-          className="close-round absolute -top-4 -right-4 z-10"
+          className="close-round phone:-right-1.5 absolute -top-4 -right-4 z-10"
           onClick={() => playActions.closeWord()}
           aria-label={t("hud.close")}
           title={t("hud.close")}
@@ -103,7 +103,7 @@ function WordCardOverlay({ word }: { word: WordEntry }) {
 /** 「知って いる」「知らない」の 2つの ボタン（押した 方に 印）。 */
 export function KnowButtons({ know, onMark }: { know?: boolean; onMark: (know: boolean) => void }) {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-0.5 pb-1">
+    <div className="low:flex-nowrap low:gap-x-3 low:[&_.btn]:py-1 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-0.5 pb-1">
       <div className="flex flex-col items-center">
         <p className="text-cocoa text-sm font-extrabold sm:text-base">
           <RubyText text={t("word.askKnow")} />
@@ -112,10 +112,10 @@ export function KnowButtons({ know, onMark }: { know?: boolean; onMark: (know: b
           Did you know this word?
         </p>
       </div>
-      <div className="flex flex-wrap justify-center gap-4">
+      <div className="phone:min-w-[17rem] phone:flex-1 phone:flex-nowrap phone:gap-2.5 flex flex-wrap justify-center gap-4">
         <button
           type="button"
-          className={`btn btn-primary min-w-[190px] flex-col gap-0 rounded-[1.4rem] px-5 pt-2.5 pb-1.5 text-xl leading-snug ${know === true ? "outline-4 outline-offset-2 outline-[#f2c14e]" : ""}`}
+          className={`btn btn-primary phone:min-w-0 phone:flex-1 phone:px-2 phone:text-lg phone:whitespace-nowrap min-w-[190px] flex-col gap-0 rounded-[1.4rem] px-5 pt-2.5 pb-1.5 text-xl leading-snug ${know === true ? "outline-4 outline-offset-2 outline-[#f2c14e]" : ""}`}
           onClick={() => onMark(true)}
           aria-pressed={know === true}
           data-testid="word-card-know"
@@ -129,7 +129,7 @@ export function KnowButtons({ know, onMark }: { know?: boolean; onMark: (know: b
         </button>
         <button
           type="button"
-          className={`btn btn-sub min-w-[190px] flex-col gap-0 rounded-[1.4rem] px-5 pt-2.5 pb-1.5 text-xl leading-snug ${know === false ? "outline-4 outline-offset-2 outline-[#f2c14e]" : ""}`}
+          className={`btn btn-sub phone:min-w-0 phone:flex-1 phone:px-2 phone:text-lg phone:whitespace-nowrap min-w-[190px] flex-col gap-0 rounded-[1.4rem] px-5 pt-2.5 pb-1.5 text-xl leading-snug ${know === false ? "outline-4 outline-offset-2 outline-[#f2c14e]" : ""}`}
           onClick={() => onMark(false)}
           aria-pressed={know === false}
           data-testid="word-card-dontknow"
@@ -193,15 +193,15 @@ function WordHintsBody({ word, ok }: { word: WordEntry; ok?: boolean }) {
   const showExampleEn = openExampleId === word.id;
 
   return (
-    <div className="flex flex-col items-center gap-x-6 gap-y-3 text-center sm:grid sm:grid-cols-[14rem_minmax(0,1fr)] sm:items-start sm:text-left">
-      <div className="flex justify-center sm:row-span-3 sm:[&>*]:h-56 sm:[&>*]:w-56">
+    <div className="low:grid low:grid-cols-[auto_minmax(0,1fr)] low:gap-x-4 low:gap-y-1.5 low:text-left low:items-start flex flex-col items-center gap-x-6 gap-y-3 text-center sm:grid sm:grid-cols-[14rem_minmax(0,1fr)] sm:items-start sm:text-left">
+      <div className="low:row-span-3 low:[&>*]:h-[min(11rem,38vh)] low:[&>*]:w-[min(11rem,38vh)] flex justify-center sm:row-span-3 sm:[&>*]:h-56 sm:[&>*]:w-56">
         <WordPicture word={word} size="lg" />
       </div>
       <section
-        className="flex flex-col items-center gap-1.5 sm:items-start"
+        className="low:items-start flex flex-col items-center gap-1.5 sm:items-start"
         data-testid="word-reading"
       >
-        <div className="flex flex-wrap items-baseline justify-center gap-x-4 gap-y-1 sm:justify-start">
+        <div className="low:justify-start flex flex-wrap items-baseline justify-center gap-x-4 gap-y-1 sm:justify-start">
           <p className="text-5xl leading-[1.5] font-black">
             <RubyText text={word.word} />
           </p>

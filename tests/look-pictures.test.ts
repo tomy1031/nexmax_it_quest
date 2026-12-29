@@ -3,6 +3,7 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { SURFACE_NAMES } from "@/factory/surface-atlas";
 import {
+  cutBlack,
   cutKey,
   evenSurface,
   joinSides,
@@ -24,7 +25,7 @@ interface Picture {
   h: number;
   std?: number;
   /** 切りぬきの 色。 */
-  key?: "green" | "magenta";
+  key?: "green" | "magenta" | "black";
   /** 左右を つなぐ。 */
   wrap?: boolean | "both";
   /** 上から すける 所（0〜1）。 */
@@ -117,6 +118,18 @@ describe("できた 絵を そろえる", () => {
     cutKey(px, 12, 6);
     const alpha = (x: number) => px[(3 * 12 + x) * 4 + 3];
     expect([alpha(0), alpha(4), alpha(5), alpha(6), alpha(11)]).toEqual([0, 0, 0, 255, 255]);
+  });
+
+  it("黒い 地の 雲は、うすい 所ほど すけて、色は 白く もどる", () => {
+    const px = cutBlack(
+      image(3, 1, (x) =>
+        x === 0 ? [0, 0, 0, 255] : x === 1 ? [95, 95, 100, 255] : [250, 250, 255, 255],
+      ),
+    );
+    expect([px[3], px[11]]).toEqual([0, 255]);
+    expect(px[7]).toBeGreaterThan(100);
+    expect(px[7]).toBeLessThan(160);
+    expect(px[4]).toBeGreaterThan(160);
   });
 
   it("桜の 桃色・葉の 緑・紺・むらさきは すけない", () => {

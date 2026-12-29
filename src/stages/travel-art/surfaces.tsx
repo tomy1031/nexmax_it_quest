@@ -26,6 +26,8 @@ export function Surface({
   draw,
   shadow = true,
   surf,
+  gloss,
+  dark,
 }: {
   extent: [number, number, number, number];
   y: number;
@@ -34,6 +36,10 @@ export function Surface({
   shadow?: boolean;
   /** 重ねる 模様（書かなければ 床の 絵が 決めた 物。null は なし）。 */
   surf?: SurfaceName | null;
+  /** つやだけ この 材質に する（絵に もう 木目が ある 床など）。書かなければ 重ねる 模様と 同じ。 */
+  gloss?: SurfaceName | null;
+  /** 物の かげの こさ（書かなければ 0.3）。日ざしの 強い 外は 0.45〜0.6。 */
+  dark?: number;
 }) {
   const [x0, z0, x1, z1] = extent;
   const low = useSettings((s) => s.quality === "low");
@@ -58,7 +64,8 @@ export function Surface({
   }, [x0, z0, x1, z1, low, draw, season]);
   useEffect(() => () => texture.dispose(), [texture]);
   const detail = surf === undefined ? (draw.surf === undefined ? "stone" : draw.surf) : surf;
-  const material = useMemo(() => floorMaterial(texture, detail), [texture, detail]);
+  const shine = gloss === undefined ? detail : gloss;
+  const material = useMemo(() => floorMaterial(texture, detail, shine), [texture, detail, shine]);
   useEffect(() => () => material.dispose(), [material]);
   return (
     <>
@@ -74,6 +81,7 @@ export function Surface({
         <FloorShadow
           size={[x1 - x0, z1 - z0]}
           position={[(x0 + x1) / 2, y + 0.004, (z0 + z1) / 2]}
+          opacity={dark}
         />
       )}
     </>

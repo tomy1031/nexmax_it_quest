@@ -42,7 +42,7 @@ export function PanelHead({
       style={band ? ({ "--band": band } as CSSProperties) : undefined}
     >
       <HeadIcon icon={icon} />
-      <span className="min-w-0 pt-1.5 text-2xl leading-snug font-black">
+      <span className="tall:flex-1 tall:basis-40 min-w-0 pt-1.5 text-2xl leading-snug font-black">
         <RubyText text={title} />
       </span>
       {children}

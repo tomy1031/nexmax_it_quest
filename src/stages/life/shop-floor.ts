@@ -217,3 +217,82 @@ export function floorFinish(kind: Interior) {
   texture.colorSpace = THREE.SRGBColorSpace;
   return { texture, width, depth, z };
 }
+
+/** 小さい 店の 床の 絵: 山の 形に 組んだ 木（bakery）・長い 木の 板（plank）・つやの ある 白い タイル（tile）。 */
+export type SmallFloor = "bakery" | "plank" | "tile";
+
+/** 小さい 店の 床（下の 床が 受ける 光を 生かす ように、少し すける 絵）。 */
+export function smallFloor(kind: SmallFloor, width: number, depth: number): THREE.CanvasTexture {
+  const ppm = 96;
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(width * ppm);
+  canvas.height = Math.round(depth * ppm);
+  const ctx = canvas.getContext("2d")!;
+  ctx.scale(ppm, ppm);
+  let seed = 23;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  if (kind === "tile") {
+    // 白と うすい さくら色の 市松
+    const tones = ["#fffaf0a8", "#fdf1e2a8", "#f6bfcbb0", "#f8c9d3b0"];
+    for (let x = 0; x < width; x += 0.5)
+      for (let y = 0; y < depth; y += 0.5) {
+        ctx.fillStyle = tones[(Math.round((x + y) * 2) % 2) * 2 + (rnd() < 0.5 ? 0 : 1)]!;
+        ctx.fillRect(x, y, 0.5, 0.5);
+        for (let k = 0; k < 16; k += 1) {
+          ctx.fillStyle = ["#c9a98a40", "#ffffff66", "#e79fb140"][k % 3]!;
+          ctx.fillRect(x + rnd() * 0.49, y + rnd() * 0.49, 0.012, 0.01);
+        }
+        ctx.fillStyle = "#b9987a4d";
+        ctx.fillRect(x, y, 0.5, 0.009);
+        ctx.fillRect(x, y, 0.009, 0.5);
+        ctx.fillStyle = "#ffffff80";
+        ctx.fillRect(x + 0.012, y + 0.011, 0.476, 0.007);
+      }
+  } else {
+    /** 板 1まい（左上が 0,0。木目と、明るい ふち・暗い すき間）。 */
+    const board = (long: number, wide: number, tones: readonly string[]) => {
+      ctx.fillStyle = "#6b3f1e99";
+      ctx.fillRect(0, 0, long, wide);
+      ctx.fillStyle = tones[Math.floor(rnd() * tones.length)]!;
+      ctx.fillRect(0.004, 0.004, long - 0.008, wide - 0.008);
+      for (let k = 0; k < 7; k += 1) {
+        ctx.fillStyle = k % 2 ? "#8a552422" : "#ffe3b02e";
+        ctx.fillRect(rnd() * long * 0.4, rnd() * wide, long * (0.3 + rnd() * 0.3), 0.005);
+      }
+      ctx.fillStyle = "#fff0cc55";
+      ctx.fillRect(0.006, 0.006, long - 0.012, 0.006);
+    };
+    if (kind === "bakery") {
+      const tones = ["#d9a066e0", "#cd8f54e0", "#e2ad74e0", "#c48449e0", "#dba56ce0"];
+      const wide = 0.11;
+      const long = wide * 5;
+      const step = wide * Math.SQRT2;
+      for (let c = -1; c < width / (long * Math.SQRT2) + 1; c += 1)
+        for (let r = -6; r < depth / step + 6; r += 1)
+          for (const s of [0, 1]) {
+            ctx.save();
+            ctx.translate(
+              c * long * Math.SQRT2 + (s ? long * Math.SQRT1_2 : 0),
+              r * step + (s ? long * Math.SQRT1_2 : 0),
+            );
+            ctx.rotate(s ? -Math.PI / 4 : Math.PI / 4);
+            if (s) ctx.translate(-wide, 0);
+            board(long + (s ? wide : 0), wide, tones);
+            ctx.restore();
+          }
+    } else {
+      const tones = ["#e8c08cd8", "#dfb27ad8", "#efcc9cd8", "#e4b983d8"];
+      for (let row = 0; row < depth / 0.18; row += 1)
+        for (let x = -((row * 0.61) % 1.4); x < width; x += 1.4) {
+          ctx.save();
+          ctx.translate(x, row * 0.18);
+          board(1.4, 0.18, tones);
+          ctx.restore();
+        }
+    }
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
+  return texture;
+}

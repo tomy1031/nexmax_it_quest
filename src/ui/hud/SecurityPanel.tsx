@@ -110,7 +110,7 @@ function Frame({
         {sub && <span className="font-bold text-white">{sub}</span>}
       </PanelHead>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
-      <footer className="flex min-h-16 shrink-0 flex-wrap items-center justify-end gap-3 px-5 pt-2 pb-4">
+      <footer className="low:min-h-0 low:pt-1 low:pb-1.5 flex min-h-16 shrink-0 flex-wrap items-center justify-end gap-3 px-5 pt-2 pb-4">
         {footer}
       </footer>
     </div>
@@ -331,7 +331,7 @@ function LockStep({ onDone }: { onDone: () => void }) {
                   <button
                     key={k}
                     type="button"
-                    className="text-ink h-9 w-9 cursor-pointer rounded-xl bg-[#fffdf6] font-mono font-extrabold shadow-[0_3px_0_#b9a988] hover:bg-[#fff3c4] active:translate-y-0.5 active:shadow-none"
+                    className="text-ink low:min-h-[2.75rem] h-9 w-9 cursor-pointer rounded-xl bg-[#fffdf6] font-mono font-extrabold shadow-[0_3px_0_#b9a988] hover:bg-[#fff3c4] active:translate-y-0.5 active:shadow-none"
                     onClick={() => pressLetter(k)}
                     data-testid={`sec-key-${k}`}
                   >

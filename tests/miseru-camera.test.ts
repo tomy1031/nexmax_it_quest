@@ -33,6 +33,8 @@ describe.each(SIZES)("$name", (s) => {
   };
   it("スクリーンの 四すみと 山本社長の 頭が 入る。スクリーンは 横 300px 以上・頭は 50px 以上", () => {
     const shot = miseruShot("kaiwa", aspect, free);
+    // CameraRig が スマホの ための 直しを もう1回 かけない（板が 3割 小さく なる）
+    expect(shot.exact).toBe(true);
     const xs = SCREEN.map((p) => inside(p, shot).x * s.w);
     expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(300);
     const [x, y, z] = SHACHO_HEAD;

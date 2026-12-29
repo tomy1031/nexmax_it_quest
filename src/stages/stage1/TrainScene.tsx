@@ -10,8 +10,8 @@ import { DoorScreen } from "@/factory/station-parts";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 import { Crowd, type NpcSpec } from "@/three/Crowd";
-import { Lights, Ready, useSceneLayout } from "@/three/helpers";
-import { TrainCabin, TrainDoor } from "@/stages/stage1/train-cabin";
+import { Ready, useSceneLayout } from "@/three/helpers";
+import { CabinLights, TrainCabin, TrainDoor } from "@/stages/stage1/train-cabin";
 
 const PLACES = placesJson as PlacesFile;
 /** 夜の 電車で 座って 寝て いる 人（日本の なぜ？「電車で 寝る」）。 */
@@ -114,7 +114,7 @@ export function TrainScene({
 
   return (
     <>
-      {night ? <NightLights /> : <Lights preset="train" />}
+      <CabinLights night={night} />
       {/* トンネルの中。まっ黒にせず、こい青みの灰色（パステルの色合いに合わせる） */}
       <color attach="background" args={["#4a5263"]} />
       <Sway still={reduce}>
@@ -153,17 +153,6 @@ export function TrainScene({
         markerUp={0.1}
       />
       <Ready />
-    </>
-  );
-}
-
-/** 夜の 車内の あかり。外は 夜でも、車内は あたたかく 明るい（駅の 夜の 光より 明るくする）。 */
-function NightLights() {
-  return (
-    <>
-      <hemisphereLight args={["#fff4e0", "#e6d6cc", 2.1]} />
-      <directionalLight position={[0, 6, 2]} intensity={1.2} color="#ffeccb" />
-      <ambientLight intensity={0.58} color="#fbeee4" />
     </>
   );
 }

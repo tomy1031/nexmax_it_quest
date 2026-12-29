@@ -47,13 +47,13 @@ function street(low: boolean) {
   storeEaves(p, 7.32, -0.33, 2.58, "#bf5240");
   storeEaves(p, 11.77, -0.35, 2.93, "#387965");
   storeEaves(p, 22, 13.46, 3.2, "#386366", -1);
-  for (const x of [14.9, 21.2]) if (!low) flowers(p, x, 0.41, 0, low);
+  for (const x of [14.9, 21.2]) if (!low) flowers(p, x, 0.376, 0, low);
   return p;
 }
 
 function sidewalk(ctx: CanvasRenderingContext2D, rain: boolean) {
   const rnd = random(198);
-  terrazzo(ctx, 28, 3.5, rain ? "#d3d3d6" : "#f3e2c8", 0.6);
+  terrazzo(ctx, 28, 3.5, rain ? "#d3d3d6" : "#ffeace", 0.6);
   // 建物際の石の縁と2列の差し色。点字ブロック・横断歩道は元の3Dモデルをそのまま見せる。
   for (const z of [0.13, 2.75]) {
     ctx.fillStyle = "#c9a98666";
@@ -61,7 +61,7 @@ function sidewalk(ctx: CanvasRenderingContext2D, rain: boolean) {
     ctx.fillStyle = "#fff8e4bc";
     ctx.fillRect(-6, z + 0.055, 34, 0.022);
   }
-  pool(ctx, 5, -0.2, 60, 1.21, rain ? "#6b708052" : "#8a6a4e4d");
+  pool(ctx, 5, -0.2, 60, 1.21, rain ? "#6b708052" : "#a8805a33");
   for (const x of [-2.2, 2.2, 7.1, 8.27, 14.9, 17.5, 21.2])
     pool(ctx, x, 0.17, 0.75, 0.61, "#7d5f4a55");
   for (const x of [10, 20]) {
@@ -100,7 +100,7 @@ export function Boulevard({ rain }: { rain: boolean }) {
   return (
     <>
       <Detail make={street} />
-      <Surface extent={[-5.8, -0.4, 27.68, 3.145]} y={0.088} draw={draw} />
+      <Surface extent={[-5.8, -0.4, 27.68, 3.145]} y={0.04} draw={draw} />
     </>
   );
 }

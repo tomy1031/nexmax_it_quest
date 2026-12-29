@@ -16,9 +16,9 @@ export default function MitsumoriCardScreen() {
       className="bg-pastel-page min-h-dvh p-4 print:bg-white print:[background-image:none] print:p-0"
       data-testid="mg-print"
     >
-      <div className="mx-auto flex max-w-[800px] flex-col gap-3 rounded-[var(--r-card)] bg-[#fffefa] p-6 text-[#33271f] shadow-[var(--lift)] print:rounded-none print:bg-white print:p-0 print:shadow-none">
-        <div className="flex items-center gap-3">
-          <h1 className="text-3xl leading-[1.8] font-black">
+      <div className="tall:p-4 mx-auto flex max-w-[800px] flex-col gap-3 rounded-[var(--r-card)] bg-[#fffefa] p-6 text-[#33271f] shadow-[var(--lift)] print:rounded-none print:bg-white print:p-0 print:shadow-none">
+        <div className="tall:flex-wrap flex items-center gap-3">
+          <h1 className="tall:text-2xl text-3xl leading-[1.8] font-black">
             <EmojiPic ch="🃏" /> <RubyText text={t("marine.printTitle")} />
           </h1>
           <button
@@ -44,7 +44,7 @@ export default function MitsumoriCardScreen() {
           {(p.print ?? []).map((x, i) => (
             <div
               key={x.label}
-              className="flex items-center gap-4 rounded-[1.2rem] border-[3px] border-[#1f8593] px-4 py-1.5"
+              className="tall:gap-2 tall:px-3 flex items-center gap-4 rounded-[1.2rem] border-[3px] border-[#1f8593] px-4 py-1.5"
               data-testid="mg-print-gamen"
             >
               <span className="text-4xl" aria-hidden>

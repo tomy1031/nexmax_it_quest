@@ -14,6 +14,7 @@ import {
   type Parts,
 } from "@/stages/travel-art/drawing";
 import { shade } from "@/stages/travel-art/garden";
+import type { Ray } from "@/factory/atmosphere";
 import type { TreeAt } from "@/factory/foliage";
 import type { V3 } from "@/three/layout";
 
@@ -291,18 +292,22 @@ export function stallGeometry(): THREE.BufferGeometry {
   return merge(p);
 }
 
-/** ちょうちんの 列（柱と 柱の 間の ひもに 下げる。いちばん 手前の 柱は 道から はなす）。 */
+/**
+ * ちょうちんの 列（柱と 柱の 間の ひもに 下げる。いちばん 手前の 柱は 道から はなす）。
+ * 左の いちばん 手前は 出さない（お願いの 看板の 字に かかる）。
+ */
 export function lanternGeometry(low: boolean): THREE.BufferGeometry {
   const p: Parts = [];
   const gap = 4.6;
   const row = (k: number) => (k === 0 ? 3.05 : 1.95);
   for (const s of [-1, 1]) {
-    for (let k = 0; k < 6; k += 1) {
+    const first = s < 0 ? 1 : 0;
+    for (let k = first; k < 6; k += 1) {
       const [x, z] = [s * row(k), 8.6 - k * gap];
       p.push(post(x, 1.52, z, 0.045, 3.04, "#b98a63", 8));
       p.push(bud(x, 3.08, z, 0.07, 0.07, 0.07, "#e9c98f", 0, null));
     }
-    for (let k = 0; k < 5; k += 1) {
+    for (let k = first; k < 5; k += 1) {
       const z0 = 8.6 - k * gap;
       const x = (t: number) => s * THREE.MathUtils.lerp(row(k), row(k + 1), t);
       const y = (t: number) => 3.02 - Math.sin(t * Math.PI) * 0.36;
@@ -334,6 +339,90 @@ export function lanternGeometry(low: boolean): THREE.BufferGeometry {
   return merge(p);
 }
 
+/** 太陽の 方（右の 手前の 上。看板の 字と 人の 顔に 日が 当たる）。 */
+export const SUN: V3 = [7.5, 11.5, 6];
+/**
+ * 花の 間から さす 日の すじ [x, z, はば]（x・z は 地面に 当たる 所）。並木の おくから こちらへ さす。
+ * 道を 歩く 人から 広い 面が 見える 向きに する。看板の 字の 前には 出さない。
+ */
+export const SUN_RAYS: readonly Ray[] = (
+  [
+    [-1.5, -4.6, 1.1],
+    [0.6, -7.2, 1.5],
+    [-0.6, -10.6, 1.9],
+    [1.4, -13.6, 2.2],
+    [6.9, -8.6, 1.8],
+  ] as const
+).map(([x, z, width]) => ({ from: [x + 1.9, 5.5, z - 2.6], to: [x, 0, z], width }));
+
+/** 菜の花（公園の おくと 右の はし。歩ける 所の 外）。 */
+function nanohana(low: boolean): Parts {
+  const p: Parts = [];
+  const rnd = random(63);
+  /** 丸く 光る こんもりした 形（面の 向きを 中心から 外へ そろえる）。 */
+  const puff = (color: string, r: number, size: V3, at: V3) => {
+    const g = new THREE.IcosahedronGeometry(1, 0).rotateY(rnd() * 6);
+    const pos = g.getAttribute("position");
+    g.setAttribute("normal", pos.clone());
+    p.push(
+      paint(g, color)
+        .scale(size[0] * r, size[1] * r, size[2] * r)
+        .translate(...at),
+    );
+  };
+  const clump = (x: number, z: number) => {
+    const s = 0.8 + rnd() * 0.45;
+    puff("#8fc95c", 0.42 * s, [1.25, 0.95, 1], [x, 0.1, z]);
+    for (let i = 0; i < (low ? 1 : 4); i += 1)
+      puff(
+        ["#ffe95a", "#fff28c", "#ffe13a", "#fff07a"][i]!,
+        0.17 * s * (low ? 1.9 : 1),
+        [1.25, 0.72, 1.2],
+        [x + (rnd() - 0.5) * 0.75, (0.36 + rnd() * 0.12) * s, z + (rnd() - 0.5) * 0.55],
+      );
+  };
+  const gap = low ? 1.15 : 0.7;
+  for (let x = -5.2; x < 13; x += gap) clump(x, -16.6 - rnd() * 1.1);
+  for (let z = -15.4; z < 9; z += gap) clump(12.2 + rnd() * 0.9, z);
+  return p;
+}
+
+/** 水に うかぶ 花びら（岸に よるほど 多い）。 */
+function petalRafts(low: boolean): Parts {
+  const rnd = random(8);
+  const pos: number[] = [];
+  const col: number[] = [];
+  const tones = ["#ffdce7", "#fbc0d2", "#fff3f7"].map((c) => new THREE.Color(c));
+  const n = low ? 260 : 760;
+  for (let i = 0; i < n; i += 1) {
+    const near = rnd() > 0.3;
+    // ところどころ かたまる（花いかだ）
+    const flow = Math.floor(rnd() * 15) * 3.4 - 32 + (rnd() + rnd() - 1) * 2.6;
+    const x = near ? -6.85 - rnd() * rnd() * 3.6 : -17.5 + rnd() * rnd() * 3.4;
+    const a = rnd() * 6.3;
+    const r = (0.05 + rnd() * 0.055) * (low ? 1.5 : 1);
+    const [c, s] = [Math.cos(a) * r, Math.sin(a) * r];
+    const at = [
+      [x + c, flow + s],
+      [x - s * 0.7, flow + c * 0.7],
+      [x - c, flow - s],
+      [x + s * 0.7, flow - c * 0.7],
+    ] as const;
+    const t = tones[i % 3]!;
+    for (const k of [0, 2, 1, 0, 3, 2]) {
+      pos.push(at[k]![0], -0.105, at[k]![1]);
+      col.push(t.r, t.g, t.b);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
+  g.computeVertexNormals();
+  const painted = paint(g, "#ffffff");
+  painted.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  return [painted];
+}
+
 /** 川の むこうの 町・土手・手すり・ベンチ・遠くの 地面。 */
 export function farGeometry(low: boolean): THREE.BufferGeometry {
   const p: Parts = [
@@ -361,6 +450,7 @@ export function farGeometry(low: boolean): THREE.BufferGeometry {
     for (let f = 0; f < floors; f += 1)
       p.push(b(x + 2.52, 1.7 + (f * (h - 1.6)) / floors, z, 0.05, 0.7, w * 0.78, "#8fb8d6"));
   }
+  p.push(...nanohana(low), ...petalRafts(low));
   // 白い 橋
   p.push(b(-12.3, 2.0, -31, 14, 0.5, 3, "#f6efe4"));
   for (let i = 0; i < 4; i += 1)
@@ -406,10 +496,35 @@ export const boatGeo = merge([
   ),
 ]);
 
+/** 木もれ日（花の すき間から 落ちる 丸い 光。かたまって 重なる）。 */
+function komorebi(
+  ctx: CanvasRenderingContext2D,
+  [x0, z0, x1, z1]: readonly [number, number, number, number],
+  n: number,
+  color: string,
+  seed: number,
+): void {
+  const rnd = random(seed);
+  for (let i = 0; i < n; i += 1) {
+    const [x, z] = [x0 + rnd() * (x1 - x0), z0 + rnd() * (z1 - z0)];
+    for (let k = 0; k < 4; k += 1) {
+      const r = 0.08 + rnd() * 0.2;
+      pool(ctx, x + (rnd() - 0.5) * 0.7, z + (rnd() - 0.5) * 0.5, r * 1.3, r, `${color}8c`);
+    }
+  }
+}
+
 /** 芝生と、道の ふち・木の 根もとに たまった 花びら。 */
 export const LAWN_AREA = [-6.4, -18, 11.6, 11] as const;
 export const ground: PaintFloor = (ctx) => {
   lawnPaint(ctx, LAWN_AREA, 29, 160);
+  // 花の 天井の かげ（うすい むらさき）と、日の 当たる 所
+  ctx.globalCompositeOperation = "multiply";
+  for (const t of TREES)
+    pool(ctx, t.p[0] - SUN[0] * 0.16, t.p[2] - SUN[2] * 0.16, 3.3 * t.s, 2.9 * t.s, "#8e93cdc4");
+  ctx.globalCompositeOperation = "source-over";
+  pool(ctx, SHEET[0] - 0.4, SHEET[1] + 3.4, 4.6, 2.7, "#fdf09a5c");
+  komorebi(ctx, LAWN_AREA, 620, "#fdf3a0", 19);
   for (const t of TREES) {
     shade(ctx, t.p[0], t.p[2], 2 * t.s);
     petalDrift(ctx, t.p[0], t.p[2], 1.7 * t.s, 1.3 * t.s, 330, Math.round(t.p[2] * 9 + 200));
@@ -437,6 +552,10 @@ export const ground: PaintFloor = (ctx) => {
 export const PATH_AREA = [-2.1, -18, 2.1, 11] as const;
 export const path: PaintFloor = (ctx) => {
   soilPath(ctx, PATH_AREA, 1.72);
+  ctx.globalCompositeOperation = "source-atop";
+  for (let z = -16; z < 11; z += 2.5) pool(ctx, Math.sin(z * 1.7) * 0.8, z, 2.1, 1.0, "#9a8ec28c");
+  komorebi(ctx, PATH_AREA, 420, "#fff3cc", 47);
+  ctx.globalCompositeOperation = "source-over";
   for (let i = 0; i < 26; i += 1) {
     const s = i % 2 ? 1 : -1;
     petalDrift(ctx, s * (1.42 - (i % 5) * 0.09), -17 + i * 1.1, 0.26, 0.9, 60, i * 7 + 3);
@@ -446,37 +565,6 @@ export const path: PaintFloor = (ctx) => {
     ctx.fillStyle = ["#ffc7d8", "#fff2f6", "#f8b3c8"][i % 3]!;
     ctx.beginPath();
     ctx.ellipse((rnd() - 0.5) * 3.2, -18 + rnd() * 29, 0.036, 0.024, rnd() * 3, 0, 7);
-    ctx.fill();
-  }
-};
-/** 川（花びらが うかぶ）。 */
-export const river: PaintFloor = (ctx) => {
-  ctx.fillStyle = "#8fcdea";
-  ctx.fillRect(-18, -40, 12, 62);
-  const rnd = random(8);
-  for (let i = 0; i < 120; i += 1)
-    pool(
-      ctx,
-      -18 + rnd() * 12,
-      -40 + rnd() * 62,
-      0.5 + rnd() * 1.4,
-      0.12 + rnd() * 0.3,
-      rnd() > 0.45 ? "#c9ecfb90" : "#6db4dc80",
-    );
-  // 岸に よった 花びらの 帯
-  for (let i = 0; i < 1300; i += 1) {
-    const side = rnd() > 0.35;
-    ctx.fillStyle = i % 3 ? "#ffdce7" : "#f9b9cd";
-    ctx.beginPath();
-    ctx.ellipse(
-      side ? -6.7 - rnd() * rnd() * 3.4 : -17.6 + rnd() * rnd() * 2.6,
-      -40 + rnd() * 62,
-      0.09,
-      0.06,
-      rnd() * 3,
-      0,
-      Math.PI * 2,
-    );
     ctx.fill();
   }
 };

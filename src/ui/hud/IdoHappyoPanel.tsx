@@ -104,7 +104,7 @@ function Junbi({ onDone }: { onDone: () => void }) {
         </button>
       }
     >
-      <div className="pretty-scroll grid min-h-0 flex-1 gap-6 overflow-y-auto px-5 pt-4 pb-4 lg:grid-cols-[1.1fr_1fr]">
+      <div className="pretty-scroll grid min-h-0 flex-1 grid-cols-1 gap-6 overflow-y-auto px-5 pt-4 pb-4 lg:grid-cols-[1.1fr_1fr]">
         <section className="flex flex-col gap-3">
           {step === "who" && (
             <WriteOne

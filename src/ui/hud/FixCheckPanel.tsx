@@ -58,7 +58,7 @@ export function FixCheckPanel({ onDone }: { onDone: () => void }) {
       <header className="bg-[#1f7a86] px-4 py-2 text-xl leading-[2] font-extrabold text-white">
         <EmojiPic ch="🔍" /> <RubyText text={f.title} />
       </header>
-      <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto p-3 lg:grid-cols-[1.9fr_1fr]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto p-3 lg:grid-cols-[1.9fr_1fr]">
         <iframe
           ref={frame}
           srcDoc={testerSiteHtml(task.site, true)}

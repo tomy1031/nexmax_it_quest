@@ -8,8 +8,8 @@ import * as THREE from "three";
 import charactersJson from "@content/characters.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { ListeningBoard3D } from "@/factory/ListeningBoard3D";
-import { block, box, FLAT, merge } from "@/factory/kit";
-import { mergeAt, podiumMicGeo, Projector } from "@/factory/office-parts";
+import { block, box, cyl, FLAT, merge } from "@/factory/kit";
+import { flowerVase, mergeAt, podiumMicGeo, Projector } from "@/factory/office-parts";
 import { Many, Prop, type Place } from "@/factory/props";
 import { JpMany, JpProp } from "@/factory/jp-props";
 import { drawRuby, FONT_FAMILY, measureRuby } from "@/factory/text-canvas";
@@ -17,7 +17,18 @@ import { playSfx } from "@/lib/audio";
 import { useListeningStage } from "@/lib/listening/stage-store";
 import { assignSeats, classmateLook, fetchClassmates, type Classmate } from "@/lib/classmates";
 import { afterStart, COMMUTE, toMin } from "@/lib/commute";
-import { ContactShadow, WallAoStrip, SunbeamPatch } from "@/factory/wood-texture";
+import { Falling, Halos, SunRays, type Halo } from "@/factory/atmosphere";
+import {
+  ceilingLight,
+  glassSheen,
+  pool,
+  raysOf,
+  RoomLight,
+  sunOn,
+  wallLight,
+  type RoomSun,
+  type SunWindow,
+} from "@/factory/room-light";
 import { DEFAULT_AVATAR, useGame, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx, questEvents } from "@/stages/events";
@@ -27,7 +38,7 @@ import { Exclaim, npcLook } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 import { CardHolder, UmbrellaStand } from "@/factory/why-parts";
-import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import { useLayout, type Rect } from "@/three/layout";
 
 /**
@@ -109,6 +120,45 @@ const LOBBY_ART: Place[] = [
 /** エレベーターの 中（ドアが あいたら 歩ける）。 */
 const CAR: Rect = { minX: 1.85, maxX: 2.55, minZ: -6.2, maxZ: -4.3 };
 const DOOR_X = 2.2;
+
+/** 入口の ガラスから さす 朝の 日。じゅうたんの 上を 受付の 方へ のびる。 */
+const LOBBY_WINDOW: SunWindow = {
+  wall: "z",
+  at: 4.97,
+  from: -1.44,
+  to: 1.44,
+  bottom: 0,
+  top: 2.8,
+  bar: [0, 9, 0.05],
+  rail: 1.06,
+};
+const LOBBY_SUN: RoomSun = { dir: [-1.5, -1.9, -6], color: "#fbf3e4", power: 0.34 };
+const LOBBY_RAYS = raysOf(LOBBY_WINDOW, LOBBY_SUN, 0.9);
+const LOBBY_WASH = { glow: 0.13, color: "#fff1dc", foot: 0.1, corner: 0.11 };
+const LOBBY_LIGHT = [
+  sunOn(-5.98, -4.9, 5.98, 4.9, 0.026, { base: -0.03, edge: 0.13, hue: 0.9 }),
+  ceilingLight(-5.9, -4.9, 5.9, 4.9, 3.34),
+  wallLight("z", -4.9, -6, 6, 0, 3.35, 1, { ...LOBBY_WASH, lift: 0.02 }),
+  wallLight("z", 4.9, -6, 6, 0, 3.35, -1, LOBBY_WASH),
+  wallLight("x", -5.9, -4.9, 4.9, 0, 3.35, 1, LOBBY_WASH),
+  wallLight("x", 5.9, -4.9, 4.9, 0, 3.35, -1, { ...LOBBY_WASH, glow: 0.2, color: "#fff0cf" }),
+  // 受付の 板に 上から おりる 明かり・カウンターの 足もと・カウンターの うしろの かげ
+  pool([-3.2, 2.35, -2.424], 1.5, 1.05, 0.34, "#ffe4b0", "z+"),
+  pool([-3.2, 0.028, -0.06], 2.3, 0.62, 0.24, "#ffcf86"),
+  pool([-3.2, 0.028, -0.62], 2.0, 0.75, -0.42),
+  // 天井の 木の 明かりが、まわりの 天井を てらす
+  ...[-3.2, 0, 3.2].map((x) => pool([x, 3.336, 0.29], 2.3, 1.5, 0.2, "#ffe9c6", "down")),
+  // 待つ 所の ランプ
+  pool([5.0, 0.028, 2.9], 1.7, 1.9, 0.16, "#ffd9a0"),
+  pool([5.885, 1.0, 3.3], 1.3, 1.3, 0.2, "#ffd9a0", "x-"),
+  // エレベーターの 前
+  pool([3.3, 0.028, -3.9], 2.2, 1.1, 0.13, "#ffedd0"),
+  ...[2.2, 4.4].map((x) => pool([x, 2.3, -4.872], 0.95, 1.25, 0.2, "#ffe9c4", "z+")),
+];
+const LOBBY_HALOS: Halo[] = [
+  [5.2, 0.98, 3.4, 0.8],
+  [-3.2, 2.5, -2.3, 1.15],
+];
 
 // 受付と式場に共通の縦格子。室内の形にまとめ、影のための光源は増やさない。
 function oakSlats(x: number, z: number, width: number, height: number, low: boolean) {
@@ -231,6 +281,13 @@ export function OfficeLobbyScene() {
         box(3, 0.6, 0.2, WALL, { pos: [0, 3.1, 5] }),
         // 床の 帯（入口から 受付へ）
         box(1.6, 0.012, 8, "#567a78", { pos: [0, 0.006, 0.6] }),
+        // カウンターの 右の はしの 花
+        ...flowerVase(
+          [-2.02, 0.795, -0.72],
+          0.66,
+          ["#ffffff", "#ffc9d8", "#ff9fb8", "#ffe7a8", "#86bf72", "#66a65e"],
+          low,
+        ),
         // 受付の うしろの 板
         block(3.4, 2.6, 0.12, "#4d8a8c", { pos: [-3.2, 0, -2.5], surf: "fabric" }),
         // エレベーターの かご（中）
@@ -256,13 +313,17 @@ export function OfficeLobbyScene() {
 
   return (
     <>
-      <Lights preset="underground" />
+      <hemisphereLight args={["#f6f8ff", "#ffeedb", 1.9]} />
+      <directionalLight position={[2.6, 5, 7]} intensity={2.1} color="#fff5e6" />
+      <directionalLight position={[-5, 4, 2]} intensity={1} color="#fff6e4" />
+      <ambientLight intensity={0.36} color="#fff8ee" />
       <color attach="background" args={["#d8f0ff"]} />
       <mesh geometry={geo} material={FLAT} />
       <OfficeDesign room="lobby" />
-      <ContactShadow position={[-3.2, -0.56]} size={[4.6, 1.95]} opacity={0.56} />
-      <ContactShadow position={[5, 2]} size={[2.1, 3.55]} opacity={0.43} />
-      <WallAoStrip position={[0, -4.88]} length={11.8} opacity={0.32} />
+      {/* 入口から さす 朝の 日・かべと 受付に おりる 明かり（1回で 描く） */}
+      <RoomLight patches={LOBBY_LIGHT} window={LOBBY_WINDOW} sun={LOBBY_SUN} />
+      <SunRays rays={LOBBY_RAYS} color="#ffefcf" strength={0.12} slats={2} />
+      <Halos at={LOBBY_HALOS} color="#ffd79a" strength={0.28} />
       <WalkSurface size={[12, 12]} center={[0, -0.6]} />
 
       {/* ガラスの 入口 */}
@@ -537,7 +598,6 @@ const HALL_RACKS: Place[] = [{ p: [-4.4, 0, 5.9] }, { p: [-3.85, 0, 5.9], r: 0.6
 /** 観葉植物（前の 台の 上に 2つ、すみに 2つ）。 */
 const HALL_PLANTS: GreenAt[] = [
   { p: [-2.1, 0.25, -5.4], kind: "leafy", s: 0.9 },
-  { p: [2.1, 0.25, -5.4], kind: "leafy", s: 0.9, r: 1.4 },
   { p: [-4.4, 0, -5.5], kind: "palm" },
   { p: [4.4, 0, -5.5], kind: "palm", r: 2 },
   { p: [4.68, 0, -2.0], r: -HALF, kind: "planter" },
@@ -576,6 +636,55 @@ const HENDY_FRONT: [number, number, number] = [0, 0.25, -4.7];
 const HENDY_ASIDE: [number, number, number] = [1.55, 0.25, -4.6];
 /** 社長の 話の あと、社長が 立つ 所（台の 左の はし。マイクの 台の 後ろ）。 */
 const MATSUI_ASIDE: [number, number, number] = [-1.75, 0.25, -5.1];
+
+/** 左の 窓から さす 朝の 日。いすの 間の 床に、窓の わくの かげごと ななめに のびる。 */
+const HALL_WINDOW: SunWindow = {
+  wall: "x",
+  at: -4.95,
+  from: -6.1,
+  to: 6.3,
+  bottom: 0.95,
+  top: 2.65,
+  bar: [-4, 2.5, 0.07],
+  leaves: 1.1,
+};
+const HALL_SUN: RoomSun = { dir: [6, -1.75, -1.6], color: "#fbf3e4", power: 0.34 };
+const HALL_RAYS = raysOf(HALL_WINDOW, HALL_SUN, 0.8);
+const HALL_WASH = { glow: 0.1, color: "#fff1dc", foot: 0.09, corner: 0.11 };
+const HALL_LIGHT = [
+  sunOn(-4.88, -5.98, 4.88, 6.3, 0.012, { base: -0.09, edge: 0.13, hue: 0.8 }),
+  ceilingLight(-4.9, -6, 4.9, 6.35, 3.34),
+  wallLight("z", -6, -4.9, 4.9, 0, 3.35, 1, { ...HALL_WASH, lift: 0.02 }),
+  wallLight("z", 6.35, -4.9, 4.9, 0, 3.35, -1, HALL_WASH),
+  wallLight("x", 4.9, -6, 6.35, 1.03, 3.35, -1, { ...HALL_WASH, foot: 0 }),
+  wallLight("x", -4.9, -6, 6.35, 0, 0.88, 1, { glow: 0, foot: 0.12 }),
+  glassSheen("x", -5.08, -6.4, 6.4, 0.92, 2.65, 1, 0.18),
+  // 前の 台: 上からの 明かりと、びょうぶの 照り返し
+  pool([0, 0.262, -4.95], 2.5, 1.15, 0.24, "#ffe2a6"),
+  pool([0, 0.03, -3.4], 3.0, 1.0, 0.14, "#ffe2a6"),
+  ...[-1, 1].map((s) => pool([s * 3.26, 2.9, -5.9], 1.15, 1.5, 0.3, "#ffe0a8", "z+")),
+  // 天井の 明かりが、まわりの 天井と 下の 通り道を てらす
+  ...[-2.35, 2.35].flatMap((x) =>
+    [-3.8, -0.5, 2.8].map((z) => pool([x, 3.336, z], 1.9, 1.2, 0.18, "#ffe9c6", "down")),
+  ),
+  ...[-3.8, -0.5, 2.8].map((z) => pool([0, 0.014, z], 1.5, 1.1, 0.09, "#ffedd0")),
+];
+
+/** 金の びょうぶ（6まいの 折れた 板・黒い ふち）。式の 台の うしろに 立てる。 */
+function goldScreen(): THREE.BufferGeometry[] {
+  const w = 0.7;
+  const lean = 0.2;
+  const step = w * Math.cos(lean);
+  return Array.from({ length: 6 }, (_, i) => {
+    const turn = i % 2 ? lean : -lean;
+    const x = (i - 2.5) * step;
+    const at = { pos: [x, 0.25 + 0.65, -5.87] as [number, number, number] };
+    return [
+      box(w, 1.3, 0.024, "#9c4f3a", { ...at, rot: [0, turn, 0], surf: null, round: 0 }),
+      box(w - 0.036, 1.25, 0.03, "#ffe39e", { ...at, rot: [0, turn, 0], surf: "tile", round: 0 }),
+    ];
+  }).flat();
+}
 
 /** 7階の 窓の 外の 空（町は CityView の 絵）。 */
 function drawHallSky(ctx: CanvasRenderingContext2D, w: number, h: number) {
@@ -703,19 +812,22 @@ export function OfficeHallScene() {
             box(2.12, 0.025, 0.38, "#fff3db", { pos: [side * 2.35, 3.265, z] }),
           ]),
         ]),
-        box(4.25, 1.37, 0.011, "#4d8a8c", { pos: [0, 0.95, -5.985] }),
+        ...goldScreen(),
+        cyl(0.17, 0.5, "#b9835a", { pos: [2.06, 0.5, -5.35], surf: null }, 10),
+        cyl(0.2, 0.03, "#d8a878", { pos: [2.06, 0.76, -5.35], surf: null }, 12),
+        ...flowerVase([2.06, 0.775, -5.35], 1, undefined, low),
         box(4.6, 0.184, 0.028, "#a9764c", { pos: [0, 0.109, -3.99] }),
         box(4.59, 0.029, 0.039, "#ffda95", { pos: [0, 0.187, -3.986] }),
         box(0.68, 0.64, 0.025, "#3f7f82", { pos: [-1.3, 0.79, -4.268] }),
         box(0.77, 0.042, 0.52, "#edc896", { pos: [-1.3, 1.18, -4.5] }),
         box(10, 0.1, 13, "#d9cbb4", { pos: [0, -0.05, 0] }),
         box(10, 0.1, 13, "#fffdf7", { pos: [0, 3.4, 0], surf: "ceiling" }),
-        box(0.2, 3.4, 13, WALL, { pos: [5, 1.7, 0] }),
+        box(0.2, 3.4, 13, WALL, { pos: [5, 1.7, 0], surf: null }),
         ...wainscot("z", 4.9, -5.9, 6.3, -1, {
           h: 1.0,
-          face: "#dfb98d",
-          rib: "#cfa273",
-          cap: "#b98050",
+          face: "#ecd4ae",
+          rib: "#e2c398",
+          cap: "#cda275",
         }),
         box(10, 3.4, 0.2, WALL, { pos: [0, 1.7, -6.1] }),
         // 左の かべ（窓）
@@ -782,24 +894,17 @@ export function OfficeHallScene() {
 
   return (
     <>
-      <Lights preset="underground" />
+      <hemisphereLight args={["#f3f7ff", "#ffeedb", 1.9]} />
+      <directionalLight position={[-6.5, 5, 3.4]} intensity={1.8} color="#fff6ea" />
+      <directionalLight position={[3, 5, 5]} intensity={0.85} color="#ffeedd" />
+      <ambientLight intensity={0.36} color="#fff8ee" />
       <color attach="background" args={["#dcf2ff"]} />
       <mesh geometry={geo} material={FLAT} />
       <OfficeDesign room="hall" />
-      <WallAoStrip position={[0, -4]} length={4.6} depth={0.48} />
-      {!low &&
-        [-3, -0.5, 2].map((z) => (
-          <SunbeamPatch
-            key={z}
-            position={[-3.04, z]}
-            size={[3.5, 2]}
-            opacity={0.19}
-            rotationY={0.1}
-          />
-        ))}
-      {[-1, 1].map((side) => (
-        <ContactShadow key={side} position={[side * 2, 0]} size={[4.6, 8]} opacity={0.33} />
-      ))}
+      {/* 窓から さす 朝の 日・前の 台の 明かり（1回で 描く） */}
+      <RoomLight patches={HALL_LIGHT} window={HALL_WINDOW} sun={HALL_SUN} />
+      <SunRays rays={HALL_RAYS} color="#ffeecb" strength={0.17} />
+      <Falling kind="dust" center={[-2.4, 0.4, 0]} box={[4.6, 2.2, 9]} count={36} opacity={0.6} />
       <WalkSurface size={[10, 12]} center={[0, 0.6]} />
 
       {/* 窓の 大きさと 位置は そのまま。「軽い」は 元の 空色の 板。 */}

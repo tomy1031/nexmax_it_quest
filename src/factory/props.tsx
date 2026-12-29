@@ -1,9 +1,8 @@
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { FLAT } from "@/factory/kit";
-import { surfaceTexture } from "@/factory/surface-textures";
 import type { SceneSeason } from "@/lib/season";
 
 const BASE = import.meta.env.BASE_URL;
@@ -200,97 +199,7 @@ export function Many({ url, at, recolor }: { url: string; at: Place[]; recolor?:
   );
 }
 
-/**
- * 空（上が青く、地平線が白っぽい大きな球）。
- * 晴れの 空には、入道雲の 絵の 帯と、太陽の 方の あたたかい にじみを 足す（tex/sky-clouds.webp・25KB。画質「軽い」でも 出す）。
- * くもり・夜・夕方の 空は top と bottom を 渡す。雲を 出したい ときは clouds（こさ 0〜1）を 渡す。
- */
-export function SkyDome({
-  // 明るく澄んだ パステルの空（nanobanana 3 色彩ガイド準拠）
-  top = "#52b7f7",
-  bottom = "#eefaff",
-  clouds = top === "#52b7f7" ? 0.92 : 0,
-  cloudColor = "#ffffff",
-  // 黄色に すると 青と まざって 灰色に 見えるので、ほとんど 白
-  sun = top === "#52b7f7" ? "#fffdf6" : bottom,
-}: {
-  top?: string;
-  bottom?: string;
-  clouds?: number;
-  cloudColor?: string;
-  /** 太陽の 方の 空の 色。 */
-  sun?: string;
-}) {
-  const cloudMap = useMemo(
-    () => (clouds > 0 ? surfaceTexture("sky-clouds.webp", { color: true, clampY: true }) : null),
-    [clouds],
-  );
-  const geo = useMemo(() => {
-    const g = new THREE.SphereGeometry(180, 48, 24);
-    const pos = g.getAttribute("position");
-    const cols = new Float32Array(pos.count * 3);
-    const a = new THREE.Color(top).convertSRGBToLinear();
-    const b = new THREE.Color(bottom).convertSRGBToLinear();
-    const w = new THREE.Color(sun).convertSRGBToLinear();
-    const c = new THREE.Color();
-    // 太陽の 方（場面の 光は ほとんど 右前から 来る）
-    const dir = new THREE.Vector3(8, 5, 6).normalize();
-    const v = new THREE.Vector3();
-    for (let i = 0; i < pos.count; i += 1) {
-      v.fromBufferAttribute(pos, i).normalize();
-      c.copy(b).lerp(a, Math.pow(Math.max(0, v.y), 0.55));
-      const glow = Math.pow(Math.max(0, v.dot(dir)), 5) * 0.55;
-      c.lerp(w, glow);
-      cols[i * 3] = c.r;
-      cols[i * 3 + 1] = c.g;
-      cols[i * 3 + 2] = c.b;
-    }
-    g.setAttribute("color", new THREE.BufferAttribute(cols, 3));
-    return g;
-  }, [top, bottom, sun]);
-  // 雲の 帯（地平線の すぐ 上。絵を 4回 くり返す）
-  const band = useMemo(() => {
-    const g = new THREE.CylinderGeometry(172, 172, 112, 40, 1, true).translate(0, 44, 0);
-    const uv = g.getAttribute("uv");
-    for (let i = 0; i < uv.count; i += 1) uv.setX(i, uv.getX(i) * 4);
-    return g;
-  }, []);
-  useEffect(
-    () => () => {
-      geo.dispose();
-      band.dispose();
-    },
-    [geo, band],
-  );
-  return (
-    <>
-      {/* 空は さいごに、ほかの 物に かくれて いない 所だけ ぬる（部屋の 中では ほとんど ぬらない） */}
-      <mesh geometry={geo} raycast={() => null} renderOrder={90}>
-        <meshBasicMaterial
-          vertexColors
-          side={THREE.BackSide}
-          fog={false}
-          depthWrite={false}
-          toneMapped={false}
-        />
-      </mesh>
-      {cloudMap && (
-        <mesh geometry={band} raycast={() => null} renderOrder={-19}>
-          <meshBasicMaterial
-            map={cloudMap}
-            color={cloudColor}
-            transparent
-            opacity={clouds}
-            side={THREE.BackSide}
-            fog={false}
-            depthWrite={false}
-            toneMapped={false}
-          />
-        </mesh>
-      )}
-    </>
-  );
-}
+export { SkyDome } from "@/factory/sky";
 
 /** ゆっくり流れる雲（白い平たい箱のかたまり）。 */
 export function Clouds({ count = 8, y = 45 }: { count?: number; y?: number }) {

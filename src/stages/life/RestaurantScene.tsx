@@ -8,9 +8,8 @@ import charactersJson from "@content/characters.json";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { SERVED, ServedFood } from "@/factory/jp-food";
 import { JpMany, JpProp } from "@/factory/jp-props";
-import { SoftDiscs } from "@/factory/art-parts";
 import { ArtQuads, type ArtItem } from "@/factory/art";
-import { block, box, cyl, FLAT, merge } from "@/factory/kit";
+import { block, box, cyl, FLAT, merge, paint } from "@/factory/kit";
 import { Many, Prop } from "@/factory/props";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { ContactShadow, SunbeamPatch, WallAoStrip, WoodFloor } from "@/factory/wood-texture";
@@ -18,13 +17,15 @@ import { foodById, menuFoods } from "@/lib/foods";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
+import { DiningLights, ShopLight } from "@/stages/life/ShopLight";
+import { DINING_CHOCHIN, DINING_LIGHT } from "@/stages/life/shop-light-plans";
 import { RestaurantBoard } from "@/stages/life/RestaurantBoard";
 import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
 import { WordSpot } from "@/three/WordSpot";
-import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
 
 /**
@@ -125,14 +126,19 @@ function kitchenThings(): THREE.BufferGeometry[] {
     ...[-1, 1].map((s) => box(0.05, 0.02, 0.05, "#fff3dc", { pos: [0.62 + s * 0.15, y + 0.1, z] })),
   ];
 }
-/** かべの 明かりの まわりの 光の 輪。 */
-const GLOWS = [
-  { p: [3.965, 1.72, -1.9], r: 0.62, dir: "x-" },
-  { p: [-3.965, 1.72, -3.0], r: 0.62, dir: "x+" },
-  { p: [-3.965, 1.72, 0.45], r: 0.62, dir: "x+" },
-  { p: [-2.6, 1.72, 3.465], r: 0.62, dir: "z-" },
-] as const;
-
+/** 赤い ちょうちん（紙の 横の すじ・黒い 口・ひも）。 */
+function chochin(x: number, y: number, z: number, low: boolean): THREE.BufferGeometry[] {
+  return [
+    paint(new THREE.SphereGeometry(0.13, low ? 10 : 14, low ? 7 : 10), "#ee5a45")
+      .scale(1, 1.16, 1)
+      .translate(x, y, z),
+    ...(low ? [0] : [-0.075, 0, 0.075]).map((dy) =>
+      cyl(Math.sqrt(1 - (dy / 0.151) ** 2) * 0.1325, 0.006, "#c93f31", { pos: [x, y + dy, z] }, 12),
+    ),
+    ...[-0.15, 0.15].map((dy) => cyl(0.062, 0.03, "#4a3230", { pos: [x, y + dy, z] }, 10)),
+    box(0.008, 0.2, 0.008, "#5b4030", { pos: [x, y + 0.26, z], round: 0 }),
+  ];
+}
 /** 湯気は通常画質の温かい汁物だけ。高さを抑え、顔と選択肢には重ねない。 */
 function Steam({ setMeal }: { setMeal: boolean }) {
   const group = useRef<THREE.Group>(null);
@@ -329,6 +335,8 @@ export function RestaurantScene() {
           ),
           cyl(0.1, 0.03, "#a9774a", { pos: [x, 2.53, z] }, 10),
         ]),
+        // おくの かべの 赤い ちょうちん（字の 無い 飾り。店の 名前の 板の 両がわ）
+        ...DINING_CHOCHIN.flatMap(([x, y, z]) => chochin(x, y, z, low)),
         // 入口: 木の 引き戸（のれんは 日本の 素材）
         box(1.5, 2.15, 0.05, "#ead9b6", { pos: [2.3, 1.08, 3.48] }),
         ...[1.55, 2.3, 3.05].map((x) => box(0.06, 2.15, 0.07, "#a9774a", { pos: [x, 1.08, 3.46] })),
@@ -337,17 +345,18 @@ export function RestaurantScene() {
         ),
         box(1.5, 0.06, 0.07, "#a9774a", { pos: [2.3, 1.1, 3.46] }),
       ]),
-    [],
+    [low],
   );
 
   const waiterAt = atTable ? WAITER_TABLE : WAITER_DOOR;
 
   return (
     <>
-      <Lights preset="room" />
+      <DiningLights lamp={[0, 2.15, -0.6]} />
       <color attach="background" args={["#fff2da"]} />
       <mesh geometry={geo} material={FLAT} />
       <LifeFinish kind="lunch" />
+      <ShopLight plan={DINING_LIGHT} />
       {/* ハニーオークの木目フローリング＋かべの陰影＋窓の日だまり＋家具の接地影 */}
       <WoodFloor
         variant="oak"
@@ -477,7 +486,6 @@ export function RestaurantScene() {
       />
 
       {/* 植物・時計・かべの 明かり・黒板 */}
-      <SoftDiscs at={GLOWS} color="#ffc46b" opacity={0.42} />
       <OfficeGreens at={GREENS} />
       <Prop url="station/wall-clock" position={[3.98, 0, -0.5]} rotationY={-Math.PI / 2} />
       {/* 入口の 近くの 黒板（本日の おすすめ・春だけ）。docs/design/12_1日目の流れ.md §1-4 */}

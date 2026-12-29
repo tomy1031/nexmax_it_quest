@@ -11,6 +11,8 @@ import { ShopOutside } from "@/factory/shop-street";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { onFx } from "@/stages/events";
+import { ShopLight } from "@/stages/life/ShopLight";
+import { MARKET_LIGHT } from "@/stages/life/shop-light-plans";
 import {
   BACK_FRONT_Z,
   BASKET_STACK,
@@ -286,20 +288,21 @@ export function SupermarketScene() {
   return (
     <>
       {/* 白くて 明るい 店の 明かり（夕方は 外が 暗く なり、窓の 外が オレンジ） */}
-      <hemisphereLight args={["#ffffff", "#e2dbd0", 1.85]} />
+      <hemisphereLight args={["#fffaf0", "#f4e8d8", 1.42]} />
       <directionalLight
-        position={[2, 8, 4]}
-        intensity={0.95}
-        color={evening ? "#ffe2c4" : "#ffffff"}
+        position={[-4, 8, 5]}
+        intensity={1.5}
+        color={evening ? "#ffe0bc" : "#fff4e2"}
       />
-      <ambientLight intensity={0.42} color="#f6f8ff" />
-      <pointLight position={[-2, 2.9, 0]} intensity={5} distance={11} color="#ffffff" />
-      <pointLight position={[3, 2.9, -1]} intensity={4} distance={9} color="#ffffff" />
+      <ambientLight intensity={0.34} color="#eaf2ff" />
+      <pointLight position={[-2, 2.8, -0.6]} intensity={6} distance={10} color="#f8fbff" />
+      <pointLight position={[4.5, 1.75, 0.9]} intensity={5} distance={5.5} color="#ffcf8a" />
       <color attach="background" args={[evening ? "#3a2f55" : "#b8e8ff"]} />
       <ShopOutside front={FRONT_Z} evening={evening} seed={41} />
       <mesh geometry={room} material={FLAT} />
       <PartsArt geo={room} />
       <LifeFinish kind="market" />
+      <ShopLight plan={MARKET_LIGHT} />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />
       <WalkSurface size={[ROOM_W, ROOM_D]} center={[0, 0]} />
 
@@ -907,7 +910,7 @@ function Carried({ kind, items }: { kind: "basket" | "bag"; items: Item[] }) {
     g.visible = !player.pose;
   });
   return (
-    <group ref={ref}>
+    <group ref={ref} userData={{ moves: true }}>
       {kind === "basket" ? (
         <Basket pos={[0, 0, 0]} yaw={0} items={items} />
       ) : (

@@ -1,18 +1,20 @@
-import { Suspense, useEffect, useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { Suspense, useEffect, useMemo } from "react";
 import * as THREE from "three";
+import { WaterPlane } from "@/factory/atmosphere";
 import { JpProp } from "@/factory/jp-props";
 import { Foliage, type TreeAt } from "@/factory/foliage";
 import { block, box, FLAT, merge, stairs } from "@/factory/kit";
 import { Prop, SkyDome } from "@/factory/props";
 import { TownBackdrop } from "@/factory/town-backdrop";
-import { addWorldBoxUv, surfaceTexture, texturedFlatMaterial } from "@/factory/surface-textures";
+import { addWorldBoxUv, texturedFlatMaterial } from "@/factory/surface-textures";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { Board } from "@/stages/life/InariScene";
 import { usePlay } from "@/stages/play-store";
 import { pool, random, tiledRoof, type PaintFloor } from "@/stages/travel-art/drawing";
 import { shade } from "@/stages/travel-art/garden";
+import { Komorebi, TravelSun } from "@/stages/travel-art/light";
+import { shadesOf, waterRects, type Shade } from "@/stages/travel-art/sun";
 import { Surface } from "@/stages/travel-art/surfaces";
 import { bindChosa } from "@/stages/ido/chosa-store";
 import { ChosaLayer, Footprints } from "@/stages/ido/ChosaLayer";
@@ -38,7 +40,7 @@ import { Interactable } from "@/three/Interactable";
 import { OpeningShot } from "@/stages/OpeningShot";
 import { tenshuGeometry } from "@/stages/ido/tenshu";
 import type { CineKey } from "@/stages/ses/cinematic";
-import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
 
 /**
@@ -177,35 +179,20 @@ export function OsakaCastleScene() {
     addWorldBoxUv(g.base, 4.6);
     return g;
   }, []);
-  const water = useMemo(() => addWorldBoxUv(waterGeometry(), 3.2), []);
+  const water = useMemo(
+    () => waterRects([...WATER.map((r) => [r.minX, r.maxX, r.minZ, r.maxZ] as const), FAR_MOAT]),
+    [],
+  );
+  useEffect(() => () => water.dispose(), [water]);
 
   const stoneMat = useMemo(
     () => texturedFlatMaterial("art/ishigaki.webp", { roughness: 0.88 }),
     [],
   );
-  const waterMatRef = useRef<THREE.MeshStandardMaterial>(null);
-  const waterMap = useMemo(() => {
-    const tex = surfaceTexture("water-ripple.webp").clone();
-    tex.needsUpdate = true;
-    return tex;
-  }, []);
-  useEffect(() => () => waterMap.dispose(), [waterMap]);
-  const animateWater =
-    !low &&
-    !(
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    );
-  useFrame(({ clock }) => {
-    const map = waterMatRef.current?.map;
-    if (!animateWater || !map) return;
-    const t0 = clock.elapsedTime;
-    map.offset.set((t0 * 0.03) % 1, Math.sin(t0 * 0.4) * 0.04);
-  });
-
   return (
     <>
-      <Lights preset="day" />
+      <TravelSun at={SUN} power={3.8} />
+      <fog attach="fog" args={["#cfe6f5", 46, 200]} />
       <SkyDome />
       {/* 公園の 木の 向こうに、大阪の 町と 山なみ */}
       <TownBackdrop
@@ -220,20 +207,29 @@ export function OsakaCastleScene() {
         seed={3}
       />
       <mesh geometry={grassGeo} material={FLAT} raycast={() => null} />
-      <Surface draw={gravelGround} extent={[...GRAVEL]} y={0.004} surf="asphalt" />
+      <Surface draw={gravelGround} extent={[...GRAVEL]} y={0.004} surf="asphalt" dark={0.55} />
+      <Komorebi
+        extent={[-30, -48, 30, 13]}
+        shades={SHADES}
+        y={0.02}
+        shade="#a3adcd"
+        glow="#fff5de"
+        gain={1.1}
+      />
       <WalkSurface size={[26, 31]} center={[0, -4.5]} />
-      <mesh geometry={water} raycast={() => null}>
-        <meshStandardMaterial
-          ref={waterMatRef}
-          color="#6fb2cf"
-          map={waterMap}
-          roughness={0.32}
-          metalness={0.06}
-        />
-      </mesh>
+      {/* 門の 前の 堀と、森の 向こうの 広い 堀（1つの 形・1回で 描く） */}
+      <WaterPlane
+        size={[1, 1]}
+        shape={water}
+        position={[0, -0.006, 0]}
+        deep="#1b6486"
+        shallow="#7cc4d2"
+        wave={0.9}
+        glitter={0.8}
+      />
       <mesh geometry={walls.stone} material={stoneMat} raycast={() => null} />
       <mesh geometry={walls.plaster} material={FLAT} raycast={() => null} />
-      <Foliage trees={GROVE} />
+      <Foliage trees={low ? GROVE_LIGHT : GROVE} />
       <mesh geometry={gate} material={FLAT} raycast={() => null} />
       <mesh geometry={inner} material={stoneMat} raycast={() => null} />
       {/* 天守閣（石の 台・かべ・屋根） */}
@@ -391,15 +387,30 @@ const gravelGround: PaintFloor = (ctx) => {
   ctx.globalCompositeOperation = "source-over";
 };
 
-/** 堀の 水（石垣の 前。水の 下の 石の ふち）。 */
-function waterGeometry(): THREE.BufferGeometry {
-  return merge(
-    WATER.flatMap((r) => [
-      block(r.maxX - r.minX, 0.03, r.maxZ - r.minZ, "#6fb2cf", {
-        pos: [(r.minX + r.maxX) / 2, -0.035, (r.minZ + r.maxZ) / 2],
-      }),
-    ]),
+/** 森の 向こうの 広い 堀（着いた ときに 上から 見える）。[左 x, 右 x, おく z, 手前 z] */
+const FAR_MOAT = [-74, 74, -72, -48] as const;
+
+/** 堀の ふちの 石（近い 堀は 低い ふち石、広い 堀は 両がわの 石垣）。 */
+function moatStones(): THREE.BufferGeometry[] {
+  const p: THREE.BufferGeometry[] = [];
+  for (const r of WATER) {
+    const w = r.maxX - r.minX;
+    p.push(
+      box(w + 0.3, 0.1, 0.24, "#d9cfbd", { pos: [(r.minX + r.maxX) / 2, -0.03, r.maxZ], round: 0 }),
+      ...[r.minX, r.maxX].map((x) =>
+        box(0.24, 0.1, r.maxZ - r.minZ, "#cfc5b3", {
+          pos: [x, -0.03, (r.minZ + r.maxZ) / 2],
+          round: 0,
+        }),
+      ),
+    );
+  }
+  const [x0, x1, z0, z1] = FAR_MOAT;
+  p.push(
+    block(x1 - x0, 2.3, 1.6, "#d5ccbb", { pos: [0, -0.3, z0 - 0.8] }),
+    block(x1 - x0, 0.5, 0.8, "#d5ccbb", { pos: [0, -0.3, z1 + 0.4] }),
   );
+  return p;
 }
 
 /** 角の 石（長い 面を 1段おきに。石垣の はしに 積む）。 */
@@ -459,6 +470,7 @@ function wallGeometry(): { stone: THREE.BufferGeometry; plaster: THREE.BufferGeo
     block(5.6, 1.3, 1.6, "#fffaf0", { pos: [tx - 4.2, WALL_H, GATE_Z - 0.1] }),
     ...tiledRoof(tx - 4.2, WALL_H + 1.26, GATE_Z - 0.1, 6.1, 2.3, 0.6, TILE, 0.6),
   );
+  parts.push(...moatStones());
   return { stone: merge(parts), plaster: merge(plaster) };
 }
 
@@ -519,6 +531,9 @@ function innerGeometry(): THREE.BufferGeometry {
 /** 町の 家を 建てない 向き（度）。天守閣と 林の うしろで、どこからも 見えない。 */
 const HIDDEN: [number, number][] = [[188, 352]];
 
+/** 日の 向き（左の 前から。天守閣の 正面が 明るく、右の 面が すずしい かげに なる）。 */
+const SUN = [-8, 10, 8.4] as const;
+
 /** 木（場面の 松と 桜・お城の うしろと 左右を かこむ 森）。 */
 const GROVE: readonly TreeAt[] = [
   ...TREES.map((tr, i): TreeAt => ({
@@ -544,6 +559,14 @@ const GROVE: readonly TreeAt[] = [
       s: tall ? 0.95 + rnd(i + 50) * 0.3 : 1.4 + rnd(i + 50) * 0.7,
     };
   }),
+  // 広い 堀の 向こうの 岸の 木立ち
+  ...Array.from({ length: 9 }, (_, i): TreeAt => ({
+    kind: "shrub",
+    far: true,
+    p: [-70 + i * 17.4 + (i % 3) * 1.6, 0.8, -77 - (i % 2) * 1.5],
+    size: [10.4, 3 + (i % 4) * 0.7, 3],
+    r: 0,
+  })),
   // 門の 中の 道の わきの 低い 植えこみ
   ...[-1, 1].flatMap((s) =>
     [-20.6, -22.8, -25, -27.2].map((z): TreeAt => ({
@@ -554,4 +577,14 @@ const GROVE: readonly TreeAt[] = [
       far: true,
     })),
   ),
+];
+/** 画質「かるい」: 遠い 岸の 木立ちは 1つ おきに する。 */
+const GROVE_LIGHT = GROVE.filter((tr, i) => tr.p[2] > -76 || i % 2 === 0);
+
+/** 木の 下の まだらの 光（広場の はしと、天守閣を かこむ 森の 草の 上）。 */
+const SHADES: readonly Shade[] = [
+  ...shadesOf(GROVE, SUN),
+  [-5.2, 9.6, 3.2, 0.9],
+  [3.2, 9.8, 2.8, 0.75],
+  [-6.4, 4.2, 2.6, 0.8],
 ];

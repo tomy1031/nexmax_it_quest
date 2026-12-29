@@ -380,7 +380,7 @@ export function MangaStage({
             ← <RubyText text={t("library.anime.close")} />
           </button>
         )}
-        <h1 className="text-ink min-w-0 flex-1 truncate pt-2 text-lg leading-snug font-black md:text-2xl">
+        <h1 className="text-ink tall:order-first tall:basis-full min-w-0 flex-1 truncate pt-2 text-lg leading-snug font-black md:text-2xl">
           <EmojiPic ch="📖" /> <R text={manga.title} />
         </h1>
         <span
@@ -436,11 +436,12 @@ export function MangaStage({
         />
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-2 p-2.5 md:gap-2.5 md:px-5">
+      {/* 横の スマホ: 絵は 左、セリフと ボタンは 右（たてに 積むと 高さが 足りない） */}
+      <div className="low:grid low:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] low:grid-rows-[minmax(0,1fr)_auto] flex min-h-0 flex-1 flex-col gap-2 p-2.5 md:gap-2.5 md:px-5">
         {/* 舞台（カメラが コマに 寄る） */}
         <div
           ref={stageRef}
-          className={`relative min-h-[200px] flex-1 cursor-pointer overflow-clip rounded-[var(--r-card)] border-[5px] border-white shadow-[var(--lift)] select-none ${PAPER}`}
+          className={`low:row-span-2 low:min-h-0 relative min-h-[200px] flex-1 cursor-pointer overflow-clip rounded-[var(--r-card)] border-[5px] border-white shadow-[var(--lift)] select-none ${PAPER}`}
           onClick={() => {
             if (!started) {
               setStarted(true);
@@ -640,7 +641,7 @@ export function MangaStage({
 
         {/* セリフの 枠 */}
         <section
-          className={`relative flex max-h-[30vh] min-h-[112px] shrink-0 gap-4 overflow-hidden rounded-[var(--r-card)] border-4 border-white px-4 pt-3 pb-2.5 shadow-[var(--lift-s)] md:px-5 ${
+          className={`low:max-h-none low:min-h-0 low:gap-2 low:px-3 relative flex max-h-[30vh] min-h-[112px] shrink-0 gap-4 overflow-hidden rounded-[var(--r-card)] border-4 border-white px-4 pt-3 pb-2.5 shadow-[var(--lift-s)] md:px-5 ${
             who?.narrator ? "bg-[#fbf1dc]" : "bg-[var(--paper)]"
           }`}
           data-testid="manga-line"
@@ -678,13 +679,15 @@ export function MangaStage({
                   )}
                   {/* ページの 題（ページの はじめ。絵の 字に 重ならない ように、セリフの 枠に 出す） */}
                   {unit.firstOfPage && pos.beat === 0 && page.title && started && (
-                    <p className="manga-ribbon ml-auto inline-flex items-center gap-1.5 rounded-full bg-[#fff0bd] px-4 pt-2.5 pb-1 text-base leading-tight font-extrabold max-sm:gap-1 max-sm:px-2.5 max-sm:pt-2 max-sm:text-sm">
+                    <p
+                      className={`manga-ribbon ${lent ? "low:hidden" : ""} low:gap-1 low:px-2.5 low:text-xs ml-auto inline-flex items-center gap-1.5 rounded-full bg-[#fff0bd] px-4 pt-2.5 pb-1 text-base leading-tight font-extrabold max-sm:gap-1 max-sm:px-2.5 max-sm:pt-2 max-sm:text-sm`}
+                    >
                       <EmojiPic ch="🎬" /> <R text={page.title} />
                     </p>
                   )}
                 </div>
                 <p
-                  className={`text-ink pl-0.5 text-lg leading-[1.95] font-bold break-words whitespace-pre-line md:text-xl ${who.narrator ? "text-[#5c463a]" : ""}`}
+                  className={`text-ink low:leading-[1.75] pl-0.5 text-lg leading-[1.95] font-bold break-words whitespace-pre-line md:text-xl ${who.narrator ? "text-[#5c463a]" : ""}`}
                   data-testid="manga-line-text"
                 >
                   <R text={line.text} />
@@ -712,7 +715,7 @@ export function MangaStage({
         </section>
 
         {/* 操作 */}
-        <nav className="flex shrink-0 flex-wrap items-center justify-center gap-1.5 md:justify-between">
+        <nav className="low:justify-center flex shrink-0 flex-wrap items-center justify-center gap-1.5 md:justify-between">
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -739,7 +742,7 @@ export function MangaStage({
             </button>
             <button
               type="button"
-              className="btn btn-primary min-w-[120px] px-6 py-2 text-lg"
+              className="btn btn-primary low:min-w-0 min-w-[120px] px-6 py-2 text-lg"
               onClick={next}
               disabled={finished}
               data-testid="manga-next"
@@ -1027,7 +1030,7 @@ function Face({ who, talking }: { who: Speaker; talking: boolean }) {
     );
   return (
     <span
-      className={`relative grid h-14 w-14 shrink-0 place-items-center self-start rounded-full border-4 bg-white md:h-20 md:w-20 ${talking ? "manga-talking" : ""}`}
+      className={`low:h-11 low:w-11 relative grid h-14 w-14 shrink-0 place-items-center self-start rounded-full border-4 bg-white md:h-20 md:w-20 ${talking ? "manga-talking" : ""}`}
       style={{ borderColor: who.color, boxShadow: `0 3px 0 ${who.color}55` }}
       aria-hidden
       data-testid="manga-face"

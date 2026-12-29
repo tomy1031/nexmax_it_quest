@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { block, cyl, FLAT, merge, paint, shade } from "@/factory/kit";
+import { look } from "@/factory/look";
 import { LINE } from "@/factory/signs";
 import { drawRuby, FONT_FAMILY, roundRect } from "@/factory/text-canvas";
 import { useSettings } from "@/lib/store";
@@ -40,6 +41,13 @@ const RAIN_BOX: V3 = [16, 9, 16];
  * 1つの 線の かたまり（1回の 描画）。low の 画質では 数を 半分に する。
  */
 export function Rain({ count = 1300 }: { count?: number }) {
+  // 地面が ぬれて、まわりの 景色が うつる（look.ts）
+  useEffect(() => {
+    look.lookFloor.value.y = 1;
+    return () => {
+      look.lookFloor.value.y = 0;
+    };
+  }, []);
   const low = useSettings((s) => s.quality) === "low";
   const n = low ? Math.round(count / 2) : count;
   const camera = useThree((s) => s.camera);
@@ -261,11 +269,16 @@ function openUmbrellaGeo(color: string): THREE.BufferGeometry {
   return merge(parts);
 }
 
+/** 手に 持って 動く 物。屋根と まちがえない・床の かげと うつりこみの 絵に 写さない（SceneLook）。 */
+const HELD = { moves: true, person: true };
+
 /** 開いた 傘（原点は 地面。柄は 体の 前の 少し 右）。 */
 export function OpenUmbrella({ color, position }: { color: string; position?: V3 }) {
   const geo = useMemo(() => openUmbrellaGeo(color), [color]);
   useEffect(() => () => geo.dispose(), [geo]);
-  return <mesh geometry={geo} material={FLAT} position={position} raycast={() => null} />;
+  return (
+    <mesh geometry={geo} material={FLAT} position={position} userData={HELD} raycast={() => null} />
+  );
 }
 
 /** 自分が さして いる 傘（自分の 位置に ついて いく）。 */

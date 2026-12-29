@@ -22,7 +22,7 @@ const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 const styleOf = (p) => readFileSync(`${SRC}/style-${p.kind}.txt`, "utf8").trim();
 
 /** 切りぬく 所を ぬる 色（あとで すけさせる）。 */
-const KEYS = { green: "#00FF00", magenta: "#FF00FF" };
+const KEYS = { green: "#00FF00", magenta: "#FF00FF", black: "#000000" };
 const sizeOf = (p) => p.gen.split("x").map(Number);
 
 /** 作る 絵の うち、使う 所（まん中）の 大きさ。 */
@@ -57,7 +57,11 @@ function layoutOf(p) {
     out.push("It repeats: the left edge continues into the right edge, the top into the bottom.");
   else if (p.wrap && !p.grid)
     out.push("The left edge must continue seamlessly into the right edge.");
-  if (p.key)
+  if (p.key === "black")
+    out.push(
+      `Background: one solid flat pure black (${KEYS.black}) everywhere outside the clouds. Thin and soft cloud edges fade smoothly into the black. The clouds themselves are never darker than a light lavender grey. (The black becomes transparent later: the darker, the clearer.)`,
+    );
+  else if (p.key)
     out.push(
       `Cut-out: paint every place described as transparent in one solid flat pure ${p.key} (${KEYS[p.key]}) with clean crisp edges, no glow and no shadow on it, and never use that color anywhere else. (It will be cut out later.)`,
     );
@@ -71,7 +75,7 @@ export const bodyOf = (p) => [`Picture: ${p.prompt}`, layoutOf(p)].filter(Boolea
 export function promptFor(p) {
   return `image-gen-2（gpt-image）で絵を1枚生成してください。
 出力: ${p.gen} PNG。保存先: ${OUT}/${p.id}.png （このファイルだけを作る。ほかのファイルは変えない）
-${p.ref ? `参照画像: ${p.ref}（絵の調子・光・写す大きさを、これにそろえる。人は別の人）\n` : ""}プロンプトは以下（英語のまま逐語で使う）:
+${p.ref ? `参照画像: ${p.ref}（絵の調子・光${p.kind === "portrait" ? "・写す大きさを、これにそろえる。人は別の人" : "を、これにそろえる"}）\n` : ""}プロンプトは以下（英語のまま逐語で使う）:
 ${styleOf(p)}
 ${bodyOf(p)}`;
 }
@@ -194,6 +198,18 @@ export function cutKey(rgba, w, h, key = "magenta") {
   return rgba;
 }
 
+/** 黒い 地に かいた 雲を、ふちほど すける 雲に する（黒さが、そのまま すける 度合いに なる）。 */
+export function cutBlack(rgba) {
+  for (let i = 0; i < rgba.length; i += 4) {
+    const top = Math.max(rgba[i], rgba[i + 1], rgba[i + 2]);
+    const a = Math.min(1, Math.max(0, (top - 10) / 170));
+    // 黒が まざって 暗く なった 色を、もとの 雲の 色に もどす
+    for (let c = 0; c < 3; c += 1) rgba[i + c] = a ? Math.min(255, rgba[i + c] / a) : 255;
+    rgba[i + 3] = Math.round(a * 255);
+  }
+  return rgba;
+}
+
 /**
  * 横に つながる 絵に する。parts は 左から 順の 絵（どれも (w+band)×h、1点 4つ）。
  * あまらせた 右の 帯を、次の 絵の 左はしに まぜる（さいごの 絵の 次は、はじめの 絵）。
@@ -239,7 +255,8 @@ async function readMade(sharp, p) {
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
-  if (p.key) cutKey(data, info.width, info.height, p.key);
+  if (p.key === "black") cutBlack(data);
+  else if (p.key) cutKey(data, info.width, info.height, p.key);
   return { data, w: info.width, h: info.height };
 }
 

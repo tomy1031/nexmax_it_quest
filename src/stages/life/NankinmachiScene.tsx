@@ -2,13 +2,14 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { artGeometry, ArtQuads, type ArtItem } from "@/factory/art";
+import { Halos, type Halo } from "@/factory/atmosphere";
 import { Foliage, type TreeAt } from "@/factory/foliage";
 import { block, box, cyl, FLAT, merge, paint, shade } from "@/factory/kit";
 import { Prop, SkyDome, type Recolor } from "@/factory/props";
 import type { SurfaceName } from "@/factory/surface-atlas";
 import { AR_RUBY } from "@/factory/text-canvas";
 import { playSfx } from "@/lib/audio";
-import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
+import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import type { AvatarLook } from "@/three/face-parts";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
@@ -26,12 +27,13 @@ import {
   type PaintFloor,
   type Parts,
 } from "@/stages/travel-art/drawing";
+import { TravelSun } from "@/stages/travel-art/light";
 import { Detail, Surface } from "@/stages/travel-art/surfaces";
 import { Chibi } from "@/three/Chibi";
 import { Crowd, Walkers } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
 import { WordSpot } from "@/three/WordSpot";
-import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
 
 /**
@@ -161,6 +163,7 @@ export function NankinmachiScene() {
     [],
   );
 
+  const low = useSettings((s) => s.quality) === "low";
   const street = useMemo(() => streetGeometry(), []);
   const steam = useMemo(() => artGeometry(STEAM_ART, [4, 2]), []);
   const boxGeo = useMemo(() => boxGeometry(), []);
@@ -177,15 +180,32 @@ export function NankinmachiScene() {
 
   return (
     <>
-      <Lights preset="day" />
-      <SkyDome />
+      {/* 夕方に 近い 金色の 日ざし。ちょうちんに 明かりが ともる */}
+      <TravelSun
+        at={[-5, 9, 9.5]}
+        color="#ffdfb2"
+        power={3.8}
+        sky="#d6dcf8"
+        ground="#f2d9b8"
+        air={2.0}
+      />
+      <fog attach="fog" args={["#ffe3c4", 20, 92]} />
+      <SkyDome
+        top="#5aa9e6"
+        mid="#b9dcf2"
+        bottom="#ffe2b8"
+        clouds={0.75}
+        cloudColor="#fff3e0"
+        sun="#ffdf9e"
+      />
+      <Halos at={GLOWS[low ? "low" : "normal"]} strength={0.7} />
       <mesh geometry={street} material={FLAT} raycast={() => null} />
       <Detail make={foods} />
       <Detail make={lanternRows} />
       <Foliage trees={GREEN} />
       <ArtQuads name="chinatown-shops" items={SHOP_ART} grid={[2, 2]} />
       <mesh geometry={steam} material={softArt(false, 0.7)} raycast={() => null} renderOrder={96} />
-      <Surface draw={floor} extent={[-6, -14, 6, 13]} y={0.012} />
+      <Surface draw={floor} extent={[-6, -14, 6, 13]} y={0.012} dark={0.4} />
       <WalkSurface size={[7.2, 24]} center={[0, -1]} />
 
       <Suspense fallback={null}>
@@ -450,15 +470,44 @@ const SHOP_ART: ArtItem[] = [
   ),
 ];
 
-/** 道の 上を わたす 赤と 金の ちょうちんの 列。 */
+/** 道の 上の ちょうちんの 列（z）と、ひもの 形（t は 0〜1）。 */
+const ROWS = [9.2, 7.0, 0.9, -5.4] as const;
+const onRope = (t: number): [number, number] => [
+  -4.6 + 9.2 * t,
+  4.75 - Math.sin(t * Math.PI) * 0.62,
+];
+/** 店の のきに つる 大きい ちょうちん [x, z]。 */
+const EAVES: readonly (readonly [number, number])[] = [-1, 1].flatMap((s) =>
+  [9.6, 7.0, 3.9, 2.0, -3.4, -4.8, -9.8].map((z) => [s * 4.42, z] as const),
+);
+/** ちょうちん・せいろの 台・おくの あずまやの 明かり。 */
+const glowsOf = (n: number, eaves: typeof EAVES): readonly Halo[] => [
+  ...ROWS.flatMap((z, row) =>
+    Array.from({ length: n }, (_, i): Halo => {
+      const [x, y] = onRope((i + 0.5) / n);
+      return [x, y - 0.3, z, 0.62, (i + row) % 2 ? "#ffc65a" : "#ff8a4e"];
+    }),
+  ),
+  ...eaves.map(([x, z]): Halo => [x, 2.92, z, 0.8, "#ff9450"]),
+  [0, 3.0, -17, 3.4, "#ffb45e"],
+];
+/** 1列の ちょうちんの 数。 */
+const LANTERN_N = { normal: 9, low: 6 } as const;
+const GLOWS = { normal: glowsOf(LANTERN_N.normal, EAVES), low: glowsOf(LANTERN_N.low, []) };
+
+/** 道の 上を わたす 赤と 金の ちょうちんの 列と、店の のきの ちょうちん。 */
 function lanternRows(low: boolean): Parts {
   const p: Parts = [];
-  for (const [row, z] of [9.2, 7.0, 0.9, -5.4].entries()) {
-    const n = low ? 6 : 9;
-    const at = (t: number): [number, number] => [
-      -4.6 + 9.2 * t,
-      4.75 - Math.sin(t * Math.PI) * 0.62,
-    ];
+  // のきの 分は「かるい」では 出さない（三角形を ふやさない。docs/design/33 §6）
+  for (const [x, z] of low ? [] : EAVES)
+    p.push(
+      ...chochin(x, 2.92, z, 0.25, 0.46, "#f2452c", "#f2c65a"),
+      box(0.02, 0.24, 0.02, "#7a4a38", { pos: [x, 3.27, z], surf: null, round: 0 }),
+      cyl(0.03, 0.24, "#f2c65a", { pos: [x, 2.56, z], surf: null }, 6),
+    );
+  for (const [row, z] of ROWS.entries()) {
+    const n = LANTERN_N[low ? "low" : "normal"];
+    const at = onRope;
     for (let i = 0; i < n; i += 1) {
       const [x, y] = at((i + 0.5) / n);
       const big = (i + row) % 2 === 0;
@@ -828,6 +877,8 @@ function paintFloor(ctx: CanvasRenderingContext2D) {
     pool(ctx, s.side * STALL_X, s.z, 1.1, 1.5, "#4a3a2c70");
     pool(ctx, s.side * 3.55, s.z + 1.75, 0.5, 0.55, "#4a3a2c70");
   }
-  // 店の 明かりが 道に もれる
-  for (const [side, z] of FACADES) pool(ctx, side * 5, z, 1.5, 3, "#ffcf8050");
+  // 店の 明かりが 道に もれる・ちょうちんの 列の 下の 明かり・夕方の 金色の 日
+  for (const [side, z] of FACADES) pool(ctx, side * 4.6, z, 2.4, 3.2, "#ffb95878");
+  for (const z of ROWS) for (const x of [-2.6, 0, 2.6]) pool(ctx, x, z, 1.8, 1.4, "#ffc46a70");
+  pool(ctx, 0.6, 3, 4.8, 10, "#ffdc9c60");
 }

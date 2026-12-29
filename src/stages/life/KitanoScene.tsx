@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { Panorama } from "@/factory/art";
+import { WaterPlane } from "@/factory/atmosphere";
 import { Foliage, type TreeAt } from "@/factory/foliage";
 import { block, box, cyl, FLAT, merge, paint, shade as shadeOf } from "@/factory/kit";
 import { SkyDome } from "@/factory/props";
 import { playSfx } from "@/lib/audio";
-import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
+import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { t } from "@/lib/t";
 import { onFx } from "@/stages/events";
 import { Board, Flash } from "@/stages/life/InariScene";
@@ -22,12 +23,14 @@ import {
   type Parts,
 } from "@/stages/travel-art/drawing";
 import { shade } from "@/stages/travel-art/garden";
+import { Komorebi, SeaGlint, TravelSun } from "@/stages/travel-art/light";
+import { shadesOf, type Shade } from "@/stages/travel-art/sun";
 import { Detail, Surface } from "@/stages/travel-art/surfaces";
 import { Chibi } from "@/three/Chibi";
 import { Crowd, Walkers } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
 import { WordSpot } from "@/three/WordSpot";
-import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
 import { player } from "@/three/player";
 
@@ -121,13 +124,28 @@ export function KitanoScene() {
   const brick = useMemo(() => brickHouse(), []);
   const houses = useMemo(() => rightHouses(), []);
   const hill = useMemo(() => hillGeometry(), []);
-  const town = useMemo(() => townGeometry(), []);
+  const low = useSettings((s) => s.quality) === "low";
+  const town = useMemo(() => townGeometry(low), [low]);
+  useEffect(() => () => town.dispose(), [town]);
   const floor = useCallback<PaintFloor>((ctx) => paintFloor(ctx), []);
 
   return (
     <>
-      <Lights preset="day" />
+      <TravelSun at={SUN} color="#ffe2b4" power={3.7} />
+      <fog attach="fog" args={["#cde4f4", 34, 260]} />
       <SkyDome />
+      {/* 港の 海（日の 下だけ きらきら 光る） */}
+      <WaterPlane
+        size={[420, 124]}
+        position={[0, TOWN_Y - 0.7, -141]}
+        deep="#2478b0"
+        shallow="#8fd0e6"
+        wave={0.35}
+        glitter={0.6}
+      />
+      {!low && (
+        <SeaGlint at={[6, TOWN_Y - 0.62, -136]} size={[150, 100]} width={30} strength={0.75} />
+      )}
       <mesh geometry={hill} material={FLAT} raycast={() => null} />
       <mesh geometry={town} material={FLAT} raycast={() => null} />
       <mesh geometry={brick} material={FLAT} position={BRICK} raycast={() => null} />
@@ -144,7 +162,14 @@ export function KitanoScene() {
         to={100}
         repeat={2}
       />
-      <Surface draw={floor} extent={[-13, -12.4, 13, 13]} y={0.012} />
+      <Surface draw={floor} extent={[-13, -12.4, 13, 13]} y={0.012} dark={0.52} />
+      <Komorebi
+        extent={[-13, -12.4, 13, 13]}
+        shades={SHADES}
+        shade="#bbb7da"
+        glow="#fff3dc"
+        gain={1.1}
+      />
       <WalkSurface size={[10, 22]} center={[0, -1]} />
 
       <Board
@@ -470,13 +495,11 @@ function hillGeometry(): THREE.BufferGeometry {
 }
 
 /** 丘の 下の 町・港・海・船。 */
-function townGeometry(): THREE.BufferGeometry {
+function townGeometry(low: boolean): THREE.BufferGeometry {
   const p: Parts = [
     // 坂の 緑 → 町の 地面 → 海
     box(150, 1, 26, "#97c878", { pos: [0, TOWN_Y + 5.2, -23], rot: [0.52, 0, 0], surf: "grass" }),
     box(220, 1, 54, "#d7dbd3", { pos: [0, TOWN_Y - 0.5, -55] }),
-    box(420, 1, 60, "#4fa6d2", { pos: [0, TOWN_Y - 1.2, -110], surf: null }),
-    box(420, 1, 60, "#7cc3e0", { pos: [0, TOWN_Y - 1.2, -168], surf: null }),
   ];
   const rnd = random(1868);
   const roofs = ["#c4694f", "#8a8f98", "#5f7f9c", "#a8755a", "#b9b2a6"];
@@ -502,6 +525,20 @@ function townGeometry(): THREE.BufferGeometry {
         "leaf",
       ).translate((rnd() - 0.5) * 120, TOWN_Y + 0.9, -30 - rnd() * 46),
     );
+  // 坂の 木立ち（町の 手前の 緑が 1色の 面に 見えない ように）
+  for (let i = 0; i < (low ? 8 : 26); i += 1) {
+    const [x, z] = [(rnd() - 0.5) * 58, -17.5 - rnd() * 13];
+    const k = 1.1 + rnd() * 1.2;
+    p.push(
+      paint(
+        new THREE.IcosahedronGeometry(k, low ? 0 : 1),
+        ["#6fae58", "#86c268", "#5c9d50", "#a3d37e"][i % 4]!,
+        "leaf",
+      )
+        .scale(1.25, 0.85, 1)
+        .translate(x, TOWN_Y + 5.9 + (z + 23) * 0.57 + k * 0.2, z),
+    );
+  }
   // 岸から 出た ふ頭と 倉庫・クレーン
   for (const x of [-34, -6, 24]) {
     p.push(box(11, 1, 30, "#c9c6bd", { pos: [x, TOWN_Y - 0.55, -96] }));
@@ -539,7 +576,7 @@ function townGeometry(): THREE.BufferGeometry {
     p.push(box(7 * k, 1.3 * k, 2.3 * k, "#f4f6f8", { pos: [x - 1.4 * k, y + 2.1 * k, z] }));
     p.push(box(4.6 * k, 1.0 * k, 2.0 * k, "#dfe7ee", { pos: [x - 1.8 * k, y + 3.2 * k, z] }));
     p.push(cyl(0.55 * k, 1.8 * k, "#e0693f", { pos: [x - 2.4 * k, y + 4.4 * k, z] }, 12));
-    p.push(box(17 * k, 0.05, 4.4 * k, "#a9d8ea", { pos: [x - 1.5 * k, TOWN_Y - 0.66, z] }));
+    p.push(box(17 * k, 0.05, 4.4 * k, "#a9d8ea", { pos: [x - 1.5 * k, TOWN_Y - 0.67, z] }));
   }
   return merge(p);
 }
@@ -567,8 +604,70 @@ const TREES: readonly TreeAt[] = [
       })),
   ),
 ];
-function lamps(): Parts {
-  return [...gasLamp(-5.0, 5.0), ...gasLamp(5.0, -4.6)];
+/** 日の 向き（右の 前から。れんがの 家が あたたかく 光る）。 */
+const SUN = [5.6, 10, 8.6] as const;
+const SHADES: readonly Shade[] = [
+  ...shadesOf(TREES.slice(0, 7), SUN),
+  [2.6, 9.6, 3.2, 0.95],
+  [-2.2, 10.8, 3.0, 0.9],
+  [4.6, 5.4, 2.6, 0.8],
+  [-1.2, 4.6, 2.4, 0.55],
+  [3.6, -3.6, 2.6, 0.85],
+  [-3.8, -8.6, 2.8, 0.85],
+];
+
+/** ガス灯（花の かごを つる）と、れんがの かべの つた。 */
+function lamps(low: boolean): Parts {
+  const p: Parts = [...gasLamp(-5.0, 5.0), ...gasLamp(5.0, -4.6)];
+  const rnd = random(41);
+  const petals = ["#ff86a6", "#ffffff", "#ff6f8f", "#ffcf5c"];
+  for (const [x, z] of [
+    [-5.0, 5.0],
+    [5.0, -4.6],
+  ] as const)
+    for (const s of [-1, 1]) {
+      p.push(box(0.4, 0.03, 0.03, "#34414a", { pos: [x + s * 0.2, 2.28, z], surf: null }));
+      p.push(bud(x + s * 0.4, 1.98, z, 0.15, 0.1, 0.15, "#6b4f38"));
+      // 葉の かたまりの 上に、小さい 花
+      const n = low ? 5 : 17;
+      const leaves = low ? 2 : 5;
+      for (let i = 0; i < n; i += 1) {
+        const a = i * 2.4;
+        const leaf = i < leaves;
+        const r = leaf ? 0.11 : 0.2 * Math.sqrt((i + 1 - leaves) / (n + 1 - leaves));
+        p.push(
+          bud(
+            x + s * 0.4 + Math.sin(a) * r,
+            leaf ? 2.06 : 2.17 - r * r * 1.6,
+            z + Math.cos(a) * r,
+            leaf ? 0.12 : 0.05,
+            leaf ? 0.09 : 0.045,
+            leaf ? 0.12 : 0.05,
+            leaf ? "#6aa857" : petals[(i + (s > 0 ? 1 : 0)) % 4]!,
+          ),
+        );
+      }
+    }
+  // つた: 家の 角から 上へ のびる 葉
+  const ivy = ["#4f8f4a", "#6bab57", "#86c268", "#5c9d50"];
+  for (let i = 0; i < (low ? 0 : 44); i += 1) {
+    // 下は 広がり、上は 家の 角に そって のびる（窓には かからない）
+    const up = i % 3 ? rnd() * 0.85 : 0;
+    const z = BRICK[2] + 4.5 - rnd() * (up > 0.04 ? 0.2 : 1.5);
+    p.push(
+      bud(
+        BRICK[0] + 3.56,
+        0.72 + up * 4.6,
+        z,
+        0.06,
+        0.12 + rnd() * 0.1,
+        0.11 + rnd() * 0.08,
+        ivy[i % 4]!,
+        rnd() * 0.6,
+      ),
+    );
+  }
+  return p;
 }
 
 /** 石だたみの 坂道（大きさの ちがう 石・細長い ふちの 石・水の みぞ）と 芝生。 */

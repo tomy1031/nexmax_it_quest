@@ -34,6 +34,8 @@ import {
   ROOM_W,
   roomGeometry,
 } from "@/stages/life/drugstore-parts";
+import { ShopLight } from "@/stages/life/ShopLight";
+import { DRUG_LIGHT } from "@/stages/life/shop-light-plans";
 import { DOOR_H, DOOR_LEAF_W, doorLeafGeometry } from "@/stages/life/supermarket-parts";
 import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
@@ -211,17 +213,18 @@ export function DrugstoreScene() {
 
   return (
     <>
-      <hemisphereLight args={["#ffffff", "#dcdcd0", 1.85]} />
-      <directionalLight position={[2, 8, 4]} intensity={0.95} color="#ffffff" />
-      <ambientLight intensity={0.42} color="#f6fff8" />
-      <pointLight position={[-2, 2.7, 0]} intensity={4.5} distance={10} color="#ffffff" />
-      <pointLight position={[2.5, 2.7, -1.5]} intensity={4} distance={9} color="#ffffff" />
+      <hemisphereLight args={["#fffbf2", "#f1eadb", 1.42]} />
+      <directionalLight position={[-4, 8, 5]} intensity={1.5} color="#fff5e4" />
+      <ambientLight intensity={0.34} color="#eaf6f4" />
+      <pointLight position={[-2, 2.6, -1]} intensity={5.5} distance={9} color="#fbfdff" />
+      <pointLight position={[2.6, 2.15, -0.7]} intensity={5.5} distance={7} color="#ffdfae" />
       <color attach="background" args={["#b8e8ff"]} />
       <ShopOutside front={FRONT_Z} seed={43} />
       <mesh geometry={room} material={FLAT} />
       <PartsArt geo={room} />
       <mesh geometry={glass} material={glassMat} raycast={() => null} />
       <LifeFinish kind="pharmacy" />
+      <ShopLight plan={DRUG_LIGHT} />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />
       <WalkSurface size={[ROOM_W, ROOM_D]} center={[0, 0]} />
 
@@ -558,7 +561,7 @@ function Carried({ kind }: { kind: "box" | "bag" }) {
     g.visible = !player.pose;
   });
   return (
-    <group ref={ref}>
+    <group ref={ref} userData={{ moves: true }}>
       <mesh geometry={geo} material={FLAT} raycast={() => null} />
     </group>
   );

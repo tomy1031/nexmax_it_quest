@@ -73,7 +73,7 @@ function Mise({ onDone }: { onDone: () => void }) {
     <Work testid="video" mode="aoba-mise">
       <Lead icon="🎬" text={v.title} testid="video-title" />
       <div
-        className="relative mx-auto h-[min(56vh,30rem)] w-full max-w-3xl overflow-hidden rounded-2xl bg-[#1d1712]"
+        className="tall:max-sm:aspect-square tall:max-sm:h-auto low:h-[calc(var(--panel-h)-5rem)] relative mx-auto h-[min(56vh,30rem)] w-full max-w-3xl overflow-hidden rounded-2xl bg-[#1d1712]"
         data-testid="video-e"
         data-cut={p.now.cut}
         data-end={p.end}

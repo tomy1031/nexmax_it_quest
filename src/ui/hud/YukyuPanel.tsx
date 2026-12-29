@@ -255,7 +255,7 @@ function Shonin({ onDone }: { onDone: () => void }) {
   const used = YUKYU.yotei.need;
   const days = useYukyuScene((s) => s.days);
   return (
-    <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto px-5 pt-4 pb-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto px-5 pt-4 pb-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <div className="paper-card flex flex-col gap-2 p-5" data-testid="yukyu-shonin">
         <p className="flex items-center gap-2 text-lg font-black" style={{ color: PALM }}>
           <span aria-hidden className="text-2xl">

@@ -6,6 +6,8 @@ import { block, box, cyl, FLAT, merge, paint } from "@/factory/kit";
 import { Prop } from "@/factory/props";
 import { AR_RUBY, drawRuby, roundRect } from "@/factory/text-canvas";
 import { SkyDome } from "@/factory/props";
+import { Halos, type Halo } from "@/factory/atmosphere";
+import { pool, RoomLight, sunOn, wallLight } from "@/factory/room-light";
 import { plankFloor, stoneFloor, wainscot } from "@/factory/room-finish";
 import { TownBackdrop } from "@/factory/town-backdrop";
 import { Surface } from "@/stages/travel-art/surfaces";
@@ -37,7 +39,7 @@ const EXCEL = { x: 5, y: 1.75, w: 4.2, h: 2.1 };
 const CARD = { z: -0.9, y: 1.45 };
 const DESK: V3 = [4.4, 0, -1.6];
 
-const MG_PANEL = { h: 0.95, face: "#d8ae7e", rib: "#c99a68", cap: "#a87448", gap: 0.28 };
+const MG_PANEL = { h: 0.95, face: "#ecd0a4", rib: "#dfbb88", cap: "#c2935f", gap: 0.28 };
 /** 事務所の 木の 床と、外の 歩道（docs/design/28_画面の見た目の底上げ.md §5）。 */
 const OFFICE_FLOOR: [number, number, number, number] = [
   ROOM.minX,
@@ -162,6 +164,39 @@ const FRONT_WINDOWS: [number, number][] = [-9, -6.7, -3.5, -1.6].flatMap((x) =>
 const GREENS: GreenAt[] = [
   { p: [8.35, 0, 1.4], kind: "leafy" },
   { p: [1.5, 0, 1.3], kind: "palm", s: 0.75 },
+];
+
+/**
+ * 夜の 光: 事務所の 3つの 明かりが 床と かべに おりる・入口の ドアから 歩道へ こぼれる 光・街灯の 下の 明かり。
+ * まわりは 青むらさきに しずめて、明るい 所が あたたかく 見える ように する。
+ */
+const LAMP = "#ffe7c6";
+const MG_WASH = { glow: 0, foot: 0.12, corner: 0.16 };
+const LIGHT = [
+  // 事務所
+  sunOn(ROOM.minX, ROOM.back, ROOM.maxX, ROOM.front, 0.054, { k: 0, base: -0.07, edge: 0.16 }),
+  wallLight("z", ROOM.back, ROOM.minX, ROOM.maxX, 0.7, 3.2, 1, MG_WASH),
+  wallLight("x", ROOM.maxX, ROOM.back, ROOM.front, 0.98, 3.2, -1, MG_WASH),
+  ...LAMP_XS.flatMap((x) => [
+    pool([x, 0.056, LAMP_Z - 0.3], 1.75, 1.9, 0.36, LAMP),
+    pool([x, 2.35, ROOM.back + 0.022], 1.5, 1.35, 0.28, "#ffdcc8", "z+"),
+  ]),
+  pool([ROOM.maxX - 0.022, 2.1, LAMP_Z - 0.6], 2.6, 1.5, 0.26, "#ffdcc8", "x-"),
+  pool([DESK[0], 0.057, DESK[2]], 1.25, 0.75, -0.34),
+  // 建物の 入口と 歩道
+  sunOn(PAVE[0], -1.38, ROOM.minX - 0.1, PAVE[3], 0.016, { k: 0, base: -0.07, hue: 0.8 }),
+  pool([DOOR_X, 0.018, -0.9], 2.4, 2.4, 0.5, "#ffd9a0"),
+  pool([DOOR_X, 0.075, -2.6], 2.6, 1.6, 0.9, "#ffd9a0"),
+  pool([DOOR_X, 1.7, FACADE_Z + 0.03], 2.6, 1.9, 0.42, "#ffd28a", "z+"),
+  pool([-1.6, 0.018, 1.0], 2.6, 2.3, 0.34, "#ffdfa8"),
+  ...FRONT_WINDOWS.filter((_, i) => i % 4 !== 1).map(([x, y]) =>
+    pool([x, y, FACADE_Z + 0.022], 1.35, 0.95, 0.34, "#ffd28a", "z+"),
+  ),
+];
+const GLOWS: Halo[] = [
+  ...LAMP_XS.map((x): Halo => [x, 2.82, LAMP_Z, 1.15]),
+  [DOOR_X, 1.5, FACADE_Z + 0.4, 2.6],
+  ...FRONT_WINDOWS.filter((_, i) => i % 4 !== 1).map(([x, y]): Halo => [x, y, FACADE_Z + 0.2, 1.3]),
 ];
 
 function useWaiting(id: string): boolean {
@@ -389,6 +424,8 @@ export function MgSiteScene() {
       </mesh>
       <Surface extent={OFFICE_FLOOR} y={0.044} draw={officeFloor} />
       <Surface extent={PAVE} y={0.004} draw={pave} />
+      <RoomLight patches={LIGHT} />
+      <Halos at={GLOWS} color="#ffd28a" strength={0.38} />
       <WalkSurface size={[20, 12]} center={[-0.5, 1.5]} />
       <OfficeGreens at={GREENS} />
       <Suspense fallback={null}>

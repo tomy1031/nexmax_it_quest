@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { artBand, artPart, mergeArt } from "@/factory/art-parts";
 import { block, box, cyl, merge, paint, ring, shade } from "@/factory/kit";
+import { useSettings } from "@/lib/store";
 import type { Rect, V3 } from "@/three/layout";
 
 /**
@@ -616,13 +617,50 @@ const SIDE_KINDS: Kind[][] = [
   ["bag", "box", "box", "small"],
 ];
 
+/** たなの 上の 低い 木の 箱（パン・みかん・りんご）。高さは 15cm まで（アップの カメラを さえぎらない）。 */
+function topBaskets(cx: number, index: number): THREE.BufferGeometry[] {
+  const low = useSettings.getState().quality === "low";
+  const out: THREE.BufferGeometry[] = [];
+  const fills = [
+    ["#e0a255", "#f6a13a", "#d98f45"],
+    ["#e2574a", "#e0a255", "#f6c445"],
+  ][index % 2]!;
+  fills.forEach((c, i) => {
+    const z = GONDOLA_Z1 - 0.95 - i * 0.92;
+    out.push(
+      box(0.62, 0.02, 0.62, "#c99b62", { pos: [cx, 1.43, z] }),
+      ...[-1, 1].flatMap((s) => [
+        box(0.62, 0.07, 0.022, "#dcb27a", { pos: [cx, 1.46, z + s * 0.3], round: 0 }),
+        box(0.022, 0.07, 0.62, "#dcb27a", { pos: [cx + s * 0.3, 1.46, z], round: 0 }),
+      ]),
+    );
+    const n = low ? 3 : 4;
+    const step = 0.52 / n;
+    for (let a = 0; a < n; a += 1)
+      for (let b = 0; b < n; b += 1) {
+        const g = new THREE.SphereGeometry(step * 0.52, low ? 6 : 9, low ? 4 : 6);
+        g.scale(1, 0.82, 1);
+        g.translate(
+          cx - 0.26 + step * (a + 0.5),
+          1.485 + ((a * 3 + b) % 2) * 0.006,
+          z - 0.26 + step * (b + 0.5),
+        );
+        out.push(paint(g, shade(c, 0.94 + ((a + b * 2) % 3) * 0.06)));
+      }
+  });
+  return out;
+}
+
 function gondola(cx: number, index: number): THREE.BufferGeometry[] {
   const len = GONDOLA_Z1 - GONDOLA_Z0;
   const zc = (GONDOLA_Z0 + GONDOLA_Z1) / 2;
   const parts: THREE.BufferGeometry[] = [
     block(0.9, 0.1, len, STEEL, { pos: [cx, 0, zc] }),
     box(0.04, 1.3, len, PANEL, { pos: [cx, 0.75, zc] }),
-    box(0.9, 0.03, len, WHITE, { pos: [cx, 1.4, zc] }),
+    // 上の 板は 明るい 木（ふちは 白）。小さい 木の 箱に、パンと くだものを ならべる
+    box(0.9, 0.03, len, WHITE, { pos: [cx, 1.396, zc] }),
+    box(0.84, 0.014, len - 0.06, "#ecca97", { pos: [cx, 1.412, zc], surf: "wood" }),
+    ...topBaskets(cx, index),
   ];
   for (const s of [1, -1]) {
     const kinds = SIDE_KINDS[(index * 2 + (s === 1 ? 0 : 1)) % SIDE_KINDS.length]!;
@@ -804,17 +842,17 @@ function hotCase(): THREE.BufferGeometry[] {
   const y = COUNTER_Y;
   const z = HOT_CASE_Z;
   const parts: THREE.BufferGeometry[] = [
-    box(0.52, 0.06, 0.66, "#f4f6f8", { pos: [x, y + 0.03, z] }),
+    box(0.52, 0.06, 0.66, "#ffe2ae", { pos: [x, y + 0.03, z] }),
     // 屋根（明るい 金属。店の 色の 線）
     box(0.54, 0.075, 0.68, "#f6f8fa", { pos: [x, y + 0.6, z], round: 0.03 }),
     box(0.56, 0.018, 0.7, BRAND, { pos: [x, y + 0.575, z] }),
-    box(0.02, 0.5, 0.64, "#fff1d6", { pos: [x + 0.24, y + 0.31, z] }),
-    box(0.5, 0.5, 0.02, "#f3e4c8", { pos: [x, y + 0.31, z - 0.31], surf: null }),
+    box(0.02, 0.5, 0.64, "#ffcf83", { pos: [x + 0.24, y + 0.31, z] }),
+    box(0.5, 0.5, 0.02, "#ffc97a", { pos: [x, y + 0.31, z - 0.31], surf: null }),
     ...[-0.31, 0.31].map((dz) =>
       box(0.022, 0.5, 0.022, STEEL, { pos: [x - 0.24, y + 0.31, z + dz] }),
     ),
-    box(0.44, 0.014, 0.58, "#dfe5ea", { pos: [x, y + 0.2, z] }),
-    box(0.44, 0.014, 0.58, "#dfe5ea", { pos: [x, y + 0.39, z] }),
+    box(0.44, 0.014, 0.58, "#ffe3b0", { pos: [x, y + 0.2, z] }),
+    box(0.44, 0.014, 0.58, "#ffe3b0", { pos: [x, y + 0.39, z] }),
   ];
   // 下: からあげ（日本の 素材。HOT_KARAAGE を KonbiniScene が 置く）／中: フライドチキン／上: 肉まん
   // （札は KonbiniScene の HotCaseSign。上から 順に 同じ ならび）
@@ -842,8 +880,8 @@ function checkout(): THREE.BufferGeometry[] {
   const fx = COUNTER_X - 0.3;
   const parts: THREE.BufferGeometry[] = [
     // 台
-    block(0.6, COUNTER_Y - 0.04, len, WHITE, { pos: [COUNTER_X, 0, zc] }),
-    box(0.68, 0.04, len + 0.04, "#dfe5ea", { pos: [COUNTER_X, COUNTER_Y - 0.02, zc] }),
+    block(0.6, COUNTER_Y - 0.04, len, "#e8c999", { pos: [COUNTER_X, 0, zc], surf: "wood" }),
+    box(0.68, 0.04, len + 0.04, "#f7efe2", { pos: [COUNTER_X, COUNTER_Y - 0.02, zc] }),
     box(0.012, 0.16, len, BRAND, { pos: [fx - 0.004, 0.72, zc] }),
     box(0.012, 0.04, len, BRAND_SUB, { pos: [fx - 0.005, 0.6, zc] }),
     block(0.62, 0.08, len, STEEL, { pos: [COUNTER_X, 0, zc] }),
@@ -882,7 +920,7 @@ function checkout(): THREE.BufferGeometry[] {
     // うしろの たな（下の 戸だな・上の 小さい 商品の たな）
     block(0.5, COUNTER_Y - 0.02, len, PANEL, { pos: [4.75, 0, zc] }),
     box(0.54, 0.03, len, "#dfe5ea", { pos: [4.74, COUNTER_Y - 0.015, zc] }),
-    box(0.03, 0.95, len, PANEL, { pos: [4.985, 1.9, zc] }),
+    box(0.03, 0.95, len, "#dcb27c", { pos: [4.985, 1.9, zc], surf: "wood" }),
   ];
   for (let z = COUNTER_Z0 + 0.65; z < COUNTER_Z1; z += 0.65)
     parts.push(box(0.012, 0.8, 0.02, STEEL, { pos: [4.495, 0.5, z] }));
@@ -991,8 +1029,8 @@ function front(): THREE.BufferGeometry[] {
 export function roomGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [
     // 床（タイルの 目は shop-floor.ts）・天井・かべ
-    box(ROOM_W, 0.1, ROOM_D, "#f7f5f0", { pos: [0, -0.05, 0], surf: "stone" }),
-    box(ROOM_W, 0.1, ROOM_D, "#ffffff", { pos: [0, WALL_H + 0.05, 0], surf: null }),
+    box(ROOM_W, 0.1, ROOM_D, "#e9ddcc", { pos: [0, -0.05, 0], surf: "stone" }),
+    box(ROOM_W, 0.1, ROOM_D, "#fffaf0", { pos: [0, WALL_H + 0.05, 0], surf: null }),
     box(ROOM_W, WALL_H, 0.2, WALL, { pos: [0, WALL_H / 2, -4.1] }),
     box(0.2, WALL_H, ROOM_D, WALL, { pos: [-5.1, WALL_H / 2, 0] }),
     box(0.2, WALL_H, ROOM_D, WALL, { pos: [5.1, WALL_H / 2, 0] }),

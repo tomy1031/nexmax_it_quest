@@ -47,6 +47,8 @@ import {
 import { cardStandGeometry, FRONT_Z } from "@/stages/life/kuyakusho-parts";
 import { AutoDoor, HangSign } from "@/stages/life/KuyakushoScene";
 import { DOOR_H, DOOR_LEAF_W } from "@/stages/life/supermarket-parts";
+import { CivicLights, ShopLight } from "@/stages/life/ShopLight";
+import { BANK_LIGHT } from "@/stages/life/shop-light-plans";
 import { usePlay } from "@/stages/play-store";
 import { Chibi, type ChibiMotion } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
@@ -320,16 +322,18 @@ export function GinkoScene() {
 
   return (
     <>
-      <hemisphereLight args={["#ffffff", "#d8d2c4", 1.8]} />
-      <directionalLight position={[2, 8, 4]} intensity={0.9} color="#ffffff" />
-      <ambientLight intensity={0.42} color="#fffaf0" />
-      <pointLight position={[-3, 2.8, -1]} intensity={4.5} distance={11} color="#fff6e8" />
-      <pointLight position={[3, 2.8, 1.5]} intensity={4} distance={11} color="#ffffff" />
+      <CivicLights
+        lamps={[
+          { at: [-2.6, 2.5, -1.6], power: 6, color: "#ffe6bc" },
+          { at: [3, 2.7, 1.5], power: 5, far: 11, color: "#fff6e8" },
+        ]}
+      />
       <color attach="background" args={["#b8e8ff"]} />
       <ShopOutside front={FRONT_Z} seed={31} />
       <mesh geometry={room} material={FLAT} />
       <PartsArt geo={room} />
       <LifeFinish kind="bank" />
+      <ShopLight plan={BANK_LIGHT} />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />
       <mesh geometry={atmGlass} material={glassMat} raycast={() => null} />
       <WalkSurface size={[ROOM_W, ROOM_D]} center={[0, 0]} />

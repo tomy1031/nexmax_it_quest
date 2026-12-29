@@ -225,7 +225,7 @@ function Reader({
       data-count={slides.length}
     >
       {/* 上の 帯: もどる・題・何コマめか */}
-      <header className="flex shrink-0 items-center gap-2.5 px-3 pt-2.5 pb-2 md:px-5">
+      <header className="tall:flex-wrap flex shrink-0 items-center gap-2.5 px-3 pt-2.5 pb-2 md:px-5">
         <button
           type="button"
           className="btn btn-sub shrink-0 px-3.5 py-1.5 text-sm"
@@ -234,7 +234,7 @@ function Reader({
         >
           ← <RubyText text={t("library.toShelf")} />
         </button>
-        <h1 className="text-ink min-w-0 flex-1 truncate pt-2 text-lg leading-snug font-black md:text-2xl">
+        <h1 className="text-ink tall:order-first tall:basis-full min-w-0 flex-1 truncate pt-2 text-lg leading-snug font-black md:text-2xl">
           <EmojiPic ch="📖" /> <R text={manga.title} />
         </h1>
         <span
@@ -265,7 +265,8 @@ function Reader({
       <div className="flex min-h-0 flex-1 overflow-y-auto px-3 pt-2 pb-3 md:px-5 lg:overflow-hidden">
         <div className="relative mx-auto flex min-h-0 w-full max-w-[1220px] flex-1 flex-col rounded-[1.4rem] bg-[#4c8f86] p-2.5 shadow-[0_6px_0_#397068,var(--lift)] lg:flex-row lg:p-3">
           {/* 見開きの 紙（左右 50/50 の 2ページ・ページの 厚みの すじ） */}
-          <div className="relative flex min-h-0 flex-1 flex-col gap-3 rounded-[0.9rem] bg-[#fffdf7] p-2.5 shadow-[-3px_0_0_#efe2c8,-6px_0_0_#fffaf0,3px_0_0_#efe2c8,6px_0_0_#fffaf0] lg:grid lg:grid-cols-2 lg:gap-12 lg:bg-[linear-gradient(90deg,#fffdf7_calc(50%_-_46px),#ecdfc4_calc(50%_-_3px),#c9b48c_50%,#ecdfc4_calc(50%_+_3px),#fffdf7_calc(50%_+_46px))] lg:px-6 lg:py-4">
+          {/* 横の スマホも、本の 見ひらきの ように 絵を 左・セリフを 右に 置く */}
+          <div className="low:grid low:grid-cols-2 low:grid-rows-[minmax(0,1fr)] relative flex min-h-0 flex-1 flex-col gap-3 rounded-[0.9rem] bg-[#fffdf7] p-2.5 shadow-[-3px_0_0_#efe2c8,-6px_0_0_#fffaf0,3px_0_0_#efe2c8,6px_0_0_#fffaf0] lg:grid lg:grid-cols-2 lg:gap-12 lg:bg-[linear-gradient(90deg,#fffdf7_calc(50%_-_46px),#ecdfc4_calc(50%_-_3px),#c9b48c_50%,#ecdfc4_calc(50%_+_3px),#fffdf7_calc(50%_+_46px))] lg:px-6 lg:py-4">
             {/* しおりの リボン（とじ目の 下から 少しだけ 出る） */}
             <div
               aria-hidden
@@ -279,7 +280,7 @@ function Reader({
 
             {/* 左ページ: まんがの 絵（たて長 2:3 の 絵が おさまる 枠） */}
             <div
-              className="relative flex min-h-[46vh] min-w-0 items-center justify-center overflow-hidden rounded-[0.7rem] bg-[#f3e6cd] lg:min-h-0"
+              className="low:min-h-0 relative flex min-h-[46vh] min-w-0 items-center justify-center overflow-hidden rounded-[0.7rem] bg-[#f3e6cd] lg:min-h-0"
               onTouchStart={(e) => {
                 touch.current = e.touches[0]?.clientX ?? null;
               }}
@@ -445,7 +446,7 @@ function Reader({
                 {finished ? (
                   <DoneMark label={t("library.read")} testId="manga-read-mark" />
                 ) : (
-                  <span className="text-cocoa hidden text-sm font-bold sm:inline">
+                  <span className="text-cocoa phone:hidden hidden text-sm font-bold sm:inline">
                     <RubyText text={t("library.keys")} />
                   </span>
                 )}

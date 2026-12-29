@@ -11,7 +11,13 @@ import { Prop } from "@/factory/props";
 import { LaptopScreen } from "@/factory/small-parts";
 import { drawWindowTrees } from "@/factory/season-parts";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
-import { ContactShadow, SunbeamPatch, WallAoStrip, WoodFloor } from "@/factory/wood-texture";
+import {
+  ContactShadows,
+  WallAoStrips,
+  WoodFloor,
+  type AoStripAt,
+  type ContactAt,
+} from "@/factory/wood-texture";
 import { dateOfDay, gameDate, HIRE_DAY, sceneSeason } from "@/lib/season";
 import { useGame, useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
@@ -26,7 +32,7 @@ import { EMS_HOME_ANCHORS, EMS_HOME_SHOTS } from "@/stages/life/yubinkyoku-parts
 import { YUBIN_HOME_ANCHORS, YUBIN_HOME_SHOTS } from "@/stages/life/yubin-parts";
 import { Interactable } from "@/three/Interactable";
 import { WhySpot } from "@/three/WhySpot";
-import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect } from "@/three/layout";
 import {
   frontDoor,
@@ -37,6 +43,7 @@ import {
   shoes,
 } from "./home-finishes";
 import { alarmClock, tableLamp } from "./bedside";
+import { HomeLight } from "./home-light";
 import { HomeOutside } from "./home-outside";
 
 /**
@@ -90,6 +97,29 @@ const BLOCKS: Rect[] = [
   { minX: 1.95, maxX: 3.2, minZ: -2.8, maxZ: -2.05 }, // おふろ（湯ぶね）
   { minX: 2.6, maxX: 3.2, minZ: -0.5, maxZ: 0.1 }, // トイレ
   { minX: 2.1, maxX: 3.0, minZ: 0.5, maxZ: 0.85 }, // くつばこ
+];
+
+/** かべの 根元の かげ [x, z, 長さ, はば, 向き, こさ]。 */
+const AO_STRIPS: AoStripAt[] = [
+  [-0.65, -2.79, 5.1, 0.34, 0, 0.42],
+  [-3.19, -0.3, 5.0, 0.34, Math.PI / 2, 0.38],
+  [0.53, 0.45, 3.55, 0.28, -Math.PI / 2, 0.34],
+  [0.67, 0.45, 3.55, 0.28, Math.PI / 2, 0.3],
+];
+/** 家具の 下の かげ [x, z, はば, おくゆき, こさ]。 */
+const CONTACTS: ContactAt[] = [
+  [BED[0], BED[1] + 0.05, 1.8, 2.4, 0.44],
+  [-1.45, -2.56, 0.64, 0.6],
+  [-0.3, -2.4, 1.68, 0.96],
+  [-0.3, -1.75, 0.78, 0.78, 0.34],
+  [-2.9, 0.02, 0.88, 1.38, 0.46],
+  [-1.3, 0.9, 1.1, 1.7, 0.42],
+  [-0.35, 0.9, 0.65, 0.98, 0.34],
+  [0.4, 0.9, 0.58, 1.22, 0.42],
+  [0.92, -2.4, 0.88, 0.88, 0.42],
+  [1.57, -2.47, 0.8, 0.8],
+  [0.86, 1.0, 0.75, 1.54],
+  [0.35, -1.75, 0.55, 0.55, 0.34],
 ];
 
 /** 炊飯器（キッチンの 台の 上。手前の はし）。 */
@@ -349,23 +379,7 @@ export function HomeScene({
 
   return (
     <>
-      {lightsOff ? (
-        <Lights preset="room-off" />
-      ) : dark ? (
-        <>
-          <hemisphereLight args={["#fff0e0", "#b9a5b4", 1.55]} />
-          <directionalLight position={[2, 8, 4]} intensity={0.9} color="#f0e6ff" />
-          <pointLight
-            position={[-1.45, 1.36, -2.16]}
-            intensity={4.4}
-            distance={7.5}
-            color="#ffbf78"
-          />
-          <ambientLight intensity={0.42} color="#ffe3c8" />
-        </>
-      ) : (
-        <Lights preset={rain ? "rain" : "room"} />
-      )}
+      <HomeLight time={lightsOff ? "off" : dark ? "night" : rain ? "rain" : "day"} />
       <HomeOutside night={dark || lightsOff} rain={rain} />
       <mesh geometry={room} material={FLAT} />
       <ArtQuads
@@ -386,58 +400,9 @@ export function HomeScene({
         position={[1.25, 0.001, -0.3]}
         repeat={[0.8, 2.6]}
       />
-      {/* かべの根元のやわらかな陰影（AO） */}
-      <WallAoStrip
-        position={[-0.65, -2.79]}
-        length={5.1}
-        depth={0.34}
-        rotationY={0}
-        opacity={0.42}
-      />
-      <WallAoStrip
-        position={[-3.19, -0.3]}
-        length={5.0}
-        depth={0.34}
-        rotationY={Math.PI / 2}
-        opacity={0.38}
-      />
-      <WallAoStrip
-        position={[0.53, 0.45]}
-        length={3.55}
-        depth={0.28}
-        rotationY={-Math.PI / 2}
-        opacity={0.34}
-      />
-      <WallAoStrip
-        position={[0.67, 0.45]}
-        length={3.55}
-        depth={0.28}
-        rotationY={Math.PI / 2}
-        opacity={0.3}
-      />
-      {/* 朝の窓からの明るい日だまり（雨の朝は消す） */}
-      {!rain && !dark && !lightsOff && (
-        <SunbeamPatch
-          position={[-0.45, -1.15]}
-          size={[2.65, 3.1]}
-          rotationY={-0.18}
-          color="#fff3da"
-          opacity={0.2}
-        />
-      )}
-      {/* 家具の下のやわらかい接地影（コンタクトシャドウ） */}
-      <ContactShadow position={[BED[0], BED[1] + 0.05]} size={[1.8, 2.4]} opacity={0.44} />
-      <ContactShadow position={[-1.45, -2.56]} size={[0.64, 0.6]} opacity={0.38} />
-      <ContactShadow position={[-0.3, -2.4]} size={[1.68, 0.96]} opacity={0.38} />
-      <ContactShadow position={[-0.3, -1.75]} size={[0.78, 0.78]} opacity={0.34} />
-      <ContactShadow position={[-2.9, 0.02]} size={[0.88, 1.38]} opacity={0.46} />
-      <ContactShadow position={[-1.3, 0.9]} size={[1.1, 1.7]} opacity={0.42} />
-      <ContactShadow position={[-0.35, 0.9]} size={[0.65, 0.98]} opacity={0.34} />
-      <ContactShadow position={[0.4, 0.9]} size={[0.58, 1.22]} opacity={0.42} />
-      <ContactShadow position={[0.92, -2.4]} size={[0.88, 0.88]} opacity={0.42} />
-      <ContactShadow position={[1.57, -2.47]} size={[0.8, 0.8]} opacity={0.38} />
-      <ContactShadow position={[0.86, 1.0]} size={[0.75, 1.54]} opacity={0.38} />
-      <ContactShadow position={[0.35, -1.75]} size={[0.55, 0.55]} opacity={0.34} />
+      {/* かべの根元と 家具の下の やわらかい かげ（どちらも 1回で 描く） */}
+      <WallAoStrips at={AO_STRIPS} />
+      <ContactShadows at={CONTACTS} />
       <WalkSurface size={[6.4, 5.0]} center={[0, -0.3]} />
       <Prop url="home/bed" position={[BED[0], 0, BED[1]]} />
       <Prop url="home/desk" position={[-0.3, 0, -2.4]} />
@@ -697,10 +662,53 @@ const MIRRORS: ArtItem[] = [
 const WINDOW: ArtItem[] = [{ at: [-0.3, 1.55, -2.797], size: [1.6, 1.1] }];
 
 /**
+ * うすい 白い カーテン（窓の 左右。ひだの 所だけ こく、朝は 日の 光で ふちが 光る）。まん中は あけて 町を 見せる。
+ */
+function drawLace(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  night: boolean,
+  rain: boolean,
+) {
+  const tone = night ? "214, 214, 255" : rain ? "244, 248, 255" : "255, 251, 238";
+  for (const s of [-1, 1]) {
+    const reach = w * 0.27;
+    for (let i = 0; i < 9; i += 1) {
+      // 下に 行く ほど 少し ひらく
+      const at = (k: number) => (s < 0 ? k : w - k);
+      const x0 = (reach * i) / 9;
+      const x1 = (reach * (i + 1)) / 9;
+      const g = ctx.createLinearGradient(at(x0), 0, at(x1), 0);
+      const a = (night ? 0.42 : 0.6) * (1 - i * 0.055);
+      g.addColorStop(0, `rgba(${tone}, ${a * 0.55})`);
+      g.addColorStop(0.45, `rgba(${tone}, ${a})`);
+      g.addColorStop(1, `rgba(${tone}, ${a * 0.5})`);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(at(x0 * 0.86), 0);
+      ctx.lineTo(at(x1 * 0.86), 0);
+      ctx.lineTo(at(x1 * 1.08), h);
+      ctx.lineTo(at(x0 * 1.08), h);
+      ctx.fill();
+    }
+  }
+}
+
+/**
  * 窓の 外（丘の ある 町。昼・夜・雨の 絵）と、手前の 季節の 木の 枝。窓の ガラスの 所に はる（かべより 前）。
  * 春は 桜、秋は もみじ。枝は 上の かどと 下の はしだけに して、町が 見える ように する。
+ * lace: うすい 白い カーテン（空の 部屋には まだ ない）。
  */
-export function WindowView({ rain, night = false }: { rain: boolean; night?: boolean }) {
+export function WindowView({
+  rain,
+  night = false,
+  lace = true,
+}: {
+  rain: boolean;
+  night?: boolean;
+  lace?: boolean;
+}) {
   return (
     <>
       <ArtQuads name={`home-window-${night ? "night" : rain ? "rain" : "day"}`} items={WINDOW} />
@@ -726,6 +734,16 @@ export function WindowView({ rain, night = false }: { rain: boolean; night?: boo
             ctx.lineTo(w * x, h);
             ctx.fill();
           }
+          if (!night && !rain) {
+            // 右の 上から さす 朝の 光
+            const sun = ctx.createRadialGradient(w * 0.86, 0, 0, w * 0.86, 0, w * 0.8);
+            sun.addColorStop(0, "rgba(255, 244, 205, 0.75)");
+            sun.addColorStop(0.45, "rgba(255, 240, 200, 0.22)");
+            sun.addColorStop(1, "rgba(255, 240, 200, 0)");
+            ctx.fillStyle = sun;
+            ctx.fillRect(0, 0, w, h);
+          }
+          if (lace) drawLace(ctx, w, h, night, rain);
         }}
       />
     </>

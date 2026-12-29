@@ -17,7 +17,19 @@ import {
 } from "@/factory/office-parts";
 import { JpMany, JpProp } from "@/factory/jp-props";
 import { Many, Prop, SkyDome, type Place } from "@/factory/props";
-import { ContactShadow, SunbeamPatch, WallAoStrip } from "@/factory/wood-texture";
+import { Falling, SunRays } from "@/factory/atmosphere";
+import {
+  ceilingLight,
+  glassSheen,
+  pool,
+  raysOf,
+  RoomLight,
+  sunOn,
+  wallLight,
+  type RoomSun,
+  type Shade,
+  type SunWindow,
+} from "@/factory/room-light";
 import { LAPTOP_SCREEN } from "@/factory/small-parts";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
 import { Panorama } from "@/factory/art";
@@ -35,7 +47,7 @@ import { BOARD_H, BOARD_W, Whiteboard } from "@/stages/stage2/Whiteboard";
 import { SeiriBoard } from "@/stages/stage2/seiri-parts";
 import { Chibi, type ChibiMotion } from "@/three/Chibi";
 import { Interactable } from "@/three/Interactable";
-import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
 import { LEFT_X, RIGHT_X, ROWS, SEATS, TABLE } from "@/stages/stage2/meeting-seats";
 import {
@@ -139,6 +151,40 @@ const ART: OfficePicture[] = [
   { at: [-0.7, 1.72, 3.465], yaw: Math.PI, cell: 0 },
   { at: [0.4, 1.72, 3.465], yaw: Math.PI, cell: 1 },
   { at: [1.5, 1.72, 3.465], yaw: Math.PI, cell: 2 },
+];
+
+/** 左の 窓から さす 日。机の 天板と 床に、窓の わくの かげごと ななめに おちる。 */
+const WINDOW: SunWindow = {
+  wall: "x",
+  at: -4.02,
+  from: -3.5,
+  to: 3.5,
+  bottom: 0.86,
+  top: 2.44,
+  bar: [-2.4, 2.4, 0.06],
+  leaves: 1.02,
+};
+const SUN: RoomSun = { dir: [6, -2.6, -2.2], color: "#fbf3e4", power: 0.34 };
+const RAYS = raysOf(WINDOW, SUN, 0.95);
+const SHADES: Shade[] = [[TABLE.minX, TABLE.minZ, TABLE.maxX, TABLE.maxZ, TABLE_TOP - 0.02]];
+const LAMP_GLOW = { glow: 0.12, color: "#f0eefc", foot: 0.09, corner: 0.11 };
+const LIGHT = [
+  sunOn(-3.99, -3.48, 3.98, 3.48, 0.022, { base: -0.06, edge: 0.13 }),
+  sunOn(TABLE.minX - 0.02, TABLE.minZ, TABLE.maxX + 0.02, TABLE.maxZ, TABLE_TOP + 0.0012, {
+    gloss: 0.45,
+    k: 0.55,
+  }),
+  // 机の 下の かげ
+  pool([0, 0.02, TABLE_Z], 1.5, 2.7, -0.34),
+  // 前の かべは 日が まっすぐ 当たって もう 明るいので、上の 明かりは 弱く（白が 黄色く とばない）
+  wallLight("z", -3.5, -4, 4, 0, 2.95, 1, { ...LAMP_GLOW, glow: 0.04, lift: 0.045 }),
+  wallLight("z", 3.5, -2.42, 4, 0.9, 2.95, -1, { ...LAMP_GLOW, foot: 0 }),
+  wallLight("x", 4, -3.5, 3.5, 0, 2.95, -1, { ...LAMP_GLOW, lift: 0.09 }),
+  wallLight("x", -4, -3.5, 3.5, 0, 0.78, 1, { glow: 0, foot: 0.12 }),
+  glassSheen("x", -4.06, -3.5, 3.5, 0.86, 2.44, 1, 0.2),
+  // 天井と、2本の 明かりの まわり
+  ceilingLight(-3.99, -3.48, 3.98, 3.48, 2.94),
+  ...[-1.24, 1.24].map((x) => pool([x, 2.935, -0.12], 0.75, 2.7, 0.1, "#ffe8c0", "down")),
 ];
 
 /** 席ごとの ペットボトルの お茶（テーブルの はし、紙の 右）。 */
@@ -292,10 +338,11 @@ export function MeetingRoomScene() {
           }),
         ),
         box(7.94, 0.036, 0.046, "#efcf99", { pos: [0, 0.704, -3.455] }),
+        // 右の かべの 板: 明るい 木と、うすい 緑の 布を 1まい おきに
         ...[-2.55, -1.41, -0.27, 0.87, 2.01].map((z, i) =>
-          box(0.052, 1.12, 1.06, ["#cfe8de", "#f7e2c6", "#b9ddd2"][i % 3]!, {
+          box(0.052, 1.12, 1.06, i % 2 ? "#c4ddd2" : "#ecd2a9", {
             pos: [3.965, 1.76, z],
-            surf: "fabric",
+            surf: i % 2 ? "fabric" : "wood",
           }),
         ),
         ...[-1, 1].flatMap((side) => [
@@ -306,16 +353,16 @@ export function MeetingRoomScene() {
         box(0.14, 0.085, 7, "#c19265", { pos: [-3.965, 0.819, 0] }),
         box(8, 0.1, 7, "#d9cbb4", { pos: [0, -0.05, 0] }),
         box(8, 0.1, 7, "#fffdf7", { pos: [0, 3.0, 0], surf: "ceiling" }),
-        box(8, 3.0, 0.2, WALL, { pos: [0, 1.5, -3.6] }),
-        box(0.2, 3.0, 7, WALL, { pos: [4.1, 1.5, 0] }),
+        box(8, 3.0, 0.2, WALL, { pos: [0, 1.5, -3.6], surf: null }),
+        box(0.2, 3.0, 7, WALL, { pos: [4.1, 1.5, 0], surf: null }),
         // 左の かべ（窓）
         box(0.2, 0.85, 7, WALL, { pos: [-4.1, 0.42, 0] }),
         box(0.2, 0.55, 7, WALL, { pos: [-4.1, 2.72, 0] }),
         ...[-2.4, 0, 2.4].map((z) => box(0.22, 1.6, 0.12, "#fffdf6", { pos: [-4.1, 1.65, z] })),
         // 戸の ある かべ（左の 手前に 戸）
-        box(6.5, 3.0, 0.2, WALL, { pos: [0.75, 1.5, 3.6] }),
-        box(0.5, 3.0, 0.2, WALL, { pos: [-3.85, 1.5, 3.6] }),
-        box(1.1, 0.8, 0.2, WALL, { pos: [-3.05, 2.6, 3.6] }),
+        box(6.5, 3.0, 0.2, WALL, { pos: [0.75, 1.5, 3.6], surf: null }),
+        box(0.5, 3.0, 0.2, WALL, { pos: [-3.85, 1.5, 3.6], surf: null }),
+        box(1.1, 0.8, 0.2, WALL, { pos: [-3.05, 2.6, 3.6], surf: null }),
         // 戸（木の 板・細い ガラスの 窓・取っ手）と わく・かべの 下の 木の 板
         box(1.1, 2.2, 0.06, "#dcb183", { pos: [-3.05, 1.1, 3.6] }),
         box(1.1, 0.03, 0.24, "#b98350", { pos: [-3.05, 0, 3.58] }),
@@ -324,7 +371,12 @@ export function MeetingRoomScene() {
         box(0.03, 0.4, 0.03, "#8a5a36", { pos: [-3.43, 1.05, 3.53] }),
         ...[-3.62, -2.48].map((x) => box(0.08, 2.28, 0.1, "#b98350", { pos: [x, 1.12, 3.49] })),
         box(1.22, 0.08, 0.1, "#b98350", { pos: [-3.05, 2.24, 3.49] }),
-        ...wainscot("x", 3.5, -2.42, 4, -1, { h: 0.86 }),
+        ...wainscot("x", 3.5, -2.42, 4, -1, {
+          h: 0.86,
+          face: "#ecd4ae",
+          rib: "#e2c398",
+          cap: "#cda275",
+        }),
         // 床の じゅうたん
         box(3.4, 0.01, 5.2, "#839d99", { pos: [0, 0.005, -0.2] }),
         // テーブルの 上の 紙（うすい 文の 線つき）
@@ -386,23 +438,17 @@ export function MeetingRoomScene() {
 
   return (
     <>
-      <Lights preset="underground" />
+      <hemisphereLight args={["#f3f7ff", "#ffeedb", 1.88]} />
+      <directionalLight position={[-6, 4.6, 2.4]} intensity={1.6} color="#fff6ea" />
+      <directionalLight position={[3, 5, 4]} intensity={1} color="#fff4e8" />
+      <ambientLight intensity={0.34} color="#fff8ee" />
       <color attach="background" args={["#dcf2ff"]} />
       <mesh geometry={geo} material={FLAT} />
       <OfficeDesign room="meeting" />
-      <WallAoStrip position={[0, -3.44]} length={7.9} />
-      <ContactShadow position={[0, TABLE_Z]} y={0.014} size={[3.2, 5.1]} opacity={0.52} />
-      {!low && <SunbeamPatch position={[-2.92, 0.9]} size={[2, 3.3]} opacity={0.23} />}
-      {!low &&
-        AT_CHAIR.map(({ p }, i) => (
-          <ContactShadow
-            key={i}
-            position={[p[0], p[2]]}
-            size={[0.85, 0.78]}
-            y={0.015}
-            opacity={0.38}
-          />
-        ))}
+      {/* 窓から ななめに さす 日・かべに おりる 明かり・机の つや（1回で 描く） */}
+      <RoomLight patches={LIGHT} window={WINDOW} sun={SUN} shades={SHADES} />
+      <SunRays rays={RAYS} color="#ffeecb" strength={0.11} />
+      <Falling kind="dust" center={[-2.4, 0.4, 0]} box={[2.8, 2, 6]} count={26} opacity={0.6} />
       <mesh geometry={extras} material={FLAT} />
       <WalkSurface size={[8, 7]} center={[0, 0]} />
 

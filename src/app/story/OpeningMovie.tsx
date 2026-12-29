@@ -17,7 +17,7 @@ const CSS = `
 `;
 
 const PILL =
-  "flex items-center gap-1.5 rounded-full border-2 border-white/80 bg-[rgba(30,22,50,0.6)] px-5 pt-2 pb-1.5 text-lg font-extrabold text-white shadow-lg backdrop-blur-sm hover:bg-[rgba(30,22,50,0.8)]";
+  "flex items-center gap-1.5 min-h-[2.75rem] rounded-full border-2 border-white/80 bg-[rgba(30,22,50,0.6)] px-5 pt-2 pb-1.5 text-lg font-extrabold text-white shadow-lg backdrop-blur-sm hover:bg-[rgba(30,22,50,0.8)]";
 
 /**
  * ストーリーの 最初の ムービー（2032年の 自分からの 電話。docs/design/24_オープニングの動画.md）。
@@ -78,16 +78,26 @@ export function OpeningMovie({ movie, onDone }: { movie: OpeningMovieDef; onDone
   const last = movie.sources.length - 1;
   return (
     <div
-      className="absolute inset-0 z-30 overflow-hidden bg-[#12152f]"
+      // 縦長の 画面では 動画が 横はばに そろって 小さく なるので、字幕は 絵に 重ねず すぐ 下に 大きく 出す
+      className="tall:flex tall:flex-col tall:justify-center absolute inset-0 z-30 overflow-hidden bg-[#12152f]"
       data-testid="story-movie"
       data-ended={ended ? "true" : undefined}
     >
       <style>{CSS}</style>
 
+      {/* 縦長の ときの 地。同じ 絵を ぼかして、黒い 帯を 見せない */}
+      {!ended && (
+        <img
+          src={url(movie.poster)}
+          alt=""
+          aria-hidden
+          className="tall:block absolute inset-0 hidden h-full w-full scale-110 object-cover opacity-45 blur-2xl"
+        />
+      )}
       {!ended && (
         <video
           ref={video}
-          className="absolute inset-0 h-full w-full object-contain"
+          className="tall:relative tall:h-auto tall:aspect-video tall:shrink-0 tall:shadow-[0_10px_40px_rgba(60,46,120,0.55)] absolute inset-0 h-full w-full object-contain"
           poster={url(movie.poster)}
           playsInline
           onEnded={() => setEnded(true)}
@@ -105,22 +115,24 @@ export function OpeningMovie({ movie, onDone }: { movie: OpeningMovieDef; onDone
         </video>
       )}
 
-      {!ended && line && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-[5%] flex justify-center px-4">
-          <div
-            key={line.id}
-            className="flex flex-col items-center rounded-[26px] bg-[rgba(18,14,40,0.72)] px-[clamp(1.2rem,3vw,2.8rem)] pt-3 pb-2.5 text-center text-white"
-            data-testid="story-movie-caption"
-          >
-            <p className="text-[clamp(1.3rem,3.1vw,2.6rem)] leading-[1.9] font-black">
-              <RubyText text={line.text} />
-            </p>
-            {line.en && (
-              <p className="text-[clamp(0.95rem,1.8vw,1.6rem)] font-bold text-white" lang="en">
-                {line.en}
+      {!ended && (
+        <div className="tall:relative tall:bottom-auto tall:mt-4 tall:min-h-[13rem] tall:px-3 pointer-events-none absolute inset-x-0 bottom-[5%] flex items-start justify-center px-4">
+          {line && (
+            <div
+              key={line.id}
+              className="flex flex-col items-center rounded-[26px] bg-[rgba(18,14,40,0.72)] px-[clamp(1.2rem,3vw,2.8rem)] pt-3 pb-2.5 text-center text-white"
+              data-testid="story-movie-caption"
+            >
+              <p className="text-[clamp(1.3rem,3.1vw,2.6rem)] leading-[1.9] font-black">
+                <RubyText text={line.text} />
               </p>
-            )}
-          </div>
+              {line.en && (
+                <p className="text-[clamp(0.95rem,1.8vw,1.6rem)] font-bold text-white" lang="en">
+                  {line.en}
+                </p>
+              )}
+            </div>
+          )}
         </div>
       )}
 
@@ -133,14 +145,17 @@ export function OpeningMovie({ movie, onDone }: { movie: OpeningMovieDef; onDone
             className="story-kb absolute inset-0 h-full w-full [animation:story-kb_7s_ease-in-out_both] object-cover"
           />
           <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(circle_at_50%_50%,rgba(20,18,60,0.8)_0%,rgba(20,18,60,0.45)_75%)]">
-            <div className="story-rise flex [animation:story-rise_0.9s_ease-out_both] flex-col items-center gap-3 text-center text-white [text-shadow:0_3px_14px_rgba(20,14,40,0.75)]">
-              <p className="text-6xl font-black tracking-[0.2em]" data-testid="story-movie-welcome">
+            <div className="story-rise low:gap-1 flex [animation:story-rise_0.9s_ease-out_both] flex-col items-center gap-3 text-center text-white [text-shadow:0_3px_14px_rgba(20,14,40,0.75)]">
+              <p
+                className="tall:text-5xl low:text-4xl text-6xl font-black tracking-[0.2em]"
+                data-testid="story-movie-welcome"
+              >
                 <RubyText text={t("story.welcome")} />
               </p>
               <img
                 src={url("img/story/title-city.webp")}
                 alt={t("story.world")}
-                className="-mt-4 w-[min(82vw,900px)] drop-shadow-[0_6px_18px_rgba(20,14,40,0.8)]"
+                className="tall:w-[min(94vw,900px)] low:w-[min(82vw,120dvh)] -mt-4 w-[min(82vw,900px)] drop-shadow-[0_6px_18px_rgba(20,14,40,0.8)]"
                 data-testid="story-movie-world"
               />
               <button
@@ -157,7 +172,7 @@ export function OpeningMovie({ movie, onDone }: { movie: OpeningMovieDef; onDone
       )}
 
       {!ended && (
-        <div className="absolute top-4 right-4 flex items-center gap-2.5">
+        <div className="absolute top-[max(1rem,var(--safe-t))] right-[max(1rem,var(--safe-r))] flex items-center gap-2.5">
           {muted && (
             <button
               type="button"

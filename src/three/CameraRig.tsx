@@ -3,9 +3,10 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { usePlay } from "@/stages/play-store";
 import { listenShot } from "@/stages/listen-spots";
-import { fitShot } from "@/three/fit-shot";
+import { fitShot, liftBy, tallLens } from "@/three/fit-shot";
 import { useLayout } from "@/three/layout";
 import { useGame } from "@/lib/store";
+import { viewNow } from "@/lib/viewport";
 import {
   endMyFace,
   faceLookOffset,
@@ -28,7 +29,7 @@ export const liveCamera = { current: null as THREE.Camera | null };
  * 歩いても、カメラの向きは勝手に回さない。向きを戻すのは、場面が変わって自分を置きなおしたときだけ。
  */
 export function CameraRig() {
-  const { camera, gl, scene } = useThree();
+  const { camera, gl, scene, size } = useThree();
   const focus = usePlay((s) => s.focus);
   const look = useRef(new THREE.Vector3(0, 1.4, 0));
   const drag = useRef({ active: false, x: 0, y: 0, yawOffset: 0, pitch: 0 });
@@ -73,6 +74,7 @@ export function CameraRig() {
     el.addEventListener("pointerdown", down);
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
     return () => {
       window.removeEventListener("keydown", keyDown);
       window.removeEventListener("keyup", keyUp);
@@ -80,6 +82,7 @@ export function CameraRig() {
       el.removeEventListener("pointerdown", down);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
     };
   }, [gl]);
 
@@ -87,6 +90,8 @@ export function CameraRig() {
   /** 前の フレームで 足した ゆれ（次の フレームの はじめに もどす）。 */
   const shakeOff = useRef(new THREE.Vector3());
   const desiredLook = useRef(new THREE.Vector3());
+  /** スマホで、下の 箱に かくれない ように 絵を 上へ ずらす 長さ（px）。to は 0.25秒ごとに 測る。 */
+  const lift = useRef({ now: 0, to: 0, at: 0 });
   /** 前の フレームで 自分の 顔を 見せて いたか（切りかわる ときは なめらかに 動かさない）。 */
   const wasFace = useRef(false);
 
@@ -112,16 +117,25 @@ export function CameraRig() {
         layout.camera.mode === "fixed" ? THREE.MathUtils.clamp(next, -1.6, 1.6) : next;
     }
     let fov = 55;
+    // たてに 長い 画面で 左右を 広く 見せる（横長の 画面では fov も back も 変わらない）
+    const follow = tallLens(fov, cam.aspect, 70, 1.3);
     const found = focus ? (layout.shots[focus] ?? listenShot(focus, layout.shots)) : undefined;
     const shot = found && fitShot(found, cam.aspect);
     if (shot) {
       desired.current.set(...shot.pos);
       desiredLook.current.set(...shot.look);
       fov = shot.fov ?? 45;
+      // 横はばに 合わせた カメラ（fit・tall）を 持つ アップは そのまま
+      if (!found.fit && !found.tall && !found.exact) {
+        const lens = tallLens(fov, cam.aspect, 62, 1.12);
+        fov = lens.fov;
+        desired.current.sub(desiredLook.current).multiplyScalar(lens.back);
+        desired.current.add(desiredLook.current);
+      }
     } else if (layout.camera.mode === "fixed") {
       desired.current.set(...layout.camera.shot.pos);
       desiredLook.current.set(...layout.camera.shot.look);
-      fov = layout.camera.shot.fov ?? 55;
+      fov = tallLens(layout.camera.shot.fov ?? 55, cam.aspect, 74, 1).fov;
       // 決まったカメラでも、ドラッグで少し見回せる（はなしても、その向きのまま）
       const off = desiredLook.current.clone().sub(desired.current);
       off.applyAxisAngle(new THREE.Vector3(0, 1, 0), drag.current.yawOffset * 0.5);
@@ -130,8 +144,9 @@ export function CameraRig() {
       const yaw = baseYaw.current + drag.current.yawOffset;
       // キーで歩く向き: 上キー＝カメラから はなれる向き（yaw + π だと 外で上下左右が逆になっていた。tomy さん 2026-11-23）
       cameraYaw.value = yaw;
-      const dist = layout.camera.distance ?? 4.2;
+      const dist = (layout.camera.distance ?? 4.2) * follow.back;
       const height = (layout.camera.height ?? 2.4) + drag.current.pitch * 3;
+      fov = follow.fov;
       desired.current.set(
         player.pos.x + Math.sin(yaw) * dist,
         player.pos.y + height,
@@ -175,8 +190,12 @@ export function CameraRig() {
     if (face && myFace.shot) {
       desired.current.copy(myFace.shot.pos);
       desiredLook.current.copy(myFace.shot.head);
-      desiredLook.current.y += faceLookOffset(usePlay.getState().line !== null);
-      fov = MY_FACE_FOV;
+      // スマホでは 正解の 札も 下に 出るので、セリフの ときと 同じに 顔を 上へ
+      const play = usePlay.getState();
+      desiredLook.current.y += faceLookOffset(
+        play.line !== null || (viewNow().phone && play.verdict !== null),
+      );
+      fov = tallLens(MY_FACE_FOV, cam.aspect, 58, 1).fov;
     }
     if (face !== wasFace.current && !cameraSnap.pending) {
       camera.position.copy(desired.current);
@@ -193,7 +212,7 @@ export function CameraRig() {
       if (!shot && layout.camera.mode === "follow") {
         baseYaw.current = layout.camera.yaw ?? player.yaw + Math.PI;
         const yaw = baseYaw.current;
-        const dist = layout.camera.distance ?? 4.2;
+        const dist = (layout.camera.distance ?? 4.2) * follow.back;
         camera.position.set(
           player.pos.x + Math.sin(yaw) * dist,
           layout.camera.height ?? 2.4,
@@ -224,6 +243,24 @@ export function CameraRig() {
       camera.position.add(shakeOff.current);
     }
     cam.fov += (fov - cam.fov) * Math.min(1, dt * 4);
+    const up = lift.current;
+    if (clock.elapsedTime - up.at > 0.25 || clock.elapsedTime < up.at) {
+      up.at = clock.elapsedTime;
+      const view = viewNow();
+      const box = view.phone ? document.querySelector<HTMLElement>("[data-cover]") : null;
+      // 横の スマホの 選択肢は、読む 看板が 箱の 上に 全部 出る ように、上の はしまで 使う
+      const top = view.shape === "low" && box?.dataset.testid === "choice" ? 12 : 48;
+      up.to =
+        box && !face && !found?.exact
+          ? liftBy(size.height, size.height - box.getBoundingClientRect().top, top)
+          : 0;
+    }
+    if (up.now !== up.to) {
+      up.now += (up.to - up.now) * Math.min(1, dt * 6);
+      if (Math.abs(up.to - up.now) < 0.5) up.now = up.to;
+      if (up.now === 0) cam.clearViewOffset();
+      else cam.setViewOffset(size.width, size.height, 0, up.now, size.width, size.height);
+    }
     cam.updateProjectionMatrix();
     cameraRest.settled =
       camera.position.distanceTo(desired.current) < 0.03 &&

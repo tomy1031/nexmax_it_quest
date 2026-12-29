@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { findGloss } from "@/lib/gloss";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
+import { useView } from "@/lib/viewport";
 import { usePlay } from "@/stages/play-store";
 import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
@@ -35,11 +36,15 @@ export function WordHelp() {
     });
   }, [seen]);
 
-  if (seen || !active || !line) return null;
+  // スマホでは パネルや 選択肢が 画面を ほとんど 使うので、うしろに 半分 見えない ように しまう
+  const { phone } = useView();
+  const busy = usePlay((s) => Boolean(s.panel || s.choice || s.wordPreview || s.lock || s.tip));
+
+  if (seen || !active || !line || (phone && busy)) return null;
   return (
-    <div className="pointer-events-none absolute bottom-[16rem] left-1/2 z-[15] -translate-x-1/2 sm:bottom-[14.5rem]">
+    <div className="phone:inset-x-3 phone:flex phone:translate-x-0 phone:justify-center low:bottom-[9.25rem] tall:bottom-[17rem] pointer-events-none absolute bottom-[16rem] left-1/2 z-[15] -translate-x-1/2 sm:bottom-[14.5rem]">
       <p
-        className="pop relative rounded-3xl bg-[#a8620c] px-5 pt-3.5 pb-2 text-lg leading-snug font-extrabold text-white shadow-lg"
+        className="pop phone:text-[0.95rem] relative rounded-3xl bg-[#a8620c] px-5 pt-3.5 pb-2 text-lg leading-snug font-extrabold text-white shadow-lg"
         data-testid="word-help"
       >
         <span className="mr-1.5" aria-hidden>

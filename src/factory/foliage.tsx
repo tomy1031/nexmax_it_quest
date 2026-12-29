@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { artTexture } from "@/factory/art";
 import { FLAT, merge, PASTEL, pastelize } from "@/factory/kit";
+import { LOOK_SWAY } from "@/factory/look";
 import { surfCode, type SurfaceName } from "@/factory/surface-atlas";
 import { sceneSeason, useSceneSeason, type SceneSeason } from "@/lib/season";
 import { useSettings } from "@/lib/store";
@@ -692,6 +693,13 @@ export function boughMaterial(): THREE.MeshStandardMaterial {
   const before = m.onBeforeCompile.bind(m);
   m.onBeforeCompile = (shader, renderer) => {
     before(shader, renderer);
+    // 風で ゆれる（かたまりと 同じ 式なので、いっしょに 動く）
+    shader.vertexShader = shader.vertexShader
+      .replace("void main() {", `${LOOK_SWAY}\nvoid main() {`)
+      .replace(
+        "#include <project_vertex>",
+        "transformed += lookSway(transformed);\n  #include <project_vertex>",
+      );
     // うらから 見ても、かたまりの 外の 向きで 光を 受ける
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <normal_fragment_begin>",
@@ -699,7 +707,7 @@ export function boughMaterial(): THREE.MeshStandardMaterial {
     );
   };
   const key = m.customProgramCacheKey();
-  m.customProgramCacheKey = () => `${key}|bough`;
+  m.customProgramCacheKey = () => `${key}|bough2`;
   boughs = m;
   return m;
 }

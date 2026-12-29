@@ -185,7 +185,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
 
   return (
     <div
-      className="pop laptop text-ink flex h-[min(96vh,var(--panel-h),700px)] w-full max-w-6xl flex-col overflow-hidden"
+      className="pop laptop text-ink low:overflow-y-auto flex h-[min(96vh,var(--panel-h),700px)] w-full max-w-6xl flex-col overflow-hidden"
       data-testid="mail"
       data-phase={phase}
     >
@@ -199,9 +199,9 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
         <GlossText text={mail.ask} />
       </p>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,2fr)_minmax(0,3fr)] max-md:auto-rows-max max-md:grid-cols-1 max-md:overflow-y-auto">
+      <div className="low:flex-none low:overflow-visible grid min-h-0 flex-1 grid-cols-[minmax(0,2fr)_minmax(0,3fr)] max-md:auto-rows-max max-md:grid-cols-1 max-md:overflow-y-auto">
         {/* 左: 山田さんの 下書き と、メールの 形 */}
-        <aside className="flex min-h-0 flex-col gap-3 overflow-y-auto px-4 pt-3 pb-4">
+        <aside className="low:overflow-visible flex min-h-0 flex-col gap-3 overflow-y-auto px-4 pt-3 pb-4">
           {calendar && (
             <section className="paper-card shrink-0 px-3 py-2" data-testid="mail-calendar">
               <p className="flex items-center gap-2 font-extrabold text-[#17697a]">
@@ -320,7 +320,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
         </aside>
 
         {/* 右: 自分で 書く メール（送ったら 受信トレイ） */}
-        <section className="paper-card mt-3 mr-4 mb-1 flex min-h-0 flex-col overflow-y-auto px-5 pt-3 pb-4">
+        <section className="paper-card low:self-start low:overflow-visible mt-3 mr-4 mb-1 flex min-h-0 flex-col overflow-y-auto px-5 pt-3 pb-4">
           {!done ? (
             <>
               <p className="mb-1 text-xl font-black text-[#17697a]">
@@ -447,7 +447,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
         </section>
       </div>
 
-      <footer className="flex min-h-16 items-center justify-end gap-3 px-5 pt-2 pb-4">
+      <footer className="low:min-h-0 low:pt-1 low:pb-1.5 flex min-h-16 items-center justify-end gap-3 px-5 pt-2 pb-4">
         {/* 判定は いつも 見える 所（下の 帯）に 出す */}
         <div className="min-w-0 flex-1">
           {toNote && !done && (

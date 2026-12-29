@@ -5,6 +5,7 @@ import type * as THREE from "three";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { JpProp } from "@/factory/jp-props";
 import { Panorama } from "@/factory/art";
+import { Halos, type Halo } from "@/factory/atmosphere";
 import { Foliage } from "@/factory/foliage";
 import { FLAT, merge } from "@/factory/kit";
 import { SkyDome } from "@/factory/props";
@@ -24,6 +25,7 @@ import {
   furuiBoxGeo,
   fenceGeo,
   juyoshoGeo,
+  LANTERNS,
   kadomatsuGeo,
   keidai,
   kujiBoxGeo,
@@ -40,12 +42,14 @@ import {
 import { HitBox, PanelRows, TextPanel } from "@/stages/life/weekend-parts";
 import { usePlay } from "@/stages/play-store";
 import { torii } from "@/stages/travel-art/drawing";
+import { Komorebi, TravelSun, TreeRays } from "@/stages/travel-art/light";
+import { shadesOf, type Shade, type SunBeam } from "@/stages/travel-art/sun";
 import { Surface } from "@/stages/travel-art/surfaces";
 import { Chibi, type ChibiMotion } from "@/three/Chibi";
 import { npcLook, Walkers } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
 import { WordSpot } from "@/three/WordSpot";
-import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
 
 /**
@@ -126,6 +130,35 @@ const NUMBERS = [
   "hatsumode.kuji.n7",
   "hatsumode.kuji.n8",
 ] as const satisfies readonly UiKey[];
+
+/** 元日の 朝の 低い 日ざし（左の 前から）。 */
+const SUN = [-10, 7, 6.4] as const;
+const SHADES: readonly Shade[] = [
+  ...shadesOf(WOODS, SUN),
+  [-5.4, 12.2, 3.2, 0.9],
+  [-0.8, 13.6, 3.0, 0.8],
+  [5.6, 10.2, 3.2, 0.85],
+  [-6.4, 3.6, 3.2, 0.9],
+  [1.6, -0.6, 3.2, 0.7],
+  [-3.2, -8.6, 3.0, 0.8],
+  [6.2, -9.8, 3.2, 0.85],
+];
+const RAYS: readonly SunBeam[] = [
+  [-6.4, -11.4, 1.6],
+  [-3.4, -10.6, 1.0],
+  [3.8, -12.2, 1.5],
+  [7.2, -9.4, 1.4],
+];
+/** 小さい 白い ちょうちんの 列と、石の 灯ろうの 明かり。 */
+const TORO: readonly Halo[] = [
+  [-3.1, 1.25, -8.6, 0.55, "#ffcf86"],
+  [3.1, 1.25, -8.6, 0.55, "#ffcf86"],
+  [-3.1, 1.25, 2.2, 0.5, "#ffcf86"],
+];
+const GLOWS = {
+  normal: [...LANTERNS.map(([x, y, z]): Halo => [x, y, z, 0.5, "#ffc978"]), ...TORO],
+  low: TORO,
+};
 
 function friendSpots(section: string): { p: V3; yaw: number; sit?: boolean }[] {
   if (section === "s03-omairi")
@@ -280,7 +313,7 @@ export function JinjaScene() {
 
   const geo = useMemo(
     () => ({
-      fence: fenceGeo(),
+      fence: fenceGeo(low),
       torii: merge(torii(3.5, 4.25, 0.19, true)),
       kadomatsu: kadomatsuGeo(),
       shimenawa: shimenawaGeo(3.0, low),
@@ -306,12 +339,31 @@ export function JinjaScene() {
 
   return (
     <>
-      <Lights preset="day" />
-      <SkyDome />
+      <TravelSun at={SUN} color="#ffd9a0" power={4.1} sky="#bdd6ff" ground="#eee4d6" air={1.8} />
+      <fog attach="fog" args={["#dfeaf6", 30, 108]} />
+      {/* 元日の 朝の すんだ 空（上は こい 青、地平線は 朝日の 色） */}
+      <SkyDome
+        top="#3f8fdc"
+        mid="#a9d6f7"
+        bottom="#fff0dc"
+        clouds={0.5}
+        cloudColor="#fffaf2"
+        sun="#ffe2ae"
+      />
       <Panorama name="horizon-satoyama" radius={92} height={46} y={-3} repeat={3} />
       <Foliage trees={WOODS} />
       <mesh geometry={geo.fence} material={FLAT} raycast={() => null} />
-      <Surface surf="asphalt" draw={keidai} extent={[-11, -14, 11, 16]} y={0.012} />
+      <Surface surf="asphalt" draw={keidai} extent={[-11, -14, 11, 16]} y={0.012} dark={0.55} />
+      <Komorebi
+        extent={[-19, -24, 19, 17]}
+        shades={SHADES}
+        shade="#b0b2d8"
+        light="#ffe9bf"
+        glow="#ffedcc"
+        gain={1.12}
+      />
+      <TreeRays beams={RAYS} sun={SUN} color="#ffe2a8" strength={0.3} />
+      <Halos at={GLOWS[low ? "low" : "normal"]} strength={0.5} />
       <WalkSurface size={[20, 26]} center={[0, 1.5]} />
 
       {/* 鳥居（門松つき）・こま犬・灯ろう・お参りの 建物 */}

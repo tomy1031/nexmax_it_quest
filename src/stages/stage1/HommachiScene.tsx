@@ -11,6 +11,7 @@ import {
   TrainExterior,
 } from "@/factory/station-parts";
 import { LINE } from "@/factory/signs";
+import { StationLights } from "@/factory/station-finish";
 import { t } from "@/lib/t";
 import { Prop } from "@/factory/props";
 import { JpProp } from "@/factory/jp-props";
@@ -18,7 +19,7 @@ import { NeonMallAd } from "@/factory/neon-mall";
 import { Interactable } from "@/three/Interactable";
 import { WordSpot } from "@/three/WordSpot";
 import { Crowd, Walkers } from "@/three/Crowd";
-import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 
 const PLACES = placesJson as PlacesFile;
 /** のりかえの 階段の 上に 見える 地下通路。 */
@@ -91,13 +92,15 @@ export function HommachiScene({ night = false }: { night?: boolean }) {
   return (
     <>
       <RailSetting kind="transfer" night={night} />
-      <Lights preset={night ? "night" : "underground"} />
+      <StationLights night={night} />
       <color attach="background" args={[night ? "#d8c4a8" : "#f3ebdd"]} />
       <PlatformSlab
         width={8}
         length={44}
         tracks={["right"]}
         lineColor={LINE[lineId]?.color}
+        night={night}
+        beams={night ? [-13, 13, -2] : [-13, 13]}
         // 右の おくの 柱は、のりかえの 看板（z=-13）の うしろに する（字を かくさない）
         pillars={[
           [-2.55, -8],

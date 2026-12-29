@@ -4,6 +4,7 @@ import { artPart, mergeArt, PartsArt } from "@/factory/art-parts";
 import { FLAT, box, cyl, merge, paint } from "@/factory/kit";
 import { greensGeometry } from "@/factory/office-greens";
 import { floorFinish, type Interior } from "./shop-floor";
+import { floorSheen } from "./shop-light";
 
 type Parts = THREE.BufferGeometry[];
 const brass = "#efb358",
@@ -307,24 +308,52 @@ function decorations(kind: Interior) {
   return mergeArt(parts);
 }
 
+/** 床の つや（強さと ぼけ）。みがいた 石は はっきり、木は やわらかく うつる。書いて ない 店は うつりこみ なし。 */
+const SHEEN: Partial<Record<Interior, readonly [number, number]>> = {
+  konbini: [1.25, 0.7],
+  market: [1.2, 0.7],
+  pharmacy: [1.2, 0.7],
+  sample: [1.0, 1],
+  lunch: [0.7, 1.8],
+  clinic: [1.0, 1],
+  bank: [0.8, 1.3],
+  ward: [0.8, 1.3],
+};
+
 /** 学習用の札・カメラ・当たり判定とは独立した造作。1つの頂点色メッシュ＋1枚の床の光。 */
 export function LifeFinish({ kind }: { kind: Interior }) {
   const detail = useMemo(() => decorations(kind), [kind]);
   const { texture, width, depth, z } = useMemo(() => floorFinish(kind), [kind]);
+  const floor = useMemo(() => {
+    const s = SHEEN[kind];
+    return s
+      ? floorSheen(texture, ...s)
+      : new THREE.MeshBasicMaterial({
+          map: texture,
+          transparent: true,
+          depthWrite: false,
+          toneMapped: false,
+        });
+  }, [kind, texture]);
   useEffect(
     () => () => {
       detail.dispose();
       texture.dispose();
+      floor.dispose();
     },
-    [detail, texture],
+    [detail, texture, floor],
   );
   return (
     <>
       <mesh geometry={detail} material={FLAT} raycast={() => null} />
       <PartsArt geo={detail} />
-      <mesh position={[0, 0.016, z]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
+      <mesh
+        position={[0, 0.016, z]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        material={floor}
+        raycast={() => null}
+      >
         <planeGeometry args={[width, depth]} />
-        <meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false} />
       </mesh>
     </>
   );

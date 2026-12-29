@@ -2,6 +2,7 @@ import { Canvas } from "@react-three/fiber";
 import { Suspense, useEffect, useState } from "react";
 import * as THREE from "three";
 import { useSettings } from "@/lib/store";
+import { dprRange } from "@/lib/viewport";
 import { freezes3D, usePlay } from "@/stages/play-store";
 import { Stage1Scene } from "@/stages/stage1/scenes";
 import { isStage2Scene } from "@/stages/stage2/scene-ids";
@@ -20,6 +21,7 @@ import { ListeningStand } from "@/three/ListeningStand";
 import { FpsWatch } from "@/three/FpsWatch";
 import { ClickRing, Companion, HintMarker, ObjectiveMarker } from "@/three/helpers";
 import { Player } from "@/three/Player";
+import { SceneLook } from "@/three/SceneLook";
 import { SceneShadows } from "@/three/SceneShadows";
 import { coverMyFace } from "@/three/my-face";
 import { cameraRest } from "@/three/player";
@@ -67,7 +69,9 @@ export function World({
     <Canvas
       className="!absolute inset-0"
       frameloop={frozen ? "demand" : "always"}
-      dpr={quality === "low" ? [0.75, 1] : [1, 1.5]}
+      dpr={dprRange(quality, window.innerWidth, window.innerHeight)}
+      // 指で なぞると 見回せる（ブラウザの 画面の 動きに とられない）
+      style={{ touchAction: "none" }}
       // かげは SceneShadows が 決めた ときだけ 描く（画質「軽い」では 出さない）
       shadows={quality === "low" ? false : "percentage"}
       gl={{
@@ -94,6 +98,7 @@ export function World({
             <Stage1Scene key={sceneKey} id={scene} />
           ))}
         <SceneShadows key={`shadow-${sceneKey}`} />
+        <SceneLook key={`look-${sceneKey}`} />
         <Player />
         <Suspense fallback={null}>
           <ListeningStand />

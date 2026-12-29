@@ -123,7 +123,7 @@ function Round({
           />
         )}
       </div>
-      <span className="mt-1 rounded-full bg-[#fffefa] px-3.5 pt-2 pb-0.5 text-base leading-[1.8] font-extrabold">
+      <span className="tall:px-2 tall:text-sm tall:whitespace-nowrap mt-1 rounded-full bg-[#fffefa] px-3.5 pt-2 pb-0.5 text-base leading-[1.8] font-extrabold">
         <RubyText text={who} />
       </span>
     </div>
@@ -133,13 +133,13 @@ function Round({
     <>
       <MarineLead text={lead} done={phase === "final"} />
       <div
-        className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[1fr_1.25fr] lg:overflow-hidden"
+        className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[1fr_1.25fr] lg:overflow-hidden"
         data-testid="marine-poker"
         data-round={round.id}
         data-phase={phase}
       >
         <section
-          className="pretty-scroll flex min-h-0 flex-col gap-3 px-4 pt-3 pb-4 lg:overflow-y-auto"
+          className="pretty-scroll flex flex-col gap-3 px-4 pt-3 pb-4 lg:min-h-0 lg:overflow-y-auto"
           data-hint-target="marine-view"
         >
           <div className="ask-box flex items-center gap-4 rounded-[var(--r-box)] px-4 py-3">
@@ -168,10 +168,10 @@ function Round({
             ))}
           </ol>
         </section>
-        <section className="pretty-scroll flex min-h-0 flex-col gap-3 px-4 pt-3 pb-4 lg:overflow-y-auto">
+        <section className="pretty-scroll flex flex-col gap-3 px-4 pt-3 pb-4 lg:min-h-0 lg:overflow-y-auto">
           {/* テーブルの カード */}
           <div
-            className="relative flex justify-center gap-7 rounded-[var(--r-card)] border-b-8 border-[#a77842] px-4 pt-5 pb-3"
+            className="tall:gap-2 tall:px-2 relative flex justify-center gap-7 rounded-[var(--r-card)] border-b-8 border-[#a77842] px-4 pt-5 pb-3"
             style={{ background: TABLE }}
           >
             {round.seniors.map((s) => face(t(`speaker.${s.who}` as UiKey), s.days, s.who))}

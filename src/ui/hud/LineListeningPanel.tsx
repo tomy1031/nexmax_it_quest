@@ -37,6 +37,7 @@ import { t, type UiKey } from "@/lib/t";
 import { addTrust, beginTrust } from "@/lib/trust-cup";
 import { TRUST_GAIN } from "@/lib/trust-cup-rules";
 import { matchesUnlockWord } from "@/lib/unlock-word";
+import { viewNow } from "@/lib/viewport";
 import type { ListeningState } from "@/lib/listening/checks";
 import { usePlay } from "@/stages/play-store";
 import { GlossChips } from "@/ui/GlossChips";
@@ -468,7 +469,7 @@ function WholeRun({
     return (
       <Dock>
         <div
-          className="glass-rainbow pop text-ink mx-auto flex w-full max-w-3xl flex-col gap-3 rounded-[2.2rem] px-7 pt-6 pb-6"
+          className="glass-rainbow pop text-ink phone:max-h-[var(--panel-h)] phone:overflow-y-auto phone:px-5 low:gap-1 low:pt-3 low:pb-3 mx-auto flex w-full max-w-3xl flex-col gap-3 rounded-[2.2rem] px-7 pt-6 pb-6"
           data-testid="lines-intro"
         >
           <Title file={file} />
@@ -479,42 +480,45 @@ function WholeRun({
               </span>
               <RubyText text={t("listen.focus")} />
             </p>
-            <p className="text-xl leading-[2.2] font-extrabold">
+            <p className="low:leading-[1.8] text-xl leading-[2.2] font-extrabold">
               <GlossText text={file.focus} />
             </p>
           </div>
-          <ol className="text-cocoa flex flex-col gap-0.5 text-lg leading-[2.1] font-bold">
-            <li>
-              <StepChip n={1} /> <RubyText text={t("lines.introStep1")} />
-            </li>
-            {lines.questions.length > 0 && (
+          {/* 横の スマホは、せつめいの 右に ボタン（字に かぶらない） */}
+          <div className="low:flex low:items-end low:gap-2 contents">
+            <ol className="text-cocoa low:min-w-0 low:flex-1 flex flex-col gap-0.5 text-lg leading-[2.1] font-bold">
               <li>
-                <StepChip n={2} />{" "}
-                <RubyText text={t("lines.introStep2", { n: lines.unlockRate })} />
+                <StepChip n={1} /> <RubyText text={t("lines.introStep1")} />
               </li>
-            )}
-            {lines.actions.length > 0 && (
-              <li>
-                <StepChip n={lines.questions.length > 0 ? 3 : 2} />{" "}
-                <RubyText text={t("lines.introStep3")} />
-              </li>
-            )}
-          </ol>
-          <div className="flex justify-end">
-            <button
-              type="button"
-              className="btn btn-primary min-h-14 px-8 text-xl"
-              onClick={() => {
-                const next = nextStep(lines, whole);
-                // 問題の とちゅうで やめた 人は、その 問題から（まだなら 聞く 所から）
-                const started = Object.keys({ ...whole.questions, ...whole.actions }).length > 0;
-                setStep(started && next.phase !== "finish" ? next : { phase: "hear" });
-                if (!started || next.phase === "finish") void play(0);
-              }}
-              data-testid="lines-start"
-            >
-              ▶ <RubyText text={t(resume ? "listen.resume" : "listen.start")} />
-            </button>
+              {lines.questions.length > 0 && (
+                <li>
+                  <StepChip n={2} />{" "}
+                  <RubyText text={t("lines.introStep2", { n: lines.unlockRate })} />
+                </li>
+              )}
+              {lines.actions.length > 0 && (
+                <li>
+                  <StepChip n={lines.questions.length > 0 ? 3 : 2} />{" "}
+                  <RubyText text={t("lines.introStep3")} />
+                </li>
+              )}
+            </ol>
+            <div className="phone:sticky phone:z-10 tall:-bottom-6 tall:-mb-6 tall:bg-[var(--paper)] tall:pt-1 tall:pb-6 low:bottom-0 low:shrink-0 flex justify-end">
+              <button
+                type="button"
+                className="btn btn-primary min-h-14 px-8 text-xl"
+                onClick={() => {
+                  const next = nextStep(lines, whole);
+                  // 問題の とちゅうで やめた 人は、その 問題から（まだなら 聞く 所から）
+                  const started = Object.keys({ ...whole.questions, ...whole.actions }).length > 0;
+                  setStep(started && next.phase !== "finish" ? next : { phase: "hear" });
+                  if (!started || next.phase === "finish") void play(0);
+                }}
+                data-testid="lines-start"
+              >
+                ▶ <RubyText text={t(resume ? "listen.resume" : "listen.start")} />
+              </button>
+            </div>
           </div>
         </div>
       </Dock>
@@ -526,7 +530,7 @@ function WholeRun({
       <>
         <Dock>
           <section
-            className="glass-rainbow pop text-ink flex h-[50vh] max-h-[380px] min-h-[310px] w-full max-w-5xl flex-col gap-2 rounded-[2rem] px-5 py-3"
+            className="glass-rainbow pop text-ink low:h-[min(var(--panel-h),310px)] low:min-h-0 low:overflow-y-auto flex h-[50vh] max-h-[380px] min-h-[310px] w-full max-w-5xl flex-col gap-2 rounded-[2rem] px-5 py-3"
             data-testid="lines-finish"
           >
             <div className="flex flex-wrap items-center gap-2">
@@ -613,7 +617,7 @@ function WholeRun({
       <>
         <Dock>
           <section
-            className="glass-rainbow pop text-ink flex h-[50vh] max-h-[390px] min-h-[320px] w-full max-w-5xl flex-col gap-1.5 rounded-[2rem] px-5 py-3 max-md:h-auto max-md:max-h-[70dvh] max-md:overflow-y-auto"
+            className="glass-rainbow pop text-ink low:h-[min(var(--panel-h),320px)] low:min-h-0 low:overflow-y-auto flex h-[50vh] max-h-[390px] min-h-[320px] w-full max-w-5xl flex-col gap-1.5 rounded-[2rem] px-5 py-3 max-md:h-auto max-md:max-h-[70dvh] max-md:overflow-y-auto"
             data-testid={`lines-stage-${step.phase}`}
             data-at={step.at}
           >
@@ -678,14 +682,17 @@ function WholeRun({
         {/* せまい 画面では たてに 積む（上に 聞く・打つ 所、下に 話の 文） */}
         {/* 声が 作れない ときは エラーの 箱の 分だけ 高くする（下の ボタンが 外に 出ないように） */}
         <div
-          className={`flex w-full gap-3 max-md:h-auto max-md:max-h-[72dvh] max-md:flex-col max-md:overflow-y-auto ${voiceError ? "h-[56vh] min-h-[330px]" : "h-[50vh] max-h-[390px] min-h-[310px]"}`}
+          className={`low:flex-row low:gap-2 low:overflow-visible low:max-h-none tall:max-md:h-[max(min(76dvh,calc(var(--panel-h)-7rem)),min(16rem,var(--panel-h)))] tall:max-md:max-h-none tall:max-md:min-h-0 flex w-full gap-3 max-md:h-auto max-md:max-h-[72dvh] max-md:flex-col max-md:overflow-y-auto ${voiceError ? "low:h-[var(--panel-h)] low:min-h-0 h-[56vh] min-h-[330px]" : "low:h-[min(var(--panel-h),320px)] low:min-h-0 h-[50vh] max-h-[390px] min-h-[310px]"}`}
         >
           <section
-            className="glass-rainbow pop text-ink relative flex w-[38%] min-w-0 flex-col gap-1.5 overflow-visible rounded-[2rem] px-4 py-2.5 max-md:w-full max-md:shrink-0"
+            className="glass-rainbow pop text-ink low:w-[42%] low:shrink low:overflow-y-auto low:max-sm:w-1/2 low:gap-1 low:px-3 low:py-1.5 relative flex w-[38%] min-w-0 flex-col gap-1.5 overflow-visible rounded-[2rem] px-4 py-2.5 max-md:w-full max-md:shrink-0"
             data-testid="lines-memo"
           >
             <div className="flex flex-wrap items-center gap-2">
-              <Title file={file} />
+              {/* 縦の スマホは、下の 話の 文を 多く 見せる（題は 上の「いま する こと」と 始めの カードに ある） */}
+              <div className="tall:max-md:hidden">
+                <Title file={file} />
+              </div>
               {preparing && (
                 <span className="text-cocoa ml-auto animate-pulse text-sm font-extrabold">
                   <RubyText text={t("listen.preparing")} />
@@ -724,18 +731,18 @@ function WholeRun({
                   </IconBtn>
                 </div>
                 <div
-                  className="flex items-center gap-1"
+                  className="phone:flex-wrap flex items-center gap-1"
                   role="group"
                   aria-label={t("listen.speed")}
                 >
-                  <span className="text-cocoa pt-1.5 text-sm leading-tight font-extrabold">
+                  <span className="text-cocoa low:hidden pt-1.5 text-sm leading-tight font-extrabold">
                     <RubyText text={t("listen.speed")} />
                   </span>
                   {speeds.map((s) => (
                     <button
                       key={s.rate}
                       type="button"
-                      className={`rounded-full px-2 pt-2 pb-0.5 text-sm font-extrabold whitespace-nowrap text-white ${rate === s.rate ? "bg-[#1f7a55]" : "bg-[#8a7462]"}`}
+                      className={`phone:min-h-[2.75rem] rounded-full px-2 pt-2 pb-0.5 text-sm font-extrabold whitespace-nowrap text-white ${rate === s.rate ? "bg-[#1f7a55]" : "bg-[#8a7462]"}`}
                       aria-pressed={rate === s.rate}
                       onClick={() => setRate(s.rate)}
                     >
@@ -757,7 +764,7 @@ function WholeRun({
             />
           </section>
           <section
-            className="glass-rainbow pop text-ink flex min-w-0 flex-1 flex-col gap-1.5 rounded-[2rem] px-4 py-2.5 max-md:h-[36dvh] max-md:min-h-[220px] max-md:flex-none"
+            className="glass-rainbow pop text-ink low:h-auto low:min-h-0 low:flex-1 low:px-3 tall:max-md:h-auto tall:max-md:min-h-[200px] tall:max-md:flex-1 flex min-w-0 flex-1 flex-col gap-1.5 rounded-[2rem] px-4 py-2.5 max-md:h-[36dvh] max-md:min-h-[220px] max-md:flex-none"
             data-testid="lines-stage-hear"
           >
             <div className="flex flex-wrap items-center gap-2">
@@ -778,7 +785,7 @@ function WholeRun({
               onPick={open ? (i) => void play(i, false) : undefined}
             />
             <div className="flex items-center gap-2">
-              <span className="text-cocoa min-w-0 flex-1 text-sm leading-[2] font-bold">
+              <span className="text-cocoa low:max-md:invisible low:max-md:h-0 tall:max-md:text-xs tall:max-md:leading-[1.7] min-w-0 flex-1 text-sm leading-[2] font-bold">
                 <RubyText
                   text={open ? t("lines.openHelp") : t("lines.lockedHelp", { n: lines.unlockRate })}
                 />
@@ -936,19 +943,23 @@ function StageTabs({
   const tabs = keys.map((x, i) => ({ n: i + 1, key: x.key }));
   const at = keys.findIndex((x) => x.phase === phase) + 1;
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="tall:gap-1 flex items-center gap-1.5">
       {tabs.map((x, k) => (
-        <span key={x.n} className="flex items-center gap-1.5">
+        <span key={x.n} className="tall:gap-1 flex items-center gap-1.5">
           {k > 0 && (
-            <span className="text-cocoa text-sm" aria-hidden>
+            <span className="text-cocoa tall:text-[0.6rem] text-sm" aria-hidden>
               ▶
             </span>
           )}
           <span
-            className={`flex items-center gap-1 rounded-full px-3 pt-1.5 pb-1 text-sm leading-snug font-extrabold whitespace-nowrap max-sm:px-2 ${at === x.n ? "bg-[#1f7a86] text-white" : at > x.n ? "bg-[#dff3e6] text-[#157a4e]" : "bg-[#f3e7cf] text-[#76614f]"}`}
+            className={`tall:text-xs flex items-center gap-1 rounded-full px-3 pt-1.5 pb-1 text-sm leading-snug font-extrabold whitespace-nowrap max-sm:px-2 ${at === x.n ? "bg-[#1f7a86] text-white" : at > x.n ? "bg-[#dff3e6] text-[#157a4e]" : "bg-[#f3e7cf] text-[#76614f]"}`}
             data-active={at === x.n ? "true" : undefined}
           >
-            {at > x.n ? "✓" : x.n} <RubyText text={t(x.key)} />
+            {at > x.n ? "✓" : x.n}{" "}
+            {/* 小さい スマホでは、いまの 段だけ 名前を 出す（ほかは 番号） */}
+            <span className={at === x.n ? "" : "low:max-md:hidden narrow:hidden"}>
+              <RubyText text={t(x.key)} />
+            </span>
           </span>
         </span>
       ))}
@@ -1051,7 +1062,7 @@ function HearBox({
         </button>
       </form>
       <div
-        className="max-h-[4.4rem] min-h-[1.9rem] overflow-y-auto text-sm font-bold"
+        className="low:min-h-[2.6rem] max-h-[4.4rem] min-h-[1.9rem] overflow-y-auto text-sm font-bold"
         data-testid="lines-result"
         aria-live="polite"
       >
@@ -1090,12 +1101,12 @@ function HearBox({
             })}
           </p>
         ) : (
-          <p className="text-cocoa text-sm leading-[2]">
+          <p className="text-cocoa phone:text-xs phone:leading-[1.7] text-sm leading-[2]">
             <RubyText text={t("lines.inputHelp")} />
           </p>
         )}
       </div>
-      <div className="mt-1.5 flex items-center gap-2 text-sm font-extrabold">
+      <div className="low:mt-0 mt-1.5 flex items-center gap-2 text-sm font-extrabold">
         <span className="whitespace-nowrap">
           <RubyText text={t("lines.percent")} />{" "}
           <span data-testid="lines-percent" data-value={percent}>
@@ -1125,10 +1136,10 @@ function HearBox({
           </span>
         </div>
       </div>
-      <div className="mt-auto flex flex-wrap items-center gap-2">
+      <div className="low:flex-nowrap low:gap-1 mt-auto flex flex-wrap items-center gap-2">
         <button
           type="button"
-          className="btn btn-sub min-h-11 px-4 text-base max-sm:px-3 max-sm:text-sm"
+          className="btn btn-sub low:px-3 low:text-sm min-h-11 px-4 text-base max-sm:px-3 max-sm:text-sm"
           onClick={pressHint}
           data-testid="lines-hint"
         >
@@ -1142,7 +1153,7 @@ function HearBox({
         {!unlocked && (
           <button
             type="button"
-            className="btn btn-ghost min-h-11 px-4 text-base max-sm:px-3 max-sm:text-sm"
+            className="btn btn-ghost low:px-3 low:text-sm min-h-11 px-4 text-base max-sm:px-3 max-sm:text-sm"
             onClick={() => setKeyOpen((v) => !v)}
             aria-expanded={keyOpen}
             data-testid="lines-key-open"
@@ -1255,6 +1266,21 @@ function Challenge({ lines }: { lines: ListeningLines }) {
   );
 }
 
+/** スマホ: 答えた あと、答えの 所まで わくを 送る（下の「つぎへ」に かくれないように）。はじめは いちばん 上。 */
+function useAnswerInView(answered: boolean, selector: string) {
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = root.current?.closest("section");
+    if (!box || !viewNow().phone) return;
+    const el = answered ? root.current?.querySelector(selector) : null;
+    const top = el
+      ? box.scrollTop + el.getBoundingClientRect().top - box.getBoundingClientRect().top - 12
+      : 0;
+    box.scrollTo?.({ top, behavior: answered ? "smooth" : "auto" });
+  }, [answered, selector]);
+  return root;
+}
+
 /** ② 話の 中身の 問題。3まいの 絵から えらぶ。答えたら、答えの ある 文を 見せて もう 一度 聞ける。 */
 function QuestionStep({
   question,
@@ -1271,16 +1297,17 @@ function QuestionStep({
   onNext: () => void;
 }) {
   const [pick, setPick] = useState<string | null>(null);
+  const root = useAnswerInView(pick !== null, '[data-testid="lines-answer-text"]');
   const answer = question.picture.answer;
   const ok = pick === answer;
   // 絵文字の 絵は、下に 言葉も 出す（絵だけでは 仕事の ちがいが 分かりにくい）
   const emoji = question.picture.options.some((o) => o.icons);
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-1.5">
+    <div ref={root} className="tall:max-md:flex-none flex min-h-0 flex-1 flex-col gap-1.5">
       <h4 className="text-xl leading-[2.1] font-extrabold" data-testid="lines-question">
         <GlossText text={question.question} />
       </h4>
-      <div className="grid min-h-[104px] flex-1 grid-cols-3 gap-2">
+      <div className="tall:max-md:min-h-[9.5rem] tall:max-md:shrink-0 grid min-h-[104px] flex-1 grid-cols-3 gap-2">
         {question.picture.options.map((o) => {
           const right = o.id === answer;
           const chosen = pick === o.id;
@@ -1334,7 +1361,7 @@ function QuestionStep({
               <GlossText text={text} />
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="phone:sticky phone:-bottom-3 phone:z-10 phone:-mb-3 phone:bg-[var(--paper)] phone:pt-1 phone:pb-3 flex items-center gap-2">
             <div className="min-w-0 flex-1">
               <Feedback ok={ok} text={ok ? t("lines.pictureOk") : t("lines.pictureNg")} />
             </div>
@@ -1422,13 +1449,14 @@ function ActionStep({
   onNext: () => void;
 }) {
   const [pick, setPick] = useState<number | null>(null);
+  const root = useAnswerInView(pick !== null, "[data-correct]");
   const ok = pick !== null && Boolean(action.options[pick]?.correct);
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-1.5">
+    <div ref={root} className="flex min-h-0 flex-1 flex-col gap-1.5">
       <h4 className="text-lg leading-[2.2] font-extrabold" data-testid="lines-action-question">
         <RubyText text={action.question} />
       </h4>
-      <div className="flex min-h-0 flex-1 flex-col justify-center gap-1.5">
+      <div className="phone:flex-none flex min-h-0 flex-1 flex-col justify-center gap-1.5">
         {action.options.map((o, k) => {
           const right = Boolean(o.correct);
           return (
@@ -1452,7 +1480,7 @@ function ActionStep({
       </div>
       <GlossChips texts={action.options.map((o) => o.text)} ask={action.question} />
       {pick !== null && (
-        <div className="flex items-center gap-2">
+        <div className="phone:sticky phone:-bottom-3 phone:z-10 phone:-mb-3 phone:bg-[var(--paper)] phone:pt-1 phone:pb-3 flex items-center gap-2">
           <div className="min-w-0 flex-1">
             <Feedback ok={ok} text={ok ? action.ok : action.ng} />
           </div>

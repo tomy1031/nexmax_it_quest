@@ -179,7 +179,7 @@ function DocTable({
 
 const Split = ({ left, children }: { left?: React.ReactNode; children: React.ReactNode }) => (
   <div
-    className={`grid min-h-0 flex-1 overflow-y-auto ${left ? "lg:grid-cols-2 lg:overflow-hidden" : ""}`}
+    className={`grid min-h-0 flex-1 grid-cols-1 overflow-y-auto ${left ? "lg:grid-cols-2 lg:overflow-hidden" : ""}`}
   >
     {left && <section className="px-4 pt-3 pb-5 lg:min-h-0 lg:overflow-y-auto">{left}</section>}
     <section className="flex flex-col gap-3 px-4 pt-3 pb-4 lg:min-h-0 lg:overflow-y-auto">

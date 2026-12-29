@@ -4,6 +4,7 @@ import { artPart, mergeArt, PartsArt } from "@/factory/art-parts";
 import { Foliage, type TreeAt } from "@/factory/foliage";
 import { box, cyl, FLAT, merge, paint, shade } from "@/factory/kit";
 import { SkyDome } from "@/factory/props";
+import { leafShade } from "@/factory/leaf-shade";
 import type { SurfaceName } from "@/factory/surface-atlas";
 import { TownBackdrop } from "@/factory/town-backdrop";
 import type { PaintFloor } from "@/stages/travel-art/drawing";
@@ -33,6 +34,8 @@ export interface ShopStreetProps {
   /** 天井を 付ける。 */
   ceiling?: boolean;
   seed?: number;
+  /** 歩道に 落ちる 木の かげと 木もれ日 [x, 店から の きょり, 半径]。書かなければ なし。 */
+  dapples?: readonly (readonly [number, number, number])[];
 }
 
 const GLASS = "#b9dcec";
@@ -326,7 +329,7 @@ export function pavement(o: { front: number; x: number; d?: number }): PaintFloo
   };
 }
 
-function build(o: Required<ShopStreetProps>): {
+function build(o: Required<Omit<ShopStreetProps, "dapples">>): {
   body: THREE.BufferGeometry;
   glow: THREE.BufferGeometry;
 } {
@@ -426,6 +429,7 @@ export function ShopStreet({
   night = false,
   ceiling = true,
   seed = 0,
+  dapples,
 }: ShopStreetProps) {
   const { body, glow } = useMemo(
     () => build({ w, h, front, back, wall, accent, night, ceiling, seed }),
@@ -439,7 +443,15 @@ export function ShopStreet({
     [body, glow],
   );
   const x = w / 2 + 6;
-  const floor = useMemo(() => pavement({ front, x }), [front, x]);
+  const floor = useMemo<PaintFloor>(() => {
+    const stones = pavement({ front, x });
+    if (!dapples) return stones;
+    return (ctx) => {
+      stones(ctx);
+      for (const [dx, dz, r] of dapples)
+        leafShade(ctx, dx, front + dz, r, Math.round(r * 10 + dz * 7));
+    };
+  }, [front, x, dapples]);
   return (
     <>
       {night ? <SkyDome top="#1f2b5e" bottom="#6b75b5" /> : <SkyDome />}
