@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { artPart, mergeArt } from "@/factory/art-parts";
-import { block, box, cyl, merge } from "@/factory/kit";
+import { block, box, cyl, merge, paint } from "@/factory/kit";
 import { glint, put } from "@/stages/life/konbini-parts";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
+import { HANKO_LAMPS } from "@/stages/life/shop-light-plans";
 import type { Rect, V3 } from "@/three/layout";
 
 /**
@@ -66,9 +67,6 @@ export function hankoyaGeometry(): THREE.BufferGeometry {
   const r = DOOR_X + DOOR_W / 2;
   const parts: THREE.BufferGeometry[] = [
     box(ROOM_W, 0.1, ROOM_D, "#ecd6b2", { pos: [0, -0.05, 0] }),
-    ...Array.from({ length: 12 }, (_, i) =>
-      box(0.015, 0.004, ROOM_D, "#d3b88f", { pos: [-3 + i * 0.55, 0.002, 0] }),
-    ),
     box(ROOM_W + 8, 0.1, 4.5, "#cfd3d6", { pos: [0, -0.06, 5] }),
     box(ROOM_W, WALL_H, 0.15, WALL, { pos: [0, WALL_H / 2, -2.825] }),
     box(0.15, WALL_H, ROOM_D, WALL, { pos: [-3.325, WALL_H / 2, 0] }),
@@ -118,6 +116,23 @@ export function hankoyaGeometry(): THREE.BufferGeometry {
       ],
       [0.62, 0, FRONT_Z + 0.12],
     ),
+    // 天井から 下げた 和紙の あかり（木の わく）
+    ...HANKO_LAMPS.flatMap(([x, y, z]) => [
+      cyl(0.007, WALL_H - y - 0.13, "#6b4a35", { pos: [x, (WALL_H + y + 0.13) / 2, z] }, 6),
+      paint(new THREE.SphereGeometry(0.17, 16, 10), "#fff4d6")
+        .scale(1, 0.78, 1)
+        .translate(x, y, z),
+      ...[-0.07, 0, 0.07].map((dy) =>
+        cyl(
+          Math.sqrt(1 - (dy / 0.133) ** 2) * 0.172,
+          0.006,
+          "#d9b27c",
+          { pos: [x, y + dy, z] },
+          20,
+        ),
+      ),
+      ...[-0.128, 0.128].map((dy) => cyl(0.05, 0.016, DARK, { pos: [x, y + dy, z] }, 12)),
+    ]),
     ...sealPicture([-0.36, 1.66, -2.735]),
     box(DOOR_W, 0.012, 0.8, "#8b7a68", { pos: [DOOR_X, 0.005, 2.2] }),
   ];

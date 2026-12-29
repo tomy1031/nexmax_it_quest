@@ -176,7 +176,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
 
   return (
     <div
-      className="laptop pop text-ink flex max-h-[min(90vh,var(--panel-h),700px)] w-full max-w-3xl flex-col overflow-hidden"
+      className="laptop pop text-ink low:overflow-y-auto flex max-h-[min(90vh,var(--panel-h),700px)] w-full max-w-3xl flex-col overflow-hidden"
       data-testid="wrap-report"
     >
       <header className="work-head flex items-center gap-3 px-4 py-3 text-white">
@@ -191,7 +191,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
         </span>
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-4 pb-6">
+      <div className="phone:px-4 low:flex-none low:overflow-visible low:pb-2 min-h-0 flex-1 overflow-y-auto px-6 pt-4 pb-6">
         <div className="ask-box mb-4 rounded-[1.6rem] px-5 pt-4 pb-3">
           <p className="text-lg font-extrabold">
             <GlossText text={report.ask} />

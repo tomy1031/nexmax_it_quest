@@ -822,13 +822,13 @@ function Rounds({
   return (
     <>
       {/* のこりの 回数（上の まん中） */}
-      <div className="pointer-events-none absolute top-3 left-1/2 z-20 -translate-x-1/2">
+      <div className="phone:top-[var(--hud-bar,3.6rem)] low:left-2 low:top-1.5 low:translate-x-0 pointer-events-none absolute top-3 left-1/2 z-20 -translate-x-1/2">
         <div
-          className={`glass pop flex items-center gap-2 rounded-full px-4 py-1.5 text-lg font-extrabold ${left <= 3 ? "text-[#b4323f]" : "text-ink"}`}
+          className={`glass pop phone:whitespace-nowrap phone:px-3 phone:text-base flex items-center gap-2 rounded-full px-4 py-1.5 text-lg font-extrabold ${left <= 3 ? "text-[#b4323f]" : "text-ink"}`}
           data-testid="meeting-meter"
         >
           <RubyText text={t("meet.meter", { n: left, min: minutesLeft(state, m) })} />
-          <span className="flex gap-0.5" aria-hidden>
+          <span className="phone:hidden flex gap-0.5" aria-hidden>
             {Array.from({ length: m.slots }, (_, i) => (
               <span
                 key={i}
@@ -840,11 +840,12 @@ function Rounds({
       </div>
 
       <div
-        className="pointer-events-auto absolute right-0 bottom-0 left-0 z-20 flex justify-center gap-3 p-3"
+        className="tall:max-md:flex-col-reverse tall:max-md:items-stretch tall:max-md:gap-2 low:gap-2 low:p-2 pointer-events-auto absolute right-0 bottom-0 left-0 z-20 flex justify-center gap-3 p-3"
         data-testid="meeting-panel"
+        data-cover
       >
         {/* 左: 質問する 人 */}
-        <div className="glass-rainbow pop text-ink flex max-h-[78dvh] w-[40%] max-w-[520px] min-w-0 flex-col gap-2 overflow-y-auto rounded-[2rem] px-5 pt-4 pb-4 [&>*]:shrink-0">
+        <div className="glass-rainbow pop text-ink tall:max-md:max-h-[min(44dvh,calc(var(--panel-h)-11rem))] tall:max-md:w-full tall:max-md:max-w-none tall:max-md:rounded-[1.6rem] tall:max-md:px-4 tall:max-md:pt-3 tall:max-md:pb-3 low:max-h-[min(var(--panel-h),300px)] low:w-1/2 flex max-h-[78dvh] w-[40%] max-w-[520px] min-w-0 flex-col gap-2 overflow-y-auto rounded-[2rem] px-5 pt-4 pb-4 [&>*]:shrink-0">
           <div className="flex flex-wrap items-center gap-2">
             <span
               className="rounded-full bg-[#1f7a55] px-3.5 pt-2.5 pb-1 text-base leading-tight font-extrabold text-white"
@@ -1119,7 +1120,7 @@ function Rounds({
         </div>
 
         {/* 右: 会話 */}
-        <div className="glass-rainbow pop text-ink flex w-[58%] max-w-[740px] min-w-0 flex-col gap-1.5 rounded-[2rem] px-5 pt-4 pb-4">
+        <div className="glass-rainbow pop text-ink tall:max-md:w-full tall:max-md:max-w-none tall:max-md:rounded-[1.6rem] tall:max-md:px-4 tall:max-md:pt-3 tall:max-md:pb-2 low:max-h-[min(var(--panel-h),300px)] low:w-1/2 flex w-[58%] max-w-[740px] min-w-0 flex-col gap-1.5 rounded-[2rem] px-5 pt-4 pb-4">
           <div className="flex items-center gap-2">
             <img
               src={`${BASE}img/people/${m.client.id}.webp`}
@@ -1140,7 +1141,7 @@ function Rounds({
             )}
           </div>
           <div
-            className="flex max-h-[min(30vh,230px)] min-h-[120px] flex-col gap-0.5 overflow-y-auto overscroll-contain pr-1"
+            className="tall:max-md:max-h-[16dvh] tall:max-md:min-h-[3.5rem] low:max-h-none low:min-h-0 low:flex-1 flex max-h-[min(30vh,230px)] min-h-[120px] flex-col gap-0.5 overflow-y-auto overscroll-contain pr-1"
             data-testid="meeting-log"
           >
             {log.map((l, i) =>

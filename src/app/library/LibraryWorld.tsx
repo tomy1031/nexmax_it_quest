@@ -250,8 +250,9 @@ export default function LibraryWorld({
 
       {/* 上の 帯（場所の 名前・2D の 一覧・町に もどる） */}
       {walking && (
-        <>
-          <div className="pointer-events-none absolute top-3 left-3 z-10 max-w-[min(30rem,60vw)]">
+        // 縦の スマホでは、題の 下に ボタンを 置く（横に ならべると 重なる）
+        <div className="tall:flex-col pointer-events-none absolute inset-x-3 top-3 z-10 flex items-start justify-between gap-2">
+          <div className="tall:max-w-none tall:w-full max-w-[min(30rem,60vw)]">
             <div className="glass-rainbow rounded-[var(--r-box)] px-5 pt-3 pb-2">
               <h1 className="text-ink text-xl leading-relaxed font-black sm:text-2xl">
                 <RubyText text={t("library.title")} />
@@ -261,7 +262,7 @@ export default function LibraryWorld({
               </p>
             </div>
           </div>
-          <div className="absolute top-3 right-3 z-10 flex flex-wrap justify-end gap-2">
+          <div className="tall:self-end pointer-events-auto flex flex-wrap justify-end gap-2">
             <button
               type="button"
               className="btn btn-sub px-4 py-2 text-base"
@@ -281,7 +282,7 @@ export default function LibraryWorld({
               <RubyText text={t("library.world.exit")} />
             </button>
           </div>
-        </>
+        </div>
       )}
 
       {libGame && phase !== "closed" && (

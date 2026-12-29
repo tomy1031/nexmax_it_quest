@@ -109,8 +109,8 @@ export const CLINIC_BLOCKS: Rect[] = [
 
 // ── 色 ──
 const WALL = "#fffcf4";
-const FLOOR = "#e3ece6";
-const FLOOR_TILE = "#edf3ef";
+const FLOOR = "#dfceb0";
+const FLOOR_TILE = "#e9dabf";
 const WOOD = "#d2ab7c";
 const WOOD_DARK = "#a77f55";
 const STEEL = "#c7cfd8";
@@ -347,14 +347,14 @@ function wallThings(): THREE.BufferGeometry[] {
 export function roomGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [
     box(ROOM_W, 0.1, ROOM_D, FLOOR, { pos: [0, -0.05, 0] }),
-    box(ROOM_W, 0.1, ROOM_D, "#ffffff", { pos: [0, WALL_H + 0.05, 0], surf: "ceiling" }),
+    box(ROOM_W, 0.1, ROOM_D, "#fffaf0", { pos: [0, WALL_H + 0.05, 0], surf: "ceiling" }),
     box(ROOM_W, WALL_H, 0.2, WALL, { pos: [0, WALL_H / 2, -5.1] }),
     box(0.2, WALL_H, ROOM_D, WALL, { pos: [-7.1, WALL_H / 2, 0] }),
     box(0.2, WALL_H, ROOM_D, WALL, { pos: [7.1, WALL_H / 2, 0] }),
     box(0.02, 0.12, ROOM_D, WOOD_DARK, { pos: [-6.99, 0.06, 0] }),
     box(0.02, 0.12, ROOM_D, WOOD_DARK, { pos: [6.99, 0.06, 0] }),
     // 待合室の じゅうたん
-    box(7.4, 0.006, 3.2, "#d5efe9", { pos: [-3.1, 0.004, 2.25] }),
+    box(7.4, 0.006, 3.2, "#a9d8cd", { pos: [-3.1, 0.004, 2.25], surf: "carpet" }),
   ];
   for (let x = 0; x < ROOM_W; x += 1)
     for (let z = 0; z < ROOM_D; z += 1)

@@ -404,6 +404,39 @@ export function meetingTable(o: {
   return parts.map((g) => g.rotateY(turn).translate(o.at[0], 0, o.at[1]));
 }
 
+/** 花を いけた つぼ（式の 台・受付の カウンター）。at は つぼの 底、s は 大きさ、tones は 花の 色と、さいごの 2つが 葉の 色。low は「かるい」（花の 面を へらす）。 */
+export function flowerVase(
+  [x, y, z]: [number, number, number],
+  s = 1,
+  tones = ["#ffffff", "#ffd3e0", "#ffb3c8", "#fff2c9", "#7fb86a", "#5f9e58"],
+  low = false,
+): THREE.BufferGeometry[] {
+  const parts = [
+    cyl(0.1 * s, 0.22 * s, "#f7f4ec", { pos: [x, y + 0.11 * s, z], surf: null }, 12),
+    cyl(0.125 * s, 0.04 * s, "#e9e4d8", { pos: [x, y + 0.23 * s, z], surf: null }, 12),
+  ];
+  // 半球の 上に すきまなく ならべた 花（下の 段は 葉）
+  const n = 26;
+  for (let i = 0; i < n; i += 1) {
+    const up = 1 - (i + 0.5) / n;
+    const a = i * 2.4;
+    const r = Math.sqrt(1 - up * up);
+    const leaf = i >= n - 8;
+    const tone = leaf ? tones.length - 1 - (i % 2) : i % (tones.length - 2);
+    const size = (leaf ? 0.075 : 0.066 + (i % 3) * 0.008) * s;
+    parts.push(
+      paint(new THREE.IcosahedronGeometry(size, low ? 0 : 1), tones[tone]!, "leaf")
+        .scale(1, leaf ? 0.55 : 0.8, 1)
+        .translate(
+          x + Math.cos(a) * r * 0.2 * s,
+          y + (0.28 + up * 0.2) * s,
+          z + Math.sin(a) * r * 0.2 * s,
+        ),
+    );
+  }
+  return parts;
+}
+
 /** ペットボトルの お茶（緑茶。うすい 緑の ボトル・ラベル・白い ふた）。 */
 export function teaBottleGeo(): THREE.BufferGeometry {
   return merge([

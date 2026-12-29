@@ -76,6 +76,7 @@ export function fitShot({ points, yaw, pitch, aspect, free, room, minFov = 34 }:
       pos,
       look: [pos[0] + f[0] * 3, pos[1] + f[1] * 3, pos[2] + f[2] * 3],
       fov,
+      exact: true,
     };
     if (
       pos[0] >= room.minX &&

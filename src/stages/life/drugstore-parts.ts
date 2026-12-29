@@ -84,7 +84,7 @@ const PANEL = "#f1f5f2";
 const STEEL = "#e2e6e9";
 const DARK = "#3b4350";
 export const BRAND = "#2f9a5e";
-const FLOOR = "#f5f4ec";
+const FLOOR = "#efe9dd";
 // ── 薬の 箱 ──
 /** 選ぶ 風邪薬の 箱（青い 帯。下の 面が y=0・前は +z）。 */
 export function kazeBoxGeometry(w = 0.17, h = 0.12, d = 0.06): THREE.BufferGeometry {
@@ -182,7 +182,8 @@ function gondola(): THREE.BufferGeometry[] {
   const parts: THREE.BufferGeometry[] = [
     block(0.9, 0.1, len, STEEL, { pos: [cx, 0, zc] }),
     box(0.04, GONDOLA_H - 0.1, len, PANEL, { pos: [cx, GONDOLA_H / 2, zc] }),
-    box(0.9, 0.03, len, WHITE, { pos: [cx, GONDOLA_H, zc] }),
+    box(0.9, 0.03, len, WHITE, { pos: [cx, GONDOLA_H - 0.004, zc] }),
+    box(0.84, 0.014, len - 0.06, "#ecca97", { pos: [cx, GONDOLA_H + 0.012, zc], surf: "wood" }),
   ];
   const sideKinds = [
     ["care", "med", "care", "med"],
@@ -377,7 +378,7 @@ function front(): THREE.BufferGeometry[] {
 export function roomGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [
     box(ROOM_W, 0.1, ROOM_D, FLOOR, { pos: [0, -0.05, 0], surf: "stone" }),
-    box(ROOM_W, 0.1, ROOM_D, "#ffffff", { pos: [0, WALL_H + 0.05, 0], surf: null }),
+    box(ROOM_W, 0.1, ROOM_D, "#fffaf0", { pos: [0, WALL_H + 0.05, 0], surf: null }),
     box(ROOM_W, WALL_H, 0.2, WALL, { pos: [0, WALL_H / 2, -4.1] }),
     box(0.2, WALL_H, ROOM_D, WALL, { pos: [-5.1, WALL_H / 2, 0] }),
     box(0.2, WALL_H, ROOM_D, WALL, { pos: [5.1, WALL_H / 2, 0] }),

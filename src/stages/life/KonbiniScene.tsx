@@ -47,6 +47,8 @@ import {
   roomGeometry,
   warmLightGeometry,
 } from "@/stages/life/konbini-parts";
+import { ShopLight } from "@/stages/life/ShopLight";
+import { KONBINI_LIGHT } from "@/stages/life/shop-light-plans";
 import { OpeningShot } from "@/stages/OpeningShot";
 import { usePlay } from "@/stages/play-store";
 import type { CineKey } from "@/stages/ses/cinematic";
@@ -334,15 +336,16 @@ export function KonbiniScene() {
   return (
     <>
       {/* 白くて 明るい 店の 明かり */}
-      <hemisphereLight args={["#ffffff", "#dedad4", 1.9]} />
-      <directionalLight position={[1, 8, 3]} intensity={0.95} color="#ffffff" />
-      <ambientLight intensity={0.42} color="#f4f8ff" />
-      <pointLight position={[-1.5, 2.7, 0]} intensity={5} distance={10} color="#ffffff" />
-      <pointLight position={[3, 2.7, -0.5]} intensity={4} distance={8} color="#ffffff" />
+      <hemisphereLight args={["#fffaf0", "#f3e6d6", 1.56]} />
+      <directionalLight position={[4, 8, 5]} intensity={1.5} color="#fff4e2" />
+      <ambientLight intensity={0.34} color="#eaf2ff" />
+      <pointLight position={[-1.5, 2.6, -1.4]} intensity={6} distance={9} color="#f4fbff" />
+      <pointLight position={[2.3, 2.5, 0.3]} intensity={6} distance={6.5} color="#ffd9a0" />
       <color attach="background" args={["#0e1638"]} />
       <mesh geometry={room} material={FLAT} />
       <PartsArt geo={room} />
       <LifeFinish kind="konbini" />
+      <ShopLight plan={KONBINI_LIGHT} />
       <mesh geometry={lights} material={lightMat} raycast={() => null} />
       <mesh geometry={warm} material={warmMat} raycast={() => null} />
       <mesh geometry={glass} material={glassMat} raycast={() => null} />

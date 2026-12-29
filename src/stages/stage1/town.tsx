@@ -4,7 +4,7 @@ import { Foliage, type TreeAt } from "@/factory/foliage";
 import { box, cyl, FLAT, merge, paint, shade } from "@/factory/kit";
 import { AUTUMN_GINKGO, Many, Prop, type Place } from "@/factory/props";
 import { JpMany, JpProp } from "@/factory/jp-props";
-import { PetalFall } from "@/factory/season-parts";
+import { Falling } from "@/factory/atmosphere";
 import { useSceneSeason, type SceneSeason } from "@/lib/season";
 import { useSettings } from "@/lib/store";
 import { Noren, VSign } from "@/factory/town-parts";
@@ -64,6 +64,11 @@ function place([url, s, r, front, mid]: B): Place {
 }
 
 const K = 0.88;
+/**
+ * 歩道の 上の 高さ。5cm より 高く すると、足もとの かげ（SceneLook。床から 5cm より 上の 物を 見る）が
+ * 歩道 ぜんぶを「物の 下」と まちがえて、道が 暗い 茶色に なる。
+ */
+const WALK_Y = 0.036;
 /** 銭湯（向かいの列。前は看板建築だった所）。 */
 const SENTO_X = 11;
 const SENTO_S = 0.8;
@@ -131,9 +136,9 @@ const SHRINE_X = 2;
 /** 地面（あたたかいクリーム歩道・やわらかラベンダースレート車道・点字ブロック・タイルの目地）。 */
 function Ground() {
   const geo = useMemo(() => {
-    const walk = "#f4e6cf";
+    const walk = "#fdebd2";
     const curb = "#ded6c6";
-    const road = "#c9c6c5";
+    const road = "#c6c9d6";
     const paved = { surf: "tile" } as const;
     const parts = [
       // 車道（明るい はい色の アスファルト）
@@ -147,39 +152,39 @@ function Ground() {
       box(4, 0.05, 0.3, "#fafcff", { pos: [30, 0.0, 4.6] }),
       box(4, 0.05, 0.3, "#fafcff", { pos: [34, 0.0, -1.2] }),
       // 歩道
-      box(48, 0.14, 3.6, walk, { pos: [3.7, 0.0, 1.4], ...paved }),
-      box(48, 0.14, 3.0, walk, { pos: [3.7, 0.0, 12.2], ...paved }),
-      box(2.5, 0.14, 46, walk, { pos: [26.45, 0.0, -23.4], ...paved }),
-      box(2.5, 0.14, 32, walk, { pos: [26.45, 0.0, 29.7], ...paved }),
-      box(2.5, 0.14, 46, walk, { pos: [37.55, 0.0, -23.4], ...paved }),
-      box(2.5, 0.14, 42, walk, { pos: [37.55, 0.0, 24.6], ...paved }),
-      box(26, 0.14, 4.0, walk, { pos: [49.3, 0.0, 1.6], ...paved }),
+      box(48, 0.14, 3.6, walk, { pos: [3.7, WALK_Y - 0.07, 1.4], ...paved }),
+      box(48, 0.14, 3.0, walk, { pos: [3.7, WALK_Y - 0.07, 12.2], ...paved }),
+      box(2.5, 0.14, 46, walk, { pos: [26.45, WALK_Y - 0.07, -23.4], ...paved }),
+      box(2.5, 0.14, 32, walk, { pos: [26.45, WALK_Y - 0.07, 29.7], ...paved }),
+      box(2.5, 0.14, 46, walk, { pos: [37.55, WALK_Y - 0.07, -23.4], ...paved }),
+      box(2.5, 0.14, 42, walk, { pos: [37.55, WALK_Y - 0.07, 24.6], ...paved }),
+      box(26, 0.14, 4.0, walk, { pos: [49.3, WALK_Y - 0.07, 1.6], ...paved }),
       // 神社の 境内（白っぽい 砂利）と 参道の 石だたみ
       box(13.5, 0.04, 17.5, "#f3ecdb", { pos: [SHRINE_X, 0.0, 22.5], surf: "ballast" }),
       box(1.5, 0.06, 5.6, "#d8d2c4", { pos: [SHRINE_X, 0.01, 16.6], surf: "stone" }),
       // 縁石
-      box(48, 0.18, 0.15, curb, { pos: [3.7, 0.02, 3.22] }),
-      box(48, 0.18, 0.15, curb, { pos: [3.7, 0.02, 10.72] }),
+      box(48, 0.18, 0.15, curb, { pos: [3.7, -0.034, 3.22] }),
+      box(48, 0.18, 0.15, curb, { pos: [3.7, -0.034, 10.72] }),
     ];
     // 点字ブロック（あたたかい黄色い線）: 手前の歩道 → 横断歩道 → 向こう → メトロの入口へ
     const yellow = "#f7cb3d";
     const strip = (x0: number, x1: number, z: number) => {
-      parts.push(box(x1 - x0, 0.03, 0.3, yellow, { pos: [(x0 + x1) / 2, 0.08, z] }));
+      parts.push(box(x1 - x0, 0.03, 0.3, yellow, { pos: [(x0 + x1) / 2, 0.031, z] }));
       for (let k = -1; k <= 1; k += 1) {
         parts.push(
           box(x1 - x0, 0.015, 0.03, shade(yellow, 0.82), {
-            pos: [(x0 + x1) / 2, 0.1, z + k * 0.09],
+            pos: [(x0 + x1) / 2, 0.0415, z + k * 0.09],
           }),
         );
       }
     };
     const dots = (x: number, z: number) => {
-      parts.push(box(0.6, 0.03, 0.6, yellow, { pos: [x, 0.08, z] }));
+      parts.push(box(0.6, 0.03, 0.6, yellow, { pos: [x, 0.031, z] }));
       for (let i = 0; i < 4; i += 1) {
         for (let j = 0; j < 4; j += 1) {
           parts.push(
             box(0.05, 0.02, 0.05, shade(yellow, 0.82), {
-              pos: [x - 0.21 + i * 0.14, 0.105, z - 0.21 + j * 0.14],
+              pos: [x - 0.21 + i * 0.14, 0.039, z - 0.21 + j * 0.14],
             }),
           );
         }
@@ -200,7 +205,7 @@ function Ground() {
 function StreetContactShadows() {
   return (
     <group>
-      <WallAoStrip position={[3.7, -0.35]} length={48} depth={0.6} y={0.082} opacity={0.24} />
+      <WallAoStrip position={[3.7, -0.35]} length={48} depth={0.6} y={0.038} opacity={0.24} />
       <WallAoStrip position={[3.7, 3.25]} length={48} depth={0.6} y={0.008} opacity={0.24} />
       <WallAoStrip
         position={[3.7, 10.7]}
@@ -213,7 +218,7 @@ function StreetContactShadows() {
       <ContactShadow position={[8, 5.2]} size={[3.6, 1.9]} y={0.015} opacity={0.24} />
       <ContactShadow position={[-9, 8.8]} size={[4.0, 2.0]} y={0.015} opacity={0.24} />
       {[-10, -2, 6, 14].map((x) => (
-        <ContactShadow key={x} position={[x, 11.6]} size={[3.6, 1.7]} y={0.085} opacity={0.16} />
+        <ContactShadow key={x} position={[x, 11.6]} size={[3.6, 1.7]} y={0.039} opacity={0.16} />
       ))}
     </group>
   );
@@ -268,7 +273,7 @@ const LITTER: Place[] = GINKGO.flatMap((g, i) =>
   [0, 1, 2, 3].map((k) => ({
     p: [
       g.p[0] + Math.cos(i * 2.1 + k * 1.7) * (0.6 + k * 0.45),
-      0.075,
+      WALK_Y + 0.005,
       g.p[2] + Math.sin(i * 1.3 + k * 2.3) * (0.5 + k * 0.3),
     ] as [number, number, number],
     r: i + k,
@@ -287,11 +292,11 @@ const isFar = ([x, , z]: Place["p"]) => z > 13 || z < -6 || x > 26;
 
 /** 木の 植えこみ（根もとの 花・店先の 鉢）。[x, y, z, はば, 高さ, おくゆき, 花の 色]。 */
 const BEDS: [number, number, number, number, number, number, string][] = [
-  [10, 0.07, 2.92, 1.5, 0.34, 0.34, "#ffc2d4"],
-  [20, 0.07, 2.92, 1.5, 0.34, 0.34, "#ffe08a"],
+  [10, WALK_Y, 2.92, 1.5, 0.34, 0.34, "#ffc2d4"],
+  [20, WALK_Y, 2.92, 1.5, 0.34, 0.34, "#ffe08a"],
   ...[-18, -10, -2, 6, 14].map((x, i): (typeof BEDS)[number] => [
     x,
-    0.07,
+    WALK_Y,
     11.5,
     1.7,
     0.36,
@@ -300,6 +305,11 @@ const BEDS: [number, number, number, number, number, number, string][] = [
   ]),
 ];
 const POTS: [number, number, number, string][] = [
+  // 路地の 角と 店先（朝に 水を やった ばかりの 鉢）
+  [5.45, 0.0, 0.36, "#c9c4ff"],
+  [5.85, 0.12, 0.5, "#ffc2d4"],
+  [10.45, 0.0, 0.4, "#fff1c9"],
+  [13.35, 0.0, 0.46, "#ffc2d4"],
   [-2.2, 0.1, 0.62, "#ffc2d4"],
   [2.2, 0.1, 0.62, "#ffc2d4"],
   [2.72, 0.02, 0.44, "#ffe08a"],
@@ -329,7 +339,7 @@ function seasonTrees(season: SceneSeason): TreeAt[] {
     })),
     ...POTS.map(([x, z, h, bloom]): TreeAt => ({
       kind: "shrub",
-      p: [x, 0.07 + h * 0.62, z],
+      p: [x, WALK_Y + h * 0.62, z],
       r: 0,
       size: [h * 1.15, h * 1.05, h * 1.15],
       bloom,
@@ -347,22 +357,23 @@ function SeasonTrees() {
     () =>
       merge([
         ...POTS.flatMap(([x, z, h]) => [
-          cyl(h * 0.42, h * 0.62, "#e79a78", { pos: [x, 0.07 + h * 0.31, z], surf: null }, 16),
-          cyl(h * 0.46, h * 0.13, "#f0ab8a", { pos: [x, 0.07 + h * 0.6, z], surf: null }, 16),
+          cyl(h * 0.42, h * 0.62, "#e79a78", { pos: [x, WALK_Y + h * 0.31, z], surf: null }, 16),
+          cyl(h * 0.46, h * 0.13, "#f0ab8a", { pos: [x, WALK_Y + h * 0.6, z], surf: null }, 16),
         ]),
         ...(pink ? petals(low ? 14 : 44) : []),
       ]),
     [pink, low],
   );
   useEffect(() => () => extra.dispose(), [extra]);
-  const fall = useMemo(() => [...GINKGO, ...CHERRY].map((r) => r.p), []);
   return (
     <>
       <Foliage trees={trees} extra={extra} />
       {season === "autumn" && (
         <Many url="street/ginkgo-litter" at={LITTER} recolor={AUTUMN_GINKGO} />
       )}
-      {season === "spring" && <PetalFall trees={fall} />}
+      {season === "spring" && (
+        <Falling kind="petal" center={[13, 0, 6.6]} box={[44, 5.6, 15]} count={420} />
+      )}
     </>
   );
 }
@@ -377,7 +388,7 @@ function petals(perTree: number) {
       const x = g.p[0] + Math.cos(a) * r * 1.35;
       const z = g.p[2] + Math.sin(a) * r * 0.75;
       // 車道は 歩道より 低い
-      const y = z > 3.3 && z < 10.65 && x < 27.5 ? 0.004 : 0.096;
+      const y = z > 3.3 && z < 10.65 && x < 27.5 ? 0.004 : 0.0485;
       return paint(new THREE.PlaneGeometry(0.075, 0.05), colors[k % 3]!)
         .rotateX(-Math.PI / 2)
         .rotateY(k * 1.7)
@@ -444,15 +455,17 @@ export function Town() {
       />
       <JpMany
         url="town/guardrail"
-        at={[4, 8, 12, 16, 20, 24].map((x) => ({ p: [x, 0.07, 3.0] as [number, number, number] }))}
+        at={[4, 8, 12, 16, 20, 24].map((x) => ({
+          p: [x, WALK_Y, 3.0] as [number, number, number],
+        }))}
       />
       <Many
         url="street/bollard"
         at={[
-          { p: [26.3, 0.07, 3.0] },
-          { p: [27.1, 0.07, 3.0] },
-          { p: [37.1, 0.07, 3.0] },
-          { p: [37.9, 0.07, 3.0] },
+          { p: [26.3, WALK_Y, 3.0] },
+          { p: [27.1, WALK_Y, 3.0] },
+          { p: [37.1, WALK_Y, 3.0] },
+          { p: [37.9, WALK_Y, 3.0] },
         ]}
       />
 
@@ -521,7 +534,7 @@ function Shrine() {
   const x = SHRINE_X;
   return (
     <>
-      <JpProp url="shrine/torii" position={[x, 0.07, 14.3]} rotationY={RPI} />
+      <JpProp url="shrine/torii" position={[x, WALK_Y, 14.3]} rotationY={RPI} />
       <JpMany
         url="shrine/lantern"
         at={[
@@ -623,9 +636,9 @@ function Park({ low }: { low: boolean }) {
 function BusStop() {
   return (
     <>
-      <JpProp url="town/bus-stop" position={[-12.3, 0.07, 11.15]} rotationY={RPI} />
+      <JpProp url="town/bus-stop" position={[-12.3, WALK_Y, 11.15]} rotationY={RPI} />
       {/* ベンチは 画質「軽い」でも 置く（標識だけ だと、ピンが 何の 印か 分かりにくい。tomy さん 2026-12-16） */}
-      <JpProp url="town/bus-bench" position={[-14.4, 0.07, 13.3]} rotationY={RPI} />
+      <JpProp url="town/bus-bench" position={[-14.4, WALK_Y, 13.3]} rotationY={RPI} />
     </>
   );
 }
@@ -638,15 +651,18 @@ function StoreFronts({ low }: { low: boolean }) {
       <JpMany
         url="town/vending-red"
         at={[
-          { p: [6.65, 0.07, 0.05] },
-          { p: [7.8, 0.07, 0.05] },
-          { p: [9.6, 0.07, 13.2], r: Math.PI },
-          { p: [10.75, 0.07, 13.2], r: Math.PI },
-          { p: [47.4, 0.07, -0.1] },
+          { p: [6.65, WALK_Y, 0.05] },
+          { p: [7.8, WALK_Y, 0.05] },
+          { p: [9.6, WALK_Y, 13.2], r: Math.PI },
+          { p: [10.75, WALK_Y, 13.2], r: Math.PI },
+          { p: [47.4, WALK_Y, -0.1] },
         ]}
       />
-      <Prop url="street/bin" position={[8.75, 0.07, 0.1]} />
-      <JpMany url="town/post-round" at={[{ p: [-7.0, 0.07, 0.2] }, { p: [13.9, 0.07, 0.25] }]} />
+      <Prop url="street/bin" position={[8.75, WALK_Y, 0.1]} />
+      <JpMany
+        url="town/post-round"
+        at={[{ p: [-7.0, WALK_Y, 0.2] }, { p: [13.9, WALK_Y, 0.25] }]}
+      />
 
       {/* のれんと たての 看板（字は かなの 看板。town-parts） */}
       <Noren position={[9.0, 2.05, -0.3]} text="town.soba" />
@@ -677,9 +693,9 @@ function StoreFronts({ low }: { low: boolean }) {
         fg="#ffffff"
       />
       {/* 朝なので シャッターが 閉まって いる 店 */}
-      <Prop url="street/shutter" position={[12, 0.07, -0.25]} />
+      <Prop url="street/shutter" position={[12, WALK_Y, -0.25]} />
       {/* 角の カーブミラー */}
-      <Prop url="street/mirror" position={[25.4, 0.07, 3.0]} rotationY={Math.PI * 0.85} />
+      <Prop url="street/mirror" position={[25.4, WALK_Y, 3.0]} rotationY={Math.PI * 0.85} />
 
       {!low && (
         <>
@@ -687,37 +703,40 @@ function StoreFronts({ low }: { low: boolean }) {
           <Prop url="street/meter" position={[-4.5, 1.0, -0.38]} />
           {/* 家とならびの路地（-8〜-6） */}
           <Prop url="street/block-wall" position={[-7, 0, -4.2]} />
-          <Prop url="street/drum" position={[-7.5, 0.07, -1.2]} />
-          <Prop url="street/crate" position={[-6.6, 0.07, -0.9]} />
+          <Prop url="street/drum" position={[-7.5, WALK_Y, -1.2]} />
+          <Prop url="street/crate" position={[-6.6, WALK_Y, -0.9]} />
           <Prop url="street/crate" position={[-6.6, 0.43, -0.9]} rotationY={0.3} />
           {/* 広い店（x=18）: 日よけ・たて看板・プランター・自転車 */}
-          <Prop url="street/sandwich-board" position={[17.4, 0.07, 0.55]} rotationY={0.2} />
-          <Many url="street/planter" at={[{ p: [14.9, 0.07, 0.0] }, { p: [21.2, 0.07, 0.0] }]} />
-          <Prop url="street/bike-rack" position={[19.0, 0.07, 0.25]} />
-          <Prop url="street/bike-rack" position={[16.4, 0.07, 13.0]} rotationY={Math.PI} />
-          <Prop url="street/bike-rack" position={[52, 0.07, 0.3]} />
+          <Prop url="street/sandwich-board" position={[17.4, WALK_Y, 0.55]} rotationY={0.2} />
+          <Many
+            url="street/planter"
+            at={[{ p: [14.9, WALK_Y, 0.0] }, { p: [21.2, WALK_Y, 0.0] }]}
+          />
+          <Prop url="street/bike-rack" position={[19.0, WALK_Y, 0.25]} />
+          <Prop url="street/bike-rack" position={[16.4, WALK_Y, 13.0]} rotationY={Math.PI} />
+          <Prop url="street/bike-rack" position={[52, WALK_Y, 0.3]} />
           <JpMany
             url="town/bicycle"
             at={[
               ...[18.2, 18.75, 19.3, 19.85].map((x, i) => ({
-                p: [x, 0.07, 0.35] as [number, number, number],
+                p: [x, WALK_Y, 0.35] as [number, number, number],
                 r: i % 2 ? 0.08 : -0.06,
               })),
               ...[15.6, 16.15, 16.7, 17.25].map((x, i) => ({
-                p: [x, 0.07, 12.95] as [number, number, number],
+                p: [x, WALK_Y, 12.95] as [number, number, number],
                 r: Math.PI + (i % 2 ? 0.08 : -0.06),
               })),
               ...[51.2, 51.75, 52.3].map((x) => ({
-                p: [x, 0.07, 0.4] as [number, number, number],
+                p: [x, WALK_Y, 0.4] as [number, number, number],
               })),
             ]}
           />
-          <Prop url="street/moped" position={[22.4, 0.07, 0.35]} rotationY={0.15} />
+          <Prop url="street/moped" position={[22.4, WALK_Y, 0.35]} rotationY={0.15} />
           {/* 店のすき間の路地（x=22） */}
-          <Prop url="street/bin" position={[22.4, 0.07, -1.0]} />
-          <Prop url="street/drum" position={[22.4, 0.07, -2.0]} />
+          <Prop url="street/bin" position={[22.4, WALK_Y, -1.0]} />
+          <Prop url="street/drum" position={[22.4, WALK_Y, -2.0]} />
           {/* メトロの入口のある通り */}
-          <Prop url="street/bin" position={[48.4, 0.07, -0.05]} />
+          <Prop url="street/bin" position={[48.4, WALK_Y, -0.05]} />
         </>
       )}
     </>

@@ -7,7 +7,6 @@ import { PartsArt } from "@/factory/art-parts";
 import { FLAT } from "@/factory/kit";
 import { ShopStreet } from "@/factory/shop-street";
 import { drawRuby } from "@/factory/text-canvas";
-import { ContactShadow } from "@/factory/wood-texture";
 import { loadRate, usdToYen, type Rate } from "@/lib/rate";
 import { t, type UiKey } from "@/lib/t";
 import { onFx } from "@/stages/events";
@@ -39,6 +38,8 @@ import {
   TENIN_POS,
   WALL_H,
 } from "@/stages/life/hyakkin-parts";
+import { ShopFloor, ShopLight, StreetShopLights } from "@/stages/life/ShopLight";
+import { HYAKKIN_LIGHT } from "@/stages/life/shop-light-plans";
 import { usePlay } from "@/stages/play-store";
 import { Chibi } from "@/three/Chibi";
 import { npcLook } from "@/three/Crowd";
@@ -172,10 +173,7 @@ export function HyakkinScene() {
 
   return (
     <>
-      <hemisphereLight args={["#ffffff", "#e8dcd2", 1.75]} />
-      <directionalLight position={[3, 8, 7]} intensity={0.95} color="#fff8f0" />
-      <ambientLight intensity={0.42} color="#fffafa" />
-      <pointLight position={[0, 2.7, 0.6]} intensity={4.5} distance={10} color="#ffffff" />
+      <StreetShopLights lamp={[0.9, 2.5, 1.3]} power={5.5} color="#ffe9c8" />
       <color attach="background" args={["#bfe6fb"]} />
       <ShopStreet
         w={ROOM_W}
@@ -189,8 +187,8 @@ export function HyakkinScene() {
       <mesh geometry={geo.room} material={FLAT} />
       <PartsArt geo={geo.room} />
       <mesh geometry={geo.glass} material={glassMat} raycast={() => null} />
-      <ContactShadow position={[REGI_X, REGI_Z]} size={[1.1, 2.3]} opacity={0.3} />
-      <ContactShadow position={[HANKO_X, HANKO_Z]} size={[0.8, 2.1]} opacity={0.3} />
+      <ShopFloor kind="tile" size={[ROOM_W, ROOM_D]} gloss={1.0} blur={0.8} />
+      <ShopLight plan={HYAKKIN_LIGHT} />
       <WalkSurface size={[ROOM_W + 2, ROOM_D + 6]} center={[0, 2]} />
 
       {/* 店の 名前（外の 看板と、おくの かべ。こい ピンクに 白い 字） */}

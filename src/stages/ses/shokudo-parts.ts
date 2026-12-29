@@ -124,8 +124,8 @@ export function shokudoGeometry(): THREE.BufferGeometry {
     ...wainscot("x", maxZ, minX, RETURN[0] - 0.7, -1, PANEL),
     ...[-3.4, -1.1, 1.2, 3.5].map((z) => box(W, 0.16, 0.2, "#dcb282", { pos: [0, H - 0.08, z] })),
     // 左右の かべ
-    box(0.2, H, D, WALL, { pos: [minX - 0.1, H / 2, 0] }),
-    box(0.2, H, D, WALL, { pos: [maxX + 0.1, H / 2, 0] }),
+    box(0.2, H, D, WALL, { surf: null, pos: [minX - 0.1, H / 2, 0] }),
+    box(0.2, H, D, WALL, { surf: null, pos: [maxX + 0.1, H / 2, 0] }),
     // 右の かべ: 料理を もらう 列は 明るい タイル・上に 木の 線
     box(0.04, 1.5, 8.6, "#dff0ea", { pos: [maxX - 0.02, 0.75, -0.4], surf: "tile" }),
     box(0.07, 0.05, 8.6, WOOD, { pos: [maxX - 0.035, 1.52, -0.4] }),
@@ -153,7 +153,7 @@ export function shokudoGeometry(): THREE.BufferGeometry {
     ]),
     // 窓の かべ: 低い 台・上の かべ・たての 枠（2m ごと）
     box(W, 0.14, 0.35, "#efe7da", { pos: [0, 0.07, minZ - 0.05] }),
-    box(W, 0.28, 0.25, WALL, { pos: [0, H - 0.14, minZ - 0.08] }),
+    box(W, 0.28, 0.25, WALL, { surf: null, pos: [0, H - 0.14, minZ - 0.08] }),
     ...Array.from({ length: 8 }, (_, i) =>
       box(0.07, H, 0.12, METAL, { pos: [minX + i * 2, H / 2, minZ - 0.04] }),
     ),

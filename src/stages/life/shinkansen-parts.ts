@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { block, box, cyl, merge, paint, type PartOpts } from "@/factory/kit";
 import { wainscot } from "@/factory/room-finish";
+import { LightSheet, tone, woodCeiling } from "@/factory/station-finish";
 import type { Rect, V3 } from "@/three/layout";
 
 /**
@@ -21,10 +22,9 @@ export const KA_FRONT = 4.2;
 /** 見える 部屋の 手前の はしと、天井の 高さ。 */
 export const KA_VIEW = 6.4;
 export const KA_H = 3.5;
-/** 天井の 明かり。 */
-export const KA_LAMPS: [number, number][] = [-2.7, 0, 2.7].flatMap((x) =>
-  [-3.2, 0.1, 3.4].map((z) => [x, z] as [number, number]),
-);
+/** 天井の 長い 明かり（x）と、明かりから 木の 板の おわり までの はば。 */
+export const KA_LAMPS = [-2.5, 2.5];
+const KA_HALF = 2.5;
 const KA_PANEL = { h: 0.98, face: "#f4e2c4", rib: "#e9cda3", cap: "#c99a66", gap: 0.3 };
 export const KA_GATES = [-1.95, -0.65, 0.65, 1.95] as const;
 export const KA_WALK: Rect[] = [
@@ -55,13 +55,8 @@ export function kaisatsuGeometry(): THREE.BufferGeometry {
     ]),
     ...wainscot("x", KA_BACK, -KA_W / 2, -1.42, 1, KA_PANEL),
     ...wainscot("x", KA_BACK, 1.42, KA_W / 2, 1, KA_PANEL),
-    // 天井（白木の 細い 板の れつ。明かりの 所は あける）
-    slick(KA_W, 0.1, depth, "#fffdf8", { pos: [0, KA_H + 0.05, mid] }),
-    ...[-4.05, -1.35, 1.35, 4.05].flatMap((x) =>
-      [-0.63, -0.42, -0.21, 0, 0.21, 0.42, 0.63].map((d) =>
-        box(0.1, 0.07, depth, "#f9e7c8", { pos: [x + d, KA_H - 0.03, mid], surf: "wood" }),
-      ),
-    ),
+    // 天井の 上（見える 面は kaisatsuCeiling）
+    slick(KA_W, 0.1, depth, "#fffdf8", { pos: [0, KA_H + 0.12, mid] }),
     slick(KA_W, 0.16, 0.03, "#6fa3d8", { pos: [0, 2.98, KA_BACK + 0.01] }),
     // 上の 大きい 札の わくと つり棒
     slick(3.12, 0.6, 0.05, "#f4f7f9", { pos: [0, 2.85, -0.33], round: 0.02 }),
@@ -115,6 +110,61 @@ export function kaisatsuGeometry(): THREE.BufferGeometry {
   ];
   return merge(p);
 }
+/** 改札の 天井（白木の 細い 板と 長い 明かり）。 */
+export const kaisatsuCeiling = (low: boolean): LightSheet =>
+  woodCeiling(KA_W, KA_VIEW - KA_BACK, KA_H, low, "#dcb380", { xs: KA_LAMPS, half: KA_HALF });
+
+/** 天井の 明かりが かべの 上に 落とす、あたたかい 光（うすく 足す）。 */
+export function kaisatsuWash(): LightSheet {
+  const L = new LightSheet();
+  const [x, y0, y1] = [KA_W / 2 - 0.012, 1.25, KA_H];
+  const a = [0, 0, 0.42, 0.42];
+  const c = "#ffd79a";
+  L.quad(
+    [
+      [-x, y0, KA_VIEW],
+      [-x, y0, KA_BACK],
+      [-x, y1, KA_BACK],
+      [-x, y1, KA_VIEW],
+    ],
+    c,
+    a,
+  );
+  L.quad(
+    [
+      [x, y0, KA_BACK],
+      [x, y0, KA_VIEW],
+      [x, y1, KA_VIEW],
+      [x, y1, KA_BACK],
+    ],
+    c,
+    a,
+  );
+  // 旅の 絵の うしろの かべを、丸く やわらかく てらす 明かり（ふちは 消える）
+  const glow = (at: (u: number, y: number) => V3, w: number, h: number) => {
+    const n = 16;
+    const rings = [
+      [0, 0.62],
+      [0.45, 0.5],
+      [0.75, 0.18],
+      [1, 0],
+    ] as const;
+    const p = (r: number, i: number) => {
+      const a = (i / n) * Math.PI * 2;
+      return at(Math.cos(a) * r * w, 2.02 + Math.sin(a) * r * h);
+    };
+    for (let k = 0; k < 3; k++)
+      for (let i = 0; i < n; i++) {
+        const [[r0, k0], [r1, k1]] = [rings[k]!, rings[k + 1]!];
+        L.quad([p(r0, i), p(r1, i), p(r1, i + 1), p(r0, i + 1)], "#ffd694", [k0, k1, k1, k0]);
+      }
+  };
+  glow((u, y) => [3.15 + u, y, KA_BACK + 0.022], 1.75, 0.95);
+  for (const z of [-1.1, 0.2]) glow((u, y) => [-KA_W / 2 + 0.018, y, z - u], 0.72, 0.9);
+  glow((u, y) => [KA_W / 2 - 0.018, y, 3 + u], 1.1, 0.9);
+  return L;
+}
+
 /** 階段の 口の 絵（ホームへ 上る 明るい 階段）。 */
 export const NORIBA_ART = [
   { at: [0, 1.12, KA_BACK + 0.03] as V3, size: [2.62, 2.2] as [number, number] },
@@ -207,7 +257,6 @@ function bulletTrain(x: number, front: number, back: number): THREE.BufferGeomet
 }
 
 export function homeGeometry(): THREE.BufferGeometry {
-  const body = TRAIN_X - 1.3;
   const p: THREE.BufferGeometry[] = [
     box(HO_W, 0.9, HO_VIEW, "#efe9de", { pos: [0.1, -0.45, 0], surf: "concrete" }),
     // 線路（じゃり・まくら木・レール）。左は 自分の 電車、右は となりの 電車
@@ -221,14 +270,6 @@ export function homeGeometry(): THREE.BufferGeometry {
       slick(0.14, 0.3, HO_VIEW, "#fbfdfe", { pos: [x, 3.6, 0] }),
       slick(0.15, 0.07, HO_VIEW, "#6fa3d8", { pos: [x, 3.5, 0] }),
     ]),
-    ...Array.from({ length: 13 }, (_, i) =>
-      slick(0.36, 0.04, HO_VIEW, i % 2 ? "#fbeed8" : "#f7e4c6", {
-        pos: [-2.12 + i * 0.415, 3.54, 0],
-      }),
-    ),
-    ...[-27, -21, -15, -9, -3, 3, 9, 15, 21].map((z) =>
-      slick(HO_W - 0.6, 0.12, 0.14, "#f6f8f9", { pos: [0.35, 3.46, z] }),
-    ),
     ...[-23, -13, -3, 7, 17].flatMap((z) => [
       cyl(0.13, 3.5, "#fbfcfc", { pos: [1.7, 1.75, z] }, 16),
       cyl(0.17, 0.7, "#6fa3d8", { pos: [1.7, 0.35, z] }, 16),
@@ -249,6 +290,18 @@ export function homeGeometry(): THREE.BufferGeometry {
     ...Array.from({ length: 32 }, (_, i) =>
       slick(0.05, 1.1, 0.06, "#f1f4f5", { pos: [3.25, 0.55, -31 + i * 2] }),
     ),
+    // ならぶ 所の 線
+    ...DOORS.flatMap(({ z }) =>
+      [-0.45, 0.45].map((d) => box(0.9, 0.013, 0.05, "#2d6fb7", { pos: [-2.05, 0.005, z + d] })),
+    ),
+  ];
+  return merge(p);
+}
+
+/** 電車 2本（自分が のる 電車と、となりの 先頭の 車両）。みがいた 車体の 素材で 描く。 */
+export function homeTrains(): THREE.BufferGeometry {
+  const body = TRAIN_X - 1.3;
+  return merge([
     // 車両（白い 車体・まるい 屋根・青い 線・こい 色の すそ）
     slick(2.6, 2.42, HO_VIEW, "#fbfcfd", { pos: [body, 0.98, 0] }),
     box(2.5, 0.5, HO_VIEW, "#5d6b7d", { pos: [body, -0.46, 0] }),
@@ -280,12 +333,54 @@ export function homeGeometry(): THREE.BufferGeometry {
       slick(0.06, 2.06, 0.06, "#c8d2da", { pos: [TRAIN_X + 0.02, 1.02, z + 0.5], round: 0.02 }),
       slick(0.06, 0.06, 1.06, "#c8d2da", { pos: [TRAIN_X + 0.02, 2.04, z], round: 0.02 }),
       slick(0.3, 0.02, 0.98, "#ffd977", { pos: [-3.22, 0.012, z] }),
-      // ならぶ 所の 線
-      box(0.9, 0.013, 0.05, "#2d6fb7", { pos: [-2.05, 0.005, z - 0.45] }),
-      box(0.9, 0.013, 0.05, "#2d6fb7", { pos: [-2.05, 0.005, z + 0.45] }),
     ]),
-  ];
-  return merge(p);
+  ]);
+}
+
+/** ホームの 屋根の うら（白木の 板・白い はり・長い 明かり。明かりの 近くほど 明るい）。 */
+export function homeRoof(): LightSheet {
+  const L = new LightSheet();
+  const [x0, x1, half] = [-2.42, 3.2, HO_VIEW / 2];
+  const n = 13;
+  const w = (x1 - x0) / n;
+  const wood = (x: number) => {
+    // 明かり（x=0.1）と、外の 空の 光が 入る はしが 明るい
+    const k =
+      Math.exp(-Math.abs(x - 0.1) * 1.3) * 0.9 +
+      Math.exp(-(x - x0) * 2.2) * 0.5 +
+      Math.exp(-(x1 - x) * 1.6) * 0.75;
+    return `#${new THREE.Color("#c08c5c").lerp(new THREE.Color("#fff0d2"), Math.min(1, k)).getHexString()}`;
+  };
+  L.down((x0 + x1) / 2, 3.552, 0, x1 - x0, HO_VIEW, "#9c6f49");
+  for (let i = 0; i < n; i += 1) {
+    const a = x0 + i * w + 0.02;
+    const c = [wood(a), wood(a + w - 0.04)] as const;
+    L.quad(
+      [
+        [a, 3.54, -half],
+        [a + w - 0.04, 3.54, -half],
+        [a + w - 0.04, 3.54, half],
+        [a, 3.54, half],
+      ],
+      [c[0], c[1], c[1], c[0]],
+    );
+  }
+  for (let z = -30; z <= 30; z += 3) {
+    L.down(0.39, 3.44, z, x1 - x0, 0.14, "#fffaf0");
+    for (const s of [-1, 1])
+      L.quad(
+        [
+          [x0, 3.44, z + s * 0.07],
+          [x1, 3.44, z + s * 0.07],
+          [x1, 3.55, z + s * 0.07],
+          [x0, 3.55, z + s * 0.07],
+        ],
+        ["#efe6d8", "#fffdf6", "#e9dcc8", "#d9c9b4"],
+      );
+  }
+  L.down(0.1, 3.43, 0, 0.36, HO_VIEW, "#eadfce");
+  for (let z = -30.6; z < 31; z += 3) L.down(0.1, 3.42, z + 0.1, 0.22, 2.5, "#ffffff");
+  return L;
 }
 
 /** 上から つる 案内板の わく。 */
@@ -346,11 +441,6 @@ export function shanaiGeometry(): THREE.BufferGeometry {
         slick(0.03, 0.045, len, "#fbeed8", { pos: [x + s * 0.02, 1.415, mid] }),
         // 足もとの じゅうたんの ふち
         slick(0.02, 0.1, len, "#c7b3a0", { pos: [x + s * 0.035, 0.05, mid] }),
-        // 天井の かど（ななめの 板で 丸く 見せる）
-        slick(0.62, 0.04, len, "#fffdf8", {
-          pos: [x + s * 0.26, 2.27, mid],
-          rot: [0, 0, s * 0.52],
-        }),
       ];
     }),
     ...LUGGAGE.flatMap(([side, z, l, h, c]) => suitcase(side, z, l, h, c)),
@@ -374,32 +464,62 @@ export function shanaiGeometry(): THREE.BufferGeometry {
         slick(0.78, 0.13, 0.03, "#c3d0d9", { pos: [AISLE_X, 0.08, at(0.085)] }),
       ];
     }),
-    // 天井（まん中を 少し 上げる。空調の 細い 口と つぎ目）
-    slick(w, 0.06, len, "#fffdf8", { pos: [cx, 2.5, mid] }),
-    ...[-1, 1].flatMap((s) => [
-      slick(0.06, 0.08, len, "#f3ede2", { pos: [cx + s * 0.38, 2.45, mid] }),
-      slick(0.46, 0.04, len, "#fffbf3", { pos: [cx + s * 0.78, 2.42, mid] }),
-      slick(0.05, 0.012, len - 0.3, "#cfd6da", { pos: [cx + s * 0.92, 2.396, mid] }),
-    ]),
-    ...[3, 4, 5, 6, 7, 8].map((r) =>
-      slick(0.7, 0.01, 0.014, "#e9e1d3", { pos: [cx, 2.466, seatZ(r) - 0.55] }),
-    ),
     // 席（丸い 青い いす・白い まくら・うしろは たたんだ テーブルと あみの ポケット）
     ...SEAT_ROWS.flatMap((r) => Object.values(SEAT_X).flatMap((x) => seat(x, seatZ(r)))),
   ];
   return merge(p);
 }
 
-/** 天井の 2本の 明かりと、たなの 下の 細い 明かり。 */
-export function shanaiLamps(): THREE.BufferGeometry {
-  const len = SH_BACK - SH_FRONT - 0.3;
-  const mid = (SH_BACK + SH_FRONT) / 2;
+/**
+ * 車内の 天井: 波の ように ゆるく まるい 板・かくれた 明かり 2本・木の 色の 細い 線、
+ * かべの 上の 明るさ、たなの 下の 細い 明かり。左の 窓から 朝の 光が 入る。
+ */
+export function shanaiCeiling(): LightSheet {
+  const L = new LightSheet();
+  const [z0, z1] = [SH_FRONT, SH_BACK];
+  const mid = (z0 + z1) / 2;
   const cx = (SH_RIGHT + SH_LEFT) / 2;
-  return merge([
-    ...[-1, 1].map((s) => slick(0.15, 0.012, len, "#ffffff", { pos: [cx + s * 0.66, 2.395, mid] })),
-    slick(0.05, 0.01, len, "#ffffff", { pos: [SH_LEFT + 0.05, 1.602, mid] }),
-    slick(0.05, 0.01, len, "#ffffff", { pos: [SH_RIGHT - 0.05, 1.602, mid] }),
-  ]);
+  const half = (SH_RIGHT - SH_LEFT) / 2;
+  const strip = (a: number, ya: number, b: number, yb: number, ca: string, cb: string) =>
+    L.quad(
+      [
+        [a, ya, z0],
+        [b, yb, z0],
+        [b, yb, z1],
+        [a, ya, z1],
+      ],
+      [ca, cb, cb, ca],
+    );
+  // 切り口（まん中からの はば・高さ・色）
+  const cut: [number, number, string][] = [
+    [0, 2.46, "#e6eef4"],
+    [0.2, 2.455, "#ecf1f4"],
+    [0.4, 2.44, "#fbf8f0"],
+    [0.5, 2.425, "#fffdf6"],
+    [0.52, 2.35, "#fffaf0"],
+    [0.74, 2.352, "#f4ebdd"],
+    [0.98, 2.34, "#ece0d0"],
+    [1.2, 2.29, "#eadfd2"],
+    [1.38, 2.2, "#efe6da"],
+    [1.5, 2.06, "#f8f1e6"],
+    [half - 0.004, 1.92, "#fffaf0"],
+    [half - 0.004, 1.66, "#f1e5d4"],
+  ];
+  for (const s of [-1, 1]) {
+    // 左（富士山の がわ）は 朝の 光で あたたかく、右（海の がわ）は 空の 色
+    const k = s < 0 ? ([1, 0.97, 0.9] as const) : ([0.96, 0.98, 1] as const);
+    for (let i = 0; i < cut.length - 1; i += 1) {
+      const [[a, ya, ca], [b, yb, cb]] = [cut[i]!, cut[i + 1]!];
+      strip(cx + s * a, ya, cx + s * b, yb, tone(ca, k), tone(cb, k));
+    }
+    // かくれた 明かりと、木の 色の 線
+    L.down(cx + s * 0.47, 2.424, mid, 0.09, z1 - z0, "#ffffff");
+    strip(cx + s * 0.52, 2.345, cx + s * 0.57, 2.345, "#d9b07c", "#cfa26c");
+    L.down(cx + s * 0.8, 2.342, mid, 0.05, z1 - z0 - 0.3, "#c9d3d9");
+    L.down(s < 0 ? SH_LEFT + 0.05 : SH_RIGHT - 0.05, 1.602, mid, 0.05, z1 - z0 - 0.3, "#fff6e0");
+  }
+  for (const r of [3, 4, 5, 6, 7, 8]) L.down(cx, 2.436, seatZ(r) - 0.55, 0.98, 0.012, "#cfd8de");
+  return L;
 }
 
 function seat(x: number, z: number): THREE.BufferGeometry[] {
@@ -431,12 +551,12 @@ function seat(x: number, z: number): THREE.BufferGeometry[] {
 
 /** たなの 荷物 [がわ, z, 長さ, 高さ, 色]。 */
 const LUGGAGE: [-1 | 1, number, number, number, string][] = [
-  [-1, -2.5, 0.62, 0.32, "#f7c0b8"],
-  [-1, -0.35, 0.5, 0.26, "#bde4d8"],
-  [-1, 1.45, 0.66, 0.34, "#f9e0a6"],
-  [1, -1.75, 0.66, 0.34, "#c6d8f3"],
-  [1, 0.35, 0.44, 0.24, "#f9d3de"],
-  [1, 2.2, 0.6, 0.32, "#c5e6ba"],
+  [-1, -2.5, 0.56, 0.28, "#efb0b0"],
+  [-1, -0.35, 0.46, 0.24, "#bfe0cc"],
+  [-1, 1.45, 0.58, 0.28, "#f5d6a2"],
+  [1, -1.75, 0.58, 0.28, "#a9c0e6"],
+  [1, 0.35, 0.42, 0.23, "#efe6d4"],
+  [1, 2.2, 0.54, 0.27, "#d0c8ee"],
 ];
 function suitcase(side: -1 | 1, z: number, l: number, h: number, c: string) {
   const x = side < 0 ? SH_LEFT + 0.21 : SH_RIGHT - 0.21;

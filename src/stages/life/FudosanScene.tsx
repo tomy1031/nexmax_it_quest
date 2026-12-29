@@ -4,11 +4,19 @@ import * as THREE from "three";
 import type { MadoriPlan, SeikatsuSheet } from "@/content/schema";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { PartsArt } from "@/factory/art-parts";
-import { FLAT } from "@/factory/kit";
+import { Foliage, type TreeAt } from "@/factory/foliage";
+import { box, FLAT, merge } from "@/factory/kit";
 import { ShopStreet } from "@/factory/shop-street";
 import { Prop } from "@/factory/props";
 import { drawRuby } from "@/factory/text-canvas";
-import { ContactShadow, WallAoStrip, WoodFloor } from "@/factory/wood-texture";
+import {
+  ContactShadows,
+  FloorLights,
+  WallAoStrip,
+  WoodFloor,
+  type ContactAt,
+  type FloorLight,
+} from "@/factory/wood-texture";
 import { yen } from "@/lib/kyuryo";
 import { seikatsuPanelOf } from "@/lib/seikatsu";
 import { t } from "@/lib/t";
@@ -66,6 +74,44 @@ const PAPER_Y = COUNTER_Y + 0.012;
 /** 紙の かたむき（手前へ ねかせる）。 */
 const LIE: V3 = [-Math.PI / 2 + 0.3, 0, 0];
 
+/** 家具の 下の かげ。 */
+const CONTACTS: ContactAt[] = [
+  [-0.6, -0.55, 5.8, 1.2, 0.34],
+  [SEAT[0], SEAT[2], 0.75, 0.75, 0.32],
+  [SEAT2[0], SEAT2[2], 0.75, 0.75, 0.32],
+];
+/** 窓の 下の 植えこみ（店の 前の はこ）。 */
+const PLANTERS: TreeAt[] = [-3.55, -1.85, -0.15].map((x, i) => ({
+  kind: "shrub",
+  p: [x, 0.22, FRONT_Z + 0.23],
+  r: 0,
+  size: [1.5, 0.34, 0.25],
+  bloom: ["#ffc2d4", "#fff1c9", "#cfc9ff"][i],
+}));
+
+/** 店の 前の 木の かげ（画面の 外の 街路樹）。 */
+const DAPPLES = [
+  [-2.6, 1.5, 1.7],
+  [0.4, 2.5, 1.6],
+  [5.3, 1.3, 1.3],
+  [6.4, 1.9, 1.8],
+] as const;
+/** 大きい 窓から 店の 床に 入る 日の 光。 */
+const SUN_IN: FloorLight[] = [
+  {
+    kind: "pane",
+    corners: [
+      [-4.1, 2.75],
+      [1.9, 2.75],
+      [0.9, 0.05],
+      [-4.75, 0.05],
+    ],
+    panes: [4, 1],
+    color: "#ffe6b4",
+    strength: 0.75,
+  },
+];
+
 /** 植木（窓口の 横・入口の 横）。 */
 const GREENS: GreenAt[] = [
   { p: [-4.1, 0, 0.55], kind: "leafy" },
@@ -102,6 +148,16 @@ export function FudosanScene() {
   );
   const room = useMemo(() => roomGeometry(), []);
   const glass = useMemo(() => glassGeometry(), []);
+  const planters = useMemo(
+    () =>
+      merge(
+        PLANTERS.map(({ p: [x, , z] }) =>
+          box(1.58, 0.24, 0.26, "#c98f5e", { pos: [x, 0.125, z], surf: "wood", round: 0.02 }),
+        ),
+      ),
+    [],
+  );
+  useEffect(() => () => planters.dispose(), [planters]);
   const glassMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
@@ -125,20 +181,28 @@ export function FudosanScene() {
 
   return (
     <>
-      <hemisphereLight args={["#ffffff", "#e8dcc6", 1.7]} />
-      <directionalLight position={[3, 8, 7]} intensity={1.0} color="#fff6e6" />
-      <ambientLight intensity={0.42} color="#fffdf6" />
-      <pointLight position={[0, 2.7, 0.4]} intensity={4.5} distance={9} color="#fff2dc" />
+      {/* 通りの 日の 光と、店の 中の 電球色の 明かり */}
+      <hemisphereLight args={["#f1f5ff", "#f3dcbf", 1.62]} />
+      <directionalLight position={[5, 8.5, 7.5]} intensity={2.0} color="#ffebc8" />
+      <ambientLight intensity={0.42} color="#fff8f0" />
+      <pointLight position={[0, 2.6, 0.2]} intensity={6.4} distance={9.5} color="#ffe2b2" />
+      <FloorLights at={SUN_IN} />
       <color attach="background" args={["#bfe6fb"]} />
-      <ShopStreet w={ROOM_W} h={WALL_H} front={FRONT_Z} back={-ROOM_D / 2} accent={BLUE} />
+      <ShopStreet
+        w={ROOM_W}
+        h={WALL_H}
+        front={FRONT_Z}
+        back={-ROOM_D / 2}
+        accent={BLUE}
+        dapples={DAPPLES}
+      />
       <mesh geometry={room} material={FLAT} />
       <PartsArt geo={room} />
       <mesh geometry={glass} material={glassMat} raycast={() => null} />
       <WoodFloor variant="maple" size={[ROOM_W, ROOM_D]} position={[0, 0.002, 0]} repeat={[4, 3]} />
       <WallAoStrip position={[0, -2.98]} length={ROOM_W} depth={0.4} rotationY={0} opacity={0.35} />
-      <ContactShadow position={[-0.6, -0.55]} size={[5.8, 1.2]} opacity={0.34} />
-      <ContactShadow position={[SEAT[0], SEAT[2]]} size={[0.75, 0.75]} opacity={0.32} />
-      <ContactShadow position={[SEAT2[0], SEAT2[2]]} size={[0.75, 0.75]} opacity={0.32} />
+      <ContactShadows at={CONTACTS} />
+      <Foliage trees={PLANTERS} extra={planters} />
       <WalkSurface size={[ROOM_W + 2, ROOM_D + 6]} center={[0, 2]} />
 
       {/* 店の 名前（外の 看板と、中の おくの かべ。こい 青に 白い 字） */}

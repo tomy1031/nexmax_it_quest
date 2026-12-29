@@ -16,7 +16,7 @@ import { Chibi } from "@/three/Chibi";
 import { Crowd, Walkers } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
 import { WordSpot } from "@/three/WordSpot";
-import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
 import { cameraAim, player, walkTo } from "@/three/player";
 
@@ -189,7 +189,6 @@ export function InariScene() {
 
   return (
     <>
-      <Lights preset="day" />
       <SkyDome />
       <mesh geometry={ground} material={FLAT} raycast={() => null} />
       <InariGarden />

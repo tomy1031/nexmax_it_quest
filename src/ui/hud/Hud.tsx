@@ -6,6 +6,7 @@ import { stopSpeak } from "@/lib/speak";
 import { useSettings } from "@/lib/store";
 import { LADDER_STEPS } from "@/lib/hint-ladder";
 import { t } from "@/lib/t";
+import { useView } from "@/lib/viewport";
 import { panelCovers, playActions, usePlay } from "@/stages/play-store";
 import { questEvents } from "@/stages/events";
 import { player } from "@/three/player";
@@ -52,6 +53,7 @@ export function Hud() {
   const dream = usePlay((s) => s.dream);
   const wordCard = usePlay((s) => Boolean(s.wordCard || s.why || s.takiMap));
   const nippo = useNippoOpen((s) => Boolean(s.open));
+  const asking = usePlay((s) => (s.panel ? "panel" : s.choice || s.verdict ? "question" : null));
   const root = useRef<HTMLDivElement>(null);
   const toolbar = useRef<HTMLDivElement>(null);
 
@@ -104,23 +106,24 @@ export function Hud() {
       ref={root}
       className="hud-root pointer-events-none absolute inset-0 z-10 select-none"
       data-testid="hud"
+      data-asking={asking || undefined}
     >
       {/*
         上の 段は 格子（grid）で 置く。右の 列は ボタン → その 下に メモ、左の 列は 目当てと やる こと。
         同じ 格子の 別の ますなので、ボタンが 折り返しても・文字を 大きく しても 重ならない。
-        せまい 画面では、ボタンを いちばん 上の 段に 出す。
+        せまい 画面では、ボタンを いちばん 上の 段に 出す。スマホの 横（low）は 高さが ないので、PC と 同じ ならびに する。
       */}
-      <div className="absolute inset-x-3 top-2 grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-start gap-x-2 gap-y-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[auto_1fr] lg:gap-x-4">
+      <div className="low:top-1.5 low:grid-cols-[minmax(0,1fr)_auto] low:grid-rows-[auto_1fr] low:gap-y-1.5 absolute inset-x-3 top-2 grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-start gap-x-2 gap-y-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[auto_1fr] lg:gap-x-4">
         <div
           ref={toolbar}
           data-stage-toolbar
-          className="relative z-[25] col-span-2 flex max-w-full flex-wrap items-center justify-end gap-1.5 justify-self-end max-[359px]:gap-1 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:max-w-[66vw]"
+          className="low:col-span-1 low:col-start-2 low:row-start-1 low:max-w-[66vw] narrow:gap-1 relative z-[25] col-span-2 flex max-w-full flex-wrap items-center justify-end gap-1.5 justify-self-end lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:max-w-[66vw]"
         >
           <DialogueAudioButton />
           <NippoButton />
           <button
             type="button"
-            className="btn btn-sub pointer-events-auto h-11 shrink-0 gap-1 px-2.5 py-0 text-[15px] max-[359px]:px-2 max-[359px]:text-sm"
+            className="btn btn-sub narrow:px-2 narrow:text-sm pointer-events-auto h-11 shrink-0 gap-1 px-2.5 py-0 text-[15px]"
             onClick={() => {
               setStartOnMap(false);
               setMenu(true);
@@ -134,11 +137,11 @@ export function Hud() {
           {/* 信頼の コップ（社長の 話から 1週目の 間。docs/design/16_社長の話.md） */}
           <TrustCupHud />
         </div>
-        <div className="flex min-w-0 flex-col items-start gap-2.5 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+        <div className="hud-notes phone:gap-1.5 low:col-start-1 low:row-span-2 low:row-start-1 flex min-w-0 flex-col items-start gap-2.5 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <ObjectiveBar />
           <TodoList />
         </div>
-        <div className="col-start-2 max-w-[44vw] min-w-0 justify-self-end lg:row-start-2 lg:max-w-none">
+        <div className="hud-notes phone:relative low:row-start-2 col-start-2 max-w-[44vw] min-w-0 justify-self-end lg:row-start-2 lg:max-w-none">
           <MemoBox />
         </div>
       </div>
@@ -239,12 +242,13 @@ function ObjectiveBar() {
       {objective.lines.map((id) => (
         <LineMark key={id} id={id} />
       ))}
-      <span className="text-lg leading-[1.9] font-extrabold">
+      <span className="phone:text-base phone:leading-[1.85] text-lg leading-[1.9] font-extrabold">
         <RubyText text={objective.text} />
       </span>
     </>
   );
-  const summaryClass = "flex flex-wrap items-center gap-x-3 gap-y-1 px-4 pt-2 pb-1.5 text-left";
+  const summaryClass =
+    "flex flex-wrap items-center gap-x-3 gap-y-1 px-4 pt-2 pb-1.5 text-left phone:gap-x-2 phone:gap-y-0.5 phone:px-3 phone:pt-1.5 phone:pb-1";
   return (
     <div
       className="glass pop text-ink max-w-[min(100%,540px)] rounded-[1.6rem]"
@@ -330,15 +334,20 @@ function TodoList() {
     );
     return () => window.clearTimeout(id);
   }, [todos]);
+  const { phone } = useView();
   if (todos.length === 0 || atMachine) return null;
-  const shown = hide ? todos.filter((x) => !x.done || !folded.has(x.id)) : todos;
   const doneCount = todos.filter((x) => x.done).length;
+  // スマホでは 3D が せまいので、次に する 1つだけを 出す（のこりは「ぜんぶ 見る」）
+  const next = todos.find((x) => !x.done);
+  const shown = hide
+    ? todos.filter((x) => (x.done ? !folded.has(x.id) : !phone || x === next))
+    : todos;
   return (
     <div
-      className="sticky-note pointer-events-auto mt-1 w-[min(60vw,290px)] max-w-full"
+      className="sticky-note phone:w-[min(62vw,250px)] low:w-[min(38vw,250px)] pointer-events-auto mt-1 w-[min(60vw,290px)] max-w-full"
       data-testid="todo-list"
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-3 pr-3 pb-1.5 pl-3.5">
+      <div className="phone:flex-nowrap phone:pt-2 phone:pr-2 phone:pb-1 phone:pl-2.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-3 pr-3 pb-1.5 pl-3.5">
         <span className="flex items-center gap-1.5 text-[15px] font-extrabold whitespace-nowrap">
           <img
             src={`${BASE}img/ui/icon-check.webp`}
@@ -351,19 +360,26 @@ function TodoList() {
             {doneCount}/{todos.length}
           </span>
         </span>
-        {doneCount > 0 && (
+        {(doneCount > 0 || (phone && todos.length > 1)) && (
           <button
             type="button"
-            className="tag cursor-pointer"
+            className="tag phone:h-8 phone:w-10 phone:justify-center phone:p-0 cursor-pointer"
             onClick={() => setSettings({ hideDoneTodos: !hide })}
+            aria-label={t(hide ? "hud.todoShow" : "hud.todoHide")}
             aria-expanded={!hide}
             data-testid="todo-toggle"
           >
-            <RubyText text={t(hide ? "hud.todoShow" : "hud.todoHide")} />
+            {phone ? (
+              <IconPlay className={`h-4 w-4 ${hide ? "rotate-90" : "-rotate-90"}`} />
+            ) : (
+              <RubyText text={t(hide ? "hud.todoShow" : "hud.todoHide")} />
+            )}
           </button>
         )}
       </div>
-      <ul className={`flex flex-col gap-1.5 px-3.5 ${shown.length > 0 ? "pb-3.5" : ""}`}>
+      <ul
+        className={`phone:px-2.5 flex flex-col gap-1.5 px-3.5 ${shown.length > 0 ? "phone:pb-2 pb-3.5" : ""}`}
+      >
         {shown.map((x) => (
           <li
             key={x.id}
@@ -422,12 +438,16 @@ function HintBubble() {
     };
     return (
       <div
-        className={`pop pointer-events-auto absolute ${bottom} left-4 flex items-end gap-2`}
+        className={`pop phone:left-2 low:right-2 low:left-auto low:bottom-2 pointer-events-auto absolute ${bottom} left-4 flex items-end gap-2`}
         data-testid="hint-bubble"
         data-level={visibleLevel}
       >
-        <img src={`${BASE}img/nexmax/guide.webp`} alt="" className="bob h-24 w-24" />
-        <div className="glass-light text-ink w-[24rem] max-w-[calc(100vw-8rem)] rounded-[var(--r-card)] rounded-bl-md p-3">
+        <img
+          src={`${BASE}img/nexmax/guide.webp`}
+          alt=""
+          className="bob phone:h-14 phone:w-14 h-24 w-24"
+        />
+        <div className="glass-light text-ink pretty-scroll phone:max-h-[calc(var(--panel-h)-2rem)] phone:max-w-[calc(100vw-5.25rem)] phone:overflow-y-auto phone:p-2 low:w-[min(52vw,24rem)] w-[24rem] max-w-[calc(100vw-8rem)] rounded-[var(--r-card)] rounded-bl-md p-3">
           <div id={ladderId}>
             <LadderSteps ladder={objective.ladder} level={visibleLevel} />
           </div>
@@ -451,9 +471,16 @@ function HintBubble() {
   const hint = objective.hints[level - 1];
   if (!hint) return null;
   return (
-    <div className={`pop absolute ${bottom} left-4 flex items-end gap-2`} key={level}>
-      <img src={`${BASE}img/nexmax/guide.webp`} alt="" className="bob h-24 w-24" />
-      <div className="glass-light text-ink pointer-events-auto flex max-w-sm items-start gap-2 rounded-[var(--r-card)] rounded-bl-md px-4 py-3 text-lg font-bold">
+    <div
+      className={`pop phone:right-2 phone:left-2 low:left-auto low:bottom-2 absolute ${bottom} left-4 flex items-end gap-2`}
+      key={level}
+    >
+      <img
+        src={`${BASE}img/nexmax/guide.webp`}
+        alt=""
+        className="bob phone:h-14 phone:w-14 h-24 w-24"
+      />
+      <div className="glass-light text-ink phone:text-base pointer-events-auto flex max-w-sm items-start gap-2 rounded-[var(--r-card)] rounded-bl-md px-4 py-3 text-lg font-bold">
         <div className="min-w-0 flex-1">
           <span className="tag tag-amber mr-2">
             <IconBulb className="h-3.5 w-3.5" />
@@ -474,7 +501,7 @@ function ChapterBanner() {
   return (
     <div className="absolute inset-0 grid place-items-center">
       <div
-        className="pop bubble bg-[#1f7a86] px-16 pt-7 pb-5 text-center text-white"
+        className="pop bubble low:px-14 low:pt-5 low:pb-3 bg-[#1f7a86] px-16 pt-7 pb-5 text-center text-white"
         data-testid="chapter-banner"
       >
         <p className="text-sm leading-none font-extrabold tracking-widest text-[#d8f3ee]">
@@ -498,6 +525,14 @@ function choiceColumns(options: readonly string[]): string {
   return longest <= 5 ? "grid-cols-2" : "grid-cols-1 md:grid-cols-2";
 }
 
+/** スマホの 横は 高さが 無いので、短い 3つは 1行に、ほかは 2列に する（問いの 看板が かくれない）。 */
+function lowColumns(options: readonly string[]): string {
+  if (options.length < 3) return "";
+  return options.length === 3 && options.every((o) => [...o].length <= 16)
+    ? "low:grid-cols-3"
+    : "low:grid-cols-2";
+}
+
 /**
  * 選択肢。「電光掲示板を 読みましょう」の ように 3D の 物を 見て 答える 問いが 多いので、
  * まん中に 出さず、セリフと 同じ 下の 段に 低く 出し、画面を 暗く しない（看板・案内板が 見えた ままに なる）。
@@ -509,13 +544,14 @@ function Choice() {
   return (
     <div className="absolute inset-x-0 bottom-0 flex justify-center p-2 sm:p-3">
       <div
-        className="glass-rainbow pop text-ink pretty-scroll pointer-events-auto flex max-h-[var(--panel-h)] w-full max-w-5xl flex-col gap-2 overflow-y-auto rounded-[2.2rem] px-4 pt-2.5 pb-4 sm:px-7"
+        className="glass-rainbow pop text-ink pretty-scroll low:gap-1 low:px-4 low:pt-1.5 low:pb-3 pointer-events-auto flex max-h-[var(--panel-h)] w-full max-w-5xl flex-col gap-2 overflow-y-auto rounded-[2.2rem] px-4 pt-2.5 pb-4 sm:px-7"
         role="group"
         aria-label={choice.prompt}
         data-testid="choice"
+        data-cover
       >
         <div className="flex items-center gap-3">
-          <p className="min-w-0 flex-1 text-xl leading-[2] font-extrabold sm:text-2xl sm:leading-[1.9]">
+          <p className="phone:text-[1.15rem] phone:leading-[1.9] low:text-lg min-w-0 flex-1 text-xl leading-[2] font-extrabold sm:text-2xl sm:leading-[1.9]">
             <RubyText text={choice.prompt} />
           </p>
           {/* せまい 幅では「聞く」の 字を 省いて、問いの 文の はばを 広く とる */}
@@ -526,7 +562,9 @@ function Choice() {
             testid="choice-speak"
           />
         </div>
-        <div className={`grid gap-x-4 gap-y-3 px-1 pb-1.5 ${choiceColumns(choice.options)}`}>
+        <div
+          className={`low:gap-x-3 low:gap-y-2 grid gap-x-4 gap-y-3 px-1 pb-1.5 ${choiceColumns(choice.options)} ${lowColumns(choice.options)}`}
+        >
           {choice.options.map((o, i) => (
             <button
               key={o}
@@ -556,16 +594,17 @@ function Verdict() {
   useEffect(() => () => stopSpeak(), [verdict?.text]);
   if (!verdict) return null;
   return (
-    <div className="pointer-events-auto absolute inset-x-0 top-[20%] flex justify-center p-4">
+    <div className="phone:top-auto phone:bottom-0 phone:px-2 phone:pb-3 pointer-events-auto absolute inset-x-0 top-[20%] flex justify-center p-4">
       <div
         role="group"
         // せまい 幅（スマホ）では、ボタンを 文の 下の 段に 回す（文が 1字ずつ 縦に ならばない）
-        className="pop glass-rainbow relative flex max-w-2xl cursor-pointer flex-wrap items-center gap-3 rounded-[2.4rem] px-5 pt-7 pb-4 text-left sm:flex-nowrap sm:gap-5 sm:px-8 sm:pt-8 sm:pb-5"
+        className="pop glass-rainbow low:flex-nowrap low:pl-4 low:gap-3 low:px-5 low:pt-6 low:pb-3.5 relative flex max-w-2xl cursor-pointer flex-wrap items-center gap-3 rounded-[2.4rem] px-5 pt-7 pb-4 text-left sm:flex-nowrap sm:gap-5 sm:px-8 sm:pt-8 sm:pb-5"
         onClick={() => {
           stopSpeak();
           playActions.advance();
         }}
         data-testid="verdict"
+        data-cover
       >
         {/* 正解・不正解を はっきり 書いた 名札 */}
         <span
@@ -578,11 +617,17 @@ function Verdict() {
         >
           {verdict.ok ? <IconCheck className="h-9 w-9" /> : <IconClose className="h-8 w-8" />}
         </span>
-        <span className="min-w-[60%] flex-1 text-2xl leading-loose font-extrabold sm:min-w-0">
+        <span className="phone:text-xl phone:leading-[1.95] low:min-w-0 min-w-[60%] flex-1 text-2xl leading-loose font-extrabold sm:min-w-0">
           <RubyText text={verdict.text} />
         </span>
         <span className="ml-auto flex shrink-0 items-center gap-2">
-          <SpeakButton text={verdict.text} who="nexmax" stopPropagation testid="verdict-speak" />
+          <SpeakButton
+            text={verdict.text}
+            who="nexmax"
+            stopPropagation
+            className="low:max-sm:px-3 low:max-sm:[&>span:last-child]:hidden"
+            testid="verdict-speak"
+          />
           <button
             type="button"
             className="btn btn-primary min-h-11 shrink-0 px-5 pt-2.5 pb-1.5 text-base leading-snug"
@@ -621,7 +666,7 @@ function Dream() {
     <div className="veil pointer-events-auto absolute inset-0 grid place-items-center p-4">
       {/* 中の ことば（買い物 など）は 押すと ことばの カード。それ 以外の 所を 押すと 進む */}
       <div
-        className="pop glass-light text-ink flex cursor-pointer flex-col items-center gap-5 rounded-[3rem] px-10 py-8 shadow-2xl"
+        className="pop glass-light text-ink phone:max-h-full phone:gap-3 phone:overflow-y-auto phone:rounded-[2rem] phone:px-4 phone:py-4 flex cursor-pointer flex-col items-center gap-5 rounded-[3rem] px-10 py-8 shadow-2xl"
         onClick={() => playActions.advance()}
         data-testid="dream"
       >
@@ -629,7 +674,7 @@ function Dream() {
           <GlossText text={dreamTitle ?? t("hud.dream")} />
         </p>
         {showImg && dreamImage && (
-          <div className="@container relative w-[min(80vw,760px,calc((100vh-15rem)*1.5))]">
+          <div className="phone:w-[min(86vw,calc((var(--app-h)-11rem)*1.5))] low:w-[min(80vw,calc((var(--app-h)-8.5rem)*1.5))] @container relative w-[min(80vw,760px,calc((100vh-15rem)*1.5))]">
             <img
               src={`${BASE}${dreamImage.replace(/^\//, "")}`}
               alt=""

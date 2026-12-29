@@ -672,7 +672,7 @@ function Shitsumon({ onDone }: { onDone: () => void }) {
           )}
         </section>
       </div>
-      <footer className="flex min-h-16 flex-wrap items-center gap-3 px-5 pt-2 pb-4">
+      <footer className="low:min-h-0 low:pt-1 low:pb-1.5 flex min-h-16 flex-wrap items-center gap-3 px-5 pt-2 pb-4">
         <div className="min-w-0 flex-1">
           {phase === "checking" && (
             <p className="font-extrabold">

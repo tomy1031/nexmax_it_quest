@@ -13,6 +13,7 @@ import {
   RouteMapBoard,
   TicketMachineGray,
 } from "@/factory/station-parts";
+import { StationLights } from "@/factory/station-finish";
 import { LINE, STATION } from "@/factory/signs";
 import { Many, Prop } from "@/factory/props";
 import { JpProp } from "@/factory/jp-props";
@@ -22,7 +23,7 @@ import { TicketMachine } from "@/factory/TicketMachine";
 import { Interactable } from "@/three/Interactable";
 import { WordSpot } from "@/three/WordSpot";
 import { Crowd, Walkers } from "@/three/Crowd";
-import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import { useLayout, type Rect } from "@/three/layout";
 import { cameraAim, walkTo } from "@/three/player";
 
@@ -158,7 +159,7 @@ export function ConcourseScene() {
   return (
     <>
       <RailSetting kind="tennoji" />
-      <Lights preset="underground" />
+      <StationLights />
       <color attach="background" args={["#f3ebdd"]} />
       <Hall
         width={30}

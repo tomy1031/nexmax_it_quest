@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { artPart } from "@/factory/art-parts";
 import type { TreeAt } from "@/factory/foliage";
 import { block, box, cyl, paint } from "@/factory/kit";
+import { leafShade } from "@/factory/leaf-shade";
 import { pavement, shopRow, type ShopAt } from "@/factory/shop-street";
 import { lawnPaint, pool, random, type PaintFloor, type Parts } from "@/stages/travel-art/drawing";
 import { shade as shadeOf } from "@/stages/travel-art/garden";
@@ -35,6 +36,9 @@ export const SIDEWALK: [number, number, number, number] = [-8.6, FRONT_Z + 0.01,
 export const sidewalkPaint: PaintFloor = (ctx) => {
   pavement({ front: FRONT_Z, x: 13.5, d: CURB_Z - FRONT_Z })(ctx);
   for (const x of [2.6, 10.6]) shadeOf(ctx, x, 1.6, 1.8, true);
+  // 画面の 外の 街路樹の 木もれ日
+  leafShade(ctx, -2.0, 1.2, 1.7, 3);
+  leafShade(ctx, 1.2, 1.5, 1.6, 8);
   ctx.clearRect(PARK.x0, FRONT_Z - 1, PARK.x1 - PARK.x0, PARK.z1 - FRONT_Z + 1);
 };
 

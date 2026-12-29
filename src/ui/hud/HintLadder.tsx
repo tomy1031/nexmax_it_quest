@@ -100,7 +100,7 @@ export function HintLadder({ ladder, className = "" }: { ladder: Ladder; classNa
       data-ready={ready ? "1" : "0"}
       data-nudge={nudge ? "1" : "0"}
     >
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           className={`relative inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full py-1 pr-3 pl-1.5 text-base font-extrabold whitespace-nowrap text-white shadow-[0_3px_0_#7d4a08] transition active:translate-y-[3px] active:shadow-none disabled:cursor-default disabled:shadow-none ${nudge ? "hint-wiggle" : ""}`}
@@ -136,7 +136,7 @@ export function HintLadder({ ladder, className = "" }: { ladder: Ladder; classNa
         </button>
         {nudge && (
           <span
-            className="hint-step-in relative rounded-full border-3 bg-[#fffaf0] px-3 pt-1.5 pb-0.5 text-sm font-extrabold"
+            className="hint-step-in relative shrink-0 rounded-full border-3 bg-[#fffaf0] px-3 pt-1.5 pb-0.5 text-sm font-extrabold whitespace-nowrap"
             style={{ borderColor: AMBER, color: "#8a520a" }}
             data-testid="hint-ladder-nudge"
           >

@@ -6,6 +6,7 @@ import { onFx } from "@/stages/events";
 import { ArtQuads, type ArtItem } from "@/factory/art";
 import { block, box, FLAT, merge } from "@/factory/kit";
 import { GateRow, Hall, HangingSign } from "@/factory/station-parts";
+import { StationLights } from "@/factory/station-finish";
 import { LINE, STATION } from "@/factory/signs";
 import { Prop } from "@/factory/props";
 import { JpProp } from "@/factory/jp-props";
@@ -15,7 +16,7 @@ import { ChienPhone, ChienPoster, WetGround } from "@/factory/rain-parts";
 import { Interactable } from "@/three/Interactable";
 import { WordSpot } from "@/three/WordSpot";
 import { Crowd, Walkers } from "@/three/Crowd";
-import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import { useLayout, type Rect } from "@/three/layout";
 import { cameraAim, walkTo } from "@/three/player";
 import ameJson from "@content/stages/ame.json";
@@ -127,7 +128,7 @@ export function AwazaGateScene() {
   return (
     <>
       <RailSetting kind="awaza" />
-      <Lights preset="underground" />
+      <StationLights />
       <color attach="background" args={["#f3ebdd"]} />
       <Hall
         width={16}
@@ -138,6 +139,7 @@ export function AwazaGateScene() {
           [4, 4.6],
           [-4, -3.2],
         ]}
+        wood="#cda877"
       />
       <mesh geometry={walls} material={FLAT} />
       <ArtQuads name="exit-daylight" items={EXIT_LIGHT} />

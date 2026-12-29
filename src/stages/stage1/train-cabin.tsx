@@ -3,13 +3,21 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { ArtQuads, artTexture, type ArtItem } from "@/factory/art";
 import { CanvasPanel } from "@/factory/CanvasPanel";
-import { box, cyl, FLAT, merge, paint, ring, type PartOpts } from "@/factory/kit";
+import { box, cyl, FLAT, merge, ring, type PartOpts } from "@/factory/kit";
+import {
+  lampRect,
+  LightSheet,
+  Lit,
+  PolishedFloor,
+  tone,
+  type CeilingPlan,
+} from "@/factory/station-finish";
 import { DoorScreen } from "@/factory/station-parts";
 import { Poster, type PosterKind } from "@/factory/subway-parts";
 import { drawRuby } from "@/factory/text-canvas";
 import { t } from "@/lib/t";
 import { pool, random, type Parts, type PaintFloor } from "@/stages/travel-art/drawing";
-import { Detail, Surface } from "@/stages/travel-art/surfaces";
+import { Detail } from "@/stages/travel-art/surfaces";
 
 /**
  * 地下鉄の 車内（TrainScene だけが 使う）。明るい クリーム色の かべ・丸い 天井・もこもこの 席・
@@ -33,7 +41,9 @@ const LOOK = {
 };
 const CREAM = "#fdfbf6";
 const FRAME = "#dfe6ea";
-const STEEL = "#b9c3cb";
+const STEEL = "#cdd6dc";
+/** みがいた 棒（まわりが うつる）。 */
+const POLISHED = { surf: "metal" as const };
 
 /** 模様の ない つるつるの 板（電車の かべは しっくいに しない）。 */
 const slick = (w: number, h: number, d: number, c: string, o: PartOpts = {}) =>
@@ -43,21 +53,22 @@ function cabin(low: boolean, kind: "M" | "C"): Parts {
   const c = LOOK[kind];
   const p: Parts = [
     slick(2.76, 0.08, LEN, "#b9b3ad", { pos: [0, -0.04, 0] }),
-    slick(1.9, 0.06, LEN, "#ffffff", { pos: [0, 2.36, 0] }),
     slick(2.76, 2.42, 0.1, CREAM, { pos: [0, 1.2, -LEN / 2] }),
     slick(2.76, 2.42, 0.1, CREAM, { pos: [0, 1.2, LEN / 2] }),
   ];
   for (const s of SIDES) {
     p.push(
       slick(0.08, 2.4, LEN, CREAM, { pos: [s * 1.35, 1.2, 0] }),
-      // 天井の かどを ななめに（丸く 見える）
-      slick(0.5, 0.05, LEN, "#ffffff", { pos: [s * 1.1, 2.27, 0], rot: [0, 0, -s * 0.46] }),
-      // 照明の まわりの わくと、天井の つぎ目
-      slick(0.34, 0.03, 15.7, "#eef1f1", { pos: [s * 0.5, 2.326, 0] }),
       // かべの 下の 線と はば木
       slick(0.012, 0.05, LEN, c.light, { pos: [s * 1.306, 1.0, 0] }),
       slick(0.02, 0.12, LEN, "#cfc6bb", { pos: [s * 1.302, 0.06, 0] }),
-      cyl(0.019, LEN - 0.3, STEEL, { pos: [s * 0.75, 2.06, 0], rot: [Math.PI / 2, 0, 0] }, 8),
+      cyl(
+        0.019,
+        LEN - 0.3,
+        STEEL,
+        { pos: [s * 0.75, 2.06, 0], rot: [Math.PI / 2, 0, 0], ...POLISHED },
+        8,
+      ),
     );
     for (const z0 of BAYS) {
       const z = bayZ(s, z0);
@@ -126,7 +137,7 @@ function cabin(low: boolean, kind: "M" | "C"): Parts {
         p.push(
           slick(0.44, 0.62, 0.045, "#f7f3ea", { pos: [s * 1.06, 0.52, e], round: 0.02 }),
           slick(0.46, 0.05, 0.06, c.light, { pos: [s * 1.06, 0.85, e], round: 0.02 }),
-          cyl(0.02, 1.24, "#d3dade", { pos: [s * 0.84, 1.44, e] }, low ? 6 : 10),
+          cyl(0.02, 1.24, "#e3e8ea", { pos: [s * 0.84, 1.44, e], ...POLISHED }, low ? 6 : 10),
         );
       }
     }
@@ -188,53 +199,142 @@ function cabin(low: boolean, kind: "M" | "C"): Parts {
 /** 中づり（奥の「つぎは」の 画面が 見える ように 2つ）。 */
 const ADS = [1.5, -1.6];
 
-/** 車内の 床。灯りの 反射と、席の 下の うすい かげ。 */
+/** 天井の 灯りの 図（床に うつる）。 */
+const CABIN_PLAN: Record<"day" | "night", CeilingPlan> = {
+  day: cabinPlan("#fff6e2"),
+  night: cabinPlan("#ffe3b0"),
+};
+function cabinPlan(lamp: string): CeilingPlan {
+  return {
+    // 奥の かべに うつった 灯りも、床では つづいて 見える
+    extent: [-1.4, -24, 1.4, 8],
+    h: 2.3,
+    draw: (ctx) => {
+      lampRect(ctx, 0, -8, 2.2, 32, "#40382c");
+      for (const s of SIDES) lampRect(ctx, s * 0.5, -8, 0.24, 32, lamp);
+    },
+  };
+}
+const FLOOR_POLISH = { day: { k: 1.05, rough: 0.035 }, night: { k: 1.5, rough: 0.035 } };
+
+/** 車内の 床（小さい つぶの 入った 石もよう）。席の 下の うすい かげ。灯りは PolishedFloor が うつす。 */
 const floors: Record<"day" | "night", PaintFloor> = {
-  day: (ctx) => drawFloor(ctx, "#cfc6bd"),
-  night: (ctx) => drawFloor(ctx, "#c5b8b2"),
+  day: (ctx) => drawFloor(ctx, "#c3bab6"),
+  night: (ctx) => drawFloor(ctx, "#b3a8b0"),
 };
 function drawFloor(ctx: CanvasRenderingContext2D, base: string) {
   const r = random(41);
   ctx.fillStyle = base;
   ctx.fillRect(-1.3, -8, 2.6, 16);
   for (let i = 0; i < 5200; i += 1) {
-    ctx.fillStyle = ["#ffffff70", "#a89c9238", "#e8b7a245", "#93b4b438"][i % 4]!;
+    ctx.fillStyle = ["#ffffff58", "#9a8f8c38", "#e8b7a245", "#93b4b438"][i % 4]!;
     ctx.fillRect(-1.3 + r() * 2.6, -8 + r() * 16, 0.012 + r() * 0.02, 0.012 + r() * 0.02);
   }
   // まん中の 明るい 通り道
-  ctx.fillStyle = "#fff8ec40";
+  ctx.fillStyle = "#fff8ec38";
   ctx.fillRect(-0.56, -8, 1.12, 16);
   for (const s of SIDES) {
-    ctx.fillStyle = "#b2a79c";
+    ctx.fillStyle = "#a89d98";
     ctx.fillRect(s * 0.57 - 0.012, -8, 0.024, 16);
-    pool(ctx, s * 1.0, 0, 0.36, 13, "#6b5a6a5a");
-    for (let z = -6; z <= 6; z += 4) pool(ctx, s * 0.36, z, 0.2, 2.6, "#fffaeaa8");
+    pool(ctx, s * 1.0, 0, 0.4, 13, "#5b4a6a6e");
   }
 }
 
-/** 天井の 灯り（光る 2本）。 */
-function Lamps({ night, low }: { night: boolean; low: boolean }) {
-  const geo = useMemo(() => {
-    const p: Parts = [];
-    const n = low ? 4 : 8;
-    for (const s of SIDES)
-      for (let i = 0; i < n; i += 1)
-        p.push(
-          paint(new THREE.BoxGeometry(0.24, 0.02, 15.4 / n - 0.05), "#ffffff").translate(
-            s * 0.5,
-            2.306,
-            -7.7 + (15.4 / n) * (i + 0.5),
-          ),
+/** 天井: 丸く 見える 板・光る 灯り 2本と、その まわりの 明るさ。 */
+function cabinCeiling(night: boolean): LightSheet {
+  const L = new LightSheet();
+  const k = night ? ([1, 0.88, 0.7] as const) : ([1, 1, 1] as const);
+  const [half, top] = [LEN / 2, 2.33];
+  const xs = [-1.32, -1.12, -0.93, -0.72, -0.5, -0.26, 0, 0.26, 0.5, 0.72, 0.93, 1.12, 1.32];
+  const y = (x: number) => top - Math.max(0, Math.abs(x) - 0.9) ** 1.35 * 0.62;
+  const shade = (x: number) => {
+    const d = Math.abs(Math.abs(x) - 0.5);
+    const c = new THREE.Color("#e3d8cf").lerp(new THREE.Color("#fffaf0"), Math.exp(-d * 3.4));
+    return tone(`#${c.getHexString()}`, k);
+  };
+  for (let i = 0; i < xs.length - 1; i += 1) {
+    const [a, b] = [xs[i]!, xs[i + 1]!];
+    L.quad(
+      [
+        [a, y(a), -half],
+        [b, y(b), -half],
+        [b, y(b), half],
+        [a, y(a), half],
+      ],
+      [shade(a), shade(b), shade(b), shade(a)],
+    );
+  }
+  for (let z = -6; z < half; z += 2) L.down(0, top - 0.004, z, 1.86, 0.014, tone("#d5c9bf", k));
+  for (const s of SIDES) {
+    L.down(s * 0.5, top - 0.012, 0, 0.34, 15.7, tone("#d9dcdb", k));
+    for (let z = -7.7; z < 7.6; z += 1.925)
+      L.down(s * 0.5, top - 0.02, z + 0.96, 0.25, 1.89, night ? "#fff3d6" : "#fffefa");
+  }
+  return L;
+}
+
+/** 窓の ガラスに うつる 車内の 灯り（ななめの 光と、上の 灯りの 線）。 */
+function glassShine(night: boolean): LightSheet {
+  const L = new LightSheet();
+  const warm = night ? "#ffcf8c" : "#fff0d6";
+  for (const s of SIDES)
+    for (const z0 of BAYS) {
+      const z = bayZ(s, z0);
+      const x = s * 1.262;
+      const [y0, y1] = [WIN_Y - WIN_H / 2 + 0.01, WIN_Y + WIN_H / 2 - 0.02];
+      const slant = (a: number, b: number, k: number) =>
+        L.quad(
+          [
+            [x, y0, z + a],
+            [x, y0, z + b],
+            [x, y1, z + b + 0.42],
+            [x, y1, z + a + 0.42],
+          ],
+          warm,
+          [k * 0.5, k * 0.35, k, k],
         );
-    return merge(p);
-  }, [low]);
-  const mat = useMemo(
-    () => new THREE.MeshBasicMaterial({ color: night ? "#fff1d2" : "#fffdf4", toneMapped: false }),
-    [night],
+      slant(-0.86, -0.52, 0.42);
+      slant(-0.44, -0.36, 0.42);
+      slant(0.12, 0.42, 0.34);
+      // 灯りの 線
+      L.quad(
+        [
+          [x, y1 - 0.12, z - 0.98],
+          [x, y1 - 0.12, z + 0.98],
+          [x, y1 - 0.06, z + 0.98],
+          [x, y1 - 0.06, z - 0.98],
+        ],
+        warm,
+        [0.1, 0.1, 0.72, 0.72],
+      ).quad(
+        [
+          [x, y1 - 0.06, z - 0.98],
+          [x, y1 - 0.06, z + 0.98],
+          [x, y1 - 0.03, z + 0.98],
+          [x, y1 - 0.03, z - 0.98],
+        ],
+        warm,
+        [0.72, 0.72, 0.05, 0.05],
+      );
+    }
+  return L;
+}
+
+/** 車内の 光。上の 灯りを 強く、まわりを 弱く して、席と 手すりの 形を はっきり 見せる。 */
+export function CabinLights({ night }: { night: boolean }) {
+  return night ? (
+    <>
+      <hemisphereLight args={["#fff0d2", "#d2c6dc", 2.02]} />
+      <directionalLight position={[0.6, 6, 2.6]} intensity={1.75} color="#ffdfae" />
+      <ambientLight intensity={0.68} color="#f2e6ee" />
+    </>
+  ) : (
+    <>
+      <hemisphereLight args={["#fffaf0", "#dcd6e6", 1.95]} />
+      <directionalLight position={[0.6, 6, 2.6]} intensity={1.95} color="#fff3df" />
+      <ambientLight intensity={0.68} color="#f6f2fa" />
+    </>
   );
-  useEffect(() => () => geo.dispose(), [geo]);
-  useEffect(() => () => mat.dispose(), [mat]);
-  return <mesh geometry={geo} material={mat} raycast={() => null} />;
 }
 
 /** 窓の 外（トンネルの 灯りが 流れる。止まると 止まる。動きを 減らす 設定では 動かさない）。 */
@@ -343,16 +443,21 @@ export function TrainCabin({
   low: boolean;
 }) {
   const make = useCallback((q: boolean) => cabin(q, lineId), [lineId]);
+  const ceiling = useCallback(() => cabinCeiling(night), [night]);
+  const shine = useCallback(() => glassShine(night), [night]);
   return (
     <>
       <Detail make={make} />
-      <Lamps night={night} low={low} />
+      <Lit make={ceiling} />
       <WindowView night={night} moving={moving} still={still} />
-      <Surface
+      {!low && <Lit make={shine} haze />}
+      <PolishedFloor
         surf={null}
         draw={night ? floors.night : floors.day}
         extent={[-1.3, -7.9, 1.3, 7.9]}
         y={0.0015}
+        plan={night ? CABIN_PLAN.night : CABIN_PLAN.day}
+        polish={night ? FLOOR_POLISH.night : FLOOR_POLISH.day}
       />
       <CabinSigns />
       <DoorScreen position={[0, 2.12, -LEN / 2 + 0.07]} next={next} lineId={lineId} />

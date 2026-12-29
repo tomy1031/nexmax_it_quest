@@ -1,18 +1,21 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { Panorama } from "@/factory/art";
+import { WaterPlane } from "@/factory/atmosphere";
 import { block, box, cyl, FLAT, merge, paint } from "@/factory/kit";
 import { Many, SkyDome } from "@/factory/props";
-import { addWorldBoxUv, texturedFlatMaterial } from "@/factory/surface-textures";
+import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { HitBox, TextPanel } from "@/stages/life/weekend-parts";
 import { usePlay } from "@/stages/play-store";
 import { pool, random, type PaintFloor, type Parts } from "@/stages/travel-art/drawing";
+import { SeaGlint, TravelSun } from "@/stages/travel-art/light";
+import { waterRects } from "@/stages/travel-art/sun";
 import { Surface } from "@/stages/travel-art/surfaces";
 import { Crowd } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
 import { WordSpot } from "@/three/WordSpot";
-import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
 
 /**
@@ -73,11 +76,13 @@ export function MerikenScene() {
 
   const waiting = usePlay((s) => s.waitingFor);
   const on = (id: string) => waiting === `click:${id}`;
-  const quay = useMemo(() => quayGeometry(), []);
+  const low = useSettings((s) => s.quality) === "low";
+  const quay = useMemo(() => quayGeometry(low), [low]);
   const ruin = useMemo(() => ruinGeometry(), []);
   const far = useMemo(() => harbourGeometry(), []);
-  const sea = useMemo(() => addWorldBoxUv(seaGeometry(), 7), []);
-  const water = useMemo(() => texturedFlatMaterial("water-ripple.webp", { roughness: 0.4 }), []);
+  const sea = useMemo(() => waterRects(SEA), []);
+  useEffect(() => () => sea.dispose(), [sea]);
+  useEffect(() => () => quay.dispose(), [quay]);
   const floor = useCallback<PaintFloor>((ctx) => paintFloor(ctx), []);
   const moorings = useMemo(
     () => [0.2, 3.6, 7.0].map((x) => ({ p: [x, 0, EDGE_Z + 0.35] as V3, r: 0, s: 0.8 })),
@@ -86,11 +91,35 @@ export function MerikenScene() {
 
   return (
     <>
-      <Lights preset="day" />
-      {/* 明るすぎない 空（静かな 場面） */}
-      <SkyDome top="#7fb4da" bottom="#f3f4ef" clouds={0.6} sun="#fbeed6" />
+      <TravelSun
+        at={[-7, 7.5, 8]}
+        color="#ffe6c6"
+        power={3.1}
+        sky="#cfdef6"
+        ground="#ece0d2"
+        air={1.95}
+      />
+      <fog attach="fog" args={["#ece8ea", 60, 330]} />
+      {/* 朝の やさしい 空（上は うすい 青、海の 上は うすい もも色）。静かな 場面 */}
+      <SkyDome
+        top="#5fa6e0"
+        mid="#bfe0f4"
+        bottom="#ffeedd"
+        clouds={0.42}
+        cloudColor="#fff6ea"
+        sun="#ffeccb"
+      />
       <mesh geometry={far} material={FLAT} raycast={() => null} />
-      <mesh geometry={sea} material={water} raycast={() => null} />
+      <WaterPlane
+        size={[1, 1]}
+        shape={sea}
+        position={[0, SEA_Y - 0.01, 0]}
+        deep="#1f6fa6"
+        shallow="#7fc2e2"
+        wave={0.6}
+        glitter={0.4}
+      />
+      <SeaGlint at={[1.8, SEA_Y + 0.02, -84]} size={[160, 146]} width={11} strength={0.95} />
       <Panorama
         name="horizon-port"
         radius={156}
@@ -99,11 +128,11 @@ export function MerikenScene() {
         from={-110}
         to={110}
         repeat={3}
-        tone="#dfe5ea"
+        tone="#f0e8e2"
       />
       <mesh geometry={quay} material={FLAT} raycast={() => null} />
       <mesh geometry={ruin} material={FLAT} raycast={() => null} />
-      <Surface draw={floor} extent={[-3.6, EDGE_Z, 14, 13]} y={0.012} />
+      <Surface draw={floor} extent={[-3.6, EDGE_Z, 14, 13]} y={0.012} dark={0.5} />
       <WalkSurface size={[12, 18]} center={[2, 0]} />
       <Many url="kobe/mooring" at={moorings} />
 
@@ -124,6 +153,7 @@ export function MerikenScene() {
               title={t(`kobe.ita${n}.title`)}
               titleH={0.27}
               head="#33424f"
+              bright
               bg="#f4f4f0"
               frame="#59656f"
               lines={[
@@ -174,7 +204,7 @@ const ALGAE = "#7a9a63";
 const RUST = "#b0623c";
 
 /** 今の 岸（地面・海がわの ふち・さく・ベンチ・街灯）。 */
-function quayGeometry(): THREE.BufferGeometry {
+function quayGeometry(low: boolean): THREE.BufferGeometry {
   const p: Parts = [
     // 地面（こわれた 岸の 所は あける）
     block(40, 3, 40, "#d6d1c6", { pos: [16.4, -3.03, EDGE_Z + 20], surf: "concrete" }),
@@ -217,6 +247,57 @@ function quayGeometry(): THREE.BufferGeometry {
     p.push(cyl(0.13, 0.08, "#4a555f", { pos: [x, 4.23, z] }, 14));
     p.push(cyl(0.09, 0.06, "#4a555f", { pos: [x, 4.72, z] }, 14));
   }
+  // 海の そばの 白い 花の 鉢（低く、しずかに ならべる）。岸の ふちの 上に のせて、歩く 所には 出さない
+  const rnd = random(1995);
+  const flower = (r: number, detail: number, color: string) =>
+    paint(new THREE.IcosahedronGeometry(r, low ? 0 : detail), color, "leaf");
+  for (const [x, z, along] of [
+    [-3.27, 4.6, 0],
+    [-3.27, 1.6, 0],
+    [-3.27, -1.4, 0],
+    [-3.27, -4.4, 0],
+    [-1.5, EDGE_Z + 0.38, 1],
+    [1.9, EDGE_Z + 0.38, 1],
+    [5.3, EDGE_Z + 0.38, 1],
+  ] as const) {
+    const y = along ? 0.24 : 0.2;
+    // 鉢の 長い 向きに u、はばの 向きに v
+    const put = (g: THREE.BufferGeometry, u: number, up: number, v: number) =>
+      p.push(g.translate(x + (along ? u : v), y + up, z + (along ? v : u)));
+    p.push(
+      block(along ? 1.5 : 0.2, 0.17, along ? 0.2 : 1.5, "#f1ece2", {
+        pos: [x, y, z],
+        surf: "stone",
+      }),
+    );
+    // 葉の しげみの 上に、小さい 白い 花が たくさん さく（「かるい」では 数を へらして 大きめ）
+    for (const [i, u] of [-0.5, 0, 0.5].entries())
+      put(
+        flower(1, 1, ["#7fb06c", "#8fbd7a", "#76a765"][i]!).scale(
+          along ? 0.31 : 0.105,
+          0.1,
+          along ? 0.105 : 0.31,
+        ),
+        u,
+        0.17,
+        0,
+      );
+    const n = low ? 4 : 22;
+    for (let i = 0; i < n; i += 1) {
+      const u = -0.68 + ((i + 0.5) / n) * 1.36;
+      const v = (rnd() - 0.5) * 0.15;
+      const top =
+        0.276 -
+        Math.abs(v) * 0.42 -
+        (0.5 + 0.5 * Math.cos((u / 0.5) * Math.PI * 2 + Math.PI)) * 0.045;
+      put(
+        flower(low ? 0.062 : 0.03 + rnd() * 0.012, 0, i % 5 === 2 ? "#eadff5" : "#ffffff"),
+        u,
+        top + rnd() * 0.02,
+        v,
+      );
+    }
+  }
   // ベンチ
   p.push(box(1.7, 0.07, 0.45, "#9a7250", { pos: [8.2, 0.45, -3.0], rot: [0, Math.PI / 2, 0] }));
   for (const z of [-3.6, -2.4]) p.push(block(0.4, 0.42, 0.1, "#59656f", { pos: [8.2, 0, z] }));
@@ -230,7 +311,6 @@ function ruinGeometry(): THREE.BufferGeometry {
   const w = RUIN.x1 - RUIN.x0;
   const d = RUIN.z1 - RUIN.z0;
   const p: Parts = [
-    box(w + 1.2, 0.1, d + 1.2, "#4f93ad", { pos: [cx, SEA_Y - 0.02, cz - 0.3], surf: null }),
     // まわりの かべ
     block(0.3, 3, d + 0.4, OLD_D, { pos: [RUIN.x1 + 0.15, -3, cz], surf: "concrete" }),
     block(w, 3, 0.3, OLD_D, { pos: [cx, -3, RUIN.z1 + 0.1], surf: "concrete" }),
@@ -333,7 +413,7 @@ function ruinGeometry(): THREE.BufferGeometry {
 
 /** 海の 遠い 所と、ゆっくりした 白い 船。むこう岸は 横長の 絵（horizon-port）。 */
 function harbourGeometry(): THREE.BufferGeometry {
-  const p: Parts = [box(340, 0.1, 110, "#86c3d8", { pos: [0, SEA_Y - 0.08, -120], surf: null })];
+  const p: Parts = [];
   const s: V3 = [-1.6, SEA_Y, -50];
   const at = (x: number, y: number, z = 0): V3 => [s[0] + x, s[1] + y, s[2] + z];
   // 船の 体（前が とがる）
@@ -380,22 +460,19 @@ function harbourGeometry(): THREE.BufferGeometry {
   return merge(p);
 }
 
-/** 近くの 海（さざ波の 模様を のせる）。 */
-function seaGeometry(): THREE.BufferGeometry {
-  return merge([
-    box(190, 0.1, 60, "#4fa3c4", { pos: [0, SEA_Y - 0.06, EDGE_Z - 29.8], surf: null }),
-    // こわれた 岸の 左の 海
-    box(120, 0.1, 16.4, "#4fa3c4", { pos: [-73.8, SEA_Y - 0.06, -1.2], surf: null }),
-  ]);
-}
-
+/** 海の 四角（[左 x, 右 x, おく z, 手前 z]）: 広い 海・こわれた 岸の 左の 海・こわれた 岸の 中の 水。 */
+const SEA = [
+  [-190, 190, -186, EDGE_Z + 0.2],
+  [-134, RUIN.x0 - 0.1, EDGE_Z + 0.2, 7],
+  [RUIN.x0 - 0.1, RUIN.x1 + 0.2, EDGE_Z + 0.2, RUIN.z1],
+] as const;
 /** 今の 岸の 床（海に そって、細長い 石と 木の 板の 帯を こうたいに）。 */
 function paintFloor(ctx: CanvasRenderingContext2D) {
   const [x0, x1] = [-3.6, 14];
-  ctx.fillStyle = "#b9b2a4";
+  ctx.fillStyle = "#c0b29c";
   ctx.fillRect(x0, EDGE_Z, x1 - x0, 23);
   const rnd = random(46);
-  const stones = ["#e6e1d6", "#dcd6ca", "#ece8de", "#d5cfc2"];
+  const stones = ["#efe5d5", "#e6dac8", "#f5ecdf", "#dfd2bf"];
   const woods = ["#d2a878", "#c89c6c", "#dab387", "#c09261"];
   const row = (z: number, d: number, len: number, tones: string[], gap: number) => {
     let x = x0 - rnd() * len;
@@ -435,6 +512,9 @@ function paintFloor(ctx: CanvasRenderingContext2D) {
       0.4 + rnd() * 0.7,
       i % 2 ? "#fffaf04c" : "#7f8a8c28",
     );
+  // 海の 上の 朝の 光が、しずかに 岸へ のびる
+  pool(ctx, 1.8, EDGE_Z + 1, 6.5, 8, "#ffdcaa80");
+  pool(ctx, 1.8, EDGE_Z + 6, 3.4, 12, "#ffe8c270");
   for (const n of [1, 2, 3] as const)
     pool(ctx, ITA[n].pos[0], ITA[n].pos[2], 1.5, 0.9, "#4a4a4860");
 }

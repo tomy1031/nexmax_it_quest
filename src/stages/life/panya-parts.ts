@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { block, box, cyl, merge, paint } from "@/factory/kit";
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
+import { PANYA_LAMPS } from "@/stages/life/shop-light-plans";
 import type { Rect, V3 } from "@/three/layout";
 
 /**
@@ -51,18 +52,118 @@ const LIGHT = "#e6bd85";
 const DARK = "#8f6238";
 const CRUST = ["#d99a4e", "#c98238", "#e2ad62"] as const;
 
+/** 焼き色（上は こんがり、下の ふちは 明るい きつね色）。位置を 動かす 前に 1回 使う。 */
+const PALE = new THREE.Color("#f9dba0");
+function baked(g: THREE.BufferGeometry, k = 0.75): THREE.BufferGeometry {
+  g.computeBoundingBox();
+  const { min, max } = g.boundingBox!;
+  const p = g.getAttribute("position");
+  const c = g.getAttribute("color") as THREE.BufferAttribute;
+  for (let i = 0; i < p.count; i += 1) {
+    const up = (p.getY(i) - min.y) / (max.y - min.y || 1);
+    const f = k * Math.max(0, 1 - up * 1.9);
+    c.setXYZ(
+      i,
+      c.getX(i) + (PALE.r - c.getX(i)) * f,
+      c.getY(i) + (PALE.g - c.getY(i)) * f,
+      c.getZ(i) + (PALE.b - c.getZ(i)) * f,
+    );
+  }
+  return g;
+}
+
 /** 丸い パン。 */
 function bun(x: number, y: number, z: number, r: number, color: string): THREE.BufferGeometry {
-  return paint(new THREE.SphereGeometry(r, 12, 7, 0, Math.PI * 2, 0, Math.PI / 2), color)
+  return baked(paint(new THREE.SphereGeometry(r, 11, 6, 0, Math.PI * 2, 0, Math.PI / 2), color))
     .scale(1, 0.85, 1)
     .translate(x, y, z);
 }
 
+/** クロワッサン（三日月の 形。まん中が 太い）。 */
+function croissant(x: number, y: number, z: number, turn: number): THREE.BufferGeometry[] {
+  return [-2, -1, 0, 1, 2].map((i) => {
+    const a = i * 0.42;
+    const r = 0.052 - Math.abs(i) * 0.0095;
+    return baked(paint(new THREE.SphereGeometry(1, 7, 5), i % 2 ? "#c67a30" : "#dc9a48"), 0.5)
+      .scale(0.03, r * 0.9, r)
+      .rotateY(-a)
+      .translate(Math.sin(a) * 0.085, r * 0.8, Math.cos(a) * 0.085 - 0.085)
+      .rotateY(turn)
+      .translate(x, y, z);
+  });
+}
+
+/** メロンパン（うすい 黄緑。こうしの すじ）。 */
+function melonpan(x: number, y: number, z: number): THREE.BufferGeometry[] {
+  return [
+    paint(new THREE.SphereGeometry(0.082, 11, 6, 0, Math.PI * 2, 0, Math.PI / 2), "#f0dc8c")
+      .scale(1, 0.8, 1)
+      .translate(x, y, z),
+    ...[-0.03, 0.03].flatMap((d) =>
+      [0, Math.PI / 2].map((a) =>
+        box(0.1, 0.006, 0.006, "#d6b75c", { pos: [0, 0.06, d], round: 0 })
+          .rotateY(a + 0.5)
+          .translate(x, y, z),
+      ),
+    ),
+  ];
+}
+
+/** 布を しいた あみかご（中の パンは fill）。 */
+function wicker(
+  x: number,
+  y: number,
+  z: number,
+  r: number,
+  cloth: string,
+  fill: (y: number) => THREE.BufferGeometry[],
+): THREE.BufferGeometry[] {
+  return [
+    paint(new THREE.CylinderGeometry(r, r * 0.84, 0.11, 16, 1, true), "#b9824b").translate(
+      x,
+      y + 0.055,
+      z,
+    ),
+    ...[0.03, 0.075].map((dy, i) =>
+      cyl(r * (0.9 + i * 0.07), 0.012, "#94602f", { pos: [x, y + dy, z] }, 16),
+    ),
+    cyl(r * 1.05, 0.02, "#cf9a5e", { pos: [x, y + 0.112, z] }, 16),
+    // 布（ふちから 少し 出る）
+    cyl(r * 0.97, 0.014, cloth, { pos: [x, y + 0.119, z] }, 12),
+    box(r * 1.36, 0.012, r * 1.36, cloth, {
+      pos: [x, y + 0.116, z],
+      rot: [0, 0.6, 0],
+      surf: "fabric",
+    }),
+    ...fill(y + 0.122).map((g) => g.translate(x, 0, z)),
+  ];
+}
+
+/** 天井から 下げた 電球の かさ（ほうろう）。at は かさの まん中。 */
+export function pendantLamp(at: V3, top: number, color: string): THREE.BufferGeometry[] {
+  const [x, y, z] = at;
+  return [
+    cyl(0.007, top - y - 0.08, "#6b4a35", { pos: [x, (top + y + 0.08) / 2, z] }, 6),
+    cyl(0.03, 0.07, "#b98545", { pos: [x, y + 0.1, z] }, 10),
+    paint(new THREE.CylinderGeometry(0.035, 0.17, 0.12, 18, 1, true), color).translate(
+      x,
+      y + 0.01,
+      z,
+    ),
+    paint(
+      new THREE.CylinderGeometry(0.03, 0.163, 0.116, 18, 1, true).scale(-1, 1, 1),
+      "#fff3cf",
+    ).translate(x, y + 0.008, z),
+    cyl(0.173, 0.012, "#d9a45a", { pos: [x, y - 0.048, z] }, 18),
+    paint(new THREE.SphereGeometry(0.058, 12, 8), "#fff6c4").translate(x, y - 0.05, z),
+  ];
+}
+
 /** 長い パン（切れ目つき）。 */
 function baguette(x: number, y: number, z: number, long: number): THREE.BufferGeometry[] {
-  const body = paint(new THREE.CapsuleGeometry(0.045, long, 4, 10), CRUST[1])
-    .rotateX(Math.PI / 2)
-    .translate(x, y + 0.045, z);
+  const body = baked(
+    paint(new THREE.CapsuleGeometry(0.045, long, 3, 9), CRUST[1]).rotateX(Math.PI / 2),
+  ).translate(x, y + 0.045, z);
   const cuts = [-0.3, 0, 0.3].map((k) =>
     box(0.05, 0.008, 0.02, "#f5dba6", {
       pos: [x, y + 0.09, z + k * long],
@@ -99,14 +200,13 @@ function tray(cx: number, y: number, z: number, w: number, kind: number): THREE.
   return out;
 }
 
-export function panyaGeometry(): THREE.BufferGeometry {
+/** low = 画質「かるい」。足した パンや 小物の 数を へらす。 */
+export function panyaGeometry(low = false): THREE.BufferGeometry {
   const l = DOOR_X - DOOR_W / 2;
   const r = DOOR_X + DOOR_W / 2;
   const parts: THREE.BufferGeometry[] = [
+    // 床（山の 形に 組んだ 木の 絵は ShopFloor）
     box(ROOM_W, 0.1, ROOM_D, "#dcb98a", { pos: [0, -0.05, 0] }),
-    ...Array.from({ length: 12 }, (_, i) =>
-      box(0.015, 0.004, ROOM_D, "#c39c6b", { pos: [-3 + i * 0.55, 0.002, 0] }),
-    ),
     box(ROOM_W + 8, 0.1, 4.5, "#cfd3d6", { pos: [0, -0.06, 5] }),
     box(ROOM_W, WALL_H, 0.15, WALL, { pos: [0, WALL_H / 2, -2.825] }),
     box(0.15, WALL_H, ROOM_D, WALL, { pos: [-3.325, WALL_H / 2, 0] }),
@@ -140,6 +240,56 @@ export function panyaGeometry(): THREE.BufferGeometry {
     ...[-3.2, -1.1, l, r, 3.2].map((x) => box(0.08, 2.3, 0.1, DARK, { pos: [x, 1.15, FRONT_Z] })),
     box(DOOR_W, 0.012, 0.8, "#a5754a", { pos: [DOOR_X, 0.005, 2.2] }),
   ];
+  // カウンターの 上の かご（左 = クロワッサン・右 = メロンパン）
+  const dz = COUNTER_Z + 0.06;
+  parts.push(
+    ...wicker(-1.72, COUNTER_Y, dz, 0.24, "#fff6ea", (y) =>
+      (low
+        ? [
+            [-0.08, 0, 0.3],
+            [0.09, 0.02, -0.5],
+          ]
+        : [
+            [-0.1, 0.07, 0.3],
+            [0.09, 0.09, -0.5],
+            [-0.08, -0.06, 1.2],
+            [0.1, -0.05, 2.6],
+            [0, 0.03, 0.8, 0.07],
+          ]
+      ).flatMap(([x, z, a, up = 0]) => croissant(x!, y + up, z!, a!)),
+    ),
+    ...wicker(1.83, COUNTER_Y, dz, 0.23, "#e8574a", (y) =>
+      (low
+        ? [
+            [-0.08, 0],
+            [0.09, 0.03],
+          ]
+        : [
+            [-0.1, 0.05],
+            [0.09, 0.06],
+            [0, -0.1],
+            [0, 0.0, 0.075],
+          ]
+      ).flatMap(([x, z, up = 0]) => melonpan(x!, y + up, z!)),
+    ),
+    // 電球の かさ（天井から 下げる。店長の 顔と 看板に かからない 所）
+    ...PANYA_LAMPS.flatMap((at, i) => pendantLamp([...at], WALL_H, i < 2 ? "#e2674a" : "#4f8f7a")),
+  );
+  // たなの 上の 細長い かご（バゲットを 立てる）
+  for (const x of low ? [2.55] : [-2.55, 2.55])
+    parts.push(
+      paint(new THREE.CylinderGeometry(0.15, 0.12, 0.24, 14, 1, true), "#b9824b").translate(
+        x,
+        2.22,
+        -2.5,
+      ),
+      cyl(0.155, 0.02, "#94602f", { pos: [x, 2.33, -2.5] }, 14),
+      ...[-1, 0, 1].map((i) =>
+        paint(new THREE.CapsuleGeometry(0.042, 0.36, 3, 9), CRUST[(i + 1) % 3]!)
+          .rotateZ(-i * 0.2)
+          .translate(x + i * 0.07, 2.4, -2.5 + (i ? 0.03 : -0.04)),
+      ),
+    );
   // おくの たな（左右に 1つずつ。3段）
   for (const [k, cx] of [-1.95, 1.95].entries()) {
     parts.push(

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { pickQuality } from "@/lib/quality-auto";
 import { useSettings } from "@/lib/store";
+import { addLook, LOOK_PARS } from "@/factory/look";
 
 /**
  * 材質の 模様の 束（docs/design/28_画面の見た目の底上げ.md §8）。
@@ -21,7 +22,7 @@ import { useSettings } from "@/lib/store";
 export const SURFACES = {
   wood: [1.3, 1],
   plank: [1.6, 0.9],
-  plaster: [2, 0.45],
+  plaster: [2, 0.28],
   stucco: [1.8, 0.9],
   concrete: [1.8, 0.85],
   brick: [1.2, 0.85],
@@ -225,21 +226,64 @@ export function addSurface(
   );
 }
 
-/** 床の 絵（1まいの 絵を 貼った 板）に、同じ 模様を 細かく 重ねる 素材。絵の 荒さが 目立たなく なる。 */
+/** 床の つや（まわりの 景色が うつる 強さ と、うつりの ぼけ）。書いて ない 物は うつらない。 */
+export const GLOSS: Partial<Record<SurfaceName, readonly [number, number]>> = {
+  stone: [0.46, 1.5],
+  tile: [0.55, 1.2],
+  wood: [0.38, 2],
+  plank: [0.28, 2.4],
+  concrete: [0.1, 3],
+  metal: [0.4, 1.6],
+};
+
+/**
+ * 床の 絵（1まいの 絵を 貼った 板）に、同じ 模様を 細かく 重ねる 素材。絵の 荒さが 目立たなく なる。
+ * 足もとの かげ・床に 落ちる 明かり・うつりこみ（look.ts）も ここで 出す。
+ */
 export function floorMaterial(
   map: THREE.Texture,
   surf: SurfaceName | null,
+  /** 模様は 重ねずに、つやだけ この 材質に する（絵に もう 木目が ある 床など）。 */
+  like: SurfaceName | null = surf,
 ): THREE.MeshBasicMaterial {
-  const m = new THREE.MeshBasicMaterial({ map, alphaTest: 0.5, toneMapped: false });
-  if (!surf) return m;
+  return floorLook(
+    new THREE.MeshBasicMaterial({ map, alphaTest: 0.5, toneMapped: false }),
+    surf,
+    like,
+  );
+}
+
+/** 自分で 作った 床の 素材に、floorMaterial と 同じ 見え方を 足す（素材を 作った 直後に 1回だけ）。 */
+export function floorLook<T extends THREE.Material>(
+  m: T,
+  surf: SurfaceName | null,
+  like: SurfaceName | null = surf,
+): T {
   const code = surfCode(surf, "x");
+  const [gloss, blur] = (like && GLOSS[like]) || [0, 3];
   m.onBeforeCompile = (shader, renderer) => {
     addSurface(shader, renderer, code);
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "#include <map_fragment>",
-      "#include <map_fragment>\n  diffuseColor.rgb *= surfK;",
-    );
+    addLook(shader);
+    shader.fragmentShader = shader.fragmentShader
+      .replace("void main() {", `${LOOK_PARS}\nvoid main() {`)
+      .replace(
+        "#include <opaque_fragment>",
+        `{
+          outgoingLight *= surfK;
+          float ao = lookGround(vSurfP);
+          outgoingLight *= mix(vec3(1.0), vec3(0.50, 0.43, 0.56), ao);
+          outgoingLight += outgoingLight * lookPool(vSurfP);
+          float shine = max(${gloss.toFixed(2)} * lookFloor.x, lookFloor.y * 0.8) * lookEnvAt.w;
+          if (shine > 0.01) {
+            vec3 ray = normalize(vSurfP - cameraPosition);
+            float up = 1.0 - abs(ray.y);
+            float f = shine * (0.45 + 0.75 * up * up) * (0.4 + 0.6 * surfK) * (1.0 - ao * 0.5);
+            outgoingLight += f * lookSheen(vSurfP, vec3(ray.x, abs(ray.y), ray.z), mix(${blur.toFixed(1)}, 1.0, lookFloor.y));
+          }
+        }
+        #include <opaque_fragment>`,
+      );
   };
-  m.customProgramCacheKey = () => `floor-${code}`;
+  m.customProgramCacheKey = () => `floor5-${code}-${gloss}`;
   return m;
 }

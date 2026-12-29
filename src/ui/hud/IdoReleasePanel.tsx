@@ -177,7 +177,7 @@ function Kazu({ onDone }: { onDone: () => void }) {
         </>
       }
     >
-      <div className="pretty-scroll grid min-h-0 flex-1 gap-5 overflow-y-auto px-5 pt-4 pb-3 lg:grid-cols-2">
+      <div className="pretty-scroll grid min-h-0 flex-1 grid-cols-1 gap-5 overflow-y-auto px-5 pt-4 pb-3 lg:grid-cols-2">
         <section>
           <Funnel week={before} />
           <p className="mt-2 text-lg font-extrabold">

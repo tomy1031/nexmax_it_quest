@@ -26,12 +26,14 @@ import {
   type Parts,
 } from "@/stages/travel-art/drawing";
 import { shade } from "@/stages/travel-art/garden";
+import { Komorebi, TravelSun, TreeRays } from "@/stages/travel-art/light";
+import { shadesOf, type Shade, type SunBeam } from "@/stages/travel-art/sun";
 import { Detail, Surface } from "@/stages/travel-art/surfaces";
 import { Chibi } from "@/three/Chibi";
 import { Walkers } from "@/three/Crowd";
 import { Interactable } from "@/three/Interactable";
 import { WordSpot } from "@/three/WordSpot";
-import { Lights, Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
+import { Ready, useSceneLayout, WalkSurface } from "@/three/helpers";
 import type { Rect, V3 } from "@/three/layout";
 import { player, walkTo } from "@/three/player";
 
@@ -190,7 +192,8 @@ export function NaraKoenScene() {
 
   return (
     <>
-      <Lights preset="day" />
+      <TravelSun at={SUN} />
+      <fog attach="fog" args={["#cfe8f2", 22, 104]} />
       <SkyDome />
       {/* 公園の 外の 木・家・山なみ（塔の 前は あける） */}
       <TownBackdrop
@@ -205,8 +208,18 @@ export function NaraKoenScene() {
       <mesh geometry={far} material={FLAT} raycast={() => null} />
       <Foliage trees={GROVE} />
       <Detail make={lawnParts} />
-      <Surface surf="grass" draw={lawn} extent={[...LAWN_AREA]} y={0.012} />
+      <Surface surf="grass" draw={lawn} extent={[...LAWN_AREA]} y={0.012} dark={0.55} />
       <Surface surf="stucco" draw={path} extent={[...PATH_AREA]} y={0.014} shadow={false} />
+      <Komorebi
+        extent={[-20, -24, 20, 13]}
+        shades={SHADES}
+        y={0.026}
+        shade="#93a6bd"
+        glow="#fff6dc"
+        gain={1.12}
+        size={1.2}
+      />
+      <TreeRays beams={RAYS} sun={SUN} top={8} strength={0.24} />
       <WalkSurface size={[18, 24]} center={[0, -2]} />
 
       <Board
@@ -464,6 +477,25 @@ const GROVE: readonly TreeAt[] = [
     size: [2.6, 0.9, 1.3],
     r: 0,
   })),
+];
+
+/** 日の 向き（右の 前から ななめ。看板の 面が 明るい）と、木の 下の まだらの 光。 */
+const SUN = [7.4, 10, 7.2] as const;
+const SHADES: readonly Shade[] = [
+  ...shadesOf(GROVE, SUN),
+  [-6.4, 6.6, 3.4, 1],
+  [2.4, 9.0, 3.2, 0.95],
+  [-1.6, 7.4, 2.4, 0.6],
+  [4.6, 3.4, 3.4, 0.9],
+  [-0.4, 0.2, 2.2, 0.45],
+  [-3.8, -9.8, 3.6, 0.95],
+  [1.8, -12.4, 3.4, 0.9],
+];
+const RAYS: readonly SunBeam[] = [
+  [-9.4, -11.6, 1.8],
+  [-7.0, -14.4, 1.2],
+  [2.4, -16.6, 1.6],
+  [4.8, -15.0, 1.2],
 ];
 
 /** 草の 束と、木の さく。 */

@@ -206,7 +206,7 @@ function TableHead({ result }: { result?: boolean }) {
   return (
     <thead>
       <tr className="bg-[#1f7a86] text-left text-base text-white">
-        <th className="w-10 px-2 py-1 font-extrabold">No.</th>
+        <th className="w-10 px-2 py-1 font-extrabold whitespace-nowrap">No.</th>
         <th className="px-3 pt-2 pb-0.5 leading-snug font-extrabold">
           <RubyText text={t("test.colInput")} />
         </th>

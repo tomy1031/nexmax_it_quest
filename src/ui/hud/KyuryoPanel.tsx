@@ -261,7 +261,7 @@ function DoneButton({ onDone, label = "kyuryo.next" }: { onDone: () => void; lab
 /** 2つの 列（左に 明細・右に すること）。 */
 function Columns({ left, right }: { left: React.ReactNode; right: React.ReactNode }) {
   return (
-    <div className="grid min-h-0 flex-1 gap-x-5 gap-y-3 overflow-y-auto px-4 pt-3 pb-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+    <div className="grid min-h-0 flex-1 grid-cols-1 gap-x-5 gap-y-3 overflow-y-auto px-4 pt-3 pb-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       <div className="min-w-0">{left}</div>
       <div className="flex min-w-0 flex-col justify-center gap-3">{right}</div>
     </div>
@@ -467,7 +467,7 @@ function Kakei({ onDone }: { onDone: () => void }) {
     playSfx(m ? "ng" : "ok");
   };
   return (
-    <div className="grid min-h-0 flex-1 gap-x-5 gap-y-3 overflow-y-auto px-4 pt-3 pb-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+    <div className="grid min-h-0 flex-1 grid-cols-1 gap-x-5 gap-y-3 overflow-y-auto px-4 pt-3 pb-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
       <section className="print-sheet flex flex-col gap-1.5 px-4 pt-4 pb-3">
         <p className="flex items-center justify-between text-lg font-extrabold">
           <RubyText text={t("kyuryo.tedoriShort")} />

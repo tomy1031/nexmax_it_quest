@@ -866,8 +866,10 @@ main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
   z-index: 5;
 }
 
-/* ── スマホ（たて長）: 上に 自分・下に 服だな ── */
-@media (max-width: 767px) {
+/* ── スマホ（たて長）: 上に 自分・下に 服だな。横に した スマホでも、字と 札の 大きさは これを 使う ── */
+@media (max-width: 767px),
+  (orientation: portrait) and (max-width: 1023px),
+  (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
   .av-root {
     --pw: 100%;
     --gap: 0.6rem;
@@ -1102,6 +1104,182 @@ main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
     bottom: 2.2rem;
     font-size: 1.05rem;
     padding: 0.9rem 1.3rem 0.5rem;
+  }
+}
+/* ── スマホ（横）: 左に 自分・右に 服だな。種類は 服だなの 左の 辺に たてに ならべる（形は src/lib/viewport.ts が 決める。:where で、上の 決まりと 強さを そろえる） ── */
+:where(html[data-shape="low"]) {
+  .av-root {
+    --pw: min(62%, 35rem);
+    --gap: 0.4rem;
+    --rib: 3.5rem;
+  }
+  .av-stage {
+    bottom: 0;
+    left: var(--safe-l);
+    width: calc(100% - var(--pw) - var(--rib) - var(--gap) - var(--safe-l) - var(--safe-r));
+  }
+  .av-ward {
+    top: var(--gap);
+    right: calc(var(--gap) + var(--safe-r));
+    bottom: max(var(--gap), var(--safe-b));
+    height: auto;
+    border-width: 4px;
+    border-radius: 1.4rem;
+    animation-name: av-slide;
+  }
+  .av-close {
+    right: calc(var(--gap) + var(--safe-r) - 0.2rem);
+  }
+  .av-cats {
+    position: absolute;
+    top: 0.4rem;
+    bottom: 0.4rem;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .av-cats button {
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 0;
+    width: var(--rib);
+    height: auto;
+    min-height: 0;
+    max-height: 3.9rem;
+    border: 3px solid var(--edge);
+    border-right: 0;
+    border-radius: 1rem 0 0 1rem;
+    font-size: 0.72rem;
+    line-height: 1.2;
+  }
+  .av-cats button > :last-child {
+    padding-top: 0.35rem;
+  }
+  .av-cats svg {
+    width: min(1.35rem, 5vh);
+    height: min(1.35rem, 5vh);
+  }
+  .av-cats button[aria-pressed="true"] svg {
+    transform: none;
+  }
+  .av-kinds,
+  .av-tabs:first-child {
+    margin-right: 1.6rem;
+  }
+  .av-end {
+    gap: 0.35rem;
+  }
+  .av-tools {
+    gap: 0.25rem;
+  }
+  .av-round {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.2rem 0.35rem 0.15rem;
+    font-size: 0.6875rem;
+  }
+  .av-done {
+    padding: 0.55rem 1rem 0.4rem;
+    white-space: nowrap;
+  }
+  .av-dock {
+    bottom: 0.4rem;
+  }
+  .av-me {
+    left: var(--gap);
+    padding: 0.2rem 0.7rem 0.1rem;
+    font-size: 0.8rem;
+  }
+  /* 足もとの ボタンは 絵だけ（名前は 読み上げの ために 残す） */
+  .av-foot {
+    position: relative;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.3rem;
+  }
+  .av-foot > :not(svg) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .av-bye {
+    bottom: 0.6rem;
+  }
+}
+/* 縦の タブレット: 自分を 大きく 見せて、札は 1行に 多く ならべる */
+@media (orientation: portrait) and (min-width: 700px) and (max-width: 1023px) {
+  .av-root {
+    --sheet: 56%;
+  }
+  .av-ward {
+    padding: 0.9rem 1.4rem 1rem;
+  }
+  .av-grid,
+  .av-grid-big,
+  .av-grid-tall {
+    grid-template-columns: repeat(auto-fill, minmax(8.4rem, 1fr));
+  }
+}
+/* いちばん せまい 縦（320px など）: 足もとの ボタンは 絵だけ、下の 段は 1行に 入れる */
+@media (max-width: 379px) {
+  .av-cats button {
+    gap: 0.15rem;
+    padding: 0 0.15rem;
+    font-size: 0.74rem;
+  }
+  .av-cats svg {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+  .av-foot {
+    position: relative;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.3rem;
+  }
+  .av-foot > :not(svg) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .av-end {
+    gap: 0.25rem;
+  }
+  .av-tools {
+    gap: 0.2rem;
+  }
+  .av-round {
+    padding-inline: 0.25rem;
+    font-size: 0.6875rem;
+  }
+  .av-done {
+    padding-inline: 0.85rem;
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+}
+/* いちばん 小さい 横: 足もとの ボタンは、左の 辺に たてに ならべる（自分と 服だなに かからない） */
+@media (max-width: 640px) {
+  :where(html[data-shape="low"]) {
+    .av-root {
+      --pw: 58%;
+    }
+    .av-cats {
+      top: 0.1rem;
+      bottom: 0.1rem;
+      gap: 0.1rem;
+    }
+    .av-dock {
+      left: 0.4rem;
+      translate: none;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
   }
 }
 @keyframes av-rise {

@@ -11,6 +11,7 @@ import { Billboard, useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import charactersJson from "@content/characters.json";
+import { Falling, SunRays } from "@/factory/atmosphere";
 import { CanvasPanel } from "@/factory/CanvasPanel";
 import { box, FLAT, merge } from "@/factory/kit";
 import {
@@ -30,7 +31,17 @@ import { JpMany, JpProp, type JpPlace } from "@/factory/jp-props";
 import { Many, Prop, type Place } from "@/factory/props";
 import { LAPTOP_SCREEN, LaptopScreen } from "@/factory/small-parts";
 import { drawRuby, FONT_FAMILY } from "@/factory/text-canvas";
-import { SunbeamPatch, WallAoStrip } from "@/factory/wood-texture";
+import {
+  glassSheen,
+  pool,
+  raysOf,
+  RoomLight,
+  sunOn,
+  wallLight,
+  type RoomSun,
+  type Shade,
+  type SunWindow,
+} from "@/factory/room-light";
 import { DEFAULT_AVATAR, useSettings, type AvatarConfig } from "@/lib/store";
 import { sceneDay } from "@/lib/season";
 import { t } from "@/lib/t";
@@ -94,6 +105,7 @@ import { officeDay } from "@/stages/stage2/office-day";
 import {
   GreySky,
   OFFICE_TONES,
+  type OfficeTone,
   OfficeCrew,
   OfficeDayProps,
   CREW,
@@ -318,6 +330,57 @@ function useWaiting(id: string): boolean {
   return usePlay((s) => s.waitingFor === `click:${id}`);
 }
 
+/** 左の かべの 大きな 窓（日が 入る 所）と、日を さえぎる 机。 */
+const OFFICE_WINDOW: SunWindow = {
+  wall: "x",
+  at: -6.95,
+  from: -5,
+  to: 5,
+  bottom: 0.94,
+  top: 2.7,
+  bar: [-3.4, 2.4, 0.08],
+  rail: 2.39,
+  leaves: 1.12,
+};
+const OFFICE_SHADES: Shade[] = ISLANDS.map((x) => [x - 1.62, -0.82, x + 1.62, 0.82, 0.7] as const);
+
+/** その日の 光（床・机・かべ・窓の ガラス）。 */
+function officeLight(tone: OfficeTone) {
+  const { glow } = tone;
+  const wall = { glow: glow.power, color: glow.color };
+  const [x, , z] = tone.sun.pos;
+  const sun: RoomSun | undefined = tone.beam
+    ? {
+        dir: [-x, -Math.hypot(x, z) * tone.beam.slope, -z],
+        color: tone.beam.color,
+        power: tone.beam.power,
+      }
+    : undefined;
+  return {
+    sun,
+    rays: sun ? raysOf(OFFICE_WINDOW, sun, 0.92) : null,
+    patches: [
+      sunOn(-6.9, -4.9, 6.9, 4.9, 0.02, {
+        base: tone.floor,
+        edge: 0.14,
+        // 日の 無い 日は、みがいた 床に 部屋の 明かりが うつる
+        gloss: tone.beam ? 0 : 0.2,
+      }),
+      ...ISLANDS.map((cx) => sunOn(cx - 1.6, -0.8, cx + 1.6, 0.8, 0.7246)),
+      wallLight("z", -4.9, -6.9, 6.9, 0, 3.24, 1, { ...wall, lift: 0.03 }),
+      wallLight("z", 4.9, -6.9, 6.9, 0, 3.24, -1, { ...wall, lift: 0.03 }),
+      wallLight("x", 6.9, -4.9, 4.9, 0, 3.24, -1, wall),
+      wallLight("x", -6.9, -4.9, 4.9, 0, 0.86, 1, { glow: 0, foot: 0.1 }),
+      glassSheen("x", -6.99, -5, 5, 0.94, 2.7, 1, tone.glass),
+      // 天井の 明かりの 下
+      ...ISLANDS.flatMap((cx) =>
+        [-2.4, 2.4].map((cz) => pool([cx, 0.024, cz], 1.9, 1.1, glow.power * 0.95, glow.color)),
+      ),
+      ...ISLANDS.map((cx) => pool([cx, 0.7248, 0], 1.7, 0.95, glow.power * 0.5, glow.color)),
+    ],
+  };
+}
+
 /** 動かない家具と窓枠の陰は床1枚にまとめる。床のクリックには反応させない。 */
 function FloorShade({ low }: { low: boolean }) {
   const map = useMemo(() => {
@@ -517,6 +580,7 @@ export function OfficeFloorScene() {
   const skyKind = kintai && kintaiOut ? "sunset" : day.sky;
   const evening = skyKind === "sunset";
   const tone = OFFICE_TONES[skyKind];
+  const roomLight = useMemo(() => officeLight(tone), [tone]);
   const closing = stageId === "nippo" || kintai;
   // 会社の 電話: ヘンディさんは 会議中（もどる 場面まで 席に いない）。もどったら 折り返しの 電話を かける
   const denwaStage = stageId === "denwa" || stageId === "denwa-adv";
@@ -678,51 +742,25 @@ export function OfficeFloorScene() {
       <mesh geometry={lightStrips} raycast={() => null}>
         <meshBasicMaterial vertexColors toneMapped={false} />
       </mesh>
-      {/* 軽量な寄せ木＋壁の陰影（AO）＋窓の日だまり＋家具の接地影 */}
-      <OfficeDesign room="office" evening={evening} sunny={tone.beam !== null} />
-      <WallAoStrip position={[0, -4.88]} length={14} depth={0.46} rotationY={0} opacity={0.44} />
-      <WallAoStrip
-        position={[0, 4.88]}
-        length={14}
-        depth={0.46}
-        rotationY={Math.PI}
-        opacity={0.44}
+      {/* 寄せ木の 床と、部屋の 光（窓から ななめに さす 日・かべに おりる 明かり・すみの かげ。1回で 描く） */}
+      <OfficeDesign room="office" evening={evening} />
+      <RoomLight
+        patches={roomLight.patches}
+        window={OFFICE_WINDOW}
+        sun={roomLight.sun}
+        shades={OFFICE_SHADES}
       />
-      <WallAoStrip
-        position={[-6.88, 0]}
-        length={10}
-        depth={0.42}
-        rotationY={Math.PI / 2}
-        opacity={0.34}
-      />
-      <WallAoStrip
-        position={[6.88, 0]}
-        length={10}
-        depth={0.46}
-        rotationY={-Math.PI / 2}
-        opacity={0.42}
-      />
-      {/* 左の大きな窓から床へ差し込むやわらかな日だまり（夕方はオレンジ色。くもり・雨は 無い） */}
-      {!low &&
-        tone.beam &&
-        [-2.2, 0.2, 2.6].map((z) => (
-          <SunbeamPatch
-            key={z}
-            position={[-3.4, z]}
-            size={[6.4, 2.1]}
-            rotationY={0.04}
-            color={tone.beam!.color}
-            opacity={tone.beam!.opacity}
+      {roomLight.rays && (
+        <>
+          <SunRays rays={roomLight.rays} color={tone.beam!.color} strength={tone.beam!.rays} />
+          <Falling
+            kind="dust"
+            center={[-3.6, 0.3, 0]}
+            box={[6.4, 2.2, 8.4]}
+            count={46}
+            opacity={0.7}
           />
-        ))}
-      {!low && tone.beam && (
-        <SunbeamPatch
-          position={[1.8, 2.2]}
-          size={[4.4, 2.2]}
-          rotationY={0.04}
-          color={tone.beam.color}
-          opacity={0.16}
-        />
+        </>
       )}
       {/* 机の島・引き出し・ソファ・棚・福利厚生コーナーのやわらかい接地影 */}
       <FloorShade low={low} />

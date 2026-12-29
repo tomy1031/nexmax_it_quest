@@ -58,7 +58,7 @@ export function PaperFormPanel({ mode, onDone }: { mode?: string; onDone: () => 
         <RubyText text={t(spec.help)} />
       </p>
 
-      <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto px-4 pt-4 pb-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,5fr)]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto px-4 pt-4 pb-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,5fr)]">
         {/* 左: 見て 書く メモ（転入届は 家の 住所を 小さい 所から 書いて ある） */}
         <aside className="sticky-note self-start px-4 pt-5 pb-4" data-testid="yform-memo">
           <p className="mb-1 font-extrabold text-[#7a5418]">

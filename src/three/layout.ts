@@ -25,6 +25,8 @@ export interface Shot {
   fit?: { width: number; drop: number };
   /** たてに 長い 画面（スマホ）だけの カメラ。後ろの かべで 下がれない 所で 使う。 */
   tall?: Pick<Shot, "pos" | "look" | "fov">;
+  /** 画面の 形と パネルに 合わせて 計算ずみ（スマホの ための 直しを 重ねない）。 */
+  exact?: true;
 }
 
 export interface Trigger {

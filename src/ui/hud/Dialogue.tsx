@@ -39,7 +39,7 @@ function speakerBadgeColor(who: string): string {
 
 /** 顔の 絵の ふち（切れた 頭が 出ない ように 丸く 切る）。ネクマックスは ふちなしで はずむ。 */
 const FACE =
-  "h-16 w-16 shrink-0 self-start sm:absolute sm:bottom-3 sm:left-3 sm:h-28 sm:w-28 sm:self-auto";
+  "h-16 w-16 shrink-0 self-start sm:absolute sm:bottom-3 sm:left-3 sm:h-28 sm:w-28 sm:self-auto low:absolute low:self-auto low:bottom-2 low:left-2.5 low:h-[4.75rem] low:w-[4.75rem]";
 
 /**
  * セリフの 枠（1画面 1文）。枠の どこを 押しても 次へ 進む。
@@ -113,16 +113,17 @@ export function Dialogue({
         ? `${BASE}img/people/${line.who}.webp`
         : null;
   return (
-    <div className="pointer-events-auto absolute right-0 bottom-0 left-0 flex justify-center px-3 pt-8 pb-8 sm:px-5">
+    <div className="phone:@container low:pt-5 low:pb-6 pointer-events-auto absolute right-0 bottom-0 left-0 flex justify-center px-3 pt-8 pb-8 sm:px-5">
       <div
         role="group"
         onClick={() => dialogueNext()}
-        className={`pop bubble w-full max-w-4xl cursor-pointer px-5 pt-7 pb-8 text-left sm:pr-10 sm:pb-9 ${face ? "sm:min-h-36 sm:pl-37" : "sm:min-h-30 sm:pl-12"} ${earlier ? "outline-4 outline-offset-2 outline-[#e6a93c] outline-dashed" : ""}`}
+        className={`pop bubble low:pt-8 low:pr-6 low:pb-7 w-full max-w-4xl cursor-pointer px-5 pt-7 pb-8 text-left sm:pr-10 sm:pb-9 ${face ? "low:min-h-[5.6rem] low:pl-[6.2rem] sm:min-h-36 sm:pl-37" : "low:min-h-[4.5rem] low:pl-7 sm:min-h-30 sm:pl-12"} ${earlier ? "outline-4 outline-offset-2 outline-[#e6a93c] outline-dashed" : ""}`}
         data-testid="dialogue"
+        data-cover
         key={text}
       >
         <span
-          className={`absolute -top-5 left-6 z-10 flex items-center gap-2 ${face ? "sm:left-34" : "sm:left-8"}`}
+          className={`absolute -top-5 left-6 z-10 flex items-center gap-2 ${face ? "low:left-[5.8rem] sm:left-34" : "sm:left-8"}`}
         >
           <span className={`name-tag ${speakerBadgeColor(line.who)}`}>
             <RubyText text={speakerName(line.who, nickname)} />
@@ -147,7 +148,7 @@ export function Dialogue({
               className={`${FACE} ${line.who === "nexmax" ? "bob object-contain" : "rounded-full border-4 border-white bg-[#cfe9e4] object-cover object-top shadow-md"}`}
             />
           ) : null}
-          <span className="text-ink block min-w-0 flex-1 text-[1.4rem] leading-[2.15] font-extrabold sm:text-[1.75rem]">
+          <span className="text-ink low:text-[1.25rem] low:leading-[1.95] block min-w-0 flex-1 text-[1.4rem] leading-[2.15] font-extrabold sm:text-[1.75rem]">
             <GlossText text={text} />
           </span>
         </span>
@@ -160,11 +161,11 @@ export function Dialogue({
         >
           <path d="M4.2 1.5h15.6c2 0 3 2 1.8 3.5l-7.7 9.6a2.5 2.5 0 0 1-3.8 0L2.4 5C1.2 3.5 2.2 1.5 4.2 1.5z" />
         </svg>
-        <span className="absolute right-6 -bottom-5 flex items-center gap-2 sm:right-9">
+        <span className="phone:right-4 absolute right-6 -bottom-5 flex items-center gap-2 whitespace-nowrap sm:right-9 @max-[21.9rem]:right-3 @max-[21.9rem]:gap-1.5">
           {canBack(log, back) ? (
             <button
               type="button"
-              className="btn btn-sub min-h-11 px-3.5 pt-2.5 pb-1.5 text-[15px] leading-snug"
+              className="btn btn-sub min-h-11 px-3.5 pt-2.5 pb-1.5 text-[15px] leading-snug @max-[21.9rem]:px-2.5"
               onClick={(e) => {
                 e.stopPropagation();
                 goBack();
@@ -178,12 +179,13 @@ export function Dialogue({
             text={text}
             who={line.who}
             stopPropagation
-            className="text-[15px]"
+            // せまい スマホ・大きい 文字（設定）で ボタンが 3つ ならぶ ときは、印だけに する（文字の 段に かからない）
+            className="text-[15px] @max-[21.9rem]:px-3 @max-[21.9rem]:[&>span:last-child]:hidden"
             testid="dialogue-speak"
           />
           <button
             type="button"
-            className="btn btn-primary min-h-11 px-5 pt-2.5 pb-1.5 text-base leading-snug"
+            className="btn btn-primary min-h-11 px-5 pt-2.5 pb-1.5 text-base leading-snug @max-[21.9rem]:px-4"
             data-testid="dialogue-next"
           >
             <RubyText text={t("hud.next")} />

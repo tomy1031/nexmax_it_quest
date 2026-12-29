@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { ArtQuads, type ArtItem } from "@/factory/art";
 import { FLAT } from "@/factory/kit";
+import { SunRays, type Ray } from "@/factory/atmosphere";
 import { Prop, SkyDome } from "@/factory/props";
 import { TownBackdrop } from "@/factory/town-backdrop";
 import { onFx } from "@/stages/events";
@@ -42,6 +43,13 @@ const NO_SHADOW = { noShadow: true };
 /** 窓の 中の おくの かべ（自分の 部屋の 絵）。 */
 const ROOM_ART: ArtItem[] = [
   { at: [0, 1.25, -1.66], size: [3.3, 2.5], cell: 1, crop: [0, 0, 1, 0.785] },
+];
+
+/** 町の 上の、雲の 切れ間からの 光。 */
+const CLOUD_RAYS: Ray[] = [
+  { from: [15, 46, 58], to: [22, -7, 46], width: 7 },
+  { from: [14, 46, 58], to: [6, -7, 46], width: 5 },
+  { from: [12, 46, 58], to: [-12, -7, 46], width: 8 },
 ];
 
 const useWait = (id: string) => usePlay((s) => s.waitingFor === `click:${id}`);
@@ -100,19 +108,28 @@ export function VerandaScene() {
 
   return (
     <>
-      <hemisphereLight args={["#eef3f8", "#b3b0a8", 1.7]} />
-      <directionalLight position={[2, 7, 6]} intensity={1.0} color="#dfe9f7" />
-      <ambientLight intensity={0.4} />
-      <pointLight position={[0, 2.1, -0.8]} intensity={2.4} distance={3.4} color="#ffe2b8" />
+      <hemisphereLight args={["#e4ebfb", "#dcc8b4", 2.1]} />
+      <directionalLight position={[4, 6, 8]} intensity={2.5} color="#ffdfb0" />
+      <ambientLight intensity={0.46} color="#eceeff" />
+      <pointLight position={[0, 2.1, -0.8]} intensity={3.4} distance={3.8} color="#ffd79c" />
       {/* 台風の 前の 空と、下に 見える 町 */}
-      <SkyDome top="#56657a" bottom="#c9cfd2" clouds={0.85} cloudColor="#a3adb9" sun="#e0dccf" />
+      <SkyDome
+        top="#46587f"
+        mid="#5d6b94"
+        bottom="#ffc68e"
+        clouds={1}
+        cloudColor="#8f98ba"
+        sun="#a8794e"
+      />
+      {/* 雲の 切れ間から 町に さす 光 */}
+      <SunRays rays={CLOUD_RAYS} strength={0.24} slats={1} color="#ffe3ae" />
       <TownBackdrop
         y={-7.2}
         near={13}
         far={64}
-        haze="#96a3ad"
-        ground="#a9b79a"
-        tone="#98a3b0"
+        haze="#b3b6c6"
+        ground="#b4c79a"
+        tone="#dcd8e6"
         seed={12}
       />
       <mesh geometry={geo.room} material={FLAT} />

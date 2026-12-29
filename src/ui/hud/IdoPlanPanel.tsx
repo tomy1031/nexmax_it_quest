@@ -400,7 +400,7 @@ function StoryTab({
                 {team && (
                   <button
                     type="button"
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--c-brown)] text-lg font-black text-white shadow-[0_2px_0_rgb(71_53_43/0.3)]"
+                    className="phone:min-h-[2.75rem] phone:min-w-[2.75rem] grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--c-brown)] text-lg font-black text-white shadow-[0_2px_0_rgb(71_53_43/0.3)]"
                     aria-label={t("idoKikaku.removeSpot")}
                     onClick={() => setPlan((p) => withoutSpot(p, s.id))}
                     data-testid={`plan-remove-${s.id}`}

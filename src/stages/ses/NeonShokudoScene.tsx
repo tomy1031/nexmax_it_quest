@@ -7,7 +7,7 @@ import { CanvasPanel } from "@/factory/CanvasPanel";
 import { SERVED, ServedFood } from "@/factory/jp-food";
 import { JpMany } from "@/factory/jp-props";
 import { FLAT, glowMaterial } from "@/factory/kit";
-import { Clouds, Prop, SkyDome } from "@/factory/props";
+import { Clouds, Prop } from "@/factory/props";
 import { plankFloor, WallPicture } from "@/factory/room-finish";
 import { Surface } from "@/stages/travel-art/surfaces";
 import { foodById, shokudoMenu } from "@/lib/foods";
@@ -21,6 +21,19 @@ import { usePlay } from "@/stages/play-store";
 import { cineShot, useCinematic, type CineKey } from "@/stages/ses/cinematic";
 import { ArtQuads, type ArtItem } from "@/factory/art";
 import { HighriseView } from "@/factory/office-design";
+import { Falling, Halos, SunRays, type Halo } from "@/factory/atmosphere";
+import {
+  ceilingLight,
+  glassSheen,
+  pool,
+  raysOf,
+  RoomLight,
+  sunOn,
+  wallLight,
+  type Shade,
+  type SunWindow,
+} from "@/factory/room-light";
+import { HIGH_SUN, NEON_WASH, NeonDaylight, HighSky } from "@/stages/ses/neon-light";
 import { cityGeometry } from "@/stages/ses/neon-parts";
 import { NyukanshoCard, NyukanshoNeck, usePassLost } from "@/stages/ses/nyukansho";
 import { moriLook, okudaLook, speaking } from "@/stages/ses/ses-people";
@@ -67,6 +80,7 @@ import {
   TRAYS_Z,
   WALK,
   type Paid,
+  TABLE_D,
 } from "@/stages/ses/shokudo-parts";
 import { Walker, type Route } from "@/stages/ses/walker";
 import { Chibi } from "@/three/Chibi";
@@ -99,28 +113,59 @@ const DISH_PICTURES: ArtItem[] = DISH_ZS.map((z, i) => ({
   yaw: -HALF,
   cell: i,
 }));
-/** 木の 床（窓ぎわは 日が 当たって 明るい）。 */
+/** 木の 床（日の 光は RoomLight が 上から のせる）。 */
 const FLOOR: [number, number, number, number] = [ROOM.minX, ROOM.minZ, ROOM.maxX, ROOM.maxZ];
 const floor = plankFloor(FLOOR, {
   tones: ["#e3c39a", "#dab688", "#ead0ab", "#d3ac7c"],
   lamps: LAMPS.map(([x, z]) => [x, z]),
-  marks: (ctx) => {
-    // 窓から 入る 日の 光（窓の わくの かげ）
-    ctx.save();
-    ctx.globalAlpha = 0.42;
-    ctx.fillStyle = "#fff3cf";
-    for (let i = 0; i < 7; i += 1) {
-      const x = ROOM.minX + i * 2;
-      ctx.beginPath();
-      ctx.moveTo(x + 0.08, ROOM.minZ);
-      ctx.lineTo(x + 1.92, ROOM.minZ);
-      ctx.lineTo(x + 1.5, ROOM.minZ + 2.3);
-      ctx.lineTo(x - 0.34, ROOM.minZ + 2.3);
-      ctx.fill();
-    }
-    ctx.restore();
-  },
 });
+/** 30階の 大きい 窓と、長い テーブルと 床に ななめに さす 日。 */
+const WINDOW: SunWindow = {
+  wall: "z",
+  at: ROOM.minZ - 0.02,
+  from: ROOM.minX,
+  to: ROOM.maxX,
+  bottom: 0.14,
+  top: 2.92,
+  bar: [-1, 2, 0.045],
+};
+const RAYS = raysOf(WINDOW, HIGH_SUN, 0.9);
+const SHADES: Shade[] = ROWS.flatMap((row) =>
+  row.segs.map(([x0, x1]): Shade => [
+    x0,
+    row.z - TABLE_D / 2,
+    x1,
+    row.z + TABLE_D / 2,
+    TABLE_Y - 0.03,
+  ]),
+);
+const LIGHT = [
+  sunOn(ROOM.minX, ROOM.minZ, ROOM.maxX, ROOM.maxZ, 0.014, { base: -0.15, edge: 0.13 }),
+  // テーブルの 天板（日が 当たって、空が うつる）と 足もとの かげ
+  ...SHADES.flatMap(([x0, z0, x1, z1]) => [
+    sunOn(x0 + 0.01, z0 + 0.01, x1 - 0.01, z1 - 0.01, TABLE_Y + 0.0015, { gloss: 0.35 }),
+    pool([(x0 + x1) / 2, 0.016, (z0 + z1) / 2], (x1 - x0) * 0.62, 0.95, -0.26),
+  ]),
+  ceilingLight(ROOM.minX, ROOM.minZ, ROOM.maxX, ROOM.maxZ, ROOM_H - 0.008, 0.12),
+  wallLight("x", ROOM.maxX, ROOM.minZ, ROOM.maxZ, 1.56, ROOM_H, -1, { ...NEON_WASH, foot: 0 }),
+  wallLight("x", ROOM.minX, ROOM.minZ, ROOM.maxZ, 0.97, ROOM_H, 1, { ...NEON_WASH, foot: 0 }),
+  // 料理を もらう 列: タイルと 料理の 絵に おりる 明かり・床の 明かり
+  ...DISH_ZS.map((z) => pool([ROOM.maxX - 0.034, 2.62, z], 0.62, 0.75, 0.3, "#ffdfa6", "x-")),
+  wallLight("x", ROOM.maxX, -4.7, 3.9, 0, 1.5, -1, {
+    glow: 0.16,
+    color: "#ffe8c2",
+    foot: 0.16,
+    corner: 0,
+    lift: 0.05,
+  }),
+  pool([5.35, 0.016, 0.2], 1.2, 4.4, 0.1, "#ffe9cc"),
+  glassSheen("z", ROOM.minZ - 0.05, ROOM.minX, ROOM.maxX, 0.14, 2.92, 1, 0.14),
+];
+/** 見本の ケースの 明かりの にじみ。 */
+const GLOWS: Halo[] = [
+  [LINE_X + 0.1, 1.3, CASE_Z - 0.35, 0.75],
+  [LINE_X + 0.1, 1.3, CASE_Z + 0.35, 0.75],
+];
 const LIFT: V3 = [5.0, 0, ROOM.maxZ - 0.5];
 /** カードが ない！: レジの 下の 床に 落ちた 入館証。 */
 const LOST_CARD: V3 = [5.8, 0.012, REGISTER_Z + 0.2];
@@ -491,13 +536,11 @@ export function NeonShokudoScene() {
 
   return (
     <>
-      <hemisphereLight args={["#ffffff", "#d9d2c4", 1.8]} />
-      <directionalLight position={[2, 9, -6]} intensity={1.6} color="#fff8ec" />
-      <ambientLight intensity={0.5} color="#fffaf0" />
-      <pointLight position={[-2, 2.8, -1]} intensity={5} distance={10} color="#fff6e8" />
-      <pointLight position={[4.5, 2.8, 0]} intensity={4} distance={8} color="#ffffff" />
+      <NeonDaylight />
+      <pointLight position={[-2, 2.8, -1]} intensity={3} distance={10} color="#fff6e8" />
+      <pointLight position={[4.5, 2.8, 0]} intensity={4} distance={8} color="#fff0d8" />
       <color attach="background" args={["#c4e7f8"]} />
-      <SkyDome />
+      <HighSky />
       {!low && <Clouds count={8} y={22} />}
 
       {/* 窓の 下の 町（30階と 同じ。かるい 画質でも 出す） */}
@@ -513,6 +556,17 @@ export function NeonShokudoScene() {
         <planeGeometry args={[ROOM.maxX - ROOM.minX, ROOM_H - 0.42]} />
       </mesh>
       <Surface extent={FLOOR} y={0.004} draw={floor} />
+      {/* 窓から さす 日・テーブルの つや・料理の 列の 明かり（1回で 描く） */}
+      <RoomLight patches={LIGHT} window={WINDOW} sun={HIGH_SUN} shades={SHADES} />
+      <SunRays rays={RAYS} color="#ffeecb" strength={0.15} />
+      <Halos at={GLOWS} color="#ffdca0" strength={0.3} />
+      <Falling
+        kind="dust"
+        center={[-1.5, 0.4, -2.4]}
+        box={[10, 2.2, 4.6]}
+        count={34}
+        opacity={0.6}
+      />
       <WallPicture
         src="ui/bg-area-town3.webp"
         w={2.6}

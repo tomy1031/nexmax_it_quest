@@ -94,7 +94,7 @@ export const YAKUSHO_BLOCKS: Rect[] = [
 
 // ── 色 ──
 const WALL = "#fbf7ee";
-const FLOOR = "#f3eee3";
+const FLOOR = "#e2d3bb";
 const WOOD = "#e0c096";
 const WOOD_DARK = "#b99064";
 const STEEL = "#e6eaec";
@@ -334,7 +334,7 @@ function wallThings(): THREE.BufferGeometry[] {
 export function roomGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [
     box(ROOM_W, 0.1, ROOM_D, FLOOR, { pos: [0, -0.05, 0], surf: "stone" }),
-    box(ROOM_W, 0.1, ROOM_D, "#ffffff", { pos: [0, WALL_H + 0.05, 0], surf: null }),
+    box(ROOM_W, 0.1, ROOM_D, "#fffaf0", { pos: [0, WALL_H + 0.05, 0], surf: null }),
     box(ROOM_W, WALL_H, 0.2, WALL, { pos: [0, WALL_H / 2, -5.1] }),
     box(0.2, WALL_H, ROOM_D, WALL, { pos: [-7.1, WALL_H / 2, 0] }),
     box(0.2, WALL_H, ROOM_D, WALL, { pos: [7.1, WALL_H / 2, 0] }),

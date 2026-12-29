@@ -44,7 +44,7 @@ export function SeiriPanel({ mode, onDone }: { mode: string; onDone: () => void 
       data-testid="seiri"
       data-mode={mode}
     >
-      <div className="glass-rainbow pop text-ink relative flex max-h-[66vh] w-full max-w-6xl flex-col gap-1.5 overflow-y-auto rounded-[2.2rem] px-4 pt-2 pb-4 sm:px-6 [&>*]:shrink-0">
+      <div className="glass-rainbow pop text-ink phone:max-h-[var(--panel-h)] relative flex max-h-[66vh] w-full max-w-6xl flex-col gap-1.5 overflow-y-auto rounded-[2.2rem] px-4 pt-2 pb-4 sm:px-6 [&>*]:shrink-0">
         {mode === "kazoeru" ? <Kazoeru onDone={onDone} /> : <Board onDone={onDone} />}
       </div>
     </div>

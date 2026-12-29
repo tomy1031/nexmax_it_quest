@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { box, merge, paint } from "@/factory/kit";
+import { flowerVase } from "@/factory/office-parts";
 import { wainscot } from "@/factory/room-finish";
 import { drawRuby, roundRect } from "@/factory/text-canvas";
 import { t } from "@/lib/t";
@@ -102,9 +103,9 @@ const WALL = "#fffaf0";
 const FLOOR = "#ece4d6";
 
 /** 床・かべ・天井・入口の わく・ゲートの 両がわの 低い ガラスの かべの 台・エレベーターの 戸と わく・床の 案内の 線。 */
-const LOBBY_PANEL = { h: 1.1, face: "#e6c79d", rib: "#d8b083", cap: "#b98450", gap: 0.34 };
+const LOBBY_PANEL = { h: 1.1, face: "#efdab6", rib: "#e5c79c", cap: "#cda275", gap: 0.34 };
 
-export function lobbyGeometry(): THREE.BufferGeometry {
+export function lobbyGeometry(low = false): THREE.BufferGeometry {
   const { minX, maxX, minZ, maxZ } = LOBBY;
   const W = maxX - minX;
   const cx = (minX + maxX) / 2;
@@ -127,13 +128,17 @@ export function lobbyGeometry(): THREE.BufferGeometry {
     // 左右と 奥の かべ
     ...long(0.2, H, WALL, minX - 0.1, H / 2),
     ...long(0.2, H, WALL, maxX + 0.1, H / 2),
-    box(W, H, 0.2, WALL, { pos: [cx, H / 2, minZ - 0.1] }),
+    box(W, H, 0.2, WALL, { surf: null, pos: [cx, H / 2, minZ - 0.1] }),
     // 入口の かべ（戸の 上と 両がわの 柱。ガラスは 場面で 足す）
-    box(W, H - 2.7, 0.25, WALL, { pos: [cx, 2.7 + (H - 2.7) / 2, maxZ + 0.1] }),
+    box(W, H - 2.7, 0.25, WALL, { surf: null, pos: [cx, 2.7 + (H - 2.7) / 2, maxZ + 0.1] }),
     box(0.3, 2.7, 0.3, "#d8dde2", { pos: [-DOOR_HALF - 0.15, 1.35, maxZ + 0.1] }),
     box(0.3, 2.7, 0.3, "#d8dde2", { pos: [DOOR_HALF + 0.15, 1.35, maxZ + 0.1] }),
     box(0.3, 2.7, 0.3, "#d8dde2", { pos: [minX + 0.15, 1.35, maxZ + 0.1] }),
     box(0.3, 2.7, 0.3, "#d8dde2", { pos: [maxX - 0.15, 1.35, maxZ + 0.1] }),
+    // 入口の ガラスの 細い わく（床に のびる かげと 同じ 所）
+    ...[-7.5, -4.5, 4.5, 7.5].map((x) =>
+      box(0.1, 2.7, 0.12, "#d8dde2", { pos: [x, 1.35, maxZ + 0.1], surf: "metal" }),
+    ),
     // かべの 下の ミントの 帯
     ...long(0.04, 0.18, MINT, minX + 0.02, 0.09),
     ...long(0.04, 0.18, MINT, maxX - 0.02, 0.09),
@@ -195,6 +200,16 @@ export function lobbyGeometry(): THREE.BufferGeometry {
         pos: [COUNTER[0] - 1.575 + i * 0.09, 0.37, front + 0.02],
         surf: null,
       }),
+    ),
+  );
+
+  // カウンターの 右の はしの 花（会社の 色の コーラルと ミント）
+  parts.push(
+    ...flowerVase(
+      [COUNTER[0] + 1.36, 0.81, COUNTER[2] - 0.05],
+      0.72,
+      ["#ff9d84", "#ffd3c4", "#ffffff", "#fff0c4", "#7fc0a0", "#69ad82"],
+      low,
     ),
   );
 
