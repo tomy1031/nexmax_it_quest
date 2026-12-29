@@ -60,7 +60,10 @@ async function readQuiz(page: Page) {
   await expect(panel).toHaveAttribute("data-mode", "read");
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/kyuryo-read-0.png` });
-  for (let n = 0; n < 4; n += 1) {
+  // 問いの 数は 教材から 読む
+  const total = (JSON.parse(readFileSync("content/kyuryo.json", "utf8")) as { quiz: unknown[] })
+    .quiz.length;
+  for (let n = 0; n < total; n += 1) {
     const q = await page.getByTestId("meisai-q").getAttribute("data-q");
     const opts = page.locator('[data-testid^="meisai-opt-"]');
     const count = await opts.count();
@@ -76,7 +79,7 @@ async function readQuiz(page: Page) {
     await page.screenshot({ path: `${SHOTS}/kyuryo-read-${q}-wrong.png` });
     await page.getByTestId(`meisai-opt-${right}`).click();
     await expect(page.getByTestId("meisai-fb")).toHaveAttribute("data-ok", "1");
-    if (n < 3) await page.getByTestId("meisai-next").click();
+    if (n < total - 1) await page.getByTestId("meisai-next").click();
   }
   await page.screenshot({ path: `${SHOTS}/kyuryo-read-done.png` });
   await page.getByTestId("meisai-done").click();
