@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { usePlay } from "@/stages/play-store";
 import { listenShot } from "@/stages/listen-spots";
 import { fitShot, liftBy, tallLens } from "@/three/fit-shot";
+import { frameTime } from "@/three/frame-time";
 import { useLayout } from "@/three/layout";
 import { useGame } from "@/lib/store";
 import { viewNow } from "@/lib/viewport";
@@ -95,8 +96,11 @@ export function CameraRig() {
   /** 前の フレームで 自分の 顔を 見せて いたか（切りかわる ときは なめらかに 動かさない）。 */
   const wasFace = useRef(false);
 
+  const lastDt = useRef(0);
+
   useFrame(({ clock }, rawDt) => {
-    const dt = Math.min(rawDt, 0.05);
+    const dt = frameTime(rawDt, lastDt.current);
+    lastDt.current = rawDt;
     const layout = useLayout.getState();
     const cam = camera as THREE.PerspectiveCamera;
     camera.position.sub(shakeOff.current);

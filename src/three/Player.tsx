@@ -6,6 +6,7 @@ import { questEvents } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
 import { useWornAvatar } from "@/stages/wear";
 import { Chibi, type ChibiFeet, type ChibiMotion } from "@/three/Chibi";
+import { frameTime, stepsOf } from "@/three/frame-time";
 import { insideWalk, useLayout } from "@/three/layout";
 import { placePlayer, player, walkTo } from "@/three/player";
 import { cameraYaw } from "@/three/CameraRig";
@@ -132,12 +133,10 @@ export function Player() {
   }, []);
 
   const tmp = useRef(new THREE.Vector3());
+  const lastDt = useRef(0);
 
-  useFrame((_, rawDt) => {
-    const dt = Math.min(rawDt, 0.05);
-    const g = group.current;
-    if (!g) return;
-    if (g.scale.x !== player.scale) g.scale.setScalar(player.scale);
+  /** dt 秒だけ 歩く（1歩）。歩いたら true。 */
+  const walkStep = (dt: number): boolean => {
     const { walk, triggers, blocks } = useLayout.getState();
     const play = usePlay.getState();
     const blocked =
@@ -178,6 +177,7 @@ export function Player() {
       if (dist < 0.06 && player.path.length) {
         // とちゅうの地点に着いた。次の地点へ
         player.target = player.path.shift()!;
+        moving = true;
       } else if (dist < 0.06) {
         player.target = null;
         const cb = player.onArrive;
@@ -205,10 +205,6 @@ export function Player() {
         }
       }
     }
-    player.moving = moving;
-    // くつを ぬいだ 足・床に 座る 形（座敷）
-    feet.current.socks = player.socks;
-    feet.current.floor = player.pose?.kind === "sit" ? player.floor : null;
     // 十字キーで、待っている物の前に入ったら、そのまま押したことにする（ドア・階段・券売機など）
     if (!blocked && (kx !== 0 || kz !== 0)) {
       const want = play.waitingFor?.startsWith("click:") ? play.waitingFor.slice(6) : null;
@@ -221,6 +217,30 @@ export function Player() {
         } else if (d > 0.8 && touched.current === want) touched.current = null;
       }
     }
+    // 近づいたら reach:<id>（座って いる・寝て いる 間は 見ない）
+    if (!player.pose)
+      for (const tr of triggers) {
+        const inZone = Math.hypot(player.pos.x - tr.x, player.pos.z - tr.z) < tr.r;
+        if (inZone && !inside.current.has(tr.id)) {
+          inside.current.add(tr.id);
+          questEvents.emit(`reach:${tr.id}`);
+        } else if (!inZone) inside.current.delete(tr.id);
+      }
+    return moving;
+  };
+
+  useFrame((_, rawDt) => {
+    const g = group.current;
+    if (!g) return;
+    if (g.scale.x !== player.scale) g.scale.setScalar(player.scale);
+    const { count, dt } = stepsOf(frameTime(rawDt, lastDt.current));
+    lastDt.current = rawDt;
+    let moving = false;
+    for (let i = 0; i < count; i += 1) moving = walkStep(dt);
+    player.moving = moving;
+    // くつを ぬいだ 足・床に 座る 形（座敷）
+    feet.current.socks = player.socks;
+    feet.current.floor = player.pose?.kind === "sit" ? player.floor : null;
     if (player.pose?.kind === "sit") {
       // 席に すわっている（いすの 上。足を 前に）
       // 座った まま 手を あげる（店員を 呼ぶ）
@@ -251,15 +271,6 @@ export function Player() {
         : "idle";
     g.position.copy(player.pos);
     g.rotation.set(0, player.yaw, 0);
-
-    // 近づいたら reach:<id>
-    for (const tr of triggers) {
-      const inZone = Math.hypot(player.pos.x - tr.x, player.pos.z - tr.z) < tr.r;
-      if (inZone && !inside.current.has(tr.id)) {
-        inside.current.add(tr.id);
-        questEvents.emit(`reach:${tr.id}`);
-      } else if (!inZone) inside.current.delete(tr.id);
-    }
   });
 
   return (
