@@ -157,13 +157,20 @@ describe("聞き返し「いつから ですか？」: 本当の 答えを 通�
 });
 
 describe("ターミナルの 数の そろえ（A033）", () => {
-  it("エラーの Node.js と node -v・npm -v が 同じ", () => {
+  it("エラーの Node.js の 数が そろい、アプリの 名前と 数も 同じ", () => {
     const text = JSON.stringify(port);
     expect(text).toContain("Node.js v20.19.5");
     expect(text).not.toContain("v22.12.0");
-    const out = (cmd: string) =>
-      [...port.fix.options, ...(port.setup.then?.options ?? [])].find((o) => o.cmd === cmd)!.out;
-    expect(out("node -v")).toEqual(["v20.19.5"]);
-    expect(out("npm -v")).toEqual(["10.8.2"]);
+    const apps = text.match(/mug-shop@[\d.]+/g)!;
+    expect(new Set(apps)).toEqual(new Set(["mug-shop@0.2.0"]));
+  });
+  it("まちがいの 選択肢も、ポートと PIDを 調べる 本物の コマンド（番号の 取りちがえ）", () => {
+    const wrong = [
+      ...port.fix.options,
+      ...port.setup.options,
+      ...(port.setup.then?.options ?? []),
+    ].filter((o) => !o.ok);
+    expect(wrong).toHaveLength(6);
+    for (const o of wrong) expect(o.cmd).toMatch(/^(?:ps -p|lsof -nP -i|npm run)/);
   });
 });

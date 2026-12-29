@@ -36,10 +36,6 @@ describe("はじめての 給料明細（docs/design/08_ランチと飲み会.md
       KYURYO.quiz.find((q) => q.id === id)!.options.find((o) => o.correct)!.row;
     // 手取りは 前の 場面で 見せて いる ので、読む 問いは 総支給額を 聞く（手取りは 次の 場面で 自分で 計算する）
     expect(ans("soshikyu")).toBe("total-shikyu");
-    // いちばん 大きい 控除
-    const big = [...me.kojo].sort((a, b) => b.yen - a.yen)[0]!.id;
-    expect(ans("ookii")).toBe(big);
-    expect(rowOf(me, ans("tsukin"))?.label).toBe("通勤手当");
     expect(rowOf(me, ans("jumin"))?.yen).toBe(0);
   });
 

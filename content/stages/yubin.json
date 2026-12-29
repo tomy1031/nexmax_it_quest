@@ -283,7 +283,10 @@
             },
             {
               "text": "こもれび銀行",
-              "correct": true
+              "correct": true,
+              "then": [
+                { "t": "verdict", "ok": true, "text": "正解。「差出人」は、送った 人の ことです。" }
+              ]
             }
           ]
         },

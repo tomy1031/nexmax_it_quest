@@ -387,7 +387,8 @@ test("受託：要件定義を 最初から 最後まで 通す（キー なし�
           ).toBe("働いた 分は、1分ずつ 数えますか。");
           expect(of("listen:panya-nayami:all")).toEqual(["ok"]);
           expect(of("listen:mg-shigoto:all")).toEqual(["part"]);
-          expect(of("listen:mg-shigoto:question:0")).toEqual(["ng"]);
+          // 選ぶ 問いは 無い（2026-12-28）。話の 中身は、すぐ あとの 図（nagare）で 使う
+          expect(of("listen:mg-shigoto:question:0")).toEqual([]);
           expect(of("marine:nagare:tema")).toEqual(["ng", "ok"]);
           expect(of("marine:youken:shukei")).toEqual(["ng", "ng", "ng"]);
           expect(of("marine:youken:wakeru")).toEqual(["ng", "ok"]);
@@ -435,13 +436,11 @@ test("受託：要件定義を 最初から 最後まで 通す（キー なし�
           await passListening(page, "mg-shigoto", {
             shots: S("kiku").replace(".png", ""),
             half: true,
-            wrong: 0,
           });
           break;
         case "listening-lines:panya-nayami":
           await passListening(page, "panya-nayami", {
             shots: S("panya").replace(".png", ""),
-            wrong: 0,
           });
           break;
         case "marine:nagare":

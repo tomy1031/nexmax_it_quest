@@ -21,13 +21,9 @@ const file = listeningFile.parse(shachoJson);
 const lines = file.lines!;
 
 describe("社長の 話の 教材", () => {
-  it("12文で、中身の 問題は 2つ。「どうする？」は 無い（会話で 自分の 考えを 言う）", () => {
+  it("12文で、選ぶ 問題は 無い（すぐ あとの 会話で、大事な ことを 自分の 言葉で 言う）", () => {
     expect(file.script).toHaveLength(12);
-    expect(lines.questions).toHaveLength(2);
-    for (const q of lines.questions) {
-      expect(q.picture.options).toHaveLength(3);
-      expect(q.picture.options.map((o) => o.id)).toContain(q.picture.answer);
-    }
+    expect(lines.questions).toHaveLength(0);
     expect(lines.actions).toHaveLength(0);
   });
   it("「信頼 ゼロから」の 文で コップが 出る・信頼は チャレンジの 言葉", () => {
@@ -124,7 +120,13 @@ describe("つぎの 問題", () => {
       ok: "正解！",
       ng: "不正解。",
     };
-    const both = { ...lines, actions: [action, action] };
+    const question = {
+      question: "あなたの 仕事は、どれですか。",
+      line: 0,
+      picture: { options: [], answer: "a" },
+    } as unknown as (typeof lines.questions)[number];
+    const asked = { ...lines, questions: [question, question] };
+    const both = { ...asked, actions: [action, action] };
     expect(nextStep(both, {})).toEqual({ phase: "question", at: 0 });
     expect(nextStep(both, { questions: { 0: "ng" } })).toEqual({ phase: "question", at: 1 });
     const questions = { 0: "ok", 1: "ng" } as const;
@@ -134,7 +136,10 @@ describe("つぎの 問題", () => {
       phase: "finish",
     });
     // 行動の 問題が 無い 教材は、中身の 問題の あと すぐ まとめ
-    expect(nextStep(lines, { questions })).toEqual({ phase: "finish" });
+    expect(nextStep(asked, { questions })).toEqual({ phase: "finish" });
+    // 中身の 問題が 無い 教材は、行動の 問題か まとめへ すぐ 進む（2026-12-28）
+    expect(nextStep({ ...lines, actions: [action] }, {})).toEqual({ phase: "action", at: 0 });
+    expect(nextStep(lines, {})).toEqual({ phase: "finish" });
   });
   it("前の 形（1文ずつ）の 記録だけの 人は、文の ％の 平均から 始まる", () => {
     const f = file as Parameters<typeof wholeBest>[0];

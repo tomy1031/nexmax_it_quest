@@ -227,13 +227,14 @@ describe("料理を 調べる（食べ物ずかんの「もっと 調べる」�
       const site = research.sites.find((s) => s.id === `food-${researchKey(food)}`);
       expect(site, food.id).toBeDefined();
       const blocks = new Set(site!.pages.flatMap((p) => p.blocks.map((b) => b.id)));
-      expect(site!.questions).toHaveLength(3);
+      // 食べる とき・たのむ ときに 使う ことだけを 聞く（2026-12-28）。数は そろえない
+      expect(site!.questions.length).toBeGreaterThanOrEqual(1);
       for (const q of site!.questions) expect(blocks.has(q.answer ?? ""), q.id).toBe(true);
-      // 答えは 1つの ページに かたまらない（ページを かえて さがす）
+      // 質問が 2つ 以上なら、答えは 1つの ページに かたまらない（ページを かえて さがす）
       const pagesOf = site!.questions.map(
         (q) => site!.pages.find((p) => p.blocks.some((b) => b.id === q.answer))!.id,
       );
-      expect(new Set(pagesOf).size).toBeGreaterThanOrEqual(2);
+      if (pagesOf.length > 1) expect(new Set(pagesOf).size, site!.id).toBeGreaterThanOrEqual(2);
     }
   });
 });

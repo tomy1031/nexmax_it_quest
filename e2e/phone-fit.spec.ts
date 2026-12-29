@@ -304,29 +304,34 @@ test("聞く 練習の「はじめる」「問題へ」「つぎへ」は、低�
   test.setTimeout(4 * 60 * 1000);
   // 800x300 は、横の スマホで ブラウザの 帯が 出て いる ときの 低さ
   const sizes = [...SIZES, [800, 300]] as const;
-  const talk = JSON.parse(readFileSync("content/listenings/shacho-compe.json", "utf8")) as {
-    script: { text: string }[];
+  const open = (mode: string) =>
+    page.evaluate(async (mode) => {
+      const path = "/src/stages/play-store.ts";
+      const { usePlay } = await import(/* @vite-ignore */ path);
+      const panel = { id: "listening-lines", mode };
+      usePlay.setState({ wordPreview: null, line: null, choice: null, panel });
+    }, mode);
+  const typeAll = async (mode: string) => {
+    const talk = JSON.parse(readFileSync(`content/listenings/${mode}.json`, "utf8")) as {
+      script: { text: string }[];
+    };
+    for (const line of talk.script) {
+      await page.getByTestId("lines-input").fill(line.text);
+      await page.getByTestId("lines-submit").click();
+    }
+    await expect(page.getByTestId("lines-to-questions")).toBeEnabled();
   };
   await ready(page);
   await page.goto("/stage/ido-compe?fast=1");
   await expect(page.getByTestId("loading-cover")).toHaveCount(0, { timeout: 60_000 });
-  await page.evaluate(async () => {
-    const path = "/src/stages/play-store.ts";
-    const { usePlay } = await import(/* @vite-ignore */ path);
-    const panel = { id: "listening-lines", mode: "shacho-compe" };
-    usePlay.setState({ wordPreview: null, line: null, choice: null, panel });
-  });
+  await open("shacho-compe");
   await expect(page.getByTestId("lines-intro")).toBeVisible({ timeout: 30_000 });
   await fits(page, "聞く 前", { whole: ["lines-intro"], press: ["lines-start"] }, sizes);
 
   await page.getByTestId("lines-start").click();
   await expect(page.getByTestId("lines-stage-hear")).toBeVisible();
   await fits(page, "聞いて 書く", { whole: ["lines-input"], press: ["lines-submit"] }, sizes);
-  for (const line of talk.script) {
-    await page.getByTestId("lines-input").fill(line.text);
-    await page.getByTestId("lines-submit").click();
-  }
-  await expect(page.getByTestId("lines-to-questions")).toBeEnabled();
+  await typeAll("shacho-compe");
   // 短い 縦（320x568・360x640）は、わくの 中を 送って 押す
   const roomy = sizes.filter(([w, h]) => w > h || h > 700);
   await fits(page, "聞けた あと", { whole: [], press: ["lines-to-questions"] }, roomy);
@@ -344,17 +349,22 @@ test("聞く 練習の「はじめる」「問題へ」「つぎへ」は、低�
           }),
       )
       .toBe(true);
+  // 「どう する？」の 問い（社長の 話）
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.getByTestId("lines-to-questions").click();
+  const right = 'button[data-testid^="lines-action-"][data-correct]';
+  await page.locator(right).first().click();
+  await seen(right);
+  await fits(page, "どう するかの 答え", { whole: [], press: ["lines-next"] }, sizes);
+
+  // 話の 中身の 問い（絵の ある 問いが 残る、朝礼の 話）
   await page.setViewportSize({ width: 800, height: 300 });
+  await open("chorei-neon");
+  await page.getByTestId("lines-start").click();
+  await typeAll("chorei-neon");
   await page.getByTestId("lines-to-questions").click();
   await page.locator('[data-testid^="lines-picture-"][data-correct]').first().click();
   await expect(page.getByTestId("lines-answer-text")).toBeVisible();
   await seen('[data-testid="lines-answer-text"]');
   await fits(page, "話の 中身の 答え", { whole: [], press: ["lines-next"] }, sizes);
-
-  await page.setViewportSize({ width: 320, height: 568 });
-  await page.getByTestId("lines-next").click();
-  const right = 'button[data-testid^="lines-action-"][data-correct]';
-  await page.locator(right).first().click();
-  await seen(right);
-  await fits(page, "どう するかの 答え", { whole: [], press: ["lines-next"] }, sizes);
 });

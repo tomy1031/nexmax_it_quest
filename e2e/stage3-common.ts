@@ -101,7 +101,10 @@ async function runMeeting(page: Page) {
   await page.screenshot({ path: `${SHOTS}/s2-meeting-tips.png` });
   await page.getByTestId("meeting-lesson-go").click();
   // これは いい 聞き方ですか（1問目は わざと まちがえる: 田中さんの「新しい 店は どこですか。」に 👍）
-  for (let i = 0; i < 5; i += 1) {
+  const kickoff = JSON.parse(readFileSync("content/meetings/aoba-kickoff.json", "utf8")) as {
+    lesson: { examples: unknown[] };
+  };
+  for (let i = 0; i < kickoff.lesson.examples.length; i += 1) {
     await expect(page.getByTestId("meeting-quiz")).toBeVisible();
     const text = (await page.getByTestId("meeting-quiz-text").innerText()).replace(/\s/g, "");
     const good = /いくらまで|給料/.test(text);
@@ -477,7 +480,8 @@ export async function runStage3(
           ).toHaveCount(0, { timeout: 8000 });
           await expect(page.getByTestId("research-verdict")).toHaveAttribute("data-ok", "false");
           await page.screenshot({ path: `${SHOTS}/stage3-research-01-ng.png` });
-          await page.getByTestId("research-block-what").click();
+          await page.getByTestId("research-page-shops").click();
+          await page.getByTestId("research-block-names").click();
           await expect(
             page.locator('[data-testid="research-verdict"][data-ok="true"]'),
           ).toHaveCount(0, { timeout: 8000 });

@@ -94,33 +94,26 @@
         "en": "requirements"
       }
     ],
-    "questions": [
+    "questions": [],
+    "actions": [
       {
-        "question": "英語の ページは、どう なりましたか。",
-        "line": 5,
-        "picture": {
-          "options": [
-            {
-              "id": "kimaru",
-              "label": "英語の ページに 決まった",
-              "icons": ["🔤", "✅"]
-            },
-            {
-              "id": "sodan",
-              "label": "英語の ページを 相談中",
-              "icons": ["🔤", "💬"]
-            },
-            {
-              "id": "yameru",
-              "label": "英語の ページを やめた",
-              "icons": ["🔤", "❌"]
-            }
-          ],
-          "answer": "sodan"
-        }
+        "question": "今、英語の ページは どう しますか。",
+        "options": [
+          {
+            "text": "先に 作って おく。"
+          },
+          {
+            "text": "予定から 消す。"
+          },
+          {
+            "text": "決まったか、あとで 確かめる。",
+            "correct": true
+          }
+        ],
+        "ok": "正解です。決まって いない 物は、作る 前に 確かめます。",
+        "ng": "不正解です。まだ 相談中です。決まる 前に、作ったり 消したり しません。"
       }
-    ],
-    "actions": []
+    ]
   },
   "memo": {
     "id": "kiku-aoba-kibou",

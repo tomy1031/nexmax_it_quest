@@ -87,21 +87,26 @@
         "en": "to check"
       }
     ],
-    "questions": [
+    "questions": [],
+    "actions": [
       {
-        "question": "何が できませんか。",
-        "line": 1,
-        "picture": {
-          "options": [
-            { "id": "mise", "label": "店が 閉まって いる", "image": "/img/words/heiten.webp" },
-            { "id": "chizu", "label": "地図が ない", "icons": ["🗺️", "❌"] },
-            { "id": "yoyaku", "label": "予約が できない", "icons": ["📅", "👆", "❌"] }
-          ],
-          "answer": "yoyaku"
-        }
+        "question": "はじめに、どう やって 確かめますか。",
+        "options": [
+          {
+            "text": "スマホで、予約の ボタンを 押す。",
+            "correct": true
+          },
+          {
+            "text": "パソコンで、予約の ボタンを 押す。"
+          },
+          {
+            "text": "お客さまの 電話番号を 聞く。"
+          }
+        ],
+        "ok": "正解です。お客さまと 同じ スマホで 試します。",
+        "ng": "不正解です。お客さまは スマホで 困って います。同じ スマホで 試します。"
       }
-    ],
-    "actions": []
+    ]
   },
   "memo": {
     "id": "kiku-shogai-rusuden",

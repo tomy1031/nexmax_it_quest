@@ -225,15 +225,15 @@ test("チャットで 質問（上級）を 最初から 最後まで 通す", a
           await terminal(page, "run", []);
           break;
         case "shitsumon:aoba-port:fix":
-          await terminal(page, "fix", [["node -v", "lsof -nP -i :3000"]]);
+          await terminal(page, "fix", [["ps -p 3000", "lsof -nP -i :3000"]]);
           break;
         case "shitsumon:aoba-port:ask":
           await ask(page);
           break;
         case "shitsumon:aoba-port:setup":
           await terminal(page, "setup", [
-            ["whoami", "ps -p 48213 -o user,command"],
-            ["npm -v", "lsof -nP -i :3000"],
+            ["ps -p 3000", "ps -p 48213 -o user,command"],
+            ["ps -p 48213", "lsof -nP -i :3000"],
           ]);
           break;
         case "shitsumon:aoba-port:thanks":

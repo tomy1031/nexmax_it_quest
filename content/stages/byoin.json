@@ -245,7 +245,10 @@
             },
             {
               "text": "内科",
-              "correct": true
+              "correct": true,
+              "then": [
+                { "t": "verdict", "ok": true, "text": "正解。のどが 痛い ときは、まず 内科です。" }
+              ]
             }
           ]
         },

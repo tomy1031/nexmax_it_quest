@@ -117,24 +117,7 @@
         "en": "to grow, to raise"
       }
     ],
-    "questions": [
-      {
-        "question": "入社の 日、信頼は どれでしたか。",
-        "line": 1,
-        "picture": {
-          "options": [
-            {
-              "id": "half",
-              "label": "半分の コップ",
-              "cup": [50]
-            },
-            { "id": "empty", "label": "空の コップ", "cup": [0] },
-            { "id": "full", "label": "いっぱいの コップ", "cup": [100] }
-          ],
-          "answer": "empty"
-        }
-      }
-    ],
+    "questions": [],
     "actions": []
   },
   "memo": {

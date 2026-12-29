@@ -91,7 +91,10 @@ export function SeikatsuPanel({ mode, onDone }: { mode: string; onDone: () => vo
         view={view}
         onTap={step.kind === "tap" ? tap : undefined}
         showTotal={
-          panel.steps.findIndex((s) => s.kind === "number") < i ||
+          // 合計を 聞く 手順が ある 時だけ、答えるまで かくす
+          panel.steps.findIndex(
+            (s) => s.kind === "number" && s.answer === sheetTotal(panel.view as SeikatsuSheet),
+          ) < i ||
           (step.kind === "number" && solved)
         }
         band={file.band}

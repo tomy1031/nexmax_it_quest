@@ -87,32 +87,7 @@
         "en": "safely, without problems"
       }
     ],
-    "questions": [
-      {
-        "question": "テストは、どう なりましたか。",
-        "line": 1,
-        "picture": {
-          "options": [
-            {
-              "id": "owatta",
-              "label": "終わった",
-              "icons": ["🧪", "✅"]
-            },
-            {
-              "id": "mada",
-              "label": "まだ 終わって いない",
-              "icons": ["🧪", "⏳"]
-            },
-            {
-              "id": "wasureta",
-              "label": "忘れた",
-              "icons": ["🧪", "❓"]
-            }
-          ],
-          "answer": "owatta"
-        }
-      }
-    ],
+    "questions": [],
     "actions": [
       {
         "question": "ヘンディさんは、どんな 順番で 話しましたか。",

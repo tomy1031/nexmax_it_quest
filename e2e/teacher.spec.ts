@@ -192,6 +192,13 @@ test("今日は ここまでで 止まり、先生が 開けると 進む。進�
       openUntil: { stage1: "s10-hommachi" },
     };
   });
+  // 15秒ごとの 自動の 確かめを 止める（手で 押す 前に 自動で 開いて、ボタンが 消える ことが ある）。
+  // ここで 見るのは「もう一度 たしかめる」を 押した とき
+  await page.addInitScript(() => {
+    const original = window.setInterval.bind(window);
+    window.setInterval = ((fn: TimerHandler, ms?: number, ...args: unknown[]) =>
+      original(ms === 15_000 ? () => {} : fn, ms, ...args)) as typeof window.setInterval;
+  });
   await setupStudent(page);
 
   await page.goto("/stage/stage1?fast=1&from=s10-hommachi");

@@ -94,105 +94,26 @@
         "en": "drawer"
       }
     ],
-    "questions": [
+    "questions": [],
+    "actions": [
       {
-        "question": "席を 立つ とき、何を しますか。",
-        "line": 1,
-        "picture": {
-          "options": [
-            {
-              "id": "ake",
-              "label": "画面が 開いた まま",
-              "icons": ["🖥️", "👀"]
-            },
-            {
-              "id": "denwa",
-              "label": "電話を する",
-              "image": "/img/words/denwa.webp"
-            },
-            {
-              "id": "rokku",
-              "label": "画面を ロックする",
-              "image": "/img/words/rokku.webp"
-            }
-          ],
-          "answer": "rokku"
-        }
-      },
-      {
-        "question": "紙は、どこに 入れますか。",
-        "line": 2,
-        "picture": {
-          "options": [
-            {
-              "id": "hikidashi",
-              "label": "引き出しに 入れる",
-              "icons": ["📄", "🗄️"]
-            },
-            {
-              "id": "gomi",
-              "label": "ごみ箱に 捨てる",
-              "icons": ["📄", "🗑️"]
-            },
-            {
-              "id": "tsukue",
-              "label": "机の 上に 置く",
-              "icons": ["📄", "🪑"]
-            }
-          ],
-          "answer": "hikidashi"
-        }
-      },
-      {
-        "question": "怪しい メールは、どう しますか。",
-        "line": 3,
-        "picture": {
-          "options": [
-            {
-              "id": "osu",
-              "label": "怪しい メールの 中を 押す",
-              "icons": ["📧", "⚠️", "👆"]
-            },
-            {
-              "id": "kesu",
-              "label": "だまって 消す",
-              "icons": ["📧", "🤐", "🗑️"]
-            },
-            {
-              "id": "iu",
-              "label": "怪しい メールを すぐ 言う",
-              "icons": ["📧", "⚠️", "🗣️"]
-            }
-          ],
-          "answer": "iu"
-        }
-      },
-      {
-        "question": "お客さまの データは、どう しますか。",
-        "line": 5,
-        "picture": {
-          "options": [
-            {
-              "id": "mochidasu",
-              "label": "データを 外に 持って いく",
-              "image": "/img/words/mochidasu.webp"
-            },
-            {
-              "id": "dasanai",
-              "label": "データを 外に 出さない",
-              "icons": ["💾", "🏢", "🔒"]
-            },
-            {
-              "id": "okuru",
-              "label": "データを 友だちに 送る",
-              "icons": ["💾", "📨", "🧑‍🤝‍🧑"]
-            }
-          ],
-          "answer": "dasanai"
-        }
+        "question": "怪しい メールの リンクを 押しました。どう しますか。",
+        "options": [
+          {
+            "text": "パスワードを 変えてから、先輩に 言う。"
+          },
+          {
+            "text": "すぐ 先輩に 言う。",
+            "correct": true
+          },
+          {
+            "text": "自分で 調べて、だいじょうぶなら 言わない。"
+          }
+        ],
+        "ok": "正解です。早く 言うと、会社が すぐ 止められます。",
+        "ng": "不正解です。はじめに 言います。早いと、会社が すぐ 止められます。"
       }
-    ],
-    "actions": []
+    ]
   },
   "memo": {
     "id": "kiku-security-yakusoku",

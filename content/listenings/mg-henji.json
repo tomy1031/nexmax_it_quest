@@ -117,20 +117,7 @@
         "en": "paid leave"
       }
     ],
-    "questions": [
-      {
-        "question": "何を 先に 作りますか。",
-        "line": 3,
-        "picture": {
-          "options": [
-            { "id": "b", "label": "給与と 有給が 先", "icons": ["💰", "🌴", "🥇"] },
-            { "id": "a", "label": "シフトと 時間の 記録が 先", "icons": ["📅", "📒", "🥇"] },
-            { "id": "c", "label": "色が 先", "icons": ["🎨", "🥇"] }
-          ],
-          "answer": "a"
-        }
-      }
-    ],
+    "questions": [],
     "actions": []
   },
   "memo": {

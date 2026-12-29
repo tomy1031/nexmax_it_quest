@@ -103,7 +103,7 @@
     ],
     "questions": [
       {
-        "question": "あなたは、何を 作りますか。",
+        "question": "あなたは、今日 何を しますか。",
         "line": 4,
         "picture": {
           "options": [
