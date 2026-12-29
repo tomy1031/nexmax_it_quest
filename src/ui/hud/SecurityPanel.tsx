@@ -24,7 +24,7 @@ import { fill, t, type UiKey } from "@/lib/t";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
-import { Avatar } from "@/ui/hud/NMChat";
+import { Avatar } from "@/ui/hud/chat-parts";
 import { SecurityClickedPractice } from "@/ui/hud/SecurityClickedPractice";
 import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";

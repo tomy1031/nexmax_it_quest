@@ -371,11 +371,11 @@ export const nape = (t: Torso, skin: string, lift = 0.0048) =>
     color: skin,
   });
 /** むねの 上の はだ（前の 開いた 布の 下に しく。V の 形は 上の 布が 決める）。 */
-export const bib = (t: Torso, skin: string, from: number) =>
+export const bib = (t: Torso, skin: string, from: number, w = 0.05) =>
   flap(
     t,
-    (v) => [-0.05, lerp(from, 0.64, v)],
-    (v) => [0.05, lerp(from, 0.64, v)],
+    (v) => [-lerp(w, 0.05, v), lerp(from, 0.64, v)],
+    (v) => [lerp(w, 0.05, v), lerp(from, 0.64, v)],
     () => 0.0035,
     skin,
     6,
@@ -541,6 +541,18 @@ function scarf(t: Torso, color: string): BufferGeometry[] {
     ball([k.x, k.y, k.z], [0.0135, 0.0145, 0.0105], 9, 6, { color: tone(color, 1.1) }),
   ];
 }
+/** 丸い 首の インナー: えりは 無く、むねの 上で 丸く あく 白い ニット。from = 下の はし。 */
+const roundInner = (t: Torso, shirt: string, from: number) =>
+  grid(
+    (u, v) => {
+      const x = lerp(-0.054, 0.054, u);
+      const top = 0.553 + 0.056 * (Math.abs(x) / 0.054) ** 1.9;
+      return frontOf(t, x * lerp(0.06, 1, v ** 0.8), lerp(from, top, v), 0.0044);
+    },
+    10,
+    5,
+    { color: edged(shirt, 0.9, (_, v) => v > 0.999), rim: 0.005, rims: "v1", vs: cuts(5, 0.05) },
+  );
 /** シャツ・えり・首もと（suitNeck）。low = V の いちばん 下。 */
 function chest(a: PartArgs, low: number): BufferGeometry[] {
   const { t, shirt, tie, skin, neck: look } = a;
@@ -557,6 +569,13 @@ function chest(a: PartArgs, low: number): BufferGeometry[] {
         throat(t, skin, 0.546),
         ...openCollar(t, shirt),
         ...studs([0.52, 0.487]),
+      ];
+    case "inner":
+      return [
+        neck(t, skin),
+        nape(t, skin, 0.002),
+        bib(t, skin, 0.545, 0.024),
+        roundInner(t, shirt, low - 0.004),
       ];
     case "scarf":
       return [...base, ...scarf(t, tie), ...studs([0.525, 0.49])];

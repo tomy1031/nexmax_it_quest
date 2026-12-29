@@ -30,6 +30,13 @@ html[data-phone] .select-top-menu > button > :first-child {
   margin: 0;
   transform: none;
 }
+/* ふりがなの ある 名前（修了証）も、となりの 名前と 同じ 高さに そろえる */
+html[data-phone] .select-top-menu > button > :last-child:has(rt) {
+  margin-top: -0.45rem;
+}
+html[data-phone] .select-top-menu > button:has(rt) > :first-child {
+  transform: translateY(-0.28rem) scale(0.9);
+}
 html[data-shape="low"] .select-top-menu > button {
   font-size: 0.6875rem;
 }

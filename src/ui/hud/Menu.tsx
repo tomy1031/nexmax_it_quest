@@ -1,9 +1,7 @@
 import { LoadingStrip } from "@/ui/LoadingMeter";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useLocation } from "wouter";
 import { outfitEvent } from "@/lib/outfit";
-import { sceneDate } from "@/lib/season";
-import { dateLabel } from "@/lib/time-card";
 import { isStageHidden } from "@/app/stage-order";
 import { useWhyList } from "@/app/use-whys";
 import { useAppSettings } from "@/lib/app-settings";
@@ -17,6 +15,7 @@ import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
 import { EmojiPic } from "@/ui/EmojiPic";
 import { IconClose } from "@/ui/icons";
+import { APPS, MenuBook, type App, type AppId } from "@/ui/hud/MenuBook";
 import { NMChat } from "@/ui/hud/NMChat";
 import { useIssueNotices } from "@/lib/issue-notices";
 import { CommuteGuide } from "@/ui/hud/CommuteGuide";
@@ -35,62 +34,7 @@ import { IcocaPassImage } from "@/ui/IcocaPassImage";
 import { Certificate } from "@/ui/Certificate";
 import { InkanMark } from "@/ui/InkanMark";
 
-type View =
-  | "list"
-  | "nmchat"
-  | "routemap"
-  | "memo"
-  | "items"
-  | "tips"
-  | "words"
-  | "foods"
-  | "avatar"
-  | "certs"
-  | "marine";
-
-type App = {
-  id: Exclude<View, "list"> | "settings" | "quit";
-  label: UiKey;
-  /** public/img/ui/ の 絵。無い 物は emoji（絵の 表）で 出す。 */
-  img?: string;
-  emoji?: string;
-  color: string;
-  testid?: string;
-};
-
-/** スマホに ならぶ アプリ（左上から）。色は 4つの 組を くり返す。 */
-const APPS: readonly App[] = [
-  { id: "nmchat", label: "menu.nmchat", img: "menu-chat", color: "#7cc9c4", testid: "menu-nmchat" },
-  {
-    id: "routemap",
-    label: "nav.menu",
-    img: "menu-map",
-    color: "#f6c06a",
-    testid: "menu-navigation",
-  },
-  { id: "memo", label: "menu.memo", img: "menu-memo", color: "#9ccf8e" },
-  { id: "items", label: "menu.items", img: "menu-bag", color: "#f2a08f" },
-  { id: "tips", label: "menu.tips", img: "menu-tip", color: "#f2a08f", testid: "menu-tips" },
-  { id: "words", label: "menu.words", img: "menu-words", color: "#7cc9c4", testid: "menu-words" },
-  { id: "foods", label: "menu.foods", img: "menu-food", color: "#9ccf8e", testid: "menu-foods" },
-  {
-    id: "certs",
-    label: "certShelf.title",
-    img: "menu-cert",
-    color: "#f6c06a",
-    testid: "menu-certs",
-  },
-  { id: "marine", label: "menu.marine", emoji: "📋", color: "#7cc9c4", testid: "menu-marine" },
-  {
-    id: "avatar",
-    label: "menu.avatar",
-    img: "icon-avatar",
-    color: "#f6c06a",
-    testid: "menu-avatar",
-  },
-  { id: "settings", label: "menu.settings", emoji: "⚙️", color: "#b9d3da" },
-  { id: "quit", label: "menu.quit", img: "icon-flag", color: "#f8dccb" },
-];
+type View = "list" | Exclude<AppId, "settings" | "quit">;
 
 /** いつでも開けるメニュー（企画メモ「メニューから NMChat・路線図をいつでも確認可能に」）。 */
 export function Menu({
@@ -159,7 +103,7 @@ export function Menu({
     );
   }
 
-  const open = (app: View | "settings" | "quit") => {
+  const open = (app: AppId) => {
     if (app === "settings") setSettings(true);
     else if (app === "quit") navigate("/stages");
     else setView(app);
@@ -167,7 +111,11 @@ export function Menu({
   const closeButton = (
     <button
       type="button"
-      className={`close-round absolute z-10 ${view === "list" ? "-top-3 -right-3 max-sm:top-1 max-sm:right-1" : "-top-4 -right-3 max-sm:right-0"}`}
+      className={
+        view === "list"
+          ? "close-round mbook-close"
+          : "close-round absolute -top-4 -right-3 z-10 max-sm:right-0"
+      }
       onClick={back}
       aria-label={t("hud.close")}
       title={t("hud.close")}
@@ -179,7 +127,7 @@ export function Menu({
 
   return (
     <div
-      className="veil pointer-events-auto absolute inset-0 z-30 grid place-items-center overflow-hidden p-3"
+      className={`veil pointer-events-auto absolute inset-0 z-30 grid place-items-center overflow-hidden ${view === "list" ? "mbook-veil" : "p-3"}`}
       data-testid="menu"
     >
       {skipPending && <LoadingStrip />}
@@ -190,16 +138,17 @@ export function Menu({
         </div>
       )}
       {view === "list" ? (
-        // 会社の スマホ。上に 時計と 日付、下に アプリの アイコン
-        <div className="slide-up low:max-w-[46rem] relative flex max-h-full w-full max-w-[31rem] flex-col">
-          <div className="phone-body ui-pattern text-ink relative flex min-h-0 flex-col overflow-hidden">
-            <PhoneClock />
-            <div className="pretty-scroll min-h-0 flex-1 overflow-y-auto px-4 pt-2 pb-5 sm:px-5">
-              {skip && (
-                <div className="glass mb-4 flex flex-wrap items-center gap-2 rounded-3xl p-3">
+        <div className="mbook slide-up">
+          <MenuBook
+            marine={marineGot.length > 0}
+            unread={issueNoticeCount}
+            onOpen={open}
+            skip={
+              skip && (
+                <div className="mbook-skip">
                   <button
                     type="button"
-                    className="btn btn-sub"
+                    className="btn btn-sub shrink-0"
                     data-testid="skip-stage-experience"
                     disabled={skipPending}
                     onClick={() => void skipExperience()}
@@ -208,32 +157,13 @@ export function Menu({
                       text={t(skip === "later" ? "experience.later" : "experience.rainSkip")}
                     />
                   </button>
-                  <span className="text-sm font-bold" role="status">
+                  <span role="status">
                     <RubyText text={t(skipBlocked ? "experience.locked" : "experience.note")} />
                   </span>
                 </div>
-              )}
-              <div className="low:grid-cols-6 grid grid-cols-3 gap-x-1 gap-y-3 sm:grid-cols-4">
-                {/* お客さまの 資料（要求カード・要件定義書 など。作った あとで 出る） */}
-                {APPS.filter((a) => a.id !== "marine" || marineGot.length > 0).map((a) => (
-                  <AppIcon
-                    key={a.id}
-                    app={a}
-                    badge={a.id === "nmchat" && issueNoticeCount > 0 ? t("chat.unread") : undefined}
-                    onClick={() => open(a.id)}
-                  />
-                ))}
-              </div>
-              <p className="mt-3 rounded-2xl bg-white/65 px-3 pt-2 pb-1 text-center text-xs leading-relaxed font-bold">
-                <RubyText text={t("menu.quitNote")} />
-              </p>
-            </div>
-            {/* スマホの 下の 線 */}
-            <span
-              aria-hidden
-              className="mx-auto mb-2 h-1.5 w-28 shrink-0 rounded-full bg-[#35525e]/55"
-            />
-          </div>
+              )
+            }
+          />
           {closeButton}
         </div>
       ) : (
@@ -327,72 +257,6 @@ export function Menu({
         </div>
       )}
     </div>
-  );
-}
-
-/** スマホの 上の 段。時刻は この PC の 時計、日付は いま 遊んで いる 場面の 日。 */
-function PhoneClock() {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 10_000);
-    return () => window.clearInterval(id);
-  }, []);
-  return (
-    <div className="flex items-end justify-between gap-3 px-7 pt-4 pb-1 text-[#24434d]">
-      <span className="text-3xl leading-none font-black tabular-nums">
-        {now.getHours()}:{String(now.getMinutes()).padStart(2, "0")}
-      </span>
-      <h2 className="sr-only">{t("menu.title")}</h2>
-      <span className="pr-8 text-sm leading-none font-extrabold">
-        <RubyText text={dateLabel(sceneDate())} />
-      </span>
-    </div>
-  );
-}
-
-function AppPic({ app, className }: { app: App; className: string }) {
-  return app.img ? (
-    <img
-      src={`${import.meta.env.BASE_URL}img/ui/${app.img}.webp`}
-      alt=""
-      className={`${className} object-contain`}
-    />
-  ) : (
-    <span aria-hidden className="text-[2.6rem] leading-none">
-      <EmojiPic ch={app.emoji ?? "⭐"} />
-    </span>
-  );
-}
-
-function AppIcon({
-  app,
-  onClick,
-  badge,
-}: {
-  app: App;
-  onClick: () => void;
-  /** 角の 赤い 札（未読の 知らせ）。 */
-  badge?: string;
-}) {
-  return (
-    <button
-      type="button"
-      className="text-ink relative flex cursor-pointer flex-col items-center gap-1.5 rounded-3xl px-0.5 pt-1.5 pb-1 text-center text-sm leading-snug font-extrabold"
-      onClick={onClick}
-      data-testid={app.testid}
-    >
-      <span className="app-tile" style={{ "--app": app.color } as React.CSSProperties}>
-        <AppPic app={app} className="h-12 w-12" />
-      </span>
-      {badge && (
-        <span className="tag tag-coral absolute top-0 right-1" data-testid="menu-nmchat-badge">
-          <RubyText text={badge} />
-        </span>
-      )}
-      <span>
-        <RubyText text={t(app.label)} />
-      </span>
-    </button>
   );
 }
 

@@ -1331,19 +1331,6 @@
       "h": 1800,
       "ref": "public/img/title/title.webp",
       "prompt": "A tall vertical key picture for the opening screen of a cheerful learning game, the portrait version of the attached reference picture: the same sunny plaza of a bright near-future Japanese campus, the same soft 3D-cartoon rendering, the same blue sky, warm light and pale lavender shadows. Only the central vertical strip, 768 wide by 1536 tall, is used, so keep everything important inside it. The hero is exactly the same small white and light-blue robot mascot as in the reference picture, same head, same face, same crown-like mark on the chest, same proportions, floating and pointing up to the left with an open happy smile; the whole body is visible, no part cut off, about half as wide as the strip, and the middle of its body sits at 50 percent of the height. Layout from top to bottom: the top 34 percent is calm open blue sky with a few small soft clouds and a thin fringe of fresh green leaves along the very top edge, so that a wide logo can be placed over it; between 40 and 64 percent the mascot, with a snow-capped mountain, round green trees, a round stone fountain and a white rounded building with hanging flowers behind it; the bottom 34 percent is a calm open floor of pale stone tiles in soft perspective with gentle leaf shadows, so that three large buttons can be placed over it, and only at the very bottom edge a low bed of white and yellow flowers. The picture must still look good when the top 8 percent and the bottom 8 percent are cut off, because phones have different heights. Clear, fresh, inviting, high detail around the mascot and simple shapes where the logo and the buttons go. No people, no buttons, no logo, no text, no letters, no numbers, no brand marks, no signs with writing, no watermark."
-    },
-    {
-      "id": "yamamoto",
-      "group": "アバター",
-      "name": "山本社長（Aoba）の顔",
-      "where": "会話のわく・チャット・聞く練習",
-      "file": "public/img/people/yamamoto.webp",
-      "kind": "portrait",
-      "gen": "1024x1024",
-      "w": 512,
-      "h": 512,
-      "ref": "public/img/people/hendy.webp",
-      "prompt": "A Japanese woman in her early forties, president of a matcha cafe company. Short neat dark brown bob hair with a soft fringe. Calm, friendly, confident smile, lively open eyes. Deep-green tailored jacket over a white open-collar blouse, a small plain leaf-shaped pin on the lapel. Bust portrait, facing very slightly to the left, the whole head inside the picture with a small margin above the hair, plain soft cream background."
     }
   ]
 }

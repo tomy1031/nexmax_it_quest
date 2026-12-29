@@ -216,9 +216,86 @@ test("ステージの 中の セリフ・選択肢・判定・パネルは、ど
   await put({ panel: { id: "mail", mode: "kouho" } });
   await expect(page.getByTestId("mail")).toBeVisible();
   await fits(page, "メール", { whole: ["mail"], press: small }, SIZES);
+  // チャンネルが いちばん 多い とき（列は 折り返さずに 横へ 動く）
+  await page.evaluate(async () => {
+    const path = "/src/lib/store.ts";
+    const { useGame } = await import(/* @vite-ignore */ path);
+    const ids = ["stage1", "stage2", "stage3", "shogai", "youken", "card"];
+    useGame.setState({ stages: Object.fromEntries(ids.map((id) => [id, {}])) });
+  });
+  await put({ panel: { id: "nmchat", mode: "aoba-support" } });
+  await expect(page.getByTestId("channel-aoba-support")).toBeVisible();
+  await expect(page.getByTestId("channel-mg-project")).toBeAttached();
+  await fits(
+    page,
+    "NMChat（読む 前）",
+    { whole: ["nmchat"], press: [...small, "channel-aoba-support", "nmchat-open-required"] },
+    SIZES,
+  );
+  await page.getByTestId("nmchat-open-required").click();
+  await fits(
+    page,
+    "NMChat（読む）",
+    { whole: ["nmchat"], press: [...small, "channel-aoba-support", "nmchat-close"] },
+    SIZES,
+  );
+  // スタンプも 指で 押す（下の ほうで 押しても、選ぶ 列が 見える 所に 出る）
+  const stamp = page.getByTestId("chat-stamp-add").last();
+  for (const [width, height] of SIZES) {
+    await page.setViewportSize({ width: width!, height: height! });
+    await stamp.click();
+    const pick = page.getByTestId("chat-stamp-pick").last();
+    await expect(pick).toBeInViewport({ ratio: 1 });
+    for (const x of [stamp, pick])
+      expect((await x.boundingBox())!.height, `スタンプ ${width}x${height}`).toBeGreaterThan(
+        FINGER - 1,
+      );
+    await stamp.click();
+  }
   await put({});
   await page.getByTestId("hud-menu").click();
-  await fits(page, "メニュー", { whole: ["menu"], press: ["menu-close"] }, SIZES);
+  const cards = ["nmchat", "navigation", "tips", "words", "foods", "certs", "avatar", "quit"];
+  await fits(
+    page,
+    "メニュー",
+    { whole: ["menu"], press: ["menu-close", ...cards.map((id) => `menu-${id}`)] },
+    SIZES,
+  );
+});
+
+test("「この 体験は あとで」が ある ときも、メニューの カードは 全部 1画面に 入る", async ({
+  page,
+}) => {
+  test.setTimeout(3 * 60 * 1000);
+  await ready(page);
+  await page.goto("/stage/konbini?fast=1");
+  await expect(page.getByTestId("hud-menu")).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId("loading-cover")).toHaveCount(0, { timeout: 60_000 });
+  await page.getByTestId("hud-menu").click();
+  await expect(page.getByTestId("skip-stage-experience")).toBeVisible();
+  const cards = ["nmchat", "navigation", "tips", "words", "foods", "certs", "avatar", "quit"].map(
+    (id) => `menu-${id}`,
+  );
+  await fits(
+    page,
+    "メニュー（あとで）",
+    { whole: ["menu"], press: ["menu-close", "skip-stage-experience", ...cards] },
+    SIZES,
+  );
+  for (const [width, height] of SIZES) {
+    await page.setViewportSize({ width: width!, height: height! });
+    const cut = () =>
+      page.evaluate((ids) => {
+        const box = document.querySelector(".mbook-pages")!.getBoundingClientRect();
+        return ids.filter((id) => {
+          const r = document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect();
+          return r.bottom > box.bottom + 1 || r.top < box.top - 1;
+        });
+      }, cards);
+    await expect
+      .poll(cut, { message: `動かさないと 見えない カード ${width}x${height}` })
+      .toEqual([]);
+  }
 });
 
 test("聞く 練習の「はじめる」「問題へ」「つぎへ」は、低い スマホでも 画面の 中に ある", async ({

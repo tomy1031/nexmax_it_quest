@@ -21,7 +21,7 @@ export const PARTS = {
   hairStyle: kind("avatar.hairStyle", "avatar.hs", {
     short:
       "model spiky side buzz center shichisan allback twoblock mash pixie messy swirl quiff bowl fluffy",
-    medium: "bob wavy wolf tucked lob perm clipbob curtain microbob shaggy",
+    medium: "bob wavy wolf tucked lob perm clipbob curtain microbob shaggy sidebob",
     long: "long hime longwave headband halfup sidelong",
     updo: "ponytail twin bun braid twinbun sidetail lowpony osage topknot budtail crown lowpuff highpony lowbuns fishtail ringlet messybun",
     unique: "curly mohawk afro wolf swirl twinbun catbuns ringlet fluffy",
@@ -49,7 +49,7 @@ export const PARTS = {
     "none",
   ),
   suitStyle: kind("avatar.part.suitStyle", "avatar.ss", { all: "single double three noCollar" }),
-  suitNeck: kind("avatar.part.suitNeck", "avatar.sn", { all: "tie ribbon open scarf" }),
+  suitNeck: kind("avatar.part.suitNeck", "avatar.sn", { all: "tie ribbon open scarf inner" }),
   bottomStyle: kind("avatar.part.bottomStyle", "avatar.bs", {
     pants: "slim jeans wide cargo jogger shorts",
     skirts: "flare pleat tight long",

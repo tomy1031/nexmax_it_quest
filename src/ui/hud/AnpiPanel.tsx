@@ -4,10 +4,9 @@ import { ANPI_MISS_KEY, anpiMiss, type AnpiMiss } from "@/lib/anpi";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
-import { Avatar } from "@/ui/hud/NMChat";
+import { ChatRow, ChatSide } from "@/ui/hud/chat-parts";
 import { RubyText } from "@/ui/RubyText";
 
-const BASE = import.meta.env.BASE_URL;
 /** メッセージの 時こく（3D の スマホの 時こく 14:05 の あと）。 */
 const BOT_TIME = "14:18";
 const ME_TIME = "14:21";
@@ -49,28 +48,23 @@ export function AnpiPanel({ onDone }: { onDone: () => void }) {
       data-testid="anpi"
       data-state={sent ? "sent" : "write"}
     >
-      {/* NMChat と 同じ ティールの 横の 帯 */}
-      <aside className="hidden w-52 shrink-0 flex-col gap-1.5 bg-[linear-gradient(180deg,#2f8f9b_0%,#1f7a86_100%)] p-3.5 text-white sm:flex">
-        <p className="mb-1 flex items-center gap-2 pb-2.5 text-lg font-black tracking-wide">
-          <img
-            src={`${BASE}img/ui/menu-chat.webp`}
-            alt=""
-            className="h-7 w-7 object-contain drop-shadow-[var(--lift-s)]"
-          />
+      {/* NMChat と 同じ 左の 列 */}
+      <ChatSide className="hidden w-52 shrink-0 flex-col gap-1.5 px-2.5 py-3.5 sm:flex">
+        <p className="mb-1 border-b-2 border-white/15 px-2 pb-2.5 text-xl font-black tracking-wide">
           <RubyText text={t("chat.title")} />
         </p>
-        <p className="px-2 pt-1 text-sm font-extrabold tracking-wider text-white/90">
+        <p className="px-2 pt-1 text-sm font-bold text-white/85">
           <RubyText text={t("chat.channels")} />
         </p>
-        <p className="flex items-center justify-between rounded-2xl bg-white/30 px-3 py-2.5 text-base font-extrabold shadow-[inset_0_2px_0_rgba(255,255,255,0.45)] ring-1 ring-white/55">
+        <p className="flex items-center justify-between rounded-lg bg-white px-3 py-2 text-base font-extrabold text-[#17414a]">
           <span>
             # <RubyText text={t("anpi.channel")} />
           </span>
-          {!sent && <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-[#f26476]" />}
+          {!sent && <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-[#d9485a]" />}
         </p>
-      </aside>
+      </ChatSide>
 
-      <section className="flex min-w-0 flex-1 flex-col">
+      <section className="flex min-w-0 flex-1 flex-col bg-white">
         <header className="flex items-center gap-3 bg-[#dcefe4] px-5 pt-3 pb-2">
           <span
             aria-hidden
@@ -85,26 +79,26 @@ export function AnpiPanel({ onDone }: { onDone: () => void }) {
 
         <div className="pretty-scroll min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-4">
           {/* 総務部からの 安否確認 */}
-          <Bubble name={t("anpi.bot")} time={BOT_TIME} icon="bot">
-            <p className="font-extrabold text-[#b03a2e]">
+          <ChatRow who="bot" icon={BOT_ICON} name={t("anpi.bot")} time={BOT_TIME}>
+            <p className="text-xl leading-[2] font-extrabold text-[#b03a2e]">
               <RubyText text={t("anpi.botMsg1")} />
             </p>
-            <p>
+            <p className="text-xl leading-[2] font-bold">
               <RubyText text={t("anpi.botMsg2")} />
             </p>
-          </Bubble>
+          </ChatRow>
           {sent && (
             <>
-              <Bubble name={nickname} time={ME_TIME} icon="me" mine>
-                <p data-testid="anpi-sent">
+              <ChatRow who="me" name={nickname} time={ME_TIME}>
+                <p className="text-xl leading-[2] font-bold" data-testid="anpi-sent">
                   <RubyText text={sent} />
                 </p>
-              </Bubble>
-              <Bubble name={t("anpi.bot")} time={ME_TIME} icon="bot">
-                <p>
+              </ChatRow>
+              <ChatRow who="bot" icon={BOT_ICON} name={t("anpi.bot")} time={ME_TIME} pop>
+                <p className="text-xl leading-[2] font-bold">
                   <RubyText text={t("anpi.reply")} />
                 </p>
-              </Bubble>
+              </ChatRow>
             </>
           )}
         </div>
@@ -183,44 +177,12 @@ export function AnpiPanel({ onDone }: { onDone: () => void }) {
   );
 }
 
-function Bubble({
-  name,
-  time,
-  icon,
-  mine = false,
-  children,
-}: {
-  name: string;
-  time: string;
-  icon: "bot" | "me";
-  mine?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className={`mb-4 flex items-start gap-3 ${mine ? "flex-row-reverse" : ""}`}>
-      {icon === "me" ? (
-        <Avatar who="me" />
-      ) : (
-        <span
-          aria-hidden
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#2f7d5b] text-xl font-black text-white"
-        >
-          ✓
-        </span>
-      )}
-      <div
-        className={`max-w-[84%] min-w-0 rounded-[1.5rem] px-5 py-2.5 text-xl leading-[2] font-bold shadow-[var(--lift-s)] ${
-          mine ? "rounded-tr-md bg-[#d3f0df]" : "rounded-tl-md bg-white"
-        }`}
-      >
-        <p className="mb-0.5 flex items-baseline gap-2">
-          <span className="text-sm font-extrabold text-[#2e6c78]">
-            <RubyText text={name} />
-          </span>
-          <span className="text-cocoa/65 text-sm font-bold">{time}</span>
-        </p>
-        {children}
-      </div>
-    </div>
-  );
-}
+/** 総務部の お知らせの 印（顔の 絵の 代わり）。 */
+const BOT_ICON = (
+  <span
+    aria-hidden
+    className="phone:h-10 phone:w-10 grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#2f7d5b] text-xl font-black text-white"
+  >
+    ✓
+  </span>
+);
