@@ -34,7 +34,7 @@ import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { GhBranches, GhComment, GhTopBar } from "@/ui/hud/GitHubParts";
 import { HintLadder } from "@/ui/hud/HintLadder";
-import { Avatar } from "@/ui/hud/NMChat";
+import { Avatar } from "@/ui/hud/chat-parts";
 import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
 import { EmojiPic, EmojiText } from "@/ui/EmojiPic";

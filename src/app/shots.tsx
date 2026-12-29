@@ -776,26 +776,10 @@ SHOTS["mae-no-seki"] = {
 /* ここから ステージ2・ヘンディさんのお話の 仮の絵（Codex の絵が届いたら 同じ名前で置きかえる）。
  * 豆知識でない絵の保存先と大きさは scripts/shot-outputs.json に書く。 */
 
-/** 山本社長（Aoba の社長）の見た目。content/characters.json の look に そのまま写せる形。 */
-export const YAMAMOTO_LOOK: AvatarConfig = {
-  outfit: "suit",
-  figure: "f",
-  bottom: "skirt",
-  skin: "#f1c9a5",
-  hair: "#3b2a20",
-  hairStyle: "bob",
-  glasses: false,
-  height: 162,
-  eyes: "lashes",
-  mouth: "smile",
-  blush: true,
-  suit: "#2f5d50",
-  shirt: "#ffffff",
-  tie: "#9cc9a8",
-  coat: "#2f5d50",
-  pants: "#2f5d50",
-  bag: false,
-  accessory: "none",
+/** 山本社長（Aoba の社長）。見た目は content/characters.json の yamamoto。 */
+const YAMAMOTO_LOOK: AvatarConfig = {
+  ...DEFAULT_AVATAR,
+  ...(charactersJson.characters.find((c) => c.id === "yamamoto")?.look as Partial<AvatarConfig>),
 };
 
 /** 松井社長（ネクストメイクの社長。架空の人）。見た目は content/characters.json の matsui。 */
@@ -1299,34 +1283,22 @@ function DottedArc({
 
 /** 豆知識「聞かないと わからない」: 会議の机で、お客さん（山本社長）に 新しい社員が 手を上げて 聞く。 */
 SHOTS["kikanai-to"] = {
-  camera: { pos: [0, 1.2, 2.7], look: [0, 0.85, 0], fov: 40 },
+  camera: { pos: [0, 1.3, 2.9], look: [0, 0.93, 0], fov: 40 },
   light: "room",
   scene: () => (
     <>
-      <Prop url="home/coffee-table" position={[0, 0, 0]} scale={[1.2, 1.05, 1.3]} />
-      <Prop url="office/seminar-chair" position={[-0.72, 0, 0]} rotationY={Math.PI / 2} />
-      <Prop url="office/seminar-chair" position={[0.72, 0, 0]} rotationY={-Math.PI / 2} />
-      <group position={[0.68, 0, 0]} rotation={[0, -Math.PI / 2 + 0.5, 0]}>
+      <Prop url="home/coffee-table" position={[0, 0, 0]} scale={[0.92, 1.45, 1.3]} />
+      <Prop url="office/seminar-chair" position={[-0.8, 0, 0]} rotationY={Math.PI / 2} />
+      <Prop url="office/seminar-chair" position={[0.8, 0, 0]} rotationY={-Math.PI / 2} />
+      <group position={[0.74, 0.15, 0]} rotation={[0, -Math.PI / 2 + 0.5, 0]}>
         <Chibi config={YAMAMOTO_LOOK} motion="sitting" seated expression="normal" />
       </group>
-      <group position={[-0.68, 0, 0]} rotation={[0, Math.PI / 2 - 0.5, 0]}>
+      <group position={[-0.74, 0.15, 0]} rotation={[0, Math.PI / 2 - 0.5, 0]}>
         <Chibi config={NEWBIE} motion="raise" seated expression="happy" />
       </group>
-      <ThoughtBubble position={[0.45, 1.5, 0.1]} />
-      <DottedArc from={[-0.45, 1.0, 0.35]} to={[0.05, 1.45, 0.2]} />
+      <ThoughtBubble position={[0.5, 1.6, 0.1]} />
+      <DottedArc from={[-0.42, 1.3, 0.35]} to={[0.08, 1.58, 0.2]} />
     </>
-  ),
-};
-
-/** 山本社長の顔（セリフの枠・会話の所）。頭と肩。 */
-SHOTS.yamamoto = {
-  camera: { pos: [0, 0.84, 2.0], look: [0, 0.8, 0], fov: 30 },
-  light: "day",
-  bg: "#fdf6ea",
-  scene: () => (
-    <group rotation={[0, -0.3, 0]}>
-      <Chibi config={YAMAMOTO_LOOK} phase={0.2} />
-    </group>
   ),
 };
 

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { useGame } from "@/lib/store";
 import { fill, t, type UiKey } from "@/lib/t";
 import { GlossText } from "@/ui/GlossText";
-import { Avatar } from "@/ui/hud/NMChat";
+import { Avatar } from "@/ui/hud/chat-parts";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 

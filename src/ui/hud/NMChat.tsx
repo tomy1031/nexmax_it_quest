@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import chatJson from "@content/nmchat.json";
 import type { ChatFile } from "@/content/schema";
 import { stopSpeak } from "@/lib/speak";
@@ -6,12 +6,12 @@ import { useGame } from "@/lib/store";
 import { usePlay } from "@/stages/play-store";
 import { dateJa, fill, t, type UiKey } from "@/lib/t";
 import { gameDate } from "@/lib/season";
+import { useView } from "@/lib/viewport";
 import { questEvents } from "@/stages/events";
 import { GlossText } from "@/ui/GlossText";
-import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
+import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
-import { SpeakButton } from "@/ui/SpeakButton";
-import { useAvatarPortrait } from "@/ui/use-photo";
+import { Avatar, ChatLine, ChatRow, ChatSide, Stamps } from "@/ui/hud/chat-parts";
 import { RenrakuPostBox } from "@/ui/hud/RenrakuPost";
 import { renrakuItem, useRenraku } from "@/lib/renraku";
 import { useIssueNotices } from "@/lib/issue-notices";
@@ -80,6 +80,20 @@ export function NMChat({
       focusMessage.current = false;
     }
   }, [channel]);
+  // チャンネルの 列が 長い ときは、開いて いる（まだなら 読む）チャンネルが 見える 所まで 動かす（画面の 向きを 変えた ときも）
+  const nav = useRef<HTMLElement>(null);
+  const shown = channel ?? must;
+  const { shape } = useView();
+  useEffect(() => {
+    const box = nav.current;
+    const b = box?.querySelector<HTMLElement>(`[data-testid="channel-${shown}"]`);
+    if (!box || !b) return;
+    const [at, all] = [b.getBoundingClientRect(), box.getBoundingClientRect()];
+    if (at.left < all.left || at.right > all.right)
+      box.scrollLeft += at.left - all.left - (all.width - at.width) / 2;
+    if (at.top < all.top || at.bottom > all.bottom)
+      box.scrollTop += at.top - all.top - (all.height - at.height) / 2;
+  }, [shown, shape]);
   // 送った あと、返事を 1つずつ 出し、最後に リアクションを 付けて「とじる」を 出す
   useEffect(() => {
     if (!sent || !postItem || !post) return;
@@ -110,6 +124,9 @@ export function NMChat({
       box?.scrollTo?.({ top: box.scrollHeight, behavior: "smooth" });
   }, [sent, shownReplies, reacted]);
   const current = channels.find((c) => c.id === channel);
+  /** はじめて 読む お知らせ（上に「未読」の 線を 出す）。 */
+  const fresh = mode === "onboarding" && !postItem;
+  const members = [...new Set(["hendy", ...(current?.messages ?? []).map((m) => m.from), "me"])];
   const mustName = channels.find((c) => c.id === must)?.name ?? must;
   const showReadHint = mode === "onboarding" && !postItem && !read;
   const vars = { nickname, date: dateJa(gameDate()) };
@@ -126,33 +143,42 @@ export function NMChat({
   return (
     <div
       // メニューの 中では、外の わくが もう あるので、ふちと かげを 付けない
-      className={`text-ink low:flex-row flex w-full max-w-full min-w-0 flex-col overflow-hidden rounded-[var(--r-card)] sm:flex-row ${mode === "view" ? "phone:h-[calc(var(--app-h)-8rem)] low:h-[calc(var(--app-h)-5rem)] h-[min(calc(84dvh-4.5rem),640px)] bg-[#fffef9]" : "phone:h-[min(var(--panel-h),700px)] h-[min(84dvh,var(--panel-h),700px)] border-4 border-white bg-[var(--paper)] shadow-[var(--lift)]"}`}
+      // contain: チャンネルが 多い ときも、折り返さない 列の 長さで 板が 画面より 広く ならない ように
+      className={`text-ink low:flex-row flex w-full max-w-full min-w-0 flex-col overflow-hidden rounded-[1.25rem] bg-white contain-inline-size sm:flex-row ${mode === "view" ? "phone:h-[calc(var(--app-h)-8rem)] low:h-[calc(var(--app-h)-5rem)] h-[min(calc(84dvh-4.5rem),640px)]" : "phone:h-[min(var(--panel-h),700px)] h-[min(84dvh,var(--panel-h),700px)] shadow-[var(--lift)]"}`}
       data-testid="nmchat"
     >
-      {/* 左の 部屋の 列（明るい ミント。いまの 部屋だけ 濃い 札） */}
-      <aside className="low:w-60 low:p-2 flex min-h-0 min-w-0 shrink-0 flex-col gap-1 p-2 text-[#17545f] [background:radial-gradient(rgb(255_255_255/0.55)_2px,transparent_2.6px)_0_0/22px_22px,#cfeae4] sm:w-60 sm:gap-1.5 sm:p-3.5">
-        <div className="flex items-center justify-between sm:mb-1 sm:pb-2.5">
-          <p className="flex items-center gap-2 text-lg font-black tracking-wide">
-            <img
-              src={`${BASE}img/ui/menu-chat.webp`}
-              alt=""
-              className="h-7 w-7 object-contain drop-shadow-xs"
-            />
+      {/* いちばん 左の 細い 列: 会社の 印と、自分（オンラインの 点）。広い 画面だけ */}
+      <div
+        aria-hidden
+        className="low:hidden hidden w-[4.25rem] shrink-0 flex-col items-center justify-between bg-[#174650] py-3.5 sm:flex"
+      >
+        <span className="grid h-11 w-11 place-items-center rounded-xl bg-white">
+          <img src={`${BASE}img/ui/menu-chat.webp`} alt="" className="h-8 w-8 object-contain" />
+        </span>
+        <span className="relative">
+          <Avatar who="me" square />
+          <span className="absolute -right-1 -bottom-1 h-4 w-4 rounded-full border-[3px] border-[#174650] bg-[#5fd08f]" />
+        </span>
+      </div>
+      {/* 左の 列（濃い 地に「# チャンネル」。いま 開いて いる 所だけ 白い 札） */}
+      <ChatSide className="low:w-[17rem] low:p-2 flex min-h-0 min-w-0 shrink-0 flex-col gap-1 p-2 sm:w-60 sm:gap-1.5 sm:px-2.5 sm:py-3.5">
+        <div className="flex items-center gap-2 px-2 sm:mb-1 sm:border-b-2 sm:border-white/15 sm:pb-2.5">
+          <img
+            src={`${BASE}img/ui/menu-chat.webp`}
+            alt=""
+            className="low:block h-7 w-7 object-contain sm:hidden"
+          />
+          <p className="text-lg font-black tracking-wide sm:text-xl">
             <RubyText text={t("chat.title")} />
           </p>
-          <span
-            aria-hidden
-            className="grid h-8 w-8 place-items-center rounded-full bg-white/80 text-lg"
-          >
-            <EmojiPic ch="✏️" />
-          </span>
         </div>
-        <p className="hidden px-2 pt-1 text-xs font-extrabold tracking-wider text-[#17545f] sm:block">
+        <p className="hidden px-2 pt-1 text-sm font-bold text-white/85 sm:block">
           <RubyText text={t("chat.channels")} />
         </p>
         {/* せまい 画面: 部屋が 少ない 間は 折って 全部 見せる。多い ときは 横に 動かす */}
         <nav
-          className={`pretty-scroll low:min-h-0 low:flex-col low:flex-nowrap low:overflow-x-hidden low:overflow-y-auto flex gap-1.5 px-1 py-1 sm:min-h-0 sm:flex-col sm:flex-nowrap sm:gap-1.5 sm:overflow-x-hidden sm:overflow-y-auto ${channels.length <= 4 ? "flex-wrap" : "overflow-x-auto"}`}
+          ref={nav}
+          className={`pretty-scroll low:min-h-0 low:flex-col low:flex-nowrap low:overflow-x-hidden low:overflow-y-auto flex gap-1.5 px-1 py-1 sm:min-h-0 sm:flex-col sm:flex-nowrap sm:gap-0.5 sm:overflow-x-hidden sm:overflow-y-auto ${channels.length <= 4 ? "flex-wrap" : "overflow-x-auto"}`}
           aria-label={t("chat.channels")}
         >
           {channels.map((c) => {
@@ -164,14 +190,17 @@ export function NMChat({
                 type="button"
                 onClick={() => open(c.id)}
                 aria-current={active ? "true" : undefined}
-                className={`low:text-base flex min-h-11 shrink-0 items-center justify-between gap-1.5 rounded-full px-3 py-2 text-left text-sm font-extrabold transition sm:px-3.5 sm:text-[1.0625rem] ${
+                className={`low:text-base flex min-h-11 shrink-0 items-center justify-between gap-1.5 rounded-lg px-3 py-1.5 text-left text-sm transition sm:text-[1.0625rem] ${
                   active
-                    ? "bg-[var(--c-teal)] text-white shadow-[0_3px_0_rgb(20_84_94/0.35)]"
-                    : "bg-white/55 hover:bg-white"
-                } ${unread ? "outline-3 outline-[#f2c14e]" : ""}`}
+                    ? "bg-white font-extrabold text-[#17414a]"
+                    : `${unread ? "font-black" : "font-bold text-white/90"} hover:bg-white/15`
+                } ${unread ? "outline-3 -outline-offset-3 outline-[#f2c14e]" : ""}`}
                 data-testid={`channel-${c.id}`}
               >
-                <span className="truncate"># {c.name}</span>
+                <span className="truncate">
+                  <span className="mr-1.5 opacity-75">#</span>
+                  {c.name}
+                </span>
                 {unread && (
                   <span className="tag tag-coral shrink-0">
                     <RubyText text={t("chat.unread")} />
@@ -181,10 +210,10 @@ export function NMChat({
             );
           })}
         </nav>
-      </aside>
+      </ChatSide>
       {/* スマホで 書く ときは、読む 文と 書く 所を 1まいの 紙として 動かす（2つに 分けると、読む 文が 1行も 見えない） */}
       <section
-        className={`relative flex min-h-0 min-w-0 flex-1 flex-col bg-[#fffef9] ${postItem ? "phone:overflow-y-auto" : ""}`}
+        className={`relative flex min-h-0 min-w-0 flex-1 flex-col bg-white ${postItem ? "phone:overflow-y-auto" : ""}`}
       >
         {mode === "view" && issueNotices.length > 0 && (
           <ul
@@ -225,7 +254,7 @@ export function NMChat({
             className={
               current
                 ? "flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-[#fff0bd] px-3 py-2 text-center text-lg font-extrabold text-[#61431c] sm:px-5"
-                : `flex min-h-0 flex-1 flex-col items-center justify-center gap-5 p-4 text-xl font-extrabold sm:text-2xl ${ROOM_BG}`
+                : `flex min-h-0 flex-1 flex-col items-center justify-center gap-5 p-4 text-xl font-extrabold sm:text-2xl`
             }
             data-testid="nmchat-read-hint"
           >
@@ -253,29 +282,37 @@ export function NMChat({
         )}
         {current ? (
           <>
-            <header className="flex items-center justify-between gap-3 bg-[var(--paper)] px-3 py-2 shadow-[0_3px_10px_rgb(84_66_130/0.08)] sm:px-5 sm:py-2.5">
+            <header className="flex items-center justify-between gap-3 border-b-2 border-[#ece6d8] px-3 py-2 sm:px-5">
               <div className="min-w-0">
                 <h3
                   ref={heading}
                   tabIndex={-1}
-                  className="flex items-center gap-2 text-lg font-black text-[#1a6b76] sm:text-2xl"
+                  className="truncate text-xl font-black outline-none sm:text-2xl"
                 >
-                  <span aria-hidden className="text-3xl leading-none">
-                    <EmojiPic ch="💬" />
-                  </span>
-                  <span>
-                    <RubyText text={t("chat.title")} /> — #{current.name}
-                  </span>
+                  <span className="mr-1 opacity-60">#</span>
+                  {current.name}
                 </h3>
                 <p className="text-cocoa truncate text-sm font-bold">
                   <RubyText text={fill(current.topic, vars)} />
                 </p>
               </div>
+              {/* この チャンネルに いる 人 */}
+              <span
+                aria-hidden
+                className="low:hidden flex shrink-0 items-center gap-1.5 rounded-lg border-2 border-[#ece6d8] px-2 py-1 text-base font-extrabold"
+              >
+                <span className="flex -space-x-1.5">
+                  {members.slice(0, 3).map((who) => (
+                    <Avatar key={who} who={who} small square />
+                  ))}
+                </span>
+                {members.length}
+              </span>
             </header>
             {/* 文が多いときは、この中だけが動く。下につづきがあるときは「▼」を出す */}
             <div
               key={current.id}
-              className={`pretty-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#fffef9] px-3 pt-3 pb-14 sm:px-5 sm:pt-4 ${postItem ? "phone:flex-none phone:overflow-visible phone:pb-2" : ""}`}
+              className={`pretty-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-2 pb-14 sm:px-5 ${postItem ? "phone:flex-none phone:overflow-visible phone:pb-2" : ""}`}
               onScroll={(e) => {
                 const el = e.currentTarget;
                 setMoreBelow(el.scrollTop + el.clientHeight < el.scrollHeight - 8);
@@ -293,53 +330,47 @@ export function NMChat({
                   </NexmaxSays>
                 </div>
               )}
+              {fresh && current.id === must && current.messages.length > 0 && (
+                <ChatLine kind="new">
+                  <RubyText text={t("chat.unread")} />
+                </ChatLine>
+              )}
               {current.messages.map((m, i) => {
-                const isMe = m.from === "me";
                 const filledLines = m.lines.map((l) => fill(l, vars));
-                const fullText = filledLines.join(" ");
+                // 「8/2 10:40」の ように 日が 付いて いる ときは、日が かわる 所に 線を 出す
+                const [time, day] = m.time.split(" ").reverse() as [string, string?];
+                const newDay = day && !current.messages[i - 1]?.time.startsWith(`${day} `);
+                const [month, date] = (day ?? "").split("/");
                 return (
-                  <div
-                    key={i}
-                    className={`mb-4 flex items-start gap-3 ${isMe ? "flex-row-reverse" : ""}`}
-                  >
-                    <Avatar who={m.from} />
-                    <div
-                      className={`phone:px-3.5 max-w-[84%] min-w-0 rounded-[1.4rem] px-5 py-3 ${
-                        isMe ? "rounded-tr-md bg-[#d3f0e4]" : "rounded-tl-md bg-[#f7eedb]"
-                      }`}
+                  <Fragment key={i}>
+                    {newDay && (
+                      <ChatLine kind="day">
+                        <RubyText text={t("nittei.md", { m: month!, d: date! })} />
+                      </ChatLine>
+                    )}
+                    <ChatRow
+                      who={m.from}
+                      name={m.from === "me" ? nickname || t("ticket.you") : chatName(m.from)}
+                      time={time}
+                      speak={filledLines.join(" ")}
+                      speakTestid={`nmchat-speak-${i}`}
+                      foot={<Stamps id={`${current.id}:${i}`} />}
                     >
-                      <div className="mb-0.5 flex items-center justify-between gap-2">
-                        <p className="flex items-baseline gap-2">
-                          <span className="text-base font-extrabold text-[#1a6b76]">
-                            <RubyText text={chatName(m.from)} />
-                          </span>
-                          <span className="text-cocoa/65 text-xs font-bold">{m.time}</span>
-                        </p>
-                        <SpeakButton
-                          text={fullText}
-                          who={m.from}
-                          variant="icon"
-                          testid={`nmchat-speak-${i}`}
-                        />
-                      </div>
-                      {filledLines.map((l, j) => {
+                      {filledLines.map((l, j) => (
                         // 大事な こと（■ の 行: 日時・場所・駅・服・着く 時間）は 色を つける
-                        const isKeyPoint = l.startsWith("■");
-                        return (
-                          <p
-                            key={j}
-                            className={`leading-[2.05] break-words ${
-                              isKeyPoint
-                                ? "my-1 rounded-[0.8rem] bg-[#fff0bd] px-3 pt-2 text-base font-extrabold text-[#8a3b0c] sm:text-lg"
-                                : "text-base font-medium sm:text-lg"
-                            }`}
-                          >
-                            <GlossText text={l} />
-                          </p>
-                        );
-                      })}
-                    </div>
-                  </div>
+                        <p
+                          key={j}
+                          className={`leading-[2.05] break-words ${
+                            l.startsWith("■")
+                              ? "my-1 rounded-r-lg border-l-4 border-[#e0a02b] bg-[#fff3d2] px-3 pt-1 text-base font-extrabold text-[#8a3b0c] sm:text-lg"
+                              : "text-base font-medium sm:text-lg"
+                          }`}
+                        >
+                          <GlossText text={l} />
+                        </p>
+                      ))}
+                    </ChatRow>
+                  </Fragment>
                 );
               })}
               {postItem && current.id === postItem.channel && sent && (
@@ -358,7 +389,7 @@ export function NMChat({
               )}
             </div>
             {moreBelow && (
-              <div className="pointer-events-none relative -mt-12 flex h-12 shrink-0 items-end justify-end bg-gradient-to-t from-[#fffef9] from-30% to-transparent pr-4">
+              <div className="pointer-events-none relative -mt-12 flex h-12 shrink-0 items-end justify-end bg-gradient-to-t from-white from-30% to-transparent pr-4">
                 <span className="bob grid h-10 w-10 place-items-center rounded-full bg-[var(--c-green)] text-base text-white shadow-[var(--lift-s)]">
                   ▼
                 </span>
@@ -377,8 +408,8 @@ export function NMChat({
           />
         )}
         {read && (
-          <footer className="low:py-1 flex shrink-0 items-center justify-between gap-3 bg-[var(--paper)] px-3 py-2 shadow-[0_-4px_12px_rgb(84_66_130/0.08)] sm:px-5 sm:py-3">
-            <span className="text-lg font-extrabold text-[#176348]">
+          <footer className="low:py-1 flex shrink-0 items-center justify-between gap-3 border-t-2 border-[#ece6d8] px-3 py-2 sm:px-5">
+            <span className="text-base font-extrabold text-[#176348] sm:text-lg">
               {postItem ? (
                 <span data-testid="renraku-post-done">
                   <RubyText text={t("renraku.post.sent")} />
@@ -402,10 +433,6 @@ export function NMChat({
   );
 }
 
-/** 話が 無い ときの 右の 面の 地（明るい 紙に、うすい 点の 模様）。 */
-const ROOM_BG =
-  "bg-[#fff8e6] bg-[radial-gradient(#fbe9bf_2.5px,transparent_3.1px)] bg-[length:24px_24px]";
-
 /** 右の 面の まん中の 案内: ネクマックスと ふきだし。 */
 function NexmaxSays({ role, children }: { role?: "status"; children: React.ReactNode }) {
   return (
@@ -417,7 +444,7 @@ function NexmaxSays({ role, children }: { role?: "status"; children: React.React
       />
       <p
         role={role}
-        className="low:mb-8 mb-8 min-w-0 rounded-[1.6rem] rounded-bl-md bg-white px-5 pt-5 pb-3 leading-relaxed break-words shadow-[var(--lift-s)] sm:mb-16 sm:px-7"
+        className="low:mb-8 mb-8 min-w-0 rounded-[1.6rem] rounded-bl-md bg-[#eaf6f3] px-5 pt-5 pb-3 leading-relaxed break-words sm:mb-16 sm:px-7"
       >
         {children}
       </p>
@@ -441,52 +468,7 @@ function chatName(from: string): string {
   if (NAMED.has(from)) return t(`speaker.${from}` as UiKey);
   return t("speaker.nexmax");
 }
-/** 顔の 絵が まだ 無い 人は、名前の 1字の 札（奥田さん・りささん・木村さん）。 */
-const INITIAL: Record<string, { key: UiKey; bg: string }> = {
-  okuda: { key: "renraku.initial.okuda", bg: "#2E4034" },
-  risa: { key: "renraku.initial.risa", bg: "#c4577a" },
-  kimura: { key: "renraku.initial.kimura", bg: "#3f5a8a" },
-  ogawa: { key: "renraku.initial.ogawa", bg: "#7a4a8a" },
-};
-const PORTRAIT: Record<string, string> = {
-  hendy: "hendy.webp",
-  yamamoto: "yamamoto.webp",
-  matsui: "matsui.webp",
-};
-
-export function Avatar({ who, small = false }: { who: string; small?: boolean }) {
-  // 自分の アイコンは アバターの 顔の 絵（写真は 使わない。tomy さん 2026-12-15）
-  const face = useAvatarPortrait();
-  const me = who === "me";
-  const size = small ? "h-7 w-7 text-xs" : "h-14 w-14 text-2xl phone:h-10 phone:w-10 phone:text-lg";
-  const initial = INITIAL[who];
-  if (initial)
-    return (
-      <span
-        className={`${size} grid shrink-0 place-items-center rounded-full border-[3px] border-white font-extrabold text-white shadow-[var(--lift-s)]`}
-        style={{ background: initial.bg }}
-        aria-hidden
-      >
-        {t(initial.key)}
-      </span>
-    );
-  const src = PORTRAIT[who]
-    ? `${BASE}img/people/${PORTRAIT[who]}`
-    : me
-      ? (face ?? `${BASE}img/nexmax/hello.webp`)
-      : `${BASE}img/nexmax/guide.webp`;
-  return (
-    <img
-      src={src}
-      alt=""
-      className={`${size} shrink-0 rounded-full border-[3px] border-white object-cover object-top shadow-[var(--lift-s)] ${
-        me ? "bg-[#fde8f0]" : "bg-[#e9f7ef]"
-      }`}
-    />
-  );
-}
-
-/** 送った 自分の 文と、メンバーの 返事・リアクション（NMChat の 吹き出しと 同じ 見た目）。 */
+/** 送った 自分の 文と、メンバーの 返事・スタンプ（ほかの 発言と 同じ 見た目）。 */
 function PostedThread({
   lines,
   time,
@@ -504,63 +486,37 @@ function PostedThread({
 }) {
   return (
     <>
-      <div className="mb-4 flex flex-row-reverse items-start gap-3" data-testid="renraku-post-mine">
-        <Avatar who="me" />
-        <div className="flex max-w-[84%] min-w-0 flex-col items-end">
-          <div className="w-full rounded-[1.4rem] rounded-tr-md bg-[#d3f0e4] px-5 py-3">
-            <p className="mb-0.5 flex items-baseline gap-2">
-              <span className="text-base font-extrabold text-[#1a6b76]">
-                <RubyText text={name} />
-              </span>
-              <span className="text-cocoa/65 text-xs font-bold">{time}</span>
-            </p>
-            {lines.map((l, j) => (
-              <p key={j} className="text-lg leading-[2.05] font-medium break-words">
-                <GlossText text={l} />
-              </p>
-            ))}
-          </div>
-          {reactions.length > 0 && (
-            <div
-              className="pop mt-1 flex flex-wrap justify-end gap-1.5"
-              data-testid="renraku-reactions"
-            >
-              {reactions.map((r) => (
-                <span
-                  key={r.emoji}
-                  className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-base font-extrabold text-[#1a6b76] shadow-[var(--lift-s)]"
-                >
-                  <EmojiText text={r.emoji} />
-                  {r.who.length}
-                  <span className="flex -space-x-1.5">
-                    {r.who.map((w) => (
-                      <Avatar key={w} who={w} small />
-                    ))}
-                  </span>
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
+      <ChatRow
+        who="me"
+        name={name}
+        time={time}
+        testid="renraku-post-mine"
+        foot={
+          reactions.length > 0 && (
+            <Stamps id={`post:${time}`} others={reactions} testid="renraku-reactions" />
+          )
+        }
+      >
+        {lines.map((l, j) => (
+          <p key={j} className="text-lg leading-[2.05] font-medium break-words">
+            <GlossText text={l} />
+          </p>
+        ))}
+      </ChatRow>
       {replies.map((m, i) => (
-        <div key={i} className="pop mb-4 flex items-start gap-3" data-testid="renraku-post-reply">
-          <Avatar who={m.who} />
-          <div className="max-w-[84%] min-w-0 rounded-[1.4rem] rounded-tl-md bg-[#f7eedb] px-5 py-3">
-            <div className="mb-0.5 flex items-center justify-between gap-2">
-              <p className="flex items-baseline gap-2">
-                <span className="text-base font-extrabold text-[#1a6b76]">
-                  <RubyText text={chatName(m.who)} />
-                </span>
-                <span className="text-cocoa/65 text-xs font-bold">{m.time}</span>
-              </p>
-              <SpeakButton text={m.text} who={m.who} variant="icon" />
-            </div>
-            <p className="text-lg leading-[2.05] font-medium break-words">
-              <GlossText text={m.text} />
-            </p>
-          </div>
-        </div>
+        <ChatRow
+          key={i}
+          who={m.who}
+          name={chatName(m.who)}
+          time={m.time}
+          speak={m.text}
+          testid="renraku-post-reply"
+          pop
+        >
+          <p className="text-lg leading-[2.05] font-medium break-words">
+            <GlossText text={m.text} />
+          </p>
+        </ChatRow>
       ))}
       {typing && (
         <p className="text-cocoa mb-2 text-sm font-bold">

@@ -79,7 +79,7 @@ export function RenrakuPostBox({
 
   return (
     <div
-      className="phone:flex-none flex min-h-0 flex-col gap-1 bg-[#fffdf6] px-4 pt-2 pb-1.5"
+      className="phone:flex-none mx-3 mb-3 flex min-h-0 flex-col gap-1 rounded-2xl border-2 border-[#cfc6b4] bg-white px-3.5 pt-2.5 pb-2 sm:mx-5"
       data-testid="renraku-post"
       data-hint-target="renraku-post-fields"
     >

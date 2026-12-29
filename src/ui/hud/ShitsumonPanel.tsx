@@ -38,7 +38,7 @@ import { useGame, useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
 import { GlossText } from "@/ui/GlossText";
-import { Avatar } from "@/ui/hud/NMChat";
+import { ChatRow } from "@/ui/hud/chat-parts";
 import { StuckModel } from "@/ui/hud/StuckModel";
 import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
@@ -656,39 +656,6 @@ function ChatLine({ text }: { text: string }) {
   );
 }
 
-function Msg({
-  who,
-  name,
-  time,
-  children,
-  testId,
-}: {
-  who: string;
-  name: string;
-  time: string;
-  children: React.ReactNode;
-  testId?: string;
-}) {
-  return (
-    <div className="mb-3 flex gap-3" data-testid={testId}>
-      <Avatar who={who} />
-      <div className="min-w-0 flex-1">
-        <p className="flex items-baseline gap-2">
-          <span className="font-extrabold">
-            <RubyText text={name} />
-          </span>
-          <span className="text-cocoa/70 text-sm font-bold">{time}</span>
-        </p>
-        <div
-          className={`mt-1 inline-block max-w-full rounded-[1.3rem] rounded-tl-sm px-4 pt-1.5 pb-0.5 shadow-[var(--lift-s)] ${who === "me" ? "bg-[#d3f0df]" : "bg-white"}`}
-        >
-          {children}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /** 質問の 部分を 1つの メッセージに する（エラーの 文は コードの 箱）。 */
 function QuestionBody({ task, texts }: { task: ShitsumonTask; texts: Record<string, string> }) {
   // 上級は 1つの 箱（free）に 全部 書いて ある
@@ -779,14 +746,14 @@ function ChatPane({
   ]);
   return (
     <section
-      className="paper-card m-3 ml-2 flex min-h-0 flex-col overflow-hidden bg-[#fbf3e0]!"
+      className="paper-card m-3 ml-2 flex min-h-0 flex-col overflow-hidden bg-white!"
       data-testid="shitsumon-chat"
     >
-      <header className="flex items-center gap-2 bg-[#1f7a72] px-4 pt-2.5 pb-1.5 text-white">
+      <header className="flex items-center gap-2 border-b-2 border-[#ece6d8] px-4 pt-2.5 pb-1.5">
         <span className="font-extrabold">
-          @ <RubyText text={hendy} />
+          <RubyText text={hendy} />
         </span>
-        <span className="h-2.5 w-2.5 rounded-full bg-[#9ff0c0]" aria-hidden />
+        <span className="h-2.5 w-2.5 rounded-full bg-[#2f9e6a]" aria-hidden />
         <span className="text-sm font-bold">
           <RubyText text={t("shitsumon.online")} />
         </span>
@@ -795,34 +762,34 @@ function ChatPane({
         </span>
       </header>
       <div ref={box} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-3 pb-3">
-        <Msg who="hendy" name={hendy} time="09:30">
+        <ChatRow who="hendy" name={hendy} time="09:30">
           {task.intro.map((l, i) => (
             <ChatLine key={i} text={l} />
           ))}
-        </Msg>
+        </ChatRow>
         {back && back.length > 0 && (
-          <Msg who="hendy" name={hendy} time={task.ask.time} testId="shitsumon-back">
+          <ChatRow who="hendy" name={hendy} time={task.ask.time} testid="shitsumon-back">
             {back.map((l, i) => (
               <ChatLine key={i} text={l} />
             ))}
-          </Msg>
+          </ChatRow>
         )}
         {showQuestion && question && (
-          <Msg who="me" name={nickname} time={task.ask.time} testId="shitsumon-sent">
+          <ChatRow who="me" name={nickname} time={task.ask.time} testid="shitsumon-sent">
             <QuestionBody task={task} texts={question} />
-          </Msg>
+          </ChatRow>
         )}
         {showFollow && follow && (
-          <Msg who="hendy" name={hendy} time={task.ask.time} testId="shitsumon-follow">
+          <ChatRow who="hendy" name={hendy} time={task.ask.time} testid="shitsumon-follow">
             <ChatLine text={follow.ask} />
-          </Msg>
+          </ChatRow>
         )}
         {showFollow && follow?.answer && (
-          <Msg who="me" name={nickname} time={task.ask.time} testId="shitsumon-follow-answer">
+          <ChatRow who="me" name={nickname} time={task.ask.time} testid="shitsumon-follow-answer">
             {follow.answer.split("\n").map((l, i) => (
               <ChatLine key={i} text={l} />
             ))}
-          </Msg>
+          </ChatRow>
         )}
         {upto === "ask" && typingAsk && (
           <p className="text-cocoa mb-2 text-sm font-bold" data-testid="shitsumon-typing">
@@ -830,18 +797,18 @@ function ChatPane({
           </p>
         )}
         {showReply && (
-          <Msg who="hendy" name={hendy} time={task.ask.time} testId="shitsumon-reply">
+          <ChatRow who="hendy" name={hendy} time={task.ask.time} testid="shitsumon-reply">
             {reply.map((l, i) => (
               <ChatLine key={i} text={l} />
             ))}
-          </Msg>
+          </ChatRow>
         )}
         {showThanks && thanks && (
-          <Msg who="me" name={nickname} time="10:58" testId="shitsumon-thanks-sent">
+          <ChatRow who="me" name={nickname} time="10:58" testid="shitsumon-thanks-sent">
             {thanks.split("\n").map((l, i) => (
               <ChatLine key={i} text={l} />
             ))}
-          </Msg>
+          </ChatRow>
         )}
         {upto === "thanks" && sent && !replyShown && (
           <p className="text-cocoa mb-2 text-sm font-bold">
@@ -849,11 +816,11 @@ function ChatPane({
           </p>
         )}
         {showThanksReply && (
-          <Msg who="hendy" name={hendy} time="10:59" testId="shitsumon-thanks-reply">
+          <ChatRow who="hendy" name={hendy} time="10:59" testid="shitsumon-thanks-reply">
             {task.thanks.reply.map((l, i) => (
               <ChatLine key={i} text={l} />
             ))}
-          </Msg>
+          </ChatRow>
         )}
       </div>
       {children}
@@ -1610,14 +1577,14 @@ function SpecAskStep({ task, onDone }: { task: ShitsumonSpecTask; onDone: () => 
 
         {/* 右: 相手との ダイレクト メッセージ */}
         <section
-          className="paper-card m-3 ml-2 flex min-h-0 flex-col overflow-hidden bg-[#fbf3e0]!"
+          className="paper-card m-3 ml-2 flex min-h-0 flex-col overflow-hidden bg-white!"
           data-testid="shitsumon-chat"
         >
-          <header className="flex items-center gap-2 bg-[#1f7a72] px-4 pt-2.5 pb-1.5 text-white">
+          <header className="flex items-center gap-2 border-b-2 border-[#ece6d8] px-4 pt-2.5 pb-1.5">
             <span className="font-extrabold">
-              @ <RubyText text={to} />
+              <RubyText text={to} />
             </span>
-            <span className="h-2.5 w-2.5 rounded-full bg-[#9ff0c0]" aria-hidden />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#2f9e6a]" aria-hidden />
             <span className="text-sm font-bold">
               <RubyText text={t("shitsumon.online")} />
             </span>
@@ -1629,19 +1596,19 @@ function SpecAskStep({ task, onDone }: { task: ShitsumonSpecTask; onDone: () => 
             ref={box}
             className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-3 pb-3"
           >
-            <Msg who={task.to} name={to} time="09:30">
+            <ChatRow who={task.to} name={to} time="09:30">
               {task.intro.map((l, i) => (
                 <ChatLine key={i} text={l} />
               ))}
-            </Msg>
+            </ChatRow>
             {phase === "passed" && (
-              <Msg who="me" name={nickname} time={task.time} testId="shitsumon-sent">
+              <ChatRow who="me" name={nickname} time={task.time} testid="shitsumon-sent">
                 {fields.map((f) =>
                   (texts[f.id] ?? "").trim() ? (
                     <ChatLine key={f.id} text={(texts[f.id] ?? "").trim()} />
                   ) : null,
                 )}
-              </Msg>
+              </ChatRow>
             )}
             {phase === "passed" && !replyShown && (
               <p className="text-cocoa mb-2 text-sm font-bold" data-testid="shitsumon-typing">
@@ -1649,11 +1616,11 @@ function SpecAskStep({ task, onDone }: { task: ShitsumonSpecTask; onDone: () => 
               </p>
             )}
             {replyShown && (
-              <Msg who={task.to} name={to} time={task.time} testId="shitsumon-reply">
+              <ChatRow who={task.to} name={to} time={task.time} testid="shitsumon-reply">
                 {task.reply.map((l, i) => (
                   <ChatLine key={i} text={l} />
                 ))}
-              </Msg>
+              </ChatRow>
             )}
           </div>
           {phase !== "passed" && (

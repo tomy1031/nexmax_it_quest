@@ -767,7 +767,7 @@ rt {
     box-shadow: none;
   }
 
-  /* 会社の スマホ（メニュー）。こい 紺の 本体と、うすい 模様の 壁紙 */
+  /* 会社の スマホ。こい 紺の 本体と、うすい 模様の 壁紙 */
   .phone-body {
     border: 0.7rem solid #35525e;
     border-radius: 3rem;
@@ -892,25 +892,6 @@ rt {
   .say-ng {
     background: #ffe0da;
     color: #9a2f22;
-  }
-  /* アプリの アイコン（丸い 四角） */
-  .app-tile {
-    display: grid;
-    place-items: center;
-    width: 4.6rem;
-    height: 4.6rem;
-    border: 3px solid var(--edge);
-    border-radius: 1.5rem;
-    background: var(--app, #8fcfc6);
-    box-shadow: var(--lift-s);
-    transition: transform 0.16s var(--hop);
-  }
-  button:hover > .app-tile,
-  button:focus-visible > .app-tile {
-    transform: scale(1.07) rotate(-3deg);
-  }
-  button:active > .app-tile {
-    transform: scale(0.95);
   }
 }
 @keyframes slide-up {
@@ -1801,7 +1782,6 @@ textarea:focus-visible {
   .opt,
   .opt-hand,
   .pick-card,
-  .app-tile,
   .close-round {
     transition: none;
   }

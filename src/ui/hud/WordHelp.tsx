@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { findGloss } from "@/lib/gloss";
-import { useSettings } from "@/lib/store";
+import { useGame, useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { useView } from "@/lib/viewport";
 import { usePlay } from "@/stages/play-store";
@@ -8,39 +8,39 @@ import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
 /**
- * 「点線の ことばは、押すと ヒントが 出ます。」の 案内（はじめて 1回だけ）。
- * セリフに 押せる ことばが はじめて 出た とき、セリフの 上に 出す。
- * ことばの カードを 開くか、セリフが 3つ 進むと 消え、もう 出さない。
+ * 「点線の ことばは、押すと 絵と 意味が 出ます。」の 案内。はじめての 1回だけ（tomy さん 2026-12-28）。
+ * 押せる ことばが ある セリフに はじめて なった とき、その セリフの 間だけ 出す。
+ * 出した 時に「もう 見た」と 覚えるので、つぎの セリフ・つぎの ステージ・開き直した あとは 出ない。
+ * もう ことばを 押した ことが ある 人・ステージを 終わった ことが ある 人には、はじめから 出さない。
  */
 export function WordHelp() {
-  const seen = useSettings((s) => s.wordHelpSeen ?? false);
   const line = usePlay((s) => s.line);
   const [active, setActive] = useState(false);
 
   useEffect(() => {
-    if (seen) return;
-    // 案内を 出してから 見た セリフの 数（0 は まだ 出して いない）
-    let count = 0;
-    const finish = () => {
+    const seen = () => useSettings.getState().wordHelpSeen ?? false;
+    const done = () => {
       setActive(false);
-      useSettings.getState().setSettings({ wordHelpSeen: true });
+      if (!seen()) useSettings.getState().setSettings({ wordHelpSeen: true });
     };
+    const { stages, words } = useGame.getState();
+    if (Object.keys(words).length > 0 || Object.values(stages).some((x) => x.cleared)) done();
+    if (seen()) return;
     return usePlay.subscribe((s, prev) => {
-      if (count > 0 && s.wordCard) return finish();
-      if (!s.line || s.line === prev.line) return;
-      if (count === 0) {
-        if (findGloss(s.line.text).length === 0) return;
-        count = 1;
-        setActive(true);
-      } else if (++count > 3) finish();
+      if (s.wordCard && !prev.wordCard) return done();
+      if (s.line === prev.line) return;
+      if (seen()) return setActive(false);
+      if (!s.line || findGloss(s.line.text).length === 0) return;
+      done();
+      setActive(true);
     });
-  }, [seen]);
+  }, []);
 
   // スマホでは パネルや 選択肢が 画面を ほとんど 使うので、うしろに 半分 見えない ように しまう
   const { phone } = useView();
   const busy = usePlay((s) => Boolean(s.panel || s.choice || s.wordPreview || s.lock || s.tip));
 
-  if (seen || !active || !line || (phone && busy)) return null;
+  if (!active || !line || (phone && busy)) return null;
   return (
     <div className="phone:inset-x-3 phone:flex phone:translate-x-0 phone:justify-center low:bottom-[9.25rem] tall:bottom-[17rem] pointer-events-none absolute bottom-[16rem] left-1/2 z-[15] -translate-x-1/2 sm:bottom-[14.5rem]">
       <p

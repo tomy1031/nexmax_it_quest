@@ -23,7 +23,7 @@ import { MateAsk, PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
 import { GhBranches, GhComment, GhDiffRow, GhFilesHead, GhTopBar } from "@/ui/hud/GitHubParts";
 import { HintLadder } from "@/ui/hud/HintLadder";
-import { Avatar } from "@/ui/hud/NMChat";
+import { Avatar } from "@/ui/hud/chat-parts";
 import { LINE_MARK, type DiffLine } from "@/ui/hud/github-style";
 import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 

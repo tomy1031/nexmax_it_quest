@@ -29,11 +29,6 @@
     "width": 800,
     "height": 800
   },
-  "yamamoto": {
-    "out": "public/img/people/yamamoto.webp",
-    "width": 512,
-    "height": 512
-  },
   "why-basho-jinja": {
     "out": "public/img/tips/basho-jinja.webp",
     "width": 640,

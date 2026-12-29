@@ -21,7 +21,7 @@ import {
 import { usePlay } from "@/stages/play-store";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
-import { Avatar } from "@/ui/hud/NMChat";
+import { Avatar, ChatRow } from "@/ui/hud/chat-parts";
 import { StuckModel } from "@/ui/hud/StuckModel";
 
 const REPORTS = (reportsJson as unknown as { reports: WrapReportData[] }).reports;
@@ -49,6 +49,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
   const report = useMemo(() => REPORTS.find((r) => r.id === reportId), [reportId]);
   const memo = usePlay((s) => s.memos.find((m) => m.id === report?.memo));
   const setWrapReport = useGame((s) => s.setWrapReport);
+  const nickname = useGame((s) => s.profile.nickname);
 
   // 1文の 報告が 無いときは、はじめから 3つの 欄（選ぶ 画面も「選び直す」も 出さない）
   const threeOnly = !report?.one;
@@ -364,25 +365,29 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
             <p className="text-sm font-extrabold text-[#17697a]">
               <RubyText text={t("wrap.sent")} />
             </p>
-            <div className="mb-3 flex justify-end">
+            <ChatRow who="me" name={nickname || t("ticket.you")}>
               {/* 自分が 書いた 文にも、読みが 分かる 漢字には ふりがなを 付ける（読み直す 助け） */}
-              <p className="text-ink max-w-[85%] rounded-2xl rounded-br-sm bg-[#c9efd6] px-4 py-2 text-lg leading-[2.2] font-bold">
+              <p className="text-lg leading-[2.1] font-bold break-words">
                 {sent.lines.map((line, i) => (
                   <span key={i} className="block">
                     <RubyText text={line} />
                   </span>
                 ))}
               </p>
-            </div>
+            </ChatRow>
             <p className="say-ok mb-3 text-lg">
               <span data-testid="wrap-verdict" data-ok="true">
                 <RubyText text={t("wrap.pass")} />
               </span>
             </p>
             {sent.mode === "three" && result && <SourceNote source={result.source} />}
-            <div className="pop mt-2 mb-3 flex gap-2" data-testid="wrap-reply">
-              <Avatar who={report.who} />
-              <div className="rounded-[1.4rem] rounded-bl-sm bg-white px-5 py-2 text-lg leading-[2.1] font-bold shadow-[var(--lift-s)]">
+            <ChatRow
+              who={report.who}
+              name={t(`speaker.${report.who}` as UiKey)}
+              testid="wrap-reply"
+              pop
+            >
+              <p className="text-lg leading-[2.1] font-bold break-words">
                 {(
                   (sent.mode === "one" && report.reply.one) ||
                   spliceReply(report.reply.three, `wrap:${report.id}`, words)
@@ -391,8 +396,8 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
                     <GlossText text={line} />
                   </span>
                 ))}
-              </div>
-            </div>
+              </p>
+            </ChatRow>
             {/* ヘンディさんの 聞き返しに 答える（答えなくても 先へ 進める） */}
             {asksBack && !answered && (
               <div className="mb-3 flex flex-col gap-1" data-testid="wrap-answer">
@@ -425,24 +430,21 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
             )}
             {answered && (
               <>
-                <div className="mb-3 flex justify-end">
-                  <p className="text-ink max-w-[85%] rounded-2xl rounded-br-sm bg-[#c9efd6] px-4 py-2 text-lg leading-[2.2] font-bold">
+                <ChatRow who="me" name={nickname || t("ticket.you")}>
+                  <p className="text-lg leading-[2.1] font-bold break-words">
                     <RubyText text={answered.text} />
                   </p>
-                </div>
-                <div
-                  ref={answerRef}
-                  className="pop mb-3 flex gap-2"
-                  data-testid="wrap-answer-reply"
-                >
-                  <Avatar who={report.who} />
-                  <div className="rounded-[1.4rem] rounded-bl-sm bg-white px-5 py-2 text-lg leading-[2.1] font-bold shadow-[var(--lift-s)]">
-                    {answered.lines.map((line, i) => (
-                      <span key={i} className="block">
-                        <GlossText text={line} />
-                      </span>
-                    ))}
-                  </div>
+                </ChatRow>
+                <div ref={answerRef} data-testid="wrap-answer-reply">
+                  <ChatRow who={report.who} name={t(`speaker.${report.who}` as UiKey)} pop>
+                    <p className="text-lg leading-[2.1] font-bold break-words">
+                      {answered.lines.map((line, i) => (
+                        <span key={i} className="block">
+                          <GlossText text={line} />
+                        </span>
+                      ))}
+                    </p>
+                  </ChatRow>
                 </div>
               </>
             )}

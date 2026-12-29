@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { t } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
-import { Avatar } from "@/ui/hud/NMChat";
+import { Avatar } from "@/ui/hud/chat-parts";
 import { ROW_COLOR, SIGN_COLOR, type DiffLine, type DiffSign } from "@/ui/hud/github-style";
 import { EmojiText } from "@/ui/EmojiPic";
 import { HeadIcon } from "@/ui/hud/panel-parts";

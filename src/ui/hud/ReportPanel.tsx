@@ -10,7 +10,7 @@ import {
   usedOsoi,
 } from "@/lib/report-check";
 import { RubyText } from "@/ui/RubyText";
-import { Avatar } from "@/ui/hud/NMChat";
+import { Avatar, ChatRow } from "@/ui/hud/chat-parts";
 
 export { reportOk, sickOk } from "@/lib/report-check";
 
@@ -117,7 +117,7 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
           <RubyText text={t("speaker.hendy")} />
         </span>
       </header>
-      <div className="flex-1 overflow-y-auto px-4 py-3">
+      <div className="flex-1 overflow-y-auto bg-white px-4 py-3">
         <div className="sticky-note mb-4 px-5 pt-5 pb-3">
           <p className="text-xl leading-snug font-black">
             <RubyText text={t("report.title")} />
@@ -143,14 +143,11 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
         </div>
         {sent && (
           <>
-            <div className="mb-3 flex justify-end">
-              <p className="text-ink max-w-[80%] rounded-2xl rounded-br-sm bg-[#c9efd6] px-4 pt-3 pb-1.5 text-lg font-bold">
-                {sent}
-              </p>
-            </div>
-            <div className="pop mb-3 flex gap-2">
-              <Avatar who="hendy" />
-              <div className="rounded-[1.4rem] rounded-bl-sm bg-white px-4 py-2 text-lg leading-[2.1] font-bold shadow-[var(--lift-s)]">
+            <ChatRow who="me" name={nickname || t("ticket.you")}>
+              <p className="text-lg leading-[2] font-bold break-words">{sent}</p>
+            </ChatRow>
+            <ChatRow who="hendy" name={t("speaker.hendy")} pop>
+              <div className="text-lg leading-[2.1] font-bold">
                 <RubyText text={t(delay ? "report.delayHendy1" : "report.hendy1", { nickname })} />
                 <br />
                 <RubyText text={t(tx.reply)} />
@@ -163,7 +160,7 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
                   </>
                 )}
               </div>
-            </div>
+            </ChatRow>
           </>
         )}
       </div>

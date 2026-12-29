@@ -216,9 +216,38 @@ test("ステージの 中の セリフ・選択肢・判定・パネルは、ど
   await put({ panel: { id: "mail", mode: "kouho" } });
   await expect(page.getByTestId("mail")).toBeVisible();
   await fits(page, "メール", { whole: ["mail"], press: small }, SIZES);
+  // チャンネルが いちばん 多い とき（列は 折り返さずに 横へ 動く）
+  await page.evaluate(async () => {
+    const path = "/src/lib/store.ts";
+    const { useGame } = await import(/* @vite-ignore */ path);
+    const ids = ["stage1", "stage2", "stage3", "shogai", "youken", "card"];
+    useGame.setState({ stages: Object.fromEntries(ids.map((id) => [id, {}])) });
+  });
+  await put({ panel: { id: "nmchat", mode: "aoba-support" } });
+  await expect(page.getByTestId("channel-aoba-support")).toBeVisible();
+  await expect(page.getByTestId("channel-mg-project")).toBeAttached();
+  await fits(
+    page,
+    "NMChat（読む 前）",
+    { whole: ["nmchat"], press: [...small, "channel-aoba-support", "nmchat-open-required"] },
+    SIZES,
+  );
+  await page.getByTestId("nmchat-open-required").click();
+  await fits(
+    page,
+    "NMChat（読む）",
+    { whole: ["nmchat"], press: [...small, "channel-aoba-support", "nmchat-close"] },
+    SIZES,
+  );
   await put({});
   await page.getByTestId("hud-menu").click();
-  await fits(page, "メニュー", { whole: ["menu"], press: ["menu-close"] }, SIZES);
+  const cards = ["nmchat", "navigation", "tips", "words", "foods", "certs", "avatar", "quit"];
+  await fits(
+    page,
+    "メニュー",
+    { whole: ["menu"], press: ["menu-close", ...cards.map((id) => `menu-${id}`)] },
+    SIZES,
+  );
 });
 
 test("聞く 練習の「はじめる」「問題へ」「つぎへ」は、低い スマホでも 画面の 中に ある", async ({

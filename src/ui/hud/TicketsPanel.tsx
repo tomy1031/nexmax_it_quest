@@ -20,7 +20,7 @@ import { GlossChips } from "@/ui/GlossChips";
 import { RubyParts, RubyText } from "@/ui/RubyText";
 import { useRubySegments } from "@/ui/use-ruby-segments";
 import { HintLadder } from "@/ui/hud/HintLadder";
-import { Avatar } from "@/ui/hud/NMChat";
+import { Avatar } from "@/ui/hud/chat-parts";
 import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { HeadIcon } from "@/ui/hud/panel-parts";
 

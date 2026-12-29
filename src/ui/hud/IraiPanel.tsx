@@ -20,7 +20,7 @@ import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 import { HintLadder } from "@/ui/hud/HintLadder";
-import { Avatar } from "@/ui/hud/NMChat";
+import { Avatar } from "@/ui/hud/chat-parts";
 import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 
 /** 見出しの 帯（こい 青。字は 白）。 */

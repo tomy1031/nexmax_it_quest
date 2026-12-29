@@ -278,9 +278,9 @@ const shirtSlot = slot("shirt", "avatar.shirt", SHIRTS);
 const tieSlot = (look: Look) =>
   slot(
     "tie",
-    { tie: "avatar.tie", ribbon: "avatar.ribbon", scarf: "avatar.sn.scarf", open: "avatar.tie" }[
+    ({ ribbon: "avatar.ribbon", scarf: "avatar.sn.scarf" } as Record<string, UiKey>)[
       suitNeckOf(look)
-    ] as UiKey,
+    ] ?? "avatar.tie",
     TIES,
   );
 function coatSlots(look: Look): ColorSlot[] {
@@ -336,7 +336,9 @@ export function slotsOf(kind: PartKind | "outfit" | "eyes", look: Look): ColorSl
     case "suitStyle":
       return [suitSlot, shirtSlot];
     case "suitNeck":
-      return suitNeckOf(look) === "open" ? [shirtSlot] : [tieSlot(look), shirtSlot];
+      return ["open", "inner"].includes(suitNeckOf(look))
+        ? [shirtSlot]
+        : [tieSlot(look), shirtSlot];
     case "bottomStyle":
       return itemSlot("bottomStyle", "pants", "avatar.bottomColor", bottomStyleOf(look), PANTS);
     case "shoeType": {
