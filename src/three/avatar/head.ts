@@ -32,9 +32,9 @@ export function earScale(shape: FaceShape): number {
 
 /** 顔の 形ごとの 頭（tomy さん 2026-12-22「輪郭が 不自然」）。classic = ふっくら。目の 高さは みんな 同じ。 */
 export const SKULLS: Record<FaceShape, Lump> = {
-  classic: SKULL,
-  oval: { ...SKULL, w: 0.219, low: -0.224, down: 2.1 },
-  softTaper: { ...SKULL, w: 0.225, low: -0.221, down: 2.2 },
+  classic: FUWA ? { ...SKULL, low: -0.23, down: 2.3 } : SKULL,
+  oval: { ...SKULL, w: 0.219, low: FUWA ? -0.236 : -0.224, down: 2.1 },
+  softTaper: { ...SKULL, w: 0.225, low: FUWA ? -0.234 : -0.221, down: 2.2 },
 };
 /** 目より 下の 輪郭: ほおと あごを 内へ 寄せる 量（顔の 形の 見せ場。髪の 下の 頭は 同じ なので 髪型は そのまま 合う）。 */
 const JAW: Record<FaceShape, { cheek: number; chin: number }> = {
@@ -43,7 +43,20 @@ const JAW: Record<FaceShape, { cheek: number; chin: number }> = {
   softTaper: { cheek: 0.012, chin: 0.155 },
 };
 /** 目の 高さより 下で 横はばを 細く する 割合。 */
+const MARU: Record<FaceShape, { cheek: number; chin: number; w: number }> = {
+  classic: { cheek: 0.055, chin: 0, w: 0.985 },
+  oval: { cheek: 0.02, chin: 0.12, w: 0.965 },
+  softTaper: { cheek: 0.04, chin: 0.13, w: 0.98 },
+};
 function jawIn(shape: FaceShape, y: number): number {
+  if (FUWA) {
+    // ほお（目の 下）が いちばん 広く、そこから あごへ 1本の 丸い 線
+    const m = MARU[shape];
+    const low = clamp((-y - 0.06) / 0.16, 0, 1);
+    return (
+      m.w * (1 + m.cheek * Math.exp(-(((y + 0.082) / 0.082) ** 2))) * (1 - m.chin * low ** 1.7)
+    );
+  }
   const { cheek, chin } = JAW[shape];
   // あごは 下へ 行くほど 少しずつ 強く（まっすぐな 線に ならず、外へ ふくらんだ 弧に なる）
   const down = clamp((-y - 0.05) / 0.15, 0, 1);
@@ -55,13 +68,13 @@ export const FACE_SPAN = 0.5;
 /** 目・鼻・口・ほおの 置き場所（m。頭の まん中から。chibi.ts も 使う）。 */
 export const FACE = FUWA
   ? {
-      eyeX: 0.091,
-      eyeY: -0.072,
-      browY: 0.022,
-      noseY: -0.12,
-      mouthY: -0.144,
-      cheekX: 0.142,
-      cheekY: -0.134,
+      eyeX: 0.098,
+      eyeY: -0.034,
+      browY: 0.036,
+      noseY: -0.078,
+      mouthY: -0.118,
+      cheekX: 0.152,
+      cheekY: -0.1,
     }
   : {
       eyeX: 0.086,
@@ -144,7 +157,7 @@ function makeHead(shape: FaceShape): BufferGeometry {
   const parts = [
     head,
     ball(
-      [0, FACE.noseY, faceZ(0, FACE.noseY) - (FUWA ? 0.03 : 0.004)],
+      [0, FACE.noseY, faceZ(0, FACE.noseY) - (FUWA ? 0.002 : 0.004)],
       [0.015, 0.0118, 0.0112],
       10,
       6,

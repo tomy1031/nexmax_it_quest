@@ -158,7 +158,7 @@ export function hairMaterial(color: string, color2 = color): THREE.Material {
         float ring = smoothstep(.555, .625, lat) * (1.0 - smoothstep(.70, .775, lat));
         float shine = ring * vColor.g * smoothstep(.66, .96, vColor.r) * (.72 + .28 * normalize(vHairAt).z);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.9 + mix(vec3(.085, .060, .046), vec3(.06, .045, .05), dark), shine);
-        ${FUWA ? FUWA_SHINE : ""}
+        ${FUWA && location.search.includes("mado") ? FUWA_SHINE : ""}
         ${FUWA ? "diffuseColor.rgb = pow(diffuseColor.rgb, vec3(.93));" : ""}
         float tipK = 1.0 - smoothstep(-.17, .10, vHairAt.y);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ${FUWA ? "mix(1.75, 1.3, dark) + mix(vec3(.075, .036, .022), vec3(.008, .007, .009), dark)" : "1.45 + vec3(.055, .028, .016)"}, tipK * .75);`,

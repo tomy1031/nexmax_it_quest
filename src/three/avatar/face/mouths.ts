@@ -1,5 +1,6 @@
 import type { MouthStyle } from "@/lib/store";
 import type { Expression } from "@/three/chibi";
+import { FUWA } from "@/three/avatar/fuwa";
 import { bySkin, deepOf, dot, lipOf, type Ctx } from "@/three/avatar/face/ink";
 
 /**
@@ -260,7 +261,8 @@ export const MOUTHS: Record<MouthStyle, MouthDef> = {
   },
   wavy: { rest: (c) => wave(c, 27, 5, 3), joy: (c) => open(c, 30, 22) },
   lips: {
-    rest: (c) => lips(c, 21),
+    // 見本: 歯が 少し 見える、上品な 笑顔
+    rest: (c) => (FUWA ? open(c, 31, 20, { teeth: true, rim: pen.lips }) : lips(c, 21)),
     joy: (c) => open(c, 31, 27, { teeth: true, rim: pen.lips }),
     talk: (c) => open(c, 21, 16, { rim: pen.lips }),
   },

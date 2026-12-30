@@ -15,7 +15,7 @@ import {
   type Lump,
   type P2,
 } from "@/three/avatar/form";
-import { FUWA } from "@/three/avatar/fuwa";
+import { FUWA, SMOOTH } from "@/three/avatar/fuwa";
 import { hairPaint } from "@/three/avatar/materials";
 
 /**
@@ -191,7 +191,7 @@ const fluff = (g: BufferGeometry, on: boolean): BufferGeometry => {
   const pos = g.getAttribute("position");
   for (let i = 0; i < pos.count; i += 1) {
     const [x, y, z] = [pos.getX(i), pos.getY(i), pos.getZ(i)];
-    pos.setXYZ(i, x * 1.13, y * 1.06 - 0.014, z * (z > 0 ? 1.05 : 1.12));
+    pos.setXYZ(i, x * 1.025, y * 1.01, z * 1.01);
   }
   return g;
 };
@@ -387,7 +387,7 @@ export const BASE_SHADE = 0.9;
 const coat = (p: Vector3, groove: number, tip = 0, id = 0) =>
   inLock(
     hairPaint(
-      BASE_SHADE * (1 - 0.3 * groove - 0.14 * smoothstep(-p.y, 0.02, 0.3)),
+      BASE_SHADE * (1 - 0.3 * SMOOTH * groove - 0.14 * smoothstep(-p.y, 0.02, 0.3)),
       Math.max(0, 1 - groove),
       tip,
     ),
@@ -412,7 +412,7 @@ function cap(d: HairDesign, tip: HairTip, lower = false): BufferGeometry {
   const base: Lump = { ...SKULL, ...d.base };
   const [ca, cy] = d.crown ?? [0, 0.19];
   const C = atHeight(base, (ca + 180) * RAD, cy).normalize();
-  const relief = d.relief ?? 0.0085;
+  const relief = (d.relief ?? 0.0085) * SMOOTH;
   // かり上げは、遠くでは 分け方を 半分に する
   const L = d.shaved && detailNow() === "far" ? d.locks.filter((_, i) => i % 2 === 0) : d.locks;
   const n = L.length;
@@ -643,7 +643,12 @@ function clump([a, y, w, o = {}]: Clump, d: HairDesign, tip: HairTip, id: number
           (o.wig ? o.wig[0] * Math.sin(2 * Math.PI * o.wig[1] * t) * smoothstep(t, 0.1, 0.5) : 0)) *
           RAD,
       );
-  const [H, edge, out, pow] = [o.t ?? 0.034, o.edge ?? 0.004, o.out ?? 0, o.pow ?? 3];
+  const [H, edge, out, pow] = [
+    (o.t ?? 0.034) * (FUWA ? 0.86 : 1),
+    o.edge ?? 0.004,
+    o.out ?? 0,
+    o.pow ?? 3,
+  ];
   const mid = (t: number) => curlHem(onLump(base, dirAt(t), out * t ** pow), d);
   const fat = o.fat ?? 0.55;
   const stout = (o.root ?? 0) >= 0.7;

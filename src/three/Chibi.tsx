@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { faceTexture, type Expression } from "@/three/chibi";
 import { buildAvatar, type Layer } from "@/three/avatar/build";
-import { FUWA } from "@/three/avatar/fuwa";
+import { FUWA, FUWA_BUILD } from "@/three/avatar/fuwa";
 import { SEIZA_HIP } from "@/three/avatar/body";
 import { ARM_OUT, ARM_SIZE, HEAD_SIZE, JOINT, TORSO_SIZE, type Detail } from "@/three/avatar/form";
 import { HEAD_RAW, avatarHeadGeometry, wornFaceShape } from "@/three/avatar/head";
@@ -68,9 +68,7 @@ const J = {
   hipL: new THREE.Vector3(...JOINT.hip),
   hipR: new THREE.Vector3(-JOINT.hip[0], JOINT.hip[1], JOINT.hip[2]),
 };
-const NORMAL_BUILD: ChibiBuild = FUWA
-  ? { head: 1.17, leg: 0.7, arm: 0.8, wide: 0.82 }
-  : { head: 1, leg: 1, arm: 1, wide: 1 };
+const NORMAL_BUILD: ChibiBuild = FUWA ? FUWA_BUILD : { head: 1, leg: 1, arm: 1, wide: 1 };
 
 /** 足の 見た目（毎フレーム 読む。自分は Player が 書きかえる）。 */
 export interface ChibiFeet {
@@ -602,7 +600,7 @@ export function Chibi({
               ref={head}
               position={[
                 J.head.x,
-                J.head.y - (1 - build.head) * HEAD_DROP * (FUWA ? 0.45 : 1),
+                J.head.y - (1 - build.head) * HEAD_DROP * (FUWA ? 0.45 : 1) + (FUWA ? 0.018 : 0),
                 J.head.z,
               ]}
               scale={build.head * HEAD_SIZE}

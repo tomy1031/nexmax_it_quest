@@ -1,6 +1,7 @@
 import type { HairStyle, HairTip } from "@/lib/store";
 import { MathUtils } from "three";
 import type { P2, P3 } from "@/three/avatar/form";
+import { FUWA } from "@/three/avatar/fuwa";
 import { twin, type HairDef } from "@/three/avatar/hair/design";
 import {
   bang,
@@ -237,7 +238,55 @@ const LOW: P3[] = [
   [0.208, -0.36, -0.15],
   [0.235, -0.42, -0.14],
 ];
-const lowpony = tied(
+/** 見本の りささん: まゆの 上で 切りそろえた 前髪（すきまが 少し）・耳の 前に 細い 束・低い ひとつ結び。 */
+const FALL: P3[] = [
+  [0, -0.058, -0.205],
+  [0.035, -0.08, -0.25],
+  [0.12, -0.17, -0.275],
+  [0.185, -0.29, -0.25],
+  [0.195, -0.4, -0.22],
+  [0.18, -0.48, -0.2],
+];
+const cutpony = tied(
+  (tip) => [
+    pull(tip, [180, -0.06]),
+    shell(tip, {
+      from: [0, 0.213],
+      open: true,
+      lift: 0.006,
+      root: 0.004,
+      edge: 0.022,
+      relief: 0.014,
+      locks: [
+        [-57, 0.04, 0.012, { n: 4, sq: 0.7 }],
+        [-41, 0.058, 0.012, { n: 4, sq: 0.8 }],
+        [-26, 0.066, 0.012, { n: 5, sq: 0.8 }],
+        [-9, 0.07, 0.013, { n: 5, sq: 0.8, mesh: true }],
+        [9, 0.07, 0.012, { n: 5, sq: 0.8 }],
+        [26, 0.066, 0.012, { n: 4, sq: 0.8 }],
+        [41, 0.058, 0.012, { n: 4, sq: 0.7 }],
+        [57, 0.04, 0],
+      ],
+      rows: [0, 0.25, 0.5, 0.75, 0.93, 1],
+    }),
+    ...pair(() => [
+      lock(tip, {
+        at: [
+          [52, 0.12, 0.004],
+          [61, 0.05, 0.024],
+          [66, -0.04, 0.022],
+          [63, -0.125, 0.022],
+        ],
+        w: 0.014,
+        t: 0.013,
+        blunt: 0.7,
+      }),
+    ]),
+    bundle(tip, { at: FALL, w: 0.058, t: 0.05, root: 0.5 }),
+  ],
+  () => [ringOn(FALL, 0.085, 0.031, 0.015, "#2a2a30")],
+);
+const plainLowpony = tied(
   (tip) => [
     pull(tip, [180, -0.1]),
     bang(tip, -42, [-51, 0.032], 0.04),
@@ -272,6 +321,8 @@ const lowpony = tied(
   ],
   () => [ringOn(LOW, 0.09, 0.036, 0.018, "#3f5f96")],
 );
+
+const lowpony = FUWA ? cutpony : plainLowpony;
 
 // おさげ: 左右の 三つ編みを かたの 前へ。ぱっつんに 近い 前髪
 const OSAGE: P3[] = [

@@ -19,6 +19,7 @@ import {
   type P3,
 } from "@/three/avatar/form";
 import { BASE_SHADE, across, inLock, sheen, tall, type HairDef } from "@/three/avatar/hair/design";
+import { SMOOTH } from "@/three/avatar/fuwa";
 import { hairPaint } from "@/three/avatar/materials";
 
 /**
@@ -35,7 +36,7 @@ const UP = new Vector3(0, 1, 0);
 const coat = (p: Vector3, groove: number, two = 0, id = 0) =>
   inLock(
     hairPaint(
-      BASE_SHADE * (1 - 0.42 * groove - 0.13 * smoothstep(-p.y, 0.04, 0.34)),
+      BASE_SHADE * (1 - 0.42 * SMOOTH * groove - 0.13 * smoothstep(-p.y, 0.04, 0.34)),
       clamp(1 - groove, 0, 1),
       clamp(two, 0, 1),
     ),
@@ -169,7 +170,7 @@ export function shell(tip: HairTip, d: Shell): BufferGeometry {
   const dir = (a: number, y: number) => atHeight(base, a * RAD, y).normalize();
   const C = dir(...d.from);
   const front = d.seam && dir(...d.seam);
-  const relief = d.relief ?? 0.0105;
+  const relief = (d.relief ?? 0.0105) * SMOOTH;
   const role = d.role ?? (d.hang || d.open ? "end" : "none");
   const L = d.locks;
   const n = L.length;

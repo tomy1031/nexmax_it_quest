@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { AvatarConfig, Figure } from "@/lib/store";
 import { known } from "@/three/avatar/catalog";
 import { CHEEKS } from "@/three/avatar/face/cheeks";
-import { EYES, FUWA_EYE, MOTIF_EYES, drawEye } from "@/three/avatar/face/eyes";
+import { EYES, FUWA_EYE, FUWA_EYES, MOTIF_EYES, drawEye } from "@/three/avatar/face/eyes";
 import { BEARDS, FACE_MARKS } from "@/three/avatar/face/marks";
 import { bySkin, flushOf, haze, mix, rgbOf } from "@/three/avatar/face/ink";
 import { drawMouth } from "@/three/avatar/face/mouths";
@@ -71,7 +71,7 @@ export function drawEyePair(
   }
   const eyes: EyeStyle = cfg.eyes in EYES ? cfg.eyes : "round";
   const spec =
-    (FUWA && eyes === "round" && !cfg.eyeMotif && FUWA_EYE[cfg.figure ?? "f"]) ||
+    (FUWA && !cfg.eyeMotif && (eyes === "round" ? FUWA_EYE[cfg.figure ?? "f"] : FUWA_EYES[eyes])) ||
     (cfg.eyeMotif && cfg.eyeMotif !== "classic" && MOTIF_EYES[cfg.eyeMotif]) ||
     EYES[eyes];
   const k = (H / HH) * EYE_SIZE;
@@ -121,10 +121,10 @@ function paintFaceParts(
             ctx,
             2,
             0,
-            50,
-            33,
+            44,
+            30,
             bySkin(cfg.skin, "#ff8a62", "#d8603c", "#a5443a"),
-            expr === "tasty" ? 0.8 : 0.5,
+            expr === "tasty" ? 0.7 : 0.34,
           ),
         side,
       );
@@ -137,7 +137,9 @@ function paintFaceParts(
         side,
       );
   // 鼻は ほっぺの 上・しるしの 下
-  if (!FUWA) at(0, FACE.noseY, () => NOSES[known("nose", cfg.nose) ?? "dot"](ctx, cfg.skin));
+  const nose = known("nose", cfg.nose) ?? "dot";
+  if (FUWA && nose === "dot") at(0, FACE.noseY, () => maruNose(ctx, cfg.skin));
+  else at(0, FACE.noseY, () => NOSES[nose](ctx, cfg.skin));
   const beard = known("beard", cfg.beard);
   if (beard) at(0, 0, () => BEARDS[beard]?.(ctx, cfg.hair, cfg.skin));
 
@@ -145,7 +147,7 @@ function paintFaceParts(
   drawEyePair(ctx, cfg, 0, -FACE.eyeY * MM, gap, HH, open, expr);
   // まゆ（髪の色。表情では 選んだ 形の まま、高さと かたむきが 動く。src/three/brows.ts）
   // 前髪が 長い 髪では 下げる（高い 所に 置く まゆは、その 分も 下げて 前髪に 切られない ように）
-  const brow = FUWA && (cfg.eyebrow ?? "soft") === "soft" ? "chon" : (cfg.eyebrow ?? "soft");
+  const brow = cfg.eyebrow ?? "soft";
   const tuck = BROW_TUCK[cfg.hairStyle];
   const [down, inward] = tuck ? [tuck[0] + (BROW_SHAPES[brow]?.lift ?? 0) * HH, tuck[1]] : [0, 0];
   drawBrowPair(
@@ -164,6 +166,18 @@ function paintFaceParts(
   if (expr === "troubled") at(0, 0, () => sweat(ctx));
 }
 
+/** 見本の 鼻: 角の 丸い、小さい 三角。 */
+function maruNose(ctx: CanvasRenderingContext2D, skin: string) {
+  ctx.fillStyle = ctx.strokeStyle = mix(skin, bySkin(skin, "#e2683f", "#b4532f", "#5f2a1c"), 0.46);
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.moveTo(0, -8);
+  ctx.lineTo(6.5, 4.5);
+  ctx.quadraticCurveTo(0, 8, -6.5, 4.5);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.fill();
+}
 /** 笑いじわ: 目じりに 2本・口の 横に 1本。 */
 function laughLines(ctx: CanvasRenderingContext2D, skin: string) {
   ctx.strokeStyle = mix(skin, bySkin(skin, "#a04a2c", "#7a3018", "#2c120c"), 0.46);
@@ -240,18 +254,22 @@ function paintFace(
   if (FUWA) {
     // 前髪の 下と ほおの はしの、あたたかい かげ
     const warm = rgbOf(bySkin(cfg.skin, "#ff9a6a", "#d8713f", "#8a4326"));
-    const g = ctx.createLinearGradient(0, -130, 0, -6);
-    g.addColorStop(0, `rgba(${warm},.62)`);
-    g.addColorStop(0.45, `rgba(${warm},.42)`);
+    const g = ctx.createLinearGradient(0, -130, 0, -30);
+    g.addColorStop(0, `rgba(${warm},.24)`);
     g.addColorStop(1, `rgba(${warm},0)`);
     ctx.fillStyle = g;
-    ctx.fillRect(-250, -250, 500, 250);
+    ctx.fillRect(-250, -250, 500, 230);
+    const c = ctx.createLinearGradient(0, 215, 0, 140);
+    c.addColorStop(0, `rgba(${warm},.3)`);
+    c.addColorStop(1, `rgba(${warm},0)`);
+    ctx.fillStyle = c;
+    ctx.fillRect(-250, 130, 500, 120);
     for (const sx of [-1, 1]) {
-      const e = ctx.createLinearGradient(sx * 232, 0, sx * 150, 0);
-      e.addColorStop(0, `rgba(${warm},.42)`);
+      const e = ctx.createLinearGradient(sx * 212, 0, sx * 160, 0);
+      e.addColorStop(0, `rgba(${warm},.16)`);
       e.addColorStop(1, `rgba(${warm},0)`);
       ctx.fillStyle = e;
-      ctx.fillRect(sx > 0 ? 140 : -250, -120, 110, 330);
+      ctx.fillRect(sx > 0 ? 140 : -250, -250, 110, 500);
     }
   }
   paintFaceParts(ctx, cfg, open, expr, talk);

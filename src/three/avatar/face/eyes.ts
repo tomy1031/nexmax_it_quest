@@ -426,28 +426,62 @@ export const EYES: Record<AvatarConfig["eyes"], Eye> = {
   },
 };
 
-/** 見本の 目: 白い ふちの 中に 大きい 黒目。上は 太い まつげ、下へ 行くほど 明るい。 */
+/** 見本の 目: 白目の 中に、ふちの こい 丸い 黒目。まつげの 線は 細く、下は 線を 引かない。 */
 const FUWA_BASE: Eye = {
-  rx: 44,
-  ry: 58,
-  p: 2.3,
-  q: 2.25,
-  iris: { rx: 39.5, ry: 54, y: 0.5 },
+  own: "#6b412a",
+  rx: 36,
+  ry: 41,
+  p: 2.15,
+  q: 2.15,
+  iris: { rx: 27, ry: 34, y: 0 },
   tone: "clear",
-  line: 15,
-  wing: 5,
-  rise: 3,
-  glintSize: 0.37,
-  glintAt: [-0.36, -0.4],
-  sub: [[0.42, 0.42, 0.22]],
+  line: 8,
+  wing: 3,
+  rise: 2,
+  glintSize: 0.36,
+  glintAt: [-0.34, -0.38],
+};
+/** 見本の 登場人物の 目（りささん = 丸く 大きい・山本社長 = 切れ長で やさしい）。 */
+export const FUWA_EYES: Partial<Record<string, Eye>> = {
+  bright: {
+    ...FUWA_BASE,
+    rx: 38,
+    ry: 43,
+    iris: { rx: 31, ry: 39, y: 0 },
+    line: 9.5,
+    wing: 7,
+    rise: 3,
+    lash: [[0.82, 11, 40]],
+  },
+  softAlmond: {
+    ...FUWA_BASE,
+    rx: 42,
+    ry: 29,
+    p: 1.95,
+    q: 2.1,
+    turn: -0.08,
+    lid: 0.12,
+    iris: { rx: 25, ry: 32, y: -1 },
+    line: 10,
+    wing: 11,
+    rise: 6,
+    fold: 11,
+    lash: [
+      [0.62, 9, 32],
+      [0.88, 11, 52],
+    ],
+  },
 };
 export const FUWA_EYE: Record<"m" | "f", Eye> = {
-  m: { ...FUWA_BASE, line: 12, wing: 3, ry: 55, iris: { rx: 39.5, ry: 51.5, y: 0.5 } },
+  m: FUWA_BASE,
   f: {
     ...FUWA_BASE,
+    ry: 43,
+    iris: { rx: 28, ry: 36, y: 0 },
+    line: 9,
     lash: [
-      [0.42, 13, 8],
-      [0.78, 15, 34],
+      [0.5, 9, 14],
+      [0.82, 11, 34],
     ],
   },
 };
