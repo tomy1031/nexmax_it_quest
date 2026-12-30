@@ -4,6 +4,7 @@ import { t } from "@/lib/t";
 import { dayClockOfSave, stepMarks } from "@/app/day-clock";
 import { useStageOrder } from "@/app/use-stage-order";
 import { playActions, usePlay } from "@/stages/play-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { DayClock } from "@/ui/DayClock";
 import { RubyText } from "@/ui/RubyText";
 
@@ -60,7 +61,7 @@ function ClockOverlay({ mode }: { mode: "today" | "complete" }) {
           onClick={() => playActions.advance()}
           data-testid="day-clock-next"
         >
-          <RubyText text={t("hud.next")} /> ▶
+          <RubyText text={t("hud.next")} /> <BtnIcon name="next" end />
         </button>
       </div>
     </div>

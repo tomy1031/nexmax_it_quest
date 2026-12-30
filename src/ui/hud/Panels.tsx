@@ -1,3 +1,4 @@
+import { BtnIcon } from "@/ui/BtnIcon";
 import { LoadingMeter, LoadingStrip } from "@/ui/LoadingMeter";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
@@ -338,6 +339,7 @@ export function Panels() {
             }}
             data-testid="food-book-done"
           >
+            <BtnIcon name="list" />
             <RubyText text={t("food.bookDone")} />
           </button>
         </div>
@@ -346,6 +348,7 @@ export function Panels() {
         <div className="glass-rainbow pop flex w-full max-w-xl flex-col gap-3 rounded-[var(--r-card)] p-5">
           <MemoList />
           <button type="button" className="btn btn-primary self-end" onClick={close}>
+            <BtnIcon name="close" />
             <RubyText text={t("hud.close")} />
           </button>
         </div>

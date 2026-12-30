@@ -4,6 +4,7 @@ import { BASE_URL } from "@/lib/env";
 import { useLibraryGate } from "@/lib/library-gate";
 import { storeLoginDestination } from "@/lib/login-return";
 import { t } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { LoadingMeter } from "@/ui/LoadingMeter";
 import { RubyText } from "@/ui/RubyText";
 
@@ -66,6 +67,7 @@ function LoginNeeded({ gate }: { gate: "login" | "unavailable" | "unconfigured" 
             }}
             data-testid="library-gate-title"
           >
+            <BtnIcon name="key" />
             <RubyText text={t("title.toLogin")} />
           </button>
           <button
@@ -74,6 +76,7 @@ function LoginNeeded({ gate }: { gate: "login" | "unavailable" | "unconfigured" 
             onClick={exit}
             data-testid="library-gate-back"
           >
+            <BtnIcon name={inCabinet ? "leave" : "back"} />
             <RubyText text={t(inCabinet ? "library.gate.leave" : "library.gate.back")} />
           </button>
         </div>

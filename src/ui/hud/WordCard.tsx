@@ -6,7 +6,8 @@ import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { wordById } from "@/lib/words";
 import { playActions, usePlay } from "@/stages/play-store";
-import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
+import { BtnIcon } from "@/ui/BtnIcon";
+import { EmojiText } from "@/ui/EmojiPic";
 import { GlossOff } from "@/ui/GlossOff";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
@@ -120,8 +121,9 @@ export function KnowButtons({ know, onMark }: { know?: boolean; onMark: (know: b
           aria-pressed={know === true}
           data-testid="word-card-know"
         >
-          <span>
-            <EmojiPic ch="😀" /> <RubyText text={t("word.know")} />
+          <span className="inline-flex items-center gap-1.5">
+            <BtnIcon name="smile" />
+            <RubyText text={t("word.know")} />
           </span>
           <span lang="en" className="text-xs font-bold opacity-95">
             I know
@@ -134,8 +136,9 @@ export function KnowButtons({ know, onMark }: { know?: boolean; onMark: (know: b
           aria-pressed={know === false}
           data-testid="word-card-dontknow"
         >
-          <span>
-            <EmojiPic ch="🤔" /> <RubyText text={t("word.dontKnow")} />
+          <span className="inline-flex items-center gap-1.5">
+            <BtnIcon name="question" />
+            <RubyText text={t("word.dontKnow")} />
           </span>
           <span lang="en" className="text-xs font-bold opacity-95">
             {"I didn't know"}
@@ -220,7 +223,8 @@ function WordHintsBody({ word, ok }: { word: WordEntry; ok?: boolean }) {
             onClick={() => speakJa(word.word)}
             data-testid="word-card-speak"
           >
-            <EmojiPic ch="🔊" /> <RubyText text={t("hud.speak")} />
+            <BtnIcon name="speaker" />
+            <RubyText text={t("hud.speak")} />
           </button>
         )}
         {/* JLPT レベル・カテゴリ（IT用語／ビジネス用語／日本の生活）・みんなの日本語の課 */}
@@ -299,7 +303,8 @@ function WordHintsBody({ word, ok }: { word: WordEntry; ok?: boolean }) {
                       aria-expanded={showUsedEn}
                       data-testid="word-used-en-btn"
                     >
-                      <RubyText text={t(showUsedEn ? "word.hideEn" : "word.showEn")} />{" "}
+                      <BtnIcon name="eyes" />
+                      <RubyText text={t(showUsedEn ? "word.hideEn" : "word.showEn")} />
                       <span lang="en" className="text-[11px] opacity-90">
                         (English)
                       </span>
@@ -344,7 +349,8 @@ function WordHintsBody({ word, ok }: { word: WordEntry; ok?: boolean }) {
                       aria-expanded={showExampleEn}
                       data-testid="word-example-en-btn"
                     >
-                      <RubyText text={t(showExampleEn ? "word.hideEn" : "word.showEn")} />{" "}
+                      <BtnIcon name="eyes" />
+                      <RubyText text={t(showExampleEn ? "word.hideEn" : "word.showEn")} />
                       <span lang="en" className="text-[11px] opacity-90">
                         (English)
                       </span>

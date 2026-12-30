@@ -4,6 +4,7 @@ import { playSfx } from "@/lib/audio";
 import { idoLacksReason, idoWriteMiss } from "@/lib/ido";
 import { useIdoPlan } from "@/lib/ido-plan";
 import { t, type UiKey } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
@@ -76,6 +77,7 @@ export function IdoChosaPanel({ onDone }: { onDone: () => void }) {
             data-testid="chosa-why-done"
           >
             <RubyText text={t("ido.next")} />
+            <BtnIcon name="next" end />
           </button>
         </>
       ) : (
@@ -108,6 +110,7 @@ export function IdoChosaPanel({ onDone }: { onDone: () => void }) {
               onClick={() => setHint((h) => Math.min(h + 1, hints.length))}
               data-testid="chosa-why-hint"
             >
+              <BtnIcon name="hint" />
               <RubyText text={t("ido.hint")} />
             </button>
             <button
@@ -117,6 +120,7 @@ export function IdoChosaPanel({ onDone }: { onDone: () => void }) {
               onClick={send}
               data-testid="chosa-why-send"
             >
+              <BtnIcon name="send" />
               <RubyText text={t("idoChosa.whySend")} />
             </button>
           </div>

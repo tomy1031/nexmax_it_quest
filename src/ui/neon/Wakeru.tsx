@@ -2,6 +2,7 @@ import { useState } from "react";
 import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { NEON } from "@/lib/neon";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { Frame } from "@/ui/neon/Frame";
@@ -64,7 +65,7 @@ export function Wakeru({ onDone }: { onDone: () => void }) {
             onClick={onDone}
             data-testid="neon-done"
           >
-            <RubyText text={NEON.ui.tsugi} /> ▶
+            <RubyText text={NEON.ui.tsugi} /> <BtnIcon name="next" end />
           </button>
         )
       }

@@ -13,7 +13,7 @@ import {
   type HappyoPlan,
 } from "@/lib/happyo";
 import { t } from "@/lib/t";
-import { EmojiPic } from "@/ui/EmojiPic";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 import { IconCheck } from "@/ui/icons";
@@ -73,7 +73,7 @@ export default function HappyoCardScreen() {
             onClick={() => file.current?.click()}
             data-testid="happyo-load"
           >
-            <EmojiPic ch="📂" className="text-xl" />
+            <BtnIcon name="folder" />
             <RubyText text={t("happyo.load")} />
           </button>
           <input
@@ -98,7 +98,7 @@ export default function HappyoCardScreen() {
               }}
               data-testid="happyo-print"
             >
-              <EmojiPic ch="🖨️" className="text-xl" />
+              <BtnIcon name="print" />
               <RubyText text={t("wset.print")} />
             </button>
           )}

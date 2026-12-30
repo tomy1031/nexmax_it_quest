@@ -43,6 +43,7 @@ import { groupStudents } from "@/lib/progress-rules";
 import { COHORTS, UNIVERSITIES } from "@/lib/school";
 import { useGame, useSettings } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { JikoPrepForm } from "@/ui/jiko/JikoPrepForm";
 import { RubyText } from "@/ui/RubyText";
 
@@ -438,7 +439,7 @@ function Time({
         />
         <span className="flex-1" />
         <button type="button" className="btn btn-sub" onClick={onBack} data-testid="jiko-back">
-          <RubyText text={t(backLabel)} />
+          <BtnIcon name="back" /> <RubyText text={t(backLabel)} />
         </button>
       </header>
       {(where === "local" || (settings.live && !apiKey.trim())) && (
@@ -471,6 +472,7 @@ function Time({
               onClick={() => pickNext("order")}
               data-testid="jiko-pick-order"
             >
+              <BtnIcon name="list" />
               <RubyText text={t("jiko.pickOrder")} />
             </button>
             <button
@@ -479,6 +481,7 @@ function Time({
               onClick={() => pickNext("random")}
               data-testid="jiko-pick-random"
             >
+              <BtnIcon name="dice" />
               <RubyText text={t("jiko.pickRandom")} />
             </button>
           </div>
@@ -489,6 +492,7 @@ function Time({
             onClick={() => select(SAMPLE)}
             data-testid="jiko-pick-sample"
           >
+            <BtnIcon name="eyes" />
             <RubyText text={t("jiko.pickSample")} />
           </button>
           <p className="text-cocoa text-xs font-bold" data-testid="jiko-counts">
@@ -591,6 +595,7 @@ function Time({
                   : "jiko.releaseEarly",
             )}
           />
+          <BtnIcon name="next" end />
         </button>
       </footer>
     </div>
@@ -631,6 +636,7 @@ function Clap({ name, onNext }: { name: string; onNext: () => void }) {
         data-testid="jiko-clap-next"
       >
         <RubyText text={t("jiko.clapNext")} />
+        <BtnIcon name="next" end />
       </button>
     </div>
   );

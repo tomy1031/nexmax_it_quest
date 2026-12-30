@@ -5,6 +5,7 @@ import { t } from "@/lib/t";
 import { myIssueNo, myIssueTitle, OWN_BOARD, useMyIssues } from "@/lib/tickets";
 import { hintTargetOf, usePlay } from "@/stages/play-store";
 import type { BugReportDraft } from "@/stages/stage2/tester-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
@@ -206,6 +207,7 @@ export function BugDeskPanel({
                 onClick={onFinishStage}
                 data-testid="tester-finish-stage"
               >
+                <BtnIcon name="flag" />
                 <RubyText text={t("tester.finishStage")} />
               </button>
             )}
@@ -215,6 +217,7 @@ export function BugDeskPanel({
               onClick={onClose}
               data-testid="tester-desk-close"
             >
+              <BtnIcon name="leave" />
               <RubyText text={t("tester.backToOffice")} />
             </button>
           </div>
@@ -339,7 +342,7 @@ export function BugDeskPanel({
                   onClick={() => setIframeKey((n) => n + 1)}
                   data-testid="bug-reset-btn"
                 >
-                  ↺ <RubyText text={t("tester.resetSite")} />
+                  <BtnIcon name="again" />↺ <RubyText text={t("tester.resetSite")} />
                 </button>
                 <button
                   type="button"
@@ -347,7 +350,7 @@ export function BugDeskPanel({
                   onClick={() => setWriting((v) => !v)}
                   data-testid="bug-write-toggle"
                 >
-                  <EmojiText text={writing ? "⛶ " : "📝 "} />
+                  <BtnIcon name={writing ? "laptop" : "pencil"} />
                   <RubyText text={t(writing ? "tester.siteFull" : "tester.writeReport")} />
                 </button>
               </div>
@@ -419,6 +422,7 @@ export function BugDeskPanel({
                   onClick={() => update("where", task.screen)}
                   data-testid="bug-fill-screen"
                 >
+                  <BtnIcon name="pencil" />
                   <RubyText text={t("tester.fillScreen")} />
                 </button>
               </div>
@@ -498,6 +502,7 @@ export function BugDeskPanel({
                 onClick={onSubmitReport}
                 data-testid="bug-go-report"
               >
+                <BtnIcon name="send" />
                 <RubyText text={t("issue.submit")} />
               </button>
               {!filled && (

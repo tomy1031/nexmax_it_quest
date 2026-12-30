@@ -3,6 +3,7 @@ import type { MiseruSection } from "@/content/schema";
 import { playSfx } from "@/lib/audio";
 import { colorOf, MISERU, missingAll, TOP_MAX, zairyoById } from "@/lib/miseru";
 import { startMiseru, useMiseru } from "@/lib/miseru-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { HINT_ROW } from "@/ui/miseru/hint-row";
@@ -30,7 +31,7 @@ export function OwnTop({ onSet }: { onSet: (text: string) => void }) {
         onClick={() => setOpen(true)}
         data-testid="miseru-own-open"
       >
-        <EmojiPic ch="✍️" /> <RubyText text={UI.ownTopOpen} />
+        <BtnIcon name="pencil" /> <RubyText text={UI.ownTopOpen} />
       </button>
     );
   return (
@@ -60,7 +61,7 @@ export function OwnTop({ onSet }: { onSet: (text: string) => void }) {
         disabled={!text.trim()}
         data-testid="miseru-own-set"
       >
-        <RubyText text={UI.ownTopSet} />
+        <BtnIcon name="good" /> <RubyText text={UI.ownTopSet} />
       </button>
     </form>
   );
@@ -197,7 +198,7 @@ export function TsutaeruAi({ onDone }: { onDone: () => void }) {
                   onClick={edit.undo}
                   data-testid="miseru-undo"
                 >
-                  ↩️ <RubyText text={UI.undo} />
+                  <BtnIcon name="back" /> <RubyText text={UI.undo} />
                 </button>
               )}
             </div>
@@ -219,7 +220,7 @@ export function TsutaeruAi({ onDone }: { onDone: () => void }) {
               }}
               data-testid="miseru-go"
             >
-              <RubyText text={UI.go} /> ▶
+              <RubyText text={UI.go} /> <BtnIcon name="next" end />
             </button>
           </div>
           <div

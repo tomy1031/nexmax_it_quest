@@ -3,6 +3,7 @@ import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { pinProblem } from "@/lib/ginko-form";
 import { t, type UiKey } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 import { HeadIcon } from "@/ui/hud/panel-parts";
 
@@ -143,6 +144,7 @@ export function PinPanel({ onDone }: { onDone: () => void }) {
               onClick={onDone}
               data-testid="pin-go"
             >
+              <BtnIcon name="send" />
               <RubyText text={t("pin.go")} />
             </button>
           </>

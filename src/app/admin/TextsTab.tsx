@@ -15,6 +15,7 @@ import type { ClassAnswerRow } from "@/lib/answers-rules";
 import { byNewest, nameOf } from "@/lib/class-answers";
 import { saveCsv } from "@/lib/save-csv";
 import { t } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 
 const NO_ANSWERS: ClassAnswerRow[] = [];
@@ -98,6 +99,7 @@ export function TextsTab({ answers }: { answers: AnswersLoad | null }) {
             disabled={shown.length === 0}
             data-testid="admin-csv"
           >
+            <BtnIcon name="save" />
             <RubyText text={t("admin.csv", { n: shown.length })} />
           </button>
         )

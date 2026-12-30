@@ -30,7 +30,7 @@ import { ClickRing } from "@/three/helpers";
 import { emptyLayout, useLayout } from "@/three/layout";
 import { placePlayer, player } from "@/three/player";
 import { Player } from "@/three/Player";
-import { IconBook, IconExit } from "@/ui/icons";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { FirstFrame } from "@/three/FirstFrame";
 import { LoadingCover } from "@/ui/LoadingCover";
 import { RubyText } from "@/ui/RubyText";
@@ -269,7 +269,7 @@ export default function LibraryWorld({
               onClick={() => go(LIBRARY_SHELVES_PATH)}
               data-testid="library-world-list"
             >
-              <IconBook className="h-5 w-5" />
+              <BtnIcon name="book" />
               <RubyText text={t("library.world.list")} />
             </button>
             <button
@@ -278,7 +278,7 @@ export default function LibraryWorld({
               onClick={() => go(libraryBack())}
               data-testid="library-world-exit"
             >
-              <IconExit className="h-5 w-5" />
+              <BtnIcon name="leave" />
               <RubyText text={t("library.world.exit")} />
             </button>
           </div>

@@ -2,6 +2,7 @@ import { answerQualityAsk, useQualityAsk } from "@/lib/quality-start";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { usePlay, type PlayState } from "@/stages/play-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 
 /** セリフ・問題・カードが 出て いる 間は、画質の カードを 出さない（終わってから 出す）。 */
@@ -59,6 +60,7 @@ export function QualityCard() {
           onClick={() => answerQualityAsk(true)}
           data-testid="quality-ask-yes"
         >
+          <BtnIcon name="rocket" />
           <RubyText text={t("quality.askYes")} />
         </button>
         <button

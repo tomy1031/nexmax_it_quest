@@ -6,6 +6,7 @@ import { fill } from "@/lib/t";
 import { TALK_STUCK_AFTER } from "@/lib/talk-feedback";
 import { foodById } from "@/lib/foods";
 import { usePlay } from "@/stages/play-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossText } from "@/ui/GlossText";
 import { StuckModel } from "@/ui/hud/StuckModel";
 import { Sheet } from "@/ui/neon/Frame";
@@ -88,7 +89,7 @@ export function Point({ onDone }: { onDone: () => void }) {
           disabled={!/[0-9０-９]/.test(text)}
           data-testid="neon-point-check"
         >
-          <RubyText text={P.check} /> ▶
+          <RubyText text={P.check} /> <BtnIcon name="next" end />
         </button>
       </form>
       {fails > 0 && (

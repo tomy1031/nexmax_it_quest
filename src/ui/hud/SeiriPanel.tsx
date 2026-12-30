@@ -24,6 +24,7 @@ import {
 } from "@/lib/seiri";
 import { ensureTeam } from "@/lib/team/store";
 import { t, type UiKey } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
@@ -250,6 +251,7 @@ function Board({ onDone }: { onDone: () => void }) {
               onClick={decide}
               data-testid="seiri-decide"
             >
+              <BtnIcon name="good" />
               <RubyText text={t("seiri.decide")} />
             </button>
           </div>
@@ -268,7 +270,7 @@ function Board({ onDone }: { onDone: () => void }) {
             onClick={onDone}
             data-testid="seiri-next"
           >
-            <RubyText text={t("hud.next")} /> ▶
+            <RubyText text={t("hud.next")} /> <BtnIcon name="next" end />
           </button>
         </div>
       )}
@@ -427,6 +429,7 @@ function Reason({ done, onPass }: { done: boolean; onPass: () => void }) {
           onClick={send}
           data-testid="seiri-reason-send"
         >
+          <BtnIcon name="good" />
           <RubyText text={t("seiri.write")} />
         </button>
       </div>
@@ -461,7 +464,7 @@ function Reason({ done, onPass }: { done: boolean; onPass: () => void }) {
             onClick={skip}
             data-testid="seiri-reason-skip"
           >
-            <RubyText text={t("seiri.skip")} /> ▶
+            <RubyText text={t("seiri.skip")} /> <BtnIcon name="next" end />
           </button>
         </div>
       )}
@@ -740,6 +743,7 @@ function Kazoeru({ onDone }: { onDone: () => void }) {
             onClick={checkTotal}
             data-testid="seiri-total-check"
           >
+            <BtnIcon name="check" />
             <RubyText text={t("seiri.check")} />
           </button>
         )}
@@ -750,7 +754,7 @@ function Kazoeru({ onDone }: { onDone: () => void }) {
             onClick={onDone}
             data-testid="seiri-next"
           >
-            <RubyText text={t("hud.next")} /> ▶
+            <RubyText text={t("hud.next")} /> <BtnIcon name="next" end />
           </button>
         )}
       </div>

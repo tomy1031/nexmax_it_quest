@@ -16,6 +16,7 @@ import {
   retryFor,
 } from "@/lib/word-quiz";
 import { quizWords, wordById } from "@/lib/words";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossOff } from "@/ui/GlossOff";
 import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
@@ -109,6 +110,7 @@ function QuizRound({
               onClick={() => setOpenMissed(null)}
               data-testid="word-quiz-missed-back"
             >
+              <BtnIcon name="close" />
               <RubyText text={t("hud.close")} />
             </button>
           </div>
@@ -205,6 +207,7 @@ function QuizRound({
               onClick={onAgain}
               data-testid="word-quiz-again"
             >
+              <BtnIcon name="again" />
               <RubyText text={t("quiz.again")} />
             </button>
           )}
@@ -214,6 +217,7 @@ function QuizRound({
             onClick={onClose}
             data-testid="word-quiz-close"
           >
+            <BtnIcon name={mode === "book" ? "back" : "close"} />
             <RubyText text={t(mode === "book" ? "quiz.back" : "daily.back")} />
           </button>
         </div>
@@ -442,7 +446,7 @@ function QuizRound({
             onClick={next}
             data-testid="word-quiz-next"
           >
-            <RubyText text={t("hud.next")} /> ▶
+            <RubyText text={t("hud.next")} /> <BtnIcon name="next" end />
           </button>
         </div>
       )}
@@ -472,9 +476,7 @@ function ListenPrompt({
         onClick={() => sayWord(word)}
         data-testid="word-quiz-listen"
       >
-        <span aria-hidden className="text-3xl">
-          <EmojiPic ch="🔊" />
-        </span>
+        <BtnIcon name="speaker" />
         <RubyText text={t("wlisten.play")} />
       </button>
       {reveal && (

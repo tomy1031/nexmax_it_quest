@@ -17,6 +17,7 @@ import {
 import { initialStage, resumeMiseru, useMiseru, useMiseruStage } from "@/lib/miseru-store";
 import { useGame } from "@/lib/store";
 import { fill, t } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
@@ -234,6 +235,7 @@ export function Kurabe({ onDone }: { onDone: () => void }) {
               disabled={playing}
               data-testid={`miseru-mane-${id}`}
             >
+              <BtnIcon name="copy" />
               <RubyText text={UI.maneIreru.replace("%label%", sectionLabel(id))} />
             </button>
           ))}
@@ -244,7 +246,7 @@ export function Kurabe({ onDone }: { onDone: () => void }) {
             disabled={playing}
             data-testid="miseru-mane-nashi"
           >
-            <RubyText text={UI.maneNashi} /> ▶
+            <RubyText text={UI.maneNashi} /> <BtnIcon name="next" end />
           </button>
         </div>
       ) : (
@@ -268,7 +270,7 @@ export function Kurabe({ onDone }: { onDone: () => void }) {
               onClick={step === "kiku" ? toRiyu : toMane}
               data-testid={`miseru-next-${step}`}
             >
-              <RubyText text={UI.next} /> ▶
+              <RubyText text={UI.next} /> <BtnIcon name="next" end />
             </button>
           )}
           {!(step === "riyu" && told) && (

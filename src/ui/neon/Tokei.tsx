@@ -3,6 +3,7 @@ import { logInput } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { actTokei, clockJa, KIZUITA, NEON, startTokei, tokeiVars, type TokeiAct } from "@/lib/neon";
 import { usePlay } from "@/stages/play-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossText } from "@/ui/GlossText";
 import { Frame } from "@/ui/neon/Frame";
 import { EmojiText } from "@/ui/EmojiPic";
@@ -89,7 +90,7 @@ export function Tokei({ onDone }: { onDone: () => void }) {
             onClick={onDone}
             data-testid="neon-done"
           >
-            <RubyText text={NEON.ui.tsugi} /> ▶
+            <RubyText text={NEON.ui.tsugi} /> <BtnIcon name="next" end />
           </button>
         )
       }
@@ -156,7 +157,7 @@ export function Tomatta({ onDone }: { onDone: () => void }) {
           onClick={onDone}
           data-testid="neon-done"
         >
-          <RubyText text={NEON.ui.tsugi} /> ▶
+          <RubyText text={NEON.ui.tsugi} /> <BtnIcon name="next" end />
         </button>
       }
     >

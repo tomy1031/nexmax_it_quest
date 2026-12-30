@@ -18,6 +18,7 @@ import {
   useTester,
   type BugReportDraft,
 } from "@/stages/stage2/tester-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 import { BugDeskPanel } from "@/ui/hud/BugDeskPanel";
 import { TesterReportPanel } from "@/ui/hud/TesterReportPanel";
@@ -245,6 +246,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
                   onClick={onDone}
                   data-testid="tester-finish-bar"
                 >
+                  <BtnIcon name="flag" />
                   <RubyText text={t("tester.finishStage")} />
                 </button>
               )}
@@ -254,7 +256,8 @@ export function TesterController({ onDone }: { onDone: () => void }) {
                 onClick={() => setPhase("desk")}
                 data-testid="tester-open-pc"
               >
-                <EmojiPic ch="💻" /> <RubyText text={t("tester.openPc")} />
+                <BtnIcon name="laptop" />
+                <RubyText text={t("tester.openPc")} />
               </button>
             </div>
           </div>
@@ -314,6 +317,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
             <div className="flex justify-center gap-3">
               {TIMING_TIP.more && !moreTip && (
                 <button type="button" className="btn btn-sub" onClick={() => setMoreTip(true)}>
+                  <BtnIcon name="plus" />
                   <RubyText text={t("hud.more")} />
                 </button>
               )}
@@ -323,6 +327,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
                 onClick={() => setPhase("to-hendy")}
                 data-testid="tester-timing-tip-ok"
               >
+                <BtnIcon name="good" />
                 <RubyText text={t("hud.ok")} />
               </button>
             </div>
@@ -387,7 +392,8 @@ export function TesterController({ onDone }: { onDone: () => void }) {
                     onClick={() => void runFadeWait(t("tester.waitedShort"))}
                     data-testid="tester-wait-btn"
                   >
-                    <EmojiPic ch="⏳" /> <RubyText text={t("tester.waitBtn")} />
+                    <BtnIcon name="clock" />
+                    <RubyText text={t("tester.waitBtn")} />
                   </button>
                 )}
                 {(hendyState === "busy" || hendyState === "free") && (
@@ -400,7 +406,8 @@ export function TesterController({ onDone }: { onDone: () => void }) {
                     }}
                     data-testid="tester-talk-btn"
                   >
-                    <EmojiPic ch="🗣️" /> <RubyText text={t("tester.talkBtn")} />
+                    <BtnIcon name="chat" />
+                    <RubyText text={t("tester.talkBtn")} />
                   </button>
                 )}
                 <button
@@ -409,6 +416,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
                   onClick={() => setPhase("desk")}
                   data-testid="tester-edit-report"
                 >
+                  <BtnIcon name="laptop" />
                   <RubyText text={t("tester.backToDesk")} />
                 </button>
               </div>

@@ -29,6 +29,7 @@ import {
 import { kangaeById } from "@/lib/yoyaku";
 import { hitotsuSaved, kataSaved } from "@/lib/yoyaku-store";
 import { usePlay } from "@/stages/play-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { IssueForm } from "@/ui/hud/IncidentPanel";
@@ -142,6 +143,7 @@ function NextButton({ onClick }: { onClick: () => void }) {
       data-testid="test-next"
     >
       <RubyText text={t("hud.next")} />
+      <BtnIcon name="next" end />
     </button>
   );
 }
@@ -510,6 +512,7 @@ function Koumoku({ onDone }: { onDone: () => void }) {
                 onClick={check}
                 data-testid="test-check"
               >
+                <BtnIcon name="check" />
                 <RubyText text={t("test.check")} />
               </button>
             ) : (
@@ -774,7 +777,8 @@ function Yaru({ onDone }: { onDone: () => void }) {
               }}
               data-testid="test-form-reset"
             >
-              ↩ <RubyText text={t("test.reset")} />
+              <BtnIcon name="again" />
+              <RubyText text={t("test.reset")} />
             </button>
           )}
         </Browser>
@@ -1008,7 +1012,7 @@ function Kakunin({ stopped, onDone }: { stopped: boolean; onDone: () => void }) 
                 onClick={openPage}
                 data-testid="test-kakunin-open"
               >
-                <RubyText text={k.open} />
+                <BtnIcon name="eyes" /> <RubyText text={k.open} />
               </button>
             </span>
           }
@@ -1058,7 +1062,7 @@ function Kakunin({ stopped, onDone }: { stopped: boolean; onDone: () => void }) 
                   onClick={close}
                   data-testid="test-kakunin-close"
                 >
-                  <EmojiPic ch="✖️" /> <RubyText text={k.mieta.close} />
+                  <BtnIcon name="close" /> <RubyText text={k.mieta.close} />
                 </button>
               )}
             </div>
@@ -1174,6 +1178,7 @@ function Kekka({ onDone }: { onDone: () => void }) {
                 onClick={check}
                 data-testid="test-check"
               >
+                <BtnIcon name="check" />
                 <RubyText text={t("test.check")} />
               </button>
             ) : (

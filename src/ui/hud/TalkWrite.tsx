@@ -16,6 +16,7 @@ import { firstKeiken, useSkillSheet } from "@/lib/skillsheet";
 import { matchedReply, sesReplyCue, talkReply } from "@/lib/ses-replies";
 import { setYoyakuVar } from "@/lib/yoyaku-store";
 import { judgeWorkplaceReply, politePracticeModel } from "@/lib/workplace-replies";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 import { TalkPolitePractice } from "@/ui/hud/TalkPolitePractice";
 import { EmojiPic } from "@/ui/EmojiPic";
@@ -130,6 +131,7 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
                 aria-expanded={hint}
                 data-testid="talk-write-hint"
               >
+                <BtnIcon name="hint" />
                 <RubyText text={t("talk.hint")} />
               </button>
             )}
@@ -174,6 +176,7 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
                 onClick={check}
                 data-testid="talk-write-check"
               >
+                <BtnIcon name={talk.asking ? "chat" : "send"} />
                 <RubyText
                   text={t(talk.asking ? "talk.feedback.sendQuestion" : "talk.write.check")}
                 />
@@ -220,7 +223,7 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
                 onClick={onDone}
                 data-testid="talk-stuck-skip"
               >
-                <RubyText text={t("talk.stuck.skip")} /> ▶
+                <RubyText text={t("talk.stuck.skip")} /> <BtnIcon name="next" end />
               </button>
             </div>
           </div>
@@ -243,7 +246,7 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
               onClick={onDone}
               data-testid="talk-write-next"
             >
-              <RubyText text={t("talk.next")} /> ▶
+              <RubyText text={t("talk.next")} /> <BtnIcon name="next" end />
             </button>
             {practiceModel && <TalkPolitePractice model={practiceModel} />}
           </div>

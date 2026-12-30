@@ -5,6 +5,7 @@ import { t } from "@/lib/t";
 import { questEvents } from "@/stages/events";
 import { FOOD_CHOSEN, useSamplePick } from "@/stages/life/sample-store";
 import { usePlay } from "@/stages/play-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
@@ -84,7 +85,8 @@ export function SamplePick() {
       <div className="flex flex-wrap justify-end gap-2">
         {canSpeak && (
           <button type="button" className="btn btn-sub px-4" onClick={() => speakJa(food.name)}>
-            <EmojiPic ch="🔊" /> <RubyText text={t("hud.speak")} />
+            <BtnIcon name="speaker" />
+            <RubyText text={t("hud.speak")} />
           </button>
         )}
         <button
@@ -93,6 +95,7 @@ export function SamplePick() {
           onClick={() => useSamplePick.setState({ openId: null })}
           data-testid="sample-back"
         >
+          <BtnIcon name="eyes" />
           <RubyText text={t("food.sampleLook")} />
         </button>
         <button
@@ -101,6 +104,7 @@ export function SamplePick() {
           onClick={choose}
           data-testid="sample-choose"
         >
+          <BtnIcon name="good" />
           <RubyText text={t("food.choose")} />
         </button>
       </div>

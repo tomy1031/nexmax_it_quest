@@ -33,6 +33,7 @@ import {
 } from "@/lib/ido-plan";
 import { useSettings } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
@@ -120,6 +121,7 @@ export function IdoPlanPanel({ mode, onDone }: { mode?: string; onDone: () => vo
           data-testid="plan-done"
         >
           <RubyText text={t("ido.next")} />
+          <BtnIcon name="next" end />
         </button>
       }
     >
@@ -315,6 +317,7 @@ function Hints({
         }}
         data-testid={`${testid}-hint`}
       >
+        <BtnIcon name="hint" />
         <RubyText text={t("ido.hint")} />
       </button>
       {n > 0 && (
@@ -437,6 +440,7 @@ function StoryTab({
               onClick={add}
               data-testid="plan-add"
             >
+              <BtnIcon name="plus" />
               <RubyText text={t("idoKikaku.addSpotGo")} />
             </button>
           </div>
@@ -638,6 +642,7 @@ function StoryEditor({
               onClick={() => void check()}
               data-testid="plan-check"
             >
+              <BtnIcon name={busy ? "clock" : "check"} />
               <RubyText text={t(busy ? "idoKikaku.checking" : "idoKikaku.check")} />
             </button>
           </>,
@@ -987,6 +992,7 @@ function ShopTab({
                     onClick={() => addTeam(kind)}
                     data-testid={`plan-shop-add-${kind}`}
                   >
+                    <BtnIcon name="plus" />
                     <RubyText text={t("idoKikaku.shopAdd")} />
                   </button>
                 </div>
@@ -1069,6 +1075,7 @@ function RewardTab({
           onClick={send}
           data-testid="plan-reward-send"
         >
+          <BtnIcon name="good" />
           <RubyText text={t("idoKikaku.rewardSend")} />
         </button>
       </div>

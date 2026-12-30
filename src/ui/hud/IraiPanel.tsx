@@ -14,6 +14,7 @@ import {
 import { speakJa } from "@/lib/speak";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { PanelHead } from "@/ui/hud/panel-parts";
@@ -94,7 +95,7 @@ function NextButton({ onDone, testid = "irai-next" }: { onDone: () => void; test
       onClick={onDone}
       data-testid={testid}
     >
-      <RubyText text={t("irai.next")} /> ▶
+      <RubyText text={t("irai.next")} /> <BtnIcon name="next" end />
     </button>
   );
 }
@@ -446,7 +447,8 @@ function Kiku({ onDone }: { onDone: () => void }) {
               disabled={playing}
               data-testid="irai-listen"
             >
-              <EmojiPic ch="🔊" /> <RubyText text={t("irai.listen")} />
+              <BtnIcon name="speaker" />
+              <RubyText text={t("irai.listen")} />
             </button>
             {!heard && (
               <button
@@ -455,6 +457,7 @@ function Kiku({ onDone }: { onDone: () => void }) {
                 onClick={showRequest}
                 data-testid="irai-read-request"
               >
+                <BtnIcon name="paper" />
                 <RubyText text={t("irai.readRequest")} />
               </button>
             )}
@@ -582,6 +585,7 @@ function Hatena({ onDone }: { onDone: () => void }) {
             onClick={check}
             data-testid="irai-check"
           >
+            <BtnIcon name="check" />
             <RubyText text={t("irai.check")} />
           </button>
         )}
@@ -718,6 +722,7 @@ function Memo({ onDone }: { onDone: () => void }) {
             onClick={check}
             data-testid="irai-check"
           >
+            <BtnIcon name="check" />
             <RubyText text={t("irai.check")} />
           </button>
         )}

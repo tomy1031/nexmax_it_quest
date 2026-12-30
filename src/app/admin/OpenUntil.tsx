@@ -8,6 +8,7 @@ import {
   type SaveResult,
 } from "@/lib/app-settings";
 import { t, type UiKey } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -147,6 +148,7 @@ function OpenUntilForm({ initial }: { initial: Record<string, string> }) {
           onClick={() => void save()}
           data-testid="admin-lock-save"
         >
+          <BtnIcon name="save" />
           <RubyText text={state === "saving" ? t("admin.saving") : t("admin.save")} />
         </button>
         {message && (

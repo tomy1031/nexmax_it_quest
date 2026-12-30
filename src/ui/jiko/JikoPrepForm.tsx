@@ -12,9 +12,10 @@ import {
 } from "@/lib/jiko/rules";
 import { t } from "@/lib/t";
 import { looksJapanese } from "@/lib/voice-check";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { JikoCardImage } from "@/ui/jiko/JikoCardImage";
 import { GlossChips } from "@/ui/GlossChips";
-import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
+import { EmojiText } from "@/ui/EmojiPic";
 import { HeadIcon } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
@@ -132,6 +133,7 @@ export function JikoPrepForm({
             }}
             data-testid="jiko-prep-back"
           >
+            <BtnIcon name="back" />
             <RubyText text={t("jiko.back")} />
           </button>
         )}
@@ -143,6 +145,7 @@ export function JikoPrepForm({
             onClick={next}
             data-testid="jiko-prep-next"
           >
+            <BtnIcon name={step + 1 >= qs.length ? "eyes" : "next"} />
             <RubyText text={t(step + 1 >= qs.length ? "jiko.toIntro" : "jiko.next")} />
           </button>
         )}
@@ -156,7 +159,7 @@ export function JikoPrepForm({
             }}
             data-testid="jiko-prep-done"
           >
-            <RubyText text={doneLabel ?? t("jiko.prepDone")} />
+            <BtnIcon name="good" /> <RubyText text={doneLabel ?? t("jiko.prepDone")} />
           </button>
         )}
       </footer>
@@ -258,9 +261,7 @@ function QuestionStep({
           data-testid="jiko-hint-btn"
         >
           {/* 電球だけ ゆっくり 動かして 目に 入る ように する（ボタンは 動かさない） */}
-          <span aria-hidden className={`mr-1 inline-block text-2xl ${hint ? "" : "bob"}`}>
-            <EmojiPic ch="💡" />
-          </span>
+          <BtnIcon name="hint" className={hint ? "" : "bob"} />
           <RubyText text={t(hint ? "jiko.hintClose" : "jiko.hintOpen")} />
         </button>
       </div>

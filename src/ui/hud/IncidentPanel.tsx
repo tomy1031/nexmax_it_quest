@@ -19,6 +19,7 @@ import {
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { resetMyIssues, saveMyIssue, TICKET_BOARDS } from "@/lib/tickets";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 import { PriorityChip } from "@/ui/hud/TicketsPanel";
@@ -282,6 +283,7 @@ function CheckSteps({
           data-testid="incident-next"
         >
           <RubyText text={t("ticket.next")} />
+          <BtnIcon name="next" end />
         </button>
       )}
     </>
@@ -416,6 +418,7 @@ export function IssueForm({
           data-testid="incident-next"
         >
           <RubyText text={t("ticket.next")} />
+          <BtnIcon name="next" end />
         </button>
       </div>
     );

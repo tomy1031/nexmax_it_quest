@@ -13,6 +13,7 @@ import {
 } from "@/lib/furikaeri";
 import { t } from "@/lib/t";
 import { TALK_STUCK_AFTER } from "@/lib/talk-feedback";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
@@ -280,7 +281,8 @@ export function FurikaeriPanel({ id, onDone }: { id: string; onDone: () => void 
               }}
               data-testid="furikaeri-back"
             >
-              ◀ <RubyText text={t("furikaeri.back")} />
+              <BtnIcon name="back" />
+              <RubyText text={t("furikaeri.back")} />
             </button>
           )}
           {step === "sort" && (
@@ -291,7 +293,7 @@ export function FurikaeriPanel({ id, onDone }: { id: string; onDone: () => void 
               onClick={toReason}
               data-testid="furikaeri-next"
             >
-              <RubyText text={t("sheet.next")} /> ▶
+              <RubyText text={t("sheet.next")} /> <BtnIcon name="next" end />
             </button>
           )}
           {step === "reason" && (
@@ -302,6 +304,7 @@ export function FurikaeriPanel({ id, onDone }: { id: string; onDone: () => void 
               onClick={check}
               data-testid="furikaeri-check"
             >
+              <BtnIcon name="check" />
               <RubyText text={t("sheet.check")} />
             </button>
           )}
@@ -315,7 +318,7 @@ export function FurikaeriPanel({ id, onDone }: { id: string; onDone: () => void 
               }}
               data-testid="furikaeri-done"
             >
-              <RubyText text={t("sheet.next")} /> ▶
+              <RubyText text={t("sheet.next")} /> <BtnIcon name="next" end />
             </button>
           )}
         </footer>

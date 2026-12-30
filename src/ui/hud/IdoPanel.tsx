@@ -6,6 +6,7 @@ import { useIdoPlan } from "@/lib/ido-plan";
 import { speakJa, stopSpeak } from "@/lib/speak";
 import { t, type UiKey } from "@/lib/t";
 import type { IdoData, IdoPlace, IdoStory } from "@/content/schema";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
@@ -134,6 +135,7 @@ function StartView({ onDone }: { onDone: () => void }) {
         onClick={go}
         data-testid="ido-start-go"
       >
+        <BtnIcon name="play" />
         <RubyText text={t("ido.startGo")} />
       </button>
     </div>
@@ -226,6 +228,7 @@ function StoryView({
             data-testid="ido-story-next"
           >
             <RubyText text={t("ido.next")} />
+            <BtnIcon name="next" end />
           </button>
         ) : (
           <button
@@ -234,6 +237,7 @@ function StoryView({
             onClick={onBack ?? onDone}
             data-testid="ido-story-done"
           >
+            <BtnIcon name={onBack ? "back" : "close"} />
             <RubyText text={t(onBack ? "ido.backMap" : "ido.close")} />
           </button>
         )}
@@ -300,6 +304,7 @@ function TicketView({ place, onDone }: { place: IdoPlace; onDone: () => void }) 
             onClick={onDone}
             data-testid="ido-ticket-done"
           >
+            <BtnIcon name="close" />
             <RubyText text={t("ido.close")} />
           </button>
         </>
@@ -310,6 +315,7 @@ function TicketView({ place, onDone }: { place: IdoPlace; onDone: () => void }) 
           onClick={buy}
           data-testid="ido-buy"
         >
+          <BtnIcon name="cart" />
           <RubyText text={t("ido.buy")} />
         </button>
       )}
@@ -395,6 +401,7 @@ function MapView({ place, onDone }: { place: IdoPlace; onDone: () => void }) {
         onClick={onDone}
         data-testid="ido-map-done"
       >
+        <BtnIcon name="close" />
         <RubyText text={t("ido.close")} />
       </button>
     </div>
@@ -498,6 +505,7 @@ function MineView({ onDone }: { onDone: () => void }) {
             onClick={onDone}
             data-testid="ido-mine-done"
           >
+            <BtnIcon name="close" />
             <RubyText text={t("ido.close")} />
           </button>
         </div>
@@ -560,6 +568,7 @@ function IdoWrite({ onDone }: { onDone: () => void }) {
             data-testid="ido-write-done"
           >
             <RubyText text={t("ido.next")} />
+            <BtnIcon name="next" end />
           </button>
         </>
       ) : (
@@ -601,6 +610,7 @@ function IdoWrite({ onDone }: { onDone: () => void }) {
               onClick={() => setHint((h) => Math.min(h + 1, hints.length))}
               data-testid="ido-write-hint"
             >
+              <BtnIcon name="hint" />
               <RubyText text={t("ido.hint")} />
             </button>
             <button
@@ -610,6 +620,7 @@ function IdoWrite({ onDone }: { onDone: () => void }) {
               onClick={send}
               data-testid="ido-write-send"
             >
+              <BtnIcon name="send" />
               <RubyText text={t("ido.writeSend")} />
             </button>
           </div>

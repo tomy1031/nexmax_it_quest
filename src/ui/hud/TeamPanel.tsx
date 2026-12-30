@@ -1,3 +1,4 @@
+import { BtnIcon } from "@/ui/BtnIcon";
 import { LoadingMeter } from "@/ui/LoadingMeter";
 import { useEffect, useMemo, useState } from "react";
 import { logInput } from "@/lib/answers";
@@ -237,6 +238,7 @@ export function TeamPanel({
           onClick={done}
           data-testid="team-done"
         >
+          <BtnIcon name="good" />
           <RubyText text={t("team.done")} />
         </button>
       </div>

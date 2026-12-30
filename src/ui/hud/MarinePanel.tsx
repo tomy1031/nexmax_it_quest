@@ -17,6 +17,7 @@ import {
 } from "@/lib/marine";
 import { logMarine } from "@/lib/marine-log";
 import { t } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { KikiMemo } from "@/ui/hud/KikiMemo";
@@ -35,7 +36,7 @@ import { MarineLeft } from "@/ui/hud/marine-left";
 import { MarinePoker } from "@/ui/hud/MarinePoker";
 import { MarineDoc, MarineView } from "@/ui/hud/MarineViews";
 import { GlossChips } from "@/ui/GlossChips";
-import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
+import { EmojiText } from "@/ui/EmojiPic";
 import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
 
@@ -329,7 +330,7 @@ function Sort({ work, step: raw, onNext }: P<"sort">) {
             onClick={openLater}
             data-testid="marine-later"
           >
-            <EmojiPic ch="🤔" className="text-xl" /> <RubyText text={later.button} />
+            <BtnIcon name="clock" /> <RubyText text={later.button} />
           </button>
         )}
         <div

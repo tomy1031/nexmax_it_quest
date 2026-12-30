@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { t } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { loadingPlace } from "@/ui/loading-place";
 import { RubyText } from "@/ui/RubyText";
 
@@ -64,6 +65,7 @@ export function LoadingScreen({ progress }: MeterProps) {
             className="vr-loading-retry btn btn-primary"
             onClick={() => window.location.reload()}
           >
+            <BtnIcon name="again" />
             <RubyText text={t("loading.retry")} />
           </button>
         )}

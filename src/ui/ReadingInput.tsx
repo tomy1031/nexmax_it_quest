@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { t } from "@/lib/t";
 import {
   canAppendRomaji,
@@ -127,6 +128,7 @@ export function ReadingInput({
         className="btn btn-primary shrink-0 px-6 text-xl"
         data-testid="wtest-decide"
       >
+        <BtnIcon name="good" />
         {t("wtest.decide")}
       </button>
     </form>

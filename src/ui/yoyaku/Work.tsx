@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useGame } from "@/lib/store";
 import { fill, t, type UiKey } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossText } from "@/ui/GlossText";
 import { Avatar } from "@/ui/hud/chat-parts";
 import { RubyText } from "@/ui/RubyText";
@@ -121,7 +122,7 @@ export function Next({
       onClick={onClick}
       data-testid={testid}
     >
-      <RubyText text={t(label)} /> ▶
+      <RubyText text={t(label)} /> <BtnIcon name="next" end />
     </button>
   );
 }

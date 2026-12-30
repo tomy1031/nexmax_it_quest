@@ -5,6 +5,7 @@ import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { t } from "@/lib/t";
 import { TALK_STUCK_AFTER } from "@/lib/talk-feedback";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { EmojiPic } from "@/ui/EmojiPic";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
@@ -100,7 +101,7 @@ function Next({ onClick }: { onClick: () => void }) {
       onClick={onClick}
       data-testid="ai-next"
     >
-      <RubyText text={t("ai.next")} /> ▶
+      <RubyText text={t("ai.next")} /> <BtnIcon name="next" end />
     </button>
   );
 }
@@ -424,6 +425,7 @@ function Kurabe({ task, onDone }: { task: AiTask; onDone: () => void }) {
               onClick={fix}
               data-testid="ai-edit-fix"
             >
+              <BtnIcon name="wrench" />
               <RubyText text={t("ai.fix")} />
             </button>
           </div>
@@ -458,6 +460,7 @@ function Kurabe({ task, onDone }: { task: AiTask; onDone: () => void }) {
                 onClick={finish}
                 data-testid="ai-all"
               >
+                <BtnIcon name="good" />
                 <RubyText text={t("ai.all")} />
               </button>
             </>

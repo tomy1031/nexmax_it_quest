@@ -6,6 +6,7 @@ import { nippoDays } from "@/lib/class-nippo-board";
 import { NIPPO_ROWS } from "@/lib/class-nippo-rules";
 import { saveCsv } from "@/lib/save-csv";
 import { t } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -52,6 +53,7 @@ export function NippoTab({ answers }: { answers: AnswersLoad | null }) {
             onClick={download}
             data-testid="admin-nippo-csv"
           >
+            <BtnIcon name="save" />
             <RubyText text={t("admin.csv", { n: days.reduce((n, d) => n + d.sheets.length, 0) })} />
           </button>
         )

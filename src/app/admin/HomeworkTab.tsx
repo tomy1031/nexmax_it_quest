@@ -25,6 +25,7 @@ import { fetchJikoRoster, type RosterPerson } from "@/lib/jiko/data";
 import { groupStudents } from "@/lib/progress-rules";
 import { t, type UiKey } from "@/lib/t";
 import { WORD_SETS } from "@/lib/word-sets";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -155,6 +156,7 @@ function TestCodeCard() {
             }}
             data-testid="admin-hw-skit-draw"
           >
+            <BtnIcon name="dice" />
             🎲 <RubyText text={t("hw.skitDraw")} />
           </button>
           {skit && (
@@ -281,6 +283,7 @@ function SkitCard({
           }}
           data-testid="admin-hw-draw"
         >
+          <BtnIcon name="dice" />
           🎲 <RubyText text={t("hw.draw")} />
         </button>
         {/* 台本を 開く（印刷）。この クラスの 休みの 週で ずらした 週が 出る */}
@@ -293,6 +296,7 @@ function SkitCard({
           }}
           data-testid="admin-hw-skit-script"
         >
+          <BtnIcon name="print" />
           🖨️ <RubyText text={t("hw.skitScript")} />
         </button>
         {counts && (

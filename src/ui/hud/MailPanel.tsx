@@ -18,6 +18,7 @@ import { spliceReply } from "@/lib/smart-reply";
 import { useGame, useSettings } from "@/lib/store";
 import { savedText } from "@/lib/yoyaku-store";
 import { fill, t } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossText } from "@/ui/GlossText";
 import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
@@ -502,7 +503,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
                     onClick={skipWithModel}
                     data-testid="mail-skip"
                   >
-                    <RubyText text={t("mail.skip")} /> ▶
+                    <RubyText text={t("mail.skip")} /> <BtnIcon name="next" end />
                   </button>
                 </div>
               )}
@@ -518,6 +519,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
             data-testid="mail-next"
           >
             <RubyText text={t("hud.next")} />
+            <BtnIcon name="next" end />
           </button>
         ) : (
           <button
@@ -527,9 +529,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
             onClick={() => void send()}
             data-testid="mail-send"
           >
-            <span aria-hidden>
-              <EmojiPic ch="📨" />
-            </span>{" "}
+            <BtnIcon name="send" />
             <RubyText text={t("mail.send")} />
           </button>
         )}

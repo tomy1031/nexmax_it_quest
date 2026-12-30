@@ -4,6 +4,7 @@ import type { DressCode } from "@/content/schema";
 import { playSfx } from "@/lib/audio";
 import { t } from "@/lib/t";
 import { judgeDays } from "@/lib/dress-code";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { IconCheck } from "@/ui/icons";
 import { GlossChips } from "@/ui/GlossChips";
@@ -201,6 +202,7 @@ export function DressCodePanel({ onDone }: { onDone: () => void }) {
                 disabled={!allPlaced}
                 data-testid="dress-check"
               >
+                <BtnIcon name="check" />
                 <RubyText text={t("dress.check")} />
               </button>
             </div>
@@ -243,6 +245,7 @@ export function DressCodePanel({ onDone }: { onDone: () => void }) {
               data-testid="dress-done"
             >
               <RubyText text={t("dress.done")} />
+              <BtnIcon name="next" end />
             </button>
           </div>
         )}

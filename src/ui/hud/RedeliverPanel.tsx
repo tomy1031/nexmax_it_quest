@@ -13,6 +13,7 @@ import {
   TRACKING_DIGITS,
 } from "@/lib/yubin";
 import { usePlay } from "@/stages/play-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 import { HeadIcon } from "@/ui/hud/panel-parts";
 
@@ -202,6 +203,7 @@ export function RedeliverPanel({ onDone }: { onDone: () => void }) {
               disabled={date === null && slot === null}
               data-testid="rd-check"
             >
+              <BtnIcon name="check" />
               <RubyText text={t("rd.check")} />
             </button>
           )}
@@ -213,6 +215,7 @@ export function RedeliverPanel({ onDone }: { onDone: () => void }) {
                 onClick={() => setStep("form")}
                 data-testid="rd-back"
               >
+                <BtnIcon name="back" />
                 <RubyText text={t("rd.back")} />
               </button>
               <button
@@ -226,6 +229,7 @@ export function RedeliverPanel({ onDone }: { onDone: () => void }) {
                 }}
                 data-testid="rd-send"
               >
+                <BtnIcon name="send" />
                 <RubyText text={t("rd.send")} />
               </button>
             </div>
@@ -237,6 +241,7 @@ export function RedeliverPanel({ onDone }: { onDone: () => void }) {
               onClick={onDone}
               data-testid="rd-close"
             >
+              <BtnIcon name="close" />
               <RubyText text={t("rd.close")} />
             </button>
           )}

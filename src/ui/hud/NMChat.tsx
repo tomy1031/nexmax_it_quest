@@ -8,6 +8,7 @@ import { dateJa, fill, t, type UiKey } from "@/lib/t";
 import { gameDate } from "@/lib/season";
 import { useView } from "@/lib/viewport";
 import { questEvents } from "@/stages/events";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossText } from "@/ui/GlossText";
 import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
@@ -250,6 +251,7 @@ export function NMChat({
               className="btn btn-sub min-h-11 self-start px-5 pt-2 pb-1.5 text-sm"
               data-testid="nmchat-issue-notice-read"
             >
+              <BtnIcon name="eyes" />
               <RubyText text={t("chat.issueNoticeRead")} />
             </button>
           </ul>
@@ -282,6 +284,7 @@ export function NMChat({
               className={`btn btn-primary ${current ? "min-h-11 px-5 pt-2 pb-1.5 text-base" : "min-h-14 px-8 pt-3 pb-2 text-xl"}`}
               data-testid="nmchat-open-required"
             >
+              <BtnIcon name="chat" />
               <RubyText text={t("chat.openRequired")} />
             </button>
           </div>
@@ -435,6 +438,7 @@ export function NMChat({
               onClick={onDone}
               data-testid="nmchat-close"
             >
+              <BtnIcon name="close" />
               <RubyText text={t("hud.close")} />
             </button>
           </footer>

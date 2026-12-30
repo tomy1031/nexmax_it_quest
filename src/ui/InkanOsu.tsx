@@ -3,6 +3,7 @@ import { BASE_URL } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
 import { judgePress, PRESS_MS, type InkanSpec, type PressResult } from "@/lib/inkan";
 import { t, type UiKey } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { InkanMark } from "@/ui/InkanMark";
 import { RubyText } from "@/ui/RubyText";
 
@@ -209,7 +210,7 @@ export function InkanOsu({
             onClick={other.go}
             data-testid="inkan-other"
           >
-            <RubyText text={t(other.key)} />
+            <BtnIcon name="stamp" /> <RubyText text={t(other.key)} />
           </button>
         )}
         {!ok && fails >= HELP_AFTER && (
@@ -219,6 +220,7 @@ export function InkanOsu({
             onClick={force}
             data-testid="inkan-help"
           >
+            <BtnIcon name="chat" />
             <RubyText text={t("inkan.help")} />
           </button>
         )}
@@ -230,6 +232,7 @@ export function InkanOsu({
             data-testid="inkan-done"
           >
             <RubyText text={t("inkan.next")} />
+            <BtnIcon name="next" end />
           </button>
         )}
       </div>

@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { useLocation } from "wouter";
 import { playSfx } from "@/lib/audio";
 import { t } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 
 const DURATION = 3.5;
@@ -131,6 +132,7 @@ export default function DiveScreen() {
         onClick={() => navigate("/stages")}
       >
         <RubyText text={t("dive.skip")} />
+        <BtnIcon name="next" end />
       </button>
     </main>
   );

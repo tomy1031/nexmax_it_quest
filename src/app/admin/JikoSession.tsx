@@ -8,6 +8,7 @@ import { dedupeReply, isFiller, type JikoTurn } from "@/lib/jiko/rules";
 import { speakJa, stopSpeak } from "@/lib/speak";
 import { speakText } from "@/lib/speak-text";
 import { t } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 
 const BASE = import.meta.env.BASE_URL;
@@ -488,6 +489,7 @@ export function JikoSession({
             data-testid="jiko-session-mic"
             data-phase={phase}
           >
+            <BtnIcon name={phase === "talking" ? "stop" : phase === "listen" ? "mic" : "clock"} />
             <RubyText
               text={t(
                 phase === "talking"
@@ -514,6 +516,7 @@ export function JikoSession({
             }}
             data-testid="jiko-session-next"
           >
+            <BtnIcon name={index + 1 >= qs.length ? "flag" : "next"} />
             <RubyText text={t(index + 1 >= qs.length ? "jiko.sessionEnd" : "jiko.sessionNext")} />
           </button>
         )}
@@ -524,6 +527,7 @@ export function JikoSession({
           onClick={() => ask(index, true)}
           data-testid="jiko-session-again"
         >
+          <BtnIcon name="speaker" />
           <RubyText text={t("jiko.again")} />
         </button>
         <button
@@ -535,6 +539,7 @@ export function JikoSession({
           }}
           data-testid="jiko-session-hint-btn"
         >
+          <BtnIcon name="hint" />
           <RubyText text={t("jiko.hint")} />
         </button>
         <button
@@ -549,6 +554,7 @@ export function JikoSession({
           }}
           data-testid="jiko-session-cancel"
         >
+          <BtnIcon name="stop" />
           <RubyText text={t("jiko.sessionCancel")} />
         </button>
       </div>

@@ -17,6 +17,7 @@ import { useGame } from "@/lib/store";
 import { spliceReply } from "@/lib/smart-reply";
 import { fill, t } from "@/lib/t";
 import { playActions } from "@/stages/play-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossText } from "@/ui/GlossText";
 import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
@@ -92,6 +93,7 @@ function NextButton({ onDone, disabled = false }: { onDone: () => void; disabled
       data-testid="nittei-next"
     >
       <RubyText text={t("hud.next")} />
+      <BtnIcon name="next" end />
     </button>
   );
 }
@@ -230,6 +232,7 @@ function Sample({ task, year, onDone }: { task: NitteiTask; year: number; onDone
                       onClick={() => playActions.openWhy(p.why!)}
                       data-testid={`nittei-why-${p.part}`}
                     >
+                      <BtnIcon name="question" />
                       <RubyText text={t("nittei.why")} />
                     </button>
                   )}
@@ -512,9 +515,7 @@ function Reply({
             onClick={send}
             data-testid="nittei-send"
           >
-            <span aria-hidden>
-              <EmojiPic ch="📨" />
-            </span>{" "}
+            <BtnIcon name="send" />
             <RubyText text={t("mail.send")} />
           </button>
         )}

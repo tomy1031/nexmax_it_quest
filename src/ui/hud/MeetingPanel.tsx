@@ -46,6 +46,7 @@ import { ensureTeam, teamKey } from "@/lib/team/store";
 import { useYoukenMemo } from "@/lib/youken";
 import { usePlay } from "@/stages/play-store";
 import { useBoard } from "@/stages/stage2/board-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 
@@ -339,14 +340,14 @@ function Tips({ m, onNext }: { m: MeetingFile; onNext: () => void }) {
           onClick={onNext}
           data-testid="meeting-lesson-go"
         >
+          <BtnIcon name="play" />
           <RubyText
             text={
               m.adv
                 ? t("meet.advLessonGo")
                 : t("meet.lessonGo", { toi: m.lesson.prompt.replace(/。$/, "") })
             }
-          />{" "}
-          ▶
+          />
         </button>
       </div>
     </Dock>
@@ -459,7 +460,8 @@ function Quiz({ m, onNext }: { m: MeetingFile; onNext: () => void }) {
               }}
               data-testid="meeting-quiz-next"
             >
-              <RubyText text={t(last ? "meet.toQuestions" : "meet.quizNext")} /> ▶
+              <RubyText text={t(last ? "meet.toQuestions" : "meet.quizNext")} />{" "}
+              <BtnIcon name="next" end />
             </button>
           </div>
         )}
@@ -889,6 +891,7 @@ function Rounds({
                   className="btn btn-sub px-3.5 pt-2.5 pb-1 text-base leading-tight"
                   onClick={() => useBoard.setState({ selected: null })}
                 >
+                  <BtnIcon name="again" />
                   <RubyText text={t("meet.change")} />
                 </button>
               </>
@@ -951,7 +954,8 @@ function Rounds({
                 disabled={!card || hint >= 3}
                 data-testid="meeting-hint"
               >
-                <EmojiPic ch="💡" /> <RubyText text={t("meet.hint")} /> {card ? `${hint}/3` : ""}
+                <BtnIcon name="hint" />
+                <RubyText text={t("meet.hint")} /> {card ? `${hint}/3` : ""}
               </button>
               <div
                 className="min-w-0 flex-1 text-base leading-[1.9] font-bold"
@@ -991,7 +995,8 @@ function Rounds({
                 onClick={() => void connect()}
                 data-testid="meeting-start"
               >
-                <EmojiPic ch="🎤" /> <RubyText text={t("talk.start")} />
+                <BtnIcon name="mic" />
+                <RubyText text={t("talk.start")} />
               </button>
             )}
             {status === "connecting" && (
@@ -1024,6 +1029,7 @@ function Rounds({
                   onClick={submitWriting}
                   data-testid="meeting-send"
                 >
+                  <BtnIcon name="chat" />
                   <RubyText text={t("talk.feedback.sendQuestion")} />
                 </button>
               </div>
@@ -1037,7 +1043,7 @@ function Rounds({
                 data-testid="meeting-mic"
                 data-mic={mic}
               >
-                <EmojiPic ch="🎤" />
+                <BtnIcon name={mic === "talking" ? "stop" : mic === "judging" ? "clock" : "mic"} />
                 <RubyText
                   text={
                     mic === "talking"
@@ -1060,6 +1066,7 @@ function Rounds({
                   data-testid="meeting-typed-start"
                   onClick={startWriting}
                 >
+                  <BtnIcon name="pencil" />
                   <RubyText text={t("talk.write.askBadge")} />
                 </button>
               )}
@@ -1074,7 +1081,8 @@ function Rounds({
                 }}
                 data-testid="meeting-show-result"
               >
-                <RubyText text={t("meet.showResult")} /> ▶
+                <BtnIcon name="eyes" />
+                <RubyText text={t("meet.showResult")} />
               </button>
             )}
             {status === "live" && mic === "talking" && heard && (
@@ -1094,6 +1102,7 @@ function Rounds({
                       className="btn btn-primary min-h-14 px-7 text-xl"
                       onClick={() => setSettingsOpen(true)}
                     >
+                      <BtnIcon name="gear" />
                       <RubyText text={t("talk.openSettings")} />
                     </button>
                   )}
@@ -1102,9 +1111,11 @@ function Rounds({
                     className="btn btn-primary min-h-14 px-7 text-xl"
                     onClick={() => void connect()}
                   >
+                    <BtnIcon name="again" />
                     <RubyText text={t("talk.retry")} />
                   </button>
                   <button type="button" className="btn btn-coral" onClick={onLeave}>
+                    <BtnIcon name="leave" />
                     <RubyText text={t("talk.leave")} />
                   </button>
                 </div>
@@ -1369,6 +1380,7 @@ function Result({
             onClick={onAgain}
             data-testid="meeting-again"
           >
+            <BtnIcon name="again" />
             <RubyText text={t("meet.again")} />
           </button>
           <button
@@ -1377,7 +1389,7 @@ function Result({
             onClick={onNext}
             data-testid="meeting-next"
           >
-            <RubyText text={t("meet.next")} /> ▶
+            <RubyText text={t("meet.next")} /> <BtnIcon name="next" end />
           </button>
         </div>
       </div>

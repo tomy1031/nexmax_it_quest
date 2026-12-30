@@ -40,6 +40,7 @@ import { matchesUnlockWord } from "@/lib/unlock-word";
 import { viewNow } from "@/lib/viewport";
 import type { ListeningState } from "@/lib/listening/checks";
 import { usePlay } from "@/stages/play-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
@@ -516,7 +517,8 @@ function WholeRun({
                 }}
                 data-testid="lines-start"
               >
-                ▶ <RubyText text={t(resume ? "listen.resume" : "listen.start")} />
+                <BtnIcon name="play" />
+                <RubyText text={t(resume ? "listen.resume" : "listen.start")} />
               </button>
             </div>
           </div>
@@ -593,7 +595,8 @@ function WholeRun({
                   }}
                   data-testid="lines-aim"
                 >
-                  <EmojiPic ch="★" /> <RubyText text={t("lines.aim100")} />
+                  <BtnIcon name="medal" />
+                  <RubyText text={t("lines.aim100")} />
                 </button>
               )}
               <button
@@ -602,7 +605,8 @@ function WholeRun({
                 onClick={finish}
                 data-testid="lines-finish-close"
               >
-                <RubyText text={t("lines.finish")} /> ▶
+                <BtnIcon name="flag" />
+                <RubyText text={t("lines.finish")} />
               </button>
             </div>
           </section>
@@ -639,7 +643,7 @@ function WholeRun({
                 onClick={() => (playing ? stop() : void play(0))}
                 data-testid="lines-hear-all"
               >
-                {playing ? "■" : "▶"}{" "}
+                <BtnIcon name={playing ? "stop" : "speaker"} />
                 <RubyText text={t(playing ? "listen.stop" : "lines.hearAll")} />
               </button>
             </div>
@@ -708,7 +712,7 @@ function WholeRun({
                     onClick={() => (playing ? stop() : void play(cur))}
                     data-testid="lines-play"
                   >
-                    {playing ? "■" : "▶"}{" "}
+                    <BtnIcon name={playing ? "stop" : "speaker"} />
                     <RubyText
                       text={t(
                         playing ? "listen.stop" : cur > 0 ? "lines.resumePlay" : "lines.play",
@@ -799,7 +803,8 @@ function WholeRun({
                 onClick={toQuestions}
                 data-testid="lines-to-questions"
               >
-                <RubyText text={t(done ? "lines.toFinish" : "lines.toQuestions")} /> ▶
+                <BtnIcon name={done ? "flag" : "next"} />
+                <RubyText text={t(done ? "lines.toFinish" : "lines.toQuestions")} />
               </button>
             </div>
           </section>
@@ -1060,6 +1065,7 @@ function HearBox({
           data-testid="lines-input"
         />
         <button type="submit" className="btn btn-primary px-4 py-2" data-testid="lines-submit">
+          <BtnIcon name="good" />
           <RubyText text={t("listen.submit")} />
         </button>
       </form>
@@ -1145,7 +1151,8 @@ function HearBox({
           onClick={pressHint}
           data-testid="lines-hint"
         >
-          <EmojiPic ch="💡" /> <RubyText text={t("listen.hint")} />
+          <BtnIcon name="hint" />
+          <RubyText text={t("listen.hint")} />
         </button>
         {hintText ? (
           <span className="text-ink min-w-0 flex-1 text-base font-extrabold">{hintText}</span>
@@ -1160,7 +1167,8 @@ function HearBox({
             aria-expanded={keyOpen}
             data-testid="lines-key-open"
           >
-            <EmojiPic ch="🔑" /> <RubyText text={t("lines.key")} />
+            <BtnIcon name="key" />
+            <RubyText text={t("lines.key")} />
           </button>
         )}
       </div>
@@ -1223,6 +1231,7 @@ function KeyBox({ onOk }: { onOk: () => void }) {
           disabled={busy}
           data-testid="lines-key-submit"
         >
+          <BtnIcon name="key" />
           <RubyText text={t("lines.keyOpen")} />
         </button>
       </div>
@@ -1373,7 +1382,7 @@ function QuestionStep({
               onClick={onNext}
               data-testid="lines-next"
             >
-              <RubyText text={t("lines.next")} /> ▶
+              <RubyText text={t("lines.next")} /> <BtnIcon name="next" end />
             </button>
           </div>
         </>
@@ -1492,7 +1501,7 @@ function ActionStep({
             onClick={onNext}
             data-testid="lines-next"
           >
-            <RubyText text={t("lines.next")} /> ▶
+            <RubyText text={t("lines.next")} /> <BtnIcon name="next" end />
           </button>
         </div>
       )}

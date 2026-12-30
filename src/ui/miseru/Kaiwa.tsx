@@ -28,6 +28,7 @@ import {
 import { norm } from "@/lib/meeting/match";
 import { useGame } from "@/lib/store";
 import { fill, t, type UiKey } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
@@ -446,7 +447,7 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
           }}
           data-testid={`miseru-next-${next}`}
         >
-          <RubyText text={UI.next} /> ▶
+          <RubyText text={UI.next} /> <BtnIcon name="next" end />
         </button>
       )}
 
@@ -513,7 +514,7 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
                 onClick={() => void close(`${UI.close}。`)}
                 data-testid="miseru-close"
               >
-                <EmojiPic ch="🙇" /> <RubyText text={UI.close} />
+                <BtnIcon name="chat" /> <RubyText text={UI.close} />
               </button>
             </>
           ) : (
@@ -539,7 +540,7 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
                     }}
                     data-testid="miseru-undo"
                   >
-                    ↩️ <RubyText text={UI.undo} />
+                    <BtnIcon name="back" /> <RubyText text={UI.undo} />
                   </button>
                 )}
               </div>

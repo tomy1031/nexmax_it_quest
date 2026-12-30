@@ -5,6 +5,7 @@ import { BASE_URL } from "@/lib/env";
 import { GATE_ASK_TYPE, GATE_OPEN_TYPE } from "@/lib/library-gate";
 import { isKuukiDoneMessage, markKuukiDone, useKuukiDone } from "@/lib/library-kuuki";
 import { t } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { IconCheck } from "@/ui/icons";
 import { LoadingMeter } from "@/ui/LoadingMeter";
 import { EmojiPic } from "@/ui/EmojiPic";
@@ -112,7 +113,7 @@ function KuukiGame() {
             data-testid="kuuki-back"
           >
             <span aria-hidden>←</span>
-            <RubyText text={t("library.kuuki.back")} />
+            <BtnIcon name="back" /> <RubyText text={t("library.kuuki.back")} />
           </button>
           <h1 className="text-ink text-lg font-extrabold sm:text-xl">
             <span aria-hidden>
@@ -166,7 +167,7 @@ function KuukiGame() {
                     setReloadKey((n) => n + 1);
                   }}
                 >
-                  <RubyText text={t("library.kuuki.retry")} />
+                  <BtnIcon name="again" /> <RubyText text={t("library.kuuki.retry")} />
                 </button>
               )}
             </div>

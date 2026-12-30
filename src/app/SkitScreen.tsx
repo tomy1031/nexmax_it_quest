@@ -9,7 +9,7 @@ import { partLabels, shiftWeek, skitById, SKITS, skitText, type SkitPart } from 
 import { loadHoliday } from "@/lib/homework-records";
 import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
-import { EmojiPic } from "@/ui/EmojiPic";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
@@ -83,7 +83,7 @@ function SkitList() {
           }}
           data-testid="skit-happyo"
         >
-          <EmojiPic ch="🎤" className="text-xl" />
+          <BtnIcon name="stage" />
           <RubyText text={t("happyo.open")} />
         </button>
       </div>
@@ -198,7 +198,7 @@ function SkitPage({ skit }: { skit: Skit }) {
               }}
               data-testid={`skit-hide-${p}`}
             >
-              <EmojiPic ch="🙈" className="text-xl" />
+              <BtnIcon name="eyes" />
               <RubyText text={t(p === "a" ? "skit.hideA" : "skit.hideB")} />
             </button>
           ))}
@@ -211,7 +211,7 @@ function SkitPage({ skit }: { skit: Skit }) {
             }}
             data-testid="skit-print"
           >
-            <EmojiPic ch="🖨️" className="text-xl" />
+            <BtnIcon name="print" />
             <RubyText text={t("wset.print")} />
           </button>
         </div>

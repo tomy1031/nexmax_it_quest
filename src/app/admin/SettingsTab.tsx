@@ -9,6 +9,7 @@ import {
 } from "@/lib/app-settings";
 import { t, type UiKey } from "@/lib/t";
 import { validUnlockWord } from "@/lib/unlock-word";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 
 /** 設定の タブ: 今日は ここまで（§4）と 先生の 名前と 聞く 練習の パスワード。 */
@@ -103,6 +104,7 @@ function TeacherSection() {
           onClick={() => void save()}
           data-testid="admin-save"
         >
+          <BtnIcon name="save" />
           <RubyText text={state === "saving" ? t("admin.saving") : t("admin.save")} />
         </button>
         {message && (
@@ -188,6 +190,7 @@ function UnlockSection() {
           onClick={() => void save(word)}
           data-testid="admin-unlock-save"
         >
+          <BtnIcon name="save" />
           <RubyText text={state === "saving" ? t("admin.saving") : t("admin.unlockSave")} />
         </button>
         {has && (
@@ -198,6 +201,7 @@ function UnlockSection() {
             onClick={() => void save("")}
             data-testid="admin-unlock-clear"
           >
+            <BtnIcon name="trash" />
             <RubyText text={t("admin.unlockClear")} />
           </button>
         )}

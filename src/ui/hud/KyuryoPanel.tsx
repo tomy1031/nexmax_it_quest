@@ -15,6 +15,8 @@ import {
 } from "@/lib/kyuryo";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
+import { IconLabel } from "@/ui/IconLabel";
 import { GlossChips } from "@/ui/GlossChips";
 import { MateAsk, PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
@@ -253,7 +255,7 @@ function DoneButton({ onDone, label = "kyuryo.next" }: { onDone: () => void; lab
       onClick={onDone}
       data-testid="meisai-done"
     >
-      <RubyText text={t(label)} />
+      <IconLabel label={label} />
     </button>
   );
 }
@@ -337,6 +339,7 @@ function Read({ onDone }: { onDone: () => void }) {
                   data-testid="meisai-next"
                 >
                   <RubyText text={t("kyuryo.nextQ")} />
+                  <BtnIcon name="next" end />
                 </button>
               ))}
           </>
@@ -397,6 +400,7 @@ function Keisan({ onDone }: { onDone: () => void }) {
               onClick={check}
               data-testid="meisai-keisan-check"
             >
+              <BtnIcon name="check" />
               <RubyText text={t("kyuryo.check")} />
             </button>
           )}
@@ -525,6 +529,7 @@ function Kakei({ onDone }: { onDone: () => void }) {
           onClick={() => setHint((h) => !h)}
           data-testid="meisai-hint"
         >
+          <BtnIcon name="hint" />
           <RubyText text={t("kyuryo.hint")} />
         </button>
         {hint && (
@@ -556,6 +561,7 @@ function Kakei({ onDone }: { onDone: () => void }) {
             onClick={send}
             data-testid="meisai-yosan-send"
           >
+            <BtnIcon name="check" />
             <RubyText text={t("kyuryo.check")} />
           </button>
         )}

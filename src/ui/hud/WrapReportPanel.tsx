@@ -19,6 +19,7 @@ import {
   type WrapTexts,
 } from "@/lib/wrap-report";
 import { usePlay } from "@/stages/play-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 import { Avatar, ChatRow } from "@/ui/hud/chat-parts";
@@ -420,6 +421,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
                     onClick={sendAnswer}
                     data-testid="wrap-answer-send"
                   >
+                    <BtnIcon name="send" />
                     <RubyText text={t("wrap.send")} />
                   </button>
                 </div>
@@ -467,6 +469,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
               data-testid="wrap-next"
             >
               <RubyText text={t("hud.next")} />
+              <BtnIcon name="next" end />
             </button>
           </>
         ) : (
@@ -489,6 +492,7 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
                 onClick={() => (mode === "one" ? sendOne() : void sendThree())}
                 data-testid="wrap-send"
               >
+                <BtnIcon name="send" />
                 <RubyText text={t("wrap.send")} />
               </button>
             </>

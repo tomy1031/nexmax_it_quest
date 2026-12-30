@@ -4,6 +4,7 @@ import { markOf, TAKI, type TakiMark } from "@/lib/taki";
 import { useTaki } from "@/lib/taki-store";
 import { t } from "@/lib/t";
 import { playActions, usePlay } from "@/stages/play-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 
@@ -121,6 +122,7 @@ export function TakiMapView({ onClose }: { onClose: () => void }) {
         onClick={onClose}
         data-testid="taki-map-close"
       >
+        <BtnIcon name="close" />
         <RubyText text={t("hud.close")} />
       </button>
     </div>

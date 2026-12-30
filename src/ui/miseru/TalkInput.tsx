@@ -3,9 +3,9 @@ import { SettingsScreen } from "@/app/SettingsScreen";
 import { MISERU, SAY_MAX_CHARS } from "@/lib/miseru";
 import { t, type UiKey } from "@/lib/t";
 import { hasSpeechTranscript } from "@/lib/talk-feedback";
+import { BtnIcon } from "@/ui/BtnIcon";
 import type { Voice } from "@/ui/miseru/use-voice";
 import { RubyText } from "@/ui/RubyText";
-import { EmojiPic } from "@/ui/EmojiPic";
 
 const UI = MISERU.ui;
 /** 型の 空いて いる 所（〜）。 */
@@ -136,7 +136,7 @@ export function TalkInput({
           disabled={busy || (!allowEmpty && !hasSpeechTranscript(text))}
           data-testid={`${testid}-send`}
         >
-          <RubyText text={UI.send} />
+          <BtnIcon name="send" /> <RubyText text={UI.send} />
         </button>
       </form>
       {voice && (
@@ -148,7 +148,7 @@ export function TalkInput({
               onClick={() => void voice.connect()}
               data-testid={`${testid}-voice`}
             >
-              <EmojiPic ch="🎤" /> <RubyText text={UI.mic} />
+              <BtnIcon name="mic" /> <RubyText text={UI.mic} />
             </button>
           )}
           {voice.status === "connecting" && (
@@ -165,7 +165,7 @@ export function TalkInput({
               data-testid={`${testid}-mic`}
               data-mic={mic}
             >
-              <EmojiPic ch="🎤" />
+              <BtnIcon name={mic === "talking" ? "stop" : mic === "judging" ? "clock" : "mic"} />
               <RubyText
                 text={t(
                   mic === "talking"
@@ -185,10 +185,12 @@ export function TalkInput({
               <div className="flex flex-wrap gap-2">
                 {(voice.error === "noKey" || voice.error === "key") && (
                   <button type="button" className="btn btn-sub" onClick={() => setSettings(true)}>
+                    <BtnIcon name="gear" />
                     <RubyText text={t("talk.openSettings")} />
                   </button>
                 )}
                 <button type="button" className="btn btn-sub" onClick={() => void voice.connect()}>
+                  <BtnIcon name="again" />
                   <RubyText text={t("talk.retry")} />
                 </button>
               </div>

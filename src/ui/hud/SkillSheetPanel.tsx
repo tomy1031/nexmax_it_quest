@@ -35,6 +35,7 @@ import { t } from "@/lib/t";
 import { HEAD } from "@/three/chibi";
 import { useWornAvatar } from "@/stages/wear";
 import { Chibi } from "@/three/Chibi";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { EmojiText } from "@/ui/EmojiPic";
@@ -372,6 +373,7 @@ function ExampleSheet({ onDone }: { onDone: () => void }) {
             }}
             data-testid="sheet-example-done"
           >
+            <BtnIcon name="good" />
             <RubyText text={t("sheet.exampleDone")} />
           </button>
         ) : (
@@ -384,7 +386,7 @@ function ExampleSheet({ onDone }: { onDone: () => void }) {
             }}
             data-testid="sheet-example-next"
           >
-            <RubyText text={t("sheet.next")} /> ▶
+            <RubyText text={t("sheet.next")} /> <BtnIcon name="next" end />
           </button>
         )}
       </footer>
@@ -604,7 +606,7 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
                   }}
                   data-testid="sheet-stuck-skip"
                 >
-                  <RubyText text={t("talk.stuck.skip")} /> ▶
+                  <RubyText text={t("talk.stuck.skip")} /> <BtnIcon name="next" end />
                 </button>
               </div>
             )}
@@ -635,7 +637,8 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
             onClick={() => go(step - 1)}
             data-testid="sheet-back"
           >
-            ◀ <RubyText text={t("sheet.back")} />
+            <BtnIcon name="back" />
+            <RubyText text={t("sheet.back")} />
           </button>
         )}
         {(id === "tokui" || id === "pr") && !canNext && (
@@ -651,6 +654,7 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
             }
             data-testid="sheet-check"
           >
+            <BtnIcon name="check" />
             <RubyText text={checking ? t("sheet.checking") : t("sheet.check")} />
           </button>
         )}
@@ -661,7 +665,7 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
             onClick={() => go(step + 1)}
             data-testid="sheet-next"
           >
-            <RubyText text={t("sheet.next")} /> ▶
+            <RubyText text={t("sheet.next")} /> <BtnIcon name="next" end />
           </button>
         )}
         {step === 4 && (
@@ -671,6 +675,7 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
             onClick={submit}
             data-testid="sheet-submit"
           >
+            <BtnIcon name="send" />
             <RubyText text={t("sheet.submit")} />
           </button>
         )}
@@ -752,7 +757,7 @@ function GenbaSheet({ id, onDone }: { id: string; onDone: () => void }) {
           onClick={submit}
           data-testid="sheet-genba-done"
         >
-          <RubyText text={t("sheet.next")} /> ▶
+          <RubyText text={t("sheet.next")} /> <BtnIcon name="next" end />
         </button>
       </footer>
     </>
@@ -953,6 +958,7 @@ function CustomSkills({
           disabled={!ok}
           data-testid="sheet-custom-add"
         >
+          <BtnIcon name="plus" />
           <RubyText text={t("sheet.customAdd")} />
         </button>
       </div>

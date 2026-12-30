@@ -19,6 +19,7 @@ import { t, type UiKey } from "@/lib/t";
 import { TALK_STUCK_AFTER } from "@/lib/talk-feedback";
 import { looksJapanese } from "@/lib/voice-check";
 import { questEvents } from "@/stages/events";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { StuckModel } from "@/ui/hud/StuckModel";
@@ -173,7 +174,7 @@ export function TsutaeruPanel({ id, onDone }: { id: string; onDone: () => void }
               onClick={onDone}
               data-testid="tsutaeru-next"
             >
-              <RubyText text={t("hud.next")} /> ▶
+              <RubyText text={t("hud.next")} /> <BtnIcon name="next" end />
             </button>
           </div>
         )}
@@ -420,6 +421,7 @@ export function TellWrite({
             onClick={onBack}
             data-testid="tsutaeru-back"
           >
+            <BtnIcon name="again" />
             <RubyText text={t("renraku.backPick")} />
           </button>
         )}
@@ -460,6 +462,7 @@ export function TellWrite({
             onClick={() => void check()}
             data-testid="tsutaeru-send"
           >
+            <BtnIcon name="send" />
             <RubyText text={t("renraku.send")} />
           </button>
         )}
@@ -726,6 +729,7 @@ function TellVoice({
                 onClick={onBack}
                 data-testid="tsutaeru-back"
               >
+                <BtnIcon name="again" />
                 <RubyText text={t("renraku.backPick")} />
               </button>
             )}
@@ -735,9 +739,7 @@ function TellVoice({
               onClick={onFallback}
               data-testid="tsutaeru-to-write"
             >
-              <span aria-hidden>
-                <EmojiPic ch="✏️" />
-              </span>{" "}
+              <BtnIcon name="pencil" />
               <RubyText text={t("renraku.toWrite")} />
             </button>
           </span>
@@ -789,9 +791,9 @@ function TellVoice({
             data-testid="tsutaeru-mic"
             data-phase={phase}
           >
-            <span aria-hidden>
-              <EmojiPic ch="🎤" />
-            </span>{" "}
+            <BtnIcon
+              name={status === "connecting" ? "clock" : phase === "talking" ? "stop" : "mic"}
+            />
             <RubyText
               text={
                 status === "connecting"

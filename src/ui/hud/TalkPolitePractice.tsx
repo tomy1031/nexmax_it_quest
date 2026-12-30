@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 
@@ -27,6 +28,7 @@ export function TalkPolitePractice({ model }: { model: string }) {
         onClick={() => setExpanded((open) => !open)}
         data-testid="talk-polite-toggle"
       >
+        <BtnIcon name={expanded ? "close" : "mic"} />
         <RubyText text={t(expanded ? "talk.polite.close" : "talk.polite.open")} />
       </button>
       <div

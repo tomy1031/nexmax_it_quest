@@ -1,5 +1,6 @@
 import { Component, useEffect, useRef, type ReactNode } from "react";
 import { t } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 
 /** Only the World is inside this boundary. Do not reset the lesson when the Canvas fails. */
@@ -50,6 +51,7 @@ export function SceneLoadRecovery({
           onClick={onRetry}
           data-testid="scene-load-retry"
         >
+          <BtnIcon name="again" />
           <RubyText text={t("loading.retry")} />
         </button>
         <button
@@ -58,6 +60,7 @@ export function SceneLoadRecovery({
           onClick={onExit}
           data-testid="scene-load-exit"
         >
+          <BtnIcon name="list" />
           <RubyText text={t("loading.sceneExit")} />
         </button>
       </section>

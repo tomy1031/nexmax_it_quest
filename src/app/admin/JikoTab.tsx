@@ -15,6 +15,7 @@ import {
 import { mergeRoster, questionLines, type JikoRecord } from "@/lib/jiko/rules";
 import { groupStudents } from "@/lib/progress-rules";
 import { t } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 
 const time = (iso: string) =>
@@ -98,6 +99,7 @@ export function JikoTab({
           onClick={() => navigate(`/admin/jiko?u=${university}&c=${cohort}`)}
           data-testid="admin-jiko-open"
         >
+          <BtnIcon name="smile" />
           <RubyText text={t("jiko.open")} />
         </button>
       }

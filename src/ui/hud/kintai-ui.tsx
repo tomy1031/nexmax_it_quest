@@ -1,4 +1,5 @@
 import { t } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -35,6 +36,7 @@ export function DoneButton({ onDone }: { onDone: () => void }) {
       data-testid="kintai-done"
     >
       <RubyText text={t("kintai.next")} />
+      <BtnIcon name="next" end />
     </button>
   );
 }

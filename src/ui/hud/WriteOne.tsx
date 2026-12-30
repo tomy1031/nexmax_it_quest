@@ -3,6 +3,7 @@ import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { t } from "@/lib/t";
 import { TALK_STUCK_AFTER } from "@/lib/talk-feedback";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { StuckModel } from "@/ui/hud/StuckModel";
 import { RubyText } from "@/ui/RubyText";
 import { EmojiPic } from "@/ui/EmojiPic";
@@ -96,6 +97,7 @@ export function WriteOne({
           onClick={() => setHint((h) => Math.min(h + 1, hints.length))}
           data-testid={`${testid}-hint`}
         >
+          <BtnIcon name="hint" />
           <RubyText text={t("ido.hint")} />
         </button>
         <button
@@ -105,6 +107,7 @@ export function WriteOne({
           onClick={check}
           data-testid={`${testid}-check`}
         >
+          <BtnIcon name="check" />
           <RubyText text={t("write1.check")} />
         </button>
       </div>

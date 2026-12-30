@@ -12,6 +12,7 @@ import {
 import { questEvents } from "@/stages/events";
 import { voiceProfileFor } from "@/lib/speaker-voices";
 import { t } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { TalkInput } from "@/ui/miseru/TalkInput";
 import { useVoice } from "@/ui/miseru/use-voice";
 import { Sheet } from "@/ui/neon/Frame";
@@ -170,7 +171,7 @@ export function Ichipun({ onDone }: { onDone: () => void }) {
           onClick={onDone}
           data-testid="neon-done"
         >
-          <RubyText text={NEON.ui.tsugi} /> ▶
+          <RubyText text={NEON.ui.tsugi} /> <BtnIcon name="next" end />
         </button>
       ) : (
         <>
@@ -189,7 +190,7 @@ export function Ichipun({ onDone }: { onDone: () => void }) {
                   onClick={end}
                   data-testid="neon-ichipun-end"
                 >
-                  <RubyText text={I.end} />
+                  <BtnIcon name="good" /> <RubyText text={I.end} />
                 </button>
               )
             }

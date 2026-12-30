@@ -4,6 +4,8 @@ import { playSfx } from "@/lib/audio";
 import { t } from "@/lib/t";
 import { formOf } from "@/lib/forms";
 import { allPassed, checkFields, type FieldResult } from "@/lib/paper-form";
+import { BtnIcon } from "@/ui/BtnIcon";
+import { IconLabel } from "@/ui/IconLabel";
 import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
 
@@ -160,7 +162,7 @@ export function PaperFormPanel({ mode, onDone }: { mode?: string; onDone: () => 
             }}
             data-testid="yform-done"
           >
-            <RubyText text={t(spec.go)} />
+            <IconLabel label={spec.go} />
           </button>
         ) : (
           <button
@@ -172,7 +174,7 @@ export function PaperFormPanel({ mode, onDone }: { mode?: string; onDone: () => 
             )}
             data-testid="yform-check"
           >
-            <RubyText text={t(spec.submit ?? "yform.submit")} />
+            <BtnIcon name="check" /> <RubyText text={t(spec.submit ?? "yform.submit")} />
           </button>
         )}
       </footer>

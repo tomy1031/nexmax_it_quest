@@ -5,6 +5,7 @@ import { DoneMark, R, ReadingsProvider, Zoom } from "@/app/library/parts";
 import type { LibraryArticle, LibraryBlock } from "@/content/schema";
 import { libraryImg, loadArticle, useLibrary, useLibraryContent } from "@/lib/library";
 import { t } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { LoadingScreen } from "@/ui/LoadingMeter";
 import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
@@ -61,7 +62,8 @@ function Article({ article }: { article: LibraryArticle }) {
             onClick={() => navigate("/library")}
             data-testid="article-back"
           >
-            ← <RubyText text={t("library.toShelf")} />
+            <BtnIcon name="book" />
+            <RubyText text={t("library.toShelf")} />
           </button>
           <p className="text-ink min-w-0 flex-1 truncate pt-1.5 text-base leading-snug font-black md:text-lg">
             <EmojiPic ch="📰" /> <R text={article.title} />
@@ -113,6 +115,7 @@ function Article({ article }: { article: LibraryArticle }) {
             className="btn btn-primary px-8 py-2 text-xl"
             onClick={() => navigate("/library")}
           >
+            <BtnIcon name="book" />
             <RubyText text={t("library.toShelf")} />
           </button>
         </div>
@@ -486,6 +489,7 @@ function Cards({
           className="btn btn-sub self-center px-5 py-2 text-sm"
           onClick={() => setOpen(true)}
         >
+          <BtnIcon name="eyes" />
           <RubyText text={t("library.reveal")} />
         </button>
       )}
@@ -541,6 +545,7 @@ function Mission({
               className="btn btn-sub self-start px-3.5 py-1.5 text-xs"
               onClick={() => setHint(true)}
             >
+              <BtnIcon name="hint" />
               <RubyText text={t("library.hint")} />
             </button>
           ))}

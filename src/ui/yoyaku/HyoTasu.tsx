@@ -8,6 +8,7 @@ import { playSfx } from "@/lib/audio";
 import { t } from "@/lib/t";
 import { GENIN, ruleOk } from "@/lib/yoyaku";
 import { saveYoyaku } from "@/lib/yoyaku-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { RubyText } from "@/ui/RubyText";
@@ -111,6 +112,7 @@ export function HyoTasu({ onDone }: { onDone: () => void }) {
                   onClick={() => setRei(true)}
                   data-testid="tasu-rei"
                 >
+                  <BtnIcon name="eyes" />
                   <RubyText text={t("tasu.rei")} />
                 </button>
                 <button
@@ -120,6 +122,7 @@ export function HyoTasu({ onDone }: { onDone: () => void }) {
                   onClick={send}
                   data-testid="tasu-send"
                 >
+                  <BtnIcon name="plus" />
                   <RubyText text={t("tasu.send")} />
                 </button>
               </div>
@@ -152,6 +155,7 @@ export function HyoTasu({ onDone }: { onDone: () => void }) {
                   data-testid="tasu-skip"
                 >
                   <RubyText text={t("tasu.skip")} />
+                  <BtnIcon name="next" end />
                 </button>
               )}
               <HintLadder ladder={q.ladder} />

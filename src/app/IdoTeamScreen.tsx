@@ -7,6 +7,7 @@ import { emptyIdoPlan, planFromFile, planToFile, storyOk, type IdoTab } from "@/
 import { createTeamSync } from "@/lib/team/sync";
 import { ensureTeam } from "@/lib/team/store";
 import { t } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { PlanFrame, PlanSheet } from "@/ui/hud/IdoPlanPanel";
 import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
@@ -161,6 +162,7 @@ export default function IdoTeamScreen() {
                 onClick={() => navigate("/stages")}
                 data-testid="ido-team-back"
               >
+                <BtnIcon name="back" />
                 <RubyText text={t("idoTeam.back")} />
               </button>
               <p
@@ -185,6 +187,7 @@ export default function IdoTeamScreen() {
                 onClick={() => fileRef.current?.click()}
                 data-testid="ido-team-import"
               >
+                <BtnIcon name="folder" />
                 <RubyText text={t("idoTeam.import")} />
               </button>
               <input
@@ -205,6 +208,7 @@ export default function IdoTeamScreen() {
                 onClick={exportFile}
                 data-testid="ido-team-export"
               >
+                <BtnIcon name="folder" />
                 <RubyText text={t("idoTeam.export")} />
               </button>
               <button
@@ -213,6 +217,7 @@ export default function IdoTeamScreen() {
                 onClick={() => navigate("/ido-happyo")}
                 data-testid="ido-team-happyo"
               >
+                <BtnIcon name="stage" />
                 <RubyText text={t("teamHappyo.show")} />
               </button>
               <button
@@ -221,6 +226,7 @@ export default function IdoTeamScreen() {
                 onClick={saveNow}
                 data-testid="ido-team-save"
               >
+                <BtnIcon name="save" />
                 <RubyText text={t("idoTeam.save")} />
               </button>
             </>

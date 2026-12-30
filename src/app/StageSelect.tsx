@@ -18,6 +18,7 @@ import {
 import { dayClockOfArea, stepMarks } from "@/app/day-clock";
 import { useStageOrder } from "@/app/use-stage-order";
 import { fetchOpenUntil, useAppSettings } from "@/lib/app-settings";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { DayClock } from "@/ui/DayClock";
 import { AdvancedStageCard } from "@/app/AdvancedStageCard";
 import { StagePlayControls } from "@/app/StagePlayControls";
@@ -1059,6 +1060,7 @@ function StageSelectView() {
                     data-testid="next-stage-review"
                     onClick={() => selectStage(reviewTask.node.tab, true)}
                   >
+                    <BtnIcon name="list" />
                     <RubyText text={t("select.chapters")} />
                   </button>
                 )}
@@ -1116,7 +1118,7 @@ function StageSelectView() {
                       }}
                       data-testid="weekly-quiz-open"
                     >
-                      <GameIcon name="trophy" className="h-4 w-4 translate-y-[1px]" />
+                      <BtnIcon name="pencil" />
                       <RubyText text={t("weekly.title")} />
                       {/* 問題の 数（weekly.lead の %n%） */}
                       <span
@@ -1262,7 +1264,7 @@ function StageSelectView() {
                     }}
                     data-testid="back-to-areas"
                   >
-                    <span aria-hidden>←</span>
+                    <BtnIcon name="back" />
                     <RubyText text={t("select.backToAreas")} />
                   </button>
 
@@ -1276,7 +1278,7 @@ function StageSelectView() {
                     }}
                     data-testid="toggle-all-list"
                   >
-                    <GameIcon name="flag" className="h-4 w-4 translate-y-[1px]" />
+                    <BtnIcon name="list" />
                     <RubyText text={t(listOpen ? "select.closeAllList" : "select.openAllList")} />
                   </button>
 
@@ -1564,6 +1566,7 @@ function StageSelectView() {
                       onClick={triggerReaction}
                       data-testid="select-avatar-action"
                     >
+                      <BtnIcon name="smile" />
                       <RubyText text={t("select.tapAvatar")} />
                     </button>
                   </div>
@@ -1619,7 +1622,7 @@ function StageSelectView() {
                       }}
                       data-testid="weekly-quiz-open"
                     >
-                      <GameIcon name="trophy" className="h-4 w-4 translate-y-[1px]" />
+                      <BtnIcon name="pencil" />
                       <RubyText text={t("weekly.title")} />
                       {/* 問題の 数（weekly.lead の %n%） */}
                       <span
@@ -1707,6 +1710,7 @@ function StageSelectView() {
                             aria-expanded={reviewFor === "stage1"}
                             data-testid="stage1-chapters"
                           >
+                            <BtnIcon name="list" />
                             <RubyText text={t("select.chapters")} />
                           </button>
                           {cleared && (
@@ -1715,6 +1719,7 @@ function StageSelectView() {
                               className="btn btn-sub min-h-11"
                               onClick={() => navigate("/certificate/stage1")}
                             >
+                              <BtnIcon name="medal" />
                               <RubyText text={t("select.certificate")} />
                             </button>
                           )}
@@ -2288,6 +2293,7 @@ function StageSelectView() {
                         onClick={() => navigate("/ido-team")}
                         data-testid="ido-team-open"
                       >
+                        <BtnIcon name="paper" />
                         <RubyText text={t("idoTeam.open")} />
                       </button>
                     </>
@@ -2320,6 +2326,7 @@ function StageSelectView() {
                         onClick={() => navigate("/ido-happyo")}
                         data-testid="ido-happyo-open"
                       >
+                        <BtnIcon name="stage" />
                         <RubyText text={t("teamHappyo.open")} />
                       </button>
                     </>
@@ -3068,6 +3075,7 @@ function StageSelectView() {
                 onClick={() => setCertsOpen(false)}
                 data-testid="select-certs-close"
               >
+                <BtnIcon name="close" />
                 <RubyText text={t("hud.close")} />
               </button>
             </div>
@@ -3682,6 +3690,7 @@ function StageTicketCard({
               aria-expanded={reviewFor === stageId}
               data-testid={`${stageId}-chapters`}
             >
+              <BtnIcon name="list" />
               <RubyText text={t("select.chapters")} />
             </button>
           )}
@@ -3691,6 +3700,7 @@ function StageTicketCard({
               className="btn btn-sub min-h-11"
               onClick={() => navigate(`/certificate/${stageId}`)}
             >
+              <BtnIcon name="medal" />
               <RubyText text={t("select.certificate")} />
             </button>
           )}

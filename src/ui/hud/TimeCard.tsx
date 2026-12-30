@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { t } from "@/lib/t";
 import { dateLabel, fromMinutes, isNight, timeLabel, toMinutes } from "@/lib/time-card";
 import { playActions, usePlay } from "@/stages/play-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { EmojiPic } from "@/ui/EmojiPic";
-import { IconPlay } from "@/ui/icons";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -154,7 +154,7 @@ function TimeCardView() {
           data-testid="time-card-next"
         >
           <RubyText text={t("hud.next")} />
-          <IconPlay className="h-4 w-4" />
+          <BtnIcon name="next" end />
         </button>
       </div>
     </div>

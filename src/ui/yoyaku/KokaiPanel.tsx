@@ -6,6 +6,7 @@ import { MISERU } from "@/lib/miseru";
 import { myWallPage, useMiseru } from "@/lib/miseru-store";
 import { fill, t } from "@/lib/t";
 import { channelReply, KOKAI, type Serifu } from "@/lib/yoyaku";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
@@ -112,7 +113,7 @@ function SaiyoMiru({ onDone }: { onDone: () => void }) {
               onClick={() => setObo(false)}
               data-testid="kokai-obo-close"
             >
-              <RubyText text={M.obo.close} />
+              <BtnIcon name="close" /> <RubyText text={M.obo.close} />
             </button>
           </div>
         )}
@@ -194,7 +195,7 @@ function KokaiButton({
           onClick={kokai.press}
           data-testid="kokai-press"
         >
-          🚀 <RubyText text={data.button} />
+          <BtnIcon name="rocket" /> <RubyText text={data.button} />
         </button>
       ) : kokai.step === "busy" ? (
         <span role="status" className="animate-pulse text-lg font-extrabold">

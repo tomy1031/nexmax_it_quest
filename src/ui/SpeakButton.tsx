@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { speakJa, speakKeyOf, stopSpeak, useCanSpeak, useSpeakState } from "@/lib/speak";
 import type { Figure } from "@/lib/store";
 import { t } from "@/lib/t";
-import { IconSpeaker, IconStop } from "@/ui/icons";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -69,7 +69,7 @@ export function SpeakButton({
           loading ? "animate-pulse" : ""
         } ${className}`}
       >
-        {playing ? <IconStop className="h-4 w-4" /> : <IconSpeaker className="h-5 w-5" />}
+        <BtnIcon name={playing ? "stop" : "speaker"} className="bi-only" />
       </button>
     );
   }
@@ -90,11 +90,7 @@ export function SpeakButton({
         loading ? "animate-pulse" : ""
       } ${className}`}
     >
-      {playing ? (
-        <IconStop className="h-4 w-4 shrink-0" />
-      ) : (
-        <IconSpeaker className="h-5 w-5 shrink-0" />
-      )}
+      <BtnIcon name={playing ? "stop" : "speaker"} />
       <RubyText text={word} />
     </button>
   );

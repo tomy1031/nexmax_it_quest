@@ -13,6 +13,7 @@ import {
   type PastCard,
 } from "@/lib/horenso";
 import { t, type UiKey } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { PanelHead } from "@/ui/hud/panel-parts";
@@ -85,7 +86,7 @@ function NextButton({
       onClick={onClick}
       data-testid={testid}
     >
-      <RubyText text={t("horenso.next")} /> ▶
+      <RubyText text={t("horenso.next")} /> <BtnIcon name="next" end />
     </button>
   );
 }
@@ -503,6 +504,7 @@ function Kotoba({ onDone, onFuda }: { onDone: () => void; onFuda: () => void }) 
                 disabled={!text.trim()}
                 data-testid="horenso-check"
               >
+                <BtnIcon name="check" />
                 <RubyText text={t("horenso.check")} />
               </button>
             )}

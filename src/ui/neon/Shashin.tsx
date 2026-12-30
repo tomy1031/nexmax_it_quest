@@ -2,6 +2,7 @@ import { useState } from "react";
 import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { NEON } from "@/lib/neon";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { HINT_ROW } from "@/ui/miseru/hint-row";
@@ -60,7 +61,7 @@ export function Shashin({ onDone }: { onDone: () => void }) {
               onClick={onDone}
               data-testid="neon-done"
             >
-              <RubyText text={NEON.ui.tsugi} /> ▶
+              <RubyText text={NEON.ui.tsugi} /> <BtnIcon name="next" end />
             </button>
           )}
         </>

@@ -23,18 +23,9 @@ import { PARTS, type PartKind } from "@/three/avatar/catalog";
 import type { ChibiMotion } from "@/three/Chibi";
 import type { Expression } from "@/three/chibi";
 import type { AvatarLook as AvatarConfig } from "@/three/face-parts";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { DRESS_SHOES, FRONT_BAGS, SUITS_LOUD, type Owned } from "@/ui/avatar/choose";
-import {
-  IconBody,
-  IconDice,
-  IconFace,
-  IconPicture,
-  IconPose,
-  IconRedo,
-  IconTurn,
-  IconUndo,
-  PartPic,
-} from "@/ui/avatar/icons";
+import { PartPic } from "@/ui/avatar/icons";
 import { BACKDROPS, newSpin, type BackdropId, type Show } from "@/ui/avatar/mirror";
 import { MirrorStage } from "@/ui/avatar/MirrorStage";
 import { KindTabs } from "@/ui/avatar/parts";
@@ -554,20 +545,23 @@ export function AvatarEditor({
           </div>
         )}
         <div className="av-dock">
-          {dockButton(front ? "avatar.viewBack" : "avatar.viewFront", <IconTurn />, () =>
+          {dockButton(front ? "avatar.viewBack" : "avatar.viewFront", <BtnIcon name="turn" />, () =>
             setFacing({ angle: front ? BACK_VIEW : 0 }),
           )}
-          {dockButton(
-            full ? "avatar.viewFace" : "avatar.viewFull",
-            full ? <IconFace /> : <IconBody />,
-            () => setViewMode(full ? "face" : "full"),
+          {dockButton(full ? "avatar.viewFace" : "avatar.viewFull", <BtnIcon name="face" />, () =>
+            setViewMode(full ? "face" : "full"),
           )}
-          {dockButton("avatar.pose", <IconPose />, () => setTray(tray === "pose" ? null : "pose"), {
-            open: tray === "pose",
-          })}
+          {dockButton(
+            "avatar.pose",
+            <BtnIcon name="pose" />,
+            () => setTray(tray === "pose" ? null : "pose"),
+            {
+              open: tray === "pose",
+            },
+          )}
           {dockButton(
             "avatar.mirrorColor",
-            <IconPicture />,
+            <BtnIcon name="palette" />,
             () => setTray(tray === "mirror" ? null : "mirror"),
             { open: tray === "mirror" },
           )}
@@ -650,7 +644,7 @@ export function AvatarEditor({
               disabled={past.length === 0}
               data-testid="avatar-undo"
             >
-              <IconUndo />
+              <BtnIcon name="back" />
               <RubyText text={t("avatar.undo")} />
             </button>
             <button
@@ -660,7 +654,7 @@ export function AvatarEditor({
               disabled={next.length === 0}
               data-testid="avatar-redo"
             >
-              <IconRedo />
+              <BtnIcon name="redo" />
               <RubyText text={t("avatar.redo")} />
             </button>
             <button
@@ -670,7 +664,7 @@ export function AvatarEditor({
               data-testid="avatar-random"
             >
               <span key={rolls} className={rolls > 0 ? "av-roll" : undefined}>
-                <IconDice />
+                <BtnIcon name="dice" />
               </span>
               <RubyText text={t("avatar.random")} />
             </button>
@@ -681,6 +675,7 @@ export function AvatarEditor({
             onClick={() => finish()}
             data-testid="avatar-done"
           >
+            <BtnIcon name="good" />
             <RubyText text={t("avatar.done")} />
           </button>
         </footer>

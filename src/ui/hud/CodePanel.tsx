@@ -6,6 +6,7 @@ import { judgeCode, readValue, runCode, sameValue, type CodeVerdict } from "@/li
 import { codeMode, isMake, startOf, useMyCode } from "@/lib/code-shigoto";
 import { t } from "@/lib/t";
 import { TALK_STUCK_AFTER } from "@/lib/talk-feedback";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { EmojiPic } from "@/ui/EmojiPic";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
@@ -369,6 +370,7 @@ function Tsukuru({ task, onDone }: { task: MakeTask; onDone: () => void }) {
                     }}
                     data-testid={`code-del-${i}`}
                   >
+                    <BtnIcon name="trash" />
                     <RubyText text={t("code.del")} />
                   </button>
                 )}
@@ -386,7 +388,7 @@ function Tsukuru({ task, onDone }: { task: MakeTask; onDone: () => void }) {
             }}
             data-testid="code-add"
           >
-            ＋ <RubyText text={t("code.add")} />
+            <BtnIcon name="plus" />＋ <RubyText text={t("code.add")} />
           </button>
         )}
       </section>
@@ -416,7 +418,7 @@ function Tsukuru({ task, onDone }: { task: MakeTask; onDone: () => void }) {
               onClick={onDone}
               data-testid="code-next"
             >
-              <RubyText text={t("ai.next")} /> ▶
+              <RubyText text={t("ai.next")} /> <BtnIcon name="next" end />
             </button>
           ) : (
             <>
@@ -433,7 +435,8 @@ function Tsukuru({ task, onDone }: { task: MakeTask; onDone: () => void }) {
                 onClick={() => void go(false)}
                 data-testid="code-run"
               >
-                ▶ <RubyText text={t("code.run")} />
+                <BtnIcon name="play" />
+                <RubyText text={t("code.run")} />
               </button>
               <button
                 type="button"
@@ -442,6 +445,7 @@ function Tsukuru({ task, onDone }: { task: MakeTask; onDone: () => void }) {
                 onClick={() => void go(true)}
                 data-testid="code-send"
               >
+                <BtnIcon name="send" />
                 <RubyText text={t("code.send")} />
               </button>
             </>

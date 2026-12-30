@@ -4,6 +4,7 @@ import type { Tip } from "@/content/schema";
 import { stopSpeak } from "@/lib/speak";
 import { t } from "@/lib/t";
 import { playActions, usePlay } from "@/stages/play-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
@@ -101,6 +102,7 @@ export function TipView({
                 aria-pressed={en}
                 data-testid={`${testid}-english`}
               >
+                <BtnIcon name="eyes" />
                 <RubyText text={t(en ? "hud.tipEnglishHide" : "hud.tipEnglish")} />
               </button>
             </>
@@ -116,6 +118,7 @@ export function TipView({
             }}
             data-testid={`${testid}-close`}
           >
+            <BtnIcon name={open ? "good" : "close"} />
             <RubyText text={t(open ? "hud.ok" : "hud.close")} />
           </button>
           {!open && (
@@ -125,6 +128,7 @@ export function TipView({
               onClick={() => setOpen(true)}
               data-testid={`${testid}-answer`}
             >
+              <BtnIcon name="eyes" />
               <RubyText text={t("why.answer")} />
             </button>
           )}

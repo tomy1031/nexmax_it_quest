@@ -3,6 +3,7 @@ import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
 import { wordById } from "@/lib/words";
 import { playActions, usePlay } from "@/stages/play-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 import { WordPicture } from "@/ui/hud/WordCard";
@@ -128,7 +129,8 @@ function PreviewContents({ ids, covered }: { ids: string[]; covered: boolean }) 
             onClick={() => playActions.closeWords()}
             data-testid="word-preview-go"
           >
-            <RubyText text={t("preview.go")} /> <span aria-hidden="true">▶</span>
+            <BtnIcon name="play" />
+            <RubyText text={t("preview.go")} />
           </button>
         </footer>
       </div>

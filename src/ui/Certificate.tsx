@@ -72,6 +72,7 @@ import { t, type UiKey } from "@/lib/t";
 import { drawRuby, ensureFont, makeCanvas, roundRect } from "@/factory/text-canvas";
 import { drawInkan } from "@/factory/inkan";
 import type { InkanSpec } from "@/lib/inkan";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { InkanMark } from "@/ui/InkanMark";
 import { InkanOsu } from "@/ui/InkanOsu";
 import { GlossOff } from "@/ui/GlossOff";
@@ -428,6 +429,7 @@ export function Certificate({
             onClick={() => setStamping(true)}
             data-testid="cert-inkan"
           >
+            <BtnIcon name="stamp" />
             <RubyText text={t("inkan.certButton")} />
           </button>
         )}
@@ -437,6 +439,7 @@ export function Certificate({
           onClick={() => void save()}
           disabled={saving}
         >
+          <BtnIcon name="save" />
           <RubyText text={t("cert.save")} />
         </button>
         <button
@@ -445,7 +448,7 @@ export function Certificate({
           onClick={onClose}
           data-testid="cert-close"
         >
-          <RubyText text={t(backKey)} />
+          <BtnIcon name="back" /> <RubyText text={t(backKey)} />
         </button>
         {next && (
           <button
@@ -455,7 +458,7 @@ export function Certificate({
             disabled={next.disabled}
             data-testid="cert-next"
           >
-            <RubyText text={next.label} />
+            <RubyText text={next.label} /> <BtnIcon name="next" end />
           </button>
         )}
       </div>

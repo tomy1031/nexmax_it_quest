@@ -26,11 +26,12 @@ import { t, type UiKey } from "@/lib/t";
 import { dateKey } from "@/lib/word-quiz";
 import { wordById } from "@/lib/words";
 import { usePlay } from "@/stages/play-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { HeadIcon } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
-import { IconBulb, IconCheck, IconClose, IconExit, IconMemo, IconPlay } from "@/ui/icons";
+import { IconClose } from "@/ui/icons";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -72,7 +73,7 @@ export function NippoButton() {
       }}
       data-testid="hud-nippo"
     >
-      <IconMemo className="hidden h-5 w-5 sm:block" />
+      <BtnIcon name="pencil" className="hidden sm:inline-block" />
       <RubyText text={t("nippoDay.button")} />
     </button>
   );
@@ -308,7 +309,7 @@ function NippoNote({
                           aria-expanded={hint[row]}
                           data-testid={`nippo-hint-${row}`}
                         >
-                          <IconBulb className="h-4 w-4" />
+                          <BtnIcon name="hint" />
                           <RubyText text={t("nippoDay.hint")} />
                         </button>
                       </div>
@@ -373,7 +374,7 @@ function NippoNote({
                 }}
                 data-testid="nippo-day-stop"
               >
-                <IconExit className="h-5 w-5" />
+                <BtnIcon name="leave" />
                 <RubyText text={t("nippoDay.stop")} />
               </button>
               <button
@@ -382,7 +383,7 @@ function NippoNote({
                 onClick={closeNippo}
                 data-testid="nippo-day-continue"
               >
-                <IconPlay className="h-4 w-4" />
+                <BtnIcon name="play" />
                 <RubyText text={t("nippoDay.continue")} />
               </button>
             </>
@@ -411,6 +412,7 @@ function NippoNote({
                 onClick={closeNippo}
                 data-testid="nippo-day-later"
               >
+                <BtnIcon name="clock" />
                 <RubyText text={t("nippoDay.later")} />
               </button>
               <button
@@ -419,7 +421,7 @@ function NippoNote({
                 onClick={send}
                 data-testid="nippo-day-send"
               >
-                <IconCheck className="h-5 w-5" />
+                <BtnIcon name="send" />
                 <RubyText text={t("nippoDay.send")} />
               </button>
             </>
