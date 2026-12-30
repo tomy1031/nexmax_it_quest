@@ -1,6 +1,6 @@
 /**
  * ボタンの カラーアイコン（tomy さん 2026-12-30「ひと目で 何を するか わかる かわいい カラーアイコン」）。
- * 絵は public/img/ui/btn-icons.webp の 表（横8 × たて7）。並びは tools/textures/art_btn-icons.py と 同じ。
+ * 絵は public/img/ui/emoji/btn-icons.webp の 表（横8 × たて7）。並びは tools/textures/art_btn-icons.py と 同じ。
  * どの 動きに どの 絵を 使うかは docs/design/34_画面の部品の一覧.md §5。新しい ボタンにも、同じ 動きには 同じ 絵を 使う。
  * 答えの 選択肢には 付けない（ヒントに なって しまう ため）。
  */

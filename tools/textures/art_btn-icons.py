@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ボタンの カラーアイコンの 表（public/img/ui/btn-icons.webp。横8 × たて7 ます。1ます 96px）。
+"""ボタンの カラーアイコンの 表（public/img/ui/emoji/btn-icons.webp。横8 × たて7 ます。1ます 96px）。
 ますの 順は src/ui/BtnIcon.tsx の BTN_ICONS と 同じ（tests/ui-parts.test.ts が 数を 見る）。
 24px ほどで 見るので、線を 太く・形を 1つに・色を はっきり。まわりに クリームの ふちを 付けて、緑・からし・赤の 上でも 読める ように する。
 使い方: python3 tools/textures/art_btn-icons.py
@@ -116,7 +116,14 @@ def make(name):
     base = Image.new("RGBA", im.size, (*CREAM, 0))
     base.putalpha(a)
     base.alpha_composite(im)
-    return base.resize((CELL, CELL), Image.LANCZOS)
+    # ますの はしに 4px の すきまを 残す（ちぢめて 出した とき、となりの 絵が にじまない）
+    x0, y0, x1, y1 = base.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
+    room = big - 2 * round(big * 4 / CELL)
+    k = min(1, room / (x1 - x0), room / (y1 - y0))
+    cut = base.crop((x0, y0, x1, y1)).resize((round((x1 - x0) * k), round((y1 - y0) * k)), Image.LANCZOS)
+    out = Image.new("RGBA", (big, big), (*CREAM, 0))
+    out.paste(cut, ((big - cut.width) // 2, (big - cut.height) // 2))
+    return out.resize((CELL, CELL), Image.LANCZOS)
 
 
 if __name__ == "__main__":
@@ -124,7 +131,7 @@ if __name__ == "__main__":
     assert len(ICONS) == 56, len(ICONS)
     for i, n in enumerate(ICONS):
         out.paste(make(n), (i % 8 * CELL, i // 8 * CELL))
-    p = os.path.join(core.UI, "btn-icons.webp")
+    p = os.path.join(core.UI, "emoji", "btn-icons.webp")
     out.save(p, quality=72, alpha_quality=80, method=6)
     print(p, out.size, os.path.getsize(p))
     if len(sys.argv) > 1:

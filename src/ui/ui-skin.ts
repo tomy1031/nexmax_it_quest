@@ -18,7 +18,7 @@ if (typeof document !== "undefined") {
   useSettings.subscribe((s) => mark(s.quality));
 
   // ボタンの アイコン（src/ui/BtnIcon.tsx）は さいしょの 画面から 使う
-  root.style.setProperty("--ui-btn-icons", `url("${BASE}img/ui/btn-icons.webp")`);
+  root.style.setProperty("--ui-btn-icons", `url("${BASE}img/ui/emoji/btn-icons.webp")`);
 
   const load = (n: number) => {
     const src = `${BASE}img/ui/emoji/emoji-${n}.webp`;
