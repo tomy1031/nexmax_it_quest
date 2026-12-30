@@ -118,7 +118,7 @@ export function hairMaterial(color: string, color2 = color): THREE.Material {
     gradientMap: gradientOf("hair"),
     side: THREE.DoubleSide,
   });
-  m.customProgramCacheKey = () => "avatar-hair-d2";
+  m.customProgramCacheKey = () => "avatar-hair-d3";
   m.onBeforeCompile = (shader) => {
     shader.uniforms.hair2 = { value: new THREE.Color(color2) };
     shader.vertexShader = shader.vertexShader
@@ -143,7 +143,9 @@ export function hairMaterial(color: string, color2 = color): THREE.Material {
         float lat = mix(normalize(vHairAt).y, normalize(vHairUp).y, .42);
         float ring = smoothstep(.555, .625, lat) * (1.0 - smoothstep(.70, .775, lat));
         float shine = ring * vColor.g * smoothstep(.66, .96, vColor.r) * (.72 + .28 * normalize(vHairAt).z);
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.55 + mix(vec3(.050, .040, .034), vec3(.036, .029, .030), dark), shine * .8);`,
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.9 + mix(vec3(.085, .060, .046), vec3(.06, .045, .05), dark), shine);
+        float tipK = 1.0 - smoothstep(-.17, .10, vHairAt.y);
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.45 + vec3(.055, .028, .016), tipK * .75);`,
       )
       .replace(
         "#include <normal_fragment_begin>",

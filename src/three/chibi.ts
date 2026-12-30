@@ -29,7 +29,7 @@ export const HEAD = { r: 0.253, y: JOINT.head[1] };
 const faceCache = new Map<string, THREE.CanvasTexture>();
 
 /** 目の 大きさ（表の mm に 対して）。 */
-const EYE_SIZE = 1.06;
+const EYE_SIZE = 1.06 * Number(new URLSearchParams(location.search).get("eye") ?? 1);
 
 /** 着替えのボタンと3Dの顔で、同じ向き・色・表情を描く。Hは顔全体の絵の高さ。 */
 export function drawEyePair(

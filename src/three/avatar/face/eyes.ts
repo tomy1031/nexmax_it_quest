@@ -586,9 +586,9 @@ function paintIris(ctx: Ctx, e: Eye, rx: number, ry: number, base: string, look:
             ]
           : [
               [0, INK_IN],
-              [0.36, mix(INK, base, 0.2)],
-              [0.7, mix(INK, base, 0.74)],
-              [1, bright],
+              [0.3, mix(INK, base, 0.34)],
+              [0.62, base],
+              [1, lift(base, 0.27, 0.1)],
             ];
   for (const [at, c] of stops) g.addColorStop(at, c);
   ctx.fillStyle = g;
@@ -596,7 +596,7 @@ function paintIris(ctx: Ctx, e: Eye, rx: number, ry: number, base: string, look:
   // 下に たまる 光
   if (tone !== "flat" && e.body !== "star") {
     const rgb = rgbOf(lift(base, 0.3, 0.12));
-    glow(ctx, 0, ry * 0.86, rx * 0.92, ry * 0.52, rgb, tone === "bright" ? 0.95 : 0.8);
+    glow(ctx, 0, ry * 0.86, rx * 0.92, ry * 0.52, rgb, tone === "bright" ? 0.95 : 1);
   }
   if (e.extra === "facets") facets(ctx, rx, ry, base);
   if (e.extra === "swirl") swirl(ctx, rx, ry, base);

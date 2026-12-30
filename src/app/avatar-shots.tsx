@@ -29,6 +29,7 @@ export interface AvatarCheckItem {
   detail?: Detail;
   /** 首から 下げる 入館証の 名前（書いた ときだけ 下げる）。 */
   pass?: string;
+  build?: ComponentProps<typeof Chibi>["build"];
 }
 
 const VIEWS = {
@@ -89,6 +90,7 @@ function CheckGrid() {
             config={{ ...DEFAULT_AVATAR, outfit: "casual", ...it.p }}
             expression={it.expr}
             motion={it.motion}
+            build={it.build}
             gaze={it.gaze}
             detail={it.detail ?? "close"}
             phase={it.phase ?? -100}

@@ -292,9 +292,9 @@ function StreetLight({ rain }: { rain: boolean }) {
     </>
   ) : (
     <>
-      <hemisphereLight args={["#e4f0ff", "#ffe2cc", 2.2]} />
+      <hemisphereLight args={["#e9e6ff", "#ffd9c4", 1.85]} />
       <directionalLight position={[-7, 11.5, 9]} intensity={3.35} color="#ffeccb" />
-      <ambientLight intensity={0.6} color="#fff4f4" />
+      <ambientLight intensity={0.42} color="#fbeaff" />
       <SunRays rays={MORNING_RAYS} strength={0.2} slats={3} color="#fff0c6" />
     </>
   );
