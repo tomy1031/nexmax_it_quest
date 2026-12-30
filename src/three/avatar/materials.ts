@@ -114,7 +114,7 @@ const FUWA_SHINE = `
           float win = smoothstep(.40, .415, sx) * (1.0 - smoothstep(1.0, 1.015, sx));
           float cut = abs(fract(sx * 3.4 + hi * .9) - .5);
           win *= smoothstep(.075, .095, cut);
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 2.1 + vec3(.16, .09, .045), band * win * .8);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 2.1 + mix(vec3(.16, .09, .045), vec3(.085, .078, .092), dark), band * win * .8);
         }`;
 
 // ── 髪 ─────────────────────────────────────────────
@@ -161,7 +161,7 @@ export function hairMaterial(color: string, color2 = color): THREE.Material {
         ${FUWA ? FUWA_SHINE : ""}
         ${FUWA ? "diffuseColor.rgb = pow(diffuseColor.rgb, vec3(.93));" : ""}
         float tipK = 1.0 - smoothstep(-.17, .10, vHairAt.y);
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ${FUWA ? "1.75 + vec3(.075, .036, .022)" : "1.45 + vec3(.055, .028, .016)"}, tipK * .75);`,
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ${FUWA ? "mix(1.75, 1.3, dark) + mix(vec3(.075, .036, .022), vec3(.008, .007, .009), dark)" : "1.45 + vec3(.055, .028, .016)"}, tipK * .75);`,
       )
       .replace(
         "#include <normal_fragment_begin>",
