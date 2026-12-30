@@ -106,3 +106,9 @@ describe("エレベーターの 1分", () => {
     expect(sentenceCount(["できました", "使って います"])).toBe(2);
   });
 });
+
+it("まちがいが あった・できなかった 話に「いいですね」と 言わない", () => {
+  expect(ichipunKey("計算の まちがいが ありました。", [])).toBe("hai");
+  expect(ichipunKey("うまく できませんでした。", [])).toBe("hai");
+  expect(ichipunKey("計算の まちがいは ありません。", [])).toBe("zero");
+});

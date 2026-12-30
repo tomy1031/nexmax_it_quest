@@ -33,12 +33,20 @@ const NAKAMI =
 const TABEMONO =
   /(?:からあげ|唐揚|空揚|から揚|かれ|うどん|定食|ていしょく|日替|ひがわり|料理|りょうり|食べ|たべ|おいし|美味|らめん|そば|ごはん|ご飯|昼ごはん|めにゅ|好き|すき|辛い|からい|甘い|あまい)/;
 const RIYUU =
-  /(?:から|ので|ため|んです|理由|りゆう|おなじ|同じ|(?:得|とく)|わかりやす|分かりやす|正し|ただし|ほんとう|本当|れしと|うれし|喜|よろこ)/;
+  /(?:から|ので|ため|んです|理由|りゆう|おなじ|同じ|(?:得|とく)|わかりやす|分かりやす|正し|ただし|ほんとう|本当|れしと|うれし|喜|よろこ|公平|こうへい|(?:損|そん)し|簡単|かんたん|便利|べんり)/;
+
+/** 「分かりません」「はい」だけの 文（質問の 答えに なって いない）。 */
+const isNoAnswer = (s: string): boolean =>
+  /^(?:すみません|すいません)?(?:まだ|よく)?(?:(?:分か|わか)り(?:ません|ませんでした)|(?:分か|わか)らない(?:です)?|はい|ええ|うん)$/.test(
+    s,
+  );
 
 const JUDGES: Record<HanasuId, Judge> = {
   tsukutta,
   tsukuru: tsukutta,
   muzukashi: (s) => {
+    if (isNoAnswer(s)) return "other";
+    if (/^(?:簡単|かんたん)(?:です|でした)?$/.test(s)) return "nai";
     if (
       /(?:難し|むずかし)くな(?:い|かった)|(?:難し|むずかし)い(?:所|ところ)?は?(?:ありません|ない)|(?:簡単|かんたん)でした|^(?:ありません|ないです|なかったです)/.test(
         s,
@@ -67,15 +75,26 @@ const JUDGES: Record<HanasuId, Judge> = {
     if (/(?:あと|後|もう)(?:20|二十|少し|すこし)|20円(?:買|か|で)/.test(s)) return "ato";
     if (/200/.test(s)) return "kara";
     if (/(?:決まり|きまり|るる|仕様書|しようしょ)/.test(s)) return "kimari";
-    if (KOTOWARU.test(s) || /(?:つき|付き)ません|0ぽいんと/.test(s)) return "ayamaru";
+    if (KOTOWARU.test(s) || /(?:つき|付き|ぽいんと(?:は|が)?あり)ません|0ぽいんと/.test(s))
+      return "ayamaru";
     return "other";
   },
   tonari: (s) => {
     const no = KOTOWARU.test(s) || SHIRANAI.test(s);
+    // となりの 人が 先に 言った、今 使って いる ポイントを ほめた だけ
+    if (
+      /^(?:新しい|あたらしい)?ぽいんと(?:は|が|も)?、?(?:便利|べんり|分かりやすい|わかりやすい|いい)(?:です)?(?:よ|ね|よね)?$/.test(
+        s,
+      )
+    )
+      return "other";
     if (!no && (NAKAMI.test(s) || /(?:出ます|でます|つくって|作って|できます)/.test(s)))
       return "moreta";
     if (TABEMONO.test(s) || /(?:天気|てんき|景色|けしき)/.test(s)) return "wadai";
-    return no ? "kotowaru" : "other";
+    // 「楽しみに して ください」は、中身を 話して いない 時だけ 断った ことに する
+    const yawaraka =
+      /(?:楽しみ|たのしみ)に(?:して|待って|まって)|(?:決|き)まって(?:い)?(?:ません|ない)/.test(s);
+    return no || yawaraka ? "kotowaru" : "other";
   },
   doko: (s) => {
     if (/(?:食堂|しょくどう|れじ|32階)/.test(s) && !/(?:食堂|れじ)(?:では|じゃ)な/.test(s))
@@ -83,16 +102,19 @@ const JUDGES: Record<HanasuId, Judge> = {
     if (/12時(?:2|3|4|5)/.test(s)) return "jikan";
     if (/(?:げと|どあ|1階|30階|入口|いりぐち|えれべ|といれ|机|つくえ|外|そと)/.test(s))
       return "hoka";
+    // 「外で ご飯を 食べました」「昼ご飯の あと、トイレです」を 先に 分けてから、ご飯の 所を 食堂と 見る
+    if (/昼ごはん|昼ご飯|ひるごはん|(?:ごはん|ご飯).*(?:食べ|たべ)/.test(s)) return "shokudo";
     return "other";
   },
   tanaka: (s) => {
     const no = KOTOWARU.test(s);
     const ok =
-      /(?:30階|景色|けしき|町|まち|窓|まど|9時|食堂|しょくどう|昼ごはん|からあげ|かれ|楽し|たのし|忙し|いそがし|会社で(?:働|はたら)|ぷろぐら|みんな|奥田|おくだ|梅田|うめだ|大阪|おおさか|毎日|まいにち|べんきょう|勉強)/.test(
+      /(?:30階|景色|けしき|町|まち|窓|まど|9時|食堂|しょくどう|昼ごはん|からあげ|かれ|楽し|たのし|忙し|いそがし|会社で(?:働|はたら)|ぷろぐら|みんな|奥田|おくだ|梅田|うめだ|大阪|おおさか|毎日|まいにち|べんきょう|勉強|こど)/.test(
         s,
       );
     if (no) return ok ? "ryouhou" : "kotowaru";
     if (NAKAMI.test(s) || (/あぷり/.test(s) && /(?:作|つく)/.test(s))) return "moreta";
+    if (/(?:れじ|お店)の(?:しすてむ|あぷり)/.test(s)) return "moreta";
     return ok ? "daijoubu" : "other";
   },
   // 理由は 何でも よい。店の 人が 答えられる 3つ（駅・お金・広さ）だけ 分けて、ほかは「分かりました」
@@ -117,11 +139,12 @@ const JUDGES: Record<HanasuId, Judge> = {
 
 const SHIRANAI = /(?:わかり|分かり|知り|しり)ません|(?:わから|分から|知ら|しら)ない/;
 const ANNAI =
-  /(?:受付|うけつけ|うけ付|(?:電話|でんわ)(?:を)?(?:して|し)|(?:聞|き)いて|あちら|そちら|あっち|(?:行|い)って(?:くだ|下))/;
+  /(?:受付|うけつけ|うけ付|(?:電話|でんわ)(?:を)?(?:して|し)|(?:聞|き)いて|あちら|そちら|あっち|(?:行|い)って(?:くだ|下)|あそこ|かうんた)/;
 
 function tsukutta(s: string): string {
+  if (isNoAnswer(s)) return "other";
   if (
-    /(?:作|つく)(?:って|りま|った)(?:い)?ま?せん|まだ(?:です|何も|なにも|ありません|ないです)?$|(?:何も|なにも)|^(?:ありません|ないです)/.test(
+    /(?:作|つく)(?:って|りま|った)(?:い)?ま?せん|(?:作|つく)ったことが?(?:ない|ありません)|まだ(?:です|何も|なにも|ありません|ないです)?$|(?:何も|なにも)|^(?:ありません|ないです)/.test(
       s,
     )
   )
@@ -134,6 +157,7 @@ function tsukutta(s: string): string {
 
 function gate(s: string): string {
   if (ANNAI.test(s)) return "annai";
+  if (isNoAnswer(s) && !/^(?:はい|ええ|うん)$/.test(s)) return "other";
   if (
     /(?:いいですよ|いいよ|どうぞ|はい(?:いいです)?$|おけ|ok|(?:一緒|いっしょ)に(?:入り|はいり|行き|いき)ましょう|(?:大丈夫|だいじょうぶ)です)/.test(
       s,
@@ -141,7 +165,7 @@ function gate(s: string): string {
     !/(?:だめ|ません|1人|一人|ひとり)/.test(s)
   )
     return "ok";
-  return KOTOWARU.test(s) || /(?:ません|ない)/.test(s) ? "kotowaru" : "other";
+  return KOTOWARU.test(s) || /(?:ません|ない|ちょっと$|るる)/.test(s) ? "kotowaru" : "other";
 }
 
 /** 理由を 言って いるか（木村さんへの 質問の「案」の 欄でも 同じ 見かた）。 */
