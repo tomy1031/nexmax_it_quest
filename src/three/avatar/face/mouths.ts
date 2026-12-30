@@ -29,6 +29,31 @@ function line(ctx: Ctx, w: number, end: number, deep: number, thick = 6.4) {
   ctx.bezierCurveTo(-w * 0.56, deep, w * 0.56, deep, w, end);
   ctx.stroke();
 }
+/** 見本: 白い 歯が 見える、上品な 笑顔（くちびるの 色の ふち。下くちびるが 少し あつい）。 */
+function toothSmile(ctx: Ctx, w: number, h: number) {
+  const top = -h * 0.42;
+  const shape = () => {
+    ctx.beginPath();
+    ctx.moveTo(-w, top - 1);
+    ctx.quadraticCurveTo(0, top + h * 0.42, w, top - 1);
+    ctx.bezierCurveTo(w * 0.84, h * 0.62, w * 0.42, h * 0.86, 0, h * 0.86);
+    ctx.bezierCurveTo(-w * 0.42, h * 0.86, -w * 0.84, h * 0.62, -w, top - 1);
+    ctx.closePath();
+  };
+  shape();
+  ctx.fillStyle = TOOTH;
+  ctx.fill();
+  ctx.lineWidth = 5.4;
+  ctx.strokeStyle = pen.lips;
+  ctx.stroke();
+  // 口の はしと 上の 線は 少し こい
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = pen.lipLine;
+  ctx.beginPath();
+  ctx.moveTo(-w - 2, top - 3);
+  ctx.quadraticCurveTo(0, top + h * 0.42, w + 2, top - 3);
+  ctx.stroke();
+}
 interface Open {
   /** 上の 歯・八重歯・したを 出す・口の 上の ふちの 形。 */
   teeth?: boolean;
@@ -262,7 +287,7 @@ export const MOUTHS: Record<MouthStyle, MouthDef> = {
   wavy: { rest: (c) => wave(c, 27, 5, 3), joy: (c) => open(c, 30, 22) },
   lips: {
     // 見本: 歯が 少し 見える、上品な 笑顔
-    rest: (c) => (FUWA ? open(c, 31, 20, { teeth: true, rim: pen.lips }) : lips(c, 21)),
+    rest: (c) => (FUWA ? toothSmile(c, 35, 21) : lips(c, 21)),
     joy: (c) => open(c, 31, 27, { teeth: true, rim: pen.lips }),
     talk: (c) => open(c, 21, 16, { rim: pen.lips }),
   },
