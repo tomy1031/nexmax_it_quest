@@ -132,7 +132,7 @@ export function ichipunKey(text: string, said: readonly IchipunKey[]): IchipunKe
   if (!/[ぁ-ん一-龠a-z0-9]{2}/.test(s)) return "wakaranai";
   const found: IchipunKey[] = [];
   if (HAS_NUMBER.test(s)) found.push("kazu");
-  if (/(?:まちがい|間違い|みす|えら)(?:は|が|も)?(?:0|ぜろ|(?:あり|無|な))/.test(s))
+  if (/(?:まちがい|間違い|みす|えら)(?:は|が|も)?(?:0|ぜろ|ありませ|無|な)/.test(s))
     found.push("zero");
   if (/(?:入館証|にゅうかんしょう|か[あー]?どを?(?:なく|無く|落と|おと)|なくし)/.test(s))
     found.push("card");
@@ -144,7 +144,10 @@ export function ichipunKey(text: string, said: readonly IchipunKey[]): IchipunKe
     found.push("komatta");
   if (/(?:お?店|おみせ|みんな|お客さん|食堂).*(?:使|つか)|(?:使|つか)(?:って|われ)/.test(s))
     found.push("tsukau");
-  if (/(?:ぽいんと|計算|けいさん|(?:作|つく)り|でき)/.test(s)) found.push("dekita");
+  // 「計算の まちがいが ありました」には「いいですね」と 言わない
+  const machigai = /(?:まちがい|間違い|みす|えら)(?:は|が|も)?あり(?:ました|ます)/.test(s);
+  if (!machigai && /(?:ぽいんと|計算|けいさん|(?:作|つく)り|でき(?!ません|ない|なかった))/.test(s))
+    found.push("dekita");
   return found.find((k) => !said.includes(k)) ?? "hai";
 }
 

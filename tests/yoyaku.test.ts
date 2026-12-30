@@ -266,3 +266,37 @@ describe("保存", () => {
     expect(myYoyaku().asked).toEqual(["naze"]);
   });
 });
+
+describe("学生が 自然に 言う 言葉（まちがった 答えを 返さない）", () => {
+  const st = { asked: [], last: null, before: [], misses: 0 };
+  it.each([
+    ["どうしてですか。", "naze"],
+    ["何が 大変ですか。", "naze"],
+    ["問題は 何ですか。", "naze"],
+    ["電話は 多いですか。", "naze"],
+    ["名前だけですか。", "nani"],
+    ["なんで よやくしますか。", "nanide"],
+    ["人数は？", "ninzu"],
+    ["ページは いいですか。", "bonyari"],
+    ["ペットは 大丈夫ですか。", "mitei"],
+    // 質問では ない 文を、理由の 質問に しない
+    ["大変 ありがとう ございます。", "orei"],
+    ["大変ですね。", "kikoenai"],
+    ["問題 ありません。", "kikoenai"],
+    ["電話が 多いですね。", "kikoenai"],
+    ["1日に 何人まで 予約できますか。", "ninzu"],
+    ["ほかは 大丈夫ですか。", "bonyari"],
+  ])("%s → %s", (text, id) => {
+    expect(respond(text, st).id).toBe(id);
+  });
+
+  it("1日の お客さまの 数に、予約の 人数を 答えない", () => {
+    expect(respond("1日 何人 来ますか。", st).id).not.toBe("ninzu");
+  });
+
+  it("「分かりません」を、考えとして ほめない", () => {
+    expect(kangaeOf("分かりません。")).toBeNull();
+    expect(kangaeOf("すみません、わかりません")).toBeNull();
+    expect(kangaeOf("写真を 見て、席を 選びます。")).toBe("jibun");
+  });
+});
