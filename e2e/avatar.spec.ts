@@ -62,6 +62,34 @@ test("ステージ選択からアバターづくりスタジオを開き、お�
   await page.getByTestId("select-avatar").click();
   await expect(page.getByTestId("avatar-editor")).toBeVisible();
 
+  // いちばん はじめに 男性・女性・どちらもを 選ぶ。選ぶまで ほかの 物は 出ない
+  await expect(page.getByTestId("avatar-who-picker")).toBeVisible();
+  await expect(page.getByTestId("avatar-done")).toBeHidden();
+  await page.screenshot({ path: "e2e-screens/avatar-who.png" });
+  await page.getByTestId("avatar-who-m").click();
+  await page.getByTestId("avatar-cat-hair").click();
+  await expect(page.getByTestId("avatar-hair-buzz")).toBeVisible();
+  await expect(page.getByTestId("avatar-hair-twin")).toHaveCount(0);
+  await page.getByTestId("avatar-who").click();
+  await page.getByTestId("avatar-who-f").click();
+  await page.getByTestId("avatar-cat-hair").click();
+  await expect(page.getByTestId("avatar-hair-twin")).toBeAttached();
+  await expect(page.getByTestId("avatar-hair-buzz")).toHaveCount(0);
+  await page.getByTestId("avatar-cat-face").click();
+  await expect(page.getByTestId("avatar-tab-beard")).toHaveCount(0);
+  await page.getByTestId("avatar-who").click();
+  await page.getByTestId("avatar-who-any").click();
+  await page.getByTestId("avatar-cat-hair").click();
+  await expect(page.getByTestId("avatar-hair-buzz")).toBeAttached();
+  await expect(page.getByTestId("avatar-hair-twin")).toBeAttached();
+  // 選んだ 物は この 端末の 設定にだけ 置く（アバターの データには 入れない）
+  const stored = await page.evaluate(() => ({
+    parts: JSON.parse(localStorage.getItem("nexmax-it-quest:settings")!).state.avatarParts,
+    game: localStorage.getItem("nexmax-it-quest:game")!.includes("avatarParts"),
+  }));
+  expect(stored).toEqual({ parts: "any", game: false });
+  await page.getByTestId("avatar-cat-presets").click();
+
   // おすすめコーデ（クロマー風・ITエンジニア・パステル・かえる・パンダ・しば犬）を試して写真に残す
   await page.getByTestId("avatar-preset-krama").click();
   await page.waitForTimeout(700);

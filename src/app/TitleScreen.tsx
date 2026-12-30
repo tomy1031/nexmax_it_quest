@@ -230,7 +230,7 @@ export function TitleScreen() {
       testId="title-story"
     />
   );
-  /* 設定（右下に小さな葉っぱ） */
+  /* 設定 */
   const settingsButton = (at: CSSProperties, narrow = false) => (
     <TitleButton
       at={at}
@@ -239,7 +239,6 @@ export function TitleScreen() {
       label={t("title.settings")}
       onClick={() => navigate("/settings")}
       highlight={!ready && !needsLogin}
-      leafAccent
       testId="title-settings"
     />
   );
@@ -426,7 +425,6 @@ function TitleButton({
   onClick,
   disabled,
   highlight,
-  leafAccent,
   testId,
 }: {
   /** 置き場所と 大きさ。 */
@@ -438,7 +436,6 @@ function TitleButton({
   onClick: () => void;
   disabled?: boolean;
   highlight?: boolean;
-  leafAccent?: boolean;
   testId?: string;
 }) {
   // ふりがなが付く文字は rt が上に出る分を考慮し、アイコン中心と上下余白の両方がそろう位置に置く
@@ -471,27 +468,6 @@ function TitleButton({
       >
         <RubyText text={label} />
       </span>
-      {leafAccent && (
-        <svg
-          viewBox="0 0 36 28"
-          aria-hidden
-          className="pointer-events-none absolute"
-          style={{ right: px(12), bottom: px(4), width: px(32), height: px(24) }}
-        >
-          <path
-            d="M15 24 C10 18 4 14 2 10 C8 9 14 11 17 17 Z"
-            fill="#88cf59"
-            stroke="#5a9e38"
-            strokeWidth="1.2"
-          />
-          <path
-            d="M17 23 C18 14 24 6 33 4 C32 13 27 20 18 24 Z"
-            fill="#6fc048"
-            stroke="#4c8c30"
-            strokeWidth="1.2"
-          />
-        </svg>
-      )}
     </button>
   );
 }

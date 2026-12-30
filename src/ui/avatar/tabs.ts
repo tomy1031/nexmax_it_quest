@@ -1,6 +1,6 @@
 import type { AvatarConfig } from "@/lib/store";
 import type { UiKey } from "@/lib/t";
-import { PARTS, known, type PartKind } from "@/three/avatar/catalog";
+import { PARTS, known, type PartKind, type PartsFor } from "@/three/avatar/catalog";
 import {
   bagStyleOf,
   casualStyleOf,
@@ -210,8 +210,14 @@ export const TABS: readonly Tab[] = [
   },
 ];
 export const tabOf = (id: ViewId): Tab => TABS.find((x) => x.id === id) ?? TABS[0]!;
-export const tabsOf = (cat: Category, look: Look): Tab[] =>
-  TABS.filter((x) => x.cat === cat && (x.when?.(look) ?? true));
+/** who = はじめに 選んだ 男性・女性・どちらも。選べる 物が「なし」だけの 種類（女性の ひげ など）は 出さない。 */
+export const tabsOf = (cat: Category, look: Look, who?: PartsFor): Tab[] =>
+  TABS.filter(
+    (x) =>
+      x.cat === cat &&
+      (x.when?.(look) ?? true) &&
+      (!x.kind || !who || choicesOf(x.kind, look, undefined, who).length > 1),
+  );
 
 /** いま 身に つけて いる id（カードの 緑の 輪・小さい 種類の 絵）。 */
 export function wornId(k: PartKind, l: Look): string {

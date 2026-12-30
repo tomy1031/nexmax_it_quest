@@ -108,6 +108,29 @@ main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
 .av-me span {
   font-size: 0.8rem;
 }
+/* いま ならべて いる 部品（男性・女性・どちらも）。押すと えらび直す */
+.av-who-chip {
+  position: absolute;
+  top: calc(var(--av-up) + var(--gap) + 2.9rem);
+  left: var(--gap);
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.8rem 0.15rem 0.95rem;
+  border: 3px solid var(--edge);
+  border-radius: 9999px;
+  background: var(--c-paper, #fffaf0);
+  color: var(--c-brown);
+  font-size: 0.85rem;
+  font-weight: 800;
+  box-shadow: var(--lift-s);
+}
+.av-who-chip svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin-top: -0.3rem;
+}
 .av-drag {
   position: absolute;
   bottom: 4.6rem;
@@ -660,21 +683,53 @@ main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
   font-size: 0.85rem;
   font-weight: 800;
 }
-.av-filter fieldset {
+/* はじめの 1まい: 男性・女性・どちらも */
+.av-who {
+  justify-content: center;
+  align-items: center;
+  gap: 1.1rem;
+}
+.av-who h3 {
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+.av-who-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+  width: 100%;
+}
+.av-who-pic {
   display: flex;
-  gap: 0.25rem;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 0.82;
+  border-radius: 1.3rem;
+  background: linear-gradient(#e4f3fb, #fff6e2);
+  overflow: hidden;
 }
-.av-filter fieldset label > span {
-  display: block;
-  padding: 0.52rem 0.7rem 0.16rem;
-  border-radius: 9999px;
-  background: var(--trough);
-  color: #33474c;
-  line-height: 1.4;
+.av-who-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
-.av-filter fieldset input:checked + span {
-  background: var(--c-green);
-  color: #fff;
+/* どちらも: 2人が 少し かさなって ならぶ */
+.av-who-pic img + img,
+.av-who-pic img:has(+ img) {
+  flex: 0 0 74%;
+  width: 74%;
+  margin: 0 -12%;
+}
+.av-who-name {
+  padding-top: 0.55rem;
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+.av-who-note {
+  padding: 0 0.2rem 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
 }
 .av-only {
   display: flex;

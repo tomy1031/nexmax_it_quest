@@ -1,7 +1,7 @@
 import type { AvatarLook } from "@/three/face-parts";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_AVATAR, type AvatarConfig } from "../src/lib/store";
-import { START, idsOf, lookOf } from "../src/three/avatar/catalog";
+import { NOT_FOR, START, idsOf, lookOf } from "../src/three/avatar/catalog";
 import { buildAvatar } from "../src/three/avatar/build";
 import { FREE_PRESETS, SUIT_PRESETS, buildRandomAvatar } from "../src/three/avatar-presets";
 import { TOPS } from "../src/three/avatar/tops";
@@ -11,6 +11,7 @@ import {
   choicesOf,
   pickOutfit,
   pickPart,
+  pickWho,
   slotsOf,
   type Owned,
 } from "../src/ui/avatar/choose";
@@ -68,6 +69,51 @@ describe("着がえ: 服に 合う 物だけ 出す", () => {
           if (!x.kind || !(x.when?.(l) ?? true)) continue;
           expect(choicesOf(x.kind, l), `${outfit} ${figure} ${x.id}`).toContain(wornId(x.kind, l));
         }
+      }
+  });
+});
+
+describe("着がえ: はじめに 選ぶ 男性・女性・どちらも", () => {
+  const m = wearing({ figure: "m" });
+  const f = wearing({ figure: "f", hairStyle: "bob" });
+
+  it("性別ごとに ならべる 髪・服・ひげが ちがい、どちらも では 全部 ならぶ", () => {
+    expect(choicesOf("hairStyle", m, undefined, "m")).toContain("buzz");
+    expect(choicesOf("hairStyle", m, undefined, "m")).not.toContain("twin");
+    expect(choicesOf("hairStyle", f, undefined, "f")).toContain("twin");
+    expect(choicesOf("hairStyle", f, undefined, "f")).not.toContain("buzz");
+    expect(tabsOf("face", m, "m").map((x) => x.id)).toContain("beard");
+    expect(tabsOf("face", f, "f").map((x) => x.id)).not.toContain("beard");
+    for (const k of ["hairStyle", "casualStyle", "bottomStyle", "shoeType", "beard"] as const)
+      for (const l of [m, f])
+        expect(choicesOf(k, l, undefined, "any").sort(), k).toEqual([...idsOf(k)].sort());
+  });
+
+  it("男性の 体で「どちらも」から スカートを 選ぶと、体の 形も 合わせる", () => {
+    const l = { ...m, ...pickPart("bottomStyle", "flare", m) };
+    expect(l).toMatchObject({ figure: "f", bottom: "skirt" });
+    expect(wornId("bottomStyle", l)).toBe("flare");
+  });
+
+  it("ならべない 部品でも、着て いる 物は カードに 出す", () => {
+    const long = wearing({ figure: "m", hairStyle: "long" });
+    expect(choicesOf("hairStyle", long, undefined, "m")).toContain("long");
+  });
+
+  it("性別を えらび直しても、顔・色・服は そのまま。どちらも は 何も 変えない", () => {
+    const mine = wearing({ figure: "m", hairStyle: "buzz", beard: "goatee", eyes: "cat" });
+    expect(pickWho("f", mine)).toEqual({ figure: "f", hairStyle: "bob", beard: "none" });
+    expect(pickWho("m", f)).toEqual({ figure: "m", hairStyle: "model", bottom: "pants" });
+    expect(pickWho("f", f)).toEqual({});
+    expect(pickWho("any", mine)).toEqual({});
+  });
+
+  it("おまかせも、選んだ 性別の 体と 髪に なる", () => {
+    for (const who of ["m", "f"] as const)
+      for (let i = 0; i < 60; i += 1) {
+        const r = buildRandomAvatar("free", undefined, who);
+        expect(r.figure).toBe(who);
+        expect(NOT_FOR[who].hairStyle).not.toContain(r.hairStyle);
       }
   });
 });

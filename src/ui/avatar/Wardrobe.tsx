@@ -3,7 +3,14 @@ import { avatarVoiceGender } from "@/lib/speaker-voices";
 import { faceShapeOf, type AvatarConfig, type FaceShape, type TopPattern } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { bottomOf } from "@/three/avatar-parts";
-import { START, groupsOf, labelOf, type PartId, type PartKind } from "@/three/avatar/catalog";
+import {
+  START,
+  groupsOf,
+  labelOf,
+  type PartId,
+  type PartKind,
+  type PartsFor,
+} from "@/three/avatar/catalog";
 import { casualStyleOf } from "@/three/avatar/wear";
 import { EYE_DESIGNS, EYE_GROUPS, eyeDesignOf, type EyeGroup } from "@/three/eye-designs";
 import type { AvatarLook } from "@/three/face-parts";
@@ -149,10 +156,13 @@ export function Wardrobe({
   tab,
   look,
   own,
+  who,
   set,
 }: {
   tab: Tab;
   look: AvatarLook;
+  /** はじめに 選んだ 男性・女性・どちらも。 */
+  who?: PartsFor;
   own: Owned;
   set: SetLook;
 }) {
@@ -218,7 +228,7 @@ export function Wardrobe({
     return { img: partPicture(k as PictureKind, x), dye };
   };
   const partCards = <K extends PartKind>(k: K) => {
-    const ids = choicesOf(k, look, group === "all" ? undefined : group);
+    const ids = choicesOf(k, look, group === "all" ? undefined : group, who);
     return (
       <PartGrid
         key={group}
@@ -237,6 +247,9 @@ export function Wardrobe({
     );
   };
 
+  const figures = FIGURES.filter(
+    (f) => !who || who === "any" || f.figure === who || f.figure === look.figure,
+  );
   const mine = eyeDesignOf(look);
   const pickEyes = useStable((x: string) => {
     const e = x === mine.id ? mine : EYE_DESIGNS.find((v) => v.id === x);
@@ -320,17 +333,20 @@ export function Wardrobe({
     ),
     figure: () => (
       <>
-        <PartGrid
-          size="big"
-          items={FIGURES.map((f) => [f.id, f.label] as const)}
-          value={FIGURES.find((f) => f.figure === look.figure && f.bottom === bottomOf(look))!.id}
-          pick={(x) => {
-            const f = FIGURES.find((v) => v.id === x)!;
-            set({ figure: f.figure, bottom: f.bottom });
-          }}
-          testid={tab.testid}
-          pic={(x) => ({ img: `figure-${x}` })}
-        />
+        {/* 男性を 選んだ 人は、体の 形が 1つだけ なので カードを 出さない */}
+        {figures.length > 1 && (
+          <PartGrid
+            size="big"
+            items={figures.map((f) => [f.id, f.label] as const)}
+            value={FIGURES.find((f) => f.figure === look.figure && f.bottom === bottomOf(look))!.id}
+            pick={(x) => {
+              const f = FIGURES.find((v) => v.id === x)!;
+              set({ figure: f.figure, bottom: f.bottom });
+            }}
+            testid={tab.testid}
+            pic={(x) => ({ img: `figure-${x}` })}
+          />
+        )}
         <Block title="avatar.height">
           <div className="av-height">
             <input
@@ -377,7 +393,7 @@ export function Wardrobe({
     id === "eyes"
       ? [...EYE_GROUPS]
       : kind
-        ? groupsOf(kind).filter((g) => choicesOf(kind, look, g.id).some((x) => x !== "none"))
+        ? groupsOf(kind).filter((g) => choicesOf(kind, look, g.id, who).some((x) => x !== "none"))
         : [];
   const slots = slotsOf(id === "eyes" || id === "outfit" ? id : (kind ?? "nose"), look);
   const hint = hintOf(tab, look);

@@ -203,13 +203,23 @@ test("ステージの 中の セリフ・選択肢・判定・パネルは、ど
   await put({ verdict: { ok: false, text: "不正解。「遅延」と 出て います。" } });
   await fits(page, "判定", { whole: ["verdict"], press: ["verdict-speak"] }, SIZES);
   await put({ verdict: null, panel: { id: "avatar" } });
+  // はじめに 男性・女性・どちらもを 選ぶ
+  await expect(page.getByTestId("avatar-who-picker")).toBeVisible({ timeout: 30_000 });
+  const who = ["avatar-who-m", "avatar-who-f", "avatar-who-any"];
+  await fits(
+    page,
+    "着がえの はじめ",
+    { whole: ["avatar-editor"], press: [...small, ...who] },
+    SIZES,
+  );
+  await page.getByTestId("avatar-who-any").click();
   await expect(page.getByTestId("avatar-done")).toBeVisible({ timeout: 30_000 });
   await fits(
     page,
     "着がえ",
     {
       whole: ["avatar-editor"],
-      press: [...small, "avatar-done", "avatar-cat-presets", "avatar-cat-items"],
+      press: [...small, "avatar-done", "avatar-who", "avatar-cat-presets", "avatar-cat-items"],
     },
     SIZES,
   );

@@ -19,11 +19,11 @@ import { usePlay } from "@/stages/play-store";
 import { changeClothes, wornNow } from "@/stages/wear";
 import { bagStyleOf, shoeTypeOf } from "@/three/avatar-parts";
 import { buildRandomAvatar, pickCoord, type AvatarPreset } from "@/three/avatar-presets";
-import { PARTS, type PartKind } from "@/three/avatar/catalog";
+import { PARTS, type PartKind, type PartsFor } from "@/three/avatar/catalog";
 import type { ChibiMotion } from "@/three/Chibi";
 import type { Expression } from "@/three/chibi";
 import type { AvatarLook as AvatarConfig } from "@/three/face-parts";
-import { DRESS_SHOES, FRONT_BAGS, SUITS_LOUD, type Owned } from "@/ui/avatar/choose";
+import { DRESS_SHOES, FRONT_BAGS, SUITS_LOUD, pickWho, type Owned } from "@/ui/avatar/choose";
 import {
   IconBody,
   IconDice,
@@ -43,6 +43,7 @@ import { DYE } from "@/ui/avatar/pictures";
 import { isFull, type ViewId } from "@/ui/avatar/stage-view";
 import { homeOf, tabOf, tabsOf, type Category } from "@/ui/avatar/tabs";
 import { TabPic, Wardrobe, type SetLook } from "@/ui/avatar/Wardrobe";
+import { WHO, WhoPicker } from "@/ui/avatar/WhoPicker";
 import { dressIn, useStable } from "@/ui/avatar/wardrobe";
 import { EmojiPic } from "@/ui/EmojiPic";
 import { IconClose } from "@/ui/icons";
@@ -96,6 +97,7 @@ const FACE_KEYS: readonly (keyof AvatarConfig)[] = [
 
 /** 決定の ときの 1言。 */
 const FIT_LINES: readonly UiKey[] = ["avatar.fit.a", "avatar.fit.b", "avatar.fit.c"];
+const fitLine = () => FIT_LINES[Math.floor(Math.random() * FIT_LINES.length)]!;
 
 /** カードで 選べる 項目の 名前（書いて いない 項目は「まだ 選んで いない」として もどす）。 */
 const UNSET: Partial<AvatarConfig> = Object.fromEntries(
@@ -150,6 +152,12 @@ export function AvatarEditor({
   const avatar: AvatarConfig = useGame((s) => s.avatar);
   const nickname = useGame((s) => s.profile.nickname);
   const setAvatar = useGame((s) => s.setAvatar);
+  // はじめに 男性・女性・どちらもを 選ぶ（tomy さん 2026-12-31）。台本の 着がえ（入社式の 朝・会場の 鏡）では 聞かない
+  const who = useSettings((s) => s.avatarParts);
+  const setSettings = useSettings((s) => s.setSettings);
+  const [asking, setAsking] = useState(
+    () => mode === "free" && !who && !usePlay.getState().waitingFor?.startsWith("outfit:"),
+  );
 
   // 広場では、まだ 服を 選んで いない 人は ふだんの 服で 立って いる（src/lib/outfit.ts）。着がえの 画面も 同じ 服から 始める
   const inStage = window.location.pathname.includes("/stage/");
@@ -278,9 +286,21 @@ export function AvatarEditor({
   };
   const selectCategory = (id: Category) => {
     playSfx("click");
+    setAsking(false);
     setCat(id);
-    selectSub(tabsOf(id, avatar)[0]!.id);
+    selectSub(tabsOf(id, avatar, who)[0]!.id);
     if (id === "face") setSmileFlash(false);
+  };
+
+  /** 男性・女性・どちらもを 選ぶ。体の 形と 髪だけ 合わせて、おすすめを 出す。 */
+  const chooseWho = (id: PartsFor) => {
+    const patch = pickWho(id, avatar);
+    setSettings({ avatarParts: id });
+    if (Object.keys(patch).length > 0) set(patch, { show: "turn" });
+    else playSfx("click");
+    setAsking(false);
+    setCat("presets");
+    selectSub("presets");
   };
 
   /** 着がえて 喜ぶ（回して いても、前を 向いて 全身を 見せる）。 */
@@ -315,7 +335,7 @@ export function AvatarEditor({
     dressIn(
       mode === "today"
         ? pickCoord(avatar.figure, avatar.hairStyle).patch
-        : buildRandomAvatar("free"),
+        : buildRandomAvatar("free", undefined, who),
       { clothesOnly },
     );
 
@@ -365,7 +385,7 @@ export function AvatarEditor({
     setPose("wave");
     joy("hop");
     window.clearTimeout(timers.current.smile);
-    setBye(FIT_LINES[Math.floor(Math.random() * FIT_LINES.length)]!);
+    setBye(fitLine());
     later("bye", 1100, onDone);
   };
   // 1言の あと、どの キーでも すぐ 閉じる
@@ -509,6 +529,21 @@ export function AvatarEditor({
           {nickname && <b>{nickname}</b>}
           <span>{avatar.height} cm</span>
         </div>
+        {who && mode === "free" && (
+          <button
+            type="button"
+            className="av-who-chip"
+            aria-expanded={asking}
+            onClick={() => {
+              playSfx("click");
+              setAsking(!asking);
+            }}
+            data-testid="avatar-who"
+          >
+            <RubyText text={t(WHO.find((w) => w.id === who)!.label)} />
+            <IconRedo />
+          </button>
+        )}
         {!dragged && ready && !bye && (
           <p className="av-drag">
             <RubyText text={t("avatar.dragHint")} />
@@ -585,13 +620,13 @@ export function AvatarEditor({
           <RubyText text={t("avatar.title")} />
         </h2>
 
-        {/* 種類（絵の しるしの 丸い タブ） */}
-        <nav className="av-cats" aria-label={t("avatar.title")}>
+        {/* 種類（絵の しるしの 丸い タブ）。はじめて 選ぶ 間は 出さない */}
+        <nav className="av-cats" hidden={asking && !who} aria-label={t("avatar.title")}>
           {CATEGORIES.map((c) => (
             <button
               key={c.id}
               type="button"
-              aria-pressed={cat === c.id}
+              aria-pressed={!asking && cat === c.id}
               onClick={() => selectCategory(c.id)}
               data-testid={`avatar-cat-${c.id}`}
             >
@@ -602,10 +637,13 @@ export function AvatarEditor({
         </nav>
 
         <div className="av-body">
-          {sub === "presets" ? (
+          {asking ? (
+            <WhoPicker value={who} pick={chooseWho} />
+          ) : sub === "presets" ? (
             <PresetPicker
               look={avatar}
               today={mode === "today"}
+              who={who}
               clothesOnly={clothesOnly}
               onClothesOnly={setClothesOnly}
               onPick={applyPreset}
@@ -613,7 +651,7 @@ export function AvatarEditor({
           ) : (
             <>
               <KindTabs
-                items={tabsOf(cat, avatar).map((x) => ({
+                items={tabsOf(cat, avatar, who).map((x) => ({
                   id: x.id,
                   label: x.label,
                   pic: <TabPic tab={x} look={avatar} />,
@@ -622,7 +660,7 @@ export function AvatarEditor({
                 pick={selectSub}
                 label={t(CATEGORIES.find((c) => c.id === cat)!.label)}
               />
-              <Wardrobe key={sub} tab={tab} look={avatar} own={own} set={set} />
+              <Wardrobe key={sub} tab={tab} look={avatar} own={own} who={who} set={set} />
             </>
           )}
         </div>
@@ -641,7 +679,7 @@ export function AvatarEditor({
             </p>
           )}
         </div>
-        <footer className="av-end">
+        <footer className="av-end" hidden={asking && !who}>
           <div className="av-tools">
             <button
               type="button"

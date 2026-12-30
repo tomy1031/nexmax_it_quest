@@ -3,7 +3,7 @@ import type { InkanSpec } from "@/lib/inkan";
 import { isOptionalStageExperience } from "@/lib/stage-experiences";
 import type { StageStars } from "@/lib/stage-stars";
 import { currentPlace } from "@/lib/word-places";
-import type { PartId } from "@/three/avatar/catalog";
+import type { PartId, PartsFor } from "@/three/avatar/catalog";
 import {
   dateKey,
   daysBetween,
@@ -662,6 +662,11 @@ interface SettingsState {
   memoBig?: boolean;
   /** 「点線の ことばは 押せる」の 案内を、もう 見た。 */
   wordHelpSeen?: boolean;
+  /**
+   * 着がえの 画面で はじめに 選んだ「男性・女性・どちらも」。ならべる 部品を 分けるだけの 設定で、
+   * この 端末の 中だけに 置く（学生 本人の 性別として 集めない・ほかの 人にも 先生にも 送らない）。
+   */
+  avatarParts?: PartsFor;
   setSettings: (s: Partial<Omit<SettingsState, "setSettings">>) => void;
 }
 
