@@ -13,6 +13,7 @@ import {
   type HairDef,
   type Lock,
 } from "@/three/avatar/hair/design";
+import { FUWA } from "@/three/avatar/fuwa";
 import { hairPaint } from "@/three/avatar/materials";
 
 /** みじかい 髪。数字の 意味は design.ts。 */
@@ -33,7 +34,7 @@ const OVER: Lock[] = [
 ];
 
 // みじかい: 丸い 頭に、横へ ゆるく 流れる 前髪。すっきりした 学生
-const model = hair({
+const plainModel = hair({
   crown: [16, 0.19],
   base: { top: 0.221 },
   locks: around("whorl"),
@@ -54,6 +55,46 @@ const model = hair({
   top: 0.018,
   edge: 0.018,
 });
+// 見本の みじかい 髪: 頭 いっぱいの ふわっと した 丸み。前髪は 大きい 束、横と 後ろは 外へ 少し はねる
+const fuwaModel = hair({
+  own: true,
+  relief: 0.004,
+  crown: [16, 0.222],
+  base: { w: 0.258, front: 0.22, back: 0.24, top: 0.25, midF: -0.03, midB: -0.03, low: -0.23 },
+  locks: [
+    ...HAIRLINE,
+    [60, 0.03, 0.06, { lean: 0.1, n: 5, sq: 1 }],
+    [84, -0.02, 0.03, { th: 0.022, n: 5 }],
+    [106, -0.05, 0.036, { th: 0.022, n: 5, lean: 0.4 }],
+    ...BACK.flick,
+    [254, -0.05, 0.03, { th: 0.022, n: 5 }],
+    [276, -0.02, 0.06, { lean: -0.1, n: 5, sq: 1 }],
+  ],
+  rows: 7,
+  hang: 0.02,
+  clumps: [
+    ...lay(
+      { t: 0.042, sharp: 1.2, fat: 0.44, bend: -8, curl: 8 },
+      [-48, 0.012, 0.054],
+      [-24, 0.014, 0.056, { mesh: true }],
+      [1, 0.0, 0.058, { mesh: true }],
+      [27, 0.028, 0.05],
+      [50, 0.014, 0.052],
+    ),
+    ...both(
+      lay(
+        { t: 0.042, sharp: 1.15, fat: 0.5 },
+        [70, -0.052, 0.046, { from: [48, 0.215], out: 0.014, curl: 6 }],
+        [92, -0.062, 0.048, { from: [74, 0.2], out: 0.02, curl: 8 }],
+        [118, -0.078, 0.05, { from: [100, 0.2], out: 0.02, curl: 8 }],
+      ),
+    ),
+    [100, 0.262, 0.026, { from: [26, 0.236], out: 0.056, pow: 1.4, root: 0.8, fat: 0.4, rows: 6 }],
+  ],
+  top: 0.022,
+  edge: 0.022,
+});
+const model = FUWA ? fuwaModel : plainModel;
 
 // つんつん: 細く とがった 毛先が、まゆの 上に ふぞろいに かかり、上でも 少し はねる（ヘンディ）
 const spiky = hair({

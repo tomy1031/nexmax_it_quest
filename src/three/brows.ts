@@ -24,6 +24,17 @@ interface BrowShape {
 }
 
 export const BROW_SHAPES: Record<EyebrowStyle, BrowShape> = {
+  // ちょん: 内がわに よった、短い ひと筆（外が 少し 下がる）
+  chon: {
+    kind: "curve",
+    points: [
+      [-0.72, 0.1],
+      [-0.36, 0.34],
+      [0.02, -0.02],
+    ],
+    weight: 1.9,
+    ends: [0.9, 0.7],
+  },
   // ── ふつう ──
   // ほそい・みじかい・まるい・りりしい（太さが 外へ しぼむ）
   thin: {

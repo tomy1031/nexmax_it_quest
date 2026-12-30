@@ -15,6 +15,7 @@ import {
   type Lump,
   type P2,
 } from "@/three/avatar/form";
+import { FUWA } from "@/three/avatar/fuwa";
 import { hairPaint } from "@/three/avatar/materials";
 
 /**
@@ -184,24 +185,37 @@ export interface HairDef {
   hat?: HairStyle;
 }
 /** 表 → 髪型。 */
-export const hair = (d: HairDesign): HairDef => ({
+/** 見本: ほかの 髪も ひとまわり ふくらませる（顔の 前は 少しだけ）。 */
+const fluff = (g: BufferGeometry, on: boolean): BufferGeometry => {
+  if (!on) return g;
+  const pos = g.getAttribute("position");
+  for (let i = 0; i < pos.count; i += 1) {
+    const [x, y, z] = [pos.getX(i), pos.getY(i), pos.getZ(i)];
+    pos.setXYZ(i, x * 1.13, y * 1.06 - 0.014, z * (z > 0 ? 1.05 : 1.12));
+  }
+  return g;
+};
+export const hair = (d: HairDesign & { own?: boolean }): HairDef => ({
   hat: d.hat,
   make: (tip) => ({
-    hair: sheen(
-      join([
-        ...(d.locks.length ? [cap(d, tip)] : []),
-        ...(d.under ? [cap(d.under, tip, true)] : []),
-        ...(d.extra?.(tip) ?? []),
-        ...(d.clumps ?? []).map((c, i) => clump(c, d, tip, 3 * i + 1)),
-        ...(d.curls ?? []).map((c, i, all) =>
-          curl(
-            c,
-            d,
-            tip,
-            tip === "mesh" && i === all.findIndex(([a, y]) => a > 8 && a < 62 && y < 0.14),
+    hair: fluff(
+      sheen(
+        join([
+          ...(d.locks.length ? [cap(d, tip)] : []),
+          ...(d.under ? [cap(d.under, tip, true)] : []),
+          ...(d.extra?.(tip) ?? []),
+          ...(d.clumps ?? []).map((c, i) => clump(c, d, tip, 3 * i + 1)),
+          ...(d.curls ?? []).map((c, i, all) =>
+            curl(
+              c,
+              d,
+              tip,
+              tip === "mesh" && i === all.findIndex(([a, y]) => a > 8 && a < 62 && y < 0.14),
+            ),
           ),
-        ),
-      ]),
+        ]),
+      ),
+      FUWA && !d.own,
     ),
     more: d.more?.() ?? [],
   }),

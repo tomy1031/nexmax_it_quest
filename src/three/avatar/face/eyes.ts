@@ -51,7 +51,7 @@ export interface Eye {
   /** 白目が 見える 目の、黒目の 大きさと 場所。 */
   iris?: { rx: number; ry: number; x?: number; y?: number };
   /** 色の のせ方: deep = 上が こく 下が 明るい・bright = 全体が 明るい・split = 2色・flat = ほとんど 黒。 */
-  tone?: "deep" | "bright" | "split" | "flat";
+  tone?: "deep" | "bright" | "split" | "flat" | "clear";
   pupil?: "round" | "slit" | "none";
   /** 大きい 光の 形・大きさ（rx に 対して）・場所。 */
   glint?: Shape | "round" | "window";
@@ -426,6 +426,32 @@ export const EYES: Record<AvatarConfig["eyes"], Eye> = {
   },
 };
 
+/** 見本の 目: 白い ふちの 中に 大きい 黒目。上は 太い まつげ、下へ 行くほど 明るい。 */
+const FUWA_BASE: Eye = {
+  rx: 44,
+  ry: 58,
+  p: 2.3,
+  q: 2.25,
+  iris: { rx: 39.5, ry: 54, y: 0.5 },
+  tone: "clear",
+  line: 15,
+  wing: 5,
+  rise: 3,
+  glintSize: 0.37,
+  glintAt: [-0.36, -0.4],
+  sub: [[0.42, 0.42, 0.22]],
+};
+export const FUWA_EYE: Record<"m" | "f", Eye> = {
+  m: { ...FUWA_BASE, line: 12, wing: 3, ry: 55, iris: { rx: 39.5, ry: 51.5, y: 0.5 } },
+  f: {
+    ...FUWA_BASE,
+    lash: [
+      [0.42, 13, 8],
+      [0.78, 15, 34],
+    ],
+  },
+};
+
 /** もようの 目（eyeMotif）。 */
 export const MOTIF_EYES: Record<EyeMotif, Eye> = {
   blossom: {
@@ -564,32 +590,39 @@ function paintIris(ctx: Ctx, e: Eye, rx: number, ry: number, base: string, look:
   const bright = lift(base, 0.17, 0.06);
   const g = ctx.createLinearGradient(0, -ry, 0, ry);
   const stops: [number, string][] =
-    tone === "bright"
+    tone === "clear"
       ? [
-          [0, mix(INK, base, 0.22)],
-          [0.32, mix(INK, base, 0.66)],
-          [0.7, base],
-          [1, bright],
+          [0, mix(INK, base, 0.42)],
+          [0.28, mix(INK, base, 0.86)],
+          [0.6, lift(base, 0.12, 0.14)],
+          [1, lift(base, 0.36, 0.2)],
         ]
-      : tone === "split"
+      : tone === "bright"
         ? [
-            [0, INK_IN],
-            [0.5, mix(INK, base, 0.12)],
-            [0.62, mix(INK, base, 0.72)],
+            [0, mix(INK, base, 0.22)],
+            [0.32, mix(INK, base, 0.66)],
+            [0.7, base],
             [1, bright],
           ]
-        : tone === "flat"
+        : tone === "split"
           ? [
               [0, INK_IN],
-              [0.6, mix(INK, base, 0.12)],
-              [1, mix(INK, base, 0.85)],
+              [0.5, mix(INK, base, 0.12)],
+              [0.62, mix(INK, base, 0.72)],
+              [1, bright],
             ]
-          : [
-              [0, INK_IN],
-              [0.3, mix(INK, base, 0.34)],
-              [0.62, base],
-              [1, lift(base, 0.27, 0.1)],
-            ];
+          : tone === "flat"
+            ? [
+                [0, INK_IN],
+                [0.6, mix(INK, base, 0.12)],
+                [1, mix(INK, base, 0.85)],
+              ]
+            : [
+                [0, INK_IN],
+                [0.3, mix(INK, base, 0.34)],
+                [0.62, base],
+                [1, lift(base, 0.27, 0.1)],
+              ];
   for (const [at, c] of stops) g.addColorStop(at, c);
   ctx.fillStyle = g;
   ctx.fillRect(-rx * 1.4, -ry * 1.4, rx * 2.8, ry * 2.8);
@@ -606,6 +639,12 @@ function paintIris(ctx: Ctx, e: Eye, rx: number, ry: number, base: string, look:
   if (e.pupil === "slit") {
     ctx.fillStyle = INK_IN;
     dot(ctx, px, py + ry * 0.04, rx * 0.2, ry * 0.66);
+    return;
+  }
+  if (tone === "clear") {
+    // ひとみ: まん中は 少し 明るい 色の だ円（黒い 穴に しない）
+    ctx.fillStyle = `${mix(INK, base, 0.42)}b8`;
+    dot(ctx, px, py + ry * 0.1, rx * 0.5, ry * 0.46);
     return;
   }
   const k = tone === "bright" ? 0.46 : 0.66;
@@ -957,8 +996,8 @@ export function drawEye(
     ctx.clip();
     paintIris(ctx, e, e.iris.rx, e.iris.ry, base, [0, 0]);
     ctx.restore();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = INK;
+    ctx.lineWidth = e.tone === "clear" ? 4 : 3;
+    ctx.strokeStyle = e.tone === "clear" ? mix(INK, base, 0.5) : INK;
     ctx.stroke();
     ctx.translate(-ix, -iy);
     // まぶたの かげ
@@ -987,6 +1026,12 @@ export function drawEye(
     ctx.lineTo(60, 80);
     ctx.lineTo(-60, 80);
     ctx.fill();
+  }
+  if (e.tone === "clear") {
+    // 下の ふちは 線を 引かない（白い ふちが そのまま はだへ つながる）
+    ctx.beginPath();
+    ctx.rect(-90, -90, 180, 90 + e.ry * 0.12);
+    ctx.clip();
   }
   outline(ctx, e);
   ctx.lineWidth = e.body === "star" ? 9 : e.iris ? 5 : e.ry * 0.09;

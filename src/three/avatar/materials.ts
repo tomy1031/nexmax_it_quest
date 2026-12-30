@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { pastelize, type PastelOpts } from "@/factory/kit";
+import { FUWA } from "@/three/avatar/fuwa";
 
 /**
  * アバターの 材質。色は 頂点に 入れるのが 基本（paint()）。同じ 材質の 形は 1つに まとまって 1回で 描ける。
@@ -103,6 +104,19 @@ export function softMaterial(
 /** ふつうの 部品の 材質（色は 頂点）。 */
 export const paint = () => softMaterial("#ffffff", true, "cloth");
 
+/** 見本の つや: 左右の ひたいの 上に、ななめに 切れた 窓の 形（絵の つやの 描き方）。 */
+const FUWA_SHINE = `
+        {
+          float az = atan(vHairAt.x, vHairAt.z);
+          float hi = normalize(vHairAt).y + .10 * abs(az);
+          float band = smoothstep(.50, .515, hi) * (1.0 - smoothstep(.665, .68, hi));
+          float sx = abs(az);
+          float win = smoothstep(.40, .415, sx) * (1.0 - smoothstep(1.0, 1.015, sx));
+          float cut = abs(fract(sx * 3.4 + hi * .9) - .5);
+          win *= smoothstep(.075, .095, cut);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 2.1 + vec3(.16, .09, .045), band * win * .8);
+        }`;
+
 // ── 髪 ─────────────────────────────────────────────
 // 頂点の 色の 使い方: r = 明るさ（みぞは 暗い）・g = つやの 強さ（1 = ふつう・0 = なし）・b = 2つ目の 色（hair2）の 量。
 
@@ -118,7 +132,7 @@ export function hairMaterial(color: string, color2 = color): THREE.Material {
     gradientMap: gradientOf("hair"),
     side: THREE.DoubleSide,
   });
-  m.customProgramCacheKey = () => "avatar-hair-d3";
+  m.customProgramCacheKey = () => "avatar-hair-d4";
   m.onBeforeCompile = (shader) => {
     shader.uniforms.hair2 = { value: new THREE.Color(color2) };
     shader.vertexShader = shader.vertexShader
@@ -144,8 +158,10 @@ export function hairMaterial(color: string, color2 = color): THREE.Material {
         float ring = smoothstep(.555, .625, lat) * (1.0 - smoothstep(.70, .775, lat));
         float shine = ring * vColor.g * smoothstep(.66, .96, vColor.r) * (.72 + .28 * normalize(vHairAt).z);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.9 + mix(vec3(.085, .060, .046), vec3(.06, .045, .05), dark), shine);
+        ${FUWA ? FUWA_SHINE : ""}
+        ${FUWA ? "diffuseColor.rgb = pow(diffuseColor.rgb, vec3(.93));" : ""}
         float tipK = 1.0 - smoothstep(-.17, .10, vHairAt.y);
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.45 + vec3(.055, .028, .016), tipK * .75);`,
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * ${FUWA ? "1.75 + vec3(.075, .036, .022)" : "1.45 + vec3(.055, .028, .016)"}, tipK * .75);`,
       )
       .replace(
         "#include <normal_fragment_begin>",

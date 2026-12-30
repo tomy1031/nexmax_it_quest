@@ -122,7 +122,7 @@ export const PARTS = {
     "none",
   ),
   eyebrow: kind("avatar.eyebrow", "avatar.brow", {
-    basic: "soft thick straight gentle arch sharp thin round short strong",
+    basic: "chon soft thick straight gentle arch sharp thin round short strong",
     fun: "tsunagari gokubuto maro hachi inazuma kirekomi",
   }),
   cheek: kind(

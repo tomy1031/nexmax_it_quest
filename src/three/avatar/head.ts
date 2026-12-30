@@ -15,6 +15,7 @@ import {
   type Lump,
   type P3,
 } from "@/three/avatar/form";
+import { FUWA } from "@/three/avatar/fuwa";
 import { faceShapeOf, type AvatarConfig, type FaceShape } from "@/lib/store";
 
 const { smoothstep, lerp, clamp } = MathUtils;
@@ -52,15 +53,25 @@ function jawIn(shape: FaceShape, y: number): number {
 /** 顔の 絵が うける はば（m）。正面から まっすぐ 投影する（目鼻口が ゆがまない）。 */
 export const FACE_SPAN = 0.5;
 /** 目・鼻・口・ほおの 置き場所（m。頭の まん中から。chibi.ts も 使う）。 */
-export const FACE = {
-  eyeX: 0.086,
-  eyeY: -0.044,
-  browY: 0.037,
-  noseY: -0.086,
-  mouthY: -0.114,
-  cheekX: 0.1375,
-  cheekY: -0.1,
-};
+export const FACE = FUWA
+  ? {
+      eyeX: 0.091,
+      eyeY: -0.072,
+      browY: 0.022,
+      noseY: -0.12,
+      mouthY: -0.144,
+      cheekX: 0.142,
+      cheekY: -0.134,
+    }
+  : {
+      eyeX: 0.086,
+      eyeY: -0.044,
+      browY: 0.037,
+      noseY: -0.086,
+      mouthY: -0.114,
+      cheekX: 0.1375,
+      cheekY: -0.1,
+    };
 /** 耳の 場所（めがねの つる・ピアス・かみの 毛が 合わせる）。 */
 export const EAR: P3 = [0.224, -0.058, -0.01];
 
@@ -132,7 +143,12 @@ function makeHead(shape: FaceShape): BufferGeometry {
   const wx = earScale(shape);
   const parts = [
     head,
-    ball([0, FACE.noseY, faceZ(0, FACE.noseY) - 0.004], [0.015, 0.0118, 0.0112], 10, 6),
+    ball(
+      [0, FACE.noseY, faceZ(0, FACE.noseY) - (FUWA ? 0.03 : 0.004)],
+      [0.015, 0.0118, 0.0112],
+      10,
+      6,
+    ),
     ...[1, -1].map((s) =>
       ball([s * EAR[0] * wx, EAR[1], EAR[2]], [0.024, 0.04, 0.031], near ? 11 : 9, near ? 8 : 6),
     ),

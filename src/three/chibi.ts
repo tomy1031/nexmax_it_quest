@@ -2,12 +2,13 @@ import * as THREE from "three";
 import type { AvatarConfig, Figure } from "@/lib/store";
 import { known } from "@/three/avatar/catalog";
 import { CHEEKS } from "@/three/avatar/face/cheeks";
-import { EYES, MOTIF_EYES, drawEye } from "@/three/avatar/face/eyes";
+import { EYES, FUWA_EYE, MOTIF_EYES, drawEye } from "@/three/avatar/face/eyes";
 import { BEARDS, FACE_MARKS } from "@/three/avatar/face/marks";
-import { bySkin, flushOf, mix, rgbOf } from "@/three/avatar/face/ink";
+import { bySkin, flushOf, haze, mix, rgbOf } from "@/three/avatar/face/ink";
 import { drawMouth } from "@/three/avatar/face/mouths";
 import { NOSES } from "@/three/avatar/face/noses";
 import { JOINT } from "@/three/avatar/form";
+import { FUWA } from "@/three/avatar/fuwa";
 import { FACE, FACE_SPAN, FLUSH } from "@/three/avatar/head";
 import { cheekOf } from "@/three/avatar/wear";
 import { BROW_SHAPES, BROW_TUCK, browColor, drawBrowPair } from "@/three/brows";
@@ -70,7 +71,9 @@ export function drawEyePair(
   }
   const eyes: EyeStyle = cfg.eyes in EYES ? cfg.eyes : "round";
   const spec =
-    (cfg.eyeMotif && cfg.eyeMotif !== "classic" && MOTIF_EYES[cfg.eyeMotif]) || EYES[eyes];
+    (FUWA && eyes === "round" && !cfg.eyeMotif && FUWA_EYE[cfg.figure ?? "f"]) ||
+    (cfg.eyeMotif && cfg.eyeMotif !== "classic" && MOTIF_EYES[cfg.eyeMotif]) ||
+    EYES[eyes];
   const k = (H / HH) * EYE_SIZE;
   ctx.save();
   ctx.translate(cx, ey);
@@ -108,7 +111,24 @@ function paintFaceParts(
   };
 
   const cheek = CHEEKS[cheekOf(cfg)];
-  if (cheek)
+  if (FUWA && cheekOf(cfg) !== "none")
+    for (const side of [-1, 1])
+      at(
+        side * FACE.cheekX,
+        FACE.cheekY,
+        () =>
+          haze(
+            ctx,
+            2,
+            0,
+            50,
+            33,
+            bySkin(cfg.skin, "#ff8a62", "#d8603c", "#a5443a"),
+            expr === "tasty" ? 0.8 : 0.5,
+          ),
+        side,
+      );
+  else if (cheek)
     for (const side of [-1, 1])
       at(
         side * FACE.cheekX,
@@ -117,7 +137,7 @@ function paintFaceParts(
         side,
       );
   // 鼻は ほっぺの 上・しるしの 下
-  at(0, FACE.noseY, () => NOSES[known("nose", cfg.nose) ?? "dot"](ctx, cfg.skin));
+  if (!FUWA) at(0, FACE.noseY, () => NOSES[known("nose", cfg.nose) ?? "dot"](ctx, cfg.skin));
   const beard = known("beard", cfg.beard);
   if (beard) at(0, 0, () => BEARDS[beard]?.(ctx, cfg.hair, cfg.skin));
 
@@ -125,7 +145,7 @@ function paintFaceParts(
   drawEyePair(ctx, cfg, 0, -FACE.eyeY * MM, gap, HH, open, expr);
   // まゆ（髪の色。表情では 選んだ 形の まま、高さと かたむきが 動く。src/three/brows.ts）
   // 前髪が 長い 髪では 下げる（高い 所に 置く まゆは、その 分も 下げて 前髪に 切られない ように）
-  const brow = cfg.eyebrow ?? "soft";
+  const brow = FUWA && (cfg.eyebrow ?? "soft") === "soft" ? "chon" : (cfg.eyebrow ?? "soft");
   const tuck = BROW_TUCK[cfg.hairStyle];
   const [down, inward] = tuck ? [tuck[0] + (BROW_SHAPES[brow]?.lift ?? 0) * HH, tuck[1]] : [0, 0];
   drawBrowPair(
@@ -217,6 +237,23 @@ function paintFace(
   ctx.fillRect(x0!, y0! - 8, x1! - x0! + 10, 16);
   const k = canvas.width / (FACE_SPAN * MM);
   ctx.setTransform(k, 0, 0, k, canvas.width / 2, canvas.height / 2);
+  if (FUWA) {
+    // 前髪の 下と ほおの はしの、あたたかい かげ
+    const warm = rgbOf(bySkin(cfg.skin, "#ff9a6a", "#d8713f", "#8a4326"));
+    const g = ctx.createLinearGradient(0, -130, 0, -6);
+    g.addColorStop(0, `rgba(${warm},.62)`);
+    g.addColorStop(0.45, `rgba(${warm},.42)`);
+    g.addColorStop(1, `rgba(${warm},0)`);
+    ctx.fillStyle = g;
+    ctx.fillRect(-250, -250, 500, 250);
+    for (const sx of [-1, 1]) {
+      const e = ctx.createLinearGradient(sx * 232, 0, sx * 150, 0);
+      e.addColorStop(0, `rgba(${warm},.42)`);
+      e.addColorStop(1, `rgba(${warm},0)`);
+      ctx.fillStyle = e;
+      ctx.fillRect(sx > 0 ? 140 : -250, -120, 110, 330);
+    }
+  }
   paintFaceParts(ctx, cfg, open, expr, talk);
 }
 

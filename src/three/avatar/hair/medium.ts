@@ -31,6 +31,7 @@ import {
   type HairDef,
   type Lock,
 } from "@/three/avatar/hair/design";
+import { FUWA } from "@/three/avatar/fuwa";
 import { hairPaint } from "@/three/avatar/materials";
 
 /** 耳に かかる・あごまでの 髪と、個性的な 髪。数字の 意味は design.ts。 */
@@ -70,8 +71,59 @@ const ROUND: Partial<Lump> = {
   down: 3.4,
 };
 
+// 見本の ボブ: 顔より ずっと 広い、すその ひらいた 丸い 形。前髪は 大きい 5束で、まん中が 目の 間まで 下がる
+const BELL: Partial<Lump> = {
+  w: 0.268,
+  front: 0.222,
+  back: 0.246,
+  top: 0.252,
+  low: -0.25,
+  midF: -0.075,
+  midB: -0.085,
+  plan: 2.15,
+  down: 3.2,
+};
+const fuwaBob = hair({
+  own: true,
+  relief: 0.004,
+  base: BELL,
+  crown: [0, 0.226],
+  locks: twin([
+    [0, 0.12, 0, { n: 4 }],
+    [36, 0.108, 0, { n: 3 }],
+    [58, 0.01, 0, { gap: 0.2, n: 4 }],
+    [70, -0.172, 0.03, { lean: -0.2, n: 6 }],
+    [100, -0.178, 0.026, { n: 6 }],
+    [140, -0.18, 0.02, { n: 6 }],
+  ]),
+  rows: 8,
+  hang: 0.036,
+  hem: { from: -0.06, to: -0.2, out: -0.024 },
+  clumps: [
+    [0, -0.02, 0.058, { t: 0.04, sharp: 1.25, fat: 0.42, mesh: true }],
+    ...both(
+      lay(
+        { t: 0.04, sharp: 1.15, fat: 0.46 },
+        [27, 0.032, 0.056, { bend: 6, curl: 8 }],
+        [50, -0.03, 0.05, { bend: 8, curl: 6 }],
+        [66, -0.146, 0.05, { from: [42, 0.215], t: 0.046, curl: -10, sharp: 1.1, fat: 0.62 }],
+        [84, -0.19, 0.056, { from: [60, 0.21], t: 0.044, curl: -8, sharp: 1.05, fat: 0.66 }],
+      ),
+    ),
+    // てっぺんの ふたば みたいな はね
+    [96, 0.262, 0.026, { from: [20, 0.236], out: 0.062, pow: 1.3, root: 0.75, fat: 0.45, rows: 6 }],
+    [
+      -100,
+      0.258,
+      0.021,
+      { from: [-20, 0.238], out: 0.05, pow: 1.3, root: 0.75, fat: 0.45, rows: 6 },
+    ],
+  ],
+  top: 0.022,
+  edge: 0.024,
+});
 // ボブ: あごの 長さで 内まき。前髪は 横へ 流す
-const bob = hair({
+const plainBob = hair({
   base: ROUND,
   crown: [14, 0.196],
   locks: curtainOf(-0.156),
@@ -92,6 +144,7 @@ const bob = hair({
   top: 0.02,
   edge: 0.02,
 });
+const bob = FUWA ? fuwaBob : plainBob;
 
 // ふわふわ: 首までの 大きい 波。毛先が 外へ ふわっと 広がる
 const wavy = hair({
