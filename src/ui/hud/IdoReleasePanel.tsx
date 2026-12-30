@@ -16,7 +16,6 @@ import {
 import { t, type UiKey } from "@/lib/t";
 import { GROUND } from "@/stages/ido/chosa-store";
 import { RELEASE_ROWS, rowRate, useWeeks } from "@/stages/stage2/release-parts";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { PlanFrame } from "@/ui/hud/IdoPlanPanel";
 import { WriteOne } from "@/ui/hud/WriteOne";
 import { GlossChips } from "@/ui/GlossChips";
@@ -174,7 +173,6 @@ function Kazu({ onDone }: { onDone: () => void }) {
             data-testid="release-kazu-done"
           >
             <RubyText text={t("ido.next")} />
-            <BtnIcon name="next" end />
           </button>
         </>
       }
@@ -303,7 +301,6 @@ function Naosu({ onDone }: { onDone: () => void }) {
                 }}
                 data-testid="release-again"
               >
-                <BtnIcon name="again" />
                 <RubyText text={t("release.again")} />
               </button>
             )}
@@ -322,7 +319,6 @@ function Naosu({ onDone }: { onDone: () => void }) {
               }}
               data-testid="release-decide"
             >
-              <BtnIcon name="good" />
               <RubyText text={t("release.decide")} />
             </button>
           </>
@@ -413,7 +409,6 @@ function Naosu({ onDone }: { onDone: () => void }) {
                 }}
                 data-testid="release-repick"
               >
-                <BtnIcon name="again" />
                 <RubyText text={t("release.repick")} />
               </button>
             </div>

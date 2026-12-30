@@ -77,7 +77,6 @@ export function IdoChosaPanel({ onDone }: { onDone: () => void }) {
             data-testid="chosa-why-done"
           >
             <RubyText text={t("ido.next")} />
-            <BtnIcon name="next" end />
           </button>
         </>
       ) : (
@@ -110,7 +109,6 @@ export function IdoChosaPanel({ onDone }: { onDone: () => void }) {
               onClick={() => setHint((h) => Math.min(h + 1, hints.length))}
               data-testid="chosa-why-hint"
             >
-              <BtnIcon name="hint" />
               <RubyText text={t("ido.hint")} />
             </button>
             <button

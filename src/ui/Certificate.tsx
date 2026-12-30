@@ -439,7 +439,6 @@ export function Certificate({
           onClick={() => void save()}
           disabled={saving}
         >
-          <BtnIcon name="save" />
           <RubyText text={t("cert.save")} />
         </button>
         <button
@@ -448,7 +447,7 @@ export function Certificate({
           onClick={onClose}
           data-testid="cert-close"
         >
-          <BtnIcon name="back" /> <RubyText text={t(backKey)} />
+          <RubyText text={t(backKey)} />
         </button>
         {next && (
           <button
@@ -458,7 +457,7 @@ export function Certificate({
             disabled={next.disabled}
             data-testid="cert-next"
           >
-            <RubyText text={next.label} /> <BtnIcon name="next" end />
+            <RubyText text={next.label} />
           </button>
         )}
       </div>

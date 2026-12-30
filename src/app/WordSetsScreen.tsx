@@ -40,7 +40,6 @@ import {
 } from "@/lib/word-sets";
 import { useWordTests } from "@/lib/word-test-store";
 import { wordById } from "@/lib/words";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
@@ -261,7 +260,6 @@ function ListPage({ set }: { set: WordSet }) {
                 }}
                 data-testid="wset-hide-en"
               >
-                <BtnIcon name="eyes" />
                 <RubyText text={t(hideEn ? "wset.showEn" : "wset.hideEn")} />
               </button>
               <button
@@ -273,7 +271,6 @@ function ListPage({ set }: { set: WordSet }) {
                 }}
                 data-testid="wset-print"
               >
-                <BtnIcon name="print" />
                 <RubyText text={t("wset.print")} />
               </button>
               <button
@@ -285,7 +282,6 @@ function ListPage({ set }: { set: WordSet }) {
                 }}
                 data-testid="wset-skits"
               >
-                <BtnIcon name="chat" />
                 <RubyText text={t("skit.open")} />
               </button>
               {hideEn && (
@@ -302,7 +298,6 @@ function ListPage({ set }: { set: WordSet }) {
                 }}
                 data-testid="wset-test-open"
               >
-                <BtnIcon name="pencil" />
                 <span className="flex flex-col items-start leading-snug">
                   <RubyText text={t("wset.test", { n: set.test })} />
                   <span className="pt-1 text-xs font-bold">
@@ -525,7 +520,6 @@ function TestGate({ spec, onOpen }: { spec: TestSpec; onOpen: () => void }) {
               className="btn btn-primary min-w-36 pt-4 pb-2.5 text-xl"
               data-testid="wtest-gate-go"
             >
-              <BtnIcon name="play" />
               <RubyText text={t("wtest.gateGo")} />
             </button>
           </form>
@@ -546,7 +540,6 @@ function TestGate({ spec, onOpen }: { spec: TestSpec; onOpen: () => void }) {
             }}
             data-testid="wtest-gate-list"
           >
-            <BtnIcon name="list" />
             <RubyText text={t("wtest.toList")} />
           </button>
         </div>
@@ -814,7 +807,6 @@ function TestRound({ spec, onAgain }: { spec: TestSpec; onAgain: () => void }) {
                 data-testid="wtest-next"
               >
                 <RubyText text={t("hud.next")} />
-                <BtnIcon name="next" end />
               </button>
             </div>
           )}
@@ -928,7 +920,6 @@ function TestResult({
               }}
               data-testid="wtest-to-list"
             >
-              <BtnIcon name="list" />
               <RubyText text={t("wtest.toList")} />
             </button>
             <button
@@ -940,7 +931,6 @@ function TestResult({
               }}
               data-testid="wtest-again"
             >
-              <BtnIcon name="again" />
               <RubyText text={t("wtest.again")} />
             </button>
           </div>

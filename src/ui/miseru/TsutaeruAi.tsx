@@ -61,7 +61,7 @@ export function OwnTop({ onSet }: { onSet: (text: string) => void }) {
         disabled={!text.trim()}
         data-testid="miseru-own-set"
       >
-        <BtnIcon name="good" /> <RubyText text={UI.ownTopSet} />
+        <RubyText text={UI.ownTopSet} />
       </button>
     </form>
   );
@@ -198,7 +198,7 @@ export function TsutaeruAi({ onDone }: { onDone: () => void }) {
                   onClick={edit.undo}
                   data-testid="miseru-undo"
                 >
-                  <BtnIcon name="back" /> <RubyText text={UI.undo} />
+                  <RubyText text={UI.undo} />
                 </button>
               )}
             </div>
@@ -220,7 +220,7 @@ export function TsutaeruAi({ onDone }: { onDone: () => void }) {
               }}
               data-testid="miseru-go"
             >
-              <RubyText text={UI.go} /> <BtnIcon name="next" end />
+              <RubyText text={UI.go} />
             </button>
           </div>
           <div

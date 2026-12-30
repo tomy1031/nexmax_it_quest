@@ -101,7 +101,7 @@ function Next({ onClick }: { onClick: () => void }) {
       onClick={onClick}
       data-testid="ai-next"
     >
-      <RubyText text={t("ai.next")} /> <BtnIcon name="next" end />
+      <RubyText text={t("ai.next")} />
     </button>
   );
 }
@@ -460,7 +460,6 @@ function Kurabe({ task, onDone }: { task: AiTask; onDone: () => void }) {
                 onClick={finish}
                 data-testid="ai-all"
               >
-                <BtnIcon name="good" />
                 <RubyText text={t("ai.all")} />
               </button>
             </>

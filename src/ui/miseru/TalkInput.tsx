@@ -165,7 +165,7 @@ export function TalkInput({
               data-testid={`${testid}-mic`}
               data-mic={mic}
             >
-              <BtnIcon name={mic === "talking" ? "stop" : mic === "judging" ? "clock" : "mic"} />
+              <BtnIcon name={mic === "talking" ? "stop" : "mic"} />
               <RubyText
                 text={t(
                   mic === "talking"
@@ -185,12 +185,10 @@ export function TalkInput({
               <div className="flex flex-wrap gap-2">
                 {(voice.error === "noKey" || voice.error === "key") && (
                   <button type="button" className="btn btn-sub" onClick={() => setSettings(true)}>
-                    <BtnIcon name="gear" />
                     <RubyText text={t("talk.openSettings")} />
                   </button>
                 )}
                 <button type="button" className="btn btn-sub" onClick={() => void voice.connect()}>
-                  <BtnIcon name="again" />
                   <RubyText text={t("talk.retry")} />
                 </button>
               </div>

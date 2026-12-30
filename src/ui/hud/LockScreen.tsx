@@ -1,4 +1,3 @@
-import { BtnIcon } from "@/ui/BtnIcon";
 import { LoadingStrip } from "@/ui/LoadingMeter";
 import { useCallback, useEffect, useState } from "react";
 import { useLocation } from "wouter";
@@ -71,7 +70,6 @@ function LockCard({ lock }: { lock: NonNullable<PlayState["lock"]> }) {
               onClick={() => setWords(false)}
               data-testid="lock-words-close"
             >
-              <BtnIcon name="close" />
               <RubyText text={t("hud.close")} />
             </button>
           </div>
@@ -95,7 +93,6 @@ function LockCard({ lock }: { lock: NonNullable<PlayState["lock"]> }) {
               onClick={() => setWords(true)}
               data-testid="lock-words"
             >
-              <BtnIcon name="book" />
               <RubyText text={t("lock.words")} />
             </button>
             <button
@@ -105,7 +102,6 @@ function LockCard({ lock }: { lock: NonNullable<PlayState["lock"]> }) {
               onClick={() => void recheck(true)}
               data-testid="lock-retry"
             >
-              <BtnIcon name={checking ? "check" : "again"} />
               <RubyText text={checking ? t("lock.checking") : t("lock.retry")} />
             </button>
             <button
@@ -114,7 +110,6 @@ function LockCard({ lock }: { lock: NonNullable<PlayState["lock"]> }) {
               onClick={() => navigate("/stages")}
               data-testid="lock-quit"
             >
-              <BtnIcon name="leave" />
               <RubyText text={t("menu.quit")} />
             </button>
           </div>

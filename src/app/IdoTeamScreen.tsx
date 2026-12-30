@@ -162,7 +162,6 @@ export default function IdoTeamScreen() {
                 onClick={() => navigate("/stages")}
                 data-testid="ido-team-back"
               >
-                <BtnIcon name="back" />
                 <RubyText text={t("idoTeam.back")} />
               </button>
               <p
@@ -187,7 +186,6 @@ export default function IdoTeamScreen() {
                 onClick={() => fileRef.current?.click()}
                 data-testid="ido-team-import"
               >
-                <BtnIcon name="folder" />
                 <RubyText text={t("idoTeam.import")} />
               </button>
               <input
@@ -208,7 +206,6 @@ export default function IdoTeamScreen() {
                 onClick={exportFile}
                 data-testid="ido-team-export"
               >
-                <BtnIcon name="folder" />
                 <RubyText text={t("idoTeam.export")} />
               </button>
               <button
@@ -226,7 +223,6 @@ export default function IdoTeamScreen() {
                 onClick={saveNow}
                 data-testid="ido-team-save"
               >
-                <BtnIcon name="save" />
                 <RubyText text={t("idoTeam.save")} />
               </button>
             </>

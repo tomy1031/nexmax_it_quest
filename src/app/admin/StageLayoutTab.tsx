@@ -16,7 +16,6 @@ import {
 import { t, type UiKey } from "@/lib/t";
 import type { AreaTheme } from "@/three/town-layout";
 import { AdminLoading } from "@/app/admin/parts";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -138,7 +137,6 @@ function LayoutForm({ initial }: { initial: Record<string, string> }) {
           onClick={() => void save()}
           data-testid="admin-layout-save"
         >
-          <BtnIcon name="save" />
           <RubyText text={state === "saving" ? t("admin.saving") : t("admin.save")} />
         </button>
         <button
@@ -147,7 +145,6 @@ function LayoutForm({ initial }: { initial: Record<string, string> }) {
           onClick={() => change(draftOf({}))}
           data-testid="admin-layout-reset"
         >
-          <BtnIcon name="again" />
           <RubyText text={t("admin.layoutReset")} />
         </button>
         {message && (
@@ -257,7 +254,6 @@ function AreaCard({
               aria-pressed={!hidden}
               data-testid={`admin-layout-show-${id}`}
             >
-              <BtnIcon name="eyes" />
               <RubyText text={t(hidden ? "admin.layoutHidden" : "admin.layoutShown")} />
             </button>
           </div>

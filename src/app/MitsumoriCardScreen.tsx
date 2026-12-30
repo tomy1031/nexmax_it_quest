@@ -1,7 +1,6 @@
 import { playSfx } from "@/lib/audio";
 import { MARINE } from "@/lib/marine";
 import { t } from "@/lib/t";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { seigaiha } from "@/ui/wagara";
 import { RubyText } from "@/ui/RubyText";
@@ -31,7 +30,6 @@ export default function MitsumoriCardScreen() {
             }}
             data-testid="mg-print-btn"
           >
-            <BtnIcon name="print" />
             <RubyText text={t("wset.print")} />
           </button>
         </div>

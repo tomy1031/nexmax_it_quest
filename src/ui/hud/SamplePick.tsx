@@ -95,7 +95,6 @@ export function SamplePick() {
           onClick={() => useSamplePick.setState({ openId: null })}
           data-testid="sample-back"
         >
-          <BtnIcon name="eyes" />
           <RubyText text={t("food.sampleLook")} />
         </button>
         <button
@@ -104,7 +103,6 @@ export function SamplePick() {
           onClick={choose}
           data-testid="sample-choose"
         >
-          <BtnIcon name="good" />
           <RubyText text={t("food.choose")} />
         </button>
       </div>

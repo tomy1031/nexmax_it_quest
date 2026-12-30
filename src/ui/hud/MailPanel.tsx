@@ -503,7 +503,7 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
                     onClick={skipWithModel}
                     data-testid="mail-skip"
                   >
-                    <RubyText text={t("mail.skip")} /> <BtnIcon name="next" end />
+                    <RubyText text={t("mail.skip")} />
                   </button>
                 </div>
               )}
@@ -519,7 +519,6 @@ export function MailPanel({ mailId, onDone }: { mailId: string; onDone: () => vo
             data-testid="mail-next"
           >
             <RubyText text={t("hud.next")} />
-            <BtnIcon name="next" end />
           </button>
         ) : (
           <button

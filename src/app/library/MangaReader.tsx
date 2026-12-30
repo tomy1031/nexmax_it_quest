@@ -10,7 +10,6 @@ import { playSfx } from "@/lib/audio";
 import { libraryImg, loadManga, startPanel, useLibrary, useLibraryContent } from "@/lib/library";
 import { kashiItem } from "@/lib/manga-kashi";
 import { t } from "@/lib/t";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { LoadingScreen } from "@/ui/LoadingMeter";
 import { MangaKashi } from "@/ui/manga/MangaKashi";
 import { EmojiPic } from "@/ui/EmojiPic";
@@ -130,7 +129,6 @@ export function NotFound() {
           <RubyText text={t("library.notFound")} />
         </p>
         <button type="button" className="btn btn-primary" onClick={() => navigate("/library")}>
-          <BtnIcon name="book" />
           <RubyText text={t("library.toShelf")} />
         </button>
       </div>
@@ -234,7 +232,6 @@ function Reader({
           onClick={() => navigate("/library")}
           data-testid="manga-back"
         >
-          <BtnIcon name="book" />
           <RubyText text={t("library.toShelf")} />
         </button>
         <h1 className="text-ink tall:order-first tall:basis-full min-w-0 flex-1 truncate pt-2 text-lg leading-snug font-black md:text-2xl">
@@ -252,7 +249,6 @@ function Reader({
           onClick={onAnime}
           data-testid="manga-mode-anime"
         >
-          <BtnIcon name="film" />
           <RubyText text={t("library.anime.animeView")} />
         </button>
       </header>
@@ -430,7 +426,6 @@ function Reader({
                       className="btn btn-sub mt-1 px-4 py-2 text-sm"
                       onClick={() => go(0)}
                     >
-                      <BtnIcon name="again" />
                       <RubyText text={t("library.again")} />
                     </button>
                   </section>
@@ -446,7 +441,6 @@ function Reader({
                   disabled={index === 0}
                   data-testid="manga-prev"
                 >
-                  <BtnIcon name="back" />
                   <RubyText text={t("library.prev")} />
                 </button>
                 {finished ? (
@@ -463,7 +457,6 @@ function Reader({
                     onClick={() => navigate("/library")}
                     data-testid="manga-finish-shelf"
                   >
-                    <BtnIcon name="book" />
                     <RubyText text={t("library.toShelf")} />
                   </button>
                 ) : (
@@ -473,7 +466,7 @@ function Reader({
                     onClick={() => go(index + 1)}
                     data-testid="manga-next"
                   >
-                    <RubyText text={t("library.next")} /> <BtnIcon name="next" end />
+                    <RubyText text={t("library.next")} />
                   </button>
                 )}
               </nav>

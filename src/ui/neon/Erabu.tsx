@@ -3,7 +3,6 @@ import { logInput } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { comma, isHangaku, MISE_SLOTS, miseVars, NEON, pickMise, type Kaimono } from "@/lib/neon";
 import { usePlay } from "@/stages/play-store";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { Frame } from "@/ui/neon/Frame";
 import { GlossText } from "@/ui/GlossText";
 import { EmojiText } from "@/ui/EmojiPic";
@@ -47,7 +46,7 @@ export function Erabu({ onDone }: { onDone: () => void }) {
           onClick={go}
           data-testid="neon-erabu-go"
         >
-          <RubyText text={M.go} /> <BtnIcon name="next" end />
+          <RubyText text={M.go} />
         </button>
       }
     >

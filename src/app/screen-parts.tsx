@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { playSfx } from "@/lib/audio";
 import { t, type UiKey } from "@/lib/t";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
@@ -35,7 +34,7 @@ export function ScreenHead({
         }}
         data-testid={testid}
       >
-        <BtnIcon name="back" /> <RubyText text={t(back)} />
+        <RubyText text={t(back)} />
       </button>
       <h1 className="flex max-w-full rotate-[-1.5deg] items-center gap-2.5 rounded-full border-4 border-white bg-[var(--c-teal)] px-6 pt-3 pb-1.5 text-xl leading-snug font-black text-white shadow-[var(--lift-s)] max-md:order-last max-md:mx-auto sm:text-2xl">
         <EmojiPic ch={icon} className="-mt-1.5 text-[1.7rem]" />

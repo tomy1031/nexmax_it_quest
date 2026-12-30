@@ -6,7 +6,6 @@ import { playSfx } from "@/lib/audio";
 import { judgeFixCheck } from "@/lib/fix-check";
 import { t } from "@/lib/t";
 import { TALK_STUCK_AFTER } from "@/lib/talk-feedback";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 import { testerSiteHtml } from "@/ui/hud/tester-site";
@@ -133,7 +132,6 @@ export function FixCheckPanel({ onDone }: { onDone: () => void }) {
                 onClick={check}
                 data-testid="fix-send"
               >
-                <BtnIcon name="check" />
                 <RubyText text={t("fix.check")} />
               </button>
             )}
@@ -145,7 +143,6 @@ export function FixCheckPanel({ onDone }: { onDone: () => void }) {
                 data-testid="fix-next"
               >
                 <RubyText text={t("fix.next")} />
-                <BtnIcon name="next" end />
               </button>
             )}
           </div>

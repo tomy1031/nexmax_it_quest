@@ -2,6 +2,91 @@ import type { ReactNode } from "react";
 
 /** 着がえの 画面の 丸くて 太い しるし（線の 絵。キャラクターでは ない）。 */
 
+type P = { className?: string };
+
+function Line({ className, children }: P & { children: ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      {children}
+    </svg>
+  );
+}
+
+export const IconUndo = ({ className }: P) => (
+  <Line className={className}>
+    <path d="M8.5 4.5 4 9l4.5 4.5" />
+    <path d="M4.5 9H14a5.5 5.5 0 0 1 0 11h-3.5" />
+  </Line>
+);
+export const IconRedo = ({ className }: P) => (
+  <Line className={className}>
+    <path d="M15.5 4.5 20 9l-4.5 4.5" />
+    <path d="M19.5 9H10a5.5 5.5 0 0 0 0 11h3.5" />
+  </Line>
+);
+/** 前と 後ろを 入れかえる（くるっと 回る 矢印 2つ）。 */
+export const IconTurn = ({ className }: P) => (
+  <Line className={className}>
+    <path d="M4 11a8.2 8.2 0 0 1 14.5-4.2M20 13a8.2 8.2 0 0 1-14.5 4.2" />
+    <path d="M19.2 2.8v4.4h-4.4M4.8 21.2v-4.4h4.4" />
+  </Line>
+);
+/** 顔に 寄る・全身を 見る。 */
+export const IconFace = ({ className }: P) => (
+  <Line className={className}>
+    <path d="M3.5 8V5.5a2 2 0 0 1 2-2H8M16 3.5h2.5a2 2 0 0 1 2 2V8M20.5 16v2.5a2 2 0 0 1-2 2H16M8 20.5H5.5a2 2 0 0 1-2-2V16" />
+    <circle cx="9.5" cy="10.5" r="0.6" />
+    <circle cx="14.5" cy="10.5" r="0.6" />
+    <path d="M9 14.4c1.8 1.6 4.2 1.6 6 0" />
+  </Line>
+);
+export const IconBody = ({ className }: P) => (
+  <Line className={className}>
+    <circle cx="12" cy="5.6" r="3.1" />
+    <path d="M8 12.5c0-1.6 1.6-2.5 4-2.5s4 .9 4 2.5V16h-2v5h-4v-5H8z" />
+  </Line>
+);
+export const IconPose = ({ className }: P) => (
+  <Line className={className}>
+    <circle cx="11" cy="5.8" r="2.8" />
+    <path d="M11 10v5.5M11 11.5l-5 2.5M11 11.5l4-1.5 2.5-5M11 15.5 7.5 21M11 15.5l4 5.5" />
+  </Line>
+);
+export const IconPicture = ({ className }: P) => (
+  <Line className={className}>
+    <rect x="3.5" y="4.5" width="17" height="15" rx="3.5" />
+    <circle cx="9" cy="9.8" r="1.4" />
+    <path d="m4.5 17 4.7-4 3 2.6 3.3-3.6 4.5 4.5" />
+  </Line>
+);
+
+/** さいころ（おまかせ）。 */
+export const IconDice = ({ className }: P) => (
+  <svg viewBox="0 0 28 28" className={className} aria-hidden>
+    <rect x="3" y="3" width="22" height="22" rx="6.5" fill="#fffaf0" />
+    <path
+      d="M4 19.5A6.5 6.5 0 0 0 9.5 25h9a6.5 6.5 0 0 0 6.5-6.5v-3c0 4-2.5 6-6.5 6h-9c-2.2 0-4.3-.6-5.5-2z"
+      fill="#f0d9b2"
+    />
+    <g fill="#d9566b">
+      <circle cx="9" cy="8.8" r="2.1" />
+      <circle cx="19" cy="8.8" r="2.1" />
+      <circle cx="14" cy="13.3" r="2.1" />
+      <circle cx="9" cy="17.8" r="2.1" />
+      <circle cx="19" cy="17.8" r="2.1" />
+    </g>
+  </svg>
+);
+
 export type PartIcon = "presets" | "face" | "hair" | "outfit" | "items";
 
 /** 種類の 絵の しるし（丸い 地に、おすすめ・顔・髪・服・小物）。 */

@@ -286,7 +286,7 @@ function Minutes({ m, onDone }: { m: MeetingFile; onDone: () => void }) {
                 onClick={skipWithModel}
                 data-testid="minutes-skip"
               >
-                <RubyText text={t("minutes.skip")} /> <BtnIcon name="next" end />
+                <RubyText text={t("minutes.skip")} />
               </button>
             </div>
           )}
@@ -298,7 +298,7 @@ function Minutes({ m, onDone }: { m: MeetingFile; onDone: () => void }) {
               onClick={onDone}
               data-testid="minutes-next"
             >
-              <RubyText text={t("minutes.next")} /> <BtnIcon name="next" end />
+              <RubyText text={t("minutes.next")} />
             </button>
           ) : (
             <button
@@ -308,7 +308,7 @@ function Minutes({ m, onDone }: { m: MeetingFile; onDone: () => void }) {
               onClick={() => void send()}
               data-testid="minutes-send"
             >
-              <BtnIcon name="eyes" />
+              <BtnIcon name="send" />
               <RubyText text={t("minutes.send")} />
             </button>
           )}

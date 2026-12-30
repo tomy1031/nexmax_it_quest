@@ -246,7 +246,6 @@ export function TesterController({ onDone }: { onDone: () => void }) {
                   onClick={onDone}
                   data-testid="tester-finish-bar"
                 >
-                  <BtnIcon name="flag" />
                   <RubyText text={t("tester.finishStage")} />
                 </button>
               )}
@@ -317,7 +316,6 @@ export function TesterController({ onDone }: { onDone: () => void }) {
             <div className="flex justify-center gap-3">
               {TIMING_TIP.more && !moreTip && (
                 <button type="button" className="btn btn-sub" onClick={() => setMoreTip(true)}>
-                  <BtnIcon name="plus" />
                   <RubyText text={t("hud.more")} />
                 </button>
               )}
@@ -327,7 +325,6 @@ export function TesterController({ onDone }: { onDone: () => void }) {
                 onClick={() => setPhase("to-hendy")}
                 data-testid="tester-timing-tip-ok"
               >
-                <BtnIcon name="good" />
                 <RubyText text={t("hud.ok")} />
               </button>
             </div>
@@ -416,7 +413,6 @@ export function TesterController({ onDone }: { onDone: () => void }) {
                   onClick={() => setPhase("desk")}
                   data-testid="tester-edit-report"
                 >
-                  <BtnIcon name="laptop" />
                   <RubyText text={t("tester.backToDesk")} />
                 </button>
               </div>

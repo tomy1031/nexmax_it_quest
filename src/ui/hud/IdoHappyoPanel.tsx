@@ -17,7 +17,6 @@ import { useIdoPlan } from "@/lib/ido-plan";
 import { t, type UiKey } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
 import { useCompe } from "@/stages/stage2/compe-state";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { PlanFrame } from "@/ui/hud/IdoPlanPanel";
 import { TalkPanel } from "@/ui/hud/TalkPanel";
 import { WriteOne } from "@/ui/hud/WriteOne";
@@ -102,7 +101,6 @@ function Junbi({ onDone }: { onDone: () => void }) {
           data-testid="compe-junbi-done"
         >
           <RubyText text={t("ido.next")} />
-          <BtnIcon name="next" end />
         </button>
       }
     >

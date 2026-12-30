@@ -247,7 +247,6 @@ function Kakunin({ spec, onDone }: { spec: InkanSpec; onDone: () => void }) {
           data-testid="inkan-take"
         >
           <RubyText text={t("inkan.next")} />
-          <BtnIcon name="next" end />
         </button>
       )}
     </Frame>

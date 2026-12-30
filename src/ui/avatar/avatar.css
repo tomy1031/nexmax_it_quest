@@ -1103,8 +1103,7 @@ main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
     grid-template-columns: repeat(3, 1fr);
   }
   .av-done {
-    gap: 0.35rem;
-    padding: 0.6rem 1.05rem 0.45rem;
+    padding: 0.6rem 1.5rem 0.45rem;
     font-size: 1rem;
   }
   .av-bye {
@@ -1185,8 +1184,7 @@ main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
     font-size: 0.6875rem;
   }
   .av-done {
-    gap: 0.25rem;
-    padding: 0.55rem 0.75rem 0.4rem;
+    padding: 0.55rem 1rem 0.4rem;
     white-space: nowrap;
   }
   .av-dock {
@@ -1266,8 +1264,7 @@ main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
     font-size: 0.6875rem;
   }
   .av-done {
-    gap: 0.2rem;
-    padding-inline: 0.6rem;
+    padding-inline: 0.85rem;
     font-size: 0.95rem;
     white-space: nowrap;
   }

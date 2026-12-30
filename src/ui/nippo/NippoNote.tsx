@@ -31,7 +31,7 @@ import { GlossChips } from "@/ui/GlossChips";
 import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { HeadIcon } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
-import { IconClose } from "@/ui/icons";
+import { IconClose, IconMemo } from "@/ui/icons";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -73,7 +73,7 @@ export function NippoButton() {
       }}
       data-testid="hud-nippo"
     >
-      <BtnIcon name="pencil" className="hidden sm:inline-block" />
+      <IconMemo className="hidden h-5 w-5 sm:block" />
       <RubyText text={t("nippoDay.button")} />
     </button>
   );
@@ -309,7 +309,6 @@ function NippoNote({
                           aria-expanded={hint[row]}
                           data-testid={`nippo-hint-${row}`}
                         >
-                          <BtnIcon name="hint" />
                           <RubyText text={t("nippoDay.hint")} />
                         </button>
                       </div>
@@ -374,7 +373,6 @@ function NippoNote({
                 }}
                 data-testid="nippo-day-stop"
               >
-                <BtnIcon name="leave" />
                 <RubyText text={t("nippoDay.stop")} />
               </button>
               <button
@@ -383,7 +381,6 @@ function NippoNote({
                 onClick={closeNippo}
                 data-testid="nippo-day-continue"
               >
-                <BtnIcon name="play" />
                 <RubyText text={t("nippoDay.continue")} />
               </button>
             </>
@@ -412,7 +409,6 @@ function NippoNote({
                 onClick={closeNippo}
                 data-testid="nippo-day-later"
               >
-                <BtnIcon name="clock" />
                 <RubyText text={t("nippoDay.later")} />
               </button>
               <button

@@ -4,7 +4,6 @@ import { t, type UiKey } from "@/lib/t";
 import { longEnough, tsugiReply, VIDEO, videoById } from "@/lib/yoyaku";
 import { kataSaved, saveYoyaku, yoyakuVar } from "@/lib/yoyaku-store";
 import { usePlay } from "@/stages/play-store";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
@@ -110,7 +109,7 @@ function Mise({ onDone }: { onDone: () => void }) {
               onClick={p.replay}
               data-testid="video-replay"
             >
-              <BtnIcon name="again" /> <RubyText text={v.replay!} />
+              <RubyText text={v.replay!} />
             </button>
             <Next onClick={onDone} testid="video-next" />
           </div>
@@ -203,7 +202,6 @@ function Rei({
         onClick={onToggle}
         data-testid="video-rei"
       >
-        <BtnIcon name="eyes" />
         <RubyText text={t("yoyaku.model")} />
       </button>
       {open && (

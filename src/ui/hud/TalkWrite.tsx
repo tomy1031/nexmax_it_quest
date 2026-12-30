@@ -131,7 +131,6 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
                 aria-expanded={hint}
                 data-testid="talk-write-hint"
               >
-                <BtnIcon name="hint" />
                 <RubyText text={t("talk.hint")} />
               </button>
             )}
@@ -223,7 +222,7 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
                 onClick={onDone}
                 data-testid="talk-stuck-skip"
               >
-                <RubyText text={t("talk.stuck.skip")} /> <BtnIcon name="next" end />
+                <RubyText text={t("talk.stuck.skip")} />
               </button>
             </div>
           </div>
@@ -246,7 +245,7 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
               onClick={onDone}
               data-testid="talk-write-next"
             >
-              <RubyText text={t("talk.next")} /> <BtnIcon name="next" end />
+              <RubyText text={t("talk.next")} />
             </button>
             {practiceModel && <TalkPolitePractice model={practiceModel} />}
           </div>

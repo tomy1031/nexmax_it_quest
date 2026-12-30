@@ -370,7 +370,6 @@ function Tsukuru({ task, onDone }: { task: MakeTask; onDone: () => void }) {
                     }}
                     data-testid={`code-del-${i}`}
                   >
-                    <BtnIcon name="trash" />
                     <RubyText text={t("code.del")} />
                   </button>
                 )}
@@ -388,7 +387,7 @@ function Tsukuru({ task, onDone }: { task: MakeTask; onDone: () => void }) {
             }}
             data-testid="code-add"
           >
-            <BtnIcon name="plus" />＋ <RubyText text={t("code.add")} />
+            ＋ <RubyText text={t("code.add")} />
           </button>
         )}
       </section>
@@ -418,7 +417,7 @@ function Tsukuru({ task, onDone }: { task: MakeTask; onDone: () => void }) {
               onClick={onDone}
               data-testid="code-next"
             >
-              <RubyText text={t("ai.next")} /> <BtnIcon name="next" end />
+              <RubyText text={t("ai.next")} />
             </button>
           ) : (
             <>
@@ -435,7 +434,6 @@ function Tsukuru({ task, onDone }: { task: MakeTask; onDone: () => void }) {
                 onClick={() => void go(false)}
                 data-testid="code-run"
               >
-                <BtnIcon name="play" />
                 <RubyText text={t("code.run")} />
               </button>
               <button

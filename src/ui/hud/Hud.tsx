@@ -18,7 +18,7 @@ import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 import { DialogueAudioButton } from "@/ui/DialogueAudioControls";
 import { EmojiPic, EmojiText, OptHand } from "@/ui/EmojiPic";
-import { IconBulb, IconCheck, IconClose, IconPlay } from "@/ui/icons";
+import { IconBulb, IconCheck, IconClose, IconMenu, IconPlay } from "@/ui/icons";
 import { Menu } from "@/ui/hud/Menu";
 import { LineMark } from "@/ui/LineMark";
 import { Panels } from "@/ui/hud/Panels";
@@ -132,7 +132,7 @@ export function Hud() {
             data-testid="hud-menu"
             data-cheer-target
           >
-            <BtnIcon name="techo" className="hidden sm:inline-block" />
+            <IconMenu className="hidden h-5 w-5 sm:block" />
             <RubyText text={t("hud.menu")} />
           </button>
           {/* 信頼の コップ（社長の 話から 1週目の 間。docs/design/16_社長の話.md） */}
@@ -213,6 +213,7 @@ function EmoteButton() {
         data-testid={`emote-${kind}`}
         data-hint-target={`emote-${kind}`}
       >
+        <BtnIcon name={kind} />
         <EmojiPic ch={kind === "bow" ? "🙇" : kind === "clap" ? "👏" : "🙋"} className="text-3xl" />
         <RubyText
           text={t(kind === "bow" ? "emote.bow" : kind === "clap" ? "emote.clap" : "emote.raise")}
@@ -273,7 +274,6 @@ function ObjectiveBar() {
             className="btn btn-sub gap-1 px-3 pt-2 pb-1 text-[13px] leading-snug"
             data-testid="objective-hint-toggle"
           >
-            <BtnIcon name="hint" />
             <RubyText text={t(hintOpen ? "hud.objectiveHideHint" : "hud.objectiveTap")} />
           </button>
         </div>
@@ -461,7 +461,6 @@ function HintBubble() {
               aria-controls={ladderId}
               data-testid="objective-near-toggle"
             >
-              <BtnIcon name="hint" />
               <RubyText text={t(openNear ? "hint.nearHide" : "hint.nearOpen")} />
             </button>
           )}
@@ -639,7 +638,6 @@ function Verdict() {
             }}
           >
             <RubyText text={t("hud.next")} />
-            <BtnIcon name="next" end />
           </button>
         </span>
       </div>
@@ -717,7 +715,6 @@ function Dream() {
           data-testid="dream-next"
         >
           <RubyText text={t("hud.next")} />
-          <BtnIcon name="next" end />
         </button>
       </div>
     </div>

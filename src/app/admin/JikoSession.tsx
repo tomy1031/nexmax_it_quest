@@ -489,7 +489,7 @@ export function JikoSession({
             data-testid="jiko-session-mic"
             data-phase={phase}
           >
-            <BtnIcon name={phase === "talking" ? "stop" : phase === "listen" ? "mic" : "clock"} />
+            <BtnIcon name={phase === "talking" ? "stop" : "mic"} />
             <RubyText
               text={t(
                 phase === "talking"
@@ -516,7 +516,6 @@ export function JikoSession({
             }}
             data-testid="jiko-session-next"
           >
-            <BtnIcon name={index + 1 >= qs.length ? "flag" : "next"} />
             <RubyText text={t(index + 1 >= qs.length ? "jiko.sessionEnd" : "jiko.sessionNext")} />
           </button>
         )}
@@ -539,7 +538,6 @@ export function JikoSession({
           }}
           data-testid="jiko-session-hint-btn"
         >
-          <BtnIcon name="hint" />
           <RubyText text={t("jiko.hint")} />
         </button>
         <button

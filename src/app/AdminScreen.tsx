@@ -17,7 +17,6 @@ import { useAuth } from "@/lib/auth";
 import { playerCount, type Period } from "@/lib/class-answers";
 import { COHORTS, UNIVERSITIES } from "@/lib/school";
 import { t, type UiKey } from "@/lib/t";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -56,7 +55,6 @@ export function AdminScreen() {
                 onClick={() => navigate("/admin/live-review")}
                 data-testid="admin-live-review-link"
               >
-                <BtnIcon name="eyes" />
                 <RubyText text={t("admin.liveReviewOpen")} />
               </button>
             )}
@@ -66,7 +64,6 @@ export function AdminScreen() {
               onClick={() => navigate("/settings")}
               data-testid="admin-back"
             >
-              <BtnIcon name="back" />
               <RubyText text={t("admin.back")} />
             </button>
           </div>
@@ -217,7 +214,6 @@ function Teacher() {
             onClick={reload}
             data-testid="admin-class-reload"
           >
-            <BtnIcon name="again" />
             <RubyText text={t("admin.classReload")} />
           </button>
           {readAt && (

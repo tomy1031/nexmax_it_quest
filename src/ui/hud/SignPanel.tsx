@@ -125,7 +125,6 @@ export function SignPanel({ onDone }: { onDone: () => void }) {
               }}
               data-testid="sign-clear"
             >
-              <BtnIcon name="again" />
               <RubyText text={t("sign.clear")} />
             </button>
           )}

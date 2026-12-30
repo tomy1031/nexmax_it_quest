@@ -4,7 +4,6 @@ import { OpeningMovie } from "@/app/story/OpeningMovie";
 import { OPENING_MOVIE, STORY_PAGES, type StoryPage } from "@/app/story/story-data";
 import { stopSpeak } from "@/lib/speak";
 import { t } from "@/lib/t";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
@@ -96,7 +95,6 @@ export function StoryScreen() {
               onClick={() => setMovie(true)}
               data-testid="story-replay"
             >
-              <BtnIcon name="film" />
               <RubyText text={t("story.movie")} />
             </button>
           </div>
@@ -143,7 +141,6 @@ export function StoryScreen() {
                   onClick={back}
                   data-testid="story-back"
                 >
-                  <BtnIcon name="back" />
                   <RubyText text={t("story.back")} />
                 </button>
               )}
@@ -159,7 +156,6 @@ export function StoryScreen() {
                 onClick={next}
                 data-testid="story-next"
               >
-                <BtnIcon name={isToday ? "back" : "next"} />
                 <RubyText text={t(isToday ? "story.close" : "story.next")} />
               </button>
             </div>

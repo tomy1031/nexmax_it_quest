@@ -2,7 +2,6 @@ import { useEffect, useRef } from "react";
 import type { Season } from "@/lib/season";
 import { t } from "@/lib/t";
 import { areaProgress, type AreaTheme, type TownArea } from "@/three/town-layout";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { EmojiPic } from "@/ui/EmojiPic";
 import { GameIcon } from "@/ui/GameIcon";
 import { RubyText } from "@/ui/RubyText";
@@ -82,7 +81,6 @@ export function TownMap<Id extends string | number>({
               className="btn btn-coral px-2.5 py-1 text-xs"
               data-testid="town-map-close"
             >
-              <BtnIcon name="close" />
               <RubyText text={t("hud.close")} />
             </button>
           )}

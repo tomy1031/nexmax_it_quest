@@ -10,7 +10,6 @@ import {
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { wordById } from "@/lib/words";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
@@ -158,7 +157,6 @@ export function WordBook() {
               onClick={() => setOpen(null)}
               data-testid="wordbook-back"
             >
-              <BtnIcon name="close" />
               <RubyText text={t("hud.close")} />
             </button>
           </div>
@@ -246,7 +244,6 @@ export function WordBook() {
               disabled={list.length < QUIZ_MIN}
               data-testid="wordbook-quiz"
             >
-              <BtnIcon name="pencil" />
               <RubyText text={t("quiz.start")} />
             </button>
           </div>
@@ -477,7 +474,6 @@ function GrammarBook() {
               setShowFilters(false);
             }}
           >
-            <BtnIcon name="list" />
             <RubyText text={t("grammar.reset")} />
           </button>
         </div>

@@ -314,7 +314,6 @@ function Hyo({ onDone }: { onDone: () => void }) {
               onClick={decide}
               data-testid="sekkeisho-decide"
             >
-              <BtnIcon name="good" />
               <RubyText text={t("yoyaku.dekita")} />
             </button>
           </div>
@@ -755,7 +754,6 @@ function AiKiku({ onDone }: { onDone: () => void }) {
             onClick={() => setRei((x) => !x)}
             data-testid="sekkeisho-rei"
           >
-            <BtnIcon name="eyes" />
             <RubyText text={t("yoyaku.model")} />
           </button>
           {rei && (

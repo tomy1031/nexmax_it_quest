@@ -1,7 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { UCHIAWASE } from "@/lib/yoyaku";
 import { initialZoom, useZoom } from "@/lib/yoyaku-store";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { Dock } from "@/ui/miseru/Dock";
 import type { useScene } from "@/ui/yoyaku/scene";
@@ -54,7 +53,7 @@ export function NextButton({ onClick, testid }: { onClick: () => void; testid: s
       onClick={onClick}
       data-testid={testid}
     >
-      <RubyText text={UCHIAWASE.ui.next} /> <BtnIcon name="next" end />
+      <RubyText text={UCHIAWASE.ui.next} />
     </button>
   );
 }

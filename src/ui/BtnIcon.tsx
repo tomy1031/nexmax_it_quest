@@ -1,84 +1,47 @@
+import type { CSSProperties } from "react";
+
 /**
- * ボタンの カラーアイコン（tomy さん 2026-12-30「ひと目で 何を するか わかる かわいい カラーアイコン」）。
- * 絵は public/img/ui/emoji/btn-icons.webp の 表（横8 × たて7）。並びは tools/textures/art_btn-icons.py と 同じ。
- * どの 動きに どの 絵を 使うかは docs/design/34_画面の部品の一覧.md §5。新しい ボタンにも、同じ 動きには 同じ 絵を 使う。
- * 答えの 選択肢には 付けない（ヒントに なって しまう ため）。
+ * ボタンの アイコン。**主人公が 物語の 中で する 動き** だけに 付ける（tomy さん 2026-12-30）。
+ * 話す・聞く・たのむ・電話を かける など。「つぎへ」「もう一度」「とじる」「決定」の ように、画面を 動かす だけの ボタンには 付けない。
+ * 答えの 選択肢にも 付けない（ヒントに なって しまう ため）。
+ *
+ * 色は ボタンの 色に そろう（緑・からし・赤・クリーム）。CSS の --tone（src/styles/app.css の .bi）が 決めるので、ここでは 選ばない。
+ * 絵は public/img/ui/emoji/btn-icons.webp の 表。並びは tools/textures/art_btn-icons.py と 同じ。使い分けは docs/design/34_画面の部品の一覧.md §5。
  */
 export const BTN_ICONS = [
   // 1段目
   "mic",
   "speaker",
-  "next",
-  "back",
-  "again",
-  "check",
-  "hint",
-  "send",
-  // 2段目
-  "close",
-  "leave",
-  "play",
-  "book",
-  "pencil",
-  "save",
-  "eyes",
-  "camera",
-  // 3段目
-  "shirt",
-  "pin",
-  "phone",
-  "good",
-  "plus",
-  "trash",
-  "search",
-  "chat",
-  // 4段目
-  "food",
-  "cart",
-  "key",
-  "print",
-  "list",
   "stop",
-  "medal",
-  "gear",
-  // 5段目
+  "chat",
+  "phone",
+  "pencil",
+  "send",
+  "food",
+  // 2段目
+  "cart",
+  "camera",
   "stamp",
-  "dice",
-  "folder",
-  "clock",
-  "rocket",
-  "wrench",
-  "copy",
-  "film",
-  // 6段目
-  "flag",
-  "smile",
-  "question",
-  "laptop",
-  "pause",
-  "stage",
   "paper",
-  "point",
-  // 7段目
-  "mute",
-  "techo",
-  "lock",
-  "face",
-  "turn",
-  "pose",
-  "palette",
-  "redo",
+  "laptop",
+  "stage",
+  "search",
+  "wrench",
+  // 3段目
+  "rocket",
+  "clock",
+  "bow",
+  "raise",
+  "clap",
 ] as const;
 export type BtnIconName = (typeof BTN_ICONS)[number];
 
-/** 字の 左に 置く。「つぎへ」だけは 進む 向きに 合わせて 字の 右（end）。大きさは 字の 大きさに 合わせて 変わる。 */
+/** 字の 左に 置く。大きさは 字の 大きさに 合わせて 変わる。 */
 export function BtnIcon({
   name,
-  end = false,
   className = "",
 }: {
   name: BtnIconName | undefined;
-  end?: boolean;
   className?: string;
 }) {
   if (!name) return null;
@@ -87,10 +50,8 @@ export function BtnIcon({
     <span
       aria-hidden
       data-btn-icon={name}
-      className={`bi ${end ? "bi-end" : ""} ${className}`}
-      style={{
-        backgroundPosition: `${((i % 8) / 7) * 100}% ${(Math.floor(i / 8) / 6) * 100}%`,
-      }}
+      className={`bi ${className}`}
+      style={{ "--bi-x": i % 8, "--bi-y": Math.floor(i / 8) } as CSSProperties}
     />
   );
 }

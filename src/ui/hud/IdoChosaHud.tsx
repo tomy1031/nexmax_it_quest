@@ -12,7 +12,6 @@ import {
 } from "@/stages/ido/chosa-store";
 import { MAP_BOX, ROADS, SOLIDS, SPOTS, WATER } from "@/stages/ido/castle-layout";
 import { usePlay } from "@/stages/play-store";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 import { TipView } from "@/ui/hud/TipCard";
@@ -109,7 +108,6 @@ function WalkBar() {
             data-testid="chosa-walk-go"
           >
             <RubyText text={t("idoChosa.walkGo")} />
-            <BtnIcon name="next" end />
           </button>
         </div>
       )}
@@ -142,7 +140,6 @@ function PickBar() {
         data-testid="chosa-pick-go"
         data-hint-target="chosa-pick-go"
       >
-        <BtnIcon name="good" />
         <RubyText text={t("idoChosa.pickGo")} />
       </button>
     </div>
@@ -207,7 +204,6 @@ function PlaceBar() {
           onClick={() => chosaActions.prev()}
           data-testid="chosa-prev"
         >
-          <BtnIcon name="back" />
           <RubyText text={t("idoChosa.prev")} />
         </button>
         {!last && !reviewed && (
@@ -220,7 +216,6 @@ function PlaceBar() {
             data-hint-target="chosa-next"
           >
             <RubyText text={t("idoChosa.next")} />
-            <BtnIcon name="next" end />
           </button>
         )}
         {(last || reviewed) && (
@@ -232,7 +227,6 @@ function PlaceBar() {
             data-testid="chosa-review-open"
             data-hint-target="chosa-review-open"
           >
-            <BtnIcon name="eyes" />
             <RubyText text={t("idoChosa.finish")} />
           </button>
         )}
@@ -282,7 +276,6 @@ function ReviewBar() {
               onClick={() => chosaActions.redo(i)}
               data-testid={`chosa-redo-${r.id}`}
             >
-              <BtnIcon name="again" />
               <RubyText text={t("idoChosa.reviewAgain")} />
             </button>
           </li>
@@ -295,7 +288,6 @@ function ReviewBar() {
         data-testid="chosa-finish"
         data-hint-target="chosa-finish"
       >
-        <BtnIcon name="good" />
         <RubyText text={t("idoChosa.reviewDone")} />
       </button>
     </div>

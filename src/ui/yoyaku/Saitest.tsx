@@ -8,7 +8,6 @@ import { playSfx } from "@/lib/audio";
 import { t } from "@/lib/t";
 import { saitestRows, useTestRun } from "@/lib/test-koumoku";
 import { GENIN, judgeSaitest } from "@/lib/yoyaku";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { RubyText } from "@/ui/RubyText";
 import { GeninFrame, GeninNext, Hitokoto } from "@/ui/yoyaku/GeninFrame";
@@ -165,7 +164,6 @@ export function Saitest({ onDone }: { onDone: () => void }) {
               }}
               data-testid="saitest-all"
             >
-              <BtnIcon name="list" />
               <RubyText text={t("saitest.all")} />
             </button>
           )}
@@ -177,7 +175,6 @@ export function Saitest({ onDone }: { onDone: () => void }) {
               onClick={check}
               data-testid="saitest-check"
             >
-              <BtnIcon name="good" />
               <RubyText text={t("saitest.check")} />
             </button>
           )}
@@ -188,7 +185,7 @@ export function Saitest({ onDone }: { onDone: () => void }) {
               onClick={() => setRan(0)}
               data-testid="saitest-run"
             >
-              <BtnIcon name="play" /> <RubyText text={q.run} />
+              <RubyText text={q.run} />
             </button>
           )}
           {done && (

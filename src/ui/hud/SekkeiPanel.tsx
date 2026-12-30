@@ -122,7 +122,6 @@ function NextButton({ onClick, disabled }: { onClick: () => void; disabled?: boo
       data-testid="sekkei-next"
     >
       <RubyText text={t("hud.next")} />
-      <BtnIcon name="next" end />
     </button>
   );
 }
@@ -411,7 +410,6 @@ function Yomu({ onDone }: { onDone: () => void }) {
                   onClick={() => answer(text)}
                   data-testid="sekkei-q-check"
                 >
-                  <BtnIcon name="check" />
                   <RubyText text={t("sekkei.check")} />
                 </button>
               </span>

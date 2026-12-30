@@ -1,6 +1,6 @@
 import { BTN_ICONS, BtnIcon } from "@/ui/BtnIcon";
 import { useState, type ReactNode } from "react";
-import { IconClose } from "@/ui/icons";
+import { IconClose, IconMemo, IconMenu } from "@/ui/icons";
 
 /**
  * 画面の 部品の 一覧（/ui。先生と 作る 人の ための 画面。学生の 画面からは 行けない）。
@@ -57,7 +57,7 @@ const GROUPS: { title: string; lead: string; parts: Part[] }[] = [
         code: "btn btn-primary",
         show: (
           <button type="button" className="btn btn-primary px-8 text-xl">
-            つぎへ <BtnIcon name="next" end />
+            つぎへ
           </button>
         ),
       },
@@ -67,7 +67,7 @@ const GROUPS: { title: string; lead: string; parts: Part[] }[] = [
         code: "btn btn-sub",
         show: (
           <button type="button" className="btn btn-sub">
-            <BtnIcon name="again" /> もう一回
+            もう一回
           </button>
         ),
       },
@@ -78,7 +78,7 @@ const GROUPS: { title: string; lead: string; parts: Part[] }[] = [
         show: (
           <>
             <button type="button" className="btn btn-coral">
-              <BtnIcon name="leave" /> やめる
+              やめる
             </button>
             <button type="button" className="close-round" aria-label="とじる">
               <IconClose className="h-5 w-5" />
@@ -92,7 +92,7 @@ const GROUPS: { title: string; lead: string; parts: Part[] }[] = [
         code: "disabled",
         show: (
           <button type="button" className="btn btn-primary px-8 text-xl" disabled>
-            つぎへ <BtnIcon name="next" end />
+            つぎへ
           </button>
         ),
       },
@@ -107,15 +107,22 @@ const GROUPS: { title: string; lead: string; parts: Part[] }[] = [
         ),
       },
       {
-        name: "ボタンのカラーアイコン",
-        use: "字の左に置く。「つぎへ」だけ右。同じ動きには同じ絵。答えの選択肢には付けない。",
+        name: "物語の動きのアイコン",
+        use: "主人公が物語の中でする動き（話す・聞く・たのむ）だけに付ける。色はボタンにそろう。",
         code: '<BtnIcon name="mic" />',
         show: (
-          <div className="flex flex-wrap gap-2 rounded-2xl bg-[var(--c-green)] p-3 text-[1.35rem]">
-            {BTN_ICONS.map((name) => (
-              <span key={name} title={name}>
-                <BtnIcon name={name} className="bi-only" />
-              </span>
+          <div className="grid gap-2 text-white">
+            {(["btn-primary", "btn-sub", "btn-coral"] as const).map((tone) => (
+              <div
+                key={tone}
+                className={`btn ${tone} flex-wrap justify-start gap-x-1.5 gap-y-2 text-[1.05rem]`}
+              >
+                {BTN_ICONS.slice(0, tone === "btn-primary" ? undefined : 8).map((name) => (
+                  <span key={name} title={name} className="flex">
+                    <BtnIcon name={name} className="bi-only" />
+                  </span>
+                ))}
+              </div>
             ))}
           </div>
         ),
@@ -130,10 +137,10 @@ const GROUPS: { title: string; lead: string; parts: Part[] }[] = [
               0.75x
             </button>
             <button type="button" className="dock-item">
-              <BtnIcon name="pencil" /> 日報
+              <IconMemo className="h-5 w-5" /> 日報
             </button>
             <button type="button" className="dock-item">
-              <BtnIcon name="techo" /> メニュー
+              <IconMenu className="h-5 w-5" /> メニュー
             </button>
           </div>
         ),

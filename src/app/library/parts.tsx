@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { t } from "@/lib/t";
 import type { FuriganaEntry } from "@/lib/text/furigana";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -59,7 +58,7 @@ export function Zoom({ src, onClose }: { src: string; onClose: () => void }) {
         onClick={onClose}
         data-testid="library-zoom-close"
       >
-        <BtnIcon name="close" />✕ <RubyText text={t("library.close")} />
+        ✕ <RubyText text={t("library.close")} />
       </button>
       <button
         type="button"

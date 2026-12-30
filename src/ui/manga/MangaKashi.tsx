@@ -15,7 +15,6 @@ import type { ShitsumonJudgeResult } from "@/lib/shitsumon";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { TALK_STUCK_AFTER } from "@/lib/talk-feedback";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { StuckModel } from "@/ui/hud/StuckModel";
 import { LoadingMeter } from "@/ui/LoadingMeter";
@@ -56,7 +55,7 @@ export function MangaKashi({
     return (
       <div className="grid h-full place-items-center p-6" data-testid="manga-kashi-missing">
         <button type="button" className="btn btn-primary" onClick={onDone}>
-          <RubyText text={t("talk.stuck.skip")} /> <BtnIcon name="next" end />
+          <RubyText text={t("talk.stuck.skip")} />
         </button>
       </div>
     );
@@ -238,7 +237,6 @@ function Write({
           onClick={onReread}
           data-testid="koma-reread"
         >
-          <BtnIcon name="again" />
           <RubyText text={t("manga.reread")} />
         </button>
       }
@@ -342,7 +340,6 @@ function Compare({
           onClick={onNext}
           data-testid="koma-next"
         >
-          <BtnIcon name={last ? "close" : "book"} />
           <RubyText text={t(last ? "manga.compare.close" : "manga.compare.next")} />
         </button>
       }

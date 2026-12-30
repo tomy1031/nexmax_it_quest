@@ -17,7 +17,6 @@ import {
 } from "@/lib/marine";
 import { logMarine } from "@/lib/marine-log";
 import { t } from "@/lib/t";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { KikiMemo } from "@/ui/hud/KikiMemo";
@@ -330,7 +329,7 @@ function Sort({ work, step: raw, onNext }: P<"sort">) {
             onClick={openLater}
             data-testid="marine-later"
           >
-            <BtnIcon name="clock" /> <RubyText text={later.button} />
+            <RubyText text={later.button} />
           </button>
         )}
         <div

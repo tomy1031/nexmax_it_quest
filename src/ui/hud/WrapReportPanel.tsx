@@ -469,7 +469,6 @@ export function WrapReportPanel({ reportId, onDone }: { reportId: string; onDone
               data-testid="wrap-next"
             >
               <RubyText text={t("hud.next")} />
-              <BtnIcon name="next" end />
             </button>
           </>
         ) : (

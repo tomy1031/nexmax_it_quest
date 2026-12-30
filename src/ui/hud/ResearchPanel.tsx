@@ -6,7 +6,6 @@ import { withClient } from "@/lib/clients";
 import { BASE_URL } from "@/lib/env";
 import { playSfx } from "@/lib/audio";
 import { t } from "@/lib/t";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
@@ -229,8 +228,7 @@ export function ResearchPanel({ siteId, onDone }: { siteId: string; onDone: () =
               onClick={onDone}
               data-testid="research-close"
             >
-              <RubyText text={site.texts?.close ?? t("research.close")} />{" "}
-              <BtnIcon name="next" end />
+              <RubyText text={site.texts?.close ?? t("research.close")} />
             </button>
           </>
         )}

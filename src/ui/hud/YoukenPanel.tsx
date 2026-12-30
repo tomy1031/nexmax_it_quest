@@ -19,7 +19,6 @@ import {
   type WriteStatus,
   type YoukenMode,
 } from "@/lib/youken";
-import { IconLabel } from "@/ui/IconLabel";
 import { GlossText } from "@/ui/GlossText";
 import { MateAsk, PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
@@ -111,7 +110,7 @@ function Btn({
       disabled={disabled}
       data-testid={testId}
     >
-      <IconLabel label={label} />
+      <RubyText text={t(label)} />
     </button>
   );
 }

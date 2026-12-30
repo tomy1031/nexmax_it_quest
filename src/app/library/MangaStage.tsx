@@ -21,7 +21,6 @@ import { voiceProfileFor } from "@/lib/speaker-voices";
 import { useSettings } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 import "./manga-anime.css";
@@ -377,7 +376,6 @@ export function MangaStage({
             onClick={onBack}
             data-testid="manga-back"
           >
-            <BtnIcon name="close" />
             <RubyText text={t("library.anime.close")} />
           </button>
         )}
@@ -412,7 +410,6 @@ export function MangaStage({
             }}
             data-testid="manga-zoom"
           >
-            <BtnIcon name="search" />
             <RubyText text={t("library.zoom")} />
           </button>
         )}
@@ -423,7 +420,6 @@ export function MangaStage({
             onClick={onPageView}
             data-testid="manga-mode-page"
           >
-            <BtnIcon name="eyes" />
             <RubyText text={t("library.anime.pageView")} />
           </button>
         )}
@@ -524,7 +520,6 @@ export function MangaStage({
                 }}
                 data-testid="manga-start"
               >
-                <BtnIcon name="play" />
                 <span className="text-2xl font-black">
                   <RubyText text={t("library.anime.start")} />
                 </span>
@@ -626,7 +621,6 @@ export function MangaStage({
                     onClick={restart}
                     data-testid="manga-again"
                   >
-                    <BtnIcon name="again" />
                     <RubyText text={t("library.again")} />
                   </button>
                   <button
@@ -635,7 +629,6 @@ export function MangaStage({
                     onClick={onBack}
                     data-testid="manga-finish-shelf"
                   >
-                    <BtnIcon name="book" />
                     <RubyText text={t("library.toShelf")} />
                   </button>
                 </div>
@@ -742,7 +735,6 @@ export function MangaStage({
               }}
               data-testid="manga-play"
             >
-              <BtnIcon name={playing ? "pause" : "play"} />
               <RubyText text={t(playing ? "library.anime.pause" : "library.anime.auto")} />
             </button>
             <button
@@ -752,7 +744,7 @@ export function MangaStage({
               disabled={finished}
               data-testid="manga-next"
             >
-              <RubyText text={t("library.next")} /> <BtnIcon name="next" end />
+              <RubyText text={t("library.next")} />
             </button>
           </div>
           <span className="text-cocoa hidden text-sm font-bold lg:inline">
@@ -765,7 +757,7 @@ export function MangaStage({
               onClick={() => setSpeed((s) => (s + 1) % SPEEDS.length)}
               data-testid="manga-speed"
             >
-              <BtnIcon name="clock" /> <RubyText text={t(SPEEDS[speed]!.key)} />
+              <RubyText text={t(SPEEDS[speed]!.key)} />
             </button>
             <button
               type="button"
@@ -781,7 +773,6 @@ export function MangaStage({
               data-testid="manga-voice"
               data-usable={voiceUsable ? "1" : "0"}
             >
-              <BtnIcon name="speaker" />
               <RubyText text={t("library.anime.voice")} />
             </button>
             {(unitWords.length > 0 || page.note) && (
@@ -792,7 +783,6 @@ export function MangaStage({
                 aria-expanded={showWords}
                 data-testid="manga-words"
               >
-                <BtnIcon name="chat" />
                 <RubyText text={t("library.anime.words")} />
                 {unitWords.length || ""}
               </button>
@@ -837,7 +827,7 @@ export function MangaStage({
               className="btn btn-coral self-end px-4 py-1.5 text-sm"
               onClick={() => setShowWords(false)}
             >
-              <BtnIcon name="close" />✕ <RubyText text={t("library.close")} />
+              ✕ <RubyText text={t("library.close")} />
             </button>
           </div>
         </div>

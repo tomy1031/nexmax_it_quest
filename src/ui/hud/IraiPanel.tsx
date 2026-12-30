@@ -95,7 +95,7 @@ function NextButton({ onDone, testid = "irai-next" }: { onDone: () => void; test
       onClick={onDone}
       data-testid={testid}
     >
-      <RubyText text={t("irai.next")} /> <BtnIcon name="next" end />
+      <RubyText text={t("irai.next")} />
     </button>
   );
 }
@@ -585,7 +585,6 @@ function Hatena({ onDone }: { onDone: () => void }) {
             onClick={check}
             data-testid="irai-check"
           >
-            <BtnIcon name="check" />
             <RubyText text={t("irai.check")} />
           </button>
         )}
@@ -722,7 +721,6 @@ function Memo({ onDone }: { onDone: () => void }) {
             onClick={check}
             data-testid="irai-check"
           >
-            <BtnIcon name="check" />
             <RubyText text={t("irai.check")} />
           </button>
         )}

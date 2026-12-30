@@ -1034,22 +1034,36 @@ rt {
     cursor: not-allowed;
   }
   /*
-   * ボタンの カラーアイコン（src/ui/BtnIcon.tsx）。字より 大きく 見せるが、ボタンの 高さは 変えない（上下は はみ出しを 引く）。
+   * ボタンの アイコン（src/ui/BtnIcon.tsx）。字より 大きく 見せるが、ボタンの 高さは 変えない（上下は はみ出しを 引く）。
+   * 表は、ボタンの 色ごとに 3段ずつ 色ちがいで 入って いる。--tone: 0=緑 1=からし 2=赤 3=クリームの 札・まだ 押せない。
    */
   .bi {
     display: inline-block;
     flex: none;
-    width: 1.8em;
-    height: 1.8em;
-    min-width: 1.4rem;
-    min-height: 1.4rem;
-    margin: -0.45em -0.12em -0.45em -0.42em;
-    vertical-align: -0.55em;
-    background: var(--ui-btn-icons) no-repeat 0 0 / 800% 700%;
+    width: 1.7em;
+    height: 1.7em;
+    min-width: 1.35rem;
+    min-height: 1.35rem;
+    margin: -0.4em -0.05em -0.4em -0.3em;
+    vertical-align: -0.5em;
+    background: var(--ui-btn-icons) no-repeat;
+    background-size: 800% 1200%;
+    background-position: calc(var(--bi-x) / 7 * 100%)
+      calc((var(--tone, 3) * 3 + var(--bi-y)) / 11 * 100%);
     transition: transform 0.16s var(--hop);
   }
-  .bi-end {
-    margin: -0.45em -0.42em -0.45em -0.12em;
+  .btn-primary {
+    --tone: 0;
+  }
+  .btn-sub {
+    --tone: 1;
+  }
+  .btn-coral {
+    --tone: 2;
+  }
+  .btn-live,
+  .btn:disabled {
+    --tone: 3;
   }
   /* 絵だけの 丸い ボタン */
   .bi-only {
@@ -1058,12 +1072,8 @@ rt {
   .btn:hover:not(:disabled) .bi {
     transform: rotate(-7deg) scale(1.1);
   }
-  .btn:hover:not(:disabled) .bi-end {
-    transform: translateX(0.14em) scale(1.06);
-  }
   .btn:disabled .bi {
-    filter: grayscale(0.85);
-    opacity: 0.6;
+    opacity: 0.55;
   }
 
   /* いちばん 大きい「はじめる」だけに 付ける、内側の ぬい目 */

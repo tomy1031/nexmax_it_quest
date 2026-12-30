@@ -5,7 +5,6 @@ import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { fill, t } from "@/lib/t";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { GlossChips } from "@/ui/GlossChips";
 import { EmojiPic, EmojiText, OptHand } from "@/ui/EmojiPic";
@@ -405,7 +404,6 @@ export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void
                         onClick={checkCount}
                         data-testid="shiryo-count-check"
                       >
-                        <BtnIcon name="check" />
                         <RubyText text={t("shiryo.countCheck")} />
                       </button>
                     </div>
@@ -445,7 +443,6 @@ export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void
               data-testid="shiryo-next"
             >
               <RubyText text={t("shiryo.next")} />
-              <BtnIcon name="next" end />
             </button>
           )}
           {done && (
@@ -459,7 +456,6 @@ export function ShiryoPanel({ mode, onDone }: { mode: string; onDone: () => void
                 onClick={onDone}
                 data-testid="shiryo-close"
               >
-                <BtnIcon name="close" />
                 <RubyText text={t("shiryo.close")} />
               </button>
             </>

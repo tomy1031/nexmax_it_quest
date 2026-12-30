@@ -2,7 +2,6 @@ import { useState } from "react";
 import type { JibunWrite as Write } from "@/content/schema";
 import { playSfx } from "@/lib/audio";
 import { t } from "@/lib/t";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossText } from "@/ui/GlossText";
 import { TellWrite } from "@/ui/hud/TsutaeruPanel";
 import { RubyText } from "@/ui/RubyText";
@@ -65,7 +64,7 @@ export function JibunWrite({
             onClick={onDone}
             data-testid="jibun-next"
           >
-            <RubyText text={t("ai.next")} /> <BtnIcon name="next" end />
+            <RubyText text={t("ai.next")} />
           </button>
         </>
       )}

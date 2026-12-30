@@ -4,7 +4,6 @@ import { AdminLoading } from "@/app/admin/parts";
 import type { JikoRecord, JikoStatus } from "@/lib/jiko/rules";
 import { t, type UiKey } from "@/lib/t";
 import { avatarPortrait } from "@/three/portrait";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -118,11 +117,9 @@ export function Empty({
       </p>
       <div className="flex gap-3">
         <button type="button" className="btn btn-primary min-h-14 px-8 text-xl" onClick={onOrder}>
-          <BtnIcon name="list" />
           <RubyText text={t("jiko.pickOrder")} />
         </button>
         <button type="button" className="btn btn-coral min-h-14 px-8 text-xl" onClick={onRandom}>
-          <BtnIcon name="dice" />
           <RubyText text={t("jiko.pickRandom")} />
         </button>
       </div>
@@ -204,7 +201,6 @@ export function Ready({
         onClick={onStart}
         data-testid="jiko-start"
       >
-        <BtnIcon name="play" />
         <RubyText text={t(hasPrep ? "jiko.start" : "jiko.startPrep")} />
       </button>
       {status && (

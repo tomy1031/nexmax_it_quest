@@ -16,7 +16,6 @@ import {
 import { callOfMode, useCallNotes } from "@/lib/denwa-call";
 import { useGame, useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossText } from "@/ui/GlossText";
 import { DenwaCallPanel } from "@/ui/hud/DenwaCallPanel";
 import { PanelHead } from "@/ui/hud/panel-parts";
@@ -274,7 +273,6 @@ function DengonMemo({ memoId, onDone }: { memoId: string; onDone: () => void }) 
             data-testid="dengon-next"
           >
             <RubyText text={t("hud.next")} />
-            <BtnIcon name="next" end />
           </button>
         ) : (
           <button
@@ -284,7 +282,6 @@ function DengonMemo({ memoId, onDone }: { memoId: string; onDone: () => void }) 
             onClick={() => void check()}
             data-testid="dengon-check"
           >
-            <BtnIcon name="check" />
             <RubyText text={t("denwa.check")} />
           </button>
         )}

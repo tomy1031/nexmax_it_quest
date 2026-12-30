@@ -4,7 +4,6 @@ import { logAnswer } from "@/lib/answers";
 import { playSfx } from "@/lib/audio";
 import { junbanTaskOf, wrongTurn } from "@/lib/code-shigoto";
 import { t } from "@/lib/t";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { EmojiPic } from "@/ui/EmojiPic";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
@@ -135,7 +134,6 @@ function Order({ task, onSet }: { task: JunbanTask; onSet: () => void }) {
               onClick={check}
               data-testid="junban-set"
             >
-              <BtnIcon name="good" />
               <RubyText text={t("junban.set")} />
             </button>
           </>

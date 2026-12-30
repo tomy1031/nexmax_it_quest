@@ -310,7 +310,6 @@ export function FoodMenuPanel({
               onClick={() => setOpenId(null)}
               data-testid="food-card-back"
             >
-              <BtnIcon name="back" />
               <RubyText text={t("food.back")} />
             </button>
             {canAsk && (
@@ -330,7 +329,6 @@ export function FoodMenuPanel({
               onClick={() => choose(open)}
               data-testid="food-choose"
             >
-              <BtnIcon name="good" />
               <RubyText text={t("food.choose")} />
             </button>
           </div>
@@ -633,7 +631,6 @@ export function FoodServePanel({ onDone }: { onDone: () => void }) {
             data-testid="food-serve-next"
           >
             <RubyText text={t("hud.next")} />
-            <BtnIcon name="next" end />
           </button>
         </>
       )}
@@ -695,7 +692,6 @@ export function FoodBook() {
           onClick={() => setOpenId(null)}
           data-testid="food-book-back"
         >
-          <BtnIcon name="back" />
           <RubyText text={t("food.bookBack")} />
         </button>
       </div>

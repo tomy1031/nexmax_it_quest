@@ -1,7 +1,6 @@
 import { useDialogueAudio } from "@/lib/dialogue-audio";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 
 const SPEAK_SPEEDS = [0.75, 1, 1.25] as const;
@@ -84,7 +83,26 @@ export function DialogueAudioButton() {
         onClick={() => setEnabled(!enabled)}
         className="dock-item narrow:px-1.5 shrink-0 gap-1 px-2 py-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e5f9b] sm:gap-1.5 sm:px-2.5"
       >
-        <BtnIcon name={enabled && sound ? "speaker" : "mute"} className="narrow:hidden" />
+        <svg
+          aria-hidden="true"
+          // ふりがなの 分だけ 漢字が 下に 寄るので、印も 漢字の 高さに そろえる。いちばん せまい スマホ（320）では 印を 省いて 1段に おさめる
+          className="narrow:hidden relative top-[0.15em]"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M3 9v6h4l5 4V5L7 9z" />
+          {enabled && sound ? (
+            <path d="M16 9a4 4 0 0 1 0 6m2.5-8a7 7 0 0 1 0 10" />
+          ) : (
+            <path d="m16 10 4 4m0-4-4 4" />
+          )}
+        </svg>
         {/* 1段に おさめる（2段に すると 右上の 帯が 太く なる）。スマホの 幅で 音なしの ときは、ON・OFF の 札を 省く */}
         <span className="text-sm leading-none">
           <RubyText text={t("hud.dialogueAudio")} />

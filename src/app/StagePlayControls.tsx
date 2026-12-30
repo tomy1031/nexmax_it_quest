@@ -3,7 +3,6 @@ import { ADMIN_STAGES } from "@/app/admin/stages";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { GameIcon } from "@/ui/GameIcon";
 import { GlossOff } from "@/ui/GlossOff";
 import { RubyText } from "@/ui/RubyText";
@@ -50,7 +49,7 @@ export function StagePlayControls({
         data-testid={`${stageId}-${resume && !optional ? "continue" : "start"}`}
         data-resume-section={resume?.id}
       >
-        {unlocked ? <BtnIcon name="play" /> : <GameIcon name="lock" className="h-6 w-6 shrink-0" />}
+        {!unlocked && <GameIcon name="lock" className="h-6 w-6 shrink-0" />}
         <span className="min-w-0">
           <span className="block font-extrabold">
             <RubyText text={t(resume ? "select.continue" : startKey)} />
@@ -81,7 +80,6 @@ export function StagePlayControls({
                 cancel.current?.focus();
               }}
             >
-              <BtnIcon name="again" />
               <RubyText text={t("select.restart")} />
             </button>
           )}
@@ -112,7 +110,6 @@ export function StagePlayControls({
               data-testid={`${stageId}-restart-cancel`}
               onClick={() => modal.current?.close()}
             >
-              <BtnIcon name="save" />
               <RubyText text={t("select.restartCancel")} />
             </button>
             <button
@@ -125,7 +122,6 @@ export function StagePlayControls({
                 onPlay();
               }}
             >
-              <BtnIcon name="again" />
               <RubyText text={t("select.restart")} />
             </button>
           </div>

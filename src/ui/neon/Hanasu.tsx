@@ -6,7 +6,6 @@ import { useGame } from "@/lib/store";
 import { fill, t, type UiKey } from "@/lib/t";
 import { requestsReplay } from "@/lib/talk-feedback";
 import { usePlay } from "@/stages/play-store";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
@@ -108,7 +107,7 @@ export function Hanasu({ onDone }: { onDone: (answer?: HanasuAnswer) => void }) 
                   aria-expanded={frames}
                   data-testid="hanasu-frames"
                 >
-                  <BtnIcon name="eyes" /> <RubyText text={UI.frames} />
+                  <RubyText text={UI.frames} />
                 </button>
               )
             }

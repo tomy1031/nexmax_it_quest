@@ -11,7 +11,6 @@ import { isKatakanaName, useGame, useSettings } from "@/lib/store";
 import { avatarVoiceGender } from "@/lib/speaker-voices";
 import { COHORTS, UNIVERSITIES } from "@/lib/school";
 import { t, type UiKey } from "@/lib/t";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { usePhotoUrl } from "@/ui/use-photo";
 import { GlossOff } from "@/ui/GlossOff";
 import { EmojiPic } from "@/ui/EmojiPic";
@@ -122,7 +121,6 @@ function SettingsBody({ onClose, finishSetup }: SettingsProps) {
             onClick={finishSetup}
             data-testid="settings-profile-done"
           >
-            <BtnIcon name="play" />
             <RubyText text={t("title.resumeOriginal")} />
           </button>
         ) : (
@@ -153,7 +151,6 @@ function SettingsBody({ onClose, finishSetup }: SettingsProps) {
                     className="btn btn-primary"
                     onClick={() => (onClose ? onClose() : navigate("/"))}
                   >
-                    <BtnIcon name="back" />
                     <RubyText text={onClose ? t("settings.back") : t("settings.toTitle")} />
                   </button>
                 </div>
@@ -286,7 +283,6 @@ function PhotoField() {
             className="btn btn-sub px-4 pt-2.5 pb-1.5 text-sm leading-snug"
             onClick={() => setCamera(true)}
           >
-            <BtnIcon name="camera" />
             <RubyText text={t("settings.photoTake")} />
           </button>
           <button
@@ -294,7 +290,6 @@ function PhotoField() {
             className="btn btn-sub px-4 pt-2.5 pb-1.5 text-sm leading-snug"
             onClick={() => fileRef.current?.click()}
           >
-            <BtnIcon name="folder" />
             <RubyText text={t("settings.photoUpload")} />
           </button>
           {(url || send === "deleteFailed") && (
@@ -304,7 +299,6 @@ function PhotoField() {
               data-testid="settings-photo-delete"
               onClick={() => void remove()}
             >
-              <BtnIcon name="trash" />
               <RubyText text={t("settings.photoDelete")} />
             </button>
           )}
@@ -392,12 +386,10 @@ function CameraModal({
               className="btn btn-primary rounded-full"
               onClick={() => void shoot()}
             >
-              <BtnIcon name="camera" />
               <RubyText text={t("settings.photoShoot")} />
             </button>
           )}
           <button type="button" className="btn btn-coral rounded-full" onClick={onClose}>
-            <BtnIcon name="close" />
             <RubyText text={t("settings.cancel")} />
           </button>
         </div>
@@ -484,7 +476,6 @@ function AccountSection() {
           disabled={logout === "pending"}
           data-testid="settings-logout"
         >
-          <BtnIcon name="leave" />
           <RubyText text={t("settings.logout")} />
         </button>
         {isAdmin && (
@@ -494,7 +485,6 @@ function AccountSection() {
             onClick={() => navigate("/admin")}
             data-testid="settings-admin"
           >
-            <BtnIcon name="gear" />
             <RubyText text={t("settings.admin")} />
           </button>
         )}
@@ -548,7 +538,6 @@ function GeminiSection() {
           disabled={!geminiKey || state === "checking"}
           onClick={() => void check()}
         >
-          <BtnIcon name={state === "checking" ? "clock" : "key"} />
           <RubyText
             text={t(state === "checking" ? "settings.geminiChecking" : "settings.geminiCheck")}
           />

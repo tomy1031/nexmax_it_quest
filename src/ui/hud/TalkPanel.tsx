@@ -928,7 +928,6 @@ export function TalkPanel({
                     data-testid="talk-hint"
                     aria-expanded={hint}
                   >
-                    <BtnIcon name="hint" />
                     <RubyText text={t("talk.hint")} />
                   </button>
                 )}
@@ -1074,7 +1073,7 @@ export function TalkPanel({
                 onClick={skipStep}
                 data-testid="talk-stuck-skip"
               >
-                <RubyText text={t("talk.stuck.skip")} /> <BtnIcon name="next" end />
+                <RubyText text={t("talk.stuck.skip")} />
               </button>
             </div>
           </div>
@@ -1213,9 +1212,7 @@ export function TalkPanel({
                 onClick={() => (phase === "talking" ? talkEnd() : talkStart())}
                 data-testid="talk-mic"
               >
-                <BtnIcon
-                  name={phase === "talking" ? "stop" : phase === "judging" ? "clock" : "mic"}
-                />
+                <BtnIcon name={phase === "talking" ? "stop" : "mic"} />
                 <RubyText
                   text={
                     phase === "talking"
@@ -1253,7 +1250,6 @@ export function TalkPanel({
                     className="btn btn-sub"
                     onClick={() => setSettingsOpen(true)}
                   >
-                    <BtnIcon name="gear" />
                     <RubyText text={t("talk.openSettings")} />
                   </button>
                 )}
@@ -1263,11 +1259,9 @@ export function TalkPanel({
                   onClick={() => void connect()}
                   data-testid="talk-reconnect"
                 >
-                  <BtnIcon name="again" />
                   <RubyText text={t("talk.retry")} />
                 </button>
                 <button type="button" className="btn btn-coral" onClick={() => navigate("/stages")}>
-                  <BtnIcon name="leave" />
                   <RubyText text={t("talk.leave")} />
                 </button>
               </div>
@@ -1290,7 +1284,7 @@ export function TalkPanel({
                 }}
                 data-testid="talk-next"
               >
-                <RubyText text={t("talk.next")} /> <BtnIcon name="next" end />
+                <RubyText text={t("talk.next")} />
               </button>
               {practiceModel && !speaking && !deep && <TalkPolitePractice model={practiceModel} />}
             </>

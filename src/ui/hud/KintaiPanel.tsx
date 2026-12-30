@@ -12,7 +12,6 @@ import {
 } from "@/lib/kintai";
 import { allPassed, checkFields, type FieldResult } from "@/lib/paper-form";
 import { t, type UiKey } from "@/lib/t";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 import { HintLadder } from "@/ui/hud/HintLadder";
@@ -212,7 +211,6 @@ function Yomu({ onDone }: { onDone: () => void }) {
                   data-testid="kintai-next"
                 >
                   <RubyText text={t("kintai.nextQ")} />
-                  <BtnIcon name="next" end />
                 </button>
               ))}
           </>
@@ -407,7 +405,6 @@ function Nyuryoku({ onDone }: { onDone: () => void }) {
             data-testid="kintai-done"
           >
             <RubyText text={t("kintai.next")} />
-            <BtnIcon name="next" end />
           </button>
         ) : (
           <button
@@ -417,7 +414,6 @@ function Nyuryoku({ onDone }: { onDone: () => void }) {
             disabled={KINTAI_FIELDS.every((f) => !(texts[f.id] ?? "").trim())}
             data-testid="kintai-check"
           >
-            <BtnIcon name="check" />
             <RubyText text={t("kintai.check")} />
           </button>
         )}

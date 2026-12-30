@@ -16,18 +16,15 @@ const REAL_THINGS =
 /** 1つずつ 許した 物: 抹茶カフェの サイトの 予約ボタン（お店の 色）・地球儀の 上の 図書館の 札。 */
 const ALLOW = ["bg-[#2f7d4b] px-10", "bg-[#27517b]"];
 
-/** アイコンを 付けない 字: 答え（ヒントに なる）・本物を まねた サイトと GitHub・絵の ある 札。 */
-const NO_ICON = new Set([
-  "sec.mail.safe",
-  "sec.mail.fake",
-  "research.none",
-  "quality.askNo",
-  "sec.code.submit",
-  "sec.pw.submit",
-  "mypr.code.push",
-  "mypr.code.reset",
-  "manga.kaku.page",
-]);
+const UI_TEXT = (
+  JSON.parse(readFileSync("content/ui.json", "utf8")) as { text: Record<string, string> }
+).text;
+/** 画面を 動かす だけの 言葉（アイコンを 付けない）。 */
+const SCREEN =
+  /つぎへ|次へ|進む|もどる|もどす|とじる|閉じる|やめる|決める|決定|けってい|ヒント|保存|確かめる|たしかめる|やり直す|^もう 一度$|見本を|設定/;
+/** 主人公が 物語の 中で する 動き（アイコンを 付ける）。 */
+const STORY =
+  /^(?:押して )?話す$|^聞く$|^送る$|^送信する?$|^注文する$|^買う$|^かける$|受話器を|食べて みる|印鑑を 押す|書いて (?:答える|伝える)$/;
 
 describe("ボタンの 決まり", () => {
   it("やめた 色の クラスを 使わない", () => {
@@ -61,14 +58,19 @@ describe("ボタンの 決まり", () => {
     expect([...art.matchAll(/^ {4}"(\w+)": /gm)].map((m) => m[1])).toEqual([...BTN_ICONS]);
   });
 
-  it("主な ボタンの 字が 決まって いる ものは、カラーアイコンを 付ける", () => {
-    const bad: string[] = [];
+  it("アイコンは、主人公が 物語の 中で する 動きにだけ 付ける", () => {
+    const wrong: string[] = [];
+    const missing: string[] = [];
     for (const [file, s] of FILES)
       for (const m of s.matchAll(/<button\b(?:(?!<\/button>)[\s\S])*?<\/button>/g)) {
         const key = m[0].match(/<RubyText text=\{t\("([^"]+)"/)?.[1];
-        if (!/\bbtn btn-(?:primary|sub|coral)\b/.test(m[0]) || !key || NO_ICON.has(key)) continue;
-        if (!m[0].includes("<BtnIcon ")) bad.push(`${file}: ${key}`);
+        const text = key && UI_TEXT[key];
+        if (!text || !/\bbtn btn-(?:primary|sub|coral)\b/.test(m[0])) continue;
+        const icon = m[0].includes("<BtnIcon");
+        if (icon && SCREEN.test(text)) wrong.push(`${file}: ${text}`);
+        if (!icon && STORY.test(text)) missing.push(`${file}: ${text}`);
       }
-    expect(bad).toEqual([]);
+    expect(wrong).toEqual([]);
+    expect(missing).toEqual([]);
   });
 });

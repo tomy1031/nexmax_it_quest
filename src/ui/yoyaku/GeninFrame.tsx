@@ -2,7 +2,6 @@
 import { useState, type ReactNode } from "react";
 import type { Serifu } from "@/lib/yoyaku";
 import { t, type UiKey } from "@/lib/t";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 
@@ -82,7 +81,6 @@ export function GeninNext({ onClick, testid }: { onClick: () => void; testid: st
       data-testid={testid}
     >
       <RubyText text={t("hud.next")} />
-      <BtnIcon name="next" end />
     </button>
   );
 }

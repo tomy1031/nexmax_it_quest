@@ -116,7 +116,6 @@ export function AnpiPanel({ onDone }: { onDone: () => void }) {
                 onClick={onDone}
                 data-testid="anpi-close"
               >
-                <BtnIcon name="close" />
                 <RubyText text={t("anpi.close")} />
               </button>
             </div>
@@ -132,7 +131,6 @@ export function AnpiPanel({ onDone }: { onDone: () => void }) {
                   onClick={() => setHint((h) => !h)}
                   data-testid="anpi-hint"
                 >
-                  <BtnIcon name="eyes" />
                   <RubyText text={t("anpi.hint")} />
                 </button>
                 {hint && (

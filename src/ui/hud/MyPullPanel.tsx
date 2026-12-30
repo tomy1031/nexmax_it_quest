@@ -16,7 +16,6 @@ import {
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { TALK_STUCK_AFTER } from "@/lib/talk-feedback";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 import { CodeFix } from "@/ui/hud/CodeFix";
 import { GhBranches, GhComment, GhDiffRow, GhFilesHead, GhTopBar } from "@/ui/hud/GitHubParts";
@@ -397,7 +396,7 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
                               onClick={() => skipReply(c.id, c.model!)}
                               data-testid={`mypr-stuck-skip-${c.id}`}
                             >
-                              <RubyText text={t("talk.stuck.skip")} /> <BtnIcon name="next" end />
+                              <RubyText text={t("talk.stuck.skip")} />
                             </button>
                           </div>
                         )}
@@ -534,7 +533,6 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
             data-testid="mypr-done"
           >
             <RubyText text={t("ticket.next")} />
-            <BtnIcon name="next" end />
           </button>
         </footer>
       )}

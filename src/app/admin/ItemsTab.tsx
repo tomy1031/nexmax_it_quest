@@ -21,7 +21,6 @@ import type { AnswersLoad } from "@/app/admin/use-class-data";
 import type { ClassAnswerRow } from "@/lib/answers-rules";
 import { sortItemsBySection, summarizeItems, type ItemSummary } from "@/lib/class-answers";
 import { t } from "@/lib/t";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 
 const NO_ANSWERS: ClassAnswerRow[] = [];
@@ -150,7 +149,6 @@ function ItemLine({
           onClick={onToggle}
           data-testid="admin-item-open"
         >
-          <BtnIcon name="eyes" />
           <RubyText text={open ? t("admin.hideAnswers") : t("admin.showAnswers")} />
         </button>
       </div>

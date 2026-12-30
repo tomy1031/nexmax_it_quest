@@ -3,7 +3,6 @@ import { playSfx } from "@/lib/audio";
 import { comma, isHangaku, kaimonoFor, NEON, pointOf, rejiVars } from "@/lib/neon";
 import { questEvents } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { Sheet } from "@/ui/neon/Frame";
 import { EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
@@ -67,7 +66,7 @@ export function Toosu({ slot, onDone }: { slot: string; onDone: () => void }) {
         onClick={done ? onDone : pass}
         data-testid={done ? "neon-done" : "neon-toosu-pass"}
       >
-        <RubyText text={done ? M.hanasu : M.pass} /> <BtnIcon name="next" end />
+        <RubyText text={done ? M.hanasu : M.pass} />
       </button>
     </Sheet>
   );

@@ -174,7 +174,7 @@ export function TsutaeruPanel({ id, onDone }: { id: string; onDone: () => void }
               onClick={onDone}
               data-testid="tsutaeru-next"
             >
-              <RubyText text={t("hud.next")} /> <BtnIcon name="next" end />
+              <RubyText text={t("hud.next")} />
             </button>
           </div>
         )}
@@ -421,7 +421,6 @@ export function TellWrite({
             onClick={onBack}
             data-testid="tsutaeru-back"
           >
-            <BtnIcon name="again" />
             <RubyText text={t("renraku.backPick")} />
           </button>
         )}
@@ -729,7 +728,6 @@ function TellVoice({
                 onClick={onBack}
                 data-testid="tsutaeru-back"
               >
-                <BtnIcon name="again" />
                 <RubyText text={t("renraku.backPick")} />
               </button>
             )}
@@ -791,9 +789,7 @@ function TellVoice({
             data-testid="tsutaeru-mic"
             data-phase={phase}
           >
-            <BtnIcon
-              name={status === "connecting" ? "clock" : phase === "talking" ? "stop" : "mic"}
-            />
+            <BtnIcon name={phase === "talking" ? "stop" : "mic"} />
             <RubyText
               text={
                 status === "connecting"

@@ -415,7 +415,6 @@ export function TesterReportPanel({
               }}
               data-testid="tester-back-desk"
             >
-              <BtnIcon name="laptop" />
               <RubyText text={t("tester.backToDesk")} />
             </button>
           </div>
@@ -429,7 +428,6 @@ export function TesterReportPanel({
                 </p>
                 <details className="mt-2">
                   <summary className="btn btn-sub w-fit cursor-pointer px-5 text-base">
-                    <BtnIcon name="hint" />
                     <RubyText text={t("talk.hint")} />
                   </summary>
                   <p className="mt-2 text-base leading-[2.1] font-extrabold">
@@ -474,16 +472,7 @@ export function TesterReportPanel({
                     }}
                     data-testid="tester-approach-mic"
                   >
-                    <BtnIcon
-                      name={
-                        approachRec === "recording"
-                          ? "stop"
-                          : approachRec === "judging"
-                            ? "clock"
-                            : "mic"
-                      }
-                    />
-
+                    <BtnIcon name={approachRec === "recording" ? "stop" : "mic"} />
                     <RubyText
                       text={t(
                         approachRec === "recording"
@@ -510,7 +499,7 @@ export function TesterReportPanel({
                 onClick={continueAfterApproach}
                 data-testid="tester-approach-next"
               >
-                <RubyText text={t("talk.next")} /> <BtnIcon name="next" end />
+                <RubyText text={t("talk.next")} />
               </button>
               <TalkPolitePractice model={t("tester.approachPhrase1")} />
             </div>
@@ -601,7 +590,6 @@ export function TesterReportPanel({
                         data-testid="tester-continue-ungraded"
                         onClick={() => setLivePhase("done")}
                       >
-                        <BtnIcon name="play" />
                         <RubyText text={t("tester.continueUngraded")} />
                       </button>
                     )}
@@ -658,7 +646,6 @@ export function TesterReportPanel({
                           className="btn btn-sub px-5 text-base"
                           onClick={() => setShowModel((v) => !v)}
                         >
-                          <BtnIcon name="eyes" />
                           <RubyText text={t("tester.showModel")} />
                         </button>
                         {showModel && (
@@ -724,7 +711,6 @@ export function TesterReportPanel({
                       }}
                       data-testid="tester-next-bug"
                     >
-                      <BtnIcon name={canFinishAfterPass ? "search" : "next"} />
                       <RubyText
                         text={t(canFinishAfterPass ? "tester.moreBugs" : "tester.nextBug")}
                       />
@@ -739,7 +725,6 @@ export function TesterReportPanel({
                         }}
                         data-testid="tester-pass-finish"
                       >
-                        <BtnIcon name="flag" />
                         <RubyText text={t("tester.finishStage")} />
                       </button>
                     )}
@@ -766,16 +751,7 @@ export function TesterReportPanel({
                         }}
                         data-testid="tester-live-mic"
                       >
-                        <BtnIcon
-                          name={
-                            livePhase === "talking"
-                              ? "stop"
-                              : livePhase === "judging"
-                                ? "clock"
-                                : "mic"
-                          }
-                        />
-
+                        <BtnIcon name={livePhase === "talking" ? "stop" : "mic"} />
                         <RubyText
                           text={t(
                             livePhase === "talking"
@@ -854,16 +830,13 @@ function ErrorBox({
       <div className="mt-2 flex flex-wrap gap-2">
         {(err === "noKey" || err === "key") && (
           <button type="button" className="btn btn-primary px-5 text-base" onClick={onOpenSettings}>
-            <BtnIcon name="gear" />
             <RubyText text={t("talk.openSettings")} />
           </button>
         )}
         <button type="button" className="btn btn-sub px-5 text-base" onClick={onRetry}>
-          <BtnIcon name="again" />
           <RubyText text={t("talk.retry")} />
         </button>
         <button type="button" className="btn btn-coral px-5 text-base" onClick={onLeave}>
-          <BtnIcon name="leave" />
           <RubyText text={t("talk.leave")} />
         </button>
       </div>

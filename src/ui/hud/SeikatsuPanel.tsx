@@ -9,7 +9,6 @@ import type { ShitsumonJudgeResult } from "@/lib/shitsumon";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { TALK_STUCK_AFTER } from "@/lib/talk-feedback";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { ClockFace } from "@/ui/TrustCup";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
@@ -178,7 +177,6 @@ export function SeikatsuPanel({ mode, onDone }: { mode: string; onDone: () => vo
                 onClick={next}
                 data-testid={last ? "seikatsu-done" : "seikatsu-next"}
               >
-                <BtnIcon name={last ? "good" : "next"} />
                 <RubyText text={t(last ? "seikatsu.done" : "hud.next")} />
               </button>
             )}
@@ -560,7 +558,6 @@ function NumberStep({
           onClick={check}
           data-testid="seikatsu-number-check"
         >
-          <BtnIcon name="check" />
           <RubyText text={t("seikatsu.check")} />
         </button>
       )}
@@ -654,7 +651,6 @@ function FormStep({
             onClick={() => void check()}
             data-testid="seikatsu-send"
           >
-            <BtnIcon name="check" />
             <RubyText text={t("seikatsu.check")} />
           </button>
         </div>

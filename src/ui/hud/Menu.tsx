@@ -1,4 +1,3 @@
-import { BtnIcon } from "@/ui/BtnIcon";
 import { LoadingStrip } from "@/ui/LoadingMeter";
 import { useState } from "react";
 import { useLocation } from "wouter";
@@ -154,7 +153,6 @@ export function Menu({
                     disabled={skipPending}
                     onClick={() => void skipExperience()}
                   >
-                    <BtnIcon name={skip === "later" ? "clock" : "next"} />
                     <RubyText
                       text={t(skip === "later" ? "experience.later" : "experience.rainSkip")}
                     />

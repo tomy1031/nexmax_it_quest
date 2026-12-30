@@ -297,7 +297,6 @@ function ListeningRun({ file, onDone }: { file: ListeningFile; onDone: () => voi
                 }}
                 data-testid="listen-start"
               >
-                <BtnIcon name="play" />
                 <RubyText text={t(inputs.length ? "listen.resume" : "listen.start")} />
               </button>
             </div>
@@ -607,7 +606,6 @@ function MemoCard(props: {
           data-testid="listen-input"
         />
         <button type="submit" className="btn btn-primary px-4 py-2" data-testid="listen-submit">
-          <BtnIcon name="good" />
           <RubyText text={t("listen.submit")} />
         </button>
         {floats.map((f) => (
@@ -698,7 +696,6 @@ function MemoCard(props: {
           title={hintOk ? undefined : t("listen.hintLocked")}
           data-testid="listen-hint"
         >
-          <BtnIcon name="hint" />
           <RubyText text={t("listen.hint")} />
         </button>
         {hintText ? (
@@ -724,7 +721,7 @@ function MemoCard(props: {
           onClick={props.onReview}
           data-testid="listen-review"
         >
-          <RubyText text={t("listen.toReview")} /> <BtnIcon name="next" end />
+          <RubyText text={t("listen.toReview")} />
         </button>
       </div>
     </section>
@@ -1006,7 +1003,6 @@ function ReviewCard({
           onClick={() => onGo(line - 1)}
           data-testid="listen-review-back"
         >
-          <BtnIcon name="back" />
           <RubyText text={t("listen.back")} />
         </button>
         <button
@@ -1016,7 +1012,7 @@ function ReviewCard({
           onClick={() => onGo(line + 1)}
           data-testid="listen-review-forward"
         >
-          <RubyText text={t("listen.forward")} /> <BtnIcon name="next" end />
+          <RubyText text={t("listen.forward")} />
         </button>
         <button
           type="button"
@@ -1034,7 +1030,7 @@ function ReviewCard({
           onClick={onNext}
           data-testid="listen-to-works"
         >
-          <RubyText text={t("listen.toWorks")} /> <BtnIcon name="next" end />
+          <RubyText text={t("listen.toWorks")} />
         </button>
       </div>
     </section>
@@ -1073,12 +1069,10 @@ export function VoiceError({
             className="btn btn-primary min-h-11 px-4 text-base"
             onClick={onSettings}
           >
-            <BtnIcon name="gear" />
             <RubyText text={t("talk.openSettings")} />
           </button>
         )}
         <button type="button" className="btn btn-primary min-h-11 px-4 text-base" onClick={onRetry}>
-          <BtnIcon name="again" />
           <RubyText text={t("listen.retry")} />
         </button>
         {browserVoice && (
@@ -1088,7 +1082,6 @@ export function VoiceError({
           </button>
         )}
         <button type="button" className="btn btn-coral min-h-11 px-4 text-base" onClick={onLeave}>
-          <BtnIcon name="leave" />
           <RubyText text={t("talk.leave")} />
         </button>
       </div>
@@ -1285,7 +1278,7 @@ function MatchWork({
           onClick={onNext}
           data-testid="work-next"
         >
-          <RubyText text={t("hud.next")} /> <BtnIcon name="next" end />
+          <RubyText text={t("hud.next")} />
         </button>
       </div>
     </div>
@@ -1375,7 +1368,7 @@ function SituationWork({
             }}
             data-testid="work-next"
           >
-            <RubyText text={t("hud.next")} /> <BtnIcon name="next" end />
+            <RubyText text={t("hud.next")} />
           </button>
         </div>
       </div>
@@ -1471,7 +1464,7 @@ function SortWork({
           onClick={onNext}
           data-testid="work-next"
         >
-          <RubyText text={t("hud.next")} /> <BtnIcon name="next" end />
+          <RubyText text={t("hud.next")} />
         </button>
       </div>
     </div>

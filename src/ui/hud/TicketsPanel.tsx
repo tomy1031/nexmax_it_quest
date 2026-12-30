@@ -327,7 +327,6 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
               onClick={() => setOpenNo(null)}
               data-testid="ticket-back"
             >
-              <BtnIcon name="back" />
               <RubyText text={t("ticket.back")} />
             </button>
             <h3 className="text-2xl leading-[1.9] font-black">
@@ -624,7 +623,6 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
             data-testid="ticket-done"
           >
             <RubyText text={t("ticket.next")} />
-            <BtnIcon name="next" end />
           </button>
         </footer>
       )}

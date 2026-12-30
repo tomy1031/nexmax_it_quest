@@ -447,7 +447,7 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
           }}
           data-testid={`miseru-next-${next}`}
         >
-          <RubyText text={UI.next} /> <BtnIcon name="next" end />
+          <RubyText text={UI.next} />
         </button>
       )}
 
@@ -540,7 +540,7 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
                     }}
                     data-testid="miseru-undo"
                   >
-                    <BtnIcon name="back" /> <RubyText text={UI.undo} />
+                    <RubyText text={UI.undo} />
                   </button>
                 )}
               </div>

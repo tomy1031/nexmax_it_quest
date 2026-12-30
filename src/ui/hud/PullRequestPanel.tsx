@@ -14,7 +14,6 @@ import {
 import { useGame, useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { fixedIssueNo, hitsReject, judgeTicketComment, useMyIssues } from "@/lib/tickets";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 import {
   GhBranches,
@@ -503,7 +502,6 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
             data-testid="pr-done"
           >
             <RubyText text={t("ticket.next")} />
-            <BtnIcon name="next" end />
           </button>
         </footer>
       )}

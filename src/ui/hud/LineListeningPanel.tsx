@@ -517,7 +517,6 @@ function WholeRun({
                 }}
                 data-testid="lines-start"
               >
-                <BtnIcon name="play" />
                 <RubyText text={t(resume ? "listen.resume" : "listen.start")} />
               </button>
             </div>
@@ -595,7 +594,6 @@ function WholeRun({
                   }}
                   data-testid="lines-aim"
                 >
-                  <BtnIcon name="medal" />
                   <RubyText text={t("lines.aim100")} />
                 </button>
               )}
@@ -605,7 +603,6 @@ function WholeRun({
                 onClick={finish}
                 data-testid="lines-finish-close"
               >
-                <BtnIcon name="flag" />
                 <RubyText text={t("lines.finish")} />
               </button>
             </div>
@@ -803,7 +800,6 @@ function WholeRun({
                 onClick={toQuestions}
                 data-testid="lines-to-questions"
               >
-                <BtnIcon name={done ? "flag" : "next"} />
                 <RubyText text={t(done ? "lines.toFinish" : "lines.toQuestions")} />
               </button>
             </div>
@@ -1065,7 +1061,6 @@ function HearBox({
           data-testid="lines-input"
         />
         <button type="submit" className="btn btn-primary px-4 py-2" data-testid="lines-submit">
-          <BtnIcon name="good" />
           <RubyText text={t("listen.submit")} />
         </button>
       </form>
@@ -1151,7 +1146,6 @@ function HearBox({
           onClick={pressHint}
           data-testid="lines-hint"
         >
-          <BtnIcon name="hint" />
           <RubyText text={t("listen.hint")} />
         </button>
         {hintText ? (
@@ -1167,7 +1161,6 @@ function HearBox({
             aria-expanded={keyOpen}
             data-testid="lines-key-open"
           >
-            <BtnIcon name="key" />
             <RubyText text={t("lines.key")} />
           </button>
         )}
@@ -1231,7 +1224,6 @@ function KeyBox({ onOk }: { onOk: () => void }) {
           disabled={busy}
           data-testid="lines-key-submit"
         >
-          <BtnIcon name="key" />
           <RubyText text={t("lines.keyOpen")} />
         </button>
       </div>
@@ -1382,7 +1374,7 @@ function QuestionStep({
               onClick={onNext}
               data-testid="lines-next"
             >
-              <RubyText text={t("lines.next")} /> <BtnIcon name="next" end />
+              <RubyText text={t("lines.next")} />
             </button>
           </div>
         </>
@@ -1501,7 +1493,7 @@ function ActionStep({
             onClick={onNext}
             data-testid="lines-next"
           >
-            <RubyText text={t("lines.next")} /> <BtnIcon name="next" end />
+            <RubyText text={t("lines.next")} />
           </button>
         </div>
       )}

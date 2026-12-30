@@ -207,7 +207,6 @@ export function BugDeskPanel({
                 onClick={onFinishStage}
                 data-testid="tester-finish-stage"
               >
-                <BtnIcon name="flag" />
                 <RubyText text={t("tester.finishStage")} />
               </button>
             )}
@@ -217,7 +216,6 @@ export function BugDeskPanel({
               onClick={onClose}
               data-testid="tester-desk-close"
             >
-              <BtnIcon name="leave" />
               <RubyText text={t("tester.backToOffice")} />
             </button>
           </div>
@@ -342,7 +340,7 @@ export function BugDeskPanel({
                   onClick={() => setIframeKey((n) => n + 1)}
                   data-testid="bug-reset-btn"
                 >
-                  <BtnIcon name="again" />↺ <RubyText text={t("tester.resetSite")} />
+                  ↺ <RubyText text={t("tester.resetSite")} />
                 </button>
                 <button
                   type="button"
@@ -350,7 +348,7 @@ export function BugDeskPanel({
                   onClick={() => setWriting((v) => !v)}
                   data-testid="bug-write-toggle"
                 >
-                  <BtnIcon name={writing ? "laptop" : "pencil"} />
+                  <BtnIcon name={writing ? undefined : "pencil"} />
                   <RubyText text={t(writing ? "tester.siteFull" : "tester.writeReport")} />
                 </button>
               </div>
@@ -422,7 +420,6 @@ export function BugDeskPanel({
                   onClick={() => update("where", task.screen)}
                   data-testid="bug-fill-screen"
                 >
-                  <BtnIcon name="pencil" />
                   <RubyText text={t("tester.fillScreen")} />
                 </button>
               </div>

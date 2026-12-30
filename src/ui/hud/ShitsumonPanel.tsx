@@ -145,7 +145,7 @@ function StuckBox({ models, onSkip }: { models: string[]; onSkip: () => void }) 
           onClick={onSkip}
           data-testid="shitsumon-stuck-skip"
         >
-          <RubyText text={t("talk.stuck.skip")} /> <BtnIcon name="next" end />
+          <RubyText text={t("talk.stuck.skip")} />
         </button>
       </div>
     </div>
@@ -572,7 +572,6 @@ function TermStep({
               data-testid="shitsumon-next"
             >
               <RubyText text={t("hud.next")} />
-              <BtnIcon name="next" end />
             </button>
           )}
         </>
@@ -1039,7 +1038,6 @@ function WriteStep({
               data-testid="shitsumon-next"
             >
               <RubyText text={t("hud.next")} />
-              <BtnIcon name="next" end />
             </button>
           ) : (
             <button
@@ -1135,7 +1133,6 @@ function WriteStep({
                           onClick={() => paste(f.id)}
                           data-testid={`shitsumon-paste-${f.id}`}
                         >
-                          <BtnIcon name="copy" />
                           <RubyText text={t("shitsumon.paste")} />
                         </button>
                       )}
@@ -1360,7 +1357,6 @@ function FreeAskStep({ task, onDone }: { task: ShitsumonTask; onDone: () => void
               data-testid="shitsumon-next"
             >
               <RubyText text={t("hud.next")} />
-              <BtnIcon name="next" end />
             </button>
           ) : (
             <button
@@ -1424,7 +1420,6 @@ function FreeAskStep({ task, onDone }: { task: ShitsumonTask; onDone: () => void
                   onClick={paste}
                   data-testid="shitsumon-paste-free"
                 >
-                  <BtnIcon name="copy" />
                   <RubyText text={t("shitsumon.paste")} />
                 </button>
               )}
@@ -1703,7 +1698,6 @@ function SpecAskStep({ task, onDone }: { task: ShitsumonSpecTask; onDone: () => 
             data-testid="shitsumon-next"
           >
             <RubyText text={t("hud.next")} />
-            <BtnIcon name="next" end />
           </button>
         ) : (
           <button

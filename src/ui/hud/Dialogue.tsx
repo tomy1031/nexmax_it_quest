@@ -6,7 +6,6 @@ import { useGame } from "@/lib/store";
 import { fill, t, type UiKey } from "@/lib/t";
 import { useAppSettings } from "@/lib/app-settings";
 import { usePlay } from "@/stages/play-store";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
@@ -172,7 +171,6 @@ export function Dialogue({
               }}
               data-testid="dialogue-back"
             >
-              <BtnIcon name="again" />
               <RubyText text={t("hud.back")} />
             </button>
           ) : null}
@@ -190,7 +188,6 @@ export function Dialogue({
             data-testid="dialogue-next"
           >
             <RubyText text={t("hud.next")} />
-            <BtnIcon name="next" end />
           </button>
         </span>
       </div>

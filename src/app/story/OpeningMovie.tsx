@@ -3,7 +3,6 @@ import type { OpeningMovieDef } from "@/app/story/story-data";
 import type { MovieData } from "@/content/schema";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 
 const BASE = import.meta.env.BASE_URL;
@@ -166,7 +165,6 @@ export function OpeningMovie({ movie, onDone }: { movie: OpeningMovieDef; onDone
                 data-testid="story-movie-next"
               >
                 <RubyText text={t("story.next")} />
-                <BtnIcon name="next" end />
               </button>
             </div>
           </div>

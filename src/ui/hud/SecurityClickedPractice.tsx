@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { checkClickedMailPractice } from "@/lib/security-click-practice";
 import { t } from "@/lib/t";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 
@@ -83,7 +82,6 @@ export function SecurityClickedPractice() {
             disabled={!draft.what.trim() && !draft.when.trim()}
             data-testid="sec-clicked-check"
           >
-            <BtnIcon name="check" />
             <RubyText text={t("sec.clicked.check")} />
           </button>
         )}
@@ -120,7 +118,6 @@ export function SecurityClickedPractice() {
               onClick={() => setHandedOver(true)}
               data-testid="sec-clicked-handoff"
             >
-              <BtnIcon name="send" />
               <RubyText text={t("sec.clicked.handoff")} />
             </button>
           )}

@@ -122,7 +122,6 @@ export function KnowButtons({ know, onMark }: { know?: boolean; onMark: (know: b
           data-testid="word-card-know"
         >
           <span className="inline-flex items-center gap-1.5">
-            <BtnIcon name="smile" className="narrow:-ml-1 ml-0" />
             <RubyText text={t("word.know")} />
           </span>
           <span lang="en" className="text-xs font-bold opacity-95">
@@ -137,7 +136,6 @@ export function KnowButtons({ know, onMark }: { know?: boolean; onMark: (know: b
           data-testid="word-card-dontknow"
         >
           <span className="inline-flex items-center gap-1.5">
-            <BtnIcon name="question" className="narrow:-ml-1 ml-0" />
             <RubyText text={t("word.dontKnow")} />
           </span>
           <span lang="en" className="text-xs font-bold opacity-95">
@@ -303,7 +301,6 @@ function WordHintsBody({ word, ok }: { word: WordEntry; ok?: boolean }) {
                       aria-expanded={showUsedEn}
                       data-testid="word-used-en-btn"
                     >
-                      <BtnIcon name="eyes" />
                       <RubyText text={t(showUsedEn ? "word.hideEn" : "word.showEn")} />
                       <span lang="en" className="text-[11px] opacity-90">
                         (English)
@@ -349,7 +346,6 @@ function WordHintsBody({ word, ok }: { word: WordEntry; ok?: boolean }) {
                       aria-expanded={showExampleEn}
                       data-testid="word-example-en-btn"
                     >
-                      <BtnIcon name="eyes" />
                       <RubyText text={t(showExampleEn ? "word.hideEn" : "word.showEn")} />
                       <span lang="en" className="text-[11px] opacity-90">
                         (English)

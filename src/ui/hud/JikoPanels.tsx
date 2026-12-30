@@ -208,7 +208,6 @@ function JikoListen({ onDone, onOpenTime }: { onDone: () => void; onOpenTime?: (
                 onClick={onOpenTime}
                 data-testid="jiko-listen-open-time"
               >
-                <BtnIcon name="smile" />
                 <RubyText text={t("jiko.open")} />
               </button>
             </div>
@@ -264,7 +263,6 @@ function JikoListen({ onDone, onOpenTime }: { onDone: () => void; onOpenTime?: (
             data-testid="jiko-listen-skip"
           >
             <RubyText text={t("jiko.listenSkip")} />
-            <BtnIcon name="next" end />
           </button>
         </footer>
       </div>
@@ -372,7 +370,7 @@ function Speaker({ live }: { live: JikoLive }) {
             }}
             data-testid="jiko-listen-send"
           >
-            <BtnIcon name={sent ? "good" : "send"} />
+            <BtnIcon name={sent ? undefined : "send"} />
             <RubyText text={t(sent ? "jiko.listenSent" : "jiko.listenSend")} />
           </button>
         </div>

@@ -15,11 +15,11 @@ import {
 import { t, type UiKey } from "@/lib/t";
 import { wordById } from "@/lib/words";
 import { hintTargetOf, playActions, usePlay } from "@/stages/play-store";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
+import { IconBulb } from "@/ui/icons";
 
 /** ヒントの 色（こはく色。docs/design/12_1日目の流れ.md §7-1）。 */
 const AMBER = "var(--c-mustard)";
@@ -117,7 +117,12 @@ export function HintLadder({ ladder, className = "" }: { ladder: Ladder; classNa
             }}
             aria-hidden
           >
-            <BtnIcon name="hint" className="bi-only" />
+            <span
+              className="grid h-6 w-6 place-items-center rounded-full"
+              style={{ background: AMBER }}
+            >
+              <IconBulb className="h-4 w-4" />
+            </span>
           </span>
           <RubyText text={t("hud.hint")} />
           <span className="ml-1 flex gap-1" aria-hidden>

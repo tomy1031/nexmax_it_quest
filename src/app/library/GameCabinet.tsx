@@ -3,7 +3,6 @@ import { GameHostContext, type GameHost } from "@/app/library/game-host";
 import type { LibraryGame } from "@/app/library/games";
 import { useKuukiDone } from "@/lib/library-kuuki";
 import { t } from "@/lib/t";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { IconCheck } from "@/ui/icons";
 import { LoadingMeter } from "@/ui/LoadingMeter";
 import { RubyText } from "@/ui/RubyText";
@@ -155,7 +154,6 @@ export function GameCabinet({
                     onClick={onQuit}
                     data-testid="cabinet-confirm-quit"
                   >
-                    <BtnIcon name="close" />
                     <RubyText text={t("library.cabinet.quit")} />
                   </button>
                   <button
@@ -164,7 +162,6 @@ export function GameCabinet({
                     onClick={() => setConfirm(false)}
                     data-testid="cabinet-confirm-stay"
                   >
-                    <BtnIcon name="play" />
                     <RubyText text={t("library.cabinet.stay")} />
                   </button>
                 </div>

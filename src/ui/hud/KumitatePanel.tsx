@@ -325,7 +325,6 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
                   disabled={!full || running || done}
                   data-testid="kumitate-run"
                 >
-                  <BtnIcon name="play" />
                   <RubyText text={t("kumitate.run")} />
                 </button>
               </div>
@@ -445,7 +444,6 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
               onClick={onDone}
               data-testid="kumitate-next"
             >
-              <BtnIcon name={mode === "kizuku" ? "again" : "next"} />
               <RubyText text={t(mode === "kizuku" ? "kumitate.reread" : "kumitate.next")} />
             </button>
           )}

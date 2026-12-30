@@ -203,7 +203,6 @@ export function RedeliverPanel({ onDone }: { onDone: () => void }) {
               disabled={date === null && slot === null}
               data-testid="rd-check"
             >
-              <BtnIcon name="check" />
               <RubyText text={t("rd.check")} />
             </button>
           )}
@@ -215,7 +214,6 @@ export function RedeliverPanel({ onDone }: { onDone: () => void }) {
                 onClick={() => setStep("form")}
                 data-testid="rd-back"
               >
-                <BtnIcon name="back" />
                 <RubyText text={t("rd.back")} />
               </button>
               <button
@@ -241,7 +239,6 @@ export function RedeliverPanel({ onDone }: { onDone: () => void }) {
               onClick={onDone}
               data-testid="rd-close"
             >
-              <BtnIcon name="close" />
               <RubyText text={t("rd.close")} />
             </button>
           )}

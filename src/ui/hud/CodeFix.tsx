@@ -5,7 +5,6 @@ import { playSfx } from "@/lib/audio";
 import { fileOf, judgeConstFix, type CodeVerdict } from "@/lib/code-fix";
 import { t } from "@/lib/t";
 import { TALK_STUCK_AFTER } from "@/lib/talk-feedback";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { StuckModel } from "@/ui/hud/StuckModel";
 import { RubyText } from "@/ui/RubyText";
 import { EmojiPic } from "@/ui/EmojiPic";
@@ -131,7 +130,6 @@ export function CodeFix({ pull, onPush }: { pull: MyPull; onPush: (source: strin
             onClick={() => setTips((n) => n + 1)}
             data-testid="mypr-code-tip"
           >
-            <BtnIcon name="hint" />
             <RubyText text={t("shitsumon.tip")} />
           </button>
         )}

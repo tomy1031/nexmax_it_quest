@@ -373,7 +373,6 @@ function ExampleSheet({ onDone }: { onDone: () => void }) {
             }}
             data-testid="sheet-example-done"
           >
-            <BtnIcon name="good" />
             <RubyText text={t("sheet.exampleDone")} />
           </button>
         ) : (
@@ -386,7 +385,7 @@ function ExampleSheet({ onDone }: { onDone: () => void }) {
             }}
             data-testid="sheet-example-next"
           >
-            <RubyText text={t("sheet.next")} /> <BtnIcon name="next" end />
+            <RubyText text={t("sheet.next")} />
           </button>
         )}
       </footer>
@@ -606,7 +605,7 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
                   }}
                   data-testid="sheet-stuck-skip"
                 >
-                  <RubyText text={t("talk.stuck.skip")} /> <BtnIcon name="next" end />
+                  <RubyText text={t("talk.stuck.skip")} />
                 </button>
               </div>
             )}
@@ -637,7 +636,6 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
             onClick={() => go(step - 1)}
             data-testid="sheet-back"
           >
-            <BtnIcon name="back" />
             <RubyText text={t("sheet.back")} />
           </button>
         )}
@@ -654,7 +652,6 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
             }
             data-testid="sheet-check"
           >
-            <BtnIcon name="check" />
             <RubyText text={checking ? t("sheet.checking") : t("sheet.check")} />
           </button>
         )}
@@ -665,7 +662,7 @@ function WriteSheet({ onDone }: { onDone: () => void }) {
             onClick={() => go(step + 1)}
             data-testid="sheet-next"
           >
-            <RubyText text={t("sheet.next")} /> <BtnIcon name="next" end />
+            <RubyText text={t("sheet.next")} />
           </button>
         )}
         {step === 4 && (
@@ -757,7 +754,7 @@ function GenbaSheet({ id, onDone }: { id: string; onDone: () => void }) {
           onClick={submit}
           data-testid="sheet-genba-done"
         >
-          <RubyText text={t("sheet.next")} /> <BtnIcon name="next" end />
+          <RubyText text={t("sheet.next")} />
         </button>
       </footer>
     </>
@@ -958,7 +955,6 @@ function CustomSkills({
           disabled={!ok}
           data-testid="sheet-custom-add"
         >
-          <BtnIcon name="plus" />
           <RubyText text={t("sheet.customAdd")} />
         </button>
       </div>

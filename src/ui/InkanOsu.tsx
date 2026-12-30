@@ -232,7 +232,6 @@ export function InkanOsu({
             data-testid="inkan-done"
           >
             <RubyText text={t("inkan.next")} />
-            <BtnIcon name="next" end />
           </button>
         )}
       </div>

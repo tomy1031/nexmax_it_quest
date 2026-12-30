@@ -113,7 +113,7 @@ function SaiyoMiru({ onDone }: { onDone: () => void }) {
               onClick={() => setObo(false)}
               data-testid="kokai-obo-close"
             >
-              <BtnIcon name="close" /> <RubyText text={M.obo.close} />
+              <RubyText text={M.obo.close} />
             </button>
           </div>
         )}

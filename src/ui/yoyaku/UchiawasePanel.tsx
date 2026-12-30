@@ -28,7 +28,6 @@ import {
   useZoom,
 } from "@/lib/yoyaku-store";
 import { t } from "@/lib/t";
-import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { HINT_ROW } from "@/ui/miseru/hint-row";
@@ -239,7 +238,7 @@ function Kiku({ onDone }: { onDone: () => void }) {
           data-testid="uchiawase-owaru"
           data-ready={ready}
         >
-          <BtnIcon name="good" /> <RubyText text={UI.owaru} />
+          <RubyText text={UI.owaru} />
         </button>
       )}
     </ZoomDock>
@@ -351,7 +350,7 @@ function Iken({ onDone }: { onDone: () => void }) {
               onClick={() => setRei((x) => !x)}
               data-testid="uchiawase-rei"
             >
-              <BtnIcon name="eyes" /> <RubyText text={UI.kangaeTitle} />
+              <RubyText text={UI.kangaeTitle} />
             </button>
           )}
           {rei && (
@@ -440,7 +439,7 @@ function Owari({ onDone }: { onDone: () => void }) {
             onClick={shime}
             data-testid="uchiawase-owaru"
           >
-            <BtnIcon name="good" /> <RubyText text={OWARI.hoka.button} />
+            <RubyText text={OWARI.hoka.button} />
           </button>
         </>
       )}

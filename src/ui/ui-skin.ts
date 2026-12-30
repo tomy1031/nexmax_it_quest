@@ -4,7 +4,7 @@ import { useSettings } from "@/lib/store";
  * 画面 全体の 見た目の 下じたく（src/styles/app.css が 使う 変数と 印）。読みこむだけで 1回 動く。
  * - --ui-emoji-1〜5: 絵文字の 代わりの 絵の 表（src/ui/EmojiPic.tsx）。読みこめた ときだけ data-emoji を 付ける
  *   （読みこめない ときは、もとの 絵文字が そのまま 出る）。
- * - --ui-btn-icons: ボタンの カラーアイコンの 表（src/ui/BtnIcon.tsx）。
+ * - --ui-btn-icons: ボタンの アイコンの 表（src/ui/BtnIcon.tsx）。
  * - data-quality="low": 画質「かるい」。地の 模様・はずむ 動きを 止める。
  */
 const BASE = import.meta.env.BASE_URL;

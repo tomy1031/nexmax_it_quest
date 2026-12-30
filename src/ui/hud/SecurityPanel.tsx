@@ -241,7 +241,6 @@ function LockStep({ onDone }: { onDone: () => void }) {
             data-testid="sec-lock-next"
           >
             <RubyText text={t("hud.next")} />
-            <BtnIcon name="next" end />
           </button>
         </>
       }
@@ -544,7 +543,6 @@ function InboxStep({
             data-testid="sec-inbox-next"
           >
             <RubyText text={t("hud.next")} />
-            <BtnIcon name="next" end />
           </button>
         </>
       }
@@ -842,7 +840,6 @@ function ReportStep({ onDone }: { onDone: () => void }) {
               onClick={() => setPracticeOpen(false)}
               data-testid="sec-clicked-back"
             >
-              <BtnIcon name="back" />
               <RubyText text={t("sec.clicked.back")} />
             </button>
             <button
@@ -852,7 +849,6 @@ function ReportStep({ onDone }: { onDone: () => void }) {
               data-testid="sec-clicked-next"
             >
               <RubyText text={t("hud.next")} />
-              <BtnIcon name="next" end />
             </button>
           </>
         }
@@ -907,7 +903,6 @@ function ReportStep({ onDone }: { onDone: () => void }) {
               data-testid="sec-report-next"
             >
               <RubyText text={t("hud.next")} />
-              <BtnIcon name="next" end />
             </button>
           ) : (
             <button
@@ -948,7 +943,6 @@ function ReportStep({ onDone }: { onDone: () => void }) {
             onClick={copy}
             data-testid="sec-copy"
           >
-            <BtnIcon name={copied ? "good" : "copy"} />
             <RubyText text={copied ? t("sec.report.copied") : t("sec.report.copy")} />
           </button>
           <p className="text-sm leading-[1.9] font-bold text-[#6b5a4a]">
@@ -1017,7 +1011,6 @@ function ReportStep({ onDone }: { onDone: () => void }) {
             onClick={() => setPracticeOpen(true)}
             data-testid="sec-clicked-open"
           >
-            <BtnIcon name="play" />
             <RubyText text={t("sec.clicked.open")} />
           </button>
           <span className="font-bold">
@@ -1109,7 +1102,6 @@ function WriteRow({
               onClick={paste}
               data-testid={`sec-paste-${field.id}`}
             >
-              <BtnIcon name="copy" />
               <RubyText text={t("shitsumon.paste")} />
             </button>
           )}
@@ -1220,7 +1212,6 @@ function PasswordStep({ onDone }: { onDone: () => void }) {
               data-testid="sec-pw-next"
             >
               <RubyText text={t("hud.next")} />
-              <BtnIcon name="next" end />
             </button>
           ) : (
             <button
@@ -1401,7 +1392,6 @@ function CodeStep({ onDone }: { onDone: () => void }) {
               data-testid="sec-code-next"
             >
               <RubyText text={t("hud.next")} />
-              <BtnIcon name="next" end />
             </button>
           ) : (
             <button
@@ -1482,7 +1472,6 @@ function YamadaStep({ onDone }: { onDone: () => void }) {
             data-testid="sec-yamada-next"
           >
             <RubyText text={t("hud.next")} />
-            <BtnIcon name="next" end />
           </button>
         </>
       }
@@ -1614,7 +1603,6 @@ function PromiseStep({ later = false, onDone }: { later?: boolean; onDone: () =>
               data-testid="sec-promise-next"
             >
               <RubyText text={t("hud.next")} />
-              <BtnIcon name="next" end />
             </button>
           ) : (
             <button
@@ -1624,7 +1612,6 @@ function PromiseStep({ later = false, onDone }: { later?: boolean; onDone: () =>
               onClick={() => void check()}
               data-testid="sec-promise-send"
             >
-              <BtnIcon name="good" />
               <RubyText text={t("sec.promise.send")} />
             </button>
           )}

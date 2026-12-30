@@ -9,9 +9,10 @@ import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { KANJI } from "@/lib/text/furigana";
 import { useView } from "@/lib/viewport";
-import { BtnIcon } from "@/ui/BtnIcon";
+import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 import { LoadingStrip } from "@/ui/LoadingMeter";
+import { IconBookOpen, IconGearSolid, IconPlay } from "@/ui/icons";
 
 /**
  * タイトル。tomy さんの新しいタイトル画像（1672×941）を背景にし、添付されたどう森ふうボタンのイメージに合わせて
@@ -162,9 +163,14 @@ export function TitleScreen() {
       aria-describedby={notice ? "title-next-note" : undefined}
       aria-busy={needsLogin && (checking || opening)}
     >
-      <span className="flex shrink-0" style={{ fontSize: px(24) }}>
-        <BtnIcon name="play" className="bi-only" />
-      </span>
+      <IconPlay
+        className="shrink-0"
+        style={{
+          width: px(30),
+          height: px(30),
+          marginRight: px(4),
+        }}
+      />
       <span style={{ fontSize: px(27), letterSpacing: "0.02em" }}>
         <RubyText
           text={
@@ -218,7 +224,7 @@ export function TitleScreen() {
     <TitleButton
       at={at}
       narrow={narrow}
-      icon={<BtnIcon name="book" className="bi-only" />}
+      icon={<IconBookOpen style={{ width: px(32), height: px(32) }} />}
       label={t("title.story")}
       onClick={() => navigate("/story")}
       testId="title-story"
@@ -229,7 +235,7 @@ export function TitleScreen() {
     <TitleButton
       at={at}
       narrow={narrow}
-      icon={<BtnIcon name="gear" className="bi-only" />}
+      icon={<IconGearSolid style={{ width: px(32), height: px(32) }} />}
       label={t("title.settings")}
       onClick={() => navigate("/settings")}
       highlight={!ready && !needsLogin}
@@ -388,7 +394,7 @@ export function TitleScreen() {
           onClick={() => navigate("/library?from=/")}
           data-testid="title-library"
         >
-          <BtnIcon name="book" />
+          <EmojiPic ch="📚" className="text-lg" />
           <RubyText text={t("library.entry")} />
         </button>
       )}

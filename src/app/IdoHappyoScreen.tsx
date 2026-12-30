@@ -137,7 +137,6 @@ export default function IdoHappyoScreen() {
             onClick={() => navigate("/stages")}
             data-testid="team-happyo-back"
           >
-            <BtnIcon name="back" />
             <RubyText text={t("teamHappyo.back")} />
           </button>
           <button
@@ -155,7 +154,6 @@ export default function IdoHappyoScreen() {
             onClick={() => file.current?.click()}
             data-testid="team-happyo-load"
           >
-            <BtnIcon name="folder" />
             <RubyText text={t("idoTeam.import")} />
           </button>
           <input
@@ -177,7 +175,7 @@ export default function IdoHappyoScreen() {
               onClick={start}
               data-testid="team-happyo-start"
             >
-              <BtnIcon name="play" />
+              <BtnIcon name="stage" />
               <RubyText text={t("teamHappyo.start")} />
             </button>
           )}
@@ -257,7 +255,6 @@ function Slides({ plan, onEnd }: { plan: HappyoPlan; onEnd: () => void }) {
       </section>
       <footer className="tall:gap-2 tall:px-3 flex flex-wrap items-center gap-3 bg-[var(--paper)] px-6 py-3 shadow-[0_-4px_14px_rgba(84,66,130,0.12)]">
         <button type="button" className="btn btn-sub" onClick={onEnd} data-testid="team-slides-end">
-          <BtnIcon name="flag" />
           <RubyText text={t("teamHappyo.end")} />
         </button>
         <button
@@ -267,7 +264,6 @@ function Slides({ plan, onEnd }: { plan: HappyoPlan; onEnd: () => void }) {
           onClick={() => setRun((r) => !r)}
           data-testid="team-clock-toggle"
         >
-          <BtnIcon name={left === 0 ? "clock" : run ? "stop" : "clock"} />
           <RubyText
             text={t(
               left === 0
@@ -286,7 +282,6 @@ function Slides({ plan, onEnd }: { plan: HappyoPlan; onEnd: () => void }) {
             onClick={() => setText((v) => !v)}
             data-testid="team-text-toggle"
           >
-            <BtnIcon name="eyes" />
             <RubyText text={t(text ? "teamHappyo.hideText" : "teamHappyo.showText")} />
           </button>
         )}
@@ -300,7 +295,6 @@ function Slides({ plan, onEnd }: { plan: HappyoPlan; onEnd: () => void }) {
           onClick={() => move(-1)}
           data-testid="team-slide-prev"
         >
-          <BtnIcon name="back" />
           <RubyText text={t("teamHappyo.prev")} />
         </button>
         <button
@@ -310,7 +304,7 @@ function Slides({ plan, onEnd }: { plan: HappyoPlan; onEnd: () => void }) {
           onClick={() => move(1)}
           data-testid="team-slide-next"
         >
-          <RubyText text={t("teamHappyo.next")} /> <BtnIcon name="next" end />
+          <RubyText text={t("teamHappyo.next")} />
         </button>
       </footer>
     </main>

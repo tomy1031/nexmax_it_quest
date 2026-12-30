@@ -596,7 +596,7 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
               onClick={onDone}
               data-testid="call-done"
             >
-              <BtnIcon name={call.hangup ? "phone" : "next"} />
+              <BtnIcon name={call.hangup ? "phone" : undefined} />
               <RubyText text={call.hangup?.button ?? t("hud.next")} />
             </button>
           </div>
@@ -631,7 +631,6 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
                     onClick={showText}
                     data-testid="call-show-text"
                   >
-                    <BtnIcon name="eyes" />
                     <RubyText text={t("denwaAdv.showText")} />
                   </button>
                 )}

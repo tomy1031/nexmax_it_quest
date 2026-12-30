@@ -134,7 +134,6 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
                 onClick={() => setHint(true)}
                 data-testid="report-hint"
               >
-                <BtnIcon name="hint" />
                 <RubyText text={t("report.delayHint")} />
               </button>
             ) : (
@@ -179,7 +178,6 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
             onClick={onDone}
             data-testid="report-close"
           >
-            <BtnIcon name="close" />
             <RubyText text={t("hud.close")} />
           </button>
         ) : (

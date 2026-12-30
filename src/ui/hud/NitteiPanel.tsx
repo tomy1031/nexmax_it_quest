@@ -93,7 +93,6 @@ function NextButton({ onDone, disabled = false }: { onDone: () => void; disabled
       data-testid="nittei-next"
     >
       <RubyText text={t("hud.next")} />
-      <BtnIcon name="next" end />
     </button>
   );
 }
@@ -232,7 +231,6 @@ function Sample({ task, year, onDone }: { task: NitteiTask; year: number; onDone
                       onClick={() => playActions.openWhy(p.why!)}
                       data-testid={`nittei-why-${p.part}`}
                     >
-                      <BtnIcon name="question" />
                       <RubyText text={t("nittei.why")} />
                     </button>
                   )}
