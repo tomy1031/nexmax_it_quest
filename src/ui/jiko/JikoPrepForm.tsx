@@ -250,7 +250,7 @@ function QuestionStep({
         <button
           type="button"
           aria-expanded={hint}
-          className={`btn btn-gold min-h-14 shrink-0 self-center px-5 text-lg ${hint ? "" : "ring-4 ring-[#ffe08a]"}`}
+          className={`btn btn-sub min-h-14 shrink-0 self-center px-5 text-lg ${hint ? "" : "ring-4 ring-[#ffe08a]"}`}
           onClick={() => {
             playSfx("card");
             setHint((h) => !h);

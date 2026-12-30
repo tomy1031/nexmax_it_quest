@@ -67,7 +67,7 @@ function LockCard({ lock }: { lock: NonNullable<PlayState["lock"]> }) {
             </h2>
             <button
               type="button"
-              className="btn btn-ghost px-3"
+              className="btn btn-coral px-3"
               onClick={() => setWords(false)}
               data-testid="lock-words-close"
             >
@@ -109,7 +109,7 @@ function LockCard({ lock }: { lock: NonNullable<PlayState["lock"]> }) {
             </button>
             <button
               type="button"
-              className="btn btn-sub py-2 text-lg"
+              className="btn btn-coral py-2 text-lg"
               onClick={() => navigate("/stages")}
               data-testid="lock-quit"
             >

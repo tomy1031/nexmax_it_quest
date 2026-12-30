@@ -483,7 +483,7 @@ function Cards({
       {!open && (
         <button
           type="button"
-          className="btn btn-gold self-center px-5 py-2 text-sm"
+          className="btn btn-sub self-center px-5 py-2 text-sm"
           onClick={() => setOpen(true)}
         >
           <RubyText text={t("library.reveal")} />
@@ -538,7 +538,7 @@ function Mission({
           ) : (
             <button
               type="button"
-              className="btn btn-sky self-start px-3.5 py-1.5 text-xs"
+              className="btn btn-sub self-start px-3.5 py-1.5 text-xs"
               onClick={() => setHint(true)}
             >
               <RubyText text={t("library.hint")} />

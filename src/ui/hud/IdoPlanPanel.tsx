@@ -235,32 +235,31 @@ export function PlanSheet({
 }) {
   return (
     <>
-      <nav
-        className="flex shrink-0 flex-wrap gap-2 bg-[#d6eef0] px-5 py-2"
-        aria-label={t("idoKikaku.title")}
-      >
-        {IDO_TABS.map((k, i) => {
-          const on = k === tab;
-          const ok = tabDone(plan, k, okIds, team ? undefined : IDO_STORY_NEED);
-          return (
-            <button
-              key={k}
-              type="button"
-              className="pick-card items-center gap-2 rounded-full px-4 pt-2 pb-1 text-lg disabled:bg-[#e6efe9]"
-              aria-pressed={on}
-              disabled={!onTab && !on}
-              onClick={() => onTab?.(k)}
-              data-testid={`plan-tab-${k}`}
-              data-done={ok ? "1" : "0"}
-            >
-              <span aria-hidden className="text-2xl leading-none">
-                <EmojiText text={ok ? "✅" : TAB_ICON[k]} />
-              </span>
-              <span className="tabular-nums">{i + 1}.</span>
-              <RubyText text={t(TAB_KEY[k])} />
-            </button>
-          );
-        })}
+      <nav className="shrink-0 px-5 pt-3 pb-1" aria-label={t("idoKikaku.title")}>
+        <div className="seg">
+          {IDO_TABS.map((k, i) => {
+            const on = k === tab;
+            const ok = tabDone(plan, k, okIds, team ? undefined : IDO_STORY_NEED);
+            return (
+              <button
+                key={k}
+                type="button"
+                className="gap-2! px-4! text-lg!"
+                aria-pressed={on}
+                disabled={!onTab && !on}
+                onClick={() => onTab?.(k)}
+                data-testid={`plan-tab-${k}`}
+                data-done={ok ? "1" : "0"}
+              >
+                <span aria-hidden className="text-2xl leading-none">
+                  <EmojiText text={ok ? "✅" : TAB_ICON[k]} />
+                </span>
+                <span className="tabular-nums">{i + 1}.</span>
+                <RubyText text={t(TAB_KEY[k])} />
+              </button>
+            );
+          })}
+        </div>
       </nav>
       <div className="pretty-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-4 pb-3">
         {tab === "story" && (
@@ -400,7 +399,7 @@ function StoryTab({
                 {team && (
                   <button
                     type="button"
-                    className="phone:min-h-[2.75rem] phone:min-w-[2.75rem] grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--c-brown)] text-lg font-black text-white shadow-[0_2px_0_rgb(71_53_43/0.3)]"
+                    className="close-round phone:h-11 phone:w-11 h-9 w-9 shrink-0 text-lg font-black"
                     aria-label={t("idoKikaku.removeSpot")}
                     onClick={() => setPlan((p) => withoutSpot(p, s.id))}
                     data-testid={`plan-remove-${s.id}`}

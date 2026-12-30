@@ -159,7 +159,7 @@ export function TalkInput({
           {voice.status === "live" && (
             <button
               type="button"
-              className={`flex min-h-14 items-center gap-2 rounded-full px-6 text-lg font-extrabold text-white ${mic === "talking" ? "animate-pulse bg-[#c9405a] shadow-[0_4px_0_#8f2838]" : mic === "judging" ? "bg-[#6e5648]" : "bg-[#1f7a55] shadow-[0_4px_0_#13523a]"}`}
+              className={`btn min-h-14 gap-2 px-6 text-lg ${mic === "talking" ? "btn-coral animate-pulse" : "btn-primary"}`}
               disabled={mic === "judging" || busy}
               onClick={voice.toggle}
               data-testid={`${testid}-mic`}

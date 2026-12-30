@@ -148,7 +148,7 @@ function TimeCardView() {
         )}
         <button
           type="button"
-          className={`btn btn-sky mt-2 min-h-12 px-8 text-lg transition-opacity ${ready ? "" : "opacity-0"}`}
+          className={`btn btn-primary mt-2 min-h-12 px-8 text-lg transition-opacity ${ready ? "" : "opacity-0"}`}
           disabled={!ready}
           onClick={() => playActions.advance()}
           data-testid="time-card-next"

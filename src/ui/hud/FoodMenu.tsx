@@ -167,7 +167,7 @@ export function FoodDetail({
             {canSpeak && (
               <button
                 type="button"
-                className="btn btn-sky px-4 py-1.5"
+                className="btn btn-sub px-4 py-1.5"
                 onClick={() => speakJa(food.name)}
               >
                 <EmojiPic ch="🔊" /> <RubyText text={t("hud.speak")} />
@@ -313,7 +313,7 @@ export function FoodMenuPanel({
             {canAsk && (
               <button
                 type="button"
-                className="btn btn-sky min-h-14 px-6 text-lg"
+                className="btn btn-sub min-h-14 px-6 text-lg"
                 onClick={() => ask(open)}
                 data-testid="food-ask"
               >

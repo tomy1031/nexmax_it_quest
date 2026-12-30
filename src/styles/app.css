@@ -47,19 +47,36 @@
   --paper-line: #f0dfba;
   --edge: #ffffff;
   --note: #fff0a6;
-  /* ボタンと 札（上に のせる 字は いつも 白） */
-  --c-green: #2a9f70;
-  --c-green-deep: #1d7a55;
+  /* ボタンと 札（上に のせる 字は いつも 白）。緑＝いちばん 大事・からし＝優先度が 低い・赤＝やめる/閉じる・青緑＝見出し（押せない） */
+  --c-green: #17845a;
+  --c-green-deep: #0c5f3e;
+  --c-mustard: #a57a25;
+  --c-mustard-deep: #785513;
   --c-teal: #1f7a86;
   --c-teal-deep: #155b65;
   --c-brown: #7a5b46;
   --c-brown-deep: #5a4132;
-  --c-coral: #d9566b;
-  --c-coral-deep: #ab3b50;
+  --c-coral: #cf3347;
+  --c-coral-deep: #97202f;
   --c-amber: #c2730f;
   --c-amber-deep: #93540a;
-  --c-off: #7b9188;
-  --c-off-deep: #6a8077;
+  /*
+   * 押せる 物の 決まり（2026-12-30。docs/design/34_画面の部品の一覧.md）。
+   * 押せる 物は 下に 段が ある。押せない 物は 平ら。色は 役目で 決める（下の「ボタン」）。
+   */
+  --lip: #e3cbbf;
+  --face-sub: #fffefb;
+  --rim: #fff8ec;
+  --rim-sub: #f5e5d9;
+  --face-off: #e8dfd2;
+  --ink-off: #6b5b4e;
+  --gold: #efb02c;
+  --pick: #fff1bf;
+  --under: 0 8px 13px rgb(84 66 130 / 0.18);
+  --base: 0 3px 0 var(--lip), var(--under);
+  /* 切りかえの みぞ・右上の ボタンの 台（水辺の 色） */
+  --trough: #cfe2e4;
+  --trough-deep: #a5c6ca;
   /* 丸み */
   --r-card: 1.75rem;
   --r-box: 1.25rem;
@@ -507,8 +524,8 @@ rt {
 }
 
 /*
- * ふっくらした クリームの 面。glass = 小さい 札・箱、glass-rainbow と glass-light = 画面の 上に 出る カード。
- * わく線は 引かず、白い ふちと やわらかい かげで うかせる。
+ * ふっくらした クリームの 面。glass = 小さい 札・箱（平ら）、glass-rainbow と glass-light = 画面の 上に 出る カード（下に うすい 段）。
+ * わく線は 引かず、段と やわらかい かげで うかせる。
  */
 .glass,
 .glass-rainbow,
@@ -516,8 +533,10 @@ rt {
 .game-card {
   background: var(--paper);
   color: var(--color-ink);
-  border: 4px solid var(--edge);
-  box-shadow: var(--lift);
+  border: 4px solid var(--paper);
+  box-shadow:
+    0 4px 0 var(--lip),
+    var(--lift);
 }
 .glass {
   border-width: 3px;
@@ -586,6 +605,16 @@ rt {
     font-weight: 800;
     line-height: 1.35;
   }
+  /* 押せる 札（「ぜんぶ 見る」など）は、ほかの ボタンと 同じ からし色と 段 */
+  button.tag {
+    background: var(--c-mustard);
+    box-shadow: 0 3px 0 var(--c-mustard-deep);
+    cursor: pointer;
+  }
+  button.tag:active {
+    transform: translateY(3px);
+    box-shadow: none;
+  }
   .tag-green {
     background: #23875f;
   }
@@ -609,7 +638,8 @@ rt {
     font-weight: 900;
     line-height: 1.4;
     white-space: nowrap;
-    box-shadow: 0 3px 0 rgb(71 53 43 / 0.22);
+    border: 3px solid var(--rim);
+    box-shadow: var(--lift-s);
     transform: rotate(-3deg);
   }
 
@@ -618,9 +648,11 @@ rt {
     position: relative;
     color: var(--color-ink);
     background: var(--paper);
-    border: 4px solid var(--edge);
+    border: 4px solid var(--paper);
     border-radius: 3.6rem / 3.2rem;
-    box-shadow: var(--lift);
+    box-shadow:
+      0 4px 0 var(--lip),
+      var(--lift);
   }
   /* 「進める」の 印（ふきだしの 下で はずむ 三角） */
   .next-mark {
@@ -637,7 +669,7 @@ rt {
   }
 
   /*
- * えらぶ 札（選択肢）。丸い はし・青緑に 白い 字。のせると 黄色い 輪と 指の 印。
+ * えらぶ 札（選択肢）。クリームの 台に こげ茶の 字。のせると・選ぶと 金の ふちと 指の 印。
  * 中の はじめに <span className="opt-hand"><EmojiPic ch="👉" /></span> を 置く。選んだ 物は aria-pressed か data-on。
  */
   .opt {
@@ -647,13 +679,14 @@ rt {
     justify-content: center;
     min-height: 3.25rem;
     padding: 0.6rem 2.4rem 0.35rem;
+    border: 3px solid var(--rim-sub);
     border-radius: 1.7rem;
-    background: var(--c-teal);
-    color: #ffffff;
+    background: var(--face-sub);
+    color: var(--color-ink);
     font-weight: 800;
     text-align: center;
     cursor: pointer;
-    box-shadow: 0 3px 0 var(--c-teal-deep);
+    box-shadow: var(--base);
     transition:
       transform 0.12s var(--hop),
       background-color 0.12s;
@@ -662,21 +695,22 @@ rt {
   .opt:focus-visible,
   .opt[aria-pressed="true"],
   .opt[data-on="true"] {
-    background: #17697a;
-    outline: 4px solid #ffcf4a;
-    outline-offset: 2px;
+    border-color: var(--gold);
+    background: var(--pick);
   }
   .opt:hover:not(:disabled) {
     transform: scale(1.015);
   }
   .opt:active:not(:disabled) {
     transform: translateY(3px);
-    box-shadow: 0 0 0 var(--c-teal-deep);
+    box-shadow: none;
   }
   .opt:disabled {
     cursor: not-allowed;
-    background: var(--c-off);
-    box-shadow: 0 3px 0 var(--c-off-deep);
+    border-color: transparent;
+    background: var(--face-off);
+    color: var(--ink-off);
+    box-shadow: none;
   }
   .opt-hand {
     position: absolute;
@@ -708,32 +742,34 @@ rt {
     gap: 0.6rem;
     min-height: 3rem;
     padding: 0.65rem 0.95rem 0.45rem;
-    border: 3px solid transparent;
+    border: 3px solid var(--rim-sub);
     border-radius: var(--r-box);
-    background: #fffefa;
+    background: var(--face-sub);
     color: var(--color-ink);
     font-weight: 800;
     cursor: pointer;
-    box-shadow: var(--lift-s);
+    box-shadow: var(--base);
     transition: transform 0.12s var(--hop);
   }
   .pick-card:hover:not(:disabled) {
-    border-color: #ffcf4a;
+    border-color: var(--gold);
     transform: scale(1.015);
   }
   .pick-card:active:not(:disabled) {
-    transform: translateY(2px);
+    transform: translateY(3px);
+    box-shadow: none;
   }
   .pick-card[aria-pressed="true"],
   .pick-card[aria-selected="true"],
   .pick-card[aria-checked="true"],
   .pick-card[data-on="true"] {
-    border-color: #f0ae22;
-    background: #fff3c4;
+    border-color: var(--gold);
+    background: var(--pick);
   }
   .pick-card:disabled {
     cursor: not-allowed;
-    background: #f1ecdf;
+    border-color: transparent;
+    background: var(--face-off);
     box-shadow: none;
   }
   .slot-empty {
@@ -751,19 +787,20 @@ rt {
     place-items: center;
     width: 2.75rem;
     height: 2.75rem;
-    border: 3px solid var(--edge);
     border-radius: 9999px;
     background: var(--c-coral);
     color: #ffffff;
     cursor: pointer;
-    box-shadow: 0 3px 0 var(--c-coral-deep);
+    box-shadow:
+      0 4px 0 var(--c-coral-deep),
+      var(--under);
     transition: transform 0.12s var(--hop);
   }
   .close-round:hover {
     transform: scale(1.06);
   }
   .close-round:active {
-    transform: translateY(3px);
+    transform: translateY(4px);
     box-shadow: none;
   }
 
@@ -826,7 +863,6 @@ rt {
     color: #6b4a33;
     font-size: 1.45rem;
     line-height: 1;
-    box-shadow: 0 2px 0 rgb(40 30 60 / 0.16);
   }
   .paper-head .head-icon {
     background: color-mix(in srgb, var(--band, var(--c-teal)) 26%, #fff6e0);
@@ -927,13 +963,17 @@ rt {
 }
 
 /*
- * ボタン。1色（上が ほんの 少し 明るい）＋ 下に 3px の こい 段。押すと 段の 分だけ しずむ。字は いつも 白。
- * btn-primary＝主（いま 押す 1つ）・btn-sky＝進む/開く・btn-sub＝ふつう・btn-coral＝やめる・btn-gold＝注目。
+ * ボタン。下に 同じ 色の こい 段が ある、ぷっくりした 物。押すと 段の 分だけ しずむ。字は いつも 白。色は 役目で 決める。
+ *   btn-primary＝いちばん 大事な 1つ（緑。はじめる・つぎへ・できた）。1つの 画面に 1つ
+ *   btn-sub    ＝優先度が 低い（からし色。もう一回・もどる・聞く・ヒント）
+ *   btn-coral  ＝やめる・閉じる・いいえ・止める（赤）。丸い × は close-round
+ *   まだ 押せない（disabled）＝段が なくなって 平らに なる
+ * 切りかえは seg、右上に ならぶ 物は dock、見るだけの 札は look-tag（下）。ほかの 色の ボタンを 作らない。
  */
 @layer components {
   .btn {
-    --face: var(--c-brown);
-    --step: var(--c-brown-deep);
+    --face: var(--c-mustard);
+    --step: var(--c-mustard-deep);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -941,10 +981,16 @@ rt {
     border-radius: 9999px;
     border: 2px solid transparent;
     padding: 0.62rem 1.3rem;
+    background: var(--face) border-box;
+    color: #ffffff;
+    box-shadow:
+      0 4px 0 var(--step),
+      var(--under);
     font-weight: 800;
     transition:
       transform 0.12s var(--hop),
-      box-shadow 0.12s;
+      box-shadow 0.12s,
+      background-color 0.12s;
     cursor: pointer;
     user-select: none;
   }
@@ -953,48 +999,258 @@ rt {
     min-width: 2.75rem;
     min-height: 2.75rem;
   }
-  .btn-primary,
-  .btn-ok {
+  .btn-primary {
     --face: var(--c-green);
     --step: var(--c-green-deep);
-  }
-  .btn-sky {
-    --face: var(--c-teal);
-    --step: var(--c-teal-deep);
   }
   .btn-coral {
     --face: var(--c-coral);
     --step: var(--c-coral-deep);
   }
-  .btn-gold {
-    --face: var(--c-amber);
-    --step: var(--c-amber-deep);
+  /* 1つだけの 切りかえ（かくす・見せる）。入って いる 間は 緑 */
+  .btn-sub:is([aria-pressed="true"], [data-on="true"]) {
+    --face: var(--c-green);
+    --step: var(--c-green-deep);
   }
-  .btn-primary,
-  .btn-ok,
-  .btn-sub,
-  .btn-ghost,
-  .btn-sky,
-  .btn-coral,
-  .btn-gold {
-    background: linear-gradient(rgb(255 255 255 / 0.13), rgb(255 255 255 / 0) 70%) border-box
-      var(--face);
-    color: #ffffff;
-    box-shadow: 0 3px 0 var(--step);
+  /* 鳴って いる 間の「聞く」。おしこまれた 形 */
+  .btn-live,
+  .btn-live[aria-pressed="true"] {
+    border-color: var(--gold);
+    background: var(--pick);
+    color: var(--color-ink);
+    box-shadow: none;
   }
   .btn:hover:not(:disabled) {
     transform: scale(1.02);
   }
   .btn:active:not(:disabled) {
-    transform: translateY(3px);
+    transform: translateY(4px);
     box-shadow: 0 0 0 var(--step);
   }
-  /* 押せない ときも、白ぼけに しないで 字を 読める ように（うすい 緑灰に 白い 字） */
   .btn:disabled {
-    --face: var(--c-off);
-    --step: var(--c-off-deep);
+    background: var(--face-off);
+    color: var(--ink-off);
+    box-shadow: none;
     cursor: not-allowed;
   }
+  /* いちばん 大きい「はじめる」だけに 付ける、内側の ぬい目 */
+  .btn-stitch {
+    position: relative;
+  }
+  .btn-stitch::before {
+    content: "";
+    position: absolute;
+    inset: 0.28rem;
+    border: 2px dashed rgb(255 255 255 / 0.6);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .btn-stitch:disabled::before {
+    border-color: rgb(107 91 78 / 0.35);
+  }
+
+  /*
+   * 切りかえ・タブ（1つを 選ぶ）。水辺の 色の みぞの 中で、選んで いる 1つだけが 緑の ボタンに なる。
+   * 中の button は aria-pressed・aria-selected・data-on の どれかを "true" に する。
+   */
+  .seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0.25rem 0.25rem 0.4rem;
+    border: 3px solid var(--rim);
+    border-radius: 1.7rem;
+    background: var(--trough);
+    box-shadow: var(--base);
+  }
+  .seg > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 2.5rem;
+    padding: 0.55rem 0.95rem 0.25rem;
+    border-radius: 9999px;
+    color: #33474c;
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.35;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.12s;
+  }
+  [data-phone] .seg > button {
+    min-height: 2.75rem;
+  }
+  .seg
+    > button:not(
+      [aria-pressed="true"],
+      [aria-selected="true"],
+      [aria-checked="true"],
+      [data-on="true"]
+    ):hover:not(:disabled) {
+    background: rgb(255 255 255 / 0.55);
+  }
+  .seg
+    > button:is(
+      [aria-pressed="true"],
+      [aria-selected="true"],
+      [aria-checked="true"],
+      [data-on="true"]
+    ) {
+    background: var(--c-green);
+    color: #ffffff;
+    box-shadow: 0 3px 0 var(--c-green-deep);
+  }
+  .seg > button:disabled {
+    opacity: 1;
+    color: #52656a;
+    cursor: not-allowed;
+  }
+
+  /* 画面の 右上に ならぶ 物の 台。中の button は クリームの 丸い 面 */
+  .dock {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.28rem 0.32rem;
+    border-radius: 1.75rem;
+    background: var(--trough);
+    box-shadow:
+      0 4px 0 var(--trough-deep),
+      var(--under);
+  }
+  .dock-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.85rem 0.2rem;
+    border-radius: 9999px;
+    background: var(--rim);
+    color: var(--color-ink);
+    font-size: 0.9375rem;
+    font-weight: 800;
+    line-height: 1.35;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      transform 0.12s var(--hop),
+      background-color 0.12s;
+  }
+  .dock-item:hover:not(:disabled) {
+    background: #ffffff;
+    transform: translateY(-1px);
+  }
+  .dock-item:active:not(:disabled) {
+    background: #eef6f6;
+    transform: translateY(2px);
+  }
+  .dock-item[aria-checked="true"],
+  .dock-item[aria-pressed="true"] {
+    background: #d8f3e3;
+    color: #075338;
+  }
+  .dock-item:disabled {
+    background: var(--face-off);
+    color: var(--ink-off);
+    cursor: not-allowed;
+  }
+
+  /*
+   * ステージの 右上の 台。パネルの 場所を へらさない ように、台を うすく する（全体で 前の ボタン 1つの 高さ）。
+   * 見た目は 2.5rem、押せる 広さは 台の ふちまで（スマホは 見た目も 44px）。
+   */
+  [data-stage-toolbar].dock {
+    gap: 0.25rem;
+    padding: 0.17rem 0.24rem;
+  }
+  [data-stage-toolbar] .dock-item {
+    position: relative;
+    height: 2.5rem;
+    min-height: 2.5rem;
+  }
+  [data-stage-toolbar] .dock-item::after {
+    content: "";
+    position: absolute;
+    inset: -0.17rem 0;
+  }
+  [data-phone] [data-stage-toolbar] .dock-item {
+    height: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  /* 台に 1つだけ のった 物（画面の 下の「単語 セット」など）。となりの 台と 同じ 色の ふちと 段 */
+  .dock-solo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 100%;
+    min-height: 2.75rem;
+    padding: 0.25rem 0.7rem 0;
+    border: 3px solid var(--trough);
+    border-radius: 9999px;
+    background: var(--rim);
+    color: var(--color-ink);
+    font-weight: 800;
+    text-align: left;
+    cursor: pointer;
+    box-shadow:
+      0 4px 0 var(--trough-deep),
+      var(--under);
+    transition: transform 0.12s var(--hop);
+  }
+  .dock-solo:hover:not(:disabled) {
+    background: #ffffff;
+    transform: scale(1.02);
+  }
+  .dock-solo:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: none;
+  }
+  .dock-solo:disabled {
+    border-color: transparent;
+    background: var(--face-off);
+    color: var(--ink-off);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  /* エリアの 札が ならぶ みぞ（横に 動かせる） */
+  .area-seg {
+    padding: 0.12rem 0.2rem 0.3rem;
+    border: 2px solid var(--rim);
+    border-radius: 1.7rem;
+    background: color-mix(in srgb, var(--trough) 94%, transparent);
+    box-shadow: var(--base);
+  }
+
+  /* 見るだけの 札（進み具合・一言の 案内）。平らで、少し すける。押せない */
+  .look-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 9999px;
+    padding: 0.5rem 0.95rem 0.2rem;
+    background: rgb(255 248 236 / 0.86);
+    color: var(--color-ink);
+    font-weight: 800;
+  }
+}
+
+/* カードの 形の ボタン（紙・クリームの 箱）も、押せる ときは 段を 付ける */
+button:is(.paper-card, .cream-box):not(:disabled) {
+  background: var(--face-sub);
+  border: 3px solid var(--rim-sub);
+  box-shadow: var(--base);
+}
+button:is(.paper-card, .cream-box):hover:not(:disabled) {
+  border-color: var(--gold);
 }
 
 .focus-ring:focus-visible,
@@ -1144,9 +1400,8 @@ textarea:focus-visible {
 }
 
 /*
- * タイトルのボタン（tomy さん 2026-11-24 添付のどう森ふうボタンのイメージに合わせる）。
- * スタート: あたたかいクリーム色＋やわらかい黄緑の縁＋白い光輪＋みどりの文字。
- * ストーリー・設定: ミルクティーベージュの丸いピル＋クリームの縁＋こげ茶の文字。
+ * タイトルのボタン。大きさと 場所は 2026-11-24 の まま。色と 形は、ほかの ボタンと 同じ 決まり（2026-12-30）。
+ * スタート: 緑＋内側の ぬい目（いちばん 大事な 1つ）。ストーリー・設定: からし色。
  */
 /*
  * 長さは --cq（1cqw と 同じ。タイトルの 絵の はばの 1%）で 書く。
@@ -1160,55 +1415,52 @@ textarea:focus-visible {
     box-shadow 0.2s ease,
     filter 0.2s ease;
 }
+.title-btn-start {
+  --face: var(--c-green);
+  --step: var(--c-green-deep);
+}
+.title-btn-sub {
+  --face: var(--c-mustard);
+  --step: var(--c-mustard-deep);
+}
+.title-btn-start,
+.title-btn-sub {
+  border-radius: 9999px;
+  background: var(--face);
+  box-shadow:
+    0 calc(0.42 * var(--cq)) 0 var(--step),
+    0 calc(0.85 * var(--cq)) calc(1.2 * var(--cq)) rgb(60 44 110 / 0.3);
+}
+.title-btn-start::before {
+  content: "";
+  position: absolute;
+  inset: calc(0.42 * var(--cq));
+  border: max(1.5px, calc(0.16 * var(--cq))) dashed rgb(255 255 255 / 0.62);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.title-btn:hover:not(:disabled) {
+  transform: scale(1.02);
+}
 .title-btn:active:not(:disabled) {
-  transform: translateY(calc(0.14 * var(--cq))) scale(0.985);
+  transform: translateY(calc(0.42 * var(--cq)));
+  box-shadow: 0 0 0 var(--step);
 }
 .title-btn:disabled {
   cursor: not-allowed;
-  filter: saturate(0.45) brightness(0.9);
-  opacity: 0.62;
+  background: var(--face-off);
+  color: var(--ink-off);
+  box-shadow: none;
 }
-.title-btn-start {
-  border-radius: 9999px;
-  background: linear-gradient(180deg, #fffef4 0%, #fff6d2 100%);
-  border: calc(0.22 * var(--cq)) solid #afd98e;
-  box-shadow:
-    0 0 0 calc(0.24 * var(--cq)) rgba(255, 255, 255, 0.96),
-    0 calc(0.38 * var(--cq)) calc(1.05 * var(--cq)) rgba(35, 108, 72, 0.28),
-    inset 0 calc(0.14 * var(--cq)) 0 rgba(255, 255, 255, 0.95);
-}
-.title-btn-start:hover:not(:disabled) {
-  transform: translateY(calc(-0.1 * var(--cq))) scale(1.015);
-  box-shadow:
-    0 0 0 calc(0.28 * var(--cq)) #ffffff,
-    0 0 calc(1.4 * var(--cq)) rgba(164, 232, 138, 0.7),
-    0 calc(0.5 * var(--cq)) calc(1.3 * var(--cq)) rgba(35, 108, 72, 0.32),
-    inset 0 calc(0.14 * var(--cq)) 0 rgba(255, 255, 255, 0.98);
-}
-.title-btn-sub {
-  border-radius: 9999px;
-  background: linear-gradient(180deg, #faeed7 0%, #f1d9b2 100%);
-  border: calc(0.18 * var(--cq)) solid #fff9eb;
-  box-shadow:
-    0 0 0 calc(0.1 * var(--cq)) rgba(196, 158, 112, 0.58),
-    0 calc(0.34 * var(--cq)) calc(0.85 * var(--cq)) rgba(88, 62, 42, 0.24),
-    inset 0 calc(0.12 * var(--cq)) 0 rgba(255, 255, 255, 0.78);
-}
-.title-btn-sub:hover:not(:disabled) {
-  transform: translateY(calc(-0.08 * var(--cq))) scale(1.015);
-  background: linear-gradient(180deg, #fff4e0 0%, #f5dfb9 100%);
-  box-shadow:
-    0 0 0 calc(0.14 * var(--cq)) rgba(182, 142, 96, 0.72),
-    0 calc(0.45 * var(--cq)) calc(1.1 * var(--cq)) rgba(88, 62, 42, 0.3),
-    inset 0 calc(0.12 * var(--cq)) 0 rgba(255, 255, 255, 0.88);
+.title-btn-start:disabled::before {
+  border-color: rgb(107 91 78 / 0.35);
 }
 /* はじめての人に「設定」を気づかせる（スタートを押せない間だけ） */
 .title-btn-highlight {
   box-shadow:
-    0 0 0 calc(0.24 * var(--cq)) #ffe070,
-    0 0 calc(1.3 * var(--cq)) rgba(255, 214, 70, 0.8),
-    0 calc(0.34 * var(--cq)) calc(0.85 * var(--cq)) rgba(88, 62, 42, 0.24);
-  border-color: #fff6c2;
+    0 calc(0.42 * var(--cq)) 0 var(--step),
+    0 0 0 calc(0.32 * var(--cq)) #ffe070,
+    0 0 calc(1.3 * var(--cq)) rgba(255, 214, 70, 0.8);
 }
 
 /* ダイブ演出の VR バイザー降下アニメーション */

@@ -188,7 +188,8 @@ function SkitPage({ skit }: { skit: Skit }) {
             <button
               key={p}
               type="button"
-              className={`btn ${hide === p ? "btn-gold" : "btn-sub"} px-4 pt-2.5 pb-1.5 text-base leading-snug`}
+              data-on={hide === p}
+              className={`btn btn-sub px-4 pt-2.5 pb-1.5 text-base leading-snug`}
               aria-pressed={hide === p}
               onClick={() => {
                 playSfx("click");

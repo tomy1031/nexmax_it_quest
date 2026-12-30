@@ -247,7 +247,7 @@ export function NMChat({
             <button
               type="button"
               onClick={() => useIssueNotices.getState().clear()}
-              className="btn btn-sky min-h-11 self-start px-5 pt-2 pb-1.5 text-sm"
+              className="btn btn-sub min-h-11 self-start px-5 pt-2 pb-1.5 text-sm"
               data-testid="nmchat-issue-notice-read"
             >
               <RubyText text={t("chat.issueNoticeRead")} />
@@ -279,7 +279,7 @@ export function NMChat({
                 focusMessage.current = true;
                 open(must);
               }}
-              className={`btn btn-sky ${current ? "min-h-11 px-5 pt-2 pb-1.5 text-base" : "min-h-14 px-8 pt-3 pb-2 text-xl"}`}
+              className={`btn btn-primary ${current ? "min-h-11 px-5 pt-2 pb-1.5 text-base" : "min-h-14 px-8 pt-3 pb-2 text-xl"}`}
               data-testid="nmchat-open-required"
             >
               <RubyText text={t("chat.openRequired")} />

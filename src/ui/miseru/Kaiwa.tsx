@@ -479,7 +479,7 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
               </div>
             </div>
           )}
-          <div className="grid grid-cols-2 gap-1.5" role="tablist">
+          <div className="seg grid w-full grid-cols-2" role="tablist">
             {(["shacho", "ai"] as const).map((id) => (
               <button
                 key={id}
@@ -487,7 +487,7 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
                 role="tab"
                 aria-selected={tab === id}
                 onClick={() => setTab(id)}
-                className={`rounded-full px-2 pt-3.5 pb-2 text-base leading-tight font-extrabold ${tab === id ? "bg-[#1d7a86] text-white [&_rt]:text-white" : "cursor-pointer bg-[#f7ebd0] hover:bg-[#ffe9a8]"}`}
+                className="min-h-11 px-2!"
                 data-testid={`miseru-mode-${id}`}
               >
                 <span aria-hidden>

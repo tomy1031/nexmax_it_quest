@@ -126,7 +126,7 @@ export function CodeFix({ pull, onPush }: { pull: MyPull; onPush: (source: strin
         {tips < pull.fix.tips.length && (
           <button
             type="button"
-            className="btn btn-gold px-4"
+            className="btn btn-sub px-4"
             onClick={() => setTips((n) => n + 1)}
             data-testid="mypr-code-tip"
           >

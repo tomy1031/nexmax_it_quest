@@ -558,12 +558,12 @@ function MemoCard(props: {
             <span className="text-cocoa low:hidden pt-1 text-sm leading-tight font-extrabold">
               <RubyText text={t("listen.speed")} />
             </span>
-            <div className="flex gap-1">
+            <div className="seg flex-nowrap">
               {SPEEDS.map((s) => (
                 <button
                   key={s.rate}
                   type="button"
-                  className={`phone:min-h-[2.75rem] rounded-full px-2.5 pt-2 pb-0.5 text-sm font-extrabold whitespace-nowrap text-white ${props.rate === s.rate ? "bg-[#1f7a55]" : "bg-[#8a7462]"}`}
+                  className="min-h-8! px-2.5! text-sm!"
                   aria-pressed={props.rate === s.rate}
                   onClick={() => props.setRate(s.rate)}
                   data-testid={`listen-speed-${s.rate}`}
@@ -741,7 +741,7 @@ export function IconBtn({
   return (
     <button
       type="button"
-      className="btn btn-ghost min-h-10 min-w-10 px-2 py-1 text-sm"
+      className="btn btn-sub min-h-10 min-w-10 px-2 py-1 text-sm"
       onClick={onClick}
       aria-label={label}
       title={label}
@@ -997,7 +997,7 @@ function ReviewCard({
       <div className="mt-auto flex flex-wrap items-center gap-2">
         <button
           type="button"
-          className="btn btn-ghost min-h-11 px-4 text-base"
+          className="btn btn-sub min-h-11 px-4 text-base"
           disabled={line === 0}
           onClick={() => onGo(line - 1)}
           data-testid="listen-review-back"
@@ -1006,7 +1006,7 @@ function ReviewCard({
         </button>
         <button
           type="button"
-          className="btn btn-ghost min-h-11 px-4 text-base"
+          className="btn btn-sub min-h-11 px-4 text-base"
           disabled={line === last}
           onClick={() => onGo(line + 1)}
           data-testid="listen-review-forward"
@@ -1074,11 +1074,11 @@ export function VoiceError({
           <RubyText text={t("listen.retry")} />
         </button>
         {browserVoice && (
-          <button type="button" className="btn btn-sky min-h-11 px-4 text-base" onClick={onBrowser}>
+          <button type="button" className="btn btn-sub min-h-11 px-4 text-base" onClick={onBrowser}>
             <RubyText text={t("listen.browserVoice")} />
           </button>
         )}
-        <button type="button" className="btn btn-ghost min-h-11 px-4 text-base" onClick={onLeave}>
+        <button type="button" className="btn btn-coral min-h-11 px-4 text-base" onClick={onLeave}>
           <RubyText text={t("talk.leave")} />
         </button>
       </div>

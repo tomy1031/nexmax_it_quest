@@ -445,7 +445,7 @@ export function PullRequestPanel({ pullId, onDone }: { pullId: string; onDone: (
                         <div className="flex justify-end gap-2">
                           <button
                             type="button"
-                            className="btn btn-ghost min-h-12 px-5 text-base"
+                            className="btn btn-coral min-h-12 px-5 text-base"
                             onClick={() => {
                               setLine(null);
                               setRv(null);

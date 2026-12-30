@@ -704,7 +704,7 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
               {live && (
                 <button
                   type="button"
-                  className={`btn min-h-14 px-5! text-lg ${phase === "talking" ? "animate-pulse !bg-[#d94f61] text-white" : "btn-sky"}`}
+                  className={`btn min-h-14 px-5! text-lg ${phase === "talking" ? "btn-coral animate-pulse" : "btn-primary"}`}
                   disabled={phase !== "you" && phase !== "talking"}
                   onClick={() => (phase === "talking" ? micEnd() : micStart())}
                   data-testid="call-mic"

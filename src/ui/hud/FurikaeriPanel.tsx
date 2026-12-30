@@ -21,10 +21,10 @@ import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
 import { EmojiText } from "@/ui/EmojiPic";
 
-/** 箱の 色（濃い 色の 地に 白い 字。1つ目 = 緑・2つ目 = こはく色）。 */
+/** 箱の 色（1つ目 = 緑・2つ目 = こはく色。札は うすい 色、箱の 名前は こい 色）。 */
 const BOX_STYLE = [
-  { tag: "tag-green", body: "bg-[#dff3e6]", btn: "btn-primary" },
-  { tag: "tag-amber", body: "bg-[#ffeecb]", btn: "btn-gold" },
+  { tag: "tag-green", body: "bg-[#dff3e6]" },
+  { tag: "tag-amber", body: "bg-[#ffeecb]" },
 ] as const;
 
 type Step = "sort" | "reason" | "done";
@@ -118,7 +118,7 @@ export function FurikaeriPanel({ id, onDone }: { id: string; onDone: () => void 
                         <button
                           key={b.id}
                           type="button"
-                          className={`btn min-h-11 justify-start gap-1.5 px-2 pt-1 pb-0.5 text-left text-base leading-snug break-keep max-sm:flex-col max-sm:justify-center max-sm:gap-0 max-sm:text-center max-sm:text-sm lg:min-h-10 ${BOX_STYLE[i]!.btn}`}
+                          className={`pick-card min-h-11 items-center justify-start gap-1.5 px-2 pt-1 pb-0.5 text-left text-base leading-snug break-keep max-sm:flex-col max-sm:justify-center max-sm:gap-0 max-sm:text-center max-sm:text-sm lg:min-h-10 ${BOX_STYLE[i]!.body}`}
                           onClick={() => {
                             playSfx("click");
                             setPlacement((p) => place(sort, p, c.id, b.id));

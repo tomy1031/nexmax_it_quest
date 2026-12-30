@@ -102,7 +102,7 @@ export function Hanasu({ onDone }: { onDone: (answer?: HanasuAnswer) => void }) 
               shown.length > 0 && (
                 <button
                   type="button"
-                  className="btn btn-ghost min-h-11 px-3 py-1 text-base"
+                  className="btn btn-sub min-h-11 px-3 py-1 text-base"
                   onClick={() => setFrames((x) => !x)}
                   aria-expanded={frames}
                   data-testid="hanasu-frames"

@@ -169,7 +169,7 @@ export function WordBook() {
     <div className="flex flex-col gap-3" data-testid="wordbook">
       {/* 上の 段: 左は ことばノート / 文法ノート の 切りかえ、右は ことばの 絞り込み */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex flex-wrap items-center gap-2" role="tablist">
+        <div className="seg" role="tablist">
           <button
             type="button"
             role="tab"
@@ -177,7 +177,7 @@ export function WordBook() {
             onClick={() => setTab("words")}
             data-testid="wordbook-tab-words"
             data-on={tab === "words"}
-            className="pick-card phone:px-3 phone:text-base items-center gap-2 rounded-full px-6 pt-2.5 pb-1.5 text-xl leading-snug"
+            className="phone:px-3! phone:text-base! gap-2! px-6! text-xl!"
           >
             <span aria-hidden>
               <EmojiPic ch="📖" />
@@ -191,7 +191,7 @@ export function WordBook() {
             onClick={() => setTab("grammar")}
             data-testid="wordbook-tab-grammar"
             data-on={tab === "grammar"}
-            className="pick-card phone:px-3 phone:text-base items-center gap-2 rounded-full px-6 pt-2.5 pb-1.5 text-xl leading-snug"
+            className="phone:px-3! phone:text-base! gap-2! px-6! text-xl!"
           >
             <span aria-hidden>
               <EmojiPic ch="📝" />
@@ -467,7 +467,7 @@ function GrammarBook() {
           </label>
           <button
             type="button"
-            className="btn btn-sky min-h-12 rounded-full px-5 pt-1.5 text-base"
+            className="btn btn-sub min-h-12 rounded-full px-5 pt-1.5 text-base"
             data-testid="grammar-reset"
             onClick={() => {
               setFilter(defaultGrammarFilter);

@@ -52,6 +52,9 @@ const IdoTeamScreen = lazy(() => import("@/app/IdoTeamScreen"));
 // チームの 発表（企画シートから できる スライド。docs/design/19_案件の構成.md §26-5）
 const IdoHappyoScreen = lazy(() => import("@/app/IdoHappyoScreen"));
 
+// 画面の 部品の 一覧（先生と 作る 人の ための 画面。docs/design/34_画面の部品の一覧.md）
+const UiListScreen = lazy(() => import("@/app/UiListScreen"));
+
 /** 本人確認が済むまで、体験の部品を表示しない。 */
 function NeedExperience({
   children,
@@ -229,6 +232,7 @@ export function App() {
               <AdminScreen />
             </GlossOff>
           </Route>
+          <Route path="/ui" component={UiListScreen} />
           {isDevelopmentServer && <Route path="/factory" component={FactoryScreen} />}
           <Route>
             <Redirect to="/" />

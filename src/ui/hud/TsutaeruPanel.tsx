@@ -416,7 +416,7 @@ export function TellWrite({
         {onBack && (
           <button
             type="button"
-            className="btn btn-ghost ml-auto min-h-11 px-4 text-base"
+            className="btn btn-sub ml-auto min-h-11 px-4 text-base"
             onClick={onBack}
             data-testid="tsutaeru-back"
           >
@@ -722,7 +722,7 @@ function TellVoice({
             {onBack && (
               <button
                 type="button"
-                className="btn btn-ghost min-h-11 px-4 text-base"
+                className="btn btn-sub min-h-11 px-4 text-base"
                 onClick={onBack}
                 data-testid="tsutaeru-back"
               >
@@ -731,7 +731,7 @@ function TellVoice({
             )}
             <button
               type="button"
-              className="btn btn-ghost min-h-11 px-4 text-base"
+              className="btn btn-sub min-h-11 px-4 text-base"
               onClick={onFallback}
               data-testid="tsutaeru-to-write"
             >

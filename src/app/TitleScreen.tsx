@@ -141,7 +141,7 @@ export function TitleScreen() {
   const startButton = (at: CSSProperties) => (
     <button
       type="button"
-      className="title-btn title-btn-start relative flex shrink-0 items-center justify-center font-extrabold text-[#2d7a4c]"
+      className="title-btn title-btn-start relative flex shrink-0 items-center justify-center font-extrabold text-white"
       style={{ width: px(350), height: px(66), gap: px(8), ...at }}
       disabled={
         needsLogin
@@ -164,7 +164,7 @@ export function TitleScreen() {
       aria-busy={needsLogin && (checking || opening)}
     >
       <IconPlay
-        className="shrink-0 text-[#338a55]"
+        className="shrink-0"
         style={{
           width: px(30),
           height: px(30),
@@ -390,7 +390,7 @@ export function TitleScreen() {
       {!needsLogin && (
         <button
           type="button"
-          className="btn btn-sky absolute top-[max(0.75rem,var(--safe-t))] right-[max(0.75rem,var(--safe-r))] z-10 px-4 pt-2.5 pb-1.5 text-sm leading-snug"
+          className="btn btn-sub absolute top-[max(0.75rem,var(--safe-t))] right-[max(0.75rem,var(--safe-r))] z-10 px-4 pt-2.5 pb-1.5 text-sm leading-snug"
           onClick={() => navigate("/library?from=/")}
           data-testid="title-library"
         >
@@ -447,14 +447,14 @@ function TitleButton({
   return (
     <button
       type="button"
-      className={`title-btn title-btn-sub relative shrink-0 font-extrabold text-[#5a4234] ${highlight ? "title-btn-highlight" : ""}`}
+      className={`title-btn title-btn-sub relative shrink-0 font-extrabold text-white ${highlight ? "title-btn-highlight" : ""}`}
       style={{ width: px(313), height: px(52), ...at }}
       disabled={disabled}
       onClick={onClick}
       data-testid={testId}
     >
       <span
-        className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 text-[#6b4e3c]"
+        className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2"
         style={{ left: px(narrow ? 46 : 74) }}
       >
         {icon}

@@ -111,13 +111,13 @@ export function TeamPanel({
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label={t("team.title")}>
+      <div className="seg" role="group" aria-label={t("team.title")}>
         {(["solo", "multi"] as const).map((m) => (
           <button
             key={m}
             type="button"
             aria-pressed={mode === m}
-            className={`btn min-h-14 px-7 text-xl ${mode === m ? "btn-primary" : "btn-ghost"}`}
+            className="min-h-13! px-7! text-xl!"
             onClick={() => setMode(m)}
             data-testid={`team-${m}`}
           >
@@ -149,7 +149,7 @@ export function TeamPanel({
                       aria-pressed={on}
                       // 4人に なっても 押せない 色には しない（うすい 地に 白い 字は 読めない）。押しても 何も 起きない
                       aria-disabled={!on && picked.length >= MORE}
-                      className={`btn min-h-11 gap-2 px-4 ${on ? "btn-primary" : "btn-ghost"}`}
+                      className="pick-card min-h-11 items-center gap-2 rounded-full px-4"
                       onClick={() => toggle(c)}
                       data-testid={`team-pick-${c.id}`}
                     >

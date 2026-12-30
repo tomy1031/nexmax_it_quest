@@ -126,7 +126,7 @@ export function AnpiPanel({ onDone }: { onDone: () => void }) {
                 </span>
                 <button
                   type="button"
-                  className="btn btn-ghost min-h-11 px-4 text-base"
+                  className="btn btn-sub min-h-11 px-4 text-base"
                   onClick={() => setHint((h) => !h)}
                   data-testid="anpi-hint"
                 >

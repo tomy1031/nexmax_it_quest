@@ -249,7 +249,7 @@ function AreaCard({
             </select>
             <button
               type="button"
-              className={`btn px-3 py-1.5 ${hidden ? "btn-sub" : "btn-sky"}`}
+              className={`btn px-3 py-1.5 ${hidden ? "btn-sub" : "btn-primary"}`}
               onClick={() => onToggle(id)}
               aria-pressed={!hidden}
               data-testid={`admin-layout-show-${id}`}

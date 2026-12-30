@@ -117,13 +117,13 @@ export function Hud() {
         <div
           ref={toolbar}
           data-stage-toolbar
-          className="low:col-span-1 low:col-start-2 low:row-start-1 low:max-w-[66vw] narrow:gap-1 relative z-[25] col-span-2 flex max-w-full flex-wrap items-center justify-end gap-1.5 justify-self-end lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:max-w-[66vw]"
+          className="low:col-span-1 low:col-start-2 low:row-start-1 low:max-w-[66vw] dock pointer-events-auto relative z-[25] col-span-2 max-w-full justify-end justify-self-end lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:max-w-[66vw]"
         >
           <DialogueAudioButton />
           <NippoButton />
           <button
             type="button"
-            className="btn btn-sub narrow:px-2 narrow:text-sm pointer-events-auto h-11 shrink-0 gap-1 px-2.5 py-0 text-[15px]"
+            className="dock-item narrow:px-2 narrow:text-sm shrink-0 gap-1 px-2.5 py-0"
             onClick={() => {
               setStartOnMap(false);
               setMenu(true);
@@ -269,7 +269,7 @@ function ObjectiveBar() {
               e.stopPropagation();
               toggleHint();
             }}
-            className="btn btn-gold gap-1 px-3 pt-2 pb-1 text-[13px] leading-snug"
+            className="btn btn-sub gap-1 px-3 pt-2 pb-1 text-[13px] leading-snug"
             data-testid="objective-hint-toggle"
           >
             <IconBulb className="h-4 w-4" />
@@ -454,7 +454,7 @@ function HintBubble() {
           {manualNear && (
             <button
               type="button"
-              className="btn btn-gold mt-2 min-h-11 px-4 pt-2 pb-1 text-sm"
+              className="btn btn-sub mt-2 min-h-11 px-4 pt-2 pb-1 text-sm"
               onClick={toggleNear}
               aria-expanded={openNear}
               aria-controls={ladderId}

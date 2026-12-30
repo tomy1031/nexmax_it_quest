@@ -125,7 +125,7 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
             ) : (
               <button
                 type="button"
-                className="btn btn-ghost min-h-11 px-4 text-base"
+                className="btn btn-sub min-h-11 px-4 text-base"
                 onClick={() => setHint((h) => !h)}
                 aria-expanded={hint}
                 data-testid="talk-write-hint"
@@ -216,7 +216,7 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
             <div>
               <button
                 type="button"
-                className="btn btn-ghost"
+                className="btn btn-sub"
                 onClick={onDone}
                 data-testid="talk-stuck-skip"
               >

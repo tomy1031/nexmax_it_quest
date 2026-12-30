@@ -322,7 +322,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
           <div className="flex flex-col gap-3" data-testid="ticket-detail" data-no={issue.no}>
             <button
               type="button"
-              className="btn btn-ghost self-start text-base"
+              className="btn btn-sub self-start text-base"
               onClick={() => setOpenNo(null)}
               data-testid="ticket-back"
             >

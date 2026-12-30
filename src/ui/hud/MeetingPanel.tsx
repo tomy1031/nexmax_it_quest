@@ -886,7 +886,7 @@ function Rounds({
                 </span>
                 <button
                   type="button"
-                  className="rounded-full bg-[#6e5648] px-3.5 pt-2.5 pb-1 text-base leading-tight font-extrabold text-white"
+                  className="btn btn-sub px-3.5 pt-2.5 pb-1 text-base leading-tight"
                   onClick={() => useBoard.setState({ selected: null })}
                 >
                   <RubyText text={t("meet.change")} />
@@ -1031,13 +1031,7 @@ function Rounds({
             {status === "live" && !state.done && !typed && (
               <button
                 type="button"
-                className={`flex min-h-16 min-w-48 items-center justify-center gap-2 rounded-full px-7 text-xl font-extrabold text-white shadow-[var(--lift-s)] ${
-                  mic === "talking"
-                    ? "animate-pulse bg-[#c9405a] shadow-[0_5px_0_#8f2838]"
-                    : mic === "judging"
-                      ? "bg-[#6e5648]"
-                      : "bg-[#1f7a55] shadow-[0_5px_0_#13523a]"
-                }`}
+                className={`btn min-h-16 min-w-48 gap-2 px-7 text-xl ${mic === "talking" ? "btn-coral animate-pulse" : "btn-primary"}`}
                 disabled={mic === "judging"}
                 onClick={() => (mic === "talking" ? talkEnd() : talkStart())}
                 data-testid="meeting-mic"
@@ -1110,7 +1104,7 @@ function Rounds({
                   >
                     <RubyText text={t("talk.retry")} />
                   </button>
-                  <button type="button" className="btn btn-ghost" onClick={onLeave}>
+                  <button type="button" className="btn btn-coral" onClick={onLeave}>
                     <RubyText text={t("talk.leave")} />
                   </button>
                 </div>
@@ -1358,10 +1352,7 @@ function Result({
               </p>
               <div className="flex flex-wrap gap-2">
                 {state.members.map((x) => (
-                  <span
-                    key={x.id}
-                    className="rounded-full bg-[#6e5648] px-3.5 pt-2.5 pb-1 text-base leading-tight font-extrabold text-white"
-                  >
+                  <span key={x.id} className="tag px-3.5 pt-2.5 pb-1 text-base leading-tight">
                     {x.name} <RubyText text={t("meet.times", { n: counts[x.id] ?? 0 })} />
                   </span>
                 ))}
@@ -1374,7 +1365,7 @@ function Result({
         <div className="sticky -bottom-6 z-10 -mx-7 -mb-6 flex flex-wrap justify-end gap-2 bg-[linear-gradient(transparent,var(--paper)_0.9rem)] px-7 pt-4 pb-5">
           <button
             type="button"
-            className="btn btn-ghost"
+            className="btn btn-sub"
             onClick={onAgain}
             data-testid="meeting-again"
           >

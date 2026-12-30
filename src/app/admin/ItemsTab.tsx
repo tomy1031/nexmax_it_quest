@@ -144,7 +144,7 @@ function ItemLine({
         </span>
         <button
           type="button"
-          className="btn btn-sky justify-self-end px-4 py-1.5 text-sm md:w-full"
+          className="btn btn-sub justify-self-end px-4 py-1.5 text-sm md:w-full"
           aria-expanded={open}
           onClick={onToggle}
           data-testid="admin-item-open"

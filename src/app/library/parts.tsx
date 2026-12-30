@@ -54,7 +54,7 @@ export function Zoom({ src, onClose }: { src: string; onClose: () => void }) {
       <button
         ref={closeRef}
         type="button"
-        className="btn btn-sub fixed top-3 right-3 z-10 px-4 py-2 text-sm"
+        className="btn btn-coral fixed top-3 right-3 z-10 px-4 py-2 text-sm"
         onClick={onClose}
         data-testid="library-zoom-close"
       >

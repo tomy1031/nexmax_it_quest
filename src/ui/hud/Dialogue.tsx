@@ -20,9 +20,9 @@ function speakerName(who: string, nickname: string): string {
 }
 
 function speakerBadgeColor(who: string): string {
-  if (who === "me") return "bg-[#1f9b6c]";
+  if (who === "me") return "bg-[var(--c-green)]";
   if (who === "nexmax") return "bg-[#1e80cf]";
-  if (who === "hendy") return "bg-[#d66838]";
+  if (who === "hendy") return "bg-[#c65a2b]";
   if (who === "yamamoto") return "bg-[#2f6b4f]";
   if (who === "matsui") return "bg-[#26365e]";
   if (who === "teacher") return "bg-[#d4578a]";

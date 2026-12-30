@@ -194,7 +194,9 @@ export function hangCard(
   const kinds = ["top", "suit", "costume"];
   const w = { ...all, parts: all.parts.filter((p) => kinds.includes(p.kind)) };
   const t = TORSO[w.figure];
-  const geos = sew(w, "#ffffff", "normal", 1).layers.flatMap((l) => (l.on === "body" ? [l.geo] : []));
+  const geos = sew(w, "#ffffff", "normal", 1).layers.flatMap((l) =>
+    l.on === "body" ? [l.geo] : [],
+  );
   let z = frontOf(t, 0, y, 0.0235).z;
   for (const g of geos) {
     const pos = g.getAttribute("position");

@@ -362,7 +362,7 @@ function Tsukuru({ task, onDone }: { task: MakeTask; onDone: () => void }) {
                 {!done && rows.length > 1 && (
                   <button
                     type="button"
-                    className="ml-auto min-h-12 rounded-full bg-white px-4 pt-2 text-base font-extrabold"
+                    className="btn btn-coral ml-auto min-h-11 px-4 pt-2 pb-1 text-base"
                     onClick={() => {
                       setRows((rs) => rs.filter((_, x) => x !== i));
                       touch();

@@ -185,7 +185,7 @@ export function Ichipun({ onDone }: { onDone: () => void }) {
               !asked && (
                 <button
                   type="button"
-                  className="btn btn-ghost ml-auto min-h-11 px-5"
+                  className="btn btn-sub ml-auto min-h-11 px-5"
                   onClick={end}
                   data-testid="neon-ichipun-end"
                 >

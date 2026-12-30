@@ -329,7 +329,7 @@ function Reader({
                 <button
                   type="button"
                   aria-label={t("library.prev")}
-                  className="absolute top-1/2 left-2 grid h-14 w-14 -translate-y-1/2 place-items-center rounded-full border-4 border-white bg-[var(--c-brown)] text-3xl font-black text-white shadow-[var(--lift-s)] transition hover:brightness-110"
+                  className="absolute top-1/2 left-2 grid h-14 w-14 -translate-y-1/2 place-items-center rounded-full border-4 border-white bg-[var(--c-mustard)] text-3xl font-black text-white shadow-[var(--lift-s)] transition hover:brightness-110"
                   onClick={() => go(index - 1)}
                 >
                   ‹
@@ -423,7 +423,7 @@ function Reader({
                     )}
                     <button
                       type="button"
-                      className="btn btn-sky mt-1 px-4 py-2 text-sm"
+                      className="btn btn-sub mt-1 px-4 py-2 text-sm"
                       onClick={() => go(0)}
                     >
                       <RubyText text={t("library.again")} />

@@ -66,24 +66,25 @@ export function GeninPanel({ incident, onDone }: { incident: Incident; onDone: (
             <span className="min-w-0 flex-1 basis-full truncate rounded-full bg-white px-3 py-0.5 text-sm font-bold text-[#5c463a] lg:basis-0">
               🔒 {incident.site.url}
             </span>
-            {(["pc", "sp"] as const).map((d) => (
-              <button
-                key={d}
-                type="button"
-                aria-pressed={device === d}
-                className={`min-h-11 rounded-full px-3 text-sm font-extrabold text-white [&_rt]:text-white ${device === d ? "bg-[#235d6e] ring-2 ring-[#f2c14e]" : "bg-[#7a6a58] hover:bg-[#5c463a]"}`}
-                onClick={() => {
-                  playSfx("click");
-                  setDevice(d);
-                  setResult(null);
-                  setMada(false);
-                }}
-                data-testid={`genin-device-${d}`}
-              >
-                {d === "pc" ? "💻 " : "📱 "}
-                <RubyText text={t(d === "pc" ? "incident.pc" : "incident.sp")} />
-              </button>
-            ))}
+            <div className="seg" role="group">
+              {(["pc", "sp"] as const).map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  aria-pressed={device === d}
+                  onClick={() => {
+                    playSfx("click");
+                    setDevice(d);
+                    setResult(null);
+                    setMada(false);
+                  }}
+                  data-testid={`genin-device-${d}`}
+                >
+                  {d === "pc" ? "💻 " : "📱 "}
+                  <RubyText text={t(d === "pc" ? "incident.pc" : "incident.sp")} />
+                </button>
+              ))}
+            </div>
           </div>
           <div
             className={`min-h-0 flex-1 overflow-y-auto ${device === "sp" ? "flex justify-center bg-[#d9d2c3] p-2" : ""}`}
@@ -137,7 +138,7 @@ export function GeninPanel({ incident, onDone }: { incident: Incident; onDone: (
                   </span>
                   <button
                     type="button"
-                    className={`min-h-11 min-w-20 rounded-full px-4 text-base font-extrabold text-white [&_rt]:text-white ${on ? "bg-[#57606a]" : "bg-[#1f7a55]"}`}
+                    className="btn btn-sub min-h-11 min-w-20 px-4 py-1 text-base"
                     disabled={done}
                     onClick={() => toggle(id)}
                     data-testid={`genin-toggle-${k.id}`}

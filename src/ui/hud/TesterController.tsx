@@ -405,7 +405,7 @@ export function TesterController({ onDone }: { onDone: () => void }) {
                 )}
                 <button
                   type="button"
-                  className="btn btn-ghost"
+                  className="btn btn-sub"
                   onClick={() => setPhase("desk")}
                   data-testid="tester-edit-report"
                 >

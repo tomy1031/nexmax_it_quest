@@ -78,7 +78,7 @@ export function KikiMemo({ id }: { id: string }) {
           <li key={i} className="flex items-start gap-2.5 border-b-2 border-[#dbe9ee] py-0.5">
             <button
               type="button"
-              className={`mt-1.5 grid h-9 w-13 shrink-0 place-items-center rounded-full text-sm font-extrabold text-white shadow-[0_2px_0_rgb(71_53_43/0.25)] ${playing === i ? "bg-[#c2571a]" : "bg-[var(--c-teal)]"}`}
+              className={`btn ${playing === i ? "btn-live" : "btn-sub"} mt-1.5 h-9 w-13 shrink-0 p-0 text-sm`}
               onClick={() => void play(i)}
               aria-label={`${t("lines.play")} ${i + 1}`}
               data-testid={`marine-kiki-play-${i}`}

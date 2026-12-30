@@ -519,7 +519,7 @@ export function JikoSession({
         )}
         <button
           type="button"
-          className="btn btn-sky px-5 py-3 text-lg"
+          className="btn btn-sub px-5 py-3 text-lg"
           disabled={phase === "connecting" || phase === "talking" || phase === "reacting"}
           onClick={() => ask(index, true)}
           data-testid="jiko-session-again"
@@ -528,7 +528,7 @@ export function JikoSession({
         </button>
         <button
           type="button"
-          className="btn btn-gold px-5 py-3 text-lg"
+          className="btn btn-sub px-5 py-3 text-lg"
           onClick={() => {
             playSfx("card");
             setHint((h) => !h);
@@ -539,7 +539,7 @@ export function JikoSession({
         </button>
         <button
           type="button"
-          className="btn btn-sub px-4 py-3"
+          className="btn btn-coral px-4 py-3"
           onClick={() => {
             ended.current = true;
             conn.current?.close();

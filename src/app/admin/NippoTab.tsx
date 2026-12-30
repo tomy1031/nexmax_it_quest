@@ -48,7 +48,7 @@ export function NippoTab({ answers }: { answers: AnswersLoad | null }) {
         day && (
           <button
             type="button"
-            className="btn btn-sky"
+            className="btn btn-sub"
             onClick={download}
             data-testid="admin-nippo-csv"
           >

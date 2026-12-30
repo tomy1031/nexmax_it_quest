@@ -251,7 +251,8 @@ function ListPage({ set }: { set: WordSet }) {
             <div className="flex flex-wrap items-center gap-2.5 bg-[var(--paper-2)] px-4 py-3 print:hidden">
               <button
                 type="button"
-                className={`btn ${hideEn ? "btn-gold" : "btn-sub"} px-4 pt-2.5 pb-1.5 text-base leading-snug`}
+                data-on={hideEn}
+                className={`btn btn-sub px-4 pt-2.5 pb-1.5 text-base leading-snug`}
                 aria-pressed={hideEn}
                 onClick={() => {
                   playSfx("click");

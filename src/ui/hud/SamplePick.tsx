@@ -83,7 +83,7 @@ export function SamplePick() {
       </section>
       <div className="flex flex-wrap justify-end gap-2">
         {canSpeak && (
-          <button type="button" className="btn btn-sky px-4" onClick={() => speakJa(food.name)}>
+          <button type="button" className="btn btn-sub px-4" onClick={() => speakJa(food.name)}>
             <EmojiPic ch="🔊" /> <RubyText text={t("hud.speak")} />
           </button>
         )}

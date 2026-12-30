@@ -94,7 +94,7 @@ export function JikoTab({
       right={
         <button
           type="button"
-          className="btn btn-gold px-5 py-2.5 text-lg"
+          className="btn btn-sub px-5 py-2.5 text-lg"
           onClick={() => navigate(`/admin/jiko?u=${university}&c=${cohort}`)}
           data-testid="admin-jiko-open"
         >

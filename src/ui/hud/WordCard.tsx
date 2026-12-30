@@ -216,7 +216,7 @@ function WordHintsBody({ word, ok }: { word: WordEntry; ok?: boolean }) {
         {canSpeak && (
           <button
             type="button"
-            className="btn btn-sky rounded-full px-5 pt-2 pb-1.5 text-base leading-snug"
+            className="btn btn-sub rounded-full px-5 pt-2 pb-1.5 text-base leading-snug"
             onClick={() => speakJa(word.word)}
             data-testid="word-card-speak"
           >

@@ -211,7 +211,7 @@ export function BugDeskPanel({
             )}
             <button
               type="button"
-              className="btn btn-ghost min-h-11 px-4 text-base"
+              className="btn btn-sub min-h-11 px-4 text-base"
               onClick={onClose}
               data-testid="tester-desk-close"
             >
@@ -335,7 +335,7 @@ export function BugDeskPanel({
               <div className="flex shrink-0 gap-2">
                 <button
                   type="button"
-                  className="btn btn-ghost min-h-11 px-4 text-base"
+                  className="btn btn-sub min-h-11 px-4 text-base"
                   onClick={() => setIframeKey((n) => n + 1)}
                   data-testid="bug-reset-btn"
                 >
@@ -415,7 +415,7 @@ export function BugDeskPanel({
                 </span>
                 <button
                   type="button"
-                  className="rounded-full bg-[#1f7a86] px-3 pt-2 pb-0.5 text-sm leading-snug font-extrabold text-white hover:bg-[#17697a]"
+                  className="btn btn-sub px-3 pt-2 pb-0.5 text-sm leading-snug"
                   onClick={() => update("where", task.screen)}
                   data-testid="bug-fill-screen"
                 >

@@ -373,7 +373,7 @@ export function MangaStage({
         {onBack && (
           <button
             type="button"
-            className="btn btn-sub shrink-0 px-3.5 py-1.5 text-sm"
+            className="btn btn-coral shrink-0 px-3.5 py-1.5 text-sm"
             onClick={onBack}
             data-testid="manga-back"
           >
@@ -607,7 +607,7 @@ export function MangaStage({
                       <Link
                         key={k.id}
                         href={`/library/manga/${manga.id}?kaku=${k.id}`}
-                        className="btn btn-coral px-3 py-1.5 text-sm"
+                        className="btn btn-sub px-3 py-1.5 text-sm"
                         data-testid={`manga-kaku-${k.id}`}
                       >
                         <EmojiPic ch="✏️" />{" "}
@@ -619,7 +619,7 @@ export function MangaStage({
                 <div className="flex flex-wrap justify-center gap-2">
                   <button
                     type="button"
-                    className="btn btn-sky px-4 py-2 text-sm"
+                    className="btn btn-sub px-4 py-2 text-sm"
                     onClick={restart}
                     data-testid="manga-again"
                   >
@@ -729,7 +729,7 @@ export function MangaStage({
             </button>
             <button
               type="button"
-              className={`btn ${playing ? "btn-sky" : "btn-coral"} min-w-[104px] px-4 py-2 text-base`}
+              className={`btn ${playing ? "btn-sub" : "btn-primary"} min-w-[104px] px-4 py-2 text-base`}
               onClick={() => {
                 setStarted(true);
                 if (finished) restart();
@@ -828,7 +828,7 @@ export function MangaStage({
             )}
             <button
               type="button"
-              className="btn btn-sub self-end px-4 py-1.5 text-sm"
+              className="btn btn-coral self-end px-4 py-1.5 text-sm"
               onClick={() => setShowWords(false)}
             >
               ✕ <RubyText text={t("library.close")} />

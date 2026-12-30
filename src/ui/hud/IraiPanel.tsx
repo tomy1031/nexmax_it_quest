@@ -451,7 +451,7 @@ function Kiku({ onDone }: { onDone: () => void }) {
             {!heard && (
               <button
                 type="button"
-                className="btn btn-ghost min-h-12 px-4 text-lg"
+                className="btn btn-sub min-h-12 px-4 text-lg"
                 onClick={showRequest}
                 data-testid="irai-read-request"
               >

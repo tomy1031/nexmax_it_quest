@@ -140,7 +140,7 @@ function StuckBox({ models, onSkip }: { models: string[]; onSkip: () => void }) 
       <div>
         <button
           type="button"
-          className="btn btn-ghost min-h-11! text-base"
+          className="btn btn-sub min-h-11! text-base"
           onClick={onSkip}
           data-testid="shitsumon-stuck-skip"
         >

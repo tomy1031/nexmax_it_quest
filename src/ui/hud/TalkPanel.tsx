@@ -922,7 +922,7 @@ export function TalkPanel({
                 ) : (
                   <button
                     type="button"
-                    className="btn btn-ghost narrow:px-3 narrow:text-sm min-h-11 px-4 text-base"
+                    className="btn btn-sub narrow:px-3 narrow:text-sm min-h-11 px-4 text-base"
                     onClick={() => setHint((h) => !h)}
                     data-testid="talk-hint"
                     aria-expanded={hint}
@@ -1011,7 +1011,7 @@ export function TalkPanel({
                 {!recordingStuck && !stuck && (
                   <button
                     type="button"
-                    className="btn btn-ghost"
+                    className="btn btn-sub"
                     onClick={startTyped}
                     data-testid="talk-recognition-write"
                   >
@@ -1066,7 +1066,7 @@ export function TalkPanel({
               )}
               <button
                 type="button"
-                className="btn btn-ghost"
+                className="btn btn-sub"
                 onClick={skipStep}
                 data-testid="talk-stuck-skip"
               >
@@ -1112,7 +1112,7 @@ export function TalkPanel({
               {!(hasLive && talk.either) && (
                 <button
                   type="button"
-                  className={hasLive ? "btn btn-primary" : "btn btn-ghost"}
+                  className={hasLive ? "btn btn-primary" : "btn btn-sub"}
                   onClick={() => void connect(deep && canDeep)}
                   data-testid="talk-start"
                 >
@@ -1124,7 +1124,7 @@ export function TalkPanel({
               {canDeep && !deep && !fellBack && (
                 <button
                   type="button"
-                  className="btn btn-coral min-h-14 px-6 text-lg"
+                  className="btn btn-sub min-h-14 px-6 text-lg"
                   onClick={() => void connect(true)}
                   data-testid="talk-deep-start"
                 >
@@ -1203,13 +1203,7 @@ export function TalkPanel({
             <>
               <button
                 type="button"
-                className={`flex min-h-18 min-w-56 cursor-pointer items-center justify-center gap-3 rounded-full px-8 text-2xl font-black text-white transition-transform hover:scale-[1.03] ${
-                  phase === "talking"
-                    ? "animate-pulse bg-[#c9405a] shadow-[0_5px_0_#8f2838]"
-                    : phase === "judging"
-                      ? "bg-[#6e5648]"
-                      : "bg-[#1f7a55] shadow-[0_5px_0_#13523a]"
-                }`}
+                className={`btn min-h-18 min-w-56 gap-3 px-8 text-2xl ${phase === "talking" ? "btn-coral animate-pulse" : "btn-primary"}`}
                 disabled={phase === "judging" || choosingNow || closing}
                 onClick={() => (phase === "talking" ? talkEnd() : talkStart())}
                 data-testid="talk-mic"
@@ -1248,7 +1242,7 @@ export function TalkPanel({
                 {(err === "noKey" || err === "key") && (
                   <button
                     type="button"
-                    className="btn btn-ghost"
+                    className="btn btn-sub"
                     onClick={() => setSettingsOpen(true)}
                   >
                     <RubyText text={t("talk.openSettings")} />
@@ -1256,13 +1250,13 @@ export function TalkPanel({
                 )}
                 <button
                   type="button"
-                  className="btn btn-ghost"
+                  className="btn btn-sub"
                   onClick={() => void connect()}
                   data-testid="talk-reconnect"
                 >
                   <RubyText text={t("talk.retry")} />
                 </button>
-                <button type="button" className="btn btn-ghost" onClick={() => navigate("/stages")}>
+                <button type="button" className="btn btn-coral" onClick={() => navigate("/stages")}>
                   <RubyText text={t("talk.leave")} />
                 </button>
               </div>

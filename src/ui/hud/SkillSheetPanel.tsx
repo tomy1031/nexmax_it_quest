@@ -1069,12 +1069,12 @@ function PrField({
   return (
     <>
       <Lead text={d.lead} />
-      <div className="flex flex-wrap gap-2">
+      <div className="seg" role="group">
         {(["one", "three"] as const).map((m) => (
           <button
             key={m}
             type="button"
-            className={`btn min-h-12 px-5 text-lg ${mode === m ? "btn-primary" : "btn-sub"}`}
+            className="min-h-11! px-5! text-lg!"
             onClick={() => {
               playSfx("click");
               if (mode !== m) onMode(m);

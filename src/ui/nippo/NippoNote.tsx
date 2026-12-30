@@ -65,7 +65,7 @@ export function NippoButton() {
   return (
     <button
       type="button"
-      className="btn btn-sub narrow:px-2 narrow:text-sm pointer-events-auto h-11 shrink-0 gap-1 px-2.5 py-0 text-[15px]"
+      className="dock-item narrow:px-2 narrow:text-sm shrink-0 gap-1 px-2.5 py-0"
       onClick={() => {
         playSfx("click");
         openNippo("hud");
@@ -303,7 +303,7 @@ function NippoNote({
                         ))}
                         <button
                           type="button"
-                          className="btn btn-gold ml-auto min-h-9 gap-1 rounded-full px-3.5 py-1 text-sm"
+                          className="btn btn-sub ml-auto min-h-9 gap-1 rounded-full px-3.5 py-1 text-sm"
                           onClick={() => setHint((h) => ({ ...h, [row]: !h[row] }))}
                           aria-expanded={hint[row]}
                           data-testid={`nippo-hint-${row}`}
