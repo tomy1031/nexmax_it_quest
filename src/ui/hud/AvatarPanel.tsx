@@ -671,7 +671,7 @@ export function AvatarEditor({
           </div>
           <button
             type="button"
-            className="btn btn-primary av-done"
+            className="btn btn-primary av-done narrow:gap-1 narrow:px-2.5!"
             onClick={() => finish()}
             data-testid="avatar-done"
           >

@@ -84,7 +84,7 @@ function WordCardOverlay({ word }: { word: WordEntry }) {
         <button
           ref={closeRef}
           type="button"
-          className="close-round phone:-right-1.5 absolute -top-4 -right-4 z-10"
+          className="close-round phone:-right-1.5 narrow:right-0 absolute -top-4 -right-4 z-10"
           onClick={() => playActions.closeWord()}
           aria-label={t("hud.close")}
           title={t("hud.close")}
@@ -116,13 +116,13 @@ export function KnowButtons({ know, onMark }: { know?: boolean; onMark: (know: b
       <div className="phone:min-w-[17rem] phone:flex-1 phone:flex-nowrap phone:gap-2.5 flex flex-wrap justify-center gap-4">
         <button
           type="button"
-          className={`btn btn-primary phone:min-w-0 phone:flex-1 phone:px-2 phone:text-lg phone:whitespace-nowrap min-w-[190px] flex-col gap-0 rounded-[1.4rem] px-5 pt-2.5 pb-1.5 text-xl leading-snug ${know === true ? "outline-4 outline-offset-2 outline-[#f2c14e]" : ""}`}
+          className={`btn btn-primary phone:min-w-0 phone:flex-1 phone:px-2 phone:text-lg narrow:text-base phone:whitespace-nowrap min-w-[190px] flex-col gap-0 rounded-[1.4rem] px-5 pt-2.5 pb-1.5 text-xl leading-snug ${know === true ? "outline-4 outline-offset-2 outline-[#f2c14e]" : ""}`}
           onClick={() => onMark(true)}
           aria-pressed={know === true}
           data-testid="word-card-know"
         >
           <span className="inline-flex items-center gap-1.5">
-            <BtnIcon name="smile" />
+            <BtnIcon name="smile" className="narrow:-ml-1 ml-0" />
             <RubyText text={t("word.know")} />
           </span>
           <span lang="en" className="text-xs font-bold opacity-95">
@@ -131,13 +131,13 @@ export function KnowButtons({ know, onMark }: { know?: boolean; onMark: (know: b
         </button>
         <button
           type="button"
-          className={`btn btn-sub phone:min-w-0 phone:flex-1 phone:px-2 phone:text-lg phone:whitespace-nowrap min-w-[190px] flex-col gap-0 rounded-[1.4rem] px-5 pt-2.5 pb-1.5 text-xl leading-snug ${know === false ? "outline-4 outline-offset-2 outline-[#f2c14e]" : ""}`}
+          className={`btn btn-sub phone:min-w-0 phone:flex-1 phone:px-2 phone:text-lg narrow:text-base phone:whitespace-nowrap min-w-[190px] flex-col gap-0 rounded-[1.4rem] px-5 pt-2.5 pb-1.5 text-xl leading-snug ${know === false ? "outline-4 outline-offset-2 outline-[#f2c14e]" : ""}`}
           onClick={() => onMark(false)}
           aria-pressed={know === false}
           data-testid="word-card-dontknow"
         >
           <span className="inline-flex items-center gap-1.5">
-            <BtnIcon name="question" />
+            <BtnIcon name="question" className="narrow:-ml-1 ml-0" />
             <RubyText text={t("word.dontKnow")} />
           </span>
           <span lang="en" className="text-xs font-bold opacity-95">
