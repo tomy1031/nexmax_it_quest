@@ -14,7 +14,11 @@ import {
   type Detail,
   type Lump,
   type P3,
+  atHeight,
+  curve,
+  type P2,
 } from "@/three/avatar/form";
+import { CAST, castOf, type CastId } from "@/three/avatar/cast";
 import { FUWA } from "@/three/avatar/fuwa";
 import { faceShapeOf, type AvatarConfig, type FaceShape } from "@/lib/store";
 
@@ -30,34 +34,82 @@ export function earScale(shape: FaceShape): number {
   return (SKULLS[shape].w / SKULL.w) * jawIn(shape, EAR[1]);
 }
 
+const castSkulls = Object.fromEntries(
+  Object.entries(CAST).map(([id, { head }]) => [
+    id,
+    { ...SKULL, w: SKULL.w * head.w, low: head.low, down: 2.2 },
+  ]),
+) as Record<CastId, Lump>;
 /** 顔の 形ごとの 頭（tomy さん 2026-12-22「輪郭が 不自然」）。classic = ふっくら。目の 高さは みんな 同じ。 */
 export const SKULLS: Record<FaceShape, Lump> = {
+  ...castSkulls,
   classic: FUWA ? { ...SKULL, low: -0.23, down: 2.3 } : SKULL,
-  oval: { ...SKULL, w: 0.219, low: FUWA ? -0.236 : -0.224, down: 2.1 },
-  softTaper: { ...SKULL, w: 0.225, low: FUWA ? -0.234 : -0.221, down: 2.2 },
+  oval: { ...SKULL, w: 0.219, low: FUWA ? -0.246 : -0.224, down: 2.1 },
+  softTaper: { ...SKULL, w: 0.225, low: FUWA ? -0.238 : -0.221, down: 2.2 },
 };
 /** 目より 下の 輪郭: ほおと あごを 内へ 寄せる 量（顔の 形の 見せ場。髪の 下の 頭は 同じ なので 髪型は そのまま 合う）。 */
-const JAW: Record<FaceShape, { cheek: number; chin: number }> = {
+const JAW: Record<Exclude<FaceShape, CastId>, { cheek: number; chin: number }> = {
   classic: { cheek: 0, chin: 0 },
   oval: { cheek: 0.08, chin: 0 },
   softTaper: { cheek: 0.012, chin: 0.155 },
 };
 /** 目の 高さより 下で 横はばを 細く する 割合。 */
-const MARU: Record<FaceShape, { cheek: number; chin: number; w: number }> = {
-  classic: { cheek: 0.055, chin: 0, w: 0.985 },
+const MARU: Record<Exclude<FaceShape, CastId>, { cheek: number; chin: number; w: number }> = {
+  classic: { cheek: 0.055, chin: 0, w: 0.96 },
   oval: { cheek: 0.02, chin: 0.12, w: 0.965 },
   softTaper: { cheek: 0.04, chin: 0.13, w: 0.98 },
 };
+/** 学生の 顔の 形（卵形・細めの あご）の、ほおから あごへの 線。まるい 顔は 下の 式の まま。 */
+const LINES: Partial<Record<FaceShape, P2[]>> = {
+  oval: [
+    [0, 0.206],
+    [-0.05, 0.207],
+    [-0.1, 0.199],
+    [-0.14, 0.181],
+    [-0.175, 0.153],
+    [-0.205, 0.117],
+    [-0.226, 0.078],
+    [-0.238, 0.045],
+    [-0.244, 0.02],
+  ],
+  softTaper: [
+    [0, 0.21],
+    [-0.05, 0.212],
+    [-0.09, 0.204],
+    [-0.125, 0.185],
+    [-0.16, 0.155],
+    [-0.19, 0.118],
+    [-0.212, 0.08],
+    [-0.227, 0.047],
+    [-0.236, 0.021],
+  ],
+};
+const lineOf = (shape: FaceShape): readonly P2[] | undefined =>
+  castOf(shape)?.head.line ?? (FUWA ? LINES[shape] : undefined);
+/** 線の ある 顔（登場人物は 元の 絵から 測った 線）: その 高さの よこはばを、線に 合わせて 直す 割合。 */
+const lines = new Map<FaceShape, (y: number) => number>();
+function byLine(shape: FaceShape, line: readonly P2[], y: number): number {
+  let f = lines.get(shape);
+  if (!f) {
+    const l = SKULLS[shape];
+    const natural = (h: number) => atHeight(l, Math.PI / 2, Math.max(h, l.low + 0.002)).x;
+    f = curve(line.map(([h, half]): P2 => [-h, half / natural(h)]));
+    lines.set(shape, f);
+  }
+  return f(clamp(-y, 0, -line.at(-1)![0]));
+}
 function jawIn(shape: FaceShape, y: number): number {
+  const line = lineOf(shape);
+  if (line) return byLine(shape, line, y);
   if (FUWA) {
     // ほお（目の 下）が いちばん 広く、そこから あごへ 1本の 丸い 線
-    const m = MARU[shape];
+    const m = MARU[shape as Exclude<FaceShape, CastId>];
     const low = clamp((-y - 0.06) / 0.16, 0, 1);
     return (
       m.w * (1 + m.cheek * Math.exp(-(((y + 0.082) / 0.082) ** 2))) * (1 - m.chin * low ** 1.7)
     );
   }
-  const { cheek, chin } = JAW[shape];
+  const { cheek, chin } = JAW[shape as Exclude<FaceShape, CastId>];
   // あごは 下へ 行くほど 少しずつ 強く（まっすぐな 線に ならず、外へ ふくらんだ 弧に なる）
   const down = clamp((-y - 0.05) / 0.15, 0, 1);
   return 1 - cheek * smoothstep(-y, 0.025, 0.11) - chin * down ** 1.35;
@@ -154,11 +206,14 @@ function makeHead(shape: FaceShape): BufferGeometry {
   }
   head.setIndex(keep);
   const wx = earScale(shape);
+  const cast = castOf(shape);
+  const noseY = cast?.place.noseY ?? FACE.noseY;
+  const big = cast?.nose === "bridge";
   const parts = [
     head,
     ball(
-      [0, FACE.noseY, faceZ(0, FACE.noseY) - (FUWA ? 0.002 : 0.004)],
-      [0.015, 0.0118, 0.0112],
+      [0, noseY + (big ? 0.004 : 0), faceZ(0, noseY) - (FUWA ? 0.002 : 0.004)],
+      big ? [0.0185, 0.0165, 0.017] : cast ? [0.013, 0.011, 0.011] : [0.015, 0.0118, 0.0112],
       10,
       6,
     ),

@@ -310,14 +310,16 @@ export interface Lock {
   rows?: number;
   sides?: number;
   role?: Role;
+  /** のせる 頭の 形（細い 顔の 人）。 */
+  base?: Partial<Lump>;
   /** たれる 髪の 1束: 髪の 長さ（m）。毛先の 色を 頭の 髪と 同じ 高さから 始める。 */
   length?: number;
 }
 /** 点の 列（頭の 上 + 空中）を 通る なめらかな 線。 */
-const line = (at: P3[] = [], to: P3[] = []) =>
+const line = (at: P3[] = [], to: P3[] = [], base: Lump = SKULL) =>
   spline([
     ...at.map(([a, y, lift]): P3 =>
-      atHeight(SKULL, a * RAD, Math.min(y, SKULL.top - 0.004), lift).toArray(),
+      atHeight(base, a * RAD, Math.min(y, base.top - 0.004), lift).toArray(),
     ),
     ...to,
   ]);
@@ -335,7 +337,7 @@ export function lock(tip: HairTip, s: Lock): BufferGeometry {
     lerp(root, 1, smoothstep(t, 0, belly)) *
     Math.max(0.02, 1 - Math.max(0, (t - belly) / (1 - belly)) ** 2.2) ** (0.5 / blunt);
   return tube(
-    line(s.at, s.to),
+    line(s.at, s.to, { ...SKULL, ...s.base }),
     (t) => [w * size(t), thick * size(t)],
     0,
     { far: 4, normal: s.sides ?? 6, close: (s.sides ?? 6) + 1 }[detailNow()],
