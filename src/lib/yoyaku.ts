@@ -107,6 +107,12 @@ const isNewQuestion = (text: string) => {
   return question && [...k].length >= 5 && !VOCAB.some((w) => k.includes(w));
 };
 
+/** 「ペットは 大丈夫ですか」の ように、ページで ない 物を 聞いたか（「いいと 思います」と 答えない）。 */
+const isOtherTopic = (text: string) => {
+  const topic = /^(.+?)[はも](?:大丈夫|いい)ですか$/.exec(key(text))?.[1];
+  return !!topic && !/ページ|これ|この|形|デザイン|ほか|他|全部/.test(topic);
+};
+
 /** 「どうしてですか」だけの 短い 質問か（「どうして 予約の ページを 作りますか」は 1つの 質問）。 */
 const isWhyOnly = (text: string) => {
   const k = key(text);
@@ -127,7 +133,11 @@ export function respond(text: string, st: TalkState, told: readonly string[] = [
   }
   if (!direct && st.before.length > 0 && hitsAny(text, hoka.heardMouichido))
     return { id: "mouichido", say: st.before, asked: [] };
-  const ask = direct ?? told.map((id) => ASKS.get(id)).find((a) => a !== undefined);
+  // まだ 何も 聞いて いない 時の「どうしてですか」は、ページを 作る 理由
+  const ask =
+    direct ??
+    told.map((id) => ASKS.get(id)).find((a) => a !== undefined) ??
+    (!last && isWhyOnly(text) ? ASKS.get("naze") : undefined);
   if (ask) {
     const again = st.asked.includes(ask.id);
     return {
@@ -139,7 +149,8 @@ export function respond(text: string, st: TalkState, told: readonly string[] = [
   }
   if (hitsAny(text, hoka.heardAisatsu)) return { id: "aisatsu", say: hoka.aisatsu, asked: [] };
   if (hitsAny(text, hoka.heardOrei)) return { id: "orei", say: hoka.orei, asked: [] };
-  if (hitsAny(text, hoka.heardBonyari)) return { id: "bonyari", say: hoka.bonyari, asked: [] };
+  if (hitsAny(text, hoka.heardBonyari) && !(isOtherTopic(text) && isNewQuestion(text)))
+    return { id: "bonyari", say: hoka.bonyari, asked: [] };
   if (isNewQuestion(text)) return { id: "mitei", say: hoka.mitei, asked: [] };
   return {
     id: "kikoenai",
@@ -180,8 +191,15 @@ export const yomuOk = (text: string): boolean => yomuCount(text) >= UCHIAWASE.ow
 export const kangaeById = (id: string): Kangae =>
   UCHIAWASE.iken.kangae.find((k) => k.id === id) ?? UCHIAWASE.iken.kangae[0]!;
 
+/** 「分かりません」のように、まだ 考えが 無いか（「おもしろい 考えですね」と 言わない）。 */
+const isNoIdea = (text: string) =>
+  /^(?:すみません)?(?:まだ)?(?:よく)?(?:分かりません|わかりません|分からない|わからない|知りません|しりません|ありません)(?:です)?$/.test(
+    key(text),
+  );
+
 /** 学生の 考えが どの 形か。短すぎて 分からない ときは null。 */
 export function kangaeOf(text: string): KangaeId | null {
+  if (isNoIdea(text)) return null;
   const hit = UCHIAWASE.iken.kangae.find((k) => k.heard.length > 0 && hits(text, k.heard));
   if (hit) return hit.id as KangaeId;
   return [...key(text)].length >= 5 ? "jibun" : null;
