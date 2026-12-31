@@ -45,7 +45,8 @@ export const TAKI_STYLES = `
 .quest-shell .gloss-chip { background: #1a2145; border-color: #8ccdff; color: #fff; }
 .quest-shell .tk-paper { background: #fffaf0; border: 3px solid #8ccdff; padding: 10px; color: #3b2c23; font-family: var(--font-rounded), sans-serif; }
 
-.quest-shell .tk-paper .btn { color: #fff; border-radius: 4px; }
+.quest-shell .tk-paper .btn { border-radius: 4px; }
+.quest-shell .tk-paper .btn:not(:disabled) { color: #fff; }
 .quest-shell .tk-paper .input { border-radius: 0; border-color: #1d3f9a; background: #fff; }
 
 .quest-shell .tk-chapter { position: absolute; inset: 0; z-index: 7; display: grid; place-content: center; gap: 6px; text-align: center; background: rgba(2, 3, 8, .82); pointer-events: none; animation: tk-out .5s steps(5) 1.5s forwards; }

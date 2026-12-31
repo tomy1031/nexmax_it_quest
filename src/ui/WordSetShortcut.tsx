@@ -13,7 +13,7 @@ export function WordSetShortcut({ wide }: { wide?: boolean }) {
   return (
     <button
       type="button"
-      className="text-ink flex h-11 max-w-full items-center gap-2 rounded-full bg-[#fffaeb]/95 px-3.5 pt-1 shadow-[var(--lift-s)] transition hover:-translate-y-0.5 hover:bg-white"
+      className="dock-solo"
       onClick={() => {
         playSfx("click");
         navigate("/words/w1");

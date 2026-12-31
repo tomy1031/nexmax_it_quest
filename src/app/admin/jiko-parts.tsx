@@ -78,7 +78,8 @@ export function Toggle({
       type="button"
       role="switch"
       aria-checked={on}
-      className={`btn px-3 py-2 text-sm ${on ? "btn-sky" : "btn-sub"}`}
+      data-on={on}
+      className="btn btn-sub px-3 py-2 text-sm"
       onClick={onClick}
       data-testid={testid}
     >
@@ -115,7 +116,7 @@ export function Empty({
         />
       </p>
       <div className="flex gap-3">
-        <button type="button" className="btn btn-sky min-h-14 px-8 text-xl" onClick={onOrder}>
+        <button type="button" className="btn btn-primary min-h-14 px-8 text-xl" onClick={onOrder}>
           <RubyText text={t("jiko.pickOrder")} />
         </button>
         <button type="button" className="btn btn-coral min-h-14 px-8 text-xl" onClick={onRandom}>
@@ -216,8 +217,7 @@ export function Ready({
               <button
                 key={s}
                 type="button"
-                className="btn px-3 py-1.5 text-sm text-white"
-                style={{ background: STATUS_COLOR[s] }}
+                className="btn btn-sub px-3 py-1.5 text-sm"
                 onClick={() => onStatus(s)}
                 data-testid={`jiko-status-${s}`}
               >

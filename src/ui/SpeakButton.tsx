@@ -2,12 +2,12 @@ import { useEffect, useRef } from "react";
 import { speakJa, speakKeyOf, stopSpeak, useCanSpeak, useSpeakState } from "@/lib/speak";
 import type { Figure } from "@/lib/store";
 import { t } from "@/lib/t";
-import { IconSpeaker, IconStop } from "@/ui/icons";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 
 /**
  * セリフ・案内を 声で 聞く スピーカーボタン（tomy さん 2026-12-10）。
- * 形と 色は どの 画面でも 同じ（茶の 丸い ボタン。鳴って いる 間だけ 黄色）。濃い 地に 白文字・白ふりがな。
+ * 形と 色は どの 画面でも 同じ（からし色の 丸い ボタン。鳴って いる 間だけ、おしこまれた 黄色）。
  * 鳴って いる ときに もう 一度 押すと 止まる。
  */
 export function SpeakButton({
@@ -65,11 +65,11 @@ export function SpeakButton({
         title={t(isMe ? "hud.speakStop" : "hud.speak")}
         onClick={onClick}
         data-testid={testid}
-        className={`btn ${isMe ? "btn-gold ring-2 ring-[#ffcf4a]" : "btn-sub"} phone:h-11 phone:w-11 h-9 w-9 shrink-0 p-0 text-base ${
+        className={`btn ${isMe ? "btn-live" : "btn-sub"} phone:h-11 phone:w-11 h-9 w-9 shrink-0 p-0 text-base ${
           loading ? "animate-pulse" : ""
         } ${className}`}
       >
-        {playing ? <IconStop className="h-4 w-4" /> : <IconSpeaker className="h-5 w-5" />}
+        <BtnIcon name={playing ? "stop" : "speaker"} className="bi-only" />
       </button>
     );
   }
@@ -86,15 +86,11 @@ export function SpeakButton({
       aria-pressed={isMe}
       onClick={onClick}
       data-testid={testid}
-      className={`btn ${isMe ? "btn-gold ring-2 ring-[#ffcf4a]" : "btn-sub"} min-h-11 shrink-0 gap-1.5 px-3.5 pt-2.5 pb-1.5 text-base leading-snug ${
+      className={`btn ${isMe ? "btn-live" : "btn-sub"} min-h-11 shrink-0 gap-1.5 px-3.5 pt-2.5 pb-1.5 text-base leading-snug ${
         loading ? "animate-pulse" : ""
       } ${className}`}
     >
-      {playing ? (
-        <IconStop className="h-4 w-4 shrink-0" />
-      ) : (
-        <IconSpeaker className="h-5 w-5 shrink-0" />
-      )}
+      <BtnIcon name={playing ? "stop" : "speaker"} />
       <RubyText text={word} />
     </button>
   );

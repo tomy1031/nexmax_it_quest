@@ -25,6 +25,7 @@ import {
   saveYoyaku,
   useYoyaku,
 } from "@/lib/yoyaku-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
@@ -302,7 +303,7 @@ function Hyo({ onDone }: { onDone: () => void }) {
                 onClick={() => setChat([{ who: HYO.chat.with, lines: HYO.chat.mae }])}
                 data-testid="sekkeisho-chat-open"
               >
-                💬 <RubyText text={HYO.chat.open} />
+                <BtnIcon name="chat" /> <RubyText text={HYO.chat.open} />
               </button>
             ) : (
               <span />
@@ -598,7 +599,7 @@ function Kakunin({ onDone }: { onDone: () => void }) {
               onClick={() => void start()}
               data-testid="sekkeisho-hajimeru"
             >
-              🔨 <RubyText text={KAKUNIN.button} />
+              <BtnIcon name="wrench" /> <RubyText text={KAKUNIN.button} />
             </button>
           )}
           {step === "kiku" && <HintLadder className={HINT_ROW} ladder={KAKUNIN.ladder} />}
@@ -692,7 +693,7 @@ function AiWatasu({ onDone }: { onDone: () => void }) {
           }}
           data-testid="sekkeisho-watasu"
         >
-          <RubyText text={AI.watasu.button} />
+          <BtnIcon name="send" /> <RubyText text={AI.watasu.button} />
         </button>
       </div>
       {step !== "mae" && (
@@ -753,7 +754,7 @@ function AiKiku({ onDone }: { onDone: () => void }) {
             onClick={() => setRei((x) => !x)}
             data-testid="sekkeisho-rei"
           >
-            💭 <RubyText text={t("yoyaku.model")} />
+            <RubyText text={t("yoyaku.model")} />
           </button>
           {rei && (
             <p className="cream-box rounded-2xl px-3 pt-2 pb-1.5 text-lg leading-[1.9] font-bold">

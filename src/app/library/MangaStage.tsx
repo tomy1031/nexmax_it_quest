@@ -22,7 +22,6 @@ import { useSettings } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
 import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
-import { IconPlay } from "@/ui/icons";
 import { RubyText } from "@/ui/RubyText";
 import "./manga-anime.css";
 
@@ -373,11 +372,11 @@ export function MangaStage({
         {onBack && (
           <button
             type="button"
-            className="btn btn-sub shrink-0 px-3.5 py-1.5 text-sm"
+            className="btn btn-coral shrink-0 px-3.5 py-1.5 text-sm"
             onClick={onBack}
             data-testid="manga-back"
           >
-            ← <RubyText text={t("library.anime.close")} />
+            <RubyText text={t("library.anime.close")} />
           </button>
         )}
         <h1 className="text-ink tall:order-first tall:basis-full min-w-0 flex-1 truncate pt-2 text-lg leading-snug font-black md:text-2xl">
@@ -411,7 +410,7 @@ export function MangaStage({
             }}
             data-testid="manga-zoom"
           >
-            <EmojiPic ch="🔍" /> <RubyText text={t("library.zoom")} />
+            <RubyText text={t("library.zoom")} />
           </button>
         )}
         {onPageView && (
@@ -421,7 +420,7 @@ export function MangaStage({
             onClick={onPageView}
             data-testid="manga-mode-page"
           >
-            <EmojiPic ch="🗒" /> <RubyText text={t("library.anime.pageView")} />
+            <RubyText text={t("library.anime.pageView")} />
           </button>
         )}
       </header>
@@ -521,7 +520,6 @@ export function MangaStage({
                 }}
                 data-testid="manga-start"
               >
-                <IconPlay className="h-12 w-12" />
                 <span className="text-2xl font-black">
                   <RubyText text={t("library.anime.start")} />
                 </span>
@@ -607,7 +605,7 @@ export function MangaStage({
                       <Link
                         key={k.id}
                         href={`/library/manga/${manga.id}?kaku=${k.id}`}
-                        className="btn btn-coral px-3 py-1.5 text-sm"
+                        className="btn btn-sub px-3 py-1.5 text-sm"
                         data-testid={`manga-kaku-${k.id}`}
                       >
                         <EmojiPic ch="✏️" />{" "}
@@ -619,7 +617,7 @@ export function MangaStage({
                 <div className="flex flex-wrap justify-center gap-2">
                   <button
                     type="button"
-                    className="btn btn-sky px-4 py-2 text-sm"
+                    className="btn btn-sub px-4 py-2 text-sm"
                     onClick={restart}
                     data-testid="manga-again"
                   >
@@ -631,7 +629,7 @@ export function MangaStage({
                     onClick={onBack}
                     data-testid="manga-finish-shelf"
                   >
-                    <RubyText text={t("library.toShelf")} /> →
+                    <RubyText text={t("library.toShelf")} />
                   </button>
                 </div>
               </section>
@@ -729,7 +727,7 @@ export function MangaStage({
             </button>
             <button
               type="button"
-              className={`btn ${playing ? "btn-sky" : "btn-coral"} min-w-[104px] px-4 py-2 text-base`}
+              className={`btn ${playing ? "btn-sub" : "btn-primary"} min-w-[104px] px-4 py-2 text-base`}
               onClick={() => {
                 setStarted(true);
                 if (finished) restart();
@@ -737,7 +735,6 @@ export function MangaStage({
               }}
               data-testid="manga-play"
             >
-              {playing ? "⏸" : "▶"}{" "}
               <RubyText text={t(playing ? "library.anime.pause" : "library.anime.auto")} />
             </button>
             <button
@@ -747,7 +744,7 @@ export function MangaStage({
               disabled={finished}
               data-testid="manga-next"
             >
-              <RubyText text={t("library.next")} /> →
+              <RubyText text={t("library.next")} />
             </button>
           </div>
           <span className="text-cocoa hidden text-sm font-bold lg:inline">
@@ -760,7 +757,7 @@ export function MangaStage({
               onClick={() => setSpeed((s) => (s + 1) % SPEEDS.length)}
               data-testid="manga-speed"
             >
-              <EmojiPic ch="⏩" /> <RubyText text={t(SPEEDS[speed]!.key)} />
+              <RubyText text={t(SPEEDS[speed]!.key)} />
             </button>
             <button
               type="button"
@@ -776,7 +773,6 @@ export function MangaStage({
               data-testid="manga-voice"
               data-usable={voiceUsable ? "1" : "0"}
             >
-              <EmojiPic ch={voiceOn && sound ? "🔊" : "🔇"} />{" "}
               <RubyText text={t("library.anime.voice")} />
             </button>
             {(unitWords.length > 0 || page.note) && (
@@ -787,7 +783,7 @@ export function MangaStage({
                 aria-expanded={showWords}
                 data-testid="manga-words"
               >
-                <EmojiPic ch="📒" /> <RubyText text={t("library.anime.words")} />{" "}
+                <RubyText text={t("library.anime.words")} />
                 {unitWords.length || ""}
               </button>
             )}
@@ -828,7 +824,7 @@ export function MangaStage({
             )}
             <button
               type="button"
-              className="btn btn-sub self-end px-4 py-1.5 text-sm"
+              className="btn btn-coral self-end px-4 py-1.5 text-sm"
               onClick={() => setShowWords(false)}
             >
               ✕ <RubyText text={t("library.close")} />

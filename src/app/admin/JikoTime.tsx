@@ -437,7 +437,7 @@ function Time({
           testid="jiko-set-fixed"
         />
         <span className="flex-1" />
-        <button type="button" className="btn btn-ghost" onClick={onBack} data-testid="jiko-back">
+        <button type="button" className="btn btn-sub" onClick={onBack} data-testid="jiko-back">
           <RubyText text={t(backLabel)} />
         </button>
       </header>
@@ -467,7 +467,7 @@ function Time({
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
-              className="btn btn-sky px-2 py-2"
+              className="btn btn-sub px-2 py-2"
               onClick={() => pickNext("order")}
               data-testid="jiko-pick-order"
             >
@@ -484,7 +484,8 @@ function Time({
           </div>
           <button
             type="button"
-            className={`btn px-2 py-2 ${selected === SAMPLE ? "btn-gold" : "btn-sub"}`}
+            data-on={selected === SAMPLE}
+            className="btn btn-sub px-2 py-2"
             onClick={() => select(SAMPLE)}
             data-testid="jiko-pick-sample"
           >

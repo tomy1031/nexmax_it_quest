@@ -154,6 +154,59 @@ export const ONLY_F: { [K in PartKind]?: readonly PartId<K>[] } = {
   shoeType: ["pumps"],
 };
 
+/** 着がえの 画面で はじめに 選ぶ 物: 男性の 部品・女性の 部品・どちらも（全部）。 */
+export type PartsFor = "m" | "f" | "any";
+/**
+ * 男性・女性を 選んだ ときに、着がえの 画面に ならべない 部品（どちらも では 全部 ならべる）。
+ * ならべないだけで、着て いる 物は そのまま 着られる（tomy さん 2026-12-31「性別ごとに パーツを 選べる」）。
+ */
+export const NOT_FOR: Record<"m" | "f", { [K in PartKind]?: readonly PartId<K>[] }> = {
+  m: {
+    hairStyle: [
+      "pixie",
+      "bob",
+      "lob",
+      "perm",
+      "clipbob",
+      "microbob",
+      "sidebob",
+      "long",
+      "hime",
+      "longwave",
+      "headband",
+      "halfup",
+      "sidelong",
+      "twin",
+      "bun",
+      "braid",
+      "twinbun",
+      "sidetail",
+      "osage",
+      "budtail",
+      "crown",
+      "lowpuff",
+      "highpony",
+      "lowbuns",
+      "catbuns",
+      "fishtail",
+      "ringlet",
+      "messybun",
+    ],
+    casualStyle: ["blouse", ...ONLY_F.casualStyle!],
+    suitStyle: ONLY_F.suitStyle,
+    suitNeck: ["ribbon", "scarf"],
+    bottomStyle: ONLY_F.bottomStyle,
+    shoeType: ONLY_F.shoeType,
+    hat: ["flowerCrown", "bigRibbon"],
+    accessory: ["flower", "ribbon", "hairpins", "kanzashi", "butterfly", "heartClip", "scrunchie"],
+    mouth: ["lips"],
+  },
+  f: {
+    hairStyle: ["spiky", "side", "buzz", "shichisan", "allback", "twoblock", "quiff", "mohawk"],
+    beard: ["mustache", "goatee", "stubble", "full"],
+  },
+};
+
 /** 種類の id 全部（なし が 先頭）。figure を わたすと、その 体の 形で 選べる 物だけ。 */
 export function idsOf<K extends PartKind>(k: K, figure?: "m" | "f", group?: string): PartId<K>[] {
   const p = PARTS[k];

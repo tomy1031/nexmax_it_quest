@@ -109,7 +109,7 @@ function Mise({ onDone }: { onDone: () => void }) {
               onClick={p.replay}
               data-testid="video-replay"
             >
-              🔁 <RubyText text={v.replay!} />
+              <RubyText text={v.replay!} />
             </button>
             <Next onClick={onDone} testid="video-next" />
           </div>
@@ -202,7 +202,7 @@ function Rei({
         onClick={onToggle}
         data-testid="video-rei"
       >
-        💭 <RubyText text={t("yoyaku.model")} />
+        <RubyText text={t("yoyaku.model")} />
       </button>
       {open && (
         <div className="cream-box rounded-2xl px-3 pt-2 pb-1.5 text-lg leading-[1.9] font-bold">

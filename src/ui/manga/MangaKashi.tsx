@@ -55,7 +55,7 @@ export function MangaKashi({
     return (
       <div className="grid h-full place-items-center p-6" data-testid="manga-kashi-missing">
         <button type="button" className="btn btn-primary" onClick={onDone}>
-          <RubyText text={t("talk.stuck.skip")} /> ▶
+          <RubyText text={t("talk.stuck.skip")} />
         </button>
       </div>
     );
@@ -237,7 +237,7 @@ function Write({
           onClick={onReread}
           data-testid="koma-reread"
         >
-          <EmojiPic ch="📖" /> <RubyText text={t("manga.reread")} />
+          <RubyText text={t("manga.reread")} />
         </button>
       }
     >
@@ -340,7 +340,7 @@ function Compare({
           onClick={onNext}
           data-testid="koma-next"
         >
-          <RubyText text={t(last ? "manga.compare.close" : "manga.compare.next")} /> →
+          <RubyText text={t(last ? "manga.compare.close" : "manga.compare.next")} />
         </button>
       }
     >

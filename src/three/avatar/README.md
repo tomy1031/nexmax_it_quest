@@ -16,6 +16,10 @@
 | 下と着ぐるみ | `bottoms.ts` `shoes.ts` `bags.ts` `kigurumi.ts` `costume.ts`                       | `BOTTOMS` `SHOES` `SOCKS` `BAGS` `KIGURUMI` `COSTUMES`               |
 | 小物         | `hats.ts` `glasses.ts` `accessories.ts` `neckwear.ts`                              | `HATS` `GLASSES` `ACCESSORIES` `NECKWEAR`                            |
 | 顔           | `face/*.ts` と `../chibi.ts` `../brows.ts` `../eye-designs.ts` `../elegant-eye.ts` | `EYES`・`MOTIF_EYES` `MOUTHS` `NOSES` `CHEEKS` `FACE_MARKS` `BEARDS` |
+| 登場人物の顔 | `cast.ts`（輪かく・目・まゆ・鼻・口・めがね）と `hair/cast.ts`（髪）               | `CAST` `CAST_HAIR`                                                   |
+
+**登場人物の5人**（ヘンディさん・奥田さん・りささん・松井社長・山本社長）は、`faceShape` にその人の id を書くと、顔と髪が `cast.ts`・`hair/cast.ts` の形になる（部品の `eyes`・`hairStyle` などは使わない）。
+輪かくは元の絵から測った「高さと半分のはば」の線。直すときは元の絵と並べて見る。学生の着がえの画面には出さない。
 
 みんなで使う物: `form.ts` `sew.ts` `body.ts` `head.ts` `materials.ts` `types.ts` `build.ts` `wear.ts` `catalog.ts` `hair/fit.ts`。
 関数を**足す**のはよい（終わりに足す。名前がぶつからないように）。今ある関数の動きを変えるときは、使っている所を全部見てから。

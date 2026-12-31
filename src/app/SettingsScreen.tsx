@@ -283,7 +283,6 @@ function PhotoField() {
             className="btn btn-sub px-4 pt-2.5 pb-1.5 text-sm leading-snug"
             onClick={() => setCamera(true)}
           >
-            <IconCamera className="h-4 w-4" />
             <RubyText text={t("settings.photoTake")} />
           </button>
           <button
@@ -387,11 +386,10 @@ function CameraModal({
               className="btn btn-primary rounded-full"
               onClick={() => void shoot()}
             >
-              <IconCamera className="h-5 w-5" />
               <RubyText text={t("settings.photoShoot")} />
             </button>
           )}
-          <button type="button" className="btn btn-sub rounded-full" onClick={onClose}>
+          <button type="button" className="btn btn-coral rounded-full" onClick={onClose}>
             <RubyText text={t("settings.cancel")} />
           </button>
         </div>
@@ -415,13 +413,13 @@ function SchoolField() {
         <RubyText text={t("settings.schoolHelp")} />
       </span>
       <div className="flex flex-col gap-2.5 pt-0.5">
-        <div className="flex flex-wrap gap-2" role="group" aria-label={t("settings.school")}>
+        <div className="seg" role="group" aria-label={t("settings.school")}>
           {UNIVERSITIES.map((u) => (
             <button
               key={u}
               type="button"
               aria-pressed={profile.university === u}
-              className="pick-card min-w-24 justify-center rounded-full px-5 pt-2 pb-1.5 text-base font-extrabold"
+              className="min-w-24"
               onClick={() => setProfile({ university: u })}
               data-testid={`settings-school-${u}`}
             >
@@ -429,13 +427,12 @@ function SchoolField() {
             </button>
           ))}
         </div>
-        <div className="flex flex-wrap gap-2" role="group" aria-label={t("settings.cohort")}>
+        <div className="seg" role="group" aria-label={t("settings.cohort")}>
           {COHORTS.map((c) => (
             <button
               key={c}
               type="button"
               aria-pressed={profile.cohort === c}
-              className="pick-card justify-center rounded-full px-4 pt-2.5 pb-1 text-base leading-snug font-extrabold"
               onClick={() => setProfile({ cohort: c })}
               data-testid={`settings-cohort-${c}`}
             >
@@ -616,7 +613,7 @@ function ViewSection() {
           <RubyText text={t("settings.voiceGender")} />
         </span>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex gap-2" data-testid="settings-voice-gender">
+          <div className="seg" data-testid="settings-voice-gender">
             {(
               [
                 ["m", t("settings.voiceMale")],
@@ -627,7 +624,7 @@ function ViewSection() {
                 key={v}
                 type="button"
                 aria-pressed={v === voiceGender}
-                className={CHOICE}
+                className="min-w-16"
                 onClick={() => setAvatar({ voiceGender: v })}
                 data-testid={`settings-voice-${v}`}
               >
@@ -648,10 +645,6 @@ function ViewSection() {
   );
 }
 
-/** 1つを 選ぶ 札（白い 札。選んだ 物は 黄色）。 */
-const CHOICE =
-  "pick-card min-w-16 justify-center rounded-full px-4 pt-2.5 pb-1.5 text-base leading-snug font-extrabold";
-
 function Toggle<V extends string | number | boolean>({
   label,
   options,
@@ -668,13 +661,13 @@ function Toggle<V extends string | number | boolean>({
       <span className="font-extrabold">
         <RubyText text={label} />
       </span>
-      <div className="flex gap-2">
+      <div className="seg">
         {options.map(([v, l]) => (
           <button
             key={String(v)}
             type="button"
             aria-pressed={v === value}
-            className={CHOICE}
+            className="min-w-16"
             onClick={() => onChange(v)}
           >
             <RubyText text={l} />

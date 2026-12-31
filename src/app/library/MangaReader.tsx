@@ -232,7 +232,7 @@ function Reader({
           onClick={() => navigate("/library")}
           data-testid="manga-back"
         >
-          ← <RubyText text={t("library.toShelf")} />
+          <RubyText text={t("library.toShelf")} />
         </button>
         <h1 className="text-ink tall:order-first tall:basis-full min-w-0 flex-1 truncate pt-2 text-lg leading-snug font-black md:text-2xl">
           <EmojiPic ch="📖" /> <R text={manga.title} />
@@ -249,7 +249,7 @@ function Reader({
           onClick={onAnime}
           data-testid="manga-mode-anime"
         >
-          <EmojiPic ch="🎬" /> <RubyText text={t("library.anime.animeView")} />
+          <RubyText text={t("library.anime.animeView")} />
         </button>
       </header>
 
@@ -329,7 +329,7 @@ function Reader({
                 <button
                   type="button"
                   aria-label={t("library.prev")}
-                  className="absolute top-1/2 left-2 grid h-14 w-14 -translate-y-1/2 place-items-center rounded-full border-4 border-white bg-[var(--c-brown)] text-3xl font-black text-white shadow-[var(--lift-s)] transition hover:brightness-110"
+                  className="absolute top-1/2 left-2 grid h-14 w-14 -translate-y-1/2 place-items-center rounded-full border-4 border-white bg-[var(--c-mustard)] text-3xl font-black text-white shadow-[var(--lift-s)] transition hover:brightness-110"
                   onClick={() => go(index - 1)}
                 >
                   ‹
@@ -423,7 +423,7 @@ function Reader({
                     )}
                     <button
                       type="button"
-                      className="btn btn-sky mt-1 px-4 py-2 text-sm"
+                      className="btn btn-sub mt-1 px-4 py-2 text-sm"
                       onClick={() => go(0)}
                     >
                       <RubyText text={t("library.again")} />
@@ -441,7 +441,7 @@ function Reader({
                   disabled={index === 0}
                   data-testid="manga-prev"
                 >
-                  ← <RubyText text={t("library.prev")} />
+                  <RubyText text={t("library.prev")} />
                 </button>
                 {finished ? (
                   <DoneMark label={t("library.read")} testId="manga-read-mark" />
@@ -457,7 +457,7 @@ function Reader({
                     onClick={() => navigate("/library")}
                     data-testid="manga-finish-shelf"
                   >
-                    <RubyText text={t("library.toShelf")} /> →
+                    <RubyText text={t("library.toShelf")} />
                   </button>
                 ) : (
                   <button
@@ -466,7 +466,7 @@ function Reader({
                     onClick={() => go(index + 1)}
                     data-testid="manga-next"
                   >
-                    <RubyText text={t("library.next")} /> →
+                    <RubyText text={t("library.next")} />
                   </button>
                 )}
               </nav>

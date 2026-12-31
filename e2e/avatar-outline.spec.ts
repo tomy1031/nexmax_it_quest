@@ -62,19 +62,21 @@ test("今までの顔を残し、輪郭を変更・元に戻す・保存でき�
   const shape = (id: string) => page.getByTestId("avatar-face-shape-" + id);
   await open();
   const before = await saved();
-  const all = page.getByTestId("avatar-preset-filter-all");
-  await all.focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(page.getByTestId("avatar-preset-filter-f")).toBeChecked();
+  // 女性を 選ぶと 女性の おすすめだけ。見た目が もう 合って いれば、何も 変えない
+  await page.getByTestId("avatar-who-f").click();
   await expect(page.getByTestId("avatar-preset-krama")).toBeVisible();
   await expect(page.getByTestId("avatar-preset-campus")).toHaveCount(0);
   await expect(page.getByTestId("avatar-preset-frog")).toBeVisible();
   expect(await saved()).toEqual(before);
-  await page.keyboard.press("ArrowRight");
-  await expect(page.getByTestId("avatar-preset-filter-m")).toBeChecked();
+  await page.getByTestId("avatar-who").click();
+  await expect(page.getByTestId("avatar-who-f")).toHaveAttribute("aria-pressed", "true");
+  await page.getByTestId("avatar-who-m").click();
   await expect(page.getByTestId("avatar-preset-campus")).toBeVisible();
   await expect(page.getByTestId("avatar-preset-krama")).toHaveCount(0);
-  expect(await saved()).toEqual(before);
+  // 男性に すると、体の 形と 髪だけ 変わる。「もどす」で 前の 見た目に もどる
+  expect(await saved()).toMatchObject({ figure: "m", hairStyle: "model", eyes: before.eyes });
+  await page.getByTestId("avatar-undo").click();
+  expect(await saved()).toMatchObject({ figure: before.figure, hairStyle: before.hairStyle });
   await page.screenshot({ path: testInfo.outputPath("male-presets.png") });
 
   await face();

@@ -85,7 +85,7 @@ function NextButton({
       onClick={onClick}
       data-testid={testid}
     >
-      <RubyText text={t("horenso.next")} /> ▶
+      <RubyText text={t("horenso.next")} />
     </button>
   );
 }

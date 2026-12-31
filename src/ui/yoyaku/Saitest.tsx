@@ -185,7 +185,7 @@ export function Saitest({ onDone }: { onDone: () => void }) {
               onClick={() => setRan(0)}
               data-testid="saitest-run"
             >
-              ▶ <RubyText text={q.run} />
+              <RubyText text={q.run} />
             </button>
           )}
           {done && (

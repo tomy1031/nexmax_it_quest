@@ -18,6 +18,7 @@ import { useSettings } from "@/lib/store";
 import { bugReportLine, bugRetryCue } from "@/lib/bug-report";
 import { t, type UiKey } from "@/lib/t";
 import type { BugReportDraft, HendyState } from "@/stages/stage2/tester-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 import { TalkPanel } from "@/ui/hud/TalkPanel";
 import { TalkPolitePractice } from "@/ui/hud/TalkPolitePractice";
@@ -426,7 +427,7 @@ export function TesterReportPanel({
                   <RubyText text={t("tester.approachLead")} />
                 </p>
                 <details className="mt-2">
-                  <summary className="btn btn-ghost w-fit cursor-pointer px-5 text-base">
+                  <summary className="btn btn-sub w-fit cursor-pointer px-5 text-base">
                     <RubyText text={t("talk.hint")} />
                   </summary>
                   <p className="mt-2 text-base leading-[2.1] font-extrabold">
@@ -462,9 +463,7 @@ export function TesterReportPanel({
                   <button
                     type="button"
                     className={`btn min-w-52 ${
-                      approachRec === "recording"
-                        ? "animate-pulse bg-[#c9405a] text-white shadow-[0_4px_0_#8f2838]"
-                        : "btn-primary"
+                      approachRec === "recording" ? "btn-coral animate-pulse" : "btn-primary"
                     }`}
                     disabled={approachRec === "judging"}
                     onClick={() => {
@@ -473,7 +472,7 @@ export function TesterReportPanel({
                     }}
                     data-testid="tester-approach-mic"
                   >
-                    <EmojiPic ch="🎤" />{" "}
+                    <BtnIcon name={approachRec === "recording" ? "stop" : "mic"} />
                     <RubyText
                       text={t(
                         approachRec === "recording"
@@ -500,7 +499,7 @@ export function TesterReportPanel({
                 onClick={continueAfterApproach}
                 data-testid="tester-approach-next"
               >
-                <RubyText text={t("talk.next")} /> ▶
+                <RubyText text={t("talk.next")} />
               </button>
               <TalkPolitePractice model={t("tester.approachPhrase1")} />
             </div>
@@ -525,7 +524,8 @@ export function TesterReportPanel({
                   }}
                   data-testid="tester-busy-wait"
                 >
-                  <EmojiPic ch="⏳" /> <RubyText text={t("tester.wait5Min")} />
+                  <BtnIcon name="clock" />
+                  <RubyText text={t("tester.wait5Min")} />
                 </button>
               </div>
             </div>
@@ -586,7 +586,7 @@ export function TesterReportPanel({
                     {livePhase !== "done" && (
                       <button
                         type="button"
-                        className="btn btn-ghost self-start"
+                        className="btn btn-sub self-start"
                         data-testid="tester-continue-ungraded"
                         onClick={() => setLivePhase("done")}
                       >
@@ -679,16 +679,14 @@ export function TesterReportPanel({
                         </p>
                         <button
                           type="button"
-                          className="btn btn-coral self-start px-5"
+                          className="btn btn-sub self-start px-5"
                           onClick={() => {
                             closeLive();
                             setDeepOpen(true);
                           }}
                           data-testid="tester-deep-start"
                         >
-                          <span aria-hidden>
-                            <EmojiPic ch="🔥" />
-                          </span>{" "}
+                          <BtnIcon name="mic" />
                           <RubyText text={t("talk.deepStart")} />
                         </button>
                       </div>
@@ -706,7 +704,7 @@ export function TesterReportPanel({
                     )}
                     <button
                       type="button"
-                      className="btn btn-ghost"
+                      className="btn btn-sub"
                       onClick={() => {
                         closeLive();
                         onPassNext();
@@ -744,9 +742,7 @@ export function TesterReportPanel({
                       <button
                         type="button"
                         className={`btn w-full ${
-                          livePhase === "talking"
-                            ? "animate-pulse bg-[#c9405a] text-white shadow-[0_4px_0_#8f2838]"
-                            : "btn-primary"
+                          livePhase === "talking" ? "btn-coral animate-pulse" : "btn-primary"
                         }`}
                         disabled={liveStatus !== "live" || livePhase === "judging"}
                         onClick={() => {
@@ -755,7 +751,7 @@ export function TesterReportPanel({
                         }}
                         data-testid="tester-live-mic"
                       >
-                        <EmojiPic ch="🎤" />{" "}
+                        <BtnIcon name={livePhase === "talking" ? "stop" : "mic"} />
                         <RubyText
                           text={t(
                             livePhase === "talking"
@@ -840,7 +836,7 @@ function ErrorBox({
         <button type="button" className="btn btn-sub px-5 text-base" onClick={onRetry}>
           <RubyText text={t("talk.retry")} />
         </button>
-        <button type="button" className="btn btn-sub px-5 text-base" onClick={onLeave}>
+        <button type="button" className="btn btn-coral px-5 text-base" onClick={onLeave}>
           <RubyText text={t("talk.leave")} />
         </button>
       </div>

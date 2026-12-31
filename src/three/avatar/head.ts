@@ -14,7 +14,11 @@ import {
   type Detail,
   type Lump,
   type P3,
+  atHeight,
+  curve,
+  type P2,
 } from "@/three/avatar/form";
+import { CAST, castOf, type CastId } from "@/three/avatar/cast";
 import { faceShapeOf, type AvatarConfig, type FaceShape } from "@/lib/store";
 
 const { smoothstep, lerp, clamp } = MathUtils;
@@ -29,36 +33,75 @@ export function earScale(shape: FaceShape): number {
   return (SKULLS[shape].w / SKULL.w) * jawIn(shape, EAR[1]);
 }
 
+const castSkulls = Object.fromEntries(
+  Object.entries(CAST).map(([id, { head }]) => [
+    id,
+    { ...SKULL, w: SKULL.w * head.w, low: head.low, down: 2.2 },
+  ]),
+) as Record<CastId, Lump>;
 /** 顔の 形ごとの 頭（tomy さん 2026-12-22「輪郭が 不自然」）。classic = ふっくら。目の 高さは みんな 同じ。 */
 export const SKULLS: Record<FaceShape, Lump> = {
-  classic: SKULL,
-  oval: { ...SKULL, w: 0.219, low: -0.224, down: 2.1 },
-  softTaper: { ...SKULL, w: 0.225, low: -0.221, down: 2.2 },
+  ...castSkulls,
+  classic: { ...SKULL, low: -0.23, down: 2.3 },
+  oval: { ...SKULL, w: 0.219, low: -0.246, down: 2.1 },
+  softTaper: { ...SKULL, w: 0.225, low: -0.238, down: 2.2 },
 };
-/** 目より 下の 輪郭: ほおと あごを 内へ 寄せる 量（顔の 形の 見せ場。髪の 下の 頭は 同じ なので 髪型は そのまま 合う）。 */
-const JAW: Record<FaceShape, { cheek: number; chin: number }> = {
-  classic: { cheek: 0, chin: 0 },
-  oval: { cheek: 0.08, chin: 0 },
-  softTaper: { cheek: 0.012, chin: 0.155 },
+/** 学生の 顔の 形（卵形・細めの あご）の、ほおから あごへの 線。まるい 顔は 下の 式の まま。 */
+const LINES: Partial<Record<FaceShape, P2[]>> = {
+  oval: [
+    [0, 0.206],
+    [-0.05, 0.207],
+    [-0.1, 0.199],
+    [-0.14, 0.181],
+    [-0.175, 0.153],
+    [-0.205, 0.117],
+    [-0.226, 0.078],
+    [-0.238, 0.045],
+    [-0.244, 0.02],
+  ],
+  softTaper: [
+    [0, 0.21],
+    [-0.05, 0.212],
+    [-0.09, 0.204],
+    [-0.125, 0.185],
+    [-0.16, 0.155],
+    [-0.19, 0.118],
+    [-0.212, 0.08],
+    [-0.227, 0.047],
+    [-0.236, 0.021],
+  ],
 };
-/** 目の 高さより 下で 横はばを 細く する 割合。 */
+const lineOf = (shape: FaceShape): readonly P2[] | undefined =>
+  castOf(shape)?.head.line ?? LINES[shape];
+/** 線の ある 顔（登場人物は 元の 絵から 測った 線）: その 高さの よこはばを、線に 合わせて 直す 割合。 */
+const lines = new Map<FaceShape, (y: number) => number>();
+function byLine(shape: FaceShape, line: readonly P2[], y: number): number {
+  let f = lines.get(shape);
+  if (!f) {
+    const l = SKULLS[shape];
+    const natural = (h: number) => atHeight(l, Math.PI / 2, Math.max(h, l.low + 0.002)).x;
+    f = curve(line.map(([h, half]): P2 => [-h, half / natural(h)]));
+    lines.set(shape, f);
+  }
+  return f(clamp(-y, 0, -line.at(-1)![0]));
+}
 function jawIn(shape: FaceShape, y: number): number {
-  const { cheek, chin } = JAW[shape];
-  // あごは 下へ 行くほど 少しずつ 強く（まっすぐな 線に ならず、外へ ふくらんだ 弧に なる）
-  const down = clamp((-y - 0.05) / 0.15, 0, 1);
-  return 1 - cheek * smoothstep(-y, 0.025, 0.11) - chin * down ** 1.35;
+  const line = lineOf(shape);
+  if (line) return byLine(shape, line, y);
+  // まるい 顔: ほお（目の 下）が いちばん 広く、そこから あごへ 1本の 丸い 線
+  return 0.96 * (1 + 0.055 * Math.exp(-(((y + 0.082) / 0.082) ** 2)));
 }
 
 /** 顔の 絵が うける はば（m）。正面から まっすぐ 投影する（目鼻口が ゆがまない）。 */
 export const FACE_SPAN = 0.5;
 /** 目・鼻・口・ほおの 置き場所（m。頭の まん中から。chibi.ts も 使う）。 */
 export const FACE = {
-  eyeX: 0.086,
-  eyeY: -0.044,
-  browY: 0.037,
-  noseY: -0.086,
-  mouthY: -0.114,
-  cheekX: 0.1375,
+  eyeX: 0.098,
+  eyeY: -0.034,
+  browY: 0.036,
+  noseY: -0.078,
+  mouthY: -0.118,
+  cheekX: 0.152,
   cheekY: -0.1,
 };
 /** 耳の 場所（めがねの つる・ピアス・かみの 毛が 合わせる）。 */
@@ -130,9 +173,17 @@ function makeHead(shape: FaceShape): BufferGeometry {
   }
   head.setIndex(keep);
   const wx = earScale(shape);
+  const cast = castOf(shape);
+  const noseY = cast?.place.noseY ?? FACE.noseY;
+  const big = cast?.nose === "bridge";
   const parts = [
     head,
-    ball([0, FACE.noseY, faceZ(0, FACE.noseY) - 0.004], [0.015, 0.0118, 0.0112], 10, 6),
+    ball(
+      [0, noseY + (big ? 0.004 : 0), faceZ(0, noseY) - 0.002],
+      big ? [0.0185, 0.0165, 0.017] : cast ? [0.013, 0.011, 0.011] : [0.015, 0.0118, 0.0112],
+      10,
+      6,
+    ),
     ...[1, -1].map((s) =>
       ball([s * EAR[0] * wx, EAR[1], EAR[2]], [0.024, 0.04, 0.031], near ? 11 : 9, near ? 8 : 6),
     ),

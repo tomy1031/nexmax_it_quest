@@ -3,7 +3,6 @@ import { t } from "@/lib/t";
 import { dateLabel, fromMinutes, isNight, timeLabel, toMinutes } from "@/lib/time-card";
 import { playActions, usePlay } from "@/stages/play-store";
 import { EmojiPic } from "@/ui/EmojiPic";
-import { IconPlay } from "@/ui/icons";
 import { RubyText } from "@/ui/RubyText";
 
 /**
@@ -148,13 +147,12 @@ function TimeCardView() {
         )}
         <button
           type="button"
-          className={`btn btn-sky mt-2 min-h-12 px-8 text-lg transition-opacity ${ready ? "" : "opacity-0"}`}
+          className={`btn btn-primary mt-2 min-h-12 px-8 text-lg transition-opacity ${ready ? "" : "opacity-0"}`}
           disabled={!ready}
           onClick={() => playActions.advance()}
           data-testid="time-card-next"
         >
           <RubyText text={t("hud.next")} />
-          <IconPlay className="h-4 w-4" />
         </button>
       </div>
     </div>

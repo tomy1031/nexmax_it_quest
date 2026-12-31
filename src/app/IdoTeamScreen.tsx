@@ -7,6 +7,7 @@ import { emptyIdoPlan, planFromFile, planToFile, storyOk, type IdoTab } from "@/
 import { createTeamSync } from "@/lib/team/sync";
 import { ensureTeam } from "@/lib/team/store";
 import { t } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { PlanFrame, PlanSheet } from "@/ui/hud/IdoPlanPanel";
 import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
@@ -213,6 +214,7 @@ export default function IdoTeamScreen() {
                 onClick={() => navigate("/ido-happyo")}
                 data-testid="ido-team-happyo"
               >
+                <BtnIcon name="stage" />
                 <RubyText text={t("teamHappyo.show")} />
               </button>
               <button

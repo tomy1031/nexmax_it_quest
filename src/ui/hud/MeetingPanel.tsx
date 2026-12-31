@@ -46,6 +46,7 @@ import { ensureTeam, teamKey } from "@/lib/team/store";
 import { useYoukenMemo } from "@/lib/youken";
 import { usePlay } from "@/stages/play-store";
 import { useBoard } from "@/stages/stage2/board-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 
@@ -345,8 +346,7 @@ function Tips({ m, onNext }: { m: MeetingFile; onNext: () => void }) {
                 ? t("meet.advLessonGo")
                 : t("meet.lessonGo", { toi: m.lesson.prompt.replace(/。$/, "") })
             }
-          />{" "}
-          ▶
+          />
         </button>
       </div>
     </Dock>
@@ -459,7 +459,7 @@ function Quiz({ m, onNext }: { m: MeetingFile; onNext: () => void }) {
               }}
               data-testid="meeting-quiz-next"
             >
-              <RubyText text={t(last ? "meet.toQuestions" : "meet.quizNext")} /> ▶
+              <RubyText text={t(last ? "meet.toQuestions" : "meet.quizNext")} />
             </button>
           </div>
         )}
@@ -886,7 +886,7 @@ function Rounds({
                 </span>
                 <button
                   type="button"
-                  className="rounded-full bg-[#6e5648] px-3.5 pt-2.5 pb-1 text-base leading-tight font-extrabold text-white"
+                  className="btn btn-sub px-3.5 pt-2.5 pb-1 text-base leading-tight"
                   onClick={() => useBoard.setState({ selected: null })}
                 >
                   <RubyText text={t("meet.change")} />
@@ -951,7 +951,7 @@ function Rounds({
                 disabled={!card || hint >= 3}
                 data-testid="meeting-hint"
               >
-                <EmojiPic ch="💡" /> <RubyText text={t("meet.hint")} /> {card ? `${hint}/3` : ""}
+                <RubyText text={t("meet.hint")} /> {card ? `${hint}/3` : ""}
               </button>
               <div
                 className="min-w-0 flex-1 text-base leading-[1.9] font-bold"
@@ -991,7 +991,8 @@ function Rounds({
                 onClick={() => void connect()}
                 data-testid="meeting-start"
               >
-                <EmojiPic ch="🎤" /> <RubyText text={t("talk.start")} />
+                <BtnIcon name="mic" />
+                <RubyText text={t("talk.start")} />
               </button>
             )}
             {status === "connecting" && (
@@ -1024,6 +1025,7 @@ function Rounds({
                   onClick={submitWriting}
                   data-testid="meeting-send"
                 >
+                  <BtnIcon name="chat" />
                   <RubyText text={t("talk.feedback.sendQuestion")} />
                 </button>
               </div>
@@ -1031,19 +1033,13 @@ function Rounds({
             {status === "live" && !state.done && !typed && (
               <button
                 type="button"
-                className={`flex min-h-16 min-w-48 items-center justify-center gap-2 rounded-full px-7 text-xl font-extrabold text-white shadow-[var(--lift-s)] ${
-                  mic === "talking"
-                    ? "animate-pulse bg-[#c9405a] shadow-[0_5px_0_#8f2838]"
-                    : mic === "judging"
-                      ? "bg-[#6e5648]"
-                      : "bg-[#1f7a55] shadow-[0_5px_0_#13523a]"
-                }`}
+                className={`btn min-h-16 min-w-48 gap-2 px-7 text-xl ${mic === "talking" ? "btn-coral animate-pulse" : "btn-primary"}`}
                 disabled={mic === "judging"}
                 onClick={() => (mic === "talking" ? talkEnd() : talkStart())}
                 data-testid="meeting-mic"
                 data-mic={mic}
               >
-                <EmojiPic ch="🎤" />
+                <BtnIcon name={mic === "talking" ? "stop" : "mic"} />
                 <RubyText
                   text={
                     mic === "talking"
@@ -1066,6 +1062,7 @@ function Rounds({
                   data-testid="meeting-typed-start"
                   onClick={startWriting}
                 >
+                  <BtnIcon name="pencil" />
                   <RubyText text={t("talk.write.askBadge")} />
                 </button>
               )}
@@ -1080,7 +1077,7 @@ function Rounds({
                 }}
                 data-testid="meeting-show-result"
               >
-                <RubyText text={t("meet.showResult")} /> ▶
+                <RubyText text={t("meet.showResult")} />
               </button>
             )}
             {status === "live" && mic === "talking" && heard && (
@@ -1110,7 +1107,7 @@ function Rounds({
                   >
                     <RubyText text={t("talk.retry")} />
                   </button>
-                  <button type="button" className="btn btn-ghost" onClick={onLeave}>
+                  <button type="button" className="btn btn-coral" onClick={onLeave}>
                     <RubyText text={t("talk.leave")} />
                   </button>
                 </div>
@@ -1358,10 +1355,7 @@ function Result({
               </p>
               <div className="flex flex-wrap gap-2">
                 {state.members.map((x) => (
-                  <span
-                    key={x.id}
-                    className="rounded-full bg-[#6e5648] px-3.5 pt-2.5 pb-1 text-base leading-tight font-extrabold text-white"
-                  >
+                  <span key={x.id} className="tag px-3.5 pt-2.5 pb-1 text-base leading-tight">
                     {x.name} <RubyText text={t("meet.times", { n: counts[x.id] ?? 0 })} />
                   </span>
                 ))}
@@ -1374,7 +1368,7 @@ function Result({
         <div className="sticky -bottom-6 z-10 -mx-7 -mb-6 flex flex-wrap justify-end gap-2 bg-[linear-gradient(transparent,var(--paper)_0.9rem)] px-7 pt-4 pb-5">
           <button
             type="button"
-            className="btn btn-ghost"
+            className="btn btn-sub"
             onClick={onAgain}
             data-testid="meeting-again"
           >
@@ -1386,7 +1380,7 @@ function Result({
             onClick={onNext}
             data-testid="meeting-next"
           >
-            <RubyText text={t("meet.next")} /> ▶
+            <RubyText text={t("meet.next")} />
           </button>
         </div>
       </div>

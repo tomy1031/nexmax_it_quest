@@ -60,7 +60,7 @@ export function Shashin({ onDone }: { onDone: () => void }) {
               onClick={onDone}
               data-testid="neon-done"
             >
-              <RubyText text={NEON.ui.tsugi} /> ▶
+              <RubyText text={NEON.ui.tsugi} />
             </button>
           )}
         </>

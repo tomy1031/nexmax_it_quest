@@ -342,7 +342,7 @@ function DailyQuizShortcut({
     <div className="flex max-w-full min-w-0 flex-col items-start gap-1">
       <button
         type="button"
-        className={`${CHIP} text-left transition enabled:hover:-translate-y-0.5`}
+        className="dock-solo"
         disabled={!ready}
         onClick={onOpen}
         aria-describedby={status ? statusId : undefined}
@@ -350,10 +350,7 @@ function DailyQuizShortcut({
         data-done={done ? "1" : "0"}
       >
         <GameIcon name="quiz" className="size-6 shrink-0" />
-        {/* まだ 押せない ときは 字を うすく する（ボタンごと 透かすと、うしろの 地球儀と 重なって 読めない） */}
-        <span
-          className={`text-xs font-extrabold ${ready ? "text-ink" : "text-[#75685c]"} ${wide ? "sm:text-sm" : ""}`}
-        >
+        <span className={`text-xs font-extrabold ${wide ? "sm:text-sm" : ""}`}>
           <RubyText text={t("daily.title")} />
         </span>
         {retry && !done && (
@@ -747,7 +744,7 @@ function StageSelectView() {
   /** 右上共通のトップメニュー（ライブラリ・修了証・アバターづくり・タイトルへ） */
   // data-pin-avoid: 地球儀の 札が この 下に 入らない ように、よける 所の 印
   const topMenuButtons = (
-    <div data-pin-avoid className="select-top-menu flex flex-wrap items-center gap-2">
+    <div data-pin-avoid className="select-top-menu dock">
       <button type="button" className={TOP_MENU} onClick={openLibrary} data-testid="select-library">
         <GameIcon name="library" className="h-5 w-5 translate-y-[1px]" />
         <RubyText text={t("library.entry")} />
@@ -766,7 +763,7 @@ function StageSelectView() {
       </button>
       <button
         type="button"
-        className="btn btn-sky px-4 pt-2.5 pb-1.5 text-sm leading-snug"
+        className={TOP_MENU}
         onClick={() => setAvatarOpen(true)}
         data-testid="select-avatar"
       >
@@ -990,17 +987,14 @@ function StageSelectView() {
                 {profile.nickname && (
                   <span
                     title={profile.nickname}
-                    className="text-ink flex h-11 max-w-[13ch] items-center truncate rounded-full bg-[#fffaeb]/95 px-3.5 pt-0.5 text-sm font-extrabold shadow-[var(--lift-s)]"
+                    className="look-tag h-11 max-w-[13ch] truncate px-3.5 pt-0.5 pb-0 text-sm"
                   >
                     <RubyText text={t("select.player", { name: profile.nickname })} />
                   </span>
                 )}
-                <div
-                  className="flex h-11 items-center gap-1.5 rounded-full bg-[#fffaeb]/95 px-3.5 pt-1 shadow-[var(--lift-s)]"
-                  data-testid="select-progress"
-                >
+                <div className="look-tag h-11 px-3.5 pt-1 pb-0" data-testid="select-progress">
                   <GameIcon name="flag" className="h-4 w-4 translate-y-[1px]" />
-                  <span className="text-leaf text-xs font-black">
+                  <span className="text-xs font-black text-[var(--c-green-deep)]">
                     <RubyText
                       text={t("select.progressCount", { done: totalCleared, total: totalStages })}
                     />
@@ -1068,7 +1062,7 @@ function StageSelectView() {
                     <RubyText text={t("select.chapters")} />
                   </button>
                 )}
-                <div className="osaka-drag-hint text-ink pointer-events-auto flex items-center gap-2 rounded-full bg-[#fffaeb]/95 px-3.5 pt-2.5 pb-1.5 text-xs leading-snug font-extrabold shadow-[var(--lift-s)]">
+                <div className="osaka-drag-hint look-tag pointer-events-auto gap-2 px-3.5 pt-2.5 pb-1.5 text-xs leading-snug">
                   <EmojiPic ch="🌏" className="-mt-0.5 text-lg" />
                   <RubyText text={t("select.planetDrag")} />
                 </div>
@@ -1115,14 +1109,13 @@ function StageSelectView() {
                   {weeklyShow && (
                     <button
                       type="button"
-                      className="btn btn-gold px-4 pt-2.5 pb-1.5 text-sm leading-snug"
+                      className="btn btn-sub px-4 pt-2.5 pb-1.5 text-sm leading-snug"
                       onClick={() => {
                         playSfx("click");
                         setQuizOpen("weekly");
                       }}
                       data-testid="weekly-quiz-open"
                     >
-                      <GameIcon name="trophy" className="h-4 w-4 translate-y-[1px]" />
                       <RubyText text={t("weekly.title")} />
                       {/* 問題の 数（weekly.lead の %n%） */}
                       <span
@@ -1173,7 +1166,7 @@ function StageSelectView() {
                       data-testid={`area-tab-${area.id}`}
                       className={`relative flex items-center gap-2.5 px-3 py-2 text-left transition ${
                         active
-                          ? "bg-[var(--c-teal)] text-white"
+                          ? "bg-[var(--c-green)] text-white"
                           : hasNext
                             ? "text-ink bg-[#fff0bd]"
                             : "text-ink bg-white/85 hover:bg-[#dff5f1]"
@@ -1253,7 +1246,7 @@ function StageSelectView() {
           </div>
 
           {/* 画面の上のナビゲーション・ステージ道・右の詳細カード */}
-          <div className="stage-scroll pointer-events-none relative z-10 flex h-full flex-col justify-between overflow-y-auto px-3 py-3 md:px-5 md:py-3.5">
+          <div className="stage-scroll pointer-events-none relative z-10 flex h-full flex-col justify-between overflow-y-auto px-3 py-3 md:px-5 md:pt-2 md:pb-2.5">
             {/* 上部バー（エリア選択にもどる・現在のエリア帯・クイック切り替え・トップメニュー） */}
             <div className="mx-auto flex w-full max-w-[1260px] flex-col gap-2">
               <header className="stage-heading pointer-events-auto flex flex-wrap items-center justify-between gap-2">
@@ -1268,7 +1261,6 @@ function StageSelectView() {
                     }}
                     data-testid="back-to-areas"
                   >
-                    <span aria-hidden>←</span>
                     <RubyText text={t("select.backToAreas")} />
                   </button>
 
@@ -1282,16 +1274,15 @@ function StageSelectView() {
                     }}
                     data-testid="toggle-all-list"
                   >
-                    <GameIcon name="flag" className="h-4 w-4 translate-y-[1px]" />
                     <RubyText text={t(listOpen ? "select.closeAllList" : "select.openAllList")} />
                   </button>
 
                   <div
-                    className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-[#fffaeb]/95 px-3.5 pt-1 shadow-[var(--lift-s)]"
+                    className="look-tag h-11 shrink-0 gap-2 px-3.5 pt-1 pb-0"
                     data-testid="select-progress"
                   >
                     <GameIcon name="flag" className="h-4 w-4 translate-y-[1px]" />
-                    <span className="text-leaf text-xs font-black">
+                    <span className="text-xs font-black text-[var(--c-green-deep)]">
                       <RubyText
                         text={t("select.progressCount", { done: totalCleared, total: totalStages })}
                       />
@@ -1309,7 +1300,7 @@ function StageSelectView() {
               */}
               <nav
                 aria-label={t("select.areaNav")}
-                className="pretty-scroll pointer-events-auto flex min-w-0 items-stretch gap-1.5 overflow-x-auto px-1 pt-1 pb-1"
+                className="area-seg pretty-scroll pointer-events-auto flex min-w-0 items-stretch gap-1 overflow-x-auto"
               >
                 {townAreas.map((area) => {
                   const on = area.id === activeArea;
@@ -1328,14 +1319,14 @@ function StageSelectView() {
                       data-testid={`area-tab-${area.id}`}
                       data-next={hasNext}
                       title={t(area.subKey)}
-                      className={`relative flex min-h-11 items-center justify-center rounded-full pt-1.5 pb-1 text-left text-xs font-extrabold shadow-[var(--lift-s)] transition ${
+                      className={`relative flex min-h-11 items-center justify-center rounded-full pt-1.5 pb-1 text-left text-xs font-extrabold transition ${
                         on ? "shrink-0 gap-1.5 px-3" : "@container min-w-[4.25rem] flex-1 px-1"
                       } ${
                         on
-                          ? "border-[3px] border-white bg-[var(--c-teal)] text-white"
+                          ? "bg-[var(--c-green)] text-white shadow-[0_3px_0_var(--c-green-deep)]"
                           : hasNext
-                            ? "text-ink bg-[#ffeeb0] hover:-translate-y-0.5"
-                            : "text-ink bg-[#fffaeb]/95 hover:-translate-y-0.5"
+                            ? "text-ink bg-[#ffeeb0] hover:bg-[#fff6d6]"
+                            : "text-ink hover:bg-white/55"
                       }`}
                     >
                       <img
@@ -1524,7 +1515,7 @@ function StageSelectView() {
                         {/* ステージ名ピル（ふりがなつき） */}
                         <span
                           className={`stage-label relative mt-1.5 flex items-center gap-1 rounded-full px-3.5 pt-2.5 pb-1 text-sm leading-snug font-extrabold whitespace-nowrap shadow-[var(--lift-s)] ${
-                            on ? "bg-[var(--c-teal)] text-white" : "text-ink bg-[#fffaeb]"
+                            on ? "bg-[var(--c-green)] text-white" : "text-ink bg-[#fffaeb]"
                           }`}
                         >
                           <RubyText text={s.label} />
@@ -1577,10 +1568,7 @@ function StageSelectView() {
 
                 {/* 左下ボトムバー：エリアの進み具合（参考画像どおり）＋ 今日の5問・なぜ？ */}
                 <div className="stage-tools pointer-events-auto relative z-20 flex flex-wrap items-center gap-2 pt-2">
-                  <div
-                    className="flex h-11 items-center gap-2.5 rounded-full bg-[#fffaeb]/95 px-4 pt-1 shadow-[var(--lift-s)]"
-                    data-testid="area-progress"
-                  >
+                  <div className="look-tag h-11 gap-2.5 px-4 pt-1 pb-0" data-testid="area-progress">
                     <span className="text-ink text-xs font-extrabold">
                       <RubyText
                         text={t("select.areaProgress", { area: t(currentAreaObj.badgeKey) })}
@@ -1594,7 +1582,7 @@ function StageSelectView() {
                         }}
                       />
                     </div>
-                    <span className="text-leaf text-xs font-black">
+                    <span className="text-xs font-black text-[var(--c-green-deep)]">
                       <RubyText
                         text={t("select.progressCount", {
                           done: currentAreaProg.done,
@@ -1621,14 +1609,13 @@ function StageSelectView() {
                   {weeklyShow && (
                     <button
                       type="button"
-                      className="btn btn-gold px-4 pt-2.5 pb-1.5 text-sm leading-snug"
+                      className="btn btn-sub px-4 pt-2.5 pb-1.5 text-sm leading-snug"
                       onClick={() => {
                         playSfx("click");
                         setQuizOpen("weekly");
                       }}
                       data-testid="weekly-quiz-open"
                     >
-                      <GameIcon name="trophy" className="h-4 w-4 translate-y-[1px]" />
                       <RubyText text={t("weekly.title")} />
                       {/* 問題の 数（weekly.lead の %n%） */}
                       <span
@@ -1721,7 +1708,7 @@ function StageSelectView() {
                           {cleared && (
                             <button
                               type="button"
-                              className="btn btn-sky min-h-11"
+                              className="btn btn-sub min-h-11"
                               onClick={() => navigate("/certificate/stage1")}
                             >
                               <RubyText text={t("select.certificate")} />
@@ -2293,7 +2280,7 @@ function StageSelectView() {
                       {/* 授業の チーム課題（プノンペンの IDO）。ステージの 外から 開く（§25-5） */}
                       <button
                         type="button"
-                        className="btn btn-sky self-start"
+                        className="btn btn-sub self-start"
                         onClick={() => navigate("/ido-team")}
                         data-testid="ido-team-open"
                       >
@@ -2325,7 +2312,7 @@ function StageSelectView() {
                       {/* 授業の チームの 発表（企画シートから スライドが できる）。ステージの 外から 開く（§26-5） */}
                       <button
                         type="button"
-                        className="btn btn-sky self-start"
+                        className="btn btn-sub self-start"
                         onClick={() => navigate("/ido-happyo")}
                         data-testid="ido-happyo-open"
                       >
@@ -3073,7 +3060,7 @@ function StageSelectView() {
             <div className="flex justify-end">
               <button
                 type="button"
-                className="btn btn-sub px-4 pt-2.5 pb-1.5 leading-snug"
+                className="btn btn-coral px-4 pt-2.5 pb-1.5 leading-snug"
                 onClick={() => setCertsOpen(false)}
                 data-testid="select-certs-close"
               >
@@ -3094,11 +3081,9 @@ function StageSelectView() {
 }
 
 /** 右上の 白い 丸い ボタン（ライブラリ・修了証・タイトルへ）。 */
-const TOP_MENU =
-  "flex h-11 items-center gap-1.5 rounded-full bg-[#fffaeb]/95 px-4 pt-1 text-sm leading-snug font-bold text-ink shadow-[var(--lift-s)] transition hover:-translate-y-0.5 hover:bg-white";
-/** 下に ならぶ 丸い 札（今日の ことば・なぜ？）。 */
-const CHIP =
-  "flex h-11 max-w-full items-center gap-2 rounded-full bg-[#fffaeb]/95 px-3 pt-1 shadow-[var(--lift-s)]";
+const TOP_MENU = "dock-item h-11 px-4 text-sm leading-snug";
+/** 下に ならぶ 見るだけの 札（なぜ？の 数）。押せる 物は dock-solo。 */
+const CHIP = "look-tag h-11 max-w-full gap-2 px-3 pt-1 pb-0";
 
 /** ステージの カードの 上の 写真（その ステージで 会う ことばの 絵 2まい）と ネクマックス。 */
 function StagePhotos({
@@ -3699,7 +3684,7 @@ function StageTicketCard({
           {cleared && certificate && (
             <button
               type="button"
-              className="btn btn-sky min-h-11"
+              className="btn btn-sub min-h-11"
               onClick={() => navigate(`/certificate/${stageId}`)}
             >
               <RubyText text={t("select.certificate")} />

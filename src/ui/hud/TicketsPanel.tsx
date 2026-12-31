@@ -16,6 +16,7 @@ import {
 import { useIssueNotices } from "@/lib/issue-notices";
 import { TALK_STUCK_AFTER } from "@/lib/talk-feedback";
 import { usePlay } from "@/stages/play-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { RubyParts, RubyText } from "@/ui/RubyText";
 import { useRubySegments } from "@/ui/use-ruby-segments";
@@ -322,11 +323,11 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
           <div className="flex flex-col gap-3" data-testid="ticket-detail" data-no={issue.no}>
             <button
               type="button"
-              className="btn btn-ghost self-start text-base"
+              className="btn btn-sub self-start text-base"
               onClick={() => setOpenNo(null)}
               data-testid="ticket-back"
             >
-              ← <RubyText text={t("ticket.back")} />
+              <RubyText text={t("ticket.back")} />
             </button>
             <h3 className="text-2xl leading-[1.9] font-black">
               <RubyText text={issue.title} />{" "}
@@ -441,6 +442,7 @@ export function TicketsPanel({ boardId, onDone }: { boardId: string; onDone: () 
                             onClick={() => sendEdit(c.edit!)}
                             data-testid="ticket-edit-ok"
                           >
+                            <BtnIcon name="wrench" />
                             <RubyText text={t("ticket.editOk")} />
                           </button>
                         )}

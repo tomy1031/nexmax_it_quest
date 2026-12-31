@@ -13,6 +13,7 @@ import {
   TRACKING_DIGITS,
 } from "@/lib/yubin";
 import { usePlay } from "@/stages/play-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 import { HeadIcon } from "@/ui/hud/panel-parts";
 
@@ -226,6 +227,7 @@ export function RedeliverPanel({ onDone }: { onDone: () => void }) {
                 }}
                 data-testid="rd-send"
               >
+                <BtnIcon name="send" />
                 <RubyText text={t("rd.send")} />
               </button>
             </div>

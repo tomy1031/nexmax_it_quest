@@ -733,24 +733,25 @@ function Yaru({ onDone }: { onDone: () => void }) {
           address={
             <>
               <PlainAddress url={TEST.form.url} />
-              {(["pc", "sp"] as const).map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  aria-pressed={device === d}
-                  className={`min-h-11 rounded-full px-4 pt-3 pb-1 text-base leading-snug font-extrabold text-white ${device === d ? "bg-[#1f7a86] ring-[3px] ring-[#ffcf4a]" : "bg-[#7a6a58] hover:bg-[#5c463a]"}`}
-                  onClick={() => {
-                    playSfx("click");
-                    setDevice(d);
-                    setShown(null);
-                    setMsg(null);
-                  }}
-                  data-testid={`test-device-${d}`}
-                >
-                  <EmojiPic ch={d === "pc" ? "💻" : "📱"} />{" "}
-                  <RubyText text={t(d === "pc" ? "incident.pc" : "incident.sp")} />
-                </button>
-              ))}
+              <div className="seg" role="group">
+                {(["pc", "sp"] as const).map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    aria-pressed={device === d}
+                    onClick={() => {
+                      playSfx("click");
+                      setDevice(d);
+                      setShown(null);
+                      setMsg(null);
+                    }}
+                    data-testid={`test-device-${d}`}
+                  >
+                    <EmojiPic ch={d === "pc" ? "💻" : "📱"} />{" "}
+                    <RubyText text={t(d === "pc" ? "incident.pc" : "incident.sp")} />
+                  </button>
+                ))}
+              </div>
             </>
           }
         >
@@ -765,7 +766,7 @@ function Yaru({ onDone }: { onDone: () => void }) {
           {!done && (
             <button
               type="button"
-              className="mx-3 mb-3 min-h-11 shrink-0 self-start rounded-full bg-[#7a6a58] px-4 py-1 text-sm font-extrabold text-white hover:bg-[#5c463a]"
+              className="btn btn-sub mx-3 mb-3 min-h-11 shrink-0 self-start px-4 py-1 text-sm"
               onClick={() => {
                 playSfx("click");
                 setValues(DEFAULT_VALUES);
@@ -773,7 +774,7 @@ function Yaru({ onDone }: { onDone: () => void }) {
               }}
               data-testid="test-form-reset"
             >
-              ↩ <RubyText text={t("test.reset")} />
+              <RubyText text={t("test.reset")} />
             </button>
           )}
         </Browser>
@@ -813,7 +814,7 @@ function Yaru({ onDone }: { onDone: () => void }) {
                             <button
                               key={String(p)}
                               type="button"
-                              className={`btn min-h-11! px-4 text-base text-white ${p ? "bg-[#1f7a55]" : "bg-[#c14a38]"}`}
+                              className={`btn min-h-11! px-4 text-base ${p ? "btn-primary" : "btn-coral"}`}
                               onClick={() => mark(p)}
                               data-testid={`test-mark-${p ? "pass" : "fail"}`}
                             >
@@ -1002,7 +1003,7 @@ function Kakunin({ stopped, onDone }: { stopped: boolean; onDone: () => void }) 
               />
               <button
                 type="button"
-                className="ml-auto min-h-11 rounded-full bg-[#1f7a86] px-4 pt-1 text-sm font-extrabold text-white disabled:opacity-50"
+                className="btn btn-sub ml-auto min-h-11 px-4 py-1 text-sm"
                 disabled={!canEdit}
                 onClick={openPage}
                 data-testid="test-kakunin-open"
@@ -1053,11 +1054,11 @@ function Kakunin({ stopped, onDone }: { stopped: boolean; onDone: () => void }) 
               {page === "other" && (
                 <button
                   type="button"
-                  className="btn btn-sub mt-2 self-end px-6 text-lg"
+                  className="btn btn-coral mt-2 self-end px-6 text-lg"
                   onClick={close}
                   data-testid="test-kakunin-close"
                 >
-                  <EmojiPic ch="✖️" /> <RubyText text={k.mieta.close} />
+                  <RubyText text={k.mieta.close} />
                 </button>
               )}
             </div>
@@ -1080,7 +1081,7 @@ function Kakunin({ stopped, onDone }: { stopped: boolean; onDone: () => void }) 
                 <button
                   key={String(p)}
                   type="button"
-                  className={`btn min-h-14! px-7 text-xl text-white ${p ? "bg-[#1f7a55]" : "bg-[#c14a38]"}`}
+                  className={`btn min-h-14! px-7 text-xl ${p ? "btn-primary" : "btn-coral"}`}
                   onClick={() => mark(p)}
                   data-testid={`test-mark-${p ? "pass" : "fail"}`}
                 >

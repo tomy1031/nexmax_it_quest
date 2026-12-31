@@ -10,13 +10,15 @@ html[data-phone] .select-top-menu {
   grid-template-columns: 1fr 0.85fr 1.35fr 1fr;
   gap: 0.3rem;
   width: 100%;
+  /* 台の ふちの 分だけ ボタンを うすく して、台ごと 前の ボタンの 高さに 入れる（地球の 高さを へらさない） */
+  padding: 0.14rem 0.2rem;
 }
 html[data-phone] .select-top-menu > button {
   flex-direction: column;
   justify-content: center;
   gap: 0;
   min-width: 0;
-  height: 3.1rem;
+  height: 2.82rem;
   min-height: 2.75rem;
   padding: 0.15rem 0.1rem;
   border-radius: 1.1rem;

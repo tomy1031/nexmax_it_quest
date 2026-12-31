@@ -3,7 +3,8 @@ import type { InkanSpec } from "@/lib/inkan";
 import { isOptionalStageExperience } from "@/lib/stage-experiences";
 import type { StageStars } from "@/lib/stage-stars";
 import { currentPlace } from "@/lib/word-places";
-import type { PartId } from "@/three/avatar/catalog";
+import { castOf, type CastId } from "@/three/avatar/cast";
+import type { PartId, PartsFor } from "@/three/avatar/catalog";
 import {
   dateKey,
   daysBetween,
@@ -49,11 +50,14 @@ export type SocksStyle = PartId<"socks">;
 export type HairStyle = PartId<"hairStyle">;
 export type HairTip = PartId<"hairTip">;
 export type Figure = "m" | "f";
-export type FaceShape = "classic" | "oval" | "softTaper";
+/** 登場人物の 顔（src/three/avatar/cast.ts）は、着がえの 画面には 出さない。 */
+export type FaceShape = "classic" | "oval" | "softTaper" | CastId;
 
 /** 保存されていない人と、まだ知らない形を読み込んだ人は、今までの形のまま。 */
 export function faceShapeOf(value: unknown): FaceShape {
-  return value === "oval" || value === "softTaper" ? value : "classic";
+  return value === "oval" || value === "softTaper" || castOf(value)
+    ? (value as FaceShape)
+    : "classic";
 }
 
 export interface AvatarConfig {
@@ -662,6 +666,11 @@ interface SettingsState {
   memoBig?: boolean;
   /** 「点線の ことばは 押せる」の 案内を、もう 見た。 */
   wordHelpSeen?: boolean;
+  /**
+   * 着がえの 画面で はじめに 選んだ「男性・女性・どちらも」。ならべる 部品を 分けるだけの 設定で、
+   * この 端末の 中だけに 置く（学生 本人の 性別として 集めない・ほかの 人にも 先生にも 送らない）。
+   */
+  avatarParts?: PartsFor;
   setSettings: (s: Partial<Omit<SettingsState, "setSettings">>) => void;
 }
 

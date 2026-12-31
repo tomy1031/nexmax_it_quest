@@ -30,6 +30,7 @@ import { useGame, useSettings } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
 import { judgeTicketComment } from "@/lib/tickets";
 import { usePlay } from "@/stages/play-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { GhBranches, GhComment, GhTopBar } from "@/ui/hud/GitHubParts";
@@ -708,9 +709,7 @@ function Shitsumon({ onDone }: { onDone: () => void }) {
             onClick={() => void check()}
             data-testid="sekkei-send"
           >
-            <span aria-hidden>
-              <EmojiPic ch="📨" />
-            </span>{" "}
+            <BtnIcon name="send" />
             <RubyText text={t("shitsumon.send")} />
           </button>
         )}

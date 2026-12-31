@@ -17,6 +17,7 @@ import { useGame } from "@/lib/store";
 import { spliceReply } from "@/lib/smart-reply";
 import { fill, t } from "@/lib/t";
 import { playActions } from "@/stages/play-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossText } from "@/ui/GlossText";
 import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
@@ -512,9 +513,7 @@ function Reply({
             onClick={send}
             data-testid="nittei-send"
           >
-            <span aria-hidden>
-              <EmojiPic ch="📨" />
-            </span>{" "}
+            <BtnIcon name="send" />
             <RubyText text={t("mail.send")} />
           </button>
         )}

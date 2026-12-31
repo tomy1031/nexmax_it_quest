@@ -35,7 +35,7 @@ import { MarineLeft } from "@/ui/hud/marine-left";
 import { MarinePoker } from "@/ui/hud/MarinePoker";
 import { MarineDoc, MarineView } from "@/ui/hud/MarineViews";
 import { GlossChips } from "@/ui/GlossChips";
-import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
+import { EmojiText } from "@/ui/EmojiPic";
 import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
 
@@ -329,7 +329,7 @@ function Sort({ work, step: raw, onNext }: P<"sort">) {
             onClick={openLater}
             data-testid="marine-later"
           >
-            <EmojiPic ch="🤔" className="text-xl" /> <RubyText text={later.button} />
+            <RubyText text={later.button} />
           </button>
         )}
         <div

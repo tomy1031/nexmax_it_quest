@@ -13,6 +13,7 @@ import {
   type HappyoSlide,
 } from "@/lib/happyo";
 import { t, type UiKey } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
@@ -144,6 +145,7 @@ export default function IdoHappyoScreen() {
             onClick={() => navigate("/ido-team")}
             data-testid="team-happyo-sheet"
           >
+            <BtnIcon name="pencil" />
             <RubyText text={t("teamHappyo.sheet")} />
           </button>
           <button
@@ -173,6 +175,7 @@ export default function IdoHappyoScreen() {
               onClick={start}
               data-testid="team-happyo-start"
             >
+              <BtnIcon name="stage" />
               <RubyText text={t("teamHappyo.start")} />
             </button>
           )}
@@ -292,7 +295,7 @@ function Slides({ plan, onEnd }: { plan: HappyoPlan; onEnd: () => void }) {
           onClick={() => move(-1)}
           data-testid="team-slide-prev"
         >
-          ◀ <RubyText text={t("teamHappyo.prev")} />
+          <RubyText text={t("teamHappyo.prev")} />
         </button>
         <button
           type="button"
@@ -301,7 +304,7 @@ function Slides({ plan, onEnd }: { plan: HappyoPlan; onEnd: () => void }) {
           onClick={() => move(1)}
           data-testid="team-slide-next"
         >
-          <RubyText text={t("teamHappyo.next")} /> ▶
+          <RubyText text={t("teamHappyo.next")} />
         </button>
       </footer>
     </main>

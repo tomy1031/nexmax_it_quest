@@ -88,7 +88,7 @@ export function Point({ onDone }: { onDone: () => void }) {
           disabled={!/[0-9０-９]/.test(text)}
           data-testid="neon-point-check"
         >
-          <RubyText text={P.check} /> ▶
+          <RubyText text={P.check} />
         </button>
       </form>
       {fails > 0 && (

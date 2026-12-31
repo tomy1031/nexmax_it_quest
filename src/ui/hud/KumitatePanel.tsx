@@ -15,11 +15,11 @@ import {
   type TestRow,
 } from "@/lib/kumitate";
 import { t, type UiKey } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { GlossChips } from "@/ui/GlossChips";
 import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { PanelHead } from "@/ui/hud/panel-parts";
-import { IconPlay } from "@/ui/icons";
 import { RubyText } from "@/ui/RubyText";
 
 const SHIRYO = shiryoJson as ShiryoFile;
@@ -231,7 +231,7 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
                               <>
                                 <button
                                   type="button"
-                                  className="grid h-11 w-11 place-items-center rounded-full bg-white text-lg font-extrabold text-[#6b4a33] shadow-[0_2px_0_rgb(71_53_43/0.2)] hover:bg-[#fff3c4] disabled:opacity-40"
+                                  className="btn btn-sub h-11 w-11 p-0 text-lg"
                                   onClick={() => up(k)}
                                   disabled={k === 0 || running}
                                   aria-label={t("kumitate.up")}
@@ -241,7 +241,7 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
                                 </button>
                                 <button
                                   type="button"
-                                  className="grid h-11 w-11 place-items-center rounded-full bg-white text-lg font-extrabold text-[#6b4a33] shadow-[0_2px_0_rgb(71_53_43/0.2)] hover:bg-[#fff3c4] disabled:opacity-40"
+                                  className="btn btn-coral h-11 w-11 p-0 text-lg"
                                   onClick={() => remove(k)}
                                   disabled={running}
                                   aria-label={t("kumitate.remove")}
@@ -279,7 +279,7 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
                   aria-expanded={specOpen}
                   data-testid="kumitate-spec-toggle"
                 >
-                  <EmojiPic ch="📄" className="text-2xl" />{" "}
+                  <BtnIcon name="paper" />
                   <RubyText
                     text={t(mode === "fix" ? "kumitate.specOpen14" : "kumitate.specOpen")}
                   />
@@ -325,7 +325,7 @@ export function KumitatePanel({ mode: rawMode, onDone }: { mode: string; onDone:
                   disabled={!full || running || done}
                   data-testid="kumitate-run"
                 >
-                  <IconPlay className="h-4 w-4" /> <RubyText text={t("kumitate.run")} />
+                  <RubyText text={t("kumitate.run")} />
                 </button>
               </div>
               {!full && (

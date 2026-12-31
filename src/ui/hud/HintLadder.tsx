@@ -22,7 +22,7 @@ import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { IconBulb } from "@/ui/icons";
 
 /** ヒントの 色（こはく色。docs/design/12_1日目の流れ.md §7-1）。 */
-const AMBER = "#b0670d";
+const AMBER = "var(--c-mustard)";
 /** 言葉の 色（オレンジ。文の 中の 点線と 同じ）。 */
 const ORANGE = "#b55c00";
 
@@ -103,8 +103,8 @@ export function HintLadder({ ladder, className = "" }: { ladder: Ladder; classNa
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          className={`relative inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full py-1 pr-3 pl-1.5 text-base font-extrabold whitespace-nowrap text-white shadow-[0_3px_0_#7d4a08] transition active:translate-y-[3px] active:shadow-none disabled:cursor-default disabled:shadow-none ${nudge ? "hint-wiggle" : ""}`}
-          style={{ background: done ? "#8f7a58" : ready ? AMBER : "#a5742f" }}
+          className={`relative inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full py-1 pr-3 pl-1.5 text-base font-extrabold whitespace-nowrap text-white shadow-[0_4px_0_var(--c-mustard-deep)] transition active:translate-y-[4px] active:shadow-none disabled:cursor-default disabled:shadow-none ${nudge ? "hint-wiggle" : ""}`}
+          style={{ background: ready ? AMBER : "#8c7650" }}
           disabled={!ready}
           onClick={press}
           aria-label={t(state.level === 0 ? "hud.hint" : "hint.next")}

@@ -29,6 +29,7 @@ import { useSettings } from "@/lib/store";
 import { annotateRuby } from "@/lib/text/furigana";
 import { t, type UiKey } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { RubyParts, RubyText } from "@/ui/RubyText";
 import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
@@ -296,7 +297,7 @@ function ListeningRun({ file, onDone }: { file: ListeningFile; onDone: () => voi
                 }}
                 data-testid="listen-start"
               >
-                ▶ <RubyText text={t(inputs.length ? "listen.resume" : "listen.start")} />
+                <RubyText text={t(inputs.length ? "listen.resume" : "listen.start")} />
               </button>
             </div>
           </div>
@@ -538,7 +539,7 @@ function MemoCard(props: {
             onClick={props.onPlay}
             data-testid="listen-play"
           >
-            {props.playing ? "■" : "▶"}{" "}
+            <BtnIcon name={props.playing ? "stop" : "speaker"} />
             <RubyText text={t(props.playing ? "listen.stop" : "listen.play")} />
           </button>
           <IconBtn label={t("listen.prev")} onClick={props.onPrev}>
@@ -558,12 +559,12 @@ function MemoCard(props: {
             <span className="text-cocoa low:hidden pt-1 text-sm leading-tight font-extrabold">
               <RubyText text={t("listen.speed")} />
             </span>
-            <div className="flex gap-1">
+            <div className="seg flex-nowrap">
               {SPEEDS.map((s) => (
                 <button
                   key={s.rate}
                   type="button"
-                  className={`phone:min-h-[2.75rem] rounded-full px-2.5 pt-2 pb-0.5 text-sm font-extrabold whitespace-nowrap text-white ${props.rate === s.rate ? "bg-[#1f7a55]" : "bg-[#8a7462]"}`}
+                  className="min-h-8! px-2.5! text-sm!"
                   aria-pressed={props.rate === s.rate}
                   onClick={() => props.setRate(s.rate)}
                   data-testid={`listen-speed-${s.rate}`}
@@ -695,7 +696,7 @@ function MemoCard(props: {
           title={hintOk ? undefined : t("listen.hintLocked")}
           data-testid="listen-hint"
         >
-          <EmojiPic ch="💡" /> <RubyText text={t("listen.hint")} />
+          <RubyText text={t("listen.hint")} />
         </button>
         {hintText ? (
           <span
@@ -720,7 +721,7 @@ function MemoCard(props: {
           onClick={props.onReview}
           data-testid="listen-review"
         >
-          <RubyText text={t("listen.toReview")} /> ▶
+          <RubyText text={t("listen.toReview")} />
         </button>
       </div>
     </section>
@@ -741,7 +742,7 @@ export function IconBtn({
   return (
     <button
       type="button"
-      className="btn btn-ghost min-h-10 min-w-10 px-2 py-1 text-sm"
+      className="btn btn-sub min-h-10 min-w-10 px-2 py-1 text-sm"
       onClick={onClick}
       aria-label={label}
       title={label}
@@ -970,7 +971,7 @@ function ReviewCard({
             aria-label={t("listen.play")}
             data-testid="listen-review-play"
           >
-            <EmojiText text={playing ? "♪" : "▶"} />
+            <BtnIcon name={playing ? "stop" : "speaker"} className="bi-only" />
           </button>
           <div className="min-w-0">
             <span className="rounded-full bg-[#c2562a] px-3 pt-2 pb-0.5 text-sm font-extrabold text-white">
@@ -997,21 +998,21 @@ function ReviewCard({
       <div className="mt-auto flex flex-wrap items-center gap-2">
         <button
           type="button"
-          className="btn btn-ghost min-h-11 px-4 text-base"
+          className="btn btn-sub min-h-11 px-4 text-base"
           disabled={line === 0}
           onClick={() => onGo(line - 1)}
           data-testid="listen-review-back"
         >
-          ← <RubyText text={t("listen.back")} />
+          <RubyText text={t("listen.back")} />
         </button>
         <button
           type="button"
-          className="btn btn-ghost min-h-11 px-4 text-base"
+          className="btn btn-sub min-h-11 px-4 text-base"
           disabled={line === last}
           onClick={() => onGo(line + 1)}
           data-testid="listen-review-forward"
         >
-          <RubyText text={t("listen.forward")} /> →
+          <RubyText text={t("listen.forward")} />
         </button>
         <button
           type="button"
@@ -1019,6 +1020,7 @@ function ReviewCard({
           onClick={onAgain}
           data-testid="listen-again"
         >
+          <BtnIcon name="speaker" />
           <RubyText text={t("listen.again")} />
         </button>
         <button
@@ -1028,7 +1030,7 @@ function ReviewCard({
           onClick={onNext}
           data-testid="listen-to-works"
         >
-          <RubyText text={t("listen.toWorks")} /> ▶
+          <RubyText text={t("listen.toWorks")} />
         </button>
       </div>
     </section>
@@ -1074,11 +1076,12 @@ export function VoiceError({
           <RubyText text={t("listen.retry")} />
         </button>
         {browserVoice && (
-          <button type="button" className="btn btn-sky min-h-11 px-4 text-base" onClick={onBrowser}>
+          <button type="button" className="btn btn-sub min-h-11 px-4 text-base" onClick={onBrowser}>
+            <BtnIcon name="speaker" />
             <RubyText text={t("listen.browserVoice")} />
           </button>
         )}
-        <button type="button" className="btn btn-ghost min-h-11 px-4 text-base" onClick={onLeave}>
+        <button type="button" className="btn btn-coral min-h-11 px-4 text-base" onClick={onLeave}>
           <RubyText text={t("talk.leave")} />
         </button>
       </div>
@@ -1275,7 +1278,7 @@ function MatchWork({
           onClick={onNext}
           data-testid="work-next"
         >
-          <RubyText text={t("hud.next")} /> ▶
+          <RubyText text={t("hud.next")} />
         </button>
       </div>
     </div>
@@ -1365,7 +1368,7 @@ function SituationWork({
             }}
             data-testid="work-next"
           >
-            <RubyText text={t("hud.next")} /> ▶
+            <RubyText text={t("hud.next")} />
           </button>
         </div>
       </div>
@@ -1461,7 +1464,7 @@ function SortWork({
           onClick={onNext}
           data-testid="work-next"
         >
-          <RubyText text={t("hud.next")} /> ▶
+          <RubyText text={t("hud.next")} />
         </button>
       </div>
     </div>

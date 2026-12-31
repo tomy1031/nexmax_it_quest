@@ -3476,7 +3476,10 @@ export const charactersFile = z.object({
             "softSmall",
           ])
           .optional(),
-        faceShape: z.enum(["classic", "oval", "softTaper"]).optional(),
+        // 登場人物の 顔（src/three/avatar/cast.ts）も 書ける
+        faceShape: z
+          .enum(["classic", "oval", "softTaper", "risa", "okuda", "matsui", "yamamoto", "hendy"])
+          .optional(),
         eyeColor: z.string().optional(),
         eyebrow: part("eyebrow").optional(),
         nose: part("nose").optional(),

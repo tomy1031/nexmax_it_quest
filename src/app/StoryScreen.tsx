@@ -7,7 +7,6 @@ import { t } from "@/lib/t";
 import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
-import { IconPlay } from "@/ui/icons";
 
 const BASE = import.meta.env.BASE_URL;
 const url = (p: string) => `${BASE}${p.replace(/^\//, "")}`;
@@ -96,7 +95,6 @@ export function StoryScreen() {
               onClick={() => setMovie(true)}
               data-testid="story-replay"
             >
-              <IconPlay className="h-3.5 w-3.5" />
               <RubyText text={t("story.movie")} />
             </button>
           </div>

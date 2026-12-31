@@ -35,6 +35,7 @@ import {
   useSkillSheet,
 } from "@/lib/skillsheet";
 import { usePlay } from "@/stages/play-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { SkillSheetPaper } from "@/ui/hud/SkillSheetPanel";
 import { speakText } from "@/lib/speak-text";
 import { RubyText } from "@/ui/RubyText";
@@ -922,7 +923,7 @@ export function TalkPanel({
                 ) : (
                   <button
                     type="button"
-                    className="btn btn-ghost narrow:px-3 narrow:text-sm min-h-11 px-4 text-base"
+                    className="btn btn-sub narrow:px-3 narrow:text-sm min-h-11 px-4 text-base"
                     onClick={() => setHint((h) => !h)}
                     data-testid="talk-hint"
                     aria-expanded={hint}
@@ -1011,11 +1012,12 @@ export function TalkPanel({
                 {!recordingStuck && !stuck && (
                   <button
                     type="button"
-                    className="btn btn-ghost"
+                    className="btn btn-sub"
                     onClick={startTyped}
                     data-testid="talk-recognition-write"
                   >
-                    <PenIcon /> <RubyText text={t("talk.typed.start")} />
+                    <BtnIcon name="pencil" />
+                    <RubyText text={t("talk.typed.start")} />
                   </button>
                 )}
               </div>
@@ -1061,16 +1063,17 @@ export function TalkPanel({
                   onClick={startTyped}
                   data-testid="talk-stuck-write"
                 >
-                  <PenIcon /> <RubyText text={t("talk.typed.start")} />
+                  <BtnIcon name="pencil" />
+                  <RubyText text={t("talk.typed.start")} />
                 </button>
               )}
               <button
                 type="button"
-                className="btn btn-ghost"
+                className="btn btn-sub"
                 onClick={skipStep}
                 data-testid="talk-stuck-skip"
               >
-                <RubyText text={t("talk.stuck.skip")} /> ▶
+                <RubyText text={t("talk.stuck.skip")} />
               </button>
             </div>
           </div>
@@ -1096,7 +1099,8 @@ export function TalkPanel({
                   onClick={() => void connect(false)}
                   data-testid="talk-start"
                 >
-                  <MicIcon /> <RubyText text={t("talk.start")} />
+                  <BtnIcon name="mic" />
+                  <RubyText text={t("talk.start")} />
                 </button>
               )}
               {(!hasLive || talk.either) && (
@@ -1106,17 +1110,18 @@ export function TalkPanel({
                   onClick={startTyped}
                   data-testid="talk-typed-start"
                 >
-                  <PenIcon /> <RubyText text={t("talk.typed.start")} />
+                  <BtnIcon name="pencil" />
+                  <RubyText text={t("talk.typed.start")} />
                 </button>
               )}
               {!(hasLive && talk.either) && (
                 <button
                   type="button"
-                  className={hasLive ? "btn btn-primary" : "btn btn-ghost"}
+                  className={hasLive ? "btn btn-primary" : "btn btn-sub"}
                   onClick={() => void connect(deep && canDeep)}
                   data-testid="talk-start"
                 >
-                  <MicIcon />{" "}
+                  <BtnIcon name="mic" />
                   <RubyText text={deep && canDeep ? t("talk.deepStart") : t("talk.start")} />
                 </button>
               )}
@@ -1124,13 +1129,11 @@ export function TalkPanel({
               {canDeep && !deep && !fellBack && (
                 <button
                   type="button"
-                  className="btn btn-coral min-h-14 px-6 text-lg"
+                  className="btn btn-sub min-h-14 px-6 text-lg"
                   onClick={() => void connect(true)}
                   data-testid="talk-deep-start"
                 >
-                  <span aria-hidden>
-                    <EmojiPic ch="🔥" />
-                  </span>{" "}
+                  <BtnIcon name="mic" />
                   <RubyText text={t("talk.deepStart")} />
                 </button>
               )}
@@ -1194,6 +1197,7 @@ export function TalkPanel({
                   onClick={submitTyped}
                   data-testid="talk-typed-check"
                 >
+                  <BtnIcon name={asking ? "chat" : "send"} />
                   <RubyText text={t(asking ? "talk.feedback.sendQuestion" : "talk.typed.check")} />
                 </button>
               </div>
@@ -1203,18 +1207,12 @@ export function TalkPanel({
             <>
               <button
                 type="button"
-                className={`flex min-h-18 min-w-56 cursor-pointer items-center justify-center gap-3 rounded-full px-8 text-2xl font-black text-white transition-transform hover:scale-[1.03] ${
-                  phase === "talking"
-                    ? "animate-pulse bg-[#c9405a] shadow-[0_5px_0_#8f2838]"
-                    : phase === "judging"
-                      ? "bg-[#6e5648]"
-                      : "bg-[#1f7a55] shadow-[0_5px_0_#13523a]"
-                }`}
+                className={`btn min-h-18 min-w-56 gap-3 px-8 text-2xl ${phase === "talking" ? "btn-coral animate-pulse" : "btn-primary"}`}
                 disabled={phase === "judging" || choosingNow || closing}
                 onClick={() => (phase === "talking" ? talkEnd() : talkStart())}
                 data-testid="talk-mic"
               >
-                <MicIcon />
+                <BtnIcon name={phase === "talking" ? "stop" : "mic"} />
                 <RubyText
                   text={
                     phase === "talking"
@@ -1243,12 +1241,13 @@ export function TalkPanel({
                   onClick={startTyped}
                   data-testid="talk-error-write"
                 >
-                  <PenIcon /> <RubyText text={t("talk.typed.start")} />
+                  <BtnIcon name="pencil" />
+                  <RubyText text={t("talk.typed.start")} />
                 </button>
                 {(err === "noKey" || err === "key") && (
                   <button
                     type="button"
-                    className="btn btn-ghost"
+                    className="btn btn-sub"
                     onClick={() => setSettingsOpen(true)}
                   >
                     <RubyText text={t("talk.openSettings")} />
@@ -1256,13 +1255,13 @@ export function TalkPanel({
                 )}
                 <button
                   type="button"
-                  className="btn btn-ghost"
+                  className="btn btn-sub"
                   onClick={() => void connect()}
                   data-testid="talk-reconnect"
                 >
                   <RubyText text={t("talk.retry")} />
                 </button>
-                <button type="button" className="btn btn-ghost" onClick={() => navigate("/stages")}>
+                <button type="button" className="btn btn-coral" onClick={() => navigate("/stages")}>
                   <RubyText text={t("talk.leave")} />
                 </button>
               </div>
@@ -1285,7 +1284,7 @@ export function TalkPanel({
                 }}
                 data-testid="talk-next"
               >
-                <RubyText text={t("talk.next")} /> ▶
+                <RubyText text={t("talk.next")} />
               </button>
               {practiceModel && !speaking && !deep && <TalkPolitePractice model={practiceModel} />}
             </>
@@ -1328,23 +1327,5 @@ function TalkSheet() {
         genba={genbaLines(sheet)}
       />
     </div>
-  );
-}
-
-function PenIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2}>
-      <path d="M4 20l1-4L16 5l3 3L8 19l-4 1z" strokeLinejoin="round" />
-      <path d="M14 7l3 3" />
-    </svg>
-  );
-}
-
-function MicIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2}>
-      <rect x="9" y="3" width="6" height="11" rx="3" />
-      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" strokeLinecap="round" />
-    </svg>
   );
 }

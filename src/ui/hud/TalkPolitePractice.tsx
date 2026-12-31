@@ -21,7 +21,7 @@ export function TalkPolitePractice({ model }: { model: string }) {
     >
       <button
         type="button"
-        className="btn btn-ghost min-h-11 max-w-full text-left whitespace-normal"
+        className="btn btn-sub min-h-11 max-w-full text-left whitespace-normal"
         aria-expanded={expanded}
         aria-controls={id}
         onClick={() => setExpanded((open) => !open)}

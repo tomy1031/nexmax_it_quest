@@ -92,7 +92,7 @@ function potGeo(): THREE.BufferGeometry {
     ),
     ring(POT_R, 0.012, "#5d4335", { pos: [0, 0.23, 0], rot: [Math.PI / 2, 0, 0] }, 30),
     // だし
-    paint(new THREE.CylinderGeometry(POT_R * 0.95, POT_R * 0.95, 0.01, 26), "#f6d683").translate(
+    paint(new THREE.CylinderGeometry(POT_R * 0.95, POT_R * 0.95, 0.01, 26), "#dfb98a").translate(
       0,
       0.212,
       0,
@@ -255,7 +255,7 @@ export function BonenkaiTable() {
         ),
       ),
       zosui: merge([
-        cyl(POT_R * 0.94, 0.012, "#f7e3a2", { pos: [0, 0.217, 0] }, 26),
+        cyl(POT_R * 0.94, 0.012, "#e6c79c", { pos: [0, 0.217, 0] }, 26),
         ...Array.from({ length: 46 }, (_, i) => {
           const a = i * 2.4;
           const q = 0.2 * Math.sqrt((i + 0.5) / 46);

@@ -66,7 +66,7 @@ export function Toosu({ slot, onDone }: { slot: string; onDone: () => void }) {
         onClick={done ? onDone : pass}
         data-testid={done ? "neon-done" : "neon-toosu-pass"}
       >
-        <RubyText text={done ? M.hanasu : M.pass} /> ▶
+        <RubyText text={done ? M.hanasu : M.pass} />
       </button>
     </Sheet>
   );

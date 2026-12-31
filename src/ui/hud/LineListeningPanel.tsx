@@ -40,6 +40,7 @@ import { matchesUnlockWord } from "@/lib/unlock-word";
 import { viewNow } from "@/lib/viewport";
 import type { ListeningState } from "@/lib/listening/checks";
 import { usePlay } from "@/stages/play-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
@@ -516,7 +517,7 @@ function WholeRun({
                 }}
                 data-testid="lines-start"
               >
-                ▶ <RubyText text={t(resume ? "listen.resume" : "listen.start")} />
+                <RubyText text={t(resume ? "listen.resume" : "listen.start")} />
               </button>
             </div>
           </div>
@@ -558,7 +559,7 @@ function WholeRun({
                     >
                       <button
                         type="button"
-                        className="grid h-8 w-12 shrink-0 place-items-center rounded-full bg-[#2d6fb0] text-sm font-extrabold text-white"
+                        className="btn btn-sub h-8 w-12 shrink-0 p-0 text-sm"
                         onClick={() => void play(i, false)}
                         aria-label={t("lines.hearLine", { n: i + 1 })}
                         data-testid={`lines-sum-${i}`}
@@ -586,14 +587,14 @@ function WholeRun({
               {percent < 100 && (
                 <button
                   type="button"
-                  className="btn btn-sky ml-auto min-h-12 px-4"
+                  className="btn btn-sub ml-auto min-h-12 px-4"
                   onClick={() => {
                     setStep({ phase: "hear" });
                     void play(0);
                   }}
                   data-testid="lines-aim"
                 >
-                  <EmojiPic ch="★" /> <RubyText text={t("lines.aim100")} />
+                  <RubyText text={t("lines.aim100")} />
                 </button>
               )}
               <button
@@ -602,7 +603,7 @@ function WholeRun({
                 onClick={finish}
                 data-testid="lines-finish-close"
               >
-                <RubyText text={t("lines.finish")} /> ▶
+                <RubyText text={t("lines.finish")} />
               </button>
             </div>
           </section>
@@ -635,11 +636,11 @@ function WholeRun({
               </span>
               <button
                 type="button"
-                className="btn btn-ghost ml-auto min-h-10 px-3 py-1 text-sm"
+                className="btn btn-sub ml-auto min-h-10 px-3 py-1 text-sm"
                 onClick={() => (playing ? stop() : void play(0))}
                 data-testid="lines-hear-all"
               >
-                {playing ? "■" : "▶"}{" "}
+                <BtnIcon name={playing ? "stop" : "speaker"} />
                 <RubyText text={t(playing ? "listen.stop" : "lines.hearAll")} />
               </button>
             </div>
@@ -708,7 +709,7 @@ function WholeRun({
                     onClick={() => (playing ? stop() : void play(cur))}
                     data-testid="lines-play"
                   >
-                    {playing ? "■" : "▶"}{" "}
+                    <BtnIcon name={playing ? "stop" : "speaker"} />
                     <RubyText
                       text={t(
                         playing ? "listen.stop" : cur > 0 ? "lines.resumePlay" : "lines.play",
@@ -738,17 +739,19 @@ function WholeRun({
                   <span className="text-cocoa low:hidden pt-1.5 text-sm leading-tight font-extrabold">
                     <RubyText text={t("listen.speed")} />
                   </span>
-                  {speeds.map((s) => (
-                    <button
-                      key={s.rate}
-                      type="button"
-                      className={`phone:min-h-[2.75rem] rounded-full px-2 pt-2 pb-0.5 text-sm font-extrabold whitespace-nowrap text-white ${rate === s.rate ? "bg-[#1f7a55]" : "bg-[#8a7462]"}`}
-                      aria-pressed={rate === s.rate}
-                      onClick={() => setRate(s.rate)}
-                    >
-                      <RubyText text={t(s.key)} />
-                    </button>
-                  ))}
+                  <div className="seg flex-nowrap">
+                    {speeds.map((s) => (
+                      <button
+                        key={s.rate}
+                        type="button"
+                        className="min-h-8! px-2! text-sm!"
+                        aria-pressed={rate === s.rate}
+                        onClick={() => setRate(s.rate)}
+                      >
+                        <RubyText text={t(s.key)} />
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </>
             )}
@@ -797,7 +800,7 @@ function WholeRun({
                 onClick={toQuestions}
                 data-testid="lines-to-questions"
               >
-                <RubyText text={t(done ? "lines.toFinish" : "lines.toQuestions")} /> ▶
+                <RubyText text={t(done ? "lines.toFinish" : "lines.toQuestions")} />
               </button>
             </div>
           </section>
@@ -886,7 +889,7 @@ function Script({
             {onPick ? (
               <button
                 type="button"
-                className="grid h-7 w-11 shrink-0 place-items-center rounded-full bg-[#2d6fb0] text-sm font-extrabold text-white"
+                className="btn btn-sub h-7 w-11 shrink-0 p-0 text-sm"
                 onClick={() => onPick(i)}
                 aria-label={t("lines.hearLine", { n: i + 1 })}
                 data-testid={`lines-line-${i}`}
@@ -1143,7 +1146,7 @@ function HearBox({
           onClick={pressHint}
           data-testid="lines-hint"
         >
-          <EmojiPic ch="💡" /> <RubyText text={t("listen.hint")} />
+          <RubyText text={t("listen.hint")} />
         </button>
         {hintText ? (
           <span className="text-ink min-w-0 flex-1 text-base font-extrabold">{hintText}</span>
@@ -1153,12 +1156,12 @@ function HearBox({
         {!unlocked && (
           <button
             type="button"
-            className="btn btn-ghost low:px-3 low:text-sm min-h-11 px-4 text-base max-sm:px-3 max-sm:text-sm"
+            className="btn btn-sub low:px-3 low:text-sm min-h-11 px-4 text-base max-sm:px-3 max-sm:text-sm"
             onClick={() => setKeyOpen((v) => !v)}
             aria-expanded={keyOpen}
             data-testid="lines-key-open"
           >
-            <EmojiPic ch="🔑" /> <RubyText text={t("lines.key")} />
+            <RubyText text={t("lines.key")} />
           </button>
         )}
       </div>
@@ -1350,7 +1353,7 @@ function QuestionStep({
           >
             <button
               type="button"
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#2d6fb0] text-sm font-extrabold text-white"
+              className="btn btn-sub h-9 w-9 shrink-0 p-0 text-sm"
               onClick={onHear}
               aria-label={t("lines.hearThis")}
               data-testid="lines-hear-answer"
@@ -1371,7 +1374,7 @@ function QuestionStep({
               onClick={onNext}
               data-testid="lines-next"
             >
-              <RubyText text={t("lines.next")} /> ▶
+              <RubyText text={t("lines.next")} />
             </button>
           </div>
         </>
@@ -1490,7 +1493,7 @@ function ActionStep({
             onClick={onNext}
             data-testid="lines-next"
           >
-            <RubyText text={t("lines.next")} /> ▶
+            <RubyText text={t("lines.next")} />
           </button>
         </div>
       )}

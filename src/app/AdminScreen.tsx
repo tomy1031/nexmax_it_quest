@@ -60,7 +60,7 @@ export function AdminScreen() {
             )}
             <button
               type="button"
-              className="btn btn-ghost"
+              className="btn btn-sub"
               onClick={() => navigate("/settings")}
               data-testid="admin-back"
             >
@@ -193,14 +193,13 @@ function Teacher() {
             <span className="text-sm font-bold">
               <RubyText text={t("admin.period")} />
             </span>
-            <div className="flex gap-1.5">
+            <div className="seg">
               {PERIODS.map((p) => (
                 <button
                   key={p.id}
                   type="button"
                   role="radio"
                   aria-checked={period === p.id}
-                  className={`btn px-4 py-2 ${period === p.id ? "btn-sky" : "btn-sub"}`}
                   onClick={() => setPeriod(p.id)}
                   data-testid={`admin-period-${p.id}`}
                 >
@@ -237,19 +236,13 @@ function Teacher() {
         )}
       </section>
 
-      <nav
-        className="flex flex-wrap gap-2"
-        role="tablist"
-        aria-label={t("admin.title")}
-        data-testid="admin-tabs"
-      >
+      <nav className="seg" role="tablist" aria-label={t("admin.title")} data-testid="admin-tabs">
         {TABS.map((x) => (
           <button
             key={x.id}
             type="button"
             role="tab"
             aria-selected={tab === x.id}
-            className={`btn px-5 py-2.5 ${tab === x.id ? "btn-sky" : "btn-sub"}`}
             onClick={() => openTab(x.id)}
             data-testid={`admin-tab-${x.id}`}
           >

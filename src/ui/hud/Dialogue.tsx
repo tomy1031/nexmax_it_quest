@@ -7,7 +7,6 @@ import { fill, t, type UiKey } from "@/lib/t";
 import { useAppSettings } from "@/lib/app-settings";
 import { usePlay } from "@/stages/play-store";
 import { GlossText } from "@/ui/GlossText";
-import { IconPlay } from "@/ui/icons";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 
@@ -20,9 +19,9 @@ function speakerName(who: string, nickname: string): string {
 }
 
 function speakerBadgeColor(who: string): string {
-  if (who === "me") return "bg-[#1f9b6c]";
+  if (who === "me") return "bg-[var(--c-green)]";
   if (who === "nexmax") return "bg-[#1e80cf]";
-  if (who === "hendy") return "bg-[#d66838]";
+  if (who === "hendy") return "bg-[#c65a2b]";
   if (who === "yamamoto") return "bg-[#2f6b4f]";
   if (who === "matsui") return "bg-[#26365e]";
   if (who === "teacher") return "bg-[#d4578a]";
@@ -189,7 +188,6 @@ export function Dialogue({
             data-testid="dialogue-next"
           >
             <RubyText text={t("hud.next")} />
-            <IconPlay className="h-4 w-4" />
           </button>
         </span>
       </div>

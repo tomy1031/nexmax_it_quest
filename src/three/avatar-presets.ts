@@ -1,5 +1,13 @@
 import type { Figure, HairStyle, HatStyle, Kigurumi } from "@/lib/store";
-import { PARTS, idsOf, lookOf, type PartId, type PartKind } from "@/three/avatar/catalog";
+import {
+  PARTS,
+  idsOf,
+  lookOf,
+  type PartId,
+  type PartKind,
+  NOT_FOR,
+  type PartsFor,
+} from "@/three/avatar/catalog";
 import { TOPS } from "@/three/avatar/tops";
 import type { AvatarLook } from "@/three/face-parts";
 
@@ -425,12 +433,15 @@ const DAILY_GLASSES = but("glassesStyle", "daily", "");
 const FUN_GLASSES = but("glassesStyle", "fun", "mask");
 const ACCESSORIES = but("accessory", undefined, "earbuds pencil halo");
 
-/** バランスよく わくわくする ランダムアバターを 作る（服は 体の 形に 合わせた コーデ）。 */
+/** バランスよく わくわくする ランダムアバターを 作る（服は 体の 形に 合わせた コーデ）。who = はじめに 選んだ 性別。 */
 export function buildRandomAvatar(
   mode: "suit" | "free",
-  allHair: HairStyle[] = idsOf("hairStyle"),
+  hairs: HairStyle[] = idsOf("hairStyle"),
+  who: PartsFor = "any",
 ): Look {
-  const female = chance(0.5);
+  const female = who === "any" ? chance(0.5) : who === "f";
+  const hidden: readonly HairStyle[] = who === "any" ? [] : (NOT_FOR[who].hairStyle ?? []);
+  const allHair = hairs.filter((h) => !hidden.includes(h));
   const figure: Figure = female ? "f" : "m";
   // 髪は 体の 形に 合わせて 選びやすく（5回に 1回は どれでも）
   const short = idsOf("hairStyle", undefined, "short");

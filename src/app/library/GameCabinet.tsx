@@ -158,7 +158,7 @@ export function GameCabinet({
                   </button>
                   <button
                     type="button"
-                    className="btn btn-sub"
+                    className="btn btn-primary"
                     onClick={() => setConfirm(false)}
                     data-testid="cabinet-confirm-stay"
                   >

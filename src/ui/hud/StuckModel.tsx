@@ -38,7 +38,7 @@ export function StuckModel({
         )}
       </p>
       <button type="button" className="btn btn-sub" onClick={onSkip} data-testid={`${testid}-skip`}>
-        <RubyText text={t("talk.stuck.skip")} /> ▶
+        <RubyText text={t("talk.stuck.skip")} />
       </button>
     </div>
   );

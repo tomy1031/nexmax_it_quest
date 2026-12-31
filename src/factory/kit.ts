@@ -34,7 +34,7 @@ export interface PastelOpts {
   surf?: boolean;
 }
 
-export const PASTEL: PastelOpts = { lift: 0.05, sat: 1.17, tint: "#fffaf0", grade: true };
+export const PASTEL: PastelOpts = { lift: 0.015, sat: 1.3, tint: "#fffaf0", grade: true };
 
 /** 模様の 番号の はんい（頂点の surf は 番号 × 4 ＋ 向き）。 */
 const range = (n: SurfaceName) => [surfCode(n, "x") - 0.5, surfCode(n, "up") + 0.5] as const;
@@ -95,6 +95,7 @@ export function pastelize<T extends THREE.Material>(mat: T, o: PastelOpts = PAST
         "#include <opaque_fragment>",
         // 日の あたる 面は あたたかく 明るく、うらの 面は 青むらさきに しずむ（面の 向きが はっきり わかる）
         // 明るい 所は あたたかく、暗い 所は すずしく（まん中の 明るさは 変えない）
+        // 日かげの 色は、町では 紫がかった やわらかい 色、部屋の 中（room）では 白い かべが そまらない うすい 色
         `{
           vec3 upView = viewMatrix[1].xyz;
           float flatness = abs(dot(upView, normal));
@@ -107,8 +108,10 @@ export function pastelize<T extends THREE.Material>(mat: T, o: PastelOpts = PAST
           vec3 gc = sqrt(max(outgoingLight, vec3(0.0)));
           gc *= mix(vec3(1.0), vec3(0.85, 0.82, 0.83), foot * side);
           float sunny = smoothstep(-0.35, 0.85, dot(normal, (viewMatrix * vec4(lookSun, 0.0)).xyz));
-          gc *= mix(vec3(1.0), mix(vec3(0.885, 0.893, 0.965), vec3(1.05, 1.028, 0.985), sunny), lookSunK);
-          gc *= mix(vec3(1.0), vec3(0.71, 0.66, 0.75), ao);${
+          float room = smoothstep(0.3, 1.0, lookFloor.x);
+          vec3 shade = mix(vec3(0.80, 0.765, 0.94), vec3(0.885, 0.893, 0.965), room);
+          gc *= mix(vec3(1.0), mix(shade, vec3(1.05, 1.028, 0.985), sunny), lookSunK);
+          gc *= mix(vec3(1.0), mix(vec3(0.66, 0.57, 0.78), vec3(0.71, 0.66, 0.75), room), ao);${
             o.surf
               ? `
           float shine = 0.0;
@@ -296,12 +299,17 @@ export function ring(
 /**
  * かどを 丸めた 箱（三角形 44）。面の 向きを かどの 頂点に 持たせて、間を なめらかに つなぐ ので、
  * 細かく 分けなくても 丸く 見える。小さすぎる 物・大きい かべ・画質「かるい」では ふつうの 箱（12）。
+ * 置いて ある 物は ころんと 丸く、1.9m より 長い 物（かべ・ゆか・はり）は つなぎ目が あかない ように 少しだけ。
  */
 function softBox(w: number, h: number, d: number, round?: number): THREE.BufferGeometry {
   const [thin, mid, long] = [w, h, d].sort((a, b) => a - b) as Vec3;
   const r =
     round ??
-    (thin < 0.024 || long < 0.09 || long > 4.2 || mid > 2.3 ? 0 : Math.min(0.03, thin * 0.24));
+    (thin < 0.024 || long < 0.09 || long > 4.2 || mid > 2.3
+      ? 0
+      : long > 1.9
+        ? Math.min(0.03, thin * 0.24)
+        : Math.min(0.085, thin * 0.44));
   if (r <= 0 || useSettings.getState().quality === "low") return new THREE.BoxGeometry(w, h, d);
   const half = [w / 2, h / 2, d / 2] as const;
   const pos: number[] = [];

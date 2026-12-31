@@ -16,7 +16,6 @@ const IN_DIR = join(ROOT, "antigravity_out", "shacho");
 
 /** 名前 → 置く 場所と 大きさ（docs/codex/社長の話の絵.md の 表と 同じ）。 */
 export const SHACHO_PICTURES = [
-  ["matsui", "public/img/people/matsui.webp", 512, 512],
   ["mittsu-1", "public/img/listening/shacho/mittsu-1.webp", 800, 800],
   ["mittsu-3", "public/img/listening/shacho/mittsu-3.webp", 800, 800],
   ["mittsu-5", "public/img/listening/shacho/mittsu-5.webp", 800, 800],

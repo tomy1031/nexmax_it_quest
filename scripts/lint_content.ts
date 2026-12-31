@@ -2357,7 +2357,8 @@ for (const [path, data] of parsed) {
 // ── src/ の中の日本語 ──
 const JP = /[぀-ヿ㐀-鿿]/;
 /** 学生の目に入らない、開発者向けの文だけを持つ所（読み方のデータの検査の説明など）。 */
-const SRC_EXEMPT = ["src/lib/text/", "src/content/schema.ts"];
+// UiListScreen は 作る 人の ための 部品の 一覧（学生は 見ない）
+const SRC_EXEMPT = ["src/lib/text/", "src/content/schema.ts", "src/app/UiListScreen.tsx"];
 function walkDir(dir: string, out: string[]) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);

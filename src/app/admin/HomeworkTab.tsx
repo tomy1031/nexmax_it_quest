@@ -146,7 +146,7 @@ function TestCodeCard() {
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
-            className="btn btn-gold px-5 py-2.5"
+            className="btn btn-sub px-5 py-2.5"
             onClick={() => {
               playSfx("click");
               const list = skitsUpTo(summary.week);
@@ -273,7 +273,7 @@ function SkitCard({
         />
         <button
           type="button"
-          className="btn btn-gold px-5 py-2.5"
+          className="btn btn-sub px-5 py-2.5"
           disabled={ids.length === 0}
           onClick={() => {
             playSfx("click");
@@ -286,7 +286,7 @@ function SkitCard({
         {/* 台本を 開く（印刷）。この クラスの 休みの 週で ずらした 週が 出る */}
         <button
           type="button"
-          className="btn btn-ghost px-5 py-2.5"
+          className="btn btn-sub px-5 py-2.5"
           onClick={() => {
             playSfx("click");
             navigate(`/skits/${skitId}?class=${encodeURIComponent(classKey)}`);

@@ -536,6 +536,51 @@ async function auditScreenDom(page, screenName, { checkTitleStack = false } = {}
         }
       }
 
+      // 4b. ボタン・札の 字が、地の 色の 上で 読めるか（字の 色と 地の 色の 差。docs/design/34_画面の部品の一覧.md）
+      const pen = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+      const rgba = (css) => {
+        pen.clearRect(0, 0, 1, 1);
+        pen.fillStyle = css;
+        pen.fillRect(0, 0, 1, 1);
+        return pen.getImageData(0, 0, 1, 1).data;
+      };
+      const light = ([r, g, b]) => {
+        const f = (v) =>
+          v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4;
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      };
+      const readable = new Set();
+      const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (words.nextNode()) {
+        const el = words.currentNode.parentElement;
+        const part = el?.closest("button, .btn, .tag, .name-tag, .look-tag");
+        // ★ などの 飾りの 記号は 字では ない
+        if (!part || !/[\p{L}\p{N}]/u.test(words.currentNode.nodeValue) || !isVisible(el)) continue;
+        let ground = null;
+        for (let a = el; a; a = a.parentElement) {
+          const cs = getComputedStyle(a);
+          if (cs.backgroundImage !== "none") break;
+          const c = rgba(cs.backgroundColor);
+          if (c[3] > 150) {
+            ground = [...c];
+            break;
+          }
+        }
+        if (!ground) continue;
+        const [hi, lo] = [light(rgba(getComputedStyle(el).color)), light(ground)].sort(
+          (x, y) => y - x,
+        );
+        const ratio = (hi + 0.05) / (lo + 0.05);
+        if (ratio < 3.5 && !readable.has(part)) {
+          readable.add(part);
+          issues.push({
+            screen,
+            rule: "button-unreadable",
+            detail: `${labelOf(part)} の 字が 読みにくい です（色の 差 ${ratio.toFixed(1)}。3.5 より 大きく する）`,
+          });
+        }
+      }
+
       // 5. ステージの右上のボタンが、メモ・パネルなどの中身に重なっていないか。
       // ボタンの列を一時的に隠し、その場所に「見えている札・文字・ボタン」があれば重なりとする
       // （画面全体を暗くするだけの幕と、ボタンより上に出るメニューは数えない）。
@@ -1877,7 +1922,7 @@ async function main() {
       if (await openMenu()) {
         await page.getByTestId("menu-tips").click();
         await page.waitForTimeout(300);
-        const tipBtn = page.getByTestId("menu").locator("button.btn-ghost").first();
+        const tipBtn = page.getByTestId("menu").locator("button.btn-sub").first();
         if (await tipBtn.isVisible().catch(() => false)) {
           await tipBtn.click();
           await page.waitForTimeout(300);

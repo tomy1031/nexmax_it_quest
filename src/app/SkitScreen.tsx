@@ -9,7 +9,6 @@ import { partLabels, shiftWeek, skitById, SKITS, skitText, type SkitPart } from 
 import { loadHoliday } from "@/lib/homework-records";
 import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
-import { EmojiPic } from "@/ui/EmojiPic";
 import { GlossChips } from "@/ui/GlossChips";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
@@ -83,7 +82,6 @@ function SkitList() {
           }}
           data-testid="skit-happyo"
         >
-          <EmojiPic ch="🎤" className="text-xl" />
           <RubyText text={t("happyo.open")} />
         </button>
       </div>
@@ -188,7 +186,8 @@ function SkitPage({ skit }: { skit: Skit }) {
             <button
               key={p}
               type="button"
-              className={`btn ${hide === p ? "btn-gold" : "btn-sub"} px-4 pt-2.5 pb-1.5 text-base leading-snug`}
+              data-on={hide === p}
+              className={`btn btn-sub px-4 pt-2.5 pb-1.5 text-base leading-snug`}
               aria-pressed={hide === p}
               onClick={() => {
                 playSfx("click");
@@ -197,7 +196,6 @@ function SkitPage({ skit }: { skit: Skit }) {
               }}
               data-testid={`skit-hide-${p}`}
             >
-              <EmojiPic ch="🙈" className="text-xl" />
               <RubyText text={t(p === "a" ? "skit.hideA" : "skit.hideB")} />
             </button>
           ))}
@@ -210,7 +208,6 @@ function SkitPage({ skit }: { skit: Skit }) {
             }}
             data-testid="skit-print"
           >
-            <EmojiPic ch="🖨️" className="text-xl" />
             <RubyText text={t("wset.print")} />
           </button>
         </div>

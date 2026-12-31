@@ -17,6 +17,7 @@ import {
   type Kind,
 } from "@/lib/ticket";
 import { usePlay } from "@/stages/play-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { MateAsk, PanelHead } from "@/ui/hud/panel-parts";
@@ -128,7 +129,8 @@ function NextButton({ onDone, label = "tkt.next" }: { onDone: () => void; label?
       onClick={onDone}
       data-testid="tkt-next"
     >
-      <RubyText text={t(label)} /> ▶
+      {label === "tkt.send" && <BtnIcon name="send" />}
+      <RubyText text={t(label)} />
     </button>
   );
 }
@@ -150,6 +152,7 @@ function CheckButton({
       onClick={onClick}
       data-testid="tkt-check"
     >
+      {label === "tkt.send" && <BtnIcon name="send" />}
       <RubyText text={t(label)} />
     </button>
   );

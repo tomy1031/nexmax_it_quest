@@ -72,7 +72,7 @@ function upperWindow(
   w: number,
   night: boolean,
 ) {
-  p.push(box(w + 0.16, 1.36, 0.08, "#fffaf0", { pos: [x, y, z + 0.03] }));
+  p.push(box(w + 0.3, 1.5, 0.16, "#fffaf0", { pos: [x, y, z + 0.0], round: 0.07 }));
   (night ? glow : p).push(pane(w, 1.2, night ? NIGHT_GLASS : GLASS, [x, y, z + 0.08]));
   p.push(
     box(0.05, 1.2, 0.03, "#fffaf0", { pos: [x, y, z + 0.09] }),
@@ -113,7 +113,8 @@ function awning(p: Parts, x: number, y: number, z: number, w: number, color: str
     const c = i % 2 === 0 ? color : "#fffaf0";
     p.push(
       box(cw, 0.05, 1.05, c, { pos: [cx, y, z + 0.46], rot: [0.42, 0, 0], round: 0 }),
-      box(cw, 0.2, 0.03, c, { pos: [cx, y - 0.31, z + 0.94], round: 0 }),
+      box(cw, 0.14, 0.04, c, { pos: [cx, y - 0.28, z + 0.94], round: 0 }),
+      cyl(cw / 2, 0.04, c, { pos: [cx, y - 0.34, z + 0.94], rot: [Math.PI / 2, 0, 0] }, 18),
     );
   }
 }

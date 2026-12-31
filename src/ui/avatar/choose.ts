@@ -1,6 +1,15 @@
 import { DEFAULT_AVATAR, type AvatarConfig } from "@/lib/store";
 import type { UiKey } from "@/lib/t";
-import { PARTS, START, idsOf, lookOf, type PartId, type PartKind } from "@/three/avatar/catalog";
+import {
+  NOT_FOR,
+  PARTS,
+  START,
+  idsOf,
+  lookOf,
+  type PartId,
+  type PartKind,
+  type PartsFor,
+} from "@/three/avatar/catalog";
 import { BOTTOMS } from "@/three/avatar/bottoms";
 import { TOPS } from "@/three/avatar/tops";
 import {
@@ -31,11 +40,28 @@ const WORN: Partial<Record<PartKind, WornKind>> = {
   bagStyle: "bag",
   shoeType: "shoe",
 };
-/** いまの 服と 体の 形で 選べる id（着ぐるみに のせられない ぼうし などは 出さない）。 */
-export function choicesOf<K extends PartKind>(k: K, look: Look, group?: string): PartId<K>[] {
+/**
+ * いまの 服と 体の 形で 選べる id（着ぐるみに のせられない ぼうし などは 出さない）。
+ * who = はじめに 選んだ 男性・女性・どちらも。まだ 選んで いなければ、体の 形だけで 分ける。
+ */
+export function choicesOf<K extends PartKind>(
+  k: K,
+  look: Look,
+  group?: string,
+  who?: PartsFor,
+): PartId<K>[] {
   const kind = WORN[k];
   const { none } = PARTS[k];
-  const all = idsOf(k, look.figure, group);
+  const hidden = (who && who !== "any" ? (NOT_FOR[who][k] ?? []) : []) as readonly PartId<K>[];
+  // 着て いる 物は、ならべない 部品でも 出す（選んで いる 印が 消えない）
+  const all = idsOf(k, who === "any" ? undefined : look.figure, group).filter(
+    (id) => !hidden.includes(id) || look[k as keyof Look] === id,
+  );
+  // 女性を 選んだ 人には、みじかい 髪を 後ろに ならべる
+  if (k === "hairStyle" && who === "f" && !group) {
+    const short: readonly string[] = idsOf("hairStyle", undefined, "short");
+    all.sort((a, b) => Number(short.includes(a)) - Number(short.includes(b)));
+  }
   // 「なし」は いつも 先頭（スーツの 首もとの「なし」は open）
   if (k === "suitNeck") all.sort((a, b) => Number(b === "open") - Number(a === "open"));
   // えりなしの 上着は、「まるい 首」が「なし」と 同じ 形に なる
@@ -369,6 +395,28 @@ export function slotsOf(kind: PartKind | "outfit" | "eyes", look: Look): ColorSl
     default:
       return [];
   }
+}
+
+// ── はじめに 選ぶ（男性・女性・どちらも） ─────────────────
+
+/**
+ * 男性・女性を 選んだ ときに 変わる 所。体の 形と、その 性別では ならべない 髪・ひげだけを 変える
+ * （顔・色・服は そのまま。「もどす」で 前の 見た目に もどれる）。どちらも は 何も 変えない。
+ */
+export function pickWho(who: PartsFor, look: Look): Partial<Look> {
+  if (who === "any") return {};
+  const patch: Partial<Look> = {};
+  if (look.figure !== who) {
+    patch.figure = who;
+    // はじめの 髪の ままの 人は、女性らしい はじめの 髪に する
+    if (who === "f" && look.hairStyle === DEFAULT_AVATAR.hairStyle) patch.hairStyle = "bob";
+  }
+  if (who === "m") patch.bottom = "pants";
+  const hidden = NOT_FOR[who];
+  if (hidden.hairStyle?.includes(look.hairStyle))
+    patch.hairStyle = who === "f" ? "bob" : DEFAULT_AVATAR.hairStyle;
+  if (look.beard && hidden.beard?.includes(look.beard)) patch.beard = "none";
+  return patch;
 }
 
 // ── 選ぶ ───────────────────────────────────────────

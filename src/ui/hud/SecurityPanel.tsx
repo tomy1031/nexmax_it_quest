@@ -21,6 +21,7 @@ import {
 import { shitsumonFixOne, type ShitsumonJudgeResult, type ShitsumonStatus } from "@/lib/shitsumon";
 import { useGame, useSettings } from "@/lib/store";
 import { fill, t, type UiKey } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
@@ -911,9 +912,7 @@ function ReportStep({ onDone }: { onDone: () => void }) {
               onClick={() => void check()}
               data-testid="sec-report-send"
             >
-              <span aria-hidden>
-                <EmojiPic ch="📨" />
-              </span>{" "}
+              <BtnIcon name="send" />
               <RubyText text={t("shitsumon.send")} />
             </button>
           )}
@@ -944,7 +943,6 @@ function ReportStep({ onDone }: { onDone: () => void }) {
             onClick={copy}
             data-testid="sec-copy"
           >
-            <EmojiPic ch="📋" />{" "}
             <RubyText text={copied ? t("sec.report.copied") : t("sec.report.copy")} />
           </button>
           <p className="text-sm leading-[1.9] font-bold text-[#6b5a4a]">
@@ -1104,7 +1102,7 @@ function WriteRow({
               onClick={paste}
               data-testid={`sec-paste-${field.id}`}
             >
-              <EmojiPic ch="📋" /> <RubyText text={t("shitsumon.paste")} />
+              <RubyText text={t("shitsumon.paste")} />
             </button>
           )}
         </span>

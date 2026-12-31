@@ -16,6 +16,7 @@ import { firstKeiken, useSkillSheet } from "@/lib/skillsheet";
 import { matchedReply, sesReplyCue, talkReply } from "@/lib/ses-replies";
 import { setYoyakuVar } from "@/lib/yoyaku-store";
 import { judgeWorkplaceReply, politePracticeModel } from "@/lib/workplace-replies";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 import { TalkPolitePractice } from "@/ui/hud/TalkPolitePractice";
 import { EmojiPic } from "@/ui/EmojiPic";
@@ -125,7 +126,7 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
             ) : (
               <button
                 type="button"
-                className="btn btn-ghost min-h-11 px-4 text-base"
+                className="btn btn-sub min-h-11 px-4 text-base"
                 onClick={() => setHint((h) => !h)}
                 aria-expanded={hint}
                 data-testid="talk-write-hint"
@@ -174,6 +175,7 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
                 onClick={check}
                 data-testid="talk-write-check"
               >
+                <BtnIcon name={talk.asking ? "chat" : "send"} />
                 <RubyText
                   text={t(talk.asking ? "talk.feedback.sendQuestion" : "talk.write.check")}
                 />
@@ -216,11 +218,11 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
             <div>
               <button
                 type="button"
-                className="btn btn-ghost"
+                className="btn btn-sub"
                 onClick={onDone}
                 data-testid="talk-stuck-skip"
               >
-                <RubyText text={t("talk.stuck.skip")} /> ▶
+                <RubyText text={t("talk.stuck.skip")} />
               </button>
             </div>
           </div>
@@ -243,7 +245,7 @@ export function TalkWrite({ talk, onDone }: { talk: Talk; onDone: () => void }) 
               onClick={onDone}
               data-testid="talk-write-next"
             >
-              <RubyText text={t("talk.next")} /> ▶
+              <RubyText text={t("talk.next")} />
             </button>
             {practiceModel && <TalkPolitePractice model={practiceModel} />}
           </div>

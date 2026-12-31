@@ -138,7 +138,7 @@ export function FixCheckPanel({ onDone }: { onDone: () => void }) {
             {(state === "ok" || stuck) && (
               <button
                 type="button"
-                className={`btn ${state === "ok" ? "btn-primary" : "btn-ghost"} min-h-12 px-7 text-lg`}
+                className={`btn ${state === "ok" ? "btn-primary" : "btn-sub"} min-h-12 px-7 text-lg`}
                 onClick={onDone}
                 data-testid="fix-next"
               >

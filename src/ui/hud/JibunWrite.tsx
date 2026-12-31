@@ -64,7 +64,7 @@ export function JibunWrite({
             onClick={onDone}
             data-testid="jibun-next"
           >
-            <RubyText text={t("ai.next")} /> ▶
+            <RubyText text={t("ai.next")} />
           </button>
         </>
       )}

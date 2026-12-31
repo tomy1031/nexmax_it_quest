@@ -409,7 +409,7 @@ function Naosu({ onDone }: { onDone: () => void }) {
                 }}
                 data-testid="release-repick"
               >
-                ◀ <RubyText text={t("release.repick")} />
+                <RubyText text={t("release.repick")} />
               </button>
             </div>
           </div>

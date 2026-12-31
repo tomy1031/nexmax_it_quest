@@ -121,7 +121,7 @@ export function Next({
       onClick={onClick}
       data-testid={testid}
     >
-      <RubyText text={t(label)} /> ▶
+      <RubyText text={t(label)} />
     </button>
   );
 }

@@ -4,6 +4,7 @@ import { ANPI_MISS_KEY, anpiMiss, type AnpiMiss } from "@/lib/anpi";
 import { playSfx } from "@/lib/audio";
 import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { ChatRow, ChatSide } from "@/ui/hud/chat-parts";
 import { RubyText } from "@/ui/RubyText";
 
@@ -126,7 +127,7 @@ export function AnpiPanel({ onDone }: { onDone: () => void }) {
                 </span>
                 <button
                   type="button"
-                  className="btn btn-ghost min-h-11 px-4 text-base"
+                  className="btn btn-sub min-h-11 px-4 text-base"
                   onClick={() => setHint((h) => !h)}
                   data-testid="anpi-hint"
                 >
@@ -161,6 +162,7 @@ export function AnpiPanel({ onDone }: { onDone: () => void }) {
                   onClick={send}
                   data-testid="anpi-send"
                 >
+                  <BtnIcon name="send" />
                   <RubyText text={t("anpi.send")} />
                 </button>
               </div>

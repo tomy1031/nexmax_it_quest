@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { playSfx } from "@/lib/audio";
 import { t } from "@/lib/t";
 import { signOk, type Stroke } from "@/lib/yubin";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { PanelHead } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
 
@@ -134,6 +135,7 @@ export function SignPanel({ onDone }: { onDone: () => void }) {
               onClick={onDone}
               data-testid="sign-go"
             >
+              <BtnIcon name="send" />
               <RubyText text={t("sign.go")} />
             </button>
           ) : (
@@ -152,6 +154,7 @@ export function SignPanel({ onDone }: { onDone: () => void }) {
               }}
               data-testid="sign-ok-btn"
             >
+              <BtnIcon name="send" />
               <RubyText text={t("sign.ok")} />
             </button>
           )}

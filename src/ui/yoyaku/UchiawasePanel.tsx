@@ -350,7 +350,7 @@ function Iken({ onDone }: { onDone: () => void }) {
               onClick={() => setRei((x) => !x)}
               data-testid="uchiawase-rei"
             >
-              💭 <RubyText text={UI.kangaeTitle} />
+              <RubyText text={UI.kangaeTitle} />
             </button>
           )}
           {rei && (

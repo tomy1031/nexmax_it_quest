@@ -14,7 +14,7 @@ import { t } from "@/lib/t";
 import { looksJapanese } from "@/lib/voice-check";
 import { JikoCardImage } from "@/ui/jiko/JikoCardImage";
 import { GlossChips } from "@/ui/GlossChips";
-import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
+import { EmojiText } from "@/ui/EmojiPic";
 import { HeadIcon } from "@/ui/hud/panel-parts";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
@@ -250,7 +250,7 @@ function QuestionStep({
         <button
           type="button"
           aria-expanded={hint}
-          className={`btn btn-gold min-h-14 shrink-0 self-center px-5 text-lg ${hint ? "" : "ring-4 ring-[#ffe08a]"}`}
+          className={`btn btn-sub min-h-14 shrink-0 self-center px-5 text-lg ${hint ? "" : "ring-4 ring-[#ffe08a]"}`}
           onClick={() => {
             playSfx("card");
             setHint((h) => !h);
@@ -258,9 +258,7 @@ function QuestionStep({
           data-testid="jiko-hint-btn"
         >
           {/* 電球だけ ゆっくり 動かして 目に 入る ように する（ボタンは 動かさない） */}
-          <span aria-hidden className={`mr-1 inline-block text-2xl ${hint ? "" : "bob"}`}>
-            <EmojiPic ch="💡" />
-          </span>
+
           <RubyText text={t(hint ? "jiko.hintClose" : "jiko.hintOpen")} />
         </button>
       </div>

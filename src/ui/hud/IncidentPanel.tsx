@@ -125,21 +125,22 @@ function IncidentMain({ mode: rawMode, onDone }: { mode: string; onDone: () => v
               <span className="min-w-0 flex-1 truncate rounded-full bg-white px-3 py-0.5 text-sm font-bold text-[#5c463a]">
                 <EmojiPic ch="🔒" /> {incident.site.url}
               </span>
-              {(["pc", "sp"] as const).map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  aria-pressed={device === d}
-                  className={`rounded-full px-4 pt-3 pb-1 text-base leading-snug font-extrabold text-white ${device === d ? "bg-[#1f7a86] ring-[3px] ring-[#ffcf4a]" : "bg-[#7a6a58] hover:bg-[#5c463a]"}`}
-                  onClick={() => {
-                    playSfx("click");
-                    setDevice(d);
-                  }}
-                  data-testid={`incident-device-${d}`}
-                >
-                  <EmojiText text={DEVICE_ICON[d]} /> <RubyText text={t(DEVICE_LABEL[d])} />
-                </button>
-              ))}
+              <div className="seg" role="group">
+                {(["pc", "sp"] as const).map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    aria-pressed={device === d}
+                    onClick={() => {
+                      playSfx("click");
+                      setDevice(d);
+                    }}
+                    data-testid={`incident-device-${d}`}
+                  >
+                    <EmojiText text={DEVICE_ICON[d]} /> <RubyText text={t(DEVICE_LABEL[d])} />
+                  </button>
+                ))}
+              </div>
             </div>
             <div
               className={`min-h-0 flex-1 overflow-hidden ${device === "sp" ? "grid place-items-center bg-[#f3e6cc] p-2" : ""}`}
@@ -496,13 +497,12 @@ export function IssueForm({
         <p className="text-sm font-extrabold">
           <RubyText text={spec.priority.ask} />
         </p>
-        <div className="flex items-center gap-1.5">
+        <div className="seg" role="group">
           {PRIORITIES.map((p) => (
             <button
               key={p}
               type="button"
               aria-pressed={priority === p}
-              className={`rounded-full px-4 py-1.5 text-base font-extrabold text-white ${priority === p ? "bg-[#1f7a86] ring-[3px] ring-[#ffcf4a]" : "bg-[#7a6a58] hover:bg-[#5c463a]"}`}
               onClick={() => {
                 playSfx("click");
                 setPriority(p);

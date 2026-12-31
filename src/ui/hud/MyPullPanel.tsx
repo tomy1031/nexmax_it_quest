@@ -392,11 +392,11 @@ export function MyPullPanel({ mode, onDone }: { mode: string; onDone: () => void
                             </p>
                             <button
                               type="button"
-                              className="btn btn-ghost self-end text-base"
+                              className="btn btn-sub self-end text-base"
                               onClick={() => skipReply(c.id, c.model!)}
                               data-testid={`mypr-stuck-skip-${c.id}`}
                             >
-                              <RubyText text={t("talk.stuck.skip")} /> ▶
+                              <RubyText text={t("talk.stuck.skip")} />
                             </button>
                           </div>
                         )}

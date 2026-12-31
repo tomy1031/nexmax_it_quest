@@ -28,6 +28,7 @@ import {
 import { norm } from "@/lib/meeting/match";
 import { useGame } from "@/lib/store";
 import { fill, t, type UiKey } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
@@ -446,7 +447,7 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
           }}
           data-testid={`miseru-next-${next}`}
         >
-          <RubyText text={UI.next} /> ▶
+          <RubyText text={UI.next} />
         </button>
       )}
 
@@ -479,7 +480,7 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
               </div>
             </div>
           )}
-          <div className="grid grid-cols-2 gap-1.5" role="tablist">
+          <div className="seg grid w-full grid-cols-2" role="tablist">
             {(["shacho", "ai"] as const).map((id) => (
               <button
                 key={id}
@@ -487,7 +488,7 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
                 role="tab"
                 aria-selected={tab === id}
                 onClick={() => setTab(id)}
-                className={`rounded-full px-2 pt-3.5 pb-2 text-base leading-tight font-extrabold ${tab === id ? "bg-[#1d7a86] text-white [&_rt]:text-white" : "cursor-pointer bg-[#f7ebd0] hover:bg-[#ffe9a8]"}`}
+                className="min-h-11 px-2!"
                 data-testid={`miseru-mode-${id}`}
               >
                 <span aria-hidden>
@@ -513,7 +514,7 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
                 onClick={() => void close(`${UI.close}。`)}
                 data-testid="miseru-close"
               >
-                <EmojiPic ch="🙇" /> <RubyText text={UI.close} />
+                <BtnIcon name="chat" /> <RubyText text={UI.close} />
               </button>
             </>
           ) : (
@@ -539,7 +540,7 @@ export function Kaiwa({ mode, onDone }: { mode: "miseru" | "naosu"; onDone: () =
                     }}
                     data-testid="miseru-undo"
                   >
-                    ↩️ <RubyText text={UI.undo} />
+                    <RubyText text={UI.undo} />
                   </button>
                 )}
               </div>

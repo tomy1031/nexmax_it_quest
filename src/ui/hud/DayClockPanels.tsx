@@ -55,12 +55,12 @@ function ClockOverlay({ mode }: { mode: "today" | "complete" }) {
         )}
         <button
           type="button"
-          className={`btn btn-sky min-h-12 px-8 text-lg ${canGo ? "" : "opacity-60"}`}
+          className={`btn btn-primary min-h-12 px-8 text-lg ${canGo ? "" : "opacity-60"}`}
           disabled={!canGo}
           onClick={() => playActions.advance()}
           data-testid="day-clock-next"
         >
-          <RubyText text={t("hud.next")} /> ▶
+          <RubyText text={t("hud.next")} />
         </button>
       </div>
     </div>

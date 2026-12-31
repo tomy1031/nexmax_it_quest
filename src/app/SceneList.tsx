@@ -39,7 +39,7 @@ export function SceneList({
           <div key={c.no} className="flex flex-col gap-1">
             <button
               type="button"
-              className="btn btn-sky min-h-11 justify-start pt-2.5 pb-1.5 text-base leading-snug"
+              className="pick-card min-h-11 items-center gap-2 rounded-full pt-2.5 pb-1.5 text-base leading-snug"
               onClick={() => first && go(first.id)}
               disabled={!first}
               data-testid={`chapter-${c.no}`}
@@ -47,7 +47,7 @@ export function SceneList({
               <RubyText text={t("hud.chapter", { no: c.no })} />
               <RubyText text={c.title} />
               {!first && (
-                <span className="ml-auto rounded-full bg-white/20 px-2 py-0.5 text-sm text-white">
+                <span className="ml-auto text-sm">
                   <RubyText text={t("select.soon")} />
                 </span>
               )}

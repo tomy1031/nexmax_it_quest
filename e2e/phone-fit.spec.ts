@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { SETTLE_TIMEOUT } from "./helpers";
 
 /**
  * スマホの どの 大きさ・向きでも、字と 押す 物が 切れない・はみ出さない・ほかの 物に かくれない こと
@@ -82,10 +83,15 @@ const problemsOf = (page: Page, look: Look) =>
 
 /** 全部の 大きさで 見る。描き直しの とちゅうを 測らない ように、落ち着くまで 待つ。 */
 async function fits(page: Page, name: string, look: Look, sizes: readonly (readonly number[])[]) {
+  // 重い 機械では、3D の 読みこみ中の おおいが 8秒より 長く 出る。消えてから 測る
+  await expect(page.getByTestId("loading-cover")).toHaveCount(0, { timeout: 60_000 });
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width: width!, height: height! });
     await expect
-      .poll(() => problemsOf(page, look), { message: `${name} ${width}x${height}`, timeout: 8000 })
+      .poll(() => problemsOf(page, look), {
+        message: `${name} ${width}x${height}`,
+        timeout: SETTLE_TIMEOUT,
+      })
       .toEqual([]);
   }
 }
@@ -203,13 +209,23 @@ test("ステージの 中の セリフ・選択肢・判定・パネルは、ど
   await put({ verdict: { ok: false, text: "不正解。「遅延」と 出て います。" } });
   await fits(page, "判定", { whole: ["verdict"], press: ["verdict-speak"] }, SIZES);
   await put({ verdict: null, panel: { id: "avatar" } });
+  // はじめに 男性・女性・どちらもを 選ぶ
+  await expect(page.getByTestId("avatar-who-picker")).toBeVisible({ timeout: 30_000 });
+  const who = ["avatar-who-m", "avatar-who-f", "avatar-who-any"];
+  await fits(
+    page,
+    "着がえの はじめ",
+    { whole: ["avatar-editor"], press: [...small, ...who] },
+    SIZES,
+  );
+  await page.getByTestId("avatar-who-any").click();
   await expect(page.getByTestId("avatar-done")).toBeVisible({ timeout: 30_000 });
   await fits(
     page,
     "着がえ",
     {
       whole: ["avatar-editor"],
-      press: [...small, "avatar-done", "avatar-cat-presets", "avatar-cat-items"],
+      press: [...small, "avatar-done", "avatar-who", "avatar-cat-presets", "avatar-cat-items"],
     },
     SIZES,
   );

@@ -7,7 +7,6 @@ import { t } from "@/lib/t";
 import { buildOptions } from "@/lib/word-check";
 import { WORDS, wordById } from "@/lib/words";
 import { playActions, usePlay } from "@/stages/play-store";
-import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 import { WordPicture } from "@/ui/hud/WordCard";
 import { IconCheck, IconClose } from "@/ui/icons";
@@ -66,7 +65,7 @@ function CheckCard({ ids }: { ids: string[] }) {
           onClick={() => playActions.closeWords()}
           data-testid="word-check-done"
         >
-          <RubyText text={t("hud.next")} /> ▶
+          <RubyText text={t("hud.next")} />
         </button>
       </div>
     );
@@ -135,9 +134,6 @@ function CheckCard({ ids }: { ids: string[] }) {
                 aria-expanded={showEnHint}
                 data-testid="word-check-en-hint"
               >
-                <span aria-hidden="true">
-                  <EmojiPic ch="💡" />{" "}
-                </span>
                 <RubyText text={t(showEnHint ? "check.enHintHide" : "check.enHint")} />
               </button>
             )}
@@ -272,7 +268,7 @@ function CheckCard({ ids }: { ids: string[] }) {
             onClick={next}
             data-testid="word-check-next"
           >
-            <RubyText text={t("hud.next")} /> ▶
+            <RubyText text={t("hud.next")} />
           </button>
         </div>
       )}

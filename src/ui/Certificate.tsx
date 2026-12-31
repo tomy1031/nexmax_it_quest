@@ -72,6 +72,7 @@ import { t, type UiKey } from "@/lib/t";
 import { drawRuby, ensureFont, makeCanvas, roundRect } from "@/factory/text-canvas";
 import { drawInkan } from "@/factory/inkan";
 import type { InkanSpec } from "@/lib/inkan";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { InkanMark } from "@/ui/InkanMark";
 import { InkanOsu } from "@/ui/InkanOsu";
 import { GlossOff } from "@/ui/GlossOff";
@@ -428,6 +429,7 @@ export function Certificate({
             onClick={() => setStamping(true)}
             data-testid="cert-inkan"
           >
+            <BtnIcon name="stamp" />
             <RubyText text={t("inkan.certButton")} />
           </button>
         )}

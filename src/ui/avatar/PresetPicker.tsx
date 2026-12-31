@@ -1,4 +1,4 @@
-import { memo, useId, useState } from "react";
+import { memo, useState } from "react";
 import { playSfx } from "@/lib/audio";
 import { t, type UiKey } from "@/lib/t";
 import {
@@ -6,9 +6,9 @@ import {
   presetPicture,
   recommendationsFor,
   type AvatarPreset,
-  type PresetFigure,
   type PresetTheme,
 } from "@/three/avatar-presets";
+import type { PartsFor } from "@/three/avatar/catalog";
 import type { AvatarLook } from "@/three/face-parts";
 import { Picked, PillTabs } from "@/ui/avatar/parts";
 import { OWN_BODY, showWhole, useFirstCards, useStable } from "@/ui/avatar/wardrobe";
@@ -24,12 +24,6 @@ const THEME_ICON: Record<PresetTheme | "all", string> = {
   season: "🌸",
   fun: "🎉",
 };
-
-const PRESET_FILTERS: { id: PresetFigure; label: UiKey }[] = [
-  { id: "all", label: "avatar.presetFigure.all" },
-  { id: "f", label: "avatar.presetFigure.f" },
-  { id: "m", label: "avatar.presetFigure.m" },
-];
 
 /** いま 着て いる おすすめか（服と 小物が 全部 同じ）。 */
 function wears(look: AvatarLook, patch: Partial<AvatarLook>): boolean {
@@ -87,6 +81,7 @@ const PresetCard = memo(function PresetCard({
 export function PresetPicker({
   look,
   today,
+  who,
   clothesOnly,
   onClothesOnly,
   onPick,
@@ -94,14 +89,14 @@ export function PresetPicker({
   look: AvatarLook;
   /** スーツで 来る 日（スーツの おすすめを 先に 出す）。 */
   today: boolean;
+  /** はじめに 選んだ 男性・女性・どちらも。 */
+  who?: PartsFor;
   clothesOnly: boolean;
   onClothesOnly: (on: boolean) => void;
   onPick: (p: AvatarPreset) => void;
 }) {
   const [theme, setTheme] = useState<PresetTheme | "all">("all");
-  const [figure, setFigure] = useState<PresetFigure>("all");
-  const group = useId();
-  const list = recommendationsFor(figure, today, theme);
+  const list = recommendationsFor(who === "m" || who === "f" ? who : "all", today, theme);
   const count = useFirstCards(12, list.length);
   const pick = useStable((id: string) => {
     const p = list.find((x) => x.id === id);
@@ -118,32 +113,8 @@ export function PresetPicker({
         icon={(id) => <EmojiPic ch={THEME_ICON[id]} className="av-tab-pic" />}
       />
       <div className="av-scroll pretty-scroll">
-        <div className="av-filter">
-          <fieldset>
-            <legend className="sr-only">
-              <RubyText text={t("avatar.presetFigure")} />
-            </legend>
-            {PRESET_FILTERS.map(({ id, label }) => (
-              <label key={id}>
-                <input
-                  className="peer sr-only"
-                  type="radio"
-                  name={group}
-                  value={id}
-                  checked={figure === id}
-                  onChange={() => {
-                    playSfx("click");
-                    setFigure(id);
-                  }}
-                  data-testid={`avatar-preset-filter-${id}`}
-                />
-                <span>
-                  <RubyText text={t(label)} />
-                </span>
-              </label>
-            ))}
-          </fieldset>
-          {!today && (
+        {!today && (
+          <div className="av-filter">
             <label className="av-only">
               <input
                 type="checkbox"
@@ -156,13 +127,13 @@ export function PresetPicker({
               />
               <RubyText text={t("avatar.clothesOnly")} />
             </label>
-          )}
-          {clothesOnly && (
-            <p className="av-changes" role="status">
-              <RubyText text={t("avatar.changes")} />
-            </p>
-          )}
-        </div>
+            {clothesOnly && (
+              <p className="av-changes" role="status">
+                <RubyText text={t("avatar.changes")} />
+              </p>
+            )}
+          </div>
+        )}
         <div className="av-grid av-grid-tall">
           {list.slice(0, count).map((p) => (
             <PresetCard

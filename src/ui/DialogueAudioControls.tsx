@@ -43,7 +43,7 @@ export function DialogueAudioSetting() {
         <span className="text-sm">
           <RubyText text={t("hud.speakSpeed")} />
         </span>
-        <div className="flex items-center gap-1.5" role="group" aria-label={t("hud.speakSpeed")}>
+        <div className="seg" role="group" aria-label={t("hud.speakSpeed")}>
           {SPEAK_SPEEDS.map((sp) => {
             const active = speakSpeed === sp;
             return (
@@ -53,11 +53,7 @@ export function DialogueAudioSetting() {
                 aria-pressed={active}
                 data-testid={`settings-speak-speed-${sp}`}
                 onClick={() => setSettings({ speakSpeed: sp })}
-                className={`min-h-9 rounded-full px-3 py-1 text-xs font-extrabold transition ${
-                  active
-                    ? "bg-[#137052] text-white shadow-sm"
-                    : "bg-[#6c594b] text-white/90 hover:brightness-110"
-                }`}
+                className="text-sm!"
               >
                 {formatSpeed(sp)}
               </button>
@@ -74,7 +70,7 @@ export function DialogueAudioButton() {
   const speakSpeed = useSettings((s) => s.speakSpeed ?? 0.75);
   const setSettings = useSettings((s) => s.setSettings);
   return (
-    <div className="pointer-events-auto inline-flex shrink-0 items-center gap-1">
+    <div className="contents">
       <button
         type="button"
         role="switch"
@@ -85,7 +81,7 @@ export function DialogueAudioButton() {
         data-dialogue-audio-control=""
         data-testid="hud-dialogue-audio"
         onClick={() => setEnabled(!enabled)}
-        className={`narrow:px-1.5 inline-flex h-11 shrink-0 items-center gap-1 rounded-full border-2 border-white px-2 py-0 font-extrabold whitespace-nowrap shadow-[var(--lift-s)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e5f9b] sm:gap-1.5 sm:px-2.5 ${enabled ? "bg-[#d8f3e3] text-[#075338]" : "bg-[#fffaeb] text-[#523b2f]"}`}
+        className="dock-item narrow:px-1.5 shrink-0 gap-1 px-2 py-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e5f9b] sm:gap-1.5 sm:px-2.5"
       >
         <svg
           aria-hidden="true"
@@ -130,7 +126,7 @@ export function DialogueAudioButton() {
         data-testid="hud-speak-speed"
         data-speed={speakSpeed}
         onClick={() => setSettings({ speakSpeed: nextSpeakSpeed(speakSpeed) })}
-        className="narrow:px-1.5 inline-flex h-11 shrink-0 items-center justify-center rounded-full border border-[#235d6e] bg-[#235d6e] px-2 py-1 text-xs font-black whitespace-nowrap text-white shadow-md hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e5f9b] sm:px-2.5"
+        className="dock-item narrow:px-1.5 shrink-0 px-2 py-1 text-xs font-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e5f9b] sm:px-2.5"
       >
         {formatSpeed(speakSpeed)}
       </button>

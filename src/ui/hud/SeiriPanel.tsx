@@ -268,7 +268,7 @@ function Board({ onDone }: { onDone: () => void }) {
             onClick={onDone}
             data-testid="seiri-next"
           >
-            <RubyText text={t("hud.next")} /> ▶
+            <RubyText text={t("hud.next")} />
           </button>
         </div>
       )}
@@ -461,7 +461,7 @@ function Reason({ done, onPass }: { done: boolean; onPass: () => void }) {
             onClick={skip}
             data-testid="seiri-reason-skip"
           >
-            <RubyText text={t("seiri.skip")} /> ▶
+            <RubyText text={t("seiri.skip")} />
           </button>
         </div>
       )}
@@ -750,7 +750,7 @@ function Kazoeru({ onDone }: { onDone: () => void }) {
             onClick={onDone}
             data-testid="seiri-next"
           >
-            <RubyText text={t("hud.next")} /> ▶
+            <RubyText text={t("hud.next")} />
           </button>
         )}
       </div>

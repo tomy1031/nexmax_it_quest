@@ -63,7 +63,7 @@ export function QualityCard() {
         </button>
         <button
           type="button"
-          className="btn btn-sub px-5 pt-2.5 pb-1.5 text-sm"
+          className="btn btn-coral px-5 pt-2.5 pb-1.5 text-sm"
           onClick={() => answerQualityAsk(false)}
           data-testid="quality-ask-no"
         >

@@ -11,6 +11,7 @@ import {
 } from "@/lib/inkan";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { InkanMark } from "@/ui/InkanMark";
 import { InkanOsu } from "@/ui/InkanOsu";
 import { PanelHead } from "@/ui/hud/panel-parts";
@@ -185,6 +186,7 @@ function Chumon({ onDone }: { onDone: () => void }) {
         onClick={send}
         data-testid="inkan-order"
       >
+        <BtnIcon name="cart" />
         <RubyText text={t("inkan.order")} />
       </button>
     </Frame>

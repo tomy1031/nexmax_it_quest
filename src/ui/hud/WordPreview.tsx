@@ -128,7 +128,7 @@ function PreviewContents({ ids, covered }: { ids: string[]; covered: boolean }) 
             onClick={() => playActions.closeWords()}
             data-testid="word-preview-go"
           >
-            <RubyText text={t("preview.go")} /> <span aria-hidden="true">▶</span>
+            <RubyText text={t("preview.go")} />
           </button>
         </footer>
       </div>

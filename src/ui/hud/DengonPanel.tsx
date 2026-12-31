@@ -282,9 +282,6 @@ function DengonMemo({ memoId, onDone }: { memoId: string; onDone: () => void }) 
             onClick={() => void check()}
             data-testid="dengon-check"
           >
-            <span aria-hidden>
-              <EmojiPic ch="✅" />
-            </span>{" "}
             <RubyText text={t("denwa.check")} />
           </button>
         )}

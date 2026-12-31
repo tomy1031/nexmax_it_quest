@@ -16,6 +16,7 @@ import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
 import { questEvents } from "@/stages/events";
 import { usePlay } from "@/stages/play-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 import { hasResearchSite, ResearchPanel } from "@/ui/hud/ResearchPanel";
@@ -167,10 +168,11 @@ export function FoodDetail({
             {canSpeak && (
               <button
                 type="button"
-                className="btn btn-sky px-4 py-1.5"
+                className="btn btn-sub px-4 py-1.5"
                 onClick={() => speakJa(food.name)}
               >
-                <EmojiPic ch="🔊" /> <RubyText text={t("hud.speak")} />
+                <BtnIcon name="speaker" />
+                <RubyText text={t("hud.speak")} />
               </button>
             )}
           </div>
@@ -313,11 +315,12 @@ export function FoodMenuPanel({
             {canAsk && (
               <button
                 type="button"
-                className="btn btn-sky min-h-14 px-6 text-lg"
+                className="btn btn-sub min-h-14 px-6 text-lg"
                 onClick={() => ask(open)}
                 data-testid="food-ask"
               >
-                <EmojiPic ch="🙋" /> <RubyText text={t("food.ask")} />
+                <BtnIcon name="chat" />
+                <RubyText text={t("food.ask")} />
               </button>
             )}
             <button
@@ -568,6 +571,7 @@ export function FoodServePanel({ onDone }: { onDone: () => void }) {
             disabled={flipping}
             data-testid="food-open"
           >
+            <BtnIcon name="food" />
             <RubyText text={t("food.open")} />
           </button>
         </>
@@ -595,7 +599,8 @@ export function FoodServePanel({ onDone }: { onDone: () => void }) {
               onClick={() => setStep("open")}
               data-testid="food-try"
             >
-              <EmojiPic ch="🥢" /> <RubyText text={t("food.tryEat")} />
+              <BtnIcon name="food" />
+              <RubyText text={t("food.tryEat")} />
             </button>
             <button
               type="button"
@@ -603,6 +608,7 @@ export function FoodServePanel({ onDone }: { onDone: () => void }) {
               onClick={orderOther}
               data-testid="food-other"
             >
+              <BtnIcon name="food" />
               <RubyText text={t("food.orderOther")} />
             </button>
           </div>
@@ -676,7 +682,8 @@ export function FoodBook() {
               onClick={() => setResearching(true)}
               data-testid="food-research-open"
             >
-              <EmojiPic ch="🔎" /> <RubyText text={t("food.research")} />
+              <BtnIcon name="search" />
+              <RubyText text={t("food.research")} />
             </button>
           ))}
         <button

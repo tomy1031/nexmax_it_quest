@@ -3,9 +3,9 @@ import { SettingsScreen } from "@/app/SettingsScreen";
 import { MISERU, SAY_MAX_CHARS } from "@/lib/miseru";
 import { t, type UiKey } from "@/lib/t";
 import { hasSpeechTranscript } from "@/lib/talk-feedback";
+import { BtnIcon } from "@/ui/BtnIcon";
 import type { Voice } from "@/ui/miseru/use-voice";
 import { RubyText } from "@/ui/RubyText";
-import { EmojiPic } from "@/ui/EmojiPic";
 
 const UI = MISERU.ui;
 /** 型の 空いて いる 所（〜）。 */
@@ -136,7 +136,7 @@ export function TalkInput({
           disabled={busy || (!allowEmpty && !hasSpeechTranscript(text))}
           data-testid={`${testid}-send`}
         >
-          <RubyText text={UI.send} />
+          <BtnIcon name="send" /> <RubyText text={UI.send} />
         </button>
       </form>
       {voice && (
@@ -148,7 +148,7 @@ export function TalkInput({
               onClick={() => void voice.connect()}
               data-testid={`${testid}-voice`}
             >
-              <EmojiPic ch="🎤" /> <RubyText text={UI.mic} />
+              <BtnIcon name="mic" /> <RubyText text={UI.mic} />
             </button>
           )}
           {voice.status === "connecting" && (
@@ -159,13 +159,13 @@ export function TalkInput({
           {voice.status === "live" && (
             <button
               type="button"
-              className={`flex min-h-14 items-center gap-2 rounded-full px-6 text-lg font-extrabold text-white ${mic === "talking" ? "animate-pulse bg-[#c9405a] shadow-[0_4px_0_#8f2838]" : mic === "judging" ? "bg-[#6e5648]" : "bg-[#1f7a55] shadow-[0_4px_0_#13523a]"}`}
+              className={`btn min-h-14 gap-2 px-6 text-lg ${mic === "talking" ? "btn-coral animate-pulse" : "btn-primary"}`}
               disabled={mic === "judging" || busy}
               onClick={voice.toggle}
               data-testid={`${testid}-mic`}
               data-mic={mic}
             >
-              <EmojiPic ch="🎤" />
+              <BtnIcon name={mic === "talking" ? "stop" : "mic"} />
               <RubyText
                 text={t(
                   mic === "talking"

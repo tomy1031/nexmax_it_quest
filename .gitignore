@@ -47,3 +47,6 @@ antigravity_out/
 # 画面共有レビューツール（tools/live-review）のローカル保存先
 /review-notes/
 
+
+# Python が 作る 一時の ファイル
+__pycache__/

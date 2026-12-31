@@ -9,6 +9,7 @@ import {
   sickReportCheck,
   usedOsoi,
 } from "@/lib/report-check";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 import { Avatar, ChatRow } from "@/ui/hud/chat-parts";
 
@@ -198,6 +199,7 @@ export function ReportPanel({ onDone, mode }: { onDone: () => void; mode?: strin
               onClick={send}
               data-testid="report-send"
             >
+              <BtnIcon name="send" />
               <RubyText text={t("chat.send")} />
             </button>
           </div>

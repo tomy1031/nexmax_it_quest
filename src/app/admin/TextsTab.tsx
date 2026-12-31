@@ -93,7 +93,7 @@ export function TextsTab({ answers }: { answers: AnswersLoad | null }) {
         texts.length > 0 && (
           <button
             type="button"
-            className="btn btn-sky"
+            className="btn btn-sub"
             onClick={download}
             disabled={shown.length === 0}
             data-testid="admin-csv"

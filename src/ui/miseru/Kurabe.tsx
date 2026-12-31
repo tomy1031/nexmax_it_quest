@@ -244,7 +244,7 @@ export function Kurabe({ onDone }: { onDone: () => void }) {
             disabled={playing}
             data-testid="miseru-mane-nashi"
           >
-            <RubyText text={UI.maneNashi} /> ▶
+            <RubyText text={UI.maneNashi} />
           </button>
         </div>
       ) : (
@@ -268,7 +268,7 @@ export function Kurabe({ onDone }: { onDone: () => void }) {
               onClick={step === "kiku" ? toRiyu : toMane}
               data-testid={`miseru-next-${step}`}
             >
-              <RubyText text={UI.next} /> ▶
+              <RubyText text={UI.next} />
             </button>
           )}
           {!(step === "riyu" && told) && (

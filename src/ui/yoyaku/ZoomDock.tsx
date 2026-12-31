@@ -53,7 +53,7 @@ export function NextButton({ onClick, testid }: { onClick: () => void; testid: s
       onClick={onClick}
       data-testid={testid}
     >
-      <RubyText text={UCHIAWASE.ui.next} /> ▶
+      <RubyText text={UCHIAWASE.ui.next} />
     </button>
   );
 }

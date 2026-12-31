@@ -16,6 +16,7 @@ import {
   retryFor,
 } from "@/lib/word-quiz";
 import { quizWords, wordById } from "@/lib/words";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossOff } from "@/ui/GlossOff";
 import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
@@ -105,7 +106,7 @@ function QuizRound({
           <div className="flex justify-center">
             <button
               type="button"
-              className="btn btn-sub min-w-40 py-3 text-xl"
+              className="btn btn-coral min-w-40 py-3 text-xl"
               onClick={() => setOpenMissed(null)}
               data-testid="word-quiz-missed-back"
             >
@@ -442,7 +443,7 @@ function QuizRound({
             onClick={next}
             data-testid="word-quiz-next"
           >
-            <RubyText text={t("hud.next")} /> ▶
+            <RubyText text={t("hud.next")} />
           </button>
         </div>
       )}
@@ -468,13 +469,11 @@ function ListenPrompt({
       </p>
       <button
         type="button"
-        className="btn btn-sky min-h-16 gap-3 rounded-full px-8 text-2xl"
+        className="btn btn-sub min-h-16 gap-3 rounded-full px-8 text-2xl"
         onClick={() => sayWord(word)}
         data-testid="word-quiz-listen"
       >
-        <span aria-hidden className="text-3xl">
-          <EmojiPic ch="🔊" />
-        </span>
+        <BtnIcon name="speaker" />
         <RubyText text={t("wlisten.play")} />
       </button>
       {reveal && (

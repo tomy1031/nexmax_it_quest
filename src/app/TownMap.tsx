@@ -78,7 +78,7 @@ export function TownMap<Id extends string | number>({
             <button
               type="button"
               onClick={onClose}
-              className="btn btn-sub px-2.5 py-1 text-xs"
+              className="btn btn-coral px-2.5 py-1 text-xs"
               data-testid="town-map-close"
             >
               <RubyText text={t("hud.close")} />

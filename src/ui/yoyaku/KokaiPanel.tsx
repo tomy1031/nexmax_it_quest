@@ -6,6 +6,7 @@ import { MISERU } from "@/lib/miseru";
 import { myWallPage, useMiseru } from "@/lib/miseru-store";
 import { fill, t } from "@/lib/t";
 import { channelReply, KOKAI, type Serifu } from "@/lib/yoyaku";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { HintLadder } from "@/ui/hud/HintLadder";
@@ -62,7 +63,7 @@ function SaiyoMiru({ onDone }: { onDone: () => void }) {
   return (
     <Work testid="kokai" mode="saiyo:miru">
       <Lead icon="👀" text={M.lead} testid="kokai-lead" />
-      <div className="flex flex-wrap items-center gap-2" data-hint-target="kokai-haba">
+      <div className="seg" data-hint-target="kokai-haba">
         {(["pc", "sp"] as const).map((d) => (
           <button
             key={d}
@@ -73,7 +74,7 @@ function SaiyoMiru({ onDone }: { onDone: () => void }) {
               setDevice(d);
               see(d);
             }}
-            className={`btn min-h-12 ${device === d ? "btn-primary" : "btn-sub"}`}
+            className="min-h-11! px-5!"
             data-testid={`kokai-haba-${d}`}
           >
             {d === "pc" ? "💻" : "📱"} <RubyText text={t(`yoyaku.${d}Haba`)} />
@@ -108,7 +109,7 @@ function SaiyoMiru({ onDone }: { onDone: () => void }) {
             </p>
             <button
               type="button"
-              className="btn btn-sub"
+              className="btn btn-coral"
               onClick={() => setObo(false)}
               data-testid="kokai-obo-close"
             >
@@ -194,7 +195,7 @@ function KokaiButton({
           onClick={kokai.press}
           data-testid="kokai-press"
         >
-          🚀 <RubyText text={data.button} />
+          <BtnIcon name="rocket" /> <RubyText text={data.button} />
         </button>
       ) : kokai.step === "busy" ? (
         <span role="status" className="animate-pulse text-lg font-extrabold">

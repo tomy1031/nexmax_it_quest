@@ -6,6 +6,7 @@ import { useIdoPlan } from "@/lib/ido-plan";
 import { speakJa, stopSpeak } from "@/lib/speak";
 import { t, type UiKey } from "@/lib/t";
 import type { IdoData, IdoPlace, IdoStory } from "@/content/schema";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
@@ -310,6 +311,7 @@ function TicketView({ place, onDone }: { place: IdoPlace; onDone: () => void }) 
           onClick={buy}
           data-testid="ido-buy"
         >
+          <BtnIcon name="cart" />
           <RubyText text={t("ido.buy")} />
         </button>
       )}
@@ -610,6 +612,7 @@ function IdoWrite({ onDone }: { onDone: () => void }) {
               onClick={send}
               data-testid="ido-write-send"
             >
+              <BtnIcon name="send" />
               <RubyText text={t("ido.writeSend")} />
             </button>
           </div>

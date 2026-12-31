@@ -4,6 +4,7 @@ import { playSfx } from "@/lib/audio";
 import { judgeMarineWrite, MARINE_STUCK_AFTER, useMarine } from "@/lib/marine";
 import { logMarine } from "@/lib/marine-log";
 import { t, type UiKey } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { EmojiPic } from "@/ui/EmojiPic";
 import { RubyText } from "@/ui/RubyText";
 
@@ -61,6 +62,7 @@ export function MarineBtn({
       disabled={disabled}
       data-testid={testId}
     >
+      {label === "marine.pokerReason" && <BtnIcon name="chat" />}
       <RubyText text={t(label)} />
     </button>
   );

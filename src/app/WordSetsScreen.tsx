@@ -41,11 +41,10 @@ import {
 import { useWordTests } from "@/lib/word-test-store";
 import { wordById } from "@/lib/words";
 import { EmojiPic } from "@/ui/EmojiPic";
-import { GameIcon } from "@/ui/GameIcon";
 import { RubyText } from "@/ui/RubyText";
 import { SpeakButton } from "@/ui/SpeakButton";
 import { WordPicture } from "@/ui/hud/WordCard";
-import { IconCheck, IconClose, IconPlay } from "@/ui/icons";
+import { IconCheck, IconClose } from "@/ui/icons";
 import { ReadingInput } from "@/ui/ReadingInput";
 
 const BASE = import.meta.env.BASE_URL;
@@ -251,7 +250,8 @@ function ListPage({ set }: { set: WordSet }) {
             <div className="flex flex-wrap items-center gap-2.5 bg-[var(--paper-2)] px-4 py-3 print:hidden">
               <button
                 type="button"
-                className={`btn ${hideEn ? "btn-gold" : "btn-sub"} px-4 pt-2.5 pb-1.5 text-base leading-snug`}
+                data-on={hideEn}
+                className={`btn btn-sub px-4 pt-2.5 pb-1.5 text-base leading-snug`}
                 aria-pressed={hideEn}
                 onClick={() => {
                   playSfx("click");
@@ -260,7 +260,6 @@ function ListPage({ set }: { set: WordSet }) {
                 }}
                 data-testid="wset-hide-en"
               >
-                <EmojiPic ch="👀" className="text-lg" />
                 <RubyText text={t(hideEn ? "wset.showEn" : "wset.hideEn")} />
               </button>
               <button
@@ -272,7 +271,6 @@ function ListPage({ set }: { set: WordSet }) {
                 }}
                 data-testid="wset-print"
               >
-                <EmojiPic ch="🖨️" className="text-lg" />
                 <RubyText text={t("wset.print")} />
               </button>
               <button
@@ -284,7 +282,6 @@ function ListPage({ set }: { set: WordSet }) {
                 }}
                 data-testid="wset-skits"
               >
-                <EmojiPic ch="🎭" className="text-lg" />
                 <RubyText text={t("skit.open")} />
               </button>
               {hideEn && (
@@ -301,7 +298,6 @@ function ListPage({ set }: { set: WordSet }) {
                 }}
                 data-testid="wset-test-open"
               >
-                <GameIcon name="trophy" className="h-7 w-7" />
                 <span className="flex flex-col items-start leading-snug">
                   <RubyText text={t("wset.test", { n: set.test })} />
                   <span className="pt-1 text-xs font-bold">
@@ -810,7 +806,7 @@ function TestRound({ spec, onAgain }: { spec: TestSpec; onAgain: () => void }) {
                 onClick={next}
                 data-testid="wtest-next"
               >
-                <RubyText text={t("hud.next")} /> <IconPlay className="h-4 w-4" />
+                <RubyText text={t("hud.next")} />
               </button>
             </div>
           )}

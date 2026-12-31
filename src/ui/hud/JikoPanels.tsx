@@ -24,6 +24,7 @@ import {
 import { FAKE_PROFILE_ID, fakeProgress } from "@/lib/progress-fake";
 import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { JikoCardImage } from "@/ui/jiko/JikoCardImage";
 import { JikoPrepForm } from "@/ui/jiko/JikoPrepForm";
 import { LoadingMeter } from "@/ui/LoadingMeter";
@@ -369,6 +370,7 @@ function Speaker({ live }: { live: JikoLive }) {
             }}
             data-testid="jiko-listen-send"
           >
+            <BtnIcon name={sent ? undefined : "send"} />
             <RubyText text={t(sent ? "jiko.listenSent" : "jiko.listenSend")} />
           </button>
         </div>

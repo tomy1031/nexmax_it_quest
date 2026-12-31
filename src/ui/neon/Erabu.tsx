@@ -46,7 +46,7 @@ export function Erabu({ onDone }: { onDone: () => void }) {
           onClick={go}
           data-testid="neon-erabu-go"
         >
-          <RubyText text={M.go} /> ▶
+          <RubyText text={M.go} />
         </button>
       }
     >

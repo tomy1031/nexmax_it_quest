@@ -21,6 +21,7 @@ import {
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { RubyText } from "@/ui/RubyText";
 import { EmojiPic, EmojiText } from "@/ui/EmojiPic";
 
@@ -285,7 +286,7 @@ function Minutes({ m, onDone }: { m: MeetingFile; onDone: () => void }) {
                 onClick={skipWithModel}
                 data-testid="minutes-skip"
               >
-                <RubyText text={t("minutes.skip")} /> ▶
+                <RubyText text={t("minutes.skip")} />
               </button>
             </div>
           )}
@@ -297,7 +298,7 @@ function Minutes({ m, onDone }: { m: MeetingFile; onDone: () => void }) {
               onClick={onDone}
               data-testid="minutes-next"
             >
-              <RubyText text={t("minutes.next")} /> ▶
+              <RubyText text={t("minutes.next")} />
             </button>
           ) : (
             <button
@@ -307,6 +308,7 @@ function Minutes({ m, onDone }: { m: MeetingFile; onDone: () => void }) {
               onClick={() => void send()}
               data-testid="minutes-send"
             >
+              <BtnIcon name="send" />
               <RubyText text={t("minutes.send")} />
             </button>
           )}

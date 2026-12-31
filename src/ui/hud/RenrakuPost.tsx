@@ -6,6 +6,7 @@ import type { ShitsumonJudgeResult } from "@/lib/shitsumon";
 import { useSettings } from "@/lib/store";
 import { t } from "@/lib/t";
 import { TALK_STUCK_AFTER } from "@/lib/talk-feedback";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { HintLadder } from "@/ui/hud/HintLadder";
 import { RenrakuRow, RenrakuVerdict } from "@/ui/hud/TsutaeruPanel";
 import { StuckModel } from "@/ui/hud/StuckModel";
@@ -153,9 +154,7 @@ export function RenrakuPostBox({
           onClick={() => void send()}
           data-testid="renraku-post-send"
         >
-          <span aria-hidden>
-            <EmojiPic ch="📨" />
-          </span>{" "}
+          <BtnIcon name="send" />
           <RubyText text={t("renraku.post.send")} />
         </button>
       </div>

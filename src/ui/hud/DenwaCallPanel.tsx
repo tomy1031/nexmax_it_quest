@@ -16,6 +16,7 @@ import { speakJa, speechAudible, stopSpeak } from "@/lib/speak";
 import { useGame, useSettings } from "@/lib/store";
 import { fill, t } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossText } from "@/ui/GlossText";
 import { StuckModel } from "@/ui/hud/StuckModel";
 import { PanelHead } from "@/ui/hud/panel-parts";
@@ -456,9 +457,7 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
                 disabled={!number.trim()}
                 data-testid="call-dial-go"
               >
-                <span aria-hidden>
-                  <EmojiPic ch="📞" />
-                </span>{" "}
+                <BtnIcon name="phone" />
                 <RubyText text={t("denwaAdv.dial")} />
               </button>
             </form>
@@ -478,9 +477,7 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
                   onClick={() => void pickUp()}
                   data-testid="call-pickup"
                 >
-                  <span aria-hidden>
-                    <EmojiPic ch="📞" />
-                  </span>{" "}
+                  <BtnIcon name="phone" />
                   <RubyText text={t("denwaAdv.pickup")} />
                 </button>
               )}
@@ -599,6 +596,7 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
               onClick={onDone}
               data-testid="call-done"
             >
+              <BtnIcon name={call.hangup ? "phone" : undefined} />
               <RubyText text={call.hangup?.button ?? t("hud.next")} />
             </button>
           </div>
@@ -622,7 +620,8 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
                     data-testid="call-replay"
                     data-count={count}
                   >
-                    <EmojiPic ch="🔁" /> <RubyText text={t("denwaAdv.replay")} />
+                    <BtnIcon name="speaker" />
+                    <RubyText text={t("denwaAdv.replay")} />
                   </button>
                 )}
                 {canShow && (
@@ -632,7 +631,7 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
                     onClick={showText}
                     data-testid="call-show-text"
                   >
-                    <EmojiPic ch="👀" /> <RubyText text={t("denwaAdv.showText")} />
+                    <RubyText text={t("denwaAdv.showText")} />
                   </button>
                 )}
               </span>
@@ -699,17 +698,18 @@ export function DenwaCallPanel({ call, onDone }: { call: DengonCall; onDone: () 
                 onClick={() => answer(draft, "write")}
                 data-testid="call-send"
               >
+                <BtnIcon name="send" />
                 <RubyText text={t("denwaAdv.send")} />
               </button>
               {live && (
                 <button
                   type="button"
-                  className={`btn min-h-14 px-5! text-lg ${phase === "talking" ? "animate-pulse !bg-[#d94f61] text-white" : "btn-sky"}`}
+                  className={`btn min-h-14 px-5! text-lg ${phase === "talking" ? "btn-coral animate-pulse" : "btn-primary"}`}
                   disabled={phase !== "you" && phase !== "talking"}
                   onClick={() => (phase === "talking" ? micEnd() : micStart())}
                   data-testid="call-mic"
                 >
-                  <EmojiPic ch="🎤" />{" "}
+                  <BtnIcon name={phase === "talking" ? "stop" : "mic"} />
                   <RubyText
                     text={phase === "talking" ? t("denwaAdv.micStop") : t("denwaAdv.mic")}
                   />

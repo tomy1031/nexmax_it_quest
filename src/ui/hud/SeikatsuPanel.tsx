@@ -177,7 +177,7 @@ export function SeikatsuPanel({ mode, onDone }: { mode: string; onDone: () => vo
                 onClick={next}
                 data-testid={last ? "seikatsu-done" : "seikatsu-next"}
               >
-                <RubyText text={t(last ? "seikatsu.done" : "hud.next")} /> ▶
+                <RubyText text={t(last ? "seikatsu.done" : "hud.next")} />
               </button>
             )}
           </div>

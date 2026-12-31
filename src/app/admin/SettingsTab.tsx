@@ -193,7 +193,7 @@ function UnlockSection() {
         {has && (
           <button
             type="button"
-            className="btn btn-ghost"
+            className="btn btn-sub"
             disabled={state === "saving"}
             onClick={() => void save("")}
             data-testid="admin-unlock-clear"

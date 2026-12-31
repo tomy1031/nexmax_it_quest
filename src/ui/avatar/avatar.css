@@ -108,6 +108,29 @@ main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
 .av-me span {
   font-size: 0.8rem;
 }
+/* いま ならべて いる 部品（男性・女性・どちらも）。押すと えらび直す */
+.av-who-chip {
+  position: absolute;
+  top: calc(var(--av-up) + var(--gap) + 2.9rem);
+  left: var(--gap);
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.8rem 0.15rem 0.95rem;
+  border: 3px solid var(--edge);
+  border-radius: 9999px;
+  background: var(--c-paper, #fffaf0);
+  color: var(--c-brown);
+  font-size: 0.85rem;
+  font-weight: 800;
+  box-shadow: var(--lift-s);
+}
+.av-who-chip svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin-top: -0.3rem;
+}
 .av-drag {
   position: absolute;
   bottom: 4.6rem;
@@ -129,7 +152,13 @@ main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
   left: 50%;
   translate: -50%;
   display: flex;
-  gap: 0.45rem;
+  gap: 0.3rem;
+  padding: 0.28rem 0.32rem;
+  border-radius: 1.75rem;
+  background: var(--trough);
+  box-shadow:
+    0 4px 0 var(--trough-deep),
+    var(--under);
   cursor: default;
 }
 .av-foot {
@@ -137,15 +166,13 @@ main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
   align-items: center;
   gap: 0.35rem;
   padding: 0.62rem 0.9rem 0.38rem 0.7rem;
-  border: 3px solid var(--edge);
   border-radius: 9999px;
-  background: var(--c-teal);
-  color: #fff;
+  background: var(--rim);
+  color: var(--color-ink);
   font-size: 0.82rem;
   font-weight: 800;
   line-height: 1.4;
   white-space: nowrap;
-  box-shadow: 0 3px 0 var(--c-teal-deep);
   transition: transform 0.14s var(--hop);
 }
 .av-foot svg {
@@ -153,8 +180,8 @@ main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
   height: 1.25rem;
 }
 .av-foot[aria-expanded="true"] {
-  background: var(--c-green-deep);
-  box-shadow: 0 3px 0 #125239;
+  background: var(--c-green);
+  color: #fff;
 }
 .av-tray {
   position: absolute;
@@ -238,12 +265,12 @@ main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
   gap: 0.35rem;
   padding: 0.42rem 0.85rem 0.3rem;
   border-radius: 9999px;
-  background: var(--c-brown);
+  background: var(--c-mustard);
   color: #fff;
   font-size: 0.85rem;
   font-weight: 800;
   white-space: nowrap;
-  box-shadow: 0 3px 0 var(--c-brown-deep);
+  box-shadow: 0 3px 0 var(--c-mustard-deep);
   transition: transform 0.12s var(--hop);
 }
 .av-round svg {
@@ -251,13 +278,10 @@ main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
   height: 1.2rem;
 }
 .av-round:disabled {
-  background: var(--c-off);
-  box-shadow: 0 3px 0 var(--c-off-deep);
+  background: var(--face-off);
+  color: var(--ink-off);
+  box-shadow: none;
   cursor: not-allowed;
-}
-.av-dice {
-  background: #c4465b;
-  box-shadow: 0 3px 0 var(--c-coral-deep);
 }
 .av-dice svg {
   width: 1.75rem;
@@ -304,8 +328,8 @@ main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
   border: 4px solid var(--edge);
   border-right: 0;
   border-radius: 1.5rem 0 0 1.5rem;
-  background: var(--c-brown);
-  color: #fff;
+  background: var(--trough);
+  color: #33474c;
   font-size: 0.88rem;
   font-weight: 800;
   line-height: 1.4;
@@ -327,7 +351,8 @@ main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
   transform: translateY(-2px) rotate(-5deg);
 }
 .av-cats button[aria-pressed="true"] {
-  background: var(--c-green-deep);
+  background: var(--c-green);
+  color: #fff;
 }
 .av-cats button[aria-pressed="true"] svg {
   transform: scale(1.1);
@@ -347,8 +372,8 @@ main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
   gap: 0.4rem;
   padding: 0.2rem 0.75rem 0.2rem 0.25rem;
   border-radius: 1.1rem;
-  background: var(--c-brown);
-  color: #fff;
+  background: var(--trough);
+  color: #33474c;
   font-size: 0.88rem;
   font-weight: 800;
   line-height: 1.4;
@@ -378,8 +403,9 @@ main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
   transform: translateY(-2px);
 }
 .av-kinds button[aria-pressed="true"] {
-  background: var(--c-green-deep);
-  box-shadow: 0 0 0 3px #a9dfc4;
+  background: var(--c-green);
+  box-shadow: 0 3px 0 var(--c-green-deep);
+  color: #fff;
 }
 
 .av-body {
@@ -402,8 +428,8 @@ main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
   gap: 0.35rem;
   padding: 0.55rem 0.85rem 0.25rem;
   border-radius: 9999px;
-  background: var(--c-brown);
-  color: #fff;
+  background: var(--trough);
+  color: #33474c;
   font-size: 0.85rem;
   font-weight: 800;
   line-height: 1.45;
@@ -414,8 +440,9 @@ main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
   padding-right: 1.8rem;
 }
 .av-pill[aria-pressed="true"] {
-  background: var(--c-green-deep);
-  box-shadow: 0 0 0 3px #a9dfc4;
+  background: var(--c-green);
+  box-shadow: 0 3px 0 var(--c-green-deep);
+  color: #fff;
 }
 .av-tabs-small .av-pill {
   padding: 0.5rem 0.75rem 0.15rem;
@@ -656,20 +683,53 @@ main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
   font-size: 0.85rem;
   font-weight: 800;
 }
-.av-filter fieldset {
+/* はじめの 1まい: 男性・女性・どちらも */
+.av-who {
+  justify-content: center;
+  align-items: center;
+  gap: 1.1rem;
+}
+.av-who h3 {
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+.av-who-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+  width: 100%;
+}
+.av-who-pic {
   display: flex;
-  gap: 0.25rem;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 0.82;
+  border-radius: 1.3rem;
+  background: linear-gradient(#e4f3fb, #fff6e2);
+  overflow: hidden;
 }
-.av-filter fieldset label > span {
-  display: block;
-  padding: 0.52rem 0.7rem 0.16rem;
-  border-radius: 9999px;
-  background: #8a7462;
-  color: #fff;
-  line-height: 1.4;
+.av-who-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
-.av-filter fieldset input:checked + span {
-  background: var(--c-green-deep);
+/* どちらも: 2人が 少し かさなって ならぶ */
+.av-who-pic img + img,
+.av-who-pic img:has(+ img) {
+  flex: 0 0 74%;
+  width: 74%;
+  margin: 0 -12%;
+}
+.av-who-name {
+  padding-top: 0.55rem;
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+.av-who-note {
+  padding: 0 0.2rem 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
 }
 .av-only {
   display: flex;
@@ -768,12 +828,13 @@ main[data-behind="canvas"] canvas:not(.av-canvas canvas) {
   gap: 0.35rem;
   padding: 0.42rem 0.75rem 0.12rem 0.55rem;
   border-radius: 9999px;
-  background: var(--c-brown);
-  color: #fff;
+  background: var(--trough);
+  color: #33474c;
 }
 .av-paint-for button[aria-pressed="true"] {
-  background: var(--c-green-deep);
-  box-shadow: 0 0 0 3px #a9dfc4;
+  background: var(--c-green);
+  box-shadow: 0 3px 0 var(--c-green-deep);
+  color: #fff;
 }
 .av-paint-for button > i {
   width: 1.05rem;

@@ -14,6 +14,7 @@ import {
 import { speakJa } from "@/lib/speak";
 import { useGame } from "@/lib/store";
 import { t, type UiKey } from "@/lib/t";
+import { BtnIcon } from "@/ui/BtnIcon";
 import { GlossChips } from "@/ui/GlossChips";
 import { GlossText } from "@/ui/GlossText";
 import { PanelHead } from "@/ui/hud/panel-parts";
@@ -94,7 +95,7 @@ function NextButton({ onDone, testid = "irai-next" }: { onDone: () => void; test
       onClick={onDone}
       data-testid={testid}
     >
-      <RubyText text={t("irai.next")} /> ▶
+      <RubyText text={t("irai.next")} />
     </button>
   );
 }
@@ -446,15 +447,17 @@ function Kiku({ onDone }: { onDone: () => void }) {
               disabled={playing}
               data-testid="irai-listen"
             >
-              <EmojiPic ch="🔊" /> <RubyText text={t("irai.listen")} />
+              <BtnIcon name="speaker" />
+              <RubyText text={t("irai.listen")} />
             </button>
             {!heard && (
               <button
                 type="button"
-                className="btn btn-ghost min-h-12 px-4 text-lg"
+                className="btn btn-sub min-h-12 px-4 text-lg"
                 onClick={showRequest}
                 data-testid="irai-read-request"
               >
+                <BtnIcon name="paper" />
                 <RubyText text={t("irai.readRequest")} />
               </button>
             )}
