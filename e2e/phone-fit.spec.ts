@@ -82,6 +82,8 @@ const problemsOf = (page: Page, look: Look) =>
 
 /** 全部の 大きさで 見る。描き直しの とちゅうを 測らない ように、落ち着くまで 待つ。 */
 async function fits(page: Page, name: string, look: Look, sizes: readonly (readonly number[])[]) {
+  // 重い 機械では、3D の 読みこみ中の おおいが 8秒より 長く 出る。消えてから 測る
+  await expect(page.getByTestId("loading-cover")).toHaveCount(0, { timeout: 60_000 });
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width: width!, height: height! });
     await expect
