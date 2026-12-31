@@ -41,7 +41,7 @@ type Play = {
 };
 type Quest = { play: () => Play } & Record<string, (x?: string) => unknown>;
 
-const play = (page: Page) =>
+export const play = (page: Page) =>
   page.evaluate(() => (window as unknown as { __quest: Quest }).__quest.play());
 const quest = (page: Page, fn: string, arg?: string) =>
   page.evaluate(([f, a]) => void (window as unknown as { __quest: Quest }).__quest[f!]?.(a), [

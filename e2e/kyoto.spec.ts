@@ -8,6 +8,8 @@ import { micReady, passListening, passWordPreview } from "./helpers";
  * 稲荷駅の 前の 大きい 鳥居で おじぎ → 手水舎（札を 見ながら ひしゃくで 2回）→ 本殿で お参りを する か 見る かを 選ぶ（ここでは する。お賽銭・鈴・おじぎ 2回・手を 2回・願いごと・おじぎ）→
  * 千本鳥居で 田中さん（架空の 人）が 道の まん中で 止まる → はしで 写真（わざと まん中を 先に）→ おみやげ → 月曜日に ヘンディさんへ 週末の 話 → 修了証。
  * 声あり（キーが ある 人。声の 会話の 代わりを 置く）と、声なし（書いて 伝える）の 2つ。
+ * GitHub の 遅い 機械では 1本に 20分 こえて 時間切れに なった（2026-12-30）ので、それぞれを 本殿の 前（s04-omairi）で 2つに 分けた。
+ * 前半は 次の 場面に 入った 所まで、後半は その 場面から 修了証まで。確かめる 中身は 分ける 前と 同じ。
  */
 
 const SHOTS = "e2e-screens";
@@ -121,7 +123,7 @@ async function talkWrite(page: Page, mode: string) {
   await page.getByTestId("talk-write-next").click();
 }
 
-async function setup(page: Page, voice: boolean) {
+async function setup(page: Page, voice: boolean, from?: string) {
   await page.goto("/");
   await page.evaluate(() => {
     localStorage.setItem(
@@ -133,7 +135,7 @@ async function setup(page: Page, voice: boolean) {
     g.state.profile = { name: "ソク ピセット", nickname: "ソク", hasPhoto: false };
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
-  await page.goto("/stage/kyoto?fast=1");
+  await page.goto(`/stage/kyoto?fast=1${from ? `&from=${from}` : ""}`);
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
   if (voice)
     await page.evaluate(() => {
@@ -149,7 +151,8 @@ const NEED_TARGETS: Record<string, string[]> = {
   "click:hendy": ["hendy"],
 };
 
-async function runStage(page: Page, voice: boolean) {
+/** 修了証まで 進む。stopAt を わたすと、その 場面に 入った 所で 止める。 */
+async function runStage(page: Page, voice: boolean, stopAt?: string) {
   const tag = voice ? "voice" : "write";
   const seen = new Set<string>();
   const panels: string[] = [];
@@ -162,6 +165,7 @@ async function runStage(page: Page, voice: boolean) {
   const deadline = Date.now() + 20 * 60 * 1000; // CI が 重い ときの 分も 見こむ（16分で 切れた。2026-12-18）
   while (Date.now() < deadline) {
     const p = await play(page);
+    if (stopAt && p.sectionId === stopAt) return { panels, tips, waits, verdicts };
     if (p.wordPreview) {
       if (!seen.has(`preview-${p.sectionId}`)) {
         seen.add(`preview-${p.sectionId}`);
@@ -323,61 +327,80 @@ async function runStage(page: Page, voice: boolean) {
   throw new Error("時間切れ");
 }
 
-const PANELS = ["talk:kyoto-negai", "talk:kyoto-shumatsu", "certificate:"];
-const TIPS = ["fushimi-inari", "torii-rei", "temizu", "sanpai", "shashin-manner", "omiyage"];
+/** 2つに 分ける 所（本殿で お参りを する 場面）。 */
+const HALF = "s04-omairi";
+
 // まちがえた あとは、同じ 目当てを もう一度 待つ（電車 2回・のりば 1回・写真 1回 まちがえる）
-const WAITS = [
-  "click:hyo",
-  "click:train-2",
-  "click:train-2",
-  "click:train-2",
-  "click:stairs-nara",
-  "click:stairs-nara",
-  "click:torii-big",
-  "emote:bow",
-  "click:chozuya",
-  "click:hishaku",
-  "click:hishaku",
-  "click:honden",
-  "click:saisen",
-  "click:suzu",
-  "emote:bow",
-  "emote:bow",
-  "emote:clap",
-  "emote:clap",
-  "emote:bow",
-  "click:senbon",
-  "click:photo-side",
-  "click:photo-side",
-  "click:omiyage",
-  "click:hendy",
-];
+const FIRST = {
+  panels: [] as string[],
+  tips: ["fushimi-inari", "torii-rei", "temizu"],
+  waits: [
+    "click:hyo",
+    "click:train-2",
+    "click:train-2",
+    "click:train-2",
+    "click:stairs-nara",
+    "click:stairs-nara",
+    "click:torii-big",
+    "emote:bow",
+    "click:chozuya",
+    "click:hishaku",
+    "click:hishaku",
+  ],
+};
+const SECOND = {
+  panels: ["talk:kyoto-negai", "talk:kyoto-shumatsu", "certificate:"],
+  tips: ["sanpai", "shashin-manner", "omiyage"],
+  waits: [
+    "click:honden",
+    "click:saisen",
+    "click:suzu",
+    "emote:bow",
+    "emote:bow",
+    "emote:clap",
+    "emote:clap",
+    "emote:bow",
+    "click:senbon",
+    "click:photo-side",
+    "click:photo-side",
+    "click:omiyage",
+    "click:hendy",
+  ],
+};
 
-test("週末の 京都を 最初から 最後まで 通す（声なし・書いて 伝える）", async ({ page }) => {
-  test.setTimeout(21 * 60 * 1000);
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  await setup(page, false);
-  const r = await runStage(page, false);
-  expect(r.panels).toEqual(PANELS);
-  expect(r.tips).toEqual(TIPS);
-  expect(r.waits).toEqual(WAITS);
-  // まちがい: 掲示板 2つ ＋ のりば 1つ ＋ 写真 1つ（お参りを する・見る は、どちらも まちがいに しない）
-  expect(r.verdicts.filter((v) => v.startsWith("不正解")).length).toBe(4);
-  expect(r.verdicts.filter((v) => v.startsWith("正解")).length).toBe(2);
-  // クリアが 保存される
-  const saved = await page.evaluate(() => localStorage.getItem("nexmax-it-quest:game") ?? "");
-  expect(JSON.parse(saved).state.stages.kyoto.cleared).toBe(true);
-  expect(errors).toEqual([]);
-});
+for (const voice of [false, true]) {
+  const who = voice ? "声の 会話（キーが ある 人）" : "声なし・書いて 伝える";
 
-test("週末の 京都: 声の 会話（キーが ある 人）", async ({ page }) => {
-  test.setTimeout(21 * 60 * 1000);
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  await setup(page, true);
-  const r = await runStage(page, true);
-  expect(r.panels).toEqual(PANELS);
-  expect(r.waits).toEqual(WAITS);
-  expect(errors).toEqual([]);
-});
+  test(`週末の 京都 前半: 京都駅から 手水舎まで（${who}）`, async ({ page }) => {
+    test.setTimeout(21 * 60 * 1000);
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await setup(page, voice);
+    const r = await runStage(page, voice, HALF);
+    expect(r.panels).toEqual(FIRST.panels);
+    expect(r.tips).toEqual(FIRST.tips);
+    expect(r.waits).toEqual(FIRST.waits);
+    // まちがい: 掲示板 2つ ＋ のりば 1つ
+    expect(r.verdicts.filter((v) => v.startsWith("不正解")).length).toBe(3);
+    expect(r.verdicts.filter((v) => v.startsWith("正解")).length).toBe(1);
+    expect(errors).toEqual([]);
+  });
+
+  test(`週末の 京都 後半: 本殿から 修了証まで（${who}）`, async ({ page }) => {
+    test.setTimeout(21 * 60 * 1000);
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await setup(page, voice, HALF);
+    const r = await runStage(page, voice);
+    expect(r.panels).toEqual(SECOND.panels);
+    expect(r.tips).toEqual(SECOND.tips);
+    expect(r.waits).toEqual(SECOND.waits);
+    // まちがい: 写真 1つ（お参りを する・見る は、どちらも まちがいに しない）
+    expect(r.verdicts.filter((v) => v.startsWith("不正解")).length).toBe(1);
+    expect(r.verdicts.filter((v) => v.startsWith("正解")).length).toBe(1);
+    // クリアが 保存される
+    const saved = await page.evaluate(() => localStorage.getItem("nexmax-it-quest:game") ?? "");
+    expect(JSON.parse(saved).state.stages.kyoto.cleared).toBe(true);
+    expect(errors).toEqual([]);
+  });
+}
