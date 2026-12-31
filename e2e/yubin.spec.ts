@@ -8,6 +8,8 @@ import { mkdirSync } from "node:fs";
  * だれが 送ったか（1回目は まちがえる）→ スマホで 再配達（1回目は 会社に いる 時間で ✕ → 土曜日の 夜に 直して 申し込む）→
  * 受け取る 日の 夜、インターホンに 出る → 玄関で「サインで いいですか」（キーが 無い 人の「書いて 伝える」。1回目は 足りない）→
  * サイン（1回目は 点だけで 小さい）→ 封筒を 開ける → 置き配の 場面に 入る（その 先は e2e/yubin-uketori.spec.ts）。
+ * GitHub の 遅い 機械で 17.2分 かかり、20分の 制限に 近づいた（2026-12-31）ので、再配達を 申し込む 前（s03-saihaitatsu）で 2つに 分けた。
+ * えらんだ 日が 受け取る 夜の カレンダーに 出る 所は、後半の 1本の 中で 通して 見る。確かめる 中身は 分ける 前と 同じ。
  * 「日本の なぜ？」と ことばの 印も 押す。町の 建物からの 入口は e2e/town3d.spec.ts で 見る。
  */
 
@@ -53,12 +55,11 @@ async function draw(page: Page, points: [number, number][]) {
   await page.mouse.up();
 }
 
-test("不在票と 再配達の ステージを 最初から 最後まで 通す", async ({ page }) => {
-  // 日本の 3D 素材に 置きかえた 場面は、CI の 遅い 機械で 前の 2倍 ほど かかる（2026-12-12。確かめる 中身は 同じ）
-  test.setTimeout(21 * 60 * 1000);
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
+/** 2つに 分ける 所（スマホで 再配達を 申し込む 場面）。 */
+const HALF = "s03-saihaitatsu";
 
+/** from から 始めて（無ければ 最初から）、stopAt の 場面に 入った 所で 止める。 */
+async function walkYubin(page: Page, stopAt: string, from?: string) {
   await page.goto("/");
   await page.evaluate(() => {
     localStorage.setItem(
@@ -71,7 +72,7 @@ test("不在票と 再配達の ステージを 最初から 最後まで 通す
     localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
   });
 
-  await page.goto("/stage/yubin?fast=1");
+  await page.goto(`/stage/yubin?fast=1${from ? `&from=${from}` : ""}`);
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
   const seen = new Set<string>();
   const panels: string[] = [];
@@ -85,19 +86,10 @@ test("不在票と 再配達の ステージを 最初から 最後まで 通す
   while (Date.now() < deadline) {
     if (await passTimeCardIfShown(page)) continue;
     const p = await play(page);
-    // 置き配から 修了証までは e2e/yubin-uketori.spec.ts
-    if (p.sectionId === "s06-okihai") {
+    if (p.sectionId === stopAt) {
       await page.waitForTimeout(1500);
-      await page.screenshot({ path: `${SHOTS}/yubin-to-s06.png` });
-      expect(panels).toEqual(["redeliver:", "talk:yubin-genkan", "sign:"]);
-      expect(tips).toEqual([]);
-      expect(choices).toBe(2);
-      expect(p.todos.map((x) => [x.id, x.done])).toEqual([["yubin", true]]);
-      for (const mark of ["word-spot", "why-jikantai", "write", "rd-ng", "sign-short"])
-        expect(seen.has(mark), mark).toBe(true);
-      expect(verdicts.filter((v) => v.startsWith("不正解")).length).toBeGreaterThanOrEqual(2);
-      expect(errors).toEqual([]);
-      return;
+      await page.screenshot({ path: `${SHOTS}/yubin-to-${stopAt.slice(0, 3)}.png` });
+      return { panels, tips, choices, todos: p.todos, seen, verdicts };
     }
     if (p.wordPreview) {
       if (!seen.has(`preview-${p.sectionId}`)) {
@@ -307,4 +299,32 @@ test("不在票と 再配達の ステージを 最初から 最後まで 通す
     await page.waitForTimeout(150);
   }
   throw new Error("時間切れ");
+}
+
+test("不在票と 再配達 前半: 郵便受けから 不在票を 読むまで", async ({ page }) => {
+  test.setTimeout(21 * 60 * 1000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const r = await walkYubin(page, HALF);
+  expect(r.panels).toEqual([]);
+  expect(r.tips).toEqual([]);
+  expect(r.choices).toBe(2);
+  // となりの 郵便受けと、だれが 送ったか
+  expect(r.verdicts.filter((v) => v.startsWith("不正解")).length).toBeGreaterThanOrEqual(2);
+  expect(errors).toEqual([]);
+});
+
+test("不在票と 再配達 後半: 申し込みから 受け取って 置き配の 場面に 入るまで", async ({ page }) => {
+  test.setTimeout(21 * 60 * 1000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  // 置き配から 修了証までは e2e/yubin-uketori.spec.ts
+  const r = await walkYubin(page, "s06-okihai", HALF);
+  expect(r.panels).toEqual(["redeliver:", "talk:yubin-genkan", "sign:"]);
+  expect(r.tips).toEqual([]);
+  expect(r.choices).toBe(0);
+  expect(r.todos.map((x) => [x.id, x.done])).toEqual([["yubin", true]]);
+  for (const mark of ["word-spot", "why-jikantai", "write", "rd-ng", "sign-short"])
+    expect(r.seen.has(mark), mark).toBe(true);
+  expect(errors).toEqual([]);
 });
