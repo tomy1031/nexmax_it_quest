@@ -100,8 +100,8 @@ describe("生成した正面・斜めの輪郭をゲームの顔に合わせる"
       const mid = Array.from({ length: p.count }, (_, i) => i).find(
         (i) =>
           p.getZ(i) > 0.25 &&
-          Math.abs(p.getX(i) - 0.11) < 0.02 &&
-          Math.abs(p.getY(i) + 0.055) < 0.02,
+          Math.abs(p.getX(i) - FACE.eyeX) < 0.02 &&
+          Math.abs(p.getY(i) - FACE.eyeY) < 0.02,
       );
       expect(mid).toBeDefined();
       expect(tint.getX(mid!)).toBe(1);

@@ -67,7 +67,10 @@ const J = {
   hipL: new THREE.Vector3(...JOINT.hip),
   hipR: new THREE.Vector3(-JOINT.hip[0], JOINT.hip[1], JOINT.hip[2]),
 };
-const NORMAL_BUILD: ChibiBuild = { head: 1, leg: 1, arm: 1, wide: 1 };
+/** ふつうの 体の つりあい（肩を せまく・腕を 少し 短く。頭と 体で だいたい 2.4頭身）。 */
+const NORMAL_BUILD: ChibiBuild = { head: 0.98, leg: 0.97, arm: 0.92, wide: 0.85 };
+/** 首が 少し 見える ように、頭を 上げる 高さ。 */
+const HEAD_UP = 0.018;
 
 /** 足の 見た目（毎フレーム 読む。自分は Player が 書きかえる）。 */
 export interface ChibiFeet {
@@ -597,7 +600,7 @@ export function Chibi({
             </group>
             <group
               ref={head}
-              position={[J.head.x, J.head.y - (1 - build.head) * HEAD_DROP, J.head.z]}
+              position={[J.head.x, J.head.y - (1 - build.head) * HEAD_DROP + HEAD_UP, J.head.z]}
               scale={build.head * HEAD_SIZE}
             >
               <mesh geometry={headGeo} material={faceMat} scale={1 / HEAD_RAW} />

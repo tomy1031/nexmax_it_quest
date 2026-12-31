@@ -18,7 +18,15 @@ import {
   type P2,
   type P3,
 } from "@/three/avatar/form";
-import { BASE_SHADE, across, inLock, sheen, tall, type HairDef } from "@/three/avatar/hair/design";
+import {
+  SMOOTH,
+  BASE_SHADE,
+  across,
+  inLock,
+  sheen,
+  tall,
+  type HairDef,
+} from "@/three/avatar/hair/design";
 import { hairPaint } from "@/three/avatar/materials";
 
 /**
@@ -35,7 +43,7 @@ const UP = new Vector3(0, 1, 0);
 const coat = (p: Vector3, groove: number, two = 0, id = 0) =>
   inLock(
     hairPaint(
-      BASE_SHADE * (1 - 0.42 * groove - 0.13 * smoothstep(-p.y, 0.04, 0.34)),
+      BASE_SHADE * (1 - 0.42 * SMOOTH * groove - 0.13 * smoothstep(-p.y, 0.04, 0.34)),
       clamp(1 - groove, 0, 1),
       clamp(two, 0, 1),
     ),
@@ -169,7 +177,7 @@ export function shell(tip: HairTip, d: Shell): BufferGeometry {
   const dir = (a: number, y: number) => atHeight(base, a * RAD, y).normalize();
   const C = dir(...d.from);
   const front = d.seam && dir(...d.seam);
-  const relief = d.relief ?? 0.0105;
+  const relief = (d.relief ?? 0.0105) * SMOOTH;
   const role = d.role ?? (d.hang || d.open ? "end" : "none");
   const L = d.locks;
   const n = L.length;
@@ -309,14 +317,16 @@ export interface Lock {
   rows?: number;
   sides?: number;
   role?: Role;
+  /** のせる 頭の 形（細い 顔の 人）。 */
+  base?: Partial<Lump>;
   /** たれる 髪の 1束: 髪の 長さ（m）。毛先の 色を 頭の 髪と 同じ 高さから 始める。 */
   length?: number;
 }
 /** 点の 列（頭の 上 + 空中）を 通る なめらかな 線。 */
-const line = (at: P3[] = [], to: P3[] = []) =>
+const line = (at: P3[] = [], to: P3[] = [], base: Lump = SKULL) =>
   spline([
     ...at.map(([a, y, lift]): P3 =>
-      atHeight(SKULL, a * RAD, Math.min(y, SKULL.top - 0.004), lift).toArray(),
+      atHeight(base, a * RAD, Math.min(y, base.top - 0.004), lift).toArray(),
     ),
     ...to,
   ]);
@@ -334,7 +344,7 @@ export function lock(tip: HairTip, s: Lock): BufferGeometry {
     lerp(root, 1, smoothstep(t, 0, belly)) *
     Math.max(0.02, 1 - Math.max(0, (t - belly) / (1 - belly)) ** 2.2) ** (0.5 / blunt);
   return tube(
-    line(s.at, s.to),
+    line(s.at, s.to, { ...SKULL, ...s.base }),
     (t) => [w * size(t), thick * size(t)],
     0,
     { far: 4, normal: s.sides ?? 6, close: (s.sides ?? 6) + 1 }[detailNow()],

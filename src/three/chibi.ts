@@ -1,16 +1,25 @@
 import * as THREE from "three";
 import type { AvatarConfig, Figure } from "@/lib/store";
+import {
+  castBrow,
+  castEye,
+  castMouth,
+  castNose,
+  castOf,
+  castShut,
+  type CastFace,
+} from "@/three/avatar/cast";
 import { known } from "@/three/avatar/catalog";
 import { CHEEKS } from "@/three/avatar/face/cheeks";
-import { EYES, MOTIF_EYES, drawEye } from "@/three/avatar/face/eyes";
+import { EYES, MOTIF_EYES, ROUND_F, drawEye } from "@/three/avatar/face/eyes";
 import { BEARDS, FACE_MARKS } from "@/three/avatar/face/marks";
-import { bySkin, flushOf, mix, rgbOf } from "@/three/avatar/face/ink";
+import { bySkin, flushOf, haze, mix, rgbOf } from "@/three/avatar/face/ink";
 import { drawMouth } from "@/three/avatar/face/mouths";
 import { NOSES } from "@/three/avatar/face/noses";
 import { JOINT } from "@/three/avatar/form";
 import { FACE, FACE_SPAN, FLUSH } from "@/three/avatar/head";
 import { cheekOf } from "@/three/avatar/wear";
-import { BROW_SHAPES, BROW_TUCK, browColor, drawBrowPair } from "@/three/brows";
+import { BROW_MOVES, BROW_SHAPES, BROW_TUCK, browColor, drawBrowPair } from "@/three/brows";
 import { drawElegantEye } from "@/three/elegant-eye";
 import type { AvatarLook } from "@/three/face-parts";
 
@@ -70,7 +79,8 @@ export function drawEyePair(
   }
   const eyes: EyeStyle = cfg.eyes in EYES ? cfg.eyes : "round";
   const spec =
-    (cfg.eyeMotif && cfg.eyeMotif !== "classic" && MOTIF_EYES[cfg.eyeMotif]) || EYES[eyes];
+    (cfg.eyeMotif && cfg.eyeMotif !== "classic" && MOTIF_EYES[cfg.eyeMotif]) ||
+    (eyes === "round" && cfg.figure !== "m" ? ROUND_F : EYES[eyes]);
   const k = (H / HH) * EYE_SIZE;
   ctx.save();
   ctx.translate(cx, ey);
@@ -96,6 +106,8 @@ function paintFaceParts(
   expr: Expression,
   talk = false,
 ) {
+  const cast = castOf(cfg.faceShape);
+  if (cast) return paintCast(ctx, cfg, cast, open, expr, talk);
   const gap = FACE.eyeX * MM;
   const at = (x: number, y: number, draw: () => void, side = 1) => {
     ctx.save();
@@ -117,7 +129,8 @@ function paintFaceParts(
         side,
       );
   // 鼻は ほっぺの 上・しるしの 下
-  at(0, FACE.noseY, () => NOSES[known("nose", cfg.nose) ?? "dot"](ctx, cfg.skin));
+  const nose = known("nose", cfg.nose) ?? "dot";
+  at(0, FACE.noseY, () => NOSES[nose](ctx, cfg.skin));
   const beard = known("beard", cfg.beard);
   if (beard) at(0, 0, () => BEARDS[beard]?.(ctx, cfg.hair, cfg.skin));
 
@@ -144,6 +157,56 @@ function paintFaceParts(
   if (expr === "troubled") at(0, 0, () => sweat(ctx));
 }
 
+/** 登場人物の 顔（avatar/cast.ts の 表と 筆）。困った・つかれた などの 口は、ふつうの 顔と 同じ 絵。 */
+function paintCast(
+  ctx: CanvasRenderingContext2D,
+  cfg: AvatarLook,
+  c: CastFace,
+  open: boolean,
+  expr: Expression,
+  talk: boolean,
+) {
+  const { place } = c;
+  const at = (x: number, y: number, draw: () => void) => {
+    ctx.save();
+    ctx.translate(x * MM, -y * MM);
+    draw();
+    ctx.restore();
+  };
+  const joy = expr === "happy" || expr === "tasty";
+  const blush = bySkin(cfg.skin, "#ff8f78", "#d8603c", "#a5443a");
+  const move = BROW_MOVES[expr];
+  [-1, 1].forEach((side, i) => {
+    if (c.blush || joy)
+      at(side * place.cheekX, place.cheekY, () =>
+        haze(ctx, 0, 0, 42, 25, blush, Math.max(c.blush, joy ? 0.3 : 0)),
+      );
+    at(side * place.eyeX, place.eyeY, () =>
+      open && !joy ? castEye(ctx, c.eye, side, expr) : castShut(ctx, c.eye, side, joy && open),
+    );
+    at(side * place.eyeX, place.browY + (move?.lift[i as 0 | 1] ?? 0) * 0.64, () => {
+      ctx.rotate(side * (move?.innerUp[i as 0 | 1] ?? 0));
+      castBrow(ctx, c.brow, side, browColor(cfg.hair, cfg.skin));
+    });
+  });
+  at(0, place.noseY, () => castNose(ctx, c.nose, cfg.skin));
+  const own = expr === "normal" || expr === "happy";
+  if (own)
+    at(0, place.mouthY, () =>
+      castMouth(ctx, c.mouth, cfg.skin, talk ? "talk" : joy ? "joy" : "rest"),
+    );
+  else
+    drawMouth(
+      ctx,
+      known("mouth", cfg.mouth) ?? "smile",
+      0,
+      -place.mouthY * MM,
+      expr,
+      cfg.skin,
+      talk,
+    );
+  if (expr === "troubled") at(-0.008, c.glasses ? -0.07 : 0, () => sweat(ctx));
+}
 /** 笑いじわ: 目じりに 2本・口の 横に 1本。 */
 function laughLines(ctx: CanvasRenderingContext2D, skin: string) {
   ctx.strokeStyle = mix(skin, bySkin(skin, "#a04a2c", "#7a3018", "#2c120c"), 0.46);
@@ -217,6 +280,28 @@ function paintFace(
   ctx.fillRect(x0!, y0! - 8, x1! - x0! + 10, 16);
   const k = canvas.width / (FACE_SPAN * MM);
   ctx.setTransform(k, 0, 0, k, canvas.width / 2, canvas.height / 2);
+  // 登場人物は、元の 絵の ように かげを うすく
+  if (castOf(cfg.faceShape)) ctx.globalAlpha = 0.42;
+  // 前髪の 下と ほおの はしの、あたたかい かげ
+  const warm = rgbOf(bySkin(cfg.skin, "#ff9a6a", "#d8713f", "#8a4326"));
+  const g = ctx.createLinearGradient(0, -130, 0, -30);
+  g.addColorStop(0, `rgba(${warm},.24)`);
+  g.addColorStop(1, `rgba(${warm},0)`);
+  ctx.fillStyle = g;
+  ctx.fillRect(-250, -250, 500, 230);
+  const c = ctx.createLinearGradient(0, 215, 0, 140);
+  c.addColorStop(0, `rgba(${warm},.3)`);
+  c.addColorStop(1, `rgba(${warm},0)`);
+  ctx.fillStyle = c;
+  ctx.fillRect(-250, 130, 500, 120);
+  for (const sx of [-1, 1]) {
+    const e = ctx.createLinearGradient(sx * 212, 0, sx * 160, 0);
+    e.addColorStop(0, `rgba(${warm},.16)`);
+    e.addColorStop(1, `rgba(${warm},0)`);
+    ctx.fillStyle = e;
+    ctx.fillRect(sx > 0 ? 140 : -250, -250, 110, 500);
+  }
+  ctx.globalAlpha = 1;
   paintFaceParts(ctx, cfg, open, expr, talk);
 }
 
@@ -256,6 +341,7 @@ export function faceTexture(
     cfg.beard ?? "none",
     cfg.wrinkle ?? false,
     cfg.figure,
+    castOf(cfg.faceShape) ? cfg.faceShape : "",
     open,
     expr,
     talk,

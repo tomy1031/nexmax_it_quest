@@ -16,6 +16,7 @@ import {
   type P3,
   type Paint,
 } from "@/three/avatar/form";
+import { castOf, type CastFace } from "@/three/avatar/cast";
 import { EAR, FACE } from "@/three/avatar/head";
 import { glassMaterial } from "@/three/avatar/materials";
 import { TURN, heart, rounded, star, type Outline } from "@/three/avatar/outline";
@@ -263,8 +264,44 @@ function round({ color }: PartArgs): Piece[] {
     clearLens(line),
   ];
 }
+/** 登場人物の 四角い 黒ぶち（よこ長・細め）。目の 場所と 大きさは その 人の 顔（cast.ts）に 合わせる。 */
+function castFrame(color: string, { glasses, place, head }: CastFace): Piece[] {
+  const { w, h, rim: r } = glasses!;
+  const at: P2 = [place.eyeX + 0.002, place.eyeY - 0.004];
+  const line = rounded(w, h, 4.6, (x, y) => [x * (1 + 0.045 * y), y - 0.04 * Math.max(0, -y) * x]);
+  const thick = (t: number) => r * (1 + 0.45 * Math.max(0, Math.cos(t * TURN)));
+  const edge = at[0] + w * 1.04;
+  // つる: わくの はしから、細い 頭の 横を 通って 耳の 上へ
+  const y = at[1] + h * 0.62;
+  const slim = { ...SKULL, w: SKULL.w * head.w };
+  const from = front(edge - 0.003, y, 0.001);
+  const path = spline([
+    from.toArray(),
+    ...[62, 76, 90, 102].map((deg, i): P3 =>
+      atHeight(slim, deg * RAD, lerp(y, EAR[1] + 0.041, (i + 1) / 4), 0.007 - i * 0.001).toArray(),
+    ),
+  ]);
+  const side = tube(
+    path,
+    (t) => [0.0075 * lerp(1, 0.72, t), 0.004],
+    8,
+    5,
+    (p) => new Vector3(p.x, 0, p.z),
+    { color, square: 2.8 },
+  );
+  return [
+    on("head", [
+      ...both(() => rim({ line, w: thick, d: 0.0065, color, at })),
+      ...both(() => side.clone()),
+      bridge(at[0] - w * 1.0, at[1] + h * 0.42, 0.005, 0.0052, color, 0.005),
+    ]),
+    clearLens(line, at),
+  ];
+}
 /** しかく: 太い 黒ぶち。上が 少し 太く、つるに 金具。 */
-function square({ color }: PartArgs): Piece[] {
+function square({ color, face }: PartArgs): Piece[] {
+  const cast = castOf(face);
+  if (cast?.glasses) return castFrame(color, cast);
   const line = rounded(0.0585, 0.0545, 4.4, (x, y) => [x * (1 + 0.035 * y), y]);
   const lit = tone(color, 1.35);
   const paint: Paint = (p) =>

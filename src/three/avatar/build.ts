@@ -25,7 +25,9 @@ import {
   type Detail,
   type P2,
 } from "@/three/avatar/form";
+import { castOf, type CastId } from "@/three/avatar/cast";
 import { GLASSES } from "@/three/avatar/glasses";
+import { CAST_HAIR } from "@/three/avatar/hair/cast";
 import { thicknessOf } from "@/three/avatar/bag-fit";
 import { clearHair, pressHair, seatOnHair } from "@/three/avatar/hair/fit";
 import { HAIRS } from "@/three/avatar/hair/index";
@@ -227,9 +229,16 @@ function sew(w: Worn, sockColor: string, detail: Detail, leg: number) {
   let hairKey = "";
   const hairId = hairOf(w);
   if (w.hair) {
-    hairKey = JSON.stringify([hairId, w.tip, press, clears, w.figure, detail]);
+    hairKey = JSON.stringify([
+      castOf(w.face) ? w.face : hairId,
+      w.tip,
+      press,
+      clears,
+      w.figure,
+      detail,
+    ]);
     const [hair, more] = pieces(`hair|${hairKey}`, () => {
-      const made = HAIRS[hairId]!.make(w.tip);
+      const made = (castOf(w.face) ? CAST_HAIR[w.face as CastId] : HAIRS[hairId]!).make(w.tip);
       const g = clearHair(press ? pressHair(made.hair, press) : made.hair, t, clears);
       return [on("head", [g]), on("head", made.more.length ? made.more : [g])];
     }) as [Piece, Piece];

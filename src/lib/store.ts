@@ -3,6 +3,7 @@ import type { InkanSpec } from "@/lib/inkan";
 import { isOptionalStageExperience } from "@/lib/stage-experiences";
 import type { StageStars } from "@/lib/stage-stars";
 import { currentPlace } from "@/lib/word-places";
+import { castOf, type CastId } from "@/three/avatar/cast";
 import type { PartId, PartsFor } from "@/three/avatar/catalog";
 import {
   dateKey,
@@ -49,11 +50,14 @@ export type SocksStyle = PartId<"socks">;
 export type HairStyle = PartId<"hairStyle">;
 export type HairTip = PartId<"hairTip">;
 export type Figure = "m" | "f";
-export type FaceShape = "classic" | "oval" | "softTaper";
+/** 登場人物の 顔（src/three/avatar/cast.ts）は、着がえの 画面には 出さない。 */
+export type FaceShape = "classic" | "oval" | "softTaper" | CastId;
 
 /** 保存されていない人と、まだ知らない形を読み込んだ人は、今までの形のまま。 */
 export function faceShapeOf(value: unknown): FaceShape {
-  return value === "oval" || value === "softTaper" ? value : "classic";
+  return value === "oval" || value === "softTaper" || castOf(value)
+    ? (value as FaceShape)
+    : "classic";
 }
 
 export interface AvatarConfig {

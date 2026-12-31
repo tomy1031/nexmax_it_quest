@@ -51,7 +51,7 @@ export interface Eye {
   /** 白目が 見える 目の、黒目の 大きさと 場所。 */
   iris?: { rx: number; ry: number; x?: number; y?: number };
   /** 色の のせ方: deep = 上が こく 下が 明るい・bright = 全体が 明るい・split = 2色・flat = ほとんど 黒。 */
-  tone?: "deep" | "bright" | "split" | "flat";
+  tone?: "deep" | "bright" | "split" | "flat" | "clear";
   pupil?: "round" | "slit" | "none";
   /** 大きい 光の 形・大きさ（rx に 対して）・場所。 */
   glint?: Shape | "round" | "window";
@@ -76,6 +76,33 @@ const FAN: readonly Lash[] = [
   [0.82, 21, 48],
 ];
 const SUB: Eye["sub"] = [[0.36, 0.36, 0.17]];
+
+/** はじめの 目: 白目の 中に、ふちの こい 丸い 黒目。上の 線は 細く、下は 線を 引かない。 */
+const CLEAR: Eye = {
+  own: "#6b412a",
+  rx: 36,
+  ry: 41,
+  p: 2.15,
+  q: 2.15,
+  iris: { rx: 28, ry: 42, y: -3 },
+  tone: "clear",
+  line: 8,
+  wing: 3,
+  rise: 2,
+  glintSize: 0.36,
+  glintAt: [-0.34, -0.38],
+};
+/** はじめの 目（まる）の、女性の 体の とき: 少し 大きく、まつげが 2本。 */
+export const ROUND_F: Eye = {
+  ...CLEAR,
+  ry: 43,
+  iris: { rx: 29, ry: 44, y: -3 },
+  line: 9,
+  lash: [
+    [0.5, 9, 14],
+    [0.82, 11, 34],
+  ],
+};
 
 export const EYES: Record<AvatarConfig["eyes"], Eye> = {
   // ── つややかな 8つ
@@ -116,15 +143,22 @@ export const EYES: Record<AvatarConfig["eyes"], Eye> = {
     gloss: true,
   },
   softAlmond: {
-    rx: 46,
-    ry: 37,
-    p: 1.9,
-    q: 2,
-    turn: -0.12,
-    line: 8,
-    wing: 9,
-    rise: 5,
-    iris: { rx: 28, ry: 36, y: -1 },
+    ...CLEAR,
+    rx: 42,
+    ry: 29,
+    p: 1.95,
+    q: 2.1,
+    turn: -0.08,
+    lid: 0.12,
+    iris: { rx: 26, ry: 34, y: -3 },
+    line: 10,
+    wing: 11,
+    rise: 6,
+    fold: 11,
+    lash: [
+      [0.62, 9, 32],
+      [0.88, 11, 52],
+    ],
   },
   softCat: {
     rx: 42,
@@ -167,21 +201,16 @@ export const EYES: Record<AvatarConfig["eyes"], Eye> = {
     ],
   },
   // ── かわいい
-  round: { rx: 37, ry: 52 },
+  round: CLEAR,
   bright: {
-    rx: 46,
-    ry: 53,
-    p: 2.05,
-    q: 2.05,
-    line: 8,
-    wing: 9,
-    rise: 7,
-    fold: 11,
-    iris: { rx: 34, ry: 52, y: -4 },
-    sub: [
-      [0.38, 0.32, 0.19],
-      [-0.02, 0.62, 0.1],
-    ],
+    ...CLEAR,
+    rx: 38,
+    ry: 43,
+    iris: { rx: 31, ry: 45, y: -3 },
+    line: 9.5,
+    wing: 7,
+    rise: 3,
+    lash: [[0.82, 11, 40]],
   },
   droopy: {
     rx: 45,
@@ -564,39 +593,46 @@ function paintIris(ctx: Ctx, e: Eye, rx: number, ry: number, base: string, look:
   const bright = lift(base, 0.17, 0.06);
   const g = ctx.createLinearGradient(0, -ry, 0, ry);
   const stops: [number, string][] =
-    tone === "bright"
+    tone === "clear"
       ? [
-          [0, mix(INK, base, 0.22)],
-          [0.32, mix(INK, base, 0.66)],
-          [0.7, base],
-          [1, bright],
+          [0, mix(INK, base, 0.42)],
+          [0.28, mix(INK, base, 0.86)],
+          [0.6, lift(base, 0.12, 0.14)],
+          [1, lift(base, 0.36, 0.2)],
         ]
-      : tone === "split"
+      : tone === "bright"
         ? [
-            [0, INK_IN],
-            [0.5, mix(INK, base, 0.12)],
-            [0.62, mix(INK, base, 0.72)],
+            [0, mix(INK, base, 0.22)],
+            [0.32, mix(INK, base, 0.66)],
+            [0.7, base],
             [1, bright],
           ]
-        : tone === "flat"
+        : tone === "split"
           ? [
               [0, INK_IN],
-              [0.6, mix(INK, base, 0.12)],
-              [1, mix(INK, base, 0.85)],
-            ]
-          : [
-              [0, INK_IN],
-              [0.36, mix(INK, base, 0.2)],
-              [0.7, mix(INK, base, 0.74)],
+              [0.5, mix(INK, base, 0.12)],
+              [0.62, mix(INK, base, 0.72)],
               [1, bright],
-            ];
+            ]
+          : tone === "flat"
+            ? [
+                [0, INK_IN],
+                [0.6, mix(INK, base, 0.12)],
+                [1, mix(INK, base, 0.85)],
+              ]
+            : [
+                [0, INK_IN],
+                [0.3, mix(INK, base, 0.34)],
+                [0.62, base],
+                [1, lift(base, 0.27, 0.1)],
+              ];
   for (const [at, c] of stops) g.addColorStop(at, c);
   ctx.fillStyle = g;
   ctx.fillRect(-rx * 1.4, -ry * 1.4, rx * 2.8, ry * 2.8);
   // 下に たまる 光
   if (tone !== "flat" && e.body !== "star") {
     const rgb = rgbOf(lift(base, 0.3, 0.12));
-    glow(ctx, 0, ry * 0.86, rx * 0.92, ry * 0.52, rgb, tone === "bright" ? 0.95 : 0.8);
+    glow(ctx, 0, ry * 0.86, rx * 0.92, ry * 0.52, rgb, tone === "bright" ? 0.95 : 1);
   }
   if (e.extra === "facets") facets(ctx, rx, ry, base);
   if (e.extra === "swirl") swirl(ctx, rx, ry, base);
@@ -606,6 +642,12 @@ function paintIris(ctx: Ctx, e: Eye, rx: number, ry: number, base: string, look:
   if (e.pupil === "slit") {
     ctx.fillStyle = INK_IN;
     dot(ctx, px, py + ry * 0.04, rx * 0.2, ry * 0.66);
+    return;
+  }
+  if (tone === "clear") {
+    // ひとみ: まん中は 少し 明るい 色の だ円（黒い 穴に しない）
+    ctx.fillStyle = `${mix(INK, base, 0.42)}b8`;
+    dot(ctx, px, py + ry * 0.1, rx * 0.5, ry * 0.46);
     return;
   }
   const k = tone === "bright" ? 0.46 : 0.66;
@@ -957,8 +999,8 @@ export function drawEye(
     ctx.clip();
     paintIris(ctx, e, e.iris.rx, e.iris.ry, base, [0, 0]);
     ctx.restore();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = INK;
+    ctx.lineWidth = e.tone === "clear" ? 4 : 3;
+    ctx.strokeStyle = e.tone === "clear" ? mix(INK, base, 0.5) : INK;
     ctx.stroke();
     ctx.translate(-ix, -iy);
     // まぶたの かげ
@@ -987,6 +1029,12 @@ export function drawEye(
     ctx.lineTo(60, 80);
     ctx.lineTo(-60, 80);
     ctx.fill();
+  }
+  if (e.tone === "clear") {
+    // 下の ふちは 線を 引かない（白い ふちが そのまま はだへ つながる）
+    ctx.beginPath();
+    ctx.rect(-90, -90, 180, 90 + e.ry * 0.12);
+    ctx.clip();
   }
   outline(ctx, e);
   ctx.lineWidth = e.body === "star" ? 9 : e.iris ? 5 : e.ry * 0.09;

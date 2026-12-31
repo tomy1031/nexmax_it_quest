@@ -31,7 +31,8 @@ const lineOf = (skin: string) => bySkin(skin, "#e0524e", "#b23c30", "#6f1f1a");
 
 export const CHEEKS: Partial<Record<CheekStyle, (ctx: Ctx, k: number, skin: string) => void>> = {
   // まる: ころんと した 赤み
-  round: (c, k, skin) => haze(c, 0, 0, 48, 37, flushOf(skin), (0.54 - 0.12 * deepOf(skin)) * k),
+  round: (c, k, skin) =>
+    haze(c, 2, 0, 44, 30, bySkin(skin, "#ff8a62", "#d8603c", "#a5443a"), 0.34 * k),
   // ふわっ: 目の 下まで 広がる うすい 色
   oval: (c, k, skin) => {
     haze(c, 2, -3, 76, 42, flushOf(skin), (0.4 - 0.1 * deepOf(skin)) * k);

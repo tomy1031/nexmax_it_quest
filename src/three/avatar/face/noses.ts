@@ -49,8 +49,15 @@ function under(ctx: Ctx, skin: string, rx: number, y: number, thick = 2.6) {
 export const NOSES: Record<NoseStyle, (ctx: Ctx, skin: string) => void> = {
   none: () => {},
   dot: (c, skin) => {
-    soft(c, blush(skin, 0.27), 12.5, 9.4);
-    under(c, skin, 8, 9);
+    c.fillStyle = c.strokeStyle = mix(skin, bySkin(skin, "#e2683f", "#b4532f", "#5f2a1c"), 0.46);
+    c.lineWidth = 7;
+    c.beginPath();
+    c.moveTo(0, -8);
+    c.lineTo(6.5, 4.5);
+    c.quadraticCurveTo(0, 8, -6.5, 4.5);
+    c.closePath();
+    c.stroke();
+    c.fill();
   },
   // カーブ: 下がわの ふちだけの 線
   curve: (c, skin) => {
