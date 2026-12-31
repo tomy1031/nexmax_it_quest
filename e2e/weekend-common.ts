@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
-import { micReady, openStage, passListening, passWordPreview, tapMic } from "./helpers";
+import { STAGE_TIME, micReady, openStage, passListening, passWordPreview, tapMic } from "./helpers";
 
 /**
  * 週末の 奈良・神戸（docs/design/13_週ごとの並び.md §15・§16）を 最初から 最後まで 通す 手順。
@@ -192,7 +192,7 @@ export async function runWeekend(page: Page, o: WeekendOptions): Promise<Weekend
   const done = new Set<string>();
   const r: WeekendResult = { panels: [], tips: [], waits: [], ng: 0 };
   let lastVerdict = "";
-  const deadline = Date.now() + 19 * 60 * 1000;
+  const deadline = Date.now() + STAGE_TIME;
   while (Date.now() < deadline) {
     const p = await play(page);
     if (p.wordPreview) {

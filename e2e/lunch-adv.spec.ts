@@ -1,5 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
-import { enterPlanetArea, FOOD_TOTAL, micReady, passWordPreview, tapMic } from "./helpers";
+import {
+  STAGE_TEST_TIMEOUT,
+  STAGE_TIME,
+  enterPlanetArea,
+  FOOD_TOTAL,
+  micReady,
+  passWordPreview,
+  tapMic,
+} from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -109,7 +117,7 @@ test("ランチの 上級で、思って いなかった 料理（うに丼）�
 });
 
 async function runLunchAdv(page: Page, route: Route) {
-  test.setTimeout(11 * 60 * 1000);
+  test.setTimeout(STAGE_TEST_TIMEOUT);
   const S = `${SHOTS}/${route.shot}`;
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -143,7 +151,7 @@ async function runLunchAdv(page: Page, route: Route) {
   let surprised = false;
   let lastKey: string | null = null;
   // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-12。確かめる 中身は 同じ）
-  const deadline = Date.now() + 10 * 60 * 1000;
+  const deadline = Date.now() + STAGE_TIME;
 
   while (Date.now() < deadline) {
     const p = await play(page);

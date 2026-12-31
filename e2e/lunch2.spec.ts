@@ -1,5 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
-import { enterPlanetArea, FOOD_TOTAL, micReady, passWordPreview, tapMic } from "./helpers";
+import {
+  STAGE_TEST_TIMEOUT,
+  STAGE_TIME,
+  enterPlanetArea,
+  FOOD_TOTAL,
+  micReady,
+  passWordPreview,
+  tapMic,
+} from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -42,7 +50,7 @@ const ANSWERS: Record<string, string[]> = {
 };
 
 test("食品サンプルの 店を 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(9 * 60 * 1000);
+  test.setTimeout(STAGE_TEST_TIMEOUT);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -77,7 +85,7 @@ test("食品サンプルの 店を 最初から 最後まで 通す", async ({ p
 
   const seen = new Set<string>();
   const panels: string[] = [];
-  const deadline = Date.now() + 8 * 60 * 1000; // 遅い 機械（CI）で 4分ちかく。持ち時間は その 2倍
+  const deadline = Date.now() + STAGE_TIME;
   let orderRetry = false;
 
   while (Date.now() < deadline) {

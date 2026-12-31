@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { STAGE_TEST_TIMEOUT } from "./helpers";
 import { expected, runWeekend, type WeekendOptions } from "./weekend-common";
 
 /**
@@ -32,7 +33,7 @@ for (const voice of [false, true])
   test(`週末の 奈良を 最初から 最後まで 通す（${voice ? "声で 話す" : "書いて 伝える"}）`, async ({
     page,
   }) => {
-    test.setTimeout(21 * 60 * 1000);
+    test.setTimeout(STAGE_TEST_TIMEOUT);
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     const r = await runWeekend(page, { ...base, voice });

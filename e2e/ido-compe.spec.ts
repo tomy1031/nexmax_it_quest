@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { passListening, passWordPreview } from "./helpers";
+import { STAGE_TEST_TIMEOUT, STAGE_TIME, passListening, passWordPreview } from "./helpers";
 import { rescue, write } from "./marine-common";
 
 /**
@@ -179,7 +179,7 @@ async function runStage(page: Page, own: boolean) {
   const panels: string[] = [];
   const waits: string[] = [];
   let tips = 0;
-  const deadline = Date.now() + 9 * 60 * 1000;
+  const deadline = Date.now() + STAGE_TIME;
   while (Date.now() < deadline) {
     const p = await play(page);
     if (p.wordPreview) {
@@ -291,7 +291,7 @@ for (const own of [true, false])
       ? "社内コンペを 最初から 最後まで 通す（自分の 企画シート・キーが 無い 人の 道）"
       : "企画シートが 空の 人も、見本で 補って 最後まで 進める",
     async ({ page }) => {
-      test.setTimeout(10 * 60 * 1000);
+      test.setTimeout(STAGE_TEST_TIMEOUT);
       const errors: string[] = [];
       page.on("pageerror", (e) => errors.push(e.message));
       await seed(

@@ -12,6 +12,8 @@ const wordsJson = JSON.parse(readFileSync("content/words.json", "utf8")) as unkn
  * - 台本の待ち（クリック・到着）は、3D の画素をクリックする代わりに window.__quest.emit で合図を送る
  *   （ソフトウェアの描画は遅く、場所がずれやすいため。Fable 5.2 のレビュー）。画面の部品（NMChat・路線図・メモ・連絡）は本物をクリックする。
  * - まちがえる道（谷町線の改札・反対の電車・電話に出る）も1回ずつ通る。
+ * - GitHub の 遅い 機械で 41.6分 かかり、46分の 制限に 近づいた（2026-12-31）ので、阿波座駅（s13-awaza）の 前で 2つに 分けた。
+ *   前半は 阿波座駅に 着く 所まで、後半は 阿波座駅から 修了証まで。確かめる 中身は 分ける 前と 同じ。
  */
 
 const SHOTS = "e2e-screens";
@@ -218,26 +220,8 @@ async function expectWordsDone(page: Page, log: WordsLog): Promise<void> {
   expect(stars).toContain(log.okIds[0]);
 }
 
-test("ステージ1を最初から修了証まで通す（第2章の 声の 会話は にせの 相手）", async ({ page }) => {
-  test.setTimeout(47 * 60 * 1000);
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-
-  await page.goto("/");
-  // ログイン済み（playwright.config.ts）で 名前が まだ ない ときは、スタートの 代わりに 名前を 入れる 案内が 出る
-  await expect(page.getByTestId("title-profile")).toBeVisible();
-  await expect(page.getByTestId("title-start")).toHaveCount(0);
-  await page.screenshot({ path: `${SHOTS}/01-title-locked.png` });
-
-  await page.getByTestId("title-settings").click();
-  await page.getByTestId("settings-name").fill("ソク ピセット");
-  await page.getByTestId("settings-nickname").fill("ソク");
-  // 学校と 期生（academy と 共有の ユーザーの 表に 書く。ここでは ログインしないので 端末だけ）
-  await page.getByTestId("settings-school-AUPP").click();
-  await page.getByTestId("settings-cohort-2").click();
-  await expect(page.getByTestId("settings-school-AUPP")).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByTestId("settings-cohort-2")).toHaveAttribute("aria-pressed", "true");
-  // 会場の 席の メンバー（DB の 代わりに にせの メンバー。src/lib/classmates.ts）
+/** 会場の 席の メンバー（DB の 代わりに にせの メンバー。src/lib/classmates.ts）。 */
+async function fakeClassmates(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const names = [
       "ソピア",
@@ -258,29 +242,27 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
       avatar: null,
     }));
   });
-  await expect(page.getByTestId("settings-status")).toContainText("スタート");
-  await page.screenshot({ path: `${SHOTS}/02-settings.png` });
+}
 
-  await page.goto("/");
-  await expect(page.getByTestId("title-start")).toBeEnabled();
-  await page.evaluate(() => {
-    const raw = localStorage.getItem("nexmax-it-quest:settings");
-    const s = raw ? JSON.parse(raw) : { state: {}, version: 1 };
-    s.state.sound = false;
-    localStorage.setItem("nexmax-it-quest:settings", JSON.stringify(s));
-  });
-  await page.screenshot({ path: `${SHOTS}/03-title-ready.png` });
-  await page.getByTestId("title-start").click();
-  await page.waitForTimeout(900);
-  await page.screenshot({ path: `${SHOTS}/04-dive.png` });
-  await page.waitForURL("**/stages", { timeout: 15000 });
-  await page.screenshot({ path: `${SHOTS}/05-stages.png` });
-
-  await page.goto("/stage/stage1?fast=1");
+async function openStage1(page: Page, from?: string): Promise<void> {
+  await page.goto(`/stage/stage1?fast=1${from ? `&from=${from}` : ""}`);
   await page.waitForFunction(() => Boolean((window as unknown as { __quest?: unknown }).__quest));
+}
 
+/** 前半の 終わりに 端末に 残って いる 物（前半が 確かめ、後半は これで 始める）。 */
+const CARRY = { outfit: "suit", leaveAt: "8:00" };
+
+/** 2つに 分ける 所（阿波座駅）。 */
+const HALF = "s13-awaza";
+
+/** 修了証を 閉じて ステージ選択に「クリア」が 出る 所まで 進む。stopAt を わたすと、その 場面に 入った 所で 止める。 */
+async function walkStage1(
+  page: Page,
+  words: WordsLog,
+  stopAt?: string,
+): Promise<{ sections: string[]; seen: Set<string> }> {
   const seen = new Set<string>();
-  const words = newWordsLog();
+  const sections: string[] = [];
   const wrongDone = new Set<string>();
   let lastSection = "";
   // 遅い 機械（CPU 4つ）でも 最後まで 通るように（2026-11-26 に 7分、2026-12-08 に 13分では 足りなかった。CI の 遅い 機械で 15分）
@@ -290,6 +272,7 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
 
   while (Date.now() < deadline) {
     const p = await play(page);
+    if (stopAt && p.sectionId === stopAt) return { sections, seen };
     if (await handleWords(page, p, words)) continue;
     if (p.sectionId && p.sectionId !== lastSection && !p.chapterBanner) {
       // 場面の 3D の読みこみが終わり、台本が動き出してから写真をとる（読みこみ中の写真にしない）
@@ -320,6 +303,7 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
       await page.waitForTimeout(800);
       if (!seen.has(p.sectionId)) {
         seen.add(p.sectionId);
+        sections.push(p.sectionId);
         await page.screenshot({ path: `${SHOTS}/stage-${p.sectionId}.png` });
       }
       continue;
@@ -446,9 +430,7 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
           await page.getByTestId("stage-tab-1").click();
           await expect(page.getByTestId("stage-card-1")).toContainText("クリア");
           await page.screenshot({ path: `${SHOTS}/zz-stages-cleared.png` });
-          await expectWordsDone(page, words);
-          expect(errors).toEqual([]);
-          return;
+          return { sections, seen };
       }
       await page.waitForTimeout(300);
       continue;
@@ -556,4 +538,101 @@ test("ステージ1を最初から修了証まで通す（第2章の 声の 会�
     await page.waitForTimeout(150);
   }
   throw new Error(`時間切れ: 最後の場面 ${lastSection}`);
+}
+
+test("ステージ1 前半: タイトルから 阿波座駅に 着くまで", async ({ page }) => {
+  test.setTimeout(47 * 60 * 1000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+
+  await page.goto("/");
+  // ログイン済み（playwright.config.ts）で 名前が まだ ない ときは、スタートの 代わりに 名前を 入れる 案内が 出る
+  await expect(page.getByTestId("title-profile")).toBeVisible();
+  await expect(page.getByTestId("title-start")).toHaveCount(0);
+  await page.screenshot({ path: `${SHOTS}/01-title-locked.png` });
+
+  await page.getByTestId("title-settings").click();
+  await page.getByTestId("settings-name").fill("ソク ピセット");
+  await page.getByTestId("settings-nickname").fill("ソク");
+  // 学校と 期生（academy と 共有の ユーザーの 表に 書く。ここでは ログインしないので 端末だけ）
+  await page.getByTestId("settings-school-AUPP").click();
+  await page.getByTestId("settings-cohort-2").click();
+  await expect(page.getByTestId("settings-school-AUPP")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("settings-cohort-2")).toHaveAttribute("aria-pressed", "true");
+  await fakeClassmates(page);
+  await expect(page.getByTestId("settings-status")).toContainText("スタート");
+  await page.screenshot({ path: `${SHOTS}/02-settings.png` });
+
+  await page.goto("/");
+  await expect(page.getByTestId("title-start")).toBeEnabled();
+  await page.evaluate(() => {
+    const raw = localStorage.getItem("nexmax-it-quest:settings");
+    const s = raw ? JSON.parse(raw) : { state: {}, version: 1 };
+    s.state.sound = false;
+    localStorage.setItem("nexmax-it-quest:settings", JSON.stringify(s));
+  });
+  await page.screenshot({ path: `${SHOTS}/03-title-ready.png` });
+  await page.getByTestId("title-start").click();
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: `${SHOTS}/04-dive.png` });
+  await page.waitForURL("**/stages", { timeout: 15000 });
+  await page.screenshot({ path: `${SHOTS}/05-stages.png` });
+
+  await openStage1(page);
+  const words = newWordsLog();
+  const { sections, seen } = await walkStage1(page, words, HALF);
+  expect(sections).toEqual([
+    "s00-yoru",
+    "s01-wake",
+    "s03-dress",
+    "s04-crossing",
+    "s06-ticket",
+    "s07-gate",
+    "s08-platform",
+    "s09-train",
+    "s10-hommachi",
+  ]);
+  for (const mark of ["spot-kippu", "spot-escalator"]) expect(seen.has(mark), mark).toBe(true);
+  await expectWordsDone(page, words);
+  // 後半は、ここまでに 端末に 残った 物（えらんだ 服と 家を 出る 時間）から 始める
+  const saved = await page.evaluate(
+    () => JSON.parse(localStorage.getItem("nexmax-it-quest:game") ?? "{}").state,
+  );
+  expect(saved.avatar.outfit).toBe(CARRY.outfit);
+  expect(saved.leaveAt).toBe(CARRY.leaveAt);
+  expect(errors).toEqual([]);
+});
+
+test("ステージ1 後半: 阿波座駅から 修了証まで（声の 会話は にせの 相手）", async ({ page }) => {
+  test.setTimeout(47 * 60 * 1000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+
+  await fakeClassmates(page);
+  await page.goto("/");
+  await page.evaluate((carry) => {
+    localStorage.setItem(
+      "nexmax-it-quest:settings",
+      JSON.stringify({ state: { sound: false }, version: 1 }),
+    );
+    const raw = localStorage.getItem("nexmax-it-quest:game");
+    const g = raw ? JSON.parse(raw) : { state: {}, version: 3 };
+    g.state.profile = { name: "ソク ピセット", nickname: "ソク", hasPhoto: false };
+    g.state.avatar = { ...g.state.avatar, outfit: carry.outfit, outfitBy: "self" };
+    g.state.leaveAt = carry.leaveAt;
+    localStorage.setItem("nexmax-it-quest:game", JSON.stringify(g));
+  }, CARRY);
+  await openStage1(page, HALF);
+  const words = newWordsLog();
+  const { sections } = await walkStage1(page, words);
+  expect(sections).toEqual([
+    "s13-awaza",
+    "s14-reception",
+    "s15-hall",
+    "s15-shacho",
+    "s15-jiko",
+    "s17-fukuso",
+  ]);
+  await expectWordsDone(page, words);
+  expect(errors).toEqual([]);
 });

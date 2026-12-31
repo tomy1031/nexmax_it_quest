@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { passListening, passWordPreview, tapMic } from "./helpers";
+import { STAGE_TEST_TIMEOUT, STAGE_TIME, passListening, passWordPreview, tapMic } from "./helpers";
 import { passHanasu, passNeon } from "./neon-common";
 
 /**
@@ -93,7 +93,7 @@ async function runStage(page: Page, voice: boolean) {
     tonari: ["新しい クーポンの 機能を 作って います。", "すみません。まだ 話せません。"],
   };
   // CI は 手元より 2〜3倍 おそい（画質 ふつうで 10分を こえた ことが ある）
-  const deadline = Date.now() + 20 * 60 * 1000;
+  const deadline = Date.now() + STAGE_TIME;
 
   const shot = async (name: string, wait = 1500) => {
     if (seen.has(name)) return;
@@ -300,14 +300,14 @@ async function runStage(page: Page, voice: boolean) {
 }
 
 test("SES 社員食堂を 声の 会話で 通す（画質 ふつう）", async ({ page }) => {
-  test.setTimeout(22 * 60 * 1000);
+  test.setTimeout(STAGE_TEST_TIMEOUT);
   await runStage(page, true);
 });
 
 test("SES 社員食堂を キーが 無い 人の 道（書いて 伝える）で 通す（画質 軽い）", async ({
   page,
 }) => {
-  test.setTimeout(22 * 60 * 1000);
+  test.setTimeout(STAGE_TEST_TIMEOUT);
   await runStage(page, false);
 });
 

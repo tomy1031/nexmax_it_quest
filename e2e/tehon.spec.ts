@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import {
+  STAGE_TEST_TIMEOUT,
+  STAGE_TIME,
   micReady,
   openStage,
   passListening,
@@ -134,7 +136,7 @@ async function run(page: Page, name: string, voice: boolean, until: (p: Play) =>
   };
   let last = "";
   let kimura = false;
-  const deadline = Date.now() + 9 * 60 * 1000;
+  const deadline = Date.now() + STAGE_TIME;
   while (Date.now() < deadline) {
     const p = await play(page);
     if (until(p)) return;
@@ -271,7 +273,7 @@ for (const [title, go] of PARTS)
     test(`${title}（${voice ? "キーが ある 人" : "スマホの 幅・キーが 無い 人"}）`, async ({
       page,
     }) => {
-      test.setTimeout(10 * 60 * 1000);
+      test.setTimeout(STAGE_TEST_TIMEOUT);
       page.setDefaultTimeout(STEP_TIMEOUT);
       const errors: string[] = [];
       page.on("pageerror", (e) => errors.push(e.message));
