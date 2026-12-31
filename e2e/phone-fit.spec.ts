@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { SETTLE_TIMEOUT } from "./helpers";
 
 /**
  * スマホの どの 大きさ・向きでも、字と 押す 物が 切れない・はみ出さない・ほかの 物に かくれない こと
@@ -87,7 +88,10 @@ async function fits(page: Page, name: string, look: Look, sizes: readonly (reado
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width: width!, height: height! });
     await expect
-      .poll(() => problemsOf(page, look), { message: `${name} ${width}x${height}`, timeout: 8000 })
+      .poll(() => problemsOf(page, look), {
+        message: `${name} ${width}x${height}`,
+        timeout: SETTLE_TIMEOUT,
+      })
       .toEqual([]);
   }
 }

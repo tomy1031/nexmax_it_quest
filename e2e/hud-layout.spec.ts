@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { SETTLE_TIMEOUT } from "./helpers";
 
 /**
  * ステージの 上に 重ねる 表示が、おたがいに 重ならない こと（src/ui/hud/Hud.tsx）。
@@ -95,7 +96,7 @@ for (const textScale of [1, 1.3]) {
         const box = (await panel.boundingBox())!;
         expect(box.y, `パネル ${width}px`).toBeGreaterThanOrEqual(toolbar.y + toolbar.height);
         expect(box.y + box.height).toBeLessThanOrEqual(height);
-      }).toPass({ timeout: 5000 });
+      }).toPass({ timeout: SETTLE_TIMEOUT });
     }
     // パネルを 開いた ままでも メニューを 押せる
     await page.setViewportSize({ width: 1280, height: 720 });
@@ -128,7 +129,7 @@ test("着がえの 画面は 右上の ボタンの 下に 入り、「これで
       expect(box.y, `着がえ ${width}px`).toBeGreaterThanOrEqual(toolbar.y + toolbar.height);
       expect(box.y + box.height).toBeLessThanOrEqual(height);
       expect(done.y + done.height).toBeLessThanOrEqual(box.y + box.height);
-    }).toPass({ timeout: 5000 });
+    }).toPass({ timeout: SETTLE_TIMEOUT });
   }
 });
 
