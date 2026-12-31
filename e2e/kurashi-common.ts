@@ -1,6 +1,6 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
-import { passListening, passWordPreview } from "./helpers";
+import { STAGE_TEST_TIMEOUT, STAGE_TIME, passListening, passWordPreview } from "./helpers";
 import { clickTarget } from "./weekend-common";
 
 /**
@@ -206,6 +206,7 @@ async function talk(page: Page, mode: string, run: KurashiRun) {
 }
 
 export async function runKurashi(page: Page, run: KurashiRun): Promise<KurashiResult> {
+  test.setTimeout(STAGE_TEST_TIMEOUT);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -235,7 +236,7 @@ export async function runKurashi(page: Page, run: KurashiRun): Promise<KurashiRe
   const r: KurashiResult = { panels: [], tips: [], verdicts: [], waits: [], todos: [] };
   const seen = new Set<string>();
   const once = (k: string) => !seen.has(k) && Boolean(seen.add(k));
-  const end = Date.now() + 20 * 60 * 1000;
+  const end = Date.now() + STAGE_TIME;
   let shots = 0;
   while (Date.now() < end) {
     const p = await play(page);

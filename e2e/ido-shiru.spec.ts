@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { passListening, passWordPreview } from "./helpers";
+import { STAGE_TEST_TIMEOUT, STAGE_TIME, passListening, passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -162,7 +162,7 @@ async function runStage(page: Page) {
   const waits: string[] = [];
   let dreams = 0;
   let chizu = 0;
-  const deadline = Date.now() + 8 * 60 * 1000;
+  const deadline = Date.now() + STAGE_TIME;
   while (Date.now() < deadline) {
     const p = await play(page);
     if (p.wordPreview) {
@@ -265,7 +265,7 @@ async function runStage(page: Page) {
 }
 
 test("自社開発：IDO を 知る を 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(10 * 60 * 1000);
+  test.setTimeout(STAGE_TEST_TIMEOUT);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await setup(page);

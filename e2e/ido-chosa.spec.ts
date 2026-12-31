@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { passWordPreview } from "./helpers";
+import { STAGE_TEST_TIMEOUT, STAGE_TIME, passWordPreview } from "./helpers";
 import { mkdirSync } from "node:fs";
 import { idoBlocked, idoPassers } from "../src/lib/ido";
 import { ROADS, SOLIDS, spotLayout, STAIRS, TREES, WATER } from "../src/stages/ido/castle-layout";
@@ -260,7 +260,7 @@ async function runStage(page: Page, tag: string) {
   const waits: string[] = [];
   const focuses: string[] = [];
   let dreams = 0;
-  const deadline = Date.now() + 8 * 60 * 1000;
+  const deadline = Date.now() + STAGE_TIME;
   while (Date.now() < deadline) {
     const p = await play(page);
     if (p.focus && focuses.at(-1) !== p.focus) {
@@ -341,7 +341,7 @@ async function runStage(page: Page, tag: string) {
 }
 
 test("自社開発：現地調査 を 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(12 * 60 * 1000);
+  test.setTimeout(STAGE_TEST_TIMEOUT);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await setup(page, "/stage/ido-chosa?fast=1");
@@ -366,7 +366,7 @@ test("自社開発：現地調査 を 最初から 最後まで 通す", async (
 test("立て札を 置く 場面の 途中から 始めると、置いた 所が 残って いて 続きから 置ける", async ({
   page,
 }) => {
-  test.setTimeout(8 * 60 * 1000);
+  test.setTimeout(STAGE_TEST_TIMEOUT);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const names: Record<string, string> = {

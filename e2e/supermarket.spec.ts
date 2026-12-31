@@ -1,5 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { enterPlanetArea, passListening, passWordPreview } from "./helpers";
+import {
+  STAGE_TEST_TIMEOUT,
+  STAGE_TIME,
+  enterPlanetArea,
+  passListening,
+  passWordPreview,
+} from "./helpers";
 import { mkdirSync } from "node:fs";
 
 /**
@@ -49,7 +55,7 @@ const ANSWERS: Record<string, string[]> = {
 };
 
 test("日曜日の スーパーを 最初から 最後まで 通す", async ({ page }) => {
-  test.setTimeout(17 * 60 * 1000);
+  test.setTimeout(STAGE_TEST_TIMEOUT);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
 
@@ -88,7 +94,7 @@ test("日曜日の スーパーを 最初から 最後まで 通す", async ({ p
   const tips: string[] = [];
   const choices: string[] = [];
   // CI の 遅い 機械で かかる 時間の 2倍 ほどに する（2026-12-12。確かめる 中身は 同じ）
-  const deadline = Date.now() + 16 * 60 * 1000;
+  const deadline = Date.now() + STAGE_TIME;
 
   while (Date.now() < deadline) {
     const p = await play(page);

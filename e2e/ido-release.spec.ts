@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { passListening, passWordPreview } from "./helpers";
+import { STAGE_TEST_TIMEOUT, STAGE_TIME, passListening, passWordPreview } from "./helpers";
 
 /**
  * 自社開発：リリースの あと（docs/design/19_案件の構成.md §27）。
@@ -250,7 +250,7 @@ async function runStage(page: Page, stuck: boolean) {
   const panels: string[] = [];
   const waits: string[] = [];
   let tips = 0;
-  const deadline = Date.now() + 9 * 60 * 1000;
+  const deadline = Date.now() + STAGE_TIME;
   while (Date.now() < deadline) {
     const p = await play(page);
     if (p.wordPreview) {
@@ -360,7 +360,7 @@ for (const stuck of [false, true])
       ? "3回 うまく いかない 人も、見本と「つぎへ 進む」で 最後まで 進める"
       : "リリースの あとを 最初から 最後まで 通す（キーが 無い 人の 道）",
     async ({ page }) => {
-      test.setTimeout(10 * 60 * 1000);
+      test.setTimeout(STAGE_TEST_TIMEOUT);
       const errors: string[] = [];
       page.on("pageerror", (e) => errors.push(e.message));
       await seed(
