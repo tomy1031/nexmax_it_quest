@@ -22,6 +22,7 @@ export function RomajiInput({
   onChange,
   convert,
   onEnter,
+  onDraft,
   next,
   action,
   testid,
@@ -33,6 +34,8 @@ export function RomajiInput({
   convert: (kana: string) => readonly string[];
   /** 打ちかけが 無い ときの Enter。 */
   onEnter?: () => void;
+  /** まだ 決めて いない 字（Enterを 押さないで ボタンを 押しても 消えない ように、親が 知る）。 */
+  onDraft?: (text: string) => void;
   /** 光らせる キー（打ちかけの 字・変換の 候補を 出して いるかから 決める）。 */
   next?: (raw: string, converting: boolean) => string | null;
   /** 「次へ」など（入力の 切りかえと 同じ 段に 置く）。 */
@@ -63,14 +66,17 @@ export function RomajiInput({
           data-testid={testid}
         />
       ) : (
-        <AppInput {...{ value, onChange, convert, onEnter, next, testid }} />
+        <AppInput {...{ value, onChange, convert, onEnter, onDraft, next, testid }} />
       )}
       <div className="flex flex-wrap items-center justify-center gap-3">
         {action}
         <button
           type="button"
           className="btn btn-sub min-h-11 px-4 text-sm"
-          onClick={() => {
+          onClick={(e) => {
+            // 選ばれた ままだと、つぎの スペースが この ボタンを もう一度 押して しまう
+            e.currentTarget.blur();
+            onDraft?.("");
             onChange("");
             setIme(!ime);
           }}
@@ -88,6 +94,7 @@ function AppInput({
   onChange,
   convert,
   onEnter,
+  onDraft,
   next,
   testid,
 }: Omit<Parameters<typeof RomajiInput>[0], "action">) {
@@ -97,11 +104,17 @@ function AppInput({
   const [flash, setFlash] = useState<{ key: string; ok: boolean; n: number } | null>(null);
   const kana = romajiCandidates(raw)[0] ?? "";
   const list = pick === null ? [] : convert(kana);
+  /** 打ちかけの 字と 候補を 変えて、親にも 知らせる。 */
+  const put = (r: string, p: number | null) => {
+    setRaw(r);
+    setPick(p);
+    const k = romajiCandidates(r)[0] ?? "";
+    onDraft?.(p === null ? k || r : (convert(k)[p] ?? k));
+  };
   const commit = (rest = "") => {
     const text = pick === null ? kana : (list[pick] ?? kana);
     if (text) onChange(value + text);
-    setRaw(rest);
-    setPick(null);
+    put(rest, null);
   };
   useKeys((k) => press(k));
   const press = (k: string) => {
@@ -112,7 +125,7 @@ function AppInput({
       }
       if (!kana) return;
       const n = convert(kana).length;
-      setPick((p) => (p === null ? 0 : (p + 1) % n));
+      put(raw, pick === null ? 0 : (pick + 1) % n);
       return;
     }
     if (k === "enter") {
@@ -122,8 +135,8 @@ function AppInput({
       return;
     }
     if (k === "back") {
-      if (pick !== null) setPick(null);
-      else if (raw) setRaw(romajiBackspace(raw));
+      if (pick !== null) put(raw, null);
+      else if (raw) put(romajiBackspace(raw), null);
       else onChange(value.slice(0, -1));
       return;
     }
@@ -132,7 +145,7 @@ function AppInput({
     setFlash((f) => ({ key: k, ok, n: (f?.n ?? 0) + 1 }));
     if (!ok) return;
     if (pick !== null) commit(k);
-    else setRaw(raw + k);
+    else put(raw + k, null);
   };
   return (
     <>

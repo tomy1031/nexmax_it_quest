@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { ROMAJI_SPELLINGS } from "@/lib/text/romaji";
 import { JUNBI } from "@/lib/junbi/data";
-import { typingView } from "@/lib/junbi/typing";
+import { typingKana, typingView } from "@/lib/junbi/typing";
 import { t, type UiKey } from "@/lib/t";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
@@ -81,10 +81,12 @@ export function Guide({ text, tone = "plain" }: { text: string; tone?: "plain" |
 }
 
 /** 習う 形の 打ち方（し = shi）。 */
-export const spellOf = (kana: string) =>
-  ROMAJI_SPELLINGS.has(kana) || kana.length > 1 || /ん/.test(kana)
+export const spellOf = (text: string) => {
+  const kana = typingKana(text);
+  return ROMAJI_SPELLINGS.has(kana) || kana.length > 1 || /ん/.test(kana)
     ? typingView(kana, "").guide
     : "";
+};
 
 /** ローマ字の 表の ふせん（いつでも 見て よい）。 */
 export function RomajiMemo({ onClose }: { onClose: () => void }) {

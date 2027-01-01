@@ -1,12 +1,13 @@
 import { useMemo, useState } from "react";
 import { JUNBI } from "@/lib/junbi/data";
 import { playSfx } from "@/lib/audio";
+import { useJunbi } from "@/lib/junbi/store";
 import { speakJa } from "@/lib/speak";
 import { t } from "@/lib/t";
 import { GlossText } from "@/ui/GlossText";
 import { RubyText } from "@/ui/RubyText";
 import { Guide, PcFrame, spellOf } from "@/ui/junbi/parts";
-import { TypeWordBox } from "@/ui/junbi/TypeWord";
+import { TypeWordBox, type TypeTally } from "@/ui/junbi/TypeWord";
 
 const ROWS = JUNBI.rows;
 
@@ -20,7 +21,11 @@ const keysUntil = (i: number): Set<string> =>
  * 言葉は そこまでに 習った 字だけ（tests/junbi.test.ts）。
  */
 export function KanaStep({ onDone }: { onDone: () => void }) {
-  const [row, setRow] = useState(0);
+  const saveRow = useJunbi((s) => s.setRow);
+  const [row, setRow] = useState(() => Math.min(useJunbi.getState().row, ROWS.length - 1));
+  /** まちがえずに 打てた 行が 続いた 数。2つ 続いたら、つづりが ふつうの 行は 1字ずつの 練習を とばす。 */
+  const [clean, setClean] = useState(0);
+  const [misses, setMisses] = useState(0);
   /** 0〜かなの 数-1 = 表の 1字ずつ、その あと = 言葉。 */
   const [at, setAt] = useState(0);
   const r = ROWS[row]!;
@@ -28,17 +33,25 @@ export function KanaStep({ onDone }: { onDone: () => void }) {
   const inWords = at >= kana.length;
   const keys = useMemo(() => keysUntil(row), [row]);
 
-  const next = () => {
+  const next = ({ ng }: { ng: number }) => {
+    if (ng) setMisses(misses + ng);
     if (at + 1 < kana.length + r.words.length) {
       setAt(at + 1);
       return;
     }
     playSfx("ok");
     if (row + 1 < ROWS.length) {
+      const run = misses + ng === 0 ? clean + 1 : 0;
+      const to = ROWS[row + 1]!;
+      setClean(run);
+      setMisses(0);
       setRow(row + 1);
-      setAt(0);
+      saveRow(row + 1);
+      // 決まった つづりだけの 行（note が 無い 行）は、できる 人には 表を 見せて すぐ 言葉
+      setAt(run >= 2 && !to.note ? [...to.kana].length : 0);
       return;
     }
+    saveRow(0);
     onDone();
   };
 
@@ -60,14 +73,21 @@ export function KanaStep({ onDone }: { onDone: () => void }) {
         ))}
       </div>
       {inWords ? (
-        r.ask ? (
+        r.ask && at === kana.length ? (
           <div className="rounded-[1rem] bg-[#23303a] px-6 pt-3 pb-2 text-center text-white">
             <p className="text-lg leading-[1.9] font-bold">
               <RubyText text={r.ask} />
             </p>
           </div>
         ) : (
-          <Guide text={t("junbi.kanaWord")} />
+          <Guide
+            text={t(
+              at === kana.length && clean >= 2 && !r.note ? "junbi.kanaJump" : "junbi.kanaWord",
+              {
+                key: r.id,
+              },
+            )}
+          />
         )
       ) : (
         <Guide text={r.note ?? t(row === 0 ? "junbi.kanaFirst" : "junbi.kanaRow", { key: r.id })} />
@@ -97,7 +117,7 @@ function KanaRow({
   kana: readonly string[];
   at: number;
   keys?: ReadonlySet<string>;
-  onDone: () => void;
+  onDone: (tally: TypeTally) => void;
 }) {
   const word = useMemo(() => ({ text: kana[at]!, en: "" }), [kana, at]);
   return (

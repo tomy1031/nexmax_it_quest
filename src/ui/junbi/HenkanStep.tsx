@@ -19,6 +19,12 @@ export function HenkanStep({ onDone }: { onDone: () => void }) {
   const ok = value === x.to;
 
   const change = (v: string) => {
+    // アプリの 入力では、決めた 字だけが 来る。ちがう 字なら すぐ 知らせて 消す
+    if (!ime && v && v !== x.to) {
+      setMiss(true);
+      setValue("");
+      return;
+    }
     setValue(v);
     setMiss(false);
     if (v === x.to) playSfx("ok");

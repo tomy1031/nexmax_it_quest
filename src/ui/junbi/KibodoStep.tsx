@@ -98,7 +98,7 @@ export function KibodoStep({ onDone }: { onDone: () => void }) {
   return (
     <PcFrame title="junbi.kibodoTitle" testid="junbi-kibodo" memo={false}>
       <div
-        className={`flex w-full flex-col items-center gap-3 rounded-[1.2rem] px-4 py-6 transition-colors duration-500 ${ok ? "bg-[linear-gradient(135deg,#d3f6e9,#d6effb)]" : "bg-[#23303a]"}`}
+        className={`flex w-full items-center gap-3 rounded-[1.2rem] px-4 ${!ok && (latin || late) ? "flex-row flex-wrap justify-center gap-x-6 py-3" : "flex-col py-6"} transition-colors duration-500 ${ok ? "bg-[linear-gradient(135deg,#d3f6e9,#d6effb)]" : "bg-[#23303a]"}`}
         data-testid="junbi-screen"
         data-on={ok}
       >
@@ -120,7 +120,7 @@ export function KibodoStep({ onDone }: { onDone: () => void }) {
           aria-label={t("junbi.typeA")}
           data-testid="junbi-a"
         />
-        {!ok && (
+        {!ok && !latin && !late && (
           <p className="text-sm font-bold text-white">
             <RubyText text={t("junbi.typeAHow")} />
           </p>
@@ -164,16 +164,16 @@ export function KibodoStep({ onDone }: { onDone: () => void }) {
                 <RubyText text={t("junbi.without")} />
               </button>
             </div>
-            <ol className="grid w-full max-w-3xl gap-2" data-testid="junbi-steps">
+            <ol className="grid w-full max-w-3xl gap-1.5" data-testid="junbi-steps">
               {JUNBI.steps[device].map((s, i) => (
                 <li
                   key={s}
-                  className="flex items-start gap-3 rounded-[1rem] bg-white px-4 pt-2.5 pb-1.5 shadow-[var(--lift-s)]"
+                  className="flex items-start gap-3 rounded-[1rem] bg-white px-4 pt-1.5 pb-1 shadow-[var(--lift-s)]"
                 >
                   <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#11767a] text-base font-black text-white">
                     {i + 1}
                   </span>
-                  <span className="min-w-0 pt-0.5 text-base leading-[1.9] font-bold">
+                  <span className="min-w-0 pt-0.5 text-base leading-[1.8] font-bold">
                     <GlossText text={s} />
                   </span>
                 </li>

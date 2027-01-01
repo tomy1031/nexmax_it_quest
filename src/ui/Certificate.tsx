@@ -241,7 +241,11 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   },
 };
 function certOf(stageId: string) {
-  return CERT[stageId] ?? CERT.stage1!;
+  const cert = CERT[stageId] ?? CERT.stage1!;
+  // シューティングを しないで 進んだ 人には、した ことだけを 書く
+  if (stageId === "junbi" && junbiMarks().length === 0)
+    return { ...cert, body: "junbi.certBodyLater" as const };
+  return cert;
 }
 
 /** パソコンの 準備の 修了証だけに 出す 成績（docs/design/36_パソコンの準備.md §8）。一番 よい 記録。遊んで いなければ 空。 */

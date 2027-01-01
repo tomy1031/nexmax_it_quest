@@ -19,6 +19,7 @@ export function gameConfig(opts: { listenOnly: boolean; voice: boolean }): GameC
     })),
     boss: JUNBI.game.boss.map(gameWord),
     pool: Object.keys(JUNBI.game.words).map(gameWord),
+    near: JUNBI.game.near,
     ...opts,
   };
 }

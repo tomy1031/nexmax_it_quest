@@ -28,7 +28,7 @@ export function Keyboard({
   keys?: ReadonlySet<string>;
   /** さいごに 押した キー（n は 押す たびに 変わる 数）。 */
   flash?: { key: string; ok: boolean; n: number } | null;
-  /** スペースと エンターも 出す（漢字に 変える 練習）。 */
+  /** スペース・エンター・消す キーも 出す（漢字に 変える 練習）。 */
   extra?: boolean;
   /** 数字の 段（「ー」の キーが ある 段）を 出すか。 */
   numbers?: boolean;
@@ -68,6 +68,7 @@ export function Keyboard({
       {extra && (
         <div className="kb-row">
           <Key k="space" label="Space" space on={next === "space"} onKey={onKey} />
+          <Key k="back" label="⌫" wide on={false} onKey={onKey} />
         </div>
       )}
     </div>

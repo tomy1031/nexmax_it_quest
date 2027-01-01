@@ -78,7 +78,7 @@ export function CheckStep({ onDone }: { onDone: (fast: boolean) => void }) {
               onClick={() => onDone(false)}
               data-testid="junbi-check-no"
             >
-              <RubyText text={t("junbi.goKana")} />
+              <RubyText text={t("junbi.checkNo")} />
             </button>
             <button
               type="button"

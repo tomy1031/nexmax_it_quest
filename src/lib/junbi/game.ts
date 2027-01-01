@@ -22,6 +22,8 @@ export interface GameConfig {
   boss: GameWord[];
   /** 4択の まちがいに 使う 語（出る 語も 入って よい）。 */
   pool: GameWord[];
+  /** 意味が 近くて 迷う 組（4択に いっしょに 出さない）。 */
+  near?: readonly (readonly string[])[];
   /** 音だけモード。 */
   listenOnly: boolean;
   /** 声が 出せるか（出せない ときは、音だけの 岩を 字に する）。 */
@@ -281,7 +283,7 @@ export class TypingGame {
     this.typing = false;
   }
 
-  /** 音だけの 岩を もう一度 聞く。2回 聞いたら 字を 出す。 */
+  /** 音だけの 岩を もう一度 聞く。2回 押したら 字を 出す。 */
   replay(): void {
     const r = this.aimed;
     if (!r?.listen) return;
@@ -305,8 +307,19 @@ export class TypingGame {
       }
       this.aim(hit);
     }
-    const r = this.aimed!;
+    let r = this.aimed!;
     this.typing = true;
+    // 同じ 字で 始まる 岩が 2つ ある とき（ログイン・リンク）: 分かれた 字で、合う 方に ねらいを 移す
+    if (!r.listen && !r.boss && !acceptsKey(r.word.word, r.raw, k)) {
+      const other = this.rocks.find((x) => x !== r && acceptsKey(x.word.word, r.raw, k));
+      if (other) {
+        other.raw = r.raw;
+        r.raw = "";
+        this.aim(other);
+        this.typing = true;
+        r = other;
+      }
+    }
     if (!acceptsKey(r.word.word, r.raw, k)) {
       this.stats.keysNg += 1;
       r.misses += 1;
@@ -322,7 +335,12 @@ export class TypingGame {
     this.stats.kana += typingKana(r.word.word).length;
     r.shown = true;
     const wrong = shuffle(
-      this.cfg.pool.filter((w) => w.id !== r.word.id && w.en !== r.word.en),
+      this.cfg.pool.filter(
+        (w) =>
+          w.id !== r.word.id &&
+          w.en !== r.word.en &&
+          !this.cfg.near?.some((g) => g.includes(w.id) && g.includes(r.word.id)),
+      ),
       this.rng,
     ).slice(0, 3);
     this.choices = shuffle([r.word, ...wrong], this.rng);

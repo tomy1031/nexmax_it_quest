@@ -7063,11 +7063,11 @@ export const junbiFile = z.object({
         id: z.string().regex(/^[a-z]+$/),
         title: learnerText,
         rule: learnerText,
-        demo: z.array(z.string().regex(/^[ぁ-んー]+$/)).min(1),
+        demo: z.array(z.string().regex(/^[ぁ-んァ-ヴー]+$/)).min(1),
         words: z.array(typeWord).min(1).max(2),
       }),
     )
-    .length(5),
+    .length(6),
   henkan: z
     .array(
       z.object({
@@ -7085,8 +7085,10 @@ export const junbiFile = z.object({
     .min(2),
   /** ローマ字の 表の ふせん（「_」は あいて いる 所）。 */
   table: z.array(z.string().regex(/^[ぁ-ん_]{5}$/)).length(15),
-  small: z.array(z.string().regex(/^[ぁ-んー]{1,2}$/)).min(1),
+  small: z.array(z.string().regex(/^[ぁ-んァ-ヴー]{1,2}$/)).min(1),
   game: z.object({
+    /** 意味が 近くて 迷う 組（4択に いっしょに 出さない）。 */
+    near: z.array(z.array(z.string()).min(2)),
     /** 辞書（content/words.json・dict.json）と 同じ id と 言葉（tests/junbi.test.ts が 確かめる）。 */
     words: z.record(
       z.string(),

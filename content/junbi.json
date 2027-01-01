@@ -4,21 +4,22 @@
   "steps": {
     "win": [
       "設定（Settings）→「Time & language」→「Language & region」を 開く",
-      "「Add a language」を 押して、Japanese を 入れる",
-      "キーボードの Windows キーと スペースを 一緒に 押して、日本語に する",
-      "画面の 右下に「あ」が 出たら OK。「A」の ときは Alt と ` を 一緒に 押す"
+      "「Add a language」を 押す。Japanese を 選んで、Next を 押す",
+      "「Windows display language」には 印を 付けないで、Install を 押す。少し 待つ",
+      "Windows キーを 押した まま、スペースを 押す。日本語に なります",
+      "画面の 右下に「あ」が 出たら OK。「A」の ときは、Alt を 押した まま ` を 押す"
     ],
     "mac": [
       "左上の りんごの 印 →「System Settings」→「Keyboard」を 開く",
       "「Text Input」の「Edit」を 押す",
-      "＋ を 押して、Japanese の「Japanese - Romaji」を 入れる",
-      "Control と スペースを 一緒に 押して、日本語に する"
+      "＋ を 押す。Japanese の「Japanese - Romaji」を 選んで、Add を 押す",
+      "Control を 押した まま、スペースを 押す。日本語に なります"
     ],
     "ipad": [
       "「Settings」→「General」→「Keyboard」→「Keyboards」を 開く",
-      "「Add New Keyboard」を 押して、Japanese の Romaji を えらぶ",
-      "ここに もどって、キーボードの 地球の 印を 長く 押す",
-      "日本語の キーボードを えらぶ"
+      "「Add New Keyboard」を 押す。Japanese の Romaji を 選んで、Done を 押す",
+      "この 画面に 戻って、キーボードの 地球の 印を 長く 押す",
+      "日本語の キーボードを 選ぶ"
     ]
   },
   "check": [
@@ -39,7 +40,7 @@
     {
       "id": "a",
       "kana": "あいうえお",
-      "ask": "英語の ままで いいですか？",
+      "ask": "英語で 大丈夫ですか？",
       "words": [
         {
           "text": "いいえ",
@@ -195,7 +196,7 @@
     {
       "id": "daku",
       "title": "点と 丸",
-      "rule": "か → が は g、た → だ は d。は に 丸を 付けた ぱ は p です。",
+      "rule": "か → が は g、さ → ざ は z、た → だ は d、は → ば は b、ぱ は p。「じ」は ji でも zi でも 正しいです。",
       "demo": ["が", "ざ", "だ", "ば", "ぱ"],
       "words": [
         {
@@ -211,7 +212,7 @@
     {
       "id": "yoon",
       "title": "小さい「ゃ ゅ ょ」",
-      "rule": "しゃ は sha、きゃ は kya です。2つの 字を 一度に 打ちます。",
+      "rule": "しゃ は s → h → a、きゃ は k → y → a の 順に 打ちます。",
       "demo": ["しゃ", "しゅ", "しょ", "きょ"],
       "words": [
         {
@@ -227,7 +228,7 @@
     {
       "id": "tsu",
       "title": "小さい「っ」",
-      "rule": "つぎの 字の はじめを 2回 打ちます。「った」は tta です。",
+      "rule": "次の 字の はじめを 2回 打ちます。「った」は tta です。",
       "demo": ["った", "っと", "っき"],
       "words": [
         {
@@ -253,6 +254,22 @@
         {
           "text": "メール",
           "en": "email"
+        }
+      ]
+    },
+    {
+      "id": "gairai",
+      "title": "カタカナの 言葉の 小さい 字",
+      "rule": "ファ は fa、ティ は thi です。外国から 来た 言葉で 使います。",
+      "demo": ["ファ", "フィ", "ティ"],
+      "words": [
+        {
+          "text": "ファイル",
+          "en": "file"
+        },
+        {
+          "text": "セキュリティ",
+          "en": "security"
         }
       ]
     }
@@ -281,7 +298,7 @@
     {
       "from": "明日から よろしく お願いします。",
       "type": "よろしく お願いします",
-      "en": "Nice to meet you",
+      "en": "I look forward to working with you",
       "reply": "はい！ 一緒に がんばりましょう。"
     },
     {
@@ -322,7 +339,13 @@
     "ぎゃ",
     "じゃ",
     "びゃ",
-    "ぴゃ"
+    "ぴゃ",
+    "ファ",
+    "フィ",
+    "フェ",
+    "ティ",
+    "ディ",
+    "ヴィ"
   ],
   "game": {
     "words": {
@@ -338,7 +361,7 @@
       },
       "netto": {
         "word": "ネット",
-        "en": "the net",
+        "en": "internet",
         "icon": "🌐"
       },
       "bug": {
@@ -472,7 +495,7 @@
         "rocks": 1
       },
       {
-        "title": "2. 岩が ふえます",
+        "title": "2. 岩が 増えます",
         "words": ["saabaa", "fairu", "error", "apuri", "login", "peeji", "link"],
         "rocks": 2
       },
@@ -501,6 +524,12 @@
         "who": "nexmax",
         "score": 2500
       }
+    ],
+    "near": [
+      ["bug", "error"],
+      ["puroguramu", "code", "apuri", "shisutemu"],
+      ["netto", "peeji", "link"],
+      ["fairu", "deeta"]
     ]
   }
 }

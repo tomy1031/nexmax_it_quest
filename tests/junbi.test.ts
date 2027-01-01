@@ -4,7 +4,7 @@ import words from "@content/words.json";
 import json from "@content/junbi.json";
 import { junbiFile } from "@/content/schema";
 import { FURIGANA } from "@/lib/furigana-index";
-import { gameConfig } from "@/lib/junbi/data";
+import { gameConfig, gameWord } from "@/lib/junbi/data";
 import { resultOf, betterResult, SHIELD, TypingGame, type GameEvent } from "@/lib/junbi/game";
 import { acceptsKey, typingKana, typingView } from "@/lib/junbi/typing";
 import { kanaOf } from "@/lib/text/furigana";
@@ -40,6 +40,7 @@ describe("あかさたな（習った 字だけで できる 言葉）", () => {
       yoon: "ゃゅょ",
       tsu: "っ",
       bou: "ー",
+      gairai: "ぁぃ",
     };
     let learned = row;
     for (const x of J.reigai) {
@@ -138,6 +139,45 @@ describe("シューティング", () => {
     const all = J.game.levels.reduce((n, l) => n + l.words.length, 0) + J.game.boss.length;
     expect(seen.filter((e) => e.t === "hit")).toHaveLength(all);
     expect(r.maxCombo).toBe(all);
+  });
+
+  it("同じ 字で 始まる 岩が 2つ ある とき、分かれた 字で 合う 方に ねらいが 移る", () => {
+    const g = new TypingGame(
+      {
+        ...gameConfig({ listenOnly: false, voice: false }),
+        levels: [{ words: [gameWord("login"), gameWord("link")], rocks: 2 }],
+      },
+      () => undefined,
+      () => 0.4,
+    );
+    g.start();
+    for (let t = 0; t < 20_000 && g.rocks.length < 2; t += 50) g.tick(50);
+    expect(g.rocks).toHaveLength(2);
+    for (const word of ["rink", "rogu"]) {
+      for (const k of word) g.key(k);
+      expect(g.aimed!.word.id).toBe(word === "rink" ? "link" : "login");
+      expect(g.aimed!.raw).toBe(word);
+      g.release();
+    }
+    expect(g.stats.keysNg).toBe(0);
+  });
+
+  it("4択に、意味が 近くて 迷う 組（bug と error など）を いっしょに 出さない", () => {
+    for (let n = 0; n < 40; n += 1) {
+      const g = new TypingGame(
+        {
+          ...gameConfig({ listenOnly: false, voice: false }),
+          levels: [{ words: [gameWord("bug")], rocks: 1 }],
+        },
+        () => undefined,
+        () => ((n * 7 + 3) % 40) / 40,
+      );
+      g.start();
+      for (let t = 0; t < 20_000 && !g.rocks.length; t += 50) g.tick(50);
+      for (const k of "bagu") g.key(k);
+      expect(g.choices).toHaveLength(4);
+      expect(g.choices!.map((c) => c.id)).not.toContain("error");
+    }
   });
 
   it("違う 意味を 選ぶと シールドが 減り、その 言葉が もう一度 来る", () => {

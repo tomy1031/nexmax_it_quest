@@ -129,10 +129,11 @@ async function walk(page: Page, plan: Plan): Promise<Set<string>> {
         else await page.waitForTimeout(40);
         break;
       case "junbi-name": {
+        // 2つ目の 名前は、Enterで 決めないで ボタンを 押す（打ちかけの 字が 消えない こと）
         // 名前が もう ある 人は、その 名前が 入って いる（そのまま 決める だけ）
         const had = ((await at("junbi-tag").textContent()) ?? "").trim();
         if (!had)
-          for (const k of [..."soku", "Space", "Enter", "Space", ..."pisetto", "Space", "Enter"])
+          for (const k of [..."soku", "Space", "Enter", "Space", ..."pisetto"])
             await page.keyboard.press(k);
         await expect(at("junbi-tag")).toHaveText(plan.name);
         await shot("name");

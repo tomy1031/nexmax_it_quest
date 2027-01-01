@@ -19,14 +19,14 @@ export function NameStep({ onDone }: { onDone: () => void }) {
   const [step, setStep] = useState<0 | 1>(0);
   const [name, setName] = useState(profile.name);
   const [nick, setNick] = useState(profile.nickname);
+  /** 打ちかけの 字（Enterで 決める 前に ボタンを 押しても、名前に 入れる）。 */
+  const [draft, setDraft] = useState("");
   const [bad, setBad] = useState(false);
-  const typed = step === 0 ? toKatakana(name) : nick;
+  const typed = step === 0 ? toKatakana(name + draft) : nick + draft;
 
   const go = () => {
     if (step === 0) {
-      const full = toKatakana(name)
-        .replace(/\u3000/g, " ")
-        .trim();
+      const full = typed.replace(/\u3000/g, " ").trim();
       if (!isKatakanaName(full)) {
         setBad(true);
         return;
@@ -36,15 +36,16 @@ export function NameStep({ onDone }: { onDone: () => void }) {
       // チャットの 名前の はじめの 案は、名前の はじめの 1つ
       if (!nick.trim()) setNick(full.split(/\s+/)[0] ?? full);
       setBad(false);
+      setDraft("");
       setStep(1);
       playSfx("ok");
       return;
     }
-    if (!nick.trim()) {
+    if (!typed.trim()) {
       setBad(true);
       return;
     }
-    setProfile({ nickname: nick.trim() });
+    setProfile({ nickname: typed.trim() });
     playSfx("ok");
     onDone();
   };
@@ -61,10 +62,10 @@ export function NameStep({ onDone }: { onDone: () => void }) {
             className="min-h-10 px-3 pt-2 pb-0.5 text-center text-2xl font-black"
             data-testid="junbi-tag"
           >
-            {toKatakana(name) || "　"}
+            {(step === 0 ? typed : toKatakana(name)) || "　"}
           </p>
           <p className="text-cocoa low:min-h-0 low:pb-0.5 min-h-6 pb-1.5 text-center text-sm font-bold">
-            {step === 1 && nick ? `@${nick}` : ""}
+            {step === 1 && typed ? `@${typed}` : ""}
           </p>
         </div>
         <div className="min-w-60 flex-1">
@@ -90,6 +91,10 @@ export function NameStep({ onDone }: { onDone: () => void }) {
           setBad(false);
           if (step === 0) setName(v);
           else setNick(v);
+        }}
+        onDraft={(v) => {
+          setBad(false);
+          setDraft(v);
         }}
         convert={(kana) => [toKatakana(kana), kana]}
         onEnter={go}
