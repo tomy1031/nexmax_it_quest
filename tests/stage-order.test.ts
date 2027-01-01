@@ -514,6 +514,8 @@ describe("次に 遊ぶ ステージ（1つだけ 光る）", () => {
     expect(nextOf({})).toEqual(["junbi"]);
     expect(nextOf({ junbi: { section: "j02-kana" } })).toEqual(["junbi"]);
     expect(nextOf({ junbi: done })).toEqual([1]);
+    // 終えた 場面だけが 残って いる 人も、もう 始めた 人（「パソコンの 準備」を 先に 出さない）
+    expect(nextOf({ stage1: { done: ["s00-yoru"] } })).toEqual([1]);
     expect(nextOf({ stage1: done })).toEqual([2]);
     expect(nextOf({ stage1: done, lunch: done })).toEqual([2]);
   });

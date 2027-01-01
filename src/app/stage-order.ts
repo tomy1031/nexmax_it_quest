@@ -654,7 +654,7 @@ export function stageStates(
   });
   const warm = new Set(order.filter((n) => n.warmup).map((n) => n.save));
   const fresh = !Object.entries(saved).some(
-    ([id, s]) => !warm.has(id) && Boolean(s?.cleared || s?.section),
+    ([id, s]) => !warm.has(id) && Boolean(s?.cleared || s?.section || s?.done?.length),
   );
   const pending = states.filter(
     (s) => s.open && !s.cleared && !s.node.optionalExperience && (!s.node.warmup || fresh),
