@@ -2,11 +2,11 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { t } from "@/lib/t";
 import {
   canAppendRomaji,
-  ROMAJI_KEY,
   romajiBackspace,
   romajiCandidates,
   romajiDisplay,
 } from "@/lib/text/romaji";
+import { romajiKeyOf } from "@/lib/text/romaji-key";
 
 /**
  * 読みの ひらがな入力（単語 テスト。docs/design/04_ことばと読む補助.md §12）。
@@ -150,18 +150,4 @@ function useRomajiMode(): boolean {
     () => typeof window.matchMedia === "function" && !window.matchMedia(COARSE).matches,
     () => false,
   );
-}
-
-/**
- * 押された キーの ローマ字（a〜z・-・'）。
- * ふつうは key を 見る。IME が キーを 取った ときの "Process" や、英字の 無い 配列（クメール語など）の 字は、
- * 物理キーの code から 引く。
- */
-function romajiKeyOf(e: KeyboardEvent): string | null {
-  const key = e.key.length === 1 ? e.key.toLowerCase() : "";
-  if (ROMAJI_KEY.test(key)) return key;
-  if (/^[\x20-\x7e]$/.test(key)) return null;
-  if (/^Key[A-Z]$/.test(e.code)) return e.code.slice(3).toLowerCase();
-  if (e.code === "Minus") return "-";
-  return null;
 }

@@ -111,7 +111,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
   });
 
   it("エリアごとの 並び（入社の 日は 第1週の 授業の 資料の 順。動かさない）", () => {
-    expect(tabs("join")).toEqual([1, "life", 2, "konbini"]);
+    expect(tabs("join")).toEqual(["junbi", 1, "life", 2, "konbini"]);
     expect(tabs("tickets")).toEqual(["ticket", "ticket2"]);
     expect(tabs("protect")).toEqual(["security", "security2"]);
     expect(tabs("request")).toEqual(["irai", "ame", "shitsumon", "nippo", "horenso"]);
@@ -135,11 +135,14 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
 
   it("仕事の 道は 1本道: 体験を 除いた 1つ 前の 仕事で 開く", () => {
     let previous: StageTab | null = null;
+    // 前の 日の 準備（warmup）は いつでも 遊べて、次の 仕事を 止めない
+    expect(work.filter((s) => s.warmup).map((s) => [s.tab, s.after])).toEqual([["junbi", null]]);
     work.forEach((s) => {
+      if (s.warmup) return;
       expect(s.after).toEqual(previous === null ? null : [previous]);
       if (!s.optionalExperience) previous = s.tab;
     });
-    expect(STAGE_ORDER.filter((s) => s.after === null).map((s) => s.tab)).toEqual([1]);
+    expect(STAGE_ORDER.filter((s) => s.after === null).map((s) => s.tab)).toEqual(["junbi", 1]);
   });
 
   it("町の 生活は gate（仕事の ステージ）で 開く。gate は 仕事の 道に あり、生活の 並びの 順に 後ろへ 進む", () => {
@@ -172,6 +175,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
     expect([...saves].sort()).toEqual(
       [
         ...LEGACY_LINE_1213.filter((s) => !REMOVED.includes(s)),
+        "junbi",
         "aoba-uchiawase",
         "aoba-kokai",
         "aoba-seiri",
@@ -211,7 +215,7 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
         "hatsumode",
       ].sort(),
     );
-    expect(saves).toHaveLength(64);
+    expect(saves).toHaveLength(65);
   });
 
   it("after は 並びに ある ステージで、自分より 前", () => {
@@ -239,9 +243,9 @@ describe("ステージの 並び（案件ごと。docs/design/13_週ごとの並
 });
 
 describe("開く 条件", () => {
-  it("何も して いない 人は ステージ1 だけ 開いて いる", () => {
+  it("何も して いない 人は、前の 日の 準備と ステージ1 だけ 開いて いる", () => {
     const open = openOf({});
-    expect([...open].filter(([, o]) => o).map(([t]) => t)).toEqual([1]);
+    expect([...open].filter(([, o]) => o).map(([t]) => t)).toEqual(["junbi", 1]);
   });
 
   it("ランチ・コンビニは道に残るが、次のITの仕事を止めない（ステージ1 → ステージ2 → チケット → 2つ目の チケット → セキュリティ → 伝えて 知らせる → 依頼）", () => {
@@ -507,7 +511,11 @@ describe("前の 並びで 進んで いた 人の 所は 閉じない", () => {
 
 describe("次に 遊ぶ ステージ（1つだけ 光る）", () => {
   it("開いて いて まだ クリアして いない、いちばん 前の 仕事", () => {
-    expect(nextOf({})).toEqual([1]);
+    expect(nextOf({})).toEqual(["junbi"]);
+    expect(nextOf({ junbi: { section: "j02-kana" } })).toEqual(["junbi"]);
+    expect(nextOf({ junbi: done })).toEqual([1]);
+    // 終えた 場面だけが 残って いる 人も、もう 始めた 人（「パソコンの 準備」を 先に 出さない）
+    expect(nextOf({ stage1: { done: ["s00-yoru"] } })).toEqual([1]);
     expect(nextOf({ stage1: done })).toEqual([2]);
     expect(nextOf({ stage1: done, lunch: done })).toEqual([2]);
   });
@@ -529,8 +537,17 @@ describe("はじめに 開く エリアと ステージ", () => {
     const area = initialAreaOf(st);
     return [area, initialTabOf(st, area)];
   };
-  it("何も して いなければ エリア1 の ステージ1", () => {
-    expect(first({})).toEqual(["join", 1]);
+  it("何も して いなければ エリア1 の 前の 日の 準備", () => {
+    expect(first({})).toEqual(["join", "junbi"]);
+  });
+  it("もう 始めて いる 人の 次の 所は、前の 日の 準備が ふえても 変わらない", () => {
+    expect(first({ stage1: { section: "s08-platform" } })).toEqual(["join", 1]);
+    expect(nextOf({ stage1: { section: "s08-platform" } })).toEqual([1]);
+    expect(nextOf({ stage1: done })).toEqual([2]);
+    expect(first(workUntil("konbini"))).toEqual(["tickets", "ticket"]);
+    // 終わった エリアを 開いても、急に 準備が 選ばれない
+    const st = stageStates(workUntil("konbini"), false);
+    expect(initialTabOf(st, "join")).not.toBe("junbi");
   });
   it("始めて いる いちばん 後ろの 仕事の エリア", () => {
     expect(first({ stage1: done, lunch: done })).toEqual(["join", 2]);

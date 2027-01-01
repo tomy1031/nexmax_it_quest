@@ -34,7 +34,8 @@ const daysOf = (order: readonly StageNode[]): readonly DayClockDef[] =>
       dayKey: d.dayKey as UiKey,
       areas,
       steps: order
-        .filter((n) => areas.includes(n.area))
+        // 前の 日の 準備は、1日目の 時計に 入れない
+        .filter((n) => areas.includes(n.area) && !n.warmup)
         .map((node) => {
           const s = steps[node.save];
           return {

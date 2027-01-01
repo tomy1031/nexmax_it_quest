@@ -81,11 +81,11 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   // 1. 最初は 3D「バーチャル空間 Osaka」球体マップが開く
   await expect(page.getByTestId("osaka-planet-screen")).toBeVisible();
   await expect(page.getByTestId("osaka-planet-canvas")).toBeVisible();
-  await expect(page.getByTestId("select-progress")).toContainText("2 / 63");
+  await expect(page.getByTestId("select-progress")).toContainText("2 / 64");
 
-  // はじめから 出て いる 63 ステージ（給料明細は 隠して ある）が 案件ごとの 14 エリア（仕事 9・町の 生活 5。はじめての チケットと 自社開発を 足した）に 整理されている（docs/design/13_週ごとの並び.md §14）
+  // はじめから 出て いる 64 ステージ（2027-01-01 に「パソコンの 準備」を 足した）（給料明細は 隠して ある）が 案件ごとの 14 エリア（仕事 9・町の 生活 5。はじめての チケットと 自社開発を 足した）に 整理されている（docs/design/13_週ごとの並び.md §14）
   const all = await allSpots(page);
-  expect(all).toHaveLength(63);
+  expect(all).toHaveLength(64);
   expect(all.find((s) => s.id === "life")).toMatchObject({ cleared: true, locked: false });
   expect(all.find((s) => s.id === "konbini")).toMatchObject({ cleared: false, locked: true });
   // 入社の 日: ランチの あとは バグ探し（ステージ2）。セキュリティは 第3週の エリアなので まだ 開かない
@@ -203,8 +203,8 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await expect(page.getByTestId("stage-select-screen")).toBeVisible({ timeout: 15000 });
   await expect(page.getByTestId("area-bg-image")).toBeVisible();
   await expect(page.getByTestId("stage-path-map")).toBeVisible();
-  // エリア1（入社の 日。4けん）
-  expect(await areaSpotIds(page)).toEqual(["1", "life", "2", "konbini"]);
+  // エリア1（入社の 日。5けん。2027-01-01 に「パソコンの 準備」を いちばん 前に 足した）
+  expect(await areaSpotIds(page)).toEqual(["junbi", "1", "life", "2", "konbini"]);
   // 次に 遊ぶ ステージ（バグ探し）だけが 光り、はじめから 選ばれて いる
   await expect(page.locator('[data-next="true"][data-testid^="area-tab-"]')).toHaveCount(1);
   await expect(page.getByTestId("area-tab-join")).toHaveAttribute("data-next", "true");
@@ -358,7 +358,7 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await expect(page.getByTestId("town-map")).toBeVisible();
   await page.getByTestId("list-stage-tab-life").click();
   await expect(page.getByTestId("stage-card-life")).toBeVisible();
-  expect(await areaSpotIds(page)).toEqual(["1", "life", "2", "konbini"]);
+  expect(await areaSpotIds(page)).toEqual(["junbi", "1", "life", "2", "konbini"]);
 
   // 5. 「エリア選択にもどる」で 3D 球体マップに戻る
   await page.getByTestId("back-to-areas").click();

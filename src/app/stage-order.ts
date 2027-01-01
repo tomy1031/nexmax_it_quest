@@ -9,6 +9,7 @@ import type { AreaTheme, BuildingKind } from "@/three/town-layout";
 
 /** 町の 建物（= ステージの カード）の id。保存の データの id（save）とは 別（今までの 画面の id を 変えない）。 */
 export type StageTab =
+  | "junbi"
   | 1
   | 2
   | 3
@@ -143,6 +144,11 @@ export interface StageNode {
   save: string;
   area: AreaTheme;
   road: Road;
+  /**
+   * 入社の 前の 日の 準備（パソコンの 準備。docs/design/36_パソコンの準備.md §9）。いつでも 遊べて、次の 仕事を 止めない。
+   * 「次は これ」に なるのは、まだ 何も 始めて いない 人だけ（もう 始めて いる 学生の 次の 所は 変わらない）。
+   */
+  warmup?: true;
   /** 文字どおり任意。地図には残し、仕事の進行には使わない。 */
   optionalExperience?: true;
   /**
@@ -179,6 +185,8 @@ type Line = Omit<StageNode, "after" | "road">;
 // prettier-ignore
 const LINES: readonly Line[] = [
   // ── 仕事 ── 入社の 日（第1週。電車 → 入社式 → ランチ → はじめての バグ探し → 帰りの コンビニ。授業の 資料「第1週・第2週の 授業の 詳細」）
+  // 入社の 前の 日。いちばん はじめ（docs/design/36_パソコンの準備.md）
+  { tab: "junbi",      save: "junbi",       area: "join",    warmup: true,    labelKey: "select.tabJunbi",      icon: "⌨️", roof: "#3a7f9c", wall: "#eaf5fb", kind: "flat" },
   { tab: 1,            save: "stage1",      area: "join",    labelKey: "select.tabStage1",     icon: "🚉", roof: "#e0745f", wall: "#fff4df", kind: "flat" },
   { tab: "life",       save: "lunch",       area: "join",    optionalExperience: true,    labelKey: "select.tabLunch",      icon: "🍱", roof: "#d15a42", wall: "#fdecd4", kind: "shop", words: true, adv: "lunch-adv" },
   { tab: 2,            save: "stage2",      area: "join",    labelKey: "select.tabStage2",     icon: "🏢", roof: "#4e8bc9", wall: "#e8f3fd", kind: "tall" },
@@ -386,9 +394,9 @@ function buildOrder(lines: readonly Line[], hidden: ReadonlySet<string> = new Se
       out.push(node);
       continue;
     }
-    const after = prevWork === null ? null : [prevWork];
+    const after = prevWork === null || l.warmup ? null : [prevWork];
     const seen = !hidden.has(l.save);
-    if (seen && !l.optionalExperience) prevWork = l.tab;
+    if (seen && !l.optionalExperience && !l.warmup) prevWork = l.tab;
     gateNow.set(l.tab, seen ? l.tab : prevWork);
     if (seen) out.push({ ...l, road, after });
   }
@@ -452,7 +460,14 @@ export function classOpenAreas(openUntil: Readonly<Record<string, string>> | nul
 
 /** 保存の データの 形（useGame の stages の 1つ分。使う 所だけ）。 */
 export type SavedStage =
-  | { cleared?: boolean; section?: string; clearedAt?: string; nonGatingExperience?: true }
+  | {
+      cleared?: boolean;
+      section?: string;
+      /** 終えた 場面。 */
+      done?: readonly string[];
+      clearedAt?: string;
+      nonGatingExperience?: true;
+    }
   | undefined;
 export type SavedStages = Readonly<Record<string, SavedStage>>;
 
@@ -644,7 +659,13 @@ export function stageStates(
       classOpen.has(node.area);
     return { node, order: i + 1, open, cleared, started, next: false };
   });
-  const pending = states.filter((s) => s.open && !s.cleared && !s.node.optionalExperience);
+  const warm = new Set(order.filter((n) => n.warmup).map((n) => n.save));
+  const fresh = !Object.entries(saved).some(
+    ([id, s]) => !warm.has(id) && Boolean(s?.cleared || s?.section || s?.done?.length),
+  );
+  const pending = states.filter(
+    (s) => s.open && !s.cleared && !s.node.optionalExperience && (!s.node.warmup || fresh),
+  );
   const classWork = [...classOpen].filter((a) => roadOf(a) === "work").map(defIndex);
   const latestClass = classWork.length > 0 ? Math.max(...classWork) : -1;
   const next =
@@ -675,7 +696,7 @@ export function initialTabOf(states: readonly StageState[], area: AreaTheme): St
   const inArea = states.filter((s) => s.node.area === area);
   const pick =
     inArea.find((s) => s.next) ??
-    inArea.find((s) => s.open && !s.cleared) ??
+    inArea.find((s) => s.open && !s.cleared && !s.node.warmup) ??
     [...inArea].reverse().find((s) => s.started) ??
     inArea[0];
   return (pick ?? states[0]!).node.tab;

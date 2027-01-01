@@ -2,6 +2,22 @@
   "$comment": "polyfork から取り寄せる 3D モデルの一覧。npm run assets:fetch で public/models/ に置き、CREDITS.md を作り直す。params はバリエーション（形のちがい）。人はちびキャラ工場（src/three/chibi.ts）で作るので、ここには無い。",
   "models": [
     {
+      "file": "junbi/ship",
+      "id": "agile-starfighter-89805f"
+    },
+    {
+      "file": "junbi/rock-s",
+      "id": "small-asteroid-7fc86a"
+    },
+    {
+      "file": "junbi/rock-m",
+      "id": "medium-asteroid-ba674f"
+    },
+    {
+      "file": "junbi/rock-l",
+      "id": "large-asteroid-391721"
+    },
+    {
       "file": "street/apartment",
       "id": "apartment-block-6445af"
     },

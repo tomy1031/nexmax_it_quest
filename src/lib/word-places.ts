@@ -1,3 +1,4 @@
+import junbi from "@content/stages/junbi.json";
 import stage1 from "@content/stages/stage1.json";
 import stage2 from "@content/stages/stage2.json";
 import stage3 from "@content/stages/stage3.json";
@@ -198,6 +199,7 @@ export function currentPlace(): PlaceId | undefined {
 
 type SectionLike = { scene?: string; words?: string[] };
 const STAGES = [
+  junbi,
   stage1,
   stage2,
   irai,

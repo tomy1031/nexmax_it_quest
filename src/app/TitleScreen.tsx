@@ -6,6 +6,8 @@ import { signInWithGoogle, useAuth } from "@/lib/auth";
 import { useExperienceAccess } from "@/lib/experience-access";
 import { clearLoginDestination, getLoginDestination } from "@/lib/login-return";
 import { useSettings } from "@/lib/store";
+import { isStageHidden } from "@/app/stage-order";
+import { useAppSettings } from "@/lib/app-settings";
 import { t } from "@/lib/t";
 import { KANJI } from "@/lib/text/furigana";
 import { useView } from "@/lib/viewport";
@@ -90,7 +92,14 @@ export function TitleScreen() {
         navigate(isAdmin ? pendingTeacher.path : "/?login=teacher-denied", { replace: true });
         return;
       }
-      navigate(ready ? "/dive" : "/settings?setup=1");
+      // はじめての 人は、パソコンの 準備の 中で 名前を 入れる（先生が 隠した ときは 設定の 画面で 入れる）
+      navigate(
+        ready
+          ? "/dive"
+          : isStageHidden(useAppSettings.getState().openUntil, "junbi")
+            ? "/settings?setup=1"
+            : "/stage/junbi",
+      );
       return;
     }
     if (checking || opening || unconfigured) return;

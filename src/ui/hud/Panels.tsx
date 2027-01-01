@@ -90,6 +90,7 @@ const NEXT_STAGE: Record<string, { stage: string; key: UiKey }> = {
   nomikai: { stage: "kaerimichi", key: "kaerimichi.next" },
 };
 
+const JunbiPanel = lazy(() => import("@/ui/junbi/JunbiPanel"));
 const MangaKashi = lazy(() =>
   import("@/ui/manga/MangaKashi").then((m) => ({ default: m.MangaKashi })),
 );
@@ -186,6 +187,19 @@ export function Panels() {
           <MangaKashi key={panel.mode} id={panel.mode ?? ""} onDone={close} />
         </Suspense>
       </div>
+    );
+  // パソコンの 準備（日本語の 入力・ローマ字・シューティング。docs/design/36_パソコンの準備.md）
+  if (panel.id === "junbi")
+    return (
+      <Suspense
+        fallback={
+          <div className="veil pointer-events-auto absolute inset-0 z-20 grid place-items-center">
+            <LoadingMeter />
+          </div>
+        }
+      >
+        <JunbiPanel key={panel.mode} mode={panel.mode ?? "kibodo"} onDone={close} />
+      </Suspense>
     );
   // ウォーターフォールの 時間（ゲームの 世界・滝の 地図。画面 いっぱい。docs/design/24_レクチャーの時間.md）
   if (panel.id === "taki")

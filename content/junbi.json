@@ -1,0 +1,535 @@
+{
+  "$comment": "パソコンの 準備（ステージ junbi。docs/design/36_パソコンの準備.md）。rows = あかさたな（1行に 1つ 新しい キー。words は そこまでに 習った 字だけ。tests/junbi.test.ts が 止める）。reigai = 例外。check = はじめの 腕だめし。henkan = 漢字に 変える 練習。chat = ヘンディさんとの メッセージ。game = シューティング（records は 一緒に 並べる 記録。まけて いる 例では なく、目標）。",
+  "card": "会社の パソコンを 送ります。仕事で 使います。今夜、日本語の 入力を 準備して ください。",
+  "steps": {
+    "win": [
+      "設定（Settings）→「Time & language」→「Language & region」を 開く",
+      "「Add a language」を 押す。Japanese を 選んで、Next を 押す",
+      "「Windows display language」には 印を 付けないで、Install を 押す。少し 待つ",
+      "Windows キーを 押した まま、スペースを 押す。日本語に なります",
+      "画面の 右下に「あ」が 出たら OK。「A」の ときは、Alt を 押した まま ` を 押す"
+    ],
+    "mac": [
+      "左上の りんごの 印 →「System Settings」→「Keyboard」を 開く",
+      "「Text Input」の「Edit」を 押す",
+      "＋ を 押す。Japanese の「Japanese - Romaji」を 選んで、Add を 押す",
+      "Control を 押した まま、スペースを 押す。日本語に なります"
+    ],
+    "ipad": [
+      "「Settings」→「General」→「Keyboard」→「Keyboards」を 開く",
+      "「Add New Keyboard」を 押す。Japanese の Romaji を 選んで、Done を 押す",
+      "この 画面に 戻って、キーボードの 地球の 印を 長く 押す",
+      "日本語の キーボードを 選ぶ"
+    ]
+  },
+  "check": [
+    {
+      "text": "おはようございます",
+      "en": "Good morning"
+    },
+    {
+      "text": "私は 学生です",
+      "en": "I am a student"
+    },
+    {
+      "text": "よろしく お願いします",
+      "en": "Nice to meet you"
+    }
+  ],
+  "rows": [
+    {
+      "id": "a",
+      "kana": "あいうえお",
+      "ask": "英語で 大丈夫ですか？",
+      "words": [
+        {
+          "text": "いいえ",
+          "en": "no"
+        }
+      ]
+    },
+    {
+      "id": "k",
+      "kana": "かきくけこ",
+      "words": [
+        {
+          "text": "書く",
+          "en": "to write"
+        },
+        {
+          "text": "聞く",
+          "en": "to listen; to ask"
+        }
+      ]
+    },
+    {
+      "id": "s",
+      "kana": "さしすせそ",
+      "note": "「し」は shi でも si でも 正しいです。",
+      "words": [
+        {
+          "text": "席",
+          "en": "seat"
+        },
+        {
+          "text": "朝",
+          "en": "morning"
+        }
+      ]
+    },
+    {
+      "id": "t",
+      "kana": "たちつてと",
+      "note": "「ち」は chi か ti、「つ」は tsu か tu です。",
+      "words": [
+        {
+          "text": "明日",
+          "en": "tomorrow"
+        },
+        {
+          "text": "机",
+          "en": "desk"
+        }
+      ]
+    },
+    {
+      "id": "n",
+      "kana": "なにぬねの",
+      "words": [
+        {
+          "text": "国",
+          "en": "country"
+        },
+        {
+          "text": "丁寧に",
+          "kana": "ていねいに",
+          "en": "politely; carefully"
+        }
+      ]
+    },
+    {
+      "id": "h",
+      "kana": "はひふへほ",
+      "note": "「ふ」は fu でも hu でも 正しいです。",
+      "words": [
+        {
+          "text": "はい",
+          "en": "yes"
+        },
+        {
+          "text": "人",
+          "en": "person"
+        }
+      ]
+    },
+    {
+      "id": "m",
+      "kana": "まみむめも",
+      "words": [
+        {
+          "text": "します",
+          "en": "to do"
+        },
+        {
+          "text": "名前",
+          "en": "name"
+        }
+      ]
+    },
+    {
+      "id": "y",
+      "kana": "やゆよ",
+      "words": [
+        {
+          "text": "休み",
+          "en": "day off"
+        },
+        {
+          "text": "予約",
+          "en": "reservation"
+        }
+      ]
+    },
+    {
+      "id": "r",
+      "kana": "らりるれろ",
+      "words": [
+        {
+          "text": "作る",
+          "en": "to make"
+        },
+        {
+          "text": "送る",
+          "en": "to send"
+        }
+      ]
+    },
+    {
+      "id": "w",
+      "kana": "わを",
+      "note": "「を」は wo と 打ちます。読み方は「お」と 同じです。",
+      "words": [
+        {
+          "text": "私",
+          "en": "I"
+        },
+        {
+          "text": "名前を 書く",
+          "en": "to write a name"
+        }
+      ]
+    }
+  ],
+  "reigai": [
+    {
+      "id": "nn",
+      "title": "「ん」は n を 2回",
+      "rule": "「ん」は nn です。n が 1つだと、「な」や「に」に なる ことが あります。",
+      "demo": ["ん"],
+      "words": [
+        {
+          "text": "すみません",
+          "en": "excuse me; sorry"
+        }
+      ]
+    },
+    {
+      "id": "daku",
+      "title": "点と 丸",
+      "rule": "か → が は g、さ → ざ は z、た → だ は d、は → ば は b、ぱ は p。「じ」は ji でも zi でも 正しいです。",
+      "demo": ["が", "ざ", "だ", "ば", "ぱ"],
+      "words": [
+        {
+          "text": "電話",
+          "en": "phone call"
+        },
+        {
+          "text": "お願いします",
+          "en": "please"
+        }
+      ]
+    },
+    {
+      "id": "yoon",
+      "title": "小さい「ゃ ゅ ょ」",
+      "rule": "しゃ は s → h → a、きゃ は k → y → a の 順に 打ちます。",
+      "demo": ["しゃ", "しゅ", "しょ", "きょ"],
+      "words": [
+        {
+          "text": "会社",
+          "en": "company"
+        },
+        {
+          "text": "修正",
+          "en": "correction; fix"
+        }
+      ]
+    },
+    {
+      "id": "tsu",
+      "title": "小さい「っ」",
+      "rule": "次の 字の はじめを 2回 打ちます。「った」は tta です。",
+      "demo": ["った", "っと", "っき"],
+      "words": [
+        {
+          "text": "出勤",
+          "en": "going to work"
+        },
+        {
+          "text": "ちょっと",
+          "en": "a little"
+        }
+      ]
+    },
+    {
+      "id": "bou",
+      "title": "のばす「ー」",
+      "rule": "「ー」は、0 の 右の キー（-）です。カタカナの 言葉で 使います。",
+      "demo": ["ー"],
+      "words": [
+        {
+          "text": "サーバー",
+          "en": "server"
+        },
+        {
+          "text": "メール",
+          "en": "email"
+        }
+      ]
+    },
+    {
+      "id": "gairai",
+      "title": "カタカナの 言葉の 小さい 字",
+      "rule": "ファ は fa、ティ は thi です。外国から 来た 言葉で 使います。",
+      "demo": ["ファ", "フィ", "ティ"],
+      "words": [
+        {
+          "text": "ファイル",
+          "en": "file"
+        },
+        {
+          "text": "セキュリティ",
+          "en": "security"
+        }
+      ]
+    }
+  ],
+  "henkan": [
+    {
+      "kana": "かいしゃ",
+      "to": "会社",
+      "others": ["かいしゃ", "カイシャ"],
+      "en": "company"
+    },
+    {
+      "kana": "でんわ",
+      "to": "電話",
+      "others": ["でんわ", "デンワ"],
+      "en": "phone call"
+    },
+    {
+      "kana": "さーばー",
+      "to": "サーバー",
+      "others": ["さーばー"],
+      "en": "server"
+    }
+  ],
+  "chat": [
+    {
+      "from": "明日から よろしく お願いします。",
+      "type": "よろしく お願いします",
+      "en": "I look forward to working with you",
+      "reply": "はい！ 一緒に がんばりましょう。"
+    },
+    {
+      "from": "あとで、明日の 大事な お知らせを 送ります。",
+      "type": "わかりました",
+      "en": "Understood",
+      "reply": "ありがとう ございます。では、また 明日！"
+    }
+  ],
+  "table": [
+    "あいうえお",
+    "かきくけこ",
+    "さしすせそ",
+    "たちつてと",
+    "なにぬねの",
+    "はひふへほ",
+    "まみむめも",
+    "や_ゆ_よ",
+    "らりるれろ",
+    "わ___を",
+    "がぎぐげご",
+    "ざじずぜぞ",
+    "だ__でど",
+    "ばびぶべぼ",
+    "ぱぴぷぺぽ"
+  ],
+  "small": [
+    "ん",
+    "ー",
+    "った",
+    "きゃ",
+    "しゃ",
+    "ちゃ",
+    "にゃ",
+    "ひゃ",
+    "みゃ",
+    "りゃ",
+    "ぎゃ",
+    "じゃ",
+    "びゃ",
+    "ぴゃ",
+    "ファ",
+    "フィ",
+    "フェ",
+    "ティ",
+    "ディ",
+    "ヴィ"
+  ],
+  "game": {
+    "words": {
+      "meru": {
+        "word": "メール",
+        "en": "email",
+        "icon": "📧"
+      },
+      "deeta": {
+        "word": "データ",
+        "en": "data",
+        "icon": "📊"
+      },
+      "netto": {
+        "word": "ネット",
+        "en": "internet",
+        "icon": "🌐"
+      },
+      "bug": {
+        "word": "バグ",
+        "en": "bug",
+        "icon": "🐛",
+        "img": "bug.webp"
+      },
+      "test": {
+        "word": "テスト",
+        "en": "test",
+        "icon": "🧪",
+        "img": "test.webp"
+      },
+      "saabaa": {
+        "word": "サーバー",
+        "en": "server",
+        "icon": "🖥️"
+      },
+      "fairu": {
+        "word": "ファイル",
+        "en": "file",
+        "icon": "📁"
+      },
+      "error": {
+        "word": "エラー",
+        "en": "error",
+        "icon": "⛔",
+        "img": "error.webp"
+      },
+      "apuri": {
+        "word": "アプリ",
+        "en": "app",
+        "icon": "📱"
+      },
+      "login": {
+        "word": "ログイン",
+        "en": "log in",
+        "icon": "🔑",
+        "img": "login.webp"
+      },
+      "peeji": {
+        "word": "ページ",
+        "en": "page",
+        "icon": "📄"
+      },
+      "link": {
+        "word": "リンク",
+        "en": "link",
+        "icon": "🔗",
+        "img": "link.webp"
+      },
+      "password": {
+        "word": "パスワード",
+        "en": "password",
+        "icon": "🔒",
+        "img": "password.webp"
+      },
+      "kurikku": {
+        "word": "クリック",
+        "en": "click",
+        "icon": "🖱️"
+      },
+      "shisutemu": {
+        "word": "システム",
+        "en": "system",
+        "icon": "⚙️"
+      },
+      "code": {
+        "word": "コード",
+        "en": "code",
+        "icon": "⌨️",
+        "img": "code.webp"
+      },
+      "botan": {
+        "word": "ボタン",
+        "en": "button",
+        "icon": "🔘",
+        "img": "botan.webp"
+      },
+      "puroguramu": {
+        "word": "プログラム",
+        "en": "program",
+        "icon": "🖥️"
+      },
+      "appudeeto": {
+        "word": "アップデート",
+        "en": "update",
+        "icon": "🔄"
+      },
+      "sekyuriti": {
+        "word": "セキュリティ",
+        "en": "security",
+        "icon": "🔒"
+      },
+      "pull-request": {
+        "word": "プルリクエスト",
+        "en": "pull request",
+        "icon": "🔀",
+        "img": "pull-request.webp"
+      },
+      "memo": {
+        "word": "メモ",
+        "en": "memo / note",
+        "icon": "📝",
+        "img": "memo.webp"
+      },
+      "ticket": {
+        "word": "チケット",
+        "en": "ticket",
+        "icon": "🎫",
+        "img": "ticket.webp"
+      },
+      "comment": {
+        "word": "コメント",
+        "en": "comment",
+        "icon": "💬",
+        "img": "comment.webp"
+      },
+      "project": {
+        "word": "プロジェクト",
+        "en": "project",
+        "icon": "📁",
+        "img": "project.webp"
+      }
+    },
+    "levels": [
+      {
+        "title": "1. はじめの 岩",
+        "words": ["meru", "deeta", "netto", "bug", "test"],
+        "rocks": 1
+      },
+      {
+        "title": "2. 岩が 増えます",
+        "words": ["saabaa", "fairu", "error", "apuri", "login", "peeji", "link"],
+        "rocks": 2
+      },
+      {
+        "title": "3. 音だけの 岩も あります",
+        "words": ["password", "kurikku", "shisutemu", "code", "botan", "apuri", "deeta", "link"],
+        "rocks": 3,
+        "listen": ["code", "deeta"]
+      }
+    ],
+    "boss": ["appudeeto", "sekyuriti", "pull-request", "puroguramu"],
+    "records": [
+      {
+        "who": "okuda",
+        "score": 13500
+      },
+      {
+        "who": "risa",
+        "score": 10000
+      },
+      {
+        "who": "hendy",
+        "score": 6500
+      },
+      {
+        "who": "nexmax",
+        "score": 2500
+      }
+    ],
+    "near": [
+      ["bug", "error"],
+      ["puroguramu", "code", "apuri", "shisutemu"],
+      ["netto", "peeji", "link"],
+      ["fairu", "deeta"]
+    ]
+  }
+}

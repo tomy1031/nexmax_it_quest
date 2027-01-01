@@ -21332,6 +21332,106 @@
       "jlpt": "N3",
       "example": "沖縄まで 飛行機で 行きます。",
       "exampleEn": "I go to Okinawa by plane."
+    },
+    {
+      "id": "iwa",
+      "word": "岩",
+      "icon": "🪨",
+      "easy": "とても 大きくて かたい 石。",
+      "en": "rock",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "大きい 岩が あります。",
+      "exampleEn": "There is a big rock."
+    },
+    {
+      "id": "seiseki",
+      "word": "成績",
+      "icon": "📊",
+      "easy": "テストなどの 結果。どのくらい できたか。",
+      "en": "grade; results",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "テストの 成績が よかったです。",
+      "exampleEn": "My test results were good."
+    },
+    {
+      "id": "renzoku",
+      "word": "連続",
+      "icon": "🔥",
+      "easy": "同じ ことが 止まらないで 続く こと。",
+      "en": "in a row; continuous",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "5つ 連続で 正解でした。",
+      "exampleEn": "I got five right in a row."
+    },
+    {
+      "id": "shiirudo",
+      "word": "シールド",
+      "icon": "🛡️",
+      "easy": "自分を 守る 物。",
+      "en": "shield",
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "シールドが 船を 守ります。",
+      "exampleEn": "The shield protects the ship."
+    },
+    {
+      "id": "kousen",
+      "word": "光線",
+      "icon": "✨",
+      "easy": "まっすぐ 進む 光。",
+      "en": "beam of light",
+      "kind": "life",
+      "jlpt": "N2",
+      "example": "船から 光線が 出ます。",
+      "exampleEn": "A beam comes out of the ship."
+    },
+    {
+      "id": "seikakusa",
+      "word": "正確さ",
+      "icon": "🎯",
+      "easy": "間違いが どのくらい 少ないか。",
+      "en": "accuracy",
+      "kind": "work",
+      "jlpt": "N3",
+      "example": "速さより 正確さが 大切です。",
+      "exampleEn": "Accuracy matters more than speed."
+    },
+    {
+      "id": "nafuda",
+      "word": "名札",
+      "icon": "🪪",
+      "easy": "名前を 書いて 付ける 札。",
+      "en": "name tag",
+      "kind": "work",
+      "jlpt": "N2",
+      "example": "会社では 名札を 付けます。",
+      "exampleEn": "I wear a name tag at the office."
+    },
+    {
+      "id": "shuutingu",
+      "word": "シューティング",
+      "icon": "🚀",
+      "easy": "ねらって うつ ゲーム。",
+      "en": "shooting game",
+      "kind": "life",
+      "jlpt": "N2",
+      "example": "シューティングは 速さが 大切です。",
+      "exampleEn": "Speed matters in a shooting game."
+    },
+    {
+      "id": "nuku",
+      "word": "抜く",
+      "forms": ["抜けます", "抜きました"],
+      "icon": "🏃",
+      "easy": "前の 人より 先に 行く こと。",
+      "en": "to pass; to beat",
+      "kind": "life",
+      "jlpt": "N3",
+      "example": "友だちの 記録を 抜きました。",
+      "exampleEn": "I beat my friend's record."
     }
   ]
 }

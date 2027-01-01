@@ -1,6 +1,7 @@
 import { useGLTF, useTexture } from "@react-three/drei";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useSearch } from "wouter";
+import junbiJson from "@content/stages/junbi.json";
 import stage1Json from "@content/stages/stage1.json";
 import stage2Json from "@content/stages/stage2.json";
 import stage3Json from "@content/stages/stage3.json";
@@ -91,6 +92,7 @@ import { LoadingCover } from "@/ui/LoadingCover";
 import { SceneLoadBoundary, SceneLoadRecovery } from "@/app/SceneLoadBoundary";
 
 const STAGES: Record<string, StageFile> = {
+  junbi: junbiJson as StageFile,
   stage1: stage1Json as StageFile,
   stage2: stage2Json as StageFile,
   stage3: stage3Json as StageFile,

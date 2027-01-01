@@ -14,7 +14,7 @@ const BASE = import.meta.env.BASE_URL;
 const MATSUI_DRAFT = "img/people/matsui-3d.webp";
 
 function speakerName(who: string, nickname: string): string {
-  if (who === "me") return nickname;
+  if (who === "me") return nickname || t("talk.you");
   return t(`speaker.${who}` as UiKey);
 }
 

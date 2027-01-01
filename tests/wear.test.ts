@@ -113,10 +113,11 @@ describe("ステージごとの 服の 決まり", () => {
   };
 
   it("4月1日（入社の 日）の ステージ・お客さまに 会う 日は スーツ", () => {
+    // stage1 と junbi は 前の 日の 夜から 始まる
     const day1 = fs
       .readdirSync(dir)
       .map((f) => f.replace(".json", ""))
-      .filter((id) => stage(id).day === "04-01" && id !== "stage1");
+      .filter((id) => stage(id).day === "04-01" && id !== "stage1" && id !== "junbi");
     expect(day1.length).toBeGreaterThan(2);
     for (const id of [...day1, "stage3"])
       expect(new Set(wearsOf(id)), id).toEqual(new Set(["suit"]));

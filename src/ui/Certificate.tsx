@@ -1,6 +1,7 @@
 import retired from "@content/cert-retired.json";
 import { useState } from "react";
 import { createPortal } from "react-dom";
+import junbi from "@content/stages/junbi.json";
 import stage1 from "@content/stages/stage1.json";
 import stage2 from "@content/stages/stage2.json";
 import stage3 from "@content/stages/stage3.json";
@@ -75,6 +76,7 @@ import type { InkanSpec } from "@/lib/inkan";
 import { BtnIcon } from "@/ui/BtnIcon";
 import { InkanMark } from "@/ui/InkanMark";
 import { InkanOsu } from "@/ui/InkanOsu";
+import { useJunbi } from "@/lib/junbi/store";
 import { GlossOff } from "@/ui/GlossOff";
 import { seigaiha } from "@/ui/wagara";
 import { RubyText } from "@/ui/RubyText";
@@ -85,6 +87,7 @@ const BASE = import.meta.env.BASE_URL;
 
 /** ステージごとの 修了証の ことば（題・文・きょうの ことば）。 */
 const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; en: string }[] }> = {
+  junbi: { stage: "junbi.certStage", body: "junbi.certBody", words: junbi.words },
   stage1: { stage: "cert.stage", body: "cert.body", words: stage1.words },
   stage2: { stage: "s2t.certStage", body: "s2t.certBody", words: stage2.words },
   stage3: { stage: "s2.certStage", body: "s2.certBody", words: stage3.words },
@@ -238,7 +241,28 @@ const CERT: Record<string, { stage: UiKey; body: UiKey; words: { word: string; e
   },
 };
 function certOf(stageId: string) {
-  return CERT[stageId] ?? CERT.stage1!;
+  const cert = CERT[stageId] ?? CERT.stage1!;
+  // シューティングを しないで 進んだ 人には、した ことだけを 書く
+  if (stageId === "junbi" && junbiMarks().length === 0)
+    return { ...cert, body: "junbi.certBodyLater" as const };
+  return cert;
+}
+
+/** パソコンの 準備の 修了証だけに 出す 成績（docs/design/36_パソコンの準備.md §8）。一番 よい 記録。遊んで いなければ 空。 */
+function junbiMarks(): { label: UiKey; value: string; big?: true }[] {
+  const { best, listen } = useJunbi.getState();
+  return [
+    ...(best
+      ? ([
+          { label: "junbi.certGrade", value: best.grade, big: true },
+          { label: "junbi.accuracy", value: `${best.accuracy}%` },
+          { label: "junbi.speed", value: t("junbi.speedValue", { n: best.speed }) },
+          { label: "junbi.meaning", value: `${best.meaningOk} / ${best.meaningAll}` },
+          { label: "junbi.combo", value: String(best.maxCombo) },
+        ] as const)
+      : []),
+    ...(listen ? [{ label: "junbi.certListen" as const, value: listen.grade }] : []),
+  ];
 }
 
 /** 賞状の 紙の すかし（青海波。とても うすい 金色）。 */
@@ -278,6 +302,7 @@ export function Certificate({
   const [stamping, setStamping] = useState(false);
   const date = dateText(progress?.clearedAt);
   const cert = certOf(stageId);
+  const marks = stageId === "junbi" ? junbiMarks() : [];
 
   const save = async () => {
     setSaving(true);
@@ -397,6 +422,23 @@ export function Certificate({
                 <p className="text-cocoa text-sm leading-[1.8] font-bold">
                   <RubyText text={t(cert.body)} />
                 </p>
+                {marks.length > 0 && (
+                  <dl className="flex flex-wrap justify-center gap-1.5" data-testid="cert-marks">
+                    {marks.map((m) => (
+                      <div
+                        key={m.label}
+                        className={`rounded-[0.8rem] px-3 pt-1 pb-0.5 ${m.big ? "bg-[#ffe38a] text-[#5a3b00]" : "bg-[#e3f2f7] text-[#1d4a5c]"}`}
+                      >
+                        <dt className="text-xs leading-[1.7] font-extrabold">
+                          <RubyText text={t(m.label)} />
+                        </dt>
+                        <dd className="text-lg leading-[1.5] font-black">
+                          <RubyText text={m.value} />
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
               </div>
 
               <div className="rounded-[var(--r-box)] bg-[#f7efe0]/85 px-4 pt-2.5 pb-2 text-center sm:col-span-3">
@@ -576,6 +618,12 @@ async function renderCertificate(o: {
     drawInkan(ctx, o.inkan, Math.min(W - 130, 440 + ctx.measureText(o.name).width + 90), 425, 58);
   drawRuby(ctx, t(cert.stage), 440, 530, { size: 40, color: "#0a6bd6", rubyColor: ruby });
   drawRuby(ctx, t(cert.body), 120, 650, { size: 38, color: ink, rubyColor: ruby });
+  if (o.stageId === "junbi") {
+    const line = junbiMarks()
+      .map((m) => `${t(m.label)} ${m.value}`)
+      .join("　");
+    drawRuby(ctx, line, 440, 590, { size: 27, color: "#7a5414", rubyColor: ruby });
+  }
   drawRuby(ctx, t("cert.words"), 120, 750, { size: 32, color: "#9a7a12", rubyColor: ruby });
   cert.words.forEach((w, i) => {
     const x = 120 + (i % 3) * 440;

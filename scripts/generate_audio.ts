@@ -247,6 +247,24 @@ function collectAllTasks(): AudioTask[] {
     for (const l of ls.script ?? []) add(l.text, l.speaker, 2);
   }
 
+  // Priority 2: パソコンの 準備（打つ 言葉・メッセージ・シューティングの 言葉。docs/design/36_パソコンの準備.md）。
+  // 1字だけの かな（あ・い…）は 作らない（端末の 声が 読む）
+  const junbi = readJson<{
+    check: { text: string }[];
+    rows: { words: { text: string }[] }[];
+    reigai: { words: { text: string }[] }[];
+    chat: { type: string }[];
+    game: { words: Record<string, { word: string }> };
+  }>("content/junbi.json");
+  for (const w of [
+    ...junbi.check.map((c) => c.text),
+    ...junbi.rows.flatMap((r) => r.words.map((w) => w.text)),
+    ...junbi.reigai.flatMap((r) => r.words.map((w) => w.text)),
+    ...junbi.chat.map((c) => c.type),
+    ...Object.values(junbi.game.words).map((w) => w.word),
+  ])
+    add(w, "nexmax", 2);
+
   // Priority 4: ライブラリの まんが（MangaStage.tsx と同じく nameReadings を先に置き換える）
   const mangaDir = join(ROOT, "content/library/manga");
   if (existsSync(mangaDir)) {

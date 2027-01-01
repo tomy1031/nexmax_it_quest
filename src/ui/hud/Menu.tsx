@@ -322,6 +322,7 @@ function WhyShelf({ onOpen, kind }: { onOpen: (id: string) => void; kind: "why" 
 
 /** 修了証の ある ステージ（src/ui/Certificate.tsx の CERT と 同じ 並び。生活の ランチは 食べ物ずかんが 代わり）。 */
 const CERT_SHELF: readonly { id: string; label: UiKey; retired?: boolean }[] = [
+  { id: "junbi", label: "junbi.certStage" },
   { id: "stage1", label: "cert.stage" },
   { id: "stage2", label: "s2t.certStage" },
   { id: "kintai", label: "kintai.certStage", retired: true },
