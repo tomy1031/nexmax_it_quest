@@ -58,7 +58,8 @@ describe("ステージの 並びと 表示（docs/design/05_先生の画面.md �
     const inArea = order.filter((n) => n.area === "request").map((n) => n.save);
     expect(inArea.slice(0, 2)).toEqual([b, a]);
     let prev: unknown = null;
-    for (const n of order.filter((x) => x.road === "work")) {
+    // 前の 日の 準備（warmup）は、道の つながりに 入らない
+    for (const n of order.filter((x) => x.road === "work" && !x.warmup)) {
       expect(n.after).toEqual(prev === null ? null : [prev]);
       if (!n.optionalExperience) prev = n.tab;
     }

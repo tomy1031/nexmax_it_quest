@@ -59,7 +59,7 @@ export const WEEK1_AREAS: ReadonlySet<AreaTheme> = new Set<AreaTheme>(["join"]);
 
 /** 1週目の ステージの id（保存の id と 上級の id）。 */
 export const WEEK1_STAGES: ReadonlySet<string> = new Set(
-  STAGE_ORDER.filter((n) => WEEK1_AREAS.has(n.area)).flatMap((n) =>
+  STAGE_ORDER.filter((n) => WEEK1_AREAS.has(n.area) && !n.warmup).flatMap((n) =>
     n.adv ? [n.save, n.adv] : [n.save],
   ),
 );

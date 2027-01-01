@@ -35,6 +35,7 @@ import {
   type CSSProperties,
 } from "react";
 import { useLocation, useSearch } from "wouter";
+import junbi from "@content/stages/junbi.json";
 import stage1 from "@content/stages/stage1.json";
 import stage2 from "@content/stages/stage2.json";
 import irai from "@content/stages/irai.json";
@@ -163,6 +164,7 @@ const AREA_BG_IMG: Record<AreaTheme, string> = {
 
 /** 各ステージのアイコン画像（public/img/ui/flow/*.webp）。 */
 const STAGE_NODE_IMG: Record<StageTab, string> = {
+  junbi: "laptop",
   1: "station",
   life: "bento",
   nomikai: "toast",
@@ -1664,6 +1666,24 @@ function StageSelectView() {
                 )}
 
                 <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+                  {/* 入社の 前の 日：パソコンの 準備（docs/design/36_パソコンの準備.md） */}
+                  {tab === "junbi" && (
+                    <StageTicketCard
+                      stageNo="junbi"
+                      badgeKey="select.junbi"
+                      stageId="junbi"
+                      stage={junbi}
+                      stops={JUNBI_STOPS}
+                      mascot="guide.webp"
+                      headerBg="bg-[linear-gradient(135deg,#d3ecf6_0%,#eef8fd_55%,#e7e2fb_100%)]"
+                      badgeBg="bg-[#2a6781]"
+                      unlocked={isOpen("junbi")}
+                      onHover={setHoverStart}
+                      go={(section) =>
+                        navigate(section ? `/stage/junbi?from=${section}` : "/stage/junbi")
+                      }
+                    />
+                  )}
                   {tab === 1 && (
                     <article
                       className="game-card pop flex flex-col overflow-hidden rounded-[var(--r-card)]"
@@ -3384,6 +3404,13 @@ const UCHIAWASE_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "memo", key: "uchiawase.stop3" },
 ];
 
+/** パソコンの 準備（docs/design/36_パソコンの準備.md）。 */
+const JUNBI_STOPS: readonly { img: string; key: UiKey }[] = [
+  { img: "laptop", key: "junbi.stop1" },
+  { img: "memo", key: "junbi.stop2" },
+  { img: "idcard", key: "junbi.stop4" },
+  { img: "point", key: "junbi.stop3" },
+];
 const TICKET2_STOPS: readonly { img: string; key: UiKey }[] = [
   { img: "speak", key: "tkt2.stop1" },
   { img: "laptop", key: "tkt2.stop2" },

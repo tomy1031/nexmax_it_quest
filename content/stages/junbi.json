@@ -1,0 +1,127 @@
+{
+  "id": "junbi",
+  "title": "入社の 前の 日：パソコンの 準備",
+  "subtitle": "会社の パソコンで 日本語を 打って、名札を 作ります。",
+  "day": "04-01",
+  "chapters": [
+    { "no": 1, "title": "日本語を 打つ" },
+    { "no": 2, "title": "名前と IT用語" }
+  ],
+  "words": [
+    { "word": "入力", "en": "typing; input" },
+    { "word": "変換", "en": "conversion" },
+    { "word": "例外", "en": "exception" },
+    { "word": "サーバー", "en": "server" },
+    { "word": "データ", "en": "data" },
+    { "word": "エラー", "en": "error" }
+  ],
+  "sections": [
+    {
+      "id": "j01-hako",
+      "chapter": 1,
+      "title": "会社の パソコン",
+      "scene": "home-night",
+      "spawn": "desk",
+      "beats": [
+        { "t": "time-card", "day": -1, "time": "20:00", "note": "入社式の 前の 日" },
+        { "t": "say", "who": "me", "text": "会社から 箱が 来た。" },
+        { "t": "objective", "text": "机の 上の 箱を 開けよう" },
+        { "t": "wait", "event": "click:hako" },
+        { "t": "clear-objective" },
+        { "t": "fx", "id": "hako-open" },
+        { "t": "sfx", "id": "pi" },
+        { "t": "say", "who": "me", "text": "わあ、新しい パソコンだ！" },
+        { "t": "focus", "target": "pc" },
+        { "t": "panel", "id": "junbi", "mode": "kibodo" }
+      ]
+    },
+    {
+      "id": "j02-kana",
+      "chapter": 1,
+      "title": "ローマ字で あかさたな",
+      "scene": "home-night",
+      "spawn": "desk",
+      "beats": [
+        { "t": "focus", "target": "pc" },
+        { "t": "panel", "id": "junbi", "mode": "check" },
+        {
+          "t": "by-var",
+          "var": "junbi-hayai",
+          "set": [{ "t": "jump", "to": "j05-namae" }],
+          "unset": []
+        },
+        { "t": "panel", "id": "junbi", "mode": "kana" },
+        { "t": "say", "who": "me", "text": "よし、あかさたなは できた！" }
+      ]
+    },
+    {
+      "id": "j03-reigai",
+      "chapter": 1,
+      "title": "ローマ字の 例外",
+      "scene": "home-night",
+      "spawn": "desk",
+      "beats": [
+        { "t": "focus", "target": "pc" },
+        { "t": "say", "who": "me", "text": "プログラムにも 例外が あるな。" },
+        { "t": "panel", "id": "junbi", "mode": "reigai" }
+      ]
+    },
+    {
+      "id": "j04-henkan",
+      "chapter": 1,
+      "title": "漢字に 変える",
+      "scene": "home-night",
+      "spawn": "desk",
+      "beats": [
+        { "t": "focus", "target": "pc" },
+        { "t": "panel", "id": "junbi", "mode": "henkan" }
+      ]
+    },
+    {
+      "id": "j05-namae",
+      "chapter": 2,
+      "title": "名札を 作る",
+      "scene": "home-night",
+      "spawn": "desk",
+      "beats": [
+        { "t": "focus", "target": "pc" },
+        { "t": "panel", "id": "junbi", "mode": "namae" },
+        { "t": "say", "who": "me", "text": "私の 名札が できた！" },
+        {
+          "t": "by-var",
+          "var": "junbi-hayai",
+          "set": [{ "t": "jump", "to": "j07-game" }],
+          "unset": []
+        }
+      ]
+    },
+    {
+      "id": "j06-chat",
+      "chapter": 2,
+      "title": "はじめての メッセージ",
+      "scene": "home-night",
+      "spawn": "desk",
+      "beats": [
+        { "t": "focus", "target": "pc" },
+        { "t": "sfx", "id": "pi" },
+        { "t": "say", "who": "me", "text": "ヘンディさんから メッセージだ。" },
+        { "t": "panel", "id": "junbi", "mode": "chat" }
+      ]
+    },
+    {
+      "id": "j07-game",
+      "chapter": 2,
+      "title": "IT用語 シューティング",
+      "scene": "home-night",
+      "spawn": "desk",
+      "beats": [
+        { "t": "focus", "target": "pc" },
+        { "t": "say", "who": "me", "text": "会社の ページに 練習の ゲームが ある。" },
+        { "t": "panel", "id": "junbi", "mode": "game" },
+        { "t": "unfocus" },
+        { "t": "say", "who": "me", "text": "これで 準備は できた。" },
+        { "t": "end" }
+      ]
+    }
+  ]
+}

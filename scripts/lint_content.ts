@@ -78,6 +78,7 @@ import {
   aiShigotoFile,
   codeShigotoFile,
   junbanFile,
+  junbiFile,
   furikaeriFile,
   renrakuFile,
   seiriFile,
@@ -267,6 +268,7 @@ const contentFiles: [string, z.ZodType<unknown>][] = [
   // 1人で 進める 仕事（docs/design/32_1人で進める仕事.md）
   ["content/code-shigoto.json", codeShigotoFile],
   ["content/junban.json", junbanFile],
+  ["content/junbi.json", junbiFile],
   // ウォーターフォールの 時間（docs/design/24_レクチャーの時間.md）
   ["content/taki.json", takiFile],
   ["content/shigoto-chizu.json", shigotoChizuFile],

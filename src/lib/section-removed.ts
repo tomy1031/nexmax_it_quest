@@ -37,6 +37,7 @@ export const REMOVED_SECTIONS: Readonly<Record<string, Readonly<Record<string, s
     "k04-hommachi": "k05-midosuji",
   },
   keihi: { "k04-naosu": "k03-kaku" },
+  junbi: {},
   kenshin: {},
   kisha: {},
   kobe: {},

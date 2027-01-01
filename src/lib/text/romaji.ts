@@ -165,6 +165,13 @@ const TABLE: Readonly<Record<string, string>> = (() => {
   return t;
 })();
 
+/** かな → 打ち方（ローマ字の 練習 src/lib/junbi/typing.ts が 使う。「し」→ si・shi・ci）。 */
+export const ROMAJI_SPELLINGS: ReadonlyMap<string, readonly string[]> = (() => {
+  const m = new Map<string, string[]>();
+  for (const [key, kana] of Object.entries(TABLE)) m.set(kana, [...(m.get(kana) ?? []), key]);
+  return m;
+})();
+
 /** 表の キーの 書き出し（打ちかけの 判定に 使う）。 */
 const PREFIXES: ReadonlySet<string> = (() => {
   const set = new Set<string>();

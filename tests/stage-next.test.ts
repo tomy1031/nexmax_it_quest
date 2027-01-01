@@ -54,7 +54,12 @@ describe("修了証と地図の次の仕事", () => {
 
   it("地図では先生が開けた仕事のエリアを優先する", () => {
     expect(nextRequiredStage({}, { "area-protect": "open" })?.stageId).toBe("security");
-    expect(nextRequiredStage({}, {})?.stageId).toBe("stage1");
+    // 何も 始めて いない 人は、前の 日の 準備から（docs/design/36_パソコンの準備.md §9）
+    expect(nextRequiredStage({}, {})?.stageId).toBe("junbi");
+    expect(nextRequiredStage({ junbi: done }, {})?.stageId).toBe("stage1");
+    expect(nextRequiredStage({ junbi: done }, {}, { afterStageId: "junbi" })?.stageId).toBe(
+      "stage1",
+    );
   });
 
   it("まだ終わっていないステージの修了証や仕事をすべて終えた場合は直行を出さない", () => {

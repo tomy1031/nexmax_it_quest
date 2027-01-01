@@ -133,7 +133,8 @@ export class StageRunner {
     // （「最初から」で定期券が残り、券売機で チャージしか えらべなかった。tomy さん 2026-11-23）
     if (index === 0) {
       resetStageScore(stage.id);
-      if (!isOptionalStageExperience(stage.id)) useGame.getState().resetRun();
+      // 前の 日の 準備（junbi）を もう一度 遊んでも、とちゅうの ステージの 持ち物は 消さない
+      if (!isOptionalStageExperience(stage.id) && stage.id !== "junbi") useGame.getState().resetRun();
       if (useGame.getState().stages[stage.id]?.skippedExperiences?.length)
         useGame.getState().setSkippedExperiences(stage.id, []);
     }

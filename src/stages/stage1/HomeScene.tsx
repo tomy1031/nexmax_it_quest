@@ -519,7 +519,13 @@ export function HomeScene({
       {/* 体温計（病院の ステージだけ。ベッドの 横の 台の 目覚ましの 手前） */}
       {stageId === "byoin" && <Thermometer focus={focus} />}
 
-      <Interactable id="pc" approach={[-0.3, -1.1]} marker={[-0.3, 1.15, -2.45]}>
+      {stageId === "junbi" && <PcBox />}
+      <Interactable
+        id="pc"
+        approach={[-0.3, -1.1]}
+        marker={[-0.3, 1.15, -2.45]}
+        disabled={stageId === "junbi"}
+      >
         <Prop url="home/laptop" position={[-0.3, 0.72, -2.45]} />
         <LaptopScreen
           position={[-0.3, 0.72, -2.45]}
@@ -562,6 +568,52 @@ export function HomeScene({
       </Interactable>
       <Ready />
     </>
+  );
+}
+
+/**
+ * 会社から 来た 箱（ステージ「パソコンの 準備」。docs/design/36_パソコンの準備.md §2）。
+ * はじめは 机の 上で パソコンを かくして いる。押すと（fx hako-open）、ふたの あいた 箱が 床に 移り、パソコンが 出る。
+ */
+function PcBox() {
+  const [open, setOpen] = useState(() => usePlay.getState().sectionId !== "j01-hako");
+  useEffect(() => onFx((id) => id === "hako-open" && setOpen(true)), []);
+  const closed = useMemo(
+    () =>
+      merge([
+        block(0.62, 0.3, 0.46, "#c99a62"),
+        box(0.62, 0.004, 0.09, "#f3e3bd", { pos: [0, 0.302, 0] }),
+        box(0.09, 0.12, 0.004, "#f3e3bd", { pos: [0, 0.24, 0.232] }),
+        box(0.2, 0.1, 0.004, "#2a6781", { pos: [-0.18, 0.12, 0.232] }),
+      ]),
+    [],
+  );
+  const opened = useMemo(
+    () =>
+      merge([
+        box(0.62, 0.02, 0.46, "#b98a54", { pos: [0, 0.01, 0] }),
+        box(0.02, 0.3, 0.46, "#c99a62", { pos: [-0.3, 0.15, 0] }),
+        box(0.02, 0.3, 0.46, "#c99a62", { pos: [0.3, 0.15, 0] }),
+        box(0.62, 0.3, 0.02, "#c99a62", { pos: [0, 0.15, -0.22] }),
+        box(0.62, 0.3, 0.02, "#c99a62", { pos: [0, 0.15, 0.22] }),
+        box(0.2, 0.1, 0.004, "#2a6781", { pos: [-0.18, 0.14, 0.233] }),
+        box(0.56, 0.05, 0.4, "#e9eef0", { pos: [0, 0.06, 0] }),
+      ]),
+    [],
+  );
+  useEffect(
+    () => () => {
+      closed.dispose();
+      opened.dispose();
+    },
+    [closed, opened],
+  );
+  if (open)
+    return <mesh geometry={opened} material={FLAT} position={[0.1, 0, -1.72]} rotation-y={0.35} />;
+  return (
+    <Interactable id="hako" approach={[-0.3, -1.1]} marker={[-0.3, 1.35, -2.35]}>
+      <mesh geometry={closed} material={FLAT} position={[-0.3, 0.73, -2.4]} />
+    </Interactable>
   );
 }
 

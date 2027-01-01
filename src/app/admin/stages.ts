@@ -1,4 +1,5 @@
 import ameJson from "@content/stages/ame.json";
+import junbiJson from "@content/stages/junbi.json";
 import konbiniJson from "@content/stages/konbini.json";
 import kaerimichiJson from "@content/stages/kaerimichi.json";
 import lunchAdvJson from "@content/stages/lunch-adv.json";
@@ -82,6 +83,7 @@ export interface StageInfo {
 
 /** 保存の id → 台本（上級も 入れる）。 */
 const FILES: Record<string, unknown> = {
+  junbi: junbiJson,
   stage1: stage1Json,
   stage2: stage2Json,
   stage3: stage3Json,

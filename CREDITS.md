@@ -8,6 +8,7 @@
 人（自分・まわりの人）の体・服・髪型は、このリポジトリのプログラムの式で作る（下の「そのほか」）。
 
 - Acoustic Planter Divider by Polyfork (https://polyfork.dev/asset/acoustic-planter-divider-3e9130), CC BY 4.0
+- Agile Starfighter by Polyfork (https://polyfork.dev/asset/agile-starfighter-89805f), CC BY 4.0
 - Air-Con Unit by Polyfork (https://polyfork.dev/asset/air-con-unit-9fadc2), CC BY 4.0
 - Apartment Block by Polyfork (https://polyfork.dev/asset/apartment-block-6445af), CC BY 4.0
 - Area Rug by Polyfork (https://polyfork.dev/asset/area-rug-5c56e2), CC BY 4.0
@@ -62,11 +63,13 @@
 - Illuminated Exit Sign by Polyfork (https://polyfork.dev/asset/illuminated-exit-sign-23becd), CC BY 4.0
 - Kei Van by Polyfork (https://polyfork.dev/asset/kei-van-211ed5), CC BY 4.0
 - Laptop by Polyfork (https://polyfork.dev/asset/laptop-e775ba), CC BY 4.0
+- Large Asteroid by Polyfork (https://polyfork.dev/asset/large-asteroid-391721), CC BY 4.0
 - Laundry Basket by Polyfork (https://polyfork.dev/asset/laundry-basket-16ed8e), CC BY 4.0
 - Locker Bank by Polyfork (https://polyfork.dev/asset/locker-bank-1784b8), CC BY 4.0
 - Locker Bank by Polyfork (https://polyfork.dev/asset/locker-bank-cdcd9d), CC BY 4.0
 - Manhole Cover by Polyfork (https://polyfork.dev/asset/manhole-cover-137569), CC BY 4.0
 - Market Stall by Polyfork (https://polyfork.dev/asset/market-stall-94937d), CC BY 4.0
+- Medium Asteroid by Polyfork (https://polyfork.dev/asset/medium-asteroid-ba674f), CC BY 4.0
 - Meeting Chair by Polyfork (https://polyfork.dev/asset/meeting-chair-731ce0), CC BY 4.0
 - Meeting Room Display by Polyfork (https://polyfork.dev/asset/meeting-room-display-fddfc3), CC BY 4.0
 - Meter Box by Polyfork (https://polyfork.dev/asset/meter-box-1e6e42), CC BY 4.0
@@ -94,6 +97,7 @@
 - Serving Tray by Polyfork (https://polyfork.dev/asset/serving-tray-a1cf27), CC BY 4.0
 - Sidewalk Bollard by Polyfork (https://polyfork.dev/asset/sidewalk-bollard-c2567e), CC BY 4.0
 - Sit-Stand Desk by Polyfork (https://polyfork.dev/asset/sit-stand-desk-3ff7b8), CC BY 4.0
+- Small Asteroid by Polyfork (https://polyfork.dev/asset/small-asteroid-7fc86a), CC BY 4.0
 - Small Server Rack by Polyfork (https://polyfork.dev/asset/small-server-rack-8ae0a4), CC BY 4.0
 - Sofa by Polyfork (https://polyfork.dev/asset/sofa-9c0e7e), CC BY 4.0
 - Speakerphone Puck by Polyfork (https://polyfork.dev/asset/speakerphone-puck-e3eb0d), CC BY 4.0
@@ -132,8 +136,8 @@
 
 - ネクマックス 3D モデル（public/models/nexmax/nexmax.glb）: https://github.com/tomy1031/lab/tree/97c6823/yokohama-roll/nexmax — ネクストメイクのキャラクター。持ち主（tomy さん）の lab リポジトリの「ハマころ！」のモデルを、持ち主の指示（2026-11-22）で使う。
 - アバターの部品（体・服・髪型・顔・かざり）: src/three/avatar/ — このリポジトリで作った。プログラムの式で形と模様を作る。ほかの作品のモデルや絵は使っていない。前に使っていた public/models/avatar/avatar.glb も、このリポジトリで作った物（tools/blender/build_avatar.py。ブレンダー 4.2。今のアプリは読まない）。
-- ライブラリの本の表紙（public/library/covers/_.webp）と本だな・開いた本・ゲームコーナー・読みものの飾り絵（public/img/ui/lib-_.webp）: nanobanana 3（Gemini の画像生成）で作った（docs/gemini/ライブラリの見た目の相談.md）。キャラクターの見た目は academy の基準の絵を参照している。
-- ステージ選択のエリア別背景（public/img/ui/bg-area-_.webp）・エリア5アイコン（area-kurashi.webp）・ステージ台座（stage-pad.webp）・9-slice ゲームボタンとカード枠（btn-_.webp・ui-panel-frame.webp）・メニューと状態アイコン（icon-*.webp）: nanobanana（Gemini の画像生成）で作った。
+- ライブラリの本の表紙（public/library/covers/*.webp）と本だな・開いた本・ゲームコーナー・読みものの飾り絵（public/img/ui/lib-*.webp）: nanobanana 3（Gemini の画像生成）で作った（docs/gemini/ライブラリの見た目の相談.md）。キャラクターの見た目は academy の基準の絵を参照している。
+- ステージ選択のエリア別背景（public/img/ui/bg-area-*.webp）・エリア5アイコン（area-kurashi.webp）・ステージ台座（stage-pad.webp）・9-slice ゲームボタンとカード枠（btn-*.webp・ui-panel-frame.webp）・メニューと状態アイコン（icon-*.webp）: nanobanana（Gemini の画像生成）で作った。
 - オープニングの動画（public/video/opening.mp4）の音楽: 「Romantic Inspiration」（FreePD.com、CC0 1.0）— https://archive.org/details/freepd 。90秒に編集して使う。
 - 町の名前のロゴ（public/img/story/title-city.webp）の書体: Kaisei Decol（The Kaisei Project Authors、SIL Open Font License 1.1）— https://github.com/google/fonts/tree/main/ofl/kaiseidecol
 - オープニングの動画（public/video/opening.mp4）の光のにじみと色: postprocessing（Raoul van Rüschen、Zlib License）— https://github.com/pmndrs/postprocessing 。動画を作る時だけ使う。学生が開く画面には入れていない。

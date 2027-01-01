@@ -135,8 +135,9 @@ export function App() {
             </NeedExperience>
           </Route>
           <Route path="/stage/:id">
+            {/* パソコンの 準備の 中で 名前を 入れるので、このステージだけは 名前が 無くても 始められる */}
             {(params) => (
-              <NeedExperience setup>
+              <NeedExperience setup={params.id !== "junbi"}>
                 <StageScreen stageId={params.id} />
               </NeedExperience>
             )}

@@ -332,6 +332,8 @@ export const panelId = z.enum([
   "taki",
   /** 先輩が 貸して くれる まんが（mode は content/manga-kashi.json の items の id。読む → 最後の コマを 書く → くらべる → つづき。docs/design/24_レクチャーの時間.md §10）。 */
   "manga",
+  /** パソコンの 準備（mode: kibodo = 日本語の 入力を 入れる・check = 腕だめし・kana = あかさたな・reigai = 例外・henkan = 漢字に 変える・namae = 名札と チャットの 名前・chat = 仕事の 文・game = IT 用語の シューティング。content/junbi.json。docs/design/36_パソコンの準備.md）。 */
+  "junbi",
   /** 印鑑（mode: chumon = 注文書・kakunin = 字を 確かめる・osu = 紙に 押す・yubin = 郵便の 受け取り。docs/design/27_買い物と印鑑.md §4）。 */
   "inkan",
 ]);
@@ -7025,3 +7027,88 @@ export const junbanFile = z.object({
   $comment: z.string().optional(),
   tasks: z.array(junbanTask).min(1),
 });
+
+// ── content/junbi.json（docs/design/36_パソコンの準備.md） ──
+
+/** 打つ 言葉。kana は 読みが ふりがなの データから 決まらない ときだけ 書く。 */
+const typeWord = z.object({
+  text: learnerText,
+  kana: z
+    .string()
+    .regex(/^[ぁ-んー]+$/)
+    .optional(),
+  en: z.string().min(1),
+});
+export type TypeWord = z.infer<typeof typeWord>;
+const junbiSteps = z.array(learnerText).min(3).max(5);
+export const junbiFile = z.object({
+  $comment: z.string().optional(),
+  card: learnerText,
+  steps: z.object({ win: junbiSteps, mac: junbiSteps, ipad: junbiSteps }),
+  check: z.array(typeWord).length(3),
+  rows: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z]$/),
+        kana: z.string().regex(/^[あ-ん]{2,5}$/),
+        note: learnerText.optional(),
+        ask: learnerText.optional(),
+        words: z.array(typeWord).min(1).max(2),
+      }),
+    )
+    .length(10),
+  reigai: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[a-z]+$/),
+        title: learnerText,
+        rule: learnerText,
+        demo: z.array(z.string().regex(/^[ぁ-んー]+$/)).min(1),
+        words: z.array(typeWord).min(1).max(2),
+      }),
+    )
+    .length(5),
+  henkan: z
+    .array(
+      z.object({
+        kana: z.string().regex(/^[ぁ-んー]+$/),
+        to: learnerText,
+        others: z.array(z.string().min(1)).min(1),
+        en: z.string().min(1),
+      }),
+    )
+    .min(2),
+  chat: z
+    .array(
+      z.object({ from: learnerText, type: learnerText, en: z.string().min(1), reply: learnerText }),
+    )
+    .min(2),
+  /** ローマ字の 表の ふせん（「_」は あいて いる 所）。 */
+  table: z.array(z.string().regex(/^[ぁ-ん_]{5}$/)).length(15),
+  small: z.array(z.string().regex(/^[ぁ-んー]{1,2}$/)).min(1),
+  game: z.object({
+    /** 辞書（content/words.json・dict.json）と 同じ id と 言葉（tests/junbi.test.ts が 確かめる）。 */
+    words: z.record(
+      z.string(),
+      z.object({
+        word: z.string().regex(/^[ァ-ヶー]+$/),
+        en: z.string().min(1),
+        icon: z.string(),
+        img: z.string().optional(),
+      }),
+    ),
+    levels: z
+      .array(
+        z.object({
+          title: learnerText,
+          words: z.array(z.string()).min(3),
+          rocks: z.number().int().min(1).max(3),
+          listen: z.array(z.string()).optional(),
+        }),
+      )
+      .min(2),
+    boss: z.array(z.string()).min(2),
+    records: z.array(z.object({ who: speakerId, score: z.number().int().positive() })).min(3),
+  }),
+});
+export type JunbiFile = z.infer<typeof junbiFile>;
