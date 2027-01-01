@@ -84,6 +84,11 @@ describe("3D の 町の 建物の 並べ方（07 の E2・10 複数エリア）"
     ];
     expect(isAreasNight(areas(true, false))).toBe(false);
     expect(isAreasNight(areas(true, true))).toBe(true);
+    // 数えない 所（パソコンの 準備）が まだでも、夜に なる。数えない 所だけでは ならない
+    const extra = { ...spot(false), free: true };
+    const [join] = areas(true, true);
+    expect(isAreasNight([{ ...join!, spots: [extra, ...join!.spots] }])).toBe(true);
+    expect(isAreasNight([{ ...join!, spots: [extra] }])).toBe(false);
     expect(areaProgress(areas(true, false)[0]!)).toEqual({ done: 1, total: 2 });
   });
 });

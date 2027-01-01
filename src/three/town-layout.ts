@@ -32,6 +32,8 @@ export type TownSpot<Id extends string | number> = {
   /** 店で 見つけた ことばの 数（07 の D5）。店で ない 建物は 無し。 */
   words?: { found: number; total: number };
   /** 提灯（居酒屋）。 */
+  /** 夜の ごほうびに 数えない 所（パソコンの 準備。前から いる 学生の 夜の 町を、昼に もどさない）。 */
+  free?: boolean;
   lanterns?: boolean;
 };
 
@@ -208,7 +210,7 @@ export function isTownNight(rows: readonly TownRow<string | number>[]): boolean 
 
 /** エリア 全体で 全部 クリアしたか（夜の ごほうび）。 */
 export function isAreasNight(areas: readonly TownArea<string | number>[]): boolean {
-  const spots = areas.flatMap((a) => a.spots);
+  const spots = areas.flatMap((a) => a.spots).filter((s) => !s.free);
   return spots.length > 0 && spots.every((s) => s.cleared);
 }
 
