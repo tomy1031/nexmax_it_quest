@@ -605,6 +605,7 @@ function StageSelectView() {
         ...(s.node.words ? { words: shopWords(s.node.save) } : {}),
         ...(s.node.adv ? { adv: { cleared: Boolean(savedStages[s.node.adv]?.cleared) } } : {}),
         ...(s.node.lanterns ? { lanterns: true } : {}),
+        ...(s.node.warmup ? { free: true } : {}),
       })),
   }));
 
