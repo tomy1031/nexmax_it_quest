@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { enterPlanetArea, passWordPreview } from "./helpers";
+import { enterPlanetArea } from "./helpers";
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -134,11 +134,12 @@ test("縦画面でタイトルからステージ選択を経て仕事を開き�
   stage.resume();
   await expect(page.getByTestId("world")).toBeVisible({ timeout: 45_000 });
   await ready(page);
-  // ステージ1 の 最初（前の 日の 夜）は、日付と 時間の 札の あとに 言葉の 予告が 出る
+  // はじめての 仕事（パソコンの 準備）は、日付と 時間の 札の あとに セリフ → やる ことが 出る
   await page.getByTestId("time-card-next").click({ timeout: 45_000 });
-  await expect(page.getByTestId("word-preview-go")).toBeVisible({ timeout: 45_000 });
-  await passWordPreview(page);
-  await expect(page.getByTestId("word-preview")).toHaveCount(0);
+  await expect(page.getByTestId("dialogue")).toBeVisible({ timeout: 45_000 });
+  await page.getByTestId("dialogue-next").click();
+  await expect(page.getByTestId("objective")).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByTestId("loading-meter")).toHaveCount(0);
 });
 
 test("先生が止めた場面ではメーターが「今日はここまで」をふさがない", async ({ page }) => {
