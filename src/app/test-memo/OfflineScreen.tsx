@@ -328,6 +328,11 @@ async function writeAll(
   return bad;
 }
 
+function markSaved(ids: readonly string[]): void {
+  const savedAt = Date.now();
+  for (const id of ids) void patchMemo(id, { savedAt });
+}
+
 function MemoList() {
   const { list, loaded, failed } = useMemos();
   const offline = useAuth((s) => s.offline);
@@ -395,7 +400,7 @@ function MemoList() {
       a.download = m.file.name;
       a.click();
     }
-    if (m.kind === "review") for (const id of m.ids) void patchMemo(id, { savedAt: Date.now() });
+    if (m.kind === "review") markSaved(m.ids);
   };
 
   return (
