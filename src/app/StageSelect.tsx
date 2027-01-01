@@ -246,14 +246,14 @@ function stagePathCoords(count: number): { x: number; y: number }[] {
       { x: 83, y: 48 },
     ],
     5: [
-      { x: 30, y: 72 },
+      { x: 30, y: 65 },
       { x: 44, y: 51 },
       { x: 58, y: 69 },
       { x: 72, y: 48 },
       { x: 86, y: 62 },
     ],
     6: [
-      { x: 28, y: 73 },
+      { x: 28, y: 65 },
       { x: 41, y: 49 },
       { x: 53, y: 71 },
       { x: 65, y: 47 },
