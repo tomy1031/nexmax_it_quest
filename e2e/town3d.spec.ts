@@ -203,8 +203,8 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await expect(page.getByTestId("stage-select-screen")).toBeVisible({ timeout: 15000 });
   await expect(page.getByTestId("area-bg-image")).toBeVisible();
   await expect(page.getByTestId("stage-path-map")).toBeVisible();
-  // エリア1（入社の 日。4けん）
-  expect(await areaSpotIds(page)).toEqual(["1", "life", "2", "konbini"]);
+  // エリア1（入社の 日。5けん。2027-01-01 に「パソコンの 準備」を いちばん 前に 足した）
+  expect(await areaSpotIds(page)).toEqual(["junbi", "1", "life", "2", "konbini"]);
   // 次に 遊ぶ ステージ（バグ探し）だけが 光り、はじめから 選ばれて いる
   await expect(page.locator('[data-next="true"][data-testid^="area-tab-"]')).toHaveCount(1);
   await expect(page.getByTestId("area-tab-join")).toHaveAttribute("data-next", "true");
@@ -358,7 +358,7 @@ test("3D 大阪球体マップを回してエリアを選び、ステージ選�
   await expect(page.getByTestId("town-map")).toBeVisible();
   await page.getByTestId("list-stage-tab-life").click();
   await expect(page.getByTestId("stage-card-life")).toBeVisible();
-  expect(await areaSpotIds(page)).toEqual(["1", "life", "2", "konbini"]);
+  expect(await areaSpotIds(page)).toEqual(["junbi", "1", "life", "2", "konbini"]);
 
   // 5. 「エリア選択にもどる」で 3D 球体マップに戻る
   await page.getByTestId("back-to-areas").click();
