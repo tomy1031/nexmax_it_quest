@@ -112,6 +112,19 @@ describe("シューティング", () => {
     for (const id of used) expect(J.game.words[id], id).toBeTruthy();
   });
 
+  it("段が 上がる ほど、言葉が 少しずつ 長く なる（字を 見て 打つ 言葉。長すぎない）", () => {
+    const stages = [
+      ...J.game.levels.map((l) => l.words.filter((id) => !l.listen?.includes(id))),
+      J.game.boss,
+    ].map((ids) => ids.map((id) => typingKana(J.game.words[id]!.word).length));
+    const mean = stages.map((n) => n.reduce((a, b) => a + b, 0) / n.length);
+    for (let i = 1; i < mean.length; i += 1) expect(mean[i]! - mean[i - 1]!).toBeGreaterThan(0.5);
+    expect(Math.max(...stages.flat())).toBeLessThanOrEqual(7);
+    // 大きい 岩は、後の もの ほど 長い
+    const boss = stages.at(-1)!;
+    expect(boss).toEqual([...boss].sort((a, b) => a - b));
+  });
+
   /** 1つずつ 打って 答える 人。wrong = 1回だけ 違う 意味を 選ぶ。 */
   const play = (o: { listenOnly?: boolean; wrong?: boolean; idle?: boolean }) => {
     const seen: GameEvent[] = [];

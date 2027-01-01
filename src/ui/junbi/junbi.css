@@ -373,3 +373,403 @@
     grid-row: 1 / 4;
   }
 }
+
+/* 段が 上がる ときの 大きい 字 */
+.sg-banner {
+  display: grid;
+  justify-items: center;
+  padding-block: 0.6rem 0.4rem;
+  background: linear-gradient(90deg, transparent, rgb(20 20 70 / 0.72) 25% 75%, transparent);
+  animation: sg-banner 1.9s ease-out both;
+}
+.sg-banner[data-boss] {
+  animation-duration: 2.5s;
+}
+.sg-banner::before,
+.sg-banner::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 0.2rem;
+  background: linear-gradient(90deg, transparent, #6fe9ff 30%, #fff 50%, #ff9ad5 70%, transparent);
+  box-shadow: 0 0 1rem rgb(111 233 255 / 0.8);
+  animation: sg-line 0.45s ease-out backwards;
+}
+.sg-banner::before {
+  top: 0;
+}
+.sg-banner::after {
+  bottom: 0;
+}
+.sg-banner[data-boss]::before,
+.sg-banner[data-boss]::after {
+  background: linear-gradient(90deg, transparent, #ffab72 30%, #fff 50%, #ffab72 70%, transparent);
+  box-shadow: 0 0 1rem rgb(255 171 114 / 0.8);
+}
+.sg-up {
+  display: flex;
+  font-size: clamp(2rem, min(5.6vw, 11vh), 4.6rem);
+  font-weight: 900;
+  line-height: 1.25;
+  transform: skewX(-7deg);
+}
+.sg-banner-text {
+  color: #fff;
+  font-size: clamp(1.4rem, min(3.4vw, 7vh), 2.7rem);
+  font-weight: 900;
+  line-height: 1.8;
+  text-align: center;
+  text-shadow: 0 3px 16px rgb(20 20 60 / 0.95);
+}
+@keyframes sg-banner {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  84% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes sg-line {
+  0% {
+    transform: scaleX(0);
+  }
+}
+
+/* シューティングの はじめの 画面（GameTitle） */
+.st-screen {
+  background:
+    radial-gradient(60% 55% at 78% 30%, #6a5fc0, transparent),
+    radial-gradient(50% 50% at 15% 85%, #14607f, transparent), linear-gradient(#171a48, #2c2a72);
+}
+/* 左の 字の うしろだけ 少し 暗く して、読みやすく する */
+.st-shade {
+  background:
+    linear-gradient(90deg, rgb(14 15 52 / 0.72), rgb(14 15 52 / 0.35) 42%, transparent 66%),
+    linear-gradient(0deg, rgb(14 15 52 / 0.7), transparent 34%);
+  pointer-events: none;
+}
+.st-body {
+  top: var(--hud-bar);
+  display: grid;
+  grid-template: "main score" 1fr "how how" auto / minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 0.75rem 1rem;
+  overflow-x: hidden;
+  padding: 0.25rem clamp(0.8rem, 3.2vw, 3.2rem) 0.9rem;
+  transition: opacity 0.35s;
+}
+[data-go] > .st-body,
+[data-go] > .st-shade {
+  opacity: 0;
+  pointer-events: none;
+}
+.st-main {
+  grid-area: main;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(0.35rem, 1.5vh, 0.9rem);
+  min-width: 0;
+}
+.st-page {
+  border-radius: 99rem;
+  background: rgb(255 255 255 / 0.14);
+  padding: 0.35rem 1rem 0.15rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.st-logo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-weight: 900;
+  line-height: 1;
+  transform: skewX(-7deg);
+  transform-origin: 0 100%;
+  padding-bottom: clamp(0.7rem, 1.6vw, 1.3rem);
+}
+.st-logo-small {
+  font-size: clamp(1.7rem, min(4vw, 7.4vh), 3.4rem);
+  line-height: 1.55;
+  letter-spacing: 0.06em;
+  color: #fff;
+  text-shadow:
+    0 0.06em 0 #1d5fa8,
+    0 0.12em 0 #17366f,
+    0 0 0.7em rgb(111 233 255 / 0.9);
+}
+.st-logo-big {
+  display: flex;
+  font-size: clamp(2.7rem, min(8.1vw, 15vh), 7.4rem);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.st-char {
+  position: relative;
+  display: block;
+  isolation: isolate;
+  animation: st-char 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+}
+/* うしろの 字 = 厚み と 光 */
+.st-char::before {
+  content: attr(data-c);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: #ff7a3d;
+  -webkit-text-stroke: 0.07em #fff7df;
+  paint-order: stroke fill;
+  text-shadow:
+    0.015em 0.05em 0 #d9488a,
+    0.03em 0.09em 0 #9c2f8f,
+    0.045em 0.13em 0 #5f2489,
+    0.06em 0.17em 0 #2f1a66,
+    0 0 0.55em rgb(255 150 90 / 0.75);
+}
+.st-char i {
+  display: block;
+  font-style: normal;
+  color: transparent;
+  background:
+    linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 0.95) 50%, transparent 58%) 130% 0 /
+      300% 100% no-repeat,
+    linear-gradient(#fff6c2 12%, #ffd34d 42%, #ff9a3c 56%, #ff5e62 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: st-shine 5s ease-in-out infinite;
+}
+.st-beam {
+  position: absolute;
+  left: -0.5rem;
+  right: -2%;
+  bottom: 0;
+  height: 0.34rem;
+  border-radius: 1rem;
+  background: linear-gradient(90deg, #6fe9ff, #fff 30%, #ff9ad5 75%, transparent);
+  box-shadow: 0 0 1.1rem rgb(111 233 255 / 0.9);
+  transform-origin: 0 50%;
+  animation: st-beam 0.5s ease-out 0.65s backwards;
+}
+.st-sub {
+  font-size: clamp(1.05rem, 1.7vw, 1.45rem);
+  font-weight: 900;
+  line-height: 1.8;
+  text-shadow: 0 2px 8px rgb(14 15 52 / 0.9);
+}
+.st-menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.st-go {
+  padding-inline: 3.2rem;
+  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+  position: relative;
+}
+/* 光の 輪だけが 動く（ボタンは 動かさない。押しやすい） */
+.st-go::after {
+  content: "";
+  position: absolute;
+  inset: -0.35rem;
+  border-radius: inherit;
+  box-shadow:
+    0 0 0 0.16rem rgb(160 255 214 / 0.9),
+    0 0 1.6rem 0.3rem rgb(111 255 200 / 0.7);
+  pointer-events: none;
+  animation: st-go 1.8s ease-in-out infinite;
+}
+.st-enter {
+  display: none;
+  font-weight: 700;
+  text-shadow: 0 2px 8px rgb(14 15 52 / 0.9);
+}
+@media (hover: hover) and (pointer: fine) {
+  .st-enter {
+    display: block;
+  }
+}
+.st-more {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.st-score {
+  grid-area: score;
+  justify-self: end;
+  align-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.7rem;
+  border-radius: 1.2rem;
+  background: rgb(20 20 62 / 0.72);
+  box-shadow: inset 0 0 0 0.12rem rgb(255 211 77 / 0.55);
+  padding: 0.4rem 1.1rem 0.25rem;
+  font-weight: 900;
+}
+.st-how {
+  grid-area: how;
+}
+.st-how ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.st-how li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  border-radius: 1.1rem;
+  background: rgb(20 20 62 / 0.72);
+  box-shadow: inset 0 0 0 0.1rem rgb(111 233 255 / 0.35);
+  padding: 0.5rem 0.9rem 0.3rem;
+  font-weight: 700;
+  line-height: 1.8;
+}
+.st-how p {
+  padding-top: 0.45rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.8;
+  text-shadow: 0 1px 6px rgb(14 15 52 / 0.95);
+}
+@keyframes st-char {
+  0% {
+    opacity: 0;
+    transform: translate(18vw, -12vh) scale(3.2);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes st-shine {
+  0%,
+  55% {
+    background-position:
+      130% 0,
+      0 0;
+  }
+  80%,
+  100% {
+    background-position:
+      -40% 0,
+      0 0;
+  }
+}
+@keyframes st-beam {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+@keyframes st-go {
+  50% {
+    opacity: 0.25;
+  }
+}
+/* たて長（スマホ・iPad）: 上に 題、まん中に 船、下に ボタン */
+@media (max-aspect-ratio: 1/1) {
+  .st-shade {
+    background:
+      linear-gradient(180deg, rgb(14 15 52 / 0.6), transparent 42%),
+      linear-gradient(0deg, rgb(14 15 52 / 0.8), transparent 50%);
+  }
+  .st-body {
+    grid-template: "score" auto "main" 1fr "how" auto / minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  .st-score {
+    justify-self: center;
+  }
+  .st-main {
+    align-self: stretch;
+    align-items: center;
+  }
+  .st-page {
+    display: none;
+  }
+  .st-logo {
+    align-items: center;
+  }
+  .st-logo-big {
+    font-size: clamp(2.4rem, 12.4vw, 7rem);
+  }
+  .st-menu {
+    margin-top: auto;
+    padding-top: clamp(4rem, 24vh - 4.5rem, 20rem);
+    justify-content: center;
+  }
+  .st-more {
+    justify-content: center;
+  }
+}
+@media (max-width: 560px) {
+  .st-more {
+    gap: 0.4rem;
+  }
+  .st-more .btn {
+    padding-inline: 0.9rem;
+    font-size: 0.95rem;
+  }
+  .st-how ol {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+  .st-how li {
+    padding: 0.35rem 0.8rem 0.15rem;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .st-page,
+  .st-sub,
+  .st-enter {
+    display: none;
+  }
+  .st-body {
+    grid-template: "main" 1fr "how" auto / minmax(0, 1fr);
+    gap: 0.4rem;
+    padding-bottom: 0.4rem;
+  }
+  .st-score {
+    position: absolute;
+    top: 0.2rem;
+    right: 1rem;
+  }
+  .st-go {
+    padding-inline: 2rem;
+  }
+  .st-more {
+    flex-basis: auto;
+    gap: 0.5rem;
+  }
+  .st-more .btn {
+    padding-inline: 0.9rem;
+    font-size: 0.95rem;
+  }
+  .st-how p {
+    padding-top: 0.1rem;
+    font-size: 0.75rem;
+  }
+  .st-how li {
+    font-size: 0.8rem;
+    padding: 0.25rem 0.7rem 0.1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-char,
+  .st-char i,
+  .st-beam,
+  .sg-banner,
+  .sg-banner::before,
+  .sg-banner::after,
+  .st-go::after {
+    animation: none;
+  }
+}

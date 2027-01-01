@@ -54,7 +54,12 @@ export default function GamePlay({
   const sound = useRef<GameSound | null>(null);
   const [, redraw] = useState(0);
   const draw = useCallback(() => redraw((n) => n + 1), []);
-  const [banner, setBanner] = useState<{ text: string; boss: boolean; n: number } | null>(null);
+  const [banner, setBanner] = useState<{
+    text: string;
+    boss: boolean;
+    up: boolean;
+    n: number;
+  } | null>(null);
   const [pops, setPops] = useState<Pop[]>([]);
   const [note, setNote] = useState<{ word: GameWord; n: number } | null>(null);
   const [flash, setFlash] = useState<{ key: string; ok: boolean; n: number } | null>(null);
@@ -176,6 +181,7 @@ export default function GamePlay({
           setBanner({
             text: listenOnly && !e.boss ? t("junbi.listenLevel", { n: e.level + 1 }) : text,
             boss: e.boss,
+            up: e.level > 0,
             n: id,
           });
           window.setTimeout(() => setBanner((x) => (x?.n === id ? null : x)), e.boss ? 2500 : 1900);
@@ -410,13 +416,30 @@ export default function GamePlay({
         </div>
 
         {banner && (
-          <p
+          <div
             key={banner.n}
-            className="pop pointer-events-none absolute inset-x-0 top-[32%] z-[70] text-center text-4xl leading-[1.8] font-black text-white [text-shadow:0_3px_16px_rgba(20,20,60,.95)] sm:text-5xl"
+            className="sg-banner pointer-events-none absolute inset-x-0 top-[27%] z-[70]"
+            data-boss={banner.boss || undefined}
             data-testid="sg-banner"
           >
-            <RubyText text={banner.text} />
-          </p>
+            {banner.up && (
+              <p className="sg-up">
+                {[...t("junbi.levelUp")].map((c, i) => (
+                  <span
+                    key={i}
+                    className="st-char"
+                    data-c={c}
+                    style={{ animationDelay: `${i * 35}ms` }}
+                  >
+                    <i>{c}</i>
+                  </span>
+                ))}
+              </p>
+            )}
+            <p className="sg-banner-text">
+              <RubyText text={banner.text} />
+            </p>
+          </div>
         )}
         {g?.phase === "end" && (
           <p className="sg-late pointer-events-none absolute inset-x-0 top-[32%] z-[70] text-center text-4xl leading-[1.8] font-black text-white [text-shadow:0_3px_16px_rgba(20,20,60,.95)] sm:text-5xl">

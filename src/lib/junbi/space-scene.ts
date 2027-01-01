@@ -207,11 +207,22 @@ export class SpaceScene {
   private bottom = 0;
   private aimed: number | null = null;
   private dead = false;
+  private title = false;
+  /** 出発して からの 秒（はじめの 画面だけ。0 = まだ）。 */
+  private gone = 0;
 
   constructor(
     private canvas: HTMLCanvasElement,
-    opts: { low: boolean; calm: boolean; base: string; onReady?: () => void },
+    opts: {
+      low: boolean;
+      calm: boolean;
+      base: string;
+      onReady?: () => void;
+      /** はじめの 画面（船を ななめから 大きく 見せる）。 */
+      title?: boolean;
+    },
   ) {
+    this.title = opts.title === true;
     this.low = opts.low;
     this.calm = opts.calm;
     this.renderer = new THREE.WebGLRenderer({
@@ -514,6 +525,18 @@ export class SpaceScene {
     this.fillRock(v, r.boss);
   }
 
+  get launched(): boolean {
+    return this.gone > 0;
+  }
+
+  /** 出発（船が 奥へ 飛んで いき、星が 線に なる）。 */
+  launch(): void {
+    if (this.gone) return;
+    this.gone = 0.001;
+    this.aim(null);
+    this.speedTo = 2.4;
+  }
+
   aim(uid: number | null): void {
     this.aimed = uid;
     this.chargeTo = 0;
@@ -702,7 +725,8 @@ export class SpaceScene {
     }
     pos.needsUpdate = true;
     const sm = this.streaks.material as THREE.LineBasicMaterial;
-    const goal = this.calm || combo < 4 ? 0 : Math.min(0.5, (combo - 3) * 0.07);
+    const fast = this.gone > 0 ? 0.9 : this.title ? 0.22 : 0;
+    const goal = this.calm ? 0 : Math.max(fast, combo < 4 ? 0 : Math.min(0.5, (combo - 3) * 0.07));
     sm.opacity += (goal - sm.opacity) * Math.min(1, dt * 3);
     this.streaks.visible = sm.opacity > 0.01;
     if (this.streaks.visible) this.streaks.position.z = (this.streaks.position.z + 60 * t) % 40;
@@ -723,10 +747,26 @@ export class SpaceScene {
 
     this.shake = Math.max(0, this.shake - dt * 0.9);
     const s = this.shake * 0.28;
-    this.camera.position.set(Math.sin(now * 61) * s, 1.5 + Math.cos(now * 53) * s, 8.2);
+    if (this.title) this.pose(now, dt);
+    else this.camera.position.set(Math.sin(now * 61) * s, 1.5 + Math.cos(now * 53) * s, 8.2);
 
     this.watch(dt);
     this.renderer.render(this.scene, this.camera);
+  }
+
+  /** はじめの 画面の カメラと 船。横長では 右に、たて長では まん中に 船を 大きく 見せる。 */
+  private pose(now: number, dt: number): void {
+    const tall = this.camera.aspect < 1;
+    const sway = this.calm ? 0 : Math.sin(now * 0.4);
+    this.camera.position.set(-3.4 + sway * 0.5, tall ? 0.9 : 0.1 + sway * 0.15, tall ? 7.4 : 5.5);
+    this.camera.lookAt(tall ? 0.1 : -2.45, tall ? -2.3 : -1.75, -4);
+    if (this.gone) this.gone += dt;
+    const away = this.gone ** 3 * 90;
+    this.ship.position.z = -away;
+    this.flame.position.z = 1.5 - away;
+    this.flame.scale.multiplyScalar(1 + this.gone * 2.5);
+    if (this.gone) this.charge.material.opacity = this.aimLine.material.opacity = 0;
+    if (!this.calm) this.ship.rotation.z += Math.sin(now * 0.8) * 0.004;
   }
 
   /** 遅い 状態が 2秒 続いたら、細かさを 下げる。 */

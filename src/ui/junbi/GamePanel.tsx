@@ -6,10 +6,9 @@ import { useJunbi } from "@/lib/junbi/store";
 import { speechAudible } from "@/lib/speak";
 import { t, type UiKey } from "@/lib/t";
 import { EmojiPic } from "@/ui/EmojiPic";
-import { GlossText } from "@/ui/GlossText";
 import { LoadingMeter } from "@/ui/LoadingMeter";
 import { RubyText } from "@/ui/RubyText";
-import { RomajiMemo } from "@/ui/junbi/parts";
+import { GameTitle } from "@/ui/junbi/GameTitle";
 
 const GamePlay = lazy(() => import("@/ui/junbi/GamePlay"));
 
@@ -32,9 +31,7 @@ const resultLine = (r: GameResult) =>
 export function GamePanel({ onDone }: { onDone: () => void }) {
   const [play, setPlay] = useState<null | { listenOnly: boolean; n: number }>(null);
   const [result, setResult] = useState<{ r: GameResult; listenOnly: boolean } | null>(null);
-  const [memo, setMemo] = useState(false);
   const save = useJunbi((s) => s.save);
-  const best = useJunbi((s) => s.best);
   const voice = speechAudible();
 
   const start = (listenOnly: boolean) => {
@@ -69,98 +66,16 @@ export function GamePanel({ onDone }: { onDone: () => void }) {
       </Suspense>
     );
 
+  if (!result) return <GameTitle voice={voice} onStart={start} onSkip={onDone} />;
+
   return (
     <div className="pointer-events-auto absolute inset-0 z-20 grid place-items-center overflow-y-auto bg-[radial-gradient(circle_at_50%_20%,#6a5fc0,#3a3a86_45%,#23265c)] px-3 pt-[var(--hud-bar)] pb-3">
-      {result ? (
-        <Result
-          {...result}
-          onAgain={() => start(result.listenOnly)}
-          onListen={voice && !result.listenOnly ? () => start(true) : undefined}
-          onDone={onDone}
-        />
-      ) : (
-        <div
-          className="laptop pop text-ink flex max-h-[var(--panel-h)] w-full max-w-3xl flex-col overflow-hidden"
-          data-testid="junbi-game-start"
-        >
-          {/* 社内の ページ（ブラウザの 上の 帯） */}
-          <div className="flex items-center gap-2 bg-[#e6ece9] px-4 py-2">
-            <span aria-hidden className="flex gap-1.5">
-              {["#e58a7d", "#eec25f", "#7cc49a"].map((c) => (
-                <span key={c} className="h-3 w-3 rounded-full" style={{ background: c }} />
-              ))}
-            </span>
-            <span className="text-cocoa min-w-0 flex-1 truncate rounded-full bg-white px-4 pt-1.5 pb-1 text-sm font-bold">
-              <RubyText text={t("junbi.pageName")} />
-            </span>
-          </div>
-          <div className="pretty-scroll phone:gap-2.5 phone:pt-2 phone:px-3.5 phone:pb-3 flex min-h-0 flex-col items-center gap-4 overflow-y-auto px-5 pt-4 pb-5">
-            <div className="text-center">
-              <p className="phone:text-2xl text-3xl leading-[1.7] font-black text-[#3a3a86]">
-                <RubyText text={t("junbi.gameTitle")} />
-              </p>
-              <p className="text-base leading-[1.9] font-bold">
-                <GlossText text={t("junbi.gameLead")} />
-              </p>
-            </div>
-            <ol className="grid w-full gap-2 sm:grid-cols-3">
-              {(["junbi.how1", "junbi.how2", "junbi.how3"] as const).map((k, i) => (
-                <li
-                  key={k}
-                  className="tall:phone:flex tall:phone:items-center tall:phone:gap-3 tall:phone:text-left phone:pt-1.5 phone:pb-1 phone:px-3 phone:leading-[1.75] rounded-[1.1rem] bg-[#eeecfb] px-4 pt-3 pb-2 text-center text-base leading-[1.9] font-bold"
-                >
-                  <EmojiPic ch={["⌨️", "💡", "🛡️"][i]!} className="text-3xl" />
-                  <span className="block">
-                    <GlossText text={t(k)} />
-                  </span>
-                </li>
-              ))}
-            </ol>
-            <div className="flex flex-wrap justify-center gap-3">
-              <button
-                type="button"
-                className="btn btn-primary px-10 text-2xl"
-                onClick={() => start(false)}
-                data-testid="junbi-game-go"
-              >
-                <RubyText text={t("junbi.gameGo")} />
-              </button>
-              {voice && (
-                <button
-                  type="button"
-                  className="btn btn-sub px-6"
-                  onClick={() => start(true)}
-                  data-testid="junbi-game-listen"
-                >
-                  <EmojiPic ch="🔊" /> <RubyText text={t("junbi.gameListen")} />
-                </button>
-              )}
-              <button
-                type="button"
-                className="btn btn-sub px-5"
-                onClick={() => setMemo(true)}
-                data-testid="junbi-memo-open"
-              >
-                <RubyText text={t("junbi.memo")} />
-              </button>
-            </div>
-            {voice && (
-              <p className="text-cocoa text-center text-sm leading-[1.8] font-bold">
-                <RubyText text={t("junbi.listenHow")} />
-              </p>
-            )}
-            <button
-              type="button"
-              className="btn btn-sub min-h-11 px-5 text-sm"
-              onClick={onDone}
-              data-testid="junbi-game-skip"
-            >
-              <RubyText text={t(best ? "junbi.gameFinish" : "junbi.gameLater")} />
-            </button>
-          </div>
-          {memo && <RomajiMemo onClose={() => setMemo(false)} />}
-        </div>
-      )}
+      <Result
+        {...result}
+        onAgain={() => start(result.listenOnly)}
+        onListen={voice && !result.listenOnly ? () => start(true) : undefined}
+        onDone={onDone}
+      />
     </div>
   );
 }
