@@ -34,14 +34,6 @@ export interface Where {
 }
 
 export type Priority = "high" | "mid" | "low";
-/** 声を 文字に した あとの「直す 所」1つ。 */
-export interface FixPoint {
-  screen: string;
-  summary: string;
-  detail: string;
-  priority: Priority;
-}
-
 export interface Memo {
   id: string;
   no: number;
@@ -54,9 +46,8 @@ export interface Memo {
   shots: { at: number; kind: Picture["kind"]; where: string }[];
   /** 書いた 文。 */
   note: string;
-  /** 文字に した 声。 */
+  /** 話した とおりの 文字（聞き直して 直せる）。 */
   heard: string;
-  points: FixPoint[];
   priority: Priority;
   /** 録音の とちゅう（止まって 残った 物も この ままに なる）。 */
   open: boolean;
@@ -168,7 +159,6 @@ export async function startMemo(audioType = ""): Promise<{ memo: Memo; shot: Pro
     shots: [],
     note: "",
     heard: "",
-    points: [],
     priority: "mid",
     open: true,
     device: {

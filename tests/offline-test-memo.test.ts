@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { checkPass, PASS_DAYS } from "@/lib/offline/pass";
 import { missingFiles } from "@/lib/offline/prepare";
 import { safeLoginDestination } from "@/lib/login-return";
-import { memoMarkdown } from "@/lib/test-memo/export";
+import { inStageOrder, memoMarkdown, splitBySize } from "@/lib/test-memo/export";
 import { findById, pickTexts } from "@/lib/test-memo/inside";
 import type { Memo } from "@/lib/test-memo/memo";
 import { rangeHas } from "@/lib/test-memo/picture";
@@ -102,7 +102,6 @@ const memo = (v: Partial<Memo> = {}): Memo => ({
   shots: [],
   note: "",
   heard: "",
-  points: [],
   priority: "mid",
   open: false,
   device: { ua: "", width: 1180, height: 820, dpr: 2, touch: true },
@@ -113,41 +112,40 @@ const memo = (v: Partial<Memo> = {}): Memo => ({
 });
 
 describe("まとめた 文", () => {
-  it("文字に して いない 声の メモでも、場所・絵・声の ファイルが 分かる", () => {
-    const md = memoMarkdown(memo(), { shots: ["shots/003-1.jpg"], voice: "voice/003.webm" });
+  it("文字に して いない 声の メモでも、場所と 絵が 分かる", () => {
+    const md = memoMarkdown(memo(), ["shots/003-1.jpg"]);
     expect(md).toContain("/stage/mail?from=s");
     expect(md).toContain("こんにちは。");
     expect(md).toContain("![3-1](shots/003-1.jpg)");
-    expect(md).toContain("voice/003.webm");
+    expect(md).toContain("まだ 文字に して いません");
     expect(md).toContain("画面の 文");
   });
-  it("直す 所が 2つ あれば、見出しを 2つに 分ける", () => {
-    const p = { screen: "メール", detail: "大きく したい。", priority: "high" as const };
-    const md = memoMarkdown(
-      memo({
-        points: [
-          { ...p, summary: "字が 小さい" },
-          { ...p, summary: "ボタンが 遠い" },
-        ],
-      }),
-      { shots: [], voice: null },
-    );
-    expect(md.match(/^## 3-[12]\. /gm)).toHaveLength(2);
-    expect(md).toContain("字が 小さい");
+  it("話した 文と 書いた 文を、そのまま 別に 出す", () => {
+    const md = memoMarkdown(memo({ heard: "字が 小さい。\nもう少し 大きく。", note: "右下" }), []);
+    expect(md).toContain("字が 小さい。 もう少し 大きく。");
+    expect(md).toContain("右下");
+    expect(md).not.toContain("まだ 文字に して いません");
+  });
+  it("取った 順では なく、ステージと 場面の 順に ならべる", () => {
+    const at = (no: number, stageId?: string, sectionId?: string) =>
+      memo({ no, at: no, where: { path: "/", stageId, sectionId } });
+    const mail = JSON.parse(readFileSync("content/stages/mail.json", "utf8")) as {
+      sections: { id: string }[];
+    };
+    const [s1, s2] = mail.sections.map((x) => x.id);
+    const list = [at(1), at(2, "mail", s2), at(3, "mail", s1), at(4, "stage1"), at(5, "mail", s1)];
+    expect(inStageOrder(list).map((m) => m.no)).toEqual([4, 3, 5, 2, 1]);
+  });
+  it("貼れる 大きさを こえたら 分ける。1つも 落とさない", () => {
+    expect(splitBySize([5, 5, 5, 20, 1], (x) => x, 10)).toEqual([[5, 5], [5], [20], [1]]);
+    expect(splitBySize([], (x: number) => x, 10)).toEqual([]);
   });
 });
 
-it("文字に した 答えは、形が ちがえば 使わない・わからない 優先度は 中に する", () => {
+it("文字に した 答えは、話した 文だけを 読む。形が ちがえば 使わない", () => {
   expect(readTranscript("x")).toBeNull();
-  expect(readTranscript('{"heard":1,"points":[]}')).toBeNull();
-  expect(
-    readTranscript(
-      '{"heard":" はい ","points":[{"screen":"a","summary":"b","detail":"c","priority":"?"},{"summary":""}]}',
-    ),
-  ).toEqual({
-    heard: "はい",
-    points: [{ screen: "a", summary: "b", detail: "c", priority: "mid" }],
-  });
+  expect(readTranscript('{"heard":1}')).toBeNull();
+  expect(readTranscript('{"heard":" はい ","summary":"x"}')).toBe("はい");
 });
 
 it("使った 字の 形だけを 絵に 入れる", () => {

@@ -11,7 +11,7 @@ import {
   type Priority,
 } from "@/lib/test-memo/memo";
 import { openSection } from "@/lib/test-memo/skip";
-import { t } from "@/lib/t";
+import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
 
 const LEVELS: readonly Priority[] = ["high", "mid", "low"];
@@ -20,7 +20,6 @@ const LEVELS: readonly Priority[] = ["high", "mid", "low"];
 export function MemoCard({ memo }: { memo: Memo }) {
   const [shots, setShots] = useState<string[]>([]);
   const [voice, setVoice] = useState<string | null>(null);
-  const [note, setNote] = useState(memo.note);
   const [asking, setAsking] = useState(false);
   const shotCount = memo.shots.length;
 
@@ -111,50 +110,29 @@ export function MemoCard({ memo }: { memo: Memo }) {
               type="button"
               aria-pressed={memo.priority === p}
               className="min-h-11 min-w-11"
-              onClick={() =>
-                void patchMemo(memo.id, {
-                  priority: p,
-                  points: memo.points.map((x) => ({ ...x, priority: p })),
-                })
-              }
+              onClick={() => void patchMemo(memo.id, { priority: p })}
             >
               <RubyText text={priorityText(p)} />
             </button>
           ))}
         </div>
       </div>
-      {memo.points.length > 0 && (
-        <div data-testid="memo-points">
-          <p className="text-sm font-extrabold">
-            <RubyText text={t("offline.points")} />
-          </p>
-          <ul className="list-disc pl-5 font-bold">
-            {memo.points.map((p, i) => (
-              <li key={i}>
-                [{priorityText(p.priority)}] {p.summary}
-                {p.detail && <span className="text-cocoa block text-sm">{p.detail}</span>}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
       {memo.heard && (
-        <p className="text-sm font-bold">
-          <RubyText text={t("offline.heard")} />: {memo.heard}
-        </p>
-      )}
-      <label className="flex flex-col gap-1 text-sm font-extrabold">
-        <RubyText text={t("offline.note")} />
-        <textarea
-          className="min-h-16 rounded-xl border-2 border-[#b9c7dc] p-2 text-base font-bold"
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          onBlur={() => {
-            if (note !== memo.note) void patchMemo(memo.id, { note });
-          }}
-          data-testid="memo-note"
+        <Editable
+          // 文字に した あと、新しい 文で 作り直す
+          key={`heard-${memo.heard}`}
+          label="offline.heard"
+          value={memo.heard}
+          onSave={(heard) => void patchMemo(memo.id, { heard })}
+          testid="memo-heard"
         />
-      </label>
+      )}
+      <Editable
+        label="offline.note"
+        value={memo.note}
+        onSave={(note) => void patchMemo(memo.id, { note })}
+        testid="memo-note"
+      />
       <div className="flex flex-wrap gap-2">
         {stageId && sectionId && (
           <button
@@ -185,5 +163,34 @@ export function MemoCard({ memo }: { memo: Memo }) {
         />
       )}
     </li>
+  );
+}
+
+/** 直せる 文。欄から 出た ときに 残す。 */
+function Editable({
+  label,
+  value,
+  onSave,
+  testid,
+}: {
+  label: UiKey;
+  value: string;
+  onSave: (v: string) => void;
+  testid: string;
+}) {
+  const [text, setText] = useState(value);
+  return (
+    <label className="flex flex-col gap-1 text-sm font-extrabold">
+      <RubyText text={t(label)} />
+      <textarea
+        className="min-h-16 rounded-xl border-2 border-[#b9c7dc] p-2 text-base font-bold"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onBlur={() => {
+          if (text !== value) onSave(text);
+        }}
+        data-testid={testid}
+      />
+    </label>
   );
 }

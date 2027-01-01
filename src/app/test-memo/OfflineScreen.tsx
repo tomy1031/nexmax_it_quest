@@ -16,7 +16,7 @@ import {
   usePrepare,
 } from "@/lib/offline/prepare";
 import { useSettings } from "@/lib/store";
-import { exportMemos } from "@/lib/test-memo/export";
+import { exportMemos, exportVoices } from "@/lib/test-memo/export";
 import { deleteMemo, loadMemos, memoVoice, patchMemo, useMemos } from "@/lib/test-memo/memo";
 import { transcribe, TranscribeError } from "@/lib/test-memo/transcribe";
 import { t, type UiKey } from "@/lib/t";
@@ -144,7 +144,6 @@ function Prepare() {
       const s = useAuth.getState();
       if (!userId || !s.isAdmin || s.offline || s.session?.user.id !== userId) return;
       givePass(userId);
-      useMemoMode.getState().set({ on: true });
     });
   const pass = state.step === "ready" ? readPass() : null;
   const label: UiKey =
@@ -297,15 +296,44 @@ const TR_ERR: Record<TranscribeError["reason"], UiKey> = {
   audio: "offline.trAudio",
 };
 
+interface Made {
+  kind: "review" | "voice";
+  file: File;
+  url: string;
+  ids: string[];
+}
+
+/** 声を 順に 文字に する。とちゅうで 止まっても、つぎは 残りだけ。だめだった わけを 返す。 */
+async function writeAll(
+  onStep: (n: number, total: number) => void,
+  alive: () => boolean,
+): Promise<TranscribeError["reason"] | null> {
+  const waiting = useMemos.getState().list.filter((m) => m.audioType && !m.heard);
+  let bad: TranscribeError["reason"] | null = null;
+  for (const [i, m] of waiting.entries()) {
+    if (!alive()) return bad;
+    onStep(i + 1, waiting.length);
+    try {
+      const voice = await memoVoice(m);
+      if (!voice) continue;
+      const heard = await transcribe(useSettings.getState().geminiKey, m, voice);
+      // 何も 話して いない 録音は、もう 一度 送らない
+      await patchMemo(m.id, { heard: heard || t("offline.silent") });
+    } catch (e) {
+      bad = e instanceof TranscribeError ? e.reason : "network";
+      // 1つだけの 失敗（読めない・こんで いる）は とばす。キーや ネットなら、続けても だめなので 止める
+      if (bad !== "audio" && bad !== "busy") break;
+    }
+  }
+  return bad;
+}
+
 function MemoList() {
   const { list, loaded, failed } = useMemos();
   const offline = useAuth((s) => s.offline);
-  const geminiKey = useSettings((s) => s.geminiKey);
-  const [tr, setTr] = useState<{ n: number; total: number } | null>(null);
+  const [step, setStep] = useState<string | null>(null);
   const [message, setMessage] = useState<UiKey | null>(null);
-  const [zip, setZip] = useState<{ file: File; url: string; ids: string[] } | "making" | null>(
-    null,
-  );
+  const [made, setMade] = useState<Made[]>([]);
   const [asking, setAsking] = useState(false);
   const alive = useRef(true);
 
@@ -316,75 +344,58 @@ function MemoList() {
       alive.current = false;
     };
   }, []);
-  useEffect(
-    () => () => {
-      if (zip && zip !== "making") URL.revokeObjectURL(zip.url);
-    },
-    [zip],
-  );
+  useEffect(() => () => made.forEach((m) => URL.revokeObjectURL(m.url)), [made]);
 
-  const waiting = list.filter((m) => m.audioType && !m.heard && !m.points.length);
   const saved = list.filter((m) => m.savedAt);
 
-  const writeAll = async () => {
+  const bundle = async (kind: Made["kind"]) => {
     setMessage(null);
-    let bad: TranscribeError["reason"] | null = null;
-    for (const [i, m] of waiting.entries()) {
-      if (!alive.current) return;
-      setTr({ n: i + 1, total: waiting.length });
-      try {
-        const voice = await memoVoice(m);
-        if (!voice) continue;
-        const got = await transcribe(geminiKey, m, voice);
-        // 何も 話して いない 録音は、もう 一度 送らない
-        await patchMemo(m.id, { heard: got.heard || "(…)", points: got.points });
-      } catch (e) {
-        bad = e instanceof TranscribeError ? e.reason : "network";
-        // 1つだけ 読めない 録音は とばす。ほかの わけなら、続けても だめなので 止める
-        if (bad !== "audio") break;
-      }
-    }
-    setTr(null);
-    setMessage(bad ? TR_ERR[bad] : "offline.trDone");
-  };
-
-  const bundle = async () => {
-    setZip("making");
-    setMessage(null);
+    setMade([]);
+    setStep(t("offline.exporting"));
     try {
-      const memos = useMemos.getState().list;
-      const blob = await exportMemos(memos);
+      if (kind === "review" && !offline) {
+        const bad = await writeAll(
+          (n, total) => setStep(t("offline.transcribing", { n, total })),
+          () => alive.current,
+        );
+        if (bad) setMessage(TR_ERR[bad]);
+        setStep(t("offline.exporting"));
+      }
+      const now = useMemos.getState().list;
+      const parts = kind === "review" ? await exportMemos(now) : await exportVoices(now);
       const stamp = new Date().toISOString().slice(0, 16).replaceAll(/[-:]/g, "").replace("T", "-");
-      const file = new File([blob], `itquest-memo-${stamp}.zip`, { type: "application/zip" });
-      setZip({ file, url: URL.createObjectURL(file), ids: memos.map((m) => m.id) });
+      setMade(
+        parts.map((p, i) => {
+          const no = parts.length > 1 ? `-${i + 1}of${parts.length}` : "";
+          const file = new File([p.zip], `itquest-${kind}-${stamp}${no}.zip`, {
+            type: "application/zip",
+          });
+          return { kind, file, url: URL.createObjectURL(file), ids: p.ids };
+        }),
+      );
     } catch {
-      setZip(null);
       setMessage("offline.errSpace");
+    } finally {
+      setStep(null);
     }
   };
 
-  const markSaved = (ids: string[]) => {
-    const at = Date.now();
-    for (const id of ids) void patchMemo(id, { savedAt: at });
-  };
-  const save = async () => {
-    if (!zip || zip === "making") return;
+  const save = async (m: Made) => {
     // ホーム画面の アプリ（iPad）では ダウンロードが 出ないので、共有の 画面から「ファイルに 保存」する
     const standalone = (navigator as { standalone?: boolean }).standalone === true;
-    if (standalone && navigator.canShare?.({ files: [zip.file] })) {
+    if (standalone && navigator.canShare?.({ files: [m.file] })) {
       try {
-        await navigator.share({ files: [zip.file] });
-        markSaved(zip.ids);
+        await navigator.share({ files: [m.file] });
       } catch {
-        /* 保存しないで 閉じた */
+        return; // 保存しないで 閉じた
       }
-      return;
+    } else {
+      const a = document.createElement("a");
+      a.href = m.url;
+      a.download = m.file.name;
+      a.click();
     }
-    const a = document.createElement("a");
-    a.href = zip.url;
-    a.download = zip.file.name;
-    a.click();
-    markSaved(zip.ids);
+    if (m.kind === "review") for (const id of m.ids) void patchMemo(id, { savedAt: Date.now() });
   };
 
   return (
@@ -398,48 +409,39 @@ function MemoList() {
         <P k="offline.listNone" />
       ) : (
         <>
-          {waiting.length > 0 && !offline && (
-            <>
-              <P k="offline.transcribeHelp" />
-              <button
-                type="button"
-                className="btn btn-primary min-h-12 self-start"
-                disabled={tr !== null}
-                onClick={() => void writeAll()}
-                data-testid="offline-transcribe"
-              >
-                <RubyText text={tr ? t("offline.transcribing", tr) : t("offline.transcribe")} />
-              </button>
-            </>
-          )}
-          {message && (
-            <p
-              className="rounded-xl bg-[#14284b] px-3 py-2 font-bold text-white"
-              role="status"
-              data-testid="offline-message"
-            >
-              <RubyText text={t(message)} />
-            </p>
-          )}
+          <P k="offline.transcribeHelp" />
           <P k="offline.exportHelp" />
           <div className="flex flex-wrap gap-3">
             <button
               type="button"
-              className="btn btn-primary min-h-12"
-              disabled={zip === "making" || tr !== null}
-              onClick={() => void bundle()}
+              className="btn btn-primary min-h-12 text-lg"
+              disabled={step !== null}
+              onClick={() => void bundle("review")}
               data-testid="offline-export"
             >
-              <RubyText text={t(zip === "making" ? "offline.exporting" : "offline.export")} />
+              <RubyText text={step ?? t("offline.export")} />
             </button>
-            {zip && zip !== "making" && (
+            {made.map((m, i) => (
               <button
+                key={m.url}
                 type="button"
                 className="btn btn-live min-h-12"
-                onClick={() => void save()}
+                onClick={() => void save(m)}
                 data-testid="offline-export-save"
               >
-                <RubyText text={t("offline.exportSave")} /> ({(zip.file.size / 1e6).toFixed(1)}MB)
+                <RubyText text={t("offline.exportSave")} />
+                {made.length > 1 && ` ${i + 1}/${made.length}`} ({(m.file.size / 1e6).toFixed(1)}MB)
+              </button>
+            ))}
+            {list.some((m) => m.audioType) && (
+              <button
+                type="button"
+                className="btn btn-sub min-h-11 text-sm"
+                disabled={step !== null}
+                onClick={() => void bundle("voice")}
+                data-testid="offline-export-voice"
+              >
+                <RubyText text={t("offline.voiceExport")} />
               </button>
             )}
             {saved.length > 0 && (
@@ -453,6 +455,7 @@ function MemoList() {
               </button>
             )}
           </div>
+          {message && <Alert k={message} testid="offline-message" />}
           {asking && (
             <Ask
               text={t("offline.exportedAsk", { n: saved.length })}

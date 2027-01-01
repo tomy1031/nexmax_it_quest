@@ -89,6 +89,8 @@ test("準備した 管理者の 端末は、ネットが 無くても 開けて�
   await page.getByTestId("offline-start").click();
   await expect(page.getByTestId("offline-ready")).toBeVisible({ timeout: 180_000 });
   expect(await workers(page)).toBe(1);
+  // デバッグモードは はじめ オフ。オフの 間は、管理者にも ボタンを 出さない
+  await expect(page.getByTestId("tmemo")).toHaveCount(0);
 
   // 飛行機の 中: サーバーは 無い。ログインの 1時間の 印も 切れて いる
   await page.evaluate(() => {
@@ -106,6 +108,10 @@ test("準備した 管理者の 端末は、ネットが 無くても 開けて�
   let p = await context.newPage();
   await p.goto(HOME);
   await expect(p.getByTestId("title-start")).toBeEnabled({ timeout: 30_000 });
+  // ネットが 無くても、オン・オフを かえられる
+  await p.goto(`${HOME}admin/offline`);
+  await p.getByTestId("offline-memo-switch").click();
+  await expect(p.getByTestId("tmemo")).toBeVisible();
   await p.goto(`${HOME}stage/denwa`);
   await expect(p.getByTestId("tmemo")).toBeVisible({ timeout: 60_000 });
   await expect(p.getByTestId("world")).toBeVisible({ timeout: 60_000 });
@@ -184,21 +190,78 @@ test("準備した 管理者の 端末は、ネットが 無くても 開けて�
     )
     .toBeGreaterThan(0);
 
-  // まとめて 1つの ファイルに する。保存するまで、全部 消す ボタンは 出ない
+  // オフに しても、メモは 消えない
+  await p.getByTestId("offline-memo-switch").click();
+  await expect(p.getByTestId("tmemo")).toHaveCount(0);
+  await expect(cards).toHaveCount(3);
+
+  // ネットが 無ければ、文字に しないで そのまま まとめる。保存するまで、消す ボタンは 出ない
+  const save = async () => {
+    await p.getByTestId("offline-export").click();
+    await expect(p.getByTestId("offline-export-save")).toBeVisible({ timeout: 60_000 });
+    const saving = p.waitForEvent("download");
+    await p.getByTestId("offline-export-save").click();
+    return readFileSync(await (await saving).path()).toString("utf8");
+  };
   await expect(p.getByTestId("offline-clear")).toHaveCount(0);
-  await p.getByTestId("offline-export").click();
-  const saving = p.waitForEvent("download");
-  await p.getByTestId("offline-export-save").click();
-  const zip = readFileSync(await (await saving).path()).toString("latin1");
-  for (const name of ["review.md", "memos.json", "shots/001-1.", "voice/001.", "voice/003."])
-    expect(zip).toContain(name);
+  const first = await save();
+  for (const name of ["review.md", "memos.json", "shots/001-1.", "shots/003-1."])
+    expect(first).toContain(name);
+  expect(first).toContain("まだ 文字に して いません");
+  expect(first).toContain("ボタンを 大きく したい");
   await expect(p.getByTestId("offline-clear")).toBeVisible();
 
   // 着いた あと: ネットが もどれば、いつもの 管理者の 確かめ方に もどる。メモも 残って いる
   server = await startOfflineServer({ dir, port: PORT, base: BASE });
+  await p.evaluate(() => {
+    const key = "nexmax-it-quest:settings";
+    const s = JSON.parse(localStorage.getItem(key)!) as { state: Record<string, unknown> };
+    s.state.geminiKey = "test-key";
+    localStorage.setItem(key, JSON.stringify(s));
+  });
+  // にせの Gemini: 1つ目は こんで いる、2つ目は 読める
+  const sent: { text: string; wav: string }[] = [];
+  let busy = true;
+  await context.route("https://generativelanguage.googleapis.com/**", async (route) => {
+    const body = route.request().postDataJSON() as {
+      contents: { parts: { text?: string; inlineData?: { data: string } }[] }[];
+    };
+    const [info, voice] = body.contents[0]!.parts;
+    if (busy) {
+      await route.fulfill({ status: 503, json: {} });
+      return;
+    }
+    sent.push({ text: info!.text!, wav: voice!.inlineData!.data });
+    const heard = ["字が 小さいです。（聞き取れない）", "ここは 分かりにくいです。"][
+      sent.length - 1
+    ];
+    await route.fulfill({
+      json: { candidates: [{ content: { parts: [{ text: JSON.stringify({ heard }) }] } }] },
+    });
+  });
   await p.goto(`${HOME}admin/offline`);
-  await expect(p.getByTestId("offline-transcribe")).toBeVisible({ timeout: 90_000 });
+  await expect(p.getByTestId("offline-start").or(p.getByTestId("offline-remove"))).toBeVisible({
+    timeout: 90_000,
+  });
   await expect(cards).toHaveCount(3);
+  // こんで いても、まとめる ことは できる。もう一度 押すと、残りだけ やり直す
+  await save();
+  await expect(p.getByTestId("offline-message")).toBeVisible();
+  busy = false;
+  const second = await save();
+  await expect(p.getByTestId("offline-message")).toHaveCount(0);
+  expect(sent).toHaveLength(2);
+  for (const x of sent) expect(atob(x.wav.slice(0, 16)).startsWith("RIFF")).toBe(true);
+  expect(second).toContain("字が 小さいです。（聞き取れない）");
+  expect(second).toContain("ここは 分かりにくいです。");
+  // 聞き直して、文字を 直せる
+  const heard = cards.filter({ hasText: "1." }).last().getByTestId("memo-heard");
+  await heard.fill("字が 小さいです。右の ボタンです。");
+  await heard.blur();
+  const third = await save();
+  expect(third).toContain("右の ボタンです。");
+  // もう 文字に した 声は 送らない
+  expect(sent).toHaveLength(2);
 });
 
 test("学生の 端末には、準備も メモの ボタンも 出ない。ネットが 無ければ いつもの とおり 開かない", async ({
