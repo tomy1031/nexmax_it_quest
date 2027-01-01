@@ -37,6 +37,8 @@ const LISTEN_MISS = 4;
 /** 同じ 語が 戻って くる 回数（これより 後は 出さない。終わらなく ならない）。 */
 const RETURN_MAX = 1;
 const ROW_LANES = [0, -0.62, 0.62];
+/** こわした 所に、つぎの 岩を 出さない 時間（前の 岩の 意味が、つぎの 言葉に 重なって 見えない ように）。 */
+export const CLEAR_MS = 1400;
 
 export interface Rock {
   uid: number;
@@ -156,6 +158,9 @@ export class TypingGame {
   private banner = 0;
   private queue: { word: GameWord; returned: number }[] = [];
   private gap = 0;
+  /** さいごに こわした 所と、それからの 時間。 */
+  private hitLane: number | null = null;
+  private sinceHit = Infinity;
   /** 打つのが 速い 人ほど 小さい（岩が 速い）。 */
   private ease = 1.3;
   private typing = false;
@@ -211,6 +216,7 @@ export class TypingGame {
       if (this.phase !== "play") return;
     }
     this.gap -= dt;
+    this.sinceHit += dt;
     if (this.gap <= 0 && !this.choices) this.spawn();
     if (this.rocks.length === 0 && this.queue.length === 0) this.nextLevel();
   }
@@ -244,9 +250,12 @@ export class TypingGame {
     if (this.rocks.length >= max) return;
     // 音だけの 岩は 1つだけで 出す（どれを 聞いて いるか 迷わない）
     if (this.rocks.length > 0 && (listen || this.rocks.some((r) => r.listen))) return;
-    this.queue.shift();
     const used = new Set(this.rocks.map((r) => r.lane));
-    const lane = boss || listen ? 0 : (shuffle(ROW_LANES, this.rng).find((l) => !used.has(l)) ?? 0);
+    if (this.hitLane !== null && this.sinceHit < CLEAR_MS) used.add(this.hitLane);
+    const lane = (boss || listen ? [0] : shuffle(ROW_LANES, this.rng)).find((l) => !used.has(l));
+    // 空いて いる 所が できる まで 待つ
+    if (lane === undefined) return;
+    this.queue.shift();
     const n = typingKana(next.word.word).length;
     const rock: Rock = {
       uid: ++this.uid,
@@ -378,6 +387,8 @@ export class TypingGame {
     const last = this.bossLevel && this.queue.length === 0;
     this.on({ t: "hit", rock: r, combo: this.combo, points, last });
     this.gap = Math.min(this.gap, r.boss ? 1400 : 900);
+    this.hitLane = r.lane;
+    this.sinceHit = 0;
   }
 
   private drop(r: Rock): void {

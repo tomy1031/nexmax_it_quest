@@ -3,17 +3,19 @@ import { useLocation } from "wouter";
 import { AdminLoading } from "@/app/admin/parts";
 import { Ask } from "@/app/test-memo/Ask";
 import { MemoCard } from "@/app/test-memo/MemoCard";
+import { PrepareBar } from "@/app/test-memo/PrepareBar";
+import { startPrepare } from "@/app/test-memo/start-prepare";
 import { useMemoMode } from "@/app/test-memo/mode";
 import { TitleLoginLink } from "@/app/TitleLoginLink";
 import { useAuth } from "@/lib/auth";
 import { linkManifest } from "@/lib/offline/manifest";
-import { givePass, readPass } from "@/lib/offline/pass";
+import { readPass } from "@/lib/offline/pass";
 import {
   checkPrepared,
-  prepareOffline,
   removeOffline,
   stopPrepare,
   usePrepare,
+  watchPrepare,
 } from "@/lib/offline/prepare";
 import { useSettings } from "@/lib/store";
 import { exportMemos, exportVoices } from "@/lib/test-memo/export";
@@ -22,7 +24,6 @@ import { transcribe, TranscribeError } from "@/lib/test-memo/transcribe";
 import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
 
-const mb = (n: number) => Math.round(n / 1_000_000);
 const day = (at: number) => new Date(at).toLocaleDateString("ja-JP");
 
 /**
@@ -114,8 +115,7 @@ const Alert = ({ k, testid }: { k: UiKey; testid: string }) => (
 
 // ── 1. 準備 ──
 
-const ERR: Record<"network" | "space" | "changed" | "unsupported", UiKey> = {
-  network: "offline.errNetwork",
+const ERR: Record<"space" | "changed" | "unsupported", UiKey> = {
   space: "offline.errSpace",
   changed: "offline.errChanged",
   unsupported: "offline.errUnsupported",
@@ -124,13 +124,17 @@ const ERR: Record<"network" | "space" | "changed" | "unsupported", UiKey> = {
 function Prepare() {
   const state = usePrepare((s) => s.state);
   const offline = useAuth((s) => s.offline);
-  const userId = useAuth((s) => s.session?.user.id);
   const [free, setFree] = useState<number | null>(null);
   const [asking, setAsking] = useState(false);
-  const working = state.step === "working";
+  const working = state.step === "working" || state.step === "waiting";
 
   useEffect(() => void checkPrepared(), []);
   useEffect(linkManifest, []);
+  // この 画面を 見て いる 間は 速く、ほかの 画面では 遊びの じゃまに ならない 速さで 入れる
+  useEffect(() => {
+    watchPrepare(true);
+    return () => watchPrepare(false);
+  }, []);
   useEffect(() => {
     void navigator.storage
       ?.estimate?.()
@@ -138,13 +142,6 @@ function Prepare() {
       .catch(() => undefined);
   }, [working]);
 
-  // 印は、いま DB で 管理者だと 確かめた 人にだけ 出す
-  const start = () =>
-    prepareOffline(() => {
-      const s = useAuth.getState();
-      if (!userId || !s.isAdmin || s.offline || s.session?.user.id !== userId) return;
-      givePass(userId);
-    });
   const pass = state.step === "ready" ? readPass() : null;
   const label: UiKey =
     state.step === "ready"
@@ -180,32 +177,13 @@ function Prepare() {
           {state.stale && <Alert k="offline.stale" testid="offline-stale" />}
         </div>
       )}
-      {working && (
-        <div className="flex flex-col gap-2" data-testid="offline-working">
-          <p className="font-extrabold tabular-nums">
-            <RubyText
-              text={t("offline.working", {
-                done: mb(state.done),
-                total: mb(state.total),
-                pct: state.total ? Math.floor((state.done / state.total) * 100) : 0,
-              })}
-            />
-          </p>
-          <div className="h-4 overflow-hidden rounded-full bg-[#d5deec]" aria-hidden>
-            <div
-              className="h-full bg-[#1979c8]"
-              style={{ width: `${state.total ? (state.done / state.total) * 100 : 0}%` }}
-            />
-          </div>
-          <P k="offline.workingHelp" />
-        </div>
-      )}
+      <PrepareBar />
       <div className="flex flex-wrap items-center gap-3">
         {canStart && (
           <button
             type="button"
             className="btn btn-primary min-h-12 text-lg"
-            onClick={() => void start()}
+            onClick={() => void startPrepare()}
             data-testid="offline-start"
           >
             <RubyText text={t(label)} />

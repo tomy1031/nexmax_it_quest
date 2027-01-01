@@ -5,7 +5,14 @@ import json from "@content/junbi.json";
 import { junbiFile } from "@/content/schema";
 import { FURIGANA } from "@/lib/furigana-index";
 import { gameConfig, gameWord } from "@/lib/junbi/data";
-import { resultOf, betterResult, SHIELD, TypingGame, type GameEvent } from "@/lib/junbi/game";
+import {
+  resultOf,
+  betterResult,
+  CLEAR_MS,
+  SHIELD,
+  TypingGame,
+  type GameEvent,
+} from "@/lib/junbi/game";
 import { acceptsKey, typingKana, typingView } from "@/lib/junbi/typing";
 import { kanaOf } from "@/lib/text/furigana";
 
@@ -160,6 +167,35 @@ describe("シューティング", () => {
       g.release();
     }
     expect(g.stats.keysNg).toBe(0);
+  });
+
+  it("こわした 所には、少しの 間 つぎの 岩を 出さない（前の 意味が 重なって 見えない）", () => {
+    for (let seed = 0; seed < 8; seed += 1) {
+      let now = 0;
+      let hit: { lane: number; at: number } | null = null;
+      let n = seed;
+      const g = new TypingGame(
+        gameConfig({ listenOnly: seed % 2 === 1, voice: true }),
+        (e) => {
+          if (e.t === "hit") hit = { lane: e.rock.lane, at: now };
+          if (e.t === "spawn" && hit && e.rock.lane === hit.lane)
+            expect(now - hit.at).toBeGreaterThanOrEqual(CLEAR_MS);
+        },
+        () => ((n = (n * 7 + 3) % 97), n / 97),
+      );
+      g.start();
+      for (; now < 1_200_000 && g.phase !== "end"; now += 50) {
+        g.tick(50);
+        // 4択を 少し 見てから 選ぶ（その 間に、つぎの 岩の 時間に なる）
+        if (now % 400) continue;
+        if (g.choices) g.answer(g.choices.findIndex((c) => c.id === g.aimed!.word.id));
+        else {
+          const r = g.aimed ?? g.rocks[0];
+          if (r) g.key(typingView(r.word.word, r.raw).next!);
+        }
+      }
+      expect(g.phase).toBe("end");
+    }
   });
 
   it("4択に、意味が 近くて 迷う 組（bug と error など）を いっしょに 出さない", () => {
