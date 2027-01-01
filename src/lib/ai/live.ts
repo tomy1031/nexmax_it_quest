@@ -12,6 +12,7 @@
  * テスト（e2e）では マイクも キーも 使えないので、開発の道具（window.__fakeLive）があるときは
  * にせの 相手（live-fake.ts）に つなぐ。
  */
+import { logAi, testMode } from "@/lib/test-mode";
 import type { GoogleGenAI as GoogleGenAIType, Session } from "@google/genai";
 import { isDevTools } from "@/lib/env";
 import { openFakeLive, type FakeLiveScript } from "@/lib/ai/live-fake";
@@ -103,7 +104,8 @@ declare global {
 /** 声の 会話が できそうか（キーが ある・e2e の にせの 相手が ある）。キーが 正しいかは 見ない。 */
 export function liveAvailable(apiKey: string): boolean {
   if (isDevTools && typeof window !== "undefined" && window.__fakeLive) return true;
-  return apiKey.trim().length > 0;
+  // ネットの 無い 所（管理者の 確かめ）では、声の かわりに 書く 形で 進める
+  return apiKey.trim().length > 0 && !testMode.offline;
 }
 
 export async function openLive(opts: LiveOptions): Promise<LiveConn> {
@@ -115,7 +117,9 @@ export async function openLive(opts: LiveOptions): Promise<LiveConn> {
     }
     return openFakeLive(window.__fakeLive, opts.onEvent);
   }
+  logAi({ kind: "voice", system: opts.system, input: "", ask: opts.functions });
   if (!opts.apiKey.trim()) throw new LiveError("noKey");
+  if (testMode.offline) throw new LiveError("network");
 
   // 1. マイク（はじめに 聞く。だめなら つながない）
   let stream: MediaStream;

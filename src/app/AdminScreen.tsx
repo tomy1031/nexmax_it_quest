@@ -52,6 +52,16 @@ export function AdminScreen() {
               <button
                 type="button"
                 className="btn btn-primary"
+                onClick={() => navigate("/admin/offline")}
+                data-testid="admin-offline-link"
+              >
+                <RubyText text={t("offline.open")} />
+              </button>
+            )}
+            {ready && isAdmin && (
+              <button
+                type="button"
+                className="btn btn-primary"
                 onClick={() => navigate("/admin/live-review")}
                 data-testid="admin-live-review-link"
               >

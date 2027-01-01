@@ -1,0 +1,240 @@
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { expect, test, type Page } from "@playwright/test";
+import { startOfflineServer } from "../scripts/offline_fixture_server.mjs";
+import { fixtureAuthPath, fixtureSession } from "../scripts/playwright_auth_fixture.mjs";
+
+/**
+ * ネットの 無い 所で 遊んで メモを 取る（docs/design/35_オフラインの確認.md）。
+ * 本番と 同じ できあがった アプリを 出し、準備の あと サーバーを 本当に 止めて 確かめる。
+ */
+const PORT = Number(process.env.E2E_PORT ?? 5174) + 300;
+const BASE = "/nexmax_it_quest/";
+const HOME = `http://localhost:${PORT}${BASE}`;
+let dir = "";
+let server: Awaited<ReturnType<typeof startOfflineServer>> | null = null;
+
+test.use({
+  storageState: { cookies: [], origins: [] },
+  launchOptions: {
+    args: [
+      "--use-gl=angle",
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader",
+      "--ignore-gpu-blocklist",
+      "--use-fake-device-for-media-stream",
+      "--use-fake-ui-for-media-stream",
+    ],
+  },
+});
+
+test.beforeAll(() => {
+  test.setTimeout(5 * 60_000);
+  dir = mkdtempSync(join(tmpdir(), "offline-app-"));
+  execFileSync("npx", ["vite", "build", "--outDir", dir, "--emptyOutDir", "--logLevel", "error"], {
+    env: {
+      ...process.env,
+      VITE_BASE: BASE,
+      VITE_SUPABASE_URL: `http://localhost:${PORT}${BASE.slice(0, -1)}${fixtureAuthPath}`,
+      VITE_SUPABASE_ANON_KEY: "playwright-fixture",
+    },
+    stdio: "inherit",
+  });
+});
+test.afterAll(() => rmSync(dir, { recursive: true, force: true }));
+test.beforeEach(async () => {
+  server = await startOfflineServer({ dir, port: PORT, base: BASE });
+});
+test.afterEach(async () => {
+  await server?.stop();
+  server = null;
+});
+
+const login = async (page: Page, teacher: boolean) => {
+  if (teacher)
+    await page.context().addCookies([{ name: "fixture-instructor", value: "1", url: HOME }]);
+  await page.goto(HOME);
+  await page.evaluate((session) => {
+    localStorage.setItem("sb-localhost-auth-token", JSON.stringify(session));
+    localStorage.setItem(
+      "nexmax-it-quest:game",
+      JSON.stringify({
+        state: { profile: { name: "ソク ピセット", nickname: "ソク", hasPhoto: false } },
+        version: 7,
+      }),
+    );
+    localStorage.setItem(
+      "nexmax-it-quest:settings",
+      JSON.stringify({ state: { quality: "low", qualityChosen: true, sound: true }, version: 1 }),
+    );
+  }, fixtureSession);
+};
+const workers = (page: Page) =>
+  page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length);
+/** メモの 道具の メニューから 1つ 押す。 */
+const menu = async (page: Page, id: string) => {
+  await page.getByTestId("tmemo-menu").click();
+  await page.getByTestId(id).click();
+};
+
+test("準備した 管理者の 端末は、ネットが 無くても 開けて、遊びながら メモが 残る", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(8 * 60_000);
+  await login(page, true);
+  await page.goto(`${HOME}admin/offline`);
+  await page.getByTestId("offline-start").click();
+  await expect(page.getByTestId("offline-ready")).toBeVisible({ timeout: 180_000 });
+  expect(await workers(page)).toBe(1);
+
+  // 飛行機の 中: サーバーは 無い。ログインの 1時間の 印も 切れて いる
+  await page.evaluate(() => {
+    const key = "sb-localhost-auth-token";
+    const s = JSON.parse(localStorage.getItem(key)!) as Record<string, unknown>;
+    localStorage.setItem(
+      key,
+      JSON.stringify({ ...s, expires_at: Math.floor(Date.now() / 1000) - 60 }),
+    );
+  });
+  await page.close();
+  await server!.stop();
+  server = null;
+
+  let p = await context.newPage();
+  await p.goto(HOME);
+  await expect(p.getByTestId("title-start")).toBeEnabled({ timeout: 30_000 });
+  await p.goto(`${HOME}stage/denwa`);
+  await expect(p.getByTestId("tmemo")).toBeVisible({ timeout: 60_000 });
+  await expect(p.getByTestId("world")).toBeVisible({ timeout: 60_000 });
+
+  // 声は「何バイト目から」でも 出る
+  const range = await p.evaluate(async (home) => {
+    const list = (await (await fetch(`${home}audio/manifest.json`)).json()) as string[];
+    const r = await fetch(`${home}audio/${list[0]}.mp3`, { headers: { Range: "bytes=10-19" } });
+    return [r.status, (await r.arrayBuffer()).byteLength];
+  }, HOME);
+  expect(range).toEqual([206, 10]);
+
+  // 声の メモ（2回 押すだけ）
+  await p.getByTestId("tmemo-main").click();
+  await expect(p.getByTestId("tmemo-clock")).toBeVisible({ timeout: 30_000 });
+  await p.waitForTimeout(2500);
+  await p.getByTestId("tmemo-main").click();
+  await expect(p.getByTestId("tmemo-saved")).toBeVisible({ timeout: 40_000 });
+  // 文字の メモ
+  await menu(p, "tmemo-type");
+  await p.getByTestId("tmemo-text").fill("ボタンを 大きく したい");
+  await p.getByTestId("tmemo-text-save").click();
+  await expect(p.getByTestId("tmemo-saved")).toBeVisible();
+
+  // 「とばして 進む」で、書く 画面まで 行く（台本の この 場面だけを 開く）
+  const skipTo = (id: string) =>
+    expect(async () => {
+      if (await p.getByTestId(id).isVisible()) return;
+      await p.getByTestId("tmemo-menu").click({ timeout: 5000 });
+      const skip = p.getByTestId("tmemo-skip");
+      if (await skip.isVisible()) await skip.click();
+      else await p.getByTestId("tmemo-sheet-close").click();
+      await expect(p.getByTestId(id)).toBeVisible({ timeout: 300 });
+    }).toPass({ timeout: 90_000 });
+
+  // 自分の ことばで 答える 画面: 答えの 見本が 見える。合格に して 進める
+  await p.goto(`${HOME}stage/card?from=s03-kiroku`);
+  await expect(p.getByTestId("world")).toBeVisible({ timeout: 60_000 });
+  await skipTo("hanasu");
+  await menu(p, "tmemo-ai");
+  await expect(p.getByTestId("tmemo-models")).toContainText("レジ");
+  await p.getByTestId("tmemo-inside-close").click();
+  await menu(p, "tmemo-skip");
+  await expect(p.getByTestId("hanasu")).toHaveCount(0);
+
+  // AIが 返事を 書く 画面: ネットが 無くても 待たされずに 返事が 出て、送る はずだった 文も 読める
+  await p.goto(`${HOME}stage/shitsumon-adv?from=s02-shitsumon`);
+  await expect(p.getByTestId("world")).toBeVisible({ timeout: 60_000 });
+  await skipTo("shitsumon-input-free");
+  await p.getByTestId("shitsumon-input-free").fill("動きません。");
+  await p.getByTestId("shitsumon-send").click();
+  await expect(p.getByTestId("shitsumon-back")).toBeVisible({ timeout: 20_000 });
+  await menu(p, "tmemo-ai");
+  await expect(p.getByTestId("tmemo-log")).toContainText("動きません。");
+  await p.getByTestId("tmemo-inside-close").click();
+
+  // 録音の とちゅうで アプリが 止まっても、そこまでは 残る
+  await p.getByTestId("tmemo-main").click();
+  await expect(p.getByTestId("tmemo-clock")).toBeVisible({ timeout: 30_000 });
+  await p.waitForTimeout(5000);
+  await p.close();
+
+  p = await context.newPage();
+  await p.goto(`${HOME}admin/offline`);
+  const cards = p.getByTestId("memo-card");
+  await expect(cards).toHaveCount(3, { timeout: 30_000 });
+  for (let i = 0; i < 3; i += 1) await expect(cards.nth(i)).not.toHaveAttribute("data-shots", "0");
+  await expect(cards.nth(1).getByTestId("memo-note")).toHaveValue("ボタンを 大きく したい");
+  await cards.nth(0).getByTestId("memo-hear").click();
+  await expect
+    .poll(() =>
+      cards
+        .nth(0)
+        .getByTestId("memo-audio")
+        .evaluate((a: HTMLAudioElement) => a.readyState),
+    )
+    .toBeGreaterThan(0);
+
+  // まとめて 1つの ファイルに する。保存するまで、全部 消す ボタンは 出ない
+  await expect(p.getByTestId("offline-clear")).toHaveCount(0);
+  await p.getByTestId("offline-export").click();
+  const saving = p.waitForEvent("download");
+  await p.getByTestId("offline-export-save").click();
+  const zip = readFileSync(await (await saving).path()).toString("latin1");
+  for (const name of ["review.md", "memos.json", "shots/001-1.", "voice/001.", "voice/003."])
+    expect(zip).toContain(name);
+  await expect(p.getByTestId("offline-clear")).toBeVisible();
+
+  // 着いた あと: ネットが もどれば、いつもの 管理者の 確かめ方に もどる。メモも 残って いる
+  server = await startOfflineServer({ dir, port: PORT, base: BASE });
+  await p.goto(`${HOME}admin/offline`);
+  await expect(p.getByTestId("offline-transcribe")).toBeVisible({ timeout: 90_000 });
+  await expect(cards).toHaveCount(3);
+});
+
+test("学生の 端末には、準備も メモの ボタンも 出ない。ネットが 無ければ いつもの とおり 開かない", async ({
+  page,
+}) => {
+  test.setTimeout(3 * 60_000);
+  await login(page, false);
+  // 管理者だった 端末を 学生が 使っても、出ない
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "nexmax-it-quest:test-memo",
+      JSON.stringify({ state: { on: true, x: 0.9, y: 0.4 }, version: 0 }),
+    );
+    localStorage.setItem(
+      "nexmax-it-quest:offline-pass",
+      JSON.stringify({
+        id: "00000000-0000-4000-8000-000000000001",
+        until: Date.now() + 86_400_000,
+      }),
+    );
+  });
+  await page.goto(HOME);
+  await expect(page.getByTestId("title-start")).toBeEnabled({ timeout: 30_000 });
+  await page.goto(`${HOME}admin/offline`);
+  await expect(page.getByTestId("admin-denied")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("offline-prepare")).toHaveCount(0);
+  await expect(page.getByTestId("tmemo")).toHaveCount(0);
+  expect(await workers(page)).toBe(0);
+  // 学生と 分かった ときに、管理者の 印は 消える
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("nexmax-it-quest:offline-pass")))
+    .toBeNull();
+  // 道具の プログラムも 読みこまない
+  expect(server!.asked.filter((x) => x.includes("TestMemoTool"))).toEqual([]);
+
+  await server!.stop();
+  server = null;
+  await expect(page.goto(HOME)).rejects.toThrow();
+});

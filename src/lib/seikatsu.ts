@@ -2,6 +2,7 @@
  * 生活の ステージ2の 画面（panel "seikatsu"）の データと 判定。docs/design/25_生活のステージ2.md。
  * 画面に よらない 計算だけ（src/ui/hud/SeikatsuPanel.tsx が 使う。tests/seikatsu.test.ts）。
  */
+import { canAskAi } from "@/lib/test-mode";
 import type {
   SeikatsuField,
   SeikatsuFile,
@@ -91,7 +92,7 @@ export async function judgeForm(
 ): Promise<ShitsumonJudgeResult> {
   const rule = judgeFormRule(fields, texts);
   const free = fields.filter((f) => !f.exact);
-  if (!apiKey.trim() || free.length === 0) return rule;
+  if (!canAskAi(apiKey) || free.length === 0) return rule;
   const ai = await judgeRenraku(apiKey, context, free, texts);
   const items = { ...rule.items, ...ai.items };
   return { items, passed: shitsumonPassed(items), source: ai.source };

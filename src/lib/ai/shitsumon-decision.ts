@@ -4,6 +4,7 @@
  * 決まりで ✕の 欄（決まりの ことばが 無い・エラーの 文が 貼って ない・です・ます で ない）は、AI が どう 答えても ✕の まま。
  * エラーを 貼る 欄は、文が そのまま あるかだけなので、AI に 聞かない。
  */
+import { canAskAi } from "@/lib/test-mode";
 import type { ShitsumonField } from "@/content/schema";
 import { createDecision, type DecisionQuestion } from "@/lib/ai/decisions";
 import {
@@ -26,7 +27,7 @@ export async function judgeShitsumon(
   fetchImpl: typeof fetch = fetch,
 ): Promise<ShitsumonJudgeResult> {
   const rule = judgeShitsumonRule(texts, fields);
-  if (!apiKey.trim()) return rule;
+  if (!canAskAi(apiKey)) return rule;
   const asked = fields.filter(
     (f) => f.id !== PASTE_FIELD && rule.items[f.id]?.status !== "missing",
   );
@@ -89,7 +90,7 @@ export async function judgeShitsumonFollow(
   fetchImpl: typeof fetch = fetch,
 ): Promise<ShitsumonItem & { source: "ai" | "rule" }> {
   const rule = judgeFollowRule(answer, follow);
-  if (rule.status === "missing" || !apiKey.trim()) return { ...rule, source: "rule" };
+  if (rule.status === "missing" || !canAskAi(apiKey)) return { ...rule, source: "rule" };
   const input = [
     `Situation: ${context}`,
     `The senior asked back: ${follow.ask}`,

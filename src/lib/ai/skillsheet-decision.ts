@@ -5,6 +5,7 @@
  * 「自分の 得意な ことを 言って いるか」「自分の よい 所や 働き方を 言って いるか」を AI に 聞く。
  * キーが 無い・失敗した ときは 決まりの 判定の まま。書いた 文は どこにも 保存しない（DB に 送らない）。
  */
+import { canAskAi } from "@/lib/test-mode";
 import type { SkillsheetData } from "@/content/schema";
 import { createDecision } from "@/lib/ai/decisions";
 import { judgePrRule, judgeTokuiRule, SKILLSHEET, type PrMode } from "@/lib/skillsheet";
@@ -50,7 +51,7 @@ export async function judgeTokui(
   fetchImpl: typeof fetch = fetch,
 ): Promise<SkillJudge> {
   if (!judgeTokuiRule(text, data)) return { ok: false, source: "rule" };
-  if (!apiKey.trim()) return { ok: true, source: "rule" };
+  if (!canAskAi(apiKey)) return { ok: true, source: "rule" };
   const ai = await askNoul(apiKey, data.check, text.trim(), fetchImpl);
   return ai === null ? { ok: true, source: "rule" } : { ok: ai, source: "ai" };
 }
@@ -63,7 +64,7 @@ export async function judgePr(
   fetchImpl: typeof fetch = fetch,
 ): Promise<SkillJudge> {
   if (!judgePrRule(lines, mode, data)) return { ok: false, source: "rule" };
-  if (!apiKey.trim()) return { ok: true, source: "rule" };
+  if (!canAskAi(apiKey)) return { ok: true, source: "rule" };
   const text = lines.map((l) => l.trim()).join(" / ");
   const ai = await askNoul(apiKey, data.check, text, fetchImpl);
   return ai === null ? { ok: true, source: "rule" } : { ok: ai, source: "ai" };
