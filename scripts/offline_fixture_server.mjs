@@ -29,11 +29,14 @@ const TYPES = {
 export async function startOfflineServer({ dir, port, base }) {
   const origin = `http://localhost:${port}`;
   const asked = [];
-  const server = createServer((req, res) => {
+  /** アプリの ファイルを 返す までの 待ち（おそい ネットの まね。ミリ秒）。 */
+  const slow = { ms: 0 };
+  const server = createServer(async (req, res) => {
     const prefix = base.replace(/\/$/, "") + fixtureAuthPath;
     if (answerFixtureApi(req, res, { origin, prefix, home: base })) return;
     const path = decodeURIComponent(new URL(req.url, origin).pathname);
     asked.push(path);
+    if (slow.ms) await new Promise((ok) => setTimeout(ok, slow.ms));
     const name = path.startsWith(base) ? normalize(path.slice(base.length)) : "..";
     let file = name.startsWith("..") ? null : join(dir, name);
     if (file && existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
@@ -66,6 +69,7 @@ export async function startOfflineServer({ dir, port, base }) {
   });
   return {
     asked,
+    slow,
     stop: () =>
       new Promise((ok) => {
         server.close(ok);

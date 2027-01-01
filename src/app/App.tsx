@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Redirect, Route, Router, Switch, useLocation, useSearch } from "wouter";
+import { PrepareHost } from "@/app/test-memo/PrepareHost";
 import { TestMemoHost } from "@/app/test-memo/TestMemoHost";
 import { TitleScreen } from "@/app/TitleScreen";
 import { SettingsScreen } from "@/app/SettingsScreen";
@@ -256,6 +257,8 @@ export function App() {
       <WordCardHost />
       {/* 遊びながら 取る メモの ボタン（管理者が 出した 端末だけ） */}
       <TestMemoHost />
+      {/* オフラインの 準備の 進み具合（管理者だけ。準備を 続けながら ほかの 画面へ 進める） */}
+      <PrepareHost />
     </Router>
   );
 }

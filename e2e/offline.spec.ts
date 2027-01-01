@@ -264,6 +264,84 @@ test("準備した 管理者の 端末は、ネットが 無くても 開けて�
   expect(sent).toHaveLength(2);
 });
 
+test("準備を 続けながら ほかの 画面へ 進めて、ネットが 切れても 読み直しても 続きから 入る", async ({
+  page,
+}) => {
+  test.setTimeout(8 * 60_000);
+  await login(page, true);
+  await page.goto(`${HOME}admin/offline`);
+  const chip = page.getByTestId("prepare-chip");
+  const pct = async () => Number((await chip.innerText()).replace("%", ""));
+  server!.slow.ms = 25;
+  await page.getByTestId("offline-start").click();
+  await expect(page.getByTestId("offline-working")).toHaveAttribute("data-step", "working");
+  // 準備の 画面では、小さい 丸は 出さない
+  await expect(chip).toHaveCount(0);
+
+  // アプリの 中で ステージの 画面へ（読み直さない）: 続いて いる
+  await page.getByTestId("offline-play").click();
+  await expect(chip).toBeVisible({ timeout: 30_000 });
+  await page.screenshot({ path: "e2e-screens/offline-chip-stages.png" });
+  const first = await pct();
+  await expect.poll(pct, { timeout: 60_000 }).toBeGreaterThan(first);
+
+  // 押すと 進み具合が 開く
+  await chip.click();
+  await expect(page.getByTestId("prepare-sheet").getByTestId("offline-working")).toBeVisible();
+  await page.screenshot({ path: "e2e-screens/offline-chip-open.png" });
+  await page.getByTestId("prepare-sheet-close").click();
+
+  // ネットが 切れた → 待つ → もどったら、押さなくても 続きから
+  await server!.stop();
+  server = null;
+  await expect(chip).toHaveAttribute("data-step", "waiting", { timeout: 60_000 });
+  const stopped = await pct();
+  server = await startOfflineServer({ dir, port: PORT, base: BASE });
+  server.slow.ms = 25;
+  await expect(chip).toHaveAttribute("data-step", "working", { timeout: 60_000 });
+  await expect.poll(pct, { timeout: 60_000 }).toBeGreaterThanOrEqual(stopped);
+
+  // 読み直して 場面を 開いても、続きから 始まる。遊んで いる 間に 終わる
+  await page.goto(`${HOME}stage/denwa`);
+  await expect(page.getByTestId("world")).toBeVisible({ timeout: 60_000 });
+  await expect(chip).toBeVisible({ timeout: 30_000 });
+  await expect.poll(pct, { timeout: 30_000 }).toBeGreaterThanOrEqual(stopped);
+  await page.screenshot({ path: "e2e-screens/offline-chip-stage.png" });
+  server.slow.ms = 0;
+  await expect(page.getByTestId("prepare-note")).toHaveAttribute("data-note", "ready", {
+    timeout: 240_000,
+  });
+  await page.screenshot({ path: "e2e-screens/offline-chip-ready.png" });
+  await expect(chip).toHaveCount(0);
+  // 「準備できました」は 1回だけ
+  await expect(page.getByTestId("prepare-note")).toHaveCount(0, { timeout: 20_000 });
+
+  // そのまま ネットの 無い 所で 開ける
+  await server.stop();
+  server = null;
+  await page.goto(HOME);
+  await expect(page.getByTestId("title-start")).toBeEnabled({ timeout: 30_000 });
+  await page.goto(`${HOME}admin/offline`);
+  await expect(page.getByTestId("offline-ready")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("prepare-note")).toHaveCount(0);
+});
+
+test("「止める」を 押したら、読み直しても 自分では 始めない", async ({ page }) => {
+  test.setTimeout(3 * 60_000);
+  await login(page, true);
+  await page.goto(`${HOME}admin/offline`);
+  server!.slow.ms = 40;
+  await page.getByTestId("offline-start").click();
+  await page.getByTestId("offline-play").click();
+  await page.getByTestId("prepare-chip").click({ timeout: 30_000 });
+  await page.getByTestId("prepare-stop").click();
+  await expect(page.getByTestId("prepare-chip")).toHaveCount(0);
+  server!.slow.ms = 0;
+  await page.goto(`${HOME}admin/offline`);
+  await expect(page.getByTestId("offline-start")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("offline-working")).toHaveCount(0);
+});
+
 test("学生の 端末には、準備も メモの ボタンも 出ない。ネットが 無ければ いつもの とおり 開かない", async ({
   page,
 }) => {
@@ -283,6 +361,8 @@ test("学生の 端末には、準備も メモの ボタンも 出ない。ネ�
       }),
     );
   });
+  // とちゅうで 止まった 準備の 印が 残って いても、学生の ときは 始めない
+  await page.evaluate(() => localStorage.setItem("nexmax-it-quest:offline-go", "1"));
   await page.goto(HOME);
   await expect(page.getByTestId("title-start")).toBeEnabled({ timeout: 30_000 });
   await page.goto(`${HOME}admin/offline`);
@@ -295,7 +375,7 @@ test("学生の 端末には、準備も メモの ボタンも 出ない。ネ�
     .poll(() => page.evaluate(() => localStorage.getItem("nexmax-it-quest:offline-pass")))
     .toBeNull();
   // 道具の プログラムも 読みこまない
-  expect(server!.asked.filter((x) => x.includes("TestMemoTool"))).toEqual([]);
+  expect(server!.asked.filter((x) => /TestMemoTool|PrepareChip/.test(x))).toEqual([]);
 
   await server!.stop();
   server = null;
